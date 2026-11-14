@@ -7,14 +7,16 @@ const ROOT = path.resolve(__dirname, '..');
 const source = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const silent = {log() {}, error() {}};
 const commit = 'a'.repeat(40);
+const qualificationArgs = ['scripts/lokale-toetsomgeving.js', process.execPath,
+  'scripts/experience.js', '--prove', '--next-gate=G3'];
 
-function releaseFixture(productie, stopAt) {
+function releaseFixture(productie, stopAt, env = {}) {
   const calls = [], writes = [], exit = {code:null};
   const fakeProcess = {execPath:process.execPath, argv:['node', 'scripts/release-gate.js', ...(productie ? ['--productie'] : [])],
-    env:{}, pid:1, exit(code) { exit.code = code; throw Error('STOPPED_BY_GATE'); }};
+    env, pid:1, exit(code) { exit.code = code; throw Error('STOPPED_BY_GATE'); }};
   const imports = {
-    child_process:{spawnSync(command, args) {
-      calls.push({command, args});
+    child_process:{spawnSync(command, args, options) {
+      calls.push({command, args, options});
       return {status:args.join(' ') === stopAt ? 71 : 0};
     }},
     fs:{rmSync() {}, mkdirSync() {}, writeFileSync(...args) { writes.push(args); }, renameSync() {}},
@@ -29,13 +31,14 @@ function releaseFixture(productie, stopAt) {
       __dirname:path.join(ROOT, 'scripts'), process:fakeProcess, console:silent
     });
   } catch (error) { if (error.message !== 'STOPPED_BY_GATE') throw error; }
-  return {calls:calls.map(call => call.args.join(' ')), writes, exitCode:exit.code};
+  return {calls:calls.map(call => call.args.join(' ')), commands:calls, writes, exitCode:exit.code};
 }
 
 test('gewone releasepoort voert planningcheck uit maar vraagt geen productiegate', () => {
   const run = releaseFixture(false);
   assert.ok(run.calls.includes('scripts/rtg-next-programma.js --check'));
-  assert.equal(run.calls.some(call => /--gate=/.test(call)), false);
+  assert.equal(run.calls.some(call => /--(?:next-)?gate=/.test(call)), false);
+  assert.equal(run.calls.some(call => call.includes('scripts/experience.js')), false);
   assert.equal(run.exitCode, null);
   const report = JSON.parse(run.writes[0][1]);
   assert.ok(report.controles.some(row => row.naam === 'RTG NEXT-planning' && row.geslaagd === true));
@@ -49,22 +52,53 @@ test('ongeldige planning stopt release vóór inhoudsbewijs en vóór groen rele
   assert.equal(run.writes.length, 0);
 });
 
-test('productierelease vraagt G3 vóór nieuwe bewijsaanmaak en nooit G4 in zichzelf', () => {
+test('productierelease voert volledige Experience uit met G3 vóór bewijsaanmaak, nooit G4', () => {
   const run = releaseFixture(true);
-  const qualification = run.calls.indexOf('scripts/rtg-next-programma.js --gate=G3');
+  const qualification = run.calls.indexOf(qualificationArgs.join(' '));
   assert.ok(qualification > run.calls.indexOf('scripts/rtg-next-programma.js --check'));
   assert.ok(qualification < run.calls.indexOf('scripts/release-bewijs.js'));
-  assert.equal(run.calls.some(call => call.includes('--gate=G4')), false);
+  assert.equal(run.calls.filter(call => call.includes('scripts/experience.js')).length, 1);
+  assert.equal(run.calls.some(call => /--(?:next-)?gate=G4|--proof(?:=| )/.test(call)), false);
+  assert.equal(run.calls.includes('scripts/rtg-next-programma.js --gate=G3'), false);
   const report = JSON.parse(run.writes[0][1]);
   assert.equal(report.productie, true);
   assert.ok(report.controles.some(row => row.naam === 'RTG NEXT-onafhankelijke kwalificatie' && row.geslaagd === true));
 });
 
 test('rode onafhankelijke kwalificatie voorkomt nieuw releasebewijs en groene afsluiting', () => {
-  const run = releaseFixture(true, 'scripts/rtg-next-programma.js --gate=G3');
+  const run = releaseFixture(true, qualificationArgs.join(' '));
   assert.equal(run.exitCode, 71);
   assert.equal(run.calls.includes('scripts/release-bewijs.js'), false);
   assert.equal(run.writes.length, 0);
+});
+
+test('G3-proeven erven geen productieopslag en hun rode exit blijft blokkerend', () => {
+  const env = {DATABASE_URL:'postgres://example.invalid/live', PG_URL:'postgres://example.invalid/backup',
+    REDIS_URL:'redis://example.invalid', RTG_STORE:'postgres', KEEP_TEST_OPTION:'retained'};
+  const run = releaseFixture(true, undefined, env);
+  const call = run.commands.find(command => command.args.includes('scripts/experience.js'));
+  assert.ok(call, 'de echte Experience-uitvoering moet door de lokale-omgevingswikkel lopen');
+  assert.equal(call.command, process.execPath);
+  assert.deepEqual([...call.args], qualificationArgs);
+  let child;
+  const processStub = {argv:['node', ...call.args], env:call.options.env, exitCode:0};
+  const imports = {
+    'node:child_process':{spawnSync(command, args, options) { child = {command, args, options}; return {status:71}; }},
+    './lib/suite-pg':require('../scripts/lib/suite-pg')
+  };
+  vm.runInNewContext(source('scripts/lokale-toetsomgeving.js'), {
+    process:processStub, console:silent,
+    require(name) { assert.ok(Object.hasOwn(imports, name)); return imports[name]; }
+  });
+  assert.equal(child.command, process.execPath);
+  assert.deepEqual([...child.args], ['scripts/experience.js', '--prove', '--next-gate=G3']);
+  for (const key of ['DATABASE_URL', 'PG_URL', 'REDIS_URL', 'RTG_STORE']) {
+    assert.equal(Object.hasOwn(child.options.env, key), false, key + ' mag geen Experience-proef bereiken');
+    assert.equal(call.options.env[key], env[key], 'de productiekeuring houdt haar eigen configuratie');
+  }
+  assert.equal(child.options.env.KEEP_TEST_OPTION, 'retained');
+  assert.equal(child.options.env.RTG_AFBOUW_RUN_ID, 'unit-only');
+  assert.equal(processStub.exitCode, 71);
 });
 
 function liveFixture(result) {

@@ -66,11 +66,14 @@ if (process.argv.includes('--productie')) {
   stappen.splice(stappen.findIndex(([naam]) => naam === 'Mutatiecontracten'), 0,
     ['Vrijgavebaseline V1', process.execPath, ['scripts/vrijgave-stand.js', '--controle']],
     ['Productieconfiguratie en papierwerk', process.execPath, ['scripts/golive.js']]);
-  // G3 controleert G1 en G2 opnieuw, vóór er nieuw releasebewijs ontstaat.
+  // G3 controleert G1 en G2 met de originele procesreceipts van --prove;
+  // een losse --gate-lezer bezit die niet. De bestaande lokale wikkel houdt
+  // productieopslag uit de proeven. Menselijke/externe bewijseisen blijven staan.
   // G4 hoort bij daadwerkelijke activatie: deze poort kan haar eigen nog te
   // maken productie-/promotiebewijs niet als voorwaarde consumeren.
   stappen.splice(stappen.findIndex(([naam]) => naam === 'Releasebewijs maken'), 0,
-    ['RTG NEXT-onafhankelijke kwalificatie', process.execPath, ['scripts/rtg-next-programma.js', '--gate=G3']]);
+    ['RTG NEXT-onafhankelijke kwalificatie', process.execPath, ['scripts/lokale-toetsomgeving.js',
+      process.execPath, 'scripts/experience.js', '--prove', '--next-gate=G3']]);
 }
 
 const controles = [];

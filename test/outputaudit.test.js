@@ -327,6 +327,60 @@ test('inhoudskaart: een niet gestopte server verliest zijn datamap niet', async 
   assert.equal(kind.listenerCount('exit'), 0, 'ook de mislukte stop laat geen luisteraar achter');
 });
 
+test('inhoudskaart: de echte meetroute wacht op stoppen, ook bij ontbrekende sleutels of een meetfout', async t => {
+  for (const fout of [null, 'sleutel', 'meting']) await t.test(fout || 'geslaagd', async () => {
+    const { EventEmitter } = require('node:events');
+    const bestand = path.resolve(__dirname, '../scripts/inhoudskaart.js');
+    const kind = new EventEmitter(), volgorde = [];
+    kind.exitCode = null; kind.signalCode = null;
+    kind.kill = signaal => {
+      volgorde.push('stop');
+      queueMicrotask(() => {
+        kind.signalCode = signaal; volgorde.push('exit'); kind.emit('exit', null, signaal);
+      });
+      return true;
+    };
+    const route = { methode: 'POST', pad: '/api/werk', bewakers: ['office'] };
+    const dependencies = {
+      fs: {
+        readFileSync: naam => JSON.stringify({ perRoute: String(naam).endsWith('OUTPUTPROEF.json')
+          ? { 'POST /api/werk': { staat: 'blind' } } : {} }),
+        writeFileSync() { volgorde.push('bewaar'); }
+      },
+      path,
+      './lib/wegwerpserver': { start: async () => ({ basis: 'http://127.0.0.1:1', kind,
+        klaar() { volgorde.push('opruimen'); } }) },
+      './lib/routes': { alleRoutes: () => [route], rolVan: () => 'office' },
+      './lib/rolproef': { plausibelLijf() {
+        if (fout === 'meting') throw new Error('meetfout');
+        return {};
+      } },
+      './lib/stempel': { stempel: () => ({}), eisSchoneBoom: () => true, magSchrijven: () => true },
+      './lib/proefsleutels': { haalSleutels: async () => ({ tokens: fout === 'sleutel' ? {} : { office: 'proef' } }),
+        meldSleutels() {} },
+      './lib/accountroutes': { accountRolVoor: rol => ({ rol }) },
+      './mutatie': { DEUREN: '' }
+    };
+    const module = { exports: {} };
+    const loader = naam => {
+      assert.ok(Object.hasOwn(dependencies, naam), 'onverwachte I/O-afhankelijkheid: ' + naam);
+      return dependencies[naam];
+    };
+    const bron = fs.readFileSync(bestand, 'utf8').replace(/^#![^\n]*/, '');
+    const wrapper = require('node:vm').runInNewContext(require('node:module').wrap(bron), {
+      console: { log() {}, error() {} }, process: { argv: [], exit() { assert.fail('geen procesexit in meetfunctie'); } },
+      queueMicrotask,
+      fetch: async () => ({ status: 200, json: async () => ({ werk: ['gemeten'] }) })
+    });
+    wrapper(module.exports, loader, module, bestand, path.dirname(bestand));
+    const werk = module.exports.maakKaart();
+    if (fout) await assert.rejects(werk, fout === 'sleutel' ? /mist sleutels/ : /meetfout/);
+    else await werk;
+    assert.deepEqual(volgorde, fout ? ['stop', 'exit', 'opruimen'] : ['stop', 'exit', 'opruimen', 'bewaar'],
+      'de CLI-meetroute moet zelf de stop afwachten; alleen een ongebruikte helper toetsen is niet genoeg');
+  });
+});
+
 test('4b. de VERKLAARD-kaart verplaatst wel, maar bewijst nooit', () => {
   /* De sluitweg van de schuldpost audit-wisselend was "uitzoeken WAARVAN het
      afhangt". Wat daaruit kwam staat als kaart in de bron van de auditproef.

@@ -146,10 +146,9 @@ async function ruimMeetserverOp({ kind, klaar }) {
 }
 
 module.exports = { profielVan, onwaarneembaar, grondVan, kiesMeetdoel, eisMeetsleutels, ruimMeetserverOp,
-  MEETOMGEVING, meetRolVoor };
-if (require.main !== module) return;
+  MEETOMGEVING, meetRolVoor, maakKaart };
 
-(async () => {
+async function maakKaart() {
   let reg;
   try { reg = JSON.parse(fs.readFileSync(OUTPUT, 'utf8')); }
   catch (e) { console.error('geen OUTPUTPROEF.json; zonder blindenlijst valt er niets in kaart te brengen'); process.exit(2); }
@@ -194,61 +193,66 @@ if (require.main !== module) return;
   console.log('  bereikbaar (publiek of bekende rol)   : ' + verdeling.metRol.length);
 
   const server = await start({ naam: 'inhoudskaart', env: MEETOMGEVING });
-  const { basis, klaar } = server;
-  const doe = async (methode, pad, lijf, tok) => {
-    try {
-      const r = await fetch(basis + pad, { method: methode,
-        headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) },
-        body: methode === 'GET' || methode === 'HEAD' ? undefined : JSON.stringify(lijf || {}) });
-      let data = null; try { data = await r.json(); } catch (e) {}
-      return { status: r.status, data };
-    } catch (e) { return { status: 0, data: null }; }
-  };
-  /* De sleutelbos: ./lib/proefsleutels.js. `doe` heeft de methode vooraan, dus
-     de bos krijgt hier een post() die daarop aansluit -- geen tweede kopie. */
-  const bos = await haalSleutels({ post: (pad, lijf, tok) => doe('POST', pad, lijf, tok) });
-  const { tokens } = bos;
-  meldSleutels(bos);
-  eisMeetsleutels(routes, tokens);
-
-  /* Vaste volgorde: de wacht roept straks in dezelfde volgorde aan, zodat de
-     opgebouwde toestand (route A maakte iets dat route B ziet) gelijk loopt. */
-  const rij = verdeling.metRol.slice().sort((a, b) =>
-    (a.methode + ' ' + a.pad).localeCompare(b.methode + ' ' + b.pad));
-
-  const nuOp = new Date().toISOString();
+  const { basis } = server;
   const vers = {};
   let waarneembaar = 0, kaal = 0, dood = 0;
-  for (const r of rij) {
-    const uit = await doe(r.methode, r.pad, plausibelLijf(r.pad), tokens[r.rol]);
-    const sleutel = r.methode + ' ' + r.pad;
-    if (!uit.status) { dood++; continue; }
-    const profiel = profielVan(uit.data);
-    /* Geen JSON (een bundel, een CSV-export): daar valt met sleutels niets te
-       bewaken, en een leeg profiel in de kaart zou een wacht zijn die niets
-       wacht. Eerlijk onwaarneembaar, met de vorm als reden. */
-    const grond = grondVan(uit.status, profiel);
-    if (grond === 'geen-json') {
-      kaal++;
+  try {
+    const doe = async (methode, pad, lijf, tok) => {
+      try {
+        const r = await fetch(basis + pad, { method: methode,
+          headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}) },
+          body: methode === 'GET' || methode === 'HEAD' ? undefined : JSON.stringify(lijf || {}) });
+        let data = null; try { data = await r.json(); } catch (e) {}
+        return { status: r.status, data };
+      } catch (e) { return { status: 0, data: null }; }
+    };
+    /* De sleutelbos: ./lib/proefsleutels.js. `doe` heeft de methode vooraan, dus
+       de bos krijgt hier een post() die daarop aansluit -- geen tweede kopie. */
+    const bos = await haalSleutels({ post: (pad, lijf, tok) => doe('POST', pad, lijf, tok) });
+    const { tokens } = bos;
+    meldSleutels(bos);
+    eisMeetsleutels(routes, tokens);
+
+    /* Vaste volgorde: de wacht roept straks in dezelfde volgorde aan, zodat de
+       opgebouwde toestand (route A maakte iets dat route B ziet) gelijk loopt. */
+    const rij = verdeling.metRol.slice().sort((a, b) =>
+      (a.methode + ' ' + a.pad).localeCompare(b.methode + ' ' + b.pad));
+
+    const nuOp = new Date().toISOString();
+    for (const r of rij) {
+      const uit = await doe(r.methode, r.pad, plausibelLijf(r.pad), tokens[r.rol]);
+      const sleutel = r.methode + ' ' + r.pad;
+      if (!uit.status) { dood++; continue; }
+      const profiel = profielVan(uit.data);
+      /* Geen JSON (een bundel, een CSV-export): daar valt met sleutels niets te
+         bewaken, en een leeg profiel in de kaart zou een wacht zijn die niets
+         wacht. Eerlijk onwaarneembaar, met de vorm als reden. */
+      const grond = grondVan(uit.status, profiel);
+      if (grond === 'geen-json') {
+        kaal++;
+        vers[sleutel] = { methode: r.methode, pad: r.pad, rol: r.rol, status: uit.status,
+          onwaarneembaar: true, grond: 'geen-json', op: nuOp,
+          reden: 'het antwoord is geen JSON-object (vorm: ' + profiel.vorm + '); een vormcontract ' +
+            'op sleutels kan hier niets bewaken' };
+        continue;
+      }
+      if (grond === 'gelijk-aan-leugen') {
+        kaal++;
+        vers[sleutel] = { methode: r.methode, pad: r.pad, rol: r.rol, status: uit.status,
+          onwaarneembaar: true, grond: 'gelijk-aan-leugen', op: nuOp,
+          reden: 'het ware antwoord is zelf niet van de leugen te onderscheiden (200 met hoogstens ok); ' +
+            'hier valt met vormen niets te bewaken -- een echte inhoudstoets moet dieper kijken dan dit register kan' };
+        continue;
+      }
+      waarneembaar++;
       vers[sleutel] = { methode: r.methode, pad: r.pad, rol: r.rol, status: uit.status,
-        onwaarneembaar: true, grond: 'geen-json', op: nuOp,
-        reden: 'het antwoord is geen JSON-object (vorm: ' + profiel.vorm + '); een vormcontract ' +
-          'op sleutels kan hier niets bewaken' };
-      continue;
+        sleutels: profiel.sleutels, dragend: profiel.dragend, op: nuOp };
     }
-    if (grond === 'gelijk-aan-leugen') {
-      kaal++;
-      vers[sleutel] = { methode: r.methode, pad: r.pad, rol: r.rol, status: uit.status,
-        onwaarneembaar: true, grond: 'gelijk-aan-leugen', op: nuOp,
-        reden: 'het ware antwoord is zelf niet van de leugen te onderscheiden (200 met hoogstens ok); ' +
-          'hier valt met vormen niets te bewaken -- een echte inhoudstoets moet dieper kijken dan dit register kan' };
-      continue;
-    }
-    waarneembaar++;
-    vers[sleutel] = { methode: r.methode, pad: r.pad, rol: r.rol, status: uit.status,
-      sleutels: profiel.sleutels, dragend: profiel.dragend, op: nuOp };
+  } finally {
+    // Ook bij een ontbrekende sleutel of mislukte meting eerst de schrijver
+    // aantoonbaar stoppen, pas daarna zijn tijdelijke opslag opruimen.
+    await ruimMeetserverOp(server);
   }
-  klaar();
 
   /* Stapelen: vers wint, de rest blijft. */
   /* Snoeien bij het stapelen: geen niet-/api/-paden (buiten bereik van de
@@ -294,4 +298,7 @@ if (require.main !== module) return;
   console.log('  zonder token voor de rol     : ' + verdeling.zonderRol.length);
   console.log('  niet bereikbaar              : ' + dood);
   console.log('\n  weggeschreven in INHOUDSKAART.json\n');
-})().catch(e => { console.error('de inhoudskaart viel om: ' + (e && e.stack || e)); process.exit(2); });
+}
+if (require.main === module) maakKaart().catch(e => {
+  console.error('de inhoudskaart viel om: ' + (e && e.stack || e)); process.exit(2);
+});

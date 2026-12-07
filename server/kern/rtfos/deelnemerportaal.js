@@ -21,7 +21,7 @@
    fout. */
 
 module.exports = (ctx, eigen) => {
-  const { schoon, S, audit, wieIn, poortIn, stadVanIn, save, codelevenscyclus } = ctx;
+  const { schoon, S, audit, wieIn, poortIn, stadVanIn, codelevenscyclus } = ctx;
   const { toestemmingWegDirect } = eigen;
 
   const DOEL = 'foundation-persoonsportaal';
@@ -50,15 +50,6 @@ module.exports = (ctx, eigen) => {
       return werk(staat, t.gebonden, t.toegang);
     });
   }
-
-  const opties = b => ({
-    geldig_dagen: b && (b.geldig_dagen || b.geldigDagen),
-    max_gebruik: b && (b.max_gebruik || b.maxGebruik)
-  });
-  const invoer = (w, c, b) => Object.assign({
-    prefix: 'RTFD', issuer: w.key, doel: DOEL, scope: Object.values(SCOPE),
-    onderwerp: { soort: SOORT, id: c.id }
-  }, opties(b));
 
   function kantoordeurIn(req, id, staat) {
     const c = ((staat && staat.casussen) || []).find(x => x.id === String(id || ''));
@@ -134,71 +125,14 @@ module.exports = (ctx, eigen) => {
   }
 
   /* Kantoorkant: uitgifte is een apart, herleidbaar besluit. */
-  function codeVoor(req, id, b) {
-    const vooraf = kantoordeur(req, id);
-    if (vooraf.fout) return vooraf.fout;
-    if (vooraf.c.persoonscode_id) {
-      return { status: 409, error: 'Er is al een uitgegeven code. Gebruik roteren om een nieuwe code uit te geven en de oude direct te sluiten.' };
-    }
-    return codelevenscyclus.transactie(tx => {
-      const staat = tx.staat || S();
-      /* Autoriteit opnieuw uit de vergrendelde tx-staat, nooit uit precheck. */
-      const d = kantoordeurIn(req, id, staat);
-      if (d.fout) return d.fout;
-      const c = d.c;
-      if (c.persoonscode_id) return { status: 409, error: 'Er is intussen al een code uitgegeven. Roteer die code.' };
-      delete c.code;
-      const r = tx.uitgeven(invoer(d.w, c, b));
-      if (!r.ok) return r;
-      c.persoonscode_id = r.toegang.id;
-      audit(d.w.key, 'casus.code-uitgegeven', c.codenaam,
-        'rotatie 1; vervalt ' + r.toegang.expires_at, staat);
-      return { ok: true, code: r.code, toegang: r.toegang,
-        melding: 'Geef deze code persoonlijk. Ermee ziet iemand de stand van deze ene hulpvraag ' +
-          'en kan hij zijn toestemming intrekken. Er staan geen contactgegevens achter.' };
-    });
-  }
-
-  function codeIntrekken(req, id, reden) {
-    const vooraf = kantoordeur(req, id);
-    if (vooraf.fout) return vooraf.fout;
-    return codelevenscyclus.transactie(tx => {
-      const staat = tx.staat || S();
-      const d = kantoordeurIn(req, id, staat);
-      if (d.fout) return d.fout;
-      const c = d.c;
-      let toegang = null;
-      if (c.persoonscode_id) {
-        const r = tx.intrekken(c.persoonscode_id, d.w.key, reden);
-        if (!r.ok) return r;
-        toegang = r.toegang;
-      }
-      delete c.code;
-      audit(d.w.key, 'casus.code-ingetrokken', c.codenaam, String(reden || 'geen reden'), staat);
-      return { ok: true, ingetrokken: true, toegang };
-    });
-  }
-
-  function codeRoteren(req, id, b) {
-    const vooraf = kantoordeur(req, id);
-    if (vooraf.fout) return vooraf.fout;
-    return codelevenscyclus.transactie(tx => {
-      const staat = tx.staat || S();
-      const d = kantoordeurIn(req, id, staat);
-      if (d.fout) return d.fout;
-      const c = d.c;
-      const r = c.persoonscode_id
-        ? tx.roteer(c.persoonscode_id, Object.assign({ prefix: 'RTFD', issuer: d.w.key,
-          reden: b && b.reden }, opties(b)))
-        : tx.uitgeven(invoer(d.w, c, b));
-      if (!r.ok) return r;
-      delete c.code;
-      c.persoonscode_id = r.toegang.id;
-      audit(d.w.key, 'casus.code-geroteerd', c.codenaam, 'rotatie ' + r.toegang.rotatie, staat);
-      return { ok: true, code: r.code, toegang: r.toegang,
-        melding: 'De vorige code is direct gesloten. Geef deze nieuwe code persoonlijk.' };
-    });
-  }
+  const { codeVoor, codeIntrekken, codeRoteren } = require('./persoonscode-kantoor')({
+    S, audit, codelevenscyclus, doel: DOEL, soort: SOORT, scope: SCOPE,
+    deur: kantoordeur, deurIn: kantoordeurIn, rijVan: d => d.c,
+    prefix: 'RTFD', auditNaam: 'casus', naamVan: c => c.codenaam,
+    uitgifteMelding: () => 'Geef deze code persoonlijk. Ermee ziet iemand de stand van deze ene hulpvraag ' +
+      'en kan hij zijn toestemming intrekken. Er staan geen contactgegevens achter.',
+    rotatieMelding: () => 'De vorige code is direct gesloten. Geef deze nieuwe code persoonlijk.'
+  });
 
   return { portaal, trekIn, codeVoor, codeIntrekken, codeRoteren,
     vindCode, beeld, OPEN_STAPPEN, UITLEG, SCOPE };

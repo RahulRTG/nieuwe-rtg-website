@@ -32,8 +32,8 @@
     "kernGedeeld": 260,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
-    "keuringDubbeling": 190,
-    "keuringOmvang": 356,
+    "keuringDubbeling": 187,
+    "keuringOmvang": 355,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,20 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-07",
+      "soort": "structureel",
+      "meter": "keuringOmvang 356 -> 355; keuringDubbeling 190 -> 187",
+      "reden": "Deelnemer en vrijwilliger delen nu één kantoorimplementatie voor uitgifte, intrekking en rotatie van een persoonscode voor één dossier. Keuring meet één bandmodule en drie implementatiedubbelingen minder vanaf 15db86296. Dit is afbouw, geen verruiming.",
+      "waarheen": "persoonscode-kantoor.js bewaart beide autoriteitscontroles en de bestaande collectietransactie. Domeinen houden scope, onderwerp, taal en auditlabel. Donateur met gegroepeerde giften blijft afzonderlijk. foundation-persoonscodes.test.js bewaakt beide domeinen en alle drie acties; de PG-proef gebruikt de echte domeinmodules op twee instances. De drie dubbelingspunten zijn uitsluitend voor tranche 142 -> 145; het ene omvangpunt blijft ongebruikt."
+    },
+    {
+      "datum": "2026-12-07",
+      "soort": "structureel",
+      "meter": "keuringDubbeling 192 -> 190",
+      "reden": "Historisch meetanker van de al uitgevoerde afbouw in 084614e68, nog steeds 190 op 15db86296. Geen nieuwe verbetering: deze twee punten waren al volledig toegewezen aan tranche 163 -> 165.",
+      "waarheen": "ontwerpbeheer.js en lib/canonieke-json.js dragen de gedeelde implementaties; het bestaande aflossingsbewijs blijft onveranderd in omvang. Dit anker legt alleen de beginstand vast van de volgende, niet-overlappende afbouw 190 -> 187."
+    },
     {
       "datum": "2026-11-14",
       "soort": "structureel",
@@ -1101,7 +1115,7 @@
         "van": 360,
         "naar": 356,
         "bronVan": "keuringOmvang 350 -> 360; keuringDubbeling 184 -> 192",
-        "bronNaar": "huidige meter",
+        "bronNaar": "keuringOmvang 356 -> 355; keuringDubbeling 190 -> 187",
         "bewijs": "De expliciet gevraagde onderwerpnaden zijn uitgevoerd: ledger-vegen staat sinds 084614e68 los van de geordende rijschrijver; handelingLog en apiSpoor hebben nu eigen mergemodules achter dezelfde verzoeksporen-ingang. Ledger is 8263 bytes; de auditmodules blijven afzonderlijk onder de waarschuwingsband. De eerder gemeten daling 360 -> 356 was nog nergens als omvangaflossing toegewezen; de volledige vier punten worden uitsluitend aan deze tranche van twee toegewezen, niet opnieuw aan andere afspraken. Echte PostgreSQL-auditproef 8/8, PostgreSQL-ledger 1/1 en SQLite-ledger 2/2 slagen. Audit/requestregressies bewaken retentie, wissing, ketenbreuk, gelijktijdigheid en opslagfalen; routerregressie is met geheugenmutatie rood gezien. Botsende inhoud onder hetzelfde command-ID wordt nu aantoonbaar geweigerd. Geen norm verruimd of termijn verlengd."
       },
       "reden": "De samenvoeging van de tien open PR-takken op 6 september 2026 brengt met #193 (Heritage) twee modules in de waarschuwingsband onder 10 kB: server/db/tx/ledger.js groeide van 8378 naar 9824 bytes door het ledgertrim en het dubbele-ref-behoud, en server/pg/verzoeksporen.js is nieuw met 10093 bytes. Geen van beide overschrijdt de harde grens. Aflossen is deze twee langs hun onderwerpnaad te knippen (de trim los van de rij, de API-sporen los van de handelingssporen); dat hoort in een eigen wijziging en niet in een samenvoeging die tien takken tegelijk draagt."
@@ -1338,6 +1352,15 @@
       "van": 142,
       "vervalt": "2026-11-30",
       "meter": "keuringDubbeling 142 -> 145",
+      "naar": 145,
+      "aflossingsbewijs": {
+        "datum": "2026-12-07",
+        "van": 190,
+        "naar": 187,
+        "bronVan": "keuringDubbeling 192 -> 190",
+        "bronNaar": "huidige meter",
+        "bewijs": "Vanaf 15db86296 zijn codeVoor, codeIntrekken en codeRoteren van deelnemer en vrijwilliger één gedeelde implementatie in rtfos/persoonscode-kantoor.js. Donateur blijft apart vanwege groepsbinding. Keuring meet 190 -> 187, zonder hernoemen of meetwijziging. Alleen deze tranche krijgt deze drie punten; eerdere verbetering 192 -> 190 wordt niet opnieuw gebruikt. Alle zes autorisatieraces en rollback per actie zijn getest; een geheugenmutatie die de tx-autoriteit door de precheck vervangt laat beide uitgiftetests zakken. Echte PostgreSQL bewijst concurrerende uitgifte en cross-instance rotatie/intrekking via de domeinmodules."
+      },
       "reden": "Drie functienamen uit onafhankelijk gebouwde PRs komen na de gezamenlijke merge in meer dan twee kernmodules voor. De eerstvolgende onderhoudsronde moet per naam bepalen of hernoemen of één gedeelde implementatie de juiste oplossing is."
     },
     {
@@ -2899,7 +2922,7 @@
         "van": 192,
         "naar": 190,
         "bronVan": "keuringOmvang 350 -> 360; keuringDubbeling 184 -> 192",
-        "bronNaar": "huidige meter",
+        "bronNaar": "keuringOmvang 356 -> 355; keuringDubbeling 190 -> 187",
         "bewijs": "Vanaf 41358ca93 twee echte implementatiedubbelingen verwijderd: collectieMaak van vier ontwerpbureaus in ontwerpbeheer; identieke recursieve serialisatie van tenant-uitgang en fiscale gateway in lib/canonieke-json. Keuring meet 192 -> 190. Alleen deze tranche van twee krijgt deze aflossing; geen hergebruik voor andere afspraken. Domeinspecifieke conceptgeneratoren, bewijstokens en Revenue-serialisatie blijven apart. Regressies in ontwerpbank.test.js en tenantuitgang-validatie.test.js zijn met gerichte mutaties rood gezien; de zes gerichte integratiesuites slagen 43/43."
       },
       "reden": "Drie gelijktijdig geopende PR's (#180, #181, #182) zijn als een verzameling samengevoegd op een integratietak (#183). Elke tak bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier per meter benoemd in plaats van stil verrekend. Twee functienamen staan nu in meer dan twee kernmodules doordat twee takken los van elkaar een naam kozen die de derde ook al gebruikte. Dat is precies de vorm die SEMANTIEK.json meet en waar BEWIJSMACHINE.md over gaat: dezelfde naam, mogelijk twee betekenissen. Aflossen is niet hernoemen-om-het-getal maar eerst kijken of het hetzelfde BETEKENT."

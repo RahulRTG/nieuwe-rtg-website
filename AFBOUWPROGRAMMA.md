@@ -1,5 +1,33 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Persoonscodes: gedeelde uitvoering, aparte domeindeuren — 7 december 2026
+
+Vanaf `15db86296`: deelnemers en vrijwilligers gebruiken nu dezelfde uitvoering
+voor code uitgeven, intrekken en roteren. De eigen domeindeur, scope, auditnaam
+en melding blijven behouden. Autorisatie wordt binnen de transactie opnieuw
+getoetst; code, dossierbinding en audit wijzigen samen. Donateurs blijven apart
+omdat een identiteit daar meerdere giften omvat. Foundation blijft gesloten.
+
+132 gerichte tests slagen zonder skip/todo: 31 portaaltests, 1 echte
+PostgreSQL-proef, 56 productiepoort-/credential-/vervaltests en 44 registertests.
+De PG-proef bewijst via de domeinmodules dat twee instances precies een code
+uitgeven en dat rotatie en intrekking over instances doorwerken. Alle zes
+autorisatieraces en rollback per handeling zijn getest. Een geheugenmutatie die
+bij uitgifte de transactiecontrole vervangt door de oude precheck laat beide
+uitgiftetests daadwerkelijk zakken; de bronbestanden zijn niet gemuteerd.
+
+Keuring meet dubbeling **190 -> 187** en omvang **356 -> 355**. De drie
+duplicatiepunten betalen uitsluitend de historische tranche **142 -> 145**;
+het omvangpunt is niet als aflossing gebruikt. Eerdere aflossingen worden niet
+hergebruikt. Geen meetregel, norm of deadline verruimd. Norm, deltapoort en de
+volledige statische controle slagen. Registers zijn opnieuw afgeleid;
+Experience blijft NOT_TESTED.
+
+De vervalpoort blijft rood op **22** afspraken: 10 omvang, 4 dubbeling,
+6 kernbreedte en 2 gedeelde kern. Dit is geen volledige releasekwalificatie:
+de integrale PG-/browserproeven, APPWERKT, Experience en externe voorwaarden
+blijven open. Geen merge of productie-uitrol in deze tranche.
+
 ## Auditgrenzen en eerste historische omvangafspraak gesloten — 7 december 2026
 
 Vanaf `9ebe2ec54`: de afspraak `keuringOmvang 318 -> 320` noemt twee

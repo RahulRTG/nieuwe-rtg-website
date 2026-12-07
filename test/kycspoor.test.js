@@ -123,6 +123,16 @@ test('een GOEDKEURING komt in het inzagejournaal, ook bij een lege wachtrij', as
   assert.equal(na[0].bron, 'backoffice/verificaties');
 });
 
+test('een ongeldig documentveld verandert niets en laat geen auditspoor achter', async () => {
+  const id = await nieuwLid();
+  const voor = inzage().length;
+  const r = await post('/api/office/verify', { userId: id, decision: 'approve', geboortedatum: 'not-a-date' }, office);
+  assert.equal(r.status, 400);
+  assert.equal(inzage().length, voor, 'validatie hoort voor het auditspoor te gebeuren');
+  const opnieuw = await post('/api/office/verify', { userId: id, decision: 'approve' }, office);
+  assert.equal(opnieuw.status, 200, 'een afgewezen invoer mag het latere geldige besluit niet blokkeren');
+});
+
 test('een AFWIJZING ook, en die zegt erbij dat het bewijs is gewist', async () => {
   /* Juist de afwijzing wist de paspoortscan en de selfie uit de kluis. Zonder
      regel is achteraf niet te zien wie dat heeft gedaan. */

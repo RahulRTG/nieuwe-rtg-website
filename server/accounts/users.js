@@ -297,7 +297,7 @@ const { issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActi
 const { publicUser } = require('./profiel')({ realNameOf, emailOf, phoneOf });
 
 /* Ledendossier, verificatie en AVG-vergetelheid wonen in ./dossier.js. */
-const { getMemberState, saveMemberState, wijzigMemberState, setVerification, listByVerification,
+const { getMemberState, saveMemberState, wijzigMemberState, setVerification, wijzigVerificatie, listByVerification,
   conversations, ledenRegisterRijen, deleteUser } = require('./dossier').maakDossier(getUserById);
 
 const { findByPublicMail, reservePublicMail } = require('./publiekmail')({ getUserById, getMemberState, saveMemberState });
@@ -311,5 +311,5 @@ module.exports = {
   zetSessiegrens,
   issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken, wachtIntrekkingen, issueActionToken, verifyActionToken,
   setEmailVerified, createReset, findByReset, consumeReset, setPassword, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash,
-  getMemberState, saveMemberState, wijzigMemberState, setVerification, listByVerification, conversations, ledenRegisterRijen, deleteUser
+  getMemberState, saveMemberState, wijzigMemberState, setVerification, wijzigVerificatie, listByVerification, conversations, ledenRegisterRijen, deleteUser
 };

@@ -23,10 +23,19 @@ const api = (pad, body, t) => fetch(base + pad, { method: 'POST',
   body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 const regels = () => fs.readFileSync(ontvanger.bestand, 'utf8').trim().split('\n').filter(Boolean).map(r => JSON.parse(r));
 
-test.before(async () => {
+test.before(async (t) => {
   ontvanger = maakOntvanger({ map: path.join(TMP, 'tweede-machine') });
   /* 127.0.0.2: de ankerpost weigert 127.0.0.1 en localhost als "deze machine zelf". */
-  await new Promise((ja, nee) => ontvanger.server.listen(0, '127.0.0.2', ja).on('error', nee));
+  try {
+    await new Promise((ja, nee) => ontvanger.server.listen(0, '127.0.0.2', ja).on('error', nee));
+  } catch (fout) {
+    if (fout && fout.code === 'EADDRNOTAVAIL') {
+      base = null;
+      t.skip('[infra:loopback-alias] 127.0.0.2 is in deze omgeving niet als loopback-alias beschikbaar');
+      return;
+    }
+    throw fout;
+  }
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: path.join(TMP, 'data'),
     RTG_ANKERPOST_URL: 'http://127.0.0.2:' + ontvanger.server.address().port + '/', RTG_ANKERPOST_ONVEILIG: '1' } });
   base = srv.base;
@@ -41,7 +50,8 @@ test.before(async () => {
 });
 test.after(() => { stop(srv && srv.child); ontvanger.server.close(); try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} });
 
-test('een AVG-wissing ankert zelf door: getekende herzegeling naar buiten, en de volgende ronde klopt', async () => {
+test('een AVG-wissing ankert zelf door: getekende herzegeling naar buiten, en de volgende ronde klopt', async (t) => {
+  if (!base) return t.skip('[infra:loopback-alias] 127.0.0.2 is in deze omgeving niet als loopback-alias beschikbaar');
   const eerst = await api('/api/office/anker/post', {}, kantoor);
   assert.equal(eerst.status, 200);
   assert.equal(eerst.body.uitkomst.ok, true, 'het eerste blok staat buiten: ' + JSON.stringify(eerst.body.uitkomst));

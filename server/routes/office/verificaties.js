@@ -32,6 +32,20 @@ module.exports = (octx, gedeeld) => {
     const user = accounts.getUserById(Number(req.body.userId));
     if (!user) return res.status(404).json({ error: 'Account niet gevonden.' });
     const status = req.body.decision === 'approve' ? 'verified' : 'rejected';
+    /* Valideer documentvelden VOOR het auditspoor en voor iedere accountmutatie.
+       Een ongeldig document mag geen besluitregel opleveren en mag nooit een
+       half gewijzigd dossier achterlaten. */
+    let gebIn = '';
+    if (status === 'verified') {
+      gebIn = String(req.body.geboortedatum || '').slice(0, 10);
+      if (gebIn) {
+        const jaar = Number(gebIn.slice(0, 4));
+        const nuJaar = tijdzone.jaarIn(klok.datum());
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(gebIn) || isNaN(Date.parse(gebIn)) || jaar < nuJaar - 120 || jaar > nuJaar) {
+          return res.status(400).json({ error: 'Die geboortedatum lijkt niet te kloppen; controleer hem op het document.' });
+        }
+      }
+    }
     /* HET BESLUIT ZELF LIET GEEN SPOOR NA, en dat is de zwaarste handeling die
        dit kantoor kent: iemand kijkt naar een paspoortscan en een selfie, legt
        nationaliteit en geslacht vast, of wist het bewijs. De enige regel die
@@ -55,11 +69,10 @@ module.exports = (octx, gedeeld) => {
       waarom: 'KYC-besluit: identiteit ' + (status === 'verified' ? 'goedgekeurd' : 'afgewezen, bewijs gewist'),
       bron: 'backoffice/verificaties' });
     if (!spoor || !spoor.ok) return res.status((spoor && spoor.status) || 503).json({ error: NIET_VAST });
-    accounts.setVerification(user.id, status);
+    const md = accounts.getMemberState(user.id) || {};
     // gezichtscontrole (selfie x paspoort) en nationaliteit vastleggen bij goedkeuren:
     // zo weten we dat het paspoort bij de codenaam en de persoon hoort (eis 5)
     if (status === 'verified') {
-      const md = accounts.getMemberState(user.id) || {};
       if (req.body.faceMatch !== undefined) md.faceMatch = req.body.faceMatch === true;
       if (req.body.nationaliteit) md.nationaliteit = String(req.body.nationaliteit).slice(0, 40);
       /* DE GEBOORTEDATUM VAN HET DOCUMENT, en dit was het gat.
@@ -78,13 +91,7 @@ module.exports = (octx, gedeeld) => {
          'opgegeven'. Wat er WEL binnenkomt, wordt gecontroleerd -- een
          onleesbare datum is erger dan geen datum, want die ziet eruit als
          bewijs. */
-      const gebIn = String(req.body.geboortedatum || '').slice(0, 10);
       if (gebIn) {
-        const jaar = Number(gebIn.slice(0, 4));
-        const nuJaar = tijdzone.jaarIn(klok.datum());
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(gebIn) || isNaN(Date.parse(gebIn)) || jaar < nuJaar - 120 || jaar > nuJaar) {
-          return res.status(400).json({ error: 'Die geboortedatum lijkt niet te kloppen; controleer hem op het document.' });
-        }
         md.geboren = gebIn;
         md.geborenBron = 'paspoort';
       }
@@ -95,16 +102,17 @@ module.exports = (octx, gedeeld) => {
          bewaarveger de scan en de selfie (besluit van de eigenaar in het
          papierwerkregister, 2 augustus 2026). */
       md.geverifieerdOp = klok.datum().toISOString();
-      accounts.saveMemberState(user.id, md);
     } else {
       /* Afgewezen = direct wissen. De afwijzingsmail vraagt om een nieuwe,
          scherpere foto; het oude bewijs heeft dan geen doel meer en blijft
          zonder deze regel eeuwig als restant in de kluis staan. */
-      const md = accounts.getMemberState(user.id) || {};
       try { require('../../identiteitsmap').maakIdentiteitsmap(UPLOAD_DIR).wisAllesVan(user.id); } catch (e) {}
-      accounts.setVerification(user.id, status, null);
-      if (md.selfie) { delete md.selfie; accounts.saveMemberState(user.id, md); }
+      if (md.selfie) delete md.selfie;
     }
+    /* Status en dossier landen samen. Bij afwijzing is de selfie al uit het
+       dossier gehaald; bij goedkeuring zijn documentvelden gevalideerd voordat
+       het auditspoor werd vastgelegd. */
+    accounts.wijzigVerificatie(user.id, { status, memberState: md });
     mail.send(accounts.emailOf(user), status === 'verified' ? 'Uw identiteit is geverifieerd' : 'Uw verificatie is afgewezen',
       'Beste ' + accounts.realNameOf(user) + ',\n\n' +
       (status === 'verified' ? 'Uw identiteit is geverifieerd. U kunt nu in een tik boeken.' :

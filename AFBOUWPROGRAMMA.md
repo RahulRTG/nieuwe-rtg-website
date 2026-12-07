@@ -1,5 +1,32 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Intrekkingstermijnen behouden — 7 december 2026
+
+Vanaf `0dec7b8a3`: een opnieuw ontvangen intrekking met een kortere termijn
+kon de bestaande langere blokkade vervangen. De nieuwe regressies zagen dit
+rood in echte PostgreSQL, lokale SQLite en de geheugencache. Alle drie bewaren
+nu de langste termijn. Redis bewaart bij zo'n herhaling atomisch de bestaande
+payload én TTL en publiceert die langere intrekking; andere buskanalen behouden
+hun vervangsemantiek. Ook deze Redis-regressie is met een geheugenmutatie rood
+gezien. Verlenging blijft mogelijk; intrekkingen blijven vervallen.
+
+De lokale intrekkingsopslag en de duurzame Redis-publicatie zijn eigen
+opslagonderdelen geworden; tokencontrole en busroutering blijven gescheiden.
+De bestaande lokale transactie, rollback en accountrequestgrens blijven intact.
+55 gerichte tests slagen met Node 26.14.0 zonder skip/todo: 41 account-/bus- en
+intrekkingsregressies, 6 echte PG-accounttests, 4 echte Redis-tests en de
+multi-worker/crash/uitlogproef (4). De nieuwe Redis-test weigert uitvoering
+zonder de vereiste dienst in plaats van zichzelf groen over te slaan.
+Ook 17 registertests, de norm en de deltapoort slagen. Na het verversen van
+de afgeleide registers slaagt de volledige statische controle. Geen norm is
+verruimd en geen vervaldatum is verlengd.
+
+De eerdere incidentele 503 bij uitloggen is vóór en na deze wijziging niet
+gereproduceerd en dus niet verklaard. De uitlogassertie toont voortaan de
+foutrespons. Geen retry toegevoegd. Deze reparatie lost een afzonderlijk
+bewezen termijnprobleem op; zij sluit de 24 historische architectuurafspraken
+of de integrale PG-/browser-/Experience-kwalificatie niet. Geen merge of uitrol.
+
 ## Mail- en loggrenzen afgebouwd — 7 december 2026
 
 Vanaf `084614e68`: één SMTP-antwoordlezer voor smarthost en directe MX-bezorging.

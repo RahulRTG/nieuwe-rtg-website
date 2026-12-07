@@ -63,7 +63,7 @@ test('werkplektaak: twee workers, conflict, bewust nieuw en herstart', {skip,tim
   await t.test('ingetrokken accountsessie mag ook een bestaande ontvangst niet opvragen',async()=>{
    const ander=await start('intrekking');await login(ander);await login(c);
    const geldig=await api(ander,'auth/me',{},c.token);assert.equal(geldig.status,200,JSON.stringify(geldig));
-   const voor=await taken();assert.equal((await api(c,'logout')).status,200);
+   const voor=await taken(),uitlog=await api(c,'logout');assert.equal(uitlog.status,200,JSON.stringify(uitlog));
    const geweigerd=await api(ander,pad,body,c.token);assert.equal(geweigerd.status,403,JSON.stringify(geweigerd));
    assert.deepEqual(await taken(),voor);
   });

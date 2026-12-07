@@ -17,26 +17,7 @@ const mirror = require('./mirror');
 const intrekSignaal = require('../kern/intreksignaal');
 
 module.exports = function maakIntreklijst(strikt) {
-  function schrijfIntrekking(soort, waarde, hash, exp) {
-    const doe = () => {
-      S.zin('DELETE FROM ingetrokken_tokens WHERE verloopt < ?').run(klok.nu());
-      S.zin('DELETE FROM intrekking_outbox WHERE verloopt < ?').run(klok.nu());
-      S.zin('INSERT OR REPLACE INTO ingetrokken_tokens (hash, verloopt) VALUES (?, ?)').run(hash, exp);
-      S.zin('INSERT OR REPLACE INTO intrekking_outbox (sleutel, soort, waarde, verloopt) VALUES (?, ?, ?, ?)')
-        .run(soort + ':' + waarde, soort, waarde, exp);
-    };
-    const doelDb = S.huidigeDb();
-    if (!doelDb || typeof doelDb.exec !== 'function') return doe();
-    /* Een accountrequest heeft al een geïsoleerde lokale transactie. Daar nog
-       een BEGIN omheen zetten faalt, en op S.db beginnen terwijl S.zin naar de
-       werkkopie wijst zou zelfs twee verschillende transacties veinzen. */
-    if (doelDb !== S.db) return doe();
-    // liever 503 dan een schijnuitlog (./transactie.js)
-    require('./transactie').eisVrij('tokenintrekking');
-    doelDb.exec('BEGIN IMMEDIATE');
-    try { doe(); doelDb.exec('COMMIT'); }
-    catch (e) { try { doelDb.exec('ROLLBACK'); } catch (e2) {} throw e; }
-  }
+  const schrijfIntrekking = require('./intrekking-opslag');
 
   /* De outbox bevat alleen een tokenvinger of niet-geheime sid. Hij wordt pas
      gewist nadat SET+PX+PUBLISH in Redis geslaagd is. */

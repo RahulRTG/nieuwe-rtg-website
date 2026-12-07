@@ -25,4 +25,11 @@ function gebroken(journaal, kant, tekst) {
   throw e;
 }
 
-module.exports = { gebroken, commandHash, commandHeel, zonder };
+/* Een geldige keten met een botsende wijziging is een herleesbaar conflict. */
+function conflict(tekst) {
+  const e = new Error(tekst || 'Het auditspoor veranderde tijdens dit verzoek.');
+  e.code = 'PG_REQUEST_CONFLICT';
+  throw e;
+}
+
+module.exports = { conflict, gebroken, commandHash, commandHeel, zonder };

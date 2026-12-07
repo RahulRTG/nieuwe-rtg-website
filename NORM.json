@@ -1095,6 +1095,15 @@
       "van": 318,
       "vervalt": "2026-12-01",
       "meter": "keuringOmvang 318 -> 320",
+      "naar": 320,
+      "aflossingsbewijs": {
+        "datum": "2026-12-07",
+        "van": 360,
+        "naar": 356,
+        "bronVan": "keuringOmvang 350 -> 360; keuringDubbeling 184 -> 192",
+        "bronNaar": "huidige meter",
+        "bewijs": "De expliciet gevraagde onderwerpnaden zijn uitgevoerd: ledger-vegen staat sinds 084614e68 los van de geordende rijschrijver; handelingLog en apiSpoor hebben nu eigen mergemodules achter dezelfde verzoeksporen-ingang. Ledger is 8263 bytes; de auditmodules blijven afzonderlijk onder de waarschuwingsband. De eerder gemeten daling 360 -> 356 was nog nergens als omvangaflossing toegewezen; de volledige vier punten worden uitsluitend aan deze tranche van twee toegewezen, niet opnieuw aan andere afspraken. Echte PostgreSQL-auditproef 8/8, PostgreSQL-ledger 1/1 en SQLite-ledger 2/2 slagen. Audit/requestregressies bewaken retentie, wissing, ketenbreuk, gelijktijdigheid en opslagfalen; routerregressie is met geheugenmutatie rood gezien. Botsende inhoud onder hetzelfde command-ID wordt nu aantoonbaar geweigerd. Geen norm verruimd of termijn verlengd."
+      },
       "reden": "De samenvoeging van de tien open PR-takken op 6 september 2026 brengt met #193 (Heritage) twee modules in de waarschuwingsband onder 10 kB: server/db/tx/ledger.js groeide van 8378 naar 9824 bytes door het ledgertrim en het dubbele-ref-behoud, en server/pg/verzoeksporen.js is nieuw met 10093 bytes. Geen van beide overschrijdt de harde grens. Aflossen is deze twee langs hun onderwerpnaad te knippen (de trim los van de rij, de API-sporen los van de handelingssporen); dat hoort in een eigen wijziging en niet in een samenvoeging die tien takken tegelijk draagt."
     },
     {

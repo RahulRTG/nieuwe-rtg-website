@@ -1,5 +1,40 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Auditgrenzen en eerste historische omvangafspraak gesloten — 7 december 2026
+
+Vanaf `9ebe2ec54`: de afspraak `keuringOmvang 318 -> 320` noemt twee
+concrete naden. De ledger-veegronde staat al los van de geordende rijschrijver;
+nu hebben ook handelingLog en apiSpoor eigen mergemodules. De bestaande
+verzoeksporen-ingang blijft compatibel. Nieuwste-eerst met staartretentie blijft
+onderscheiden van oudste-eerst met teller en gecontroleerde AVG-wissing.
+Beide gebruiken dezelfde conflict- en ketenbreukfouten, met behoud van alarm.
+
+Daarbij bleek een echte fout: een gedeeld command-ID met verschillende inhoud
+werd stil ontdubbeld. Een eerst rode regressie bewijst dat nu uitsluitend gelijk
+bewijs wordt ontdubbeld; botsende inhoud weigert het verzoek. Herbaseren mag
+alleen de ketenpositie veranderen. De nieuwe routerregressie bewaakt volgorde,
+teller, ketenintegriteit en ongewijzigde invoer; een geheugenmutatie die de
+remote toevoeging weglaat laat haar daadwerkelijk zakken.
+
+89 gerichte tests slagen zonder skip/todo: 29 audit/request/SQLite-ledger,
+8 echte PostgreSQL-audit, 1 echte PostgreSQL-ledger en 51 register-/vervaltests.
+De PG-herproef op een hergebruikte database faalde terecht op een bestaand
+testaccount; de afsluitende run gebruikte een nieuwe lege database en slaagde.
+Geen testretry ingebouwd. Volledige statische controle, norm en deltapoort
+slagen. Registers zijn opnieuw afgeleid; Experience blijft NOT_TESTED.
+
+De eerdere daling van omvang 360 naar 356 was nog niet als aflossing gebruikt.
+Alle vier punten zijn nu uitsluitend aan deze ene tranche toegewezen; geen
+hergebruik voor andere afspraken. De huidige splitsing zelf verlaagt die meter
+niet verder: verzoeksporen was al onder de waarschuwingsband, maar de gevraagde
+inhoudelijke scheiding ontbrak. Geen datum verlengd of norm verruimd.
+
+De vervalpoort blijft terecht rood op **23** afspraken: 10 omvang, 5 dubbeling,
+6 kernbreedte en 2 gedeelde kern. NORM.json blijft de bron per afspraak.
+Ook de integrale PG-/browserkwalificatie, de 912 vervallen APPWERKT-bewijzen,
+Experience en externe productievoorwaarden zijn hiermee niet gesloten.
+PR 727 was bij de actuele controle open en geblokkeerd; geen merge of uitrol.
+
 ## Intrekkingstermijnen behouden — 7 december 2026
 
 Vanaf `0dec7b8a3`: een opnieuw ontvangen intrekking met een kortere termijn

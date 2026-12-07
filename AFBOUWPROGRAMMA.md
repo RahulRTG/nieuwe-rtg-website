@@ -1,5 +1,39 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Leesgrenzen: teller en herstelceremonie los van hun beeld — 8 december 2026
+
+Vanaf `08caa1c4c`: de expliciet gevraagde scheiding tussen mensdeur-teller en
+uitslag is uitgevoerd. `mensdeur-beeld.js` rekent uitsluitend met een projectie;
+opslag, buffer, spoelen en autorisatie blijven erbuiten. De drie categorieën,
+sortering, lijstgrens van 50 en zichtbare overloop blijven behouden. De uitleg
+over tellen zonder gedragsjournaal blijft bij de bijbehorende code.
+
+Ook eigenaarsherstel heeft een afzonderlijk leesbeeld en afzonderlijke
+meldkanalen. De ceremonie behoudt quorum, zeven dagen wachten, afbreken en het
+eenmalige registratievenster. Een nieuwe, eerst rode regressie vond dat de
+status levende logobjecten inclusief eventuele interne velden doorgaf. De
+projectie geeft nu uitsluitend benoemde velden in nieuwe objecten terug.
+Een mailfout verandert de wachttijd niet; bordmelding en begrensd journaal
+blijven behouden. Er is geen nieuwe bevoegdheid of herstelweg toegevoegd.
+
+115 gerichte tests slagen zonder skip/todo: 35 teller-/herstel-/quorumtests,
+11 tests tegen echte lokale serverroutes en 69 register-/vervaltests. De
+volledige statische controle, normcontrole en deltapoort slagen. De
+projectietest is ook met een geheugenmutatie van de lijstgrens rood gezien.
+De PostgreSQL-schrijfweg is niet veranderd en in deze tranche niet opnieuw
+integraal gekwalificeerd. Registers zijn opnieuw afgeleid; Experience blijft
+NOT_TESTED en APPWERKT-bewijzen blijven afzonderlijk te vernieuwen.
+
+Keuring meet omvang **355 -> 354**, dubbeling blijft **187**. Het ongebruikte
+omvangpunt **356 -> 355** uit de vorige tranche plus dit nieuwe punt betalen
+uitsluitend **320 -> 322**. De eerdere vier punten **360 -> 356** blijven
+uitsluitend aan de auditgrenzen-tranche toegewezen. Geen dubbeltelling,
+meetwijziging, normverruiming of uitgestelde deadline.
+
+De vervalpoort meldt nu **21** open afspraken: 9 omvang, 4 dubbeling,
+6 kernbreedte en 2 gedeelde kern. Dit is geen vrijgave voor main of productie;
+de overige integrale en externe releasevoorwaarden blijven open.
+
 ## Persoonscodes: gedeelde uitvoering, aparte domeindeuren — 7 december 2026
 
 Vanaf `15db86296`: deelnemers en vrijwilligers gebruiken nu dezelfde uitvoering

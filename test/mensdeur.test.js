@@ -32,6 +32,31 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { maakMensdeur, MAX_PADEN } = require('../server/kern/kantoor/mensdeur');
 
+test('uitslag is een begrensde privacyprojectie, los van teller en opslag', () => {
+  const projecteer = require('../server/kern/kantoor/mensdeur-beeld');
+  const kaart = {};
+  for (let i = 1; i <= 60; i++) {
+    kaart['a' + i] = Object.freeze({ pad: '/api/anoniem/' + i, metMens: 0, zonderMens: i, wie: 'intern' });
+    kaart['m' + i] = Object.freeze({ pad: '/api/mens/' + i, metMens: i, zonderMens: 0, wanneer: 'intern' });
+  }
+  kaart.beide = Object.freeze({ pad: '/api/beide', metMens: 2, zonderMens: 3 });
+  kaart.overig = Object.freeze({ pad: 'overig', metMens: 0, zonderMens: 61, overgelopen: 61 });
+  Object.freeze(kaart);
+  const s = projecteer(kaart);
+  assert.equal(s.padenGezien, 122);
+  assert.equal(s.verzoeken, 3726);
+  assert.equal(s.alleenAnoniem, 61);
+  assert.equal(s.alleenOpNaam, 60);
+  assert.equal(s.beide, 1);
+  assert.equal(s.werklijst.length, 50);
+  assert.equal(s.kanNuAlDicht.length, 50);
+  assert.equal(s.werklijst[0].overgelopen, 61);
+  assert.equal(s.kanNuAlDicht[0].metMens, 60);
+  assert.ok(!JSON.stringify(s).includes('intern'));
+  s.kanNuAlDicht[0].metMens = 999;
+  assert.equal(kaart.m60.metMens, 60, 'de uitslag gaf een levende teller terug');
+});
+
 function opzet(opties) {
   const db = { data: {} };
   let bewaard = 0;

@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 187,
-    "keuringOmvang": 355,
+    "keuringOmvang": 354,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,20 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 355 -> 354",
+      "reden": "Vanaf 08caa1c4c zijn teller en leesbeeld van mensdeur gescheiden. Eigenaarsherstel heeft afzonderlijke leesprojectie en meldkanalen; de ceremonie blijft beslissen. Keuring meet één bandmodule minder, dubbeling blijft 187. Geen meetregel gewijzigd.",
+      "waarheen": "mensdeur-beeld.js krijgt alleen een projectie, geen opslag of schrijfvermogen. eigenaarherstel-beeld.js geeft alleen benoemde statusvelden en kopieën van logregels terug; een eerst rode regressie bewaakt dat. eigenaarherstel-meldingen.js verandert geen quorum of venster. Dit omvangpunt plus het ongebruikte punt 356 -> 355 betaalt uitsluitend tranche 320 -> 322."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 360 -> 356",
+      "reden": "Historisch meetanker, geen nieuwe verbetering: de stand 356 op 15db86296 is al vastgelegd in de auditgrenzen-tranche. Alle vier eerdere punten blijven uitsluitend toegewezen aan 318 -> 320.",
+      "waarheen": "Dit anker markeert alleen het begin van de niet-overlappende afbouw 356 -> 354, verdeeld over 08caa1c4c en de leesgrenzen-tranche. De eerdere aflossing wordt niet hergebruikt."
+    },
     {
       "datum": "2026-12-07",
       "soort": "structureel",
@@ -2961,6 +2975,15 @@
       "van": 320,
       "vervalt": "2026-12-01",
       "meter": "keuringOmvang 320 -> 322",
+      "naar": 322,
+      "aflossingsbewijs": {
+        "datum": "2026-12-08",
+        "van": 356,
+        "naar": 354,
+        "bronVan": "keuringOmvang 360 -> 356",
+        "bronNaar": "huidige meter",
+        "bewijs": "De expliciet gevraagde scheiding tussen teller en uitslag is uitgevoerd: mensdeur-beeld.js is een zuivere projectie, zonder opslag, spoelen of autorisatie. De uitleg blijft bij de bijbehorende code. Tests bewaken drie categorieën, sortering, maximum 50, overloop, privacy en ongewijzigde bron. Een geheugenmutatie die de lijstgrens verruimt is rood gezien. De echte serverroutes voor kantoor en eigenaarsherstel slagen 11/11. Omvang 356 -> 355 uit 08caa1c4c was nog niet toegewezen; samen met 355 -> 354 door de scheiding van ceremonie, meldingen en leesbeeld bij eigenaarsherstel zijn precies twee nieuwe punten beschikbaar. Alleen deze tranche krijgt die twee; eerdere 360 -> 356 wordt niet hergebruikt."
+      },
       "reden": "De schaduwmeting van de kantoordeur brengt twee bestanden mee die vlak onder de 10 kB-grens zitten: server/kern/kantoor/mensdeur.js en test/mensdeur.test.js. Dat is groei door TOEVOEGEN en niet door iets te laten verslechteren -- precies het geval dat bij deze meter al eerder is uitgeschreven ('ontstaan door bestanden toe te voegen'). De omvang zit in de koppen, en die dragen hier de reden waarom de meting een TELLER is en geen journaal (KANTOOR.md par. 11.3); die weghalen om een getal te halen maakt de code slechter. Sluitweg: wie de kop wil verkorten, splitst de teller van de uitslag -- niet de uitleg van de code."
     },
     {

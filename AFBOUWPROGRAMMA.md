@@ -1,5 +1,33 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Mail- en loggrenzen afgebouwd — 7 december 2026
+
+Vanaf `084614e68`: één SMTP-antwoordlezer voor smarthost en directe MX-bezorging.
+Vroege antwoorden blijven bewaard; sluiting, socketfout en timeout wijzen alle
+wachtenden af zonder een volgend antwoord aan een oud commando te geven.
+De bestaande tekstformaten blijven intact. Directe STARTTLS wacht nu op
+`secureConnect`, na certificaatcontrole, in plaats van het eerdere `secure`.
+De bestaande certificaatproef ving dat verkeerde moment daadwerkelijk.
+
+De begrensde foutaggregatie staat los van loguitvoer en HTTP-middleware;
+redactie blijft vóór de aggregatie plaatsvinden. Nieuwe regressies bewaken
+de capaciteitsgrens, recency bij gelijke klok en niet-schrijfbare projecties.
+
+55 gerichte tests slagen met Node 26.14.0, zonder skip/todo, inclusief lokale
+SMTP/TLS, DKIM, logredactie en mail-uitgang. Drie gecontroleerde geheugenmutaties
+falen zoals bedoeld: een verruimde foutgroepgrens, verloren vroege antwoorden
+en het verkeerde TLS-signaal. Ook 42 Experience-register- en vervalbewakertests
+slagen zonder skip/todo; dit bewijst de bewakers, niet de schermervaring.
+De bestaande normmeting is groen en meet
+`keuringOmvang` 358 → 356; alleen die norm is aangescherpt. De directe SMTP-module
+blijft terecht in de waarschuwingsband. Geen proza weggeknipt om de meter te halen.
+De volledige statische controle en deltapoort slagen. De statische controle
+meldt tegelijk 912 vervallen APPWERKT-bewijzen; dat is geen releasegroen.
+
+Dit is inhoudelijke deelafbouw, niet de aflossing van een volledige historische
+afspraak: **24 verlopen afspraken blijven open**. Geen integrale releaseproef,
+merge of uitrol; de eerder genoemde PG-, browser- en Experience-gaten blijven open.
+
 ## Vervolg op de 25 verlopen afspraken — 7 december 2026
 
 Vanaf `41358ca93` zijn twee echte dubbelingen samengevoegd: de collectiehandeling

@@ -17,6 +17,31 @@ function stil(fn) {
 // het net als in productie, waar dezelfde route-regel de fout gooit.
 function boem(msg) { return new Error(msg); }
 
+test('foutgroepen zijn begrensd en recency blijft juist bij een gelijke klok', t => {
+  t.mock.method(Date, 'now', () => 1000);
+  stil(() => {
+    log.foutenReset();
+    const meld = naam => {
+      const fout = new Error(naam);
+      fout.stack = 'Error\n at vastePlek';
+      log.uitzondering(fout, { bron: 'test' });
+    };
+    for (let i = 0; i < 60; i++) meld('soort-' + String.fromCharCode(65 + i));
+    meld('soort-A');
+    meld('nieuwste');
+  });
+  const s = log.foutenSamenvatting(100);
+  assert.strictEqual(s.totaal, 62);
+  assert.strictEqual(s.distinct, 60);
+  assert.strictEqual(s.recent[0].bericht, 'nieuwste');
+  assert.strictEqual(s.recent[1].bericht, 'soort-A');
+  assert.strictEqual(s.recent[1].aantal, 2);
+  assert.ok(!s.recent.some(g => g.bericht === 'soort-B'), 'langst ongebruikte groep verdwijnt');
+  s.recent[0].aantal = 999;
+  assert.strictEqual(log.foutenSamenvatting(1).recent[0].aantal, 1, 'bord krijgt een projectie, geen schrijfbare teller');
+  log.foutenReset();
+});
+
 test('gelijksoortige storingen vallen samen tot een groep met een teller', () => {
   stil(() => {
     log.foutenReset();

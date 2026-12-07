@@ -108,6 +108,30 @@ test('modelvrije proeven: budget, brief bewaren/heropenen, hoorbare WAV en leesr
       assert.equal(eerste.body.transcript.replace(/^Classificatie: Strikt\. /, '') +
         tweede.body.transcript.replace(/^Classificatie: Strikt\. /, ''), lang, 'geen tekst verloren tussen delen');
       assert.equal((await api('/api/kantoorpakket/ai', { id, opdracht: 'voorlezen', vraag: { start: -1 } }, token)).status, 400);
+      assert.equal((await api('/api/kantoorpakket/bewaar', { id, inhoud: { tekst: '<p>Hallo!</p><p>Bedankt!</p>' } }, token)).status, 200);
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.evaluate(id => window.RTGOffice.openen(id), id);
+      await page.evaluate(() => window.RTGDocs.diep());
+      await page.locator('#officeMeer > summary').click();
+      await page.locator('#regelHulpBtn').click();
+      await page.locator('#aiOpdracht').selectOption('vaste-vertaling');
+      assert.match(await page.locator('#aiHerkomst').textContent(), /Onbekende tekst wordt niet vertaald/);
+      await page.locator('#aiVraagBtn').click();
+      await page.waitForFunction(() => document.getElementById('aiUit').value === 'Hello!\nThanks!');
+      assert.equal((await api('/api/kantoorpakket/open', { id }, token)).body.inhoud.tekst,
+        '<p>Hallo!</p><p>Bedankt!</p>', 'het vertaalvoorstel schrijft niet stil');
+      await page.locator('#aiToepas').click();
+      // Voorlezen bewaart via de bestaande route, zonder een aparte testmutatie.
+      await page.locator('#officeMeer > summary').click();
+      await page.locator('#regelHulpBtn').click();
+      await page.locator('#aiOpdracht').selectOption('voorlezen');
+      const opgeslagen = page.waitForResponse(r => r.url().endsWith('/api/kantoorpakket/ai') &&
+        r.request().postDataJSON().opdracht === 'voorlezen');
+      await page.locator('#aiVraagBtn').click();
+      await opgeslagen;
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.evaluate(id => window.RTGOffice.openen(id), id);
+      assert.match(await page.locator('#tekst').textContent(), /Hello!Thanks!/);
       assert.deepEqual(fouten, []);
       await ctx.close();
     } finally { if (browser) await browser.close(); await stop(srv.child); }

@@ -28,7 +28,42 @@ De gedeelde primitieve laag staat in `server/lib/lokale-taal.js`. Herkomst staat
 in metadata (`bron: lokale-taal` of `lokale-regels`) en wordt niet als technische
 rommel in de menselijke tekst geplakt.
 
+Vaste vertalingen hebben dezelfde uitvoering met AI aan en uit: de centrale
+vertaler kiest het huiswoordenboek vóór modelcache en provider, zowel voor
+losse berichten als voor batches. Meerdere afzonderlijk afgesloten, volledig
+bekende boodschappen mogen op aparte regels staan. Iedere regel moet daarbij
+op zinsinterpunctie eindigen; alleen een regeleinde bewijst geen zinsgrens.
+Een onbekende regel laat de hele brontekst staan. Losse woorden worden nooit
+tot een quasi-vertaling samengevoegd. Een mislukte vertaling wordt niet als
+geslaagde cachetreffer bewaard en kan later opnieuw worden geprobeerd.
+
+Office gebruikt dezelfde woordenboekroute bij de opdracht Engels, ook op een
+strikt document. De gebruiker beoordeelt het voorstel en bewaart het via de
+bestaande documentroute. De schrijfrechten blijven vereist. De lokale route
+verandert geen classificatie en verstuurt geen document naar een model; vrije
+tekst buiten het woordenboek blijft een open gelijkwaardigheidspunt. In de
+harde AI-uitstand bewaakt Office bovendien zelf dat een geïnjecteerde provider
+niet wordt aangeroepen. Deze uitbreiding is getoetst via de gedeelde kern
+voor zes eigenaarsleutels en via echte leden-API's; niet als zes volledige
+browser- en rolkwalificaties.
+
 ## Strikte AI-vrije werkmodus
+
+### Afbakening gekozen op 7 december 2026
+
+De eigenaar kiest voor afgebakende automatische taken zonder AI, met expliciete
+grenzen aan vrije invoer. Dit is toestemming om invoercontracten te beperken,
+geen bewijs dat alle vervangingen al bestaan. Per taak moeten ondersteunde invoer,
+automatisch resultaat, weigering buiten het contract en bewaren/herstellen worden
+gebouwd en beproefd. Een handmatige werkkaart telt niet als automatische uitvoering.
+
+Office heeft daarom een aparte keuze **Vertaal bekende zinnen naar Engels** in
+de modelvrije hulp. Die verwerkt het vaste woordenboek, ook wanneer AI aan staat,
+en wijkt nooit uit naar een model. Onbekende invoer geeft `BUITEN_VAST_WOORDENBOEK`
+zonder voorstel of documentwijziging. De gewone vrije vertaalopdracht blijft
+apart bestaan. Spraakherkenning en vrije beeldduiding hebben nog geen zulke
+automatische vervanging; tekst invoeren of beeldgegevens invullen heet niet
+automatisch herkennen. Appbrede gelijkwaardigheid is dus nog niet voltooid.
 
 `RTG_AI_UIT=1` is de harde productstand voor een huis dat geheel zonder
 modelinference moet kunnen werken. Hij blokkeert externe en lokale providers,

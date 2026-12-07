@@ -14,8 +14,9 @@
     stopRegelSpraak();
     var opdracht = $('#aiOpdracht').value;
     $('#briefVelden').hidden = opdracht !== 'brief';
-    $('#aiVraag').hidden = opdracht === 'brief' || opdracht === 'voorlezen';
-    $('#aiUit').value = ''; $('#aiHerkomst').textContent = '';
+    $('#aiVraag').hidden = ['brief', 'voorlezen', 'vaste-vertaling'].includes(opdracht);
+    $('#aiUit').value = ''; $('#aiHerkomst').textContent = opdracht === 'vaste-vertaling'
+      ? 'Alleen volledige boodschappen uit het vaste woordenboek, bijvoorbeeld Hallo! en Bedankt!, elk op een eigen regel. Onbekende tekst wordt niet vertaald. Geen AI, ook niet als AI aan staat.' : '';
     $('#aiToepas').classList.add('h-weg');
     $('#aiVraagBtn').textContent = opdracht === 'voorlezen' ? 'Maak voorleesgeluid' : 'Maak voorstel';
   }

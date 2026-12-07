@@ -7,7 +7,7 @@
     // in een rekenblad is de formule de enige zinnige opdracht
     Array.prototype.forEach.call($('#aiOpdracht').options, function (o) {
       o.disabled = !magBewerken ? o.value !== 'voorlezen' :
-        (['brief', 'voorlezen'].includes(o.value) && open.soort !== 'tekst') ||
+        (['brief', 'voorlezen', 'vaste-vertaling'].includes(o.value) && open.soort !== 'tekst') ||
         (modelvrij && ['herschrijven', 'engels', 'doorschrijven'].includes(o.value));
     });
     $('#aiOpdracht').value = !magBewerken ? 'voorlezen' : open.soort === 'blad' ? 'formule' : 'samenvatten';

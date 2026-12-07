@@ -7,6 +7,8 @@ const { MAX_VERSIES } = require('./basis');
 const { poort } = require('./uitgangspoort');
 const { samenvat, actiepunten, zinnen } = require('../../lib/lokale-taal');
 const { handmatigeSchrijfhulp } = require('./handmatig');
+const { isAiVrij } = require('../../lib/ai-vrij');
+const { vertaalDocument } = require('./vaste-vertaling');
 
 module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, basis) => {
   const { nu, docMet, naamVan, magSchrijven, magLezen, faseVan, schrijfAudit } = basis;
@@ -67,7 +69,7 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
 
   /* ---- de AI-schrijfhulp: stelt alleen voor, de mens voegt in of niet ---- */
   const AI_OPDRACHTEN = ['samenvatten', 'herschrijven', 'doorschrijven', 'formule',
-    'actiepunten', 'inkorten', 'engels', 'kritisch', 'brief'];
+    'actiepunten', 'inkorten', 'engels', 'vaste-vertaling', 'kritisch', 'brief'];
 
   async function aiHulp(key, did, opdracht, vraag, kring) {
     const d = docMet(did);
@@ -124,6 +126,12 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
       return { status: 200, opdracht, stand: 'lokaal', voorstel:
         (punten.length ? punten : ['Geen vaste structurele lacunes gevonden.']).map((x, i) => (i + 1) + ') ' + x).join('\n') };
     }
+
+    if (['engels', 'vaste-vertaling'].includes(opdracht)) {
+      const vast = vertaalDocument(d, opdracht);
+      if (vast) return vast;
+    }
+    if (isAiVrij() || !anthropic) return handmatigeSchrijfhulp(opdracht, kaal, w);
 
     /* Alleen hier gaat documenttekst naar een model, en een STRIKT document
        niet (OFFICE.md par. 3, punt 10). Lokaal-only is geen uitweg: server/ai.js

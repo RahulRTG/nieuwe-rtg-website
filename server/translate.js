@@ -4,13 +4,13 @@
 
 /* De woordenboeken (seed-inhoud en volledige-boodschaptabellen) staan als
    pure data in een deelmodule. */
-const { NL2EN, EN2NL } = require('./translate/woordenboek');
+const { NL2EN } = require('./translate/woordenboek');
 const { isAiVrij } = require('./lib/ai-vrij');
 const { vertaalWerkkaart } = require('./translate/handmatig');
 const { detect } = require('./translate/taal');
 /* De termtabellen en het wereld-kernwoordenboek wonen in ./translate/boodschap:
    dat is de laag ZONDER model, en zij antwoordt alleen op een hele boodschap. */
-const { volledigeBoodschap } = require('./translate/boodschap');
+const { vasteVertaling } = require('./translate/boodschap');
 
 let anthropic = null;
 function setAnthropic(a) { anthropic = isAiVrij() ? null : a; }
@@ -68,13 +68,16 @@ async function translate(text, to, from, opties) {
     modus: 'brontekst', bron: 'zelfde-taal', handmatig: false, werkkaart: null };
 
   const aiVrij = isAiVrij();
+  const vast = vasteVertaling(text, to);
+  if (vast != null) return { text: vast, translated: vast !== text, from, ai: false,
+    modus: 'woordenboek', bron: 'woordenboek', handmatig: false, werkkaart: null };
   const key = to + '|' + text;
   const hit = aiVrij ? null : cacheLees(key);
   if (hit != null) return { text: hit, translated: hit !== text, from, ai: false,
     modus: 'cache', bron: 'vertaalcache', handmatig: false, werkkaart: null };
 
-  let out = to === 'en' ? NL2EN[text] : (to === 'nl' ? EN2NL[text] : null);
-  let bron = out ? 'woordenboek' : null;
+  let out = null;
+  let bron = null;
   let modelGebruikt = false;
   /* De AI-weg alleen voor wie we kennen. Zonder deze grens is een open
      vertaal-endpoint een gratis doorgeefluik naar een betaalde aanbieder: geen
@@ -89,12 +92,8 @@ async function translate(text, to, from, opties) {
       if (modelTekst) { out = modelTekst; bron = 'model'; modelGebruikt = true; }
     } catch (e) { /* val terug */ }
   }
-  if (!out) {
-    out = volledigeBoodschap(text, to); // alleen als het woordenboek het HELE bericht dekt
-    if (out) bron = 'woordenboek';
-  }
   const result = out || text;
-  if (!aiVrij) cacheSchrijf(key, result);
+  if (!aiVrij && out) cacheSchrijf(key, result);
   const handmatig = !out;
   return { text: result, translated: result !== text, from, ai: modelGebruikt,
     modus: modelGebruikt ? 'model' : handmatig ? 'handmatig' : 'woordenboek',
@@ -131,6 +130,14 @@ async function translateBatch(teksten, to, from, opties) {
       uit[i] = { text, translated: false, resolved: true, from: bron };
       continue;
     }
+    const vast = vasteVertaling(text, to);
+    if (vast != null) {
+      // Ook een vaste UI-vertaling houdt de bestaande expliciete bewaarkeuze;
+      // privé-invoer en de strikte modelvrije stand vullen de kast niet.
+      if (!aiVrij) kastSchrijf(bewaarMag && !!magAiVoor(text), to, text, vast);
+      uit[i] = { text: vast, translated: vast !== text, resolved: true, from: bron };
+      continue;
+    }
     const key = to + '|' + text;
     const hit = aiVrij ? null : cacheLees(key);
     if (hit != null) {
@@ -142,11 +149,7 @@ async function translateBatch(teksten, to, from, opties) {
       uit[i] = { text: uitKast, translated: uitKast !== text, resolved: true, from: bron };
       continue;
     }
-    let vast = to === 'en' ? NL2EN[text] : (to === 'nl' ? EN2NL[text] : null);
-    if (vast) {
-      if (!aiVrij) cacheSchrijf(key, vast);
-      uit[i] = { text: vast, translated: vast !== text, resolved: true, from: bron };
-    } else wacht.push({ i, text, bron, key, ai: !!magAiVoor(text) && !aiVrij });
+    wacht.push({ i, text, bron, key, ai: !!magAiVoor(text) && !aiVrij });
   }
 
   /* Eerst de toegestane modelregels bij elkaar, daarna de lokale regels. Een
@@ -168,7 +171,7 @@ async function translateBatch(teksten, to, from, opties) {
       }
       groep.forEach((item, j) => {
         /* Welke bron wint, en mag zij blijven: ./translate/uitslag.js. */
-        const lokaal = volledigeBoodschap(item.text, to);
+        const lokaal = vasteVertaling(item.text, to);
         const { tekst, magBewaren, uitspraak } = beslis({
           bron: item.text, modelRegel: model ? model[j] : null,
           lokaal, naar: to, tel: gekeurd

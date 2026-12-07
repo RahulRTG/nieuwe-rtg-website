@@ -20,7 +20,7 @@ function api(pad, body, tok) {
 }
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, ANTHROPIC_API_KEY: '' } });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_AI_UIT: '1', ANTHROPIC_API_KEY: '' } });
   base = srv.base;
   const u = Date.now().toString().slice(-8);
   const r = await fetch(base + '/api/auth/register', { method: 'POST',
@@ -58,4 +58,30 @@ test('3. eerlijk bij wat niet kan: lege tekst is een nette fout, een verre taal 
   const ver = await api('/api/vertaal', { tekst: 'goedemorgen', naar: 'ja', van: 'nl' });
   assert.equal(ver.status, 200, 'nooit kapot');
   assert.ok(typeof ver.body.vertaald === 'boolean', 'de eerlijkheidsvlag reist mee');
+});
+
+test('4. vaste boodschappen worden volledig vertaald, een onbekende regel blijft geheel intact', async () => {
+  const tekst = 'Hallo!\nBedankt!';
+  const r = await api('/api/vertaal', { tekst, naar: 'en', van: 'nl' });
+  assert.equal(r.status, 200); assert.equal(r.body.tekst, 'Hello!\nThanks!');
+  assert.equal(r.body.ai, false); assert.equal(r.body.handmatig, false);
+  const onbekend = tekst + '\nEen afspraak die niet in het woordenboek staat.';
+  const u = await api('/api/vertaal', { tekst: onbekend, naar: 'en', van: 'nl' });
+  assert.equal(u.body.tekst, onbekend); assert.equal(u.body.vertaald, false);
+  assert.equal(u.body.handmatig, true);
+});
+
+test('5. Office gebruikt dezelfde vaste vertaling voor een strikt document, met bewaren en heropenen', async () => {
+  const gemaakt = await api('/api/kantoorpakket/maak', { soort: 'tekst', titel: 'Vaste boodschappen' });
+  assert.equal(gemaakt.status, 200);
+  const id = gemaakt.body.id, tekst = '<p>Hallo!</p><p>Bedankt!</p>';
+  assert.equal((await api('/api/kantoorpakket/bewaar', { id, inhoud: { tekst } })).status, 200);
+  assert.equal((await api('/api/kantoorpakket/beheer', { id, classificatie: 'strikt' })).status, 200);
+  const r = await api('/api/kantoorpakket/ai', { id, opdracht: 'engels' });
+  assert.equal(r.status, 200); assert.equal(r.body.ai, false);
+  assert.equal(r.body.voorstel, 'Hello!\nThanks!');
+  assert.equal((await api('/api/kantoorpakket/open', { id })).body.inhoud.tekst, tekst);
+  assert.equal((await api('/api/kantoorpakket/bewaar', { id, inhoud: { tekst: r.body.voorstel } })).status, 200);
+  assert.equal((await api('/api/kantoorpakket/open', { id })).body.inhoud.tekst, r.body.voorstel);
+  assert.equal((await api('/api/kantoorpakket/ai', { id, opdracht: 'engels' }, 'ongeldig')).status, 401);
 });

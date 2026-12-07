@@ -37,8 +37,8 @@ function cacheSchrijf(key, waarde) {
   if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
 }
 
-/* De kast staat NAAST het geheugen en BOVEN het woordenboek: een eerder
-   gemaakte vertaling is beter dan een terugval en kost geen model. */
+/* Na het vaste woordenboek mag een toegestane kasttreffer een nieuwe
+   modelaanroep besparen. De aanroeper bepaalt of deze tekst in de kast hoort. */
 function kastLees(mag, taal, tekst) {
   return (mag && kast) ? kast.lees(taal, tekst) : null;
 }

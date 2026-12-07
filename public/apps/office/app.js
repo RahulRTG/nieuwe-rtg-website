@@ -914,8 +914,9 @@
     stopRegelSpraak();
     var opdracht = $('#aiOpdracht').value;
     $('#briefVelden').hidden = opdracht !== 'brief';
-    $('#aiVraag').hidden = opdracht === 'brief' || opdracht === 'voorlezen';
-    $('#aiUit').value = ''; $('#aiHerkomst').textContent = '';
+    $('#aiVraag').hidden = ['brief', 'voorlezen', 'vaste-vertaling'].includes(opdracht);
+    $('#aiUit').value = ''; $('#aiHerkomst').textContent = opdracht === 'vaste-vertaling'
+      ? 'Alleen volledige boodschappen uit het vaste woordenboek, bijvoorbeeld Hallo! en Bedankt!, elk op een eigen regel. Onbekende tekst wordt niet vertaald. Geen AI, ook niet als AI aan staat.' : '';
     $('#aiToepas').classList.add('h-weg');
     $('#aiVraagBtn').textContent = opdracht === 'voorlezen' ? 'Maak voorleesgeluid' : 'Maak voorstel';
   }
@@ -961,7 +962,7 @@
     // in een rekenblad is de formule de enige zinnige opdracht
     Array.prototype.forEach.call($('#aiOpdracht').options, function (o) {
       o.disabled = !magBewerken ? o.value !== 'voorlezen' :
-        (['brief', 'voorlezen'].includes(o.value) && open.soort !== 'tekst') ||
+        (['brief', 'voorlezen', 'vaste-vertaling'].includes(o.value) && open.soort !== 'tekst') ||
         (modelvrij && ['herschrijven', 'engels', 'doorschrijven'].includes(o.value));
     });
     $('#aiOpdracht').value = !magBewerken ? 'voorlezen' : open.soort === 'blad' ? 'formule' : 'samenvatten';

@@ -15,6 +15,11 @@ function vasteTaken(project) {
   return sjabloon ? sjabloon.taken.slice() : null;
 }
 
+function takenVoorSjabloon(soort) {
+  const index = ['presentatie', 'verslag', 'bouwen'].indexOf(soort);
+  return index < 0 ? null : SJABLONEN[index].taken.slice();
+}
+
 function handmatigeProjectkaart(project) {
   const antwoord = 'Handmatige projectkaart: dit project past niet in een gecontroleerd vast sjabloon. Voeg zelf taken toe die bij jullie doel passen.';
   return {
@@ -29,4 +34,4 @@ function handmatigeProjectkaart(project) {
   };
 }
 
-module.exports = { vasteTaken, handmatigeProjectkaart };
+module.exports = { vasteTaken, takenVoorSjabloon, handmatigeProjectkaart };

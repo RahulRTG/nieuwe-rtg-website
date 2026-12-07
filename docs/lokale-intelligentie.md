@@ -49,6 +49,28 @@ browser- en rolkwalificaties.
 
 ## Strikte AI-vrije werkmodus
 
+### Afgebakende leerhulpen
+
+Overhoren biedt vijf vaste basislijsten en de tafels van 1 tot en met 20.
+Een tafel wordt exact berekend: vermenigvuldiging met 1 tot en met 10.
+Dezelfde bekende keuze gaat bij AI aan en uit vóór ieder model. Alleen een
+volledige bekende lijstnaam of tafelopdracht wordt herkend; `Frans hoofdstuk 3`
+is geen verzoek om de basislijst Frans. De schermkeuze stuurt `vast: true`:
+onbekende invoer krijgt dan 422 zonder opslag en zonder modeluitwijk. Vrije
+onderwerpen op het oude API-pad blijven afzonderlijk bestaan; in AI-uitstand
+maken die geen lijst aan. De bestaande lijstlimiet en eigenaarsrechten blijven
+gelden. De bediening toont na samenstellen de bewaarde lijst en kan na een
+verbindingsfout opnieuw worden gebruikt.
+
+Projecten biedt een expliciete keuze uit presentatie, verslag en bouwen.
+Die voegt zes vaste processtappen toe, zonder de vrije projecttitel te
+interpreteren. Het is geen persoonlijke inhoud of zelfstandig projectadvies.
+Herhalen voegt geen dubbele taken toe en geeft geen nieuwe melding. Past het
+hele sjabloon niet binnen veertig taken, dan weigert de afgebakende route zonder
+een half plan op te slaan. De leden- en gezinsroutes houden hun eigen
+toegangscontrole. De browserproef bewaart, heropent en controleert weigeringen;
+de kerntoetsen verbieden modelaanroepen in beide AI-standen.
+
 ### Afbakening gekozen op 7 december 2026
 
 De eigenaar kiest voor afgebakende automatische taken zonder AI, met expliciete

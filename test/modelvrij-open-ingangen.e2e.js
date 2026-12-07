@@ -40,10 +40,12 @@ for (const width of [390, 1440]) test('modelvrij Bestellen '+width+': Bezorgen m
   await page.locator('#onbGate').waitFor({state:'hidden'});
   await page.locator('.js-boq[data-pid="' + product.id + '"]').fill(String(product.minBestel || 2));
   await page.locator('.js-bobestel[data-code="MERCABIZA"]').evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
-  assert.equal(await page.locator('.js-bobestel[data-code="MERCABIZA"]').evaluate(el => {
+  const klikruimte = await page.locator('.js-bobestel[data-code="MERCABIZA"]').evaluate(el => {
     const r=el.getBoundingClientRect(),pill=document.querySelector('#osPill').getBoundingClientRect();
-    return r.bottom < pill.top && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
-  }), true, 'de hele bestelknop past boven de Home-knop en ontvangt een echte tik');
+    const geraakt = document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    return { vrij: r.bottom < pill.top && el.contains(geraakt), knop: r.toJSON(), home: pill.toJSON(), geraakt: geraakt && geraakt.outerHTML.slice(0, 300) };
+  });
+  assert.equal(klikruimte.vrij, true, 'de hele bestelknop past boven de Home-knop en ontvangt een echte tik: ' + JSON.stringify(klikruimte));
   const [r] = await Promise.all([page.waitForResponse(r => r.url().endsWith('/api/groothandel/bestel')),
     page.locator('.js-bobestel[data-code="MERCABIZA"]').click({timeout:10000})]);
   assert.equal(r.status(), 200);const order = (await r.json()).order;assert.ok(order.ref);

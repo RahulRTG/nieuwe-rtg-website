@@ -42,30 +42,44 @@ module.exports = (ctx) => {
 
   /* Een model kan een lijst maken; de modelvrije route kiest alleen een
      herkenbare, gecontroleerde vaste leslijst en raadt nooit een onderwerp. */
-  const DEMO_LIJSTEN = [
-    { test: /hoofdstad|europ/i, naam: 'Hoofdsteden van Europa', paren: [
+  const VASTE_LIJSTEN = [
+    { test: /^(hoofdsteden van europa|hoofdsteden)$/i, naam: 'Hoofdsteden van Europa', paren: [
       { v: 'Nederland', a: 'Amsterdam' }, { v: 'Belgie', a: 'Brussel' }, { v: 'Frankrijk', a: 'Parijs' }, { v: 'Duitsland', a: 'Berlijn' },
       { v: 'Spanje', a: 'Madrid' }, { v: 'Italie', a: 'Rome' }, { v: 'Portugal', a: 'Lissabon' }, { v: 'Polen', a: 'Warschau' },
       { v: 'Griekenland', a: 'Athene' }, { v: 'Noorwegen', a: 'Oslo' }] },
-    { test: /engels|english/i, naam: 'Engelse woordjes', paren: [
+    { test: /^(engelse woordjes|engels|english)$/i, naam: 'Engelse woordjes', paren: [
       { v: 'de hond', a: 'dog' }, { v: 'de kat', a: 'cat' }, { v: 'het huis', a: 'house' }, { v: 'de school', a: 'school' },
       { v: 'het boek', a: 'book' }, { v: 'de vriend', a: 'friend' }, { v: 'het water', a: 'water' }, { v: 'de zon', a: 'sun' },
       { v: 'de maan', a: 'moon' }, { v: 'het brood', a: 'bread' }] },
-    { test: /frans/i, naam: 'Franse woordjes', paren: [
+    { test: /^(franse woordjes|frans)$/i, naam: 'Franse woordjes', paren: [
       { v: 'de hond', a: 'le chien' }, { v: 'de kat', a: 'le chat' }, { v: 'het huis', a: 'la maison' }, { v: 'het brood', a: 'le pain' },
       { v: 'de kaas', a: 'le fromage' }, { v: 'het water', a: "l'eau" }, { v: 'de school', a: "l'ecole" }, { v: 'de vriend', a: "l'ami" }] },
-    { test: /provincie|topo|nederland/i, naam: 'Provincies en hoofdsteden', paren: [
+    { test: /^(provincies en hoofdsteden|provincies)$/i, naam: 'Provincies en hoofdsteden', paren: [
       { v: 'Noord-Holland', a: 'Haarlem' }, { v: 'Zuid-Holland', a: 'Den Haag' }, { v: 'Utrecht', a: 'Utrecht' }, { v: 'Gelderland', a: 'Arnhem' },
       { v: 'Overijssel', a: 'Zwolle' }, { v: 'Friesland', a: 'Leeuwarden' }, { v: 'Groningen', a: 'Groningen' }, { v: 'Drenthe', a: 'Assen' },
       { v: 'Flevoland', a: 'Lelystad' }, { v: 'Noord-Brabant', a: 'Den Bosch' }, { v: 'Limburg', a: 'Maastricht' }, { v: 'Zeeland', a: 'Middelburg' }] },
-    { test: /reken|tafel/i, naam: 'De tafels van 6 tot en met 9', paren: [
+    { test: /^(de )?tafels van 6 tot en met 9$/i, naam: 'De tafels van 6 tot en met 9', paren: [
       { v: '6 x 7', a: '42' }, { v: '7 x 8', a: '56' }, { v: '8 x 9', a: '72' }, { v: '6 x 9', a: '54' },
       { v: '7 x 7', a: '49' }, { v: '8 x 8', a: '64' }, { v: '9 x 9', a: '81' }, { v: '6 x 8', a: '48' }] }
   ];
-  async function lijstAi(mij, onderwerp, groep) {
-    onderwerp = schoon(onderwerp, 80);
+  async function lijstAi(mij, onderwerp, groep, vast = false) {
+    if (typeof onderwerp !== 'string' || onderwerp.length > 80 || typeof vast !== 'boolean')
+      return { status: 422, error: 'Kies een vaste lijst of een tafel van 1 tot en met 20.' };
+    onderwerp = onderwerp.trim();
     if (!onderwerp) return { status: 400, error: 'Zeg waarover de lijst moet gaan.' };
     if (!sociaalRate(mij, 'leren-ai', 30, 3600000)) return { status: 429, error: 'Rustig aan; probeer het over een uurtje weer.' };
+    const tafel = /^(?:de )?tafel van ([1-9]|1\d|20)$/i.exec(onderwerp);
+    const kk = tafel ? { naam: 'De tafel van ' + tafel[1],
+      paren: Array.from({ length: 10 }, (_, i) => ({ v: (i + 1) + ' x ' + tafel[1], a: String((i + 1) * Number(tafel[1])) })) }
+      : VASTE_LIJSTEN.find(k => k.test.test(onderwerp));
+    if (kk) {
+      const uit = lijstMaak(mij, { naam: kk.naam, paren: kk.paren });
+      return uit.ok ? Object.assign(uit, { ai: false, modus: tafel ? 'rekenregel' : 'vaste-lijst',
+        bron: tafel ? 'tafelregel-v1' : 'gecontroleerde-vaste-lijst', handmatig: false, aangemaakt: true,
+        werkkaart: null, toelichting: tafel ? 'Tien vermenigvuldigingen exact berekend, zonder AI.'
+          : 'De gekozen vaste leslijst is gekopieerd, zonder AI. Dit is geen vrije onderwerpenmaker.' }) : uit;
+    }
+    if (vast) return { status: 422, error: 'Buiten de vaste lijstkeuze. Kies een aangeboden leslijst of tafel van 1 tot en met 20. Er is niets aangemaakt.' };
     if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 900,
@@ -80,10 +94,9 @@ module.exports = (ctx) => {
             ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null, aangemaakt: true
           });
         }
-      } catch (e) { /* val terug op een vaste lijst of de handmatige route */ }
+      } catch (e) { /* onbekende vrije onderwerpen krijgen alleen de handmatige route */ }
     }
-    const kk = DEMO_LIJSTEN.find(k => k.test.test(onderwerp));
-    if (!kk) {
+    {
       const antwoord = 'Handmatige lijstkaart: er is geen passende gecontroleerde vaste lijst. Vul zelf een naam en minimaal twee vraag-antwoordparen in.';
       return {
         status: 200, ok: true, aangemaakt: false, ai: false, modus: 'handmatig', bron: 'handmatige-lijstkaart', handmatig: true, antwoord,
@@ -99,17 +112,6 @@ module.exports = (ctx) => {
         })
       };
     }
-    const uit = lijstMaak(mij, { naam: kk.naam, paren: kk.paren });
-    return uit.ok ? Object.assign(uit, {
-      ai: false, modus: 'vaste-lijst', bron: 'gecontroleerde-vaste-lijst', handmatig: true, aangemaakt: true,
-      werkkaart: werkkaart({
-        capability: 'leren.overhoren.vaste-lijst', titel: 'Gecontroleerde vaste lijst',
-        beperking: 'Deze vaste leslijst is geen persoonlijk modelantwoord.',
-        velden: [],
-        volgende: [{ type: 'lijst', label: 'Open en controleer de lijst', route: '/apps/foundation/overhoren.html' }],
-        tekst: 'Een gecontroleerde vaste lijst is toegevoegd. Controleer de inhoud voordat u ermee oefent.'
-      })
-    }) : uit;
   }
 
   return { lijstenVan, lijstMaak, lijstHaal, lijstWeg, overhoorKlaar, lijstAi };

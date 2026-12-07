@@ -105,6 +105,9 @@
         <input class="veld h-flex1" id="tNieuw" placeholder="Nieuwe taak…" maxlength="140">
         <button class="knop klein" id="tMaak">+</button>
       </div>
+      <label for="pSjabloon">Vast projectplan, zonder AI</label>
+      <select class="veld" id="pSjabloon"><option value="presentatie">Presentatie of spreekbeurt</option><option value="verslag">Verslag of werkstuk</option><option value="bouwen">Bouwen of knutselen</option></select>
+      <p>Zes algemene stappen uit de gekozen aanpak. Geen interpretatie van je projecttitel, geen persoonlijke inhoud. Pas de taken daarna zelf aan.</p>
       <button class="i-15bgfu knop grijs" id="pAi">Voeg taken uit een vast sjabloon toe</button>
       <div class="fout" id="pFout"></div>
     </div>
@@ -238,7 +241,7 @@ $('#tMaak').addEventListener('click', async () => {
 $('#tNieuw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#tMaak').click(); });
 $('#pAi').addEventListener('click', async () => {
   $('#pFout').textContent = ''; $('#pAi').disabled = true;
-  try { const d = await api('project-ai', { id: P.id, groep }); $('#pFout').textContent = d.erbij ? d.erbij + ' taken zijn toegevoegd' + (d.bron==='gecontroleerd-projectsjabloon'?' uit het gecontroleerde vaste sjabloon.':d.ai?' als modelvoorstel.':'.') : (d.handmatig?(d.antwoord||'Voeg zelf taken toe voor dit project.'):'Alle taken uit dit sjabloon staan er al.'); ververs(); }
+  try { const d = await api('project-ai', { id: P.id, groep, sjabloon: $('#pSjabloon').value }); $('#pFout').textContent = d.erbij ? d.erbij + ' taken zijn toegevoegd' + (d.bron==='gecontroleerd-projectsjabloon'?' uit het gecontroleerde vaste sjabloon.':d.ai?' als modelvoorstel.':'.') : (d.handmatig?(d.antwoord||'Voeg zelf taken toe voor dit project.'):'Alle taken uit dit sjabloon staan er al.'); ververs(); }
   catch (e) { $('#pFout').textContent = e.message; }
   $('#pAi').disabled = false;
 });

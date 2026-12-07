@@ -68,10 +68,10 @@ test('een gecontroleerde vaste lijst werkt zonder sleutel, zonder onderwerp te v
   const d = await json(await leren('/api/rtf/leren/lijst-ai', { onderwerp: 'hoofdsteden van Europa', groep: 'kind' }, A));
   assert.ok(d.ok && d.aangemaakt, 'de gecontroleerde vaste lijst is gekozen');
   assert.equal(d.ai, false);
-  assert.equal(d.handmatig, true);
+  assert.equal(d.handmatig, false);
   assert.equal(d.bron, 'gecontroleerde-vaste-lijst');
   assert.equal(d.demo, undefined);
-  assert.equal(d.werkkaart.uitvoering, 'handmatig');
+  assert.equal(d.werkkaart, null);
   const haal = await json(await leren('/api/rtf/leren/lijst-haal', { id: d.id }, A));
   assert.ok(haal.lijst.paren.length >= 8, 'een volwaardige lijst');
   assert.match(haal.lijst.naam, /Hoofdsteden/, 'het onderwerp is herkend');

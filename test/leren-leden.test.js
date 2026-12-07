@@ -138,7 +138,7 @@ test('2b. een vaste lijst voor een lid blijft bron-gelabeld en van het lid zelf'
   assert.equal(d.status, 200, JSON.stringify(d.body).slice(0, 160));
   assert.ok(d.body.ok && d.body.id, 'er staat een lijst klaar');
   assert.equal(d.body.ai, false);
-  assert.equal(d.body.handmatig, true);
+  assert.equal(d.body.handmatig, false);
   assert.equal(d.body.bron, 'gecontroleerde-vaste-lijst');
   assert.equal(d.body.demo, undefined);
   const haal = await leer('/api/member/leren/lijst-haal', { id: d.body.id }, A.token);

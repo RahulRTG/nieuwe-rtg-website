@@ -57,7 +57,8 @@ function opdracht(args = []) {
   if (!args.length) return ['--test', TOETS];
   if (args[0] === '--bediening' && args.length === 1) return ['--test', '--test-timeout=180000',
     path.join(WORTEL, 'test/modelvrij-open-ingangen.e2e.js'), path.join(WORTEL, 'test/office-controls.e2e.js'),
-    path.join(WORTEL, 'test/modelvrije-media.e2e.js'), path.join(WORTEL, 'test/comm.e2e.js')];
+    path.join(WORTEL, 'test/modelvrije-media.e2e.js'), path.join(WORTEL, 'test/comm.e2e.js'),
+    path.join(WORTEL, 'test/modelvrije-leren.e2e.js')];
   if (args[0] === '--taken' && args.length <= 2 &&
       (args.length === 1 || /^--alleen=[a-z0-9-]+$/.test(args[1]))) {
     return [path.join(WORTEL, 'scripts/voltooiproef.js'), ...args.slice(1)];

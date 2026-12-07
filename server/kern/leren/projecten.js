@@ -2,7 +2,7 @@
    notities) en de AI die een projectplan voorstelt. nodigUit komt via de
    context binnen nadat kern/leren.js het overhoordeel heeft gemount. */
 const { isAiVrij } = require('../../lib/ai-vrij');
-const { vasteTaken, handmatigeProjectkaart } = require('./projecten-plan');
+const { vasteTaken, takenVoorSjabloon, handmatigeProjectkaart } = require('./projecten-plan');
 
 module.exports = (ctx) => {
   const { db, save, crypto, codenaamVan, zijnVrienden, socialZoek, isGeblokkeerd, sociaalRate, sseToCustomer, anthropic, leeftijdInstr,
@@ -89,12 +89,15 @@ module.exports = (ctx) => {
     p.leden.filter(sp => sp !== mij).forEach(sp => seintje(sp, 'project', p.id));
     return { status: 200, ok: true };
   }
-  async function projectAi(mij, { id, groep }) {
+  async function projectAi(mij, { id, groep, sjabloon }) {
     const p = L().projecten[String(id || '')];
     if (!p || !p.leden.includes(mij)) return { status: 404, error: 'Dit project bestaat niet (meer).' };
     if (!sociaalRate(mij, 'leren-ai', 30, 3600000)) return { status: 429, error: 'Rustig aan; probeer het over een uurtje weer.' };
-    let plan = null, bron = null;
-    if (anthropic && !isAiVrij()) {
+    const afgebakend = sjabloon !== undefined;
+    let plan = afgebakend ? takenVoorSjabloon(sjabloon) : null;
+    if (afgebakend && !plan) return { status: 422, error: 'Kies presentatie, verslag of bouwen. Er zijn geen taken toegevoegd.' };
+    let bron = plan ? 'gecontroleerd-projectsjabloon' : null;
+    if (!plan && anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 600,
           system: 'Je helpt kinderen en gezinnen een project in behapbare taken te verdelen. Concreet, kort, doe-taal. ' + (leeftijdInstr ? leeftijdInstr(groep) : ''),
@@ -113,15 +116,19 @@ module.exports = (ctx) => {
       bron = 'gecontroleerd-projectsjabloon';
     }
     const bestaand = new Set(p.taken.map(t => norm(t.tekst)));
+    if (afgebakend && p.taken.length + plan.filter(t => !bestaand.has(norm(t))).length > 40)
+      return { status: 422, error: 'Het hele sjabloon past niet binnen veertig taken. Ruim eerst taken op; er is niets toegevoegd.' };
     let erbij = 0;
     for (const tekst of plan) {
       if (bestaand.has(norm(tekst)) || p.taken.length >= 40) continue;
       p.taken.push({ id: rid(3), tekst, wie: null, af: false, bron }); erbij++;
     }
-    save();
-    p.leden.filter(sp => sp !== mij).forEach(sp => seintje(sp, 'project', p.id));
+    if (erbij) {
+      save();
+      p.leden.filter(sp => sp !== mij).forEach(sp => seintje(sp, 'project', p.id));
+    }
     return { status: 200, ok: true, erbij, ai: bron === 'model',
-      modus: bron === 'model' ? 'model' : 'regels', bron, handmatig: bron !== 'model' };
+      modus: bron === 'model' ? 'model' : 'regels', bron, handmatig: !afgebakend && bron !== 'model' };
   }
 
   /* ================= schrijven ================= */

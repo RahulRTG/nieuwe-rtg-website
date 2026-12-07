@@ -361,7 +361,11 @@ test('Living Lab, Home Kit en leren bewaren in de strikte stand geen nagebootste
   assert.doesNotMatch(schrijven.body.feedback, /Amber|Fayaz|Robin|Wat goed/i);
 
   const vasteLijst = await api('/api/rtf/leren/lijst-ai', Object.assign({ onderwerp: 'hoofdsteden van Europa' }, leerContext));
-  verwachtKaart(vasteLijst, 'gecontroleerde-vaste-lijst', 'leren.overhoren.vaste-lijst');
+  assert.equal(vasteLijst.status, 200);
+  assert.equal(vasteLijst.body.bron, 'gecontroleerde-vaste-lijst');
+  assert.equal(vasteLijst.body.ai, false);
+  assert.equal(vasteLijst.body.handmatig, false);
+  assert.equal(vasteLijst.body.werkkaart, null);
   assert.equal(vasteLijst.body.aangemaakt, true);
   const lijstenVoor = await api('/api/rtf/leren/lijsten', leerContext);
   assert.equal(lijstenVoor.status, 200);

@@ -305,6 +305,14 @@ Een directe ondertitelvraag krijgt in die stand een handmatige tijdregelkaart
 in plaats van een serverfout; een Salon-maker kan de cues zelf invullen of
 vastleggen dat er geen gesproken tekst is.
 
+**Afgebakende media-invoer (7 december 2026):** een Salon-maker kan bestaande
+RTG-tijdregels uit een JSON-bestand importeren; de app controleert en koppelt ze
+automatisch aan de video. Ze worden niet uit het geluid herkend. Bij foto's
+bouwt de app een beschrijving uit opgegeven onderwerp, handeling en plaats;
+zij herkent geen beeldinhoud en toetst de juistheid niet. De browserproef meet
+invoer, weigering, publiceren en herladen, geen begrijpelijkheid voor echte
+gebruikers of gelijkwaardigheid met vrije spraak- en beeldherkenning.
+
 **De twee uitzendingen staan er anders voor, en die twee verschillen onderling.**
 Zichzelf ondertitelen helpt hier niet: dit is eenrichting, de kijker spreekt niet.
 Daarvoor is een tweede weg nodig -- de ZENDER laten ondertitelen -- en bij SOS

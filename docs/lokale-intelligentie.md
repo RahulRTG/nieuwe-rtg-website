@@ -61,9 +61,32 @@ Office heeft daarom een aparte keuze **Vertaal bekende zinnen naar Engels** in
 de modelvrije hulp. Die verwerkt het vaste woordenboek, ook wanneer AI aan staat,
 en wijkt nooit uit naar een model. Onbekende invoer geeft `BUITEN_VAST_WOORDENBOEK`
 zonder voorstel of documentwijziging. De gewone vrije vertaalopdracht blijft
-apart bestaan. Spraakherkenning en vrije beeldduiding hebben nog geen zulke
-automatische vervanging; tekst invoeren of beeldgegevens invullen heet niet
-automatisch herkennen. Appbrede gelijkwaardigheid is dus nog niet voltooid.
+apart bestaan. Voor media zijn twee afgebakende omzettingen toegevoegd aan
+De Salon; ze vervangen niet het herkennen van vrije spraak of willekeurige foto's.
+Appbrede gelijkwaardigheid is daarmee nog niet bewezen.
+
+**Tijdregelbestand naar ondertitels.** Bij een gekozen video kan de maker een
+RTG-JSON-bestand importeren: `{"versie":1,"regels":[{"van":0,"tot":2.5,"tekst":"Welkom."}]}`.
+De server controleert maximaal 64 KiB, 200 regels, 120 tekens gewone tekst per
+regel, oplopende niet-overlappende tijden in tienden van seconden en een bekende
+videoduur van maximaal zes uur. Een ongeldige regel weigert het hele bestand;
+bestaande ondertitels blijven intact. Er wordt geen audio geïnterpreteerd en
+geen timing geraden. Dit is import, geen spraakherkenning. Dezelfde eigenaars-
+en publicatiepoorten blijven gelden. `geimporteerd` blijft bij de opgeslagen video.
+
+**Beeldgegevens naar beschrijving.** Bij een foto kan de maker onderwerp,
+handeling en eventueel plaats invullen. De vaste bouwer stelt daaruit een
+beschrijving samen voor het bestaande beschrijvingsveld. Hij leest geen pixels,
+haalt geen locatie op, verifieert geen feiten en publiceert niets. De gebruiker
+controleert en plaatst zelf. Ongeldige of onbekende velden leveren geen voorstel.
+Beide taken gebruiken dezelfde uitvoering bij AI aan en uit.
+
+De ondertitelkamer bewaakt de actuele keuze: A → B → A herstelt werkelijk A.
+Alleen actueel modelwerk wordt ontdubbeld; een trage modeluitkomst na een import
+wordt geweigerd. De browserproef maakt een echte video, importeert tijdregels,
+bouwt de beschrijving, weigert een fout bestand en een andere uploader, plaatst
+expliciet en leest beide resultaten na herladen terug. Dit is een Salon-proef,
+geen kwalificatie van alle rollen, live gesprekken of mediatoepassingen.
 
 `RTG_AI_UIT=1` is de harde productstand voor een huis dat geheel zonder
 modelinference moet kunnen werken. Hij blokkeert externe en lokale providers,

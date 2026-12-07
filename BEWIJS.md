@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3248 bestanden en 21611 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3250 bestanden en 21617 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3248 |
-| losse beweringen (`test(...)`) | 21611 |
+| toetsbestanden | 3250 |
+| losse beweringen (`test(...)`) | 21617 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 572 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3015 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 187 |
-| alleen in de kop *genoemd*, nog niet gemeten | 0 |
-| niets van beide | 46 |
+| alleen in de kop *genoemd*, nog niet gemeten | 1 |
+| niets van beide | 47 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-2796 bestanden, 20771 beweringen.
+2797 bestanden, 20776 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1471,6 +1471,7 @@ toets omvalt.
 | `modelkeuze.test.js` | 5 | geen bronmutatie mogelijk | WELK MODEL WAAR, EN WAAR HET NIET LICHTER MAG. Alle aanroepplekken stonden op Opus. |
 | `modelvrij-breedte.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `modelvrij-opdracht.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `modelvrije-media.test.js` | 5 | -- | Afgebakende media-invoer: atomair importeren, geen waarnemingsmodel, eigenaarsgrens en geen wijziging na geweigerde invoer. |
 | `modelvrije-proeven.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `moedertaal.test.js` | 5 | gezakt op `liegpoort /api/` | De moedertaal van het personeel: wie bijvoorbeeld Spaans spreekt maar in een Nederlands systeem werkt, zet EEN keer zijn taal en ziet daarna zijn hele werkscherm, zijn bonnen en zijn taken in die taal. De taal hoort... |
 | `mollie-config.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -2836,7 +2837,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-452 bestanden, 840 beweringen.
+453 bestanden, 841 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3060,6 +3061,7 @@ toets omvalt.
 | `mobile-single-shell.e2e.js` | 8 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `mobiliteitscherm.e2e.js` | 5 | gezakt op `liegpoort /api/` | Scherm-toets op het Mobility OS: leggen de twee schermen de weg werkelijk af? WAAROM DEZE TOETS BESTAAT test/mobiliteit.test.js bewijst dat de API klopt. |
 | `modelvrij-open-ingangen.e2e.js` | 3 | -- | Gerichte echte bediening van de open breedtebevindingen. Geen API-stubs, geen force-clicks en geen overname van oude APPWERKT-bewijzen. |
+| `modelvrije-media.e2e.js` | 1 | genoemd | Echte begrensde mediaflow: een opgenomen browservideo, tijdregelbestand, beschrijving uit velden, expliciet publiceren en opnieuw lezen. Geen model, geen gesimuleerde mutatieantwoorden en geen claim van... |
 | `modelvrije-proeven.e2e.js` | 1 | -- | Kwalificatie met echte server, browser, documentopslag en eSpeak NG. Vereist de klassieke motor op PATH (of RTG_ESPEAK_NG_BIN). |
 | `move-ds.e2e.js` | 5 | gezakt op `html-bron-weg#0` | RTG Move op het RTG Design System: het bewijs van batch 4 uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server. |
 | `move-gevolg.e2e.js` | 1 | gezakt op `html-bron-weg#0` | RTG MOVE: WAT ALS HET UITLOOPT -- de tweede vraag van Move op het scherm. `/api/move/gevolg` bestond, was getoetst (test/move-keten.test.js toets 3) en had GEEN scherm: geen enkel bestand in public/ riep hem aan. |

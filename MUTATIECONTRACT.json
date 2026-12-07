@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-07T18:03:25.083Z",
-  "commit": "fdb376b90",
+  "op": "2026-12-07T22:54:49.552Z",
+  "commit": "1dc073979",
   "boomVuil": true,
-  "boomAnders": 13,
+  "boomAnders": 7,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.18.0"
  },
@@ -102058,9 +102058,9 @@
    "mutatieId": "salon.media.ondertitels",
    "route": "POST /api/salon/ondertitels",
    "semantiek": {
-    "klasse": "sleutelVereist"
+    "klasse": "idempotent"
    },
-   "duplicaatregel": "zelfdeVerzoek",
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "geen anonieme demo-gast",

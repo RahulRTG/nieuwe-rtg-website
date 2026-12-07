@@ -1,9 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const bron=fs.readFileSync('public/shared/cookie.js','utf8');
-function draai({ds=true,iframe=false,bewaard=false,taal='nl',canvas=false}={}){
- class N{constructor(tag){this.tagName=tag;this.children=[];this.textContent='';this.style={waarden:{},setProperty(k,v){this.waarden[k]=v;},getPropertyValue(k){return this.waarden[k]||'';},removeProperty(k){delete this.waarden[k];}};this.isConnected=true;this.listeners={};this.klassen=new Set();this.classList={add:k=>this.klassen.add(k),remove:k=>this.klassen.delete(k),contains:k=>this.klassen.has(k)};}appendChild(n){n.parentNode=this;this.children.push(n);}insertBefore(n){n.parentNode=this;this.children.unshift(n);}setAttribute(k,v){this[k]=v;}addEventListener(k,f){this.listeners[k]=f;}remove(){this.parentNode.children.splice(this.parentNode.children.indexOf(this),1);this.isConnected=false;}contains(n){return n===this||this.children.includes(n);}getBoundingClientRect(){return {height:60,width:300,left:0,top:0};}}
+function draai({ds=true,iframe=false,bewaard=false,taal='nl',canvas=false,spring=null,inhoud=false}={}){
+ class N{constructor(tag){this.tagName=tag;this.children=[];this.textContent='';this.style={waarden:{},setProperty(k,v){this.waarden[k]=v;},getPropertyValue(k){return this.waarden[k]||'';},removeProperty(k){delete this.waarden[k];}};this.isConnected=true;this.listeners={};this.klassen=new Set();this.classList={add:k=>this.klassen.add(k),remove:k=>this.klassen.delete(k),contains:k=>this.klassen.has(k)};}appendChild(n){n.parentNode=this;this.children.push(n);}insertBefore(n,referentie){const index=referentie==null?this.children.length:this.children.indexOf(referentie);assert.notEqual(index,-1,'insertBefore vereist een bestaande referentie');n.parentNode=this;this.children.splice(index,0,n);}get firstChild(){return this.children[0]||null;}get nextSibling(){return this.parentNode?.children[this.parentNode.children.indexOf(this)+1]||null;}querySelector(selector){const klassen=selector.split(',').map(deel=>{const match=deel.trim().match(/^:scope > \.([\w-]+)$/);assert.ok(match,'test-DOM ondersteunt directe klasseselectoren');return match[1];});return this.children.find(n=>klassen.some(k=>(n.className||'').split(/\s+/).includes(k)))||null;}setAttribute(k,v){this[k]=v;}addEventListener(k,f){this.listeners[k]=f;}remove(){this.parentNode.children.splice(this.parentNode.children.indexOf(this),1);this.isConnected=false;}contains(n){return n===this||this.children.includes(n);}getBoundingClientRect(){return {height:60,width:300,left:0,top:0};}}
  const body=new N('body'),head=new N('head'),vlak=canvas?new N('main'):null,html=new N('html');html.hasAttribute=()=>ds;
+ const host=vlak||body;
+ if(spring){const link=new N('a');link.className=spring;host.appendChild(link);}
+ if(inhoud)host.appendChild(new N('article'));
  const saved=[],document={body,head,documentElement:html,querySelector:()=>vlak,createElement:t=>new N(t)};
  let listeners=0;const window={document,addEventListener(){listeners++;}};window.self=window;window.top=iframe?{}:window;
  const ctx={window,document,navigator:{language:taal},localStorage:{getItem:()=>bewaard?'ja':null,setItem:(k,v)=>saved.push([k,v])},Date,innerHeight:900,getComputedStyle:()=>({position:'static'})};
@@ -11,6 +14,18 @@ function draai({ds=true,iframe=false,bewaard=false,taal='nl',canvas=false}={}){
 }
 test('DS cookiemelding behoudt taal, privacy en opslag zonder stijlinjectie/meting',()=>{
  for(const canvas of [false,true])for(const taal of ['nl','en']){const e=draai({canvas,taal}),n=(e.vlak||e.body).children[0];assert.equal(e.head.children.length,0);assert.equal(n.className,'ds-cookie');assert.equal(n.children[0].textContent,taal==='en'?'Functional storage only':'Alleen functionele opslag');assert.equal(n.children[1].href,'/apps/juridisch/privacy.html');assert.equal(e.listeners,0);n.children[2].listeners.click();assert.equal((e.vlak||e.body).children.length,0);assert.equal(e.saved[0][0],'rtg_cookieinfo_v1');assert.ok(!Number.isNaN(Date.parse(e.saved[0][1])));}
+});
+test('DS cookiemelding houdt iedere directe springlink als eerste keyboardbestemming',()=>{
+ for(const canvas of [false,true])for(const spring of [null,'skip-link','skip','wd-skip'])for(const inhoud of [false,true]){
+  const e=draai({canvas,spring,inhoud}),host=e.vlak||e.body;
+  const melding=host.children[spring?1:0];
+  assert.equal(melding.className,'ds-cookie');
+  if(spring)assert.equal(host.firstChild.className,spring);
+  if(inhoud)assert.equal(host.children.at(-1).tagName,'article');
+  melding.children[2].listeners.click();
+  assert.equal(host.children.length,Number(!!spring)+Number(inhoud));
+  if(spring)assert.equal(host.firstChild.className,spring);
+ }
 });
 test('geen tweede melding in iframe of bij opslag; legacy host gebruikt dezelfde centrale klasse',()=>{
  for(const opts of [{iframe:true},{bewaard:true}]){const e=draai(opts);assert.equal(e.body.children.length+e.head.children.length,0);}

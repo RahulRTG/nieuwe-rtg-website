@@ -10,7 +10,7 @@ const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-reis-continuiteit-'));
 test.before(async () => {
   const pw = h.laadPlaywright({ eigenDriver: false }); assert.ok(pw && pw.chromium, 'echte Chromium verplicht');
   srv = await h.startServer({ env: { RTG_DATA_DIR: map, SMTP_URL: '', OFFICE_CODE: 'RTG-OFFICE' } });
-  x = await maakReisketenFixture(srv.base); browser = await h.startBrowser(pw);
+  x = await maakReisketenFixture(srv.base, { datamap: map, betaaldeReizigers: ['81'] }); browser = await h.startBrowser(pw);
   console.log('TravelOS continuïteit: Chromium ' + browser.version());
 });
 test.after(async () => { if (browser) await browser.close(); if (srv) await h.stop(srv); fs.rmSync(map, { recursive: true, force: true }); });

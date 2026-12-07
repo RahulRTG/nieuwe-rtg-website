@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, letOpFouten, kantoorAlsPersoon, keurLidGoed, browserOpties, geenBrowser, laadPlaywright } = require('./helper');
+const { startServer, stop, letOpFouten, kantoorAlsPersoon, keurLidGoed, maakBetaaldRtgTestaccount, browserOpties, geenBrowser, laadPlaywright } = require('./helper');
 
 const pw = laadPlaywright();
 const CODE = 'KANTOOR-TERUG-1';
@@ -40,17 +40,21 @@ test('de teruggaven op de reisbalie: zichtbaar, niet zonder passkey, en afwijzen
 
   try {
     const u = Date.now().toString().slice(-8);
-    const reg = await post('/api/auth/register', { name: 'Terug Reiziger', email: 'tr' + u + '@voorbeeld.test',
+    const email = 'tr' + u + '@voorbeeld.test';
+    const reg = await post('/api/auth/register', { name: 'Terug Reiziger', email,
       phone: '06' + u, password: 'Geheim123!', geboortedatum: '1990-01-01', pasApp: 'rtg' });
     const lid = reg.body.token;
     assert.ok(lid, JSON.stringify(reg.body).slice(0, 200));
+    maakBetaaldRtgTestaccount(TMP, email); // Alleen de reiziger; geen kantoorrecht of nagebootste abonnementbetaling.
     await keurLidGoed(srv.base, lid, reg.body.state.user.codename, '1990-01-01');
     assert.equal((await post('/api/pay/oplaad', { centen: 300000, idem: 'tr-op-' + u }, lid)).status, 200);
     const saldo = async () => (await post('/api/pay/overzicht', {}, lid)).body.saldo;
 
     const kantoor = await kantoorAlsPersoon(srv.base, CODE);
     assert.ok(kantoor, 'de eigenaar staat als persoon in de backoffice');
-    const ref = (await post('/api/reisbureau/boek', { tripId: 'ibiza-jetset', personen: 1 }, lid)).body.aanvraag.ref;
+    const boeking = await post('/api/reisbureau/boek', { tripId: 'ibiza-jetset', personen: 1 }, lid);
+    assert.equal(boeking.status, 200, JSON.stringify(boeking.body));
+    const ref = boeking.body.aanvraag.ref;
     assert.equal((await post('/api/office/reisbureau/besluit', { ref, besluit: 'bevestigd', bericht: 'Bevestigd.' }, kantoor)).status, 200);
     assert.equal((await post('/api/reisbureau/betaal', { ref }, lid)).status, 200);
     const af = await post('/api/office/reisbureau/afzeggen', { ref, reden: 'Het lid kan niet meer reizen.' }, kantoor);

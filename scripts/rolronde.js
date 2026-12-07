@@ -72,6 +72,16 @@ const BASIS_EXTERN = arg('--basis', null);
 const PORT = Number(process.env.ROLRONDE_PORT || 4410);
 const VASTLEGGEN = process.argv.includes('--vastleggen');
 
+/* Eén wereld voor CLI en tegenproef. Wegwerpserver voegt de procesomgeving
+   toe; lege waarden sluiten daarom expliciet echte opslag en betaalrails af.
+   Bestaande contractbediening blijft toetsbaar met een synthetische terugkeer,
+   terwijl de proef nooit door een geërfde vlag nieuwe inschrijvingen opent. */
+const ROLWERELD = Object.freeze({ NODE_ENV: 'test', ...require('./lib/voltooiwereld').KANTOORWERELD,
+  OFFICE_CODE: 'RTG-OFFICE', APP_URL: 'https://rtg.example',
+  DATABASE_URL: '', PG_URL: '', REDIS_URL: '', RTG_STORE: '',
+  STRIPE_SECRET_KEY: '', MOLLIE_API_KEY: '', ADYEN_API_KEY: '', MUNT_PROVIDER_KEY: '',
+  MUNT_AAN: '0', RTG_ABONNEMENTEN_ZELFSERVICE: '0' });
+
 /* ---- DE METERS ----
    `rolscheidingGaten` telt de leden-endpoints die een niet-leden-token
    met2xx binnenlieten. Storingen en validatie zijn onbekend bewijs.
@@ -313,10 +323,7 @@ async function main() {
   let srv = null, basis = BASIS_EXTERN;
   if (!basis) {
     srv = await require('./lib/wegwerpserver').start({ naam: 'rolronde', poort: PORT, gereed: 'ready',
-      // Een synthetische HTTPS-terugkeer maakt bestaande abonnementsbediening
-      // toetsbaar; zelfbedieningsverkoop blijft standaard gesloten.
-      env: { NODE_ENV: 'test', ...require('./lib/voltooiwereld').KANTOORWERELD,
-        OFFICE_CODE: 'RTG-OFFICE', APP_URL: 'https://rtg.example' } });
+      env: ROLWERELD });
     basis = srv.basis;
   }
   const vraag = maakVraag(basis);
@@ -506,5 +513,5 @@ async function main() {
 }
 
 if (require.main === module) main().then(c => { process.exitCode = c; }).catch(e => { console.error(e); process.exitCode = 1; });
-module.exports = { maakVraag, meetRol, beoordeelRoute, beoordeel, gedeeldAntwoordGeldig,
+module.exports = { ROLWERELD, maakVraag, meetRol, beoordeelRoute, beoordeel, gedeeldAntwoordGeldig,
   lidPasseertLedenpoort, redenNietMeetbaarLid, redenNietMeetbareRoute, METER, METER_N };

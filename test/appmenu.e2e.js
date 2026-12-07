@@ -633,7 +633,7 @@ test('het witte Edge-menu zet de vier werelden bovenaan, en het springboard is w
        voorraadkast. */
     assert.deepEqual(b.koppen, ['Uw vier werelden'],
       'het witte menu benoemt de vier werelden niet, gevonden: ' + b.koppen.join(', '));
-    assert.deepEqual(b.werelden.map((w) => w.url).sort(),
+    assert.deepEqual(b.werelden.map((w) => w.url),
       ['/apps/wereld.html', '/apps/kantoor.html', '/apps/reizen.html', '/apps/foundation/index.html'],
       'het witte menu hoort exact LivingOS, WorkOS, TravelOS en FoundationOS bovenaan te dragen');
     const onzichtbaar = b.werelden.filter((w) => w.breed < 8 || w.hoog < 8);

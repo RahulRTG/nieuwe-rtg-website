@@ -76,13 +76,35 @@ test('rolmeter bindt een echt toestel per sessie zonder de bezitsbewijsgrens te 
  assert.equal((await vraag('POST',pad,null,{})).status,401,'anoniem blijft anoniem');
 });
 
+test('de echte rolronde-CLI gebruikt dezelfde afgesloten rolwereld als de tegenproef',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+ const bestand=require.resolve('../scripts/rolronde'),lokaal=require('node:module').createRequire(bestand);
+ const module={exports:{}},errors=[];let gestart;
+ const stop=new Error('wereld vastgelegd; geen volledige rolronde in deze koppelingstest');
+ const laden=naam=>naam==='./lib/wegwerpserver'?{start:async opties=>{gestart=opties;throw stop;}}:lokaal(naam);
+ laden.main=module;
+ const processStub={argv:['node',bestand],env:{DATABASE_URL:'postgres://example.invalid/live',
+  RTG_ABONNEMENTEN_ZELFSERVICE:'1',MUNT_AAN:'1'},exitCode:0};
+ vm.runInNewContext(fs.readFileSync(bestand,'utf8'),{require:laden,module,exports:module.exports,
+  __dirname:path.dirname(bestand),process:processStub,console:{error:e=>errors.push(e)}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(gestart.env,module.exports.ROLWERELD,'de CLI mag geen eigen omgeving naast het getoetste contract bouwen');
+ assert.equal(Object.isFrozen(gestart.env),true);
+ assert.equal(gestart.gereed,'ready');
+ assert.equal(gestart.env.DATABASE_URL,'');
+ assert.equal(gestart.env.RTG_ABONNEMENTEN_ZELFSERVICE,'0');
+ assert.equal(gestart.env.MUNT_AAN,'0');
+ assert.deepEqual(errors,[stop]);assert.equal(processStub.exitCode,1);
+});
+
 test('rolwereld meet bestaande contractbediening met gesloten instroom en levende tegenrollen', {timeout:120000}, async t=>{
  const {start}=require('../scripts/lib/wegwerpserver');
  const {nieuwLid}=require('../scripts/lib/voltooiwereld');
  const {ROLWERELD,maakVraag,meetRol,beoordeelRoute}=require('../scripts/rolronde');
- for(const sleutel of ['DATABASE_URL','PG_URL','REDIS_URL','STRIPE_SECRET_KEY','MOLLIE_API_KEY','ADYEN_API_KEY','MUNT_PROVIDER_KEY'])
+ for(const sleutel of ['DATABASE_URL','PG_URL','REDIS_URL','RTG_STORE','STRIPE_SECRET_KEY','MOLLIE_API_KEY','ADYEN_API_KEY','MUNT_PROVIDER_KEY'])
   assert.equal(ROLWERELD[sleutel],'',sleutel+' kan niet uit de draaiomgeving worden geërfd');
  assert.equal(ROLWERELD.MUNT_AAN,'0');
+ assert.equal(ROLWERELD.RTG_ABONNEMENTEN_ZELFSERVICE,'0');
  const srv=await start({naam:'rolronde-contract',env:ROLWERELD,gereed:'ready'});t.after(()=>srv.klaar());
  const vraag=maakVraag(srv.basis),w={post:(p,b,tok)=>vraag('POST',p,tok,b)};
  const lid=await nieuwLid(w,'rolcontract','guest');await vraag.bindToestel(lid.token);

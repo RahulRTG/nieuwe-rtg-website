@@ -11,7 +11,11 @@ test('offline akkoord, oude offerte op tweede apparaat en onbekende leverancieru
   const srv = await h.startServer({ env: { RTG_DATA_DIR: map, SMTP_URL: '', OFFICE_CODE: 'RTG-OFFICE' } });
   let browser;
   try {
-    const x = await maakReisketenFixture(srv.base); browser = await h.startBrowser(pw);
+    const x = await maakReisketenFixture(srv.base, { datamap: map, betaaldeReizigers: ['81'] });
+    const gratis = await x.api('/api/reisbureau/keten', {}, x.anderLid.token);
+    assert.equal(gratis.status, 403, 'de andere reiziger blijft een gratis Community-account');
+    assert.match(gratis.body.error, /betalend lidmaatschap/);
+    browser = await h.startBrowser(pw);
     t.diagnostic('Chromium ' + browser.version());
     let reis = goed(await x.api('/api/reisbureau/keten/start', { titel: 'Beschermde offline reis', bestemming: 'Ibiza',
       idem: 'offline-lid-start', supplierCode: x.bureau.code }, x.reiziger.token), 'aanvraag').reis;

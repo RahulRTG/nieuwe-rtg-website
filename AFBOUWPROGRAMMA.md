@@ -1,5 +1,36 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Media-afspeellijsten: lezen zonder opslagmutatie of extra inzage — 8 december 2026
+
+Vanaf `c479fc202`: de leesweg van `mediaos/lijsten.js` staat in
+`lijstlezen.js`, zonder opslagaanmaak of save. Dit is een inhoudelijke deelstap
+van de zeven-module-afspraak `keuringOmvang 237 -> 244`, geen volledige
+aflossing van die afspraak.
+
+Twee nieuwe regressies waren eerst rood: opvragen of weigeren maakte een lege
+collectie/lidrij aan, en een ontbrekende codenaam presenteerde de ontvanger van
+een gedeelde lijst als eigenaar. Daarnaast gaf het detailantwoord de overige
+ontvangers door, terwijl het overzicht die terecht verborg. Lezen gebruikt nu
+uitsluitend kijk(); eigendom volgt uit de gevonden eigen lijst en niet uit een
+weergavenaam; alleen de eigenaar krijgt gedeeldMet. De bestaande servercontrole
+blijft gedeelde wijzigingen weigeren. De catalogus leest nog steeds met de
+sessie van de ontvanger: geen toegang via de eigenaar tot afgesloten media.
+
+103 gerichte tests slagen zonder skip/todo: 34 afspeellijst-/Media OS-tests,
+inclusief echte lokale serverroutes, en 69 register-/vervaltests. De volledige
+statische controle, normcontrole en deltapoort slagen. De privacytest
+is met een geheugenmutatie die de afscherming verwijdert daadwerkelijk rood
+gezien. De bestaande maak-idempotentie, verwijderen, ordenen en intrekken van
+delen blijven bewezen in deze suites.
+
+Keuring meet omvang **354 -> 353**, dubbeling blijft **187**. Dit omvangpunt is
+nog niet als aflossing toegewezen. Eerdere aflossingsbewijzen behouden hun eigen
+eindanker en worden niet opnieuw gebruikt. De vervalpoort meldt nog steeds
+**21** open afspraken; de overige modules van de zeven-module-afspraak moeten
+nog inhoudelijk worden afgerond. Registers zijn opnieuw afgeleid, maar
+Experience blijft NOT_TESTED. Geen claim op integrale kwalificatie, main of
+productie; die poorten blijven afzonderlijk open.
+
 ## Leesgrenzen: teller en herstelceremonie los van hun beeld — 8 december 2026
 
 Vanaf `08caa1c4c`: de expliciet gevraagde scheiding tussen mensdeur-teller en

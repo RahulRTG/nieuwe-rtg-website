@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 187,
-    "keuringOmvang": 354,
+    "keuringOmvang": 353,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 354 -> 353",
+      "reden": "Vanaf c479fc202 staat de leesweg van Media OS-afspeellijsten apart van de schrijfweg. De eigenaar blijft lijsten.js; lijstlezen.js krijgt geen opslagaanmaak of save. De module komt uit de waarschuwingsband. Geen meetregel gewijzigd.",
+      "waarheen": "Lezen en geweigerde wijzigingen laten ontbrekende opslag afwezig. Gedeeld detail verbergt andere ontvangers en bepaalt eigendom niet uit een beschikbare codenaam. Twee eerst rode regressies en een rode privacy-geheugenmutatie bewaken dat; de vier mediasuites slagen 34/34. Dit is een deelstap van de zeven-module-afspraak 237 -> 244, niet haar volledige aflossing. Het omvangpunt is nog niet toegewezen."
+    },
     {
       "datum": "2026-12-08",
       "soort": "structureel",
@@ -2981,7 +2988,7 @@
         "van": 356,
         "naar": 354,
         "bronVan": "keuringOmvang 360 -> 356",
-        "bronNaar": "huidige meter",
+        "bronNaar": "keuringOmvang 354 -> 353",
         "bewijs": "De expliciet gevraagde scheiding tussen teller en uitslag is uitgevoerd: mensdeur-beeld.js is een zuivere projectie, zonder opslag, spoelen of autorisatie. De uitleg blijft bij de bijbehorende code. Tests bewaken drie categorieën, sortering, maximum 50, overloop, privacy en ongewijzigde bron. Een geheugenmutatie die de lijstgrens verruimt is rood gezien. De echte serverroutes voor kantoor en eigenaarsherstel slagen 11/11. Omvang 356 -> 355 uit 08caa1c4c was nog niet toegewezen; samen met 355 -> 354 door de scheiding van ceremonie, meldingen en leesbeeld bij eigenaarsherstel zijn precies twee nieuwe punten beschikbaar. Alleen deze tranche krijgt die twee; eerdere 360 -> 356 wordt niet hergebruikt."
       },
       "reden": "De schaduwmeting van de kantoordeur brengt twee bestanden mee die vlak onder de 10 kB-grens zitten: server/kern/kantoor/mensdeur.js en test/mensdeur.test.js. Dat is groei door TOEVOEGEN en niet door iets te laten verslechteren -- precies het geval dat bij deze meter al eerder is uitgeschreven ('ontstaan door bestanden toe te voegen'). De omvang zit in de koppen, en die dragen hier de reden waarom de meting een TELLER is en geen journaal (KANTOOR.md par. 11.3); die weghalen om een getal te halen maakt de code slechter. Sluitweg: wie de kop wil verkorten, splitst de teller van de uitslag -- niet de uitleg van de code."

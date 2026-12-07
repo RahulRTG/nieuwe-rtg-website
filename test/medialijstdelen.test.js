@@ -113,6 +113,7 @@ test('2. de ander leest de lijst -- en lost hem op met ZIJN eigen sessie', async
   const bij = await api('/api/mediaos/lijst', { id: lijstId }, vriend.token);
   assert.equal(bij.status, 200, 'hij kan hem openen');
   assert.equal(bij.body.ikEigenaar, false);
+  assert.ok(!('gedeeldMet' in bij.body.lijst), 'de ontvanger leest niet met wie de eigenaar verder deelt');
   assert.equal(bij.body.stukken.length, 1, 'de muziek ziet hij');
   assert.equal(bij.body.stukken[0].id, 'track:' + uitgaveId);
 
@@ -123,6 +124,7 @@ test('2. de ander leest de lijst -- en lost hem op met ZIJN eigen sessie', async
   assert.equal(bij.body.verdwenen[0].id, 'live:' + kanaalId);
 
   const eigen = await api('/api/mediaos/lijst', { id: lijstId }, eigenaar.token);
+  assert.deepEqual(eigen.body.lijst.gedeeldMet, [vriend.codenaam], 'de eigenaar behoudt zijn deeloverzicht');
   assert.equal(eigen.body.stukken.length, 2, 'terwijl de eigenaar ze allebei ziet');
   assert.deepEqual(eigen.body.verdwenen, [], 'en bij hem is er niets verdwenen');
 });

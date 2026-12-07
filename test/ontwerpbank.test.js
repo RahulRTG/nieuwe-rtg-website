@@ -28,6 +28,44 @@ const BANKEN = {
   studio: require('../server/kern/studio/bank')
 };
 
+test('collecties delen de bewerking maar nooit opslag, IDs of fouttaal', () => {
+  const crypto = require('node:crypto');
+  const db = { data: {} }; let saves = 0;
+  const deps = { db, crypto, save: () => { saves++; } };
+  const domeinen = [
+    [require('../server/kern/architect').maakArchitect(deps).architect, 'project', 'arc'],
+    [require('../server/kern/atelier').maakAtelier(deps).atelier, 'collectie', 'atl'],
+    [require('../server/kern/hardwarelab').maakHardwarelab(deps).hardware, 'serie', 'hw'],
+    [require('../server/kern/studio').maakStudio(deps).studio, 'programma', 'stu']
+  ];
+  for (const [d] of domeinen) d.overzicht();
+  saves = 0;
+  for (const [d, woord, prefix] of domeinen) {
+    for (const invoer of [undefined, null, {}, { naam: '   ' }]) {
+      const r = d.collectieMaak(invoer);
+      assert.equal(r.status, 400);
+      assert.ok(r.error.includes(woord));
+    }
+    const r = d.collectieMaak({ naam: '  ' + woord + '  ', seizoen: 's'.repeat(60), huis: 'h'.repeat(100) });
+    assert.equal(r.ok, true);
+    assert.equal(r.collectie.naam, woord);
+    assert.ok(r.collectie.id.startsWith(prefix), r.collectie.id);
+    assert.equal(r.collectie.seizoen.length, 40);
+    assert.equal(r.collectie.huis.length, 80);
+    assert.ok(Number.isFinite(Date.parse(r.collectie.at)));
+  }
+  assert.equal(saves, 4, 'geen opslag bij geweigerde invoer');
+  for (const [d, woord] of domeinen) {
+    const cols = d.overzicht().collecties;
+    assert.equal(cols.length, 1);
+    assert.equal(cols[0].naam, woord, 'geen collectie uit een ander bureau');
+    const r = d.collectieMaak({ naam: 'n'.repeat(100) });
+    assert.equal(r.collectie.naam.length, 80);
+    assert.equal(r.collectie.seizoen, null);
+    assert.equal(r.collectie.huis, null);
+  }
+});
+
 test('1. hash is deterministisch en hangt aan de tekst', () => {
   /* Vastgepind, niet herberekend: als iemand FNV-1a vervangt door iets anders,
      verandert elk bestaand concept van elk lid. Dat mag, maar niet stil. */

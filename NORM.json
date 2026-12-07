@@ -32,8 +32,8 @@
     "kernGedeeld": 260,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
-    "keuringDubbeling": 192,
-    "keuringOmvang": 360,
+    "keuringDubbeling": 190,
+    "keuringOmvang": 358,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -2884,6 +2884,15 @@
       "van": 163,
       "vervalt": "2026-12-01",
       "meter": "keuringDubbeling 163 -> 165",
+      "naar": 165,
+      "aflossingsbewijs": {
+        "datum": "2026-12-07",
+        "van": 192,
+        "naar": 190,
+        "bronVan": "keuringOmvang 350 -> 360; keuringDubbeling 184 -> 192",
+        "bronNaar": "huidige meter",
+        "bewijs": "Vanaf 41358ca93 twee echte implementatiedubbelingen verwijderd: collectieMaak van vier ontwerpbureaus in ontwerpbeheer; identieke recursieve serialisatie van tenant-uitgang en fiscale gateway in lib/canonieke-json. Keuring meet 192 -> 190. Alleen deze tranche van twee krijgt deze aflossing; geen hergebruik voor andere afspraken. Domeinspecifieke conceptgeneratoren, bewijstokens en Revenue-serialisatie blijven apart. Regressies in ontwerpbank.test.js en tenantuitgang-validatie.test.js zijn met gerichte mutaties rood gezien; de zes gerichte integratiesuites slagen 43/43."
+      },
       "reden": "Drie gelijktijdig geopende PR's (#180, #181, #182) zijn als een verzameling samengevoegd op een integratietak (#183). Elke tak bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier per meter benoemd in plaats van stil verrekend. Twee functienamen staan nu in meer dan twee kernmodules doordat twee takken los van elkaar een naam kozen die de derde ook al gebruikte. Dat is precies de vorm die SEMANTIEK.json meet en waar BEWIJSMACHINE.md over gaat: dezelfde naam, mogelijk twee betekenissen. Aflossen is niet hernoemen-om-het-getal maar eerst kijken of het hetzelfde BETEKENT."
     },
     {

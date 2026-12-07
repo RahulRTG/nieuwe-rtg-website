@@ -19,13 +19,7 @@
    staat en bewijs: een zegel die niemand ooit natelt, bewijst niets. */
 'use strict';
 
-function canoniek(v) {
-  if (Array.isArray(v)) return '[' + v.map(canoniek).join(',') + ']';
-  if (v && typeof v === 'object') {
-    return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canoniek(v[k])).join(',') + '}';
-  }
-  return JSON.stringify(v === undefined ? null : v);
-}
+const canoniek = require('../../../lib/canonieke-json');
 
 function maakZegel({ crypto, nu }) {
   const tijd = nu || (() => new Date().toISOString());

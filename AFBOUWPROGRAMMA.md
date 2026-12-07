@@ -1,5 +1,31 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Vervolg op de 25 verlopen afspraken — 7 december 2026
+
+Vanaf `41358ca93` zijn twee echte dubbelingen samengevoegd: de collectiehandeling
+van vier ontwerpbureaus en de identieke serialisatie voor tenant-checksums en
+fiscale zegels. Domeinopslag, fouttaal en ID's blijven gescheiden. De andere
+serialisatievormen (Revenue Catalog en bewijstokens) zijn bewust niet gelijkgetrokken.
+
+De bestaande keuring meet `keuringDubbeling` 192 → 190. Die twee punten lossen
+uitsluitend de verlopen tranche `163 -> 165` af via het bestaande aflossingsbewijs.
+Geen datum of meetbereik is veranderd: **24 verlopen afspraken blijven open**
+(11 moduleomvang, 5 dubbeling, 6 kernbreedte, 2 gedeelde kern).
+
+De grootboek-veegronde heeft nu een eigen module, los van rijschrijvers en
+leesbediening. Zij blijft dezelfde geordende schrijfbaan gebruiken. De omvangmeting
+daalt deze ronde van 359 naar 358; de bestaande norm van 360 is aangescherpt naar
+358. Deze afname is niet als aflossing van een tweede afspraak geboekt.
+
+Lokale verificatie met Node 26.14.0: 69 gerichte unit-/regressietests, 43 tests in
+zes integratiesuites en de echte PostgreSQL-grootboekproef slagen zonder skip/todo.
+Drie gecontroleerde mutaties worden door de nieuwe regressies gevangen: ontbreken
+van recursieve sleutelvolgorde, overlappende veegrondes en een verruimde veldlengte.
+De archiveringstest bewijst ook wachten op opslag en behoud van de staart bij falen.
+Dit is tranchebewijs, geen volledige PostgreSQL/Redis- of releasekwalificatie.
+De eerder onverklaarde multi-instance-uitlogfout en CI-serviceworker-timeout blijven
+open; Experience blijft NOT_TESTED. Geen merge of productie-uitrol uitgevoerd.
+
 ## Poort 0: inhoudelijke schuldafbouw — 7 december 2026
 
 Deze tranche volgt op `974296e42`; dit is lokale verificatie van de werkboom,

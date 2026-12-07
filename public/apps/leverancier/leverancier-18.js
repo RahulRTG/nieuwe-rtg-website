@@ -11,6 +11,12 @@
         const taken=(e.guests||[]).reduce((n,g)=>n+g.qty,0);
         const rs = e.runsheet || [];
         const stOpts = [['keuken','\uD83D\uDD25 '+T('kt.keuken','Keuken')],['bar','\uD83C\uDF78 Bar'],['bediening','\uD83E\uDDFE '+T('kt.bediening','Bediening')],['party','\uD83C\uDF9F Party manager'],['alle','\uD83D\uDCE2 '+T('rs.all','Iedereen')]];
+        const herkomstLabel = alternatief => {
+          const h = alternatief && alternatief.herkomst;
+          if (h && (h.modus === 'regels' || h.ai === false)) return T('ek.alt.rules','Regelkaart · chefcontrole vereist');
+          if (h && (h.modus === 'model' || h.ai === true)) return T('ek.alt.model','Modelvoorstel · chefcontrole vereist');
+          return T('ek.alt.unknown','Herkomst onbekend · chefcontrole vereist');
+        };
         return '<div class="tkc'+(e.published?'':' dim')+' h-volbreed"><div class="tkc-top"><span class="s-12h62uq">'+e.name+'</span><span class="tkc-age">'+e.date+(e.time?' \u00b7 '+e.time:'')+'</span></div>'+
         '<div class="tkc-who">'+taken+' / '+e.capacity+' '+T('ev.signedup','aangemeld')+(e.price?' \u00b7 '+eur(e.price)+' p.p.':'')+(e.published?'':' \u00b7 '+T('ev.concept','concept'))+'</div>'+
         '<h3 class="h-mt40">\uD83D\uDC68\u200D\uD83C\uDF73 '+T('ek.h','Event-keuken')+'</h3>'+
@@ -23,7 +29,7 @@
         '<button class="obtn" data-kcat="'+e.id+'">'+T('ek.save','Bewaar de eventkeuken')+'</button></div>'+
         '<div class="st-form h-mt50">'+
         ((e.allergies||[]).map(a=>'<div class="st-row"><span>\u26a0 '+a.allergen+' ('+a.count+'\u00d7)'+
-          (a.alternative?'<span class="sub">\u2192 '+a.alternative.name+'</span>':'')+'</span>'+
+          (a.alternative?'<span class="sub">\u2192 '+a.alternative.name+' · '+herkomstLabel(a.alternative)+'</span>':'')+'</span>'+
           '<span class="acts">'+(!a.alternative?'<button class="obtn primary" data-kalt="'+e.id+'" data-al="'+a.id+'">\u2728 '+T('ek.alt','Vervangend gerecht')+'</button>':'')+
           '<button class="obtn warn" data-kaldel="'+e.id+'" data-al="'+a.id+'">\u2715</button></span></div>').join(''))+
         '<div class="row-gap"><input class="st-in h-flex2" id="kaN'+e.id+'" placeholder="'+T('ek.allergen','Allergeen, bijv. noten')+'"><input class="st-in h-flex1" id="kaC'+e.id+'" type="number" placeholder="1\u00d7"></div>'+

@@ -11,6 +11,7 @@
 
    Gemount via ./index.js. */
 'use strict';
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 
 module.exports = (ctx) => {
   const { anthropic, schoon, nuBeeld, graaf, delegatie } = ctx;
@@ -44,7 +45,9 @@ module.exports = (ctx) => {
       (magZelf.length ? 'U heeft ons mandaat gegeven voor: ' + magZelf.join(', ') + '.'
         : 'Wij hebben voor geen enkel onderwerp een uitvoerend mandaat; alles gaat langs u.');
 
-    if (anthropic && q) {
+    /* `anthropic` kan door een vroegere configuratie nog bestaan. In de
+       AI-vrije stand is dat nooit een toestemming om alsnog te infereren. */
+    if (anthropic && q && !isAiVrij()) {
       try {
         const res = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 400,
@@ -58,13 +61,31 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = res.content && res.content[0] && res.content[0].text;
-        if (tekst) return { status: 200, ok: true, antwoord: tekst, kop: beeld.kop };
+        if (tekst) return { status: 200, ok: true, antwoord: tekst, kop: beeld.kop,
+          ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug op het vaste antwoord hieronder */ }
     }
-    return { status: 200, ok: true, demo: true, kop: beeld.kop,
-      antwoord: 'Tot uw dienst. ' + samenvatting +
-        ' Zegt u wat u geregeld wilt hebben, dan leg ik er een zaak voor aan en pakt een van onze mensen het persoonlijk op. ' +
-        'Bevestigen doe ik pas als het rond is.' };
+    return {
+      status: 200,
+      ok: true,
+      kop: beeld.kop,
+      ai: false,
+      modus: 'handmatig',
+      bron: 'bureau-overzicht-en-mandaat',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van het Privékantoor-overzicht: ' + samenvatting +
+        ' Leg het verzoek als zaak vast; een medewerker beoordeelt het binnen het bestaande mandaat en bevestigt niets automatisch.',
+      werkkaart: werkkaart({
+        capability: 'bureau.zaak.aanleggen',
+        titel: 'Verzoek handmatig als zaak aanleggen',
+        beperking: 'De AI-vrije werkmodus doet geen persoonlijke analyse, belofte of bevestiging.',
+        velden: [
+          { id: 'verzoek', label: 'Verzoek', verplicht: true, uitleg: 'Beschrijf wat beoordeeld moet worden.' },
+          { id: 'mandaat', label: 'Mandaat gecontroleerd', verplicht: true, uitleg: 'Controleer of er al toestemming voor uitvoering is.' }
+        ],
+        volgende: [{ type: 'route', label: 'Open Zaken in het Privékantoor', route: '/apps/lifestyle.html' }]
+      })
+    };
   }
 
 

@@ -238,12 +238,13 @@ function groepVan(){ return document.documentElement.getAttribute('data-rtf-groe
 // de tab en het vraagveld dragen de naam van de gekozen buddy
 (function(){ const n=BUDDYNM[buddyKeuze()]||'Rahul'; const t=$('#tabBuddyNaam'); if(t) t.textContent=n; const v=$('#vraag'); if(v) v.placeholder='Vraag '+n+' om hulp met leren…'; })();
 let gesprek=[{role:'assistant',content:'Hoi! Ik ben '+(BUDDYNM[buddyKeuze()]||'Rahul')+', je bijleshulp. Waar ben je mee bezig? Ik help je graag op weg, zonder het antwoord zomaar te geven.'}];
-function toonChat(){ $('#chat').innerHTML = gesprek.map(m=> '<div class="bubbel '+(m.role==='user'?'ik':'bram')+'">'+esc(m.content)+'</div>').join(''); $('#chat').scrollTop=1e9; }
+function handmatigeTekst(d){ const k=d&&d.werkkaart,stappen=k&&Array.isArray(k.volgende)?k.volgende.map(v=>v&&v.label).filter(Boolean):[]; return ['Handmatige leerroute: '+((k&&k.titel)||'zelf verder'),k&&k.beperking,d&&d.text].concat(stappen).filter(Boolean).join(' '); }
+function toonChat(){ $('#chat').innerHTML = gesprek.map(m=> { const handmatig=m.role==='handmatig'; return '<div class="bubbel '+(m.role==='user'?'ik':handmatig?'handmatig':'bram')+'"'+(handmatig?' data-ai-modus="handmatig"':'')+'>'+(handmatig?'<small>Handmatige leerroute</small>':'')+esc(m.content)+'</div>'; }).join(''); $('#chat').scrollTop=1e9; }
 async function vraagBram(){
   const t=$('#vraag').value.trim(); if(!t) return;
   gesprek.push({role:'user',content:t}); $('#vraag').value=''; toonChat();
   gesprek.push({role:'assistant',content:'…'}); toonChat();
-  try{ const d=await api('/api/foundation/ai',{ messages: gesprek.filter(m=>m.content!=='…'), buddy: buddyKeuze(), groep: groepVan() }); gesprek[gesprek.length-1]={role:'assistant',content:d.text}; }
+  try{ const d=await api('/api/foundation/ai',{ messages: gesprek.filter(m=>m.role==='user'||m.role==='assistant').filter(m=>m.content!=='…'), buddy: buddyKeuze(), groep: groepVan() }); gesprek[gesprek.length-1]=d&&d.handmatig?{role:'handmatig',content:handmatigeTekst(d)}:{role:'assistant',content:d.text}; }
   catch(e){ gesprek[gesprek.length-1]={role:'assistant',content:'Sorry, ik ben er even niet. Probeer het zo nog eens.'}; }
   toonChat();
 }

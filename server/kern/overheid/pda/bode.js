@@ -1,3 +1,5 @@
+const { isAiVrij, werkkaart } = require('../../../lib/ai-vrij');
+
 /* Overheids-PDA, deelbestand "bode": de bode van de rechtbank zet de
    zittingen van vandaag klaar (rechtstreeks uit de zittingsrol), en de
    AI-conciërge denkt per rol mee -- beslissen en handelen doet altijd de
@@ -33,7 +35,8 @@ module.exports = (ctx) => {
       (l === 'rechtbank' ? ', ' + o.zittingenVandaag + ' zittingen op de rol' : '') + '.';
     const r = ROLLEN[String(rol || '')] ? String(rol) : 'receptie';
     const q = schoon(vraag, 400);
-    if (anthropic && q) {
+    /* Een geïnjecteerde of oude provider mag de strikte stand niet omzeilen. */
+    if (anthropic && q && !isAiVrij()) {
       try {
         const resp = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 300,
@@ -43,14 +46,28 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = resp.content && resp.content[0] && resp.content[0].text;
-        if (tekst) return { ok: true, antwoord: tekst };
+        if (tekst) return { ok: true, antwoord: tekst, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug */ }
     }
-    return { ok: true, demo: true, antwoord: 'Het beeld: ' + beeld + ' Voor de ' + ROLLEN[r].label.toLowerCase() + ': ' +
-      (r === 'security' ? 'loop de ronde langs alle ' + LOCATIES[l].ruimtes.length + ' ruimtes en meld wat afwijkt; bij echt gevaar eerst 112.'
-        : r === 'schoonmaak' ? 'begin bij de hal (het visitekaartje) en vink elke ruimte af; extra werk meld je met een tik.'
-        : r === 'bode' ? 'zet de zalen van vandaag op volgorde van de rol klaar en meld ze gereed.'
-        : 'meld elke bezoeker aan met een badge en schrijf ze bij vertrek uit; zo klopt de lijst altijd.') };
+    const stap = r === 'security' ? 'Loop de ronde langs alle ' + LOCATIES[l].ruimtes.length + ' ruimtes en meld afwijkingen; bij echt gevaar volgt eerst 112.'
+      : r === 'schoonmaak' ? 'Werk de takenlijst per ruimte af en registreer extra werk voordat het wordt uitgevoerd.'
+      : r === 'bode' ? 'Vergelijk de zittingsrol met de zalen, zet elke zaal gereed en registreer de gereedmelding.'
+      : 'Meld iedere bezoeker met een badge aan en schrijf de bezoeker bij vertrek uit.';
+    return {
+      ok: true,
+      ai: false,
+      modus: 'werkprocedure',
+      bron: 'pda-overzicht-en-rolregels',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart voor ' + ROLLEN[r].label.toLowerCase() + ': ' + beeld + ' ' + stap,
+      werkkaart: werkkaart({
+        capability: 'overheid.pda.' + r,
+        titel: ROLLEN[r].label + ' handmatig uitvoeren',
+        beperking: 'De AI-vrije werkmodus geeft geen persoonlijke beoordeling; volg de vaste rolprocedure.',
+        velden: [{ id: 'controle', label: 'Controle uitgevoerd', verplicht: true, uitleg: 'Controleer het overzicht en de vaste rolstappen.' }],
+        volgende: [{ type: 'route', label: 'Open de Overheids-PDA', route: '/apps/overheidspda.html' }]
+      })
+    };
   }
 
   return { pdaZittingen, pdaKlaarzet, pdaAI };

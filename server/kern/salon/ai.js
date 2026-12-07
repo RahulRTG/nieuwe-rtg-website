@@ -13,11 +13,33 @@
    vasthoudt. Dat is precies het patroon dat de huisregels verbieden. */
 const { tekst } = require('../../ai-kort');
 const { reactiesSamenvatting } = require('../../lib/lokale-taal');
+const { werkkaart } = require('../../lib/ai-vrij');
 
 const TOON = 'Je bent Rahul, de assistent van Rahul Travel Group. Schrijf rustig, ' +
   'zeker en zonder opsmuk. Nooit uitroeptekens, geen overdrijving, geen verkooppraat. ' +
   'Antwoord in het Nederlands.';
-const geenAI = { ok: false, status: 503, reden: 'De AI is nu niet bereikbaar. Probeer het zo nog eens.' };
+
+function handmatigBijschrift(steekwoorden, plaats) {
+  const tekstKaart = 'HANDMATIGE BIJSCHRIFTKAART: er is geen automatisch bijschrift gemaakt.\n\n' +
+    'Wat u wilt delen:\n' + steekwoorden + '\n' +
+    (plaats ? '\nPlaats die u zelf noemde: ' + plaats + '\n' : '') +
+    '\nKern in uw eigen woorden:\n[zelf invullen]\n\nFeit of ervaring die u kunt verantwoorden:\n[zelf invullen]\n\nEventueel onderwerp (hooguit twee, alleen als het echt past):\n[zelf invullen]';
+  return {
+    ok: true, bijschrift: '', stand: 'handmatig', handmatig: true, ai: false,
+    bron: 'handmatige-werkkaart',
+    werkkaart: werkkaart({
+      capability: 'salon.bijschrift', titel: 'Bijschriftkaart',
+      beperking: 'Een bijschrift wordt zonder model niet automatisch geschreven.',
+      velden: [
+        { id: 'kern', label: 'Kern van uw bericht', verplicht: true, uitleg: 'Schrijf wat u zelf wilt delen.' },
+        { id: 'feit', label: 'Controleerbaar feit of eigen ervaring', verplicht: false, uitleg: 'Voeg niets toe wat u niet kunt dragen.' },
+        { id: 'onderwerp', label: 'Passend onderwerp', verplicht: false, uitleg: 'Hooguit twee; geen hashtag-rij.' }
+      ],
+      volgende: [{ type: 'editor', label: 'Schrijf uw eigen bijschrift in het plaatsveld' }],
+      tekst: tekstKaart
+    })
+  };
+}
 
 module.exports = ({ anthropic, salon }) => {
 
@@ -31,7 +53,7 @@ module.exports = ({ anthropic, salon }) => {
       'hooguit drie zinnen. Alleen de tekst zelf. Je mag hooguit twee onderwerpen met een hekje ' +
       'toevoegen als ze echt passen; nooit een rij hashtags.',
     w + (plaats ? '\nPlaats: ' + String(plaats).slice(0, 60) : ''), { max: 250 });
-    return t ? { ok: true, bijschrift: t } : geenAI;
+    return t ? { ok: true, bijschrift: t } : handmatigBijschrift(w, plaats ? String(plaats).slice(0, 60) : '');
   }
 
   /* Vat de reacties onder een post samen. Alleen op je EIGEN post: de reacties

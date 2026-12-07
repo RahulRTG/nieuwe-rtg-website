@@ -5,6 +5,7 @@ module.exports = (kern) => {
   const { anthropic, app, broadcastSync, coachCache, coachRules, crypto, talen, logActivity, save,
           sectiesForOrder, sseToSupplier, supplierAuth, ordersVanZaak } = kern;
   const { dagContext } = require('../../../../kern/context');
+  const { isAiVrij } = require('../../../../lib/ai-vrij');
 
 /* 86: een gerecht is op. Elke keukenkracht mag het melden; het bestellen
    wordt per direct geblokkeerd en alle schermen zien het. Weer beschikbaar
@@ -24,12 +25,13 @@ app.post('/api/supplier/kitchen/coach', supplierAuth, async (req, res) => {
   const s = req.supplier;
   const lang = talen.taalVan(req.body.lang);
   const open = ordersVanZaak(s.code).filter(o => ['nieuw', 'in bereiding'].includes(o.status) && sectiesForOrder(s, o).length);
-  if (!open.length) return res.json({ ok: true, lines: [], ai: !!anthropic });
-  const hash = crypto.createHash('sha1').update(lang + JSON.stringify(open.map(o => [o.ref, o.status, o.table, o.secties, Math.floor((Date.now() - new Date(o.at)) / 300000)]))).digest('hex');
+  if (!open.length) return res.json({ ok: true, lines: [], ai: false, bron: 'geen-open-bonnen' });
+  const modelMag = !!anthropic && !isAiVrij();
+  const hash = crypto.createHash('sha1').update(String(modelMag) + lang + JSON.stringify(open.map(o => [o.ref, o.status, o.table, o.secties, Math.floor((Date.now() - new Date(o.at)) / 300000)]))).digest('hex');
   const cached = coachCache.get(s.code);
-  if (cached && cached.hash === hash) return res.json({ ok: true, lines: cached.lines, ai: !!anthropic, cached: true });
+  if (cached && cached.hash === hash) return res.json({ ok: true, lines: cached.lines, ai: cached.ai ?? null, bron: cached.bron || 'onbekend', cached: true });
   let lines = null;
-  if (anthropic) {
+  if (modelMag) {
     try {
       const beeld = open.map(o => ({ bon: o.pickup, tafel: o.table || null, min: Math.round((Date.now() - new Date(o.at)) / 60000), items: o.items.map(i => i.qty + 'x ' + i.name), kanten: o.secties || {} }));
       const msg = await anthropic.messages.create({
@@ -43,9 +45,11 @@ app.post('/api/supplier/kitchen/coach', supplierAuth, async (req, res) => {
       if (Array.isArray(arr) && arr.length) lines = arr.slice(0, 6).map(x => String(x).slice(0, 160));
     } catch (err) { lines = null; }
   }
+  const ai = !!lines;
   if (!lines) lines = coachRules(s, open, lang);
-  coachCache.set(s.code, { hash, lines, at: Date.now() });
-  res.json({ ok: true, lines, ai: !!anthropic });
+  const bron = ai ? 'model' : 'keukencoach-regels';
+  coachCache.set(s.code, { hash, lines, ai, bron, at: Date.now() });
+  res.json({ ok: true, lines, ai, bron });
 });
 
 };

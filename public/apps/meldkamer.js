@@ -261,7 +261,7 @@
     chat.insertAdjacentHTML('beforeend', '<div class="b ik">' + esc(q) + '</div>');
     try {
       const r = await api('hulp/ai', { q });
-      chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc(r.antwoord) + '</div>');
+      chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc((r.ai ? '' : 'AI-vrije werkkaart · ' + r.bron + ' · ') + r.antwoord) + '</div>');
     } catch (e) { chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc(e.message) + '</div>'); }
     chat.scrollTop = chat.scrollHeight;
   });
@@ -392,8 +392,8 @@
     }));
   }
   $('#coordKnop').addEventListener('click', async () => {
-    $('#coordUit').textContent = 'De coordinator denkt mee…';
-    try { const r = await api('keten/rampbeeld/ai', {}); $('#coordUit').textContent = r.antwoord; }
+    $('#coordUit').textContent = 'Werkkaart ophalen…';
+    try { const r = await api('keten/rampbeeld/ai', {}); $('#coordUit').textContent = (r.ai ? '' : 'AI-vrije werkkaart · bron: ' + r.bron + '. ') + r.antwoord; }
     catch (e) { $('#coordUit').textContent = e.message; }
   });
   function toonRapport(ev) {

@@ -13,6 +13,7 @@
    De AI-wachtcommandant adviseert; beslissen doet de marechaussee zelf.
    Vast patroon: maakMarechaussee(state) -> { kmar: api }. */
 const { demoAan } = require('./demostand');
+const maakKmarAi = require('./marechaussee-ai');
 
 const ZONES = ['Terminal', 'Security-filters', 'Luchtzijde', 'Platform', 'Koninklijke Vleugel', 'Landzijde'];
 const BESLUITEN = ['akkoord', 'nader-onderzoek', 'vrijgegeven'];
@@ -150,28 +151,7 @@ function maakMarechaussee({ db, save, crypto, anthropic }) {
       vluchten: vluchtenVandaag.map(v => ({ id: v.id, nummer: v.nummer, tijd: v.tijd, status: v.status })) };
   }
 
-  /* ---- de AI-wachtcommandant: adviseert, beslist nooit ---- */
-  async function kmarAI(vraag) {
-    const c = cockpit();
-    const beeld = c.vluchtenVandaag + ' vertrekkers vandaag, ' + c.controlesVandaag + ' grenscontroles gedaan (' + c.inOnderzoek + ' in nader onderzoek), ' +
-      c.incidentenOpen + ' incidenten open, ' + c.patrouillesVandaag + ' patrouilles gelopen. Signalen: ' +
-      (c.signalen.length ? c.signalen.slice(0, 5).map(s => s.tekst).join(' | ') : 'geen') + '.';
-    const q = schoon(vraag, 400);
-    if (anthropic && q) {
-      try {
-        const r = await anthropic.messages.create({
-          model: 'claude-sonnet-5', max_tokens: 350,
-          system: require('./rahul').RAHUL_LEAD + 'je bent de AI-wachtcommandant van de Brigade RTG Airport (Koninklijke Marechaussee). ' +
-            'Je adviseert over de grenscontrole, patrouilles en incidenten, kort en zakelijk. Je adviseert ALLEEN: elk besluit over een ' +
-            'reiziger of een incident neemt de marechaussee zelf. Bij direct gevaar: eerst 112 en de meldkamer. Huidige beeld: ' + beeld,
-          messages: [{ role: 'user', content: q }]
-        });
-        const tekst = r.content && r.content[0] && r.content[0].text;
-        if (tekst) return { ok: true, antwoord: tekst };
-      } catch (e) { /* val terug */ }
-    }
-    return { ok: true, demo: true, antwoord: 'Het beeld: ' + beeld + ' Mijn advies: werk eerst de grenscontrole van de eerstvolgende vertrekker af, loop daarna de stille zones na. Beslissen doet u zelf; bij direct gevaar eerst 112.' };
-  }
+  const kmarAI = maakKmarAi({ anthropic, schoon, cockpit });
 
   return { kmar: { seed, isKmar, cockpit, controleLijst, controleZet, patrouille, incident, incidentSluit, incidenten, kmarAI,
     KMAR_ZONES: ZONES, KMAR_BESLUITEN: BESLUITEN } };

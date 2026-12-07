@@ -60,7 +60,7 @@
     return '<section class="ds-kaart"><div class="ds-kaart__inhoud">' + (kop ? '<h3 class="ds-kaart__titel">' + kop + '</h3>' : '') +
       (tekst ? '<p class="ds-meta">' + tekst + '</p>' : '') + (binnen || '') + '</div></section>';
   }
-  function aiBlok(hint) { return R.vraagBlok(hint, 'De AI-operations adviseert; schakelen doet u zelf. Veiligheid voor snelheid.'); }
+  function aiBlok(hint) { return R.vraagBlok(hint, 'Werkkaart voor de operatie: zonder model ziet u cockpitregels met bron; u schakelt zelf. Veiligheid voor snelheid.'); }
   function koppelBasis() {
     $('#terug').addEventListener('click', kiesScherm);
     R.koppelVraag(api, '/api/lucht/ai');

@@ -2,6 +2,8 @@
    AI-conversatie (model met regelgestuurde uitwijk) en de doorlopende chat met het
    eigen account (vertaald in de taal van het lid).
    Gemount vanuit routes/member.js. */
+const { isAiVrij } = require('../../lib/ai-vrij');
+
 module.exports = (kern) => {
   const { app, auth, anthropic, aiSystemPrompt, cannedAnswer, trChat, convOf, talen,
     memberSays, accounts, ledenInhoudVan } = kern;
@@ -33,7 +35,7 @@ module.exports = (kern) => {
     const meet = (modelAntwoordde) => meting.meet(vraag,
       { ingang: 'ai', pas: req.session.tier, reis: eigenReis, modelAntwoordde });
 
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const response = await anthropic.messages.create({
           model: 'claude-opus-4-8',
@@ -64,8 +66,8 @@ module.exports = (kern) => {
        noemt Rahul geen bestemming. Deze antwoorden waren geschreven voor de
        demo-reis uit de seed en gingen zo ook naar leden die nergens heen gingen. */
     meet(false);
-    res.json({ reply: cannedAnswer(vraag, req.session.tier, eigenReis), source: 'regels', ai: false,
-      modus: 'handmatig', verwerking: 'geen-model', kompas: stand.kompas,
+    res.json({ reply: cannedAnswer(vraag, req.session.tier, eigenReis), source: 'regels', bron: 'vaste-regelantwoorden', ai: false,
+      modus: 'handmatig', handmatig: true, aiVrij: isAiVrij(), verwerking: 'geen-model', kompas: stand.kompas,
       uitgevoerd: require('../../ai-stand').uitgevoerd() });
   });
 

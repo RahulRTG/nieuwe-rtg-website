@@ -18,6 +18,7 @@
    met opzet geen "niet beschikbaar": het beeld is echt en komt uit de eigen
    gegevens; alleen de formulering is dan niet van een model. */
 'use strict';
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 
 module.exports = ({ club, seed, vandaag, schoon, anthropic, financien }) => {
 
@@ -53,7 +54,9 @@ module.exports = ({ club, seed, vandaag, schoon, anthropic, financien }) => {
       ', kampen EUR ' + Math.round(f.kampKostenCenten / 100) + '. Signalen: ' +
       (co.signalen.length ? co.signalen.slice(0, 5).map(s => s.tekst).join(' | ') : 'geen') + '.';
     const q = schoon(vraag, 400);
-    if (anthropic && q) {
+    /* De server kan een provider meegekregen hebben vóór de vlag werd gezet.
+       De strikte AI-vrije stand blijft dan alsnog een harde grens. */
+    if (anthropic && q && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 350,
@@ -63,10 +66,28 @@ module.exports = ({ club, seed, vandaag, schoon, anthropic, financien }) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = r.content && r.content[0] && r.content[0].text;
-        if (tekst) return { ok: true, antwoord: tekst };
+        if (tekst) return { ok: true, antwoord: tekst, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug */ }
     }
-    return { ok: true, demo: true, antwoord: 'Het beeld van de club: ' + beeld + ' Mijn advies: los eerst de veld-signalen op, zet de thuiswedstrijd groot in een moment op de socials, en nodig de kandidaat-sponsors uit in de bestuurskamer. Beslissen doet u zelf.' };
+    return {
+      ok: true,
+      ai: false,
+      modus: 'handmatig',
+      bron: 'clubcockpit',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van de clubcockpit: ' + beeld +
+        ' Controleer de zichtbare signalen één voor één in het betreffende scherm en leg een besluit pas vast nadat het bestuur dat zelf heeft genomen.',
+      werkkaart: werkkaart({
+        capability: 'sportclub.cockpit.controleren',
+        titel: 'Clubsignalen handmatig verwerken',
+        beperking: 'De AI-vrije werkmodus maakt geen prioritering, aanbeveling of bestuursbesluit.',
+        velden: [
+          { id: 'signaal', label: 'Signaal gecontroleerd', verplicht: true, uitleg: 'Open het brononderdeel van elk zichtbaar signaal.' },
+          { id: 'besluit', label: 'Bestuursbesluit', verplicht: true, uitleg: 'Leg alleen een besluit vast dat het bestuur zelf heeft genomen.' }
+        ],
+        volgende: [{ type: 'route', label: 'Open de sportclubcockpit', route: '/apps/sportclub.html' }]
+      })
+    };
   }
 
   return { cockpit, sportAI };

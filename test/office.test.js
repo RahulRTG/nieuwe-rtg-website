@@ -180,9 +180,12 @@ test('8. Rahul leest mee met meer dan drie opdrachten, en weigert wat hij niet k
   }
   for (const opdracht of ['herschrijven', 'engels', 'doorschrijven']) {
     const r = await api('/api/kantoorpakket/ai', { id: t.body.id, opdracht }, lidA);
-    assert.equal(r.status, 503, opdracht + ' doet zonder provider niet alsof');
-    assert.equal(r.body.code, 'AI_NIET_BESCHIKBAAR');
-    assert.equal(r.body.handmatig, true, 'het document blijft handmatig bruikbaar');
+    assert.equal(r.status, 200, opdracht + ' geeft zonder provider een afmaakbare handmatige werkkaart');
+    assert.equal(r.body.stand, 'handmatig');
+    assert.equal(r.body.handmatig, true, 'de UI kan de kaart als handmatig markeren');
+    assert.equal(r.body.werkkaart.uitvoering, 'handmatig');
+    assert.match(r.body.voorstel, /HANDMATIGE/i, 'de uitweg mag niet als AI-tekst lijken');
+    assert.ok(r.body.werkkaart.velden.length >= 2, 'de mens krijgt concrete invulvelden');
   }
   const raar = await api('/api/kantoorpakket/ai', { id: t.body.id, opdracht: 'verzin-maar-wat' }, lidA);
   assert.equal(raar.status, 400, 'een onbekende opdracht wordt geweigerd');

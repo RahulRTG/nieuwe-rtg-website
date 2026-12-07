@@ -283,7 +283,7 @@ test('onderwerpen worden geteld uit wat er echt gedeeld is', async () => {
   assert.ok(rij && rij.aantal >= 3, 'het getal komt uit de posts zelf, niet uit de AI');
 });
 
-test('de AI stelt voor en plaatst nooit zelf; zonder AI een eerlijke 503', async () => {
+test('de AI stelt voor en plaatst nooit zelf; zonder AI blijft een handmatige kaart beschikbaar', async () => {
   const a = await lid();
   const voor = await json(await raw('/salon/lid', { wie: 'ik' }, a.token));
 
@@ -293,8 +293,10 @@ test('de AI stelt voor en plaatst nooit zelf; zonder AI een eerlijke 503', async
     assert.equal(r.status, 200);
     assert.ok(b.bijschrift && b.bijschrift.length > 0);
   } else {
-    assert.equal(r.status, 503, 'zonder sleutel geen verzonnen antwoord maar een eerlijke 503');
-    assert.ok(b.reden, 'en een uitleg waarom');
+    assert.equal(r.status, 200, 'zonder sleutel geen verzonnen antwoord maar een handmatige kaart');
+    assert.equal(b.handmatig, true);
+    assert.equal(b.bijschrift, '');
+    assert.equal(b.werkkaart.uitvoering, 'handmatig');
   }
   const na = await json(await raw('/salon/lid', { wie: 'ik' }, a.token));
   assert.equal(na.posts, voor.posts, 'een bijschrift vragen plaatst niets');
@@ -304,9 +306,8 @@ test('de AI stelt voor en plaatst nooit zelf; zonder AI een eerlijke 503', async
      Hier stond 503 omdat de route elke niet-ok van de AI-laag als 503 doorgaf.
      "Je hebt niets ingevuld" is geen storing: een 503 laat een load balancer
      opnieuw proberen en telt in SLO.md als verbruikt foutbudget. De statuscode
-     komt nu uit de AI-laag zelf (503 alleen als de assistent echt onbereikbaar
-     is, 403 als het niet van jou is, anders 400). De 503 hierboven -- geen
-     sleutel, dus de assistent IS er niet -- blijft dus staan. */
+     komt nu uit de AI-laag zelf (403 als het niet van jou is, anders 400).
+     Zonder model is er boven een handmatige werkkaart, geen storing. */
   const leeg = await raw('/salon/ai/bijschrift', { steekwoorden: '' }, a.token);
   assert.equal(leeg.status, 400, 'niets ingevuld is een invoerfout, geen storing');
 });

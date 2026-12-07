@@ -677,7 +677,9 @@ function tekenBiebKop(){
     $('#bibUit').textContent = 'De bibliothecaris zoekt…';
     try {
       const d = await api('/api/bieb/ai', { vraag: $('#bibVraag').value });
-      $('#bibUit').innerHTML = esc(d.antwoord) + (d.aanraders && d.aanraders.length
+      const herkomst = d.ai === false && d.modus === 'catalogusregels'
+        ? '<p class="s-1pv2lmv">Vaste catalogusselectie op zoekwoorden; geen modelantwoord.</p>' : '';
+      $('#bibUit').innerHTML = herkomst + esc(d.antwoord) + (d.aanraders && d.aanraders.length
         ? '<ul class="s-16mvxxl">'+d.aanraders.map(a => '<li><b>'+esc(a.naam)+'</b> <span class="s-1pv2lmv">· '+esc(a.bieb)+'</span></li>').join('')+'</ul>'
         : '');
     } catch(e){ $('#bibUit').textContent = e.message; }

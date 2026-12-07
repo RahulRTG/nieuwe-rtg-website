@@ -1,26 +1,53 @@
 
   /* ---------- Rahul leest mee ---------- */
-  $('#aiBtn').addEventListener('click', function () {
+  var hulpIngang = null;
+  function openHulp(modelvrij) {
     if (!open) return;
     $('#aiUit').value = ''; $('#aiToepas').classList.add('h-weg');
     // in een rekenblad is de formule de enige zinnige opdracht
-    $('#aiOpdracht').value = open.soort === 'blad' ? 'formule' : 'samenvatten';
+    Array.prototype.forEach.call($('#aiOpdracht').options, function (o) {
+      o.disabled = !magBewerken ? o.value !== 'voorlezen' :
+        (['brief', 'voorlezen'].includes(o.value) && open.soort !== 'tekst') ||
+        (modelvrij && ['herschrijven', 'engels', 'doorschrijven'].includes(o.value));
+    });
+    $('#aiOpdracht').value = !magBewerken ? 'voorlezen' : open.soort === 'blad' ? 'formule' : 'samenvatten';
+    hulpKeuze();
     $('#aiScrim').classList.add('open');
+    $('#officeMeer').open = false;
+    hulpIngang = modelvrij ? '#regelHulpBtn' : '#aiBtn';
+    $('#aiOpdracht').focus();
+  }
+  $('#aiBtn').addEventListener('click', function () { openHulp(false); });
+  $('#regelHulpBtn').addEventListener('click', function () { openHulp(true); });
+  function sluitHulp() {
+    stopRegelSpraak(); $('#aiScrim').classList.remove('open');
+    if (hulpIngang) { $('#officeMeer').open = true; $(hulpIngang).focus(); }
+  }
+  $('#aiDicht').addEventListener('click', sluitHulp);
+  $('#aiScrim').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sluitHulp(); }
   });
-  $('#aiDicht').addEventListener('click', function () { $('#aiScrim').classList.remove('open'); });
   $('#aiVraagBtn').addEventListener('click', function () {
+    if (!open) return;
+    if ($('#aiOpdracht').value === 'voorlezen') return leesRegelDeel(0);
+    var did = open.id, opdracht = $('#aiOpdracht').value, vraag = hulpVraag(), generatie = ++hulpGeneratie;
+    $('#aiToepas').classList.add('h-weg');
     Promise.resolve(vuil ? bewaarNu() : true).then(function (veilig) {
       if (veilig === false) return null;
       $('#aiUit').value = 'Rahul leest…';
-      return api('ai', { id: open.id, opdracht: $('#aiOpdracht').value, vraag: $('#aiVraag').value });
+      return api('ai', { id: did, opdracht: opdracht, vraag: vraag });
     }).then(function (r) {
-      if (!r) return;
+      if (!r || !open || open.id !== did || generatie !== hulpGeneratie) return;
       if (r.body.error) { $('#aiUit').value = ''; return zeg(r.body.error); }
       $('#aiUit').value = r.body.voorstel;
+      $('#aiHerkomst').textContent = r.body.onderbouwing ? r.body.onderbouwing.toelichting :
+        r.body.handmatig ? 'Handmatige werkkaart; geen automatisch geschreven resultaat.' :
+        r.body.stand === 'lokaal' ? 'Lokale regels; geen model gebruikt.' : 'Modelvoorstel; controleer de inhoud.';
       $('#aiToepas').classList.remove('h-weg');
-    });
+    }).catch(function () { if (generatie === hulpGeneratie) { $('#aiUit').value = ''; zeg('Voorstel niet opgehaald. Probeer opnieuw.'); } });
   });
   $('#aiToepas').addEventListener('click', function () {
+    if (!open || !magBewerken || $('#aiToepas').classList.contains('h-weg')) return;
     var stuk = $('#aiUit').value;
     if (open.soort === 'presentatie') pres.erbij({ indeling: 'punten', titel: 'Voorstel van Rahul', tekst: stuk });
     else if (open.soort === 'blad') blad.zetFormule(stuk.trim().split('\n')[0]);

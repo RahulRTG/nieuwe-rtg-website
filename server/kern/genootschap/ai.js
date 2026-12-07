@@ -15,12 +15,35 @@
    hoogstens de woorden. */
 const { tekst } = require('../../ai-kort');
 const { samenvat: lokaalSamenvatten } = require('../../lib/lokale-taal');
+const { werkkaart } = require('../../lib/ai-vrij');
 
 const TOON = 'Je bent Rahul, de assistent van Rahul Travel Group. Je helpt bij een besloten ' +
   'genootschap van leden. Schrijf rustig, zeker en zonder opsmuk: geen uitroeptekens, geen ' +
   'overdrijving, geen verkooppraat. Antwoord in het Nederlands. Verzin nooit feiten, namen of ' +
   'afspraken die niet in de aangeleverde gegevens staan.';
-const geenAI = { ok: false, status: 503, reden: 'De AI is nu niet bereikbaar. Probeer het zo nog eens.' };
+
+function handmatigeAankondiging(gr, steekwoorden) {
+  const tekstKaart = 'HANDMATIGE AANKONDIGINGSKAART: er is geen automatische aankondiging gemaakt.\n\n' +
+    'Genootschap: ' + String(gr.naam || '') + '\n' +
+    (gr.over ? 'Waar het over gaat: ' + gr.over + '\n' : '') +
+    'Uw steekwoorden:\n' + steekwoorden +
+    '\n\nWat gebeurt er precies?\n[zelf invullen]\n\nVoor wie en wanneer?\n[zelf invullen]\n\nWat vraagt u van de leden?\n[zelf invullen]\n\nLees dit na vóór u het zelf op het prikbord plaatst.';
+  return {
+    ok: true, aankondiging: '', stand: 'handmatig', handmatig: true, ai: false,
+    bron: 'handmatige-werkkaart',
+    werkkaart: werkkaart({
+      capability: 'genootschap.aankondiging', titel: 'Aankondigingskaart',
+      beperking: 'Een aankondiging wordt zonder model niet automatisch geschreven.',
+      velden: [
+        { id: 'gebeurtenis', label: 'Wat gebeurt er?', verplicht: true, uitleg: 'Alleen feiten die u zelf bevestigt.' },
+        { id: 'moment', label: 'Voor wie en wanneer?', verplicht: true, uitleg: 'Controleer datum, tijd en plaats.' },
+        { id: 'actie', label: 'Wat vraagt u van leden?', verplicht: false, uitleg: 'Bijvoorbeeld reageren of meenemen.' }
+      ],
+      volgende: [{ type: 'editor', label: 'Schrijf uw aankondiging in het prikbordveld' }],
+      tekst: tekstKaart
+    })
+  };
+}
 
 /* `lees` is de leesweergave uit ./leesweergave.js: vier leesfuncties, bevroren.
    Deze module krijgt de domeinmodules zelf met opzet niet, zodat er geen
@@ -36,7 +59,7 @@ module.exports = ({ anthropic, lees }) => {
       'Alleen de tekst zelf, zonder aanhef of ondertekening.',
     'Het genootschap heet: ' + gr.naam + (gr.over ? '\nWaar het over gaat: ' + gr.over : '') +
     '\n\nDe steekwoorden van het lid: ' + w, { max: 300 });
-    return t ? { ok: true, aankondiging: t } : geenAI;
+    return t ? { ok: true, aankondiging: t } : handmatigeAankondiging(gr, w);
   }
 
   async function prikbordSamen(sess, groepId) {

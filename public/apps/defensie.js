@@ -57,7 +57,6 @@
   const MAT_OPTS = ['inzetbaar', 'in-onderhoud', 'defect'];
   const BEV_OPTS = ['aangevraagd', 'goedgekeurd', 'onderweg', 'geleverd', 'afgewezen'];
 
-/* het overzicht laden en de stand bijhouden */
   async function laad() {
     const d = await api('def/overzicht');
     STAND = d;
@@ -160,7 +159,7 @@
     chat.insertAdjacentHTML('beforeend', '<div class="bb ik">' + esc(q) + '</div>');
     try {
       const r = await api('def/ai', { q });
-      chat.insertAdjacentHTML('beforeend', '<div class="bb">' + esc(r.antwoord) + '</div>');
+      chat.insertAdjacentHTML('beforeend', '<div class="bb">' + esc((r.ai ? '' : 'AI-vrije werkkaart · ' + r.bron + ' · ') + r.antwoord) + '</div>');
     } catch (e) { chat.insertAdjacentHTML('beforeend', '<div class="bb">' + esc(e.message) + '</div>'); }
     chat.scrollTop = chat.scrollHeight;
   });

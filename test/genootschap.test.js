@@ -316,7 +316,12 @@ test('Rahul schrijft en telt, maar plaatst niets', async () => {
   const r = await raw('/genootschap/ai/aankondiging', { groep: g.groep.id, steekwoorden: 'diner, zondag, vroeg' }, a.token);
   const body = await r.json();
   if (process.env.ANTHROPIC_API_KEY) { assert.equal(r.status, 200); assert.ok(body.aankondiging); }
-  else { assert.equal(r.status, 503); assert.ok(body.reden); }
+  else {
+    assert.equal(r.status, 200, 'zonder model blijft een handmatige aankondigingskaart beschikbaar');
+    assert.equal(body.handmatig, true);
+    assert.equal(body.aankondiging, '');
+    assert.equal(body.werkkaart.uitvoering, 'handmatig');
+  }
   const na = await json(await raw('/genootschap/prikbord', { groep: g.groep.id }, a.token));
   assert.equal(na.totaal, voor.totaal, 'een aankondiging vragen zet niets op het prikbord');
 

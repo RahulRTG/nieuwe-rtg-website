@@ -6,6 +6,7 @@
 const { MAX_VERSIES } = require('./basis');
 const { poort } = require('./uitgangspoort');
 const { samenvat, actiepunten, zinnen } = require('../../lib/lokale-taal');
+const { handmatigeSchrijfhulp } = require('./handmatig');
 
 module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, basis) => {
   const { nu, docMet, naamVan, magSchrijven, magLezen, faseVan, schrijfAudit } = basis;
@@ -66,12 +67,21 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
 
   /* ---- de AI-schrijfhulp: stelt alleen voor, de mens voegt in of niet ---- */
   const AI_OPDRACHTEN = ['samenvatten', 'herschrijven', 'doorschrijven', 'formule',
-    'actiepunten', 'inkorten', 'engels', 'kritisch'];
+    'actiepunten', 'inkorten', 'engels', 'kritisch', 'brief'];
+
   async function aiHulp(key, did, opdracht, vraag, kring) {
     const d = docMet(did);
     if (!d) return { status: 404, error: 'Document niet gevonden.' };
+    if (opdracht === 'voorlezen') {
+      if (!magLezen(d, key, kring)) return { status: 403, error: 'Dit document is niet met u gedeeld.' };
+      return require('./voorlezen').leesDocument(d, vraag);
+    }
     if (!magSchrijven(d, key, kring)) return { status: 403, error: 'AI-hulp is er voor wie mag schrijven.' };
     if (!AI_OPDRACHTEN.includes(opdracht)) return { status: 400, error: 'Deze opdracht kent RTG Office niet.' };
+    if (opdracht === 'brief') {
+      if (d.soort !== 'tekst') return { status: 400, error: 'Briefopbouw is voor tekstdocumenten.' };
+      return require('./documentbouw').bouwBrief(vraag);
+    }
     const kaal = d.soort === 'tekst' ? String(d.inhoud.tekst || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 6000)
       : d.soort === 'presentatie' ? (d.inhoud.dias || []).map(x => x.titel + ': ' + x.tekst).join('\n').slice(0, 6000)
       : '';
@@ -131,8 +141,7 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
         if (tekst) return { status: 200, opdracht, voorstel: tekst.slice(0, 4000) };
       } catch (e) {}
     }
-    return { status: 503, error: 'Rahul is nu niet beschikbaar voor deze creatieve opdracht. U kunt het document zonder AI blijven bewerken.',
-      code: 'AI_NIET_BESCHIKBAAR', handmatig: true, opdracht };
+    return handmatigeSchrijfhulp(opdracht, kaal, w);
   }
 
   return { officeVersies: versies, officeTerug: terug, officeDeel: deel, officeKring: kringDeel, officeAI: aiHulp };

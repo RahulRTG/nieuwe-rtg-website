@@ -67,12 +67,18 @@ test('2. de gids kent de werelden: RTF kindvriendelijk, en buiten /apps/ geen gi
   assert.equal((await api(base, '/api/gids/app', { pad: '../../etc/passwd' })).status, 404);
 });
 
-test('3. Rahul voor het gezin: warm demo-antwoord, kindveilig bij zware onderwerpen', async () => {
+test('3. Rahul voor het gezin: no-model wordt een eerlijke handmatige route, ook bij zware onderwerpen', async () => {
   const r = await api(base, '/api/rtf/rahul', { code: gezin.code, token: kind.token, q: 'Hoe kan ik beter woordjes leren?' });
   assert.equal(r.status, 200);
-  assert.match(r.body.antwoord, /leren|oefenen|School/i, 'een leervraag krijgt leeradvies');
+  assert.equal(r.body.ai, false);
+  assert.equal(r.body.handmatig, true);
+  assert.equal(r.body.persoonlijkAntwoord, false);
+  assert.equal(r.body.demo, undefined);
+  assert.equal(r.body.werkkaart.uitvoering, 'handmatig');
+  assert.match(r.body.antwoord, /Leren|School/i, 'de kaart wijst naar een bestaande leerroute');
   const zwaar = await api(base, '/api/rtf/rahul', { code: gezin.code, token: kind.token, q: 'Ik word gepest en ben bang' });
-  assert.match(zwaar.body.antwoord, /grote|Steun|Veilig/i, 'een zwaar onderwerp wijst naar een vertrouwde grote en de hulp-pagina\'s');
+  assert.equal(zwaar.body.handmatig, true);
+  assert.match(zwaar.body.antwoord, /grote|112/i, 'een zware vraag wijst naar een vertrouwde grote of noodhulp');
   assert.equal((await api(base, '/api/rtf/rahul', { code: gezin.code, token: kind.token, q: '' })).status, 400);
   assert.equal((await api(base, '/api/rtf/rahul', { code: gezin.code, token: 'fout', q: 'hoi' })).status, 403, 'zonder geldig profiel geen Rahul');
 });

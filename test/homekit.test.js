@@ -44,9 +44,14 @@ test('1. de woning start ingericht: kamers met apparaten, en bedienen werkt begr
   assert.equal((await api(base, '/api/home')).status, 401, 'zonder inlog geen woning');
 });
 
-test('2. de AI-scenemaker: filmavond wordt een doordacht voorstel ZONDER sloten', async () => {
+test('2. een vaste scène is bron-gelabeld en bevat nooit sloten', async () => {
   const r = await api(base, '/api/home/scene/ai', { wens: 'gezellige filmavond' }, lid);
   assert.equal(r.status, 200);
+  assert.equal(r.body.ai, false);
+  assert.equal(r.body.handmatig, true);
+  assert.equal(r.body.bron, 'vaste-scenes');
+  assert.equal(r.body.demo, undefined);
+  assert.equal(r.body.werkkaart.uitvoering, 'handmatig');
   const v = r.body.voorstel;
   assert.equal(v.naam, 'Filmavond');
   assert.ok(Object.keys(v.standen).length >= 4, 'meerdere apparaten in de scene');
@@ -59,6 +64,13 @@ test('2. de AI-scenemaker: filmavond wordt een doordacht voorstel ZONDER sloten'
   const huis = await api(base, '/api/home', {}, lid);
   const truc = huis.body.scenes.find(s => s.naam === 'Truc');
   assert.equal(truc.aantal, 1, 'alleen de lamp bleef over; het slot is eruit gewassen');
+
+  const onbekend = await api(base, '/api/home/scene/ai', { wens: 'maak mijn huis precies klaar voor mijn moeilijke avond' }, lid);
+  assert.equal(onbekend.status, 200);
+  assert.equal(onbekend.body.ai, false);
+  assert.equal(onbekend.body.handmatig, true);
+  assert.equal(onbekend.body.voorstel, undefined, 'een onbekende wens krijgt geen nagespeelde persoonlijke scène');
+  assert.equal(onbekend.body.werkkaart.capability, 'homekit.scene.opstellen');
 });
 
 test('3. bewaren, starten en alles-uit: de scene zet de standen echt, sloten blijven met rust', async () => {

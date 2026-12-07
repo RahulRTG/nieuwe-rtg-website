@@ -114,7 +114,7 @@
     chat.insertAdjacentHTML('beforeend', '<div class="b ik">' + esc(q) + '</div>');
     try {
       const r = await api('hulp/ai', { q });
-      chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc(r.antwoord) + '</div>');
+      chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc((r.ai ? '' : 'AI-vrije werkkaart · ' + r.bron + ' · ') + r.antwoord) + '</div>');
     } catch (e) { chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc(e.message) + '</div>'); }
     chat.scrollTop = chat.scrollHeight;
   });

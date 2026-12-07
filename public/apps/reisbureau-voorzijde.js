@@ -9,7 +9,7 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&a
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catch (e) {}
 const api = window.RTGReisbureauApi(TOKEN);
 const taal = () => document.documentElement.lang || 'nl';
-const euro = n => new Intl.NumberFormat(taal(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+const euro = n => new Intl.NumberFormat(taal(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(Number(n) || 0);
 /* Sfeerbeeld uit eigen huis, geen beeld van de bestemming zelf: er bestaat
    (nog) geen herkomstbeeld per reis, dus het beeld beweert geen plek. */
 const BEELD = ['/images/worlds/heritage/travel-heritage-v2.jpg', '/campagne/jet.jpg', '/campagne/palacio.jpg'];
@@ -68,20 +68,24 @@ function bericht(tekst, eigen) { return '<p class="ds-gesprek__bericht' + (eigen
 const GEEN = 'Er is op dit moment geen passende reis beschikbaar. Uw reiswens is niet verstuurd en er is niets geboekt.';
 async function advies() {
   const wens = $('#adviesIn').value.trim();
-  if (!wens) { meld('Vertel eerst waar je zin in hebt.'); return; }
+  if (!$('#adviesPersonen').checkValidity() || !$('#adviesBudget').checkValidity()) { meld('Controleer reizigers en budget.'); return; }
+  const voorwaarden = { personen: Number($('#adviesPersonen').value) };
+  if ($('#adviesBudget').value) voorwaarden.budget = Number($('#adviesBudget').value);
   const uit = $('#adviesUit'), eigen = bericht(esc(wens), true);
-  uit.innerHTML = eigen + bericht('Rahul denkt mee...');
+  uit.innerHTML = eigen + bericht('Catalogusvoorwaarden controleren…');
   try {
-    const d = await api('/api/reisbureau/advies', { wens });
+    const d = await api('/api/reisbureau/advies', { wens, voorwaarden });
     if (d.reis) {
-      uit.innerHTML = eigen + bericht('<b>' + esc(d.reis.titel) + '</b> · ' + esc(d.reden)) + '<div><button class="ds-knop ds-knop--stil ds-knop--klein" type="button" id="adviesOpen">Bekijk</button></div>';
-      $('#adviesOpen').addEventListener('click', () => openReis(d.reis.id));
+      uit.innerHTML = eigen + bericht('<b>' + esc(d.reis.titel) + '</b> · ' + esc(d.reden)) +
+        bericht('Catalogustotaal voor ' + voorwaarden.personen + ' reiziger(s): ' + euro(d.totaal) + '. Beschikbaarheid en bijkomende kosten niet getoetst.') +
+        '<div><button class="ds-knop ds-knop--stil ds-knop--klein" type="button" id="adviesOpen">Bekijk</button></div>';
+      $('#adviesOpen').addEventListener('click', () => openReis(d.reis.id, voorwaarden));
     } else uit.innerHTML = eigen + bericht(GEEN);
   } catch (e) { uit.innerHTML = eigen + bericht(e.status === 404 ? GEEN : esc(e.message)); }
 }
-function openReis(id) {
+function openReis(id, voorwaarden) {
   const next = ALLE.find(r => r.id === id); if (!next) return;
-  if (travelFlow.open(next)) {
+  if (travelFlow.open(next, voorwaarden)) {
     HUIDIG = next;
     $('#bladBeeld').setAttribute('src', BEELD[Math.max(0, ALLE.indexOf(next)) % BEELD.length]);
     $('#bladNaam').textContent = HUIDIG.titel;

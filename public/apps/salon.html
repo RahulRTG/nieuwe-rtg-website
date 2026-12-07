@@ -414,6 +414,7 @@ function velNaarCues(tekst){
   return uit;
 }
 const cuesNaarVel=cues=>(cues||[]).map(c=>tijdIn(c.van)+' - '+tijdIn(c.tot)+' '+c.tekst).join('\n');
+const aiVrijeWerkmodus=()=>!!(window.RTGAIBeleid&&window.RTGAIBeleid.aiVrij);
 async function uploadMedia(item){
   if(item.uploadId) return item.uploadId;
   let bestand=item.bestand;
@@ -427,8 +428,16 @@ async function uploadMedia(item){
   return d.uploadId;
 }
 async function ondertitelVideo(item,automatisch){
-  const uploadId=await uploadMedia(item);
   const regels=automatisch?null:velNaarCues(item.ondertitelTekst||'');
+  if(automatisch&&aiVrijeWerkmodus()){
+    item.ondertitelStatus='Automatisch uit: schrijf tijdregels zelf.';
+    return {handmatig:true,ai:false,modus:'handmatig'};
+  }
+  if(!automatisch&&aiVrijeWerkmodus()&&!item.stil&&!(regels&&regels.length)){
+    item.ondertitelStatus='Schrijf tijdregels of kies geen gesproken tekst.';
+    throw new Error('Automatische ondertiteling staat uit. Schrijf tijdregels zelf of kies geen gesproken tekst.');
+  }
+  const uploadId=await uploadMedia(item);
   const body={uploadId,duurS:item.duurS||0,taal:document.documentElement.lang||'nl'};
   if(item.stil) body.stil=true;
   else if(regels&&regels.length) body.regels=regels;
@@ -444,9 +453,9 @@ function tekenMediaKeuze(){
     ? '<figure class="video-keuze"><video data-duur="'+i+'" src="'+esc(m.preview)+'" muted playsinline preload="metadata" aria-label="Gekozen video '+(i+1)+'"></video><div class="ondertitel-keuze">'+
       '<input data-alt="'+i+'" value="'+esc(m.alt||'')+'" placeholder="beschrijving van het beeld" aria-label="Beschrijving voor video '+(i+1)+'">'+
       '<textarea data-ond="'+i+'" placeholder="0:00 - 0:04 Wat er wordt gezegd" aria-label="Ondertitels voor video '+(i+1)+'" '+(m.stil?'disabled':'')+'>'+esc(m.ondertitelTekst||'')+'</textarea>'+
-      '<button class="ondertitel-auto" data-auto="'+i+'" type="button" '+(m.stil?'disabled':'')+'>Maak automatisch</button>'+
+      '<button class="ondertitel-auto" data-auto="'+i+'" type="button" '+(m.stil||aiVrijeWerkmodus()?'disabled':'')+'>Maak automatisch</button>'+
       '<label class="ondertitel-stil"><input data-stil="'+i+'" type="checkbox" '+(m.stil?'checked':'')+'> Geen gesproken tekst</label>'+
-      '<small class="ondertitel-stand">'+esc(m.ondertitelStatus||'Automatisch via het lokale RTG-model, of schrijf de tijdregels zelf.')+'</small></div></figure>'
+      '<small class="ondertitel-stand">'+esc(m.ondertitelStatus||(aiVrijeWerkmodus()?'Automatisch uit: schrijf de tijdregels zelf of kies geen gesproken tekst.':'Automatisch via het lokale RTG-model, of schrijf de tijdregels zelf.'))+'</small></div></figure>'
     : '<figure><img src="'+esc(m.preview)+'" alt=""><input data-alt="'+i+'" value="'+esc(m.alt||'')+'" placeholder="beschrijving" aria-label="Beschrijving voor foto '+(i+1)+'"></figure>').join('');
   $('#mini').querySelectorAll('[data-alt]').forEach(inp=>inp.oninput=()=>{ NIEUW.media[Number(inp.dataset.alt)].alt=inp.value; });
   $('#mini').querySelectorAll('[data-ond]').forEach(inp=>inp.oninput=()=>{ NIEUW.media[Number(inp.dataset.ond)].ondertitelTekst=inp.value; });
@@ -472,7 +481,7 @@ function tekenPlaats(){
     '<select id="preacties"><option value="iedereen">Iedereen</option><option value="vrienden">Alleen vrienden</option><option value="niemand">Niemand</option></select>'+
     '<div class="knoppen"><button class="knop" id="plaatsknop" type="button">Plaatsen</button>'+
     '<button class="knop stil" id="bijschriftknop" type="button">Rahul schrijft een bijschrift</button></div>'+
-    '<p style="color:var(--soft);font-size:.72rem;margin-top:0.75rem;line-height:1.5;">Beschrijf wat er te zien is. Bij video maakt het lokale RTG-model ondertitels; je kunt ze altijd nalezen en aanpassen.</p></div>');
+    '<p style="color:var(--soft);font-size:.72rem;margin-top:0.75rem;line-height:1.5;">Beschrijf wat er te zien is. Bij video kun je altijd zelf tijdregels schrijven; automatische ondertiteling is alleen beschikbaar wanneer een lokaal model is ingericht.</p></div>');
   wisConceptMedia();
   $('#pfotos').onchange=ev=>{
     const bestanden=[...ev.target.files].slice(0,6);
@@ -488,6 +497,11 @@ function tekenPlaats(){
     if(!w) return;
     werk($('#bijschriftknop'),async()=>{ meld('Bijschrift wordt voorbereid...');
       const r=await api('/api/salon/ai/bijschrift',{steekwoorden:w,plaats:$('#pplaats').value});
+      if(r.handmatig&&r.werkkaart){
+        $('#ptekst').value=''; $('#ptekst').focus();
+        meld('AI-vrije werkkaart: schrijf je eigen bijschrift. Er is niets automatisch opgesteld.');
+        return;
+      }
       $('#ptekst').value=r.bijschrift; meld('Voorstel staat in het veld. Lees het na en plaats het zelf.'); });
   };
   $('#plaatsknop').onclick=()=>{

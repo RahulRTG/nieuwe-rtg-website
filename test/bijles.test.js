@@ -1,8 +1,8 @@
 /* Rahul Bijles: iedereen een eigen, geduldige bijles-AI die op niveau werkt
    en positief laat leren. Twee werelden, een motor: het RTG-lid (niveau uit
    het leerpaspoort) en het schoolkind (niveau uit de klas, doelen uit het
-   open huiswerk). Zonder ANTHROPIC_API_KEY antwoordt de demo-terugval, en
-   die is net zo geduldig -- daar rekenen deze tests op.
+   open huiswerk). Zonder ANTHROPIC_API_KEY verschijnt een expliciete
+   handmatige route; er wordt dan geen nagebootste coachbeurt bewaard.
    Draai los: node --test test/bijles.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -36,24 +36,25 @@ test.after(() => {
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
 });
 
-test('1. het lid: de bijles kent je niveau uit het leerpaspoort, blijft geduldig en onthoudt het gesprek', async () => {
+test('1. het lid krijgt zonder model een handmatige route zonder coachgeheugen', async () => {
   await lid('/onderwijs/inschrijf', { fase: 'po-g3' });
   const r = await lid('/bijles/vraag', { tekst: 'Ik snap optellen over het tiental niet.' });
   assert.equal(r.status, 200);
-  assert.match(r.body.text, /stap voor stap/i, 'geduldig: samen, in stapjes');
-  assert.match(r.body.text, /Groep 3/, 'de bijles werkt op het niveau uit het paspoort');
-  assert.match(r.body.text, /hint/i, 'eerst een hint, niet het antwoord');
-  assert.doesNotMatch(JSON.stringify(r.body), /score|ranglijst|streak|dom/i, 'positief leren: geen druk, geen vergelijken');
+  assert.equal(r.body.ai, false);
+  assert.equal(r.body.modus, 'handmatig');
+  assert.equal(r.body.persoonlijkAntwoord, false);
+  assert.equal(r.body.bewaarAlsCoachbeurt, false);
+  assert.equal(r.body.werkkaart.uitvoering, 'handmatig');
+  assert.match(r.body.text, /geen persoonlijke bijlesuitleg/i);
   await lid('/bijles/vraag', { tekst: 'En hoe zit het met 8 + 5?' });
   const g = await lid('/bijles/gesprek');
-  assert.equal(g.body.beurten.length, 4, 'het gesprek is van jou en blijft bewaard');
-  assert.equal(g.body.beurten[0].rol, 'user');
+  assert.equal(g.body.beurten.length, 0, 'een handmatige kaart wordt niet als persoonlijk coachgesprek bewaard');
   // zonder vraag geen beurt, zonder token geen bijles
   assert.equal((await lid('/bijles/vraag', { tekst: '' })).status, 400);
   assert.equal((await post('/api/bijles/vraag', { tekst: 'hoi' })).status, 401);
 });
 
-test('2. het schoolkind: de eigen Rahul kent de klas en het open huiswerk, en het gesprek is per kind', async () => {
+test('2. het schoolkind krijgt zonder model dezelfde handmatige route zonder gesprek', async () => {
   // school + klas + kind (zelf aangesloten)
   const sch = await rtf('/api/foundation/school/school/maak', { naam: 'De Bijlesboom', plaats: 'Zwolle' });
   const login = await post('/api/office/login', { code: 'RTG-OFFICE' });
@@ -70,15 +71,16 @@ test('2. het schoolkind: de eigen Rahul kent de klas en het open huiswerk, en he
   // de eigen Rahul: niveau = de klas, en het gesprek hoort bij dit kind
   const r = await rtf('/api/foundation/school/bijles/vraag', { code: g.body.code, token: kindToken, klasCode: kl.body.code, tekst: 'Ik vind keersommen moeilijk.' });
   assert.equal(r.status, 200);
-  assert.match(r.body.text, /Groep 6/, 'de bijles staat op het niveau van de klas');
-  assert.match(r.body.text, /stap voor stap/i);
+  assert.equal(r.body.ai, false);
+  assert.equal(r.body.modus, 'handmatig');
+  assert.equal(r.body.werkkaart.uitvoering, 'handmatig');
   const gesprek = await rtf('/api/foundation/school/bijles/gesprek', { code: g.body.code, token: kindToken });
-  assert.equal(gesprek.body.beurten.length, 2);
+  assert.equal(gesprek.body.beurten.length, 0);
   // de ouder heeft een EIGEN gesprek (zelfde gezin, ander profiel)
   const ouderGesprek = await rtf('/api/foundation/school/bijles/gesprek', { code: g.body.code, token: g.body.token });
   assert.equal(ouderGesprek.body.beurten.length, 0, 'ieder zijn eigen Rahul, ook binnen een gezin');
   // en zonder klas werkt de bijles ook, alleen zonder niveau-vermelding
   const los = await rtf('/api/foundation/school/bijles/vraag', { code: g.body.code, token: g.body.token, tekst: 'Mag ik ook meedoen als ouder?' });
   assert.equal(los.status, 200);
-  assert.doesNotMatch(los.body.text, /Groep 6/);
+  assert.equal(los.body.handmatig, true);
 });

@@ -18,7 +18,8 @@ test('spraak koppelt direct een zichtbaar rusticoon en herstelt dit na een resul
   const knop = { innerHTML: '', hidden: false, classList: { add(n) { classes.add(n); } }, setAttribute(n, v) { attrs[n] = v; }, addEventListener(n, fn) { events[n] = fn; } };
   const document = { documentElement: { lang: 'nl', hasAttribute() { return false; } }, getElementById() { return null; },
     createElement() { return {}; }, head: { appendChild(link) { links.push(link); } } };
-  const window = { SpeechRecognition: Herkenner, document };
+  const window = { SpeechRecognition: Herkenner, document,
+    RTGAIBeleid: { browserSpraakherkenning: true } };
   vm.runInNewContext(lees('public/shared/spraak.js'), { window, document: window.document });
   window.Spraak.koppel(knop, { opTekst: tekst => { gehoord = tekst; } });
   assert.equal(attrs['data-spraakknop'], ''); assert.equal(classes.has('ds-spraakknop'), true); assert.match(knop.innerHTML, /<rect/);

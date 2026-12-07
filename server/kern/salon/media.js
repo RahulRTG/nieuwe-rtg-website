@@ -60,6 +60,14 @@ module.exports = ({ media, crypto, spraaktekst }) => {
       item.ondertitels = regels; item.ondertitelStatus = 'handmatig';
       return { ok: true, ondertitels: regels, status: 'handmatig', stil: false };
     }
+    /* Niet eerst de video lezen als de strikte no-AI-stand automatische
+       transcriptie verbiedt. De maker krijgt een bruikbare tijdregelkaart,
+       geen 5xx alsof de handmatige route niet bestaat. */
+    const stand = spraaktekst && typeof spraaktekst.beschikbaar === 'function'
+      ? spraaktekst.beschikbaar() : null;
+    if (stand && !stand.beschikbaar && stand.aiVrij) return { status: 409,
+      error: stand.reden, ai: false, modus: 'handmatig', handmatig: true,
+      werkkaart: stand.werkkaart };
     if (!spraaktekst || typeof spraaktekst.transcribeerOpname !== 'function') return { status: 503,
       error: 'Automatische ondertiteling is hier niet ingericht. Schrijf de regels zelf onder de video.' };
     const bytes = await media.leesBuf(item.src);

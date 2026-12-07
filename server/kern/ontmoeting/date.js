@@ -78,7 +78,7 @@ module.exports = (ctx) => {
      het stuk waar een lid op moet kunnen rekenen als het misgaat, en als enige
      opent het een kanaal naar het kantoorscherm. */
   const noodlaag = require('./sos')({ opslag: O, nu, save, id, lijsten, dateVoor, codenaamVan, notify, sseToCustomer, sseToOffice });
-  const { sos, sosAf, signaalNaarKantoor, signaalNaarLid, vergeetSosPosities } = noodlaag;
+  const { sos, noodTekstNaarKantoor, sosAf, signaalNaarKantoor, signaalNaarLid, vergeetSosPosities } = noodlaag;
 
   function opschonen() {
     lijsten();
@@ -117,11 +117,12 @@ module.exports = (ctx) => {
       id: d.id, activiteit: d.activiteit, activiteitLabel: actLabel(d.activiteit), icon: actIcon(d.activiteit),
       status: d.status, at: d.at, gestartAt: d.gestartAt || null,
       deelnemers: [d.a, d.b].map(k => ({ codenaam: codenaamVan(k), getekend: !!d.contract.ondertekend[k], pos: d.posities[k] || null })),
-      sos: d.sos.filter(s => !s.ok).map(s => ({ id: s.id, door: s.codenaam, bericht: s.bericht, at: s.at, lat: s.lat, lng: s.lng }))
+      sos: d.sos.filter(s => !s.ok).map(s => ({ id: s.id, door: s.codenaam, bericht: s.bericht, at: s.at, lat: s.lat, lng: s.lng,
+        teksten: (Array.isArray(s.teksten) ? s.teksten : []).map(t => ({ id: t.id, door: t.codenaam, tekst: t.tekst, at: t.at, bron: t.bron || 'handmatig' })) }))
     }));
     const alarmen = dates.filter(d => d.sos.length).length;
     return { totaal: dates.length, alarmen, dates };
   }
 
-  return { maakDate, dateVoor, teken, dateHier, stop, sos, sosAf, signaalNaarKantoor, signaalNaarLid, vergeetSosPosities, opschonen, publiekVoorstel, publiekeDate, mijnState, kantoorState };
+  return { maakDate, dateVoor, teken, dateHier, stop, sos, noodTekstNaarKantoor, sosAf, signaalNaarKantoor, signaalNaarLid, vergeetSosPosities, opschonen, publiekVoorstel, publiekeDate, mijnState, kantoorState };
 };

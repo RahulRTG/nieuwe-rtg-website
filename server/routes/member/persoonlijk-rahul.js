@@ -15,6 +15,8 @@
 const { maakLiveTwin } = require('../../ai-live-twin');
 const plafond = require('../../kern/stuur/plafond');
 const { taakBeeld } = require('../../kern/stuur/taakbeeld');
+const { vrijeLidopdracht } = require('./persoonlijk-rahul-handmatig');
+const { isAiVrij } = require('../../lib/ai-vrij');
 // het volle plan zit al in `taak`; in `stuur` reist hij niet nog eens mee
 const zonderPlan = (a) => Object.fromEntries(Object.entries(a).filter(([k]) => k !== 'plan'));
 
@@ -72,7 +74,7 @@ module.exports = (kern) => {
        geen tekst en valt het antwoord van hierboven gewoon terug op zijn plek.
        Een zin die vandaag niets doet, doet pas iets zodra er echt een voorstel
        openstaat en de rail de zin herkent. */
-    if (stuurLus && (!r.pakte || r.stuurMagKijken)) {
+    if (stuurLus && !isAiVrij() && (!r.pakte || r.stuurMagKijken)) {
       const lus = await lusVoorLid(req, { grendel, opzoeking: sch.opzoeking });
       if (lus && lus.tekst) {
         onthoudGesprek(req, lus.tekst);
@@ -103,6 +105,15 @@ module.exports = (kern) => {
           gedekt: goedkoopDekte(r), modelAntwoordde: true });
         return res.json(antwoord);
       }
+    }
+    /* Een vrije opdracht mag in de strikte no-AI-stand niet ongemerkt terug
+       vallen op een algemene praatzin. De gewone regelcommando's zijn hierboven
+       al afgehandeld; wat hier overblijft is echt niet begrepen. In plaats van
+       te gokken op een effect krijgt het lid een concrete handmatige route.
+       Dit is bewust VÓÓR `stuurEerst`: ook een aangewezen schermcontext mag
+       zonder interpretatielaag geen doel of endpoint uit de zin afleiden. */
+    if (isAiVrij() && (!r.pakte || r.stuurMagKijken || r.stuurEerst)) {
+      return res.json(vrijeLidopdracht({ req, aiStatus, onthoudGesprek, meting }));
     }
     if (r.stuurEerst) r = await zeg(false);   // de stuurlus zei niets: dan het gesprek
     if (r.error) return res.status(r.status).json({ error: r.error });

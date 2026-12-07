@@ -93,13 +93,19 @@
               ? e.catering.itemIds.map(id => (state.menu||[]).find(m => m.id === id)).filter(Boolean)
               : (state.menu||[]).filter(m => m.station !== 'bar');
             const covers = Math.max((e.guests||[]).reduce((n,g)=>n+g.qty,0), Math.ceil(e.capacity*0.6));
+            const herkomstLabel = alternatief => {
+              const h = alternatief && alternatief.herkomst;
+              if (h && (h.modus === 'regels' || h.ai === false)) return T('ek.alt.rules','Regelkaart · chefcontrole vereist');
+              if (h && (h.modus === 'model' || h.ai === true)) return T('ek.alt.model','Modelvoorstel · chefcontrole vereist');
+              return T('ek.alt.unknown','Herkomst onbekend · chefcontrole vereist');
+            };
             return '<div class="tkc">'+
               '<div class="tkc-top"><span class="s-12h62uq">'+e.name+'</span><span class="tkc-age">'+e.date+'</span></div>'+
               '<div class="tkc-who">'+(e.catering.mode==='menu'?T('ek.menu','Vast menu')+' \u00b7 '+dishes.length+' '+T('ek.courses','gangen'):e.catering.mode==='alacarte'?'\u00c0 la carte':'')+' \u00b7 \u00b1'+covers+' couverts</div>'+
               (e.catering.mode==='menu' && dishes.length ? '<div class="tkc-items s-2tvgiv">'+dishes.map(d=>'<span>\u2022 '+d.name+'</span>').join('')+'</div>' : '')+
               ((e.allergies||[]).length ? (e.allergies||[]).map(a =>
                 '<div class="tkc-alg">\u26a0 '+a.allergen+' ('+a.count+'\u00d7)'+
-                (a.alternative?'<br>\u2192 <b>'+a.alternative.name+'</b>'+(a.alternative.desc?': '+a.alternative.desc:''):'<br>'+T('ek.noalt','Nog geen vervangend gerecht, vraag het Kantoor of tik hieronder.'))+'</div>').join('') : '')+
+                (a.alternative?'<br>\u2192 <b>'+a.alternative.name+'</b>'+(a.alternative.desc?': '+a.alternative.desc:'')+'<span class="sub"> · '+herkomstLabel(a.alternative)+'</span>':'<br>'+T('ek.noalt','Nog geen vervangend gerecht, vraag het Kantoor of tik hieronder.'))+'</div>').join('') : '')+
               '<div class="tkc-act"><button class="tkc-ready" data-kmep="'+e.id+'">\u2728 '+T('ek.mep','Organiseer de mise en place')+'</button></div>'+
             '</div>';
           }).join('');

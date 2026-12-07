@@ -2397,11 +2397,24 @@ var RTG_BOUW = '13834956';
   }
 
   function kletsToon(g){
+    if (g.handmatig && g.werkkaart) {
+      const kaart = g.werkkaart;
+      const velden = (kaart.velden || []).map(v => '<li><b>' + escT(v.label) + '</b>' + (v.verplicht ? ' · nodig' : '') +
+        (v.uitleg ? '<br><span style="color:var(--soft);">' + escT(v.uitleg) + '</span>' : '') + '</li>').join('');
+      const volgende = (kaart.volgende || []).map(v => escT(v.label)).join(' · ');
+      $('#kletsBody').innerHTML = '<div class="klets-draad"><div class="dm-m mine"><b>AI-vrije werkkaart · handmatig</b><br>' +
+        escT(kaart.beperking || 'Er is geen gesprek aangemaakt.') + (velden ? '<ul>' + velden + '</ul>' : '') +
+        (volgende ? '<span style="color:var(--soft);">Volgende stap: ' + volgende + '</span>' : '') + '</div></div>' +
+        '<p class="s-1bpjqct">Herkomst: handmatige kaart · niets gedeeld of bewaard.</p><button class="knop h-mt70" id="kletsTerug">Terug</button>';
+      const terug = $('#kletsTerug');
+      if (terug) terug.addEventListener('click', async () => kletsTekenLeeg(await kletsLaad()));
+      return;
+    }
     $('#kletsBody').innerHTML =
       '<div class="klets-draad">' + (g.beurten || []).map(b =>
         '<div class="dm-m' + (b.mij ? ' mine' : '') + '">' + escT(b.tekst) + '</div>').join('') + '</div>' +
       '<p class="s-1bpjqct">' + escT(g.noot || '') +
-      (g.echt ? '' : ' Dit antwoord komt uit de ingebouwde assistent; vrije AI is niet actief.') + '</p>' +
+      (g.echt ? '' : ' Herkomst: ouder automatisch gesprek; vrije AI is niet actief.') + '</p>' +
       '<button class="knop h-mt70" id="kletsTerug">Terug</button>';
     const t = $('#kletsTerug');
     if (t) t.addEventListener('click', async () => kletsTekenLeeg(await kletsLaad()));
@@ -2426,6 +2439,7 @@ var RTG_BOUW = '13834956';
   if ($('#dmKlets')) $('#dmKlets').addEventListener('click', kletsOpen);
   if ($('#kletsClose')) $('#kletsClose').addEventListener('click', kletsDicht);
   if ($('#klets-scrim')) $('#klets-scrim').addEventListener('click', kletsDicht);
+/* Live updates na de gespreksbediening. */
   /* ---------- live updates ---------- */
 
   // een scherm werkt zichzelf bij zonder page-refresh
@@ -10081,7 +10095,15 @@ var RTG_BOUW = '13834956';
         blokken += '<div style="margin-top:0.7rem;border-top:1px solid var(--line);padding-top:0.7rem;' + (nood ? 'background:rgba(220,40,40,0.08);border-radius:0;padding:0.7rem;' : '') + '">' +
           '<b class="s-2tvgiv">' +RTGGlyf.tekst(d.icon)+ ' ' + escT(d.activiteitLabel) + ' ' + T('ont.met','met') + ' ' + metNaam + '</b>' +
           '<div class="s-78xvax">' + T('ont.kijktmee','RTG-kantoor kijkt live mee voor jullie veiligheid, tot jullie afronden.') + '</div>' +
-          (nood ? '<div class="s-qny34e">' + T('ont.noodloopt','Noodsignaal actief. Kantoor kijkt mee via je camera.') + '</div>' : '') +
+          (nood ? '<div class="s-qny34e">' + T('ont.noodloopt','Noodsignaal actief. RTG-kantoor is gewaarschuwd.') + '</div>' +
+            '<form class="js-ontnoodtekst" data-d="' + d.id + '" style="margin:0.55rem 0;">' +
+              '<label style="display:block;font-size:0.76rem;font-weight:600;margin-bottom:0.25rem;" for="ontNoodTekst-' + d.id + '">' + T('ont.noodtekstlabel','Typ een bericht aan RTG-kantoor') + '</label>' +
+              '<div style="display:flex;gap:0.4rem;">' +
+                '<input id="ontNoodTekst-' + d.id + '" class="js-ontnoodtekstveld" maxlength="400" required autocomplete="off" style="flex:1;min-width:0;padding:0.55rem;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;" placeholder="' + escT(T('ont.noodteksthint','Bijvoorbeeld: ik kan niet praten')) + '">' +
+                '<button class="js-ontnoodtekstknop" type="submit" style="background:var(--gold);color:#000;border:0;padding:0.55rem 0.7rem;font:inherit;font-weight:600;cursor:pointer;">' + T('ont.noodtekststuur','Verstuur tekst') + '</button>' +
+              '</div>' +
+              '<div style="font-size:0.68rem;color:var(--muted);margin-top:0.25rem;">' + T('ont.noodteksttoelichting','Dit bericht gaat rechtstreeks naar RTG-kantoor; het vervangt geen gesprek met 112.') + '</div>' +
+            '</form>' : '') +
           '<div style="display:flex;gap:0.5rem;">' +
           '<button class="js-osos" data-d="' + d.id + '" style="flex:1;background:#c62828;color:#fff;border:none;border-radius:0;padding:0.6rem;font-weight:700;font-family:inherit;cursor:pointer;">' + T('ont.sos','SOS') + '</button>' +
           '<button class="js-ostop s-1txy447" data-d="' + d.id + '">' + T('ont.afronden','Afronden') + '</button>' +
@@ -10120,6 +10142,20 @@ var RTG_BOUW = '13834956';
     el.querySelectorAll('.js-oteken').forEach(b => b.addEventListener('click', () => ontmoetTeken(b.dataset.d)));
     el.querySelectorAll('.js-ostop').forEach(b => b.addEventListener('click', () => ontmoetStop(b.dataset.d)));
     el.querySelectorAll('.js-osos').forEach(b => b.addEventListener('click', () => ontmoetSos(b.dataset.d)));
+    el.querySelectorAll('.js-ontnoodtekst').forEach(form => form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const veld = form.querySelector('.js-ontnoodtekstveld');
+      const knop = form.querySelector('.js-ontnoodtekstknop');
+      const tekst = (veld && veld.value || '').trim();
+      if (!tekst) return;
+      if (knop) knop.disabled = true;
+      try {
+        await API.call('/ontmoeten/noodtekst', { dateId: form.dataset.d, tekst });
+        if (veld) veld.value = '';
+        toast('' + T('ont.noodtekstverstuurd','Tekst is naar RTG-kantoor verstuurd.'));
+      } catch(e){ toast(e.message); }
+      finally { if (knop) knop.disabled = false; }
+    }));
   }
   async function ontmoetKies(voorstelId, keuze){
     try { const r = await API.call('/ontmoeten/kies', { voorstelId, keuze }); ontmoetState = r.state;
@@ -10141,7 +10177,7 @@ var RTG_BOUW = '13834956';
     const pos = await ontmoetPositie();
     try {
       await API.call('/ontmoeten/sos', { dateId, bericht: T('ont.sosbericht','Ik voel me niet veilig'), lat: pos ? pos.lat : undefined, lng: pos ? pos.lng : undefined });
-      toast('' + T('ont.sosverstuurd','SOS verstuurd. RTG-kantoor is gewaarschuwd en kijkt mee.'));
+      toast('' + T('ont.sosverstuurd','SOS verstuurd. RTG-kantoor is gewaarschuwd; u kunt ook typen.'));
       ontmoetSosLive(dateId);         // camera + microfoon naar kantoor
       try { window.location.href = 'tel:112'; } catch(e){}   // en direct de hulpdiensten
       await laadOntmoet();

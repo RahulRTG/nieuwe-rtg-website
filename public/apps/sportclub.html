@@ -204,13 +204,19 @@ async function kiesScherm(){
   }));
 }
 function kopStuk(titel){ return '<button class="terug" id="terug">← het clubkantoor</button><h2 class="s-qge8k0">'+titel+'</h2>'; }
-function aiBlok(hint){ return '<div class="ai"><div class="rij h-mt0"><input class="veld s-jwtsuz" id="aiV" placeholder="'+hint+'"><button class="knop" id="aiK">Vraag</button></div><div class="uit" id="aiA">De AI-clubmanager adviseert; beslissen doet de club zelf.</div></div>'; }
+function aiBlok(hint){ return '<div class="ai"><div class="rij h-mt0"><input class="veld s-jwtsuz" id="aiV" placeholder="'+hint+'"><button class="knop" id="aiK">Vraag</button></div><div class="uit" id="aiA">Vraag om hulp; zonder model verschijnt een handmatige werkkaart.</div></div>'; }
+function toonWerkantwoord(el, r){
+  const kaart = r && r.werkkaart;
+  const vervolg = kaart && Array.isArray(kaart.volgende) ? kaart.volgende.map(x => x.label).filter(Boolean).join(' · ') : '';
+  const label = r && r.ai === false ? 'AI-vrije werkkaart · bron: '+(r.bron || 'lokale gegevens')+'\n' : '';
+  el.textContent = label + (r && r.antwoord || '') + (vervolg ? '\n\nVolgende stap: '+vervolg : '');
+}
 function koppelBasis(){
   $('#terug').addEventListener('click', kiesScherm);
   $('#aiK').addEventListener('click', async () => {
     const v = $('#aiV').value.trim(); if (!v) return;
     $('#aiA').textContent = 'Een ogenblik…';
-    try { const r = await api('/api/sport/ai', { vraag: v }); $('#aiA').textContent = r.antwoord; $('#aiV').value = ''; }
+    try { const r = await api('/api/sport/ai', { vraag: v }); toonWerkantwoord($('#aiA'), r); $('#aiV').value = ''; }
     catch(e){ $('#aiA').textContent = e.message; }
   });
   $('#aiV').addEventListener('keydown', e => { if (e.key === 'Enter') $('#aiK').click(); });

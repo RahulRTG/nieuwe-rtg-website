@@ -18,6 +18,7 @@
    eigen aan deze module; het LABEL en de caps komen uit het genre-register, zodat
    er geen tweede beschrijving van hetzelfde genre ontstaat (LAT-regel 4). */
 const { GENRES } = require('../../seed/genres');
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 const DEF_TYPES_GENRES = ['defensie'];
 const DEF_TYPES = Object.fromEntries(DEF_TYPES_GENRES.map(g => [g, GENRES[g]]));
 const PARAAT = ['gevechtsgereed', 'beperkt', 'in-onderhoud', 'niet-inzetbaar'];
@@ -85,11 +86,20 @@ module.exports = ({ db, save, crypto, anthropic }) => {
     // harde grens: alles wat richting wapeninzet, doelbestrijding of aanvals-
     // planning gaat, wordt geweigerd; dit systeem is logistiek en organisatie.
     if (/\b(doelwit|target|vuurleiding|aanval(?:s|len|)|wapen|munitie richten|bestrijd|raket lanceer|luchtaanval|artillerie.?vuur)\b/i.test(v))
-      return { ok: true, antwoord: 'Daar ga ik niet in mee: dit is een logistiek- en organisatiesysteem, geen wapen- of vuurleidingssysteem. Ik help wel met paraatheid, materieel, onderhoud, bevoorrading en oefeningen. Voor operationele inzet gelden altijd uw eigen commandostructuur en voorschriften.' };
+      return {
+        ok: true, ai: false, modus: 'veiligheidsregel', bron: 'veiligheidsgrens', handmatig: true,
+        antwoord: 'Deze werkplek behandelt geen wapeninzet, doelbestrijding of vuurleiding. Gebruik uitsluitend de logistieke borden; voor operationele inzet gelden altijd de eigen commandostructuur en voorschriften.',
+        werkkaart: werkkaart({
+          capability: 'defensie.logistiek.controleren', titel: 'Logistiek handmatig controleren',
+          beperking: 'Deze werkplek ondersteunt geen gevechtsaansturing of doelbesluit.',
+          volgende: [{ type: 'editor', label: 'Open logistiek bord', route: '/apps/defensie.html' }]
+        })
+      };
     const o = overzicht(s);
     const beeld = 'Eenheid: ' + s.name + '. Paraat: ' + JSON.stringify(o.paraatheid) + '. Defect materieel: ' + o.materieelDefect +
       '. Open bevoorrading: ' + (o.bevoorrading || []).map(b => b.prioriteit + ' ' + b.wat).join('; ');
-    if (anthropic) {
+    /* De strikte AI-vrije stand wint ook als een provider al aan de kern hing. */
+    if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 400,
@@ -98,11 +108,30 @@ module.exports = ({ db, save, crypto, anthropic }) => {
           messages: [{ role: 'user', content: v }]
         });
         const t = (r && r.content && r.content[0] && r.content[0].text || '').trim();
-        if (t) return { ok: true, antwoord: t };
+        if (t) return { ok: true, antwoord: t,
+          ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* de vaste hulp hieronder vangt het op */ }
     }
-    return { ok: true, antwoord: 'Op het bord: ' + o.paraatheid.gevechtsgereed + ' eenhe(i)d(en) gevechtsgereed, ' + o.materieelDefect + ' stuk(s) materieel defect, ' +
-      (o.bevoorrading || []).length + ' open bevoorradingsverzoek(en). Pak de hoogste prioriteit eerst; meld defect materieel in de onderhoudsketen. Dit is de demo-omgeving voor logistiek en organisatie.' };
+    return {
+      ok: true,
+      ai: false,
+      modus: 'werkprocedure',
+      bron: 'stafborden-en-logistieke-regels',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van het logistieke bord: ' + o.paraatheid.gevechtsgereed + ' eenhe(i)d(en) gevechtsgereed, ' + o.materieelDefect + ' stuk(s) materieel defect en ' +
+        (o.bevoorrading || []).length + ' open bevoorradingsverzoek(en). Controleer de zichtbare prioriteiten en leg iedere logistieke handeling zelf in de onderhouds- of bevoorradingsketen vast.',
+      werkkaart: werkkaart({
+        capability: 'defensie.logistiek.controleren',
+        titel: 'Logistieke signalen handmatig verwerken',
+        beperking: 'De AI-vrije werkmodus maakt geen operationeel of gevechtsbesluit.',
+        velden: [
+          { id: 'signaal', label: 'Logistiek signaal', verplicht: true, uitleg: 'Kies een zichtbaar defect of bevoorradingsverzoek.' },
+          { id: 'actie', label: 'Menselijke vervolgactie', verplicht: true, uitleg: 'Leg de controle of ketenactie handmatig vast.' }
+        ],
+        volgende: [{ type: 'editor', label: 'Open defensiebord', route: '/apps/defensie.html' }],
+        tekst: 'Alleen de zichtbare logistieke gegevens worden getoond; mensen houden de commandoketen.'
+      })
+    };
   }
 
   // de gedeelde ctx voor de deelbestanden

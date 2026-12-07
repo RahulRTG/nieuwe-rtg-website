@@ -106,10 +106,17 @@ module.exports = (state) => {
     const feitenB = verhul(dagbeeld(lezers, vriend, new Date()), namen);
     const dagzin = (dagContext ? dagContext() : {}).zin || '';
 
-    const { beurten, echt } = await maakGesprek({ anthropic }, {
+    const uitkomst = await maakGesprek({ anthropic }, {
       naamA: sociaal.codenaamVan(mij), feitenA,
       naamB: sociaal.codenaamVan(vriend), feitenB, dagzin
     });
+    /* Een handmatige kaart is geen gesprek en hoort dus niet in het gedeelde
+       archief, niet in de daglimiet en niet als seintje bij de vriend terecht
+       te komen. Anders zou een modeluitweg alsnog persoonlijke inhoud namens
+       beide mensen bewaren. */
+    if (uitkomst.handmatig) return Object.assign({ ok: true,
+      noot: 'Er is geen gesprek aangemaakt of gedeeld.' }, uitkomst);
+    const { beurten, echt } = uitkomst;
 
     const g = { id: 'kl' + crypto.randomBytes(5).toString('hex'), paar, a: mij, b: vriend, at: new Date().toISOString(), echt, beurten };
     const k = lijsten();   // pas hier bakken: de schrijfkant houdt bak()

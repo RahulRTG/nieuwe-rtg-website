@@ -28,9 +28,15 @@
       try { await API.call('/supplier/event/allergy', { id: b.dataset.kaldel, action:'remove', allergyId: b.dataset.al }); await refresh(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-kalt]').forEach(b => b.addEventListener('click', async () => {
-      b.disabled = true; b.textContent = T('ek.thinking','De chef denkt na...');
+      b.disabled = true; b.textContent = T('ek.altmaking','Voorstel wordt opgesteld...');
       try { const d = await API.call('/supplier/event/allergy/alt', { id: b.dataset.kalt, allergyId: b.dataset.al });
-        kantoorMsg = '\u2728 '+T('ek.altmade','Vervangend gerecht')+': <b>'+d.alternative.name+'</b>'+(d.alternative.desc?' \u00b7 '+d.alternative.desc:'');
+        const h = d.alternative && d.alternative.herkomst;
+        const herkomstLabel = h && (h.modus === 'regels' || h.ai === false)
+          ? T('ek.alt.rules','Regelkaart · chefcontrole vereist')
+          : h && (h.modus === 'model' || h.ai === true)
+            ? T('ek.alt.model','Modelvoorstel · chefcontrole vereist')
+            : T('ek.alt.unknown','Herkomst onbekend · chefcontrole vereist');
+        kantoorMsg = '\u2728 '+T('ek.altmade','Vervangend gerecht')+': <b>'+d.alternative.name+'</b>'+(d.alternative.desc?' \u00b7 '+d.alternative.desc:'')+'<span class="sub"> · '+herkomstLabel+'</span>';
         await refresh(); } catch(e){ toast(e.message); b.disabled = false; }
     }));
     el.querySelectorAll('[data-kmep]').forEach(b => b.addEventListener('click', async () => {

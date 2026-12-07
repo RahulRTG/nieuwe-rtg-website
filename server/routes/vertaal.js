@@ -20,7 +20,9 @@ module.exports = (kern) => {
     if (!tekst.trim()) return res.status(400).json({ error: 'Er valt niets te vertalen.' });
     try {
       const r = await i18n.translate(tekst, String(b.naar || 'en'), b.van ? String(b.van) : undefined);
-      res.json({ tekst: r.text, vertaald: r.translated, van: r.from });
+      res.json({ tekst: r.text, vertaald: r.translated, van: r.from, ai: r.ai,
+        modus: r.modus, bron: r.bron, handmatig: !!r.handmatig,
+        werkkaart: r.werkkaart || null });
     } catch (e) {
       res.status(502).json({ error: 'De vertaling lukte nu even niet.' });
     }

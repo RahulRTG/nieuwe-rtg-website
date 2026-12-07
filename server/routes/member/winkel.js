@@ -98,9 +98,9 @@ app.post('/api/reisbureau/thuis', auth, async (req, res) => {
   if (r.error) return res.status(r.status || 400).json({ error: r.error });
   res.json(r);
 });
-// AI-reisadvies: vertel je wens, de reisadviseur wijst de best passende reis aan
+// Regeladvies: harde catalogusvoorwaarden vóór voorkeuren; dit boekt niets.
 app.post('/api/reisbureau/advies', auth, async (req, res) => {
-  const r = await reisbureau.advies(String(req.body.wens || ''));
+  const r = await reisbureau.advies(String(req.body.wens || ''), req.body.voorwaarden);
   if (r.error) return res.status(r.status || 400).json({ error: r.error });
   res.json(r);
 });

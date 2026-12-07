@@ -497,6 +497,7 @@
         <summary class="knop">Meer</summary>
         <div class="office-meermenu">
           <button class="knop" id="aiBtn" type="button">Rahul</button>
+          <button class="knop" id="regelHulpBtn" type="button">Zonder AI</button>
           <button class="knop" id="versiesBtn" type="button">Versies</button>
           <button class="knop" id="deelBtn" type="button">Delen</button>
           <button class="knop" id="printBtn" type="button" title="Afdrukken of opslaan als PDF">Afdruk</button>
@@ -606,7 +607,7 @@
 <div class="scrim" id="aiScrim" role="dialog" aria-label="Rahul leest mee">
   <div class="paneel">
     <h3>Rahul leest mee</h3>
-    <p class="stil">Rahul stelt alleen voor; u kiest zelf of het in het document komt.</p>
+    <p class="stil">Lokale controles geven een voorstel. Bij vrije schrijf- of vertaalwerk verschijnt zonder model een bewerkbare handmatige werkkaart.</p>
     <select id="aiOpdracht" aria-label="Opdracht">
       <option value="samenvatten">Vat samen</option>
       <option value="herschrijven">Herschrijf zakelijk</option>
@@ -616,10 +617,27 @@
       <option value="engels">Vertaal naar het Engels</option>
       <option value="doorschrijven">Schrijf door</option>
       <option value="formule">Stel een formule voor</option>
+      <option value="brief">Bouw een brief uit mijn feiten (zonder AI)</option>
+      <option value="voorlezen">Lees Nederlands voor (zonder AI)</option>
     </select>
+    <fieldset id="briefVelden" hidden>
+      <legend>Briefgegevens: worden letterlijk overgenomen</legend>
+      <label for="briefOntvanger">Ontvanger</label><input id="briefOntvanger" maxlength="120">
+      <label for="briefOnderwerp">Onderwerp</label><input id="briefOnderwerp" maxlength="160">
+      <label for="briefFeiten">Feiten</label><textarea id="briefFeiten" maxlength="2500" rows="4"></textarea>
+      <label for="briefVervolg">Gevraagde vervolgactie</label><input id="briefVervolg" maxlength="500">
+      <label for="briefAfzender">Afzender</label><input id="briefAfzender" maxlength="120">
+    </fieldset>
     <input id="aiVraag" maxlength="300" placeholder="Extra wens (mag leeg)" aria-label="Wens">
     <button class="knop vol" id="aiVraagBtn" type="button">Vraag voorstel</button>
-    <textarea id="aiUit" rows="7" readonly aria-label="Voorstel"></textarea>
+    <p class="stil" id="aiHerkomst" aria-live="polite"></p>
+    <div id="regelSpraak" hidden>
+      <p>Klassieke Nederlandse stem. Tekst blijft op de RTG-server; geen model of externe spraakdienst. Kies afspelen hieronder.</p>
+      <audio id="regelAudio" controls aria-label="Voorgelezen document"></audio>
+      <p id="regelTranscript" aria-label="Voorgelezen tekst"></p>
+      <button class="knop" id="regelVolgende" type="button" hidden>Lees het volgende deel</button>
+    </div>
+    <textarea id="aiUit" rows="7" readonly aria-label="Voorstel of handmatige werkkaart"></textarea>
     <div class="s-10ksllx">
       <button class="knop vol h-weg" id="aiToepas" type="button">Voeg toe aan het document</button>
       <button class="knop" id="aiDicht" type="button">Sluit</button>

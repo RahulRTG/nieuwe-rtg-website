@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2026-11-13T15:24:48.948Z",
-  "commit": "8a8cdd201",
-  "boomVuil": false,
-  "boomAnders": 0,
+  "op": "2026-12-07T18:03:25.083Z",
+  "commit": "fdb376b90",
+  "boomVuil": true,
+  "boomAnders": 13,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.18.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5443,
-  "geclassificeerd": 5443,
+  "totaal": 5444,
+  "geclassificeerd": 5444,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3163,
    "NOT_APPLICABLE": 1309,
    "PROTECTED": 743,
-   "INTENTIONALLY_NON_IDEMPOTENT": 228
+   "INTENTIONALLY_NON_IDEMPOTENT": 229
   },
-  "vastgesteldDoorMens": 2332,
+  "vastgesteldDoorMens": 2333,
   "afgeleidDoorScript": 3111,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4529,
+   "AUTHENTICATED": 4530,
    "PUBLIC": 85,
    "OBJECT_SCOPED": 788,
    "(niet af te leiden -- vraagt een verklaring)": 25,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 138,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 4881,
-   "niet gemeten": 296
+   "niet gemeten": 297
   },
   "voorstellen": {},
   "metingVan": "2026-09-29T18:39:11.935Z"
@@ -437,6 +437,12 @@
   {
    "route": "POST /api/office/service/zaak",
    "bedoeld": "CAPABILITY_GATED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/ontmoeten/noodtekst",
+   "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
@@ -79715,6 +79721,27 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "ontmoeten.noodtekst",
+   "route": "POST /api/ontmoeten/noodtekst",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "een echt account",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

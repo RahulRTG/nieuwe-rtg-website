@@ -24,23 +24,32 @@
   var api = root.Handenvrij;
   if (!api || !api.gericht) return;
 
+  /* Ook synthese kan bij een browserleverancier buiten het toestel lopen.
+     Zonder expliciete serverpolicy blijft terugpraten daarom dicht. */
+  var browserSpraaksyntheseMag = !!(root.RTGAIBeleid && root.RTGAIBeleid.browserSpraaksynthese === true);
+
   /* ---------- terugpraten ---------- */
   function spreek(tekst) {
     try {
-      if (!root.speechSynthesis) return;
-      speechSynthesis.cancel();
+      if (!browserSpraaksyntheseMag || !root.speechSynthesis) return;
+      root.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(tekst).slice(0, 600));
       u.lang = document.documentElement.lang === 'en' ? 'en-US' : 'nl-NL';
       u.rate = 1.02;
-      speechSynthesis.speak(u);
+      root.speechSynthesis.speak(u);
     } catch (e) {}
   }
-  function zwijg() { try { speechSynthesis.cancel(); } catch (e) {} }
+  function zwijg() { try { root.speechSynthesis.cancel(); } catch (e) {} }
   kamer.spreek = spreek;
   kamer.zwijg = zwijg;
 
   /* ---------- luisteren ---------- */
-  var SR = root.SpeechRecognition || root.webkitSpeechRecognition;
+  /* De tekstbalk blijft de volwaardige ingang. Browserherkenning mag alleen
+     starten wanneer de serverpolicy haar expliciet toestaat; zonder policy
+     blijft hij dicht. Hard-off mag nooit afhangen van wat de browser toevallig
+     aanbiedt. */
+  var browserSpraakMag = !!(root.RTGAIBeleid && root.RTGAIBeleid.browserSpraakherkenning === true);
+  var SR = browserSpraakMag && (root.SpeechRecognition || root.webkitSpeechRecognition);
   var knop = kamer.knop;
   if (!SR) return;                                 // knop blijft verborgen
   if (knop) knop.hidden = false;

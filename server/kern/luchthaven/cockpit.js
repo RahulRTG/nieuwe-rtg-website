@@ -16,6 +16,7 @@
 
    Krijgt dezelfde ctx als ./grond.js. */
 'use strict';
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 
 module.exports = (ctx) => {
   const { anthropic, schoon, vandaag, L, seed, vluchten, vind, actief,
@@ -70,7 +71,9 @@ module.exports = (ctx) => {
       c.dichteFilters + ' security-filter(s) dicht. Signalen: ' +
       (c.signalen.length ? c.signalen.slice(0, 5).map(s => s.tekst).join(' | ') : 'geen') + '.';
     const q = schoon(vraag, 400);
-    if (anthropic && q) {
+    /* Niet alleen op de centrale null-provider vertrouwen: een geïnjecteerde
+       client mag de harde AI-vrije stand nooit omzeilen. */
+    if (anthropic && q && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 350,
@@ -80,10 +83,30 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = r.content && r.content[0] && r.content[0].text;
-        if (tekst) return { ok: true, antwoord: tekst };
+        if (tekst) return { ok: true, antwoord: tekst,
+          ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug */ }
     }
-    return { ok: true, demo: true, antwoord: 'Het beeld van nu: ' + beeld + ' Mijn advies: werk eerst de open draai-taken van de eerstvolgende vertrekker af, dan de klaringen. Veiligheid voor snelheid; schakelen doet u zelf.' };
+    return {
+      ok: true,
+      ai: false,
+      modus: 'werkprocedure',
+      bron: 'luchthaven-cockpit-en-veiligheidsregels',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van de luchthaven-cockpit: ' + beeld +
+        ' Controleer de zichtbare signalen in vluchtleiding, platform, toren of security en leg iedere schakeling zelf vast.',
+      werkkaart: werkkaart({
+        capability: 'luchthaven.operatie.controleren',
+        titel: 'Operatiesignalen handmatig verwerken',
+        beperking: 'De AI-vrije werkmodus prioriteert geen vlucht en schakelt geen status, klaring of filter.',
+        velden: [
+          { id: 'signaal', label: 'Signaal op de cockpit', verplicht: true, uitleg: 'Open het zichtbare operationele signaal.' },
+          { id: 'controle', label: 'Controle en besluit', verplicht: true, uitleg: 'Toets veiligheid en leg de menselijke handeling vast.' }
+        ],
+        volgende: [{ type: 'editor', label: 'Open luchthavenoperatie', route: '/apps/luchthaven.html' }],
+        tekst: 'De cockpit toont feitelijke status; een medewerker beslist en schakelt zelf.'
+      })
+    };
   }
 
   return { cockpit, luchtAI };

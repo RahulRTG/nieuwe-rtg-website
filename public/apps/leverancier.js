@@ -1505,13 +1505,19 @@
               ? e.catering.itemIds.map(id => (state.menu||[]).find(m => m.id === id)).filter(Boolean)
               : (state.menu||[]).filter(m => m.station !== 'bar');
             const covers = Math.max((e.guests||[]).reduce((n,g)=>n+g.qty,0), Math.ceil(e.capacity*0.6));
+            const herkomstLabel = alternatief => {
+              const h = alternatief && alternatief.herkomst;
+              if (h && (h.modus === 'regels' || h.ai === false)) return T('ek.alt.rules','Regelkaart · chefcontrole vereist');
+              if (h && (h.modus === 'model' || h.ai === true)) return T('ek.alt.model','Modelvoorstel · chefcontrole vereist');
+              return T('ek.alt.unknown','Herkomst onbekend · chefcontrole vereist');
+            };
             return '<div class="tkc">'+
               '<div class="tkc-top"><span class="s-12h62uq">'+e.name+'</span><span class="tkc-age">'+e.date+'</span></div>'+
               '<div class="tkc-who">'+(e.catering.mode==='menu'?T('ek.menu','Vast menu')+' \u00b7 '+dishes.length+' '+T('ek.courses','gangen'):e.catering.mode==='alacarte'?'\u00c0 la carte':'')+' \u00b7 \u00b1'+covers+' couverts</div>'+
               (e.catering.mode==='menu' && dishes.length ? '<div class="tkc-items s-2tvgiv">'+dishes.map(d=>'<span>\u2022 '+d.name+'</span>').join('')+'</div>' : '')+
               ((e.allergies||[]).length ? (e.allergies||[]).map(a =>
                 '<div class="tkc-alg">\u26a0 '+a.allergen+' ('+a.count+'\u00d7)'+
-                (a.alternative?'<br>\u2192 <b>'+a.alternative.name+'</b>'+(a.alternative.desc?': '+a.alternative.desc:''):'<br>'+T('ek.noalt','Nog geen vervangend gerecht, vraag het Kantoor of tik hieronder.'))+'</div>').join('') : '')+
+                (a.alternative?'<br>\u2192 <b>'+a.alternative.name+'</b>'+(a.alternative.desc?': '+a.alternative.desc:'')+'<span class="sub"> · '+herkomstLabel(a.alternative)+'</span>':'<br>'+T('ek.noalt','Nog geen vervangend gerecht, vraag het Kantoor of tik hieronder.'))+'</div>').join('') : '')+
               '<div class="tkc-act"><button class="tkc-ready" data-kmep="'+e.id+'">\u2728 '+T('ek.mep','Organiseer de mise en place')+'</button></div>'+
             '</div>';
           }).join('');
@@ -2830,6 +2836,12 @@
         const taken=(e.guests||[]).reduce((n,g)=>n+g.qty,0);
         const rs = e.runsheet || [];
         const stOpts = [['keuken','\uD83D\uDD25 '+T('kt.keuken','Keuken')],['bar','\uD83C\uDF78 Bar'],['bediening','\uD83E\uDDFE '+T('kt.bediening','Bediening')],['party','\uD83C\uDF9F Party manager'],['alle','\uD83D\uDCE2 '+T('rs.all','Iedereen')]];
+        const herkomstLabel = alternatief => {
+          const h = alternatief && alternatief.herkomst;
+          if (h && (h.modus === 'regels' || h.ai === false)) return T('ek.alt.rules','Regelkaart · chefcontrole vereist');
+          if (h && (h.modus === 'model' || h.ai === true)) return T('ek.alt.model','Modelvoorstel · chefcontrole vereist');
+          return T('ek.alt.unknown','Herkomst onbekend · chefcontrole vereist');
+        };
         return '<div class="tkc'+(e.published?'':' dim')+' h-volbreed"><div class="tkc-top"><span class="s-12h62uq">'+e.name+'</span><span class="tkc-age">'+e.date+(e.time?' \u00b7 '+e.time:'')+'</span></div>'+
         '<div class="tkc-who">'+taken+' / '+e.capacity+' '+T('ev.signedup','aangemeld')+(e.price?' \u00b7 '+eur(e.price)+' p.p.':'')+(e.published?'':' \u00b7 '+T('ev.concept','concept'))+'</div>'+
         '<h3 class="h-mt40">\uD83D\uDC68\u200D\uD83C\uDF73 '+T('ek.h','Event-keuken')+'</h3>'+
@@ -2842,7 +2854,7 @@
         '<button class="obtn" data-kcat="'+e.id+'">'+T('ek.save','Bewaar de eventkeuken')+'</button></div>'+
         '<div class="st-form h-mt50">'+
         ((e.allergies||[]).map(a=>'<div class="st-row"><span>\u26a0 '+a.allergen+' ('+a.count+'\u00d7)'+
-          (a.alternative?'<span class="sub">\u2192 '+a.alternative.name+'</span>':'')+'</span>'+
+          (a.alternative?'<span class="sub">\u2192 '+a.alternative.name+' · '+herkomstLabel(a.alternative)+'</span>':'')+'</span>'+
           '<span class="acts">'+(!a.alternative?'<button class="obtn primary" data-kalt="'+e.id+'" data-al="'+a.id+'">\u2728 '+T('ek.alt','Vervangend gerecht')+'</button>':'')+
           '<button class="obtn warn" data-kaldel="'+e.id+'" data-al="'+a.id+'">\u2715</button></span></div>').join(''))+
         '<div class="row-gap"><input class="st-in h-flex2" id="kaN'+e.id+'" placeholder="'+T('ek.allergen','Allergeen, bijv. noten')+'"><input class="st-in h-flex1" id="kaC'+e.id+'" type="number" placeholder="1\u00d7"></div>'+
@@ -3727,9 +3739,15 @@
       try { await API.call('/supplier/event/allergy', { id: b.dataset.kaldel, action:'remove', allergyId: b.dataset.al }); await refresh(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-kalt]').forEach(b => b.addEventListener('click', async () => {
-      b.disabled = true; b.textContent = T('ek.thinking','De chef denkt na...');
+      b.disabled = true; b.textContent = T('ek.altmaking','Voorstel wordt opgesteld...');
       try { const d = await API.call('/supplier/event/allergy/alt', { id: b.dataset.kalt, allergyId: b.dataset.al });
-        kantoorMsg = '\u2728 '+T('ek.altmade','Vervangend gerecht')+': <b>'+d.alternative.name+'</b>'+(d.alternative.desc?' \u00b7 '+d.alternative.desc:'');
+        const h = d.alternative && d.alternative.herkomst;
+        const herkomstLabel = h && (h.modus === 'regels' || h.ai === false)
+          ? T('ek.alt.rules','Regelkaart · chefcontrole vereist')
+          : h && (h.modus === 'model' || h.ai === true)
+            ? T('ek.alt.model','Modelvoorstel · chefcontrole vereist')
+            : T('ek.alt.unknown','Herkomst onbekend · chefcontrole vereist');
+        kantoorMsg = '\u2728 '+T('ek.altmade','Vervangend gerecht')+': <b>'+d.alternative.name+'</b>'+(d.alternative.desc?' \u00b7 '+d.alternative.desc:'')+'<span class="sub"> · '+herkomstLabel+'</span>';
         await refresh(); } catch(e){ toast(e.message); b.disabled = false; }
     }));
     el.querySelectorAll('[data-kmep]').forEach(b => b.addEventListener('click', async () => {
@@ -4690,8 +4708,8 @@
         '<textarea id="mktOms" placeholder="'+T('mkt.oms','Omschrijving')+'" style="width:100%;min-height:4rem;background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.6rem 0.7rem;color:var(--txt);margin-top:0.4rem;"></textarea>'+
         '<div class="s-1s2zw02">'+
           '<input id="mktPlaats" placeholder="'+T('mkt.plaatsnaam','Plaats')+'" style="flex:1;min-width:6rem;background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.55rem 0.6rem;color:var(--txt);">'+
-          '<button class="obtn" id="mktAiOms">'+T('mkt.aioms','AI-omschrijving')+'</button>'+
-          '<button class="obtn" id="mktAiPrijs">'+T('mkt.aiprijs','AI-prijs')+'</button>'+
+          '<button class="obtn" id="mktAiOms">'+T('mkt.omshulp','Omschrijving opzetten')+'</button>'+
+          '<button class="obtn" id="mktAiPrijs">'+T('mkt.prijshulp','Prijs indiceren')+'</button>'+
         '</div>'+
         '<div id="mktAiUit" class="sub" style="margin-top:0.35rem;color:var(--rtg-leesgoud,var(--gold));"></div>'+
         '<label class="s-dpwh9n"><input type="checkbox" id="mktAkkoord" class="h-mt20"><span>'+T('mkt.akkoord','Ik bied alleen toegestane waar aan en houd het netjes en respectvol.')+'</span></label>'+
@@ -4711,10 +4729,10 @@
     const uit = $('#mktAiUit');
     const aiOms = $('#mktAiOms'); if (aiOms) aiOms.addEventListener('click', async () => {
       const titel = $('#mktTitel').value.trim(); if (!titel){ uit.textContent = T('mkt.eerst','Vul eerst een titel in.'); return; }
-      try { const r = await API.call('/supplier/markt/ai', { soort:'beschrijving', titel, beschrijving:$('#mktOms').value.trim(), categorie:$('#mktCat').value, staat:$('#mktStaat').value }); if (r.tekst) $('#mktOms').value = r.tekst; } catch(e){}
+      try { const r = await API.call('/supplier/markt/ai', { soort:'beschrijving', titel, beschrijving:$('#mktOms').value.trim(), categorie:$('#mktCat').value, staat:$('#mktStaat').value }); if (r.tekst) $('#mktOms').value = r.tekst; uit.textContent = r.ai === false ? 'Vaste invulhulp · bron: '+(r.bron||'ingevoerde velden')+'. Controleer de omschrijving zelf.' : ''; } catch(e){}
     });
     const aiPr = $('#mktAiPrijs'); if (aiPr) aiPr.addEventListener('click', async () => {
-      try { const r = await API.call('/supplier/markt/ai', { soort:'prijs', titel:$('#mktTitel').value.trim(), categorie:$('#mktCat').value, staat:$('#mktStaat').value }); if (r.prijs && !$('#mktPrijs').value) $('#mktPrijs').value = r.prijs.midden; uit.textContent = r.tekst||''; } catch(e){}
+      try { const r = await API.call('/supplier/markt/ai', { soort:'prijs', titel:$('#mktTitel').value.trim(), categorie:$('#mktCat').value, staat:$('#mktStaat').value }); if (r.prijs && !$('#mktPrijs').value) $('#mktPrijs').value = r.prijs.midden; uit.textContent = (r.ai === false ? 'Lokale prijsregel · bron: '+(r.bron||'richtprijsregels')+'. ' : '')+(r.tekst||''); } catch(e){}
     });
 /* iets op de marktplaats plaatsen */
     const plaatsBtn = $('#mktPlaatsBtn'); if (plaatsBtn) plaatsBtn.addEventListener('click', async () => {

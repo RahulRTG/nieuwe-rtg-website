@@ -130,12 +130,12 @@ function maakOntmoeting({ db, save, crypto, accounts, leeftijdVan, notify, sseTo
   const deelDate = require('./ontmoeting/date')(ctx);
   Object.assign(ctx, deelDate);
   const { radar, lopendVoorstel, lopendeDate, verlopenVoorstel, kies, beslisActiviteit, contractTekst } = deelRadar;
-  const { maakDate, dateVoor, teken, dateHier, stop, sos, sosAf, signaalNaarKantoor, signaalNaarLid, opschonen, publiekVoorstel, publiekeDate, mijnState, kantoorState } = deelDate;
+  const { maakDate, dateVoor, teken, dateHier, stop, sos, noodTekstNaarKantoor, sosAf, signaalNaarKantoor, signaalNaarLid, opschonen, publiekVoorstel, publiekeDate, mijnState, kantoorState } = deelDate;
 
   return {
     ontmoetZet: zet, ontmoetPos: pos,
     ontmoetKies: kies, ontmoetTeken: teken, ontmoetHier: dateHier, ontmoetStop: stop,
-    ontmoetSos: sos, ontmoetSosAf: sosAf, ontmoetSignaalKantoor: signaalNaarKantoor,
+    ontmoetSos: sos, ontmoetNoodtekst: noodTekstNaarKantoor, ontmoetSosAf: sosAf, ontmoetSignaalKantoor: signaalNaarKantoor,
     ontmoetSignaalLid: signaalNaarLid, ontmoetMijnState: mijnState, ontmoetKantoorState: kantoorState,
     ontmoetVergeetOudePosities: vergeetOudePosities,
     ontmoetVergeetSosPosities: deelDate.vergeetSosPosities,

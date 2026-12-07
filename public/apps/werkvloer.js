@@ -155,7 +155,7 @@
     return W;
   }
 
-  /* Het adviesblok: de AI adviseert, schakelen doet de mens. */
+  /* Antwoorden tonen altijd hun bron; schakelen blijft mensenwerk. */
   function vraagBlok(hint, uitleg) {
     return '<section class="ds-kaart"><div class="ds-kaart__inhoud"><div class="ds-vraagrij">' +
       '<input class="ds-invoer" id="aiV" aria-label="' + esc(hint) + '" placeholder="' + esc(hint) + '">' +
@@ -166,7 +166,7 @@
     $('#aiK').addEventListener('click', function () {
       var v = $('#aiV').value.trim(); if (!v) return;
       $('#aiA').textContent = 'Een ogenblik…';
-      api(pad, { vraag: v }).then(function (r) { $('#aiA').textContent = r.antwoord; $('#aiV').value = ''; })
+      api(pad, { vraag: v }).then(function (r) { $('#aiA').textContent = (r.ai === false ? 'AI-vrije werkkaart · bron: ' + (r.bron || 'lokale regels') + '. ' : '') + (r.antwoord || 'Open de handmatige werkkaart.'); $('#aiV').value = ''; })
         .catch(function (e) { $('#aiA').textContent = e.message; });
     });
     $('#aiV').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#aiK').click(); });

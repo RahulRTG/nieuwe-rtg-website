@@ -220,10 +220,18 @@ async function verversO(){
     try { const r = await api('onderzoeker/rapport', { id: b.dataset.id }); toonRapport(r.rapport); } catch(e){ alert(e.message); }
   }));
 }
+function werkkaartOnderzoek(k){
+  if(!k) return '';
+  const velden=(k.velden||[]).map(v=>'<li><b>'+esc(v.label)+'</b>'+ (v.verplicht?' · verplicht':'') +'<br><span class="s-1pv2lmv">'+esc(v.uitleg)+'</span></li>').join('');
+  const volgende=(k.volgende||[]).map(v=>esc(v.label)).join(' · ');
+  return '<div class="regel"><b>AI-vrije werkmodus · '+esc(k.titel||'Handmatig verder')+'</b><br>'+esc(k.beperking||'')+
+    (velden?'<ul>'+velden+'</ul>':'')+(volgende?'<span class="s-1pv2lmv">'+volgende+'</span>':'')+'</div>';
+}
 function toonRapport(r){
   $('#oRapport').innerHTML = '<div class="klaar s-1sfr7pa">Rapport · '+esc(r.vraag)+'</div>' +
     r.stappen.filter(st => st.soort !== 'analyse').map(st => '<div><b class="s-1pv2lmv">stap '+st.nr+' · '+esc(st.soort)+'</b> · '+esc(st.tekst)+'</div>').join('') +
-    '<div><b class="s-1pv2lmv">de analyse</b> · '+esc(r.analyse)+'</div>' +
+    '<div><b class="s-1pv2lmv">de analyse'+(r.modus==='handmatig'?' · handmatig':'')+'</b> · '+esc(r.analyse)+'</div>' +
+    werkkaartOnderzoek(r.werkkaart) +
     '<div class="roer">'+esc(r.advies)+'</div>';
 }
 $('#oBouw').addEventListener('click', async () => { try { await api('onderzoeker/ontwikkel'); verversO(); ververs(); } catch(e){ alert(e.message); } });

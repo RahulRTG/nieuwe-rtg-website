@@ -394,7 +394,7 @@
       try { const r = await api('/api/member/rendezvous/samen/zet', { met: b.dataset.samen });
         meld(r.samen ? 'U bent allebei samen. De introducties stoppen.' : 'Genoteerd. Zodra de ander hetzelfde zegt, stoppen de introducties.');
       } catch (e) { meld(e.message); } });
-    document.querySelectorAll('[data-date]').forEach(b=>b.onclick=async()=>{const box=$('#date-'+CSS.escape(b.dataset.date));box.hidden=false;box.textContent='Rahul bereidt een discreet voorstel voor…';try{const r=await api('/api/member/rendezvous/date',{id:b.dataset.date});box.textContent=r.antwoord;}catch(e){box.textContent=e.message;}});
+    document.querySelectorAll('[data-date]').forEach(b=>b.onclick=async()=>{const box=$('#date-'+CSS.escape(b.dataset.date));box.hidden=false;box.textContent='Rahul bereidt een discreet voorstel voor…';try{const r=await api('/api/member/rendezvous/date',{id:b.dataset.date});box.textContent=(r.handmatig?'Handmatige werkkaart. ':'')+(r.antwoord||'');}catch(e){box.textContent=e.message;}});
     document.querySelectorAll('[data-safe]').forEach(b=>b.onclick=()=>openSafety(b.dataset.safe,b.dataset.name));
     document.querySelectorAll('[data-rv-communication]').forEach(el=>{const c=RTGConnectionCommunication.create({product:'rendezvous',token,onError:e=>meld(e.message),onNotice:meld});communicationClients.push(c);c.mount(el,el.dataset.rvCommunication);});
     document.querySelectorAll('[data-connection-match]').forEach(card=>{const open=()=>connectionEdge&&connectionEdge.openLayer({kind:'match',id:card.dataset.connectionMatch,label:card.dataset.connectionName});card.addEventListener('focusin',open);card.addEventListener('pointerdown',open,{passive:true});});

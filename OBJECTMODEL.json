@@ -1,17 +1,17 @@
 {
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
-  "vastgelegd": "2026-11-13",
+  "vastgelegd": "2026-12-07",
   "gemeten": {
-    "bestanden": 3059,
-    "vormen": 1630,
-    "velden": 2337,
-    "modules": 918,
-    "domeinen": 328,
-    "envelopDrempel": 20,
+    "bestanden": 3072,
+    "vormen": 1671,
+    "velden": 2342,
+    "modules": 950,
+    "domeinen": 336,
+    "envelopDrempel": 21,
     "envelop": 29,
-    "veldenDomeineigen": 1636,
+    "veldenDomeineigen": 1640,
     "veldenGedeeldVanafVier": 239,
-    "gelijkendeVormparen": 64
+    "gelijkendeVormparen": 62
   },
   "envelop": [
     "aantal",
@@ -28,7 +28,6 @@
     "naam",
     "notitie",
     "ok",
-    "omschrijving",
     "prijs",
     "reden",
     "ref",
@@ -42,9 +41,22 @@
     "type",
     "uitleg",
     "van",
+    "verplicht",
     "wat"
   ],
   "gedeeld": [
+    {
+      "veld": "omschrijving",
+      "domeinen": 20,
+      "waar": [
+        "bedrijf",
+        "kern/commercie",
+        "kern/ervaring",
+        "kern/horeca",
+        "kern/kosten",
+        "kern/livinglab"
+      ]
+    },
     {
       "veld": "naar",
       "domeinen": 19,
@@ -107,7 +119,7 @@
     },
     {
       "veld": "wie",
-      "domeinen": 17,
+      "domeinen": 18,
       "waar": [
         "bedrijf",
         "kern/comm",
@@ -512,18 +524,6 @@
         "kern/livinglab",
         "kern/office"
       ]
-    },
-    {
-      "veld": "wanneer",
-      "domeinen": 11,
-      "waar": [
-        "kern/checklijst",
-        "kern/defensie",
-        "kern/hulpdienst",
-        "kern/levenslijn",
-        "kern/mall",
-        "kern/onderneming"
-      ]
     }
   ],
   "paren": [
@@ -909,19 +909,6 @@
     },
     {
       "gelijkenis": 1,
-      "a": "server/kern/magnaat-werkroutefabriek.js",
-      "b": "server/kern/magnaatwereld.js",
-      "domeinA": "kern/magnaat-werkroutefabriek",
-      "domeinB": "kern/magnaatwereld",
-      "gedeeld": [
-        "max",
-        "min",
-        "placeholder",
-        "verplicht"
-      ]
-    },
-    {
-      "gelijkenis": 1,
       "a": "server/kern/webplatform-live.js",
       "b": "server/kern/webplatform.js",
       "domeinA": "kern/webplatform-live",
@@ -1010,7 +997,7 @@
       ]
     },
     {
-      "gelijkenis": 0.8,
+      "gelijkenis": 0.82,
       "a": "server/kern/mall/demozaken.js",
       "b": "server/kern/retail/vloer.js",
       "domeinA": "kern/mall",
@@ -1020,6 +1007,7 @@
         "drop",
         "foto",
         "materiaal",
+        "omschrijving",
         "price",
         "publiekePrijs",
         "sku",
@@ -1095,6 +1083,19 @@
       "gelijkenis": 0.8,
       "a": "server/kern/library/journal.js",
       "b": "server/bedrijf/loop-source-change.js",
+      "domeinA": "kern/library",
+      "domeinB": "bedrijf",
+      "gedeeld": [
+        "classificatie",
+        "correlatie",
+        "kanaal",
+        "oorzaak"
+      ]
+    },
+    {
+      "gelijkenis": 0.8,
+      "a": "server/kern/library/journal.js",
+      "b": "server/bedrijf/loop-source-lifecycle.js",
       "domeinA": "kern/library",
       "domeinB": "bedrijf",
       "gedeeld": [

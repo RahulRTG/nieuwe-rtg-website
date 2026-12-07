@@ -39,7 +39,8 @@
   };
 
   (() => {
-    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const browserSpraakMag = !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraakherkenning === true);
+    const Speech = browserSpraakMag && (window.SpeechRecognition || window.webkitSpeechRecognition);
     if (!Speech) { $('#voice').hidden = true; return; }
     const spraak = new Speech(); spraak.lang = 'nl-NL'; spraak.interimResults = false;
     $('#voice').addEventListener('click', () => { try { spraak.start(); $('#voice').setAttribute('aria-pressed', 'true'); } catch (_) {} });

@@ -46,6 +46,40 @@ test('een tekstmodel wordt niet stilzwijgend voor geluid gebruikt', () => {
   assert.match(st.reden, /LOCAL_AI_MODEL_SPRAAK/);
 });
 
+test('de harde AI-vrije stand sluit spraak af vóór een ingesteld lokaal model wordt aangeroepen', async () => {
+  const env = { ...LOKAAL, RTG_AI_UIT: '1' };
+  const st = laag.beschikbaar(env);
+  assert.equal(st.beschikbaar, false, JSON.stringify(st));
+  assert.equal(st.aiVrij, true, JSON.stringify(st));
+  assert.match(st.reden, /AI-vrije werkmodus/i);
+
+  let aanroepen = 0;
+  const provider = async () => {
+    aanroepen++;
+    throw new Error('een harde no-AI-grens mag hier nooit komen');
+  };
+  const fragment = await laag.transcribeer(Buffer.from('geluidbytes'), { env, fetchImpl: provider });
+  assert.equal(fragment.status, 409, JSON.stringify(fragment));
+  assert.equal(fragment.ingericht, false, JSON.stringify(fragment));
+  assert.equal(fragment.ai, false, JSON.stringify(fragment));
+  assert.equal(fragment.modus, 'handmatig', JSON.stringify(fragment));
+  assert.equal(fragment.werkkaart.uitvoering, 'handmatig', JSON.stringify(fragment));
+  assert.match(fragment.error, /AI-vrije werkmodus/i);
+
+  /* Een Salon-opname heeft een tweede directe ingang naar hetzelfde lokale
+     model. Ook die moet stoppen voordat hij FormData of de provider raakt. */
+  const opname = await laag.transcribeerOpname(Buffer.from('videobytes'), {
+    env, soort: 'video/webm', duurS: 4, fetchImpl: provider
+  });
+  assert.equal(opname.status, 409, JSON.stringify(opname));
+  assert.equal(opname.ingericht, false, JSON.stringify(opname));
+  assert.equal(opname.ai, false, JSON.stringify(opname));
+  assert.equal(opname.modus, 'handmatig', JSON.stringify(opname));
+  assert.equal(opname.werkkaart.uitvoering, 'handmatig', JSON.stringify(opname));
+  assert.match(opname.error, /AI-vrije werkmodus/i);
+  assert.equal(aanroepen, 0, 'RTG_AI_UIT=1 mocht geen lokaal spraakmodel benaderen');
+});
+
 test('de netwerkgrens is die van local-ai.js: een publieke host telt niet als lokaal', () => {
   const st = laag.beschikbaar({ LOCAL_AI_URL: 'https://spraak.example.com', LOCAL_AI_MODEL_SPRAAK: 'whisper' });
   assert.equal(st.beschikbaar, false, 'een publieke host kwam door als lokale modelserver');

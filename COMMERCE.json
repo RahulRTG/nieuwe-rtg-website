@@ -1,19 +1,19 @@
 {
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
-  "vastgelegd": "2026-11-13",
+  "vastgelegd": "2026-12-07",
   "gemeten": {
-    "bestanden": 3059,
-    "domeinenTotaal": 769,
-    "koopbareVormen": 627,
-    "koopbareDomeinen": 132,
+    "bestanden": 3072,
+    "domeinenTotaal": 773,
+    "koopbareVormen": 629,
+    "koopbareDomeinen": 133,
     "envelopDrempel": 8,
     "envelop": 46,
-    "veldenDomeineigen": 806,
-    "veldenNietEnvelop": 1077,
+    "veldenDomeineigen": 811,
+    "veldenNietEnvelop": 1082,
     "gelijkendeVormparen": 18,
     "werkwoordenVolledig": 2,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 42,
+    "werkwoordCombinaties": 43,
     "wagenVormen": 33,
     "wagenVormenUniek": 30,
     "wagenDomeinen": 22,
@@ -73,10 +73,10 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 97,
+    "toon": 98,
     "prijs": 43,
-    "beschikbaarheid": 55,
-    "reserveer": 34,
+    "beschikbaarheid": 57,
+    "reserveer": 35,
     "bevestig": 64,
     "lever": 25,
     "annuleer": 37,
@@ -393,7 +393,7 @@
         "retour": false
       },
       "bewijs": {
-        "toon": "lijst",
+        "toon": "beschrijfWerkkaart",
         "prijs": "prijsSuggestie",
         "beschikbaarheid": "advertentieOpenbaar",
         "reserveer": "blokkeer",
@@ -722,6 +722,27 @@
       "telt": 5
     },
     {
+      "domein": "kern/stuur",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeldVan",
+        "beschikbaarheid": "vrijeTaakKaart",
+        "reserveer": "inhoudVan",
+        "bevestig": "stuurBevestig",
+        "annuleer": "intrek"
+      },
+      "telt": 5
+    },
+    {
       "domein": "kern/aanmeldingen",
       "heeft": {
         "toon": true,
@@ -1042,26 +1063,6 @@
       "telt": 4
     },
     {
-      "domein": "kern/stuur",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeldVan",
-        "reserveer": "inhoudVan",
-        "bevestig": "stuurBevestig",
-        "annuleer": "intrek"
-      },
-      "telt": 4
-    },
-    {
       "domein": "kern/verblijf",
       "heeft": {
         "toon": true,
@@ -1309,6 +1310,25 @@
         "toon": "zoek",
         "prijs": "som",
         "bevestig": "bevestig"
+      },
+      "telt": 3
+    },
+    {
+      "domein": "kern/office",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "lijsten",
+        "beschikbaarheid": "open",
+        "reserveer": "schoonInhoud"
       },
       "telt": 3
     },

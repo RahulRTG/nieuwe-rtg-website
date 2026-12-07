@@ -683,7 +683,16 @@
       b.disabled = true;
       api('/api/comm/ai', { id: staat.open, taak: taak, wens: taak === 'concept' ? veld.value : '' })
         .then(function (d) {
-          if (taak === 'concept') { veld.value = d.concept || ''; veld.focus(); return; }
+          if (taak === 'concept') {
+            if (d.handmatig && d.werkkaart) {
+              veld.value = '';
+              blad('<h2>Handmatige antwoordkaart</h2><pre>' + esc(d.werkkaart.tekst || d.werkkaart.beperking || '') +
+                '</pre><p class="uit">Schrijf daarna uw eigen antwoord in het berichtveld. Er is niets namens u opgesteld of verstuurd.</p>');
+              veld.focus();
+              return;
+            }
+            veld.value = d.concept || ''; veld.focus(); return;
+          }
           if (taak === 'samenvat') { blad('<h2>Samenvatting</h2><pre>' + esc(d.samenvatting) + '</pre>'); return; }
           var lijst = (d.afspraken || []).map(function (a) {
             return '&bull; ' + esc(a.wat) + (a.datum ? ' (' + esc(a.datum) + (a.tijd ? ' ' + esc(a.tijd) : '') + ')' : '');

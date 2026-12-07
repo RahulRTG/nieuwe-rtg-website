@@ -81,15 +81,12 @@ test('het gesprek is van hen tweeen: beiden lezen het, ieder vanuit de eigen kan
   const g = await api('/api/klets/start', { vriend: b.key }, a.token);
   assert.equal(g.status, 200, JSON.stringify(g.body).slice(0, 200));
   assert.equal(g.body.echt, false, 'zonder model geen echt gesprek');
-  assert.ok(g.body.beurten.length > 0, 'er staan beurten in');
-  assert.match(g.body.noot, /verzonnen/);
+  assert.deepEqual(g.body.beurten, []);
+  assert.equal(g.body.handmatig, true);
+  assert.match(g.body.noot, /geen gesprek/);
 
   const bijB = await api('/api/klets/gesprek', { id: g.body.id }, b.token);
-  assert.equal(bijB.status, 200);
-  assert.equal(bijB.body.beurten.length, g.body.beurten.length, 'hetzelfde gesprek');
-  for (let i = 0; i < bijB.body.beurten.length; i++) {
-    assert.equal(bijB.body.beurten[i].mij, !g.body.beurten[i].mij, 'wie "mij" is hangt af van wie kijkt');
-  }
+  assert.equal(bijB.status, 404, 'de handmatige kaart is geen opgeslagen gesprek');
   assert.equal((await api('/api/klets/gesprek', { id: g.body.id }, derde.token)).status, 404, 'een derde vindt het niet');
 
   // uitzetten sluit de deur voor een volgend gesprek

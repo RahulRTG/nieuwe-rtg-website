@@ -85,7 +85,7 @@
     we.textContent = 'Even kijken…';
     try {
       var r = await Geld.api('/api/bank/advies', vraag ? { vraag: vraag } : {});
-      we.textContent = r.antwoord || r.samenvatting || '';
+      we.textContent = (r.ai === false ? 'AI-vrije werkkaart · bron: ' + (r.bron || 'lokale regels') + '. ' : '') + (r.antwoord || r.samenvatting || '');
       tips.innerHTML = (r.tips || []).map(function (t) { return '<li>' + Geld.esc(t) + '</li>'; }).join('');
     } catch (e) { we.textContent = e.message; }
   };

@@ -90,10 +90,10 @@
       <input class="veld" id="mNaam" placeholder="Naam van je lijst (bijv. Frans hoofdstuk 3)" maxlength="60">
       <textarea class="veld h-mt40" id="mParen" placeholder="Elke regel een paar, met = ertussen:&#10;de hond = le chien&#10;de kat = le chat"></textarea>
       <button class="knop s-1fpqyo3" id="mMaak" data-hoofdactie>Lijst maken</button>
-      <div class="s-1vlg7rj">of laat je buddy er een maken</div>
+      <div class="s-1vlg7rj">of kies een gecontroleerde vaste lijst</div>
       <div class="s-10ksllx">
         <input class="veld h-flex1" id="mOnderwerp" placeholder="Waarover? (bijv. hoofdsteden van Europa)" maxlength="80">
-        <button class="knop grijs" id="mAi">Maak</button>
+        <button class="knop grijs" id="mAi">Toon route</button>
       </div>
       <div class="fout" id="mFout"></div>
     </div>
@@ -242,9 +242,17 @@ $('#mMaak').addEventListener('click', async () => {
 $('#mAi').addEventListener('click', async () => {
   $('#mFout').textContent = '';
   $('#mAi').disabled = true; $('#mAi').textContent = '…';
-  try { const d = await api('lijst-ai', { onderwerp: $('#mOnderwerp').value, groep }); $('#mOnderwerp').value=''; if (d.demo) $('#mFout').textContent = 'De buddy koos een gecontroleerd setje uit de vaste basis.'; laadLijsten(); }
+  try {
+    const d = await api('lijst-ai', { onderwerp: $('#mOnderwerp').value, groep });
+    if (d.ai === false) {
+      const kaart = d.werkkaart || {};
+      $('#mFout').textContent = 'AI-vrije route · bron: ' + (d.bron || 'vaste lijst') + '. ' + (kaart.tekst || 'Controleer de lijst zelf.');
+    }
+    if (d.aangemaakt === false) return;
+    $('#mOnderwerp').value=''; laadLijsten();
+  }
   catch (e) { $('#mFout').textContent = e.message; }
-  $('#mAi').disabled = false; $('#mAi').textContent = 'Maak';
+  $('#mAi').disabled = false; $('#mAi').textContent = 'Toon route';
 });
 
 /* ---------- vandaag herhalen: de eerlijke vergeetcurve ----------

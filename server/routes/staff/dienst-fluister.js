@@ -11,6 +11,8 @@
 module.exports = (fctx) => {
   const { app, accounts, supplierAuth, stuurLus } = fctx;
   const { fluisterZeg, fluisterVergeet, fluisterFocus, fluisterProfiel } = fctx.fluister;
+  const { isAiVrij } = require('../../lib/ai-vrij');
+  const { vrijeTaakKaart } = require('../../kern/stuur/handmatig');
   const metKompas = (antwoord) => {
     const stand = require('../../ai-stand').beschikbaarheid(fctx.anthropic);
     return Object.assign(antwoord, { aiBeschikbaar: stand.beschikbaar, modus: stand.modus,
@@ -56,7 +58,7 @@ app.post('/api/staff/fluister', supplierAuth, async (req, res) => {
      op (pakte=false), dan mag hij het alsnog echt doen; alles wat dit
      personeelslid zelf op de PDA kan, met dezelfde inlog. Zonder
      AI-sleutel verandert er niets. */
-  if (stuurLus && !r.pakte) {
+  if (stuurLus && !isAiVrij() && !r.pakte) {
     const lus = await stuurLus(req, {
       vraag: req.body.q,
       wereld: 'staff',
@@ -66,6 +68,12 @@ app.post('/api/staff/fluister', supplierAuth, async (req, res) => {
     });
     if (lus && lus.tekst) return res.json(metKompas({ antwoord: lus.tekst, gedaan: require('../../kern/stuur/taakbeeld').taakBeeld({ acties: lus.acties }).uitgevoerd.length > 0, stuur: lus.acties,
       goedkeuringen: lus.acties.filter(a => a.goedkeuring).map(a => a.goedkeuring), goedkeuringWereld: 'staff', staving: lus.staving }));
+  }
+  if (isAiVrij() && !r.pakte) {
+    const handmatig = vrijeTaakKaart({ vraag: req.body.q, wereld: 'staff' });
+    return res.json(metKompas({ ok: true, pakte: true, handmatig: true, ai: false,
+      antwoord: handmatig.tekst, werkkaart: handmatig.werkkaart, gedaan: false,
+      stuur: [], goedkeuringen: [], goedkeuringWereld: 'staff' }));
   }
   res.json(metKompas(r));
 });

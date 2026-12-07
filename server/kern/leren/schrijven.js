@@ -1,6 +1,8 @@
-/* Leren-schrijven: schrijfopdrachten per leeftijdsgroep en de vriendelijke
-   AI-feedback op een inzending. Krijgt de gedeelde context een keer bij het
-   opstarten vanuit kern/leren.js. */
+/* Leren-schrijven: schrijfopdrachten per leeftijdsgroep en tekstcontrole.
+   Krijgt de gedeelde context een keer bij het opstarten vanuit kern/leren.js. */
+'use strict';
+
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 module.exports = (ctx) => {
   const { db, save, crypto, codenaamVan, zijnVrienden, socialZoek, isGeblokkeerd, sociaalRate, sseToCustomer, anthropic, leeftijdInstr,
     rid, nu, schoon, L, schud, opruimen, seintje, norm } = ctx;
@@ -41,16 +43,16 @@ module.exports = (ctx) => {
     if (!sociaalRate(mij, 'leren-ai', 30, 3600000)) return { status: 429, error: 'Rustig aan; probeer het over een uurtje weer.' };
     const NAAM = { vrouw: 'Amber', man: 'Fayaz', nonbinair: 'Robin' };
     const naam = NAAM[buddy] || 'Amber';
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 450,
           system: 'Je heet ' + naam + ' en bent een warme schrijfcoach. Geef eerst een oprecht compliment over iets specifieks, daarna hooguit twee concrete tips. Herschrijf NOOIT de tekst; de schrijver blijft de schrijver. ' + (leeftijdInstr ? leeftijdInstr(groep) : ''),
           messages: [{ role: 'user', content: (opdracht ? 'De opdracht was: ' + schoon(opdracht, 200) + '\n\n' : '') + 'Mijn tekst:\n' + tekst }] });
         const uit = (r.content || []).map(b => b.text || '').join('').trim();
-        if (uit) return { status: 200, feedback: uit };
-      } catch (e) { /* val terug op de demofeedback */ }
+        if (uit) return { status: 200, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null, feedback: uit };
+      } catch (e) { /* val terug op de controlekaart */ }
     }
-    // demoterugval: een compliment plus eenvoudige, eerlijke tips uit de tekst zelf
+    // Controleerbare regels uit de tekst zelf, zonder nagespeelde buddy-stem.
     const zinnen = tekst.split(/[.!?]+/).map(z => z.trim()).filter(Boolean);
     const woorden = tekst.split(/\s+/).filter(Boolean);
     const tips = [];
@@ -58,9 +60,19 @@ module.exports = (ctx) => {
     if (/(^|[.!?]\s+)[a-z]/.test(tekst)) tips.push('Kijk nog even naar de hoofdletters aan het begin van je zinnen.');
     if ((tekst.match(/\ben\b/gi) || []).length > woorden.length / 12) tips.push('Je gebruikt vaak "en"; probeer eens een zin te beginnen met "daarna", "opeens" of "toen".');
     if (tips.length < 2) tips.push('Lees je tekst een keer hardop; waar je struikelt, kan een zin mooier.');
-    return { status: 200, demo: true, feedback: 'Wat goed dat je ' + woorden.length + ' woorden hebt geschreven, en je ' +
-      (zinnen.length > 4 ? 'bouwt je verhaal echt op in ' + zinnen.length + ' zinnen' : 'begin staat er al') + '. ' +
-      'Twee dingen om naar te kijken: ' + tips.slice(0, 2).join(' ') + ' - ' + naam };
+    const feedback = 'Handmatige schrijfkaart: ' + woorden.length + ' woorden en ' + zinnen.length +
+      (zinnen.length === 1 ? ' zin. ' : ' zinnen. ') + 'Controleer dit zelf: ' + tips.slice(0, 2).join(' ');
+    return {
+      status: 200, ai: false, modus: 'tekstregels', bron: 'tekstkenmerken-en-schrijfregels', handmatig: true, feedback,
+      werkkaart: werkkaart({
+        capability: 'leren.schrijven.controleren', titel: 'Schrijftekst zelf controleren',
+        beperking: 'De AI-vrije route geeft geen persoonlijke beoordeling of herschrijving.',
+        velden: [{ id: 'eigen-herziening', label: 'Eigen herziening', verplicht: true,
+          uitleg: 'Lees hardop en verbeter alleen wat u zelf wilt aanpassen.' }],
+        volgende: [{ type: 'editor', label: 'Pas uw eigen tekst aan', route: '/apps/foundation/schrijven.html' }],
+        tekst: feedback
+      })
+    };
   }
   function schrijfBewaar(mij, { opdracht, tekst, feedback }) {
     tekst = String(tekst || '').slice(0, 6000);

@@ -3,6 +3,8 @@
    NOOIT en geeft partijen geen juridisch advies; de rechter beslist altijd zelf.
    Afgesplitst uit rechtbank.js zodat elk deel klein blijft; krijgt het cockpit-
    beeld en de gedeelde helpers via de context. */
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
+
 module.exports = (ctx) => {
   const { anthropic, schoon, rbCockpit } = ctx;
 
@@ -13,7 +15,10 @@ module.exports = (ctx) => {
       c.beroepenWachtend + ' ongegronde bezwaren zonder beroep. Signalen: ' +
       (c.signalen.length ? c.signalen.slice(0, 5).map(s => s.tekst).join(' | ') : 'geen') + '.';
     const q = schoon(vraag, 400);
-    if (anthropic && q) {
+    /* De globale provider kan door een test of een oude opstarter nog gevuld
+       zijn. De strikte vlag wint altijd: deze route mag dan geen modelvraag
+       doen en ook geen tekst als een persoonlijke griffiersanalyse verkopen. */
+    if (anthropic && q && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 350,
@@ -24,9 +29,27 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = r.content && r.content[0] && r.content[0].text;
-        if (tekst) return { ok: true, antwoord: tekst };
+        if (tekst) return { ok: true, antwoord: tekst, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug */ }
     }
-    return { ok: true, demo: true, antwoord: 'Het beeld van vandaag: ' + beeld + ' Mijn advies: plan eerst de zaken die het langst wachten, en loop de rol van vandaag na met de bode. Oordelen doet de rechter zelf.' };
+    return {
+      ok: true,
+      ai: false,
+      modus: 'handmatig',
+      bron: 'rechtbankcockpit',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van de rechtbankcockpit: ' + beeld +
+        ' Werk de rol handmatig af: controleer de wachtende zaken, bevestig de zaalstatus met de bode en leg iedere inhoudelijke beoordeling aan de rechter voor.',
+      werkkaart: werkkaart({
+        capability: 'overheid.rechtbank.voorbereiden',
+        titel: 'Zittingsrol handmatig voorbereiden',
+        beperking: 'De AI-vrije werkmodus maakt geen juridische analyse, prioritering of oordeel.',
+        velden: [
+          { id: 'rol', label: 'Zittingsrol gecontroleerd', verplicht: true, uitleg: 'Controleer datum, zaal en status per zaak.' },
+          { id: 'bode', label: 'Bode-status', verplicht: true, uitleg: 'Bevestig welke zalen gereed zijn.' }
+        ],
+        volgende: [{ type: 'route', label: 'Open de zittingsrol', route: '/apps/rechtbank.html' }]
+      })
+    };
   };
 };

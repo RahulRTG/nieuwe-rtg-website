@@ -1,7 +1,9 @@
 /* Leren-overhoren, deel "lijsten" (kern/leren): de woordenlijsten - maken,
-   ophalen, wissen, de beste score bijhouden en een lijst door de AI laten maken
-   (met nette demo-setjes als er geen sleutel is). Verbatim afgesplitst uit
-   overhoren.js. */
+   ophalen, wissen, de beste score bijhouden en vaste leslijsten kiezen.
+   Verbatim afgesplitst uit overhoren.js. */
+'use strict';
+
+const { isAiVrij, werkkaart } = require('../../../lib/ai-vrij');
 module.exports = (ctx) => {
   const { save, sociaalRate, anthropic, leeftijdInstr, rid, nu, schoon, L } = ctx;
 
@@ -38,8 +40,8 @@ module.exports = (ctx) => {
     return { status: 200, ok: true, beste: l.beste };
   }
 
-  /* De AI maakt een lijst over een onderwerp; zonder sleutel valt hij terug op
-     nette kant-en-klare setjes, zodat de knop in de demo gewoon werkt. */
+  /* Een model kan een lijst maken; de modelvrije route kiest alleen een
+     herkenbare, gecontroleerde vaste leslijst en raadt nooit een onderwerp. */
   const DEMO_LIJSTEN = [
     { test: /hoofdstad|europ/i, naam: 'Hoofdsteden van Europa', paren: [
       { v: 'Nederland', a: 'Amsterdam' }, { v: 'Belgie', a: 'Brussel' }, { v: 'Frankrijk', a: 'Parijs' }, { v: 'Duitsland', a: 'Berlijn' },
@@ -64,7 +66,7 @@ module.exports = (ctx) => {
     onderwerp = schoon(onderwerp, 80);
     if (!onderwerp) return { status: 400, error: 'Zeg waarover de lijst moet gaan.' };
     if (!sociaalRate(mij, 'leren-ai', 30, 3600000)) return { status: 429, error: 'Rustig aan; probeer het over een uurtje weer.' };
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 900,
           system: 'Je maakt overhoorlijsten voor leerlingen. Feitelijk juist, korte antwoorden (een woord of getal waar het kan). ' + (leeftijdInstr ? leeftijdInstr(groep) : ''),
@@ -74,13 +76,40 @@ module.exports = (ctx) => {
         if (m) {
           const j = JSON.parse(m[0]);
           const uit = lijstMaak(mij, { naam: j.naam || onderwerp, paren: j.paren });
-          if (uit.ok) return uit;
+          if (uit.ok) return Object.assign(uit, {
+            ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null, aangemaakt: true
+          });
         }
-      } catch (e) { /* val terug op het demosetje */ }
+      } catch (e) { /* val terug op een vaste lijst of de handmatige route */ }
     }
-    const kk = DEMO_LIJSTEN.find(k => k.test.test(onderwerp)) || DEMO_LIJSTEN[0];
+    const kk = DEMO_LIJSTEN.find(k => k.test.test(onderwerp));
+    if (!kk) {
+      const antwoord = 'Handmatige lijstkaart: er is geen passende gecontroleerde vaste lijst. Vul zelf een naam en minimaal twee vraag-antwoordparen in.';
+      return {
+        status: 200, ok: true, aangemaakt: false, ai: false, modus: 'handmatig', bron: 'handmatige-lijstkaart', handmatig: true, antwoord,
+        werkkaart: werkkaart({
+          capability: 'leren.overhoren.lijst.opstellen', titel: 'Eigen overhoorlijst maken',
+          beperking: 'De AI-vrije route verzint of bewaart geen lijst voor een onbekend onderwerp.',
+          velden: [
+            { id: 'naam', label: 'Naam van de lijst', verplicht: true, uitleg: 'Kies zelf een herkenbare titel.' },
+            { id: 'paren', label: 'Vraag-antwoordparen', verplicht: true, uitleg: 'Vul ten minste twee gecontroleerde paren in.' }
+          ],
+          volgende: [{ type: 'editor', label: 'Maak de lijst handmatig', route: '/apps/foundation/overhoren.html' }],
+          tekst: antwoord
+        })
+      };
+    }
     const uit = lijstMaak(mij, { naam: kk.naam, paren: kk.paren });
-    return uit.ok ? Object.assign(uit, { demo: true }) : uit;
+    return uit.ok ? Object.assign(uit, {
+      ai: false, modus: 'vaste-lijst', bron: 'gecontroleerde-vaste-lijst', handmatig: true, aangemaakt: true,
+      werkkaart: werkkaart({
+        capability: 'leren.overhoren.vaste-lijst', titel: 'Gecontroleerde vaste lijst',
+        beperking: 'Deze vaste leslijst is geen persoonlijk modelantwoord.',
+        velden: [],
+        volgende: [{ type: 'lijst', label: 'Open en controleer de lijst', route: '/apps/foundation/overhoren.html' }],
+        tekst: 'Een gecontroleerde vaste lijst is toegevoegd. Controleer de inhoud voordat u ermee oefent.'
+      })
+    }) : uit;
   }
 
   return { lijstenVan, lijstMaak, lijstHaal, lijstWeg, overhoorKlaar, lijstAi };

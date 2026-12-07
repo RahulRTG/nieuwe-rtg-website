@@ -13,6 +13,10 @@
     }).join('');
     log.scrollTop = log.scrollHeight;
   }
+  function handmatigeTekst(d) {
+    var k = d && d.werkkaart, stappen = k && Array.isArray(k.volgende) ? k.volgende.map(function (v) { return v && v.label; }).filter(Boolean) : [];
+    return ['Handmatige route: ' + ((k && k.titel) || 'zelf verder'), k && k.beperking, d && d.text].concat(stappen).filter(Boolean).join(' ');
+  }
 
   async function stuur() {
     var inEl = document.getElementById('bijlesIn');
@@ -27,7 +31,7 @@
     try {
       var d = await api('/api/bijles/vraag', { tekst: t });
       var w = log.querySelector('[data-wacht]');
-      if (w) { w.removeAttribute('data-wacht'); w.textContent = d.text; }
+      if (w) { w.removeAttribute('data-wacht'); if (d && d.handmatig) { w.className = 'beurt handmatig'; w.setAttribute('data-ai-modus', 'handmatig'); w.textContent = handmatigeTekst(d); } else w.textContent = d.text; }
       log.scrollTop = log.scrollHeight;
     } catch (e) {
       var w2 = log.querySelector('[data-wacht]');

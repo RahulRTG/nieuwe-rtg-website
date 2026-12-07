@@ -7,9 +7,10 @@
    De opslag is per eigenaar-sleutel: 'sup:<code>' voor een leverancier,
    'lid:<key>' voor een lid en 'gezin:<code>' voor een RTFoundation-gezin. maakAgenda(state) volgt het vaste kern-patroon. */
 
-const DAGEN = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
 const { afspraakVoorBron } = require('./agenda-idempotentie');
 const tijdzone = require('./tijdzone');
+const { datumUit, tijdUit, titelUit } = require('./agenda-taal');
+const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
 
 function maakAgenda({ db, save, bijeen, inBundel, crypto, anthropic, schoon }) {
   /* De agenda van een lid is werk van een lid: bevestigd is vastgelegd. Zie
@@ -79,60 +80,35 @@ function maakAgenda({ db, save, bijeen, inBundel, crypto, anthropic, schoon }) {
     return mis || { ok: true };
   }
 
-  /* ---- de natuurlijke-taal-parser (werkt zonder Claude) ---- */
-  function datumUit(q) {
-    const vandaag = tijdzone.datumIn(); // "morgen" is morgen bij het lid, niet in de container
-    const plus = n => tijdzone.plusDagen(vandaag, n);
-    if (/\bvandaag\b/.test(q)) return plus(0);
-    if (/\bovermorgen\b/.test(q)) return plus(2);
-    if (/\bmorgen\b/.test(q)) return plus(1);
-    // weekdag -> eerstvolgende
-    for (let d = 0; d < 7; d++) if (new RegExp('\\b' + DAGEN[d] + '\\b').test(q)) {
-      let add = (d - tijdzone.weekdagVan(vandaag) + 7) % 7; if (add === 0) add = 7; return plus(add);
-    }
-    // DD-MM of DD/MM (dit jaar, of volgend jaar als het al voorbij is)
-    const m = q.match(/\b(\d{1,2})[-/](\d{1,2})(?:[-/](\d{2,4}))?\b/);
-    if (m) {
-      const dag = +m[1], maand = +m[2];
-      let jaar = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : Number(vandaag.slice(0, 4));
-      if (dag >= 1 && dag <= 31 && maand >= 1 && maand <= 12) {
-        let ds = jaar + '-' + String(maand).padStart(2, '0') + '-' + String(dag).padStart(2, '0');
-        if (!m[3] && ds < vandaag) ds = (jaar + 1) + '-' + String(maand).padStart(2, '0') + '-' + String(dag).padStart(2, '0');
-        return ds;
-      }
-    }
-    return null;
-  }
-  function tijdUit(q) {
-    let m = q.match(/\bom\s+(\d{1,2})[:.u](\d{2})/) || q.match(/\b(\d{1,2}):(\d{2})\b/);
-    if (m) return String(Math.min(23, +m[1])).padStart(2, '0') + ':' + m[2];
-    m = q.match(/\bom\s+(\d{1,2})\s*(?:u|uur)\b/);
-    if (m) return String(Math.min(23, +m[1])).padStart(2, '0') + ':00';
-    return null;
-  }
-  function titelUit(q) {
-    // haal het onderwerp: na "over"/"voor" is meestal de kern; anders de zin ontdaan
-    // van datum-/tijdwoorden.
-    let m = q.match(/\b(?:over|voor|met|:)\s+(.{2,80})$/i);
-    let titel = m ? m[1] : q;
-    titel = titel
-      .replace(/\b(vandaag|morgen|overmorgen|zondag|maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag)\b/gi, '')
-      .replace(/\bom\s+\d{1,2}([:.u]\d{2})?\s*(?:uur|u)?\b/gi, '')
-      .replace(/\b\d{1,2}[:.]\d{2}\b/g, '')
-      .replace(/\b\d{1,2}[-/]\d{1,2}([-/]\d{2,4})?\b/g, '')
-      .replace(/\b(zet|plan|voeg|maak|herinner|me|aan|toe|een|de|het|afspraak|op|agenda|in)\b/gi, ' ')
-      .replace(/\s+/g, ' ').trim();
-    return titel || 'Afspraak';
-  }
-
   async function aiVoegToe(ownerKey, opdracht, aiAan) {
     opdracht = scho(opdracht, 300);
     if (!opdracht) return { antwoord: 'Vertel welke afspraak ik moet inplannen.' };
+    const handmatig = () => {
+      const antwoord = 'Ik kan zonder model geen betrouwbare datum uit deze vrije opdracht halen. ' +
+        'Kies datum en tijd zelf in de agenda, of formuleer bijvoorbeeld: "vergadering morgen om 15u".';
+      return {
+        antwoord, gedaan: false, ai: false, modus: 'handmatig', handmatig: true,
+        bron: 'handmatige-invoer',
+        werkkaart: werkkaart({
+          capability: 'agenda.plannen',
+          titel: 'Afspraak handmatig afronden',
+          beperking: 'De vrije opdracht is zonder model niet betrouwbaar naar een datum om te zetten.',
+          velden: [
+            { id: 'titel', label: 'Afspraak', verplicht: true, uitleg: 'Wat wilt u plannen?' },
+            { id: 'datum', label: 'Datum', verplicht: true, uitleg: 'Kies de datum zelf.' },
+            { id: 'tijd', label: 'Tijd', verplicht: false, uitleg: 'Vul een tijd in als die bekend is.' }
+          ],
+          volgende: [{ type: 'form', label: 'Vul de afspraak handmatig in', route: null }],
+          tekst: antwoord
+        })
+      };
+    };
     const q = opdracht.toLowerCase();
     // Eerst de controleerbare parser. Een herkenbare afspraak hoeft het apparaat
     // niet te verlaten, ook niet wanneer er toevallig een model beschikbaar is.
     let titel = titelUit(opdracht), datum = datumUit(q), tijd = tijdUit(q);
-    if (!datum && aiAan && anthropic) {
+    let modelGebruikt = false;
+    if (!datum && aiAan && anthropic && !isAiVrij()) {
       try {
         const sys = 'Je zet een afspraak om in JSON. Antwoord ALLEEN met een JSON-object {"titel":"...","datum":"YYYY-MM-DD","tijd":"HH:MM of null"}. Vandaag is ' + vandaagStr() + '. Reken relatieve dagen (morgen, volgende week) uit naar een datum.';
         const r = await anthropic.messages.create({ model: 'claude-haiku-4-5', max_tokens: 200, system: sys, messages: [{ role: 'user', content: opdracht }] });
@@ -141,16 +117,17 @@ function maakAgenda({ db, save, bijeen, inBundel, crypto, anthropic, schoon }) {
         if (jm) {
           const o = JSON.parse(jm[0]);
           if (scho(o.titel, 120)) titel = scho(o.titel, 120);
-          if (geldigeDatum(o.datum)) datum = o.datum;
+          if (geldigeDatum(o.datum)) { datum = o.datum; modelGebruikt = true; }
           if (!tijd && geldigeTijd(o.tijd)) tijd = o.tijd;
         }
       } catch (e) { /* val terug op de parser */ }
     }
-    if (!datum) return { antwoord: 'Ik kon geen datum vinden. Probeer bijv. "vergadering morgen om 15u" of "levering 20-08".' };
+    if (!datum) return handmatig();
     const r = await voegToe(ownerKey, { titel, datum, tijd });
     if (r.error) return { antwoord: r.error };
     return { antwoord: 'Ingepland: ' + titel + ' op ' + datum + (tijd ? ' om ' + tijd : '') + '.',
-      gedaan: true, item: r.item, bron: datumUit(q) ? 'lokale-parser' : 'model' };
+      gedaan: true, item: r.item, ai: modelGebruikt, modus: modelGebruikt ? 'model' : 'regels',
+      handmatig: false, werkkaart: null, bron: modelGebruikt ? 'model' : 'lokale-parser' };
   }
 
   return { lijst, telling, voegToe, wijzig, verwijder, aiVoegToe };

@@ -21,6 +21,7 @@ module.exports = (kern) => {
      wonen en dit bestand er geen tweede versie van begint. */
   const { euroTekst } = require('../kern/geldgraaf/hulp');
   const { tekst } = require('../ai-kort');
+  const { isAiVrij } = require('../lib/ai-vrij');
 
   /* Leden schrijven bedragen in euro's ("kan ik nog 250 uitgeven?"); intern is
      alles centen. De vertaling gebeurt hier een keer, aan de rand. Getallen
@@ -111,7 +112,7 @@ module.exports = (kern) => {
       try { buffer = kern.geldbeleid.regels(kern.codenaamVan(key)).find(r => r.aan && r.soort === 'minimumbuffer') || null; }
       catch (e) { if (!beeld.stil.includes('beleid')) beeld.stil.push('beleid'); }
       const gegevens = bronregels(beeld, buffer);
-      if (anthropic && vraag) {
+      if (anthropic && vraag && !isAiVrij()) {
         const uit = await tekst(anthropic,
           require('../kern/rahul').rahulLeadVoor(key) +
           'u bent de financiele rechterhand binnen RTG Geld. U legt uit, rekent voor en wijst op het beleid dat ' +
@@ -120,11 +121,13 @@ module.exports = (kern) => {
           'Lifestyle of Business Pass; u bevestigt nooit dat een betaling of boeking daadwerkelijk verwerkt is en ' +
           'u voert er geen uit; u geeft geen beleggings-, krediet- of verzekeringsadvies. Context (prive): ' +
           contextVan(beeld, buffer), vraag, { max: 300 });
-        if (uit) return res.json({ ok: true, antwoord: uit, gegevens });
+        if (uit) return res.json({ ok: true, ai: true, modus: 'model', handmatig: false,
+          bron: 'model', antwoord: uit, gegevens });
       }
       /* Zonder sleutel (of als geen aanbieder antwoordde: tekst() geeft dan
          null, nooit een verzonnen tekst) het rekenende antwoord. */
-      res.json({ ok: true, demo: true, antwoord: rekenAntwoord(vraag, beeld, buffer), gegevens });
+      res.json({ ok: true, ai: false, modus: 'regels', handmatig: false,
+        bron: 'geldgraaf-regels', antwoord: rekenAntwoord(vraag, beeld, buffer), gegevens });
     } catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 };

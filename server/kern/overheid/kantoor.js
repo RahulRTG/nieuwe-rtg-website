@@ -1,3 +1,5 @@
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
+
 /* Overheid-domein "kantoor": het Belastingkantoor -- de meest luxe, uitgebreide
    en slimme werkplek van de Belastingdienst. De inspecteurscockpit ziet alles in
    een oogopslag (ontvangen, te ontvangen, teruggaven, toeslagen, btw-beeld), de
@@ -115,7 +117,9 @@ module.exports = (ctx) => {
       '. Toeslagen: ' + c.toeslagenLopend + ' lopend (€ ' + c.toeslagenPerMaand + '/mnd). Btw dit jaar € ' + c.btwDitJaar + ' over € ' + c.grondslagDitJaar + ' omzet (grondslag), ' + c.ondernemingen + ' ondernemingen in het register. ' +
       'Signalen: ' + (c.signalen.length ? c.signalen.slice(0, 5).map(s => s.soort + ': ' + s.tekst).join(' | ') : 'geen') + '.';
     const q = schoon(vraag, 400);
-    if (anthropic && q) {
+    /* Ook een al gevulde provider is in de strikte stand geen toestemming voor
+       inference. De vaste route is een controlekaart, geen nagebootste chef. */
+    if (anthropic && q && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 350,
@@ -125,10 +129,28 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = r.content && r.content[0] && r.content[0].text;
-        if (tekst) return { ok: true, antwoord: tekst };
+        if (tekst) return { ok: true, antwoord: tekst, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug */ }
     }
-    return { ok: true, demo: true, antwoord: 'Het beeld van vandaag: ' + beeld + ' Mijn advies: pak eerst de invorderingssignalen op (herinnering sturen kost niets), en kijk daarna naar de controle-signalen. Beslissen doet u zelf.' };
+    return {
+      ok: true,
+      ai: false,
+      modus: 'handmatig',
+      bron: 'inspecteurscockpit',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van de inspecteurscockpit: ' + beeld +
+        ' Open de invorderings- en controlesignalen, controleer ieder dossier en laat een inspecteur ieder vervolg besluitmatig vastleggen.',
+      werkkaart: werkkaart({
+        capability: 'overheid.belastingkantoor.controleren',
+        titel: 'Signalen handmatig beoordelen',
+        beperking: 'De AI-vrije werkmodus doet geen fiscale duiding of besluitvoorstel.',
+        velden: [
+          { id: 'signaal', label: 'Signaal en dossier gecontroleerd', verplicht: true, uitleg: 'Vergelijk het cockpit-signaal met het dossier.' },
+          { id: 'vervolg', label: 'Menselijk vervolg vastgelegd', verplicht: true, uitleg: 'Leg vast wie het vervolg beoordeelt.' }
+        ],
+        volgende: [{ type: 'route', label: 'Open het Belastingkantoor', route: '/apps/belastingkantoor.html' }]
+      })
+    };
   }
 
   return Object.assign({ bdCockpit, bdAanslagen, bdBtwBeeld: btwBeeld, bdAI }, deelInvordering);

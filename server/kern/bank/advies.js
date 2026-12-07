@@ -4,6 +4,8 @@
    krediet (dat besluit een mens). Met een echte sleutel praat Rahul; zonder sleutel
    geeft dezelfde motor een vaste, regel-gebaseerde analyse (demo). Krijgt de gedeelde
    ctx van kern/bank/index.js (met anthropic). */
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
+
 module.exports = (ctx) => {
   const { anthropic, rekeningen, saldoVan, bankregie } = ctx;
   const euro = c => '€ ' + (Math.round(c) / 100).toFixed(2);
@@ -39,7 +41,9 @@ module.exports = (ctx) => {
       ? 'Betaalgeld ' + euro(b.betaal) + ', spaargeld ' + euro(b.spaar) + (b.rood > 0 ? ', rood ' + euro(b.rood) : '') + '.'
       : 'Nog geen rekeningen.';
     const q = String(vraag || '').trim().slice(0, 500);
-    if (anthropic && q) {
+    /* Ook een provider die vóór RTG_AI_UIT is gemaakt mag hier geen omweg
+       bieden: de strikte stand wint altijd van de aanwezige client. */
+    if (anthropic && q && !isAiVrij()) {
       try {
         const context = 'De codenaam van het lid is ' + b.c + '. ' + samenvatting +
           ' Spaarrente ' + (b.renteBp / 100) + '% per jaar. Adviseer, maar beloof nooit een rekening of krediet; dat besluit een mens.';
@@ -48,10 +52,32 @@ module.exports = (ctx) => {
           system: require('../rahul').RAHUL_LEAD + 'je bent de AI-bankier van RTG Bank. Antwoord kort, concreet en eerlijk over geld, in de taal van de vraag. Context: ' + context,
           messages: [{ role: 'user', content: q }]
         });
-        return { ok: true, antwoord: res.content[0].text, samenvatting, tips: regels };
+        return { ok: true, antwoord: res.content[0].text, samenvatting, tips: regels,
+          ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug op de eigen regels */ }
     }
-    return { ok: true, antwoord: samenvatting + ' ' + regels.join(' '), samenvatting, tips: regels };
+    return {
+      ok: true,
+      ai: false,
+      modus: 'regels',
+      bron: 'rekeningstanden-en-spaarregels',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van uw zichtbare rekeningstanden: ' + samenvatting +
+        ' Controleer ieder signaal en kies daarna zelf een rekening- of spaarhandeling; RTG doet geen persoonlijk financieel advies zonder model.',
+      samenvatting,
+      tips: regels,
+      werkkaart: werkkaart({
+        capability: 'bank.rekeningen.controleren',
+        titel: 'Rekeningstanden handmatig controleren',
+        beperking: 'De AI-vrije werkmodus maakt geen persoonlijk financieel advies en voert geen bankhandeling uit.',
+        velden: [
+          { id: 'signaal', label: 'Te controleren regel', verplicht: true, uitleg: 'Kies een zichtbaar saldo- of spaarsignaal.' },
+          { id: 'keuze', label: 'Eigen vervolgstap', verplicht: true, uitleg: 'Bepaal zelf of u niets doet, spaart of een rekening aanvult.' }
+        ],
+        volgende: [{ type: 'editor', label: 'Open mijn rekeningen', route: '/apps/bank.html' }],
+        tekst: 'De vaste regels tonen alleen zichtbare standen; u neemt zelf elk financieel besluit.'
+      })
+    };
   }
 
   return { bankAdvies: advies };

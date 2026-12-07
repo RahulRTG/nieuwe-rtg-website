@@ -36,6 +36,7 @@
 const fs = require('fs');
 const path = require('path');
 const { stuurBestand } = require('../web/bestanden');
+const { isAiVrij, reden: aiVrijReden } = require('../lib/ai-vrij');
 
 const CEL_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'none'; " +
   "img-src 'none'; style-src 'none'; font-src 'none'; media-src 'none'; worker-src blob:; " +
@@ -81,6 +82,13 @@ module.exports = (kern) => {
   /* Geen manifest is een eersteklas uitslag en geen leeg manifest: dan zegt
      de server dat er op deze omgeving niets is uitgerold, en waarom. */
   app.get('/toestel/manifest.json', (req, res) => {
+    /* Een ondertekend manifest maakt een model nog niet veilig in een
+       AI-vrije installatie: de afspraak is dat er dan helemaal geen
+       modelinference plaatsvindt. De rekencel zelf blijft bestaan voor een
+       eventueel expliciet niet-model WASM-contract, maar krijgt via deze deur
+       geen modelartefacten meer. */
+    if (isAiVrij()) return res.status(409).json({ artefacten: [], modus: 'ai-vrij',
+      reden: aiVrijReden('Toestelmodellen') });
     const fp = path.join(map(), 'manifest.json');
     let tekst;
     try { tekst = fs.readFileSync(fp, 'utf8'); } catch (e) {
@@ -96,6 +104,8 @@ module.exports = (kern) => {
   });
 
   app.get('/toestel/artefact/:sha', (req, res, next) => {
+    if (isAiVrij()) return res.status(409).json({ artefacten: [], modus: 'ai-vrij',
+      reden: aiVrijReden('Toestelmodellen') });
     const sha = String(req.params.sha || '');
     if (!/^[0-9a-f]{64}$/.test(sha)) return res.status(400).json({ error: 'Een artefact heet naar zijn sha256 (64 hex-tekens).' });
     const fp = path.join(map(), 'artefacten', sha);

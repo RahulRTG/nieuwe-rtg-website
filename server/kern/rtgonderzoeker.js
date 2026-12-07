@@ -9,7 +9,10 @@
    in de code: de Onderzoeker LEEST alleen en ADVISEERT alleen; hij verandert
    nooit iets in het systeem en de mens beslist wat er met een rapport
    gebeurt. Met een lokale of externe modelprovider ontstaat vrije analyse; zonder model
-   een nette demo-analyse op dezelfde echte cijfers. */
+   blijven de bronstappen beschikbaar en formuleert een mens de conclusie. */
+
+const { isAiVrij } = require('../lib/ai-vrij');
+const { handmatigeAnalyse } = require('./rtgonderzoeker-handmatig');
 
 const BOUWPLAN = [
   'het leesgeheugen: de meelees-kennis van de RTG AI als leerstof ingeladen',
@@ -96,12 +99,8 @@ module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
       } }
   };
 
-  function demoAnalyse(vraag, bevindingen) {
-    return 'Op uw vraag "' + vraag + '" leggen de bronnen dit beeld neer: ' + bevindingen.join(' ') +
-      ' Mijn lezing: het platform draait stabiel en de cijfers zijn consistent met elkaar; de grootste kans zit waar de drukte zit.';
-  }
   async function aiAnalyse(vraag, bevindingen) {
-    if (!anthropic) return demoAnalyse(vraag, bevindingen);
+    if (isAiVrij() || !anthropic) return handmatigeAnalyse(vraag, bevindingen);
     try {
       const r = await anthropic.messages.create({
         model: 'claude-sonnet-5', max_tokens: 400,
@@ -109,8 +108,9 @@ module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
         messages: [{ role: 'user', content: 'Onderzoeksvraag: ' + vraag + '\nBevindingen:\n- ' + bevindingen.join('\n- ') }]
       });
       const t = (r.content || []).filter(c => c.type === 'text').map(c => c.text).join(' ').trim();
-      return t || demoAnalyse(vraag, bevindingen);
-    } catch (e) { return demoAnalyse(vraag, bevindingen); }
+      if (t) return { tekst: t, ai: true, modus: 'model', bron: 'model', werkkaart: null };
+    } catch (e) { /* Een modelstoring wordt evenmin als analyse nagebootst. */ }
+    return handmatigeAnalyse(vraag, bevindingen);
   }
 
   /* ---- het agentische onderzoek: plan -> stappen -> rapport ---- */
@@ -140,14 +140,18 @@ module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
       stap('bron', 'Verzameld uit ' + BRONNEN[k].label + ': ' + uit.tekst);
     }
 
-    // stap: de analyse (Claude of de demo-motor, altijd op de echte cijfers)
-    const analyse = await aiAnalyse(vraag, bevindingen);
+    // Stap: vrije analyse met model, anders een zichtbare handmatige werkkaart.
+    // De bronstappen erboven blijven in beide gevallen het bewijs.
+    const analyseUit = await aiAnalyse(vraag, bevindingen);
+    const analyse = analyseUit.tekst;
     stap('analyse', analyse);
     stap('rapport', 'Rapport opgemaakt. Dit is een advies: wat ermee gebeurt, beslist het kantoor.');
 
     const rapport = {
       id: 'o' + crypto.randomBytes(4).toString('hex'),
       vraag, gestart: Date.now(), stappen, bevindingen, analyse,
+      ai: analyseUit.ai, modus: analyseUit.modus, bron: analyseUit.bron,
+      werkkaart: analyseUit.werkkaart,
       advies: 'De Onderzoeker adviseert; de mens beslist.'
     };
     s.rapporten.unshift(rapport);

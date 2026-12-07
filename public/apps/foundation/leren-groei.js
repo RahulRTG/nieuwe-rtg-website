@@ -38,7 +38,7 @@
   function hulp(e){
     e.preventDefault();var tekst=el('lgVraag').value.trim(),knop=e.currentTarget.querySelector('[type="submit"]');if(!tekst)return;
     var vraag=(staat.onderwerp?'Onderwerp: '+staat.onderwerp+'. ':'')+tekst;staat.beurten.push({rol:'user',tekst:tekst});w.RTGFoundationLerenBeeld.gesprek(staat.beurten,true);knop.disabled=true;
-    leer('/api/rtf/leerling/bijles/vraag',{tekst:vraag}).then(function(x){staat.beurten.push({rol:'rahul',tekst:x.text});el('lgVraag').value='';w.RTGFoundationLerenBeeld.gesprek(staat.beurten,false)},function(x){staat.beurten.push({rol:'rahul',tekst:x.message});w.RTGFoundationLerenBeeld.gesprek(staat.beurten,false)}).finally(function(){knop.disabled=false})
+    leer('/api/rtf/leerling/bijles/vraag',{tekst:vraag}).then(function(x){var k=x&&x.werkkaart,stappen=k&&Array.isArray(k.volgende)?k.volgende.map(function(v){return v&&v.label}).filter(Boolean):[];staat.beurten.push({rol:x&&x.handmatig?'handmatig':'rahul',tekst:x&&x.handmatig?['Handmatige route: '+((k&&k.titel)||'zelf verder'),k&&k.beperking,x&&x.text].concat(stappen).filter(Boolean).join(' '):x.text});el('lgVraag').value='';w.RTGFoundationLerenBeeld.gesprek(staat.beurten,false)},function(x){staat.beurten.push({rol:'rahul',tekst:x.message});w.RTGFoundationLerenBeeld.gesprek(staat.beurten,false)}).finally(function(){knop.disabled=false})
   }
   function start(){
     if(!w.Sessie||!w.Sessie.eisProfiel||!w.Sessie.eisProfiel())return;

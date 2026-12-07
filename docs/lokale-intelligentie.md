@@ -7,7 +7,8 @@ provider stuurt voor werk dat de applicatie zelf kan doen.
 
 ## Zonder model
 
-Deze taken blijven in gewone, testbare code en werken offline:
+Deze taken gebruiken gewone, testbare code zonder model. Serverfuncties hebben
+nog steeds verbinding met de RTG-server nodig:
 
 | Taak | Lokale uitvoering |
 |---|---|
@@ -26,6 +27,165 @@ Deze taken blijven in gewone, testbare code en werken offline:
 De gedeelde primitieve laag staat in `server/lib/lokale-taal.js`. Herkomst staat
 in metadata (`bron: lokale-taal` of `lokale-regels`) en wordt niet als technische
 rommel in de menselijke tekst geplakt.
+
+## Strikte AI-vrije werkmodus
+
+`RTG_AI_UIT=1` is de harde productstand voor een huis dat geheel zonder
+modelinference moet kunnen werken. Hij blokkeert externe en lokale providers,
+toestelmodellen, browser-spraakherkenning en browser-spraaksynthese, ook wanneer daarvoor configuratie
+aanwezig is. Vaste, controleerbare regelroutes blijven werken. Een onbekende
+vrije opdracht wordt niet geraden en voert niets uit: de gebruiker krijgt een
+handmatige werkkaart met de volgende veilige stap.
+
+Getypte invoer blijft beschikbaar wanneer browser-spraak is uitgezet. Zo blijft
+de route bruikbaar zonder een browser- of spraakmodel als voorwaarde te maken.
+Voor automatische ondertiteling verschijnt in deze stand een handmatige
+tijdregelkaart in plaats van een 5xx: de maker kan zelf cues schrijven of
+verklaren dat een video geen gesproken tekst heeft. De video en de rest van de
+publicatieroute blijven daarbij gewoon bruikbaar.
+`npm run ai:vrij:werkt` is de herhaalbare kwalificatie van deze stand: die wist
+modelconfiguratie voor de proef, zet de harde schakelaars aan en blokkeert
+niet-lokaal netwerkverkeer tijdens de test.
+
+De kwalificatie controleert representatieve taken en de centrale modelgrens.
+Zij bewijst geen volledige gelijkwaardigheid van iedere rol, taal en
+toegankelijkheidsvariant. Vrije vertaling, beeldduiding en open gesprekken
+worden zonder model handmatig afgehandeld. De netwerkblokkade is een
+testvoorziening; de productstand sluit de modelproviders en toestelfuncties.
+
+### Appbrede diagnose, geen voltooiingsclaim
+
+`npm run modelvrij:breedte` inventariseert alle statische appschermen, de
+bestaande appcatalogus en kandidaatbestanden met model-, spraak-, toestel- of
+handmatige uitwegen. Onbekende schermen blijven meetellen, ook zonder eigenaar
+of doelgroep. De scan is lexicaal: indirecte aanroepen en dynamische apps vragen
+afzonderlijk onderzoek. Een ontbrekende treffer is geen bewijs van modelvrijheid.
+
+`npm run modelvrij:breedte -- --browser` draait daarnaast de bestaande
+APPWERKT-browsermeter met de harde AI-uitstand en het testnetwerkslot. De
+diagnose staat in `.release/modelvrij-breedte.json`; het bestaande
+`APPWERKT.json` wordt niet overschreven. Deze proef meet alleen bereikbaarheid
+en bediening. Muterende klikken kunnen testantwoorden krijgen:
+dat bewijst geen opgeslagen resultaat. De overige zes bewijssoorten blijven
+expliciet niet getest; oude groene bewijzen worden niet overgenomen.
+
+Volledige gelijkwaardigheid blijft niet bewezen totdat iedere relevante taak
+en bevoegde rol haar echte eindresultaat, opslag, rechten en herstel heeft
+doorlopen. Een handmatige werkkaart of bereikbare knop is daarvoor onvoldoende.
+De diagnose is geen tweede voltooiingsregister naast APPWERKT.
+
+De vier open bedieningsbevindingen hebben daarnaast een gerichte proef:
+`npm run modelvrij:bediening`. Die bedient Bestellen (inclusief de verplichte
+ondertekening, bezorgen en annuleren), Magnaat (oefening naar echte missie),
+het RTDocs-kaartenbord (verplaatsen, ordenen, heropenen en verwijderen) en
+Website (bewaren, heropenen, publiceren en offline). Bestellen loopt op
+telefoon- en desktopbreedte. De bestaande, bredere Office-regressie draait
+mee: alle zes documentsoorten, favorieten, verwijderen, een geweigerde
+verwijdering, gedeelde rechten en een vertraagd oud lijstantwoord. De laatste
+proef heeft een begrensde wacht op het onderschepte antwoord en geeft dat
+antwoord ook bij een mislukte controle vrij. De browser
+gebruikt echte lokale routes en opslag, geen gesimuleerde mutatieantwoorden.
+Dit is een gerichte regressie, geen nieuwe volledige APPWERKT-meting.
+De proef vond bij Bestellen een echte overlap: de desktoplaag verwijderde de
+eigen onderruimte van het scherm, waardoor de Home-knop over Bezorgen viel.
+De desktop- en telefoonopmaak laten die lokale ruimte nu intact. De toets
+controleert de vrije klikpositie en bestelt werkelijk, zonder geforceerde klik.
+
+`npm run modelvrij:taken` voert de bestaande 114 voltooiscenario's uit onder
+dezelfde harde AI-uitstand en het netwerkslot. Eén scenario kan met bijvoorbeeld
+`npm run modelvrij:taken -- --alleen=bestellen`. Dit commando overschrijft geen
+register. Een beschikbaar commando is geen geslaagde meetronde; ook een
+geslaagd scenario bewijst alleen zijn eigen taken, invoer en actoren.
+
+Op 7 december 2026 zijn alle 114 bestaande scenario's in deze stand uitgevoerd:
+110 API-scenario's en vier browserscenario's. Alle 342 deelbewijzen voor
+voltooibaar, persistent en herstelbaar sluiten binnen hun eigen contract.
+Daarbij horen ook vluchtige taken: een afgesloten videogesprek hoort juist
+niet na herladen terug te keren. Dit is geen belofte dat elk gegeven wordt
+bewaard. De antwoord-/schermcontroles voor menselijk sluiten eveneens; die
+vervangen geen beoordeling door echte gebruikers.
+
+Na aangescherpte herhalingen van Balans, Kwesties, Verificatie en Videobellen
+sluiten 111 expliciete bevoegdheidsproeven. Balans en Verificatie hadden al
+een uitgevoerde kruisproef, maar die stond onder voltooibaar. Kwesties toetst
+nu ook dat de geweigerde actie het dossier niet wijzigt. Videobellen weigert
+in de eigen proef een anonieme en een onverbonden beller. Camera, Juridisch
+en de Foundation-keuzetaak hebben geen expliciete vreemde-actorproef en
+blijven voor dat bewijs niet beproefd; ze zijn niet automatisch groen.
+
+Deze meting geldt voor de lokale werkboom, niet voor een deployment. De
+canonieke registers zijn niet overschreven. De negen gerichte browserproeven,
+41 modelvrije regressietests en tien centrale integratieproeven zijn daarnaast
+geslaagd. Vrije vertaling, vrije beeldinterpretatie en alle combinaties van
+rollen, talen en toegankelijkheid blijven buiten deze gelijkwaardigheidsclaim.
+De Office-taakproef gebruikt de kantoorrol; de aanvullende browserproef de
+ledenrol. Die twee worden niet stilzwijgend als alle rollen geteld.
+
+De keukenrecepten bewaken de harde AI-uitstand ook bij een geïnjecteerde
+provider. De herkomst hoort bij de geproduceerde tekst, niet bij het bestaan
+van een providerconfiguratie. Bij oude of gewijzigde opgeslagen tekst blijft
+de herkomst onbekend. Een regeltekst is geen gevalideerde huisreceptuur of
+voedselveiligheidsverklaring; de bestaande controle door de chef blijft nodig.
+
+## Beperkte regels-eerst-proef
+
+### Drie afgebakende modelvrije productproeven
+
+De eerste uitbreiding voorbij handmatige werkkaarten zit in bestaande schermen:
+
+- **Reisbureau:** aantal reizigers en een optioneel totaalbudget voor de
+  gepubliceerde catalogusprijs zijn harde voorwaarden vóór de trefwoordscore.
+  Er wordt gerekend in centen. Geen passende reis betekent geen voorstel;
+  ontbrekende of nulprijzen tellen niet als gratis reizen. Dit is nog geen
+  volledige reisoptimalisatie: beschikbaarheid, vertrekdatum, reisduur en
+  bijkomende kosten worden niet getoetst. Vrije wenszinnen zijn voorkeuren,
+  geen automatisch begrepen harde voorwaarden.
+- **Office, Meer > Zonder AI > brief:** ontvanger, onderwerp, feiten, vervolgactie
+  en afzender leveren een conceptbrief op. Feiten worden letterlijk overgenomen,
+  niet onafhankelijk gecontroleerd. De gebruiker voegt het voorstel toe; daarna
+  gelden dezelfde opslag, versies, deelrechten en goedkeuringsstappen als voor
+  andere documenten. Geen automatische verzending of goedkeuring.
+- **Office, Meer > Zonder AI > voorlezen:** de klassieke Nederlandse stem van
+  eSpeak NG maakt WAV uit het opgeslagen document. Ook een bevoegde meelezer
+  kan luisteren; schrijven blijft afzonderlijk beschermd. De classificatie
+  wordt uitgesproken en de exacte gesproken tekst staat naast de speler.
+  Lange documenten worden in opeenvolgende delen aangeboden. Geen browserstem,
+  model, externe dienst of op schijf opgeslagen spraakbestand. Dit is een
+  serverfunctie, niet een offline browserfunctie.
+
+Voor voorlezen moet beheer **eSpeak NG** apart op de RTG-server installeren:
+`espeak-ng` op PATH, of een beheerd uitvoerbaar pad via `RTG_ESPEAK_NG_BIN`.
+De code kiest uitsluitend de Nederlandse formantstem, zonder MBROLA-backend.
+Ontbreekt de motor of faalt hij, dan meldt de app dat en gebruikt geen alternatief.
+Maximaal twee syntheses lopen tegelijk per serverproces, met een tijd- en
+uitvoerlimiet. De normale API-toegangscontrole blijft gelden. Installatie op
+de ontwikkelmachine is geen installatie op productie; licenties en distributie
+moeten bij opname in een deploymentpakket worden gecontroleerd.
+
+`npm run modelvrij:proeven` toetst de budgetgrens, briefopbouw, opslaan/heropenen,
+leesrechten en echte WAV-decodering in de browser. De browserproef vereist
+Playwright en eSpeak NG. Een overgeslagen proef is geen kwalificatie. De
+kerntoetsen gebruiken verschillende Office-eigenaarsleutels; dat vervangt geen
+end-to-endtest van elke rol en ingang. Nederlandse verstaanbaarheid en
+toegankelijkheid met echte gebruikers zijn nog niet beoordeeld. Deze proeven
+bewijzen geen appbrede gelijkwaardigheid, vrije vertaling of beeldbegrip.
+
+### Algemene router
+
+De algemene intelligentierouter blijft een schaduwmeting: hij mag niet zomaar
+vóór een model worden gezet zolang de kwaliteit daarvan niet per vraagsoort is
+bewezen. `RTG_REGELS_EERST=1` is daarom een kleine, uitgeschakelde proef, geen
+globale wissel. Hij behandelt nu alleen de exacte Nederlandse vraag `Wat moet ik
+inpakken?` met de bestaande lokale reisdossierregel. Een vrije toevoeging of een
+andere formulering blijft op het gewone pad; zonder model blijft daar de
+bestaande eerlijke regeluitweg gelden.
+
+Een resultaat uit deze proef draagt altijd techniek, herkomst, motor,
+contractnaam en reden mee. Een nieuw contract mag pas worden toegevoegd met een
+afzonderlijke test, een werkelijk gedekt antwoord en onafhankelijke
+kwaliteitsmeting. Zo blijft de app zuiniger waar dat aantoonbaar kan, zonder
+een plausibel maar te smal regelantwoord stil boven een beter modelantwoord te
+zetten.
 
 ## Een lokaal model
 

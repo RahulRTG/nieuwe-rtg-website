@@ -5,6 +5,8 @@
    ./ambtenaar; hier de acties (kamers, deuren, klussen), de vragen (omzet,
    status, berichten) en de vrije vraag via het AI-stuur. */
 const { maakLiveTwin } = require('../../../ai-live-twin');
+const { isAiVrij } = require('../../../lib/ai-vrij');
+const { vrijeTaakKaart } = require('../../../kern/stuur/handmatig');
 
 module.exports = (kern) => {
   // alleen wat deze AI-module echt gebruikt (de rest van de gedeelde kern hoort
@@ -131,7 +133,7 @@ app.post('/api/supplier/ai', supplierAuth, async (req, res) => {
 
   // vrije vraag: Rahul aan het stuur; hij beantwoordt niet alleen, hij DOET
   // (alles wat de zaak zelf kan, met de eigen inlog en de geld-drempel)
-  if (kern.stuurLus) {
+  if (kern.stuurLus && !isAiVrij()) {
     const p = posDay(s.code);
     const ctx = 'Bedrijf: ' + s.name + ' (' + s.type + ', ' + s.city + '). Vandaag ontvangen: € ' + p.total + '. ' +
       'Kamers: ' + (s.rooms || []).map(r => r.name + '=' + ((r.hk && r.hk.status) || 'schoon')).join(', ') + '. ' +
@@ -149,6 +151,12 @@ app.post('/api/supplier/ai', supplierAuth, async (req, res) => {
       goedkeuringen: lus.acties.filter(a => a.goedkeuring).map(a => a.goedkeuring),
       goedkeuringWereld: wereld, staving: lus.staving
     });
+  }
+  if (isAiVrij()) {
+    const handmatig = vrijeTaakKaart({ vraag: q, wereld });
+    return A(handmatig.tekst, false, { handmatig: true, ai: false,
+      werkkaart: handmatig.werkkaart, stuur: [], goedkeuringen: [],
+      goedkeuringWereld: wereld, modus: 'handmatig' });
   }
   return A('Dat begrijp ik nog niet helemaal. U kunt mij bijvoorbeeld vragen: "dagomzet", "welke kamers zijn vuil", "zet Riverside suite op schoon", "meld Garden kamer defect: douche lekt", "open de voordeur", "meld klus: lamp vervangen", "wie is er onderweg", "onbeantwoorde berichten", "welke minibars nog tellen" of "open bestellingen".');
 });

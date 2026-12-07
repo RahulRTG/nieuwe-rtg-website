@@ -1,7 +1,7 @@
 /* De RTG Home Kit: alle elektronica van het lid op EEN plek, per kamer,
-   plus scenes die je met een tik start. De AI (Rahul) bouwt een scene uit
-   een wens ("filmavond", "rustige ochtend"); zonder API-sleutel maakt een
-   nette demo-motor het voorstel.
+   plus scenes die je met een tik start. De modelroute kan een scene uit een
+   wens bouwen; zonder model zijn alleen vaste, controleerbare sjablonen
+   beschikbaar.
 
    Veiligheidsregels, bewust hard in de code:
    - de AI stelt voor, het lid beslist: een AI-voorstel wordt pas een scene
@@ -11,6 +11,7 @@
    Elke woning start met een nette demo-inrichting; alles per lid bewaard. */
 
 const { KAMERS, BASIS, DEMO_SCENES } = require('./homekit-data');
+const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
 module.exports = ({ db, save, crypto, schoon, anthropic }) => {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/homekit', bezit: { homekit: 'kaart' } });
   const H = () => eigen.bak('homekit');
@@ -81,7 +82,7 @@ module.exports = ({ db, save, crypto, schoon, anthropic }) => {
     const q = schoon(String(wens || ''), 200);
     if (!q || q.length < 3) return { status: 400, error: 'Vertel eerst wat voor moment het moet worden (bijv. filmavond).' };
     const w = woningVan(key);
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const lijst = w.apparaten.filter(a => a.soort !== 'slot')
           .map(a => a.id + ' (' + a.naam + ', ' + a.kamer + ', velden: ' + Object.keys(a.stand).join('/') + ')').join('\n');
@@ -92,13 +93,26 @@ module.exports = ({ db, save, crypto, schoon, anthropic }) => {
         const uit = (r.content || []).map(b => b.text || '').join('');
         const j = JSON.parse(uit.slice(uit.indexOf('{'), uit.lastIndexOf('}') + 1));
         const standen = schoonStanden(w, j.standen);
-        if (j.naam && Object.keys(standen).length)
-          return { status: 200, voorstel: { naam: schoon(j.naam, 60), uitleg: schoon(j.uitleg || '', 240), standen } };
-      } catch (e) { /* val terug op de demo-motor */ }
+        if (j.naam && Object.keys(standen).length) return {
+          status: 200, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null,
+          voorstel: { naam: schoon(j.naam, 60), uitleg: schoon(j.uitleg || '', 240), standen }
+        };
+      } catch (e) { /* val terug op een vast sjabloon of de handmatige route */ }
     }
-    const d = DEMO_SCENES.find(x => x.als.test(q)) || { naam: 'Scene: ' + q.slice(0, 40), uitleg: 'Een rustige basisstand: zachte verlichting en de rest uit.',
-      standen: { 'lamp-sfeer': { aan: true, dim: 35 }, 'lamp-woon': { aan: false }, 'tv-woon': { aan: false }, 'speaker-woon': { aan: false } } };
-    return { status: 200, demo: true, voorstel: { naam: d.naam, uitleg: d.uitleg, standen: schoonStanden(w, d.standen) } };
+    const d = DEMO_SCENES.find(x => x.als.test(q));
+    const basis = {
+      status: 200, ai: false, modus: d ? 'vast-sjabloon' : 'handmatig', bron: d ? 'vaste-scenes' : 'handmatige-scene-stappen', handmatig: true,
+      werkkaart: werkkaart({
+        capability: 'homekit.scene.opstellen', titel: d ? 'Vast scène-sjabloon controleren' : 'Scène zelf opstellen',
+        beperking: d ? 'Dit is een vaste scène, geen persoonlijk modelvoorstel.' : 'Er is geen passende vaste scène; kies de standen zelf.',
+        velden: [{ id: 'standen', label: 'Apparaatstanden', verplicht: true,
+          uitleg: 'Controleer elke lamp, temperatuur en gordijnstand voordat u bewaart; sloten blijven altijd apart.' }],
+        volgende: [{ type: 'editor', label: 'Bedien apparaten of kies een vaste scène', route: '/apps/home.html' }],
+        tekst: d ? 'Controleer het vaste sjabloon en bewaar het alleen als de standen passen.' : 'Kies zelf apparaatstanden en maak daarna een scène met een eigen naam.'
+      })
+    };
+    if (!d) return basis;
+    return Object.assign(basis, { voorstel: { naam: d.naam, uitleg: d.uitleg, standen: schoonStanden(w, d.standen) } });
   }
 
   function sceneBewaar(key, { naam, uitleg, standen } = {}) {

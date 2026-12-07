@@ -122,12 +122,12 @@
   <div id="app" hidden>
     <div class="kpis" id="kpis"></div>
     <div class="ai">
-      <h3>Chef-inspecteur (Rahul)</h3>
+      <h3>Inspecteurs-hulp</h3>
       <div class="rij h-mt0">
         <input class="veld s-1cv8ghr" id="aiV" placeholder="Bijv. wat pak ik vandaag als eerste op?">
         <button class="knop" id="aiK">Vraag</button>
       </div>
-      <div class="uit" id="aiA">Adviserend, nooit beslissend: elke herinnering, regeling of kwijtschelding blijft uw handtekening.</div>
+      <div class="uit" id="aiA">Met of zonder model blijft ieder besluit menselijk; zonder model krijgt u een handmatige werkkaart op de cockpitgegevens.</div>
     </div>
     <div class="ai s-ezsk1x">
       <h3>Documentenuitgifte</h3>
@@ -529,10 +529,16 @@ $('#nhStand').addEventListener('change', laadNaheffingen);
 $('#aanslGa').addEventListener('click', laadAansluiting);
 $('#aanslPer').addEventListener('keydown', e => { if (e.key === 'Enter') laadAansluiting(); });
 
+function toonWerkantwoord(el, r){
+  const kaart = r && r.werkkaart;
+  const vervolg = kaart && Array.isArray(kaart.volgende) ? kaart.volgende.map(x => x.label).filter(Boolean).join(' · ') : '';
+  const label = r && r.ai === false ? 'AI-vrije werkkaart · bron: '+(r.bron || 'lokale gegevens')+'\n' : '';
+  el.textContent = label + (r && r.antwoord || '') + (vervolg ? '\n\nVolgende stap: '+vervolg : '');
+}
 $('#aiK').addEventListener('click', async () => {
   const v = $('#aiV').value.trim(); if (!v) return;
   $('#aiA').textContent = 'Een ogenblik…';
-  try { const r = await api('/api/overheid/bd/ai', { vraag: v }); $('#aiA').textContent = r.antwoord; $('#aiV').value = ''; }
+  try { const r = await api('/api/overheid/bd/ai', { vraag: v }); toonWerkantwoord($('#aiA'), r); $('#aiV').value = ''; }
   catch(e){ $('#aiA').textContent = e.message; }
 });
 $('#aiV').addEventListener('keydown', e => { if (e.key === 'Enter') $('#aiK').click(); });

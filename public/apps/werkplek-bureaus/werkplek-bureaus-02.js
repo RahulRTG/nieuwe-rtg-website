@@ -27,16 +27,18 @@
   /* Wat er terugkomt verschilt per actie; toon het stuk dat een mens leest en
      val anders terug op een nette bevestiging met de naam van de knop. */
   function uitleg(r, wat) {
-    if (r.kritiek) return r.kritiek;
-    if (r.redactie) return r.redactie;
+    var herkomst = r && r.ai === false
+      ? (r.modus === 'regels' ? 'Regelkaart; geen model gebruikt.\n\n' : 'Handmatige werkkaart; geen model gebruikt.\n\n') : '';
+    if (r.kritiek) return herkomst + r.kritiek;
+    if (r.redactie) return herkomst + r.redactie;
     var o = r.ontwerp || {};
-    if (o.concept && o.concept.verhaal) return o.concept.verhaal;
+    if (o.concept && o.concept.verhaal) return herkomst + o.concept.verhaal;
     if (r.idee && r.idee.uitwerking) {
-      return Object.keys(r.idee.uitwerking).map(function (k) {
+      return herkomst + Object.keys(r.idee.uitwerking).map(function (k) {
         return k + ': ' + r.idee.uitwerking[k];
       }).join('\n\n');
     }
-    return (wat || 'Klaar') + ': gereed, het staat bij dit stuk.';
+    return herkomst + (wat || 'Klaar') + ': gereed, het staat bij dit stuk.';
   }
 
   function melding(paneel, tekst) {

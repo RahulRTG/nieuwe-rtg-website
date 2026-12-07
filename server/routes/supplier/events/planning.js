@@ -4,6 +4,7 @@ module.exports = (kern) => {
   const { anthropic, app, broadcastSync, crypto, fallbackRunsheet, logActivity, managerOnly,
           parseRunsheetText, runItem, save, sortRunsheet, sseToSupplier, supplierAuth } = kern;
   const { dagContext } = require('../../../kern/context');
+  const { isAiVrij } = require('../../../lib/ai-vrij');
 
 app.post('/api/supplier/event', supplierAuth, (req, res) => {
   if (!managerOnly(req, res)) return;
@@ -96,7 +97,7 @@ app.post('/api/supplier/event/runsheet/ai', supplierAuth, async (req, res) => {
   if (!e) return res.status(404).json({ error: 'Event niet gevonden.' });
   const mode = req.body.mode === 'import' ? 'import' : 'suggest';
   let items = null;
-  if (anthropic) {
+  if (anthropic && !isAiVrij()) {
     try {
       const prompt = mode === 'import'
         ? 'Zet dit geplakte draaiboek om naar JSON. Bron:\n' + String(req.body.text || '').slice(0, 4000)
@@ -111,14 +112,17 @@ app.post('/api/supplier/event/runsheet/ai', supplierAuth, async (req, res) => {
       if (Array.isArray(arr) && arr.length) items = arr.slice(0, 20).map(x => runItem(x.time, x.station, x.text));
     } catch (err) { items = null; }
   }
+  const ai = !!items;
   if (!items) items = mode === 'import' ? parseRunsheetText(req.body.text) : fallbackRunsheet(e);
   if (!items.length) return res.status(400).json({ error: 'Geen bruikbare regels gevonden. Zet per regel een tijd en een taak.' });
+  const herkomst = { ai, bron: ai ? 'model' : mode === 'import' ? 'draaiboek-tekstparser' : 'draaiboek-regels' };
+  items = items.map(it => ({ ...it, herkomst }));
   e.runsheet = [...(e.runsheet || []), ...items].slice(0, 60);
   sortRunsheet(e);
   save();
-  logActivity(req.supplier.code, req.actor, (mode === 'import' ? 'importeerde' : 'liet de AI een') + ' draaiboek ' + (mode === 'import' ? 'voor' : 'opstellen voor') + ' "' + e.name + '" (' + items.length + ' regels)');
+  logActivity(req.supplier.code, req.actor, 'stelde een draaiboek op voor "' + e.name + '" (' + items.length + ' regels; ' + herkomst.bron + ')');
   sseToSupplier(req.supplier.code, 'sync', { scope: 'events' });
-  res.json({ ok: true, event: e, added: items.length, ai: !!anthropic });
+  res.json({ ok: true, event: e, added: items.length, ...herkomst });
 });
 
 };

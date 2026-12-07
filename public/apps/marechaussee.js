@@ -51,7 +51,7 @@
     return '<section class="ds-kaart"><div class="ds-kaart__inhoud">' + (kop ? '<h3 class="ds-kaart__titel">' + kop + '</h3>' : '') +
       (tekst ? '<p class="ds-meta">' + tekst + '</p>' : '') + (binnen || '') + '</div></section>';
   }
-  function aiBlok(hint) { return R.vraagBlok(hint, 'De AI-wachtcommandant adviseert; beslissen doet u zelf. Bij direct gevaar: eerst 112.'); }
+  function aiBlok(hint) { return R.vraagBlok(hint, 'Werkkaart voor de brigade: zonder model ziet u bronregels; bevoegde medewerkers beslissen zelf. Bij direct gevaar: eerst 112.'); }
   function koppelBasis() {
     $('#terug').addEventListener('click', kiesScherm);
     R.koppelVraag(api, '/api/kmar/ai');

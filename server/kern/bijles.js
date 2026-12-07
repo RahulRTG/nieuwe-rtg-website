@@ -6,11 +6,12 @@
    2. geen druk: geen scores, geen ranglijsten, nooit vergelijken met anderen;
       inzet telt en fouten zijn leermateriaal;
    3. eerlijk: Rahul is geen school of examenbureau en zegt dat ook.
-   Zonder geschikte modelprovider een vast, net zo geduldig regelantwoord. De
+   Zonder geschikte modelprovider een expliciete handmatige werkkaart. De
    provider komt uit de centrale local-first keten; deze module kent geen merk,
    sleutel of netwerkadres. */
 
 const MAX_BEURTEN = 40;
+const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
 
 function systeem(naam, niveau, doelen, taal) {
   return 'Je bent Rahul, de eigen bijles-AI van ' + (naam || 'deze leerling') + '. ' +
@@ -25,12 +26,23 @@ function systeem(naam, niveau, doelen, taal) {
     'Wees eerlijk: je bent geen school of examenbureau; echte diploma’s en examens lopen via de officiële instellingen.';
 }
 
-function demoAntwoord(niveau, taal) {
-  return 'Fijn dat je het vraagt; dat is precies hoe leren werkt. We pakken dit samen op, stap voor stap' +
-    (niveau ? ', op jouw niveau (' + niveau + ')' : '') +
-    '. Vertel eerst wat je al weet en waar het precies stokt; dan geef ik je een hint, en de laatste stap zet jij zelf. ' +
-    'Elke poging telt, ook de mislukte: daar leer je het meest van.' +
-    (taal ? ' En omdat jouw thuistaal (' + taal + ') meedoet: ik leg het uit in je eigen taal en zet er het Nederlands naast, zo leer je beide talen tegelijk.' : '');
+function handmatigeBijles(niveau) {
+  const kaart = werkkaart({
+    capability: 'bijles.vraag',
+    titel: 'Kies een handmatige leerstap',
+    beperking: 'AI-vrije werkmodus: uw vrije vraag wordt niet als persoonlijke bijlesreactie verwerkt of bewaard.',
+    velden: [
+      { id: 'onderwerp', label: 'Welk vak of onderwerp oefen je?', verplicht: true, uitleg: 'Noteer het onderwerp of de opgave.' },
+      { id: 'eigen-stap', label: 'Wat weet of probeer je al?', verplicht: true, uitleg: 'Schrijf één eigen stap op.' }
+    ],
+    volgende: [
+      { type: 'leerpaspoort', label: 'Kies een bestaande oefening in je leerpaspoort.' },
+      { type: 'begeleider', label: 'Vraag een docent of begeleider om één volgende hint.' }
+    ],
+    tekst: 'AI-vrije werkmodus: er is geen persoonlijke bijlesuitleg gemaakt. Kies een oefening, schrijf je eerste eigen stap op en vraag daarna om één concrete hint.'
+  });
+  return { ok: true, niveau: niveau || null, ai: false, modus: 'handmatig', handmatig: true,
+    persoonlijkAntwoord: false, bewaarAlsCoachbeurt: false, text: kaart.tekst, werkkaart: kaart };
 }
 
 /* winkel() geeft de opslagmap (per wereld een eigen: leden of gezinnen);
@@ -45,6 +57,9 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
   async function vraag({ sleutel, naam, niveau, doelen, taal, tekst }) {
     const t = schoon(tekst, 600);
     if (!t) return { error: 'Stel eerst je vraag.', status: 400 };
+    // In de harde AI-vrije stand is dit geen demo-coach en geen gesprek: er
+    // mag dus ook geen vraag of nagebootst antwoord in het coachgeheugen komen.
+    if (isAiVrij() || !anthropic) return handmatigeBijles(niveau);
     const g = gesprekVan(sleutel);
     g.beurten.push({ rol: 'user', tekst: t, at: new Date().toISOString() });
     let uit;
@@ -55,10 +70,10 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
         const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 400,
           system: systeem(naam, niveau, doelen, taal),
           messages: msgs.map(b => ({ role: b.rol === 'user' ? 'user' : 'assistant', content: b.tekst })) });
-        uit = { text: (r.content || []).map(b => b.text || '').join('').trim() || demoAntwoord(niveau, taal) };
-      } catch (e) { uit = { text: demoAntwoord(niveau, taal), demo: true }; }
-    } else {
-      uit = { text: demoAntwoord(niveau, taal), demo: true };
+        const text = (r.content || []).map(b => b.text || '').join('').trim();
+        if (!text) return handmatigeBijles(niveau);
+        uit = { text: text, ai: true, modus: 'ai' };
+      } catch (e) { return handmatigeBijles(niveau); }
     }
     g.beurten.push({ rol: 'rahul', tekst: uit.text, at: new Date().toISOString() });
     if (g.beurten.length > MAX_BEURTEN) g.beurten.splice(0, g.beurten.length - MAX_BEURTEN);
@@ -67,7 +82,12 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     return Object.assign({ ok: true, niveau: niveau || null }, uit);
   }
 
-  const gesprek = (sleutel) => ({ ok: true, beurten: gesprekVan(sleutel).beurten.slice(-30) });
+  // Alleen lezen maakt geen leeg coachdossier aan. Dat houdt ook de
+  // handmatige uitweg vrij van een impliciete gepersonaliseerde opslag.
+  const gesprek = (sleutel) => {
+    const g = winkel()[sleutel];
+    return { ok: true, beurten: g ? g.beurten.slice(-30) : [] };
+  };
 
   return { vraag, gesprek };
 }

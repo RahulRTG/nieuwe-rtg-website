@@ -129,10 +129,10 @@ async function lees(id){
     +'<h2>'+esc(a.kop)+'</h2><div class="s-bro4np">door '+esc(a.auteur)+' · '+tijd(a.at)+'</div>'
     +(a.intro?'<div class="s-sqqr9">'+esc(a.intro)+'</div>':'')
     +'<div class="tekst">'+esc(a.tekst)+'</div>'
-    +'<div class="ai"><div class="rij"><input id="aiV" placeholder="Vraag Rahul iets over dit stuk, of laat het samenvatten"><button class="knop" id="aiK">Vraag</button></div><div class="uit" id="aiA"></div></div></article>';
+    +'<div class="ai"><div class="rij"><input id="aiV" placeholder="Vraag Rahul iets over dit stuk, of laat het samenvatten"><button class="knop" id="aiK">Vraag</button></div><div class="uit" id="aiA"></div><small class="s-bro4np" id="aiBron"></small></div></article>';
   $('#terug').onclick=()=>{ OPEN=null; laad(); };
-  const vraag=async()=>{ $('#aiA').textContent='Rahul leest mee…';
-    try{ const r=await api('/api/member/nieuws/ai',{id,vraag:$('#aiV').value.trim()}); $('#aiA').textContent=r.antwoord; }catch(e){ $('#aiA').textContent=e.message; } };
+  const vraag=async()=>{ $('#aiA').textContent='Rahul leest mee…'; $('#aiBron').textContent='';
+    try{ const r=await api('/api/member/nieuws/ai',{id,vraag:$('#aiV').value.trim()}); $('#aiA').textContent=r.antwoord; $('#aiBron').textContent=r.ai===false&&r.modus==='regels'?'Regelroute uit het artikel · geen model gebruikt.':r.handmatig?'Handmatige broncontrole · geen model gebruikt.':r.ai?'Modelantwoord op basis van dit artikel.':''; }catch(e){ $('#aiA').textContent=e.message; } };
   $('#aiK').onclick=vraag;
   $('#aiV').addEventListener('keydown',e=>{ if(e.key==='Enter') vraag(); });
 }

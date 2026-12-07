@@ -13,7 +13,10 @@ module.exports = ({ beschikbaar }) => async function transcribeerOpname(bytes,
   { soort, taal, duurS, env, fetchImpl } = {}) {
   const e = env || process.env;
   const stand = beschikbaar(e);
-  if (!stand.beschikbaar) return { status: 503, error: stand.reden, ingericht: false };
+  if (!stand.beschikbaar) return stand.aiVrij
+    ? { status: 409, error: stand.reden, ingericht: false, ai: false,
+      modus: 'handmatig', handmatig: true, werkkaart: stand.werkkaart }
+    : { status: 503, error: stand.reden, ingericht: false };
   const buf = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes || []);
   if (!buf.length) return { status: 400, error: 'Er kwam geen opname mee.' };
   if (buf.length > MAX_OPNAME_BYTES) return { status: 413, error: 'Deze opname is groter dan 60 MB.' };

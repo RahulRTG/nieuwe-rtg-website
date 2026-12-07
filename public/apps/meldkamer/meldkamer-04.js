@@ -33,8 +33,8 @@
     }));
   }
   $('#coordKnop').addEventListener('click', async () => {
-    $('#coordUit').textContent = 'De coordinator denkt mee…';
-    try { const r = await api('keten/rampbeeld/ai', {}); $('#coordUit').textContent = r.antwoord; }
+    $('#coordUit').textContent = 'Werkkaart ophalen…';
+    try { const r = await api('keten/rampbeeld/ai', {}); $('#coordUit').textContent = (r.ai ? '' : 'AI-vrije werkkaart · bron: ' + r.bron + '. ') + r.antwoord; }
     catch (e) { $('#coordUit').textContent = e.message; }
   });
   function toonRapport(ev) {

@@ -176,7 +176,7 @@
       <div id="plaatsMelding" class="melding"></div>
       <label class="vl" for="pTitel">Wat bied je aan?</label>
       <input class="veld" id="pTitel" maxlength="80" placeholder="Bijv. Houten kinderfietsje">
-      <label class="vl" for="pCat">Categorie <button type="button" class="i-tdfgqm knop grijs klein" id="pAiCat">AI: raad categorie</button></label>
+      <label class="vl" for="pCat">Categorie <button type="button" class="i-tdfgqm knop grijs klein" id="pAiCat">Categorie voorstellen</button></label>
       <select class="veld" id="pCat"></select>
       <label class="vl">Staat</label>
       <div class="chips" id="pStaat">
@@ -184,7 +184,7 @@
         <button type="button" class="chip" data-staat="zgan">Zo goed als nieuw</button>
         <button type="button" class="chip" data-staat="nieuw">Nieuw</button>
       </div>
-      <label class="vl" for="pOms">Omschrijving <button type="button" class="i-tdfgqm knop grijs klein" id="pAiOms">AI: schrijf voor mij</button></label>
+      <label class="vl" for="pOms">Omschrijving <button type="button" class="i-tdfgqm knop grijs klein" id="pAiOms">Omschrijving opzetten</button></label>
       <textarea class="veld" id="pOms" maxlength="2000" placeholder="Vertel kort wat je aanbiedt, de staat en of het opgehaald of verzonden kan worden."></textarea>
       <div class="rij h-mt70">
         <div class="h-flex1">
@@ -196,7 +196,7 @@
           <input class="veld" id="pPlaats" maxlength="40" placeholder="Bijv. Ibiza">
         </div>
       </div>
-      <button type="button" class="knop grijs klein h-mt50" id="pAiPrijs">AI: stel een eerlijke prijs voor</button>
+      <button type="button" class="knop grijs klein h-mt50" id="pAiPrijs">Prijs indiceren</button>
       <div id="pAiUit" class="aihint"></div>
       <label class="vl">Ophalen of verzenden</label>
       <div class="chips" id="pLevering">
@@ -407,19 +407,23 @@
   }
   $('#pAiCat').addEventListener('click', () => {
     const titel = $('#pTitel').value.trim(); if (!titel) { $('#pAiUit').textContent = 'Vul eerst een titel in.'; return; }
-    rapi('/ai', { soort: 'categorie', titel }).then(r => { if (r.categorie) { $('#pCat').value = r.categorie; $('#pAiUit').textContent = 'AI koos: ' + catNaam(r.categorie) + '.'; } });
+    rapi('/ai', { soort: 'categorie', titel }).then(r => { if (r.categorie) { $('#pCat').value = r.categorie; $('#pAiUit').textContent = (r.ai === false ? 'Lokale regel: ' : 'Modelvoorstel: ') + catNaam(r.categorie) + '.'; } });
   });
   $('#pAiOms').addEventListener('click', () => {
     const titel = $('#pTitel').value.trim(); if (!titel) { $('#pAiUit').textContent = 'Vul eerst een titel in.'; return; }
     $('#pAiOms').textContent = 'Bezig...';
     rapi('/ai', { soort: 'beschrijving', titel, beschrijving: $('#pOms').value.trim(), categorie: $('#pCat').value, staat, levering }).then(r => {
-      if (r.tekst) $('#pOms').value = r.tekst; $('#pAiOms').textContent = 'AI: schrijf voor mij';
-    }).catch(() => { $('#pAiOms').textContent = 'AI: schrijf voor mij'; });
+      if (r.tekst) $('#pOms').value = r.tekst;
+      $('#pAiUit').textContent = r.ai === false
+        ? 'Vaste invulhulp: controleer en vul de omschrijving zelf aan.'
+        : 'Modelvoorstel: controleer de omschrijving zelf voordat u plaatst.';
+      $('#pAiOms').textContent = 'Omschrijving opzetten';
+    }).catch(() => { $('#pAiOms').textContent = 'Omschrijving opzetten'; });
   });
   $('#pAiPrijs').addEventListener('click', () => {
     rapi('/ai', { soort: 'prijs', titel: $('#pTitel').value.trim(), categorie: $('#pCat').value, staat }).then(r => {
       if (r.prijs && !$('#pPrijs').value) $('#pPrijs').value = r.prijs.midden;
-      $('#pAiUit').textContent = r.tekst || '';
+      $('#pAiUit').textContent = (r.ai === false ? 'Lokale prijsregel: ' : 'Modelvoorstel: ') + (r.tekst || '');
     });
   });
   $('#pPlaatsBtn').addEventListener('click', () => {

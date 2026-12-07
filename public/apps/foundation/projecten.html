@@ -77,7 +77,7 @@
   <!-- overzicht -->
   <section id="vLijst">
     <h1>Samen aan een project</h1>
-    <p class="intro">Een spreekbeurt, werkstuk of bouwplan: begin samen, verdeel de taken en houd bij wat af is. Nodig gezinsleden of vrienden uit; de buddy helpt met een plan.</p>
+    <p class="intro">Een spreekbeurt, werkstuk of bouwplan: begin samen, verdeel de taken en houd bij wat af is. Nodig gezinsleden of vrienden uit; voor herkenbare projecten is er een vast, gecontroleerd sjabloon.</p>
     <div class="kaart blok">
       <input class="veld" id="nTitel" placeholder="Waar gaan jullie aan werken? (bijv. Spreekbeurt over dolfijnen)" maxlength="80">
       <input class="veld h-mt40" id="nWat" placeholder="Vertel er iets bij (mag leeg)" maxlength="300">
@@ -105,7 +105,7 @@
         <input class="veld h-flex1" id="tNieuw" placeholder="Nieuwe taak…" maxlength="140">
         <button class="knop klein" id="tMaak">+</button>
       </div>
-      <button class="i-15bgfu knop grijs" id="pAi">Laat de buddy een plan voorstellen</button>
+      <button class="i-15bgfu knop grijs" id="pAi">Voeg taken uit een vast sjabloon toe</button>
       <div class="fout" id="pFout"></div>
     </div>
 
@@ -217,8 +217,9 @@ async function ververs(){
     '<div class="taak'+(t.af?' af':'')+'"><input type="checkbox" data-af="'+t.id+'"'+(t.af?' checked':'')+'>'+
     '<span class="tk">'+esc(t.tekst)+'</span>'+
     (t.wie ? '<span class="wiebadge">'+esc(t.wie)+'</span>' : '')+
+    (t.bron==='gecontroleerd-projectsjabloon'?'<span class="wiebadge">Vast sjabloon</span>':t.bron==='model'?'<span class="wiebadge">Modelvoorstel</span>':'')+
     '<button class="mini" data-claim="'+t.id+'" title="Deze taak pakken of loslaten">'+(t.wie===P.mijn?'':'')+'</button></div>').join('')
-    : '<div class="leeg">Nog geen taken. Voeg er een toe of vraag de buddy om een plan.</div>';
+    : '<div class="leeg">Nog geen taken. Voeg er zelf een toe of kies een passend vast sjabloon.</div>';
   $('#pTaken').querySelectorAll('[data-af]').forEach(c => c.addEventListener('change', async () => { await api('taak-zet',{id:P.id, taakId:c.dataset.af, af:c.checked}); ververs(); }));
   $('#pTaken').querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', async () => {
     const nuVanMij = b.textContent === ''; // claim wisselen: pakken of loslaten
@@ -237,7 +238,7 @@ $('#tMaak').addEventListener('click', async () => {
 $('#tNieuw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#tMaak').click(); });
 $('#pAi').addEventListener('click', async () => {
   $('#pFout').textContent = ''; $('#pAi').disabled = true;
-  try { const d = await api('project-ai', { id: P.id, groep }); $('#pFout').textContent = d.erbij ? 'De buddy zette ' + d.erbij + ' taken klaar' + (d.demo ? ' vanuit de vaste basis' : '') + '.' : 'Alles uit het plan staat er al.'; ververs(); }
+  try { const d = await api('project-ai', { id: P.id, groep }); $('#pFout').textContent = d.erbij ? d.erbij + ' taken zijn toegevoegd' + (d.bron==='gecontroleerd-projectsjabloon'?' uit het gecontroleerde vaste sjabloon.':d.ai?' als modelvoorstel.':'.') : (d.handmatig?(d.antwoord||'Voeg zelf taken toe voor dit project.'):'Alle taken uit dit sjabloon staan er al.'); ververs(); }
   catch (e) { $('#pFout').textContent = e.message; }
   $('#pAi').disabled = false;
 });

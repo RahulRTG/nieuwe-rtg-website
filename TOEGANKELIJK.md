@@ -296,17 +296,29 @@ in de veronderstelling dat hij het kan volgen. Het kantoor ziet die stand op
 `/api/office/service/kanalen`, met het gevolg erbij in gewone woorden -- anders
 leest een rode regel als een ontbrekend extraatje.
 
+**In de strikte AI-vrije stand (`RTG_AI_UIT=1`) gaat dit verder.** Ook als een
+browser zelf spraakherkenning aanbiedt, wordt die niet gestart; externe, lokale
+en toestelmodelinference staan dan eveneens uit. De getypte invoer en de
+meeleesbaan blijven beschikbaar. Dat is een bewuste grens: de app belooft geen
+spraakvoorziening die in deze stand toch een model of browserdienst nodig heeft.
+Een directe ondertitelvraag krijgt in die stand een handmatige tijdregelkaart
+in plaats van een serverfout; een Salon-maker kan de cues zelf invullen of
+vastleggen dat er geen gesproken tekst is.
+
 **De twee uitzendingen staan er anders voor, en die twee verschillen onderling.**
 Zichzelf ondertitelen helpt hier niet: dit is eenrichting, de kijker spreekt niet.
 Daarvoor is een tweede weg nodig -- de ZENDER laten ondertitelen -- en bij SOS
 betekent dat dat het geluid van iemand in nood door een model gaat. Dat besluit
 wordt hier niet stilzwijgend genomen.
 Het Podium heeft al een tekstbaan: de kanaalchat naast de uitzending, met
-`aria-live`, waarin de uitzender kan meeschrijven. Het SOS-scherm heeft er geen.
-Dat is de eerlijke stand en niet een gat dat nog even gedicht wordt: **wie doof
-is kan geen SOS-dienst draaien**, want daar komt het geluid van een lid in nood
-binnen en er is niets dat het opschrijft. Een noodscherm is niet de plek om er
-ongevraagd iets bij te zetten; dat is een besluit dat RTG neemt.
+`aria-live`, waarin de uitzender kan meeschrijven. Sinds de no-AI-herstelronde
+heeft het SOS-scherm daarnaast een **handmatige tekstbaan naar RTG-kantoor**:
+na een open SOS kan het lid typen, ook wanneer camera, microfoon of spraakmodel
+niet werkt. De regel wordt bij de SOS bewaard en verschijnt voor de meldkamer
+als *handmatig getypt*; een lokale transcriptie blijft nadrukkelijk als zodanig
+gemarkeerd. Die tekstbaan alarmeert geen hulpdiensten op zichzelf en vervangt
+geen gesprek met 112 -- het is een zelfstandige, modelvrije manier om de
+meldkamer informatie te geven terwijl het kantoor handelt.
 
 De keuring houdt dit vast en niet alleen dit document: een gesprek dat de
 tekstbaan verliest, laat `npm run check` regel 49 zakken -- gemeten door hem uit

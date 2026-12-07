@@ -26,6 +26,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const router = require('../server/kern/ai/router');
+const regelsEerst = require('../server/kern/ai/regels-eerst');
 
 const WORTEL = path.join(__dirname, '..');
 const RUW = fs.readFileSync(path.join(WORTEL, 'server/kern/ai/router.js'), 'utf8');
@@ -117,4 +118,81 @@ test('10. de chat draagt de keuze mee, zodat achteraf narekenbaar is waarom er e
   assert.match(bron, /ingang: 'chat'/, 'de chat telt niet onder zijn eigen ingang');
   assert.match(bron, /techniek: 'ai'/, 'het modelantwoord draagt zijn techniek niet');
   assert.match(bron, /techniek: 'regels'/, 'het regelantwoord draagt zijn techniek niet');
+});
+
+function nepModel(tekst) {
+  let aanroepen = 0;
+  return { messages: { create: async () => {
+    aanroepen++;
+    return { content: [{ type: 'text', text: tekst }] };
+  } }, aanroepen: () => aanroepen };
+}
+
+function proefAi(anthropic) {
+  const { maakAi } = require('../server/kern/ai');
+  return maakAi({ db: { data: {} }, save: () => {}, PERSONAS: {
+    rtg: { codename: 'proeflid', name: 'Proeflid', since: '2026' }
+  }, anthropic, ledenInhoudVan: () => ({ trip: { dest: 'Rome', dates: '12-15 mei', items: [] } }) });
+}
+
+async function metRegelsEerst(waarde, fn) {
+  const oud = process.env.RTG_REGELS_EERST;
+  if (waarde == null) delete process.env.RTG_REGELS_EERST;
+  else process.env.RTG_REGELS_EERST = waarde;
+  try { return await fn(); }
+  finally {
+    if (oud == null) delete process.env.RTG_REGELS_EERST;
+    else process.env.RTG_REGELS_EERST = oud;
+  }
+}
+
+test('11. de regels-eerst-proef kent alleen een gesloten, werkelijk gedekt contract', () => {
+  const regel = regelsEerst.voor('Wat moet ik inpakken?', 'rtg', null);
+  assert.equal(regel.contract, 'reis.paklijst');
+  assert.equal(regel.techniek, 'regels');
+  assert.equal(regel.herkomst, 'lokale-regels');
+  assert.equal(regel.motor, 'kern/ai/demoantwoorden.js');
+  assert.match(regel.antwoord, /bestemming/i);
+  assert.equal(regelsEerst.voor('Wat moet ik inpakken voor een ski-expeditie?', 'rtg', null), null,
+    'een vrije toevoeging mag niet door een sleutelwoord naar een vast antwoord gaan');
+});
+
+test('12. zonder de opt-in blijft ook een bekende vraag model-eerst', async () => {
+  await metRegelsEerst(null, async () => {
+    const model = nepModel('antwoord van het model');
+    const antwoord = await proefAi(model).generateAiReply('rtg', [{ from: 'member', text: 'Wat moet ik inpakken?' }], 'nl');
+    assert.equal(model.aanroepen(), 1);
+    assert.equal(antwoord.techniek, 'ai');
+  });
+});
+
+test('13. de opt-in slaat het model alleen voor het bewezen regelcontract over', async () => {
+  await metRegelsEerst('1', async () => {
+    const model = nepModel('dit mag niet aangeroepen worden');
+    const antwoord = await proefAi(model).generateAiReply('rtg', [{ from: 'member', text: 'Wat moet ik inpakken?' }], 'nl');
+    assert.equal(model.aanroepen(), 0);
+    assert.equal(antwoord.techniek, 'regels');
+    assert.equal(antwoord.herkomst, 'lokale-regels');
+    assert.equal(antwoord.motor, 'kern/ai/demoantwoorden.js');
+    assert.equal(antwoord.contract, 'reis.paklijst');
+    assert.match(antwoord.waarom, /exacte paklijstvraag/i);
+  });
+});
+
+test('14. vrije vragen blijven met de opt-in model-eerst', async () => {
+  await metRegelsEerst('1', async () => {
+    const model = nepModel('persoonlijk modelantwoord');
+    const antwoord = await proefAi(model).generateAiReply('rtg', [{ from: 'member', text: 'Schrijf een korte persoonlijke tekst over de zee.' }], 'nl');
+    assert.equal(model.aanroepen(), 1);
+    assert.equal(antwoord.techniek, 'ai');
+    assert.equal(antwoord.text, 'persoonlijk modelantwoord');
+  });
+});
+
+test('15. zonder model blijft de bestaande regeluitwijk beschikbaar', async () => {
+  await metRegelsEerst(null, async () => {
+    const antwoord = await proefAi(null).generateAiReply('rtg', [{ from: 'member', text: 'Wat moet ik inpakken?' }], 'nl');
+    assert.equal(antwoord.techniek, 'regels');
+    assert.match(antwoord.text, /Rome|bestemming/i);
+  });
 });

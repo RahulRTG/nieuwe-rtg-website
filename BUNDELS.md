@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 530 delen, 0 zonder onderwerp.**
+**75 bundels, 532 delen, 1 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 107 delen, 10360 regels in de delen
+`public/apps/app-main/` -- 108 delen, 10396 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -45,6 +45,7 @@ omlaag.
 | `app-main-10.js` | DIRECTE BERICHTEN, DELEN EN HET BEGIN VAN DE LIVE-VERBINDING |
 | `app-main-10a.js` | DE BELSIGNALEN VAN DE LIVE-VERBINDING (uit app-main-10.js geknipt op de 10 kB): ICE die vooruit liep, en de eerste he... |
 | `app-main-11.js` | DE LIVE-VERBINDING EN DE DOORGIFTE NAAR DE DYNAMISCHE EDGE |
+| `app-main-11a.js` | Live updates na de gespreksbediening |
 | `app-main-12.js` | DE MELDINGENLIJST, DE BEL EN HET ONGELEZEN-MERK |
 | `app-main-12a-voor.js` | De opbouw van het beginscherm: het vangnet, de melding als er iets leeg blijft, en de volgorde eerst-beeld-dan-gegevens |
 | `app-main-12a.js` | Rendert de hoofdapp en vangt ontbrekende onderdelen gecontroleerd op |
@@ -127,7 +128,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 10 delen, 1162 regels in de delen
+`public/apps/backoffice/` -- 10 delen, 1170 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -190,12 +191,12 @@ omlaag.
 
 ## `apps/defensie.js`
 
-`public/apps/defensie/` -- 2 delen, 176 regels in de delen
+`public/apps/defensie/` -- 2 delen, 175 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
 | `defensie-01.js` | RTG Defensie: het commando- en logistiekscherm |
-| `defensie-02.js` | het overzicht laden en de stand bijhouden |
+| `defensie-02.js` | -- |
 
 ## `apps/foundation/gezin-rt.js`
 
@@ -218,7 +219,7 @@ omlaag.
 
 ## `apps/foundation/samen.js`
 
-`public/apps/foundation/samen/` -- 4 delen, 244 regels in de delen
+`public/apps/foundation/samen/` -- 4 delen, 253 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -229,7 +230,7 @@ omlaag.
 
 ## `apps/foundation/sessie.js`
 
-`public/apps/foundation/sessie/` -- 6 delen, 485 regels in de delen
+`public/apps/foundation/sessie/` -- 6 delen, 493 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -242,7 +243,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 116 delen, 9921 regels in de delen
+`public/apps/leverancier/` -- 116 delen, 9939 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -404,7 +405,7 @@ omlaag.
 
 ## `apps/office/app.js`
 
-`public/apps/office/app/` -- 9 delen, 1034 regels in de delen
+`public/apps/office/app/` -- 10 delen, 1119 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -416,6 +417,7 @@ omlaag.
 | `app-02a2.js` | menselijke documentwerkstroom |
 | `app-02b.js` | delen |
 | `app-02c.js` | live samenwerking en documentbeleid |
+| `app-02d.js` | Modelvrije briefopbouw en klassiek voorlezen delen de Office-rechten en opslag |
 | `app-03.js` | Rahul leest mee |
 
 ## `apps/office/blad.js`
@@ -611,7 +613,7 @@ omlaag.
 
 ## `apps/werkplek-bureaus.js`
 
-`public/apps/werkplek-bureaus/` -- 2 delen, 223 regels in de delen
+`public/apps/werkplek-bureaus/` -- 2 delen, 225 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -788,7 +790,7 @@ omlaag.
 
 ## `shared/i18n.js`
 
-`public/shared/i18n/` -- 9 delen, 1867 regels in de delen
+`public/shared/i18n/` -- 9 delen, 1869 regels in de delen
 
 | deel | onderwerp |
 |---|---|

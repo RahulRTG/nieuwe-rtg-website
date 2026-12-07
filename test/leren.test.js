@@ -63,13 +63,28 @@ test('overhoorlijsten: maken, ophalen en de beste score bijhouden', async () => 
   assert.equal(na.lijsten[0].beste.goed, 2, 'de beste score blijft staan');
 });
 
-test('de AI-lijst werkt ook zonder sleutel: een net demosetje', async () => {
+test('een gecontroleerde vaste lijst werkt zonder sleutel, zonder onderwerp te verzinnen', async () => {
   const { A } = await gezinsLeden();
   const d = await json(await leren('/api/rtf/leren/lijst-ai', { onderwerp: 'hoofdsteden van Europa', groep: 'kind' }, A));
-  assert.ok(d.ok && d.demo, 'zonder AI-sleutel komt het demosetje');
+  assert.ok(d.ok && d.aangemaakt, 'de gecontroleerde vaste lijst is gekozen');
+  assert.equal(d.ai, false);
+  assert.equal(d.handmatig, true);
+  assert.equal(d.bron, 'gecontroleerde-vaste-lijst');
+  assert.equal(d.demo, undefined);
+  assert.equal(d.werkkaart.uitvoering, 'handmatig');
   const haal = await json(await leren('/api/rtf/leren/lijst-haal', { id: d.id }, A));
   assert.ok(haal.lijst.paren.length >= 8, 'een volwaardige lijst');
   assert.match(haal.lijst.naam, /Hoofdsteden/, 'het onderwerp is herkend');
+
+  const voor = await json(await leren('/api/rtf/leren/lijsten', {}, A));
+  const onbekend = await json(await leren('/api/rtf/leren/lijst-ai', { onderwerp: 'zeldzame sterrenbeelden voor mijn spreekbeurt', groep: 'kind' }, A));
+  assert.equal(onbekend.ai, false);
+  assert.equal(onbekend.handmatig, true);
+  assert.equal(onbekend.aangemaakt, false);
+  assert.equal(onbekend.id, undefined, 'een onbekend onderwerp wordt niet als verzonnen lijst bewaard');
+  assert.equal(onbekend.werkkaart.capability, 'leren.overhoren.lijst.opstellen');
+  const na = await json(await leren('/api/rtf/leren/lijsten', {}, A));
+  assert.equal(na.lijsten.length, voor.lijsten.length, 'de werkkaart schrijft niets weg');
 });
 
 test('het overhoorduel: uitdagen op codenaam, live standen en een winnaar', async () => {
@@ -138,7 +153,7 @@ test('samen aan een project: uitnodigen, taken claimen en afvinken, notities en 
   assert.ok(weg.ok);
 });
 
-test('schrijven: opdrachten per leeftijd, buddy-feedback (demo) en bewaren', async () => {
+test('schrijven: opdrachten per leeftijd, een tekstcontrolekaart en bewaren', async () => {
   const { A } = await gezinsLeden();
   const kind = await json(await leren('/api/rtf/leren/schrijf-opdracht', { groep: 'kind' }, A));
   const volw = await json(await leren('/api/rtf/leren/schrijf-opdracht', { groep: 'volw' }, A));
@@ -147,8 +162,13 @@ test('schrijven: opdrachten per leeftijd, buddy-feedback (demo) en bewaren', asy
   assert.equal((await leren('/api/rtf/leren/schrijf-feedback', { tekst: 'kort', groep: 'kind' }, A)).status, 400);
   const tekst = 'er was eens een hond die kon praten en hij zei elke ochtend goedemorgen tegen de postbode en dan lachte iedereen in de straat heel hard';
   const fb = await json(await leren('/api/rtf/leren/schrijf-feedback', { tekst, opdracht: kind.opdracht, groep: 'kind', buddy: 'man' }, A));
-  assert.ok(fb.demo && fb.feedback.length > 40, 'de demofeedback leest echt mee');
-  assert.match(fb.feedback, /Fayaz/, 'de gekozen buddy ondertekent');
+  assert.equal(fb.ai, false);
+  assert.equal(fb.handmatig, true);
+  assert.equal(fb.bron, 'tekstkenmerken-en-schrijfregels');
+  assert.equal(fb.demo, undefined);
+  assert.equal(fb.werkkaart.uitvoering, 'handmatig');
+  assert.ok(fb.feedback.length > 40, 'de tekstcontrolekaart geeft concrete regels');
+  assert.doesNotMatch(fb.feedback, /Fayaz|Amber|Robin|Wat goed/i, 'geen persoonlijke buddy-stem');
   await leren('/api/rtf/leren/schrijf-bewaar', { opdracht: kind.opdracht, tekst, feedback: fb.feedback }, A);
   const alle = await json(await leren('/api/rtf/leren/schrijfsels', {}, A));
   assert.equal(alle.schrijfsels.length, 1, 'het stuk is bewaard');

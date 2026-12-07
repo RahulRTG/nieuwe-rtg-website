@@ -24,12 +24,14 @@ async function api(base, route, body, token) {
   return data;
 }
 
-async function nieuwLid(base) {
+async function nieuwLid(base, betaaldeTestmap) {
   const uniek = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const lid = await api(base, '/api/auth/register', {
     name: 'Spatial Reisproef', email: 'spatial-travel-' + uniek + '@voorbeeld.test',
     phone: '0612345678', password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg'
   });
+  assert.equal(lid.state.user.tier, 'guest', 'registratie geeft geen betaalde toegang');
+  if (betaaldeTestmap) h.maakBetaaldRtgTestaccount(betaaldeTestmap, 'spatial-travel-' + uniek + '@voorbeeld.test');
   const status = await api(base, '/api/onboarding/status', {}, lid.token);
   await api(base, '/api/onboarding/teken', {
     naam: 'Spatial Reisproef', akkoord: true, contractVersion: status.contract.versie
@@ -55,7 +57,7 @@ test('TravelOS blijft licht, rondt één aanvraag af en stopt bij een sessiewiss
     const srv = await h.startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: dataDir } });
     const browser = await h.startBrowser(pw);
     try {
-      const token = await nieuwLid(srv.base);
+      const token = await nieuwLid(srv.base, dataDir);
       const anderToken = await nieuwLid(srv.base);
 
       // Mobiel start de werktafel in Peek. Travel mag daar zijn catalogus nog

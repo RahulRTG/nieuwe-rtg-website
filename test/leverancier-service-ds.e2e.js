@@ -3,11 +3,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, elevateTier, edgeRahul } = require('./helper');
+const os = require('node:os');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, elevateTier, edgeRahul, maakBetaaldRtgTestaccount } = require('./helper');
 const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 const routes = { service: '/apps/leverancier-service.html', aanvragen: '/apps/leverancier-aanvragen.html' };
-let srv, browser, token, lid, aanvraag;
+let srv, browser, token, lid, aanvraag, dataDir;
 async function post(pad, body, auth) {
   const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json',
     ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(body || {}) });
@@ -45,7 +46,8 @@ async function ontwerp(page) {
 }
 test.before(async () => {
   if (skip) return;
-  srv = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_AI_UIT: '1', SMTP_URL: '', OFFICE_CODE: 'RTG-OFFICE' } });
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-leverancier-service-ds-'));
+  srv = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_AI_UIT: '1', SMTP_URL: '', OFFICE_CODE: 'RTG-OFFICE', RTG_DATA_DIR: dataDir } });
   browser = await pw.chromium.launch(browserOpties(pw));
   const roster = await post('/api/supplier/roster', { code: 'SERENA' });
   const manager = roster.staff.find(s => s.role === 'manager'); assert.ok(manager);
@@ -54,9 +56,13 @@ test.before(async () => {
   lid = (await post('/api/auth/register', { name: 'DS Aanvrager', email: 'ds-aanvrager@example.test', phone: '0612345674',
     password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
   assert.ok(lid);
+  maakBetaaldRtgTestaccount(dataDir, 'ds-aanvrager@example.test');
   aanvraag = (await post('/api/mall/aanvraag', { wat: 'Gezichtsbehandeling zaterdag', verdieping: 'beauty', plek: 'Ibiza' }, lid)).aanvraag;
 });
-test.after(async () => { if (browser) await browser.close(); if (srv) await stop(srv.child); });
+test.after(async () => {
+  try { if (browser) await browser.close(); }
+  finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
 test('Rahul behoudt de legacy-presentatie op hosts met eigen globale CSS', { skip }, async () => {
   const legacyLid = (await post('/api/auth/register', { name: 'Legacy Browserproef', email: 'legacy-presentatie@example.test',
     phone: '0612345678', password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg' })).token;

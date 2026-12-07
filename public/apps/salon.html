@@ -471,9 +471,12 @@ function tekenMediaKeuze(){
       '<label>Handeling<input data-beeld-handeling="'+i+'" maxlength="60" value="'+esc((m.beeldgegevens||{}).handeling||'')+'"></label>'+
       '<label>Plaats (optioneel)<input data-beeld-plaats="'+i+'" maxlength="40" value="'+esc((m.beeldgegevens||{}).plaats||'')+'"></label>'+
       '<button type="button" data-beeld-bouw="'+i+'">Bouw beschrijving</button></details></figure>').join('');
-  $('#mini').querySelectorAll('[data-alt]').forEach(inp=>inp.oninput=()=>{ NIEUW.media[Number(inp.dataset.alt)].alt=inp.value; });
+  $('#mini').querySelectorAll('[data-alt]').forEach(inp=>inp.oninput=()=>{ const m=NIEUW.media[Number(inp.dataset.alt)];
+    m.alt=inp.value; m.beeldVersie=(m.beeldVersie||0)+1;
+  });
   $('#mini').querySelectorAll('[data-ond]').forEach(inp=>inp.oninput=()=>{ const m=NIEUW.media[Number(inp.dataset.ond)];
     m.ondertitelTekst=inp.value; delete m.tijdregelbestand;
+    m.invoerVersie=(m.invoerVersie||0)+1;
     m.ondertitelStatus='Handmatig bewerkt; import niet langer actief.';
     inp.closest('.ondertitel-keuze').querySelector('.ondertitel-stand').textContent=m.ondertitelStatus;
   });
@@ -481,16 +484,18 @@ function tekenMediaKeuze(){
     $('#mini').querySelectorAll('[data-beeld-'+veld+']').forEach(inp=>inp.oninput=()=>{
       const m=NIEUW.media[Number(inp.getAttribute('data-beeld-'+veld))];
       if(!m.beeldgegevens) m.beeldgegevens={}; m.beeldgegevens[veld]=inp.value;
+      m.beeldVersie=(m.beeldVersie||0)+1;
     });
   });
   $('#mini').querySelectorAll('[data-beeld-bouw]').forEach(b=>b.onclick=()=>werk(b,async()=>{
     const i=Number(b.dataset.beeldBouw), item=NIEUW.media[i];
+    const versie=item.beeldVersie=(item.beeldVersie||0)+1;
     const gegevens={onderwerp:$('[data-beeld-onderwerp="'+i+'"]').value,
       handeling:$('[data-beeld-handeling="'+i+'"]').value,plaats:$('[data-beeld-plaats="'+i+'"]').value};
     const r=await api('/api/salon/ai/bijschrift',{beeldgegevens:gegevens});
     if(!NIEUW.media.includes(item)) return;
-    if(Object.keys(gegevens).some(k=>(item.beeldgegevens||{})[k]!==gegevens[k]&&((item.beeldgegevens||{})[k]||'')!==gegevens[k])){
-      $('#mediaStatus').textContent='De beeldgegevens zijn gewijzigd. Bouw de beschrijving opnieuw.'; return;
+    if(item.beeldVersie!==versie){
+      $('#mediaStatus').textContent='De beschrijving of beeldgegevens zijn gewijzigd. Uw eigen invoer is behouden.'; return;
     }
     item.alt=r.beschrijving; item.beeldgegevens=gegevens;
     $('[data-alt="'+i+'"]').value=item.alt; $('#mediaStatus').textContent=r.toelichting;
@@ -499,14 +504,24 @@ function tekenMediaKeuze(){
     const item=NIEUW.media[Number(inp.dataset.tijdregelbestand)], f=inp.files[0];
     if(!f) return;
     if(f.size>65536) throw new Error('Het tijdregelbestand mag maximaal 64 KiB zijn.');
-    const bron=await f.text();
-    const r=await api('/api/salon/ondertitels',{uploadId:await uploadMedia(item),duurS:item.duurS,tijdregelbestand:bron});
-    if(!NIEUW.media.includes(item)) return;
-    item.tijdregelbestand=bron; item.ondertitels=r.ondertitels;
-    item.ondertitelTekst=cuesNaarVel(r.ondertitels); item.ondertitelStatus=r.toelichting;
-    tekenMediaKeuze(); $('#mediaStatus').textContent=r.toelichting;
+    const versie=item.invoerVersie=(item.invoerVersie||0)+1;
+    item.importBezig=(item.importBezig||0)+1;
+    try{
+      const bron=await f.text();
+      const r=await api('/api/salon/ondertitels',{uploadId:await uploadMedia(item),duurS:item.duurS,tijdregelbestand:bron});
+      if(!NIEUW.media.includes(item)) return;
+      if(item.invoerVersie!==versie){
+        $('#mediaStatus').textContent='De ondertitelkeuze is gewijzigd. Uw eigen invoer is behouden.'; return;
+      }
+      item.tijdregelbestand=bron; item.ondertitels=r.ondertitels;
+      item.ondertitelTekst=cuesNaarVel(r.ondertitels); item.ondertitelStatus=r.toelichting;
+      tekenMediaKeuze(); $('#mediaStatus').textContent=r.toelichting;
+    } finally { item.importBezig--; }
   }));
-  $('#mini').querySelectorAll('[data-stil]').forEach(inp=>inp.onchange=()=>{ const m=NIEUW.media[Number(inp.dataset.stil)]; m.stil=inp.checked; m.ondertitelStatus=inp.checked?'Geen gesproken tekst':''; tekenMediaKeuze(); });
+  $('#mini').querySelectorAll('[data-stil]').forEach(inp=>inp.onchange=()=>{ const m=NIEUW.media[Number(inp.dataset.stil)];
+    m.invoerVersie=(m.invoerVersie||0)+1;
+    m.stil=inp.checked; m.ondertitelStatus=inp.checked?'Geen gesproken tekst':''; tekenMediaKeuze();
+  });
   $('#mini').querySelectorAll('[data-auto]').forEach(b=>b.onclick=()=>werk(b,async()=>{
     $('#mediaStatus').textContent='Ondertitels maken...'; await ondertitelVideo(NIEUW.media[Number(b.dataset.auto)],true);
     tekenMediaKeuze(); $('#mediaStatus').textContent='De ondertitels staan klaar. Lees ze even na.';
@@ -555,7 +570,7 @@ function tekenPlaats(){
     werk($('#bijschriftknop'),async()=>{ meld('Bijschrift wordt voorbereid...');
       const r=await api('/api/salon/ai/bijschrift',{steekwoorden:w,plaats:$('#pplaats').value});
       if(r.handmatig&&r.werkkaart){
-        $('#ptekst').value=''; $('#ptekst').focus();
+        $('#ptekst').focus();
         meld('AI-vrije werkkaart: schrijf je eigen bijschrift. Er is niets automatisch opgesteld.');
         return;
       }
@@ -564,6 +579,7 @@ function tekenPlaats(){
   $('#plaatsknop').onclick=()=>{
     const knop=$('#plaatsknop');
     werk(knop,async()=>{
+      if(NIEUW.media.some(m=>m.importBezig)) throw new Error('Wacht tot de ondertitelimport klaar is en controleer daarna uw keuze.');
       const media=[];
       for(let i=0;i<NIEUW.media.length;i++){
         $('#mediaStatus').textContent='Uploaden '+(i+1)+' van '+NIEUW.media.length+'...';

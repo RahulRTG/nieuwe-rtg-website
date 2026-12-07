@@ -88,6 +88,13 @@ bouwt de beschrijving, weigert een fout bestand en een andere uploader, plaatst
 expliciet en leest beide resultaten na herladen terug. Dit is een Salon-proef,
 geen kwalificatie van alle rollen, live gesprekken of mediatoepassingen.
 
+De AI-vrije werkkaarten in Salon en Berichten behouden bestaande concepttekst;
+een hulpvraag is geen opdracht om eigen invoer te wissen. Bij de Salon-bouwer
+en tijdregelimport worden vertraagde antwoorden niet over nieuwere invoer gezet,
+ook niet na heen-en-terug wijzigen. Publiceren wacht zolang een ondertitelimport
+loopt. De gerichte browserproeven gebruiken echte serverantwoorden en vertragen
+alleen de aflevering om deze gelijktijdigheid te controleren.
+
 `RTG_AI_UIT=1` is de harde productstand voor een huis dat geheel zonder
 modelinference moet kunnen werken. Hij blokkeert externe en lokale providers,
 toestelmodellen, browser-spraakherkenning en browser-spraaksynthese, ook wanneer daarvoor configuratie
@@ -143,6 +150,8 @@ verwijdering, gedeelde rechten en een vertraagd oud lijstantwoord. De laatste
 proef heeft een begrensde wacht op het onderschepte antwoord en geeft dat
 antwoord ook bij een mislukte controle vrij. De browser
 gebruikt echte lokale routes en opslag, geen gesimuleerde mutatieantwoorden.
+De Salon-mediaflow en Berichten-regressie draaien inmiddels in hetzelfde
+commando mee, inclusief behoud van concepten en vertraagde media-antwoorden.
 Dit is een gerichte regressie, geen nieuwe volledige APPWERKT-meting.
 De proef vond bij Bestellen een echte overlap: de desktoplaag verwijderde de
 eigen onderruimte van het scherm, waardoor de Home-knop over Bezorgen viel.

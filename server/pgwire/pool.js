@@ -26,7 +26,13 @@ class Pool extends EventEmitter {
   async _maak() {
     const c = new Client(this._cfg);
     this._alle.add(c);
-    c.on('error', (e) => { if (!c._inGebruik) this.emit('error', e, c); this._verwijder(c); });
+    c.on('error', (e) => {
+      const levend = this._alle.has(c);
+      this._verwijder(c);
+      // Na end() of idle-afvoer kan een socket nog een late reset melden.
+      // Alleen een verbinding die de pool nog bezat is een nieuwe poolfout.
+      if (levend && !c._inGebruik) this.emit('error', e, c);
+    });
     c.on('close', () => this._verwijder(c));
     try {
       await c.connect();

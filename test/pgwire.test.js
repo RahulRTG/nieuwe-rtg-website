@@ -91,6 +91,26 @@ test('lege pool: tellers en options kloppen (geen verbinding nodig)', () => {
   assert.equal(typeof p.end, 'function');
 });
 
+test('pool meldt fouten van levende idle clients, niet van al afgestoten verbindingen', async t => {
+  t.mock.method(pg.Client.prototype, 'connect', async () => {});
+  const p = new pg.Pool({ idleTimeoutMillis: 0 });
+  const c = await p.connect();
+  c.release();
+  const fout = new Error('late ECONNRESET');
+  let melding;
+  p.once('error', (e, client) => { melding = { e, client, aantal: p.totalCount }; });
+  c.emit('error', fout);
+  assert.deepEqual(melding, { e: fout, client: c, aantal: 0 }, 'een echte idle-fout blijft zichtbaar, na verwijdering');
+  assert.equal(p.idleCount, 0);
+  assert.doesNotThrow(() => c.emit('error', fout), 'dezelfde afgestoten verbinding kan niet opnieuw de pool laten vallen');
+  const tweede = await p.connect();
+  tweede.release();
+  await p.end();
+  assert.doesNotThrow(() => tweede.emit('error', fout), 'late socketfout na bewuste afsluiting is geen actieve poolfout');
+  assert.equal(p.totalCount, 0);
+  assert.equal(p.idleCount, 0);
+});
+
 test('query op een gesloten client faalt direct in plaats van eeuwig te wachten', async () => {
   const c = new pg.Client({ host: '127.0.0.1', port: 1, user: 'u', database: 'd' });
   c._dood = true;

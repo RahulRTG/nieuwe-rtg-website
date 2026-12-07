@@ -1149,8 +1149,13 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     await los.evaluate(() => { document.querySelector('#rvPanes [data-actief] iframe').contentWindow.location.href = '/apps/reizen.html?embed=1#reizen'; });
     await los.waitForFunction(() => {
       const f = document.querySelector('#rvPanes [data-actief] iframe');
-      const tabs = f && f.contentDocument && f.contentDocument.querySelector('.hoofdtabs');
-      return !!(f && f.contentWindow.location.pathname === '/apps/reizen.html' &&
+      const doc = f && f.contentDocument;
+      const tabs = doc && doc.querySelector('.hoofdtabs');
+      /* location wisselt voordat het nieuwe document en zijn DS-schil klaar
+         zijn. Een nog ontbrekende tabrail is geen bewijs van onderdrukking. */
+      return !!(f && doc && doc.body && doc.body.dataset.dsReady === 'true' &&
+        doc.documentElement.getAttribute('data-ds-ingebed') === '1' &&
+        f.contentWindow.location.pathname === '/apps/reizen.html' &&
         f.contentWindow.location.search.includes('embed=1') && !f.contentDocument.querySelector('#rtgCommand') &&
         (!tabs || getComputedStyle(tabs).display === 'none'));
     }, null, { timeout: 20000 });

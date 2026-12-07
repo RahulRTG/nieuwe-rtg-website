@@ -61,8 +61,11 @@ async function open(page, route, base, stand) {
 async function painted(page, selector) {
   const target = page.locator(selector).first();
   await target.waitFor({state:'visible'});
-  await target.scrollIntoViewIfNeeded();
   const state = await target.evaluate(el => {
+    // Scroll en meet hetzelfde actuele element in één DOM-taak. Command kan
+    // tijdens de asynchrone WebKit-stabiliteitswacht zijn startinhoud vervangen;
+    // een losgeraakte oude node zegt niets over de zichtbare nieuwe inhoud.
+    el.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
     const r = el.getBoundingClientRect();
     let left = Math.max(0,r.left), right = Math.min(innerWidth,r.right);
     let top = Math.max(0,r.top), bottom = Math.min(innerHeight,r.bottom);

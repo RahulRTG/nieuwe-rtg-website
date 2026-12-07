@@ -46,7 +46,7 @@
    ========================================================================== */
 /* LET OP -- deze toets vraagt de database VOOR ZICHZELF (zie leden-gids-pg). */
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -54,7 +54,7 @@ const path = require('path');
 const { startServer, stop, stopNet } = require('./helper');
 
 const HEEFT_PG = !!(process.env.DATABASE_URL || process.env.PG_URL);
-const OVERSLAAN = vereist('pg', !!HEEFT_PG, 'geen DATABASE_URL: de duurzaamheid van de opslaglaag is alleen in Postgres-modus te toetsen');
+verplicht('pg', !!HEEFT_PG, 'geen DATABASE_URL: de duurzaamheid van de opslaglaag is alleen in Postgres-modus te toetsen');
 const KYC_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 function api(base, pad, body, token) {
@@ -78,7 +78,7 @@ async function lid(base, merk) {
 const saldo = (base, t) => api(base, '/api/pay/overzicht', {}, t).then(r => r.body);
 
 test('een idem-sleutel overleeft een nette herstart: geen tweede boeking na een deploy',
-  { skip: OVERSLAAN }, async () => {
+  async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-duurzaam-'));
   let srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
   try {
@@ -127,7 +127,7 @@ test('een idem-sleutel overleeft een nette herstart: geen tweede boeking na een 
   }
 });
 
-test('de spiegel herkent zijn eigen melding, en die van een ander niet', { skip: OVERSLAAN }, async () => {
+test('de spiegel herkent zijn eigen melding, en die van een ander niet', async () => {
   const { maakPgAccounts } = require('../server/pgaccounts');
   const url = process.env.DATABASE_URL || process.env.PG_URL;
   const een = maakPgAccounts({ url, log: { warn: () => {} } });

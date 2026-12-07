@@ -17,6 +17,17 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { vereist, vereistAlle, eisen, infraOordeel, SOORTEN } = require('./infra');
 
+test('verplichte dienstproeven falen zonder infrastructuur, ook buiten CI', () => {
+  const { verplicht, verplichtAlle } = require('./infra');
+  assert.equal(verplicht('pg', true, 'database ontbreekt', {}), undefined);
+  assert.throws(() => verplicht('pg', false, 'database ontbreekt', {}), /\[infra:pg\].*database ontbreekt/);
+  assert.throws(() => verplichtAlle([['pg', true], ['redis', false]], 'bus ontbreekt', {}), /\[infra:redis\].*bus ontbreekt/);
+  assert.throws(() => verplichtAlle([['pg', false], ['redis', true]], 'database ontbreekt', {}), /\[infra:pg\]/);
+  assert.equal(verplichtAlle([['pg', true], ['redis', true]], '', {}), undefined);
+  assert.throws(() => verplicht('onbekend', true, '', {}), /onbekende soort/);
+  assert.throws(() => verplicht('pg', true, '', { RTG_EIS_INFRA: 'tikfout' }), /onbekende soort/);
+});
+
 test('1. zonder schakelaar: aanwezig is false, ontbrekend is een reden MET etiket', () => {
   const env = {};
   assert.equal(vereist('pg', true, 'x', env), false);

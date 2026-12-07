@@ -3,12 +3,12 @@
    rotatie en intrekking moeten onder hetzelfde advisory slot serialiseren. */
 'use strict';
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
-const OVERSLAAN = vereist('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
+verplicht('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
 const sessie = (letter, gezin = 'GEZIN-A') => ({
   handle: 'rtf:' + gezin + ':' + letter,
   codenaam: 'Profiel ' + letter,
@@ -16,7 +16,7 @@ const sessie = (letter, gezin = 'GEZIN-A') => ({
 });
 
 test('Foundation Samen is hash-only en atomair over twee PostgreSQL-instances',
-  { skip: OVERSLAAN, timeout: 120000 }, async () => {
+  { timeout: 120000 }, async () => {
     const { maakPg } = require('../server/pg');
     const { merge3 } = require('../server/db/merge');
     const kluis = require('../server/kluis');

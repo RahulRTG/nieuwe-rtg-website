@@ -6,14 +6,14 @@
 'use strict';
 
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { startServer, stop, stroomAdres } = require('./helper');
 
-const OVERSLAAN = vereist('redis', !!process.env.REDIS_URL, 'vereist een echte REDIS_URL voor twee losse processen');
+verplicht('redis', !!process.env.REDIS_URL, 'vereist een echte REDIS_URL voor twee losse processen');
 const OWNER = 'intrekking-eigenaar@x.nl';
 const MAP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-intrekking-cluster-'));
 const MAP_A = path.join(MAP, 'a');
@@ -86,7 +86,7 @@ async function sluitBinnen(reader, ms) {
 }
 
 test('intrekking op A sluit een bestaande persoonlijke SSE op B via Redis',
-  { skip: OVERSLAAN, timeout: 180000 }, async () => {
+  { timeout: 180000 }, async () => {
     const env = { SMTP_URL: '', RTG_OWNER_EMAIL: OWNER,
       RTG_SECRET_KEY: 's'.repeat(64), RTG_VAULT_KEY: 'v'.repeat(64),
       RTG_ISOLATIE_AFDWINGEN: '1' };

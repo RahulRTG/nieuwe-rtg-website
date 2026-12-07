@@ -5,15 +5,15 @@
 'use strict';
 
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
-const OVERSLAAN = vereist('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
+verplicht('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
 
 test('Foundation-persoonscode is één multi-instance collectietransactie',
-  { skip: OVERSLAAN }, async () => {
+  async () => {
     const { merge3 } = require('../server/db');
     const { maakPg } = require('../server/pg');
     const kluis = require('../server/kluis');

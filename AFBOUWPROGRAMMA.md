@@ -1,5 +1,44 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Poort 0: inhoudelijke schuldafbouw — 7 december 2026
+
+Deze tranche volgt op `974296e42`; dit is lokale verificatie van de werkboom,
+geen immutable releasekwalificatie en geen toestemming voor een merge of uitrol.
+
+- 32 bestanden uit de bestaande verplichte PostgreSQL-lijst gebruiken nu
+  `verplicht`/`verplichtAlle` in `test/infra.js`. Ontbrekende diensten leveren
+  ook buiten CI een fout op, geen succesvolle skip. De gewone CI-scherven
+  blijven de ongewijzigde lijst aan de afzonderlijke databasejob overdragen.
+- De bestaande meter `zelfpoortendeToetsen` daalt van 48 naar 15; alleen die
+  norm is aangescherpt. Alle 32 bestanden zijn zonder diensten gestart en
+  weigerden met een infrastructuurfout. `normverval` bevestigt aflossing van
+  de twee verlopen afspraken op deze meter: 25 andere verlopen afspraken
+  blijven open. Geen datum, uitzondering of meetbereik is verruimd.
+- De echte databaseproef vond een afsluitrace in `server/pgwire/pool.js`:
+  een late socketfout van een reeds afgestoten verbinding kon de pool alsnog
+  fataal laten falen. De pool verwijdert nu eerst de verbinding en meldt
+  alleen fouten van verbindingen die hij nog bezat. De regressietoets is
+  eerst rood gezien; fouten van levende idle-verbindingen blijven zichtbaar.
+- Node 26.14.0: infra/pgwire 17/17, suiteplanner/deltapoort 28/28,
+  PostgreSQL-transport/Experience-register/normverval 50/50 en stillezing 7/7
+  groen, zonder skips of todo. Norm, deltapoort en de volledige statische
+  controle groen binnen hun eigen bereik. De verouderde testindex `BEWIJS.md`
+  is opnieuw afgeleid en gecontroleerd.
+- De volledige lokale PostgreSQL/Redis-run eindigde op 59/60 bestanden;
+  alle 32 aangepaste bestanden slaagden. `werkplek-taak-workers.pg.test.js`
+  kreeg bij uitloggen 503 in plaats van 200. De afzonderlijke diagnostische
+  herhaling slaagde 4/4, maar verklaart de eerdere fout niet en vervangt
+  geen schone integrale run. Daarom geen nieuw geslaagd PG-releasebewijs.
+- De lokale browserinstallatie is gelijkgetrokken met het bestaande lockbestand:
+  Playwright 1.65.0 en Chromium 158.0.8127.18. De offline-reisketen slaagt
+  daarmee lokaal, zowel rechtstreeks als via de gedeelde browserrunner;
+  de eerdere CI-timeout is daarmee nog niet verklaard.
+
+Open onder verantwoordelijkheid van de integrator: de overige 25 verlopen
+afspraken (moduleomvang, dubbele functies en kernafhankelijkheden), de
+multi-instance-uitlogfout en de CI-serviceworker-timeout in de offline-reisketen.
+Het Experience-register blijft NOT_TESTED; alleen zijn bronafdruk is ververst.
+
 ## Actuele uitvoeringsvolgorde — 14 november 2026
 
 ### Productrichting: minder schermen mag, minder overzicht of veiligheid niet

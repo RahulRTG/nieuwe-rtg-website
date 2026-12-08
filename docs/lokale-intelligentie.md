@@ -56,6 +56,18 @@ beoordeling en besluiten blijven afzonderlijk bij een bevoegde mens. Deze grens
 is geen bewijs dat alle betreffende functies al zijn omgebouwd; handmatige
 werkkaarten tellen niet als automatische uitvoering.
 
+### Home Kit: zes vaste demoscènes
+
+De opdracht `vaste-scene` accepteert uitsluitend `sceneId` met filmavond,
+welterusten, ochtend, werk, weg of diner. Vrije wensen en aanvullende velden
+worden binnen dit contract geweigerd. Dezelfde voorstelbouwer draait zonder
+model bij AI aan en uit en schrijft niets, ook geen nieuwe woning. Bewaren en
+starten zijn afzonderlijke bestaande handelingen, gebonden aan de eigen sessie.
+Sloten zijn uitgesloten. Dit zijn geregistreerde demoapparaatstanden, geen
+bevestiging van fysieke aansturing. De schermkeuze maakt oude antwoorden
+ongeldig; een mislukte opslagaanvraag laat het voorstel beschikbaar voor herstel.
+De legacy vrije API-vraag blijft apart en telt niet als deze automatische taak.
+
 ### Luchthaven en brigade: administratieve cockpitregistraties
 
 De opdracht `cockpitoverzicht` leest vaste tellingen uit de bestaande
@@ -70,6 +82,19 @@ De gezamenlijke antwoordbediening woont in `werkvloer-hulp.js`, na
 `werkvloer.js` geladen door beide schermen. Een nieuwere aanvraag, schermwissel
 of andere sessie voorkomt dat een oud antwoord alsnog wordt getoond. Nieuwere
 eigen vraagtekst wordt niet door een oud antwoord gewist.
+
+### Belastingkantoor: cockpitfeiten zonder fiscale duiding
+
+De opdracht `cockpitoverzicht` geeft zes bestaande tellingen en zes bedragen
+in hele euro uit de inspecteurscockpit. Het aanslagjaar en de begrenzing van het
+btw-beeld tot maximaal honderd ondernemingen staan erbij; de overige tellingen
+betreffen alle bewaarde registraties. Een betaald-markering is geen bewijs van
+betaling. Ongeldige bronwaarden, vrije vragen naast de opdracht en extra velden
+worden geweigerd. Geen signalenteksten of persoonsgegevens worden overgenomen,
+geen burger wordt geprioriteerd en er wordt geen herinnering, regeling of
+kwijtschelding uitgevoerd. De bestaande rijkspoort blijft gelden. AI aan of uit
+geeft hetzelfde modelvrije resultaat; een nieuwe aanvraag of afmelding maakt
+een laat schermantwoord ongeldig.
 
 ### Rechtbank: rolcontrole zonder juridisch oordeel
 

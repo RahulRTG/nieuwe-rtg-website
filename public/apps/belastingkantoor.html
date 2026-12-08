@@ -123,11 +123,12 @@
     <div class="kpis" id="kpis"></div>
     <div class="ai">
       <h3>Inspecteurs-hulp</h3>
+      <button class="knop" id="aiFeiten" type="button">Registratieoverzicht zonder AI</button>
       <div class="rij h-mt0">
         <input class="veld s-1cv8ghr" id="aiV" placeholder="Bijv. wat pak ik vandaag als eerste op?">
         <button class="knop" id="aiK">Vraag</button>
       </div>
-      <div class="uit" id="aiA">Met of zonder model blijft ieder besluit menselijk; zonder model krijgt u een handmatige werkkaart op de cockpitgegevens.</div>
+      <div class="uit" id="aiA">Vaste cockpitfeiten automatisch zonder AI. Vrije vragen blijven apart; persoonlijke beoordeling en ieder besluit blijven bij een bevoegde mens.</div>
     </div>
     <div class="ai s-ezsk1x">
       <h3>Documentenuitgifte</h3>
@@ -182,7 +183,7 @@
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 2800); }
-let TOKEN = null;
+let TOKEN = null, AI_GENERATIE = 0;
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}),
   body: JSON.stringify(body || {})
@@ -195,6 +196,7 @@ const CODE = 'RIJK';
    van collega kan met de wissel-knop in de kop. */
 const SLEUTEL = 'rtg_werk_' + CODE.toLowerCase();
 function afgemeld(){
+  AI_GENERATIE++; $('#aiA').textContent = '';
   TOKEN = null;
   try { localStorage.removeItem(SLEUTEL); } catch(e){}
   const w = document.getElementById('wissel'); if (w) w.hidden = true;
@@ -532,14 +534,22 @@ $('#aanslPer').addEventListener('keydown', e => { if (e.key === 'Enter') laadAan
 function toonWerkantwoord(el, r){
   const kaart = r && r.werkkaart;
   const vervolg = kaart && Array.isArray(kaart.volgende) ? kaart.volgende.map(x => x.label).filter(Boolean).join(' · ') : '';
-  const label = r && r.ai === false ? 'AI-vrije werkkaart · bron: '+(r.bron || 'lokale gegevens')+'\n' : '';
+  const label = r && r.ai === false ? (r.handmatig === false ? 'Automatisch zonder AI' : 'AI-vrije werkkaart')+' · bron: '+(r.bron || 'lokale gegevens')+'\n' : '';
   el.textContent = label + (r && r.antwoord || '') + (vervolg ? '\n\nVolgende stap: '+vervolg : '');
 }
-$('#aiK').addEventListener('click', async () => {
-  const v = $('#aiV').value.trim(); if (!v) return;
+async function leesWerkhulp(body, invoer){
+  const generatie = ++AI_GENERATIE, token = TOKEN;
+  const actueel = () => generatie === AI_GENERATIE && token && token === TOKEN && !$('#app').hidden;
   $('#aiA').textContent = 'Een ogenblik…';
-  try { const r = await api('/api/overheid/bd/ai', { vraag: v }); toonWerkantwoord($('#aiA'), r); $('#aiV').value = ''; }
-  catch(e){ $('#aiA').textContent = e.message; }
+  try { const r = await api('/api/overheid/bd/ai', body);
+    if (!actueel()) return;
+    toonWerkantwoord($('#aiA'), r);
+    if (invoer !== undefined && $('#aiV').value === invoer) $('#aiV').value = '';
+  } catch(e){ if (actueel()) $('#aiA').textContent = e.message; }
+}
+$('#aiFeiten').addEventListener('click', () => leesWerkhulp({ opdracht: 'cockpitoverzicht' }));
+$('#aiK').addEventListener('click', () => {
+  const invoer = $('#aiV').value; if (invoer.trim()) leesWerkhulp({ vraag: invoer.trim() }, invoer);
 });
 $('#aiV').addEventListener('keydown', e => { if (e.key === 'Enter') $('#aiK').click(); });
 

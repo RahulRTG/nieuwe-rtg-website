@@ -84,7 +84,11 @@ module.exports = (kern, { rijk, stuur, wie }) => {
   app.post('/api/overheid/bd/kwijt/besluit', supplierAuth, rijk, (req, res) =>
     stuur(res, overheid.bdKwijtBesluit(wie(req), String(req.body.ref || ''), req.body.akkoord === true)));
   app.post('/api/overheid/bd/ai', supplierAuth, rijk, async (req, res) => {
-    try { res.json(await overheid.bdAI(String(req.body.vraag || ''))); }
+    try {
+      if (Object.hasOwn(req.body, 'opdracht') && Object.keys(req.body).some(k => !['opdracht', 'vraag'].includes(k)))
+        return res.status(422).json({ error: 'Het cockpitoverzicht accepteert geen aanvullende invoervelden.' });
+      stuur(res, await overheid.bdAI(req.body.vraag, req.body.opdracht));
+    }
     catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 };

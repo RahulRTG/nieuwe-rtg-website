@@ -9,7 +9,7 @@ test('modelvrije taak- en bedieningsproeven gebruiken dezelfde strikte uitvoerde
   assert.equal(opdracht(['--taken', '--alleen=bestellen'])[1], '--alleen=bestellen');
   assert.deepEqual(opdracht(['--bediening']), ['--test', '--test-timeout=180000',
     ...[
-      'bankscherm.e2e.js', 'homekit-modelvrij.e2e.js', 'bureau-modelvrij.e2e.js', 'hulpdienst-modelvrij.e2e.js',
+      'bankscherm.e2e.js', 'homekit-modelvrij.e2e.js', 'belastingkantoor-modelvrij.e2e.js', 'bureau-modelvrij.e2e.js', 'hulpdienst-modelvrij.e2e.js',
       'rampbeeld-modelvrij.e2e.js', 'rechtbank-modelvrij.e2e.js', 'werkvloer-modelvrij.e2e.js',
       'modelvrij-open-ingangen.e2e.js', 'office-controls.e2e.js', 'modelvrije-media.e2e.js',
       'comm.e2e.js', 'modelvrije-leren.e2e.js', 'office-formulebouw.e2e.js'

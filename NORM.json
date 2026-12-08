@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 187,
-    "keuringOmvang": 347,
+    "keuringOmvang": 346,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 347 -> 346",
+      "reden": "Vanaf f47812d1f heeft de schoolwereld haar eigen set mutatiecontracten met dezelfde centrale bewijsbouwers en schoolcode-grens.",
+      "waarheen": "proefronde-school registreert 29 schoolroutes zonder gedeelde mutabele toestand. De behoudsproef vergelijkt alle velden van de 140 oorspronkelijke verklaringen met de uitgangscommit; toegangsgrenzen, aftekening en verschil tussen eigen bescherming en platformsleutel blijven gelijk. De 32 contracttests slagen. Dit ene verse omvangpunt is nog niet toegewezen; de afspraak 233 -> 237 blijft open. Het anker 347 legt uitsluitend het eind van de eerdere zevenpuntsaflossing vast."
+    },
     {
       "datum": "2026-12-08",
       "soort": "structureel",
@@ -2828,7 +2835,7 @@
         "van": 354,
         "naar": 347,
         "bronVan": "keuringOmvang 355 -> 354",
-        "bronNaar": "huidige meter",
+        "bronNaar": "keuringOmvang 347 -> 346",
         "bewijs": "Alle zeven genoemde modules hebben inhoudelijke scheidingen en staan onder de waarschuwingsband: productie via specifieke configuratiecontroles, log via redactie/aggregatie, Foundation via gezinsgezag/schoolbrug, gezondheid en verjaardagen via zuivere leesbeelden, media via lijstlezen en horeca via schuifvoorstel. Gerichte log/productie-, Foundation-, media- en horecaproeven zijn opnieuw uitgevoerd; rode grens- en privacyproeven bewaken de scheidingen. De numerieke aflossing gebruikt uitsluitend de zeven verse punten 354 -> 347: media één, gezinsbeelden twee, horeca/gezinsgezag twee en abonnementstoelating/betaalbewijs twee. Oude log/productiepunten en eerder toegewezen verlagingen worden niet hergebruikt. Dit sluit alleen deze omvangafspraak, niet de integrale releasekwalificatie."
       },
       "reden": "Zeven servermodules zijn deze tak in de band 9400-10240 bytes gekomen: config/productie.js, foundation.js, foundation/gasten/gezondheid.js, foundation/gasten/verjaardagen.js, kern/mediaos/lijsten.js, log.js en routes/supplier/horeca/schuif.js. De oorzaak is in alle zeven dezelfde en het is geen code: de reparatieronde 'keuren voor scheppen' (TAKEN.md 7.30) zette naast elke kijk-zonder-scheppen uit waarom die er is, en LAT.md vraagt om precies die uitleg. Drie ervan stonden bovendien even BOVEN de grens en zijn met deze tak teruggebracht (alarm.js 12116 -> 9061 door een afsplitsing, log.js 11274 -> 9445, productie.js 10800 -> 10227), dus keuringTeGroot beweegt de goede kant op. Aflossen is knippen en niet snoeien: verjaardagen.js (10139) en productie.js (10227) hebben de minste marge en horen als eerste een deelbestand af te staan; de vier andere zitten net over de 9400 en kunnen wachten. Wie hier bytes gaat schaven in plaats van knippen, maakt het erger: een bestand op 9399 is een komma van de band af (TAKEN.md 7.21)."

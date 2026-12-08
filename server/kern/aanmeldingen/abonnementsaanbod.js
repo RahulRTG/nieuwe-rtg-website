@@ -1,7 +1,7 @@
 /* Aanbieden en specifiek tekenen binnen de bestaande vier collecties.
    GEACCEPTEERD is de laatste stap hier: geen betaling, factuur of pasactivatie. */
 'use strict';
-const crypto = require('node:crypto');
+const dossier = require('./abonnementstoelating');
 const klok = require('../../lib/klok');
 const { maakContracten } = require('../commercie/contract');
 const vorm = require('./abonnementsaanbod-vorm');
@@ -39,28 +39,6 @@ module.exports = ({ db, bewerkCollectie, accounts, nu = klok.nu, prijsVoor, verr
         return r;
       });
     } catch (_) { return herstel(); }
-  }
-  function dossier(data, id, b, at) {
-    if (b.aanmeldingId) {
-      const a = data.aanmeldingen.find(a => a.id === b.aanmeldingId && a.accountId === id && a.pas === b.pas);
-      if (!a) return vorm.fout(404, 'Geen eigen aanmelding voor deze pas gevonden.');
-      if (['afgewezen', 'ingetrokken'].includes(a.status)) return vorm.fout(409, 'Deze aanmelding kan geen aanbod ontvangen.');
-      if (['business', 'lifestyle'].includes(b.pas)) {
-        const d = a.besluit;
-        if (a.status !== 'geaccepteerd' || !d || d.besluit !== 'geaccepteerd' ||
-            typeof d.door !== 'string' || d.door.trim().length < 2 ||
-            /gedeelde code|RTG-personeel|^AI$|getekend en betaald contract/i.test(d.door) || !Number.isFinite(Date.parse(d.at)))
-          return vorm.fout(403, 'Deze pas vereist eerst herleidbare menselijke toelating op de eigen aanvraag.');
-      }
-      if (b.pas === 'business-lite' && !vorm.object(a.bedrijf))
-        return vorm.fout(409, 'Business Lite vereist een eigen bedrijfsaanvraag.');
-      return a;
-    }
-    if (b.pas !== 'rtg') return vorm.fout(409, 'Deze pas vereist een eigen bestaande aanmelding.');
-    const a = { id: crypto.randomUUID(), accountId: id, pas: b.pas, naam: '', contact: '',
-      status: 'in behandeling', besluit: null, reis: [], bron: 'zelfservice-abonnement', at, bijgewerkt: at };
-    data.aanmeldingen.unshift(a);
-    return a;
   }
   async function aanbod(id, input) {
     const b = vorm.invoer(input);

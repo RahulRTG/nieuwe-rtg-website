@@ -7,6 +7,7 @@ const { plan } = require('../commercie/abonnementsverrekening');
 const { canon } = require('./abonnementsaanbod-vorm');
 const { termijn } = require('./abonnementstermijn');
 const eigenTermijnfactuur = require('./abonnementsfactuur');
+const betaalTijdstip = require('./abonnementsbetaalbewijs');
 const VORM = { contracten: 'lijst', aanmeldingen: 'lijst', onboarding: 'kaart',
   lidmaatschapBetalingen: 'lijst' };
 
@@ -42,18 +43,8 @@ module.exports = ({ db, accounts, betaal, bewerkCollectie, nu, rechten }) => {
       const x = schema?.termijnen.find(x => x.nr === nr);
       if (!x) throw Error('De duurzame contracttermijn ontbreekt.');
       const inv = eigenTermijnfactuur(md, contract, x);
-      let at = nu();
-      if (x.brutoCenten > 0) {
-        const w = db.data.betaalWaarheid?.[x.betaalWaarheidId];
-        if (!w || w.status !== 'BEVESTIGD' || w.terugbetaaldCenten !== 0 || w.valuta !== 'eur' ||
-            w.actor !== 'acc:' + accountId || w.soort !== 'factuur' || w.bronRef !== x.invoiceId ||
-            w.context?.contractId !== contractId || w.context?.accountId !== accountId || w.context?.own !== true ||
-            w.context?.invoiceId !== x.invoiceId || w.centen !== x.brutoCenten || inv.status !== 'paid' ||
-            !inv.betaalBewijzen?.some(b => b.id === w.id && b.centen === w.centen))
-          throw Error('De exacte eerste betaalverplichting is niet bewezen.');
-        at = w.gebeurtenissen.find(g => g.soort === 'STATUS' && g.naar === 'BEVESTIGD')?.at;
-        if (!at || !Number.isFinite(Date.parse(at))) throw Error('De betaalbevestiging mist haar tijdstip.');
-      }
+      const at = betaalTijdstip({ termijn: x, waarheid: db.data.betaalWaarheid?.[x.betaalWaarheidId],
+        factuur: inv, accountId, contractId, nu });
       if (nr === 1 && !contract.activering) {
         if (contract.status !== 'GEACCEPTEERD' || !afspraak || afspraak.toestemmingRef !== contract.aanbod.hash)
           throw Error('De betaalafspraak of contractstand is niet bevestigd.');

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-08T07:41:21.242Z",
-    "commit": "60ebfc692",
-    "boomVuil": false,
-    "boomAnders": 0,
+    "op": "2026-12-08T08:55:50.180Z",
+    "commit": "c55ef7685",
+    "boomVuil": true,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.14.0"
   },
@@ -322,6 +322,14 @@
         "sourceSha256": "b5740368bf33de5f77eb067e3b9b616dce541df2f85a5e3dbba066130923b967",
         "testSha256": "74288b4b2546853770626e14aebca4b8484d927e84945c72777767984e46bf9b"
       }
+    },
+    "abonnementsgrenzen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/aanmeldingen/abonnementstoelating.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "abonnementsherstel.test.js": {
       "soort": "puur",

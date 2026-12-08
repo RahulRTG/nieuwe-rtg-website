@@ -1,5 +1,26 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Abonnementstoelating en betaalbewijs — 8 december 2026
+
+Vanaf `c55ef7685`: de bestaande dossier- en menselijke toelatingscontrole staat
+in abonnementstoelating.js. Het exacte eerste betaalbewijs wordt zonder opslag
+of activering gevalideerd in abonnementsbetaalbewijs.js. De uitvoerders houden
+hun transacties, hercontrole na wachten en herstelgedrag. Geen prijs, termijn,
+toestemming of Business-/Lifestyle-beleid is gewijzigd.
+
+De gerichte abonnementsronde slaagt 68/68, inclusief HTTP-routes en opslagfalen.
+Vier nieuwe tests bewaken onder meer zestien afzonderlijke vervalsingen van
+het betaalbewijs. Gerichte geheugenmutaties op betaal-eigendom en menselijke
+toelating zijn terecht rood; de mutatiemotor bewijst de nieuwe toets gevoelig.
+De verse omvangmeting daalt van **349 naar 347**, dubbeling blijft **187**.
+
+De zeven verse punten sinds 354 lossen uitsluitend de afspraak 237 -> 244 af.
+Alle zeven oorspronkelijk genoemde modules hebben inhoudelijke grenzen en
+staan onder de waarschuwingsband; oude log-/productiepunten worden niet opnieuw
+uitgegeven. De eerdere vijf punten waren nog niet toegewezen. Dit is geen
+integrale kwalificatie: remote CI, main-integratie en de overige releasepoorten
+blijven afzonderlijk te bewijzen. Geen merge of productie-uitrol.
+
 ## Geldvoorstellen en gezinsgezag — 8 december 2026
 
 Vanaf `9758ec074`: horeca-schuiven rekent eerst in schuifvoorstel.js, zonder

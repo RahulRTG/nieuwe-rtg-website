@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-11-14T04:28:44.514Z",
-  "commit": "74e9ff92c",
-  "boomVuil": false,
-  "boomAnders": 1,
+  "op": "2026-12-07T23:35:37.278Z",
+  "commit": "2db721b1a",
+  "boomVuil": true,
+  "boomAnders": 6,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v24.18.0"
+  "node": "v26.14.0"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
@@ -1598,43 +1598,43 @@
   },
   {
    "sleutel": "POST /api/foundation/gezin/verjaardag/persoon",
-   "bestand": "server/foundation/gasten/verjaardagen.js:51",
+   "bestand": "server/foundation/gasten/verjaardagen.js:41",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/verjaardag/persoon/verwijder",
-   "bestand": "server/foundation/gasten/verjaardagen.js:68",
+   "bestand": "server/foundation/gasten/verjaardagen.js:58",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/verjaardag/potje/bijdrage",
-   "bestand": "server/foundation/gasten/verjaardagen.js:118",
+   "bestand": "server/foundation/gasten/verjaardagen.js:108",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/verjaardag/potje/doel",
-   "bestand": "server/foundation/gasten/verjaardagen.js:135",
+   "bestand": "server/foundation/gasten/verjaardagen.js:125",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/verjaardag/wens",
-   "bestand": "server/foundation/gasten/verjaardagen.js:81",
+   "bestand": "server/foundation/gasten/verjaardagen.js:71",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/verjaardag/wens/claim",
-   "bestand": "server/foundation/gasten/verjaardagen.js:99",
+   "bestand": "server/foundation/gasten/verjaardagen.js:89",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },
   {
    "sleutel": "POST /api/foundation/gezin/verjaardag/wens/verwijder",
-   "bestand": "server/foundation/gasten/verjaardagen.js:93",
+   "bestand": "server/foundation/gasten/verjaardagen.js:83",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },

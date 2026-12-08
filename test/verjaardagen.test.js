@@ -21,8 +21,48 @@ function api(pad, body) {
 const json = r => r.json();
 const overzicht = (code, token) => fetch(BASE + '/api/foundation/gezin/' + code + '/verjaardagen', { headers: { Authorization: 'Bearer ' + token } }).then(json);
 
+test('een leeg overzicht legt geen verjaardagenopslag aan', () => {
+  const g = { profielen: { ouder: { naam: 'Ouder', rol: 'ouder' } } };
+  const voor = JSON.stringify(g);
+  let lees;
+  require('../server/foundation/gasten/verjaardagen')({
+    router: { post() {}, get(pad, fn) { lees = fn; } },
+    familieVan: () => ({ g, p: { id: 'ouder', rol: 'ouder' } }),
+    save() { assert.fail('een leesverzoek mag niet opslaan'); }
+  });
+  let beeld;
+  lees({}, { json(r) { beeld = r; } });
+  assert.deepEqual(beeld.mensen, []);
+  assert.deepEqual(beeld.koppelbaar, [{ pid: 'ouder', naam: 'Ouder' }]);
+  assert.equal(JSON.stringify(g), voor, 'overzicht heeft een lege la gemaakt');
+});
+
 test.before(async () => {
   ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '' }, wachtPad: '/api/foundation/health' }));
+});
+
+test('het leesbeeld bewaart bron, jaarwisseling en verrassingsgrens', () => {
+  const beeldVan = require('../server/foundation/gasten/verjaardagen-beeld');
+  const g = { profielen: { kind: { naam: 'Noor', rol: 'kind' }, ouder: { naam: 'Ouder', rol: 'ouder' }, gast: { naam: 'Gast', rol: 'gast' } } };
+  const v = { mensen: [{ id: 'm', naam: 'Noor', pid: 'kind', door: 'ouder', dag: 1, maand: 1, jaar: 2015 }],
+    wensen: [{ id: 'w', voorId: 'm', tekst: 'Step', door: 'kind', geclaimdDoor: 'ouder' }],
+    potjes: { m: { doel: 100, bijdragen: [{ pid: 'ouder', bedrag: 25.25 }, { pid: 'kind', bedrag: 4.75 }] } } };
+  const voor = JSON.stringify({ g, v });
+  const kalender = { jaar: 2026, maand: 12, dagVanMaand: 31 };
+  const kind = beeldVan({ g, p: { id: 'kind' } }, v, false, kalender);
+  const ouder = beeldVan({ g, p: { id: 'ouder' } }, v, true, kalender);
+  assert.equal(kind.mensen[0].opDatum, '2027-01-01');
+  assert.equal(kind.mensen[0].dagenTot, 1);
+  assert.equal(kind.mensen[0].wordt, 12);
+  assert.deepEqual(kind.mensen[0].wensen[0], { id: 'w', tekst: 'Step', doorMij: true, geclaimd: false, doorMijGeclaimd: false, claimerNaam: '' });
+  assert.equal(kind.mensen[0].pot, null);
+  assert.equal(kind.mensen[0].kanWeg, false);
+  assert.equal(ouder.mensen[0].kanWeg, true);
+  assert.equal(ouder.mensen[0].wensen[0].claimerNaam, 'Ouder');
+  assert.deepEqual(ouder.mensen[0].pot, { doel: 100, totaal: 30, aantal: 2, mijnInleg: 25.25 });
+  assert.deepEqual(kind.koppelbaar, [{ pid: 'ouder', naam: 'Ouder' }]);
+  ouder.mensen[0].wensen[0].tekst = 'gewijzigd';
+  assert.equal(JSON.stringify({ g, v }), voor);
 });
 test.after(() => {
   if (child) try { child.kill('SIGKILL'); } catch (e) {}

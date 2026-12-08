@@ -5,6 +5,23 @@
    Draai los: node --test test/gezondheid.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
+
+test('een leeg gezondheidsoverzicht schept geen kaarten', () => {
+  const g = { profielen: { ouder: { naam: 'Ouder', rol: 'ouder' }, kind: { naam: 'Kind', rol: 'kind' }, gast: { naam: 'Gast', rol: 'gast' } } };
+  const voor = JSON.stringify(g);
+  let lees, beeld;
+  require('../server/foundation/gasten/gezondheid')({
+    router: { post() {}, get(pad, fn) { lees = fn; } },
+    familieVan: () => ({ g, p: { id: 'ouder', rol: 'ouder' } }),
+    decS: x => x, gezondheidToestemming: { heeft: () => false },
+    save() { assert.fail('lezen mag niet opslaan'); }
+  });
+  lees({}, { json(r) { beeld = r; } });
+  assert.deepEqual(beeld.personen.map(p => p.pid), ['ouder', 'kind']);
+  assert.ok(beeld.personen.every(p => p.medicijnen.length === 0 && p.metingen.length === 0));
+  assert.equal(beeld.toestemming, false);
+  assert.equal(JSON.stringify(g), voor, 'overzicht heeft lege gezondheidskaarten aangemaakt');
+});
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

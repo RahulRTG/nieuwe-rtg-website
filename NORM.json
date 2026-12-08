@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 187,
-    "keuringOmvang": 353,
+    "keuringOmvang": 351,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 353 -> 351",
+      "reden": "Vanaf 2db721b1a zijn de leesbeelden van gezondheid en verjaardagen los van hun gezinsregistraties. Twee bandmodules minder, zonder commentaar te schrappen, meetregels te wijzigen of toegang te verruimen.",
+      "waarheen": "gezondheid-beeld.js en verjaardagen-beeld.js bouwen alleen hun bestaande overzicht. De routes houden gezinsdeur, toestemming en schrijfhandelingen; lezen gebruikt kijk in plaats van bak. Beide opslagregressies waren eerst rood. De verjaardagsprojectie is ook met een privacy-geheugenmutatie rood gezien. Gezondheids-, toestemmings-, verjaardags- en productiepoortproeven slagen 30/30. Dit zijn twee verdere deelstappen van 237 -> 244; deze twee omvangpunten zijn nog niet als aflossing toegewezen."
+    },
     {
       "datum": "2026-12-08",
       "soort": "structureel",

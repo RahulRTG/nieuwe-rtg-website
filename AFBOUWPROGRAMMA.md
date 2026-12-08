@@ -1,5 +1,36 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Gezinsbeelden: gezondheid en verjaardagen lezen zonder schrijven — 8 december 2026
+
+Vanaf `2db721b1a`: twee verdere modules van de zeven-module-afspraak
+`keuringOmvang 237 -> 244` hebben een inhoudelijke grens gekregen. Registreren
+en wijzigen blijven bij gezondheid.js en verjaardagen.js; de afzonderlijke
+leesbeelden krijgen geen opslagaanmaak of save. De bestaande gezinsdeur,
+toestemming en Foundation-productiesluiting zijn niet gewijzigd.
+
+Beide nieuwe opslagregressies waren eerst rood: alleen het overzicht openen
+maakte lege gezondheidskaarten of een verjaardagenla. De routes lezen nu via
+kijk(). Het verjaardagsbeeld gebruikt één huiskalender voor het hele overzicht
+en bewaart de afscherming van reserveringen en cadeaupotje voor de jarige.
+Een vaste jaarwisselingsproef bewaakt datum, leeftijd, potbedragen,
+rollen en ongewijzigde bron. Die proef is met een geheugenmutatie die de jarige
+niet meer herkent daadwerkelijk rood gezien op de gelekte reservering.
+
+111 gerichte tests slagen zonder skip/todo: 30 gezondheids-, toestemmings-,
+verjaardags- en productiepoorttests, plus 69 register-/vervaltests en 12
+handlerwachttests. De volledige statische controle en normcontrole slagen. De echte
+serverroutes zijn beproefd; versleuteling van medische tekst en de bestaande
+toestemmingsgrenzen blijven in die proeven groen. Dit is geen herkwalificatie
+van de volledige Foundation of vrijgave van minderjarigenfuncties.
+
+Keuring meet omvang **353 -> 351**, dubbeling blijft **187**. Deze twee punten
+zijn nog niet als aflossing toegewezen; samen met het eerdere mediapunt zijn
+er drie niet-hergebruikte omvangpunten. De vervalpoort meldt nog **21** open
+afspraken. Voor dezelfde zeven-module-afspraak volgen foundation.js en de
+horeca-schuifmodule, plus verificatie van de eerdere grenzen bij productie
+en log. Geen deadline of norm verruimd. Registers zijn opnieuw afgeleid;
+Experience blijft NOT_TESTED. Geen merge of productie-uitrol.
+
 ## Media-afspeellijsten: lezen zonder opslagmutatie of extra inzage — 8 december 2026
 
 Vanaf `c479fc202`: de leesweg van `mediaos/lijsten.js` staat in

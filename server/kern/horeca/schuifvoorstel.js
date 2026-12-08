@@ -1,7 +1,10 @@
 /* Rekenen vóór uitvoeren: geen opslag, route, bevoegdheid of save.
    De route controleert de open rekening en de som, en voert pas daarna uit.
    Gebruik dezelfde regelSom als de geldkern: gecorrigeerde regels blijven
-   bewijs op de bon, maar dragen geen geld of aandeel in een korting. */
+   bewijs op de bon, maar dragen geen geld of aandeel in een korting.
+   Nieuwe bedragen bewaren de bronrekening en hun verdeelberekening: de route
+   maakt de oorspronkelijke bon leeg. Dit is rekenherkomst, geen classificatie
+   als RTG-inkomsten of derdenkosten; daarvoor ontbreekt economisch bewijs. */
 'use strict';
 
 module.exports = ({ id, nu, regelSom, kortingCenten, waarde }) => {
@@ -14,10 +17,14 @@ module.exports = ({ id, nu, regelSom, kortingCenten, waarde }) => {
       for (const k of (bron.kortingen || [])) {
         // De geldkern begrenst korting op de eigen bon; dat plafond mag
         // bij samenvoegen niet ineens de andere tafel gaan subsidiëren.
-        const centen = Math.min(resterend, kortingCenten({ regels: bron.regels, kortingen: [k] }));
+        const plafondVoor = resterend;
+        const eigenKorting = kortingCenten({ regels: bron.regels, kortingen: [k] });
+        const centen = Math.min(plafondVoor, eigenKorting);
         resterend -= centen;
+        const verdeling = { soort: 'samenvoegen', kortingId: k.id || null, plafondVoor, eigenKorting };
         kortingen.push({ id: id(3), reden: k.reden || 'korting', centen,
-          at: k.at || nu(), vastgezetBij: 'samenvoegen' });
+          at: k.at || nu(), vastgezetBij: 'samenvoegen', bron: 'horecarekening:' + bron.id,
+          verdeling });
       }
     }
     return { regels: rekeningen.flatMap(r => r.regels), kortingen };
@@ -48,16 +55,22 @@ module.exports = ({ id, nu, regelSom, kortingCenten, waarde }) => {
         verdeeldBruto += bruto(regels);
         const totHier = i === delen.length - 1 ? kort : (brutoTot ? Math.round(kort * verdeeldBruto / brutoTot) : 0);
         const deelKorting = totHier - verdeeldKorting;
+        const verdeling = { soort: 'producten', brutoVoor: brutoTot, kortingVoor: kort,
+          brutoTotHier: verdeeldBruto, kortingAlVerdeeld: verdeeldKorting };
         verdeeldKorting = totHier;
-        nieuw.push({ regels, kortingen: deelKorting ? [{ id: id(3), reden: 'aandeel korting', centen: deelKorting, at: nu() }] : [] });
+        nieuw.push({ regels, kortingen: deelKorting ? [{ id: id(3), reden: 'aandeel korting', centen: deelKorting,
+          at: nu(), bron: 'horecarekening:' + r.id, verdeling }] : [] });
       });
     } else {
       const w = waarde(r), basis = Math.floor(w / perPersoon), rest = w - basis * perPersoon;
       for (let i = 0; i < perPersoon; i++) {
         const deelBedrag = basis + (i < rest ? 1 : 0);
+        const verdeling = { soort: 'personen', nettoVoor: w, delen: perPersoon, deel: i + 1, basis, rest };
         nieuw.push({ regels: [{ id: id(3), naam: 'Deel ' + (i + 1) + ' van ' + perPersoon + (r.tafel ? ' (' + r.tafel + ')' : ''),
           aantal: 1, centen: deelBedrag, lijstprijs: deelBedrag, groep: null, gang: 0, station: null,
-          notitie: null, allergie: null, gastNr: i + 1, stand: 'uitgegeven', at: nu(), door }], kortingen: [] });
+          notitie: null, allergie: null, gastNr: i + 1, stand: 'uitgegeven', at: nu(), door,
+          bron: 'horecarekening:' + r.id,
+          verdeling }], kortingen: [] });
       }
     }
     return { nieuw };

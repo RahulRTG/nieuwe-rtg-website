@@ -1,5 +1,25 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Herkomst bij horecaverdelingen — 8 december 2026
+
+De foutlogs van CI-run `48016437199` op `c55ef7685` wijzen twee concrete
+fouten in toetsscherf 3 aan: een verouderd DOORBELASTING-register en twee
+nieuwe geldvormen zonder bron. De verplaatsing naar de kern maakte de
+deelregels en kortingsaandelen zichtbaar voor de bestaande objectmeter.
+
+Vanaf `979a49612` bewaren die regels de bronrekening en hun exacte
+verdeelberekening; vastgezette samenvoegkortingen bewaren ook hun bronkorting
+en resterende plafond. De bron komt uit de rekening, niet uit de aanvraag.
+Het bewijs blijft narekenbaar nadat de route de oorspronkelijke bon leegmaakt.
+Dit is rekenherkomst, geen economisch eigendom: de classificatie blijft
+onbekend zonder bewijs wie de waarde leverde. Geen norm of parser verruimd.
+
+Drie nieuwe regressieproeven waren eerst rood. Nu slagen 61 horeca- en
+doorbelastingstests, inclusief echte HTTP-teruglezing van de deelrekening.
+De vormmeting telt 227 geldvormen, 45 met bron en 182 zonder bron. De grens
+blijft 182. De 20 andere verlopen afbouwafspraken blijven open; geen merge,
+remote-groenclaim of productie-uitrol.
+
 ## Abonnementstoelating en betaalbewijs — 8 december 2026
 
 Vanaf `c55ef7685`: de bestaande dossier- en menselijke toelatingscontrole staat

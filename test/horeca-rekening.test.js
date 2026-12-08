@@ -120,6 +120,12 @@ test('een percentagekorting overleeft het splitsen, tot op de cent', async () =>
   const uit = (await H('/api/supplier/horeca/rekening/splits', { rekeningId: r.id, perPersoon: 3 })).body;
   assert.equal(uit.delen.reduce((t, d) => t + d.totalen.netto, 0), r.totalen.netto,
     'de korting verdampt niet en wordt niet dubbel gegeven');
+  for (const deel of uit.delen) {
+    const terug = (await H('/api/supplier/horeca/rekening', { rekeningId: deel.id })).body.rekening;
+    assert.equal(terug.regels[0].bron, 'horecarekening:' + r.id);
+    assert.equal(terug.regels[0].verdeling.nettoVoor, r.totalen.netto);
+    assert.equal(terug.regels[0].verdeling.delen, 3);
+  }
 });
 
 test('samenvoegen telt op, en schuiven kan niet meer als er is betaald', async () => {

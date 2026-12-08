@@ -27,6 +27,48 @@ const rekening = (id, regels, kortingen = []) => ({ id, status: 'open', tafel: i
   kanaal: 'tafel', regels, kortingen, betalingen: [] });
 const regel = (id, centen, extra = {}) => ({ id, centen, aantal: 1, ...extra });
 
+test('deelregels bewaren bron en narekenbare verdeling nadat de bronbon is leeggemaakt', () => {
+  const w = wereld({ r: rekening('r', [regel('a', 1000)]) });
+  const uit = w.doe('splits', { rekeningId: 'r', perPersoon: 3, bron: 'rtg' });
+  assert.equal(uit.status, 200);
+  const opslag = JSON.parse(JSON.stringify(w.db.data.horeca.ZAAK.rekeningen));
+  assert.deepEqual(opslag.r.regels, []);
+  for (const [i, deel] of uit.body.delen.entries()) {
+    const rij = opslag[deel.id].regels[0];
+    assert.equal(rij.bron, 'horecarekening:r');
+    assert.deepEqual(rij.verdeling, { soort: 'personen', nettoVoor: 1000, delen: 3, deel: i + 1, basis: 333, rest: 1 });
+    assert.equal(rij.centen, rij.verdeling.basis + (i < rij.verdeling.rest ? 1 : 0));
+    assert.equal(require('../scripts/doorbelasting').deelIn(rij).klasse, 'onbekend');
+  }
+});
+
+test('kortingsaandelen bewaren de cumulatieve rekenstap en oorspronkelijke bon', () => {
+  const w = wereld({ r: rekening('r', [regel('a', 1), regel('b', 1), regel('c', 1)], [{ centen: 2 }]) });
+  const uit = w.doe('splits', { rekeningId: 'r', delen: [['a'], ['b'], ['c']] });
+  assert.equal(uit.status, 200);
+  const opslag = JSON.parse(JSON.stringify(w.db.data.horeca.ZAAK.rekeningen));
+  for (const deel of uit.body.delen) for (const k of opslag[deel.id].kortingen) {
+    assert.equal(k.bron, 'horecarekening:r');
+    assert.equal(k.verdeling.soort, 'producten');
+    assert.equal(k.verdeling.brutoVoor, 3);
+    assert.equal(k.verdeling.kortingVoor, 2);
+    const v = k.verdeling;
+    assert.equal(k.centen, Math.round(v.kortingVoor * v.brutoTotHier / v.brutoVoor) - v.kortingAlVerdeeld);
+  }
+});
+
+test('vastgezette korting bewaart eigen bronkorting en het resterende plafond', () => {
+  const w = wereld({ a: rekening('a', [regel('a1', 1000)], [{ id: 'k1', procent: 100 }, { id: 'k2', centen: 500 }]),
+    b: rekening('b', [regel('b1', 500)]) });
+  const uit = w.doe('voeg-samen', { rekeningId: 'a', metId: 'b' });
+  assert.equal(uit.status, 200);
+  const kortingen = JSON.parse(JSON.stringify(uit.body.rekening.kortingen));
+  assert.deepEqual(kortingen.map(k => k.bron), ['horecarekening:a', 'horecarekening:a']);
+  assert.deepEqual(kortingen.map(k => k.verdeling.kortingId), ['k1', 'k2']);
+  assert.deepEqual(kortingen.map(k => k.verdeling.plafondVoor), [1000, 0]);
+  for (const k of kortingen) assert.equal(k.centen, Math.min(k.verdeling.plafondVoor, k.verdeling.eigenKorting));
+});
+
 test('ongeldige splitsdelen worden geweigerd zonder schrijven of werpen', () => {
   for (const delen of [null, 'geen lijst', [], [null, ['a']], [[], ['a']]]) {
     const w = wereld({ r: rekening('r', [regel('a', 1000)]) });

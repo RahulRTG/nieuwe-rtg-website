@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-11-14T18:52:50.822Z",
-    "commit": "3885a337f",
-    "boomVuil": false,
-    "boomAnders": 2,
+    "op": "2026-12-08T09:35:29.030Z",
+    "commit": "979a49612",
+    "boomVuil": true,
+    "boomAnders": 0,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v24.22.1"
+    "node": "v26.14.0"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -22,10 +22,10 @@
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
     "vormenTotaal": 1632,
-    "geldvormen": 225,
-    "volgbaar": 43,
+    "geldvormen": 227,
+    "volgbaar": 45,
     "perHerkomstveld": {
-      "bron": 23,
+      "bron": 25,
       "provider": 1,
       "herkomst": 4,
       "aanbieder": 8,
@@ -46,6 +46,8 @@
       "server/kern/groothandel/assortiment.js",
       "server/kern/horeca/bon-maak.js",
       "server/kern/horeca/foliolaag.js",
+      "server/kern/horeca/schuifvoorstel.js",
+      "server/kern/horeca/schuifvoorstel.js",
       "server/kern/horeca/teruggave.js",
       "server/kern/horeca/teruggave.js",
       "server/kern/kosten/providerfactuur.js",
@@ -204,8 +206,8 @@
         "volgbaar": 1
       },
       "server/kern/horeca": {
-        "geldvormen": 5,
-        "volgbaar": 4
+        "geldvormen": 7,
+        "volgbaar": 6
       },
       "server/kern/koppel.js": {
         "geldvormen": 2,

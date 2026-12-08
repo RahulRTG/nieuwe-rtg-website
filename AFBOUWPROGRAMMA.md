@@ -1,5 +1,34 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Eerlijke abonnementsstand en begrensde ondernemersintake — 8 december 2026
+
+Vanaf `66a5ba031` staat contractpresentatie in lidabonnement-beeld.js, los van
+eigen-accountselectie en toegangsbeoordeling. Twee regressies waren eerst rood:
+concept, aanbod, acceptatie, verlengverwerking en onbekende status werden als
+Actief getoond; een ontbrekende opzegeinddatum verscheen als null. De weergave
+benoemt deze toestanden nu afzonderlijk. Contractprijs, gratis versus onbekend,
+huisdatum, opzegbediening en persoonlijke/zakelijke grenzen blijven behouden.
+Geen contractstatus, betaalbewijs of recht wordt door de presentatie gewijzigd.
+
+bedrijf-intake.js normaliseert uitsluitend benoemde invoervelden en gebruikt
+dezelfde genrepoort. Die grens heeft geen opslag of accountrechten nodig.
+Provisioning, gereguleerd bewijs en de automatische betaalgrens blijven bij
+hun bestaande uitvoerders. Tests bewaken begrenzing, bronbehoud en dat een
+geweigerde branche een bestaande aanvraag niet wijzigt of een zaak aanmaakt.
+
+De abonnementsronde slaagt 38/38; intake/genres/bedrijfsgrenzen 31/31 (vier
+tests overlappen). Daarnaast slagen 116 register- en metertests: samen 181
+unieke gerichte tests, zonder fail/skip/todo. De mutatiemotor bewijst beide
+nieuwe toetsbestanden gevoelig op broncommit `abfd0a1bd`. De volledige
+statische controle, norm en deltapoort vanaf `66a5ba031` slagen.
+
+Omvang is gemeten op **346 -> 344**, dubbeling blijft **187**. Er zijn nu
+drie verse, nog niet toegewezen omvangpunten; de 20 verlopen afspraken blijven
+open. De remote scherf 3 op `66a5ba031` is groen. Scherf 4 faalde uitsluitend
+op het verouderde capability-bestandenaantal; dat register is hier opnieuw
+gemeten en getest. De statische/PostgreSQL-job blijft rood; geen integrale
+remote-groenclaim, geen main-merge en geen productie-uitrol.
+
 ## Schoolcontracten op hun domeingrens — 8 december 2026
 
 Vanaf `f47812d1f` staan de 29 schoolcontracten bij elkaar, met de bestaande

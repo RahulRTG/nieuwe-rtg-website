@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-08T10:59:27.395Z",
-    "commit": "0c614a8fc",
+    "op": "2026-12-08T11:33:35.051Z",
+    "commit": "abfd0a1bd",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.14.0"
   },
@@ -2005,6 +2005,14 @@
       "operator": "optie-uit#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "bedrijf-intake.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/aanmeldingen/bedrijf-intake.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "bedrijfbeeld.test.js": {
       "soort": "server",
@@ -10639,6 +10647,14 @@
       "soort": "puur",
       "staat": "al rood",
       "gezakteZonderMutatie": 2
+    },
+    "lidabonnement-beeld.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/contract.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "lidabonnement-deur.test.js": {
       "soort": "server",

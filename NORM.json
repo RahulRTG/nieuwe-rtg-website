@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 187,
-    "keuringOmvang": 346,
+    "keuringOmvang": 344,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 346 -> 344",
+      "reden": "Vanaf 66a5ba031 zijn contractpresentatie en ondernemersintake gescheiden van respectievelijk accountselectie en bedrijfsprovisioning.",
+      "waarheen": "lidabonnement-beeld bewaart prijsafspraken en toont niet-actieve of onbekende contractstanden niet meer als Actief; een ontbrekende opzegeinddatum wordt expliciet gemeld. Twee regressies waren eerst rood. bedrijf-intake heeft geen opslag of accountrechten nodig en bewaart de bestaande genrepoort. De abonnementsronde slaagt 38/38; intake, genres en bedrijfsgrenzen 31/31 (vier menselijke toelatingsproeven overlappen). Deze twee verse omvangpunten zijn nog niet toegewezen; met 347 -> 346 zijn drie beschikbaar, niet vier. Geen afbouwafspraak dichtgezet en geen norm verruimd."
+    },
     {
       "datum": "2026-12-08",
       "soort": "structureel",

@@ -31,14 +31,14 @@
       Een nieuwe afspraak is geen heropening. Reeds gestarte facturen en
       providerbewijzen blijven behouden door betaalschema-opzeg.js.
 
-   TWEE BESTANDEN, TWEE SOORTEN WERK. Dit bestand LEEST en TOONT; het opzeggen
+   Dit bestand SELECTEERT het eigen contract; ./lidabonnement-beeld.js toont
+   zijn status en afspraken zonder toegang te verlenen. Het opzeggen
    zelf staat in ./lidabonnement-opzeg.js. De naad lag hier toch al -- de
    leeskant raakt niets aan en de opzegkant verandert een verbintenis -- en de
    keuring dwong hem af bij 11,7 kB. Het is dezelfde scheiding als bij
    ../commercie/contract.js (de winkel) en ../commercie/contract/vorm.js (de
    vorm). */
 'use strict';
-const tijdzone = require('../tijdzone');
 
 module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
 
@@ -77,6 +77,8 @@ module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
     return require('./lidabonnement-termijnen')({ rij, contract: gekozen, contracten, op: Date.now(), eindigtOp });
   }
 
+  const { beeld, datum } = require('./lidabonnement-beeld')({ contracten, PASSEN, eur, komende });
+
   /* WAT HET LID LEEST. In de stem van zijn eigen pas (CLAUDE.md: "je" bij de
      RTG Pass, "u" bij Lifestyle en Business).
 
@@ -92,60 +94,6 @@ module.exports = ({ A, B, contracten, PASSEN, eur, zegOpLidmaatschap }) => {
     if (!c) return { ok: true, abonnement: null,
       reden: 'Je aanmelding is goedgekeurd, maar er staat geen contract bij. De ledenbalie kan dat aanvullen.' };
     return { ok: true, abonnement: beeld(a, c) };
-  }
-
-  function beeld(a, c) {
-    const def = PASSEN[c.pas] || {};
-    const u = def.stem === 'u';
-    const k = komende(a.id, c.id);
-    return {
-      contractId: c.id,
-      pas: c.pas,
-      pasNaam: def.naam || c.pas,
-      stem: def.stem || 'je',
-      stand: c.status,
-      standTekst: standTekst(c, u),
-      /* HET BEDRAG KOMT VAN HET CONTRACT EN NIET VAN DE PRIJSLIJST. Zelfde
-         regel als in ../lid/facturen.js sinds 11 september 2026: de prijs van
-         het product mag bewegen, de prijs van de verplichting niet. Is er geen
-         bedrag afgesproken (een contractuele trede zonder notering), dan staat
-         er null en niet nul -- nul zou "gratis" betekenen. */
-      maandBedrag: c.automatischAbonnement ? eur(c.aanbod.prijs.maand.brutoCenten) : c.afgesprokenCenten == null ? null : eur(c.afgesprokenCenten),
-      prijsVastTot: c.prijsVastTot || null,
-      begonnenOp: c.startAt,
-      minimumMaanden: c.minimumMaanden,
-      eindeVerbintenis: contracten.eindeVerbintenis(c),
-      verlenging: c.verlenging,
-      opzegMaanden: c.opzegMaanden,
-      eindigtOp: c.eindigtOp || null,
-      volgendeTermijn: k.length ? { vervalt: k[0].vervalt,
-        bedrag: k[0].centen == null ? null : eur(k[0].brutoCenten ?? k[0].centen) } : null,
-      termijnenTeGaan: k.length,
-      /* WAT HET LID HIERNA KAN. Een gesloten lijstje, zodat een scherm geen knop
-         hoeft te raden -- en zodat een knop die er niet mag zijn, er ook niet
-         staat. Verlengen staat er met opzet nooit bij (zie de kop). */
-      kan: { opzeggen: contracten.LOPEND.has(c.status) && c.status !== contracten.STATUS.OPZEGGEND }
-    };
-  }
-
-  function datum(iso) {
-    if (!iso) return null;
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return null;
-    const M = ['januari', 'februari', 'maart', 'april', 'mei', 'juni',
-      'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
-    const h = tijdzone.huis(d);
-    return h.dagVanMaand + ' ' + M[h.maand - 1] + ' ' + h.jaar;
-  }
-
-  function standTekst(c, u) {
-    const S = contracten.STATUS;
-    if (c.status === S.OPZEGGEND)
-      return (u ? 'Opgezegd. Uw lidmaatschap loopt tot ' : 'Opgezegd. Je lidmaatschap loopt tot ') + datum(c.eindigtOp) + '.';
-    if (c.status === S.GEEINDIGD) return u ? 'Beeindigd.' : 'Beeindigd.';
-    if (c.status === S.VERLENGBAAR)
-      return u ? 'Actief. De minimumtermijn loopt af; er volgt bericht.' : 'Actief. De minimumtermijn loopt af; je hoort er nog van.';
-    return u ? 'Actief.' : 'Actief.';
   }
 
   /* DE KALE STAND, voor de poortwachter en niet voor een scherm.

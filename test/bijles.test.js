@@ -9,9 +9,10 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const http = require('node:http');
 const { startServer, stop } = require('./helper');
 
-let srv, base, token;
+let srv, base, token, provider, providerTekst = '';
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bijles-'));
 
 const post = (pad, body, headers) => fetch(base + pad, { method: 'POST',
@@ -22,7 +23,20 @@ const lid = (pad, body) => post('/api' + pad, body, { Authorization: 'Bearer ' +
 const rtf = (pad, body) => post((pad.startsWith('/api/') ? pad : '/api/foundation' + pad), body);
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, ANTHROPIC_API_KEY: '' } });
+  // Een loopback-stub, geen model: zo beproeven we zowel gevulde gesprekken
+  // als de uitweg bij een leeg antwoord over dezelfde echte HTTP-routes.
+  provider = http.createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ choices: [{ message: { content: providerTekst }, finish_reason: 'stop' }] }));
+    });
+  });
+  await new Promise(resolve => provider.listen(0, '127.0.0.1', resolve));
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP,
+    RTG_AI_UIT: '0', RTG_EXTERNE_AI_UIT: '1', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '',
+    GEMINI_API_KEY: '', GOOGLE_API_KEY: '', LOCAL_AI_URL: 'http://127.0.0.1:' + provider.address().port,
+    LOCAL_AI_MODEL: 'bijles-teststub', LOCAL_AI_CONTEXT: '32768' } });
   base = srv.base;
   const u = Date.now().toString().slice(-8);
   const r = await fetch(base + '/api/auth/register', { method: 'POST',
@@ -31,8 +45,9 @@ test.before(async () => {
       password: 'geheim123', geboortedatum: '1990-01-15', geslacht: 'v', tier: 'rtg', pasApp: 'rtg' }) });
   token = (await r.json()).token;
 });
-test.after(() => {
-  stop(srv && srv.child);
+test.after(async () => {
+  await stop(srv && srv.child);
+  if (provider) await new Promise(resolve => provider.close(resolve));
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
 });
 
@@ -52,6 +67,15 @@ test('1. het lid krijgt zonder model een handmatige route zonder coachgeheugen',
   // zonder vraag geen beurt, zonder token geen bijles
   assert.equal((await lid('/bijles/vraag', { tekst: '' })).status, 400);
   assert.equal((await post('/api/bijles/vraag', { tekst: 'hoi' })).status, 401);
+  providerTekst = 'Gecontroleerd stubantwoord voor het lid.';
+  const gevuld = await lid('/bijles/vraag', { tekst: 'Een beantwoordbare testvraag.' });
+  assert.equal(gevuld.body.ai, true);
+  const voor = await lid('/bijles/gesprek');
+  assert.equal(voor.body.beurten.length, 2);
+  assert.equal(voor.body.beurten[1].tekst, providerTekst);
+  providerTekst = '';
+  assert.equal((await lid('/bijles/vraag', { tekst: 'Niet aan het bestaande gesprek toevoegen.' })).body.handmatig, true);
+  assert.deepEqual((await lid('/bijles/gesprek')).body, voor.body);
 });
 
 test('2. het schoolkind krijgt zonder model dezelfde handmatige route zonder gesprek', async () => {
@@ -83,6 +107,21 @@ test('2. het schoolkind krijgt zonder model dezelfde handmatige route zonder ges
   const los = await rtf('/api/foundation/school/bijles/vraag', { code: g.body.code, token: g.body.token, tekst: 'Mag ik ook meedoen als ouder?' });
   assert.equal(los.status, 200);
   assert.equal(los.body.handmatig, true);
+  providerTekst = 'Gecontroleerd stubantwoord voor het kind.';
+  const gevuld = await rtf('/api/foundation/school/bijles/vraag', {
+    code: g.body.code, token: kindToken, klasCode: kl.body.code, tekst: 'Een eigen testvraag.'
+  });
+  assert.equal(gevuld.body.ai, true);
+  const voor = await rtf('/api/foundation/school/bijles/gesprek', { code: g.body.code, token: kindToken });
+  assert.equal(voor.body.beurten.length, 2);
+  assert.equal(voor.body.beurten[1].tekst, providerTekst);
+  const ouderNa = await rtf('/api/foundation/school/bijles/gesprek', { code: g.body.code, token: g.body.token });
+  assert.deepEqual(ouderNa.body.beurten, [], 'de ouder leest niet de daadwerkelijk gevulde kindgeschiedenis');
+  providerTekst = '';
+  assert.equal((await rtf('/api/foundation/school/bijles/vraag', {
+    code: g.body.code, token: kindToken, tekst: 'Niet aan het bestaande gesprek toevoegen.'
+  })).body.handmatig, true);
+  assert.deepEqual((await rtf('/api/foundation/school/bijles/gesprek', { code: g.body.code, token: kindToken })).body, voor.body);
 });
 
 test('3. een bestaande coachgeschiedenis blijft intact bij modeluitval en de harde AI-vrije stand', async () => {

@@ -6,6 +6,17 @@ const i18n = require('../server/translate');
 const { cacheSchrijf } = require('../server/translate/cache');
 const { vasteVertaling } = require('../server/translate/boodschap');
 const { maakOffice } = require('../server/kern/office');
+const { vertaalDocument } = require('../server/kern/office/vaste-vertaling');
+
+test('documentvertaling voegt tekst rond tags nooit samen tot een nieuwe boodschap', () => {
+  for (const tekst of ['Hal<b></b>lo!', '<scr<script>ipt>Hallo!', 'Hallo!<img src=x>onbekend']) {
+    const r = vertaalDocument({ soort: 'tekst', inhoud: { tekst } }, 'vaste-vertaling');
+    assert.equal(r.status, 422);
+    assert.equal(r.voorstel, null);
+  }
+  assert.equal(vertaalDocument({ soort: 'tekst', inhoud: { tekst: '<b>Hallo!</b>' } },
+    'vaste-vertaling').voorstel, 'Hello!');
+});
 
 test('zelfstandige bekende regels worden volledig vertaald met dezelfde witruimte', () => {
   assert.equal(vasteVertaling('  Hallo!\r\n\r\nBedankt!\n', 'en'), '  Hello!\r\n\r\nThanks!\n');

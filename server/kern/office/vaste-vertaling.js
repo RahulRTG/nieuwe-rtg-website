@@ -6,8 +6,10 @@ const { vasteVertaling } = require('../../translate/boodschap');
 function vertaalDocument(d, opdracht) {
   if (d.soort !== 'tekst') return opdracht === 'vaste-vertaling'
     ? { status: 400, error: 'Vaste vertaling is voor tekstdocumenten.' } : null;
+  // Tags begrenzen woorden; verwijderen mag geen nieuwe bekende zin vormen.
+  // Elke alinea is een afzonderlijke woordenboekboodschap, zonder inspringing.
   const bron = String(d.inhoud.tekst || '').replace(/<br\s*\/?>|<\/(?:p|div)>/gi, '\n')
-    .replace(/<[^>]+>/g, '').trim();
+    .replace(/<[^>]+>/g, ' ').split('\n').map(regel => regel.trim()).join('\n').trim();
   const vertaald = bron && vasteVertaling(bron, 'en');
   if (vertaald) return { status: 200, opdracht, stand: 'lokaal', ai: false,
     handmatig: false, bron: 'woordenboek', voorstel: vertaald };

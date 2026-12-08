@@ -5,7 +5,12 @@ const crypto = require('node:crypto');
 const { maakOffice } = require('../server/kern/office');
 const { bouwBrief } = require('../server/kern/office/documentbouw');
 const { voorlezen } = require('../server/lib/voorlezen-regels');
+const { voorleesTekst } = require('../server/kern/office/voorlezen');
 const maakAdvies = require('../server/kern/reisbureau-advies');
+test('voorlezen decodeert zichtbare documenttekst precies eenmaal', () => {
+  assert.equal(voorleesTekst('<p>A&nbsp;&amp;&nbsp;B &lt; C &gt; D</p>'), ' A & B < C > D ');
+  assert.equal(voorleesTekst('&amp;lt;script&amp;gt; &amp;amp;'), '&lt;script&gt; &amp;');
+});
 const feiten = { ontvanger: 'Team Reizen', onderwerp: 'Mijn reiswens', feiten: 'Wij reizen met twee personen.',
   vervolg: 'Wilt u de beschikbaarheid controleren?', afzender: 'Lid Test' };
 function wereld() {

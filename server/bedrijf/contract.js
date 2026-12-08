@@ -35,6 +35,7 @@ module.exports = (sctx) => {
      heeft dezelfde berekening nodig en zou hem anders overtypen. */
   const KLOK = require('./contractklok');
   const klok = (c) => KLOK.klok(c, dag());
+  const beeld = require('./contractbeeld')(klok);
 
   app.post('/api/bedrijf/contract/zet', (req, res) => {
     const g = werkPoort(req, res, 'recht'); if (!g) return;
@@ -83,7 +84,7 @@ module.exports = (sctx) => {
      status zonder handtekeningen op actief zet. */
   app.post('/api/bedrijf/contract/teken', (req, res) => {
     const g = werkPoort(req, res, 'recht'); if (!g) return;
-    const c = eigenVeld(C(g.w), String(req.body.contractId || ''));
+    const c = eigenVeld(g.w.contracten || {}, String(req.body.contractId || ''));
     if (!c) return res.status(404).json({ error: 'Dat contract kennen we niet.' });
     const naam = schoon(req.body.naam, 80);
     const partij = String(req.body.partij || '');
@@ -109,7 +110,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/contract/opzeggen', (req, res) => {
     const g = werkPoort(req, res, 'recht'); if (!g) return;
-    const c = eigenVeld(C(g.w), String(req.body.contractId || ''));
+    const c = eigenVeld(g.w.contracten || {}, String(req.body.contractId || ''));
     if (!c) return res.status(404).json({ error: 'Dat contract kennen we niet.' });
     const reden = schoon(req.body.reden, 300);
     if (!reden) return res.status(400).json({ error: 'Noteer waarom dit contract wordt opgezegd.' });
@@ -127,23 +128,10 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/contracten', (req, res) => {
     const g = werkPoort(req, res, 'recht'); if (!g) return;
-    const rijen = Object.values(C(g.w))
-      .filter(c => !req.body.soort || c.soort === String(req.body.soort))
-      .map(c => Object.assign({ id: c.id, titel: c.titel, wederpartij: c.wederpartij, soort: c.soort,
-        status: c.status, eindigt: c.eindigt, waardeCenten: c.waardeCenten }, klok(c)))
-      .sort((a, b) => (a.dagenTotOpzegdag == null ? 99999 : a.dagenTotOpzegdag) - (b.dagenTotOpzegdag == null ? 99999 : b.dagenTotOpzegdag));
-    res.json({ ok: true, aantal: rijen.length, contracten: rijen,
-      binnenkortOpzeggen: rijen.filter(c => c.dagenTotOpzegdag != null && c.dagenTotOpzegdag >= 0 && c.dagenTotOpzegdag <= 30),
-      opzegdagVoorbij: rijen.filter(c => c.status === 'actief' && c.dagenTotOpzegdag != null && c.dagenTotOpzegdag < 0 && c.dagenTotEinde >= 0),
-      zonderEinddatum: rijen.filter(c => !c.eindigt).length,
-      let: 'Wat verlopen is blijft staan: bij een geschil is juist de oude tekst het bewijs.' });
+    res.json(beeld.lijst(g.w.contracten, req.body.soort));
   });
 
-  sctx.startBron('contracten', 'recht', (g) => {
-    const rijen = Object.values(C(g.w)).map(c => klok(c));
-    return { binnenkortOpzeggen: rijen.filter(c => c.dagenTotOpzegdag != null && c.dagenTotOpzegdag >= 0 && c.dagenTotOpzegdag <= 30).length,
-      opzegdagVoorbij: rijen.filter(c => c.dagenTotOpzegdag != null && c.dagenTotOpzegdag < 0 && c.dagenTotEinde >= 0).length };
-  });
+  sctx.startBron('contracten', 'recht', (g) => beeld.start(g.w.contracten));
 
   return { CONTRACTSOORTEN: SOORTEN, CONTRACTEN: C, contractKlok: klok };
 };

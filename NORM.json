@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 187,
-    "keuringOmvang": 344,
+    "keuringOmvang": 343,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 344 -> 343",
+      "reden": "Vanaf e5f980095 heeft de Werk OS-contractbibliotheek een opslagvrij leesbeeld met dezelfde gedeelde contractklok.",
+      "waarheen": "Lezen en een ontbrekend contract tekenen of opzeggen maken geen lege contractopslag meer aan. Beide regressies waren eerst rood. De seriele HTTP- en contractronde slaagt 57/57 zonder aangepaste tijdslimieten; 26 idempotentie- en schoolcontracttests slagen eveneens. Bevoegdheid, schrijven en journaling blijven bij de bestaande handlers. Vier verse omvangpunten vanaf 347 zijn beschikbaar maar nog niet toegewezen: de inhoudelijke afbouwafspraak is niet uitsluitend op een lagere teller gesloten. Geen norm verruimd."
+    },
     {
       "datum": "2026-12-08",
       "soort": "structureel",

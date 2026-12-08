@@ -91,6 +91,7 @@ module.exports = (kern) => {
      route hergebruikt accountpoort, WerkOS-deur en broneigendom; zij schrijft
      geen context en verleent geen recht. */
   require('./zaakregie')(sctx);
+  require('./bedrijfsprofiel')(sctx);
   // Herkomst uit een andere RTG-app (verwijzing bewaren, NOOIT oplossen) en
   // het eigen werk van een lid (geen parameter om naar een ander te vragen).
   Object.assign(sctx, require('./herkomst')(sctx));
@@ -110,13 +111,17 @@ module.exports = (kern) => {
      rollen.js, op zetWie() van wieis.js en op de bakken van taak.js en
      service.js -- en hij schrijft in die bakken en niet in een eigen opslag
      ernaast. */
-  require('./handeling')(sctx);
+  sctx.werkCommand = require('./handeling')(sctx);
   /* De gevolgsimulatie: wat blijft er open als deze wijziging doorgaat. Leest
      alle bakken hierboven en schrijft in geen enkele -- er staat niet eens een
      save() in. */
   require('./gevolg')(sctx);
   Object.assign(sctx, require('./praktijk')(sctx));
   sctx.hangProductieIdentiteit = productieIdentiteit.hang;
+  sctx.leesExperienceWerkruimte = require('./experience')(sctx, productieIdentiteit);
+  sctx.commandTransport = () => productieIdentiteit.productie ? 'experience' : 'legacy';
+  sctx.maakExperienceCommit = (bewerkCollectie, opslag) =>
+    require('./experience-commit')(sctx, productieIdentiteit, bewerkCollectie, opslag);
   /* Bij de opslagstart (server.js): oude kale sleutels uit de werkruimtes.
      Productie houdt er geen enkele over; elders worden ze hash (legacy192). */
   sctx.migreerSleutels = bewerkCollectie => String(process.env.NODE_ENV || '') === 'production'

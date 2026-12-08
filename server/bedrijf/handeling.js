@@ -38,26 +38,15 @@
 'use strict';
 const { nu: klokNu } = require('../lib/klok');
 
-const { veiligGelijk } = require('../kern/util');
+const { GELDIG_MS } = require('./handeling-bevestiging');
 
-const GELDIG_MS = 10 * 60 * 1000;      // een voornemen is tien minuten houdbaar
-const MAX_BONNEN = 5000;
-
-/* De tabel met werkwoorden staat in ./handeling-lijst.js -- wie er een bijzet
-   wil in een blik zien wat er al is, en dit bestand ging met de tabel erin over
-   de 10 kB van keuringsregel 13. Zelfde splitsing als rollen/rollen-register. */
-const { HANDELINGEN } = require('./handeling-lijst');
+const regelhandeling = require('./handeling-regel');
 
 module.exports = (sctx) => {
-  const { app, save, schoon, nu, rid, crypto, werkPoort, eigenVeld } = sctx;
+  const { app, save, nu, rid, werkPoort } = sctx;
+  const commit = require('./handeling-commit')(sctx.kern);
 
-  const P = (w) => { if (!w.handelplannen) w.handelplannen = {}; return w.handelplannen; };
-  const B = (w) => { if (!w.actiebonnen) w.actiebonnen = []; return w.actiebonnen; };
-
-  /* KIJKEN ZONDER NEERZETTEN. P() zet de plannenla neer zodra iemand ernaar
-     VRAAGT, ook als dat eindigt in een 404 of een 400 -- en dan zegt de
-     statuscode iets anders dan de werkruimte. Bestaat de la wel, dan is dit hem
-     ECHT. Neerzetten doet P(), pas waar er een voornemen bij komt. */
+  /* Lezen maakt geen plannenla; de voorsteleigenaar maakt die pas bij schrijven. */
   const Pkijk = (w) => (w && w.handelplannen && typeof w.handelplannen === 'object') ? w.handelplannen : {};
 
   /* Verlopen voornemens opruimen bij elke aanraking. Een plannenlijst die
@@ -68,114 +57,39 @@ module.exports = (sctx) => {
     for (const id of Object.keys(p)) if (Date.parse(p[id].at) < grens) delete p[id];
   }
 
-  /* De zeef. Geeft de eerste handeling die past, of niets. Bewust geen
-     "de beste gok": een bijna-treffer die iemand bevestigt omdat er nu eenmaal
-     een knop staat, is erger dan geen voorstel. */
-  function lees(bedoeling) {
-    const t = String(bedoeling || '').trim();
-    for (const [id, h] of Object.entries(HANDELINGEN)) {
-      for (const re of h.zeef) {
-        const m = re.exec(t);
-        if (m) return { id, h, velden: h.velden(m) };
-      }
-    }
-    return null;
-  }
-
   /* De uitvoering per handeling staat in ./handeling-uitvoering.js, naast de lijst. */
-  const voerUit = require('./handeling-uitvoering')({ rid, nu, zetWie: (...a) => sctx.zetWie(...a) });
+  const voerUit = require('./handeling-uitvoering')({ rid, nu, zetWie: (...a) => sctx.zetWie(...a),
+    regelUitvoeren: (g, plan) => regelhandeling.voerUit(sctx, g, plan) });
+  const rondAf = require('./handeling-afronding')({ voerUit, rid, nu, log: (...a) => sctx.log(...a) });
+  const voerOpdrachtUit = require('./handeling-opdracht')({ rondAf });
+  const maakVoorstel = require('./handeling-voorstel')(sctx);
 
   /* ---------- 1. het plan ---------- */
-  app.post('/api/bedrijf/handeling/plan', (req, res) => {
+  app.post('/api/bedrijf/handeling/plan', commit((req, res, onthoud) => {
     const g = werkPoort(req, res); if (!g) return;
+    if (g.alleenLezen) return res.status(403).json({ error: 'Deze werkcontext is alleen-lezen.', recht: 'schrijven', plan: null });
+    onthoud(g.w);
     veeg(g.w);
-    const bedoeling = schoon(req.body.bedoeling, 300);
-    if (!bedoeling) return res.status(400).json({ error: 'Wat wilt u dat er gebeurt?' });
-
-    const gelezen = lees(bedoeling);
-    if (!gelezen) {
-      return res.json({ ok: true, plan: null,
-        let: 'Dit begrijp ik niet als een handeling, dus ik stel er geen voor. Wat ik wel kan: ' +
-          Object.values(HANDELINGEN).map(h => h.wat).join(', ') + '. Zoeken kan altijd.' });
-    }
-
-    /* De rechtencontrole hoort BIJ HET PLAN te staan en niet pas bij de
-       uitvoering -- iemand die het recht mist, hoort geen knop te zien die hij
-       toch niet mag indrukken. Hij staat er straks nog een keer, en dat is geen
-       dubbeling maar het verschil tussen tonen en toestaan. */
-    const mag = g.directie || g.rechten.includes(gelezen.h.recht);
-    if (!mag) {
-      return res.status(403).json({ error: 'Daar heeft u het recht "' + gelezen.h.recht + '" voor nodig.',
-        recht: gelezen.h.recht, plan: null });
-    }
-
-    const plan = {
-      id: rid(6), handeling: gelezen.id, bedoeling,
-      velden: gelezen.velden, recht: gelezen.h.recht,
-      samenvatting: gelezen.h.samenvat(gelezen.velden),
-      raakt: gelezen.h.raakt(gelezen.velden),
-      lidId: g.l ? g.l.id : null, door: g.l ? g.l.naam : 'beheer',
-      /* Het geheim heet `token`, en dat is met opzet: de uitvoerlaag haalt
-         velden met die naam eruit (kern/tenant/uitgang.js, GEHEIM), dus dit
-         komt nooit in de export van een vertrekkende klant terecht. */
-      token: crypto.randomBytes(18).toString('hex'), at: nu()
-    };
-    P(g.w)[plan.id] = plan;
+    const uit = maakVoorstel(g, req.body);
     save();
-
-    res.json({ ok: true,
-      plan: { id: plan.id, handeling: plan.handeling, samenvatting: plan.samenvatting,
-        raakt: plan.raakt, recht: plan.recht, bevestiging: plan.token, geldigMinuten: GELDIG_MS / 60000 },
-      let: 'Er is nog NIETS gebeurd. Dit is een voornemen; het gaat pas door als u het bevestigt met de meegegeven code.' });
-  });
+    res.status(uit.status).json(uit.body);
+  }));
 
   /* ---------- 2. de uitvoering ---------- */
-  app.post('/api/bedrijf/handeling/doe', (req, res) => {
+  app.post('/api/bedrijf/handeling/doe', commit((req, res, onthoud) => {
     const g = werkPoort(req, res); if (!g) return;
+    if (g.alleenLezen) return res.status(403).json({ error: 'Deze werkcontext is alleen-lezen.', recht: 'schrijven' });
+    onthoud(g.w);
     veeg(g.w);
-    const plan = eigenVeld(Pkijk(g.w), String(req.body.planId || ''));
-    if (!plan) return res.status(404).json({ error: 'Dit voornemen bestaat niet meer. Voornemens verlopen na ' + (GELDIG_MS / 60000) + ' minuten; maak een nieuw plan.' });
-
-    const eigen = plan.lidId === (g.l ? g.l.id : null);
-    if (!eigen && !g.directie) return res.status(403).json({ error: 'Dit voornemen is van iemand anders. Bevestigen doet degene die het maakte.' });
-
-    const gegeven = String(req.body.bevestiging || '');
-    if (!gegeven || !veiligGelijk(gegeven, plan.token))
-      return res.status(400).json({ error: 'Zonder de bevestigingscode gebeurt er niets. Dat is geen formaliteit: een machine mag klaarzetten, bevestigen doet een mens.' });
-
-    /* Regel 3: het recht OPNIEUW. Tussen het plan en dit moment kan een
-       tijdelijke rol zijn verlopen, en een plan hoort dat niet te overleven. */
-    const h = HANDELINGEN[plan.handeling];
-    if (!h) { delete P(g.w)[plan.id]; save(); return res.status(409).json({ error: 'Deze handeling bestaat niet meer.' }); }
-    if (!g.directie && !g.rechten.includes(h.recht)) {
-      delete P(g.w)[plan.id]; save();
-      return res.status(403).json({ error: 'U had het recht "' + h.recht + '" toen dit plan werd gemaakt, en nu niet meer. Er is niets uitgevoerd.', recht: h.recht });
-    }
-
-    const uit = voerUit(g, plan);
-    delete P(g.w)[plan.id];                       // een plan is voor EEN keer
-
-    const bon = { id: rid(5), handeling: plan.handeling, bedoeling: plan.bedoeling,
-      samenvatting: plan.samenvatting, recht: h.recht, door: plan.door, lidId: plan.lidId,
-      gepland: plan.at, uitgevoerd: nu(), resultaat: uit.verwijzing, gelukt: !!uit.ok,
-      reden: uit.reden || null };
-    const bonnen = B(g.w);
-    bonnen.unshift(bon);
-    if (bonnen.length > MAX_BONNEN) bonnen.length = MAX_BONNEN;
-    sctx.log(g.w, g.l, 'handeling:' + plan.handeling, uit.verwijzing && uit.verwijzing.id, plan.bedoeling);
+    const uit = voerOpdrachtUit(g, req.body);
     save();
-
-    if (!uit.ok) return res.status(uit.status || 400).json({ error: uit.reden, actiebon: bon });
-    res.json({ ok: true, actiebon: bon, resultaat: uit.resultaat,
-      let: 'Uitgevoerd, en vastgelegd in een actiebon. Die staat ook in het journaal van deze werkruimte.' });
-  });
+    res.status(uit.status).json(uit.body);
+  }));
 
   /* ---------- 3. de bonnen ---------- */
   app.post('/api/bedrijf/handeling/bonnen', (req, res) => {
     const g = werkPoort(req, res); if (!g) return;
-    const rijen = B(g.w).slice(0, 200);
-    res.json({ ok: true, aantal: B(g.w).length, bonnen: rijen,
-      kan: Object.entries(HANDELINGEN).map(([id, h]) => ({ id, wat: h.wat, recht: h.recht })),
-      let: 'Elke uitvoering staat hier en in het journaal. Wat de balk NIET kan, staat in `kan`: er is geen algemene uitvoerknop.' });
+    return require('./handeling-bonnen')(g, req.body, res);
   });
+  return { maakVoorstel, voerOpdrachtUit };
 };

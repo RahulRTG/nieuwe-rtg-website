@@ -96,6 +96,10 @@ function maakReisbetaling({ db, save, crypto, payVan, reisbureauVan, nu, bewerkC
       if (adres !== codenaam) return { status: 409, error: 'Het betaaladres is gewijzigd; een nieuwe inning vraagt menselijke beoordeling.' };
       b = await p.boekAsync(beweging);
     }
+    // Een aanwezige bon zonder expliciet succes is een onbekende afloop,
+    // geen vrijbrief om de betaalclaim te wissen of de reis te bevestigen.
+    if (b && ((!b.error && b.ok !== true) || (b.error && (b.ok === true || b.boeking))))
+      return { status: 502, error: 'De betaallaag gaf geen expliciete bevestiging. Herhaal dezelfde betaling voor veilig herstel.' };
     if (!b || b.error) {
       // Alleen een zekere weigering geeft wijzigen weer vrij. Bij onbereikbare
       // motor of onbekende afloop herhaalt men dezelfde duurzame geldidentiteit.
@@ -103,7 +107,7 @@ function maakReisbetaling({ db, save, crypto, payVan, reisbureauVan, nu, bewerkC
       return { status: (b && b.status) || 502, error: (b && b.error) || 'De betaaluitkomst is onbekend; herhaal deze betaling om haar veilig te herstellen.' };
     }
     const bon = b.boeking;
-    if (!bon || !bon.id || bon.van !== 'lid:' + adres || bon.naar !== KAS ||
+    if (!bon || typeof bon.id !== 'string' || !bon.id.trim() || bon.van !== 'lid:' + adres || bon.naar !== KAS ||
         bon.centen !== opbouw.totaalCenten || bon.ref !== ref || bon.soort !== 'reis')
       return { status: 502, error: 'De betaallaag bevestigde niet de aangevraagde geldbeweging. Herstel is vereist.' };
 

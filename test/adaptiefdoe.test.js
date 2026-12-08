@@ -107,7 +107,7 @@ test('4. alleen gewicht.js en de brug geven `gewogen` mee', () => {
   })(path.join(WORTEL, 'public'));
   assert.deepEqual(vinden.sort(), ['public/shared/adaptief/brug.js', 'public/shared/adaptief/gewicht.js'],
     'een derde ingang die zelf zegt dat hij gewogen is, omzeilt het gewicht');
-  assert.match(lees('public/shared/adaptief/brug.js'), /soort === 'doe'\) \{ A\.doe\(id, m\.extra \|\| undefined, \{ gewogen: true \}\)/,
+  assert.match(lees('public/shared/adaptief/brug.js'), /soort === 'doe'\) \{ result = A\.doe\(id, extraVan\(m\.extra\), \{ gewogen: true \}\)/,
     'de brug in een blad voert uit wat de schil al woog');
   assert.match(lees('public/shared/adaptief/gewicht.js'), /RTGAdaptief\.doe\(it\.id, a, \{ gewogen: true \}\)/);
 });

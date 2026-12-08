@@ -128,7 +128,7 @@ async function activeFrame(page, selector) {
 }
 async function home(page) {
   await page.evaluate(() => RTGCommand.sluitAlles());
-  await page.waitForSelector('.cmd-pane',{state:'detached'});
+  await page.waitForSelector('.ds-command-pane',{state:'detached'});
   await page.waitForFunction(() => document.body.getAttribute('data-rtg-palette') === 'living');
   await page.waitForSelector('.cmd-leeg'); await palette(page,'living');
 }
@@ -158,7 +158,7 @@ for (const engine of engines) for (const width of [390,1440]) {
       // geen ivoren vlak; daar toetst deze proef alleen grond, inkt en signatuur.
       for (const [route,world,card] of [['werk','work','#inlog'],['reizen','travel','.ds-kaart'],['foundation/os-publiek','foundation',null],['muziek','living','.speler']]) {
         await page.evaluate(route => RTGCommand.open('/apps/'+route+'.html',route),route);
-        const frame = await activeFrame(page,'.cmd-pane.actief iframe');
+        const frame = await activeFrame(page,'.ds-command-pane.actief iframe');
         await page.waitForFunction(world => document.body.getAttribute('data-rtg-blad-wereld') === world,world);
         await kleur(frame,route,world,card); await palette(page,world);
         const out = path.join(__dirname,'../artifacts/world-palette'); fs.mkdirSync(out,{recursive:true});
@@ -175,7 +175,7 @@ for (const engine of engines) for (const width of [390,1440]) {
         await home(page);
       }
       await page.evaluate(() => RTGCommand.open('/apps/werkruimte.html?gebied=reizen','Reizen'));
-      const frame = await activeFrame(page,'.cmd-pane.actief iframe'); await palette(frame,'travel');
+      const frame = await activeFrame(page,'.ds-command-pane.actief iframe'); await palette(frame,'travel');
       await palette(page,'travel');
       // Navigate inside the existing frame: its src attribute stays unchanged.
       await frame.goto(srv.base+'/apps/werkruimte.html?gebied=foundation');

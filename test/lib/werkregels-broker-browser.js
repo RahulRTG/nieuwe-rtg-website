@@ -1,0 +1,37 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { edgeActies } = require('../helper');
+
+module.exports = async function regelViaBroker({ page, api, werkruimte, token }) {
+  await page.locator('#wkRahulExpand').click();
+  await edgeActies(page);
+  await page.click('.rtg-edge-2-context:not([hidden]) [data-wk="settings"]');
+  await page.click('[data-rtg-adaptive-close]');
+  await page.click('[data-regels-open]');
+  await page.waitForSelector('[data-regels-form]');
+  await page.selectOption('#wkRegels [name="soort"]', 'uitgave');
+  await page.selectOption('#wkRegels [name="eist"]', ['geld.goedkeuren']);
+  await page.click('[data-regels-form] button[type="submit"]');
+  await page.waitForSelector('[data-regels-plan]');
+  assert.match(await page.locator('[data-regels-uit]').textContent(), /500.01 EUR.*geld.goedkeuren/);
+  const preview = page.waitForResponse(r => new URL(r.url()).pathname === '/api/experience/intent/preview');
+  await page.click('[data-regels-plan]');
+  assert.equal((await preview).status(), 200);
+  const bevestig = page.locator('#wkRahulContext button', { hasText: 'Voer uit' });
+  await bevestig.waitFor({ state: 'visible' });
+  assert.match(await page.locator('#wkRahulContext').textContent(), /uitgave-regel boven 500 EUR/);
+  const voor = await api('/api/bedrijf/regels', { werkruimte }, token);
+  assert.equal(voor.status, 200); assert.equal(voor.body.regels.length, 0);
+  const uitvoeren = page.waitForResponse(r => new URL(r.url()).pathname === '/api/experience/intent/execute');
+  await bevestig.click();
+  const resultaat = await uitvoeren, body = await resultaat.json();
+  assert.equal(resultaat.status(), 200, JSON.stringify(body));
+  assert.equal(body.actiebon.handeling, 'regel.zet');
+  const na = await api('/api/bedrijf/regels', { werkruimte }, token);
+  assert.equal(na.body.regels.length, 1); assert.equal(na.body.regels[0].bovenCenten, 50000);
+  assert.deepEqual(na.body.regels[0].eist, ['geld.goedkeuren']);
+  const bewijs = await api('/api/experience/evidence', { werkruimte }, token);
+  assert.equal(bewijs.body.evidence.length, 2);
+  assert.ok(bewijs.body.evidence.some(e => e.id === body.evidence.id));
+  await require('./werkregels-uitgave-keten')({ api, werkruimte, token });
+};

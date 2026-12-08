@@ -101,8 +101,9 @@
     clearInterval(leesT);
     leesT = setInterval(function () {
       if (!open || vuil) return;
-      api('open', { id: open.id }).then(function (v) {
-        if (v.status !== 200 || v.body.gewijzigd === open.gewijzigd) return;
+      var doc = open;
+      api('open', { id: doc.id }).then(function (v) {
+        if (open !== doc || vuil || v.status !== 200 || v.body.werkstroomVersie === doc.werkstroomVersie) return;
         // wie een formulier aan het invullen is raakt zijn half getypte
         // antwoorden niet kwijt aan een verversing; nieuwe vragen komen
         // vanzelf bij de volgende keer openen
@@ -112,6 +113,8 @@
         // serverstand wordt nooit stil door de zichtbare oude tekst vervangen.
         if (document.activeElement && document.activeElement.id === 'tekst') return;
         open.gewijzigd = v.body.gewijzigd; open.inhoud = v.body.inhoud; open.werkstroom = v.body.werkstroom;
+        open.werkstroomVersie = v.body.werkstroomVersie;
+        open.titel = v.body.titel; $('#titel').value = v.body.titel;
         if (open.soort === 'blad') blad.laad(v.body.inhoud, magBewerken);
         else if (open.soort === 'presentatie') pres.laad(v.body.inhoud, magBewerken);
         else if (open.soort === 'formulier') formulier.laad(v.body.inhoud, magBewerken, open.id);

@@ -74,5 +74,10 @@
       return Object.freeze({ version: 1, status: 'match', reason: 'exact', query: result.query, match: result.matches[0], matches: result.matches });
     return Object.freeze({ version: 1, status: 'choices', reason: result.reason, query: result.query, matches: result.matches });
   }
-  return Object.freeze({ search: search, resolve: resolve, maxQuery: MAX_QUERY });
+  function list(options) {
+    var reason = guard(options);
+    if (reason) return dicht(reason);
+    return Object.freeze({ status: 'ready', matches: Object.freeze(rows(options.catalog, options.allow).map(veilig)) });
+  }
+  return Object.freeze({ search: search, resolve: resolve, list: list, maxQuery: MAX_QUERY });
 });

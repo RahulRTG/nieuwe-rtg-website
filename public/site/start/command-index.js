@@ -84,11 +84,16 @@
       if (!faq.id) faq.id = 'magazine-vraag-' + normal(name).replace(/ /g, '-');
       index({ name: name, group: 'Veelgestelde vraag', copy: excerpt(text(faq.querySelector('p'))), body: text(faq), href: '#' + faq.id, priority: 5 });
     });
+    d.querySelectorAll('.world-shell h2,.world-shell details > summary').forEach(function (heading, i) {
+      var target = heading.closest('details') || heading;
+      if (!target.id) target.id = 'pagina-onderwerp-' + i;
+      index({ name: text(heading), group: d.title.split('|')[0].trim(), tags: target.id.replace(/-/g, ' '), copy: excerpt(text(target.querySelector('p'))), href: '#' + target.id, priority: 8 });
+    });
     fixed.forEach(function (entry) { if (d.getElementById(entry.href.slice(1))) index(entry); });
     data = truth;
     Object.keys((data && data.worlds) || {}).forEach(function (id) {
       var world = data.worlds[id];
-      index({ name: world.name, group: 'Wereld', copy: world.featureCount + ' onderdelen in ' + world.groupCount + ' groepen.', href: '#explore', world: id });
+      index({ name: world.name, group: 'Wereld', copy: world.featureCount + ' onderdelen in ' + world.groupCount + ' groepen.', href: d.getElementById('explore') ? '#explore' : new URL('site/werelden/' + id + 'os.html', w.RTGPublicPlatform.asset()).href, world: id });
       (world.tools || []).forEach(function (tool) {
         index({ name: tool.name, group: world.name, copy: 'Open dit bestaande onderdeel in de app.', href: appUrl(tool.route), world: id });
       });

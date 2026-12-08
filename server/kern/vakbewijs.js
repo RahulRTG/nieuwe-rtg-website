@@ -61,11 +61,12 @@ module.exports = ({ db, save, schoon, tijdVandaag, accounts }) => {
   // kluis): ./vakbewijs-verhuis.js
   const verhuis = require('./vakbewijs-verhuis')({ db, save, vandaag, sleutelConcern, accounts });
 
-  function bak() {
-    if (!Array.isArray(db.data.vakbewijzen)) db.data.vakbewijzen = [];
+  function bak(schrijven) {
+    const oud = db.data.concern && db.data.concern.kwalificaties;
+    if (!Array.isArray(db.data.vakbewijzen) && (schrijven || (Array.isArray(oud) && oud.length))) db.data.vakbewijzen = [];
     verhuis.concern();
-    verhuis.nummers();
-    return db.data.vakbewijzen;
+    if (Array.isArray(db.data.vakbewijzen)) verhuis.nummers();
+    return Array.isArray(db.data.vakbewijzen) ? db.data.vakbewijzen : [];
   }
 
   /* Waar het NUMMER woont en waarom, staat in ./vakbewijs-nummer.js. Kort: in
@@ -75,30 +76,7 @@ module.exports = ({ db, save, schoon, tijdVandaag, accounts }) => {
 
   const vind = (sleutel, wat) => bak().find(v => v.sleutel === sleutel && v.wat === wat) || null;
 
-  /* Is dit bewijs op datum d geldig? Geen opgeslagen vlag maar een berekening,
-     elke keer opnieuw. Een `geldig`-veld in de rij zou op de dag van verlopen
-     nog steeds true zeggen, en niemand die dat merkt. */
-  function geldigOp(v, d) {
-    const dag = d || vandaag();
-    if (v.ingetrokken) return false;
-    if (v.van && v.van > dag) return false;
-    if (v.tot && v.tot < dag) return false;
-    return true;
-  }
-
-  /* De leesbare vorm van een rij. Het NUMMER zit er met opzet niet in: wie het
-     nodig heeft vraagt het apart op, en op de kantoorweg gaat daar een reden en
-     een journaalregel overheen. Zou toon() hem meesturen, dan lekt hij mee in
-     elke lijst die ooit op deze functie wordt gebouwd. */
-  function toon(v, d) {
-    const uit = Object.assign({}, v, {
-      geldig: geldigOp(v, d),
-      verlopen: !!(v.tot && v.tot < (d || vandaag())),
-      gezien: !!v.afgetekend
-    });
-    delete uit.nummer;
-    return uit;
-  }
+  const { geldigOp, toon } = require('./vakbewijs-beeld')(vandaag);
 
   /* ---- vastleggen ----
      `zet` is een BEWERING en verandert niets aan toegang. Opnieuw zetten wist de
@@ -139,7 +117,7 @@ module.exports = ({ db, save, schoon, tijdVandaag, accounts }) => {
     v.toelichting = kap(b.toelichting, 300) || null;
     if (anders) { v.afgetekend = null; v.ingediend = nu(); }
     delete v.ingetrokken;
-    if (!bestaand) bak().push(v);
+    if (!bestaand) bak(true).push(v);
     save();
     return { ok: true, vakbewijs: toon(v),
       uitleg: v.afgetekend ? 'Vastgelegd.'

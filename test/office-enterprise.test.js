@@ -66,6 +66,25 @@ async function naDeStempel(stempel) {
   }
 }
 
+test('een gelezen herstelkeuze wordt ongeldig na een nieuwe opslag', async () => {
+  const m = await api('/api/kantoorpakket/maak', { soort: 'tekst', titel: 'Herstelcontract' }, eigenaar);
+  const id = m.body.id;
+  for (const tekst of ['Eerste', 'Tweede'])
+    assert.equal((await api('/api/kantoorpakket/bewaar', { id, inhoud: { tekst } }, eigenaar)).status, 200);
+  const oud = await api('/api/kantoorpakket/versies', { id }, eigenaar);
+  assert.equal((await api('/api/kantoorpakket/terug', { id, nr: 0 }, eigenaar)).status, 428);
+  await api('/api/kantoorpakket/bewaar', { id, inhoud: { tekst: 'Derde' } }, eigenaar);
+  const nee = await api('/api/kantoorpakket/terug', { id, nr: 0, herstelVersie: oud.body.herstelVersie }, eigenaar);
+  assert.equal(nee.status, 409); assert.equal(nee.body.code, 'VERSIECONFLICT');
+  assert.equal((await api('/api/kantoorpakket/open', { id }, eigenaar)).body.inhoud.tekst, 'Derde');
+  const vers = await api('/api/kantoorpakket/versies', { id }, eigenaar);
+  const ja = await api('/api/kantoorpakket/terug', { id, nr: 1, herstelVersie: vers.body.herstelVersie }, eigenaar);
+  assert.equal(ja.status, 200); assert.equal(ja.body.inhoud.tekst, 'Eerste');
+  const open = await api('/api/kantoorpakket/open', { id }, eigenaar);
+  assert.equal(open.body.werkstroom.fase, 'concept');
+  assert.equal(open.body.werkstroomVersie, ja.body.werkstroomVersie);
+});
+
 test('een oud Office-venster overschrijft nooit stil een nieuwere versie', async () => {
   const m = await api('/api/kantoorpakket/maak', { soort: 'tekst', titel: 'Directiestuk' }, eigenaar);
   assert.equal(m.status, 200, JSON.stringify(m.body));
@@ -99,17 +118,34 @@ test('beoordelen en goedkeuren volgen menselijke bevoegdheid', async () => {
   assert.equal((await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'goedgekeurd', mens: true, bron: 'ai' }, eigenaar)).status, 403,
     'AI bedient deze deur nooit');
 
-  const goed = await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'goedgekeurd', mens: true }, eigenaar);
+  const gezien = await api('/api/kantoorpakket/open', { id: m.body.id }, eigenaar);
+  const goed = await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'goedgekeurd', mens: true,
+    werkstroomVersie: gezien.body.werkstroomVersie }, eigenaar);
   assert.equal(goed.status, 200);
   assert.equal(goed.body.fase, 'goedgekeurd');
+});
+
+test('een oude menselijke beoordeling geldt niet voor opnieuw gewijzigde inhoud', async () => {
+  const m = await api('/api/kantoorpakket/maak', { soort: 'tekst', titel: 'Versiegebonden besluit' }, eigenaar);
+  await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'beoordeling' }, eigenaar);
+  const oud = (await api('/api/kantoorpakket/open', { id: m.body.id }, eigenaar)).body;
+  await api('/api/kantoorpakket/bewaar', { id: m.body.id, inhoud: { tekst: '<p>Nieuwe verplichting</p>' } }, eigenaar);
+  await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'beoordeling' }, eigenaar);
+  const nee = await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'goedgekeurd', mens: true,
+    werkstroomVersie: oud.werkstroomVersie }, eigenaar);
+  assert.equal(nee.status, 409); assert.equal(nee.body.code, 'VERSIECONFLICT');
+  const na = (await api('/api/kantoorpakket/open', { id: m.body.id }, eigenaar)).body;
+  assert.equal(na.werkstroom.fase, 'beoordeling');
+  assert.equal(na.werkstroom.audit.some(a => a.actie === 'goedgekeurd'), false);
 });
 
 test('bewerken na goedkeuring heropent het stuk en laat een auditspoor', async () => {
   const m = await api('/api/kantoorpakket/maak', { soort: 'tekst', titel: 'Go-livebesluit' }, eigenaar);
   assert.equal(m.status, 200, JSON.stringify(m.body));
   assert.ok(m.body.id);
-  await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'beoordeling' }, eigenaar);
-  await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'goedgekeurd', mens: true }, eigenaar);
+  const beoordeling = await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'beoordeling' }, eigenaar);
+  assert.equal((await api('/api/kantoorpakket/fase', { id: m.body.id, naar: 'goedgekeurd', mens: true,
+    werkstroomVersie: beoordeling.body.werkstroomVersie }, eigenaar)).status, 200);
   const voor = await api('/api/kantoorpakket/open', { id: m.body.id }, eigenaar);
   assert.equal(voor.status, 200, JSON.stringify(voor.body));
   await naDeStempel(voor.body.gewijzigd);

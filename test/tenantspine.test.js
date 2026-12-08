@@ -47,6 +47,14 @@ function opzet() {
   return { db, register, brug, werkruimte };
 }
 
+test('omgekeerd tenantzoeken maakt op een lege installatie geen collectie aan', () => {
+  const db = { data: {} };
+  const register = maakRegister({ db, save: () => { throw Error('leespad schrijft'); } });
+  assert.equal(register.vanWerkruimte('W1'), null);
+  assert.equal(register.vanZaak('ESVEDRA'), null);
+  assert.deepEqual(db.data, {});
+});
+
 test('1. een werkruimte hoort bij hooguit EEN tenant', () => {
   const { register, werkruimte } = opzet();
   werkruimte('W1', 'Haarlem');

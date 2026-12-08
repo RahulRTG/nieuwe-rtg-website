@@ -149,13 +149,13 @@ module.exports = ({ opslag, save, crypto, kring, plek, meldAan, mail, appUrl }) 
   }
 
   function alarmenVan(handle, max) {
-    return lijsten().filter(a => a.handle === handle).slice(0, Math.min(50, Number(max) || 20))
+    return opslag.kijk('alarmen').filter(a => a.handle === handle).slice(0, Math.min(50, Number(max) || 20))
       .map(a => ({ id: a.id, soort: a.soort, at: a.at, naar: a.naar.length, mails: a.mails, proef: a.proef, afgesloten: a.afgesloten, hoe: a.hoe || '' }));
   }
 
   // Alarmen waarin IK het contact was: het scherm van de kring-kant.
   function alarmenVoorMij(handle, max) {
-    return lijsten().filter(a => a.naar.includes(handle)).slice(0, Math.min(50, Number(max) || 20))
+    return opslag.kijk('alarmen').filter(a => a.naar.includes(handle)).slice(0, Math.min(50, Number(max) || 20))
       .map(a => {
         const magPlek = kring.ontvangers(a.handle).metPlek.includes(handle);
         return {

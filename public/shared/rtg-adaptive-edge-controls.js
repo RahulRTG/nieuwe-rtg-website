@@ -77,7 +77,7 @@
         b.textContent = item.naam; c.appendChild(b);
       });
     }
-    var srcs = srcButtons(d, false, items), frame = d.querySelector('#rtgCommand .cmd-pane.actief iframe');
+    var srcs = srcButtons(d, false, items), frame = d.querySelector('#rtgCommand :is(.cmd-pane,.ds-command-pane).actief iframe');
     try {
       if (frame && frame.contentDocument && frame.contentDocument.body)
         srcs = srcs.concat(srcButtons(frame.contentDocument, true, items));
@@ -127,7 +127,7 @@
   }
   function start(rt){
     if (w.RTGAdaptiveEdgeClaim) w.RTGAdaptiveEdgeClaim.claim(d, w);
-    rt.renderControls = function () { render(rt); };
+    rt.renderControls=function(){render(rt)};
     function primaryClick(event) {
       var button = event.target.closest && event.target.closest('[data-rtg-edge-primary]');
       if (button && !button.disabled && button.getAttribute('aria-disabled') !== 'true') close();
@@ -136,7 +136,7 @@
     var frame = 0;
     function refresh() {
       if (frame || rt.model.state !== 'expanded' || (rt.controls && rt.controls.contains(d.activeElement) && d.activeElement.tagName === 'INPUT')) return;
-      frame = w.requestAnimationFrame(function () { frame = 0; render(rt); });
+      frame=w.requestAnimationFrame(function(){frame=0;render(rt)});
     }
     var obs = new w.MutationObserver(function (records) {
       w.RTGAdaptiveEdgeInput.reflect(rt);
@@ -169,7 +169,7 @@
         rt.travelQuestion.hidden = false; rt.travelQuestionParent.appendChild(rt.travelQuestion);
       }
     };
-    render(rt);
+    render(rt)
   }
-  w.RTGAdaptiveEdgeControls = Object.freeze({ start: start });
+  w.RTGAdaptiveEdgeControls = Object.freeze({start:start});
 }(window, document));

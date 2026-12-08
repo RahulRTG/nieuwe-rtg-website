@@ -38,7 +38,7 @@ function maakBasis({ db, crypto, codenaamVan }) {
   const nu = () => new Date().toISOString();
 
   const eigen = require('../eigencollectie')({ db, domein: 'kern/office/basis', bezit: { officeDocs: 'kaart', officeAntwoorden: 'kaart' } });
-  const lijsten = () => eigen.bak('officeDocs');
+  const lijsten = (alleenLezen = false) => alleenLezen ? eigen.kijk('officeDocs') : eigen.bak('officeDocs');
   const docMet = did => Object.values(lijsten()).find(d => d.id === String(did || '')) || null;
   // de grootte van de inhoud (JSON), zodat een document niet ongelimiteerd groeit
   const grootteVan = inhoud => { try { return Buffer.byteLength(JSON.stringify(inhoud || null)); } catch (e) { return Infinity; } };

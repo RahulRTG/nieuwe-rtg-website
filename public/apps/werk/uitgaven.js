@@ -23,7 +23,7 @@
   var esc = K.esc;
 
   function laad() {
-    K.api('/uitgaven', {}).then(function (r) {
+    window.RTGWerkModuleContext.api('/uitgaven', {}).then(function (r) {
       if (r.body.error) { K.meld(r.body.error); return K.lijst($('mLijst'), [], 'Geen toegang tot uitgaven.'); }
       K.lijst($('mLijst'), (r.body.uitgaven || []).map(function (u) {
         var tag = u.stand === 'betaald' ? ' aan' : u.stand === 'goedgekeurd' ? '' : ' laat';

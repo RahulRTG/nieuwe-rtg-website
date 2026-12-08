@@ -11,6 +11,7 @@
 (function () {
   'use strict';
   var K = window.RTGWerk;
+  var C = window.RTGWerkModuleContext;
   function $(id) { return document.getElementById(id); }
   var esc = K.esc;
 
@@ -29,7 +30,7 @@
   function fout(r) { if (r.body.error) { K.meld(r.body.error); return true; } return false; }
 
   function projecten() {
-    K.api('/project', {}).then(function (r) {
+    C.api('/project', {}).then(function (r) {
       if (fout(r)) return toon([], 'Geen toegang tot projecten.');
       toon((r.body.projecten || []).map(function (p) {
         var v = p.voortgang;
@@ -39,7 +40,7 @@
           (v.overBudget ? ' · ' + K.euro(v.overBudget) + ' over budget' : ''));
       }), 'Nog geen projecten.');
     });
-    K.api('/api/bedrijf/taken', {}).then(function (r) {
+    C.api('/api/bedrijf/taken', {}).then(function (r) {
       if (r.body.error) return;
       K.lijst($('mExtra'), (r.body.taken || []).slice(0, 25).map(function (t) {
         return K.rij((t.geblokkeerd ? '<span class="tag laat">wacht</span> ' : '') + esc(t.titel) +
@@ -50,7 +51,7 @@
   }
 
   function kennis() {
-    K.api('/kennis/zoek', { q: $('mZoek').value.trim() }).then(function (r) {
+    C.api('/kennis/zoek', { q: $('mZoek').value.trim() }).then(function (r) {
       if (fout(r)) return toon([], 'Geen toegang tot de kennisbank.');
       toon((r.body.artikelen || []).map(function (a) {
         return K.rij('<b>' + esc(a.titel) + '</b> <span class="tag">' + esc(a.soort) + '</span> v' + a.versie +
@@ -59,7 +60,7 @@
       }), 'Niets gevonden.');
       $('mLet').textContent = (r.body.verborgen ? r.body.verborgen + ' artikel(en) ziet u niet: die zijn afgeschermd. ' : '') + (r.body.let || '');
     });
-    K.api('/kennis/controlelijst', {}).then(function (r) {
+    C.api('/kennis/controlelijst', {}).then(function (r) {
       if (r.body.error) return;
       K.lijst($('mExtra'), (r.body.artikelen || []).map(function (a) {
         return K.rij(esc(a.titel), esc(a.reden));
@@ -68,14 +69,14 @@
   }
 
   function klanten() {
-    K.api('/klant', {}).then(function (r) {
+    C.api('/klant', {}).then(function (r) {
       if (fout(r)) return toon([], 'Geen toegang tot klanten.');
       toon((r.body.klanten || []).map(function (k) {
         return K.rij('<b>' + esc(k.naam) + '</b> <span class="stil">' + esc(k.branche || '') + '</span>',
           (k.producten || []).map(esc).join(', ') || 'nog geen producten');
       }), 'Nog geen klanten.');
     });
-    K.api('/pijplijn', {}).then(function (r) {
+    C.api('/pijplijn', {}).then(function (r) {
       if (r.body.error) return;
       var d = r.body;
       K.lijst($('mExtra'), Object.keys(d.perFase || {}).map(function (f) {
@@ -90,7 +91,7 @@
   }
 
   function service() {
-    K.api('/service/beeld', {}).then(function (r) {
+    C.api('/service/beeld', {}).then(function (r) {
       if (fout(r)) return toon([], 'Geen toegang tot de servicedesk.');
       var d = r.body;
       toon(Object.keys(d.open.perPrioriteit).map(function (p) {
@@ -107,7 +108,7 @@
   }
 
   function bouw() {
-    K.api('/releases', {}).then(function (r) {
+    C.api('/releases', {}).then(function (r) {
       if (fout(r)) return toon([], 'Geen toegang tot de bouwlaag.');
       toon((r.body.releases || []).map(function (x) {
         return K.rij('<b>' + esc(x.versie) + '</b> <span class="tag">' + esc(x.omgeving) + '</span>' +
@@ -116,7 +117,7 @@
           (x.goedgekeurdDoor ? ' · ' + esc(x.goedgekeurdDoor) : ''));
       }), 'Nog geen releases.');
     });
-    K.api('/vlaggen', {}).then(function (r) {
+    C.api('/vlaggen', {}).then(function (r) {
       if (r.body.error) return;
       K.lijst($('mExtra'), (r.body.vlaggen || []).map(function (v) {
         return K.rij('<b>' + esc(v.naam) + '</b> ' + Object.keys(v.standen).map(function (o) {
@@ -128,7 +129,7 @@
   }
 
   function it() {
-    K.api('/apparaten', {}).then(function (r) {
+    C.api('/apparaten', {}).then(function (r) {
       if (fout(r)) return toon([], 'Geen toegang tot het IT-beheer.');
       toon((r.body.apparaten || []).map(function (a) {
         return K.rij('<b>' + esc(a.soort) + '</b> ' + esc(a.nummer) +
@@ -136,7 +137,7 @@
           a.bijNaam ? 'bij ' + esc(a.bijNaam) : 'in beheer');
       }), 'Nog geen apparaten.');
     });
-    K.api('/uitdienst', {}).then(function (r) {
+    C.api('/uitdienst', {}).then(function (r) {
       if (r.body.error) return;
       K.lijst($('mExtra'), (r.body.uitdienst || []).map(function (u) {
         var open = u.stappen.filter(function (s) { return !s.gedaan; });
@@ -148,7 +149,7 @@
   }
 
   function recht() {
-    K.api('/contracten', {}).then(function (r) {
+    C.api('/contracten', {}).then(function (r) {
       if (fout(r)) return toon([], 'Geen toegang tot contracten.');
       toon((r.body.contracten || []).map(function (c) {
         return K.rij('<b>' + esc(c.titel) + '</b> <span class="stil">' + esc(c.wederpartij) + '</span> <span class="tag">' + esc(c.status) + '</span>',
@@ -162,7 +163,7 @@
   }
 
   function besluiten() {
-    K.api('/besluiten', {}).then(function (r) {
+    C.api('/besluiten', {}).then(function (r) {
       if (fout(r)) return toon([], 'Geen toegang tot besluiten.');
       toon((r.body.besluiten || []).map(function (b) {
         return K.rij('<b>' + esc(b.titel) + '</b> <span class="tag">' + esc(b.status) + '</span>' +
@@ -177,6 +178,7 @@
   }
 
   function laad() {
+    C.begin();
     var id = $('mKeuze').value;
     var m = MODULES[id];
     if (!m) return;

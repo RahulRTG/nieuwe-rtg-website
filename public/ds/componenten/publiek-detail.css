@@ -7,7 +7,7 @@
   .ds-public-story :where(h1, h2) { font-family: var(--ds-letter-display); font-weight: 400; text-wrap: balance; letter-spacing: -.025em; }
   .ds-public-story h1 { font-size: clamp(40px, 4.6cqi, 68px); line-height: 1.08; max-inline-size: 15ch; }
   .ds-public-story h2 { font-size: clamp(32px, 3.3cqi, 48px); line-height: 1.14; }
-  .ds-public-story h3 { font-size: 19px; line-height: 1.4; font-weight: 500; }
+  .ds-public-story :where(h3) { font-size: 19px; line-height: 1.4; font-weight: 500; }
   .ds-public-story :where(p, li) { font-size: 16px; line-height: 1.85; }
   .ds-public-story p + p { margin-block-start: 16px; }
   .ds-public-story :where(a) { color: var(--ds-accent); text-underline-offset: 4px; }

@@ -35,23 +35,7 @@ const { nu: klokNu, datum: klokDatum } = require('../../lib/klok');
 
 const UUR = 3600000;
 
-/* De pakketten. Bewust een KORTE lijst met ronde getallen: een prijslijst met
-   veertien varianten is een prijslijst die niemand meer kan uitleggen, en elke
-   variant hier is een gedragsverschil dat ergens moet worden afgedwongen. */
-const PAKKETTEN = {
-  proef: { naam: 'Proef', werkruimtes: 1, apiPerUur: 2000 },
-  zakelijk: { naam: 'Zakelijk', werkruimtes: 5, apiPerUur: 20000 },
-  concern: { naam: 'Concern', werkruimtes: 50, apiPerUur: 200000 }
-};
-
-/* Wat een verkooptekst ook belooft, hier wordt het niet gemeten. Met naam en
-   reden, want een lege lijst leest als volledige dekking. */
-const NIET_AFGEDWONGEN = [
-  { grens: 'opslag', reden: 'Bijlagen en media van een werkruimte worden nergens per tenant opgeteld.' },
-  { grens: 'aantal leden', reden: 'Toelaten gebeurt in de werkruimte zelf; die laag kent het contract niet en krijgt er geen tweede poort bij.' },
-  { grens: 'supportvenster', reden: 'Er is geen ticketsysteem dat een reactietijd meet, dus een venster zou een belofte zonder meter zijn.' },
-  { grens: 'hersteltijd (RPO/RTO)', reden: 'De backups draaien en zijn getoetst, maar niet per tenant en niet tegen een afgesproken tijd.' }
-];
+const { PAKKETTEN, NIET_AFGEDWONGEN } = require('./contract-pakketten');
 
 module.exports = ({ db, save, schoon }) => {
   const diensten = require('../aanmeldingen/abonnementsdiensten')({ db });
@@ -180,21 +164,33 @@ module.exports = ({ db, save, schoon }) => {
   /* Eén verzoek meetellen. Geeft terug of het nog mag. */
   function tel(org) {
     const t = haal(org);
+    return telTenant(t, save);
+  }
+
+  // Dezelfde contractregel op een tenant uit een vergrendelde werkkopie.
+  // Geen cachelezing of write-behind: de bezitter commit teller en actie samen.
+  function telInWerkkopie(t) {
+    if (t !== null && (!t || typeof t !== 'object' || Array.isArray(t)))
+      throw new TypeError('Een complete tenantwerkkopie of expliciet null is vereist.');
+    return telTenant(t, () => {});
+  }
+
+  function telTenant(t, bewaar) {
     if (!t) return { ok: true, buitenContract: true };
     const c = pot(t);
     const g = grenzenVan(c);
     const teller = uurteller(t);
     if (teller.n >= g.apiPerUur) {
       teller.geweigerd++;
-      save();                                   // een weigering is zeldzaam en telt zwaar
+      bewaar();                                 // een weigering is zeldzaam en telt zwaar
       return { ok: false, gebruikt: teller.n, grens: g.apiPerUur,
         reden: 'Deze organisatie zit aan haar uurgrens van ' + g.apiPerUur + ' verzoeken (pakket "' + c.pakket + '"). ' +
           'Over een uur telt hij opnieuw. Uitvoer van uw gegevens wordt nooit geweigerd.' };
     }
     teller.n++;
-    if (teller.n === 1 || teller.n % VLOEDLIJN === 0) save();
+    if (teller.n === 1 || teller.n % VLOEDLIJN === 0) bewaar();
     return { ok: true, gebruikt: teller.n, grens: g.apiPerUur };
   }
 
-  return { van, zet, magWerkruimteErbij, magInrichting, tel, PAKKETTEN, NIET_AFGEDWONGEN, VLOEDLIJN };
+  return { van, zet, magWerkruimteErbij, magInrichting, tel, telInWerkkopie, PAKKETTEN, NIET_AFGEDWONGEN, VLOEDLIJN };
 };

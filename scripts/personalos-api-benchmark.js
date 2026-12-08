@@ -9,8 +9,7 @@ const path = require('node:path');
 const { performance } = require('node:perf_hooks');
 const { startServer, stop } = require('../test/helper');
 
-const percentiel = (waarden, n) => waarden[Math.min(waarden.length - 1,
-  Math.floor(waarden.length * n / 100))];
+const { controleerCompositie, percentiel } = require('./lib/personalos-meetcontract');
 
 (async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-personalos-api-'));
@@ -25,9 +24,9 @@ const percentiel = (waarden, n) => waarden[Math.min(waarden.length - 1,
       }, body: JSON.stringify(body || {}) });
       const text = await response.text();
       const ms = performance.now() - start;
-      let json = {}; try { json = JSON.parse(text); } catch (e) {}
-      if (!response.ok) throw new Error(route + ' gaf ' + response.status + ': ' + text.slice(0, 300));
-      return { ms, bytes: Buffer.byteLength(text), json };
+      if (!response.ok) throw new Error(route + ' gaf HTTP ' + response.status);
+      const json = JSON.parse(text);
+      return { ms, bytes: Buffer.byteLength(text), json, cache: response.headers.get('cache-control') };
     };
 
     const firstStart = performance.now();
@@ -35,18 +34,23 @@ const percentiel = (waarden, n) => waarden[Math.min(waarden.length - 1,
       email: 'personalo-api-' + Date.now() + '@benchmark.example', phone: '0612345678',
       password: 'benchmark-geheim-2026', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
     token = account.json.token;
+    if (typeof token !== 'string' || !token) throw new Error('De benchmarkregistratie gaf geen sessie.');
     await post('/api/personalos/complete', { goals: ['ondernemen', 'reizen'], layout: 'balanced', preferenceVersion: 0 });
     const firstComposition = await post('/api/personalos/composition', {});
+    const verwacht = controleerCompositie(firstComposition);
     const registrationToCompositionMs = performance.now() - firstStart;
 
-    const rounds = Math.max(20, Math.min(Number(process.argv[2]) || 100, 1000));
+    const rounds = Math.floor(Math.max(20, Math.min(Number(process.argv[2]) || 100, 1000)));
     const times = [], bytes = [];
     for (let i = 0; i < rounds; i++) {
       const result = await post('/api/personalos/composition', {});
+      controleerCompositie(result, verwacht);
       times.push(result.ms); bytes.push(result.bytes);
     }
     times.sort((a, b) => a - b); bytes.sort((a, b) => a - b);
     process.stdout.write(JSON.stringify({ scope: 'loopback-http-auth-storage-composition', rounds,
+      successfulActions: times.length, percentileMethod: 'nearest-rank',
+      runtime: { node: process.version, platform: process.platform, arch: process.arch },
       registrationToFirstUsableCompositionMs: Number(registrationToCompositionMs.toFixed(2)),
       apiLatencyMs: { p50: Number(percentiel(times, 50).toFixed(2)),
         p95: Number(percentiel(times, 95).toFixed(2)), p99: Number(percentiel(times, 99).toFixed(2)),

@@ -37,7 +37,7 @@
   /* Het actieve blad: null als er geen is, anders zijn document of de reden
      waarom het niet te lezen is. Dezelfde selector als de brug. */
   function blad(w) {
-    var f = w.document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+    var f = w.document.querySelector('#rtgCommand :is(.cmd-pane,.ds-command-pane).actief iframe');
     if (!f) return null;
     try {
       var bw = f.contentWindow, bd = f.contentDocument;

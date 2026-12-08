@@ -20,6 +20,7 @@
     action(P.copy('proposalOpen'),o.proposal);
     action(P.copy('why'),function(){o.open('uw-rtg');});
     action(P.copy('reset'),o.reset);
+    if(P.appendDisplaySettings)P.appendDisplaySettings(panel);
     E.openPanel(panel,{title:reading&&reading.kind==='article'?'Bij dit verhaal':'Op dit blad'});return;
    }
    var rows=[['next',function(){o.shell.collapse();o.shell.next(1);}],['previous',function(){o.shell.collapse();o.shell.next(-1);}]];

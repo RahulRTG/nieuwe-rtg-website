@@ -1,7 +1,7 @@
 /* Wat de werktafel naar BUITEN laat zien van zijn bladen: de terugknop van de
    telefoon en het wereldlabel in de kop.
 
-   Deze laag LEEST de werktafel (#rtgCommand, de .cmd-pane-bladen) en schrijft
+   Deze laag LEEST de werktafel (#rtgCommand, de .ds-command-pane-bladen) en schrijft
    er niets in; bladen sluiten gaat via RTGCommand.sluitAlles, dezelfde deur als
    de rest van de schil. Een eigen bestand en geen regels in werktafel.js, omdat
    dat bestand tegen de 10 KB van scripts/check.js regel 13 aan zit en dit een
@@ -11,7 +11,7 @@
   if(w.RTGCommandBladstand)return;
   var WERELDEN=['living','travel','work','foundation'];
   function root(){return d.getElementById('rtgCommand')}
-  function bladen(r){return r?r.querySelectorAll('.cmd-pane'):[]}
+  function bladen(r){return r?r.querySelectorAll('.ds-command-pane'):[]}
   function open(r){return !!r&&r.dataset.stand!=='gesloten'&&bladen(r).length>0}
 
   /* DE TERUGKNOP. Een blad is een iframe, en het EERSTE laden van een iframe
@@ -37,7 +37,7 @@
   function kopwereld(r){
     var id=w.RTGWorldIdentity;
     if(!r){d.body.removeAttribute('data-rtg-blad-wereld');if(id&&id.syncPalette)id.syncPalette(d);return}
-    var blad=open(r)&&r.querySelector('.cmd-pane.actief iframe'),wereld=null;
+    var blad=open(r)&&r.querySelector('.ds-command-pane.actief iframe'),wereld=null;
     /* De ECHTE plek van het blad, niet het src-attribuut: bladhaak.js werkt bij
        navigatie binnen het frame alleen p.url bij, dus src bleef de eerste
        pagina en het label bleef LivingOS zeggen na een link naar TravelOS. */
@@ -51,7 +51,7 @@
   /* Een navigatie BINNEN een blad verandert de DOM van de schil niet; zijn
      load-event is het enige teken. */
   function bij(){var r=root();wachtpost(r);kopwereld(r);
-    if(r)r.querySelectorAll('.cmd-pane iframe').forEach(function(f){if(!f.rtgBlikLoad){f.rtgBlikLoad=1;f.addEventListener('load',bij)}})}
+    if(r)r.querySelectorAll('.ds-command-pane iframe').forEach(function(f){if(!f.rtgBlikLoad){f.rtgBlikLoad=1;f.addEventListener('load',bij)}})}
   /* De werktafel wordt bij elke standwissel opnieuw OPGEBOUWD (werktafel.js,
      zet), dus de waarnemer hangt aan body en kijkt alleen naar #rtgCommand. */
   var gehaakt=null,binnen=null;

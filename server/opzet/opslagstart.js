@@ -33,7 +33,7 @@
 
 module.exports = function opslagStart(deps) {
   const { log, accounts, initRealtime, startGedeeld, startSqliteSync, startPostgres,
-    DEMO, zetEigenaarsAccount, demoPapieren } = deps;
+    DEMO, STORE, zetEigenaarsAccount, demoPapieren } = deps;
 
   initRealtime();
   /* De papieren van het demopersoneel, en NA initRealtime() met opzet: de
@@ -41,8 +41,21 @@ module.exports = function opslagStart(deps) {
      gezaaid. Ervoor aanroepen deed niets en gaf ook geen fout -- de lijst zaken
      was simpelweg nog leeg, en dat is precies het soort stilte waar LAT-regel 5
      over gaat. Zie kern/staffseed-papieren.js voor wat er gezaaid wordt. */
-  if (DEMO && demoPapieren) {
+  function zaaiPapieren() {
+    if (!DEMO || !demoPapieren) return;
     try { demoPapieren(); } catch (e) { log.warn('[demo] papieren zaaien mislukt', { fout: e.message }); }
+  }
+  // PostgreSQL kan de lokale stand nog vervangen. Wacht daar ook op de
+  // accountspiegel: pasgeschiedenis schrijft via de gedeelde collectiepoort.
+  if (STORE !== 'postgres') zaaiPapieren();
+  let meldAccountsGereed;
+  const accountsGereed = new Promise(resolve => { meldAccountsGereed = resolve; });
+  let opslagGestart = false, accountsGestart = false, demoAfgerond = false;
+  function naBeide() {
+    if (STORE === 'postgres' || !DEMO || demoAfgerond || !opslagGestart || !accountsGestart) return;
+    demoAfgerond = true;
+    try { zetEigenaarsAccount(); }
+    catch (e) { log.warn && log.warn('[demo] eigenaars-bootstrap na de pull mislukt: ' + e.message); }
   }
   // Gedeelde data via Redis aanzetten (JSON-opslag, lees-replica's).
   startGedeeld().catch(e => console.warn('[db] gedeelde data mislukt:', e.message));
@@ -66,7 +79,17 @@ module.exports = function opslagStart(deps) {
       if (t.unref) t.unref();
     });
   }
-  blijfProberen('startPostgres', startPostgres);
+  blijfProberen('startPostgres', async () => {
+    await startPostgres(async () => {
+      if (STORE !== 'postgres' || !DEMO) return;
+      await accountsGereed;
+      // Binnen de bestaande pre-ready migratiepoort. Een gewone seed-save
+      // sluit de runtimepoort; daarom is alleen wachten op ready niet genoeg.
+      zetEigenaarsAccount();
+      zaaiPapieren();
+    });
+    opslagGestart = true; naBeide();
+  });
   // Accounts eveneens delen via PostgreSQL (zodat een registratie op instance A ook
   // op instance B werkt); zonder DATABASE_URL blijft dit inert.
   blijfProberen('accounts.startPostgres', () => accounts.startPostgres()
@@ -74,7 +97,7 @@ module.exports = function opslagStart(deps) {
        users-tabel binnen met "Postgres wint" -- terecht voor echte data, maar het
        draaide de demo-bootstrap in server.js terug en liet de eigenaar buiten
        staan. Alleen in demostand; in productie draait dit nooit. */
-    .then(() => { if (DEMO) { try { zetEigenaarsAccount(); } catch (e) { log.warn && log.warn('[demo] eigenaars-bootstrap na de pull mislukt: ' + e.message); } } }));
+    .then(() => { accountsGestart = true; meldAccountsGereed(); naBeide(); }));
 
   return { blijfProberen };
 };

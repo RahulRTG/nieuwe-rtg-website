@@ -198,7 +198,7 @@ test('5. de kantoordrive van RTG: versies, ster, formulier en weggooien', async 
   const versies = await ko('/api/office/kantoorpakket/versies', { id });
   assert.equal(versies.status, 200);
   assert.ok(versies.body.versies.length >= 1);
-  const terug = await ko('/api/office/kantoorpakket/terug', { id, nr: 0 });
+  const terug = await ko('/api/office/kantoorpakket/terug', { id, nr: 0, herstelVersie: versies.body.herstelVersie });
   assert.equal(terug.status, 200);
   assert.equal(terug.body.inhoud.tekst, 'Eerste versie.', 'de vorige stand staat er weer');
 

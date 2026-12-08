@@ -5,6 +5,11 @@
 
 const { MAX_VERSIES } = require('./basis');
 const { poort } = require('./uitgangspoort');
+const werkstroomVersie = require('./werkstroomversie');
+const { createHash } = require('node:crypto');
+const herstelVersie = d => createHash('sha256').update(JSON.stringify({
+  document: werkstroomVersie(d), versies: d.versies || []
+})).digest('hex');
 const { samenvat, actiepunten, zinnen } = require('../../lib/lokale-taal');
 const { handmatigeSchrijfhulp } = require('./handmatig');
 const { isAiVrij } = require('../../lib/ai-vrij');
@@ -18,13 +23,20 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
     const d = docMet(did);
     if (!d) return { status: 404, error: 'Document niet gevonden.' };
     if (!magLezen(d, key, kring)) return { status: 403, error: 'Dit document is niet met u gedeeld.' };
-    return { status: 200, versies: (d.versies || []).map((v, i) => ({ nr: i, om: v.om, door: v.door })) };
+    return { status: 200, herstelVersie: herstelVersie(d),
+      versies: (d.versies || []).map((v, i) => ({ nr: i, om: v.om, door: v.door })) };
   }
-  function terug(key, did, nr) {
+  function terug(key, did, nr, verwacht) {
     const d = docMet(did);
     if (!d) return { status: 404, error: 'Document niet gevonden.' };
     if (d.key !== key) return { status: 403, error: 'Alleen de eigenaar zet een versie terug.' };
-    const v = (d.versies || [])[Math.round(Number(nr))];
+    if (typeof verwacht !== 'string' || !verwacht)
+      return { status: 428, error: 'Lees de versiegeschiedenis opnieuw voordat u herstelt.' };
+    if (verwacht !== herstelVersie(d)) return { status: 409, code: 'VERSIECONFLICT',
+      error: 'Het document of de versiegeschiedenis is gewijzigd. Kies opnieuw de gewenste versie.' };
+    if (!['string', 'number'].includes(typeof nr) || !/^\d+$/.test(String(nr)) || !Number.isSafeInteger(Number(nr)))
+      return { status: 400, error: 'Kies een geldig versienummer.' };
+    const v = (d.versies || [])[Number(nr)];
     if (!v) return { status: 404, error: 'Deze versie bestaat niet (meer).' };
     d.versies.unshift({ om: d.gewijzigd, door: naamVan(key), inhoud: d.inhoud });
     if (d.versies.length > MAX_VERSIES) d.versies.length = MAX_VERSIES;
@@ -35,7 +47,8 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
     d.gewijzigd = nu();
     schrijfAudit(d, key, 'versie-teruggezet', { van: oudeFase, naar: 'concept' });
     save();
-    return { status: 200, ok: true, inhoud: d.inhoud, gewijzigd: d.gewijzigd };
+    return { status: 200, ok: true, inhoud: d.inhoud, gewijzigd: d.gewijzigd,
+      werkstroomVersie: werkstroomVersie(d) };
   }
 
   /* ---- delen op codenaam: alleen-lezen of meeschrijven, en weer intrekken ---- */

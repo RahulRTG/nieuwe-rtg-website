@@ -30,11 +30,19 @@
     var t = $('iToken').value.trim();
     if (!w || !t) return K.meld('Vul de werkruimtecode en uw lid-token in.');
     K.bewaar({ werkruimte: w, lidToken: t });
+    var versie = K.sessieVersie();
     K.api('/mijn-rechten', {}).then(function (r) {
-      if (r.body.error) { K.wis(); K.poort(); return K.meld(r.body.error); }
+      if (!r.isActueel()) return;
+      var d = r.body || {};
+      if (r.status !== 200 || d.ok !== true) {
+        K.wis(); K.poort(); return K.meld(d.error || 'Uw werksleutel kon niet worden gecontroleerd. Probeer opnieuw.');
+      }
       $('iToken').value = '';
       K.poort();
       toon('start');
+    }).catch(function () {
+      if (versie !== K.sessieVersie()) return;
+      K.wis(); K.poort(); K.meld('Uw werksleutel kon niet worden gecontroleerd. Probeer opnieuw.');
     });
   });
   $('inlogUit').addEventListener('click', function () {
@@ -51,6 +59,7 @@
      organisatiestand sprong Ververs naar Modules, een scherm waar de gebruiker
      niet was. */
   $('ververs').addEventListener('click', function () {
+    if (window.RTGWerkObject && window.RTGWerkObject.actief()) return window.RTGWerkObject.laad();
     if (!$('vStatus').hidden) return window.RTGWerkStatus && window.RTGWerkStatus.laad();
     if (!$('vPeople').hidden) return;              // Personeel laadt zijn lijst eenmalig
     toon($('vStart').hidden ? 'modules' : 'start');

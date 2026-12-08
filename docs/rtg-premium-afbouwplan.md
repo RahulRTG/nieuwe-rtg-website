@@ -1355,3 +1355,23 @@ referentie-ervaringen, migratie van alle families en specialistische schermen,
 volledige Edge-actiedekking per rol/toestand, prestatiemetingen en de gezamenlijke
 eindkwalificatie uit paragraaf 7. De eerder genoemde schatting van 68% visuele
 overeenkomst was geen reproduceerbare livevergelijking en is geen baseline.
+
+## 22. Zakelijke functionele breedte en adaptieve bedrijfsinrichting
+
+De [Unified Business & Adaptive Intelligence-uitvoeringsbijlage](rtg-unified-business-uitvoeringsplan.md)
+van 7 december 2026 verbindt de gevraagde Odoo-functionele ambitie met de
+bestaande Concern-, werkvormen-, PersonalOS-, Experience- en Create-bronnen.
+Zij bevat zestien productgroepen met hergebruik, resterend werk en eindproeven,
+een zakelijke compositieroute en tien ontwikkelfasen binnen de vier bestaande
+werkstromen van `AFBOUWPROGRAMMA.md`.
+
+De bijlage is op 8 december 2026 uitgebreid tot het gecombineerde RTG Next-plan,
+in aansluiting op [RTG 2030](rtg-2030.md): twaalf technische pijlers onder
+dezelfde zakelijke functies, P0/P1/P2-werkpakketten en expliciete vrijgavepoorten.
+De eerste lokale uitvoering omvat een cryptografische broninventaris,
+PersonalOS-compositieoptimalisatie en uitgebreidere resourcemetingen met
+gerichte regressietests. Reikwijdte en resterend werk staan in §13–15.
+
+Dit wijzigt geen productstatus of releaseoordeel. Nieuwe scope wordt bij
+uitvoering expliciet in de bestaande inventaris verwerkt; `APPWERKT.json`
+blijft de enige completion-bron. Geen tweede architectuur of groenregister.

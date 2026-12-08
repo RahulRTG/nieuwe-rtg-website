@@ -1,28 +1,6 @@
-/* HET REGISTER: welke capabilities er zijn, en welke er NU aan de beurt zijn.
-
-   De leer staat in shared/adaptief.js -- maten, vormen, de keuring. Dit bestand
-   is de levende kant ervan in een pagina: wie declareert, wie luistert, en wat
-   de huidige context is.
-
-   TWEE DINGEN, EN ZE ZIJN MET OPZET GESCHEIDEN.
-
-   Een DECLARATIE is een blijvende afspraak: "commentaar toevoegen bestaat, en
-   ziet er op bureau zo uit en op telefoon zo." Die verandert niet als je iets
-   aanklikt.
-
-   De CONTEXT is vluchtig: "je staat in een document, er is tekst geselecteerd,
-   en deze vier handelingen zijn nu zinnig." Die verandert bij elke tik.
-
-   De balk leest allebei: hij vraagt de context welke capabilities er nu spelen
-   en het register hoe die er op DIT apparaat uitzien. Zo weet de balk niets van
-   documenten en weet het document niets van de balk.
-
-   WAT DEZE LAAG NIET DOET: iets verbergen. Een capability zonder vorm op deze
-   telefoon is een GEBREK en geen instelling -- hij komt in gebreken() te staan
-   en test/adaptief.test.js laat de bouw daarop zakken. Stil weglaten is precies
-   de fout waar deze hele laag tegen is (LAT.md regel 3).
-
-   Levert window.RTGAdaptief. */
+/* RTGAdaptief: declaraties blijven bestaan, context is vluchtig. De balk leest
+   beide; het domein bezit de handeling. Ontbrekende vormen zijn gebreken, geen
+   verborgen functies. Een bevestiging bindt aan deze context, nooit alleen een id. */
 (function (w, d) {
   'use strict';
   if (w.RTGAdaptief) return;
@@ -39,7 +17,7 @@
   var P = w.RTGObjectverwijzing || null;
 
   var caps = {}, gebrek = [], gemeld = {};
-  var luisterCtx = [];
+  var luisterCtx = [], versie = 0;
   var nu = { bron: '', titel: '', acties: [], selectie: false, staat: {}, rail: [], sleutel: '' };
 
   /* De vorm van het apparaat woont in ./vorm.js (afgesplitst op de grens van
@@ -111,6 +89,7 @@
     v.sleutel = sleutelVan(v);
     if (v.sleutel === nu.sleutel) return nu;
     nu = v;
+    versie++;
     luisterCtx.slice().forEach(function (f) { try { f(nu); } catch (e) {} });
     return nu;
   }
@@ -129,6 +108,20 @@
     if (!c) return false;
     var st = nu.staat && nu.staat[id];
     return !((st && st.verhinderd) || c.verhinderd);
+  }
+  /* Alleen in de closure vergelijken, nooit credentials exporteren. Dit is een
+     verversingsgrens voor de UI, geen vervanging van serverautorisatie. */
+  function sessie() {
+    try { return ['rtg_member_token', 'rtg_sup_token', 'rtg_office_token', 'rtg_pda_token', 'rtg_werk_sessie', 'rtf_sessie']
+      .map(function (k) { return w.localStorage ? w.localStorage.getItem(k) : ''; }).join('\n'); }
+    catch (e) { return null; }
+  }
+  function binding(id) {
+    var c = caps[id], v = versie, sleutel = sleutelVan(nu), actor = sessie();
+    return { eigenaarGeldig: function () { return actor === sessie(); }, geldig: function () {
+      return !!c && caps[id] === c && v === versie && sleutel === sleutelVan(nu) &&
+        actor === sessie() && nu.acties.indexOf(id) !== -1 && mag(id);
+    } };
   }
   /* WAT HIER NIET LICHT IS, GAAT LANGS HET GEWICHT (EDGE.md ronde 3). Alleen de
      uitvoerder zelf (gewicht.js) en de brug in een blad (de schil woog al) geven
@@ -151,8 +144,8 @@
         return false;
       }
     }
-    try { var result = c.doe(arg); if (result && typeof result.then === 'function') return result; } catch (e) { if (w.console) w.console.error('[adaptief] ' + id, e); return false; }
-    return true;
+    try { var result = c.doe(arg); return result && typeof result.then === 'function' ? result : result !== false; }
+    catch (e) { if (w.console) w.console.error('[adaptief] ' + id, e); return false; }
   }
 
   /* De capabilities van de huidige context, in de vorm van DIT apparaat, van
@@ -167,7 +160,7 @@
       var st = nu.staat && nu.staat[id];
       var it = { id: c.id, naam: c.naam, label: c.label || c.naam, teken: c.teken,
         groep: c.groep, primair: c.primair, presentaties: p, diepte: leer.diepte(c, vm),
-        gewicht: c.gewicht };
+        gewicht: c.gewicht, binding: binding(id) };
       if (st && st.aan !== undefined) it.aan = !!st.aan;
       /* EEN VERHINDERING KOMT UIT DE CONTEXT ALS HIJ ER IS, ANDERS UIT DE
          DECLARATIE. Dat onderscheid is nodig: "extern delen mag niet" kan een
@@ -198,6 +191,7 @@
     opContext: function (f) { if (typeof f !== 'function') return function () {};
       luisterCtx.push(f); f(nu); return function () { var i = luisterCtx.indexOf(f); if (i >= 0) luisterCtx.splice(i, 1); }; },
     voorNu: voorNu,
+    binding: binding,
     doe: doe,
     mag: mag,
     gebreken: function () { return gebrek.slice(); }

@@ -118,3 +118,26 @@ test('5. het dossier ontstaat vanzelf, voor iedereen die is toegelaten', async (
   const na = (await api('/api/bedrijf/indienst', HR.cred)).body;
   assert.equal(na.aantal, 3, 'een openstaande aanmelding krijgt geen instroomdossier');
 });
+
+test('een toekomstige of verlopen rol maakt de instroom niet klaar', async () => {
+  for (const rol of [{ id: 'medewerker', van: '2999-01-01' },
+    { id: 'medewerker', tot: '2000-01-01' }]) {
+    const zet = await api('/lid/rollen', { werkruimte: W, beheerToken: B,
+      lidId: NIEUW.lidId, rollen: [rol] });
+    assert.equal(zet.status, 200);
+    assert.equal(zet.body.lid.rollen[0].van, rol.van || null);
+    assert.equal(zet.body.lid.rollen[0].tot, rol.tot || null);
+    assert.deepEqual(zet.body.lid.rechten, [], 'de toegangspoort sluit dezelfde rol uit');
+    assert.equal((await api('/kennis/zoek', { ...NIEUW.cred, q: '' })).status, 403,
+      'de bestaande sessie krijgt ook werkelijk geen kennisinzage');
+    const s = await stand(NIEUW.lidId);
+    assert.equal(s.stappen.find(x => x.stap === 'rollen toegekend').gedaan, false);
+    assert.equal(s.klaar, false);
+    const nee = await api('/indienst/stap', { ...HR.cred, lidId: NIEUW.lidId, stap: 'rollen toegekend' });
+    assert.equal(nee.status, 409); assert.equal(nee.body.gedaan, false);
+    assert.match(nee.body.waarom, /geen geldige rol/);
+  }
+  await api('/lid/rollen', { werkruimte: W, beheerToken: B, lidId: NIEUW.lidId, rollen: ['medewerker'] });
+  assert.equal((await stand(NIEUW.lidId)).stappen.find(x => x.stap === 'rollen toegekend').gedaan, true);
+  assert.equal((await api('/kennis/zoek', { ...NIEUW.cred, q: '' })).status, 200);
+});

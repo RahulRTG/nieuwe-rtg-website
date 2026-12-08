@@ -57,8 +57,7 @@ module.exports = ({ opslag, save }) => {
   function vergeetHandle(V, handle) { delete V.vensters[handle]; delete V.plek[handle]; }
 
   function laatstePlek(handle) {
-    const V = lijsten();
-    return vensterOpen_(handle) ? (V.plek[handle] || null) : null;
+    return vensterOpen_(handle) ? (opslag.kijk('plek')[handle] || null) : null;
   }
 
   /* Een live-venster openen: vanaf nu tot een vast moment mag de kring
@@ -80,8 +79,7 @@ module.exports = ({ opslag, save }) => {
   }
 
   function vensterOpen_(handle) {
-    const V = lijsten();
-    const v = V.vensters[handle];
+    const v = opslag.kijk('vensters')[handle];
     return v && v.tot > Date.now() ? v : null;
   }
 

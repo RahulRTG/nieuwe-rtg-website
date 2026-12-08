@@ -43,5 +43,17 @@ module.exports = (kern) => {
   /* ---------- de werkvormen van een zaak (leverancierskant) ----------
      Een zaak ziet hier welke gereedschapskisten zij automatisch heeft:
      wie ritten rijdt EN als zelfstandige werkt, krijgt allebei. */
-  app.post('/api/supplier/werkvormen', supplierAuth, (req, res) => res.json(werkvormen.overzicht(req.supplier)));
+  app.post('/api/supplier/werkvormen', supplierAuth, (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json(werkvormen.overzicht(req.supplier));
+  });
+  app.post('/api/supplier/werkvormen/voorstel', supplierAuth, (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    if (!req.actor || !req.actor.manager)
+      return res.status(403).json({ error: 'Alleen een manager kan een bedrijfsinrichting voorstellen.' });
+    // De gedeelde API-client voegt lang toe; transportmetadata is geen
+    // bedrijfsconfiguratie en gaat niet de gesloten voorstelkern in.
+    const { lang, ...voorstelBody } = req.body || {};
+    stuur(res, werkvormen.voorstel(req.supplier, voorstelBody));
+  });
 };

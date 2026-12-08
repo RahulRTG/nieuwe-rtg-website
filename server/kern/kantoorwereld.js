@@ -153,7 +153,7 @@ module.exports.maakKantoorwereld = ({ kern }) => {
     }, uit, stil);
 
     bron('bestanden', () => {
-      const b = kern.bestanden.bestandenLijst(key) || {};
+      const b = kern.bestanden.bestandenLijst(key, { alleenLezen: true }) || {};
       return (b.gedeeld || []).slice(0, 5).map(x => regel('bestand', {
         titel: x.naam, wanneer: x.gewijzigd || x.op, status: 'gedeeld',
         kenmerk: x.id, app: 'Bestanden', link: '/apps/bestanden.html'

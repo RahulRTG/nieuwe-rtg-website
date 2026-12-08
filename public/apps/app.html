@@ -56,7 +56,7 @@
      en bouwt het beginscherm zichzelf niet meer op: een zwart scherm zonder
      foutmelding. app-main-01.js vergelijkt de twee en haalt zichzelf dan een
      keer vers op. -->
-<meta name="rtg-bouw" content="8d1dc839">
+<meta name="rtg-bouw" content="2af78934">
 <!-- De foutmelder staat bewust VOORAAN: hij moet de fouten van het opstarten
      kunnen zien, en die gebeuren voordat de rest geladen is. -->
 <script src="/shared/meelezen.js"></script>
@@ -1010,8 +1010,6 @@ try {
   .cs-knop{width:62px;height:62px;border-radius:50%;border:none;font-size:1.4rem;color:#fff;}
   .cs-knop.aan{background:#2E7D4F;}
   .cs-knop.uit{background:#B3273F;}
-  #callScreen{position:absolute;inset:0;z-index:121;background:#000;display:none;flex-direction:column;}
-  #callScreen.open{display:flex;}
   #csRemote{flex:1;width:100%;object-fit:cover;background:#0C0C0B;}
   #csLocal{position:absolute;right:14px;top:64px;width:104px;height:140px;object-fit:cover;border-radius:0;border:1px solid rgba(255,255,255,0.3);background:#111;z-index:2;}
   .cs-top{position:absolute;top:0;left:0;right:0;padding:0.9rem 1.1rem;display:flex;justify-content:space-between;align-items:center;
@@ -2131,63 +2129,69 @@ try {
 .s-yztz7f:not(#_#_#_){white-space:pre-wrap;line-height:1.4;font-size:.92rem}
 .s-z2eubj:not(#_#_#_){font-size:0.62rem;color:var(--soft);margin-top:0.25rem}
 </style>
-<script src="/shared/command/catalog.js?v=8d1dc839" defer></script>
-<script src="/shared/command/console.js?v=8d1dc839" defer></script>
-<script src="/shared/command/verdeler.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/module-sdk.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-world-catalog.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-directory.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-continuity.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-composer.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-registries.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-session.js?v=8d1dc839" defer></script>
+<script src="/shared/command/catalog.js?v=2af78934" defer></script>
+<script src="/shared/command/console.js?v=2af78934" defer></script>
+<script src="/shared/command/verdeler.js?v=2af78934" defer></script>
+<script src="/shared/interface/module-sdk.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-world-catalog.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-directory.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-continuity.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-composer.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-registries.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-session.js?v=2af78934" defer></script>
 <script src="/shared/experience-intent.js" defer></script>
-<script src="/shared/interface/workspace-intents.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-policy.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-assistant-manifest.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-context.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-navigation.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-state.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-orchestrator.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-blueprints.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-broker.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-module-host.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-runtime.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-legacy.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/workspace-empty.js?v=8d1dc839" defer></script>
+<script src="/shared/interface/workspace-intents.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-policy.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-assistant-manifest.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-context.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-navigation.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-state.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-orchestrator.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-blueprints.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-broker.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-module-host.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-runtime.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-legacy.js?v=2af78934" defer></script>
+<script src="/shared/interface/workspace-empty.js?v=2af78934" defer></script>
 <!-- RTG_WORKSPACE_MODULES_START: nieuwe modules komen via scripts/workspace-module.js binnen -->
-<script src="/shared/interface/second-screen-modules.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/context.js?v=8d1dc839" defer></script>
+<script src="/shared/interface/second-screen-modules.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/context.js?v=2af78934" defer></script>
 <script src="/shared/travel-request-controller.js" defer></script>
-<script src="/shared/interface/modules/travel-dossier-view.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/travel-view.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/travel-edge.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/travel-continuity.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/travel-actions.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/travel.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/work-view.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/work-edge.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/work.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/coordination-view.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/coordination-edge.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/coordination.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/modules/safety.js?v=8d1dc839" defer></script>
+<script src="/shared/interface/modules/travel-dossier-view.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/travel-view.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/travel-edge.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/travel-continuity.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/travel-actions.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/travel.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/work-view.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/work-edge.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/work.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/coordination-view.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/coordination-edge.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/coordination.js?v=2af78934" defer></script>
+<script src="/shared/interface/modules/safety.js?v=2af78934" defer></script>
 <!-- RTG_WORKSPACE_MODULES_END -->
-<script src="/shared/interface/workspace-experience.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/second-screen.js?v=8d1dc839" defer></script>
-<script src="/shared/interface/second-screen-personal.js?v=8d1dc839" defer></script>
-<script src="/shared/command/bank.js?v=8d1dc839" defer></script>
-<script src="/shared/command/praat.js?v=8d1dc839" defer></script>
-<script src="/shared/command/inlogpoort.js?v=8d1dc839" defer></script>
-<script src="/shared/command/bladhaak.js?v=8d1dc839" defer></script>
-<script src="/shared/command/romp.js?v=8d1dc839" defer></script>
-<script src="/shared/command/geheugen.js?v=8d1dc839" defer></script>
+<script src="/shared/interface/workspace-experience.js?v=2af78934" defer></script>
+<script src="/shared/interface/second-screen.js?v=2af78934" defer></script>
+<script src="/shared/interface/second-screen-personal.js?v=2af78934" defer></script>
+<script src="/shared/command/bank.js?v=2af78934" defer></script>
+<script src="/shared/command/praat.js?v=2af78934" defer></script>
+<script src="/shared/command/inlogpoort.js?v=2af78934" defer></script>
+<script src="/shared/command/bladhaak.js?v=2af78934" defer></script>
+<script src="/shared/command/romp.js?v=2af78934" defer></script>
+<script src="/shared/command/geheugen.js?v=2af78934" defer></script>
 <script src="/shared/edge/rahulzicht.js" defer></script>
 <script src="/shared/rahul-tab/helpers.js" defer></script>
-<script src="/shared/command/beginscherm.js?v=8d1dc839" defer></script>
-<script src="/shared/command/bladstand.js?v=8d1dc839" defer></script>
-<script src="/shared/command/werktafel.js?v=8d1dc839" defer></script>
-<script src="/shared/command.js?v=8d1dc839" defer></script>
+<script src="/shared/command/beginscherm.js?v=2af78934" defer></script>
+<script src="/shared/command/bladstand.js?v=2af78934" defer></script>
+<script src="/shared/command/surfaces.js?v=2af78934" defer></script>
+<script src="/shared/command/werktafel.js?v=2af78934" defer></script>
+<script src="/shared/command.js?v=2af78934" defer></script>
+<link href="/ds/edge-command.css" rel="stylesheet">
+<script src="/shared/edge/brand.js" defer></script>
+<script src="/shared/edge/navigation.js" defer></script>
+<script src="/shared/edge/command-center.js" defer></script>
+<script src="/shared/edge/communication.js" defer></script>
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
 <link href="/shared/ios.css" rel="stylesheet">
@@ -2840,7 +2844,7 @@ try {
   </div>
 
   <!-- gespreksscherm -->
-  <div id="callScreen">
+  <div id="callScreen" class="ds-edge-call-screen" role="dialog" aria-labelledby="csNaam">
     <video id="csRemote" autoplay playsinline></video>
     <div id="csAudioOnly"><div class="cs-avatar" id="csAv"></div><div class="cs-naam" id="csNaam2"></div></div>
     <video id="csLocal" autoplay muted playsinline></video>
@@ -2905,8 +2909,8 @@ try {
 <script src="/shared/glyf.js"></script>
 <script src="/shared/emoji.js"></script>
 <script src="/shared/uitvoer.js"></script>
-<script src="/apps/magnaat-sandbox.js?v=8d1dc839"></script>
-<script src="/apps/magnaat-data.js?v=8d1dc839"></script>
+<script src="/apps/magnaat-sandbox.js?v=2af78934"></script>
+<script src="/apps/magnaat-data.js?v=2af78934"></script>
 <script src="/apps/access/meaning.js"></script>
 <script src="/apps/app-main.js" defer></script>
 <script>

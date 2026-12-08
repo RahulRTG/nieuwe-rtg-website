@@ -10,6 +10,7 @@ const crypto = require('crypto');
 const vm = require('vm');
 const wereldregister = require('./lib/wereldregister');
 const appgids = require('../server/kern/appgids');
+const { schermBronHash } = require('./lib/schermbron-hash');
 
 const ROOT = path.join(__dirname, '..');
 const WERELDBRON = path.join(ROOT, 'public/shared/rtg-edge-worlds.js');
@@ -26,25 +27,6 @@ const PLATFORM = [
   { id: 'gebruiker', audience: 'Gebruiker', name: 'RTG OS', route: '/apps/app.html',
     image: 'images/start/app-schermen/gebruiker.png', action: 'Open RTG' }
 ];
-
-function schermBronHash(route) {
-  const htmlPad = path.join(ROOT, 'public', String(route).replace(/^\//, ''));
-  const html = fs.readFileSync(htmlPad, 'utf8');
-  const bestanden = [htmlPad];
-  for (const match of html.matchAll(/(?:src|href)=["']([^"'#?]+)["']/g)) {
-    const url = match[1];
-    if (!url.startsWith('/') && !url.startsWith('./') && !url.startsWith('../')) continue;
-    const relatief = url.startsWith('/')
-      ? url.replace(/^\//, '')
-      : path.relative(path.join(ROOT, 'public'), path.resolve(path.dirname(htmlPad), url));
-    const bestand = path.join(ROOT, 'public', relatief);
-    if (bestand.startsWith(path.join(ROOT, 'public')) && fs.existsSync(bestand) && fs.statSync(bestand).isFile()) {
-      bestanden.push(bestand);
-    }
-  }
-  const bron = [...new Set(bestanden)].sort().map((bestand) => fs.readFileSync(bestand)).join('\n');
-  return crypto.createHash('sha256').update(bron).digest('hex');
-}
 
 function beeldregister() {
   const bestand = path.join(ROOT, 'public/images/start/app-schermen/HERKOMST.json');

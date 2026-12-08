@@ -479,8 +479,8 @@ test('de grammatica', { skip: geenBrowser(pw), concurrency: false }, async (t) =
        DE MUTATIE: haal de adaptief-scripts uit apps/bestanden.html. */
     await metLid(async (page, base) => {
       await page.evaluate(() => window.RTGCommand.open('/apps/bestanden.html', 'Bestanden'));
-      await page.waitForSelector('#rtgCommand .cmd-pane.actief iframe', { timeout: 20000 });
-      const frame = page.frameLocator('#rtgCommand .cmd-pane.actief iframe');
+      await page.waitForSelector('#rtgCommand .ds-command-pane.actief iframe', { timeout: 20000 });
+      const frame = page.frameLocator('#rtgCommand .ds-command-pane.actief iframe');
       await frame.locator('body').waitFor({ timeout: 20000 });
       await frame.locator('body').evaluate(() => new Promise((resolve, reject) => {
         const einde = Date.now() + 20000;
@@ -492,7 +492,7 @@ test('de grammatica', { skip: geenBrowser(pw), concurrency: false }, async (t) =
         kijk();
       }));
       const heeft = await page.evaluate(() => {
-        const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+        const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
         const w = f && f.contentWindow;
         return w ? { leer: !!w.RTGAdaptiefLeer, gram: !!w.RTGGrammatica,
           register: !!w.RTGAdaptief, lagen: !!w.RTGLagen } : null;

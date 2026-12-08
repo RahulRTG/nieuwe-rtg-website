@@ -1177,17 +1177,18 @@ console.log('\n17) een scherm dat door de poort kan, kan het gesprek ook voeren'
     const bron = fs.readFileSync(f, 'utf8');
     const map = path.posix.dirname(rel.replace(/^public\//, ''));
     // alles wat deze pagina bereikt: zijzelf, haar scripts, en de delen van een bundel
-    const bereik = [bron];
+    const bereik = [bron], geladen = new Set();
     for (const m of bron.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) {
-      const src = m[1].split('?')[0];
+      const src = m[1].split(/[?#]/)[0];
       const doel = src.startsWith('/') ? src.slice(1) : path.posix.normalize(path.posix.join(map, src));
+      geladen.add(doel);
       for (const p of [doel, ...(delenVan.get(doel) || [])]) {
         const vol = path.join(ROOT, 'public', p);
         if (fs.existsSync(vol)) { try { bereik.push(fs.readFileSync(vol, 'utf8')); } catch (e) {} }
       }
     }
     if (!bereik.some(raakt)) return;
-    if (/<script[^>]*\ssrc="\/shared\/poortgesprek\.js"/.test(bron)) { gedekt++; return; }
+    if (geladen.has('shared/poortgesprek.js')) { gedekt++; return; }
     mist++;
     fout('poortpad zonder gegevensgesprek: ' + rel +
       ' -- deze pagina kan een 428 krijgen; laad /shared/poortgesprek.js erbij');
@@ -3005,16 +3006,27 @@ console.log('\n38) camera en microfoon: een deur, elk kader geeft het recht door
        glyf, handenvrij-bureau, palet, wauw) de mediapoort -- nagekeken -- maar
        als er ooit een bijkomt, valt hij hier niet op. */
     const gebruikt = (s) => /\bRTGMedia\b/.test(s);
+    // Resolve both server-absolute and static Pages-relative asset references.
+    // A data-ds host loads the same message component via the canonical root;
+    // loading shell.js merely to satisfy this check would create another Edge.
+    const bronPad = (pagina, url) => {
+      if (/^(?:[a-z]+:|\/\/)/i.test(url)) return null;
+      const schoon = url.split(/[?#]/)[0];
+      const f = schoon.startsWith('/') ? path.resolve(PUB, '.' + schoon) : path.resolve(path.dirname(pagina), schoon);
+      return f.startsWith(PUB + path.sep) ? f : null;
+    };
     const paginas = [];
     loop(PUB, /\.html$/, f => { if (!web(f).startsWith('/dist/')) paginas.push(f); });
     let misDeur = 0, metDeur = 0;
     for (const p of paginas) {
       const s = lees(p);
+      const scripts = [...s.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)].map(m => bronPad(p, m[1])).filter(Boolean);
+      const bladen = [...s.matchAll(/<link\b[^>]*\bhref=["']([^"']+)["']/g)].map(m => bronPad(p, m[1])).filter(Boolean);
+      const deur = path.join(PUB, 'shared/media.js');
       let raakt = gebruikt(zonderCommentaar(s));
       if (!raakt) {
-        for (const m of s.matchAll(/<script[^>]*src="(\/[^"]+\.js)"/g)) {
-          if (m[1] === '/shared/media.js') continue;
-          const f = path.join(PUB, m[1].slice(1));
+        for (const f of scripts) {
+          if (f === deur) continue;
           if (gebruikt(zonderCommentaar(lees(f)))) { raakt = true; break; }
           const delen = f.replace(/\.js$/, '');
           let namen = []; try { namen = fs.readdirSync(delen); } catch (e) { namen = []; }
@@ -3023,14 +3035,14 @@ console.log('\n38) camera en microfoon: een deur, elk kader geeft het recht door
       }
       if (!raakt) continue;
       metDeur++;
-      if (!s.includes('/shared/media.js')) {
+      const dsRoot = path.join(PUB, 'ds/rtg-ds.css');
+      const dsMelding = /<html\b[^>]*\bdata-ds(?:[\s=>])/.test(s) && bladen.includes(dsRoot) && lees(dsRoot).includes('componenten/melding.css');
+      if (!scripts.includes(deur)) {
         misDeur++;
         fout(web(p) + ' gebruikt RTGMedia maar laadt /shared/media.js niet');
-      } else if (!s.includes('/shared/media.css') && !s.includes('/ds/shell.js')) {
-        /* Een ds-scherm laadt geen erfenisblad; daar geeft .ds-melding--blijft
-           (public/ds/componenten/melding.css) de melding haar vorm. */
+      } else if (!bladen.includes(path.join(PUB, 'shared/media.css')) && !scripts.includes(path.join(PUB, 'ds/shell.js')) && !dsMelding) {
         misDeur++;
-        fout(web(p) + ' laadt de mediapoort maar niet /shared/media.css; de melding staat er dan zonder vorm');
+        fout(web(p) + ' laadt de mediapoort maar geen gedeeld meldingsblad');
       }
     }
     if (!misDeur) ok(metDeur + ' pagina\'s gebruiken de mediapoort, en alle ' + metDeur + ' laden module en blad');
@@ -3510,6 +3522,25 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['server/bedrijf/experience-commit.js', 'interne zakelijke werkkopie moet tenantquotum en werkruimtemutatie duurzaam samen bewaren voordat de aanroeper een uitkomst krijgt'],
+    ['test/werkcontext-duurzaam.test.js', 'bewijst gezamenlijke zakelijke JSON- en SQLite-terugrol en herstel na harde processtop'],
+    ['test/werkcontext-collectie.pg.test.js', 'bewijst zakelijke quota- en planserialisatie met twee echte processen op de PostgreSQL-collectiepoort'],
+    ['test/werkcontext-crash.pg.test.js', 'bewijst gezamenlijk herstel van tenantquotum en werkhandeling bij SIGKILL voor en na SQL-COMMIT'],
+    ['test/experience-workos.pg.test.js', 'bewijst de echte zakelijke brokerpreview, bevestiging, geautoriseerde replay en gezamenlijke PostgreSQL-rollback onder races en procesuitval'],
+    ['test/experience-workos-http.pg.test.js', 'bewijst de bestaande zakelijke HTTP-routes met PostgreSQL, rechtenintrekking, opslagfouten en sessie-intrekking achter een echte opslaggrendel'],
+    ['test/experience-workos-regels.pg.test.js', 'bewijst versiegebonden regelpublicatie en brokerontvangst binnen dezelfde duurzame PostgreSQL-commit, met rollback en actuele rechten'],
+    ['test/experience-workos-duurzaam.test.js', 'bewijst de echte zakelijke brokerketen op JSON en SQLite over rollback en harde herstart met geautoriseerde replay'],
+    ['test/lib/werkcontext-pg-seed.js', 'legt de expliciete previewfixture duurzaam vast voor de zakelijke drie-collectie race- en crashproeven'],
+    ['test/experience-collectie.pg.test.js', 'bewijst de attention-broker onder twee echte processen en een nieuwe worker via de duurzame PostgreSQL-collectiepoort'],
+    ['test/experience-crash.pg.test.js', 'bewijst attention-herstel bij SIGKILL voor en na de echte PostgreSQL-commit'],
+    ['test/experience-platform.test.js', 'toetst de echte collectiepoort met gecontroleerde duurzame schrijver voor attention-rollback en idempotente herhaling'],
+    ['test/collectie-meervoudig.pg.test.js', 'bewijst expliciete PostgreSQL-durability bij async sessiebeleid, herbevestiging en rollback in een geïsoleerde database'],
+    ['test/collectie-duurzaam-json.test.js', 'bewijst expliciete JSON-collectiecommit over SIGKILL, verloren writes, rollback en herhaling met de echte schrijver'],
+    ['server/db/collectie-bewerken.js', 'voert uitsluitend de expliciete duurzaamheidsvraag van een collectieaanroeper uit via de bestaande JSON-schrijver; rollback bij ontbrekende bevestiging'],
+    ['test/collectie-meervoudig-sqlite.test.js', 'bewijst expliciete FULL-collectiecommit, rollback en noopbarrière; geen productaanroeper'],
+    ['test/collectie-meervoudig.test.js', 'bewijst dat een expliciete duurzame collectie-eis niet stil naar write-behind wordt gedegradeerd; geen productaanroeper'],
+    ['test/experience-duurzaam.test.js', 'bewijst duurzame Experience-previews, geneste bundels en herbevestiging na opslagverlies met de bestaande bundelaar; geen productaanroeper'],
+    ['server/bedrijf/handeling-commit.js', 'bevestigd commandoplan, domeinmutatie en actiebon moeten samen een harde herstart overleven; gemeten met JSON/SQLite en opslagfoutinjectie'],
     ['server/kern/bankregie/index.js', 'een bevestigde bankregieschakeling en haar uitvoeringsaudit moeten samen de procesherstart overleven; een menselijke noodstop mag niet alleen in write-behind staan'],
     ['server/bedrijf/praktijk.js', 'Werk van een organisatie en de herhaalsleutel worden samen duurzaam bevestigd; verlies na een geslaagde reactie zou dubbel werk veroorzaken.'],
     ['server/bedrijf/praktijk-leverancier-routes.js', 'Leveranciersbeslissing en eenmalig gebruik moeten duurzaam staan vóór bevestiging.'],

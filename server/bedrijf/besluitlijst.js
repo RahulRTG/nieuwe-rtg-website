@@ -38,7 +38,7 @@ module.exports = (sctx) => {
   });
 
   sctx.startBron('goedkeuringen', 'besluit', (g) => {
-    const alle = Object.values(B(g.w));
+    const alle = Object.values(g.w.besluiten || {});
     /* `zonderUitkomst` is de scherpe van de drie: een evaluatiedatum die is
        verstreken terwijl er niets is opgeschreven, is precies het geval waarin
        een besluit "geëvalueerd" heet zonder dat iemand heeft teruggekeken. Hij
@@ -54,5 +54,5 @@ module.exports = (sctx) => {
          gat, en het staat hier zodat iemand die erbij WAS het alsnog kan leggen.
          Er wordt niets geraden: een koppeling is een uitspraak van een mens. */
       zonderKoppeling: alle.filter(b => !(Array.isArray(b.raakt) ? b.raakt : []).some(k => !k.terug)).length };
-  });
+  }, 'werkruimte');
 };

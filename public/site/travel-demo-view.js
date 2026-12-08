@@ -1,0 +1,25 @@
+/* Presentation only: one form/controller remains in travel-demo.js. */
+(function(w,d){'use strict';
+ var html='<div class="ds-reisproef__cover"><div class="ds-reisproef__intro"><p>TRAVELOS · EEN REIS OP UW VOORWAARDEN</p><h3>Vier dagen.<br>Alle ruimte voor u.</h3><p>Stel uw verblijf samen. Ontdek hoe uw vertrek de rest van de dag verandert en ervaar de aanvraag zoals in de app.</p><p>Interactieve demonstratie · alle gegevens zijn voorbeelden.</p><div class="ds-reisproef__actions"><button type="button" data-tour>Laat het zien</button><button type="button" data-try>Probeer zelf</button></div></div><img alt="Een rustig terras aan de Griekse zee" width="720" height="1280"></div><div class="ds-reisproef__body"><form class="ds-reisproef__form"><label>Uw vertrekdatum<input name="date" type="date" required></label><label>Reisgezelschap<select name="participants"><option value="2">Met z’n tweeën</option><option value="4">Vier reizigers</option><option value="1">Alleen op reis</option></select></label><label>Vertrek op de eerste dag<select name="departure"><option value="early">14:00 · eerder op bestemming</option><option value="late">19:00 · na de werkdag</option></select></label><label>Het verblijf<select name="stay"><option value="coast">Aan zee · rust en ruimte</option><option value="town">In de stad · cultuur en restaurants</option></select></label><label>De eerste avond<select name="evening"><option value="dinner">Een uitgebreid diner</option><option value="rest">Rustig aankomen</option></select></label><label>Werktijd meenemen in dit voorbeeld<select name="work"><option value="yes">Ja · werkdag tot 16:00</option><option value="no">Nee · beschikbaarheid onbekend</option></select></label><label>Wat wilt u meegeven?<textarea name="note" rows="3" maxlength="300" placeholder="Bijvoorbeeld: een rustige kamer"></textarea></label><div class="ds-reisproef__actions"><button type="submit">Controleer mijn voorbeeldreis</button><button type="button" data-reset>Opnieuw beginnen</button></div></form><aside class="ds-reisproef__plan"><p>UW REIS · LIVE OVERZICHT</p><h3>Alles sluit aan.</h3><div data-plan></div><p data-status class="ds-reisproef__status" role="status" aria-live="polite"></p><div class="ds-reisproef__actions" data-actions></div><button type="button" data-edge>Open mijn reis in de Edge</button><details><summary>Hoe werkt dit?</summary><p>De aanvraag gebruikt dezelfde controller als het echte reisbureau: controleren, bewust indienen, ontvangst en herstel. De gegevensbron is hier een tijdelijke lokale oefenomgeving. De tijden en samenhang zijn voorbeeldberekeningen, geen live vlucht- of agendagegevens.</p><button type="button" data-loss>Probeer antwoordverlies</button></details><p>Er wordt niets geboekt, betaald of naar een adviseur verstuurd.</p><a href="https://app.rahultravelgroup.com/apps/reisbureau.html">Open het echte reisbureau ↗</a></aside></div>';
+  function plan(target,v,delay,node){
+   var coast=v.stay==='coast', journey=w.RTGTravelJourney.project(v,delay),conflict=journey.conflict;
+   target.replaceChildren();var list=d.createElement('ol');
+   [v.date+' · '+v.participants+' reiziger(s) · vier dagen',
+    journey.milestones[0].after+' vertrek → '+journey.milestones[1].after+' aankomst (voorbeeld'+(delay?', 90 minuten vertraging':'')+')',
+    (coast?'45 minuten naar het verblijf aan zee':'25 minuten naar het verblijf in de stad')+' · aankomst '+journey.milestones[2].after,
+    v.evening==='rest'?'Eerste avond: rustig aankomen':journey.dinnerIssue?'Diner vraagt aanpassing: bij deze late aankomst staat een maaltijd bij het verblijf nog open.':'19:30 · ruimte voor een diner; restaurant nog te kiezen.',
+    v.work==='no'?'Werkagenda niet gedeeld: controleer zelf of u vrij bent.':conflict?'Aandacht: vertrek om 14:00 overlapt met uw voorbeeldwerkdag tot 16:00.':'Vertrek na de werkdag. Tijd voor de rit naar de luchthaven moet nog worden gecontroleerd.',
+    coast?'Dag 2 · vrije ochtend aan zee. Dag 3 · kies een uitstapje.':'Dag 2 · verken de stad. Dag 3 · ruimte voor cultuur en restaurants.'
+   ].forEach(function(text){list.append(node('li',text));});target.append(list);
+   if(v.note)target.append(node('p','Uw wens: '+v.note));
+   return conflict;
+  }
+ function advisor(dossier,v,records,conflict,node){
+  dossier.replaceChildren(node('h4','Voorbereiding door de reisadviseur'));
+    dossier.append(node('p','Reiswens: '+v.participants+' reiziger(s), vertrek '+v.date+'. '+(v.stay==='coast'?'Verblijf aan zee.':'Verblijf in de stad.')));
+    dossier.append(node('p','Persoonlijke notitie: '+(v.note||'Nog geen aanvullende wens.')));
+    dossier.append(node('p',records.length?'Ontvangen oefenaanvraag: '+records[0].ref+'. Status: aangevraagd. Menselijke beoordeling staat nog open.':'Er is nog geen oefenaanvraag ontvangen. De reiziger werkt aan een concept.'));
+    dossier.append(node('p',conflict?'Afstemmen: vertrek overlapt met de werkdag.':'Nog afstemmen: vervoer naar de luchthaven, beschikbaar verblijf en de definitieve prijs.'));
+ }
+ w.RTGTravelDemoView=Object.freeze({html:html,plan:plan,advisor:advisor});
+})(window,document);

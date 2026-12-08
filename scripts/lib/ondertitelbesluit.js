@@ -92,6 +92,7 @@ const SPRAAKMODULE = 'public/shared/meeluister.js';
    een anker bestaat. */
 const SPRAAKEERLIJK = ['public/shared/meeluister.js', 'meelees-geenauto'];
 const REGISTER = new Map([
+  ['public/site/travel-conversation.js#1', ['spiegel', 'lokale stille camerapreview; geen gesprekspartner, opname of verzending']],
   ['public/apps/office.html#regelAudio', ['ondertiteld', 'klassieke spraaksynthese uit het bevoegde document; de exacte voorgelezen tekst staat zichtbaar naast de speler', ['public/apps/office/app/app-02d.js', 'regelTranscript']]],
   ['public/shared/connection-communication-view.js#1', ['ondertiteld', 'een spraakbericht wordt uitsluitend geplaatst met het zichtbare, door de afzender geschreven transcript er direct naast', ['public/shared/connection-communication-view.js', 'connection-transcript']]],
   ['public/shared/connection-communication-view.js#2', ['gesprek', 'het beeld en geluid van de andere deelnemer in een besloten Connection-gesprek, met dezelfde meelees- en lokale ondertitelbaan', ['public/shared/connection-communication.js', 'RTGMeelezen'], ['public/apps/vonk.html', 'meeluister.js']]],

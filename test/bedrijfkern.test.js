@@ -168,13 +168,13 @@ test('het startscherm volgt de rollen en noemt wat het niet meet', async () => {
   assert.equal(s.wie.naam, 'Dana');
   assert.deepEqual(s.wie.rollen, ['engineering']);
 
-  const acties = s.snelleActies.map(a => a.naam);
-  assert.ok(acties.includes('Incident melden'), 'een programmeur kan een incident melden');
-  assert.ok(!acties.includes('Verlof beoordelen'), 'en geen verlof beoordelen');
+  assert.ok(s.snelleActies.some(a => a.recht === 'bouw' && a.pad === '/api/bedrijf/issue/maak'),
+    'een programmeur krijgt de bestaande issue-ingang');
+  assert.ok(!s.snelleActies.some(a => a.recht === 'mens'), 'en geen personeelsactie');
 
   const blokken = s.nietGemeten.map(x => x.blok);
-  assert.ok(blokken.includes('kpi') && blokken.includes('goedkeuringen'),
-    'blokken zonder bron staan als niet gemeten: ' + JSON.stringify(s.nietGemeten).slice(0, 200));
+  assert.ok(!blokken.includes('kpi') && !blokken.includes('goedkeuringen'),
+    'bronnen waarvoor het recht ontbreekt worden ook niet als ontbrekend geopenbaard');
   assert.ok(Object.prototype.hasOwnProperty.call(s.blokken, 'projecten'),
     'en een blok dat WEL een bron heeft, staat er gewoon');
   assert.ok(s.nietGemeten.every(x => x.reden), 'elk met een reden erbij');

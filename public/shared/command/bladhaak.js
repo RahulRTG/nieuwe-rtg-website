@@ -48,9 +48,16 @@
     'html.rtg-command-blad body[data-rtg-world="travel"] .hoofdtabs{display:none!important}' +
     'html.rtg-command-blad:has(body[data-rtg-world="travel"]){--nav:0px!important}' +
     'html.rtg-command-blad:has(body.travel-os){--tos-bottom:0px!important;--tos-rail:0px!important}';
-  w.RTGCommandBladhaak = function (p, klein, breed, verander) {
+  w.RTGCommandBladhaak = function (p, klein, breed, verander, activeer) {
     try {
       var doc = p.frame.contentDocument, st = doc.createElement('style');
+      /* The active surface owns the shared actions. Set it before the child
+         handles a pointer/key event, not after a potentially sensitive action. */
+      if (activeer) {
+        doc.addEventListener('pointerdown', activeer, true);
+        doc.addEventListener('focusin', activeer, true);
+        p.frame.contentWindow.addEventListener('focus', activeer);
+      }
       /* Een gewone link kan hetzelfde werkblad naar een andere RTG-app sturen.
          Het meubel bewaart dan de werkelijke canonieke URL en titel, anders
          zou Continuity na Reizen & Veilig opnieuw het oude LivingOS openen. */

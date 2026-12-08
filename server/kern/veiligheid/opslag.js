@@ -89,6 +89,14 @@ module.exports = function maakOpslag({ db }) {
     return w[naam];
   }
 
+  // Een ontbrekende tak lezen maakt geen veiligheidsdossier aan.
+  function kijk(naam) {
+    eis(naam);
+    const w = db.data[WORTEL];
+    const waarde = w && w[naam];
+    return klopt(naam, waarde) ? waarde : (REGISTER[naam].soort === 'lijst' ? [] : {});
+  }
+
   /* EEN TAK VERVANGEN. Voor de twee plekken die echt een nieuwe lijst maken in
      plaats van de bestaande te muteren. Weigert een verkeerde vorm: dat is
      precies het gat waarlangs zo'n zetter een contract laat lekken. */
@@ -102,7 +110,7 @@ module.exports = function maakOpslag({ db }) {
     return waarde;
   }
 
-  return { tak, zetTak, wortel, REGISTER, NIET_GEBOUWD };
+  return { tak, kijk, zetTak, wortel, REGISTER, NIET_GEBOUWD };
 };
 
 module.exports.REGISTER = REGISTER;

@@ -19,7 +19,7 @@ module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
   const collectie = require('./collectie-postgres')({ store, db, motor, klaar });
   const economisch = require('./economische-boeking-postgres')({ store, db, motor, klaar });
   return {
-    bewerkCollectiePostgres: (sleutel, werk) => slot(() => collectie(sleutel, werk))
+    bewerkCollectiePostgres: (sleutel, werk, opties) => slot(() => collectie(sleutel, werk, opties))
       .catch(e => { if (!verzoekFout(e) && onFout) onFout(e, 'collectietransactie'); throw e; }),
     economischeBoekingPostgres: (invoer, werk) => slot(() => economisch(invoer, werk))
       .catch(e => { if (!verzoekFout(e) && onFout) onFout(e, 'economische-transactie'); throw e; }),

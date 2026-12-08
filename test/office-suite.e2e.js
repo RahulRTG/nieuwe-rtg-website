@@ -35,7 +35,8 @@ test('Office-suite: tekstverwerker met zoeken/vervangen en inhoudsopgave, presen
     maakBetaaldRtgTestaccount(TMP, 'os' + t + '@e.test');
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const context = await browser.newContext();
+    const page = await context.newPage();
     const fouten = [];
     letOpFouten(page, fouten);
     await page.addInitScript((tok) => {
@@ -103,10 +104,29 @@ test('Office-suite: tekstverwerker met zoeken/vervangen en inhoudsopgave, presen
     await page.click('#faseHoofd');
     await page.waitForFunction(() => document.querySelector('#faseBadge').dataset.fase === 'beoordeling',
       null, { timeout: 8000 });
+    await require('./lib/office-werkstroom-twee-vensters')({ page, base, api, token: reg.token });
     page.once('dialog', d => d.accept());
     await page.click('#faseHoofd');
     await page.waitForFunction(() => document.querySelector('#faseBadge').dataset.fase === 'goedgekeurd',
       null, { timeout: 8000 });
+
+    /* Herstel via de echte geschiedenis wist de goedkeuringsfase. De nieuwe
+       inhoudsversie moet daarna opnieuw kunnen worden beoordeeld. */
+    await page.evaluate(() => document.querySelector('#versiesBtn').click());
+    await page.waitForSelector('#versieScrim.open [data-terug="0"]');
+    const herstelAntwoord = page.waitForResponse(r => r.url().endsWith('/kantoorpakket/terug'));
+    await page.click('#versieScrim [data-terug="0"]');
+    const herstel = await herstelAntwoord;
+    assert.equal(herstel.status(), 200);
+    const hersteld = await herstel.json();
+    assert.ok(hersteld.werkstroomVersie);
+    await page.waitForFunction(() => document.querySelector('#faseBadge').dataset.fase === 'concept');
+    assert.equal(await page.locator('#tekst').innerHTML(), hersteld.inhoud.tekst);
+    await page.click('#faseHoofd');
+    await page.waitForFunction(() => document.querySelector('#faseBadge').dataset.fase === 'beoordeling');
+    page.once('dialog', d => d.accept());
+    await page.click('#faseHoofd');
+    await page.waitForFunction(() => document.querySelector('#faseBadge').dataset.fase === 'goedgekeurd');
 
     /* Een tweede venster mag de zichtbare oude stand nooit stil overschrijven.
        De lokale wijziging blijft staan tot de gebruiker kiest. */

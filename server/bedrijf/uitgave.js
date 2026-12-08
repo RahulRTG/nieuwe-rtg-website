@@ -132,7 +132,7 @@ module.exports = (sctx) => {
   /* Wat een soort altijd eist, los van de bedrijfsregels. */
   const basisEis = (soort) => (soort === 'uitgave' ? ['geld.goedkeuren'] : []);
 
-  sctx.startBron('uitgaven', 'geld', g => beeld.start(g.w));
+  sctx.startBron('uitgaven', 'geld', g => beeld.start(g.w), 'werkruimte');
 
   return { UITGAVEN: U, keurGrendel, basisEis };
 };

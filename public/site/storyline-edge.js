@@ -44,6 +44,7 @@
     rows.forEach(function (r) { var b = d.createElement('button'); b.type = 'button'; b.textContent = r.label;
       b.onclick = function () { edge.setState('dock'); r.run(); }; list.appendChild(b); });
     actionPanel.replaceChildren();if(editorial)editorial.appendActions(actionPanel);actionPanel.append(list,reelActions);
+    if(w.RTGPublicPlatform&&w.RTGPublicPlatform.appendDisplaySettings)w.RTGPublicPlatform.appendDisplaySettings(actionPanel);
     edge.openPanel(actionPanel, { title: title, copy: 'U bepaalt uw volgende stap.' });
   }
   var runtime=edge.start(d, w, { root: root, cfg: { home: home, kaart: title }, ctx: { title: title }, onEdgeAction: function (action) {

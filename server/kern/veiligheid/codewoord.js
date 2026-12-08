@@ -85,7 +85,7 @@ module.exports = ({ opslag, save, crypto, kluis, alarm, plek, sociaal }) => {
   }
 
   function codewoordStand(handle) {
-    const c = lijsten()[handle];
+    const c = opslag.kijk('codewoord')[handle];
     // met opzet GEEN zin, geen hash en geen zout terug; alleen dat hij er is
     /* kringLeeg gaat mee: het scherm hoort te waarschuwen zodra je codewoord
        niemand meer kan bereiken. Zonder dit is de enige manier om erachter te

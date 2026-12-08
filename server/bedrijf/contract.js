@@ -1,9 +1,7 @@
 /* RTG Werk OS (deellaag): de contractbibliotheek.
 
-   Contracten gaan bijna nooit mis op de inhoud. Ze gaan mis op de DATUM: een
-   opzegtermijn die twee weken geleden verstreek, een verzekering die stil
-   afliep, een verwerkersovereenkomst die niemand meer kon vinden toen de
-   toezichthouder ernaar vroeg. Deze module is daarom vooral een klok.
+   De contractklok bewaakt einddatum en opzegtermijn. Na de eerste genoteerde
+   ondertekening blijven de voorwaarden ongewijzigd bewaard.
 
    1. EEN CONTRACT MET STILZWIJGENDE VERLENGING KENT ZIJN LAATSTE OPZEGDAG, en
       die wordt UITGEREKEND uit de einddatum en de opzegtermijn -- niet met de
@@ -45,9 +43,24 @@ module.exports = (sctx) => {
     const soort = String(req.body.soort || 'overig');
     if (!SOORTEN.includes(soort)) return res.status(400).json({ error: 'Kies een soort: ' + SOORTEN.join(', ') + '.' });
     const id = schoon(req.body.contractId, 20) || rid(5);
-    const c = eigenVeld(C(g.w), id) || { id, status: 'concept', handtekeningen: [], at: nu() };
+    const bestaand = eigenVeld(g.w.contracten || {}, id);
+    // Een genoteerde ondertekening hoort bij de oorspronkelijke afspraak.
+    // Een nieuwe afspraak krijgt een nieuw concept, niet de oude verklaringen.
+    if (bestaand && ((bestaand.handtekeningen || []).length ||
+        ['actief', 'opgezegd', 'verlopen'].includes(bestaand.status)))
+      return res.status(409).json({ code: 'CONTRACT_VASTGELEGD',
+        error: 'Dit contract is al ondertekend of afgesloten en blijft ongewijzigd bewaard. Maak een nieuw concept voor gewijzigde afspraken.' });
+    const persoon = require('./contract-persoon').invoer(g, req.body, bestaand, soort, sctx.kern, dag);
+    if (persoon.error) return res.status(persoon.status).json(persoon);
+    const { medewerkerId, employmentId } = persoon;
+    const c = bestaand || { id, status: 'concept', handtekeningen: [], at: nu() };
+    const oudeInhoud = bestaand ? JSON.stringify(c) : null;
     const oudeWaarde = Number(c.waardeCenten || 0);
     c.titel = titel; c.wederpartij = wederpartij; c.soort = soort;
+    if (medewerkerId || Object.hasOwn(c, 'medewerkerId') || Object.hasOwn(req.body, 'medewerkerId'))
+      c.medewerkerId = medewerkerId;
+    if (employmentId || Object.hasOwn(c, 'employmentId') || Object.hasOwn(req.body, 'employmentId'))
+      c.employmentId = employmentId;
     c.klantId = schoon(req.body.klantId, 20) || c.klantId || null;
     c.begint = schoon(req.body.begint, 10) || c.begint || dag();
     c.eindigt = schoon(req.body.eindigt, 10) || c.eindigt || null;
@@ -67,46 +80,26 @@ module.exports = (sctx) => {
     c.land = (schoon(req.body.land, 2) || c.land || '').toUpperCase() || null;
     c.afdeling = schoon(req.body.afdeling, 40) || c.afdeling || null;
     C(g.w)[c.id] = c;
-    /* Het bedrag ophogen is de makkelijkste weg om een bedrijfsregel te
-       omzeilen: teken een contract van een euro en maak er daarna vijf miljoen
-       van. Daarom wordt bij ELKE wijziging herwogen -- een goedkeuring geldt
-       voor het bedrag waarop hij is gegeven. */
+    // Ook een ongetekend concept kan al goedkeuringen dragen. Andere
+    // voorwaarden bij hetzelfde bedrag zijn niet dezelfde goedgekeurde afspraak.
+    let opnieuwGoedkeuren = false;
+    if (oudeInhoud && oudeInhoud !== JSON.stringify(c)) {
+      for (const k of c.goedkeuringen || []) if (!k.vervallen) {
+        k.vervallen = { reden: 'de voorwaarden van het concept zijn gewijzigd', at: nu() };
+        opnieuwGoedkeuren = true;
+      }
+    }
     const s = sctx.regelHerwaardeer(g.w, c, oudeWaarde);
     save();
     res.json({ ok: true, contract: Object.assign({}, c, klok(c)), soorten: SOORTEN,
       ontbreekt: s.ontbreekt,
-      let: c.status === 'wacht op goedkeuring' && oudeWaarde && c.waardeCenten > oudeWaarde
-        ? 'De waarde ging omhoog. Goedkeuringen die op het oude bedrag zijn gegeven, zijn vervallen: er is ja gezegd tegen een andere afspraak. Nodig: ' + s.ontbreekt.join(' en ') + '.'
+      let: opnieuwGoedkeuren
+        ? 'De conceptvoorwaarden zijn gewijzigd. De eerdere goedkeuringen zijn vervallen; laat de nieuwe afspraak opnieuw beoordelen.'
         : null });
   });
 
-  /* Tekenen: twee namen, en pas dan is het actief. Er is geen route die de
-     status zonder handtekeningen op actief zet. */
-  app.post('/api/bedrijf/contract/teken', (req, res) => {
-    const g = werkPoort(req, res, 'recht'); if (!g) return;
-    const c = eigenVeld(g.w.contracten || {}, String(req.body.contractId || ''));
-    if (!c) return res.status(404).json({ error: 'Dat contract kennen we niet.' });
-    const naam = schoon(req.body.naam, 80);
-    const partij = String(req.body.partij || '');
-    if (!naam) return res.status(400).json({ error: 'Wie tekent er?' });
-    if (!['wij', 'wederpartij'].includes(partij)) return res.status(400).json({ error: 'Namens wie: wij of wederpartij?' });
-    if (c.handtekeningen.some(h => h.partij === partij))
-      return res.status(409).json({ error: 'Namens ' + partij + ' is er al getekend, door ' + c.handtekeningen.find(h => h.partij === partij).naam + '.' });
-    c.handtekeningen.push({ partij, naam, op: schoon(req.body.op, 10) || dag(), genoteerdDoor: g.l.naam, at: nu() });
-    /* De status wordt hier niet meer zelf gezet. ./regels.js is de ENIGE plek
-       die dat doet, want er is een tweede voorwaarde bij gekomen (de
-       goedkeuringen die een bedrijfsregel eist) en twee plekken die bepalen
-       wanneer een contract actief is, lopen uiteen (LAT-regel 4). Late binding
-       via sctx: regels.js wordt na dit bestand gemount. */
-    const s = sctx.regelHerzie(g.w, c);
-    log(g.w, g.l, 'contract-getekend', c.id, partij + ': ' + naam);
-    save();
-    res.json({ ok: true, contract: Object.assign({}, c, klok(c)), ontbreekt: s.ontbreekt,
-      let: s.mag ? null
-        : !s.handtekeningenCompleet
-          ? 'Nog niet actief: er ontbreekt een handtekening. Een contract dat maar door een partij is getekend, is een aanbod.'
-          : 'Getekend, maar nog niet actief: een bedrijfsregel eist goedkeuring namens ' + s.ontbreekt.join(' en ') + '.' });
-  });
+  const tekenen = require('./contract-tekenen');
+  tekenen.monteer(sctx, klok);
 
   app.post('/api/bedrijf/contract/opzeggen', (req, res) => {
     const g = werkPoort(req, res, 'recht'); if (!g) return;
@@ -131,7 +124,7 @@ module.exports = (sctx) => {
     res.json(beeld.lijst(g.w.contracten, req.body.soort));
   });
 
-  sctx.startBron('contracten', 'recht', (g) => beeld.start(g.w.contracten));
+  sctx.startBron('contracten', 'recht', (g) => beeld.start(g.w.contracten), 'werkruimte');
 
   return { CONTRACTSOORTEN: SOORTEN, CONTRACTEN: C, contractKlok: klok };
 };

@@ -120,10 +120,11 @@ test('5. de versiegeschiedenis: elke wijziging bewaart de vorige stand, en terug
   assert.equal(v.status, 200);
   assert.ok(v.body.versies.length >= 1, 'er staat geschiedenis');
   // nr 0 is de jongste bewaarde vorige stand; terugzetten haalt die terug
-  const t = await api('/api/kantoorpakket/terug', { id, nr: 0 }, lidA);
+  const t = await api('/api/kantoorpakket/terug', { id, nr: 0, herstelVersie: v.body.herstelVersie }, lidA);
   assert.equal(t.status, 200);
   assert.equal(t.body.inhoud.tekst, 'Versie een.', 'de vorige stand staat terug');
-  assert.equal((await api('/api/kantoorpakket/terug', { id, nr: 99 }, lidA)).status, 404);
+  const vers = await api('/api/kantoorpakket/versies', { id }, lidA);
+  assert.equal((await api('/api/kantoorpakket/terug', { id, nr: 99, herstelVersie: vers.body.herstelVersie }, lidA)).status, 404);
 });
 
 test('6. sjablonen: een vliegende start met een factuurblad en een pitch', async () => {

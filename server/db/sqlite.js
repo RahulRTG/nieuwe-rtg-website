@@ -128,7 +128,7 @@ const persistentieStandSqlite = require('./sqlite-persistentie')({
 
 const bewerkCollectieSqlite = require('./collectie-sqlite')({
   db, verbinding: () => { sqliteInit(); return kvdb; }, statements, uitStore, naarStore,
-  laatsteJson, toegepast, voorcheck, mutaties
+  laatsteJson, toegepast, voorcheck, mutaties, bevestigWal: bevestigWalSqlite
 });
 const economischeBoekingSqlite = require('./economische-boeking-sqlite')({ db,
   verbinding: () => { sqliteInit(); return kvdb; }, statements, merge3, uitStore, naarStore, laatsteJson, toegepast, voorcheck });

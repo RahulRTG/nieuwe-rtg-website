@@ -46,18 +46,14 @@ const AFGEDWONGEN = {
     waar: 'bij het sluiten van de stemronde: zolang een vereiste goedkeuring ontbreekt, kan het besluit niet worden gesloten' }
 };
 
-const EENHEID = require('../kern/geld/eenheid');
+const { normaliseer } = require('./regel-invoer');
+const simulatie = require('./regelsimulatie');
 
 module.exports = (sctx) => {
   const { app, save, schoon, nu, rid, werkPoort, log, eigenVeld } = sctx;
   const R = (w) => { if (!w.regels) w.regels = {}; return w.regels; };
-  /* Een van de vier eigen omzetters die dit huis had. De naam loog niet, maar
-     de rekenkunde stond hier los; nu komt hij uit kern/geld/eenheid.js. */
-  const centenVan = (v) => EENHEID.naarCenten(Math.max(0, Number(v) || 0)) || 0;
 
-  /* Welke regels raken DIT object? Per soort één voorwaarde, en de vraag wordt
-     hier één keer beantwoord -- de handhaving (./regelpoort.js) stelt hem, maar
-     verzint hem niet (LAT-regel 4). */
+  /* Eén selector voor simulatie en handhaving (LAT-regel 4). */
   function regelsVoor(w, soort, obj) {
     return Object.values(w.regels || {}).filter(r => {
       if (r.soort !== soort) return false;
@@ -79,54 +75,43 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/regel/zet', (req, res) => {
     const g = werkPoort(req, res, 'werkruimte'); if (!g) return;
-    const soort = String(req.body.soort || '');
-    const plek = AFGEDWONGEN[soort];
-    if (!plek) return res.status(400).json({
-      error: 'Voor "' + soort + '" is er geen plek in de code waar zo\'n regel iets kan tegenhouden.',
-      let: 'Een regel die niets tegenhoudt is theater, en een beleidsscherm vol zulke regels leest als bewaking die er niet is. Wat wel kan: ' + Object.keys(AFGEDWONGEN).join(', ') + '.' });
+    if (!simulatie.controleerVersie(req, res, g.w)) return;
+    const invoer = normaliseer(req.body, sctx, AFGEDWONGEN);
+    if (invoer.error) return res.status(400).json(invoer);
+    const uit = bewaarRegel(g, invoer);
+    if (uit.error) return res.status(uit.status || 400).json(uit);
+    save();
+    res.json(uit);
+  });
 
-    const eist = Array.isArray(req.body.eist) ? [...new Set(req.body.eist.map(String))] : [];
-    if (!eist.length) return res.status(400).json({ error: 'Welke goedkeuring eist deze regel? Zonder eis verandert hij niets.' });
-    const onbekend = eist.filter(x => !sctx.RECHTEN.includes(x));
-    if (onbekend.length) return res.status(400).json({ error: 'Onbekend recht: ' + onbekend.join(', ') + '.' });
-
-    /* De voorwaarde hoort bij de soort. Een besluitregel met een bedrag erin zou
-       een getal dragen dat nergens wordt gelezen -- en een instelling die niets
-       doet is dezelfde leugen als een regel die niets tegenhoudt. */
-    const land = (schoon(req.body.land, 2) || '').toUpperCase() || null;
-    const afdeling = schoon(req.body.afdeling, 40) || null;
-    if ((land || afdeling) && plek.voorwaarde !== 'boven')
-      return res.status(400).json({ error: 'Land en afdeling zijn voorwaarden op een contract; een ' + soort + '-regel leest ze nergens.' });
-    const besluitSoort = schoon(req.body.besluitSoort, 30) || null;
-    if (besluitSoort && !sctx.BESLUITSOORTEN.includes(besluitSoort))
-      return res.status(400).json({ error: 'Onbekende besluitsoort: ' + besluitSoort + '.' });
-    if (plek.voorwaarde === 'boven' && besluitSoort)
-      return res.status(400).json({ error: 'Een contractregel drempelt op een bedrag, niet op een besluitsoort.' });
-    if (plek.voorwaarde === 'besluitSoort' && req.body.boven != null)
-      return res.status(400).json({ error: 'Een besluitregel geldt voor een SOORT besluit; een bedrag wordt daar nergens gelezen.' });
-
-    const id = schoon(req.body.regelId, 20) || rid(4);
+  // Eén domeinschrijver voor directe bediening en bevestigde commandoplannen.
+  // De aanroepende keten bewaart regel, journaal en eventuele actiebon samen.
+  function bewaarRegel(g, invoer) {
+    const { soort, plek, eist, land, afdeling, besluitSoort, bovenCenten } = invoer;
+    const id = invoer.regelId || rid(4);
     const bestaand = eigenVeld(R(g.w), id);
     if (bestaand && bestaand.soort !== soort)
-      return res.status(409).json({ error: 'Die regel gaat over ' + bestaand.soort + '; maak er een nieuwe voor ' + soort + '.' });
+      return { status: 409, error: 'Die regel gaat over ' + bestaand.soort + '; maak er een nieuwe voor ' + soort + '.' };
     const r = bestaand || { id, soort, historie: [], at: nu(), door: g.l.naam };
-    if (bestaand) r.historie.push({ was: { bovenCenten: r.bovenCenten, besluitSoort: r.besluitSoort, eist: r.eist }, door: g.l.naam, at: nu() });
-    r.bovenCenten = plek.voorwaarde === 'boven' ? centenVan(req.body.boven) : null;
+    if (bestaand) r.historie.push({ was: { bovenCenten: r.bovenCenten, besluitSoort: r.besluitSoort,
+      land: r.land, afdeling: r.afdeling, eist: [...r.eist] }, door: g.l.naam, at: nu() });
+    r.bovenCenten = bovenCenten;
     r.besluitSoort = plek.voorwaarde === 'besluitSoort' ? besluitSoort : null;
     r.land = plek.voorwaarde === 'boven' ? land : null;
     r.afdeling = plek.voorwaarde === 'boven' ? afdeling : null;
     r.eist = eist;
     R(g.w)[id] = r;
     log(g.w, g.l, 'regel-gezet', id, soort + ': ' + eist.join(' + '));
-    save();
-    res.json({ ok: true, regel: r, afgedwongen: plek.waar,
+    return { ok: true, regel: r, afgedwongen: plek.waar,
       let: 'Deze regel geldt vanaf nu. Wat al actief of gesloten is, wordt er NIET met terugwerkende kracht door teruggezet -- dat zou een lopende afspraak stilzwijgend openbreken. Hij bijt bij de eerstvolgende handeling.'
-        + ((land || afdeling) ? ' LET OP: deze regel noemt ' + [land ? 'land ' + land : null, afdeling ? 'afdeling ' + afdeling : null].filter(Boolean).join(' en ') + '. Een contract waarvan dat veld LEEG is, valt er niet onder -- een lege waarde wordt niet als "past overal op" gelezen.' : '') });
-  });
+        + ((land || afdeling) ? ' LET OP: deze regel noemt ' + [land ? 'land ' + land : null, afdeling ? 'afdeling ' + afdeling : null].filter(Boolean).join(' en ') + '. Een contract waarvan dat veld LEEG is, valt er niet onder -- een lege waarde wordt niet als "past overal op" gelezen.' : '') };
+  }
 
   app.post('/api/bedrijf/regels', (req, res) => {
     const g = werkPoort(req, res, 'werkruimte'); if (!g) return;
     res.json({ ok: true,
+      valuta: g.w.valuta,
+      regelsVersie: simulatie.versieVan(g.w),
       regels: Object.values(g.w.regels || {}).map(r => Object.assign({}, r, {
         bovenEuro: r.bovenCenten == null ? null : r.bovenCenten / 100,
         afgedwongen: (AFGEDWONGEN[r.soort] || {}).waar || null })),
@@ -137,6 +122,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/regel/weg', (req, res) => {
     const g = werkPoort(req, res, 'werkruimte'); if (!g) return;
+    if (!simulatie.controleerVersie(req, res, g.w)) return;
     const r = eigenVeld(g.w.regels || {}, String(req.body.regelId || ''));
     if (!r) return res.status(404).json({ error: 'Die regel kennen we niet.' });
     const reden = schoon(req.body.reden, 300);
@@ -152,5 +138,7 @@ module.exports = (sctx) => {
      keuringsregel 13, en de naad is echt: hier staat WAT er is afgesproken,
      daar staat waar het wordt tegengehouden. `regelsVoor` reist mee zodat de
      voorwaardevraag op EEN plek wordt beantwoord (LAT-regel 4). */
-  return { REGELS: R, regelsVoor, REGELSOORTEN: AFGEDWONGEN };
+  simulatie.monteer(sctx, regelsVoor, b => normaliseer(b, sctx, AFGEDWONGEN));
+  return { REGELS: R, regelsVoor, REGELSOORTEN: AFGEDWONGEN, bewaarRegel,
+    normaliseerRegel: b => normaliseer(b, sctx, AFGEDWONGEN) };
 };

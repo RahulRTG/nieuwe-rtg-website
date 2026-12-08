@@ -40,7 +40,7 @@ Object.assign(kern, require('../kern/geldwereld').maakGeldwereld({ kern }));
    verzoek; het wordt nooit een tweede eigenaar van hun gegevens. */
 Object.assign(kern, require('../kern/experience').maakExperience({
   kern, db: hulp.db, save: hulp.save, crypto: hulp.crypto,
-  bijeen: hulp.bijeen, inBundel: hulp.inBundel
+  bijeen: hulp.bijeen, inBundel: hulp.inBundel, bewerkCollectie: hulp.bewerkCollectie
 }));
 /* PersonalOS is de compositielaag BOVEN de bestaande catalogus, Authority
    Engine en accountvoorkeuren. Hij krijgt geen AI en bezit geen domeindata. */

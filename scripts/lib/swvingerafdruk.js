@@ -39,7 +39,23 @@ function vingerafdruk(swTekst, schil, publicMap) {
   const h = crypto.createHash('sha256');
   for (const p of schil) {
     h.update(p);
-    try { h.update(fs.readFileSync(path.join(publicMap, p))); } catch (e) { /* nog niet gebouwd */ }
+    try {
+      const inhoud = fs.readFileSync(path.join(publicMap, p));
+      h.update(inhoud);
+      // A DS asset manifest owns its CSS graph. Its files affect the same
+      // cache fingerprint as direct SHELL entries, not just the JSON names.
+      if (/^\/ds\/[a-zA-Z0-9_-]+\.assets\.json$/.test(p)) {
+        const assets = JSON.parse(inhoud).assets;
+        if (!Array.isArray(assets)) throw new Error('Ongeldig DS assetmanifest');
+        for (const asset of assets) {
+          if (typeof asset !== 'string' || !/^\/ds\/[a-zA-Z0-9_./-]+$/.test(asset) || asset.includes('..')) throw new Error('Ongeldig DS assetpad');
+          h.update(asset); h.update(fs.readFileSync(path.join(publicMap, asset)));
+        }
+      }
+    } catch (e) {
+      if (p.endsWith('.assets.json')) throw e;
+      /* directe bestanden kunnen nog door de bouw worden gemaakt */
+    }
   }
   h.update(swTekst.replace(/const CACHE = '[^']*';/, ''));
   return h.digest('hex').slice(0, 8);

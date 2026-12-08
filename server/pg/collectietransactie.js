@@ -40,7 +40,8 @@ module.exports = (ctx, schrijver) => {
      rolt de mutatie mee terug. Alleen als de collectie werkelijk verandert,
      gaat het spoor mee: een bewerker die niets wijzigde, heeft niets
      vastgelegd waar een regel bij hoort. */
-  async function bewerkCollectie(sleutel, dataNu, werk, spoor) {
+  async function bewerkCollectie(sleutel, dataNu, werk, spoor, opties) {
+    const duurzaam = opties && opties.duurzaam === true;
     const contract = contractVan(sleutel, werk), sleutels = contract.sleutels;
     const spoorLijst = spoor && schrijver
       ? schrijver.sorteer((spoor.wijzigingen || []).filter(w => !sleutels.includes(w.sleutel))) : [];
@@ -50,6 +51,13 @@ module.exports = (ctx, schrijver) => {
     let resultaat, spoorPublicaties = [];
     try {
       await client.query('BEGIN');
+      if (duurzaam) {
+        await client.query('SET LOCAL synchronous_commit = on');
+        const beleid = await client.query("SELECT current_setting('synchronous_commit') AS commit, current_setting('fsync') AS fsync, current_setting('full_page_writes') AS pages");
+        const b = beleid.rows[0];
+        if (!b || b.commit !== 'on' || b.fsync !== 'on' || b.pages !== 'on')
+          throw new Error('PostgreSQL bevestigt het vereiste duurzame schrijfbeleid niet.');
+      }
       // Alle domein- EN auditsloten vóór de eerste lezing, in dezelfde vaste
       // volgorde als de requestcommit: geen kruisdeadlock of halfverse check.
       for (const k of [...new Set([...sleutels, ...spoorLijst.map(w => w.sleutel)])].sort())
@@ -99,7 +107,10 @@ module.exports = (ctx, schrijver) => {
       }
       let gewijzigd = false;
       for (const s of standen) {
-        if (s.jsonNa !== s.jsonVoor || s.grafsteen) {
+        // Een eerdere async commit kan al leesbaar zijn zonder duurzame WAL.
+        // Herbevestiging schrijft daarom ook bestaande ongewijzigde rijen:
+        // de eigen synchrone COMMIT spoelt ook het voorafgaande WAL-prefix.
+        if (s.jsonNa !== s.jsonVoor || s.grafsteen || (duurzaam && s.rij)) {
           const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");
           s.versie = Number(nv.rows[0].v);
           await client.query(

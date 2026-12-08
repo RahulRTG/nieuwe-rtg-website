@@ -10,6 +10,7 @@
    van de tokens -- altijd, in elke laadvolgorde. */
 
 @layer rtg.reset, rtg.tokens, rtg.thema, rtg.component, rtg.scherm;
+@import url("thema/public-worlds.css");
 
 @import url("reset.css");
 @import url("bediening.css");
@@ -30,6 +31,7 @@
 @import url("componenten/wereldwerkruimte-beelden.css");
 @import url("componenten/volscherm.css");
 @import url("componenten/edge.css");
+@import url("componenten/edge-command.css");
 @import url("componenten/melding.css");
 @import url("componenten/toestel.css");
 @import url("componenten/paneel.css");

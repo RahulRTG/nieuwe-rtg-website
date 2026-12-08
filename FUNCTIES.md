@@ -21,9 +21,9 @@ het?**
 | Bedrijfsgenres | **79** in 28 sectoren |
 | Genre-caps (waar de apps op sturen) | **40** |
 | API-routes (uit de router) | **4738** |
-| Kernmodules (`server/kern/**`) | **2993** |
+| Kernmodules (`server/kern/**`) | **3028** |
 | App-pagina's (`public/apps/**.html`) | **316** |
-| Testbestanden | **3344** |
+| Testbestanden | **3485** |
 
 ## De vier werelden
 
@@ -454,7 +454,7 @@ ook blokkeert.
   _voor: rtg, lifestyle, business_
 - **Media-assets** (`dom-asset`) — Het uitleveren van geuploade media.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
-- **Home Kit (slim huis)** (`dom-home`) — De aansturing van apparaten in huis.  
+- **Home Kit (slim huis)** (`dom-home`) — Geregistreerde demoapparaatstanden en zes vaste scènes zonder AI. Geen bevestiging van fysieke aansturing; bewaren en starten blijven apart.  
   _voor: rtg, lifestyle, business_
 - **Media uitleveren** (`ov-media`) — Het uitleveren van geuploade afbeeldingen en bestanden aan de app.  
   _voor: rtg, lifestyle, business, gast, leverancier, personeel, foundation_
@@ -498,7 +498,7 @@ ook blokkeert.
   _voor: rtg, lifestyle, business_
 - **Zakelijk bankieren** (`dom-bank-zakelijk`) — Bulkbetalingen en de salarisrun vanaf een zakelijke rekening.  
   _voor: business_
-- **De AI-bankier** (`dom-bank-advies`) — Rahul kijkt mee met de rekeningen en geeft advies; hij besluit niets.  
+- **Rekeningoverzicht en hulp** (`dom-bank-advies`) — Eigen rekeningfeiten automatisch zonder AI; vrije hulpvragen apart. Persoonlijke beoordeling en besluiten blijven bij een bevoegde mens.  
   _voor: rtg, lifestyle, business_
 - **Wallet** (`dom-wallet`) — De wallet van een lid binnen RTG Pay.  
   _voor: rtg, lifestyle, business, gast_

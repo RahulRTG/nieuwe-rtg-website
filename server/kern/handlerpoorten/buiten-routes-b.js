@@ -17,6 +17,14 @@
 'use strict';
 
 const ROUTEPOORTEN = {
+  // Nagelezen door Codex op 8 december 2026. De router-auth is alleen de
+  // eerste deur; deze handlers binden daarna het object onafhankelijk.
+  'POST /api/bedrijf/bedrijfsprofiel': { toegang: 'OBJECT_SCOPED', veld: 'werkruimte',
+    wat: 'bedrijf/bedrijfsprofiel.js: actief account, werkPoort(werkruimte), lid.rtgKey gelijk aan sessie.key, daarna Concern-eigenaar of actuele scopeMag per vestiging. Vreemde en ingetrokken toegang gemeten in test/werk-bedrijfsprofiel.e2e.js.' },
+  'POST /api/concern/vestiging/zaakvoorstel': { toegang: 'OBJECT_SCOPED', veld: 'vestiging',
+    wat: 'routes/concern/vestiging.js: mijnVestiging(req) weigert een vreemd object; vestigingZaakVoorstel vereist bovendien beheertZaak(req, code). test/concern-routes.e2e.js meet beide grenzen en de actuele bronversie.' },
+  'POST /api/ontmoeten/noodtekst': { toegang: 'OBJECT_SCOPED', veld: 'dateId',
+    wat: 'routes/member/voertuigen/ontmoeten.js eist auth en eisAccount; kern/ontmoeting/sos.js roept dateVoor(key, dateId) aan, die alleen deelnemer a of b toelaat, en vereist daarna een open SOS. test/ontmoeting.test.js toets 7 meet vreemde en anonieme toegang en gesloten SOS.' },
   /* ---- de laatste vijfentwintig, gelezen op 30 augustus 2026 ----
 
      Vier soorten, en ze staan hier omdat geen vorm ze vindt: de poort is een

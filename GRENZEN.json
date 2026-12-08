@@ -153,10 +153,13 @@
       "loopFabric",
       "rtmailTeam",
       "rtmailVak",
+      "scopeMag",
       "serviceMachtiging",
       "serviceZaken",
       "tenant",
       "vertegenwoordiging",
+      "vestigingVanEntiteit",
+      "vestigingBeeld",
       "werkBankBewijs",
       "werkBankpadStand",
       "werkplekken",
@@ -315,6 +318,8 @@
       "uitnodigingVind",
       "vestigingAlleVanEntiteit",
       "vestigingBeeld",
+      "vestigingKoppelkeuzes",
+      "vestigingZaakVoorstel",
       "vestigingNieuw",
       "vestigingSluit",
       "vestigingUnit",
@@ -381,7 +386,8 @@
       "zwaar"
     ],
     "experience": [
-      "experience"
+      "experience",
+      "bedrijf"
     ],
     "facturatie": [
       "facturatie"

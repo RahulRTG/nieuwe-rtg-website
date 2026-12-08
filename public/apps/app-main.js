@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '8d1dc839';
+var RTG_BOUW = '2af78934';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -1087,6 +1087,7 @@ var RTG_BOUW = '8d1dc839';
     try {
       const d = await API.call('/member/connections');
       social = d; socialOK = true;
+      belVanBerichten();
     } catch(e){ socialOK = false; }
     renderSocialBar();
     renderContacts();
@@ -2161,14 +2162,27 @@ var RTG_BOUW = '8d1dc839';
 
   let call = null;
   let inkomend = null;
+  let belStart = null;
   let csMee = null;
+
+  // Alleen presentatiestaat: geen streams, sleutels of tweede bel-eigenaar.
+  function belStaat(){
+    const wie = call || inkomend || belStart;
+    return { kind: call ? 'active' : inkomend ? 'incoming' : belStart ? 'starting' : 'idle',
+      name: wie ? (wie.naam || wie.codename || '') : '', video: !!(wie && wie.video), pending: !!belStart,
+      duration: call ? $('#csTijd').textContent : '',
+      minimized: !!call && !$('#callScreen').classList.contains('open'),
+      muted: !!call && call.stream.getAudioTracks().some(t => !t.enabled),
+      cameraOff: !!call && call.stream.getVideoTracks().some(t => !t.enabled) };
+  }
+  function belMeld(){ window.dispatchEvent(new CustomEvent('rtg-call-state', { detail: belStaat() })); }
 
   function csBaan(){
     if (csMee || !window.RTGMeelezen) return csMee;
     csMee = window.RTGMeelezen.maak({
       stroom: () => (call && call.stream) || null,
       stuur: r => {
-        if (call) API.call('/api/member/call', { toKey: call.withKey, kind: 'tekst', payload: { r } }).catch(()=>{});
+        if (call) API.call('/api/member/call', { toKey: call.withKey, kind: 'tekst', payload: { r } }).catch(e => toast(e.message || T('sal.tekstfout','Gesprekstekst kon niet worden verstuurd.')));
       } });
     csMee.el.style.cssText += 'position:absolute;left:12px;right:12px;bottom:96px;z-index:4;color:#F7F5F1;';
     const scherm = $('#callScreen'); if (scherm) scherm.appendChild(csMee.el);
@@ -2178,7 +2192,8 @@ var RTG_BOUW = '8d1dc839';
   function belUI(open){
     $('#callScreen').classList.toggle('open', !!open);
     if (open) csBaan();
-    if (!open){ $('#csRemote').srcObject = null; $('#csLocal').srcObject = null; if (csMee) csMee.leeg(); if(window.RTGAdaptiveEdgeVisual)RTGAdaptiveEdgeVisual.close(); }
+    if (!open){ $('#csRemote').srcObject = null; $('#csLocal').srcObject = null; if (csMee) { csMee.stop(); csMee.leeg(); } if(window.RTGAdaptiveEdgeVisual)RTGAdaptiveEdgeVisual.close(); }
+    belMeld();
   }
   function belTimer(){
     if (!call) return;
@@ -2186,23 +2201,35 @@ var RTG_BOUW = '8d1dc839';
     const tijd = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     $('#csTijd').textContent = tijd;
     if(window.RTGAdaptiveEdgeVisual)RTGAdaptiveEdgeVisual.update({duration:tijd});
+    belMeld();
   }
   let iceConfig = null;
   async function haalIce(){ try { iceConfig = (await API.call('/api/ice', {})).iceServers; } catch(e){ iceConfig = [{ urls:'stun:stun.l.google.com:19302' }]; } return iceConfig; }
+  function stopBelMedia(stream){ if (stream) stream.getTracks().forEach(t => t.stop()); }
+  function belFout(e, eigenaar){
+    if (eigenaar && call !== eigenaar) return;
+    toast((e && e.message) || T('sal.belmislukt','De verbinding kon niet worden gestart.'));
+    // De andere kant kan haar microfoon al geopend hebben vóór er een PC is.
+    // Een lokale onderhandelingsfout moet ook die wachtende peer beëindigen.
+    eindeGesprek(true);
+  }
   function maakPc(){
+    const eigenaar = call;
     const pc = new RTCPeerConnection({ iceServers: iceConfig || [{ urls:'stun:stun.l.google.com:19302' }] });
-    call.stream.getTracks().forEach(t => pc.addTrack(t, call.stream));
-    pc.onicecandidate = ev => { if (ev.candidate && call) API.call('/api/member/call', { toKey: call.withKey, kind: 'ice', payload: ev.candidate }).catch(()=>{}); };
+    eigenaar.pc = pc;
+    eigenaar.stream.getTracks().forEach(t => pc.addTrack(t, eigenaar.stream));
+    pc.onicecandidate = ev => { if (ev.candidate && call === eigenaar) API.call('/api/member/call', { toKey: eigenaar.withKey, kind: 'ice', payload: ev.candidate }).catch(e => belFout(e, eigenaar)); };
     pc.ontrack = ev => {
+      if (call !== eigenaar) return;
       const v = $('#csRemote');
       if (v.srcObject !== ev.streams[0]) v.srcObject = ev.streams[0];
     };
     pc.onconnectionstatechange = () => {
+      if (call !== eigenaar) return;
       if (pc.connectionState === 'connected' && call && !call.t0){ call.t0 = Date.now(); call.timer = setInterval(belTimer, 1000); }
-      if (pc.connectionState === 'failed'){ toast(T('sal.belmislukt','Verbinding mislukt. Op een streng netwerk lukt bellen soms niet.')); eindeGesprek(false); }
+      if (pc.connectionState === 'failed'){ toast(T('sal.belmislukt','Verbinding mislukt. Op een streng netwerk lukt bellen soms niet.')); eindeGesprek(true); }
       else if (pc.connectionState === 'closed') eindeGesprek(false);
     };
-    call.pc = pc;
     window.__rtgCall = () => call;
     return pc;
   }
@@ -2222,21 +2249,28 @@ var RTG_BOUW = '8d1dc839';
     $('#csAudioOnly').style.display = video ? 'none' : 'flex';
     $('#csLocal').style.display = video ? '' : 'none';
     $('#csCam').style.display = video ? '' : 'none';
+    ['#csMute','#csCam'].forEach(id => { $(id).classList.remove('dicht'); $(id).setAttribute('aria-pressed','false'); });
+    $('#csRemote').muted = false;
     $('#csTijd').textContent = T('sal.belt','gaat over…');
     belUI(true);
     const c = call; toonRand({kind:'active-call',name:naam,duration:T('sal.belt','gaat over…')}, () => call === c);
   }
-  async function beginGesprek(video){
-    if (!dmWith) return;
-    if (call){ toast(T('sal.algesprek','Er loopt al een gesprek.')); return; }
+  async function beginGesprek(video, ontvanger){
+    const met = ontvanger || { key: dmWith, naam: dmNaam };
+    if (!met.key) return false;
+    if (call || belStart || inkomend){ toast(T('sal.algesprek','Er loopt al een gesprek.')); return false; }
+    const start = belStart = { naam: met.naam, video: !!video }; belMeld();
     await haalIce();
+    if (belStart !== start) return false;
     const stream = await pakMedia(video);
-    if (!stream) return;
-    call = { withKey: dmWith, naam: dmNaam, video, richting: 'uit', pendingIce: [], stream, t0: 0 };
+    if (belStart !== start){ stopBelMedia(stream); return false; }
+    belStart = null;
+    if (!stream){ belMeld(); return false; }
+    const eigenaar = call = { withKey: met.key, naam: met.naam, video: !!video, richting: 'uit', pendingIce: [], stream, t0: 0 };
     $('#csLocal').srcObject = stream;
-    toonGesprek(dmNaam, video);
-    try { await API.call('/api/member/call', { toKey: call.withKey, kind: 'ring', video }); }
-    catch(e){ toast(e.message); eindeGesprek(false); }
+    toonGesprek(met.naam, video);
+    try { await API.call('/api/member/call', { toKey: met.key, kind: 'ring', video: !!video }); return call === eigenaar; }
+    catch(e){ belFout(e, eigenaar); return false; }
   }
   $('#dmBel').addEventListener('click', () => beginGesprek(false));
   $('#dmVideo').addEventListener('click', () => beginGesprek(true));
@@ -2250,34 +2284,48 @@ var RTG_BOUW = '8d1dc839';
       toast(keuze === '2' ? T('sal.gemeld', 'Bedankt, je melding is doorgegeven.') : T('sal.geblokkeerd', 'Geblokkeerd.'));
     } catch (e) { toast(e.message); }
   });
-
+/* OPNEMEN, OPRUIMEN EN DE BELSIGNALEN; -11 gaat verder in opBelsignaal. */
   async function neemOp(){
+    if (!inkomend || call || belStart) return false;
+    const wie = inkomend, start = belStart = {};
     $('#callIncoming').classList.remove('open');
-    if (!inkomend) return;
+    belMeld();
     await haalIce();
-    const stream = await pakMedia(inkomend.video);
-    if (!stream){ API.call('/api/member/call', { toKey: inkomend.from, kind: 'decline' }).catch(()=>{}); inkomend = null; return; }
-    call = { withKey: inkomend.from, naam: inkomend.codename, video: inkomend.video, richting: 'in', pendingIce: [], stream, t0: 0 };
+    if (belStart !== start || inkomend !== wie) return false;
+    const stream = await pakMedia(wie.video);
+    if (belStart !== start || inkomend !== wie){ stopBelMedia(stream); return false; }
+    belStart = null; inkomend = null;
+    if (!stream){
+      belUI(false);
+      API.call('/api/member/call', { toKey: wie.from, kind: 'decline' }).catch(e => toast(e.message));
+      return false;
+    }
+    const eigenaar = call = { withKey: wie.from, naam: wie.codename, video: !!wie.video, richting: 'in', pendingIce: [], stream, t0: 0 };
     $('#csLocal').srcObject = stream;
-    toonGesprek(inkomend.codename, inkomend.video);
-    await API.call('/api/member/call', { toKey: call.withKey, kind: 'accept' }).catch(()=>{});
-    inkomend = null;
+    toonGesprek(wie.codename, wie.video);
+    try { await API.call('/api/member/call', { toKey: wie.from, kind: 'accept' }); return call === eigenaar; }
+    catch(e){ belFout(e, eigenaar); return false; }
   }
   $('#ciJa').addEventListener('click', neemOp);
   $('#ciNee').addEventListener('click', () => {
     $('#callIncoming').classList.remove('open');
-    if (inkomend) API.call('/api/member/call', { toKey: inkomend.from, kind: 'decline' }).catch(()=>{});
-    inkomend = null;
+    if (inkomend) API.call('/api/member/call', { toKey: inkomend.from, kind: 'decline' }).catch(e => toast(e.message));
+    inkomend = null; belStart = null;
     if(window.RTGAdaptiveEdgeVisual)RTGAdaptiveEdgeVisual.close();
+    belMeld();
   });
 
   function eindeGesprek(zeggen){
+    belStart = null;
+    inkomend = null;
+    $('#callIncoming').classList.remove('open');
     if (!call) { belUI(false); return; }
-    if (zeggen) API.call('/api/member/call', { toKey: call.withKey, kind: 'hangup' }).catch(()=>{});
-    clearInterval(call.timer);
-    try { call.stream.getTracks().forEach(t => t.stop()); } catch(e){}
-    try { if (call.pc) call.pc.close(); } catch(e){}
+    const eigenaar = call;
     call = null;
+    if (zeggen) API.call('/api/member/call', { toKey: eigenaar.withKey, kind: 'hangup' }).catch(e => toast(e.message));
+    clearInterval(eigenaar.timer);
+    stopBelMedia(eigenaar.stream);
+    if (eigenaar.pc) eigenaar.pc.close();
     belUI(false);
   }
   $('#csWeg').addEventListener('click', () => eindeGesprek(true));
@@ -2286,50 +2334,76 @@ var RTG_BOUW = '8d1dc839';
     const t = call.stream.getAudioTracks()[0]; if (!t) return;
     t.enabled = !t.enabled;
     $('#csMute').classList.toggle('dicht', !t.enabled);
+    $('#csMute').setAttribute('aria-pressed', String(!t.enabled));
+    belMeld();
   });
   $('#csCam').addEventListener('click', () => {
     if (!call) return;
     const t = call.stream.getVideoTracks()[0]; if (!t) return;
     t.enabled = !t.enabled;
     $('#csCam').classList.toggle('dicht', !t.enabled);
+    $('#csCam').setAttribute('aria-pressed', String(!t.enabled));
+    belMeld();
   });
-
-/* DE BELSIGNALEN VAN DE LIVE-VERBINDING (uit app-main-10.js geknipt op de 10 kB): ICE die vooruit liep, en de eerste helft van opBelsignaal; -11 gaat erin verder. */
-  async function flushIce(){
-    if (!call || !call.pc || !call.pc.remoteDescription) return;
-    for (const c of call.pendingIce.splice(0)) { try { await call.pc.addIceCandidate(c); } catch(e){} }
+  window.addEventListener('pagehide', () => eindeGesprek(false));
+  window.addEventListener('rtg-call-action', e => {
+    if (!call) return;
+    const action = e.detail && e.detail.action;
+    if (action !== 'minimize' && action !== 'show') return;
+    // Verkleinen wijzigt uitsluitend de presentatie, nooit de mediastreams.
+    $('#callScreen').classList.toggle('open', action === 'show'); belMeld();
+  });
+  async function flushIce(eigenaar){
+    if (call !== eigenaar || !eigenaar.pc || !eigenaar.pc.remoteDescription) return;
+    for (const c of eigenaar.pendingIce.splice(0)) {
+      if (call !== eigenaar) return;
+      await eigenaar.pc.addIceCandidate(c);
+    }
   }
   async function opBelsignaal(d){
     if (d.kind === 'ring'){
-      if (call){ API.call('/api/member/call', { toKey: d.from, kind: 'busy' }).catch(()=>{}); return; }
+      if (call || belStart || inkomend){ API.call('/api/member/call', { toKey: d.from, kind: 'busy' }).catch(e => toast(e.message)); return; }
       inkomend = { from: d.from, codename: d.codename, video: d.video };
       $('#ciAv').textContent = initCN(d.codename);
       $('#ciNaam').textContent = d.codename;
       $('#ciSoort').textContent = d.video ? T('sal.videogesprek','Videogesprek') : T('sal.spraakoproep','Spraakoproep');
       $('#callIncoming').classList.add('open');
+      belMeld();
       const wie = inkomend; toonRand({kind:'incoming-call',name:d.codename}, () => inkomend === wie);
       return;
     }
+    if (d.kind === 'hangup' && inkomend && d.from === inkomend.from){ eindeGesprek(false); return; }
     if (!call || d.from !== call.withKey) return;
+    const eigenaar = call;
+    try {
 /* DE LIVE-VERBINDING EN DE DOORGIFTE NAAR DE DYNAMISCHE EDGE. */
     if (d.kind === 'accept'){
+      if (eigenaar.pc || eigenaar.richting !== 'uit') return;
       const pc = maakPc();
       const offer = await pc.createOffer();
+      if (call !== eigenaar) return;
       await pc.setLocalDescription(offer);
-      API.call('/api/member/call', { toKey: call.withKey, kind: 'offer', payload: offer }).catch(()=>{});
+      if (call !== eigenaar) return;
+      await API.call('/api/member/call', { toKey: eigenaar.withKey, kind: 'offer', payload: offer });
     } else if (d.kind === 'offer'){
+      if (eigenaar.pc || eigenaar.richting !== 'in') return;
       const pc = maakPc();
       await pc.setRemoteDescription(d.payload);
-      await flushIce();
+      if (call !== eigenaar) return;
+      await flushIce(eigenaar);
+      if (call !== eigenaar) return;
       const answer = await pc.createAnswer();
+      if (call !== eigenaar) return;
       await pc.setLocalDescription(answer);
-      API.call('/api/member/call', { toKey: call.withKey, kind: 'answer', payload: answer }).catch(()=>{});
+      if (call !== eigenaar) return;
+      await API.call('/api/member/call', { toKey: eigenaar.withKey, kind: 'answer', payload: answer });
     } else if (d.kind === 'answer'){
-      await call.pc.setRemoteDescription(d.payload);
-      await flushIce();
+      if (!eigenaar.pc || eigenaar.richting !== 'uit') return;
+      await eigenaar.pc.setRemoteDescription(d.payload);
+      await flushIce(eigenaar);
     } else if (d.kind === 'ice'){
-      if (call.pc && call.pc.remoteDescription) { try { await call.pc.addIceCandidate(d.payload); } catch(e){} }
-      else call.pendingIce.push(d.payload);
+      if (eigenaar.pc && eigenaar.pc.remoteDescription) await eigenaar.pc.addIceCandidate(d.payload);
+      else eigenaar.pendingIce.push(d.payload);
     } else if (d.kind === 'tekst'){
       const m = csBaan();
       if (m && d.payload && d.payload.r) m.voed(d.payload.r, { wie: d.codename, bron: 'mens' });
@@ -2337,6 +2411,7 @@ var RTG_BOUW = '8d1dc839';
       toast(d.kind === 'busy' ? T('sal.bezet','In gesprek.') : d.kind === 'decline' ? T('sal.geweigerd','Oproep geweigerd.') : T('sal.opgehangen','Gesprek beëindigd.'));
       eindeGesprek(false);
     }
+    } catch(e){ belFout(e, eigenaar); }
   }
 
   window.addEventListener('rtg-edge-visual-action',function(event){
@@ -2372,10 +2447,32 @@ var RTG_BOUW = '8d1dc839';
   window.RTGSocial = {
     ok: () => socialOK,
     lijst: () => (social.connections || []),
-    bel: (key, naam, video) => snelBel(key, naam, video),
+    callState: belStaat,
+    bel: (key, naam, video) => beginGesprek(!!video, { key, naam }),
+    // Comm (ook in de persistente Command-frame) gebruikt dezelfde eigenaar.
+    // Los een codenaam alleen op binnen de actuele, toegestane connecties.
+    belNaam: async (naam, video) => {
+      const d = await API.call('/member/connections');
+      const matches = (d.connections || []).filter(c => c.codename === naam);
+      if (matches.length !== 1) throw new Error('Bellen kan alleen met een eenduidige, bestaande connectie.');
+      return beginGesprek(!!video, { key: matches[0].key, naam: matches[0].codename });
+    },
     snap: key => snapKies(key)
   };
 
+  function belVanBerichten(){
+    const url = new URL(location.href), naam = url.searchParams.get('bel');
+    if (!naam || !API.live) return;
+    const video = url.searchParams.get('video') === '1';
+    url.searchParams.delete('bel'); url.searchParams.delete('video');
+    history.replaceState(history.state, '', url.href);
+    let intent = null;
+    try { const saved = sessionStorage.getItem('rtg.comm.call-intent'); sessionStorage.removeItem('rtg.comm.call-intent'); intent = JSON.parse(saved); } catch(e) {}
+    if (!intent || intent.naam !== naam || intent.video !== video || !Number.isFinite(intent.at) || Date.now() - intent.at < 0 || Date.now() - intent.at > 120000) {
+      toast(T('sal.oproepnietgestart','Oproep niet gestart. Kies bellen vanuit Berichten.')); return;
+    }
+    window.RTGSocial.belNaam(naam, video).catch(e => toast(e.message));
+  }
   /* ---- het salongesprek: jouw Rahul kletst met die van je vriend ----
 
      Een gimmick, en zo staat het er ook. De knop zit in de kop van de DM,
@@ -2467,7 +2564,6 @@ var RTG_BOUW = '8d1dc839';
   if ($('#dmKlets')) $('#dmKlets').addEventListener('click', kletsOpen);
   if ($('#kletsClose')) $('#kletsClose').addEventListener('click', kletsDicht);
   if ($('#klets-scrim')) $('#klets-scrim').addEventListener('click', kletsDicht);
-/* Live updates na de gespreksbediening. */
   /* ---------- live updates ---------- */
 
   // een scherm werkt zichzelf bij zonder page-refresh
@@ -6353,6 +6449,59 @@ var RTG_BOUW = '8d1dc839';
   document.addEventListener('input', e => {
     const t = e.target;
     if (t && t.matches && t.matches('.rtg-edge-face-all .rtg-edge-find input')) heelRtgZoek(t);
+  });
+  /* Edge presenteert dezelfde accountgebonden gids. Geen tweede register,
+     geen vrijbrief: iedere klik leest de huidige sessie en toegang opnieuw. */
+  function edgeGids() {
+    const D = window.RTGWorkspaceDirectory;
+    return D && D.list ? D.list({ catalog: window.RTGWorkspaceWorldCatalog,
+      guard: gidsContext(), allow: gidsToegang }) : { status: 'closed', matches: [] };
+  }
+  function edgeAdres(id) {
+    for (const wereld of window.RTGWorkspaceWorldCatalog || []) {
+      if ('world:' + wereld.id === id) return wereld.home || null;
+      for (const item of wereld.items || []) if (item.id === id) return item.url || null;
+    }
+    return null;
+  }
+  function edgeResultaten(query) {
+    const gids = edgeGids();
+    if (gids.status !== 'ready') return [];
+    const q = String(query || '').trim().toLocaleLowerCase();
+    const rijen = gids.matches.map(m => ({ ...m, url: edgeAdres(m.id) }));
+    osActies().forEach(a => rijen.push({ id: 'setting:' + a.naam, name: a.naam, world: 'Instellingen', kind: 'setting' }));
+    // Handelingen zijn vindplaatsen, nooit een machtiging tot uitvoeren.
+    if (q) for (const h of HANDELINGEN) {
+      if (!h.url || !gids.matches.some(m => {
+        const url = edgeAdres(m.id);
+        return url && url.split(/[?#]/)[0] === h.url.split(/[?#]/)[0];
+      })) continue;
+      rijen.push({ id: 'handeling:' + h.url + ':' + h.label, name: h.label,
+        world: 'In ' + h.app, url: h.url, kind: 'destination' });
+    }
+    return rijen.filter(m => !q || (m.name + ' ' + m.world + ' ' + m.id).toLocaleLowerCase().includes(q));
+  }
+  window.RTGEdgeDirectory = Object.freeze({
+    search: edgeResultaten,
+    open: function (id, target, query) {
+      const match = edgeResultaten(query).find(m => m.id === id);
+      if (!match) return { ok: false, reason: 'Uw toegang of sessie is gewijzigd. Zoek opnieuw.' };
+      if (match.kind === 'setting') {
+        const actie = osActies().find(a => 'setting:' + a.naam === id);
+        if (!actie) return { ok: false, reason: 'Deze instelling is niet meer beschikbaar.' };
+        actie.doe(); return { ok: true };
+      }
+      if (target === 'edge') {
+        if (!match.url) return { ok: false, reason: 'Dit onderdeel gebruikt de centrale app. Open het op het hoofdscherm.' };
+        return RTGCommand.openInEdge(match.url, match.name);
+      }
+      // De permanente host blijft leven: sommige oude openMap/openItem-paden
+      // navigeren het hele document. Alleen OS-interne tabs houden die eigenaar.
+      if (match.url && !/^\/apps\/(?:app|index|bureau)\.html(?:[?#]|$)/.test(match.url)) {
+        RTGCommand.open(match.url, match.name); return { ok: true };
+      }
+      return { ok: gidsOpen(match) };
+    }
   });
 /* de app-regie van de boardroom: uitgezette apps verdwijnen van het springboard */
   bouw();

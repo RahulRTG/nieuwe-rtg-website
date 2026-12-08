@@ -1,25 +1,3 @@
-/* RTG Werk OS (scherm): de handelingen.
-
-   Tot deze ronde toonde het werkscherm de modules maar liepen de handelingen
-   nog rechtstreeks op de API (TAKEN 5.9b). Dat is hier gesloten, en het is
-   bewust EEN bestand: acht modules met elk hun eigen formulier zou acht keer
-   dezelfde bedrading opleveren, en dan lopen ze binnen een maand uiteen.
-
-   Daarom staat er hier een BESCHRIJVING per handeling (welke velden, welk
-   pad, wat mag er terug) en bouwt een enkele functie daar het formulier van.
-   Wie een handeling toevoegt, zet een regel in HANDELINGEN bij; hij hoeft
-   niets te bedraden.
-
-   TWEE DINGEN DIE DIT SCHERM EXPRES DOET
-
-   1. EEN WEIGERING VAN DE SERVER KOMT VOLUIT IN BEELD. Niet "er ging iets
-      mis", maar de zin die de server geeft: welk apparaat er nog uitstaat, op
-      welke taak er wordt gewacht, waarom een besluit niet gesloten kan worden.
-      Die zinnen zijn het halve product; ze wegvertalen naar een rood kruisje
-      is precies de fout die dit huis niet wil maken.
-   2. HET SCHERM VERZINT GEEN VELDEN DIE DE SERVER NIET KENT. Wat hier staat,
-      staat ook in de route. Een formulier dat meer vraagt dan de server
-      gebruikt, leert mensen dingen invullen die nergens landen. */
 (function () {
   'use strict';
   var K = window.RTGWerk;
@@ -64,7 +42,7 @@
       ['Uitdienststap', '/uitdienst/stap', [['lidId', 'Lid-id', 'tekst', '9rem'], ['stap', 'Stap', 'keuze:accounts geblokkeerd,sessies beeindigd,sleutels ingetrokken,apparaten terug,bestanden overgedragen,toegang bij klanten verwijderd']]]
     ],
     recht: [
-      ['Contract vastleggen', '/contract/zet', [['titel', 'Titel', 'tekst'], ['wederpartij', 'Wederpartij', 'tekst', '10rem'], ['soort', 'Soort', 'keuze:klant,leverancier,arbeid,huur,licentie,verwerkers,geheimhouding,verzekering,vergunning,overig', '9rem'], ['eindigt', 'Eindigt', 'tekst', '8rem'], ['opzegtermijnDagen', 'Opzegtermijn (dagen)', 'getal', '8rem']]],
+      ['Contract vastleggen', '/contract/zet', [['titel', 'Titel', 'tekst'], ['wederpartij', 'Wederpartij', 'tekst', '10rem'], ['soort', 'Soort', 'keuze:klant,leverancier,arbeid,huur,licentie,verwerkers,geheimhouding,verzekering,vergunning,overig', '9rem'], ['medewerkerId', 'Medewerker-id (arbeid, optioneel)', 'tekst'], ['employmentId', 'Dienstverband-id (optioneel)', 'tekst'], ['eindigt', 'Eindigt', 'tekst', '8rem'], ['opzegtermijnDagen', 'Opzegtermijn (dagen)', 'getal', '8rem']]],
       ['Tekenen', '/contract/teken', [['contractId', 'Contract-id', 'tekst', '9rem'], ['partij', 'Namens', 'keuze:wij,wederpartij', '8rem'], ['naam', 'Naam', 'tekst', '9rem']]],
       ['Opzeggen', '/contract/opzeggen', [['contractId', 'Contract-id', 'tekst', '9rem'], ['reden', 'Reden', 'tekst']]]
     ],
@@ -104,8 +82,6 @@
       if (!w) return;
       body[v[0]] = v[2] === 'getal' ? Number(w) : w;
     });
-    /* Twee velden die op het scherm losser staan dan in de route; hier worden
-       ze in de vorm gebracht die de server kent, en niet andersom. */
     if (body.toetsenGedraaid != null || body.toetsenGezakt != null) {
       body.toetsen = { gedraaid: body.toetsenGedraaid || 0, gezakt: body.toetsenGezakt || 0 };
       delete body.toetsenGedraaid; delete body.toetsenGezakt;
@@ -115,6 +91,7 @@
   }
 
   function toon(module) {
+    var actueel = window.RTGWerkModuleContext.binding();
     var lijst = HANDELINGEN[module] || [];
     var el = $('mActie');
     el.innerHTML = lijst.map(function (h, i) {
@@ -124,16 +101,39 @@
         K.knop(h[0], { doe: i, idem: herhaalsleutel() }, i === 0) + '</div></div>';
     }).join('');
     K.bind(el, 'doe', function (b) {
+      if (!actueel() || !b.isConnected) return;
       var h = lijst[Number(b.dataset.doe)];
       var body = lees('h' + b.dataset.doe, h[2]);
       if (h[1] === '/api/bedrijf/taak/maak') body.idem = b.dataset.idem;
-      K.api(h[1], body).then(function (r) {
-        /* De zin van de server, voluit. Die zinnen zijn het halve product. */
+      var uitvoering = h[1] === '/contract/teken'
+        ? bevestigContract(body, function () { return actueel() && b.isConnected; })
+        : K.api(h[1], body);
+      uitvoering.then(function (r) {
+        if (!r) return;
+        if (!actueel() || !b.isConnected) return;
         if (r.body.error) return K.meld(r.body.error);
         if (h[1] === '/api/bedrijf/taak/maak' && !r.body.herhaald) b.dataset.idem = herhaalsleutel();
         K.meld(r.body.let || (h[0] + ': gelukt.'));
         window.RTGWerkModules.laad();
       });
+    });
+  }
+
+  function bevestigContract(body, geldig) {
+    return K.api('/contracten', {}).then(function (r) {
+      if (!geldig()) return null;
+      if (r.body.error) return r;
+      var c = (r.body.contracten || []).find(function (x) { return x.id === body.contractId; });
+      if (!c) return { body: { error: 'Dat contract staat niet in deze werkruimte.' } };
+      var v = c.voorwaarden;
+      if (!v || !c.voorwaardenVersie) return { body: { error: 'De contractvoorwaarden ontbreken. Vernieuw de pagina.' } };
+      var tekst = 'Ondertekening vastleggen voor ' + body.naam + ' namens ' + body.partij + '.\n\n' +
+        Object.keys(v).map(function (k) {
+          return k + ': ' + (Array.isArray(v[k]) ? v[k].join('; ') : v[k] == null ? 'Niet ingevuld' : String(v[k]));
+        }).join('\n') + '\n\nDit registreert een verklaring; het valideert geen juridische handtekening. Vastleggen?';
+      if (!window.confirm(tekst) || !geldig()) return null;
+      body.voorwaardenVersie = c.voorwaardenVersie;
+      return K.api('/contract/teken', body);
     });
   }
 

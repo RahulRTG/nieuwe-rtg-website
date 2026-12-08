@@ -1,16 +1,16 @@
 {
  "stempel": {
-  "op": "2026-12-08T12:42:32.925Z",
-  "commit": "2260c077e",
-  "boomVuil": false,
-  "boomAnders": 7,
+  "op": "2026-12-08T21:24:26.505Z",
+  "commit": "7d1d9a10d",
+  "boomVuil": true,
+  "boomAnders": 20,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.14.0"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 653,
-  "bewaakt": 565,
+  "zonderBewakerslaag": 654,
+  "bewaakt": 566,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -48,7 +48,7 @@
  "perWacht": [
   {
    "naam": "werkPoort",
-   "aantal": 104
+   "aantal": 105
   },
   {
    "naam": "poort",
@@ -466,25 +466,25 @@
   },
   {
    "sleutel": "POST /api/bedrijf/contract/opzeggen",
-   "bestand": "server/bedrijf/contract.js:111",
+   "bestand": "server/bedrijf/contract.js:104",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/contract/teken",
-   "bestand": "server/bedrijf/contract.js:85",
+   "bestand": "server/bedrijf/contract-tekenen.js:12",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/contract/zet",
-   "bestand": "server/bedrijf/contract.js:40",
+   "bestand": "server/bedrijf/contract.js:38",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/contracten",
-   "bestand": "server/bedrijf/contract.js:129",
+   "bestand": "server/bedrijf/contract.js:122",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -520,19 +520,19 @@
   },
   {
    "sleutel": "POST /api/bedrijf/handeling/bonnen",
-   "bestand": "server/bedrijf/handeling.js:174",
+   "bestand": "server/bedrijf/handeling.js:90",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/handeling/doe",
-   "bestand": "server/bedrijf/handeling.js:133",
+   "bestand": "server/bedrijf/handeling.js:79",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/handeling/plan",
-   "bestand": "server/bedrijf/handeling.js:89",
+   "bestand": "server/bedrijf/handeling.js:68",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -550,13 +550,13 @@
   },
   {
    "sleutel": "POST /api/bedrijf/indienst",
-   "bestand": "server/bedrijf/indienst.js:87",
+   "bestand": "server/bedrijf/indienst.js:92",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/indienst/stap",
-   "bestand": "server/bedrijf/indienst.js:100",
+   "bestand": "server/bedrijf/indienst.js:104",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -652,7 +652,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/koppeling",
-   "bestand": "server/bedrijf/aansluiting.js:69",
+   "bestand": "server/bedrijf/aansluiting.js:70",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -694,7 +694,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/lid/ontkoppel",
-   "bestand": "server/bedrijf/aansluiting.js:59",
+   "bestand": "server/bedrijf/aansluiting.js:60",
    "staat": "bewaakt",
    "wacht": "lidVan"
   },
@@ -844,19 +844,25 @@
   },
   {
    "sleutel": "POST /api/bedrijf/regel/weg",
-   "bestand": "server/bedrijf/regels.js:138",
+   "bestand": "server/bedrijf/regels.js:123",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/regel/zet",
-   "bestand": "server/bedrijf/regels.js:80",
+   "bestand": "server/bedrijf/regels.js:76",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/regels",
-   "bestand": "server/bedrijf/regels.js:127",
+   "bestand": "server/bedrijf/regels.js:110",
+   "staat": "bewaakt",
+   "wacht": "werkPoort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/regels/simulatie",
+   "bestand": "server/bedrijf/regelsimulatie.js:20",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -916,7 +922,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/start",
-   "bestand": "server/bedrijf/start.js:81",
+   "bestand": "server/bedrijf/start.js:137",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -1132,7 +1138,7 @@
   },
   {
    "sleutel": "POST /api/cluster/:actie",
-   "bestand": "server/server.js:780",
+   "bestand": "server/server.js:781",
    "staat": "openbaar",
    "reden": "de clustersleutel zit in een eigen kop; zonder sleutel bestaat de route niet"
   },
@@ -1174,19 +1180,19 @@
   },
   {
    "sleutel": "POST /api/foundation/agenda",
-   "bestand": "server/foundation/onderwijs/schrift.js:68",
+   "bestand": "server/foundation/onderwijs/schrift.js:70",
    "staat": "bewaakt",
    "wacht": "lesVan"
   },
   {
    "sleutel": "POST /api/foundation/agenda/verwijder",
-   "bestand": "server/foundation/onderwijs/schrift.js:80",
+   "bestand": "server/foundation/onderwijs/schrift.js:82",
    "staat": "bewaakt",
    "wacht": "lesVan"
   },
   {
    "sleutel": "POST /api/foundation/ai",
-   "bestand": "server/foundation/onderwijs/schrift.js:90",
+   "bestand": "server/foundation/onderwijs/schrift.js:92",
    "staat": "bewaakt",
    "wacht": "lesVan"
   },
@@ -1658,7 +1664,7 @@
   },
   {
    "sleutel": "POST /api/foundation/hulp/ai",
-   "bestand": "server/foundation/buddy.js:27",
+   "bestand": "server/foundation/buddy.js:57",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },
@@ -1836,19 +1842,19 @@
   },
   {
    "sleutel": "POST /api/foundation/opgave",
-   "bestand": "server/foundation/onderwijs/schrift.js:38",
+   "bestand": "server/foundation/onderwijs/schrift.js:40",
    "staat": "bewaakt",
    "wacht": "lesVan"
   },
   {
    "sleutel": "POST /api/foundation/opgave/inleveren",
-   "bestand": "server/foundation/onderwijs/schrift.js:52",
+   "bestand": "server/foundation/onderwijs/schrift.js:54",
    "staat": "bewaakt",
    "wacht": "lesVan"
   },
   {
    "sleutel": "POST /api/foundation/reis/aanvraag",
-   "bestand": "server/foundation/onderwijs/schrift.js:128",
+   "bestand": "server/foundation/onderwijs/schrift.js:131",
    "staat": "zonderWachtMetReden",
    "reden": "een open aanvraagformulier voor gezinnen zonder foundation-account -- dat is het punt ervan. Sinds deze meting met een rem per IP-adres, want de lijst kapt op duizend en een vloed duwde echte aanvragen eruit"
   },
@@ -3144,7 +3150,7 @@
   },
   {
    "sleutel": "POST /api/foundation/schrift/opslaan",
-   "bestand": "server/foundation/onderwijs/schrift.js:9",
+   "bestand": "server/foundation/onderwijs/schrift.js:11",
    "staat": "bewaakt",
    "wacht": "lesVan"
   },
@@ -3352,31 +3358,31 @@
   },
   {
    "sleutel": "POST /api/rtf/beroepen",
-   "bestand": "server/routes/rtfschool.js:45",
+   "bestand": "server/routes/rtfschool.js:50",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/catalogus",
-   "bestand": "server/routes/rtfschool.js:49",
+   "bestand": "server/routes/rtfschool.js:54",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/installeer",
-   "bestand": "server/routes/rtfschool.js:55",
+   "bestand": "server/routes/rtfschool.js:60",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/mijn",
-   "bestand": "server/routes/rtfschool.js:65",
+   "bestand": "server/routes/rtfschool.js:70",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/weg",
-   "bestand": "server/routes/rtfschool.js:60",
+   "bestand": "server/routes/rtfschool.js:65",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
@@ -3466,85 +3472,85 @@
   },
   {
    "sleutel": "POST /api/rtf/rahul",
-   "bestand": "server/routes/rtfschool.js:140",
+   "bestand": "server/routes/rtfschool.js:146",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/samen/chat",
-   "bestand": "server/routes/rtfschool.js:118",
+   "bestand": "server/routes/rtfschool.js:123",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/code",
-   "bestand": "server/routes/rtfschool.js:110",
+   "bestand": "server/routes/rtfschool.js:115",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/maak",
-   "bestand": "server/routes/rtfschool.js:91",
+   "bestand": "server/routes/rtfschool.js:96",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/mee",
-   "bestand": "server/routes/rtfschool.js:95",
+   "bestand": "server/routes/rtfschool.js:100",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/sluit",
-   "bestand": "server/routes/rtfschool.js:126",
+   "bestand": "server/routes/rtfschool.js:131",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/staat",
-   "bestand": "server/routes/rtfschool.js:130",
+   "bestand": "server/routes/rtfschool.js:135",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/weg",
-   "bestand": "server/routes/rtfschool.js:122",
+   "bestand": "server/routes/rtfschool.js:127",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/zet",
-   "bestand": "server/routes/rtfschool.js:114",
+   "bestand": "server/routes/rtfschool.js:119",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/school",
-   "bestand": "server/routes/rtfschool.js:19",
+   "bestand": "server/routes/rtfschool.js:24",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/school/catalogus",
-   "bestand": "server/routes/rtfschool.js:23",
+   "bestand": "server/routes/rtfschool.js:28",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/school/installeer",
-   "bestand": "server/routes/rtfschool.js:27",
+   "bestand": "server/routes/rtfschool.js:32",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/school/mijn",
-   "bestand": "server/routes/rtfschool.js:37",
+   "bestand": "server/routes/rtfschool.js:42",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/school/weg",
-   "bestand": "server/routes/rtfschool.js:32",
+   "bestand": "server/routes/rtfschool.js:37",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
@@ -4190,7 +4196,7 @@
   },
   {
    "sleutel": "POST /api/zegel/controleer",
-   "bestand": "server/server.js:1228",
+   "bestand": "server/server.js:1229",
    "staat": "openbaar",
    "reden": "controleert een handtekening; het bewijs zit in het verzoek"
   }

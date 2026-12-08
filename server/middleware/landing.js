@@ -36,6 +36,18 @@ function bronbestand(publicDir) {
   return path.resolve(publicDir, '..', 'index.html');
 }
 
+/* Alleen deze twee repositorybronnen staan buiten public/. De expliciete
+   URL-lijst is geen algemene bestandsresolver: een verzoek kan geen andere
+   repositorybestanden kiezen. Explore houdt ook voor zijn drie URL-vormen
+   dezelfde bron, zonder HTML-kopie onder public/. */
+function openbareBron(publicDir, pad) {
+  if (pad === '/') return { bestand: bronbestand(publicDir), pad: '/' };
+  if (pad === '/explore' || pad === '/explore/' || pad === '/explore/index.html') {
+    return { bestand: path.resolve(publicDir, '..', 'explore', 'index.html'), pad: '/explore/' };
+  }
+  return null;
+}
+
 function metaNaarZelfdeOrigin(tag) {
   const naam = /\bname\s*=\s*(["'])([^"']+)\1/i.exec(tag);
   if (!naam || !META_ZELFDE_ORIGIN.has(naam[2])) return tag;
@@ -46,13 +58,13 @@ function metaNaarZelfdeOrigin(tag) {
 function voorNode(bron) {
   return String(bron || '')
     .replace(/<meta\b[^>]*>/gi, metaNaarZelfdeOrigin)
-    .replace(/(\s(?:href|src)\s*=\s*["'])\.\/public\//gi, '$1/')
+    .replace(/(\s(?:href|src)\s*=\s*["'])\.\.?\/public\//gi, '$1/')
     /* Een letterlijke hostregex houdt de veiligheidsgrens ook voor statische
        analyzers zichtbaar: de punten zijn hostpunten, geen jokertekens. */
     .replace(/(\s(?:href|action)\s*=\s*["'])https:\/\/app\.rahultravelgroup\.com(?=\/)/gi, '$1');
 }
 
-/* Alleen de openbare landing wordt ook bediend wanneer de nonce-laag bewust
+/* Alleen de openbare bronnen worden ook bediend wanneer de nonce-laag bewust
    uitstaat. De GET- en HEAD-vorm horen bij dezelfde bron en blijven daarom bij
    de landing, in plaats van als een tweede antwoordpad in voordeur.js. */
 function stuurZonderNonce(req, res, html) {
@@ -64,4 +76,4 @@ function stuurZonderNonce(req, res, html) {
   return res.send(html);
 }
 
-module.exports = { APP_ORIGIN, isAppHost, bronbestand, voorNode, stuurZonderNonce };
+module.exports = { APP_ORIGIN, isAppHost, bronbestand, openbareBron, voorNode, stuurZonderNonce };

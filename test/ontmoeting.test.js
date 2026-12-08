@@ -160,6 +160,11 @@ test('7. SOS zet een alarm bij RTG-kantoor; kantoor handelt het af', async () =>
   const d = (kant.body.dates || []).find(x => x.id === dateId);
   assert.equal(d.status, 'noodgeval');
   assert.ok(d.sos.length >= 1, 'de SOS staat bij kantoor');
+  const buitenstaander = await nieuwLid('m');
+  const vreemd = await api(base, '/api/ontmoeten/noodtekst', { dateId, tekst: 'Vreemde melding' }, buitenstaander.token);
+  assert.equal(vreemd.status, 404, 'een ingelogd lid buiten deze afspraak krijgt geen toegang tot de SOS');
+  const anoniem = await api(base, '/api/ontmoeten/noodtekst', { dateId, tekst: 'Anonieme melding' });
+  assert.equal(anoniem.status, 401, 'zonder sessie blijft de meldkamerroute gesloten');
   // Een open SOS heeft ook een modelvrije tekstbaan. De regel is bewaard bij
   // de melding, niet alleen als vluchtig WebRTC-signaal, zodat kantoor hem na
   // verversen nog ziet.

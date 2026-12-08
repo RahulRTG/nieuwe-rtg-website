@@ -7,7 +7,7 @@ module.exports = klok => {
     const rijen = Object.values(contracten || {})
       .filter(c => !soort || c.soort === String(soort))
       .map(c => Object.assign({ id: c.id, titel: c.titel, wederpartij: c.wederpartij, soort: c.soort,
-        status: c.status, eindigt: c.eindigt, waardeCenten: c.waardeCenten }, klok(c)))
+        status: c.status, eindigt: c.eindigt, waardeCenten: c.waardeCenten }, klok(c), require('./contract-tekenen').beeld(c)))
       .sort((a, b) => (a.dagenTotOpzegdag == null ? 99999 : a.dagenTotOpzegdag) - (b.dagenTotOpzegdag == null ? 99999 : b.dagenTotOpzegdag));
     return { ok: true, aantal: rijen.length, contracten: rijen,
       binnenkortOpzeggen: rijen.filter(c => c.dagenTotOpzegdag != null && c.dagenTotOpzegdag >= 0 && c.dagenTotOpzegdag <= 30),

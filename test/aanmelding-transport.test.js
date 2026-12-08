@@ -59,7 +59,7 @@ test('naastgelegen route zonder eigen receipt blijft door gewone caches bescherm
 // Echte transportlagen; de eindhandler is hier een gecontroleerde autorisatieprobe.
 for (const pad of ['/api/member/bureau/zaak/open', '/api/office/bank/rekening/open',
   '/api/werkplek/taak', '/api/labfonds/scheidsrechter', '/api/office/magnaat/scan',
-  '/api/rtf/onboarding/teken']) {
+  '/api/rtf/onboarding/teken', '/api/experience/intent/execute']) {
   for (const header of [false, true]) test(pad + ' bereikt actuele handler, header=' + header, async () => {
     const f = fixture(header); let bevoegd = true, versie = 1, bezoeken = 0;
     f.routes.set(pad, (req, res) => {

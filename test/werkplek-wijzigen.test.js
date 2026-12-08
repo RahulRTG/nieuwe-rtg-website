@@ -299,7 +299,7 @@ test('8. de kantoordrive van een huis is echt van dat huis', async () => {
   assert.equal((await drive('/api/werkplek/kantoorpakket/versies', { bedrijf: 'rtg', id: did })).status, 403,
     'ook de geschiedenis is niet in te zien vanuit het andere huis');
 
-  const terug = await drive('/api/werkplek/kantoorpakket/terug', { bedrijf: 'rtf', id: did, nr: 0 });
+  const terug = await drive('/api/werkplek/kantoorpakket/terug', { bedrijf: 'rtf', id: did, nr: 0, herstelVersie: versies.body.herstelVersie });
   assert.equal(terug.status, 200);
   assert.equal(terug.body.inhoud.tekst, 'Eerste opzet van het jaarplan.', 'de vorige stand staat er weer');
   assert.equal((await drive('/api/werkplek/kantoorpakket/terug', { bedrijf: 'rtg', id: did, nr: 0 })).status, 403);

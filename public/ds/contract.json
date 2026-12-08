@@ -3,6 +3,7 @@
   "versie": 1,
   "uitleg": "Het afdwingbare contract van public/ds/. scripts/ontwerpsysteem.js --controle keurt elk bestand hiertegen; ONTWERPSYSTEEM.md legt uit waarom. Een wijziging hier is een ontwerpbesluit en hoort in dezelfde PR als de reden.",
   "ingangen": {
+    "edge-command.css": "Tijdelijke ingang voor de gedeelde Edge-presentatie op de bestaande Command-host; vervalt met diens volledige DS-migratie.",
     "rtg-ds.css": "Volledige Design-System-root voor gemigreerde schermen.",
     "taalkeuze-standalone.css": "Minimale tijdelijke ingang voor de centrale taalkeuze op nog niet gemigreerde hosts.",
     "uurwerk.css": "Minimale tijdelijke ingang voor de centrale huisbrede uurwerkpresentatie op nog niet gemigreerde hosts.",
@@ -53,6 +54,7 @@
     "--ds-duur"
   ],
   "componenten": [
+    "edge-command",
     "kop",
     "knop",
     "icoon",
@@ -153,7 +155,15 @@
     "--ds-cover-metaal",
     "--ds-cover-sluier",
     "--ds-focus",
-    "--ds-beeld-positie"
+    "--ds-beeld-positie",
+    "--ds-public-bg",
+    "--ds-public-card",
+    "--ds-public-ink",
+    "--ds-public-muted",
+    "--ds-public-line",
+    "--ds-public-accent",
+    "--ds-public-action",
+    "--ds-public-action-ink"
   ],
   "talen": [
     "nl",

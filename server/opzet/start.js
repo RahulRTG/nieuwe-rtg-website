@@ -38,7 +38,7 @@ module.exports = function start(deps) {
     log, db, accounts, save, eigenaar, webpush, kern,
     checkpointSqlite, checkpointGrootboek,
     initRealtime, startGedeeld, startSqliteSync, startPostgres, flushBijAfsluiten,
-    DEMO, PRODUCTION, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, media
+    DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, media
   } = deps;
 
   require('./afsluiters')({ app, path, PUBLIC_DIR, log });
@@ -48,8 +48,8 @@ module.exports = function start(deps) {
   });
 
   require('./opslagstart')({ log, accounts, initRealtime, startGedeeld, startSqliteSync,
-    startPostgres, DEMO, zetEigenaarsAccount,
-    // de papieren van het demopersoneel; draait daar direct na initRealtime()
+    startPostgres, DEMO, STORE, zetEigenaarsAccount,
+    // Lokaal na initRealtime(); bij PG binnen de pre-ready fase na de accountspiegel.
     demoPapieren: () => require('../kern/staffseed-papieren').zaaiPapieren({
       db, save, accounts, findSupplier: kern.findSupplier, log }) });
 

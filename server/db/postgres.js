@@ -71,30 +71,8 @@ function planSave() { if (!verzoeken.achtergrondSave()) planFlush(); }
 let laatsteLokaleSnap = 0;
 const PG_SNAP_MS = Number(process.env.PG_SNAP_MS || 300000);
 
-/* DE REM ZAT MAAR OP EEN VAN DE TWEE PADEN, EN OP HET DRUKSTE NIET.
-
-   Het commentaar hierboven belooft "ten hoogste eens per PG_SNAP_MS", en in
-   flushNu stond die controle ook. Maar de LISTEN/NOTIFY-luisteraar hieronder
-   deed `.then(schrijfLokaleSnapshotStil)` -- onvoorwaardelijk, bij elke
-   melding, zonder enige rem. En meldingen komen per weggeschreven collectie
-   per flush-ronde (elke 150 ms, voor de geld-sleutels elke 60), ook van je
-   eigen instance: de luisteraar hangt aan een aparte verbinding en hoort dus
-   zijn eigen NOTIFY's.
-
-   Wat er dan gebeurt is precies wat het commentaar zegt te voorkomen: een
-   volledige JSON.stringify van de HELE datastore, versleuteld, met een fsync
-   op bestand en map -- synchroon, op de event-loop, meerdere keren per seconde
-   in plaats van eens per vijf minuten. De p99 van elk verzoek hangt daaraan,
-   inloggen en betalen inbegrepen.
-
-   Dat het poll-vangnet een regel lager (pgPoll) hetzelfde leeswerk doet ZONDER
-   snapshot, is het bewijs dat die .then de uitzondering was en niet het
-   ontwerp.
-
-   Nu een gedeelde poort: beide paden vragen hem, beide respecteren dezelfde
-   teller. En alleen als er echt iets is toegepast -- haalNieuwer geeft het
-   aantal rijen terug, en nul rijen is geen reden om de hele kast weg te
-   schrijven. */
+/* Flush en LISTEN delen dezelfde snapshotrem. Alleen toegepaste wijzigingen
+   vragen een snapshot; de volledige serialisatie mag niet elk verzoek blokkeren. */
 function snapshotAlsHetMag() {
   if (Date.now() - laatsteLokaleSnap < PG_SNAP_MS) return false;
   laatsteLokaleSnap = Date.now();
@@ -143,6 +121,9 @@ async function startPostgres(voorGereed) {
     pgBasisKlaar = true;
     /* Migraties schrijven transactioneel; verkeer en timers blijven nog dicht. */
     if (typeof voorGereed === 'function') await voorGereed();
+    // Synchrone opstarthelpers kunnen collectiecommits hebben ingepland.
+    // Laat die bestaande commitrij uitlopen zolang de migratiepoort open is.
+    await metOpslagSlot(() => undefined);
     await pg.luister(() => {
       metOpslagSlot(() => pg.haalNieuwer(state.getRuweData(), state.getExternCb()))
         .then(aantal => { if (aantal) snapshotAlsHetMag(); })

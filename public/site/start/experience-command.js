@@ -20,7 +20,7 @@
       dialog.close();
       if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
       if (w.RTGPublicApp) w.RTGPublicApp.open(entry.href.slice(1));
-      else { var target = d.getElementById(entry.href.slice(1)); if (target) { if (target.tagName === 'DETAILS') target.open = true; target.scrollIntoView({ behavior: w.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }
+      else { var target = d.getElementById(entry.href.slice(1)); if (target) { var disclosure = target.closest('details'); while (disclosure) { disclosure.open = true; disclosure = disclosure.parentElement.closest('details'); } if (!target.hasAttribute('tabindex')) target.tabIndex = -1; target.focus({ preventScroll: true }); target.scrollIntoView({ behavior: w.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } }
     }
   }
 
@@ -59,6 +59,11 @@
   input.setAttribute('aria-controls', results.id); input.setAttribute('aria-describedby', announcement.id);
   d.querySelectorAll('[data-command-open]').forEach(function (button) { button.addEventListener('click', function () { open(button.dataset.commandQuery); }); });
   input.addEventListener('input', function () { render(input.value); });
+  // Native search inputs otherwise consume the first Escape to clear text.
+  // This dialog owns Escape, including when a search has a nonempty value.
+  dialog.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); dialog.close(); }
+  }, true);
   input.addEventListener('keydown', function (event) {
     var first = results.querySelector('a');
     if (event.key === 'ArrowDown' && first) { event.preventDefault(); first.focus(); }
@@ -75,8 +80,10 @@
     event.preventDefault(); if (next < 0) input.focus(); else if (links[next]) links[next].focus();
   });
   d.addEventListener('keydown', function (event) {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); open(); }
-  });
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault(); event.stopImmediatePropagation(); open();
+    }
+  }, true);
   dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
   w.addEventListener('rtg-website-truth', function (event) { sourceIndex.build(event.detail); if (dialog.open) render(input.value); });
   sourceIndex.build(w.RTGWebsiteTruth || null); render('');

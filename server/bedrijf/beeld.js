@@ -125,7 +125,7 @@ module.exports = (sctx) => {
     const b = beeld(g.w);
     return { mensen: b.mensen.actief, projecten: b.projecten ? b.projecten.lopend : null,
       openTickets: b.service ? b.service.open : null, nietGemeten: b.nietGemeten.length };
-  });
+  }, 'werkruimte');
 
   return { bedrijfsbeeld: beeld };
 };

@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5582 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5587 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5582 |
-| servermodules (`server/**/*.js`) | 4776 |
-| routebestanden (`server/routes/**`) | 682 |
-| kernmodules (`server/kern/**`) | 2993 |
+| API-endpoints | 5587 |
+| servermodules (`server/**/*.js`) | 4839 |
+| routebestanden (`server/routes/**`) | 685 |
+| kernmodules (`server/kern/**`) | 3028 |
 | schermen (`public/**/*.html`) | 328 |
-| gedeelde browsermodules (`public/shared/*.js`) | 470 |
-| toetsbestanden (`test/*.test.js`) | 2873 |
-| schermtoetsen (`test/*.e2e.js`) | 471 |
+| gedeelde browsermodules (`public/shared/*.js`) | 476 |
+| toetsbestanden (`test/*.test.js`) | 2976 |
+| schermtoetsen (`test/*.e2e.js`) | 509 |
 
 ## 2. De weg van een verzoek
 
@@ -119,11 +119,11 @@ zie §5 -- er zijn nog 260 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 777 | 80 | 15 | 458 |
+| `member` | 778 | 80 | 15 | 458 |
 | `supplier` | 647 | 144 | 5 | 349 |
 | `office` | 100 | 22 | 3 | 95 |
 | `staff` | 27 | 10 | 0 | 44 |
-| `social` | 79 | 11 | 30 | 74 |
+| `social` | 79 | 12 | 30 | 74 |
 | `techniek` | 80 | 20 | 1 | 66 |
 | `zakelijk` | 13 | 2 | 0 | 0 |
 | `wereld` | 15 | 3 | 0 | 0 |
@@ -136,7 +136,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 3808 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 3812 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -144,9 +144,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1693 |
+| kern-namen die routes aanraken | 1695 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 260 |
-| daarvan door precies één domein | 1433 |
+| daarvan door precies één domein | 1435 |
 | breedste enkele routebestand | 71 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -175,11 +175,11 @@ overheid(5) sseToCustomer(5)
 |---|---|
 | 71 | `server/routes/member/rechterhand.js` |
 | 44 | `server/routes/auth/account.js` |
-| 41 | `server/routes/member/voertuigen/charter.js` |
 | 41 | `server/routes/member/voertuigen.js` |
-| 40 | `server/routes/member/voertuigen/verkoop.js` |
+| 40 | `server/routes/member/voertuigen/charter.js` |
 | 40 | `server/routes/staff.js` |
 | 39 | `server/routes/member/voertuigen/ontmoeten.js` |
+| 39 | `server/routes/member/voertuigen/verkoop.js` |
 | 35 | `server/routes/auth/herstel.js` |
 | 35 | `server/routes/auth.js` |
 | 35 | `server/routes/member/handel/uitjes.js` |

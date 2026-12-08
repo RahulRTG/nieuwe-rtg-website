@@ -8,10 +8,21 @@ const { merge3 } = require('./merge');
 const { melder } = require('./botsing');
 
 module.exports = ({ db, verbinding, statements, uitStore, naarStore,
-  laatsteJson, toegepast, voorcheck, mutaties }) => function collectieSlotSqlite(sleutel, werk) {
+  laatsteJson, toegepast, voorcheck, mutaties, bevestigWal }) => function collectieSlotSqlite(sleutel, werk, opties) {
   const contract = contractVan(sleutel, werk);
   if (!db.writable) throw new Error('De SQLite-opslag is niet schrijfbaar.');
   const kv = verbinding();
+  let geschreven = false;
+  if (opties && opties.duurzaam === true) {
+    const uit = require('./sqlite-duurzaam')(kv, () => ({ antwoord: uitvoeren(),
+      committed: geschreven, alGelijk: !geschreven }), () =>
+      typeof bevestigWal === 'function' && bevestigWal() === true);
+    if (!uit.duurzaam) throw new Error('De SQLite-collectiecommit is niet duurzaam bevestigd.');
+    return uit.antwoord;
+  }
+  return uitvoeren();
+
+  function uitvoeren() {
   const { bump, huidig, lees: leesCollectie, up } = statements();
   const waarden = Object.create(null), standen = [];
   let antwoord;
@@ -57,6 +68,7 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       } else if (s.gevonden) s.versieNa = s.gevonden.ver;
     }
     kv.exec('COMMIT');
+    geschreven = standen.some(s => s.jsonNa !== s.jsonVoor);
   } catch (e) {
     try { kv.exec('ROLLBACK'); } catch (x) {}
     throw e;
@@ -73,4 +85,5 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
     voorcheck.vergeet(s.k);
   }
   return antwoord;
+  }
 };

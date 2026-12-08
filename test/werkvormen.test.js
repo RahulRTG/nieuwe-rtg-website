@@ -103,7 +103,7 @@ const api = (pad, body, token) => fetch(BASE + pad, {
   method: 'POST',
   headers: Object.assign({ 'Content-Type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
   body: JSON.stringify(body || {})
-}).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+}).then(async r => ({ status: r.status, cache: r.headers.get('cache-control'), body: await r.json().catch(() => ({})) }));
 
 test.before(async () => {
   ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '' } }));
@@ -124,7 +124,43 @@ test('een zaak ziet haar eigen werkvormen, met de bijbehorende apps erbij', asyn
   assert.ok(r.body.vormen.some(v => v.id === 'kassa'), 'de kassa hoort bij iedereen');
   assert.ok(r.body.vormen.every(v => v.label && v.app), 'elke vorm noemt zijn app in mensentaal');
   assert.ok(r.body.caps.includes('location'), 'de caps komen mee');
+  assert.equal(r.body.profiel.bevoegdheidsclaim, false);
+  assert.deepEqual(r.body.profiel.kandidaatCaps, [...r.body.caps].sort());
+  assert.ok(r.body.profiel.activiteiten.every(a => a.bronnen.length > 0));
+  assert.match(r.body.profiel.versie, /^bedrijf_[a-f0-9]{64}$/);
+  const vreemd = await api('/api/supplier/werkvormen', { code: 'ANDERE-ZAAK', org: 'ANDERE-ORG' }, managerToken);
+  assert.deepEqual(vreemd.body.profiel, r.body.profiel, 'context komt uit sessie, nooit uit body');
   assert.equal((await api('/api/supplier/werkvormen', {})).status, 401, 'niet zonder inlog');
+});
+
+test('manager vergelijkt inrichting via echte route; preview bewaart niets en geeft geen recht', async () => {
+  const voor = await api('/api/supplier/werkvormen', {}, managerToken);
+  const body = { profielVersie: voor.body.profiel.versie, extraVormen: ['tickets', 'vervoer'], lang: 'nl' };
+  const r = await api('/api/supplier/werkvormen/voorstel', body, managerToken);
+  assert.equal(r.status, 200);
+  assert.equal(r.cache, 'private, no-store');
+  assert.equal(r.body.geactiveerd, false);
+  assert.ok(r.body.verschil.capabilitiesToegevoegd.includes('rides'));
+  assert.ok(!r.body.verschil.capabilitiesToegevoegd.includes('tickets'), 'genre had tickets al: geen schijnuitbreiding');
+  assert.deepEqual((await api('/api/supplier/werkvormen', {}, managerToken)).body, voor.body);
+  assert.equal((await api('/api/supplier/werkvormen/voorstel', body)).status, 401);
+  assert.equal((await api('/api/supplier/werkvormen/voorstel', { ...body, org: 'ANDERE' }, managerToken)).status, 400);
+  assert.equal((await api('/api/supplier/werkvormen/voorstel', { ...body, profielVersie: 'oud' }, managerToken)).status, 409);
+  const roster = (await api('/api/supplier/roster', { code: 'KIKUNOI' })).body;
+  const medewerker = roster.staff.find(x => x.role !== 'manager');
+  assert.ok(medewerker, 'een echte medewerker is vereist voor de negatieve proef');
+  const login = await api('/api/supplier/login', { code: 'KIKUNOI', staffId: medewerker.id, pin: '5678' });
+  assert.equal(login.status, 200);
+  assert.ok(login.body.token);
+  assert.equal((await api('/api/supplier/werkvormen/voorstel', body, login.body.token)).status, 403);
+  const hotel = (await api('/api/supplier/roster', { code: 'HOSHI' })).body;
+  const hotelManager = hotel.staff.find(x => x.role === 'manager');
+  assert.ok(hotelManager);
+  const ander = await api('/api/supplier/login', { code: 'HOSHI', staffId: hotelManager.id, pin: '1234' });
+  assert.equal(ander.status, 200);
+  assert.ok(ander.body.token);
+  assert.equal((await api('/api/supplier/werkvormen/voorstel', body, ander.body.token)).status, 409,
+    'een echte tweede bedrijfssessie kan het voorstel niet overnemen');
 });
 
 test('het Regeringskantoor: het landsbeeld en de ochtendbriefing staan er', async () => {

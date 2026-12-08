@@ -262,12 +262,12 @@ test('Edge voert appbediening uit, controleert actuele beschikbaarheid en sluit 
     await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]').click();
     await page.locator('.rtg-adaptive-question input').fill('open LIFE');
     await page.locator('.rtg-adaptive-question button').click();
-    await page.waitForFunction(() => Array.from(document.querySelectorAll('.cmd-pane iframe'))
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('.ds-command-pane iframe'))
       .some(frame => frame.getAttribute('src') === '/apps/rtg.html'));
     assert.equal(await page.locator('.cmd-praat').isVisible(), true, 'the existing reply remains readable above Edge');
     await require('./helper').edgeActies(page);
     await page.locator('.rtg-adaptive-controls').getByRole('button', { name: 'Sluit dit werkblad', exact: true }).click();
-    await page.waitForSelector('.cmd-pane', { state: 'detached' });
+    await page.waitForSelector('.ds-command-pane', { state: 'detached' });
 
     // A retained proxy must recheck its original control at the moment of use.
     await page.evaluate(() => {

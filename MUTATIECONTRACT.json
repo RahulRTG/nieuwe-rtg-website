@@ -1,29 +1,29 @@
 {
  "stempel": {
-  "op": "2026-11-14T17:20:19.389Z",
-  "commit": "594b13ce6",
-  "boomVuil": false,
-  "boomAnders": 11,
+  "op": "2026-12-08T21:24:33.092Z",
+  "commit": "7d1d9a10d",
+  "boomVuil": true,
+  "boomAnders": 20,
   "instrument": "scripts/mutatiecontract.js",
-  "node": "v24.22.1"
+  "node": "v26.14.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5449,
-  "geclassificeerd": 5449,
+  "totaal": 5454,
+  "geclassificeerd": 5454,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3163,
-   "NOT_APPLICABLE": 1310,
+   "NOT_APPLICABLE": 1314,
    "PROTECTED": 748,
-   "INTENTIONALLY_NON_IDEMPOTENT": 228
+   "INTENTIONALLY_NON_IDEMPOTENT": 229
   },
-  "vastgesteldDoorMens": 2338,
+  "vastgesteldDoorMens": 2343,
   "afgeleidDoorScript": 3111,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4535,
+   "AUTHENTICATED": 4536,
    "PUBLIC": 85,
-   "OBJECT_SCOPED": 788,
+   "OBJECT_SCOPED": 792,
    "(niet af te leiden -- vraagt een verklaring)": 25,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 138,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 4881,
-   "niet gemeten": 302
+   "niet gemeten": 307
   },
   "voorstellen": {},
   "metingVan": "2026-09-29T18:39:11.935Z"
@@ -4103,7 +4103,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": "zelfdeVerzoek",
+   "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "geen gast, en de bank moet live zijn",
@@ -5083,6 +5083,27 @@
     "grond": null,
     "hindernis": null
    },
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.bedrijfsprofiel",
+   "route": "POST /api/bedrijf/bedrijfsprofiel",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: werkruimte",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "authEenmaal"
+    ]
+   },
+   "bewijs": null,
    "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,
@@ -7123,6 +7144,25 @@
     "grond": null,
     "hindernis": null
    },
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.regels.simulatie",
+   "route": "POST /api/bedrijf/regels/simulatie",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: werkruimte",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
    "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,
@@ -16749,6 +16789,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "concern.vestiging.zaakvoorstel",
+   "route": "POST /api/concern/vestiging/zaakvoorstel",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "concern.vestigingen",
    "route": "POST /api/concern/vestigingen",
    "semantiek": {
@@ -18522,7 +18583,7 @@
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth",
-     "lid"
+     "werkOfLid"
     ]
    },
    "bewijs": {
@@ -18550,7 +18611,7 @@
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth",
-     "lid"
+     "werkOfLid"
     ]
    },
    "bewijs": {
@@ -18578,7 +18639,7 @@
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth",
-     "lid"
+     "werkOfLid"
     ]
    },
    "bewijs": {
@@ -18628,7 +18689,7 @@
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth",
-     "lid"
+     "werkOfLid"
     ]
    },
    "bewijs": {
@@ -79845,6 +79906,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "ontmoeten.noodtekst",
+   "route": "POST /api/ontmoeten/noodtekst",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "een echt account",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "ontmoeten.signaal",
    "route": "POST /api/ontmoeten/signaal",
    "semantiek": {
@@ -102157,9 +102239,9 @@
    "mutatieId": "salon.media.ondertitels",
    "route": "POST /api/salon/ondertitels",
    "semantiek": {
-    "klasse": "sleutelVereist"
+    "klasse": "idempotent"
    },
-   "duplicaatregel": "zelfdeVerzoek",
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "geen anonieme demo-gast",
@@ -133955,6 +134037,27 @@
     "grond": null,
     "hindernis": null
    },
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.werkvormen.voorstel",
+   "route": "POST /api/supplier/werkvormen/voorstel",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
    "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,

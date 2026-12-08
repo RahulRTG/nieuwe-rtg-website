@@ -28,7 +28,7 @@ module.exports = ({ opslag, save, crypto, schoon, alarm, plek, meldAan, sociaal 
   }
 
   const LOOPT = ['loopt', 'genade'];
-  const lopendeVan = (handle) => lijst().filter(w => w.handle === handle && LOOPT.includes(w.status));
+  const lopendeVan = (handle) => opslag.kijk('wachten').filter(w => w.handle === handle && LOOPT.includes(w.status));
 
   function toon(w) {
     return {
@@ -141,7 +141,7 @@ module.exports = ({ opslag, save, crypto, schoon, alarm, plek, meldAan, sociaal 
   function wachtenVan(handle) {
     return {
       lopend: lopendeVan(handle).map(toon),
-      recent: lijst().filter(w => w.handle === handle && !LOOPT.includes(w.status)).slice(-8).reverse()
+      recent: opslag.kijk('wachten').filter(w => w.handle === handle && !LOOPT.includes(w.status)).slice(-8).reverse()
         .map(w => ({ id: w.id, soort: w.soort, label: w.label, status: w.status, gestart: w.gestart, deadline: w.deadline }))
     };
   }

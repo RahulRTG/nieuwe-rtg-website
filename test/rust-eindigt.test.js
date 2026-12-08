@@ -26,7 +26,7 @@ const DAG = 24 * 60 * 60 * 1000;
 function maak() {
   const tak = {};
   const rust = require('../server/kern/veiligheid/rust.js')({
-    opslag: { tak: () => tak },
+    opslag: require('../server/kern/veiligheid/opslag')({ db: { data: { veilig: { rust: tak } } } }),
     save: () => {},
     schoon: (s, n) => String(s || '').slice(0, n)
   });

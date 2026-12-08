@@ -70,7 +70,7 @@ function venster(o) {
     getElementById(id) { return id === 'rtgCommand' ? (o.schil || null) : null; },
     querySelector(sel) {
       if (sel.indexOf('data-rtg-edge-primary') >= 0) return o.edgePrimary || null;
-      if (sel === '#rtgCommand .cmd-pane.actief iframe') return o.blad || null;
+      if (sel === '#rtgCommand :is(.cmd-pane,.ds-command-pane).actief iframe') return o.blad || null;
       return null;
     },
     querySelectorAll(sel) { return sel === '[data-hoofdactie]' ? (o.hoofdacties || []) : []; }

@@ -6,7 +6,7 @@ const registry = require('./intent-registry');
 const authority = require('./broker-authority');
 function fout(error, status, code, extra) { return { error, status, code, ...(extra || {}) }; }
 
-module.exports = function maakPreview({ crypto, opslag, contexten, handlers, evidence }) {
+module.exports = function maakPreview({ crypto, opslag, contexten, handlers, evidence, controleerGezag = authority.check }) {
   const { contextVoor, bevoegd, velden } = require('./broker-grenzen')({ contexten });
   return function preview(key, invoer, economicPrincipalRef, routeBeleid) {
     const b = invoer || {}, definition = registry.haal(b.intent, b.version);
@@ -20,7 +20,7 @@ module.exports = function maakPreview({ crypto, opslag, contexten, handlers, evi
     const geenGezag = bevoegd(context, definition); if (geenGezag) return geenGezag;
     const handler = handlers[definition.id];
     if (!handler) return fout('De runtime voor deze intentie is niet beschikbaar.', 503, 'RUNTIME_UNAVAILABLE');
-    const denied = authority.check(definition.id, routeBeleid); if (denied) return denied;
+    const denied = controleerGezag(definition.id, routeBeleid, key); if (denied) return denied;
     const voorbereid = handler.prepare({ key, world, context, parameters, economicPrincipalRef });
     if (!voorbereid || voorbereid.error)
       return voorbereid || fout('De actie kon niet worden voorbereid.', 500, 'PREVIEW_FAILED');

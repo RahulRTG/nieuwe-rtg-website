@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3336 bestanden en 22287 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3337 bestanden en 22290 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3336 |
-| losse beweringen (`test(...)`) | 22287 |
+| toetsbestanden | 3337 |
+| losse beweringen (`test(...)`) | 22290 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 628 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3065 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3066 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 194 |
 | alleen in de kop *genoemd*, nog niet gemeten | 6 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-2866 bestanden, 21354 beweringen.
+2867 bestanden, 21357 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -281,6 +281,7 @@ toets omvalt.
 | `bearercode.test.js` | 13 | gezakt op `false->true#0` | KARAKTERISERING VAN kern/bearercode.js (v1) -- vóór er iets aan verandert. Fase 1 van het Authority-plan bouwt een v2 van deze laag (geldigheid, sessiegebruik, afgeleide codes, rotatie). |
 | `bedrading.test.js` | 14 | gezakt op `!==->===#0` | HET REGRESSIECORPUS VAN DE BEDRADINGSANALYSER. WAAROM DIT BESTAND ZWAARDER WEEGT DAN EEN GEWONE TOETS. |
 | `bedrijf-automatisch.test.js` | 11 | gezakt op `&&->||#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `bedrijf-contract-lezen.test.js` | 3 | gezakt op `route-doel-weg#1` | Echte handlers en contractklok, zonder HTTP-montageclaim. Lezen en geweigerde handelingen mogen geen ontbrekende contractopslag aanmaken. |
 | `bedrijf-eigenaar-account.pg.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bedrijf-eigenaar-account.test.js` | 5 | gezakt op `optie-uit#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bedrijf-intake.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | Intake heeft geen opslag of accountrechten nodig. Ze begrenst invoer, bewaart de bron en weigert een onbekende branche zonder bestaande data te vervangen. |

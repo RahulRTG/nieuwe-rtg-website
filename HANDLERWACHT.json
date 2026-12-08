@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-08T07:26:34.422Z",
-  "commit": "d7d62f28a",
+  "op": "2026-12-08T12:06:34.583Z",
+  "commit": "a98bb93e0",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 9,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.14.0"
  },
@@ -466,25 +466,25 @@
   },
   {
    "sleutel": "POST /api/bedrijf/contract/opzeggen",
-   "bestand": "server/bedrijf/contract.js:110",
+   "bestand": "server/bedrijf/contract.js:111",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/contract/teken",
-   "bestand": "server/bedrijf/contract.js:84",
+   "bestand": "server/bedrijf/contract.js:85",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/contract/zet",
-   "bestand": "server/bedrijf/contract.js:39",
+   "bestand": "server/bedrijf/contract.js:40",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/contracten",
-   "bestand": "server/bedrijf/contract.js:128",
+   "bestand": "server/bedrijf/contract.js:129",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },

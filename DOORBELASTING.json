@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T11:36:57.307Z",
-    "commit": "abfd0a1bd",
+    "op": "2026-12-08T12:03:54.258Z",
+    "commit": "a98bb93e0",
     "boomVuil": false,
     "boomAnders": 6,
     "instrument": "scripts/doorbelasting.js",
@@ -409,7 +409,7 @@
         "geldvormen": 1,
         "volgbaar": 1
       },
-      "server/bedrijf/contract.js": {
+      "server/bedrijf/contractbeeld.js": {
         "geldvormen": 1,
         "volgbaar": 0
       },

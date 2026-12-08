@@ -1,5 +1,33 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Contracten lezen zonder opslagbijwerking — 8 december 2026
+
+Broncommit `a98bb93e0` scheidt de Werk OS-contractweergave van schrijven.
+Een lege contractlijst openen of een ontbrekend contract tekenen/opzeggen
+maakte onbedoeld lege opslag aan; beide regressies waren eerst rood en zijn
+hersteld. Het leesbeeld gebruikt de bestaande gedeelde klok en benoemde
+uitvoervelden. Bevoegdheid, statuswijzigingen en journaling blijven bij de
+bestaande handlers; private contracttekst en handtekeningen lekken niet naar
+het overzicht. Geen nieuw contract-, prijs- of toegangsbeleid.
+
+De seriele contract- en HTTP-ronde slaagt 57/57, idempotentie/school 26/26,
+contractclassificatie 30/30, register/metertests 124/124 en handlerwacht 12/12:
+249 unieke tests
+zonder fail, skip of todo. Een eerste parallelle HTTP-ronde faalde bij
+serveropstart onder hoge belasting; de seriele ronde gebruikt ongewijzigde
+tests en tijdslimieten. De mutatiemotor vindt op de schone broncommit een
+rode route-doel-mutant. Dit is gevoeligheidsbewijs, geen integrale vrijgave.
+De afgeleide registers zijn opnieuw gemeten, inclusief de vier verschoven
+regelnummers van HANDLERWACHT; alle vier behouden dezelfde werkPoort.
+De volledige statische controle, norm en deltapoort vanaf `e5f980095` slagen.
+
+Omvang daalt **344 -> 343**, dubbeling blijft **187**. Vier verse omvangpunten
+vanaf 347 zijn nog niet toegewezen; een lagere som alleen sluit geen
+inhoudelijke afspraak. Alle 20 verlopen afspraken blijven vooralsnog open.
+CI op `e5f980095` slaagt voor de statische controle en deltapoort, maar stopt
+op normverval voordat de PostgreSQL-proeven worden uitgevoerd. Geen main-merge,
+integrale Deep Green-claim of productie-uitrol.
+
 ## Eerlijke abonnementsstand en begrensde ondernemersintake — 8 december 2026
 
 Vanaf `66a5ba031` staat contractpresentatie in lidabonnement-beeld.js, los van

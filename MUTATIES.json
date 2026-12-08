@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T11:33:35.051Z",
-    "commit": "abfd0a1bd",
+    "op": "2026-12-08T12:01:48.225Z",
+    "commit": "a98bb93e0",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -1997,6 +1997,14 @@
       "operator": "&&->||#0",
       "gezakt": 11,
       "geprobeerd": 15
+    },
+    "bedrijf-contract-lezen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/contract.js",
+      "operator": "route-doel-weg#1",
+      "gezakt": 1,
+      "geprobeerd": 11
     },
     "bedrijf-eigenaar-account.test.js": {
       "soort": "puur",

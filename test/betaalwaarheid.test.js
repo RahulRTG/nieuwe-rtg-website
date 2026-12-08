@@ -109,6 +109,38 @@ test('terugbetaling wordt vóór de rail in de duurzame wachtstand gezet', async
   assert.equal(uit.status, 'GEDEELTELIJK_TERUGBETAALD');
 });
 
+test('refund zonder provider-ID wordt niet opnieuw aangeboden maar naar menselijke reconciliatie gestuurd', async () => {
+  const data = {};
+  let refundPogingen = 0;
+  const rail = {
+    async maakBetaling(o) { return { id: 'tr_zonder_refund_id', status: 'paid', aanbieder: 'mollie', bedrag: o.bedrag, valuta: o.valuta }; },
+    async maakTerugbetaling(o) { refundPogingen++; return { status: 'refunded', aanbieder: 'mollie', bedrag: o.bedrag, valuta: o.valuta }; }
+  };
+  const waarheid = maak({ d: () => data, save() {}, crypto, betaal: rail,
+    nu: () => '2026-09-04T10:00:00.000Z' });
+  waarheid.registreerAfhandeling('bestelling', async () => {});
+  const w = waarheid.maak({ actor: 'Ibis', idem: 'refund-zonder-id', soort: 'bestelling', bronRef: 'r', centen: 2500 });
+  await waarheid.begin(w.id, { aanbieder: 'mollie' });
+  const wacht = await waarheid.terugbetalen(w.id, { centen: 1000, reden: 'Providerantwoord onvolledig' });
+  const op = w.terugbetaalOpdrachten[0];
+  assert.equal(wacht.status, 'TERUGBETALING_WACHT');
+  assert.equal(op.status, 'BIJ_PROVIDER');
+  assert.equal(op.providerRefundId, null);
+  assert.ok(op.escalatie, 'zonder provider-ID is menselijke reconciliatie verplicht');
+  await assert.rejects(waarheid.terugbetalen(w.id, { centen: 1000 }), /menselijke controle/);
+  assert.equal(refundPogingen, 1, 'een expliciete retry biedt onzeker geld niet opnieuw aan');
+  const hersteldeData = JSON.parse(JSON.stringify(data));
+  const herstart = maak({ d: () => hersteldeData, save() {}, crypto, betaal: rail,
+    nu: () => '2026-09-04T10:01:00.000Z' });
+  await assert.rejects(herstart.terugbetalen(w.id, { centen: 1000 }), /menselijke controle/);
+  assert.equal(refundPogingen, 1, 'de blokkade komt uit bewaarde staat en overleeft een nieuwe instantie');
+  const afgerond = await waarheid.terugAfhandelen({ betalingId: w.id, opdrachtId: op.id,
+    uitkomst: 'terug', door: 'betaalkamer-1', reden: 'Providerportal bevestigt refund op dezelfde idempotentiesleutel.' });
+  assert.equal(afgerond.ok, true);
+  assert.equal(w.status, 'GEDEELTELIJK_TERUGBETAALD');
+  assert.equal(w.terugbetaaldCenten, 1000);
+});
+
 test('Adyen bewaart het echte PSP-nummer en boekt een asynchrone refund maar eenmaal', async () => {
   const t = tuig('active', { provider: 'adyen', refundStatus: 'received' });
   const w = t.waarheid.maak({ actor: 'Amberen Vos', idem: 'adyen-refund', soort: 'bestelling', bronRef: 'r', centen: 2500 });

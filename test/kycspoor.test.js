@@ -35,10 +35,13 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { DatabaseSync } = require('node:sqlite');
 const { startServer, kantoorAlsPersoon, wachtOpWaarde } = require('./helper');
 
-let BASE, child, office;
+let BASE, child, office, accountDb;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kycspoor-'));
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAAMCAoHf3ZQAAAAASUVORK5CYII=';
+const accountRij = id => accountDb.prepare('SELECT verified, id_doc, member_state FROM users WHERE id = ?').get(id);
 
 const post = async (pad, lijf, tok) => {
   const headers = { 'Content-Type': 'application/json' };
@@ -86,11 +89,16 @@ const wachtOpRegel = (voor, wat) => wachtOpWaarde(
   { ms: 15000, wat });
 
 let teller = 0;
-async function nieuwLid() {
+async function nieuwLid(metBewijs = false) {
   const u = 'kyc' + Date.now() + (++teller) + '@voorbeeld.test';
   const r = await post('/api/auth/register', { name: 'KYC Lid ' + teller, email: u,
     password: 'geheim123', geboortedatum: '1990-03-03', pasApp: 'rtg' });
   assert.ok(r.data && r.data.token, 'het proeflid moet bestaan');
+  if (metBewijs) {
+    for (const pad of ['/api/verify/upload', '/api/verify/selfie']) {
+      assert.equal((await post(pad, { image: PNG }, r.data.token)).status, 200);
+    }
+  }
   return r.data.state.user.id;
 }
 
@@ -104,8 +112,10 @@ test.before(async () => {
      toets dat zonder mopperen deed, was zelf het bewijs dat de deur openstond. */
   office = await kantoorAlsPersoon(BASE, 'KANTOOR-KYCSPOOR');
   assert.ok(office, 'een kantoorsessie op naam moet te krijgen zijn');
+  accountDb = new DatabaseSync(path.join(TMP, 'rtg.db'), { readOnly: true });
 });
 test.after(() => {
+  if (accountDb) accountDb.close();
   if (child) try { child.kill('SIGKILL'); } catch (e) {}
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
 });
@@ -123,17 +133,52 @@ test('een GOEDKEURING komt in het inzagejournaal, ook bij een lege wachtrij', as
   assert.equal(na[0].bron, 'backoffice/verificaties');
 });
 
+test('een ongeldig documentveld verandert niets en laat geen auditspoor achter', async () => {
+  const id = await nieuwLid();
+  const voor = inzage().length;
+  const r = await post('/api/office/verify', { userId: id, decision: 'approve', geboortedatum: 'not-a-date' }, office);
+  assert.equal(r.status, 400);
+  assert.equal(inzage().length, voor, 'validatie hoort voor het auditspoor te gebeuren');
+  const opnieuw = await post('/api/office/verify', { userId: id, decision: 'approve' }, office);
+  assert.equal(opnieuw.status, 200, 'een afgewezen invoer mag het latere geldige besluit niet blokkeren');
+});
+
 test('een AFWIJZING ook, en die zegt erbij dat het bewijs is gewist', async () => {
   /* Juist de afwijzing wist de paspoortscan en de selfie uit de kluis. Zonder
      regel is achteraf niet te zien wie dat heeft gedaan. */
-  const id = await nieuwLid();
+  const id = await nieuwLid(true);
+  const scan = accountRij(id).id_doc;
+  assert.ok(scan, 'een echte upload heeft een bewaarde verwijzing');
+  const uploads = path.join(TMP, 'uploads');
+  assert.equal(fs.readdirSync(uploads).filter(n => n.startsWith(id + '-')).length, 2);
   const voor = inzage().length;
   const r = await post('/api/office/verify', { userId: id, decision: 'reject' }, office);
   assert.equal(r.status, 200);
+  assert.equal(accountRij(id).verified, 'rejected');
+  assert.equal(accountRij(id).id_doc, null, 'de gewiste scan blijft niet als verwijzing in de kluis staan');
+  assert.equal(fs.readdirSync(uploads).filter(n => n.startsWith(id + '-')).length, 0);
   const na = await wachtOpRegel(voor, 'de journaalregel van de afwijzing');
   assert.equal(na.length, voor + 1);
   assert.match(na[0].waarom, /afgewezen/);
   assert.match(na[0].waarom, /gewist/, 'wat er met het bewijs gebeurde hoort in de reden te staan');
+});
+
+test('onmogelijke of toekomstige documentdatums wijzigen account noch auditspoor', async () => {
+  const id = await nieuwLid();
+  const voor = accountRij(id);
+  const logVoor = inzage().length;
+  const jaar = new Date().getUTCFullYear();
+  const overmorgen = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+  for (const geboortedatum of ['2025-02-29', '2026-02-31', '1990-04-31', '1990-03-03rommel', overmorgen, (jaar + 1) + '-01-01']) {
+    const r = await post('/api/office/verify', { userId: id, decision: 'approve', geboortedatum }, office);
+    assert.equal(r.status, 400, geboortedatum + ' moet voor het besluit worden geweigerd');
+    assert.deepEqual(accountRij(id), voor, 'ook de versleutelde dossierkolom blijft ongewijzigd');
+    assert.equal(inzage().length, logVoor, 'geen besluitregel voor ongeldige invoer');
+  }
+  const geldig = await post('/api/office/verify', { userId: id, decision: 'approve', geboortedatum: '2000-02-29' }, office);
+  assert.equal(geldig.status, 200, 'een echte schrikkeldag blijft geldig');
+  assert.equal(accountRij(id).verified, 'verified');
+  await wachtOpRegel(logVoor, 'de journaalregel van de geldige schrikkeldag');
 });
 
 test('de regel hangt aan de hashketen en draagt geen echte naam', async () => {

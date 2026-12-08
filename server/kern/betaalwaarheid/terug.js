@@ -3,6 +3,7 @@
    CONTROLE_NODIG, met opzet: daarna gaat er niets meer terug, ook geen tweede
    ticket, tot een mens keek en afrondde (./controle.js). */
 'use strict';
+const voerTerugbetaling = require('./terug-uitvoering');
 
 module.exports = function teruglaag(ctx) {
   const { d, doos, save, nuIso, gebeurtenis, naar, STATUS, definitiefBetaald,
@@ -86,7 +87,7 @@ module.exports = function teruglaag(ctx) {
     let op = opdrachten(r).find(x => x.idemSleutel === sleutel);
     if (op && op.centen !== centen) throw new Error('Deze terugbetaalsleutel hoort al bij een andere opdracht.');
     if (op && op.status === 'BEVESTIGD') return publiek(r);
-    if (op && !ACTIEF.has(op.status))
+    if (op && (!ACTIEF.has(op.status) || op.escalatie))
       throw new Error('Deze terugbetaling wacht op menselijke controle en mag niet automatisch opnieuw worden aangeboden.');
     const andereActief = opdrachten(r).find(x => ACTIEF.has(x.status) && x !== op);
     if (andereActief) throw new Error('Er loopt al een terugbetaling voor deze betaling. Wacht op de providerbevestiging.');
@@ -107,39 +108,8 @@ module.exports = function teruglaag(ctx) {
     }
     const bezig = lopend.get(op.id);
     if (bezig) return bezig;
-    const werk = (async () => {
-      op.pogingen += 1; op.bijgewerktAt = nuIso(); save();
-      let p;
-      try {
-        p = await betaal.maakTerugbetaling({ aanbieder: r.provider,
-          providerId: r.providerPaymentId || r.providerId, bedrag: centen, valuta: r.valuta,
-          referentie: r.id, idempotentieSleutel: sleutel, omschrijving: invoer.reden });
-      } catch (e) {
-        op.laatsteFout = String(e && e.message || e).slice(0, 180); op.bijgewerktAt = nuIso();
-        gebeurtenis(r, 'TERUGBETALING_PROVIDER_FOUT', { opdrachtId: op.id, poging: op.pogingen, fout: op.laatsteFout });
-        save(); throw e;
-      }
-      op.providerRefundId = p.id || op.providerRefundId || null;
-      op.providerStatus = p.status || 'wacht'; op.status = 'BIJ_PROVIDER'; op.bijgewerktAt = nuIso();
-      if (Number.isFinite(p.bedrag) && Math.round(p.bedrag) !== centen)
-        zetControle(r, { opdrachtId: op.id, providerRefundId: p.id, centen: p.bedrag,
-          valuta: p.valuta, aanbieder: r.provider }, 'terugbetaalbedrag-wijkt-af');
-      else if (p.valuta && String(p.valuta).toLowerCase() !== r.valuta)
-        zetControle(r, { opdrachtId: op.id, providerRefundId: p.id, centen,
-          valuta: p.valuta, aanbieder: r.provider }, 'terugbetaalvaluta-wijkt-af');
-      else if (['refunded', 'succeeded'].includes(String(p.status || '').toLowerCase()))
-        boek(r, { opdrachtId: op.id, providerRefundId: p.id, centen, valuta: r.valuta, aanbieder: r.provider });
-      else if (['failed', 'canceled', 'cancelled'].includes(String(p.status || '').toLowerCase()))
-        zetControle(r, { opdrachtId: op.id, providerRefundId: p.id, centen, valuta: r.valuta,
-          aanbieder: r.provider }, 'terugbetaling-mislukt');
-      else {
-        r.laatsteTerugbetaling = { providerRefundId: p.id || null, centen, status: p.status || 'wacht', at: nuIso() };
-        gebeurtenis(r, 'TERUGBETALING_BIJ_PROVIDER', { bron: r.provider, opdrachtId: op.id,
-          providerRefundId: p.id || null, centen, providerStatus: p.status || null });
-        save();
-      }
-      return publiek(r);
-    })();
+    const werk = voerTerugbetaling({ r, op, centen, sleutel, invoer, betaal, nuIso,
+      save, gebeurtenis, zetControle, boek, publiek });
     lopend.set(op.id, werk);
     try { return await werk; } finally { lopend.delete(op.id); }
   }

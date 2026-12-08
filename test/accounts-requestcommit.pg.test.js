@@ -67,6 +67,13 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
       if (tussendoor) await tussendoor({ id: Number(req.body.id) });
       res.json({ ok: true });
     });
+    app.post('/verificatie', (req, res) => {
+      const id = Number(req.body.id);
+      accounts.wijzigVerificatie(id, { status: req.body.status, docFilename: req.body.docFilename,
+        memberState: req.body.memberState });
+      db.data.kycBesluit = { id, status: req.body.status }; context.noteerSave();
+      res.json({ ok: true });
+    });
     const srv = await new Promise((ja, nee) => { const s = app.listen(0, '127.0.0.1', () => ja(s)); s.on('error', nee); });
     const basis = `http://127.0.0.1:${srv.address().port}`;
     const post = (p, body) => fetch(basis + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -129,6 +136,67 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
         const kvNa = (await store.pool.query("SELECT val FROM kv WHERE key = 'bewijs'")).rows[0].val;
         assert.equal(kvNa, kvVoor, 'ook de collectie van dit verzoek landde niet');
         assert.equal(transactie.bezet(), false);
+      });
+
+      await t.test('5. KYC-status, scan en dossier committen samen met de besluitcollectie', async () => {
+        // De vorige crash sloot de schrijfpoort. Herlees de echte database
+        // voordat een volgend besluit wordt geprobeerd; geen test-reset.
+        await accounts.startPostgres();
+        await grens.herstelNu();
+        const reg = await post('/registreer', { email: 'kyc@proef.test' });
+        assert.equal(reg.status, 200);
+        const { id } = await reg.json();
+        const md = { geboren: '2000-02-29', geborenBron: 'paspoort', selfie: 'selfie.png' };
+        const r = await post('/verificatie', { id, status: 'verified', docFilename: 'scan.png', memberState: md });
+        assert.equal(r.status, 200);
+        const pg = await pgRij(id), cache = lokaal(id);
+        assert.equal(pg.verified, 'verified'); assert.equal(pg.id_doc, 'scan.png');
+        assert.equal(cache.verified, pg.verified); assert.equal(cache.id_doc, pg.id_doc);
+        assert.equal(cache.member_state, pg.member_state);
+        assert.deepEqual(accounts.getMemberState(id), md);
+        assert.deepEqual(raw.kycBesluit, { id, status: 'verified' });
+        const kv = (await store.pool.query("SELECT val FROM kv WHERE key = 'kycBesluit'")).rows[0];
+        assert.ok(kv, 'het besluit is ook in PostgreSQL bewaard');
+        assert.equal(transactie.bezet(), false);
+      });
+
+      await t.test('6. crash na KYC-schrijfzinnen en voor COMMIT laat alles staan; retry kan afwijzen', async () => {
+        const id = raw.kycBesluit.id;
+        const voor = await pgRij(id);
+        const besluitVoor = structuredClone(raw.kycBesluit);
+        const kvVoor = (await store.pool.query("SELECT val FROM kv WHERE key = 'kycBesluit'")).rows[0].val;
+        let naSchrijfzinGedood = false;
+        mirror.commitAccountWijzigingen = async (client, wijzigingen) => {
+          await echteCommit(client, wijzigingen);
+          const geschreven = (await client.query('SELECT verified, id_doc FROM users WHERE id = $1', [id])).rows[0];
+          assert.equal(geschreven.verified, 'rejected', 'de echte PostgreSQL-schrijfzin heeft gedraaid');
+          assert.equal(geschreven.id_doc, null);
+          await client.query('SELECT pg_terminate_backend(pg_backend_pid())').catch(() => {});
+          naSchrijfzinGedood = true;
+          throw Object.assign(new Error('backend weg na KYC-schrijfzin'), { code: 'ECONNRESET' });
+        };
+        const md = { geboren: '2000-02-29', geborenBron: 'paspoort' };
+        const invoer = { id, status: 'rejected', docFilename: null, memberState: md };
+        try {
+          const r = await post('/verificatie', invoer);
+          assert.equal(r.status, 503);
+          assert.equal(naSchrijfzinGedood, true, 'de fout kwam na de echte KYC-schrijfzinnen');
+          const na = await pgRij(id), cache = lokaal(id);
+          for (const veld of ['verified', 'id_doc', 'member_state']) {
+            assert.equal(na[veld], voor[veld], 'PostgreSQL: ' + veld);
+            assert.equal(cache[veld], voor[veld], 'lokale cache: ' + veld);
+          }
+          assert.deepEqual(raw.kycBesluit, besluitVoor);
+          assert.equal((await store.pool.query("SELECT val FROM kv WHERE key = 'kycBesluit'")).rows[0].val, kvVoor);
+          assert.equal(transactie.bezet(), false);
+        } finally { mirror.commitAccountWijzigingen = echteCommit; }
+        await accounts.startPostgres();
+        await grens.herstelNu();
+        assert.equal((await post('/verificatie', invoer)).status, 200);
+        assert.equal((await pgRij(id)).verified, 'rejected');
+        assert.equal((await pgRij(id)).id_doc, null);
+        assert.equal(lokaal(id).id_doc, null);
+        assert.deepEqual(accounts.getMemberState(id), md);
       });
     } finally {
       mirror.commitAccountWijzigingen = echteCommit;

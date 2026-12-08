@@ -21,11 +21,20 @@ const { maakOntvanger } = require('../scripts/ankerontvanger');
 const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ankerketen-'));
 const SLEUTEL = 'proef-ankerpost-sleutel';
 let ontvanger, url;
-test.before(async () => {
+test.before(async (t) => {
   process.env.RTG_ANKERPOST_ONVEILIG = '1';   // http binnen de toets; productie eist https
   ontvanger = maakOntvanger({ map, sleutel: SLEUTEL });
   /* 127.0.0.2: de ankerpost weigert 127.0.0.1 en localhost als "deze machine zelf". */
-  await new Promise((ja, nee) => ontvanger.server.listen(0, '127.0.0.2', ja).on('error', nee));
+  try {
+    await new Promise((ja, nee) => ontvanger.server.listen(0, '127.0.0.2', ja).on('error', nee));
+  } catch (fout) {
+    if (fout && fout.code === 'EADDRNOTAVAIL') {
+      url = null;
+      t.skip('[infra:loopback-alias] 127.0.0.2 is in deze omgeving niet als loopback-alias beschikbaar');
+      return;
+    }
+    throw fout;
+  }
   url = 'http://127.0.0.2:' + ontvanger.server.address().port + '/';
 });
 test.after(() => { ontvanger.server.close(); fs.rmSync(map, { recursive: true, force: true }); });
@@ -39,7 +48,8 @@ function huis() {
 }
 const stil = { warn() {}, error() {} };
 
-test('de keten loopt rond, en een volledige herberekening wordt bij de volgende ronde betrapt', async () => {
+test('de keten loopt rond, en een volledige herberekening wordt bij de volgende ronde betrapt', async (t) => {
+  if (!url) return t.skip('[infra:loopback-alias] 127.0.0.2 is in deze omgeving niet als loopback-alias beschikbaar');
   wacht._wis();
   const h = huis();
   const r1 = await timer.eenRonde(h.post, stil);
@@ -63,7 +73,8 @@ test('de keten loopt rond, en een volledige herberekening wordt bij de volgende 
     'er ging GEEN nieuw blok weg over het vervalste journaal');
 });
 
-test('de ontvanger neemt geen teruggang, geen ongetekend blok en geen vreemde sleutel aan', () => {
+test('de ontvanger neemt geen teruggang, geen ongetekend blok en geen vreemde sleutel aan', (t) => {
+  if (!url) return t.skip('[infra:loopback-alias] 127.0.0.2 is in deze omgeving niet als loopback-alias beschikbaar');
   const o = maakOntvanger({ map: fs.mkdtempSync(path.join(map, 'los-')) });
   const h = huis();
   assert.equal(o.neemAan({ blok: h.dienst.blok() }).status, 200);

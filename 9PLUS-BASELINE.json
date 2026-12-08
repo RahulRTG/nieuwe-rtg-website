@@ -1,0 +1,45 @@
+{
+  "programma": "RTG 9+ investeerders- en partnergereedheid",
+  "datum": "2026-12-07",
+  "repository": "RahulRTG/nieuwe-rtg-website",
+  "commitBasis": "fdb376b90fe7b9e6ffe2f9579d9f532ee3a6e151",
+  "regel": "Geen gemiddelde score: ieder domein moet minimaal 9 zijn en PROVEN bewijs hebben.",
+  "status": "IN UITVOERING",
+  "domains": [
+    { "id": "productiebetrouwbaarheid", "score": 5, "status": "PARTIAL", "ownerRole": "Tech/Ops", "evidence": ["test/productie-failclosed.test.js", "scripts/docker/live.sh"], "nextGate": "productieachtige PostgreSQL/Redis-run, SLO-dashboard, restore en rollback" },
+    { "id": "geld-en-dataintegriteit", "score": 6, "status": "PARTIAL", "ownerRole": "Tech/Finance", "evidence": ["test/simulatie-terugbetaling.test.js", "server/kern/betaalwaarheid/terug.js"], "nextGate": "provider-timeout, verloren refund-ID, crash en ledger-reconciliatie" },
+    { "id": "security", "score": 6, "status": "PARTIAL", "ownerRole": "Security/Tech", "evidence": ["SECURITY.md", "test/productie-failclosed.test.js"], "nextGate": "externe pentest, secret scan, SAST/DAST en gesloten bevindingen" },
+    { "id": "privacy-en-compliance", "score": 4, "status": "UNPROVEN", "ownerRole": "Privacy/Legal", "evidence": ["DPIA.md"], "nextGate": "ondertekende DPIA, risicoanalyse, DPA-register en deletion/retention-bewijs" },
+    { "id": "commerciele-consistentie", "score": 4, "status": "UNPROVEN", "ownerRole": "Product/Finance", "evidence": ["PRIJZEN.md", "COMMERCIE.md"], "nextGate": "canonieke catalogus en gelijke runtime, checkout, contract, factuur en refund" },
+    { "id": "partneroperatie", "score": 3, "status": "UNPROVEN", "ownerRole": "Operations/Partnerships", "evidence": ["CONCIERGE.md", "KETENS.md"], "nextGate": "partnerportaal, supplier queue, SLA en geaccepteerde end-to-end pilot" },
+    { "id": "productkwaliteit", "score": 6, "status": "PARTIAL", "ownerRole": "Product/Tech", "evidence": ["test/", "README.md"], "nextGate": "browserflows op PostgreSQL, accessibility- en performancebewijs" },
+    { "id": "architectuur-en-onderhoud", "score": 6, "status": "PARTIAL", "ownerRole": "Tech Lead", "evidence": ["STANDAARD.md", "AGENTS.md"], "nextGate": "bron/generated/fixture-classificatie, ownership, dependency- en drift-checks" },
+    { "id": "test-en-release-integriteit", "score": 5, "status": "PARTIAL", "ownerRole": "Tech/Release", "evidence": ["package.json", "KETENS.md"], "nextGate": "volledige CI-run met PostgreSQL/Redis, exact commit-artifact en signed release" },
+    { "id": "investeerdersgereedheid", "score": 3, "status": "UNPROVEN", "ownerRole": "Founder/Finance/Legal", "evidence": ["WAARDERING-INVESTEERDERS-2026-12-07.md"], "nextGate": "IP chain of title, contracten, pilots, financieel model en data room" }
+  ],
+  "completedThisRun": [
+    "KYC-invoer wordt voor het auditspoor gevalideerd.",
+    "KYC-verificatiestatus en member_state hebben een expliciete gezamenlijke schrijfgrens.",
+    "Een providerrefund zonder refund-ID gaat niet opnieuw de rail op; menselijke reconciliatie is verplicht.",
+    "Gerichte KYC-, refund- en productiepoorttests: 46/46 groen.",
+    "Statische huispoort: 78/78 checks groen.",
+    "CI-ketencontract gelezen en groen.",
+    "Operationele runtimeproeven: 6/6 geselecteerde kernproeven groen; de bredere matrix houdt 79 V1-capabilities terecht nog op NOT_PROVEN.",
+    "Experience-register opnieuw afgeleid: 114 apps en 316 schermen; coverage-test groen.",
+    "Volledige testsuite uitgevoerd; formele SUITE.json bleef terecht uit omdat deze werkboom nog niet als kandidaat-commit is vastgelegd."
+  ],
+  "blockingRisks": [
+    { "id": "R-001", "severity": "P0", "area": "production", "description": "Volledige productieachtige PostgreSQL/Redis-regressie nog niet als groen bewijs beschikbaar; enkele suites zijn zonder DATABASE_URL gemarkeerd als infra-skip." },
+    { "id": "R-002", "severity": "P1", "area": "payments", "description": "Provider-timeout/crash vóór ontvangst van refund-ID moet nog fault-injection bewezen worden." },
+    { "id": "R-003", "severity": "P1", "area": "privacy", "description": "DPIA is nog voorbereiding; risico-eigenaren, rest-risico's en DPA-register ontbreken." },
+    { "id": "R-004", "severity": "P1", "area": "commercial", "description": "Prijs- en Business Lite-beloftes zijn nog niet volledig één-op-één met runtime en contracten." },
+    { "id": "R-005", "severity": "P1", "area": "operations", "description": "Partner- en externe supplier-operatie is nog niet end-to-end aantoonbaar." }
+  ],
+  "nextActions": [
+    "PostgreSQL en Redis als verplichte CI-services configureren.",
+    "Refund fault-injection test toevoegen voor verloren provider-ID en veilige reconciliatie.",
+    "Eén canonieke commerciële catalogusversie vaststellen.",
+    "DPIA-risicomatrix met eigenaar, kans, impact en rest-risico invullen.",
+    "Restore-, rollback- en eerste partnerpilot plannen."
+  ]
+}

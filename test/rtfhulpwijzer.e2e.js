@@ -11,10 +11,10 @@ const path = require('path');
 
 const pw = laadPlaywright();
 
-test('Hulpwijzer: Meike praat via de gedeelde coach-laag en de privacyregel staat er',
+test('Hulpwijzer: de modelvrije werkkaart en privacyregel staan zichtbaar bij de gedeelde coach',
   { skip: geenBrowser(pw) }, async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rtfhulpw-e2e-'));
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, ANTHROPIC_API_KEY: '' } });
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, ANTHROPIC_API_KEY: '', RTG_AI_UIT: '1' } });
   let browser;
   try {
     const g = await fetch(base + '/api/foundation/gezin/maak', {
@@ -40,13 +40,16 @@ test('Hulpwijzer: Meike praat via de gedeelde coach-laag en de privacyregel staa
     assert.ok(await page.evaluate(() => /Wat je hier typt wordt niet bewaard\./.test(document.body.textContent)),
       'de hulpwijzer belooft net als de andere chats dat er niets bewaard wordt');
 
-    /* een vraag stellen loopt via de gedeelde coach-laag, met Meike als wachttekst */
+    /* De vrije vraag levert een expliciete werkkaart, geen gegokt hulpadvies. */
+    const antwoord = page.waitForResponse(r => r.url().endsWith('/api/foundation/hulp/ai') && r.request().method() === 'POST');
     await page.evaluate(() => { document.querySelector('#vraag').value = 'Ik heb hulp nodig met eten.'; });
     await page.evaluate(() => { document.querySelector('#stuur').click(); });
-    await page.waitForFunction(() => {
-      const b = document.querySelectorAll('#chat .b.ai');
-      return b.length >= 2 && /Voedselbank/.test(b[b.length - 1].textContent);
-    }, null, { timeout: 10000 });
+    const respons = await antwoord; assert.equal(respons.status(), 200);
+    const d = await respons.json(); assert.equal(d.ai, false); assert.equal(d.handmatig, true);
+    assert.equal(d.persoonlijkAntwoord, false); assert.equal(d.bewaarAlsCoachbeurt, false);
+    assert.equal(d.werkkaart.capability, 'foundation.hulp.hulp');
+    await page.waitForFunction(tekst => [...document.querySelectorAll('#chat [data-ai-modus="handmatig"]')]
+      .some(el => el.textContent.includes(tekst)), d.text, { timeout: 10000 });
 
     /* veilig.html: praktisch, met een warme doorverwijzing in plaats van een chat */
     await page.goto(base + '/apps/foundation/veilig.html', { waitUntil: 'domcontentloaded' });

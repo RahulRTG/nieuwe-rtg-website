@@ -363,7 +363,7 @@ test('Leverancier-app: een betaalde bestelling komt bij Orders binnen en wordt d
   }
 });
 
-test('Leden-app: het conciergegesprek toont een bericht veilig (geen XSS)',
+for (const breedte of [390, 430, 699, 700, 999, 1440]) test('Leden-app: het conciergegesprek toont een bericht veilig (geen XSS), ' + breedte + 'px',
   { skip: geenBrowser(pw) }, async () => {
   const TMP = verseDataDir();
   const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
@@ -374,7 +374,7 @@ test('Leden-app: het conciergegesprek toont een bericht veilig (geen XSS)',
     assert.ok(reg.token, 'lid-registratie geeft een token');
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage({ viewport: { width: 430, height: 900 } });
+    const page = await browser.newPage({ viewport: { width: breedte, height: 900 } });
     const fouten = [];
     letOpFouten(page, fouten);
     // Deze test gaat over XSS-veiligheid in het conciergegesprek, niet over
@@ -466,7 +466,7 @@ test('Leden-app: het conciergegesprek toont een bericht veilig (geen XSS)',
     await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))); });
     const content = await page.locator('#content').boundingBox();
     const edge = await page.locator('.rtg-adaptive-bar').boundingBox();
-    assert.ok(content.y + content.height <= edge.y, 'the conversation scroll area ends above the Edge');
+    assert.ok(content.y + content.height <= edge.y, 'the conversation scroll area ends above the Edge: ' + JSON.stringify({ content, edge }));
     await page.click('#askBtn');
     await page.waitForSelector('#chat .bubble.user', { timeout: 10000 });
     /* Hier werd gewacht om een EVENTUELE onerror de tijd te geven -- wachten op

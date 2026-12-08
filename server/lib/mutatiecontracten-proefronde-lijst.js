@@ -2,7 +2,8 @@
    DE PROEFRONDE -- 140 bestaande verklaringen, drie bewijssterktes.
 
    De schoolwereld heeft haar eigen set en schoolcode-grens in proefronde-school;
-   de rijkswereld staat in proefronde-rijk. Hier blijven gezin en documenten.
+   de rijkswereld staat in proefronde-rijk. Hier blijven gezin, documenten en
+   leveranciers, inclusief de horeca-clubdeur uit de historische rijksronde.
    De drie centrale bouwers en hun bewijsteksten staan in proefronde-bouw.
    Een domeinscheiding verandert geen bewijssterkte of aftekening.
    ========================================================================== */
@@ -13,7 +14,7 @@ const { CONTRACTEN, gemerkt, metSleutel, tweedeHandeling } = require('./mutatiec
 // De schoolwereld houdt haar eigen set en dezelfde centrale bewijsbouwers.
 require('./mutatiecontracten-proefronde-school')({ gemerkt, metSleutel });
 
-/* ---- 1. overige routes ook ZONDER sleutel opgevangen (18) ---- */
+/* ---- 1. overige routes ook ZONDER sleutel opgevangen (19) ---- */
 gemerkt('POST /api/kantoorpakket/beheer', 'kantoorpakket.beheer');
 gemerkt('POST /api/kantoorpakket/deel', 'kantoorpakket.deel');
 gemerkt('POST /api/kantoorpakket/opmerking', 'kantoorpakket.opmerking');
@@ -29,6 +30,7 @@ gemerkt('POST /api/rtf/social/pin/nieuw', 'rtf.social.pin.nieuw');
 gemerkt('POST /api/rtf/social/pin/uit', 'rtf.social.pin.uit');
 gemerkt('POST /api/rtf/tiener/boek', 'rtf.tiener.boek');
 gemerkt('POST /api/supplier/agent/koppel', 'supplier.agent.koppel');
+gemerkt('POST /api/supplier/horeca/club/deur', 'supplier.horeca.club.deur');
 gemerkt('POST /api/supplier/kantoorpakket/beheer', 'supplier.kantoorpakket.beheer');
 gemerkt('POST /api/supplier/kantoorpakket/deel', 'supplier.kantoorpakket.deel');
 gemerkt('POST /api/supplier/kantoorpakket/opmerking', 'supplier.kantoorpakket.opmerking');
@@ -104,6 +106,6 @@ tweedeHandeling('POST /api/rtf/baby/moment-ai', 'rtf.baby.moment-ai');
 tweedeHandeling('POST /api/rtf/spel/sudoku-nieuw', 'rtf.spel.sudoku-nieuw');
 tweedeHandeling('POST /api/rtf/spel/team-nieuw', 'rtf.spel.team-nieuw');
 
-require('./mutatiecontracten-proefronde-rijk');
+require('./mutatiecontracten-proefronde-rijk')({ gemerkt, metSleutel });
 
 module.exports = CONTRACTEN;

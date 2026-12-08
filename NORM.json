@@ -2684,6 +2684,15 @@
       "van": 233,
       "vervalt": "2026-11-30",
       "meter": "keuringOmvang 233 -> 237",
+      "naar": 237,
+      "aflossingsbewijs": {
+        "datum": "2026-12-08",
+        "van": 347,
+        "naar": 343,
+        "bronVan": "keuringOmvang 349 -> 347",
+        "bronNaar": "huidige meter",
+        "bewijs": "De contractronde is op inhoudelijke grenzen herzien: school registreert zelfstandig 29 routes met schoolcode-grens, rijk zelfstandig 25 overheidsroutes zonder globale importbijwerking; de horeca-clubdeur staat bij de leveranciers in de samensteller. Bouw bewaart centraal de drie bewijssterktes en haalt niet-herhaalbaar-redenen uit de bestaande sleutelverklaringen; die sleutelmodule blijft de enige bron voor duplicaatbeleid, niet een tweede classificatie. Alle vier oorspronkelijke bestanden staan onder 9400 bytes. De behoudsproef vergelijkt alle velden van de 140 verklaringen met de uitgangscommit; 28 school/rijks/idempotentieproeven en 30 contractpoorttests slagen. Geen bewijssterkte, toegang, aftekening of runtimebeleid is gewijzigd. Numeriek worden uitsluitend de vier nog niet toegewezen verse punten 347 -> 343 gebruikt: schoolregistratie een, abonnementsbeeld en intake twee, opslagvrij contractbeeld een. De eerdere zeven punten 354 -> 347 worden niet opnieuw geteld. Dit sluit alleen de vierpuntsafspraak, niet de releasekwalificatie."
+      },
       "reden": "De mutatiecontractronde splitste vier bestanden op de 10 kB-grens: de contractlijst van de proefronde in bouw/lijst/rijk, en de sleutelverklaringen in eigen ronden. Dat is precies wat de grens vraagt, en het gevolg is dat de delen VLAK ERONDER landen -- deze meter telt die band. Ze verder knippen zou de uitleg losmaken van de lijst die hij verklaart, en dat is de kwaal erger dan de kwaal. Vervalt eind november: dan hoort er een ronde te zijn geweest die de contractbestanden op inhoudelijke naden herschikt in plaats van op bytes."
     },
     {

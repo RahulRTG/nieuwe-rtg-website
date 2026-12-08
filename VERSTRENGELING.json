@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-08T07:52:39.310Z",
-    "commit": "2cadee774",
+    "op": "2026-12-08T08:12:27.585Z",
+    "commit": "e76462b07",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 0,
     "instrument": "scripts/verstrengeling.js",
     "node": "v24.18.0"
   },
@@ -15,7 +15,7 @@
   "primitiefVanaf": 3,
   "knopen": 1152,
   "randen": 2693,
-  "randenBinnenKnoop": 4486,
+  "randenBinnenKnoop": 4488,
   "randenBuitenBereik": 22,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 836,
@@ -46501,16 +46501,6 @@
     },
     {
       "van": "domein:overheid",
-      "naar": "domein:ogen",
-      "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:ogen wordt door 3 knopen gebruikt (drempel 3)",
-      "gewicht": 2,
-      "omhoog": false,
-      "lek": false,
-      "wederkerig": false
-    },
-    {
-      "van": "domein:overheid",
       "naar": "motor:lib",
       "soort": "LAAGRAND",
       "grond": "domein gebruikt de laag eronder (motor)",
@@ -46525,6 +46515,16 @@
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:rahul wordt door 46 knopen gebruikt (drempel 3)",
       "gewicht": 3,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:overheid",
+      "naar": "domein:ogen",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:ogen wordt door 3 knopen gebruikt (drempel 3)",
+      "gewicht": 2,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -63941,6 +63941,16 @@
     },
     {
       "van": "motor:translate",
+      "naar": "motor:talen",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "motor:talen wordt door 7 knopen gebruikt (drempel 3)",
+      "gewicht": 2,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "motor:translate",
       "naar": "motor:lib",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "motor:lib wordt door 259 knopen gebruikt (drempel 3)",
@@ -63956,16 +63966,6 @@
       "grond": "verklaard: de motor keurt zijn eigen werk niet: translate/uitslag.js vraagt kern/taalkeuring.js of een modelantwoord een vertaling mag heten, en alleen een GOED gekeurde regel wordt permanent",
       "gewicht": 1,
       "omhoog": true,
-      "lek": false,
-      "wederkerig": false
-    },
-    {
-      "van": "motor:translate",
-      "naar": "motor:talen",
-      "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:talen wordt door 7 knopen gebruikt (drempel 3)",
-      "gewicht": 1,
-      "omhoog": false,
       "lek": false,
       "wederkerig": false
     },

@@ -1820,6 +1820,12 @@
       "url": "/apps/lifestyle.html"
     },
     {
+      "label": "Statusoverzicht zonder AI",
+      "app": "Privekantoor",
+      "wereld": "LivingOS",
+      "url": "/apps/lifestyle.html"
+    },
+    {
       "label": "Terug",
       "app": "Privekantoor",
       "wereld": "LivingOS",
@@ -2277,6 +2283,12 @@
     },
     {
       "label": "Vraag voorstel",
+      "app": "RTDocs",
+      "wereld": "WorkOS",
+      "url": "/apps/office.html"
+    },
+    {
+      "label": "Zonder AI",
       "app": "RTDocs",
       "wereld": "WorkOS",
       "url": "/apps/office.html"

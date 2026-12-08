@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lijstdelen-'));
 let srv, base, office;
@@ -38,9 +38,11 @@ function api(pad, body, token) {
 let seq = 0;
 async function lid(naam) {
   const u = (Date.now() + (++seq)).toString().slice(-8);
-  const reg = await api('/api/auth/register', { name: naam, email: 'ld' + u + '@x.nl', phone: '06' + u,
-    password: 'geheim123', geboortedatum: '1990-04-04', geslacht: 'x', tier: 'rtg', pasApp: 'rtg' });
+  const email = 'ld' + u + '@x.nl';
+  const reg = await api('/api/auth/register', { name: naam, email, phone: '06' + u,
+    password: 'geheim123', geboortedatum: '1990-04-04', geslacht: 'x' });
   assert.ok(reg.body.token, naam + ' is aangemeld');
+  maakBetaaldRtgTestaccount(TMP, email); // Delen, vriendschap en kaartjes worden afzonderlijk beproefd.
   const st = await api('/api/state', {}, reg.body.token);
   return { token: reg.body.token, codenaam: st.body.state.user.codename };
 }
@@ -111,6 +113,7 @@ test('2. de ander leest de lijst -- en lost hem op met ZIJN eigen sessie', async
   const bij = await api('/api/mediaos/lijst', { id: lijstId }, vriend.token);
   assert.equal(bij.status, 200, 'hij kan hem openen');
   assert.equal(bij.body.ikEigenaar, false);
+  assert.ok(!('gedeeldMet' in bij.body.lijst), 'de ontvanger leest niet met wie de eigenaar verder deelt');
   assert.equal(bij.body.stukken.length, 1, 'de muziek ziet hij');
   assert.equal(bij.body.stukken[0].id, 'track:' + uitgaveId);
 
@@ -121,6 +124,7 @@ test('2. de ander leest de lijst -- en lost hem op met ZIJN eigen sessie', async
   assert.equal(bij.body.verdwenen[0].id, 'live:' + kanaalId);
 
   const eigen = await api('/api/mediaos/lijst', { id: lijstId }, eigenaar.token);
+  assert.deepEqual(eigen.body.lijst.gedeeldMet, [vriend.codenaam], 'de eigenaar behoudt zijn deeloverzicht');
   assert.equal(eigen.body.stukken.length, 2, 'terwijl de eigenaar ze allebei ziet');
   assert.deepEqual(eigen.body.verdwenen, [], 'en bij hem is er niets verdwenen');
 });

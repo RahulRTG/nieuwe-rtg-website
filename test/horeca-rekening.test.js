@@ -99,6 +99,16 @@ test('splitsen per product: elke regel hoort bij precies een deel', async () => 
   assert.equal(uit.delen[0].totalen.netto + uit.delen[1].totalen.netto, r.totalen.netto);
 });
 
+test('ongeldig splitsdeel wordt via de echte deur geweigerd zonder de rekening te wijzigen', async () => {
+  const r = await rekening('Tafel splitsweigering', [{ naam: 'Menu', prijs: 10 }]);
+  const voor = (await H('/api/supplier/horeca/rekening', { rekeningId: r.id })).body.rekening;
+  const uit = await H('/api/supplier/horeca/rekening/splits', { rekeningId: r.id, delen: [null, [r.regels[0].id]] });
+  assert.equal(uit.status, 400);
+  assert.match(uit.body.error, /niet-lege lijst/);
+  const na = (await H('/api/supplier/horeca/rekening', { rekeningId: r.id })).body.rekening;
+  assert.deepEqual(na, voor);
+});
+
 test('een percentagekorting overleeft het splitsen, tot op de cent', async () => {
   const r0 = (await H('/api/supplier/horeca/rekening/open', { kanaal: 'tafel', tafel: 'Tafel 7' })).body.rekening;
   await H('/api/supplier/horeca/rekening/regel', { rekeningId: r0.id, naam: 'Menu', prijs: 33.33, aantal: 3 });
@@ -110,6 +120,12 @@ test('een percentagekorting overleeft het splitsen, tot op de cent', async () =>
   const uit = (await H('/api/supplier/horeca/rekening/splits', { rekeningId: r.id, perPersoon: 3 })).body;
   assert.equal(uit.delen.reduce((t, d) => t + d.totalen.netto, 0), r.totalen.netto,
     'de korting verdampt niet en wordt niet dubbel gegeven');
+  for (const deel of uit.delen) {
+    const terug = (await H('/api/supplier/horeca/rekening', { rekeningId: deel.id })).body.rekening;
+    assert.equal(terug.regels[0].bron, 'horecarekening:' + r.id);
+    assert.equal(terug.regels[0].verdeling.nettoVoor, r.totalen.netto);
+    assert.equal(terug.regels[0].verdeling.delen, 3);
+  }
 });
 
 test('samenvoegen telt op, en schuiven kan niet meer als er is betaald', async () => {

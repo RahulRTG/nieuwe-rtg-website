@@ -251,20 +251,61 @@ const codeStaat = soort => ({
   bronnen: [], projecten: [], activiteiten: [], uitleen: [], partners: [], codelevenscycli: [], audit: []
 });
 
-test('office-autorisatie wordt na wachten opnieuw uit transactionele zetels afgeleid', async () => {
-  const h = foundationHarness(codeStaat('vrijwilliger'));
+test('office-autorisatie wordt na wachten opnieuw uit transactionele zetels afgeleid', async t => {
+ for (const soort of ['vrijwilliger', 'deelnemer']) {
+  for (const handeling of ['codeVoor', 'codeIntrekken', 'codeRoteren']) await t.test(soort + ': ' + handeling, async () => {
+  const staat = codeStaat(soort);
+  const rij = (soort === 'vrijwilliger' ? staat.vrijwilligers : staat.casussen)[0];
+  if (handeling !== 'codeVoor') rij.persoonscode_id = 'bestaande-code';
+  const h = foundationHarness(staat);
   h.blokkeerEerste();
-  const portaal = require('../server/kern/rtfos/vrijwilligerportaal')(h.ctx);
-  const bezig = portaal.codeVoor({ key: 'werker-1' }, 'v-1', {});
+  const portaal = require('../server/kern/rtfos/' + soort + 'portaal')(h.ctx, {});
+  const bezig = portaal[handeling]({ key: 'werker-1' }, rij.id, handeling === 'codeIntrekken' ? 'stop' : {});
   await h.begonnen;
   /* De zetel verdwijnt terwijl de aanvraag op het transactieslot wacht. */
   h.db.data.rtfos.zetels = [];
   /* De echte store/tx-stand ziet dezelfde intrekking door een andere schrijver. */
   h.store().zetels.splice(0);
+  const voor = JSON.stringify(h.store());
   h.laatEersteLos();
   const antwoord = await bezig;
   assert.equal(antwoord.status, 403);
   assert.equal(h.store().codelevenscycli.length, 0, 'oude precheck gaf na zetelintrekking toch een code uit');
+  assert.equal(JSON.stringify(h.store()), voor, 'een geweigerde handeling veranderde binding of audit');
+  });
+ }
+});
+
+test('beide persoonsportalen houden code, dossierbinding en audit in dezelfde commit', async t => {
+ for (const soort of ['vrijwilliger', 'deelnemer']) await t.test(soort, async () => {
+  const h = foundationHarness(codeStaat(soort));
+  const id = soort === 'vrijwilliger' ? 'v-1' : 'c-1';
+  const portaal = require('../server/kern/rtfos/' + soort + 'portaal')(h.ctx, {});
+  const rij = () => (soort === 'vrijwilliger' ? h.store().vrijwilligers : h.store().casussen)[0];
+  let huidig;
+  for (const handeling of ['codeVoor', 'codeRoteren', 'codeIntrekken']) {
+    const b = handeling === 'codeIntrekken' ? 'verloren' : { geldigDagen: 2, maxGebruik: 4 };
+    const voor = JSON.stringify(h.store());
+    h.faalVolgende();
+    await assert.rejects(portaal[handeling]({ key: 'werker-1' }, id, b), /uitgelokte commitfout/);
+    assert.equal(JSON.stringify(h.store()), voor, handeling + ' publiceerde ondanks opslagfalen');
+    const goed = await portaal[handeling]({ key: 'werker-1' }, id, b);
+    assert.equal(goed.ok, true);
+    assert.equal(goed.toegang.issuer, 'werker-1');
+    if (handeling !== 'codeIntrekken') {
+      assert.equal(rij().persoonscode_id, goed.toegang.id);
+      assert.equal(goed.toegang.max_gebruik, 4);
+      assert.match(goed.code, soort === 'vrijwilliger' ? /^RTFV/ : /^RTFD/);
+      assert.ok(goed.toegang.scope.every(s => s.startsWith(soort + ':')));
+      const code = h.store().codelevenscycli.find(c => c.id === goed.toegang.id);
+      assert.deepEqual(code.onderwerp, { soort, id });
+      if (huidig) assert.ok(h.store().codelevenscycli.find(c => c.id === huidig).ingetrokken_at);
+      huidig = goed.toegang.id;
+    } else assert.ok(goed.toegang.ingetrokken_at);
+  }
+  assert.equal(h.store().audit.length, 3, 'elke geslaagde handeling heeft precies een auditregel');
+  assert.ok(h.store().audit.every(a => a.wie === 'werker-1'));
+ });
 });
 
 test('gelijktijdig uitgeven en intrekken serialiseert; de uitgegeven code eindigt dicht', async () => {

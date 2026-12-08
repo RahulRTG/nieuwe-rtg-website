@@ -26,7 +26,7 @@
    ========================================================================== */
 /* LET OP -- deze toets vraagt de database VOOR ZICHZELF (zie leden-gids-pg). */
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -34,7 +34,7 @@ const path = require('path');
 const { startServer, stop } = require('./helper');
 
 const HEEFT_PG = !!(process.env.DATABASE_URL || process.env.PG_URL);
-const OVERSLAAN = vereist('pg', !!HEEFT_PG, 'geen DATABASE_URL: de snapshot-rem bestaat alleen in de Postgres-stand');
+verplicht('pg', !!HEEFT_PG, 'geen DATABASE_URL: de snapshot-rem bestaat alleen in de Postgres-stand');
 
 function api(base, pad, body, token) {
   const h = { 'Content-Type': 'application/json' };
@@ -45,7 +45,7 @@ function api(base, pad, body, token) {
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 
 test('de lokale snapshot wordt binnen het venster hoogstens een keer geschreven',
-  { skip: OVERSLAAN }, async () => {
+  async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-pgsnap-'));
   const SNAP = path.join(TMP, 'db.json');
   /* Het venster staat ruim (twee minuten): binnen deze toets hoort er dus

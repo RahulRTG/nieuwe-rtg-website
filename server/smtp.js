@@ -101,41 +101,7 @@ function bouwBericht(cfg, bericht) {
 
 /* Leest SMTP-antwoorden uit een socket. Groepeert meerregelige antwoorden
    ("250-...\r\n250 ...") tot één { code, tekst }. */
-function maakLezer(socket) {
-  let buf = '';
-  let huidig = [];
-  const klaar = [];        // afgeronde antwoorden die nog niet zijn opgehaald
-  const wachters = [];     // { resolve, reject } die op een antwoord wachten
-  let stuk = null;         // fout/afsluiting: verdere lezers krijgen dit
-
-  const lever = resp => { if (wachters.length) wachters.shift().resolve(resp); else klaar.push(resp); };
-  const breek = err => { stuk = err; while (wachters.length) wachters.shift().reject(err); };
-
-  socket.on('data', chunk => {
-    buf += chunk.toString('utf8');
-    let i;
-    while ((i = buf.indexOf(CRLF)) >= 0) {
-      const lijn = buf.slice(0, i); buf = buf.slice(i + 2);
-      huidig.push(lijn);
-      if (/^\d{3}-/.test(lijn)) continue;             // continuatie
-      if (/^\d{3}( |$)/.test(lijn)) {
-        const code = parseInt(lijn.slice(0, 3), 10);
-        const tekst = huidig.map(l => l.slice(4)).join('\n');
-        huidig = []; lever({ code, tekst });
-      }
-    }
-  });
-  socket.on('error', breek);
-  socket.on('close', () => breek(new Error('SMTP: verbinding gesloten')));
-
-  return {
-    lees() {
-      if (klaar.length) return Promise.resolve(klaar.shift());
-      if (stuk) return Promise.reject(stuk);
-      return new Promise((resolve, reject) => wachters.push({ resolve, reject }));
-    }
-  };
-}
+const maakLezer = require('./smtp-antwoord');
 
 async function verwacht(lezer, codes, wat) {
   const resp = await lezer.lees();

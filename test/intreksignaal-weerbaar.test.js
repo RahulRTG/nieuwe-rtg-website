@@ -75,6 +75,17 @@ async function totDat(fn) {
   return fn();
 }
 
+test('een later ontvangen kortere intrekking verkort de lokale blokkade niet', t => {
+  let nu = Date.now();
+  t.mock.method(Date, 'now', () => nu);
+  signaal.meldSessie(SID, nu + 120000);
+  signaal.meldSessie(SID, nu + 60000);
+  nu += 90000;
+  assert.equal(signaal.sessieIngetrokken(SID), true);
+  nu += 40000;
+  assert.equal(signaal.sessieIngetrokken(SID), false);
+});
+
 test('1. vergiftigde of verlopen busberichten trekken niets in', () => {
   const bus = redisBus();
   assert.equal(signaal.koppelBus({ soort: 'lokaal', publish() {}, subscribe(k, fn) { bus.luisteraar = fn; } }), true);

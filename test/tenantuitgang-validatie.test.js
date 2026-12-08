@@ -10,6 +10,26 @@ function huis() {
   return { db, uitgang, basis: uitgang.exporteer('WA').uitvoer, saves: () => saves };
 }
 function som(h, u) { u.catalogus = h.uitgang.catalogus(u.inhoud); u.checksum = h.uitgang.som(u.catalogus); return u; }
+test('tenant-checksum en fiscale zegel delen exact hun bestaande serialisatie', () => {
+  const canoniek = require('../server/lib/canonieke-json');
+  const fiscaal = require('../server/kern/fiscaal/gateway/zegel');
+  const h = huis();
+  assert.equal(h.uitgang.canoniek, canoniek);
+  assert.equal(fiscaal.canoniek, canoniek);
+  const invoer = { z: [{ b: 2, a: undefined }, null, 'é'], a: { y: false, x: 0 } };
+  const verwacht = '{"a":{"x":0,"y":false},"z":[{"a":null,"b":2},null,"é"]}';
+  const voor = structuredClone(invoer);
+  assert.equal(canoniek(invoer), verwacht);
+  assert.equal(canoniek({ a: { x: 0, y: false }, z: [{ a: undefined, b: 2 }, null, 'é'] }), verwacht);
+  assert.deepEqual(invoer, voor, 'serialisatie verandert de invoer niet');
+  assert.equal(canoniek(undefined), 'null');
+  assert.equal(canoniek([undefined]), '[null]');
+  assert.equal(canoniek([, 1]), '[,1]', 'bestaand sparse-arrayformaat niet stil veranderen');
+  assert.notEqual(canoniek([1, 2]), canoniek([2, 1]), 'arrayvolgorde blijft betekenis dragen');
+  const hash = require('node:crypto').createHash('sha256').update(verwacht).digest('hex');
+  assert.equal(h.uitgang.som(invoer), hash, 'bestaande checksums blijven geldig');
+  assert.throws(() => canoniek(1n), TypeError, 'niet-JSON-getallen niet stil omzetten');
+});
 function weiger(h, u) {
   const voor = kloon(h.db.data), saves = h.saves();
   assert.equal(h.uitgang.controleer(u).ok, false);

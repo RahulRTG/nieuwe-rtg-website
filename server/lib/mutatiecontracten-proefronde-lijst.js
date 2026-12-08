@@ -1,24 +1,20 @@
 /* ============================================================================
-   DE LIJST BIJ ./mutatiecontracten-proefronde.js -- 116 routes, drie groepen.
+   DE PROEFRONDE -- 140 bestaande verklaringen, drie bewijssterktes.
 
-   Alleen de opsomming; de drie bouwers, hun bewijsteksten en het verschil in
-   bewijskracht staan in dat bestand. Ze staan uit elkaar omdat de uitleg anders
-   ondersneeuwt onder honderdzestien regels -- en omdat scripts/check.js een
-   bestand van veertien kilobyte terecht te groot vindt.
+   De schoolwereld heeft haar eigen set en schoolcode-grens in proefronde-school;
+   de rijkswereld staat in proefronde-rijk. Hier blijven gezin, documenten en
+   leveranciers, inclusief de horeca-clubdeur uit de historische rijksronde.
+   De drie centrale bouwers en hun bewijsteksten staan in proefronde-bouw.
+   Een domeinscheiding verandert geen bewijssterkte of aftekening.
    ========================================================================== */
 'use strict';
 
 const { CONTRACTEN, gemerkt, metSleutel, tweedeHandeling } = require('./mutatiecontracten-proefronde-bouw');
 
-/* ---- 1. ook ZONDER sleutel opgevangen (26) ---- */
-gemerkt('POST /api/foundation/school/bijdrage/maak', 'foundation.school.bijdrage.maak');
-gemerkt('POST /api/foundation/school/directie/mededeling', 'foundation.school.directie.mededeling');
-gemerkt('POST /api/foundation/school/excursie/maak', 'foundation.school.excursie.maak');
-gemerkt('POST /api/foundation/school/huiswerk/maak', 'foundation.school.huiswerk.maak');
-gemerkt('POST /api/foundation/school/les/geheugen', 'foundation.school.les.geheugen');
-gemerkt('POST /api/foundation/school/mededeling', 'foundation.school.mededeling');
-gemerkt('POST /api/foundation/school/nieuwsbrief', 'foundation.school.nieuwsbrief');
-gemerkt('POST /api/foundation/school/telefoonboom/maak', 'foundation.school.telefoonboom.maak');
+// De schoolwereld houdt haar eigen set en dezelfde centrale bewijsbouwers.
+require('./mutatiecontracten-proefronde-school')({ gemerkt, metSleutel });
+
+/* ---- 1. overige routes ook ZONDER sleutel opgevangen (19) ---- */
 gemerkt('POST /api/kantoorpakket/beheer', 'kantoorpakket.beheer');
 gemerkt('POST /api/kantoorpakket/deel', 'kantoorpakket.deel');
 gemerkt('POST /api/kantoorpakket/opmerking', 'kantoorpakket.opmerking');
@@ -34,32 +30,12 @@ gemerkt('POST /api/rtf/social/pin/nieuw', 'rtf.social.pin.nieuw');
 gemerkt('POST /api/rtf/social/pin/uit', 'rtf.social.pin.uit');
 gemerkt('POST /api/rtf/tiener/boek', 'rtf.tiener.boek');
 gemerkt('POST /api/supplier/agent/koppel', 'supplier.agent.koppel');
+gemerkt('POST /api/supplier/horeca/club/deur', 'supplier.horeca.club.deur');
 gemerkt('POST /api/supplier/kantoorpakket/beheer', 'supplier.kantoorpakket.beheer');
 gemerkt('POST /api/supplier/kantoorpakket/deel', 'supplier.kantoorpakket.deel');
 gemerkt('POST /api/supplier/kantoorpakket/opmerking', 'supplier.kantoorpakket.opmerking');
 
-/* ---- 2. alleen MET sleutel gemeten (85) ---- */
-metSleutel('POST /api/foundation/school/aandacht', 'foundation.school.aandacht');
-metSleutel('POST /api/foundation/school/aanwezigheid/klas', 'foundation.school.aanwezigheid.klas');
-metSleutel('POST /api/foundation/school/belasting/klas', 'foundation.school.belasting.klas');
-metSleutel('POST /api/foundation/school/bijdrage/overzicht', 'foundation.school.bijdrage.overzicht');
-metSleutel('POST /api/foundation/school/denkfout/klas', 'foundation.school.denkfout.klas');
-metSleutel('POST /api/foundation/school/excursie/lijst', 'foundation.school.excursie.lijst');
-metSleutel('POST /api/foundation/school/hr/vervanging', 'foundation.school.hr.vervanging');
-metSleutel('POST /api/foundation/school/hulplijn/bewaking', 'foundation.school.hulplijn.bewaking');
-metSleutel('POST /api/foundation/school/hulplijn/klas', 'foundation.school.hulplijn.klas');
-metSleutel('POST /api/foundation/school/hulplijn/mijn', 'foundation.school.hulplijn.mijn');
-metSleutel('POST /api/foundation/school/klas', 'foundation.school.klas');
-metSleutel('POST /api/foundation/school/klas/team', 'foundation.school.klas.team');
-metSleutel('POST /api/foundation/school/koppel', 'foundation.school.koppel');
-metSleutel('POST /api/foundation/school/les/concept', 'foundation.school.les.concept');
-metSleutel('POST /api/foundation/school/les/start', 'foundation.school.les.start');
-metSleutel('POST /api/foundation/school/taalbeleid', 'foundation.school.taalbeleid');
-metSleutel('POST /api/foundation/school/telefoonboom', 'foundation.school.telefoonboom');
-metSleutel('POST /api/foundation/school/toets/bibliotheek', 'foundation.school.toets.bibliotheek');
-metSleutel('POST /api/foundation/school/toets/lijst', 'foundation.school.toets.lijst');
-metSleutel('POST /api/foundation/school/uitnodiging/antwoord', 'foundation.school.uitnodiging.antwoord');
-metSleutel('POST /api/foundation/school/vervanging/briefing', 'foundation.school.vervanging.briefing');
+/* ---- 2. overige routes alleen MET sleutel gemeten (64) ---- */
 metSleutel('POST /api/kantoorpakket/bewaar', 'kantoorpakket.bewaar');
 metSleutel('POST /api/kantoorpakket/open', 'kantoorpakket.open');
 metSleutel('POST /api/kantoorpakket/samen', 'kantoorpakket.samen');
@@ -130,6 +106,6 @@ tweedeHandeling('POST /api/rtf/baby/moment-ai', 'rtf.baby.moment-ai');
 tweedeHandeling('POST /api/rtf/spel/sudoku-nieuw', 'rtf.spel.sudoku-nieuw');
 tweedeHandeling('POST /api/rtf/spel/team-nieuw', 'rtf.spel.team-nieuw');
 
-require('./mutatiecontracten-proefronde-rijk');
+require('./mutatiecontracten-proefronde-rijk')({ gemerkt, metSleutel });
 
 module.exports = CONTRACTEN;

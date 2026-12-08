@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-11-12T22:01:05.885Z",
-    "commit": "b99fd4c8ab",
+    "op": "2026-12-08T12:42:28.327Z",
+    "commit": "2260c077e",
     "boomVuil": false,
-    "boomAnders": 10,
+    "boomAnders": 6,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v26.12.1"
+    "node": "v26.14.0"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -21,18 +21,18 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1630,
-    "geldvormen": 224,
-    "volgbaar": 43,
+    "vormenTotaal": 1632,
+    "geldvormen": 227,
+    "volgbaar": 45,
     "perHerkomstveld": {
-      "bron": 23,
+      "bron": 25,
       "provider": 1,
       "herkomst": 4,
       "aanbieder": 8,
       "leverancier": 8,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 181,
+    "nietVolgbaar": 182,
     "volgbareModules": [
       "server/kern/appbieb.js",
       "server/kern/betaalopdracht/index.js",
@@ -46,6 +46,8 @@
       "server/kern/groothandel/assortiment.js",
       "server/kern/horeca/bon-maak.js",
       "server/kern/horeca/foliolaag.js",
+      "server/kern/horeca/schuifvoorstel.js",
+      "server/kern/horeca/schuifvoorstel.js",
       "server/kern/horeca/teruggave.js",
       "server/kern/horeca/teruggave.js",
       "server/kern/kosten/providerfactuur.js",
@@ -80,7 +82,7 @@
     ],
     "perModule": {
       "server/kern/aanmeldingen": {
-        "geldvormen": 1,
+        "geldvormen": 2,
         "volgbaar": 0
       },
       "server/kern/alpine.js": {
@@ -156,7 +158,7 @@
         "volgbaar": 1
       },
       "server/kern/commercie": {
-        "geldvormen": 7,
+        "geldvormen": 8,
         "volgbaar": 0
       },
       "server/kern/eten": {
@@ -204,8 +206,8 @@
         "volgbaar": 1
       },
       "server/kern/horeca": {
-        "geldvormen": 5,
-        "volgbaar": 4
+        "geldvormen": 7,
+        "volgbaar": 6
       },
       "server/kern/koppel.js": {
         "geldvormen": 2,
@@ -284,10 +286,6 @@
         "volgbaar": 1
       },
       "server/kern/overheid": {
-        "geldvormen": 1,
-        "volgbaar": 0
-      },
-      "server/kern/pasladder.js": {
         "geldvormen": 1,
         "volgbaar": 0
       },
@@ -411,7 +409,7 @@
         "geldvormen": 1,
         "volgbaar": 1
       },
-      "server/bedrijf/contract.js": {
+      "server/bedrijf/contractbeeld.js": {
         "geldvormen": 1,
         "volgbaar": 0
       },

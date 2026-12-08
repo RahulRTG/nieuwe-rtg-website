@@ -166,11 +166,7 @@ function maakBus() {
         },
         async bewaar(kanaal, sleutel, bericht, ttlMs) {
           if (!klaar || overvol) throw new Error('redis-bus niet gereed');
-          const ttl = Math.floor(Number(ttlMs));
-          if (!(ttl > 0)) throw new Error('ongeldige bewaartermijn');
-          const tekst = JSON.stringify(stempel(kanaal, bericht));
-          const lua = "redis.call('SET',KEYS[1],ARGV[1],'PX',ARGV[2]); return redis.call('PUBLISH',KEYS[2],ARGV[1])";
-          return pub.eval(lua, [sleutel, kanaal], [tekst, String(ttl)]);
+          return require('./bus-bewaren')(pub, kanaal, sleutel, stempel(kanaal, bericht), ttlMs);
         }
       };
     } catch (e) {

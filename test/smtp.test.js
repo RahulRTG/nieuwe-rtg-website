@@ -21,6 +21,39 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const smtp = require('../server/smtp');
 
+test('gedeelde SMTP-lezer bewaart vroege, gesplitste en meerregelige antwoorden', async () => {
+  const { EventEmitter } = require('node:events');
+  const maakLezer = require('../server/smtp-antwoord');
+  for (const ruweTekst of [false, true]) {
+    const socket = new EventEmitter();
+    const lezer = maakLezer(socket, { ruweTekst, timeout: 100 });
+    socket.emit('data', Buffer.from('220 welkom\r\n250-START'));
+    assert.deepEqual(await lezer.lees(), { code: 220, tekst: ruweTekst ? '220 welkom' : 'welkom' });
+    const antwoord = lezer.lees();
+    socket.emit('data', Buffer.from('TLS\r\n250 gereed\r\n'));
+    assert.deepEqual(await antwoord, { code: 250, tekst: ruweTekst ? '250-STARTTLS\r\n250 gereed' : 'STARTTLS\ngereed' });
+    socket.emit('data', Buffer.from('221 dag\r\n')); socket.emit('close');
+    assert.equal((await lezer.lees()).code, 221, 'volledig ontvangen antwoord blijft geldig na sluiting');
+    await assert.rejects(lezer.lees(), /verbinding gesloten/);
+  }
+});
+
+test('SMTP-sluiting, socketfout en timeout wijzen alle wachtenden af zonder antwoordverschuiving', async () => {
+  const { EventEmitter } = require('node:events');
+  const maakLezer = require('../server/smtp-antwoord');
+  for (const einde of ['close', 'error', 'timeout']) {
+    const socket = new EventEmitter();
+    const lezer = maakLezer(socket, { timeout: 15 });
+    const fout = einde === 'close' ? /verbinding gesloten/ : einde === 'error' ? /proefsocket/ : /15 ms/;
+    const een = assert.rejects(lezer.lees(), fout), twee = assert.rejects(lezer.lees(), fout);
+    if (einde === 'close') socket.emit('close');
+    if (einde === 'error') socket.emit('error', new Error('proefsocket'));
+    await Promise.all([een, twee]);
+    socket.emit('data', Buffer.from('250 te laat\r\n'));
+    await assert.rejects(lezer.lees(), fout, 'late antwoorden herstellen een kapotte dialoog niet');
+  }
+});
+
 /* Wegwerp-testcert genereren (nooit committen): openssl schrijft sleutel + cert
    naar een tijdelijke map, we lezen ze in het geheugen. Lukt dat niet, dan
    worden de TLS-subtests overgeslagen. */

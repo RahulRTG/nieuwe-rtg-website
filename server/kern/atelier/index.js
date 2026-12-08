@@ -101,12 +101,9 @@ function maakAtelier({ db, save, crypto, anthropic, schoon }) {
     return wis(() => { const a = store(); a.ontwerpen = a.ontwerpen.filter(o => o.id !== oid); });
   }
 
-  function collectieMaak(data) {
-    const naam = scho(data && data.naam, 80); if (!naam) return { status: 400, error: 'Geef de collectie een naam.' };
-    const c = { id: id(), naam, seizoen: scho(data.seizoen, 40) || null, huis: scho(data.huis, 80) || null, at: nu() };
-    store().collecties.push(c); save();
-    return { ok: true, collectie: c };
-  }
+  const { collectieMaak } = require("../ontwerpbeheer").maakCollectiebeheer({
+    scho, id, nu, store, save, naamFout: "Geef de collectie een naam."
+  });
 
   // de gedeelde ctx voor de deelbestanden
   const ctx = { anthropic, save, scho, nu, vind, publiek };

@@ -5,14 +5,14 @@
 'use strict';
 
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
-const OVERSLAAN = vereist('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
+verplicht('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
 
 test('payout-teruggang is atomair over twee PostgreSQL-instances en crash/retry',
-  { skip: OVERSLAAN, timeout: 120000 }, async () => {
+  { timeout: 120000 }, async () => {
     const { maakPg } = require('../server/pg');
     const { merge3 } = require('../server/db/merge');
     const kluis = require('../server/kluis');

@@ -100,9 +100,9 @@ const GEZAG = [
      `const x = f(req, res); if (!x) return;` in de handlers hieronder. */
   { naam: 'gezinVan', argReq: true, waar: 'server/foundation.js',
     stelt: 'het gezin achter de code in het lijf' },
-  { naam: 'sessieVan', argReq: true, waar: 'server/foundation.js',
+  { naam: 'sessieVan', argReq: true, waar: 'server/foundation/gezinsgezag.js',
     stelt: 'gezin plus profiel: de foundation-sessie uit het lijf' },
-  { naam: 'familieVan', argReq: true, waar: 'server/foundation.js',
+  { naam: 'familieVan', argReq: true, waar: 'server/foundation/gezinsgezag.js',
     stelt: 'zelfde sessie, maar een gast (oppas, opa, familie) wordt geweigerd -- voor privezaken van het gezin' },
   { naam: 'sessie', argReq: true, waar: 'server/foundation/leden-mail.js',
     stelt: 'sessieVan plus de eis dat het geen gast is; lokale naam in de mailmodule' },

@@ -18,7 +18,7 @@ const maakHerstel = require('../server/kern/eigenaarherstel');
 
 const DAG = 24 * 60 * 60 * 1000;
 
-function opzet() {
+function opzet(opties = {}) {
   const db = { data: {} };
   const meldingen = [];
   const mails = [];
@@ -28,7 +28,7 @@ function opzet() {
     beveiligVan: () => ({ meld: (code, niveau) => meldingen.push({ code, niveau }) }),
     mailVan: () => ({ send: (naar, onderwerp) => mails.push({ naar, onderwerp }) }),
     eigenaarEmail: () => 'eigenaar@x.nl',
-    nu: () => t
+    nu: () => t, ...opties
   });
   return { h, db, meldingen, mails, verzet: (ms) => { t += ms; }, nu: () => t };
 }
@@ -160,6 +160,36 @@ test('10. de stand vertelt wat er speelt zonder iets te verraden', () => {
 });
 
 /* Twee delen uit een ANDER quorum: geldig van vorm, fout van inhoud. */
+test('meldingen bewaren de wachttermijn, mailfalen en begrensde historie', () => {
+  const { h, db, meldingen, nu } = opzet({
+    mailVan: () => ({ send() { throw new Error('mail niet bereikbaar'); } })
+  });
+  const { delen } = h.richtIn();
+  for (let i = 0; i < 55; i++) {
+    assert.equal(h.start(delen[0], delen[1]).status, 200);
+    assert.equal(h.breekAf().status, 200);
+  }
+  const r = h.start(delen[0], delen[1]);
+  assert.equal(Date.parse(r.klaarOp), nu() + 7 * DAG);
+  assert.equal(h.herstelvensterOpen(), false);
+  assert.ok(meldingen.some(m => m.code === 'eigenaarherstel-gestart' && m.niveau === 'kritiek'));
+  assert.equal(db.data.eigenaarHerstel.log.length, 50);
+  assert.equal(h.stand().log.length, 10);
+  assert.equal(h.stand().log[0].code, 'eigenaarherstel-gestart');
+  for (const deel of delen) assert.ok(!JSON.stringify(h.stand()).includes(deel));
+});
+
+test('de herstelstand geeft alleen openbare logvelden en geen levende referenties terug', () => {
+  const { h, db } = opzet();
+  h.richtIn();
+  db.data.eigenaarHerstel.log[0].intern = 'niet voor de statusweergave';
+  const voor = JSON.stringify(db.data);
+  const beeld = h.stand();
+  assert.deepEqual(Object.keys(beeld.log[0]).sort(), ['at', 'code']);
+  beeld.log[0].code = 'gewijzigd door lezer';
+  assert.equal(JSON.stringify(db.data), voor, 'statusweergave wijzigde het hersteljournaal');
+});
+
 function maakAnder() {
   const q = require('../server/kern/herstelquorum');
   return q.munt().delen;

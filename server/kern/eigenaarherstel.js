@@ -38,7 +38,6 @@ const SLOT_MS = 60 * 60 * 1000;
 
 module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) => {
   const klok = () => (typeof nu === 'function' ? nu() : Date.now());
-  const beveilig = () => { try { return typeof beveiligVan === 'function' ? beveiligVan() : null; } catch (e) { return null; } };
 
   /* De opslag loopt via ./eigencollectie.js en niet rechtstreeks over db.data:
      die deur declareert de collectie, geeft haar een eigenaar (keuringsregel 63)
@@ -58,14 +57,9 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
   const lees = () => eigen.kijk('eigenaarHerstel');
   const ingericht = () => !!lees().verifier;
 
-  function meld(code, niveau, zin) {
-    if (log && log.warn) log.warn(code, { zin });
-    const b = beveilig();
-    if (b) b.meld(code, niveau, zin, { bron: 'eigenaarherstel' });
-    const s = herstelstand();
-    s.log.unshift({ code, at: new Date(klok()).toISOString() });
-    if (s.log.length > 50) s.log.length = 50;
-  }
+  const { meld, mailStart } = require('./eigenaarherstel-meldingen')({
+    log, beveiligVan, mailVan, eigenaarEmail, herstelstand, klok
+  });
 
   /* INRICHTEN. Munt drie delen en bewaart alleen de verifier. De delen komen
      EEN keer terug en worden nergens opgeslagen; wie ze kwijtraakt richt
@@ -111,16 +105,7 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
     meld('eigenaarherstel-gestart', 'kritiek',
       'Er is een herstel van het eigenaarsaccount gestart met een geldig quorum. Het wordt pas op ' +
       s.lopend.klaarOp + ' bruikbaar. Bent u dit niet zelf: breek het af met een van uw passkeys.');
-    const mail = typeof mailVan === 'function' ? mailVan() : null;
-    if (mail && mail.send) {
-      try {
-        mail.send(eigenaarEmail(), 'Herstel van uw RTG-eigenaarsaccount gestart',
-          'Iemand is met een geldig herstelquorum een herstel van het eigenaarsaccount gestart.\n\n' +
-          'Het wordt pas bruikbaar op ' + s.lopend.klaarOp + '.\n\n' +
-          'Bent u dit niet zelf? Log in en breek het af met een van uw passkeys. Zolang u dat doet ' +
-          'binnen de wachttijd, gebeurt er niets.');
-      } catch (e) { /* de melding op het bord staat er sowieso */ }
-    }
+    mailStart(s.lopend.klaarOp);
     save();
     return { status: 200, ok: true, klaarOp: s.lopend.klaarOp };
   }
@@ -177,15 +162,8 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
   function herstelvensterGebruikt() { const s = herstelstand(); s.venster = null; save(); }
 
   function stand() {
-    const s = lees();   // lezend: herstelstand() bakt, en dit scherm hoort niets te maken
-    return {
-      ingericht: ingericht(),
-      ingerichtOp: s.ingerichtOp || null,
-      lopend: s.lopend ? { klaarOp: s.lopend.klaarOp, gestartOp: s.lopend.gestartOp } : null,
-      wachttijdDagen: Math.round(WACHTTIJD_MS / 86400000),
-      // lees() waarborgt de vorm niet zoals herstelstand() dat doet
-      log: (s.log || []).slice(0, 10)
-    };
+    // Alleen lezen: de projectie kent geen schrijfweg of herstelbevoegdheid.
+    return require('./eigenaarherstel-beeld')(lees(), WACHTTIJD_MS);
   }
 
   return { richtIn, start, breekAf, voltooi, herstelvensterOpen, herstelvensterGebruikt, stand, ingericht, WACHTTIJD_MS };

@@ -43,6 +43,19 @@ test('intrekking en pending-outbox zijn één lokale transactie', async () => {
   db.close(); S.db = oudeDb;
 });
 
+test('een herhaalde sid-intrekking verkort de duurzame blokkade niet', async () => {
+  const db = new DatabaseSync(':memory:');
+  migraties.draai(db); S.db = db;
+  try {
+    const lijst = require('../server/accounts/intreklijst')(x => x);
+    const lang = Date.now() + 120000, kort = lang - 60000;
+    await lijst.trekInSessie('abcdefghijkl', lang);
+    await lijst.trekInSessie('abcdefghijkl', kort);
+    assert.equal(db.prepare('SELECT verloopt FROM ingetrokken_tokens').get().verloopt, lang);
+    assert.equal(db.prepare('SELECT verloopt FROM intrekking_outbox').get().verloopt, lang);
+  } finally { db.close(); S.db = oudeDb; }
+});
+
 test('een leesfout wordt niet vertaald naar "niet ingetrokken"', () => {
   S.zin = () => { throw new Error('intreklijst niet leesbaar'); };
   const lijst = require('../server/accounts/intreklijst')(x => x);

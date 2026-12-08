@@ -51,26 +51,12 @@ async function mxVan(domein) {
    commando's sturen, en bij elke stap de CODE teruggeven -- want die code
    bepaalt of we later opnieuw mogen proberen. */
 function praat(sok) {
-  let buffer = '';
-  const wachtenden = [];
-  sok.setEncoding('binary');
-  sok.on('data', (stuk) => {
-    buffer += stuk;
-    let m;
-    // een antwoord is af zodra er een regel staat als "250 tekst" (zonder streepje)
-    while ((m = /^(?:\d{3}-[^\r\n]*\r\n)*(\d{3}) [^\r\n]*\r\n/.exec(buffer)) !== null) {
-      const heel = buffer.slice(0, m[0].length);
-      buffer = buffer.slice(m[0].length);
-      const w = wachtenden.shift();
-      if (w) w({ code: Number(m[1]), tekst: heel.trim() });
-    }
-  });
-  const lees = () => new Promise((res, rej) => {
-    const t = setTimeout(() => rej(new Error('de mailserver antwoordde niet binnen ' + TIJD + ' ms')), TIJD);
-    wachtenden.push((a) => { clearTimeout(t); res(a); });
-  });
-  const zeg = (regel) => { sok.write(regel + CRLF, 'binary'); return lees(); };
-  return { lees, zeg };
+  const lezer = require('./smtp-antwoord')(sok, { timeout: TIJD, encoding: 'binary', ruweTekst: true });
+  const zeg = regel => {
+    sok.write(regel + CRLF, 'binary');
+    return lezer.lees();
+  };
+  return { lees: lezer.lees, zeg };
 }
 
 const tijdelijk = (code) => code >= 400 && code < 500;
@@ -110,7 +96,8 @@ async function bijServer(host, poort, { van, naar, bericht, naam }) {
         /* SNI alleen bij een NAAM -- de regel woont sinds 26 augustus 2026 in
            ./lib/sni.js, omdat hij hier wel stond en in smtp.js en redis.js niet. */
         sok = tls.connect(Object.assign({ socket: sok, rejectUnauthorized: true }, sniVan(host)));
-        await new Promise((res, rej) => { sok.once('secure', res); sok.once('error', rej); });
+        // secureConnect volgt pas na certificaatcontrole; secure is te vroeg.
+        await new Promise((res, rej) => { sok.once('secureConnect', res); sok.once('error', rej); });
         g = praat(sok);
         a = await g.zeg('EHLO ' + ik);
         if (!goed(a.code)) return { soort: 'tijdelijk', host, code: a.code, waarom: a.tekst };

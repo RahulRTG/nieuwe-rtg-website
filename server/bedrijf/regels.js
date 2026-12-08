@@ -59,7 +59,7 @@ module.exports = (sctx) => {
      hier één keer beantwoord -- de handhaving (./regelpoort.js) stelt hem, maar
      verzint hem niet (LAT-regel 4). */
   function regelsVoor(w, soort, obj) {
-    return Object.values(R(w)).filter(r => {
+    return Object.values(w.regels || {}).filter(r => {
       if (r.soort !== soort) return false;
       if (soort === 'contract' || soort === 'uitgave') {
         if (Number(obj.waardeCenten || 0) <= Number(r.bovenCenten || 0)) return false;
@@ -127,7 +127,7 @@ module.exports = (sctx) => {
   app.post('/api/bedrijf/regels', (req, res) => {
     const g = werkPoort(req, res, 'werkruimte'); if (!g) return;
     res.json({ ok: true,
-      regels: Object.values(R(g.w)).map(r => Object.assign({}, r, {
+      regels: Object.values(g.w.regels || {}).map(r => Object.assign({}, r, {
         bovenEuro: r.bovenCenten == null ? null : r.bovenCenten / 100,
         afgedwongen: (AFGEDWONGEN[r.soort] || {}).waar || null })),
       soorten: Object.entries(AFGEDWONGEN).map(([k, v]) => ({ soort: k, voorwaarde: v.voorwaarde, waar: v.waar })),
@@ -137,7 +137,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/regel/weg', (req, res) => {
     const g = werkPoort(req, res, 'werkruimte'); if (!g) return;
-    const r = eigenVeld(R(g.w), String(req.body.regelId || ''));
+    const r = eigenVeld(g.w.regels || {}, String(req.body.regelId || ''));
     if (!r) return res.status(404).json({ error: 'Die regel kennen we niet.' });
     const reden = schoon(req.body.reden, 300);
     if (!reden) return res.status(400).json({ error: 'Waarom vervalt deze regel? Een controle die zonder reden verdwijnt, verdwijnt op de drukste dag.' });

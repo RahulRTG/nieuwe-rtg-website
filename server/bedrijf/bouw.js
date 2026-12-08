@@ -29,6 +29,7 @@
    alsnog op, maar dan zonder tijdstip -- en op deze vier families geldt dat als
    een defect. Zie de kop van ./gebeurtenis-lezen.js. */
 const { werkVeld } = require('./gebeurtenis');
+const releasebeeld = require('./releasebeeld');
 
 const OMGEVINGEN = ['ontwikkel', 'test', 'acceptatie', 'productie'];
 const SOORTEN = ['bug', 'wens', 'schuld', 'beveiliging'];
@@ -67,7 +68,7 @@ module.exports = (sctx) => {
     const soort = String(req.body.soort || 'bug');
     if (!SOORTEN.includes(soort)) return res.status(400).json({ error: 'Kies een soort: ' + SOORTEN.join(', ') + '.' });
     const repoId = String(req.body.repoId || '');
-    if (repoId && !eigenVeld(R(g.w), repoId)) return res.status(404).json({ error: 'Die repository kennen we niet.' });
+    if (repoId && !eigenVeld(g.w.repos || {}, repoId)) return res.status(404).json({ error: 'Die repository kennen we niet.' });
 
     /* Komt dit uit een klantmelding, dan reist die mee -- en het ticket weet
        ervan. Zonder die twee kanten repareert de ontwikkelaar iets waarvan de
@@ -75,7 +76,7 @@ module.exports = (sctx) => {
     const ticketId = String(req.body.ticketId || '');
     let ticket = null;
     if (ticketId) {
-      ticket = eigenVeld(sctx.TICKETS(g.w), ticketId);
+      ticket = eigenVeld(g.w.tickets || {}, ticketId);
       if (!ticket) return res.status(404).json({ error: 'Dat ticket kennen we niet.' });
     }
     const i = { id: rid(5), titel, soort, repoId: repoId || null, ticketId: ticketId || null,
@@ -91,7 +92,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/issue/stand', (req, res) => {
     const g = werkPoort(req, res, 'bouw'); if (!g) return;
-    const i = eigenVeld(I(g.w), String(req.body.issueId || ''));
+    const i = eigenVeld(g.w.issues || {}, String(req.body.issueId || ''));
     if (!i) return res.status(404).json({ error: 'Dat issue kennen we niet.' });
     const status = String(req.body.status || '');
     if (!['open', 'bezig', 'opgelost', 'vervalt'].includes(status))
@@ -114,7 +115,7 @@ module.exports = (sctx) => {
     const omgeving = String(req.body.omgeving || 'test');
     if (!OMGEVINGEN.includes(omgeving)) return res.status(400).json({ error: 'Kies een omgeving: ' + OMGEVINGEN.join(', ') + '.' });
     const issues = (Array.isArray(req.body.issueIds) ? req.body.issueIds : []).map(String)
-      .filter(id => eigenVeld(I(g.w), id));
+      .filter(id => eigenVeld(g.w.issues || {}, id));
     const toetsen = req.body.toetsen && typeof req.body.toetsen === 'object' ? {
       gedraaid: Math.max(0, parseInt(req.body.toetsen.gedraaid, 10) || 0),
       gezakt: Math.max(0, parseInt(req.body.toetsen.gezakt, 10) || 0)
@@ -144,7 +145,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/release/terug', (req, res) => {
     const g = werkPoort(req, res, 'bouw'); if (!g) return;
-    const r = eigenVeld(RE(g.w), String(req.body.releaseId || ''));
+    const r = eigenVeld(g.w.releases || {}, String(req.body.releaseId || ''));
     if (!r) return res.status(404).json({ error: 'Die release kennen we niet.' });
     const reden = schoon(req.body.reden, 300);
     if (!reden) return res.status(400).json({ error: 'Waarom wordt deze release teruggedraaid?' });
@@ -157,11 +158,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/releases', (req, res) => {
     const g = werkPoort(req, res, 'bouw'); if (!g) return;
-    const rijen = Object.values(RE(g.w))
-      .filter(r => !req.body.omgeving || r.omgeving === String(req.body.omgeving))
-      .sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    res.json({ ok: true, aantal: rijen.length, releases: rijen.slice(0, 200),
-      teruggedraaid: rijen.filter(r => r.teruggedraaid).length, omgevingen: OMGEVINGEN });
+    res.json(releasebeeld(g.w.releases, req.body.omgeving, OMGEVINGEN));
   });
 
   return { OMGEVINGEN, ISSUESOORTEN: SOORTEN, REPOS: R, ISSUES: I, RELEASES: RE, VLAGGEN: F };

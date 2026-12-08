@@ -76,6 +76,18 @@ function vereistAlle(paren, reden, env = process.env) {
   return uit.find(Boolean) || false;
 }
 
+/* De verplichte dienstsuite heeft haar eigen runner en database per bestand.
+   Een losse uitvoering zonder dienst is een fout, nooit een geslaagde skip.
+   Behoud dezelfde soort- en omgevingsvalidatie als de optionele lokale poort. */
+function verplicht(soort, aanwezig, reden, env = process.env) {
+  const ontbreekt = vereist(soort, aanwezig, reden, env);
+  if (ontbreekt) throw new Error(ontbreekt);
+}
+
+function verplichtAlle(paren, reden, env = process.env) {
+  for (const [soort, aanwezig] of paren) verplicht(soort, aanwezig, reden, env);
+}
+
 const ETIKET = /\[infra:([a-z-]+)\]/;
 
 /* Het oordeel van de DRAAIER (scripts/test-runner.js) over de overgeslagen
@@ -95,4 +107,4 @@ function infraOordeel(overgeslagenTests, env = process.env) {
   return { infra, geweigerd, zakt: geweigerd.length > 0 };
 }
 
-module.exports = { vereist, vereistAlle, eisen, infraOordeel, SOORTEN, ETIKET };
+module.exports = { vereist, vereistAlle, verplicht, verplichtAlle, eisen, infraOordeel, SOORTEN, ETIKET };

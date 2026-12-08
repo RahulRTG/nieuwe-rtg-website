@@ -43,6 +43,21 @@ if (!URL) {
     }, over || {});
   }
 
+  test('pg-accounts: intrekking behoudt de langste termijn over twee schrijvers', async () => {
+    const a = nieuw(), b = nieuw();
+    try {
+      await a.schema();
+      const lang = Date.now() + 120000;
+      const rij = { sleutel: 'sessie:termijnproef', soort: 'sessie', waarde: 'termijnproef', verloopt: lang };
+      await a.intrekkingen.bewaar(rij);
+      await b.intrekkingen.bewaar({ ...rij, verloopt: lang - 60000 });
+      const rijen = await a.intrekkingen.lijst(lang - 30000, [rij.sleutel]);
+      assert.equal(rijen.length, 1);
+      assert.equal(rijen[0].verloopt, lang);
+      await a.intrekkingen.voltooi([rij.sleutel]);
+    } finally { await a.sluit(); await b.sluit(); }
+  });
+
   test('pg-accounts: id-blokken van twee instances botsen niet', async () => {
     const a = nieuw(); await leeg(a);
     const b = nieuw();

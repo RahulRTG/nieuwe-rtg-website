@@ -28,7 +28,7 @@ const vingerVanToken = token => crypto.createHash('sha256').update(String(token 
 function lever(bericht) {
   if (!geldig(bericht)) return false;
   const doel = bericht.soort === 'token' ? ingetrokkenTokens : ingetrokkenSessies;
-  doel.set(bericht.waarde, Number(bericht.verloopt));
+  doel.set(bericht.waarde, Math.max(doel.get(bericht.waarde) || 0, Number(bericht.verloopt)));
   for (const fn of [...luisteraars]) {
     try { fn({ soort: bericht.soort, waarde: bericht.waarde }); } catch (e) {}
   }

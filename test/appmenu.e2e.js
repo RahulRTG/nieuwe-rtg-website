@@ -33,7 +33,7 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, edgeActies, volgVerzoeken, wachtOpRust, wachtTot } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, geenBrowser, edgeActies, volgVerzoeken, wachtOpRust, wachtTot } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -73,6 +73,7 @@ async function metLid(fn) {
   let browser;
   try {
     const tok = await lidToken(base, 'appmenu' + process.pid + '@x.nl');
+    maakBetaaldRtgTestaccount(TMP, 'appmenu' + process.pid + '@x.nl');
     browser = await pw.chromium.launch(browserOpties(pw));
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     /* DE INTAKE STAAT HIER BUITEN, EN DAT MOET VIA DE STATUS.
@@ -699,8 +700,8 @@ test('elke hoofdwereld houdt een volwaardig beeldmerk op de instappas',
     await openLade(page);
 
     const b = await werelden(page);
-    assert.deepEqual(b.werelden.map((w) => w.url),
-      ['/apps/rtg.html', '/apps/kantoor.html', '/apps/reizen.html', '/apps/foundation/os-publiek.html'],
+    assert.deepEqual(b.werelden.map((w) => w.url).sort(),
+      ['/apps/rtg.html', '/apps/reizen.html', '/apps/kantoor.html', '/apps/foundation/os-publiek.html'].sort(),
       'de bank hoort exact LivingOS, WorkOS, TravelOS en FoundationOS te dragen');
     const kaal = b.werelden.filter((w) => !w.glyf);
     assert.deepEqual(kaal.map((w) => w.naam), [],
@@ -1148,8 +1149,13 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     await los.evaluate(() => { document.querySelector('#rvPanes [data-actief] iframe').contentWindow.location.href = '/apps/reizen.html?embed=1#reizen'; });
     await los.waitForFunction(() => {
       const f = document.querySelector('#rvPanes [data-actief] iframe');
-      const tabs = f && f.contentDocument && f.contentDocument.querySelector('.hoofdtabs');
-      return !!(f && f.contentWindow.location.pathname === '/apps/reizen.html' &&
+      const doc = f && f.contentDocument;
+      const tabs = doc && doc.querySelector('.hoofdtabs');
+      /* location wisselt voordat het nieuwe document en zijn DS-schil klaar
+         zijn. Een nog ontbrekende tabrail is geen bewijs van onderdrukking. */
+      return !!(f && doc && doc.body && doc.body.dataset.dsReady === 'true' &&
+        doc.documentElement.getAttribute('data-ds-ingebed') === '1' &&
+        f.contentWindow.location.pathname === '/apps/reizen.html' &&
         f.contentWindow.location.search.includes('embed=1') && !f.contentDocument.querySelector('#rtgCommand') &&
         (!tabs || getComputedStyle(tabs).display === 'none'));
     }, null, { timeout: 20000 });

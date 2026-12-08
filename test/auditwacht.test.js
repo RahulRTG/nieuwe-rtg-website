@@ -7,9 +7,38 @@ const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const keten = require('../server/lib/keten');
 const wacht = require('../server/lib/auditwacht');
-const { mergeHandeling } = require('../server/pg/verzoeksporen');
+const { mergeHandeling, voegSpoorSamen, commandHeel } = require('../server/pg/verzoeksporen');
 
 const rij = n => { const l = []; for (let i = 0; i < n; i++) keten.noteerIn(l, { at: 'a' + i, wat: 'w' + i }, 0); return l; };
+
+test('spoorrouter bewaart beide ordeningen zonder request- of databasebeeld te muteren', () => {
+  const basis = rij(2), ons = structuredClone(basis), hun = structuredClone(basis);
+  keten.noteerIn(ons, { at: 'ons', wat: 'ons' }, 0);
+  keten.noteerIn(hun, { at: 'hun', wat: 'hun' }, 0);
+  const voor = JSON.stringify([basis, ons, hun]);
+  const handeling = voegSpoorSamen('handelingLog', basis, ons, hun);
+  assert.deepEqual(handeling.map(r => r.wat), ['ons', 'hun', 'w1', 'w0']);
+  assert.equal(keten.verifieer(handeling).ok, true);
+  assert.equal(JSON.stringify([basis, ons, hun]), voor);
+
+  const maak = (v, actie) => {
+    const kopie = structuredClone(v);
+    const j = require('../server/kern/command/journaal').maakJournaal({
+      db: { data: {} }, save() {}, crypto, vak: () => kopie
+    });
+    j.noteer({ actor: 'proef', actie });
+    return kopie;
+  };
+  const b = maak({}, 'basis'), o = maak(b, 'ons'), h = maak(b, 'hun');
+  const apiVoor = JSON.stringify([b, o, h]);
+  const api = voegSpoorSamen('apiSpoor', b, o, h);
+  assert.deepEqual(api.commandJournaal.map(r => r.actie), ['basis', 'hun', 'ons']);
+  assert.equal(api.commandJournaalTotaal, 3);
+  assert.equal(commandHeel(api.commandJournaal), true);
+  assert.equal(JSON.stringify([b, o, h]), apiVoor);
+  assert.equal(voegSpoorSamen('onbekend', basis, ons, hun), null,
+    'andere collecties worden niet stil als auditspoor behandeld');
+});
 
 test('de ronde loopt ALLE journalen na en wijst een gestripte hash aan', () => {
   wacht._wis();

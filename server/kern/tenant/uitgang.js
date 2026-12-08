@@ -40,11 +40,7 @@ const { GEHEIM, KOPVELDEN, zonderGeheim, reisverklaring, herstelInhoud } = requi
 /* Canonieke JSON: sleutels op volgorde, zodat dezelfde inhoud op elke machine
    dezelfde tekst en dus dezelfde checksum geeft. JSON.stringify houdt de
    invoegvolgorde aan, en die verschilt zodra een migratie een veld opnieuw zet. */
-function canoniek(v) {
-  if (v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
-  if (Array.isArray(v)) return '[' + v.map(canoniek).join(',') + ']';
-  return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canoniek(v[k])).join(',') + '}';
-}
+const canoniek = require('../../lib/canonieke-json');
 const som = (v) => crypto.createHash('sha256').update(canoniek(v)).digest('hex');
 
 const tel = (v) => (Array.isArray(v) ? v.length : (v && typeof v === 'object' ? Object.keys(v).length : (v == null ? 0 : 1)));

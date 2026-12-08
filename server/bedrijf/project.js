@@ -35,31 +35,12 @@ module.exports = (sctx) => {
 
   const P = (w) => { if (!w.projecten) w.projecten = {}; return w.projecten; };
   const T = (w) => { if (!w.taken) w.taken = {}; return w.taken; };
-  const takenVan = (w, id) => Object.values(T(w)).filter(t => t.projectId === id);
+  const { takenVan, voortgang, lijst } = require('./projectbeeld')({ dag, KOLOMMEN, WERKVORMEN });
   /* HEET NIET MEER `centen`. Die naam betekende in dit huis drie dingen: hier
      euro->cent, in kern/util.js euro->euro (afronden) en in kern/horeca.js
      alleen afronden. Zie de kop van kern/geld/eenheid.js; de grens die hier
      stond blijft staan. */
   const naarCenten = (x) => Math.min(100000000, EENHEID.naarCenten(Math.max(0, Number(x) || 0)) || 0);
-
-  function voortgang(w, p) {
-    const t = takenVan(w, p.id);
-    const klaar = t.filter(x => x.kolom === 'klaar');
-    const teLaat = t.filter(x => x.kolom !== 'klaar' && x.deadline && x.deadline < dag());
-    const uren = t.reduce((n, x) => n + (x.uren || 0), 0);
-    const kosten = Math.round(uren * (p.uurtariefCenten || 0));
-    return {
-      taken: t.length, klaar: klaar.length, teLaat: teLaat.length,
-      perKolom: KOLOMMEN.reduce((o, k) => Object.assign(o, { [k]: t.filter(x => x.kolom === k).length }), {}),
-      urenGeschreven: Math.round(uren * 10) / 10, kostenCenten: kosten,
-      budgetCenten: p.budgetCenten || 0,
-      overBudget: p.budgetCenten ? Math.max(0, kosten - p.budgetCenten) : 0,
-      deel: t.length ? Math.round(klaar.length / t.length * 100) : null,
-      let: t.length
-        ? 'Het percentage is GETELD uit taken die af zijn; er is geen veld waarin iemand zijn eigen voortgang invult.'
-        : 'Nog geen taken, dus geen voortgang. Nul procent van niets is geen nul procent.'
-    };
-  }
 
   /* ---------- projecten ---------- */
   app.post('/api/bedrijf/project/maak', (req, res) => {
@@ -98,7 +79,7 @@ module.exports = (sctx) => {
      een getal waar niemand meer bij kan. */
   app.post('/api/bedrijf/project/wijzig', (req, res) => {
     const g = werkPoort(req, res, 'project'); if (!g) return;
-    const p = eigenVeld(P(g.w), String(req.body.projectId || ''));
+    const p = eigenVeld(g.w.projecten || {}, String(req.body.projectId || ''));
     if (!p) return res.status(404).json({ error: 'Dat project kennen we niet.' });
 
     if (p.praktijkRef && req.body.status != null) return res.status(409).json({ error: 'Rond dit werk af via Dagelijks werk, met uitvoeringsbewijs.' });
@@ -122,7 +103,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/project/mijlpaal', (req, res) => {
     const g = werkPoort(req, res, 'project'); if (!g) return;
-    const p = eigenVeld(P(g.w), String(req.body.projectId || ''));
+    const p = eigenVeld(g.w.projecten || {}, String(req.body.projectId || ''));
     if (!p) return res.status(404).json({ error: 'Dat project kennen we niet.' });
     const naam = schoon(req.body.naam, 80);
     const datum = schoon(req.body.datum, 10);
@@ -135,7 +116,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/project/risico', (req, res) => {
     const g = werkPoort(req, res, 'project'); if (!g) return;
-    const p = eigenVeld(P(g.w), String(req.body.projectId || ''));
+    const p = eigenVeld(g.w.projecten || {}, String(req.body.projectId || ''));
     if (!p) return res.status(404).json({ error: 'Dat project kennen we niet.' });
     const wat = schoon(req.body.wat, 200);
     const maatregel = schoon(req.body.maatregel, 200);
@@ -152,16 +133,12 @@ module.exports = (sctx) => {
     const g = werkPoort(req, res, 'project'); if (!g) return;
     const id = String(req.body.projectId || '');
     if (id) {
-      const p = eigenVeld(P(g.w), id);
+      const p = eigenVeld(g.w.projecten || {}, id);
       if (!p) return res.status(404).json({ error: 'Dat project kennen we niet.' });
       return res.json({ ok: true, project: p, voortgang: voortgang(g.w, p),
         taken: takenVan(g.w, p.id).sort((a, b) => String(a.deadline || '~').localeCompare(String(b.deadline || '~'))) });
     }
-    const rijen = Object.values(P(g.w))
-      .filter(p => !req.body.werkvorm || p.werkvorm === String(req.body.werkvorm))
-      .map(p => Object.assign({ id: p.id, naam: p.naam, werkvorm: p.werkvorm, status: p.status,
-        eigenaar: p.eigenaar, eind: p.eind }, { voortgang: voortgang(g.w, p) }));
-    res.json({ ok: true, aantal: rijen.length, projecten: rijen, werkvormen: WERKVORMEN });
+    res.json(lijst(g.w, req.body.werkvorm));
   });
 
   /* Onder eigen namen naar de gedeelde context. Kort exporteren als P en T

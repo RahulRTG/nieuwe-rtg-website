@@ -25,7 +25,7 @@ const { COLLECTIES, NAMEN, TX_SOORT, sleutelVan } = require('./collecties');
 /* Hoe een item een grootboekrij wordt (en terug): ./rij. Daar staat ook waarom
    het tijdstip genormaliseerd wordt -- zonder dat komt payBoekingen in
    Postgres-stand nergens, en zonder enige melding. */
-const { txDedup, veegplan, tijdstipVan, rijVan, lees } = require('./rij');
+const { txDedup, tijdstipVan, rijVan, lees } = require('./rij');
 
 // Het RAM-venster + de opslagpoort komen uit tx/index (injectie voorkomt een
 // circulaire require: index gebruikt onze zet(), wij gebruiken hun venster).
@@ -53,7 +53,7 @@ function opBaan(sleutels, werk) {
   for (const k of sleutels) txBaan.set(k, taak);
   return taak.finally(() => { for (const k of sleutels) if (txBaan.get(k) === taak) txBaan.delete(k); });
 }
-let txVeegTimer = null, txVeegBezig = false;
+let txVeegTimer = null;
 function txLedgerActief() { return !!achter; }
 // de WAL van het grootboek platslaan voor een backup; zonder achterkant inert
 function checkpointGrootboek() { try { return !!(achter && achter.checkpoint && achter.checkpoint()); } catch (e) { return false; } }
@@ -102,35 +102,10 @@ function txLedgerAantal(naam) {
   }
   return txN[naam] || 0;
 }
-/* De veegronde: (1) backfill wat het grootboek nog niet kent (na een boot met
-   een bestaande kv), (2) de hete kop opnieuw (statuswissels), (3) de staart
-   voorbij het venster veilig wegschrijven en dan pas uit het RAM halen.
-   Gepaced (TX_KAP per ronde) zodat een grote achterstand nooit de event-loop
-   blokkeert maar in rustige stappen wegloopt. */
-async function txVeegNu() {
-  if (!achter || txVeegBezig || !db.writable) return;
-  txVeegBezig = true;
-  try {
-    for (const naam of NAMEN) {
-      const arr = db.data[naam] || [];
-      const onbekend = arr.filter(t => t && sleutelVan(naam, t) != null && !txBekend[naam].has(sleutelVan(naam, t))).slice(0, TX_KAP);
-      if (onbekend.length) await txLedgerBulk(naam, onbekend);
-      if (arr.length) await txLedgerBulk(naam, arr.slice(0, TX_KOP));
-      if (arr.length > COLLECTIES[naam].ramMax) {
-        const plan = veegplan(naam, arr, venster.txStaartNa(naam, COLLECTIES[naam].ramMax)
-          .slice(-TX_KAP).filter(t => t && sleutelVan(naam, t) != null));
-        if (plan.items.length) {
-          await txLedgerBulk(naam, plan.items); // eerst duurzaam in het grootboek...
-          if (typeof venster.bewerkCollectie !== 'function') throw new Error('tx-veegronde mist de collectietransactie');
-          const verwijderd = await venster.bewerkCollectie(naam, plan.verwijder);
-                                                 // ...dan autoritatief uit het venster
-          if (verwijderd) console.log('[tx] ' + verwijderd + ' ' + naam + ' voorbij het venster naar het grootboek verhuisd; ' + (db.data[naam] || []).length + ' in het RAM.');
-        }
-      }
-    }
-  } catch (e) { console.warn('[tx] veegronde mislukt:', e.message); }
-  finally { txVeegBezig = false; }
-}
+// Archivering deelt de geordende rijschrijver; nooit een tweede upsert-pad.
+const txVeegNu = require('./vegen')({
+  db, actief: txLedgerActief, venster: () => venster, txBekend, txLedgerBulk, TX_KAP, TX_KOP
+});
 
 /* Installeer een achterkant: schema klaarzetten, hem bewaren en de veegronde
    starten. Mislukt het schema, dan blijft het grootboek inert en werkt alles als

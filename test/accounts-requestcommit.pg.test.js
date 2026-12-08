@@ -11,14 +11,14 @@
    Draai via `npm run test:pg` (eigen database per bestand). */
 'use strict';
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
-const OVERSLAAN = vereist('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
+verplicht('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-accountpg-'));
 process.env.RTG_DATA_DIR = TMP;
@@ -26,7 +26,7 @@ process.env.NODE_ENV = 'test';
 process.env.RTG_MAGNAAT_TEST = '1';
 
 test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
-  { skip: OVERSLAAN, timeout: 120000 }, async (t) => {
+  { timeout: 120000 }, async (t) => {
     const { maakPg } = require('../server/pg');
     const { merge3 } = require('../server/db/merge');
     const kluis = require('../server/kluis');

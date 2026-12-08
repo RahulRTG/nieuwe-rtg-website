@@ -17,7 +17,8 @@
      de klassieke fout in kassasystemen, en hij staat hier in een toets. */
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
-  const { H, Hlees, nu, id, totaal, openstaand, controleerSom, waarde, kortingCenten } = horeca;
+  const { H, Hlees, nu, id, totaal, openstaand, controleerSom } = horeca;
+  const voorstel = require('../../../kern/horeca/schuifvoorstel')(horeca);
   const rekVan = kern.horecaRekVan;
   const publiek = kern.horecaPubliek;
 
@@ -65,16 +66,8 @@ module.exports = (kern) => {
     if (!openCheck(ander, res)) return;
 
     const voor = [Object.assign({}, r), Object.assign({}, ander)];
-    const samen = { regels: r.regels.concat(ander.regels), kortingen: (r.kortingen || []).concat(ander.kortingen || []) };
-    /* Percentagekortingen tellen op een grotere bon anders uit, dus die worden
-       op het moment van samenvoegen vastgezet als bedrag. Anders krijgt de ene
-       tafel er korting bij omdat de andere tafel duur at. */
-    const vastgezet = [];
-    for (const bron of voor) for (const k of (bron.kortingen || []))
-      vastgezet.push({ id: id(3), reden: k.reden || 'korting', centen: k.procent
-        ? Math.round((bron.regels || []).reduce((t, x) => t + x.centen * x.aantal, 0) * k.procent / 100)
-        : k.centen, at: k.at || nu(), vastgezetBij: 'samenvoegen' });
-    samen.kortingen = vastgezet;
+    // Percentagekortingen blijven aan hun oorspronkelijke bonwaarde gebonden.
+    const samen = voorstel.samenvoegen(voor);
 
     if (!controleerSom(voor, [samen]))
       return res.status(500).json({ error: 'De som klopt niet na samenvoegen; er is niets gewijzigd.' });
@@ -94,47 +87,9 @@ module.exports = (kern) => {
   app.post('/api/supplier/horeca/rekening/splits', supplierAuth, (req, res) => {
     const r = rekVan(req, res); if (!r) return;
     if (!openCheck(r, res)) return;
-    const perPersoon = Math.max(0, Math.min(50, parseInt(req.body.perPersoon, 10) || 0));
-    const delen = Array.isArray(req.body.delen) ? req.body.delen : null;
-    if (!perPersoon && !delen) return res.status(400).json({ error: 'Splits per persoon (perPersoon: 3) of per product (delen: [[regelId, ...], ...]).' });
-
-    const voor = [Object.assign({}, r)];
-    const nieuw = [];
-
-    if (delen) {
-      // per product: elke regel hoort bij precies een deel
-      const alle = r.regels.map(x => x.id);
-      const gezien = [];
-      for (const deel of delen) for (const rid of (Array.isArray(deel) ? deel : [])) gezien.push(String(rid));
-      const missend = alle.filter(x => !gezien.includes(x));
-      const dubbel = gezien.filter((x, i) => gezien.indexOf(x) !== i);
-      const onbekend = gezien.filter(x => !alle.includes(x));
-      if (dubbel.length) return res.status(400).json({ error: 'Een regel staat in twee delen: ' + dubbel[0] });
-      if (onbekend.length) return res.status(400).json({ error: 'Onbekende regel: ' + onbekend[0] });
-      if (missend.length) return res.status(400).json({ error: 'Deze regels zitten in geen enkel deel: ' + missend.join(', ') + '. Splitsen laat niets achter.' });
-      const kort = kortingCenten(r);
-      const brutoTot = r.regels.reduce((t, x) => t + x.centen * x.aantal, 0);
-      let restKorting = kort;
-      delen.forEach((deel, i) => {
-        const regels = r.regels.filter(x => deel.map(String).includes(x.id));
-        const bruto = regels.reduce((t, x) => t + x.centen * x.aantal, 0);
-        // de korting evenredig mee, de laatste krijgt de rest (anders valt er een cent weg)
-        const deelKorting = i === delen.length - 1 ? restKorting : (brutoTot ? Math.round(kort * bruto / brutoTot) : 0);
-        restKorting -= deelKorting;
-        nieuw.push({ regels, kortingen: deelKorting ? [{ id: id(3), reden: 'aandeel korting', centen: deelKorting, at: nu() }] : [] });
-      });
-    } else {
-      // per persoon: gelijke delen, de rest-centen naar de eerste delen
-      const w = waarde(r);
-      const basis = Math.floor(w / perPersoon);
-      const rest = w - basis * perPersoon;
-      for (let i = 0; i < perPersoon; i++) {
-        const deelBedrag = basis + (i < rest ? 1 : 0);
-        nieuw.push({ regels: [{ id: id(3), naam: 'Deel ' + (i + 1) + ' van ' + perPersoon + (r.tafel ? ' (' + r.tafel + ')' : ''),
-          aantal: 1, centen: deelBedrag, lijstprijs: deelBedrag, groep: null, gang: 0, station: null,
-          notitie: null, allergie: null, gastNr: i + 1, stand: 'uitgegeven', at: nu(), door: req.actor.name }], kortingen: [] });
-      }
-    }
+    const uit = voorstel.splitsen(r, req.body, req.actor.name);
+    if (uit.error) return res.status(400).json({ error: uit.error });
+    const voor = [Object.assign({}, r)], nieuw = uit.nieuw;
 
     if (!controleerSom(voor, nieuw))
       return res.status(500).json({ error: 'De som klopt niet na splitsen; er is niets gewijzigd.' });

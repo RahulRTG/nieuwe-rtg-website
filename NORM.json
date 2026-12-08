@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 187,
-    "keuringOmvang": 351,
+    "keuringOmvang": 349,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 351 -> 349",
+      "reden": "Vanaf 9758ec074 krijgen horeca-schuiven en Foundation-montage eigen inhoudelijke grenzen. Geen bytes gesnoeid om onder een grens te komen, geen meter of deadline verruimd.",
+      "waarheen": "schuifvoorstel.js rekent zonder opslag of bevoegdheid; de route houdt gezags-, status- en somcontrole vóór uitvoering. Eerst rode proeven vonden ongeldige splitsdelen, foutieve korting op gecorrigeerde regels, negatieve afrondingsrest en het verlies van het kortingsplafond bij samenvoegen. gezinsgezag.js bezit de bestaande sessie/familiegrens en passkeyhercontrole; schoolbrug.js bewaart levende late diensten. Gastgrens en onderwijsgetter zijn met geheugenmutaties rood gezien. Beide nieuwe omvangpunten zijn nog niet toegewezen; met media en gezinsbeelden zijn vijf verse punten beschikbaar voor de zeven-module-afspraak 237 -> 244. Eerdere aflossingsankers blijven ongewijzigd."
+    },
     {
       "datum": "2026-12-08",
       "soort": "structureel",

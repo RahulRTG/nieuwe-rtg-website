@@ -1,5 +1,32 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Geldvoorstellen en gezinsgezag — 8 december 2026
+
+Vanaf `9758ec074`: horeca-schuiven rekent eerst in schuifvoorstel.js, zonder
+opslag of autorisatie. De route bewaart de bestaande bevoegdheid, open-status,
+somcontrole en uitvoering. Ongeldige splitsdelen worden geweigerd zonder
+schrijven; gecorrigeerde regels dragen geen kortingsaandeel. Cumulatieve
+afronding bewaart iedere cent, ook met nulregels. Bij samenvoegen blijft het
+kortingsplafond van elke oorspronkelijke bon gelden. Deze fouten zijn eerst
+rood gezien; de HTTP-weigerproef bewaakt ook de ongewijzigde rekening.
+
+Foundation-montage gebruikt gezinsgezag.js voor de bestaande sessie- en
+familiegrens en het opnieuw opzoeken na de passkeyceremonie. schoolbrug.js
+houdt onderwijs, leerstof en mail levend bij late aansluiting. Geen rol,
+toestemming of productiesluiting is verruimd. De gastgrens en onderwijsgetter
+zijn met afzonderlijke geheugenmutaties rood gezien. De 29 gerichte
+Foundation-tests slagen, inclusief echte gezins- en schoolbewijsketens.
+De eerdere log- en productiescheidingen zijn opnieuw nagekeken; 49 tests
+voor aggregatie, redactie, productieconfiguratie en installatie slagen.
+
+Omvang is gemeten op **351 -> 349**, dubbeling blijft **187**. Er zijn nu
+vijf verse, nog niet toegewezen omvangpunten; historische verlagingen worden
+niet opnieuw uitgegeven. De zeven genoemde modules staan alle onder de
+waarschuwingsband, maar de volledige numerieke aflossing is nog niet bewezen.
+De overkoepelende afspraak blijft daarom open. Registers en integrale
+kwalificatie worden afzonderlijk gecontroleerd; dit is geen main- of
+productievrijgave. De uitvoering loopt door onder het gehele afbouwplan.
+
 ## Gezinsbeelden: gezondheid en verjaardagen lezen zonder schrijven — 8 december 2026
 
 Vanaf `2db721b1a`: twee verdere modules van de zeven-module-afspraak

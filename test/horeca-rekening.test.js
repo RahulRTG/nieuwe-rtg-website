@@ -99,6 +99,16 @@ test('splitsen per product: elke regel hoort bij precies een deel', async () => 
   assert.equal(uit.delen[0].totalen.netto + uit.delen[1].totalen.netto, r.totalen.netto);
 });
 
+test('ongeldig splitsdeel wordt via de echte deur geweigerd zonder de rekening te wijzigen', async () => {
+  const r = await rekening('Tafel splitsweigering', [{ naam: 'Menu', prijs: 10 }]);
+  const voor = (await H('/api/supplier/horeca/rekening', { rekeningId: r.id })).body.rekening;
+  const uit = await H('/api/supplier/horeca/rekening/splits', { rekeningId: r.id, delen: [null, [r.regels[0].id]] });
+  assert.equal(uit.status, 400);
+  assert.match(uit.body.error, /niet-lege lijst/);
+  const na = (await H('/api/supplier/horeca/rekening', { rekeningId: r.id })).body.rekening;
+  assert.deepEqual(na, voor);
+});
+
 test('een percentagekorting overleeft het splitsen, tot op de cent', async () => {
   const r0 = (await H('/api/supplier/horeca/rekening/open', { kanaal: 'tafel', tafel: 'Tafel 7' })).body.rekening;
   await H('/api/supplier/horeca/rekening/regel', { rekeningId: r0.id, naam: 'Menu', prijs: 33.33, aantal: 3 });

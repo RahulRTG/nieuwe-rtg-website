@@ -59,6 +59,7 @@ function opdracht(args = []) {
     path.join(WORTEL, 'test/bankscherm.e2e.js'),
     path.join(WORTEL, 'test/bureau-modelvrij.e2e.js'),
     path.join(WORTEL, 'test/hulpdienst-modelvrij.e2e.js'),
+    path.join(WORTEL, 'test/rampbeeld-modelvrij.e2e.js'),
     path.join(WORTEL, 'test/modelvrij-open-ingangen.e2e.js'), path.join(WORTEL, 'test/office-controls.e2e.js'),
     path.join(WORTEL, 'test/modelvrije-media.e2e.js'), path.join(WORTEL, 'test/comm.e2e.js'),
     path.join(WORTEL, 'test/modelvrije-leren.e2e.js'), path.join(WORTEL, 'test/office-formulebouw.e2e.js')];

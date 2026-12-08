@@ -33,9 +33,11 @@
     }));
   }
   $('#coordKnop').addEventListener('click', async () => {
-    $('#coordUit').textContent = 'Werkkaart ophalen…';
-    try { const r = await api('keten/rampbeeld/ai', {}); $('#coordUit').textContent = (r.ai ? '' : 'AI-vrije werkkaart · bron: ' + r.bron + '. ') + r.antwoord; }
+    $('#coordKnop').disabled = true;
+    $('#coordUit').textContent = 'Ketenoverzicht ophalen…';
+    try { const r = await api('keten/rampbeeld/ai', { opdracht: 'ketenoverzicht' }); $('#coordUit').textContent = 'Automatisch zonder AI · bron: ' + r.bron + '. ' + r.antwoord; }
     catch (e) { $('#coordUit').textContent = e.message; }
+    finally { $('#coordKnop').disabled = false; }
   });
   function toonRapport(ev) {
     const m = ev.meldingen, e = ev.evacuaties;

@@ -28,7 +28,7 @@ module.exports = (ctx) => {
       const zk = vrijeZiekenhuizen[0];
       adviezen.push('Prio ' + m.prio + ' "' + String(m.tekst).slice(0, 50) + '"' + (m.plek ? ' (' + m.plek + ')' : '') +
         (e ? ': stuur ' + e.naam + ' (' + e.soort + ', ' + van + ')' : ': GEEN vrije eenheid; overweeg op te schalen of bijstand te vragen') +
-        (zk ? '; dichtstbijzijnde ziekenhuis met ruimte is ' + zk.naam + ' (' + zk.beddenVrij + ' bedden)' : '') + '.');
+        (zk ? '; hoogste geregistreerde beddenverschil in dit beeld: ' + zk.naam + ' (' + zk.beddenVrij + ' bedden); afstand en geschiktheid zijn niet bepaald' : '') + '.');
     }
     // ziekenhuizen die vollopen
     for (const z of (b.ziekenhuizen || [])) if (z.beddenTotaal > 0 && z.beddenVrij === 0) adviezen.push(z.naam + ' zit vol; leid nieuwe gewonden om naar een ziekenhuis met ruimte.');
@@ -41,9 +41,12 @@ module.exports = (ctx) => {
     if (!adviezen.length) adviezen.push('Op dit moment geen knelpunten: open meldingen zijn bemand en er zijn vrije bedden. Houd het beeld in de gaten.');
     return adviezen;
   }
-  async function coordinatorAi(viewerCode, vraag) {
+  async function coordinatorAi(viewerCode, vraag, opdracht) {
     const b = beeld(viewerCode);
     if (b.error) return b;
+    if (opdracht !== undefined && (opdracht !== 'ketenoverzicht' || (vraag !== undefined && vraag !== '')))
+      return { status: 422, error: 'Kies ketenoverzicht zonder vrije vraag. Dit overzicht geeft geen inzetadvies.' };
+    if (opdracht === 'ketenoverzicht') return require('./feiten')(b, hulp().bedden);
     const regels = regelAdvies(b);
     const v = String(vraag || '').replace(/[<>]/g, '').trim().slice(0, 300);
     /* De centrale provider kan nog gevuld zijn in een oude processtart; in de

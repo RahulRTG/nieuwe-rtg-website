@@ -104,6 +104,22 @@ test('5. de AI-coordinator doet concrete voorstellen, maar voert niets uit', asy
   assert.equal((await api('/api/office/rampbeeld/ai', {}, office)).status, 200);
 });
 
+test('modelvrij ketenoverzicht houdt eigen ketengrens, kantoorpoort en bronstanden', async () => {
+  const pad = '/api/supplier/keten/rampbeeld/ai', opdracht = 'ketenoverzicht';
+  assert.equal((await api(pad, { opdracht })).status, 401);
+  assert.equal((await api('/api/office/rampbeeld/ai', { opdracht }, tok.URGENCIA)).status, 401);
+  const voor = (await api('/api/supplier/keten/rampbeeld', {}, tok.GUARDIA)).body;
+  const r = await api(pad, { opdracht, code: 'URGENCIA', viewerCode: null }, tok.GUARDIA);
+  assert.equal(r.status, 200); assert.equal(r.body.ai, false); assert.equal(r.body.handmatig, false);
+  assert.equal(r.body.tellingen.eenhedenVrij, voor.totalen.eenhedenVrij);
+  assert.deepEqual(r.body.ziekenhuizen.map(z => z.code), voor.ziekenhuizen.map(z => z.code));
+  assert.ok(!r.body.ziekenhuizen.some(z => z.code === 'CANMISSES'), 'geen transitieve ketentoegang');
+  assert.equal((await api(pad, { opdracht, q: 'Beoordeel patiënt' }, tok.GUARDIA)).status, 422);
+  assert.deepEqual((await api('/api/supplier/keten/rampbeeld', {}, tok.GUARDIA)).body, voor);
+  const kantoor = await api('/api/office/rampbeeld/ai', { opdracht }, office);
+  assert.equal(kantoor.status, 200); assert.ok(kantoor.body.ziekenhuizen.some(z => z.code === 'CANMISSES'));
+});
+
 test('6. het naoefening-rapport: inzettijden, evacuaties en knelpunten, en het komt mee bij afschalen', async () => {
   // opschalen en een melding volledig afhandelen zodat er tijden te meten zijn
   await api('/api/supplier/keten/rampbeeld/schaal', { niveau: 'ramp' }, tok.URGENCIA);

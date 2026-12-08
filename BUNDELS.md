@@ -385,7 +385,7 @@ omlaag.
 
 ## `apps/meldkamer.js`
 
-`public/apps/meldkamer/` -- 5 delen, 493 regels in de delen
+`public/apps/meldkamer/` -- 5 delen, 495 regels in de delen
 
 | deel | onderwerp |
 |---|---|

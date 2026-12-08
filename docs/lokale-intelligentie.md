@@ -56,6 +56,19 @@ beoordeling en besluiten blijven afzonderlijk bij een bevoegde mens. Deze grens
 is geen bewijs dat alle betreffende functies al zijn omgebouwd; handmatige
 werkkaarten tellen niet als automatische uitvoering.
 
+### Gezamenlijk rampbeeld: ketenfeiten zonder inzetadvies
+
+De opdracht `ketenoverzicht` gebruikt uitsluitend het al toegestane beeld:
+de eigen organisatie en rechtstreeks geaccepteerde ketenpartners, of de
+bestaande kantoorprojectie achter de kantoorpoort. Ze telt bronstatussen en
+meldingen, zonder persoonsinhoud, rangschikking of automatische inzet.
+Een ontbrekende of tegenstrijdige zichtbare beddenstand maakt het gezamenlijke
+beddenverschil onbekend; ongeldige waarden worden geweigerd. Verborgen bronnen
+worden niet gecontroleerd of meegerekend. Ook met AI aan wordt geen model
+geraadpleegd. De meldkamerknop kiest dit vaste contract. Afstand, geschiktheid,
+triage, opname en opschaling blijven buiten de berekening en bij bevoegde mensen.
+De oude vrije-vraagroute blijft apart en telt niet als automatische gelijkwaardigheid.
+
 ### Hulpdiensten: bordfeiten zonder triage
 
 De opdracht `bordoverzicht` telt het bestaande eigen korpsbord zonder model,

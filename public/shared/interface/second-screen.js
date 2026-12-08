@@ -9,7 +9,6 @@
     var state = 'peek', vorige = 'panel', editing = false, returnFocus = null, focusTerug = null;
     var mq = w.matchMedia('(min-width:1000px)'), eerste = mq.matches ? 'workspace' : 'peek';
     var uitvoerKijk = null, runtime, composer;
-
     runtime = w.RTGWorkspaceRuntime({
       services: { navigation: nav },
       open: function (url, title) {
@@ -67,7 +66,7 @@
 
     function teken() { composer.draw(state, editing); }
     function aria(s) {
-      var werk = root.querySelector('.cmd-werk'), focus = s === 'focus';
+      var werk = root.querySelector('.ds-command-main'), focus = s === 'focus';
       bank.setAttribute('aria-hidden', s === 'peek' ? 'true' : 'false'); bank.setAttribute('aria-label', 'RTG ' + experience.surfaceName);
       if (focus) { bank.setAttribute('role', 'dialog'); bank.setAttribute('aria-modal', 'true'); }
       else { bank.removeAttribute('role'); bank.removeAttribute('aria-modal'); }

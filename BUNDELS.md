@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 530 delen, 0 zonder onderwerp.**
+**75 bundels, 532 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 107 delen, 10360 regels in de delen
+`public/apps/app-main/` -- 109 delen, 10511 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -43,8 +43,9 @@ omlaag.
 | `app-main-09a2.js` | de levende code en de aan/uit-schakelaar |
 | `app-main-09b.js` | de directe berichten openen |
 | `app-main-10.js` | DIRECTE BERICHTEN, DELEN EN HET BEGIN VAN DE LIVE-VERBINDING |
-| `app-main-10a.js` | DE BELSIGNALEN VAN DE LIVE-VERBINDING (uit app-main-10.js geknipt op de 10 kB): ICE die vooruit liep, en de eerste he... |
+| `app-main-10a.js` | OPNEMEN, OPRUIMEN EN DE BELSIGNALEN; -11 gaat verder in opBelsignaal |
 | `app-main-11.js` | DE LIVE-VERBINDING EN DE DOORGIFTE NAAR DE DYNAMISCHE EDGE |
+| `app-main-11a.js` | HET SALONGESPREK, los van de WebRTC-eigenaar |
 | `app-main-12.js` | DE MELDINGENLIJST, DE BEL EN HET ONGELEZEN-MERK |
 | `app-main-12a-voor.js` | De opbouw van het beginscherm: het vangnet, de melding als er iets leeg blijft, en de volgorde eerst-beeld-dan-gegevens |
 | `app-main-12a.js` | Rendert de hoofdapp en vangt ontbrekende onderdelen gecontroleerd op |
@@ -83,6 +84,7 @@ omlaag.
 | `app-main-29b.js` | het gesprek met Rahul op het beginscherm |
 | `app-main-29c.js` | de werelden aanreiken aan de bank van RTG Command |
 | `app-main-29d.js` | Heel RTG leest de functiegids (eigenaarsbesluit 19 oktober 2026) |
+| `app-main-29e.js` | Edge presenteert dezelfde accountgebonden gids |
 | `app-main-30.js` | de app-regie van de boardroom: uitgezette apps verdwijnen van het springboard |
 | `app-main-31.js` | Achtergrond (wallpaper) in het bedieningspaneel |
 | `app-main-31c.js` | Onderweg: de live reis |
@@ -950,7 +952,7 @@ omlaag.
 
 ## `shared/rtg-editorial-v4.js`
 
-`public/shared/rtg-editorial-v4/` -- 2 delen, 261 regels in de delen
+`public/shared/rtg-editorial-v4/` -- 2 delen, 275 regels in de delen
 
 | deel | onderwerp |
 |---|---|

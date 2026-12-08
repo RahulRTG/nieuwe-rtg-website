@@ -130,7 +130,7 @@ function bewaar(sleutels, auditOp) {
 }
 
 const bewerkCollectie = require('./collectie-bewerken')({
-  store: STORE, postgres, sqlite, db, save
+  store: STORE, postgres, sqlite, db, save, saveDuurzaam
 });
 
 // De tx-veegronde kapt pas na de duurzame grootboek-upsert en doet dat via de

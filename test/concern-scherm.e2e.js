@@ -305,6 +305,29 @@ test('RTG Concern: de eigenaar haalt een dienstverband in, alleen voor wie hij z
 
       await page.goto(base + '/apps/concern.html', { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('#inhaalVak [data-inhaal-code="' + ZAAK + '"]', { timeout: 20000 });
+      const profieltekst = await page.locator('#hoofd .vak', { hasText: 'Vestigingen' }).textContent();
+      for (const activiteit of koppel.body.vestiging.bedrijfsprofiel.activiteiten)
+        assert.ok(profieltekst.includes(activiteit.label), 'activiteit uit de serverprojectie is zichtbaar');
+      assert.match(profieltekst, /dit verleent geen extra rechten/);
+      const beheer = page.locator('[data-vestiging-beheer="' + ves.id + '"]');
+      await beheer.locator('[data-zaak-los="' + ZAAK + '"]').click();
+      await beheer.locator('[data-zaak-impact]').waitFor();
+      assert.match(await beheer.locator('[data-zaak-impact]').textContent(), /Activiteiten eraf:.*Geen extra toegangsrechten/);
+      await beheer.locator('[data-zaak-annuleer]').click();
+      assert.equal((await post(base, '/api/concern/vestigingen', { entiteit: ent.id }, O)).body.vestigingen[0].aantalUnits, 1);
+      await beheer.locator('[data-zaak-los="' + ZAAK + '"]').click();
+      const losAntwoord = page.waitForResponse('**/api/concern/vestiging/zaaklos');
+      await beheer.locator('[data-zaak-bevestig]').click();
+      assert.equal((await losAntwoord).status(), 200);
+      await page.waitForSelector('[data-zaak-keuze] option[value="' + ZAAK + '"]', { state: 'attached' });
+      await beheer.locator('[data-zaak-keuze]').selectOption(ZAAK);
+      await beheer.locator('[data-zaak-koppel]').click();
+      assert.equal((await post(base, '/api/concern/vestigingen', { entiteit: ent.id }, O)).body.vestigingen[0].aantalUnits, 0,
+        'kiezen en voorbereiden koppelt nog niets');
+      const koppelAntwoord = page.waitForResponse('**/api/concern/vestiging/zaak');
+      await beheer.locator('[data-zaak-bevestig]').click();
+      assert.equal((await koppelAntwoord).status(), 200);
+      await page.waitForSelector('#inhaalVak [data-inhaal-code="' + ZAAK + '"]');
       await page.locator('#inhaalVak [data-inhaal-code="' + ZAAK + '"]').click();
       await page.waitForSelector('#inhaalPaneel [data-inhaal-staff]', { timeout: 20000 });
       const paneel = await page.locator('#inhaalPaneel').textContent();

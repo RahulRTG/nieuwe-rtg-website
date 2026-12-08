@@ -64,9 +64,9 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   // Alle verwijzingen van een item (huidige + versies) opruimen.
   function wisItem(it) { wisBytes(it.ref); for (const v of (it.versies || [])) wisBytes(v.ref); }
 
-  function gebruik(key) {
+  function gebruik(key, gelezenBord) {
     let n = 0;
-    for (const it of bord(key).items) { n += it.bytes || 0; for (const v of (it.versies || [])) n += v.bytes || 0; }
+    for (const it of (gelezenBord || bord(key)).items) { n += it.bytes || 0; for (const v of (it.versies || [])) n += v.bytes || 0; }
     return n;
   }
   const schoonNaam = n => schoon(String(n || ''), MAX_NAAM).replace(/[/\\]/g, '-').trim();
@@ -130,15 +130,17 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   const wijzig = require('./bestanden-metadata')({ bord, bewerkCollectie, schoonNaam, nu });
 
   /* ---- de lijst: het hele bord in een keer, plus de Office-spiegel ---- */
-  function lijst(key) {
-    const b = bord(key);
-    veegPrullenbak(b);
+  function lijst(key, opties) {
+    const alleenLezen = opties && opties.alleenLezen === true;
+    const alle = alleenLezen ? (db.data.bestanden || {}) : borden();
+    const b = alleenLezen ? (alle['lid:' + key] || { mappen: [], items: [] }) : bord(key);
+    if (!alleenLezen) veegPrullenbak(b);
     const eigen = b.items.map(it => toon(it, true));
     const code = codenaamVan(key);
     const gedeeld = [];
-    for (const k of Object.keys(borden())) {
+    for (const k of Object.keys(alle)) {
       if (k === 'lid:' + key) continue;
-      for (const it of borden()[k].items) {
+      for (const it of alle[k].items) {
         if (!it.weg && code && (it.gedeeldMet || []).includes(code)) gedeeld.push(toon(it, false));
       }
     }
@@ -148,7 +150,7 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
         // ook de spiegel is een uitgang: de classificatie reist mee (kern/office/uitgangspoort.js)
         classificatie: officeUitgang(d, 'spiegel').classificatie }));
     return { mappen: b.mappen, items: eigen, gedeeld, office,
-      gebruik: gebruik(key), quotum: QUOTUM };
+      gebruik: gebruik(key, b), quotum: QUOTUM };
   }
   function toon(it, vanMij) {
     return { id: it.id, documentVersion: require('./document-contracten').versie(it), naam: it.naam, map: vanMij ? it.map : null, mime: it.mime, bytes: it.bytes,

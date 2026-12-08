@@ -110,6 +110,7 @@
       }
       if (r.body.error) { $('#staat').textContent = ''; zeg(r.body.error); return false; }
       doc.gewijzigd = r.body.gewijzigd; doc.inhoud = inhoud;
+      doc.werkstroomVersie = r.body.werkstroomVersie;
       if (doc.werkstroom) doc.werkstroom.fase = r.body.fase || 'concept';
       if (open === doc) {
         vuil = false;

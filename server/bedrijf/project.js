@@ -35,7 +35,7 @@ module.exports = (sctx) => {
 
   const P = (w) => { if (!w.projecten) w.projecten = {}; return w.projecten; };
   const T = (w) => { if (!w.taken) w.taken = {}; return w.taken; };
-  const takenVan = (w, id) => Object.values(T(w)).filter(t => t.projectId === id);
+  const takenVan = (w, id) => Object.values(w.taken || {}).filter(t => t.projectId === id);
   /* HEET NIET MEER `centen`. Die naam betekende in dit huis drie dingen: hier
      euro->cent, in kern/util.js euro->euro (afronden) en in kern/horeca.js
      alleen afronden. Zie de kop van kern/geld/eenheid.js; de grens die hier
@@ -152,12 +152,12 @@ module.exports = (sctx) => {
     const g = werkPoort(req, res, 'project'); if (!g) return;
     const id = String(req.body.projectId || '');
     if (id) {
-      const p = eigenVeld(P(g.w), id);
+      const p = eigenVeld(g.w.projecten || {}, id);
       if (!p) return res.status(404).json({ error: 'Dat project kennen we niet.' });
       return res.json({ ok: true, project: p, voortgang: voortgang(g.w, p),
         taken: takenVan(g.w, p.id).sort((a, b) => String(a.deadline || '~').localeCompare(String(b.deadline || '~'))) });
     }
-    const rijen = Object.values(P(g.w))
+    const rijen = Object.values(g.w.projecten || {})
       .filter(p => !req.body.werkvorm || p.werkvorm === String(req.body.werkvorm))
       .map(p => Object.assign({ id: p.id, naam: p.naam, werkvorm: p.werkvorm, status: p.status,
         eigenaar: p.eigenaar, eind: p.eind }, { voortgang: voortgang(g.w, p) }));

@@ -32,8 +32,9 @@ async function paintedEdge(page){
  assert.equal(state.children[5].texture,true);
  assert.ok(state.texture>0,'de geschilderde textuur is geladen');
  assert.ok(state.icons.length>0);
- assert.ok(state.icons.every(color=>color==='rgb(255, 255, 255)'),'de iconen op de geschilderde balk zijn wit');
- assert.equal(await bar.locator('.ds-beleving-edgeverf').isVisible(),true);
+ const desktop=await page.evaluate(()=>matchMedia('(min-width: 1200px) and (min-height: 600px)').matches);
+ assert.ok(state.icons.every(color=>color==='rgb(255, 255, 255)'),'de iconen op de geschilderde Edge zijn wit');
+ assert.equal(await bar.locator('.ds-beleving-edgeverf').isVisible(),!desktop);
  assert.equal(await bar.locator('.rtg-adaptive-item-copy').count(),0,'visuele labels ontbreken bewust; aria-labels blijven');
  assert.equal(await bar.locator('button[aria-label]').count(),5);
  await page.evaluate(()=>window.RTGAdaptiveEdge.setState('peek'));
@@ -129,8 +130,8 @@ test('De publieke B2B2C-ervaring wisselt van kant, zoekt in de echte app en past
    await page.locator('.pp-section-index button', {hasText:'Verken het RTG-platform'}).click();
    await page.keyboard.press('Control+k');
    await page.locator('#commandSearch').fill('personeel');
-   await page.waitForSelector('.command-result');
-   assert.match(await page.locator('.command-result').first().innerText(),/Personeel/i);
+   await page.waitForSelector('.ds-reiszoeker__resultaat');
+   assert.match(await page.locator('.ds-reiszoeker__resultaat').first().innerText(),/Personeel/i);
    await page.keyboard.press('Escape');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
    assert.deepEqual(mutations,[]);assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);

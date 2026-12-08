@@ -46,6 +46,10 @@ module.exports = ({ db, save, schoon, anthropic, notify, reserveerTafel, annulee
   const wieBen = () => 'Rahul'; // het ene AI-hart: iedereen praat met Rahul
   const eigen = require('./eigencollectie')({ db, domein: 'kern/fluister', bezit: { fluister: 'kaart' } });
   const lijsten = () => { eigen.bak('fluister'); };
+  const kijk = key => {
+    const p = eigen.kijk('fluister')[key] || { weetjes: [], focus: {} };
+    return Object.assign({}, p, { gesprek: Array.isArray(p.gesprek) ? p.gesprek : [] });
+  };
   const van = key => {
     const alles = eigen.bak('fluister');
     const p = alles[key] || (alles[key] = { weetjes: [], focus: {}, at: nu() });
@@ -124,7 +128,7 @@ module.exports = ({ db, save, schoon, anthropic, notify, reserveerTafel, annulee
   /* De seintjesmotor draait als submodule op een gedeelde context, een
      keer opgebouwd bij het opstarten. */
   const ctx = { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, pay, acties,
-    nu, wieBen, lijsten, van, topFocus, MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, eur, datumInZin };
+    nu, wieBen, lijsten, van, kijk, topFocus, MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, eur, datumInZin };
   const { teSnel, maakSeintjesIndex, bronnenVoor, fluisterSeintjes, fluisterPush, fluisterPushAlle, fluisterProfiel, standVan } = require('./fluister/seintjes')(ctx);
 
   /* Sparren (kern/fluister/sparren.js): Rahul denkt mee om het idee beter te

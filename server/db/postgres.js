@@ -143,6 +143,9 @@ async function startPostgres(voorGereed) {
     pgBasisKlaar = true;
     /* Migraties schrijven transactioneel; verkeer en timers blijven nog dicht. */
     if (typeof voorGereed === 'function') await voorGereed();
+    // Synchrone opstarthelpers kunnen collectiecommits hebben ingepland.
+    // Laat die bestaande commitrij uitlopen zolang de migratiepoort open is.
+    await metOpslagSlot(() => undefined);
     await pg.luister(() => {
       metOpslagSlot(() => pg.haalNieuwer(state.getRuweData(), state.getExternCb()))
         .then(aantal => { if (aantal) snapshotAlsHetMag(); })

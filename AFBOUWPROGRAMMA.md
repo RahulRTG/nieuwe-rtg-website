@@ -7604,3 +7604,801 @@ De twee contracttoetsen in pages-publicatie.test.js falen op de oude
 werkstroom (2 rood) en slagen met deze begrenzing (2 groen). Handmatig
 publiceren blijft een afzonderlijk besluit; deze integratie start het niet.
 De hierboven genoemde open technische kwalificatiepunten blijven bestaan.
+
+### 8 december: RTG Next — expliciet betaalbewijs in de reisbedrijfketen
+
+Binnen NX-03 uit `docs/rtg-unified-business-uitvoeringsplan.md` zijn de
+bestaande klassieke en federatieve reisbetalingen aangescherpt. Ontbrekend of
+truthy succes, ongeldige boekingsreferenties en een fout naast betaalbewijs
+mogen geen betaalbevestiging vormen. Een tegenstrijdige uitkomst behoudt de
+oorspronkelijke claim; herstel leest het bestaande bewijs op dezelfde
+economische identiteit en int niet nogmaals. Nieuwe inning blijft achter
+de actuele bestaande betaal- en huisvrijgavepoorten.
+
+Vijf nieuwe negatieve testgevallen zijn eerst rood uitgevoerd op de oude
+bron en daarna groen. De gerichte regressieronde slaagt 80/80, nul skips,
+inclusief echte HTTP-routes, tenantgrenzen, twee gelijktijdige SQLite-processen,
+herstart en nazorg. De nieuwe foutantwoordproeven zelf gebruiken gesimuleerde
+Pay-antwoorden. De twee gewijzigde kernen halen de gerichte AST-scan.
+
+Dit is lokaal bewijs op de gewijzigde werkboom, geen externe provideracceptatie,
+PostgreSQL-herstelbewijs, volledige suite of productievrijgave. Settlement,
+gedeeltelijke refunds, volledige operationele reisbedrijfkwalificatie en de
+overige Next-pakketten blijven open. APPWERKT is niet opgehoogd; niets live gezet.
+
+### 8 december: RTG Next — Business DNA-projectie en meetintegriteit
+
+Het bestaande werkvormenoverzicht verklaart nu de activiteiten en kandidaat-
+capabilities van een samengesteld bedrijf, met een organisatie-/zaakgebonden
+inhoudsversie. Het blijft een afgeleide projectie, geen extra bedrijfsdatabase,
+sessierecht of operationeel bewijs. De beveiligde route blijft aan de sessiezaak
+gebonden en krijgt `private, no-store`. De PersonalOS HTTP-benchmark weigert
+lege, publieke, foutieve of tijdens de meting van context wisselende composities.
+
+De read-only crypto-inventaris omvat ook browser-JS: 6.962 bronbestanden,
+waaronder 1.412 browserbestanden. 532 bundeldelen worden via de bestaande
+bytegelijke canonieke bundels ontleed; verschillen of ontbrekende bron falen.
+Geen sleutels of bronfragmenten in de inventaris; geen volledige CBOM-claim.
+
+De gerichte regressieronde slaagt 86/86 zonder skips. De verwijderde
+organisatiebinding gaf bij defectinjectie de verwachte falende profieltest.
+Scope en open werk staan in paragraaf 17 van het bestaande gecombineerde plan.
+Dit voltooit niet het gehele programma: zakelijke onboarding, complete
+bedrijfsprocessen, productiebelasting, provideracceptatie en onafhankelijke
+kwalificatie blijven open. Geen APPWERKT-status verhoogd en niets gedeployd.
+
+### 8 december: bedrijfsinrichting — van projectie naar bedienbaar voorstel
+
+De bestaande leveranciersapp toont onder Beheer de huidige bedrijfsactiviteiten
+en laat de manager handmatige aanvullingen vergelijken. De keuzelijst en de
+vergelijking gebruiken de bestaande werkvormeneigenaar. De nieuwe beveiligde
+voorstelroute is alleen voor managers, is zaak- en versiegebonden en activeert
+niets. Vergunningen, rechten, operationele inrichting en lopende verplichtingen
+worden niet als beoordeeld voorgesteld. Details en open grenzen staan in
+paragraaf 18 van `docs/rtg-unified-business-uitvoeringsplan.md`.
+
+42 gerichte kern-/HTTP-/poorttests en één echte Chromium-schermproef zijn lokaal
+geslaagd. Afzonderlijke defectinjecties in de versie- en managerpoort zijn beide
+door hun negatieve proef gevonden. Vier gewijzigde bronbestanden halen de
+AST-controle; de ontwerpcontrole meldt geen schendingen. Het is geen volledige
+suite of platformkwalificatie. Activatie en de gehele zakelijke werkdag blijven
+open; APPWERKT is niet opgehoogd en er is niets live gezet.
+
+### Vervolg RTG Next — regelsimulatie en invoergrenzen
+
+De bestaande bedrijfsregel-eigenaar weigert nu ongeldige drempelbedragen zonder
+ze in nul om te zetten. De nieuwe alleen-lezen simulatie gebruikt de bestaande
+regelselector en basiseisen, werkruimtepoort en semantische regelversie. Zij
+verleent geen goedkeuring. Drempels, scopes, historie, rechten en vergelijking
+met echte contractkeuringen zijn gericht getest. De oude omzettingsfout maakt
+de nieuwe negatieve invoerproef aantoonbaar rood; de correctie is hersteld.
+De bedrijfsprofielbrowserproef dekt nu ook een werkelijk vertraagd antwoord bij
+gewijzigde invoer. Zie paragraaf 19 van het bestaande uitvoeringsplan voor
+reikwijdte en open grenzen. Studio-publicatie en visuele regelbediening blijven
+open. Geen APPWERKT-status verhoogd en geen publicatie uitgevoerd.
+
+### Vervolg RTG Next — regelontwerp zonder activering
+
+De bestaande regelsimulatie kan nu één nieuwe of gewijzigde bedrijfsregel
+vergelijken met de huidige stand, op basis van een verplichte actuele versie.
+Ontwerpen en opslaan delen dezelfde validatie en regelselector. Een echte
+HTTP-keten vergelijkt het voorstel met de keuring van daarna aangemaakte
+contracten; een defectinjectie bewijst dat de projectie geen gedeelde regelopslag
+mag gebruiken. 33 gerichte regressietests slagen. De visuele bediening en de
+inhoudgebonden publicatiebevestiging blijven open. Zie §20 van het bestaande
+RTG Next-uitvoeringsplan; geen volledige kwalificatie of publicatie geclaimd.
+
+### Vervolg RTG Next — persoonsgebonden regelpublicatie
+
+Regelvoorstellen gebruiken nu de bestaande commandoketen voor voorbereiding,
+eenmalige bevestiging en actiebon. Opslaan gebruikt de inhoud van het bewaarde
+plan en dezelfde regeldomeinschrijver; actuele rechten en regelversie worden
+opnieuw gecontroleerd. Overname van een persoonlijk plan door het gedeelde
+beheertoken is na een rode HTTP-proef afgesloten. De gerichte regressieronde
+telt 43 geslaagde tests. §21 van het bestaande uitvoeringsplan beschrijft de
+grenzen: nog geen onafhankelijk bewijs van menselijke aanwezigheid, visuele
+bediening of volledige crashkwalificatie. Geen productstatus verhoogd.
+
+### Vervolg RTG Next — herstel van commandoplannen
+
+Een echte JSON-herstartproef vond verlies na een bevestigd plan; opslagfout-
+injectie vond daarna een regel die ondanks mislukte opslag in RAM bleef staan.
+Plan en uitvoering gebruiken nu de bestaande duurzame bundel met uitgestelde
+HTTP-bevestiging en gericht herstel van hun eigen mutaties. De nieuwe proef
+controleert JSON en SQLite, SIGKILL vóór en na uitvoering, twee opslagfouten en
+herhaling zonder dubbel effect. Zie §22 van het bestaande uitvoeringsplan voor
+preciese grenzen. Dit is geen PostgreSQL-/failoverkwalificatie of productvrijgave.
+
+### Vervolg RTG Next — visuele regelbediening
+
+De bestaande werkapp kan contract- en uitgaveregels vergelijken, voorbereiden
+en persoonlijk bevestigen via dezelfde domeinroutes. Een echte browserproef
+controleert de volledige bediening en blokkeert een verouderd plan nadat een
+andere beheerder de regel heeft gewijzigd. Met de HTTP-regelproeven slagen 20
+gerichte tests. Zie §23 van het uitvoeringsplan voor reikwijdte en open grenzen;
+dit is geen volledige Studio- of APPWERKT-kwalificatie en niets is gepubliceerd.
+
+### Vervolg RTG Next — sessieraces in WorkOS
+
+Vier eerst falende proeven bewezen dat oude antwoorden een nieuwe sessie konden
+uitloggen of de gekozen werkruimte overschrijven. De bestaande sessiekern bindt
+deze overgangen nu aan een generatie en controleert het account bij bootstrap.
+Regelbeheer wist oude invoer direct bij sessiewisseling. Een echte browserproef
+houdt een serverantwoord vast tot na opnieuw inloggen en bewijst dat er geen
+oude bevestiging verschijnt. Elf gerichte tests slagen; §24 van het bestaande
+uitvoeringsplan beschrijft de grenzen. Geen algemene privacykwalificatie of
+productstatusverhoging.
+
+### Vervolg RTG Next — historisch regelherstel
+
+Contract- en uitgaveregels kunnen vanuit de bestaande werkapp naar een
+volledige historische inhoud terug, via dezelfde vergelijking en persoonlijke
+commandobevestiging. De server kiest de inhoud uit eigen historie; vervalste
+waarden en onvolledige oude scope worden geweigerd. Terugzetten maakt een
+nieuwe wijziging en bewaart de historie. Een echte HTTP-proef laat een reeds
+actief contract onaangetast; browserbediening en regressies slagen samen met
+34 tests. Zie §25 van het uitvoeringsplan voor grenzen; geen volledige Studio-
+of productkwalificatie en geen publicatie.
+
+### Vervolg RTG Next — Business DNA per vestiging
+
+Het bestaande Concern-beeld en scherm tonen nu samengestelde activiteiten uit
+de gekoppelde zaakprofielen, met bronverwijzingen en een contextgebonden versie.
+Verplaatsen wijzigt de projectie zonder de zaakadministratie te kopiëren of te
+wissen. Een gesloten vestiging kan geen nieuwe zaak meer opnemen; een gerichte
+defectinjectie bewijst dat de sluitingsproef deze poort werkelijk bewaakt.
+Kern-, echte HTTP- en browserproeven slagen. §26 van het uitvoeringsplan benoemt
+de precieze dekking en resterende activatie-/rolketens. Geen productvrijgave.
+
+### Vervolg RTG Next — activiteiten koppelen via Concern
+
+De eigenaar kan bestaande zaken uit zijn actuele beheerrelaties kiezen en na
+afzonderlijke bevestiging koppelen of losmaken. De bestaande routes controleren
+de meegestuurde profielversie en het actuele beheerrecht. Browserproeven dekken
+annuleren, losmaken en opnieuw koppelen; de HTTP-proef trekt het echte beheerrecht
+in en ziet een eerdere keuze daarna geweigerd. Zie §27 van het uitvoeringsplan:
+geen nieuwe rechtenbron, geen volledige operationele activering en geen release.
+
+### Vervolg RTG Next — Concern-context bij vertraagde antwoorden
+
+Een rode browserproef toonde Alfa-inhoud onder de keuze Bravo. Het scherm
+verwerpt nu oude laadrondes en verwijdert de oude bediening bij wisselen.
+Een echte twee-tabbladenproef controleert uitloggen terwijl een serverantwoord
+onderweg is; de oude zaakbediening keert niet terug. De testopzet is gecorrigeerd
+zodat een herlaad niet zelf opnieuw een accounttoken injecteert. Zie §28 van
+het uitvoeringsplan voor reikwijdte; geen algemene privacy- of productclaim.
+
+### Vervolg RTG Next — impact van vestigingsactiviteiten
+
+Concern vergelijkt vóór bevestiging welke activiteiten en mogelijke functies
+bij koppelen of losmaken veranderen. Het scherm bindt bevestiging aan het
+huidige én voorgestelde profiel; de server rekent dit opnieuw en controleert
+actuele koppelrechten. Personeel, vergunningen en verplichtingen blijven
+expliciete afzonderlijke beoordelingen. 23 gerichte kern-, HTTP-, browser- en
+domeingrensproeven geslaagd; zie §29 van het uitvoeringsplan voor de exacte
+grenzen. Geen volledige operationele activering, productkwalificatie of release.
+
+### Vervolg RTG Next — WorkOS-dashboardcontext
+
+Het start- en directiebeeld verwerpen antwoorden uit eerdere werkruimtes of
+laadrondes en wissen hun gegevens bij sessiewisseling. Twee rode proeven
+bevestigden de oorspronkelijke overschrijving; 11 gerichte proeven en 2
+Chromium-ketens slagen na herstel. Zie §30 van het Unified Business-plan.
+De zakelijke PersonalOS-compositie en volledige contextkwalificatie blijven
+open; dit herstel verhoogt geen APPWERKT-status en is niet gepubliceerd.
+
+### Vervolg RTG Next — snelle acties zijn bediening
+
+De tien WorkOS-startacties openen nu bestaande formulieren of leespanelen,
+met focus op het juiste veld; openen schrijft niets. Niet-bestaande of
+verkeerd benoemde verwijzingen zijn gecorrigeerd, niet als voltooid meegeteld.
+Een echte browserroute maakt vanaf de briefing een taak en leest haar terug.
+12 gerichte proeven en 4 Chromium-ketens slagen; de tijdelijke lege
+identiteitskop uit §30 is daarbij hersteld. Zie §31 van het uitvoeringsplan:
+geen volledige procesdekking, productkwalificatie of publicatie.
+
+### Vervolg RTG Next — module- en formuliercontext
+
+De bestaande WorkOS-modulelijsten, uitgaven en generieke formulieren binden
+hun antwoorden aan de huidige laadronde en werksessie. Oude taken overschrijven
+geen contractenpaneel; sessiewisseling wist formuliergegevens en zoektermen.
+15 gerichte proeven en 5 Chromium-ketens slagen. Zie §32 van het
+uitvoeringsplan voor reikwijdte en resterende uitbreidingspanelen. Geen
+APPWERKT-statusverhoging, volledige isolatieclaim of productiepublicatie.
+
+### Vervolg RTG Next — Concern-bedrijfsprofiel binnen WorkOS
+
+De eigenaar kan via de bestaande entiteitskoppeling in WorkOS de actuele
+Concern-vestigingen en activiteiten lezen. Account, persoonlijk lidmaatschap,
+beheerrecht en entiteitseigendom worden per aanvraag gecontroleerd. De
+leesafhankelijkheden zijn gedeclareerd; geen tweede bron of nieuw rechtenmodel.
+16 gerichte proeven slagen, inclusief echte account-/browserketen en directe
+weigering na rolintrekking. Zie §33 van het uitvoeringsplan. Zakelijke
+PersonalOS en medewerker-scopes blijven open; geen productstatusverhoging.
+
+### Vervolg RTG Next — vestigingsscope bij gedelegeerd beheer
+
+WorkOS-beheer geeft niet vanzelf inzage in de hele gekoppelde onderneming.
+De bestaande Concern-scopepoort begrenst de bedrijfsprofiellezing nu per
+vestiging voor niet-eigenaren. De echte keten bewijst scopewijziging,
+afdelingsgrens, rolverlies, verstreken dienstverband en een niet-meetellende
+directierol bij een andere werkgever. Zie §34; 9 gerichte proeven geslaagd.
+Operationele medewerkersroutes en zakelijke PersonalOS blijven open.
+
+### Vervolg RTG Next — afgewezen personeelswijziging zonder rechtenlek
+
+Concern valideert een dienstverbandwijziging nu volledig voordat rol en scope
+op de levende bronrij worden toegepast. Onbekende, vreemde en gesloten
+vestigingen laten de oorspronkelijke rij intact. De echte WorkOS-keten bewijst
+dat een afgewezen promotie geen profielinzage oplevert. 25 gerichte tests slagen;
+zie §35 van het uitvoeringsplan. Dit is geen bewijs voor opslagfalenherstel of
+volledige productkwalificatie.
+
+### Vervolg RTG Next — bestaande werkdaggegevens zichtbaar
+
+De WorkOS-werktafel toont nu de al aanwezige uitgaven-, onboarding- en
+nieuwsbronnen. Bronuitval wordt geen blok met ontbrekende getallen; verboden
+bronnen verschijnen niet als ontbrekende functies. 12 gerichte tests slagen,
+inclusief vier browserketens met echte gegevens en bestaande acties. Zie §36
+van het uitvoeringsplan. Zakelijke PersonalOS en de volledige operationele
+werkdag blijven open; geen productstatusverhoging of publicatie.
+
+### Vervolg RTG Next — werkdagoverzichten openen hun bestaande module
+
+Elf zakelijke overzichtsblokken zijn nu direct bruikbaar als ingang naar hun
+bestaande module. De adapter voert geen mutatie uit en wist oude zoekfilters.
+Zeven gerichte contracttests en vier browserketens slagen; de uitgebreide
+keten toetst alle elf ingangen, toetsenbordbediening en bestaande taakopslag.
+Zie §37. Dit is geen volledige sectorwerktafel of productkwalificatie.
+
+### Vervolg RTG Next — inloggen zonder oude sessie-effecten
+
+De inlogcallback kan een nieuwere werksessie niet meer wissen of openen op
+basis van een oud antwoord. Een lege of mislukte controle opent niets; een
+actuele weigering blijft zichtbaar. Tien gerichte scriptproeven en vier echte
+browserketens slagen. Zie §38 voor bewijs en begrenzing. Geen volledige
+productkwalificatie of publicatie.
+
+### Vervolg RTG Next — werksessie veilig tussen tabbladen
+
+Een andere tab die de sessie wijzigt sluit nu de oude lokale WorkOS-sessie,
+zonder de nieuwe opgeslagen sessie te verwijderen. Focus en API-aanroepen
+controleren ook gemiste opslagwijzigingen. Dertien gerichte scriptproeven en
+vier browserketens slagen, inclusief twee echte tabbladen met een vertraagd
+serverantwoord. Zie §39. Geen bewijs voor tokenintrekking op andere apparaten
+of volledige productkwalificatie.
+
+### Vervolg RTG Next — agendabron en zakelijke compositiegrens
+
+WorkOS leest de persoonlijke agenda nu met de canonieke sleutelhelper, zodat
+echte afspraken niet langer als een lege agenda verschijnen. De echte keten
+bewijst afzonderlijke afspraken voor twee gekoppelde leden, geen notitie-inhoud
+en geen persoonlijk blok voor het beheer-token. 17 gerichte tests slagen.
+Zie §40: PersonalOS/Experience hebben nog geen gekwalificeerde zakelijke
+vestigingscontext; deze reparatie claimt die compositie niet.
+
+### Vervolg RTG Next — Experience-antwoorden niet cachebaar
+
+Persoonlijke Experience-antwoorden vallen nu onder de centrale no-store-regel,
+ook vóór authenticatie en bij een herhaalde opdracht uit de idempotentielaag.
+De echte dubbele brokeropdracht onthulde dat routegebonden headers daarvoor
+onvoldoende waren. 17 gerichte HTTP-/kernproeven slagen; één domeineffect en
+één bewijsrecord blijven behouden. Zie §41, inclusief de nog vereiste
+autoritatieve zakelijke baseline voor Experience-contexten.
+
+### Vervolg RTG Next — brongebonden zakelijke contextbeschrijving
+
+Het bestaande startantwoord beschrijft nu de actieve werkruimte en het
+persoonlijk gekoppelde lidmaatschap in het bestaande Experience-formaat.
+De context blijft stabiel; een rolwijziging verandert de revisie. 17 gerichte
+kernproeven en vijf echte ketens slagen. Zie §42: dit object verleent geen
+rechten en is nog niet als zakelijke brokercontext geactiveerd. Volledige
+PersonalOS-compositie en productiekwalificatie blijven open.
+
+### Vervolg RTG Next — eenduidige zakelijke productie-identiteit
+
+Dubbele lidrecords voor hetzelfde account worden nu door de bestaande
+productiepoort geweigerd; objectvolgorde mag geen bevoegdheden bepalen.
+De eerst falende proef is na reparatie groen. 28 gerichte proeven slagen,
+inclusief verse rolberekening, intrekking, tenantgrenzen, opslaguitval en
+bestaande HTTP-/browserketens. De credential-deur noemt nu ook bedrijfsprofiel
+en regelsimulatie. Zie §43: de nieuwe productiepoortketen gebruikt een
+gecontroleerde opslagadapter en is geen PostgreSQL-productiekeuring.
+
+### Vervolg RTG Next — zakelijke bronnen zonder persoonlijke nevenlezingen
+
+De bestaande WorkOS-startdeur kan nu een expliciet werkruimtebeeld leveren.
+Alle vijftien bronnen zijn bij hun eigenaar geclassificeerd. Persoonlijke en
+ongeclassificeerde bronnen worden daarin niet aangeroepen; actuele rechten
+blijven bepalend. Twaalf gerichte proeven en twee echte HTTP-/browserketens zijn
+groen. Zie §44 voor bewijs en grenzen: dit activeert nog geen zakelijke
+Experience-broker en verandert de bestaande persoonlijke werktafel niet.
+
+### Vervolg RTG Next — zakelijke Experience-leesintegratie
+
+De bestaande Experience-projectieroute leest nu een expliciete eigen werkruimte
+via dezelfde WorkOS-poort en bronassembler. In productie gaat daar dezelfde
+verse autoritatieve baseline aan vooraf. Privébronnen, client-projecties en
+vreemde lidmaatschappen blijven buiten het beeld; actuele rollen bepalen de
+blokken. Dertig gerichte proeven en vijf echte ketens slagen. Zie §45: dit is
+alleen de leesintegratie. Zakelijke brokeracties, objectverwijzingen, resume,
+PersonalOS en productie-/PostgreSQL-kwalificatie blijven open.
+
+### Vervolg RTG Next — brongebonden zakelijke objectreferenties
+
+Taken, projecten, verkoopkansen en nieuwsartikelen krijgen in de zakelijke
+Experience-projectie stabiele, werkruimtegebonden referenties uit de bestaande
+bronselectie. Geen tweede opslag, fictieve objecten of onbewezen deeplinks.
+Persoonlijke voorkeuren worden niet meer voor zakelijke sortering gelezen.
+Zeventien gerichte proeven en vijf echte HTTP-/browserproeven slagen, inclusief
+echte taakaanmaak, herhaalde projectie en afronding. Zie §46 voor de grenzen.
+
+### Vervolg RTG Next — van zakelijke objectlink naar echt dossier
+
+Experience-objectlinks openen het bestaande WorkOS-paneel via de bestaande
+dossierroute, met nieuwe toegangscontrole bij iedere lezing. Oude feiten en
+vertraagde antwoorden blijven niet staan na een contextwisseling. De echte
+browserketen bewijst openen, intrekken, verversen en opnieuw toelaten; veertien
+gerichte scriptproeven slagen. Een aangetoond verversprobleem is opgelost met
+een bereikbare dossierknop. Zie §47; zakelijke mutaties en PersonalOS zijn
+hiermee nog niet voltooid.
+
+### Vervolg RTG Next — actuele zakelijke bevestigingsstap
+
+Plan, zoekresultaat, bevestigingsknop en uitvoeringsuitslag in de bestaande
+WorkOS-commandobalk zijn nu opdracht- en sessiegebonden. Oude antwoorden kunnen
+geen nieuwe bevestiging vervangen; dubbel klikken stuurt één uitvoering en een
+onzekere uitslag wordt niet automatisch herhaald. Zeven gerichte proeven en
+negen echte ketenproeven slagen; de uitgebreide browserproef houdt daarnaast
+een echt oud planantwoord vast en is groen. Zie §48: dit beschermt de bestaande
+uitvoerder, maar voltooit de zakelijke Experience-brokerintegratie nog niet.
+
+### Vervolg RTG Next — onzeker antwoord veilig terugvinden
+
+Nieuwe zakelijke actiebonnen zijn aan het oorspronkelijke plan gekoppeld.
+De commandobalk biedt na een onzekere uitvoering een uitsluitend lezende
+controle. Bonnen en aantallen volgen eigendom en actuele rechten; ontbrekend
+bewijs wordt niet als niet-uitgevoerd voorgesteld. Twaalf gerichte proeven en
+tien echte HTTP-/browserproeven slagen, inclusief verloren antwoord na echte
+taakcommit, teruggevonden bon en exact één uitvoering. Zie §49; productieherstel,
+zakelijke brokerintegratie en eindkwalificatie blijven open.
+
+### Vervolg RTG Next — begrensde zakelijke domeinuitvoerder
+
+De bestaande uitvoerder weigert onbekende werkwoorden, verkeerde actor of
+werkruimte, ontbrekende rechten en ongeldige invoer vóór een domeinmutatie.
+Alleen-lezen wordt nu ook bij gecombineerde rollen in beide commandostappen
+afgedwongen. Twaalf gerichte proeven en dertien echte HTTP-/browser-/herstartproeven
+slagen. Zie §50: behoud van domeineigendom en herstel is lokaal bewezen, maar
+de zakelijke Experience-mutatie en platformbrede kwalificatie blijven open.
+
+### Vervolg RTG Next — gelijktijdigheid in de gedeelde broker
+
+Een vastgehouden domeinadapter maakte aantoonbaar dat de algemene broker dezelfde
+actie gelijktijdig kon betreden. Proceslokale bewaking laat herhalingen met
+dezelfde sleutel nu wachten en het duurzame resultaat herlezen; een andere
+sleutel voor dezelfde lopende preview wordt geweigerd. Onafhankelijke acties
+blijven vrij. 32 gerichte proeven en zeven echte HTTP-proeven slagen. Zie §51:
+dit is geen clustergrendel of generieke rollback en opent nog geen zakelijke
+Experience-mutatie.
+
+### Vervolg RTG Next — duurzame Experience-voorstellen
+
+De algemene broker neemt alleen deel aan een reeds duurzame buitenbundel.
+De preview-HTTP-route wacht nu eveneens op duurzame opslag voordat zij een
+bevestigbaar voorstel teruggeeft. Beide fouten zijn eerst gereproduceerd,
+waaronder een werkelijk verdwenen voorstel na SIGKILL. 35 gerichte proeven en
+negen echte HTTP-/herstartproeven slagen; JSON en SQLite behouden voorstel,
+afspraak en één bewijs over harde herstarts. Zie §52 voor de nog open grenzen.
+
+### Vervolg RTG Next — replay na opslagfout
+
+Een echte verloren commit gaf bij de tweede aanvraag onterecht een succesvol
+RAM-replayantwoord. Replay gaat nu opnieuw door de bestaande duurzame
+opslaggrens, zonder tweede domeinaanroep of bewijsregel. 36 gerichte proeven en
+zeven echte HTTP-/herstartproeven slagen. Zie §53: herbevestiging is geen
+generieke rollback en kwalificeert nog geen nieuwe zakelijke brokeracties.
+
+### Vervolg RTG Next — voorbereide bewijsafronding
+
+De bestaande Experience-eigenaar berekent bewijs en herhaalontvangst nu volledig
+voordat zij de stand aanpast. Voorbereidingsfouten laten de bronstand intact;
+verbruikte previews en gebruikte sleutels worden niet opnieuw afgerond.
+38 gerichte proeven en zes echte HTTP-/herstartproeven slagen. Zie §54: dit
+bereidt geïsoleerde database-uitvoering voor maar vervangt die aansluiting niet.
+
+### Vervolg RTG Next — attention zonder voortijdige mutatie
+
+Een fout vóór bewijsafronding liet nog een gezien-markering achter. De adapter
+bereidt nu alleen voor; de bestaande Experience-eigenaar schrijft attention,
+bewijs en ontvangst samen na succesvolle voorbereiding. 40 gerichte proeven
+en zes echte HTTP-/herstartproeven slagen. Zie §55 van de uitvoeringsbijlage:
+de database-isolatie en zakelijke brokerintegratie blijven open.
+
+### Vervolg RTG Next — duurzame SQLite-collectiepoort
+
+De bestaande collectiepoort kan expliciet dezelfde FULL-garantie vragen als
+de duurzame SQLite-schrijver, inclusief no-opbarrière en beleidsherstel.
+Onbewezen opslagvarianten weigeren deze nieuwe optie vóór uitvoering.
+40 opslagproeven en zes Experience-HTTP-/herstartproeven slagen; de brede
+repositorycontrole heeft nog open meldingen. Zie §56 van de uitvoeringsbijlage:
+de brokerbedrading en overige opslagvarianten zijn nog niet voltooid.
+
+### Vervolg RTG Next — bevestigde JSON-collectiecommit
+
+De bestaande JSON-schrijver bevestigt zijn volledige fsync/rename-keten nu
+expliciet aan de collectiepoort. Een fout vóór rename herstelt RAM; een fout
+erna blijft onzeker en bewaart de volledige ontvangst voor herbevestiging.
+50 opslagproeven en zes Experience-HTTP-/herstartproeven slagen. Zie §57:
+PostgreSQL-bedrading, geïsoleerde brokeruitvoering en eindkwalificatie blijven open.
+
+### Vervolg RTG Next — PostgreSQL-collectiepoort met expliciet schrijfbeleid
+
+De duurzame optie is door de bestaande opslagrij en verzoekaudit heen
+aangesloten. PostgreSQL verifieert het schrijfbeleid vóór uitvoering en
+herbevestigt bestaande ontvangsten met een eigen synchrone commit.
+22 opslagproeven, negen echte PG-testresultaten en 40 Experience-proeven slagen.
+Zie §58: brokerisolatie, failover, prestatiemeting en eindkwalificatie blijven open.
+
+### Vervolg RTG Next — geïsoleerde attention-uitvoering
+
+De bestaande attention-intentie gebruikt nu de duurzame collectiepoort voor
+status, previewverbruik, bewijs en ontvangst samen. De contextgebonden
+werkkopie sluit asynchrone ontsnapping af. 44 gerichte proeven slagen; de
+JSON/SQLite-herstartketens controleren nu ook attention en dezelfde ontvangst.
+Zie §59: overige domeinacties, de PG-brokerketen en eindkwalificatie blijven open.
+
+### Vervolg RTG Next — PG-brokerketen en lezen zonder scheppen
+
+Twee echte PostgreSQL-workers bevestigen dezelfde attention eenmaal; een
+nieuwe worker herhaalt dezelfde ontvangst. De echte HTTP-/herstartproef vond
+en sloot verborgen opslagmutaties in het WorkOS-overzicht. Twee PG-ketenproeven
+en 88 domein-/regressieproeven slagen. Zie §60: vroege opstartschrijfpogingen,
+andere intenties en brede eindkwalificatie blijven open.
+
+### Vervolg RTG Next — gecontroleerde opstart en commitcrashes
+
+De demo-personeelsvoorbereiding wacht binnen de bestaande pre-ready fase op
+de accountspiegel; de collectiecommitrij loopt uit vóór het sluiten van die
+fase. PG-pasgeschiedenis overleeft aantoonbaar een harde herstart zonder
+duplicatie. Echte workercrashes vóór en na SQL-COMMIT bewijzen rollback of
+replay van dezelfde attention-ontvangst. Vier PG-proeven en negentien
+aanvullende regressieproeven slagen. Zie §61: dit kwalificeert geen andere
+intenties, provideracties of platformbrede productie-eigenschappen.
+
+### Vervolg RTG Next — zakelijke snapshotherstelgrens
+
+WorkOS draait een reeds zichtbare JSON-snapshot niet meer alleen in RAM terug
+wanneer directorybevestiging ontbreekt. Taak, verbruikt plan en actiebon blijven
+samen; het antwoord blijft een fout. De eerst falende regressie en de echte
+bestands-/procesherstartproef slagen, naast de bestaande gerichte uitvoerings-
+en boncontroles (veertien proeven). Zie §62: dit activeert nog geen zakelijke
+broker en bewijst geen stroomuitvalbestendigheid van een onbevestigde rename.
+
+Aanvullend herstelt dezelfde commitgrens nu ook een ongeldige handlerretour
+vóór de opslagbundel sluit. De achttien gerichte proeven omvatten twee eerst
+falende regressies en JSON/SQLite-herstart zonder de afgewezen taak. Zie §62;
+zakelijke brokeractivatie blijft een afzonderlijk open integratiestuk.
+
+### Vervolg RTG Next — zakelijke commando-inventaris
+
+Werkstart, boninzage en Experience delen nu de bestaande WorkOS-handelingstabel
+voor beschikbare commando's. Actuele rechten en alleen-lezen bepalen wat wordt
+getoond; de projectie draagt de domeineigenaar en bestaande app-ingang, geen
+nieuwe uitvoeringsbevoegdheid. 37 gerichte proeven slagen. Zie §63: aansluiting
+van de browser en zakelijke broker blijft open.
+
+### Vervolg RTG Next — commando's in de bestaande WorkOS-bediening
+
+De werkstart toont de serverinventaris en opent de bestaande taak-, ticket- of
+regelbediening zonder automatisch een plan of uitvoering aan te vragen.
+Sessiewisseling en nieuwe keuzes maken oude knoppen ongeldig. Dertien gerichte
+browsercodeproeven en de echte commandobalk-browsertest slagen. Zie §64: de
+algemene zakelijke Experience-broker en brede eindkwalificatie blijven open.
+
+### Vervolg RTG Next — identiteitsbinding in de zakelijke werkkopie
+
+De bestaande WorkOS-identiteitscontrole kan nu dezelfde beslisregels toepassen
+op een complete commitwerkkopie, zonder cacheterugval of tweede opslaglezing.
+De oorspronkelijke requestcontext blijft intact. Twintig verschillende
+gerichte context-/credentialproeven slagen, inclusief de bestaande HTTP-
+sleutelketen. Zie §65: de ingang opent zelf geen transactie; aansluiting van
+rollen, domeinmutatie en ontvangst binnen één commit blijft nog nodig.
+
+### Vervolg RTG Next — gedeelde afronding van werkhandelingen
+
+De bestaande commandoroute gebruikt één domeinafronding voor uitvoering,
+planverbruik, actiebon en journaal. Actuele actor, werkruimte, rechten en het
+oorspronkelijke planobject blijven vereist; opslaan en antwoorden blijven bij
+de commitlaag. Dertig gerichte proeven slagen, inclusief HTTP en echte
+opslag-/herstartproeven. Zie §66: zakelijke brokeractivering, gezamenlijke
+quota-/rollencontrole en brede eindkwalificatie blijven open. Geen uitrol.
+
+### Vervolg RTG Next — quota en rollen uit dezelfde zakelijke werkkopie
+
+De interne WorkOS-werkkopie gebruikt nu dezelfde contractregel zonder cache-
+of write-behind-terugval. De bestaande rollenpoort leest het gebonden lid;
+quota-uitputting, ontbrekende quota-engine en alleen-lezen behouden hun grens.
+27 gerichte proeven slagen, inclusief de bestaande contract-HTTP-keten. Zie
+§67: de volledige duurzame zakelijke commit, replay en brokeractivering
+blijven nog te bouwen en te kwalificeren. Geen uitrol.
+
+### Vervolg RTG Next — zakelijke duurzame opslaggrens
+
+Een interne factory verbindt de bestaande poorten met de typed duurzame
+commit van tenants en werkruimtes. Vijftien gerichte proeven slagen, waaronder
+echte JSON-/SQLite-terugrol en herstart na harde processtop met gezamenlijke
+taak, actiebon, journaal en quotum. Zie §68: productiebedrading, PostgreSQL-
+concurrentie, bevestiging en brokerreplay blijven open. Geen uitrol.
+
+### Vervolg RTG Next — zakelijke PostgreSQL-serialisatie
+
+Twee echte processen zijn tegelijk op dezelfde tenantgrendel getest, zowel met
+een krap als ruim quotum. Beide proeven slagen: één taak, bon en journaalregel,
+correct planverbruik en overeenkomstige quota. De proeven zijn opgenomen in
+de bestaande PostgreSQL-toetslijst. Zie §69: dit is nog geen brokerreplay;
+SQL-crashherstel, bevestiging en productiebedrading blijven open. Geen uitrol.
+
+### Vervolg RTG Next — zakelijke SQL-crashgrens
+
+Vier PostgreSQL-proeven slagen, inclusief echte SIGKILL direct vóór en ná
+COMMIT. De gezamenlijke tenant-/werkruimtestaat blijft volledig oud of nieuw;
+een verbruikt plan wordt niet opnieuw uitgevoerd. Zie §70: dezelfde ontvangst
+teruggeven bij herhaling, gebruikersbevestiging en productiebedrading blijven
+open. De proefhelper is geen publieke bevestigingsroute. Geen uitrol.
+
+### Vervolg RTG Next — gedeelde bevestigingsbeslissing
+
+De bestaande WorkOS-route gebruikt nu één herbruikbare bevestigingscontrole
+voor actor, werkruimte, planidentiteit, tijd, code en actuele rechten.
+23 gerichte proeven slagen, inclusief de bestaande HTTP-commandoketen en
+opslagherstel. Zie §71: zakelijke brokerpreview/ontvangst en de typed commit
+moeten nog worden verbonden zonder dubbele bevestiging. Geen uitrol.
+
+### Vervolg RTG Next — gedeelde bevestig-en-uitvoeropdracht
+
+WorkOS HTTP en de zakelijke PostgreSQL-proeven gebruiken dezelfde volledige
+domeinopdracht voor plan, bevestiging, uitvoering en actiebon. Vijf echte
+PostgreSQL-proeven en achttien overige gerichte proeven slagen. Zie §72:
+brokerpreview, ontvangst/replay en zakelijke contextactivatie blijven open.
+Geen nieuwe planopslag, publieke route of uitrol.
+
+### Vervolg RTG Next — gezamenlijk zakelijk effect en Experience-ontvangst
+
+De interne typed commit kan de bestaande Experience-opslag meenemen naast
+tenant en werkruimte. 22 gerichte proeven slagen, inclusief echte JSON-/SQLite-
+terugrol na ontvangstafronding en harde herstart met gekoppelde bon en bewijs.
+Zie §73: de echte brokerpreview/replay, drie-collectie-PostgreSQL-kwalificatie
+en productiebedrading blijven open. Geen tweede bewijsregister of uitrol.
+
+### Vervolg RTG Next — drie-collectie-PostgreSQL-kwalificatie
+
+Negen echte PostgreSQL-proeven slagen, inclusief races en SIGKILL aan beide
+kanten van COMMIT met gekoppelde zakelijke actie en Experience-ontvangst.
+Nieuwe opslaginstanties bevestigen de corresponderende bon en integere
+bewijsketen. Zie §74: publieke brokerpreview, geautoriseerde replay en
+productiebedrading blijven open. Geen productstatusverhoging of uitrol.
+
+### Vervolg RTG Next — gedeelde zakelijke voorstelopbouw
+
+De bestaande planroute gebruikt één herbruikbare domeinvoorbereider voor
+interpretatie, rechten en planvorm. 43 gerichte proeven slagen, inclusief
+bedrijfsregelpublicatie met opslagfouten en harde herstart. Zie §75: dezelfde
+voorbereider moet nog met brokerpreview en replay worden verbonden. Geen
+tweede planregister, zakelijke intentactivering of uitrol.
+
+### Vervolg RTG Next — zakelijke runtime-adapter
+
+Een interne brokeradapter gebruikt dezelfde WorkOS-voorstel- en uitvoerfuncties
+als de HTTP-route. Achttien gerichte proeven slagen; de planvingerafdruk en
+actuele domeincontrole weigeren gewijzigde inhoud of bevoegdheden. Zie §76:
+de adapter is nog niet publiek geregistreerd; contextbinding, brokerpreview
+en geautoriseerde replay blijven te integreren. Geen uitrol.
+
+### Vervolg RTG Next — tijdelijke zakelijke Experience-context
+
+De contextmodule kan een door WorkOS gecontroleerde werkruimte tijdelijk
+binden, zonder privéactierechten, andere actoren of async-doorlekken.
+Dertig gerichte proeven slagen, inclusief de echte zakelijke adapter binnen
+en buiten de scope. Zie §77: montage met broker en productiecommit blijft
+open; publieke contextactivering blijft uit. Geen uitrol.
+
+### Vervolg RTG Next — gezamenlijke zakelijke brokerketen
+
+De bestaande broker heeft interne zakelijke preview-/uitvoer-ingangen met
+actuele autorisatie bij replay. De Experience-kern monteert ze via de WorkOS-
+eigenaar in dezelfde drie-collectiecommit. 27 gerichte proeven en 19 echte
+PostgreSQL-proeven slagen, inclusief gelijktijdige processen en SIGKILL vóór
+en ná COMMIT. Zie §78–79 van het bestaande uitvoeringsplan. Publieke bediening,
+volledige JSON/SQLite-ketenkwalificatie en meting ná de buitencommit blijven
+open. Geen productstatusverhoging of uitrol.
+
+### Vervolg RTG Next — lokale brokerkwalificatie en observatie na commit
+
+De echte zakelijke brokerketen is nu ook op JSON en SQLite beproefd over
+previewherstel, rollback, harde herstart, replay en opgeslagen rechtenintrekking.
+Dezelfde kernelmontage blijft op PostgreSQL groen. Operationele observaties
+gebruiken de bestaande meters en volgen pas na de buitencommit; een meterfout
+verandert het productbesluit niet. Zie §80–81 van het uitvoeringsplan voor
+bewijs en grenzen. Publieke routing, bediening en bredere programma-afbouw
+blijven open. Geen uitrol of productstatusverhoging.
+
+### Vervolg RTG Next — contextgebonden bewijsinzage
+
+Persoonlijke bewijslezing schermt zakelijke inhoud af; de interne zakelijke
+inzage hercontroleert werkruimte en actuele handelingrechten. De bronketen
+blijft intact en een selectie wordt niet als zelfstandig verifieerbare export
+gepresenteerd. De ketencontrole detecteert nu ook verdwenen eindregels tegenover
+het opgeslagen keteneinde. Zie §82 van het uitvoeringsplan voor de selectie-,
+opslag-, HTTP- en herstartproeven en hun grenzen. Zakelijke publieke routing
+en bediening blijven open. Geen statusverhoging of uitrol.
+
+### Vervolg RTG Next — bestaande zakelijke HTTP-ingangen aangesloten
+
+Preview, uitvoering en bewijslezing gebruiken bij een expliciete werkruimte
+de gezamenlijke zakelijke commit. Een fout leidt niet tot een persoonlijke of
+legacy-terugval. De bestaande actuele sessiecontrole wordt ook na wachten op
+de opslaggrendel herhaald. Negen PostgreSQL-proeven, vijftien HTTP-/context-
+regressies en twaalf opslag-/observatieproeven slagen. Zie §83 voor grenzen:
+de sessie-uitgifte van de nieuwe HTTP-opstelling is een fixture; bediening via
+de bestaande commandobalk en volledige productie-login-/browserkwalificatie
+blijven open. Geen uitrol of statusverhoging.
+
+### Vervolg RTG Next — commandobalk op het zakelijke transport
+
+De bestaande WorkOS-balk gebruikt nu het serverafgeleide transportbesluit,
+expliciete bevestiging en dezelfde sleutel bij handmatig hervatten van een
+onzekere uitvoering. Onbekend transport blokkeert; zakelijke fouten vallen
+niet terug op legacy. Veertig gerichte regressies, de bestaande lokale
+browserproef en negen zakelijke HTTP/PostgreSQL-proeven slagen. Zie §84 van
+het uitvoeringsplan voor de exacte bewijsgrenzen: volledige productie-login
+en nieuwe zakelijke browserbediening samen blijven open, evenals de bredere
+programma-afbouw. Geen uitrol of statusverhoging.
+
+### Vervolg RTG Next — echte productie-browserketen
+
+De bestaande WorkOS-bediening is nu met de volledige productieserver en
+PostgreSQL beproefd: bevestiging, verloren antwoord na commit, identiek
+hervatten, één taak/bewijs en weigering na rechtenintrekking. De proef vond
+en sloot een transportcache die de brokerautoriteit overstemde en impliciete
+leesmutaties in lege werkruimtes en de inbox. Zie §85 voor de precieze scope,
+74 geslaagde gerichte regressies en één open afwijking uit de bredere
+bedrijfsronde. Login-UI, live externe infrastructuur en bredere programma-afbouw
+zijn hiermee niet gekwalificeerd. Geen productstatusverhoging of uitrol.
+
+### Vervolg RTG Next — leeszuiverheid van de werkstart
+
+Alle bestaande startbronnen worden gezamenlijk tegen schrijfpogingen bewaakt,
+ook wanneer de assembler een fout opvangt. De onboardingstand blijft zichtbaar
+zonder dossieraanmaak; een echte mensenstap blijft wel opgeslagen. De verouderde
+bedrijfsregressie uit §85 is inhoudelijk bijgewerkt en de brede ronde slaagt
+voor 39 tests. Zie §86 voor de aanvullende opslagproef en bewijsgrenzen.
+Het programma blijft open; geen statusverhoging of uitrol.
+
+### Vervolg RTG Next — herstel na paginaverversing
+
+De bestaande WorkOS-commandobalk bewaart vóór uitvoering uitsluitend een
+tabgebonden herstelverwijzing. Na verversen blijft de Edge gesloten; handmatig
+hervatten gebruikt dezelfde brokeropdracht en sleutel met actuele autorisatie.
+De gerichte ronde slaagt voor 32 tests en de productie-browserproef bewaakt
+verloren antwoord, verversen, één taak/bewijs en ingetrokken rechten. Zie §87
+van het uitvoeringsplan voor de beperkingen: geen cross-device wachtrij of
+blijvend browserherstel en geen vervanging van servercontrole. Het gehele
+programma blijft open; geen productstatusverhoging of uitrol.
+
+### Vervolg RTG Next — passkey naar zakelijke commandoketen
+
+De productie-browserproef loopt nu via passkeyregistratie, de gewone inlog-UI
+en een nieuwe passkeysessie naar WorkOS, inclusief verloren antwoord en herstel
+na verversen. Daarbij gevonden lege leesmutaties in passkeyhistorie, vakbewijs,
+Rahul en zorg zijn hersteld zonder de opslagpoort te versoepelen. Naast deze
+browserketen slagen 23 gerichte proeven en 45 bestaande serverregressies.
+Zie §88 van het uitvoeringsplan voor de exacte bewijsgrenzen: virtueel toestel,
+API-intake, geen kwalificatie van fysieke apparaten of live externe diensten.
+De gehele programma-afbouw blijft open; geen statusverhoging of uitrol.
+
+### Vervolg RTG Next — gecontroleerd verval en ontvangstherstel
+
+De gedeelde broker weigert onleesbare previewtermijnen en brokertijd vóór
+uitvoering. Een bestaande ontvangst blijft na previewopruiming uitsluitend
+met actuele rechten opvraagbaar, zonder nieuwe domeinactie. De persoonlijke
+en zakelijke platformronde slaagt voor 38 tests; tien HTTP/PostgreSQL-proeven
+bewaken ook het duurzame verval- en herstelpad. Zie §89 van het uitvoeringsplan
+voor aanvullende regressies en bewijsgrenzen. Geen statusverhoging of uitrol.
+
+### Vervolg RTG Next — Studio via de gedeelde broker
+
+Versiegebonden bedrijfsregelvoorstellen en de bestaande Studio-vergelijking
+zijn aangesloten op dezelfde zakelijke broker en herstelbediening. De
+domeinschrijver en autorisatie blijven dezelfde. Vijfentwintig gerichte
+controles en de lokale Studio-browserproef slagen; de uitgebreide
+productie-/PostgreSQL-kwalificatie is nog niet gesloten na testtimeouts.
+Zie §90 van het uitvoeringsplan voor de exacte gemengde bewijsstand.
+Geen statusverhoging of uitrol.
+
+### Vervolg RTG Next — Studio-keten hertoetst
+
+De uitgebreide regelpublicatieproef en volledige productie-browserketen slagen
+nu. Daarbij zijn een niet-opslagbare conflictbon en twee onbedoelde lege
+leesmutaties in service/veiligheid hersteld, zonder opslag- of autorisatiepoorten
+te versoepelen. Het inrichtingsbudget van de PostgreSQL-proef is afzonderlijk
+begrensd; dat is geen productprestatieclaim. Zie §91 van het uitvoeringsplan
+voor tests en bewijsgrenzen. Overige programma-afbouw blijft open; geen
+statusverhoging of uitrol.
+
+### Vervolg RTG Next — Studio naar uitgavehandhaving
+
+De gepubliceerde regels zijn in de productieproef gekoppeld aan echte uitgaven
+op vier grensbedragen, drie afzonderlijke accounts, functiescheiding en een
+persoonlijke tekenlimiet. De centrale betaalstop blijft vóór en na goedkeuring
+gesloten; er is geen productiebetaling bewezen. Een lege uitgavenlijst schrijft
+niet meer. De uitgebreide browserketen en negen gerichte regressies slagen.
+Zie §92 van het uitvoeringsplan voor de exacte dekking en resterende grenzen.
+
+### Vervolg RTG Next — betrouwbare goedkeuringsinzage
+
+Keuring van een ontbrekend contract, besluit of uitgave maakt geen lege
+administratie meer aan. De regeluitleg blijft bij het juiste domein en onbekende
+soorten worden expliciet geweigerd. Achtentwintig gerichte tests en de
+uitgebreide PostgreSQL-browserketen slagen. Zie §93 van het uitvoeringsplan;
+geen statusverhoging of uitrol.
+
+### Vervolg RTG Next — inhoudsgebonden documentbeslissing
+
+Office-goedkeuring en archivering vereisen nu de beoordeelde inhoudsversie,
+naast eigenaar en menselijke bevestiging. De client is aangesloten zonder een
+nieuwe documentadministratie. Zestien kernel-/documentproeven, zeven HTTP-
+proeven en de bestaande Office-browserproef slagen. Zie §94 van het
+uitvoeringsplan voor compatibiliteit en resterende ketenkwalificatie; geen
+algemene workflow-engine, productstatusverhoging of uitrol.
+
+### Vervolg RTG Next — twee Office-vensters
+
+De browserproef bewijst nu weigering van een oude goedkeuring, ook na enkel
+statusverversing, en succesvolle goedkeuring na volledige zichtbare verversing.
+De automatische leeslus houdt inhoud en versie samen en negeert late antwoorden
+voor verlaten of lokaal gewijzigde documenten. Zie §95 van het uitvoeringsplan
+voor de exacte dekking; meerproceskwalificatie en procescoördinatie blijven open.
+
+### Vervolg RTG Next — versiegebonden Office-herstel
+
+Een herstelkeuze is nu gebonden aan de gelezen documentgeschiedenis; een
+verschoven lijst wordt geweigerd in plaats van een andere versie terug te
+zetten. Alle vijf routefamilies en de bestaande client zijn aangesloten.
+Kernel-, HTTP- en browserproeven slagen, inclusief opnieuw beoordelen na
+herstel. Zie §96 van het uitvoeringsplan voor exacte dekking en grenzen.
+Geen productstatusverhoging of uitrol; de algemene procescoördinatie blijft open.
+
+### Vervolg RTG Next — contractintegriteit vóór proceskoppeling
+
+Getekende contractvoorwaarden kunnen niet meer worden overschreven met behoud
+van oude verklaringen. Gewijzigde ongetekende concepten verliezen hun eerdere
+goedkeuringen, ook bij gelijk bedrag. De bestaande domeinschrijver en regelpoort
+blijven eigenaar. Vier gerichte en 34 HTTP-proeven slagen; zie §97 van het
+uitvoeringsplan voor de exacte dekking en resterende proces-/tekenkwalificatie.
+
+### Vervolg RTG Next — gelezen contractvoorwaarden bevestigen
+
+De bestaande tekenroute verlangt nu de getoonde voorwaardenversie. WorkOS leest
+en toont die vóór bevestiging; een tussentijdse wijziging geeft 409 zonder
+verklaring. Zes gerichte, 28 HTTP-tests en een echte browserconflictketen slagen.
+Zie §98 van het uitvoeringsplan. Dit is geen juridische Sign-kwalificatie of
+duurzame algemene procescoördinatie; het programma blijft open.
+
+### Vervolg RTG Next — actuele rolvensters in de instroomketen
+
+Instroom en toegang gebruiken nu dezelfde geldige rollen. De HTTP-tegenproef
+vond en sloot bovendien een fout waarbij alleen de startdatum van een rol
+wijzigen niet werd opgeslagen. Zes gerichte, negen historie- en vijf HTTP-
+proeven slagen, inclusief echte weigering met de bestaande medewerkerssessie.
+§99 beschrijft ook de nog ontbrekende bronkoppelingen tussen sollicitatie,
+WorkOS-contract, Concern-employment en instroom; geen volledige hiringclaim.
+
+### Vervolg RTG Next — arbeidscontract en werkruimtelid verbonden
+
+Het bestaande contractformulier kan een arbeidscontract expliciet koppelen
+aan een eigen werkruimtelid, met contract- én personeelsrechten. De referentie
+is versiegebonden; het personeelsvenster toont alleen beperkte aantallen en
+ververst bij openen. Elf gerichte, 34 HTTP-tests en de uitgebreide browserketen
+slagen, inclusief intrekking bij opnieuw openen. Zie §100 voor bewijsgrenzen;
+Concern-employment en duurzame procescoördinatie blijven open.

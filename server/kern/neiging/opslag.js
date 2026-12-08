@@ -43,5 +43,9 @@ module.exports = function maakOpslag({ db, crypto }) {
     .replace(/[^a-zA-Z0-9:_ -]/g, '').trim().slice(0, n);
   const lijstVan = a => { const b = bak(); if (!Array.isArray(b.perActor[a])) b.perActor[a] = []; return b.perActor[a]; };
 
-  return { bak, actor, schoon, lijstVan };
+  const leesLijst = a => {
+    const r = eigen.kijk('neigingen');
+    return r.perActor && Array.isArray(r.perActor[a]) ? r.perActor[a] : [];
+  };
+  return { bak, actor, schoon, lijstVan, leesLijst };
 };

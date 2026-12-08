@@ -25,6 +25,13 @@ function huis(nu) {
   return { db, klok, tel: () => bewaard, neiging: maakBewaren(deps), laag: maakNeigingLaag(deps) };
 }
 
+test('voorkeuren lezen van een nieuw lid maakt geen opslag of actorlijst aan', () => {
+  const h = huis();
+  assert.deepEqual(h.neiging.neigingen('nieuw', 'tonen').neigingen, []);
+  assert.deepEqual(h.neiging.alles('nieuw'), []);
+  assert.deepEqual(h.db.data, {}); assert.equal(h.tel(), 0);
+});
+
 /* ------------------------------------------------------------------ ladder */
 
 test('de ladder is de bestaande vier van BESTUUR.md en geen zesde', () => {

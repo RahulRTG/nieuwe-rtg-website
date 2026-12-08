@@ -21,7 +21,7 @@
 </head>
 <body class="world-story" data-world="living" data-public-world="living" data-rtg-world="living" data-rtg-skin="heritage">
   <a class="skip-link" href="#verhaal">Ga naar de inhoud</a>
-  <div class="world-shell">
+  <div class="world-shell ds-publiek-verhaal">
     <section class="ds-reiscover" data-public-cover data-public-world="living" aria-labelledby="wereldtitel">
       <header class="world-header">
         <a class="brand ds-beleving-merk" href="../../../" aria-label="Rahul Travel Group, naar de startpagina">
@@ -47,69 +47,69 @@
           </div>
         </div>
       </div>
-      <div class="ds-reiscover__beeld"><img src="../../images/worlds/owner-20261114/living.jpg" width="720" height="1280" alt="Terras met uitzicht op de Griekse zee" fetchpriority="high"></div>
+      <a class="ds-reiscover__beeld ds-fotoactie" data-photo-action="link" href="#verhaal" aria-label="Ontdek LivingOS"><img src="../../images/worlds/owner-20261114/living.jpg" width="720" height="1280" alt="Terras met uitzicht op de Griekse zee" fetchpriority="high"><span class="ds-fotoactie__hint">Ontdek LivingOS <span aria-hidden="true">↗</span></span></a>
     </section>
 
     <main id="verhaal">
       <section class="story-try" id="proberen" data-story-demo="dinner" aria-labelledby="probeertitel">
-        <header><p class="story-kicker">Probeer een moment</p><h2 id="probeertitel">Samen wordt een avond meer.</h2><p>Verander het menu en bekijk hoe gezelschap, agenda en rekening bij hetzelfde moment blijven.</p></header>
+        <header><p class="ds-verhaal-label">Probeer een moment</p><h2 id="probeertitel">Samen wordt een avond meer.</h2><p>Verander het menu en bekijk hoe gezelschap, agenda en rekening bij hetzelfde moment blijven.</p></header>
         <p data-story-fallback>Deze situatie is een demonstratie met voorbeeldgegevens. Er wordt niets uitgevoerd. <a href="../../../#moment">Verken alle situaties in de Playground.</a></p>
       </section>
 
 
-      <section class="story-section">
-        <div class="story-inner">
-          <div class="story-intro">
+      <section class="ds-verhaal-blok">
+        <div class="ds-verhaal-binnen">
+          <div class="ds-verhaal-intro">
             <div>
-              <p class="story-kicker">Waar het om draait</p>
+              <p class="ds-verhaal-label">Waar het om draait</p>
               <h2>Meer ruimte voor wat uw dag de moeite waard maakt.</h2>
             </div>
-            <div class="story-intro-text">
+            <div class="ds-verhaal-tekst">
               <p>Een avond met vrienden begint vaak met zoeken naar een datum, een plek en de laatste afspraken. Kleine praktische zaken die samen veel aandacht vragen.</p>
               <p>LivingOS brengt die samenhang terug in één rustige omgeving: uw agenda, contacten, huishouden en vrije tijd. U bepaalt het ritme. RTG helpt ordenen en zet de volgende stap klaar.</p>
             </div>
           </div>
-          <div class="outcomes">
-            <article class="outcome"><span class="outcome-number">01</span><h3>Minder zelf bijhouden</h3><p>Planning, berichten, documenten en praktische zaken staan niet langer los van het moment waarvoor u ze nodig heeft.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>RTG heeft aparte schermen voor de agenda, tijdlijn en persoonlijke taken. Alleen gegevens waarvoor de ingelogde gebruiker toegang heeft, kunnen daar worden getoond.</p><span class="proof-source">public/apps/agenda.html; server/routes/agenda.js</span></details></article>
-            <article class="outcome"><span class="outcome-number">02</span><h3>Meer aandacht voor elkaar</h3><p>Contacten, belangrijke momenten en gedeelde plannen helpen u dichtbij te blijven zonder dat aandacht een administratie wordt.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Er zijn schermen voor contacten, gesprekken en gezamenlijke momenten. De code houdt privégegevens, gedeelde informatie en openbare informatie uit elkaar.</p><span class="proof-source">server/routes/sociaal.js; public/apps/comm.html</span></details></article>
-            <article class="outcome"><span class="outcome-number">03</span><h3>U houdt de regie</h3><p>RTG kan signaleren, ordenen en voorbereiden. Wat gedeeld, betaald of bevestigd wordt, blijft een bewuste keuze van u.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Voor betalen, delen en wijzigen gelden aparte controles. Een openbare voorbeeldpagina kan deze handelingen niet op de achtergrond uitvoeren.</p><span class="proof-source">server/opzet/envelop.js; server/routes/pay.js</span></details></article>
+          <div class="ds-verhaal-uitkomsten">
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">01</span><h3>Minder zelf bijhouden</h3><p>Planning, berichten, documenten en praktische zaken staan niet langer los van het moment waarvoor u ze nodig heeft.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>RTG heeft aparte schermen voor de agenda, tijdlijn en persoonlijke taken. Alleen gegevens waarvoor de ingelogde gebruiker toegang heeft, kunnen daar worden getoond.</p><span class="ds-verhaal-bron">public/apps/agenda.html; server/routes/agenda.js</span></details></article>
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">02</span><h3>Meer aandacht voor elkaar</h3><p>Contacten, belangrijke momenten en gedeelde plannen helpen u dichtbij te blijven zonder dat aandacht een administratie wordt.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Er zijn schermen voor contacten, gesprekken en gezamenlijke momenten. De code houdt privégegevens, gedeelde informatie en openbare informatie uit elkaar.</p><span class="ds-verhaal-bron">server/routes/sociaal.js; public/apps/comm.html</span></details></article>
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">03</span><h3>U houdt de regie</h3><p>RTG kan signaleren, ordenen en voorbereiden. Wat gedeeld, betaald of bevestigd wordt, blijft een bewuste keuze van u.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Voor betalen, delen en wijzigen gelden aparte controles. Een openbare voorbeeldpagina kan deze handelingen niet op de achtergrond uitvoeren.</p><span class="ds-verhaal-bron">server/opzet/envelop.js; server/routes/pay.js</span></details></article>
           </div>
         </div>
       </section>
 
-      <section class="moment" aria-labelledby="momenttitel">
-        <div class="moment-visual" aria-hidden="true"></div>
-        <div class="moment-copy">
-          <p class="story-kicker">Eén moment, alles eromheen</p>
+      <section class="ds-verhaal-moment" aria-labelledby="momenttitel">
+        <a class="ds-verhaal-momentbeeld ds-fotoactie" href="#proberen" aria-label="Probeer een moment in LivingOS" data-photo-action="link"><img src="../../images/worlds/owner-20261114/living.jpg" alt="" width="720" height="1280" loading="lazy"><span class="ds-fotoactie__hint">Probeer een moment <span aria-hidden="true">↗</span></span></a>
+        <div class="ds-verhaal-momenttekst">
+          <p class="ds-verhaal-label">Eén moment, alles eromheen</p>
           <h2 id="momenttitel">Een lange avond. Minder losse lijstjes.</h2>
           <p>Datum, gasten, dieetwensen, route en kosten horen bij hetzelfde etentje. LivingOS kan ze samenbrengen, zodat u overzicht houdt en uw gezelschap alleen ziet wat u deelt. Uitnodigen, reserveren en betalen doet u pas na bevestiging.</p>
         </div>
       </section>
 
-      <section class="capability-section" aria-labelledby="mogelijkhedentitel">
-        <div class="story-inner">
-          <div class="capability-heading">
-            <div><p class="story-kicker">Wat dit mogelijk maakt</p><h2 id="mogelijkhedentitel">Een rustige basis voor iedere dag.</h2></div>
+      <section class="ds-verhaal-mogelijkheden" aria-labelledby="mogelijkhedentitel">
+        <div class="ds-verhaal-binnen">
+          <div class="ds-verhaal-kop">
+            <div><p class="ds-verhaal-label">Wat dit mogelijk maakt</p><h2 id="mogelijkhedentitel">Een rustige basis voor iedere dag.</h2></div>
             <p>Van praktische zaken tot plannen waar u naar uitkijkt. Alles heeft een eigen plek, met verbindingen waar uw dag daarom vraagt.</p>
           </div>
-          <div class="capability-grid">
-            <article class="capability"><h3>Vandaag en vooruit</h3><p>Agenda, taken, herinneringen, persoonlijke planning en een tijdlijn met gebeurtenissen die voor u van belang zijn.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>De app bevat een agenda, kalender, takenlijst en persoonlijke startpagina. Een externe afspraak wordt pas als bevestigd getoond wanneer de gekoppelde bron dat aangeeft.</p><span class="proof-source">public/apps/agenda/; server/bedrijf/taak.js</span></details></article>
-            <article class="capability"><h3>Mensen en communicatie</h3><p>Uw netwerk, gesprekken, vertalingen, gezamenlijke momenten en de informatie die u met anderen wilt delen.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Er zijn schermen voor contacten, berichten en vertalingen. Wie iets kan zien, hangt af van de relatie en de ingelogde gebruiker. Verbonden zijn geeft dus niet automatisch toegang tot alles.</p><span class="proof-source">server/routes/sociaal.js; server/translate/</span></details></article>
-            <article class="capability"><h3>Geld, wonen en welzijn</h3><p>Persoonlijke financiën, huishouden, gezin, zorg en veiligheid overzichtelijk bij de situaties waarvoor ze nodig zijn.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Bankzaken, betalingen, gezinstoegang en veiligheid zijn aparte onderdelen. Elk onderdeel bepaalt zelf welke gegevens mogen worden gebruikt.</p><span class="proof-source">server/routes/pay.js; server/foundation/gezinstoegang.js; public/apps/veilig.html</span></details></article>
-            <article class="capability"><h3>Cultuur en vrije tijd</h3><p>Media, muziek, verhalen, uitgaan, winkelen en ervaringen die passen bij uw interesses en uw beschikbare tijd.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>MediaOS, muziek, winkelen en horeca hebben werkende schermen en serverfuncties. Het beschikbare aanbod verschilt per dienst en moment.</p><span class="proof-source">server/routes/mediaos.js; server/routes/muziek.js; server/routes/commerce.js</span></details></article>
+          <div class="ds-verhaal-grid">
+            <article class="ds-verhaal-mogelijkheid"><h3>Vandaag en vooruit</h3><p>Agenda, taken, herinneringen, persoonlijke planning en een tijdlijn met gebeurtenissen die voor u van belang zijn.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>De app bevat een agenda, kalender, takenlijst en persoonlijke startpagina. Een externe afspraak wordt pas als bevestigd getoond wanneer de gekoppelde bron dat aangeeft.</p><span class="ds-verhaal-bron">public/apps/agenda/; server/bedrijf/taak.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Mensen en communicatie</h3><p>Uw netwerk, gesprekken, vertalingen, gezamenlijke momenten en de informatie die u met anderen wilt delen.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Er zijn schermen voor contacten, berichten en vertalingen. Wie iets kan zien, hangt af van de relatie en de ingelogde gebruiker. Verbonden zijn geeft dus niet automatisch toegang tot alles.</p><span class="ds-verhaal-bron">server/routes/sociaal.js; server/translate/</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Geld, wonen en welzijn</h3><p>Persoonlijke financiën, huishouden, gezin, zorg en veiligheid overzichtelijk bij de situaties waarvoor ze nodig zijn.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Bankzaken, betalingen, gezinstoegang en veiligheid zijn aparte onderdelen. Elk onderdeel bepaalt zelf welke gegevens mogen worden gebruikt.</p><span class="ds-verhaal-bron">server/routes/pay.js; server/foundation/gezinstoegang.js; public/apps/veilig.html</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Cultuur en vrije tijd</h3><p>Media, muziek, verhalen, uitgaan, winkelen en ervaringen die passen bij uw interesses en uw beschikbare tijd.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>MediaOS, muziek, winkelen en horeca hebben werkende schermen en serverfuncties. Het beschikbare aanbod verschilt per dienst en moment.</p><span class="ds-verhaal-bron">server/routes/mediaos.js; server/routes/muziek.js; server/routes/commerce.js</span></details></article>
           </div>
         </div>
       </section>
 
-      <section class="principle">
-        <p class="story-kicker">Het RTG-principe</p>
+      <section class="ds-verhaal-slot">
+        <p class="ds-verhaal-label">Het RTG-principe</p>
         <h2>RTG brengt samen en zet klaar. U beslist.</h2>
         <p>LivingOS past zich aan op basis van wat u deelt. U blijft zelf bepalen wie toegang krijgt en wat wordt bevestigd.</p>
-        <div class="world-actions"><a class="button button-primary" href="https://app.rahultravelgroup.com/apps/rtg.html">Ervaar LivingOS</a><a class="button button-ghost" href="./travelos.html">Volgende wereld: TravelOS</a></div>
+        <div class="world-actions"><a class="ds-reiscover__actie" href="https://app.rahultravelgroup.com/apps/rtg.html">Ervaar LivingOS</a><a class="ds-reiscover__actie ds-reiscover__actie--secundair" href="./travelos.html">Volgende wereld: TravelOS</a></div>
       </section>
     </main>
 
-    <footer class="world-footer">
+    <footer class="ds-verhaal-voet">
       <p>Vier werelden. Eén RTG.</p>
       <nav aria-label="Voetnavigatie"><a href="../../../">Startpagina</a><a href="./travelos.html">TravelOS</a><a href="./workos.html">WorkOS</a><a href="./foundationos.html">FoundationOS</a></nav>
     </footer>
@@ -133,8 +133,17 @@
   <script src="../start/experience-core.js" defer></script>
   <script src="../storyline-stage.js" defer></script>
   <script src="../storyline-world.js" defer></script>
+  <script src="../../shared/edge/taakbeeld.js" defer></script>
+  <script src="../world-demo-model.js" defer></script>
+  <script src="../world-demo.js" defer></script>
+  <script src="../world-cinematic-data.js" defer></script>
+  <script src="../world-cinematic.js" defer></script>
+  <script src="../travel-conversation.js" defer></script>
   <script src="../platform-data.js" defer></script>
 <script src="../platform-elements.js" defer></script>
+<script src="../platform-photos.js" defer></script>
+<script src="../start/experience-command.js" defer></script>
+<script src="../platform-desk.js" defer></script>
 <script src="../../shared/interface/world-desktop-copy.js" defer></script>
 <script src="../platform-detail.js" defer></script>
 <script src="../storyline-edge.js" defer></script>

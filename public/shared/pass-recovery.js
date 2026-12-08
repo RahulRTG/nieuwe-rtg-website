@@ -13,8 +13,8 @@
     if (unavailable && (!app || !app.classList.contains('active'))) return false;
     if (!app || !app.classList.contains('active')) return visible(gate);
     if (app.classList.contains('os-open')) return visible(app.querySelector('.view.active'));
-    var panes = d.querySelector('#rtgCommand .cmd-panes');
-    return visible(panes) && !!panes.querySelector('.cmd-leeg,.cmd-pane');
+    var panes = d.querySelector('#rtgCommand .ds-command-surfaces');
+    return visible(panes) && !!panes.querySelector('.cmd-leeg,.cmd-pane,.ds-command-pane');
   }
   function check() {
     clearTimeout(timer);

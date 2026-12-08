@@ -148,6 +148,43 @@ test('afwijkende betaalbon wordt niet als betaling of providerbevestiging opgesl
   assert.equal(x.bureau.aanvraagVan(ref).inning.stand, 'bezig');
 });
 
+test('onduidelijke succesvlag houdt de inning vast en herstelt uitsluitend via bestaand bewijs', async () => {
+  for (const ok of [undefined, false, 1, 'true', {}, []]) {
+    const x = opstelling(), ref = await x.aanvraag(), boek = x.pay.boekAsync;
+    let aanroepen = 0;
+    x.pay.boekAsync = async args => { aanroepen++; return { ...await boek(args), ok }; };
+    const r = await x.betaal(ref);
+    assert.equal(r.status, 502, 'geen expliciet succes: ' + JSON.stringify(ok));
+    assert.equal(x.bank.size, 1, 'Pay kan wel gecommit hebben');
+    assert.equal(x.betaling.rijenVan(ref).length, 0);
+    assert.equal(x.bureau.aanvraagVan(ref).betaald, undefined);
+    assert.equal(x.bureau.aanvraagVan(ref).inning.stand, 'bezig');
+    assert.equal((await x.bureau.vraagWijziging(x.sess.key, ref, { personen: 2 })).status, 409);
+    assert.equal((await x.betaal(ref)).ok, true, 'read-only bewijs herstelt');
+    assert.equal(aanroepen, 1, 'geen tweede geldactie');
+    assert.equal(x.betaling.rijenVan(ref).length, 3);
+    assert.equal(x.betaling.uitkeringenVan(ref).length, 2);
+  }
+});
+
+test('reisbetaling weigert ongeldige boekingsreferenties ook bij correcte bedragen', async () => {
+  for (const id of [null, '', '  ', 1, true, {}, []]) {
+    const x = opstelling(), ref = await x.aanvraag(), boek = x.pay.boekAsync;
+    let aanroepen = 0;
+    x.pay.boekAsync = async args => {
+      aanroepen++; const r = await boek(args);
+      return { ...r, boeking: { ...r.boeking, id } };
+    };
+    assert.equal((await x.betaal(ref)).status, 502, 'ongeldige referentie: ' + JSON.stringify(id));
+    assert.equal(x.betaling.rijenVan(ref).length, 0);
+    assert.equal(x.bureau.aanvraagVan(ref).betaald, undefined);
+    assert.equal(x.bureau.aanvraagVan(ref).inning.stand, 'bezig');
+    assert.equal((await x.betaal(ref)).ok, true);
+    assert.equal(aanroepen, 1);
+    assert.equal(x.bank.size, 1);
+  }
+});
+
 async function post(base, pad, body, token) {
   const res = await fetch(base + pad, { method: 'POST', headers: {
     'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) },

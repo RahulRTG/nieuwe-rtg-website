@@ -75,7 +75,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/uitgaven', (req, res) => {
     const g = werkPoort(req, res, 'geld'); if (!g) return;
-    const rijen = Object.values(U(g.w)).map(u => toon(g.w, u)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    const rijen = Object.values(g.w.uitgaven || {}).map(u => toon(g.w, u)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
     res.json({ ok: true, aantal: rijen.length, uitgaven: rijen, betaalwijze: sctx.betaalwijze(g.w), tekenwijze: sctx.tekenwijze(g.w),
       let: 'De stand is berekend uit de goedkeuringen en de betaalnotitie; niemand zet hem met de hand.' });
   });
@@ -142,7 +142,7 @@ module.exports = (sctx) => {
   const basisEis = (soort) => (soort === 'uitgave' ? ['geld.goedkeuren'] : []);
 
   sctx.startBron('uitgaven', 'geld', (g) => ({
-    wachtOpGoedkeuring: Object.values(U(g.w)).filter(u => standVan(g.w, u).stand === 'wacht op goedkeuring').length }));
+    wachtOpGoedkeuring: Object.values(g.w.uitgaven || {}).filter(u => standVan(g.w, u).stand === 'wacht op goedkeuring').length }), 'werkruimte');
 
   return { UITGAVEN: U, keurGrendel, basisEis };
 };

@@ -1,0 +1,58 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const opslagStart = require('../server/opzet/opslagstart');
+const draai = () => new Promise(resolve => setImmediate(resolve));
+function uitgesteld() {
+  let resolve;
+  const promise = new Promise(r => { resolve = r; });
+  return { promise, resolve };
+}
+function fixture(STORE = 'postgres', DEMO = true) {
+  const opslag = uitgesteld(), accounts = uitgesteld(), spoor = [];
+  opslagStart({ STORE, DEMO, log: { warn() {}, uitzondering() {} },
+    initRealtime: () => spoor.push('basis'), startGedeeld: async () => {}, startSqliteSync() {},
+    startPostgres: async voorGereed => { await opslag.promise; await voorGereed(); },
+    accounts: { startPostgres: () => accounts.promise },
+    zetEigenaarsAccount: () => spoor.push('eigenaar'),
+    demoPapieren: () => spoor.push('papieren') });
+  return { opslag, accounts, spoor };
+}
+for (const eerste of ['opslag', 'accounts']) {
+  test('PG-demo wacht op beide bronnen: ' + eerste + ' wordt eerst gereed', async () => {
+    const f = fixture();
+    assert.deepEqual(f.spoor, ['basis']);
+    f[eerste].resolve(); await draai();
+    assert.deepEqual(f.spoor, ['basis']);
+    f[eerste === 'opslag' ? 'accounts' : 'opslag'].resolve(); await draai();
+    assert.deepEqual(f.spoor, ['basis', 'eigenaar', 'papieren']);
+    await draai();
+    assert.equal(f.spoor.filter(x => x === 'papieren').length, 1);
+  });
+}
+test('lokale demo behoudt directe papieren na basisinitialisatie', async () => {
+  const f = fixture('sqlite');
+  assert.deepEqual(f.spoor, ['basis', 'papieren']);
+  f.opslag.resolve(); f.accounts.resolve(); await draai();
+  assert.deepEqual(f.spoor, ['basis', 'papieren', 'eigenaar']);
+});
+test('productie zaait geen demoaccounts of papieren', async () => {
+  const f = fixture('postgres', false);
+  f.opslag.resolve(); f.accounts.resolve(); await draai();
+  assert.deepEqual(f.spoor, ['basis']);
+});
+test('een mislukte accountstart houdt de seed tegen tot de herkansing slaagt', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.method(console, 'warn', () => {});
+  let pogingen = 0, papieren = 0, kernKlaar = false;
+  opslagStart({ STORE: 'postgres', DEMO: true,
+    log: { warn() {}, uitzondering() {} }, initRealtime() {},
+    startGedeeld: async () => {}, startSqliteSync() {},
+    startPostgres: async voorGereed => { await voorGereed(); kernKlaar = true; },
+    accounts: { startPostgres: async () => { if (++pogingen === 1) throw Error('tijdelijk onbereikbaar'); } },
+    zetEigenaarsAccount() {}, demoPapieren: () => { papieren++; } });
+  await draai();
+  assert.equal(pogingen, 1); assert.equal(papieren, 0); assert.equal(kernKlaar, false);
+  t.mock.timers.tick(30000); await draai();
+  assert.equal(pogingen, 2); assert.equal(papieren, 1); assert.equal(kernKlaar, true);
+});

@@ -8,6 +8,23 @@ function fixture(data = {}, save = () => {}) {
 }
 function voegToe(s) { s.aanvragen.push({ id: 'a' }); s.ontvangsten.x = 'a'; return { ok: true }; }
 
+test('expliciete duurzaamheid wordt doorgegeven of vóór iedere mutatie geweigerd', () => {
+  const opties = { duurzaam: true };
+  for (const store of ['json', 'memory']) {
+    let aanroepen = 0;
+    const db = { data: {}, writable: true };
+    const bewerk = maak({ store, db, save: () => { aanroepen++; },
+      postgres: { bewerkCollectiePostgres: () => { aanroepen++; } } });
+    assert.throws(() => bewerk(contract, () => { aanroepen++; }, opties), /ondersteunt nog geen/);
+    assert.equal(aanroepen, 0); assert.deepEqual(db.data, {});
+  }
+  const werk = () => 'antwoord';
+  const bewerk = maak({ store: 'sqlite', sqlite: { bewerkCollectieSqlite: (c, w, o) => {
+    assert.equal(c, contract); assert.equal(w, werk); assert.equal(o, opties); return w();
+  } } });
+  assert.equal(bewerk(contract, werk, opties), 'antwoord');
+});
+
 test('getypeerde lijst en kaart delen één save; de stringinterface blijft gelijk', () => {
   let saves = 0; const f = fixture({}, () => saves++);
   assert.deepEqual(f.bewerk(contract, voegToe), { ok: true });
@@ -15,6 +32,43 @@ test('getypeerde lijst en kaart delen één save; de stringinterface blijft geli
   assert.equal(saves, 1);
   f.bewerk('legacy', s => { s.x = 1; });
   assert.deepEqual(f.db.data.legacy, { x: 1 }); assert.equal(saves, 2);
+});
+
+test('JSON bevestigt een expliciete commit en herhaling via de duurzame schrijver', () => {
+  const db = { data: {}, writable: true }; let gewone = 0, duurzame = 0;
+  const bewerk = maak({ store: 'json', db, save: () => { gewone++; }, saveDuurzaam: () => {
+    duurzame++; assert.deepEqual(db.data.ontvangsten, { x: 'a' }); return { duurzaam: true };
+  } });
+  assert.deepEqual(bewerk(contract, voegToe, { duurzaam: true }), { ok: true });
+  assert.equal(duurzame, 1); assert.equal(gewone, 0);
+  assert.equal(bewerk(contract, s => s.ontvangsten.x, { duurzaam: true }), 'a');
+  assert.equal(duurzame, 2); assert.equal(gewone, 0);
+});
+
+test('PG-duurzaamheidsoptie bereikt door de opslagrij en verzoekpoort de echte transactielaag', async () => {
+  const opties = { duurzaam: true }, db = { writable: true }, werk = () => 'klaar';
+  let sloten = 0, aanroepen = 0;
+  const postgres = require('../server/db/postgres-poorten')({ store: 'postgres', db,
+    klaar: () => true, slot: async fn => { sloten++; return fn(); }, motor: () => ({
+      bewerkCollectie: async (c, data, w, spoor, o) => {
+        aanroepen++; assert.equal(c, contract); assert.equal(w, werk);
+        assert.equal(o, opties); assert.equal(spoor, null); return w();
+      }
+    }) });
+  const bewerk = maak({ store: 'postgres', db, postgres });
+  assert.equal(await bewerk(contract, werk, opties), 'klaar');
+  assert.equal(sloten, 1); assert.equal(aanroepen, 1);
+});
+
+test('JSON weigert onbevestigde commits en herstelt oude én ontbrekende collecties', () => {
+  for (const uit of [null, {}, { duurzaam: false }, { duurzaam: true, afgewezen: true }, 'gooi']) {
+    const oud = [{ id: 'bestaand' }], db = { data: { aanvragen: oud }, writable: true };
+    const bewerk = maak({ store: 'json', db, save: () => assert.fail('geen gewone save'),
+      saveDuurzaam: () => { if (uit === 'gooi') throw Error('disk'); return uit; } });
+    assert.throws(() => bewerk(contract, voegToe, { duurzaam: true }), /bevestigd|disk/);
+    assert.equal(db.data.aanvragen, oud); assert.deepEqual(oud, [{ id: 'bestaand' }]);
+    assert.equal(Object.hasOwn(db.data, 'ontvangsten'), false);
+  }
 });
 
 test('typed bestaanscontext onderscheidt nieuw van bestaand leeg en is onveranderlijk', () => {
@@ -64,12 +118,13 @@ test('corrupt bestaande waarden en ongeldige callbackuitvoer schrijven niets', (
 
 // Een gecontroleerde PG-commitbarrière toetst de orchestration; de afzonderlijke
 // .pg.test.js toetst echte locks/rollback. Deze fake is geen databasebewijs.
-function pgFixture(bijLezen = () => {}) {
+function pgFixture(bijLezen = () => {}, beleid = { commit: 'on', fsync: 'on', pages: 'on' }) {
   const calls = [], data = {}, maps = Object.fromEntries(['toegepast','laatsteJson','laatsteGrootte','laatsteLengte','laatsteCheck'].map(k => [k,new Map()]));
   let los, begonnen; const poort = new Promise(r => { los = r; }); const wacht = new Promise(r => { begonnen = r; });
   let fail = false, versie = 0;
   const client = { release() {}, async query(sql, args) {
     calls.push([sql, args]);
+    if (sql.startsWith('SELECT current_setting')) return { rows: beleid ? [beleid] : [] };
     if (sql.startsWith('SELECT val')) bijLezen(data, args[0]);
     if (sql === 'COMMIT') { begonnen(); await poort; if (fail) throw Error('commit faalt'); }
     if (sql.includes('nextval')) return { rows: [{ v: ++versie }] };
@@ -81,6 +136,23 @@ function pgFixture(bijLezen = () => {}) {
     uitStore: x => x, naarStore: x => x, ...maps }, schrijver);
   return { data, calls, maps, pg, wacht, los: () => los(), faal: () => { fail = true; } };
 }
+
+test('PG vraagt duurzaam beleid vóór lezen en weigert ontbrekende garanties zonder mutatie', async () => {
+  const opties = { duurzaam: true };
+  const f = pgFixture();
+  const p = f.pg.bewerkCollectie(contract, f.data, voegToe, null, opties);
+  await f.wacht;
+  assert.equal(f.calls[1][0], 'SET LOCAL synchronous_commit = on');
+  assert.match(f.calls[2][0], /^SELECT current_setting/);
+  assert.deepEqual(f.data, {}); f.los(); assert.deepEqual(await p, { ok: true });
+  for (const beleid of [null, { commit: 'off', fsync: 'on', pages: 'on' },
+    { commit: 'on', fsync: 'off', pages: 'on' }, { commit: 'on', fsync: 'on', pages: 'off' }]) {
+    const g = pgFixture(() => assert.fail('geen leesactie'), beleid);
+    await assert.rejects(g.pg.bewerkCollectie(contract, g.data, () => assert.fail('geen callback'), null, opties), /schrijfbeleid/);
+    assert.deepEqual(g.data, {}); assert.equal(g.maps.laatsteJson.size, 0);
+    assert.ok(g.calls.some(([sql]) => sql === 'ROLLBACK'));
+  }
+});
 
 test('PG sorteert domein- en auditsloten; publiceert geen collectie vóór gezamenlijke commit', async () => {
   const f = pgFixture(), spoor = { wijzigingen: [{ sleutel: 'zzAudit' }, { sleutel: 'aaAudit' }] };

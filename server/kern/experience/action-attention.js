@@ -33,9 +33,9 @@ module.exports = function attentionActie({ projecteer, opslag }) {
       preview.parameters.attentionId, economicPrincipalRef);
     if (gevonden.error) return gevonden;
     const at = opslag.tijd();
-    const state = opslag.attentionZet(key, preview.parameters.attentionId,
-      { lifecycle: 'ACKNOWLEDGED', acknowledgedAt: at, world: preview.world,
-        objectRef: gevonden.item.objectRef });
+    // Alleen voorbereiden: de Experience-eigenaar schrijft deze toestand samen
+    // met bewijs en ontvangst. Een fout tijdens hashing mag niets als gezien markeren.
+    const state = { lifecycle: 'ACKNOWLEDGED', acknowledgedAt: at, updatedAt: at };
     return { ok: true, objectRef: gevonden.item.objectRef,
       result: { attention: { ...gevonden.item, ...state } } };
   }

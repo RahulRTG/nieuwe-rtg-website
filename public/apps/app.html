@@ -1010,8 +1010,6 @@ try {
   .cs-knop{width:62px;height:62px;border-radius:50%;border:none;font-size:1.4rem;color:#fff;}
   .cs-knop.aan{background:#2E7D4F;}
   .cs-knop.uit{background:#B3273F;}
-  #callScreen{position:absolute;inset:0;z-index:121;background:#000;display:none;flex-direction:column;}
-  #callScreen.open{display:flex;}
   #csRemote{flex:1;width:100%;object-fit:cover;background:#0C0C0B;}
   #csLocal{position:absolute;right:14px;top:64px;width:104px;height:140px;object-fit:cover;border-radius:0;border:1px solid rgba(255,255,255,0.3);background:#111;z-index:2;}
   .cs-top{position:absolute;top:0;left:0;right:0;padding:0.9rem 1.1rem;display:flex;justify-content:space-between;align-items:center;
@@ -2186,8 +2184,14 @@ try {
 <script src="/shared/rahul-tab/helpers.js" defer></script>
 <script src="/shared/command/beginscherm.js?v=13834956" defer></script>
 <script src="/shared/command/bladstand.js?v=13834956" defer></script>
+<script src="/shared/command/surfaces.js?v=13834956" defer></script>
 <script src="/shared/command/werktafel.js?v=13834956" defer></script>
 <script src="/shared/command.js?v=13834956" defer></script>
+<link href="/ds/edge-command.css" rel="stylesheet">
+<script src="/shared/edge/brand.js" defer></script>
+<script src="/shared/edge/navigation.js" defer></script>
+<script src="/shared/edge/command-center.js" defer></script>
+<script src="/shared/edge/communication.js" defer></script>
 <!-- niet defer: dit script draait voor elke inline-body-script en voor elk kader -->
 <script src="/shared/media.js"></script>
 <link href="/shared/ios.css" rel="stylesheet">
@@ -2840,7 +2844,7 @@ try {
   </div>
 
   <!-- gespreksscherm -->
-  <div id="callScreen">
+  <div id="callScreen" class="ds-edge-call-screen" role="dialog" aria-labelledby="csNaam">
     <video id="csRemote" autoplay playsinline></video>
     <div id="csAudioOnly"><div class="cs-avatar" id="csAv"></div><div class="cs-naam" id="csNaam2"></div></div>
     <video id="csLocal" autoplay muted playsinline></video>

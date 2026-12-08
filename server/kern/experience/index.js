@@ -7,20 +7,28 @@ const manifesten = require('./manifesten');
 const { kopie } = require('./canon');
 const { geldig } = require('./objectrefs');
 
-function maakExperience({ kern, db, save, crypto, bijeen, inBundel, nu }) {
+function maakExperience({ kern, db, save, crypto, bijeen, inBundel, bewerkCollectie, nu }) {
   const opslag = require('./opslag')({ db, save, crypto, nu });
   const contexten = require('./contexts')({ kern, crypto });
+  const bewijs = require('./evidence-view')({ opslag, contexten });
   const attention = require('./attention')({ crypto, opslag });
   const projecties = require('./projections')({ kern, crypto, contexten, attention, manifesten });
   const network = require('./network')({ kern, db, crypto, contexten, manifesten,
     projecteer: projecties.projecteer });
   const commit = async fn => {
-    if (typeof inBundel === 'function' && inBundel()) return fn();
+    // Alleen meedoen als de buitenbundel dezelfde duurzaamheidsbelofte doet.
+    // Een gewone write-behind-bundel mag de broker niet stil degraderen.
+    if (typeof inBundel === 'function' && inBundel({ duurzaam: true })) return fn();
     if (typeof bijeen === 'function') return bijeen(fn, { duurzaam: true });
     return fn();
   };
+  const commitAttention = typeof bewerkCollectie === 'function' ? fn =>
+    bewerkCollectie({ experiencePlatform: 'kaart' }, waarden =>
+      opslag.metWortel(waarden.experiencePlatform, fn), { duurzaam: true }) : commit;
+  const trustPlane = require('../bewijsvlak/runtime').current();
   const broker = require('./broker')({ crypto, opslag, projecteer: projecties.projecteer,
-    contexten, kern, commit, network, trustPlane: require('../bewijsvlak/runtime').current() });
+    contexten, kern, commit, commitAttention, network, trustPlane });
+  const werkruimte = require('./workos-runtime')({ kern, bewerkCollectie, opslag, contexten, broker, crypto, trustPlane, bewijs });
 
   function resumeVoor(key, world, context) {
     const opgeslagen = opslag.resumeLees(key);
@@ -70,12 +78,16 @@ function maakExperience({ kern, db, save, crypto, bijeen, inBundel, nu }) {
     contract: () => kopie(WORLD_CONTRACT), manifests: manifesten.publiek,
     bootstrap, projection, resumeZet,
     network: network.read,
+    previewWerkruimte: werkruimte.preview,
+    executeWerkruimte: werkruimte.execute,
+    evidenceWerkruimte: werkruimte.evidence,
     livingWorldView: (key, options) => kern.livingWorld.view(key, options),
     mediaExperiences: (key, id) => kern.livingWorld.mediaLinks(key, id),
     preview: (key, body, economicPrincipalRef) => broker.preview(key, body, economicPrincipalRef),
+    previewVastleggen: (key, body, economicPrincipalRef) =>
+      commit(() => broker.preview(key, body, economicPrincipalRef)),
     execute: (key, body) => broker.execute(key, body),
-    evidence: (key, limit) => ({ ok: true, evidence: opslag.bewijsVoor(key, limit),
-      integrity: opslag.bewijsIntegriteitVoor(key) }),
+    evidence: bewijs.persoonlijk,
     intentRegistry: broker.registry
   } };
 }

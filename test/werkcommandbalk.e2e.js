@@ -112,6 +112,12 @@ test('de commandobalk zoekt in het register van de rol, en zegt waar hij keek',
       assert.equal(await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]').count(), 1,
         'er is exact één zichtbare Rahul-ingang');
       if (!lagenGetoetst) {
+        await page.waitForSelector('#wCommandos [data-werkcommando="taak.maak"]');
+        await page.click('#wCommandos [data-werkcommando="taak.maak"]');
+        await page.waitForSelector('.wk-rahul.page:not([hidden])');
+        assert.equal(await page.locator('#wkRahulInput').inputValue(), 'maak taak ');
+        assert.match(await tekstVan(page, '#wkRahulContext'), /nog niets uitgevoerd/);
+        await openRahul();
         /* De Werk-Rahul vervangt alleen het generieke AI-vlak; hij moet de
            andere Edge-lagen wel via hun bestaande bediening sluiten. Anders
            staan index/status/context tegelijk open met één aria-expanded. */
@@ -257,6 +263,56 @@ test('de commandobalk zoekt in het register van de rol, en zegt waar hij keek',
 
     const naLijst = await api('/taken', { werkruimte: w.werkruimte, lidToken: pl.lidToken });
     assert.ok(JSON.stringify(naLijst).includes('Dakgoot vervangen'), 'en de taak staat er echt');
+
+    // Een echt serverplan kan onderweg zijn terwijl de gebruiker al een
+    // andere opdracht geeft. Het late plan mag de nieuwe knop niet vervangen.
+    let vrij, ontvangen, afgehandeld;
+    const poort = new Promise(resolve => { vrij = resolve; });
+    const gezien = new Promise(resolve => { ontvangen = resolve; });
+    const klaar = new Promise(resolve => { afgehandeld = resolve; });
+    await page.route('**/api/bedrijf/handeling/plan', async route => {
+      if (route.request().postDataJSON().bedoeling !== 'taak: Vertraagd oud voorstel') return route.continue();
+      const antwoord = await route.fetch(); ontvangen();
+      await poort;
+      try { await route.fulfill({ response: antwoord }); } finally { afgehandeld(); }
+    });
+    try {
+      await page.evaluate(() => {
+        document.getElementById('wkRahulInput').value = 'taak: Vertraagd oud voorstel';
+        document.getElementById('wkRahulSend').click();
+      });
+      await gezien;
+      await page.evaluate(() => {
+        document.getElementById('wkRahulInput').value = 'taak: Nieuwe actuele opdracht';
+        document.getElementById('wkRahulSend').click();
+      });
+      await page.waitForFunction(() => document.getElementById('wkRahulContext').textContent.includes('Nieuwe actuele opdracht'));
+      vrij(); await klaar;
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const actueel = await tekstVan(page, '#wkRahulContext');
+      assert.match(actueel, /Nieuwe actuele opdracht/);
+      assert.doesNotMatch(actueel, /Vertraagd oud voorstel/);
+    } finally { vrij(); }
+
+    // De server commit werkelijk; alleen zijn succesvolle antwoord gaat hier
+    // verloren. Herstel mag uitsluitend de bon lezen, nooit opnieuw muteren.
+    let uitvoeringen = 0;
+    await page.route('**/api/bedrijf/handeling/doe', async route => {
+      ++uitvoeringen;
+      const antwoord = await route.fetch();
+      assert.equal(antwoord.status(), 200);
+      await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Antwoord verloren' }) });
+    });
+    await page.locator('#wkDoe').click();
+    const controle = page.getByRole('button', { name: 'Controleer uitvoering', exact: true });
+    await controle.waitFor({ state: 'visible' });
+    assert.match(await tekstVan(page, '#wkRahulContext'), /uitkomst is niet bevestigd/);
+    await controle.click();
+    await page.waitForFunction(() => document.getElementById('wkRahulContext').textContent.includes('Er is niets opnieuw uitgevoerd'));
+    assert.match(await tekstVan(page, '#wkRahulContext'), /Uitgevoerd:.*Nieuwe actuele opdracht/);
+    assert.equal(uitvoeringen, 1);
+    const herstelLijst = await api('/taken', { werkruimte: w.werkruimte, lidToken: pl.lidToken });
+    assert.equal(JSON.stringify(herstelLijst).split('Nieuwe actuele opdracht').length - 1, 1);
 
     assert.deepEqual(fouten, [], 'geen fouten in de console: ' + fouten.join(' | '));
   } finally {

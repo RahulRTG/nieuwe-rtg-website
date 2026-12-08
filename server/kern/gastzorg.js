@@ -28,8 +28,7 @@ module.exports = ({ db, save, crypto, schoon, notify, notifySupplier, sseToSuppl
 
   /* ---- het zorgprofiel ---- */
   function zorgVan(key) {
-    lijsten();
-    return db.data.zorgProfielen[key] || { allergenen: [], dieet: '', medisch: '', delen: false };
+    return (db.data.zorgProfielen || {})[key] || { allergenen: [], dieet: '', medisch: '', delen: false };
   }
   function zorgZet(key, body) {
     lijsten();

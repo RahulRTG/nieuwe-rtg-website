@@ -40,7 +40,7 @@ module.exports = ({ opslag, save, schoon }) => {
   }
 
   function rustStand(handle) {
-    const R = lijsten()[handle];
+    const R = opslag.kijk('rust')[handle];
     if (!R || !R.aan) return { aan: false, standen: STANDEN };
     if (R.tot && new Date(R.tot).getTime() <= Date.now()) {
       R.aan = false; save();

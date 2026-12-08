@@ -638,7 +638,7 @@ const afhaalcode = require('./kern/afhaalcode')({ db, bewerkCollectie, crypto })
 const tickettoegang = require('./kern/tickettoegang')({ db, save, bewerkCollectie, crypto,
   oudeRijen: () => ({ boekingen: db.data.boekingen, posSales: db.data.posSales }) });
 // PostgreSQL neemt asynchroon over; lokaal migreert na Samen.
-const startPostgresMetSalon = () => {
+const startPostgresMetSalon = (voorGereed) => {
   // per motor aangeroepen: een lokale standby migreert niet via de Postgres-tak
   if (STORE !== 'postgres') return Promise.resolve(false);
   salonMigratieKlaar = false;
@@ -654,6 +654,7 @@ const startPostgresMetSalon = () => {
     await kern.lucht.migreerBoardingPasses();
     await kern.bedrijf.migreerSleutels(bewerkCollectie);
     await kern.partnerOudeCodes.migreerOudeCodes();
+    if (typeof voorGereed === 'function') await voorGereed();
   })).then(gestart => {
     salonMigratieKlaar = true;
     rtfSamenMigratieKlaar = true;
@@ -2229,7 +2230,7 @@ const { server, backupData } = require('./opzet/start')({
   checkpointSqlite, checkpointGrootboek,
   initRealtime, startGedeeld, startSqliteSync,
   startPostgres: startPostgresMetSalon, flushBijAfsluiten,
-  DEMO, PRODUCTION, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer,
+  DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer,
   // voor de kappen in de onderhoudsronde: een weggeknipte snap heeft ook een
   // bestand op schijf (zie kern/kappen.js)
   media

@@ -36,7 +36,7 @@ module.exports = ({ opslag, save, schoon, sociaal }) => {
   }
 
   function kringVan(handle) {
-    const k = lijsten();
+    const k = opslag.kijk('kring');
     return k[handle] || leeg();
   }
 

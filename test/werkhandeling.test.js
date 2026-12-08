@@ -146,6 +146,10 @@ test('4. een plan is voor EEN keer, en van EEN persoon', async () => {
   assert.equal(ander.status, 403, 'de code van een ander werkt niet');
   assert.match(ander.body.error, /van iemand anders/);
 
+  const beheerder = await api('/api/bedrijf/handeling/doe',
+    { ...beheerS(), planId: plan.id, bevestiging: plan.bevestiging });
+  assert.equal(beheerder.status, 403, 'ook beheer kan een persoonlijk voornemen niet overnemen');
+
   assert.equal((await api('/api/bedrijf/handeling/doe', { ...S(), planId: plan.id, bevestiging: plan.bevestiging })).status, 200);
   const opnieuw = await api('/api/bedrijf/handeling/doe', { ...S(), planId: plan.id, bevestiging: plan.bevestiging });
   assert.equal(opnieuw.status, 404, 'een tweede keer bestaat het voornemen niet meer');
@@ -182,7 +186,7 @@ test('6. zonder het recht komt er geen knop, en de bonnen zeggen wat de balk kan
   assert.equal(bonnen.status, 200);
   assert.ok(bonnen.body.aantal >= 2, 'de eerdere uitvoeringen staan er');
   assert.deepEqual(bonnen.body.kan.map(k => k.id).sort(), ['taak.maak', 'ticket.maak'],
-    'de lijst is gesloten: er is geen algemene uitvoerknop');
+    'de gesloten lijst toont uitsluitend momenteel bevoegde handelingen');
   for (const k of bonnen.body.kan) assert.ok(k.recht, k.id + ' hangt aan een recht');
 });
 
@@ -210,5 +214,43 @@ test('8. een meegestuurde naam komt niet als actor onder een rolwijziging', asyn
   const alles = JSON.stringify(uit.inhoud || {});
   assert.ok(alles.includes('beheer (gedeeld token)'), 'het spoor zegt dat het de gedeelde beheercode was');
   assert.ok(!alles.includes('Vervalst'), 'en de naam uit het verzoek staat nergens');
+  await api('/api/bedrijf/lid/rollen', { ...beheerS(), lidId, rollen: ['projectleider', 'service'] });
+});
+
+test('9. een verloren uitvoeringsantwoord is terug te vinden zonder nieuwe uitvoering', async () => {
+  const plan = (await api('/api/bedrijf/handeling/plan', { ...S(), bedoeling: 'taak: Eenmalig herstel' })).body.plan;
+  const onbekend = await api('/api/bedrijf/handeling/bonnen', { ...S(), planId: plan.id });
+  assert.equal(onbekend.body.uitkomst, 'onbekend');
+  await api('/api/bedrijf/handeling/doe', { ...S(), planId: plan.id, bevestiging: plan.bevestiging });
+  const voor = await afdruk();
+  for (let i = 0; i < 2; i++) {
+    const herstel = await api('/api/bedrijf/handeling/bonnen', { ...S(), planId: plan.id });
+    assert.equal(herstel.body.uitkomst, 'vastgelegd'); assert.equal(herstel.body.bonnen.length, 1);
+    assert.equal(herstel.body.bonnen[0].gelukt, true);
+    assert.equal(herstel.body.bonnen[0].planId, plan.id);
+    assert.ok(!JSON.stringify(herstel.body).includes(plan.bevestiging));
+  }
+  assert.equal(await afdruk(), voor);
+  const ander = await api('/api/bedrijf/handeling/bonnen', { werkruimte: ruimte, lidToken: tweedeToken, planId: plan.id });
+  assert.equal(ander.body.uitkomst, 'onbekend'); assert.equal(ander.body.aantal, 0);
+  const lijst = await api('/api/bedrijf/handeling/bonnen', { werkruimte: ruimte, lidToken: tweedeToken });
+  assert.equal(lijst.body.aantal, 0);
+  await api('/api/bedrijf/lid/rollen', { ...beheerS(), lidId, rollen: ['hr'] });
+  const ingetrokken = await api('/api/bedrijf/handeling/bonnen', { ...S(), planId: plan.id });
+  assert.equal(ingetrokken.body.aantal, 0); assert.equal(ingetrokken.body.uitkomst, 'onbekend');
+  await api('/api/bedrijf/lid/rollen', { ...beheerS(), lidId, rollen: ['projectleider', 'service'] });
+});
+
+test('10. alleen-lezen wint ook bij gecombineerde rollen en na een bestaand plan', async () => {
+  const plan = (await api('/api/bedrijf/handeling/plan', { ...S(), bedoeling: 'taak: Alleen lezen beschermt' })).body.plan;
+  await api('/api/bedrijf/lid/rollen', { ...beheerS(), lidId, rollen: ['projectleider', 'auditor'] });
+  const voor = await afdruk();
+  const voorstel = await api('/api/bedrijf/handeling/plan', { ...S(), bedoeling: 'taak: Toch schrijven' });
+  assert.equal(voorstel.status, 403); assert.equal(voorstel.body.plan, null);
+  const uitvoering = await api('/api/bedrijf/handeling/doe', { ...S(), planId: plan.id, bevestiging: plan.bevestiging });
+  assert.equal(uitvoering.status, 403); assert.match(uitvoering.body.error, /alleen-lezen/);
+  assert.equal(await afdruk(), voor);
+  const controle = await api('/api/bedrijf/handeling/bonnen', { ...S(), planId: plan.id });
+  assert.equal(controle.body.aantal, 0);
   await api('/api/bedrijf/lid/rollen', { ...beheerS(), lidId, rollen: ['projectleider', 'service'] });
 });

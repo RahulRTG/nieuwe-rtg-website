@@ -39,6 +39,18 @@ test('liveCodename: account-codenaam wint, anders de persona', () => {
   assert.equal(live.liveCodename({ tier: 'rtg' }), 'De Reiziger');
 });
 
+test('vluchtige klanttekst gebruikt dezelfde bus en classificatie, maar geen replay-id', () => {
+  const { live, spied } = opstelling();
+  const payload = { kind: 'tekst', payload: { r: 'tijdelijke regel' } };
+  live.sseToCustomer('ontvanger', 'call', payload, { vluchtig: true });
+  assert.deepEqual(spied.customer[0], { doel: 'key', match: 'ontvanger', event: 'call',
+    data: payload, envelop: { classificatie: 'persoonsgegeven' } });
+  live.sseToCustomer('ontvanger', 'call', { kind: 'ring' });
+  live.sseToCustomer('ontvanger', 'call', { kind: 'ice' }, { vluchtig: 'true' });
+  assert.equal(spied.customer[1].id, 1, 'bestaande aanroep behoudt een id');
+  assert.equal(spied.customer[2].id, 1, 'alleen expliciet true schakelt bewaren uit');
+});
+
 test('connectedSupplierCodes: bestemming plus lopende bestelling en rit', () => {
   const { db, live } = opstelling();
   db.data.live.k1 = { active: true, destCode: 'KIKUNOI', lat: 52.36, lng: 4.89 };

@@ -128,7 +128,8 @@ function maakWebauthn({ db, save, accounts, schoon }) {
   /* Beheer (welke sleutels heeft dit account, en wat is er weggehaald) staat in
      ./webauthn-beheer.js -- zie de kop daar voor de naad en voor het spoor. */
   const { publiekeLijst, weg, spoorLees } = require('./webauthn-beheer')({
-    lijsten, credsVan, index, spoorBak: () => eigen.bak('webauthnSpoor'), save });
+    lijsten, credsVan, index, spoorBak: () => eigen.bak('webauthnSpoor'),
+    spoorKijk: () => eigen.kijk('webauthnSpoor'), save });
 
   const { webauthn, pinBeveiliging, zwaarBeveiliging } = require('./webauthn-poorten')({
     regOpties, regMaak, loginOpties, loginMaak, publiekeLijst, spoorLees, weg,

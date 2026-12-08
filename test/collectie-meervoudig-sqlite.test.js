@@ -6,7 +6,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const contract = { aanvragen: 'lijst', ontvangsten: 'kaart' };
 const ROOT = path.join(__dirname, '..');
 
-function fixture(kv = new DatabaseSync(':memory:')) {
+function fixture(kv = new DatabaseSync(':memory:'), bevestigWal = () => true) {
   kv.exec("CREATE TABLE IF NOT EXISTS kv(key TEXT PRIMARY KEY,val TEXT,ver INTEGER,deleted INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v INTEGER); INSERT OR IGNORE INTO meta VALUES('ver',0)");
   const db = { data: {}, writable: true }, laatsteJson = new Map(), toegepast = new Map();
   const s = {
@@ -16,7 +16,7 @@ function fixture(kv = new DatabaseSync(':memory:')) {
   };
   const bewerk = require('../server/db/collectie-sqlite')({ db, verbinding: () => kv,
     statements: () => s, uitStore: x => x, naarStore: x => x, laatsteJson, toegepast,
-    voorcheck: { vergeet() {} }, mutaties: { vergeet() {} } });
+    voorcheck: { vergeet() {} }, mutaties: { vergeet() {} }, bevestigWal });
   return { kv, db, laatsteJson, toegepast, bewerk,
     rows: () => kv.prepare('SELECT * FROM kv ORDER BY key').all(),
     close: () => kv.close() };
@@ -26,6 +26,37 @@ function create(s, key = 'k') {
   const r = { id: key, at: '2026-10-22T00:00:00Z' };
   s.aanvragen.push(r); s.ontvangsten[key] = { id: key }; return s.ontvangsten[key];
 }
+
+test('SQLite: expliciete duurzame collectiecommit gebruikt FULL en herstelt beleid bij succes en fout', t => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-collectie-full-'));
+  const kv = new DatabaseSync(path.join(map, 'test.db'));
+  kv.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL');
+  let barrières = 0;
+  let weiger = false;
+  const f = fixture(kv, () => {
+    barrières++;
+    if (weiger) return false;
+    const r = kv.prepare('PRAGMA wal_checkpoint(FULL)').get();
+    return r.busy === 0 && r.checkpointed === r.log;
+  });
+  t.after(() => { f.close(); fs.rmSync(map, { recursive: true, force: true }); });
+  const sync = () => kv.prepare('PRAGMA synchronous').get().synchronous;
+  assert.deepEqual(f.bewerk(contract, s => {
+    assert.equal(sync(), 2); return create(s);
+  }, { duurzaam: true }), { id: 'k' });
+  assert.equal(sync(), 1); assert.equal(barrières, 0);
+  const voor = f.rows(), cache = JSON.stringify(f.db.data);
+  assert.throws(() => f.bewerk(contract, s => {
+    assert.equal(sync(), 2); create(s, 'fout'); throw Error('mislukt');
+  }, { duurzaam: true }), /mislukt/);
+  assert.deepEqual(f.rows(), voor); assert.equal(JSON.stringify(f.db.data), cache);
+  assert.equal(sync(), 1);
+  assert.deepEqual(f.bewerk(contract, s => create(s), { duurzaam: true }), { id: 'k' });
+  assert.equal(barrières, 1); assert.equal(sync(), 1);
+  weiger = true;
+  assert.throws(() => f.bewerk(contract, s => create(s), { duurzaam: true }), /niet duurzaam bevestigd/);
+  assert.equal(sync(), 1); assert.deepEqual(f.rows(), voor);
+});
 
 test('SQLite: getypeerde lege containers, no-op en bestaande stringpoort', t => {
   const f = fixture(); t.after(f.close);

@@ -1,4 +1,4 @@
-/* Grammatica boven routevarianten: vaste bediening, leesbare werkvlakken. */
+/* Legacy; DS-demo's beheren hun labels zelf. */
 body[data-rtg-skin="heritage"]{--rtg-grid-columns:12}
 @media(max-width:1199px){body[data-rtg-skin="heritage"]{--rtg-grid-columns:8}}
 @media(max-width:767px){body[data-rtg-skin="heritage"]{--rtg-grid-columns:4}}
@@ -7,7 +7,7 @@ body[data-rtg-skin="heritage"]{--rtg-grid-columns:12}
 body[data-rtg-skin="heritage"] :where(.rtg-operational-panel,.rtg-context-strip,form,table,[data-rtg-component="OperationalPanel"],[data-rtg-component="ContextStrip"]) :where(h1,h2,h3,legend,th){
   font-family:var(--rtg-interface,Inter,system-ui,sans-serif);letter-spacing:normal
 }
-body[data-rtg-skin="heritage"] :where(label,.rtg-field-help,.rtg-field-error){font-family:Inter,system-ui,sans-serif;font-size:.875rem;line-height:1.5}
+body[data-rtg-skin="heritage"] :where(label,.rtg-field-help,.rtg-field-error):not(.ds-reisproef *){font-family:Inter,system-ui,sans-serif;font-size:.875rem;line-height:1.5}
 body[data-rtg-skin="heritage"] :where(input,textarea,select){font-size:1rem}
 .rtg-operation-status{min-height:3rem;padding:12px 0;font:400 .875rem/1.5 Inter,system-ui,sans-serif;color:var(--rtg-world-muted)}
 body[data-rtg-skin="heritage"] [data-rtg-type="display"]{font-family:var(--rtg-display,"Bodoni Moda",Georgia,serif);letter-spacing:-.025em}

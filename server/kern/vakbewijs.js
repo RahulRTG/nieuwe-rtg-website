@@ -61,11 +61,12 @@ module.exports = ({ db, save, schoon, tijdVandaag, accounts }) => {
   // kluis): ./vakbewijs-verhuis.js
   const verhuis = require('./vakbewijs-verhuis')({ db, save, vandaag, sleutelConcern, accounts });
 
-  function bak() {
-    if (!Array.isArray(db.data.vakbewijzen)) db.data.vakbewijzen = [];
+  function bak(schrijven) {
+    const oud = db.data.concern && db.data.concern.kwalificaties;
+    if (!Array.isArray(db.data.vakbewijzen) && (schrijven || (Array.isArray(oud) && oud.length))) db.data.vakbewijzen = [];
     verhuis.concern();
-    verhuis.nummers();
-    return db.data.vakbewijzen;
+    if (Array.isArray(db.data.vakbewijzen)) verhuis.nummers();
+    return Array.isArray(db.data.vakbewijzen) ? db.data.vakbewijzen : [];
   }
 
   /* Waar het NUMMER woont en waarom, staat in ./vakbewijs-nummer.js. Kort: in
@@ -139,7 +140,7 @@ module.exports = ({ db, save, schoon, tijdVandaag, accounts }) => {
     v.toelichting = kap(b.toelichting, 300) || null;
     if (anders) { v.afgetekend = null; v.ingediend = nu(); }
     delete v.ingetrokken;
-    if (!bestaand) bak().push(v);
+    if (!bestaand) bak(true).push(v);
     save();
     return { ok: true, vakbewijs: toon(v),
       uitleg: v.afgetekend ? 'Vastgelegd.'

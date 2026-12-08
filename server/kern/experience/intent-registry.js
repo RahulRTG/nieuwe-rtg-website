@@ -13,6 +13,11 @@ const livingWorld = Object.fromEntries(Object.keys(require('../living-world/acti
     evidence: 'REQUIRED', consequence: 'DOMAIN_TRUTH' }];
 }));
 const DEFINITIES = diepBevries({
+  'workos.command.execute': {
+    id: 'workos.command.execute', version: 1, runtime: 'workos.command', internal: true,
+    worlds: ['work'], required: [], optional: ['bedoeling', 'regelsVersie', 'regelVoorstel'], confirmation: 'REQUIRED',
+    authority: ['workos.command.execute'], evidence: 'REQUIRED', consequence: 'DOMAIN_TRUTH'
+  },
   'network.plan.save': {
     id: 'network.plan.save', version: 1, runtime: 'mall.lists',
     worlds: ['living', 'travel', 'work', 'foundation'],
@@ -41,6 +46,6 @@ function haal(intent, version) {
   return d && Number(version || 1) === d.version ? d : null;
 }
 
-function publiek() { return Object.values(DEFINITIES).map(kopie); }
+function publiek() { return Object.values(DEFINITIES).filter(d => !d.internal).map(kopie); }
 
 module.exports = { DEFINITIES, haal, publiek };

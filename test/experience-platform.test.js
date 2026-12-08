@@ -58,6 +58,7 @@ function huis(opties) {
     } }
   };
   const experience = maakExperience({ kern, db, save: () => { saves++; },
+    bewerkCollectie: opties.collectie && opties.collectie(db),
     crypto: opties.crypto || crypto,
     nu: opties.nu }).experience;
   return { db, kern, experience, agendaItems, saves: () => saves };
@@ -73,6 +74,13 @@ test('vier manifests voldoen aan hetzelfde harde World Contract', () => {
     assert.ok(m.navigation.defaults.length <= m.navigation.slots);
   }
   assert.ok(manifesten.haal('foundation').governance.prohibit.includes('human_worth_scoring'));
+});
+
+test('een verse WorkOS-projectie en bewijslezing maken geen Experience-opslag aan', () => {
+  const h = huis();
+  h.experience.bootstrap({ key: 'nieuw', world: 'work' });
+  h.experience.evidence('nieuw');
+  assert.deepEqual(h.db.data, {}); assert.equal(h.saves(), 0);
 });
 
 test('alle werelden leveren context, provenance, freshness, object refs en echte projections', () => {
@@ -105,6 +113,57 @@ test('Foundation projecteert alleen ontwikkelbronnen en neemt geen score mee', (
   assert.equal(p.objects.some(o => o.ref.domain === 'agenda'), false);
   assert.equal(Object.hasOwn(p.view.learning.lists[0], 'beste'), false);
   assert.equal(p.view.safeguards.humanWorthScoring, false);
+});
+
+test('een fout vóór attention-bewijs laat de volledige Experience-stand intact', async () => {
+  let stuk = false;
+  const c = Object.create(crypto);
+  c.randomBytes = n => { if (stuk) throw new Error('attention-bewijs faalt'); return crypto.randomBytes(n); };
+  const h = huis({ crypto: c });
+  const b = h.experience.bootstrap({ key: 'attention-eigenaar', world: 'travel' });
+  const preview = h.experience.preview('attention-eigenaar', {
+    intent: 'attention.acknowledge', version: 1, contextId: b.currentContext.id,
+    parameters: { world: 'travel', attentionId: b.projection.attention[0].id }
+  });
+  const opdracht = { previewId: preview.preview.id, idempotencyKey: 'attention-herstel-001', confirmed: true };
+  const voor = JSON.stringify(h.db.data.experiencePlatform), saves = h.saves();
+  stuk = true;
+  await assert.rejects(h.experience.execute('attention-eigenaar', opdracht), /attention-bewijs faalt/);
+  assert.equal(JSON.stringify(h.db.data.experiencePlatform), voor);
+  assert.equal(h.saves(), saves);
+  stuk = false;
+  const uit = await h.experience.execute('attention-eigenaar', opdracht);
+  assert.equal(uit.ok, true);
+  assert.equal(uit.attention.lifecycle, 'ACKNOWLEDGED');
+  assert.equal(h.saves(), saves + 1);
+  assert.equal(h.experience.evidence('attention-eigenaar').evidence.length, 1);
+});
+
+test('attention en bewijs delen een geïsoleerde collectiecommit, ook bij falen en herhaling', async () => {
+  let faal = true, commits = 0;
+  const h = huis({ collectie: db => {
+    db.writable = true;
+    return require('../server/db/collectie-bewerken')({ store: 'json', db,
+      save: () => assert.fail('geen gewone save binnen de transactie'),
+      saveDuurzaam: () => { commits++; if (faal) throw Error('commit faalt'); return { duurzaam: true }; }
+    });
+  } });
+  const b = h.experience.bootstrap({ key: 'atomic-lid', world: 'travel' });
+  const p = h.experience.preview('atomic-lid', { intent: 'attention.acknowledge', version: 1,
+    contextId: b.currentContext.id, parameters: { world: 'travel', attentionId: b.projection.attention[0].id } });
+  const opdracht = { previewId: p.preview.id, confirmed: true, idempotencyKey: 'atomic-attention-001' };
+  const voor = JSON.stringify(h.db.data), saves = h.saves();
+  await assert.rejects(h.experience.execute('atomic-lid', opdracht), /commit faalt/);
+  assert.equal(JSON.stringify(h.db.data), voor); assert.equal(h.saves(), saves);
+  assert.equal(h.experience.evidence('atomic-lid').evidence.length, 0);
+  faal = false;
+  const uit = await h.experience.execute('atomic-lid', opdracht);
+  assert.equal(uit.ok, true); assert.equal(uit.attention.lifecycle, 'ACKNOWLEDGED');
+  const replay = await h.experience.execute('atomic-lid', opdracht);
+  assert.equal(replay.replay, true); assert.equal(replay.evidence.id, uit.evidence.id);
+  assert.equal(commits, 3); assert.equal(h.saves(), saves);
+  assert.equal(h.experience.evidence('atomic-lid').evidence.length, 1);
+  assert.equal(h.experience.evidence('ander-lid').evidence.length, 0);
 });
 
 test('attention loopt via preview, bevestiging, idempotency en append-only evidence', async () => {
@@ -353,4 +412,62 @@ test('de wereldwachter kent alleen echte werelden, en geen sleutels van Object',
      is de reparatie een storing in plaats van een grens. */
   for (const w of ['living', 'travel', 'work', 'foundation'])
     assert.equal(manifesten.haal(w.toUpperCase()).id, w);
+});
+
+test('gelijktijdige bevestigingen bereiken de domeinuitvoerder slechts eenmaal', async () => {
+  for (const anderPlan of [false, true]) {
+    const h = huis(), key = 'gelijktijdig';
+    const invoer = { intent: 'schedule.item.create', world: 'work', parameters: { title: 'Eén uitvoering', date: '2026-12-09' } };
+    const eerste = h.experience.preview(key, invoer).preview;
+    const tweede = anderPlan ? h.experience.preview(key, invoer).preview : eerste;
+    let vrij, gestart, oproepen = 0;
+    const wacht = new Promise(resolve => { vrij = resolve; });
+    const binnen = new Promise(resolve => { gestart = resolve; });
+    const echt = h.kern.agenda.voegToe;
+    h.kern.agenda.voegToe = async (...args) => {
+      ++oproepen;
+      if (oproepen === 1) { gestart(); await wacht; }
+      return echt(...args);
+    };
+    const opdracht = { previewId: eerste.id, idempotencyKey: 'same-action-001', confirmed: true };
+    const lopend = h.experience.execute(key, opdracht);
+    await binnen;
+    const dubbelWacht = h.experience.execute(key, { ...opdracht, previewId: tweede.id });
+    try {
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(oproepen, 1, 'geen tweede domeinaanroep terwijl de eerste nog loopt');
+    } finally { vrij(); }
+    const klaar = await lopend;
+    const dubbel = await dubbelWacht;
+    assert.equal(dubbel.replay, true); assert.equal(dubbel.evidence.id, klaar.evidence.id);
+    assert.equal(klaar.ok, true); assert.equal(oproepen, 1);
+    assert.equal(h.agendaItems.length, 1); assert.equal(h.experience.evidence(key).evidence.length, 1);
+    const herhaal = await h.experience.execute(key, { ...opdracht, previewId: tweede.id });
+    assert.equal(herhaal.replay, true); assert.equal(herhaal.evidence.id, klaar.evidence.id);
+  }
+});
+
+test('dezelfde preview met andere sleutel wordt tijdens uitvoering ook niet dubbel uitgevoerd', async () => {
+  const h = huis(), key = 'eigenaar';
+  const plan = h.experience.preview(key, { intent: 'schedule.item.create', world: 'work',
+    parameters: { title: 'Gelijktijdige preview', date: '2026-12-09' } }).preview;
+  let vrij, gestart, oproepen = 0;
+  const wacht = new Promise(resolve => { vrij = resolve; });
+  const binnen = new Promise(resolve => { gestart = resolve; });
+  h.kern.agenda.voegToe = async () => {
+    ++oproepen;
+    if (oproepen === 1) { gestart(); await wacht; }
+    throw new Error('domein weigert');
+  };
+  const opdracht = { previewId: plan.id, confirmed: true, idempotencyKey: 'first-action-key' };
+  const lopend = h.experience.execute(key, opdracht);
+  const fout = assert.rejects(lopend, /domein weigert/);
+  await binnen;
+  try {
+    const dubbel = await h.experience.execute(key, { ...opdracht, idempotencyKey: 'other-action-key' });
+    assert.equal(dubbel.code, 'ACTION_IN_PROGRESS');
+  } finally { vrij(); await fout; }
+  assert.equal(oproepen, 1);
+  h.kern.agenda.voegToe = async () => ({ ok: true, item: { id: 'hersteld' } });
+  assert.equal((await h.experience.execute(key, opdracht)).ok, true, 'een uitzondering laat geen hangend slot achter');
 });

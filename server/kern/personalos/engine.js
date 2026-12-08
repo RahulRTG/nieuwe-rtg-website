@@ -30,17 +30,21 @@ function maak({ catalog, preferences, contextRef, subjectRef, authorityRevision,
   }
   const verborgen = new Set(p.hiddenSuggestions);
   const volgorde = [...catalog].sort((a, b) => (punten.get(b.id) - punten.get(a.id)) || a.id.localeCompare(b.id));
+  // Per verzoek groeperen: geen gedeelde cache van personen of bevoegdheden.
+  // De eerdere comparator filterde de hele catalogus bij elke vergelijking.
+  const perWereld = new Map(), wereldScore = new Map();
+  for (const c of volgorde) {
+    if (verborgen.has(c.id)) continue;
+    if (!perWereld.has(c.world)) perWereld.set(c.world, []);
+    perWereld.get(c.world).push({ id: c.id, name: c.name, url: c.url, reason: reasons.get(c.id) });
+    wereldScore.set(c.world, (wereldScore.get(c.world) || 0) + (prioriteit.get(c.id) || 0));
+  }
   const worldOrder = [...p.worldOrder];
-  if (p.worldOrderMode === 'auto') worldOrder.sort((a, b) => {
-    const score = world => catalog.filter(c => c.world === world && !verborgen.has(c.id))
-      .reduce((som, c) => som + (prioriteit.get(c.id) || 0), 0);
-    return score(b) - score(a) || p.worldOrder.indexOf(a) - p.worldOrder.indexOf(b);
-  });
+  if (p.worldOrderMode === 'auto') worldOrder.sort((a, b) =>
+    (wereldScore.get(b) || 0) - (wereldScore.get(a) || 0) || p.worldOrder.indexOf(a) - p.worldOrder.indexOf(b));
   const worlds = worldOrder.map(world => ({
     id: world,
-    capabilities: volgorde.filter(c => c.world === world && !verborgen.has(c.id)).map(c => ({
-      id: c.id, name: c.name, url: c.url, reason: reasons.get(c.id)
-    }))
+    capabilities: perWereld.get(world) || []
   })).filter(w => w.capabilities.length);
   const basis = { schemaVersion: 1, subjectRef, contextRef, catalogVersion,
     preferenceVersion: p.revision || 0, authorityRevision, layout: p.layout,

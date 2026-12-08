@@ -62,6 +62,7 @@
   }
   function setState(state, source) {
     if(!rt)return false;
+    if(rt.quietDefault && state==='dock' && source!=='activate')state='peek';
     var v=K.view(state,source,d.body.dataset.rtgEdge2State),h=rt.host;
     if(v.automatic&&(rt.manual||Input.busy(rt)))return false;
     if(state!=='expanded')closePanel();
@@ -86,6 +87,7 @@
     if(!rt)return false;
     rt.model.presence = input && input.label ? { label: String(input.label).slice(0, 100), action: input.action || null } : null;
     rt.presenceButton.hidden = !rt.model.presence;
+    rt.presenceButton.dataset.priority = input && input.priority === 'important' ? 'important' : 'normal';
     rt.presenceText.textContent = rt.model.presence ? rt.model.presence.label : ''; return true;
   }
   function setIdentity(input) {
@@ -121,12 +123,12 @@
     renderDeck(); rt.inputStop = Input.bind(rt, { state: setState, action: execute,
       deck: function (delta) { setDeck(K.nextDeck(rt.model.deck, delta)); },
       rahul: function () { rt.model.deck = 'rahul'; renderDeck(); setState('deck'); execute('ai'); },
-      escape: function () { if (rt.model.state === 'expanded') setState('dock'); } });
+      escape: function () { if (rt.quietDefault || rt.model.state === 'expanded') setState('dock'); } });
   }
   function start(doc, win, host) {
     var edge = host || (w.RTGEdge && w.RTGEdge.active);
     if (rt || doc !== d || win !== w || !K || !Input || !Services || !d.body || !edge || !edge.root || !edge.cfg || !edge.ctx) return rt;
-    rt = { doc: d, win: w, edge: edge, model: K.model(), manual: false };
+    rt = { doc: d, win: w, edge: edge, model: K.model(), manual: false, quietDefault: !!edge.cfg.quietDefault };
     build(); d.body.dataset.rtgAdaptiveReady = 'true'; setState('dock', 'auto');
     if (w.RTGAdaptiveEdgeSurface) rt.surfaceStop = w.RTGAdaptiveEdgeSurface.start(rt);
     w.RTGAdaptiveEdgeControls.start(rt);

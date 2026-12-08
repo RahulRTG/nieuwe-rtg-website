@@ -24,7 +24,7 @@
 
 const SPOOR_MAX = 20;                   // per account; oudste valt eraf
 
-module.exports = ({ lijsten, credsVan, index, spoorBak, save }) => {
+module.exports = ({ lijsten, credsVan, index, spoorBak, spoorKijk, save }) => {
 
   /* De publieke vorm van een sleutel. `apparaat` is het enige eerlijke
      onderscheid dat WebAuthn geeft: `singleDevice` zit vast in dit toestel,
@@ -43,7 +43,8 @@ module.exports = ({ lijsten, credsVan, index, spoorBak, save }) => {
     return bak[userId];
   }
   function spoorLees(user) {
-    return user ? spoorVan(user.id).slice(0, SPOOR_MAX) : [];
+    const rij = user ? spoorKijk()[user.id] : null;
+    return Array.isArray(rij) ? rij.slice(0, SPOOR_MAX) : [];
   }
 
   function weg(user, id) {

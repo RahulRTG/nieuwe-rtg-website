@@ -2,19 +2,25 @@
    domeinopslag: hij resolveert intent, context, authority, policy, bevestiging
    en idempotentie en roept daarna precies één runtime-adapter aan. */
 'use strict';
-const klok = require('../../lib/klok');
-
 const { hash, kopie } = require('./canon');
 const registry = require('./intent-registry');
 const { veiligGelijk } = require('../util');
 
 function fout(error, status, code, extra) { return { error, status, code, ...(extra || {}) }; }
 
-module.exports = function maakBroker({ crypto, opslag, projecteer, contexten, kern, commit, network, trustPlane }) {
+module.exports = function maakBroker({ crypto, opslag, projecteer, contexten, kern, commit, commitAttention = commit, network, trustPlane }) {
   const meting = require('./broker-meting')({ trustPlane, opslag });
   const evidence = require('./broker-evidence')({ trustPlane, opslag, crypto });
+  const rondAf = require('./broker-afronden')({ opslag });
+  const uitvoeringslot = require('./broker-uitvoeringslot')({ actor: opslag.actor });
   const { contextVoor, bevoegd, velden } = require('./broker-grenzen')({ contexten });
+  const verlopen = p => {
+    const einde = Date.parse(p.expiresAt), nu = Date.parse(opslag.tijd());
+    return !Number.isFinite(einde) || !Number.isFinite(nu) || einde <= nu;
+  };
+  const workos = require('./broker-workos')({ crypto, kern, opslag, contexten, contextVoor, bevoegd });
   const handlers = {
+    [workos.INTENT]: workos.handler,
     'attention.acknowledge': require('./action-attention')({ projecteer, opslag }),
     'schedule.item.create': require('./action-schedule')({ kern }),
     'network.plan.save': require('./action-network')({ kern, network })
@@ -22,6 +28,9 @@ module.exports = function maakBroker({ crypto, opslag, projecteer, contexten, ke
   for (const action of Object.keys(require('../living-world/actions').definitions)) {
     handlers['living-world.' + action] = require('./action-living-world')({ kern, action });
   }
+  const herbevestig = (key, idemKey, fingerprint) => opslag.idemBevestig(key, idemKey, fingerprint)
+    || fout('Het eerdere resultaat kon niet worden herbevestigd.', 409, 'IDEMPOTENCY_CONFLICT');
+  const commitVoor = intent => intent === workos.INTENT ? workos.commit : intent === 'attention.acknowledge' ? commitAttention : commit;
 
   function previewIntern(key, invoer, economicPrincipalRef) {
     const b = invoer || {}, definition = registry.haal(b.intent, b.version);
@@ -64,28 +73,29 @@ module.exports = function maakBroker({ crypto, opslag, projecteer, contexten, ke
       consequence: kopie(voorbereid.consequence)
     };
     opslag.previewZet(key, p);
-    evidence.preview(key, p);
+    if (p.intent !== workos.INTENT) evidence.preview(key, p);
     return { ok: true, preview: p };
   }
 
-  async function executeIntern(key, invoer) {
+  function executeIntern(key, invoer) {
     const b = invoer || {}, idemKey = String(b.idempotencyKey || '');
     if (!/^[a-zA-Z0-9._:-]{8,120}$/.test(idemKey))
       return fout('Een geldige idempotencyKey van minimaal acht tekens is verplicht.', 400, 'IDEMPOTENCY_REQUIRED');
     const eerder = opslag.idemLees(key, idemKey);
     if (eerder) {
-      if (eerder.previewId === b.previewId) return { ...eerder.result, replay: true };
+      const denied = workos.voorReplay(key, eerder); if (denied) return denied;
+      const herhaal = () => commitVoor(eerder.result.intent)(() => herbevestig(key, idemKey, eerder.fingerprint));
+      if (eerder.previewId === b.previewId) return herhaal();
       const ander = opslag.previewLees(key, String(b.previewId || ''));
       if (!ander || !veiligGelijk(eerder.fingerprint, ander.fingerprint))
         return fout('Deze idempotencyKey hoort al bij een andere actie.', 409, 'IDEMPOTENCY_CONFLICT');
-      return { ...eerder.result, replay: true };
+      return herhaal();
     }
     const p = opslag.previewLees(key, String(b.previewId || ''));
     if (!p) return fout('Deze preview bestaat niet of hoort niet bij deze gebruiker.', 404, 'PREVIEW_NOT_FOUND');
     if (p.executedAt)
       return fout('Deze preview is al uitgevoerd. Gebruik dezelfde idempotencyKey.', 409, 'PREVIEW_USED');
-    const nuMs = Date.parse(opslag.tijd());
-    if (Date.parse(p.expiresAt) <= (Number.isFinite(nuMs) ? nuMs : klok.nu()))
+    if (verlopen(p))
       return fout('Deze preview is verlopen; bekijk de actie opnieuw.', 409, 'PREVIEW_EXPIRED');
     if (p.confirmation && p.confirmation.required && b.confirmed !== true)
       return fout('Menselijke bevestiging ontbreekt.', 409, 'CONFIRMATION_REQUIRED');
@@ -96,38 +106,31 @@ module.exports = function maakBroker({ crypto, opslag, projecteer, contexten, ke
     const context = contextVoor(key, p.world, p.contextId); if (context.error) return context;
     const geenGezag = bevoegd(context, definition); if (geenGezag) return geenGezag;
 
-    return commit(async () => {
-      // Een tweede tab kan dezelfde preview gelijktijdig aanbieden. Buiten de
-      // transactie lezen is geen grendel: herlees onder dezelfde schrijverslot.
+    const resultaat = commitVoor(p.intent)(() => {
+      // Herlees binnen de commit. De opslagbundel is op zichzelf geen slot;
+      // execute bewaakt gelijktijdigheid binnen deze brokerinstantie.
       const replay = opslag.idemLees(key, idemKey);
       if (replay) return veiligGelijk(replay.fingerprint, p.fingerprint)
-        ? { ...replay.result, replay: true }
+        ? herbevestig(key, idemKey, p.fingerprint)
         : fout('Deze sleutel hoort bij een andere actie.', 409, 'IDEMPOTENCY_CONFLICT');
       const current = opslag.previewLees(key, p.id);
       if (!current || current.executedAt)
         return fout('Deze preview is al uitgevoerd.', 409, 'PREVIEW_USED');
-      if (Date.parse(current.expiresAt) <= Date.parse(opslag.tijd()))
+      if (verlopen(current))
         return fout('Deze preview is verlopen.', 409, 'PREVIEW_EXPIRED');
       const activeContext = contextVoor(key, p.world, p.contextId);
       if (activeContext.error) return activeContext;
       const denied = bevoegd(activeContext, definition); if (denied) return denied;
-      const uitgevoerd = await handler.execute({ key, context: activeContext, preview: current,
+      const uitgevoerd = handler.execute({ key, context: activeContext, preview: current,
         economicPrincipalRef: p.economicPrincipalRef });
-      if (!uitgevoerd || uitgevoerd.error)
-        return uitgevoerd || fout('De runtime kon de actie niet uitvoeren.', 500, 'EXECUTION_FAILED');
-      const at = opslag.tijd();
-      const objectRef = kopie(uitgevoerd.objectRef || p.objectRef);
-      const result = opslag.actieAfronden(key, p.id, idemKey, p.fingerprint, {
-        type: 'ExperienceActionExecuted', intent: { id: p.intent, version: p.version },
-        runtime: p.runtime, previewId: p.id, idempotencyKey: idemKey,
-        world: p.world, contextId: p.contextId,
-        objectRef,
-        policyDecision: p.policyDecision, confirmation: { confirmed: true, at },
-        result: kopie(uitgevoerd.result || {})
-      }, { ok: true, intent: p.intent, ...(uitgevoerd.result || {}), objectRef });
-      if (result) evidence.execute(key, p, objectRef, idemKey);
-      return result || fout('De actie kon niet atomair worden afgerond.', 500, 'FINALIZATION_FAILED');
+      const afronden = uit => rondAf(key, p, idemKey, uit);
+      return uitgevoerd && typeof uitgevoerd.then === 'function' ? uitgevoerd.then(afronden) : afronden(uitgevoerd);
     });
+    const naCommit = uit => {
+      if (uit && uit.ok && !uit.replay && p.intent !== workos.INTENT) evidence.execute(key, p, uit.objectRef, idemKey);
+      return uit;
+    };
+    return resultaat && typeof resultaat.then === 'function' ? resultaat.then(naCommit) : naCommit(resultaat);
   }
 
   function preview(key, invoer, economicPrincipalRef) {
@@ -146,7 +149,7 @@ module.exports = function maakBroker({ crypto, opslag, projecteer, contexten, ke
   async function execute(key, invoer) {
     const timer = meting.start(key);
     try {
-      const result = await executeIntern(key, invoer), ok = !!(result && result.ok);
+      const result = await uitvoeringslot(key, invoer, () => executeIntern(key, invoer)), ok = !!(result && result.ok);
       const idemKey = invoer && invoer.idempotencyKey;
       meting.finish(timer, result, ok, ok ? 'ACTION_EXECUTED' : ((result && result.code) || 'ACTION_DENIED'),
         ok && idemKey ? 'experience-execute:' + idemKey : null);
@@ -157,5 +160,7 @@ module.exports = function maakBroker({ crypto, opslag, projecteer, contexten, ke
     }
   }
 
-  return { preview, execute, registry: registry.publiek };
+  return { preview, execute, registry: registry.publiek,
+    previewBinnenWerkruimte: (key, b) => workos.preview(key, b, previewIntern),
+    executeBinnenWerkruimte: (key, b) => workos.execute(key, b, executeIntern) };
 };

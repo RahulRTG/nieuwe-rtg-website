@@ -30,6 +30,7 @@
   grid:say('grid','Toon kaarten','Show cards'),list:say('list','Toon een lijst','Show a list'),
   noResults:say('noResults','Er zijn geen onderwerpen gevonden. Probeer een andere zoekterm.','No topics found. Try another search.'),
   back:say('back','Terug naar het overzicht','Back to the overview'),open:say('open','Open dit onderwerp','Open this topic'),
+  pageContents:say('pageContents','Op deze pagina','On this page'),
   more:say('more','Meer','More'),begin:say('begin','Begin hier','Start here'),language:say('language','Taal kiezen','Choose language'),
   profile:say('profile','Aanmelden bij RTG','Sign in to RTG'),next:say('next','Volgend hoofdstuk','Next chapter'),
   previous:say('previous','Vorig hoofdstuk','Previous chapter'),reset:say('reset','Wis mijn demokeuzes','Clear my demo choices'),

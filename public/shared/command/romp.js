@@ -29,10 +29,12 @@
    leest ze waar ze staan". Een gespiegelde balk is een andere balk, geen
    omgeklapte.
 
-   `svg` komt van buiten mee: de iconenset woont in werktafel.js en hoort niet
-   op twee plekken te staan. */
+   `svg` komt van buiten mee: de iconenset hieronder wordt ook door de
+   werktafel gebruikt en hoort niet op twee plekken te staan. */
 (function (w, d) {
   'use strict';
+  var ICON={terug:'<path d="M15 5l-7 7 7 7"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',verder:'<path d="M9 5l7 7-7 7"/>',instel:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',reis:'<path d="M4 19h16M6 19V8h12v11M9 8V5h6v3"/>',geld:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',salon:'<path d="M5 20v-7h14v7M7 13V8a5 5 0 0110 0v5"/>',mens:'<circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0116 0"/>',plus:'<path d="M12 5v14M5 12h14"/>',kruis:'<path d="M6 6l12 12M18 6L6 18"/>',play:'<path d="M8 5l11 7-11 7z"/>',pauze:'<path d="M8 5v14M16 5v14"/>'};
+  w.RTGCommandGlyph=function(k){return '<svg viewBox="0 0 24 24" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[k]+'</svg>'};
   /* De hand kan MIDDEN IN EEN SESSIE wisselen, en dan moet het meubel opnieuw:
      de balk spiegelt in DOM-volgorde, dus omtekenen is de enige eerlijke manier.
      De luisteraar hangt hier en niet in werktafel.js, om twee redenen -- dit is
@@ -50,7 +52,7 @@
     geluisterd = true;
     w.addEventListener('rtg-hand', function (e) {
       var h = (e && e.detail && e.detail.hand) || (w.RTGHand && w.RTGHand.is());
-      [].forEach.call(d.querySelectorAll('.cmd-panes iframe'), function (f) {
+      [].forEach.call(d.querySelectorAll('.ds-command-surfaces iframe'), function (f) {
         try { f.contentDocument.documentElement.setAttribute('data-hand', h); } catch (x) {}
       });
       if (opnieuw) opnieuw();
@@ -82,6 +84,6 @@
     var rahul = '<form class="cmd-vraagvorm"><input class="cmd-vraagveld" type="text" maxlength="300" autocomplete="off" aria-label="Vraag Rahul" placeholder="Vraag Rahul\u2026"><button class="cmd-vraagstuur" type="submit" aria-label="Stuur naar Rahul">' + svg('verder') + '</button></form><button class="cmd-mondknop" type="button" aria-label="Vraag Rahul"></button>';
     var midden = '<div class="cmd-balkbladen" role="tablist"></div><button class="cmd-balksluit" aria-label="Sluit dit werkblad" hidden>' + svg('kruis') + '</button>';
     var balk = '<div class="cmd-balk">' + (links ? rahul + midden + lade : lade + midden + rahul) + '</div>';
-    return '<aside class="cmd-bank"><div class="cmd-adem"></div><nav class="cmd-nav" aria-label="Hoofdnavigatie"></nav><div class="cmd-bankvoet"><button data-cmd="settings">'+svg('instel')+'<span>Pagina-instellingen</span></button></div></aside><main class="cmd-werk"><div class="cmd-tabs" role="tablist"></div><button class="cmd-toevoeg" aria-label="Werkblad openen">'+svg('plus')+'</button><div class="cmd-kiezer" hidden></div><div class="cmd-panes"></div><div class="cmd-praat" role="log" aria-live="polite" hidden></div>' + balk + '</main>';
+    return '<aside class="cmd-bank"><div class="cmd-adem"></div><nav class="cmd-nav" aria-label="Hoofdnavigatie"></nav><div class="cmd-bankvoet"><button data-cmd="settings">'+svg('instel')+'<span>Pagina-instellingen</span></button></div></aside><div class="ds-command-main" role="main"><div class="ds-command-tabs" role="tablist"></div><button class="cmd-toevoeg" aria-label="Werkblad openen">'+svg('plus')+'</button><div class="cmd-kiezer" hidden></div><div class="ds-command-surfaces"></div><div class="cmd-praat" role="log" aria-live="polite" hidden></div>' + balk + '</div>';
   };
 })(window, document);

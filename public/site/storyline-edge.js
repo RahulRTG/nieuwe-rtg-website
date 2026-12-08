@@ -35,7 +35,7 @@
     actionPanel.replaceChildren(list);
     edge.openPanel(actionPanel, { title: title, copy: 'U bepaalt uw volgende stap.' });
   }
-  edge.start(d, w, { root: root, cfg: { home: home, kaart: title }, ctx: { title: title }, onEdgeAction: function (action) {
+  edge.start(d, w, { root: root, cfg: { home: home, kaart: title, quietDefault: true }, ctx: { title: title }, onEdgeAction: function (action) {
     if (action === 'home') w.location.assign(home);
     else if (action === 'worlds' || action === 'menu') edge.openPanel(panel, { title: 'Vier werelden. Eén RTG.', copy: 'Verken wat bij u past.' });
     else if (action === 'ai') w.location.assign(home + '#rahul');

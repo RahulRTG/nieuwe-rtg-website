@@ -4,10 +4,28 @@
    dragen; `werktafel` gebruikt dezelfde maat, rust en intentiehierarchie zonder
    van het instrument een marketingscherm te maken. Bestaande hosts mogen de
    variabelen hieronder lezen terwijl zij naar het Design System migreren. */
+@import url('public-pages.css');
+@import url('public-explore.css');
+@import url('travel-demo.css');
+@import url('travel-cinematic.css');
 @layer rtg.component {
   .ds-beleving-website {
     --ds-beleving-inzet: clamp(1.5rem, 4vw, 4.5rem);
   }
+  .ds-beleving-website .pp-detail-content {
+    --wh-ink: var(--ds-public-ink);
+    --wh-soft: var(--ds-public-muted);
+    color: var(--ds-public-ink);
+  }
+  .ds-beleving.pp-detail-shell {
+    --wh-ink: var(--ds-public-ink);
+    --wh-soft: var(--ds-public-muted);
+    --wh-gold: var(--ds-public-accent);
+  }
+  .ds-beleving-website .skip-link { --ink: var(--ds-inkt); --ivory: var(--ds-grond); }
+  .ds-beleving-website .pp-detail-content .transaction-stage { color: var(--ds-public-ink); }
+  .ds-beleving-website :is(.flow-core,.explore-core) { color: var(--ds-cover-inkt); }
+  .ds-publiek-sprong { --ink: var(--ds-inkt); --ivory: var(--ds-grond); color: var(--ds-inkt); background: var(--ds-grond); }
   .ds-beleving-kop {
     --rtg-world-ink: var(--ds-public-ink);
     --rtg-world-muted: var(--ds-public-muted);
@@ -49,6 +67,109 @@
     --edge-bar-dim: var(--ds-cover-inkt);
     --edge-bar-accent: var(--ds-cover-inkt);
   }
+  .ds-reisdesk { display: none; }
+  .ds-beleving-bediening[data-public-edge-closed="true"] { content-visibility: hidden; pointer-events: none; }
+  .ds-beleving-onderrand[data-public-edge-closed="true"] .ds-reisdesk { display: none; }
+  .ds-edge-ingang { position: fixed; z-index: 8900; inset-block-end: max(1rem, env(safe-area-inset-bottom)); inset-inline-start: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: .75rem; min-block-size: 52px; padding: .5rem; border: 0; border-radius: var(--ds-radius-capsule); background: transparent; color: var(--ds-public-ink); box-shadow: none; cursor: pointer; }
+  .ds-edge-ingang[hidden] { display: none; }
+  .ds-edge-ingang { opacity: 1; transition: opacity calc(var(--ds-duur-vol) * 1.5) ease-in-out; }
+  .ds-edge-ingang > svg { inline-size: 3rem; block-size: 2rem; overflow: visible; }
+  .ds-edge-ingang[data-scrolling="true"] { opacity: .1; }
+  .ds-edge-ingang__signaal { max-inline-size: min(60vw, 22rem); font: 400 1rem/1.5 var(--ds-letter-tekst); }
+  .ds-edge-ingang:focus-visible { outline: 2px solid var(--ds-public-ink); outline-offset: 4px; }
+  @media (min-width: 1200px) and (min-height: 600px) {
+    .ds-beleving-onderrand:not([data-public-edge-closed="true"]) {
+      --ds-beleving-kopruimte: 0px;
+      --ds-desktop-edge-materiaal: linear-gradient(color-mix(in srgb, var(--ds-cover-grond) 78%, transparent), color-mix(in srgb, var(--ds-cover-grond) 78%, transparent)), url('../../images/brand/edge-painted-20261114/texture.jpg') center / 100vw auto;
+    }
+    .ds-beleving-onderrand:not([data-public-edge-closed="true"]) .ds-beleving-kop { visibility: hidden; pointer-events: none; }
+    .ds-beleving-onderrand .ds-beleving-edgebar {
+      --rtg-radius-capsule: 0px;
+      --ds-public-card: transparent;
+      --edge-bar-bg: transparent;
+      --edge-bar-copy: var(--ds-cover-inkt);
+      --edge-bar-dim: var(--ds-cover-inkt);
+      --edge-bar-accent: var(--ds-cover-inkt);
+      --edge-bar-line: transparent;
+      clip-path: inset(1px);
+    }
+    .ds-beleving-onderrand .ds-beleving-edgebar::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--ds-desktop-edge-materiaal); pointer-events: none; }
+    .ds-beleving-onderrand .ds-beleving-edge-merk { filter: none; mix-blend-mode: normal; border-radius: var(--ds-radius-capsule); }
+    .ds-beleving-onderrand .ds-beleving-edgeverf { visibility: hidden; }
+    .ds-beleving-onderrand .ds-reiszoeker { inset-block-start: auto; inset-block-end: 108px; margin-block: 0; }
+    .ds-reisdesk {
+      position: fixed;
+      z-index: 8700;
+      inset-inline: 0;
+      inset-block-end: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 680px minmax(0, 1fr);
+      align-items: center;
+      gap: 1rem;
+      min-block-size: 98px;
+      padding: .75rem clamp(1.25rem, 3vw, 3.5rem);
+      background: var(--ds-desktop-edge-materiaal);
+      color: var(--ds-cover-inkt);
+      box-shadow: 0 -.5rem 2rem color-mix(in srgb, var(--ds-cover-grond) 8%, transparent);
+      backdrop-filter: blur(20px);
+      touch-action: none;
+    }
+  }
+  .ds-reisdesk :is(button, a) { display: flex; align-items: center; gap: .8rem; min-block-size: 52px; min-inline-size: 0; padding: 0; border: 0; background: transparent; color: inherit; text-align: start; text-decoration: none; font: 400 .85rem/1.5 var(--ds-letter-tekst); cursor: pointer; }
+  .ds-reisdesk strong { display: block; font-weight: 500; }
+  .ds-reisdesk small { display: block; margin-block-start: .2rem; color: var(--ds-cover-inkt); font-size: .7rem; }
+  .ds-reisdesk kbd { margin-inline-start: auto; font: inherit; font-size: .65rem; white-space: nowrap; color: var(--ds-cover-inkt); }
+  .ds-reisdesk .wd-icon { inline-size: 1.25rem; flex: 0 0 1.25rem; }
+  .ds-reisdesk .wd-icon svg { inline-size: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .ds-reisdesk__rechts { grid-column: 3; display: flex; justify-content: end; align-items: center; gap: 1rem; }
+  .ds-reisdesk .ds-reisdesk__instellingen { justify-content: center; min-inline-size: 44px; }
+  .ds-reisdesk .ds-reisdesk__app { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; row-gap: 0; }
+  .ds-reisdesk__app small { grid-column: 1; margin: 0; letter-spacing: .08em; }
+  .ds-reisdesk__app > span { grid-column: 1; }
+  .ds-reisdesk__app > .ds-beleving-pijl { grid-column: 2; grid-row: 1 / 3; }
+  .ds-reisdesk :is(button,a):hover { text-decoration: underline; text-underline-offset: .25em; }
+  .ds-reisdesk :focus-visible { outline: 2px solid var(--ds-cover-inkt); outline-offset: 4px; }
+  .ds-reiszoeker :focus-visible, .ds-reisinstellingen :focus-visible { outline: 2px solid var(--ds-public-action); outline-offset: 4px; }
+  .ds-reiszoeker, .ds-reisinstellingen {
+    --ds-public-bg: var(--ds-cover-grond);
+    --ds-public-card: color-mix(in srgb, var(--ds-cover-inkt) 9%, var(--ds-cover-grond));
+    --ds-public-ink: var(--ds-cover-inkt);
+    --ds-public-muted: var(--ds-cover-inkt);
+    --ds-public-action: var(--ds-cover-inkt);
+    --wh-gold: var(--ds-cover-inkt);
+    --rtg-world-metal: var(--ds-cover-inkt);
+  }
+  .ds-reisinstellingen { position: fixed; inset: auto 1.5rem 108px auto; margin: 0; inline-size: min(25rem, calc(100% - 3rem)); max-block-size: calc(100dvh - 140px); overflow: auto; padding: 1.5rem; color: var(--ds-public-ink); background: var(--ds-public-bg); border: 0; border-radius: var(--ds-radius-systeem); box-shadow: 0 1.5rem 5rem color-mix(in srgb, var(--ds-cover-grond) 40%, transparent); font-family: var(--ds-letter-tekst); }
+  .ds-reisinstellingen::backdrop { background: color-mix(in srgb, var(--ds-cover-grond) 40%, transparent); backdrop-filter: blur(4px); }
+  .ds-reisinstellingen__kop, .ds-reisinstellingen__taal { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .ds-reisinstellingen h2 { margin: 0; font: 400 2rem/1.2 var(--ds-letter-display); }
+  .ds-reisinstellingen button { min-block-size: 44px; padding: .65rem 0; border: 0; background: transparent; color: inherit; text-align: start; font: inherit; cursor: pointer; }
+  .ds-reisinstellingen > button { display: block; inline-size: 100%; }
+  .ds-reisinstellingen button:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .ds-reisinstellingen__taal { margin-block-start: 1.25rem; }
+  .ds-reisinstellingen__taal .pp-language { min-inline-size: 44px; text-align: center; }
+  .ds-reisinstellingen__hulp { margin-block-start: 1.5rem; }
+  .ds-reisinstellingen__hulp h3 { margin: 0; font-size: .85rem; font-weight: 500; }
+  .ds-reisinstellingen__hulp p, .ds-reisinstellingen__status { font-size: .8rem; line-height: 1.7; }
+  .ds-reisinstellingen__status:empty { display: none; }
+  .ds-reiszoeker {
+    inline-size: min(40rem, calc(100% - 2rem)); max-block-size: min(42rem, calc(100dvh - 3rem));
+    margin: auto; padding: clamp(1.25rem, 3vw, 2rem); overflow: auto; overscroll-behavior: contain;
+    border: 0; border-radius: var(--ds-radius-systeem); background: var(--ds-public-bg); color: var(--ds-public-ink);
+    box-shadow: 0 2rem 6rem color-mix(in srgb, var(--ds-cover-grond) 35%, transparent); font-family: var(--ds-letter-tekst);
+  }
+  .ds-reiszoeker::backdrop { background: color-mix(in srgb, var(--ds-cover-grond) 60%, transparent); backdrop-filter: blur(6px); }
+  .ds-reiszoeker .ds-reiszoeker__kop { display: flex; align-items: start; gap: 1rem; }
+  .ds-reiszoeker label { display: block; flex: 1; min-inline-size: 0; }
+  .ds-reiszoeker label > span { display: block; margin-block-end: 1rem; font: 400 2rem/1.15 var(--ds-letter-display); }
+  .ds-reiszoeker input { box-sizing: border-box; inline-size: 100%; min-block-size: 48px; padding: .75rem 1rem; border: 0; border-radius: var(--ds-radius-capsule); background: var(--ds-public-card); color: inherit; font: inherit; }
+  .ds-reiszoeker button { min-block-size: 44px; border: 0; padding: .5rem; color: inherit; background: transparent; font: inherit; cursor: pointer; }
+  .ds-reiszoeker .ds-reiszoeker__hint, .ds-reiszoeker #commandEmpty { margin-block: 1rem; padding-block: .75rem; color: var(--ds-public-muted); font-size: .8rem; line-height: 1.5; }
+  .ds-reiszoeker .ds-reiszoeker__resultaat { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; padding: 1rem .5rem; color: inherit; text-decoration: none; border: 0; border-radius: var(--ds-radius-inhoud); }
+  .ds-reiszoeker .ds-reiszoeker__resultaat:hover { background: var(--ds-public-card); }
+  .ds-reiszoeker .ds-reiszoeker__resultaat strong { font-size: .95rem; font-weight: 500; }
+  .ds-reiszoeker .ds-reiszoeker__resultaat span { color: var(--ds-public-action); font-size: .7rem; }
+  .ds-reiszoeker .ds-reiszoeker__resultaat small { grid-column: 1 / -1; color: var(--ds-public-muted); font-size: .75rem; }
   .ds-beleving-edgeverf {
     position: absolute;
     z-index: -1;
@@ -112,7 +233,9 @@
     justify-items: start;
     padding: 5rem clamp(1.5rem, 7vw, 8rem) 8rem;
     background: linear-gradient(90deg, color-mix(in srgb, var(--ds-cover-grond) 85%, transparent), color-mix(in srgb, var(--ds-cover-grond) 55%, transparent) 42%, transparent 75%);
+    pointer-events: none;
   }
+  .ds-beleving-intro--reis .ds-beleving-intro__inhoud > * { pointer-events: auto; }
   .ds-beleving-intro--reis h1 {
     max-inline-size: 11ch;
     margin-block: 1.5rem;
@@ -212,6 +335,8 @@
     mix-blend-mode: multiply;
   }
   .ds-beleving-signatuur {
+    --wh-ink: var(--ds-public-ink);
+    --wh-soft: var(--ds-public-muted);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
@@ -220,7 +345,10 @@
     background: var(--ds-public-card);
     color: var(--ds-public-ink);
   }
-  .ds-beleving-signatuur img { inline-size: min(100%, 25rem); block-size: auto; justify-self: center; mix-blend-mode: multiply; }
+  .ds-beleving-signatuur img { inline-size: 100%; max-inline-size: 25rem; block-size: auto; justify-self: center; mix-blend-mode: multiply; }
+  .ds-beleving-signatuur .ds-fotoactie--kunst { inline-size: min(100%, 25rem); justify-self: center; }
+  .ds-beleving-manifest .ds-fotoactie--kunst { inline-size: min(34rem, 80%); justify-self: center; }
+  .ds-beleving-manifest .ds-beleving-penseel { inline-size: 100%; }
   .ds-beleving-signatuur h2 { max-inline-size: 15ch; font: 400 clamp(2.5rem, 4vw, 4.5rem)/1.15 var(--ds-letter-display); }
   .ds-beleving-signatuur p { max-inline-size: 38ch; line-height: 1.8; color: var(--ds-public-muted); }
   .ds-reiscover {
@@ -315,6 +443,8 @@
     .ds-beleving-hoofdstuk__tekst { padding: 3rem 1.5rem; }
   }
   .ds-beleving-sectiekop {
+    --wh-ink: var(--ds-public-ink);
+    --wh-soft: var(--ds-public-muted);
     display: flex;
     flex-wrap: wrap;
     align-items: end;
@@ -324,6 +454,8 @@
     background: color-mix(in srgb, var(--ds-public-action) 10%, var(--ds-public-bg));
   }
   .ds-beleving-navigatie {
+    --wh-ink: var(--ds-public-ink);
+    --wh-soft: var(--ds-public-muted);
     padding: var(--ds-beleving-inzet);
     background: var(--ds-public-card);
   }
@@ -421,6 +553,46 @@
   .ds-belevingsverhaal a { position: absolute; z-index: 2; inset: 0; color: transparent; }
   .ds-belevingsverhaal:has(a:hover) img, .ds-belevingsverhaal:has(a:focus-visible) img { transform: scale(1.025); }
   .ds-belevingsverhaal a:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -4px; }
+
+  .ds-fotoactie {
+    position: relative; display: block; min-inline-size: 0; padding: 0; border: 0;
+    border-radius: var(--ds-radius-inhoud); background: transparent;
+    color: var(--ds-cover-inkt); text-decoration: none; cursor: pointer; text-align: start;
+  }
+  .ds-fotoactie img { display: block; }
+  .ds-fotoactie__hint {
+    position: absolute; z-index: 2; inset-inline-start: 1.5rem; inset-block-end: 1.5rem;
+    display: inline-flex; align-items: center; gap: 1rem; min-block-size: 44px;
+    max-inline-size: calc(100% - 3rem); padding: .65rem 1rem;
+    border-radius: var(--ds-radius-capsule); background: var(--ds-cover-grond);
+    color: var(--ds-cover-inkt); font: 500 .8rem/1.4 var(--ds-letter-tekst);
+  }
+  .ds-fotoactie:hover .ds-fotoactie__hint { text-decoration: underline; text-underline-offset: .25em; }
+  .ds-fotoactie:focus-visible { outline: 3px solid var(--ds-cover-inkt); outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--ds-cover-grond); }
+  .ds-beleving-intro--reis .ds-fotoactie__hint { inset-inline-start: auto; inset-inline-end: 1.5rem; inset-block-end: 6rem; }
+  .ds-beleving-hoofdstuk:nth-child(even) .ds-fotoactie--wereld { order: 2; }
+  .ds-fotoactie--wereld img { block-size: 100%; inline-size: 100%; object-fit: cover; }
+  .ds-fotoactie--kunst { justify-self: center; max-inline-size: 100%; padding-block-end: 4rem; }
+  .ds-fotoactie--kunst .ds-fotoactie__hint { inset-inline-start: 0; inset-block-end: 0; }
+  .ds-fotoactie--achtergrond { position: absolute; z-index: 0; inset: 0; min-inline-size: 100%; min-block-size: 100%; }
+  .ds-fotozone > div, .ds-fotozone > figcaption { position: relative; z-index: 1; pointer-events: none; }
+  .ds-fotozone::before, .ds-fotozone::after { pointer-events: none; }
+  .ds-fotozone > div > *, .ds-fotozone > figcaption > * { pointer-events: auto; }
+  .ds-fotozone > figcaption { position: absolute; }
+  .ds-fotozone > .ds-fotoactie .ds-fotoactie__hint { inset-block-start: 1rem; inset-block-end: auto; }
+  .ds-fotovenster {
+    inline-size: min(58rem, calc(100% - 2rem)); max-block-size: calc(100svh - 2rem);
+    overflow: auto; padding: clamp(1.5rem, 4vw, 3rem); border: 0;
+    border-radius: var(--ds-radius-systeem); background: var(--ds-public-card);
+    color: var(--ds-public-ink);
+  }
+  .ds-fotovenster::backdrop { background: color-mix(in srgb, var(--ds-cover-grond) 85%, transparent); }
+  .ds-fotovenster img { display: block; inline-size: 100%; max-block-size: 58svh; object-fit: contain; margin-block: 1.5rem; }
+  .ds-fotovenster h2 { font: 400 clamp(1.8rem, 4vw, 3rem)/1.2 var(--ds-letter-display); }
+  .ds-fotovenster p { max-inline-size: 65ch; font: 400 1rem/1.7 var(--ds-letter-tekst); }
+  .ds-fotovenster__sluiten { display: block; margin-inline-start: auto; min-block-size: 44px; padding: .6rem 1.2rem; border: 0; border-radius: var(--ds-radius-capsule); background: var(--ds-public-action); color: var(--ds-public-action-ink); font: 500 .9rem/1.4 var(--ds-letter-tekst); cursor: pointer; }
+  .ds-fotovenster__sluiten:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 4px; }
+  @media (max-width: 760px) { .ds-beleving-hoofdstuk:nth-child(even) .ds-fotoactie--wereld { order: 0; } }
 
   @container (max-width: 42rem) {
     .ds-belevingsverhalen { grid-template-columns: 1fr; grid-template-rows: none; }

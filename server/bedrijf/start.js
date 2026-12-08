@@ -20,6 +20,8 @@
    De snelle acties komen uit de RECHTEN en niet uit een lijst: een knop die je
    toch niet mag indrukken, hoort niet op je startscherm. */
 'use strict';
+const { werkruimteBeschrijving } = require('../kern/experience/contexts');
+const { beschikbareHandelingen } = require('./handeling-lijst');
 
 // welke actie hoort bij welk recht; de bron van de knoppenrij
 const ACTIES = [
@@ -27,12 +29,12 @@ const ACTIES = [
   { recht: 'kennis', naam: 'Kennisbank doorzoeken', pad: '/api/bedrijf/kennis/zoek' },
   { recht: 'klant', naam: 'Nieuwe verkoopkans', pad: '/api/bedrijf/kans/maak' },
   { recht: 'service', naam: 'Ticket aanmaken', pad: '/api/bedrijf/ticket/maak' },
-  { recht: 'bouw', naam: 'Incident melden', pad: '/api/bedrijf/incident/meld' },
-  { recht: 'mens', naam: 'Verlof beoordelen', pad: '/api/bedrijf/verlof/lijst' },
+  { recht: 'bouw', naam: 'Issue melden', pad: '/api/bedrijf/issue/maak' },
+  { recht: 'mens', naam: 'Onboarding bekijken', pad: '/api/bedrijf/indienst' },
   { recht: 'geld', naam: 'Uitgave indienen', pad: '/api/bedrijf/uitgave/maak' },
-  { recht: 'recht', naam: 'Contract opzoeken', pad: '/api/bedrijf/contract/lijst' },
+  { recht: 'recht', naam: 'Contract opzoeken', pad: '/api/bedrijf/contracten' },
   { recht: 'besluit', naam: 'Besluit voorstellen', pad: '/api/bedrijf/besluit/maak' },
-  { recht: 'it', naam: 'Apparaat uitgeven', pad: '/api/bedrijf/apparaat/zet' }
+  { recht: 'it', naam: 'Apparaat uitgeven', pad: '/api/bedrijf/apparaat/uitgeven' }
 ];
 
 module.exports = (sctx) => {
@@ -41,7 +43,11 @@ module.exports = (sctx) => {
   /* De blokkenregistratie. Een module roept dit aan als hij gebouwd is; tot
      die tijd staat zijn blok bij `nietGemeten` met de reden erbij. */
   sctx.startBronnen = [];
-  sctx.startBron = (naam, recht, fn) => { sctx.startBronnen.push({ naam, recht, fn }); };
+  sctx.startBron = (naam, recht, fn, context = 'onbekend') => {
+    if (!['persoonlijk', 'werkruimte', 'onbekend'].includes(context))
+      throw new Error('Onbekende werkstart-broncontext: ' + context);
+    sctx.startBronnen.push({ naam, recht, fn, context });
+  };
 
   // de blokken die het spec belooft, met wie ze levert
   const BELOOFD = [
@@ -78,31 +84,61 @@ module.exports = (sctx) => {
     return uit;
   }
 
-  app.post('/api/bedrijf/start', (req, res) => {
-    const g = werkPoort(req, res); if (!g) return;
+  sctx.startBeeld = (g, beeld = 'persoonlijk') => {
+    if (!['persoonlijk', 'werkruimte'].includes(beeld)) throw new Error('Ongeldig werkstartbeeld.');
     const blokken = {};
+    const bronContext = {};
     const nietGemeten = [];
     const geleverd = new Set();
+    const beoordeeld = new Set();
 
     for (const b of sctx.startBronnen) {
+      beoordeeld.add(b.naam);
       if (b.recht && !g.rechten.includes(b.recht)) continue;
+      /* Filter vóór het lezen: persoonlijke bronnen worden niet opgehaald
+         om ze pas na afloop uit een zakelijke projectie weg te poetsen. Een
+         nieuwe, nog ongeclassificeerde bron valt hier eveneens dicht. */
+      if (beeld === 'werkruimte' && b.context !== 'werkruimte') {
+        if (b.context === 'onbekend') nietGemeten.push({ blok: b.naam,
+          stand: 'ongeclassificeerd', reden: 'De broncontext is nog niet vastgelegd.' });
+        continue;
+      }
+      bronContext[b.naam] = b.context;
       let uit = null;
-      try { uit = b.fn(g); } catch (e) { uit = { fout: 'dit blok kon niet worden opgehaald' }; }
+      try { uit = b.fn(g); } catch (e) {
+        nietGemeten.push({ blok: b.naam, reden: 'De bron kon niet worden opgehaald. Probeer opnieuw.', stand: 'onbeschikbaar' });
+        continue;
+      }
       if (uit != null) { blokken[b.naam] = uit; geleverd.add(b.naam); }
+      else nietGemeten.push({ blok: b.naam, reden: 'Nog geen bron beschikbaar voor dit blok in deze werkruimte.', stand: 'ontbreekt' });
     }
     for (const b of BELOOFD) {
-      if (geleverd.has(b.naam)) continue;
+      if (beeld === 'werkruimte') continue;
+      if (geleverd.has(b.naam) || beoordeeld.has(b.naam) || b.naam === 'waarschuwingen') continue;
       nietGemeten.push({ blok: b.naam, reden: 'nog geen bron in deze werkruimte (' + b.bron + ')' });
     }
 
     blokken.waarschuwingen = waarschuwingen(g);
+    bronContext.waarschuwingen = 'werkruimte';
     const acties = ACTIES.filter(a => g.rechten.includes(a.recht) && !g.alleenLezen);
+    const context = !g.directie && g.l.rtgKey ? werkruimteBeschrijving({ crypto: sctx.crypto,
+      key: g.l.rtgKey, workspace: g.w, member: g.l, roles: rollenVan(g.l),
+      rights: g.rechten, readOnly: g.alleenLezen }) : null;
 
-    res.json({ ok: true,
+    return { ok: true,
       wie: { naam: g.l.naam, functie: g.l.functie || null, afdeling: g.l.afdeling || null,
         rollen: g.directie ? ['directie'] : rollenVan(g.l), alleenLezen: !!g.alleenLezen },
       werkruimte: { code: g.w.code, naam: g.w.naam },
-      blokken, snelleActies: acties, nietGemeten,
-      let: 'Blokken volgen uw rollen: wat u niet mag, staat er niet als lege doos. Wat nog geen bron heeft, staat bij nietGemeten en niet als nul -- een leeg dashboard ziet er anders precies zo uit als een rustige dag.' });
+      context, beeld, bronContext,
+      commandTransport: sctx.commandTransport ? sctx.commandTransport() : 'unavailable',
+      blokken, snelleActies: acties, commandHandelingen: beschikbareHandelingen(g), nietGemeten,
+      let: 'Blokken volgen uw rollen: wat u niet mag, staat er niet als lege doos. Wat nog geen bron heeft, staat bij nietGemeten en niet als nul -- een leeg dashboard ziet er anders precies zo uit als een rustige dag.' };
+  };
+  app.post('/api/bedrijf/start', (req, res) => {
+    const g = werkPoort(req, res); if (!g) return;
+    const beeld = req.body && req.body.beeld != null ? req.body.beeld : 'persoonlijk';
+    if (!['persoonlijk', 'werkruimte'].includes(beeld))
+      return res.status(400).json({ error: 'Kies een persoonlijk of werkruimtebeeld.' });
+    res.json(sctx.startBeeld(g, beeld));
   });
 };

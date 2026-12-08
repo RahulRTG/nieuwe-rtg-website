@@ -34,9 +34,9 @@ module.exports = (sctx, { KA, FASEN, faseVan }) => {
   });
 
   sctx.startBron('klanten', 'klant', (g) => {
-    const mijn = Object.values(KA(g.w)).filter(k => k.eigenaar === g.l.naam && k.fase !== 'gewonnen' && k.fase !== 'verloren');
+    const mijn = Object.values(g.w.kansen || {}).filter(k => k.eigenaar === g.l.naam && k.fase !== 'gewonnen' && k.fase !== 'verloren');
     return { openKansen: mijn.length,
       kansen: mijn.slice(0, 8).map(k => ({ id: k.id, titel: k.titel, klant: k.klant, fase: k.fase })) };
-  });
+  }, 'werkruimte');
 
 };

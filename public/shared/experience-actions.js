@@ -108,13 +108,15 @@
 
   function actionProofs(root, ctx) {
     var envelope = ctx.actionEvidence || {}, lijst = envelope.evidence || [];
-    if (!lijst.length) return;
     var integrity = envelope.integrity || {};
+    if (!lijst.length && integrity.valid !== false) return;
     var section = el('section', 'xp-action-proofs'), head = el('div', 'xp-section-head');
     var copy = el('div'); copy.appendChild(el('small', '', 'ACTIES EN BEWIJS'));
     copy.appendChild(el('h3', '', 'Door RTG vastgelegd'));
     head.appendChild(copy);
-    var badge = el('span', 'xp-proof-badge', integrity.valid ? 'Keten geverifieerd' : 'Controle nodig');
+    var badge = el('span', 'xp-proof-badge', integrity.valid
+      ? (integrity.projectionComplete === false ? 'Bronketen gecontroleerd · selectie' : 'Keten geverifieerd')
+      : 'Controle nodig');
     badge.dataset.valid = integrity.valid ? '1' : '0'; head.appendChild(badge); section.appendChild(head);
     lijst.slice().reverse().slice(0, 5).forEach(function (proof) {
       var item = el('article', 'xp-action-proof'), tekst = el('div');

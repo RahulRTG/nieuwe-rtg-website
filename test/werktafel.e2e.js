@@ -80,7 +80,7 @@ const stand = () => {
   const midden = r && r.width ? document.elementFromPoint(Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)) : null;
   return {
     werktafel: !!document.getElementById('rtgCommand'),
-    bladen: document.querySelectorAll('.cmd-pane').length,
+    bladen: document.querySelectorAll('.ds-command-pane').length,
     poortOpen: g ? !g.hidden : null,
     poortBovenop: !!(midden && g && g.contains(midden)),
     appActief: !!(document.getElementById('app') || {}).classList?.contains('active'),
@@ -94,7 +94,7 @@ const stand = () => {
        en een meting op zichtbaarheid zag dat niet. Deze wel: wie raakt de muis
        in het midden van de werkvloer? */
     schilVangt: (() => {
-      const w = document.querySelector('.cmd-werk'); if (!w || !S) return null;
+      const w = document.querySelector('.ds-command-main'); if (!w || !S) return null;
       const b = w.getBoundingClientRect();
       const t = document.elementFromPoint(Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2));
       return !!(t && S.contains(t));
@@ -123,11 +123,11 @@ const stand = () => {
        leeft door in de voet van de bank. */
     paneelIngang: !!document.querySelector('.cmd-bankvoet button[data-deur="instellingen"]'),
     // de tabstrip en of de greep op een blad ligt: zie de mobiele stap hieronder
-    tabstrip: (() => { const t = document.querySelector('.cmd-tabs'); return t ? getComputedStyle(t).display : null; })(),
+    tabstrip: (() => { const t = document.querySelector('.ds-command-tabs'); return t ? getComputedStyle(t).display : null; })(),
     // hoeveel er onder het blad overblijft: dat hoort precies de gezamenlijke
     // Edge-onderrand te zijn -- geen gat, geen dubbele zwarte strook
     bladTotOnder: (() => {
-      const f = document.querySelector('.cmd-pane.actief iframe');
+      const f = document.querySelector('.ds-command-pane.actief iframe');
       return f ? Math.round(window.innerHeight - f.getBoundingClientRect().bottom) : null;
     })(),
     // de schilbalk: de bank, waar je bent, en weg hier
@@ -144,7 +144,7 @@ const stand = () => {
     sluitknop: (() => { const k = document.querySelector('.cmd-balksluit'); return !!k && !k.hidden; })(),
     // begint de wereld bovenaan? Zo niet, dan staat er weer schil-chroom boven
     kader: (() => { const r = document.querySelector('.wd-page').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; })(),
-    bladVanaf: (() => { const f = document.querySelector('.cmd-pane.actief iframe');
+    bladVanaf: (() => { const f = document.querySelector('.ds-command-pane.actief iframe');
       return f ? Math.round(f.getBoundingClientRect().top) : null; })(),
     leegstaat: !!document.querySelector('.cmd-leeg'),
   };
@@ -207,7 +207,7 @@ test('werktafel: niet over de ondertekening heen, en hij begint leeg',
 
     // 3) een app openen vult de werkvloer; de lege staat maakt plaats
     await page.evaluate(() => window.RTGCommand.open('/apps/life.html', 'Vandaag'));
-    await page.waitForSelector('#rtgCommand .cmd-pane', { timeout: 10000 });
+    await page.waitForSelector('#rtgCommand .ds-command-pane', { timeout: 10000 });
     const werk = await page.evaluate(stand);
     assert.equal(werk.bladen, 1, 'een geopende app is een blad, en alleen die ene');
     assert.equal(werk.leegstaat, false, 'en de uitnodiging hoort dan weg te zijn');
@@ -240,12 +240,12 @@ test('werktafel: niet over de ondertekening heen, en hij begint leeg',
        de werktafel er al staat. Dan is wegnemen de enige juiste uitkomst -- een
        weigering bij het bouwen alleen zou dit gat open laten. */
     await page.evaluate(() => window.RTGCommand.open('/apps/life.html', 'Vandaag'));
-    await page.waitForSelector('#rtgCommand .cmd-pane', { timeout: 10000 });
+    await page.waitForSelector('#rtgCommand .ds-command-pane', { timeout: 10000 });
     await page.evaluate(() => { document.getElementById('onbGate').hidden = false; });
     /* De werktafel hoort te wijken zodra de poort weer open staat; dat is een
        schermreactie op een DOM-wijziging en niet op een verzoek, dus wachten we
        op precies die reactie. */
-    await wachtTot(page, () => !document.querySelector('#rtgCommand .cmd-pane'),
+    await wachtTot(page, () => !document.querySelector('#rtgCommand .ds-command-pane'),
       null, { wat: 'een werktafel die wijkt voor de openstaande intake' });
     const opnieuw = await page.evaluate(stand);
     assert.equal(opnieuw.werktafel, false, 'gaat de intake alsnog open, dan hoort de werktafel te wijken');
@@ -293,7 +293,7 @@ test('werktafel: niet over de ondertekening heen, en hij begint leeg',
     assert.equal(smalThuis.schilVangt, false, 'en de schil vangt hem ook op een telefoon niet af');
 
     await page.evaluate(() => window.RTGCommand.open('/apps/life.html', 'Vandaag'));
-    await page.waitForSelector('#rtgCommand .cmd-pane', { timeout: 10000 });
+    await page.waitForSelector('#rtgCommand .ds-command-pane', { timeout: 10000 });
     const smalBlad = await page.evaluate(stand);
     assert.equal(new URL(page.url()).pathname, '/apps/app.html',
       'een app hoort op een telefoon nu een BLAD te zijn en geen paginasprong meer');
@@ -372,7 +372,7 @@ test('werktafel: niet over de ondertekening heen, en hij begint leeg',
 
     // een TWEEDE blad geeft de strip zijn werk terug
     await page.evaluate(() => window.RTGCommand.open('/apps/geld.html', 'Geld'));
-    await wachtTot(page, () => document.querySelectorAll('.cmd-pane').length === 2,
+    await wachtTot(page, () => document.querySelectorAll('.ds-command-pane').length === 2,
       null, { wat: 'het tweede blad' });
     const twee = await page.evaluate(stand);
     assert.equal(twee.bladen, 2, 'twee bladen open');
@@ -432,7 +432,7 @@ test('inlogscherm: de werktafel is de deur, en een wereld erin opent hem niet',
 
     const uit = await page.evaluate(() => {
       const r = document.getElementById('rtgCommand'), g = document.getElementById('gate');
-      const tabs = document.querySelector('.cmd-tabs');
+      const tabs = document.querySelector('.ds-command-tabs');
       return {
         stand: r && r.dataset.stand,
         gateInWerkvloer: !!(r && r.querySelector('#gate')),
@@ -475,7 +475,7 @@ test('inlogscherm: de werktafel is de deur, en een wereld erin opent hem niet',
     await wachtTot(page, () => document.activeElement && document.activeElement.id === 'agPasskey',
       null, { wat: 'de cursor op de passkeydeur' });
     const na = await page.evaluate(() => ({
-      bladen: document.querySelectorAll('.cmd-pane').length,
+      bladen: document.querySelectorAll('.ds-command-pane').length,
       pad: location.pathname,
       cursorOpDeur: document.activeElement && document.activeElement.id === 'agPasskey',
     }));
@@ -584,7 +584,7 @@ test('passkey-first opent zonder e-mailadres en landt op de lege wereldkiezer',
     assert.equal(loginBody.pasApp, 'rtg', 'de pasgrens blijft ook op de snelle deur staan');
     const geland = await page.evaluate(() => ({
       tekst: document.querySelector('.cmd-leeg')?.textContent.trim(),
-      bladen: document.querySelectorAll('.cmd-pane').length,
+      bladen: document.querySelectorAll('.ds-command-pane').length,
       poortVerborgen: getComputedStyle(document.getElementById('gate')).display === 'none',
       intentie: document.querySelector('.cmd-intentie').getBoundingClientRect().toJSON(),
       eersteWereld: document.querySelector('.cmd-startwereld').getBoundingClientRect().toJSON(),
@@ -690,7 +690,7 @@ test('na inloggen landt een lid rechtstreeks op de lege wereldkiezer',
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       return {
         tekst: document.querySelector('.cmd-leeg')?.textContent.trim(),
-        bladen: document.querySelectorAll('.cmd-pane').length,
+        bladen: document.querySelectorAll('.ds-command-pane').length,
         gateVerborgen: getComputedStyle(document.getElementById('gate')).display === 'none',
         appActief: document.getElementById('app').classList.contains('active'),
         balk: Math.round(document.querySelector('.rtg-adaptive-bar').getBoundingClientRect().height),
@@ -752,20 +752,20 @@ test('na inloggen landt een lid rechtstreeks op de lege wereldkiezer',
           { url: '/apps/media.html', titel: 'Media' }], actief: 1 }));
     });
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
-    /* Op .cmd-pane.actief en niet op .cmd-pane: er komen er twee terug en het
+    /* Op .ds-command-pane.actief en niet op .ds-command-pane: er komen er twee terug en het
        geheugen zegt dat het TWEEDE actief is, dus blad 0 staat verborgen.
        Wachten op de eerste treffer wacht dan op iets wat nooit zichtbaar wordt
        -- en dat is een toets die op zijn eigen wachtvoorwaarde struikelt in
        plaats van op de code die hij meet. */
-    await page.waitForSelector('#rtgCommand[data-stand="open"] .cmd-pane.actief', { timeout: 20000 });
+    await page.waitForSelector('#rtgCommand[data-stand="open"] .ds-command-pane.actief', { timeout: 20000 });
     /* Terugzetten en laden zijn twee dingen (shared/command/geheugen.js,
        hervat): beide bladen komen terug, maar op een telefoon krijgt alleen het
        blad dat in beeld staat zijn adres. Het andere draagt het in data-src tot
        het gekozen wordt -- SCHILHERSTART.json zag hier twee volledige
        documenten laden voor een scherm waarvan je de helft niet zag. */
     const hervat = await page.evaluate(() => ({
-      bladen: [...document.querySelectorAll('.cmd-panes iframe')].map((f) => f.getAttribute('src') || f.dataset.src || null),
-      geladen: [...document.querySelectorAll('.cmd-panes iframe')].map((f) => f.getAttribute('src')),
+      bladen: [...document.querySelectorAll('.ds-command-surfaces iframe')].map((f) => f.getAttribute('src') || f.dataset.src || null),
+      geladen: [...document.querySelectorAll('.ds-command-surfaces iframe')].map((f) => f.getAttribute('src')),
       leeg: !!document.querySelector('.cmd-leeg')
     }));
     assert.deepEqual(hervat.bladen, ['/apps/geld-command.html', '/apps/media.html'],
@@ -773,8 +773,8 @@ test('na inloggen landt een lid rechtstreeks op de lege wereldkiezer',
     assert.deepEqual(hervat.geladen, [null, '/apps/media.html'],
       'op een telefoon laadt alleen het blad dat in beeld staat');
     /* En het verborgen blad laadt zodra het gekozen wordt. */
-    await page.evaluate(() => document.querySelectorAll('.cmd-tabs .cmd-tab')[0].click());
-    await page.waitForFunction(() => document.querySelectorAll('.cmd-panes iframe')[0].getAttribute('src') === '/apps/geld-command.html',
+    await page.evaluate(() => document.querySelectorAll('.ds-command-tabs .ds-command-tab')[0].click());
+    await page.waitForFunction(() => document.querySelectorAll('.ds-command-surfaces iframe')[0].getAttribute('src') === '/apps/geld-command.html',
       null, { timeout: 10000 });
     assert.equal(hervat.leeg, false, 'de lege keuze blijft staan terwijl er bladen zijn');
 
@@ -783,7 +783,7 @@ test('na inloggen landt een lid rechtstreeks op de lege wereldkiezer',
     await page.evaluate(() => { document.querySelector('.cmd-console [data-nav=home]').click(); });
     await page.waitForSelector('#rtgCommand[data-stand="open"] .cmd-leeg', { timeout: 20000 });
     const thuis = await page.evaluate(() => ({
-      bladen: document.querySelectorAll('.cmd-pane').length,
+      bladen: document.querySelectorAll('.ds-command-pane').length,
       geheugen: localStorage.getItem('rtg_cmd_bladen')
     }));
     assert.equal(thuis.bladen, 0, 'Home hoort de tafel leeg te maken');

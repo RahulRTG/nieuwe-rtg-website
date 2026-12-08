@@ -103,6 +103,28 @@ canonieke Edge. De textuur en herkomst staan onder
 RTG behoudt zijn eigen foto's,
 kleuren en Bodoni Moda/Inter; Apple-beeldmerken en productbeelden horen hier niet.
 
+Inhoudelijke foto's zijn op verzoek van de eigenaar ook ingangen: wereldfoto's
+openen het bijbehorende wereldverhaal, covers leiden naar bestaande uitleg en
+appbeelden volgen de echte app-link uit dezelfde bron. Het penseelwerk opent
+vergroot met een eerlijke beschrijving. Een zichtbaar bijschrift benoemt de
+actie; native links en knoppen houden toetsenbord, focus en terugkeer intact.
+Een veeg door werelden opent geen fotolink. Decoratieve merk- en textuurbeelden
+krijgen geen tweede actie naast hun bestaande navigatie.
+
+Op ruime desktops wordt de openbare Edge één doorlopende donkere, geschilderde
+onderrand zonder witte onderplaat: de vijf bestaande navigatiepunten, zoeken,
+instellingen en de ingang naar de passende appwereld. Instellingen bundelt de
+bestaande taalkiezer, zoeken en alle onderdelen. Volledig scherm gebruikt alleen
+de echte browser-API indien ondersteund; een weigering blijft zichtbaar.
+De bovenste bediening vervalt daar. Omhoog vegen opent dezelfde invoermodus als
+de zoekknop; de drempel komt uit de bestaande grammatica. Typen gebruikt het
+eigen toetsenbord, geen nagebootst systeemtoetsenbord.
+De zoekingang gebruikt dezelfde commandzoeker en de actuele appcatalogus; hij
+zoekt lokaal en maakt geen reisaanvraag. De app-ingang leest de bestaande link
+van de gekozen wereld. Geen extra navigatiebalk, privécontext, automatische
+overdracht of verzonnen status. Op smallere schermen blijven de bestaande kop
+en geschilderde Edge behouden.
+
 De wereldidentiteit is informatiearchitectuur en geen door de gebruiker vrij
 te kiezen thema. De publieke vier-wereldenlanding is de neutrale RTG-hal;
 ieder blijvend appscherm, ook toegang, veiligheid en instellingen, is door het

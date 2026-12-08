@@ -153,7 +153,7 @@ const KAART = [
     ['beslist', 'trust-rail:b', 'strook weg als er niets is', 'r.hidden = !uit.length && !melding;'],
     ['schrijft', 'trust-rail:s', 'de rail-API', 'w.RTGRail = { teken: teken, zet: zet, meld: meld, wis: wisMelding,']]],
   ['adaptief/brug.js', 'brug', 'vluchtige-context:bl capability-register:l gewicht:b', [
-    ['beslist', 'vluchtige-context:b', 'alleen het actieve blad levert', 'if (frame !== actiefFrame()) return;'],
+    ['beslist', 'vluchtige-context:b', 'alleen het actieve blad levert', "if (m.soort !== 'context' || frame !== actiefFrame()) return;"],
     ['schrijft', 'capability-register:l', 'herdeclareert met een postbode', 'A.declareer({ id: c.id, naam: c.naam, label: c.label, groep: c.groep'],
     ['beslist', 'gewicht:b', 'standaard licht over de grens', "gewicht: c.gewicht || 'licht',"],
     ['schrijft', 'vluchtige-context:l', 'zet de context bovenin', 'A.context(ctx);']]],
@@ -267,8 +267,8 @@ const KAART = [
     ['beslist', '-', 'vangt Home van de Edge af', 'if(!a||!mag()||!tafel)return;e.preventDefault();e.stopPropagation();thuis()']]],
   ['command/werktafel.js', 'schil', 'onderbalk:s voortzetting:bl vluchtige-context:l', [
     ['rendert', 'onderbalk:s', 'bladen in de Command-balk', "b.className='cmd-balkblad'+(i===actief?' actief':'');"],
-    ['beslist', 'voortzetting:b', 'hooguit twee bladen', 'if(panes.length>=2)verwijder(actief>=0?actief:0);'],
-    ['bewaart', 'voortzetting:l', 'bladen bij elke sync', 'w.RTGCommandGeheugen.schrijf(panes,actief);'],
+    ['beslist', 'voortzetting:b', 'hooguit twee hoofdbladen naast een Edge-blad', 'if(!voorEdge&&main.length>=2)verwijder(panes.indexOf(surfaces.main()||main[0]));'],
+    ['bewaart', 'voortzetting:l', 'hoofdbladen bij elke sync', 'w.RTGCommandGeheugen.schrijf(hoofdbladen(),hoofdbladen().indexOf(surfaces.main()));'],
     ['leest', 'voortzetting:l', 'hervat de laatste bladen', 'if(w.RTGCommandGeheugen)w.RTGCommandGeheugen.hervat(']]],
   ['command/bladstand.js', 'schil', 'wereld:sbl', [
     ['leest', 'wereld:l', 'de echte plek van het blad', 'wereld=id.classify(pad)'],
@@ -351,7 +351,7 @@ const KAART = [
     ['leest', 'capability-register:l', 'de handelingen van RTGAdaptief', 'var A = adaptief(), lijst = A && A.voorNu ? A.voorNu() : [];'],
     ['projecteert', 'bevoegdheid:l', 'bevoegdheid zonder bron', "bevoegdheid: veld(null, 'geen', 'geen', t,"]]],
   ['edge/blikveld-hoofdactie.js', 'blikveld', 'hoofdactie:l', [
-    ['leest', 'hoofdactie:l', 'het actieve blad, alleen lezend', "querySelector('#rtgCommand .cmd-pane.actief iframe')"],
+    ['leest', 'hoofdactie:l', 'het actieve blad, alleen lezend', "querySelector('#rtgCommand :is(.cmd-pane,.ds-command-pane).actief iframe')"],
     ['leest', 'hoofdactie:l', 'twee hoofdactiebronnen naast elkaar', "edgeLabel !== tekstVan(scherm[0])) gebreken.push('hoofdactie-dubbel')"],
     ['projecteert', 'hoofdactie:l', 'herkomst blad of scherm', "herkomst: b ? 'blad:data-hoofdactie' : 'scherm:data-hoofdactie'"]]],
   ['edge/actiestaat.js', 'blikveld', 'gewicht:bl waarom:b bevoegdheid:l', [

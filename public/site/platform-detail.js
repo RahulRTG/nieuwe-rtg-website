@@ -3,6 +3,7 @@
   'use strict';
   var source=d.querySelector('.world-shell'), P=w.RTGPublicPlatform;
   if(!source||!P)return;
+  var skip=d.querySelector('.skip-link');if(skip)skip.classList.add('ds-publiek-sprong');
   function node(tag,cls,text){var e=d.createElement(tag);e.className=cls||'';if(text)e.textContent=text;return e;}
   function link(label,url){var a=node('a','wd-person',label);a.setAttribute('href',url);return a;}
   var world=d.body.dataset.rtgWorld||'living', base=P.asset();
@@ -18,10 +19,10 @@
   if(language){language.classList.remove('login-link','language-link');language.classList.add('pp-icon-button','pp-language');}
   else{language=node('button','pp-icon-button pp-language','Taal');language.type='button';language.setAttribute('data-language-picker','');language.setAttribute('data-language-picker-ready','true');language.setAttribute('aria-label','Taal kiezen');language.onclick=function(){w.RTGi18n.openModal();};}
   head.append(node('span','pp-context','Ontdek RTG'),language);
-  var appEntry=source.querySelector('[data-public-cover] .world-actions a');
-  if(appEntry){var appLink=appEntry.cloneNode(true);appLink.className='ds-beleving-appkort pp-profile';head.append(appLink);}
+  var appEntry=source.querySelector('.world-actions a[href*="/apps/"]');
+  if(appEntry){var appLink=P.appLink('ds-beleving-appkort pp-profile','appShort');appLink.href=appEntry.href;head.append(appLink);}
   var greeting=node('header','wd-greeting'), title=source.querySelector('h1');
-  greeting.append(node('h1','',title?title.textContent:d.title));
+  greeting.append(node('p','',title?title.textContent:d.title));
   var left=node('nav','wd-people'), right=node('nav','wd-favorites'), library=node('nav','wd-library');
   left.setAttribute('aria-label','RTG werelden');right.setAttribute('aria-label','Op deze pagina');library.setAttribute('aria-label','Verder ontdekken');
   left.append(node('h2','','Werelden'));right.append(node('h2','','Op deze pagina'));
@@ -32,5 +33,12 @@
   d.body.dataset.publicPlatform='detail';d.body.dataset.rtgDesktop=world;d.body.dataset.rtgDesktopState='ready';d.body.dataset.rtgLayout='standard';
   var hero=source.querySelector('.world-hero,[data-public-cover]'), image=getComputedStyle(d.body).getPropertyValue('--world-image').trim();
   var fallback=publicWorld?'images/worlds/owner-20261114/'+world+'.jpg':{community:'images/editorial/moment-family-support.webp',rtg:'images/editorial/living-home.webp','business-lite':'images/editorial/company-opportunity.webp',business:'images/editorial/company-control.webp',lifestyle:'images/editorial/moment-dinner.webp',tech:'images/editorial/company-technology.webp'}[d.body.dataset.pass||d.body.dataset.world];
-  if(hero&&!hero.querySelector('.ds-reiscover__beeld')&&(fallback||/^url\(/.test(image))){var picture=node('div',hero.hasAttribute('data-public-cover')?'ds-reiscover__beeld':'wp-photo ds-beleving__beeld'),img=document.createElement('img');img.src=fallback?new URL(fallback,base).href:image.slice(4,-1).replace(/^['"]|['"]$/g,'');img.alt=publicWorld?{living:'Terras met uitzicht op de Griekse zee',travel:'Een hand op de armsteun van een roodleren auto-interieur',work:'Warm kantoor met planten en avondlicht',foundation:'Samen in de avondzon, met een rood gekostumeerd figuur'}[world]:'';img.fetchPriority='high';picture.appendChild(img);hero.appendChild(picture);}
+  if(hero&&!hero.querySelector('.ds-reiscover__beeld,.ds-pascover__beeld')&&(fallback||/^url\(/.test(image))){var picture=node('div',hero.hasAttribute('data-public-cover')?'ds-reiscover__beeld':'wp-photo ds-beleving__beeld'),img=document.createElement('img');img.src=fallback?new URL(fallback,base).href:image.slice(4,-1).replace(/^['"]|['"]$/g,'');img.alt=publicWorld?{living:'Terras met uitzicht op de Griekse zee',travel:'Een hand op de armsteun van een roodleren auto-interieur',work:'Warm kantoor met planten en avondlicht',foundation:'Samen in de avondzon, met een rood gekostumeerd figuur'}[world]:'';img.fetchPriority='high';picture.appendChild(img);hero.appendChild(picture);}
+  if(hero){
+    var contents=node('details','ds-verhaal-index'), summary=node('summary'), links=node('nav');
+    summary.textContent='Op deze pagina'; summary.dataset.i18n='public.pageContents'; summary.dataset.i18nSource='Op deze pagina';
+    links.setAttribute('aria-label','Hoofdstukken op deze pagina');
+    source.querySelectorAll('main h2').forEach(function(h){links.append(link(h.textContent,'#'+h.id));});
+    if(links.children.length){contents.append(summary,links);hero.after(contents);links.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;contents.open=false;var target=d.getElementById(a.hash.slice(1));if(target){target.tabIndex=-1;target.focus({preventScroll:true});}});}
+  }
 })(window,document);

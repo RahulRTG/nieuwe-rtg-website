@@ -136,10 +136,10 @@ module.exports = (sctx) => {
 
   // het nieuwsblok op het startscherm: de laatste geldige artikelen van soort 'nieuws'
   sctx.startBron('nieuws', 'kennis', (g) => {
-    const rijen = Object.values(K(g.w)).filter(a => a.soort === 'nieuws' && !a.vervallen && mag(g, a))
+    const rijen = Object.values(g.w.kennis || {}).filter(a => a.soort === 'nieuws' && !a.vervallen && mag(g, a))
       .sort((a, b) => String(b.at).localeCompare(String(a.at)));
     return { aantal: rijen.length, berichten: rijen.slice(0, 5).map(a => ({ id: a.id, titel: a.titel, at: a.at })) };
-  });
+  }, 'werkruimte');
 
   return { SOORTEN, stand };
 };

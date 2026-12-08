@@ -27,6 +27,7 @@
    entiteit blijft, en het personeel houdt zijn dienstverband bij de entiteit.
    Dat is precies wat CONCERN.md §4 belooft. */
 'use strict';
+const bedrijfsprofiel = require('./bedrijfsprofiel');
 
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, findSupplier, tijdVandaag, opslag } = ctx;
@@ -73,10 +74,20 @@ module.exports = (ctx) => {
      WELK bewijs nodig is. Zonder bewijsfunctie gaat de deur niet open -- een
      ontbrekende controle is geen reden om iets toe te staan. */
   function vestigingUnit(v, code, magKoppelen) {
+    const fout = koppelFout(v, code, magKoppelen);
+    if (fout) return fout;
+    const s = findSupplier(code);
+    if ((v.units || []).includes(s.code)) return { ok: true, vestiging: vestigingBeeld(v) };
+    v.units = (v.units || []).concat(s.code);
+    save();
+    return { ok: true, vestiging: vestigingBeeld(v) };
+  }
+
+  function koppelFout(v, code, magKoppelen) {
+    if (v.gesloten) return { status: 409, error: 'Een gesloten vestiging kan geen nieuwe activiteit opnemen.' };
     const s = findSupplier(code);
     if (!s) return { status: 404, error: 'Deze zaak bestaat niet.' };
-    if ((v.units || []).includes(s.code)) return { ok: true, vestiging: vestigingBeeld(v) };
-    const bezet = Object.values(bak()).find(x => (x.units || []).includes(s.code));
+    const bezet = Object.values(bak()).find(x => x.id !== v.id && (x.units || []).includes(s.code));
     if (bezet) {
       return { status: 409, error: 'Deze zaak hoort al bij een andere vestiging.',
         uitleg: 'Een zaak draait op één plek. Verplaatsen doet u door hem hier los te maken en daar aan te wijzen.' };
@@ -85,9 +96,36 @@ module.exports = (ctx) => {
       return { status: 403, error: 'Deze zaak is niet van u.',
         uitleg: 'Aanwijzen kan met een zaak waar u als beheerder in het personeelsregister staat, of die uit uw eigen aanvraag is voortgekomen.' };
     }
-    v.units = (v.units || []).concat(s.code);
-    save();
-    return { ok: true, vestiging: vestigingBeeld(v) };
+    return null;
+  }
+
+  // Dezelfde bron en koppelpoort als de schrijver, zonder opslag of bronmutatie.
+  function vestigingZaakVoorstel(v, b, magKoppelen) {
+    if (!b || !['koppelen', 'losmaken'].includes(b.actie))
+      return { status: 400, error: 'Kies koppelen of losmaken.' };
+    const huidig = bedrijfsprofiel({ db, findSupplier }, v);
+    if (!b.profielVersie) return { status: 428, error: 'Lees eerst het actuele vestigingsprofiel.' };
+    if (b.profielVersie !== huidig.versie)
+      return { status: 409, error: 'De vestiging is gewijzigd. Beoordeel een nieuw voorstel.' };
+    const code = String(b.code || '').toUpperCase();
+    if (b.actie === 'koppelen') {
+      const fout = koppelFout(v, code, magKoppelen);
+      if (fout) return fout;
+    } else if (!(v.units || []).includes(code)) {
+      return { status: 404, error: 'Deze zaak hangt niet aan deze vestiging.' };
+    }
+    const units = b.actie === 'koppelen' ? [...new Set([...(v.units || []), code])]
+      : (v.units || []).filter(c => c !== code);
+    const voorstel = bedrijfsprofiel({ db, findSupplier }, { ...v, units });
+    const verschil = {
+      activiteitenToegevoegd: voorstel.activiteiten.filter(a => !huidig.activiteiten.some(h => h.id === a.id)),
+      activiteitenVerwijderd: huidig.activiteiten.filter(a => !voorstel.activiteiten.some(n => n.id === a.id)),
+      capabilitiesToegevoegd: voorstel.kandidaatCaps.filter(c => !huidig.kandidaatCaps.includes(c)),
+      capabilitiesVerwijderd: huidig.kandidaatCaps.filter(c => !voorstel.kandidaatCaps.includes(c))
+    };
+    return { ok: true, preview: true, geactiveerd: false, code, actie: b.actie,
+      huidig, voorstel, verschil, nietBeoordeeld: ['personeel', 'lopende verplichtingen',
+        'vergunningen', 'rolbevoegdheden', 'operationele inrichting'] };
   }
 
   function vestigingUnitLos(v, code) {
@@ -125,6 +163,7 @@ module.exports = (ctx) => {
       id: v.id, entiteit: v.entiteit, naam: v.naam, plaats: v.plaats, adres: v.adres,
       land: v.land, vestigingsnummer: v.vestigingsnummer,
       units, aantalUnits: units.length,
+      bedrijfsprofiel: bedrijfsprofiel({ db, findSupplier }, v),
       geopend: v.geopend, gesloten: v.gesloten || null, open: !v.gesloten
     };
   }
@@ -136,7 +175,17 @@ module.exports = (ctx) => {
     return Object.values(bak()).find(v => (v.units || []).includes(c)) || null;
   }
 
+  // De aanroeper levert uitsluitend zaakcodes uit de actuele beheerrelatie.
+  // Geen namen of locaties van reeds elders gekoppelde zaken teruggeven.
+  function vestigingKoppelkeuzes(codes) {
+    return [...new Set(codes)].sort().filter(code => !vestigingVanUnit(code)).map(code => {
+      const s = findSupplier(code);
+      return s ? { code: s.code, naam: s.name, genre: s.type } : null;
+    }).filter(Boolean);
+  }
+
   return { vestigingVind: vind, vestigingVanEntiteit: vanEntiteit,
     vestigingAlleVanEntiteit: alleVanEntiteit, vestigingNieuw, vestigingUnit,
-    vestigingUnitLos, vestigingSluit, vestigingBeeld, vestigingVanUnit };
+    vestigingUnitLos, vestigingSluit, vestigingBeeld, vestigingVanUnit, vestigingKoppelkeuzes,
+    vestigingZaakVoorstel };
 };

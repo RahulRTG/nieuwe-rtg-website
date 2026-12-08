@@ -8,6 +8,7 @@
     });
   }
   function lips() {
+    if (w.RTGEdgeBrand) return w.RTGEdgeBrand.html();
     return '<svg class="rtg-adaptive-lips" viewBox="0 0 100 58" aria-hidden="true"><path d="M3 31C20 26 32 6 50 17C68 6 80 26 97 31C80 52 68 57 50 47C32 57 20 52 3 31Z"/><path d="M13 31C29 34 40 29 50 29C60 29 71 34 87 31"/></svg>';
   }
   function serviceButton(label, action, secondary) {

@@ -175,7 +175,7 @@ test('het blikveld in de schil en op een los scherm: wereld, brug, leespad, hoof
 
     // 5) lees() schrijft niets: geen opslag, geen attribuut, geen bericht -- ook niet in het blad.
     const schrijfsels = await page.evaluate(() => {
-      const log = [], frame = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const log = [], frame = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const vensters = [window, frame && frame.contentWindow].filter(Boolean);
       const bewaar = vensters.map((v) => [v.Storage.prototype.setItem, v.Element.prototype.setAttribute, v.postMessage, v.fetch]);
       vensters.forEach((v, i) => {

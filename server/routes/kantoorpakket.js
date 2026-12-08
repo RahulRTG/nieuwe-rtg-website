@@ -33,7 +33,7 @@ module.exports = (kern) => {
   app.post('/api/supplier/kantoorpakket/weg', supplierAuth, supDoe((key, b) => office.weg(key, b.id)));
   app.post('/api/supplier/kantoorpakket/ster', supplierAuth, supDoe((key, b) => office.ster(key, b.id, b.aan)));
   app.post('/api/supplier/kantoorpakket/versies', supplierAuth, supDoe((key, b) => office.versies(key, b.id)));
-  app.post('/api/supplier/kantoorpakket/terug', supplierAuth, supDoe((key, b) => office.terug(key, b.id, b.nr)));
+  app.post('/api/supplier/kantoorpakket/terug', supplierAuth, supDoe((key, b) => office.terug(key, b.id, b.nr, b.herstelVersie)));
   app.post('/api/supplier/kantoorpakket/ai', supplierAuth, supDoe((key, b) => office.ai(key, b.id, b.opdracht, b.vraag)));
   app.post('/api/supplier/kantoorpakket/fase', supplierAuth, supDoe((key, b) => office.fase(key, b.id, b)));
   app.post('/api/supplier/kantoorpakket/vul', supplierAuth, supDoe((key, b) => office.vul(key, b.id, b)));
@@ -58,7 +58,7 @@ module.exports = (kern) => {
   app.post('/api/office/kantoorpakket/weg', officeAuth, kantoorDoe((key, b) => office.weg(key, b.id)));
   app.post('/api/office/kantoorpakket/ster', officeAuth, kantoorDoe((key, b) => office.ster(key, b.id, b.aan)));
   app.post('/api/office/kantoorpakket/versies', officeAuth, kantoorDoe((key, b) => office.versies(key, b.id)));
-  app.post('/api/office/kantoorpakket/terug', officeAuth, kantoorDoe((key, b) => office.terug(key, b.id, b.nr)));
+  app.post('/api/office/kantoorpakket/terug', officeAuth, kantoorDoe((key, b) => office.terug(key, b.id, b.nr, b.herstelVersie)));
   app.post('/api/office/kantoorpakket/ai', officeAuth, kantoorDoe((key, b) => office.ai(key, b.id, b.opdracht, b.vraag)));
   app.post('/api/office/kantoorpakket/fase', officeAuth, kantoorDoe((key, b) => office.fase(key, b.id, b)));
   app.post('/api/office/kantoorpakket/vul', officeAuth, kantoorDoe((key, b) => office.vul(key, b.id, b)));
@@ -84,7 +84,7 @@ module.exports = (kern) => {
     app.post('/api/kantoorpakket/weg', ...ledenAuth, doe((key, b) => office.weg(key, b.id)));
     app.post('/api/kantoorpakket/ster', ...ledenAuth, doe((key, b) => office.ster(key, b.id, b.aan)));
     app.post('/api/kantoorpakket/versies', ...ledenAuth, doe((key, b) => office.versies(key, b.id)));
-    app.post('/api/kantoorpakket/terug', ...ledenAuth, doe((key, b) => office.terug(key, b.id, b.nr)));
+    app.post('/api/kantoorpakket/terug', ...ledenAuth, doe((key, b) => office.terug(key, b.id, b.nr, b.herstelVersie)));
     app.post('/api/kantoorpakket/ai', ...ledenAuth, doe((key, b) => office.ai(key, b.id, b.opdracht, b.vraag)));
     app.post('/api/kantoorpakket/fase', ...ledenAuth, doe((key, b) => office.fase(key, b.id, b)));
     app.post('/api/kantoorpakket/vul', ...ledenAuth, doe((key, b) => office.vul(key, b.id, b)));

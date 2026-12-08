@@ -22,7 +22,9 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
   function G() { return eigen.bak('commGesprekken'); }
   function B() { return eigen.bak('commBerichten'); }
   function S() { return eigen.bak('commStand'); }
-  const standVan = (key, gid) => ((S()[key] || {})[gid] || {});
+  const GKijk = () => eigen.kijk('commGesprekken');
+  const BKijk = () => eigen.kijk('commBerichten');
+  const standVan = (key, gid) => ((eigen.kijk('commStand')[key] || {})[gid] || {});
   function standZet(key, gid, veld, waarde) {
     const s = S();
     const rij = s[key] = s[key] || {};
@@ -34,7 +36,7 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
   }
 
   /* -------------------------------------------------------- toegang */
-  const gesprekVan = (gid) => G().find((g) => g.id === gid) || null;
+  const gesprekVan = (gid) => GKijk().find((g) => g.id === gid) || null;
   const magErin = (g, key) => !!(g && Array.isArray(g.deelnemers) && g.deelnemers.includes(key));
   /* Elke leesweg loopt hierlangs. Geen enkele functie in deze kern haalt een
      gesprek op zonder deze poort -- een id raden mag nooit genoeg zijn. */
@@ -90,7 +92,7 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
      gastcontact hing er een controle aan ("alleen inzage als er echt een lijn
      is"), en die viel om zodra de vraag zelf de lijn aanlegde. */
   const gesprekMetSleutel = (sleutel) =>
-    (sleutel ? G().find((g) => g.meta && g.meta.sleutel === String(sleutel)) : null) || null;
+    (sleutel ? GKijk().find((g) => g.meta && g.meta.sleutel === String(sleutel)) : null) || null;
 
   /* Het een-op-een gesprek tussen twee leden is er precies een, welke kant je
      het ook opent. De sleutel is daarom de twee sleutels op alfabet -- zonder
@@ -102,7 +104,7 @@ function maakGesprek({ db, save, nu, id, SOORTEN }) {
       meta: { sleutel: 'paar:' + paar.join('|') } }, opties || {}));
   }
 
-  return { G, B, S, standVan, standZet, gesprekVan, magErin, eis,
+  return { G, B, S, GKijk, BKijk, standVan, standZet, gesprekVan, magErin, eis,
     gesprekMaak, gesprekMetSleutel, tussen };
 }
 

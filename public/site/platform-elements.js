@@ -12,6 +12,28 @@
  function brand(){var a=node('a',null,'rtg-edge-mark pp-brand ds-beleving-merk'),img=photo('brand/owner-20261114/lips.jpg',null,true);img.alt='RTG';img.width=96;img.height=64;a.append(img);return a;}
  function brandEdge(root){
   root.classList.add('ds-beleving-bediening');root.dataset.publicWorld='living';
+  var entry=button(null,function(){w.RTGAdaptiveEdge.setState('dock','activate');sync();var first=root.querySelector('.rtg-adaptive-bar button');if(first)first.focus();},'ds-edge-ingang');
+  entry.setAttribute('aria-label','Open RTG Edge');
+  // Render the original painted mark without its white paper; no regenerated logo.
+  var defs=d.createElementNS('http://www.w3.org/2000/svg','svg');defs.setAttribute('viewBox','0 0 1280 853');defs.setAttribute('aria-hidden','true');
+  defs.innerHTML='<defs><filter id="rtg-public-lips-cutout" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -2 0 0 1.8"/></filter></defs>';
+  var mark=d.createElementNS('http://www.w3.org/2000/svg','image');mark.setAttribute('href',photo('brand/owner-20261114/lips.jpg').src);mark.setAttribute('width','1280');mark.setAttribute('height','853');mark.setAttribute('filter','url(#rtg-public-lips-cutout)');defs.append(mark);entry.append(defs);
+  var scrollTimer;
+  function resting(){w.clearTimeout(scrollTimer);delete entry.dataset.scrolling;}
+  d.addEventListener('scroll',function(){entry.dataset.scrolling='true';w.clearTimeout(scrollTimer);scrollTimer=w.setTimeout(resting,180);},{passive:true,capture:true});
+  entry.addEventListener('pointerdown',resting);entry.addEventListener('focus',resting);
+  var signal=node('span',null,'ds-edge-ingang__signaal');signal.setAttribute('role','status');entry.append(signal);d.body.append(entry);
+  function sync(){
+   var host=root.querySelector('.rtg-adaptive-edge'),closed=host&&host.dataset.rtgAdaptiveState==='peek';
+   var restore=closed&&root.contains(d.activeElement);
+   root.dataset.publicEdgeClosed=String(!!closed);d.body.dataset.publicEdgeClosed=String(!!closed);root.inert=!!closed;entry.hidden=!closed;
+   var presence=root.querySelector('.rtg-adaptive-presence'),label=presence&&!presence.hidden&&presence.dataset.priority==='important'?presence.textContent.trim():'';
+   if(signal.textContent!==label)signal.textContent=label;signal.hidden=!label;
+   if(restore)entry.focus({preventScroll:true});
+  }
+  var beforeClick=null;
+  d.addEventListener('pointerdown',function(){var host=root.querySelector('.rtg-adaptive-edge');beforeClick=host&&host.dataset.rtgAdaptiveState;});
+  d.addEventListener('click',function(e){var host=root.querySelector('.rtg-adaptive-edge');if(beforeClick&&beforeClick!=='peek'&&host&&host.dataset.rtgAdaptiveState===beforeClick&&!root.contains(e.target)&&!entry.contains(e.target)&&!e.target.closest('.ds-reisdesk,dialog,[role="dialog"]'))w.RTGAdaptiveEdge.setState('peek');beforeClick=null;});
   function paint(){
    root.querySelectorAll('svg.rtg-adaptive-lips').forEach(function(svg){svg.replaceWith(photo('brand/owner-20261114/lips.jpg','ds-beleving-edge-merk',true));});
    var bar=root.querySelector('.rtg-adaptive-bar');if(!bar)return;
@@ -25,7 +47,7 @@
     svg.dataset.publicIcon='true';
    });
   }
-  new MutationObserver(paint).observe(root,{childList:true,subtree:true});paint();
+  new MutationObserver(function(){paint();sync();}).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['data-rtg-adaptive-state','data-priority','hidden']});paint();sync();
  }
  function lips(){var el=node('span',null,'pp-lips');el.setAttribute('aria-hidden','true');el.innerHTML='<svg class="rtg-adaptive-lips" viewBox="0 0 100 58"><path d="M2 30C18 28 30 18 43 10C48 7 52 13 56 15C60 13 65 7 70 10C82 18 91 27 98 30C80 34 68 34 55 31C42 34 23 35 2 30Z"/><path d="M3 31C22 34 39 33 55 31C71 34 84 34 97 31C85 42 73 51 55 52C36 50 17 42 3 31Z"/><path d="M8 31C25 35 40 33 55 31C70 34 83 34 92 31"/></svg>';return el;}
  function appLink(cls,key){var meta=d.querySelector('meta[name="rtg-app-base"]'),link=node('a',null,cls),root=new URL(meta&&meta.content?meta.content:'/',d.baseURI).href;link.append(node('span',key||'secureOpen'),arrow());link.href=new URL('apps/app.html',root).href;return link;}

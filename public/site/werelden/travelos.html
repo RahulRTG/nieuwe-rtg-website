@@ -21,7 +21,7 @@
 </head>
 <body class="world-story" data-world="travel" data-public-world="travel" data-rtg-world="travel" data-rtg-skin="heritage">
   <a class="skip-link" href="#verhaal">Ga naar de inhoud</a>
-  <div class="world-shell">
+  <div class="world-shell ds-publiek-verhaal">
     <section class="ds-reiscover" data-public-cover data-public-world="travel" aria-labelledby="wereldtitel">
       <header class="world-header">
         <a class="brand ds-beleving-merk" href="../../../" aria-label="Rahul Travel Group, naar de startpagina"><img src="../../images/brand/owner-20261114/lips.jpg" width="96" height="64" alt="RTG"><span class="sr-only">EXPERIENCE THE ELITE CLASS</span></a>
@@ -37,66 +37,66 @@
           <div class="world-actions ds-reiscover__acties"><a class="ds-reiscover__actie" href="https://app.rahultravelgroup.com/apps/reizen.html">Open TravelOS</a><a class="ds-reiscover__actie ds-reiscover__actie--secundair" href="#proberen">Probeer een moment</a></div>
         </div>
       </div>
-      <div class="ds-reiscover__beeld"><img src="../../images/worlds/owner-20261114/travel.jpg" width="720" height="1280" alt="Een hand op de armsteun van een roodleren auto-interieur" fetchpriority="high"></div>
+      <a class="ds-reiscover__beeld ds-fotoactie" data-photo-action="link" href="#verhaal" aria-label="Ontdek TravelOS"><img src="../../images/worlds/owner-20261114/travel.jpg" width="720" height="1280" alt="Een hand op de armsteun van een roodleren auto-interieur" fetchpriority="high"><span class="ds-fotoactie__hint">Ontdek TravelOS <span aria-hidden="true">↗</span></span></a>
     </section>
 
     <main id="verhaal">
       <section class="story-try" id="proberen" data-story-demo="travel" aria-labelledby="probeertitel">
-        <header><p class="story-kicker">Probeer een moment</p><h2 id="probeertitel">Een reis beweegt met u mee.</h2><p>Verander de vertrektijd. Ontdek wat dat betekent voor uw werkdag, agenda en vervoer.</p></header>
+        <header><p class="ds-verhaal-label">Probeer een moment</p><h2 id="probeertitel">Een reis beweegt met u mee.</h2><p>Verander de vertrektijd. Ontdek wat dat betekent voor uw werkdag, agenda en vervoer.</p></header>
         <p data-story-fallback>Deze situatie is een demonstratie met voorbeeldgegevens. Er wordt niets uitgevoerd. <a href="../../../#moment">Verken alle situaties in de Playground.</a></p>
       </section>
 
 
-      <section class="story-section">
-        <div class="story-inner">
-          <div class="story-intro">
-            <div><p class="story-kicker">Waar het om draait</p><h2>Van de eerste afspraak tot een rustige aankomst.</h2></div>
-            <div class="story-intro-text">
+      <section class="ds-verhaal-blok">
+        <div class="ds-verhaal-binnen">
+          <div class="ds-verhaal-intro">
+            <div><p class="ds-verhaal-label">Waar het om draait</p><h2>Van de eerste afspraak tot een rustige aankomst.</h2></div>
+            <div class="ds-verhaal-tekst">
               <p>Een vertrektijd in uw mail. Een adres in een bericht. Een ticket in een andere app. Terwijl u onderweg bent, hoort die informatie bij elkaar.</p>
               <p>TravelOS bundelt de onderdelen van uw reis en houdt hun herkomst zichtbaar. U ziet wat bekend is, wat nog ontbreekt en welke stap aandacht vraagt. Ook als u een onderdeel ergens anders heeft geboekt.</p>
             </div>
           </div>
-          <div class="outcomes">
-            <article class="outcome"><span class="outcome-number">01</span><h3>Eén actueel overzicht</h3><p>Boekingen, tijden, adressen, documenten en afspraken volgen dezelfde reis in plaats van verschillende inboxen.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Het reisboek bewaart alle onderdelen bij dezelfde reis. RTG toont de laatst ontvangen status en maakt zelf geen bevestiging van een luchtvaartmaatschappij, hotel of vervoerder.</p><span class="proof-source">public/apps/reisboek.html; server/routes/reis.js</span></details></article>
-            <article class="outcome"><span class="outcome-number">02</span><h3>Eerder voorbereid</h3><p>Benodigde documenten, vertrek, overstappen en aankomst komen in beeld voordat ze om uw aandacht vragen.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>De app controleert of benodigde reisgegevens zijn ingevuld en kan ontbrekende informatie melden. Alleen een overheid of vervoerder kan bepalen of een document geldig is.</p><span class="proof-source">public/apps/reizen-veilig.html; public/apps/reisboek-momenten.js</span></details></article>
-            <article class="outcome"><span class="outcome-number">03</span><h3>Ondersteuning dichtbij</h3><p>Zelf regelen waar het kan, menselijke service inschakelen waar de situatie daarom vraagt.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>De app heeft schermen voor zelfbediening, leveranciers en service. Als een mens iets moet uitvoeren, wordt de vraag aan een bevoegde medewerker doorgegeven.</p><span class="proof-source">public/apps/reisbureau.html; public/apps/leverancier-service.html</span></details></article>
+          <div class="ds-verhaal-uitkomsten">
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">01</span><h3>Eén actueel overzicht</h3><p>Boekingen, tijden, adressen, documenten en afspraken volgen dezelfde reis in plaats van verschillende inboxen.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Het reisboek bewaart alle onderdelen bij dezelfde reis. RTG toont de laatst ontvangen status en maakt zelf geen bevestiging van een luchtvaartmaatschappij, hotel of vervoerder.</p><span class="ds-verhaal-bron">public/apps/reisboek.html; server/routes/reis.js</span></details></article>
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">02</span><h3>Eerder voorbereid</h3><p>Benodigde documenten, vertrek, overstappen en aankomst komen in beeld voordat ze om uw aandacht vragen.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>De app controleert of benodigde reisgegevens zijn ingevuld en kan ontbrekende informatie melden. Alleen een overheid of vervoerder kan bepalen of een document geldig is.</p><span class="ds-verhaal-bron">public/apps/reizen-veilig.html; public/apps/reisboek-momenten.js</span></details></article>
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">03</span><h3>Ondersteuning dichtbij</h3><p>Zelf regelen waar het kan, menselijke service inschakelen waar de situatie daarom vraagt.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>De app heeft schermen voor zelfbediening, leveranciers en service. Als een mens iets moet uitvoeren, wordt de vraag aan een bevoegde medewerker doorgegeven.</p><span class="ds-verhaal-bron">public/apps/reisbureau.html; public/apps/leverancier-service.html</span></details></article>
           </div>
         </div>
       </section>
 
-      <section class="moment" aria-labelledby="momenttitel">
-        <div class="moment-visual" aria-hidden="true"></div>
-        <div class="moment-copy">
-          <p class="story-kicker">Wanneer de reis verandert</p>
+      <section class="ds-verhaal-moment" aria-labelledby="momenttitel">
+        <a class="ds-verhaal-momentbeeld ds-fotoactie" href="#proberen" aria-label="Probeer een moment in TravelOS" data-photo-action="link"><img src="../../images/worlds/owner-20261114/travel.jpg" alt="" width="720" height="1280" loading="lazy"><span class="ds-fotoactie__hint">Probeer een moment <span aria-hidden="true">↗</span></span></a>
+        <div class="ds-verhaal-momenttekst">
+          <p class="ds-verhaal-label">Wanneer de reis verandert</p>
           <h2 id="momenttitel">De tijd verandert. U houdt het overzicht.</h2>
           <p>Een nieuwe vertrektijd raakt ook uw transfer, gezelschap en aankomst. TravelOS kan de gevolgen naast elkaar zetten en vervolgstappen voorbereiden. Een wijziging is pas geregeld als de partij die haar uitvoert dat bevestigt.</p>
         </div>
       </section>
 
-      <section class="capability-section" aria-labelledby="mogelijkhedentitel">
-        <div class="story-inner">
-          <div class="capability-heading">
-            <div><p class="story-kicker">Wat dit mogelijk maakt</p><h2 id="mogelijkhedentitel">Van eerste plan tot thuiskomst.</h2></div>
+      <section class="ds-verhaal-mogelijkheden" aria-labelledby="mogelijkhedentitel">
+        <div class="ds-verhaal-binnen">
+          <div class="ds-verhaal-kop">
+            <div><p class="ds-verhaal-label">Wat dit mogelijk maakt</p><h2 id="mogelijkhedentitel">Van eerste plan tot thuiskomst.</h2></div>
             <p>Voorbereiding, onderweg zijn en aankomen vormen één reis. De informatie volgt die volgorde, met de bron bij ieder onderdeel.</p>
           </div>
-          <div class="capability-grid">
-            <article class="capability"><h3>Reisoverzicht en documenten</h3><p>Reisplanning, bevestigingen, identiteit, visa, tickets en belangrijke gegevens logisch bij elkaar.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Het reisboek, de identiteitsmap en vervoerbewijzen zijn aparte onderdelen die samen bij een reis kunnen worden getoond. Een document krijgt pas de status bevestigd wanneer de opgeslagen bron dat aangeeft.</p><span class="proof-source">public/apps/reisboek.html; server/identiteitsmap.js; server/routes/mobiliteit/vervoerbewijs.js</span></details></article>
-            <article class="capability"><h3>Vlucht en verblijf</h3><p>Vertrek, overstappen, stoel- en verblijfsinformatie in dezelfde tijdlijn, met de bijbehorende wijzigingen.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>De reisschermen bevatten stappen voor vertrek, boekingen en verblijf. Een wijziging tonen is niet hetzelfde als die wijziging uitvoeren bij een luchtvaartmaatschappij of accommodatie.</p><span class="proof-source">public/apps/reizen-performance-reis.js; public/apps/leverancier-kamer.js</span></details></article>
-            <article class="capability"><h3>Vervoer en navigatie</h3><p>De reis naar het vertrekpunt, vervoer op de bestemming en afspraken onderweg sluiten op elkaar aan.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>RTG bevat reisplannen, ritten en vervoerbewijzen. Voor zakelijke ritten gelden aparte regels voor rekeningen en bevoegdheden.</p><span class="proof-source">server/kern/mobiliteit/reisplan.js; server/kern/mobiliteit/zakelijk.js</span></details></article>
-            <article class="capability"><h3>Aankomst en bestemming</h3><p>Lokale informatie, veiligheid, ervaringen, ondersteuning en praktische zaken beschikbaar wanneer u aankomt.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>De app heeft schermen voor aankomst, veiligheid en plaatselijke diensten. Of een dienst beschikbaar is, hangt af van de partner of informatiebron op dat moment.</p><span class="proof-source">public/apps/reizen-veilig.js; public/apps/reizen-performance-taxi.js</span></details></article>
+          <div class="ds-verhaal-grid">
+            <article class="ds-verhaal-mogelijkheid"><h3>Reisoverzicht en documenten</h3><p>Reisplanning, bevestigingen, identiteit, visa, tickets en belangrijke gegevens logisch bij elkaar.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Het reisboek, de identiteitsmap en vervoerbewijzen zijn aparte onderdelen die samen bij een reis kunnen worden getoond. Een document krijgt pas de status bevestigd wanneer de opgeslagen bron dat aangeeft.</p><span class="ds-verhaal-bron">public/apps/reisboek.html; server/identiteitsmap.js; server/routes/mobiliteit/vervoerbewijs.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Vlucht en verblijf</h3><p>Vertrek, overstappen, stoel- en verblijfsinformatie in dezelfde tijdlijn, met de bijbehorende wijzigingen.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>De reisschermen bevatten stappen voor vertrek, boekingen en verblijf. Een wijziging tonen is niet hetzelfde als die wijziging uitvoeren bij een luchtvaartmaatschappij of accommodatie.</p><span class="ds-verhaal-bron">public/apps/reizen-performance-reis.js; public/apps/leverancier-kamer.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Vervoer en navigatie</h3><p>De reis naar het vertrekpunt, vervoer op de bestemming en afspraken onderweg sluiten op elkaar aan.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>RTG bevat reisplannen, ritten en vervoerbewijzen. Voor zakelijke ritten gelden aparte regels voor rekeningen en bevoegdheden.</p><span class="ds-verhaal-bron">server/kern/mobiliteit/reisplan.js; server/kern/mobiliteit/zakelijk.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Aankomst en bestemming</h3><p>Lokale informatie, veiligheid, ervaringen, ondersteuning en praktische zaken beschikbaar wanneer u aankomt.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>De app heeft schermen voor aankomst, veiligheid en plaatselijke diensten. Of een dienst beschikbaar is, hangt af van de partner of informatiebron op dat moment.</p><span class="ds-verhaal-bron">public/apps/reizen-veilig.js; public/apps/reizen-performance-taxi.js</span></details></article>
           </div>
         </div>
       </section>
 
-      <section class="principle">
-        <p class="story-kicker">Het RTG-principe</p>
+      <section class="ds-verhaal-slot">
+        <p class="ds-verhaal-label">Het RTG-principe</p>
         <h2>Alles in samenhang. Iedere stap in uw hand.</h2>
         <p>TravelOS brengt samen wat u al heeft en ondersteunt waar koppelingen of menselijke service beschikbaar zijn. U behoudt zicht op iedere stap.</p>
-        <div class="world-actions"><a class="button button-primary" href="https://app.rahultravelgroup.com/apps/reizen.html">Ervaar TravelOS</a><a class="button button-ghost" href="./workos.html">Volgende wereld: WorkOS</a></div>
+        <div class="world-actions"><a class="ds-reiscover__actie" href="https://app.rahultravelgroup.com/apps/reizen.html">Ervaar TravelOS</a><a class="ds-reiscover__actie ds-reiscover__actie--secundair" href="./workos.html">Volgende wereld: WorkOS</a></div>
       </section>
     </main>
 
-    <footer class="world-footer"><p>Vier werelden. Eén RTG.</p><nav aria-label="Voetnavigatie"><a href="../../../">Startpagina</a><a href="./livingos.html">LivingOS</a><a href="./workos.html">WorkOS</a><a href="./foundationos.html">FoundationOS</a></nav></footer>
+    <footer class="ds-verhaal-voet"><p>Vier werelden. Eén RTG.</p><nav aria-label="Voetnavigatie"><a href="../../../">Startpagina</a><a href="./livingos.html">LivingOS</a><a href="./workos.html">WorkOS</a><a href="./foundationos.html">FoundationOS</a></nav></footer>
   </div>
   <!-- De 114 talen. Deze verhaalpagina's stonden vast in het Nederlands: geen
        taalrail, dus geen kiezer en geen vertaling, terwijl juist dit de eerste
@@ -114,11 +114,19 @@
   <script src="../../shared/rtg-adaptive-edge-visual.js" defer></script>
   <script src="../../shared/rtg-adaptive-edge-cinema.js" defer></script>
   <script src="../../shared/rtg-adaptive-edge.js" defer></script>
+  <script src="../../shared/travel-request-controller.js" defer></script>
+  <script src="../travel-journey-model.js" defer></script>
+  <script src="../travel-demo.js" defer></script>
+  <script src="../travel-cinematic.js" defer></script>
+  <script src="../travel-conversation.js" defer></script>
   <script src="../start/experience-core.js" defer></script>
   <script src="../storyline-stage.js" defer></script>
   <script src="../storyline-world.js" defer></script>
   <script src="../platform-data.js" defer></script>
 <script src="../platform-elements.js" defer></script>
+<script src="../platform-photos.js" defer></script>
+<script src="../start/experience-command.js" defer></script>
+<script src="../platform-desk.js" defer></script>
 <script src="../../shared/interface/world-desktop-copy.js" defer></script>
 <script src="../platform-detail.js" defer></script>
 <script src="../storyline-edge.js" defer></script>

@@ -12,7 +12,7 @@
    rows.forEach(function(r){panel.append(P.button(r[0],function(){E.setState('dock');r[1]();},'pp-menu-item'));});
    E.openPanel(panel,{title:P.copy('actions')});
   }
-  var host={root:root,cfg:{home:'#platform-home',kaart:'RTG'},ctx:{title:P.copy(o.kind==='company'?'company':'app')},onEdgeAction:function(action){
+  var host={root:root,cfg:{home:'#platform-home',kaart:'RTG',quietDefault:true},ctx:{title:P.copy(o.kind==='company'?'company':'app')},onEdgeAction:function(action){
    if(action==='home'){o.shell.collapse();w.scrollTo({top:0,behavior:'instant'});}
    else if(action==='back')o.shell.collapse();
    else if(action==='worlds')o.shell.worlds();

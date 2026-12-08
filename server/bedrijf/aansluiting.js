@@ -24,6 +24,7 @@
       ongelezen", niet wat erin staat -- en de koppeling is met een knop weer
       los te maken. */
 'use strict';
+const { agendaLidSleutel } = require('../kern/agenda');
 
 module.exports = (sctx) => {
   const { app, save, nu, werkPoort, eigenVeld, kern } = sctx;
@@ -83,13 +84,14 @@ module.exports = (sctx) => {
   sctx.startBron('agenda', null, (g) => {
     if (!g.l || !g.l.rtgKey || !kern.agenda) return null;
     return veilig(() => {
-      const items = kern.agenda.lijst(g.l.rtgKey) || [];
+      const ownerKey = agendaLidSleutel(g.l.rtgKey);
+      const items = kern.agenda.lijst(ownerKey) || [];
       const open = items.filter(i => !i.gedaan);
-      return { openItems: kern.agenda.telling(g.l.rtgKey),
+      return { openItems: kern.agenda.telling(ownerKey),
         eerstvolgend: open.slice(0, 5).map(i => ({ titel: i.titel, datum: i.datum, tijd: i.tijd })),
         bron: 'RTG Agenda' };
     });
-  });
+  }, 'persoonlijk');
 
   sctx.startBron('berichten', null, (g) => {
     if (!g.l || !g.l.rtgCodenaam || !kern.rtmail) return null;
@@ -98,16 +100,16 @@ module.exports = (sctx) => {
       if (!adres) return null;
       return { ongelezen: kern.rtmail.ongelezen(adres), adres, bron: 'RTMAIL' };
     });
-  });
+  }, 'persoonlijk');
 
   sctx.startBron('documenten', null, (g) => {
     if (!g.l || !g.l.rtgKey || !kern.bestanden) return null;
     return veilig(() => {
-      const b = kern.bestanden.bestandenLijst(g.l.rtgKey);
+      const b = kern.bestanden.bestandenLijst(g.l.rtgKey, { alleenLezen: true });
       if (!b) return null;
       return { bestanden: (b.items || []).length, gedeeld: (b.gedeeld || []).length,
         documenten: (b.office || []).slice(0, 5).map(d => ({ titel: d.titel, soort: d.soort })),
         bron: 'RTG Bestanden en RTG Office' };
     });
-  });
+  }, 'persoonlijk');
 };

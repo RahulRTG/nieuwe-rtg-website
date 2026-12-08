@@ -145,7 +145,7 @@ function maakComm({ db, save, crypto, codenaamVan, naamVan, sein, sseToCustomer 
     B, eis, nu, save, seinNaarDeRest, standZet, standVan, noem, MAX_TEKST
   });
   const tonen = maakTonen({
-    G, B, standVan, magErin, eis, noem,
+    G: gespr.GKijk, B: gespr.BKijk, standVan, magErin, eis, noem,
     isAanwezig: deelnemer.isAanwezig, wieTypt: deelnemer.wieTypt,
     LADEN, MAX_GESPREKKEN
   });

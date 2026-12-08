@@ -181,7 +181,7 @@ for (const engine of engines) {
       await painted(page,'.view.active h2');
       await page.evaluate(() => document.querySelector('.tabbar button[data-tab="home"]').click());
       await page.evaluate(() => RTGCommand.open('/apps/werk.html','Werk OS'));
-      await page.waitForSelector('.cmd-pane.actief iframe');
+      await page.waitForSelector('.ds-command-pane.actief iframe');
       /* Het hervatten leest de open bladen uit localStorage (shared/command/geheugen.js);
          wacht tot die stand er staat in plaats van te hopen dat hij er al is. */
       await page.waitForFunction(() => /werk\.html/.test(localStorage.getItem('rtg_cmd_bladen') || ''));
@@ -205,9 +205,9 @@ for (const engine of engines) {
         throw new Error('na herladen geen ready-stand maar ' + JSON.stringify(ds) + '; fouten: ' + JSON.stringify(errors) +
           '; ' + netwerkStand(page) + ' -- ' + e.message);
       });
-      const frame = page.frameLocator('.cmd-pane.actief iframe');
+      const frame = page.frameLocator('.ds-command-pane.actief iframe');
       await frame.locator('.wk-briefing h1').waitFor({state:'visible'});
-      const bounds = await page.locator('.cmd-pane.actief iframe').boundingBox();
+      const bounds = await page.locator('.ds-command-pane.actief iframe').boundingBox();
       assert.ok(bounds.height >= 300, 'resumed app needs a usable viewport');
       await shot(page,engine+'-pass-resumed-'+delayed);
       stand.weg = true;

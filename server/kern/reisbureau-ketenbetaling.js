@@ -74,7 +74,9 @@ module.exports = ({ O, payVan, toegang, nu }) => {
       try { r = await pay.boekAsync(beweging); }
       catch (_) { return fout(503, 'De betaaluitkomst is onbekend. Controleer door dezelfde betaling opnieuw te proberen.'); }
     }
-    if (!r || !r.ok || !r.boeking) {
+    if (r && r.error && (r.ok === true || r.boeking))
+      return fout(503, 'De betaaluitkomst is tegenstrijdig. Herstel dezelfde betaling; er wordt niets opnieuw geïnd.');
+    if (!r || r.ok !== true || !r.boeking) {
       // Ook bij een foutantwoord kan de verbinding NA commit zijn verbroken.
       // De claim blijft staan, zodat alleen dezelfde economische retry kan volgen.
       return { status: r && r.status || 503, error: r && r.error || 'De betaling is niet bevestigd; probeer dezelfde betaling opnieuw.' };

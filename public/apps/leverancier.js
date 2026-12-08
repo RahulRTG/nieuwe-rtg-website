@@ -8378,6 +8378,7 @@
       '<div class="note-soft">'+T('bh.note','Dicht = leden kunnen direct niet meer bestellen of reserveren; de kaart blijft zichtbaar. Alles wordt gelogd.')+'</div></div>'+
       kaartConnection() +
       kaartGeschikt() +
+      '<div class="card" id="bedrijfsprofiel"><h3>'+T('dna.titel','Uw bedrijfsinrichting')+'</h3><p>'+T('dna.intro','Vergelijk een uitbreiding zonder uw huidige inrichting te veranderen.')+'</p><button type="button" class="obtn" data-dna-open>'+T('dna.open','Bekijk activiteiten')+'</button><div data-dna-inhoud></div></div>'+
       '<div class="card"><div class="tt-h">'+T('bh.more','Verder beheren')+'</div>'+
       '<div class="s-130lboj">'+T('bh.tips','Menukaart bewerken doet u onder Menu. Tafels onder Tafels. Kamers en prijzen onder Kamers. Personeel en pincodes onder Team.')+'</div></div>'+
       '<div class="card"><div class="tt-h">Magnaat Partnerstudio</div><div class="note-soft">Bouw een veilige digitale tweeling van uw echte bedrijf en train personeel zonder echt geld, klantdata of productieacties.</div><div class="tt-add"><a class="obtn primary" href="/apps/magnaat-partnerstudio.html">Open Partnerstudio</a></div></div>'+
@@ -8395,6 +8396,7 @@
     }));
     koppelGeschikt(el, async () => { await refresh(); openTab('beheer'); });
     koppelConnection(el, async () => { await refresh(); openTab('beheer'); });
+    koppelBedrijfsprofiel(el);
     const lp = $('#bhLuchtPctZet'); if (lp) lp.addEventListener('click', async () => {
       try { await API.call('/supplier/settings', { luchtToeslagPct: Number($('#bhLuchtPct').value) }); toast(T('bh.saved','Opgeslagen, leden zien het direct.')); await refresh(); openTab('beheer'); } catch(e){ toast(e.message); }
     });
@@ -9873,6 +9875,55 @@
       try { await API.call('/supplier/settings', { geschikt }); toast(T('bh.saved','Opgeslagen, leden zien het direct.')); if (klaar) klaar(); }
       catch(e){ toast(e.message); }
     });
+  }
+  /* Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag.
+     Oude antwoorden mogen een vervangen scherm of sessie niet vullen. */
+  function koppelBedrijfsprofiel(el) {
+    const kaart = el.querySelector('#bedrijfsprofiel');
+    if (!kaart) return;
+    const open = kaart.querySelector('[data-dna-open]'), inhoud = kaart.querySelector('[data-dna-inhoud]');
+    const token = API.token;
+    const actueel = () => kaart.isConnected && API.token === token && actor().manager;
+    let profiel, keuzes, aanvraag = 0;
+    open.addEventListener('click', async () => {
+      const ronde = ++aanvraag;
+      open.disabled = true;
+      inhoud.textContent = T('dna.laden','Bedrijfsprofiel laden…');
+      try {
+        const r = await API.call('/supplier/werkvormen', {});
+        if (!actueel() || ronde !== aanvraag) return;
+        profiel = r.profiel; keuzes = r.voorstelKeuzes;
+        const handmatig = new Set(r.vormen.filter(v => v.handmatig).map(v => v.id));
+        inhoud.innerHTML = '<p>'+esc(T('dna.nu','Huidige activiteiten'))+': '+r.vormen.map(v => esc(v.label)).join(', ')+'.</p>'+
+          '<form data-dna-form><fieldset><legend>'+esc(T('dna.keuze','Handmatige aanvullingen vergelijken'))+'</legend>'+
+          keuzes.map(k => '<label class="room-row"><span>'+esc(k.label)+'</span><input type="checkbox" name="werkvorm" value="'+esc(k.id)+'"'+(handmatig.has(k.id)?' checked':'')+'></label>').join('')+
+          '</fieldset><p>'+esc(T('dna.grens','Dit schakelt niets in of uit. Automatisch afgeleide activiteiten blijven bestaan zolang hun bron bestaat.'))+'</p>'+
+          '<button class="obtn" type="submit">'+esc(T('dna.vergelijk','Vergelijk voorstel'))+'</button></form><div data-dna-resultaat role="status" aria-live="polite"></div>';
+        inhoud.querySelector('form').addEventListener('submit', vergelijk);
+        inhoud.querySelector('form').addEventListener('change', () => {
+          ++aanvraag;
+          inhoud.querySelector('[data-dna-resultaat]').textContent = T('dna.opnieuw','Keuze gewijzigd. Vergelijk opnieuw.');
+        });
+      } catch (e) { if (actueel() && ronde === aanvraag) inhoud.textContent = e.message; }
+      finally { if (actueel()) open.disabled = false; }
+    });
+    async function vergelijk(e) {
+      e.preventDefault();
+      if (!actueel()) return;
+      const ronde = ++aanvraag, resultaat = inhoud.querySelector('[data-dna-resultaat]');
+      const extraVormen = Array.from(inhoud.querySelectorAll('input[name="werkvorm"]:checked')).map(x => x.value);
+      resultaat.textContent = T('dna.rekenen','Voorstel vergelijken…');
+      try {
+        const r = await API.call('/supplier/werkvormen/voorstel', { profielVersie: profiel.versie, extraVormen });
+        if (!actueel() || ronde !== aanvraag) return;
+        const namen = ids => ids.map(id => (keuzes.find(k => k.id === id) || {}).label || id).join(', ') || T('dna.geen','geen');
+        resultaat.textContent = T('dna.resultaat','Voorstel, niets geactiveerd.')+' '+
+          T('dna.erbij','Activiteiten erbij')+': '+namen(r.verschil.activiteitenToegevoegd)+'. '+
+          T('dna.eraf','Activiteiten eraf')+': '+namen(r.verschil.activiteitenVerwijderd)+'. '+
+          T('dna.bron','Andere onderbouwing')+': '+namen(r.verschil.activiteitenGewijzigd)+'. '+
+          T('dna.controle','Vergunningen, rechten, abonnement en operationele inrichting zijn hiermee niet beoordeeld.');
+      } catch (fout) { if (actueel() && ronde === aanvraag) resultaat.textContent = fout.message; }
+    }
   }
 /* Een algemene reserveringsschakelaar geeft RTG geen toestemming voor een
    Connection-programma. De serverprojectie bepaalt de beschikbare keuzes. */

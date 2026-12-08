@@ -109,10 +109,10 @@ module.exports = (sctx) => {
   });
 
   sctx.startBron('service', 'service', (g) => {
-    const mijn = Object.values(T(g.w)).filter(t => t.status !== 'gesloten' && (!t.wie || t.wie === g.l.naam));
+    const mijn = Object.values(g.w.tickets || {}).filter(t => t.status !== 'gesloten' && (!t.wie || t.wie === g.l.naam));
     return { open: mijn.length,
       buitenNorm: mijn.filter(t => { const s = sla(t); return s.reactieOverschreden || s.oplosOverschreden; }).length };
-  });
+  }, 'werkruimte');
 
   return { PRIO, sla, MIN_ANTWOORDEN, TICKETS: T, STORINGEN: S, minuten };
 };

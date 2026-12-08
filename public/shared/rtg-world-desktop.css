@@ -1,5 +1,5 @@
 body[data-rtg-desktop]{--wd-accent:var(--rtg-world-signature);--wd-line:var(--rtg-world-line);--wd-surface:var(--rtg-world-card);--wp-inset:24px}
-body[data-rtg-layout="standard"][data-rtg-skin="heritage"][data-rtg-world][data-rtg-desktop]{--edge-top:64px!important;--edge-bottom:104px!important;margin:0!important;padding:64px 0 0!important;height:auto!important;min-height:100dvh;overflow:visible!important;font-family:Inter,system-ui,sans-serif!important}
+body[data-rtg-layout="standard"][data-rtg-skin="heritage"][data-rtg-world][data-rtg-desktop]{--edge-top:var(--ds-beleving-kopruimte,64px)!important;--edge-bottom:104px!important;margin:0!important;padding:var(--ds-beleving-kopruimte,64px) 0 0!important;height:auto!important;min-height:100dvh;overflow:visible!important;font-family:Inter,system-ui,sans-serif!important}
 body[data-rtg-desktop="living"]{--wp-inset:24px}
 body[data-rtg-desktop] .wd-shell{display:grid;grid-template-columns:216px minmax(0,1fr) 280px;grid-template-rows:min-content min-content auto auto;align-items:start;gap:20px;max-width:1840px;width:calc(100% - 48px);margin:var(--wp-inset) auto 120px!important;padding:0;position:relative;isolation:isolate}
 body[data-rtg-desktop] .wd-shell [hidden]{display:none!important}
@@ -44,7 +44,6 @@ body[data-rtg-desktop="living"] .schil{display:contents!important;min-height:0!i
 body[data-rtg-desktop] .wd-home .kompas{position:static}.wp-tabs{display:none}
 @media(min-width:1000px) and (max-width:1199px){body[data-rtg-desktop] .wd-shell{grid-template-columns:176px minmax(0,1fr) 232px;width:calc(100% - 48px);gap:20px}}
 @media(max-width:999px){
- body[data-rtg-layout="standard"][data-rtg-skin="heritage"][data-rtg-world][data-rtg-desktop]{padding:64px 0 0!important}
  body[data-rtg-desktop] .wd-shell{display:flex;flex-direction:column;width:calc(100% - 32px);margin:72px auto calc(110px + env(safe-area-inset-bottom,0px))!important;gap:20px;max-width:680px}
  body[data-rtg-desktop] .wd-shell>*{width:100%;box-sizing:border-box}.wd-greeting{order:0}.wd-greeting h1{font-size:25px}.wp-tabs{order:1;display:flex;border-bottom:1px solid var(--wd-line);gap:4px}.wp-tabs button{flex:1;min-height:48px;padding:8px 4px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--wh-ink);font:400 13px/1.4 Inter,sans-serif}.wp-tabs button[aria-expanded="true"]{border-bottom-color:var(--wh-gold)}
  body[data-rtg-desktop] .wd-home{order:2}body[data-rtg-desktop] .wd-people{order:2;display:none;border:0;padding:0}body[data-rtg-desktop] .wd-favorites{order:3;border:0;padding:0;max-height:none;overflow:visible}body[data-rtg-desktop] .wd-library{order:4}.wd-focus{order:2}.wd-announcement{order:3}

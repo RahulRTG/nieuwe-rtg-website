@@ -130,19 +130,24 @@ module.exports = (ctx) => {
 
   function employmentZet(e, body) {
     const b = body || {};
-    if (b.rol !== undefined) { const r = schoon(b.rol, 80); if (r) e.rol = r; }
-    if (b.afdeling !== undefined) e.afdeling = schoon(b.afdeling, 60) || null;
-    if (b.leidinggevende !== undefined) e.leidinggevende = b.leidinggevende ? String(b.leidinggevende) : null;
-    if (b.scope !== undefined) e.scope = b.scope && typeof b.scope === 'object' ? b.scope : null;
+    // Eerst alle invoer beoordelen: de levende rij bepaalt ook direct toegang.
+    // Een afgewezen vestiging mag dus geen eerder gewijzigde rol achterlaten.
+    const wijziging = {};
+    if (b.rol !== undefined) { const r = schoon(b.rol, 80); if (r) wijziging.rol = r; }
+    if (b.afdeling !== undefined) wijziging.afdeling = schoon(b.afdeling, 60) || null;
+    if (b.leidinggevende !== undefined) wijziging.leidinggevende = b.leidinggevende ? String(b.leidinggevende) : null;
+    if (b.scope !== undefined) wijziging.scope = b.scope && typeof b.scope === 'object' ? b.scope : null;
     if (b.vestiging !== undefined) {
-      if (!b.vestiging) e.vestiging = null;
+      if (!b.vestiging) wijziging.vestiging = null;
       else {
         const v = vestigingVind(b.vestiging);
         if (!v) return { status: 404, error: 'Deze vestiging bestaat niet.' };
         if (v.entiteit !== e.entiteit) return { status: 400, error: 'Deze vestiging hoort bij een andere entiteit.' };
-        e.vestiging = v.id;
+        if (v.gesloten) return { status: 409, error: 'Deze vestiging is gesloten.' };
+        wijziging.vestiging = v.id;
       }
     }
+    Object.assign(e, wijziging);
     save();
     return { ok: true, employment: beeld(e) };
   }

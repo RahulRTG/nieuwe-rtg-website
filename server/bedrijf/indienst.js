@@ -23,9 +23,9 @@
    mensenwerk is. De mensenstappen dragen daarom de naam van wie ze deed en het
    tijdstip, precies zoals bij de uitstroom.
 
-   HET DOSSIER ONTSTAAT VANZELF, bij het lezen: elk toegelaten lid heeft er een,
-   ook als niemand eraan dacht. Eraan denken is precies wat er misgaat in de
-   week dat iemand begint. */
+   DE STAND ONTSTAAT VANZELF bij het lezen, ook zonder opgeslagen dossier.
+   Pas het vastleggen van een mensenstap maakt dat dossier aan. Zo ziet ieder
+   toegelaten lid zijn open stappen zonder dat kijken een schrijfhandeling is. */
 'use strict';
 
 /* De zes stappen, en per stap of hij MEETBAAR is of MENSENWERK. Wie hier een
@@ -36,10 +36,10 @@ const STAPPEN = [
     waarom: (ctx) => ctx.lid.functie
       ? (ctx.lid.afdeling ? 'staat ingevuld' : 'er staat een functie maar geen afdeling')
       : 'er staat nog geen functie' },
-  { stap: 'rollen toegekend', meet: (ctx) => (ctx.lid.rollen || []).length > 0,
-    waarom: (ctx) => (ctx.lid.rollen || []).length
-      ? (ctx.lid.rollen || []).length + ' rol(len)'
-      : 'zonder rol mag dit lid niets; dat is geen half account maar een lege sleutel' },
+  { stap: 'rollen toegekend', meet: (ctx) => ctx.rollen.length > 0,
+    waarom: (ctx) => ctx.rollen.length
+      ? ctx.rollen.length + ' nu geldige rol(len)'
+      : 'er is nu geen geldige rol; een toekomstige of verlopen rol geeft vandaag geen toegang' },
   { stap: 'werkplek uitgegeven', meet: (ctx) => ctx.apparaten.length > 0,
     waarom: (ctx) => ctx.apparaten.length
       ? ctx.apparaten.map(a => a.soort + ' ' + a.nummer).join(', ')
@@ -50,7 +50,7 @@ const STAPPEN = [
 ];
 
 module.exports = (sctx) => {
-  const { app, save, schoon, nu, werkPoort, log, eigenVeld, APPARATEN: A } = sctx;
+  const { app, save, schoon, nu, werkPoort, log, eigenVeld, rollenVan } = sctx;
 
   const D = (w) => { if (!w.indienst) w.indienst = {}; return w.indienst; };
 
@@ -68,8 +68,9 @@ module.exports = (sctx) => {
      geheel de betrouwbaarheid van het zwakste deel, en kan niemand zien welk
      deel dat is -- dezelfde regel die kern/command/herkomst.js hanteert. */
   function stand(w, lid) {
-    const d = dossier(w, lid.id);
-    const ctx = { lid, apparaten: Object.values(A(w)).filter(a => a.bijLid === lid.id) };
+    const d = eigenVeld(w.indienst || {}, lid.id) || { stappen: {} };
+    const ctx = { lid, rollen: rollenVan(lid),
+      apparaten: Object.values(w.apparaten || {}).filter(a => a.bijLid === lid.id) };
     const stappen = STAPPEN.map(s => {
       if (s.mens) {
         const g = d.stappen[s.stap];
@@ -79,7 +80,11 @@ module.exports = (sctx) => {
       const ok = s.meet(ctx);
       return { stap: s.stap, aard: 'gemeten', gedaan: ok, waarom: s.waarom(ctx) };
     });
+    const contracten = Object.values(w.contracten || {}).filter(c => c.soort === 'arbeid' && c.medewerkerId === lid.id);
     return { lidId: lid.id, naam: lid.naam, sinds: lid.toegelatenAt || lid.at, stappen,
+      arbeidscontracten: { gekoppeld: contracten.length,
+        actief: contracten.filter(c => c.status === 'actief').length,
+        toelichting: 'Geregistreerde contractstatus, geen bewijs van een dienstverband of juridische geldigheid. Deze koppeling verleent geen toegang.' },
       open: stappen.filter(s => !s.gedaan).map(s => s.stap),
       klaar: stappen.every(s => s.gedaan) };
   }
@@ -90,7 +95,6 @@ module.exports = (sctx) => {
     const leden = Object.values(g.w.leden)
       .filter(l => l.status === 'actief' && (!alleen || l.id === alleen));
     const rijen = leden.map(l => stand(g.w, l));
-    save();
     res.json({ ok: true, aantal: rijen.length, indienst: rijen,
       stappen: STAPPEN.map(s => ({ stap: s.stap, aard: s.mens ? 'mensenwerk' : 'gemeten' })),
       nietKlaar: rijen.filter(r => !r.klaar).length,
@@ -132,9 +136,9 @@ module.exports = (sctx) => {
     const actief = Object.values(g.w.leden).filter(l => l.status === 'actief');
     const lopend = actief.map(l => stand(g.w, l)).filter(r => !r.klaar);
     return { inDienstNietAf: lopend.length,
-      wachtOpRollen: actief.filter(l => !(l.rollen || []).length).length,
+      wachtOpRollen: actief.filter(l => !rollenVan(l).length).length,
       aanmeldingenOpen: Object.values(g.w.leden).filter(l => l.status === 'wacht').length };
-  });
+  }, 'werkruimte');
 
   return { INDIENSTSTAPPEN: STAPPEN };
 };

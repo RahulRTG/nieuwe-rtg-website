@@ -91,11 +91,11 @@ module.exports = (sctx) => {
   sctx.startBron('it', 'it', (g) => {
     const uit = Object.values(g.w.leden).filter(l => l.status === 'uit dienst');
     const open = uit.filter(l => {
-      const d = eigenVeld(U(g.w), l.id);
+      const d = eigenVeld(g.w.uitdienst || {}, l.id);
       return !d || STAPPEN.some(s => !d.stappen[s]);
     });
     return { uitdienstOpen: open.length,
-      apparatenUit: Object.values(A(g.w)).filter(a => a.bijLid).length,
-      licentieOverschrijding: Object.values(L(g.w)).filter(l => l.toegewezen.length > l.aantal).length };
-  });
+      apparatenUit: Object.values(g.w.apparaten || {}).filter(a => a.bijLid).length,
+      licentieOverschrijding: Object.values(g.w.licenties || {}).filter(l => l.toegewezen.length > l.aantal).length };
+  }, 'werkruimte');
 };

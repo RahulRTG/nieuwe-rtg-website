@@ -168,21 +168,33 @@ module.exports = ({ db, save, schoon }) => {
   /* Eén verzoek meetellen. Geeft terug of het nog mag. */
   function tel(org) {
     const t = haal(org);
+    return telTenant(t, save);
+  }
+
+  // Dezelfde contractregel op een tenant uit een vergrendelde werkkopie.
+  // Geen cachelezing of write-behind: de bezitter commit teller en actie samen.
+  function telInWerkkopie(t) {
+    if (t !== null && (!t || typeof t !== 'object' || Array.isArray(t)))
+      throw new TypeError('Een complete tenantwerkkopie of expliciet null is vereist.');
+    return telTenant(t, () => {});
+  }
+
+  function telTenant(t, bewaar) {
     if (!t) return { ok: true, buitenContract: true };
     const c = pot(t);
     const g = grenzenVan(c);
     const teller = uurteller(t);
     if (teller.n >= g.apiPerUur) {
       teller.geweigerd++;
-      save();                                   // een weigering is zeldzaam en telt zwaar
+      bewaar();                                 // een weigering is zeldzaam en telt zwaar
       return { ok: false, gebruikt: teller.n, grens: g.apiPerUur,
         reden: 'Deze organisatie zit aan haar uurgrens van ' + g.apiPerUur + ' verzoeken (pakket "' + c.pakket + '"). ' +
           'Over een uur telt hij opnieuw. Uitvoer van uw gegevens wordt nooit geweigerd.' };
     }
     teller.n++;
-    if (teller.n === 1 || teller.n % VLOEDLIJN === 0) save();
+    if (teller.n === 1 || teller.n % VLOEDLIJN === 0) bewaar();
     return { ok: true, gebruikt: teller.n, grens: g.apiPerUur };
   }
 
-  return { van, zet, magWerkruimteErbij, tel, PAKKETTEN, NIET_AFGEDWONGEN, VLOEDLIJN };
+  return { van, zet, magWerkruimteErbij, tel, telInWerkkopie, PAKKETTEN, NIET_AFGEDWONGEN, VLOEDLIJN };
 };

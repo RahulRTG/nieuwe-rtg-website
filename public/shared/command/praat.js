@@ -38,6 +38,7 @@
        wordt hier zo nodig alsnog opgehaald: op een pagina die hem niet vooraf
        laadt hoort de knop niet leeg te blijven staan. */
     function gezicht(knop){
+      if(w.RTGEdgeBrand){knop.innerHTML=w.RTGEdgeBrand.html();return;}
       function zet(){if(!w.RTGMond)return false;mond=w.RTGMond.fab(knop,20);return true}
       if(zet())return;
       var s=d.createElement('script');s.src='/shared/mond.js';s.onload=zet;d.head.appendChild(s);
@@ -139,7 +140,7 @@
       var knop=root.querySelector('.cmd-mondknop'),vorm=root.querySelector('.cmd-vraagvorm');
       strip=root.querySelector('.cmd-praat');
       veld=root.querySelector('.cmd-vraagveld');
-      if(knop){gezicht(knop);knop.onclick=wissel}
+      if(knop){gezicht(knop);knop.onclick=function(){if(w.RTGEdgeCommand)w.RTGEdgeCommand.open();else wissel()}}
       if(vorm)vorm.onsubmit=stuur;
       d.addEventListener('keydown',opEscape);
       spiegel();

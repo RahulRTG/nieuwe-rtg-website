@@ -40,9 +40,17 @@
     return a;
   }
   function rahulKnop() {
-    var b = el('button', 'ds-edge__knop ds-edge__knop--rahul', { type: 'button', 'data-ds-edge': 'rahul', 'aria-label': 'Vraag Rahul' });
+    var b = el('button', 'ds-edge__knop ds-edge__knop--rahul', { type: 'button', 'data-ds-edge': 'rahul', 'aria-label': 'Persoonlijk commandocentrum' });
     b.innerHTML = h.lippen();
-    b.addEventListener('click', function () { api.modus('rahul'); });
+    b.addEventListener('click', function () {
+      if (w.RTGPersonalCommand) return w.RTGPersonalCommand.open();
+      openBlad('Uw commandocentrum', b, lijst([
+        { label: 'Zoek alle functies', doe: function () { if (w.RTGSprong) w.RTGSprong.open(); } },
+        { label: 'Vraag Rahul', doe: function () { api.modus('rahul'); } },
+        { label: 'Berichten en gesprekken', href: '/apps/comm.html' },
+        { label: 'Media', href: '/apps/media.html' }
+      ]));
+    });
     return b;
   }
   function bladKnop(naam, label, icoon, titel, vul) {

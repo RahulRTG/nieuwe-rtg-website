@@ -80,7 +80,7 @@ module.exports = function hangDwarseRoutersOp(grens) {
      mutaties uitsluitend via zijn Action Broker. */
   const experienceGrens = grens('experience');
   require('../routes/experience')(experienceGrens.app, experienceGrens.auth,
-    experienceGrens.experience);
+    experienceGrens.experience, () => experienceGrens.bedrijf);
   /* PersonalOS componeert de bestaande capabilities en werelden; daarom staat
      de route naast Experience en niet in een vijfde wereld of app. */
   require('../routes/personalos')(experienceGrens.app, experienceGrens.auth,

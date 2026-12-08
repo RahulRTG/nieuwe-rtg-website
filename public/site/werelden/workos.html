@@ -21,7 +21,7 @@
 </head>
 <body class="world-story" data-world="work" data-public-world="work" data-rtg-world="work" data-rtg-skin="heritage">
   <a class="skip-link" href="#verhaal">Ga naar de inhoud</a>
-  <div class="world-shell">
+  <div class="world-shell ds-publiek-verhaal">
     <section class="ds-reiscover" data-public-cover data-public-world="work" aria-labelledby="wereldtitel">
       <header class="world-header">
         <a class="brand ds-beleving-merk" href="../../../" aria-label="Rahul Travel Group, naar de startpagina"><img src="../../images/brand/owner-20261114/lips.jpg" width="96" height="64" alt="RTG"><span class="sr-only">EXPERIENCE THE ELITE CLASS</span></a>
@@ -37,66 +37,66 @@
           <div class="world-actions ds-reiscover__acties"><a class="ds-reiscover__actie" href="https://app.rahultravelgroup.com/apps/kantoor.html">Open WorkOS</a><a class="ds-reiscover__actie ds-reiscover__actie--secundair" href="#proberen">Probeer een moment</a></div>
         </div>
       </div>
-      <div class="ds-reiscover__beeld"><img src="../../images/worlds/owner-20261114/work.jpg" width="720" height="1280" alt="Warm kantoor met planten en avondlicht" fetchpriority="high"></div>
+      <a class="ds-reiscover__beeld ds-fotoactie" data-photo-action="link" href="#verhaal" aria-label="Ontdek WorkOS"><img src="../../images/worlds/owner-20261114/work.jpg" width="720" height="1280" alt="Warm kantoor met planten en avondlicht" fetchpriority="high"><span class="ds-fotoactie__hint">Ontdek WorkOS <span aria-hidden="true">↗</span></span></a>
     </section>
 
     <main id="verhaal">
       <section class="story-try" id="proberen" data-story-demo="work" aria-labelledby="probeertitel">
-        <header><p class="story-kicker">Probeer een moment</p><h2 id="probeertitel">Een team verandert uw hele dag.</h2><p>Verander de bezetting en zie welke onderdelen van de werkdag opnieuw aandacht vragen.</p></header>
+        <header><p class="ds-verhaal-label">Probeer een moment</p><h2 id="probeertitel">Een team verandert uw hele dag.</h2><p>Verander de bezetting en zie welke onderdelen van de werkdag opnieuw aandacht vragen.</p></header>
         <p data-story-fallback>Deze situatie is een demonstratie met voorbeeldgegevens. Er wordt niets uitgevoerd. <a href="../../../#moment">Verken alle situaties in de Playground.</a></p>
       </section>
 
 
-      <section class="story-section">
-        <div class="story-inner">
-          <div class="story-intro">
-            <div><p class="story-kicker">Waar het om draait</p><h2>De juiste informatie. De ruimte om verder te kunnen.</h2></div>
-            <div class="story-intro-text">
+      <section class="ds-verhaal-blok">
+        <div class="ds-verhaal-binnen">
+          <div class="ds-verhaal-intro">
+            <div><p class="ds-verhaal-label">Waar het om draait</p><h2>De juiste informatie. De ruimte om verder te kunnen.</h2></div>
+            <div class="ds-verhaal-tekst">
               <p>Een klantvraag gaat van een gesprek naar een taak, een planning en uiteindelijk de uitvoering. Elke overdracht vraagt om duidelijke afspraken.</p>
               <p>WorkOS houdt het werk en de bijbehorende informatie bij elkaar. Medewerkers zien wat bij hun rol hoort; verantwoordelijken kunnen beslissingen terugvinden. Zo ontstaat overzicht zonder dat iedereen overal toegang toe krijgt.</p>
             </div>
           </div>
-          <div class="outcomes">
-            <article class="outcome"><span class="outcome-number">01</span><h3>Duidelijkheid per rol</h3><p>Mensen zien hun werk, bevoegdheden en relevante informatie zonder door de hele organisatie te hoeven zoeken.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>De server controleert per werkruimte en rol welke functies iemand mag gebruiken. Een knop verbergen is niet genoeg: bij iedere handeling wordt de bevoegdheid opnieuw gecontroleerd.</p><span class="proof-source">server/bedrijf/productie-identiteit.js; server/functies/register/</span></details></article>
-            <article class="outcome"><span class="outcome-number">02</span><h3>Minder overdracht</h3><p>De informatie blijft bij het werk wanneer een aanvraag van verkoop naar planning, uitvoering, betaling en nazorg gaat.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Projecten, taken, post en bestellingen hebben elk een eigen onderdeel. De bevoegde werkruimte wordt bij een verzoek gecontroleerd, zonder alle organisatiegegevens voor iedereen open te stellen.</p><span class="proof-source">server/bedrijf/project.js; server/bedrijf/taak.js; server/opzet/handeling.js</span></details></article>
-            <article class="outcome"><span class="outcome-number">03</span><h3>Controleerbaar werken</h3><p>Besluiten, documenten, geldstromen en bevestigingen zijn terug te vinden voor wie daarvoor bevoegd is.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Besluiten, verzoeken en wijzigingen worden apart vastgelegd. Daardoor is later te zien wat er in RTG is gebeurd. Gebeurtenissen buiten RTG zijn daarmee niet automatisch bewezen.</p><span class="proof-source">server/bedrijf/besluit.js; server/opzet/auditspoor.js</span></details></article>
+          <div class="ds-verhaal-uitkomsten">
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">01</span><h3>Duidelijkheid per rol</h3><p>Mensen zien hun werk, bevoegdheden en relevante informatie zonder door de hele organisatie te hoeven zoeken.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>De server controleert per werkruimte en rol welke functies iemand mag gebruiken. Een knop verbergen is niet genoeg: bij iedere handeling wordt de bevoegdheid opnieuw gecontroleerd.</p><span class="ds-verhaal-bron">server/bedrijf/productie-identiteit.js; server/functies/register/</span></details></article>
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">02</span><h3>Minder overdracht</h3><p>De informatie blijft bij het werk wanneer een aanvraag van verkoop naar planning, uitvoering, betaling en nazorg gaat.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Projecten, taken, post en bestellingen hebben elk een eigen onderdeel. De bevoegde werkruimte wordt bij een verzoek gecontroleerd, zonder alle organisatiegegevens voor iedereen open te stellen.</p><span class="ds-verhaal-bron">server/bedrijf/project.js; server/bedrijf/taak.js; server/opzet/handeling.js</span></details></article>
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">03</span><h3>Controleerbaar werken</h3><p>Besluiten, documenten, geldstromen en bevestigingen zijn terug te vinden voor wie daarvoor bevoegd is.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Besluiten, verzoeken en wijzigingen worden apart vastgelegd. Daardoor is later te zien wat er in RTG is gebeurd. Gebeurtenissen buiten RTG zijn daarmee niet automatisch bewezen.</p><span class="ds-verhaal-bron">server/bedrijf/besluit.js; server/opzet/auditspoor.js</span></details></article>
           </div>
         </div>
       </section>
 
-      <section class="moment" aria-labelledby="momenttitel">
-        <div class="moment-visual" aria-hidden="true"></div>
-        <div class="moment-copy">
-          <p class="story-kicker">Van aanvraag tot uitvoering</p>
+      <section class="ds-verhaal-moment" aria-labelledby="momenttitel">
+        <a class="ds-verhaal-momentbeeld ds-fotoactie" href="#proberen" aria-label="Probeer een moment in WorkOS" data-photo-action="link"><img src="../../images/worlds/owner-20261114/work.jpg" alt="" width="720" height="1280" loading="lazy"><span class="ds-fotoactie__hint">Probeer een moment <span aria-hidden="true">↗</span></span></a>
+        <div class="ds-verhaal-momenttekst">
+          <p class="ds-verhaal-label">Van aanvraag tot uitvoering</p>
           <h2 id="momenttitel">Een goed evenement begint bij een team dat elkaar begrijpt.</h2>
           <p>Verkoop kent de afspraak, planning de bezetting en uitvoering de laatste details. WorkOS kan die informatie rond dezelfde aanvraag samenbrengen. Iedere rol houdt de eigen verantwoordelijkheid, van voorbereiding tot opvolging.</p>
         </div>
       </section>
 
-      <section class="capability-section" aria-labelledby="mogelijkhedentitel">
-        <div class="story-inner">
-          <div class="capability-heading">
-            <div><p class="story-kicker">Wat dit mogelijk maakt</p><h2 id="mogelijkhedentitel">Een werkruimte die met de organisatie meebeweegt.</h2></div>
+      <section class="ds-verhaal-mogelijkheden" aria-labelledby="mogelijkhedentitel">
+        <div class="ds-verhaal-binnen">
+          <div class="ds-verhaal-kop">
+            <div><p class="ds-verhaal-label">Wat dit mogelijk maakt</p><h2 id="mogelijkhedentitel">Een werkruimte die met de organisatie meebeweegt.</h2></div>
             <p>WorkOS kan klein beginnen en meer rollen, processen en controle toevoegen wanneer de organisatie groeit.</p>
           </div>
-          <div class="capability-grid">
-            <article class="capability"><h3>Start en inrichting</h3><p>Organisatie, teams, rollen, toegang en werkafspraken als een heldere basis voor samenwerking.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>De zakelijke toegang koppelt iedere rol aan de functies die binnen de werkruimte beschikbaar zijn. Ontbrekende of verouderde gegevens worden niet als toegang tot een andere organisatie behandeld.</p><span class="proof-source">server/bedrijf/productie-identiteit.js; server/opzet/leverancierpoort.js</span></details></article>
-            <article class="capability"><h3>Mensen en verantwoordelijkheid</h3><p>Medewerkers, planning, inzet, ontwikkeling, loonverwerking en bevoegdheden verbonden met het werk.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Personeel, planning en loonverwerking hebben aparte schermen en controles. Berekenen, goedkeuren en uitbetalen zijn verschillende handelingen waarvoor de juiste rol nodig is.</p><span class="proof-source">public/apps/personeel.html; server/routes/payroll.js; server/routes/payroll-os-run.js</span></details></article>
-            <article class="capability"><h3>Kennis en uitvoering</h3><p>Documenten, post, projecten, taken, communicatie en besluiten op de plek waar het werk gebeurt.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Projecten, taken, post en besluiten worden apart opgeslagen. De schermen kunnen de samenhang tonen, terwijl voor iedere wijziging de eigen regels blijven gelden.</p><span class="proof-source">server/bedrijf/project.js; server/bedrijf/taak.js; server/bedrijf/postbrug.js; server/bedrijf/besluit.js</span></details></article>
-            <article class="capability"><h3>Dagelijks werk en netwerk</h3><p>Financiën, handel, horeca, leveranciers en partners als aansluitende onderdelen van dezelfde dienstverlening.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Bestellingen, betalingen, horeca en leveranciers hebben eigen schermen en controles. Ook in een gezamenlijke werkplek blijven rekeningen, voorraad en partners apart beveiligd.</p><span class="proof-source">server/routes/commerce.js; server/routes/pay-zaak.js; public/apps/horeca/</span></details></article>
+          <div class="ds-verhaal-grid">
+            <article class="ds-verhaal-mogelijkheid"><h3>Start en inrichting</h3><p>Organisatie, teams, rollen, toegang en werkafspraken als een heldere basis voor samenwerking.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>De zakelijke toegang koppelt iedere rol aan de functies die binnen de werkruimte beschikbaar zijn. Ontbrekende of verouderde gegevens worden niet als toegang tot een andere organisatie behandeld.</p><span class="ds-verhaal-bron">server/bedrijf/productie-identiteit.js; server/opzet/leverancierpoort.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Mensen en verantwoordelijkheid</h3><p>Medewerkers, planning, inzet, ontwikkeling, loonverwerking en bevoegdheden verbonden met het werk.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Personeel, planning en loonverwerking hebben aparte schermen en controles. Berekenen, goedkeuren en uitbetalen zijn verschillende handelingen waarvoor de juiste rol nodig is.</p><span class="ds-verhaal-bron">public/apps/personeel.html; server/routes/payroll.js; server/routes/payroll-os-run.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Kennis en uitvoering</h3><p>Documenten, post, projecten, taken, communicatie en besluiten op de plek waar het werk gebeurt.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Projecten, taken, post en besluiten worden apart opgeslagen. De schermen kunnen de samenhang tonen, terwijl voor iedere wijziging de eigen regels blijven gelden.</p><span class="ds-verhaal-bron">server/bedrijf/project.js; server/bedrijf/taak.js; server/bedrijf/postbrug.js; server/bedrijf/besluit.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Dagelijks werk en netwerk</h3><p>Financiën, handel, horeca, leveranciers en partners als aansluitende onderdelen van dezelfde dienstverlening.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Bestellingen, betalingen, horeca en leveranciers hebben eigen schermen en controles. Ook in een gezamenlijke werkplek blijven rekeningen, voorraad en partners apart beveiligd.</p><span class="ds-verhaal-bron">server/routes/commerce.js; server/routes/pay-zaak.js; public/apps/horeca/</span></details></article>
           </div>
         </div>
       </section>
 
-      <section class="principle">
-        <p class="story-kicker">Het RTG-principe</p>
+      <section class="ds-verhaal-slot">
+        <p class="ds-verhaal-label">Het RTG-principe</p>
         <h2>Rust in het werk. Helderheid over verantwoordelijkheid.</h2>
         <p>WorkOS automatiseert waar dat verantwoord kan en houdt menselijke bevestiging dichtbij waar geld, rechten of belangrijke besluiten geraakt worden.</p>
-        <div class="world-actions"><a class="button button-primary" href="https://app.rahultravelgroup.com/apps/kantoor.html">Ervaar WorkOS</a><a class="button button-ghost" href="./foundationos.html">Volgende wereld: FoundationOS</a></div>
+        <div class="world-actions"><a class="ds-reiscover__actie" href="https://app.rahultravelgroup.com/apps/kantoor.html">Ervaar WorkOS</a><a class="ds-reiscover__actie ds-reiscover__actie--secundair" href="./foundationos.html">Volgende wereld: FoundationOS</a></div>
       </section>
     </main>
 
-    <footer class="world-footer"><p>Vier werelden. Eén RTG.</p><nav aria-label="Voetnavigatie"><a href="../../../">Startpagina</a><a href="./livingos.html">LivingOS</a><a href="./travelos.html">TravelOS</a><a href="./foundationos.html">FoundationOS</a></nav></footer>
+    <footer class="ds-verhaal-voet"><p>Vier werelden. Eén RTG.</p><nav aria-label="Voetnavigatie"><a href="../../../">Startpagina</a><a href="./livingos.html">LivingOS</a><a href="./travelos.html">TravelOS</a><a href="./foundationos.html">FoundationOS</a></nav></footer>
   </div>
   <!-- De 114 talen. Deze verhaalpagina's stonden vast in het Nederlands: geen
        taalrail, dus geen kiezer en geen vertaling, terwijl juist dit de eerste
@@ -117,8 +117,17 @@
   <script src="../start/experience-core.js" defer></script>
   <script src="../storyline-stage.js" defer></script>
   <script src="../storyline-world.js" defer></script>
+  <script src="../../shared/edge/taakbeeld.js" defer></script>
+  <script src="../world-demo-model.js" defer></script>
+  <script src="../world-demo.js" defer></script>
+  <script src="../world-cinematic-data.js" defer></script>
+  <script src="../world-cinematic.js" defer></script>
+  <script src="../travel-conversation.js" defer></script>
   <script src="../platform-data.js" defer></script>
 <script src="../platform-elements.js" defer></script>
+<script src="../platform-photos.js" defer></script>
+<script src="../start/experience-command.js" defer></script>
+<script src="../platform-desk.js" defer></script>
 <script src="../../shared/interface/world-desktop-copy.js" defer></script>
 <script src="../platform-detail.js" defer></script>
 <script src="../storyline-edge.js" defer></script>

@@ -392,8 +392,9 @@
     clearInterval(leesT);
     leesT = setInterval(function () {
       if (!open || vuil) return;
-      api('open', { id: open.id }).then(function (v) {
-        if (v.status !== 200 || v.body.gewijzigd === open.gewijzigd) return;
+      var doc = open;
+      api('open', { id: doc.id }).then(function (v) {
+        if (open !== doc || vuil || v.status !== 200 || v.body.werkstroomVersie === doc.werkstroomVersie) return;
         // wie een formulier aan het invullen is raakt zijn half getypte
         // antwoorden niet kwijt aan een verversing; nieuwe vragen komen
         // vanzelf bij de volgende keer openen
@@ -403,6 +404,8 @@
         // serverstand wordt nooit stil door de zichtbare oude tekst vervangen.
         if (document.activeElement && document.activeElement.id === 'tekst') return;
         open.gewijzigd = v.body.gewijzigd; open.inhoud = v.body.inhoud; open.werkstroom = v.body.werkstroom;
+        open.werkstroomVersie = v.body.werkstroomVersie;
+        open.titel = v.body.titel; $('#titel').value = v.body.titel;
         if (open.soort === 'blad') blad.laad(v.body.inhoud, magBewerken);
         else if (open.soort === 'presentatie') pres.laad(v.body.inhoud, magBewerken);
         else if (open.soort === 'formulier') formulier.laad(v.body.inhoud, magBewerken, open.id);
@@ -535,6 +538,7 @@
       }
       if (r.body.error) { $('#staat').textContent = ''; zeg(r.body.error); return false; }
       doc.gewijzigd = r.body.gewijzigd; doc.inhoud = inhoud;
+      doc.werkstroomVersie = r.body.werkstroomVersie;
       if (doc.werkstroom) doc.werkstroom.fase = r.body.fase || 'concept';
       if (open === doc) {
         vuil = false;
@@ -631,9 +635,10 @@
     var doc = open;
     return Promise.resolve(vuil ? bewaarNu() : true).then(function (veilig) {
       if (veilig === false || open !== doc) return false;
-      return api('fase', { id: doc.id, naar: naar, mens: mens }).then(function (r) {
+      return api('fase', { id: doc.id, naar: naar, mens: mens, werkstroomVersie: doc.werkstroomVersie }).then(function (r) {
         if (r.status !== 200) { zeg(r.body.error || 'Kon de werkstatus niet wijzigen.'); return false; }
         doc.gewijzigd = r.body.gewijzigd;
+        doc.werkstroomVersie = r.body.werkstroomVersie;
         doc.werkstroom = doc.werkstroom || { audit: [] };
         doc.werkstroom.fase = r.body.fase; doc.werkstroom.laatstDoor = r.body.laatstDoor;
         if (r.body.actie && Array.isArray(doc.werkstroom.audit)) doc.werkstroom.audit.unshift(r.body.actie);
@@ -645,10 +650,15 @@
   }
   $('#faseBadge').addEventListener('click', function () {
     if (!open) return;
+    var doc = open;
     Promise.resolve(vuil ? bewaarNu() : true).then(function (veilig) {
-      if (veilig === false) return;
-      return api('open', { id: open.id }).then(function (r) {
+      if (veilig === false || open !== doc) return;
+      return api('open', { id: doc.id }).then(function (r) {
+        if (open !== doc) return;
         if (r.status === 200) {
+          if (open.werkstroomVersie !== r.body.werkstroomVersie) {
+            zeg('Dit document is gewijzigd. Open de nieuwste inhoud opnieuw voordat u beslist.'); return;
+          }
           open.gewijzigd = r.body.gewijzigd; open.werkstroom = r.body.werkstroom;
           tekenFase(); tekenFaseModal(); $('#faseScrim').classList.add('open');
         }
@@ -718,7 +728,9 @@
   /* ---------- versiegeschiedenis ---------- */
   $('#versiesBtn').addEventListener('click', function () {
     if (!open) return;
-    api('versies', { id: open.id }).then(function (r) {
+    var doc = open;
+    api('versies', { id: doc.id }).then(function (r) {
+      if (open !== doc) return;
       if (r.body.error) return zeg(r.body.error);
       $('#versieLijst').innerHTML = (r.body.versies || []).length ? r.body.versies.map(function (v) {
         return '<div class="vitem"><span class="rek">' + new Date(v.om).toLocaleString('nl-NL') + ' · ' + esc(v.door || '') + '</span>' +
@@ -727,9 +739,12 @@
       $('#versieScrim').classList.add('open');
       Array.prototype.forEach.call($('#versieLijst').querySelectorAll('[data-terug]'), function (b) {
         b.addEventListener('click', function () {
-          api('terug', { id: open.id, nr: b.dataset.terug }).then(function (t) {
+          if (open !== doc || vuil) return zeg('Bewaar eerst uw wijzigingen en open de versiegeschiedenis opnieuw.');
+          api('terug', { id: doc.id, nr: b.dataset.terug, herstelVersie: r.body.herstelVersie }).then(function (t) {
+            if (open !== doc || vuil) return;
             if (t.body.error) return zeg(t.body.error);
             open.gewijzigd = t.body.gewijzigd; open.inhoud = t.body.inhoud; vuil = false;
+            open.werkstroomVersie = t.body.werkstroomVersie;
             open.werkstroom = open.werkstroom || {};
             open.werkstroom.fase = 'concept';
             if (open.soort === 'blad') blad.laad(t.body.inhoud, magBewerken);

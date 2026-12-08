@@ -1,0 +1,19 @@
+/* Editorial choices over the existing local model. No second calculator,
+   permission system or transport. An exercise never grants real authority. */
+(function(w){'use strict';w.RTGWorldCinema={
+ dinner:{title:'Goede avonden.\nBijzondere mensen.',intro:'Een tafel, de juiste mensen en tijd die even niet telt. Begin bij de avond die u voor ogen heeft.',heading:'Een avond. Alles komt samen.',
+  choices:[['Klein gezelschap','Vier personen. Ruimte voor een lang gesprek.',{people:'4',time:'late',menu:'shared',budget:'320'}],['Samen aan tafel','Acht personen. Een vegetarisch voorbeeldmenu.',{people:'8',time:'late',menu:'vegetarian',budget:'480'}],['Vroeg beginnen','Bekijk hoe de agenda met uw avond samenhangt.',{people:'4',time:'early',budget:'320'}]],
+  twistTitle:'Meer mensen.\nDezelfde aandacht.',twistCopy:'Wat als uw gezelschap van vier naar acht groeit? De raming verandert direct. Uw budget en de dieetwensen verdwijnen niet uit beeld.',
+  twistLabel:'Maak er acht gasten van',twist:{people:'8'},resolveLabel:'Kies vegetarisch en € 480 budget',resolve:{menu:'vegetarian',budget:'480'},
+  source:['Door u gekozen gezelschap en tijd; geen echte agenda gelezen.','Menuvoorkeur, geen beschikbaar restaurantaanbod.','Lokale oefenprijzen: € 55 of € 45 per persoon. Geen offerte of betaling.','Dertig minuten voorbeeldreistijd; geen route of verkeer gemeten.']},
+ work:{title:'Goed werk.\nOok als de dag verandert.',intro:'Een dienst, een team en een wijziging die aandacht vraagt. Houd het werk bij elkaar, zonder de mens uit het oog te verliezen.',heading:'Eén dienst. Iedere rol in beeld.',
+  choices:[['De open dienst','Bekijk eerst wat nog niet geregeld is.',{replacement:'none',role:'member'}],['Samen voorbereiden','Oefen als planner, met een beschikbare kandidaat.',{replacement:'B',role:'planner'}],['Later inzetbaar','Collega A kan pas om 18:00 beginnen.',{replacement:'A',role:'planner'}]],
+  twistTitle:'Een kandidaat later.\nHet werk blijft zichtbaar.',twistCopy:'Wissel naar collega A. U ziet welk deel van de dienst openblijft. Niemand wordt automatisch ingepland; beschikbaarheid is nog geen akkoord.',
+  twistLabel:'Probeer collega A vanaf 18:00',twist:{replacement:'A'},resolveLabel:'Bekijk collega B voor de hele dienst',resolve:{replacement:'B'},
+  source:['Oefendienst 16:00–22:00. Geen echt rooster gewijzigd.','Fictieve beschikbaarheid van A en B; alleen zichtbaar wanneer het oefenrooster is gedeeld.','Een reactie wordt in de oefengegevens gekozen. Er is geen collega benaderd.','Dit is een oefenrol. Werkelijke bevoegdheden worden uitsluitend door de server bepaald.']},
+ family:{title:'Samen leven.\nMet ruimte voor uzelf.',intro:'School, werk en de mensen om u heen. Breng uw dag samen en bepaal zelf welke informatie bij wie hoort.',heading:'Uw dag. Uw grenzen.',
+  choices:[['Zelf op pad','Een avondmoment, alleen voor uzelf.',{time:'late',recipient:'self',permission:'no'}],['Met een helper','Bereid iets voor, zonder al toestemming te geven.',{time:'late',recipient:'helper',permission:'no'}],['Minder delen','Uw werktijd blijft buiten het voorstel.',{time:'late',work:'no',recipient:'self',permission:'no'}]],
+  twistTitle:'Toestemming weg.\nInformatie afgeschermd.',twistCopy:'Geef eerst expliciet oefentoestemming voor de helper. Trek die daarna weer in en zie hoe de gedeelde conceptinformatie verdwijnt. Er wordt nooit echt iets verstuurd.',
+  twistLabel:'Trek oefentoestemming in',twist:{permission:'no'},resolveLabel:'Geef oefentoestemming aan de helper',resolve:{recipient:'helper',permission:'yes'},
+  source:['Gekozen schoolmoment; niet bevestigd door een school.','Voorbeeldreistijd: lopen 30 minuten, een rit 15 minuten.','Alleen de gedeelde voorbeeldwerktijd wordt gebruikt. Geen werkgeversagenda geopend.','De ontvangerweergave volgt dezelfde lokale toestemmingscontrole als het volledige oefenconcept. Geen echte machtiging of verzending.']}
+};})(window);

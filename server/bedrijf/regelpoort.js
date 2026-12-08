@@ -40,11 +40,11 @@ module.exports = (sctx) => {
   /* Waar een soort woont. Eén tabel, zodat de goedkeurroute niet per soort een
      eigen tak krijgt -- dezelfde reden waarom kern/command/register.js bestaat. */
   const BAK = {
-    contract: (w) => sctx.CONTRACTEN(w),
-    besluit: (w) => sctx.BESLUITEN(w),
-    uitgave: (w) => sctx.UITGAVEN(w)
+    contract: 'contracten',
+    besluit: 'besluiten',
+    uitgave: 'uitgaven'
   };
-  const vind = (w, soort, id) => (BAK[soort] ? eigenVeld(BAK[soort](w), String(id || '')) : null);
+  const vind = (w, soort, id) => (Object.hasOwn(BAK, soort) ? eigenVeld(w[BAK[soort]] || {}, String(id || '')) : null);
 
   /* De stand van een object tegenover de regels: wat eisen ze samen, wie heeft
      er goedgekeurd, en wat ontbreekt er nog. Eén functie, want het tekenen, het
@@ -100,7 +100,7 @@ module.exports = (sctx) => {
     if (g.directie) return res.status(403).json({
       error: 'Goedkeuren doet een lid met een eigen sleutel, niet het beheer-token. Anders staat er straks een goedkeuring zonder gezicht.' });
     const soort = String(req.body.soort || '');
-    if (!BAK[soort]) return res.status(400).json({ error: 'Goedkeuren kan bij: ' + Object.keys(BAK).join(', ') + '.' });
+    if (!Object.hasOwn(BAK, soort)) return res.status(400).json({ error: 'Goedkeuren kan bij: ' + Object.keys(BAK).join(', ') + '.' });
     const obj = vind(g.w, soort, req.body.id);
     if (!obj) return res.status(404).json({ error: 'Dat ' + soort + ' kennen we niet.' });
     const recht = String(req.body.recht || '');
@@ -139,7 +139,7 @@ module.exports = (sctx) => {
   app.post('/api/bedrijf/keuring', (req, res) => {
     const g = werkPoort(req, res); if (!g) return;
     const soort = String(req.body.soort || '');
-    if (!BAK[soort]) return res.status(400).json({ error: 'Keuring bestaat voor: ' + Object.keys(BAK).join(', ') + '.' });
+    if (!Object.hasOwn(BAK, soort)) return res.status(400).json({ error: 'Keuring bestaat voor: ' + Object.keys(BAK).join(', ') + '.' });
     /* Het recht van de MODULE zelf blijft gelden: wie geen contracten mag zien,
        leest hier ook geen contractstand. */
     const nodig = soort === 'contract' ? 'recht' : soort === 'uitgave' ? 'geld' : 'besluit';
@@ -156,13 +156,13 @@ module.exports = (sctx) => {
       regels: s.regels.map(r => ({ id: r.id, bovenEuro: r.bovenCenten == null ? null : r.bovenCenten / 100,
         besluitSoort: r.besluitSoort || null, land: r.land || null, afdeling: r.afdeling || null,
         eist: r.eist })),
-      /* Welke regels NIET golden omdat dit contract het veld leeg heeft. Zonder
-         deze regel lijkt "geen regel van toepassing" op "er is geen regel", en
-         dat is precies het verschil dat een landregel waardeloos maakt. */
-      nietVanToepassing: Object.values(sctx.REGELS(g.w))
-        .filter(r => r.soort === 'contract' && ((r.land && !obj.land) || (r.afdeling && !obj.afdeling)))
+      /* Alleen regels van dit domein: ontbrekende scope is iets anders dan
+         afwezig beleid. Lezen creëert geen regeladministratie. */
+      nietVanToepassing: Object.values(g.w.regels || {})
+        .filter(r => r.soort === soort && ((r.land && !obj.land) || (r.afdeling && !obj.afdeling)))
         .map(r => ({ id: r.id, land: r.land || null, afdeling: r.afdeling || null,
-          reden: 'dit contract heeft ' + (r.land && !obj.land ? 'geen land' : 'geen afdeling') + ' ingevuld' })),
+          reden: (soort === 'uitgave' ? 'deze uitgave heeft ' : 'dit ' + soort + ' heeft ') +
+            (r.land && !obj.land ? 'geen land' : 'geen afdeling') + ' ingevuld' })),
       let: s.regels.length ? null : 'Dit ' + soort + ' valt onder geen enkele regel.' });
   });
 

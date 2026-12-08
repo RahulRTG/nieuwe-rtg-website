@@ -62,7 +62,10 @@ function schrijfDuurzaam(doel, data, mode, opties) {
   // Na rename is de nieuwe inhoud mogelijk al zichtbaar: een fout hier bewijst
   // nadrukkelijk GEEN rollback naar het vorige bestand.
   try { const dfd = fs.openSync(path.dirname(doel), 'r'); try { fs.fsyncSync(dfd); } finally { fs.closeSync(dfd); } }
-  catch (e) { if (vereist) throw e; }
+  catch (e) {
+    if (vereist) throw Object.assign(new Error('Snapshot zichtbaar maar directorybevestiging ontbreekt: ' + e.message),
+      { cause: e, code: 'SNAPSHOT_ONBEVESTIGD', snapshotZichtbaar: true });
+  }
 }
 
 // Zoek de nieuwste bruikbare dagbackup (server maakt die in DATA_DIR/backups).

@@ -21,7 +21,7 @@
 </head>
 <body class="world-story" data-world="foundation" data-public-world="foundation" data-rtg-world="foundation" data-rtg-skin="heritage">
   <a class="skip-link" href="#verhaal">Ga naar de inhoud</a>
-  <div class="world-shell">
+  <div class="world-shell ds-publiek-verhaal">
     <section class="ds-reiscover" data-public-cover data-public-world="foundation" aria-labelledby="wereldtitel">
       <header class="world-header">
         <a class="brand ds-beleving-merk" href="../../../" aria-label="Rahul Travel Group, naar de startpagina"><img src="../../images/brand/owner-20261114/lips.jpg" width="96" height="64" alt="RTG"><span class="sr-only">EXPERIENCE THE ELITE CLASS</span></a>
@@ -38,66 +38,66 @@
           <div class="world-actions ds-reiscover__acties"><a class="ds-reiscover__actie" href="https://app.rahultravelgroup.com/apps/foundation/index.html">Open FoundationOS</a><a class="ds-reiscover__actie ds-reiscover__actie--secundair" href="#proberen">Probeer een moment</a></div>
         </div>
       </div>
-      <div class="ds-reiscover__beeld"><img src="../../images/worlds/owner-20261114/foundation.jpg" width="960" height="1280" alt="Samen in de avondzon, met een rood gekostumeerd figuur" fetchpriority="high"></div>
+      <a class="ds-reiscover__beeld ds-fotoactie" data-photo-action="link" href="#verhaal" aria-label="Ontdek FoundationOS"><img src="../../images/worlds/owner-20261114/foundation.jpg" width="960" height="1280" alt="Samen in de avondzon, met een rood gekostumeerd figuur" fetchpriority="high"><span class="ds-fotoactie__hint">Ontdek FoundationOS <span aria-hidden="true">↗</span></span></a>
     </section>
 
     <main id="verhaal">
       <section class="story-try" id="proberen" data-story-demo="family" aria-labelledby="probeertitel">
-        <header><p class="story-kicker">Probeer een moment</p><h2 id="probeertitel">Meer ruimte voor uw gezin.</h2><p>Verander het schoolmoment en zie hoe het aansluit op een werkdag. FoundationOS blijft altijd 100% gratis.</p></header>
+        <header><p class="ds-verhaal-label">Probeer een moment</p><h2 id="probeertitel">Meer ruimte voor uw gezin.</h2><p>Verander het schoolmoment en zie hoe het aansluit op een werkdag. FoundationOS blijft altijd 100% gratis.</p></header>
         <p data-story-fallback>Deze situatie is een demonstratie met voorbeeldgegevens. Er wordt niets uitgevoerd. <a href="../../../#moment">Verken alle situaties in de Playground.</a></p>
       </section>
 
 
-      <section class="story-section">
-        <div class="story-inner">
-          <div class="story-intro">
-            <div><p class="story-kicker">Waar het om draait</p><h2>Er komt iets in beweging wanneer mensen elkaar vinden.</h2></div>
-            <div class="story-intro-text">
+      <section class="ds-verhaal-blok">
+        <div class="ds-verhaal-binnen">
+          <div class="ds-verhaal-intro">
+            <div><p class="ds-verhaal-label">Waar het om draait</p><h2>Er komt iets in beweging wanneer mensen elkaar vinden.</h2></div>
+            <div class="ds-verhaal-tekst">
               <p>Iemand heeft een vraag. Een ander heeft tijd, kennis of een idee. In een gezin, op school of in de buurt begint vooruitgang vaak met zo'n ontmoeting.</p>
               <p>FoundationOS helpt mogelijkheden vinden en afspraken voorbereiden. Met ruimte voor ieders eigen keuzes, zonder mensen te rangschikken. Persoonlijke informatie blijft beschermd; betrokkenen bepalen zelf wat zij delen en bevestigen.</p>
             </div>
           </div>
-          <div class="outcomes">
-            <article class="outcome"><span class="outcome-number">01</span><h3>Hulp dichterbij</h3><p>Gezinnen, scholen, vrijwilligers en organisaties vinden sneller de juiste ingang en weten wat de volgende stap is.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>FoundationOS heeft aparte ingangen voor gezin, onderwijs, zorg en plaatselijke hulp. De app kan een mogelijkheid tonen, maar de betrokken persoon of organisatie beslist of hulp beschikbaar is.</p><span class="proof-source">server/foundation/gezin.js; server/foundation/onderwijs.js; server/foundation/zorg.js</span></details></article>
-            <article class="outcome"><span class="outcome-number">02</span><h3>Waardigheid voorop</h3><p>Ondersteuning begint bij de situatie en toestemming van een mens, niet bij automatische etiketten of een verborgen score.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>De toegang voor gezinnen bepaalt per rol welke gegevens zichtbaar zijn. De code bevat geen algemene score die zelfstandig hulp of rechten toekent.</p><span class="proof-source">server/foundation/gezinstoegang.js; server/middleware/foundation-veilige-uitgangen.js</span></details></article>
-            <article class="outcome"><span class="outcome-number">03</span><h3>Resultaat zichtbaar</h3><p>Projecten, middelen en afspraken kunnen aantoonbaar worden gevolgd zonder de mensen achter het doel uit het oog te verliezen.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Foundation heeft onderdelen voor kosten, projecten en voortgang. We tonen geen resultaatcijfer zonder meting en controleerbare registratie.</p><span class="proof-source">server/foundation/kosten.js; server/foundation/vooruit.js</span></details></article>
+          <div class="ds-verhaal-uitkomsten">
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">01</span><h3>Hulp dichterbij</h3><p>Gezinnen, scholen, vrijwilligers en organisaties vinden sneller de juiste ingang en weten wat de volgende stap is.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>FoundationOS heeft aparte ingangen voor gezin, onderwijs, zorg en plaatselijke hulp. De app kan een mogelijkheid tonen, maar de betrokken persoon of organisatie beslist of hulp beschikbaar is.</p><span class="ds-verhaal-bron">server/foundation/gezin.js; server/foundation/onderwijs.js; server/foundation/zorg.js</span></details></article>
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">02</span><h3>Waardigheid voorop</h3><p>Ondersteuning begint bij de situatie en toestemming van een mens, niet bij automatische etiketten of een verborgen score.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>De toegang voor gezinnen bepaalt per rol welke gegevens zichtbaar zijn. De code bevat geen algemene score die zelfstandig hulp of rechten toekent.</p><span class="ds-verhaal-bron">server/foundation/gezinstoegang.js; server/middleware/foundation-veilige-uitgangen.js</span></details></article>
+            <article class="ds-verhaal-uitkomst"><span class="ds-verhaal-nummer">03</span><h3>Resultaat zichtbaar</h3><p>Projecten, middelen en afspraken kunnen aantoonbaar worden gevolgd zonder de mensen achter het doel uit het oog te verliezen.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Foundation heeft onderdelen voor kosten, projecten en voortgang. We tonen geen resultaatcijfer zonder meting en controleerbare registratie.</p><span class="ds-verhaal-bron">server/foundation/kosten.js; server/foundation/vooruit.js</span></details></article>
           </div>
         </div>
       </section>
 
-      <section class="moment" aria-labelledby="momenttitel">
-        <div class="moment-visual" aria-hidden="true"></div>
-        <div class="moment-copy">
-          <p class="story-kicker">Rond een kind en gezin</p>
+      <section class="ds-verhaal-moment" aria-labelledby="momenttitel">
+        <a class="ds-verhaal-momentbeeld ds-fotoactie" href="#proberen" aria-label="Probeer een moment in FoundationOS" data-photo-action="link"><img src="../../images/worlds/owner-20261114/foundation.jpg" alt="" width="720" height="1280" loading="lazy"><span class="ds-fotoactie__hint">Probeer een moment <span aria-hidden="true">↗</span></span></a>
+        <div class="ds-verhaal-momenttekst">
+          <p class="ds-verhaal-label">Rond een kind en gezin</p>
           <h2 id="momenttitel">Een vraag verdient aandacht. Geen nieuwe stapel formulieren.</h2>
           <p>Wanneer thuis, school en ondersteuning elkaar nodig hebben, kan FoundationOS afspraken en informatie ordenen rond dezelfde vraag. Iedere betrokkene ziet alleen wat is toegestaan. Delen en vervolgstappen bevestigen blijven menselijke keuzes.</p>
         </div>
       </section>
 
-      <section class="capability-section" aria-labelledby="mogelijkhedentitel">
-        <div class="story-inner">
-          <div class="capability-heading">
-            <div><p class="story-kicker">Wat dit mogelijk maakt</p><h2 id="mogelijkhedentitel">Kleine stappen. Samen meer mogelijk.</h2></div>
+      <section class="ds-verhaal-mogelijkheden" aria-labelledby="mogelijkhedentitel">
+        <div class="ds-verhaal-binnen">
+          <div class="ds-verhaal-kop">
+            <div><p class="ds-verhaal-label">Wat dit mogelijk maakt</p><h2 id="mogelijkhedentitel">Kleine stappen. Samen meer mogelijk.</h2></div>
             <p>Leren, helpen, ontdekken en bijdragen. FoundationOS verbindt mogelijkheden voor gezinnen en buurten, met passende toegang voor iedere rol.</p>
           </div>
-          <div class="capability-grid">
-            <article class="capability"><h3>Gezin en leren</h3><p>Onderwijs, ontwikkeling, gezinsafspraken en passende ondersteuning in een begrijpelijk gezamenlijk overzicht.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Gezin, onderwijs en leeftijdsgroepen hebben elk hun eigen onderdeel. School en gezin krijgen alleen toegang tot de informatie die zij voor hun rol nodig hebben.</p><span class="proof-source">server/foundation/gezin.js; server/foundation/onderwijs.js; server/foundation/leeftijdsgroepen.js</span></details></article>
-            <article class="capability"><h3>Veiligheid en welzijn</h3><p>Signalen, hulpvragen en opvolging zorgvuldig organiseren met menselijke beoordeling en duidelijke bevoegdheden.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Veiligheidsmeldingen, zorg en gezinsondersteuning worden apart verwerkt. Een signaal kan worden vastgelegd en opgevolgd, maar een bevoegde persoon maakt de uiteindelijke beoordeling.</p><span class="proof-source">server/school/veiligheid-incident.js; server/foundation/zorg.js</span></details></article>
-            <article class="capability"><h3>Buurt en initiatief</h3><p>Lokale projecten, samenwerking, buurtruil en praktische hulp zichtbaar en toegankelijk maken.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>De Foundation-markt en gezinshulp kunnen aanbod en hulpvragen tonen. Een publicatie of reactie is nog geen bevestigde match, levering of professionele hulp.</p><span class="proof-source">server/foundation/markt.js; server/foundation/gezinshulp.js</span></details></article>
-            <article class="capability"><h3>Onderzoek en verantwoording</h3><p>Vrijwilligers, donateurs, klimaat, onderzoek en middelen verbinden aan doelen waarvan de voortgang controleerbaar is.</p><details class="proof-detail"><summary>Bekijk wat al is gebouwd</summary><p>Kosten, bijdragen en voortgang kunnen apart worden geregistreerd. De website trekt daar niet zelf een conclusie over maatschappelijke gevolgen uit. Onbekende resultaten blijven onbekend.</p><span class="proof-source">server/foundation/kosten.js; server/foundation/kostenpoort.js</span></details></article>
+          <div class="ds-verhaal-grid">
+            <article class="ds-verhaal-mogelijkheid"><h3>Gezin en leren</h3><p>Onderwijs, ontwikkeling, gezinsafspraken en passende ondersteuning in een begrijpelijk gezamenlijk overzicht.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Gezin, onderwijs en leeftijdsgroepen hebben elk hun eigen onderdeel. School en gezin krijgen alleen toegang tot de informatie die zij voor hun rol nodig hebben.</p><span class="ds-verhaal-bron">server/foundation/gezin.js; server/foundation/onderwijs.js; server/foundation/leeftijdsgroepen.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Veiligheid en welzijn</h3><p>Signalen, hulpvragen en opvolging zorgvuldig organiseren met menselijke beoordeling en duidelijke bevoegdheden.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Veiligheidsmeldingen, zorg en gezinsondersteuning worden apart verwerkt. Een signaal kan worden vastgelegd en opgevolgd, maar een bevoegde persoon maakt de uiteindelijke beoordeling.</p><span class="ds-verhaal-bron">server/school/veiligheid-incident.js; server/foundation/zorg.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Buurt en initiatief</h3><p>Lokale projecten, samenwerking, buurtruil en praktische hulp zichtbaar en toegankelijk maken.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>De Foundation-markt en gezinshulp kunnen aanbod en hulpvragen tonen. Een publicatie of reactie is nog geen bevestigde match, levering of professionele hulp.</p><span class="ds-verhaal-bron">server/foundation/markt.js; server/foundation/gezinshulp.js</span></details></article>
+            <article class="ds-verhaal-mogelijkheid"><h3>Onderzoek en verantwoording</h3><p>Vrijwilligers, donateurs, klimaat, onderzoek en middelen verbinden aan doelen waarvan de voortgang controleerbaar is.</p><details class="ds-verhaal-bewijs"><summary>Bekijk wat al is gebouwd</summary><p>Kosten, bijdragen en voortgang kunnen apart worden geregistreerd. De website trekt daar niet zelf een conclusie over maatschappelijke gevolgen uit. Onbekende resultaten blijven onbekend.</p><span class="ds-verhaal-bron">server/foundation/kosten.js; server/foundation/kostenpoort.js</span></details></article>
           </div>
         </div>
       </section>
 
-      <section class="principle">
-        <p class="story-kicker">Het RTG-principe</p>
+      <section class="ds-verhaal-slot">
+        <p class="ds-verhaal-label">Het RTG-principe</p>
         <h2>De mogelijkheden groeien. De keuze blijft bij mensen.</h2>
         <p>Vooral waar kwetsbaarheid, veiligheid of toegang een rol speelt, ondersteunt FoundationOS het oordeel van bevoegde mensen in plaats van dat oordeel te vervangen.</p>
-        <div class="world-actions"><a class="button button-primary" href="https://app.rahultravelgroup.com/apps/foundation/index.html">Ervaar FoundationOS</a><a class="button button-ghost" href="./livingos.html">Terug naar LivingOS</a></div>
+        <div class="world-actions"><a class="ds-reiscover__actie" href="https://app.rahultravelgroup.com/apps/foundation/index.html">Ervaar FoundationOS</a><a class="ds-reiscover__actie ds-reiscover__actie--secundair" href="./livingos.html">Terug naar LivingOS</a></div>
       </section>
     </main>
 
-    <footer class="world-footer"><p>Vier werelden. Eén RTG.</p><nav aria-label="Voetnavigatie"><a href="../../../">Startpagina</a><a href="./livingos.html">LivingOS</a><a href="./travelos.html">TravelOS</a><a href="./workos.html">WorkOS</a></nav></footer>
+    <footer class="ds-verhaal-voet"><p>Vier werelden. Eén RTG.</p><nav aria-label="Voetnavigatie"><a href="../../../">Startpagina</a><a href="./livingos.html">LivingOS</a><a href="./travelos.html">TravelOS</a><a href="./workos.html">WorkOS</a></nav></footer>
   </div>
   <!-- De 114 talen. Deze verhaalpagina's stonden vast in het Nederlands: geen
        taalrail, dus geen kiezer en geen vertaling, terwijl juist dit de eerste
@@ -118,8 +118,17 @@
   <script src="../start/experience-core.js" defer></script>
   <script src="../storyline-stage.js" defer></script>
   <script src="../storyline-world.js" defer></script>
+  <script src="../../shared/edge/taakbeeld.js" defer></script>
+  <script src="../world-demo-model.js" defer></script>
+  <script src="../world-demo.js" defer></script>
+  <script src="../world-cinematic-data.js" defer></script>
+  <script src="../world-cinematic.js" defer></script>
+  <script src="../travel-conversation.js" defer></script>
   <script src="../platform-data.js" defer></script>
 <script src="../platform-elements.js" defer></script>
+<script src="../platform-photos.js" defer></script>
+<script src="../start/experience-command.js" defer></script>
+<script src="../platform-desk.js" defer></script>
 <script src="../../shared/interface/world-desktop-copy.js" defer></script>
 <script src="../platform-detail.js" defer></script>
 <script src="../storyline-edge.js" defer></script>

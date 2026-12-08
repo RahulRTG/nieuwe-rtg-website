@@ -482,6 +482,20 @@ test('een afwijkend betaalbewijs bevestigt niets en bewaart de herstelclaim', as
   }
 });
 
+test('ketenbetaling accepteert uitsluitend expliciet succes, niet een truthy succesvlag', async () => {
+  for (const ok of [undefined, false, 1, 'true', {}, []]) {
+    const h = huis(), reis = await bevestigd(h), b = h.body(reis);
+    h.modes.push(boeking => ({ ok, boeking }));
+    assert.equal((await h.dienst.betaal(lid, 'reiziger-maan', b)).status, 503);
+    assert.equal(h.rij(reis.ref).keten.betaling.status, 'bezig');
+    assert.equal(h.rij(reis.ref).keten.gebeurtenissen.some(e => e.soort === 'betaling-bevestigd'), false);
+    assert.equal(h.boekingen.size, 1);
+    assert.equal(geslaagd(await h.dienst.betaal(lid, 'reiziger-maan', b)).betaling.status, 'betaald');
+    assert.equal(h.pogingen.length, 1);
+    assert.equal(h.rij(reis.ref).keten.gebeurtenissen.filter(e => e.soort === 'betaling-bevestigd').length, 1);
+  }
+});
+
 test('de boekingssoort is onderdeel van betaalbewijs, niet alleen bedrag en rekeningen', async () => {
   const h = huis(), reis = await bevestigd(h), b = h.body(reis);
   h.modes.push(boeking => ({ ok: true, boeking: { ...boeking, soort: 'verkeerde-handeling' } }));

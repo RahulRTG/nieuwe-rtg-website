@@ -19,13 +19,13 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5576 |
-| servermodules (`server/**/*.js`) | 4703 |
-| routebestanden (`server/routes/**`) | 681 |
+| servermodules (`server/**/*.js`) | 4704 |
+| routebestanden (`server/routes/**`) | 682 |
 | kernmodules (`server/kern/**`) | 2944 |
 | schermen (`public/**/*.html`) | 328 |
-| gedeelde browsermodules (`public/shared/*.js`) | 470 |
-| toetsbestanden (`test/*.test.js`) | 2785 |
-| schermtoetsen (`test/*.e2e.js`) | 449 |
+| gedeelde browsermodules (`public/shared/*.js`) | 476 |
+| toetsbestanden (`test/*.test.js`) | 2793 |
+| schermtoetsen (`test/*.e2e.js`) | 454 |
 
 ## 2. De weg van een verzoek
 
@@ -123,7 +123,7 @@ zie §5 -- er zijn nog 260 kern-namen die meer dan één domein aanraakt.
 | `supplier` | 647 | 144 | 5 | 351 |
 | `office` | 100 | 22 | 3 | 95 |
 | `staff` | 27 | 10 | 0 | 44 |
-| `social` | 79 | 11 | 30 | 74 |
+| `social` | 79 | 12 | 30 | 74 |
 | `techniek` | 80 | 20 | 1 | 66 |
 | `zakelijk` | 13 | 2 | 0 | 0 |
 | `wereld` | 15 | 3 | 0 | 0 |

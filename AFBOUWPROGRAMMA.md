@@ -21,6 +21,14 @@ uitgegeven. De eerdere vijf punten waren nog niet toegewezen. Dit is geen
 integrale kwalificatie: remote CI, main-integratie en de overige releasepoorten
 blijven afzonderlijk te bewijzen. Geen merge of productie-uitrol.
 
+Afsluiting: opnieuw 68/68 abonnementsproeven en 65/65 gerichte register- en
+grensproeven groen (vier grensproeven overlappen). Statische controle, norm en
+deltapoort vanaf `c55ef7685` slagen. De mutatiemotor is daadwerkelijk opnieuw
+gedraaid op broncommit `797490c26`, niet alleen uit zijn cache overgenomen.
+De vervalcontrole telt nu **20** open afspraken in plaats van 21; die poort
+blijft terecht rood. De remote CI op `c55ef7685` is eveneens nog rood op
+toetsscherf 3 en de statische/PostgreSQL-job. Dit is geen vrijgave van main.
+
 ## Geldvoorstellen en gezinsgezag — 8 december 2026
 
 Vanaf `9758ec074`: horeca-schuiven rekent eerst in schuifvoorstel.js, zonder

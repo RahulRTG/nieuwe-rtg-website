@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T11:25:09.600Z",
-    "commit": "d88ff3f04",
+    "op": "2026-12-08T12:29:22.307Z",
+    "commit": "6e1b1c623",
     "boomVuil": false,
     "boomAnders": 2,
     "instrument": "scripts/mutatie.js",
@@ -6148,6 +6148,28 @@
       "operator": "liegpoort /api/",
       "gezakt": 6,
       "scherp": "gezakt"
+    },
+    "foundation-dossier-schermen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 11,
+      "scherp": "gezakt"
+    },
+    "foundation-dossier.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "foundation-dossier.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/foundation/buddy/dossier.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "foundation-entry-lifecycle.e2e.js": {
       "soort": "gericht",

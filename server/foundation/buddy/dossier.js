@@ -9,7 +9,7 @@ function dossier(body) {
   if (!body || Object.keys(body).some(k => !keys.includes(k)) || body.opdracht !== 'gespreksdossier' ||
       !AI_KINDS.includes(body.kind) || !lijst(body.waarnemingen, 1) || !lijst(body.vragen, 0) ||
       !(body.eigenStap === '' || regel(body.eigenStap))) {
-    return { error: 'Gebruik uitsluitend de dossieropdracht: 1–10 eigen waarnemingen, 0–10 vragen en een optionele eigen stap; maximaal 300 tekens per regel. Geen vrije coachvraag of extra velden.' };
+    return { error: 'Gebruik uitsluitend de dossieropdracht: 1 tot 10 eigen waarnemingen, 0 tot 10 vragen en een optionele eigen stap; maximaal 300 tekens per regel. Geen vrije coachvraag of extra velden.' };
   }
   const waarnemingen = body.waarnemingen.map(s => s.trim()), vragen = body.vragen.map(s => s.trim());
   const eigenStap = body.eigenStap.trim();

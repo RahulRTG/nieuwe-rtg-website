@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T12:42:06.736Z",
-    "commit": "2260c077e",
+    "op": "2026-12-08T15:44:56.088Z",
+    "commit": "9bf02db3f",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -2513,12 +2513,19 @@
       "geprobeerd": 1
     },
     "betaalwaarheid.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/betaalwaarheid/index.js",
-      "operator": "!==->===#0",
-      "gezakt": 6,
-      "geprobeerd": 4
+      "module": "server/kern/betaalwaarheid/terug.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/build-evidence/mutaties/betaalwaarheid.test.js.evidence.json",
+        "sha256": "44cb890feec98aadfd6220198ab40f5a7572cc393c99b80b38faf2fc96997de7",
+        "commit": "9bf02db3f09e1217c0ee407999fd64173fc1c793",
+        "sourceSha256": "c27330f59fea724a54d8422d86e361e31d70a5c38ee42ef23ab22ff2f62cd32c",
+        "testSha256": "0728eb62fd405f6222cd483b89f2be4565416e2c90b5a41a6ea8460e543c8922"
+      }
     },
     "betaalwebhook-fouten.test.js": {
       "soort": "puur",
@@ -10124,11 +10131,19 @@
       "geprobeerd": 1
     },
     "kycspoor.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 3,
-      "scherp": "gezakt"
+      "module": "server/routes/office/verificaties.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/build-evidence/mutaties/kycspoor.test.js.evidence.json",
+        "sha256": "98d7d104d54f42c37f53ce335c76b48bb27139a23549da14dafb587af4a38b8d",
+        "commit": "9bf02db3f09e1217c0ee407999fd64173fc1c793",
+        "sourceSha256": "7d2254f4d11470b2e761771de61f3a659cbfc06fe7f847ad7cf30f824129f155",
+        "testSha256": "47be8bd2f07c31cfe73b763667d8ecb966d97a8534abd31266d9622fbed7ffae"
+      }
     },
     "kycspoorvast.test.js": {
       "soort": "server",
@@ -14959,12 +14974,19 @@
       "scherp": "gezakt"
     },
     "payverzoeken-takken.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/lib/idem.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
+      "module": "server/kern/pay/verzoeken.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/build-evidence/mutaties/payverzoeken-takken.test.js.evidence.json",
+        "sha256": "93485f1df0a90743ba28c08093d722658eeecf1c0f0a741e9e811479fdf4e999",
+        "commit": "9bf02db3f09e1217c0ee407999fd64173fc1c793",
+        "sourceSha256": "70ce1d087e1fccb6c00ef65fc22e398004be73208a5446b50b9ce7ce7a5af4c7",
+        "testSha256": "fc9a7e0e17b25e7061336a3dd056d6141735b7d4e86e5a059989e6ab9c72e5ba"
+      }
     },
     "payvooraf.test.js": {
       "soort": "server",
@@ -18613,6 +18635,21 @@
       "operator": "===->!==#0",
       "gezakt": 5,
       "geprobeerd": 1
+    },
+    "schermbronnen.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/schermbronnen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/build-evidence/mutaties/schermbronnen.test.js.evidence.json",
+        "sha256": "71f6a355a7e05d8bda11f15bba59e366ed082634155e31b3c38ac82e0a32a678",
+        "commit": "9bf02db3f09e1217c0ee407999fd64173fc1c793",
+        "sourceSha256": "0de0465b9e1d6b1854c2f0937c5177c71f9d1b3b96fb821d3f2637a7e5073203",
+        "testSha256": "9700265d727a83cad6609ab39aac91c8326707c0fdcaf3200a3f1b6b81f4234d"
+      }
     },
     "schermcontext.e2e.js": {
       "soort": "server",
@@ -22460,6 +22497,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "verificatie-transactie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/accounts/dossier.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/build-evidence/mutaties/verificatie-transactie.test.js.evidence.json",
+        "sha256": "4c1217bd39e663aa1521d9693c31381f1a92b940741230f9e2d7b4e0a34da36d",
+        "commit": "9bf02db3f09e1217c0ee407999fd64173fc1c793",
+        "sourceSha256": "c5114fe640f97a226f6457d8efb404cc957c360caf0c5106b46c85c91b007668",
+        "testSha256": "4e7c3da2024f3b0397b1c146acec22c2b56b8b5d525e459d0097fa35904edb54"
+      }
     },
     "verificatie.e2e.js": {
       "soort": "server",

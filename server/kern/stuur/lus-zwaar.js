@@ -50,7 +50,7 @@ async function zwaar({ anthropic, parseSubs, loop, opStap, systeem, vraag, metCo
   } catch (e) { subs = []; }
   if (!subs.length) subs = [vraag]; // geen nette splitsing? dan als één klus
 
-  let tel = 0; const deel = [];
+  let tel = 0, onvolledig = false; const deel = [];
   const perSub = Math.max(4, Math.floor(totaal / subs.length));
   for (let i = 0; i < subs.length && tel < totaal; i++) {
     const label = subs[i];
@@ -60,14 +60,24 @@ async function zwaar({ anthropic, parseSubs, loop, opStap, systeem, vraag, metCo
       '\nStop zodra deze deeltaak klaar is en meld kort het resultaat.' }];
     const r = await loop(seed, Math.min(perSub, totaal - tel), tel, totaal, label, label);
     tel = r.tel;
-    deel.push('- ' + label + ': ' + (r.tekst || 'gedaan'));
+    const tekst = String(r.tekst || '').trim();
+    const heeftEindantwoord = r.klaar === true && tekst.length > 0;
+    if (!heeftEindantwoord) onvolledig = true;
+    deel.push('- ' + label + ': ' + (heeftEindantwoord ? tekst
+      : r.klaar === true ? 'Geen eindantwoord ontvangen; afronding is niet bevestigd.'
+        : 'Niet afgerond: het stappenbudget is bereikt.'));
+  }
+  for (let i = deel.length; i < subs.length; i++) {
+    onvolledig = true;
+    deel.push('- ' + subs[i] + ': Niet gestart: het stappenbudget is bereikt.');
   }
 
-  /* De synthese. Mislukt hij, dan gaan de DEELRESULTATEN terug en niet een
-     lege zin: de deeltaken zijn echt gedraaid en wat er gebeurd is, hoort de
-     gebruiker te horen ook als het samenvatten niet lukte. */
+  /* Ontbrekende of onafgemaakte deeluitkomsten blijven letterlijk zichtbaar;
+     een synthese mag die niet alsnog als voltooid voorstellen. Het actiebewijs
+     blijft apart: ook een eindantwoord is geen bewijs dat een handeling slaagde.
+     Mislukt de synthese van volledige antwoorden, dan blijven die behouden. */
   let eind = deel.join('\n');
-  try {
+  if (!onvolledig) try {
     const synth = await anthropic.messages.create({
       /* Leeg is hier niet "geen regels" maar de gedeelde basis: een synthese
          zonder doctrine schrijft vrije tekst aan een lid zonder de merkregel. */
@@ -78,7 +88,8 @@ async function zwaar({ anthropic, parseSubs, loop, opStap, systeem, vraag, metCo
     const st = synth.content.filter(c => c.type === 'text').map(c => c.text).join('').trim();
     if (st) eind = st;
   } catch (e) {}
-  try { opStap({ stap: totaal, totaal, bericht: 'Klaar', klaar: true }); } catch (e) {}
+  // `klaar` sluit de voortgangsstroom, niet het doel van de gebruiker.
+  try { opStap({ stap: tel, totaal, bericht: onvolledig ? 'Niet alles afgerond' : 'Ronde beëindigd', klaar: true }); } catch (e) {}
   return { tekst: require('./taakbeeld').eindtekst(eind, acties), acties, zwaar: true, stappen: tel, deeltaken: subs };
 }
 

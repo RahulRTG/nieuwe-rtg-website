@@ -48,7 +48,7 @@
       let sosBlok = '';
       if (nood) sosBlok = dt.sos.map(s => {
         const teksten = (s.teksten || []).map(t =>
-          '<div class="sub" style="margin-top:0.35rem;"><b>'+escHtml(t.door)+'</b>: '+escHtml(t.tekst)+' <span class="geraden">('+T('bo.onthandmatig','handmatig getypt')+')</span></div>').join('');
+          '<div class="sub"><b>'+escHtml(t.door)+'</b>: '+escHtml(t.tekst)+' <span class="geraden">('+T('bo.onthandmatig','handmatig getypt')+')</span></div>').join('');
         return '<div class="s-1d6sgl7">'+
           '<b class="s-1l3c0pq">'+escHtml(s.door)+'</b> · '+escHtml(s.bericht)+teksten+
           '<div class="s-15zpg3n">'+

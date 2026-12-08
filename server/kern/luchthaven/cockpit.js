@@ -49,7 +49,7 @@ module.exports = (ctx) => {
       if (v && actief(v) && ['inchecken', 'boarding'].includes(v.status) && !vipRond(vip))
         signalen.push({ soort: 'vip', vlucht: v.nummer, tekst: v.nummer + ': het vip-protocol (' + vip.soort + ', ' + vip.suite + ') is nog niet rond.' });
     }
-    return { ok: true,
+    return { ok: true, datum: d,
       vluchtenVandaag: vandaagV.length,
       vertrokken: vandaagV.filter(v => v.status === 'vertrokken').length,
       geland: vandaagV.filter(v => ['geland', 'bagage-op-band', 'afgerond'].includes(v.status)).length,
@@ -64,8 +64,21 @@ module.exports = (ctx) => {
       gates: GATES, stands: STANDS, helipads: HELIPADS, banen: BANEN,
       categorieen: CATEGORIEEN, draaiTaken: DRAAI_TAKEN, vipProtocol: VIP_PROTOCOL, vipSoorten: VIP_SOORTEN };
   }
-  async function luchtAI(vraag) {
+  async function luchtAI(vraag, opdracht) {
+    if (opdracht !== undefined && (opdracht !== 'cockpitoverzicht' || (vraag !== undefined && vraag !== '')))
+      return { status: 422, error: 'Kies cockpitoverzicht zonder vrije vraag. Het overzicht geeft geen operationeel advies.' };
     const c = cockpit();
+    if (opdracht === 'cockpitoverzicht') {
+      const tellingen = Object.fromEntries(['vluchtenVandaag', 'vertrokken', 'geland', 'vertraagd', 'ingecheckt',
+        'koffersInSysteem', 'koffersVermist', 'chartersWachtend', 'vipsActief', 'loungeGasten', 'dichteFilters'].map(k => [k, c[k]]));
+      return { ok: true, ai: false, handmatig: false, modus: 'regels', bron: 'luchthaven-cockpitregistraties-v1',
+        opdracht, werkkaart: null, datum: c.datum, tellingen,
+        antwoord: 'Automatisch registratieoverzicht: ' + tellingen.vluchtenVandaag + ' vluchten op registratiedatum ' + c.datum + ', waarvan ' +
+          tellingen.vertrokken + ' met status vertrokken, ' + tellingen.geland + ' geland en ' + tellingen.vertraagd + ' met een vertragingsregistratie. ' +
+          tellingen.koffersInSysteem + ' koffers niet als opgehaald geregistreerd, waarvan ' + tellingen.koffersVermist + ' als vermist. ' +
+          tellingen.chartersWachtend + ' charteraanvragen wachten op een besluit. Alleen de vluchttellingen zijn per brondag; overige tellingen volgen de actuele registraties. ' +
+          'Oefengegevens van de eigen RTG-luchthaven, geen externe luchtvaartbron. Een status bewijst geen veiligheid of inzetbaarheid. Geen vluchtprioriteit, klaring of reizigersbeoordeling; een bevoegde medewerker beslist. Er is niets gewijzigd.' };
+    }
     const beeld = c.vluchtenVandaag + ' vluchten vandaag (' + c.vertrokken + ' vertrokken, ' + c.geland + ' geland, ' + c.vertraagd + ' vertraagd), ' +
       c.ingecheckt + ' passagiers ingecheckt, ' + c.koffersInSysteem + ' koffers in het systeem (' + c.koffersVermist + ' vermist), ' +
       c.dichteFilters + ' security-filter(s) dicht. Signalen: ' +

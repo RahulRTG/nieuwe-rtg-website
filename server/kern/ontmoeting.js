@@ -135,7 +135,10 @@ function maakOntmoeting({ db, save, crypto, accounts, leeftijdVan, notify, sseTo
   return {
     ontmoetZet: zet, ontmoetPos: pos,
     ontmoetKies: kies, ontmoetTeken: teken, ontmoetHier: dateHier, ontmoetStop: stop,
-    ontmoetSos: sos, ontmoetNoodtekst: noodTekstNaarKantoor, ontmoetSosAf: sosAf, ontmoetSignaalKantoor: signaalNaarKantoor,
+    // De ledenkant van een SOS heeft een eigen interface: melden en daarna
+    // tekst toevoegen. Afhandelen blijft uitsluitend bij de kantoorkant.
+    ontmoetNood: { meld: sos, tekst: noodTekstNaarKantoor },
+    ontmoetSosAf: sosAf, ontmoetSignaalKantoor: signaalNaarKantoor,
     ontmoetSignaalLid: signaalNaarLid, ontmoetMijnState: mijnState, ontmoetKantoorState: kantoorState,
     ontmoetVergeetOudePosities: vergeetOudePosities,
     ontmoetVergeetSosPosities: deelDate.vergeetSosPosities,

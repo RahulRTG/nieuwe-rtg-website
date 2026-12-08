@@ -115,11 +115,11 @@
     if (g.handmatig && g.werkkaart) {
       const kaart = g.werkkaart;
       const velden = (kaart.velden || []).map(v => '<li><b>' + escT(v.label) + '</b>' + (v.verplicht ? ' · nodig' : '') +
-        (v.uitleg ? '<br><span style="color:var(--soft);">' + escT(v.uitleg) + '</span>' : '') + '</li>').join('');
+        (v.uitleg ? '<br><span>' + escT(v.uitleg) + '</span>' : '') + '</li>').join('');
       const volgende = (kaart.volgende || []).map(v => escT(v.label)).join(' · ');
       $('#kletsBody').innerHTML = '<div class="klets-draad"><div class="dm-m mine"><b>AI-vrije werkkaart · handmatig</b><br>' +
         escT(kaart.beperking || 'Er is geen gesprek aangemaakt.') + (velden ? '<ul>' + velden + '</ul>' : '') +
-        (volgende ? '<span style="color:var(--soft);">Volgende stap: ' + volgende + '</span>' : '') + '</div></div>' +
+        (volgende ? '<span>Volgende stap: ' + volgende + '</span>' : '') + '</div></div>' +
         '<p class="s-1bpjqct">Herkomst: handmatige kaart · niets gedeeld of bewaard.</p><button class="knop h-mt70" id="kletsTerug">Terug</button>';
       const terug = $('#kletsTerug');
       if (terug) terug.addEventListener('click', async () => kletsTekenLeeg(await kletsLaad()));

@@ -24,8 +24,8 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | kernmodules (`server/kern/**`) | 2963 |
 | schermen (`public/**/*.html`) | 328 |
 | gedeelde browsermodules (`public/shared/*.js`) | 470 |
-| toetsbestanden (`test/*.test.js`) | 2804 |
-| schermtoetsen (`test/*.e2e.js`) | 459 |
+| toetsbestanden (`test/*.test.js`) | 2805 |
+| schermtoetsen (`test/*.e2e.js`) | 460 |
 
 ## 2. De weg van een verzoek
 
@@ -119,7 +119,7 @@ zie §5 -- er zijn nog 260 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 55 |
-| `member` | 778 | 80 | 15 | 457 |
+| `member` | 778 | 80 | 15 | 456 |
 | `supplier` | 647 | 144 | 5 | 351 |
 | `office` | 100 | 22 | 3 | 95 |
 | `staff` | 27 | 10 | 0 | 44 |
@@ -144,9 +144,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1696 |
+| kern-namen die routes aanraken | 1695 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 260 |
-| daarvan door precies één domein | 1436 |
+| daarvan door precies één domein | 1435 |
 | breedste enkele routebestand | 71 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -175,11 +175,11 @@ overheid(5) sseToCustomer(5)
 |---|---|
 | 71 | `server/routes/member/rechterhand.js` |
 | 45 | `server/routes/auth/account.js` |
-| 42 | `server/routes/member/voertuigen.js` |
-| 41 | `server/routes/member/voertuigen/charter.js` |
-| 40 | `server/routes/member/voertuigen/ontmoeten.js` |
-| 40 | `server/routes/member/voertuigen/verkoop.js` |
+| 41 | `server/routes/member/voertuigen.js` |
+| 40 | `server/routes/member/voertuigen/charter.js` |
 | 40 | `server/routes/staff.js` |
+| 39 | `server/routes/member/voertuigen/ontmoeten.js` |
+| 39 | `server/routes/member/voertuigen/verkoop.js` |
 | 35 | `server/routes/auth/herstel.js` |
 | 35 | `server/routes/auth.js` |
 | 35 | `server/routes/member/handel/uitjes.js` |

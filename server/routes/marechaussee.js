@@ -18,7 +18,7 @@ module.exports = (kern) => {
   app.post('/api/kmar/incident', supplierAuth, poort, (req, res) => stuur(res, kmar.incident(wie(req), req.body || {})));
   app.post('/api/kmar/incident/sluit', supplierAuth, poort, (req, res) => stuur(res, kmar.incidentSluit(wie(req), String(req.body.id || ''), req.body.afloop)));
   app.post('/api/kmar/ai', supplierAuth, poort, async (req, res) => {
-    try { res.json(await kmar.kmarAI(String(req.body.vraag || ''))); }
+    try { stuur(res, await kmar.kmarAI(req.body.vraag, req.body.opdracht)); }
     catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 };

@@ -54,7 +54,7 @@
   function aiBlok(hint) { return R.vraagBlok(hint, 'Werkkaart voor de brigade: zonder model ziet u bronregels; bevoegde medewerkers beslissen zelf. Bij direct gevaar: eerst 112.'); }
   function koppelBasis() {
     $('#terug').addEventListener('click', kiesScherm);
-    R.koppelVraag(api, '/api/kmar/ai');
+    R.koppelVraag(api, '/api/kmar/ai', function () { return W.token; });
   }
 
   /* ---- de grensbalie ---- */

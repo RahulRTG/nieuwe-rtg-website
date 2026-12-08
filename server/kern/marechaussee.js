@@ -141,7 +141,7 @@ function maakMarechaussee({ db, save, crypto, anthropic }) {
     }
     const laatste = {};
     for (const z of ZONES) { const p = K().patrouilles.find(x => x.zone === z); laatste[z] = p ? p.at : null; }
-    return { ok: true,
+    return { ok: true, datum: d,
       vluchtenVandaag: vluchtenVandaag.length,
       controlesVandaag: K().controles.filter(c => c.at.slice(0, 10) === d).length,
       inOnderzoek: K().controles.filter(c => c.besluit === 'nader-onderzoek').length,

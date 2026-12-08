@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = 'c37785fa';
+var RTG_BOUW = '17b80670';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -2400,11 +2400,11 @@ var RTG_BOUW = 'c37785fa';
     if (g.handmatig && g.werkkaart) {
       const kaart = g.werkkaart;
       const velden = (kaart.velden || []).map(v => '<li><b>' + escT(v.label) + '</b>' + (v.verplicht ? ' · nodig' : '') +
-        (v.uitleg ? '<br><span style="color:var(--soft);">' + escT(v.uitleg) + '</span>' : '') + '</li>').join('');
+        (v.uitleg ? '<br><span>' + escT(v.uitleg) + '</span>' : '') + '</li>').join('');
       const volgende = (kaart.volgende || []).map(v => escT(v.label)).join(' · ');
       $('#kletsBody').innerHTML = '<div class="klets-draad"><div class="dm-m mine"><b>AI-vrije werkkaart · handmatig</b><br>' +
         escT(kaart.beperking || 'Er is geen gesprek aangemaakt.') + (velden ? '<ul>' + velden + '</ul>' : '') +
-        (volgende ? '<span style="color:var(--soft);">Volgende stap: ' + volgende + '</span>' : '') + '</div></div>' +
+        (volgende ? '<span>Volgende stap: ' + volgende + '</span>' : '') + '</div></div>' +
         '<p class="s-1bpjqct">Herkomst: handmatige kaart · niets gedeeld of bewaard.</p><button class="knop h-mt70" id="kletsTerug">Terug</button>';
       const terug = $('#kletsTerug');
       if (terug) terug.addEventListener('click', async () => kletsTekenLeeg(await kletsLaad()));
@@ -10096,13 +10096,13 @@ var RTG_BOUW = 'c37785fa';
           '<b class="s-2tvgiv">' +RTGGlyf.tekst(d.icon)+ ' ' + escT(d.activiteitLabel) + ' ' + T('ont.met','met') + ' ' + metNaam + '</b>' +
           '<div class="s-78xvax">' + T('ont.kijktmee','RTG-kantoor kijkt live mee voor jullie veiligheid, tot jullie afronden.') + '</div>' +
           (nood ? '<div class="s-qny34e">' + T('ont.noodloopt','Noodsignaal actief. RTG-kantoor is gewaarschuwd.') + '</div>' +
-            '<form class="js-ontnoodtekst" data-d="' + d.id + '" style="margin:0.55rem 0;">' +
-              '<label style="display:block;font-size:0.76rem;font-weight:600;margin-bottom:0.25rem;" for="ontNoodTekst-' + d.id + '">' + T('ont.noodtekstlabel','Typ een bericht aan RTG-kantoor') + '</label>' +
-              '<div style="display:flex;gap:0.4rem;">' +
-                '<input id="ontNoodTekst-' + d.id + '" class="js-ontnoodtekstveld" maxlength="400" required autocomplete="off" style="flex:1;min-width:0;padding:0.55rem;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;" placeholder="' + escT(T('ont.noodteksthint','Bijvoorbeeld: ik kan niet praten')) + '">' +
-                '<button class="js-ontnoodtekstknop" type="submit" style="background:var(--gold);color:#000;border:0;padding:0.55rem 0.7rem;font:inherit;font-weight:600;cursor:pointer;">' + T('ont.noodtekststuur','Verstuur tekst') + '</button>' +
+            '<form class="js-ontnoodtekst field h-mt60" data-d="' + d.id + '">' +
+              '<label for="ontNoodTekst-' + d.id + '">' + T('ont.noodtekstlabel','Typ een bericht aan RTG-kantoor') + '</label>' +
+              '<div>' +
+                '<input id="ontNoodTekst-' + d.id + '" class="js-ontnoodtekstveld" maxlength="400" required autocomplete="off" placeholder="' + escT(T('ont.noodteksthint','Bijvoorbeeld: ik kan niet praten')) + '">' +
+                '<button class="js-ontnoodtekstknop knop h-mt60" type="submit">' + T('ont.noodtekststuur','Verstuur tekst') + '</button>' +
               '</div>' +
-              '<div style="font-size:0.68rem;color:var(--muted);margin-top:0.25rem;">' + T('ont.noodteksttoelichting','Dit bericht gaat rechtstreeks naar RTG-kantoor; het vervangt geen gesprek met 112.') + '</div>' +
+              '<p class="sub">' + T('ont.noodteksttoelichting','Dit bericht gaat rechtstreeks naar RTG-kantoor; het vervangt geen gesprek met 112.') + '</p>' +
             '</form>' : '') +
           '<div style="display:flex;gap:0.5rem;">' +
           '<button class="js-osos" data-d="' + d.id + '" style="flex:1;background:#c62828;color:#fff;border:none;border-radius:0;padding:0.6rem;font-weight:700;font-family:inherit;cursor:pointer;">' + T('ont.sos','SOS') + '</button>' +

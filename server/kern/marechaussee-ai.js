@@ -5,8 +5,22 @@
 
 const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
 
-module.exports = ({ anthropic, schoon, cockpit }) => async function kmarAI(vraag) {
+module.exports = ({ anthropic, schoon, cockpit }) => async function kmarAI(vraag, opdracht) {
+  if (opdracht !== undefined && (opdracht !== 'cockpitoverzicht' || (vraag !== undefined && vraag !== '')))
+    return { status: 422, error: 'Kies cockpitoverzicht zonder vrije vraag. Het overzicht beoordeelt geen reiziger of incident.' };
   const c = cockpit();
+  if (opdracht === 'cockpitoverzicht') {
+    const tellingen = Object.fromEntries(['vluchtenVandaag', 'controlesVandaag', 'inOnderzoek', 'incidentenOpen', 'patrouillesVandaag'].map(k => [k, c[k]]));
+    if (Object.values(tellingen).some(n => !Number.isSafeInteger(n) || n < 0))
+      return { status: 422, error: 'De brigadecockpit bevat ongeldige tellingen. Controleer de bronregistratie.' };
+    return { ok: true, ai: false, handmatig: false, modus: 'regels', bron: 'brigade-cockpitregistraties-v1',
+      opdracht, werkkaart: null, datum: c.datum, tellingen,
+      antwoord: 'Automatisch registratieoverzicht: ' + tellingen.vluchtenVandaag + ' geregistreerde vertrekkers op registratiedatum ' + c.datum + ', ' +
+        tellingen.controlesVandaag + ' controles en ' + tellingen.patrouillesVandaag + ' patrouilleregistraties op die dag. ' +
+        tellingen.inOnderzoek + ' controles met status nader onderzoek en ' + tellingen.incidentenOpen + ' niet gesloten incidenten over alle bewaarde registraties. ' +
+        'Deze aantallen zijn geen risicoprofiel, oordeel over een reiziger of advies voor inzet. Oefengegevens van de RTG-brigade; geen garantie over echte grenscontroles. ' +
+        'Er is niets gewijzigd. Bevoegde medewerkers beoordelen en beslissen; bij direct gevaar gelden 112 en het eigen protocol.' };
+  }
   const beeld = c.vluchtenVandaag + ' vertrekkers vandaag, ' + c.controlesVandaag + ' grenscontroles gedaan (' + c.inOnderzoek + ' in nader onderzoek), ' +
     c.incidentenOpen + ' incidenten open, ' + c.patrouillesVandaag + ' patrouilles gelopen. Signalen: ' +
     (c.signalen.length ? c.signalen.slice(0, 5).map(s => s.tekst).join(' | ') : 'geen') + '.';

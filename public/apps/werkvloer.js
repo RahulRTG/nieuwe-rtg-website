@@ -155,25 +155,8 @@
     return W;
   }
 
-  /* Antwoorden tonen altijd hun bron; schakelen blijft mensenwerk. */
-  function vraagBlok(hint, uitleg) {
-    return '<section class="ds-kaart"><div class="ds-kaart__inhoud"><div class="ds-vraagrij">' +
-      '<input class="ds-invoer" id="aiV" aria-label="' + esc(hint) + '" placeholder="' + esc(hint) + '">' +
-      '<button class="ds-knop ds-knop--stil ds-knop--klein" id="aiK" type="button">Vraag</button></div>' +
-      '<p class="ds-meta" id="aiA" aria-live="polite">' + esc(uitleg) + '</p></div></section>';
-  }
-  function koppelVraag(api, pad) {
-    $('#aiK').addEventListener('click', function () {
-      var v = $('#aiV').value.trim(); if (!v) return;
-      $('#aiA').textContent = 'Een ogenblik…';
-      api(pad, { vraag: v }).then(function (r) { $('#aiA').textContent = (r.ai === false ? 'AI-vrije werkkaart · bron: ' + (r.bron || 'lokale regels') + '. ' : '') + (r.antwoord || 'Open de handmatige werkkaart.'); $('#aiV').value = ''; })
-        .catch(function (e) { $('#aiA').textContent = e.message; });
-    });
-    $('#aiV').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#aiK').click(); });
-  }
-
   w.RTGWerk = { $: $, esc: esc, maak: maak, leeg: leeg, zeg: zeg, eur: eur, tijd: tijd, schermtype: schermtype,
     item: item, leegRegel: leegRegel, knop: knop, cijfer: cijfer, cockpit: cockpit, opsNav: opsNav, deur: deur, dienst: dienst,
-    vraagBlok: vraagBlok, koppelVraag: koppelVraag, ingebed: ingebed };
+    ingebed: ingebed };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', opsNav); else opsNav();
 }(window, document));

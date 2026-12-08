@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 533 delen, 1 zonder onderwerp.**
+**75 bundels, 534 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -191,12 +191,13 @@ omlaag.
 
 ## `apps/defensie.js`
 
-`public/apps/defensie/` -- 2 delen, 175 regels in de delen, waarvan 1 zonder onderwerp
+`public/apps/defensie/` -- 3 delen, 176 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `defensie-01.js` | RTG Defensie: het commando- en logistiekscherm |
-| `defensie-02.js` | -- |
+| `defensie-01a.js` | De stafvraag: vrije invoer naar de bestaande assistent, los van bordmutaties |
+| `defensie-02.js` | Het stafbord: geregistreerde standen tonen en menselijke invoer verwerken |
 
 ## `apps/foundation/gezin-rt.js`
 

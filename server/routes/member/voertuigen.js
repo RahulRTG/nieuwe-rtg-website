@@ -6,7 +6,7 @@ module.exports = (kern) => {
     express, findSupplier, geborenVan, leeftijdVan, liveCodename,
     notifySupplier, save, schoon, sseToOffice, sseToSupplier,
     salonZichtbaar, ontmoetZet, ontmoetPos, ontmoetKies, ontmoetTeken,
-    ontmoetHier, ontmoetStop, ontmoetSos, ontmoetNoodtekst, ontmoetSignaalKantoor, ontmoetMijnState,
+    ontmoetHier, ontmoetStop, ontmoetNood, ontmoetSignaalKantoor, ontmoetMijnState,
     avShowroom, avAanbevolen, avProefrit, avKoop, avInruil,
     avTeken, avMijnDeals, zorgVoor, zorgMee, zorgContact, media,
     boekingMetRef, boekingenVanZaak, boekingenVoegToe } = kern;
@@ -24,7 +24,7 @@ module.exports = (kern) => {
     express, findSupplier, geborenVan, leeftijdVan, liveCodename,
     notifySupplier, save, schoon, sseToOffice, sseToSupplier,
     salonZichtbaar, ontmoetZet, ontmoetPos, ontmoetKies, ontmoetTeken,
-    ontmoetHier, ontmoetStop, ontmoetSos, ontmoetNoodtekst, ontmoetSignaalKantoor, ontmoetMijnState,
+    ontmoetHier, ontmoetStop, ontmoetNood, ontmoetSignaalKantoor, ontmoetMijnState,
     avShowroom, avAanbevolen, avProefrit, avKoop, avInruil,
     avTeken, avMijnDeals, zorgVoor, zorgMee, zorgContact, media, overheid: kern.overheid,
     boekingMetRef, boekingenVanZaak, boekingenVoegToe, openLijn,

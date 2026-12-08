@@ -56,6 +56,21 @@ beoordeling en besluiten blijven afzonderlijk bij een bevoegde mens. Deze grens
 is geen bewijs dat alle betreffende functies al zijn omgebouwd; handmatige
 werkkaarten tellen niet als automatische uitvoering.
 
+### Luchthaven en brigade: administratieve cockpitregistraties
+
+De opdracht `cockpitoverzicht` leest vaste tellingen uit de bestaande
+luchthaven- of brigadecockpit, ook met AI aan zonder model. De antwoordtekst
+onderscheidt de registratiedatum van tellingen over alle bewaarde registraties.
+Het zijn oefengegevens, geen externe luchtvaartbron of bewijs van echte
+grenscontroles. Geen passagiersgegevens, risicoprofielen, vluchtprioriteit,
+klaring of inzetadvies. Bestaande personeels- en organisatiepoorten blijven
+gelden. De knop staat op de zeven luchthavenwerkplekken en drie brigadeposten;
+dat zijn tien schermkeuzes, geen bewijs voor tien verschillende personeelsrollen.
+De gezamenlijke antwoordbediening woont in `werkvloer-hulp.js`, na
+`werkvloer.js` geladen door beide schermen. Een nieuwere aanvraag, schermwissel
+of andere sessie voorkomt dat een oud antwoord alsnog wordt getoond. Nieuwere
+eigen vraagtekst wordt niet door een oud antwoord gewist.
+
 ### Rechtbank: rolcontrole zonder juridisch oordeel
 
 De opdracht `rolcontrole` vereist een expliciete geldige kalenderdatum en

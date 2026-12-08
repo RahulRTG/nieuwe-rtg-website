@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:salon', naar: 'domein:media-invoer', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'De Salon importeert aangeleverde SRT/VTT-tijdregels via de gedeelde pure media-invoerparser; uploadbezit, bewaartermijn en ondertitelversie blijven bij de Salon. Dit voorkomt een tweede parser en geeft geen toegang tot bestanden of modellen.' },
   { van: 'domein:personalos', naar: 'domein:toegankelijk', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'PersonalOS projecteert het bestaande toegankelijkheidsprofiel in de persoonlijke compositie; kern/toegankelijk blijft eigenaar en PersonalOS maakt geen tweede profiel of bevoegdheid' },
   /* HET REISAANBOD EN HET REISBUREAU DELEN EEN DEUR. kern/reisaanbod.js schrijft

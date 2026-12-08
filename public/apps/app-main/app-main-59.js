@@ -18,13 +18,13 @@
           '<b class="s-2tvgiv">' +RTGGlyf.tekst(d.icon)+ ' ' + escT(d.activiteitLabel) + ' ' + T('ont.met','met') + ' ' + metNaam + '</b>' +
           '<div class="s-78xvax">' + T('ont.kijktmee','RTG-kantoor kijkt live mee voor jullie veiligheid, tot jullie afronden.') + '</div>' +
           (nood ? '<div class="s-qny34e">' + T('ont.noodloopt','Noodsignaal actief. RTG-kantoor is gewaarschuwd.') + '</div>' +
-            '<form class="js-ontnoodtekst" data-d="' + d.id + '" style="margin:0.55rem 0;">' +
-              '<label style="display:block;font-size:0.76rem;font-weight:600;margin-bottom:0.25rem;" for="ontNoodTekst-' + d.id + '">' + T('ont.noodtekstlabel','Typ een bericht aan RTG-kantoor') + '</label>' +
-              '<div style="display:flex;gap:0.4rem;">' +
-                '<input id="ontNoodTekst-' + d.id + '" class="js-ontnoodtekstveld" maxlength="400" required autocomplete="off" style="flex:1;min-width:0;padding:0.55rem;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;" placeholder="' + escT(T('ont.noodteksthint','Bijvoorbeeld: ik kan niet praten')) + '">' +
-                '<button class="js-ontnoodtekstknop" type="submit" style="background:var(--gold);color:#000;border:0;padding:0.55rem 0.7rem;font:inherit;font-weight:600;cursor:pointer;">' + T('ont.noodtekststuur','Verstuur tekst') + '</button>' +
+            '<form class="js-ontnoodtekst field h-mt60" data-d="' + d.id + '">' +
+              '<label for="ontNoodTekst-' + d.id + '">' + T('ont.noodtekstlabel','Typ een bericht aan RTG-kantoor') + '</label>' +
+              '<div>' +
+                '<input id="ontNoodTekst-' + d.id + '" class="js-ontnoodtekstveld" maxlength="400" required autocomplete="off" placeholder="' + escT(T('ont.noodteksthint','Bijvoorbeeld: ik kan niet praten')) + '">' +
+                '<button class="js-ontnoodtekstknop knop h-mt60" type="submit">' + T('ont.noodtekststuur','Verstuur tekst') + '</button>' +
               '</div>' +
-              '<div style="font-size:0.68rem;color:var(--muted);margin-top:0.25rem;">' + T('ont.noodteksttoelichting','Dit bericht gaat rechtstreeks naar RTG-kantoor; het vervangt geen gesprek met 112.') + '</div>' +
+              '<p class="sub">' + T('ont.noodteksttoelichting','Dit bericht gaat rechtstreeks naar RTG-kantoor; het vervangt geen gesprek met 112.') + '</p>' +
             '</form>' : '') +
           '<div style="display:flex;gap:0.5rem;">' +
           '<button class="js-osos" data-d="' + d.id + '" style="flex:1;background:#c62828;color:#fff;border:none;border-radius:0;padding:0.6rem;font-weight:700;font-family:inherit;cursor:pointer;">' + T('ont.sos','SOS') + '</button>' +

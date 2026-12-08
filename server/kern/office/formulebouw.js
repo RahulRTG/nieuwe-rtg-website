@@ -10,7 +10,7 @@ function cel(s) {
   const m = /^([A-Za-z]+)(\d+)$/.exec(s);
   return kolIndex(m[1]) < 60 && Number(m[2]) <= 500 ? s.toUpperCase() : null;
 }
-function velden(v, namen) {
+function exacteFormuleVelden(v, namen) {
   return Object.keys(v).length === namen.length && namen.every(n => Object.hasOwn(v, n));
 }
 function tekst(s) { return typeof s === 'string' && s.length > 0 && s.length <= 80 && !/[\x00-\x1f<>]/.test(s); }
@@ -26,17 +26,17 @@ function bouwFormule(vraag) {
   if (!v || typeof v !== 'object' || Array.isArray(v) || typeof v.bewerking !== 'string') return fout();
   let voorstel;
   if (Object.hasOwn(FUNCTIES, v.bewerking)) {
-    if (!velden(v, ['bewerking', 'van', 'tot']) || !cel(v.van) || !cel(v.tot)) return fout();
+    if (!exacteFormuleVelden(v, ['bewerking', 'van', 'tot']) || !cel(v.van) || !cel(v.tot)) return fout();
     const van = cel(v.van), tot = cel(v.tot);
     if (kolIndex(van.replace(/\d/g, '')) > kolIndex(tot.replace(/\d/g, '')) ||
       Number(van.replace(/\D/g, '')) > Number(tot.replace(/\D/g, ''))) return fout();
     voorstel = '=' + FUNCTIES[v.bewerking] + '(' + van + ':' + tot + ')';
   } else if (v.bewerking === 'afronden') {
-    if (!velden(v, ['bewerking', 'cel', 'decimalen']) || !cel(v.cel) ||
+    if (!exacteFormuleVelden(v, ['bewerking', 'cel', 'decimalen']) || !cel(v.cel) ||
       !Number.isInteger(v.decimalen) || v.decimalen < 0 || v.decimalen > 10) return fout();
     voorstel = '=AFRONDEN(' + cel(v.cel) + ';' + v.decimalen + ')';
   } else if (v.bewerking === 'als') {
-    if (!velden(v, ['bewerking', 'cel', 'operator', 'drempel', 'ja', 'nee']) || !cel(v.cel) ||
+    if (!exacteFormuleVelden(v, ['bewerking', 'cel', 'operator', 'drempel', 'ja', 'nee']) || !cel(v.cel) ||
       !['>', '>=', '<', '<=', '=', '<>'].includes(v.operator) || typeof v.drempel !== 'string' ||
       !/^-?\d{1,12}(?:[.,]\d{1,6})?$/.test(v.drempel) || !tekst(v.ja) || !tekst(v.nee)) return fout();
     const quote = s => '"' + s.replace(/"/g, '""') + '"';

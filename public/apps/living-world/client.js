@@ -67,6 +67,8 @@ function startAction(id,row){
   d.getElementById('lwDialogIntro').textContent=schema.intro;
   drawFields(schema.fields);error.textContent='';d.getElementById('lwPreview').hidden=true;submit.textContent='Bekijk en bevestig';submit.disabled=false;
   dialog.showModal();
+  submit.setAttribute('data-hoofdactie','');
+  submit.setAttribute('data-ds-actie','');
 }
 function labelFor(id,row){
   var a=(row.actions||[]).concat(view.createActions||[]).find(function(a){return a.id===id;});
@@ -107,10 +109,10 @@ function syncEdge(){
      en geen vorm, dus het blijft ook op het Design System. */
   if(w.RTGAdaptief)w.RTGAdaptief.context({bron:'living-world',titel:selection?'Living World · '+selection.type:tab==='plans'?'Mijn ervaringen':tab==='studio'?'Werkplaats':'Living World'});
   var primary=d.querySelector('#lwContent [data-lw-primary]')||d.querySelector('[data-lw-tab="world"]');
-  d.querySelectorAll('#lwMain [data-ds-actie]').forEach(function(b){b.removeAttribute('data-ds-actie');});
-  if(primary)primary.setAttribute('data-ds-actie',primary.textContent.trim()||'Ontdek uw wereld');
+  d.querySelectorAll('#lwMain [data-ds-actie]').forEach(function(b){b.removeAttribute('data-ds-actie');b.removeAttribute('data-hoofdactie');});
+  if(primary){primary.setAttribute('data-ds-actie',primary.textContent.trim()||'Ontdek uw wereld');primary.setAttribute('data-hoofdactie','');}
 }
 readLocation();
-if(!token){status.textContent='Log in om uw wereld te openen.';var a=el('a','ds-knop ds-knop--primair','Naar inloggen');a.href='/apps/app.html';d.getElementById('lwContent').appendChild(a);}
+if(!token){status.textContent='Log in om uw wereld te openen.';var a=el('a','ds-knop ds-knop--primair','Naar inloggen');a.href='/apps/app.html';a.setAttribute('data-hoofdactie','');a.setAttribute('data-ds-actie','Naar inloggen');d.getElementById('lwContent').appendChild(a);}
 else load();
 })(window,document);

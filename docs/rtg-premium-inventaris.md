@@ -1,0 +1,624 @@
+# RTG - volledige broninventaris voor premium migratie
+
+Gemeten: 2026-12-08T16:23:35.707Z. Branch: `codex/rtg-megataak-main-2026-12-08`. Commit: `9a563a21a701f281b4c732388a177c4b6e48b7fd`, inclusief lokale wijzigingen.
+
+Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
+
+## Dekking en harde grenzen
+
+- Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.
+- 100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.
+- Panelen zijn letterlijke HTML-ids; dynamisch gemaakte schermen en toestanden vereisen runtime-taakproeven.
+- Bestaande bewijsregisters worden als historische bron gekopieerd, niet opnieuw als groen verklaard.
+- Routes zijn vers geregistreerd in een geïsoleerde server; niet alle routes zijn aangeroepen.
+- Geen productwijzigingen, consolidatiebesluiten, verwijderingen of deployment in deze ronde.
+
+Publieke fysieke schermbronnen: 330, uit `scripts/lib/schermbronnen.js`. Daarnaast 34 HTML-hulpmiddelen/fixtures buiten dat bereik; ieder heeft een expliciete reden in de JSON-bijlage. Explore behoudt zijn canonieke route `/explore/`.
+
+| Doorsnede | Aantal |
+|---|---|
+| bestanden | 11999 |
+| html | 364 |
+| publiekeHtml | 330 |
+| appsHtml | 316 |
+| dsGemigreerd | 88 |
+| dsPaginas | 330 |
+| stijlblokken | 217 |
+| stijlbladen | 273 |
+| injecterendeScripts | 76 |
+| catalogus | 148 |
+| uniekeCatalogusPaden | 122 |
+| capabilities | 304 |
+| openOordelen | 8 |
+| routerPaden | 5560 |
+| zonderEigenaarApps | 0 |
+
+## Codebasis
+
+| Map | Bestanden | Bytes |
+|---|---|---|
+| .claude | 3 | 1820 |
+| (root) | 422 | 101803636 |
+| .evidence | 1 | 1176851 |
+| .github | 18 | 198733 |
+| .ontwerp | 5 | 38214 |
+| artifacts | 30 | 4074591 |
+| bin | 1 | 2618 |
+| deploy | 10 | 26621 |
+| design | 26 | 48430423 |
+| docs | 53 | 16956346 |
+| experience-architecture | 2 | 1534037 |
+| experience | 7 | 32726 |
+| explore | 1 | 5959 |
+| infra | 2 | 14729 |
+| motor | 24 | 365085 |
+| ontwerp | 36 | 330374 |
+| public | 2252 | 54396235 |
+| screenshots | 3 | 114378 |
+| scripts | 850 | 11676657 |
+| server | 4788 | 28593726 |
+| storeapps | 16 | 57175 |
+| test | 3449 | 32829841 |
+
+## Wat de migratie moet oplossen
+
+- 88 pagina’s voldoen aan de bestaande statische DS-migratiemeting; dat bewijst nog geen overeenkomst met de goedgekeurde concepten.
+- 217 HTML-bronnen bevatten stijlblokken. 76 scripts hebben gemeten stijlinjecties. Niet blind verwijderen: eerst de werkelijke laadweg en taak bewijzen.
+- 0 HTML-bronnen onder apps hebben geen rij in SCHERMEIGENAAR. Dat kan een hulpscherm of pakket zijn; het is geen automatische opdracht tot verwijderen.
+- Edge-signalen zijn geen bewijs dat alle schermacties via Edge werken. Per capability blijven actie, rol/tenant, bevestiging, resultaat, fout en hervatten te kwalificeren.
+- README bevat verouderde uitspraken over de voordeur en Node-versie. De actuele projectinstructie en serverbron gaan voor; documentatie moet bij de migratie worden gelijkgetrokken.
+
+## Bestaande consolidatiebesluiten - open
+
+| Schermen | Klasse | Eigenaar | Reden/vervolg |
+|---|---|---|---|
+| apps/gemeenteloket.html, apps/gemeentepda.html | zelfde-component | - | {"schermen":["apps/gemeenteloket.html","apps/gemeentepda.html"],"klasse":"zelfde-component","stand":"open","eigenaar":null,"reden":"Bureau en buitendienst van dezelfde gemeente op dezelfde meldingroutes; mag als twee contexten bestaan.","vervolg":"De meldinglogica staat twee keer inline. Trek hem uit tot een gedeelde component."} |
+| apps/rit.html, apps/ov.html | gedeeltelijk | apps/ov.html | {"schermen":["apps/rit.html","apps/ov.html"],"klasse":"gedeeltelijk","stand":"open","eigenaar":"apps/ov.html","reden":"RTG Aankomst & Chauffeur bouwt de ritaanvraag en het volgen opnieuw op /api/mob, naast RTG Vervoer.","vervolg":"rit.html wordt een aankomststand van ov.html (vlucht als vertrekpunt), of opent ov.html met die context; de eigen aanvraag- en volgcode vervalt."} |
+| apps/pulse.html, apps/salon.html | gedeeltelijk | - | {"schermen":["apps/pulse.html","apps/salon.html"],"klasse":"gedeeltelijk","stand":"open","eigenaar":null,"reden":"Twee zelfstandige feeds met dezelfde workflow (plaatsen, reageren, volgen, bewaren) op twee opslagen: Pulse (9+ microblog) en De Salon (besloten beeldnetwerk).","vervolg":"Eigenaarskeuze 13 november 2026: Salon/Pulse samenvoegen tot een ervaring, met extra migratie- en ontwerptraject (AFBOUWPROGRAMMA.md; premium-afbouwplan par. 20.13). Uitvoering blijft open: alle bestaande functies behouden, leeftijd/publiek/blokkades gescheiden bewaken, objectschrijvers en id-mapping vaststellen, migratie en rollback bewijzen voordat oude ingangen worden omgeleid."} |
+| apps/wereld.html, apps/sociaal.html | gedeeltelijk | - | {"schermen":["apps/wereld.html","apps/sociaal.html"],"klasse":"gedeeltelijk","stand":"open","eigenaar":null,"reden":"Twee overzichten van het sociale leven in hetzelfde menu: \"Alles bij elkaar\" (wereld.html, een tijdlijn over Salon, Pulse en Zakelijk) en \"Sociaal\" (sociaal.html, kring en momenten volgens LIFE.md).","vervolg":"Eigenaarskeuze 13 november 2026: Wereld/Sociaal samenvoegen tot een ervaring, met extra migratie- en ontwerptraject (AFBOUWPROGRAMMA.md; premium-afbouwplan par. 20.13). Uitvoering blijft open: contextoverzicht, publiceren, profiel/privacy, kringen en bevestigde plannen behouden; bestaande bron-, relatie- en Command-eigenaars blijven leidend. Oude ingangen pas omleiden na behoud-, autorisatie- en hervatproeven."} |
+| apps/commerce.html, apps/mall.html | gedeeltelijk | apps/mall.html | {"schermen":["apps/commerce.html","apps/mall.html"],"klasse":"gedeeltelijk","stand":"open","eigenaar":"apps/mall.html","reden":"Twee winkelingangen voor een lid: RTG Mall en RTG Commerce, elk met een eigen mand of aanvraagweg.","vervolg":"Eigenaarskeuze 13 november 2026: Mall/Commerce samenvoegen tot een ervaring, met extra migratie- en ontwerptraject (AFBOUWPROGRAMMA.md; premium-afbouwplan par. 20.13). Uitvoering blijft open: ontdekken, appcatalogus, lijsten, mand, overdracht, orderstatus en nazorg behouden. Domeinen blijven eigenaar van aanbod/order/voorraad en Pay van betalingsuitkomst; geen tweede handels- of betaalwaarheid. Oude ingangen pas omleiden na migratie-, herstel- en negatieve proeven."} |
+| apps/foundation/bieb.html, apps/foundation/geloofbieb.html, apps/foundation/schoolbieb.html, apps/foundation/beroepen.html | zelfde-component | - | {"schermen":["apps/foundation/bieb.html","apps/foundation/geloofbieb.html","apps/foundation/schoolbieb.html","apps/foundation/beroepen.html"],"klasse":"zelfde-component","stand":"open","eigenaar":null,"reden":"Vier bibliotheken met hetzelfde patroon (catalogus, installeren, verwijderen) op eigen catalogi; als contexten terecht apart.","vervolg":"Het patroon staat vier keer inline. Trek het uit tot een gedeelde bibliotheekcomponent."} |
+| apps/foundation/gevoel.html, apps/foundation/kompas.html | zelfde-component | - | {"schermen":["apps/foundation/gevoel.html","apps/foundation/kompas.html"],"klasse":"zelfde-component","stand":"open","eigenaar":null,"reden":"Twee welzijnsgesprekken voor kinderen in een ander leeftijdsregister.","vervolg":"Nagaan of dit een component met een leeftijdsregister kan zijn; de inline-code staat nu twee keer."} |
+| apps/rtmail.html, apps/leverancier-rtmail.html | zelfde-component | apps/rtmail.html | {"schermen":["apps/rtmail.html","apps/leverancier-rtmail.html"],"klasse":"zelfde-component","stand":"open","eigenaar":"apps/rtmail.html","reden":"RTMAIL voor een lid en voor een zaak: andere sessie, dezelfde mailervaring.","vervolg":"De zaakkant heeft een eigen inline-implementatie; laat die de rtmail-modules gebruiken."} |
+
+## Aansluitverschillen - niets stil weggelaten
+
+### htmlBuitenDsMeting (34)
+
+- .ontwerp/foundationos/Main.dc.html
+- .ontwerp/foundationos/Telefoon.dc.html
+- artifacts/praktijk/fout-1440.html
+- artifacts/praktijk/fout-390.html
+- ontwerp/apps-canvas/Feed.dc.html
+- ontwerp/apps-canvas/Kringen.dc.html
+- ontwerp/apps-canvas/Main.dc.html
+- ontwerp/apps-canvas/Speler.dc.html
+- ontwerp/apps-canvas/ZorgAgenda.dc.html
+- ontwerp/apps-canvas/ZorgHome.dc.html
+- ontwerp/apps-canvas/Zorgmoment.dc.html
+- ontwerp/apps-canvas/delen/Feed.part.html
+- ontwerp/apps-canvas/delen/Kringen.part.html
+- ontwerp/apps-canvas/delen/Main.part.html
+- ontwerp/apps-canvas/delen/Speler.part.html
+- ontwerp/apps-canvas/delen/ZorgAgenda.part.html
+- ontwerp/apps-canvas/delen/ZorgHome.part.html
+- ontwerp/apps-canvas/delen/Zorgmoment.part.html
+- ontwerp/werkruimte-canvas/Context.dc.html
+- ontwerp/werkruimte-canvas/Greep.dc.html
+- ontwerp/werkruimte-canvas/Grens.dc.html
+- ontwerp/werkruimte-canvas/Main.dc.html
+- ontwerp/werkruimte-canvas/Slepen.dc.html
+- ontwerp/werkruimte-canvas/Zoom.dc.html
+- ontwerp/werkruimte-canvas/delen/Context.part.html
+- ontwerp/werkruimte-canvas/delen/Greep.part.html
+- ontwerp/werkruimte-canvas/delen/Grens.part.html
+- ontwerp/werkruimte-canvas/delen/Main.part.html
+- ontwerp/werkruimte-canvas/delen/Slepen.part.html
+- ontwerp/werkruimte-canvas/delen/Zoom.part.html
+- storeapps/rekenmachine/index.html
+- storeapps/sneek/index.html
+- storeapps/sudoku/index.html
+- storeapps/tetris/index.html
+
+### eigenaarZonderBestand (0)
+
+Geen.
+
+### catalogusZonderBestand (0)
+
+Geen.
+
+### experienceZonderBestand (0)
+
+Geen.
+
+## Elk HTML-scherm en iedere overige HTML-bron
+
+DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignalen, niet volledig bewezen bediening. Een ontbrekend type is niet op basis van de bestandsnaam verzonnen. Detailinformatie en gekoppelde historische bewijzen staan per bestand in de JSON-bijlage.
+
+### Apps en beheer
+
+| Bestand | Titel | Eigenaar / capability | Type | DS | Edge-signalen | Aanpak |
+|---|---|---|---|---|---|---|
+| public/apps/agenda.html | RTG Agenda | eigenaar: agenda.afspraken | Niet verklaard | Ja | RTGAdaptief, RTGAppMenu, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/app.html | RTG, de app | eigenaar: kern.app | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeBlikveld, RTGEdgeConceptwerk, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeRahulzicht, RTGEdgeTaakbeeld, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/appcel.html | App Store · cel | eigenaar: appstore.cel | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/appstore-dossier.html | App Store &middot; inkoopdossier | eigenaar: appstore.dossier | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/appstore-kantoor.html | App Store &middot; keuring | eigenaar: appstore.keuring | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/appstore-uitgever.html | App Store · uitgever | eigenaar: appstore.uitgeven | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/architect-pda.html | RTG Architect PDA | eigenaar: ontwerp.opdracht | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/arrival.html | RTG Invisible Arrival | eigenaar: reizen.aankomst | gesprek | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/attenties.html | Attenties · Lifestyle Pass | eigenaar: relaties.attenties | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/avond.html | Een avond · RTG | eigenaar: leven.avond | Niet verklaard | Nee | RTGAdaptief, RTGEdgePreferences, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/backoffice.html | RTG Backoffice | eigenaar: kantoor.appstore-keuring | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/balans.html | Balans | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/bank.html | Bank | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/belastingkantoor.html | Belastingkantoor (inspecteur) | eigenaar: overheid.belastingdienst | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/berichten.html | Berichten | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/bestanden.html | RTG Bestanden | eigenaar: docs.bestanden | Niet verklaard | Ja | RTGAdaptief, RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/bestellen.html | Bestellen · RTG | eigenaar: horeca.bestellen | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/bewijsmap.html | Bewijsmap | eigenaar: identiteit.bewijzen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/boardroom.html | Boardroom | eigenaar: werk.boardroom | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/boeken.html | RTG Boeken | eigenaar: media.boeken | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/browser.html | RTG Browser | eigenaar: web.browser | canvas | Ja | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/camera.html | RTG Camera | eigenaar: media.camera | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/cellier.html | Cellier · Lifestyle Pass | eigenaar: leven.cellier | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/cercle.html | Cercle · Lifestyle Pass | eigenaar: leven.cercle | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/chauffeur.html | RTG Chauffeur | eigenaar: vervoer.chauffeur | taak | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/clips.html | RTG Clips | eigenaar: media.clips | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/codewoord.html | Codewoord | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/comm.html | Berichten | eigenaar: comm.berichten | Niet verklaard | Nee | RTGAdaptief, RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/command.html | RTG Command · het kantoor in één app | eigenaar: kantoor.command | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/commerce.html | RTG Commerce | eigenaar: winkel.commerce | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/concern.html | Mijn concern &middot; RTG | eigenaar: werk.concern | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/concierge.html | Concierge-bureau · De Rechterhand | eigenaar: kantoor.concierge | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/connect.html | Ontdekken | eigenaar: ontdekken.connect | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/decision-room.html | Decision Room · WorkOS | eigenaar: werk.besluit | Niet verklaard | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/defensie.html | RTG Defensie | eigenaar: defensie.gereedheid | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/dispatch.html | RTG Dispatch | eigenaar: vervoer.dispatch | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/doelen.html | Doelen | eigenaar: leven.doelen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/doos.html | RTG · Zaakdoos | eigenaar: werk.zaakoverzicht | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/entourage.html | Entourage · Lifestyle Pass | eigenaar: leven.entourage | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/festival-gast.html | RTG Festival · uw weekend | eigenaar: festival.gast | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/festival.html | RTG Festival | eigenaar: festival.crewdashboard | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/flits.html | RTG Flits | eigenaar: navigatie.verkeersmeldingen | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/foodcourt.html | RTG Food Court | eigenaar: horeca.reserveren | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/galerij.html | RTG Galerij | eigenaar: media.galerij | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/garderobe.html | Garde-robe · Lifestyle Pass | eigenaar: leven.garderobe | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/gast.html | Aan tafel · RTG | eigenaar: horeca.tafelgast | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/gedachten.html | Gedachtenboek | eigenaar: leven.gedachtenboek | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/geld-command.html | RTG Geld | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/geld.html | RTG Geld | eigenaar: geld.overzicht | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/gemeente.html | RTG Gemeente | eigenaar: overheid.gemeente-burger | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/gemeenteloket.html | Gemeente-loket (medewerker) | eigenaar: overheid.loketbeheer | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/gemeentepda.html | Gemeente-PDA (buitendienst) | eigenaar: overheid.buitendienst | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/genootschap.html | Genootschap · RTG | eigenaar: sociaal.genootschap | Niet verklaard | Nee | RTGAdaptief, RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/gereedschap.html | RTG Gereedschap | eigenaar: kern.gereedschap | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/ghost.html | Ghost Driver | eigenaar: vervoer.chauffeuradvies | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/handel.html | RTG Handel: inkoop tussen zaken | eigenaar: handel.inkoop | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/hangar.html | Hangar · Lifestyle Pass | eigenaar: reizen.vliegtuig | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/hardware-pda.html | RTG Hardware PDA | eigenaar: werk.werkopdrachten | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/home.html | RTG Home Kit | eigenaar: woning.apparaten | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/horeca-bar.html | RTG Horeca: bar | eigenaar: horeca.bar | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/horeca-beheer.html | RTG Horeca: beheer | eigenaar: horeca.beheer | Niet verklaard | Ja | RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/horeca-bezorg.html | RTG Horeca: bezorging | eigenaar: horeca.bezorging | Niet verklaard | Ja | RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/horeca-club.html | RTG Horeca: club | eigenaar: horeca.club | Niet verklaard | Ja | RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/horeca-events.html | RTG Horeca: events | eigenaar: horeca.events | Niet verklaard | Ja | RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/horeca-expeditie.html | RTG Horeca: expeditie | eigenaar: horeca.keuken | Niet verklaard | Ja | RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/horeca-haccp.html | RTG Horeca: HACCP | eigenaar: horeca.haccp | Niet verklaard | Ja | RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/horeca-hotel.html | RTG Horeca: hotel | eigenaar: horeca.hotel | Niet verklaard | Ja | RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/horeca-pda.html | RTG Horeca: PDA Service | eigenaar: horeca.pda | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/horeca-vloer.html | RTG Horeca: vloer | eigenaar: horeca.vloer | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/horeca.html | RTG Horeca | eigenaar: horeca.dashboard | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/hotels.html | RTG Verblijven | eigenaar: verblijf.hotel | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/ik.html | INSTELLINGEN | eigenaar: instellingen.profiel | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/isolatie.html | RTG · Isolatiemodus | eigenaar: techniek.isolatie | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/juridisch.html | Juridisch | eigenaar: site.juridisch | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/juridisch/partnervoorwaarden.html | Partnervoorwaarden, Rahul Travel Group | eigenaar: site.juridisch.partnervoorwaarden | detail | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/juridisch/privacy.html | Privacybeleid, Rahul Travel Group | eigenaar: site.juridisch.privacy | detail | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/juridisch/voorwaarden.html | Algemene voorwaarden, Rahul Travel Group | eigenaar: site.juridisch.voorwaarden | detail | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/kantoor.html | WorkOS · RTG Kantoor | eigenaar: wereld.work | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/kantoorpda.html | De Kantoor-PDA zit nu in de personeels-app | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/kantoren.html | RTG Kantoren | eigenaar: kantoor.kantoren | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/kassa.html | De Kassa · RTG | eigenaar: handel.kassa | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/klankwerk-kantoor.html | Kantoor &middot; de RTG-naam onder een uitgave | eigenaar: kantoor.uitgavenaam | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/klankwerk.html | RTG Music Studio Pro &middot; maak zonder grenzen | eigenaar: media.muziek-maken | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/kosten.html | RTG Kostprijs | eigenaar: kosten.beheer | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/krant.html | RTG Krant | eigenaar: media.krant | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/lab.html | RTG Onderzoekslab | eigenaar: kantoor.onderzoek | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/labfonds.html | Lab-fonds | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/labpas.html | Mijn Living Lab | eigenaar: onderzoek.deelname | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/leerhuis-werk.html | Leerhuis: aan het werk | eigenaar: leerhuis.werk | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/leerhuis.html | Mijn leerhuis | eigenaar: leerhuis.mijn | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/lesmaker.html | RTG Lesmaker | eigenaar: leren.lesmaker | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/leven.html | RTG Leven | eigenaar: leven.werkblad | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/leverancier-aanvragen.html | Aanvragen uit de Mall | eigenaar: handel.aanvragen | taak | Ja | RTGAdaptief, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/leverancier-commerce.html | Verkoopwegen en retouren | eigenaar: handel.verkoopwegen | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/leverancier-rtmail.html | RTMAIL zaak · RTG | eigenaar: zaak.rtmail | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/leverancier-service.html | Hulp van RTG | eigenaar: service.hulp | taak | Ja | RTGEdgePreferences, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/leverancier.html | RTG Partners, leverancier-app | eigenaar: zaak.beheer | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/library.html | Foundation LibraryOS | eigenaar: library.werk | detail | Ja | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/life.html | RTG Life | eigenaar: dag.overzicht | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/lifestyle.html | Het Privékantoor · Lifestyle Pass | eigenaar: concierge.privekantoor | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/living-os.html | RTG Living OS | eigenaar: leven.vooruitzicht | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/living-world.html | RTG Living World · TravelOS | eigenaar: wereld.ervaringslus | collectie | Ja | RTGAdaptief, RTGEdgePreferences, RTGGewicht, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/livinglab.html | RTF Living Lab | eigenaar: onderzoek.lab | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/logboek.html | Logboek | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/loonstrook.html | Mijn loon | eigenaar: loon.strook | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/loopbaan.html | Mijn loopbaan | eigenaar: loopbaan.ledger | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/loopbaanbewijs.html | Een regel uit een loopbaan | eigenaar: loopbaan.bewijs | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/luchthaven.html | RTG Airport (operations) | eigenaar: luchthaven.operatie | taak | Ja | RTGAdaptief, RTGEdgePreferences, RTGGewicht, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/magnaat-kantoor.html | RTG Controleregister · Boardroom | eigenaar: kantoor.controleregister | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/magnaat-partnerstudio.html | Magnaat Partnerstudio · RTG | eigenaar: handel.digitaletweeling | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/magnaat.html | Magnaat Wereld · RTG | eigenaar: spel.magnaat | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/maison.html | Maison · Lifestyle Pass | eigenaar: woning.huishouden | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/mall.html | RTG Mall | eigenaar: winkel.mall | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/marechaussee.html | Brigade RTG Airport (KMar) | eigenaar: luchthaven.grensbewaking | taak | Ja | RTGAdaptief, RTGEdgePreferences, RTGGewicht, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/mecenaat.html | Mecenaat | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/media.html | RTG Media | eigenaar: media.centrum | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/medicijnen.html | Medicijnen | eigenaar: gezondheid.medicatie | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/meet.html | RTG Meet | eigenaar: comm.videobellen | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/meldkamer.html | RTG Meldkamer | eigenaar: zorg.meldkamer | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/memo.html | RTG Memo | eigenaar: docs.spraakmemo | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/merken.html | Merken &amp; vestigingen · RTG Kantoor | eigenaar: kantoor.merken | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/metier.html | Métier | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/mijn-gegevens.html | Wat weet RTG van mij | eigenaar: privacy.gegevens | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/mijn-isolatie.html | RTG · Mijn bescherming | eigenaar: account.bescherming | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/mijn-neigingen.html | Mijn neigingen | eigenaar: privacy.voorkeuren | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/mijn-post.html | Post van RTG | eigenaar: instellingen.postvoorkeuren | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/mijn-relaties.html | Wie heeft toegang tot mij | eigenaar: privacy.toegang | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/mijn-sessies.html | Waar ben ik aanwezig | eigenaar: account.sessies | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/mijnmall.html | Mijn Mall | eigenaar: winkel.bestellingen | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/move.html | RTG Move | eigenaar: reizen.haalbaarheid | status | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/muziek.html | RTG Sound | eigenaar: media.luisteren | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/nalatenschap.html | Nalatenschap | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/navigatie.html | RTG Navigatie | eigenaar: navigatie.route | canvas | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/nieuws.html | RTG Nieuws | eigenaar: nieuws.lezen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/notities.html | RTG Notities &amp; Taken | eigenaar: docs.notities | Niet verklaard | Ja | RTGAdaptief, RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/office.html | RTDocs · RTG WorkOS | eigenaar: docs.office | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/onderhoud.html | LivingOS · Onderhoud | eigenaar: woning.onderhoud | collectie | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/onderneming.html | Mijn onderneming &middot; RTG | eigenaar: werk.onderneming | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/oog.html | RTG Eye | eigenaar: zaak.visie-inspectie | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/ov.html | RTG Vervoer | eigenaar: vervoer.rit | taak | Ja | RTGAdaptief, RTGEdgePreferences, RTGGewicht, RTGSprong | Open consolidatieoordeel eerst behandelen |
+| public/apps/ovcontrol.html | RTG Mobility Control Tower | eigenaar: zaak.ovregie | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/ovdienst.html | RTG OV-dienst | eigenaar: zaak.ovdienst | taak | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/overheid.html | De Overheid | eigenaar: overheid.rijk-burger | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/overheidspda.html | Overheids-PDA | eigenaar: overheid.pda | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/ovroutes.html | RTG OV-routes | eigenaar: zaak.ovroutes | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/pakketten.html | RTG Bedrijfspakketten | eigenaar: werk.bedrijfspakket | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/partner-network.html | Partner Network · RTG | eigenaar: zaak.partnernetwerk | Niet verklaard | Ja | RTGEdgePreferences, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/partner-worden.html | Partner worden · RTG | eigenaar: zaak.partnerworden | Niet verklaard | Nee | RTGAdaptief, RTGEdgePreferences, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/passkeys.html | Passkeys | eigenaar: account.passkeys | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/pay.html | RTG Pay | eigenaar: betalen.rtgpay | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/payroll.html | RTG Payroll · het loonkantoor | eigenaar: kantoor.payroll | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/personeel.html | RTG Team Room, uw werkdag en team | eigenaar: zaak.teamroom | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/platformregister.html | Platformregister | eigenaar: kantoor.platformregister | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/podium.html | RTG Podium | eigenaar: media.podium | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/project-room.html | Project Room · WorkOS | eigenaar: werk.project | Niet verklaard | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/pulse.html | Pulse · RTG | eigenaar: sociaal.pulse | Niet verklaard | Ja | RTGAppMenu, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | Open consolidatieoordeel eerst behandelen |
+| public/apps/rechtbank.html | De Rechtspraak (griffie) | eigenaar: overheid.rechtbank | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/redactie-pda.html | Redactie PDA · RTG | schil: zaak.redactie | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/redactie.html | RTG Redactie · Journalistiek | eigenaar: zaak.redactie | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/redactiekantoor.html | RTG Redactie (kantoor) | eigenaar: kantoor.redactie | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/reisboek.html | RTG TravelOS · Reisboek | eigenaar: reizen.reisboek | detail | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/reisbureau.html | RTG Reisbureau | eigenaar: reizen.reisbureau | collectie | Ja | RTGAdaptief, RTGEdge, RTGEdgeActiestaat, RTGEdgeBlikveld, RTGEdgeBlikveldHoofdactie, RTGEdgeIcons, RTGEdgePreferences, RTGGewicht, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/reisuitnodiging.html | Uw reis staat klaar · RTG | eigenaar: reizen.uitnodiging | detail | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/reizen-veilig.html | RTG Reizen & Veilig | eigenaar: reizen.veilig | collectie | Ja | RTGAdaptief, RTGEdgePreferences, RTGGewicht, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/reizen.html | TravelOS · RTG Reizen | eigenaar: wereld.travel | cover | Ja | RTGAdaptief, RTGEdge, RTGEdgePreferences, RTGGewicht, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/rendezvous.html | Rendez-vous · RTG Signature | eigenaar: sociaal.ontmoeten | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/residentie.html | De Résidence | eigenaar: sociaal.residentie | canvas | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/rijksloket.html | Rijks-loket (ambtenaar) | eigenaar: overheid.rijksloket | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/rit.html | RTG Aankomst &amp; Chauffeur | tweede-ingang: vervoer.rit | taak | Ja | RTGEdgePreferences, RTGSprong | Open consolidatieoordeel eerst behandelen |
+| public/apps/routedekking.html | Routedekking | eigenaar: kantoor.routedekking | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/routedossier.html | Routedossier | eigenaar: kantoor.routedossier | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/rtg.html | LivingOS · RTG LIFE | eigenaar: wereld.living | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/rtgcode.html | RTG-code | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/rtgid.html | RTG iD | eigenaar: identiteit.rtgid-diensten | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/rtgkantoor.html | Het RTG Kantoor · de RTG AI | eigenaar: kantoor.ai-besturing | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/rtgone.html | WorkOS · Mijn werkdag | eigenaar: werk.rtgone | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/rtgschool.html | RTG School | eigenaar: leren.school | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/rtmail.html | RTMAIL · RTG | eigenaar: comm.mail | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/salon.html | De Salon \| RTG | eigenaar: sociaal.salon | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/scanner.html | RTG Scanner | eigenaar: docs.scanner | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/scherm.html | RTG · Tweede scherm | eigenaar: horeca.tweedescherm | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/schoolpartner.html | RTG School Partner | eigenaar: werk.schoolbeheer | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/service-bel.html | Bellen met RTG | eigenaar: service.bellen | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/service.html | RTG Service · de wachtrij | eigenaar: kantoor.servicewachtrij | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/sitemaker.html | Website-maker · RTG | eigenaar: werk.website-maker | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/sociaal-prive.html | Privé · RTG Social | eigenaar: sociaal.prive-ruimtes | Niet verklaard | Nee | RTGAdaptief, RTGEdgePreferences, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/sociaal.html | RTG Sociaal | eigenaar: sociaal.leven | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/spelen.html | Spelen | eigenaar: spelen.bordspel | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/spelscherm.html | RTG Game Night | eigenaar: spelen.projectiescherm | Niet verklaard | Nee | RTGEdgePreferences | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/sport.html | RTG Sport | eigenaar: sport.wedstrijd | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/sportclub.html | FC RTG · Clubkantoor | eigenaar: werk.sportclubbeheer | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/stad.html | Mijn Stad | eigenaar: reizen.stad | taak | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/stadsdoos.html | RTG Stadsdoos veld-app | eigenaar: kantoor.stadsdoos | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/studio-pda.html | RTG Studio PDA | eigenaar: media.studio-pda | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/table.html | Table · Lifestyle Pass | eigenaar: leven.tafel-gelegenheid | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/techniek.html | RTG · Technische status | eigenaar: kantoor.techniekstatus | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/theater.html | RTG Theater | eigenaar: media.theater | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/thuis.html | RTG Thuis | eigenaar: verblijf.logeren-bij-leden | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/thuisrust.html | Thuisrust | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/thuiswacht.html | Thuiswacht | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/tijdlijn.html | Tijdlijn | eigenaar: sociaal.tijdlijn | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/toestemming.html | Toestemming | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/training.html | Training | eigenaar: gezondheid.training | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/uitgaan.html | RTG Uitgaan | eigenaar: leven.uitgaan | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/vandaag.html | Vandaag | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/veilig.html | RTG Veilig | eigenaar: veilig.noodcontacten | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/verificatie.html | Laten zien wie u bent | eigenaar: identiteit.verificatie | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/vertaler.html | RTG Vertaler | eigenaar: taal.vertalen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/vertegenwoordiging.html | Het team om mij heen | eigenaar: mandaat.beheer | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/vitaal.html | Vitaal | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/vluchten.html | RTG Vluchten | eigenaar: reizen.vluchten | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/voeding.html | Voeding | eigenaar: gezondheid.voeding | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/voertuig.html | RTG Voertuig | eigenaar: vervoer.voertuig | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/vonk.html | RTG Vonk · geverifieerde introducties | eigenaar: daten.vonk | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/wallet.html | Wallet | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/wbw.html | Wie betaalt wat | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+| public/apps/websitestudio.html | Website-studio · RTG Atelier | eigenaar: site.bouwen | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/wereld.html | RTG | eigenaar: sociaal.alles | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/werk.html | RTG Werk OS | eigenaar: werk.organisatie | Niet verklaard | Nee | RTGEdge, RTGEdge2, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/werkplek.html | RTG Enterprise Campus | eigenaar: werk.werkplek | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/werkruimte.html | RTG Workspace | eigenaar: werk.werkruimte | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeSmartMenu, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/wonen.html | LivingOS · Mijn thuis | eigenaar: woning.overzicht | collectie | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/woningdossier.html | LivingOS · Woningdossier | eigenaar: woning.dossier | collectie | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/zaakkosten.html | RTG Kostprijs: wat uw zaak ons kost | eigenaar: kosten.zaak | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/zaakpay.html | RTG Pay · de zaak | eigenaar: zaak.pay | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/zaakweb.html | Mijn RTG-website · Zaak | eigenaar: site.mijnwebsite | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/zaal.html | De Zaal &middot; wat leden gemaakt hebben | eigenaar: media.zaal | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/zakelijk.html | RTG Zakelijk vervoer | eigenaar: vervoer.zakelijkbeleid | collectie | Ja | RTGEdgePreferences, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/zorgbalie.html | De Zorgbalie zit nu in de personeels-app | alias:  | status | Ja | Geen directe vermelding | Alias behouden; bestemming/context toetsen |
+
+### Buiten webroot / hulpmiddel
+
+| Bestand | Titel | Eigenaar / capability | Type | DS | Edge-signalen | Aanpak |
+|---|---|---|---|---|---|---|
+| .ontwerp/foundationos/Main.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| .ontwerp/foundationos/Telefoon.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| artifacts/praktijk/fout-1440.html | RTG Werk OS | Niet geregistreerd | Niet verklaard | Nee | RTGAdaptief, RTGAppMenu, RTGEdge, RTGEdge2, RTGEdge2Context, RTGEdge2Reveal, RTGEdgeActiestaat, RTGEdgeAppBar, RTGEdgeBlikveld, RTGEdgeBlikveldHoofdactie, RTGEdgeCommand, RTGEdgeConceptwerk, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePages, RTGEdgePreferences, RTGEdgeRahulzicht, RTGEdgeSmartMenu, RTGEdgeTaakbeeld, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| artifacts/praktijk/fout-390.html | RTG Werk OS | Niet geregistreerd | Niet verklaard | Nee | RTGAdaptief, RTGAppMenu, RTGEdge, RTGEdge2, RTGEdge2Context, RTGEdge2Reveal, RTGEdgeActiestaat, RTGEdgeAppBar, RTGEdgeBlikveld, RTGEdgeBlikveldHoofdactie, RTGEdgeCommand, RTGEdgeConceptwerk, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePages, RTGEdgePreferences, RTGEdgeRahulzicht, RTGEdgeSmartMenu, RTGEdgeTaakbeeld, RTGEdgeWorlds, RTGGewicht, RTGMetgezel, RTGSprong | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| explore/index.html | Explore RTG \| De actuele productkaart | Niet geregistreerd | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/Feed.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/Kringen.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/Main.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/Speler.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/ZorgAgenda.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/ZorgHome.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/Zorgmoment.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/delen/Feed.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/delen/Kringen.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/delen/Main.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/delen/Speler.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/delen/ZorgAgenda.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/delen/ZorgHome.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/apps-canvas/delen/Zorgmoment.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/Context.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/Greep.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/Grens.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/Main.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/Slepen.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/Zoom.dc.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/delen/Context.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/delen/Greep.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/delen/Grens.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/delen/Main.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/delen/Slepen.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| ontwerp/werkruimte-canvas/delen/Zoom.part.html | - | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| storeapps/rekenmachine/index.html | Rekenmachine | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| storeapps/sneek/index.html | Sneek | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| storeapps/sudoku/index.html | Sudoku | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| storeapps/tetris/index.html | Tetris | Niet geregistreerd | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+
+### Foundation
+
+| Bestand | Titel | Eigenaar / capability | Type | DS | Edge-signalen | Aanpak |
+|---|---|---|---|---|---|---|
+| public/apps/foundation/agenda.html | FoundationOS · Schooldag | schil: agenda.afspraken | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/arena.html | RTFoundation · De Arena | eigenaar: rtf.arena | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/babyboek.html | RTFoundation · Fotoboekje | eigenaar: rtf.fotoboekje | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/beheer.html | RTFoundation · Gezin beheren | eigenaar: gezin.beheer | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/beroepen.html | RTFoundation · Beroepen-Bibliotheek | eigenaar: rtf.beroepenbieb | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/foundation/bieb.html | RTFoundation · App-Bibliotheek | eigenaar: rtf.appbieb | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/foundation/bord.html | RTFoundation · Bord | eigenaar: rtf.bord | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/budget.html | RTFoundation · Maandbegroting | eigenaar: rtf.maandbegroting | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/buurtruil.html | Buurtruil · RTFoundation | eigenaar: gemeenschap.buurtruil | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/campus.html | RTF Campus · leren, maken en spelen | eigenaar: leren.overzicht | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/club.html | Clubportaal · RTFoundation | eigenaar: rtf.club | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/clubswerk.html | Clubs & steden · RTF | eigenaar: kantoor.clubbeheer | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/contact.html | RTFoundation · Contact | eigenaar: rtf.contact | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/cv.html | RTFoundation · CV-maker | eigenaar: werk.cvmaker | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/dromen.html | RTFoundation · Onze dromen | eigenaar: rtf.dromen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/geld-later.html | Geld &amp; Later · FoundationOS | eigenaar: rtf.geld-later | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/geld.html | RTFoundation · Geldmaatje | eigenaar: geld.sparen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/geloofbieb.html | RTFoundation · Geloof &amp; Wijsheid-Bibliotheek | eigenaar: rtf.geloofbieb | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/foundation/geven.html | Geven aan de RTFoundation | eigenaar: geven.doneren | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/gevoel.html | RTFoundation · Hoe voel je je? | eigenaar: rtf.gevoel | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | Open consolidatieoordeel eerst behandelen |
+| public/apps/foundation/gezondheid-welzijn.html | Gezondheid &amp; Welzijn · FoundationOS | eigenaar: rtf.gezondheid-welzijn | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/gezondheid.html | RTFoundation · Gezondheidsmaatje | eigenaar: rtf.gezondheidsmaatje | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/hulpwijzer.html | RTFoundation · Hulpwijzer | eigenaar: rtf.hulpwijzer | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/foundation/index.html | RTFoundation · jouw toekomst op wereldniveau | eigenaar: rtf.start | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/kantoor.html | RTF-kantoor | eigenaar: kantoor.rtfbeheer | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/keuken.html | RTFoundation · Gezinskeuken | eigenaar: rtf.gezinskeuken | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/klas.html | RTFoundation · Klas-PDA | eigenaar: rtf.klas | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/kleuren.html | RTFoundation · Kleuren en vormen | eigenaar: rtf.kleuren | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/klimaatfonds.html | Klimaatfonds · RTFoundation | eigenaar: gemeenschap.klimaatfonds | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/klusjes.html | RTFoundation · Klusjes en sterren | eigenaar: rtf.klusjes | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/kompas.html | RTFoundation · Kompas | eigenaar: rtf.kompas | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/foundation/kwestiekantoor.html | Kwesties behandelen · RTF-kantoor | eigenaar: kantoor.democratie | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/kwesties.html | Wat speelt er · RTFoundation | eigenaar: democratie.kwestie | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/leerpaspoort.html | Mijn leerpaspoort · RTF Campus | schil: leren.school | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/leren.html | Leren &amp; Groei · FoundationOS | eigenaar: rtf.leren-groei | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/liedjes.html | RTFoundation · Liedjes en versjes | eigenaar: rtf.liedjes | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/magazine.html | RTFoundation &middot; Magazine | eigenaar: media.magazine | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/mail.html | FoundationOS · Bericht | eigenaar: rtf.bericht | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/markt.html | RTFoundation · Koopje | eigenaar: winkel.tweedehands | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/mediawijs.html | RTFoundation · Online wijs | eigenaar: rtf.mediawijs | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/foundation/meedoen-ontdekken.html | Meedoen &amp; Ontdekken · FoundationOS | eigenaar: rtf.meedoen | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/memorie.html | RTFoundation · Memorie | eigenaar: rtf.memorie | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/mijnbanden.html | RTFoundation · Wie mag iets van mij zien | eigenaar: rtf.wie-mag-zien | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/ochtend.html | RTFoundation · Ochtendritme | eigenaar: leven.ochtendritme | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/onveilig.html | Wegwijzer | eigenaar: rtf.onveilig | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/oppasinfo.html | RTFoundation · Belangrijke info | eigenaar: gezin.oppasinfo | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/opvoeden.html | RTFoundation · Opvoedhulp | eigenaar: gezin.opvoedhulp | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/foundation/os-bestuur.html | Governance · RTFoundation | eigenaar: kantoor.governance | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/os-deelnemer.html | Mijn hulpvraag · RTFoundation | eigenaar: hulp.aanvraagstatus | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/os-donateur.html | Mijn giften · RTFoundation | eigenaar: gift.overzicht | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/os-portaal.html | Portaal · RTFoundation | eigenaar: portaal.toegang | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/os-publiek.html | FoundationOS · RTFoundation in jouw buurt | eigenaar: wereld.foundation | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/os-veld.html | Mijn lijst · RTFoundation | eigenaar: werk.veldwerk | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/os-vrijwilliger.html | Mijn vrijwilligerswerk · RTFoundation | eigenaar: werk.vrijwilligerswerk | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/os.html | Foundation OS · RTFoundation | eigenaar: kantoor.hub | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/overhoren.html | RTFoundation · Overhoren | eigenaar: rtf.overhoren | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/partner.html | Stadsraad · RTFoundation | eigenaar: bestuur.stadsraad | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/pesten.html | RTFoundation · Sterker dan pesten | eigenaar: hulp.pesten | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/foundation/presenteren.html | RTFoundation · Spreekbeurt en presentatie | eigenaar: leren.presenteren | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/privacy.html | RTFoundation · Privacy en veiligheid | eigenaar: rtf.privacy-uitleg | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/projecten.html | RTFoundation · Samen aan een project | eigenaar: leren.project | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/rechten.html | RTFoundation · Wat mag ik op welke leeftijd | eigenaar: info.rechten | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/registreren.html | Registreren bij FOUNDATION | eigenaar: account.registratie | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/reis.html | RTFoundation · Op reis | eigenaar: reizen.aanvraag | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/rust.html | RTFoundation · Even rust | eigenaar: gezondheid.rust | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGGewicht, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/samen-thuis.html | Samen Thuis · FoundationOS | eigenaar: rtf.samen-thuis | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/school.html | School · RTFoundation | eigenaar: rtf.school | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/schoolbieb.html | RTFoundation · School-Bibliotheek | eigenaar: rtf.schoolbieb | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
+| public/apps/foundation/schrift.html | RTFoundation · Schrift | eigenaar: leren.livesles | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/schrijven.html | RTFoundation · Schrijven | eigenaar: leren.schrijven | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/societeit.html | RTFoundation · De Societeit | eigenaar: rtf.societeit | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/speelhal.html | RTFoundation · De Speelhal | eigenaar: spel.speelhal | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/speeltuin.html | RTFoundation · De Speeltuin | eigenaar: spel.speeltuin | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/steun.html | RTFoundation · Steun voor jou | eigenaar: gezondheid.steun | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/foundation/studie.html | RTFoundation · Verder leren | eigenaar: leren.volwassenenonderwijs | taak | Ja | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/apps/foundation/tellen.html | RTFoundation · Tellen tot tien | eigenaar: spel.tellen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/toetsen.html | RTFoundation · Toetsplanner | eigenaar: leren.toetsplanner | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/veilig-vertrouwd.html | Veilig &amp; Vertrouwd · FoundationOS | eigenaar: rtf.veilig-vertrouwd | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/veilig.html | RTFoundation · Veilig thuis | eigenaar: rtf.veilig-thuis | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/verhaaltje.html | RTFoundation · Voorleesverhaaltjes | eigenaar: media.verhalen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/verjaardagen.html | RTFoundation · Verjaardagen &amp; wensen | eigenaar: gezin.verjaardagen | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/vrienden.html | RTFoundation · Contacten | eigenaar: rtf.contacten | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/wegwijzer.html | Wegwijzer | eigenaar: hulp.wegwijzer | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/werk.html | RTFoundation · Werk en vacatures | eigenaar: werk.vacatures | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/winkel.html | De winkel van de RTFoundation | eigenaar: rtf.winkel | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/zakgeld.html | RTFoundation · Zakgeld | eigenaar: geld.zakgeld | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/foundation/zorg.html | Hulp &amp; Zorg · FoundationOS | eigenaar: rtf.hulp-zorg | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+
+### Overig publiek / apppakket
+
+| Bestand | Titel | Eigenaar / capability | Type | DS | Edge-signalen | Aanpak |
+|---|---|---|---|---|---|---|
+| public/ds/voorbeeld.html | RTG Design System: voorbeeld | eigenaar: ontwerp.voorbeeld | Niet verklaard | Nee | Geen directe vermelding | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+
+### Publieke site
+
+| Bestand | Titel | Eigenaar / capability | Type | DS | Edge-signalen | Aanpak |
+|---|---|---|---|---|---|---|
+| index.html | Rahul Travel Group \| Sociaal technologiebedrijf rondom mensen | Niet geregistreerd | cover | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/404.html | Pagina niet gevonden, Rahul Travel Group | eigenaar: site.404 | Niet verklaard | Ja | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | DS verfijnen; functionele en visuele acceptatie uitvoeren |
+| public/site/passen/business-lite.html | RTG Business Lite \| Rahul Travel Group | eigenaar: site.passen.business-lite | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/passen/business-pass.html | RTG Business Pass \| Rahul Travel Group | eigenaar: site.passen.business-pass | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/passen/community.html | RTG Community \| Rahul Travel Group | eigenaar: site.passen.community | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/passen/lifestyle-pass.html | RTG Lifestyle Pass \| Rahul Travel Group | eigenaar: site.passen.lifestyle-pass | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/passen/rtg-pass.html | RTG Pass \| Rahul Travel Group | eigenaar: site.passen.rtg-pass | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/techniek/techniek.html | Techniek \| Rahul Travel Group | eigenaar: site.techniek | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/werelden/foundationos.html | FoundationOS \| Rahul Travel Group | eigenaar: site.werelden.foundationos | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/werelden/livingos.html | LivingOS \| Rahul Travel Group | eigenaar: site.werelden.livingos | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/werelden/travelos.html | TravelOS \| Rahul Travel Group | eigenaar: site.werelden.travelos | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/site/werelden/workos.html | WorkOS \| Rahul Travel Group | eigenaar: site.werelden.workos | Niet verklaard | Nee | RTGAdaptief, RTGEdge, RTGEdge2, RTGEdgeBlikveld, RTGEdgeIcons, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+
+## Centrale componenten
+
+- kop
+- knop
+- icoon
+- kaart
+- veld
+- lijst
+- chip
+- dialoog
+- edge
+- melding
+- toestel
+- paneel
+- overgang
+- meter
+- lezer
+- canvaslaag
+- handelingen
+- rooster
+- sectie
+- vel
+- beeldsnede
+- beleving
+- brand-lockup
+- magazine
+- publiek-detail
+- accountdeur
+- rahul
+- samen
+- handenvrij
+- conceptwerk
+- uitvoer
+- gebaar
+- ios
+- appmenu
+- wereldwerkruimte
+- wereldwerkruimte-widgets
+- wereldwerkruimte-beelden
+- randen
+- browser
+- webblok
+- instellingen
+- basis
+- sprong
+- taalkeuze
+- overdracht
+- sneltoets
+- cookie
+- volscherm
+- poortgesprek
+- plek
+- magnaatproef
+- werkdocument
+- partner
+- leverancier-overlays
+- werkos
+- library
+- horeca
+- horeca-werkvloer
+- dagkamer
+- daginhoud
+- dagkalender
+- foundation
+- foundation-coach
+- wereldnavigatie
+- verbinding
+- deelmenu
+- focus
+- inlogkleur
+- ondertitelband
+- scanknop
+- spraak
+- borden
+- teamcall
+- kostenbeeld
+- collegachat
+- zaakcommand
+- ondernemerpoort
+- split
+- rahul-mond
+- rahulpoort
+- uitstap
+- geld
+- presentatierol
+
+## Bewijsstand en vervolg
+
+Geen scherm is in deze inventaris opnieuw visueel of interactief geaccepteerd. De historische APPWERKT-stand is {"stempel":{"op":"2026-11-09T14:51:20.049Z","commit":"d3a2cd8a66","boomVuil":false,"boomAnders":0,"instrument":"scripts/appwerkt.js","node":"v26.12.1"},"telling":{"BEWEZEN":114}}. Experience meldt "NOT_TESTED". Deze verschillende meetlatten mogen niet als één kwaliteitsscore worden gepresenteerd.
+
+Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; dan gedeelde DS/Edge-referenties; vervolgens alle schermrijen per familie migreren. Per rij: rol/tenant, taaklus, Edge-pariteit, mobiel/desktop, lege/laad/fout/offline/verlopen/hersteltoestand, toegankelijkheid en prestaties bewijzen. Historische URL’s blijven behouden of krijgen een getoetste doorverwijzing. Schermen met zorg, minderjarigen, identiteit en geld behouden hun domeingrenzen.
+
+## Reproduceren
+
+`node scripts/premium-inventaris.js --schrijf`
+
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `b4a58de93965dfee1b2fc651bced93783dcb4b686d24b6e8045a2653a089bba9`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

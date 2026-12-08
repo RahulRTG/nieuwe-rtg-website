@@ -1309,3 +1309,49 @@ interviews of automatische openbaarmaking van persoonlijke inhoud. De
 canonieke DS, Heritage-geometrie, fonts en kleurregels blijven van toepassing.
 De menselijke kwaliteitstoets beoordeelt naast schoonheid ook vindbaarheid,
 leesbaarheid, volledige taakvoltooiing, contextbehoud en herstel.
+
+## 21. Goedgekeurde visuele richting en dynamische Edge — 8 december 2026
+
+Deze visuele aanvulling behoudt de volledige functionele scope van §13–20,
+waaronder de twaalf referentie-ervaringen. De drie genoemde conceptreferenties
+vervangen geen werkpakket of oorspronkelijke acceptatie-eis.
+
+
+De eigenaar heeft de verfijnde conceptplaten voor TravelOS, de overige drie
+werelden en de dagelijkse apps als richting gekozen en opdracht gegeven alle
+schermen daarin uit te werken. Schermen mogen worden geconsolideerd wanneer
+dit snelheid, veiligheid, eenvoud en efficiëntie verbetert. Het bestaande
+designsysteem blijft de eigenaar van tokens, componenten en schermtypen.
+
+De wereldstart krijgt cinematografisch beeld en rustige typografie. Dagelijkse
+handelingen krijgen lichte, overzichtelijke werkvlakken, fijne scheidingslijnen
+en doelgerichte inhoud. De Edge gebruikt donker glas, een subtiele metalen rand
+en het bestaande Rahul-teken. Een conceptplaat is geen productiescreenshot:
+beeld, iconen, contrast en afmetingen worden met de echte componenten beoordeeld.
+
+De Edge moet alle toepasselijke apphandelingen kunnen ontsluiten via bestaande
+actie-eigenaars. Navigatie, objectacties, invoer, lopend werk en herstel zijn
+contextafhankelijke presentaties. De balk houdt voorspelbare posities; meer
+handelingen openen een doorzoekbaar werkblad in plaats van steeds kleinere
+knoppen. Handelingen behouden hun serverrechten, bevestiging en domeineigenaar.
+Een editor of canvas mag vanuit de Edge openen en blijft eigenaar van zijn werk.
+
+Consolidatie vereist per oude ingang een nieuwe bestemming, behoud van deeplinks,
+rollen, gegevens en de volledige taaklus. Alleen een andere kleur of een extra
+stylesheet telt niet als migratie. De inventaris en completion blijven bij
+SCHERMEIGENAAR, APPWERKT en het bestaande DS-contract; er komt geen tweede register.
+
+Eerste lokale bouwstap: de DS-Edge bewaart levende bediening bij tijdelijke
+moduswissels (maximaal acht terugstappen, uitsluitend in documentgeheugen).
+Een gewijzigde lid-, zaak-, kantoor-, personeels- of Foundation-sessie wist de
+terugweg bij de volgende modusactie. Zonder leesbare sessieopslag wordt niet
+hervat. Verzenden blokkeert herhaling tijdens een lopend verzoek, behandelt
+synchrone en asynchrone fouten en wist geen inmiddels gewijzigde invoer.
+Dit is nog geen accountbrede invalidatie van alle appoppervlakken of een bewijs
+dat elk domein al alle acties via de Edge aanbiedt.
+
+Open uitvoering: visuele browseracceptatie van deze componenten, de drie
+referentie-ervaringen, migratie van alle families en specialistische schermen,
+volledige Edge-actiedekking per rol/toestand, prestatiemetingen en de gezamenlijke
+eindkwalificatie uit paragraaf 7. De eerder genoemde schatting van 68% visuele
+overeenkomst was geen reproduceerbare livevergelijking en is geen baseline.

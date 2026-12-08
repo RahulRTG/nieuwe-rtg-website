@@ -49,7 +49,16 @@
   function lees(w) {
     var d = w.document, b = blad(w), gebreken = [];
     if (b && !b.doc) return { label: null, herkomst: 'blad', reden: b.reden, gebreken: gebreken };
-    var scherm = Array.prototype.filter.call((b ? b.doc : d).querySelectorAll('[data-hoofdactie]'), aangewezen);
+    var bron = b ? b.doc : d;
+    /* DS verplaatst geen paginaknop naar een verborgen legacy-blad. Daar
+       gelden de echte schermgrenzen: verborgen secties, gesloten dialogen en
+       de achtergrond van een modaal venster zijn geen actuele handelingen. */
+    var ds = bron.documentElement && bron.documentElement.getAttribute('data-ds') === '1';
+    var modaal = ds ? bron.querySelector('dialog:modal') : null;
+    var scherm = Array.prototype.filter.call(bron.querySelectorAll('[data-hoofdactie]'), function (el) {
+      return aangewezen(el) && (!ds || (el.getAttribute('aria-disabled') !== 'true' &&
+        !el.closest('[hidden], [inert], dialog:not([open])') && (!modaal || modaal.contains(el))));
+    });
     var edge = d.querySelector('[data-rtg-edge-primary]:not([hidden])');
     var edgeLabel = aangewezen(edge) ? tekstVan(edge) : '';
     if (scherm.length > 1) gebreken.push('hoofdactie-meervoudig');

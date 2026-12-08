@@ -24,6 +24,13 @@ CI-fout op de module-noemer; zijn negen tests slagen zonder overslaan.
 De object-/commerce-meting ziet nu ook de verplaatste rekeningregelvorm in
 de kern: de extra overlap met gast/buitenshuis is hetzelfde rekeningcontract,
 geen tweede uitvoering van de splitsing. De meting blijft zichtbaar.
+Afsluiting: 210 gerichte tests slagen zonder fail/skip/todo. De mutatiemotor
+bewijst alle drie nieuwe toetsbestanden gevoelig; schoolbrug heeft daarvoor
+een gerichte bronmutatie op commit `60ebfc692`, met groene baseline en
+herstelproef. Norm, deltapoort vanaf `9758ec074` en volledige statische
+controle slagen. De actuele remote CI op `9758ec074` faalde op het inmiddels
+ververste MagnaatLab-register en de 21 open vervalafspraken. Geen remote
+groenclaim over de nieuwe commits; geen merge of uitrol.
 
 Omvang is gemeten op **351 -> 349**, dubbeling blijft **187**. Er zijn nu
 vijf verse, nog niet toegewezen omvangpunten; historische verlagingen worden

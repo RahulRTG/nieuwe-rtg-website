@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-08T07:40:19.163Z",
-    "commit": "d7d62f28a",
+    "op": "2026-12-08T07:41:21.242Z",
+    "commit": "60ebfc692",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.14.0"
   },
@@ -6505,12 +6505,19 @@
       "geprobeerd": 1
     },
     "foundation-schoolbrug.test.js": {
-      "soort": "puur",
-      "staat": "geen bruikbare mutatie",
-      "modules": [
-        "server/foundation/schoolbrug.js"
-      ],
-      "posities": 1
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/foundation/schoolbrug.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-schoolbrug-mutatie.usOE5x/bewijs/foundation-schoolbrug.test.js.evidence.json",
+        "sha256": "f44721fdc910bf57ef33dd22e63f5419a97cdcbe046ab46a5ca0c69121153390",
+        "commit": "60ebfc692cdf6717ada26dbb9dfd8a11d4b3b432",
+        "sourceSha256": "07f074728cfedd59b0cf5eafa0586b0f8ed7756a7c63bd509109c521586095a1",
+        "testSha256": "df103b38ad02fe52f15e1d9c41ffe0ff7fba64c0f47f716794b5e21d34b76469"
+      }
     },
     "foundation-sw-cache.e2e.js": {
       "soort": "gericht",

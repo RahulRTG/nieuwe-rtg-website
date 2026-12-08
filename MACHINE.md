@@ -208,8 +208,8 @@ Twee dingen over dat kapsel liggen vast voordat er een letter van wordt gebouwd:
 - Het kapsel is **geen tweede autorisatielaag**. Elk veld is een verwijzing naar
   de motor die het antwoord bezit. Wie in het kapsel zelf gaat beslissen, heeft
   de 22e capabilitylijst gebouwd (`OS.md`, `CAPABILITEIT.json`:
-  <!--getal:capabiliteit.lijsten-->21<!--/getal--> lijsten met
-  <!--getal:capabiliteit.leden-->248<!--/getal--> leden).
+  <!--getal:capabiliteit.lijsten-->22<!--/getal--> lijsten met
+  <!--getal:capabiliteit.leden-->253<!--/getal--> leden).
 
 ---
 

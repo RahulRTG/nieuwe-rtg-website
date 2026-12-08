@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-08T08:27:16.837Z",
-    "commit": "12d26b56e",
-    "boomVuil": false,
-    "boomAnders": 1,
+    "op": "2026-12-08T11:19:04.927Z",
+    "commit": "1e87243ee",
+    "boomVuil": true,
+    "boomAnders": 15,
     "instrument": "scripts/mutatie.js",
     "node": "v24.18.0"
   },
@@ -1942,11 +1942,18 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "belastingkantoor-modelvrij.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
     "belastingkantoor.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 6,
+      "gezakt": 12,
       "scherp": "gezakt"
     },
     "beleidsafdwingen.test.js": {
@@ -6124,7 +6131,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 4
+      "gezakt": 4,
+      "scherp": "gezakt"
     },
     "foundation-coach-ds.test.js": {
       "soort": "puur",
@@ -6138,7 +6146,8 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 6
+      "gezakt": 6,
+      "scherp": "gezakt"
     },
     "foundation-entry-lifecycle.e2e.js": {
       "soort": "gericht",
@@ -10198,9 +10207,9 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/algpin.js",
-      "operator": "===->!==#0",
+      "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
-      "geprobeerd": 2
+      "geprobeerd": 1
     },
     "legacy-codeportaal-productiepoort.test.js": {
       "soort": "puur",
@@ -15040,7 +15049,7 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "scripts/plaatsvorm.js",
-      "operator": "===->!==#0",
+      "operator": "voorwaarde-omkeren#0",
       "gezakt": 3,
       "geprobeerd": 1
     },
@@ -19629,6 +19638,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 2,
       "scherp": "gezakt"
+    },
+    "spraak-ds.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/spraak.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "spraak-presentatie.test.js": {
       "soort": "puur",

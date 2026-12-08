@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-12-08T07:41:06.552Z",
-  "completedAt": "2026-12-08T07:41:31.156Z",
+  "startedAt": "2026-12-08T08:13:09.057Z",
+  "completedAt": "2026-12-08T08:13:32.438Z",
   "node": "v24.18.0",
   "command": "npm run language:proof",
   "testExitCode": 0,
-  "testOutputSha256": "0fc2f2309d49672824d00e1e6ce7a7e43bc92710c6184c3fb2bd4b3a09540466",
+  "testOutputSha256": "9bc14d9caccd82455a97a3b1be7c0e1af5a0604bcd9406a1d8f9056ab2a49010",
   "sources": {
     "public/apps/access/meaning.js": "268dc805c892ee0e351c14fd2f8d955aa292b556a20af8109bece178559c8bf4",
     "public/apps/access/portal.css": "179b7fd31a231fea52fd7fc30999b115e93cf13001f2f7621275e0abcb40b181",
@@ -27,7 +27,7 @@
     "test/helper.js": "48c1286cbf5e02f128e4ea749ddfa7664ffdaedd013f1c8cae1073174dbd246b",
     "scripts/lib/scherm.js": "9bb3c9eb5390baabb2c69dc798a1e88cfe9d07238f394273221548f53685eb5b",
     "server/translate/batch-model.js": "160464622941708e22843d7e50c6bc92e62512ca2e622f98dd70646543295a6c",
-    "server/translate.js": "58ddf5ccefbbd6ccaa9d1069265c7fbfe249b18f2bc049f9a15c207abc956c1b",
+    "server/translate.js": "3c24de6c207e021f481422aeb067823ddc25c9f5828c44ccc41c9bb24b3a859e",
     "server/translate/cache.js": "832324e000ade8e042e576d2d3abf9284db0fed1977c8d89af63882f9d79825b",
     "server/translate/uitslag.js": "98446b05189312cdda8e60a56685d2f2affad1d226fcc6a3bafad6845c7346dd",
     "server/kern/taalkeuring.js": "0110a0f1fa1e5a23a1676210778a148c3589fe38361197cbe29b73c518c7b271",

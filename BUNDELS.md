@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 532 delen, 1 zonder onderwerp.**
+**75 bundels, 533 delen, 1 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -385,12 +385,13 @@ omlaag.
 
 ## `apps/meldkamer.js`
 
-`public/apps/meldkamer/` -- 4 delen, 480 regels in de delen
+`public/apps/meldkamer/` -- 5 delen, 493 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `meldkamer-01.js` | RTG Meldkamer: het werkscherm van de zes hulpdienst-korpsen |
 | `meldkamer-02.js` | doorverwijzen naar een andere dienst |
+| `meldkamer-02a.js` | Werkhulp: vrije vragen en de afzonderlijke vaste bordtelling |
 | `meldkamer-03.js` | het ketengesprek |
 | `meldkamer-04.js` | het gezamenlijke rampbeeld |
 
@@ -405,7 +406,7 @@ omlaag.
 
 ## `apps/office/app.js`
 
-`public/apps/office/app/` -- 10 delen, 1140 regels in de delen
+`public/apps/office/app/` -- 10 delen, 1151 regels in de delen
 
 | deel | onderwerp |
 |---|---|

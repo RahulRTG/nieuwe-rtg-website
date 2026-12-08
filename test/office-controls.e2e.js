@@ -33,6 +33,30 @@ test('RTDocs zonder AI: kaart verplaatsen, ordenen, heropenen en weghalen blijft
  await page.locator('#mijnDocs [data-open="'+doc.id+'"]').click();await page.locator('#editor.aan').waitFor();
  assert.deepEqual(await titles(),['Eerste kaart']);await page.close();
 }));
+test('Office: terug wacht op wijzigingen na een vertraagde echte autosave',{skip:geenBrowser(pw),timeout:120000},async()=>fixture(async({browser,base,token,api})=>{
+ const page=await pageFor(browser,base,token,1440);await drive(page);
+ await page.locator('#nieuwBord').click();await page.locator('#editor.aan').waitFor();
+ await page.locator('#titel').fill('Bewaren met late reactie');
+ await page.locator('[data-bnieuw]').first().click();await page.locator('[data-bv="titel"]').fill('Blijft');
+ await page.locator('[data-bnieuw]').first().click();await page.locator('[data-bv="titel"]').fill('Gaat weg');
+ let vrij,ontvangen,gehouden=false;
+ const wacht=new Promise(r=>{vrij=r}),klaar=new Promise(r=>{ontvangen=r});
+ try{
+  await page.route('**/api/kantoorpakket/bewaar',async route=>{
+   if(gehouden)return route.continue();gehouden=true;
+   const response=await route.fetch();ontvangen();await wacht;await route.fulfill({response});
+  });
+  await page.locator('[data-bv="titel"]').fill('Verdwijnt na deze autosave');
+  await klaar;
+  await page.locator('[data-bweg]').click();
+  await page.locator('#editTerug').click();
+  assert.equal(await page.locator('#editor.aan').isVisible(),true,'de editor blijft open zolang bewaren niet bevestigd is');
+  vrij();await page.locator('#nieuwBord').waitFor();
+  const doc=(await api('mijn')).docs.find(d=>d.titel==='Bewaren met late reactie');assert.ok(doc);
+  const saved=await api('open',{id:doc.id});
+  assert.deepEqual(saved.inhoud.lijsten.flatMap(l=>l.kaarten).map(k=>k.titel),['Blijft']);
+ }finally{vrij();await page.close();}
+}));
 test('Office: een oud lijstantwoord brengt geen verwijderd document terug in de drive of RTDocs',{skip:geenBrowser(pw)},async()=>{
  for(const front of [false,true])await fixture(async({browser,base,token,api})=>{
   const own=await api('maak',{soort:'tekst',titel:'Moet verdwenen blijven'});

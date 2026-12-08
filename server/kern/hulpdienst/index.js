@@ -79,7 +79,15 @@ module.exports = ({ db, save, crypto, anthropic, findSupplier }) => {
   }
 
   /* ---------- de meldkamer-AI ---------- */
-  async function meldkamerAi(s, vraag) {
+  async function meldkamerAi(s, vraag, opdracht) {
+    if (!isHulp(s)) return { status: 403, error: 'Alleen een hulpdienst heeft dit bord.' };
+    if (opdracht !== undefined) {
+      if (opdracht !== 'bordoverzicht' || (vraag !== undefined && vraag !== ''))
+        return { status: 422, error: 'Kies bordoverzicht zonder vrije vraag. Deze vaste controle doet geen triage of inzetbesluit.' };
+      const b = overzicht(s);
+      const beddenBekend = !!(db.data.hulp && db.data.hulp.bedden && Object.hasOwn(db.data.hulp.bedden, s.code));
+      return require('./bordfeiten')(b, beddenBekend);
+    }
     const v = schoonTekst(vraag, 400);
     if (!v) return { status: 400, error: 'Wat wilt u weten?' };
     const o = overzicht(s);

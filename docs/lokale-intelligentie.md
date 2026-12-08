@@ -56,6 +56,31 @@ beoordeling en besluiten blijven afzonderlijk bij een bevoegde mens. Deze grens
 is geen bewijs dat alle betreffende functies al zijn omgebouwd; handmatige
 werkkaarten tellen niet als automatische uitvoering.
 
+### Hulpdiensten: bordfeiten zonder triage
+
+De opdracht `bordoverzicht` telt het bestaande eigen korpsbord zonder model,
+voor politie, brandweer, ambulance, special forces, ziekenhuis en huisarts.
+De bronvensters blijven expliciet: maximaal vijftig eigen meldingen, twintig
+bijstandsregels en dertig opnames of consulten. Het overzicht deelt geen
+patiëntgegevens, wijst geen eenheid toe en beoordeelt geen urgentie of diagnose.
+Een ontbrekende beddenstand heet onbekend, een ongeldige waarde wordt geweigerd
+en een bezetting boven het geregistreerde totaal verschijnt als bronconflict.
+Een verschil tussen totaal en bezet is alleen rekenwerk, geen opnamebesluit.
+Het scherm blijft een oefenomgeving, geen officiële meldkamer. De bestaande
+toegangs- en korpsgrenzen blijven gelden; de gegevens worden niet gewijzigd.
+
+### Privékantoor: statusoverzicht zonder uitvoering
+
+De opdracht `statusoverzicht` gebruikt de bestaande eigen kantoorprojectie:
+beslissingen, zaken in uitvoering, achterstallige punten, weekpunten,
+bronstoringen en begrensde bronnen. Maximaal veertig bestaande bronregels zijn
+zichtbaar. De knop geeft dezelfde modelvrije uitvoering met AI aan en uit.
+Een ontbrekende bron wordt niet stil als een lege bron behandeld. Het overzicht
+maakt geen zaak, vergroot geen mandaat en bevestigt geen boeking. Vrije vragen
+blijven apart. De bestaande Lifestyle-/Business-poort en de eigen dossiergrens
+gelden ook voor deze opdracht. Een laat antwoord overschrijft geen nieuwere
+keuze in het scherm.
+
 ### Bank: rekeningfeiten zonder persoonlijk advies
 
 De expliciete opdracht `rekeningoverzicht` telt uitsluitend de rekeningstanden

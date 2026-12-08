@@ -25,10 +25,29 @@ module.exports = (ctx) => {
      De context die hij meekrijgt is het NU-beeld en de delegatiestand, want dat
      is precies wat het antwoord anders maakt: bij L4 op vervoer mag hij zeggen
      "dat regelen wij", bij L2 hoort hij te zeggen "dat leggen wij u voor". */
-  async function bureauAI(key, vraag) {
+  async function bureauAI(key, vraag, opdracht) {
+    if (opdracht !== undefined && (opdracht !== 'statusoverzicht' || (vraag !== undefined && vraag !== ''))) {
+      return { status: 422, error: 'Kies statusoverzicht zonder vrije vraag. Dit overzicht voert geen verzoek uit.' };
+    }
     const q = schoon(vraag, 500);
     const beeld = nuBeeld(key, graaf(key));
+    if (beeld.error) return beeld;
     const del = delegatie(key);
+    if (opdracht === 'statusoverzicht') {
+      const t = beeld.tellingen;
+      const tellingen = Object.fromEntries(['beslissingen', 'lopend', 'achterstallig', 'storingen', 'afgekapt', 'dezeWeek']
+        .map(k => [k, t[k]]));
+      if (Object.values(tellingen).some(n => !Number.isSafeInteger(n) || n < 0))
+        return { status: 422, error: 'Het kantooroverzicht bevat geen geldige tellingen. Probeer het opnieuw.' };
+      const regels = (beeld.regels || []).map(r => ({ soort: r.soort, tekst: r.tekst, detail: r.detail }));
+      return { status: 200, ok: true, ai: false, handmatig: false, modus: 'regels', bron: 'bureau-statusoverzicht-v1',
+        werkkaart: null, opdracht, kop: beeld.kop, datum: beeld.datum, tellingen, regels,
+        antwoord: 'Automatisch statusoverzicht: ' + tellingen.beslissingen + ' beslissingen, ' + tellingen.lopend +
+          ' zaken in uitvoering, ' + tellingen.achterstallig + ' achterstallige punten, ' + tellingen.dezeWeek +
+          ' punten deze week. ' + tellingen.storingen + ' bronstoringen en ' + tellingen.afgekapt +
+          ' begrensde bronnen. Maximaal 40 bronregels worden getoond; dit is geen garantie dat alles is afgedekt. Er is niets aangevraagd of bevestigd. Beoordeling en uitvoering blijven bij de bevoegde mens.',
+        mandaten: del.domeinen.map(d => ({ naam: d.naam, niveau: d.niveau })) };
+    }
     const magZelf = del.domeinen.filter(d => d.niveau >= 3).map(d => d.naam.toLowerCase());
     /* Deze zin gaat naar het lid en niet alleen naar het model, dus hij is
        geschreven en niet met haakjes in elkaar gezet: "1 zaak/zaken lopen" is

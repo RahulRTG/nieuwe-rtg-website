@@ -507,6 +507,12 @@ test('overheid, sportclub en Privékantoor geven in de strikte stand een bronkaa
   assert.equal(kantoor.status, 200, JSON.stringify(kantoor.body));
   await elevateTier(base, lid, 'lifestyle', kantoor.body.token);
   verwachtKaart(await api('/api/member/bureau/ai', { vraag: 'Regel een tafel voor mij.' }, lid), 'bureau-overzicht-en-mandaat');
+  const bureauFeiten = await api('/api/member/bureau/ai', { opdracht: 'statusoverzicht' }, lid);
+  assert.equal(bureauFeiten.status, 200);
+  assert.equal(bureauFeiten.body.ai, false);
+  assert.equal(bureauFeiten.body.handmatig, false);
+  assert.equal(bureauFeiten.body.bron, 'bureau-statusoverzicht-v1');
+  assert.match(bureauFeiten.body.antwoord, /niets aangevraagd of bevestigd/);
   verwachtKaart(await api('/api/member/lifestyle/ai', { vraag: 'Regel een tafel voor mij.' }, lid), 'lifestyle-overzicht');
 });
 
@@ -556,6 +562,12 @@ test('bank, rampbeeld, hulpdiensten, defensie, luchthaven en marechaussee blijve
   bronkaart(await api('/api/lucht/ai', { vraag: 'Wat pak ik als eerste op?' }, lucht), 'luchthaven-cockpit-en-veiligheidsregels');
   bronkaart(await api('/api/kmar/ai', { vraag: 'Waar begin ik vandaag?' }, kmar), 'brigadecockpit-en-rolregels');
   bronkaart(await api('/api/supplier/hulp/ai', { q: 'Welke eenheid past hierbij?' }, guardia), 'meldkamerbord-en-prioregels');
+  const hulpFeiten = await api('/api/supplier/hulp/ai', { opdracht: 'bordoverzicht' }, guardia);
+  assert.equal(hulpFeiten.status, 200);
+  assert.equal(hulpFeiten.body.ai, false);
+  assert.equal(hulpFeiten.body.handmatig, false);
+  assert.equal(hulpFeiten.body.bron, 'eigen-korpsbord-v1');
+  assert.match(hulpFeiten.body.antwoord, /geen 112-centrale/);
   bronkaart(await api('/api/supplier/def/ai', { q: 'Wat moet ik controleren?' }, garnizoen), 'stafborden-en-logistieke-regels');
   bronkaart(await api('/api/office/rampbeeld/ai', { q: 'Wat is zichtbaar?' }, kantoor.body.token), 'rampbeeld-en-inzetregels');
 

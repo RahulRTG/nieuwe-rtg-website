@@ -225,7 +225,8 @@ async function vNu(){
     + '<div><label class="lbl">Tot</label><input class="veld" id="rvT" type="date"></div>'
     + '<button class="knop stil" id="rvK">Wat raakt dat?</button></div><div id="rvUit"></div></div>';
 
-  h += '<div class="kaart"><h2>Werkhulp</h2><div class="sub">Zeg wat u geregeld wilt hebben. Zonder model krijgt u een handmatige werkkaart; bevestigen doet altijd een mens.</div>'
+  h += '<div class="kaart"><h2>Werkhulp</h2><div class="sub">Het statusoverzicht telt automatisch zonder AI. Een vrije vraag blijft apart; beoordeling en bevestiging doet een bevoegd mens.</div>'
+    + '<button class="knop stil" id="aiFeiten">Statusoverzicht zonder AI</button>'
     + '<div class="rij"><div><input class="veld" id="aiV" placeholder="Wij gaan in augustus zes weken naar Ibiza…"></div>'
     + '<button class="knop" id="aiK">Vraag</button></div>'
     + '<div class="chatbox verborgen mt-m" id="aiUit"></div></div>';
@@ -297,14 +298,20 @@ async function vNu(){
   const toonWerkantwoord = (el, r) => {
     const kaart = r && r.werkkaart;
     const vervolg = kaart && Array.isArray(kaart.volgende) ? kaart.volgende.map(x => x.label).filter(Boolean).join(' · ') : '';
-    const label = r && r.ai === false ? 'AI-vrije werkkaart · bron: '+(r.bron || 'lokale gegevens')+'\n' : '';
-    el.textContent = label + (r && r.antwoord || '') + (vervolg ? '\n\nVolgende stap: '+vervolg : '');
+    const label = r && r.ai === false ? (r.handmatig ? 'AI-vrije werkkaart' : 'Automatisch zonder AI')+' · bron: '+(r.bron || 'lokale gegevens')+'\n' : '';
+    el.textContent = label + (r && r.antwoord || '') + (vervolg ? '\n\nVolgende stap: '+vervolg : '')
+      + (r && r.regels ? '\n\n' + r.regels.map(x => x.tekst + (x.detail ? ' '+x.detail : '')).join('\n') : '');
   };
-  $('#aiK').onclick = async () => {
-    const v = $('#aiV').value.trim(); if(!v) return;
+  let hulpGeneratie = 0;
+  const vraagHulp = async body => {
+    const generatie = ++hulpGeneratie;
     const u = $('#aiUit'); u.style.display='block'; u.textContent='Een moment…';
-    try{ const a = await api('/api/member/bureau/ai', {vraag:v}); toonWerkantwoord(u, a); }
-    catch(e){ u.textContent = e.message; }
+    try{ const a = await api('/api/member/bureau/ai', body); if (generatie === hulpGeneratie && u.isConnected) toonWerkantwoord(u, a); }
+    catch(e){ if (generatie === hulpGeneratie && u.isConnected) u.textContent = e.message; }
+  };
+  $('#aiFeiten').onclick = () => vraagHulp({opdracht:'statusoverzicht'});
+  $('#aiK').onclick = () => {
+    const v = $('#aiV').value.trim(); if(v) vraagHulp({vraag:v});
   };
   $('#paneel').querySelectorAll('.js-ja,.js-nee').forEach(b => b.onclick = async () => {
     try{ await api('/api/member/bureau/zaak/beslis', {id:b.dataset.id, akkoord:b.classList.contains('js-ja')});

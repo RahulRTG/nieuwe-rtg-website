@@ -97,6 +97,23 @@ test('3. de AI-griffier helpt met het beeld en oordeelt nooit', async () => {
   assert.match(r.body.antwoord, /rechter/i, 'het antwoord wijst naar de rechter als beslisser');
 });
 
+test('modelvrije rolcontrole bewaakt de rijkspoort en verandert geen zaken of uitspraken', async () => {
+  const pad = '/api/overheid/rb/ai', b = { opdracht: 'rolcontrole', datum: morgen() };
+  assert.equal((await api(base, pad, b)).status, 401);
+  assert.equal((await api(base, pad, b, partner)).status, 403);
+  assert.equal((await api(base, pad, b, lid)).status, 401);
+  const voor = (await api(base, '/api/overheid/rb/zaken', {}, rijk)).body;
+  const rol = (await api(base, '/api/overheid/rb/rol', { datum: b.datum }, rijk)).body;
+  const r = await api(base, pad, b, rijk);
+  assert.equal(r.status, 200); assert.equal(r.body.ai, false); assert.equal(r.body.handmatig, false);
+  assert.deepEqual(r.body.regels.map(x => x.ref), rol.rol.map(x => x.ref));
+  assert.equal(r.body.tellingen.zittingen, rol.rol.length);
+  assert.equal((await api(base, pad, { ...b, vraag: 'Beoordeel deze zaak' }, rijk)).status, 422);
+  assert.equal((await api(base, pad, { ...b, datum: '2030-02-30' }, rijk)).status, 422);
+  assert.equal((await api(base, pad, b, rijk)).status, 200, 'herstel na fout');
+  assert.deepEqual((await api(base, '/api/overheid/rb/zaken', {}, rijk)).body, voor);
+});
+
 test('4. de PDA-receptie: een bezoeker krijgt een badge en wordt weer uitgeschreven -- op elke locatie', async () => {
   for (const locatie of ['rechtbank', 'gemeentehuis']) {
     const o = await api(base, '/api/overheid/pda/overzicht', { locatie }, rijk);

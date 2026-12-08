@@ -6,9 +6,16 @@
 const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 
 module.exports = (ctx) => {
-  const { anthropic, schoon, rbCockpit } = ctx;
+  const { anthropic, schoon, rbCockpit, rbRol } = ctx;
 
-  return async function rbAI(vraag) {
+  return async function rbAI(vraag, opdracht, datum) {
+    if (opdracht !== undefined) {
+      if (opdracht !== 'rolcontrole' || (vraag !== undefined && vraag !== '') ||
+          typeof datum !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(datum) ||
+          !Number.isFinite(Date.parse(datum + 'T00:00:00Z')) || new Date(datum + 'T00:00:00Z').toISOString().slice(0, 10) !== datum)
+        return { status: 422, error: 'Kies rolcontrole met een bestaande kalenderdatum (jjjj-mm-dd), zonder vrije vraag.' };
+      return require('./rechtbank-rolcontrole')(rbRol(datum));
+    }
     const c = rbCockpit();
     const beeld = c.zaken + ' zaken (' + Object.entries(c.perStatus).map(([k, v]) => v + ' ' + k).join(', ') + '), ' +
       c.rolVandaag + ' op de rol van vandaag, gemiddelde doorlooptijd ' + c.doorloopDagen + ' dagen, ' +

@@ -56,6 +56,19 @@ beoordeling en besluiten blijven afzonderlijk bij een bevoegde mens. Deze grens
 is geen bewijs dat alle betreffende functies al zijn omgebouwd; handmatige
 werkkaarten tellen niet als automatische uitvoering.
 
+### Rechtbank: rolcontrole zonder juridisch oordeel
+
+De opdracht `rolcontrole` vereist een expliciete geldige kalenderdatum en
+accepteert geen vrije vraag. De bestaande rijkspoort blijft gelden. Alleen
+geregistreerde tijden, zalen en klaarzetstatussen worden gecontroleerd; een
+dubbel tijdstip in dezelfde zaal wordt gemeld. Zonder geregistreerde duur is
+overlap niet vast te stellen. Geen controlepunt betekent niet dat de planning
+juist is. Het resultaat bevat zaakreferenties, maar geen partijen of zaakinhoud.
+Het maakt geen planning, prioriteit, juridische beoordeling of uitspraak.
+Een wijziging van de datum maakt een lopend antwoord ongeldig; opnieuw lezen
+toont een door een mens gewijzigde klaarzetstatus. Met AI aan geldt hetzelfde
+modelvrije contract. De bestaande vrije vraag blijft apart.
+
 ### Gezamenlijk rampbeeld: ketenfeiten zonder inzetadvies
 
 De opdracht `ketenoverzicht` gebruikt uitsluitend het al toegestane beeld:

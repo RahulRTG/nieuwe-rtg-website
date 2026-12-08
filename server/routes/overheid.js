@@ -44,7 +44,7 @@ module.exports = (kern) => {
   app.post('/api/overheid/rb/rol', supplierAuth, rijk, (req, res) => res.json(overheid.rbRol(String(req.body.datum || ''))));
   app.post('/api/overheid/rb/uitspraak', supplierAuth, rijk, (req, res) => stuur(res, overheid.rbUitspraak(wie(req), String(req.body.ref || ''), req.body || {})));
   app.post('/api/overheid/rb/ai', supplierAuth, rijk, async (req, res) => {
-    try { res.json(await overheid.rbAI(String(req.body.vraag || ''))); }
+    try { stuur(res, await overheid.rbAI(req.body.vraag, req.body.opdracht, req.body.datum)); }
     catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 

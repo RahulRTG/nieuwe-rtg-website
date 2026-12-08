@@ -133,7 +133,10 @@
       <div class="i-eq0sgi rij">
         <input class="veld" id="rolDatum" type="date">
         <button class="knop stil" id="rolLaad">Toon de rol</button>
+        <button class="knop stil" id="rolControle" type="button">Controleer deze datum zonder AI</button>
       </div>
+      <p class="stil">Controleert geregistreerde tijden, zalen en klaarzetstatus; geen juridische beoordeling of prioritering.</p>
+      <div id="rolControleUit" role="status"></div>
       <div id="rolLijst"></div>
     </section>
 
@@ -169,7 +172,7 @@
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = '1'; clearTimeout(m._t); m._t = setTimeout(() => m.style.opacity = '0', 2800); }
-let TOKEN = null, ZALEN = [], TYPEN = {}, BESLISSINGEN = [];
+let TOKEN = null, ZALEN = [], TYPEN = {}, BESLISSINGEN = [], rolControleGeneratie = 0;
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}),
   body: JSON.stringify(body || {})
@@ -182,6 +185,8 @@ const CODE = 'RIJK';
 const SLEUTEL = 'rtg_werk_' + CODE.toLowerCase();
 function afgemeld(){
   TOKEN = null;
+  rolControleGeneratie++;
+  $('#rolControleUit').textContent = '';
   try { localStorage.removeItem(SLEUTEL); } catch(e){}
   const w = document.getElementById('wissel'); if (w) w.hidden = true;
   $('#app').hidden = true; $('#login').hidden = false;
@@ -329,6 +334,21 @@ async function laadRol(){
   } catch(e){ meld(e.message); }
 }
 $('#rolLaad').addEventListener('click', laadRol);
+$('#rolDatum').addEventListener('input', () => { rolControleGeneratie++; $('#rolControleUit').textContent = ''; });
+$('#rolControle').addEventListener('click', async () => {
+  const datum = $('#rolDatum').value, generatie = ++rolControleGeneratie, uit = $('#rolControleUit');
+  uit.textContent = 'Rolcontrole ophalen…';
+  try {
+    const r = await api('/api/overheid/rb/ai', { opdracht: 'rolcontrole', datum });
+    if (generatie !== rolControleGeneratie) return;
+    uit.textContent = 'Automatisch zonder AI · bron: '+r.bron+' · '+r.antwoord;
+    for (const regel of r.regels) {
+      const p = document.createElement('p');
+      p.textContent = regel.ref+' · '+regel.tijd+' · '+regel.zaal+' · '+(regel.controles.join('; ') || 'Geen controlepunt in deze beperkte controle');
+      uit.appendChild(p);
+    }
+  } catch(e) { if (generatie === rolControleGeneratie) uit.textContent = e.message; }
+});
 
 async function laadBeroepen(){
   try {

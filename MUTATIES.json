@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T08:17:28.039Z",
-    "commit": "8ec690e60",
+    "op": "2026-12-08T08:27:16.837Z",
+    "commit": "12d26b56e",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -7914,11 +7914,18 @@
       "gezakt": 2,
       "scherp": "overleefd"
     },
+    "homekit-modelvrij.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
     "homekit.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5,
+      "gezakt": 7,
       "scherp": "gezakt"
     },
     "hoofdzekering-weerbaar.test.js": {

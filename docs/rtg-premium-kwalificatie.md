@@ -8,6 +8,8 @@ De eerste Edge-reparatiekandidaat is `263790270`; daarop is de volledige
 316-schermmeting opnieuw uitgevoerd. Vervolgcorrecties en hun gerichte hertests
 staan hieronder; eerdere resultaten worden niet stilzwijgend aan nieuwe code
 toegeschreven.
+De vervolgcorrecties staan in lokale commit `ab60cdf84`. Daarna zijn alleen
+de afgeleide documentatie en dit verslag bijgewerkt.
 
 **Nog niet 100% gekwalificeerd.** Dit document rapporteert de werkelijk
 uitgevoerde proeven en de ontbrekende dekking. Een groene test van een
@@ -57,6 +59,9 @@ andere tests falen, en zijn complete lijst is geen uitvoeringsbewijs.
 | Bestaande Edge-integratie na herstel | 14 tests geslaagd, 0 skips | actieve bladen, leespad, gewichtlaag, één balk, leveranciersbediening |
 | Volledige Edge-ratel na herstel | Geslaagd op `263790270` | 316 bezocht, 286 met blikveld, 29 redirects, één zonder blikveld, nul laadfouten; acht bestaande meervoudige hoofdacties blijven |
 | Vervolgcorrecties: gerichte hertests | 33 geslaagd, 0 skips | browsercomponenten, Reisboek-voorzijde, Edge-appmenu, continuïteit en Rahul |
+| Reisboek na modulesplitsing | 6 geslaagd, 0 skips | echte server: toegangspoort, reis vastleggen, document toevoegen, drie extra viewport/taalcombinaties |
+| Aanvullende contractcontroles | 23 geslaagd, 0 skips | inventaris, shell-laadketen en Edge-leespad; overlap met eerdere controles |
+| Huisregelcontrole na correcties | Geslaagd, exit 0 | statische huisregels en afgeleide documenten; geen product- of vrijgavebewijs |
 
 Testlogs staan in `artifacts/experience/premium-qualification/`. De eerste
 sandboxpogingen met lokale serverstarts zijn apart als omgevingsfout herkend;
@@ -132,6 +137,24 @@ renderer geladen; de Edge-module heeft een kortere inleidende toelichting;
 de vier streeptekens zijn vervangen. Beide modules passen weer binnen 10 KiB.
 Ook herstel van de taxitab zonder URL-hash is expliciet getest: de coveractie
 mag dan niet tegelijk hoofdactie blijven. De 33 gerichte hertests zijn groen.
+De drie afgeleide documenten zijn met hun bestaande generators bijgewerkt.
+De laatste `node scripts/check.js` eindigde met `Alles in orde` (log:
+`check-eind.log`). Daarbij meldt de controle nog steeds 912 vervallen
+APPWERKT-bewijzen bij alle 114 app-rijen. Dat is een expliciete open
+releasekwestie, geen bewijs dat deze apps nu allemaal werken of allemaal stuk
+zijn. De volledige APPWERKT-hermeting is nog vereist.
+
+## Eerstvolgende kwalificatiewerkvoorraad
+
+1. De acht meervoudige hoofdacties per daadwerkelijke schermtoestand onderzoeken
+   en corrigeren; een groen gebleven ratel is geen afwezigheid van gebreken.
+2. De vijf onbesliste rolgevallen opnieuw uitvoeren met levende
+   sessiecontroles, plus de buiten bereik gebleven rollen/objectgrenzen.
+3. APPWERKT en de volledige Experience/toegankelijkheidsronde op de definitieve
+   kandidaat afronden met begrensde gelijktijdigheid; geen oude logs promoveren.
+4. Ontbrekende dynamische interacties, netwerktoestanden en Edge-pariteit aan
+   werkelijk uitgevoerd bewijs koppelen. Menselijke taakbeoordeling en
+   providergebonden proeven blijven aparte vereisten.
 
 ### Rollen: begrensd groen, geen algemene veiligheidsclaim
 

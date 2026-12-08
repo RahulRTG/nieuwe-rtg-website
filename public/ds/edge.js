@@ -13,6 +13,21 @@
   var h = R.hulp, el = h.el, svg = h.svg;
   var MODI = {};
   var edge = null, balk = null, blad = null, modusNaam = null, vorige = [], terugFocus = null;
+  var standSessie;
+  /* Alleen een wisgrens voor vluchtige UI, nooit een bevoegdheidsoordeel.
+     De sessiesleutels zijn die van shared/accounts-os.js. */
+  function sessieGrens() {
+    try {
+      return JSON.stringify(['rtg_member_token', 'rtg_sup_token', 'rtg_office_token',
+        'rtg_pda_token', 'rtf_sessie'].map(function (k) { return w.localStorage.getItem(k); }));
+    } catch (e) { return null; }
+  }
+  function zelfdeSessie() {
+    var nu = sessieGrens(), gelijk = nu !== null && nu === standSessie;
+    standSessie = nu;
+    if (!gelijk) vorige = [];
+    return gelijk;
+  }
 
   /* Eén gereedsignaal voor de DS-presentatie. Tijdens de migratie wachten nog
      consumenten op het bestaande rtgDesktopState-contract. Dat attribuut zegt
@@ -137,17 +152,40 @@
     balk.textContent = '';
     balk.setAttribute('data-ds-modus', naam);
     modusNaam = naam;
+    standSessie = sessieGrens();
     MODI[naam](opties);
     gereed();
   }
 
+  /* Alleen de levende bediening tijdelijk parkeren: geen opslag, kopie van
+     domeingegevens of opnieuw uitgevoerde listeners bij terugkeer. */
+  function bewaarStand() {
+    return { naam: modusNaam, nodes: Array.prototype.slice.call(balk.childNodes),
+      focus: balk.contains(d.activeElement) ? d.activeElement : null };
+  }
+
   var api = {
     modus: function (naam, opties) {
+      if (!MODI[naam]) throw new Error('RTGDs.edge: onbekende modus ' + naam);
       if (!edge) maak();
-      if (modusNaam && modusNaam !== naam) vorige.push(modusNaam);
+      if (zelfdeSessie() && balk && modusNaam && modusNaam !== naam) {
+        vorige.push(bewaarStand());
+        if (vorige.length > 8) vorige.shift();
+      }
       zet(naam, opties);
     },
-    terug: function () { zet(vorige.pop() || 'navigatie'); },
+    terug: function () {
+      if (!zelfdeSessie()) return zet('navigatie');
+      var stand = vorige.pop();
+      if (!stand) return zet('navigatie');
+      sluitBlad();
+      balk.textContent = '';
+      stand.nodes.forEach(function (node) { balk.appendChild(node); });
+      modusNaam = stand.naam;
+      balk.setAttribute('data-ds-modus', modusNaam);
+      if (stand.focus && stand.focus.isConnected) stand.focus.focus();
+      gereed();
+    },
     huidig: function () { return modusNaam; },
     modi: function () { return Object.keys(MODI); },
     /* Voor /ds/edge-modi.js: een modus registreren en de bouwstenen lenen. */

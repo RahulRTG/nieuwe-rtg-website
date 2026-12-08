@@ -141,6 +141,7 @@
     var stuur = el('button', 'ds-edge__knop', { type: 'button', 'aria-label': 'Verstuur' });
     stuur.innerHTML = svg(I.stuur);
     stuur.addEventListener('click', function () {
+      if (stuur.disabled) return;
       var t = veld.value.trim();
       if (!t) return veld.focus();
       bij(t, stuur, veld);
@@ -192,8 +193,18 @@
     veldMetStuur(balk, opties.label || 'Bericht', opties.max || 2000, function (t, stuur, veld) {
       if (typeof opties.verstuur !== 'function') return;
       stuur.disabled = true;
-      Promise.resolve(opties.verstuur(t)).then(function () { veld.value = ''; })
-        .catch(function () {}).then(function () { stuur.disabled = false; veld.focus(); });
+      Promise.resolve().then(function () { return opties.verstuur(t); }).then(function (resultaat) {
+        if (resultaat === false || (resultaat && (resultaat.ok === false || resultaat.error))) {
+          throw new Error('Bericht niet verzonden');
+        }
+        /* Tijdens het verzenden kan iemand al aan de volgende zin beginnen. */
+        if (veld.value.trim() === t) veld.value = '';
+      }).catch(function () {
+        if (!stuur.isConnected) return;
+        var melding = el('p', 'ds-edge__bladtekst', { role: 'status' });
+        melding.textContent = 'Uw bericht is niet verzonden. Uw tekst blijft staan; probeer het opnieuw.';
+        D.openBlad('Bericht niet verzonden', stuur, melding);
+      }).then(function () { stuur.disabled = false; });
     });
   });
 }(window, document));

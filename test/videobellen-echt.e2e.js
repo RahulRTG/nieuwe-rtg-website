@@ -37,7 +37,7 @@ async function wereld(naam, fn) {
 test('videobellen: dezelfde browsertaak bewijst beeld, signalingherstel, beeindiging en geen herleving',
   { skip: geenBrowser(pw), timeout: 300000 }, async () => {
   const w = await maakWereld('echtbellen-voltooi', undefined, { behoudAdres: true });
-  const gezien = { voltooibaar: [], persistent: [], herstelbaar: [], menselijk: [] };
+  const gezien = { voltooibaar: [], persistent: [], herstelbaar: [], menselijk: [], bevoegd: [] };
   try {
     await scenario.loop(w, async (bewijs, wat, fn) => {
       assert.ok(gezien[bewijs], 'onbekende bewijsdimensie: ' + bewijs);
@@ -46,7 +46,8 @@ test('videobellen: dezelfde browsertaak bewijst beeld, signalingherstel, beeindi
       gezien[bewijs].push({ wat, ziet: uit.ziet });
     });
     for (const [bewijs, schakels] of Object.entries(gezien)) {
-      assert.ok(schakels.length >= 3, bewijs + ' heeft minder dan drie betekenisvolle schakels');
+      const minimum = bewijs === 'bevoegd' ? 1 : 3;
+      assert.ok(schakels.length >= minimum, bewijs + ' mist betekenisvolle schakels');
     }
     assert.equal(w.browser.ingang, scenario.ingang);
     assert.ok(w.browser.bezocht.includes(scenario.ingang));

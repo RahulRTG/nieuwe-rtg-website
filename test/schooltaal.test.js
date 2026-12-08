@@ -25,7 +25,7 @@ function office(pad, body, token) {
 const json = r => r.json();
 
 test.before(async () => {
-  ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '' }, wachtPad: '/api/foundation/health' }));
+  ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '', RTG_AI_UIT: '1' }, wachtPad: '/api/foundation/health' }));
 });
 test.after(() => {
   if (child) try { child.kill('SIGKILL'); } catch (e) {}
@@ -98,10 +98,16 @@ test('2. tweetalig overzicht: de eigen taal ernaast, het Nederlands blijft staan
   assert.equal(nl.school[0].vertaling, undefined);
 });
 
-test('3. de eigen Rahul doet mee: bijles wordt tweetalig zodra de thuistaal bekend is', async () => {
+test('3. zonder model wordt vrije bijles niet als tweetalige uitleg voorgesteld of bewaard', async () => {
   const { klas, g, kindToken, profielId } = await opzet('Bijles');
   await api('/api/foundation/school/taal', { code: g.code, token: g.token, klasCode: klas.code, profielId, taal: 'uk' });
   const r = await json(await api('/api/foundation/school/bijles/vraag', { code: g.code, token: kindToken, klasCode: klas.code, tekst: 'Ik snap de som niet.' }));
-  assert.match(r.text, /eigen taal/i, 'Rahul legt het in de thuistaal uit');
-  assert.match(r.text, /Nederlands/, 'en zet het Nederlands ernaast: zo leer je beide');
+  assert.equal(r.ai, false);
+  assert.equal(r.handmatig, true);
+  assert.equal(r.persoonlijkAntwoord, false);
+  assert.equal(r.bewaarAlsCoachbeurt, false);
+  assert.equal(r.werkkaart.capability, 'bijles.vraag');
+  assert.match(r.text, /geen persoonlijke bijlesuitleg/);
+  const gesprek = await json(await api('/api/foundation/school/bijles/gesprek', { code: g.code, token: kindToken }));
+  assert.deepEqual(gesprek.beurten, [], 'geen nagebootste tweetalige coachbeurt in het kinddossier');
 });

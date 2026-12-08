@@ -757,6 +757,9 @@ const EIGEN_MODULE = new Map([
   ['sqlite-tombstone-restart.test.js', ['server/db/sqlite.js']],
   // This test executes the browser language loader in a VM, not through require.
   ['i18n-dictionary.test.js', ['public/shared/i18n.js']],
+  // De spraakpresentatie gebruikt een browserfixture, geen API-antwoord.
+  // Muteren moet de werkelijk geladen bediening raken, niet de liegpoort.
+  ['spraak-ds.e2e.js', ['public/shared/spraak.js']],
   /* De grendel op een openbare Magnaat Test-installatie draait VOOR er ook maar
      een route bestaat: server/config.js weigert de start. Tien van de twaalf
      rijen doen daarom nooit een verzoek, en de twee die wel een proces starten

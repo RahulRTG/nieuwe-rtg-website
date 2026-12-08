@@ -31,7 +31,12 @@ function handmatigeHulp(kind) {
     steun: 'Veilige steun inschakelen', gevoel: 'Even veilig verder', pesten: 'Hulp bij pesten organiseren',
     gezondheid: 'Een zorgstap kiezen', baby: 'Een babystap kiezen', tiener: 'Samen een tienerstap kiezen',
     mediawijs: 'Een mediawijze afspraak maken', dromen: 'Een wens klein maken' })[kind] || 'Handmatig verder';
-  const nood = acuut ? ' Is er direct gevaar? Bel 112. Bij gedachten aan zelfbeschadiging: 113 of 0800-0113.' : '';
+  // Vaste Nederlandse contactroutes, geen beoordeling van de vrije vraag.
+  // Bronnen: kindertelefoon.nl/bellen, 113.nl/heb-je-nu-hulp-nodig/hulplijn
+  // en thuisarts.nl/spoed-wie-bel-je (gecontroleerd 8 december 2026).
+  const nood = (acuut ? ' Is er direct gevaar? Bel 112. Bij gedachten aan zelfdoding in Nederland: bel 113 of gratis 0800-0113; chatten kan via 113.nl.' : '') +
+    (['gevoel', 'pesten', 'tiener'].includes(kind) ? ' Voor kinderen van 8 tot 18 jaar in Nederland: de Kindertelefoon is gratis bereikbaar op 0800-0432.' : '') +
+    (kind === 'gezondheid' ? ' Bespreek gezondheidsvragen met je huisarts. Snel een arts nodig buiten kantooruren? Bel de huisartsen-spoedpost. Bij levensgevaar bel je 112.' : '');
   const kaart = werkkaart({
     capability: 'foundation.hulp.' + kind,
     titel: titel,

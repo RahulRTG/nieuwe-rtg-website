@@ -587,13 +587,13 @@ test('oog: uitgifte loggen van een stuk dat er niet is, schept geen spullen', ()
 /* --------------------------------------------------------------- kletspraat */
 test('kletspraat: een geweigerd gesprek schept geen kletsla', async () => {
   const maak = require('../server/kern/kletspraat');
-  const basis = (vrienden) => {
+  const basis = (vrienden, anthropic = null) => {
     const db = { data: {} };
     const k = maak({
       db, save: () => {}, crypto: require('node:crypto'),
       sociaal: { codenaamVan: h => h, zijnVrienden: () => vrienden },
       ordersVanKlant: () => [], boekingenVanKlant: () => [],
-      anthropic: null, dagContext: () => ({ zin: '' }), sseToCustomer: () => {},
+      anthropic, dagContext: () => ({ zin: '' }), sseToCustomer: () => {},
     });
     return { db, k };
   };
@@ -609,15 +609,33 @@ test('kletspraat: een geweigerd gesprek schept geen kletsla', async () => {
   assert.equal((await k.kletsStart('u1', 'u2')).status, 403);
   geenMeubilair(db, 'klets', 'kletsen met iemand die geen vriend is');
 
-  /* TEGENPROEF, en tegelijk de aliasvangst: met een omgezet schrijfpad landt
-     de push in het niets en blijft gesprekken leeg. */
+  // Zonder model ontstaat juist geen nagebootst gesprek of gedeeld archief.
   ({ db, k } = basis(true));
+  k.kletsZet('u1', true);
+  k.kletsZet('u2', true);
+  const kaart = await k.kletsStart('u1', 'u2');
+  assert.equal(kaart.handmatig, true);
+  assert.deepEqual(kaart.beurten, []);
+  assert.equal(db.data.klets.gesprekken.length, 0);
+
+  /* TEGENPROEF met een expliciete providerfixture: een echte modeluitkomst
+     moet het schrijfpad wel halen; een push naar een vluchtige leesbak faalt. */
+  const aiStand = process.env.RTG_AI_UIT;
+  process.env.RTG_AI_UIT = '0';
+  try {
+  ({ db, k } = basis(true, { messages: { create: async () => ({ content: [{ type: 'text',
+    text: JSON.stringify([{ wie: 'a', tekst: 'Vandaag was rustig.' }, { wie: 'b', tekst: 'Hier ook.' }]) }] }) } }));
   k.kletsZet('u1', true);
   k.kletsZet('u2', true);
   assert.ok(db.data.klets.aan.u1, 'de schakelaar staat in db.data');
   const g = await k.kletsStart('u1', 'u2');
   assert.ok(g.ok, 'het gesprek is gestart: ' + (g.error || ''));
   assert.equal(db.data.klets.gesprekken.length, 1, 'het gesprek staat in db.data');
+  assert.equal(k.kletsLijst('u2').length, 1, 'de andere deelnemer kan het teruglezen');
+  assert.equal(k.kletsLijst('vreemde').length, 0);
+  } finally {
+    if (aiStand === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = aiStand;
+  }
 });
 
 /* -------------------------------------------------------------- ov/operatie */

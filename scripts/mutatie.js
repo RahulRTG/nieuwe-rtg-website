@@ -1250,6 +1250,10 @@ const EIGEN_MODULE = new Map([
      onbetrouwbaar maken -- elke regel hier hoort een uitspraak te zijn die de
      standaardweg niet al doet. */
   ['camerascherm.e2e.js', ['public/shared/media.js']],
+  /* Deze toets leest de policy in het echte HTML-document en controleert de
+     browserherkenner; hij leest geen API-antwoord. De liegpoort raakt dus niet
+     zijn bewering. Muteer de serverpolicy die voor het appscript wordt geladen. */
+  ['browser-ai-vrij-spraak.e2e.js', ['server/middleware/ai-browser-beleid.js']],
   /* De zoekindex van de Toestelkluis leeft helemaal in de BROWSER (OPFS) en
      raakt /api/ nooit: de liegpoort kan hem niet raken, dus die "overleefde" zei
      niets over de toets. De bronmutatie op kluisindex.js wel. Bevestigd. */

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-11-13T15:25:29.220Z",
-    "commit": "ce185d73c",
+    "op": "2026-12-08T08:01:59.692Z",
+    "commit": "a4e812c8a",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -599,6 +599,21 @@
       "module": "server/openai.js",
       "operator": "===->!==",
       "gezakt": 2
+    },
+    "ai-vrij-client-routes.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/handenvrij-oog.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "ai-vrij-werkt.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 10,
+      "scherp": "gezakt"
     },
     "aicontext-allowlist.test.js": {
       "soort": "puur",
@@ -1545,6 +1560,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "bank-modelvrij.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bank/advies.js",
+      "operator": "===->!==#0",
+      "gezakt": 3,
+      "geprobeerd": 4
     },
     "bank.test.js": {
       "soort": "gericht",
@@ -2755,6 +2778,27 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "browser-ai-vrij-spraak.e2e.js": {
+      "soort": "server",
+      "staat": "overleefd",
+      "operator": "liegpoort /api/"
+    },
+    "browser-ai-vrij-spraak.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/middleware/ai-browser-beleid.js",
+      "operator": "getal+1#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "browser-ai-vrij-toestel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/toestel/rekenaar.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
     "browser-ds.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -2942,6 +2986,21 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "bureau-modelvrij.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "bureau-modelvrij.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bureau/ai.js",
+      "operator": "===->!==#0",
+      "gezakt": 2,
+      "geprobeerd": 3
+    },
     "bureau.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -3119,6 +3178,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 4,
       "scherp": "gezakt"
+    },
+    "catering-ai-vrij-provenance.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/routes/supplier/events/catering.js",
+      "operator": "&&->||#0",
+      "gezakt": 1,
+      "geprobeerd": 6
     },
     "cdt.test.js": {
       "soort": "server",
@@ -8226,6 +8293,21 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "hulpdienst-modelvrij.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "hulpdienst-modelvrij.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/hulpdienst/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "hulpdienst.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -12287,6 +12369,71 @@
       "staat": "geen bronmutatie mogelijk",
       "reden": "bewaakt bestandsinhoud (welke modelnaam in welk server-bestand) en de prijstabel in ai-prijzen.js, niet ai-meter.js dat PRIJZEN alleen doorgeeft; geen operator verandert een tekenreeks; 3 handmutaties raak: kern/bijles.js naar claude-haiku-4-5 laat toets 1 zakken, kern/agenda.js naar claude-opus-4-8 toets 4, de haiku-rij uit ai-prijzen.js toets 5"
     },
+    "modelvrij-breedte.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/modelvrij-breedte.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "modelvrij-opdracht.test.js": {
+      "soort": "puur",
+      "staat": "al rood",
+      "gezakteZonderMutatie": 1
+    },
+    "modelvrij-open-ingangen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
+    },
+    "modelvrije-leren.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "modelvrije-leren.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/leren/overhoren/lijsten.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "modelvrije-media.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "modelvrije-media.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/media-invoer.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "modelvrije-proeven.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "modelvrije-proeven.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/office.js",
+      "operator": "!==->===#0",
+      "gezakt": 6,
+      "geprobeerd": 1
+    },
     "moedertaal.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -13062,6 +13209,14 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "office-ai-vrij-provenance.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/ideeen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "office-bank-open-idem.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13157,6 +13312,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "office-formulebouw.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "office-formulebouw.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/office/formulebouw.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "office-payroll-dekking.test.js": {
       "soort": "server",
@@ -15635,6 +15805,21 @@
       "gezakt": 6,
       "geprobeerd": 1
     },
+    "rampbeeld-modelvrij.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "rampbeeld-modelvrij.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/rampbeeld/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "rampbeeld.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -15662,6 +15847,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "rechtbank-modelvrij.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "rechtbank-modelvrij.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/overheid/rechtbank-ai.js",
+      "operator": "!==->===#0",
+      "gezakt": 1,
+      "geprobeerd": 3
     },
     "rechtbank.test.js": {
       "soort": "server",
@@ -17742,6 +17942,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "salon-ai-vrij.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "salon-app.e2e.js": {
@@ -20342,6 +20549,14 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
+    "supplier-modelvrij.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/routes/supplier/events/keuken/recepten.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "supplier-notificaties.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -22087,6 +22302,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "vertaling-gelijkwaardigheid.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/translate.js",
+      "operator": "&&->||#0",
+      "gezakt": 1,
+      "geprobeerd": 5
+    },
     "vertegenwoordiging.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -23512,6 +23735,20 @@
       "scherp": "gezakt"
     },
     "werkvenster.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "werkvloer-modelvrij.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "werkvloer-modelvrij.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",

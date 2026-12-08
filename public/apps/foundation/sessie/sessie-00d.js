@@ -9,7 +9,7 @@
       '<label class="ds-veld">Zelf gekozen stap (optioneel)<input id="dossierStap" class="ds-invoer" maxlength="300"></label>' +
       '<button id="dossierMaak" class="ds-knop" type="button">Dossier ordenen</button>' +
       '<p id="dossierStatus" role="status" aria-live="polite"></p>' +
-      '<div id="dossierUit" aria-label="Eigen gespreksdossier"></div>' +
+      '<div id="dossierUit" aria-label="Eigen gespreksdossier" data-user-content translate="no"></div>' +
       '<p>Een download kan persoonlijke informatie bevatten. Bewaar en deel die alleen bewust op een veilig toestel.</p>' +
       '<button id="dossierBewaar" class="ds-knop" type="button" disabled>Download mijn dossier (.txt)</button>';
     opts.chat.parentNode.insertBefore(vak, opts.chat);

@@ -42,6 +42,8 @@ for (const width of [390, 1440]) test('Foundation dossier ' + width + ': echte u
     };
     const eerste = await maak(); assert.deepEqual(eerste.controles, { waarnemingen: 2, vragen: 1, eigenStapIngevuld: true });
     assert.equal(await page.locator('#dossierUit img').count(), 0);
+    assert.equal(await page.locator('#dossierUit').getAttribute('translate'), 'no');
+    assert.equal(await page.locator('#dossierUit').getAttribute('data-user-content'), '');
     const wachtDownload = page.waitForEvent('download'); await page.locator('#dossierBewaar').click(); const download = await wachtDownload;
     assert.equal(download.suggestedFilename(), 'mijn-gespreksdossier.txt');
     assert.equal(fs.readFileSync(await download.path(), 'utf8'), eerste.text);

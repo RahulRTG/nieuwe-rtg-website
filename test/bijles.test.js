@@ -78,9 +78,55 @@ test('2. het schoolkind krijgt zonder model dezelfde handmatige route zonder ges
   assert.equal(gesprek.body.beurten.length, 0);
   // de ouder heeft een EIGEN gesprek (zelfde gezin, ander profiel)
   const ouderGesprek = await rtf('/api/foundation/school/bijles/gesprek', { code: g.body.code, token: g.body.token });
-  assert.equal(ouderGesprek.body.beurten.length, 0, 'ieder zijn eigen Rahul, ook binnen een gezin');
+  assert.equal(ouderGesprek.body.beurten.length, 0, 'ook de ouder heeft nog geen coachgesprek; dit bewijst op zichzelf geen privacyscheiding');
   // en zonder klas werkt de bijles ook, alleen zonder niveau-vermelding
   const los = await rtf('/api/foundation/school/bijles/vraag', { code: g.body.code, token: g.body.token, tekst: 'Mag ik ook meedoen als ouder?' });
   assert.equal(los.status, 200);
   assert.equal(los.body.handmatig, true);
+});
+
+test('3. een bestaande coachgeschiedenis blijft intact bij modeluitval en de harde AI-vrije stand', async () => {
+  const { maakBijles } = require('../server/kern/bijles');
+  const oudeStand = process.env.RTG_AI_UIT;
+  process.env.RTG_AI_UIT = '0';
+  const opslag = {};
+  let bewaard = 0, aangeroepen = 0, antwoord = 'Probeer eerst 8 + 2.';
+  const motor = maakBijles({ winkel: () => opslag, save: () => { bewaard++; },
+    schoon: tekst => String(tekst || '').trim(),
+    anthropic: { messages: { create: async () => {
+      aangeroepen++;
+      if (antwoord instanceof Error) throw antwoord;
+      return { content: [{ text: antwoord }] };
+    } } }
+  });
+  try {
+    assert.equal((await motor.vraag({ sleutel: 'kind', tekst: 'Hoe reken ik 8 + 5?' })).ai, true);
+    const gevuld = motor.gesprek('kind');
+    assert.equal(gevuld.beurten.length, 2);
+    assert.deepEqual(gevuld.beurten.map(b => [b.rol, b.tekst]), [
+      ['user', 'Hoe reken ik 8 + 5?'], ['rahul', 'Probeer eerst 8 + 2.']
+    ]);
+    assert.equal(bewaard, 1);
+    const voor = structuredClone(opslag);
+    for (antwoord of [new Error('provider niet bereikbaar'), '']) {
+      for (const sleutel of ['kind', 'ouder']) {
+        const uit = await motor.vraag({ sleutel, tekst: 'Deze onbeantwoorde vraag niet bewaren.' });
+        assert.equal(uit.bewaarAlsCoachbeurt, false);
+        assert.deepEqual(opslag, voor, 'ook in het geheugen mag een mislukte modelbeurt niets achterlaten');
+        assert.equal(bewaard, 1);
+      }
+    }
+    process.env.RTG_AI_UIT = '1';
+    const aanroepenVoor = aangeroepen;
+    antwoord = 'Mag niet worden gebruikt.';
+    assert.equal((await motor.vraag({ sleutel: 'kind', tekst: 'Een vrije vraag zonder AI.' })).handmatig, true);
+    assert.equal(aangeroepen, aanroepenVoor);
+    assert.deepEqual(motor.gesprek('kind'), gevuld);
+    assert.deepEqual(motor.gesprek('ouder').beurten, [], 'de ouder leest niet de daadwerkelijk gevulde kindgeschiedenis');
+    assert.deepEqual(opslag, voor, 'alleen lezen maakt ook geen leeg dossier');
+    assert.equal(bewaard, 1);
+  } finally {
+    if (oudeStand === undefined) delete process.env.RTG_AI_UIT;
+    else process.env.RTG_AI_UIT = oudeStand;
+  }
 });

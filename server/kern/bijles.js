@@ -60,12 +60,14 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
     // In de harde AI-vrije stand is dit geen demo-coach en geen gesprek: er
     // mag dus ook geen vraag of nagebootst antwoord in het coachgeheugen komen.
     if (isAiVrij() || !anthropic) return handmatigeBijles(niveau);
-    const g = gesprekVan(sleutel);
-    g.beurten.push({ rol: 'user', tekst: t, at: new Date().toISOString() });
+    // Bouw de modelvraag los van de opslag. Een fout of leeg modelantwoord
+    // levert een werkkaart op en mag ook in het geheugen niets achterlaten.
+    const bestaand = winkel()[sleutel];
+    const vraagBeurt = { rol: 'user', tekst: t, at: new Date().toISOString() };
     let uit;
     if (anthropic) {
       try {
-        const msgs = g.beurten.slice(-13);
+        const msgs = [...(bestaand ? bestaand.beurten : []), vraagBeurt].slice(-13);
         while (msgs.length && msgs[0].rol !== 'user') msgs.shift();
         const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 400,
           system: systeem(naam, niveau, doelen, taal),
@@ -75,7 +77,8 @@ function maakBijles({ winkel, save, schoon, anthropic }) {
         uit = { text: text, ai: true, modus: 'ai' };
       } catch (e) { return handmatigeBijles(niveau); }
     }
-    g.beurten.push({ rol: 'rahul', tekst: uit.text, at: new Date().toISOString() });
+    const g = gesprekVan(sleutel);
+    g.beurten.push(vraagBeurt, { rol: 'rahul', tekst: uit.text, at: new Date().toISOString() });
     if (g.beurten.length > MAX_BEURTEN) g.beurten.splice(0, g.beurten.length - MAX_BEURTEN);
     g.at = new Date().toISOString();
     save();

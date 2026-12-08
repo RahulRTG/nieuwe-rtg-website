@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T08:01:59.692Z",
-    "commit": "a4e812c8a",
+    "op": "2026-12-08T08:02:47.198Z",
+    "commit": "a41e16bc4",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -2779,9 +2779,12 @@
       "geprobeerd": 1
     },
     "browser-ai-vrij-spraak.e2e.js": {
-      "soort": "server",
-      "staat": "overleefd",
-      "operator": "liegpoort /api/"
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/middleware/ai-browser-beleid.js",
+      "operator": "getal+1#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "browser-ai-vrij-spraak.test.js": {
       "soort": "puur",
@@ -12379,8 +12382,11 @@
     },
     "modelvrij-opdracht.test.js": {
       "soort": "puur",
-      "staat": "al rood",
-      "gezakteZonderMutatie": 1
+      "staat": "gezakt",
+      "module": "scripts/ai-vrij-werkt.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "modelvrij-open-ingangen.e2e.js": {
       "soort": "server",

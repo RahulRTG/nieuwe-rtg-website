@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {candidate,untrackedInputs} = require('./lib/experience/evidence');
 const {build,validate,serializeRegistry} = require('./lib/experience/coverage');
+const {selectie} = require('./lib/schermbronnen');
 
 const ROOT = path.join(__dirname,'..');
 const TARGET = path.join(ROOT,'EXPERIENCEWERKT.json');
@@ -43,7 +44,9 @@ if (args.has('--write')) {
     console.error('NIET OK: EXPERIENCEWERKT.json loopt achter op de bron. Draai npm run experience:coverage:write.');
     process.exit(1);
   }
-  console.log('OK: Experience-register klopt met 100% van de inventaris (' + report.summary.logicalApps.total + ' apps, ' + report.summary.screens.total + ' schermen).');
+  const bronnen = selectie('app-documenten', ROOT).verantwoording;
+  console.log('OK: Experience-register klopt binnen het app-documentbereik (' + report.summary.logicalApps.total + ' apps, ' + report.summary.screens.total + ' schermen).');
+  console.log('Bronbereik: ' + bronnen.geselecteerd + '/' + bronnen.totaal + ' fysieke HTML-bronnen; ' + bronnen.nietGeselecteerd.length + ' documenten buiten het appbereik blijven afzonderlijk te kwalificeren. Dit is geen gereedheidsbewijs.');
 } else if (args.has('--gate')) {
   const after = candidate(ROOT);
   if (!after.ok || after.commit !== candidateCommit) { console.error('BLOCKED: kandidaat wijzigde tijdens de controle'); process.exit(2); }

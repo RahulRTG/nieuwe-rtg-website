@@ -27,7 +27,8 @@ const journeys=fs.readdirSync(path.join(root,'experience')).filter(n=>n.endsWith
   .map(n=>JSON.parse(fs.readFileSync(path.join(root,'experience',n),'utf8')));
 const graph=compile(root,constitution,journeys);
 if (process.argv.includes('--check')) {
-  console.log(JSON.stringify({valid:graph.valid,errors:graph.errors,journeys:journeys.length,screens:graph.nodes.filter(n=>n.route).length},null,2));
+  console.log(JSON.stringify({valid:graph.valid,errors:graph.errors,journeys:journeys.length,screens:graph.nodes.filter(n=>n.route).length,
+    broninventaris:graph.broninventaris},null,2));
   process.exit(graph.valid?0:1);
 }
 fs.mkdirSync(out,{recursive:true});

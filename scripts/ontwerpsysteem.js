@@ -111,7 +111,8 @@ function naarPubliek(href, vanuit) {
 /* ---------------------------------------------------------------- meting */
 function meet() {
   const css = bestanden(PUBLIEK, /\.css$/);
-  const html = [path.join(WORTEL, 'index.html'), path.join(WORTEL, 'explore', 'index.html'), ...bestanden(PUBLIEK, /\.html$/)].filter(f => fs.existsSync(f));
+  const bronnen = require('./lib/schermbronnen').selectie('html-bronnen', WORTEL);
+  const html = bronnen.documenten.map(d => path.join(WORTEL, d.bron));
   const js = bestanden(PUBLIEK, /\.js$/);
   const bron = new Map();
   const lees = f => { if (!bron.has(f)) bron.set(f, fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''); return bron.get(f); };
@@ -241,7 +242,7 @@ function meet() {
      productscherm: het contract keurt hem wel, de migratieteller niet. */
   const gemigreerd = Object.entries(paginas).filter(([k, v]) => !k.startsWith('public/ds/') && v.ds && v.erfenis === 0 && !v.mogelijkeErfenis && !v.onzeker.length && !v.stijlblok &&
     v.injecteert.concat(v.mogelijkeInjectie).every(j => overgang.has(j))).map(([k]) => k);
-  return { bladen, blokken, injectie, paginas, geladenDoor, wezen, gemigreerd };
+  return { bladen, blokken, injectie, paginas, geladenDoor, wezen, gemigreerd, broninventaris: bronnen.verantwoording };
 }
 
 /* ------------------------------------------------------- DS-contract */

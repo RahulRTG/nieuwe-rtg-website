@@ -191,12 +191,24 @@ function fixtureMeting(kind, opties = {}) {
   const fakeFs = {
     existsSync: p => bestanden.has(p) || directory(p),
     statSync: p => ({ isDirectory: () => directory(p) }),
-    readdirSync: p => [...new Set([...bestanden.keys()].filter(k => k.startsWith(p + path.sep)).map(k => k.slice(p.length + 1).split(path.sep)[0]))],
+    readdirSync: (p, opties = {}) => {
+      const namen = [...new Set([...bestanden.keys()].filter(k => k.startsWith(p + path.sep)).map(k => k.slice(p.length + 1).split(path.sep)[0]))];
+      return opties.withFileTypes ? namen.map(name => ({ name,
+        isDirectory: () => directory(path.join(p, name)), isFile: () => bestanden.has(path.join(p, name)),
+        isSymbolicLink: () => false })) : namen;
+    },
     readFileSync: p => { assert.ok(bestanden.has(p), 'fixturebestand ontbreekt: ' + p); return bestanden.get(p); }
   };
   const realRequire = createRequire(path.join(root, 'scripts/ontwerpsysteem.js'));
+  // De gedeelde broninventaris leest hetzelfde fixturebestandssysteem als de
+  // echte DS-meter; zij mag hier niet ongemerkt de repository inventariseren.
+  const bronnen = { exports: {} };
+  const bronnenRequire = createRequire(path.join(root, 'scripts/lib/schermbronnen.js'));
+  vm.runInNewContext(lees('scripts/lib/schermbronnen.js'), { module: bronnen,
+    require: n => n === 'node:fs' ? fakeFs : bronnenRequire(n), __dirname: path.join(root, 'scripts/lib') });
   const module = { exports: {} };
   const context = vm.createContext({ module, exports: module.exports, require: n => n === 'fs' ? fakeFs :
+    n === './lib/schermbronnen' ? bronnen.exports :
     n.endsWith('/server/middleware/kopinjectie.js') && opties.renderer ? { kopinjecties: opties.renderer } : realRequire(n),
     __dirname: path.join(root, 'scripts'), Buffer, process });
   vm.runInContext(lees('scripts/ontwerpsysteem.js'), context);

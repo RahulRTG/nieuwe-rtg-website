@@ -2,12 +2,11 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const identity=require('../../../public/shared/rtg-world-identity');
-const {files}=require('./compiler');
+const {selectie}=require('../schermbronnen');
 const {MAPPEN}=require('../wereldregister');
 const {rijen,meetIngang}=require('../../appwerkt');
 const {CONTRACT}=require('../appcontract');
 const json=file=>JSON.parse(fs.readFileSync(file,'utf8'));
-const routeFor=(file,root)=>'/' + path.relative(path.join(root,'public'),file).replace(/\\/g,'/');
 // APPWERKT houdt knoppen en expliciete navigatielinks afzonderlijk bij. Beide
 // vormen horen wel in de Experience-inventaris: een app met nul knoppen kan
 // meerdere echte documentkeuzes hebben. Deze projectie levert geen bewijs.
@@ -53,11 +52,10 @@ function appInventory(root = path.join(__dirname,'..','..','..')) {
 
 function screenInventory(root) {
   const owners = json(path.join(root,'SCHERMEIGENAAR.json')).schermen;
-  return files(path.join(root,'public/apps')).filter(file => file.endsWith('.html')).map(file => {
-    const route = routeFor(file, root);
+  return selectie('app-documenten', root).documenten.map(({id, route}) => {
     const world = identity.classify(route);
     const owner = owners[route.replace(/^\//,'')] || null;
-    return {id:'screen:' + route, route, world, profile:world === 'redirect' ? 'redirect' : 'interface',owner};
+    return {id, route, world, profile:world === 'redirect' ? 'redirect' : 'interface',owner};
   }).sort((a,b) => a.route.localeCompare(b.route));
 }
 

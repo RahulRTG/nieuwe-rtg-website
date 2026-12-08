@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-10-25T10:30:42.148Z",
-    "commit": "ce1a748b2c",
+    "op": "2026-12-08T11:40:58.782Z",
+    "commit": "464318c5d",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/rolronde.js",
-    "node": "v26.12.1",
+    "node": "v24.18.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
@@ -436,6 +436,7 @@
         "server/kern/ai/routermeting.js",
         "server/kern/ai/routeropslag.js",
         "server/kern/ai/routertellers.js",
+        "server/kern/ai/substitutie.js",
         "server/kern/aidata.js",
         "server/kern/aipoort.js",
         "server/kern/algpin-herstel.js",
@@ -671,6 +672,7 @@
         "server/kern/betaalwaarheid/index.js",
         "server/kern/betaalwaarheid/inkomend.js",
         "server/kern/betaalwaarheid/staten.js",
+        "server/kern/betaalwaarheid/terug-uitvoering.js",
         "server/kern/betaalwaarheid/terug.js",
         "server/kern/betaalwaarheid/terugveeg.js",
         "server/kern/betekenis.js",
@@ -799,6 +801,7 @@
         "server/kern/carriereledger/projectie.js",
         "server/kern/carriereledger/regels.js",
         "server/kern/checklijst.js",
+        "server/kern/civilis/contract.js",
         "server/kern/clamd.js",
         "server/kern/clips-kantoor.js",
         "server/kern/clips-lezers.js",
@@ -1483,6 +1486,7 @@
         "server/kern/isolatie/zetten.js",
         "server/kern/journaalbestand.js",
         "server/kern/journaallezen.js",
+        "server/kern/journaalmigratie.js",
         "server/kern/journaalrotatie.js",
         "server/kern/journaalverhuizing.js",
         "server/kern/journaalvorm.js",
@@ -2260,6 +2264,7 @@
         "server/kern/passen.js",
         "server/kern/pay/bakken.js",
         "server/kern/pay/bewijs.js",
+        "server/kern/pay/boeking-bekend.js",
         "server/kern/pay/boeking.js",
         "server/kern/pay/budget.js",
         "server/kern/pay/dekking.js",
@@ -2347,6 +2352,10 @@
         "server/kern/pdf-redactie.js",
         "server/kern/pdf-xref.js",
         "server/kern/pdf.js",
+        "server/kern/personalos/catalog.js",
+        "server/kern/personalos/contract.js",
+        "server/kern/personalos/engine.js",
+        "server/kern/personalos/index.js",
         "server/kern/personas.js",
         "server/kern/personeel.js",
         "server/kern/persoonseis-lijst.js",
@@ -2434,15 +2443,28 @@
         "server/kern/reisbieb/index.js",
         "server/kern/reisbureau-advies.js",
         "server/kern/reisbureau-besluit.js",
+        "server/kern/reisbureau-betaaltoestemming.js",
         "server/kern/reisbureau-betaling.js",
+        "server/kern/reisbureau-betalingsrijen.js",
         "server/kern/reisbureau-context.js",
         "server/kern/reisbureau-geldrijen.js",
+        "server/kern/reisbureau-inning.js",
+        "server/kern/reisbureau-keten.js",
+        "server/kern/reisbureau-ketenbetaling.js",
+        "server/kern/reisbureau-ketencontract.js",
+        "server/kern/reisbureau-ketenexport.js",
+        "server/kern/reisbureau-ketennazorg.js",
+        "server/kern/reisbureau-ketenopslag.js",
         "server/kern/reisbureau-nazorg.js",
+        "server/kern/reisbureau-nazorgbeeld.js",
+        "server/kern/reisbureau-nazorgtransactie.js",
         "server/kern/reisbureau-opslag.js",
+        "server/kern/reisbureau-prijsgrond.js",
         "server/kern/reisbureau-samenstelling.js",
         "server/kern/reisbureau-terugboeking.js",
         "server/kern/reisbureau-teruggave.js",
         "server/kern/reisbureau-thuis.js",
+        "server/kern/reisbureau-toegang.js",
         "server/kern/reisbureau-wijziging.js",
         "server/kern/reisbureau.js",
         "server/kern/reisgezelschap-delen.js",
@@ -2576,6 +2598,8 @@
         "server/kern/rtfos/netwerk.js",
         "server/kern/rtfos/ondernemers.js",
         "server/kern/rtfos/opslag.js",
+        "server/kern/rtfos/opvang-partner.js",
+        "server/kern/rtfos/opvang.js",
         "server/kern/rtfos/partners-portaal.js",
         "server/kern/rtfos/partners.js",
         "server/kern/rtfos/projecten-besluit.js",
@@ -2696,8 +2720,11 @@
         "server/kern/service/persoonlijk.js",
         "server/kern/service/post.js",
         "server/kern/service/prioriteit.js",
+        "server/kern/service/rahul-lijn.js",
+        "server/kern/service/rahul.js",
         "server/kern/service/router.js",
         "server/kern/service/teams.js",
+        "server/kern/service/zaak-melder.js",
         "server/kern/service/zaak.js",
         "server/kern/servicekosten.js",
         "server/kern/ses-ontvangst.js",
@@ -2957,6 +2984,7 @@
         "server/kern/stuur/paden.js",
         "server/kern/stuur/plafond.js",
         "server/kern/stuur/plan.js",
+        "server/kern/stuur/plantweeling.js",
         "server/kern/stuur/rail-corpus-bevestig.js",
         "server/kern/stuur/rail-corpus-context.js",
         "server/kern/stuur/rail-corpus-doel.js",
@@ -2975,6 +3003,7 @@
         "server/kern/stuur/staving.js",
         "server/kern/stuur/taakbeeld.js",
         "server/kern/stuur/toets.js",
+        "server/kern/stuur/waarborgcontract.js",
         "server/kern/supplierdefaults.js",
         "server/kern/synergie.js",
         "server/kern/taalbeleid.js",
@@ -2996,7 +3025,11 @@
         "server/kern/tenant/merkkern.js",
         "server/kern/tenant/opslag.js",
         "server/kern/tenant/register.js",
+        "server/kern/tenant/uitgang-grens.js",
         "server/kern/tenant/uitgang-leesbaar.js",
+        "server/kern/tenant/uitgang-reis.js",
+        "server/kern/tenant/uitgang-reisgrens.js",
+        "server/kern/tenant/uitgang-validatie.js",
         "server/kern/tenant/uitgang.js",
         "server/kern/theater/huisstijl.js",
         "server/kern/theater/index.js",
@@ -3266,6 +3299,7 @@
         "server/kern/zaakdoos/koppen.js",
         "server/kern/zaakdoos/netwerk.js",
         "server/kern/zaakdoos/proxy.js",
+        "server/kern/zaakdoos/reisketen.js",
         "server/kern/zaakdoos/sleutels-schaduw.js",
         "server/kern/zaakdoos/sleutels-uitgever.js",
         "server/kern/zaakdoos/sleutels.js",
@@ -3292,6 +3326,7 @@
         "server/lib/account-op-sleutel.js",
         "server/lib/acme.js",
         "server/lib/ankerdienst.js",
+        "server/lib/ankerherstel.js",
         "server/lib/ankerherzegel.js",
         "server/lib/ankerherzegelopslag.js",
         "server/lib/ankerjournalen.js",
@@ -3314,6 +3349,7 @@
         "server/lib/cache.js",
         "server/lib/cdp.js",
         "server/lib/correlatie.js",
+        "server/lib/csvcel.js",
         "server/lib/document-operatiepad.js",
         "server/lib/dubbeltik.js",
         "server/lib/dubbeltikkast.js",
@@ -3413,6 +3449,7 @@
         "server/lib/idemsleutels-reisconcept.js",
         "server/lib/idemsleutels-reisgezelschap.js",
         "server/lib/idemsleutels-reisherkomst.js",
+        "server/lib/idemsleutels-reisketen.js",
         "server/lib/idemsleutels-reisteruggave.js",
         "server/lib/idemsleutels-restbak.js",
         "server/lib/idemsleutels-rtc.js",
@@ -3432,6 +3469,7 @@
         "server/lib/idemsleutels-werelden.js",
         "server/lib/idemsleutels-zaakregie.js",
         "server/lib/idemsleutels.js",
+        "server/lib/immutable-json.js",
         "server/lib/jws.js",
         "server/lib/keten-anker.js",
         "server/lib/keten-verifieer.js",
@@ -3464,6 +3502,7 @@
         "server/lib/mutatiecontracten-beschermzaak.js",
         "server/lib/mutatiecontracten-cadeaukaart.js",
         "server/lib/mutatiecontracten-carriereledger.js",
+        "server/lib/mutatiecontracten-civilis-opvang.js",
         "server/lib/mutatiecontracten-codedeuren.js",
         "server/lib/mutatiecontracten-codefamilie.js",
         "server/lib/mutatiecontracten-conciergelus.js",
@@ -3545,6 +3584,8 @@
         "server/lib/mutatiecontracten-padparameter.js",
         "server/lib/mutatiecontracten-partnerkanaal.js",
         "server/lib/mutatiecontracten-partnernetwerk.js",
+        "server/lib/mutatiecontracten-personalisatie.js",
+        "server/lib/mutatiecontracten-personalos.js",
         "server/lib/mutatiecontracten-personeel.js",
         "server/lib/mutatiecontracten-portaalrotatie.js",
         "server/lib/mutatiecontracten-praktijk.js",
@@ -3556,11 +3597,13 @@
         "server/lib/mutatiecontracten-reis.js",
         "server/lib/mutatiecontracten-reisconcept.js",
         "server/lib/mutatiecontracten-reisherkomst.js",
+        "server/lib/mutatiecontracten-reisketen.js",
         "server/lib/mutatiecontracten-reisnazorg.js",
         "server/lib/mutatiecontracten-reisopgave.js",
         "server/lib/mutatiecontracten-reisteruggave.js",
         "server/lib/mutatiecontracten-restdeuren.js",
         "server/lib/mutatiecontracten-ritontvangst.js",
+        "server/lib/mutatiecontracten-rtf-onboarding.js",
         "server/lib/mutatiecontracten-rtflabfonds.js",
         "server/lib/mutatiecontracten-rtfsamen.js",
         "server/lib/mutatiecontracten-rtgboek.js",
@@ -3607,6 +3650,7 @@
         "server/lib/mutatiecontracten.js",
         "server/lib/ontvangst-operatiepad.js",
         "server/lib/padvorm.js",
+        "server/lib/reisketen-antwoord.js",
         "server/lib/releaseidentiteit.js",
         "server/lib/rtgjson.js",
         "server/lib/sleutelbestand.js",
@@ -3720,6 +3764,7 @@
         "server/opzet/connectwebhook.js",
         "server/opzet/contextspoor.js",
         "server/opzet/contractstand.js",
+        "server/opzet/demo-eigenaar.js",
         "server/opzet/democratie-router.js",
         "server/opzet/diensten.js",
         "server/opzet/diensten2.js",
@@ -3738,6 +3783,7 @@
         "server/opzet/kern-geldnaden.js",
         "server/opzet/kernlaag1.js",
         "server/opzet/kernlaag1b.js",
+        "server/opzet/kernlaag2-reisbureau.js",
         "server/opzet/kernlaag2.js",
         "server/opzet/kernlaag2b.js",
         "server/opzet/kernlaag2c.js",
@@ -3745,6 +3791,7 @@
         "server/opzet/kernlaag3b.js",
         "server/opzet/kernlaag3c.js",
         "server/opzet/kernlaag3w.js",
+        "server/opzet/kernlaag4-bedrijfsmaat.js",
         "server/opzet/kernlaag4-comm.js",
         "server/opzet/kernlaag4-gemeenschap.js",
         "server/opzet/kernlaag4.js",
@@ -4012,6 +4059,7 @@
         "server/routes/kantoren/regie-toegang.js",
         "server/routes/kantoren/regie.js",
         "server/routes/kantoren/reisbureau.js",
+        "server/routes/kantoren/reisketen.js",
         "server/routes/kantoren/reisteruggave-keten.js",
         "server/routes/kantoren/reisteruggave.js",
         "server/routes/kantoren/reizen.js",
@@ -4119,6 +4167,7 @@
         "server/routes/member/privacy.js",
         "server/routes/member/pulse.js",
         "server/routes/member/rechterhand.js",
+        "server/routes/member/reisketen.js",
         "server/routes/member/rendezvous-connection.js",
         "server/routes/member/rendezvous.js",
         "server/routes/member/residentie.js",
@@ -4205,6 +4254,7 @@
         "server/routes/payroll-os-zaak.js",
         "server/routes/payroll-os.js",
         "server/routes/payroll.js",
+        "server/routes/personalos.js",
         "server/routes/plaats.js",
         "server/routes/planners.js",
         "server/routes/podium.js",
@@ -4223,6 +4273,7 @@
         "server/routes/rtfos/governance.js",
         "server/routes/rtfos/index.js",
         "server/routes/rtfos/netwerk.js",
+        "server/routes/rtfos/opvang.js",
         "server/routes/rtfos/portalen.js",
         "server/routes/rtfos/ruil.js",
         "server/routes/rtfos/uitvoering.js",
@@ -4404,6 +4455,7 @@
         "server/routes/supplier/pda/vloer.js",
         "server/routes/supplier/poort.js",
         "server/routes/supplier/prplus.js",
+        "server/routes/supplier/reisketen.js",
         "server/routes/supplier/reserveringen.js",
         "server/routes/supplier/retail.js",
         "server/routes/supplier/retour.js",
@@ -4735,6 +4787,7 @@
         "server/kern/bureau",
         "server/kern/care",
         "server/kern/carriereledger",
+        "server/kern/civilis",
         "server/kern/clubs",
         "server/kern/comm",
         "server/kern/command",
@@ -4859,6 +4912,7 @@
         "server/kern/payroll/jaargangen",
         "server/kern/payroll/jaargangen/nl-2026.json",
         "server/kern/pda",
+        "server/kern/personalos",
         "server/kern/plaats",
         "server/kern/planners",
         "server/kern/platformregister",
@@ -4933,6 +4987,7 @@
         "server/middleware",
         "server/migraties",
         "server/opzet",
+        "server/opzet/data",
         "server/papieren",
         "server/pg",
         "server/pgwire",
@@ -5164,6 +5219,9 @@
         },
         {
           "pad": "server/kern/carriereledger"
+        },
+        {
+          "pad": "server/kern/civilis"
         },
         {
           "pad": "server/kern/clubs"
@@ -5524,6 +5582,9 @@
         },
         {
           "pad": "server/kern/pda"
+        },
+        {
+          "pad": "server/kern/personalos"
         },
         {
           "pad": "server/kern/plaats"
@@ -5937,19 +5998,19 @@
         "node scripts/routekaart.js --json",
         "node server/server.js"
       ],
-      "nodeHoofdversie": 26
+      "nodeHoofdversie": 24
     }
   },
   "uitleg": "De rolronde: welke rol komt waar binnen, gevraagd aan een echte server in plaats van aan de brontekst. gaten MAG ALLEEN DALEN en gemeten mag ALLEEN STIJGEN -- zie scripts/rolronde.js. Dit is de VERTICALE scheiding; de horizontale (lid A tegen lid B) is de gluurder-trede van de ladder.",
-  "gedraaid": "2026-10-25T10:30:42.199Z",
+  "gedraaid": "2026-12-08T11:40:58.877Z",
   "meters": {
     "rolscheidingGaten": 0,
-    "rolscheidingGemeten": 2032
+    "rolscheidingGemeten": 2044
   },
-  "routesOnderzocht": 5166,
+  "routesOnderzocht": 5197,
   "sessieHersteld": 2,
-  "publiekOfVroegGevalideerd": 180,
-  "andereRol": 2948,
+  "publiekOfVroegGevalideerd": 182,
+  "andereRol": 2965,
   "zonderAntwoord": [],
   "nietMeetbaar": [
     {
@@ -28130,6 +28191,48 @@
       "na": 200
     },
     {
+      "route": "POST /api/personalos/complete",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/personalos/complete",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/personalos/composition",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/personalos/composition",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/personalos/preferences",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/personalos/preferences",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
       "route": "POST /api/pin/check",
       "rol": "leverancier",
       "voor": 200,
@@ -29286,6 +29389,76 @@
     },
     {
       "route": "POST /api/reisbureau/boek",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten/akkoord",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten/akkoord",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten/betaal",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten/betaal",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten/nazorg",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten/nazorg",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten/start",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/reisbureau/keten/start",
       "rol": "kantoor",
       "voor": 200,
       "antwoord": 401,
@@ -30616,6 +30789,62 @@
     },
     {
       "route": "POST /api/rtfos/portaal/partner/genootschap/erken",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/rtfos/portaal/partner/opvang",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/rtfos/portaal/partner/opvang",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/rtfos/portaal/partner/opvang/aankomst",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/rtfos/portaal/partner/opvang/aankomst",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/rtfos/portaal/partner/opvang/besluit",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/rtfos/portaal/partner/opvang/besluit",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/rtfos/portaal/partner/opvang/capaciteit",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/rtfos/portaal/partner/opvang/capaciteit",
       "rol": "kantoor",
       "voor": 200,
       "antwoord": 401,
@@ -37044,6 +37273,9 @@
     "POST /api/pay/verzoek",
     "POST /api/pay/verzoek/betaal",
     "POST /api/pay/verzoek/intrek",
+    "POST /api/personalos/complete",
+    "POST /api/personalos/composition",
+    "POST /api/personalos/preferences",
     "POST /api/pin/check",
     "POST /api/pin/status",
     "POST /api/pin/vergeten",
@@ -37126,6 +37358,11 @@
     "POST /api/reisbureau/annuleer",
     "POST /api/reisbureau/betaal",
     "POST /api/reisbureau/boek",
+    "POST /api/reisbureau/keten",
+    "POST /api/reisbureau/keten/akkoord",
+    "POST /api/reisbureau/keten/betaal",
+    "POST /api/reisbureau/keten/nazorg",
+    "POST /api/reisbureau/keten/start",
     "POST /api/reisbureau/mijn",
     "POST /api/reisbureau/thuis",
     "POST /api/reisbureau/wijzig",
@@ -37221,6 +37458,10 @@
     "POST /api/rtfos/portaal/partner",
     "POST /api/rtfos/portaal/partner/genootschap",
     "POST /api/rtfos/portaal/partner/genootschap/erken",
+    "POST /api/rtfos/portaal/partner/opvang",
+    "POST /api/rtfos/portaal/partner/opvang/aankomst",
+    "POST /api/rtfos/portaal/partner/opvang/besluit",
+    "POST /api/rtfos/portaal/partner/opvang/capaciteit",
     "POST /api/rtfos/portaal/vrijwilliger",
     "POST /api/rtfos/portaal/vrijwilliger/koppel",
     "POST /api/rtfos/portaal/vrijwilliger/ontkoppel",

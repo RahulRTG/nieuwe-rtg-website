@@ -52,6 +52,17 @@
        moet hem hier ook noemen, anders valt de tab stil terug op Vandaag. */
     if (!['vandaag', 'reizen', 'taxi', 'samen', 'rahul'].includes(naam)) naam = 'vandaag';
     R.staat.blad = naam;
+    /* De cover is de ingang, geen blijvende taakknop nadat een tab is gekozen.
+       Alleen de taxitaak heeft hier een unieke primaire formulierhandeling. */
+    var entree = R.$('[data-betreed]'), rit = R.$('#boekRit');
+    if (entree) {
+      if (opties && opties.restore && !location.hash) entree.setAttribute('data-hoofdactie', '');
+      else entree.removeAttribute('data-hoofdactie');
+    }
+    if (rit) {
+      if (naam === 'taxi') rit.setAttribute('data-hoofdactie', '');
+      else rit.removeAttribute('data-hoofdactie');
+    }
     R.$$('[data-blad]').forEach(function (blad) { var aan = blad.dataset.blad === naam; blad.hidden = !aan; blad.classList.toggle('actief', aan); });
     R.$$('[data-tab]').forEach(function (knop) { var aan = knop.dataset.tab === naam; knop.classList.toggle('actief', aan);
       knop.setAttribute('aria-selected', String(aan)); });

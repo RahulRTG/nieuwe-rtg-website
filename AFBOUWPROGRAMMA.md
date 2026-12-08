@@ -1,5 +1,28 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Schoolcontracten op hun domeingrens — 8 december 2026
+
+Vanaf `f47812d1f` staan de 29 schoolcontracten bij elkaar, met de bestaande
+schoolcode-grens en centrale bewijsbouwers. Een zelfstandige registratieproef
+bewaakt 8 keyloos gemerkte en 21 alleen met platformsleutel gemeten routes.
+Een behoudsproef vergelijkt alle velden van alle 140 oorspronkelijke contracten:
+geen toegang, aftekening, verklaring of bewijssterkte is gewijzigd.
+
+De 32 contracttests slagen. Een gerichte bronmutatie op commit `0c614a8fc`
+die eigen bescherming verwisselt met platformsleutelbescherming geeft een
+groene baseline, rode mutant en groene herstelproef. Dit is behoudsbewijs,
+geen nieuwe productieproef van die 140 routes. De omvangmeter daalt van
+**347 naar 346**, dubbeling blijft **187**. Dit ene verse punt is nog niet
+toegewezen; de vierpuntsafspraak 233 -> 237 en de 20 verlopen afspraken
+blijven open. Het eerdere zevenpuntsbewijs heeft nu een vast eindanker.
+
+CI-run `48041356536` op `f47812d1f` faalde op documentgetallen en het Loop
+Fabric-register, niet opnieuw op de doorbelastingstest. De twee document-
+getallen en het afgeleide register zijn uit hun eigen generator bijgewerkt.
+De 62 register-, verval-, getallen- en Loop Fabric-tests slagen. De volledige
+statische controle, norm en deltapoort vanaf `f47812d1f` slagen eveneens.
+Geen normen verruimd; geen main-merge, productieclaim of uitrol.
+
 ## Herkomst bij horecaverdelingen — 8 december 2026
 
 De foutlogs van CI-run `48016437199` op `c55ef7685` wijzen twee concrete

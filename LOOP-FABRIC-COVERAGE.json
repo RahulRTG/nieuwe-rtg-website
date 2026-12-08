@@ -3594,7 +3594,6 @@
       "server/inzagelog-lezen.js",
       "server/kern/aanmeldingen.js",
       "server/kern/aanmeldingen/aanvraag.js",
-      "server/kern/aanmeldingen/abonnementsaanbod.js",
       "server/kern/aanmeldingen/abonnementsactivering.js",
       "server/kern/aanmeldingen/abonnementsbetaalgrens.js",
       "server/kern/aanmeldingen/abonnementscontext.js",

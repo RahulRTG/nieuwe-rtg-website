@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-08T09:43:23.055Z",
-    "commit": "e7de4ac91",
+    "op": "2026-12-08T10:59:27.395Z",
+    "commit": "0c614a8fc",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.14.0"
   },
@@ -15679,6 +15679,21 @@
       "operator": "return-weg#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "proefronde-school.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/lib/mutatiecontracten-proefronde-school.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-proefschool-mutatie.AS7Eu7/evidence/proefronde-school.test.js.evidence.json",
+        "sha256": "822b65b29ec833999648691c0963734a900be2b622a1d5857a7d7253ec24664d",
+        "commit": "0c614a8fcf99096ee941c79626210c92f224fd60",
+        "sourceSha256": "986c0946d52b2eb4e805eda286a579d67c07e1f38303daa38b9c8a8118d892ef",
+        "testSha256": "0df666057cb3243a567c47a58eb4014fca5523e340c79ab06550a7cc95c61dd3"
+      }
     },
     "proefsessies-lifestyle.test.js": {
       "soort": "server",

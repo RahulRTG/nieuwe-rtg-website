@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-07T22:54:49.552Z",
-  "commit": "1dc073979",
-  "boomVuil": true,
-  "boomAnders": 7,
+  "op": "2026-12-08T07:53:38.867Z",
+  "commit": "2cadee774",
+  "boomVuil": false,
+  "boomAnders": 5,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.18.0"
  },
@@ -4109,7 +4109,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": "zelfdeVerzoek",
+   "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "geen gast, en de bank moet live zijn",

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T08:02:47.198Z",
-    "commit": "a41e16bc4",
+    "op": "2026-12-08T08:17:28.039Z",
+    "commit": "8ec690e60",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -612,7 +612,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 10,
+      "gezakt": 11,
       "scherp": "gezakt"
     },
     "aicontext-allowlist.test.js": {

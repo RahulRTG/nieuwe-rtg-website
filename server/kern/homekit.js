@@ -79,6 +79,22 @@ module.exports = ({ db, save, crypto, schoon, anthropic }) => {
   /* de AI-scenemaker: een wens wordt een VOORSTEL (naam, uitleg, standen);
      het lid bekijkt het, bewaart en start het zelf. */
   async function sceneVoorstel(key, wens) {
+    if (wens && typeof wens === 'object') {
+      const d = DEMO_SCENES.find(x => x.id === wens.sceneId);
+      if (Array.isArray(wens) || wens.opdracht !== 'vaste-scene' || !d ||
+          Object.keys(wens).some(k => !['opdracht', 'sceneId'].includes(k))) {
+        return { status: 422, error: 'Kies uitsluitend een van de zes vaste scènes; vrije invoer hoort niet bij deze opdracht.' };
+      }
+      const w = woningLees(key) || { apparaten: BASIS };
+      const standen = schoonStanden(w, d.standen);
+      if (!Object.keys(standen).length) return { status: 422, error: 'Geen passende geregistreerde apparaten voor deze scène.' };
+      return {
+        status: 200, ai: false, handmatig: false, modus: 'afgebakend-automatisch',
+        bron: 'homekit-vaste-scenes-v1', sceneId: d.id, werkkaart: null,
+        simulatie: true, grens: 'Alleen geregistreerde demoapparaatstanden. Geen bevestiging van fysieke aansturing. Bewaren en starten blijven apart; sloten zijn uitgesloten.',
+        voorstel: { naam: d.naam, uitleg: 'Vaste demoapparaatstanden voor ' + d.naam + '. Geen fysieke uitvoering bevestigd.', standen }
+      };
+    }
     const q = schoon(String(wens || ''), 200);
     if (!q || q.length < 3) return { status: 400, error: 'Vertel eerst wat voor moment het moet worden (bijv. filmavond).' };
     const w = woningVan(key);

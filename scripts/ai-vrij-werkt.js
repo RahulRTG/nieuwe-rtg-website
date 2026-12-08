@@ -57,6 +57,7 @@ function opdracht(args = []) {
   if (!args.length) return ['--test', TOETS];
   if (args[0] === '--bediening' && args.length === 1) return ['--test', '--test-timeout=180000',
     path.join(WORTEL, 'test/bankscherm.e2e.js'),
+    path.join(WORTEL, 'test/homekit-modelvrij.e2e.js'),
     path.join(WORTEL, 'test/bureau-modelvrij.e2e.js'),
     path.join(WORTEL, 'test/hulpdienst-modelvrij.e2e.js'),
     path.join(WORTEL, 'test/rampbeeld-modelvrij.e2e.js'),

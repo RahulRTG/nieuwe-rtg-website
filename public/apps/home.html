@@ -86,16 +86,20 @@
   <div><div class="ey">Uw huis, één bediening</div><h1 class="s-hfkoqo">RTG Home Kit</h1></div>
 </header>
 <main id="main" role="main">
-  <p class="stil">Alle elektronica op één plek: lampen, klimaat, gordijnen, audio en meer, per kamer. Kies een vaste scène of stel er zelf een samen; u bekijkt, bewaart en start altijd zelf. Sloten bedient u altijd los van scènes.</p>
+  <p class="stil">Geregistreerde demoapparaten per kamer. Deze bediening bevestigt geen fysieke aansturing. Kies een vaste scène; u bekijkt, bewaart en start altijd zelf. Sloten bedient u altijd los van scènes.</p>
 
   <div class="deel">Scènes</div>
   <div class="kop2"><h2>✶ Scènes</h2><span class="n">één tik, heel het huis</span><button class="knop stil2 s-7myv37" id="allesUit">Alles uit</button></div>
   <div class="scenes" id="scenes"><span class="stil">Laden…</span></div>
   <div class="maker">
     <b class="s-oil8rv">Nieuwe scène</b>
-    <p class="stil s-cd9ewb">Een vaste wens geeft een controleerbaar sjabloon. Andere wensen krijgen een handmatige werkkaart; u kiest de standen zelf.</p>
+    <p class="stil s-cd9ewb">Zes vaste scènes, automatisch zonder AI. Geen vrije wensinterpretatie. Het voorstel verandert nog geen apparaatstand.</p>
     <div class="rij rtg-duimeind">
-      <input class="veld s-1cv8ghr" id="wens" maxlength="200" placeholder="Bijv. filmavond, rustige ochtend, iedereen weg…">
+      <select class="veld s-1cv8ghr" id="wens" aria-label="Vaste scène">
+        <option value="filmavond">Filmavond</option><option value="welterusten">Welterusten</option>
+        <option value="ochtend">Rustige ochtend</option><option value="werk">Aan het werk</option>
+        <option value="weg">Iedereen weg</option><option value="diner">Romantisch diner</option>
+      </select>
       <button class="knop" id="maak" data-hoofdactie>✶ Toon route</button>
     </div>
     <div class="voorstel" id="voorstel" hidden></div>
@@ -125,7 +129,7 @@ if (!TOKEN) {
     '<p class="h-mt100"><a href="/apps/app.html">Naar de app →</a></p></div>';
 } else { laad(); }
 
-let HUIS = null, VOORSTEL = null, MERKEN = [];
+let HUIS = null, VOORSTEL = null, MERKEN = [], SCENE_GENERATIE = 0;
 /* Meenemen (shared/uitvoer.js): de woning is de lijst die deze app echt bezit --
    elk apparaat met zijn kamer, zijn soort en zijn stand. Op het scherm staat
    "Aan · 80%" in een regel; hier gaan de standen los mee, met een lege cel waar
@@ -239,9 +243,14 @@ $('#allesUit').addEventListener('click', async () => {
   try { const r = await api('/api/home/alles-uit'); meld(r.uitgezet + ' apparaten uitgezet; sloten en de laadpaal bleven met rust.'); laad(); } catch(e){ meld(e.message); }
 });
 $('#maak').addEventListener('click', async () => {
+  const generatie = ++SCENE_GENERATIE;
+  const sceneId = $('#wens').value;
+  const actueel = () => generatie === SCENE_GENERATIE && localStorage.getItem('rtg_member_token') === TOKEN;
   $('#maak').disabled = true;
+  $('#voorstel').hidden = true;
   try {
-    const r = await api('/api/home/scene/ai', { wens: $('#wens').value });
+    const r = await api('/api/home/scene/ai', { opdracht: 'vaste-scene', sceneId });
+    if (!actueel()) return;
     $('#voorstel').hidden = false;
     VOORSTEL = r.voorstel || null;
     if (!VOORSTEL) {
@@ -251,7 +260,7 @@ $('#maak').addEventListener('click', async () => {
       $('#maak').disabled = false;
       return;
     }
-    const alle = HUIS.kamers.flatMap(k => k.apparaten);
+    const alle = HUIS ? HUIS.kamers.flatMap(k => k.apparaten) : [];
     const herkomst = r.ai === false
       ? ' <small class="s-1pv2lmv">(AI-vrij vast sjabloon · bron: '+esc(r.bron || 'vaste scènes')+')</small>'
       : '';
@@ -260,10 +269,21 @@ $('#maak').addEventListener('click', async () => {
       '<ul>'+Object.entries(VOORSTEL.standen).map(([id,s]) => { const a = alle.find(x => x.id === id); return '<li>'+esc(a?a.naam:id)+': '+esc(JSON.stringify(s).replace(/[{}"]/g,'').replace(/,/g,', ').replace(/aan:true/,'aan').replace(/aan:false/,'uit'))+'</li>'; }).join('')+'</ul>'+
       '<div class="rij h-mt60"><button class="knop" id="vBewaar">Bewaar als scène</button><span class="stil">Sloten doet u altijd zelf; die zitten er nooit in.</span></div>';
     $('#vBewaar').addEventListener('click', async () => {
-      try { await api('/api/home/scene/bewaar', VOORSTEL); $('#voorstel').hidden = true; $('#wens').value = ''; meld('Scène bewaard.'); laad(); } catch(e){ meld(e.message); }
+      if (!actueel()) return;
+      const knop = $('#vBewaar'), voorstel = VOORSTEL;
+      knop.disabled = true;
+      try {
+        await api('/api/home/scene/bewaar', voorstel);
+        if (!actueel()) return;
+        $('#voorstel').hidden = true; meld('Demoscène bewaard; nog niet gestart.'); laad();
+      } catch(e){ if (actueel()) meld(e.message); }
+      finally { if (actueel()) knop.disabled = false; }
     });
-  } catch(e){ meld(e.message); }
-  $('#maak').disabled = false;
+  } catch(e){ if (actueel()) meld(e.message); }
+  finally { if (generatie === SCENE_GENERATIE) $('#maak').disabled = false; }
+});
+$('#wens').addEventListener('change', () => {
+  SCENE_GENERATIE++; VOORSTEL = null; $('#voorstel').hidden = true; $('#maak').disabled = false;
 });
 }
 </script>

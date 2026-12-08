@@ -9,7 +9,8 @@ module.exports = (kern) => {
   app.post('/api/home/zet', auth, (req, res) => stuur(res, homekit.zet(req.session.key, req.body.id, req.body.stand)));
   app.post('/api/home/alles-uit', auth, (req, res) => stuur(res, homekit.allesUit(req.session.key)));
   app.post('/api/home/scene/ai', auth, async (req, res) => {
-    try { stuur(res, await homekit.sceneVoorstel(req.session.key, req.body.wens)); }
+    try { stuur(res, await homekit.sceneVoorstel(req.session.key,
+      Object.hasOwn(req.body, 'opdracht') || Object.hasOwn(req.body, 'sceneId') ? req.body : req.body.wens)); }
     catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
   app.post('/api/home/scene/bewaar', auth, (req, res) => stuur(res, homekit.sceneBewaar(req.session.key, req.body || {})));

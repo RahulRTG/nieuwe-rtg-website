@@ -34,16 +34,8 @@ function vandaag(c){
   hoofd(c,'#inhoud .ds-detail__inhoud [data-ds-actie]');
   c.bindBeheer();
 }
-/* Alleen soort, reis en geldigheid; nummers en bewijsstukken nooit. */
-function documentStatus(d){if(!d.geldigTot)return{status:'Geldigheid niet ingevuld',klasse:'aandacht'};const dagen=Math.floor((Date.parse(d.geldigTot+'T00:00:00Z')-Date.now())/86400000);if(dagen<0)return{status:'Verlopen',klasse:'fout'};if(dagen<=90)return{status:'Vraagt aandacht',klasse:'aandacht'};return{status:'Opgenomen in uw reisboek',klasse:''}}
-function lijstDocumenten(c){
-  const uit=[];
-  for(const r of (c.boek().reizen||[]))for(const d of (r.documenten||[])){const s=documentStatus(d);uit.push({naam:d.soort,status:s.status,klasse:s.klasse,reis:r.naam})}
-  for(const o of ((c.actieveReis()&&c.actieveReis().onderdelen)||[])){const s=String(o.soort||'').toLowerCase(),klasse=o.sig==='incident'?'fout':o.sig==='aandacht'?'aandacht':'';if(s==='vlucht')uit.push({naam:'Instapkaart',status:o.status?'Bij uw vlucht · '+o.status:'Bekijk bij uw vlucht',klasse,reis:o.titel||o.bestemming});if(s==='verblijf')uit.push({naam:'Verblijfsbevestiging',status:o.status||'Bij uw verblijf',klasse,reis:o.titel||o.bestemming})}
-  const gezien=new Set();return uit.filter(x=>{const k=(x.naam+'|'+x.reis).toLowerCase();if(gezien.has(k))return false;gezien.add(k);return true})
-}
 function documenten(c){
-  const docs=lijstDocumenten(c),aandacht=docs.filter(x=>x.klasse==='fout'||x.klasse==='aandacht').length;
+  const docs=w.RTGReisboekDocumenten.lijst(c),aandacht=docs.filter(x=>x.klasse==='fout'||x.klasse==='aandacht').length;
   if(!docs.length){leeg(c,'Uw documenten','Nog niets opgenomen.','Voeg alleen de documentsoort en geldigheid toe. Gevoelige nummers horen hier niet in beeld.',knop('Voeg een document toe','data-beheer data-ds-actie="Voeg een document toe"'));c.bindBeheer();return}
   c.$('#inhoud').innerHTML='<section class="ds-taak"><p class="ds-meta">'+(aandacht?aandacht+' document'+(aandacht===1?' vraagt':'en vragen')+' uw aandacht.':'Uw opgenomen documenten staan rustig bij de juiste reis.')+'</p><ul class="ds-lijst">'+docs.map(d=>lijstrij(ICOON,c.esc(d.naam),c.esc(d.reis||'TravelOS'),c.esc(d.status),d.klasse?' data-aandacht="'+c.esc(d.klasse)+'"':'')).join('')+'</ul><p class="ds-meta">Uw documenten blijven van u. Nummers en bewijsstukken worden hier niet getoond.</p><button class="ds-knop ds-knop--primair ds-knop--breed" type="button" data-beheer data-ds-actie="Bekijk mijn documenten">Bekijk mijn documenten</button></section>';
   hoofd(c,'#inhoud [data-beheer]');

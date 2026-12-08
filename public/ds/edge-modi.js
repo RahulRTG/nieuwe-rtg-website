@@ -1,9 +1,6 @@
-/* RTG Design System: wat er in een Edge-modus staat.
-
-   Alleen modi die op een bestaande backend aansluiten. Bellen, de
-   appcarrousel en e-mail opstellen staan in de Edge-mockup, maar bestaan
-   hier pas als ze aan de bestaande gesprek- en postlaag hangen; een knop die
-   niets doet is erger dan een knop die er niet is (AFBOUWPROGRAMMA.md par. 2). */
+/* RTG Design System: de inhoud van Edge-modi. Alleen echte aansluitingen op
+   bestaande diensten; mockupfuncties krijgen geen loze knop
+   (AFBOUWPROGRAMMA.md par. 2). */
 (function (w, d) {
   'use strict';
   var R = w.RTGDs;

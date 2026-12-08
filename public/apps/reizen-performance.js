@@ -56,7 +56,7 @@
        Alleen de taxitaak heeft hier een unieke primaire formulierhandeling. */
     var entree = R.$('[data-betreed]'), rit = R.$('#boekRit');
     if (entree) {
-      if (opties && opties.restore && !location.hash) entree.setAttribute('data-hoofdactie', '');
+      if (naam === 'vandaag' && opties && opties.restore && !location.hash) entree.setAttribute('data-hoofdactie', '');
       else entree.removeAttribute('data-hoofdactie');
     }
     if (rit) {

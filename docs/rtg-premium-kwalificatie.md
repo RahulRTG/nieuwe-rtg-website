@@ -4,6 +4,10 @@
 
 Lokale kandidaat: `464318c5daad5e08ae8a5a30efe5ac8ab00747d8`, vastgelegd op
 8 december 2026 met toestemming van de eigenaar. Niet gepusht of gepubliceerd.
+De eerste Edge-reparatiekandidaat is `263790270`; daarop is de volledige
+316-schermmeting opnieuw uitgevoerd. Vervolgcorrecties en hun gerichte hertests
+staan hieronder; eerdere resultaten worden niet stilzwijgend aan nieuwe code
+toegeschreven.
 
 **Nog niet 100% gekwalificeerd.** Dit document rapporteert de werkelijk
 uitgevoerde proeven en de ontbrekende dekking. Een groene test van een
@@ -51,6 +55,8 @@ andere tests falen, en zijn complete lijst is geen uitvoeringsbewijs.
 | Hoofdactie-herstel: browsercomponenten en leespad | 19 tests geslaagd, 0 skips | echte browser-DOM met expliciete fixtures; geen autorisatiebewijs |
 | Hoofdactie-herstel: volledige pagina's | vijf van vijf opnieuw gemeten met hoofdactie | echte ledensessie, beginsituatie; alle vijf zonder gemeld blikveldgebrek |
 | Bestaande Edge-integratie na herstel | 14 tests geslaagd, 0 skips | actieve bladen, leespad, gewichtlaag, één balk, leveranciersbediening |
+| Volledige Edge-ratel na herstel | Geslaagd op `263790270` | 316 bezocht, 286 met blikveld, 29 redirects, één zonder blikveld, nul laadfouten; acht bestaande meervoudige hoofdacties blijven |
+| Vervolgcorrecties: gerichte hertests | 33 geslaagd, 0 skips | browsercomponenten, Reisboek-voorzijde, Edge-appmenu, continuïteit en Rahul |
 
 Testlogs staan in `artifacts/experience/premium-qualification/`. De eerste
 sandboxpogingen met lokale serverstarts zijn apart als omgevingsfout herkend;
@@ -111,8 +117,21 @@ ondersteund. Dit is UI-presentatie: serverautorisatie is niet gewijzigd.
 expliciete fixtures. Samen met `test/edgeblikveld.test.js`: 19 geslaagd,
 0 fouten, 0 overgeslagen. De echte deelmeting staat in `edge-herstel.json`:
 vijf pagina's HTTP 200, vijf hoofdacties van het scherm zelf, geen
-blikveldgebreken. De volledige 316-schermratel is hiermee nog niet opnieuw
-gekwalificeerd; `EDGEDEKKING.json` is niet aangepast.
+blikveldgebreken. Vervolgens is de volledige 316-schermratel op `263790270`
+geslaagd, zonder `--aanvaard`. De meter heeft `EDGEDEKKING.json` bijgewerkt.
+Dit bewijst geen foutloosheid: comm, home, magnaat, mall, mijn-post, passkeys,
+podium en rtmail dragen nog `hoofdactie-meervoudig`. De meting blijft bovendien
+beperkt tot beginsituatie, lidpersona en telefoonformaat.
+
+De brede huisregelcontrole buiten de sandbox vond zes resterende meldingen:
+de modulegroottes van Reisboek-momenten en Edge-modi, brede streeptekens in het
+inventarisscript en drie verouderde afgeleide documenten (architectuur,
+bewijsindex en functies). Vervolgcorrecties: de documentprojectie is zonder
+inhoudelijke wijziging naar `reisboek-documenten.js` verplaatst en vóór de
+renderer geladen; de Edge-module heeft een kortere inleidende toelichting;
+de vier streeptekens zijn vervangen. Beide modules passen weer binnen 10 KiB.
+Ook herstel van de taxitab zonder URL-hash is expliciet getest: de coveractie
+mag dan niet tegelijk hoofdactie blijven. De 33 gerichte hertests zijn groen.
 
 ### Rollen: begrensd groen, geen algemene veiligheidsclaim
 

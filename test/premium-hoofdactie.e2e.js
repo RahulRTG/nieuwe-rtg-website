@@ -18,6 +18,8 @@ test('TravelOS: cover, taakwissel en terugkeer lekken geen oude hoofdactie', { s
     for (const p of ['shared/edge/blikveld-hoofdactie.js', 'apps/reizen-performance.js']) await page.addScriptTag({ content: bron(p) });
     const lees = () => page.evaluate(() => RTGEdgeBlikveldHoofdactie.lees(window));
     assert.equal((await lees()).label, 'Betreed TravelOS');
+    await page.evaluate(() => RTGReizen.wisselBlad('taxi', false, { restore: true }));
+    assert.deepEqual((await lees()).gebreken, [], 'herstelde taxitaak zonder hash heeft geen tweede coveractie');
     await page.evaluate(() => RTGReizen.wisselBlad('taxi'));
     assert.match((await lees()).label, /VRAAG EXECUTIVE/);
     assert.deepEqual((await lees()).gebreken, []);
@@ -107,6 +109,7 @@ test('Reisboek: toegang, lege reis, documenten en volgende stap hebben eigen hoo
   try {
     await page.setContent('<html data-ds="1"><body><main id="main"><nav class="ds-tabs"></nav><div id="inhoud"></div></main></body></html>');
     await page.addScriptTag({ content: bron('shared/edge/blikveld-hoofdactie.js') });
+    await page.addScriptTag({ content: bron('apps/reisboek-documenten.js') });
     await page.addScriptTag({ content: bron('apps/reisboek-momenten.js') });
     await page.evaluate(() => {
       window.fetch = async () => ({ ok: true, json: async () => ({ gids: { wat: 'Reisboek: fixture' } }) });

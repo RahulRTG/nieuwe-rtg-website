@@ -18,7 +18,7 @@ const matches = (s, re) => [...s.matchAll(re)].map(m => m[1]);
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 const kaal = s => String(s || '').split(/[?#]/)[0];
 const attr = (s, name) => (s.match(new RegExp('\\b' + name + '=["\']([^"\']*)["\']', 'i')) || [])[1] || null;
-const cel = s => String(s ?? '—').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const cel = s => String(s ?? '-').replace(/\|/g, '\\|').replace(/\n/g, ' ');
 function lokaal(ref, vanaf) {
   if (/^(?:[a-z]+:|\/\/|#)/i.test(ref)) return null;
   return ref.startsWith('/') ? 'public' + kaal(ref) : path.posix.normalize(path.posix.join(path.posix.dirname(vanaf), kaal(ref)));
@@ -102,7 +102,7 @@ function inventariseer() {
   };
 }
 function rapport(r) {
-  let s = '# RTG — volledige broninventaris voor premium migratie\n\n';
+  let s = '# RTG - volledige broninventaris voor premium migratie\n\n';
   s += `Gemeten: ${r.gemetenOp}. Branch: \`${r.branch}\`. Commit: \`${r.commit}\`, inclusief lokale wijzigingen.\n\n`;
   s += 'Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.\n\n';
   s += '## Dekking en harde grenzen\n\n' + r.grens.map(x => '- ' + x).join('\n') + '\n\n';
@@ -114,8 +114,8 @@ function rapport(r) {
   s += `- ${r.telling.zonderEigenaarApps} HTML-bronnen onder apps hebben geen rij in SCHERMEIGENAAR. Dat kan een hulpscherm of pakket zijn; het is geen automatische opdracht tot verwijderen.\n`;
   s += '- Edge-signalen zijn geen bewijs dat alle schermacties via Edge werken. Per capability blijven actie, rol/tenant, bevestiging, resultaat, fout en hervatten te kwalificeren.\n';
   s += '- README bevat verouderde uitspraken over de voordeur en Node-versie. De actuele projectinstructie en serverbron gaan voor; documentatie moet bij de migratie worden gelijkgetrokken.\n\n';
-  s += '## Bestaande consolidatiebesluiten — open\n\n' + tabel(['Schermen', 'Klasse', 'Eigenaar', 'Reden/vervolg'], r.eigenaars.oordelen.filter(x => x.stand === 'open').map(x => [x.schermen.join(', '),x.klasse,x.eigenaar,JSON.stringify(x)]));
-  s += '\n## Aansluitverschillen — niets stil weggelaten\n\n';
+  s += '## Bestaande consolidatiebesluiten - open\n\n' + tabel(['Schermen', 'Klasse', 'Eigenaar', 'Reden/vervolg'], r.eigenaars.oordelen.filter(x => x.stand === 'open').map(x => [x.schermen.join(', '),x.klasse,x.eigenaar,JSON.stringify(x)]));
+  s += '\n## Aansluitverschillen - niets stil weggelaten\n\n';
   for (const [k,v] of Object.entries(r.aansluiting)) s += `### ${k} (${v.length})\n\n` + (v.length ? v.map(x => '- ' + (typeof x === 'string' ? x : JSON.stringify(x))).join('\n') : 'Geen.') + '\n\n';
   s += '## Elk HTML-scherm en iedere overige HTML-bron\n\nDS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignalen, niet volledig bewezen bediening. Een ontbrekend type is niet op basis van de bestandsnaam verzonnen. Detailinformatie en gekoppelde historische bewijzen staan per bestand in de JSON-bijlage.\n\n';
   for (const groep of uniek(r.paginas.map(x => x.groep))) {

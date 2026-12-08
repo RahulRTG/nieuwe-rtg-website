@@ -56,6 +56,26 @@ beoordeling en besluiten blijven afzonderlijk bij een bevoegde mens. Deze grens
 is geen bewijs dat alle betreffende functies al zijn omgebouwd; handmatige
 werkkaarten tellen niet als automatische uitvoering.
 
+### Foundation: afgebakend gespreksdossier
+
+De bestaande gezinshulproute accepteert `opdracht: gespreksdossier` met een
+bekende hulpsoort, 1–10 eigen waarnemingen, 0–10 eigen vragen en een optionele
+zelfgekozen stap. Iedere regel is maximaal 300 tekens. Extra velden, gemengde
+coachvragen en onbekende opdrachten worden geweigerd. De vaste projectie ordent
+de letterlijke opgaven en telt ingevulde velden, met identieke uitvoer bij AI
+aan en uit. Zij doet geen inhoudelijke controle, diagnose, urgentiebeoordeling,
+persoonlijke aanbeveling of besluit. De uitvoer noemt eigen opgaven expliciet
+ongeverifieerd; de vrije coachroute blijft afzonderlijk.
+
+De gedeelde coach-owner biedt dit formulier naast het gesprek. Alleen een
+bewuste download bewaart een tekstbestand op het toestel; de opdracht schrijft
+geen dossier of coachbeurt naar het gezin en deelt niets met gezinsleden. Een
+invoerwijziging maakt oude uitvoer en export ongeldig. Een sessie- of
+profielwijziging wist invoer en uitvoer. De bestaande familiepoort blijft gelden:
+een gast of een token uit een ander gezin krijgt geen dossieruitvoer. Dit is
+dossieropbouw, geen automatische specialistische beoordeling; het kwalificeert
+niet de overige functies op dezelfde schermen of de gehele Foundation.
+
 ### Home Kit: zes vaste demoscènes
 
 De opdracht `vaste-scene` accepteert uitsluitend `sceneId` met filmavond,

@@ -56,6 +56,11 @@ function handmatigeHulp(kind) {
 }
 router.post('/hulp/ai', async (req, res) => {
   const s = familieVan(req, res); if (!s) return;
+  if (Object.hasOwn(req.body, 'opdracht')) {
+    const resultaat = require('./buddy/dossier').dossier(req.body);
+    res.set('Cache-Control', 'no-store');
+    return res.status(resultaat.error ? 400 : 200).json(resultaat);
+  }
   const kind = AI_KINDS.includes(req.body.kind) ? req.body.kind : 'geld';
   if (isAiVrij() || !anthropic) return res.json(handmatigeHulp(kind));
   const clean = (Array.isArray(req.body.messages) ? req.body.messages : [])

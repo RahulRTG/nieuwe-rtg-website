@@ -4,6 +4,7 @@
       var gesprek = [], bezig = false;
       function zelfdeProfiel() { var nu = lees(); return !!(nu && nu.code === s.code && nu.token === s.token &&
         (nu.profiel && nu.profiel.id) === (s.profiel && s.profiel.id)); }
+      coachDossier(opts, s, zelfdeProfiel);
       var NM = { vrouw: 'Rahul', man: 'Rahul', nonbinair: 'Rahul' };
       function buddyKeuze() { try { return localStorage.getItem('rtf_buddy') || 'vrouw'; } catch (e) { return 'vrouw'; } }
       // de leeftijdsgroep stuurt taal en niveau van de AI; van het profiel, anders de app-ingang

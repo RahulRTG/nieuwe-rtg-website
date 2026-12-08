@@ -43,6 +43,24 @@ test('alleen een agenda-opdracht die lokaal geen datum oplevert mag naar het mod
   assert.equal(model.aanroepen, 1);
 });
 
+test('de harde AI-vrije stand laat een ingeprikt agendamodel niet raden', async () => {
+  const oud = process.env.RTG_AI_UIT;
+  const model = provider('{"titel":"Modeltitel","datum":"2030-01-01","tijd":"09:00"}');
+  process.env.RTG_AI_UIT = '1';
+  try {
+    const agenda = maakAgenda({ db: { data: {} }, save() {}, bijeen: async fn => fn(), inBundel: () => false,
+      crypto, anthropic: model });
+    const r = await agenda.aiVoegToe('lid:test', 'Plan de strategische sessie op het besproken moment', true);
+    assert.equal(model.aanroepen, 0);
+    assert.equal(r.ai, false);
+    assert.equal(r.modus, 'handmatig');
+    assert.equal(r.handmatig, true);
+    assert.equal(r.werkkaart.uitvoering, 'handmatig');
+  } finally {
+    if (oud == null) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud;
+  }
+});
+
 function officeMet(model, soort, inhoud) {
   const doc = { id: 'doc1', key: 'eigenaar', soort, inhoud };
   const basis = {

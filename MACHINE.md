@@ -74,7 +74,7 @@ van stil meegeteld.
 
 ## 1. Wat er gemeten is
 
-<!--getal:machine.muterend-->4130<!--/getal--> muterende routes. Per as het
+<!--getal:machine.muterend-->4165<!--/getal--> muterende routes. Per as het
 aantal routes dat hem raakt (`handler` / `bestand`):
 
 | as | handler | bestand | motor |
@@ -93,10 +93,10 @@ aantal routes dat hem raakt (`handler` / `bestand`):
 | assurance (passkey, stap-op) | 2 | 49 | `kern/identiteit/vertrouwen.js` |
 | frictie | 2 | 98 | `kern/frictie/motor.js` |
 | simulatie | 10 | 103 | `kern/command/simulatie.js` |
-| envelop (oorzaak, correlatie) | 2 | <!--getal:machine.envelop-->244<!--/getal--> | `kern/envelop.js` |
+| envelop (oorzaak, correlatie) | 2 | <!--getal:machine.envelop-->247<!--/getal--> | `kern/envelop.js` |
 | idempotentie | 13 | 114 | `lib/idem-poort.js` |
 | aiVindbaar | 173 | 173 | `kern/stuur/beleid.js` |
-| mensAanDeDeur | 234 | <!--getal:machine.mensAanDeDeur-->324<!--/getal--> | `kern/kantoor/kluispoort.js` |
+| mensAanDeDeur | 234 | <!--getal:machine.mensAanDeDeur-->329<!--/getal--> | `kern/kantoor/kluispoort.js` |
 | herhaling (beschermd) | 1675 | 1675 | `IDEMPROEF.json` |
 
 Vier assen staan als **ongemeten met een reden** en nooit als 0: doelvindbaarheid
@@ -115,8 +115,8 @@ de teller zakt naar 0 met de naam van die as erbij; dat is nagetrokken door
 
 **De drie getallen die de richting bepalen:**
 
-1. <!--getal:machine.zonderAs-->2723<!--/getal--> van de
-   <!--getal:machine.muterend-->4130<!--/getal--> muterende routes raken **geen
+1. <!--getal:machine.zonderAs-->2617<!--/getal--> van de
+   <!--getal:machine.muterend-->4165<!--/getal--> muterende routes raken **geen
    enkele** as — zelfs niet op de ruime bestandsas.
 
    **Let op de noemer: die is op 14 september 2026 verschoven, en een ronde van
@@ -208,8 +208,8 @@ Twee dingen over dat kapsel liggen vast voordat er een letter van wordt gebouwd:
 - Het kapsel is **geen tweede autorisatielaag**. Elk veld is een verwijzing naar
   de motor die het antwoord bezit. Wie in het kapsel zelf gaat beslissen, heeft
   de 22e capabilitylijst gebouwd (`OS.md`, `CAPABILITEIT.json`:
-  <!--getal:capabiliteit.lijsten-->21<!--/getal--> lijsten met
-  <!--getal:capabiliteit.leden-->248<!--/getal--> leden).
+  <!--getal:capabiliteit.lijsten-->22<!--/getal--> lijsten met
+  <!--getal:capabiliteit.leden-->253<!--/getal--> leden).
 
 ---
 

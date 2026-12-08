@@ -34,20 +34,26 @@
     } else if (d.payload.ice && ontPc){
       try { await ontPc.addIceCandidate(new RTCIceCandidate(d.payload.ice)); } catch(e){}
     } else if (d.payload.tekst){
-      /* LIVE TEKST VAN HET LID (TAKEN.md 4.31). Het toestel van het lid zet zijn
-         eigen stem om naar tekst en stuurt de regels langs ditzelfde
-         seinkanaal. Hier stond eerder dat een dove medewerker geen SOS-dienst
-         kon draaien; dit is wat daaraan doet. GEEN innerHTML -- dit is tekst van
-         buiten -- en het staat er als GERADEN tekst: een noodkamer is de laatste
-         plek waar "misschien" er als "zeker" uit mag zien. */
+      /* LIVE TEKST VAN HET LID. Een regel kan handmatig zijn getypt of lokaal
+         zijn omgezet uit spraak. Beide reizen langs hetzelfde afgeschermde
+         SOS-kanaal, maar de bron blijft zichtbaar: een noodkamer mag een
+         onzekere transcriptie nooit als eigen woorden presenteren. */
+      ontLiveDate = d.dateId;
+      if ($('#ontLiveScrim').classList.contains('h-weg')){
+        $('#ontLiveNaam').textContent = '' + (d.codenaam||'SOS');
+        $('#ontLiveStatus').textContent = d.payload.bron === 'handmatig'
+          ? T('bo.onttekstnu','Handmatig tekstbericht van het lid.')
+          : T('bo.onttekstauto','Automatisch omgezette tekst van het lid.');
+        $('#ontLiveScrim').classList.remove('h-weg');
+      }
       const baan = $('#ontLiveTekst');
       if (baan){
         baan.hidden = false;
         const r = document.createElement('p');
         r.textContent = String(d.payload.tekst).slice(0, 400);
         const merk = document.createElement('span');
-        merk.textContent = ' (automatisch omgezet)';
-        merk.className = 'geraden';
+        merk.textContent = d.payload.bron === 'handmatig' ? ' (handmatig getypt)' : ' (automatisch omgezet)';
+        merk.className = d.payload.bron === 'handmatig' ? '' : 'geraden';
         r.appendChild(merk);
         baan.appendChild(r);
         while (baan.children.length > 60) baan.removeChild(baan.firstChild);

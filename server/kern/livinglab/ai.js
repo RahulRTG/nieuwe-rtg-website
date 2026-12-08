@@ -25,6 +25,8 @@
 'use strict';
 
 const kader = require('./kader');
+const { isAiVrij } = require('../../lib/ai-vrij');
+const { coachWerkkaart, conclusieWerkkaart } = require('./ai-handmatig');
 
 module.exports = (ctx) => {
   const { schoon, S, vindStudie, anthropic } = ctx;
@@ -73,7 +75,7 @@ module.exports = (ctx) => {
     const s = vindStudie(id); if (!s) return { status: 404, error: 'Dit onderzoek bestaat niet.' };
     const q = schoon(vraag, 600);
     if (!q) return { status: 400, error: 'Wat wilt u vragen?' };
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 600,
@@ -81,32 +83,10 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = r.content && r.content[0] && r.content[0].text;
-        if (tekst) return { ok: true, antwoord: tekst };
+        if (tekst) return { ok: true, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null, antwoord: tekst };
       } catch (e) { /* val terug op het vaste antwoord hieronder */ }
     }
-    return { ok: true, demo: true, antwoord: demo(s) };
-  }
-
-  /* Het vaste antwoord zonder AI-sleutel. Het is met opzet GEEN placeholder maar
-     het echte advies dat bij de huidige stap hoort, uit het dossier gerekend.
-     Zonder sleutel moet dit systeem gewoon bruikbaar zijn -- een coach die
-     "geen sleutel gevonden" zegt, laat een team met lege handen staan. */
-  function demo(s) {
-    const d = s.dossier, tips = [];
-    if (!d.hypothese.at) tips.push('Begin bij de hypothese, en schrijf er meteen bij wat het tegendeel zou bewijzen. Als u dat niet kunt bedenken, is de vraag nog niet onderzoekbaar.');
-    else if (!d.plan.at) tips.push('Kies uw methoden voordat u mensen benadert. Het systeem rekent dan uit hoe groot de steekproef minstens moet zijn en hoe vaak u moet meten.');
-    else if (!d.deelnemers.length) tips.push('Voordat er deelnemers bij kunnen, moet de ethische kant rond zijn: klasse vastgesteld, toestemming gekozen en minstens één stopcriterium.');
-    else if (!d.observaties.length) tips.push('Meet uw eerste moment voordat er iets verandert. Zonder nulmeting kunt u straks niets vergelijken.');
-    else if (!d.reflectie.length) tips.push('Leg vast wat er misging en wat u niet had verwacht. Dat is hier geen bijzaak: het weegt in dit lab zwaarder dan een extra observatie.');
-    else if (!d.conclusies.length) tips.push('Schrijf uw conclusies op als beweringen en hang het bewijs eronder. De graad die eruit komt is de graad die u heeft verdiend.');
-    else {
-      const zwak = d.conclusies.filter(c => !(c.bewijs || []).length).length;
-      tips.push(zwak ? zwak + ' van uw conclusies hebben nog geen enkele drager. Die blijven een aanname, hoe goed ze ook klinken.'
-        : 'Uw conclusies dragen bewijs. Kijk nog eens of er één bij zit die u zou moeten herzien -- dat telt hier als het beste werk dat er is.');
-    }
-    const so = kader.soort(s.soort) || {};
-    if (so.menselijk) tips.push('Dit onderwerp gaat over mensen zelf; laat een professional meekijken voordat u iets sterker formuleert dan een waarneming.');
-    return tips.join(' ');
+    return coachWerkkaart(s);
   }
 
   /* Een conclusie die de coach voorstelt. Hij komt binnen als voorstel op de
@@ -116,6 +96,7 @@ module.exports = (ctx) => {
     const r = await coach(id, 'Formuleer op basis van dit onderzoek één voorzichtige conclusie als bewering, ' +
       'in maximaal twee zinnen, zonder een bewijsgraad te noemen. Context: ' + schoon(vraag, 300));
     if (r.error) return r;
+    if (r.ai === false || r.handmatig) return conclusieWerkkaart(s);
     const tekst = String(r.antwoord || '').slice(0, 600);
     if (tekst.length < 10) return { status: 502, error: 'De coach kwam niet tot een bruikbare formulering.' };
     return ctx.bewijs.conclusieBij(s.id, { tekst, voorstel: true }, 'coach (voorstel van ' + (schoon(wie, 60) || 'onbekend') + ')');
@@ -148,5 +129,5 @@ module.exports = (ctx) => {
       studies.filter(s => s.besluit && s.besluit.soort === 'gestopt').length + ' bewust gestopt.';
   }
 
-  return { coach, conclusieVoorstel, methodeAdvies, labBeeld, demo };
+  return { coach, conclusieVoorstel, methodeAdvies, labBeeld };
 };

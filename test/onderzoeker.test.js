@@ -19,7 +19,7 @@ function api(base, pad, body, token) {
 let srv, base, office;
 test.before(async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ondz-'));
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTGAI_MS: '0' } });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTGAI_MS: '0', RTG_AI_UIT: '1', RTG_EXTERNE_AI_UIT: '1' } });
   base = srv.base;
   office = (await api(base, '/api/office/login', { code: 'RTG-OFFICE' })).body.token;
   assert.ok(office, 'kantoor-login geeft een token');
@@ -54,7 +54,7 @@ test('2. de RTG AI bouwt hem stap voor stap af, met zijn meelees-kennis als leer
   assert.equal((await api(base, '/api/office/onderzoeker/ontwikkel', {}, office)).status, 400);
 });
 
-test('3. een onderzoek loopt agentisch: plan, bronnen, analyse en een rapport met echte cijfers', async () => {
+test('3. een AI-vrij onderzoek bewaart bronstappen en een expliciete handmatige analysekaart', async () => {
   const r = await api(base, '/api/office/onderzoeker/onderzoek', { vraag: 'Hoe staan de partners en de vrachtstromen ervoor?' }, office);
   assert.equal(r.status, 200);
   const rap = r.body.rapport;
@@ -65,7 +65,16 @@ test('3. een onderzoek loopt agentisch: plan, bronnen, analyse en een rapport me
   assert.ok(soorten.includes('analyse') && soorten.at(-1) === 'rapport', 'analyse en een afsluitend rapport');
   assert.ok(rap.bevindingen.some(b => /partners over/.test(b)), 'echte partnercijfers in de bevindingen');
   assert.ok(rap.bevindingen.some(b => /zendingen/.test(b)), 'echte vrachtcijfers in de bevindingen');
+  assert.equal(rap.ai, false, 'de strikte stand voert geen modelanalyse uit');
+  assert.equal(rap.modus, 'handmatig', 'geen model wordt niet vermomd als analyse');
+  assert.equal(rap.bron, 'handmatige-broncontrole');
+  assert.equal(rap.werkkaart.uitvoering, 'handmatig');
+  assert.match(rap.analyse, /Geen automatische analyse/);
+  assert.doesNotMatch(rap.analyse, /platform draait stabiel/i, 'geen vaste positieve conclusie');
   assert.match(rap.advies, /mens beslist/, 'adviseren, niet beslissen');
+  const scherm = fs.readFileSync(path.join(__dirname, '..', 'public', 'apps', 'rtgkantoor.html'), 'utf8');
+  assert.match(scherm, /AI-vrije werkmodus/);
+  assert.match(scherm, /werkkaartOnderzoek/);
 });
 
 test('4. rapporten zijn terug te lezen; zonder kantoor-inlog is alles dicht', async () => {

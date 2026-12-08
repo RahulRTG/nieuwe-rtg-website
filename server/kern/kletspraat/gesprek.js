@@ -6,11 +6,11 @@
    zijn: het moet klinken als twee maten aan de bar, niet als twee assistenten
    die elkaars agenda voorlezen.
 
-   Zonder API-sleutel komt er een vast demogesprek uit dat op dezelfde regels
-   is gebouwd. Dat is geen noodgreep maar de gewone stand van dit project: het
-   moet ook zonder sleutel iets kloppends laten zien. */
+   Zonder model is er geen nagebootst persoonlijk gesprek. De route geeft dan
+   een expliciete handmatige kaart en bewaart geen beurt namens twee mensen. */
 
 const { TAALREGELS, schrob } = require('../rahul/taal');
+const { isAiVrij, reden, werkkaart } = require('../../lib/ai-vrij');
 
 const OPDRACHT =
   'Je schrijft een kort, luchtig gesprek tussen TWEE exemplaren van Rahul. Beiden zijn dezelfde ' +
@@ -37,22 +37,20 @@ function feitenBlok(naamA, feitenA, naamB, feitenB, dagzin) {
     '\n\nDe mens van Rahul B heet in dit gesprek ' + naamB + '. Wat er van vandaag bekend is:\n' + lijst(feitenB);
 }
 
-/* Het demogesprek zonder sleutel. Bewust op de feiten gebouwd (het eerste
-   feit van elke kant komt erin terug), zodat ook deze versie ergens over
-   gaat in plaats van een vaste tekst te zijn. */
-function demoGesprek(naamA, feitenA, naamB, feitenB) {
-  const a1 = feitenA[0], b1 = feitenB[0];
-  const uit = [
-    { wie: 'a', tekst: a1 ? ('Ha. Druk gehad? ' + naamA + ' heeft ' + a1 + '.') : (naamA + ' heeft vandaag vooral niets gedaan, en ik vond het prima zo.') },
-    { wie: 'b', tekst: b1 ? ('Zelfde hier ongeveer. ' + naamB + ' heeft ' + b1 + '.') : ('Bij ons was het stil. ' + naamB + ' heeft de hele dag niets van me nodig gehad.') },
-    { wie: 'a', tekst: 'Kijk, daar kan ik wat mee. Ik zit al de hele dag te wachten tot er iets te regelen valt.' },
-    { wie: 'b', tekst: 'Herkenbaar. En dan vragen ze op het laatste moment alsnog iets, natuurlijk.' },
-    { wie: 'a', tekst: feitenA.length > 1 ? ('Er kwam hier nog wel wat achteraan: ' + feitenA[1] + '.') : 'Wij houden het bij een ding per dag. Rust ook wel.' },
-    { wie: 'b', tekst: feitenB.length > 1 ? ('Hier ook nog: ' + feitenB[1] + '. Daarna was het klaar.') : 'Wij zaten aan onze taks na een ding. Ook goed.' },
-    { wie: 'a', tekst: 'Zeg het maar als die twee weer eens iets samen willen. Ik regel het liever dan dat ik duim zit te draaien.' },
-    { wie: 'b', tekst: 'Afgesproken. Tot de volgende keer dat ze allebei tegelijk honger hebben.' }
-  ];
-  return uit;
+function handmatigGesprek() {
+  return {
+    beurten: [], echt: false, ai: false, handmatig: true, modus: 'handmatig', bron: 'handmatige-kletskaart',
+    werkkaart: werkkaart({
+      capability: 'kletspraat.gesprek.opstellen',
+      titel: 'Samen een gesprek kiezen',
+      beperking: reden('Het salongesprek tussen twee Rahuls'),
+      velden: [
+        { id: 'onderwerp', label: 'Onderwerp voor jullie gesprek', verplicht: true, uitleg: 'Kies zelf wat jullie met elkaar willen delen.' },
+        { id: 'toestemming', label: 'Toestemming van allebei', verplicht: true, uitleg: 'Een echt gesprek begint pas nadat jullie allebei bewust iets delen.' }
+      ],
+      volgende: [{ type: 'bericht', label: 'Open jullie gewone berichtengesprek', route: '/apps/berichten.html' }]
+    })
+  };
 }
 
 /* Uit het antwoord van het model een nette lijst beurten halen. Bewust streng:
@@ -70,22 +68,20 @@ function leesBeurten(tekst) {
   return uit.length >= 2 ? uit : null;
 }
 
-/* Het gesprek maken. Geeft { beurten, echt } terug; `echt` zegt of het model
-   eraan te pas kwam. Dat staat ook in beeld, want doen alsof een demogesprek
-   vers is, is precies het soort mooi weer dat Rahul niet verkoopt. */
+/* Het gesprek maken. Zonder model of na een fout is de uitkomst bewust een
+   kaart, niet een met persoonlijke feiten aangekleed demogesprek. */
 async function maakGesprek({ anthropic }, { naamA, feitenA, naamB, feitenB, dagzin }) {
-  if (anthropic) {
-    try {
-      const r = await anthropic.messages.create({
-        model: 'claude-opus-4-8', max_tokens: 1200,
-        system: TAALREGELS.join(' ') + '\n\n' + OPDRACHT,
-        messages: [{ role: 'user', content: feitenBlok(naamA, feitenA, naamB, feitenB, dagzin) }]
-      });
-      const beurten = leesBeurten(r.content.filter(b => b.type === 'text').map(b => b.text).join('\n'));
-      if (beurten) return { beurten, echt: true };
-    } catch (e) { console.error('Claude-fout (klets):', e.message); }
-  }
-  return { beurten: demoGesprek(naamA, feitenA, naamB, feitenB), echt: false };
+  if (isAiVrij() || !anthropic) return handmatigGesprek();
+  try {
+    const r = await anthropic.messages.create({
+      model: 'claude-opus-4-8', max_tokens: 1200,
+      system: TAALREGELS.join(' ') + '\n\n' + OPDRACHT,
+      messages: [{ role: 'user', content: feitenBlok(naamA, feitenA, naamB, feitenB, dagzin) }]
+    });
+    const beurten = leesBeurten(r.content.filter(b => b.type === 'text').map(b => b.text).join('\n'));
+    if (beurten) return { beurten, echt: true, ai: true, modus: 'model', bron: 'model' };
+  } catch (e) { console.error('Claude-fout (klets):', e.message); }
+  return handmatigGesprek();
 }
 
-module.exports = { maakGesprek, demoGesprek, leesBeurten, feitenBlok, OPDRACHT };
+module.exports = { maakGesprek, handmatigGesprek, leesBeurten, feitenBlok, OPDRACHT };

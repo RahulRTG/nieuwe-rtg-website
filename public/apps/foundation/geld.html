@@ -158,6 +158,7 @@ $('#nogTip').onclick = ()=>{ if($('#nogTip')._nog){ $('#tip').textContent = $('#
 
 /* geldmaatje-chat */
 const gesprek = [];
+function handmatigeTekst(d){ const k=d&&d.werkkaart,stappen=k&&Array.isArray(k.volgende)?k.volgende.map(v=>v&&v.label).filter(Boolean):[]; return ['Handmatige route: '+((k&&k.titel)||'zelf verder'),k&&k.beperking,d&&d.text].concat(stappen).filter(Boolean).join(' '); }
 async function vraag(){
   const t = $('#vraag').value.trim(); if(!t) return;
   $('#vraag').value='';
@@ -167,7 +168,8 @@ async function vraag(){
   const wacht = document.createElement('div'); wacht.className='b ai'; wacht.textContent='Meike denkt mee...'; chat.appendChild(wacht); chat.scrollTop=chat.scrollHeight;
   try{
     const d = await api('/hulp/ai', { code:s.code, token:s.token, kind:'geld', messages:gesprek });
-    wacht.textContent = d.text; gesprek.push({ role:'assistant', content:d.text });
+    if(d&&d.handmatig){ wacht.className+=' handmatig'; wacht.setAttribute('data-ai-modus','handmatig'); wacht.textContent=handmatigeTekst(d); gesprek.pop(); }
+    else { wacht.textContent = d.text; gesprek.push({ role:'assistant', content:d.text }); }
   }catch(e){ wacht.textContent = 'Sorry, dat lukte even niet. Probeer het zo nog eens.'; }
   chat.scrollTop = chat.scrollHeight;
 }

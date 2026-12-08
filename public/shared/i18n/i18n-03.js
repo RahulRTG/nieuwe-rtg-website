@@ -6,7 +6,8 @@
     // spreken -> tekst (Web Speech API, geen afhankelijkheden). Lukt het niet,
     // dan gebeurt er gewoon niets bijzonders; typen blijft altijd werken.
     _luister(zoek, stelVoor, kies, mic) {
-      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const browserSpraakMag = !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraakherkenning === true);
+      const R = browserSpraakMag && (window.SpeechRecognition || window.webkitSpeechRecognition);
       if (!R) return;
       try {
         const rec = new R();

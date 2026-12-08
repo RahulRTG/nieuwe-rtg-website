@@ -146,6 +146,14 @@ function blokken(bron) {
    als het ongemakkelijk wordt. Elke regel hieronder is een oordeel dat iemand
    kan nalezen en omdraaien. */
 const BEOORDEELD = new Map([
+  ['ai-vrij-werkt.test.js::stand.body.aanbieders',
+    'RTG_AI_UIT=1 hoort geen providers te tonen; leeg IS de harde grens. Dezelfde beschikbaarheid() levert in ai-optioneel.test.js bij lokale configuratie exact [local], zonder een model te starten'],
+  ['ai-vrij-werkt.test.js::lidKaart.body.stuur',
+    'een onbeschreven vrije opdracht in de harde AI-vrije stand mag geen stuuractie opleveren. reis-lezen.test.js toets 5 leest dezelfde /api/fluister-stuurlijst aantoonbaar gevuld via een loopback-providerstub en controleert de geweigerde concrete paden; dit is geen privacyclaim op een leeg dossier'],
+  ['ai-vrij-werkt.test.js::zaakKaart.body.stuur',
+    'een onbeschreven leveranciersopdracht mag niet gegokt worden; de volgende toets in hetzelfde bestand laat /api/supplier/ai zonder AI wel een concrete ticket/add-stap met status 428 en een servergoedkeuring teruggeven. Leeg bij vrije invoer is hier de grens, niet het resultaat van een kapotte lezer'],
+  ['ai-vrij-werkt.test.js::bijlesGesprek.body.beurten',
+    'de harde AI-vrije werkkaart mag geen coachbeurten maken. bijles.test.js vult dezelfde maakBijles-motor over lid- en schoolroutes met een loopback-stub (exact twee beurten), bewaakt bestaande inhoud bij uitval en scheidt een gevuld kindgesprek van de ouder; de pure proef bewaakt ook hard AI-uit op een gevuld geheugen'],
   ['office-formaten.test.js::inn.body.trouw',
     'een rondreis XLSX -> XLSX hoort niets te verliezen -- leeg is precies wat er getoetst wordt; dezelfde trouwlijst (kern/office/formaten.js) staat gevuld in toets 3 van hetzelfde bestand (een link als tekst bij DOCX, deepEqual op het item) en bij elke CSV-export'],
   ['vrijgave-routes.test.js::l.body.afrekeningen',

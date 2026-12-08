@@ -1,3 +1,5 @@
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
+
 /* Lifestyle, deelbestand "briefing": het overkoepelende Rechterhand-overzicht
    (verzoeken, volgende afspraak, het register en de attentiepunten op een
    regel) en de briefing van Rahul in de u-vorm -- die noteert en verwijst,
@@ -31,7 +33,8 @@ module.exports = (ctx) => {
     const samenvatting = 'Open verzoeken: ' + o.verzoekenOpen +
       (o.volgendeAfspraak ? '. Volgende afspraak: ' + o.volgendeAfspraak.wat + ' op ' + o.volgendeAfspraak.datum : '') +
       (o.attenties.length ? '. Attentiepunten in het register: ' + o.attenties.length : '') + '.';
-    if (anthropic && q) {
+    /* In de strikte stand is ook een reeds geïnitialiseerde provider verboden. */
+    if (anthropic && q && !isAiVrij()) {
       try {
         const res = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 320,
@@ -42,11 +45,29 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = res.content && res.content[0] && res.content[0].text;
-        if (tekst) return { status: 200, ok: true, antwoord: tekst };
+        if (tekst) return { status: 200, ok: true, antwoord: tekst, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug */ }
     }
-    return { status: 200, ok: true, demo: true,
-      antwoord: 'Tot uw dienst. ' + samenvatting + ' Zeg mij waarmee ik u kan helpen, dan noteer ik het en pakt een van onze mensen het persoonlijk op. Een boeking bevestig ik pas als die rond is.' };
+    return {
+      status: 200,
+      ok: true,
+      ai: false,
+      modus: 'handmatig',
+      bron: 'lifestyle-overzicht',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van het Lifestyle-overzicht: ' + samenvatting +
+        ' Noteer het verzoek met onderwerp en gewenste datum; een medewerker beoordeelt daarna afzonderlijk wat mogelijk is.',
+      werkkaart: werkkaart({
+        capability: 'lifestyle.verzoek.noteren',
+        titel: 'Lifestyle-verzoek handmatig noteren',
+        beperking: 'De AI-vrije werkmodus doet geen persoonlijke bemiddeling en bevestigt geen boeking of toegang.',
+        velden: [
+          { id: 'onderwerp', label: 'Onderwerp van het verzoek', verplicht: true, uitleg: 'Beschrijf wat u wilt laten beoordelen.' },
+          { id: 'datum', label: 'Gewenste datum', verplicht: false, uitleg: 'Voeg een datum toe als die relevant is.' }
+        ],
+        volgende: [{ type: 'route', label: 'Open het Privékantoor', route: '/apps/lifestyle.html' }]
+      })
+    };
   }
 
   return { lifestyleOverzicht: overzicht, lifestyleAI };

@@ -30,17 +30,17 @@ const BASIS = [
 
 // de demo-scenemotor: herkenbare wensen krijgen een doordacht voorstel
 const DEMO_SCENES = [
-  { als: /film|serie|bios/i, naam: 'Filmavond', uitleg: 'Licht gedimd, tv en speakers aan, gordijnen dicht en de verwarming behaaglijk.',
+  { id: 'filmavond', als: /film|serie|bios/i, naam: 'Filmavond', uitleg: 'Licht gedimd, tv en speakers aan, gordijnen dicht en de verwarming behaaglijk.',
     standen: { 'lamp-woon': { aan: false }, 'lamp-sfeer': { aan: true, dim: 20 }, 'tv-woon': { aan: true }, 'speaker-woon': { aan: true, volume: 45 }, 'gordijn-woon': { open: false }, 'thermostaat': { aan: true, temp: 21 } } },
-  { als: /slaap|nacht|welterusten|bed/i, naam: 'Welterusten', uitleg: 'Alles beneden uit, bedlampjes zacht aan, gordijnen dicht en de verwarming een graad lager.',
+  { id: 'welterusten', als: /slaap|nacht|welterusten|bed/i, naam: 'Welterusten', uitleg: 'Alles beneden uit, bedlampjes zacht aan, gordijnen dicht en de verwarming een graad lager.',
     standen: { 'lamp-woon': { aan: false }, 'lamp-sfeer': { aan: false }, 'tv-woon': { aan: false }, 'speaker-woon': { aan: false }, 'lamp-keuken': { aan: false }, 'lamp-hal': { aan: false }, 'lamp-terras': { aan: false }, 'lamp-slaap': { aan: true, dim: 20 }, 'gordijn-slaap': { open: false }, 'thermostaat': { aan: true, temp: 18 } } },
-  { als: /ochtend|opstaan|wakker|goedemorgen/i, naam: 'Rustige ochtend', uitleg: 'Wekkerlicht en keuken aan, koffie gezet, gordijnen open en de badkamervloer warm.',
+  { id: 'ochtend', als: /ochtend|opstaan|wakker|goedemorgen/i, naam: 'Rustige ochtend', uitleg: 'Wekkerlicht en keuken aan, koffie gezet, gordijnen open en de badkamervloer warm.',
     standen: { 'wekker': { aan: true, dim: 60 }, 'gordijn-slaap': { open: true }, 'gordijn-woon': { open: true }, 'lamp-keuken': { aan: true, dim: 100 }, 'koffie': { aan: true }, 'vloer-bad': { aan: true, temp: 23 }, 'thermostaat': { aan: true, temp: 20 } } },
-  { als: /werk|focus|concentr|thuiswerken/i, naam: 'Aan het werk', uitleg: 'Werkkamer helder verlicht, beeldschermen aan en de rest van het huis rustig.',
+  { id: 'werk', als: /werk|focus|concentr|thuiswerken/i, naam: 'Aan het werk', uitleg: 'Werkkamer helder verlicht, beeldschermen aan en de rest van het huis rustig.',
     standen: { 'lamp-werk': { aan: true, dim: 100 }, 'monitor': { aan: true }, 'speaker-woon': { aan: false }, 'tv-woon': { aan: false }, 'thermostaat': { aan: true, temp: 20 } } },
-  { als: /weg|vertrek|uit huis|vakantie/i, naam: 'Iedereen weg', uitleg: 'Alle lampen en apparaten uit en de verwarming zuinig. Het slot doet u zelf; dat hoort zo.',
+  { id: 'weg', als: /weg|vertrek|uit huis|vakantie/i, naam: 'Iedereen weg', uitleg: 'Alle lampen en apparaten uit en de verwarming zuinig. Het slot doet u zelf; dat hoort zo.',
     standen: { 'lamp-woon': { aan: false }, 'lamp-sfeer': { aan: false }, 'lamp-keuken': { aan: false }, 'lamp-slaap': { aan: false }, 'lamp-bad': { aan: false }, 'lamp-werk': { aan: false }, 'lamp-hal': { aan: false }, 'lamp-terras': { aan: false }, 'tv-woon': { aan: false }, 'speaker-woon': { aan: false }, 'koffie': { aan: false }, 'monitor': { aan: false }, 'thermostaat': { aan: true, temp: 16 } } },
-  { als: /romant|diner|date|kaars/i, naam: 'Romantisch diner', uitleg: 'Zachte sfeerverlichting, rustige muziek en de gordijnen dicht.',
+  { id: 'diner', als: /romant|diner|date|kaars/i, naam: 'Romantisch diner', uitleg: 'Zachte sfeerverlichting, rustige muziek en de gordijnen dicht.',
     standen: { 'lamp-woon': { aan: false }, 'lamp-sfeer': { aan: true, dim: 15 }, 'lamp-keuken': { aan: true, dim: 40 }, 'speaker-woon': { aan: true, volume: 25 }, 'gordijn-woon': { open: false }, 'thermostaat': { aan: true, temp: 21 } } }
 ];
 

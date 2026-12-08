@@ -40,6 +40,9 @@ module.exports = (kern) => {
       let: st.beschikbaar
         ? 'Uw eigen stem wordt op de server van RTG omgezet naar tekst met een lokaal model. ' +
           'Het geluid gaat niet naar een andere partij en wordt niet bewaard.'
+        : st.aiVrij
+          ? 'Automatische ondertiteling staat uit in de AI-vrije werkmodus. ' +
+            'Meelezen en zelf typen blijven beschikbaar voor alle deelnemers.'
         : 'Automatisch ondertitelen kan hier niet. Meelezen werkt wel: wat deelnemers typen, ' +
           'ziet iedereen. Zonder dat is dit gesprek voor wie doof is niet te volgen.'
     }));

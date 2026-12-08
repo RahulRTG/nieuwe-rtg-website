@@ -42,7 +42,7 @@ module.exports = (kern) => {
   app.post('/api/sport/moment/maak', supplierAuth, poort, (req, res) => stuur(res, sport.momentMaak(code(req), { ...req.body, door: wie(req) })));
   app.post('/api/sport/financien', supplierAuth, poort, (req, res) => res.json(sport.financien(code(req))));
   app.post('/api/sport/ai', supplierAuth, poort, async (req, res) => {
-    try { res.json(await sport.sportAI(code(req), String(req.body.vraag || ''))); }
+    try { stuur(res, await sport.sportAI(code(req), Object.hasOwn(req.body, 'opdracht') ? req.body : String(req.body.vraag || ''))); }
     catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 

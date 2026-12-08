@@ -332,7 +332,13 @@ document.addEventListener('keydown', ev => {
 function toonMomenten(m){
   $('#mLijst').innerHTML = (m && m.items && m.items.length) ?
     '<div class="h-mt70">' + m.items.map(x => '<div class="idee"><b>' + esc(x.titel) + '</b><div>' + esc(x.hoe) + '</div></div>').join('') +
-    (m.demo ? '<div class="leeg s-15ai77r">De buddy koos uit de gecontroleerde vaste basis.</div>' : '') + '</div>' : '';
+    '<div class="leeg s-15ai77r">Herkomst: ' + (m.ai ? 'modelvoorstel; kies zelf wat bij jullie past.' : (m.demo ? 'oudere vaste oefenset.' : 'niet vastgesteld.')) + '</div></div>' : '';
+}
+function toonWerkkaart(kaart){
+  const velden = (kaart.velden || []).map(v => '<li><b>' + esc(v.label) + '</b>' + (v.verplicht ? ' · nodig' : '') + (v.uitleg ? '<br>' + esc(v.uitleg) : '') + '</li>').join('');
+  const volgende = (kaart.volgende || []).map(v => esc(v.label)).join(' · ');
+  $('#mLijst').innerHTML = '<div class="idee"><b>AI-vrije werkkaart · handmatig</b><div>' + esc(kaart.beperking || 'Kies samen een klein gezinsmoment.') + '</div>' +
+    (velden ? '<ul>' + velden + '</ul>' : '') + (volgende ? '<div class="wie">Volgende stap: ' + volgende + '</div>' : '') + '</div>';
 }
 async function laad(){
   try { const [d, t] = await Promise.all([api('boek'), api('tijdlijn')]); toonBoek(d, t); } catch (e) {}
@@ -398,7 +404,7 @@ $('#gDoe').addEventListener('click', async () => {
 $('#gNaam').addEventListener('keydown', e => { if (e.key === 'Enter') $('#gDoe').click(); });
 $('#mDoe').addEventListener('click', async () => {
   $('#mFout').textContent = ''; $('#mDoe').disabled = true; $('#mDoe').textContent = 'Even denken…';
-  try { const r = await api('moment-ai'); toonMomenten(r.momenten); }
+  try { const r = await api('moment-ai'); if (r.werkkaart) toonWerkkaart(r.werkkaart); else toonMomenten(r.momenten); }
   catch (e) { $('#mFout').textContent = e.message; }
   $('#mDoe').disabled = false; $('#mDoe').textContent = 'Bedenk momenten voor ons gezin';
 });

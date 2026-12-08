@@ -106,19 +106,6 @@
       laad();
     } catch (e) { $('#aUit').textContent = e.message; }
   });
-  $('#aiStuur').addEventListener('click', async () => {
-    const q = $('#aiVraag').value.trim();
-    if (!q) return;
-    $('#aiVraag').value = '';
-    const chat = $('#aiChat');
-    chat.insertAdjacentHTML('beforeend', '<div class="b ik">' + esc(q) + '</div>');
-    try {
-      const r = await api('hulp/ai', { q });
-      chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc(r.antwoord) + '</div>');
-    } catch (e) { chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc(e.message) + '</div>'); }
-    chat.scrollTop = chat.scrollHeight;
-  });
-  $('#aiVraag').addEventListener('keydown', e => { if (e.key === 'Enter') $('#aiStuur').click(); });
 
   /* ---------- de interne noodknop: het hele team + RTG in een tik ---------- */
   $('#noodKnop').addEventListener('click', () => {

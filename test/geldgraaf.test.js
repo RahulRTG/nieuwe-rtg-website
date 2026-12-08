@@ -289,7 +289,10 @@ test('rahul zonder AI-sleutel rekent met de echte vrijCenten en noemt het euro-b
   const r = await api('/api/geld/rahul', { vraag: 'Kan ik deze maand nog 1000 euro uitgeven?' }, tok);
   assert.equal(r.status, 200);
   assert.equal(r.body.ok, true);
-  assert.equal(r.body.demo, true, 'zonder sleutel hoort het rekenpad te antwoorden, niet een model');
+  assert.equal(r.body.ai, false, 'zonder sleutel hoort het rekenpad te antwoorden, niet een model');
+  assert.equal(r.body.modus, 'regels');
+  assert.equal(r.body.bron, 'geldgraaf-regels');
+  assert.equal(r.body.demo, undefined, 'een echte regelberekening is geen demo');
 
   /* De euro-omzetting hier nagerekend langs een EIGEN weg (centen uit de
      cockpit, zelf geformatteerd): het antwoord moet het bedrag noemen

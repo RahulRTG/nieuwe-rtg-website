@@ -92,7 +92,7 @@ module.exports = [
   { id: 'dom-asset', categorie: 'Winkel en media', naam: 'Media-assets', standaard: true, doelgroepen: ALLE,
     uitleg: 'Het uitleveren van geuploade media.', paden: ['/api/asset'] },
   { id: 'dom-home', categorie: 'Winkel en media', naam: 'Home Kit (slim huis)', standaard: true, doelgroepen: LEDEN,
-    uitleg: 'De aansturing van apparaten in huis.', paden: ['/api/home'] },
+    uitleg: 'Geregistreerde demoapparaatstanden en zes vaste scènes zonder AI. Geen bevestiging van fysieke aansturing; bewaren en starten blijven apart.', paden: ['/api/home'] },
 
   // ---------- identiteit en veiligheid ----------
   /* De foutmelder hoort hier omdat hij over de gebruiker gaat en niet over een

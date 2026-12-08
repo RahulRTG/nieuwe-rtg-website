@@ -172,6 +172,18 @@ test('bank, schakelaar AAN: van voorwaarden naar een rekening met het juiste bed
       return el && /12[,.]50/.test(el.textContent);
     }, null, { timeout: 20000 });
 
+    const feitenAntwoord = page.waitForResponse(r => r.url().endsWith('/api/bank/advies') &&
+      r.request().postDataJSON().opdracht === 'rekeningoverzicht');
+    await page.locator('#bkFeiten').click();
+    const feiten = await (await feitenAntwoord).json();
+    assert.equal(feiten.ai, false); assert.equal(feiten.handmatig, false);
+    assert.equal(feiten.totaalCenten, 1250, JSON.stringify({ feiten, overzicht: await fetch(base + '/api/bank/overzicht', { method: 'POST', headers: H }).then(r => r.json()) }));
+    await page.waitForFunction(() => /Automatisch zonder AI/.test(document.querySelector('#bkAiWe').textContent));
+    assert.match(await page.locator('#bkAiWe').textContent(), /netto € 12.50/);
+    assert.match(await page.locator('#bkAiWe').textContent(), /bevoegde mens/);
+    assert.equal((await fetch(base + '/api/bank/overzicht', { method: 'POST', headers: H }).then(r => r.json())).totaalCenten,
+      1250, 'de overzichtsknop doet geen bankhandeling');
+
     assert.deepEqual(s.fouten, [], 'paginafouten: ' + s.fouten.join(' | '));
   } finally {
     await bankZet(base, false).catch(() => {});   // de volgende toets begint schoon

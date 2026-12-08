@@ -2555,7 +2555,7 @@ console.log('\n34) elke AI-ingang draagt de toegangsregel, of staat erkend op de
     ['routes/supplier/tools.js', 'begrensd: reactie namens een leverancier'],
     ['routes/techniek/beheer.js', 'techniek/eigenaar-gereedschap, geen lid-gesprek'],
     ['routes/techniek/functie.js', 'techniek/eigenaar-gereedschap, geen lid-gesprek'],
-    ['translate.js', 'vertaalmachine, geen gesprek'],
+    ['translate/bericht-model.js', 'vertaalmachine, geen gesprek'],
     ['translate/batch-model.js', 'JSON-lijstvertaler voor aantoonbare UI-brontekst, geen gesprek'],
   ]);
   const sites = scan(ROOT);

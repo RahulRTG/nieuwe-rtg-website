@@ -91,6 +91,12 @@ test('twee leden liken elkaar -> match, en Rahul stelt een date voor op een gede
   const date = await json(await rv('date', { id: mA.matches[0].id }, a));
   assert.ok(date.ok && /Saint-Tropez/.test(date.antwoord), 'de date is op de gedeelde locatie');
   assert.equal(date.locatie, 'Saint-Tropez');
+  assert.equal(date.ai, false, 'zonder model mag geen voorstel als modelantwoord ogen');
+  assert.equal(date.modus, 'handmatig');
+  assert.equal(date.handmatig, true);
+  assert.equal(date.bron, 'handmatige-werkkaart');
+  assert.equal(date.werkkaart.uitvoering, 'handmatig');
+  assert.match(date.antwoord, /Handmatige werkkaart/i);
 });
 
 test('liken kan niet zonder eigen actief profiel', async () => {

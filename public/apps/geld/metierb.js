@@ -86,14 +86,14 @@
      niets in en verstuurt niets. Ondertekenen blijft van het lid. */
   M.coachHtml = function () {
     return '<div class="kaart"><h2>Je profiel door de ogen van een werkgever</h2>' +
-      '<p class="stil">Rahul zegt wat er ontbreekt. Hij vult niets voor je in.</p>' +
+      '<p class="stil">Rahul gebruikt eerst lokale controles. Vrij schrijven wordt in AI-vrije werkmodus een handmatige kaart; hij vult niets voor je in.</p>' +
       '<div class="mt-knoppen"><button class="knop hoofd" id="mtBkritiek" type="button">Kijk mee</button></div>' +
       '<div class="mt-uit" id="mtUkritiek" hidden></div></div>' +
       '<div class="kaart"><h2>Een brief bij een vacature</h2>' +
       '<label class="stil lbl" for="mtCvac">De vacature</label>' +
       '<textarea id="mtCvac" rows="4" maxlength="800" placeholder="Plak de vacaturetekst of beschrijf hem kort."></textarea>' +
       '<div class="mt-knoppen"><button class="knop hoofd" id="mtBbrief" type="button">Schrijf een concept</button></div>' +
-      '<p class="stil h-mt50">Het concept komt hier te staan. Jij verstuurt hem zelf, en jij ondertekent.</p>' +
+      '<p class="stil h-mt50">Met een model kan hier een concept staan. In AI-vrije werkmodus krijg je een invulkaart; jij schrijft, verstuurt en ondertekent zelf.</p>' +
       '<div class="mt-uit" id="mtUbrief" hidden></div></div>' +
       '<div class="kaart"><h2>Oefen het gesprek</h2>' +
       '<label class="stil lbl" for="mtCrol">Voor welke functie?</label><input id="mtCrol" maxlength="120" placeholder="Restaurantmanager">' +

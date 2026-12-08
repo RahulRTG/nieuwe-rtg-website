@@ -2,6 +2,7 @@
    AI-hulp (prijsadvies, veiligheidsscan, nette beschrijving). Krijgt de
    gedeelde context een keer bij het opstarten vanuit kern/markt.js. */
 const { CATEGORIEEN, STATEN, RICHTPRIJS, STAAT_FACTOR, SCAM_WOORDEN, CONTACT_BUITEN } = require('./regels');
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 module.exports = (ctx) => {
   const { save, anthropic, store, nu, clip, pk, vind } = ctx;
   /* ---------- melden & blokkeren ---------- */
@@ -62,25 +63,42 @@ module.exports = (ctx) => {
     const mid = Math.round(basis * f);
     return { laag: Math.max(1, Math.round(mid * 0.7)), midden: mid, hoog: Math.round(mid * 1.4) };
   }
+  function beschrijfWerkkaart(tekst) {
+    return werkkaart({
+      capability: 'markt.beschrijving',
+      titel: 'Advertentie handmatig afronden',
+      beperking: 'De vaste invulhulp gebruikt alleen uw titel, staat en omschrijving. Controleer en vul de tekst zelf aan voordat u plaatst.',
+      velden: [
+        { id: 'titel', label: 'Titel', verplicht: true, uitleg: 'Noem duidelijk wat u aanbiedt.' },
+        { id: 'staat', label: 'Staat', verplicht: true, uitleg: 'Beschrijf zichtbare gebruikssporen eerlijk.' },
+        { id: 'omschrijving', label: 'Omschrijving', verplicht: true, uitleg: 'Controleer de vaste opzet en voeg relevante details toe.' }
+      ],
+      volgende: [{ type: 'editor', label: 'Controleer en vul de advertentie aan', route: null }],
+      tekst
+    });
+  }
   async function aiHelp(soort, data = {}) {
     const titel = clip(data.titel, 80);
     const beschrijving = clip(data.beschrijving, 1000);
     const categorie = CATEGORIEEN.includes(data.categorie) ? data.categorie : radenCategorie(titel);
     const staat = STATEN.includes(data.staat) ? data.staat : 'gebruikt';
-    if (soort === 'categorie') return { categorie: radenCategorie(titel) };
+    if (soort === 'categorie') return { categorie: radenCategorie(titel), ai: false,
+      modus: 'regels', bron: 'titelregels', handmatig: false, werkkaart: null };
     if (soort === 'prijs') {
       const p = prijsSuggestie(categorie, staat);
-      return { prijs: p, tekst: 'Voor "' + (titel || categorie) + '" (' + staat + ') is ' + p.midden + ' euro een eerlijke vraagprijs; tussen ' + p.laag + ' en ' + p.hoog + ' euro is gebruikelijk. Vraag iets hoger dan je minimum, dan is er ruimte om te bieden.' };
+      return { prijs: p, tekst: 'Voor "' + (titel || categorie) + '" (' + staat + ') is ' + p.midden + ' euro een richtprijs; tussen ' + p.laag + ' en ' + p.hoog + ' euro is de vaste prijsband. Kies zelf wat past bij conditie en vraag.',
+        ai: false, modus: 'regels', bron: 'richtprijsregels', handmatig: false, werkkaart: null };
     }
     if (soort === 'veilig') {
       const tekst = titel + ' ' + beschrijving;
       const vlaggen = [];
       if (SCAM_WOORDEN.test(tekst)) vlaggen.push('Er wordt gevraagd om vooruit te betalen of buiten de app te gaan.');
       if (CONTACT_BUITEN.test(beschrijving)) vlaggen.push('Er staan contactgegevens of een link in; houd het in de app.');
-      return { veilig: vlaggen.length === 0, vlaggen, tips: VEILIG_TIPS };
+      return { veilig: vlaggen.length === 0, vlaggen, tips: VEILIG_TIPS,
+        ai: false, modus: 'regels', bron: 'veiligheidsregels', handmatig: false, werkkaart: null };
     }
     // 'beschrijving' (standaard): een nette, eerlijke omschrijving
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-haiku-4-5', max_tokens: 300,
@@ -88,7 +106,7 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: 'Titel: ' + titel + '\nCategorie: ' + categorie + '\nStaat: ' + staat + '\nWat ik erover kwijt wil: ' + (beschrijving || '(niks)') }]
         });
         const tekst = (r.content || []).map(b => b.text || '').join('').trim();
-        if (tekst) return { tekst };
+        if (tekst) return { tekst, ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug op sjabloon */ }
     }
     const staatT = { nieuw: 'nieuw en ongebruikt', zgan: 'zo goed als nieuw', gebruikt: 'netjes gebruikt, met normale gebruikssporen' }[staat];
@@ -96,7 +114,8 @@ module.exports = (ctx) => {
       (beschrijving ? beschrijving + '\n\n' : '') +
       'Staat: ' + staatT + '. Op te halen' + (Array.isArray(data.levering) && data.levering.includes('verzenden') ? ' of te verzenden' : '') +
       '. Vraag gerust naar meer foto\'s of informatie.';
-    return { tekst };
+    return { tekst, ai: false, modus: 'sjabloon', bron: 'ingevoerde-velden', handmatig: true,
+      werkkaart: beschrijfWerkkaart(tekst) };
   }
   return { meld, blokkeer, deblokkeer, aiHelp };
 };

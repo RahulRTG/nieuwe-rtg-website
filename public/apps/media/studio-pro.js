@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var $=function(s){return document.querySelector(s)},$$=function(s){return Array.from(document.querySelectorAll(s))};
-  var E=window.RTGMediaEditor,status=$('#proStatus'),bronBestand=null;
+  var E=window.RTGMediaEditor,status=$('#proStatus'),bron=null;
   function zeg(t){status.textContent=t}
   function tijd(t){t=Math.max(0,Number(t)||0);var m=Math.floor(t/60),s=(t-m*60).toFixed(1).padStart(4,'0');return String(m).padStart(2,'0')+':'+s}
   function synchroniseer(st){
@@ -41,13 +41,16 @@
   $('#proMuziekBestand').addEventListener('change',function(){var f=this.files[0];if(!f)return;E.voegMuziek(f);$('#proMuziekStand').textContent=f.name+', lokaal, '+Math.round(f.size/1024)+' KB';$('#proAudioSpoor').textContent='Brongeluid + '+f.name;zeg('Muzieklaag toegevoegd. Controleer zelf de gebruiksrechten.')});
   function trim(){var b=E.bron();if(!b||b.soort!=='video')return;var van=Math.max(0,Number($('#proVan').value)||0),tot=Math.min(b.duur,Number($('#proTot').value)||b.duur);if(tot<=van)tot=Math.min(b.duur,van+.1);$('#proVan').value=van.toFixed(1);$('#proTot').value=tot.toFixed(1);$('#proClip').style.left=(van/b.duur*100)+'%';$('#proClip').style.right=((b.duur-tot)/b.duur*100)+'%';E.zoek(van)}
   $('#proVan').addEventListener('change',trim);$('#proTot').addEventListener('change',trim);
+  function handmatig(reden){var knop=$('#proOndertitelAuto');knop.disabled=true;knop.setAttribute('aria-disabled','true');knop.title='Automatische ondertiteling is uit; voer tijdregels handmatig in.';zeg((reden||'Automatische ondertiteling is uit.')+' Gebruik de tijdregel-editor voor handmatige ondertiteling.');$('#proOndertitels').focus()}
+  async function ondertitelOk(token){if(window.RTGAIBeleid&&window.RTGAIBeleid.aiVrij){handmatig('Automatische ondertiteling staat uit in de AI-vrije werkmodus.');return false}try{var r=await fetch('/api/ondertiteling/stand',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'}),j=await r.json();if(!r.ok||!j.beschikbaar){handmatig(j.let||j.reden);return false}return true}catch(e){zeg('De stand van ondertiteling kon niet worden gecontroleerd. Voer tijdregels handmatig in.');return false}}
+  if(window.RTGAIBeleid&&window.RTGAIBeleid.aiVrij)handmatig('Automatische ondertiteling staat uit in de AI-vrije werkmodus.');
   $('#proOndertitelAuto').addEventListener('click',async function(){
-    if(!bronBestand)return zeg('Open eerst een video of audiobestand.');if(bronBestand.size>2*1024*1024)return zeg('Lokale transcriptie werkt hier per fragment tot 2 MB. Knip eerst een kort fragment of voer tijdregels handmatig in.');
-    var token=null;try{token=localStorage.getItem('rtg_member_token')}catch(e){};if(!token)return zeg('Log in om het lokale RTG-spraakmodel te gebruiken.');zeg('Het lokale spraakmodel luistert. Het bestand wordt niet bewaard.');
-    try{var r=await fetch('/api/ondertiteling/fragment',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':bronBestand.type,'X-RTG-Taal':'nl'},body:bronBestand}),j=await r.json();if(!r.ok||!j.tekst)throw new Error(j.error||'Geen spraak herkend.');var b=E.bron(),eind=Math.min((b&&b.duur)||6,6);$('#proOndertitels').value='00:00 - 00:'+String(eind.toFixed(1)).padStart(4,'0')+' '+j.tekst;$('#proOndertitelPas').click()}catch(e){zeg(e.message)}
+    if(!bron)return zeg('Open eerst een video of audiobestand.');if(bron.size>2*1024*1024)return zeg('Lokale transcriptie werkt hier per fragment tot 2 MB. Knip eerst een kort fragment of voer tijdregels handmatig in.');
+    var token=null;try{token=localStorage.getItem('rtg_member_token')}catch(e){};if(!token)return zeg('Log in om de ondertitelstand te controleren.');if(!await ondertitelOk(token))return;zeg('Het lokale spraakmodel luistert. Het bestand wordt niet bewaard.');
+    try{var r=await fetch('/api/ondertiteling/fragment',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':bron.type,'X-RTG-Taal':'nl'},body:bron}),j=await r.json();if(!r.ok||!j.tekst)throw new Error(j.error||'Geen spraak herkend.');var b=E.bron(),eind=Math.min((b&&b.duur)||6,6);$('#proOndertitels').value='00:00 - 00:'+String(eind.toFixed(1)).padStart(4,'0')+' '+j.tekst;$('#proOndertitelPas').click()}catch(e){zeg(e.message)}
   });
   $('#mediaBestand').addEventListener('change',function(){
-    var f=Array.from(this.files).find(function(x){return /^image\//.test(x.type)||/^video\//.test(x.type)});if(!f){zeg('Kies ten minste één foto of video.');return}bronBestand=f;zeg('Bron wordt lokaal voorbereid.');E.laad(f).then(function(b){
+    var f=Array.from(this.files).find(function(x){return /^image\//.test(x.type)||/^video\//.test(x.type)});if(!f){zeg('Kies ten minste één foto of video.');return}bron=f;zeg('Bron wordt lokaal voorbereid.');E.laad(f).then(function(b){
       $('#proScrub').max=b.duur||1;$('#proVan').max=b.duur||0;$('#proTot').max=b.duur||0;$('#proVan').value='0';$('#proTot').value=(b.duur||0).toFixed(1);$('#proSpeel').disabled=b.soort!=='video';$('#proExportNaam').value=(f.name.replace(/\.[^.]+$/,'')||'RTG-productie')+' - RTG master';$('#proAudioSpoor').textContent=b.soort==='video'?'Brongeluid':'Geen brongeluid';markeerKeys([],b.duur);zeg((b.soort==='video'?'Video':'Foto')+' gereed, '+b.w+' x '+b.h+', blijft op dit toestel');
     }).catch(function(e){zeg(e.message)})
   });

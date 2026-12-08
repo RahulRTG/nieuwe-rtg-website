@@ -90,11 +90,21 @@
       <input class="veld" id="mNaam" placeholder="Naam van je lijst (bijv. Frans hoofdstuk 3)" maxlength="60">
       <textarea class="veld h-mt40" id="mParen" placeholder="Elke regel een paar, met = ertussen:&#10;de hond = le chien&#10;de kat = le chat"></textarea>
       <button class="knop s-1fpqyo3" id="mMaak" data-hoofdactie>Lijst maken</button>
-      <div class="s-1vlg7rj">of laat je buddy er een maken</div>
+      <div class="s-1vlg7rj">of stel automatisch een lijst samen zonder AI</div>
+      <label for="mOnderwerp">Vaste leslijst</label>
       <div class="s-10ksllx">
-        <input class="veld h-flex1" id="mOnderwerp" placeholder="Waarover? (bijv. hoofdsteden van Europa)" maxlength="80">
-        <button class="knop grijs" id="mAi">Maak</button>
+        <select class="veld h-flex1" id="mOnderwerp">
+          <option value="tafel">Een tafel van 1 tot en met 20</option>
+          <option value="hoofdsteden van Europa">Hoofdsteden van Europa</option>
+          <option value="Engelse woordjes">Engelse basiswoordjes</option>
+          <option value="Franse woordjes">Franse basiswoordjes</option>
+          <option value="Provincies en hoofdsteden">Provincies en hoofdsteden</option>
+          <option value="De tafels van 6 tot en met 9">Vaste mix van tafels 6 tot en met 9</option>
+        </select>
+        <button class="knop grijs" id="mAi">Lijst samenstellen</button>
       </div>
+      <div id="mTafelKeuze"><label for="mTafel">Welke tafel?</label><input class="veld" id="mTafel" type="number" min="1" max="20" step="1" value="2" required></div>
+      <p>Een tafel bevat tien exact berekende sommen. De andere keuzes gebruiken vaste basislijsten, geen eigen hoofdstukken of vrije onderwerpen. Voor eigen lesstof gebruik je de vraag-antwoordparen hierboven.</p>
       <div class="fout" id="mFout"></div>
     </div>
 
@@ -239,12 +249,24 @@ $('#mMaak').addEventListener('click', async () => {
   try { await api('lijst-maak', { naam: $('#mNaam').value, paren }); $('#mNaam').value=''; $('#mParen').value=''; laadLijsten(); }
   catch (e) { $('#mFout').textContent = e.message; }
 });
+$('#mOnderwerp').addEventListener('change', () => { $('#mTafelKeuze').hidden = $('#mOnderwerp').value !== 'tafel'; });
 $('#mAi').addEventListener('click', async () => {
   $('#mFout').textContent = '';
+  if ($('#mOnderwerp').value === 'tafel' && !$('#mTafel').reportValidity()) return;
   $('#mAi').disabled = true; $('#mAi').textContent = '…';
-  try { const d = await api('lijst-ai', { onderwerp: $('#mOnderwerp').value, groep }); $('#mOnderwerp').value=''; if (d.demo) $('#mFout').textContent = 'De buddy koos een gecontroleerd setje uit de vaste basis.'; laadLijsten(); }
+  try {
+    const onderwerp = $('#mOnderwerp').value === 'tafel' ? 'tafel van ' + $('#mTafel').value : $('#mOnderwerp').value;
+    const d = await api('lijst-ai', { onderwerp, groep, vast: true });
+    if (d.ai === false) {
+      const kaart = d.werkkaart || {};
+      $('#mFout').textContent = d.toelichting || kaart.tekst || 'Controleer de lijst zelf.';
+    }
+    if (d.aangemaakt === false) return;
+    await laadLijsten();
+    if (window.RTGDeel) RTGDeel.open('jouw-lijsten');
+  }
   catch (e) { $('#mFout').textContent = e.message; }
-  $('#mAi').disabled = false; $('#mAi').textContent = 'Maak';
+  finally { $('#mAi').disabled = false; $('#mAi').textContent = 'Lijst samenstellen'; }
 });
 
 /* ---------- vandaag herhalen: de eerlijke vergeetcurve ----------

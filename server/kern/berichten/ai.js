@@ -5,19 +5,20 @@
    1. De AI STELT OP, hij VERSTUURT NOOIT. Een concept komt terug als tekst; er
       gaat pas iets weg als de mens op versturen tikt. Dat is dezelfde drempel
       als bij geld.
-   2. Selecteren, rekenen en herkenbare datums lezen gebeurt lokaal. Alleen een
-      nieuw antwoord schrijven vraagt een model; zonder model volgt een 503.
+   2. Selecteren, rekenen en herkenbare datums lezen gebeurt lokaal. Vrij
+      schrijven krijgt zonder model geen nagebootst antwoord, maar een
+      bewerkbare handmatige antwoordkaart.
 
    De draad komt van buiten binnen (kern/berichten/index.js): alleen de laatste
    berichten, op codenaam, zonder enige verwijzing naar wie iemand echt is. Dat
    is het enige wat het model van een gesprek ziet. */
 const { tekst } = require('../../ai-kort');
 const { samenvat: lokaalSamenvatten, zinnen } = require('../../lib/lokale-taal');
+const { werkkaart } = require('../../lib/ai-vrij');
 const tijdzone = require('../tijdzone');
 
 const TOON = 'Je bent Rahul, de assistent van Rahul Travel Group. Schrijf rustig, ' +
   'zeker en zonder opsmuk. Nooit uitroeptekens, nooit overdrijven. Antwoord in het Nederlands.';
-const geenAI = { ok: false, status: 503, reden: 'De AI is nu niet bereikbaar. Probeer het zo nog eens.' };
 // De agenda (kern/agenda.js) weigert alles wat geen geldige datum is; hier
 // filteren we daarom hard op vorm in plaats van te hopen dat het model het goed doet.
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
@@ -72,6 +73,36 @@ function tijdUit(regel) {
   return '';
 }
 
+/* Een bericht namens iemand schrijven is niet hetzelfde als velden uit een
+   gesprek uitlezen. Zonder model blijft het gesprek bruikbaar, maar RTG mag
+   niet doen alsof deze kaart al een antwoord is. `concept` blijft leeg zodat
+   geen interface de invulhaken per ongeluk namens het lid verstuurt. */
+function handmatigConcept(d, opdracht) {
+  const laatste = (d.regels || []).slice(-1)[0] || '';
+  const tekstKaart = 'HANDMATIGE ANTWOORDKAART: er is geen automatisch bericht gemaakt.\n\n' +
+    (d.titel ? 'Gesprek: ' + d.titel + '\n' : '') +
+    (laatste ? 'Laatste zichtbare bericht:\n' + laatste + '\n\n' : '') +
+    (opdracht ? 'Wat u zelf wilt zeggen:\n' + opdracht + '\n\n' : '') +
+    '1. Schrijf in eigen woorden wat u bevestigt, weigert of vraagt.\n' +
+    '2. Controleer namen, datums, bedragen en toezeggingen tegen het gesprek.\n' +
+    '3. Zet alleen daarna uw eigen antwoord in het berichtveld en verstuur het zelf.';
+  return {
+    ok: true, concept: '', stand: 'handmatig', handmatig: true, ai: false,
+    bron: 'handmatige-werkkaart',
+    werkkaart: werkkaart({
+      capability: 'berichten.concept', titel: 'Antwoordkaart',
+      beperking: 'Een antwoord namens u wordt zonder model niet automatisch geschreven.',
+      velden: [
+        { id: 'bedoeling', label: 'Wat wilt u zelf zeggen?', verplicht: true, uitleg: 'Gebruik uw eigen woorden.' },
+        { id: 'feiten', label: 'Datums, bedragen en toezeggingen', verplicht: false, uitleg: 'Controleer ze tegen het gesprek.' },
+        { id: 'antwoord', label: 'Uw bericht', verplicht: true, uitleg: 'U verstuurt het pas zelf na controle.' }
+      ],
+      volgende: [{ type: 'editor', label: 'Schrijf uw antwoord in het berichtveld' }],
+      tekst: tekstKaart
+    })
+  };
+}
+
 module.exports = ({ draad, anthropic }) => {
   const geenDraad = { ok: false, status: 403, reden: 'Dit gesprek kan ik niet lezen.' };
 
@@ -92,7 +123,7 @@ module.exports = ({ draad, anthropic }) => {
     const t = await tekst(anthropic, TOON + ' Schrijf EEN antwoord dat ik als "Ik" kan versturen. ' +
       'Alleen de berichttekst, geen aanhef van jou, geen uitleg eromheen, hooguit vier zinnen.',
     d.regels.join('\n') + (opdracht ? '\n\nWat ik ongeveer wil zeggen: ' + opdracht : ''), { max: 300 });
-    return t ? { ok: true, concept: t } : geenAI;
+    return t ? { ok: true, concept: t } : handmatigConcept(d, opdracht);
   }
 
   /* Concrete afspraken zijn patroonherkenning, geen schrijfwerk. De parser

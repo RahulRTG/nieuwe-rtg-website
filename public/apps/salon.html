@@ -404,7 +404,8 @@ async function normaliseerFoto(f){
 }
 const tijdUit=s=>{ const m=/^\s*(?:(\d+):)?(\d+(?:[.,]\d+)?)\s*$/.exec(String(s||''));
   return m?(m[1]?Number(m[1])*60:0)+Number(String(m[2]).replace(',','.')):null; };
-const tijdIn=s=>Math.floor(Number(s||0)/60)+':'+String(Math.round(Number(s||0)%60)).padStart(2,'0');
+const tijdIn=s=>{ const t=Math.round(Number(s||0)*10), sec=t%600;
+  return Math.floor(t/600)+':'+(sec%10?(sec/10).toFixed(1).padStart(4,'0'):String(sec/10).padStart(2,'0')); };
 function velNaarCues(tekst){
   const uit=[];
   for(const regel of String(tekst||'').split('\n')){
@@ -414,6 +415,7 @@ function velNaarCues(tekst){
   return uit;
 }
 const cuesNaarVel=cues=>(cues||[]).map(c=>tijdIn(c.van)+' - '+tijdIn(c.tot)+' '+c.tekst).join('\n');
+const aiVrijeWerkmodus=()=>!!(window.RTGAIBeleid&&window.RTGAIBeleid.aiVrij);
 async function uploadMedia(item){
   if(item.uploadId) return item.uploadId;
   let bestand=item.bestand;
@@ -427,12 +429,25 @@ async function uploadMedia(item){
   return d.uploadId;
 }
 async function ondertitelVideo(item,automatisch){
-  const uploadId=await uploadMedia(item);
+  if(!automatisch&&!item.stil&&item.tijdregelbestand){
+    return api('/api/salon/ondertitels',{uploadId:await uploadMedia(item),duurS:item.duurS,
+      tijdregelbestand:item.tijdregelbestand});
+  }
   const regels=automatisch?null:velNaarCues(item.ondertitelTekst||'');
+  if(automatisch&&aiVrijeWerkmodus()){
+    item.ondertitelStatus='Automatisch uit: schrijf tijdregels zelf.';
+    return {handmatig:true,ai:false,modus:'handmatig'};
+  }
+  if(!automatisch&&aiVrijeWerkmodus()&&!item.stil&&!(regels&&regels.length)){
+    item.ondertitelStatus='Schrijf tijdregels of kies geen gesproken tekst.';
+    throw new Error('Automatische ondertiteling staat uit. Schrijf tijdregels zelf of kies geen gesproken tekst.');
+  }
+  const uploadId=await uploadMedia(item);
   const body={uploadId,duurS:item.duurS||0,taal:document.documentElement.lang||'nl'};
   if(item.stil) body.stil=true;
   else if(regels&&regels.length) body.regels=regels;
   const r=await api('/api/salon/ondertitels',body);
+  delete item.tijdregelbestand;
   item.ondertitels=r.ondertitels||[]; item.stil=!!r.stil;
   item.ondertitelTekst=cuesNaarVel(item.ondertitels);
   item.ondertitelStatus=r.stil?'Geen gesproken tekst':
@@ -444,18 +459,84 @@ function tekenMediaKeuze(){
     ? '<figure class="video-keuze"><video data-duur="'+i+'" src="'+esc(m.preview)+'" muted playsinline preload="metadata" aria-label="Gekozen video '+(i+1)+'"></video><div class="ondertitel-keuze">'+
       '<input data-alt="'+i+'" value="'+esc(m.alt||'')+'" placeholder="beschrijving van het beeld" aria-label="Beschrijving voor video '+(i+1)+'">'+
       '<textarea data-ond="'+i+'" placeholder="0:00 - 0:04 Wat er wordt gezegd" aria-label="Ondertitels voor video '+(i+1)+'" '+(m.stil?'disabled':'')+'>'+esc(m.ondertitelTekst||'')+'</textarea>'+
-      '<button class="ondertitel-auto" data-auto="'+i+'" type="button" '+(m.stil?'disabled':'')+'>Maak automatisch</button>'+
+      '<button class="ondertitel-auto" data-auto="'+i+'" type="button" '+(m.stil||aiVrijeWerkmodus()?'disabled':'')+'>Maak automatisch</button>'+
+      '<label>Importeer RTG-tijdregels (JSON, zonder AI)<input type="file" accept=".json,application/json" data-tijdregelbestand="'+i+'" '+(m.stil?'disabled':'')+'></label>'+
+      '<small>Geen spraakherkenning. Maximaal 200 regels, 120 tekens per regel. Tijden in tienden van seconden, zonder overlap en binnen de video.</small>'+
+      '<details><summary>Bestandsindeling</summary><pre>{"versie":1,"regels":[{"van":0,"tot":2.5,"tekst":"Welkom."}]}</pre></details>'+
       '<label class="ondertitel-stil"><input data-stil="'+i+'" type="checkbox" '+(m.stil?'checked':'')+'> Geen gesproken tekst</label>'+
-      '<small class="ondertitel-stand">'+esc(m.ondertitelStatus||'Automatisch via het lokale RTG-model, of schrijf de tijdregels zelf.')+'</small></div></figure>'
-    : '<figure><img src="'+esc(m.preview)+'" alt=""><input data-alt="'+i+'" value="'+esc(m.alt||'')+'" placeholder="beschrijving" aria-label="Beschrijving voor foto '+(i+1)+'"></figure>').join('');
-  $('#mini').querySelectorAll('[data-alt]').forEach(inp=>inp.oninput=()=>{ NIEUW.media[Number(inp.dataset.alt)].alt=inp.value; });
-  $('#mini').querySelectorAll('[data-ond]').forEach(inp=>inp.oninput=()=>{ NIEUW.media[Number(inp.dataset.ond)].ondertitelTekst=inp.value; });
-  $('#mini').querySelectorAll('[data-stil]').forEach(inp=>inp.onchange=()=>{ const m=NIEUW.media[Number(inp.dataset.stil)]; m.stil=inp.checked; m.ondertitelStatus=inp.checked?'Geen gesproken tekst':''; tekenMediaKeuze(); });
+      '<small class="ondertitel-stand">'+esc(m.ondertitelStatus||(aiVrijeWerkmodus()?'Automatisch uit: schrijf de tijdregels zelf of kies geen gesproken tekst.':'Automatisch via het lokale RTG-model, of schrijf de tijdregels zelf.'))+'</small></div></figure>'
+    : '<figure><img src="'+esc(m.preview)+'" alt=""><input data-alt="'+i+'" value="'+esc(m.alt||'')+'" placeholder="beschrijving" aria-label="Beschrijving voor foto '+(i+1)+'">'+
+      '<details><summary>Beschrijving uit beeldgegevens (zonder AI)</summary><p>Geen beeldherkenning. Uw gegevens worden samengevoegd; controleer ze naast de foto.</p>'+
+      '<label>Onderwerp<input data-beeld-onderwerp="'+i+'" maxlength="60" value="'+esc((m.beeldgegevens||{}).onderwerp||'')+'"></label>'+
+      '<label>Handeling<input data-beeld-handeling="'+i+'" maxlength="60" value="'+esc((m.beeldgegevens||{}).handeling||'')+'"></label>'+
+      '<label>Plaats (optioneel)<input data-beeld-plaats="'+i+'" maxlength="40" value="'+esc((m.beeldgegevens||{}).plaats||'')+'"></label>'+
+      '<button type="button" data-beeld-bouw="'+i+'">Bouw beschrijving</button></details></figure>').join('');
+  $('#mini').querySelectorAll('[data-alt]').forEach(inp=>inp.oninput=()=>{ const m=NIEUW.media[Number(inp.dataset.alt)];
+    m.alt=inp.value; m.beeldVersie=(m.beeldVersie||0)+1;
+  });
+  $('#mini').querySelectorAll('[data-ond]').forEach(inp=>inp.oninput=()=>{ const m=NIEUW.media[Number(inp.dataset.ond)];
+    m.ondertitelTekst=inp.value; delete m.tijdregelbestand;
+    m.invoerVersie=(m.invoerVersie||0)+1;
+    m.ondertitelStatus='Handmatig bewerkt; import niet langer actief.';
+    inp.closest('.ondertitel-keuze').querySelector('.ondertitel-stand').textContent=m.ondertitelStatus;
+  });
+  ['onderwerp','handeling','plaats'].forEach(veld=>{
+    $('#mini').querySelectorAll('[data-beeld-'+veld+']').forEach(inp=>inp.oninput=()=>{
+      const m=NIEUW.media[Number(inp.getAttribute('data-beeld-'+veld))];
+      if(!m.beeldgegevens) m.beeldgegevens={}; m.beeldgegevens[veld]=inp.value;
+      m.beeldVersie=(m.beeldVersie||0)+1;
+    });
+  });
+  $('#mini').querySelectorAll('[data-beeld-bouw]').forEach(b=>b.onclick=()=>werk(b,async()=>{
+    const i=Number(b.dataset.beeldBouw), item=NIEUW.media[i];
+    const versie=item.beeldVersie=(item.beeldVersie||0)+1;
+    const gegevens={onderwerp:$('[data-beeld-onderwerp="'+i+'"]').value,
+      handeling:$('[data-beeld-handeling="'+i+'"]').value,plaats:$('[data-beeld-plaats="'+i+'"]').value};
+    const r=await api('/api/salon/ai/bijschrift',{beeldgegevens:gegevens});
+    if(!NIEUW.media.includes(item)) return;
+    if(item.beeldVersie!==versie){
+      $('#mediaStatus').textContent='De beschrijving of beeldgegevens zijn gewijzigd. Uw eigen invoer is behouden.'; return;
+    }
+    item.alt=r.beschrijving; item.beeldgegevens=gegevens;
+    $('[data-alt="'+i+'"]').value=item.alt; $('#mediaStatus').textContent=r.toelichting;
+  }));
+  $('#mini').querySelectorAll('[data-tijdregelbestand]').forEach(inp=>inp.onchange=()=>werk(inp,async()=>{
+    const item=NIEUW.media[Number(inp.dataset.tijdregelbestand)], f=inp.files[0];
+    if(!f) return;
+    if(f.size>65536) throw new Error('Het tijdregelbestand mag maximaal 64 KiB zijn.');
+    const versie=item.invoerVersie=(item.invoerVersie||0)+1;
+    item.importBezig=(item.importBezig||0)+1;
+    try{
+      const bron=await f.text();
+      const r=await api('/api/salon/ondertitels',{uploadId:await uploadMedia(item),duurS:item.duurS,tijdregelbestand:bron});
+      if(!NIEUW.media.includes(item)) return;
+      if(item.invoerVersie!==versie){
+        $('#mediaStatus').textContent='De ondertitelkeuze is gewijzigd. Uw eigen invoer is behouden.'; return;
+      }
+      item.tijdregelbestand=bron; item.ondertitels=r.ondertitels;
+      item.ondertitelTekst=cuesNaarVel(r.ondertitels); item.ondertitelStatus=r.toelichting;
+      tekenMediaKeuze(); $('#mediaStatus').textContent=r.toelichting;
+    } finally { item.importBezig--; }
+  }));
+  $('#mini').querySelectorAll('[data-stil]').forEach(inp=>inp.onchange=()=>{ const m=NIEUW.media[Number(inp.dataset.stil)];
+    m.invoerVersie=(m.invoerVersie||0)+1;
+    m.stil=inp.checked; m.ondertitelStatus=inp.checked?'Geen gesproken tekst':''; tekenMediaKeuze();
+  });
   $('#mini').querySelectorAll('[data-auto]').forEach(b=>b.onclick=()=>werk(b,async()=>{
     $('#mediaStatus').textContent='Ondertitels maken...'; await ondertitelVideo(NIEUW.media[Number(b.dataset.auto)],true);
     tekenMediaKeuze(); $('#mediaStatus').textContent='De ondertitels staan klaar. Lees ze even na.';
   }));
-  $('#mini').querySelectorAll('[data-duur]').forEach(v=>{ const zet=()=>{ if(Number.isFinite(v.duration)) NIEUW.media[Number(v.dataset.duur)].duurS=v.duration; }; v.onloadedmetadata=zet; if(v.readyState) zet(); });
+  $('#mini').querySelectorAll('[data-duur]').forEach(v=>{
+    const item=NIEUW.media[Number(v.dataset.duur)];
+    const zet=()=>{ if(Number.isFinite(v.duration)&&v.duration>0) item.duurS=v.duration; };
+    v.ondurationchange=zet;
+    v.onloadedmetadata=()=>{ zet();
+      // Opgenomen WebM kan zijn duur pas na een zoekactie melden. Alleen het
+      // gekozen lokale bestand wordt gelezen, zonder afspelen of model.
+      if(v.duration===Infinity){ v.onseeked=()=>{ zet(); v.onseeked=null; v.currentTime=0; }; v.currentTime=Number.MAX_SAFE_INTEGER; }
+    };
+    if(v.readyState) v.onloadedmetadata();
+  });
 }
 function tekenPlaats(){
   toon('<div class="kaart"><h2>Iets delen</h2>'+
@@ -472,7 +553,7 @@ function tekenPlaats(){
     '<select id="preacties"><option value="iedereen">Iedereen</option><option value="vrienden">Alleen vrienden</option><option value="niemand">Niemand</option></select>'+
     '<div class="knoppen"><button class="knop" id="plaatsknop" type="button">Plaatsen</button>'+
     '<button class="knop stil" id="bijschriftknop" type="button">Rahul schrijft een bijschrift</button></div>'+
-    '<p style="color:var(--soft);font-size:.72rem;margin-top:0.75rem;line-height:1.5;">Beschrijf wat er te zien is. Bij video maakt het lokale RTG-model ondertitels; je kunt ze altijd nalezen en aanpassen.</p></div>');
+    '<p style="color:var(--soft);font-size:.72rem;margin-top:0.75rem;line-height:1.5;">Beschrijf wat er te zien is. Bij video kun je altijd zelf tijdregels schrijven; automatische ondertiteling is alleen beschikbaar wanneer een lokaal model is ingericht.</p></div>');
   wisConceptMedia();
   $('#pfotos').onchange=ev=>{
     const bestanden=[...ev.target.files].slice(0,6);
@@ -488,11 +569,17 @@ function tekenPlaats(){
     if(!w) return;
     werk($('#bijschriftknop'),async()=>{ meld('Bijschrift wordt voorbereid...');
       const r=await api('/api/salon/ai/bijschrift',{steekwoorden:w,plaats:$('#pplaats').value});
+      if(r.handmatig&&r.werkkaart){
+        $('#ptekst').focus();
+        meld('AI-vrije werkkaart: schrijf je eigen bijschrift. Er is niets automatisch opgesteld.');
+        return;
+      }
       $('#ptekst').value=r.bijschrift; meld('Voorstel staat in het veld. Lees het na en plaats het zelf.'); });
   };
   $('#plaatsknop').onclick=()=>{
     const knop=$('#plaatsknop');
     werk(knop,async()=>{
+      if(NIEUW.media.some(m=>m.importBezig)) throw new Error('Wacht tot de ondertitelimport klaar is en controleer daarna uw keuze.');
       const media=[];
       for(let i=0;i<NIEUW.media.length;i++){
         $('#mediaStatus').textContent='Uploaden '+(i+1)+' van '+NIEUW.media.length+'...';

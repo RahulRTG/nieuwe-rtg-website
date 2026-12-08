@@ -39,7 +39,7 @@ module.exports = (kern) => {
   });
   // de AI-coordinator: adviserende inzetvoorstellen op het gedeelde beeld
   app.post('/api/supplier/keten/rampbeeld/ai', supplierAuth, async (req, res) => {
-    try { stuur(res, await rampbeeld.coordinatorAi(req.supplier.code, req.body.q)); }
+    try { stuur(res, await rampbeeld.coordinatorAi(req.supplier.code, req.body.q, req.body.opdracht)); }
     catch (e) { console.error('[rampbeeld]', e); res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
   // het naoefening-rapport: inzettijden, evacuaties en knelpunten om van te leren

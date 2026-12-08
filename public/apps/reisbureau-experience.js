@@ -27,7 +27,7 @@
     }
     function total() {
       var n = fields().participants;
-      q('rTotaal').textContent = trip ? 'Richtprijs: ' + new Intl.NumberFormat(d.documentElement.lang || 'nl',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(trip.prijs*n) + ' voor ' + n + ' reiziger' + (n===1?'':'s') : '';
+      q('rTotaal').textContent = trip ? 'Richtprijs: ' + new Intl.NumberFormat(d.documentElement.lang || 'nl',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(trip.prijs*n) + ' voor ' + n + ' reiziger' + (n===1?'':'s') : '';
     }
     function apply(value) {
       q('rDatum').value = value.date || '';
@@ -126,7 +126,7 @@
     }).catch(function () { q('travelContext').textContent = 'Bewaren is hier niet beschikbaar. U kunt wel een reis aanvragen.'; })
       .finally(function () { ready = true; lock(); });
     w.addEventListener('storage',function (e) { if (e.key==='rtg_member_token') sameSession(); });
-    return {open:function (value) {
+    return {open:function (value, voorwaarden) {
       var geopend = controller.open(value);
       if (!geopend.ok) {
         if (geopend.reason === 'uncertain') say('Controleer eerst de uitkomst van uw vorige aanvraag.');
@@ -136,7 +136,12 @@
         q('rStatus').textContent = ''; q('rSummary').textContent = '';
         q('rTrips').hidden = true; q('rCheck').hidden = true; q('rBoek').hidden = true; q('rReview').hidden = false;
       }
-      trip = value; q('rDatum').min = new Date().toISOString().slice(0,10); total(); lock();
+      trip = value;
+      if (voorwaarden && Number.isInteger(voorwaarden.personen) && voorwaarden.personen >= 1 &&
+          voorwaarden.personen <= 20 && !state().received) {
+        q('rAantal').textContent = voorwaarden.personen; touched = true;
+      }
+      q('rDatum').min = new Date().toISOString().slice(0,10); total(); lock();
       if (!ready) q('travelRemember').disabled = true;
       return true;
     }};

@@ -36,7 +36,17 @@ module.exports = (ctx) => {
   app.post('/api/office/salon/belang', boardroomAuth, (req, res) => veilig(res, stand));
 
   app.post('/api/office/salon/belang/beoordeel', boardroomAuth, async (req, res) => {
-    if (!kern.anthropic) return res.status(503).json({ error: 'Er staat geen AI-sleutel; de heuristiek doet het werk.' });
+    /* Zonder model verandert deze knop niets stilzwijgend. De bestaande,
+       transparante woordenheuristiek blijft de feed dragen; de boardroom krijgt
+       een bruikbare uitslag in plaats van een fout die een handmatige ronde
+       onmogelijk suggereert. */
+    if (!kern.anthropic) {
+      const wachtend = viraal.belangKandidaten(posts());
+      return res.json({ ok: true, modus: 'heuristiek', handmatig: true, ai: false,
+        bekeken: 0, gezet: 0, belangrijk: 0, wachtend: wachtend.length,
+        reden: 'Er is geen model gebruikt. De vaste woordencheck blijft actief; een mens kan uitlichten via de bestaande redactiehandeling.',
+        stand: stand() });
+    }
     try {
       const r = await viraal.beoordeelBelang(kern.anthropic, posts());
       if (r.gezet) {

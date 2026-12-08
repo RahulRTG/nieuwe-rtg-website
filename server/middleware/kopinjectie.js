@@ -15,8 +15,9 @@
         stempel -- en samen stond de hand voor de blokkade. */
 'use strict';
 const { STIJLSTEMPEL } = require('./csp');
+const { script: aiBeleidScript } = require('./ai-browser-beleid');
 
-function kopinjecties(html, nonce, req, res, magnaat) {
+function kopinjecties(html, nonce, req, res, magnaat, env) {
   /* De stempelaar voor stijlen die een script zelf maakt, als eerste in de
      <head>. Hij moet voor elk ander script staan, anders is er al een blok
      gemaakt voordat hij er is. Geen <head>? Dan vooraan het document; een
@@ -28,6 +29,11 @@ function kopinjecties(html, nonce, req, res, magnaat) {
      moet gebeurd zijn voordat er iets getekend wordt. Zo hoeven er geen 257
      losse scripttags voor. */
   const stijl = '<script nonce="' + nonce + '">' + STIJLSTEMPEL + '</script>';
+  /* De browserpolicy komt direct na de stijlstempel en vóór elk appscript.
+     Daardoor kan een gedeeld script de harde serverstand lezen zonder eerst
+     een asynchrone API-aanroep te doen -- een herkenner zou anders al kunnen
+     zijn gestart. */
+  const aiBeleidTag = aiBeleidScript(nonce, env);
   /* DE FOUTMELDER, huisbreed en zo vroeg als mag.
 
      Hij stond op EEN van de 277 schermen (apps/app.html, met een eigen tag),
@@ -66,10 +72,11 @@ function kopinjecties(html, nonce, req, res, magnaat) {
   html = /<head[^>]*>/i.test(html)
     ? html.replace(/<head[^>]*>/i, (m) => m + stijl)
     : stijl + html;
+  html = html.replace(stijl, stijl + aiBeleidTag);
   const sandboxTag = /(<script[^>]*\/apps\/magnaat-sandbox\.js[^>]*><\/script>)/i;
   html = magnaat && sandboxTag.test(html)
     ? html.replace(sandboxTag, (m) => m + foutTag + handTag)
-    : html.replace(stijl, stijl + foutTag + handTag);
+    : html.replace(aiBeleidTag, aiBeleidTag + foutTag + handTag);
   html = html.replace(handTag, handTag + sprongTag);
   /* LINKS- OF RECHTSHANDIG, voordat er iets getekend is.
 

@@ -65,7 +65,7 @@ async function moetPub(pad, body, wat) {
 }
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE: 'LAB2-BEWONER-1' } });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE: 'LAB2-BEWONER-1', RTG_AI_UIT: '1' } });
   base = srv.base;
   const login = await fetch(base + '/api/office/login', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -364,22 +364,27 @@ test('alleen de toezichthouder legt een onderzoek stil, en dan wordt er niets me
     'na hervatten mag er weer verzameld worden');
 });
 
-/* De coach mag meedenken over WAT er te concluderen valt, maar niet over hoe
-   hard het is. Deze toets legt allebei de kanten vast: er komt echt een conclusie
-   in het dossier (teruggelezen langs /api/lab2/studie), en die conclusie is een
-   VOORSTEL op de laagste graad die nog geen millimeter opgetild kan worden
-   zolang er niets onder ligt. Zonder AI-sleutel loopt dit langs het vaste advies
-   van de coach, en dat hoort net zo goed te werken. */
-test('de coach stelt een conclusie voor, maar tilt hem niet op', async () => {
+/* Zonder model wordt geen conclusie verzonnen. De mens kan wel zelf een
+   voorstel vastleggen; zonder bewijsdragers blijft de bewijsgraad begrensd. */
+test('de modelvrije coach bewaart niets; een menselijk voorstel blijft een aanname', async () => {
   const geenStudie = await api('/api/lab2/coach/conclusie', { id: 'bestaatniet', vraag: 'Wat kunnen we hieruit zeggen?' });
   assert.equal(geenStudie.status, 404, 'een onderzoek dat niet bestaat');
 
-  const v = await moet('coach/conclusie', { id: OPEN, vraag: 'Wat kunnen we voorzichtig zeggen over het pad?' }, 'conclusievoorstel');
+  const vooraf = await moet('studie', { id: OPEN }, 'begintoestand');
+  const kaart = await moet('coach/conclusie', { id: OPEN, vraag: 'Wat kunnen we voorzichtig zeggen over het pad?' }, 'werkkaart');
+  assert.equal(kaart.ai, false);
+  assert.equal(kaart.handmatig, true);
+  assert.equal(kaart.aangemaakt, false);
+  assert.equal(kaart.conclusie, undefined);
+  assert.equal(kaart.werkkaart.capability, 'livinglab.conclusie.opstellen');
+  const naKaart = await moet('studie', { id: OPEN }, 'na werkkaart');
+  assert.deepEqual(naKaart.studie.conclusies, vooraf.studie.conclusies, 'geen stil opgeslagen conclusie');
+  const v = await moet('bewijs/conclusie', { id: OPEN, tekst: 'Er zijn mogelijk meer zitplekken nodig; dit is nog niet onderzocht.', voorstel: true }, 'eigen conclusievoorstel');
   assert.equal(v.conclusie.voorstel, true, 'hij komt binnen als voorstel en niet als vaststelling');
   assert.equal(v.conclusie.graad, 'aanname', 'op de laagste graad');
   assert.deepEqual(v.conclusie.bewijs, [], 'zonder dragers');
   assert.equal(v.conclusie.tekenaar, null, 'en zonder handtekening');
-  assert.match(v.conclusie.door, /^coach \(voorstel van /, 'in het dossier staat dat de coach hem voorstelde');
+  assert.doesNotMatch(v.conclusie.door, /^coach/, 'een menselijke bewering wordt niet aan een coach toegeschreven');
   assert.equal(v.plafond, 'aanname', 'en het plafond staat er eerlijk bij');
 
   const optillen = await api('/api/lab2/bewijs/graad', { id: OPEN, conclusieId: v.conclusie.id, graad: 'waarneming' });

@@ -7,7 +7,7 @@ module.exports = (vctx) => {
     express, findSupplier, geborenVan, leeftijdVan, liveCodename,
     notifySupplier, save, schoon, sseToOffice, sseToSupplier,
     salonZichtbaar, ontmoetZet, ontmoetPos, ontmoetKies, ontmoetTeken,
-    ontmoetHier, ontmoetStop, ontmoetSos, ontmoetSignaalKantoor, ontmoetMijnState,
+    ontmoetHier, ontmoetStop, ontmoetSignaalKantoor, ontmoetMijnState,
     avShowroom, avAanbevolen, avProefrit, avKoop, avInruil,
     avTeken, avMijnDeals, zorgVoor, zorgMee, zorgContact, media,
     boekingMetRef, boekingenVanZaak, boekingenVoegToe, openLijn, gegevensStop } = vctx;

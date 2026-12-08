@@ -241,10 +241,10 @@
       <div class="kpis s-b6h15g" id="rampKpis"></div>
       <div id="rampDetail"></div>
       <div class="rij h-mt70">
-        <button class="knop klein" id="coordKnop" type="button">Vraag de coordinator om voorstellen</button>
+        <button class="knop klein" id="coordKnop" type="button">Ketenoverzicht zonder AI</button>
       </div>
       <div class="stil s-nqstjj" id="coordUit"></div>
-      <p class="stil s-wo6j0o">De coordinator adviseert; u beslist en wijst de eenheid zelf toe.</p>
+      <p class="stil s-wo6j0o">Telt uitsluitend het toegestane ketenbeeld. Geen inzetadvies, triage of afstandsbepaling. Een bevoegde mens beoordeelt en beslist.</p>
       <div class="rij h-mt50">
         <button class="knop klein" id="rapportKnop" type="button">Naoefening-rapport</button>
       </div>
@@ -280,10 +280,12 @@
       <p class="stil" id="ktUit" aria-live="polite"></p>
     </div>
     <div class="kaart" id="kAi">
-      <h2 class="h-mt0">De meldkamer-AI</h2>
+      <h2 class="h-mt0">Bordoverzicht en werkhulp</h2>
+      <p class="stil">De vaste bordtelling werkt automatisch zonder AI, binnen de zichtbare bronvensters. Dit is geen triage, diagnose of inzetbesluit; een bevoegde mens beslist.</p>
+      <button class="knop" id="aiFeiten" type="button">Bordoverzicht zonder AI</button>
       <div class="chat" id="aiChat"></div>
       <div class="rij">
-        <input class="veld" id="aiVraag" placeholder="Bijv.: welke eenheid stuur ik naar een vaartuig in nood?" maxlength="400">
+        <input class="veld" id="aiVraag" placeholder="Bijv.: welke melding moet ik handmatig controleren?" maxlength="400">
         <button class="knop" id="aiStuur" type="button">Vraag</button>
       </div>
     </div>

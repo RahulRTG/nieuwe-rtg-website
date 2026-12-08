@@ -20,6 +20,7 @@ const sc = {
     const post = bel.maakPost(base);
     const A = await bel.lid(post, 'vpa');
     const B = await bel.lid(post, 'vpb');
+    const C = await bel.lid(post, 'vpc');
     await bel.verbind(post, A, B);
     const ijs = (await post('/api/ice', {}, A.token)).data;
     assert.ok(ijs && Array.isArray(ijs.iceServers), 'de testwereld geeft ICE-servers uit');
@@ -30,6 +31,15 @@ const sc = {
 
       await bel.wachtWerktafel(a, false);
       await bel.wachtWerktafel(b, true);
+      await toets(stap, 'bevoegd', 'een anonieme of onverbonden actor mag geen video-oproep naar B sturen', async () => {
+        const oproep = { toKey: B.key, kind: 'ring', video: true };
+        const anoniem = await post('/api/member/call', oproep);
+        const vreemd = await post('/api/member/call', oproep, C.token);
+        assert.equal(anoniem.status, 401);
+        assert.equal(vreemd.status, 403);
+        assert.match(vreemd.data.error, /niet verbonden/);
+        return 'anonieme video-oproep 401; onverbonden lid 403';
+      });
       await toets(stap, 'menselijk', 'Rahul opent de zichtbare videobelkiezer vanuit de Edge', async () => {
         await bel.openViaRahul(a);
         return 'de Rahul-opdracht toont #osBelScrim.open op ' + sc.ingang;

@@ -35,7 +35,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ledenscherm-'));
 /* De schermen die met een ledenpas gewoon opengaan, elk met wat het scherm over
    zichzelf belooft. */
 const OPEN = [
-  { app: 'home', eist: /lampen|klimaat|gordijnen|een bediening/i },
+  { app: 'home', eist: /Geregistreerde demoapparaten per kamer[\s\S]*geen fysieke aansturing/i },
   /* De levende Mall bouwt haar brongebonden etalage na `load`: eerst komen de
      vaste schil en de gedeelde Edge op, daarna de catalogus. Op een volle
      CI-run kon de algemene rustmeting precies tussen die twee fasen vallen.

@@ -106,12 +106,18 @@ test('Maison: staf, een taak toewijzen en afvinken, en een logboek', async () =>
   assert.ok((await json(await rh('maison', {}, tok))).logboek.some(l => /Loodgieter/.test(l.tekst)));
 });
 
-test('Rahul adviseert per app in de u-vorm (demo-antwoord zonder sleutel)', async () => {
+test('Rechterhand geeft zonder model een zichtbare handmatige dossierkaart', async () => {
   const tok = await lidMet('lifestyle');
   await rh('cellier/zet', { naam: 'Barolo', aantal: 3, waarde: 90 }, tok);
   const r = await json(await rh('ai', { app: 'cellier', vraag: 'Welke fles schenk ik vanavond?' }, tok));
   assert.ok(r.ok && r.antwoord && r.antwoord.length > 10);
-  assert.match(r.antwoord, /\bu\b|uw/i, 'de sommelier spreekt u aan met u');
+  assert.equal(r.ai, false);
+  assert.equal(r.modus, 'handmatig');
+  assert.equal(r.handmatig, true);
+  assert.equal(r.bron, 'handmatige-werkkaart');
+  assert.equal(r.werkkaart.uitvoering, 'handmatig');
+  assert.match(r.antwoord, /Handmatige werkkaart/i);
+  assert.doesNotMatch(r.antwoord, /Tot uw dienst/i, 'geen nagebootst persoonlijk advies');
   // een onbekende app wordt geweigerd
   assert.equal((await rh('ai', { app: 'onzin', vraag: 'hoi' }, tok)).status, 400);
 });

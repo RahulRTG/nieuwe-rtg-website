@@ -294,7 +294,7 @@ jobs:
         # systeemdienst gaat meteen uit: de toets start zijn eigen exemplaar op
         # vrije poorten, en 3478 hoort bij de STUN-server van de app.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn espeak-ng
           sudo systemctl disable --now coturn || true
       # EEN GEZAKTE TOETS MOET TE LEZEN ZIJN, ANDERS IS HET GEEN SIGNAAL.
       # Deze stap zakte een keer met drie rode toetsen, en die namen waren niet
@@ -804,7 +804,7 @@ jobs:
         # systeemdienst gaat meteen uit: de toets start zijn eigen exemplaar op
         # vrije poorten, en 3478 hoort bij de STUN-server van de app.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn espeak-ng
           sudo systemctl disable --now coturn || true
       - name: De Rust-motor en de Sentinel bouwen
         working-directory: motor
@@ -883,7 +883,7 @@ jobs:
         # systeemdienst gaat meteen uit: de toets start zijn eigen exemplaar op
         # vrije poorten, en 3478 hoort bij de STUN-server van de app.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn espeak-ng
           sudo systemctl disable --now coturn || true
       - name: De Rust-motor en de Sentinel bouwen
         working-directory: motor
@@ -1407,9 +1407,9 @@ jobs:
         run: node scripts/browserinstall.js --meting=browsermeting/${{ github.job }}-${{ matrix.deel }}.json
       # test/rtc-relay.e2e.js belt in Chromium via een ECHTE coturn; zonder het
       # pakket zakt die toets in CI. De systeemdienst gaat meteen uit.
-      - name: coturn voor de relaybelproef
+      - name: coturn en eSpeak NG voor echte relay- en modelvrije spraakproeven
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq coturn
+          sudo apt-get update -qq && sudo apt-get install -y -qq coturn espeak-ng
           sudo systemctl disable --now coturn || true
       # RTG_E2E_STRICT=1 zegt: deze omgeving BELOOFT schermtoetsen te draaien.
       # test/browserpoort.e2e.js zakt dan als er geen browser is. Zonder die

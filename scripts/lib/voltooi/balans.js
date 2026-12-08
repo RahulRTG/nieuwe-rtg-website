@@ -78,7 +78,7 @@ async function loop(w, stap) {
     return { klopt: voor === na && !w.collectie('balans'), ziet: voor === na ? 'opslag onveranderd na drie keer kijken' : 'de opslag veranderde door alleen te kijken' };
   });
 
-  await stap('voltooibaar', 'een ANDER lid ziet zijn eigen lege week en niets van de afspraken van dit lid; zonder inlog geen beeld', async () => {
+  await stap('bevoegd', 'een ANDER lid ziet zijn eigen lege week en niets van de afspraken van dit lid; zonder inlog geen beeld', async () => {
     const r = await balans(B.token);
     const zonder = await w.post(BALANS, {}, null);
     const lijf = JSON.stringify(r.data || {});

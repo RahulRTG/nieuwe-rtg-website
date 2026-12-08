@@ -7,6 +7,7 @@
 
 const { toon } = require('../media/toegang');
 const tijdzone = require('./tijdzone');
+const { isAiVrij, reden, werkkaart } = require('../lib/ai-vrij');
 
 module.exports = ({ save, crypto, media, anthropic }) => {
 
@@ -131,54 +132,50 @@ module.exports = ({ save, crypto, media, anthropic }) => {
   }
 
   /* ---------- gezinsmomenten: de buddy bedenkt iets leuks voor iedereen ---------- */
-  const DEMO_MOMENTEN = (kind, namen) => {
-    const n = i => namen.length ? namen[i % namen.length] : 'papa of mama';
-    return [
-      { titel: 'Dekenfort-avond', hoe: 'Bouw met het hele gezin een fort van dekens en kussens. ' + kind + ' kruipt in het midden en ' + n(0) + ' leest met een zaklamp een verhaaltje voor.' },
-      { titel: 'Keukenconcert', hoe: 'Pannen omgekeerd op de grond, houten lepels erbij: ' + kind + ' trommelt, ' + n(1) + ' zingt en de rest klapt mee. Twee liedjes is genoeg voor de slappe lach.' },
-      { titel: 'Fotoshoot-wandeling', hoe: 'Maak een rondje door de buurt en laat iedereen, ook ' + n(2) + ', om de beurt een gek plaatje met ' + kind + ' bedenken. Het leukste plaatje gaat vanavond in het boekje.' },
-      { titel: 'Pannenkoeken op zondagochtend', hoe: n(0) + ' bakt, ' + kind + ' mag (met hulp) strooien en iedereen kiest een gek beleg voor een ander. Aan tafel vertelt ieder zijn mooiste moment van de week.' },
-      { titel: 'Badschuim-kunst', hoe: 'Een laagje scheerschuim of badschuim op de badrand: ' + kind + ' tekent er met een vingertje in, ' + n(1) + ' raadt wat het is.' },
-      { titel: 'Voorleespicknick', hoe: 'Kleedje op de vloer, wat fruit erbij, en ' + n(2) + ' kiest het boekje. Wie voorleest doet de gekke stemmetjes; ' + kind + ' mag de bladzijden omslaan.' }
-    ];
-  };
+  function handmatigeMomenten() {
+    const kaart = werkkaart({
+      capability: 'baby.gezinsmomenten',
+      titel: 'Gezinsmoment zelf kiezen',
+      beperking: reden('Gezinsmomenten voor het babyboek'),
+      velden: [
+        { id: 'titel', label: 'Wat willen jullie samen doen?', verplicht: true, uitleg: 'Kies een klein, veilig moment dat past bij jullie dag.' },
+        { id: 'wie', label: 'Wie doet mee?', verplicht: false, uitleg: 'Noteer alleen wie er wil aansluiten.' }
+      ],
+      volgende: [{ type: 'editor', label: 'Schrijf jullie eigen momentje in het babyboek', route: '/apps/foundation/babyboek.html' }]
+    });
+    return { ok: true, ai: false, handmatig: true, modus: 'handmatig', bron: 'handmatige-gezinskaart', werkkaart: kaart };
+  }
 
   async function momentAi(s) {
     const b = boek(s.g);
+    /* Een dagelijkse, persoonlijke suggestie is vrije inhoud. In AI-vrije
+       stand, zonder provider, of na een providerfout maken we die niet na met
+       een demotekst en bewaren we dus ook niets namens het gezin. */
+    if (isAiVrij() || !anthropic) return handmatigeMomenten();
     const kind = b.kindNaam || 'jullie kleintje';
     const namen = b.gezin || [];
     const leeftijd = leeftijdTekst(b.geboren);
-    let items = null, demo = false;
-    if (anthropic) {
-      try {
-        const r = await anthropic.messages.create({
-          model: 'claude-opus-4-8', max_tokens: 800,
-          system: 'Je bedenkt warme, gratis gezinsmomenten voor thuis, voor een gezin met een heel jong kind. ' +
-            'Veilig en zonder schermen. Antwoord uitsluitend met een JSON-array van precies 4 objecten {"titel","hoe"}, ' +
-            'titel max 5 woorden, hoe max 40 woorden, in het Nederlands. Gebruik de namen die je krijgt.',
-          messages: [{ role: 'user', content: 'Het kindje heet ' + kind + (leeftijd ? ' (' + leeftijd + ' oud)' : '') + '. ' +
-            (namen.length ? 'De rest van het gezin: ' + namen.join(', ') + '.' : 'Verder weten we alleen dat papa of mama meedoet.') +
-            ' Bedenk 4 leuke momenten voor het hele gezin samen.' }]
-        });
-        const tekst = (r.content || []).map(x => x.text || '').join('');
-        const m = /\[[\s\S]*\]/.exec(tekst);
-        const arr = m ? JSON.parse(m[0]) : null;
-        if (Array.isArray(arr)) {
-          items = arr.slice(0, 4).map(x => ({ titel: schoonTekst(x.titel, 60), hoe: schoonTekst(x.hoe, 300) }))
-            .filter(x => x.titel && x.hoe);
-        }
-      } catch (e) { items = null; }
-    }
-    if (!items || !items.length) {
-      // zonder sleutel (of bij een hapering): een demosetje dat met de dag meedraait
-      const alle = DEMO_MOMENTEN(kind, namen);
-      const start = Math.floor(Date.now() / 86400000) % alle.length;
-      items = Array.from({ length: 4 }, (_, i) => alle[(start + i) % alle.length]);
-      demo = true;
-    }
-    b.momenten = { at: Date.now(), demo, items };
-    save();
-    return { ok: true, demo, momenten: b.momenten };
+    try {
+      const r = await anthropic.messages.create({
+        model: 'claude-opus-4-8', max_tokens: 800,
+        system: 'Je bedenkt warme, gratis gezinsmomenten voor thuis, voor een gezin met een heel jong kind. ' +
+          'Veilig en zonder schermen. Antwoord uitsluitend met een JSON-array van precies 4 objecten {"titel","hoe"}, ' +
+          'titel max 5 woorden, hoe max 40 woorden, in het Nederlands. Gebruik de namen die je krijgt.',
+        messages: [{ role: 'user', content: 'Het kindje heet ' + kind + (leeftijd ? ' (' + leeftijd + ' oud)' : '') + '. ' +
+          (namen.length ? 'De rest van het gezin: ' + namen.join(', ') + '.' : 'Verder weten we alleen dat papa of mama meedoet.') +
+          ' Bedenk 4 leuke momenten voor het hele gezin samen.' }]
+      });
+      const tekst = (r.content || []).map(x => x.text || '').join('');
+      const m = /\[[\s\S]*\]/.exec(tekst);
+      const arr = m ? JSON.parse(m[0]) : null;
+      const items = Array.isArray(arr) ? arr.slice(0, 4)
+        .map(x => ({ titel: schoonTekst(x.titel, 60), hoe: schoonTekst(x.hoe, 300) }))
+        .filter(x => x.titel && x.hoe) : [];
+      if (!items.length) return handmatigeMomenten();
+      b.momenten = { at: Date.now(), ai: true, bron: 'model', items };
+      save();
+      return { ok: true, ai: true, modus: 'model', bron: 'model', momenten: b.momenten };
+    } catch (e) { return handmatigeMomenten(); }
   }
 
   return { baby: { boekVan, instellen, entryMaak, entryWeg, gezinZet, momentAi, favoriet, tijdlijn } };

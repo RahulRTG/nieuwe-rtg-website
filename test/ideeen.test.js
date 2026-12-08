@@ -44,7 +44,7 @@ test('2. een idee maken met gekozen bureaus', async () => {
   assert.equal((await api('/api/office/ideeen/maak', { titel: '' }, office)).status, 400);
 });
 
-test('3. reageren en de AI werkt het idee uit tot een brief per bureau', async () => {
+test('3. reageren en de regelkaart werkt het idee uit met zichtbare herkomst per bureau', async () => {
   const mk = await api('/api/office/ideeen/maak', { titel: 'Bergresidentie', brief: 'Chalet met bijpassende wagen en wearables voor de piste.', bureaus: ['architect', 'studio', 'hardware'] }, office);
   const iid = mk.body.idee.id;
   const re = await api('/api/office/ideeen/reactie', { id: iid, tekst: 'Mooi, ik pak de wearables.', door: 'Hardwarelab' }, office);
@@ -52,8 +52,15 @@ test('3. reageren en de AI werkt het idee uit tot een brief per bureau', async (
   assert.ok(re.body.idee.reacties.some(r => r.tekst.includes('wearables')), 'de reactie staat erbij');
   const uit = await api('/api/office/ideeen/uitwerken', { id: iid }, office);
   assert.equal(uit.status, 200);
+  assert.equal(uit.body.ai, false, 'zonder provider is dit geen modelantwoord');
+  assert.equal(uit.body.modus, 'regels');
+  assert.equal(uit.body.bron, 'ideeenkamer-regelkaart');
+  assert.equal(uit.body.handmatig, true);
+  assert.equal(uit.body.werkkaart.uitvoering, 'handmatig');
   const u = uit.body.idee.uitwerking;
   assert.ok(u && u.architect && u.studio && u.hardware, 'een brief per betrokken bureau');
+  assert.match(u.architect, /Handmatige werkkaart/, 'de bewaarde tekst doet niet alsof een bureau of model hem schreef');
+  assert.equal(uit.body.idee.uitwerkingMeta.bron, 'ideeenkamer-regelkaart');
 });
 
 test('4. spin-off: het idee gaat als echt concept naar een bureau', async () => {

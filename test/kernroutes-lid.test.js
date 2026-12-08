@@ -10,8 +10,8 @@
                                 regel stil zijn doel), en het weghalen staat in
                                 het actielog.
      - /api/rahul/kijk          zonder geldige foto een 400, en zonder AI-sleutel
-                                een eerlijke 503 in plaats van een verzonnen
-                                beschrijving.
+                                een herkenbare handmatige werkkaart, nooit
+                                een verzonnen beschrijving.
      - /api/rahul/plekken       zonder vrienden alleen De Salon; Rahul plaatst
                                 nooit iets uit zichzelf.
      - /api/rahul/stemming      een stand uit de vaste lijst.
@@ -73,7 +73,7 @@ test.before(async () => {
   /* Geen AI-sleutel: /api/rahul/kijk moet dan eerlijk zeggen dat hij niet kan
      kijken. Een sleutel uit de omgeving van de ontwikkelaar mag dat niet
      stilletjes omzetten in een echte modelaanroep. */
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, ANTHROPIC_API_KEY: '' } });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, ANTHROPIC_API_KEY: '', RTG_AI_UIT: '1' } });
   base = srv.base;
 });
 test.after(() => {
@@ -111,7 +111,7 @@ test('geld/pot/weg: een pot gaat weg, maar niet zolang een aanstaande regel erin
   assert.ok(log.some(x => /Pot weggehaald: Vakantie/.test(x.wat || '')), 'het weghalen staat in het log');
 });
 
-test('rahul/kijk: geen foto is een 400, en zonder AI-sleutel raadt hij niet maar zegt hij 503', async () => {
+test('rahul/kijk: ongeldige foto blijft 400; zonder AI alleen een expliciete werkkaart', async () => {
   const tok = await versLid(false);
   const zonder = await api('/api/rahul/kijk', { vraag: 'Wat is dit?' }, tok);
   assert.equal(zonder.status, 400);
@@ -121,9 +121,14 @@ test('rahul/kijk: geen foto is een 400, en zonder AI-sleutel raadt hij niet maar
   assert.equal(tekst.status, 400, 'alleen jpeg, png of webp');
 
   const geenModel = await api('/api/rahul/kijk', { foto: MINI_PNG, vraag: 'Wat is dit?' }, tok);
-  assert.equal(geenModel.status, 503, JSON.stringify(geenModel.body).slice(0, 160));
-  assert.match(geenModel.body.error, /niet raden/);
-  assert.equal(geenModel.body.tekst, undefined, 'geen verzonnen beschrijving');
+  assert.equal(geenModel.status, 200, JSON.stringify(geenModel.body).slice(0, 160));
+  assert.equal(geenModel.body.ai, false);
+  assert.equal(geenModel.body.handmatig, true);
+  assert.equal(geenModel.body.stand, 'handmatig');
+  assert.equal(geenModel.body.bron, 'handmatige-werkkaart');
+  assert.equal(geenModel.body.werkkaart.capability, 'kijken.foto');
+  assert.match(geenModel.body.tekst, /interpreteer deze foto zonder model niet/);
+  assert.match(geenModel.body.tekst, /niet raden/);
 
   assert.equal((await api('/api/rahul/kijk', { foto: MINI_PNG }, null)).status, 401);
 });

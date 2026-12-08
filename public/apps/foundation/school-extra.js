@@ -1,8 +1,4 @@
-/* RTF School, gezinskant extra: de excursie (toestemming, plek delen, de
-   kijklog die laat zien wie er naar de kaart keek), de vrijwillige
-   ouderbijdrage, de telefoonboom en de eigen Rahul Bijles van elk profiel.
-   Draait als los deel naast de pagina; gebruikt gezinApi uit school.html
-   (zelfde globale scope). */
+/* RTF School-extra: excursies, bijdragen, telefoonboom en Rahul Bijles. */
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
@@ -15,6 +11,10 @@
 
   function kaart(titel, binnen) {
     return '<div class="sec">' + titel + '</div><div class="kaart blok">' + binnen + '</div>';
+  }
+  function handmatigeTekst(d) {
+    var k = d && d.werkkaart, stappen = k && Array.isArray(k.volgende) ? k.volgende.map(function (v) { return v && v.label; }).filter(Boolean) : [];
+    return ['Handmatige route: ' + ((k && k.titel) || 'zelf verder'), k && k.beperking, d && d.text].concat(stappen).filter(Boolean).join(' ');
   }
 
   async function laad() {
@@ -50,7 +50,8 @@
     return kaart('Rahul Bijles', lijn +
       '<div style="display:flex;gap:.4rem;margin-top:0.5rem;">' +
       '<input class="veld h-flex1" id="bijlesIn" placeholder="Wat wil je leren of snap je nog niet?" maxlength="600">' +
-      '<button class="knop mini" data-doe="bijles" data-klas="' + esc(kc) + '">Vraag</button></div>');
+      '<button class="knop mini" data-doe="bijles" data-klas="' + esc(kc) + '">Vraag</button></div>' +
+      '<div id="bijlesUit" class="mini" aria-live="polite"></div>');
   }
 
   async function klasBlok(kc, ouder) {
@@ -131,7 +132,14 @@
           if (doe === 'betaal') await gezinApi('/school/bijdrage/betaal', { klasCode: kc, bijdrageId: b.dataset.bij, profielId: b.dataset.kind });
           if (doe === 'doorgegeven') await gezinApi('/school/telefoonboom/doorgegeven', { klasCode: kc });
           if (doe === 'nummer') await gezinApi('/school/telefoonboom/nummer', { klasCode: kc, nummer: (wortel.querySelector('[data-nummer="' + kc + '"]') || {}).value });
-          if (doe === 'bijles') await gezinApi('/school/bijles/vraag', { klasCode: kc || undefined, tekst: (wortel.querySelector('#bijlesIn') || {}).value });
+          if (doe === 'bijles') {
+            var bijles = await gezinApi('/school/bijles/vraag', { klasCode: kc || undefined, tekst: (wortel.querySelector('#bijlesIn') || {}).value });
+            if (bijles && bijles.handmatig) {
+              var uit = wortel.querySelector('#bijlesUit');
+              if (uit) { uit.setAttribute('data-ai-modus', 'handmatig'); uit.textContent = handmatigeTekst(bijles); }
+              return;
+            }
+          }
           if (doe === 'plek') {
             if (!navigator.geolocation) throw new Error('Geen locatie op dit toestel.');
             await new Promise(function (klaarMee, faal) {

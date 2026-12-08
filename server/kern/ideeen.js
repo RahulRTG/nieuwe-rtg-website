@@ -7,6 +7,8 @@
    Volgt het vaste kern-patroon maakIdeeen(state). De bureaus worden als
    referenties meegegeven zodat een spin-off echt een concept aanmaakt. */
 
+const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
+
 const BUREAUS = {
   atelier:   { label: 'RTG Atelier', icon: 'mode', wat: 'mode en alles wat je draagt' },
   studio:    { label: 'RTG Ontwerpstudio', icon: 'ontwerp', wat: 'voertuigen en vaartuigen' },
@@ -46,10 +48,15 @@ function maakIdeeen({ db, save, crypto, anthropic, schoon, bureaus }) {
   }
 
   function publiek(o) {
+    /* Oude, al bewaarde uitwerkingen kennen hun herkomst niet. Geef ze niet
+       alsnog een AI- of regelstempel: de gebruiker moet dat kunnen zien. */
+    const uitwerkingMeta = o.uitwerkingMeta || (o.uitwerking ? {
+      ai: null, modus: 'onbekend', bron: 'herkomst-niet-vastgelegd', handmatig: true
+    } : null);
     return {
       id: o.id, titel: o.titel, brief: o.brief, status: o.status,
       bureaus: o.bureaus.map(b => ({ id: b, label: BUREAUS[b].label, icon: BUREAUS[b].icon })),
-      uitwerking: o.uitwerking || null,
+      uitwerking: o.uitwerking || null, uitwerkingMeta,
       spinoffs: o.spinoffs || [],
       reacties: o.reacties || [],
       door: o.door || null, at: o.at, updatedAt: o.updatedAt || o.at
@@ -60,7 +67,7 @@ function maakIdeeen({ db, save, crypto, anthropic, schoon, bureaus }) {
     const o = {
       id: id(), titel: scho(data.titel, 100) || 'Naamloos idee',
       brief: scho(data.brief, 800), bureaus: schoonBureaus(data.bureaus),
-      status: 'nieuw', uitwerking: null, spinoffs: [], reacties: [],
+      status: 'nieuw', uitwerking: null, uitwerkingMeta: null, spinoffs: [], reacties: [],
       door: scho(data.door, 60) || null, at: nu(), updatedAt: nu()
     };
     alle().unshift(o);
@@ -107,18 +114,31 @@ function maakIdeeen({ db, save, crypto, anthropic, schoon, bureaus }) {
   function _sjabloonBrief(o) {
     const uit = {};
     for (const b of o.bureaus) {
-      uit[b] = 'Voor ' + BUREAUS[b].label + ' (' + BUREAUS[b].wat + '): vertaal "' + o.titel + '" naar ' + BUREAUS[b].wat +
-        '; houd de lijn ingetogen en herkenbaar, met een gedempt palet en een enkel signatuurdetail.';
+      uit[b] = 'Handmatige werkkaart voor ' + BUREAUS[b].label + ' (' + BUREAUS[b].wat + '): beschrijf voor "' + o.titel +
+        '" doel, gebruiker, randvoorwaarden en de eerstvolgende beoordeling.';
     }
     return uit;
   }
 
-  /* De AI werkt het idee uit tot een korte brief per betrokken bureau, zodat
-     elk atelier meteen aan de slag kan met dezelfde gedachte. */
+  function handmatigeUitwerking(o) {
+    return werkkaart({
+      capability: 'ideeen.uitwerken', titel: 'Idee handmatig per bureau uitwerken',
+      beperking: 'De regelkaart maakt geen ontwerpbrief namens een bureau. Vul de keuzes per bureau zelf aan.',
+      velden: [
+        { id: 'doel', label: 'Doel per bureau', verplicht: true, uitleg: 'Beschrijf welke concrete bijdrage het bureau onderzoekt.' },
+        { id: 'randvoorwaarden', label: 'Randvoorwaarden', verplicht: true, uitleg: 'Noteer budget, veiligheid, privacy en open vragen.' }
+      ],
+      volgende: [{ type: 'editor', label: 'Vul de brief per bureau aan' }]
+    });
+  }
+
+  /* Een model kan een korte brief per bureau voorstellen. Zonder model blijft
+     een zichtbaar gelabelde regelkaart over; die wordt niet als AI-tekst
+     opgeslagen of getoond. */
   async function aiUitwerken(iid) {
     const o = vind(iid); if (!o) return { status: 404, error: 'Idee niet gevonden.' };
     let uit = null;
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const labels = o.bureaus.map(b => '"' + b + '" = ' + BUREAUS[b].label + ' (' + BUREAUS[b].wat + ')').join(', ');
         const sys = require('./rahul').RAHUL_LEAD + 'je leidt de gezamenlijke ideeenkamer van de RTG-ontwerpbureaus. Werk het idee uit tot een korte, concrete ontwerpbrief per bureau. ' +
@@ -130,12 +150,16 @@ function maakIdeeen({ db, save, crypto, anthropic, schoon, bureaus }) {
           for (const b of o.bureaus) if (p[b]) acc[b] = scho(p[b], 400);
           if (Object.keys(acc).length) uit = acc;
         }
-      } catch (e) { /* val terug op het sjabloon */ }
+      } catch (e) { /* val terug op de zichtbare regelkaart */ }
     }
     o.uitwerking = uit || _sjabloonBrief(o);
+    o.uitwerkingMeta = uit
+      ? { ai: true, modus: 'model', bron: 'model', handmatig: false }
+      : { ai: false, modus: 'regels', bron: 'ideeenkamer-regelkaart', handmatig: true };
     if (o.status === 'nieuw') o.status = 'in-uitwerking';
     o.updatedAt = nu(); save();
-    return { ok: true, idee: publiek(o) };
+    return Object.assign({ ok: true, idee: publiek(o),
+      werkkaart: o.uitwerkingMeta.handmatig ? handmatigeUitwerking(o) : null }, o.uitwerkingMeta);
   }
 
   /* Spin-off: het idee gaat als echt concept naar het gekozen bureau. Het

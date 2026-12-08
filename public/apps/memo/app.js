@@ -6,6 +6,9 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
+  var browserSpraakMag = function () {
+    return !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraakherkenning === true);
+  };
   var esc = function (t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -71,7 +74,7 @@
       $('#opneem').textContent = 'Stop en bewaar';
       $('#opneem').classList.add('vol');
       /* meeluisteren voor het transcript, als het toestel dat kan en jij het wilt */
-      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var SR = browserSpraakMag() && (window.SpeechRecognition || window.webkitSpeechRecognition);
       if (SR && $('#luister').checked) {
         try {
           sr = new SR(); sr.lang = 'nl-NL'; sr.continuous = true; sr.interimResults = false;
@@ -191,7 +194,7 @@
   }
 
   if (!token) { meld('Log eerst in op de leden-app.'); return; }
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var SR = browserSpraakMag() && (window.SpeechRecognition || window.webkitSpeechRecognition);
   if (!SR) { $('#luister').checked = false; $('#luister').disabled = true; $('#luisterWrap').classList.add('uit'); }
   laad();   // zoekt de map zelf op en meldt zelf wat er misgaat
 })();

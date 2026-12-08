@@ -204,7 +204,7 @@ test('het beroepsregister vindt op vak en toont geen lege profielen', async () =
   assert.equal(/user-\d+/.test(JSON.stringify(p)), false, 'er komt geen sessiesleutel mee naar de client');
 });
 
-test('Rahul coacht maar vult niets in, en zonder AI een eerlijke 503', async () => {
+test('Rahul coacht maar vult niets in, en zonder AI blijven de lokale controle en werkkaarten beschikbaar', async () => {
   const a = await lid();
   await raw('/metier/kaart', { kop: 'Restaurantmanager', over: 'Twaalf jaar vloer.' }, a.token);
   const voor = await json(await raw('/metier/ik', {}, a.token));
@@ -212,7 +212,26 @@ test('Rahul coacht maar vult niets in, en zonder AI een eerlijke 503', async () 
   const r = await raw('/metier/ai/profiel', {}, a.token);
   const d = await r.json();
   if (process.env.ANTHROPIC_API_KEY) { assert.equal(r.status, 200); assert.ok(d.kritiek); }
-  else { assert.equal(r.status, 503); assert.ok(d.reden, 'een eerlijke reden, geen verzonnen advies'); }
+  else {
+    assert.equal(r.status, 200);
+    assert.equal(d.stand, 'lokaal');
+    assert.ok(d.kritiek, 'de lokale profielcontrole noemt alleen zichtbare velden');
+  }
+
+  const brief = await raw('/metier/ai/brief', { vacature: 'Gastheer of gastvrouw, ervaring met reserveringen.' }, a.token);
+  const briefBody = await brief.json();
+  assert.equal(brief.status, 200);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    assert.equal(briefBody.handmatig, true);
+    assert.match(briefBody.brief, /HANDMATIGE BRIEFKAART/);
+  }
+  const oefen = await raw('/metier/ai/oefen', { rol: 'Restaurantmanager' }, a.token);
+  const oefenBody = await oefen.json();
+  assert.equal(oefen.status, 200);
+  if (!process.env.ANTHROPIC_API_KEY) {
+    assert.equal(oefenBody.handmatig, true);
+    assert.ok(oefenBody.vraag);
+  }
 
   const na = await json(await raw('/metier/ik', {}, a.token));
   assert.equal(na.profiel.kop, voor.profiel.kop, 'de coach heeft niets aan je profiel veranderd');

@@ -16,6 +16,7 @@
 
    Krijgt dezelfde ctx als ./grond.js. */
 'use strict';
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 
 module.exports = (ctx) => {
   const { anthropic, schoon, vandaag, L, seed, vluchten, vind, actief,
@@ -48,7 +49,7 @@ module.exports = (ctx) => {
       if (v && actief(v) && ['inchecken', 'boarding'].includes(v.status) && !vipRond(vip))
         signalen.push({ soort: 'vip', vlucht: v.nummer, tekst: v.nummer + ': het vip-protocol (' + vip.soort + ', ' + vip.suite + ') is nog niet rond.' });
     }
-    return { ok: true,
+    return { ok: true, datum: d,
       vluchtenVandaag: vandaagV.length,
       vertrokken: vandaagV.filter(v => v.status === 'vertrokken').length,
       geland: vandaagV.filter(v => ['geland', 'bagage-op-band', 'afgerond'].includes(v.status)).length,
@@ -63,14 +64,29 @@ module.exports = (ctx) => {
       gates: GATES, stands: STANDS, helipads: HELIPADS, banen: BANEN,
       categorieen: CATEGORIEEN, draaiTaken: DRAAI_TAKEN, vipProtocol: VIP_PROTOCOL, vipSoorten: VIP_SOORTEN };
   }
-  async function luchtAI(vraag) {
+  async function luchtAI(vraag, opdracht) {
+    if (opdracht !== undefined && (opdracht !== 'cockpitoverzicht' || (vraag !== undefined && vraag !== '')))
+      return { status: 422, error: 'Kies cockpitoverzicht zonder vrije vraag. Het overzicht geeft geen operationeel advies.' };
     const c = cockpit();
+    if (opdracht === 'cockpitoverzicht') {
+      const tellingen = Object.fromEntries(['vluchtenVandaag', 'vertrokken', 'geland', 'vertraagd', 'ingecheckt',
+        'koffersInSysteem', 'koffersVermist', 'chartersWachtend', 'vipsActief', 'loungeGasten', 'dichteFilters'].map(k => [k, c[k]]));
+      return { ok: true, ai: false, handmatig: false, modus: 'regels', bron: 'luchthaven-cockpitregistraties-v1',
+        opdracht, werkkaart: null, datum: c.datum, tellingen,
+        antwoord: 'Automatisch registratieoverzicht: ' + tellingen.vluchtenVandaag + ' vluchten op registratiedatum ' + c.datum + ', waarvan ' +
+          tellingen.vertrokken + ' met status vertrokken, ' + tellingen.geland + ' geland en ' + tellingen.vertraagd + ' met een vertragingsregistratie. ' +
+          tellingen.koffersInSysteem + ' koffers niet als opgehaald geregistreerd, waarvan ' + tellingen.koffersVermist + ' als vermist. ' +
+          tellingen.chartersWachtend + ' charteraanvragen wachten op een besluit. Alleen de vluchttellingen zijn per brondag; overige tellingen volgen de actuele registraties. ' +
+          'Oefengegevens van de eigen RTG-luchthaven, geen externe luchtvaartbron. Een status bewijst geen veiligheid of inzetbaarheid. Geen vluchtprioriteit, klaring of reizigersbeoordeling; een bevoegde medewerker beslist. Er is niets gewijzigd.' };
+    }
     const beeld = c.vluchtenVandaag + ' vluchten vandaag (' + c.vertrokken + ' vertrokken, ' + c.geland + ' geland, ' + c.vertraagd + ' vertraagd), ' +
       c.ingecheckt + ' passagiers ingecheckt, ' + c.koffersInSysteem + ' koffers in het systeem (' + c.koffersVermist + ' vermist), ' +
       c.dichteFilters + ' security-filter(s) dicht. Signalen: ' +
       (c.signalen.length ? c.signalen.slice(0, 5).map(s => s.tekst).join(' | ') : 'geen') + '.';
     const q = schoon(vraag, 400);
-    if (anthropic && q) {
+    /* Niet alleen op de centrale null-provider vertrouwen: een geïnjecteerde
+       client mag de harde AI-vrije stand nooit omzeilen. */
+    if (anthropic && q && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 350,
@@ -80,10 +96,30 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = r.content && r.content[0] && r.content[0].text;
-        if (tekst) return { ok: true, antwoord: tekst };
+        if (tekst) return { ok: true, antwoord: tekst,
+          ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* val terug */ }
     }
-    return { ok: true, demo: true, antwoord: 'Het beeld van nu: ' + beeld + ' Mijn advies: werk eerst de open draai-taken van de eerstvolgende vertrekker af, dan de klaringen. Veiligheid voor snelheid; schakelen doet u zelf.' };
+    return {
+      ok: true,
+      ai: false,
+      modus: 'werkprocedure',
+      bron: 'luchthaven-cockpit-en-veiligheidsregels',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van de luchthaven-cockpit: ' + beeld +
+        ' Controleer de zichtbare signalen in vluchtleiding, platform, toren of security en leg iedere schakeling zelf vast.',
+      werkkaart: werkkaart({
+        capability: 'luchthaven.operatie.controleren',
+        titel: 'Operatiesignalen handmatig verwerken',
+        beperking: 'De AI-vrije werkmodus prioriteert geen vlucht en schakelt geen status, klaring of filter.',
+        velden: [
+          { id: 'signaal', label: 'Signaal op de cockpit', verplicht: true, uitleg: 'Open het zichtbare operationele signaal.' },
+          { id: 'controle', label: 'Controle en besluit', verplicht: true, uitleg: 'Toets veiligheid en leg de menselijke handeling vast.' }
+        ],
+        volgende: [{ type: 'editor', label: 'Open luchthavenoperatie', route: '/apps/luchthaven.html' }],
+        tekst: 'De cockpit toont feitelijke status; een medewerker beslist en schakelt zelf.'
+      })
+    };
   }
 
   return { cockpit, luchtAI };

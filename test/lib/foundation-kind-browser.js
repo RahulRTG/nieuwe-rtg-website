@@ -40,7 +40,16 @@ async function coach(page, route, sessie) {
   assert.equal(r.request.token, sessie.token); assert.equal(r.request.groep, sessie.profiel.groep);
   assert.deepEqual(r.request.messages.at(-1), { role: 'user', content: vraag });
   assert.equal(typeof r.body.text, 'string'); assert.ok(r.body.text.trim());
-  await page.waitForFunction(t => [...document.querySelectorAll('#chat .ai')].some(e => e.textContent === t) && !document.querySelector('#stuur').disabled, r.body.text);
+  assert.equal(r.body.ai, false);
+  assert.equal(r.body.handmatig, true);
+  assert.equal(r.body.persoonlijkAntwoord, false);
+  assert.equal(r.body.bewaarAlsCoachbeurt, false);
+  assert.equal(r.body.werkkaart.capability, 'foundation.hulp.' + route);
+  await page.waitForFunction(t => [...document.querySelectorAll('#chat [data-ai-modus="handmatig"]')]
+    .some(e => e.textContent.includes(t)) && !document.querySelector('#stuur').disabled, r.body.text);
+  const tekst = await page.locator('#chat [data-ai-modus="handmatig"]').last().textContent();
+  assert.ok(tekst.includes(r.body.werkkaart.beperking));
+  assert.match(tekst, /Handmatige route:/);
   assert.equal(await page.locator('#chat .ik').last().textContent(), vraag);
 }
 async function kiesGevoel(page, gevoel) {

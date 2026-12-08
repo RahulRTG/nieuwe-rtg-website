@@ -29,7 +29,7 @@
   }
   function gesprek(beurten,wacht){
     var lijst=(beurten||[]).slice(-12),doel=el('lgGesprek');
-    doel.innerHTML=lijst.map(function(b){var ik=b.rol==='user';return '<div class="lg-beurt '+(ik?'ik':'rahul')+'"><small>'+(ik?'Uw vraag':'Rahul Bijles')+'</small>'+esc(b.tekst)+'</div>'}).join('')+(wacht?'<div class="lg-beurt rahul"><small>Rahul Bijles</small>Ik kijk met u mee...</div>':'');
+    doel.innerHTML=lijst.map(function(b){var ik=b.rol==='user',handmatig=b.rol==='handmatig';return '<div class="lg-beurt '+(ik?'ik':handmatig?'handmatig':'rahul')+'"'+(handmatig?' data-ai-modus="handmatig"':'')+'><small>'+(ik?'Uw vraag':handmatig?'Handmatige leerroute':'Rahul Bijles')+'</small>'+esc(b.tekst)+'</div>'}).join('')+(wacht?'<div class="lg-beurt rahul"><small>Rahul Bijles</small>Ik kijk met u mee...</div>':'');
   }
   function fout(plek,tekst){el(plek).innerHTML='<div class="lg-fout">'+esc(tekst)+'</div>'}
   w.RTGFoundationLerenBeeld={dag:dag,groei:groei,onderwerpen:onderwerpen,gesprek:gesprek,fout:fout,iconen:iconen};

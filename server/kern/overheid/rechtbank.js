@@ -147,7 +147,7 @@ module.exports = (ctx) => {
 
   /* De AI-griffier (helpt met het beeld, oordeelt nooit) staat apart, in
      ./rechtbank-ai.js; die krijgt het cockpit-beeld en de helpers mee. */
-  const rbAI = require('./rechtbank-ai')({ anthropic, schoon, rbCockpit });
+  const rbAI = require('./rechtbank-ai')({ anthropic, schoon, rbCockpit, rbRol });
 
   return { rbCockpit, rbZaken, rbZaakMaak, rbBeroep, rbZitting, rbRol, rbUitspraak, rbAI,
     beroepIndienen, mijnZaken, RB_ZALEN: ZALEN, RB_ZAAKTYPEN: ZAAKTYPEN };

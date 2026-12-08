@@ -93,25 +93,27 @@ test('gasten (oppas, familie) komen niet in het boekje', async () => {
   assert.match((await r.json()).error, /gezin zelf/);
 });
 
-test('gezinsnamen en de momenten van de buddy (demo zonder sleutel)', async () => {
+test('gezinsnamen blijven bruikbaar zonder provider; vrije gezinsmomenten worden niet als demo bewaard', async () => {
   const { A } = await gezin();
   await baby('/api/rtf/baby/instellen', { kindNaam: 'Liv' }, A);
   const gz = await json(await baby('/api/rtf/baby/gezin-zet', { namen: ['Mila', 'opa Ties', 'Mila', '  '] }, A));
   assert.deepEqual(gz.gezin, ['Mila', 'opa Ties'], 'dubbelen en lege namen vallen weg');
   const m = await json(await baby('/api/rtf/baby/moment-ai', {}, A));
-  assert.ok(m.ok && m.demo, 'zonder AI-sleutel komt het demosetje');
-  assert.equal(m.momenten.items.length, 4);
-  const alles = m.momenten.items.map(x => x.titel + ' ' + x.hoe).join(' ');
-  assert.match(alles, /Liv/, 'het kindje doet mee in de momenten');
-  assert.match(alles, /Mila|opa Ties/, 'de gezinsnamen doen mee');
-  // de momenten blijven bewaard in het boekje
+  assert.ok(m.ok && m.handmatig, 'zonder provider komt een expliciete handmatige kaart');
+  assert.equal(m.ai, false);
+  assert.equal(m.demo, undefined, 'geen demo mag als persoonlijk voorstel doorgaan');
+  assert.equal(m.bron, 'handmatige-gezinskaart');
+  assert.equal(m.werkkaart.capability, 'baby.gezinsmomenten');
+  // De handmatige kaart schrijft geen gesimuleerde gezinsinhoud in het boekje.
   const b = await json(await baby('/api/rtf/baby/boek', {}, A));
-  assert.equal(b.momenten.items.length, 4);
+  assert.equal(b.momenten, null);
 });
 
-test('de baby-steuncoach praat mee (demo zonder sleutel)', async () => {
+test('de baby-steuncoach geeft zonder provider een eerlijke handmatige kaart', async () => {
   const { A } = await gezin();
   const d = await json(await fnd('/api/foundation/hulp/ai', { code: A.code, token: A.token, kind: 'baby', messages: [{ role: 'user', content: 'Ik ben zo moe, ze slaapt niet door.' }] }));
-  assert.ok(d.text && d.text.length > 40, 'de coach geeft een warm antwoord');
-  assert.match(d.text, /consultatiebureau/i, 'en wijst de weg naar gratis hulp');
+  assert.equal(d.ai, false);
+  assert.equal(d.handmatig, true);
+  assert.equal(d.persoonlijkAntwoord, false);
+  assert.equal(d.werkkaart.uitvoering, 'handmatig');
 });

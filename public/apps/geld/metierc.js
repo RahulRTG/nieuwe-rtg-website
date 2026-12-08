@@ -55,7 +55,12 @@
   async function ai(pad, body, vak, maak) {
     var el = d.getElementById(vak);
     if (el) { el.hidden = false; el.textContent = 'Rahul denkt na…'; }
-    try { maak(await w.Geld.api(pad, body), el); }
+    try {
+      var r = await w.Geld.api(pad, body);
+      maak(r, el);
+      if (r.handmatig && el) el.textContent = 'AI-vrije werkmodus: ' +
+        'dit is een handmatige kaart, geen automatisch oordeel of geschreven tekst.\n\n' + el.textContent;
+    }
     catch (e) { if (el) el.textContent = reden(e); }
   }
 

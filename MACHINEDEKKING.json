@@ -3,17 +3,17 @@
  "uitleg": "Per handeling: hoeveel van de eigen machinerie raakt hij? Zestien motoren die ieder apart gemeten zijn, hier voor het eerst naast elkaar op DEZELFDE route.",
  "grens": "Twee assen die verschillende dingen missen, nooit opgeteld: `handler` is lexicaal binnen de tekst van de handler (mist een hulpfunctie en de kern-tas) en `bestand` rekent het routebestand plus zijn DIRECTE requires (vangt de hulpfunctie, markeert alle routes in een bestand, mist nog steeds de kern-tas). De tas zit met opzet niet in de route-as: een hub als server.js zette zo 4162 routes op \"idempotent\". Woont een route ZELF in een hub, dan vervalt de bestandsas (bestandsasOnbruikbaar) en is ook zijn handlerspan grof, want die loopt door de infrastructuur van dat bestand. Alleen `mensAanDeDeur` komt uit de ROUTER en is hard. Sinds 6 oktober 2026 een derde meetweg, `tas` (scripts/lib/kerntas.js): de module die een fabriek of toewijzing in de kern-tas legt, telt een as alleen als zij of een directe require de BRON van die as inlaadt (structureel, geen woord), plus de ingespoten collectietransactie als aanroep. Ook `tas` wordt nooit bij de andere twee opgeteld. De assen uit EXECUTION_MAP.json zijn gelezen en niet hier geteld.",
  "stempel": {
-  "op": "2026-10-18T16:13:29.985Z",
-  "commit": "b5cf704e6",
+  "op": "2026-12-08T12:28:16.923Z",
+  "commit": "98673da66",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 7,
   "instrument": "scripts/machinedekking.js",
-  "node": "v22.22.0"
+  "node": "v24.18.0"
  },
  "bronnen": {
   "EXECUTION_MAP.json": "ede14d3aabd1a206",
   "KERNHERKOMST.json": "f78a14a2b756a50f",
-  "MUTATIECONTRACT.json": "c51e292ac8e365fa",
+  "MUTATIECONTRACT.json": "18592741fbbec46f",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
   "kernherkomstStempel": {
    "op": "2026-10-14",
@@ -214,14 +214,14 @@
   }
  },
  "gemeten": {
-  "routes": 5530,
-  "muterend": 4130,
-  "leesroutesUitRegister": 1297,
+  "routes": 5577,
+  "muterend": 4165,
+  "leesroutesUitRegister": 1309,
   "assen": 19,
   "perAs": {
    "mensAanDeDeur": {
-    "handler": 324,
-    "bestand": 324,
+    "handler": 329,
+    "bestand": 329,
     "tas": 0
    },
    "assurance": {
@@ -271,12 +271,12 @@
    },
    "envelop": {
     "handler": 14,
-    "bestand": 244,
+    "bestand": 247,
     "tas": 16
    },
    "idempotentie": {
-    "handler": 28,
-    "bestand": 292,
+    "handler": 37,
+    "bestand": 607,
     "tas": 0
    },
    "atomair": {
@@ -325,8 +325,8 @@
     "lezers": [
      "server/kern/kantoor/index.js"
     ],
-    "routesHandler": 324,
-    "routesBestand": 324,
+    "routesHandler": 329,
+    "routesBestand": 329,
     "tokens": null,
     "graad": "gemeten"
    },
@@ -468,7 +468,7 @@
      "server/kern/kantoor/geldketen/weging.js"
     ],
     "routesHandler": 14,
-    "routesBestand": 244,
+    "routesBestand": 247,
     "tokens": 4,
     "graad": "vermoed"
    },
@@ -479,8 +479,8 @@
     "moduleLezers": 0,
     "zakLezers": 0,
     "lezers": [],
-    "routesHandler": 28,
-    "routesBestand": 292,
+    "routesHandler": 37,
+    "routesBestand": 607,
     "tokens": 5,
     "graad": "vermoed"
    },
@@ -502,7 +502,7 @@
     "motor": "bewijsketen",
     "bron": "server/lib/keten.js",
     "bestaat": true,
-    "moduleLezers": 17,
+    "moduleLezers": 18,
     "zakLezers": 0,
     "lezers": [
      "server/db/verzoekspoor.js",
@@ -671,11 +671,12 @@
     }
    }
   ],
-  "mutatiesZonderEnigeAs": 2723,
+  "mutatiesZonderEnigeAs": 2617,
   "mutatiesAlleenViaTas": 107,
   "kerntas": {
-   "namenGevolgd": 852,
+   "namenGevolgd": 850,
    "toewijzingOnopgelost": [
+    "bedrijfsmaat",
     "bevoegd",
     "democratieVergeet",
     "horecaTerugbetaling",
@@ -695,10 +696,12 @@
   "hubdrempel": 40,
   "hubs": [
    "server/bedrijf/index.js",
+   "server/kern/rtfos/index.js",
    "server/lib/idemsleutels.js",
    "server/lib/mutatiecontracten.js",
    "server/opzet/aanbouw.js",
    "server/opzet/aanbouw2.js",
+   "server/opzet/kernlaag4.js",
    "server/opzet/routes-dwars.js",
    "server/routes/member.js",
    "server/routes/supplier.js",
@@ -709,19 +712,19 @@
   "assenPerMutatie": [
    {
     "assen": 0,
-    "routes": 3208
+    "routes": 3234
    },
    {
     "assen": 1,
-    "routes": 840
+    "routes": 846
    },
    {
     "assen": 2,
-    "routes": 79
+    "routes": 81
    },
    {
     "assen": 3,
-    "routes": 2
+    "routes": 3
    },
    {
     "assen": 4,
@@ -758,7 +761,7 @@
   {
    "methode": "POST",
    "pad": "/api/aanmelding/aanvraag",
-   "bestand": "server/routes/aanmeldingen.js",
+   "bestand": "server/routes/aanmeldingen/aanvraag.js",
    "onder": [
     "herhaling"
    ],
@@ -1315,6 +1318,22 @@
    "tas": [
     "atomair"
    ]
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/asset/aanvraag/betaal",
+   "bestand": "server/routes/member/persoonlijk-assets.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/asset/aanvragen",
+   "bestand": "server/routes/member/persoonlijk-assets.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
   },
   {
    "methode": "POST",
@@ -2472,7 +2491,9 @@
    "pad": "/api/bedrijf/taak/kolom",
    "bestand": "server/bedrijf/taak.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -2480,7 +2501,9 @@
    "pad": "/api/bedrijf/taak/maak",
    "bestand": "server/bedrijf/taak.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -2488,7 +2511,9 @@
    "pad": "/api/bedrijf/taak/uren",
    "bestand": "server/bedrijf/taak.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -2496,7 +2521,9 @@
    "pad": "/api/bedrijf/taak/wacht-op",
    "bestand": "server/bedrijf/taak.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -5183,6 +5210,14 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/democratie/partij/koppel",
+   "bestand": "server/routes/democratie/partij.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/democratie/partij/voorstel/aanname",
    "bestand": "server/routes/democratie/partij.js",
    "onder": [],
@@ -5927,8 +5962,12 @@
    "methode": "POST",
    "pad": "/api/flits/meld",
    "bestand": "server/routes/flits.js",
-   "onder": [],
-   "boven": [],
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -5936,7 +5975,9 @@
    "pad": "/api/flits/stem",
    "bestand": "server/routes/flits.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -10338,7 +10379,7 @@
   {
    "methode": "POST",
    "pad": "/api/lab2/bewoner/klacht",
-   "bestand": "server/routes/livinglab/bewoner.js",
+   "bestand": "server/routes/livinglab/bewonerpas.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -10354,7 +10395,7 @@
   {
    "methode": "POST",
    "pad": "/api/lab2/bewoner/paspoort",
-   "bestand": "server/routes/livinglab/bewoner.js",
+   "bestand": "server/routes/livinglab/bewonerpas.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -10362,7 +10403,7 @@
   {
    "methode": "POST",
    "pad": "/api/lab2/bewoner/paspoort-maak",
-   "bestand": "server/routes/livinglab/bewoner.js",
+   "bestand": "server/routes/livinglab/bewonerpas.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -10378,7 +10419,7 @@
   {
    "methode": "POST",
    "pad": "/api/lab2/bewoner/studie",
-   "bestand": "server/routes/livinglab/bewoner.js",
+   "bestand": "server/routes/livinglab/bewonerpas.js",
    "onder": [
     "herhaling"
    ],
@@ -11011,6 +11052,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11023,6 +11065,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11032,7 +11075,9 @@
    "pad": "/api/labfonds/financiering",
    "bestand": "server/routes/labfonds.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11043,6 +11088,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11055,6 +11101,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11067,6 +11114,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11692,7 +11740,9 @@
    "pad": "/api/login",
    "bestand": "server/routes/auth/inlog-pas.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "envelop"
+   ],
    "tas": []
   },
   {
@@ -11703,6 +11753,7 @@
     "herhaling"
    ],
    "boven": [
+    "envelop",
     "herhaling"
    ],
    "tas": []
@@ -11759,6 +11810,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11771,6 +11823,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11780,7 +11833,9 @@
    "pad": "/api/lucht/bagage/zet",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11788,7 +11843,9 @@
    "pad": "/api/lucht/charter/beslis",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11799,6 +11856,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11811,6 +11869,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11820,7 +11879,9 @@
    "pad": "/api/lucht/draai/taak",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11831,6 +11892,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11840,7 +11902,9 @@
    "pad": "/api/lucht/lounge/in",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11848,7 +11912,9 @@
    "pad": "/api/lucht/lounge/uit",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11856,7 +11922,9 @@
    "pad": "/api/lucht/security/zet",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11864,7 +11932,9 @@
    "pad": "/api/lucht/toren/klaring",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11875,6 +11945,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11884,7 +11955,9 @@
    "pad": "/api/lucht/vip/maak",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11892,7 +11965,9 @@
    "pad": "/api/lucht/vip/taak",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11900,7 +11975,9 @@
    "pad": "/api/lucht/vlucht/gate",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11911,6 +11988,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -11920,7 +11998,9 @@
    "pad": "/api/lucht/vlucht/status",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -11928,7 +12008,9 @@
    "pad": "/api/lucht/vlucht/vertraag",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -13415,7 +13497,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13425,7 +13508,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13435,7 +13519,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13445,7 +13530,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13455,7 +13541,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13464,10 +13551,12 @@
    "pad": "/api/member/magnaat/economie/beslis",
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [
+    "idempotentie",
     "herhaling"
    ],
    "boven": [
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -13478,7 +13567,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13488,7 +13578,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13498,7 +13589,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13508,7 +13600,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13521,6 +13614,7 @@
    ],
    "boven": [
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -13531,7 +13625,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13541,7 +13636,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13603,7 +13699,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13613,7 +13710,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13623,7 +13721,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13633,7 +13732,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13643,7 +13743,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13653,7 +13754,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13663,7 +13765,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13673,7 +13776,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13683,7 +13787,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13693,7 +13798,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13703,7 +13809,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13713,7 +13820,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13723,7 +13831,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -13733,7 +13842,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -15130,7 +15240,9 @@
    "pad": "/api/member/spel/antwoord",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15138,7 +15250,9 @@
    "pad": "/api/member/spel/arcade-bord",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15146,7 +15260,9 @@
    "pad": "/api/member/spel/arcade-score",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15154,7 +15270,9 @@
    "pad": "/api/member/spel/dag",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15162,7 +15280,9 @@
    "pad": "/api/member/spel/dag-klaar",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15170,7 +15290,9 @@
    "pad": "/api/member/spel/dag-start",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15178,7 +15300,9 @@
    "pad": "/api/member/spel/kijk",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15186,7 +15310,9 @@
    "pad": "/api/member/spel/nabespreking",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15194,7 +15320,9 @@
    "pad": "/api/member/spel/naspelen",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15202,7 +15330,9 @@
    "pad": "/api/member/spel/nieuw",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15210,7 +15340,9 @@
    "pad": "/api/member/spel/opgeven",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15218,7 +15350,9 @@
    "pad": "/api/member/spel/praat",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15226,7 +15360,9 @@
    "pad": "/api/member/spel/praat-stuur",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15234,7 +15370,9 @@
    "pad": "/api/member/spel/projectie-open",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15242,7 +15380,9 @@
    "pad": "/api/member/spel/projectie-sluit",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15250,7 +15390,9 @@
    "pad": "/api/member/spel/rahul",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15258,7 +15400,9 @@
    "pad": "/api/member/spel/random",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15266,7 +15410,9 @@
    "pad": "/api/member/spel/replay",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15274,7 +15420,9 @@
    "pad": "/api/member/spel/staat",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15282,7 +15430,9 @@
    "pad": "/api/member/spel/sudoku-klaar",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15293,6 +15443,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -15302,7 +15453,9 @@
    "pad": "/api/member/spel/team-antwoord",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15313,6 +15466,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -15322,7 +15476,9 @@
    "pad": "/api/member/spel/team-nodig",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15330,7 +15486,9 @@
    "pad": "/api/member/spel/team-verlaat",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15338,7 +15496,9 @@
    "pad": "/api/member/spel/toernooi-antwoord",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15346,7 +15506,9 @@
    "pad": "/api/member/spel/toernooi-nieuw",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15354,7 +15516,9 @@
    "pad": "/api/member/spel/toernooi-staat",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15362,7 +15526,9 @@
    "pad": "/api/member/spel/toewijzen",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15370,7 +15536,9 @@
    "pad": "/api/member/spel/zet",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15381,6 +15549,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -15442,15 +15611,21 @@
    "pad": "/api/member/vluchten/boek",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
    "methode": "POST",
    "pad": "/api/member/vluchten/charter",
    "bestand": "server/routes/luchthaven.js",
-   "onder": [],
-   "boven": [],
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15458,7 +15633,9 @@
    "pad": "/api/member/vluchten/incheck",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15466,7 +15643,9 @@
    "pad": "/api/member/vluchten/pass/intrek",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15474,7 +15653,9 @@
    "pad": "/api/member/vluchten/pass/roteer",
    "bestand": "server/routes/luchthaven.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15858,7 +16039,9 @@
    "pad": "/api/mob/abo/aanbod",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15866,7 +16049,9 @@
    "pad": "/api/mob/abo/koop",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15874,7 +16059,9 @@
    "pad": "/api/mob/annuleer",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15882,7 +16069,9 @@
    "pad": "/api/mob/beleid",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15890,7 +16079,9 @@
    "pad": "/api/mob/favoriet",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15898,15 +16089,21 @@
    "pad": "/api/mob/kaart/aanbod",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
    "methode": "POST",
    "pad": "/api/mob/kaart/koop",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
-   "onder": [],
-   "boven": [],
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15914,7 +16111,9 @@
    "pad": "/api/mob/kaart/toon",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15922,7 +16121,9 @@
    "pad": "/api/mob/ontvangst",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15930,7 +16131,9 @@
    "pad": "/api/mob/ontvangst/probleem",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15938,7 +16141,9 @@
    "pad": "/api/mob/pendel",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15946,7 +16151,9 @@
    "pad": "/api/mob/pendel/reserveer",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15954,7 +16161,9 @@
    "pad": "/api/mob/reis/annuleer",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15962,7 +16171,9 @@
    "pad": "/api/mob/reis/boek",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15970,7 +16181,9 @@
    "pad": "/api/mob/reis/plan",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15978,7 +16191,9 @@
    "pad": "/api/mob/volg",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -15986,7 +16201,9 @@
    "pad": "/api/mob/vraag",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -16534,6 +16751,14 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/office/asset/aanvraag/beslis",
+   "bestand": "server/routes/office/veiligheid.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/office/asset/fees",
    "bestand": "server/routes/office/veiligheid.js",
    "onder": [
@@ -16810,6 +17035,7 @@
     "tegenfeit",
     "frictie",
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -16828,7 +17054,8 @@
     "beleid",
     "tegenfeit",
     "frictie",
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -16848,6 +17075,7 @@
     "tegenfeit",
     "frictie",
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -16924,6 +17152,7 @@
     "tegenfeit",
     "frictie",
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -17010,6 +17239,7 @@
     "tegenfeit",
     "frictie",
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -17022,7 +17252,8 @@
     "mensAanDeDeur"
    ],
    "boven": [
-    "mensAanDeDeur"
+    "mensAanDeDeur",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -17040,6 +17271,7 @@
     "tegenfeit",
     "frictie",
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -17058,6 +17290,7 @@
     "tegenfeit",
     "frictie",
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -17076,7 +17309,8 @@
     "beleid",
     "tegenfeit",
     "frictie",
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -17094,6 +17328,7 @@
     "tegenfeit",
     "frictie",
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -17136,6 +17371,7 @@
     "tegenfeit",
     "frictie",
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -17178,6 +17414,7 @@
    ],
    "boven": [
     "mensAanDeDeur",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -17188,10 +17425,12 @@
    "bestand": "server/routes/kantoren/bank-rekeningen.js",
    "onder": [
     "mensAanDeDeur",
+    "idempotentie",
     "herhaling"
    ],
    "boven": [
     "mensAanDeDeur",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -17206,6 +17445,7 @@
    ],
    "boven": [
     "mensAanDeDeur",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -17218,7 +17458,8 @@
     "mensAanDeDeur"
    ],
    "boven": [
-    "mensAanDeDeur"
+    "mensAanDeDeur",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -17227,7 +17468,9 @@
    "pad": "/api/office/bank/salaris/voorstel",
    "bestand": "server/routes/kantoren/bank-rekeningen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -17307,6 +17550,30 @@
    "methode": "POST",
    "pad": "/api/office/beslisgeheugen/leg",
    "bestand": "server/routes/bedrijfsmaat.js",
+   "onder": [
+    "mensAanDeDeur"
+   ],
+   "boven": [
+    "mensAanDeDeur"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/office/betalingen/controle/afrond",
+   "bestand": "server/routes/kantoren/betaalproviders.js",
+   "onder": [
+    "mensAanDeDeur"
+   ],
+   "boven": [
+    "mensAanDeDeur"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/office/betalingen/terug/afhandel",
+   "bestand": "server/routes/kantoren/betaalproviders.js",
    "onder": [
     "mensAanDeDeur"
    ],
@@ -17690,6 +17957,14 @@
   {
    "methode": "POST",
    "pad": "/api/office/democratie/kwestie/heropen",
+   "bestand": "server/routes/democratie/kantoor.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/office/democratie/partij/ontkoppel",
    "bestand": "server/routes/democratie/kantoor.js",
    "onder": [],
    "boven": [],
@@ -18689,7 +18964,8 @@
    ],
    "boven": [
     "mensAanDeDeur",
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -18702,7 +18978,8 @@
    ],
    "boven": [
     "mensAanDeDeur",
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -18715,7 +18992,8 @@
    ],
    "boven": [
     "mensAanDeDeur",
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -18728,7 +19006,8 @@
    ],
    "boven": [
     "mensAanDeDeur",
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -18741,7 +19020,8 @@
    ],
    "boven": [
     "mensAanDeDeur",
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -18754,7 +19034,8 @@
    ],
    "boven": [
     "mensAanDeDeur",
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -18769,6 +19050,7 @@
    "boven": [
     "mensAanDeDeur",
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -18910,7 +19192,9 @@
    "pad": "/api/office/mob/overeenkomst",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -19665,6 +19949,30 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/office/reisbureau/keten/afronden",
+   "bestand": "server/routes/kantoren/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/office/reisbureau/keten/nazorg/antwoord",
+   "bestand": "server/routes/kantoren/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/office/reisbureau/keten/offerte",
+   "bestand": "server/routes/kantoren/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/office/reisbureau/klaarzetten",
    "bestand": "server/routes/kantoren/reisbureau.js",
    "onder": [],
@@ -20271,6 +20579,30 @@
    "boven": [
     "mensAanDeDeur",
     "voornemen"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/office/service/rahul/advies",
+   "bestand": "server/routes/service-kantoor-ai.js",
+   "onder": [
+    "mensAanDeDeur"
+   ],
+   "boven": [
+    "mensAanDeDeur"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/office/service/rahul/concept",
+   "bestand": "server/routes/service-kantoor-ai.js",
+   "onder": [
+    "mensAanDeDeur"
+   ],
+   "boven": [
+    "mensAanDeDeur"
    ],
    "tas": []
   },
@@ -21388,7 +21720,9 @@
    "pad": "/api/onderneming/aanvraag",
    "bestand": "server/routes/member/onderneming.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21399,6 +21733,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -21411,6 +21746,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -21499,6 +21835,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -21523,6 +21860,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -21532,7 +21870,9 @@
    "pad": "/api/onderneming/ingeschreven",
    "bestand": "server/routes/member/onderneming.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21588,7 +21928,9 @@
    "pad": "/api/onderneming/koppel",
    "bestand": "server/routes/member/onderneming.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21599,6 +21941,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -21608,9 +21951,11 @@
    "pad": "/api/onderneming/nieuw",
    "bestand": "server/routes/member/onderneming.js",
    "onder": [
+    "idempotentie",
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -21631,6 +21976,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -21640,7 +21986,9 @@
    "pad": "/api/onderneming/oprichting/zet",
    "bestand": "server/routes/member/onderneming.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21668,7 +22016,9 @@
    "pad": "/api/onderneming/rechtsvorm",
    "bestand": "server/routes/member/onderneming.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21817,6 +22167,14 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/ontmoeten/noodtekst",
+   "bestand": "server/routes/member/voertuigen/ontmoeten.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/ontmoeten/signaal",
    "bestand": "server/routes/member/voertuigen/ontmoeten.js",
    "onder": [],
@@ -21908,7 +22266,9 @@
    "pad": "/api/ov/code/intrek",
    "bestand": "server/routes/ov.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21916,7 +22276,9 @@
    "pad": "/api/ov/hier",
    "bestand": "server/routes/ov.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21924,7 +22286,9 @@
    "pad": "/api/ov/operatie/annuleer",
    "bestand": "server/routes/ov.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21932,7 +22296,9 @@
    "pad": "/api/ov/operatie/bevestig",
    "bestand": "server/routes/ov.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21940,7 +22306,9 @@
    "pad": "/api/ov/operatie/concept",
    "bestand": "server/routes/ov.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21948,7 +22316,9 @@
    "pad": "/api/ov/operatie/segment",
    "bestand": "server/routes/ov.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -21959,6 +22329,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -21968,7 +22339,9 @@
    "pad": "/api/ov/uit",
    "bestand": "server/routes/ov.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23031,6 +23404,14 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/personalos/complete",
+   "bestand": "server/routes/personalos.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/pin/check",
    "bestand": "server/routes/algpin.js",
    "onder": [],
@@ -23235,7 +23616,7 @@
   {
    "methode": "POST",
    "pad": "/api/projectie/kijk",
-   "bestand": "server/routes/spellen.js",
+   "bestand": "server/routes/spellen/projectie.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -23243,7 +23624,7 @@
   {
    "methode": "POST",
    "pad": "/api/projectie/koppel",
-   "bestand": "server/routes/spellen.js",
+   "bestand": "server/routes/spellen/projectie.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -23594,6 +23975,38 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/reisbureau/keten/akkoord",
+   "bestand": "server/routes/member/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/reisbureau/keten/betaal",
+   "bestand": "server/routes/member/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/reisbureau/keten/nazorg",
+   "bestand": "server/routes/member/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/reisbureau/keten/start",
+   "bestand": "server/routes/member/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/reisbureau/thuis",
    "bestand": "server/routes/member/winkel.js",
    "onder": [],
@@ -23657,7 +24070,9 @@
    "pad": "/api/residentie/bel",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23668,6 +24083,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -23680,6 +24096,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -23689,15 +24106,21 @@
    "pad": "/api/residentie/meubel/weg",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
    "methode": "POST",
    "pad": "/api/residentie/meubel/zet",
    "bestand": "server/routes/member/residentie.js",
-   "onder": [],
-   "boven": [],
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23705,7 +24128,9 @@
    "pad": "/api/residentie/paar/antwoord",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23713,7 +24138,9 @@
    "pad": "/api/residentie/paar/los",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23721,7 +24148,9 @@
    "pad": "/api/residentie/paar/vraag",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23732,6 +24161,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -23741,7 +24171,9 @@
    "pad": "/api/residentie/spel/antwoord",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23749,7 +24181,9 @@
    "pad": "/api/residentie/spel/daag",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23757,7 +24191,9 @@
    "pad": "/api/residentie/spel/stop",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23765,7 +24201,9 @@
    "pad": "/api/residentie/spel/zet",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23773,7 +24211,9 @@
    "pad": "/api/residentie/stap",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23784,6 +24224,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -23793,7 +24234,9 @@
    "pad": "/api/residentie/vraag",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -23801,7 +24244,9 @@
    "pad": "/api/residentie/zeg",
    "bestand": "server/routes/member/residentie.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -24484,6 +24929,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -24496,6 +24942,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -24505,7 +24952,9 @@
    "pad": "/api/rtf/labfonds/financiering",
    "bestand": "server/routes/labfonds.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -24516,6 +24965,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -24528,6 +24978,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -24540,6 +24991,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -24552,6 +25004,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -24564,6 +25017,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25673,7 +26127,9 @@
    "pad": "/api/rtf/spel/antwoord",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25681,7 +26137,9 @@
    "pad": "/api/rtf/spel/arcade-bord",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25689,7 +26147,9 @@
    "pad": "/api/rtf/spel/arcade-score",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25697,7 +26157,9 @@
    "pad": "/api/rtf/spel/dag",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25705,7 +26167,9 @@
    "pad": "/api/rtf/spel/dag-klaar",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25713,7 +26177,9 @@
    "pad": "/api/rtf/spel/dag-start",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25721,7 +26187,9 @@
    "pad": "/api/rtf/spel/kijk",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25732,6 +26200,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25744,6 +26213,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25753,7 +26223,9 @@
    "pad": "/api/rtf/spel/nabespreking",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25761,7 +26233,9 @@
    "pad": "/api/rtf/spel/naspelen",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25769,7 +26243,9 @@
    "pad": "/api/rtf/spel/nieuw",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25780,6 +26256,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25789,7 +26266,9 @@
    "pad": "/api/rtf/spel/opgeven",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25797,7 +26276,9 @@
    "pad": "/api/rtf/spel/praat",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25805,7 +26286,9 @@
    "pad": "/api/rtf/spel/praat-stuur",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25816,6 +26299,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25825,7 +26309,9 @@
    "pad": "/api/rtf/spel/projectie-open",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25833,7 +26319,9 @@
    "pad": "/api/rtf/spel/projectie-sluit",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25841,7 +26329,9 @@
    "pad": "/api/rtf/spel/rahul",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25849,7 +26339,9 @@
    "pad": "/api/rtf/spel/random",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25857,7 +26349,9 @@
    "pad": "/api/rtf/spel/replay",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25868,6 +26362,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25880,6 +26375,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25889,7 +26385,9 @@
    "pad": "/api/rtf/spel/staat",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25900,6 +26398,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25909,7 +26408,9 @@
    "pad": "/api/rtf/spel/sudoku-klaar",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25920,6 +26421,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25929,7 +26431,9 @@
    "pad": "/api/rtf/spel/team-antwoord",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25940,6 +26444,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25952,6 +26457,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25961,7 +26467,9 @@
    "pad": "/api/rtf/spel/team-nodig",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25969,7 +26477,9 @@
    "pad": "/api/rtf/spel/team-verlaat",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25977,7 +26487,9 @@
    "pad": "/api/rtf/spel/toernooi-antwoord",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -25988,6 +26500,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -25997,7 +26510,9 @@
    "pad": "/api/rtf/spel/toernooi-nieuw",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -26005,7 +26520,9 @@
    "pad": "/api/rtf/spel/toernooi-staat",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -26013,7 +26530,9 @@
    "pad": "/api/rtf/spel/toewijzen",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -26024,6 +26543,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -26036,6 +26556,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -26045,7 +26566,9 @@
    "pad": "/api/rtf/spel/zet",
    "bestand": "server/routes/spellen.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -26056,6 +26579,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -26068,6 +26592,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -26252,6 +26777,14 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/rtfkantoor/club/code/roteren",
+   "bestand": "server/routes/rtfkantoor/codedeuren.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/rtfkantoor/club/maak",
    "bestand": "server/routes/rtfkantoor/index.js",
    "onder": [],
@@ -26334,6 +26867,14 @@
    "methode": "POST",
    "pad": "/api/rtfkantoor/stadsraad/besluit-start",
    "bestand": "server/routes/rtfkantoor/index.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/rtfkantoor/stadsraad/partner-code/roteren",
+   "bestand": "server/routes/rtfkantoor/codedeuren.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -26796,6 +27337,14 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/rtfos/gemeente/code/roteren",
+   "bestand": "server/routes/rtfos/portalen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/rtfos/gemeente/maak",
    "bestand": "server/routes/rtfos/uitvoering.js",
    "onder": [],
@@ -27082,6 +27631,14 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/rtfos/ondernemer/code/roteren",
+   "bestand": "server/routes/rtfos/portalen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/rtfos/ondernemer/koppel",
    "bestand": "server/routes/rtfos/uitvoering.js",
    "onder": [],
@@ -27106,8 +27663,48 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/rtfos/opvang/aanvraag",
+   "bestand": "server/routes/rtfos/opvang.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/rtfos/opvang/vervolgplan",
+   "bestand": "server/routes/rtfos/opvang.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/rtfos/opvang/voorziening/maak",
+   "bestand": "server/routes/rtfos/opvang.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/rtfos/opvang/voorzieningen",
+   "bestand": "server/routes/rtfos/opvang.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/rtfos/partner/beoordeel",
    "bestand": "server/routes/rtfos/index.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/rtfos/partner/code/roteren",
+   "bestand": "server/routes/rtfos/portalen.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -27212,6 +27809,38 @@
    "methode": "POST",
    "pad": "/api/rtfos/portaal/partner/genootschap/erken",
    "bestand": "server/routes/rtfos/portalen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/rtfos/portaal/partner/opvang",
+   "bestand": "server/routes/rtfos/opvang.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/rtfos/portaal/partner/opvang/aankomst",
+   "bestand": "server/routes/rtfos/opvang.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/rtfos/portaal/partner/opvang/besluit",
+   "bestand": "server/routes/rtfos/opvang.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/rtfos/portaal/partner/opvang/capaciteit",
+   "bestand": "server/routes/rtfos/opvang.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -29059,8 +29688,12 @@
    "methode": "POST",
    "pad": "/api/stad/melding",
    "bestand": "server/routes/stad.js",
-   "onder": [],
-   "boven": [],
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -29068,7 +29701,9 @@
    "pad": "/api/stad/raadpleging/reageer",
    "bestand": "server/routes/stad.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -29150,7 +29785,9 @@
    "pad": "/api/staff/flits/meld",
    "bestand": "server/routes/flits.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -29158,7 +29795,9 @@
    "pad": "/api/staff/flits/rond",
    "bestand": "server/routes/flits.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -29253,6 +29892,7 @@
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -29265,6 +29905,7 @@
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -29277,6 +29918,7 @@
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -29289,6 +29931,7 @@
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -29301,6 +29944,7 @@
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -29313,6 +29957,7 @@
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -29322,7 +29967,9 @@
    "pad": "/api/staff/mob/mijn",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -29330,7 +29977,9 @@
    "pad": "/api/staff/mob/positie",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -29338,7 +29987,9 @@
    "pad": "/api/staff/mob/status",
    "bestand": "server/routes/mobiliteit.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -29405,6 +30056,7 @@
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -29417,6 +30069,7 @@
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -29426,9 +30079,11 @@
    "pad": "/api/staff/ov/lijn/zet",
    "bestand": "server/routes/ov.js",
    "onder": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -29441,6 +30096,7 @@
     "aiVindbaar"
    ],
    "boven": [
+    "idempotentie",
     "aiVindbaar"
    ],
    "tas": []
@@ -33075,7 +33731,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -33085,7 +33742,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -33098,6 +33756,7 @@
    ],
    "boven": [
     "envelop",
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -33108,7 +33767,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -33120,7 +33780,8 @@
     "envelop"
    ],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -33130,7 +33791,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -33140,7 +33802,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -33150,7 +33813,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -33160,7 +33824,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -33170,7 +33835,8 @@
    "bestand": "server/routes/magnaatwereld.js",
    "onder": [],
    "boven": [
-    "envelop"
+    "envelop",
+    "idempotentie"
    ],
    "tas": []
   },
@@ -33483,7 +34149,9 @@
    "pad": "/api/supplier/mob/cdt",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -33491,7 +34159,9 @@
    "pad": "/api/supplier/mob/cdt/dienstverlener",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -33499,7 +34169,9 @@
    "pad": "/api/supplier/mob/cdt/export",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -33507,7 +34179,9 @@
    "pad": "/api/supplier/mob/cdt/overdracht",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -33515,7 +34189,9 @@
    "pad": "/api/supplier/mob/cdt/regime",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -33531,7 +34207,9 @@
    "pad": "/api/supplier/mob/kaart/teruggave",
    "bestand": "server/routes/mobiliteit/vervoerbewijs.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -34422,6 +35100,38 @@
    "methode": "POST",
    "pad": "/api/supplier/refund",
    "bestand": "server/routes/supplier/orders/afhandeling.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/supplier/reisbureau/keten/afronden",
+   "bestand": "server/routes/supplier/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/supplier/reisbureau/keten/nazorg/antwoord",
+   "bestand": "server/routes/supplier/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/supplier/reisbureau/keten/offerte",
+   "bestand": "server/routes/supplier/reisketen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/supplier/reisbureau/opdracht/besluit",
+   "bestand": "server/routes/supplier/reisketen.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -35500,21 +36210,17 @@
   {
    "methode": "POST",
    "pad": "/api/supplier/tafelticket",
-   "bestand": "server/routes/supplier/kassa/afrekenen.js",
+   "bestand": "server/routes/supplier/kassa/tafelticket-afrekenen.js",
    "onder": [],
-   "boven": [
-    "idempotentie"
-   ],
+   "boven": [],
    "tas": []
   },
   {
    "methode": "POST",
    "pad": "/api/supplier/tafelticket/afrekenen",
-   "bestand": "server/routes/supplier/kassa/afrekenen.js",
+   "bestand": "server/routes/supplier/kassa/tafelticket-afrekenen.js",
    "onder": [],
-   "boven": [
-    "idempotentie"
-   ],
+   "boven": [],
    "tas": []
   },
   {

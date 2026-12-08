@@ -150,7 +150,9 @@ module.exports = (kern) => {
   app.post('/api/salon/ai/bijschrift', auth, async (req, res) => {
     if (geenGast(req, res)) return;
     try {
-      const r = await salon.ai.bijschrift(req.body.steekwoorden, req.body.plaats);
+      const r = Object.hasOwn(req.body, 'beeldgegevens')
+        ? require('../../kern/media-invoer').beschrijfBeeld(req.body.beeldgegevens)
+        : await salon.ai.bijschrift(req.body.steekwoorden, req.body.plaats);
       res.status(r.ok ? 200 : (r.status || 400)).json(r);
     } catch (e) { fout(res, e); }
   });

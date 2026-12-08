@@ -368,7 +368,10 @@
         : 'alleen lezen · van ' + r.body.door;
       $('#deelBtn').style.display = r.body.eigenaar ? '' : 'none';
       // Rahul leest tekst en dia's; op een formulier of schets heeft hij niets te zoeken
-      $('#aiBtn').style.display = magBewerken && r.body.soort !== 'formulier' && r.body.soort !== 'schets' && r.body.soort !== 'bord' ? '' : 'none';
+      stopRegelSpraak();
+      $('#aiScrim').classList.remove('open');
+      $('#aiBtn').style.display = r.body.soort === 'tekst' || (magBewerken && ['blad', 'presentatie'].includes(r.body.soort)) ? '' : 'none';
+      $('#regelHulpBtn').hidden = !['tekst', 'blad'].includes(r.body.soort) || (r.body.soort === 'blad' && !magBewerken);
       $('#presBtn').classList.toggle('h-weg', r.body.soort !== 'presentatie');
       $('#formBalk').classList.toggle('h-weg', r.body.soort !== 'blad');
       $('#tekstTools').classList.add('h-weg'); $('#bladTools').classList.add('h-weg');
@@ -415,6 +418,7 @@
     }, 5000);
   }
   function sluitEditor() {
+    stopRegelSpraak();
     clearInterval(leesT); stopSamen(); $('#editor').classList.remove('aan');
     open = null; vuil = false; $('#voetbalk').textContent = ''; tekenTabs();
     // Show only the refreshed rows; a pending reply must not erase an open gesture.
@@ -502,7 +506,9 @@
   });
 
   /* ---------- autosave ---------- */
+  var bewaarLopend = null, wijziging = 0;
   function markeer() {
+    wijziging++;
     vuil = true; $('#staat').textContent = 'Opslaan…';
     meldTypen();
     clearTimeout(bewaarT); bewaarT = setTimeout(bewaarNu, 900);
@@ -516,16 +522,21 @@
       : { tekst: $('#tekst').innerHTML.slice(0, 500000) };
   }
   function bewaarNu() {
+    if (bewaarLopend) return bewaarLopend.then(function (veilig) {
+      return veilig === false ? false : bewaarNu();
+    });
     if (!open || !magBewerken || !vuil) return Promise.resolve(true);
     // Het document vastpakken vóór de rondreis: wie tijdens het bewaren
     // teruggaat naar de lijst (open wordt dan null) of een ander document
     // opent, mag niet door het late antwoord worden ingehaald.
-    var doc = open, inhoud = inhoudNu();
-    return api('bewaar', { id: doc.id, titel: $('#titel').value, inhoud: inhoud,
+    clearTimeout(bewaarT);
+    var doc = open, inhoud = JSON.parse(JSON.stringify(inhoudNu())), titel = $('#titel').value, generatie = wijziging;
+    bewaarLopend = api('bewaar', { id: doc.id, titel: titel, inhoud: inhoud,
       verwachtGewijzigd: doc.gewijzigd }).then(function (r) {
       if (r.status === 409 && r.body.code === 'VERSIECONFLICT') {
+        if (open !== doc) return false;
         conflict = { id: doc.id, soort: doc.soort, titel: $('#titel').value,
-          inhoud: JSON.parse(JSON.stringify(inhoud)), laatstDoor: r.body.laatstDoor };
+          inhoud: JSON.parse(JSON.stringify(inhoudNu())), laatstDoor: r.body.laatstDoor };
         $('#staat').textContent = 'Nieuwere versie gevonden';
         $('#conflictUitleg').textContent = 'Uw wijzigingen zijn niet overschreven. ' +
           (r.body.laatstDoor ? r.body.laatstDoor + ' bewerkte intussen de nieuwste versie. ' : '') +
@@ -533,18 +544,22 @@
         $('#conflictScrim').classList.add('open');
         return false;
       }
-      if (r.body.error) { $('#staat').textContent = ''; zeg(r.body.error); return false; }
+      if (r.status !== 200 || r.body.error) { if (open === doc) { $('#staat').textContent = ''; zeg(r.body.error || 'Bewaren is niet bevestigd. Probeer het opnieuw.'); } return false; }
       doc.gewijzigd = r.body.gewijzigd; doc.inhoud = inhoud;
       if (doc.werkstroom) doc.werkstroom.fase = r.body.fase || 'concept';
       if (open === doc) {
-        vuil = false;
-        open.titel = $('#titel').value;
+        vuil = wijziging !== generatie;
+        open.titel = titel;
         zetTab(open); tekenFase();
         meldAanwezig('bewerkt');
-        $('#staat').textContent = 'Bewaard ' + new Date().toLocaleTimeString('nl-NL').slice(0, 5);
+        $('#staat').textContent = vuil ? 'Nieuwe wijzigingen opslaan…' : 'Bewaard ' + new Date().toLocaleTimeString('nl-NL').slice(0, 5);
       }
       return true;
-    });
+    }).catch(function () {
+      if (open === doc) { $('#staat').textContent = 'Niet bewaard'; zeg('Bewaren lukte niet. Uw wijzigingen staan nog in de editor; probeer het opnieuw.'); }
+      return false;
+    }).finally(function () { bewaarLopend = null; });
+    return bewaarLopend.then(function (veilig) { return veilig !== false && open === doc && vuil ? bewaarNu() : veilig; });
   }
   $('#titel').addEventListener('input', markeer);
   setInterval(function () { if (vuil) bewaarNu(); }, 8000);
@@ -895,28 +910,130 @@
     });
   });
 
+  /* Modelvrije briefopbouw en klassiek voorlezen delen de Office-rechten en
+     opslag. Geluid is tijdelijk; nooit browser-speech of een fallbackmodel. */
+  var regelUrl = null, regelStart = null, regelVersie = null, hulpGeneratie = 0;
+  function stopRegelSpraak() {
+    hulpGeneratie++;
+    $('#regelAudio').pause(); $('#regelAudio').removeAttribute('src'); $('#regelAudio').load();
+    if (regelUrl) URL.revokeObjectURL(regelUrl);
+    regelUrl = null; regelStart = null; regelVersie = null;
+    $('#regelTranscript').textContent = '';
+    $('#regelSpraak').hidden = true; $('#regelVolgende').hidden = true;
+  }
+  function hulpKeuze() {
+    stopRegelSpraak();
+    var opdracht = $('#aiOpdracht').value;
+    $('#briefVelden').hidden = opdracht !== 'brief';
+    $('#formuleVelden').hidden = opdracht !== 'formule';
+    $('#aiVraag').hidden = ['brief', 'formule', 'voorlezen', 'vaste-vertaling'].includes(opdracht);
+    $('#aiUit').value = ''; $('#aiHerkomst').textContent = opdracht === 'vaste-vertaling'
+      ? 'Alleen volledige boodschappen uit het vaste woordenboek, bijvoorbeeld Hallo! en Bedankt!, elk op een eigen regel. Onbekende tekst wordt niet vertaald. Geen AI, ook niet als AI aan staat.' : '';
+    $('#aiToepas').classList.add('h-weg');
+    $('#aiVraagBtn').textContent = opdracht === 'voorlezen' ? 'Maak voorleesgeluid' : 'Maak voorstel';
+  }
+  function hulpVraag() {
+    if ($('#aiOpdracht').value === 'formule') {
+      var bewerking = $('#formuleBewerking').value;
+      if (bewerking === 'afronden') return { bewerking: bewerking, cel: $('#formuleCel').value, decimalen: Number($('#formuleDecimalen').value) };
+      if (bewerking === 'als') return { bewerking: bewerking, cel: $('#formuleCel').value,
+        operator: $('#formuleOperator').value, drempel: $('#formuleDrempel').value, ja: $('#formuleJa').value, nee: $('#formuleNee').value };
+      return { bewerking: bewerking, van: $('#formuleVan').value, tot: $('#formuleTot').value };
+    }
+    if ($('#aiOpdracht').value !== 'brief') return $('#aiVraag').value;
+    return { ontvanger: $('#briefOntvanger').value, onderwerp: $('#briefOnderwerp').value,
+      feiten: $('#briefFeiten').value, vervolg: $('#briefVervolg').value, afzender: $('#briefAfzender').value };
+  }
+  async function leesRegelDeel(start) {
+    if (!open) return;
+    var did = open.id, generatie = ++hulpGeneratie;
+    $('#regelAudio').pause(); $('#regelVolgende').hidden = true;
+    $('#aiHerkomst').textContent = 'Klassiek voorleesgeluid maken…';
+    try {
+      if (vuil && await bewaarNu() === false) return;
+      var r = await api('ai', { id: did, opdracht: 'voorlezen', vraag: { start: start } });
+      if (!open || open.id !== did || generatie !== hulpGeneratie) return;
+      if (r.body.error) { stopRegelSpraak(); $('#aiHerkomst').textContent = r.body.error; return; }
+      if (start && regelVersie !== r.body.gewijzigd) {
+        stopRegelSpraak(); $('#aiHerkomst').textContent = 'Het document is gewijzigd. Start opnieuw vanaf het begin.'; return;
+      }
+      if (regelUrl) URL.revokeObjectURL(regelUrl);
+      regelUrl = URL.createObjectURL(new Blob([bytesVan(r.body.audio)], { type: r.body.mime }));
+      $('#regelAudio').src = regelUrl; $('#regelSpraak').hidden = false;
+      $('#regelTranscript').textContent = r.body.transcript;
+      regelStart = r.body.volgende; regelVersie = r.body.gewijzigd;
+      $('#regelVolgende').hidden = regelStart === null;
+      $('#aiHerkomst').textContent = 'Zonder AI · ' + r.body.label + ' · tekstpositie ' + (start + 1) +
+        ' tot ' + (regelStart === null ? r.body.totaal : regelStart) + ' van ' + r.body.totaal + '.';
+    } catch (e) {
+      if (generatie === hulpGeneratie) { stopRegelSpraak(); $('#aiHerkomst').textContent = 'Voorlezen niet gelukt. Probeer opnieuw.'; }
+    }
+  }
+  $('#aiOpdracht').addEventListener('change', hulpKeuze);
+  $('#formuleBewerking').addEventListener('change', function () {
+    var soort = this.value, enkel = ['afronden', 'als'].includes(soort);
+    $('#formuleBereik').hidden = enkel; $('#formuleEnkel').hidden = !enkel;
+    $('#formuleAfronden').hidden = soort !== 'afronden'; $('#formuleAls').hidden = soort !== 'als';
+  });
+  $('#formuleVelden').addEventListener('input', function () {
+    hulpGeneratie++; $('#aiUit').value = ''; $('#aiHerkomst').textContent = ''; $('#aiToepas').classList.add('h-weg');
+  });
+  $('#regelVolgende').addEventListener('click', function () { if (regelStart !== null) leesRegelDeel(regelStart); });
+  window.addEventListener('pagehide', stopRegelSpraak);
+
   /* ---------- Rahul leest mee ---------- */
-  $('#aiBtn').addEventListener('click', function () {
+  var hulpIngang = null;
+  function openHulp(modelvrij) {
     if (!open) return;
     $('#aiUit').value = ''; $('#aiToepas').classList.add('h-weg');
     // in een rekenblad is de formule de enige zinnige opdracht
-    $('#aiOpdracht').value = open.soort === 'blad' ? 'formule' : 'samenvatten';
+    Array.prototype.forEach.call($('#aiOpdracht').options, function (o) {
+      o.disabled = !magBewerken ? o.value !== 'voorlezen' : open.soort === 'blad' ? o.value !== 'formule' :
+        (['brief', 'voorlezen', 'vaste-vertaling'].includes(o.value) && open.soort !== 'tekst') ||
+        (modelvrij && ['herschrijven', 'engels', 'doorschrijven'].includes(o.value));
+    });
+    $('#aiOpdracht').value = !magBewerken ? 'voorlezen' : open.soort === 'blad' ? 'formule' : 'samenvatten';
+    hulpKeuze();
     $('#aiScrim').classList.add('open');
+    $('#officeMeer').open = false;
+    hulpIngang = modelvrij ? '#regelHulpBtn' : '#aiBtn';
+    $('#aiOpdracht').focus();
+  }
+  $('#aiBtn').addEventListener('click', function () { openHulp(false); });
+  $('#regelHulpBtn').addEventListener('click', function () { openHulp(true); });
+  function sluitHulp() {
+    stopRegelSpraak(); $('#aiScrim').classList.remove('open');
+    if (hulpIngang) { $('#officeMeer').open = true; $(hulpIngang).focus(); }
+  }
+  $('#aiDicht').addEventListener('click', sluitHulp);
+  $('#aiScrim').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); sluitHulp(); }
   });
-  $('#aiDicht').addEventListener('click', function () { $('#aiScrim').classList.remove('open'); });
   $('#aiVraagBtn').addEventListener('click', function () {
+    if (!open) return;
+    if ($('#aiOpdracht').value === 'formule') {
+      var velden = Array.from($('#formuleVelden').querySelectorAll('input')).filter(function (e) { return !e.closest('[hidden]'); });
+      if (velden.some(function (e) { return !e.reportValidity(); })) return;
+    }
+    if ($('#aiOpdracht').value === 'voorlezen') return leesRegelDeel(0);
+    var did = open.id, opdracht = $('#aiOpdracht').value, vraag = hulpVraag(), generatie = ++hulpGeneratie;
+    $('#aiToepas').classList.add('h-weg');
     Promise.resolve(vuil ? bewaarNu() : true).then(function (veilig) {
       if (veilig === false) return null;
       $('#aiUit').value = 'Rahul leest…';
-      return api('ai', { id: open.id, opdracht: $('#aiOpdracht').value, vraag: $('#aiVraag').value });
+      return api('ai', { id: did, opdracht: opdracht, vraag: vraag });
     }).then(function (r) {
-      if (!r) return;
+      if (!r || !open || open.id !== did || generatie !== hulpGeneratie) return;
       if (r.body.error) { $('#aiUit').value = ''; return zeg(r.body.error); }
       $('#aiUit').value = r.body.voorstel;
+      $('#aiHerkomst').textContent = r.body.onderbouwing ? r.body.onderbouwing.toelichting :
+        r.body.handmatig ? 'Handmatige werkkaart; geen automatisch geschreven resultaat.' :
+        r.body.stand === 'lokaal' ? 'Lokale regels; geen model gebruikt.' : 'Modelvoorstel; controleer de inhoud.';
       $('#aiToepas').classList.remove('h-weg');
-    });
+    }).catch(function () { if (generatie === hulpGeneratie) { $('#aiUit').value = ''; zeg('Voorstel niet opgehaald. Probeer opnieuw.'); } });
   });
   $('#aiToepas').addEventListener('click', function () {
+    if (!open || !magBewerken || $('#aiToepas').classList.contains('h-weg')) return;
     var stuk = $('#aiUit').value;
     if (open.soort === 'presentatie') pres.erbij({ indeling: 'punten', titel: 'Voorstel van Rahul', tekst: stuk });
     else if (open.soort === 'blad') blad.zetFormule(stuk.trim().split('\n')[0]);

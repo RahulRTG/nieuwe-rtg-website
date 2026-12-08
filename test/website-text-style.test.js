@@ -61,7 +61,7 @@ test('publieke bediening benoemt de handeling; een pictogram vervangt de naam ni
 
 test('dezelfde gewone schrijfstijl geldt voor alle 114 vertaaltalen', () => {
   assert.equal(TALEN.length, 114);
-  for (const file of ['server/translate.js', 'server/translate/batch-model.js']) {
+  for (const file of ['server/translate/bericht-model.js', 'server/translate/batch-model.js']) {
     const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
     assert.match(source, /plain, natural language/);
     assert.match(source, /do not add em dashes, decorative arrows, bullets, emoji or smart quotation marks/i);

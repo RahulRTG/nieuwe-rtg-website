@@ -10,9 +10,10 @@
    Geeft de tekst van het model, of null als er geen model is of het faalt --
    dan valt het gesprek terug op zijn eigen regels. */
 'use strict';
+const { isAiVrij } = require('../../lib/ai-vrij');
 
 module.exports = ({ anthropic, sparHouding, topFocus }) => async function modelAntwoord({ key, codenaam, q, p, stand, seintjes, sch }) {
-  if (!anthropic) return null;
+  if (isAiVrij() || !anthropic) return null;
   try {
     const ctx = 'Lid: ' + codenaam + '. ' +
       (p.weetjes.length ? 'Weetjes die het lid zelf deelde: ' + p.weetjes.map(w => w.tekst).join('; ') + '. ' : '') +

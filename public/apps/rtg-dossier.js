@@ -69,6 +69,7 @@
       '<div class="mag-acties"><button class="mag-knop prim" id="dosMap">Neem het dossier mee</button>' +
       '<button class="mag-knop sec" id="dosRahul">Vraag het Rahul</button></div>' +
       '<p class="mag-telling" id="dosRahulTekst" hidden></p>' +
+      '<p class="paginanr" id="dosRahulBron" hidden></p>' +
       '<p class="paginanr">' + esc(d.bron) + '</p>';
 
     document.getElementById('dosMap').addEventListener('click', function () {
@@ -84,11 +85,16 @@
     document.getElementById('dosRahul').addEventListener('click', function () {
       var knop = document.getElementById('dosRahul');
       var tekst = document.getElementById('dosRahulTekst');
+      var bron = document.getElementById('dosRahulBron');
       knop.disabled = true;
       knop.textContent = 'Rahul leest mee…';
       api('/api/member/huis/rahul').then(function (r) {
         tekst.textContent = (r && r.tekst) || d.tekst;
         tekst.hidden = false;
+        bron.textContent = r && r.ai === false
+          ? 'Dossierstand uit vaste telling · geen model gebruikt.'
+          : 'Samenvatting door een model op basis van de dossierstand.';
+        bron.hidden = false;
         knop.remove();
       }).catch(function () {
         knop.disabled = false;

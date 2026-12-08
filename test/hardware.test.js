@@ -45,6 +45,7 @@ test('2. een concept maken; de AI tekent het uit met chip, palet en verhaal', as
   assert.equal(mk.body.ontwerp.discipline, 'apparaat');
   const con = await api('/api/office/hardware/concept', { id: oid }, office);
   assert.equal(con.status, 200);
+  assert.deepEqual({ ai: con.body.ai, modus: con.body.modus, bron: con.body.bron }, { ai: false, modus: 'regels', bron: 'bureau-sjabloon' }, 'zonder model is de herkomst expliciet');
   const c = con.body.ontwerp.concept;
   assert.ok(c && c.behuizing && c.chip, 'behuizing en chip');
   assert.ok(Array.isArray(c.kleuren) && c.kleuren.length >= 2, 'een palet van tinten');
@@ -58,6 +59,7 @@ test('3. de stuklijst: onderdelen met spec, verbruik, afmetingen en controle', a
   await api('/api/office/hardware/concept', { id: oid }, office);
   const sp = await api('/api/office/hardware/stuklijst', { id: oid }, office);
   assert.equal(sp.status, 200);
+  assert.deepEqual({ ai: sp.body.ai, modus: sp.body.modus, bron: sp.body.bron }, { ai: false, modus: 'regels', bron: 'bureau-sjabloon' });
   const p = sp.body.ontwerp.stuklijst;
   assert.ok(Array.isArray(p.onderdelen) && p.onderdelen.length >= 4, 'er zijn onderdelen');
   assert.ok(p.onderdelen.every(m => m.naam && m.spec), 'elk onderdeel heeft een spec');
@@ -70,6 +72,7 @@ test('4. de chef-engineer geeft kritiek', async () => {
   const oid = r.body.ontwerpen[0].id;
   const k = await api('/api/office/hardware/kritiek', { id: oid, q: 'Waar kan dit scherper?' }, office);
   assert.equal(k.status, 200);
+  assert.deepEqual({ ai: k.body.ai, modus: k.body.modus, bron: k.body.bron }, { ai: false, modus: 'regels', bron: 'bureau-sjabloon' });
   assert.ok(k.body.kritiek && k.body.kritiek.length > 20, 'er is een leesbare kritiek');
 });
 

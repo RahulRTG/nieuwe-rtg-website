@@ -1039,7 +1039,7 @@
       <button class="terug" id="wpTerug">← alle kamers</button>
       <h1>RTG Werkplaats</h1>
     </div>
-    <p class="deck">Het app-bureau van de kantoren. Bedenk een nieuwe app of verbeter een bestaande app, materiaal uit de Bibliotheek of een groep in de App Store. Geef een korte brief, de AI werkt het uit tot een plan met schermen, functies en eerste stappen, en geeft op verzoek de scherpe blik van de chef. Alles is advies: een mens beslist en bouwt, klein en omkeerbaar.</p>
+    <p class="deck">Het app-bureau van de kantoren. Bedenk een nieuwe app of verbeter een bestaande app, materiaal uit de Bibliotheek of een groep in de App Store. Geef een korte brief; RTG levert een gelabeld modelvoorstel of een handmatige regelkaart met schermen, functies en eerste stappen. Een mens beslist en bouwt, klein en omkeerbaar.</p>
     <div class="kpis" id="wpKpi"></div>
     <h3 class="sec">Nieuwe opdracht</h3>
     <div class="kaart">
@@ -1057,7 +1057,7 @@
       </div>
       <input class="veld s-1fprlnm" id="wpNaam" placeholder="Naam van de opdracht" maxlength="120">
       <textarea id="wpBrief" rows="2" maxlength="900" placeholder="De brief: wat moet het worden of beter kunnen?" class="s-a7h3gc"></textarea>
-      <button class="knop h-mt50" id="wpMaak">Opdracht aanmaken + laten uitwerken</button>
+      <button class="knop h-mt50" id="wpMaak">Opdracht aanmaken + werkkaart maken</button>
     </div>
     <h3 class="sec">De werkbank <span id="wpFilters" class="s-1yntbw7"></span></h3>
     <div id="wpLijst"><div class="leeg">Nog geen opdrachten.</div></div>
@@ -1165,7 +1165,7 @@
       <button class="terug" id="iTerug">← alle kamers</button>
       <h1>De Ideeënkamer</h1>
     </div>
-    <p class="deck">De gedeelde werkbank van de ontwerpbureaus en de Redactie. Bedenk samen een idee, kies welke ateliers meedoen, laat de AI het uitwerken tot een brief per bureau, en zet het met een klik als concept in het gekozen atelier -- of als verhaal op de schrijftafel van de Redactie.</p>
+    <p class="deck">De gedeelde werkbank van de ontwerpbureaus en de Redactie. Bedenk samen een idee, kies welke ateliers meedoen, werk het per bureau uit met een gelabeld modelvoorstel of handmatige regelkaart, en zet het met een klik als concept in het gekozen atelier -- of als verhaal op de schrijftafel van de Redactie.</p>
     <h3 class="sec">Nieuw idee</h3>
     <div class="kaart">
       <input class="veld s-186m9vs" id="iTitel" placeholder="Titel, bijv. Reislijn Meridiaan" maxlength="100">
@@ -1522,7 +1522,7 @@ async function laadKamers(){
     '<button class="kaart kamer board" data-kamer="stad"><span class="ic">'+ico('stad')+'</span><h2>RTG Stad</h2><p>De hele stad slimmer op eigen hardware en software: Stadsdozen meten, één knop zet de stand.</p><span class="kpi">De stadsinfrastructuur →</span></button>' +
     '<button class="kaart kamer board" data-kamer="redactie"><span class="ic">'+ico('nieuws')+'</span><h2>RTG Redactie</h2><p>Krant, magazine en drukkerij in eigen huis; de nieuwstips komen uit het hele platform.</p><span class="kpi">Naar het perskantoor →</span></button>' +
     '<button class="kaart kamer board" data-kamer="techniek"><span class="ic">'+ico('schild')+'</span><h2>Techniek &amp; De Wacht</h2><p>De motor onder de motorkap: sluiten beide grootboeken op de cent, draait de Rust-motor mee, en werpt De Wacht netjes load af onder druk?</p><span class="kpi">De controlekamer →</span></button>' +
-    '<button class="kaart kamer board" data-kamer="werkplaats"><span class="ic">'+ico('sitemaker')+'</span><h2>RTG Werkplaats</h2><p>Het app-bureau: bedenk met AI nieuwe apps en verbeter bestaande apps, de Bibliotheek en de App Store.</p><span class="kpi">Bouwen &amp; verbeteren →</span></button>' +
+    '<button class="kaart kamer board" data-kamer="werkplaats"><span class="ic">'+ico('sitemaker')+'</span><h2>RTG Werkplaats</h2><p>Het app-bureau: bedenk nieuwe apps en verbeter bestaande apps, de Bibliotheek en de App Store.</p><span class="kpi">Bouwen &amp; verbeteren →</span></button>' +
     '<button class="kaart kamer" data-kamer="balie"><span class="ic">'+ico('rechterhand')+'</span><h2>De Ledenbalie</h2><p>Een lid helpen met zijn abonnement, wachtwoord of klacht. Op codenaam, met een reden, en alleen met een zetel.</p><span class="kpi">Aan de balie →</span></button>' +
     '<button class="kaart kamer s-1wz6eca" data-kamer="paniekkamer"><span class="ic">'+ico('schild')+'</span><h2>De Paniekkamer</h2><p>Alle knoppen, met vier ogen: elke schakeling wordt een voorstel aan de boardroom.</p><span class="kpi s-popvjv">Voorstellen doen →</span></button>';
   $('#grid').innerHTML = board + d.kamers.map(k =>
@@ -2065,6 +2065,11 @@ async function openWerkplaats(){
   zetKamerUrl('werkplaats'); toon('vWerkplaats'); renderWerkplaats();
 }
 function wpLijstje(t, a){ return (a && a.length) ? '<div class="h-mt40"><b class="s-1x4wycy">'+t+'</b><ul class="s-xx1aev">'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>' : ''; }
+function werkHerkomst(meta){
+  if(!meta || meta.ai===null) return '<p class="stil">Herkomst niet vastgelegd; controleer vóór gebruik.</p>';
+  if(meta.ai===false) return '<p class="stil">'+(meta.modus==='regels'?'Regelkaart · geen model gebruikt.':'Handmatige werkkaart · geen model gebruikt.')+'</p>';
+  return '<p class="stil">Modelvoorstel · controleer vóór gebruik.</p>';
+}
 function wpPlan(p){
   if(!p) return '';
   let b = '<div class="kaart s-23rjl7">';
@@ -2093,11 +2098,12 @@ function renderWerkplaats(){
       '<h3 class="s-1dixigr">'+esc(o.naam)+'</h3>'+
       '<span class="stil s-r4t9cw">'+esc(o.soortLabel)+(o.doelSoortLabel?' · '+esc(o.doelSoortLabel):'')+(o.doel?' · '+esc(o.doel):'')+'</span></div>'+
     (o.brief?'<p class="stil s-2n2hnv">'+esc(o.brief)+'</p>':'')+
+    (o.plan?werkHerkomst(o.planMeta):'')+
     wpPlan(o.plan)+
-    (o.kritiek?'<div class="s-ecnrp8">'+esc(o.kritiek)+'</div>':'')+
+    (o.kritiek?werkHerkomst(o.kritiekMeta)+'<div class="s-ecnrp8">'+esc(o.kritiek)+'</div>':'')+
     (o.uitgifte?'<div class="rij s-rtwe4d"><span class="ic s-1qrx1um">'+ico('sitemaker')+'</span>Live in de '+esc(o.uitgifte.plankLabel||'winkel')+' · zichtbaar in de Mall</div>':'')+
     '<div class="rij s-1yz9816">'+
-      '<button class="knop stil s-ohjkjq" data-wp-uit="'+o.id+'">'+(o.plan?'Opnieuw uitwerken':'AI werkt het uit')+'</button>'+
+      '<button class="knop stil s-ohjkjq" data-wp-uit="'+o.id+'">'+(o.plan?'Opnieuw uitwerken':'Werkkaart maken')+'</button>'+
       (o.plan?'<button class="knop stil s-ohjkjq" data-wp-kri="'+o.id+'">Scherpe blik</button>':'')+
       (o.plan?(o.uitgifte
         ?'<button class="knop stil s-1lmahnq" data-wp-introk="'+o.id+'">Uit de winkel halen</button>'
@@ -2106,8 +2112,8 @@ function renderWerkplaats(){
       '<span class="h-flex1"></span>'+
       '<button class="knop stil s-1lmahnq" data-wp-del="'+o.id+'">Verwijder</button>'+
     '</div></div>').join('');
-  $('#wpLijst').querySelectorAll('[data-wp-uit]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; b.textContent='Bezig...'; try{ const r=await api('werkplaats/uitwerken',{id:b.dataset.wpUit}); vervangWp(r.item); meld('Uitgewerkt door de AI.'); }catch(e){ meld(e.message); b.disabled=false; } }));
-  $('#wpLijst').querySelectorAll('[data-wp-kri]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; try{ const r=await api('werkplaats/kritiek',{id:b.dataset.wpKri}); vervangWp(r.item); }catch(e){ meld(e.message); b.disabled=false; } }));
+  $('#wpLijst').querySelectorAll('[data-wp-uit]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; b.textContent='Bezig...'; try{ const r=await api('werkplaats/uitwerken',{id:b.dataset.wpUit}); vervangWp(r.item); meld(r.handmatig?'Handmatige regelkaart klaargezet; vul de keuzes zelf aan.':'Modelvoorstel bijgewerkt; controleer het vóór gebruik.'); }catch(e){ meld(e.message); b.disabled=false; } }));
+  $('#wpLijst').querySelectorAll('[data-wp-kri]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; try{ const r=await api('werkplaats/kritiek',{id:b.dataset.wpKri}); vervangWp(r.item); meld(r.handmatig?'Handmatige regelcontrole klaargezet.':'Modelvoorstel voor controle bijgewerkt.'); }catch(e){ meld(e.message); b.disabled=false; } }));
   $('#wpLijst').querySelectorAll('[data-wp-status]').forEach(s=>s.addEventListener('change',async()=>{ try{ const r=await api('werkplaats/zet',{id:s.dataset.wpStatus,status:s.value}); vervangWp(r.item); }catch(e){ meld(e.message); } }));
   $('#wpLijst').querySelectorAll('[data-wp-del]').forEach(b=>b.addEventListener('click',async()=>{ try{ await api('werkplaats/verwijder',{id:b.dataset.wpDel}); WP.items=WP.items.filter(x=>x.id!==b.dataset.wpDel); renderWerkplaats(); }catch(e){ meld(e.message); } }));
   $('#wpLijst').querySelectorAll('[data-wp-pub]').forEach(b=>b.addEventListener('click',async()=>{ b.disabled=true; b.textContent='Bezig...'; try{ const r=await api('werkplaats/publiceer',{id:b.dataset.wpPub}); vervangWp(r.item); meld('Live gezet in de '+((r.item.uitgifte&&r.item.uitgifte.plankLabel)||'winkel')+'; leden zien het in de Mall.'); }catch(e){ meld(e.message); b.disabled=false; } }));
@@ -2125,8 +2131,7 @@ $('#wpMaak').addEventListener('click', async ()=>{
     const r=await api('werkplaats/maak', body);
     $('#wpNaam').value=''; $('#wpBrief').value=''; $('#wpDoel').value='';
     WP.items.unshift(r.item); WP.kpi.totaal=(WP.kpi.totaal||0)+1;
-    try{ const u=await api('werkplaats/uitwerken',{id:r.item.id}); vervangWp(u.item); }catch(e){ renderWerkplaats(); }
-    meld('Opdracht aangemaakt; de AI werkt het uit.');
+    try{ const u=await api('werkplaats/uitwerken',{id:r.item.id}); vervangWp(u.item); meld(u.handmatig?'Opdracht aangemaakt; handmatige regelkaart klaargezet.':'Opdracht aangemaakt; modelvoorstel klaar om te controleren.'); }catch(e){ renderWerkplaats(); meld('Opdracht aangemaakt; werk de kaart handmatig uit.'); }
   }catch(e){ meld(e.message); }
 });
 
@@ -2708,14 +2713,14 @@ function renderIdeeen(){
         statusPil(o.status)+'</div>'+
       (o.brief?'<p class="s-rzs6d7">'+esc(o.brief)+'</p>':'')+
       (o.uitwerking ? '<div class="s-xcxjoj">'+
-        '<div class="s-1qfl1ke">Brief per bureau</div>'+
+        '<div class="s-1qfl1ke">Brief per bureau</div>'+werkHerkomst(o.uitwerkingMeta)+
         Object.keys(o.uitwerking).map(k => { const b = bureauOpts.find(x => x.id === k) || { icon:'•', label:k }; return '<div class="s-1u854ug"><b>'+ico(b.icon)+' '+esc(b.label.replace('RTG ',''))+':</b> '+esc(o.uitwerking[k])+'</div>'; }).join('')+'</div>' : '')+
       (o.spinoffs && o.spinoffs.length ? '<div class="s-6njgk0">Als concept: '+o.spinoffs.map(s => esc(s.bureauLabel.replace('RTG ',''))).join(', ')+'</div>' : '')+
       (o.reacties && o.reacties.length ? '<div class="s-17xte9m">'+o.reacties.slice(-4).map(r => '<div class="s-whwue0"><b>'+esc(r.door)+':</b> '+esc(r.tekst)+'</div>').join('')+'</div>' : '')+
       '<div class="rij s-17r1en9">'+
         '<input class="veld iReactieIn s-1qjmpfu" data-o="'+o.id+'" placeholder="Reageer..." maxlength="500">'+
         '<button class="knop stil iReactie s-yv4zwx" data-o="'+o.id+'">Plaats</button>'+
-        '<button class="knop iUitwerk s-yv4zwx" data-o="'+o.id+'">✶ AI werkt uit</button>'+
+        '<button class="knop iUitwerk s-yv4zwx" data-o="'+o.id+'">Werk per bureau uit</button>'+
         '<button class="knop stil iDel s-1wspud5" data-o="'+o.id+'">Verwijder</button>'+
       '</div>'+
       '<div class="rij s-13hhwzm"><span class="s-1s3ndy0">Als concept naar:</span>'+spinKnoppen+'</div>'+
@@ -2731,8 +2736,8 @@ function bindIdeeen(){
     try { const r = await api('ideeen/reactie', { id: b.dataset.o, tekst, door: mijnNaam || 'Bureau' }); vervangIdee(r.idee); } catch(e){ meld(e.message); }
   }));
   el.querySelectorAll('.iUitwerk').forEach(b => b.addEventListener('click', async () => {
-    b.disabled = true; b.textContent = 'AI denkt na...';
-    try { const r = await api('ideeen/uitwerken', { id: b.dataset.o }); vervangIdee(r.idee); meld('De AI heeft het uitgewerkt per bureau.'); } catch(e){ meld(e.message); b.disabled = false; }
+    b.disabled = true; b.textContent = 'Werkkaart maken...';
+    try { const r = await api('ideeen/uitwerken', { id: b.dataset.o }); vervangIdee(r.idee); meld(r.handmatig?'Handmatige regelkaart per bureau klaargezet.':'Modelvoorstel per bureau klaargezet; controleer het vóór gebruik.'); } catch(e){ meld(e.message); b.disabled = false; }
   }));
   el.querySelectorAll('.iSpin').forEach(b => b.addEventListener('click', async () => {
     try { const r = await api('ideeen/spinoff', { id: b.dataset.o, bureau: b.dataset.b }); vervangIdee(r.idee); meld('Als concept naar '+b.dataset.b+' gezet.'); } catch(e){ meld(e.message); }
@@ -3992,7 +3997,7 @@ async function laadSalonBelang(){
     $('#bSalonStand').textContent = 'Rahul leest mee…';
     try {
       const r = await api('salon/belang/beoordeel');
-      meld(r.gezet ? r.gezet + ' post(en) beoordeeld, ' + r.belangrijk + ' als belangrijk.' : 'Niets te beoordelen.');
+      meld(r.handmatig ? r.reden : (r.gezet ? r.gezet + ' post(en) beoordeeld, ' + r.belangrijk + ' als belangrijk.' : 'Niets te beoordelen.'));
       $('#bSalonStand').textContent = salonBelangTekst(r.stand);
     } catch (e) { meld(e.message); $('#bSalonStand').textContent = e.message; }
     finally { salonBelangBezig = false; $('#bSalonKnop').disabled = false; }

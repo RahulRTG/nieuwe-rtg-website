@@ -112,11 +112,24 @@
   }
 
   function kletsToon(g){
+    if (g.handmatig && g.werkkaart) {
+      const kaart = g.werkkaart;
+      const velden = (kaart.velden || []).map(v => '<li><b>' + escT(v.label) + '</b>' + (v.verplicht ? ' · nodig' : '') +
+        (v.uitleg ? '<br><span>' + escT(v.uitleg) + '</span>' : '') + '</li>').join('');
+      const volgende = (kaart.volgende || []).map(v => escT(v.label)).join(' · ');
+      $('#kletsBody').innerHTML = '<div class="klets-draad"><div class="dm-m mine"><b>AI-vrije werkkaart · handmatig</b><br>' +
+        escT(kaart.beperking || 'Er is geen gesprek aangemaakt.') + (velden ? '<ul>' + velden + '</ul>' : '') +
+        (volgende ? '<span>Volgende stap: ' + volgende + '</span>' : '') + '</div></div>' +
+        '<p class="s-1bpjqct">Herkomst: handmatige kaart · niets gedeeld of bewaard.</p><button class="knop h-mt70" id="kletsTerug">Terug</button>';
+      const terug = $('#kletsTerug');
+      if (terug) terug.addEventListener('click', async () => kletsTekenLeeg(await kletsLaad()));
+      return;
+    }
     $('#kletsBody').innerHTML =
       '<div class="klets-draad">' + (g.beurten || []).map(b =>
         '<div class="dm-m' + (b.mij ? ' mine' : '') + '">' + escT(b.tekst) + '</div>').join('') + '</div>' +
       '<p class="s-1bpjqct">' + escT(g.noot || '') +
-      (g.echt ? '' : ' Dit antwoord komt uit de ingebouwde assistent; vrije AI is niet actief.') + '</p>' +
+      (g.echt ? '' : ' Herkomst: ouder automatisch gesprek; vrije AI is niet actief.') + '</p>' +
       '<button class="knop h-mt70" id="kletsTerug">Terug</button>';
     const t = $('#kletsTerug');
     if (t) t.addEventListener('click', async () => kletsTekenLeeg(await kletsLaad()));
@@ -141,42 +154,3 @@
   if ($('#dmKlets')) $('#dmKlets').addEventListener('click', kletsOpen);
   if ($('#kletsClose')) $('#kletsClose').addEventListener('click', kletsDicht);
   if ($('#klets-scrim')) $('#klets-scrim').addEventListener('click', kletsDicht);
-  /* ---------- live updates ---------- */
-
-  // een scherm werkt zichzelf bij zonder page-refresh
-  async function syncScope(scope){
-    if (!API.live) return;
-    try {
-      const data = await API.call('/api/state');
-      applyState(data.state);
-    } catch (e) { return; }
-    if (scope === 'payments'){ renderPay(); renderHome(); renderTrip(); }
-    else if (scope === 'salon'){ renderSalon(); renderHome(); }
-    else if (scope === 'orders'){ renderTerPlaatse(); if (user.tier === 'guest') loadGuestHistory(); }
-        else if (scope === 'gchat'){ if (pchat) loadPChat(); }
-    else if (scope === 'apply'){ renderCvCard(); if (apChatId) laadApplyChat(); }
-    else if (scope === 'chat'){ if (user.account) renderChat(); }
-    else if (scope === 'tickets'){ laadTickets(); }
-    else if (scope === 'huur'){ laadVerhuur(); }
-    else if (scope === 'charter'){ laadCharter(); }
-    else if (scope === 'groothandel'){ laadBoodschappen(); }
-    else if (scope === 'verkoop'){ laadShowroom(); }
-    else if (scope === 'contract'){ laadContracten(); }
-    else if (scope === 'vastgoed'){ laadVastgoed(); }
-    else if (scope === 'care'){ laadCare(); }
-    else if (scope === 'live'){ renderLive(); laadTickets(); }
-    else if (scope === 'paspoort'){ laadPaspoortInbox(); }
-    else if (scope === 'ontmoeting'){ laadOntmoet(); }
-    else { renderPay(); renderHome(); renderTrip(); renderSalon(); renderTerPlaatse(); if (user.account) renderChat(); laadPaspoortInbox(); laadOntmoet(); }
-  }
-
-  function timeAgo(iso){
-    const s = Math.max(1, Math.round((Date.now() - new Date(iso)) / 1000));
-    if (s < 60) return T('t.now','zojuist');
-    const ago = T('t.ago',' geleden');
-    const m = Math.round(s / 60);
-    if (m < 60) return m + T('t.min',' min') + ago;
-    const h = Math.round(m / 60);
-    if (h < 24) return h + T('t.hour',' uur') + ago;
-    return Math.round(h / 24) + T('t.days',' dag(en)') + ago;
-  }

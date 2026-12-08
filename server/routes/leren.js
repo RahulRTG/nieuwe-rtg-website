@@ -25,7 +25,7 @@ module.exports = (kern) => {
     'lijst-maak': (mij, b) => leren.lijstMaak(mij, { naam: b.naam, paren: b.paren }),
     'lijst-haal': (mij, b) => leren.lijstHaal(mij, String(b.id || '')),
     'lijst-weg': (mij, b) => leren.lijstWeg(mij, String(b.id || '')),
-    'lijst-ai': (mij, b) => leren.lijstAi(mij, b.onderwerp, b.groep),
+    'lijst-ai': (mij, b) => leren.lijstAi(mij, b.onderwerp, b.groep, b.vast),
     'overhoor-klaar': (mij, b) => leren.overhoorKlaar(mij, String(b.id || ''), b.goed, b.totaal),
     // de eerlijke vergeetcurve: de dagstapel, een antwoord en het bakjesoverzicht
     herhaal: (mij) => leren.herhaalVandaag(mij),
@@ -47,7 +47,7 @@ module.exports = (kern) => {
     'taak-maak': (mij, b) => leren.taakMaak(mij, { id: b.id, tekst: b.tekst }),
     'taak-zet': (mij, b) => leren.taakZet(mij, { id: b.id, taakId: b.taakId, af: b.af, claim: b.claim }),
     notitie: (mij, b) => leren.notitie(mij, { id: b.id, tekst: b.tekst }),
-    'project-ai': (mij, b) => leren.projectAi(mij, { id: b.id, groep: b.groep }),
+    'project-ai': (mij, b) => leren.projectAi(mij, { id: b.id, groep: b.groep, sjabloon: b.sjabloon }),
     // schrijven
     'schrijf-opdracht': (mij, b) => leren.schrijfOpdracht(b.groep, b.anders === true),
     'schrijf-feedback': (mij, b) => leren.schrijfFeedback(mij, { tekst: b.tekst, opdracht: b.opdracht, groep: b.groep, buddy: b.buddy }),
@@ -86,7 +86,7 @@ module.exports = (kern) => {
   app.post('/api/member/leren/lijst-maak', auth, viaLid((mij, b) => leren.lijstMaak(mij, { naam: b.naam, paren: b.paren })));
   app.post('/api/member/leren/lijst-haal', auth, viaLid((mij, b) => leren.lijstHaal(mij, String(b.id || ''))));
   app.post('/api/member/leren/lijst-weg', auth, viaLid((mij, b) => leren.lijstWeg(mij, String(b.id || ''))));
-  app.post('/api/member/leren/lijst-ai', auth, viaLid((mij, b) => leren.lijstAi(mij, b.onderwerp, b.groep)));
+  app.post('/api/member/leren/lijst-ai', auth, viaLid((mij, b) => leren.lijstAi(mij, b.onderwerp, b.groep, b.vast)));
   app.post('/api/member/leren/overhoor-klaar', auth, viaLid((mij, b) => leren.overhoorKlaar(mij, String(b.id || ''), b.goed, b.totaal)));
   app.post('/api/member/leren/herhaal', auth, viaLid((mij) => leren.herhaalVandaag(mij)));
   app.post('/api/member/leren/herhaal-antwoord', auth, viaLid((mij, b) => leren.herhaalAntwoord(mij, { lijstId: b.lijstId, idx: b.idx, goed: b.goed === true })));
@@ -105,7 +105,7 @@ module.exports = (kern) => {
   app.post('/api/member/leren/taak-maak', auth, viaLid((mij, b) => leren.taakMaak(mij, { id: b.id, tekst: b.tekst })));
   app.post('/api/member/leren/taak-zet', auth, viaLid((mij, b) => leren.taakZet(mij, { id: b.id, taakId: b.taakId, af: b.af, claim: b.claim })));
   app.post('/api/member/leren/notitie', auth, viaLid((mij, b) => leren.notitie(mij, { id: b.id, tekst: b.tekst })));
-  app.post('/api/member/leren/project-ai', auth, viaLid((mij, b) => leren.projectAi(mij, { id: b.id, groep: b.groep })));
+  app.post('/api/member/leren/project-ai', auth, viaLid((mij, b) => leren.projectAi(mij, { id: b.id, groep: b.groep, sjabloon: b.sjabloon })));
   app.post('/api/member/leren/schrijf-opdracht', auth, viaLid((mij, b) => leren.schrijfOpdracht(b.groep, b.anders === true)));
   app.post('/api/member/leren/schrijf-feedback', auth, viaLid((mij, b) => leren.schrijfFeedback(mij, { tekst: b.tekst, opdracht: b.opdracht, groep: b.groep, buddy: b.buddy })));
   app.post('/api/member/leren/schrijf-bewaar', auth, viaLid((mij, b) => leren.schrijfBewaar(mij, { opdracht: b.opdracht, tekst: b.tekst, feedback: b.feedback })));

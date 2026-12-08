@@ -54,7 +54,7 @@ module.exports = (kern) => {
     veilig(res, () => lucht.loungeIn(wie(req), String(req.body.lounge || ''), String(req.body.code || '').slice(0, 80))));
   app.post('/api/lucht/lounge/uit', supplierAuth, poort, (req, res) => stuur(res, lucht.loungeUit(wie(req), String(req.body.id || ''))));
   app.post('/api/lucht/ai', supplierAuth, poort, async (req, res) => {
-    try { res.json(await lucht.luchtAI(String(req.body.vraag || ''))); }
+    try { stuur(res, await lucht.luchtAI(req.body.vraag, req.body.opdracht)); }
     catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 

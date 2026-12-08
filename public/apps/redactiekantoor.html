@@ -147,27 +147,27 @@ async function laad(){
 function schrijftafel(){
   const rub=D.rubrieken.map(r=>'<option>'+r+'</option>').join('');
   let h='<div class="item"><h3>Nieuw stuk</h3><div class="rij"><input class="veld s-1cv8ghr" id="nOnd" placeholder="Onderwerp of kop"><select class="veld" id="nRub">'+rub+'</select></div>'
-    +'<div class="rij"><button class="knop" id="nAi">Laat de AI-hoofdredacteur een concept schrijven</button><button class="knop stil" id="nLeeg">Leeg stuk</button></div><div class="uit" id="nUit" hidden></div></div>';
+    +'<div class="rij"><button class="knop" id="nAi">Maak een conceptkaart</button><button class="knop stil" id="nLeeg">Leeg stuk</button></div><div class="uit" id="nUit" hidden></div></div>';
   h+= D.artikelen.length ? D.artikelen.map(a=>{
     const acties='<div class="rij">'
       +(a.status==='concept'?'<button class="knop stil" data-st="eindredactie" data-id="'+a.id+'">→ eindredactie</button>':'')
       +(a.status==='eindredactie'?'<button class="knop" data-st="gepubliceerd" data-id="'+a.id+'">Publiceren (uw besluit)</button><button class="knop stil" data-st="concept" data-id="'+a.id+'">← terug</button>':'')
-      +(a.status!=='gepubliceerd'?'<button class="knop stil" data-red="'+a.id+'">eindredacteur</button><button class="knop rood" data-weg="'+a.id+'">×</button>':'')
+      +(a.status!=='gepubliceerd'?'<button class="knop stil" data-red="'+a.id+'">controlelijst eindredactie</button><button class="knop rood" data-weg="'+a.id+'">×</button>':'')
       +'</div>';
     return '<div class="item"><h4>'+esc(a.kop)+' <span class="status '+esc(a.status)+'">'+esc(a.status)+'</span></h4><div class="meta">['+esc(a.rubriek)+'] door '+esc(a.auteur)+(a.intro?' · '+esc(a.intro):'')+'</div>'+acties+'<div class="uit" id="red-'+a.id+'" hidden></div></div>';
   }).join('') : '<div class="leeg">Nog geen artikelen.</div>';
   $('#p-schrijf').innerHTML=h;
   $('#nAi').onclick=async()=>{ const o=$('#nOnd').value.trim(); if(!o) return meld('Waarover?');
-    $('#nUit').hidden=false; $('#nUit').textContent='De hoofdredacteur schrijft…';
+    $('#nUit').hidden=false; $('#nUit').textContent='Conceptkaart wordt voorbereid…';
     try{ const r=await api('redactie/ai/schrijf',{onderwerp:o,rubriek:$('#nRub').value});
-      await api('redactie/artikel/maak',{kop:r.kop,intro:r.intro,tekst:r.tekst,rubriek:$('#nRub').value,auteur:'AI-concept'});
-      meld('Concept op de schrijftafel gezet.'); laad();
+      await api('redactie/artikel/maak',{kop:r.kop,intro:r.intro,tekst:r.tekst,rubriek:$('#nRub').value,auteur:r.handmatig?'Handmatige conceptkaart':'AI-concept'});
+      meld(r.handmatig?'Handmatige conceptkaart op de schrijftafel gezet; vul de velden en bronnen aan.':'Modelconcept op de schrijftafel gezet; controleer de feiten.'); laad();
     }catch(e){ $('#nUit').textContent=e.message; } };
   $('#nLeeg').onclick=async()=>{ const o=$('#nOnd').value.trim(); if(!o) return meld('Geef het stuk een kop.');
     try{ await api('redactie/artikel/maak',{kop:o,rubriek:$('#nRub').value}); laad(); }catch(e){ meld(e.message); } };
   document.querySelectorAll('[data-st]').forEach(b=> b.onclick=async()=>{ try{ await api('redactie/artikel/status',{id:b.dataset.id,status:b.dataset.st}); meld(b.dataset.st==='gepubliceerd'?'Gepubliceerd; het staat nu in de Nieuws-app.':'Status bijgewerkt.'); laad(); }catch(e){ meld(e.message); } });
-  document.querySelectorAll('[data-red]').forEach(b=> b.onclick=async()=>{ const box=$('#red-'+b.dataset.red); box.hidden=false; box.textContent='De eindredacteur leest…';
-    try{ const r=await api('redactie/ai/redactie',{id:b.dataset.red}); box.textContent=r.redactie; }catch(e){ box.textContent=e.message; } });
+  document.querySelectorAll('[data-red]').forEach(b=> b.onclick=async()=>{ const box=$('#red-'+b.dataset.red); box.hidden=false; box.textContent='Controlelijst wordt samengesteld…';
+    try{ const r=await api('redactie/ai/redactie',{id:b.dataset.red}); box.textContent=(r.handmatig?'Handmatige regelcontrole; geen model gebruikt.\n\n':'')+r.redactie; }catch(e){ box.textContent=e.message; } });
   document.querySelectorAll('[data-weg]').forEach(b=> b.onclick=async()=>{ if(!confirm('Dit stuk verwijderen?'))return; try{ await api('redactie/artikel/verwijder',{id:b.dataset.weg}); laad(); }catch(e){ meld(e.message); } });
 }
 function drukkerij(){

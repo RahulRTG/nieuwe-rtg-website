@@ -17,7 +17,15 @@
         blokken += '<div style="margin-top:0.7rem;border-top:1px solid var(--line);padding-top:0.7rem;' + (nood ? 'background:rgba(220,40,40,0.08);border-radius:0;padding:0.7rem;' : '') + '">' +
           '<b class="s-2tvgiv">' +RTGGlyf.tekst(d.icon)+ ' ' + escT(d.activiteitLabel) + ' ' + T('ont.met','met') + ' ' + metNaam + '</b>' +
           '<div class="s-78xvax">' + T('ont.kijktmee','RTG-kantoor kijkt live mee voor jullie veiligheid, tot jullie afronden.') + '</div>' +
-          (nood ? '<div class="s-qny34e">' + T('ont.noodloopt','Noodsignaal actief. Kantoor kijkt mee via je camera.') + '</div>' : '') +
+          (nood ? '<div class="s-qny34e">' + T('ont.noodloopt','Noodsignaal actief. RTG-kantoor is gewaarschuwd.') + '</div>' +
+            '<form class="js-ontnoodtekst field h-mt60" data-d="' + d.id + '">' +
+              '<label for="ontNoodTekst-' + d.id + '">' + T('ont.noodtekstlabel','Typ een bericht aan RTG-kantoor') + '</label>' +
+              '<div>' +
+                '<input id="ontNoodTekst-' + d.id + '" class="js-ontnoodtekstveld" maxlength="400" required autocomplete="off" placeholder="' + escT(T('ont.noodteksthint','Bijvoorbeeld: ik kan niet praten')) + '">' +
+                '<button class="js-ontnoodtekstknop knop h-mt60" type="submit">' + T('ont.noodtekststuur','Verstuur tekst') + '</button>' +
+              '</div>' +
+              '<p class="sub">' + T('ont.noodteksttoelichting','Dit bericht gaat rechtstreeks naar RTG-kantoor; het vervangt geen gesprek met 112.') + '</p>' +
+            '</form>' : '') +
           '<div style="display:flex;gap:0.5rem;">' +
           '<button class="js-osos" data-d="' + d.id + '" style="flex:1;background:#c62828;color:#fff;border:none;border-radius:0;padding:0.6rem;font-weight:700;font-family:inherit;cursor:pointer;">' + T('ont.sos','SOS') + '</button>' +
           '<button class="js-ostop s-1txy447" data-d="' + d.id + '">' + T('ont.afronden','Afronden') + '</button>' +
@@ -56,6 +64,20 @@
     el.querySelectorAll('.js-oteken').forEach(b => b.addEventListener('click', () => ontmoetTeken(b.dataset.d)));
     el.querySelectorAll('.js-ostop').forEach(b => b.addEventListener('click', () => ontmoetStop(b.dataset.d)));
     el.querySelectorAll('.js-osos').forEach(b => b.addEventListener('click', () => ontmoetSos(b.dataset.d)));
+    el.querySelectorAll('.js-ontnoodtekst').forEach(form => form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const veld = form.querySelector('.js-ontnoodtekstveld');
+      const knop = form.querySelector('.js-ontnoodtekstknop');
+      const tekst = (veld && veld.value || '').trim();
+      if (!tekst) return;
+      if (knop) knop.disabled = true;
+      try {
+        await API.call('/ontmoeten/noodtekst', { dateId: form.dataset.d, tekst });
+        if (veld) veld.value = '';
+        toast('' + T('ont.noodtekstverstuurd','Tekst is naar RTG-kantoor verstuurd.'));
+      } catch(e){ toast(e.message); }
+      finally { if (knop) knop.disabled = false; }
+    }));
   }
   async function ontmoetKies(voorstelId, keuze){
     try { const r = await API.call('/ontmoeten/kies', { voorstelId, keuze }); ontmoetState = r.state;
@@ -77,7 +99,7 @@
     const pos = await ontmoetPositie();
     try {
       await API.call('/ontmoeten/sos', { dateId, bericht: T('ont.sosbericht','Ik voel me niet veilig'), lat: pos ? pos.lat : undefined, lng: pos ? pos.lng : undefined });
-      toast('' + T('ont.sosverstuurd','SOS verstuurd. RTG-kantoor is gewaarschuwd en kijkt mee.'));
+      toast('' + T('ont.sosverstuurd','SOS verstuurd. RTG-kantoor is gewaarschuwd; u kunt ook typen.'));
       ontmoetSosLive(dateId);         // camera + microfoon naar kantoor
       try { window.location.href = 'tel:112'; } catch(e){}   // en direct de hulpdiensten
       await laadOntmoet();

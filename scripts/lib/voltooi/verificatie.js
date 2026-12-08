@@ -58,7 +58,7 @@ async function loop(w, stap) {
     return { klopt: r.status === 400 && /Upload een foto/.test(r.data.error) && (await stand()) === 'pending', ziet: r.status + ' (' + (r.data && r.data.error || '').slice(0, 60) + ')' };
   });
 
-  await stap('voltooibaar', 'de gedeelde kantoorcode ziet de wachtrij niet: dit besluit hoort bij een mens op naam', async () => {
+  await stap('bevoegd', 'de gedeelde kantoorcode ziet de wachtrij niet: dit besluit hoort bij een mens op naam', async () => {
     const o = await w.post('/api/office/login', { code: KANTOORWERELD.OFFICE_CODE });
     const r = await w.post(WACHTRIJ, {}, o.data && o.data.token);
     return { klopt: o.status === 200 && r.status === 403 && /op naam/.test((r.data && r.data.error) || ''), ziet: 'wachtrij met de gedeelde code: ' + r.status };

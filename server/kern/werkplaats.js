@@ -38,13 +38,17 @@ function maakWerkplaats({ db, save, crypto, anthropic, schoon }) {
   }
   const alle = () => store().items;
   const vind = i => alle().find(x => x.id === i);
+  const herkomst = (waarde, meta) => meta || (waarde ? {
+    ai: null, modus: 'onbekend', bron: 'herkomst-niet-vastgelegd', handmatig: true
+  } : null);
 
   function publiek(o) {
     return {
       id: o.id, soort: o.soort, soortLabel: SOORTEN[o.soort] || o.soort,
       doelSoort: o.doelSoort || null, doelSoortLabel: o.doelSoort ? DOELSOORT[o.doelSoort] : null,
       doel: o.doel || null, naam: o.naam, brief: o.brief, status: o.status,
-      plan: o.plan || null, kritiek: o.kritiek || null, uitgifte: o.uitgifte || null,
+      plan: o.plan || null, planMeta: herkomst(o.plan, o.planMeta),
+      kritiek: o.kritiek || null, kritiekMeta: herkomst(o.kritiek, o.kritiekMeta), uitgifte: o.uitgifte || null,
       at: o.at, updatedAt: o.updatedAt || o.at, door: o.door || null
     };
   }
@@ -55,7 +59,8 @@ function maakWerkplaats({ db, save, crypto, anthropic, schoon }) {
     const o = {
       id: id(), soort, doelSoort, doel: doelSoort ? scho(data.doel, 120) : null,
       naam: scho(data.naam, 120) || 'Naamloze opdracht', brief: scho(data.brief, 900),
-      status: 'idee', plan: null, kritiek: null, at: nu(), updatedAt: nu(), door: scho(data.door, 60) || null
+      status: 'idee', plan: null, planMeta: null, kritiek: null, kritiekMeta: null,
+      at: nu(), updatedAt: nu(), door: scho(data.door, 60) || null
     };
     alle().unshift(o); if (alle().length > 4000) alle().length = 4000;
     return o;

@@ -140,7 +140,7 @@ test('4. en de plekken die WEL verlaagd zijn, staan er ook echt', () => {
     'kern/creator.js': 'claude-sonnet-5',
     'kern/boerderij/adviseur.js': 'claude-sonnet-5',
     'kern/office/delen.js': 'claude-sonnet-5',
-    'translate.js': 'claude-sonnet-5',
+    'translate/bericht-model.js': 'claude-sonnet-5',
     'translate/batch-model.js': 'claude-sonnet-5'
   };
   for (const [rel, verwacht] of Object.entries(LICHT)) {

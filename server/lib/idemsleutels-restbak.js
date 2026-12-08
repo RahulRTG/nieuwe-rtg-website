@@ -101,11 +101,11 @@ module.exports = {
   //   zit, maar herstelt daarbij wel de kijkersboom; twee keer weggaan is een
   //   keer weggaan.
 
-  'POST /api/bank/advies': { zelfdeVerzoek: true },
-  // ^ dezelfde vraag binnen het venster is een dubbeltik, geen tweede vraag.
-  //   Deze route roept een model aan (kern/bank/advies.js); een herhaling
-  //   opslikken scheelt een modelaanroep en verliest niets, want het advies
-  //   gaat over dezelfde stand.
+  'POST /api/bank/advies': { leest: true },
+  // ^ leest uitsluitend de huidige eigen standen; voert geen bankhandeling uit.
+  //   Dezelfde vraag kan na een storting een ander antwoord hebben. Het oude
+  //   zelfdeVerzoek speelde zelfs in de modelvrije stand vijf seconden lang een
+  //   oud saldo af. test/bankscherm.e2e.js bewijst de nieuwe stand na storten.
 
   /* De beleidsmotor in de schaduw (AUTHORITY.md fase 1), zelfde vorm als
      /api/office/mensdeur: de handler LEEST de stand, de telling loopt via

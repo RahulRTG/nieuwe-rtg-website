@@ -9,8 +9,10 @@
    - geloof: de Geloof & Wijsheid-Bibliotheek; alle tradities als gelijken,
              neutraal, zonder partij te kiezen of te bekeren
    De aanraders komen altijd uit een echte catalogus-zoektocht (de AI kan
-   dus niets verzinnen dat niet bestaat); met een API-sleutel schrijft
-   Rahul de uitleg, zonder sleutel doet een nette demo-pen dat. */
+   dus niets verzinnen dat niet bestaat); zonder model blijft de selectie
+   zichtbaar als vaste catalogusregel, geen nagebootst persoonlijk advies. */
+
+const { isAiVrij } = require('../lib/ai-vrij');
 
 module.exports = ({ appbieb, reisbieb, rtfbieb, schoolbieb, beroepenbieb, geloofbieb, anthropic, schoon }) => {
 
@@ -59,13 +61,14 @@ module.exports = ({ appbieb, reisbieb, rtfbieb, schoolbieb, beroepenbieb, geloof
     const gezien = new Set();
     const aanraders = rauw.filter(a => !gezien.has(a.naam) && gezien.add(a.naam)).slice(0, 6);
     if (!aanraders.length) {
-      return { status: 200, antwoord: wereld === 'geloof'
-        ? 'Daar vond ik zo snel niets bij. Probeer een traditie (bijv. boeddhisme of humanisme) of een thema als "vrede", "verhalen" of "meditatie"; dan zoek ik met je mee.'
+      return { status: 200, ai: false, modus: 'catalogusregels', bron: 'cataloguszoektocht',
+        handmatig: false, antwoord: wereld === 'geloof'
+        ? 'De cataloguszoeker vond hierbij nog geen titel. Probeer een traditie (bijv. boeddhisme of humanisme) of een thema als "vrede", "verhalen" of "meditatie".'
         : wereld === 'rtf'
-        ? 'Daar vond ik zo snel niets bij. Probeer een woord als "rekenen", "lezen" of een beroep dat je leuk lijkt; dan zoek ik opnieuw met je mee.'
-        : 'Daar vond ik zo snel niets bij in de bibliotheken. Probeer een vak (bijv. ontwerp), een bestemming (bijv. Londen) of een gidssoort (bijv. metrokaart).', aanraders: [] };
+        ? 'De cataloguszoeker vond hierbij nog geen titel. Probeer een woord als "rekenen", "lezen" of een beroep dat je leuk lijkt.'
+        : 'De cataloguszoeker vond hierbij nog geen titel. Probeer een vak (bijv. ontwerp), een bestemming (bijv. Londen) of een gidssoort (bijv. metrokaart).', aanraders: [] };
     }
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 400,
           system: 'Je bent de warme bibliothecaris van de RTG Bibliotheek. Schrijf in het Nederlands een kort, persoonlijk advies (max 120 woorden) bij de gevonden boeken/apps. ' +
@@ -74,17 +77,19 @@ module.exports = ({ appbieb, reisbieb, rtfbieb, schoolbieb, beroepenbieb, geloof
             (wereld === 'geloof' ? ' Dit is de Geloof & Wijsheid-Bibliotheek: alle religies en levensbeschouwingen staan hier als gelijken naast elkaar. Blijf volstrekt neutraal en respectvol, kies nooit partij voor of tegen een traditie, bekeer nooit, en presenteer geen enkele overtuiging als "de waarheid". Alles is gratis.' : ''),
           messages: [{ role: 'user', content: 'De vraag: ' + q + '\n\nGevonden:\n' + aanraders.map(a => '- ' + a.naam + ' (' + a.bieb + ')').join('\n') }] });
         const uit = (r.content || []).map(b => b.text || '').join('').trim();
-        if (uit) return { status: 200, antwoord: uit, aanraders };
-      } catch (e) { /* val terug op de demo-pen */ }
+        if (uit) return { status: 200, antwoord: uit, aanraders, ai: true,
+          modus: 'model', bron: 'model', handmatig: false };
+      } catch (e) { /* val terug op de vaste catalogusselectie */ }
     }
     const eerste = aanraders[0];
-    return { status: 200, demo: true, aanraders,
-      antwoord: (wereld === 'rtf' ? 'Goede vraag! ' : wereld === 'geloof' ? 'Mooie vraag. ' : 'Mooie vraag. ') +
-        'Ik zou beginnen met "' + eerste.naam + '" uit ' + (wereld === 'geloof' ? 'de traditie ' : 'de ') + eerste.bieb +
-        (aanraders.length > 1 ? ', en daarnaast vind je hieronder nog ' + (aanraders.length - 1) + ' aanraders die erbij passen.' : '.') +
-        (wereld === 'rtf' ? ' Alles is gratis; installeer wat je helpt en haal weg wat je niet gebruikt.'
-          : wereld === 'geloof' ? ' Alle tradities staan hier als gelijken naast elkaar; alles is gratis, kies vrij wat je aanspreekt.'
-          : ' Installeren is bij de pas inbegrepen.') };
+    return { status: 200, ai: false, modus: 'catalogusregels', bron: 'cataloguszoektocht',
+      handmatig: false, aanraders,
+      antwoord: 'Catalogusselectie op basis van uw zoekwoorden: begin met "' + eerste.naam +
+        '" uit ' + (wereld === 'geloof' ? 'de traditie ' : 'de ') + eerste.bieb +
+        (aanraders.length > 1 ? '. Daaronder staan nog ' + (aanraders.length - 1) + ' passende titels.' : '.') +
+        (wereld === 'rtf' ? ' Alles is gratis; kies zelf wat helpt.'
+          : wereld === 'geloof' ? ' Alle tradities staan hier als gelijken naast elkaar; kies vrij wat u aanspreekt.'
+          : ' Installeren hangt af van uw pas.') };
   }
 
   return { bibliothecaris: { adviseer } };

@@ -5,6 +5,59 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {startServer,stopHard,maakBetaaldRtgTestaccount,laadPlaywright,browserOpties,geenBrowser,veegDoor}=require('./helper');
 const pw=laadPlaywright();
+test('RTDocs zonder AI: kaart verplaatsen, ordenen, heropenen en weghalen blijft bewaard',{skip:geenBrowser(pw)},async()=>fixture(async({browser,base,token,api})=>{
+ const page=await pageFor(browser,base,token,1440);await drive(page);
+ await page.locator('#nieuwBord').click();await page.locator('#editor.aan').waitFor();
+ await page.locator('#titel').fill('Modelvrij kaartenbord');
+ const first=page.locator('[data-bnieuw]').first();await first.click();
+ await page.locator('[data-bv="titel"]').fill('Eerste kaart');
+ await first.click();await page.locator('[data-bv="titel"]').fill('Tweede kaart');
+ const titles=()=>page.locator('.bordkaart > div:first-child').allTextContents();
+ await page.locator('[data-bop="-1"]').click();
+ assert.deepEqual(await titles(),['Tweede kaart','Eerste kaart']);
+ await page.locator('[data-bop="1"]').click();
+ assert.deepEqual(await titles(),['Eerste kaart','Tweede kaart']);
+ await page.locator('[data-bschuif="1"]').click();
+ const moved=await page.locator('[data-bpaneel]').locator('..').getAttribute('data-bkaart');
+ await page.locator('[data-bschuif="-1"]').click();
+ assert.notEqual(await page.locator('[data-bpaneel]').locator('..').getAttribute('data-bkaart'),moved);
+ await page.locator('[data-bklaar]').click();
+ assert.equal(await page.locator('[data-bklaar]').innerText(),'Heropen');
+ await page.locator('[data-bklaar]').click();
+ assert.equal(await page.locator('[data-bklaar]').innerText(),'✓ Klaar');
+ await page.locator('[data-bweg]').click();assert.deepEqual(await titles(),['Eerste kaart']);
+ await page.locator('#editTerug').click();await page.locator('#nieuwBord').waitFor();
+ const doc=(await api('mijn')).docs.find(d=>d.titel==='Modelvrij kaartenbord');assert.ok(doc);
+ const saved=await api('open',{id:doc.id});
+ assert.deepEqual(saved.inhoud.lijsten.flatMap(l=>l.kaarten).map(k=>[k.titel,k.klaar]),[['Eerste kaart',false]]);
+ await page.reload();await page.waitForFunction(()=>window.RTGOffice&&window.RTGOffice.stand());await drive(page);
+ await page.locator('#mijnDocs [data-open="'+doc.id+'"]').click();await page.locator('#editor.aan').waitFor();
+ assert.deepEqual(await titles(),['Eerste kaart']);await page.close();
+}));
+test('Office: terug wacht op wijzigingen na een vertraagde echte autosave',{skip:geenBrowser(pw),timeout:120000},async()=>fixture(async({browser,base,token,api})=>{
+ const page=await pageFor(browser,base,token,1440);await drive(page);
+ await page.locator('#nieuwBord').click();await page.locator('#editor.aan').waitFor();
+ await page.locator('#titel').fill('Bewaren met late reactie');
+ await page.locator('[data-bnieuw]').first().click();await page.locator('[data-bv="titel"]').fill('Blijft');
+ await page.locator('[data-bnieuw]').first().click();await page.locator('[data-bv="titel"]').fill('Gaat weg');
+ let vrij,ontvangen,gehouden=false;
+ const wacht=new Promise(r=>{vrij=r}),klaar=new Promise(r=>{ontvangen=r});
+ try{
+  await page.route('**/api/kantoorpakket/bewaar',async route=>{
+   if(gehouden)return route.continue();gehouden=true;
+   const response=await route.fetch();ontvangen();await wacht;await route.fulfill({response});
+  });
+  await page.locator('[data-bv="titel"]').fill('Verdwijnt na deze autosave');
+  await klaar;
+  await page.locator('[data-bweg]').click();
+  await page.locator('#editTerug').click();
+  assert.equal(await page.locator('#editor.aan').isVisible(),true,'de editor blijft open zolang bewaren niet bevestigd is');
+  vrij();await page.locator('#nieuwBord').waitFor();
+  const doc=(await api('mijn')).docs.find(d=>d.titel==='Bewaren met late reactie');assert.ok(doc);
+  const saved=await api('open',{id:doc.id});
+  assert.deepEqual(saved.inhoud.lijsten.flatMap(l=>l.kaarten).map(k=>k.titel),['Blijft']);
+ }finally{vrij();await page.close();}
+}));
 test('Office: een oud lijstantwoord brengt geen verwijderd document terug in de drive of RTDocs',{skip:geenBrowser(pw)},async()=>{
  for(const front of [false,true])await fixture(async({browser,base,token,api})=>{
   const own=await api('maak',{soort:'tekst',titel:'Moet verdwenen blijven'});
@@ -12,11 +65,15 @@ test('Office: een oud lijstantwoord brengt geen verwijderd document terug in de 
   await page.locator('[data-rtd-documentrij="'+own.id+'"]').waitFor();await drive(page);
   let releaseOld,readyOld,held=false;
   const release=new Promise(r=>{releaseOld=r}),ready=new Promise(r=>{readyOld=r});
+  let deadline;
+  try {
   await page.route('**/api/kantoorpakket/mijn',async route=>{
    if(held)return route.continue();held=true;
    const response=await route.fetch();readyOld();await release;await route.fulfill({response});
   });
-  await page.evaluate(isFront=>{window.oldList=isFront?window.RTGDocs.vernieuw():window.RTGOffice.laad()},front);await ready;
+  await page.evaluate(isFront=>{window.oldList=isFront?window.RTGDocs.vernieuw():window.RTGOffice.laad()},front);
+  await Promise.race([ready,new Promise((_,reject)=>{deadline=setTimeout(()=>reject(new Error('Het vastgehouden lijstantwoord kwam niet binnen ('+(front?'RTDocs':'drive')+').')),15000)})]);
+  clearTimeout(deadline);
   const row=page.locator('#mijnDocs .doc[data-open="'+own.id+'"]');await drawer(page,row);await row.locator('.gb-doe').click();await confirmGesture(page);await row.waitFor({state:'detached'});
   await page.waitForFunction(id=>!document.querySelector('[data-rtd-documentrij="'+id+'"]'),own.id);
   assert.equal((await api('mijn')).docs.length,0,'de server heeft het document verwijderd');
@@ -24,7 +81,7 @@ test('Office: een oud lijstantwoord brengt geen verwijderd document terug in de 
   assert.equal(await row.count(),0,'een oud antwoord mag het document niet opnieuw in de lijst zetten');
   assert.equal(await page.locator('[data-rtd-documentrij="'+own.id+'"]').count(),0,'RTDocs blijft gelijk aan de bewaarde stand');
   assert.equal(await page.evaluate(()=>window.RTGOffice.stand().docs.length),0);
-  await page.close();
+  } finally { clearTimeout(deadline);releaseOld();await page.close(); }
  });
 });
 async function fixture(doe){

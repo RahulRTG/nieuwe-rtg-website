@@ -37,7 +37,14 @@ test('1. een uitgewerkte App Store-opdracht wordt live gezet en is bij leden zic
     { soort: 'nieuw', naam: 'RTG Reisdagboek Live', brief: 'Een app die je reis tot een dagboek maakt.' }, office);
   const id = maak.body.item.id;
   assert.ok(id, 'opdracht aangemaakt');
-  await api(base, '/api/office/werkplaats/uitwerken', { id }, office);       // sjabloon-terugval zet het plan
+  const uitwerking = await api(base, '/api/office/werkplaats/uitwerken', { id }, office);
+  assert.equal(uitwerking.status, 200);
+  assert.equal(uitwerking.body.ai, false, 'zonder provider is dit geen modelvoorstel');
+  assert.equal(uitwerking.body.modus, 'regels');
+  assert.equal(uitwerking.body.bron, 'werkplaats-regelkaart');
+  assert.equal(uitwerking.body.handmatig, true);
+  assert.equal(uitwerking.body.werkkaart.uitvoering, 'handmatig');
+  assert.equal(uitwerking.body.item.planMeta.bron, 'werkplaats-regelkaart');
   // voor publiceren moet het lid dit nog nergens zien
   const voor = await api(base, '/api/mall/apps/catalogus', { categorie: 'werkplaats' }, lid);
   assert.equal(voor.body.totaal, 0, 'nog niets in de Werkplaats-plank');

@@ -145,7 +145,9 @@
     try {
       var r = await Geld.api('/api/geld/rahul', { vraag: vraag });
       var gg = r.gegevens || [];
-      uit.innerHTML = '<p>' + Geld.esc(r.antwoord || '') + '</p>' + (gg.length ? verant(gg) : '');
+      var herkomst = r.ai === false && r.modus === 'regels'
+        ? '<p class="ovVerant stil">Regelberekening uit uw geldbeeld; geen model gebruikt.</p>' : '';
+      uit.innerHTML = '<p>' + Geld.esc(r.antwoord || '') + '</p>' + herkomst + (gg.length ? verant(gg) : '');
       inEl.value = '';
     } catch (e) {
       /* de hint hoort alleen bij "niet ingelogd" (401); een 500 of

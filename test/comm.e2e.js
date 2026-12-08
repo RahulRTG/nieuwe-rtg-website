@@ -77,14 +77,53 @@ async function drieLeden(base) {
   return { A, B, C, ka: TIERS.A, kb: TIERS.B, kc: TIERS.C };
 }
 
-async function metServer(fn) {
+async function metServer(fn, env = {}) {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-comm-'));
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_DEMO: '1' } });
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_DEMO: '1', ...env } });
   try { await fn(base); } finally {
-    stop(child);
+    await stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 }
+
+test('AI-vrije antwoordkaart behoudt het eigen bericht tot expliciet versturen',
+  { skip: geenBrowser(pw), timeout: 60000 }, async () => {
+    await metServer(async base => {
+      const { A, B, kb } = await drieLeden(base);
+      const g = await post(base, '/api/comm/begin', { met: kb }, A.token);
+      assert.equal(g.ok, true);
+      const id = g.gesprek.id;
+      const browser = await pw.chromium.launch(browserOpties(pw));
+      try {
+        const ctx = await browser.newContext({ serviceWorkers: 'block' });
+        await ctx.addInitScript(token => {
+          localStorage.setItem('rtg_member_token', token);
+          localStorage.setItem('rtg_lang', 'nl');
+          localStorage.setItem('rtg_cookieinfo_v1', '1');
+        }, A.token);
+        const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+        await page.goto(base + '/apps/comm.html?gesprek=' + encodeURIComponent(id));
+        const tekst = 'Mijn eigen antwoord blijft behouden zonder AI.';
+        await page.locator('#veld').fill(tekst);
+        await page.locator('.rtg-adaptive-surface [aria-label="Bediening openen"]').click();
+        await page.locator('.rtg-adaptive-controls').getByRole('button', { name: 'Stel een antwoord op', exact: true }).click();
+        await page.locator('#bladWaas.open').waitFor();
+        assert.match(await page.locator('#blad').textContent(), /Handmatige antwoordkaart/);
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#veld').inputValue(), tekst);
+        const voor = await post(base, '/api/comm/gesprek', { id }, B.token);
+        assert.equal(voor.gesprek.berichten.length, 0, 'kaart verstuurt niets');
+        const verstuurd = page.waitForResponse(r => r.url().endsWith('/api/comm/stuur'));
+        await page.locator('#stuur').click();
+        assert.equal((await verstuurd).status(), 200);
+        await page.reload();
+        const na = await post(base, '/api/comm/gesprek', { id }, B.token);
+        assert.equal(na.gesprek.berichten.length, 1);
+        assert.equal(na.gesprek.berichten[0].tekst, tekst);
+        assert.deepEqual(fouten, []);
+      } finally { await browser.close(); }
+    }, { RTG_AI_UIT: '1', RTG_EXTERNE_AI_UIT: '1' });
+  });
 
 test('een gesprek is van zijn deelnemers: een vreemde komt er langs geen enkele weg in', async () => {
   await metServer(async (base) => {

@@ -82,6 +82,18 @@
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Dat lukte niet.'); return d; }); });
   }
   function zeg(t) { if (kamer.beurt) kamer.beurt('rahul', t); }
+  function kijkenMag() {
+    /* De afgeleide serverpolicy is de enige bron voor de harde stand. Zonder
+       die policy blijft een foto uit voorzorg op het toestel. */
+    return !!(root.RTGAIBeleid && root.RTGAIBeleid.aiVrij === false);
+  }
+  function handmatigeKijkRoute(d) {
+    var kaart = d && d.werkkaart || {}, stappen = (kaart.volgende || []).map(function (stap) {
+      return String(stap && stap.label || '').trim(); }).filter(Boolean);
+    return 'Handmatige route: ' + (kaart.titel || 'Foto-beschrijfkaart') + '. ' +
+      (kaart.tekst || d.tekst || 'De foto is niet automatisch geïnterpreteerd.') +
+      (stappen.length ? ' Volgende stap: ' + stappen.join(' Daarna: ') : '');
+  }
 
   /* ---------- kijk: wat is dit? ---------- */
   function toonFoto(dataUrl) {
@@ -96,11 +108,19 @@
     if (bel) bel.insertBefore(berichtBeeld, bel.firstChild);
   }
   async function kijk() {
+    if (!kijkenMag()) {
+      zeg('Handmatige route: Foto-beschrijfkaart. In de AI-vrije werkmodus blijft je foto op dit toestel. Beschrijf zelf zichtbare tekst, kleur, vorm of schade en vraag een mens om hulp als dat nodig is.');
+      if (kamer.zetVeld) kamer.zetVeld('Ik zie: ');
+      return;
+    }
     var foto = await vraagFoto(true);
     if (!foto) return;
     toonFoto(foto);
     if (kamer.tikt) kamer.tikt(true);
-    try { var d = await api('/api/rahul/kijk', { foto: foto, vraag: 'Wat is dit?' }); zeg(d.tekst); }
+    try {
+      var d = await api('/api/rahul/kijk', { foto: foto, vraag: 'Wat is dit?' });
+      zeg(d && d.handmatig === true && d.werkkaart ? handmatigeKijkRoute(d) : d.tekst);
+    }
     catch (e) { zeg(e.message); }
     finally { if (kamer.tikt) kamer.tikt(false); }
   }
@@ -150,7 +170,9 @@
     };
     var eerste = greep.querySelector('button');
     greep.insertBefore(mk('data-deel', 'Deel', 'Een foto ergens neerzetten', deel), eerste);
-    greep.insertBefore(mk('data-kijk', 'Kijk', 'Foto maken; Rahul zegt wat het is', kijk), eerste);
+    var magKijken = kijkenMag();
+    greep.insertBefore(mk('data-kijk', magKijken ? 'Kijk' : 'Beschrijf',
+      magKijken ? 'Foto maken; Rahul zegt wat het is' : 'Beschrijf een foto handmatig; de camera blijft dicht', kijk), eerste);
     return true;
   }
   // de schermlaag kan een tel later klaar zijn; even geduld, dan opgeven

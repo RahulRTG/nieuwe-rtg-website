@@ -8,6 +8,8 @@
 
    Afgesplitst van ./rendezvous.js toen de Presence Graph erbij kwam. Krijgt de
    gedeelde context van daar. */
+const { isAiVrij, reden, werkkaart } = require('../lib/ai-vrij');
+
 module.exports = (ctx) => {
   const { R, AW, B, mag, codenaam, schoon, matchesVan, anthropic, Projection } = ctx;
 
@@ -39,10 +41,35 @@ module.exports = (ctx) => {
     });
     const locatie = projectie.voorkeursStad || '';
     const opties = projectie.openLocaties || [];
-    const wanneer = projectie.presence && projectie.presence[0]
-      ? ' U bent daar allebei van ' + projectie.presence[0].van + ' tot ' + projectie.presence[0].tot + '.' : '';
     const q = schoon(vraag, 300);
     const ctxTekst = JSON.stringify(projectie);
+    const handmatigeDatekaart = () => {
+      const plaats = locatie
+        ? 'Beschikbare locatie: ' + locatie + '.'
+        : 'Er is nog geen gedeelde locatie gekozen.';
+      const kaart = werkkaart({
+        capability: 'rendezvous.date',
+        titel: 'Handmatig ontmoetingsvoorstel',
+        beperking: isAiVrij()
+          ? reden('Rendez-vous')
+          : 'Er is geen modelprovider beschikbaar. RTG schetst geen nagebootst persoonlijk datevoorstel.',
+        velden: [
+          { id: 'locatie', label: 'Locatie', verplicht: true, uitleg: 'Kies alleen uit locaties waar u beiden voor openstaat.' },
+          { id: 'moment', label: 'Moment', verplicht: true, uitleg: 'Stem dag en tijd zelf met de match af.' },
+          { id: 'vorm', label: 'Vorm van de ontmoeting', verplicht: true, uitleg: 'Beschrijf een setting zonder een reservering te beloven.' }
+        ],
+        volgende: [
+          { type: 'afstemmen', label: 'Stem locatie, moment en vorm met de match af' },
+          { type: 'rechterhand', label: 'Vraag De Rechterhand pas na beider akkoord om uitvoering' }
+        ],
+        tekst: 'Handmatige werkkaart: kies samen met ' + projectie.matchCodenaam +
+          ' een locatie, moment en vorm voor een eerste ontmoeting. ' + plaats
+      });
+      return { status: 200, ok: true, ai: false, modus: 'handmatig', handmatig: true,
+        bron: 'handmatige-werkkaart', locatie, opties, antwoord: kaart.tekst,
+        werkkaart: kaart, gefilterd: false };
+    };
+    if (isAiVrij() || !anthropic) return handmatigeDatekaart();
     if (anthropic) {
       try {
         const res = await anthropic.messages.create({
@@ -56,15 +83,12 @@ module.exports = (ctx) => {
         const tekst = res.content && res.content[0] && res.content[0].text;
         if (tekst) {
           const veilig = Projection.rahulOutputGuard(tekst, projectie, [mij, zij]);
-          return { status: 200, ok: true, locatie, opties, antwoord: veilig.tekst, gefilterd: !veilig.ok };
+          return { status: 200, ok: true, ai: true, modus: 'model', handmatig: false,
+            bron: 'model', locatie, opties, antwoord: veilig.tekst, gefilterd: !veilig.ok };
         }
       } catch (e) { /* val terug */ }
     }
-    const demo = locatie
-      ? 'Wat een mooie match. U bent allebei in ' + locatie + '.' + wanneer + (projectie.gedeeldDagdeel ? ' ' + projectie.gedeeldDagdeel.charAt(0).toUpperCase() + projectie.gedeeldDagdeel.slice(1) + ' komt u beiden uit.' : '') + ' Een uitgelezen moment voor een eerste ontmoeting. Denk aan een rustig diner met uitzicht, ruim de tijd, niets gehaast. Zegt u het woord, dan legt De Rechterhand het samen met ' + projectie.matchCodenaam + ' vast; ik beloof niets voordat het rond is.'
-      : 'Wat een mooie match met ' + projectie.matchCodenaam + '. U heeft nog geen gedeelde locatie aangegeven; laat mij weten waar u openstaat voor een ontmoeting, dan schets ik een date en regelt De Rechterhand de rest.';
-    const veilig = Projection.rahulOutputGuard(demo, projectie, [mij, zij]);
-    return { status: 200, ok: true, demo: true, locatie, opties, antwoord: veilig.tekst, gefilterd: !veilig.ok };
+    return handmatigeDatekaart();
   }
 
   return { rvDate };

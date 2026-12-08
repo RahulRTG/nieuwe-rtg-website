@@ -60,10 +60,10 @@
     return '<section class="ds-kaart"><div class="ds-kaart__inhoud">' + (kop ? '<h3 class="ds-kaart__titel">' + kop + '</h3>' : '') +
       (tekst ? '<p class="ds-meta">' + tekst + '</p>' : '') + (binnen || '') + '</div></section>';
   }
-  function aiBlok(hint) { return R.vraagBlok(hint, 'De AI-operations adviseert; schakelen doet u zelf. Veiligheid voor snelheid.'); }
+  function aiBlok(hint) { return R.vraagBlok(hint, 'Werkkaart voor de operatie: zonder model ziet u cockpitregels met bron; u schakelt zelf. Veiligheid voor snelheid.'); }
   function koppelBasis() {
     $('#terug').addEventListener('click', kiesScherm);
-    R.koppelVraag(api, '/api/lucht/ai');
+    R.koppelVraag(api, '/api/lucht/ai', function () { return W.token; });
   }
   function veld(label, invoer) { return '<label class="ds-veldlabel">' + label + invoer + '</label>'; }
   function opties(lijst) { return lijst.map(function (o) { return '<option' + (o[1] ? ' value="' + o[0] + '"' : '') + '>' + (o[1] || o[0]) + '</option>'; }).join(''); }

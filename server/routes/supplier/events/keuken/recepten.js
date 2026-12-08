@@ -5,12 +5,15 @@
 module.exports = (kern) => {
   const { ALT_IDEE, anthropic, app, logActivity, save, supplierAuth } = kern;
   const { dagContext } = require('../../../../kern/context');
+  const { isAiVrij } = require('../../../../lib/ai-vrij');
+  const hash = tekst => require('node:crypto').createHash('sha256').update(tekst).digest('hex');
+  const herkomst = (tekst, ai) => ({ ai, bron: ai ? 'modelconcept' : 'keukenregels', hash: hash(tekst) });
 
 app.post('/api/supplier/menu/recipe', supplierAuth, async (req, res) => {
   const m = (req.supplier.menu || []).find(x => x.id === req.body.itemId);
   if (!m) return res.status(404).json({ error: 'Gerecht niet gevonden.' });
   let recept = null;
-  if (anthropic) {
+  if (anthropic && !isAiVrij()) {
     try {
       const msg = await anthropic.messages.create({
         model: 'claude-sonnet-5', max_tokens: 700,
@@ -20,6 +23,7 @@ app.post('/api/supplier/menu/recipe', supplierAuth, async (req, res) => {
       recept = String(msg.content[0].text || '').trim().slice(0, 1500);
     } catch (err) { recept = null; }
   }
+  const ai = !!recept;
   if (!recept) {
     recept = '1. Mise en place: alle ingredienten voor ' + m.name + ' afwegen en klaarzetten.\n' +
       (m.desc ? '2. Basis: ' + m.desc + '\n' : '2. Basis volgens de huisreceptuur van ' + req.supplier.name + '.\n') +
@@ -30,11 +34,12 @@ app.post('/api/supplier/menu/recipe', supplierAuth, async (req, res) => {
       '(Laat de manager dit recept aanscherpen in het Kantoor, of configureer een modelprovider voor een uitgewerkt recept.)';
   }
   m.recept = recept;
+  m.kennisHerkomst = { ...m.kennisHerkomst, recept: herkomst(recept, ai) };
   save();
   logActivity(req.supplier.code, req.actor, 'zette het recept van ' + m.name + ' op de bon');
   // bewust geen sync-broadcast: het scherm dat het recept opvroeg werkt zijn
   // eigen menukopie bij, andere schermen zien het bij hun eerstvolgende refresh
-  res.json({ ok: true, recept, ai: !!anthropic });
+  res.json({ ok: true, recept, ai, bron: m.kennisHerkomst.recept.bron });
 });
 
 /* De gerechtenkennis op het keukenscherm: tik op een gerecht en vraag het
@@ -91,9 +96,15 @@ app.post('/api/supplier/menu/kennis', supplierAuth, async (req, res) => {
   if (!def) return res.status(400).json({ error: 'Onbekende kennissoort.' });
   m.kennis = m.kennis || {};
   const bestaand = soort === 'recept' ? (m.recept || m.kennis.recept) : m.kennis[soort];
-  if (bestaand && !req.body.opnieuw) return res.json({ ok: true, tekst: bestaand, cached: true, ai: !!anthropic });
+  if (bestaand && !req.body.opnieuw) {
+    const h = m.kennisHerkomst && m.kennisHerkomst[soort];
+    const bekend = h && h.hash === hash(bestaand);
+    // Een oude of handmatig gewijzigde tekst krijgt nooit de herkomst van de huidige provider.
+    return res.json({ ok: true, tekst: bestaand, cached: true,
+      ai: bekend ? h.ai : null, bron: bekend ? h.bron : 'opgeslagen-herkomst-onbekend' });
+  }
   let tekst = null;
-  if (anthropic) {
+  if (anthropic && !isAiVrij()) {
     try {
       const msg = await anthropic.messages.create({
         model: 'claude-sonnet-5', max_tokens: 700, system: def.sys,
@@ -102,12 +113,14 @@ app.post('/api/supplier/menu/kennis', supplierAuth, async (req, res) => {
       tekst = String(msg.content[0].text || '').trim().slice(0, 1500);
     } catch (err) { tekst = null; }
   }
+  const ai = !!tekst;
   if (!tekst) tekst = def.val(req.supplier, m);
   m.kennis[soort] = tekst;
+  m.kennisHerkomst = { ...m.kennisHerkomst, [soort]: herkomst(tekst, ai) };
   if (soort === 'recept') m.recept = tekst;
   save();
   logActivity(req.supplier.code, req.actor, 'vroeg ' + soort + ' van ' + m.name + ' op');
-  res.json({ ok: true, tekst, ai: !!anthropic });
+  res.json({ ok: true, tekst, ai, bron: m.kennisHerkomst[soort].bron });
 });
 
 };

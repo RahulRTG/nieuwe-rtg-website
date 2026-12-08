@@ -35,6 +35,39 @@ module.exports = (sctx) => {
     sseToCustomer(key, 'sync', { scope: 'ontmoeting' });
     return { status: 200, ok: true, sosId: s.id };
   }
+
+  /* Een tekstregel is geen tweede noodknop en ook geen automatisch 112-bericht.
+     Hij hoort bij een al open SOS en geeft het lid een modelvrije, tekst-eerste
+     weg naar dezelfde meldkamer als beeld en geluid niet bruikbaar zijn. De
+     regel wordt bij de SOS bewaard, zodat hij niet verdwijnt wanneer het
+     kantoorscherm net opnieuw laadt. */
+  const TEKST_MAX = 400;
+  function noodTekstNaarKantoor(key, dateId, tekst) {
+    lijsten();
+    const d = dateVoor(key, dateId);
+    if (!d) return { status: 404, error: 'Afspraak niet gevonden.' };
+    const open = Array.isArray(d.sos) ? d.sos.filter(s => !s.ok) : [];
+    if (!open.length) return { status: 409, error: 'Er loopt geen SOS op deze afspraak.' };
+    const inhoud = String(tekst == null ? '' : tekst).replace(/\s+/g, ' ').trim().slice(0, TEKST_MAX);
+    if (!inhoud) return { status: 400, error: 'Typ eerst een bericht voor RTG-kantoor.' };
+
+    // Een deelnemer kan ook reageren op de SOS van de ander; kies anders diens
+    // eigen open melding. De tekst blijft zo bij precies de noodsituatie horen.
+    const s = open.find(x => x.door === key) || open[0];
+    s.teksten = Array.isArray(s.teksten) ? s.teksten : [];
+    const regel = { id: id(), door: key, codenaam: codenaamVan(key), tekst: inhoud, at: nu(), bron: 'handmatig' };
+    s.teksten.unshift(regel);
+    if (s.teksten.length > 100) s.teksten.length = 100;
+    save();
+
+    /* De meldkamer krijgt de regel direct én bij een herlaadbare SOS-stand.
+       `tekst` wordt in de browser uitsluitend als textContent getoond. */
+    sseToOffice('ontmoeting-signaal', { dateId: d.id, van: key, codenaam: regel.codenaam,
+      payload: { tekst: regel.tekst, bron: regel.bron } });
+    sseToOffice('sync', { scope: 'ontmoeting' });
+    return { status: 200, ok: true, tekstId: regel.id };
+  }
+
   // RTG-kantoor handelt een SOS af
   function sosAf(dateId, sosId, door) {
     lijsten();
@@ -104,5 +137,5 @@ module.exports = (sctx) => {
     return n;
   }
 
-  return { sos, sosAf, signaalNaarKantoor, signaalNaarLid, vergeetSosPosities };
+  return { sos, noodTekstNaarKantoor, sosAf, signaalNaarKantoor, signaalNaarLid, vergeetSosPosities };
 };

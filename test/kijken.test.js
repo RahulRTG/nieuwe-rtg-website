@@ -37,12 +37,13 @@ test('de foto-poort', async (t) => {
 });
 
 test('kijken zelf', async (t) => {
-  await t.test('zonder AI-sleutel gokt hij NIET, hij zegt het gewoon', async () => {
+  await t.test('zonder AI-sleutel gokt hij NIET, maar geeft hij een handmatige foto-beschrijfkaart', async () => {
     const { kijk } = maakKijken({ anthropic: null });
     const r = await kijk(PNG, 'Wat is dit?');
-    assert.equal(r.status, 503);
-    assert.match(r.error, /niet raden|niet kijken/i);
-    assert.ok(!r.tekst);
+    assert.equal(r.ok, true);
+    assert.equal(r.handmatig, true);
+    assert.match(r.tekst, /niet.*raden|zonder model/i);
+    assert.equal(r.werkkaart.uitvoering, 'handmatig');
   });
 
   await t.test('zonder foto komt er een nette fout, geen aanroep', async () => {
@@ -69,14 +70,33 @@ test('kijken zelf', async (t) => {
   await t.test('een lege uitkomst wordt niet als antwoord verkocht', async () => {
     const { kijk } = maakKijken({ anthropic: { messages: { create: async () => ({ content: [{ type: 'text', text: '   ' }] }) } } });
     const r = await kijk(PNG, '');
-    assert.equal(r.status, 502);
+    assert.equal(r.ai, false);
+    assert.equal(r.handmatig, true);
+    assert.equal(r.werkkaart.uitvoering, 'handmatig');
   });
 
-  await t.test('een fout van het model komt eerlijk terug', async () => {
+  await t.test('een fout van het model laat de handmatige beschrijfkaart bruikbaar', async () => {
     const { kijk } = maakKijken({ anthropic: { messages: { create: async () => { throw new Error('boem'); } } } });
     const r = await kijk(PNG, '');
-    assert.equal(r.status, 502);
-    assert.match(r.error, /boem/);
+    assert.equal(r.ai, false);
+    assert.equal(r.handmatig, true);
+    assert.equal(r.werkkaart.uitvoering, 'handmatig');
+  });
+
+  await t.test('de harde AI-vrije stand wint ook van een ingeprikte modelclient', async () => {
+    const oud = process.env.RTG_AI_UIT;
+    let geroepen = false;
+    process.env.RTG_AI_UIT = '1';
+    try {
+      const { kijk } = maakKijken({ anthropic: { messages: { create: async () => { geroepen = true; return {}; } } } });
+      const r = await kijk(PNG, 'Wat is dit?');
+      assert.equal(r.ai, false);
+      assert.equal(r.handmatig, true);
+      assert.equal(r.bron, 'handmatige-werkkaart');
+      assert.equal(geroepen, false);
+    } finally {
+      if (oud == null) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud;
+    }
   });
 
   await t.test('DE GRENS staat in de opdracht: geen mensen beschrijven, geen diagnose', () => {

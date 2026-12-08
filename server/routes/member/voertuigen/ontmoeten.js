@@ -7,7 +7,7 @@ module.exports = (vctx) => {
     express, findSupplier, geborenVan, leeftijdVan, liveCodename,
     notifySupplier, save, schoon, sseToOffice, sseToSupplier,
     salonZichtbaar, ontmoetZet, ontmoetPos, ontmoetKies, ontmoetTeken,
-    ontmoetHier, ontmoetStop, ontmoetSos, ontmoetSignaalKantoor, ontmoetMijnState,
+    ontmoetHier, ontmoetStop, ontmoetNood, ontmoetSignaalKantoor, ontmoetMijnState,
     avShowroom, avAanbevolen, avProefrit, avKoop, avInruil,
     avTeken, avMijnDeals, zorgVoor, zorgContact, media,
     boekingMetRef, boekingenVanZaak, boekingenVoegToe, openLijn } = vctx;
@@ -55,9 +55,17 @@ app.post('/api/ontmoeten/stop', auth, (req, res) => {
 });
 app.post('/api/ontmoeten/sos', auth, (req, res) => {
   const key = ontmoetKey(req, res); if (!key) return;
-  const r = ontmoetSos(key, String(req.body.dateId || ''), req.body.bericht, coord(req.body.lat, 90), coord(req.body.lng, 180));
+  const r = ontmoetNood.meld(key, String(req.body.dateId || ''), req.body.bericht, coord(req.body.lat, 90), coord(req.body.lng, 180));
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json({ ok: true, sosId: r.sosId });
+});
+// Modelvrije tekstbaan naar de meldkamer tijdens een open SOS. Dit staat los
+// van WebRTC: een weigering van camera of microfoon sluit een noodtekst niet af.
+app.post('/api/ontmoeten/noodtekst', auth, (req, res) => {
+  const key = ontmoetKey(req, res); if (!key) return;
+  const r = ontmoetNood.tekst(key, String(req.body.dateId || ''), req.body.tekst);
+  if (r.error) return res.status(r.status).json({ error: r.error });
+  res.json({ ok: true, tekstId: r.tekstId });
 });
 // WebRTC-signaal van het lid naar RTG-kantoor (live meekijken bij een SOS)
 app.post('/api/ontmoeten/signaal', auth, (req, res) => {

@@ -19,7 +19,7 @@ const CONTRACTEN = {
   },
   'POST /api/salon/ondertitels': {
     mutatieId: 'salon.media.ondertitels', herkomst: 'mens',
-    semantiek: { klasse: 'sleutelVereist' }, toegang: AUTH, stand: 'PROTECTED',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'PROTECTED',
     bewijs: { gemeten: 'test/salon-app.test.js bewaart tijdregels bij één sessiegebonden upload en blokkeert een andere uploader', op: '2026-09-19' },
     afgetekend: { door: 'Codex, Salon-media- en ondertitelflow gelezen en beproefd', op: '2026-09-19' }
   },

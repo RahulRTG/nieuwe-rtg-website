@@ -337,10 +337,11 @@ test('de hulpvrager trekt zijn toestemming zelf in, en dan stopt het werk', asyn
    ------------------------------------------------------------------------- */
 test('de publieke app toont geen enkel getal over hulpvragen en geen namen', async () => {
   const jaar = new Date(Date.now() + 200 * 86400000).toISOString().slice(0, 10);
+  const volgendeWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
   const vv = await os_('/api/rtfos/vrijwilliger/maak', { stad: STAD, naam: 'Begeleider Publiek' });
   await os_('/api/rtfos/vrijwilliger/zet', { id: vv.body.vrijwilliger.id, status: 'actief', gedragscode: true, vogGeldigTot: jaar });
   const a = await os_('/api/rtfos/activiteit/maak', { stad: STAD, naam: 'Buurtmaaltijd Poelenburg', soort: 'buurtmaaltijd',
-    capaciteit: 40, wanneer: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), tijd: '18:00', locatie: 'buurthuis' });
+    capaciteit: 40, wanneer: volgendeWeek, tijd: '18:00', locatie: 'buurthuis' });
   assert.equal(a.status, 200, JSON.stringify(a.body));
   await os_('/api/rtfos/activiteit/open', { id: a.body.activiteit.id });
 

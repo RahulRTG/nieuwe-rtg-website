@@ -6,6 +6,8 @@
 module.exports = [
   { van: 'domein:aanmeldingen', naar: 'domein:onboarding', soort: 'DOMEINRELATIE',
     reden: 'de automatische abonnementsovereenkomst gebruikt de bestaande versiegebonden onboarding-ondertekening als ontvangstbewijs; onboarding beslist niet over prijs, betaling, rechten of contractstand' },
+  { van: 'domein:salon', naar: 'domein:media-invoer', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'De Salon importeert aangeleverde RTG-tijdregelbestanden (JSON versie 1) via de gedeelde pure media-invoerparser; uploadbezit, bewaartermijn en ondertitelversie blijven bij de Salon. Dit voorkomt een tweede parser en geeft geen toegang tot bestanden of modellen.' },
   { van: 'domein:personalos', naar: 'domein:toegankelijk', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'PersonalOS projecteert het bestaande toegankelijkheidsprofiel in de persoonlijke compositie; kern/toegankelijk blijft eigenaar en PersonalOS maakt geen tweede profiel of bevoegdheid' },
   /* HET REISAANBOD EN HET REISBUREAU DELEN EEN DEUR. kern/reisaanbod.js schrijft

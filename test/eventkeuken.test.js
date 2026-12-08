@@ -110,6 +110,15 @@ test('3. een vervangend gerecht, ook zonder AI-sleutel', async () => {
   assert.ok(alt.body.alternative.name && alt.body.alternative.name.length > 3, 'er komt een naam terug');
   assert.match(alt.body.alternative.name + ' ' + alt.body.alternative.desc, /noten/i, 'het allergeen staat erin');
   assert.equal(alt.body.ai, false, 'zonder sleutel komt het uit de vaste ideeenlijst');
+  assert.deepEqual(alt.body.alternative.herkomst, {
+    ai: false, modus: 'regels', bron: 'allergie-regelkaart', handmatig: true, chefControleNodig: true
+  }, 'de vaste regelkaart draagt haar herkomst en verplichte chefcontrole mee');
+  assert.match(alt.body.alternative.desc, /geen veiligheidsbevestiging|chef.*controle/i,
+    'de regelkaart doet geen veiligheidsbelofte');
+  const bewaard = (await api('/api/supplier/state', {}, chef)).body.state.events.find(x => x.id === eventId)
+    .allergies.find(x => x.id === allergieId).alternative;
+  assert.deepEqual(bewaard.herkomst, alt.body.alternative.herkomst,
+    'ook de bewaarde variant houdt de herkomst vast');
 });
 
 test('4. de mise en place: per allergeen een taak die gescheiden werken afdwingt', async () => {

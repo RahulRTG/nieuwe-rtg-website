@@ -26,6 +26,7 @@
 'use strict';
 
 const { tekst } = require('../../ai-kort');
+const { werkkaart } = require('../../lib/ai-vrij');
 
 const TOON = 'Je bent Rahul, de assistent van Rahul Travel Group. Schrijf rustig, zeker en zonder ' +
   'opsmuk: geen uitroeptekens, geen verkooppraat, geen vleierij. Antwoord in het Nederlands. ' +
@@ -34,7 +35,6 @@ const TOON = 'Je bent Rahul, de assistent van Rahul Travel Group. Schrijf rustig
   'Mensen heten hier bij hun CODENAAM; gebruik die en vraag nooit om een echte naam. ' +
   'Je benadert zelf niemand en je belooft nooit een baan, een opdracht of toegang tot een pas.';
 
-const geenAI = { status: 503, error: 'Rahul is nu niet bereikbaar. Probeer het zo nog eens.' };
 
 module.exports = ({ anthropic, netwerk, inzicht, codenaamVan }) => {
 
@@ -98,6 +98,35 @@ module.exports = ({ anthropic, netwerk, inzicht, codenaamVan }) => {
     return String(w).slice(0, 200);
   };
 
+  function handmatigeLens(lensNaam, lens, stof, invoer) {
+    const vraag = String((invoer || {}).q || '').trim();
+    const namen = stof.map(r => r.codenaam || r.naam || r.id || '').filter(Boolean).slice(0, 12);
+    const soorten = {
+      netwerk: 'Bekijk per persoon welke zichtbare gezamenlijke context er werkelijk staat; kies zelf of en wie u wilt spreken.',
+      recruiter: 'Vergelijk per profiel alleen de zichtbare velden met uw eigen functie-eisen; rangschik of beoordeel mensen niet automatisch.',
+      sales: 'Bekijk per onderneming alleen de open zichtbare gegevens; bepaal zelf welke vervolgvraag of contactstap gepast is.'
+    };
+    const tekstKaart = 'HANDMATIGE BEOORDELINGSKAART: er is geen automatisch advies of rangorde gemaakt.\n\n' +
+      (vraag ? 'Uw vraag: ' + vraag + '\n' : '') +
+      'Zichtbare resultaten: ' + (namen.join(', ') || 'geen benoembare resultaten') + '.\n\n' +
+      (soorten[lensNaam] || 'Lees de zichtbare gegevens en bepaal zelf een vervolg.') +
+      '\n\nNoteer alleen feiten die u in de resultaten kunt terugvinden, wat u nog niet weet en uw eigen volgende stap.';
+    return {
+      ok: true, lens: lensNaam, stof, antwoord: tekstKaart, stand: 'handmatig', handmatig: true, ai: false,
+      bron: 'handmatige-werkkaart',
+      werkkaart: werkkaart({
+        capability: lens.vermogen, titel: 'Beoordelingskaart',
+        beperking: 'RTG maakt zonder model geen persoons-, kandidaat- of verkoopadvies.',
+        velden: [
+          { id: 'feiten', label: 'Zichtbare feiten', verplicht: true, uitleg: 'Noteer alleen wat werkelijk in de resultaten staat.' },
+          { id: 'onbekend', label: 'Wat ontbreekt?', verplicht: true, uitleg: 'Maak onzekerheid expliciet.' },
+          { id: 'volgendeStap', label: 'Uw eigen volgende stap', verplicht: false, uitleg: 'U beslist zelf over contact of vervolg.' }
+        ],
+        volgende: [{ type: 'editor', label: 'Werk verder vanuit de zichtbare resultaten' }], tekst: tekstKaart
+      })
+    };
+  }
+
   /* Een lens draaien. Geeft ALTIJD terug wat het model te zien kreeg (`stof`),
      en dat is geen extraatje: een antwoord waarvan je de grond niet kunt
      nakijken, is een orakel. Zo kan het scherm naast het advies laten staan
@@ -119,7 +148,7 @@ module.exports = ({ anthropic, netwerk, inzicht, codenaamVan }) => {
       'De vraag van de gebruiker: ' + String((invoer || {}).q || '(geen)') + '\n\n' +
       'De gegevens die hij mag zien:\n' + JSON.stringify(stof, null, 1),
       { max: 700 });
-    if (!t) return { ...geenAI, lens: lensNaam, stof };
+    if (!t) return handmatigeLens(lensNaam, lens, stof, invoer);
     return { ok: true, lens: lensNaam, stof, antwoord: t };
   }
 

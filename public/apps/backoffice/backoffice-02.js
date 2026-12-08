@@ -46,14 +46,17 @@
       const pos = dt.deelnemers.filter(p => p.pos).map(p => escHtml(p.codenaam) + ': ' + p.pos.lat.toFixed(4) + ', ' + p.pos.lng.toFixed(4)).join(' · ') || T('bo.ontgeenpos','nog geen locatie');
       const status = dt.status === 'noodgeval' ? ''+T('bo.ontnood','NOODGEVAL') : dt.status === 'actief' ? ''+T('bo.ontactief','loopt') : ''+T('bo.onttekenen','wacht op tekenen');
       let sosBlok = '';
-      if (nood) sosBlok = dt.sos.map(s =>
-        '<div class="s-1d6sgl7">'+
-        '<b class="s-1l3c0pq">'+escHtml(s.door)+'</b> · '+escHtml(s.bericht)+
-        '<div class="s-15zpg3n">'+
-        '<button class="vbtn ok" data-live="'+dt.id+'" data-naam="'+escHtml(s.door)+'">'+T('bo.ontlive','Live meekijken')+'</button>'+
-        '<a class="vbtn s-16ipkp2" href="tel:112">'+T('bo.ont112','Bel 112')+'</a>'+
-        '<button class="vbtn" data-sosaf="'+dt.id+'" data-sosid="'+s.id+'">'+T('bo.ontsosaf','SOS afgehandeld')+'</button>'+
-        '</div></div>').join('');
+      if (nood) sosBlok = dt.sos.map(s => {
+        const teksten = (s.teksten || []).map(t =>
+          '<div class="sub"><b>'+escHtml(t.door)+'</b>: '+escHtml(t.tekst)+' <span class="geraden">('+T('bo.onthandmatig','handmatig getypt')+')</span></div>').join('');
+        return '<div class="s-1d6sgl7">'+
+          '<b class="s-1l3c0pq">'+escHtml(s.door)+'</b> · '+escHtml(s.bericht)+teksten+
+          '<div class="s-15zpg3n">'+
+          '<button class="vbtn ok" data-live="'+dt.id+'" data-naam="'+escHtml(s.door)+'">'+T('bo.ontlive','Live meekijken')+'</button>'+
+          '<a class="vbtn s-16ipkp2" href="tel:112">'+T('bo.ont112','Bel 112')+'</a>'+
+          '<button class="vbtn" data-sosaf="'+dt.id+'" data-sosid="'+s.id+'">'+T('bo.ontsosaf','SOS afgehandeld')+'</button>'+
+          '</div></div>';
+      }).join('');
       return '<div class="vrow ' + (nood ? 's-1o5v06e' : '') + '"><div class="vi s-186m9vs">'+
         '<div class="nm">'+RTGGlyf.tekst(dt.icon)+' '+escHtml(dt.activiteitLabel)+' <span class="s-1caek87">· '+namen+'</span></div>'+
         '<div class="sub">'+status+' · '+pos+'</div>'+ sosBlok +'</div></div>';
@@ -63,4 +66,3 @@
     }));
     el.querySelectorAll('[data-live]').forEach(b => b.addEventListener('click', () => ontLiveWacht(b.dataset.live, b.dataset.naam)));
   }
-

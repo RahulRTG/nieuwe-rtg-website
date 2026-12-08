@@ -33,9 +33,10 @@ module.exports = (ctx) => {
         }
       } catch (e) { /* val terug op het atelier-sjabloon */ }
     }
+    const viaModel = Boolean(concept);
     o.concept = concept || maakConcept(o.categorie, o.brief, o.naam, scho);
     o.updatedAt = nu(); save();
-    return { ok: true, ontwerp: publiek(o) };
+    return { ok: true, ontwerp: publiek(o), ai: viaModel, modus: viaModel ? 'model' : 'regels', bron: viaModel ? 'model' : 'bureau-sjabloon' };
   }
 
   /* ---- het technisch pakket (tech pack) ---- */
@@ -57,7 +58,7 @@ module.exports = (ctx) => {
       opmerking: 'Prototype eerst; monster ter goedkeuring van de creatief directeur voor productievrijgave.'
     };
     o.updatedAt = nu(); save();
-    return { ok: true, ontwerp: publiek(o) };
+    return { ok: true, ontwerp: publiek(o), ai: false, modus: 'regels', bron: 'bureau-sjabloon' };
   }
 
   /* ---- de blik van de creatief directeur ---- */
@@ -83,9 +84,9 @@ module.exports = (ctx) => {
     /* Het bewaren staat BUITEN de vanger (18 oktober 2026, STILSPOOR.json). Het
        stond erin, en dan las een mislukte save() als "het model gaf niets" en
        volgde stil de regelgebaseerde terugval met een tweede save(). */
-    if (modelTekst) { o.kritiek = modelTekst; o.updatedAt = nu(); save(); return { ok: true, kritiek: modelTekst, ontwerp: publiek(o) }; }
+    if (modelTekst) { o.kritiek = modelTekst; o.updatedAt = nu(); save(); return { ok: true, kritiek: modelTekst, ontwerp: publiek(o), ai: true, modus: 'model', bron: 'model' }; }
     o.kritiek = regels.join(' '); o.updatedAt = nu(); save();
-    return { ok: true, kritiek: o.kritiek, punten: regels, ontwerp: publiek(o) };
+    return { ok: true, kritiek: o.kritiek, punten: regels, ontwerp: publiek(o), ai: false, modus: 'regels', bron: 'bureau-sjabloon' };
   }
 
   return { aiConcept, aiTechpack, aiKritiek };

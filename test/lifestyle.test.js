@@ -99,14 +99,21 @@ test('gezondheid & welzijn: afspraken (aankomend) en het prive-dossier', async (
   assert.ok((await json(await ls('/api/member/lifestyle/gezondheid', {}, tok))).dossier.some(x => x.titel === 'Bloeddruk'));
 });
 
-test('het overzicht en Rahul spreken u aan (u-vorm), zonder een boeking te beloven', async () => {
+test('het overzicht houdt de Rechterhand zonder model bij een eerlijke handmatige route', async () => {
   const tok = await lidMet('lifestyle');
   await ls('/api/member/lifestyle/concierge/vraag', { titel: 'Privéjet naar Nice' }, tok);
   const o = await json(await ls('/api/member/lifestyle/overzicht', {}, tok));
   assert.equal(o.verzoekenOpen, 1);
   const r = await json(await ls('/api/member/lifestyle/ai', { vraag: 'Kunt u een tafel bij een restaurant regelen?' }, tok));
   assert.ok(r.antwoord && r.antwoord.length > 10);
-  assert.match(r.antwoord, /\bu\b|uw/i, 'Rahul spreekt het lid aan met u');
+  assert.equal(r.ai, false);
+  assert.equal(r.handmatig, true);
+  assert.equal(r.bron, 'lifestyle-overzicht');
+  assert.equal(r.demo, undefined);
+  assert.equal(r.werkkaart.uitvoering, 'handmatig');
+  assert.match(r.antwoord, /Handmatige werkkaart/i);
+  assert.doesNotMatch(r.antwoord, /tot uw dienst|persoonlijk op/i,
+    'zonder model speelt de route geen persoonlijke concierge na');
 });
 
 test('de concierge-kant: het kantoor ziet open verzoeken en loopt de statusketen door', async () => {

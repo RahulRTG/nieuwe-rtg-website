@@ -17,10 +17,10 @@ const AI_TONE = {
 
 const { naamEn } = require('../talen');
 const { dagContext } = require('./context');
-// Geen AI-taal: de schrobber gaat over alles wat Rahul zegt, ook over de vaste
-// regelantwoorden (die komen niet langs een model, dus een prompt helpt daar niet).
+// Schrob alle Rahul-uitvoer, ook regelantwoorden.
 const { schrob } = require('./rahul/taal');
 const meting = require('./ai/routermeting');
+const regelsEerst = require('./ai/regels-eerst');
 /* De overnameregel woont in de servicelaag en niet hier: welke pas een mens
    kent, is geen eigenschap van de AI. Pure module, geen state -- zie
    kern/service/mens.js. */
@@ -43,21 +43,19 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
     AI_TONE, naamEn, dagContext, stemmingVoor, geloofRegel };
   const { aiSystemPrompt, cannedAnswer } = require('./ai/prompt')(ctx);
 
-  /* Geeft { text, lang }: met AI antwoordt Rahul direct in de taal van het
-     lid; zonder AI proberen we het regelantwoord te vertalen en anders blijft
-     het Nederlands, eerlijk gelabeld met de echte taal van de tekst. */
+  // Geeft tekst plus de taal die werkelijk is uitgevoerd.
   async function generateAiReply(tier, convo, lang, key) {
     lang = lang || 'nl';
     const gesprek = gesprekVan(convo);
     const last = gesprek.length ? gesprek[gesprek.length - 1].content : '';
 
-    // de eigen reis mee: zonder reis noemt Rahul geen bestemming. Staat hier
-    // omdat de schaduwmeting hem ook nodig heeft; tweemaal opzoeken is twee
-    // waarheden.
+    // Een reis hoort bij het lid en wordt een keer gelezen voor alle paden.
     const eigenReis = (ledenInhoudVan ? (ledenInhoudVan(key) || {}) : {}).trip || null;
 
+    // Opt-in: alleen een gesloten Nederlands contract slaat het model over.
+    const regel = process.env.RTG_REGELS_EERST === '1' && lang === 'nl' && regelsEerst.voor(last, tier, eigenReis);
     let modelTekst = null;
-    if (anthropic && gesprek.length && gesprek[gesprek.length - 1].role === 'user') {
+    if (!regel && anthropic && gesprek.length && gesprek[gesprek.length - 1].role === 'user') {
       try {
         // de prompt pas met een model: nooit stil afgekapt (kern/ai/chatpakket.js)
         const pak = chatPakket({ delen: aiSystemPrompt(tier, lang, key, true), convo, toon: AI_TONE,
@@ -69,12 +67,11 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
       } catch (e) { console.error('Claude-fout (rahul):', e.message); }
     }
 
-    /* DE SCHADUWMETING (kern/ai/routermeting.js, EXECUTIE.md blok 8). Beslist
-       niets -- het antwoord hierboven is al gevormd. Staat NA de modelpoging,
-       anders is `modelNodig` bij het tellen nog niet bekend. */
+    // De meter beslist nooit.
     const keuze = meting.meet(last, { ingang: 'chat', pas: tier, reis: eigenReis,
       modelAntwoordde: modelTekst !== null });
 
+    if (regel) return regelsEerst.antwoord(regel, keuze);
     if (modelTekst !== null)
       return { text: schrob(modelTekst), lang, techniek: 'ai', waarom: keuze.reden, schaduw: keuze.techniek };
     const canned = schrob(cannedAnswer(last, tier, eigenReis));

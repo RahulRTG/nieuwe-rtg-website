@@ -56,16 +56,21 @@ test('1. parkeren, lijst en status via de routes', async () => {
   }
 });
 
-test('2. een spar-vraag in het gesprek parkeert de gedachte', async () => {
+test('2. een modelvrije spar-vraag parkeert de gedachte maar simuleert geen persoonlijk gesprek', async () => {
   const TMP = verseDataDir();
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_AI_UIT: '1' } });
   try {
     const lid = await registreer(base, TMP);
     const g = await api(base, '/api/fluister', { q: 'spar met me over een verrassingsfeest voor Sam' }, lid);
     assert.equal(g.status, 200);
-    assert.ok(/sparren|meedenk|beter/i.test(g.body.antwoord || ''), 'Rahul reageert in sparmodus');
+    assert.equal(g.body.ai, false);
+    assert.equal(g.body.handmatig, true);
+    assert.equal(g.body.werkkaart.capability, 'fluister.sparren');
+    assert.match(g.body.antwoord, /Handmatige werkkaart/);
+    assert.match(g.body.antwoord, /verrassingsfeest voor Sam/);
     const lijst = await api(base, '/api/spar/lijst', {}, lid);
-    assert.ok(lijst.body.spar.length >= 1, 'de gedachte is geparkeerd om er later op terug te komen');
+    assert.equal(lijst.body.spar.length, 1);
+    assert.equal(lijst.body.spar[0].tekst, 'over een verrassingsfeest voor Sam');
   } finally {
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

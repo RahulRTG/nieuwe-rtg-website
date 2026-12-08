@@ -571,8 +571,21 @@ test('het auditspoor houdt de geweigerde en de getekende handelingen vast', asyn
 
 test('de coach werkt zonder AI-sleutel en tekent nooit iets af', async () => {
   const r = await moet('/api/lab2/coach', { id: SOC, vraag: 'Hoe zet ik een eerlijke nulmeting op?' }, 'coach');
-  assert.ok(r.antwoord.length > 20, 'zonder sleutel geeft hij het advies dat bij deze stap hoort, geen foutmelding');
-  assert.equal(r.demo, true, 'en hij zegt erbij dat het de demostand is');
+  assert.ok(r.antwoord.length > 20, 'zonder sleutel geeft hij een bruikbare werkkaart, geen foutmelding');
+  assert.equal(r.ai, false);
+  assert.equal(r.handmatig, true);
+  assert.equal(r.bron, 'onderzoekscyclus-en-dossier');
+  assert.equal(r.demo, undefined, 'geen coach-demo nabootsen');
+  assert.equal(r.werkkaart.uitvoering, 'handmatig');
+
+  const voor = (await moet('/api/lab2/studie', { id: SOC }, 'dossier voor werkkaart')).studie.conclusies.length;
+  const voorstel = await moet('/api/lab2/coach/conclusie', { id: SOC, vraag: 'Wat zegt het dossier?' }, 'conclusiewerkkaart');
+  assert.equal(voorstel.ai, false);
+  assert.equal(voorstel.handmatig, true);
+  assert.equal(voorstel.aangemaakt, false, 'zonder model wordt geen coachconclusie opgeslagen');
+  assert.equal(voorstel.werkkaart.capability, 'livinglab.conclusie.opstellen');
+  const na = (await moet('/api/lab2/studie', { id: SOC }, 'dossier na werkkaart')).studie.conclusies.length;
+  assert.equal(na, voor, 'de handmatige kaart muteert het bewijsdossier niet');
 
   const m = await moet('/api/lab2/coach/methoden', { soort: 'welzijn', ambitie: 'bewezen' }, 'methodeadvies');
   assert.equal(m.menselijk, true, 'welzijn is een menselijk onderwerp');

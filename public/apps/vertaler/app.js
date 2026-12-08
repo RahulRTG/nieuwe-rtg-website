@@ -1,10 +1,13 @@
-/* RTG Vertaler, het scherm: typen of spreken, live vertalen (met een
-   rustpauze van een halve seconde), voorlezen, kopieren, reiszinnen per
-   situatie, en een geschiedenis plus bewaarde zinnen die op het TOESTEL
-   blijven -- de server onthoudt gesprekken niet. */
+/* RTG Vertaler: typen, spreken, vaste taalhulp en lokale geschiedenis. */
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); };
+  var browserSpraakMag = function () {
+    return !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraakherkenning === true);
+  };
+  var browserSpraaksyntheseMag = function () {
+    return !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraaksynthese === true);
+  };
   var esc = function (t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -35,6 +38,20 @@
   }
 
   var wacht = null;
+  function handmatigeVertaling(d) {
+    var kaart = d && d.werkkaart || {}, stappen = (kaart.volgende || []).map(function (stap) {
+      return String(stap && stap.label || '').trim(); }).filter(Boolean);
+    return 'Handmatige route: ' + (kaart.titel || 'Controleer de bronzin') + '. ' +
+      (kaart.tekst || 'Deze vrije tekst is niet automatisch vertaald.') +
+      (stappen.length ? ' Volgende stap: ' + stappen.join(' Daarna: ') : '');
+  }
+  function vertaalHerkomst(d) {
+    if (!d) return '';
+    if (d.handmatig === true && d.werkkaart) return handmatigeVertaling(d);
+    if (d.ai === false && d.modus === 'woordenboek') return 'Vaste taalhulp: deze vertaling komt uit het woordenboek, niet uit een model.';
+    if (d.ai === false && d.modus === 'handmatig') return 'Handmatige route: deze vrije tekst is niet automatisch vertaald.';
+    return '';
+  }
   function vertaal() {
     var tekst = $('#invoer').value.trim();
     if (!tekst) {
@@ -46,11 +63,20 @@
       if (r.body.error) return meld(r.body.error);
       laatste = r.body.tekst;
       $('#uitPaneel').textContent = r.body.tekst;
+      var herkomst = vertaalHerkomst(r.body);
+      if (herkomst) {
+        $('#uitPaneel').textContent += '\n';
+        var h = document.createElement('span');
+        h.className = 'leeg'; h.textContent = herkomst;
+        $('#uitPaneel').appendChild(h);
+      }
       if (!r.body.vertaald && $('#taalNaar').value !== $('#taalVan').value) {
         $('#uitPaneel').textContent += '\n';
         var n = document.createElement('span');
         n.className = 'leeg';
-        n.textContent = '(deze taal lukt nu even niet volledig; de vaste taalhulp toont alleen wat zij zeker weet)';
+        n.textContent = r.body.handmatig === true
+          ? '(de vrije tekst is niet vertaald; gebruik de handmatige route hierboven)'
+          : '(deze taal lukt nu even niet volledig; de vaste taalhulp toont alleen wat zij zeker weet)';
         $('#uitPaneel').appendChild(n);
       }
       histBij(tekst, r.body.tekst);
@@ -70,9 +96,11 @@
   });
 
   /* ---- spreken en voorlezen: wat het toestel zelf kan ---- */
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) $('#spreek').style.display = 'none';
+  var SR = browserSpraakMag() && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  if (!SR) { $('#spreek').hidden = true; $('#spreek').style.display = 'none'; }
+  if (!browserSpraaksyntheseMag()) { $('#zegOp').hidden = true; $('#zegOp').style.display = 'none'; }
   $('#spreek').addEventListener('click', function () {
+    if (!SR) return;
     try {
       var r = new SR();
       r.lang = $('#taalVan').value;
@@ -90,6 +118,7 @@
     } catch (e) { meld('Spreken kan niet op dit toestel.'); }
   });
   $('#zegOp').addEventListener('click', function () {
+    if (!browserSpraaksyntheseMag()) { meld('Voorlezen staat uit in de AI-vrije werkmodus.'); return; }
     if (!laatste) { meld('Vertaal eerst iets; dan leest dit het voor.'); return; }
     if (!window.speechSynthesis) { meld('Voorlezen kan niet op dit toestel.'); return; }
     var u = new SpeechSynthesisUtterance(laatste);
@@ -136,10 +165,7 @@
   var hist = [], vast = [];
   try { hist = JSON.parse(localStorage.getItem('rtg_vertaal_hist') || '[]'); } catch (e) {}
   try { vast = JSON.parse(localStorage.getItem('rtg_vertaal_vast') || '[]'); } catch (e) {}
-  /* Meenemen (shared/uitvoer.js): wat deze app ECHT bezit staat op dit toestel
-     -- de bewaarde zinnen en de laatste vertalingen. Twee velden per regel (de
-     tekst en de vertaling), plus waar hij vandaan komt; een taalcode wordt per
-     regel niet bewaard, dus die staat er ook niet bij. */
+  /* Export: alleen lokale bewaarde en recente zinnen. */
   if (window.RTGUitvoer) RTGUitvoer.bron(function () {
     var rijen = vast.map(function (h) { return ['bewaard', h.van, h.naar]; })
       .concat(hist.map(function (h) { return ['onlangs vertaald', h.van, h.naar]; }));

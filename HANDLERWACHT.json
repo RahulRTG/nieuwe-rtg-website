@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-08T12:06:34.583Z",
-  "commit": "a98bb93e0",
+  "op": "2026-12-08T12:42:32.925Z",
+  "commit": "2260c077e",
   "boomVuil": false,
-  "boomAnders": 9,
+  "boomAnders": 7,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.14.0"
  },
@@ -562,13 +562,13 @@
   },
   {
    "sleutel": "POST /api/bedrijf/issue/maak",
-   "bestand": "server/bedrijf/bouw.js:63",
+   "bestand": "server/bedrijf/bouw.js:64",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/issue/stand",
-   "bestand": "server/bedrijf/bouw.js:92",
+   "bestand": "server/bedrijf/bouw.js:93",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -808,25 +808,25 @@
   },
   {
    "sleutel": "POST /api/bedrijf/project",
-   "bestand": "server/bedrijf/project.js:151",
+   "bestand": "server/bedrijf/project.js:132",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/project/maak",
-   "bestand": "server/bedrijf/project.js:65",
+   "bestand": "server/bedrijf/project.js:46",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/project/mijlpaal",
-   "bestand": "server/bedrijf/project.js:123",
+   "bestand": "server/bedrijf/project.js:104",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/project/risico",
-   "bestand": "server/bedrijf/project.js:136",
+   "bestand": "server/bedrijf/project.js:117",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -838,7 +838,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/project/wijzig",
-   "bestand": "server/bedrijf/project.js:99",
+   "bestand": "server/bedrijf/project.js:80",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -862,25 +862,25 @@
   },
   {
    "sleutel": "POST /api/bedrijf/release/maak",
-   "bestand": "server/bedrijf/bouw.js:110",
+   "bestand": "server/bedrijf/bouw.js:111",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/release/terug",
-   "bestand": "server/bedrijf/bouw.js:145",
+   "bestand": "server/bedrijf/bouw.js:146",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/releases",
-   "bestand": "server/bedrijf/bouw.js:158",
+   "bestand": "server/bedrijf/bouw.js:159",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/repo/zet",
-   "bestand": "server/bedrijf/bouw.js:44",
+   "bestand": "server/bedrijf/bouw.js:45",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -1024,19 +1024,19 @@
   },
   {
    "sleutel": "POST /api/bedrijf/uitgave/betaald",
-   "bestand": "server/bedrijf/uitgave.js:87",
+   "bestand": "server/bedrijf/uitgave.js:78",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/uitgave/maak",
-   "bestand": "server/bedrijf/uitgave.js:55",
+   "bestand": "server/bedrijf/uitgave.js:48",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/uitgaven",
-   "bestand": "server/bedrijf/uitgave.js:76",
+   "bestand": "server/bedrijf/uitgave.js:69",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },

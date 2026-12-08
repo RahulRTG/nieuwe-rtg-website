@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T12:24:42.768Z",
-    "commit": "bbcbd6dd9",
+    "op": "2026-12-08T12:42:06.736Z",
+    "commit": "2260c077e",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -23676,6 +23676,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "werk-lezen-zonder-scheppen.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/projectbeeld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-werklezen-mutatie.4yZx3U/evidence/werk-lezen-zonder-scheppen.test.js.evidence.json",
+        "sha256": "7e1fadf13852230d045de9c9e2ec7cf73b0e599c9894826ec62b1f4f911ff584",
+        "commit": "2260c077ee2af20012eb12e3ea56f79d1f5474c0",
+        "sourceSha256": "e713b3cae00393b18af52f922f969182985c6f7edfba6fb24912ea59932a246a",
+        "testSha256": "0d4d989a0121219c611ea458628c40c40b57f572bfdea73251db42a1c54f50ed"
+      }
     },
     "werk-spatial-handoff.test.js": {
       "soort": "puur",

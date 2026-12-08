@@ -1,5 +1,48 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Werk OS lezen zonder scheppen — 8 december 2026
+
+Broncommit `2260c077e` scheidt projectvoortgang, uitgavestand en releasehistorie
+van de schrijfhandlers. Zeven regressies waren eerst rood: lege overzichten,
+ontbrekende objecten, de takenlezing en de echte regelberekening maakten lege
+opslag aan. De leesroutes en afwijzingen laten ontbrekende opslag nu ontbreken.
+Regels worden eveneens zonder aanmaak gelezen. Bevoegdheid, bedragen,
+goedkeuringsvoorwaarden, functiescheiding en gebeurtenisregistratie blijven bij
+de bestaande uitvoerders. Releasehistorie bewaart teruggedraaide versies,
+sortering en de grens van 200 getoonde rijen; totalen blijven volledig.
+
+De gezamenlijke Werk OS-ronde slaagt 69/69. De toegangsronde slaagt 31/31,
+inclusief herstelquorum/wachttijd, echte passkey-registratie en login, en de
+browserproef zonder kantoorcode-terugval. De gerichte bronmutatie op het nieuwe
+projectbeeld herintroduceert precies de opslagbijwerking: baseline groen,
+mutant rood, herstelde bron groen. Dit bewijs hoort bij de schone broncommit.
+
+De verse omvangmeting daalt **343 -> 340**, dubbeling blijft **187**. De drie
+oorspronkelijke dragers van afspraak 284 -> 287 zijn inhoudelijk nagekeken en
+staan onder de waarschuwingsband: de passkeykern gebruikt aparte ceremonie-,
+registratie- en beheermodules, eigenaarsherstel aparte leesbeelden en meldingen,
+en het kantoorgesprek de gedeelde accountgebonden kantoordeur. Alleen de drie
+verse Werk OS-punten worden aan die afspraak toegewezen. Eerdere aflossingen
+zijn vast verankerd en worden niet opnieuw geteld. De vervalpoort bevestigt
+nu **18** verlopen afspraken; zij blijft dus rood.
+
+Alle geraakte registers zijn opnieuw gemeten, inclusief handlerlocaties en
+de eerdere contractverplaatsing in Loop Fabric. Financiele herkomsttellingen
+blijven gelijk: geen geldbewijs erbij geclaimd. Geen norm of deadline verruimd,
+geen main-merge en geen productie-uitrol.
+De 136 register- en metertests slagen eveneens: samen 236 unieke gerichte
+tests zonder fail/skip/todo. De volledige statische controle, norm en deltapoort
+vanaf `eb004445e` slagen.
+
+Voorbereidende inventariscontrole (geen afgesloten poort): 330 tegenover 316
+is herleid tot een verschillend bereik. Experience inventariseert de 316
+HTML-documenten onder public/apps; het Design System ook 12 overige publieke
+HTML-documenten plus index.html en explore/index.html. Die 14 omvatten het
+DS-voorbeeld, het foutdocument, de pas-, techniek- en wereldpagina's en beide
+rootingangen. De canonieke inventaris moet die soorten expliciet classificeren
+en alle consumenten hetzelfde bereik laten verantwoorden. Deze constatering
+lost het verschil met de journeygraph nog niet op en bewijst geen migratie.
+
 ## Contractregistratie op domeingrenzen — 8 december 2026
 
 Broncommit `bbcbd6dd9` maakt de rijksregistratie zelfstandig: uitsluitend

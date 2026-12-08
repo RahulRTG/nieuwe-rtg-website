@@ -7423,6 +7423,7 @@
       "server/lib/mutatiecontracten-portaalrotatie.js",
       "server/lib/mutatiecontracten-premium-opdrachten.js",
       "server/lib/mutatiecontracten-proefronde-bouw.js",
+      "server/lib/mutatiecontracten-proefronde-lijst.js",
       "server/lib/mutatiecontracten-proefronde-rijk.js",
       "server/lib/mutatiecontracten-project-room.js",
       "server/lib/mutatiecontracten-reisketen.js",

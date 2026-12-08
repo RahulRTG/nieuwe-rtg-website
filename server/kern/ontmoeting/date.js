@@ -117,8 +117,12 @@ module.exports = (ctx) => {
       id: d.id, activiteit: d.activiteit, activiteitLabel: actLabel(d.activiteit), icon: actIcon(d.activiteit),
       status: d.status, at: d.at, gestartAt: d.gestartAt || null,
       deelnemers: [d.a, d.b].map(k => ({ codenaam: codenaamVan(k), getekend: !!d.contract.ondertekend[k], pos: d.posities[k] || null })),
-      sos: d.sos.filter(s => !s.ok).map(s => ({ id: s.id, door: s.codenaam, bericht: s.bericht, at: s.at, lat: s.lat, lng: s.lng,
-        teksten: (Array.isArray(s.teksten) ? s.teksten : []).map(t => ({ id: t.id, door: t.codenaam, tekst: t.tekst, at: t.at, bron: t.bron || 'handmatig' })) }))
+      sos: d.sos.filter(s => !s.ok).map(s => {
+        // De melding en haar tekstbaan blijven afzonderlijke objectvormen:
+        // zo blijft ook de locatievorm leesbaar voor de gedeelde vormmeter.
+        const teksten = (Array.isArray(s.teksten) ? s.teksten : []).map(t => ({ id: t.id, door: t.codenaam, tekst: t.tekst, at: t.at, bron: t.bron || 'handmatig' }));
+        return { id: s.id, door: s.codenaam, bericht: s.bericht, at: s.at, lat: s.lat, lng: s.lng, teksten: teksten };
+      })
     }));
     const alarmen = dates.filter(d => d.sos.length).length;
     return { totaal: dates.length, alarmen, dates };

@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-11-14T17:25:21.811Z",
-    "commit": "3ea738352",
+    "op": "2026-12-08T07:40:19.163Z",
+    "commit": "d7d62f28a",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 8,
     "instrument": "scripts/mutatie.js",
-    "node": "v24.22.1"
+    "node": "v26.14.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -6504,6 +6504,14 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "foundation-schoolbrug.test.js": {
+      "soort": "puur",
+      "staat": "geen bruikbare mutatie",
+      "modules": [
+        "server/foundation/schoolbrug.js"
+      ],
+      "posities": 1
+    },
     "foundation-sw-cache.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -7497,6 +7505,14 @@
       "gezakt": 9,
       "scherp": "gezakt"
     },
+    "gezinsgezag.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/foundation/gezinsgezag.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "gezinskeuken.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -8316,6 +8332,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 7,
       "scherp": "gezakt"
+    },
+    "horeca-schuif.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/horeca.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "horeca-stappen.test.js": {
       "soort": "server",

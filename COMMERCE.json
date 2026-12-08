@@ -1,21 +1,21 @@
 {
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
-  "vastgelegd": "2026-12-07",
+  "vastgelegd": "2026-12-08",
   "gemeten": {
-    "bestanden": 3101,
+    "bestanden": 3102,
     "domeinenTotaal": 771,
-    "koopbareVormen": 632,
+    "koopbareVormen": 634,
     "koopbareDomeinen": 132,
     "envelopDrempel": 8,
     "envelop": 46,
     "veldenDomeineigen": 817,
     "veldenNietEnvelop": 1088,
-    "gelijkendeVormparen": 18,
+    "gelijkendeVormparen": 19,
     "werkwoordenVolledig": 2,
     "werkwoordenOveral": 0,
     "werkwoordCombinaties": 42,
-    "wagenVormen": 33,
-    "wagenVormenUniek": 30,
+    "wagenVormen": 34,
+    "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
     "optellingen": 124,
     "optelDomeinen": 63,
@@ -2751,6 +2751,21 @@
         "meervoud",
         "sub",
         "zoek"
+      ]
+    },
+    {
+      "gelijkenis": 0.75,
+      "a": "server/kern/gast/buitenshuis.js",
+      "b": "server/kern/horeca/schuifvoorstel.js",
+      "domeinA": "kern/gast",
+      "domeinB": "kern/horeca",
+      "gedeeld": [
+        "allergie",
+        "gang",
+        "gastNr",
+        "groep",
+        "lijstprijs",
+        "station"
       ]
     },
     {

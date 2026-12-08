@@ -18,6 +18,12 @@ zijn met afzonderlijke geheugenmutaties rood gezien. De 29 gerichte
 Foundation-tests slagen, inclusief echte gezins- en schoolbewijsketens.
 De eerdere log- en productiescheidingen zijn opnieuw nagekeken; 49 tests
 voor aggregatie, redactie, productieconfiguratie en installatie slagen.
+Daarnaast slagen 42 horecatests en 81 register-/vervaltests. De volledige
+statische controle is groen. MAGNAATLAB.json is opnieuw gemeten na de echte
+CI-fout op de module-noemer; zijn negen tests slagen zonder overslaan.
+De object-/commerce-meting ziet nu ook de verplaatste rekeningregelvorm in
+de kern: de extra overlap met gast/buitenshuis is hetzelfde rekeningcontract,
+geen tweede uitvoering van de splitsing. De meting blijft zichtbaar.
 
 Omvang is gemeten op **351 -> 349**, dubbeling blijft **187**. Er zijn nu
 vijf verse, nog niet toegewezen omvangpunten; historische verlagingen worden

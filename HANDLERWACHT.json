@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-08T00:02:29.514Z",
-  "commit": "b3feb6550",
+  "op": "2026-12-08T07:26:34.422Z",
+  "commit": "d7d62f28a",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -177,13 +177,13 @@
   {
    "naam": "sessieVan",
    "argReq": true,
-   "waar": "server/foundation.js",
+   "waar": "server/foundation/gezinsgezag.js",
    "stelt": "gezin plus profiel: de foundation-sessie uit het lijf"
   },
   {
    "naam": "familieVan",
    "argReq": true,
-   "waar": "server/foundation.js",
+   "waar": "server/foundation/gezinsgezag.js",
    "stelt": "zelfde sessie, maar een gast (oppas, opa, familie) wordt geweigerd -- voor privezaken van het gezin"
   },
   {

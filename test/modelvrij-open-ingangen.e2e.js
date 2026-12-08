@@ -9,6 +9,7 @@ const pw = laadPlaywright();
 async function fixture(naam, run, width = 1440) {
   const w = await maakWereld('modelvrij-' + naam, { ...KANTOORWERELD, RTG_AI_UIT: '1', RTG_EXTERNE_AI_UIT: '1' });
   let browser;
+  let laatEdge;
   try {
     const lid = await nieuwLid(w, naam);
     browser = await pw.chromium.launch(browserOpties(pw));
@@ -19,17 +20,21 @@ async function fixture(naam, run, width = 1440) {
       const u = new URL(route.request().url());
       return u.origin === w.basis || !/^https?:$/.test(u.protocol) ? route.continue() : route.abort();
     });
+    const edgeWacht = new Promise(resolve => { laatEdge = resolve; });
+    if (naam === 'bestellen' && width === 390) await page.route('**/shared/rtg-adaptive-edge.js*', async route => {
+      await edgeWacht; await route.continue();
+    });
     await page.addInitScript(token => {
       localStorage.setItem('rtg_member_token', token);
       localStorage.setItem('rtg_cookieinfo_v1', '1');
       localStorage.setItem('rtg_lang', 'nl');
     }, lid.token);
     const api = async (p, b) => { const r = await w.post(p, b || {}, lid.token); assert.equal(r.status, 200, p + ': ' + JSON.stringify(r.data)); return r.data; };
-    await run({ page, api, base: w.basis });
+    await run({ page, api, base: w.basis, laatEdge });
     assert.deepEqual(errors, [], 'geen browserfouten');
-  } finally { if (browser) await browser.close(); await w.klaar(); }
+  } finally { if (laatEdge) laatEdge(); if (browser) await browser.close(); await w.klaar(); }
 }
-for (const width of [390, 1440]) test('modelvrij Bestellen '+width+': Bezorgen maakt een echte bestelling, annuleren herstelt haar', { skip: geenBrowser(pw), timeout: 180000 }, () => fixture('bestellen', async ({page, api, base}) => {
+for (const width of [390, 1440]) test('modelvrij Bestellen '+width+': Bezorgen maakt een echte bestelling, annuleren herstelt haar', { skip: geenBrowser(pw), timeout: 180000 }, () => fixture('bestellen', async ({page, api, base, laatEdge}) => {
   const markt = await api('/api/groothandel/markt');
   const winkel = markt.groothandels.find(g => g.code === 'MERCABIZA');assert.ok(winkel);
   const product = winkel.producten.find(p => p.voorraad >= 10);assert.ok(product);
@@ -43,12 +48,19 @@ for (const width of [390, 1440]) test('modelvrij Bestellen '+width+': Bezorgen m
   const klikruimte = await page.locator('.js-bobestel[data-code="MERCABIZA"]').evaluate(el => {
     const r=el.getBoundingClientRect(),pill=document.querySelector('#osPill').getBoundingClientRect();
     const geraakt = document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
-    return { vrij: r.bottom < pill.top && el.contains(geraakt), knop: r.toJSON(), home: pill.toJSON(), geraakt: geraakt && geraakt.outerHTML.slice(0, 300) };
+    return { vrij: r.bottom < pill.top && el.contains(geraakt), knop: r.toJSON(), home: pill.toJSON(), geraakt: geraakt && geraakt.outerHTML.slice(0, 300),
+      venster: [innerWidth, innerHeight, scrollY], schil: ['body', '#shell', '#app', '.content'].map(s => {
+        const e = document.querySelector(s), c = getComputedStyle(e);
+        return { selector: s, klas: e.className, rect: e.getBoundingClientRect().toJSON(), scroll: e.scrollTop, hoogte: e.scrollHeight,
+          positie: c.position, overloop: c.overflow, hoogteStijl: c.height, uitlijning: c.alignItems };
+      }) };
   });
   assert.equal(klikruimte.vrij, true, 'de hele bestelknop past boven de Home-knop en ontvangt een echte tik: ' + JSON.stringify(klikruimte));
+  if (width === 390) assert.notEqual(await page.locator('body').getAttribute('data-rtg-adaptive-ready'), 'true', 'klikbaar voordat de vertraagde Edge is geladen');
   const [r] = await Promise.all([page.waitForResponse(r => r.url().endsWith('/api/groothandel/bestel')),
     page.locator('.js-bobestel[data-code="MERCABIZA"]').click({timeout:10000})]);
   assert.equal(r.status(), 200);const order = (await r.json()).order;assert.ok(order.ref);
+  laatEdge();
   await page.locator('.js-boann[data-ref="' + order.ref + '"]').waitFor();
   await page.reload();await page.locator('.js-boann[data-ref="' + order.ref + '"]').click();
   await page.locator('.js-boann[data-ref="' + order.ref + '"]').waitFor({ state: 'detached' });

@@ -10,11 +10,12 @@
   // (kop, terugknop) vervalt: dat doet de schil van RTG Geld nu
   B.vol = function () {
     var Geld = w.Geld, ov = B.ov, reks = ov.rekeningen || [];
-    return '<h2>Rekeningwerkkaart</h2>' +
+    return '<h2>Rekeningoverzicht en hulp</h2>' +
       '<div class="kaart">' +
         '<div id="bkAiWe" class="s-1szr3a1">' +
-          'Controleer zichtbare rekeningstanden en vaste regels. Zonder model blijft dit een handmatige werkkaart; jij beslist.</div>' +
+          'Eigen rekeningstanden worden automatisch zonder AI opgeteld. Vrije vragen blijven apart; dit overzicht geeft geen persoonlijk advies.</div>' +
         '<div class="bk-snel">' +
+          '<button class="knop bk-mini" id="bkFeiten">Rekeningoverzicht zonder AI</button>' +
           '<button class="knop bk-mini" data-bkq="Welke spaarregel zie ik?">Spaarregels</button>' +
           '<button class="knop bk-mini" data-bkq="Welke roodstand zie ik?">Roodstand</button>' +
           '<button class="knop bk-mini" data-bkq="Welke kredietregel geldt?">Kredietregels</button>' +
@@ -90,6 +91,7 @@
         klaar('overboek'); $('#bkObed').value = ''; await B.herlaad();
       } catch (e) { klaar('overboek', e); Geld.melding(e.message); }
     });
+    $('#bkFeiten').addEventListener('click', function () { B.ai(); });
     $('#bkAiB').addEventListener('click', function () {
       var q = $('#bkAiV').value.trim();
       if (q) { B.ai(q); $('#bkAiV').value = ''; }

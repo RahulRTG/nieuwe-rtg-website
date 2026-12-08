@@ -6,7 +6,7 @@
   var V = w.RTGGeld = w.RTGGeld || { standen: [] };
   var B = (w.RTGGeldDeel = w.RTGGeldDeel || {}).bank;
   var $ = function (s) { return d.querySelector(s); };
-  var ES = null, EST = null;
+  var ES = null, EST = null, hulpGeneratie = 0;
 
   function render() {
     var Geld = w.Geld, el = $('#bkApp');
@@ -82,12 +82,15 @@
   B.ai = async function (vraag) {
     var Geld = w.Geld, we = $('#bkAiWe'), tips = $('#bkAiTips');
     if (!we) return;
+    var generatie = ++hulpGeneratie;
     we.textContent = 'Even kijken…';
+    tips.innerHTML = '';
     try {
-      var r = await Geld.api('/api/bank/advies', vraag ? { vraag: vraag } : {});
-      we.textContent = (r.ai === false ? 'AI-vrije werkkaart · bron: ' + (r.bron || 'lokale regels') + '. ' : '') + (r.antwoord || r.samenvatting || '');
+      var r = await Geld.api('/api/bank/advies', vraag ? { vraag: vraag } : { opdracht: 'rekeningoverzicht' });
+      if (generatie !== hulpGeneratie || !we.isConnected) return;
+      we.textContent = (r.ai === false ? (r.handmatig ? 'AI-vrije werkkaart' : 'Automatisch zonder AI') + ' · bron: ' + (r.bron || 'lokale regels') + '. ' : '') + (r.antwoord || r.samenvatting || '');
       tips.innerHTML = (r.tips || []).map(function (t) { return '<li>' + Geld.esc(t) + '</li>'; }).join('');
-    } catch (e) { we.textContent = e.message; }
+    } catch (e) { if (generatie === hulpGeneratie && we.isConnected) we.textContent = e.message; }
   };
 
   /* Live: de server stuurt een seintje (SSE, scope 'bank') bij elke boeking
@@ -114,6 +117,7 @@
   // de schil eist dit: zonder stop blijft de stream herladen op een paneel
   // dat er niet meer staat, en houdt de uitvoer-bron bankdata vast
   function stop() {
+    hulpGeneratie++;
     clearTimeout(EST);
     if (ES) { try { ES.close(); } catch (e) { /* al dicht */ } ES = null; }
     if (w.RTGUitvoer) w.RTGUitvoer.bron(null);
@@ -144,7 +148,7 @@
   V.standen.push({
     id: 'bank',
     naam: 'Bank',
-    uitleg: 'Je eigen RTG Rekening: rekeningen en passen, het financiële hart over alles heen, en de AI-bankier.',
+    uitleg: 'Je eigen RTG Rekening: rekeningen en passen, het financiële hart en rekeningfeiten zonder AI.',
     html: '<div id="bkApp"><p class="stil">Laden…</p></div>',
     start: start,
     stop: stop

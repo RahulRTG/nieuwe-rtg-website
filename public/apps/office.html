@@ -617,10 +617,32 @@
       <option value="engels">Vertaal naar het Engels</option>
       <option value="vaste-vertaling">Vertaal bekende zinnen naar Engels (zonder AI)</option>
       <option value="doorschrijven">Schrijf door</option>
-      <option value="formule">Stel een formule voor</option>
+      <option value="formule">Bouw een formule uit velden (zonder AI)</option>
       <option value="brief">Bouw een brief uit mijn feiten (zonder AI)</option>
       <option value="voorlezen">Lees Nederlands voor (zonder AI)</option>
     </select>
+    <fieldset id="formuleVelden" hidden>
+      <legend>Vaste formulebouw</legend>
+      <p>Alleen onderstaande bewerkingen, met cellen van A1 tot BH500. Geen vrije opdrachten, geraden bereiken of drempels. Controleer de doelcel voordat u invoegt.</p>
+      <label for="formuleBewerking">Bewerking</label><select id="formuleBewerking">
+        <option value="som">Som</option><option value="gemiddelde">Gemiddelde</option>
+        <option value="minimum">Minimum</option><option value="maximum">Maximum</option>
+        <option value="aantal">Aantal getallen</option><option value="afronden">Afronden</option>
+        <option value="als">Vergelijken met een drempel</option>
+      </select>
+      <div id="formuleBereik">
+        <label for="formuleVan">Eerste cel</label><input id="formuleVan" maxlength="5" placeholder="A1" required>
+        <label for="formuleTot">Laatste cel</label><input id="formuleTot" maxlength="5" placeholder="A10" required>
+      </div>
+      <div id="formuleEnkel" hidden><label for="formuleCel">Cel</label><input id="formuleCel" maxlength="5" placeholder="A1" required></div>
+      <div id="formuleAfronden" hidden><label for="formuleDecimalen">Decimalen (0 tot en met 10)</label><input id="formuleDecimalen" type="number" min="0" max="10" step="1" required></div>
+      <div id="formuleAls" hidden>
+        <label for="formuleOperator">Vergelijking</label><select id="formuleOperator"><option value=">">Groter dan</option><option value=">=">Groter dan of gelijk aan</option><option value="<">Kleiner dan</option><option value="<=">Kleiner dan of gelijk aan</option><option value="=">Gelijk aan</option><option value="<>">Niet gelijk aan</option></select>
+        <label for="formuleDrempel">Drempel (geen duizendtalscheiding)</label><input id="formuleDrempel" maxlength="20" inputmode="decimal" required>
+        <label for="formuleJa">Tekst als de vergelijking klopt</label><input id="formuleJa" maxlength="80" required>
+        <label for="formuleNee">Tekst als de vergelijking niet klopt</label><input id="formuleNee" maxlength="80" required>
+      </div>
+    </fieldset>
     <fieldset id="briefVelden" hidden>
       <legend>Briefgegevens: worden letterlijk overgenomen</legend>
       <label for="briefOntvanger">Ontvanger</label><input id="briefOntvanger" maxlength="120">

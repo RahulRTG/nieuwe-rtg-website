@@ -77,7 +77,7 @@
       stopRegelSpraak();
       $('#aiScrim').classList.remove('open');
       $('#aiBtn').style.display = r.body.soort === 'tekst' || (magBewerken && ['blad', 'presentatie'].includes(r.body.soort)) ? '' : 'none';
-      $('#regelHulpBtn').hidden = r.body.soort !== 'tekst';
+      $('#regelHulpBtn').hidden = !['tekst', 'blad'].includes(r.body.soort) || (r.body.soort === 'blad' && !magBewerken);
       $('#presBtn').classList.toggle('h-weg', r.body.soort !== 'presentatie');
       $('#formBalk').classList.toggle('h-weg', r.body.soort !== 'blad');
       $('#tekstTools').classList.add('h-weg'); $('#bladTools').classList.add('h-weg');

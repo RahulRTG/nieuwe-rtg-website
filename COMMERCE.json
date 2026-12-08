@@ -1,8 +1,8 @@
 {
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
-  "vastgelegd": "2026-12-07",
+  "vastgelegd": "2026-12-08",
   "gemeten": {
-    "bestanden": 3074,
+    "bestanden": 3075,
     "domeinenTotaal": 774,
     "koopbareVormen": 629,
     "koopbareDomeinen": 133,
@@ -13,7 +13,7 @@
     "gelijkendeVormparen": 18,
     "werkwoordenVolledig": 2,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 43,
+    "werkwoordCombinaties": 42,
     "wagenVormen": 33,
     "wagenVormenUniek": 30,
     "wagenDomeinen": 22,
@@ -74,7 +74,7 @@
   ],
   "perWerkwoord": {
     "toon": 98,
-    "prijs": 43,
+    "prijs": 44,
     "beschikbaarheid": 57,
     "reserveer": 35,
     "bevestig": 64,
@@ -1003,6 +1003,26 @@
       "telt": 4
     },
     {
+      "domein": "kern/office",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "lijsten",
+        "prijs": "quote",
+        "beschikbaarheid": "open",
+        "reserveer": "schoonInhoud"
+      },
+      "telt": 4
+    },
+    {
       "domein": "kern/onderneming",
       "heeft": {
         "toon": true,
@@ -1310,25 +1330,6 @@
         "toon": "zoek",
         "prijs": "som",
         "bevestig": "bevestig"
-      },
-      "telt": 3
-    },
-    {
-      "domein": "kern/office",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": true,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "lijsten",
-        "beschikbaarheid": "open",
-        "reserveer": "schoonInhoud"
       },
       "telt": 3
     },

@@ -14,13 +14,21 @@
     stopRegelSpraak();
     var opdracht = $('#aiOpdracht').value;
     $('#briefVelden').hidden = opdracht !== 'brief';
-    $('#aiVraag').hidden = ['brief', 'voorlezen', 'vaste-vertaling'].includes(opdracht);
+    $('#formuleVelden').hidden = opdracht !== 'formule';
+    $('#aiVraag').hidden = ['brief', 'formule', 'voorlezen', 'vaste-vertaling'].includes(opdracht);
     $('#aiUit').value = ''; $('#aiHerkomst').textContent = opdracht === 'vaste-vertaling'
       ? 'Alleen volledige boodschappen uit het vaste woordenboek, bijvoorbeeld Hallo! en Bedankt!, elk op een eigen regel. Onbekende tekst wordt niet vertaald. Geen AI, ook niet als AI aan staat.' : '';
     $('#aiToepas').classList.add('h-weg');
     $('#aiVraagBtn').textContent = opdracht === 'voorlezen' ? 'Maak voorleesgeluid' : 'Maak voorstel';
   }
   function hulpVraag() {
+    if ($('#aiOpdracht').value === 'formule') {
+      var bewerking = $('#formuleBewerking').value;
+      if (bewerking === 'afronden') return { bewerking: bewerking, cel: $('#formuleCel').value, decimalen: Number($('#formuleDecimalen').value) };
+      if (bewerking === 'als') return { bewerking: bewerking, cel: $('#formuleCel').value,
+        operator: $('#formuleOperator').value, drempel: $('#formuleDrempel').value, ja: $('#formuleJa').value, nee: $('#formuleNee').value };
+      return { bewerking: bewerking, van: $('#formuleVan').value, tot: $('#formuleTot').value };
+    }
     if ($('#aiOpdracht').value !== 'brief') return $('#aiVraag').value;
     return { ontvanger: $('#briefOntvanger').value, onderwerp: $('#briefOnderwerp').value,
       feiten: $('#briefFeiten').value, vervolg: $('#briefVervolg').value, afzender: $('#briefAfzender').value };
@@ -51,5 +59,13 @@
     }
   }
   $('#aiOpdracht').addEventListener('change', hulpKeuze);
+  $('#formuleBewerking').addEventListener('change', function () {
+    var soort = this.value, enkel = ['afronden', 'als'].includes(soort);
+    $('#formuleBereik').hidden = enkel; $('#formuleEnkel').hidden = !enkel;
+    $('#formuleAfronden').hidden = soort !== 'afronden'; $('#formuleAls').hidden = soort !== 'als';
+  });
+  $('#formuleVelden').addEventListener('input', function () {
+    hulpGeneratie++; $('#aiUit').value = ''; $('#aiHerkomst').textContent = ''; $('#aiToepas').classList.add('h-weg');
+  });
   $('#regelVolgende').addEventListener('click', function () { if (regelStart !== null) leesRegelDeel(regelStart); });
   window.addEventListener('pagehide', stopRegelSpraak);

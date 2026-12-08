@@ -371,7 +371,7 @@
       stopRegelSpraak();
       $('#aiScrim').classList.remove('open');
       $('#aiBtn').style.display = r.body.soort === 'tekst' || (magBewerken && ['blad', 'presentatie'].includes(r.body.soort)) ? '' : 'none';
-      $('#regelHulpBtn').hidden = r.body.soort !== 'tekst';
+      $('#regelHulpBtn').hidden = !['tekst', 'blad'].includes(r.body.soort) || (r.body.soort === 'blad' && !magBewerken);
       $('#presBtn').classList.toggle('h-weg', r.body.soort !== 'presentatie');
       $('#formBalk').classList.toggle('h-weg', r.body.soort !== 'blad');
       $('#tekstTools').classList.add('h-weg'); $('#bladTools').classList.add('h-weg');
@@ -914,13 +914,21 @@
     stopRegelSpraak();
     var opdracht = $('#aiOpdracht').value;
     $('#briefVelden').hidden = opdracht !== 'brief';
-    $('#aiVraag').hidden = ['brief', 'voorlezen', 'vaste-vertaling'].includes(opdracht);
+    $('#formuleVelden').hidden = opdracht !== 'formule';
+    $('#aiVraag').hidden = ['brief', 'formule', 'voorlezen', 'vaste-vertaling'].includes(opdracht);
     $('#aiUit').value = ''; $('#aiHerkomst').textContent = opdracht === 'vaste-vertaling'
       ? 'Alleen volledige boodschappen uit het vaste woordenboek, bijvoorbeeld Hallo! en Bedankt!, elk op een eigen regel. Onbekende tekst wordt niet vertaald. Geen AI, ook niet als AI aan staat.' : '';
     $('#aiToepas').classList.add('h-weg');
     $('#aiVraagBtn').textContent = opdracht === 'voorlezen' ? 'Maak voorleesgeluid' : 'Maak voorstel';
   }
   function hulpVraag() {
+    if ($('#aiOpdracht').value === 'formule') {
+      var bewerking = $('#formuleBewerking').value;
+      if (bewerking === 'afronden') return { bewerking: bewerking, cel: $('#formuleCel').value, decimalen: Number($('#formuleDecimalen').value) };
+      if (bewerking === 'als') return { bewerking: bewerking, cel: $('#formuleCel').value,
+        operator: $('#formuleOperator').value, drempel: $('#formuleDrempel').value, ja: $('#formuleJa').value, nee: $('#formuleNee').value };
+      return { bewerking: bewerking, van: $('#formuleVan').value, tot: $('#formuleTot').value };
+    }
     if ($('#aiOpdracht').value !== 'brief') return $('#aiVraag').value;
     return { ontvanger: $('#briefOntvanger').value, onderwerp: $('#briefOnderwerp').value,
       feiten: $('#briefFeiten').value, vervolg: $('#briefVervolg').value, afzender: $('#briefAfzender').value };
@@ -951,6 +959,14 @@
     }
   }
   $('#aiOpdracht').addEventListener('change', hulpKeuze);
+  $('#formuleBewerking').addEventListener('change', function () {
+    var soort = this.value, enkel = ['afronden', 'als'].includes(soort);
+    $('#formuleBereik').hidden = enkel; $('#formuleEnkel').hidden = !enkel;
+    $('#formuleAfronden').hidden = soort !== 'afronden'; $('#formuleAls').hidden = soort !== 'als';
+  });
+  $('#formuleVelden').addEventListener('input', function () {
+    hulpGeneratie++; $('#aiUit').value = ''; $('#aiHerkomst').textContent = ''; $('#aiToepas').classList.add('h-weg');
+  });
   $('#regelVolgende').addEventListener('click', function () { if (regelStart !== null) leesRegelDeel(regelStart); });
   window.addEventListener('pagehide', stopRegelSpraak);
 
@@ -961,7 +977,7 @@
     $('#aiUit').value = ''; $('#aiToepas').classList.add('h-weg');
     // in een rekenblad is de formule de enige zinnige opdracht
     Array.prototype.forEach.call($('#aiOpdracht').options, function (o) {
-      o.disabled = !magBewerken ? o.value !== 'voorlezen' :
+      o.disabled = !magBewerken ? o.value !== 'voorlezen' : open.soort === 'blad' ? o.value !== 'formule' :
         (['brief', 'voorlezen', 'vaste-vertaling'].includes(o.value) && open.soort !== 'tekst') ||
         (modelvrij && ['herschrijven', 'engels', 'doorschrijven'].includes(o.value));
     });
@@ -984,6 +1000,10 @@
   });
   $('#aiVraagBtn').addEventListener('click', function () {
     if (!open) return;
+    if ($('#aiOpdracht').value === 'formule') {
+      var velden = Array.from($('#formuleVelden').querySelectorAll('input')).filter(function (e) { return !e.closest('[hidden]'); });
+      if (velden.some(function (e) { return !e.reportValidity(); })) return;
+    }
     if ($('#aiOpdracht').value === 'voorlezen') return leesRegelDeel(0);
     var did = open.id, opdracht = $('#aiOpdracht').value, vraag = hulpVraag(), generatie = ++hulpGeneratie;
     $('#aiToepas').classList.add('h-weg');

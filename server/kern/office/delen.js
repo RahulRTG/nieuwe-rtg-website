@@ -84,6 +84,7 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
       if (d.soort !== 'tekst') return { status: 400, error: 'Briefopbouw is voor tekstdocumenten.' };
       return require('./documentbouw').bouwBrief(vraag);
     }
+    if (opdracht === 'formule') return require('./formulebouw').bouwFormule(vraag);
     const kaal = d.soort === 'tekst' ? String(d.inhoud.tekst || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 6000)
       : d.soort === 'presentatie' ? (d.inhoud.dias || []).map(x => x.titel + ': ' + x.tekst).join('\n').slice(0, 6000)
       : '';
@@ -92,18 +93,6 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
     /* Selecteren, inkorten, rekenen en vaste kwaliteitscontroles zijn lokale
        documentbewerkingen. Ze draaien voor een beschikbaar model langs, zodat
        de inhoud niet zonder noodzaak naar een provider gaat. */
-    if (opdracht === 'formule') {
-      const refs = w.toUpperCase().match(/\b[A-Z]{1,2}\d{1,3}\b/g) || [];
-      const bereik = refs.length >= 2 ? refs[0] + ':' + refs[1] : refs[0] ? refs[0] + ':' + refs[0] : 'A1:A10';
-      const formule = /gemiddel/i.test(w) ? '=GEM(' + bereik + ')'
-        : /afrond/i.test(w) ? '=AFRONDEN(' + (refs[0] || 'A1') + ';2)'
-        : /als|indien|drempel/i.test(w) ? '=ALS(' + (refs[0] || 'A1') + '>100;"boven";"onder")'
-        : /minim/i.test(w) ? '=MIN(' + bereik + ')'
-        : /maxim|hoogste/i.test(w) ? '=MAX(' + bereik + ')'
-        : /aantal|tel hoeveel/i.test(w) ? '=AANTAL(' + bereik + ')'
-        : '=SOM(' + bereik + ')';
-      return { status: 200, opdracht, stand: 'lokaal', voorstel: formule };
-    }
     if (opdracht === 'samenvatten') return { status: 200, opdracht, stand: 'lokaal',
       voorstel: samenvat(kaal, { maxZinnen: 5, maxTekens: 1000 }) || 'Dit document bevat nog geen tekst om samen te vatten.' };
     if (opdracht === 'inkorten') {

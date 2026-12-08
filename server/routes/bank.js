@@ -58,7 +58,7 @@ module.exports = (kern) => {
   app.post('/api/bank/salaris', auth, async (req, res) => { if (gate(req, res)) return; stuur(res, await bank.bankSalarisRun({ vanIban: String(req.body.vanIban || ''), posten: req.body.posten, oms: req.body.oms, codenaam: cn(req), idem: req.body.idem })); });
 
   // de AI-bankier (Rahul): advies over de eigen rekeningen; adviseert, beslist niet
-  app.post('/api/bank/advies', auth, async (req, res) => { if (gate(req, res)) return; stuur(res, await bank.bankAdvies({ codenaam: cn(req), vraag: req.body.vraag })); });
+  app.post('/api/bank/advies', auth, async (req, res) => { if (gate(req, res)) return; stuur(res, await bank.bankAdvies({ codenaam: cn(req), vraag: req.body.vraag, opdracht: req.body.opdracht })); });
 
   /* Afschrift-export: een net CSV-bestand van de eigen rekening om te bewaren
      of in de boekhouding in te lezen. Bewust POST met het token in de

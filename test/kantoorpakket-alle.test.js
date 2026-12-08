@@ -151,7 +151,9 @@ test('7. de AI-schrijfhulp: lokale hulp blijft werken, en alleen voor wie mag sc
   assert.equal(s.body.stand, 'lokaal');
   assert.ok(s.body.voorstel && s.body.voorstel.length > 10, 'er komt een voorstel');
   const fm = await api('/api/kantoorpakket/ai', { id, opdracht: 'formule', vraag: 'tel kolom A op' }, lidA);
-  assert.match(fm.body.voorstel, /^=SOM\(/, 'een formule-voorstel voor het rekenblad');
+  assert.equal(fm.status, 422, 'geen geraden eindrij bij een hele kolom');
+  const exact = await api('/api/kantoorpakket/ai', { id, opdracht: 'formule', vraag: 'som A1:A10' }, lidA);
+  assert.equal(exact.body.voorstel, '=SOM(A1:A10)');
   assert.equal((await api('/api/kantoorpakket/ai', { id, opdracht: 'hack' }, lidA)).status, 400);
   assert.equal((await api('/api/kantoorpakket/ai', { id, opdracht: 'samenvatten' }, lidB)).status, 403, 'zonder schrijfrechten geen AI-hulp');
 });

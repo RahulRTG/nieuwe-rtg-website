@@ -14,13 +14,15 @@ module.exports = (ctx) => {
     const c = String(codenaam || '').trim();
     const eigen = Object.values(rekeningen()).filter(m => m.codenaam === c);
     let betaal = 0, spaar = 0, rood = 0;
+    const standen = [];
     for (const m of eigen) {
       const s = saldoVan(m.iban);
+      standen.push({ iban: m.iban, soort: m.soort, saldoCenten: s });
       if (m.soort === 'spaar') spaar += Math.max(0, s);
       else betaal += Math.max(0, s);
       if (s < 0) rood += -s;
     }
-    return { c, eigen, betaal, spaar, rood, renteBp: bankregie.bankSpaarrenteBp() };
+    return { c, eigen, standen, betaal, spaar, rood, renteBp: bankregie.bankSpaarrenteBp() };
   }
 
   // de vaste regels: eerlijk waar het moet, concreet waar het kan
@@ -34,8 +36,30 @@ module.exports = (ctx) => {
     return uit;
   }
 
-  async function advies({ codenaam, vraag }) {
+  async function advies({ codenaam, vraag, opdracht }) {
+    if (opdracht !== undefined && (opdracht !== 'rekeningoverzicht' || (vraag !== undefined && vraag !== ''))) {
+      return { status: 422, error: 'Kies rekeningoverzicht zonder vrije vraag. Persoonlijke beoordeling hoort niet bij deze vaste controle.' };
+    }
     const b = beeld(codenaam);
+    if (opdracht === 'rekeningoverzicht') {
+      const rekeningen = b.standen;
+      if (rekeningen.some(m => !Number.isSafeInteger(m.saldoCenten)) || !Number.isSafeInteger(b.renteBp)) {
+        return { status: 422, error: 'De bron bevat geen geldige rekeningstand of rente; het overzicht is niet berekend.' };
+      }
+      const totaalCenten = rekeningen.reduce((s, m) => s + m.saldoCenten, 0);
+      if (![totaalCenten, b.betaal, b.spaar, b.rood].every(Number.isSafeInteger)) {
+        return { status: 422, error: 'De rekeningtotalen vallen buiten het exacte rekenbereik.' };
+      }
+      return { ok: true, ai: false, handmatig: false, modus: 'regels', bron: 'eigen-rekeningstanden-v1', werkkaart: null,
+        opdracht, rekeningen, totaalCenten, betaalPositiefCenten: b.betaal, spaarPositiefCenten: b.spaar,
+        roodCenten: b.rood, renteBp: b.renteBp,
+        antwoord: 'Automatisch rekeningoverzicht: ' + rekeningen.length + ' eigen rekeningen, netto ' + euro(totaalCenten) +
+          '. Dit is een momentopname van RTG, geen oordeel over uw financiële situatie. Persoonlijke beoordeling en besluiten blijven bij een bevoegde mens. Er is niets overgeboekt of aangevraagd.',
+        tips: ['Positieve betaalstanden: ' + euro(b.betaal) + '.', 'Positieve spaarstanden: ' + euro(b.spaar) + '.',
+          'Som van negatieve standen: ' + euro(b.rood) + '.', 'Ingestelde spaarrente: ' + (b.renteBp / 100) + '% per jaar; geen gegarandeerde opbrengst.'],
+        controles: { rekeningAantal: rekeningen.length, negatieveStanden: rekeningen.filter(m => m.saldoCenten < 0).length,
+          netto: 'som van saldoCenten van de genoemde eigen rekeningen' } };
+    }
     const regels = tips(b);
     const samenvatting = b.eigen.length
       ? 'Betaalgeld ' + euro(b.betaal) + ', spaargeld ' + euro(b.spaar) + (b.rood > 0 ? ', rood ' + euro(b.rood) : '') + '.'

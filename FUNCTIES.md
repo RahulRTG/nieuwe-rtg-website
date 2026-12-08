@@ -21,9 +21,9 @@ het?**
 | Bedrijfsgenres | **79** in 28 sectoren |
 | Genre-caps (waar de apps op sturen) | **40** |
 | API-routes (uit de router) | **4738** |
-| Kernmodules (`server/kern/**`) | **2959** |
+| Kernmodules (`server/kern/**`) | **2960** |
 | App-pagina's (`public/apps/**.html`) | **316** |
-| Testbestanden | **3252** |
+| Testbestanden | **3255** |
 
 ## De vier werelden
 
@@ -498,7 +498,7 @@ ook blokkeert.
   _voor: rtg, lifestyle, business_
 - **Zakelijk bankieren** (`dom-bank-zakelijk`) — Bulkbetalingen en de salarisrun vanaf een zakelijke rekening.  
   _voor: business_
-- **De AI-bankier** (`dom-bank-advies`) — Rahul kijkt mee met de rekeningen en geeft advies; hij besluit niets.  
+- **Rekeningoverzicht en hulp** (`dom-bank-advies`) — Eigen rekeningfeiten automatisch zonder AI; vrije hulpvragen apart. Persoonlijke beoordeling en besluiten blijven bij een bevoegde mens.  
   _voor: rtg, lifestyle, business_
 - **Wallet** (`dom-wallet`) — De wallet van een lid binnen RTG Pay.  
   _voor: rtg, lifestyle, business, gast_

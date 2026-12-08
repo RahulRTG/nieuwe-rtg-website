@@ -405,7 +405,7 @@ omlaag.
 
 ## `apps/office/app.js`
 
-`public/apps/office/app/` -- 10 delen, 1120 regels in de delen
+`public/apps/office/app/` -- 10 delen, 1140 regels in de delen
 
 | deel | onderwerp |
 |---|---|

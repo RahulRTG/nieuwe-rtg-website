@@ -544,6 +544,15 @@ test('bank, rampbeeld, hulpdiensten, defensie, luchthaven en marechaussee blijve
   assert.equal(akkoord.status, 200, JSON.stringify(akkoord.body));
 
   bronkaart(await api('/api/bank/advies', { vraag: 'Wat moet ik met mijn saldo doen?' }, lid), 'rekeningstanden-en-spaarregels');
+  const rekeningFeiten = await api('/api/bank/advies', { opdracht: 'rekeningoverzicht', codenaam: 'vreemd' }, lid);
+  assert.equal(rekeningFeiten.status, 200);
+  assert.equal(rekeningFeiten.body.handmatig, false);
+  assert.equal(rekeningFeiten.body.ai, false);
+  assert.equal(rekeningFeiten.body.bron, 'eigen-rekeningstanden-v1');
+  const eigenRekeningen = await api('/api/bank/overzicht', {}, lid);
+  assert.deepEqual(rekeningFeiten.body.rekeningen.map(x => x.iban).sort(), eigenRekeningen.body.rekeningen.map(x => x.iban).sort());
+  assert.equal(rekeningFeiten.body.totaalCenten, eigenRekeningen.body.rekeningen.reduce((som, r) => som + r.saldoCenten, 0));
+  assert.equal((await api('/api/bank/advies', { opdracht: 'rekeningoverzicht', vraag: 'Adviseer mij' }, lid)).status, 422);
   bronkaart(await api('/api/lucht/ai', { vraag: 'Wat pak ik als eerste op?' }, lucht), 'luchthaven-cockpit-en-veiligheidsregels');
   bronkaart(await api('/api/kmar/ai', { vraag: 'Waar begin ik vandaag?' }, kmar), 'brigadecockpit-en-rolregels');
   bronkaart(await api('/api/supplier/hulp/ai', { q: 'Welke eenheid past hierbij?' }, guardia), 'meldkamerbord-en-prioregels');

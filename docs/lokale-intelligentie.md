@@ -49,6 +49,43 @@ browser- en rolkwalificaties.
 
 ## Strikte AI-vrije werkmodus
 
+De eigenaar heeft de modelvrije gelijkwaardigheid expliciet afgebakend tot
+ondersteunde invoer. Voor zorg, recht, geld en veiligheid betreft de automatische
+functie feitenoverzichten, vaste controles en dossieropbouw. Persoonlijke
+beoordeling en besluiten blijven afzonderlijk bij een bevoegde mens. Deze grens
+is geen bewijs dat alle betreffende functies al zijn omgebouwd; handmatige
+werkkaarten tellen niet als automatische uitvoering.
+
+### Bank: rekeningfeiten zonder persoonlijk advies
+
+De expliciete opdracht `rekeningoverzicht` telt uitsluitend de rekeningstanden
+van de ingelogde rekeninghouder. Het scherm kiest die opdracht bij openen en
+via de knop "Rekeningoverzicht zonder AI". Dezelfde berekening draait met AI
+aan of uit zonder modelaanroep. Elke stand wordt eenmaal uit de bron gelezen;
+het netto totaal, positieve standen en negatieve standen blijven onderscheiden.
+Een ongeldige bronwaarde levert geen berekend overzicht op. Vrije vragen worden
+niet als opdracht geraden; een vrije vraag naast deze opdracht wordt geweigerd.
+Er wordt niets aangevraagd, overgeboekt of opgeslagen. Persoonlijke financiële
+beoordeling blijft bij een bevoegde mens. Dit vervangt geen persoonlijk advies.
+
+### Expliciete Office-formules
+
+De formulebouwer kiest nooit zelf cellen of getallen. De gebruiker kiest som,
+gemiddelde, minimum, maximum, aantal getallen, afronden of een vergelijking.
+Een bereik vraagt beide eindcellen; afronden vraagt het aantal decimalen
+(0 tot en met 10); een vergelijking vraagt cel, operator, drempel en beide
+uitkomstteksten. De grens is A1 tot BH500. Onbekende velden, onvolledige invoer,
+omgekeerde bereiken en vrije opdrachten worden geweigerd met 422 zonder voorstel
+of documentwijziging. Het oude tekstpad begrijpt uitsluitend een volledige
+opdracht zoals `som A1:A10` of `tel A1 tot A10 op`; `tel kolom A op` wordt niet
+meer vertaald naar een geraden A1:A10.
+
+Dit gebruikt dezelfde code met AI aan en uit, ook bij een strikt document.
+Schrijfrechten blijven vereist. De gebruiker controleert het voorstel en voegt
+het zelf in de gekozen cel in. Een wijziging van de formulevelden maakt een oud
+of nog onderweg zijnd voorstel ongeldig. Bewaren en heropenen gebruiken de
+bestaande documentroute en rekenmotor, niet een tweede opslag.
+
 ### Afgebakende leerhulpen
 
 Overhoren biedt vijf vaste basislijsten en de tafels van 1 tot en met 20.

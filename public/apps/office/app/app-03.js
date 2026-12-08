@@ -6,7 +6,7 @@
     $('#aiUit').value = ''; $('#aiToepas').classList.add('h-weg');
     // in een rekenblad is de formule de enige zinnige opdracht
     Array.prototype.forEach.call($('#aiOpdracht').options, function (o) {
-      o.disabled = !magBewerken ? o.value !== 'voorlezen' :
+      o.disabled = !magBewerken ? o.value !== 'voorlezen' : open.soort === 'blad' ? o.value !== 'formule' :
         (['brief', 'voorlezen', 'vaste-vertaling'].includes(o.value) && open.soort !== 'tekst') ||
         (modelvrij && ['herschrijven', 'engels', 'doorschrijven'].includes(o.value));
     });
@@ -29,6 +29,10 @@
   });
   $('#aiVraagBtn').addEventListener('click', function () {
     if (!open) return;
+    if ($('#aiOpdracht').value === 'formule') {
+      var velden = Array.from($('#formuleVelden').querySelectorAll('input')).filter(function (e) { return !e.closest('[hidden]'); });
+      if (velden.some(function (e) { return !e.reportValidity(); })) return;
+    }
     if ($('#aiOpdracht').value === 'voorlezen') return leesRegelDeel(0);
     var did = open.id, opdracht = $('#aiOpdracht').value, vraag = hulpVraag(), generatie = ++hulpGeneratie;
     $('#aiToepas').classList.add('h-weg');

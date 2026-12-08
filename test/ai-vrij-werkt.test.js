@@ -235,6 +235,18 @@ test('vrije opdrachten blijven bruikbaar zonder ze als modelopdracht te raden', 
   assert.match(zaakKaart.body.reply, /niets uitgevoerd/i);
 });
 
+test('een expliciete leveranciersopdracht levert zonder model een echt bevestigingsvoorstel', async () => {
+  const login = await api('/api/supplier/login', { username: 'rahul', password: 'Imran' });
+  assert.equal(login.status, 200);
+  const r = await api('/api/supplier/ai', { q: 'Meld klus: Controleer de testlamp' }, login.body.token);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.stuur.length, 1);
+  assert.equal(r.body.stuur[0].pad, '/api/supplier/ticket/add');
+  assert.equal(r.body.stuur[0].status, 428);
+  assert.ok(r.body.stuur[0].goedkeuring.id);
+  assert.equal(r.body.did, false, 'een klaarstaand voorstel is geen uitgevoerde klus');
+});
+
 test('leverancier en Foundation-gebruiker ronden ieder een eigen toegestaan pad af zonder model', async () => {
   const zaakInlog = await api('/api/supplier/login', { username: 'rahul', password: 'Imran' });
   assert.equal(zaakInlog.status, 200, JSON.stringify(zaakInlog.body));

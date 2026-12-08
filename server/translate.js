@@ -34,24 +34,11 @@ function localizeList(list, lang) {
 
 const { naamEn, bestaat } = require('./talen');
 const vertaalModelBatch = require('./translate/batch-model');
+const vertaalModelBericht = require('./translate/bericht-model');
 /* De keuring staat TUSSEN het model en alles wat blijft; ./translate/uitslag.js
    kiest daarmee welke bron wint. Zie kern/taalkeuring.js voor waarom er drie
    uitkomsten zijn en niet twee. */
 const { beslis } = require('./translate/uitslag');
-
-async function claudeTranslate(text, to) {
-  const target = to === 'nl' ? 'Dutch' : naamEn(to);
-  const response = await anthropic.messages.create({
-    model: 'claude-sonnet-5',
-    max_tokens: 600,
-    system: 'You are a translation engine for a luxury travel club. Translate the user message into ' + target +
-      '. Write plain, natural language that sounds like a person wrote it. Keep the meaning exact and do not add promotional claims. ' +
-      'Preserve names, places, numbers and functional punctuation. Do not add em dashes, decorative arrows, bullets, emoji or smart quotation marks. ' +
-      'Reply with ONLY the translation, no quotes and no notes.',
-    messages: [{ role: 'user', content: String(text).slice(0, 1500) }]
-  });
-  return response.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
-}
 
 /* Vertaal een los bericht naar de taal van de ontvanger. Elke taal uit het
    wereldtalenregister (server/talen.js) mag als doel; welke talen AANstaan
@@ -88,7 +75,7 @@ async function translate(text, to, from, opties) {
   const magAi = !opties || opties.ai !== false;
   if (!out && anthropic && magAi && !aiVrij) {
     try {
-      const modelTekst = await claudeTranslate(text, to);
+      const modelTekst = await vertaalModelBericht(anthropic, text, to);
       if (modelTekst) { out = modelTekst; bron = 'model'; modelGebruikt = true; }
     } catch (e) { /* val terug */ }
   }

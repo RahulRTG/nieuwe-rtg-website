@@ -76,6 +76,20 @@ een gast of een token uit een ander gezin krijgt geen dossieruitvoer. Dit is
 dossieropbouw, geen automatische specialistische beoordeling; het kwalificeert
 niet de overige functies op dezelfde schermen of de gehele Foundation.
 
+### Sportclub: geregistreerde clubstand
+
+De opdracht `cockpitoverzicht` geeft acht clubtellingen en vier bedragen in
+exacte centen uit de bestaande club- en kassaregistratie. Zij accepteert geen
+vrije vraag, clubkeuze of extra velden. De bestaande leverancier-/clubpoort
+bepaalt de club. De UTC-brondag wordt eenmaal vastgezet; het aantal getoonde
+bronmeldingen is begrensd op veertig. Geregistreerde tickets en bedragen zijn
+geen betalingsbewijs; een veldstatus is geen nieuwe keuring. Persoonlijke
+gegevens en teksten uit meldingen gaan niet mee in deze projectie. Geen
+prioritering, begrotingsadvies, opstelling, sponsorselectie of boekingsbesluit.
+Dezelfde expliciete knop staat op de zeven bestaande clubwerkplekken. Vrije
+vragen blijven apart. De bestaande demo-initialisatie blijft bestaan; FC RTG
+bevat in demostand oefengegevens, geen bewezen externe clubadministratie.
+
 ### Home Kit: zes vaste demoscènes
 
 De opdracht `vaste-scene` accepteert uitsluitend `sceneId` met filmavond,

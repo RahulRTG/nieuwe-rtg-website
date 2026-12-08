@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 187,
-    "keuringOmvang": 343,
+    "keuringOmvang": 340,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 343 -> 340",
+      "reden": "Vanaf eb004445e staan projectvoortgang, uitgavestand en releasehistorie in opslagvrije leesmodules; de handlers behouden bevoegdheid, wijziging en journaling.",
+      "waarheen": "Zeven regressies waren eerst rood: lege overzichten en ontbrekende objecten maakten opslag aan, projectvoortgang maakte een takenbak en de echte uitgaveregelketen een regelbak. De leeshelpers zijn gescheiden; de bestaande regelsVoor leest eveneens zonder te scheppen. Berekening, geldbedragen, functiescheiding en rollbackhistorie blijven behouden. De gezamenlijke Werk OS-ronde slaagt 69/69. Deze drie verse punten staan los van de vier al toegewezen punten 347 -> 343; het vorige eindanker is daarom vastgezet op deze overgang."
+    },
     {
       "datum": "2026-12-08",
       "soort": "structureel",
@@ -1271,6 +1278,15 @@
       "van": 284,
       "vervalt": "2026-12-01",
       "meter": "keuringOmvang 284 -> 287",
+      "naar": 287,
+      "aflossingsbewijs": {
+        "datum": "2026-12-08",
+        "van": 343,
+        "naar": 340,
+        "bronVan": "keuringOmvang 344 -> 343",
+        "bronNaar": "huidige meter",
+        "bewijs": "De drie oorspronkelijke dragers zijn op hun inhoudelijke grens nagekeken en onder de waarschuwingsband: webauthn 8458 bytes scheidt ceremonieopslag, registratie en beheer; eigenaarherstel 8761 scheidt begrensde leesbeelden en meldingen van quorum/wachttijd/voltooiing; kantoorgesprek 7412 is de accountgebonden gesprekspresentatie en delegeert pin/passkey-uitvoering aan de gedeelde kantoordeur. De vroegere code-terugval is geen zichtbare tweede toegang meer. De verse toegangsronde slaagt 31/31 inclusief echte passkey-registratie/login, herstelquorum en browserproef zonder kantoorcode-terugval. De numerieke aflossing gebruikt uitsluitend drie verse punten 343 -> 340 uit opslagvrije project-, uitgave- en releasebeelden: zeven vooraf rode regressies en 69 Werk OS-tests bewaken de echte inhoudelijke scheiding. Historische dalingen van de drie toegangsmodules en de eerder toegewezen vier punten 347 -> 343 worden niet hergebruikt. Geen toegangsbeleid, termijn of norm verruimd; dit is geen integrale productievrijgave."
+      },
       "reden": "Zelfde samenvoeging. Drie bestanden erbij die vlak onder de 10 kB van keuringsregel 13 zitten; de dragers uit deze twee takken zijn server/kern/webauthn.js (10103 na de knip die #184 al deed), server/kern/eigenaarherstel.js (9517) en public/shared/kantoorgesprek.js (9957). Die laatste verdient de aandacht bij het aflossen: #185 heeft hem INGEKORT tot onder de grens in plaats van hem te knippen, met als reden dat het proza was en geen tweede onderwerp. Dat is verdedigbaar en het is ook precies hoe een bestand vlak onder een grens blijft hangen. Deze meter is een waarschuwing en geen overtreding: hij telt wat er tegen de grens aan schuurt, zodat de volgende toevoeging niet als verrassing komt."
     },
     {
@@ -2690,7 +2706,7 @@
         "van": 347,
         "naar": 343,
         "bronVan": "keuringOmvang 349 -> 347",
-        "bronNaar": "huidige meter",
+        "bronNaar": "keuringOmvang 343 -> 340",
         "bewijs": "De contractronde is op inhoudelijke grenzen herzien: school registreert zelfstandig 29 routes met schoolcode-grens, rijk zelfstandig 25 overheidsroutes zonder globale importbijwerking; de horeca-clubdeur staat bij de leveranciers in de samensteller. Bouw bewaart centraal de drie bewijssterktes en haalt niet-herhaalbaar-redenen uit de bestaande sleutelverklaringen; die sleutelmodule blijft de enige bron voor duplicaatbeleid, niet een tweede classificatie. Alle vier oorspronkelijke bestanden staan onder 9400 bytes. De behoudsproef vergelijkt alle velden van de 140 verklaringen met de uitgangscommit; 28 school/rijks/idempotentieproeven en 30 contractpoorttests slagen. Geen bewijssterkte, toegang, aftekening of runtimebeleid is gewijzigd. Numeriek worden uitsluitend de vier nog niet toegewezen verse punten 347 -> 343 gebruikt: schoolregistratie een, abonnementsbeeld en intake twee, opslagvrij contractbeeld een. De eerdere zeven punten 354 -> 347 worden niet opnieuw geteld. Dit sluit alleen de vierpuntsafspraak, niet de releasekwalificatie."
       },
       "reden": "De mutatiecontractronde splitste vier bestanden op de 10 kB-grens: de contractlijst van de proefronde in bouw/lijst/rijk, en de sleutelverklaringen in eigen ronden. Dat is precies wat de grens vraagt, en het gevolg is dat de delen VLAK ERONDER landen -- deze meter telt die band. Ze verder knippen zou de uitleg losmaken van de lijst die hij verklaart, en dat is de kwaal erger dan de kwaal. Vervalt eind november: dan hoort er een ronde te zijn geweest die de contractbestanden op inhoudelijke naden herschikt in plaats van op bytes."

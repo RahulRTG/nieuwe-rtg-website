@@ -1,0 +1,23 @@
+/* Afgeleide uitgavestand en leesbeelden. De bestaande regelpoort blijft de
+   autoriteit voor goedkeuring; deze laag bewaart of betaalt niets. */
+'use strict';
+module.exports = ({ regelStand, betaalwijze, tekenwijze, euro }) => {
+  function standVan(w, u) {
+    const s = regelStand(w, 'uitgave', u);
+    const stand = u.betaald ? 'betaald' : s.mag ? 'goedgekeurd' : 'wacht op goedkeuring';
+    return { stand, ontbreekt: s.ontbreekt, eist: s.eist };
+  }
+  const toon = (w, u) => Object.assign({ id: u.id, omschrijving: u.omschrijving, begunstigde: u.begunstigde,
+    factuur: u.factuur, iban: u.iban || null, bedrag: euro(u.waardeCenten), afdeling: u.afdeling, land: u.land,
+    door: u.door.naam, at: u.at, betaald: u.betaald || null,
+    goedkeuringen: (u.goedkeuringen || []).filter(k => !k.vervallen).map(k => ({ naam: k.naam, recht: k.recht, at: k.at })) },
+  standVan(w, u));
+  function lijst(w) {
+    const rijen = Object.values(w.uitgaven || {}).map(u => toon(w, u)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return { ok: true, aantal: rijen.length, uitgaven: rijen, betaalwijze: betaalwijze(w), tekenwijze: tekenwijze(w),
+      let: 'De stand is berekend uit de goedkeuringen en de betaalnotitie; niemand zet hem met de hand.' };
+  }
+  const start = w => ({ wachtOpGoedkeuring: Object.values(w.uitgaven || {})
+    .filter(u => standVan(w, u).stand === 'wacht op goedkeuring').length });
+  return { standVan, toon, lijst, start };
+};

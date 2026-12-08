@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T09:25:39.463Z",
-    "commit": "797490c26",
+    "op": "2026-12-08T09:43:23.055Z",
+    "commit": "e7de4ac91",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -8353,7 +8353,7 @@
       "staat": "gezakt",
       "module": "server/kern/horeca.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
+      "gezakt": 4,
       "geprobeerd": 1
     },
     "horeca-stappen.test.js": {

@@ -20,6 +20,12 @@ De vormmeting telt 227 geldvormen, 45 met bron en 182 zonder bron. De grens
 blijft 182. De 20 andere verlopen afbouwafspraken blijven open; geen merge,
 remote-groenclaim of productie-uitrol.
 
+De 45 register-/doorbelastingstests slagen eveneens (18 doorbelastingstests
+overlappen de ronde van 61). Statische controle, norm en deltapoort vanaf
+`979a49612` slagen. De mutatiemotor en doorbelastingmeter zijn opnieuw op de
+gecommitteerde bron `e7de4ac91` gedraaid. PR #725 is bij GitHub herbevestigd
+als samengevoegd op `fdb376b90`; PR #727 blijft open en beschermd geblokkeerd.
+
 ## Abonnementstoelating en betaalbewijs — 8 december 2026
 
 Vanaf `c55ef7685`: de bestaande dossier- en menselijke toelatingscontrole staat

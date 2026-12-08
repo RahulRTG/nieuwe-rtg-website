@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-08T12:01:48.225Z",
-    "commit": "a98bb93e0",
+    "op": "2026-12-08T12:24:42.768Z",
+    "commit": "bbcbd6dd9",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.14.0"
   },
@@ -15703,6 +15703,21 @@
       "operator": "return-weg#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "proefronde-rijk.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/lib/mutatiecontracten-proefronde-rijk.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-proefrijk-mutatie.tD98le/evidence/proefronde-rijk.test.js.evidence.json",
+        "sha256": "442aae333d2bf51c8a5d47577eaef231cf430771f738c9b976037ee79b909597",
+        "commit": "bbcbd6dd9f2db2b499d63fac605c970019055ff8",
+        "sourceSha256": "b4f78588abb7ebe32a3912a6ca9e9b84c1f88572bbddb4dec258cd6fe3269fdb",
+        "testSha256": "bcf02033cc5e46758749c8c6c569b136435d8eb667f961debfb20727a34b6add"
+      }
     },
     "proefronde-school.test.js": {
       "soort": "gericht",

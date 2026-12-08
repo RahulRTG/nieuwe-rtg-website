@@ -1,5 +1,31 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Contractregistratie op domeingrenzen — 8 december 2026
+
+Broncommit `bbcbd6dd9` maakt de rijksregistratie zelfstandig: uitsluitend
+25 overheidsroutes, zonder bij het importeren een globale contractlijst te
+wijzigen. Het horeca-clubdeurcontract staat nu bij de leveranciers in de
+samensteller. School heeft al een zelfstandige registratie met schoolcode-grens.
+De centrale bewijsbouwers en de enige bron voor duplicaatbeleid blijven intact.
+De vier oorspronkelijk genoemde bestanden staan elk onder de waarschuwingsband.
+
+De behoudsproef vergelijkt alle velden van de 140 contractverklaringen met de
+oorspronkelijke hash. Toegang, bewijssterkte, aftekening en runtimebeleid zijn
+ongewijzigd. De nieuwe registratieproef was eerst rood. Op de schone broncommit
+bewijst een gerichte mutatie op overheid/bekendmaking dat een verwisseling van
+eigen bescherming en platformsleutelbescherming wordt afgewezen: baseline groen,
+mutant rood, herstelde bron groen. Dit is behoudsbewijs, geen nieuwe aftekening
+of gedragskwalificatie van de historische routes.
+
+28 school/rijks/idempotentieproeven, 30 contractpoorttests, 25 vervaltests en
+41 registertests slagen: 124 unieke tests zonder fail/skip/todo. De verse
+omvangmeting blijft 343 en dubbeling 187. De vier nog niet toegewezen punten
+347 -> 343 lossen uitsluitend de afspraak 233 -> 237 af; de eerder toegewezen
+zeven punten worden niet hergebruikt. De vervalpoort bevestigt de aflossing en
+meldt nu **19** verlopen afspraken in plaats van 20. De vervalpoort is daarmee
+nog rood. Geen deadline of norm verruimd; geen main-merge of productie-uitrol.
+De volledige statische controle, norm en deltapoort vanaf `ddc27ff52` slagen.
+
 ## Contracten lezen zonder opslagbijwerking — 8 december 2026
 
 Broncommit `a98bb93e0` scheidt de Werk OS-contractweergave van schrijven.

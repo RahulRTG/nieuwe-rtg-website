@@ -205,6 +205,41 @@ test('verzoekIntrek: alleen de maker, alleen open', async () => {
   assert.equal(v.verzoekIntrek({ codenaam: 'ANNA', verzoekId: k.id }).status, 409);
 });
 
+test('verzoekIntrek: een lopende betaling kan niet tegelijk als ingetrokken worden bevestigd', async () => {
+  const { v, data, staat } = opzet();
+  const { verzoeken: [k] } = await v.verzoekMaak({ van: 'ANNA', aan: 'BOB', perCenten: 2500 });
+  let los;
+  staat.wacht = new Promise(resolve => { los = resolve; });
+  const betaling = v.verzoekBetaal({ codenaam: 'BOB', verzoekId: k.id, idem: 'betalen-intrekken' });
+  try {
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(staat.dekking.length, 1, 'de betaling wacht echt in de betaalstap');
+    const saves = staat.saves;
+    assert.equal(v.verzoekIntrek({ codenaam: 'CEES', verzoekId: k.id }).status, 404);
+    const intrek = v.verzoekIntrek({ codenaam: 'ANNA', verzoekId: k.id });
+    assert.equal(intrek.status, 409, 'de maker krijgt geen intrekbevestiging voor lopend geldwerk');
+    assert.match(intrek.error, /betaald/);
+    assert.equal(k.status, 'open');
+    assert.equal(staat.saves, saves, 'de geweigerde intrekking schrijft niets');
+  } finally { los(); await betaling; }
+  assert.equal((await betaling).ok, true);
+  assert.equal(k.status, 'betaald');
+  assert.equal(data.paySaldi['lid:ANNA'], 2500);
+  assert.equal(data.paySaldi['lid:BOB'], -2500);
+  assert.equal(v.verzoekIntrek({ codenaam: 'ANNA', verzoekId: k.id }).status, 409);
+});
+
+test('verzoekIntrek: na een geweigerde betaling kan de maker het verzoek wel intrekken', async () => {
+  const { v, staat } = opzet();
+  const { verzoeken: [k] } = await v.verzoekMaak({ van: 'ANNA', aan: 'BOB', perCenten: 900 });
+  staat.antwoord = () => ({ z: { ok: true }, b: { status: 403, error: 'waardepoort' } });
+  assert.equal((await v.verzoekBetaal({ codenaam: 'BOB', verzoekId: k.id, idem: 'geweigerd' })).status, 403);
+  assert.deepEqual(v.verzoekIntrek({ codenaam: 'ANNA', verzoekId: k.id }), { ok: true });
+  assert.equal(k.status, 'ingetrokken');
+  assert.equal((await v.verzoekBetaal({ codenaam: 'BOB', verzoekId: k.id, idem: 'na-intrek' })).status, 409);
+  assert.equal(staat.dekking.length, 1, 'na intrekking begint geen tweede betaalstap');
+});
+
 test('overzicht: geschiedenis met tegenpartij en teken, zonder waardelaag', async () => {
   const { v, data } = opzet();
   data.paySaldi['lid:ANNA'] = 4000;

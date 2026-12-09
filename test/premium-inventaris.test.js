@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { lokaal, tabel } = require('../scripts/premium-inventaris');
+const { lokaal, tabel, verwijderHtmlCommentaar } = require('../scripts/premium-inventaris');
 const { selectie } = require('../scripts/lib/schermbronnen');
 const root = path.resolve(__dirname, '..');
 test('lokale assets volgen de webroot en relatieve bron; externe assets blijven buiten', () => {
@@ -16,6 +16,14 @@ test('lokale assets volgen de webroot en relatieve bron; externe assets blijven 
 });
 test('rapporttabel houdt celgrenzen intact', () => {
   assert.match(tabel(['A'], [['x|y\nz']]), /x\\\|y z/);
+});
+test('rapporttabel escaped backslashes voordat markdown-tekens worden beschermd', () => {
+  assert.match(tabel(['A'], [['x\\y|z']]), /x\\\\y\\\|z/);
+});
+test('HTML-commentaar wordt volledig verwijderd zonder opnieuw ontstane commentaaropeners', () => {
+  assert.equal(verwijderHtmlCommentaar('a<!-- eerste -->b<!-- tweede -->c'), 'abc');
+  assert.equal(verwijderHtmlCommentaar('a<!-- <!-- genest -->b'), 'ab');
+  assert.equal(verwijderHtmlCommentaar('a<!-- onaf'), 'a');
 });
 test('gegenereerde inventaris bevat elke niet-genegeerde HTML-bron precies eenmaal', () => {
   const r = JSON.parse(fs.readFileSync(path.join(root, 'docs/rtg-premium-inventaris.json')));

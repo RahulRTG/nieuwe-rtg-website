@@ -19,7 +19,19 @@ const matches = (s, re) => [...s.matchAll(re)].map(m => m[1]);
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 const kaal = s => String(s || '').split(/[?#]/)[0];
 const attr = (s, name) => (s.match(new RegExp('\\b' + name + '=["\']([^"\']*)["\']', 'i')) || [])[1] || null;
-const cel = s => String(s ?? '-').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const cel = s => String(s ?? '-').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+function verwijderHtmlCommentaar(tekst) {
+  let rest = String(tekst);
+  let schoon = '';
+  while (true) {
+    const begin = rest.indexOf('<!--');
+    if (begin === -1) return schoon + rest;
+    schoon += rest.slice(0, begin);
+    const einde = rest.indexOf('-->', begin + 4);
+    if (einde === -1) return schoon;
+    rest = rest.slice(einde + 3);
+  }
+}
 function lokaal(ref, vanaf) {
   if (/^(?:[a-z]+:|\/\/|#)/i.test(ref)) return null;
   return ref.startsWith('/') ? 'public' + kaal(ref) : path.posix.normalize(path.posix.join(path.posix.dirname(vanaf), kaal(ref)));
@@ -55,7 +67,7 @@ function inventariseer() {
   const buitenManifest = schermbronnen.documenten.filter(x => !bestanden.includes(x.bron));
   if (buitenManifest.length) throw new Error('Schermbronnen ontbreken in het Git-bronmanifest: ' + buitenManifest.map(x => x.bron).join(', '));
   const paginas = html.map(bestand => {
-    const s = lees(bestand), schoon = s.replace(/<!--[\s\S]*?-->/g, '');
+    const s = lees(bestand), schoon = verwijderHtmlCommentaar(s);
     const schermbron = schermPerBestand.get(bestand);
     const url = schermbron ? schermbron.route : null;
     const sleutel = bestand.replace(/^public\//, '');
@@ -147,4 +159,4 @@ if (require.main === module) {
   }
   console.log(JSON.stringify({ telling: r.telling, aansluiting: r.aansluiting }, null, 2));
 }
-module.exports = { inventariseer, rapport, lokaal, tabel };
+module.exports = { inventariseer, rapport, lokaal, tabel, verwijderHtmlCommentaar };

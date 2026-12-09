@@ -1,10 +1,10 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1246,
-  "verschillendeNamen": 756,
+  "catalogi": 1250,
+  "verschillendeNamen": 758,
   "namenInMeerDomeinen": 136,
   "woordenMetMeerBetekenissen": 118,
-  "betekenissenTotaal": 442,
+  "betekenissenTotaal": 444,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
   "dubbelingen": 34,
@@ -112,7 +112,7 @@
       "naam": "DAGEN",
       "betekenissenVanDitWoord": 1,
       "waar": [
-        "server/kern/agenda.js",
+        "server/kern/agenda-taal.js",
         "server/kern/berichten/ai.js",
         "server/kern/context.js",
         "server/kern/leerstof-gen-meer.js",
@@ -443,7 +443,7 @@
     },
     {
       "naam": "VELDEN",
-      "betekenissenVanDitWoord": 12,
+      "betekenissenVanDitWoord": 13,
       "waar": [
         "server/kern/beleidsmotor/index.js",
         "server/kern/leerhuis/schaduw.js"
@@ -1687,6 +1687,172 @@
       ]
     },
     {
+      "naam": "VELDEN",
+      "domeinen": 14,
+      "betekenissen": 13,
+      "hoogsteOverlap": 0.75,
+      "soort": "gemengd",
+      "waar": [
+        {
+          "bestanden": [
+            "server/bedrijf/contract-tekenen.js"
+          ],
+          "leden": 10,
+          "voorbeeld": [
+            "titel",
+            "wederpartij",
+            "soort",
+            "begint"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/db/tx/pgachter.js"
+          ],
+          "leden": 8,
+          "voorbeeld": [
+            "soort",
+            "ref",
+            "klant",
+            "zaak"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/appstore/context.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "bedrag",
+            "bestemming",
+            "datum",
+            "tot"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/bearercode-zegel.js"
+          ],
+          "leden": 11,
+          "voorbeeld": [
+            "issuer",
+            "doel",
+            "scope",
+            "onderwerp"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/beleidsmotor/index.js",
+            "server/kern/leerhuis/schaduw.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "eens",
+            "oneens",
+            "onbekend",
+            "gebruik"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/gegevenspoort.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "telefoon",
+            "adres",
+            "identiteit",
+            "reisdocument"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/identiteit/sessievelden.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "authenticator",
+            "toestel",
+            "context",
+            "sleutelbinding"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/journalistiek-artikelen.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "titel",
+            "chapo",
+            "inhoud",
+            "rubriek"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/levensdossier/velden.js"
+          ],
+          "leden": 24,
+          "voorbeeld": [
+            "verzoeken",
+            "bezittingen",
+            "afspraken",
+            "dossier"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/onderzoekslab.js"
+          ],
+          "leden": 9,
+          "voorbeeld": [
+            "hardware",
+            "software",
+            "dorp",
+            "meta"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/rtmail-regels.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "van",
+            "onderwerp",
+            "tekst",
+            "soort"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/webplatform-taal.js"
+          ],
+          "leden": 11,
+          "voorbeeld": [
+            "hero",
+            "kop",
+            "tekst",
+            "knop"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/school/koppelingen.js"
+          ],
+          "leden": 12,
+          "voorbeeld": [
+            "naam",
+            "klas",
+            "opleiding",
+            "vestiging"
+          ]
+        }
+      ]
+    },
+    {
       "naam": "STATUS",
       "domeinen": 15,
       "betekenissen": 12,
@@ -1836,160 +2002,6 @@
             "wachtlijst",
             "ingeschreven",
             "uitgeschreven"
-          ]
-        }
-      ]
-    },
-    {
-      "naam": "VELDEN",
-      "domeinen": 13,
-      "betekenissen": 12,
-      "hoogsteOverlap": 0.75,
-      "soort": "gemengd",
-      "waar": [
-        {
-          "bestanden": [
-            "server/db/tx/pgachter.js"
-          ],
-          "leden": 8,
-          "voorbeeld": [
-            "soort",
-            "ref",
-            "klant",
-            "zaak"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/appstore/context.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "bedrag",
-            "bestemming",
-            "datum",
-            "tot"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/bearercode-zegel.js"
-          ],
-          "leden": 11,
-          "voorbeeld": [
-            "issuer",
-            "doel",
-            "scope",
-            "onderwerp"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/beleidsmotor/index.js",
-            "server/kern/leerhuis/schaduw.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "eens",
-            "oneens",
-            "onbekend",
-            "gebruik"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/gegevenspoort.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "telefoon",
-            "adres",
-            "identiteit",
-            "reisdocument"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/identiteit/sessievelden.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "authenticator",
-            "toestel",
-            "context",
-            "sleutelbinding"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/journalistiek-artikelen.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "titel",
-            "chapo",
-            "inhoud",
-            "rubriek"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/levensdossier/velden.js"
-          ],
-          "leden": 24,
-          "voorbeeld": [
-            "verzoeken",
-            "bezittingen",
-            "afspraken",
-            "dossier"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/onderzoekslab.js"
-          ],
-          "leden": 9,
-          "voorbeeld": [
-            "hardware",
-            "software",
-            "dorp",
-            "meta"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/rtmail-regels.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "van",
-            "onderwerp",
-            "tekst",
-            "soort"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/webplatform-taal.js"
-          ],
-          "leden": 11,
-          "voorbeeld": [
-            "hero",
-            "kop",
-            "tekst",
-            "knop"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/school/koppelingen.js"
-          ],
-          "leden": 12,
-          "voorbeeld": [
-            "naam",
-            "klas",
-            "opleiding",
-            "vestiging"
           ]
         }
       ]
@@ -3304,6 +3316,73 @@
       ]
     },
     {
+      "naam": "HANDELINGEN",
+      "domeinen": 5,
+      "betekenissen": 5,
+      "hoogsteOverlap": 0,
+      "soort": "botsing",
+      "waar": [
+        {
+          "bestanden": [
+            "server/bedrijf/handeling-lijst.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "regel.zet",
+            "taak.maak",
+            "ticket.maak"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/horeca/rahul-register.js"
+          ],
+          "leden": 9,
+          "voorbeeld": [
+            "werklijst.samenvatten",
+            "gang.voorstellen",
+            "mise.adviseren",
+            "allergie.aanpassen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/ogen.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "naheffing.vaststellen",
+            "naheffing.bezwaar",
+            "naheffing.dwangbevel",
+            "kwijtschelding.besluit"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/persoonseis-lijst.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "voorschrijven",
+            "verwijzen",
+            "uitreiken"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/stadsweefsel/ainiveau.js"
+          ],
+          "leden": 16,
+          "voorbeeld": [
+            "melding-samenvoegen",
+            "werkorder-uit-zaak",
+            "bericht-sturen",
+            "meting-vragen"
+          ]
+        }
+      ]
+    },
+    {
       "naam": "STANDAARD",
       "domeinen": 5,
       "betekenissen": 5,
@@ -3722,64 +3801,7 @@
           ]
         }
       ]
-    },
-    {
-      "naam": "GRONDEN",
-      "domeinen": 4,
-      "betekenissen": 4,
-      "hoogsteOverlap": 0,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/kern/commerce/retourlijst.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "bedenktijd",
-            "niet-zoals-beschreven",
-            "defect",
-            "beschadigd-aangekomen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/factuurcorrectie-gronden.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "onterecht",
-            "dubbel",
-            "bedrag-te-hoog",
-            "niet-geleverd"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/horeca/correctielijst.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "verkeerd-bereid",
-            "niet-gebracht",
-            "teruggestuurd",
-            "vergissing"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/identiteit/doelen.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "overeenkomst",
-            "wettelijk",
-            "bescherming",
-            "toestemming"
-          ]
-        }
-      ]
     }
   ],
-  "bestanden": 4717
+  "bestanden": 4822
 }

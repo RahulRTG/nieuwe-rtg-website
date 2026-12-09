@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 228,
-    "routes": 5578,
-    "mutationContracts": 5449,
+    "routes": 5583,
+    "mutationContracts": 5454,
     "screens": 328
   },
   "classifications": [
@@ -846,7 +846,6 @@
       "server/bedrijf/gevolg.js",
       "server/bedrijf/gezondheid.js",
       "server/bedrijf/handeling-uitvoering.js",
-      "server/bedrijf/handeling.js",
       "server/bedrijf/herkomst.js",
       "server/bedrijf/indienst.js",
       "server/bedrijf/inzicht-graaf.js",
@@ -919,6 +918,7 @@
       "server/config/external-release.js",
       "server/config/omgeving.js",
       "server/config/openbaar.js",
+      "server/config/productie-ai.js",
       "server/config/productie-geld.js",
       "server/config/productie-motor.js",
       "server/config/productie-opslag.js",
@@ -1089,6 +1089,7 @@
       "server/kern/avond/plan.js",
       "server/kern/avond/voorkeuren.js",
       "server/kern/baby.js",
+      "server/kern/bank/advies.js",
       "server/kern/bank/bord.js",
       "server/kern/bank/entiteit.js",
       "server/kern/bank/grootboek.js",
@@ -1209,10 +1210,10 @@
       "server/kern/bewijsvlak/v3-transaction.js",
       "server/kern/bezorgvolg.js",
       "server/kern/bibliothecaris.js",
-      "server/kern/bijles.js",
       "server/kern/boeken.js",
       "server/kern/boerderij.js",
       "server/kern/borden.js",
+      "server/kern/bureau/ai.js",
       "server/kern/bureau/beveiliging.js",
       "server/kern/bureau/briefing.js",
       "server/kern/bureau/cases-bedoeling.js",
@@ -1433,6 +1434,7 @@
       "server/kern/experience/broker-grenzen.js",
       "server/kern/experience/broker-meting.js",
       "server/kern/experience/broker.js",
+      "server/kern/experience/contexts.js",
       "server/kern/experience/network-compose.js",
       "server/kern/experience/network-offers.js",
       "server/kern/experience/network.js",
@@ -1662,7 +1664,6 @@
       "server/kern/ketenchat.js",
       "server/kern/keuken/voorraad.js",
       "server/kern/klantenboek.js",
-      "server/kern/kletspraat/gesprek.js",
       "server/kern/kletspraat/index.js",
       "server/kern/klok.js",
       "server/kern/knelpunt/index.js",
@@ -1908,7 +1909,6 @@
       "server/kern/medicatie.js",
       "server/kern/meet-uitgifte.js",
       "server/kern/meet.js",
-      "server/kern/metier/ai.js",
       "server/kern/metingen.js",
       "server/kern/mobiliteit/abonnement.js",
       "server/kern/mobiliteit/appbrug.js",
@@ -3512,6 +3512,7 @@
       "server/techniek-checks.js",
       "server/techniek.js",
       "server/testomgeving.js",
+      "server/translate.js",
       "server/trio-afzetten.js",
       "server/trio-schaduw.js",
       "server/trio-spreiding.js",
@@ -4089,6 +4090,8 @@
       "server/kern/podium/kanaal.js",
       "server/kern/podium/zones.js",
       "server/kern/postdatum.js",
+      "server/kern/rampbeeld/advies.js",
+      "server/kern/rechterhand/ai.js",
       "server/kern/redactie/hoofdredacteur.js",
       "server/kern/regering.js",
       "server/kern/registerblik/kennis.js",
@@ -4285,6 +4288,7 @@
       "server/kern/werkcommand/register.js",
       "server/kern/werkcommand/soorten.js",
       "server/kern/werkmail.js",
+      "server/kern/werkplaats-ai.js",
       "server/kern/zaakcommand/index.js",
       "server/kern/zaakcommand/runbooks.js",
       "server/kern/zaakcommand/signalen.js",
@@ -4816,6 +4820,7 @@
       "server/accounts/users.js",
       "server/backupstand.js",
       "server/bedrijf/gevolg.js",
+      "server/bedrijf/handeling-lijst.js",
       "server/bedrijf/loop-source-model.js",
       "server/bedrijf/loop-source-transport.js",
       "server/bedrijf/werkruimte.js",
@@ -5173,6 +5178,7 @@
       "server/migraties/lijst.js",
       "server/opzet/backup-lijst.js",
       "server/opzet/backup.js",
+      "server/opzet/bewaarveger.js",
       "server/opzet/contractstand.js",
       "server/opzet/demo-eigenaar.js",
       "server/opzet/geldwegen.js",
@@ -5297,7 +5303,6 @@
       "server/functies/register/cat-apps.js",
       "server/functies/register/cat-domeinen3.js",
       "server/functies/register/cat-domeinen4.js",
-      "server/functies/register/cat-geld.js",
       "server/functies/register/cat-genres.js",
       "server/functies/register/cat-leden.js",
       "server/functies/register/cat-life.js",
@@ -5742,6 +5747,7 @@
       "server/kern/rtgone-bestuur.js",
       "server/kern/rtmail-ai.js",
       "server/kern/salon/ai.js",
+      "server/kern/salon/media.js",
       "server/kern/salon/uitlichten.js",
       "server/kern/salonpromo.js",
       "server/kern/salonviraal.js",
@@ -5901,8 +5907,6 @@
       "server/lib/idemsleutels-objectronde.js",
       "server/lib/idemsleutels-proefronde.js",
       "server/lib/idemsleutels-rechterhand.js",
-      "server/lib/idemsleutels-restbak.js",
-      "server/lib/idemsleutels-salon.js",
       "server/lib/lokale-taal.js",
       "server/lib/losvanverzoek.js",
       "server/lib/mutatiecontracten-afleidrest-b.js",
@@ -5929,6 +5933,7 @@
       "server/middleware/blokafsplitsing.js",
       "server/middleware/foundation-productiepoort.js",
       "server/middleware/isolatiepoort.js",
+      "server/middleware/kopinjectie.js",
       "server/middleware/remmen.js",
       "server/middleware/schorspoort.js",
       "server/openai.js",
@@ -6148,7 +6153,6 @@
       "server/translate.js",
       "server/translate/batch-model.js",
       "server/translate/boodschap.js",
-      "server/translate/cache.js",
       "server/translate/uitslag.js",
       "server/translate/woordenboek/index.js",
       "server/translate/woordenboek/nl2en-delen/deel1.js",
@@ -6222,7 +6226,6 @@
       "server/db/opslagfout.js",
       "server/db/postgres-poorten.js",
       "server/db/postgres-verzoeken.js",
-      "server/db/postgres.js",
       "server/db/resync.js",
       "server/db/tx/collecties.js",
       "server/db/tx/index.js",
@@ -6311,7 +6314,6 @@
       "server/kern/appgids-data/deel12.js",
       "server/kern/appgids-data/deel1b.js",
       "server/kern/appgids-data/deel1c.js",
-      "server/kern/appgids-data/deel2.js",
       "server/kern/appgids-data/deel2b.js",
       "server/kern/appgids-data/deel3.js",
       "server/kern/appgids-data/deel4.js",
@@ -6535,6 +6537,8 @@
       "server/kern/eten/orderbeeld-rekening.js",
       "server/kern/eten/partnerwerk.js",
       "server/kern/events/draaiboek.js",
+      "server/kern/experience/contexts.js",
+      "server/kern/experience/network-compose.js",
       "server/kern/experience/opslag.js",
       "server/kern/factuurcorrectie.js",
       "server/kern/festival/bezetting.js",
@@ -7862,6 +7866,7 @@
       "server/routes/tenant/poort.js",
       "server/routes/theater.js",
       "server/routes/tiener.js",
+      "server/routes/toestel.js",
       "server/routes/toestellen.js",
       "server/routes/uitgifte.js",
       "server/routes/vakbewijs-kantoor.js",
@@ -8287,7 +8292,7 @@
         "routeCount": 472,
         "mutationRoutes": 471,
         "declaredMutationSemantics": 173,
-        "sourceFileCount": 42,
+        "sourceFileCount": 43,
         "kernelDependencyCount": 185,
         "screenCount": 27,
         "sourceFiles": [
@@ -8308,7 +8313,7 @@
           "server/routes/member/bureau.js",
           "server/routes/member/lifestyle.js"
         ],
-        "sourceFilesOmitted": 26,
+        "sourceFilesOmitted": 27,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -9860,9 +9865,9 @@
         "/api/ontmoeten"
       ],
       "behaviourEvidence": {
-        "routeCount": 9,
-        "mutationRoutes": 9,
-        "declaredMutationSemantics": 0,
+        "routeCount": 10,
+        "mutationRoutes": 10,
+        "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
         "kernelDependencyCount": 1,
         "screenCount": 0,
@@ -12812,9 +12817,9 @@
         "/api/concern"
       ],
       "behaviourEvidence": {
-        "routeCount": 98,
-        "mutationRoutes": 97,
-        "declaredMutationSemantics": 43,
+        "routeCount": 99,
+        "mutationRoutes": 98,
+        "declaredMutationSemantics": 44,
         "sourceFileCount": 13,
         "kernelDependencyCount": 1,
         "screenCount": 3,
@@ -12850,6 +12855,7 @@
           "booking",
           "transaction",
           "failure",
+          "version",
           "ai"
         ]
       },
@@ -16154,9 +16160,9 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1034,
-        "mutationRoutes": 1033,
-        "declaredMutationSemantics": 332,
+        "routeCount": 1035,
+        "mutationRoutes": 1034,
+        "declaredMutationSemantics": 333,
         "sourceFileCount": 208,
         "kernelDependencyCount": 2849,
         "screenCount": 40,
@@ -17830,19 +17836,21 @@
         "/api/werk-leverancier"
       ],
       "behaviourEvidence": {
-        "routeCount": 137,
-        "mutationRoutes": 137,
-        "declaredMutationSemantics": 69,
-        "sourceFileCount": 48,
-        "kernelDependencyCount": 108,
+        "routeCount": 139,
+        "mutationRoutes": 139,
+        "declaredMutationSemantics": 71,
+        "sourceFileCount": 51,
+        "kernelDependencyCount": 111,
         "screenCount": 1,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
+          "server/bedrijf/bedrijfsprofiel.js",
           "server/bedrijf/beeld-consolidatie.js",
           "server/bedrijf/beeld.js",
           "server/bedrijf/besluit.js",
           "server/bedrijf/besluitlijst.js",
           "server/bedrijf/bouw.js",
+          "server/bedrijf/contract-tekenen.js",
           "server/bedrijf/contract.js",
           "server/bedrijf/entiteitbetaling.js",
           "server/bedrijf/geheugen.js",
@@ -17850,19 +17858,19 @@
           "server/bedrijf/gevolg.js",
           "server/bedrijf/gezondheid.js",
           "server/bedrijf/handeling.js",
-          "server/bedrijf/herkomst.js",
-          "server/bedrijf/indienst.js",
-          "server/bedrijf/inzicht-graaf.js"
+          "server/bedrijf/herkomst.js"
         ],
-        "sourceFilesOmitted": 32,
+        "sourceFilesOmitted": 35,
         "kernelDependencies": [
           "server/bedrijf/aansluiting.js",
+          "server/bedrijf/bedrijfsprofiel.js",
           "server/bedrijf/beeld-consolidatie.js",
           "server/bedrijf/beeld.js",
           "server/bedrijf/besluit-loop.js",
           "server/bedrijf/besluit.js",
           "server/bedrijf/besluitlijst.js",
           "server/bedrijf/bouw.js",
+          "server/bedrijf/contract-tekenen.js",
           "server/bedrijf/contract.js",
           "server/bedrijf/contractklok.js",
           "server/bedrijf/entiteitbetaling.js",
@@ -17877,11 +17885,9 @@
           "server/bedrijf/handeling-uitvoering.js",
           "server/bedrijf/handeling.js",
           "server/bedrijf/herkomst.js",
-          "server/bedrijf/indienst.js",
-          "server/bedrijf/inzicht-graaf.js",
-          "server/bedrijf/inzicht.js"
+          "server/bedrijf/indienst.js"
         ],
-        "kernelDependenciesOmitted": 84,
+        "kernelDependenciesOmitted": 87,
         "screens": [
           "public/apps/werk.html"
         ],
@@ -20357,7 +20363,7 @@
         "declaredMutationSemantics": 12,
         "sourceFileCount": 2,
         "kernelDependencyCount": 7,
-        "screenCount": 2,
+        "screenCount": 3,
         "sourceFiles": [
           "server/routes/member/reisketen.js",
           "server/routes/member/winkel.js"
@@ -20375,7 +20381,8 @@
         "kernelDependenciesOmitted": 0,
         "screens": [
           "public/apps/reisbureau.html",
-          "public/apps/reizen-veilig.html"
+          "public/apps/reizen-veilig.html",
+          "public/site/werelden/travelos.html"
         ],
         "screensOmitted": 0,
         "signals": [
@@ -26034,7 +26041,7 @@
     },
     {
       "id": "dom-bank-advies",
-      "name": "De AI-bankier",
+      "name": "Rekeningoverzicht en hulp",
       "category": "Geld",
       "domain": "pay",
       "semanticOwner": {
@@ -27546,7 +27553,7 @@
         "declaredMutationSemantics": 3,
         "sourceFileCount": 2,
         "kernelDependencyCount": 7,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/adres.js",
           "server/routes/member/gegevens.js"
@@ -27562,7 +27569,9 @@
           "server/kern/journaalvorm.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/site/werelden/travelos.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",

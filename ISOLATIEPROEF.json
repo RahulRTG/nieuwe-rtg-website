@@ -1,6 +1,6 @@
 {
   "uitleg": "De veiligheidsboekhouding van de beschermstand. Per noemer geteld, nooit samengesteld: een percentage tussen twee verschillende noemers is fictie.",
-  "gemetenOp": "2026-10-04",
+  "gemetenOp": "2026-12-09",
   "uitslagen": [
     "BEWEZEN_GEBLOKKEERD",
     "BEWEZEN_TOEGESTAAN",
@@ -72,7 +72,7 @@
     {
       "punt": "blinde vlek in de beschermstand",
       "stand": "GEMETEN",
-      "waarom": "1 paden hebben geen functie in de catalogus en geen verklaring waarom niet. De andere 100 zijn de eigenaar-console (bij ontwerp) en de uitgang van deze laag zelf."
+      "waarom": "0 paden hebben geen functie in de catalogus en geen verklaring waarom niet. De andere 125 zijn de eigenaar-console (bij ontwerp) en de uitgang van deze laag zelf."
     },
     {
       "punt": "egress deny-by-default",
@@ -82,7 +82,7 @@
     {
       "punt": "procesisolatie van parsers",
       "stand": "ONBEPAALD_INFRA",
-      "waarom": "70 verwerkers draaien in het hoofdproces."
+      "waarom": "99 verwerkers draaien in het hoofdproces."
     },
     {
       "punt": "bruikbaarheid onder isolatie",
@@ -135,10 +135,10 @@
         "server/functies",
         "server/kern/bestuursroutes.js"
       ],
-      "gevonden": 5148,
-      "BEWEZEN_GEBLOKKEERD": 1194,
-      "BEWEZEN_TOEGESTAAN": 3953,
-      "ONBESLIST": 1,
+      "gevonden": 5476,
+      "BEWEZEN_GEBLOKKEERD": 1219,
+      "BEWEZEN_TOEGESTAAN": 4257,
+      "ONBESLIST": 0,
       "ONBEPAALD_INFRA": 0,
       "noemerachterstand": {
         "wat": "twee bekende gaten in de inventaris; 4655 is niet \"alle paden\"",
@@ -146,15 +146,22 @@
         "berekendePrefix": "routes die met een berekende prefix worden gemonteerd (routes/papieren-deur.js) ziet de statische scanner niet"
       },
       "blindeVlek": {
-        "aantal": 101,
+        "aantal": 125,
         "waarom": "geen functie in de functiecatalogus achter dit pad; de beschermstand deelt hem daarom niet in en laat hem door",
         "eigenaarConsole": {
-          "aantal": 81,
+          "aantal": 105,
           "wat": "bewust buiten de functieschakelaars, met een grond die al bestond: de hand die repareert, de meetlijn die eerlijk moet blijven, en de AVG-knoppen die RTG niet mag uitzetten",
           "bron": "server/kern/bestuursroutes.js: REDENEN (het bestaande register, niet hier overgetypt)",
           "gronden": {
-            "de schakelkast zelf: anders sluit de eigenaar zichzelf buiten": 15,
-            "een schakelaar op zien en opzeggen houdt een lid in een contract dat hij niet meer wil; dat is geen dienst die je uitzet maar de andere kant van een afspraak": 3,
+            "de schakelkast zelf: anders sluit de eigenaar zichzelf buiten": 16,
+            "de clusterlaag bestuurt instances en blijft buiten een instance-schakelaar": 1,
+            "een schakelaar op zien en opzeggen houdt een lid in een contract dat hij niet meer wil; dat is geen dienst die je uitzet maar de andere kant van een afspraak": 1,
+            "de eigen getekende verplichting betalen mag niet afhangen van nieuwe instroom": 1,
+            "een bestaande betaling controleren en herstellen blijft bereikbaar": 1,
+            "een eigen voorstel veilig intrekken voorkomt vastzitten bij gesloten instroom": 1,
+            "de eigen overeenkomst en betaalstand inzien blijft bereikbaar": 1,
+            "wie zich mag verbinden mag zich losmaken": 1,
+            "een lid moet de gevolgen van zijn eigen opzegging kunnen lezen": 1,
             "wat RTG van u weet inzien is hetzelfde AVG-recht als /api/inzagekaart": 1,
             "idem: het kanaal waarmee u zichzelf terugkrijgt hoort niet uitschakelbaar te zijn": 3,
             "een schakelaar op zelf gast worden houdt een lid vast aan een pas die hij niet meer wil": 1,
@@ -162,7 +169,9 @@
             "een gekaapte sessie zelf kunnen sluiten is een noodrem en geen product": 3,
             "de toestelbinding is dezelfde eigen beveiliging als /api/toestel/meting hierboven": 4,
             "uw tweede factor aanzetten is uw eigen beveiliging; een knop waarmee RTG hem uitzet helpt alleen een aanvaller": 5,
-            "het techniekbord zelf: de herstelknoppen mogen niet achter een knop": 38,
+            "inzage, export en verwijdering zijn AVG-rechten en niet uitschakelbaar": 1,
+            "het ruilloket van sessie naar stroomticket opent zelf niets; elke stroomdeur erachter heeft haar eigen schakelaar, en een knop hier zou alle stromen tegelijk dichtzetten, ook die van kantoor en eigenaar": 1,
+            "het techniekbord zelf: de herstelknoppen mogen niet achter een knop": 54,
             "toestemming intrekken is een recht en niet uitschakelbaar": 3,
             "HMAC-beveiligde storingenontvangst blijft bereikbaar wanneer functies uitstaan; de ontvangst heeft een eigen rem en opslagpoort": 1
           },
@@ -201,17 +210,16 @@
           "bron": "server/kern/isolatie/openpaden.js: RECHT_VAN_DE_MENS"
         },
         "bewustDicht": {
-          "aantal": 1,
+          "aantal": 2,
           "paden": {
+            "/api/privacy/delete": "onomkeerbaar en breed: de gemeten collecties laten rechten, identiteit, andermans gegevens, koppelingen en de beveiliging zien. Het RECHT blijft bestaan; de UITVOERING wacht tot het account niet meer onder verdenking staat.",
             "/api/toestel/meting": "geen ledenroute maar een toestelsleutel (kern/toestellen.js): een andere deur, geen blinde vlek in deze."
           },
           "wat": "overwogen en met opzet niet opengezet"
         },
         "werklijst": {
-          "aantal": 1,
-          "paden": [
-            "/api/command/mandaat"
-          ],
+          "aantal": 0,
+          "paden": [],
           "wat": "blinde vlekken zonder verklaring; dit is het werk"
         }
       }
@@ -222,10 +230,10 @@
         "server/functies",
         "server/kern/beschermstand-lijst.js"
       ],
-      "gevonden": 226,
+      "gevonden": 228,
       "categorieën": 17,
       "BEWEZEN_GEBLOKKEERD": 57,
-      "BEWEZEN_TOEGESTAAN": 169,
+      "BEWEZEN_TOEGESTAAN": 171,
       "ONBESLIST": 0,
       "ONBEPAALD_INFRA": 0,
       "bevrorenCategorieën": 6,
@@ -268,11 +276,11 @@
       "perRol": {
         "member": {
           "gevonden": 1878,
-          "verboden": 1755,
-          "bereikbaar": 123,
+          "verboden": 1753,
+          "bereikbaar": 125,
           "perNiveau": {
-            "verboden": 1755,
-            "[object Object]": 123
+            "verboden": 1753,
+            "[object Object]": 125
           }
         },
         "openbaar": {
@@ -292,11 +300,11 @@
           }
         },
         "office": {
-          "gevonden": 836,
-          "verboden": 836,
+          "gevonden": 835,
+          "verboden": 835,
           "bereikbaar": 0,
           "perNiveau": {
-            "verboden": 836
+            "verboden": 835
           }
         },
         "supplier": {
@@ -309,11 +317,11 @@
           }
         },
         "zonder-rol": {
-          "gevonden": 772,
-          "verboden": 772,
+          "gevonden": 1101,
+          "verboden": 1101,
           "bereikbaar": 0,
           "perNiveau": {
-            "verboden": 772
+            "verboden": 1101
           }
         },
         "techniek": {
@@ -368,8 +376,8 @@
       "onderStand": {
         "beschermd": {
           "member": {
-            "bereikbaar": 123,
-            "naFilter": 100,
+            "bereikbaar": 125,
+            "naFilter": 102,
             "weggevallen": 23,
             "regels": [
               "Betalen & verificatie",
@@ -449,8 +457,8 @@
         },
         "isolatie": {
           "member": {
-            "bereikbaar": 123,
-            "naFilter": 53,
+            "bereikbaar": 125,
+            "naFilter": 55,
             "weggevallen": 70,
             "regels": [
               "Betalen & verificatie",
@@ -541,28 +549,28 @@
       ],
       "handhaaft": false,
       "waarom": "CONTROLPLANE.md: een nieuwe handhavingsregel loopt eerst mee zonder te blokkeren. Deze getallen zijn de voorwaarde om hem ooit aan te zetten, niet het bewijs dat het al werkt.",
-      "gevonden": 5148,
+      "gevonden": 5476,
       "effectgraad": {
-        "verklaard": 447,
-        "vermoed": 1820,
-        "onbekend": 2778,
+        "verklaard": 490,
+        "vermoed": 1916,
+        "onbekend": 2967,
         "afgeleid": 103
       },
-      "eens": 1054,
-      "onbekend": 2778,
-      "strenger": 1275,
-      "losser": 41,
+      "eens": 1090,
+      "onbekend": 2967,
+      "strenger": 1376,
+      "losser": 43,
       "geenSom": "strenger, losser en onbekend vragen om drie verschillende dingen en worden nooit opgeteld",
       "blindEnVerzwakkend": {
-        "aantal": 46,
+        "aantal": 62,
         "waarom": "deze paden kent de beschermstand niet (geen functie in de catalogus) terwijl het effectmodel er een gesloten effect in ziet",
         "bijOntwerp": {
-          "aantal": 46,
+          "aantal": 62,
           "wat": "bewust buiten de functieschakelaars, met een grond die al bestond",
           "bron": "server/kern/bestuursroutes.js: REDENEN",
           "gronden": {
             "de schakelkast zelf: anders sluit de eigenaar zichzelf buiten": 1,
-            "het techniekbord zelf: de herstelknoppen mogen niet achter een knop": 44,
+            "het techniekbord zelf: de herstelknoppen mogen niet achter een knop": 60,
             "HMAC-beveiligde storingenontvangst blijft bereikbaar wanneer functies uitstaan; de ontvangst heeft een eigen rem en opslagpoort": 1
           },
           "maar": "de beschermstand heeft daarmee geen grip op die console. Wie hem overneemt, loopt langs deze hele laag heen; daar hangt de ontsluitceremonie van het HUIS aan, en die is er nog niet."
@@ -803,25 +811,25 @@
         "server/kern/isolatie/effectcollecties.js",
         "IDEMPROEF.json"
       ],
-      "gevonden": 5148,
+      "gevonden": 5476,
       "graden": {
-        "onbekend": 2778,
-        "vermoed": 1820,
+        "onbekend": 2967,
+        "vermoed": 1916,
         "afgeleid": 103,
-        "verklaard": 447
+        "verklaard": 490
       },
       "bronnen": {
-        "geen": 2778,
-        "vermoed": 1820,
+        "geen": 2967,
+        "vermoed": 1916,
         "afgeleid": 103,
-        "verklaard": 412,
+        "verklaard": 455,
         "verklaard+afgeleid": 35
       },
       "collectiesIngedeeld": 84,
       "collectiesGemeten": 236,
       "plafond": {
         "alsElkeCollectieIsIngedeeld": 512,
-        "danNogOnbekend": 2577,
+        "danNogOnbekend": 2766,
         "waarom": "de grens ligt bij de PROEF en niet bij de lijst: een pad waar IDEMPROEF.json nooit met succes langskwam, raakt geen enkele collectie. Meer dekking komt van een betere proef, niet van meer namen in het register."
       },
       "ijking": {
@@ -900,7 +908,7 @@
         }
       },
       "magHandhaven": false,
-      "waarom": "met 2778 van de 5148 paden zonder profiel kan dit model niet de laag zijn die beslist: het zou over meer dan de helft van het huis moeten raden, en raden in de gesloten richting legt het platform plat terwijl raden in de open richting niets beschermt. De blokkade is GEMETEN en heeft een naam -- de proef, niet het register -- en dat is iets anders dan \"er is nog werk\"."
+      "waarom": "met 2967 van de 5476 paden zonder profiel kan dit model niet de laag zijn die beslist: het zou over meer dan de helft van het huis moeten raden, en raden in de gesloten richting legt het platform plat terwijl raden in de open richting niets beschermt. De blokkade is GEMETEN en heeft een naam -- de proef, niet het register -- en dat is iets anders dan \"er is nog werk\"."
     },
     "leesset": {
       "wat": "wat er onder `isolatie` overblijft, en op welke grond",
@@ -909,20 +917,20 @@
         "IDEMPROEF.json",
         "server/kern/isolatie/effecten.js"
       ],
-      "gevonden": 5148,
-      "BEWEZEN_GEBLOKKEERD": 3769,
+      "gevonden": 5476,
+      "BEWEZEN_GEBLOKKEERD": 4097,
       "BEWEZEN_TOEGESTAAN": 1379,
       "ONBESLIST": 0,
       "ONBEPAALD_INFRA": 0,
       "gronden": {
-        "NIET_BEWEZEN_LEZER": 2790,
-        "Toegang en identiteit": 37,
+        "NIET_BEWEZEN_LEZER": 3093,
+        "Toegang en identiteit": 39,
         "EFFECT_GESLOTEN": 56,
         "Geld": 58,
-        "Betalen & verificatie": 24,
-        "Personeel & integraties": 34,
+        "Betalen & verificatie": 25,
+        "Personeel & integraties": 35,
         "Identiteit en veiligheid": 22,
-        "Partners (leveranciers)": 748
+        "Partners (leveranciers)": 769
       },
       "meting": {
         "routesInDeProef": 5148,
@@ -934,7 +942,7 @@
         "verouderingsrichting": "strenger: een pad dat nog niet in de meting staat, is niet bewezen en gaat dicht"
       },
       "tegenoverBeschermd": {
-        "beschermdLaatDoor": 3954,
+        "beschermdLaatDoor": 4257,
         "isolatieLaatDoor": 1379,
         "waarom": "isolatie draagt de eigenschap `beschermd` ook, en sluit daarbovenop alles waarvan het lezerschap niet is bewezen"
       },
@@ -953,7 +961,7 @@
       "zonderBron": [
         {
           "naam": "workload",
-          "waarom": "er is nog geen plek waar een achtergrondtaak zichzelf als drager aanmeldt. Hij staat hier omdat hij bestaat, niet omdat hij werkt -- een lege stand die als `normaal` meetelt zou de join stil verzwakken, dus telt hij als een drager ZONDER stand en niet als een drager MET de stand normaal. HET GAT HEEFT EEN MAAT: zie ISOLATIEPROEF.json, noemers.workload (gemeten door scripts/lib/achtergrond.js). Twee andere plekken stellen dezelfde afwezigheid al vast met zoveel woorden: opzet/handeling.js (\"een cronjob draait buiten deze context\") en kosten/haak.js (\"een achtergrondtaak krijgt `huis`\"). Dat JSON-bestand wordt hier NIET gelezen: een bouwartefact kan een commit achterlopen, en gezag komt niet uit een artefact (EXECUTIE.md blok 3)."
+          "waarom": "er is nog geen plek waar een stand per achtergrondtaak staat, en de join leest het frame niet. Hij staat hier omdat hij bestaat, niet omdat hij werkt -- een lege stand die als `normaal` meetelt zou de join stil verzwakken, dus telt hij als een drager ZONDER stand en niet als een drager MET de stand normaal. HET GAT HEEFT EEN MAAT: zie ISOLATIEPROEF.json, noemers.workload (gemeten door scripts/lib/achtergrond.js). Twee andere plekken stellen dezelfde afwezigheid al vast met zoveel woorden: opzet/handeling.js (\"een cronjob draait buiten deze context\") en kosten/haak.js (\"een achtergrondtaak krijgt `huis`\"). Dat JSON-bestand wordt hier NIET gelezen: een bouwartefact kan een commit achterlopen, en gezag komt niet uit een artefact (EXECUTIE.md blok 3)."
         }
       ],
       "zonderSleutelbron": [
@@ -963,7 +971,7 @@
         },
         {
           "naam": "workload",
-          "waarom": "geen achtergrondtaak meldt zich aan; er is ook geen gedeeld beginpunt waar dat zou kunnen (de async-context van kern/kosten/haak.js draagt een kostendrager, geen actor)."
+          "waarom": "een achtergronddienst meldt zich sinds 5 oktober 2026 WEL aan: kern/dienstidentiteit.js opent een verzoekframe met actor dienst:<naam> en kostendrager dienst:<naam> (Fase 2, PR 7). Maar deze laag leest dat frame niet, dus er is bij een lopende taak nog geen sleutel -- en een webhook-verwerker of een losse timer zonder alsDienst draagt er ook geen."
         }
       ],
       "teltAlsNormaal": false
@@ -977,11 +985,9 @@
         "scripts/lib/achtergrond.js"
       ],
       "gevonden": 45,
-      "bestanden": 40,
-      "binnenEenContext": 1,
-      "contextpunten": [
-        "server/opzet/diensten2.js (kosten/haak)"
-      ],
+      "bestanden": 41,
+      "binnenEenContext": 0,
+      "contextpunten": [],
       "ondergrens": "alleen setInterval wordt herkend; een taak die anders wordt gestart telt hier niet mee",
       "waarom": "er is geen gedeeld punt waar een achtergrondtaak begint. De async-context die er wel is (kern/kosten/haak.js) wordt op drie plekken betreden en alle drie zijn HTTP-poorten; een achtergrondtaak krijgt daar `huis`, en dat woord betekent op die plek tegelijk \"achtergrondtaak\", \"onbekende aanroeper\" en \"de kern was nog niet wakker\". Die waarde als workload-signaal lezen zou een tweede betekenis op een bestaand woord zijn.",
       "gevolg": "een `bron` invullen voor de drager `workload` levert een stand op die niemand zet en niemand leest. Hij blijft dus leeg, maar het gat heeft nu een maat."
@@ -1267,8 +1273,8 @@
       },
       "prijsPerRol": {
         "member": {
-          "voor": 123,
-          "na": 37
+          "voor": 125,
+          "na": 38
         },
         "supplier": {
           "voor": 53,
@@ -1288,11 +1294,11 @@
         "server/**/*.js",
         "server/kern/ssrf.js"
       ],
-      "gevonden": 45,
+      "gevonden": 52,
       "BEWEZEN_GEBLOKKEERD": 0,
       "BEWEZEN_TOEGESTAAN": 0,
       "ONBESLIST": 0,
-      "ONBEPAALD_INFRA": 45,
+      "ONBEPAALD_INFRA": 52,
       "appBewijs": "kern/ssrf.js weigert privé- en metadata-adressen voor doelen die een CLIENT aanlevert, en houdt voor web-push een allowlist van pushdiensten aan",
       "infraBewijs": "ONTBREEKT: er is in deze repo geen egress-policy, geen deny-by-default en geen netwerknamespace-bewijs. En let op: hier stond \"PRODUCTION.md belooft een egress-proxy; een belofte is geen meting\" -- dat document noemt egress NERGENS. Er was dus niet eens een belofte, alleen een verwijzing naar een paragraaf die nooit heeft bestaan (dezelfde fout als de cap `rooms` in CLAUDE.md). Er is geen egress-poort, en er is er ook nooit een toegezegd",
       "eindoordeel": "ONBEPAALD_INFRA",
@@ -1313,22 +1319,29 @@
         "checkout-test.adyen.com",
         "dashboard.stripe.com",
         "developers.kvk.nl",
+        "docs.stripe.com",
         "duo.nl",
         "e-justice.europa.eu",
         "ec.europa.eu",
         "finance.ec.europa.eu",
         "find-and-update.company-information.service.gov.uk",
         "generativelanguage.googleapis.com",
+        "hooks.stripe.com",
+        "js.stripe.com",
+        "kwaad.example",
         "kwaadaardig.example",
         "main.un.org",
+        "member",
         "my.mollie.com",
         "ofac.treasury.gov",
         "policy.trade.ec.europa.eu",
         "purl.imsglobal.org",
+        "purl.org",
         "rahulrtg.github.io",
         "rahultravelgroup.com",
         "rahultravelgroup.example",
         "samen.invalid",
+        "sqlite.org",
         "taxation-customs.ec.europa.eu",
         "trade.ec.europa.eu",
         "www.adyen.com",
@@ -1350,17 +1363,22 @@
       "bron": [
         "server/kern/**/*.js"
       ],
-      "gevonden": 70,
+      "gevonden": 99,
       "BEWEZEN_GEBLOKKEERD": 0,
       "BEWEZEN_TOEGESTAAN": 0,
       "ONBESLIST": 0,
-      "ONBEPAALD_INFRA": 70,
+      "ONBEPAALD_INFRA": 99,
       "procesGeisoleerd": 0,
-      "appBewijs": "70 van de 70 importeren geen HTTP-client",
+      "appBewijs": "99 van de 99 importeren geen HTTP-client",
       "infraBewijs": "ONTBREEKT: geen van deze modules draait in een eigen proces met eigen geheugen-, CPU- en tijdgrens. Ze draaien in het hoofdproces van de server",
       "eindoordeel": "ONBEPAALD_INFRA",
       "waarschuwing": "\"importeert geen HTTP-client\" is GEEN bewijs dat een parser geen internet heeft -- alleen dat de code er niet om vraagt. Een geheugenfout in een parser vraagt niets.",
       "modules": [
+        {
+          "module": "server/kern/aanmeldingen/lidabonnement-beeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
         {
           "module": "server/kern/bestanden-delen.js",
           "eigenProces": false,
@@ -1487,12 +1505,22 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/democratie/partijrol.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/democratie/voorstellen.js",
           "eigenProces": false,
           "netwerkclient": false
         },
         {
           "module": "server/kern/democratie/wek.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/eigenaarherstel-beeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1522,12 +1550,27 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/groothandel/orderbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/journaalbestand.js",
           "eigenProces": false,
           "netwerkclient": false
         },
         {
+          "module": "server/kern/kantoor/mensdeur-beeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/kletspraat/dagbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/labfonds/beeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1577,12 +1620,57 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/office/documentbouw.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/docx-pakket.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/docx-schrijf.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/formaten.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/formulebouw.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/formuletaal.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/office/formulier.js",
           "eigenProces": false,
           "netwerkclient": false
         },
         {
           "module": "server/kern/office/gezinsdeling.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/handmatig.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/herhaling.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/ooxml.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1607,7 +1695,47 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/office/ster.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/uitgangspoort.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/vaste-vertaling.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/voorlezen.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/werkstroomversie.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/office/workflow.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/xlsx-lees.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/xlsx-schrijf.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/zip.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1623,6 +1751,11 @@
         },
         {
           "module": "server/kern/onderneming/dagbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/pay/verzoeken-beeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1667,7 +1800,17 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/rampbeeld/feiten.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/rampbeeld/index.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/reisbureau-nazorgbeeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1682,12 +1825,22 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/stuur/taakbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/theater/video.js",
           "eigenProces": false,
           "netwerkclient": false
         },
         {
           "module": "server/kern/uploadquarantaine.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/vakbewijs-beeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1708,6 +1861,11 @@
         },
         {
           "module": "server/kern/zaakcommand/beeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/zaakregiebeeld.js",
           "eigenProces": false,
           "netwerkclient": false
         }

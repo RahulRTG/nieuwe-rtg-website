@@ -19,19 +19,19 @@
 
   function kletsTekenLeeg(d){
     $('#kletsBody').innerHTML =
-      '<p class="stil" style="font-size:.82rem;color:var(--soft);line-height:1.6;">' + escT(d.uitleg || '') + '</p>' +
-      '<label style="display:flex;gap:.6rem;align-items:flex-start;margin:0.75rem 0;font-size:.85rem;">' +
+      '<p class="stil klets-uitleg">' + escT(d.uitleg || '') + '</p>' +
+      '<label class="klets-toestemming">' +
         '<input class="h-mt20" type="checkbox" id="kletsSchakel"' + (kletsAan ? ' checked' : '') + '>' +
         '<span>Rahul mag met de Rahul van mijn vrienden kletsen over hoe mijn dag was.' +
-        '<br><span style="color:var(--soft);font-size:.78rem;">Uit te zetten wanneer je wilt. Zolang het uit staat, gebeurt er niets.</span></span>' +
+        '<br><span class="klets-toestemming-extra">Uit te zetten wanneer je wilt. Zolang het uit staat, gebeurt er niets.</span></span>' +
       '</label>' +
       '<button class="knop" id="kletsGo"' + (kletsAan ? '' : ' disabled') + '>Laat ze kletsen</button>' +
       (d.gesprekken && d.gesprekken.length
         ? '<div class="s-j1o3rf">' +
           d.gesprekken.slice(0, 8).map(g =>
-            '<button class="klets-eerder" data-klets="' + escT(g.id) + '" style="display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:.5rem 0;font:inherit;cursor:pointer;">' +
+            '<button class="klets-eerder" data-klets="' + escT(g.id) + '">' +
             '<b class="s-13g16je">' + escT(g.metCodenaam) + '</b>' +
-            '<span style="display:block;font-size:.82rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escT(g.eerste) + '</span></button>'
+            '<span class="klets-eerder-tekst">' + escT(g.eerste) + '</span></button>'
           ).join('') + '</div>'
         : '');
     const schakel = $('#kletsSchakel');

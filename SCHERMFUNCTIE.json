@@ -2,40 +2,19 @@
   "soort": "schermfunctie",
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
-    "op": "2026-11-14",
-    "commit": "594b13ce6"
+    "op": "2026-12-09",
+    "commit": "afc4d8672"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-11-14",
-      "commit": "01319f65b",
+      "commit": "d8c5a59d5",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
-        "boomVuil": true,
+        "boomVuil": false,
         "ongecommitteInvoer": [
-          "ROUTEBRON.json",
-          "public/apps/app-main/app-main-01.js",
-          "public/apps/app-main/app-main-02.js",
-          "public/apps/app-main/app-main-50.js",
-          "public/apps/app-main/app-main-51.js",
-          "public/apps/app.html",
-          "public/apps/foundation/sw.js",
-          "public/apps/service-bel.js",
-          "public/apps/service.html",
-          "public/apps/werkruimte.html",
-          "public/shared/basis/basis-02b.js",
-          "public/shared/kantoorgesprek.js",
-          "public/shared/servicebel.js",
-          "public/site/passen/business-lite.html",
-          "public/site/passen/business-pass.html",
-          "public/site/passen/community.html",
-          "public/site/passen/lifestyle-pass.html",
-          "public/site/passen/rtg-pass.html",
-          "public/site/platform-app.js",
-          "public/site/platform-company.js",
-          "public/site/techniek/techniek.html",
-          "public/sw.js"
+          "ROUTEBRON.json"
         ],
         "bestanden": [
           "ROUTEBRON.json",
@@ -49,6 +28,7 @@
           "public/apps/app-main/app-main-01.js",
           "public/apps/app-main/app-main-01b.js",
           "public/apps/app-main/app-main-02.js",
+          "public/apps/app-main/app-main-02_state.js",
           "public/apps/app-main/app-main-02a.js",
           "public/apps/app-main/app-main-02b.js",
           "public/apps/app-main/app-main-03.js",
@@ -2146,7 +2126,7 @@
     },
     "schermgedrag": {
       "op": "2026-11-14",
-      "commit": "01319f65b"
+      "commit": "d8c5a59d5"
     }
   },
   "ruis": [
@@ -2281,6 +2261,10 @@
       "schermen": 10
     },
     {
+      "script": "public/site/platform-desk.js",
+      "schermen": 10
+    },
+    {
       "script": "public/site/platform-detail.js",
       "schermen": 10
     },
@@ -2289,8 +2273,20 @@
       "schermen": 10
     },
     {
-      "script": "public/site/start/experience-core.js",
+      "script": "public/site/start/command-index.js",
       "schermen": 10
+    },
+    {
+      "script": "public/site/start/command-surface.js",
+      "schermen": 10
+    },
+    {
+      "script": "public/site/start/experience-command.js",
+      "schermen": 10
+    },
+    {
+      "script": "public/site/start/experience-core.js",
+      "schermen": 6
     },
     {
       "script": "public/site/storyline-edge.js",
@@ -2298,11 +2294,11 @@
     },
     {
       "script": "public/site/storyline-stage.js",
-      "schermen": 10
+      "schermen": 6
     },
     {
       "script": "public/site/storyline-world.js",
-      "schermen": 9
+      "schermen": 5
     },
     {
       "script": "public/site/website-truth.js",
@@ -2326,7 +2322,7 @@
   "totaal": {
     "schermen": 328,
     "aliassen": 20,
-    "zonderServer": 52,
+    "zonderServer": 51,
     "zonderInkomend": 3,
     "overlapParen": 23,
     "titelbotsingen": 1,
@@ -2881,7 +2877,7 @@
         "/api/zorgprofiel"
       ],
       "zonderServer": false,
-      "inkomend": 214,
+      "inkomend": 215,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/agenda.html",
@@ -3266,13 +3262,14 @@
       "schilPaden": [],
       "domeinen": [],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 2,
       "inkomendVan": [
         "public/apps/command.js",
         "public/apps/command/command-02.js",
         "public/apps/geld/bank.js",
         "server/kern/appgids-data/deel11.js",
+        "server/kern/bank/advies.js",
         "server/kern/werkplek-kantoren-bovenbouw.js"
       ]
     },
@@ -3324,13 +3321,14 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 2,
       "inkomendVan": [
         "public/apps/kantoor.html",
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/deel3.js",
         "server/kern/bureau/plattegrond.js",
+        "server/kern/overheid/kantoor-ai.js",
         "server/routes/overheid-bd.js"
       ]
     },
@@ -3349,11 +3347,12 @@
       "schilPaden": [],
       "domeinen": [],
       "zonderServer": false,
-      "inkomend": 2,
+      "inkomend": 3,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
-        "server/kern/appgids-data/deel1.js"
+        "server/kern/appgids-data/deel1.js",
+        "server/kern/kletspraat/gesprek.js"
       ]
     },
     {
@@ -3922,7 +3921,7 @@
         "/api/stream"
       ],
       "zonderServer": false,
-      "inkomend": 36,
+      "inkomend": 38,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -4036,11 +4035,12 @@
         "/api/onderneming"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 2,
       "inkomendVan": [
         "public/apps/kantoor.html",
         "public/apps/onderneming.html",
+        "public/apps/werk/bedrijfsprofiel.js",
         "server/kern/appgids-data/deel7.js",
         "server/kern/concern/aanname.js",
         "server/kern/werkplek-kantoren-bovenbouw.js"
@@ -4203,11 +4203,12 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 2,
+      "inkomend": 3,
       "inIndex": 2,
       "inkomendVan": [
         "public/apps/kantoor.html",
-        "server/kern/appgids-data/deel3.js"
+        "server/kern/appgids-data/deel3.js",
+        "server/kern/defensie/index.js"
       ]
     },
     {
@@ -4645,12 +4646,13 @@
         "/api/rtf"
       ],
       "zonderServer": false,
-      "inkomend": 4,
+      "inkomend": 5,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/foundation/index.html",
         "server/kern/appcatalogus-rijen/deel2.js",
         "server/kern/appgids-data/deel3.js",
+        "server/kern/baby.js",
         "server/kern/rtfappcatalogus-data.js"
       ]
     },
@@ -6608,12 +6610,13 @@
         "/api/rtf"
       ],
       "zonderServer": false,
-      "inkomend": 4,
+      "inkomend": 5,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/foundation/index.html",
         "server/kern/appgids-data/deel4.js",
         "server/kern/experience/projections.js",
+        "server/kern/leren/overhoren/lijsten.js",
         "server/kern/rtfappcatalogus-data.js"
       ]
     },
@@ -6774,7 +6777,7 @@
         "/api/rtf"
       ],
       "zonderServer": false,
-      "inkomend": 11,
+      "inkomend": 12,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/foundation/campus.html",
@@ -6785,6 +6788,7 @@
         "server/kern/appcatalogus-rijen/deel2.js",
         "server/kern/appgids-data/deel4.js",
         "server/kern/experience/projections.js",
+        "server/kern/leren/projecten-plan.js",
         "server/kern/rtfappcatalogus-data.js",
         "server/kern/werkplek-kantoren-bovenbouw.js",
         "server/kern/werkplek-kantoren-onderbouw.js"
@@ -7120,7 +7124,7 @@
         "/api/rtf"
       ],
       "zonderServer": false,
-      "inkomend": 6,
+      "inkomend": 7,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/foundation/campus.html",
@@ -7128,6 +7132,7 @@
         "public/apps/foundation/os-publiek.html",
         "server/kern/appcatalogus-rijen/deel2.js",
         "server/kern/appgids-data/deel8.js",
+        "server/kern/leren/schrijven.js",
         "server/kern/rtfappcatalogus-data.js"
       ]
     },
@@ -8450,14 +8455,15 @@
         "/api/home"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 2,
       "inkomendVan": [
         "public/apps/lifestyle.html",
         "public/apps/wonen.html",
         "public/apps/wonen.js",
         "public/apps/woningdossier.html",
-        "server/kern/appgids-data/deel2.js"
+        "server/kern/appgids-data/deel2.js",
+        "server/kern/homekit.js"
       ]
     },
     {
@@ -9982,7 +9988,7 @@
         "/api/member"
       ],
       "zonderServer": false,
-      "inkomend": 16,
+      "inkomend": 18,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -10107,14 +10113,15 @@
         "/api/lab2"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/foundation/index.html",
         "public/apps/foundation/kantoor.html",
         "public/apps/foundation/klimaatfonds.html",
         "public/apps/foundation/meedoen-ontdekken.html",
-        "server/kern/appgids-data/deel5.js"
+        "server/kern/appgids-data/deel5.js",
+        "server/kern/livinglab/ai-handmatig.js"
       ]
     },
     {
@@ -10298,13 +10305,14 @@
         "/api/lucht"
       ],
       "zonderServer": false,
-      "inkomend": 4,
+      "inkomend": 5,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/marechaussee.html",
         "public/shared/travel-os-config.js",
         "public/shared/travel-os.js",
-        "server/kern/appgids-data/deel3.js"
+        "server/kern/appgids-data/deel3.js",
+        "server/kern/luchthaven/cockpit.js"
       ]
     },
     {
@@ -10601,12 +10609,13 @@
         "/api/kmar"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/kantoor.html",
         "public/apps/luchthaven.html",
-        "server/kern/appgids-data/deel3.js"
+        "server/kern/appgids-data/deel3.js",
+        "server/kern/marechaussee-ai.js"
       ]
     },
     {
@@ -10687,7 +10696,7 @@
         "/api/stream"
       ],
       "zonderServer": false,
-      "inkomend": 18,
+      "inkomend": 19,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -10697,11 +10706,11 @@
         "public/apps/saloon/acties.js",
         "public/apps/sociaal.html",
         "public/ds/edge-modi.js",
+        "public/ds/edge.js",
         "public/shared/clipdeler.js",
         "public/shared/clipdeler/clipdeler-01.js",
         "public/shared/rosapps.js",
-        "public/shared/rtg-adaptive-edge-services.js",
-        "public/shared/rtg-adaptive-edge-visual.js"
+        "public/shared/rtg-adaptive-edge-services.js"
       ]
     },
     {
@@ -10793,12 +10802,14 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 5,
       "inIndex": 2,
       "inkomendVan": [
         "public/apps/command.js",
         "public/apps/command/command-02.js",
-        "server/kern/appgids-data/deel3.js"
+        "server/kern/appgids-data/deel3.js",
+        "server/kern/hulpdienst/index.js",
+        "server/kern/rampbeeld/advies.js"
       ]
     },
     {
@@ -11862,14 +11873,15 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 2,
       "inkomendVan": [
         "public/apps/belastingkantoor.html",
         "public/apps/kantoor.html",
         "public/apps/rechtbank.html",
         "public/apps/rijksloket.html",
-        "server/kern/appgids-data/deel3.js"
+        "server/kern/appgids-data/deel3.js",
+        "server/kern/overheid/pda/bode.js"
       ]
     },
     {
@@ -12424,12 +12436,13 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 2,
       "inkomendVan": [
         "public/apps/kantoor.html",
         "public/apps/rijksloket.html",
-        "server/kern/appgids-data/deel3.js"
+        "server/kern/appgids-data/deel3.js",
+        "server/kern/overheid/rechtbank-ai.js"
       ]
     },
     {
@@ -12614,7 +12627,7 @@
         "/api/reisbureau"
       ],
       "zonderServer": false,
-      "inkomend": 23,
+      "inkomend": 24,
       "inIndex": 6,
       "inkomendVan": [
         "public/apps/app-main/app-main-42.js",
@@ -14000,12 +14013,13 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 2,
       "inkomendVan": [
         "public/apps/sociaal-prive.html",
         "public/apps/sociaal.html",
-        "server/kern/appgids-data/deel3.js"
+        "server/kern/appgids-data/deel3.js",
+        "server/kern/sportclub/cockpit.js"
       ]
     },
     {
@@ -15080,7 +15094,7 @@
         "/api/werk-leverancier"
       ],
       "zonderServer": false,
-      "inkomend": 23,
+      "inkomend": 25,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -15493,6 +15507,10 @@
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",
@@ -15540,6 +15558,10 @@
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",
@@ -15587,6 +15609,10 @@
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",
@@ -15634,6 +15660,10 @@
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",
@@ -15681,6 +15711,10 @@
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",
@@ -15727,6 +15761,10 @@
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",
@@ -15762,13 +15800,14 @@
         "public/shared/rtg-adaptive-edge-visual.js",
         "public/shared/rtg-adaptive-edge-cinema.js",
         "public/shared/rtg-adaptive-edge.js",
-        "public/site/start/experience-core.js",
-        "public/site/storyline-stage.js",
-        "public/site/storyline-world.js",
         "public/site/platform-data.js",
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",
@@ -15808,13 +15847,14 @@
         "public/shared/rtg-adaptive-edge-visual.js",
         "public/shared/rtg-adaptive-edge-cinema.js",
         "public/shared/rtg-adaptive-edge.js",
-        "public/site/start/experience-core.js",
-        "public/site/storyline-stage.js",
-        "public/site/storyline-world.js",
         "public/site/platform-data.js",
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",
@@ -15841,7 +15881,7 @@
       "aliasNaar": null,
       "wereld": [],
       "rollen": [],
-      "schrijft": "nee",
+      "schrijft": "onbekend",
       "schil": [
         "public/site/website-truth.js",
         "public/shared/i18n.js",
@@ -15854,22 +15894,31 @@
         "public/shared/rtg-adaptive-edge-visual.js",
         "public/shared/rtg-adaptive-edge-cinema.js",
         "public/shared/rtg-adaptive-edge.js",
-        "public/site/start/experience-core.js",
-        "public/site/storyline-stage.js",
-        "public/site/storyline-world.js",
         "public/site/platform-data.js",
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",
         "public/site/edge-quiet.js"
       ],
-      "paden": [],
+      "paden": [
+        "/api/gegevens/start",
+        "/api/gegevens/zeg",
+        "/api/reisbureau/boek",
+        "/api/reisbureau/mijn"
+      ],
       "schilPaden": [],
-      "domeinen": [],
-      "zonderServer": true,
+      "domeinen": [
+        "/api/gegevens",
+        "/api/reisbureau"
+      ],
+      "zonderServer": false,
       "inkomend": 3,
       "inIndex": 1,
       "inkomendVan": [
@@ -15900,13 +15949,14 @@
         "public/shared/rtg-adaptive-edge-visual.js",
         "public/shared/rtg-adaptive-edge-cinema.js",
         "public/shared/rtg-adaptive-edge.js",
-        "public/site/start/experience-core.js",
-        "public/site/storyline-stage.js",
-        "public/site/storyline-world.js",
         "public/site/platform-data.js",
         "public/site/platform-elements.js",
         "public/shared/interface/world-desktop-copy.js",
         "public/site/platform-detail.js",
+        "public/site/start/command-surface.js",
+        "public/site/start/command-index.js",
+        "public/site/start/experience-command.js",
+        "public/site/platform-desk.js",
         "public/site/edge-door.js",
         "public/site/edge-editorial.js",
         "public/site/storyline-edge.js",

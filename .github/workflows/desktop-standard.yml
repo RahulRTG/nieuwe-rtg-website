@@ -39,11 +39,17 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
       - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
       - run: node scripts/browserinstall.js
       - if: matrix.width == 390
-        # ubuntu-24.04 draagt de Playwright-systeempakketten al; --with-deps
-        # opent een externe Microsoft apt-bron die in CI soms 403 geeft.
-        run: npx playwright install webkit
+        run: npx playwright install --with-deps webkit
       - run: npm run desktop:controle -- --width ${{ matrix.width }}
       - if: matrix.width == 1440
         run: node --test --test-concurrency=1 test/warm-presentation.e2e.js test/world-desktop-identity.e2e.js
@@ -89,9 +95,15 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
       - run: npm ci
-      # ubuntu-24.04 draagt de Playwright-systeempakketten al; --with-deps
-      # opent een externe Microsoft apt-bron die in CI soms 403 geeft.
-      - run: npx playwright install webkit
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
+      - run: npx playwright install --with-deps webkit
       - run: node --test --test-concurrency=1 test/kantoordeur.e2e.js test/rtg-edge-2.e2e.js test/rahulscherm.e2e.js test/paytegoed.e2e.js test/reisschermen.e2e.js test/experience-travel.e2e.js
         env:
           RTG_TEST_MOTOR: webkit

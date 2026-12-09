@@ -81,6 +81,19 @@ PGPASSWORD="$(tr -d '\r\n' < "$PGPASSWORD_FILE")"
 export PGHOST PGUSER PGDATABASE PGPASSWORD
 pg_isready -d postgres >/dev/null
 
+# Controleer de echte doelserver vóór dropdb. Een nieuwere client kan een
+# geldige dump lezen en toch SQL uitsturen die de oude server niet kent.
+client_major="$(pg_restore --version | awk '{split($NF, v, "."); print v[1]}')"
+server_versie="$(psql --no-psqlrc --tuples-only --no-align --dbname=postgres --command='SHOW server_version_num')"
+case "$client_major:$server_versie" in
+  *[!0-9:]*|:*|*:) echo "[herstel] PostgreSQL-versies niet vast te stellen" >&2; exit 78 ;;
+esac
+server_major="$((server_versie / 10000))"
+[ "$client_major" = "$server_major" ] || {
+  echo "[herstel] client-major $client_major verschilt van database-major $server_major; bestaande database blijft intact" >&2
+  exit 78
+}
+
 echo "[herstel] controles geslaagd; herstel $RTG_RESTORE_STAMP start"
 dropdb --if-exists --force "$PGDATABASE"
 createdb "$PGDATABASE"

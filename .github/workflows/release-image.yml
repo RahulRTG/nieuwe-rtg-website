@@ -86,6 +86,8 @@ jobs:
         run: |
           node scripts/kwalificatie.js --uit-image --image="$RTG_CANDIDATE_IMAGE" --backup="$RTG_CANDIDATE_BACKUP_IMAGE"
           node scripts/kwalificatie.js --controle --fase=voor
+      - name: Herstel met exact het gebouwde kandidaat-back-upimage
+        run: node scripts/backupcontainerproef.js --image="$RTG_CANDIDATE_BACKUP_IMAGE"
       # Dit is dezelfde softwarepoort die vóór een echte uitrol draait:
       # volledige suite op deze commit, releasegate en stagingrepetitie. Een
       # losse check + test liet herstel, mutatiecontracten en staging buiten.

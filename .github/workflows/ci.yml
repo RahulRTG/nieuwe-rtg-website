@@ -1261,6 +1261,8 @@ jobs:
           persist-credentials: false
       - name: De Node uit de Dockerfile draait de CMD uit de Dockerfile
         run: node scripts/containerproef.js
+      - name: Het back-upimage herstelt versleutelde gegevens naar de Compose-database
+        run: node scripts/backupcontainerproef.js
 
   a11y:
     # OPGEDEELD METEN, EEN KEER OORDELEN. Deze scan was met ruim een kwartier de

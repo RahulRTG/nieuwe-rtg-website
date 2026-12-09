@@ -401,7 +401,26 @@ bereikbaarheid, bewijs, risico, omkeerbaarheid, impact, waarde, frictie,
 herhaling, kosten, mandateerbaarheid, simuleerbaarheid, herstel, verval. Zoveel
 mogelijk afgeleid, en wat niet afgeleid kan worden staat als `ONBEPAALD`.
 
-**Wat er staat** (`scripts/executionmap.js`, `EXECUTION_MAP.json`, 933 KB):
+**Actuele routerbasis — 9 december 2026.** De compiler gebruikt nu alle
+aangeboden POST-routes uit `ROUTEBRON.json`. De echte router levert 5476
+POST-routes; 329 daarvan ontbraken in de vorige kaart omdat er geen
+idempotentieproef was. Die routes blijven nu zichtbaar met `ongemeten` en
+ontbrekend bewijs met reden. De bronregistratie is per route terug te vinden;
+bij een fabriek is dat de registratieplek, geen bewijs over iedere handler.
+Een ontbrekende of tegenstrijdige bronplek verwijdert de route niet.
+
+De oude `/api/command/mandaat` blijft bij `historischNietAangeboden` vindbaar
+als verwijzing naar IDEMPROEF. Hij wordt niet langer als aangeboden capability
+geteld. `routenoemer.js` gebruikt dezelfde volledige POST-definitie en het
+routerstempel. De 181 voor het AI-stuur bereikbare rol/route-paren veranderen
+niet; de actuele beleidsfunctie blijft de autoriteit.
+
+Dit is het eerste deel van Rahul P0, geen volledige uitkomstmatrix: het
+stempel beschrijft de lokale bronversie, geen productiestand. Modelvrije
+bediening, alle overige werkwoorden, domeineigenaars en uitkomstverificatie
+per demonstratiestap vragen nog hun eigen koppeling en bewijs.
+
+**Historische eerste meting** (`scripts/executionmap.js`, `EXECUTION_MAP.json`, 933 KB):
 **3282 routes**, waarvan **176 (rol, route)-paren** die de AI mag bedienen. Vier
 veldsoorten worden afgeleid — bereikbaarheid uit `beleid.js`, de gezagstrede uit
 de noemer, het bewijs uit `VERTROUWEN.json`, de herhaalbaarheid uit

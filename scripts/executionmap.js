@@ -2,7 +2,8 @@
 /* DE CAPABILITY-COMPILER -- EXECUTION_MAP.json, EXECUTIE.md blok 1.
 
    EEN PROJECTIE, NOOIT EEN BRON. Alles hieronder wordt AFGELEID uit registers
-   die al bestaan: de routes en hun herhaalbaarheid uit IDEMPROEF.json, de
+   die al bestaan: de aangeboden routes uit ROUTEBRON.json (de router), hun
+   gemeten herhaalbaarheid uit IDEMPROEF.json, de
    bereikbaarheid voor de AI uit kern/stuur/beleid.js, de bewijsstand uit
    VERTROUWEN.json, en de gezagstrede uit scripts/gezagsnoemer.js. Er staat in
    dit bestand geen enkele eigenschap die iemand met de hand heeft ingevuld.
@@ -50,7 +51,7 @@ const UIT = 'EXECUTION_MAP.json';
 
 /* De bronnen, met hun vingerafdruk: verandert er een, dan hoort de kaart mee te
    veranderen -- en verandert er geen, dan mag de kaart NIET veranderen. */
-const BRONNEN = ['IDEMPROEF.json', 'IDEMBESLUIT.json', 'HERSTEL.json', 'VERTROUWEN.json',
+const BRONNEN = ['ROUTEBRON.json', 'IDEMPROEF.json', 'IDEMBESLUIT.json', 'HERSTEL.json', 'VERTROUWEN.json',
   'server/kern/stuur/beleid.js', 'scripts/gezagsnoemer.js', 'scripts/executionmap.js'];
 
 function vingerafdruk(bestand) {
@@ -64,6 +65,10 @@ function vingerafdruk(bestand) {
    route. Per rij herhalen kostte 6,7 MB en voegde geen enkel feit toe. Wat wel
    per rij staat, staat per rij: een afwijkende reden, en elke ONBEPAALD. */
 const VELDEN = {
+  bronregistratie: { bron: 'ROUTEBRON.json', afgeleid: true,
+    wat: 'bestand en regel van de routerregistratie; bij een fabriek is dit niet de afzonderlijke handler. Geen autorisatie of bedrijfsinhoudelijke eigenaar.' },
+  rol: { bron: 'IDEMPROEF.json', afgeleid: true,
+    wat: 'de rol van de historische herhaalproef; leeg betekent niet gemeten, nooit publiek toegankelijk' },
   bereikbaar: { bron: 'server/kern/stuur/beleid.js', afgeleid: true,
     wat: 'wat de AI met deze route mag: lezen, klein, voorstel of verboden' },
   noemer: { bron: 'scripts/gezagsnoemer.js', afgeleid: true,
@@ -110,8 +115,32 @@ function herhalingUit(gemeten) {
   return { herhaling: g[0] || 'ongemeten', conflict: false };
 }
 
-function bouw() {
-  let idem, vert, besluit, herstel;
+/* De router bepaalt bestaan; ontbrekende testdekking of bronattributie mag
+   geen route uit de kaart laten verdwijnen. Dit blijft een POST-projectie;
+   andere werkwoorden staan in ROUTEBRON en zijn geen impliciete capabilities. */
+function routerInventaris(router) {
+  if (!router || !Array.isArray(router.alleRoutes) || !Array.isArray(router.perRoute) ||
+      router.alleRoutes.some(r => typeof r !== 'string')) throw new Error('routerbron heeft geen geldige routelijst');
+  const paden = [...new Set(router.alleRoutes.filter(r => r.startsWith('POST /')).map(r => r.slice(5)))].sort();
+  if (!paden.length) throw new Error('routerbron bevat geen POST-routes');
+  const plekken = new Map();
+  for (const r of router.perRoute) {
+    if (!r || typeof r.route !== 'string' || !r.route.startsWith('POST /') || !r.bestand) continue;
+    const pad = r.route.slice(5), plek = { bestand: r.bestand,
+      regel: Number.isInteger(r.regel) ? r.regel : null, samengesteld: !!r.samengesteld };
+    if (plekken.has(pad) && JSON.stringify(plekken.get(pad)) !== JSON.stringify(plek)) plekken.set(pad, null);
+    else if (!plekken.has(pad)) plekken.set(pad, plek);
+  }
+  return { paden, plekken };
+}
+
+function bouw(opties = {}) {
+  let idem, vert, besluit, herstel, router, inventaris;
+  try {
+    router = Object.prototype.hasOwnProperty.call(opties, 'routebron') ? opties.routebron
+      : JSON.parse(fs.readFileSync(path.join(WORTEL, 'ROUTEBRON.json'), 'utf8'));
+    inventaris = routerInventaris(router);
+  } catch (e) { return { fout: 'De routerbron is niet bruikbaar: ' + e.message + ' -- draai: npm run routebron' }; }
   try { idem = JSON.parse(fs.readFileSync(path.join(WORTEL, 'IDEMPROEF.json'), 'utf8')); }
   catch (e) { return { fout: 'IDEMPROEF.json ontbreekt -- draai eerst: npm run idemproef' }; }
   try { vert = JSON.parse(fs.readFileSync(path.join(WORTEL, 'VERTROUWEN.json'), 'utf8')); }
@@ -131,8 +160,11 @@ function bouw() {
     herhaling.get(k).add(r.idempotentie || 'ongemeten');
   }
 
-  const paden = [...new Set((idem.perRoute || [])
-    .filter(r => r && r.methode === 'POST' && typeof r.pad === 'string').map(r => r.pad))].sort();
+  const { paden, plekken } = inventaris;
+  const aangeboden = new Set(paden);
+  const historischNietAangeboden = [...new Set((idem.perRoute || [])
+    .filter(r => r && r.methode === 'POST' && typeof r.pad === 'string' && !aangeboden.has(r.pad))
+    .map(r => r.pad))].sort();
   const rolVan = new Map();
   for (const r of (idem.perRoute || [])) if (r && r.pad && r.rol) rolVan.set(r.pad, r.rol);
 
@@ -143,6 +175,9 @@ function bouw() {
     const k = 'POST ' + pad + ' ' + bron;
     const gemeten = [...(herhaling.get(k) || [])].sort();
     const rij = { pad, rol: bron };
+    rij.bronregistratie = plekken.get(pad) || 'ONBEPAALD';
+    if (rij.bronregistratie === 'ONBEPAALD')
+      rij.bronregistratieReden = 'de router biedt deze route aan, maar de bronregistratie is niet eenduidig vastgesteld';
 
     const hh = herhalingUit(gemeten);
     if (hh.conflict) conflicten++;
@@ -195,13 +230,21 @@ function bouw() {
       'en of een herhaling schade doet. De herkomst staat per veldsoort in `velden`, de vertaling ' +
       'naar de gedeelde gezagsnoemer in `noemer`. NOOIT met de hand wijzigen: ' +
       'npm run executionmap:controle zakt erop.',
+    routebasis: { bron: 'ROUTEBRON.json', definitie: 'alle aangeboden POST-routes',
+      stempel: router.stempel || null,
+      grens: 'Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. ' +
+        'Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd.' },
     bronnen: Object.fromEntries(BRONNEN.map(b => [b, vingerafdruk(b)])),
     velden: VELDEN,
     noemer: noemerlegenda(),
     telling: { capabilities: capabilities.length, bereikbaarPerRol: bereikbaar, conflicten,
+      zonderHerhaalproef: capabilities.filter(c => !herhaling.has('POST ' + c.pad + ' ' + c.rol)).length,
+      zonderBronregistratie: capabilities.filter(c => c.bronregistratie === 'ONBEPAALD').length,
+      historischNietAangeboden: historischNietAangeboden.length,
       metBesluit: capabilities.filter(c => c.herhalingBesluit).length,
       metVermoedeTerugweg: capabilities.filter(c => c.herstel === 'vermoed').length,
       bevestigdeTerugweg: (herstel.bevestigd || []).length },
+    historischNietAangeboden,
     capabilities
   };
   return kaart;

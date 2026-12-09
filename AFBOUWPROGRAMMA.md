@@ -1,5 +1,33 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Executiekaart omvat ook onbeproefde routes — 9 december 2026
+
+De bestaande compiler gebruikte de historische idempotentieproef als
+routelijst. De verse routerbron op `7d2e0f8dc` vindt 5476 POST-routes;
+329 ontbraken daardoor in de kaart. De compiler gebruikt nu die routerbron,
+behoudt ongemeten routes en toont hun bronregistratie. Een verdwenen proefroute
+blijft apart vindbaar. Ontbrekende routerinvoer weigert, tegenstrijdige
+bronplekken blijven onbepaald. De noemercontrole volgt hetzelfde bereik.
+
+Vier nieuwe tegenproeven waren eerst rood. De brede ronde sluit 110 van 112
+proeven groen; de twee bevindingen zijn apart behandeld. Het afgeleide
+handelingsklasseregister is opnieuw gemeten: 5476 paden, 283 al bestaande
+risicomarkeringen en 56 bewezen terugwegen. De stijging van 266 naar 283
+markeringen komt door het grotere bereik, niet door nieuwe risicoregels.
+De gerichte kaart-, noemer- en classificatieronde slaagt daarna 37/37 zonder
+skips. Live beleid blijft gelijk: 181 bereikbare rol/route-paren.
+
+De andere bevinding blijft open: MACHINEDEKKING meet 2621 mutaties zonder
+enige as tegenover de bestaande grens 2617. Op dezelfde bron meet zowel de
+oude als de nieuwe executiekaart exact 2621, zonder verschil in de routelijst
+van ongedekte mutaties. Sinds het vastgelegde register zijn vijf automatische
+abonnementsroutes erbij gekomen en is bedrijf/lid/koppel wel gedekt. De norm
+is niet verruimd. De daadwerkelijke aansluiting van die abonnementsketen en
+de beperkingen van deze statische projectie vragen afzonderlijk onderzoek.
+
+Dit sluit alleen de actuele POST-inventaris van Rahul P0. Modelvrije bediening,
+domeinuitkomsten en de vier volledige demonstratieketens blijven open.
+
 ## WorkOS beschrijft zijn eigen context — 9 december 2026
 
 Het startscherm laadde de Experience-contextmodule voor een beschrijving van

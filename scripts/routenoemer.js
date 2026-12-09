@@ -80,6 +80,7 @@ const isApi = (k) => k.split(' ')[1].startsWith('/api/');
 const DEFINITIES = {
   router: { filter: () => true, uitleg: 'alles wat de router kent, elk werkwoord' },
   api: { filter: isApi, uitleg: 'de router, alleen /api/ (routetabel() in scripts/bewijsmatrix.js)' },
+  post: { filter: k => k.startsWith('POST '), uitleg: 'alle aangeboden POST-routes, ook zonder herhaalproef of bronplek' },
   aangeroepen: { filter: null, uitleg: 'wat de idemproef werkelijk aanriep: POST onder /api/, zonder de ' +
     'paden die hij niet kan aanroepen (parameters, schakelkast) -- zie scripts/mutatieinventaris.js' },
   waargenomen: { filter: null, uitleg: 'wat in het routejournaal van een toetsronde langskwam' }
@@ -100,7 +101,7 @@ const REGISTERS = [
   { naam: 'IDEMPROEF.json', definitie: 'aangeroepen',
     telling: (j) => (j.perRoute || []).length,
     sleutels: (j) => (j.perRoute || []).map((r) => r.methode + ' ' + r.pad) },
-  { naam: 'EXECUTION_MAP.json', definitie: 'aangeroepen', afgeleidVan: 'IDEMPROEF.json',
+  { naam: 'EXECUTION_MAP.json', definitie: 'post', afgeleidVan: 'ROUTEBRON.json',
     telling: (j) => (j.capabilities || []).length,
     sleutels: (j) => (j.capabilities || []).map((c) => 'POST ' + c.pad) },
   { naam: 'OUTPUTPROEF.json', definitie: 'waargenomen',

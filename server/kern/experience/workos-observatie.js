@@ -5,7 +5,7 @@
 module.exports = ({ crypto, opslag, trustPlane }) => {
   const meting = require('./broker-meting')({ opslag, trustPlane });
   const bewijs = require('./broker-evidence')({ crypto, opslag, trustPlane });
-  function onthoud(key, soort, invoer, resultaat) {
+  function onthoudWorkosObservatie(key, soort, invoer, resultaat) {
     if (!resultaat?.ok || resultaat.replay) return null;
     try {
       const p = soort === 'preview' ? resultaat.preview : opslag.previewLees(key, invoer.previewId);
@@ -25,6 +25,6 @@ module.exports = ({ crypto, opslag, trustPlane }) => {
     if (soort === 'preview') bewijs.preview(key, p);
     else bewijs.execute(key, p, b.objectRef, invoer.idempotencyKey);
   }
-  return { start: key => { try { return meting.start(key); } catch (e) { return null; } }, onthoud, klaar,
+  return { start: key => { try { return meting.start(key); } catch (e) { return null; } }, onthoud: onthoudWorkosObservatie, klaar,
     mislukt: timer => meting.finish(timer, { status: 500, code: 'WORK_COMMIT_EXCEPTION' }, false, 'WORK_REQUEST_FAILED') };
 };

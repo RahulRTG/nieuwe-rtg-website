@@ -170,11 +170,13 @@ test('een gewijzigde prestatie bij hetzelfde bedrag erft geen conceptgoedkeuring
   assert.equal((await api('/api/bedrijf/keur', { ...DI, soort: 'contract', id: c.id, recht: 'geld.goedkeuren' })).status, 200);
   const gelijk = await api('/api/bedrijf/contract/zet', { ...invoer, contractId: c.id });
   assert.equal(gelijk.status, 200);
+  assert.equal(gelijk.body.contract.goedkeuringen.length, 2, 'de bestaande goedkeuringen blijven gevuld');
   assert.ok(gelijk.body.contract.goedkeuringen.every(g => !g.vervallen));
   const gewijzigd = await api('/api/bedrijf/contract/zet', { ...invoer, contractId: c.id,
     verplichtingen: ['Eenmalig onderhoud'] });
   assert.equal(gewijzigd.status, 200);
   assert.match(gewijzigd.body.let, /opnieuw beoordelen/);
+  assert.equal(gewijzigd.body.contract.goedkeuringen.length, 2, 'de vervallen goedkeuringen blijven traceerbaar');
   assert.ok(gewijzigd.body.contract.goedkeuringen.every(g => g.vervallen));
   await teken(c.id, 'wij', 'Joris', JU);
   const beide = await teken(c.id, 'wederpartij', 'Partner', JU);

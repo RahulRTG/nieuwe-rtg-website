@@ -33,7 +33,7 @@ module.exports = ({ accounts }) => {
 
   /* Het geloofsdeel van een profiel. Alles optioneel; niets ingevuld is een
      geldig antwoord. */
-  function profielVan(userId) {
+  function geloofProfielVan(userId) {
     const md = (userId != null && accounts.getMemberState(userId)) || {};
     const g = md.geloof || {};
     return {
@@ -59,13 +59,13 @@ module.exports = ({ accounts }) => {
       eigen: String(body.eigen || '').replace(/[<>]/g, '').slice(0, 120)
     };
     accounts.saveMemberState(userId, md);
-    return { status: 200, ok: true, geloof: profielVan(userId) };
+    return { status: 200, ok: true, geloof: geloofProfielVan(userId) };
   }
 
   /* Wat er vandaag speelt. `plek` is optioneel; zonder plek geen gebedstijden
      en geen qibla, want die bestaan niet zonder te weten waar je staat. */
   function vandaagVoor(userId, plek) {
-    const p = profielVan(userId);
+    const p = geloofProfielVan(userId);
     const uit = { tradities: p.tradities, feesten: [], gebed: null, qibla: null };
     if (!p.tradities.length) return uit;
 
@@ -93,7 +93,7 @@ module.exports = ({ accounts }) => {
   /* De regel die in de system prompt belandt. Kort houden: de prompt is al
      lang, en dit is context, geen instructie om over te gaan preken. */
   function promptRegel(userId, plek) {
-    const p = profielVan(userId);
+    const p = geloofProfielVan(userId);
     if (!p.tradities.length) {
       return 'Dit lid heeft geen geloof of levensbeschouwing opgegeven. Ga daar dus nergens van uit, ' +
         'raad het niet uit naam, land of taal, en begin er niet zelf over.';
@@ -120,5 +120,5 @@ module.exports = ({ accounts }) => {
     return stukken.join(' ');
   }
 
-  return { KEUZES, profielVan, profielZet, vandaagVoor, promptRegel, tijden, feesten };
+  return { KEUZES, profielVan: geloofProfielVan, profielZet, vandaagVoor, promptRegel, tijden, feesten };
 };

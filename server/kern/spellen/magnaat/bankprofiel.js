@@ -109,12 +109,12 @@ module.exports = ({ waarde }) => {
 
   /* Het maandresultaat bijschrijven in het korte geheugen. Wordt door de
      maandloop aangeroepen; twaalf maanden en niet meer. */
-  function onthoud(st, h, resultaat) {
+  function onthoudMagnaatProfiel(st, h, resultaat) {
     const log = st.resultaatlog = st.resultaatlog || {};
     const rij = log[h] = log[h] || [];
     rij.push(Math.round(resultaat));
     while (rij.length > MAANDEN_GEHEUGEN) rij.shift();
   }
 
-  return { cijfers, profiel, beeld, onthoud, stabiliteit, sterren, MAANDEN_GEHEUGEN };
+  return { cijfers, profiel, beeld, onthoud: onthoudMagnaatProfiel, stabiliteit, sterren, MAANDEN_GEHEUGEN };
 };

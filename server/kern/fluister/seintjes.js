@@ -158,6 +158,6 @@ module.exports = (ctx) => {
     return { ok: true, weetjes: p.weetjes, top: topFocus(p, 5), seintjes: fluisterSeintjes(key), gesprek: p.gesprek.length };
   }
 
-  const standVan = require('./stand')(db);
+  const standVan = require('./stand')({ bronnenVoor, ordersVanKlant: require('../../db').ordersVanKlant });
   return { teSnel, maakSeintjesIndex, bronnenVoor, fluisterSeintjes, fluisterPush, fluisterPushAlle, fluisterProfiel, standVan };
 };

@@ -49,7 +49,7 @@ module.exports = ({ crypto, bedrijfVoor, werkContext }) => {
       consequence: { changesDomainTruth: true, changesExperienceState: false,
         createsFinancialCommitment: false, reversible: false, notificationSent: false } };
   }
-  function execute({ key, context, preview }) {
+  function executeWorkos({ key, context, preview }) {
     const g = gebonden(key, context);
     if (!g) return fout('De zakelijke werkcontext is niet meer geldig.');
     const p = preview && preview.parameters, plannen = g.w.handelplannen;
@@ -64,5 +64,5 @@ module.exports = ({ crypto, bedrijfVoor, werkContext }) => {
     return { ok: true, objectRef: { domain: 'work', type: bon.resultaat.soort, id: bon.resultaat.id },
       result: { actiebon: bon, resultaat: uit.body.resultaat } };
   }
-  return { prepare, execute };
+  return { prepare, execute: executeWorkos };
 };

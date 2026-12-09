@@ -71,7 +71,7 @@ function vormenVan(db, s) {
 
 /* Business DNA is een versievaste PROJECTIE van dezelfde regels, geen
    bedrijfsdossier, vergunning of sessierecht. Geen klanten/staf/objecten kopiëren. */
-function profielVan(db, s) {
+function werkvormProfielVan(db, s) {
   if (!s) return null;
   const vormen = vormenVan(db, s);
   return profielUit(db, s, vormen, capsUit(db, s, vormen));
@@ -116,7 +116,7 @@ function haakAan(db) {
 module.exports = ({ db }) => ({
   werkvormen: {
     VORMEN,
-    voorstel: require('./werkvormen-voorstel')({ db, VORMEN, profielVan }),
+    voorstel: require('./werkvormen-voorstel')({ db, VORMEN, profielVan: werkvormProfielVan }),
     vormen: (s) => vormenVan(db, s),
     caps: (s) => capsVan(db, s),
     heeft: (s, cap) => heeft(db, s, cap),
@@ -136,4 +136,4 @@ module.exports.vormenVan = vormenVan;
 module.exports.capsVan = capsVan;
 module.exports.heeft = heeft;
 module.exports.haakAan = haakAan;
-module.exports.profielVan = profielVan;
+module.exports.profielVan = werkvormProfielVan;

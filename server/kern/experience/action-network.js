@@ -14,7 +14,7 @@ module.exports = function actionNetwork({ kern, network }) {
       consequence: { changesDomainTruth: true, changesExperienceState: false,
         createsFinancialCommitment: false, reversible: true, notificationSent: false } };
   }
-  function execute({ key, preview }) {
+  function executeNetwork({ key, preview }) {
     const lijsten = kern.mall && kern.mall.mallLijsten;
     if (!lijsten || !lijsten.samenstellen || !lijsten.herstelSamenstelling)
       return { status: 503, error: 'Bewaren is tijdelijk niet beschikbaar.' };
@@ -37,5 +37,5 @@ module.exports = function actionNetwork({ kern, network }) {
       result: { list: { id: receipt.id, title: receipt.naam, count: receipt.aantal },
         destination: '/apps/mijnmall.html', bookingStatus: 'NOT_BOOKED' } };
   }
-  return { prepare, execute };
+  return { prepare, execute: executeNetwork };
 };

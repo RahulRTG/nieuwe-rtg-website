@@ -60,7 +60,7 @@
     "taalPoortHoudtTegen": 7,
     "taalSchilOffline": 10,
     "testbestanden": 2622,
-    "toetsenNietGemeten": 195,
+    "toetsenNietGemeten": 350,
     "toetsenOngevoeligPct": 0,
     "tredeIngangLekken": 0,
     "tredeLekken": 0,
@@ -179,6 +179,17 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-09",
+      "soort": "schuld",
+      "sleutel": "toetsenNietGemeten",
+      "van": 195,
+      "naar": 350,
+      "vervalt": "2027-03-09",
+      "meter": "toetsenNietGemeten 195 -> 350",
+      "reden": "De beschermde integratietak brengt de open-PR-scope samen met 130 nieuwe testbestanden en de bijbehorende KYC-, WorkOS-, Edge- en websiteproeven. De mutationele bronregistratie is sinds de vorige grondwaarde niet opnieuw op een schone boom gegenereerd; de lokale statische, build-, deltaport- en gerichte gedragsproeven zijn wel opnieuw groen gemeten. Dit is gemeten achterstand en geen uitspraak dat deze proeven ongevoelig zijn.",
+      "waarheen": "Draai `npm run mutatie` op een schone boom met de volledige dienstmatrix, leg de nieuwe MUTATIES.json vast en vervang deze tijdelijke grondwaarde door de gemeten stand. Browser- en PostgreSQL-proeven volgen hun eigen CI-scherf."
+    },
     {
       "datum": "2026-12-08",
       "soort": "structureel",

@@ -29,7 +29,7 @@ module.exports = function attentionActie({ projecteer, opslag }) {
     };
   }
 
-  function execute({ key, preview, economicPrincipalRef }) {
+  function executeAttention({ key, preview, economicPrincipalRef }) {
     const gevonden = vind(key, preview.world, preview.contextId,
       preview.parameters.attentionId, economicPrincipalRef);
     if (gevonden.error) return gevonden;
@@ -49,5 +49,5 @@ module.exports = function attentionActie({ projecteer, opslag }) {
       result: { attention: { ...gevonden.item, ...state } } };
   }
 
-  return { prepare, execute };
+  return { prepare, execute: executeAttention };
 };

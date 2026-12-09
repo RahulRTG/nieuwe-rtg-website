@@ -124,6 +124,7 @@ test('een zaak ziet haar eigen werkvormen, met de bijbehorende apps erbij', asyn
   assert.ok(r.body.vormen.some(v => v.id === 'kassa'), 'de kassa hoort bij iedereen');
   assert.ok(r.body.vormen.every(v => v.label && v.app), 'elke vorm noemt zijn app in mensentaal');
   assert.ok(r.body.caps.includes('location'), 'de caps komen mee');
+  assert.ok(r.body.profiel.activiteiten.length > 0, 'het profiel bevat activiteiten');
   assert.equal(r.body.profiel.bevoegdheidsclaim, false);
   assert.deepEqual(r.body.profiel.kandidaatCaps, [...r.body.caps].sort());
   assert.ok(r.body.profiel.activiteiten.every(a => a.bronnen.length > 0));

@@ -109,7 +109,7 @@ function maakOnboarding({ db, save, crypto, accounts, anthropic, schoon, bewerkC
     if (!s.scopes[scope]) s.scopes[scope] = standaardScope();
     return s.scopes[scope];
   }
-  function profielVan(pid) {
+  function onboardingProfielVan(pid) {
     const s = store();
     if (!s.profielen[pid]) s.profielen[pid] = { velden: {}, ondertekend: {} };
     return s.profielen[pid];
@@ -128,7 +128,7 @@ function maakOnboarding({ db, save, crypto, accounts, anthropic, schoon, bewerkC
      keer opgebouwd bij het opstarten. */
   const ctx = { db, save, crypto, accounts, anthropic, schoon, ...lezen,
     ALLE_WIE, PAS_WIE, VELD_TYPES, DEFAULT_CONTRACT,
-    nu, standaardVelden, standaardMoment, standaardScope, store, scopeVan, profielVan, profielId };
+    nu, standaardVelden, standaardMoment, standaardScope, store, scopeVan, profielVan: onboardingProfielVan, profielId };
   const { publiekeConfig, config, normaliseerVelden, zetConfig, aiPasAan, cannedVoorstel, ondertekenaars } = require('./onboarding/beheer')(ctx);
   // de lid-acties (status, intake, paspoort, RTG Pay-poort, tekenen)
   const { status, klaar, payGate, slaOp, bewaarPaspoort, teken } = require('./onboarding/lid')(ctx);

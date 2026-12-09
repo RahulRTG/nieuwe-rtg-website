@@ -11,7 +11,7 @@ module.exports = (actx) => {
   async function bewaarUpload(req, buf, ext, selfie) {
     const id = req.session.account.id, voor = accounts.getUserById(id);
     if (!voor) throw Object.assign(new Error('Dit account bestaat niet meer. Meld u opnieuw aan.'), { status: 401 });
-    const md = accounts.getMemberState(id) || {};
+    const md = accounts.getMemberState(id, { streng: true }) || {};
     fs.mkdirSync(UPLOAD_DIR, { recursive: true, mode: 0o700 });
     fs.chmodSync(UPLOAD_DIR, 0o700);
     // Een UUID plus exclusief aanmaken voorkomt dat twee uploads in dezelfde
@@ -26,8 +26,8 @@ module.exports = (actx) => {
       memberState: md, verwacht: voor });
     // De oude bytes verdwijnen pas na COMMIT. Bij een onzekere uitkomst wordt
     // ook de nieuwe upload niet gewist: die verwijzing kan al bevestigd zijn.
-    // Een volgende geslaagde upload neemt achtergebleven bestanden mee in het
-    // exacte wisplan. Een crash zonder retry vraagt afzonderlijke weesopruiming.
+    // Een volgende geslaagde upload of de opstart-/uurveger neemt achtergebleven
+    // bestanden mee in een duurzaam wisplan zonder de huidige bytes te raken.
     await wiswerk.naBesluit(id, taak);
   }
 

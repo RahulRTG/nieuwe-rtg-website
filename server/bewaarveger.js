@@ -49,6 +49,10 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
       try { log.schrijf('warn', 'bewaarveger-account', { fout: String((e && e.code) || (e && e.message) || e) }); } catch (x) {}
     }
   }
+  function leesDossier(id) {
+    try { return accounts.getMemberState(id, { streng: true }) || {}; }
+    catch (e) { meldAccountFout(e); return null; }
+  }
   const klok = nu || (() => Date.now());
   const lidTot = lidmaatschapTot || (() => 0);
   const wiswerk = require('./verificatie-wiswerk')({ accounts, identiteitsmap });
@@ -121,7 +125,8 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
 
     // 2. identiteitsbewijzen: een jaar na goedkeuring weg, afgewezen als vangnet
     for (const u of accounts.listByVerification('verified')) {
-      const md = accounts.getMemberState(u.id) || {};
+      const md = leesDossier(u.id);
+      if (!md) continue;
       if (!md.geverifieerdOp) {
         md.geverifieerdOp = new Date(t).toISOString();
         if (await account(() => accounts.wijzigVerificatie(u.id, { status: u.verified,
@@ -160,7 +165,8 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
       }
     }
     for (const u of accounts.listByVerification('rejected')) {
-      const md = accounts.getMemberState(u.id) || {};
+      const md = leesDossier(u.id);
+      if (!md) continue;
       if ((u.id_doc || md.selfie) && await wisDossier(u, md)) dossiers++;
     }
 

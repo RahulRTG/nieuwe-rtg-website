@@ -19,13 +19,22 @@ const duurzaamheid = require('./duurzaamheid');
 
 function maakDossier(getUserById) {
   /* ---------- ledeninhoud per persoon (eigen boekingen/betalingen) ---------- */
-  function getMemberState(userId) {
+  function getMemberState(userId, { streng = false } = {}) {
     const row = S.zin('SELECT id, member_state FROM users WHERE id = ?').get(userId);
-    return leesDossier(row);
+    return leesDossier(row, streng);
   }
-  function leesDossier(row) {
-    if (!row || !row.member_state) return null;
-    try { return JSON.parse(gebonden.lees('member_state', row)); } catch (e) { return null; }
+  function leesDossier(row, streng = false) {
+    if (!row || row.member_state == null) return null;
+    try {
+      const md = JSON.parse(gebonden.lees('member_state', row));
+      if (streng && (!md || typeof md !== 'object' || Array.isArray(md)))
+        throw new Error('Dossier heeft geen objectvorm.');
+      return md;
+    } catch (e) {
+      if (streng) throw Object.assign(new Error('Het verificatiedossier is niet betrouwbaar leesbaar.'),
+        { code: 'KYC_DOSSIER_ONLEESBAAR', status: 503 });
+      return null;
+    }
   }
   function verificatieWiswerk() {
     return S.zin('SELECT id, member_state FROM users WHERE member_state IS NOT NULL').all()

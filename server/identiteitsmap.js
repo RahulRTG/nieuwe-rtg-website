@@ -29,8 +29,9 @@
    De huidige uploadroute geeft ieder bestand daarnaast een UUID en bewaart
    een exact wisplan in het accountdossier. Pas na de bevestigde commit worden
    eerdere bytes gewist, met behoud van de huidige scan en selfie. Een volgende
-   geslaagde upload neemt ook restanten van mislukte pogingen mee. Zonder retry
-   kan zo'n restant nog blijven liggen; dat is geen bewezen weesopruiming.
+   geslaagde upload neemt ook restanten van mislukte pogingen mee. De opstart-
+   en uurveger plant restanten van bekende accounts eveneens duurzaam;
+   onbekende eigenaars blijven buiten die wissing.
    houdAlleenBewijs/Selfie hieronder zijn alleen de oude tijdstempelhelpers. */
 const fs = require('fs');
 const path = require('path');
@@ -81,11 +82,19 @@ function maakIdentiteitsmap(UPLOAD_DIR) {
 
   /* Een uitgestelde wissing bezit alleen deze bytes, nooit latere uploads.
      Leesfouten zijn hier geen lege map: zonder volledige opname geen plan. */
-  function planWissen(id) {
-    let namen;
-    try { namen = fs.readdirSync(UPLOAD_DIR); }
+  function leesNamen() {
+    try { return fs.readdirSync(UPLOAD_DIR); }
     catch (e) { if (e.code === 'ENOENT') return []; throw e; }
-    return namen.filter(n => isVanAccount(id).test(n)).map(naam => {
+  }
+  // Alleen exact representeerbare account-id's. Onbekende namen geven nooit
+  // toestemming om bij een afgerond of anders geschreven id te wissen.
+  function eigenaars() {
+    return [...new Set(leesNamen().map(n => /^([1-9]\d*)-/.exec(n)?.[1])
+      .filter(id => id && Number.isSafeInteger(Number(id)) && String(Number(id)) === id)
+      .map(Number))].sort((a, b) => a - b);
+  }
+  function planWissen(id) {
+    return leesNamen().filter(n => isVanAccount(id).test(n)).map(naam => {
       const p = path.join(UPLOAD_DIR, naam);
       if (!fs.lstatSync(p).isFile()) throw new Error('Identiteitsbewijs is geen gewoon bestand.');
       return { naam, hash: crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') };
@@ -104,7 +113,7 @@ function maakIdentiteitsmap(UPLOAD_DIR) {
     }
   }
 
-  return { houdAlleenBewijs, houdAlleenSelfie, wisAllesVan, planWissen, wisGepland };
+  return { houdAlleenBewijs, houdAlleenSelfie, wisAllesVan, planWissen, wisGepland, eigenaars };
 }
 
 module.exports = { maakIdentiteitsmap };

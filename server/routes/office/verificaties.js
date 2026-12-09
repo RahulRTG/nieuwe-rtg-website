@@ -78,7 +78,7 @@ module.exports = (octx, gedeeld) => {
       waarom: 'KYC-voornemen: identiteit ' + (status === 'verified' ? 'goedkeuren' : 'afwijzen; bewijs na opgeslagen besluit wissen'),
       bron: 'backoffice/verificaties' });
     if (!spoor || !spoor.ok) return res.status((spoor && spoor.status) || 503).json({ error: NIET_VAST });
-    const md = accounts.getMemberState(user.id) || {};
+    const md = accounts.getMemberState(user.id, { streng: true }) || {};
     let wisId;
     // gezichtscontrole (selfie x paspoort) en nationaliteit vastleggen bij goedkeuren:
     // zo weten we dat het paspoort bij de codenaam en de persoon hoort (eis 5)

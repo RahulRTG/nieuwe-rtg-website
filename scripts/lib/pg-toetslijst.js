@@ -44,6 +44,7 @@ const TOETSEN = Object.freeze([
   'test/postgres-requestcommit.pg.test.js',
   'test/inlog-appendmerge.pg.test.js',
   'test/accounts-requestcommit.pg.test.js',
+  'test/kyc-restanten-multi-instance.pg.test.js',
   'test/duurzaamheid-pg.test.js',
   'test/pgaccounts.test.js',
   'test/chaos.pg.test.js',

@@ -24,7 +24,7 @@ module.exports = function sluitBewaarvegerAan(deps) {
      afgewezen bewijs als vangnet). Draait elk uur en een keer bij de start. */
   const bewaarveger = require('../bewaarveger').maakBewaarveger({
     db, save, accounts, log, radarVeeg, sosVeeg, leidingVeeg,
-    identiteitsmap, verificatieWiswerk: wiswerk.hervat,
+    identiteitsmap, verificatieWiswerk: wiswerk.herstel,
     /* TOT WANNEER IS DIT LIDMAATSCHAP BETAALD? Elke maandtermijn draagt zijn
        eigen vervaldatum (het begin van de maand die hij dekt), dus de dekking
        loopt tot de laatste VOLDANE termijn plus een maand. Verlengen betekent

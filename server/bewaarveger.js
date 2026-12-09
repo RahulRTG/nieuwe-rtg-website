@@ -30,7 +30,7 @@ const DAG = 86400000;
    register liegen zodra hier iets verandert (LAT-regel 4). */
 const STANDAARD = { locatieDagen: 7, idDagen: 365 };
 
-function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, log, nu, instel, accountWerk, radarVeeg, sosVeeg, leidingVeeg }) {
+function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, log, nu, instel, accountWerk, radarVeeg, sosVeeg, leidingVeeg, verificatieWiswerk }) {
   const I = Object.assign({}, STANDAARD, instel || {});
   /* ACCOUNTMUTATIES LOPEN HIER BUITEN EEN HTTP-VERZOEK, en in productie mocht
      dat niet: de identiteitscache commit alleen als deelnemer aan een
@@ -61,6 +61,7 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
   }
 
   function veeg() {
+    if (verificatieWiswerk) Promise.resolve().then(verificatieWiswerk).catch(meldAccountFout);
     const t = klok();
     let posities = 0, dossiers = 0, klokGestart = 0, sosPosities = 0;
 

@@ -21,8 +21,15 @@ function maakDossier(getUserById) {
   /* ---------- ledeninhoud per persoon (eigen boekingen/betalingen) ---------- */
   function getMemberState(userId) {
     const row = S.zin('SELECT id, member_state FROM users WHERE id = ?').get(userId);
+    return leesDossier(row);
+  }
+  function leesDossier(row) {
     if (!row || !row.member_state) return null;
     try { return JSON.parse(gebonden.lees('member_state', row)); } catch (e) { return null; }
+  }
+  function verificatieWiswerk() {
+    return S.zin('SELECT id, member_state FROM users WHERE member_state IS NOT NULL').all()
+      .filter(row => leesDossier(row)?.verificatieWiswerk).map(row => row.id);
   }
   /* Het ledendossier gaat versleuteld de kolom in. Dat is geen luxe: hier staan
      de gesprekken met Rahul, de boekingen, de facturen en de geboortedatum, en
@@ -77,12 +84,18 @@ function maakDossier(getUserById) {
      kon een gedeeltelijk KYC-besluit blijven staan. Deze gevel maakt de
      schrijfgrens expliciet: SQLite krijgt één BEGIN/COMMIT en productie haakt
      aan op de al geopende PostgreSQL-requesttransactie. */
-  function wijzigVerificatie(userId, { status, docFilename, memberState } = {}) {
+  function wijzigVerificatie(userId, { status, docFilename, memberState, verwacht } = {}) {
     duurzaamheid.eisMutatie('KYC-verificatie en ledenstaat');
     const schrijfDb = duurzaamheid.transactieDatabase() || S.db;
     const eigenTransactie = !duurzaamheid.transactieDatabase();
     if (eigenTransactie) schrijfDb.exec('BEGIN IMMEDIATE');
     try {
+      if (verwacht) {
+        const huidig = getUserById(userId);
+        if (!huidig || ['verified', 'id_doc', 'member_state'].some(k => huidig[k] !== verwacht[k]))
+          throw Object.assign(new Error('Het verificatiedossier is intussen gewijzigd. Beoordeel het actuele bewijs opnieuw.'),
+            { code: 'KYC_DOSSIER_GEWIJZIGD', status: 409 });
+      }
       if (docFilename !== undefined) S.zin('UPDATE users SET verified = ?, id_doc = ? WHERE id = ?').run(status, docFilename, userId);
       else S.zin('UPDATE users SET verified = ? WHERE id = ?').run(status, userId);
       if (memberState !== undefined) saveMemberState(userId, memberState);
@@ -140,7 +153,7 @@ function maakDossier(getUserById) {
     return u.id_doc || null;
   }
 
-  return { getMemberState, saveMemberState, wijzigMemberState, setVerification, wijzigVerificatie, listByVerification,
+  return { getMemberState, saveMemberState, wijzigMemberState, setVerification, wijzigVerificatie, listByVerification, verificatieWiswerk,
     conversations, ledenRegisterRijen, deleteUser };
 }
 

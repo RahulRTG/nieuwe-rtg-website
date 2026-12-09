@@ -4,8 +4,8 @@ const tijdzone = require('../../kern/tijdzone');
 
    De wachtrij, het besluit (goedkeuren of afwijzen) en wat er daarna met het
    bewijs gebeurt. Dat laatste is de reden dat dit een eigen bestand is
-   geworden: sinds de bewaarveger hoort bij een AFWIJZING het bewijs direct de
-   kluis uit, en bij een goedkeuring wordt de klok van de bewaartermijn
+   geworden: na een opgeslagen AFWIJZING hoort het bewijs de kluis uit,
+   en bij een goedkeuring wordt de klok van de bewaartermijn
    gestempeld. Die twee regels horen zichtbaar bij het besluit te staan, niet
    verstopt tussen de nudges en de dagbriefing.
 
@@ -18,6 +18,8 @@ module.exports = (octx, gedeeld) => {
   const { UPLOAD_DIR, accounts, app, mail, notify, kluisAuth, pendingVerifications } = kern;
   const { wieKijkt } = gedeeld;
   const inzagelog = require('../../inzagelog');  // dezelfde als kern/kantoor: een boek, geen kopie
+  const wiswerk = require('../../verificatie-wiswerk')({ accounts,
+    identiteitsmap: require('../../identiteitsmap').maakIdentiteitsmap(UPLOAD_DIR) });
 
   /* De wachtrij toont echte namen en e-mailadressen uit de kluis: geen
      aantoonbaar journaal, geen wachtrij (zie pendingVerifications). */
@@ -29,6 +31,8 @@ module.exports = (octx, gedeeld) => {
   });
 
   app.post('/api/office/verify', kluisAuth, async (req, res) => {
+    if (!['approve', 'reject'].includes(req.body.decision))
+      return res.status(400).json({ error: 'Kies expliciet goedkeuren of afwijzen.' });
     const user = accounts.getUserById(Number(req.body.userId));
     if (!user) return res.status(404).json({ error: 'Account niet gevonden.' });
     const status = req.body.decision === 'approve' ? 'verified' : 'rejected';
@@ -67,13 +71,15 @@ module.exports = (octx, gedeeld) => {
        2026, LAT.md regel 21). Hier stond noteer() in een lege catch NA
        setVerification(): faalde het journaal, dan stond het besluit vast en het
        spoor niet (STILSPOOR.json). Nu wordt eerst duurzaam vastgelegd dat het
-       besluit is VERLEEND, en pas daarna genomen; staat de regel niet vast, dan
-       verandert er niets aan de identiteit van dit lid. */
+       besluit is VOORGENOMEN. Het opgeslagen dossier verwijst daarna naar die
+       regel; een mislukte accountcommit wordt zo geen verzonnen voltooiing.
+       Staat de regel niet vast, dan verandert er niets aan de identiteit. */
     const spoor = await inzagelog.noteerVast({ door: wieKijkt(req), over: { id: user.id },
-      waarom: 'KYC-besluit: identiteit ' + (status === 'verified' ? 'goedgekeurd' : 'afgewezen, bewijs gewist'),
+      waarom: 'KYC-voornemen: identiteit ' + (status === 'verified' ? 'goedkeuren' : 'afwijzen; bewijs na opgeslagen besluit wissen'),
       bron: 'backoffice/verificaties' });
     if (!spoor || !spoor.ok) return res.status((spoor && spoor.status) || 503).json({ error: NIET_VAST });
     const md = accounts.getMemberState(user.id) || {};
+    let wisId;
     // gezichtscontrole (selfie x paspoort) en nationaliteit vastleggen bij goedkeuren:
     // zo weten we dat het paspoort bij de codenaam en de persoon hoort (eis 5)
     if (status === 'verified') {
@@ -107,17 +113,19 @@ module.exports = (octx, gedeeld) => {
          papierwerkregister, 2 augustus 2026). */
       md.geverifieerdOp = klok.datum().toISOString();
     } else {
-      /* Afgewezen = direct wissen. De afwijzingsmail vraagt om een nieuwe,
-         scherpere foto; het oude bewijs heeft dan geen doel meer en blijft
-         zonder deze regel eeuwig als restant in de kluis staan. */
-      try { require('../../identiteitsmap').maakIdentiteitsmap(UPLOAD_DIR).wisAllesVan(user.id); } catch (e) {}
+      /* Leg eerst het wiswerk vast bij het besluit. Pas na de commit mag het
+         oude bewijs weg; na uitval hervat de bewaarveger dezelfde opdracht.
+         Een later aangeleverde foto valt buiten deze bestandsopname. */
+      wisId = wiswerk.plan(user.id, md);
       if (md.selfie) delete md.selfie;
     }
     /* Status en dossier landen samen. Bij afwijzing is de selfie al uit het
        dossier gehaald; bij goedkeuring zijn documentvelden gevalideerd voordat
        het auditspoor werd vastgelegd. */
-    accounts.wijzigVerificatie(user.id, { status, memberState: md,
+    md.verificatieBesluit = { status, op: klok.datum().toISOString(), spoorHash: spoor.regel?.hash || null };
+    accounts.wijzigVerificatie(user.id, { status, memberState: md, verwacht: user,
       ...(status === 'rejected' ? { docFilename: null } : {}) });
+    if (wisId) await wiswerk.naBesluit(user.id, wisId);
     mail.send(accounts.emailOf(user), status === 'verified' ? 'Uw identiteit is geverifieerd' : 'Uw verificatie is afgewezen',
       'Beste ' + accounts.realNameOf(user) + ',\n\n' +
       (status === 'verified' ? 'Uw identiteit is geverifieerd. U kunt nu in een tik boeken.' :

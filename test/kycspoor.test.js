@@ -129,7 +129,7 @@ test('een GOEDKEURING komt in het inzagejournaal, ook bij een lege wachtrij', as
   const na = await wachtOpRegel(voor, 'de journaalregel van de goedkeuring');
   assert.equal(na.length, voor + 1, 'het besluit hoort een regel op te leveren');
   assert.equal(na[0].overId, String(id), 'de regel wijst de persoon aan over wie besloten is');
-  assert.match(na[0].waarom, /goedgekeurd/);
+  assert.match(na[0].waarom, /KYC-voornemen: identiteit goedkeuren/);
   assert.equal(na[0].bron, 'backoffice/verificaties');
 });
 
@@ -143,7 +143,7 @@ test('een ongeldig documentveld verandert niets en laat geen auditspoor achter',
   assert.equal(opnieuw.status, 200, 'een afgewezen invoer mag het latere geldige besluit niet blokkeren');
 });
 
-test('een AFWIJZING ook, en die zegt erbij dat het bewijs is gewist', async () => {
+test('een AFWIJZING ook, met eerlijk wisvoornemen en werkelijk gewiste bestanden', async () => {
   /* Juist de afwijzing wist de paspoortscan en de selfie uit de kluis. Zonder
      regel is achteraf niet te zien wie dat heeft gedaan. */
   const id = await nieuwLid(true);
@@ -159,8 +159,8 @@ test('een AFWIJZING ook, en die zegt erbij dat het bewijs is gewist', async () =
   assert.equal(fs.readdirSync(uploads).filter(n => n.startsWith(id + '-')).length, 0);
   const na = await wachtOpRegel(voor, 'de journaalregel van de afwijzing');
   assert.equal(na.length, voor + 1);
-  assert.match(na[0].waarom, /afgewezen/);
-  assert.match(na[0].waarom, /gewist/, 'wat er met het bewijs gebeurde hoort in de reden te staan');
+  assert.match(na[0].waarom, /KYC-voornemen: identiteit afwijzen/);
+  assert.match(na[0].waarom, /bewijs na opgeslagen besluit wissen/, 'de voorafgaande auditregel claimt geen al verricht gevolg');
 });
 
 test('onmogelijke of toekomstige documentdatums wijzigen account noch auditspoor', async () => {

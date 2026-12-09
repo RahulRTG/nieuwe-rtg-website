@@ -38,6 +38,9 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
 
     const accounts = require('../server/accounts');
     accounts.init();
+    const uploads = path.join(TMP, 'uploads'); fs.mkdirSync(uploads);
+    const wiswerk = require('../server/verificatie-wiswerk')({ accounts,
+      identiteitsmap: require('../server/identiteitsmap').maakIdentiteitsmap(uploads) });
     const S = require('../server/accounts/state');
     const mirror = require('../server/accounts/mirror');
     const transactie = require('../server/accounts/transactie');
@@ -67,10 +70,13 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
       if (tussendoor) await tussendoor({ id: Number(req.body.id) });
       res.json({ ok: true });
     });
-    app.post('/verificatie', (req, res) => {
+    app.post('/verificatie', async (req, res) => {
       const id = Number(req.body.id);
+      const md = req.body.memberState;
+      const wisId = req.body.status === 'rejected' ? wiswerk.plan(id, md) : null;
       accounts.wijzigVerificatie(id, { status: req.body.status, docFilename: req.body.docFilename,
-        memberState: req.body.memberState });
+        memberState: md });
+      if (wisId) await wiswerk.naBesluit(id, wisId);
       db.data.kycBesluit = { id, status: req.body.status }; context.noteerSave();
       res.json({ ok: true });
     });
@@ -146,11 +152,13 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
         const reg = await post('/registreer', { email: 'kyc@proef.test' });
         assert.equal(reg.status, 200);
         const { id } = await reg.json();
-        const md = { geboren: '2000-02-29', geborenBron: 'paspoort', selfie: 'selfie.png' };
-        const r = await post('/verificatie', { id, status: 'verified', docFilename: 'scan.png', memberState: md });
+        const scan = id + '-100.png', selfie = id + '-selfie-100.png';
+        for (const naam of [scan, selfie]) fs.writeFileSync(path.join(uploads, naam), 'bewijs ' + naam);
+        const md = { geboren: '2000-02-29', geborenBron: 'paspoort', selfie };
+        const r = await post('/verificatie', { id, status: 'verified', docFilename: scan, memberState: md });
         assert.equal(r.status, 200);
         const pg = await pgRij(id), cache = lokaal(id);
-        assert.equal(pg.verified, 'verified'); assert.equal(pg.id_doc, 'scan.png');
+        assert.equal(pg.verified, 'verified'); assert.equal(pg.id_doc, scan);
         assert.equal(cache.verified, pg.verified); assert.equal(cache.id_doc, pg.id_doc);
         assert.equal(cache.member_state, pg.member_state);
         assert.deepEqual(accounts.getMemberState(id), md);
@@ -163,6 +171,8 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
       await t.test('6. crash na KYC-schrijfzinnen en voor COMMIT laat alles staan; retry kan afwijzen', async () => {
         const id = raw.kycBesluit.id;
         const voor = await pgRij(id);
+        const bestanden = Object.fromEntries(fs.readdirSync(uploads).map(naam => [naam, fs.readFileSync(path.join(uploads, naam))]));
+        assert.equal(Object.keys(bestanden).length, 2);
         const besluitVoor = structuredClone(raw.kycBesluit);
         const kvVoor = (await store.pool.query("SELECT val FROM kv WHERE key = 'kycBesluit'")).rows[0].val;
         let naSchrijfzinGedood = false;
@@ -171,6 +181,8 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
           const geschreven = (await client.query('SELECT verified, id_doc FROM users WHERE id = $1', [id])).rows[0];
           assert.equal(geschreven.verified, 'rejected', 'de echte PostgreSQL-schrijfzin heeft gedraaid');
           assert.equal(geschreven.id_doc, null);
+          for (const [naam, bytes] of Object.entries(bestanden))
+            assert.deepEqual(fs.readFileSync(path.join(uploads, naam)), bytes, 'nog niet wissen voor COMMIT');
           await client.query('SELECT pg_terminate_backend(pg_backend_pid())').catch(() => {});
           naSchrijfzinGedood = true;
           throw Object.assign(new Error('backend weg na KYC-schrijfzin'), { code: 'ECONNRESET' });
@@ -189,6 +201,9 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
           assert.deepEqual(raw.kycBesluit, besluitVoor);
           assert.equal((await store.pool.query("SELECT val FROM kv WHERE key = 'kycBesluit'")).rows[0].val, kvVoor);
           assert.equal(transactie.bezet(), false);
+          assert.equal(accounts.getMemberState(id).verificatieWiswerk, undefined, 'ook de wisopdracht is teruggerold');
+          for (const [naam, bytes] of Object.entries(bestanden))
+            assert.deepEqual(fs.readFileSync(path.join(uploads, naam)), bytes, 'een mislukte COMMIT wist geen bewijs');
         } finally { mirror.commitAccountWijzigingen = echteCommit; }
         await accounts.startPostgres();
         await grens.herstelNu();
@@ -196,7 +211,14 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
         assert.equal((await pgRij(id)).verified, 'rejected');
         assert.equal((await pgRij(id)).id_doc, null);
         assert.equal(lokaal(id).id_doc, null);
+        // De na-commithaak ruimt op via een eigen accounttransactie. Wacht op
+        // die echte bevestiging, niet alleen op de al verstuurde HTTP-respons.
+        const einde = Date.now() + 5000;
+        while (accounts.getMemberState(id).verificatieWiswerk && Date.now() < einde)
+          await new Promise(r => setTimeout(r, 20));
         assert.deepEqual(accounts.getMemberState(id), md);
+        assert.equal((await pgRij(id)).member_state, lokaal(id).member_state, 'wisbevestiging staat ook echt in PostgreSQL');
+        for (const naam of Object.keys(bestanden)) assert.equal(fs.existsSync(path.join(uploads, naam)), false);
       });
     } finally {
       mirror.commitAccountWijzigingen = echteCommit;

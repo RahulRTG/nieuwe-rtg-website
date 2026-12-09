@@ -32,6 +32,8 @@
    bewaartermijn en geen opruimtaak, en 5 MB per verzoek loopt hard op. */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { veiligGelijk } = require('./kern/util');
 
 function maakIdentiteitsmap(UPLOAD_DIR) {
   const veiligId = (id) => String(id).replace(/[^0-9]/g, '');
@@ -75,7 +77,32 @@ function maakIdentiteitsmap(UPLOAD_DIR) {
     return weg;
   }
 
-  return { houdAlleenBewijs, houdAlleenSelfie, wisAllesVan };
+  /* Een uitgestelde wissing bezit alleen deze bytes, nooit latere uploads.
+     Leesfouten zijn hier geen lege map: zonder volledige opname geen plan. */
+  function planWissen(id) {
+    let namen;
+    try { namen = fs.readdirSync(UPLOAD_DIR); }
+    catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+    return namen.filter(n => isVanAccount(id).test(n)).map(naam => {
+      const p = path.join(UPLOAD_DIR, naam);
+      if (!fs.lstatSync(p).isFile()) throw new Error('Identiteitsbewijs is geen gewoon bestand.');
+      return { naam, hash: crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') };
+    });
+  }
+  function wisGepland(id, bestanden) {
+    for (const b of bestanden) {
+      if (!b || path.basename(b.naam || '') !== b.naam || !isVanAccount(id).test(b.naam) || !/^[a-f0-9]{64}$/.test(b.hash))
+        throw new Error('Ongeldige afbakening van identiteitswissing.');
+      const p = path.join(UPLOAD_DIR, b.naam);
+      try {
+        if (!fs.lstatSync(p).isFile() || !veiligGelijk(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'), b.hash))
+          throw new Error('Identiteitsbestand gewijzigd sinds het wisbesluit.');
+        fs.unlinkSync(p);
+      } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    }
+  }
+
+  return { houdAlleenBewijs, houdAlleenSelfie, wisAllesVan, planWissen, wisGepland };
 }
 
 module.exports = { maakIdentiteitsmap };

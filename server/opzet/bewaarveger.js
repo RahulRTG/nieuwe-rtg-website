@@ -17,12 +17,14 @@
 
 module.exports = function sluitBewaarvegerAan(deps) {
   const { db, save, accounts, log, UPLOAD_DIR, radarVeeg, sosVeeg, leidingVeeg } = deps;
+  const identiteitsmap = require('../identiteitsmap').maakIdentiteitsmap(UPLOAD_DIR);
+  const wiswerk = require('../verificatie-wiswerk')({ accounts, identiteitsmap });
   /* De bewaarveger: de wisregels die de eigenaar in het papierwerkregister
      heeft gekozen (locatiesporen 7 dagen, ID-bewijs 1 jaar na goedkeuring,
      afgewezen bewijs als vangnet). Draait elk uur en een keer bij de start. */
   const bewaarveger = require('../bewaarveger').maakBewaarveger({
     db, save, accounts, log, radarVeeg, sosVeeg, leidingVeeg,
-    identiteitsmap: require('../identiteitsmap').maakIdentiteitsmap(UPLOAD_DIR),
+    identiteitsmap, verificatieWiswerk: wiswerk.hervat,
     /* TOT WANNEER IS DIT LIDMAATSCHAP BETAALD? Elke maandtermijn draagt zijn
        eigen vervaldatum (het begin van de maand die hij dekt), dus de dekking
        loopt tot de laatste VOLDANE termijn plus een maand. Verlengen betekent

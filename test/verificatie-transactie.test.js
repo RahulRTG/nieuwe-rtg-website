@@ -40,3 +40,17 @@ test('een fout in het dossier draait het hele besluit terug; herstel kan daarna 
   assert.equal(rij(u.id).id_doc, null);
   assert.deepEqual(accounts.getMemberState(u.id), md);
 });
+
+test('een veranderd dossier kan niet met een eerder gezien bewijs worden afgewezen', async () => {
+  const u = await accounts.createUser({ email: 'kycversie@voorbeeld.test', password: 'geheim1234', realName: 'Proef Lid', tier: 'rtg' });
+  accounts.setVerification(u.id, 'pending', 'oude-scan.png');
+  const verwacht = accounts.getUserById(u.id);
+  accounts.setVerification(u.id, 'pending', 'nieuwe-scan.png');
+  const nieuw = rij(u.id);
+  assert.throws(() => accounts.wijzigVerificatie(u.id, { status: 'rejected', docFilename: null,
+    memberState: { verificatieWiswerk: { id: 'oud' } }, verwacht }), e => e.code === 'KYC_DOSSIER_GEWIJZIGD' && e.status === 409);
+  assert.deepEqual(rij(u.id), nieuw, 'het nieuwe bewijs en dossier blijven staan');
+  accounts.wijzigVerificatie(u.id, { status: 'verified', verwacht: accounts.getUserById(u.id) });
+  assert.equal(rij(u.id).verified, 'verified');
+  assert.equal(rij(u.id).id_doc, 'nieuwe-scan.png');
+});

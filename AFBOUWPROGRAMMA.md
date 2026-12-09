@@ -1,5 +1,40 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Netwerkselectie vóór de shortlist — 9 december 2026
+
+De samensteller beperkte ieder onderdeel tot de drie alfabetisch eerste
+opties. Een later goedkoper aanbod met dezelfde prijsgrondslag en een later
+bronbeschikbaar aanbod konden daardoor beide verdwijnen. Twee nieuwe
+tegenproeven tonen dat op de oude code. Twee aanvullende controles leggen
+ook vast wanneer kosten niet vergelijkbaar zijn.
+
+De bestaande netwerkprojectie kiest nu eerst bronbeschikbaar aanbod en daarna
+onbekende beschikbaarheid. Binnen elke groep tellen kosten alleen wanneer
+alle passende kandidaten een prijs zonder vanaf-/niveauaanduiding, dezelfde
+expliciete valuta en exact dezelfde eenheid hebben. Dan gaat de lagere prijs
+voor; anders blijft de stabiele titel/id-volgorde. Iedere bronregel wordt
+bekeken vóór de definitieve begrenzing. Twee kleine selecties per groep
+bewaren een correcte terugval als pas de laatste kandidaat onvergelijkbaar
+blijkt. Er ontstaat geen volledige aanbodcache of combinatorische zoeklus.
+
+De vier wereldprojecties, privacy, schorsing, gewijzigde prijs, herhaling,
+HTTP en 100.000 synthetische aanbieders slagen samen in 30 proeven. De echte
+modelvrije browserflow slaagt op 390 en 1440 pixels, inclusief opslaan en
+netwerkherstel; beide beelden zijn bekeken. Bronbeschikbaarheid blijft een
+bronmelding, onbekend blijft onbekend, `NOT_BOOKED` en `totalPrice: null`
+blijven staan. Hercontrole bij openen en bewaren blijft verplicht.
+
+Dit is een begrensd eerste deel van Rahul P4. Geen totaalbudget, reistijd,
+datumcapaciteit, persoonlijke voorkeuren of verlopen reserveringshold is
+hiermee bewezen. De bron bepaalt nog steeds de prijs; deze rangorde geeft
+geen betalingsrecht en beweert geen boekings- of leveringsuitkomst.
+
+De afzonderlijk onderzochte abonnementsketen slaagt daarnaast in 48 gerichte
+proeven en vijf echte PostgreSQL-proeven met synthetische provider. Het
+statische MACHINEDEKKING-gat blijft open: een geneste domeinmodule valt buiten
+de expliciete één-modulegrens van die meter. Geen meetnorm is verruimd en
+geen extra dekking geclaimd op grond van alleen die verklaring.
+
 ## Executiekaart omvat ook onbeproefde routes — 9 december 2026
 
 De bestaande compiler gebruikte de historische idempotentieproef als

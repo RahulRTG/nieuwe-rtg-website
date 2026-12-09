@@ -132,3 +132,62 @@ test('wijziging of intrekking tussen preview en uitvoeren maakt geen lege of ged
     assert.equal(h.experience.evidence('alice').evidence.length, 0);
   }
 });
+
+
+test('ook alfabetisch laat aanbod met een lagere vergelijkbare prijs bereikt alle vier werelden', () => {
+  const leveranciers = [['Alpha', 40], ['Bravo', 30], ['Charlie', 20], ['Zulu', 10]].map(([naam, prijs]) =>
+    supplier(naam, { artikelen: [{ id: 'p1', naam, publiekePrijs: prijs, varianten: [{ voorraad: 5 }] }],
+      commissie: naam === 'Alpha' ? 99 : 0 }));
+  for (const lijst of [leveranciers, leveranciers.slice().reverse()]) {
+    const h = fixture(lijst);
+    for (const world of ['living', 'travel', 'work', 'foundation']) {
+      const p = h.experience.network(request(world)).proposal, need = p.needs[0];
+      assert.deepEqual(need.options.map(o => o.title), ['Zulu', 'Charlie', 'Bravo']);
+      assert.equal(need.matches, 4); assert.equal(p.bookingStatus, 'NOT_BOOKED');
+      assert.equal(p.totalPrice, null); assert.ok(need.options.every(o => o.reservation === 'NOT_RESERVED'));
+      assert.equal(need.selection[0].priceOrder, 'ASCENDING');
+    }
+    assert.equal(h.saves(), 0);
+  }
+});
+
+test('bronbeschikbaarheid gaat vóór onbekend en vóór prijs zonder onbekend te promoveren', () => {
+  const onbekend = ['Alpha', 'Bravo', 'Charlie'].map(naam => supplier(naam,
+    { artikelen: [{ id: 'p1', naam, publiekePrijs: 1, varianten: [] }] }));
+  const h = fixture([...onbekend, supplier('Zulu',
+    { artikelen: [{ id: 'p1', naam: 'Zulu', publiekePrijs: 90, varianten: [{ voorraad: 1 }] }] })]);
+  const p = h.experience.network(request()).proposal;
+  assert.equal(p.needs[0].options[0].title, 'Zulu');
+  assert.equal(p.needs[0].options[0].availability, 'SOURCE_REPORTED');
+  assert.ok(p.needs[0].options.slice(1).every(o => o.availability === 'UNKNOWN'));
+  assert.equal(p.totalPrice, null);
+  const o = p.needs[0].options[0];
+  h.db.data.suppliers.at(-1).artikelen[0].varianten[0].voorraad = 0;
+  const r = h.experience.network({ key: 'alice', body: { world: 'work', mode: 'handoff', offerId: o.id, revision: o.revision } });
+  assert.equal(r.code, 'NETWORK_CHANGED');
+});
+
+test('verschillende prijsgrondslagen, vanafprijzen en ontbrekende prijzen krijgen geen kostenrangorde', () => {
+  const prijs = { amount: 40, currency: 'EUR', unit: 'stuk', from: false, kind: null };
+  const offer = (title, price) => ({ id: title, title, type: 'product', locations: [], availability: 'SOURCE_REPORTED', price });
+  const intent = validate({ goal: 'Vergelijken', needs: ['product'] });
+  for (const afwijkend of [null, { ...prijs, amount: 1, currency: 'USD' }, { ...prijs, amount: 1, unit: 'nacht' },
+    { ...prijs, amount: 1, from: true }, { ...prijs, amount: 1, kind: 'niveau' }, { ...prijs, amount: 1, unit: '' }]) {
+    const p = compose(intent, { offers: [offer('Zulu', afwijkend), offer('Bravo', prijs), offer('Alpha', prijs), offer('Charlie', prijs)], missing: [] });
+    assert.deepEqual(p.needs[0].options.map(o => o.title), ['Alpha', 'Bravo', 'Charlie']);
+    assert.equal(p.needs[0].selection[0].priceOrder, 'NOT_COMPARABLE'); assert.equal(p.totalPrice, null);
+  }
+});
+
+test('een late onvergelijkbare prijs herstelt de begrensde alfabetische keuze onafhankelijk van bronvolgorde', () => {
+  const prijs = amount => ({ amount, currency: 'EUR', unit: 'stuk', from: false, kind: null });
+  const offers = [['Alpha', 40], ['Bravo', 30], ['Charlie', 20], ['Zulu', 10]].map(([title, amount]) =>
+    ({ id: title, title, type: 'product', locations: [], availability: 'SOURCE_REPORTED', price: prijs(amount) }));
+  offers.push({ ...offers.at(-1), id: 'Omega', title: 'Omega', price: { ...prijs(1), unit: 'nacht' } });
+  const intent = validate({ goal: 'Vergelijken', needs: ['product'] });
+  for (const lijst of [offers, offers.slice().reverse()]) {
+    const p = compose(intent, { offers: lijst, missing: [] });
+    assert.deepEqual(p.needs[0].options.map(o => o.title), ['Alpha', 'Bravo', 'Charlie']);
+    assert.equal(p.needs[0].matches, 5); assert.equal(p.needs[0].selection[0].priceOrder, 'NOT_COMPARABLE');
+  }
+});

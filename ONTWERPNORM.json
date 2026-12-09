@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 218,
-    "important": 7537
+    "schermenMetStijlblok": 217,
+    "important": 7480
   },
   "uitzonderingen": [],
   "bladen": {
@@ -24,8 +24,8 @@
       "hex": 6
     },
     "public/apps/comm-heritage.css": {
-      "bytes": 7517,
-      "important": 84,
+      "bytes": 6946,
+      "important": 73,
       "hex": 25
     },
     "public/apps/foundation/premium.css": {
@@ -124,7 +124,7 @@
       "hex": 0
     },
     "public/fonts/fonts.css": {
-      "bytes": 16026,
+      "bytes": 15871,
       "important": 0,
       "hex": 0
     },
@@ -139,8 +139,8 @@
       "hex": 32
     },
     "public/shared/command.css": {
-      "bytes": 39015,
-      "important": 41,
+      "bytes": 38932,
+      "important": 40,
       "hex": 20
     },
     "public/shared/connection-communication-final.css": {
@@ -334,7 +334,7 @@
       "hex": 75
     },
     "public/shared/rtg-edge-system.css": {
-      "bytes": 36157,
+      "bytes": 35602,
       "important": 115,
       "hex": 60
     },
@@ -344,8 +344,8 @@
       "hex": 18
     },
     "public/shared/rtg-editorial-v4.css": {
-      "bytes": 117228,
-      "important": 1076,
+      "bytes": 116772,
+      "important": 1061,
       "hex": 213
     },
     "public/shared/rtg-eten-uitgaan-2026.css": {
@@ -354,8 +354,8 @@
       "hex": 26
     },
     "public/shared/rtg-experience-2026.css": {
-      "bytes": 17794,
-      "important": 34,
+      "bytes": 17656,
+      "important": 30,
       "hex": 101
     },
     "public/shared/rtg-first-steps.css": {
@@ -444,7 +444,7 @@
       "hex": 3
     },
     "public/shared/rtg-intelligence-shell.css": {
-      "bytes": 7867,
+      "bytes": 7859,
       "important": 31,
       "hex": 0
     },
@@ -534,7 +534,7 @@
       "hex": 47
     },
     "public/shared/rtg-ui.css": {
-      "bytes": 54258,
+      "bytes": 54251,
       "important": 1,
       "hex": 13
     },
@@ -569,17 +569,17 @@
       "hex": 27
     },
     "public/shared/rtg-world-desktop.css": {
-      "bytes": 12752,
-      "important": 58,
+      "bytes": 12668,
+      "important": 56,
       "hex": 0
     },
     "public/shared/rtg-world-home.css": {
-      "bytes": 31677,
+      "bytes": 31661,
       "important": 68,
       "hex": 33
     },
     "public/shared/rtg-world-palette.css": {
-      "bytes": 25832,
+      "bytes": 24527,
       "important": 258,
       "hex": 81
     },
@@ -644,9 +644,9 @@
       "hex": 56
     },
     "public/shared/social-suite.css": {
-      "bytes": 47153,
-      "important": 327,
-      "hex": 118
+      "bytes": 46059,
+      "important": 313,
+      "hex": 115
     },
     "public/shared/toegang.css": {
       "bytes": 3519,
@@ -711,17 +711,17 @@
     "public/site/explore-theme.css": {
       "bytes": 20,
       "important": 0,
-      "hex": 1
+      "hex": 0
     },
     "public/site/explore.css": {
-      "bytes": 5821,
+      "bytes": 5154,
       "important": 0,
-      "hex": 43
+      "hex": 0
     },
     "public/site/passen/pass.css": {
-      "bytes": 2613,
+      "bytes": 2102,
       "important": 0,
-      "hex": 19
+      "hex": 6
     },
     "public/site/platform-company.css": {
       "bytes": 40694,
@@ -729,19 +729,19 @@
       "hex": 28
     },
     "public/site/platform-detail.css": {
-      "bytes": 1827,
+      "bytes": 1810,
       "important": 3,
       "hex": 0
     },
     "public/site/platform-shell.css": {
-      "bytes": 32094,
-      "important": 108,
-      "hex": 57
+      "bytes": 26154,
+      "important": 98,
+      "hex": 36
     },
     "public/site/start/experience-2.css": {
-      "bytes": 18405,
+      "bytes": 18383,
       "important": 1,
-      "hex": 130
+      "hex": 119
     },
     "public/site/start/experience-premium-responsive.css": {
       "bytes": 5235,
@@ -749,27 +749,27 @@
       "hex": 1
     },
     "public/site/start/experience-premium.css": {
-      "bytes": 9226,
+      "bytes": 9051,
       "important": 4,
-      "hex": 35
+      "hex": 29
     },
     "public/site/start/experience-responsive.css": {
-      "bytes": 8907,
+      "bytes": 8857,
       "important": 3,
-      "hex": 16
+      "hex": 10
     },
     "public/site/start/experience-tech.css": {
-      "bytes": 1792,
+      "bytes": 1718,
       "important": 0,
-      "hex": 8
+      "hex": 5
     },
     "public/site/start/experience.css": {
-      "bytes": 25887,
+      "bytes": 25879,
       "important": 8,
-      "hex": 180
+      "hex": 175
     },
     "public/site/start/start-base.css": {
-      "bytes": 6946,
+      "bytes": 6940,
       "important": 2,
       "hex": 14
     },
@@ -784,14 +784,14 @@
       "hex": 0
     },
     "public/site/storyline-stage.css": {
-      "bytes": 7666,
+      "bytes": 7662,
       "important": 0,
       "hex": 18
     },
     "public/site/storyline.css": {
-      "bytes": 7637,
+      "bytes": 7054,
       "important": 2,
-      "hex": 27
+      "hex": 19
     },
     "public/site/techniek/techniek.css": {
       "bytes": 540,
@@ -804,17 +804,17 @@
       "hex": 16
     },
     "public/site/werelden/world.css": {
-      "bytes": 9086,
+      "bytes": 8971,
       "important": 6,
-      "hex": 23
+      "hex": 14
     }
   },
   "blokken": {
     "public/apps/app.html": {
       "blokken": 2,
-      "bytes": 129137,
+      "bytes": 128925,
       "important": 5,
-      "hex": 200
+      "hex": 199
     },
     "public/apps/appcel.html": {
       "blokken": 1,
@@ -908,7 +908,7 @@
     },
     "public/apps/comm.html": {
       "blokken": 2,
-      "bytes": 13243,
+      "bytes": 12987,
       "important": 0,
       "hex": 9
     },
@@ -1604,13 +1604,13 @@
     },
     "public/apps/leverancier.html": {
       "blokken": 2,
-      "bytes": 101760,
+      "bytes": 101410,
       "important": 2,
       "hex": 155
     },
     "public/apps/life.html": {
       "blokken": 2,
-      "bytes": 4169,
+      "bytes": 3904,
       "important": 0,
       "hex": 1
     },
@@ -1904,7 +1904,7 @@
     },
     "public/apps/rtmail.html": {
       "blokken": 2,
-      "bytes": 9970,
+      "bytes": 9914,
       "important": 0,
       "hex": 11
     },
@@ -2111,12 +2111,6 @@
       "bytes": 5148,
       "important": 0,
       "hex": 3
-    },
-    "public/site/404.html": {
-      "blokken": 1,
-      "bytes": 897,
-      "important": 0,
-      "hex": 6
     }
   },
   "injectie": {

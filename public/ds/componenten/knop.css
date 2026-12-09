@@ -42,4 +42,8 @@
   .ds-knop[disabled], .ds-knop[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
   .ds-knop__pijl { inline-size: 16px; block-size: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
   [dir="rtl"] .ds-knop__pijl { transform: scaleX(-1); }
+  /* Een volle hoofdactie is op een telefoon voor beide handen bereikbaar. */
+  @media (max-width: 600px) {
+    .ds-knop--mobiel-breed { inline-size: 100%; }
+  }
 }

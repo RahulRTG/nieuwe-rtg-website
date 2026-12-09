@@ -21,6 +21,31 @@ layoutgebreken in die rondes. Dit is gericht bewijs, geen nieuwe volledige
 platformmeting of menselijke toegankelijkheidsacceptatie. De oudere cijfers
 hieronder blijven historische metingen op hun genoemde datum.
 
+**Volledige bronronde en gerichte reparatie, 9 december 2026:** de schone
+kandidaat `1f7a39df7` is over alle 330 bronnen gemeten: 990 sessiewaarnemingen,
+660 telefoonwaarnemingen, 330 tabletwaarnemingen en 990 themawaarnemingen.
+Het gezamenlijke oordeel wees drie hoofdacties voor linkshandigen af:
+Berichten, zijn oude berichtenadres en Magnaat. De overige gemeten structuur,
+contrasten, breedte en aanraakmaten hadden geen bevindingen, ook onder 44px.
+De drie hoofdacties gebruiken nu op telefoonformaat de volle inhoudsbreedte.
+De gesprekknop is naar de bestaande DS-knop verhuisd; de concurrerende oude
+knopstijlen zijn verwijderd. Alle standaardronden op deze drie routes zijn
+opnieuw zonder bevindingen gemeten. Daarnaast zijn beide handen op 320, 390
+en 834px bediend: achttien geslaagde combinaties, inclusief het openen van
+het echte gesprekvenster of de missie.
+
+De beeldcontrole vond ook een zoekhint die de gewone tekstmeter niet zag:
+1,07:1 op het lichte zoekveld. De vaste lichte erfeniskleur is verwijderd;
+de hint haalt in de gerichte nameting 7,98:1. De tekst over de foto boven dit
+veld blijft een afzonderlijk te beoordelen vlak. Van de 74.442 zichtbare
+tekstwaarnemingen in de volledige ronde kon de meter er 67.714 wegen; bij
+6.728 was de achtergrond niet berekenbaar. Ook 486 telefoonwaarnemingen
+zonder aangewezen hoofdactie vragen classificatie per route en toestand.
+Dat zijn geen bewezen bruikbare interacties. De schaduwassen vonden in hun
+afgeleide bereik geen contrastfouten, maar wegen nog niet mee in de poort.
+De gerichte reparatie vervangt geen nieuwe volledige ronde op de uiteindelijke
+kandidaat, volledige rol-/taakdekking of menselijke toegankelijkheidsacceptatie.
+
 Gemeten op **17 augustus 2026** over alle 259 schermen, ingelogd én uitgelogd,
 op telefoonformaat (390x844).
 

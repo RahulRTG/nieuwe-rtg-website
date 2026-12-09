@@ -54,9 +54,6 @@
   .zoekrij input{flex:1;min-width:0;background:var(--rtg-card);border:1px solid var(--rtg-line);
     border-radius:0;padding:.5rem .9rem;color:var(--rtg-txt);font:inherit;font-size:.85rem;outline:none;}
   .zoekrij input:focus{border-color:var(--rtg-goud);}
-  .nieuwknop{flex-shrink:0;width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--rtg-line);
-    background:var(--rtg-card);color:var(--rtg-txt);font-size:1.1rem;cursor:pointer;line-height:1;}
-  .nieuwknop:hover{border-color:var(--rtg-goud);}
 
   /* de laden van de inbox: mensen / zaken / onderweg / officieel / Rahul */
   .laden{display:flex;gap:.1rem;padding:0 1rem;overflow-x:auto;flex-shrink:0;
@@ -216,6 +213,9 @@
 .s-26tkt:not(#_#_#_){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:12rem}
 </style>
 <link href="/ds/tokens.css" rel="stylesheet">
+<link href="/ds/componenten/knop.css" rel="stylesheet">
+<link href="/ds/componenten/veld.css" rel="stylesheet">
+<link href="/ds/componenten/handelingen.css" rel="stylesheet">
 <link href="/ds/componenten/cookie.css" rel="stylesheet">
 <link href="/ds/componenten/samen.css" rel="stylesheet">
 <link href="/ds/componenten/handenvrij.css" rel="stylesheet">
@@ -245,9 +245,9 @@
       <p class="lijst-kicker">Berichten &middot; uw mensen</p>
       <h1>De mensen<br>dichtbij.</h1>
       <p class="lijst-intro">Berichten, bellen en videobellen vanuit het gesprek dat u al voert.</p>
-      <div class="zoekrij rtg-duimeind">
-        <input id="zoek" type="search" placeholder="Zoek in al je gesprekken" aria-label="Zoek in al je gesprekken">
-        <button class="nieuwknop" id="nieuwBtn" type="button" aria-label="Nieuw gesprek" data-hoofdactie><span aria-hidden="true">+</span><span>Nieuw gesprek</span></button>
+      <div class="zoekrij rtg-duimeind ds-handelingen--mobiel">
+        <input class="ds-invoer" id="zoek" type="search" placeholder="Zoek in al je gesprekken" aria-label="Zoek in al je gesprekken">
+        <button class="ds-knop ds-knop--op-beeld ds-knop--mobiel-breed" id="nieuwBtn" type="button" aria-label="Nieuw gesprek" data-hoofdactie><span aria-hidden="true">+</span><span class="ds-knop__label">Nieuw gesprek</span></button>
       </div>
     </div>
     <nav class="laden" id="laden" aria-label="Soorten gesprekken"></nav>

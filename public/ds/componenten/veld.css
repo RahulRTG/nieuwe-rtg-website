@@ -38,6 +38,8 @@
     font: inherit;
   }
   .ds-invoer:focus { border-color: var(--ds-accent); outline: none; }
+  /* De hint volgt dezelfde leesbare inkt als de invoer. */
+  .ds-invoer::placeholder { color: inherit; opacity: 1; }
   .ds-invoer--tekst { min-block-size: 6rem; padding-block: var(--ds-ruimte-3); border-radius: var(--ds-radius-inhoud); resize: vertical; }
   /* Een label met zijn invoer eronder; de groep legt ze in een raster. */
   .ds-veldlabel { display: grid; gap: var(--ds-ruimte-1); font-size: var(--ds-maat-meta); font-weight: 500; color: var(--ds-inkt-zacht); }

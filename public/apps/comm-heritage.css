@@ -78,7 +78,6 @@ body.rtg-social-messages .lijst-intro{
 
 body.rtg-social-messages .zoekrij{
   display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto;
   gap:.55rem;
   margin-top:1.3rem;
 }
@@ -94,22 +93,6 @@ body.rtg-social-messages .zoekrij input{
   backdrop-filter:blur(14px);
 }
 
-body.rtg-social-messages .zoekrij input::placeholder{color:rgba(244,236,223,.58)!important}
-
-body.rtg-social-messages .nieuwknop{
-  width:50px!important;
-  min-width:50px!important;
-  height:50px!important;
-  min-height:50px!important;
-  padding:0!important;
-  border:1px solid rgba(238,213,159,.5)!important;
-  border-radius:50%!important;
-  background:rgba(10,7,5,.57)!important;
-  color:var(--comm-gold)!important;
-  backdrop-filter:blur(14px);
-}
-
-body.rtg-social-messages .nieuwknop span:last-child{display:none!important}
 
 body.rtg-social-messages .laden{
   min-height:54px;

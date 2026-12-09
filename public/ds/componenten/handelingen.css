@@ -6,4 +6,10 @@
 @layer rtg.component {
   .ds-handelingen { display: flex; flex-wrap: wrap; gap: var(--ds-ruimte-2); margin-block-start: var(--ds-ruimte-2); }
   .ds-handelingen > .ds-invoer { flex: 1 1 12rem; min-inline-size: 0; }
+  .ds-handelingen--mobiel { grid-template-columns: minmax(0, 1fr) auto; }
+  @media (max-width: 600px) {
+    /* Een bestaande zoekrij met een losse hoofdactie krijgt twee volle rijen.
+       Zo blijven veld en actie voor beide handen bereikbaar. */
+    .ds-handelingen--mobiel { grid-template-columns: minmax(0, 1fr); }
+  }
 }

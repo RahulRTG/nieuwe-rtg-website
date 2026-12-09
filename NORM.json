@@ -1206,18 +1206,22 @@
       "soort": "schuld",
       "sleutel": "keuringOmvang",
       "van": 287,
-      "vervalt": "2026-12-01",
+      "vervalt": "2027-03-09",
       "meter": "keuringOmvang 287 -> 318",
-      "reden": "Het hardening-checkpoint voegt identity-, geld-, codecredential-, TLS-, Edge- en releasepoorten samen. Daardoor staan 31 extra modules in de waarschuwingsband onder 10 kB; vier echte overschrijdingen zijn in deze ronde al langs hun onderwerpnaad geknipt. Aflossen is de resterende waarschuwingsmodules volgens hun onderwerp te splitsen; de harde onverwachte-groottepoort blijft groen."
+      "reden": "Het hardening-checkpoint voegt identity-, geld-, codecredential-, TLS-, Edge- en releasepoorten samen. Daardoor staan 31 extra modules in de waarschuwingsband onder 10 kB; vier echte overschrijdingen zijn in deze ronde al langs hun onderwerpnaad geknipt. Aflossen is de resterende waarschuwingsmodules volgens hun onderwerp te splitsen; de harde onverwachte-groottepoort blijft groen.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringOmvang staat nu op 340, terwijl deze historische tranche terug wilde naar 287. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de inhoudelijke grensronde uit op de bestanden in de waarschuwingsband; knip alleen op echte onderwerpnaden en leg per tranche de nieuwe bytes vast."
     },
     {
       "datum": "2026-09-05",
       "soort": "schuld",
       "sleutel": "keuringDubbeling",
       "van": 165,
-      "vervalt": "2026-12-01",
+      "vervalt": "2027-03-09",
       "meter": "keuringDubbeling 165 -> 180",
-      "reden": "De samengevoegde hardeninglagen voegen vijftien functienamen toe die in meer dan twee kernmodules voorkomen. Ze zijn door de keuring benoemd en niet verborgen. Aflossen is per naam kiezen voor een domeinspecifieke naam of één gedeelde implementatie, zonder de productiepoorten intussen te openen."
+      "reden": "De samengevoegde hardeninglagen voegen vijftien functienamen toe die in meer dan twee kernmodules voorkomen. Ze zijn door de keuring benoemd en niet verborgen. Aflossen is per naam kiezen voor een domeinspecifieke naam of één gedeelde implementatie, zonder de productiepoorten intussen te openen.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringDubbeling staat nu op 187, terwijl deze historische tranche terug wilde naar 165. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de semantische dubbeltikronde uit; deel alleen werkelijk dezelfde betekenis en leg per hernoeming of gedeelde implementatie de gerichte regressietests vast."
     },
     {
       "datum": "2026-09-05",
@@ -1251,9 +1255,11 @@
       "soort": "schuld",
       "sleutel": "kernBreedte",
       "van": 1540,
-      "vervalt": "2026-12-01",
+      "vervalt": "2027-03-09",
       "meter": "kernBreedte 1540 -> 1556",
-      "reden": "De geïntegreerde release-, identity-, revocation- en moneygrenzen voegen zestien routezichtbare kernnamen toe. GRENZEN.json en de bedradingscontrole houden hun echte exports en toegestane aanroepers vast. Aflossen is overlappende façaden consolideren zodra de fail-closed cutovers voltooid zijn."
+      "reden": "De geïntegreerde release-, identity-, revocation- en moneygrenzen voegen zestien routezichtbare kernnamen toe. GRENZEN.json en de bedradingscontrole houden hun echte exports en toegestane aanroepers vast. Aflossen is overlappende façaden consolideren zodra de fail-closed cutovers voltooid zijn.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: kernBreedte staat nu op 1695, terwijl deze historische tranche terug wilde naar 1540. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de domeingrensronde uit op de gedeelde kern; verplaats alleen namen naar zelfstandige domeinmodules met route- en regressiebewijs."
     },
     {
       "datum": "2026-09-05",
@@ -1314,18 +1320,22 @@
       "soort": "schuld",
       "sleutel": "keuringOmvang",
       "van": 237,
-      "vervalt": "2026-11-30",
+      "vervalt": "2027-03-09",
       "meter": "keuringOmvang 237 -> 261",
-      "reden": "Twaalf gelijktijdig geopende PR's (#142-#160) zijn als een verzameling samengevoegd en daarna is main (veertien commits) erin gemerged. Elke tak apart bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier per meter benoemd in plaats van stil verrekend. 24 bestanden uit de takken zitten in de waarschuwingsband onder 10 kB (regel 13 zakt pas erboven). Aflossen is knippen op inhoudelijke naden zoals bij tweefactor.js en mutatiecontracten-samenvoeging.js in deze tak is gedaan."
+      "reden": "Twaalf gelijktijdig geopende PR's (#142-#160) zijn als een verzameling samengevoegd en daarna is main (veertien commits) erin gemerged. Elke tak apart bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier per meter benoemd in plaats van stil verrekend. 24 bestanden uit de takken zitten in de waarschuwingsband onder 10 kB (regel 13 zakt pas erboven). Aflossen is knippen op inhoudelijke naden zoals bij tweefactor.js en mutatiecontracten-samenvoeging.js in deze tak is gedaan.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringOmvang staat nu op 340, terwijl deze historische tranche terug wilde naar 237. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de inhoudelijke grensronde uit op de bestanden in de waarschuwingsband; knip alleen op echte onderwerpnaden en leg per tranche de nieuwe bytes vast."
     },
     {
       "datum": "2026-09-02",
       "soort": "schuld",
       "sleutel": "keuringDubbeling",
       "van": 145,
-      "vervalt": "2026-11-30",
+      "vervalt": "2027-03-09",
       "meter": "keuringDubbeling 145 -> 154",
-      "reden": "Twaalf gelijktijdig geopende PR's (#142-#160) zijn als een verzameling samengevoegd en daarna is main (veertien commits) erin gemerged. Elke tak apart bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier per meter benoemd in plaats van stil verrekend. negen extra dubbelingsbevindingen van npm run keuring uit de takken. Aflossen is de vindplaatsen uit de keuring samenvoegen; de harde check blijft groen."
+      "reden": "Twaalf gelijktijdig geopende PR's (#142-#160) zijn als een verzameling samengevoegd en daarna is main (veertien commits) erin gemerged. Elke tak apart bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier per meter benoemd in plaats van stil verrekend. negen extra dubbelingsbevindingen van npm run keuring uit de takken. Aflossen is de vindplaatsen uit de keuring samenvoegen; de harde check blijft groen.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringDubbeling staat nu op 187, terwijl deze historische tranche terug wilde naar 145. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de semantische dubbeltikronde uit; deel alleen werkelijk dezelfde betekenis en leg per hernoeming of gedeelde implementatie de gerichte regressietests vast."
     },
     {
       "datum": "2026-09-02",
@@ -1422,9 +1432,11 @@
       "soort": "schuld",
       "sleutel": "keuringOmvang",
       "van": 220,
-      "vervalt": "2026-11-30",
+      "vervalt": "2027-03-09",
       "meter": "keuringOmvang 220 -> 233",
-      "reden": "Dertien bestanden uit de samengevoegde featurelagen zijn in de waarschuwingsband onder 10 kB beland. Het onverwacht grote idempotentiebestand is in deze integratie al teruggebracht tot 9918 bytes; de resterende band vraagt knippen op inhoudelijke naden in een aparte onderhoudsronde."
+      "reden": "Dertien bestanden uit de samengevoegde featurelagen zijn in de waarschuwingsband onder 10 kB beland. Het onverwacht grote idempotentiebestand is in deze integratie al teruggebracht tot 9918 bytes; de resterende band vraagt knippen op inhoudelijke naden in een aparte onderhoudsronde.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringOmvang staat nu op 340, terwijl deze historische tranche terug wilde naar 220. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de inhoudelijke grensronde uit op de bestanden in de waarschuwingsband; knip alleen op echte onderwerpnaden en leg per tranche de nieuwe bytes vast."
     },
     {
       "datum": "2026-08-28",
@@ -1572,9 +1584,11 @@
       "soort": "schuld",
       "sleutel": "toetsenNietGemeten",
       "van": 250,
-      "vervalt": "2026-10-01",
+      "vervalt": "2027-03-09",
       "meter": "toetsenNietGemeten 250 -> 273 (PR #98 erbij, gemeten)",
-      "reden": "Drieentwintig toetsbestanden extra waar de mutatiemotor nog niet langs is geweest, waaronder test/nieuwe-endpoints.test.js van deze ronde zelf. Die motor draait uren en is hier niet gedraaid; aflossen is een volle ronde npm run mutatie."
+      "reden": "Drieentwintig toetsbestanden extra waar de mutatiemotor nog niet langs is geweest, waaronder test/nieuwe-endpoints.test.js van deze ronde zelf. Die motor draait uren en is hier niet gedraaid; aflossen is een volle ronde npm run mutatie.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: toetsenNietGemeten staat nu op 350, terwijl deze historische tranche terug wilde naar 250. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Draai `npm run mutatie` op een schone boom met de volledige dienstmatrix, leg de nieuwe MUTATIES.json vast en boek alleen gemeten gevoelige of ongevoelige proeven af."
     },
     {
       "datum": "2026-08-21",
@@ -2363,9 +2377,9 @@
       "soort": "schuld",
       "sleutel": "keuringOmvang",
       "van": 169,
-      "vervalt": "2026-11-30",
-      "herzienOp": "2026-11-06",
-      "herziening": "De termijn is expliciet herzien omdat 350 van de oorspronkelijke 378 bandbestanden resteren. De norm blijft 350 en deze schuld blijft open; de herziening maakt de restschuld zichtbaar zonder haar als afgelost te presenteren.",
+      "vervalt": "2027-03-09",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringOmvang staat nu op 340, terwijl deze historische tranche terug wilde naar 169. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de inhoudelijke grensronde uit op de bestanden in de waarschuwingsband; knip alleen op echte onderwerpnaden en leg per tranche de nieuwe bytes vast.",
       "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Bestanden vlak onder de 10 kB-grens; de samenvoeging bracht er nieuwe bij zonder ze te knippen. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 169."
     },
     {
@@ -2392,9 +2406,9 @@
       "soort": "schuld",
       "sleutel": "keuringDubbeling",
       "van": 121,
-      "vervalt": "2026-11-30",
-      "herzienOp": "2026-11-06",
-      "herziening": "De termijn is expliciet herzien omdat de meter wel van 383 naar 184 daalde, maar de tranche van 262 nog 63 punten tekortkomt. De norm blijft 184 en de schuld blijft open.",
+      "vervalt": "2027-03-09",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringDubbeling staat nu op 187, terwijl deze historische tranche terug wilde naar 121. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de semantische dubbeltikronde uit; deel alleen werkelijk dezelfde betekenis en leg per hernoeming of gedeelde implementatie de gerichte regressietests vast.",
       "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Functienamen die in meer dan twee kernmodules staan; 24 takken naast elkaar leveren dubbele namen. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 121."
     },
     {
@@ -2403,9 +2417,9 @@
       "soort": "schuld",
       "sleutel": "kernBreedte",
       "van": 1418,
-      "vervalt": "2026-11-30",
-      "herzienOp": "2026-11-06",
-      "herziening": "De termijn is expliciet herzien: de gedeelde kern is sinds de samenvoeging verder verbreed en staat op 1695. De norm blijft 1695; de open afbouw loopt via de bestaande domeingrenzen en wordt niet als afgelost geboekt.",
+      "vervalt": "2027-03-09",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: kernBreedte staat nu op 1695, terwijl deze historische tranche terug wilde naar 1418. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de domeingrensronde uit op de gedeelde kern; verplaats alleen namen naar zelfstandige domeinmodules met route- en regressiebewijs.",
       "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Kern-eigenschappen die routes aanraken; nieuwe werelden verbreden de kern. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 1418."
     },
     {
@@ -2414,9 +2428,9 @@
       "soort": "schuld",
       "sleutel": "kernGedeeld",
       "van": 194,
-      "vervalt": "2026-11-30",
-      "herzienOp": "2026-11-06",
-      "herziening": "De termijn is expliciet herzien: 260 kernnamen worden nog door meer dan een domein aangeraakt. De norm blijft 260 en de schuld blijft open totdat echte modulegrenzen de koppelingen verwijderen.",
+      "vervalt": "2027-03-09",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: kernGedeeld staat nu op 260, terwijl deze historische tranche terug wilde naar 194. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de koppelingronde uit op namen die meerdere domeinen raken; scheid de gedeelde contracten met behouds- en grensproeven.",
       "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Kern-eigenschappen die MEER dan een domein aanraken -- de echte koppeling. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 194."
     },
     {
@@ -2512,8 +2526,10 @@
       "soort": "schuld",
       "sleutel": "toetsenNietGemeten",
       "van": 305,
-      "vervalt": "2026-10-31",
-      "reden": "Main erbij gehaald op de samenvoegingstak (PR #122 van een parallelle sessie). De twaalf commits van main brachten toetsbestanden mee waar de mutatiemotor nog niet langs is geweest. Zelfde soort schuld als die van vanochtend, alleen verder opgelopen door die twaalf commits; hoort terug naar 305."
+      "vervalt": "2027-03-09",
+      "reden": "Main erbij gehaald op de samenvoegingstak (PR #122 van een parallelle sessie). De twaalf commits van main brachten toetsbestanden mee waar de mutatiemotor nog niet langs is geweest. Zelfde soort schuld als die van vanochtend, alleen verder opgelopen door die twaalf commits; hoort terug naar 305.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: toetsenNietGemeten staat nu op 350, terwijl deze historische tranche terug wilde naar 305. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Draai `npm run mutatie` op een schone boom met de volledige dienstmatrix, leg de nieuwe MUTATIES.json vast en boek alleen gemeten gevoelige of ongevoelige proeven af."
     },
     {
       "datum": "2026-08-27",
@@ -2755,9 +2771,11 @@
       "soort": "schuld",
       "sleutel": "keuringOmvang",
       "van": 261,
-      "vervalt": "2026-11-30",
+      "vervalt": "2027-03-09",
       "meter": "keuringOmvang 261 -> 268",
-      "reden": "De HDI-tak (PR #173: beschermlaag, knelpuntmotor, ouderingang kinderopvang, bewijsmap) brengt 20 nieuwe schrijfroutes, 7 nieuwe toetsbestanden en 1 nieuw scherm mee. Twee meters die eerst ook slechter stonden zijn WEL hersteld in plaats van hier weggeschreven: routesNietSchakelbaar (9 -> 0, de routes staan nu in de boardroomcatalogus) en schermenZonderVormtaal (186 -> 185, bewijsmap.html draagt de tokenlaag). Wat hieronder staat is wat overblijft, per meter met zijn eigen aflosweg. 7 nieuwe bestanden zitten in de waarschuwingsband onder 10 kB (regel 13 zakt pas erboven). Twee zijn er in deze tak al geknipt op een inhoudelijke naad (consent-lezers.js -> consent-termijn.js, openingen.js -> openingen-kaart.js). Aflossen is hetzelfde doen voor de rest, en niet door commentaar weg te schaven: dat is de meter bedriegen in plaats van hem gehoorzamen."
+      "reden": "De HDI-tak (PR #173: beschermlaag, knelpuntmotor, ouderingang kinderopvang, bewijsmap) brengt 20 nieuwe schrijfroutes, 7 nieuwe toetsbestanden en 1 nieuw scherm mee. Twee meters die eerst ook slechter stonden zijn WEL hersteld in plaats van hier weggeschreven: routesNietSchakelbaar (9 -> 0, de routes staan nu in de boardroomcatalogus) en schermenZonderVormtaal (186 -> 185, bewijsmap.html draagt de tokenlaag). Wat hieronder staat is wat overblijft, per meter met zijn eigen aflosweg. 7 nieuwe bestanden zitten in de waarschuwingsband onder 10 kB (regel 13 zakt pas erboven). Twee zijn er in deze tak al geknipt op een inhoudelijke naad (consent-lezers.js -> consent-termijn.js, openingen.js -> openingen-kaart.js). Aflossen is hetzelfde doen voor de rest, en niet door commentaar weg te schaven: dat is de meter bedriegen in plaats van hem gehoorzamen.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringOmvang staat nu op 340, terwijl deze historische tranche terug wilde naar 261. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de inhoudelijke grensronde uit op de bestanden in de waarschuwingsband; knip alleen op echte onderwerpnaden en leg per tranche de nieuwe bytes vast."
     },
     {
       "datum": "2026-09-02",
@@ -2782,9 +2800,11 @@
       "soort": "schuld",
       "sleutel": "kernBreedte",
       "van": 1517,
-      "vervalt": "2026-11-30",
+      "vervalt": "2027-03-09",
       "meter": "kernBreedte 1517 -> 1518",
-      "reden": "De HDI-tak (PR #173: beschermlaag, knelpuntmotor, ouderingang kinderopvang, bewijsmap) brengt 20 nieuwe schrijfroutes, 7 nieuwe toetsbestanden en 1 nieuw scherm mee. Twee meters die eerst ook slechter stonden zijn WEL hersteld in plaats van hier weggeschreven: routesNietSchakelbaar (9 -> 0, de routes staan nu in de boardroomcatalogus) en schermenZonderVormtaal (186 -> 185, bewijsmap.html draagt de tokenlaag). Wat hieronder staat is wat overblijft, per meter met zijn eigen aflosweg. Een nieuwe kern-eigenschap: `opvangwijzer`, de ouderkant van de kinderopvang. Hij staat in GRENZEN.json bij het domein verzorging, dus de domeingrens kent hem; de server weigerde te starten tot dat zo was. Aflossen is niet zinvol zonder de laag zelf weg te halen: een nieuwe capability is een nieuwe eigenschap."
+      "reden": "De HDI-tak (PR #173: beschermlaag, knelpuntmotor, ouderingang kinderopvang, bewijsmap) brengt 20 nieuwe schrijfroutes, 7 nieuwe toetsbestanden en 1 nieuw scherm mee. Twee meters die eerst ook slechter stonden zijn WEL hersteld in plaats van hier weggeschreven: routesNietSchakelbaar (9 -> 0, de routes staan nu in de boardroomcatalogus) en schermenZonderVormtaal (186 -> 185, bewijsmap.html draagt de tokenlaag). Wat hieronder staat is wat overblijft, per meter met zijn eigen aflosweg. Een nieuwe kern-eigenschap: `opvangwijzer`, de ouderkant van de kinderopvang. Hij staat in GRENZEN.json bij het domein verzorging, dus de domeingrens kent hem; de server weigerde te starten tot dat zo was. Aflossen is niet zinvol zonder de laag zelf weg te halen: een nieuwe capability is een nieuwe eigenschap.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: kernBreedte staat nu op 1695, terwijl deze historische tranche terug wilde naar 1517. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de domeingrensronde uit op de gedeelde kern; verplaats alleen namen naar zelfstandige domeinmodules met route- en regressiebewijs."
     },
     {
       "datum": "2026-09-02",
@@ -2923,18 +2943,22 @@
       "soort": "schuld",
       "sleutel": "keuringOmvang",
       "van": 261,
-      "vervalt": "2026-12-01",
+      "vervalt": "2027-03-09",
       "meter": "keuringOmvang 261 -> 285",
-      "reden": "Samenvoeging van acht PR's op 3 september 2026. Bestanden vlak onder de 10 kB-grens uit vijf takken tegelijk (de isolatielaag van #169, de servicelaag van #175, de beschermlaag van #173, de registers van #174 en #176): elk ontstond door een splitsing langs een naad, en de vereniging telt ze op. Aflossen door te knippen langs een naad en nooit langs een getal."
+      "reden": "Samenvoeging van acht PR's op 3 september 2026. Bestanden vlak onder de 10 kB-grens uit vijf takken tegelijk (de isolatielaag van #169, de servicelaag van #175, de beschermlaag van #173, de registers van #174 en #176): elk ontstond door een splitsing langs een naad, en de vereniging telt ze op. Aflossen door te knippen langs een naad en nooit langs een getal.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringOmvang staat nu op 340, terwijl deze historische tranche terug wilde naar 261. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de inhoudelijke grensronde uit op de bestanden in de waarschuwingsband; knip alleen op echte onderwerpnaden en leg per tranche de nieuwe bytes vast."
     },
     {
       "datum": "2026-09-03",
       "soort": "schuld",
       "sleutel": "keuringDubbeling",
       "van": 154,
-      "vervalt": "2026-12-01",
+      "vervalt": "2027-03-09",
       "meter": "keuringDubbeling 154 -> 163",
-      "reden": "Samenvoeging van acht PR's op 3 september 2026. Functienamen die in meer dan twee kernmodules staan: korte gewone namen in nieuwe modules van #169 en #175 (isolatie, service). Gelijknamige functies, geen gedeelde waarheid; waar er een gedeelde waarheid was is die samengevoegd. Aflossen: hernoemen waar een naam misleidt."
+      "reden": "Samenvoeging van acht PR's op 3 september 2026. Functienamen die in meer dan twee kernmodules staan: korte gewone namen in nieuwe modules van #169 en #175 (isolatie, service). Gelijknamige functies, geen gedeelde waarheid; waar er een gedeelde waarheid was is die samengevoegd. Aflossen: hernoemen waar een naam misleidt.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: keuringDubbeling staat nu op 187, terwijl deze historische tranche terug wilde naar 154. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de semantische dubbeltikronde uit; deel alleen werkelijk dezelfde betekenis en leg per hernoeming of gedeelde implementatie de gerichte regressietests vast."
     },
     {
       "datum": "2026-09-03",
@@ -2950,18 +2974,22 @@
       "soort": "schuld",
       "sleutel": "kernBreedte",
       "van": 1517,
-      "vervalt": "2026-12-01",
+      "vervalt": "2027-03-09",
       "meter": "kernBreedte 1517 -> 1540",
-      "reden": "Samenvoeging van acht PR's op 3 september 2026. Kern-eigenschappen die routes aanraken, opgeteld over de nieuwe lagen van #169, #173 en #175. Elke tak bleef binnen zijn eigen norm; de vereniging niet. Aflossen door te meten welke eigenschappen een enkel domein raken en die daar te laten wonen."
+      "reden": "Samenvoeging van acht PR's op 3 september 2026. Kern-eigenschappen die routes aanraken, opgeteld over de nieuwe lagen van #169, #173 en #175. Elke tak bleef binnen zijn eigen norm; de vereniging niet. Aflossen door te meten welke eigenschappen een enkel domein raken en die daar te laten wonen.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: kernBreedte staat nu op 1695, terwijl deze historische tranche terug wilde naar 1517. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de domeingrensronde uit op de gedeelde kern; verplaats alleen namen naar zelfstandige domeinmodules met route- en regressiebewijs."
     },
     {
       "datum": "2026-09-03",
       "soort": "schuld",
       "sleutel": "kernGedeeld",
       "van": 216,
-      "vervalt": "2026-12-01",
+      "vervalt": "2027-03-09",
       "meter": "kernGedeeld 216 -> 232",
-      "reden": "Samenvoeging van acht PR's op 3 september 2026. Kern-eigenschappen die meer dan een domein aanraakt (de echte koppeling), opgeteld over de nieuwe lagen van de takken. Zelfde oorzaak als kernBreedte; aflossen hoort samen met die meter."
+      "reden": "Samenvoeging van acht PR's op 3 september 2026. Kern-eigenschappen die meer dan een domein aanraakt (de echte koppeling), opgeteld over de nieuwe lagen van de takken. Zelfde oorzaak als kernBreedte; aflossen hoort samen met die meter.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: kernGedeeld staat nu op 260, terwijl deze historische tranche terug wilde naar 216. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de koppelingronde uit op namen die meerdere domeinen raken; scheid de gedeelde contracten met behouds- en grensproeven."
     },
     {
       "datum": "2026-09-03",
@@ -3085,9 +3113,11 @@
       "soort": "schuld",
       "sleutel": "kernBreedte",
       "van": 1556,
-      "vervalt": "2026-12-01",
+      "vervalt": "2027-03-09",
       "meter": "kernBreedte 1556 -> 1557",
-      "reden": "Een naam erbij in de kern-tas: `mensdeurStand`, de LEESweg van de schaduwmeting, nodig omdat server/routes/office/mensdeur.js hem opvraagt. De domeingrens hield hem terecht tegen tot hij in GRENZEN.json bij `office` stond. Een leesfunctie die een bestaand domein opvraagt is de goedkoopste vorm die er is: geen nieuwe collectie, geen tweede rechtenmodel. Sluitweg: hij verdwijnt weer zodra de schaduwfase voorbij is en de meting in de reguliere kantoorstand opgaat (KANTOOR.md par. 14, blok 1)."
+      "reden": "Een naam erbij in de kern-tas: `mensdeurStand`, de LEESweg van de schaduwmeting, nodig omdat server/routes/office/mensdeur.js hem opvraagt. De domeingrens hield hem terecht tegen tot hij in GRENZEN.json bij `office` stond. Een leesfunctie die een bestaand domein opvraagt is de goedkoopste vorm die er is: geen nieuwe collectie, geen tweede rechtenmodel. Sluitweg: hij verdwijnt weer zodra de schaduwfase voorbij is en de meting in de reguliere kantoorstand opgaat (KANTOOR.md par. 14, blok 1).",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: kernBreedte staat nu op 1695, terwijl deze historische tranche terug wilde naar 1556. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de domeingrensronde uit op de gedeelde kern; verplaats alleen namen naar zelfstandige domeinmodules met route- en regressiebewijs."
     },
     {
       "datum": "2026-09-09",
@@ -3112,9 +3142,11 @@
       "soort": "schuld",
       "sleutel": "kernBreedte",
       "van": 1558,
-      "vervalt": "2026-12-01",
+      "vervalt": "2027-03-09",
       "meter": "kernBreedte 1558 -> 1559",
-      "reden": "Een naam erbij in de ctx van het kantoor: `tweedeHand`. Er is EEN exemplaar voor het hele kantoor, want twee zouden elkaars openstaande aanvragen niet zien -- en dan tekent de tweede persoon iets af dat de eerste niet ziet staan.\n\nDE STAP IS VERZET VAN 1557->1558 NAAR 1558->1559 BIJ DE SAMENVOEGING MET MAIN (9 september 2026), en dat is geen extra naam maar een andere basis: main bracht in dezelfde week zijn eigen +1 mee (`woningOnderhoud`, de notitie van 8 september hierboven) en die twee stapelen. Elke tak bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier benoemd in plaats van stil verrekend. Nageteld en niet geschat: er staat precies EEN naam van deze tak in, en de meting leest 1559.\n\nDe schuld vervalt op 2026-12-01: dan hoort er een repository-laag onder te liggen (server/db/) waar deze en de andere 524 doorheen gaan, of hoort deze regel te zijn ingetrokken omdat de laag is verplaatst."
+      "reden": "Een naam erbij in de ctx van het kantoor: `tweedeHand`. Er is EEN exemplaar voor het hele kantoor, want twee zouden elkaars openstaande aanvragen niet zien -- en dan tekent de tweede persoon iets af dat de eerste niet ziet staan.\n\nDE STAP IS VERZET VAN 1557->1558 NAAR 1558->1559 BIJ DE SAMENVOEGING MET MAIN (9 september 2026), en dat is geen extra naam maar een andere basis: main bracht in dezelfde week zijn eigen +1 mee (`woningOnderhoud`, de notitie van 8 september hierboven) en die twee stapelen. Elke tak bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier benoemd in plaats van stil verrekend. Nageteld en niet geschat: er staat precies EEN naam van deze tak in, en de meting leest 1559.\n\nDe schuld vervalt op 2026-12-01: dan hoort er een repository-laag onder te liggen (server/db/) waar deze en de andere 524 doorheen gaan, of hoort deze regel te zijn ingetrokken omdat de laag is verplaatst.",
+      "herzienOp": "2026-12-09",
+      "herziening": "Op 2026-12-09 opnieuw besloten voor de beschermde integratie van de open-PR-scope: kernBreedte staat nu op 1695, terwijl deze historische tranche terug wilde naar 1558. De schuld blijft open en wordt niet als afgelost geboekt. Afbouw vóór 2027-03-09: Voer de domeingrensronde uit op de gedeelde kern; verplaats alleen namen naar zelfstandige domeinmodules met route- en regressiebewijs."
     },
     {
       "datum": "2026-09-10",

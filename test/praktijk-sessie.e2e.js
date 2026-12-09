@@ -8,7 +8,8 @@ const crypto = require('node:crypto'), fs = require('node:fs'), os = require('no
 const { startServer, stopHard, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright();
 
-for (const scenario of ['ingetrokken rechten', 'andere sessie in dezelfde werkruimte', 'sessiewissel tijdens vernieuwen na opslaan']) {
+for (const scenario of ['ingetrokken rechten', 'andere sessie in dezelfde werkruimte', 'sessiewissel tijdens vernieuwen na opslaan',
+  'aansluiten tijdens aanmelden', 'aansluiten tijdens toegangscontrole']) {
   test('dagelijkse werktafel wist oude gegevens bij ' + scenario, { skip: geenBrowser(pw), timeout: 60000 }, async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-praktijk-sessie-'));
     let srv, browser, los;
@@ -43,7 +44,39 @@ for (const scenario of ['ingetrokken rechten', 'andere sessie in dezelfde werkru
       await paneel.getByText('Privé klant Ada', { exact: false }).waitFor();
       await paneel.locator('[data-pr-open="aanbod"] > summary').click();
       await paneel.getByLabel('Wat biedt u aan?').fill('Vertrouwelijk concept Ada');
-      if (scenario === 'ingetrokken rechten') {
+      if (scenario.startsWith('aansluiten')) {
+        await page.evaluate(() => { window.RTGWerk.wis(); window.RTGWerk.poort(); });
+        const aansluiten = page.locator('#inlog details').filter({ has: page.getByText('Aansluiten bij uw organisatie', { exact: true }) });
+        await aansluiten.locator('summary').click();
+        await aansluiten.getByLabel('Werkruimtecode van uw organisatie').fill(w.werkruimte);
+        await aansluiten.getByLabel('Uw naam').fill('Clara');
+        const controle = scenario.endsWith('toegangscontrole');
+        if (controle) {
+          const antwoord = page.waitForResponse(r => r.url().endsWith('/lid/aanmeld'));
+          await aansluiten.getByRole('button', { name: 'Toegang aanvragen', exact: true }).click();
+          const lid = await (await antwoord).json();
+          await api('/lid/besluit', { ...beheer, lidId: lid.lidId, akkoord: true });
+          await api('/lid/rollen', { ...beheer, lidId: lid.lidId, rollen: ['directie'] });
+        }
+        let ontvangen;
+        const klaar = new Promise(r => { ontvangen = r; }), hervat = new Promise(r => { los = r; });
+        const pad = controle ? '/praktijk/beeld' : '/lid/aanmeld';
+        await page.route('**/api/bedrijf' + pad, async route => {
+          const response = await route.fetch(); assert.equal(response.status(), 200);
+          ontvangen(); await hervat; await route.fulfill({ response });
+        });
+        await aansluiten.getByRole('button', { name: controle ? 'Controleer mijn toegang' : 'Toegang aanvragen', exact: true }).click();
+        await klaar;
+        await page.evaluate(s => { window.RTGWerk.bewaar(s); window.RTGWerk.poort(); }, b.sessie);
+        const terug = page.waitForResponse(r => r.url().endsWith(pad));
+        los(); await terug;
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await page.evaluate(() => window.RTGWerk.sessie().lidToken), b.sessie.lidToken,
+          'de oude toegangscontrole mag de nieuwe medewerker niet vervangen');
+        assert.equal(await aansluiten.getByLabel('Uw naam').inputValue(), '', 'oude aanvraaggegevens zijn gewist');
+        assert.equal(await aansluiten.locator('button').textContent(), 'Toegang aanvragen', 'geen oude toegangsknop');
+        assert.equal(await aansluiten.locator('[role=status]').textContent(), '', 'geen oude aanvraagmelding');
+      } else if (scenario === 'ingetrokken rechten') {
         await api('/lid/rollen', { ...beheer, lidId: a.id, rollen: ['projectleider'] });
         await page.evaluate(() => window.RTGPraktijk.laad());
         assert.doesNotMatch(await paneel.textContent(), /Privé klant Ada|Vertrouwelijke opdracht Ada/,

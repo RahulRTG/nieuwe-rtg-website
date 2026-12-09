@@ -1114,6 +1114,15 @@ WorkOS en FoundationOS sluiten later via hetzelfde contract aan, zonder dat er
 een generieke objecttabel ontstaat: elk domein beantwoordt alleen vragen over
 zijn eigen soort.
 
+**Leesresultaten (9 december 2026).** Het taakbeeld gebruikt het beleidsniveau
+dat de server vóór de aanroep vastlegde. Een geslaagde leesaanroep toont
+`GELEZEN` en telt niet mee voor `gedaan`; een onbekende betekenis blijft
+`ONBEVESTIGD`. Dat geldt ook zonder plan en bij een leeg modelantwoord. De
+werkelijke agenda-aanroep en de huidige browseringang zijn afzonderlijk
+getoetst. Een verwerkte mutatie bewijst hiermee nog geen externe acceptatie,
+boeking of levering; domeinverificatie en controle van vrije modeltekst blijven
+open werk in het uitvoeringsplan van Rahul.
+
 ### 14.5 De grenzen voor deze doorsnede
 
 - **Clientcontext verleent nooit bevoegdheid.** Van een verwijzing blijven soort

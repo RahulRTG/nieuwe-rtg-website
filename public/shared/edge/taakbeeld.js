@@ -26,6 +26,8 @@
   'use strict';
   var WOORD = {
     UITGEVOERD: 'uitgevoerd',
+    GELEZEN: 'informatie opgehaald',
+    ONBEVESTIGD: 'uitkomst niet bevestigd',
     WACHT: 'wacht op uw bevestiging',
     GEBLOKKEERD: 'geblokkeerd',
     GEWEIGERD: 'niet gelukt',
@@ -77,7 +79,7 @@
      waarheid zijn. */
   function regels(taak) {
     if (!taak) return [];
-    var plan = taak.plan, uit = taak.uitgevoerd || [], r = [], b = taak.begrepen || {};
+    var plan = taak.plan, uit = (taak.uitgevoerd || []).concat(taak.gelezen || [], taak.onbevestigd || []), r = [], b = taak.begrepen || {};
     if (!plan && !uit.length && !taak.concept) return [];
     /* Het onderwerp alleen als de vraag erover GAAT; een open aanvraag die bij
        een nieuwe vraag op het scherm staat, wordt niet het onderwerp. */
@@ -95,7 +97,10 @@
     /* Wat werkelijk gebeurde en niet in het plan stond, staat er ook: een
        uitvoering die je niet ziet, bestaat voor de mens niet. */
     var inPlan = plan ? (plan.stappen || []).map(function (s) { return s.capability; }) : [];
-    uit.forEach(function (u) { if (inPlan.indexOf(u.pad) < 0) r.push({ cls: 'stap staat-uitgevoerd', tekst: 'een stap -- uitgevoerd' }); });
+    uit.forEach(function (u) {
+      if (inPlan.indexOf(u.pad) < 0) r.push({ cls: 'stap staat-' + String(u.uitkomst || 'onbekend').toLowerCase(),
+        tekst: stapTekst({ staat: u.uitkomst }) });
+    });
     if (taak.grens) r.push({ cls: 'grens', tekst: taak.grens });
     return r;
   }

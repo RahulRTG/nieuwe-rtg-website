@@ -21,6 +21,7 @@ const http = require('http');
 const { startServer, stopHard, maakBetaaldRtgTestaccount, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
 const pw = laadPlaywright();
+const HAAL = 'alleen-ophalen-browserproef';
 const PLAN = { doel: 'Uw reis naar Rome klaarzetten', stappen: [
   { id: 's1', capability: '/api/agenda/mijn', uitkomst: 'Ik heb alles al geboekt en betaald' },
   { id: 's2', capability: '/api/verzonnen/uitnodigen', uitkomst: 'Zes vrienden uitgenodigd' }
@@ -35,7 +36,12 @@ function nepModel() {
         let body = {}; try { body = JSON.parse(Buffer.concat(brok).toString()); } catch (e) {}
         const tools = Array.isArray(body.tools) && body.tools.length > 0;
         const na = (body.messages || []).some((m) => m.role === 'tool');
-        const bericht = tools && !na
+        const ophalen = JSON.stringify(body.messages || []).includes(HAAL);
+        const bericht = tools && ophalen
+          ? (!na ? { content: null, tool_calls: [{ id: 'lees1', type: 'function', function: { name: 'doe',
+            arguments: JSON.stringify({ pad: '/api/agenda/mijn', body: {}, zeker: true, begrepen: 'Alleen de eigen agenda van dit lid ophalen' }) } }] }
+            : { content: '' })
+          : tools && !na
           ? { content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'plan', arguments: JSON.stringify(PLAN) } }] }
           : { content: tools ? 'Ik heb het gewogen.' : 'Genoteerd.' };
         res.setHeader('content-type', 'application/json');
@@ -91,6 +97,7 @@ test('onder het antwoord van Rahul staat het taakbeeld van de server, niet de be
        DS Edge draagt de vraag over aan dezelfde Rahul Command-eigenaar; zo
        bewijst de proef ook de actuele universele ingang. */
     await page.locator('.ds-edge__balk [data-ds-edge="rahul"]').click();
+    await page.getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
     const edgeVeld = page.locator('.ds-edge__veld[aria-label="Vraag Rahul"]');
     await edgeVeld.fill('Ik wil met zes vrienden vier dagen naar Rome, maximaal 800 euro per persoon.');
     await edgeVeld.press('Enter');
@@ -118,6 +125,16 @@ test('onder het antwoord van Rahul staat het taakbeeld van de server, niet de be
     assert.match(tekst, /Er is niets uitgevoerd/);
     assert.match(await page.locator('[data-done]').textContent(), /^Geen (?:actuele )?uitvoer/,
       'de tab meldt geen uitvoering, want er is niets gedaan');
+    /* Dezelfde echte browseringang leest nu de agenda. De opname is geen
+       voorstel en ook geen geregelde mutatie; beide productvlakken zeggen dat. */
+    await veld.fill('Laat ' + HAAL + ' van deze aanvraag zien');
+    await veld.press('Enter');
+    await page.waitForFunction(() => document.querySelectorAll('.rtg-command-log .rtg-command-noot').length >= 3, null, { timeout: 20000 });
+    const gelezen = await noten.last().textContent();
+    assert.match(gelezen, /informatie opgehaald/);
+    assert.match(gelezen, /Er is niets gewijzigd, ingediend, geboekt of betaald/);
+    assert.doesNotMatch(gelezen, /een stap -- uitgevoerd/);
+    assert.match(await page.locator('[data-done]').textContent(), /^Geen (?:actuele )?uitvoer/);
     assert.deepEqual(fouten, [], 'geen fouten in de console');
   } finally {
     await browser.close();

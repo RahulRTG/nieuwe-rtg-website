@@ -24,6 +24,7 @@ const { magDoen } = require('../rahul/twijfel');
 const { resolveer } = require('./resolver');
 const { woordenUit } = require('./resolver-woorden');
 const planStap = require('./lusstap-plan');
+const { beleidVoor } = require('./beleid');
 
 /* De herkomstpoort en zijn schaduwtelling staan in ./lusstap-herkomst.js: een
    beveiligingspoort met een eigen meting is iets anders dan het uitvoeren van
@@ -105,6 +106,9 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     }
 
     spoor && spoor.mark('CAPABILITY_SELECTED', 'PASS', { pad });
+    // Leg de betekenis vóór de aanroep vast uit het serverbeleid. Modelbody
+    // en antwoordinhoud mogen een leesroute nooit tot een mutatie promoveren.
+    const niveau = beleidVoor(pad, wereld).niveau;
     const uit = await stuurRoep(req, pad, (t.input || {}).body, { wereld });
     /* EXECUTED: DRIE UITKOMSTEN IN TWEE STANDEN (2xx = PASS, 428 = voorstel,
        al het andere = geweigerd). Hier stond `bevestigNodig ? NOT_RUN : PASS`,
@@ -118,7 +122,7 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
       { status: st === null ? undefined : st, voorstel: voorstel || undefined,
         geweigerd: (!gelukt && !voorstel) || undefined,
         statusOnbekend: st === null || undefined });
-    acties.push({ pad, status: uit.status,
+    acties.push({ pad, status: uit.status, niveau,
       goedkeuring: uit && uit.goedkeuring ? uit.goedkeuring : undefined });
     /* MELDEN VOOR HET ANTWOORD HET GESPREK IN GAAT. Zie de kop: erna is de
        eerste besmette beurt gratis. */
@@ -128,4 +132,3 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
 
   return { voerUit, schaduw: () => Object.assign({}, schaduw, { paden: schaduw.paden.slice() }) };
 };
-

@@ -19,6 +19,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { taakBeeld } = require('../server/kern/stuur/taakbeeld');
+const { NIVEAUS } = require('../server/kern/stuur/beleid');
 const { compileer } = require('../server/kern/stuur/plan');
 const plafond = require('../server/kern/stuur/plafond');
 const Tekenaar = require('../public/shared/edge/taakbeeld.js');
@@ -66,20 +67,22 @@ test('3. het plafond van de vraag blokkeert een voorstel dat de server bij doe z
   assert.equal(met[1].bevestiging, null, 'een geblokkeerde stap vraagt geen bevestiging');
 });
 
-test('4. een uitvoering telt alleen als stuurRoep hem echt gaf', () => {
+test('4. een leesaanroep, verwerkte mutatie en voorstel blijven afzonderlijk zichtbaar', () => {
   /* MUTATIE: tel een 428 als UITGEVOERD, of laat een goedkeuring weg. */
   const plan = planVan([{ capability: '/api/agenda/mijn' }, { capability: '/api/agenda/toevoegen' }]);
   const t = taakBeeld({ acties: [
     { pad: 'plan', status: 200, plan },
-    { pad: '/api/agenda/mijn', status: 200 },
+    { pad: '/api/agenda/mijn', status: 200, niveau: NIVEAUS.lezen },
+    { pad: '/api/member/voorstel/intrek', status: 200, niveau: NIVEAUS.klein },
     { pad: '/api/agenda/toevoegen', status: 428, goedkeuring: { token: 'x' } },
     { pad: '/api/bank/pas/betaal', status: 403 }
   ] });
-  assert.deepEqual(t.plan.stappen.map((s) => s.staat), ['UITGEVOERD', 'WACHT']);
-  assert.deepEqual(t.uitgevoerd.map((u) => u.pad), ['/api/agenda/mijn']);
+  assert.deepEqual(t.plan.stappen.map((s) => s.staat), ['GELEZEN', 'WACHT']);
+  assert.deepEqual(t.gelezen.map((u) => u.pad), ['/api/agenda/mijn']);
+  assert.deepEqual(t.uitgevoerd.map((u) => u.pad), ['/api/member/voorstel/intrek']);
   assert.deepEqual(t.wachtOpBevestiging, ['/api/agenda/toevoegen']);
   assert.deepEqual(t.geweigerd, ['/api/bank/pas/betaal']);
-  assert.match(t.grens, /Alleen wat als uitgevoerd is gemarkeerd, is gebeurd/);
+  assert.match(t.grens, /bevestigt nog geen boeking, betaling of levering/);
   /* Zonder status is er geen uitvoering: de valse nul andersom. */
   assert.deepEqual(taakBeeld({ acties: [{ pad: '/api/agenda/mijn', status: 0 }] }).uitgevoerd, []);
 });
@@ -129,14 +132,16 @@ test('6. de tekenaar zet alles als tekst en noemt de stand in woorden', () => {
   assert.equal(Tekenaar.teken({ plan: null, uitgevoerd: [] }, nepDocument()), null);
 });
 
-test('7. een lus zonder woorden zegt alleen "Gedaan." als er echt iets is gedaan', () => {
+test('7. een lus zonder woorden onderscheidt informatie van een verwerkte handeling', () => {
   /* Hier stond `tekst || 'Gedaan.'` in lus.js en lus-zwaar.js.
      MUTATIE: laat eindtekst() altijd 'Gedaan.' geven bij een lege tekst. */
   const { eindtekst } = require('../server/kern/stuur/taakbeeld');
   const plan = planVan([{ capability: '/api/agenda/mijn' }]);
   assert.equal(eindtekst('', [{ pad: 'plan', status: 200, plan }]), '', 'een gewogen plan is niets gedaan');
   assert.equal(eindtekst('', [{ pad: '/api/agenda/toevoegen', status: 428, goedkeuring: {} }]), '', 'een voorstel is niets gedaan');
-  assert.equal(eindtekst('', [{ pad: '/api/agenda/mijn', status: 200 }]), 'Gedaan.');
+  assert.equal(eindtekst('', [{ pad: '/api/agenda/mijn', status: 200, niveau: NIVEAUS.lezen }]), 'De informatie is opgehaald.');
+  assert.equal(eindtekst('', [{ pad: '/api/member/voorstel/intrek', status: 200, niveau: NIVEAUS.klein }]), 'De handeling is verwerkt.');
+  assert.equal(eindtekst('', [{ pad: '/api/agenda/mijn', status: 200 }]), 'De uitkomst is nog niet bevestigd.');
   assert.equal(eindtekst('Klaar met lezen.', []), 'Klaar met lezen.');
 });
 

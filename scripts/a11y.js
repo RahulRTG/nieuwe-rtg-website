@@ -1,5 +1,5 @@
 /* Toegankelijkheids-scan (npm run a11y):
-   serveert public/ statisch, opent ELK scherm onder public/apps in een echte
+   start de echte server, opent ELKE fysieke HTML-bron in een echte
    browser, injecteert de EIGEN keuring (scripts/a11ykeuring.js, verving axe-core)
    en faalt bij een ondubbelzinnige structurele overtreding (afbeelding zonder
    alt, veld zonder label, knop/link zonder naam, geen lang, lege titel).
@@ -14,7 +14,6 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const PUB = path.join(ROOT, 'public');
 const STRICT = process.env.A11Y_STRICT === '1';
 
 /* ALLE SCHERMEN, EN NIET MEER EEN LIJST MET DE HAND.
@@ -29,26 +28,20 @@ const STRICT = process.env.A11Y_STRICT === '1';
    staan, anders is 'schoon' een aanname" -- en dat is precies wat een handmatige
    lijst niet kan garanderen.
 
-   De inventaris komt nu uit scripts/schermen.js, dezelfde functie waarmee de
-   schermdekking wordt geteld. Die heeft er ook het principe bij staan: geen
-   uitzonderingslijst, want wie een scherm niet wil laten toetsen moet dat kunnen
-   uitleggen, en die uitleg hoort in TAKEN.md en niet in een filter hier.
-
-   WAT DE SCAN NOG STEEDS NIET ZIET: de ingelogde staat. Elk scherm wordt bij de
-   EERSTE render bekeken, uitgelogd, en alles wat achter de inlog opengaat blijft
-   ongemeten. Dat is de volgende stap en geen eigenschap van deze lijst. */
-const { alleSchermen } = require('./schermen');
+   De centrale fysieke inventaris omvat ook de landing in de repositoryroot,
+   Explore, passen en wereldpagina's. Alleen public/apps plus 404 meten liet
+   dertien bestaande documenten buiten de ronde. De scan en het gezamenlijke
+   oordeel lezen daarom hetzelfde volledige bronbereik. Een nieuwe HTML-bron
+   valt vanzelf in de meting; gegenereerde kopieën blijven verklaard uitgesloten.
+   Dynamische toestanden en menselijke taakacceptatie zijn afzonderlijk bewijs. */
+const bronbereik = require('./lib/schermbronnen').selectie('html-bronnen');
 const { ontleedDeel, verdeel } = require('./lib/delen');
 /* WIE IETS VINDT, MEET NOG EEN KEER -- zie scripts/a11y-hermeet.js. Kwam met
    main mee (7bb6a6e8) en was bij de samenvoeging van 24 augustus stil verdwenen:
    de module bleef staan, haar aanroepers niet. Twee volle scans op dezelfde code
    gaven toen twee verschillende uitkomsten. */
 const hermeet = require('./a11y-hermeet');
-/* alleSchermen() loopt public/apps af. Het 404-scherm staat in public/site en
-   viel daarmee buiten de keuring -- terwijl het juist een scherm is dat een
-   bezoeker onverwacht krijgt. Er is geen derde plek: dit zijn alle .html onder
-   public. */
-const ALLE_PAGINAS = alleSchermen().concat(['/site/404.html']);
+const ALLE_PAGINAS = bronbereik.documenten.map(d => d.route);
 
 /* OPGEDEELD METEN, EEN KEER OORDELEN (27 augustus 2026).
 
@@ -69,6 +62,10 @@ const deel = (() => {
   return d;
 })();
 const metingUit = (process.argv.find(a => a.startsWith('--meting=')) || '').slice(9);
+if (deel && !metingUit) {
+  console.error('[a11y] een deel vereist --meting; alleen de volledige ronde mag het gezamenlijke budget beoordelen.');
+  process.exit(2);
+}
 const PAGINAS = verdeel(ALLE_PAGINAS, deel);
 if (!PAGINAS.length) {
   console.error('[a11y] dit deel heeft geen schermen; dat is geen groene ronde maar een lege.');
@@ -941,6 +938,7 @@ async function startEchteServer() {
      dus als iemand ooit weer ruimte nodig heeft moet hij dat DAAR opschrijven,
      met een reden, en niet hier in de code wegwerken. */
   const meting = { schemaVersion: 2, browser: { name: 'chromium', version: browserVersie },
+    bronbereik: bronbereik.verantwoording,
     perRonde, totaal, raakTotaal, paginas: PAGINAS.length, routes,
     deel: deel ? deel.nr + '/' + deel.totaal : 'heel' };
 
@@ -972,111 +970,16 @@ async function startEchteServer() {
      iemand ooit weer ruimte nodig heeft moet hij dat DAAR opschrijven, met een
      reden, en niet hier in de code wegwerken. */
   const grens = JSON.parse(fs.readFileSync(path.join(ROOT, 'A11Y-INGELOGD.json'), 'utf8'));
-  const uitgelogd = perRonde.find(r => r.naam === 'uitgelogd') || { struct: 0, contr: 0 };
-  const ingelogd = perRonde.find(r => r.naam === 'ingelogd') || { struct: 0, contr: 0 };
-  const zaakronde = perRonde.find(r => r.naam === 'zaak') || { struct: 0, contr: 0 };
-  const fouten = [];
-  if (totaal > 0) fouten.push(`${totaal} structurele overtreding(en) -- die zijn in beide staten hard nul`);
-  if (uitgelogd.contr > grens.uitgelogd.contrast)
-    fouten.push(`${uitgelogd.contr} contrastfouten uitgelogd, de grens is ${grens.uitgelogd.contrast}`);
-  /* De zaakronde weegt APART en wordt niet bij de ingelogde opgeteld: als twee
-     staten in een getal worden opgeteld, kan een reparatie aan de ene kant een
-     verslechtering aan de andere maskeren. */
-  if (zaakronde.contr > ((grens.zaak || {}).contrast || 0))
-    fouten.push(`${zaakronde.contr} contrastfouten in de zaakronde, de grens is ${(grens.zaak || {}).contrast} -- er is er een BIJGEKOMEN`);
-  if (ingelogd.contr > grens.ingelogd.contrast)
-    fouten.push(`${ingelogd.contr} contrastfouten ingelogd, de grens is ${grens.ingelogd.contrast} -- er is er een BIJGEKOMEN`);
-  /* Het raakvlak leest zijn grens uit hetzelfde register, en zijn oordeel staat
-     in raakvlakkeuring.veltRaakvlak -- puur, dus test/raakvlak.test.js kan het
-     zonder browser laten zakken. */
-  const raakOordeel = raakvlak.veltRaakvlak(raakTotaal, (grens.raakvlak || {}).onder24);
-  if (raakOordeel.faalt) fouten.push(raakOordeel.melding.trim().replace(/^\[a11y\] MISLUKT: /, ''));
-  /* En de telefoonronde velt op dezelfde manier: het oordeel staat puur in
-     mobielkeuring.veltMobiel, zodat test/mobiel.test.js de poort kan laten
-     dichtgaan zonder een browser. Het aantal schermen ZONDER aangewezen
-     hoofdhandeling doet hier niet mee -- dat is werkvoorraad en geen gebrek
-     (GRAMMATICA.md). */
-  const mobielOordeel = mobiel.veltMobiel(
-    { breed: mobiu.breed.length, leeg: mobiu.leeg.length, balk: mobiu.balk.length, duim: mobiu.duim.length },
-    grens.telefoon || {});
-  if (mobielOordeel.faalt) fouten.push(mobielOordeel.melding.trim().replace(/^\[a11y\] MISLUKT op telefoonformaat:\s*/, 'op telefoonformaat: '));
-  /* De tabletband telt mee in het oordeel, anders is hij een rapport dat niemand
-     leest. Zelfde grens als de andere twee: nul. */
-  const tabGrens = (grens.tablet || {});
-  if (tabu.breed.length > (tabGrens.breed || 0)) {
-    fouten.push(`${tabu.breed.length} scherm(en) dat op 834 buiten beeld loopt, de grens is ${tabGrens.breed || 0}`);
-  }
-  if (tabu.klein.length > (tabGrens.klein || 0)) {
-    fouten.push(`${tabu.klein.length} scherm(en) met een raakvlak onder ${raakvlak.GRENS}x${raakvlak.GRENS} op tabletformaat, de grens is ${tabGrens.klein || 0}`);
-  }
-  /* DE ACCOLADE HIERBOVEN IS OP 22 AUGUSTUS 2026 TERUGGEZET, en wat zij tegenhield
-     is het hele oordeel. Bij de samenvoeging van 20 augustus (9c7411c8) raakte zij
-     zoek en schoof haar sluiting naar het einde van de functie. Alles hieronder --
-     de themaronde, `if (fouten.length) process.exit(1)` en de slotregel -- lag
-     daarmee BINNEN deze tabletcontrole, en die staat op nul. De poort telde dus
-     nog wel (137 contrastfouten uitgelogd, 124 ingelogd, 148 op royal) en velde
-     niets: exit 0, zonder slotregel. Dezelfde soort fout als de inlogrem die wel
-     telde en niet remde, en hij is precies zo onzichtbaar: de inspringing bleef
-     kloppen, dus het LAS goed.
-     Wat dit leert over de poort zelf: een keuring die slaagt hoort haar eigen
-     slotregel te schrijven, want de afwezigheid daarvan was het enige spoor.
-  */
-  /* DE THEMA'S STAAN OP NUL, EN DAT WAS EEN WEG VAN TWEE DAGEN.
-     Hier stond dat ze een BOVENGRENS hadden en geen nul, met de reden erbij: wat
-     er na de onzichtbare tekst overbleef leek EEN soort -- het goud en de andere
-     accenten als kleine tekst -- en dat is een merkbesluit dat de vormtaal raakt.
-     Op dag een hard afkeuren zou de poort rood zetten tot iemand dat besluit
-     nam, en dan wordt zo'n poort uitgezet.
-
-     Het bleek geen merkbesluit maar een token dat niet meethemaat, en daarna nog
-     een: --rtg-soft en --rtg-muted droegen een alfa, en een alfa zegt niets over
-     leesbaarheid. Alle drie de thema's staan nu op nul (20 augustus 2026).
-
-     De constructie blijft staan omdat hij de nul BEWAAKT en niet omdat er ruimte
-     in zit: het getal per thema mag alleen omlaag, en een thema zonder getal in
-     het register is een fout en geen vrijstelling. */
-  for (const t of perThema) {
-    const bg = (grens.themas || {})[t.thema];
-    if (bg === undefined) {
-      fouten.push(`thema ${t.thema} staat niet in A11Y-INGELOGD.json -- een ronde zonder grens keurt niets`);
-      continue;
-    }
-    if (t.contr > bg) fouten.push(`${t.contr} contrastfouten op thema ${t.thema}, de grens is ${bg} -- er is er een BIJGEKOMEN`);
-  }
+  const oordeel = require('./lib/a11yoordeel');
+  const samen = oordeel.telOp([meting]);
+  const uit = oordeel.veld(samen, grens);
+  const fouten = samen.routeIssues.concat(uit.fouten);
   if (fouten.length) {
     console.error('\n[a11y] MISLUKT:');
     for (const f of fouten) console.error('  · ' + f);
     process.exit(1);
   }
-  if (raakOordeel.melding) console.log(raakOordeel.melding);
-  if (mobielOordeel.melding) console.log(mobielOordeel.melding);
-  if (ingelogd.contr < grens.ingelogd.contrast)
-    console.log(`\n[a11y] De grens kan strakker: ingelogd ${ingelogd.contr} tegen ${grens.ingelogd.contrast} in A11Y-INGELOGD.json.`);
-  /* De tip "kan strakker" houdt rekening met de wiebel die in het register staat.
-     Zonder dat vuurt hij bij ELKE ronde, want de grens staat bewust een paar
-     boven de meting -- en een tip die altijd afgaat, leert mensen hem negeren. */
-  const marge = grens.themamarge || 0;
-  for (const t of perThema) {
-    const bg = (grens.themas || {})[t.thema];
-    if (bg !== undefined && t.contr + marge < bg)
-      console.log(`[a11y] De grens kan strakker: thema ${t.thema} ${t.contr} tegen ${bg} in A11Y-INGELOGD.json (wiebelmarge ${marge}).`);
-  }
-  /* De slotregel noemde het contrast uitgelogd altijd "nul", omdat het dat een
-     tijd lang was. Toen de meting op 19 augustus 2026 verlopen leerde lezen was
-     het dat niet meer, en stond er een getal boven deze regel dat hem tegensprak.
-     Een samenvatting die een ander getal noemt dan de meting eronder, is erger
-     dan geen samenvatting: hij is precies wat mensen overnemen. */
-  console.log(`[a11y] SCHADUW (meldt, velt niet): dagdeel ${blind.dagdeel}, ros ${blind.ros}, inzet ${blind.inzet}`
-    + (blind.gemist.length ? `, ${blind.gemist.length} niet gemeten` : '')
-    + ` -- zolang hier geen grens in A11Y-INGELOGD.json staat, telt deze ronde niet mee in het oordeel.`);
-  console.log(`\n[a11y] ${PAGINAS.length} schermen, uitgelogd EN ingelogd. Structuur nul in beide staten; ` +
-    `contrast uitgelogd ${uitgelogd.contr} (grens ${grens.uitgelogd.contrast}), ` +
-    `ingelogd ${ingelogd.contr} (grens ${grens.ingelogd.contrast}). ` +
-    `Raakvlak op telefoonformaat: ${raakTotaal} onder ${raakvlak.GRENS}x${raakvlak.GRENS}. ` +
-    `Telefoonronde over twee handen: ${mobiu.breed.length} te breed, ${mobiu.leeg.length} leeg, ` +
-    `${mobiu.balk.length} balk buiten beeld, ${mobiu.duim.length} buiten duimbereik; ` +
-    `${mobiu.geenHoofd.length} metingen zonder aangewezen hoofdhandeling (werkvoorraad, geen gebrek). ` +
-    `Tabletronde op 834: ${tabu.breed.length} te breed, ${tabu.klein.length} met een te klein raakvlak. ` +
-    `Thema's: ` + perThema.map(t => `${t.thema} ${t.contr} (grens ${(grens.themas || {})[t.thema]})`).join(', ') + '.');
+  for (const melding of uit.meldingen) console.log(melding);
+  console.log(uit.samenvatting);
 
 })().catch((e) => { console.error('[a11y] fout:', e); process.exit(1); });

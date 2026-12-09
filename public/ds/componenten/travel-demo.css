@@ -2,6 +2,7 @@
  .ds-reisproef-host { padding:clamp(2rem,5vw,5rem); background:var(--ds-public-bg); color:var(--ds-public-ink); }
  .ds-reisproef-host > header { max-inline-size:45rem; margin-inline:auto; margin-block-end:3rem; text-align:center; }
  .ds-reisproef-host > header h2 { font:400 clamp(2.5rem,4vw,4rem)/1.15 var(--ds-letter-display); }
+ .ds-reisproef-host > header .story-kicker { color:var(--ds-public-ink); }
  .ds-reisproef { background:var(--ds-public-card); color:var(--ds-public-ink); text-align:start; }
  .ds-reisproef__cover { display:grid; grid-template-columns:1fr 1fr; align-items:center; }
  .ds-reisproef__cover img { inline-size:100%; block-size:28rem; object-fit:cover; }
@@ -10,6 +11,7 @@
  .ds-reisproef p { font:400 1rem/1.8 var(--ds-letter-tekst); color:inherit; }
  .ds-reisproef :is(h4,label,summary) { color:inherit; }
  .ds-reisproef a { color:var(--ds-public-ink); text-decoration:underline; text-underline-offset:.2em; }
+ .ds-reisproef :where(.ds-reisproef__plan > a, [data-login], [data-call]) { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); }
  .ds-reisproef__body { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:3rem; padding:clamp(1.5rem,4vw,4rem); }
  .ds-reisproef__form { display:grid; align-content:start; gap:1.2rem; }
  .ds-reisproef label { display:grid; gap:.5rem; font:500 1rem/1.6 var(--ds-letter-tekst); }

@@ -8,6 +8,19 @@ De regel voor dit bestand is dezelfde als voor `BELOFTE.md`: **wat hier als
 "kan" staat, is gemeten. Wat niet gemeten is, staat als niet gemeten.** Een
 groene poort is geen bewijs dat iemand het kan.
 
+**Meetbereik bijgewerkt op 9 december 2026:** de automatische scan en het
+samengevoegde oordeel lezen nu de centrale fysieke HTML-inventaris: 330 bronnen,
+waarvan 316 appdocumenten en 14 publieke of ontwerpsysteemdocumenten. De oude
+selectie van apps plus 404 miste dertien documenten. Telefoon, tablet en de drie
+thema's wegen nu ook mee wanneer CI de delen samenvoegt; ontbrekende
+routewaarnemingen gelden als ontbrekend bewijs. Het budget geldt eenmaal over
+de hele ronde. De 14 publieke en ontwerpsysteemdocumenten zijn na herstel van
+kleine losse links en de tekstkleur boven donkere oefenomgevingen opnieuw in
+de echte browser gemeten: nul gevonden structuur-, contrast-, aanraak- of
+layoutgebreken in die rondes. Dit is gericht bewijs, geen nieuwe volledige
+platformmeting of menselijke toegankelijkheidsacceptatie. De oudere cijfers
+hieronder blijven historische metingen op hun genoemde datum.
+
 Gemeten op **17 augustus 2026** over alle 259 schermen, ingelogd én uitgelogd,
 op telefoonformaat (390x844).
 

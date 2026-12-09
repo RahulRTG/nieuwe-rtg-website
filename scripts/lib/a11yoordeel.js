@@ -96,6 +96,7 @@ function veld(meting, grens) {
      zonder browser laten zakken. */
   const raakOordeel = raakvlak.veltRaakvlak(raakTotaal, (grens.raakvlak || {}).onder24);
   if (raakOordeel.faalt) fouten.push(raakOordeel.melding.trim().replace(/^\[a11y\] MISLUKT: /, ''));
+  fouten.push(...require('./a11y-rondedekking').beoordeel(meting, grens));
 
   const meldingen = [];
   if (!raakOordeel.faalt && raakOordeel.melding) meldingen.push(raakOordeel.melding);
@@ -105,7 +106,7 @@ function veld(meting, grens) {
     meldingen.push(`\n[a11y] De grens kan strakker: zaak ${zaakronde.contr} tegen ${(grens.zaak || {}).contrast} in A11Y-INGELOGD.json.`);
 
   const samenvatting = `\n[a11y] ${meting.paginas} schermen in DRIE staten: uitgelogd, als lid, en als zaak. ` +
-    `Structuur nul in alle drie; contrast uitgelogd nul, lid ${ingelogd.contr} (grens ${grens.ingelogd.contrast}), ` +
+    `Structuur ${totaal}; contrast uitgelogd ${uitgelogd.contr}, lid ${ingelogd.contr} (grens ${grens.ingelogd.contrast}), ` +
     `zaak ${zaakronde.contr} (grens ${(grens.zaak || {}).contrast}). ` +
     `Raakvlak op telefoonformaat, lid en zaak: ${raakTotaal} onder ${raakvlak.GRENS}x${raakvlak.GRENS}.`;
 

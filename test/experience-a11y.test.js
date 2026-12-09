@@ -23,6 +23,16 @@ test('volledige nulmeting projecteert exacte schermwaarnemingen',()=>{
   assert.deepEqual(out.observations['/apps/a.html'],a11y.expected());
 });
 
+test('een volledige bronmeting projecteert alleen de gevraagde Experience-schermen',()=>{
+  const m=measurement();
+  for(const d of require('../scripts/lib/schermbronnen').selectie('html-bronnen').documenten.filter(d=>d.gebied!=='apps'))
+    m.routes[d.route]=routeResult();
+  m.paginas=Object.keys(m.routes).length;
+  const out=a11y.validate(m,['/apps/a.html','/apps/b.html']);
+  assert.equal(out.status,'PROVEN',out.blockers.join('\n'));
+  assert.deepEqual(Object.keys(out.observations).sort(),['/apps/a.html','/apps/b.html']);
+});
+
 for(const [name,change,reason] of [
   ['ontbrekende route',m=>{delete m.routes['/apps/b.html'];m.paginas--;},'A11Y_ROUTE_MISSING:/apps/b.html'],
   ['onbekende route',m=>{m.routes['/apps/x.html']=routeResult();m.paginas++;},'A11Y_ROUTE_UNKNOWN:/apps/x.html'],

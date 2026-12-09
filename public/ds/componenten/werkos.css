@@ -1,5 +1,9 @@
 /* WerkOS-presentatie binnen het centrale Design System. */
 @layer rtg.component {
+  /* Werkoverzichten krijgen alleen een extra kolom als hun inhoud past.
+     De oude kpis-klasse dwong ook op een telefoon twee smalle kolommen af. */
+  .ds-werkos-overzicht{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:var(--ds-ruimte-4);margin-block-end:var(--ds-ruimte-4);}
+  .ds-werkos-overzicht > .kaart{min-inline-size:0;overflow-wrap:anywhere;}
 /* Canonieke WerkOS-presentatie voor werktafel, Command Center en bordschil.
    Gedrag en presentatie blijven gescheiden; alle hosts laden dit blad statisch. */
 

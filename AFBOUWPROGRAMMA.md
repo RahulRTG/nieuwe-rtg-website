@@ -1,5 +1,27 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## WorkOS beschrijft zijn eigen context — 9 december 2026
+
+Het startscherm laadde de Experience-contextmodule voor een beschrijving van
+zijn eigen werkruimte. De omgekeerde afhankelijkheid is verwijderd:
+`bedrijf/context-beschrijving.js` bezit nu die beschrijving en rolrevisie.
+De zuivere contextidentiteit en het bestaande hashformaat wonen in `server/lib`.
+De oude Experience-ingangen verwijzen naar deze ene implementatie. Geen
+duplicaat, nieuwe autoriteit of verandering van serialisatie: undefined
+objectvelden blijven weggelaten, arraywaarden houden hun bestaande JSON-vorm.
+
+De laadproef zonder Experience was eerst rood en slaagt nu. Vaste context-ids
+en rechtenrevisies, privé-/zakelijke scheiding en read-only blijven behouden.
+48 gerichte proeven en 60 aanvullende duurzaamheids-/HTTP-/browserproeven
+slagen zonder skips, inclusief harde herstarts, commituitval en echte bediening
+van tien snelle acties. De PostgreSQL-ronden slagen 5/5 en 6/6, met ingetrokken
+sessies, twee processen, SIGKILL en geautoriseerde replay. Dit zijn gerichte
+kwalificaties, geen volledige productieacceptatie.
+
+De verse afhankelijkheidsmeting daalt van **1 onverklaarde rand naar 0** door
+het verwijderen van de import; er is geen uitzondering of verklaring
+toegevoegd. De 18 verlopen afbouwafspraken blijven open.
+
 ## KYC-bewaarbeleid en pushbezorging scheiden — 9 december 2026
 
 De nieuwe commit- en herstelgrenzen hadden bewaarveger en meldingen in de

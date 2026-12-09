@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3497 bestanden en 22843 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3497 bestanden en 22846 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3497 |
-| losse beweringen (`test(...)`) | 22843 |
+| losse beweringen (`test(...)`) | 22846 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 761 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3070 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-2987 bestanden, 21857 beweringen.
+2987 bestanden, 21860 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2892,7 +2892,7 @@ toets omvalt.
 | `werkcommand-broker.test.js` | 12 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcommand-catalogus.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcommand-context.test.js` | 7 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `werkcontext-beschrijving.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `werkcontext-beschrijving.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcontext-collectie.pg.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcontext-collectie.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `werkcontext-crash.pg.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

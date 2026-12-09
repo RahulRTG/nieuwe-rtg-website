@@ -20,7 +20,7 @@
    De snelle acties komen uit de RECHTEN en niet uit een lijst: een knop die je
    toch niet mag indrukken, hoort niet op je startscherm. */
 'use strict';
-const { werkruimteBeschrijving } = require('../kern/experience/contexts');
+const werkruimteBeschrijving = require('./context-beschrijving');
 const { beschikbareHandelingen } = require('./handeling-lijst');
 
 // welke actie hoort bij welk recht; de bron van de knoppenrij

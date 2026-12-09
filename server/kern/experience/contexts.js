@@ -2,17 +2,7 @@
    kiezen uit deze lijst, maar nooit zelf bindings of authority verzinnen. */
 'use strict';
 
-const { hash, kopie } = require('./canon');
-
-function contextBasis(crypto, key, world, type, label, bindings, authorityScope) {
-  const b = bindings || {};
-  const actor = 'actor_' + hash(crypto, String(key || '')).slice(0, 20);
-  return Object.freeze({
-    id: 'ctx_' + hash(crypto, { world, type, actor, bindings: b }).slice(0, 20),
-    world, type, label: String(label || world), bindings: kopie(b),
-    authorityScope: Object.freeze([...authorityScope])
-  });
-}
+const contextBasis = require('../../lib/context-identiteit');
 
 module.exports = function maakContexten({ kern, crypto }) {
   const werkScope = new (require('node:async_hooks').AsyncLocalStorage)();
@@ -82,18 +72,6 @@ module.exports = function maakContexten({ kern, crypto }) {
   return { voor, kies, metWerkruimte, huidigeWerkruimte: () => huidigeWerkScope()?.g || null };
 };
 
-/* Beschrijving NA de bestaande WerkOS-poort, geen nieuwe contextactivatie.
-   Tot de zakelijke brokerketen is aangesloten krijgt dit beschrijvende object
-   geen van de privé-actierechten en staat het niet in voor()/kies(). */
-module.exports.werkruimteBeschrijving = ({ crypto, key, workspace, member, roles, rights, readOnly }) => {
-  if (!key || !workspace || !workspace.code || !member || !member.id) return null;
-  const context = contextBasis(crypto, key, 'work', 'workspace', workspace.naam, {
-    workspace: { domain: 'work', type: 'workspace', id: String(workspace.code) },
-    membership: { domain: 'work', type: 'membership', id: String(member.id) }
-  }, []);
-  return { ...context, authorizationClaim: false, brokerEnabled: false,
-    authoritySource: 'workos.roles',
-    authorityRevision: 'a_' + hash(crypto, { context: context.id,
-      roles: [...new Set(roles || [])].sort(), rights: [...new Set(rights || [])].sort(),
-      readOnly: !!readOnly }).slice(0, 20) };
-};
+/* Compatibele ingang voor bestaande Experience-consumenten; de beschrijving
+   en rolrevisie blijven van de WorkOS-eigenaar. */
+module.exports.werkruimteBeschrijving = require('../../bedrijf/context-beschrijving');

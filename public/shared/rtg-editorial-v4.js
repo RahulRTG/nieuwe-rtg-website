@@ -181,6 +181,11 @@
     // onder hun inbox. Metadata blijft beschikbaar voor de bovenliggende UI.
     if (embedded) delete body.dataset.rtgEditorialV4;
     else body.dataset.rtgEditorialV4 = 'true';
+    // Een ingebedde taak houdt zijn eigen raster, maar de gedeelde wereldlaag
+    // moet wel het werkelijk geschilderde frame kleuren. Dit aparte merkteken
+    // activeert alleen de smalle oppervlakregels in het V4-blad en voorkomt dat
+    // de volledige zelfstandige paginalayout het taakwerkvlak overneemt.
+    if (embedded) body.dataset.rtgV4Surface = 'true'; else delete body.dataset.rtgV4Surface;
     body.dataset.rtgV4Kind = kind;
     body.dataset.rtgV4Viewport = win.innerWidth < 700 ? 'phone' : (win.innerWidth < 1180 ? 'tablet' : 'desktop');
     if (embedded) body.dataset.rtgV4Embedded = 'true'; else delete body.dataset.rtgV4Embedded;

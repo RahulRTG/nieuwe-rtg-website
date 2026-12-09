@@ -958,7 +958,7 @@ omlaag.
 
 ## `shared/rtg-editorial-v4.js`
 
-`public/shared/rtg-editorial-v4/` -- 2 delen, 275 regels in de delen
+`public/shared/rtg-editorial-v4/` -- 2 delen, 280 regels in de delen
 
 | deel | onderwerp |
 |---|---|

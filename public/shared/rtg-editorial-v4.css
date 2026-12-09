@@ -12,6 +12,34 @@ body[data-rtg-editorial-v4="true"]{
   font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;color-scheme:light;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
+
+/* Ingebedde taken houden hun eigen raster en bediening. Ze krijgen wel
+   dezelfde redactionele wereldgrond als een zelfstandige route; zonder deze
+   smalle laag zouden de oudere wereldtokens de iframe-grond donker schilderen
+   terwijl de V4-accenten uit beeld verdwijnen. */
+body[data-rtg-v4-surface="true"]{
+  --rtg-editorial-version:20261016;
+  --v4-paper:#f4efe7;--v4-paper-strong:#fffaf2;--v4-ink:#17130f;
+  --v4-muted:#6d655c;--v4-line:rgba(23,19,15,.17);--v4-accent:#67101f;
+  --v4-accent-strong:#9e1c40;--v4-metal:#b59063;--v4-dark:#0c0c0b;
+  background:#f4efe7!important;color:#17130f!important;color-scheme:light;
+}
+body[data-rtg-v4-surface="true"]:is([data-rtg-world="work"],[data-rtg-palette="work"]){--v4-accent:#173d37}
+body[data-rtg-v4-surface="true"]:is([data-rtg-world="travel"],[data-rtg-palette="travel"]){--v4-accent:#791a35}
+body[data-rtg-v4-surface="true"]:is([data-rtg-world="foundation"],[data-rtg-palette="foundation"]){--v4-accent:#285849}
+body[data-rtg-v4-surface="true"][data-rtg-skin="heritage"][data-rtg-layout="standard"]{
+  background:#f4efe7!important;color:#17130f!important;color-scheme:light!important;
+}
+body[data-rtg-v4-surface="true"][data-rtg-v4-kind="cover"],
+body[data-rtg-v4-surface="true"][data-rtg-v4-kind="canvas"]{
+  --v4-paper:#0c0c0b;--v4-paper-strong:#151310;--v4-ink:#fffaf2;
+  --v4-muted:#cec4b7;--v4-line:rgba(255,250,242,.18);
+  background:#0c0c0b!important;color:#fffaf2!important;color-scheme:dark;
+}
+body[data-rtg-v4-surface="true"][data-rtg-skin="heritage"][data-rtg-layout="standard"][data-rtg-v4-kind="cover"],
+body[data-rtg-v4-surface="true"][data-rtg-skin="heritage"][data-rtg-layout="standard"][data-rtg-v4-kind="canvas"]{
+  background:#0c0c0b!important;color:#fffaf2!important;color-scheme:dark!important;
+}
 html:has(body[data-rtg-editorial-v4="true"]){overflow-x:clip}
 body[data-rtg-editorial-v4="true"]:is([data-rtg-world="travel"],[data-rtg-palette="travel"]){--v4-accent:#791a35;--v4-photo:url('/images/editorial/travel-inspiration.webp')}
 body[data-rtg-editorial-v4="true"]:is([data-rtg-world="work"],[data-rtg-palette="work"]){--v4-accent:#173d37;--v4-photo:url('/images/editorial/company-technology.webp')}

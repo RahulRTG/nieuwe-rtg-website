@@ -42,8 +42,11 @@ async function palette(scope, world, card) {
   // wide fresh document can report desktop-ready one frame before that final
   // stylesheet/runtime pair has annotated the body. Sample the actual V4
   // surface only after both layers are present.
-  await scope.waitForFunction(() => document.body.dataset.rtgEditorialV4 === 'true' &&
-    !!getComputedStyle(document.body).getPropertyValue('--v4-paper').trim());
+  await scope.waitForFunction(() => {
+    const body = document.body;
+    const v4 = body.dataset.rtgEditorialV4 === 'true' || body.dataset.rtgV4Surface === 'true';
+    return v4 && !!getComputedStyle(body).getPropertyValue('--v4-paper').trim();
+  });
   // Reduced motion still has a 0.01ms transition; sample the final painted state.
   await scope.waitForFunction(world => document.body.dataset.rtgPalette === world,world,{timeout:3000});
   /* De V4-markering wordt door JavaScript gezet; het laatste stylesheet kan op

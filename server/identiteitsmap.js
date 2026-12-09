@@ -26,10 +26,12 @@
    Het koppelteken doet het scheidingswerk: account 5 matcht "5-", en "55-..."
    begint daar niet mee. Geen kans op andermans scan.
 
-   Bijkomend effect, en niet het kleinste: doordat een nieuwe upload de vorige
-   opruimt, staat er per account hooguit een bewijs en een selfie. Daarmee is
-   ook de onbegrensde groei van deze map weg -- er was geen plafond, geen
-   bewaartermijn en geen opruimtaak, en 5 MB per verzoek loopt hard op. */
+   De huidige uploadroute geeft ieder bestand daarnaast een UUID en bewaart
+   een exact wisplan in het accountdossier. Pas na de bevestigde commit worden
+   eerdere bytes gewist, met behoud van de huidige scan en selfie. Een volgende
+   geslaagde upload neemt ook restanten van mislukte pogingen mee. Zonder retry
+   kan zo'n restant nog blijven liggen; dat is geen bewezen weesopruiming.
+   houdAlleenBewijs/Selfie hieronder zijn alleen de oude tijdstempelhelpers. */
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');

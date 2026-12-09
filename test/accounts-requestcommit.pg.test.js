@@ -80,6 +80,12 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
       db.data.kycBesluit = { id, status: req.body.status }; context.noteerSave();
       res.json({ ok: true });
     });
+    // De echte uploadroutes, met alleen de sessie-invoer van deze HTTP-proef.
+    require('../server/routes/auth/verificatie')({ app, express: web, accounts,
+      UPLOAD_DIR: uploads, fs, path, crypto: require('node:crypto'),
+      auth(req, res, next) {
+        req.session = { account: accounts.getUserById(Number(req.body.id)) }; next();
+      } });
     const srv = await new Promise((ja, nee) => { const s = app.listen(0, '127.0.0.1', () => ja(s)); s.on('error', nee); });
     const basis = `http://127.0.0.1:${srv.address().port}`;
     const post = (p, body) => fetch(basis + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -220,6 +226,52 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
         assert.equal((await pgRij(id)).member_state, lokaal(id).member_state, 'wisbevestiging staat ook echt in PostgreSQL');
         for (const naam of Object.keys(bestanden)) assert.equal(fs.existsSync(path.join(uploads, naam)), false);
       });
+      for (const [soort, route] of [['scan', '/api/verify/upload'], ['selfie', '/api/verify/selfie']]) {
+        await t.test('vervangen van ' + soort + ': uitval na schrijfzin bewaart oud bewijs, retry ruimt exact op', async () => {
+          await accounts.startPostgres(); await grens.herstelNu();
+          const { id } = await (await post('/registreer', { email: soort + '-vervangen@proef.test' })).json();
+          const scan = id + '-200.png', selfie = id + '-selfie-200.png';
+          for (const naam of [scan, selfie]) fs.writeFileSync(path.join(uploads, naam), 'oorspronkelijk ' + naam);
+          assert.equal((await post('/verificatie', { id, status: 'pending', docFilename: scan,
+            memberState: { selfie, behouden: 'dossierinhoud' } })).status, 200);
+          const voor = await pgRij(id);
+          const bestanden = Object.fromEntries([scan, selfie].map(n => [n, fs.readFileSync(path.join(uploads, n))]));
+          let bewaardVoorCommit = false, nieuwBestand;
+          mirror.commitAccountWijzigingen = async (client, wijzigingen) => {
+            await echteCommit(client, wijzigingen);
+            const geschreven = (await client.query('SELECT * FROM users WHERE id = $1', [id])).rows[0];
+            nieuwBestand = soort === 'scan' ? geschreven.id_doc :
+              JSON.parse(require('../server/accounts/gebonden').lees('member_state', geschreven)).selfie;
+            assert.ok(fs.existsSync(path.join(uploads, nieuwBestand)), 'de nieuwe bytes bestaan vóór hun verwijzing commit');
+            bewaardVoorCommit = Object.entries(bestanden).every(([n, bytes]) =>
+              fs.existsSync(path.join(uploads, n)) && fs.readFileSync(path.join(uploads, n)).equals(bytes));
+            await client.query('SELECT pg_terminate_backend(pg_backend_pid())').catch(() => {});
+            throw Object.assign(new Error('backend weg na upload-schrijfzin'), { code: 'ECONNRESET' });
+          };
+          const invoer = { id, image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAAMCAoHf3ZQAAAAASUVORK5CYII=' };
+          try {
+            assert.equal((await post(route, invoer)).status, 503);
+            assert.equal(bewaardVoorCommit, true, 'geen oud bestand wissen vóór de echte PostgreSQL-commit');
+            for (const veld of ['verified', 'id_doc', 'member_state']) {
+              assert.equal((await pgRij(id))[veld], voor[veld]);
+              assert.equal(lokaal(id)[veld], voor[veld]);
+            }
+            for (const [n, bytes] of Object.entries(bestanden)) assert.deepEqual(fs.readFileSync(path.join(uploads, n)), bytes);
+          } finally { mirror.commitAccountWijzigingen = echteCommit; }
+          await accounts.startPostgres(); await grens.herstelNu();
+          assert.equal((await post(route, invoer)).status, 200);
+          const einde = Date.now() + 5000;
+          while (accounts.getMemberState(id).verificatieWiswerk && Date.now() < einde)
+            await new Promise(r => setTimeout(r, 20));
+          const md = accounts.getMemberState(id), user = accounts.getUserById(id);
+          assert.equal(md.verificatieWiswerk, undefined); assert.equal(md.behouden, 'dossierinhoud');
+          assert.notEqual(soort === 'scan' ? user.id_doc : md.selfie, nieuwBestand, 'retry schrijft een nieuw, zelfstandig bestand');
+          assert.deepEqual(fs.readdirSync(uploads).filter(n => n.startsWith(id + '-')).sort(), [user.id_doc, md.selfie].sort());
+          const ongewijzigd = soort === 'scan' ? selfie : scan;
+          assert.deepEqual(fs.readFileSync(path.join(uploads, ongewijzigd)), bestanden[ongewijzigd]);
+          assert.equal((await pgRij(id)).member_state, lokaal(id).member_state);
+        });
+      }
     } finally {
       mirror.commitAccountWijzigingen = echteCommit;
       process.env.NODE_ENV = oudNode;

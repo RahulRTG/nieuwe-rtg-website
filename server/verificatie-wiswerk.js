@@ -6,8 +6,9 @@ const crypto = require('crypto');
 const context = require('./db/verzoekcontext');
 
 module.exports = function maakWiswerk({ accounts, identiteitsmap }) {
-  function plan(id, md) {
-    md.verificatieWiswerk = { id: crypto.randomUUID(), bestanden: identiteitsmap.planWissen(id) };
+  function plan(id, md, behoud = []) {
+    md.verificatieWiswerk = { id: crypto.randomUUID(),
+      bestanden: identiteitsmap.planWissen(id).filter(b => !behoud.includes(b.naam)) };
     return md.verificatieWiswerk.id;
   }
   async function verwerk(id, verwacht) {

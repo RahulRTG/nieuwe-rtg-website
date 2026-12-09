@@ -56,3 +56,33 @@ test('zonder open commit blijven bestaande persoonlijke push en expliciete broad
   assert.deepEqual(o.verzonden.map(x => x.endpoint), ['persoon', 'tier']);
   assert.equal(o.live.length, 2);
 });
+for (const persoonlijk of [true, false]) test((persoonlijk ? 'account' : 'pas') + ': alleen vervallen pushabonnementen van deze ontvanger verdwijnen', async () => {
+  const verzameling = persoonlijk ? 'pushSubsUser' : 'pushSubs', ontvanger = persoonlijk ? '7' : 'business';
+  const subs = ['goed', '404', '410', '500'].map(endpoint => ({ endpoint }));
+  const ander = [{ endpoint: '404' }], data = { [verzameling]: { [ontvanger]: subs, ander } };
+  let saves = 0;
+  const ontvangen = [];
+  const m = require('../server/opzet/meldingen')({ db: { data }, save: () => saves++,
+    webpush: { sendNotification(sub, payload) {
+      ontvangen.push({ endpoint: sub.endpoint, payload: JSON.parse(payload) });
+      return sub.endpoint === 'goed' ? Promise.resolve() : Promise.reject({ statusCode: Number(sub.endpoint) });
+    } } });
+  const note = { id: 'melding-id', tag: 'persoonlijke-tag', title: 'Kop', body: 'Inhoud' };
+  if (persoonlijk) m.sendPushToUser(ontvanger, note); else m.sendPush(ontvanger, note);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(ontvangen.map(x => x.endpoint), ['goed', '404', '410', '500']);
+  assert.deepEqual(ontvangen[0].payload, { title: 'Kop', body: 'Inhoud', icon: '/icon.svg',
+    tag: persoonlijk ? note.tag : note.id });
+  assert.deepEqual(data[verzameling][ontvanger].map(s => s.endpoint), ['goed', '500']);
+  assert.strictEqual(data[verzameling].ander, ander, 'geen opruiming bij een andere ontvanger');
+  assert.equal(subs.length, 4, 'de originele lijst blijft intact tijdens de bezorging');
+  assert.equal(saves, 2);
+});
+test('uitgezette scope bewaart en bezorgt geen persoonlijke melding of pasbroadcast', () => {
+  const o = omgeving();
+  o.raw.meldingVoorkeur = { 'user-7': { chat: false }, rtg: { chat: false } };
+  o.meldingen.notify('user-7', { title: 'persoon', scope: 'chat' });
+  o.meldingen.notify.broadcast('rtg', { title: 'pas', scope: 'chat' });
+  assert.deepEqual(o.raw.notifications, {});
+  assert.deepEqual(o.verzonden, []); assert.deepEqual(o.live, []);
+});

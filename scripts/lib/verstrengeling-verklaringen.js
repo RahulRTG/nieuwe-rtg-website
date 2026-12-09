@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'motor:bewaarveger', naar: 'motor:verificatie-bewaartermijn', soort: 'DOMEINRELATIE',
+    reden: 'de uurveger laat de KYC-bewaarregel haar eigen accountbesluit en commit uitvoeren; die regel kent geen locaties, SOS, RTMail of operationele database. Planning, herstelvolgorde en totaaltelling blijven bij de veger; exact fysiek wissen bij verificatie-wiswerk.' },
   { van: 'domein:aanmeldingen', naar: 'domein:onboarding', soort: 'DOMEINRELATIE',
     reden: 'de automatische abonnementsovereenkomst gebruikt de bestaande versiegebonden onboarding-ondertekening als ontvangstbewijs; onboarding beslist niet over prijs, betaling, rechten of contractstand' },
   { van: 'domein:salon', naar: 'domein:media-invoer', soort: 'GEDEELDE_PRIMITIEF',

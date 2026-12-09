@@ -1,5 +1,35 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## KYC-bewaarbeleid en pushbezorging scheiden — 9 december 2026
+
+De nieuwe commit- en herstelgrenzen hadden bewaarveger en meldingen in de
+omvangwaarschuwing gebracht. De KYC-termijnregel staat nu zelfstandig in
+`verificatie-bewaartermijn.js`: accountbesluit, verwachte rij en bevestigde
+commit blijven samen; exact wissen blijft van `verificatie-wiswerk`. De
+uurveger bezit de volgorde, herstel vooraf en bescherming tegen overlap.
+De betaalde relatie en bestaande instelbare termijnen zijn ongewijzigd.
+
+Pushbezorging gebruikt een aparte adapter, zonder database of meldingenbeleid.
+De bestaande meldingenlaag blijft de opslagdeur en beslist over ontvangers,
+voorkeuren en expliciete broadcasts. Beide pushingangen delen dezelfde
+bezorging en verwijderen uitsluitend 404/410-endpoints van de ontvanger.
+Een 500 bewaart het abonnement; push blijft een best-effort projectie na commit.
+
+De behoudsronde voor de scheiding slaagt 38/38; de bredere ronde met echte
+herstarts, RTMail en meldingen 93/93. Na begrenzing van de opslagdeur slagen
+84/84 push-, isolatie-, audit- en afhankelijkheidsproeven. Deze groepen
+overlappen en zijn geen optelbare dekkingsclaim. De echte PostgreSQL-ronden
+slagen 11/11 en 3/3, inclusief commituitval, bytebehoud, passkeybesluiten en
+versleutelde push met herstart en retry. Geen skips. Een eerste opslagronde
+kon door de sandbox geen testserver openen; dezelfde bron slaagt buiten die
+beperking op loopback.
+
+De verse omvangmeter gaat van **342 naar 340**; te groot blijft 8, dubbeling
+190 en directe opslagdeuren 475. De al bestaande onverklaarde afhankelijkheid
+bedrijf -> experience blijft zichtbaar. Dit herstelt twee recente
+omvangregressies; geen van de **18 verlopen afspraken** wordt hiermee als
+afgelost geboekt. Geen norm of deadline verruimd en geen releasekwalificatie.
+
 ## Werk OS lezen zonder scheppen — 8 december 2026
 
 Broncommit `2260c077e` scheidt projectvoortgang, uitgavestand en releasehistorie

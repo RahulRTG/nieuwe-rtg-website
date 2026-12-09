@@ -14,6 +14,7 @@
    ========================================================================== */
 'use strict';
 const verraad = require('../lib/verraad');
+const wachtOpCommit = require('../mail-na-commit');
 
 module.exports = function maakMeldingen(deps) {
   const {
@@ -125,8 +126,11 @@ function meld(dest, note, bewaar, opties) {
   return n;
 }
 
-// push naar één specifiek account (voor persoonlijke meldingen, bijv. van de RTFoundation)
-function sendPushToUser(userId, note) {
+/* Net als mail en SSE wacht push op de bestaande request-/achtergrondcommit.
+   De meldingenbak blijft onderdeel van de mutatie; alleen het externe signaal
+   wacht. Deze projectie is best-effort: na uitval leest de app de opgeslagen
+   melding opnieuw. Dit is geen duurzame afleverbelofte of tweede outbox. */
+const sendPushToUser = wachtOpCommit(function (userId, note) {
   if (!webpush || userId == null) return;
   const subs = (db.data.pushSubsUser[userId] || []).slice();
   if (!subs.length) return;
@@ -139,9 +143,9 @@ function sendPushToUser(userId, note) {
       }
     });
   }
-}
+});
 
-function sendPush(tier, note) {
+const sendPush = wachtOpCommit(function (tier, note) {
   if (!webpush) return;
   const subs = db.data.pushSubs[tier] || [];
   const payload = JSON.stringify({ title: note.title, body: note.body, icon: '/icon.svg', tag: note.id });
@@ -154,7 +158,7 @@ function sendPush(tier, note) {
       }
     });
   }
-}
+});
 
 /* Beveiligingsmeldingen (inbraakdetectie) voor het technische bord. Een kritieke
    melding gaat meteen naar de eigenaar: web-push op zijn telefoon en een e-mail. */

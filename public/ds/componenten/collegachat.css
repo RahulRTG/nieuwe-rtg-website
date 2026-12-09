@@ -18,5 +18,10 @@
   .ds-collegachat-badge .cc-badge { position: absolute; inset-block-start: -.375rem; inset-inline-end: -.375rem; min-inline-size: 1.1rem; block-size: 1.1rem; color: var(--ds-accent-inkt); background: var(--ds-accent); border-radius: var(--ds-radius-cirkel); font-size: calc(var(--ds-maat-klein) * .68); font-style: normal; line-height: 1.1rem; text-align: center; }
   .ds-collegachat-badge .cc-badge-compact { inset-block-start: -.3125rem; inset-inline-end: -.3125rem; min-inline-size: 1rem; block-size: 1rem; line-height: 1rem; }
   .ds-collegachat-badge .cc-badge[hidden] { display: none; }
+  .ds-klets-uitleg { font-size: calc(var(--ds-maat-klein) * .94); color: var(--ds-inkt-zacht); line-height: 1.6; }
+  .ds-klets-toestemming { display: flex; gap: var(--ds-ruimte-2); align-items: flex-start; margin-block: var(--ds-ruimte-3); font-size: var(--ds-maat-klein); }
+  .ds-klets-toestemming-extra { color: var(--ds-inkt-zacht); font-size: var(--ds-maat-meta); }
+  .ds-klets-eerder { display: block; inline-size: 100%; padding-block: var(--ds-ruimte-2); padding-inline: 0; color: inherit; background: none; border: 0; font: inherit; text-align: start; cursor: pointer; }
+  .ds-klets-eerder-tekst { display: block; overflow: hidden; color: var(--ds-inkt-zacht); font-size: calc(var(--ds-maat-klein) * .94); text-overflow: ellipsis; white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .ds-collegachat, .ds-collegachat #ccKaart { scroll-behavior: auto; } }
 }

@@ -39,6 +39,25 @@
     --ds-p-nachtblauw: #14233A;
     --ds-p-nachtblauw-hover: #1D3250;
 
+    /* Embedded V4 surfaces retain their measured editorial palette while the
+       rules themselves live in the Design System component layer. */
+    --ds-editorial-paper: #f4efe7;
+    --ds-editorial-paper-strong: #fffaf2;
+    --ds-editorial-ink: #17130f;
+    --ds-editorial-muted: #6d655c;
+    --ds-editorial-line: rgba(23, 19, 15, .17);
+    --ds-editorial-accent: #67101f;
+    --ds-editorial-accent-strong: #9e1c40;
+    --ds-editorial-metal: #b59063;
+    --ds-editorial-dark: #0c0c0b;
+    --ds-editorial-dark-strong: #151310;
+    --ds-editorial-dark-ink: #fffaf2;
+    --ds-editorial-dark-muted: #cec4b7;
+    --ds-editorial-dark-line: rgba(255, 250, 242, .18);
+    --ds-editorial-accent-work: #173d37;
+    --ds-editorial-accent-travel: #791a35;
+    --ds-editorial-accent-foundation: #285849;
+
     /* Publieke wereldverhalen: eigenaarsbeeld van 14 november 2026.
        Alleen data-public-world leest deze paletten; de appwerelden en
        vaste logokleuren blijven ongewijzigd. */

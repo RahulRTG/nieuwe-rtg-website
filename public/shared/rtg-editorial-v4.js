@@ -185,8 +185,25 @@
     // moet wel het werkelijk geschilderde frame kleuren. Dit aparte merkteken
     // activeert alleen de smalle oppervlakregels in het V4-blad en voorkomt dat
     // de volledige zelfstandige paginalayout het taakwerkvlak overneemt.
-    if (embedded) body.dataset.rtgV4Surface = 'true'; else delete body.dataset.rtgV4Surface;
+    if (embedded) {
+      body.dataset.rtgV4Surface = 'true';
+      body.classList.add('ds-editorial-surface');
+    } else {
+      delete body.dataset.rtgV4Surface;
+      body.classList.remove('ds-editorial-surface');
+    }
     body.dataset.rtgV4Kind = kind;
+    if (embedded) {
+      body.style.setProperty('transition', 'none', 'important');
+      body.style.setProperty('background', 'var(--v4-paper)', 'important');
+      body.style.setProperty('color', 'var(--v4-ink)', 'important');
+      body.dataset.rtgV4InlineSurface = 'true';
+    } else if (body.dataset.rtgV4InlineSurface === 'true') {
+      body.style.removeProperty('transition');
+      body.style.removeProperty('background');
+      body.style.removeProperty('color');
+      delete body.dataset.rtgV4InlineSurface;
+    }
     body.dataset.rtgV4Viewport = win.innerWidth < 700 ? 'phone' : (win.innerWidth < 1180 ? 'tablet' : 'desktop');
     if (embedded) body.dataset.rtgV4Embedded = 'true'; else delete body.dataset.rtgV4Embedded;
     setSurface(doc, win, body);

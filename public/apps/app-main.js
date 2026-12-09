@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '6e6b14f4';
+var RTG_BOUW = 'c634fb5b';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -2494,19 +2494,19 @@ var RTG_BOUW = '6e6b14f4';
 
   function kletsTekenLeeg(d){
     $('#kletsBody').innerHTML =
-      '<p class="stil klets-uitleg">' + escT(d.uitleg || '') + '</p>' +
-      '<label class="klets-toestemming">' +
+      '<p class="stil ds-klets-uitleg">' + escT(d.uitleg || '') + '</p>' +
+      '<label class="ds-klets-toestemming">' +
         '<input class="h-mt20" type="checkbox" id="kletsSchakel"' + (kletsAan ? ' checked' : '') + '>' +
         '<span>Rahul mag met de Rahul van mijn vrienden kletsen over hoe mijn dag was.' +
-        '<br><span class="klets-toestemming-extra">Uit te zetten wanneer je wilt. Zolang het uit staat, gebeurt er niets.</span></span>' +
+        '<br><span class="ds-klets-toestemming-extra">Uit te zetten wanneer je wilt. Zolang het uit staat, gebeurt er niets.</span></span>' +
       '</label>' +
       '<button class="knop" id="kletsGo"' + (kletsAan ? '' : ' disabled') + '>Laat ze kletsen</button>' +
       (d.gesprekken && d.gesprekken.length
         ? '<div class="s-j1o3rf">' +
           d.gesprekken.slice(0, 8).map(g =>
-            '<button class="klets-eerder" data-klets="' + escT(g.id) + '">' +
+            '<button class="ds-klets-eerder" data-klets="' + escT(g.id) + '">' +
             '<b class="s-13g16je">' + escT(g.metCodenaam) + '</b>' +
-            '<span class="klets-eerder-tekst">' + escT(g.eerste) + '</span></button>'
+            '<span class="ds-klets-eerder-tekst">' + escT(g.eerste) + '</span></button>'
           ).join('') + '</div>'
         : '');
     const schakel = $('#kletsSchakel');

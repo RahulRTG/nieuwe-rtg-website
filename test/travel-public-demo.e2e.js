@@ -12,6 +12,8 @@ test('Travel demo uses the request controller and recovers a lost reply without 
    const page=await context.newPage(),mutations=[],errors=[];
    letOpFouten(page, errors);
    page.on('request',r=>{if(r.url().includes('/api/reisbureau/'))mutations.push(r.url());});
+   /* De reisdemo meet zijn serverloze startstatus na load; zonder die wacht
+      verschijnt het formulier soms pas na de eerste interactie op de runner. */
    await page.goto(srv.base+'/site/werelden/travelos.html#proberen',{waitUntil:'load'});
    const demo=page.locator('#proberen .ds-reisproef'),status=demo.locator('[data-status]');
    await demo.locator('[data-try]').click();

@@ -123,6 +123,8 @@ test('Publieke detailpagina’s blijven leesbaar en bedienbaar op telefoon, tabl
             letOpFouten(page, errors, { eigenZeef: true });
             page.setDefaultTimeout(15000);
             try {
+              /* Deze detailpagina meet na load de gegenereerde inhoudsopgave en
+                 cover; zonder die load-wacht is de index soms nog niet aanwezig. */
               const response = await page.goto(srv.base + descriptor.route, { waitUntil: 'load' });
               assert.equal(response.status(), 200);
               await page.waitForSelector('.ds-verhaal-index');
@@ -140,6 +142,8 @@ test('Publieke detailpagina’s blijven leesbaar en bedienbaar op telefoon, tabl
             const page = await context.newPage(), errors = [];
             letOpFouten(page, errors, { eigenZeef: true });
             try {
+              /* Deze foutpagina leest direct na navigatie image.complete en naturalWidth van
+                 het fallbackbeeld; de load-wacht is daarom hier een gemeten uitzondering. */
               await page.goto(srv.base + '/site/404.html', { waitUntil: 'load' });
               await pageShape(page);
               const main = page.locator('main.ds-publiek-status');
@@ -159,6 +163,8 @@ test('Publieke detailpagina’s blijven leesbaar en bedienbaar op telefoon, tabl
         const context = await contextFor(browser, 390, false), page = await context.newPage();
         try {
           for (const descriptor of [...worlds, ...passes]) {
+            /* Ook zonder JavaScript meet deze publieke cover na load het echte
+               document en beeld; de load-wacht blijft daarom een bewuste keuze. */
             await page.goto(srv.base + descriptor.route, { waitUntil: 'load' });
             await pageShape(page);
             await coverWorks(page, descriptor);
@@ -170,6 +176,8 @@ test('Publieke detailpagina’s blijven leesbaar en bedienbaar op telefoon, tabl
               assert.match(await page.locator('#beschikbaarheid').innerText(), /Nog niet boekbaar\./);
             }
           }
+          /* De pasfoto wordt hier direct na load als echte link gemeten; eerder
+             lezen geeft een onvolledig fallbackbeeld op trage runners. */
           await page.goto(srv.base + '/site/passen/rtg-pass.html', { waitUntil: 'load' });
           const photo = page.locator('a.ds-pascover__beeld'), destination = new URL(await photo.getAttribute('href'), page.url()).href;
           await Promise.all([page.waitForURL(destination), photo.click()]);

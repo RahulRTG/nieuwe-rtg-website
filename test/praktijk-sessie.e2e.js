@@ -39,6 +39,8 @@ for (const scenario of ['ingetrokken rechten', 'andere sessie in dezelfde werkru
         localStorage.setItem('rtg_werk_sessie', JSON.stringify(s)); localStorage.setItem('rtg_lang', 'nl');
       }, a.sessie);
       const page = await context.newPage(), fouten = []; letOpFouten(page, fouten);
+      /* Deze werktafel meet na load de serverbevestigde praktijkkaart; de extra
+         wacht is bewust zolang de kaart anders soms nog niet in de DOM staat. */
       await page.goto(srv.base + '/apps/werk.html', { waitUntil: 'load' });
       const paneel = page.locator('#praktijk');
       await paneel.getByText('Privé klant Ada', { exact: false }).waitFor();

@@ -138,6 +138,8 @@ test('Publieke foto’s zijn herkenbare ingangen; kunst geeft uitleg en vegen bl
         const page = await context.newPage();
         try {
           for (const world of worlds) {
+            /* De JavaScript-loze cover meet de fotolink na load; dat voorkomt
+               dat een langzaam fallbackbeeld de actieproef vals laat zakken. */
             await page.goto(srv.base + '/site/werelden/' + world + 'os.html', { waitUntil: 'load' });
             const cover = page.locator('a.ds-reiscover__beeld.ds-fotoactie');
             await photoAction(cover);

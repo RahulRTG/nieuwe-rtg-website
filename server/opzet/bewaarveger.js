@@ -45,7 +45,7 @@ module.exports = function sluitBewaarvegerAan(deps) {
       return d.getTime();
     }
   });
-  try { bewaarveger.veeg(); } catch (e) { log.warn && log.warn('[bewaarveger] eerste ronde: ' + e.message); }
+  bewaarveger.veeg().catch(e => { log.warn && log.warn('[bewaarveger] eerste ronde: ' + e.message); });
   bewaarveger.start();
 
   return bewaarveger;

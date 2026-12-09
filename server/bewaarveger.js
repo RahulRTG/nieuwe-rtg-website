@@ -38,11 +38,11 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
      deze AVG-wisregel daar dus bij elke ronde. accounts/achtergrond.js geeft
      hem een eigen transactie; buiten productie voert hij direct uit. */
   const alsAccount = accountWerk || accounts.achtergrondWerk || (fn => fn());
-  const account = (fn) => {
+  const account = async (fn) => {
     try {
-      const uit = alsAccount(fn);
-      if (uit && typeof uit.catch === 'function') uit.catch(e => meldAccountFout(e));
-    } catch (e) { meldAccountFout(e); }
+      await alsAccount(fn);
+      return true;
+    } catch (e) { meldAccountFout(e); return false; }
   };
   function meldAccountFout(e) {
     if (log && log.schrijf) {
@@ -51,19 +51,28 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
   }
   const klok = nu || (() => Date.now());
   const lidTot = lidmaatschapTot || (() => 0);
+  const wiswerk = require('./verificatie-wiswerk')({ accounts, identiteitsmap });
 
-  function wisDossier(u, md) {
-    try { identiteitsmap.wisAllesVan(u.id); } catch (e) { /* map al leeg: prima */ }
-    account(() => {
-      if (u.id_doc) accounts.setVerification(u.id, u.verified, null);
-      if (md && md.selfie) { delete md.selfie; accounts.saveMemberState(u.id, md); }
+  async function wisDossier(u, md) {
+    let taak;
+    const bevestigd = await account(() => {
+      delete md.selfie;
+      taak = wiswerk.plan(u.id, md);
+      accounts.wijzigVerificatie(u.id, { status: u.verified, docFilename: null,
+        memberState: md, verwacht: u });
     });
+    // De eigen accounttransactie moet eerst bevestigd zijn. Een leesfout,
+    // gewijzigd dossier of mislukte COMMIT laat de oorspronkelijke bytes staan.
+    return bevestigd ? wiswerk.verwerk(u.id, taak) : false;
   }
 
-  function veeg() {
-    if (verificatieWiswerk) Promise.resolve().then(verificatieWiswerk).catch(meldAccountFout);
+  async function ronde() {
     const t = klok();
     let posities = 0, dossiers = 0, klokGestart = 0, sosPosities = 0;
+    if (verificatieWiswerk) {
+      try { dossiers += Number(await verificatieWiswerk()) || 0; }
+      catch (e) { meldAccountFout(e); }
+    }
 
     // 1. locatiesporen ouder dan de termijn
     const live = db.data.live || {};
@@ -115,8 +124,8 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
       const md = accounts.getMemberState(u.id) || {};
       if (!md.geverifieerdOp) {
         md.geverifieerdOp = new Date(t).toISOString();
-        account(() => accounts.saveMemberState(u.id, md));
-        klokGestart++;
+        if (await account(() => accounts.wijzigVerificatie(u.id, { status: u.verified,
+          memberState: md, verwacht: u }))) klokGestart++;
         continue;
       }
       /* HET BEWIJS BLIJFT ZOLANG DE RELATIE LOOPT, EN GAAT DAARNA METEEN WEG.
@@ -140,16 +149,19 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
          afloop altijd een besluit met een naam eronder, en nooit de
          standaard. */
       const betaaldTot = lidTot(u.id) || 0;
-      const einde = betaaldTot || ((Date.parse(md.geverifieerdOp) || 0) + I.idDagen * DAG);
+      const goedgekeurdOp = Date.parse(md.geverifieerdOp);
+      if (!betaaldTot && !Number.isFinite(goedgekeurdOp)) {
+        meldAccountFout({ code: 'KYC_BEWAARDATUM_ONGELDIG' }); continue;
+      }
+      const einde = betaaldTot || (goedgekeurdOp + I.idDagen * DAG);
       const grens = md.bewaarVerzoek ? einde + I.idDagen * DAG : einde;
       if (t >= grens && (u.id_doc || md.selfie)) {
-        wisDossier(u, md);
-        dossiers++;
+        if (await wisDossier(u, md)) dossiers++;
       }
     }
     for (const u of accounts.listByVerification('rejected')) {
       const md = accounts.getMemberState(u.id) || {};
-      if (u.id_doc || md.selfie) { wisDossier(u, md); dossiers++; }
+      if ((u.id_doc || md.selfie) && await wisDossier(u, md)) dossiers++;
     }
 
     if (posities || dossiers || sosPosities) {
@@ -161,8 +173,14 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
     return Object.assign({ posities, dossiers, klokGestart, sosPosities }, leidingpost ? { leidingpost } : {});
   }
 
+  let lopend = null;
+  function veeg() {
+    if (!lopend) lopend = ronde().finally(() => { lopend = null; });
+    return lopend;
+  }
   function start() {
-    const t = setInterval(() => require('./kern/dienstidentiteit').alsDienst('bewaarveger', veeg), 3600000);
+    const t = setInterval(() => require('./kern/dienstidentiteit').alsDienst('bewaarveger',
+      () => veeg().catch(meldAccountFout)), 3600000);
     if (t.unref) t.unref();
     return t;
   }

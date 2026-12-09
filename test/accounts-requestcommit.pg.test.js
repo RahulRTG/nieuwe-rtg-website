@@ -272,6 +272,46 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
           assert.equal((await pgRij(id)).member_state, lokaal(id).member_state);
         });
       }
+      await t.test('bewaartermijn: echte achtergrondcommit faalt veilig en een latere ronde herstelt', async () => {
+        const { id } = await (await post('/registreer', { email: 'bewaartermijn@proef.test' })).json();
+        const scan = id + '-400.png', selfie = id + '-selfie-400.png';
+        for (const n of [scan, selfie]) fs.writeFileSync(path.join(uploads, n), 'bewaarbewijs ' + n);
+        assert.equal((await post('/verificatie', { id, status: 'verified', docFilename: scan,
+          memberState: { selfie, geverifieerdOp: '2020-01-01T00:00:00Z' } })).status, 200);
+        const voor = await pgRij(id), waarschuwingen = [];
+        const bestanden = Object.fromEntries([scan, selfie].map(n => [n, fs.readFileSync(path.join(uploads, n))]));
+        const veger = require('../server/bewaarveger').maakBewaarveger({ accounts,
+          identiteitsmap: require('../server/identiteitsmap').maakIdentiteitsmap(uploads),
+          verificatieWiswerk: wiswerk.hervat, db: { data: { live: {} } }, save() {},
+          nu: () => Date.parse('2026-12-09T00:00:00Z'),
+          log: { schrijf(niveau, wat, data) { waarschuwingen.push({ niveau, wat, data }); } } });
+        let geschreven = false;
+        mirror.commitAccountWijzigingen = async (client, wijzigingen) => {
+          await echteCommit(client, wijzigingen);
+          assert.equal((await client.query('SELECT id_doc FROM users WHERE id=$1', [id])).rows[0].id_doc, null);
+          for (const [n, b] of Object.entries(bestanden)) assert.deepEqual(fs.readFileSync(path.join(uploads, n)), b);
+          geschreven = true;
+          await client.query('SELECT pg_terminate_backend(pg_backend_pid())').catch(() => {});
+          throw Object.assign(new Error('backend weg na bewaarbesluit'), { code: 'ECONNRESET' });
+        };
+        try {
+          const eerste = veger.veeg(), tegelijk = veger.veeg();
+          assert.equal(eerste, tegelijk, 'dezelfde instantie draait geen twee overlappende wisronden');
+          assert.equal((await eerste).dossiers, 0); assert.equal(geschreven, true);
+          assert.ok(waarschuwingen.some(r => r.wat === 'bewaarveger-account'));
+          for (const veld of ['verified', 'id_doc', 'member_state']) {
+            assert.equal((await pgRij(id))[veld], voor[veld]); assert.equal(lokaal(id)[veld], voor[veld]);
+          }
+          for (const [n, b] of Object.entries(bestanden)) assert.deepEqual(fs.readFileSync(path.join(uploads, n)), b);
+        } finally { mirror.commitAccountWijzigingen = echteCommit; }
+        await accounts.startPostgres();
+        assert.equal((await veger.veeg()).dossiers, 1);
+        assert.equal((await pgRij(id)).verified, 'verified'); assert.equal((await pgRij(id)).id_doc, null);
+        assert.deepEqual(accounts.getMemberState(id), { geverifieerdOp: '2020-01-01T00:00:00Z' });
+        assert.equal((await pgRij(id)).member_state, lokaal(id).member_state);
+        for (const n of Object.keys(bestanden)) assert.equal(fs.existsSync(path.join(uploads, n)), false);
+        assert.equal((await veger.veeg()).dossiers, 0);
+      });
     } finally {
       mirror.commitAccountWijzigingen = echteCommit;
       process.env.NODE_ENV = oudNode;

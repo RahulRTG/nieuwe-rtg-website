@@ -14,21 +14,22 @@ module.exports = function maakWiswerk({ accounts, identiteitsmap }) {
   async function verwerk(id, verwacht) {
     return context.zonder(async () => {
       const md = accounts.getMemberState(id) || {}, taak = md.verificatieWiswerk;
-      if (!taak || (verwacht && taak.id !== verwacht)) return;
+      if (!taak || (verwacht && taak.id !== verwacht)) return false;
       try {
         const user = accounts.getUserById(id);
-        if (!user) return;
+        if (!user) return false;
         if (taak.bestanden.some(b => b.naam === user.id_doc || b.naam === md.selfie))
           throw new Error('Een te wissen bestand is opnieuw in gebruik.');
         identiteitsmap.wisGepland(id, taak.bestanden);
-        await accounts.achtergrondWerk(() => accounts.wijzigMemberState(id, huidig => {
-          if (huidig.verificatieWiswerk?.id !== taak.id) return { bewaar: false };
+        return await accounts.achtergrondWerk(() => accounts.wijzigMemberState(id, huidig => {
+          if (huidig.verificatieWiswerk?.id !== taak.id) return { bewaar: false, waarde: false };
           delete huidig.verificatieWiswerk;
-          return { bewaar: true };
+          return { bewaar: true, waarde: true };
         }));
       } catch (e) {
         // Geen succesclaim: de duurzame opdracht blijft staan voor herstel.
         console.error('[KYC-wiswerk] opdracht wacht op herstel:', String(e.code || e.message));
+        return false;
       }
     });
   }
@@ -36,7 +37,9 @@ module.exports = function maakWiswerk({ accounts, identiteitsmap }) {
     if (!context.haakNaCommit(() => verwerk(id, taakId))) await verwerk(id, taakId);
   }
   async function hervat() {
-    for (const id of accounts.verificatieWiswerk()) await verwerk(id);
+    let afgerond = 0;
+    for (const id of accounts.verificatieWiswerk()) if (await verwerk(id)) afgerond++;
+    return afgerond;
   }
   return { plan, naBesluit, hervat, verwerk };
 };

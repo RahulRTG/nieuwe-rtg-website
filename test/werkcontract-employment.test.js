@@ -1,6 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const { invoer, controleer } = require('../server/bedrijf/contract-persoon');
+const { invoer, controleer, metActueleBron } = require('../server/bedrijf/contract-persoon');
 const { beeld } = require('../server/bedrijf/contract-tekenen');
 function omgeving() {
   const l = { id: 'L', status: 'actief', rtgKey: 'key-1', rtgCodenaam: 'Code-1', rollen: [] };
@@ -9,6 +9,14 @@ function omgeving() {
   const kern = { employmentVind: id => id === e.id ? e : null };
   return { l, e, g, kern, dag: () => '2026-12-08' };
 }
+test('onleesbare actuele bron stopt vóór werkpoort en mutatie', async () => {
+  for (const db of [{}, { verversVerzoekCollectie() { throw Error('opslag uit'); } }]) {
+    let status, body;
+    const res = { status(n) { status = n; return this; }, json(b) { body = b; } };
+    await metActueleBron({ db }, () => assert.fail('geen handeling op oude bron'))({}, res);
+    assert.equal(status, 503); assert.match(body.error, /dienstverbandbron/);
+  }
+});
 test('een geplande arbeidsrelatie koppelt op geverifieerde identiteit en dezelfde entiteit', () => {
   const s = omgeving(), voor = structuredClone([s.g, s.e]);
   const body = { medewerkerId: 'L', employmentId: 'E' };

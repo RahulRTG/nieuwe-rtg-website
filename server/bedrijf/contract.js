@@ -35,7 +35,7 @@ module.exports = (sctx) => {
   const klok = (c) => KLOK.klok(c, dag());
   const beeld = require('./contractbeeld')(klok);
 
-  app.post('/api/bedrijf/contract/zet', (req, res) => {
+  app.post('/api/bedrijf/contract/zet', require('./contract-persoon').metActueleBron(sctx, (req, res) => {
     const g = werkPoort(req, res, 'recht'); if (!g) return;
     const titel = schoon(req.body.titel, 120);
     const wederpartij = schoon(req.body.wederpartij, 80);
@@ -96,7 +96,7 @@ module.exports = (sctx) => {
       let: opnieuwGoedkeuren
         ? 'De conceptvoorwaarden zijn gewijzigd. De eerdere goedkeuringen zijn vervallen; laat de nieuwe afspraak opnieuw beoordelen.'
         : null });
-  });
+  }));
 
   const tekenen = require('./contract-tekenen');
   tekenen.monteer(sctx, klok);

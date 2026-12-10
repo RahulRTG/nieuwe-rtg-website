@@ -9,7 +9,7 @@ function beeld(c) {
 }
 function monteer(sctx, klok) {
   const { app, werkPoort, eigenVeld, schoon, dag, nu, log, save } = sctx;
-  app.post('/api/bedrijf/contract/teken', (req, res) => {
+  app.post('/api/bedrijf/contract/teken', require('./contract-persoon').metActueleBron(sctx, (req, res) => {
     const g = werkPoort(req, res, 'recht'); if (!g) return;
     const c = eigenVeld(g.w.contracten || {}, String(req.body.contractId || ''));
     if (!c) return res.status(404).json({ error: 'Dat contract kennen we niet.' });
@@ -41,6 +41,6 @@ function monteer(sctx, klok) {
       let: s.mag ? null : !s.handtekeningenCompleet
         ? 'Nog niet actief: er ontbreekt een handtekening. Een contract dat maar door een partij is getekend, is een aanbod.'
         : 'Getekend, maar nog niet actief: een bedrijfsregel eist goedkeuring namens ' + s.ontbreekt.join(' en ') + '.' });
-  });
+  }));
 }
 module.exports = { beeld, monteer };

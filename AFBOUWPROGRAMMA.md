@@ -9718,3 +9718,12 @@ is versiegebonden; het personeelsvenster toont alleen beperkte aantallen en
 ververst bij openen. Elf gerichte, 34 HTTP-tests en de uitgebreide browserketen
 slagen, inclusief intrekking bij opnieuw openen. Zie §100 voor bewijsgrenzen;
 Concern-employment en duurzame procescoördinatie blijven open.
+
+### Vervolg RTG Next — dienstverbandbron bij contracthandeling
+
+De expliciete Concern-referentie is via de bestaande HTTP-routes op PostgreSQL
+beproefd. De proef vond en sloot een ontbrekende domeinkoppeling en een oude
+bronlezing op de tweede testworker. Geldige ondertekening blijft duurzaam;
+verkeerde identiteit, entiteit en beëindiging worden zonder bijwerkingen
+geweigerd, ook na herstart. Zie §101 van het uitvoeringsplan voor de exacte
+teststand en de nog open concurrentie-, productie- en proceskwalificatie.

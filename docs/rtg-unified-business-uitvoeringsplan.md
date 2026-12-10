@@ -2904,3 +2904,33 @@ Nog niet afgerond: de koppeling naar Concern-employment en sollicitatiebron,
 verifieerbare Sign-bewijzen, durable procescoördinatie en productie-/PostgreSQL-
 kwalificatie van deze nieuwe keten. Een geregistreerde actieve contractstatus
 is geen juridische geldigheidsverklaring. Geen productstatusverhoging of uitrol.
+
+## 101. Concern-dienstverband bij het arbeidscontract herlezen
+
+De optionele `employmentId` verwijst naar de bestaande Concern-bron. Het
+dienstverband moet bij de entiteit van de werkruimte én de geverifieerde
+identiteit van het gekoppelde lid horen. Een naam alleen, een mandaat, een
+vreemde entiteit of een beëindigd dienstverband volstaat niet. De referentie
+behoort tot de voorwaardenversie en wordt bij ondertekening opnieuw beoordeeld.
+
+De HTTP/PostgreSQL-proef vond twee fouten: `employmentVind` ontbrak in de
+expliciete domeingrens van WorkOS, en de lokale HTTP-tokenstroom kon op een
+tweede worker een verouderde Concern-projectie gebruiken. De grens benoemt nu
+uitsluitend deze bestaande leesfunctie. Contractwijziging en ondertekening
+verversen vóór de werkpoort de requestbasis via de bestaande opslagfunctie;
+onleesbare opslag geeft 503 voordat de handeling begint.
+
+`test/werkcontract-concern-http.pg.test.js` gebruikt een eigen lege database,
+twee volledige HTTP-servers en een derde proces na herstart. De proef legt een
+geldige versiegebonden verklaring vast, weigert een andere persoon of entiteit
+en een onbevoegd lid zonder mutatie, en weigert op worker B een eerder gelezen
+tekenkeuze nadat worker A het dienstverband heeft beëindigd. Ook de herstart
+weigert die keuze; rollen, contract en journaal blijven bij weigeringen gelijk.
+Vier PostgreSQL-testresultaten en elf gerichte regressietests slagen.
+
+Bewijsgrens: de HTTP-proef draait in teststand met echte accountauthenticatie
+en expliciete bestaande betaalpasfixture, plus de lokale WorkOS-tokens. Zij
+kwalificeert geen productie-identiteitscutover, betaling of gehele hiringketen.
+Een wijziging die pas tussen bronlezing en commit arriveert is hiermee nog niet
+bewezen afgevangen. Sollicitatiebron, Sign-kwalificatie, algemene duurzame
+procescoördinatie en de resterende productieproeven blijven open.

@@ -70,6 +70,7 @@ const TOETSEN = Object.freeze([
   'test/aanmelding-workers.pg.test.js',
   'test/aanmelding-crash.pg.test.js',
   'test/bedrijf-eigenaar-account.pg.test.js',
+  'test/werkcontract-concern-http.pg.test.js',
   'test/abonnementen-keten.pg.test.js'
 ]);
 

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-10T22:33:25.917Z",
-    "commit": "7f42f8b6d",
+    "op": "2026-12-10T22:39:24.789Z",
+    "commit": "17e0f4620",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -6051,11 +6051,10 @@
     },
     "experience-workos-observatie.test.js": {
       "soort": "puur",
-      "staat": "te langzaam",
-      "lekt": true,
-      "reden": "ook met --test-force-exit niet af binnen 360s; de toetsen zelf komen niet klaar, dus dit is traagheid en niet alleen een handle",
+      "staat": "gezakt",
       "module": "server/kern/experience/workos-runtime.js",
       "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
       "geprobeerd": 1
     },
     "extern-afrekenen.test.js": {

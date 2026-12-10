@@ -1,9 +1,42 @@
 {
-  "uitleg": "Elke route (METHODE + patroon) die tijdens de volledige testsuite ECHT is aangeraakt, uit het routejournaal van server/routelog.js en niet uit de tekst van de toetsen. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
+  "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-11-14T18:50:19.102Z",
-    "commit": "da9e2c014",
-    "routesToen": 5582
+    "op": "2026-12-10T13:18:57.857Z",
+    "commit": "4cd7c4b512ecc63f85a44a246220b81271825d62",
+    "broncommit": "7d43c094b1938585b593231a56d34c9e84d09e54",
+    "routesToen": 5587
+  },
+  "herkomst": {
+    "soort": "geimporteerde-waarnemingsunie",
+    "broncommitStatus": "opgegeven-niet-zelfstandig-gekoppeld",
+    "aantalBestanden": 4,
+    "bestanden": [
+      {
+        "pad": "routejournaal.log",
+        "bytes": 1554018,
+        "sha256": "045a8145d39a6ed6347fce72e08b5a702c836d2d00045404125e8dc6185974aa"
+      },
+      {
+        "pad": "routejournaal.log",
+        "bytes": 629806,
+        "sha256": "47ac68003dac54360f948954c7c087b156db0678e813eeab597cd7513fc7a034"
+      },
+      {
+        "pad": "routejournaal.log",
+        "bytes": 632992,
+        "sha256": "ba1af7544edf796b805eaf67ddd47b8de3ffb0bc29dce0cacefa1db4d46b5055"
+      },
+      {
+        "pad": "routejournaal.log",
+        "bytes": 970150,
+        "sha256": "f67e470f95278c45b17b263db87ea93ff56406bfa75673798c02c5b4665b8b3f"
+      }
+    ],
+    "suiteStatus": null
+  },
+  "kwalificatie": {
+    "status": "NIET_VASTGESTELD",
+    "reden": "Aanroepdekking vervangt geen complete actuele CI-ronde met alle vereiste journalen en geslaagde controles."
   },
   "aangeraakt": [
     "GET /",
@@ -168,6 +201,7 @@
     "POST /api/bedrijf/apparaat/uitgeven",
     "POST /api/bedrijf/apparaat/zet",
     "POST /api/bedrijf/apparaten",
+    "POST /api/bedrijf/bedrijfsprofiel",
     "POST /api/bedrijf/beeld",
     "POST /api/bedrijf/besluit/advies",
     "POST /api/bedrijf/besluit/evaluatie",
@@ -252,6 +286,7 @@
     "POST /api/bedrijf/regel/weg",
     "POST /api/bedrijf/regel/zet",
     "POST /api/bedrijf/regels",
+    "POST /api/bedrijf/regels/simulatie",
     "POST /api/bedrijf/release/maak",
     "POST /api/bedrijf/release/terug",
     "POST /api/bedrijf/releases",
@@ -618,6 +653,7 @@
     "POST /api/concern/vestiging/sluit",
     "POST /api/concern/vestiging/zaak",
     "POST /api/concern/vestiging/zaaklos",
+    "POST /api/concern/vestiging/zaakvoorstel",
     "POST /api/concern/vestigingen",
     "POST /api/connect/dossier",
     "POST /api/connect/horizon",
@@ -3077,6 +3113,7 @@
     "POST /api/ontmoeten/hier",
     "POST /api/ontmoeten/hier-date",
     "POST /api/ontmoeten/kies",
+    "POST /api/ontmoeten/noodtekst",
     "POST /api/ontmoeten/signaal",
     "POST /api/ontmoeten/sos",
     "POST /api/ontmoeten/state",
@@ -5128,6 +5165,7 @@
     "POST /api/supplier/werkmail/verzonden",
     "POST /api/supplier/werkvenster",
     "POST /api/supplier/werkvormen",
+    "POST /api/supplier/werkvormen/voorstel",
     "POST /api/supplier/wissel",
     "POST /api/supplier/wissel/opties",
     "POST /api/supplier/zaak/board",

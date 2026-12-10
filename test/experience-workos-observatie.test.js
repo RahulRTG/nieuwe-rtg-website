@@ -39,10 +39,15 @@ function stand({ fout = false, replay = false, kapot = false, weigering = false 
   const req = { session: { key: 'user-42' }, body: { previewId: p.id, idempotencyKey: 'sleutel-12345678' } };
   return { runtime, req, gezien, gemeten, bereikt, vrij };
 }
+// Een vroege return of fout moet de proef laten zakken. Alleen op de
+// commitcallback wachten hing onbeperkt wanneer die callback juist ontbrak.
+async function wachtOpCommit(s, lopend) {
+  await Promise.race([s.bereikt, lopend.then(() => assert.fail('antwoord vóór de opslagcommit'))]);
+}
 for (const soort of ['preview', 'execute'])
 test(soort + ': geen succesbewijs vóór de buitencommit, ook niet na de brokercallback', async () => {
   const s = stand(), lopend = s.runtime[soort](s.req);
-  await s.bereikt;
+  await wachtOpCommit(s, lopend);
   assert.deepEqual(s.gezien, []); assert.deepEqual(s.gemeten, []);
   s.vrij(); const uit = await lopend;
   assert.equal(uit.body.ok, true); assert.equal(s.gezien.length, 1); assert.equal(s.gemeten.length, 1);
@@ -54,7 +59,7 @@ test(soort + ': geen succesbewijs vóór de buitencommit, ook niet na de brokerc
 
 test('commitfout na brokercallback produceert alleen een foutmeting, geen succesbewijs', async () => {
   const s = stand({ fout: true }), lopend = s.runtime.execute(s.req);
-  await s.bereikt; s.vrij();
+  await wachtOpCommit(s, lopend); s.vrij();
   await assert.rejects(lopend, /commit niet gelukt/);
   assert.deepEqual(s.gezien, []); assert.equal(s.gemeten.length, 1);
   assert.equal(s.gemeten[0].outcome, 'FAILED'); assert.equal(s.gemeten[0].errorClass, 'WORK_COMMIT_EXCEPTION');
@@ -62,18 +67,18 @@ test('commitfout na brokercallback produceert alleen een foutmeting, geen succes
 
 test('replay telt als herhaling maar maakt geen tweede uitvoeringswaarneming', async () => {
   const s = stand({ replay: true }), lopend = s.runtime.execute(s.req);
-  await s.bereikt; s.vrij(); assert.equal((await lopend).body.replay, true);
+  await wachtOpCommit(s, lopend); s.vrij(); assert.equal((await lopend).body.replay, true);
   assert.deepEqual(s.gezien, []); assert.equal(s.gemeten.length, 1); assert.equal(s.gemeten[0].replay, true);
 });
 
 test('een actuele poortweigering krijgt geen succesmeting of uitvoeringsbewijs', async () => {
   const s = stand({ weigering: true }), lopend = s.runtime.execute(s.req);
-  await s.bereikt; s.vrij(); assert.equal((await lopend).status, 403);
+  await wachtOpCommit(s, lopend); s.vrij(); assert.equal((await lopend).status, 403);
   assert.deepEqual(s.gezien, []); assert.equal(s.gemeten[0].outcome, 'DENIED');
 });
 
 test('defecte schaduwtelemetrie verandert een geslaagde opslaguitkomst niet', async () => {
   const s = stand({ kapot: true }), lopend = s.runtime.execute(s.req);
-  await s.bereikt; s.vrij(); assert.equal((await lopend).body.ok, true);
+  await wachtOpCommit(s, lopend); s.vrij(); assert.equal((await lopend).body.ok, true);
   assert.deepEqual(s.gezien, []); assert.deepEqual(s.gemeten, []);
 });

@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-08T15:44:56.088Z",
-    "commit": "9bf02db3f",
+    "op": "2026-12-10T22:33:25.917Z",
+    "commit": "7f42f8b6d",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v26.14.0"
+    "node": "v24.18.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -1780,6 +1780,14 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "bank-modelvrij.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bank/advies.js",
+      "operator": "===->!==#0",
+      "gezakt": 3,
+      "geprobeerd": 4
+    },
     "bank.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -2114,6 +2122,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "bedrijfsprofiel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/werkvormen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "bedrijfuitgave-mix.test.js": {
       "soort": "server",
@@ -3180,6 +3196,10 @@
       "gezakt": 28,
       "scherp": "gezakt"
     },
+    "build-volgorde.test.js": {
+      "soort": "puur",
+      "staat": "geen module gevonden"
+    },
     "bundeldelen.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -4013,6 +4033,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "communication-call-intent.test.js": {
+      "soort": "puur",
+      "staat": "geen module gevonden"
+    },
+    "communication-thread-state.test.js": {
+      "soort": "puur",
+      "staat": "geen module gevonden"
+    },
     "communication-trust-scope.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -4555,6 +4583,14 @@
       "operator": "getal+1#0",
       "gezakt": 1,
       "geprobeerd": 8
+    },
+    "crypto-inventaris.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/crypto-inventaris.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "csp.e2e.js": {
       "soort": "puur",
@@ -5330,6 +5366,22 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "edge-action-binding.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/adaptief.js",
+      "operator": "===->!==#0",
+      "gezakt": 4,
+      "geprobeerd": 3
+    },
+    "edge-call-presentation.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/edge/communication.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 2
+    },
     "edge-communications.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -5344,6 +5396,14 @@
         "sourceSha256": "83cf4c1693e1b6bd630923334daff208afed195bb17d09c7ecfb325ac516aec7",
         "testSha256": "93ab366e97d3af2ddd183133d03e13daa0a0dc6f28759efbd9efe35abab6d921"
       }
+    },
+    "edge-directory.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-directory.js",
+      "operator": "===->!==#0",
+      "gezakt": 2,
+      "geprobeerd": 2
     },
     "edge-enige-balk.e2e.js": {
       "soort": "server",
@@ -5813,6 +5873,14 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "experience-duurzaam.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/experience/index.js",
+      "operator": "optie-uit#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "experience-execution-matrix.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -5971,6 +6039,23 @@
       "module": "server/kern/experience/volgorde.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "experience-werkcontext-scope.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/experience/contexts.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "experience-workos-observatie.test.js": {
+      "soort": "puur",
+      "staat": "te langzaam",
+      "lekt": true,
+      "reden": "ook met --test-force-exit niet af binnen 360s; de toetsen zelf komen niet klaar, dus dit is traagheid en niet alleen een handle",
+      "module": "server/kern/experience/workos-runtime.js",
+      "operator": "voorwaarde-omkeren#0",
       "geprobeerd": 1
     },
     "extern-afrekenen.test.js": {
@@ -7829,6 +7914,22 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
+    "handeling-afronding.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/handeling-afronding.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
+    "handeling-bevestiging.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/handeling-bevestiging.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
     "handeling-massa.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -7836,6 +7937,18 @@
       "operator": "false->true#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "handeling-snapshot.test.js": {
+      "soort": "puur",
+      "staat": "geen module gevonden"
+    },
+    "handeling-uitvoering.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/handeling-uitvoering.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "handeling.test.js": {
       "soort": "puur",
@@ -12663,6 +12776,22 @@
       "staat": "geen bronmutatie mogelijk",
       "reden": "bewaakt bestandsinhoud (welke modelnaam in welk server-bestand) en de prijstabel in ai-prijzen.js, niet ai-meter.js dat PRIJZEN alleen doorgeeft; geen operator verandert een tekenreeks; 3 handmutaties raak: kern/bijles.js naar claude-haiku-4-5 laat toets 1 zakken, kern/agenda.js naar claude-opus-4-8 toets 4, de haiku-rij uit ai-prijzen.js toets 5"
     },
+    "modelvrije-leren.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/leren/overhoren/lijsten.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "modelvrije-proeven.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/office.js",
+      "operator": "!==->===#0",
+      "gezakt": 6,
+      "geprobeerd": 1
+    },
     "moedertaal.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -13437,6 +13566,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 3,
       "scherp": "gezakt"
+    },
+    "office-ai-vrij-provenance.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/ideeen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "office-bank-open-idem.test.js": {
       "soort": "puur",
@@ -15055,6 +15192,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "personalos-meetcontract.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/personalos-meetcontract.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "personalos.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -15139,6 +15284,14 @@
       "operator": "getal+1#1",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "pg-schrijflanen-publicatie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/pg/schrijflanen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "pg-snapshot.test.js": {
       "soort": "server",
@@ -15923,6 +16076,16 @@
         "testSha256": "8d5490d2ca357997934e33dccb66e66fca6ef4121126227f4b80e1c8f9deb458"
       }
     },
+    "public-world-identity.test.js": {
+      "soort": "puur",
+      "staat": "overleefd",
+      "modules": [
+        "public/site/storyline-stage.js"
+      ],
+      "geprobeerd": 11,
+      "posities": 1000,
+      "dekking": "beproefd"
+    },
     "publieke-adressen.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -16143,6 +16306,14 @@
       "module": "scripts/railvergelijk.js",
       "operator": "===->!==#0",
       "gezakt": 6,
+      "geprobeerd": 1
+    },
+    "rampbeeld-modelvrij.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/rampbeeld/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
       "geprobeerd": 1
     },
     "rampbeeld.test.js": {
@@ -19148,6 +19319,14 @@
       "gezakt": 7,
       "scherp": "gezakt"
     },
+    "servicebasis.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/ai.js",
+      "operator": "===->!==#0",
+      "gezakt": 2,
+      "geprobeerd": 4
+    },
     "servicebel.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -19936,6 +20115,14 @@
     "sport-voorzijde.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
+    },
+    "sportclub-modelvrij.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/sportclub/cockpit.js",
+      "operator": "!==->===#0",
+      "gezakt": 3,
+      "geprobeerd": 4
     },
     "sportclub.test.js": {
       "soort": "server",
@@ -21828,6 +22015,14 @@
       "staat": "geen bronmutatie mogelijk",
       "reden": "sinds de migratie van #403 is PER_ROUTE leeg: de poort houdt niets tegen, dus een mutatie in de methode- of NODE_ENV-grendel verandert niets waarneembaars (isProductie omgedraaid: 8/8 groen, terecht); wat er wel te zien is, is bewaakt: een route terug aan de grendel (/api/arrival/request) laat toets 1, 2, 6 en 8 zakken"
     },
+    "travel-journey-model.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/site/travel-journey-model.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "travel-request-controller.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -23521,6 +23716,16 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "website-source-hash.test.js": {
+      "soort": "puur",
+      "staat": "overleefd",
+      "modules": [
+        "scripts/websitewaarheid.js"
+      ],
+      "geprobeerd": 55,
+      "posities": 1000,
+      "dekking": "beproefd"
+    },
     "website-text-style.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
@@ -23781,6 +23986,26 @@
       "gezakt": 1,
       "geprobeerd": 19
     },
+    "werkcontext-duurzaam.test.js": {
+      "soort": "puur",
+      "staat": "geen module gevonden"
+    },
+    "werkcontract-concern-bron.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/contract-persoon.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "werkcontract-employment.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/contract-persoon.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
     "werkdocument-ds.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -23857,6 +24082,14 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "werkindienst-rolvenster.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/rollen-beleid.js",
+      "operator": ">=->>#0",
+      "gezakt": 1,
+      "geprobeerd": 2
+    },
     "werkindienst.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -23878,6 +24111,14 @@
       "operator": "&&->||#1",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "werkmodule-context.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/werk/uitgaven.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "werkos-presentatie.test.js": {
       "soort": "puur",
@@ -23968,6 +24209,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 11,
       "scherp": "gezakt"
+    },
+    "werkrol-startwijziging.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/gebeurtenis.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "werkrol.test.js": {
       "soort": "puur",
@@ -24103,6 +24352,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 7,
       "scherp": "gezakt"
+    },
+    "werkvormen-voorstel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/werkvormen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "werkvormen.test.js": {
       "soort": "server",

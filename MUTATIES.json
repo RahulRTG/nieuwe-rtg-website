@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-10T23:24:25.331Z",
-    "commit": "30582a709",
+    "op": "2026-12-10T23:28:16.083Z",
+    "commit": "d0f934959",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v24.18.0"
   },
@@ -16405,13 +16405,11 @@
     },
     "public-world-identity.test.js": {
       "soort": "puur",
-      "staat": "overleefd",
-      "modules": [
-        "public/site/storyline-stage.js"
-      ],
-      "geprobeerd": 11,
-      "posities": 1000,
-      "dekking": "beproefd"
+      "staat": "gezakt",
+      "module": "public/site/platform-data.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "publieke-adressen.test.js": {
       "soort": "server",
@@ -24221,13 +24219,11 @@
     },
     "website-source-hash.test.js": {
       "soort": "puur",
-      "staat": "overleefd",
-      "modules": [
-        "scripts/websitewaarheid.js"
-      ],
-      "geprobeerd": 55,
-      "posities": 1000,
-      "dekking": "beproefd"
+      "staat": "gezakt",
+      "module": "scripts/lib/schermbron-hash.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
     },
     "website-text-style.test.js": {
       "soort": "puur",

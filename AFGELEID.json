@@ -3,8 +3,8 @@
  "uitleg": "Per wortelartefact: is het BRON, AFGELEID, FRAGMENTEN, MOMENTOPNAME of ONBESLIST, en wie is de enige generator die het opnieuw mag afleiden. Afgeleid uit de drie verklaringen die al bestonden (EIGENAAR en detecteer() in scripts/lib/registereigenaar.js, en de opdrachtenlijst in scripts/versheid.js) plus het artefact zelf. Geen vierde lijst.",
  "grens": "De detectie is een ONDERGRENS: een generator die zijn pad over meerdere regels opbouwt of via een helper schrijft, valt erbuiten. Daarom is de VERKLARING leidend en de meting de controle erop. `afgeleidZonderEigenaar` hoort nul te zijn en `onbeslist` hoort te dalen doordat er verklaringen bijkomen -- nooit doordat het bereik krimpt.",
  "stempel": {
-  "op": "2026-12-10T07:33:48.464Z",
-  "commit": "af3f79b64",
+  "op": "2026-12-10T07:45:40.611Z",
+  "commit": "8ab01254e",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/afgeleid.js",
@@ -12,14 +12,14 @@
  },
  "gemeten": {
   "artefacten": 403,
-  "bron": 60,
-  "afgeleid": 208,
+  "bron": 63,
+  "afgeleid": 209,
   "fragmenten": 28,
   "momentopname": 1,
-  "onbeslist": 106,
+  "onbeslist": 102,
   "afgeleidZonderEigenaar": 0,
-  "metEigenaar": 237,
-  "afgeleidEigenaarHard": 208,
+  "metEigenaar": 238,
+  "afgeleidEigenaarHard": 209,
   "afgeleidGrendelt": 70,
   "metStempel": 133,
   "stempelAnders": 0
@@ -27,7 +27,7 @@
  "artefacten": [
   {
    "naam": "9PLUS-BASELINE.json",
-   "soort": "ONBESLIST",
+   "soort": "BRON",
    "eigenaar": null,
    "graad": null,
    "schrijvers": [],
@@ -1305,14 +1305,14 @@
   },
   {
    "naam": "EXECUTION_MAP.json",
-   "soort": "ONBESLIST",
-   "eigenaar": null,
-   "graad": null,
+   "soort": "AFGELEID",
+   "eigenaar": "scripts/executionmap.js",
+   "graad": "verklaard",
    "schrijvers": [],
    "stempelInstrument": null,
    "stempelAnders": false,
    "versheidOpdracht": null,
-   "grendelt": null,
+   "grendelt": false,
    "botsingVerklaard": null
   },
   {
@@ -3504,7 +3504,7 @@
   },
   {
    "naam": "PLAN-9PLUS-RTG-2026-12-07.md",
-   "soort": "ONBESLIST",
+   "soort": "BRON",
    "eigenaar": null,
    "graad": null,
    "schrijvers": [],
@@ -4988,7 +4988,7 @@
   },
   {
    "naam": "WAARDERING-INVESTEERDERS-2026-12-07.md",
-   "soort": "ONBESLIST",
+   "soort": "BRON",
    "eigenaar": null,
    "graad": null,
    "schrijvers": [],

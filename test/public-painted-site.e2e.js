@@ -38,7 +38,7 @@ for(const width of [390,1440])for(const javaScriptEnabled of [true,false])test('
   await page.goto(base+host,{waitUntil:'networkidle'});await page.evaluate(()=>document.fonts.ready);
   if(javaScriptEnabled)await page.locator('.ds-public-edge-toggle').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-ds')!==null,true,host+' DS-host');
-  assert.equal(await page.locator('body').getAttribute('data-rtg-world'),'living',host+' publieke merkkleur');
+  assert.equal(await page.locator('body').getAttribute('data-rtg-world'),host.match(/\/werelden\/(living|travel|work|foundation)os\.html$/)?.[1]||'living',host+' eigen wereldidentiteit');
   const styles=await page.locator('link[rel="stylesheet"]').evaluateAll(links=>links.map(el=>new URL(el.href).pathname));
   assert.equal(styles.length,2,host+' geen dynamisch toegevoegde legacy CSS');assert.ok(styles[0].endsWith('/fonts/fonts.css')&&styles[1].endsWith('/ds/rtg-ds.css'),host+' uitsluitend huisletters en DS');
   const h1=await page.locator('h1:visible').count();if(javaScriptEnabled)assert.equal(h1,1,host+' één zichtbare hoofdtitel');else assert.ok(h1>=1,host+' leesbare fallbacktitel');
@@ -56,7 +56,7 @@ for(const width of [390,1440])for(const javaScriptEnabled of [true,false])test('
   assert.equal(await page.locator('footer img[src$="rahul-travel-group-logo.jpg"]').count(),1,host+' volledige lockup in footer');
   await loadedPictures(page,host);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,host+' geen horizontale overflow');
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue('--ds-accent').trim().toUpperCase()),'#7F1634',host+' bordeaux accent, geen appwereldthema');
+  assert.equal(await page.evaluate(()=>{const s=getComputedStyle(document.body),token={living:'bordeaux',travel:'wijn',work:'zwartgroen',foundation:'nachtblauw'}[document.body.dataset.rtgWorld];return s.getPropertyValue('--ds-accent').trim()===s.getPropertyValue('--ds-p-'+token).trim();}),true,host+' accent uit het centrale wereldthema');
   if(details.includes(host)){
    assert.equal(await page.locator('.world-shell').count(),1);
    assert.ok(await page.locator('img[src*="rtg-painted-"]').count()>0,'een statisch geschilderd signatuurbeeld');
@@ -120,9 +120,9 @@ test('Living-demostappen gebruiken de volle desktopgridbreedte en één mobiele 
  for(const width of [390,1440]){
   const {context,page,errors}=await session(width);try{
    await page.goto(base+'/public/site/werelden/livingos.html#proberen',{waitUntil:'networkidle'});await page.waitForFunction(()=>!!window.RTGWorldStory);await page.locator('[data-story-demo]').waitFor({state:'visible'});
-   const layout=await page.locator('[data-story-demo] .simulation-main').evaluate(main=>{const steps=main.querySelector('.connection-steps'),m=main.getBoundingClientRect(),s=steps.getBoundingClientRect(),ms=getComputedStyle(main),ss=getComputedStyle(steps);return {main:{left:m.left,right:m.right,width:m.width,columns:ms.gridTemplateColumns.split(/\s+/).length},steps:{left:s.left,right:s.right,width:s.width,columns:ss.gridTemplateColumns.split(/\s+/).length,start:ss.gridColumnStart,end:ss.gridColumnEnd}};});
-   assert.ok(Math.abs(layout.main.left-layout.steps.left)<=1,width+'px: stappen beginnen aan de linkerrand van de demogrid');assert.ok(Math.abs(layout.main.right-layout.steps.right)<=1,width+'px: stappen eindigen aan de rechterrand van de demogrid');
-   assert.equal(layout.steps.start,'1');assert.equal(layout.steps.end,'-1');assert.equal(layout.main.columns,width<768?1:3,width+'px: hoofdgridkolommen');assert.equal(layout.steps.columns,width<768?1:3,width+'px: stappenpaneelkolommen');
+   const layout=await page.locator('[data-story-demo] .ds-travel-stage__timeline').evaluate(main=>{const steps=main.querySelector('.ds-travel-stage__track'),m=main.getBoundingClientRect(),s=steps.getBoundingClientRect(),ms=getComputedStyle(main);return {left:m.left+parseFloat(ms.paddingLeft),right:m.right-parseFloat(ms.paddingRight),steps:{left:s.left,right:s.right,columns:getComputedStyle(steps).gridTemplateColumns.split(/\s+/).length,count:steps.children.length}};});
+   assert.ok(Math.abs(layout.left-layout.steps.left)<=1,width+'px: tijdlijn begint aan de inhoudsrand');assert.ok(Math.abs(layout.right-layout.steps.right)<=1,width+'px: tijdlijn benut de volledige inhoudsbreedte');
+   assert.equal(layout.steps.count,4);assert.equal(layout.steps.columns,width<540?1:4,width+'px: tijdlijnkolommen');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,width+'px: demo veroorzaakt geen pagina-overflow');assert.deepEqual(errors,[]);
   }finally{await context.close();}
  }
@@ -147,12 +147,13 @@ test('geïsoleerde Node-HTML-projectie via echte voorNode laadt kunst en DS met 
 for(const [world,scenario] of [['living','dinner'],['travel','travel'],['work','work'],['foundation','family']])test(world+' behoudt zijn eigen demonstratie, keuze, toestemming en herstel',async()=>{
  const {context,page,errors}=await session(390);try{
   await page.goto(base+'/public/site/werelden/'+world+'os.html#proberen',{waitUntil:'networkidle'});await page.waitForFunction(()=>!!window.RTGWorldStory);await page.locator('[data-story-demo]').waitFor({state:'visible'});
-  const demo=page.locator('[data-story-demo]'),select=demo.locator('select'),initial=await select.inputValue();assert.equal(await demo.locator('[data-story-scenario]').getAttribute('data-story-scenario'),scenario);
-  const options=await select.locator('option').evaluateAll(rows=>rows.map(row=>row.value));assert.equal(options.length,2);const before=await demo.locator('.connection-steps').innerText();
-  await demo.locator('.connection-steps summary').first().click();await select.selectOption(options[1]);assert.notEqual(await demo.locator('.connection-steps').innerText(),before);assert.equal(await demo.locator('.connection-steps details').first().getAttribute('open'),'');
-  await demo.locator('.story-permission input').uncheck();assert.match(await demo.locator('.connection-steps').innerText(),/Geen|niet gedeeld/i);assert.equal(await page.locator('body').getAttribute('data-rtg-world'),'living');
-  await page.evaluate(()=>window.RTGWorldStory.reset());assert.equal(await select.inputValue(),initial);assert.equal(await demo.locator('.story-permission input').isChecked(),true);assert.match(await demo.innerText(),/niets geboekt, betaald of gedeeld/);
-  await page.evaluate(()=>window.RTGWorldStory.proposal());assert.equal(await select.evaluate(el=>el===document.activeElement),true);assert.deepEqual(errors,[]);
+  const {demo,select,permission,plan,details,form,expected,value}=await require('./public-demo-interactions').open(page,world),initial=await select.inputValue();
+  assert.equal(await demo.getAttribute('data-story-demo'),scenario);
+  const before=await plan.innerText();await select.selectOption(value);assert.notEqual(await plan.innerText(),before);assert.match(await plan.innerText(),expected);assert.equal(await details.getAttribute('open'),'');
+  await permission.selectOption('no');assert.match(await plan.innerText(),/niet gedeeld|onbekend/i);assert.equal(await page.locator('body').getAttribute('data-rtg-world'),world);
+  await form.locator('[data-reset]').click();assert.equal(await select.inputValue(),initial);assert.equal(await permission.inputValue(),'yes');assert.match(await demo.innerText(),/niets (geboekt|gedeeld|uitgevoerd)|Geen reservering/i);
+  await page.evaluate(()=>window.RTGWorldStory.proposal());assert.equal(await form.locator('input,select').first().evaluate(el=>el===document.activeElement),true);assert.deepEqual(errors,[]);
+
  }finally{await context.close();}
 });
 test('404 werkt als direct statisch document én als antwoord op een diepe onbekende Node-route',async()=>{

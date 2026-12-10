@@ -2,8 +2,8 @@
   "soort": "schermfunctie",
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
-    "op": "2026-12-09",
-    "commit": "afc4d8672"
+    "op": "2026-12-10",
+    "commit": "c8398e8f4"
   },
   "bronnen": {
     "schermroutes": {
@@ -2182,7 +2182,7 @@
     },
     {
       "script": "public/apps/schermcontext.js",
-      "schermen": 47
+      "schermen": 65
     },
     {
       "script": "public/apps/translate.js",
@@ -2718,7 +2718,8 @@
       "schil": [
         "public/apps/rtg-protect.js",
         "public/apps/translate.js",
-        "public/apps/util.js"
+        "public/apps/util.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [
         "/api/",
@@ -3485,7 +3486,8 @@
       ],
       "schrijft": "ja",
       "schil": [
-        "public/apps/foundation/palet.js"
+        "public/apps/foundation/palet.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [
         "/api/boardroom/ai",
@@ -3559,7 +3561,8 @@
       "rollen": [],
       "schrijft": "onbekend",
       "schil": [
-        "public/ds/shell.js"
+        "public/ds/shell.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [
         "/api/bestanden/haal",
@@ -4513,7 +4516,9 @@
         "member"
       ],
       "schrijft": "ja",
-      "schil": [],
+      "schil": [
+        "public/apps/schermcontext.js"
+      ],
       "paden": [
         "/api/foodcourt",
         "/api/foodcourt/tijden",
@@ -5635,7 +5640,8 @@
       "schrijft": "ja",
       "schil": [
         "public/apps/foundation/schil-os.js",
-        "public/apps/foundation/premium.js"
+        "public/apps/foundation/premium.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [
         "/api/lab2/bewoner/labs",
@@ -6204,7 +6210,8 @@
       "schrijft": "nee",
       "schil": [
         "public/apps/foundation/palet.js",
-        "public/apps/foundation/premium.js"
+        "public/apps/foundation/premium.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [],
       "schilPaden": [],
@@ -8834,7 +8841,8 @@
       "rollen": [],
       "schrijft": "onbekend",
       "schil": [
-        "public/ds/shell.js"
+        "public/ds/shell.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [
         "/api/hotels",
@@ -11024,7 +11032,9 @@
         "member"
       ],
       "schrijft": "onbekend",
-      "schil": [],
+      "schil": [
+        "public/apps/schermcontext.js"
+      ],
       "paden": [
         "/api/mijn/post",
         "/api/mijn/post/alles-uit",
@@ -11370,7 +11380,9 @@
         "member"
       ],
       "schrijft": "ja",
-      "schil": [],
+      "schil": [
+        "public/apps/schermcontext.js"
+      ],
       "paden": [
         "/api/member/nieuws",
         "/api/member/nieuws/ai",
@@ -12556,7 +12568,8 @@
       "rollen": [],
       "schrijft": "onbekend",
       "schil": [
-        "public/ds/shell.js"
+        "public/ds/shell.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [
         "/api/gids/app",
@@ -12739,7 +12752,8 @@
       "rollen": [],
       "schrijft": "onbekend",
       "schil": [
-        "public/ds/shell.js"
+        "public/ds/shell.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [
         "/api/bestanden/",
@@ -13419,7 +13433,9 @@
       ],
       "rollen": [],
       "schrijft": "niet vast te stellen",
-      "schil": [],
+      "schil": [
+        "public/apps/schermcontext.js"
+      ],
       "paden": [
         "/api/member/rtmail/",
         "/api/rtgone/project/van-mail"
@@ -13459,7 +13475,9 @@
         "member"
       ],
       "schrijft": "ja",
-      "schil": [],
+      "schil": [
+        "public/apps/schermcontext.js"
+      ],
       "paden": [
         "/api/chat/send",
         "/api/like",
@@ -13939,7 +13957,9 @@
         "member"
       ],
       "schrijft": "onbekend",
-      "schil": [],
+      "schil": [
+        "public/apps/schermcontext.js"
+      ],
       "paden": [
         "/api/member/sport/bord",
         "/api/member/sport/momenten",
@@ -14516,7 +14536,9 @@
         "member"
       ],
       "schrijft": "ja",
-      "schil": [],
+      "schil": [
+        "public/apps/schermcontext.js"
+      ],
       "paden": [
         "/api/event/rsvp",
         "/api/event/rsvp/annuleer",
@@ -14768,7 +14790,8 @@
       "rollen": [],
       "schrijft": "onbekend",
       "schil": [
-        "public/ds/shell.js"
+        "public/ds/shell.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [
         "/api/member/vluchten/boek",
@@ -15190,7 +15213,8 @@
       "rollen": [],
       "schrijft": "onbekend",
       "schil": [
-        "public/ds/shell.js"
+        "public/ds/shell.js",
+        "public/apps/schermcontext.js"
       ],
       "paden": [
         "/api/bestanden/map",
@@ -15361,7 +15385,9 @@
       "wereld": [],
       "rollen": [],
       "schrijft": "onbekend",
-      "schil": [],
+      "schil": [
+        "public/apps/schermcontext.js"
+      ],
       "paden": [
         "/api/muziek/"
       ],

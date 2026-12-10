@@ -37,7 +37,9 @@ const SCHERMEN = ['office', 'app', 'bestanden', 'reizen-veilig', 'reizen',
   'avond', 'belastingkantoor', 'browser', 'clips', 'concern', 'defensie', 'galerij', 'gemeenteloket', 'gemeentepda',
   'genootschap', 'home', 'klankwerk', 'labpas', 'lesmaker', 'luchthaven', 'mall', 'marechaussee', 'media', 'muziek',
   'onderneming', 'ov', 'overheidspda', 'partner-worden', 'passkeys', 'podium', 'rechtbank', 'rijksloket', 'rtgid',
-  'rtgschool', 'scanner', 'sitemaker', 'sportclub', 'techniek', 'theater', 'thuis', 'websitestudio'];
+  'rtgschool', 'scanner', 'sitemaker', 'sportclub', 'techniek', 'theater', 'thuis', 'websitestudio',
+  'boardroom', 'boeken', 'foodcourt', 'hotels', 'mijn-post', 'nieuws', 'reisboek', 'rtmail', 'salon',
+  'sport', 'uitgaan', 'vluchten', 'wonen', 'zaal'];
 /* De volgorde die het register eist: eerst de leer, dan de delen, dan het register.
    De objectpoort (shared/objectverwijzing.js, stap 20) is zo'n deel: het register
    pakt hem bij het laden, en zonder poort gaat er geen object door. */

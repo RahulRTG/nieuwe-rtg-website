@@ -9,7 +9,7 @@ async function api(path,body){
   try{
     var r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
       body:JSON.stringify(body||{}),signal:controller.signal});
-    var out=await r.json();if(!r.ok||out.error)throw new Error(out.error||'Het verzoek is niet gelukt.');
+    var out=await r.json();if(!r.ok||out.error){var failure=new Error(out.error||'Het verzoek is niet gelukt.');failure.status=r.status;throw failure;}
     return out;
   }catch(e){if(e.name==='AbortError')throw new Error('Geen bevestiging ontvangen. Probeer dezelfde handeling opnieuw of vernieuw uw overzicht.');throw e;}
   finally{clearTimeout(timer);}
@@ -41,7 +41,16 @@ async function load(){
     var q={};var media=new URLSearchParams(location.search).get('mediaRef');if(media)q.mediaRef=media;
     view=await api('/api/living-world/view',q);render();
     status.textContent='Bijgewerkt '+new Date(view.asOf).toLocaleTimeString(d.documentElement.lang||undefined)+'. U bepaalt welke ervaringen u opent.';
-  }catch(e){status.textContent=e.message+' Opnieuw proberen: Vernieuwen. Getoonde gegevens zijn niet opnieuw gecontroleerd.';}
+  }catch(e){
+    if(e.status===401||e.status===403){
+      view=null;status.textContent=e.message;
+      toegang(e.status===401?'Naar inloggen':'Naar uw account',e.status===401?'/apps/app.html':'/apps/ik.html');
+    }else status.textContent=e.message+' Opnieuw proberen: Vernieuwen. Getoonde gegevens zijn niet opnieuw gecontroleerd.';
+  }
+}
+function toegang(label,href){
+  var a=el('a','ds-knop ds-knop--primair ds-knop--breed',label);a.href=href;a.dataset.lwPrimary='';
+  d.getElementById('lwContent').replaceChildren(a);syncEdge();
 }
 function drawFields(fields){
   var target=d.getElementById('lwFields');target.textContent='';
@@ -103,12 +112,12 @@ d.addEventListener('visibilitychange',function(){if(!d.hidden)load();});
 setInterval(function(){if(!d.hidden&&!busy)load();},60000);
 /* De Edge van het Design System toont de handelingen van dit scherm
    (elk element met data-ds-actie, /ds/edge-modi.js). Precies een: de
-   hoofdactie van wat nu open staat, en anders de tab Wereld. */
+   hoofdactie van wat nu open staat, en anders het overzicht vernieuwen. */
 function syncEdge(){
   /* Het adaptieve register (RTGAdaptief) weet waar het lid is; dat is gedrag
      en geen vorm, dus het blijft ook op het Design System. */
   if(w.RTGAdaptief)w.RTGAdaptief.context({bron:'living-world',titel:selection?'Living World · '+selection.type:tab==='plans'?'Mijn ervaringen':tab==='studio'?'Werkplaats':'Living World'});
-  var primary=d.querySelector('#lwContent [data-lw-primary]')||d.querySelector('[data-lw-tab="world"]');
+  var primary=d.querySelector('#lwContent [data-lw-primary]')||d.getElementById('lwRefresh');
   d.querySelectorAll('#lwMain [data-ds-actie]').forEach(function(b){b.removeAttribute('data-ds-actie');b.removeAttribute('data-hoofdactie');});
   if(primary){primary.setAttribute('data-ds-actie',primary.textContent.trim()||'Ontdek uw wereld');primary.setAttribute('data-hoofdactie','');}
 }
@@ -118,6 +127,6 @@ readLocation();
    heeft nog steeds een duidelijke volgende stap nodig; wachten op `view`
    maakte het Edge-veld dan stil en liet de pagina zonder hoofdactie achter. */
 syncEdge();
-if(!token){status.textContent='Log in om uw wereld te openen.';var a=el('a','ds-knop ds-knop--primair','Naar inloggen');a.href='/apps/app.html';a.setAttribute('data-hoofdactie','');a.setAttribute('data-ds-actie','Naar inloggen');d.getElementById('lwContent').appendChild(a);syncEdge();}
+if(!token){status.textContent='Log in om uw wereld te openen.';toegang('Naar inloggen','/apps/app.html');}
 else load();
 })(window,document);

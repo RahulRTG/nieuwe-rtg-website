@@ -260,8 +260,8 @@ test('een lid aanmaken dat overal sporen achterlaat', async () => {
   const id = String(sleutel).replace('user-', '');
   let inMap = [];
   try { inMap = fs.readdirSync(path.join(TMP, 'uploads')); } catch (e) {}
-  const bewijzen = inMap.filter(n => new RegExp('^' + id + '-\\d+\\.').test(n));
-  const selfies = inMap.filter(n => new RegExp('^' + id + '-selfie-\\d+\\.').test(n));
+  const bewijzen = inMap.filter(n => n.startsWith(id + '-') && !n.startsWith(id + '-selfie-'));
+  const selfies = inMap.filter(n => n.startsWith(id + '-selfie-'));
   assert.equal(bewijzen.length, 1,
     'na twee paspoortpogingen staat er precies EEN bewijs op schijf (nu: ' + bewijzen.join(', ') + ')');
   assert.equal(selfies.length, 1, 'en precies een selfie (nu: ' + selfies.join(', ') + ')');

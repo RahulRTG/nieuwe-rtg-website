@@ -392,7 +392,7 @@ test('OS-apps openen via Rahul en APPWERKT meet uitsluitend hun kiezer',
       assert.deepEqual(gezien.crash, [], functie + ': de zichtbare ingang opent niet');
       assert.equal(gezien.poort, false, functie + ': de ingang bleef achter een poort');
       const bediening = await require('../scripts/appwerkt').bedien(ctx, base, meet);
-      assert.ok(bediening.gevonden >= 1, functie + ': de geopende appstand heeft geen eigen bediening');
+      assert.ok(bediening.gevonden >= 1, functie + ': de geopende appstand heeft geen eigen bediening: ' + JSON.stringify(bediening));
       assert.equal(bediening.geklikt, bediening.gevonden,
         functie + ': niet alle appbediening is aangeraakt (' + bediening.geklikt + '/' + bediening.gevonden + ')');
       assert.deepEqual(bediening.crash.concat(bediening.serverfout), [], functie + ': de appstand veroorzaakte fouten');

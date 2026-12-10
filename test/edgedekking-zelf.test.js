@@ -179,6 +179,7 @@ test('5. in de schil zetten alleen de brug en expliciete Edge-modulecontracten c
      Een willekeurig gedeeld script dat RTGAdaptief.context(...) gaat zetten,
      laat deze poort nog steeds onmiddellijk zakken. */
   assert.deepEqual(publicisten, [
+    '/apps/schermcontext.js',
     '/shared/adaptief/brug.js',
     '/shared/interface/modules/coordination-edge.js',
     '/shared/interface/modules/travel-edge.js',

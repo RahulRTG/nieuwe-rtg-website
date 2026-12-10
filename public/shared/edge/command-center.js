@@ -57,6 +57,7 @@
     // Alleen de oude knoppenrij verdwijnt. De echte gesprek- en actielagen blijven leven.
     d.querySelectorAll('.rtg-adaptive-bar').forEach(function (n) {
       n.classList.remove('rtg-adaptive-bar'); n.classList.add('ds-edge-retired'); n.hidden = true;
+      var host = n.closest('.rtg-adaptive-edge'); if (host) host.classList.add('ds-edge-retired-host');
     });
   }
   function mount() {
@@ -113,6 +114,7 @@
     if (command()) { mount(); surfaces(); return; }
     if (!root) return;
     close(); root.remove(); dialog.remove(); root = null;
+    d.querySelectorAll('.ds-edge-retired-host').forEach(function (n) { n.classList.remove('ds-edge-retired-host'); });
     d.querySelectorAll('.ds-edge-retired').forEach(function (n) { n.classList.remove('ds-edge-retired'); n.classList.add('rtg-adaptive-bar'); n.hidden = false; });
   }
   function start() {

@@ -56,11 +56,8 @@
     try {
       var result = f(extra);
       if (result && typeof result.then === 'function') {
-        /* Een async effect is geaccepteerd zodra het gestart is. De rail meldt
-           pas na afloop of het werkelijk gelukt is; de publieke ingang blijft
-           daarmee synchroon voor callers die alleen de acceptatie willen weten. */
-        result.then(klaar, mislukt);
-        return true;
+        /* Ook de aanroeper krijgt pas na afronding de werkelijke uitkomst. */
+        return result.then(klaar, mislukt);
       }
       return klaar(result);
     } catch (e) { if (w.console) w.console.error('[gewicht] ' + it.id, e); return mislukt(); }

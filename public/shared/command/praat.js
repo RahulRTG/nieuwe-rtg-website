@@ -140,7 +140,7 @@
       var knop=root.querySelector('.cmd-mondknop'),vorm=root.querySelector('.cmd-vraagvorm');
       strip=root.querySelector('.cmd-praat');
       veld=root.querySelector('.cmd-vraagveld');
-      if(knop){gezicht(knop);knop.onclick=function(){if(w.RTGEdgeCommand)w.RTGEdgeCommand.open();else wissel()}}
+      if(knop){gezicht(knop);knop.onclick=wissel;}
       if(vorm)vorm.onsubmit=stuur;
       d.addEventListener('keydown',opEscape);
       spiegel();

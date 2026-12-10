@@ -650,9 +650,16 @@ async function voerIngangAdapterUit(page, meet) {
   if (!meet.adapter) return meet;
   await page.waitForFunction(() => document.body && document.body.getAttribute('data-rtg-adaptive-ready') === 'true',
     null, { timeout: 12000 });
-  const mond = page.locator('.rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first();
-  await mond.waitFor({ state: 'visible', timeout: 10000 });
-  await mond.click();
+  const command = page.getByRole('button', { name: 'Open persoonlijk commandocentrum', exact: true });
+  if (await command.isVisible()) {
+    await command.click();
+    await page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true })
+      .getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
+  } else {
+    const mond = page.locator('.rtg-adaptive-item[aria-label="Praat met Rahul"]:visible').first();
+    await mond.waitFor({ state: 'visible', timeout: 10000 });
+    await mond.click();
+  }
   const vraag = page.locator('input[placeholder^="Vraag Rahul"]:visible').first();
   await vraag.waitFor({ state: 'visible', timeout: 10000 });
   await vraag.fill(meet.adapter.opdracht);

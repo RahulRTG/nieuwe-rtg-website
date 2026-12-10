@@ -38,7 +38,7 @@
     var c=rt.controls;
     if(!c){
       c=d.createElement('div');c.className='rtg-adaptive-controls';
-      c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Handelingen van dit scherm');
+      c.setAttribute('role','group');c.setAttribute('aria-label','Handelingen van dit scherm');
       rt.sheet.appendChild(c); rt.controls = c;
     }
     var focus=c.contains(d.activeElement)?d.activeElement.dataset.cap:'',sx=c.scrollLeft;

@@ -1,6 +1,9 @@
 @layer rtg.component {
   .ds-edge-art { display: block; inline-size: 72px; block-size: 48px; object-fit: contain; }
   .ds-edge-retired { display: none; }
+  /* De lege oude dock onderschept geen tikken op de nieuwe ingang. Haar
+     gesprek- en actielagen behouden hun eigen pointer-events wanneer ze open zijn. */
+  .ds-edge-retired-host { pointer-events: none !important; }
   .ds-edge-command { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 9250; color: var(--ds-cover-inkt); background: linear-gradient(color-mix(in srgb,var(--ds-cover-grond) 88%,transparent),color-mix(in srgb,var(--ds-cover-grond) 88%,transparent)),url('../../images/brand/edge-painted-20261114/texture.jpg') center / cover; font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); padding-block-end: env(safe-area-inset-bottom, 0px); box-shadow: 0 -16px 48px color-mix(in srgb,var(--ds-cover-grond) 30%,transparent),inset 0 1px color-mix(in srgb,var(--ds-cover-inkt) 9%,transparent); }
   .ds-edge-command__nav { display: grid; grid-template-columns: var(--ds-ruimte-4) minmax(100px,1fr) minmax(0,640px) minmax(100px,1fr) var(--ds-ruimte-4); align-items: center; gap: var(--ds-ruimte-4); min-block-size: 80px; box-sizing: border-box; }
   .ds-edge-command__nav::before, .ds-edge-command__nav::after { content: ''; }

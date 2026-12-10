@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-11-14T18:52:56.144Z",
-    "commit": "3885a337f",
+    "op": "2026-12-10T11:59:34.516Z",
+    "commit": "029626851",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 0,
     "instrument": "scripts/plaatsvorm.js",
-    "node": "v24.22.1"
+    "node": "v24.18.0"
   },
   "uitleg": "Wat verstaat RTG onder een plaats? Elke objectvorm die een plaats draagt, per domein, over drie assen: de vorm (gedeelde velden), de woordenschat (hoeveel manieren om een punt te schrijven) en de aspecten (etiket, zichtbaarheid, toestand, bewijs, termijn naast de plek). Gemeten met de lezer van scripts/objectmodel.js.",
   "graad": "vermoed",
@@ -18,14 +18,13 @@
   "eensgezind": true,
   "rondes": {
     "ruim": {
-      "vormen": 59,
+      "vormen": 58,
       "domeinen": [
         "kern/afdelingen",
         "kern/agenda-pro",
         "kern/beveiliging",
         "kern/command",
         "kern/commerce",
-        "kern/concern",
         "kern/connection-profile-media",
         "kern/defensie",
         "kern/ervaring",
@@ -53,10 +52,10 @@
         "school"
       ],
       "vorm": {
-        "velden": 176,
+        "velden": 173,
         "inAlleDomeinen": [],
         "inMinstensHelft": 0,
-        "inEenDomeinPct": 90.3
+        "inEenDomeinPct": 91.9
       },
       "woordenschat": {
         "varianten": [
@@ -121,9 +120,8 @@
           },
           {
             "variant": "adres",
-            "vormen": 5,
+            "vormen": 4,
             "domeinen": [
-              "kern/concern",
               "kern/munten",
               "kern/webdomein",
               "kern/webmaker"
@@ -149,8 +147,8 @@
         },
         {
           "aspect": "toestand",
-          "vormen": 3,
-          "domeinen": 3
+          "vormen": 2,
+          "domeinen": 2
         },
         {
           "aspect": "bewijs",
@@ -165,7 +163,7 @@
       ],
       "kaal": {
         "vormen": 24,
-        "pct": 40.7,
+        "pct": 41.4,
         "voorbeelden": [
           "server/kern/agenda-pro.js",
           "server/kern/connection-profile-media.js",
@@ -256,16 +254,6 @@
             "etiket",
             "toestand",
             "bewijs"
-          ]
-        },
-        {
-          "module": "server/kern/concern/vestiging.js",
-          "domein": "kern/concern",
-          "punt": [
-            "adres"
-          ],
-          "aspecten": [
-            "toestand"
           ]
         },
         {
@@ -751,10 +739,10 @@
         "kern/stadsweefsel"
       ],
       "vorm": {
-        "velden": 40,
+        "velden": 41,
         "inAlleDomeinen": [],
         "inMinstensHelft": 0,
-        "inEenDomeinPct": 90
+        "inEenDomeinPct": 90.2
       },
       "woordenschat": {
         "varianten": [

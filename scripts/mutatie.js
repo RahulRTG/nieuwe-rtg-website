@@ -574,6 +574,10 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  // Deze toetsen importeren via een doorgeefmodule of laden VM-bronnen uit
+  // een namenlijst. Muteer het gedrag dat ze werkelijk uitvoeren.
+  ['website-source-hash.test.js', ['scripts/lib/schermbron-hash.js']],
+  ['public-world-identity.test.js', ['public/site/platform-data.js', 'public/site/platform-app-data.js']],
   // Publieke magazineproeven draaien een eigen read-only statische server.
   // De API-liegpoort verandert daar niets; muteer de echte presentatie-owner.
   // De motor blijft een groene nulproef en een werkelijk gezakte proef eisen.

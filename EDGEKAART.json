@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-10T11:59:47.838Z",
-    "commit": "92b32a34e",
+    "op": "2026-12-10T21:21:40.698Z",
+    "commit": "198770465",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/edgekaart.js",
     "node": "v24.18.0"
   },
@@ -106,8 +106,8 @@
         {
           "rol": "schrijft",
           "etiket": "capability-register:l",
-          "wat": "indeling als lade-capability",
-          "citaat": "A.declareer({ id: 'office.pres.indeling', naam: 'Indeling'"
+          "wat": "indeling via de stabiele Office-declaratie",
+          "citaat": "o.declareer({ id: 'office.pres.indeling', naam: 'Indeling'"
         },
         {
           "rol": "schrijft",
@@ -200,14 +200,14 @@
         {
           "rol": "schrijft",
           "etiket": "capability-register:l",
-          "wat": "werkbalkknop als capability",
-          "citaat": "A.declareer({ id: id, naam: naamVan(b), label: labelVan(b)"
+          "wat": "werkbalkknop via stabiele declaratie",
+          "citaat": "declareer({ id: id, naam: naamVan(b), label: labelVan(b)"
         },
         {
           "rol": "schrijft",
           "etiket": "vluchtige-context:l",
-          "wat": "wist ieders context",
-          "citaat": "if (!bron || !knoppen.length) { A.wisContext(); return; }"
+          "wat": "wist uitsluitend de eigen Office-context",
+          "citaat": "if (/^office\\./.test(eigen)) A.wisContext(eigen);"
         }
       ],
       "verantwoordelijkheden": [
@@ -619,7 +619,8 @@
         ],
         "zendt": [],
         "luistert": [
-          "rtg-blad-beweegt"
+          "rtg-blad-beweegt",
+          "rtg-edge-command-ready"
         ],
         "attributen": [],
         "opslag": [],
@@ -854,7 +855,9 @@
           "RTGOrb"
         ],
         "zendt": [],
-        "luistert": [],
+        "luistert": [
+          "rtg-edge-command-ready"
+        ],
         "attributen": [],
         "opslag": [],
         "fetch": []

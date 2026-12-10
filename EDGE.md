@@ -71,7 +71,7 @@ waren het er 17, en vijf daarvan waren precies de signalen die de Edge zou
 moeten krijgen (`rtg-adaptive-project`, `-presence`, `-identity`,
 `-continuation`, `-action`: de adaptieve Edge luisterde, en geen enkel scherm
 verstuurde ze). Ronde 1 heeft ze alle 17 gesloten (par. 11). Daarnaast staan er
-<!--getal:edgekaart.levendeKanalen-->20<!--/getal--> levende kanalen, met zender
+<!--getal:edgekaart.levendeKanalen-->24<!--/getal--> levende kanalen, met zender
 én luisteraar: dat getal houdt de nul eerlijk, want een wandeling die niets ziet
 geeft ook nul dood. Namen die in code worden samengesteld, staan apart onder
 `dynamisch` en worden niet geraden.
@@ -83,20 +83,20 @@ Per veld een telling, en met opzet **geen samengesteld percentage**: een
 gemiddelde over tien velden verbergt welk veld bewoog (`BEWIJSMACHINE.md`).
 
 Uitslag over <!--getal:edgedekking.schermen-->316<!--/getal--> schermen, waarvan er
-<!--getal:edgedekking.metBlikveld-->285<!--/getal--> een blikveld laden (de rest is
+<!--getal:edgedekking.metBlikveld-->286<!--/getal--> een blikveld laden (de rest is
 een doorverwijzing, een scherm zonder Edge, of een scherm dat een lid niet
 opent — elk met de reden in het register):
 
 | Veld | Schermen met een waarde | waarvan het scherm hem zelf levert |
 |---|---|---|
 | identiteit | <!--getal:edgedekking.identiteit-->0<!--/getal--> | <!--getal:edgedekking.identiteitZelf-->0<!--/getal--> |
-| wereld | <!--getal:edgedekking.wereld-->284<!--/getal--> | <!--getal:edgedekking.wereldZelf-->0<!--/getal--> |
-| context | <!--getal:edgedekking.context-->285<!--/getal--> | <!--getal:edgedekking.contextZelf-->65<!--/getal--> |
+| wereld | <!--getal:edgedekking.wereld-->285<!--/getal--> | <!--getal:edgedekking.wereldZelf-->0<!--/getal--> |
+| context | <!--getal:edgedekking.context-->286<!--/getal--> | <!--getal:edgedekking.contextZelf-->83<!--/getal--> |
 | object | <!--getal:edgedekking.object-->0<!--/getal--> | <!--getal:edgedekking.objectZelf-->0<!--/getal--> |
 | activiteit | <!--getal:edgedekking.activiteit-->0<!--/getal--> | <!--getal:edgedekking.activiteitZelf-->0<!--/getal--> |
 | presence | <!--getal:edgedekking.presence-->0<!--/getal--> | <!--getal:edgedekking.presenceZelf-->0<!--/getal--> |
 | voortzetting | <!--getal:edgedekking.voortzetting-->0<!--/getal--> | <!--getal:edgedekking.voortzettingZelf-->0<!--/getal--> |
-| hoofdactie | <!--getal:edgedekking.hoofdactie-->62<!--/getal--> | <!--getal:edgedekking.hoofdactieZelf-->55<!--/getal--> |
+| hoofdactie | <!--getal:edgedekking.hoofdactie-->87<!--/getal--> | <!--getal:edgedekking.hoofdactieZelf-->82<!--/getal--> |
 | trust | <!--getal:edgedekking.trust-->0<!--/getal--> | <!--getal:edgedekking.trustZelf-->0<!--/getal--> |
 
 Lees ook de ja's goed, want een `ja` zegt dat er een waarde is en niet wie hem

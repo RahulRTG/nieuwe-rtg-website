@@ -335,7 +335,8 @@ async function meet(lijst = rijen()) {
   bereidAppwerktDatamapVoor(TMP);
   const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
 
-  const { sessies, overgeslagen } = await haalSessies(base);
+  const proefOpties = { betaaldeTestDatamap: TMP };
+  const { sessies, overgeslagen } = await haalSessies(base, undefined, proefOpties);
   const kantoormens = await kantoorAlsPersoon(base, 'RTG-OFFICE');
   const lifestyle = await haalLifestyleLid(base, kantoormens);
   if (lifestyle.ok) sessies.lifestyle = {
@@ -344,9 +345,9 @@ async function meet(lijst = rijen()) {
     uitleg: 'een door een kantoormens op naam goedgekeurd en geverifieerd Lifestyle-lid'
   };
   else overgeslagen.push({ rol: 'lifestyle', reden: lifestyle.reden });
-  const contact = await verbindProeflid(base);
+  const contact = await verbindProeflid(base, proefOpties);
   if (!contact.ok) overgeslagen.push({ rol: 'lid-contact', reden: contact.reden });
-  const gezinLid = await verbindGezinProeflid(base);
+  const gezinLid = await verbindGezinProeflid(base, proefOpties);
   if (!gezinLid.ok) overgeslagen.push({ rol: 'lid-gezin', reden: gezinLid.reden });
   const school = await haalSchoolsessies(base, sessies);
   if (!school) overgeslagen.push({ rol: 'schoolproef', reden: 'de echte les- en leerlingensessies konden niet worden gemaakt' });
@@ -401,7 +402,9 @@ async function meet(lijst = rijen()) {
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   uit.sort((a, b) => (a.wereld + a.app).localeCompare(b.wereld + b.app));
   belasting.perKernBijEinde = last();
-  return { regels: uit, sessiesOvergeslagen: overgeslagen, belasting };
+  return { regels: uit, sessiesOvergeslagen: overgeslagen, belasting,
+    persoonlijkePas: { tier: sessies.lid?.tier || null, betaaldeTestfixture: !!sessies.lid?.betaaldeTestfixture,
+      grens: 'Bestaande pas in eigen tijdelijke database; geen betaling of pasuitgifte bewezen.' } };
 }
 
 async function maakContext(browser, opslag) {
@@ -2288,6 +2291,7 @@ function bouw(meting) {
        samengestelde hash in `raakvlak`. */
     raakvlak: raakvlakken.verwijzing(st, hashes),
     sessiesOvergeslagen: meting.sessiesOvergeslagen,
+    persoonlijkePas: meting.persoonlijkePas,
     /* DE MACHINE STAAT ERBIJ. Deze proef tikt met een tijdslimiet, en op een
        machine die drie keer meer werk heeft dan kernen loopt een gezonde tik
        daar overheen (18 oktober 2026: van 96 naar 89 BEWEZEN zonder dat de code

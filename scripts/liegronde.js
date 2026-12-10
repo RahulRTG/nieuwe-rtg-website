@@ -188,7 +188,7 @@ async function meet() {
   const adapterServer = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP_ADAPTER } });
   const browser = await pw.chromium.launch({ args: ['--no-sandbox'] });
   try {
-    const { sessies, overgeslagen } = await haalSessies(base);
+    const { sessies, overgeslagen } = await haalSessies(base, undefined, { betaaldeTestDatamap: TMP });
     const kantoormens = await kantoorAlsPersoon(base, 'RTG-OFFICE');
     const lifestyle = await haalLifestyleLid(base, kantoormens);
     if (lifestyle.ok) sessies.lifestyle = {
@@ -197,7 +197,7 @@ async function meet() {
       uitleg: 'een door een kantoormens op naam goedgekeurd en geverifieerd Lifestyle-lid'
     };
     else overgeslagen.push({ rol: 'lifestyle', reden: lifestyle.reden });
-    const adapterSessies = await haalSessies(adapterServer.base, ['lid']);
+    const adapterSessies = await haalSessies(adapterServer.base, ['lid'], { betaaldeTestDatamap: TMP_ADAPTER });
     overgeslagen.push(...adapterSessies.overgeslagen.map((o) => ({ rol: 'os-adapter:' + o.rol, reden: o.reden })));
     const school = await haalSchoolsessies(base, sessies);
     if (!school) overgeslagen.push({ rol: 'schoolproef', reden: 'de echte les- en leerlingensessies konden niet worden gemaakt' });
@@ -231,6 +231,8 @@ async function meet() {
       uitleg: 'Bewijs 4 (waarheidsgetrouw) per onderdeel uit MAPPEN: het scherm met de persona van de rij, terwijl de backend buiten de deuren leeg antwoordt (RTG_LIEG). Zie de kop van scripts/liegronde.js.',
       grens: GRENS + '. Een scherm dat niets aan de backend vraagt, is NIET_GETEST en niet BEWEZEN.',
       sessiesOvergeslagen: overgeslagen,
+      persoonlijkePas: { tier: sessies.lid?.tier || null, betaaldeTestfixture: !!sessies.lid?.betaaldeTestfixture,
+        grens: 'Bestaande pas in eigen tijdelijke database; geen betaling of pasuitgifte bewezen.' },
       telling,
       regels: uit
     };

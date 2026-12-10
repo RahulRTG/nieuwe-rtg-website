@@ -472,7 +472,7 @@ for (const breedte of [390, 430, 699, 700, 999, 1440]) test('Leden-app: het conc
     await page.fill('#askInput', payload);
     await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {}))); });
     const content = await page.locator('#content').boundingBox();
-    const edge = await page.locator('.rtg-adaptive-bar').boundingBox();
+    const edge = await page.locator('.ds-edge-command__dock').boundingBox();
     assert.ok(content.y + content.height <= edge.y, 'the conversation scroll area ends above the Edge: ' + JSON.stringify({ content, edge }));
     await page.click('#askBtn');
     await page.waitForSelector('#chat .bubble.user', { timeout: 10000 });
@@ -581,7 +581,7 @@ test('Leden-app: Rahul begint zelf op het beginscherm en antwoordt daar ook',
     }), true, 'de vraagbalk van Rahul gaat open achter iets anders in plaats van erboven');
     assert.equal(await page.locator('.rtg-adaptive-sheet-mouth').isVisible(),true,
       'de mond van Rahul blijft zichtbaar in het open vraagvlak');
-    assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(),true,
+    assert.equal(await page.locator('.ds-edge-command__dock').isVisible(),true,
       'het vraagvlak komt uit de Edge terwijl de compacte bediening bereikbaar blijft');
 
     // en we zijn de werktafel niet kwijt: hij roepen is geen navigatie

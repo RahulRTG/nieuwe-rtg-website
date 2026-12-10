@@ -22,21 +22,17 @@ for(const width of [390,1440])test(width+'px: context, verloren antwoord, bronco
   const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block',reducedMotion:'reduce'});
   await ctx.addInitScript(token=>{localStorage.setItem('rtg_member_token',token);localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');},token);
   const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(12000);h.letOpFouten(page,errors);
-  await page.goto(srv.base+'/apps/app.html');await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
-  /* Telefoon en desktop gebruiken dezelfde zichtbare Edge-catalogus. De
-     verborgen oude desktopbibliotheek is geen tweede ingang in de V4-schil. */
-  const edgeBar=page.locator('.rtg-adaptive-bar:visible');
-  const edgeMenu=page.locator('.rtg-adaptive-bar:visible [data-rtg-adaptive-action="menu"]:visible');
-  await page.waitForFunction(()=>document.body.dataset.rtgAdaptiveReady==='true');
-  await edgeBar.hover();
-  await edgeMenu.click({timeout:h.geduld(15000)});
-  await page.locator('button[data-edge-face="all"]').click();
-  await page.locator('[data-edge-smart-search]').click();
-  await page.locator('.rtg-edge-find input:visible').fill('Food Court');
-  await page.locator('.rtg-edge-global-original a[href="/apps/foodcourt.html"]:visible').click();
-  await page.waitForURL('**/apps/foodcourt.html');const app=page;
-  assert.equal(await page.locator('.rtg-adaptive-bar').count(),1,'één Edge opent Food Court op elk formaat');
+  await page.goto(await h.pasAppAdres(srv.base,token));await page.waitForSelector('body[data-rtg-desktop-state="ready"]');
+  const dialog=await h.edgeZoek(page,'Food Court');
+  await dialog.locator('[data-edge-result="link:foodcourt"]').click();
+  await page.waitForFunction(()=>{const f=document.querySelector('#rtgCommand .ds-command-pane.actief iframe');return f&&f.contentWindow.location.pathname==='/apps/foodcourt.html';});
+  const app=page.frames().find(frame=>new URL(frame.url()).pathname==='/apps/foodcourt.html');
+  assert.ok(app,'Food Court is werkelijk geopend als werkblad');
+  assert.equal(await page.locator('.ds-edge-command').count(),1,'één Edge opent Food Court op elk formaat');
   await app.waitForSelector('.resto[data-code="KIKUNOI"]');
+  const layout = await page.evaluate(() => Array.from(document.querySelectorAll('#rtgCommand,.ds-command-main,.ds-command-surfaces,.ds-command-pane,.ds-command-frame,.ds-command-frame iframe')).map(n => { const r=n.getBoundingClientRect(),s=getComputedStyle(n); return { node:n.className||n.tagName, x:r.x,width:r.width,right:r.right, cssWidth:s.width }; }));
+  assert.ok(layout.every(n=>n.x>=0&&n.right<=width+2),'werkblad past in het venster: '+JSON.stringify(layout));
+
   await app.locator('#intentRemember').check();
   fs.mkdirSync(path.join(__dirname,'../artifacts/experience'),{recursive:true});
   await app.locator('.resto[data-code="KIKUNOI"]').scrollIntoViewIfNeeded();
@@ -73,8 +69,9 @@ for(const width of [390,1440])test(width+'px: context, verloren antwoord, bronco
      schilcontract: gemigreerde schermen hebben de centrale DS Edge, terwijl
      nog niet gemigreerde schermen de Adaptive Edge houden. De pilot mag geen
      legacy-runtime terugvragen op een scherm waar die bewust is verwijderd. */
-  await h.wachtOpSchil(page);
-  assert.equal(await page.locator('.rtg-adaptive-bar, html[data-ds] .ds-edge__balk').count(),1,
+  await app.locator('html.ds-ingebed').waitFor({state:'attached'});
+  assert.equal(await app.locator('.ds-edge__balk:visible,.rtg-adaptive-bar:visible').count(),0,'het werkblad tekent geen tweede Edge');
+  assert.equal(await page.locator('.ds-edge-command').count(),1,
     'de agenda houdt precies één centrale Edge');
   assert.ok(await app.locator('.litem .wat').first().evaluate(el=>el.getBoundingClientRect().width)>=120,'afspraaktitel houdt leesruimte');
   assert.ok(!(await app.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2)),'geen horizontale overflow');

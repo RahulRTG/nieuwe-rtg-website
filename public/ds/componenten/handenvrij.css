@@ -170,6 +170,10 @@
      hun presentatie wordt bij RTL gespiegeld, niet de opgeslagen plek. */
   .ds-handenvrij.hv-bureau.hv-verzet:dir(rtl) .ds-handenvrij__balk,
   .ds-handenvrij.hv-bureau.hv-verzet:dir(rtl) .ds-handenvrij__chat { inset-inline-start: calc(100% - var(--hv-x) - var(--hv-breed)); }
+  .ds-handenvrij.rtg-command:has(> .ds-edge-command) .ds-handenvrij__balk { z-index: 9260; }
+  .ds-handenvrij.rtg-command:has(> .ds-edge-command) .ds-handenvrij__chat { z-index: 9259; }
+  .ds-handenvrij.rtg-command:has(> .ds-edge-command):not(.hv-verzet) .ds-handenvrij__balk { inset-block-end: calc(80px + env(safe-area-inset-bottom, 0px) + 1rem); }
+  .ds-handenvrij.rtg-command:has(> .ds-edge-command):not(.hv-verzet) .ds-handenvrij__chat { inset-block-end: calc(136px + env(safe-area-inset-bottom, 0px) + 1rem); }
   .ds-handenvrij__maat { position: absolute; inset-inline-end: 0; inset-block-end: 0; inline-size: 1.1rem; block-size: 1.1rem; cursor: nwse-resize; background: linear-gradient(135deg, transparent 45%, var(--ds-glasrand) 45%, var(--ds-glasrand) 55%, transparent 55%); z-index: 3; }
   .ds-handenvrij:not(.hv-bureau) .ds-handenvrij__maat { display: none; }
   .ds-handenvrij.hv-bureau .ds-handenvrij__chat[data-stand="scherm"] { inset-inline-end: 0; inline-size: 100%; border-radius: var(--ds-radius-inhoud); }

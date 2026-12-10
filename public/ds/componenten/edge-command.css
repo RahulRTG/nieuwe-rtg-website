@@ -3,7 +3,7 @@
   .ds-edge-retired { display: none; }
   /* De lege oude dock onderschept geen tikken op de nieuwe ingang. Haar
      gesprek- en actielagen behouden hun eigen pointer-events wanneer ze open zijn. */
-  .ds-edge-retired-host { pointer-events: none !important; }
+  .ds-edge-retired-host { pointer-events: none; }
   .ds-edge-command { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 9250; color: var(--ds-cover-inkt); background: linear-gradient(color-mix(in srgb,var(--ds-cover-grond) 88%,transparent),color-mix(in srgb,var(--ds-cover-grond) 88%,transparent)),url('../../images/brand/edge-painted-20261114/texture.jpg') center / cover; font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); padding-block-end: env(safe-area-inset-bottom, 0px); box-shadow: 0 -16px 48px color-mix(in srgb,var(--ds-cover-grond) 30%,transparent),inset 0 1px color-mix(in srgb,var(--ds-cover-inkt) 9%,transparent); }
   .ds-edge-command__nav { display: grid; grid-template-columns: var(--ds-ruimte-4) minmax(100px,1fr) minmax(0,640px) minmax(100px,1fr) var(--ds-ruimte-4); align-items: center; gap: var(--ds-ruimte-4); min-block-size: 80px; box-sizing: border-box; }
   .ds-edge-command__nav::before, .ds-edge-command__nav::after { content: ''; }
@@ -28,6 +28,7 @@
   .ds-edge-command__caption { color: var(--ds-cover-metaal); font-size: var(--ds-maat-meta); letter-spacing: .08em; }
   .ds-edge-command__dialog { position: fixed; inset-block-start: auto; inset-block-end: max(100px,env(safe-area-inset-bottom,0px)); inset-inline: 0; inline-size: min(720px,calc(100% - 32px)); max-block-size: calc(100dvh - 140px); box-sizing: border-box; padding: var(--ds-ruimte-8); overflow: auto; overscroll-behavior: contain; color: var(--ds-cover-inkt); background: linear-gradient(140deg,color-mix(in srgb,var(--ds-cover-metaal) 8%,var(--ds-cover-grond)),var(--ds-cover-grond) 50%); border: 1px solid var(--ds-glasrand); border-radius: var(--ds-radius-systeem); box-shadow: var(--ds-schaduw-systeem); font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); }
   .ds-edge-command__dialog::backdrop { background: color-mix(in srgb,var(--ds-cover-grond) 48%,transparent); }
+  .ds-edge-command__dialog [hidden] { display: none; }
   .ds-edge-command__head { display: flex; justify-content: space-between; gap: var(--ds-ruimte-3); align-items: center; }
   .ds-edge-command__head h2 { margin: 0; font: 400 var(--ds-maat-kop)/1.2 var(--ds-letter-display); color: inherit; }
   .ds-edge-command__search { display: block; inline-size: 100%; box-sizing: border-box; margin-block: var(--ds-ruimte-6); padding: var(--ds-ruimte-4); min-block-size: var(--ds-doel); color: var(--ds-inkt); background: var(--ds-oppervlak); font: 400 var(--ds-maat-tekst)/1.5 var(--ds-letter-tekst); border: 0; border-radius: var(--ds-radius-capsule); }
@@ -43,7 +44,7 @@
   .ds-command-workspace { --ds-edge-screen-height: clamp(220px,32dvh,380px); }
   .ds-command-workspace[data-edge-expanded="true"] { --ds-edge-screen-height: min(65dvh,680px,calc(100dvh - 380px)); }
   .ds-command-main { min-inline-size: 0; min-block-size: 0; display: grid; grid-template-rows: 48px minmax(0,1fr); margin: 0; padding: 0; }
-  .ds-command-main:has(.ds-command-pane) { position: fixed; inset-block: 72px calc(80px + env(safe-area-inset-bottom,0px)); inset-inline: 0; z-index: 100; background: var(--ds-grond); }
+  .ds-command-main:has(.ds-command-pane) { position: fixed; inset-block: 72px calc(80px + env(safe-area-inset-bottom,0px)); inset-inline: 0; z-index: 1; background: var(--ds-grond); }
   .ds-command-tabs { display: flex; overflow-x: auto; align-items: stretch; color: var(--ds-cover-inkt); background: var(--ds-cover-grond); }
   .ds-command-tab { display: inline-flex; align-items: center; gap: var(--ds-ruimte-4); min-block-size: var(--ds-doel); padding-inline: var(--ds-ruimte-4); color: var(--ds-cover-inkt); background: transparent; border: 0; font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); cursor: pointer; }
   .ds-command-tab.actief { background: color-mix(in srgb,var(--ds-cover-inkt) 10%,transparent); }
@@ -67,11 +68,16 @@
   .ds-edge-call-minimize { position: absolute; inset-block-start: var(--ds-ruimte-6); inset-inline-end: var(--ds-ruimte-6); z-index: 10; }
   .ds-edge-call-screen { position: fixed; inset-block: 72px 200px; inset-inline: 0; z-index: 9300; display: none; flex-direction: column; color: var(--ds-cover-inkt); background: var(--ds-cover-grond); pointer-events: auto; }
   .ds-edge-call-screen.open { display: flex; }
+  .ds-edge-call-screen > video { min-block-size: 0; }
+  .ds-edge-call-screen { overflow: hidden; }
   .ds-command-workspace[data-call-open="true"] .ds-command-edge-pane { inset-block-end: calc(200px + env(safe-area-inset-bottom,0px)); }
   .ds-command-workspace[data-call-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(144px + env(safe-area-inset-bottom,0px)); }
   .ds-command-workspace[data-call-open="true"][data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 200px + env(safe-area-inset-bottom,0px)); }
   .ds-command-workspace[data-call-open="true"][data-edge-expanded="true"] { --ds-edge-screen-height: min(65dvh,680px,calc(100dvh - 444px)); }
-  @media (min-width: 1000px) { .ds-command-pane:not(.ds-command-edge-pane):not(.ds-command-main-selected) { display: block; } }
+  @media (min-width: 1000px) {
+    .ds-command-workspace.rtg-ss-workspace .ds-command-main:has(.ds-command-pane) { inset-inline-start: var(--rtg-workspace-wide,360px); inline-size: calc(100% - var(--rtg-workspace-wide,360px)); }
+    .ds-command-workspace.rtg-ss-panel .ds-command-main:has(.ds-command-pane) { inset-inline-start: var(--rtg-workspace-panel,360px); inline-size: calc(100% - var(--rtg-workspace-panel,360px)); }
+    .ds-command-pane:not(.ds-command-edge-pane):not(.ds-command-main-selected) { display: block; } }
   @media (max-width: 999px) {
     .ds-edge-command__nav { grid-template-columns: minmax(0,640px); justify-content: center; padding-inline: var(--ds-ruimte-4); }
     .ds-edge-command__nav::before, .ds-edge-command__nav::after { display: none; }

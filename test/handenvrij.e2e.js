@@ -162,6 +162,8 @@ test('de muisvrije balk werkt in een echte pagina', { skip: geenBrowser(pw) }, a
        beurten in, en die zijn van een nieuw antwoord niet te onderscheiden --
        dus wachten op "een beurt van Rahul" kan al waar zijn voordat dit verzoek
        ook maar de deur uit is. */
+    await page.evaluate(() => window.RTGRahul.open());
+    await page.locator('.hv-balk input').waitFor({ state: 'visible' });
     const hijVoor = await page.evaluate(() =>
       [...document.querySelectorAll('.hv-chat .hv-beurt.hij .hv-bel')]
         .filter((b) => !b.querySelector('.hv-tikt')).length);

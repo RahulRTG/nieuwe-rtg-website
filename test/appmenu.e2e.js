@@ -165,22 +165,9 @@ async function wachtWerelden(page) {
    horen, en de nav draagt alleen nog werelden. De voet (Rahul, Instellingen,
    Pagina-instellingen) staat in .cmd-bankvoet en niet hierin. */
 async function werelden(page) {
-  return page.evaluate(() => {
-    const nav = document.querySelector('#rtgCommand .cmd-nav');
-    const koppen = [...nav.querySelectorAll('.cmd-kop')].map((k) => k.textContent.trim());
-    const uit = [];
-    for (const el of [...nav.children]) {
-      if (el.tagName !== 'BUTTON') continue;
-      const r = el.getBoundingClientRect();
-      uit.push({
-        url: el.dataset.url || '', naam: el.textContent.trim(),
-        glyf: !!el.querySelector('.cmd-glyf svg'),
-        breed: Math.round(r.width), hoog: Math.round(r.height),
-        top: Math.round(r.top)
-      });
-    }
-    return { koppen, werelden: uit };
-  });
+  return page.locator('.ds-edge-command__dialog [data-edge-world]').evaluateAll(buttons=>({
+    werelden:buttons.map(el=>{const r=el.getBoundingClientRect();return {url:el.dataset.url,naam:el.textContent.trim(),glyf:!!el.querySelector('.cmd-glyf svg'),breed:r.width,hoog:r.height,top:r.top};})
+  }));
 }
 
 /* Open de zichtbare witte Edge-laag zoals een lid dat doet. De oude Command-
@@ -191,47 +178,21 @@ async function sluitEdgeWerkvlak(page) {
   if (await sluiten.isVisible()) await sluiten.click();
 }
 
-async function openEdge(page, gezicht) {
-  await page.waitForFunction(() => document.body.getAttribute('data-rtg-edge-2-rendered') === 'true' &&
-    document.querySelectorAll('.rtg-edge-chrome').length === 1, null, { timeout: 10000 });
-  const greep = page.locator('.rtg-edge-2-reveal');
-  if (await greep.isVisible()) await greep.click();
+async function openEdge(page) {
   await sluitEdgeWerkvlak(page);
-  const menu = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]');
-  await menu.waitFor({ state: 'visible', timeout: 5000 });
-  if (await page.locator('.rtg-edge-menu').getAttribute('aria-expanded') !== 'true') await menu.click();
-  await page.waitForSelector('.rtg-edge-index[aria-hidden="false"]', { timeout: 5000 });
-  if (gezicht) await page.locator('[role="tab"][data-edge-face="' + gezicht + '"]').click();
+  return require('./helper').edgeZoek(page,'');
 }
 
 async function openWereldWerkblad(page, url) {
-  await openEdge(page, 'all');
-  const deur = page.locator('.rtg-edge-smart-worlds a[href="' + url + '"]');
-  await deur.waitFor({ state: 'visible', timeout: 5000 });
-  await deur.click();
+  const dialog=await openEdge(page);
+  await dialog.locator('[data-edge-world][data-url="'+url+'"]').click();
 }
 
-/* De lade openen ALS hij dicht is. Nog een keer klikken sluit hem, en zolang hij
-   openstaat ligt hij over de greep heen -- dan wacht een klik zich dood op een
-   knop die eronder zit. Dat is precies wat er in de lus hieronder gebeurde. */
 async function openLade(page) {
-  if (await page.evaluate(() => !!document.querySelector('#rtgCommand.bank-open'))) return;
-  const lade = page.locator('#rtgCommand .cmd-lade');
-  if (!(await page.evaluate(() => matchMedia('(max-width:999px)').matches))) return; // breed: vaste rail
-  await page.waitForFunction(() => !document.querySelector('.rtg-edge-menu') ||
-    document.querySelector('.rtg-edge-menu[data-rtg-command-brug="true"]'), null,
-  { timeout: 5000 }).catch(() => {});
-  await sluitEdgeWerkvlak(page);
-  const edge = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]');
-  await edge.waitFor({ state: 'visible', timeout: 10000 });
-  if (await edge.isVisible()) {
-    await edge.click();
-    if (await page.evaluate(() => !!document.querySelector('#rtgCommand').__rtgSecondScreen)) {
-      const ruimte = page.locator('.rtg-edge-index[aria-hidden="false"] .rtg-edge-here-action').filter({ hasText: 'Uw ruimte' });
-      await ruimte.waitFor({ state: 'visible', timeout: 5000 }); await ruimte.click();
-    } else await require('./helper').edgeWerkbladen(page);
-  } else await lade.click();
-  await page.waitForSelector('#rtgCommand.bank-open', { timeout: 5000 });
+  if(await page.locator('#rtgCommand.bank-open').isVisible())return;
+  const dialog=await openEdge(page);
+  await dialog.getByRole('button',{name:'Uw ruimte',exact:true}).click();
+  await page.waitForSelector('#rtgCommand.bank-open',{state:'visible'});
 }
 
 test('Rahul heeft één balk en elk app-scherm houdt een veilige systeemdeur',
@@ -526,7 +487,7 @@ test('het beginscherm draagt geen gereedschapskist: het systeem komt van de witt
        geen zichtbare omweg meer; profiel, meldingen en weergave wonen in één
        warme laag die vanaf dezelfde hamburger bereikbaar is. */
     await openEdge(page, 'here');
-    const ruimte = page.locator('.rtg-edge-here-action', { hasText: 'Uw ruimte' });
+    const ruimte = page.getByRole('dialog',{name:'Uw commandocentrum',exact:true}).getByRole('button',{name:'Uw ruimte',exact:true});
     await ruimte.waitFor({ state: 'visible', timeout: 5000 });
     await ruimte.click();
     await page.waitForFunction(() => document.querySelector('#rtgCommand')
@@ -620,10 +581,10 @@ test('het witte Edge-menu zet de vier werelden bovenaan, en het springboard is w
     await wachtWerelden(page);
     await openEdge(page, 'all');
     const b = await page.evaluate(() => ({
-      koppen: [...document.querySelectorAll('.rtg-edge-face-all > h2')].map((k) => k.textContent.trim()),
-      werelden: [...document.querySelectorAll('.rtg-edge-smart-worlds a')].map((el) => {
+      koppen: [...document.querySelectorAll('.ds-edge-command__dialog section[aria-label="Uw vier werelden"] > h3')].map((k) => k.textContent.trim()),
+      werelden: [...document.querySelectorAll('.ds-edge-command__dialog [data-edge-world]')].map((el) => {
         const r = el.getBoundingClientRect();
-        return { url: new URL(el.href).pathname, naam: el.textContent.trim(),
+        return { url: el.dataset.url, naam: el.textContent.trim(),
           breed: Math.round(r.width), hoog: Math.round(r.height), top: Math.round(r.top) };
       })
     }));
@@ -634,7 +595,7 @@ test('het witte Edge-menu zet de vier werelden bovenaan, en het springboard is w
     assert.deepEqual(b.koppen, ['Uw vier werelden'],
       'het witte menu benoemt de vier werelden niet, gevonden: ' + b.koppen.join(', '));
     assert.deepEqual(b.werelden.map((w) => w.url),
-      ['/apps/wereld.html', '/apps/kantoor.html', '/apps/reizen.html', '/apps/foundation/index.html'],
+      ['/apps/rtg.html', '/apps/kantoor.html', '/apps/reizen.html', '/apps/foundation/os-publiek.html'],
       'het witte menu hoort exact LivingOS, WorkOS, TravelOS en FoundationOS bovenaan te dragen');
     const onzichtbaar = b.werelden.filter((w) => w.breed < 8 || w.hoog < 8);
     assert.deepEqual(onzichtbaar.map((w) => w.naam), [],
@@ -697,7 +658,7 @@ test('elke hoofdwereld houdt een volwaardig beeldmerk op de instappas',
     await page.setViewportSize({ width: 393, height: 852 });
     await page.goto(base + '/apps/app.html?pas=rtg', { waitUntil: 'domcontentloaded' });
     await wachtWerelden(page);
-    await openLade(page);
+    await openEdge(page);
 
     const b = await werelden(page);
     assert.deepEqual(b.werelden.map((w) => w.url).sort(),
@@ -733,10 +694,10 @@ test('elke wereld in het witte Edge-menu opent ook echt zijn huis, als werkblad'
     await wachtWerelden(page);
 
     const homes = [
-      { naam: 'LivingOS', url: '/apps/wereld.html' },
+      { naam: 'LivingOS', url: '/apps/rtg.html' },
       { naam: 'WorkOS', url: '/apps/kantoor.html' },
       { naam: 'TravelOS', url: '/apps/reizen.html' },
-      { naam: 'FoundationOS', url: '/apps/foundation/index.html' }
+      { naam: 'FoundationOS', url: '/apps/foundation/os-publiek.html' }
     ];
     for (const w of homes) {
       await openWereldWerkblad(page, w.url);
@@ -788,7 +749,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
     const maat = await page.evaluate(() => {
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const doc = f.contentDocument;
-      const balk = document.querySelector('.rtg-adaptive-bar');
+      const balk = document.querySelector('.ds-edge-command__dock');
       const eigen = doc.querySelector('.hoofdtabs');
       /* Een ds-scherm draagt zijn eigen Edge; in een blad hoort die te wijken
          voor de ene Edge van de werktafel, en telt hij dus mee als onderbalk. */
@@ -798,7 +759,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
         el.getBoundingClientRect().height > 0);
       return {
         frameTop: Math.round(f.getBoundingClientRect().top),
-        schilbalk: zichtbaar(balk) && document.querySelectorAll('.rtg-adaptive-edge').length === 1,
+        schilbalk: zichtbaar(balk) && document.querySelectorAll('.ds-edge-command').length === 1,
         eigenBalk: zichtbaar(eigen),
         wereldbalk: zichtbaar(werelden),
         onderbalken: [balk, eigen, eigenEdge].filter(zichtbaar).length,
@@ -890,7 +851,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
     const bureau = await page.evaluate(() => {
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const tabs = f.contentDocument.querySelector('.hoofdtabs');
-      const schil = document.querySelector('.rtg-adaptive-bar');
+      const schil = document.querySelector('.ds-edge-command__dock');
       return { tabs: getComputedStyle(tabs).display !== 'none' && tabs.getBoundingClientRect().height > 0,
         schil: getComputedStyle(schil).display !== 'none' && schil.getBoundingClientRect().height > 0 };
     });
@@ -913,8 +874,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     await wachtWerelden(page);
     // Het openbare Living-register blijft via Werkbladen bereikbaar. De
     // wereldkiezer opent inmiddels de persoonlijke home /apps/wereld.html.
-    await openLade(page);
-    await page.locator('#rtgCommand .cmd-nav button[data-url="/apps/rtg.html"]').click();
+    await openWereldWerkblad(page,'/apps/rtg.html');
     await page.waitForFunction(() => {
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return !!(f && f.contentDocument && /\/apps\/rtg\.html$/.test(f.contentWindow.location.pathname));
@@ -942,7 +902,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const doc = f.contentDocument;
       return {
         acties: window.RTGAdaptief.context().acties,
-        schil: zichtbaar(document.querySelector('.rtg-adaptive-bar')) && document.querySelectorAll('.rtg-adaptive-edge').length === 1,
+        schil: zichtbaar(document.querySelector('.ds-edge-command__dock')) && document.querySelectorAll('.ds-edge-command').length === 1,
         bank: zichtbaar(doc.querySelector('#rvBank')),
         rahul: zichtbaar(doc.querySelector('#rvRahul')),
         /* Reizen & Veilig staat op het Design System: in een blad tekent het
@@ -976,7 +936,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe'), doc = f.contentDocument;
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
-      return { eigenaren: [...document.querySelectorAll('.rtg-adaptive-bar'), doc.querySelector('.tos-nav'), doc.querySelector('.ds-edge__balk')].filter(zichtbaar).length,
+      return { eigenaren: [...document.querySelectorAll('.ds-edge-command__dock'), doc.querySelector('.tos-nav'), doc.querySelector('.ds-edge__balk')].filter(zichtbaar).length,
         travel: zichtbaar(doc.querySelector('.tos-nav')), ingebed: doc.documentElement.classList.contains('ds-ingebed'),
         kop: zichtbaar(doc.querySelector('.ds-kop')) };
     }), { eigenaren: 1, travel: false, ingebed: true, kop: false },
@@ -1004,7 +964,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     const vervoer = await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
-      const buiten = [...document.querySelectorAll('.rtg-adaptive-bar')];
+      const buiten = [...document.querySelectorAll('.ds-edge-command__dock')];
       const frames = [...document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane > .ds-command-frame > iframe')];
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       const leaf = frames.find(f => f.contentWindow.location.pathname === '/apps/ov.html');
@@ -1101,7 +1061,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       const leaf = frames.find(f => f.contentWindow.location.pathname === '/apps/navigatie.html');
       return { bank: zichtbaar(rv.contentDocument.querySelector('#rvBank')),
-        schil: zichtbaar(document.querySelector('.rtg-adaptive-bar')) && document.querySelectorAll('.rtg-adaptive-edge').length === 1,
+        schil: zichtbaar(document.querySelector('.ds-edge-command__dock')) && document.querySelectorAll('.ds-edge-command').length === 1,
         kindnav: zichtbaar(leaf && leaf.contentDocument.querySelector('.tos-nav')),
         directeBladen: frames.length };
     });
@@ -1119,7 +1079,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
       const frames = [...document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane > .ds-command-frame > iframe')];
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       const leaf = frames.find(f => f.contentWindow.location.pathname === '/apps/navigatie.html');
-      return [document.querySelector('.rtg-adaptive-bar'), rv.contentDocument.querySelector('#rvBank'),
+      return [document.querySelector('.ds-edge-command__dock'), rv.contentDocument.querySelector('#rvBank'),
         leaf.contentDocument.querySelector('.tos-nav')].filter(zichtbaar).length;
     }), 1, 'na terugdraaien naar telefoon verschijnen de drie balken opnieuw');
 
@@ -1229,7 +1189,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
       const zichtbaar = (el) => !!(el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0);
       return { state: r.dataset.rtgSecondScreen, top: Math.round(rect.top), bottom: Math.round(innerHeight - rect.bottom),
         width: Math.round(rect.width), modules: r.querySelectorAll('[data-ss-module]').length,
-        balken: [document.querySelector('.rtg-adaptive-bar')].filter(zichtbaar).length,
+        balken: [document.querySelector('.ds-edge-command__dock')].filter(zichtbaar).length,
         overloop: b.scrollWidth > b.clientWidth,
         personal: document.body.hasAttribute('data-rtg-personal-surface'),
         quick: [...r.querySelectorAll('.rtg-ss-quick > .rtg-ss-quick-door')].map(x => x.textContent.replace('›', '').trim()),
@@ -1287,7 +1247,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     await page.click('#rtgCommand [data-ss-action="close"]');
     await page.waitForFunction(() => {
       const r = document.getElementById('rtgCommand');
-      const deur = document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]') ||
+      const deur = document.querySelector('.ds-edge-command__lips') ||
         r.querySelector('.cmd-lade');
       return r.dataset.rtgSecondScreen === 'peek' && document.activeElement === deur;
     });
@@ -1309,7 +1269,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     }, null, { timeout: 10000 });
     assert.equal(await page.evaluate(() => {
       const r = document.getElementById('rtgCommand');
-      return [...document.querySelectorAll('.rtg-adaptive-bar')].filter(x => getComputedStyle(x).display !== 'none').length;
+      return [...document.querySelectorAll('.ds-edge-command__dock')].filter(x => getComputedStyle(x).display !== 'none').length;
     }), 1, 'na een moduleactie hoort nog steeds één onderdock zichtbaar te zijn');
     await page.click('#rtgCommand [data-ss-action="close"]');
     await page.keyboard.press('Escape');

@@ -6443,6 +6443,8 @@ var RTG_BOUW = '22a96cce';
   const zonderQuery = u => { const s = String(u || ''), h = s.indexOf('#'); return (h < 0 ? s : s.slice(0, h)).split('?')[0] + (h < 0 ? '' : s.slice(h)); };
   window.RTGAppCatalogusPoort = url => {
     const doel = zonderQuery(url), ids = [];
+    // Ook rolgebonden links buiten de korte wereldindeling blijven bewaakt.
+    for (const key of Object.keys(LINKS)) if (zonderQuery(LINKS[key].url) === doel) ids.push('link:' + key);
     for (const w of window.RTGWorkspaceWorldCatalog || []) for (const i of w.items || []) if (i.url && zonderQuery(i.url) === doel) ids.push(i.id);
     return ids.length ? ids.some(id => gidsToegang(id)) : null;
   };
@@ -6464,11 +6466,33 @@ var RTG_BOUW = '22a96cce';
     }
     return null;
   }
+  let edgeCatalog = [], edgeLoading;
+  function edgeReady() {
+    if (!edgeLoading) edgeLoading = fetch('/shared/interface/world-widget-catalog.json').then(r => {
+      if (!r.ok) throw new Error('Catalogus niet beschikbaar'); return r.json();
+    }).then(data => {
+      if (!Array.isArray(data.apps)) throw new Error('Catalogus ontbreekt');
+      edgeCatalog = data.apps.filter(a => a && /^[a-z0-9][a-z0-9-]*$/.test(a.id) && typeof a.name === 'string' &&
+        /^\/apps\/(?:[\w-]+\/)*[\w-]+\.html(?:[?#][^\s]*)?$/.test(a.url));
+    }).catch(error => { edgeLoading = null; throw error; });
+    return edgeLoading;
+  }
+  function edgeCatalogRows(rows) {
+    const seen = new Set(rows.map(r => r.url).filter(Boolean));
+    for (const app of edgeCatalog) {
+      const world = (window.RTGWorkspaceWorldCatalog || []).find(w => w.id === app.world + 'os');
+      if (!world || seen.has(app.url) || window.RTGAppCatalogusPoort(app.url) === false) continue;
+      const key = Object.keys(LINKS).find(k => zonderQuery(LINKS[k].url) === zonderQuery(app.url));
+      seen.add(app.url);
+      rows.push({ id: key ? 'link:' + key : 'catalog:' + app.id, name: app.name, world: world.name, url: app.url, kind: 'destination' });
+    }
+  }
   function edgeResultaten(query) {
     const gids = edgeGids();
     if (gids.status !== 'ready') return [];
     const q = String(query || '').trim().toLocaleLowerCase();
     const rijen = gids.matches.map(m => ({ ...m, url: edgeAdres(m.id) }));
+    edgeCatalogRows(rijen);
     osActies().forEach(a => rijen.push({ id: 'setting:' + a.naam, name: a.naam, world: 'Instellingen', kind: 'setting' }));
     // Handelingen zijn vindplaatsen, nooit een machtiging tot uitvoeren.
     if (q) for (const h of HANDELINGEN) {
@@ -6482,7 +6506,7 @@ var RTG_BOUW = '22a96cce';
     return rijen.filter(m => !q || (m.name + ' ' + m.world + ' ' + m.id).toLocaleLowerCase().includes(q));
   }
   window.RTGEdgeDirectory = Object.freeze({
-    search: edgeResultaten,
+    search: edgeResultaten, ready: edgeReady,
     open: function (id, target, query) {
       const match = edgeResultaten(query).find(m => m.id === id);
       if (!match) return { ok: false, reason: 'Uw toegang of sessie is gewijzigd. Zoek opnieuw.' };

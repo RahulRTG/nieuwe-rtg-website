@@ -30,5 +30,19 @@
       svg.setAttribute('stroke-linejoin', 'round'); svg.innerHTML = path; button.prepend(svg);
     });
   }
-  w.RTGEdgeNavigation = Object.freeze({ decorate: decorate, icons: icons });
+  function worlds(host, rows, choose) {
+    var doors = Array.from(d.querySelectorAll('#rtgCommand .cmd-nav [data-url]'));
+    var featured = rows.filter(function (row) { return row.kind === 'world' && doors.some(function (n) { return n.dataset.url === row.url; }); });
+    var heading = d.createElement('h3'); heading.textContent = 'Uw vier werelden'; host.append(heading);
+    featured.forEach(function (row) {
+      var b = d.createElement('button'); b.type = 'button'; b.className = 'ds-edge-command__result';
+      b.textContent = row.name; b.onclick = function () { choose(row); };
+      b.dataset.edgeWorld = row.id; b.dataset.url = row.url;
+      var source = doors.find(function (n) { return n.dataset.url === row.url; });
+      var mark = source && source.querySelector('.cmd-glyf'); if (mark) b.prepend(mark.cloneNode(true));
+      host.append(b);
+    });
+    return rows.filter(function (row) { return featured.indexOf(row) === -1; });
+  }
+  w.RTGEdgeNavigation = Object.freeze({ decorate: decorate, icons: icons, worlds: worlds });
 })(window, document);

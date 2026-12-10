@@ -1863,11 +1863,21 @@ async function edgeRahul(page) {
 }
 
 async function persoonlijkCommandocentrum(page) {
+  const bestaand = page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true });
+  if (await bestaand.isVisible()) return bestaand;
   const knop = page.getByRole('button', { name: /^(Open persoonlijk commandocentrum|Persoonlijk commandocentrum)$/ });
   if (!await knop.isVisible()) return null;
   await knop.click();
   const dialog = page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true });
   await dialog.waitFor({ state: 'visible' });
+  return dialog;
+}
+
+async function edgeZoek(page, query) {
+  await page.getByRole('button', { name: 'Open persoonlijk commandocentrum', exact: true }).waitFor({ state: 'visible' });
+  const dialog = await persoonlijkCommandocentrum(page);
+  await page.waitForFunction(() => document.querySelector('.ds-edge-command__dialog')?.getAttribute('aria-busy') !== 'true');
+  await dialog.getByRole('searchbox', { name: 'Zoek alle RTG-functies' }).fill(query);
   return dialog;
 }
 
@@ -1945,7 +1955,7 @@ async function bankDeur(page, naam, opties) {
   await deur.click();
 }
 
-module.exports = { startBrowser, testMotor, testMotoren, webkitAfbreking, afbrekingsTekst, afgebrokenIn, edgeActies, edgeBediening, edgeRahul, edgeCatalogus, edgeWerkbladen, bankDeur, pasAppAdres, bewaakKind, binnenEenDag, browserOpties, drukte, elevateTier, geduld, geenBrowser, wachtOpWaarde, wachtOpSchil,
+module.exports = { startBrowser, testMotor, testMotoren, webkitAfbreking, afbrekingsTekst, afgebrokenIn, edgeActies, edgeBediening, edgeRahul, edgeZoek, edgeCatalogus, edgeWerkbladen, bankDeur, pasAppAdres, bewaakKind, binnenEenDag, browserOpties, drukte, elevateTier, geduld, geenBrowser, wachtOpWaarde, wachtOpSchil,
   installeerNepMicrofoon, kantoorAlsPersoon, kantoorKoppelBody, maakBetaaldRtgTestaccount, zaakMensOpNaam, keurLidGoed, laadPlaywright, laadScherm, metGedeeldeBrowser, letOpFouten,
   nepMediaArgs, opstartGeduld, startServer, stroomAdres, stop, stopHard, stopNet, veegDoor, volgVerzoeken, vrijePoort, vrijePoortReeks, efemeerBereik,
   wachtOpRust, wachtTot, wachtOpTekst, wachtOpZichtbaar, wachtOpVerandering,

@@ -255,11 +255,12 @@ test('Edge voert appbediening uit, controleert actuele beschikbaarheid en sluit 
     }, account.token);
     const page = await context.newPage();
     await page.goto(await pasAppAdres(base, account.token), { waitUntil: 'domcontentloaded' });
-    await wacht(page, '/apps/app.html');
+    await page.locator('.ds-edge-command__lips').waitFor({state:'visible'});
     await page.waitForSelector('#rtgCommand[data-stand="open"]');
+    await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
     assert.equal(await page.locator('.cmd-balk').isVisible(), false);
 
-    await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]').click();
+    await require('./helper').edgeRahul(page);
     await page.locator('.rtg-adaptive-question input').fill('open LIFE');
     await page.locator('.rtg-adaptive-question button').click();
     await page.waitForFunction(() => Array.from(document.querySelectorAll('.ds-command-pane iframe'))

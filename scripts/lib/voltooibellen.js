@@ -36,6 +36,10 @@ async function verbind(post, A, B) {
 }
 
 async function bereidToestel(toestel, base, token, adres) {
+  toestel.stroomAntwoorden = [];
+  toestel.p.on('response', r => {
+    if (new URL(r.url()).pathname === '/api/stroom/ticket') toestel.stroomAntwoorden.push(r.status());
+  });
   await installeerNepMicrofoon(toestel.ctx);
   await toestel.ctx.route('**/api/onboarding/status', (r) => r.fulfill({ status: 200, contentType: 'application/json',
     body: JSON.stringify({ klaar: true }) }));
@@ -78,8 +82,8 @@ async function kiesContact(beller, ontvanger, contact) {
 }
 
 async function neemOp(toestel) {
-  await toestel.observeer('.rtg-edge-live__accept');
-  await toestel.p.click('.rtg-edge-live__accept');
+  const knop = toestel.p.locator('.ds-edge-call').getByRole('button', { name: 'Opnemen', exact: true });
+  await knop.waitFor({state:'visible'}); await knop.click();
 }
 
 const ontvangst = (p) => p.evaluate(async () => {
@@ -144,7 +148,11 @@ async function bewaarPeer(toestellen) {
 
 async function controleerDezelfdePeer(toestellen) {
   for (const toestel of toestellen) {
-    await toestel.p.waitForFunction(() => window.RTGRealtime?.source?.readyState === 1, null, { timeout: 30000 });
+    try { await toestel.p.waitForFunction(() => window.RTGRealtime?.source?.readyState === 1, null, { timeout: 30000 }); }
+    catch (error) {
+      const stand = await toestel.p.evaluate(() => ({ stroom: window.RTGRealtime?.source?.readyState, peer: window.__rtgCall()?.pc?.connectionState }));
+      throw new Error('Signaling niet hersteld: ' + JSON.stringify({ ...stand, tickets: toestel.stroomAntwoorden.slice(-10) }), { cause: error });
+    }
     assert.equal(await toestel.p.evaluate(() => window.__rtgCall()?.pc === window.__testPcVoorHerstel), true,
       'signalingherstel start geen tweede gesprek');
   }
@@ -158,8 +166,8 @@ async function bewaarGespreksmiddelen(toestellen) {
 }
 
 async function hangOp(a, b) {
-  await a.observeer('.rtg-edge-live__danger');
-  await a.p.click('.rtg-edge-live__danger', { timeout: 10000 });
+  const knop = a.p.locator('.ds-edge-call').getByRole('button', { name: 'Ophangen', exact: true });
+  await knop.waitFor({state:'visible'}); await knop.click({timeout:10000});
   await a.p.waitForFunction(() => !(window.__rtgCall && window.__rtgCall()), null, { timeout: 10000 });
   await b.p.waitForFunction(() => !(window.__rtgCall && window.__rtgCall()), null, { timeout: 15000 });
   for (const toestel of [a, b]) assert.equal(await toestel.p.evaluate(() => {

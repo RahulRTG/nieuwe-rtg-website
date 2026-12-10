@@ -2,7 +2,7 @@
 (function (w, d) {
   'use strict';
   if (w.RTGPersonalCommand) return;
-  var root, dialog, input, list, status, target, count, more, returnFocus, limit = 12, toolbar;
+  var root, dialog, input, list, status, target, count, more, returnFocus, limit = 12, toolbar, worlds;
   function el(tag, cls, text) { var n = d.createElement(tag); n.className = cls || ''; if (text) n.textContent = text; return n; }
   function button(text, action, cls) { var b = el('button', cls || 'ds-edge-command__button', text); b.type = 'button'; b.onclick = action; return b; }
   function command() { return w.RTGCommand && w.RTGCommand.actief && w.RTGCommand.actief() ? w.RTGCommand : null; }
@@ -22,6 +22,10 @@
     list.textContent = ''; tell('');
     var rows = w.RTGEdgeDirectory ? w.RTGEdgeDirectory.search(input.value) : [];
     count.textContent = rows.length + ' onderdelen';
+    worlds.replaceChildren(); worlds.hidden = !!input.value.trim();
+    if (!worlds.hidden) {
+      if (w.RTGEdgeNavigation) rows = w.RTGEdgeNavigation.worlds(worlds, rows, choose);
+    }
     if (!rows.length) list.append(el('p', '', 'Geen passend onderdeel gevonden. Probeer een andere naam, of vraag Rahul.'));
     rows.slice(0, limit).forEach(function (row) {
       var b = button('', function () { choose(row); }, 'ds-edge-command__result');
@@ -37,8 +41,18 @@
     input.value = query || ''; target.value = 'main'; limit = 12; search();
     if (!dialog.open) dialog.showModal();
     input.focus();
+    var D = w.RTGEdgeDirectory;
+    if (D && D.ready) {
+      dialog.setAttribute('aria-busy', 'true');
+      D.ready().then(function () { if (dialog.open) search(); }).catch(function () { if (dialog.open) tell('De volledige applijst kon niet worden geladen. Open het commandocentrum opnieuw om te proberen.'); }).finally(function () { dialog.setAttribute('aria-busy', 'false'); });
+    }
   }
   function settings() { var b = d.getElementById('osCcBtn'); if (b) { close(); b.click(); } else open('instellingen'); }
+  function personal() {
+    var host = d.getElementById('rtgCommand'), owner = host && host.__rtgSecondScreen;
+    if (!owner) return tell('Uw ruimte is nog niet beschikbaar. Probeer opnieuw.');
+    close(); owner.setState('panel');
+  }
   function rahul() { close(); if (w.RTGAdaptiveEdge) return w.RTGAdaptiveEdge.openView('rahul'); var C = command(); if (C) C.rahul(); }
   function surfaces() {
     if (!root) return;
@@ -93,12 +107,13 @@
     [['main', 'Hoofdscherm'], ['edge', 'Edge-scherm']].forEach(function (r) { var opt = el('option', '', r[1]); opt.value = r[0]; target.append(opt); });
     var tools = el('div', 'ds-edge-command__tools');
     tools.append(target, button('Vraag Rahul', rahul), button('Acties op dit scherm', function () { close(); if (w.RTGAdaptiveEdge) w.RTGAdaptiveEdge.openView('now'); }), button('Berichten', function () { input.value = 'berichten'; search(); }),
-      button('Deze taak in Edge', function () { if (result(command().pinCurrent())) close(); }));
+      button('Deze taak in Edge', function () { if (result(command().pinCurrent())) close(); }), button('Uw ruimte', personal));
+    worlds = el('section', 'ds-edge-command__results'); worlds.setAttribute('aria-label', 'Uw vier werelden');
     count = el('p', 'ds-edge-command__caption');
     list = el('div', 'ds-edge-command__results'); list.setAttribute('aria-label', 'Gevonden functies');
     more = button('Meer onderdelen', function () { limit += 24; search(); });
     status = el('p', 'ds-edge-command__status'); status.setAttribute('role', 'status');
-    dialog.append(input, tools, status, count, list, more);
+    dialog.append(worlds, input, tools, status, count, list, more);
     dialog.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
     dialog.addEventListener('keydown', function (e) {
       var rows = Array.from(list.querySelectorAll('button'));

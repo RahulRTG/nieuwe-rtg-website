@@ -49,7 +49,8 @@ async function load(){
   }
 }
 function toegang(label,href){
-  var a=el('a','ds-knop ds-knop--primair ds-knop--breed',label);a.href=href;a.dataset.lwPrimary='';
+  var a=el('a','ds-knop ds-knop--primair ds-knop--breed',label);
+  if(href==='/apps/ik.html')a.href='/apps/ik.html';else a.href='/apps/app.html';a.dataset.lwPrimary='';
   d.getElementById('lwContent').replaceChildren(a);syncEdge();
 }
 function drawFields(fields){

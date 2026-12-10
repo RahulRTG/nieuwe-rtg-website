@@ -135,11 +135,7 @@
     var t = nu(), gebreken = [], A = adaptief();
     haak(A);
     var c = A ? A.context() : null, snap = core();
-    /* In de schil zet alleen de brug (adaptief/brug.js) een context, en die geeft
-       door wat het BLAD zei: dan is dat de herkomst, en niet `scherm`. */
-    /* Een scherm dat zijn eigen contextbron verklaart blijft ook in de
-       werktafel een schermbron; alleen hosts zonder die verklaring vallen
-       terug op de actieve bladcontext. */
+    /* De brug geeft bladcontext door; een expliciete schermbron blijft scherm. */
     var bij = d.body && d.body.getAttribute('data-rtg-context-bron') ? 'scherm' :
       (d.getElementById('rtgCommand') ? 'blad' : 'scherm');
     var trust = (c && c.rail && c.rail.length) ? veld(kopie(c.rail), bij + ':rail', 'ui', contextGezien) :

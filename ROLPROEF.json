@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-10T21:34:29.603Z",
-  "commit": "af3d3a131",
+  "op": "2026-12-10T22:03:27.018Z",
+  "commit": "1e0ae3ee4",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 0,
   "instrument": "scripts/rolproef-route.js",
   "node": "v24.18.0"
  },
@@ -1494,7 +1494,7 @@
   "nietTeKruisen": 94,
   "aclOpen": 0,
   "privacyLek": 0,
-  "onbeslist": 2,
+  "onbeslist": 0,
   "zijeffecten": 0,
   "blindeRondes": 0,
   "begrenzing": 100000
@@ -113059,12 +113059,11 @@
    "eigenRoute": {
     "methode": "POST",
     "pad": "/api/site/domein",
-    "status": 0,
-    "reden": "sites lezen member gaf 403"
+    "status": 200
    },
-   "acl": "onbeslist",
-   "privacy": "onbeslist",
-   "reden": "geen volledige ruwe rolproef met expliciete weigeringen en levende eigen sessies"
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
   },
   {
    "bewijsVersie": 2,
@@ -147435,12 +147434,11 @@
    "eigenRoute": {
     "methode": "POST",
     "pad": "/api/supplier/site/domein",
-    "status": 0,
-    "reden": "sites lezen member gaf 403"
+    "status": 200
    },
-   "acl": "onbeslist",
-   "privacy": "onbeslist",
-   "reden": "geen volledige ruwe rolproef met expliciete weigeringen en levende eigen sessies"
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
   },
   {
    "bewijsVersie": 2,

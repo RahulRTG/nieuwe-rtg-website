@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-11-14T19:44:50.219Z",
-    "commit": "14fdf48d6",
+    "op": "2026-12-10T11:59:26.613Z",
+    "commit": "14ac165ee",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v26.13.1"
+    "node": "v24.18.0"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -19,8 +19,8 @@
   "voegtToe": 25,
   "nietTeLezen": 4,
   "voegtToeIsGeenGoedkeuring": true,
-  "handwerkPlekken": 6,
-  "handwerkVergelijkt": 6,
+  "handwerkPlekken": 7,
+  "handwerkVergelijkt": 7,
   "handwerkGeenVergelijking": 0,
   "plekken": [
     {
@@ -516,7 +516,7 @@
     },
     {
       "bestand": "server/kern/pay/verzoeken.js",
-      "regel": 91,
+      "regel": 86,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -704,7 +704,18 @@
     },
     {
       "bestand": "server/kern/experience/opslag.js",
-      "regel": 83,
+      "regel": 96,
+      "opzoeker": "idemLees",
+      "gevondenAls": "r",
+      "vergeleken": [
+        "fingerprint"
+      ],
+      "uitspraak": "vergelijkt",
+      "regelTekst": "const r = idemLees(key, idemKey);"
+    },
+    {
+      "bestand": "server/kern/experience/opslag.js",
+      "regel": 109,
       "opzoeker": "idemLees",
       "gevondenAls": "eerder",
       "vergeleken": [

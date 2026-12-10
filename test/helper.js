@@ -1781,6 +1781,9 @@ async function edgeActies(page) {
   // Chat/mail lenen hun echte invoer aan de surface; haar mond opent dezelfde
   // acties. Nooit op de bewust verborgen oude balk blijven wachten.
   if (!await page.locator('.rtg-adaptive-sheet').isVisible()) {
+    const command = await persoonlijkCommandocentrum(page);
+    if (command) await command.getByRole('button', { name: 'Acties op dit scherm', exact: true }).click();
+    else {
     const mounted = page.locator('.rtg-adaptive-surface [data-rtg-adaptive-action="ai"]');
     if (await mounted.isVisible()) await mounted.click();
     else {
@@ -1797,6 +1800,7 @@ async function edgeActies(page) {
       }
       await context.focus();
       await context.click();
+    }
     }
   }
   await page.waitForSelector('.rtg-adaptive-sheet:not([hidden])', { state: 'visible' });
@@ -1835,6 +1839,11 @@ async function edgeBediening(page, naam, actieId) {
    van de vijf vloeiende standen en draagt daarna over aan het beveiligde
    gesprek. Tests nemen dezelfde zichtbare route als een gebruiker. */
 async function edgeRahul(page) {
+  const command = await persoonlijkCommandocentrum(page);
+  if (command) {
+    await command.getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
+    return;
+  }
   const mouth = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]');
   if (await mouth.isVisible()) await mouth.click();
   else await page.locator('.rtg-adaptive-sheet [data-rtg-sheet-action="ai"]').click();
@@ -1851,6 +1860,15 @@ async function edgeRahul(page) {
   const open = page.getByRole('button', { name: 'Open beveiligd gesprek' });
   await open.waitFor({ state: 'visible' });
   await open.click();
+}
+
+async function persoonlijkCommandocentrum(page) {
+  const knop = page.getByRole('button', { name: /^(Open persoonlijk commandocentrum|Persoonlijk commandocentrum)$/ });
+  if (!await knop.isVisible()) return null;
+  await knop.click();
+  const dialog = page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true });
+  await dialog.waitFor({ state: 'visible' });
+  return dialog;
 }
 
 async function edgeWerkbladen(page) {
@@ -1895,6 +1913,13 @@ async function bankDeur(page, naam, opties) {
   /* Tijdens login wordt de gesloten Command-root door de echte werktafel
      vervangen. Een kort zichtbare gesloten root is nog geen bedienbare deur. */
   await page.waitForSelector('#rtgCommand[data-stand="open"]', { state: 'visible', timeout: 10000 });
+  const command = page.locator('.ds-edge-command__nav');
+  if (await command.isVisible()) {
+    if (naam === 'Rahul') await edgeRahul(page);
+    else if (naam === 'Instellingen') await command.getByRole('button', { name: 'Instellingen', exact: true }).click();
+    else throw new Error('Onbekende bankdeur: ' + naam);
+    return;
+  }
   if (naam === 'Rahul') {
     await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]').click({ timeout: ms });
     return;

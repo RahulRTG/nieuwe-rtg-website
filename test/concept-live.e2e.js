@@ -94,7 +94,7 @@ test('het lid past het Rome-concept op het scherm aan; Rahul en de Edge werken m
        wordt niet als tweede knop zichtbaar. */
     const edgeRahul = page.locator('[data-ds-edge="rahul"]');
     await edgeRahul.waitFor({ state: 'visible', timeout: 20000 });
-    await edgeRahul.click();
+    await require('./helper').edgeRahul(page);
     const edgeVeld = page.locator('.ds-edge__veld[aria-label="Vraag Rahul"]');
     await edgeVeld.waitFor({ state: 'visible', timeout: 10000 });
     await edgeVeld.fill('Ik wil met zes vrienden vier dagen naar Rome, maximaal 800 euro per persoon.');

@@ -119,7 +119,7 @@ test('een aangewezen reisaanvraag reist van het scherm tot in de prompt, en alle
     // 2b) Dezelfde weg via de Edge van het Design System: Rahul in de balk
     //     stuurt de verwijzing van het blikveld mee (/ds/edge-modi.js).
     const voorEdge = model.verzoeken.length;
-    await page.locator('.ds-edge__balk [data-ds-edge="rahul"]').click();
+    await require('./helper').edgeRahul(page);
     await page.locator('.ds-edge__veld').fill('Wat staat er in deze aanvraag?');
     /* Het model krijgt de prompt voordat /api/fluister antwoordt; wachten op
        dat antwoord is dus wachten op de toestand en niet op de klok. */

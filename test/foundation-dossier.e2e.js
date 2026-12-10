@@ -1,6 +1,5 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const fs = require('node:fs');
 const { startServer, stopHard, laadPlaywright, browserOpties, geenBrowser, keurLidGoed, letOpFouten } = require('./helper');
 const { registreerGratis } = require('../scripts/lib/gratisaccount');
 const { post } = require('./lib/foundation-kind-browser');
@@ -46,7 +45,9 @@ for (const width of [390, 1440]) test('Foundation dossier ' + width + ': echte u
     assert.equal(await page.locator('#dossierUit').getAttribute('data-user-content'), '');
     const wachtDownload = page.waitForEvent('download'); await page.locator('#dossierBewaar').click(); const download = await wachtDownload;
     assert.equal(download.suggestedFilename(), 'mijn-gespreksdossier.txt');
-    assert.equal(fs.readFileSync(await download.path(), 'utf8'), eerste.text);
+    const chunks = [];
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk);
+    assert.equal(Buffer.concat(chunks).toString('utf8'), eerste.text);
     assert.equal(await page.locator('#chat .ik').count(), 0, 'dossier is geen verzonnen coachbeurt');
     await page.route('**/api/foundation/hulp/ai', r => r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"Tijdelijk niet bereikbaar"}' }), { times: 1 });
     await page.locator('#dossierMaak').click();

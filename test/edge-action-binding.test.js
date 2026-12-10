@@ -111,8 +111,10 @@ function bridge() {
 
 test('framebrug behoudt effect/herstel, reden en bevestiging; succes volgt echte async afronding', async () => {
   const b = bridge(); let resolve, arg;
+  b.parent.document.body = { getAttribute: () => 'app' };
   b.child.declare({ gewicht: 'zwaar', herstel: 'compensatie', effect: 'server', doe: (a) => { arg = a; return new Promise((r) => { resolve = r; }); } });
   b.child.set('pay'); b.flush();
+  assert.equal(b.parent.A.context().bron, 'docs', 'het actieve werkblad blijft de bron, ook op een host met eigen beginschermcontext');
   const cap = b.parent.A.capability('deel'); assert.equal(cap.herstel, 'compensatie'); assert.equal(cap.effect, 'server');
   b.parent.G.voerId('deel'); const done = b.parent.hold(); b.flush();
   assert.equal(arg.reden, 'Gecontroleerd'); assert.equal(arg.bevestigd, true); assert.equal(arg.gewicht, 'zwaar');

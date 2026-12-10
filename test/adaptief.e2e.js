@@ -253,7 +253,7 @@ test('de contextuele schilbalk', { skip: geenBrowser(pw), concurrency: false }, 
         await page.locator('.rtg-adaptive-controls .cmd-actie').first().click();
         await wachtOpRust(page);
         const na = await fr.locator('#tekst').innerHTML();
-        assert.notEqual(na, voor, 'een tik in de balk hoort het document te veranderen');
+        assert.notEqual(na, voor, 'een tik in de balk hoort het document te veranderen: ' + JSON.stringify(await page.evaluate(() => ({ rail: window.RTGRail && RTGRail.staat(), context: RTGAdaptief.context().bron }))));
         assert.ok(/<b>|<strong>/i.test(na), 'er hoort vette tekst te staan');
       });
     });

@@ -62,7 +62,7 @@ async function wachtWerktafel(toestel, metLive) {
 }
 
 async function openViaRahul(toestel) {
-  await toestel.p.click('.rtg-adaptive-item[aria-label="Praat met Rahul"]');
+  await require('../../test/helper').edgeRahul(toestel.p);
   const vraag = toestel.p.locator('input[placeholder^="Vraag Rahul"]:visible').first();
   await vraag.fill('open videobellen');
   await vraag.press('Enter');

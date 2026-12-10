@@ -176,11 +176,13 @@
   function start() {
     var b = balk();
     if (b) haak(b);
+    haak(d.querySelector('.ds-edge-command__dock'));
   }
   /* De werktafel wordt opnieuw opgebouwd zodra de stand wisselt, dus haken we
      opnieuw aan zodra de context beweegt -- goedkoop, want haak() slaat een balk
      over die hij al kent. */
   if (w.RTGAdaptief) w.RTGAdaptief.opContext(start);
+  w.addEventListener('rtg-edge-command-ready', start);
   d.addEventListener('rtg-blad-beweegt', bezig);
   d.addEventListener('scroll', bezig, { passive: true, capture: true });
   d.addEventListener('input', bezig, true);

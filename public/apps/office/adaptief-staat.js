@@ -92,7 +92,7 @@
       if (deel) {
         var k = classificatie();
         var dicht = k === 'strikt';
-        A.declareer({ id: 'office.doc.delen', naam: 'Delen', label: '↗', groep: 'Document',
+        o.declareer(deel, { id: 'office.doc.delen', naam: 'Delen', label: '↗', groep: 'Document',
           gewicht: 'bewust',
           telefoon: ['balk', 'lade'], tablet: ['werkbalk', 'lade'], bureau: ['werkbalk'],
           verhinderd: dicht ? {
@@ -110,7 +110,7 @@
       var fase = $('#faseHoofd');
       if (fase && zichtbaar(fase)) {
         var doel = (fase.textContent || '').trim();
-        A.declareer({ id: 'office.doc.fase', naam: doel, label: '⇧', groep: 'Document',
+        o.declareer(fase, { id: 'office.doc.fase', naam: doel, label: '⇧', groep: 'Document',
           gewicht: 'bewust',
           telefoon: ['balk', 'lade'], tablet: ['werkbalk', 'lade'], bureau: ['werkbalk'],
           doe: function () { tik(fase); } });

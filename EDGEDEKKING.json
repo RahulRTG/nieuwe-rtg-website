@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-08T12:27:28.873Z",
-    "commit": "263790270",
+    "op": "2026-12-10T11:00:33.330Z",
+    "commit": "24d8e44b7",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/edgedekking.js",
@@ -419,7 +419,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "blad",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -1398,7 +1398,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -1470,7 +1470,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "document",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -3004,7 +3004,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -5092,7 +5092,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -6247,7 +6247,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -11165,7 +11165,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "document",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -14701,7 +14701,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -15217,7 +15217,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -17106,7 +17106,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "document",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -17394,7 +17394,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "document",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -18082,7 +18082,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -18156,7 +18156,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -18887,7 +18887,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -19709,7 +19709,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -20089,7 +20089,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "document",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -20757,7 +20757,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "document",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -21117,7 +21117,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -21289,7 +21289,7 @@
       },
       "context": {
         "ja": 286,
-        "zelf": 65,
+        "zelf": 83,
         "nee": 0,
         "nvt": 0,
         "na-openen": 0,

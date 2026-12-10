@@ -92,12 +92,15 @@ async function bindToestel({ post, token, naam }) {
 
    Mislukt de keuring, dan blijft het proeflid bruikbaar voor wat geen paspoort
    vraagt, en zegt `gekeurd: false` met de reden waarom de rest ongemeten blijft. */
-async function maakProeflid({ post, naam, basis }) {
+async function maakProeflid({ post, naam, basis, betaaldeTestDatamap }) {
   const email = 'proeflid-toestel-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '@voorbeeld.test';
   const reg = await post('/api/auth/register', { name: naam || 'Proeflid Toestel', email,
     password: 'geheim12345', geboortedatum: '1988-04-04', tier: 'rtg', pasApp: 'rtg' });
   const token = tok(reg);
   if (!token) return { klaar: null, reden: 'registreren lukte niet (' + (reg && reg.status) + ': ' + ((reg && reg.data && reg.data.error) || '') + ')' };
+  // Alleen een expliciet aangewezen lokale wegwerpdatabase mag de betaalde
+  // fixture krijgen. Aanvallers en gewone registraties blijven gratis.
+  if (betaaldeTestDatamap) require('../../test/helper').maakBetaaldRtgTestaccount(betaaldeTestDatamap, email);
   const t = await bindToestel({ post, token, naam: 'Toestel ' + (naam || 'proeflid') });
   if (!t.klaar) return t;
   const user = reg.data.state && reg.data.state.user;

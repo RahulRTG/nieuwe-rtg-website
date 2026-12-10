@@ -1,18 +1,18 @@
 {
  "stempel": {
-  "op": "2026-12-08T11:59:45.698Z",
-  "commit": "464318c5d",
+  "op": "2026-12-10T21:34:29.603Z",
+  "commit": "af3d3a131",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 1,
   "instrument": "scripts/rolproef-route.js",
   "node": "v24.18.0"
  },
  "uitleg": "Per SCHRIJFroute welke verkeerde rollen zijn geprobeerd, met plausibele invoer. Een route die hier NIET in staat is niet beproefd -- dat is ongemeten en geen groen. Zie scripts/lib/rolproef.js voor wat de proef wel en niet uitsluit.",
- "nietBeproefbaar": 836,
+ "nietBeproefbaar": 837,
  "redenenNietBeproefbaar": [
   {
    "reden": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "aantal": 587,
+   "aantal": 588,
    "routes": [
     "POST /api/auth/tweede",
     "POST /api/bedrijf/apparaat/innemen",
@@ -96,6 +96,7 @@
     "POST /api/bedrijf/regel/weg",
     "POST /api/bedrijf/regel/zet",
     "POST /api/bedrijf/regels",
+    "POST /api/bedrijf/regels/simulatie",
     "POST /api/bedrijf/release/maak",
     "POST /api/bedrijf/release/terug",
     "POST /api/bedrijf/releases",
@@ -919,7 +920,7 @@
    ]
   }
  ],
- "routesGevonden": 5473,
+ "routesGevonden": 5484,
  "nietTeKruisen": [
   {
    "methode": "POST",
@@ -1487,16 +1488,16 @@
   }
  ],
  "gemeten": {
-  "routesMetRol": 4637,
-  "beproefd": 4543,
-  "pogingen": 9430,
+  "routesMetRol": 4647,
+  "beproefd": 4553,
+  "pogingen": 9450,
   "nietTeKruisen": 94,
   "aclOpen": 0,
   "privacyLek": 0,
-  "onbeslist": 5,
+  "onbeslist": 2,
   "zijeffecten": 0,
   "blindeRondes": 0,
-  "begrenzing": 20000
+  "begrenzing": 100000
  },
  "perRoute": [
   {
@@ -6623,6 +6624,41 @@
    "bewijsVersie": 2,
    "methode": "POST",
    "pad": "/api/bank/veeg",
+   "rol": "member",
+   "verwacht": [
+    "supplier",
+    "office"
+   ],
+   "geprobeerd": [
+    "supplier",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "supplier",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
+   "pad": "/api/bedrijf/bedrijfsprofiel",
    "rol": "member",
    "verwacht": [
     "supplier",
@@ -17793,6 +17829,41 @@
    "bewijsVersie": 2,
    "methode": "POST",
    "pad": "/api/concern/vestiging/zaaklos",
+   "rol": "member",
+   "verwacht": [
+    "supplier",
+    "office"
+   ],
+   "geprobeerd": [
+    "supplier",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "supplier",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
+   "pad": "/api/concern/vestiging/zaakvoorstel",
    "rol": "member",
    "verwacht": [
     "supplier",
@@ -57247,6 +57318,216 @@
   {
    "bewijsVersie": 2,
    "methode": "POST",
+   "pad": "/api/mijn/abonnement/automatisch/aanbod",
+   "rol": "member",
+   "verwacht": [
+    "supplier",
+    "office"
+   ],
+   "geprobeerd": [
+    "supplier",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "supplier",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
+   "pad": "/api/mijn/abonnement/automatisch/betalen",
+   "rol": "member",
+   "verwacht": [
+    "supplier",
+    "office"
+   ],
+   "geprobeerd": [
+    "supplier",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "supplier",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
+   "pad": "/api/mijn/abonnement/automatisch/herstel",
+   "rol": "member",
+   "verwacht": [
+    "supplier",
+    "office"
+   ],
+   "geprobeerd": [
+    "supplier",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "supplier",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
+   "pad": "/api/mijn/abonnement/automatisch/intrekken",
+   "rol": "member",
+   "verwacht": [
+    "supplier",
+    "office"
+   ],
+   "geprobeerd": [
+    "supplier",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "supplier",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
+   "pad": "/api/mijn/abonnement/automatisch/stand",
+   "rol": "member",
+   "verwacht": [
+    "supplier",
+    "office"
+   ],
+   "geprobeerd": [
+    "supplier",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "supplier",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
+   "pad": "/api/mijn/abonnement/automatisch/teken",
+   "rol": "member",
+   "verwacht": [
+    "supplier",
+    "office"
+   ],
+   "geprobeerd": [
+    "supplier",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "supplier",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
    "pad": "/api/mijn/abonnement/opzeggen",
    "rol": "member",
    "verwacht": [
@@ -89967,6 +90248,41 @@
   {
    "bewijsVersie": 2,
    "methode": "POST",
+   "pad": "/api/ontmoeten/noodtekst",
+   "rol": "member",
+   "verwacht": [
+    "supplier",
+    "office"
+   ],
+   "geprobeerd": [
+    "supplier",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "supplier",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
    "pad": "/api/ontmoeten/signaal",
    "rol": "member",
    "verwacht": [
@@ -112026,13 +112342,13 @@
      "methode": "PATCH",
      "status": 401,
      "eigenVoor": 200,
-     "eigenNa": 0,
+     "eigenNa": 200,
      "lek": null
     }
    ],
-   "acl": "onbeslist",
-   "privacy": "onbeslist",
-   "reden": "geen volledige ruwe rolproef met expliciete weigeringen en levende eigen sessies"
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
   },
   {
    "bewijsVersie": 2,
@@ -112069,15 +112385,15 @@
     {
      "rol": "office",
      "methode": "PUT",
-     "status": 0,
+     "status": 401,
      "eigenVoor": 200,
      "eigenNa": 200,
      "lek": null
     }
    ],
-   "acl": "onbeslist",
-   "privacy": "onbeslist",
-   "reden": "geen volledige ruwe rolproef met expliciete weigeringen en levende eigen sessies"
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
   },
   {
    "bewijsVersie": 2,
@@ -112743,11 +113059,12 @@
    "eigenRoute": {
     "methode": "POST",
     "pad": "/api/site/domein",
-    "status": 200
+    "status": 0,
+    "reden": "sites lezen member gaf 403"
    },
-   "acl": "dicht",
-   "privacy": "schoon",
-   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+   "acl": "onbeslist",
+   "privacy": "onbeslist",
+   "reden": "geen volledige ruwe rolproef met expliciete weigeringen en levende eigen sessies"
   },
   {
    "bewijsVersie": 2,
@@ -126216,13 +126533,13 @@
      "methode": "POST",
      "status": 401,
      "eigenVoor": 200,
-     "eigenNa": 0,
+     "eigenNa": 200,
      "lek": null
     }
    ],
-   "acl": "onbeslist",
-   "privacy": "onbeslist",
-   "reden": "geen volledige ruwe rolproef met expliciete weigeringen en levende eigen sessies"
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
   },
   {
    "bewijsVersie": 2,
@@ -126320,14 +126637,14 @@
      "rol": "office",
      "methode": "POST",
      "status": 401,
-     "eigenVoor": 0,
+     "eigenVoor": 200,
      "eigenNa": 200,
      "lek": null
     }
    ],
-   "acl": "onbeslist",
-   "privacy": "onbeslist",
-   "reden": "geen volledige ruwe rolproef met expliciete weigeringen en levende eigen sessies"
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
   },
   {
    "bewijsVersie": 2,
@@ -129435,14 +129752,14 @@
      "rol": "office",
      "methode": "POST",
      "status": 401,
-     "eigenVoor": 0,
+     "eigenVoor": 200,
      "eigenNa": 200,
      "lek": null
     }
    ],
-   "acl": "onbeslist",
-   "privacy": "onbeslist",
-   "reden": "geen volledige ruwe rolproef met expliciete weigeringen en levende eigen sessies"
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
   },
   {
    "bewijsVersie": 2,
@@ -147118,11 +147435,12 @@
    "eigenRoute": {
     "methode": "POST",
     "pad": "/api/supplier/site/domein",
-    "status": 200
+    "status": 0,
+    "reden": "sites lezen member gaf 403"
    },
-   "acl": "dicht",
-   "privacy": "schoon",
-   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+   "acl": "onbeslist",
+   "privacy": "onbeslist",
+   "reden": "geen volledige ruwe rolproef met expliciete weigeringen en levende eigen sessies"
   },
   {
    "bewijsVersie": 2,
@@ -151888,6 +152206,41 @@
    "bewijsVersie": 2,
    "methode": "POST",
    "pad": "/api/supplier/werkvormen",
+   "rol": "supplier",
+   "verwacht": [
+    "member",
+    "office"
+   ],
+   "geprobeerd": [
+    "member",
+    "office"
+   ],
+   "antwoorden": [
+    {
+     "rol": "member",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    },
+    {
+     "rol": "office",
+     "methode": "POST",
+     "status": 401,
+     "eigenVoor": 200,
+     "eigenNa": 200,
+     "lek": null
+    }
+   ],
+   "acl": "dicht",
+   "privacy": "schoon",
+   "reden": "alle verkeerde rollen expliciet geweigerd met levende eigen sessies"
+  },
+  {
+   "bewijsVersie": 2,
+   "methode": "POST",
+   "pad": "/api/supplier/werkvormen/voorstel",
    "rol": "supplier",
    "verwacht": [
     "member",

@@ -58,7 +58,7 @@ async function maakRolfixtures({ post, basis, tokens, proeflid, kantoorVoor }) {
   // proeflid waarop de financiële ijking van de rolronde berust.
   try {
     const { nieuwLid } = require('./voltooiwereld');
-    const verificatielid = await nieuwLid({ post }, 'rol-verificatie');
+    const verificatielid = await nieuwLid({ post }, 'rol-verificatie', 'guest');
     for (const pad of VERIFICATIE_ROUTES)
       await positief(pad, pad.endsWith('/status') ? {} : { image: PNG }, verificatielid.token);
   } catch (e) {

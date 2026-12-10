@@ -8,11 +8,17 @@
     var worker = navigator.serviceWorker.controller;
     if (!worker || d.readyState !== 'complete') return;
     if (busy) { again = true; return; }
+    // Resource Timing is bounded and may have dropped early or late bundles.
+    // The document retains their exact URLs even when the timing buffer fills.
+    var documentUrls = Array.from(d.querySelectorAll('script[src],link[rel="stylesheet"][href],img[src]'))
+      .map(function (node) { return node.src || node.href; });
     var urls = performance.getEntriesByType('resource').filter(function (r) {
       return ['script','link','css','fetch','img'].includes(r.initiatorType);
-    }).map(function (r) { return r.name; }).filter(function (url) { return !sent.has(url); });
+    }).map(function (r) { return r.name; }).concat(documentUrls);
+    urls = Array.from(new Set(urls)).filter(function (url) { return !sent.has(url); });
     if (!urls.length) return;
     busy = true;
+    d.body.dataset.rtgPassCache = 'warming';
     var channel = new MessageChannel();
     var timer = setTimeout(function () { channel.port1.close(); busy = false; }, 30000);
     channel.port1.onmessage = function (e) {

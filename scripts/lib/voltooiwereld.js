@@ -227,6 +227,10 @@ async function nieuwLid(w, merk, tier) {
   const r = await w.post('/api/auth/register', { name: 'Voltooilid', email, phone: '06' + u.slice(0, 8),
     password: wachtwoord, geboortedatum: '1985-05-05', tier: tier || 'rtg' });
   if (r.status !== 200 || !r.data || !r.data.token) throw new Error('registratie lukte niet (' + r.status + ')');
+  // Registratie geeft altijd guest. Een scenario dat een bestaande RTG-pas
+  // vraagt, krijgt de expliciete fixture in zijn eigen tijdelijke database.
+  // Dit bewijst geen betaling; die keten heeft afzonderlijke protocolproeven.
+  if (!tier || tier === 'rtg') require('../../test/helper').maakBetaaldRtgTestaccount(w.datamap, email);
   return { token: r.data.token, email, wachtwoord };
 }
 

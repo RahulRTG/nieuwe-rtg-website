@@ -69,6 +69,9 @@ test('Pass opent na één installatie offline met de volledige interface, zonder
   const browser = await pw.chromium.launch(h.browserOpties(pw));
   try {
     const ctx = await context(browser,'allow'), page = await ctx.newPage();
+    // A long startup can exhaust the Resource Timing buffer before Command
+    // finishes. Installation must still include the document's exact assets.
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(1));
     await page.goto(srv.base+'/apps/app.html?pas=rtg');
     await page.waitForSelector('.cmd-leeg h2');
     await page.waitForSelector('body[data-rtg-pass-cache="ready"]');

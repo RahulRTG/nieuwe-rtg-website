@@ -107,6 +107,8 @@ test('TravelOS blijft licht, rondt één aanvraag af en stopt bij een sessiewiss
         'de volledige TravelOS-flow hervatte het aantal reizigers niet');
       assert.equal(await flow.locator('#rNotitie').inputValue(), '',
         'vrije tekst werd onverwacht aan de volledige TravelOS-flow overgedragen');
+      await h.edgeBediening(hervat.page, 'Sluit dit werkblad');
+      await hervat.page.locator('iframe[src*="/apps/reisbureau.html?reis="]').waitFor({ state: 'detached' });
       await hervatTravel.locator('[data-rtg-travel-action="remember"]').uncheck();
       await hervat.ctx.close();
 

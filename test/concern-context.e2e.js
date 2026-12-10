@@ -76,8 +76,8 @@ test('een laat Concern-antwoord vervangt nooit de inmiddels gekozen onderneming'
     await ander.goto(srv.base + '/site/404.html', { waitUntil: 'domcontentloaded' });
     assert.equal(new URL(ander.url()).origin, new URL(page.url()).origin);
     await ander.evaluate(() => localStorage.removeItem('rtg_member_token'));
+    await page.waitForFunction(() => /Uw account is gewijzigd|Log eerst in/.test(document.querySelector('#hoofd')?.textContent || ''));
     assert.equal(await page.evaluate(() => localStorage.getItem('rtg_member_token')), null);
-    await page.waitForFunction(() => /Uw account is gewijzigd|Log eerst in/.test(document.querySelector('#hoofd').textContent));
     vrij2(); await begrens(klaar2);
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await page.locator('[data-vestiging-beheer]').count(), 0);

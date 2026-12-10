@@ -86,7 +86,7 @@
   var gedeclareerd = new WeakMap();
   /* Een waarneming van dezelfde DOM-knop is geen nieuwe uitvoerder. Alleen
      vervanging van de knop of zijn declaratie maakt een oude binding ongeldig. */
-  function declareer(knop, spec) {
+  function declareer(spec, knop) {
     var vorige = gedeclareerd.get(knop), sleutel = JSON.stringify(spec);
     if (vorige && vorige.sleutel === sleutel && A.capability(spec.id) === vorige.cap) return;
     gedeclareerd.set(knop, { sleutel: sleutel, cap: A.declareer(spec) });
@@ -95,10 +95,10 @@
     var uit = [];
     Array.prototype.forEach.call(host.querySelectorAll('.tb'), function (b) {
       var id = bron + '.' + sleutel(b);
-      declareer(b, { id: id, naam: naamVan(b), label: labelVan(b), groep: 'Opmaak',
+      declareer({ id: id, naam: naamVan(b), label: labelVan(b), groep: 'Opmaak',
         telefoon: ['selectiebalk', 'lade'], tablet: ['selectiepopover', 'werkbalk'],
         bureau: ['werkbalk', 'contextmenu'],
-        doe: function () { herstel(); tik(b); } });
+        doe: function () { herstel(); tik(b); } }, b);
       uit.push({ id: id, knop: b, sleutel: sleutel(b) });
     });
     return uit;

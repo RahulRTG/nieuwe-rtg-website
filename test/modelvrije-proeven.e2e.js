@@ -3,11 +3,13 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright();
 test('modelvrije proeven: budget, brief bewaren/heropenen, hoorbare WAV en leesrechten',
   { skip: geenBrowser(pw), timeout: 120000 }, async () => {
-    const srv = await startServer({ env: { RTG_AI_UIT: '1', SMTP_URL: '',
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-modelvrije-browser-'));
+    const srv = await startServer({ env: { RTG_DATA_DIR: dataDir, RTG_AI_UIT: '1', SMTP_URL: '',
       ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', LOCAL_AI_URL: '', LOCAL_AI_BASE_URL: '' } });
     let browser;
     const api = async (pad, body, token) => {
@@ -20,7 +22,12 @@ test('modelvrije proeven: budget, brief bewaren/heropenen, hoorbare WAV en leesr
       const u = String(Date.now()).slice(-8) + nr;
       const r = await api('/api/auth/register', { name: 'Proeflid', email: 'mv' + u + '@example.test',
         phone: '061234567' + nr, password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
-      assert.equal(r.status, 200); assert.ok(r.body.token); return r.body.token;
+      assert.equal(r.status, 200); assert.ok(r.body.token);
+      if (nr === 1) {
+        assert.equal((await api('/api/kantoorpakket/maak', { soort: 'tekst', titel: 'Geen betaald recht' }, r.body.token)).status,403);
+      }
+      require('./helper').maakBetaaldRtgTestaccount(dataDir, 'mv' + u + '@example.test');
+      return r.body.token;
     }
     try {
       const token = await registreer(1), ander = await registreer(2);
@@ -134,5 +141,5 @@ test('modelvrije proeven: budget, brief bewaren/heropenen, hoorbare WAV en leesr
       assert.match(await page.locator('#tekst').textContent(), /Hello!Thanks!/);
       assert.deepEqual(fouten, []);
       await ctx.close();
-    } finally { if (browser) await browser.close(); await stop(srv.child); }
+    } finally { if (browser) await browser.close(); await stop(srv.child); fs.rmSync(dataDir,{recursive:true,force:true}); }
   });

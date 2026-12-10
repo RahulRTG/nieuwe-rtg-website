@@ -159,11 +159,12 @@ module.exports = (ctx) => {
       const s = findSupplier(code);
       return s ? { code: s.code, naam: s.name, genre: s.type } : { code, naam: null, genre: null, weg: true };
     });
+    const profiel = bedrijfsprofiel({ db, findSupplier }, v);
     return {
       id: v.id, entiteit: v.entiteit, naam: v.naam, plaats: v.plaats, adres: v.adres,
       land: v.land, vestigingsnummer: v.vestigingsnummer,
       units, aantalUnits: units.length,
-      bedrijfsprofiel: bedrijfsprofiel({ db, findSupplier }, v),
+      bedrijfsprofiel: profiel,
       geopend: v.geopend, gesloten: v.gesloten || null, open: !v.gesloten
     };
   }

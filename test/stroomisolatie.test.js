@@ -86,7 +86,7 @@ test('een kruismarker tijdens afsluiten wordt vóór het definitieve oordeel mee
 test('echte HTTP-streams bewijzen eigen ontvangst, kruisgrens en eenmalige tickets', {timeout:90000}, async t => {
   const w = await require('../scripts/lib/voltooiwereld').maakWereld('stroomisolatie');
   t.after(() => w.klaar());
-  const raw = await require('../scripts/lib/stroomisolatie').meet({basis:w.basis,post:w.post});
+  const raw = await require('../scripts/lib/stroomisolatie').meet({basis:w.basis,post:w.post,datamap:w.datamap});
   assert.equal(raw.staat, 'afgebakend', JSON.stringify(raw));
   for(const [methode,pad] of [['GET','/api/stream'],['POST','/api/stroom/ticket']]) {
     assert.equal(oordeel({...raw,methode,pad}).stand,'gemeten');

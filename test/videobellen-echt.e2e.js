@@ -99,8 +99,8 @@ test('videobellen: wie niet verbonden is, belt niet, en bij de ander gaat niets 
 test('clips: een kijker ziet de clip van de maker, rechtstreeks van diens toestel',
   { skip: geenBrowser(pw), timeout: 180000 }, async () => {
   await wereld('echte-clips', async ({ ctx, p, observeer, nieuwToestel, base, post, verslag, w }) => {
-    const M = await nieuwLid(w, 'clm');
-    const V = await nieuwLid(w, 'clv');
+    const M = await nieuwLid(w, 'clm', 'guest');
+    const V = await nieuwLid(w, 'clv', 'guest');
     // Deze clipproef heeft twee betaalde RTG-leden; de belproeven blijven gratis.
     for (const lid of [M, V]) {
       const begin = await post('/api/state', {}, lid.token);

@@ -831,7 +831,7 @@ if (require.main !== module) { module.exports = { maakIdorVraag }; return; }
 
   /* GANG 6: verse eigen streams, waarneembare events en strikte replayproeven.
      De helper gebruikt de bestaande echte leden- en verbindingsfixtures. */
-  const stroom = await require('./lib/stroomisolatie').meet({ basis, post });
+  const stroom = await require('./lib/stroomisolatie').meet({ basis, post, datamap: server.datamap });
   for (const [methode, pad] of [['GET', '/api/stream'], ['POST', '/api/stroom/ticket']]) {
     perRoute[methode + ' ' + pad] = { ...stroom, methode, pad };
   }

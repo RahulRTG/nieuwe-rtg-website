@@ -719,7 +719,8 @@ function maakBetaaldRtgTestaccount(dataDir, email) {
   if (!dataDir || !email) throw new TypeError('maakBetaaldRtgTestaccount vraagt een testdatamap en e-mailadres');
   const r = spawnSync(process.execPath, [path.join(__dirname, 'fixtures/betaald-rtg-account.cjs'), String(email)], {
     cwd: path.join(__dirname, '..'), encoding: 'utf8',
-    env: { ...process.env, NODE_ENV: 'test', RTG_DATA_DIR: String(dataDir), SMTP_URL: '' }
+    env: { ...process.env, NODE_ENV: 'test', RTG_DATA_DIR: String(dataDir), SMTP_URL: '',
+      DATABASE_URL: '', PG_URL: '', RTG_STORE: 'sqlite', RTG_AUDIT_DATABASE_URL: '', REDIS_URL: '' }
   });
   if (r.status !== 0) throw new Error('betaalde RTG-testfixture mislukte: ' + String(r.stderr || r.stdout || '').trim());
 }

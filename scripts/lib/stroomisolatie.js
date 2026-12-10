@@ -80,7 +80,7 @@ async function sluitEnLees(open, proef, markers, barrieres) {
   }
 }
 
-async function meet({ basis, post, vraag = fetch, timeout = 15000 }) {
+async function meet({ basis, post, datamap, vraag = fetch, timeout = 15000 }) {
   const proef = { eigen: [], barrieresNaVerzending: false };
   const uit = { gang: 'stroom', bewijsVersie: 1, staat: 'onbereikbaar', proef };
   const open = [];
@@ -94,7 +94,7 @@ async function meet({ basis, post, vraag = fetch, timeout = 15000 }) {
   };
   try {
     const { nieuwLid, verbind } = require('./voltooiwereld');
-    const w = { post }, merk = crypto.randomUUID().replaceAll('-', '');
+    const w = { post, datamap }, merk = crypto.randomUUID().replaceAll('-', '');
     const A = await nieuwLid(w, 'sa' + merk), B = await nieuwLid(w, 'sb' + merk), C = await nieuwLid(w, 'sc' + merk);
     const verbindingen = [await verbind(w, A, C), await verbind(w, B, C)];
     const actors = [A, B], tickets = [], gesprekken = [];

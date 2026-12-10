@@ -9734,5 +9734,7 @@ De gezamenlijke mutatieronde verlaagt `toetsenNietGemeten` van de vastgelegde
 350 naar de officieel gemeten 249. De twee verlopen afspraken met doelen
 250 en 305 zijn daarmee gehaald; de oorspronkelijke deadlines blijven staan.
 Van de twintig herstelde deadlines blijven achttien afbouwafspraken open.
-Twee overlevende bronmutatieproeven vragen nog onderzoek; hun uitkomst blijft
-zichtbaar en de norm voor ongevoelige toetsen blijft nul.
+De twee overlevende bronmutatieproeven zijn opnieuw uitgevoerd tegen hun
+werkelijke bronmodule: beide vangen de fout. De mutatieregistratie telt nu
+3180 gevangen mutaties, nul overlevenden en 197 niet-meetbare toetsen. De norm
+voor ongevoelige toetsen blijft nul; dit lost de achttien andere afspraken niet op.

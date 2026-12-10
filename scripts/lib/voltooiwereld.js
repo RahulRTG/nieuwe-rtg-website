@@ -269,7 +269,9 @@ async function eigenaarSessie(w) {
    stap erbij: een scenario dat op een Lifestyle-lid bouwt, mag niet stil met een
    RTG-lid verder. */
 async function lifestyleLid(w, merk) {
-  const lid = await nieuwLid(w, merk);
+  // De aanvraag begint met een gratis account. Alleen het echte eigenaarbesluit
+  // hieronder kent Lifestyle toe; een vooraf gezette RTG-testpas is niet nodig.
+  const lid = await nieuwLid(w, merk, 'guest');
   const a = await w.post('/api/aanmelding/aanvraag', { idem: randomUUID(), pas: 'lifestyle', naam: 'Voltooilid ' + merk,
     contact: lid.email, viaUitnodiging: true }, lid.token);
   const id = a.data && a.data.ontvangst && a.data.ontvangst.aanvraagId;

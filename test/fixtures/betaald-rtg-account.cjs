@@ -10,6 +10,8 @@ const dataDir = fs.realpathSync(process.env.RTG_DATA_DIR);
 const relative = path.relative(fs.realpathSync(os.tmpdir()), dataDir);
 if (!relative || relative.startsWith('..') || path.isAbsolute(relative))
   throw new Error('betaalde fixture vereist een eigen tijdelijke datamap');
+if (!fs.existsSync(path.join(dataDir, 'rtg.db')))
+  throw new Error('betaalde fixture vereist een bestaande lokale testdatabase');
 const accounts = require('../../server/accounts');
 accounts.init();
 const user = accounts.findByLogin(process.argv[2]);

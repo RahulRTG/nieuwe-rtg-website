@@ -33,7 +33,7 @@ test('publieke platformowners gebruiken native media/ankers en geen runtime-scri
   const detail = fs.readFileSync('public/site/platform-detail.js', 'utf8');
   assert.match(elementen, /document\.createElement\('img'\)/);
   assert.match(elementen, /link=node\('a',null,cls\)/);
-  assert.match(elementen, /link\.href=new URL\('apps\/app\.html',root\)\.href/);
+  assert.match(elementen, /link\.setAttribute\('href',new URL\('apps\/app\.html',root\)\.href\)/);
   assert.doesNotMatch(elementen, /createElement\('script'\)/);
   assert.doesNotMatch(detail, /createElement\('script'\)/);
   assert.match(detail, /setAttribute\('href',url\)/);

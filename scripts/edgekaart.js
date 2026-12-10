@@ -361,14 +361,14 @@ const KAART = [
     ['beslist', 'waarom:b', 'redenloos krijgt een vangnetzin', "gebreken.push('redenloos');"]]],
   ['public/apps/office/adaptief.js', 'afnemer', 'capability-register:l vluchtige-context:l', [
     ['schrijft', 'vluchtige-context:l', 'Office-context naar het register', 'A.context({ bron: bron, titel: titel(), acties:'],
-    ['schrijft', 'capability-register:l', 'werkbalkknop als capability', 'A.declareer({ id: id, naam: naamVan(b), label: labelVan(b)'],
-    ['schrijft', 'vluchtige-context:l', 'wist ieders context', 'if (!bron || !knoppen.length) { A.wisContext(); return; }']]],
+    ['schrijft', 'capability-register:l', 'werkbalkknop via stabiele declaratie', 'declareer({ id: id, naam: naamVan(b), label: labelVan(b)'],
+    ['schrijft', 'vluchtige-context:l', 'wist uitsluitend de eigen Office-context', 'if (/^office\\./.test(eigen)) A.wisContext(eigen);']]],
   ['public/apps/office/adaptief-staat.js', 'afnemer', 'trust-rail:l gewicht:l waarom:l capability-register:l', [
     ['projecteert', 'trust-rail:l', 'rail-onderdeel classificatie', "uit.push({ sleutel: 'classificatie', tekst: CLASSNAAM[k] || k,"],
     ['beslist', 'waarom:l', 'strikt: delen verhinderd', "var dicht = k === 'strikt';"],
     ['beslist', 'gewicht:l', 'delen weegt bewust', "gewicht: 'bewust',"]]],
   ['public/apps/office/adaptief-pres.js', 'afnemer', 'capability-register:l', [
-    ['schrijft', 'capability-register:l', 'indeling als lade-capability', "A.declareer({ id: 'office.pres.indeling', naam: 'Indeling'"],
+    ['schrijft', 'capability-register:l', 'indeling via de stabiele Office-declaratie', "o.declareer({ id: 'office.pres.indeling', naam: 'Indeling'"],
     ['schrijft', '-', 'change op het echte element', "kies.dispatchEvent(new w.Event('change', { bubbles: true }));"]]],
   ['public/apps/bestanden/adaptief.js', 'afnemer', 'capability-register:l vluchtige-context:l gewicht:l trust-rail:l', [
     ['schrijft', 'vluchtige-context:l', 'bestandscontext', "A.context({ bron: 'bestanden', titel: f.naam || 'Bestand',"],

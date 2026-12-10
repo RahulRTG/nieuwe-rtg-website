@@ -3,7 +3,7 @@
 (function (w, d) {
   'use strict';
   if (w.RTGHeritageComponents) return;
-  var EXCLUDE = '.rtg-edge-chrome,.rtg-rahul-page,[contenteditable="true"],.monaco-editor,.cm-editor,.leaflet-container,.maplibregl-map,[data-rtg-native-canvas]';
+  var EXCLUDE = '.rtg-edge-chrome,.rtg-rahul-page,.ds-command-workspace,[contenteditable="true"],.monaco-editor,.cm-editor,.leaflet-container,.maplibregl-map,[data-rtg-native-canvas]';
   var SCOPE = 'main,[role="main"],dialog,[role="dialog"]';
   function mark(el, name, value) { if (el && !el.hasAttribute(name)) el.setAttribute(name, value); }
   function guarded(el, guard) {
@@ -39,7 +39,10 @@
       if (el.closest('.rtg-edge-chrome,.rtg-rahul-page,dialog,[role="dialog"]')) return;
       var parent = el.parentElement && el.parentElement.closest('main,[role="main"]');
       if (parent) return false;
-      /* Command and the standalone workspace are the workspace shells, not
+      /* De DS-host is al een hoofdvlak. De oude immersive-annotatie knipt
+         zijn tweede werkblad af; zijn eigen component bezit beide vlakken. */
+      if (el.closest('.ds-command-workspace')) return true;
+      /* The standalone workspace is a workspace shell, not
          documents inside them. Their <main> must therefore keep the exact
          Edge bounds: applying the normal content inset here would create a
          second top gutter above every opened app. */

@@ -54,6 +54,12 @@ test('Comm in de persistente Command-Edge gebruikt de ouder voor audio/video en 
     await page.locator('[data-edge-expand]').click();
     const frame = page.frameLocator('iframe[src="/apps/comm.html"]');
     await frame.locator('.gsp').filter({hasText: naam}).first().click();
+    const surface = await page.locator('.ds-command-edge-pane').boundingBox();
+    const bank = await page.locator('#rtgDynamicWorkspace').boundingBox();
+    assert.ok(surface.x >= bank.x + bank.width - 1 && surface.x + surface.width <= 1441 &&
+      surface.y >= 0 && surface.y + surface.height <= 1001, 'berichten blijven naast de zijrail en binnen het venster');
+    assert.equal(await page.locator('.ds-command-main').getAttribute('data-rtg-screen-root'), null,
+      'de legacy schermgrammatica knipt geen DS-werkblad af');
     await frame.locator('#veld').fill('Mijn concept blijft in deze iframe.');
     await frame.locator('#veld').evaluate(el => { window.testCommDocument = document; });
     const layout = await frame.locator('.comm').evaluate(el => ({

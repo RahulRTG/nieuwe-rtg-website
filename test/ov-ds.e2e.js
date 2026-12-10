@@ -124,6 +124,22 @@ test('een reis plannen en boeken loopt over de echte vervoerskern', { skip }, as
   await ctx.close();
 });
 
+test('een code vragen vóór de lijnen geladen zijn geeft uitleg zonder codeverzoek of crash', { skip }, async () => {
+  const { ctx, page, fouten } = await open(390, 844);
+  let vrij, codes = 0;
+  const wacht = new Promise(resolve => { vrij = resolve; });
+  await page.route('**/api/ov/kaart', async route => { await wacht; await route.continue(); });
+  page.on('request', r => { if (new URL(r.url()).pathname === '/api/ov/code') codes++; });
+  try {
+    const gestart = page.waitForRequest('**/api/ov/kaart');
+    await page.locator('#tabOv').click(); await gestart;
+    await page.locator('#knopCode').click();
+    await page.waitForFunction(() => /nog niet geladen/.test(document.querySelector('#melding').textContent));
+    assert.equal(codes, 0);
+    assert.deepEqual(fouten, []);
+  } finally { vrij(); await ctx.close(); }
+});
+
 for (const [naam, w, h, taal] of [['820', 820, 1180, 'nl'], ['1440', 1440, 900, 'nl'], ['390-ar', 390, 844, 'ar']]) {
   test('geen horizontale overloop op ' + naam, { skip }, async () => {
     const { ctx, page, fouten } = await open(w, h, taal);

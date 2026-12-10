@@ -32,6 +32,11 @@ for(const width of [390,1440])test(width+'px: context, verloren antwoord, bronco
   await app.waitForSelector('.resto[data-code="KIKUNOI"]');
   const layout = await page.evaluate(() => Array.from(document.querySelectorAll('#rtgCommand,.ds-command-main,.ds-command-surfaces,.ds-command-pane,.ds-command-frame,.ds-command-frame iframe')).map(n => { const r=n.getBoundingClientRect(),s=getComputedStyle(n); return { node:n.className||n.tagName, x:r.x,width:r.width,right:r.right, cssWidth:s.width }; }));
   assert.ok(layout.every(n=>n.x>=0&&n.right<=width+2),'werkblad past in het venster: '+JSON.stringify(layout));
+  if(width>=1000){
+   const bank=await page.locator('#rtgDynamicWorkspace').evaluate(n=>({right:n.getBoundingClientRect().right,root:n.parentElement.className}));
+   assert.ok(layout.find(n=>n.node==='ds-command-main').x>=bank.right-1,
+    'werkblad blijft naast de werkruimte: '+JSON.stringify({bank,layout}));
+  }
 
   await app.locator('#intentRemember').check();
   fs.mkdirSync(path.join(__dirname,'../artifacts/experience'),{recursive:true});

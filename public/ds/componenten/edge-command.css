@@ -75,8 +75,12 @@
   .ds-command-workspace[data-call-open="true"][data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 200px + env(safe-area-inset-bottom,0px)); }
   .ds-command-workspace[data-call-open="true"][data-edge-expanded="true"] { --ds-edge-screen-height: min(65dvh,680px,calc(100dvh - 444px)); }
   @media (min-width: 1000px) {
-    .ds-command-workspace.rtg-ss-workspace .ds-command-main:has(.ds-command-pane) { inset-inline-start: var(--rtg-workspace-wide,360px); inline-size: calc(100% - var(--rtg-workspace-wide,360px)); }
-    .ds-command-workspace.rtg-ss-panel .ds-command-main:has(.ds-command-pane) { inset-inline-start: var(--rtg-workspace-panel,360px); inline-size: calc(100% - var(--rtg-workspace-panel,360px)); }
+    /* Beide werkbladen volgen dezelfde werkruimte, ook als die smaller is dan
+       het venster. Een vast viewport-adres zou onder de zijrail verdwijnen. */
+    .ds-command-main:has(.ds-command-pane) { position: absolute; }
+    .ds-command-workspace.rtg-ss-workspace .ds-command-main:has(.ds-command-pane) { inset-inline-start: var(--rtg-workspace-wide,360px); }
+    .ds-command-workspace.rtg-ss-panel .ds-command-main:has(.ds-command-pane) { inset-inline-start: var(--rtg-workspace-panel,360px); }
+    .ds-command-workspace .ds-command-edge-pane { position: absolute; inset-block-start: 100%; inset-block-end: auto; }
     .ds-command-pane:not(.ds-command-edge-pane):not(.ds-command-main-selected) { display: block; } }
   @media (max-width: 999px) {
     .ds-edge-command__nav { grid-template-columns: minmax(0,640px); justify-content: center; padding-inline: var(--ds-ruimte-4); }

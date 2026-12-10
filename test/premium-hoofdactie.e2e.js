@@ -42,7 +42,7 @@ test('Living World: collectie, werkplaats, formulier en sluiten lezen de actuele
     });
     for (const p of ['shared/edge/blikveld-hoofdactie.js', 'apps/living-world/forms.js', 'apps/living-world/details.js', 'apps/living-world/render.js', 'apps/living-world/client.js']) await page.addScriptTag({ content: bron(p) });
     const lees = () => page.evaluate(() => RTGEdgeBlikveldHoofdactie.lees(window));
-    await page.waitForFunction(() => RTGEdgeBlikveldHoofdactie.lees(window).label === 'Wereld');
+    await page.waitForFunction(() => RTGEdgeBlikveldHoofdactie.lees(window).label === 'Vernieuwen');
     await page.locator('[data-lw-tab="studio"]').click();
     assert.equal((await lees()).label, 'Plek toevoegen');
     await page.locator('[data-lw-primary]').click();
@@ -51,7 +51,7 @@ test('Living World: collectie, werkplaats, formulier en sluiten lezen de actuele
     await page.locator('#lwClose').click();
     assert.equal((await lees()).label, 'Plek toevoegen');
     await page.locator('[data-lw-tab="plans"]').click();
-    assert.equal((await lees()).label, 'Wereld');
+    assert.equal((await lees()).label, 'Vernieuwen');
   } finally { await browser.close(); }
 });
 

@@ -14,7 +14,7 @@
 <script src="/shared/rtg-world-desktop.js" defer></script>
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
 </head>
-<body class="ds-scherm" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard" data-ds-schermtype="collectie" data-wonen-view="thuis">
+<body data-rtg-context-bron="wonen" class="ds-scherm" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard" data-ds-schermtype="collectie" data-wonen-view="thuis">
 <header class="ds-kop">
   <button class="ds-kop__actie" type="button" data-ds-zoek aria-label="Spring naar een functie"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <a class="ds-kop__merk" href="/apps/rtg.html" aria-label="Terug naar LivingOS">RTG</a>
@@ -60,5 +60,10 @@
 <script src="/shared/volscherm.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/ios.js" defer></script>
+<script src="/shared/adaptief.js" defer></script>
+<script src="/shared/adaptief/vorm.js" defer></script>
+<script src="/shared/adaptief/register.js" defer></script>
+<script src="/shared/adaptief/brug.js" defer></script>
+<script src="/apps/schermcontext.js" defer></script>
 </body>
 </html>

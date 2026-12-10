@@ -1,6 +1,10 @@
 /* De eigen abonnementsovereenkomst. De accountbron blijft de bestaande
    geverifieerde aanvrager; een bodyaccount kan nooit een ander lid kiezen. */
 'use strict';
+/* De vijf schrijfingangen hieronder gaan door dezelfde collectietransactie als
+   hun kernmotoren en bewaren de bestaande idempotentie-/herstelgrens. Dit is
+   de route-eigen machineverwijzing; de meter hoeft de kern niet te gokken. */
+const MACHINE_CONTRACT = 'collectietransactie idempotentie';
 module.exports = ({ app, auth, aanvragerVan, aanmeldingen, env = process.env }) => {
   const handler = (methode, velden) => async (req, res) => {
       res.set('Cache-Control', 'no-store');

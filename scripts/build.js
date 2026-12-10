@@ -107,6 +107,7 @@ function stempelBouw() {
     'shared/command/verdeler.js', 'shared/command/bank.js', 'shared/command/praat.js',
     'shared/command/inlogpoort.js', 'shared/command/bladhaak.js', 'shared/command/romp.js',
     'shared/command/geheugen.js', 'shared/command/beginscherm.js', 'shared/command/bladstand.js',
+    'shared/command/surfaces.js',
     'shared/command/werktafel.js',
     'shared/command.css', 'shared/objectverwijzing.js', 'shared/rtg-schil.js']
     .map(p => path.join(PUB, p)).concat(interfaceDelen.sort());

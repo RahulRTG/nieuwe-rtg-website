@@ -138,6 +138,11 @@
         } });
     });
     var ctx = m.ctx || {};
+    /* Een host die zelf data-rtg-context-bron draagt blijft eigenaar van zijn
+       context. De actieve iframe levert handelingen en staat, maar mag de
+       contextbron van het scherm niet terugzetten naar `blad`. */
+    var eigenBron = d.body && d.body.getAttribute('data-rtg-context-bron');
+    if (eigenBron) ctx = Object.assign({}, ctx, { bron: eigenBron, titel: d.title || ctx.titel });
     Object.keys(ctx.staat || {}).forEach(function (id) {
       if (!ctx.staat[id] || !ctx.staat[id].kanOngedaan) return;
       /* Herstel gebruikt de functie van de uitgevoerde handeling, niet de nieuwe

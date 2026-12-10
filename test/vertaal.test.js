@@ -20,7 +20,7 @@ function api(pad, body, tok) {
 }
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_AI_UIT: '1', ANTHROPIC_API_KEY: '' } });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_AI_UIT: '1', ANTHROPIC_API_KEY: '', RTG_DEMO: '1' } });
   base = srv.base;
   const u = Date.now().toString().slice(-8);
   const r = await fetch(base + '/api/auth/register', { method: 'POST',
@@ -28,6 +28,12 @@ test.before(async () => {
     body: JSON.stringify({ name: 'Taallid', email: 'vt' + u + '@x.nl', phone: '06' + u,
       password: 'geheim123', geboortedatum: '1990-03-03', geslacht: 'v', tier: 'rtg', pasApp: 'rtg' }) });
   token = (await r.json()).token;
+  /* Nieuwe registraties zijn bewust altijd gratis. Office test hier de
+     betaalde lid-ingang; gebruik daarvoor de bestaande modelvrije demo-pas,
+     zodat de test niet de registratiegrens hoeft te omzeilen. */
+  const demo = await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tier: 'rtg', pasApp: 'rtg' }) });
+  token = (await demo.json()).token;
 });
 test.after(() => {
   stop(srv && srv.child);

@@ -40,11 +40,20 @@
     var nu = A.context();
     if (nu && nu.bron && nu.bron !== b) return false;        // een rijkere context van het scherm zelf
     if (nu && nu.bron === b && (nu.acties || []).length) return false;
-    A.context({ bron: b, titel: d.title });
+    /* Een host zoals app.html kan zijn handelingen vlak na DOMContentLoaded
+       declareren. Neem die mee zodra ze er zijn, anders wist deze lichte
+       contextpublicatie precies de hoofdactie die de host net heeft gebouwd. */
+    var c = { bron: b, titel: d.title };
+    if (nu && (nu.acties || []).length) {
+      c.acties = nu.acties; c.selectie = nu.selectie; c.staat = nu.staat;
+      c.rail = nu.rail; c.object = nu.object; c.activiteit = nu.activiteit;
+    }
+    A.context(c);
     return true;
   }
   function start() {
     zeg();
+    [0, 100, 500, 1500].forEach(function (ms) { w.setTimeout(zeg, ms); });
     var t = d.querySelector('head > title');
     if (t && w.MutationObserver) new w.MutationObserver(zeg).observe(t, { childList: true, characterData: true, subtree: true });
   }

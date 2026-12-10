@@ -22,7 +22,14 @@ function assertPubliekeDS(html, naam) {
   assert.deepEqual(bladen, ['../../fonts/fonts.css', '../../ds/rtg-ds.css'],
     naam + ' laadt uitsluitend de huisletters en de centrale DS-root');
   assert.match(html, /<html\b[^>]*\bdata-ds(?:\s|>)/, naam + ' activeert de DS-poort');
-  assert.match(html, /<body\b[^>]*data-rtg-world="living"/, naam + ' behoudt de publieke LivingOS-merkkleur');
+  const wereld = ({
+    livingos: 'living',
+    travelos: 'travel',
+    workos: 'work',
+    foundationos: 'foundation'
+  })[naam] || 'living';
+  assert.match(html, new RegExp('<body\\b[^>]*data-rtg-world="' + wereld + '"'),
+    naam + ' behoudt zijn publieke wereldidentiteit');
   assert.doesNotMatch(html, /<style\b|\sstyle="/i, naam + ' heeft geen eigen inline stijllaag');
 }
 

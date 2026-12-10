@@ -35,7 +35,7 @@ test('Publieke beelden zijn gewone inhoudslinks op magazine en wereldpagina',
         const page = await context.newPage(), errors = [];
         letOpFouten(page, errors, { eigenZeef: true });
         try {
-          await page.goto(srv.base + '/', { waitUntil: 'load' });
+          await page.goto(srv.base + '/', { waitUntil: 'domcontentloaded' });
           await page.locator('#issueTrack').waitFor();
           await imagesAreReal(page, '.ds-cover-art,.ds-issue-visual', 'magazine');
           const world = page.locator('a[href*="/site/werelden/travelos.html"]').first();
@@ -53,7 +53,7 @@ test('Publieke beelden zijn gewone inhoudslinks op magazine en wereldpagina',
         const page = await context.newPage();
         try {
           for (const world of worlds) {
-            await page.goto(srv.base + '/site/werelden/' + world + 'os.html', { waitUntil: 'load' });
+            await page.goto(srv.base + '/site/werelden/' + world + 'os.html', { waitUntil: 'domcontentloaded' });
             assert.equal(await page.locator('figure.ds-public-cover img').count(), 1, world + ': één statische cover');
             const action = page.locator('.world-hero .world-actions a').first();
             assert.equal(await action.count(), 1, world + ': één statische inhoudsactie');

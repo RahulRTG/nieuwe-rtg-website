@@ -21,7 +21,7 @@
      en de rubrieken), en daaronder de bestaande functies als Collectie, Taak
      en Gesprek. De motor is dezelfde: /api/reis/..., /api/reis/gezelschap/... en
      /api/mob/.... Geen eigen stijl: alles komt uit /ds/rtg-ds.css. -->
-<body class="ds-scherm" data-rtg-world="travel" data-world-home="travel" data-ds-schermtype="cover">
+<body data-rtg-context-bron="reizen" class="ds-scherm" data-rtg-world="travel" data-world-home="travel" data-ds-schermtype="cover">
 <div class="ds-scherm ds-scherm--cover">
   <section class="ds-cover" aria-labelledby="coverTitel">
     <img class="ds-cover__beeld" src="/images/worlds/heritage/travel-heritage-v2.jpg" alt="" fetchpriority="high">
@@ -448,5 +448,6 @@
 <script src="/shared/adaptief/brug.js" defer></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
+<script src="/apps/schermcontext.js" defer></script>
 </body>
 </html>

@@ -2636,6 +2636,12 @@
       "url": "/apps/veilig.html"
     },
     {
+      "label": "Activiteiten bekijken",
+      "app": "RTG Werk OS",
+      "wereld": "WorkOS",
+      "url": "/apps/werk.html"
+    },
+    {
       "label": "Authority",
       "app": "RTG Werk OS",
       "wereld": "WorkOS",
@@ -2679,6 +2685,12 @@
     },
     {
       "label": "Rahul AI WORKSPACE",
+      "app": "RTG Werk OS",
+      "wereld": "WorkOS",
+      "url": "/apps/werk.html"
+    },
+    {
+      "label": "Regels bekijken",
       "app": "RTG Werk OS",
       "wereld": "WorkOS",
       "url": "/apps/werk.html"

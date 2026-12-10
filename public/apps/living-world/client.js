@@ -113,6 +113,11 @@ function syncEdge(){
   if(primary){primary.setAttribute('data-ds-actie',primary.textContent.trim()||'Ontdek uw wereld');primary.setAttribute('data-hoofdactie','');}
 }
 readLocation();
-if(!token){status.textContent='Log in om uw wereld te openen.';var a=el('a','ds-knop ds-knop--primair','Naar inloggen');a.href='/apps/app.html';a.setAttribute('data-hoofdactie','');a.setAttribute('data-ds-actie','Naar inloggen');d.getElementById('lwContent').appendChild(a);}
+/* Publiceer het scherm al voordat de persoonlijke projectie klaar is. Een
+   gratis sessie krijgt van de server bewust geen Living World-projectie, maar
+   heeft nog steeds een duidelijke volgende stap nodig; wachten op `view`
+   maakte het Edge-veld dan stil en liet de pagina zonder hoofdactie achter. */
+syncEdge();
+if(!token){status.textContent='Log in om uw wereld te openen.';var a=el('a','ds-knop ds-knop--primair','Naar inloggen');a.href='/apps/app.html';a.setAttribute('data-hoofdactie','');a.setAttribute('data-ds-actie','Naar inloggen');d.getElementById('lwContent').appendChild(a);syncEdge();}
 else load();
 })(window,document);

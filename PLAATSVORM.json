@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-10T11:59:34.516Z",
-    "commit": "029626851",
+    "op": "2026-12-10T20:01:49.970Z",
+    "commit": "be844ea31",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/plaatsvorm.js",
@@ -18,13 +18,14 @@
   "eensgezind": true,
   "rondes": {
     "ruim": {
-      "vormen": 58,
+      "vormen": 59,
       "domeinen": [
         "kern/afdelingen",
         "kern/agenda-pro",
         "kern/beveiliging",
         "kern/command",
         "kern/commerce",
+        "kern/concern",
         "kern/connection-profile-media",
         "kern/defensie",
         "kern/ervaring",
@@ -52,10 +53,10 @@
         "school"
       ],
       "vorm": {
-        "velden": 173,
+        "velden": 179,
         "inAlleDomeinen": [],
         "inMinstensHelft": 0,
-        "inEenDomeinPct": 91.9
+        "inEenDomeinPct": 90.5
       },
       "woordenschat": {
         "varianten": [
@@ -120,8 +121,9 @@
           },
           {
             "variant": "adres",
-            "vormen": 4,
+            "vormen": 5,
             "domeinen": [
+              "kern/concern",
               "kern/munten",
               "kern/webdomein",
               "kern/webmaker"
@@ -147,8 +149,8 @@
         },
         {
           "aspect": "toestand",
-          "vormen": 2,
-          "domeinen": 2
+          "vormen": 3,
+          "domeinen": 3
         },
         {
           "aspect": "bewijs",
@@ -163,7 +165,7 @@
       ],
       "kaal": {
         "vormen": 24,
-        "pct": 41.4,
+        "pct": 40.7,
         "voorbeelden": [
           "server/kern/agenda-pro.js",
           "server/kern/connection-profile-media.js",
@@ -254,6 +256,16 @@
             "etiket",
             "toestand",
             "bewijs"
+          ]
+        },
+        {
+          "module": "server/kern/concern/vestiging.js",
+          "domein": "kern/concern",
+          "punt": [
+            "adres"
+          ],
+          "aspecten": [
+            "toestand"
           ]
         },
         {

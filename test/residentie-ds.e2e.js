@@ -57,7 +57,7 @@ test('alleen het Design System, de Edge staat en de diensten staan onder Acties'
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
   assert.equal(await page.locator('body').getAttribute('data-ds-schermtype'), 'canvas');
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   const acties = await edgeActies(page);
   for (const naam of ['De gids', 'Mijn suite', 'Samen spelen']) assert.ok(acties.includes(naam), naam + ' staat onder Acties');
   /* het canvas vult het scherm en de tegels liggen waar de tik valt */

@@ -54,7 +54,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   assert.equal(await page.locator('#lwHero').isVisible(), true, 'Wereld opent met het beeld');
   await beeld(page, 'living-world-390');
   assert.deepEqual(fouten, []);

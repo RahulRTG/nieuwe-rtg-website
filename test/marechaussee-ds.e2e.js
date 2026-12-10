@@ -71,7 +71,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844, { token: null });
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   assert.match(await edgeActies(page), /Inloggen/);
   assert.equal(await page.locator('#app').isHidden(), true, 'zonder werkinlog is de brigade dicht');
   assert.match(await page.textContent('main'), /brigade/i, 'het scherm zegt voor wie het is');

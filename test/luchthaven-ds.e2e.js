@@ -60,7 +60,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge en de operatienavigatie staan', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844, { token: null });
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   assert.match(await edgeActies(page), /Inloggen/, 'Acties toont de inlog van dit scherm');
   const ops = await page.locator('[data-ds-opsnav] .ds-chip').evaluateAll(x => x.map(a => [a.textContent, a.getAttribute('aria-current')]));
   assert.deepEqual(ops.map(o => o[0]), ['Reiziger', 'Chauffeur', 'Luchthaven', 'Regie']);

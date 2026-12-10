@@ -106,7 +106,7 @@ test('alleen het Design System: geen erfenisblad, geen tweede greep, de Edge sta
   assert.ok(scripts.includes('/shared/basis.js') || scripts.includes('/scriptbundel.js'), 'de basis draait (gedrag blijft)');
   assert.equal(await page.locator('html[data-ds]').count(), 1);
   const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   await page.locator('[data-ds-edge="acties"]').click();
   assert.ok((await page.locator('#dsEdgeBlad').textContent()).includes('Mijn reizen'), 'Acties toont de handelingen van dit scherm');
   await page.keyboard.press('Escape');

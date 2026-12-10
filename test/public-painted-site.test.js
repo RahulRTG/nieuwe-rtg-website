@@ -12,7 +12,9 @@ test('alle dertien openbare bronnen laden uitsluitend huisletters en de ene DS-r
   assert.equal(links.length,2,host+' heeft precies twee stijlbronnen');
   assert.deepEqual(links.map(tag=>assetPath(host,attr(tag,'href'))),['public/fonts/fonts.css','public/ds/rtg-ds.css'].map(file=>path.join(root,file)),host+' geen legacy CSS');
   assert.doesNotMatch(html,/<style\b|\sstyle="/i,host+' geen inline stijllaag');
-  assert.match(html,/<body\b[^>]*data-rtg-world="living"/,host+' publieke merkwereld blijft living');
+  const wereldpagina=host.match(/\/werelden\/(living|travel|work|foundation)os\.html$/);
+  const verwachteWereld=wereldpagina?wereldpagina[1]:'living';
+  assert.match(html,new RegExp('<body\\b[^>]*data-rtg-world="'+verwachteWereld+'"'),host+' publieke merkwereld blijft '+verwachteWereld);
   if(host!=='index.html')assert.match(html,/<body\b[^>]*class="[^"]*\bds-public-story\b/,host);
  }
 });
@@ -32,10 +34,11 @@ test('het geschilderde signatuurbeeld en de volledige footerlockup zijn statisch
  }
 });
 test('de nieuwe publieke presentatie houdt domeinidentiteit, prijzen en demo-eigenaars apart van de merkkleur',()=>{
- for(const [world,scenario] of [['living','dinner'],['travel','travel'],['work','work'],['foundation','family']]){
+  for(const [world,scenario] of [['living','dinner'],['travel','travel'],['work','work'],['foundation','family']]){
   const html=read('public/site/werelden/'+world+'os.html');
   assert.match(html,new RegExp('data-world="'+world+'"'));assert.match(html,new RegExp('data-story-demo="'+scenario+'"'));
-  for(const owner of ['website-truth.js','storyline-world.js','storyline-stage.js','experience-core.js'])assert.equal((html.match(new RegExp('src="[^"]*/'+owner.replace(/\./g,'\\.')+'"','g'))||[]).length,1,world+' behoudt '+owner);
+  const owners=world==='travel'?['website-truth.js','travel-journey-model.js','travel-demo-view.js','travel-demo.js']:['website-truth.js','world-demo-model.js','world-demo.js'];
+  for(const owner of owners)assert.equal((html.match(new RegExp('src="[^"]*/'+owner.replace(/\./g,'\\.')+'"','g'))||[]).length,1,world+' behoudt '+owner);
   assert.match(html,/data-story-fallback/,'zonder JavaScript blijft de echte demonstratiegrens leesbaar');
  }
  const passIds={'community':'community','rtg-pass':'rtg','business-lite':'business-lite','business-pass':'business','lifestyle-pass':'lifestyle'};

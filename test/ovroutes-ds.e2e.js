@@ -52,7 +52,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   assert.match(await edgeActies(page), /Nieuwe lijn/);
   assert.match(await page.textContent('#kopBadge'), /\d+ lijn/, 'de kop telt de lijnen van de zaak');
   assert.ok(await page.locator('#lijnLijst .ds-keuze').count() >= 1, 'de lijnen van de zaak staan er');

@@ -85,7 +85,7 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   assert.ok(scripts.includes('/shared/plek.js') || scripts.includes('/scriptbundel.js'), 'de locatievraag blijft');
   assert.equal(await page.evaluate(() => typeof window.RTGPlek), 'object');
   const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   await page.locator('[data-ds-edge="acties"]').click();
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Plan mijn reis/);
   await page.keyboard.press('Escape');

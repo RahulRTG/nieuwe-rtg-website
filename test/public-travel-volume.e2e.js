@@ -142,7 +142,7 @@ for(const c of CASES)test(c.file+': links, deep links, demo continuity and menu'
     await page.waitForFunction(()=>document.activeElement===document.querySelector('#werelddetails>summary'));
     assert.equal(await page.locator('#werelddetails>summary').evaluate(e=>e===document.activeElement),true);
     await reveal(page,'proberen');
-    const select=page.locator('[data-story-demo="'+c.scenario+'"] select');assert.equal(await select.isVisible(),true);
+    const select=page.locator('[data-story-demo="'+c.scenario+'"] select').first();assert.equal(await select.isVisible(),true);
     const values=await select.locator('option').evaluateAll(rows=>rows.map(r=>r.value));assert.ok(values.length>1);await select.selectOption(values[1]);
     const current=await page.locator('[data-reel-status]').innerText();await select.focus();await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('[data-reel-status]').innerText(),current,'Form keys do not operate the reel');

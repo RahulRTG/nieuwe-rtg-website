@@ -56,7 +56,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System, de Edge staat en Melden staat onder Acties', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   assert.ok((await edgeActies(page)).includes('Meld iets in de stad'));
   const beeldStad = await post('/api/stad/bewoner', {});
   assert.match(await page.locator('#app .ds-kaart__titel').first().textContent(), new RegExp(beeldStad.scenario.label));

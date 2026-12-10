@@ -60,7 +60,7 @@ for (const c of CASES) test(c.file + ': redactionele bron, echte hoofdstukken en
   assert.ok(hasClass(body.tag, 'ds-public-editorial'), host + ' kiest de redactionele compositie');
   assert.ok(hasClass(body.tag, 'ds-public-story'), host + ' behoudt de publieke eigenaar');
   assert.match(html, /<html\b[^>]*\bdata-ds(?:\s|>)/);
-  assert.equal(attribute(body.tag, 'data-rtg-world'), 'living');
+  assert.equal(attribute(body.tag, 'data-rtg-world'), c.world || c.scenario || 'living');
   const styles = [...html.matchAll(/<link\b[^>]*>/g)].map(m => m[0]).filter(tag => attribute(tag, 'rel') === 'stylesheet');
   assert.deepEqual(styles.map(tag => path.resolve(ROOT, path.dirname(host), attribute(tag, 'href'))),
     ['public/fonts/fonts.css', 'public/ds/rtg-ds.css'].map(file => path.join(ROOT, file)));
@@ -70,7 +70,8 @@ for (const c of CASES) test(c.file + ': redactionele bron, echte hoofdstukken en
   const hero = required(html, tag => hasClass(tag, 'world-hero'), host + ' hero');
   const cover = required(hero.html, tag => /^<figure\b/.test(tag) && hasClass(tag, 'ds-public-cover'), host + ' cover in hero');
   const image = required(cover.html, tag => /^<img\b/.test(tag), host + ' coverbeeld');
-  assert.ok(localAsset(host, image.tag).includes(path.sep + 'images' + path.sep + 'editorial' + path.sep));
+  const imagePath = localAsset(host, image.tag);
+  assert.ok(imagePath.includes(c.volume ? path.sep + 'images' + path.sep + 'worlds' + path.sep + 'owner-20261114' + path.sep : path.sep + 'images' + path.sep + 'editorial' + path.sep));
   assert.ok((attribute(image.tag, 'alt') || '').trim().length > 10, host + ' beschrijvend beeldalternatief');
   assert.ok(Number(attribute(image.tag, 'width')) > 0 && Number(attribute(image.tag, 'height')) > 0, host + ' vaste beeldverhouding');
   if (c.volume) {
@@ -162,7 +163,10 @@ test('wereldscenario’s blijven bij de echte demonstratie-eigenaar, na het verh
     assert.ok((before.match(/<h2\b/g) || []).length >= 2, c.file + ' inhoudelijke hoofdstukken komen eerst');
     assert.match(demo.html, /data-story-fallback/);
     assert.match(copy(demo.html), /demonstratie|voorbeeld/i);
-    for (const owner of ['experience-core.js', 'storyline-stage.js', 'storyline-world.js']) {
+    const owners = c.world === 'travel'
+      ? ['travel-journey-model.js', 'travel-demo.js', 'travel-cinematic.js']
+      : ['world-demo-model.js', 'world-demo.js', 'world-cinematic.js'];
+    for (const owner of owners) {
       assert.equal([...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].filter(m => m[1].split('/').pop() === owner).length, 1, c.file + ' behoudt ' + owner);
     }
   }

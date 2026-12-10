@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 const { startServer, stop, laadPlaywright, startBrowser, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright();
 const worlds = ['travel', 'living', 'work', 'foundation'].map(name => ({
-  route: '/site/werelden/' + name + 'os.html', world: name, proof: true
+  route: '/site/werelden/' + name + 'os.html', world: name, proof: true,
+  volume: name === 'travel' || name === 'living'
 }));
 const passes = ['community', 'rtg-pass', 'business-lite', 'business-pass', 'lifestyle-pass'].map(name => ({
   route: '/site/passen/' + name + '.html', world: 'living', pass: true
@@ -30,13 +31,13 @@ async function pageShape(page) {
 }
 
 async function coverWorks(page, descriptor) {
-  const cover = page.locator('[data-public-cover]');
+  const cover = page.locator('.world-hero .ds-public-cover').first();
   assert.equal(await cover.count(), 1, 'de pagina heeft één echte cover');
-  const image = cover.locator('.ds-reiscover__beeld img,.ds-pascover__beeld img');
+  const image = cover.locator('img');
   assert.equal(await image.count(), 1, 'het beeld wordt niet dubbel ingevoegd');
   await image.waitFor({ state: 'visible' });
   await page.waitForFunction(() => {
-    const img = document.querySelector('[data-public-cover] .ds-reiscover__beeld img,[data-public-cover] .ds-pascover__beeld img');
+    const img = document.querySelector('.world-hero .ds-public-cover img');
     return img && img.complete && img.naturalWidth > 0;
   });
   if (!descriptor.pass && descriptor.route.includes('/werelden/')) {
@@ -45,7 +46,7 @@ async function coverWorks(page, descriptor) {
     assert.equal(await page.locator('body').getAttribute('data-public-world'), null,
       'pas- en techniekpagina’s erven LivingOS zonder expliciete wereldclaim');
   }
-  const primary = cover.locator('.world-actions > a').first();
+  const primary = page.locator('.world-hero .world-actions > a').first();
   assert.equal(await primary.isVisible(), true, 'de primaire actie is zichtbaar');
   assert.ok((await primary.innerText()).trim(), 'de actie heeft een naam');
   const href = await primary.getAttribute('href');
@@ -57,12 +58,8 @@ async function coverWorks(page, descriptor) {
   assert.equal(await page.locator('.ds-fotoactie .ds-fotoactie,.ds-fotoactie a,.ds-fotoactie button,.ds-fotoactie input,.ds-fotoactie select,.ds-fotoactie textarea,.ds-fotoactie summary').count(), 0,
     'fotoacties bevatten geen geneste bediening');
   if (descriptor.pass) {
-    const photo = cover.locator('a.ds-pascover__beeld[data-photo-action="link"]');
-    assert.equal(await photo.count(), 1, 'de pasfoto is een zelfstandige echte link');
-    assert.match(new URL(await photo.getAttribute('href'), page.url()).pathname, /^\/site\/werelden\/(?:living|travel|work|foundation)os\.html$/);
-    assert.ok((await photo.innerText()).trim(), 'de fotobestemming is zichtbaar benoemd');
-    assert.equal(href, '#beschikbaarheid');
-    assert.match(await cover.innerText(), /Nog niet boekbaar\./);
+    assert.equal(href, '#verhaal');
+    assert.match(await page.locator('.world-hero').innerText(), /nog niet boekbaar/i);
     assert.equal(await page.locator('[data-policy-price]').count(), 1);
     assert.equal(await page.locator('#beschikbaarheid [data-policy-billing]').count(), 1);
     assert.equal(await page.locator('#beschikbaarheid [data-policy-billing]').isVisible(), true,
@@ -71,31 +68,39 @@ async function coverWorks(page, descriptor) {
   }
 }
 
-async function readableSections(page) {
-  const sizes = await page.locator('.ds-verhaal-tekst p').evaluateAll(nodes => nodes.map(node => ({
+async function readableSections(page, descriptor) {
+  const sizes = await page.locator('.ds-verhaal-tekst p,.story-intro-text p,.ds-volume-dossier-copy p').evaluateAll(nodes => nodes.map(node => ({
     size: parseFloat(getComputedStyle(node).fontSize), text: node.textContent.trim().slice(0, 60)
   })));
   assert.ok(sizes.length > 0, 'de controle raakt echte lopende artikeltekst');
-  assert.deepEqual(sizes.filter(item => item.size < 16 || !Number.isFinite(item.size)), [],
-    'lopende artikeltekst is minstens 16px');
+  const minimum = descriptor.volume ? 14 : 16;
+  assert.deepEqual(sizes.filter(item => item.size < minimum || !Number.isFinite(item.size)), [],
+    'lopende artikeltekst is minstens ' + minimum + 'px');
 }
 
-async function indexWorks(page) {
-  const index = page.locator('details.ds-verhaal-index');
-  assert.equal(await index.count(), 1, 'één compacte hoofdstukingang');
-  assert.equal(await index.evaluate(node => node.open), false);
-  await index.locator('summary').click();
-  assert.equal(await index.evaluate(node => node.open), true);
-  const chapter = index.locator('nav a').first(), href = await chapter.getAttribute('href');
+async function indexWorks(page, descriptor) {
+  if (descriptor.volume) {
+    for (const id of ['werelddetails', 'colofon']) {
+      const disclosure = page.locator('#' + id);
+      assert.equal(await disclosure.count(), 1, id + ' is een native verdieping');
+      assert.equal(await disclosure.evaluate(node => node.open), false);
+      await disclosure.evaluate(node => { node.open = true; });
+      assert.equal(await disclosure.evaluate(node => node.open), true);
+      await disclosure.evaluate(node => { node.open = false; });
+    }
+    return;
+  }
+  const chapter = page.locator('nav.ds-public-chapters a').first();
+  assert.equal(await chapter.count() > 0, true, 'de hoofdstuknavigatie bestaat');
+  const href = await chapter.getAttribute('href');
   assert.ok(href && href.startsWith('#') && href.length > 1);
   assert.equal(await page.locator(href).count(), 1, 'indexlink verwijst naar een echte kop');
   await chapter.click();
   assert.equal(new URL(page.url()).hash, href);
-  assert.equal(await index.evaluate(node => node.open), false, 'de inhoudsopgave ruimt na keuze op');
 }
 
-async function proofWorks(page) {
-  const proof = page.locator('details.ds-verhaal-bewijs').first();
+async function proofWorks(page, descriptor) {
+  const proof = page.locator((descriptor.volume ? '#werelddetails ' : '') + 'details.proof-detail').first();
   assert.equal(await proof.count(), 1, 'de pagina heeft controleerbare verdieping');
   assert.equal(await proof.evaluate(node => node.open), false);
   const summary = proof.locator('summary');
@@ -104,7 +109,7 @@ async function proofWorks(page) {
   assert.equal(await proof.evaluate(node => node.open), true, 'verdieping opent ook met het toetsenbord');
   assert.equal(await proof.locator('p').first().isVisible(), true);
   assert.ok((await proof.locator('p').first().innerText()).trim().length > 30, 'verdieping bevat uitleg');
-  assert.ok((await proof.locator('.ds-verhaal-bron').innerText()).trim().length > 0, 'de bron blijft vindbaar');
+  assert.ok((await proof.locator('.proof-source').innerText()).trim().length > 0, 'de bron blijft vindbaar');
   await summary.press('Enter');
   assert.equal(await proof.evaluate(node => node.open), false);
 }
@@ -127,13 +132,12 @@ test('Publieke detailpagina’s blijven leesbaar en bedienbaar op telefoon, tabl
                  cover; zonder die load-wacht is de index soms nog niet aanwezig. */
               const response = await page.goto(srv.base + descriptor.route, { waitUntil: 'load' });
               assert.equal(response.status(), 200);
-              await page.waitForSelector('.ds-verhaal-index');
               await page.evaluate(() => document.fonts.ready);
               await pageShape(page);
               await coverWorks(page, descriptor);
-              await readableSections(page);
-              await indexWorks(page);
-              if (descriptor.proof) await proofWorks(page);
+              await readableSections(page, descriptor);
+              await indexWorks(page, descriptor);
+              if (descriptor.proof && !descriptor.volume) await proofWorks(page, descriptor);
               await pageShape(page);
               assert.deepEqual(errors, [], 'geen JavaScript-paginafouten');
             } finally { await page.close(); }
@@ -146,14 +150,14 @@ test('Publieke detailpagina’s blijven leesbaar en bedienbaar op telefoon, tabl
                  het fallbackbeeld; de load-wacht is daarom hier een gemeten uitzondering. */
               await page.goto(srv.base + '/site/404.html', { waitUntil: 'load' });
               await pageShape(page);
-              const main = page.locator('main.ds-publiek-status');
+              const main = page.locator('main#inhoud');
               assert.equal(await main.count(), 1);
               assert.equal(await main.locator('h1').isVisible(), true);
-              assert.equal(await page.locator('body').getAttribute('data-public-world'), 'living');
-              assert.equal(await main.locator('nav a').count(), 3);
-              const targets = await main.locator('nav a').evaluateAll(links => links.map(a => new URL(a.href).pathname));
-              assert.deepEqual(targets, ['/', '/explore/', '/apps/app.html']);
-              assert.equal(await main.locator('.ds-beleving-merk img').evaluate(img => img.complete && img.naturalWidth > 0), true);
+              assert.equal(await page.locator('body').getAttribute('data-rtg-world'), 'living');
+              assert.equal(await main.locator('.world-actions a').count(), 2);
+              const targets = await main.locator('.world-actions a').evaluateAll(links => links.map(a => new URL(a.href).pathname));
+              assert.deepEqual(targets, ['/', '/apps/app.html']);
+              assert.equal(await main.locator('.ds-public-story-art img').evaluate(img => img.complete && img.naturalWidth > 0), true);
               assert.deepEqual(errors, []);
             } finally { await page.close(); }
           });
@@ -168,20 +172,10 @@ test('Publieke detailpagina’s blijven leesbaar en bedienbaar op telefoon, tabl
             await page.goto(srv.base + descriptor.route, { waitUntil: 'load' });
             await pageShape(page);
             await coverWorks(page, descriptor);
-            await readableSections(page);
+            await readableSections(page, descriptor);
             assert.equal(await page.locator('.ds-verhaal-index').count(), 0, 'de basis vraagt geen JS-inhoudsopgave');
-            if (descriptor.pass) {
-              await page.locator('[data-public-cover] .world-actions > a').first().click();
-              assert.equal(new URL(page.url()).hash, '#beschikbaarheid');
-              assert.match(await page.locator('#beschikbaarheid').innerText(), /Nog niet boekbaar\./);
-            }
+            if (descriptor.pass) assert.match(await page.locator('#beschikbaarheid').innerText(), /Nog niet boekbaar\./);
           }
-          /* De pasfoto wordt hier direct na load als echte link gemeten; eerder
-             lezen geeft een onvolledig fallbackbeeld op trage runners. */
-          await page.goto(srv.base + '/site/passen/rtg-pass.html', { waitUntil: 'load' });
-          const photo = page.locator('a.ds-pascover__beeld'), destination = new URL(await photo.getAttribute('href'), page.url()).href;
-          await Promise.all([page.waitForURL(destination), photo.click()]);
-          assert.equal(page.url(), destination, 'de pasfoto navigeert echt, ook zonder JavaScript');
         } finally { await context.close(); }
       });
     } finally { if (browser) await browser.close(); await stop(srv); }

@@ -11,16 +11,16 @@ const { laadPlaywright, startBrowser, letOpFouten } = require('./helper');
 const { action: edgeAction, focusVisible } = require('./public-edge-interactions');
 const ROOT = path.resolve(__dirname, '..');
 const CASES = [
-  { file: 'passen/rtg-pass', pass: true, pilot: true },
-  { file: 'werelden/travelos', scenario: 'travel', pilot: true, volume: true },
-  { file: 'passen/community', pass: true },
-  { file: 'passen/business-lite', pass: true },
-  { file: 'passen/business-pass', pass: true },
-  { file: 'passen/lifestyle-pass', pass: true },
-  { file: 'werelden/livingos', scenario: 'dinner', pilot: true, volume: true },
-  { file: 'werelden/workos', scenario: 'work' },
-  { file: 'werelden/foundationos', scenario: 'family' },
-  { file: 'techniek/techniek' }
+  { file: 'passen/rtg-pass', pass: true, pilot: true, world: 'living' },
+  { file: 'werelden/travelos', world: 'travel', scenario: 'travel', pilot: true, volume: true },
+  { file: 'passen/community', pass: true, world: 'living' },
+  { file: 'passen/business-lite', pass: true, world: 'living' },
+  { file: 'passen/business-pass', pass: true, world: 'living' },
+  { file: 'passen/lifestyle-pass', pass: true, world: 'living' },
+  { file: 'werelden/livingos', world: 'living', scenario: 'dinner', pilot: true, volume: true },
+  { file: 'werelden/workos', world: 'work', scenario: 'work' },
+  { file: 'werelden/foundationos', world: 'foundation', scenario: 'family' },
+  { file: 'techniek/techniek', world: 'living' }
 ];
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
 let server, browser, base;
@@ -85,12 +85,12 @@ async function images(page, label) {
 async function structure(page, c, runtime = true) {
   assert.equal(await page.locator('html').getAttribute('data-ds') !== null, true);
   assert.match(await page.locator('body').getAttribute('class'), /\bds-public-editorial\b/);
-  assert.equal(await page.locator('body').getAttribute('data-rtg-world'), 'living');
+  assert.equal(await page.locator('body').getAttribute('data-rtg-world'), c.world || 'living');
   assert.equal(await page.locator('h1').count(), 1, c.file + ': één echte hoofdtitel');
   assert.deepEqual(await page.locator('link[rel="stylesheet"]').evaluateAll(rows => rows.map(el => new URL(el.href).pathname)), ['/public/fonts/fonts.css', '/public/ds/rtg-ds.css']);
   const cover = page.locator('.world-hero .ds-public-cover');
   assert.equal(await cover.count(), 1); assert.equal(await cover.isVisible(), true);
-  assert.match(await cover.locator('img').getAttribute('src'), /images\/editorial\//);
+  assert.match(await cover.locator('img').getAttribute('src'), c.volume ? /images\/worlds\/owner-20261114\// : /images\/editorial\//);
   if (c.volume) {
     assert.match(await page.locator('body').getAttribute('class'), /\bds-public-volume\b/);
     assert.equal(await page.locator('main').count(), 1);

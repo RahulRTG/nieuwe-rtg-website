@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-08T12:42:28.327Z",
-    "commit": "2260c077e",
-    "boomVuil": false,
-    "boomAnders": 6,
+    "op": "2026-12-10T06:18:02.003Z",
+    "commit": "72b8c758a",
+    "boomVuil": true,
+    "boomAnders": 3,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v26.14.0"
+    "node": "v24.18.0"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -21,8 +21,8 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1632,
-    "geldvormen": 227,
+    "vormenTotaal": 1678,
+    "geldvormen": 224,
     "volgbaar": 45,
     "perHerkomstveld": {
       "bron": 25,
@@ -32,7 +32,7 @@
       "leverancier": 8,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 182,
+    "nietVolgbaar": 179,
     "volgbareModules": [
       "server/kern/appbieb.js",
       "server/kern/betaalopdracht/index.js",
@@ -342,7 +342,7 @@
         "volgbaar": 0
       },
       "server/kern/rtfos": {
-        "geldvormen": 16,
+        "geldvormen": 14,
         "volgbaar": 2
       },
       "server/kern/rugdekking": {
@@ -409,10 +409,6 @@
         "geldvormen": 1,
         "volgbaar": 1
       },
-      "server/bedrijf/contractbeeld.js": {
-        "geldvormen": 1,
-        "volgbaar": 0
-      },
       "server/bedrijf/klant.js": {
         "geldvormen": 1,
         "volgbaar": 0
@@ -425,8 +421,12 @@
         "geldvormen": 1,
         "volgbaar": 0
       },
+      "server/bedrijf/regelsimulatie.js": {
+        "geldvormen": 1,
+        "volgbaar": 0
+      },
       "server/bedrijf/uitval.js": {
-        "geldvormen": 2,
+        "geldvormen": 1,
         "volgbaar": 0
       },
       "server/school/financien-beheer.js": {

@@ -220,8 +220,9 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
         // De na-commithaak ruimt op via een eigen accounttransactie. Wacht op
         // die echte bevestiging, niet alleen op de al verstuurde HTTP-respons.
         const einde = Date.now() + 5000;
-        while (accounts.getMemberState(id).verificatieWiswerk && Date.now() < einde)
+        while (accounts.getMemberState(id).verificatieWiswerk && Date.now() < einde) {
           await new Promise(r => setTimeout(r, 20));
+        }
         assert.deepEqual(accounts.getMemberState(id), md);
         assert.equal((await pgRij(id)).member_state, lokaal(id).member_state, 'wisbevestiging staat ook echt in PostgreSQL');
         for (const naam of Object.keys(bestanden)) assert.equal(fs.existsSync(path.join(uploads, naam)), false);
@@ -261,8 +262,9 @@ test('accountmutatie en collectie landen samen of niet, tegen echte PostgreSQL',
           await accounts.startPostgres(); await grens.herstelNu();
           assert.equal((await post(route, invoer)).status, 200);
           const einde = Date.now() + 5000;
-          while (accounts.getMemberState(id).verificatieWiswerk && Date.now() < einde)
+          while (accounts.getMemberState(id).verificatieWiswerk && Date.now() < einde) {
             await new Promise(r => setTimeout(r, 20));
+          }
           const md = accounts.getMemberState(id), user = accounts.getUserById(id);
           assert.equal(md.verificatieWiswerk, undefined); assert.equal(md.behouden, 'dossierinhoud');
           assert.notEqual(soort === 'scan' ? user.id_doc : md.selfie, nieuwBestand, 'retry schrijft een nieuw, zelfstandig bestand');

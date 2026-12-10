@@ -261,6 +261,10 @@
   .ds-public-detail .intent-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; padding: 0; margin-block: 48px; max-inline-size: none; list-style: none; }
   .ds-public-detail .intent-steps li { padding-block-start: 24px; border-block-start: 1px solid var(--ds-lijnkleur); }
   .ds-public-detail .intent-steps span { display: block; color: var(--ds-metaal); font-size: 12px; margin-block-end: 24px; }
+  /* The Rahul studio is a light editorial surface. Its step numbers stay
+     readable there instead of inheriting the metallic accent used on dark
+     public surfaces. */
+  .ds-public-detail .ds-rahul-studio .intent-steps li > span { color: var(--ds-inkt); }
   .ds-public-detail .intent-steps strong { font-size: 18px; font-weight: 500; }
   .ds-public-detail .intent-steps p { font-size: 14px; color: var(--ds-inkt-zacht); }
   .ds-public-detail :where(.large-principle, .trust-principle) { margin: 64px auto 0; max-inline-size: 24ch; text-align: center; font: 400 40px/1.25 var(--ds-letter-display); }
@@ -281,6 +285,9 @@
   .ds-public-detail .world-room h3 { font: 400 40px/1.2 var(--ds-letter-display); }
   .ds-public-detail .world-position { font-size: 12px; color: var(--ds-inkt-zacht); }
   .ds-public-detail :where(.proof-source, small) { font-size: 12px; color: var(--ds-inkt-zacht); }
+  /* An active explore card uses the accent surface, so its supporting label
+     must use the matching light ink rather than the page's muted ink. */
+  .ds-public-detail .explore-map button[aria-pressed="true"] small { color: var(--ds-accent-inkt); }
   .ds-public-detail :where(.role-layout, .simulation-layout, .world-room) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .ds-public-detail :where(.tech-facts, .entry-grid, .fragment-field, .permission-grid, .service-grid, .explore-map, .personal-worlds) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 24px; }
   .ds-public-detail :where(.tech-facts article, .entry-grid article, .simulation-card, .story-controls, .story-output, .permission-card) { padding: 24px; border: 1px solid var(--ds-lijnkleur); background: var(--ds-oppervlak); }

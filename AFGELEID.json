@@ -3,28 +3,40 @@
  "uitleg": "Per wortelartefact: is het BRON, AFGELEID, FRAGMENTEN, MOMENTOPNAME of ONBESLIST, en wie is de enige generator die het opnieuw mag afleiden. Afgeleid uit de drie verklaringen die al bestonden (EIGENAAR en detecteer() in scripts/lib/registereigenaar.js, en de opdrachtenlijst in scripts/versheid.js) plus het artefact zelf. Geen vierde lijst.",
  "grens": "De detectie is een ONDERGRENS: een generator die zijn pad over meerdere regels opbouwt of via een helper schrijft, valt erbuiten. Daarom is de VERKLARING leidend en de meting de controle erop. `afgeleidZonderEigenaar` hoort nul te zijn en `onbeslist` hoort te dalen doordat er verklaringen bijkomen -- nooit doordat het bereik krimpt.",
  "stempel": {
-  "op": "2026-11-12T22:01:15.871Z",
-  "commit": "b99fd4c8ab",
-  "boomVuil": false,
-  "boomAnders": 17,
+  "op": "2026-12-10T06:16:36.937Z",
+  "commit": "72b8c758a",
+  "boomVuil": true,
+  "boomAnders": 2,
   "instrument": "scripts/afgeleid.js",
-  "node": "v26.12.1"
+  "node": "v24.18.0"
  },
  "gemeten": {
-  "artefacten": 400,
+  "artefacten": 403,
   "bron": 60,
-  "afgeleid": 209,
+  "afgeleid": 208,
   "fragmenten": 28,
   "momentopname": 1,
-  "onbeslist": 102,
+  "onbeslist": 106,
   "afgeleidZonderEigenaar": 0,
-  "metEigenaar": 238,
-  "afgeleidEigenaarHard": 209,
+  "metEigenaar": 237,
+  "afgeleidEigenaarHard": 208,
   "afgeleidGrendelt": 70,
   "metStempel": 133,
   "stempelAnders": 0
  },
  "artefacten": [
+  {
+   "naam": "9PLUS-BASELINE.json",
+   "soort": "ONBESLIST",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
+   "botsingVerklaard": null
+  },
   {
    "naam": "A11Y-INGELOGD.json",
    "soort": "ONBESLIST",
@@ -1293,16 +1305,14 @@
   },
   {
    "naam": "EXECUTION_MAP.json",
-   "soort": "AFGELEID",
-   "eigenaar": "scripts/executionmap.js",
-   "graad": "gemeten",
-   "schrijvers": [
-    "scripts/executionmap.js"
-   ],
+   "soort": "ONBESLIST",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
    "stempelInstrument": null,
    "stempelAnders": false,
    "versheidOpdracht": null,
-   "grendelt": false,
+   "grendelt": null,
    "botsingVerklaard": null
   },
   {
@@ -3493,6 +3503,18 @@
    "botsingVerklaard": null
   },
   {
+   "naam": "PLAN-9PLUS-RTG-2026-12-07.md",
+   "soort": "ONBESLIST",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
+   "botsingVerklaard": null
+  },
+  {
    "naam": "PLANNING.md",
    "soort": "FRAGMENTEN",
    "eigenaar": "scripts/getallen.js",
@@ -4954,6 +4976,18 @@
   },
   {
    "naam": "WAARDE.md",
+   "soort": "ONBESLIST",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
+   "botsingVerklaard": null
+  },
+  {
+   "naam": "WAARDERING-INVESTEERDERS-2026-12-07.md",
    "soort": "ONBESLIST",
    "eigenaar": null,
    "graad": null,

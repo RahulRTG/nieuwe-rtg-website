@@ -21,11 +21,11 @@ async function instantie(naam){
   if(m.antwoord){const v=vragen.get(m.antwoord);if(v){vragen.delete(m.antwoord);clearTimeout(v.timer);m.fout?v.nee(new Error(m.fout)):v.ja(m.uit);}}
   else{events.push(m);for(const f of [...luister])f();}
  });
- const gebeurtenis=naam=>new Promise((ja,nee)=>{
+function gebeurtenis(naam){ return new Promise((ja,nee)=>{
   const timer=setTimeout(()=>{luister=luister.filter(f=>f!==lees);nee(new Error('Geen '+naam+'; '+log));},25000);
   const lees=()=>{const i=events.findIndex(e=>e.gebeurtenis===naam);if(i<0)return;clearTimeout(timer);luister=luister.filter(f=>f!==lees);ja(events.splice(i,1)[0]);};
   luister.push(lees);lees();
- });
+}); }
  const vraag=(wat,data={})=>new Promise((ja,nee)=>{
   const id=++nummer,timer=setTimeout(()=>{vragen.delete(id);nee(new Error(wat+' timeout; '+log));},30000);
   vragen.set(id,{ja,nee,timer});child.send({vraag:id,wat,...data});
@@ -44,7 +44,11 @@ async function post(a,p,body){
 }
 async function klaar(a,id){
  const einde=Date.now()+5000;let r;
- do{r=await a.vraag('lees',{id});if(!r.md?.verificatieWiswerk)return r;await new Promise(r=>setTimeout(r,20));}while(Date.now()<einde);
+ do {
+  r=await a.vraag('lees',{id});
+  if(!r.md?.verificatieWiswerk)return r;
+  await new Promise(r=>setImmediate(r));
+ } while(Date.now()<einde);
  assert.fail('Wisopdracht niet bevestigd');
 }
 const bestanden=id=>fs.readdirSync(uploads).filter(n=>n.startsWith(id+'-')).sort();

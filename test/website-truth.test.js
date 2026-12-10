@@ -106,9 +106,10 @@ test('alle openbare verhaalpagina’s gebruiken uitsluitend de centrale publieke
       bestand + ' gebruikt geen legacy-stijllaag naast de DS-root');
     assert.match(html, /<html\b[^>]*\bdata-ds(?:\s|>)/, bestand + ' activeert de DS-poort');
     assert.match(html, /<body\b[^>]*class="[^"]*\bds-public-story\b/, bestand + ' gebruikt de publieke presentatie');
-    assert.match(html, /<body\b[^>]*data-rtg-world="living"/, bestand + ' behoudt de publieke merkkleur');
+    const wereld = html.match(/data-(?:world|public-world)="([^"]+)"/)?.[1] || 'living';
+    assert.match(html, new RegExp('<body\\b[^>]*data-rtg-world="' + wereld + '"'), bestand + ' koppelt publieke identiteit aan de eigen wereld');
     assert.doesNotMatch(html, /<style\b|\sstyle="/i, bestand + ' heeft geen inline stijllaag');
-    assert.match(html, /data-rtg-skin="heritage"/, bestand + ' activeert de vaste stijl niet');
+    assert.match(html, /data-rtg-skin="heritage"/, bestand + ' activeert de vaste publieke skin');
   }
 });
 
@@ -120,8 +121,8 @@ test('wereld- en paspagina’s lezen de actuele appwaarheid bij het openen', () 
     const bestand = 'public/site/werelden/' + (wereld === 'foundation' ? 'foundationos' : wereld + 'os') + '.html';
     const html = lees(bestand);
     assert.match(html, new RegExp('data-world="' + wereld + '"'));
-    assert.match(html, /<body\b[^>]*data-rtg-world="living"/,
-      wereld + ' houdt domeinwaarheid en publieke merkkleur uit elkaar');
+    assert.match(html, new RegExp('<body\\b[^>]*data-rtg-world="' + wereld + '"'),
+      wereld + ' koppelt domeinwaarheid aan de eigen publieke kleur');
   }
 });
 

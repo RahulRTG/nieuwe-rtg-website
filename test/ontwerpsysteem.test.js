@@ -199,8 +199,8 @@ function geladenCss(map) {
     assert.ok(!bezocht.has(naam), 'dubbele of cyclische stijlimport: ' + naam);
     bezocht.add(naam);
     const bron = fs.readFileSync(path.join(map, naam), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const m of bron.matchAll(/@import url\("([^"]+)"\)/g)) {
-      const doel = path.posix.normalize(path.posix.join(path.posix.dirname(naam), m[1]));
+    for (const m of bron.matchAll(/@import url\((['"])([^'"]+)\1\)/g)) {
+      const doel = path.posix.normalize(path.posix.join(path.posix.dirname(naam), m[2]));
       assert.ok(!doel.startsWith('../') && !path.posix.isAbsolute(doel), 'import buiten DS: ' + doel);
       geladen.push(doel); volg(doel);
     }
@@ -221,7 +221,7 @@ test('rtg-ds.css laadt elk bestand van het systeem precies één keer', () => {
     }
   })(DS, '');
   assert.deepEqual(geladen, bestaand.filter(n => !zelfstandigeIngangen.includes(n)).sort());
-  assert.deepEqual(zelfstandigeIngangen, ['brand-lockup.css', 'taalkeuze-standalone.css', 'uurwerk.css']);
+  assert.deepEqual(zelfstandigeIngangen, ['brand-lockup.css', 'edge-command.css', 'taalkeuze-standalone.css', 'uurwerk.css']);
   for (const naam of zelfstandigeIngangen) {
     assert.ok(fs.existsSync(path.join(DS, naam)), 'contractingang ontbreekt: ' + naam);
     assert.ok(!geladen.includes(naam), 'zelfstandige ingang mag niet ook via rtg-ds.css laden: ' + naam);

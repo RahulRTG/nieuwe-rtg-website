@@ -33,8 +33,9 @@ test('een afgebroken upload wordt bij gewone serverstart opgeruimd zonder huidig
   assert.ok(fs.existsSync(path.join(map,rest)),'de echte crash liet de nieuwe bytes achter');
   srv=await startServer({env:{RTG_DATA_DIR:tmp,RTG_STORE:'json',SMTP_URL:''}});
   const einde=Date.now()+5000;
-  while((fs.existsSync(path.join(map,rest))||accounts.getMemberState(id)?.verificatieWiswerk)&&Date.now()<einde)
+  while((fs.existsSync(path.join(map,rest))||accounts.getMemberState(id)?.verificatieWiswerk)&&Date.now()<einde) {
    await new Promise(r=>setTimeout(r,20));
+  }
   assert.equal(fs.existsSync(path.join(map,rest)),false,'opstarten alleen ruimt de afgebroken upload op');
   assert.equal(accounts.getUserById(id).id_doc,scan);assert.equal(accounts.getUserById(id).verified,'pending');
   assert.deepEqual(accounts.getMemberState(id),md);

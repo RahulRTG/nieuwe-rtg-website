@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 538 delen, 0 zonder onderwerp.**
+**75 bundels, 539 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -247,7 +247,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 117 delen, 9990 regels in de delen
+`public/apps/leverancier/` -- 118 delen, 10073 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -304,7 +304,8 @@ omlaag.
 | `leverancier-30.js` | de boerderijkaart: dier of gewas, met zijn cijfers |
 | `leverancier-31.js` | Verkoop: producten (oogst vult de voorraad) en verkopen via de Salon |
 | `leverancier-32.js` | de boerderij-AI: een vraag over het bedrijf |
-| `leverancier-33.js` | portfolio en trajecten van een creator |
+| `leverancier-32a.js` | portfolio en trajecten van een creator |
+| `leverancier-33.js` | Makersproeven bedienen en het eigen proefdossier downloaden |
 | `leverancier-34.js` | creator: leveranciers vinden en open oproepen |
 | `leverancier-35.js` | de AI-factuurtool |
 | `leverancier-36.js` | iets op de marktplaats plaatsen |

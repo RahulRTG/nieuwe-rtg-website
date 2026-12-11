@@ -6,7 +6,7 @@ module.exports = (kern) => {
 
   // lijsten om te bladeren
   app.post('/api/supplier/samenwerking/creators', supplierAuth, (req, res) => {
-    res.json({ creators: samenwerking.creators(100) });
+    res.json({ creators: samenwerking.creators(100).filter(c => c.code !== req.supplier.code) });
   });
   app.post('/api/supplier/samenwerking/leveranciers', supplierAuth, (req, res) => {
     res.json({ leveranciers: samenwerking.leveranciers(100) });
@@ -18,9 +18,34 @@ module.exports = (kern) => {
     res.json({
       isCreator: samenwerking.isCreator(s),
       voorstellen: samenwerking.mijn(s),
+      ...samenwerking.dossiers(s),
       mijnOproepen: samenwerking.mijnOproepen(s),
       openOproepen: samenwerking.openOproepen(s, 100)
     });
+  });
+
+  app.post('/api/supplier/samenwerking/dossier', supplierAuth, (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const r = samenwerking.dossier(req.supplier, req.body.id);
+    res.status(r.status || 200).json(r);
+  });
+  app.post('/api/supplier/samenwerking/uitvoering', supplierAuth, async (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const r = await samenwerking.dossierActieVast(req.supplier, req.body || {});
+    if (!r.error && typeof r.naCommit === 'function') {
+      try { r.naCommit(); } catch (e) {
+        console.warn('[samenwerking] factuur vastgelegd, kennisgeving mislukt:', e.message);
+        r.waarschuwing = 'Vastgelegd; de kennisgeving is niet bevestigd. Het dossier en Facturen blijven de bron.';
+      }
+    }
+    delete r.naCommit;
+    res.status(r.status || (r.error ? 400 : 200)).json(r);
+  });
+  app.post('/api/supplier/samenwerking/afschrift', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    res.set('Cache-Control', 'no-store');
+    const r = samenwerking.afschrift(req.supplier, req.body.id);
+    res.status(r.status || 200).json(r);
   });
 
   // EEN KNOP: een samenwerking voorstellen aan een andere partij
@@ -34,7 +59,7 @@ module.exports = (kern) => {
   // beslissen over een binnenkomend voorstel
   app.post('/api/supplier/samenwerking/beslis', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    const r = samenwerking.beslis(req.supplier, String(req.body.id || ''), req.body.actie === 'accepteren' ? 'accepteren' : 'afwijzen');
+    const r = samenwerking.beslis(req.supplier, String(req.body.id || ''), req.body.actie);
     if (r.error) return res.status(400).json(r);
     res.json({ ok: true, status: r.status });
   });
@@ -62,10 +87,10 @@ module.exports = (kern) => {
   });
 
   // leverancier kiest een creator uit de reacties
-  app.post('/api/supplier/samenwerking/kies', supplierAuth, (req, res) => {
+  app.post('/api/supplier/samenwerking/kies', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    const r = samenwerking.kies(req.supplier, String(req.body.oproepId || ''), String(req.body.creatorCode || '').toUpperCase());
-    if (r.error) return res.status(400).json(r);
+    const r = await samenwerking.kiesVast(req.supplier, String(req.body.oproepId || ''), String(req.body.creatorCode || '').toUpperCase());
+    if (r.error) return res.status(r.status || 400).json(r);
     res.json({ ok: true, id: r.id });
   });
 };

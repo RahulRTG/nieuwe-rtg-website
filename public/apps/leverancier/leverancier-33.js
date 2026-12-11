@@ -1,18 +1,29 @@
-/* portfolio en trajecten van een creator */
-    const pfAdd = $('#crPfAdd'); if (pfAdd) pfAdd.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/platform', { platform: $('#crPfPlat').value, handle: $('#crPfHandle').value, volgers: Number($('#crPfVolg').value)||0 })); } catch(e){ toast(e.message); } });
-    el.querySelectorAll('[data-trdel]').forEach(b => b.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/tarief', { weg: true, id: b.dataset.trdel })); } catch(e){ toast(e.message); } }));
-    const trAdd = $('#crTrAdd'); if (trAdd) trAdd.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/tarief', { soort: $('#crTrSoort').value, prijs: Number($('#crTrPrijs').value)||0 })); } catch(e){ toast(e.message); } });
-    el.querySelectorAll('[data-ideest]').forEach(b => b.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/idee', { id: b.dataset.ideest, status: b.dataset.st })); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-ideedel]').forEach(b => b.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/idee', { weg: true, id: b.dataset.ideedel })); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-ideescript]').forEach(b => b.addEventListener('click', () => { const box = el.querySelector('[data-scriptbox="'+b.dataset.ideescript+'"]'); if (box) box.style.display = box.style.display==='none'?'block':'none'; }));
-    const idAdd = $('#crIdAdd'); if (idAdd) idAdd.addEventListener('click', async () => { const tekst = $('#crIdTekst').value.trim(); if (!tekst) return; try { crToe(await API.call('/supplier/creator/idee', { tekst, voor: $('#crIdVoor').value })); } catch(e){ toast(e.message); } });
-    const aiGo = $('#crAiGo'); if (aiGo){
-      const doe = async () => { const opdracht = $('#crAiIn').value.trim(); if (!opdracht) return; const out = $('#crAiOut'); out.innerHTML = '<div class="ds">'+T('cr.aidenkt','Even denken...')+'</div>';
-        try { const r = await API.call('/supplier/creator/ai', { opdracht }); out.innerHTML = '<div class="mitem"'+(r.gedaan?' style="border-left:3px solid #7EE0A3;"':'')+'><div class="ds s-pcf0s6">'+esc(r.antwoord)+'</div></div>'; $('#crAiIn').value=''; if (r.overzicht){ cr = r.overzicht; } if (r.gedaan) renderCreator(); }
-        catch(e){ out.innerHTML = '<div class="ds s-14n40hq">'+esc(e.message)+'</div>'; } };
-      aiGo.addEventListener('click', doe);
-      const aiIn = $('#crAiIn'); if (aiIn) aiIn.addEventListener('keydown', e => { if (e.key==='Enter') doe(); });
+/* Makersproeven bedienen en het eigen proefdossier downloaden. */
+  function bindCreatorGroei(el){
+    async function verzend(pad, body, knop){
+      const sleutel = JSON.stringify([pad,body]);
+      if (!crHerhalingen.has(sleutel)) crHerhalingen.set(sleutel,RTGIdem('creator'));
+      knop.disabled = true;
+      try { const r = await API.call('/supplier/creator/'+pad,{...body,idem:crHerhalingen.get(sleutel)}); crHerhalingen.delete(sleutel); crDoelEdit=null; crWaarnemingEdit=null; crToe(r); }
+      catch(e){ const m=knop.closest('form')?.querySelector('[data-crmelding]'); if(m) m.textContent=e.message; else toast(e.message); }
+      finally { knop.disabled=false; }
     }
+    el.querySelectorAll('[data-crdoeledit]').forEach(b=>b.addEventListener('click',()=>{ crDoelEdit=b.dataset.crdoeledit; renderCreator(); }));
+    el.querySelectorAll('[data-crwaaredit]').forEach(b=>b.addEventListener('click',()=>{ crWaarnemingEdit=b.dataset.crwaaredit; renderCreator(); }));
+    el.querySelectorAll('[data-crform]').forEach(f=>f.addEventListener('submit',e=>{
+      e.preventDefault(); const b=Object.fromEntries(new FormData(f)), soort=f.dataset.crform;
+      for(const k of ['uitgangswaarde','streefwaarde','capaciteitUren','maxUren','minimumWaarnemingen','waarde','bestedeUren','verwachteVersie']) if(k in b) b[k]=b[k]===''?null:Number(b[k]);
+      for(const k of ['uitgangsdatum','start','einde','waargenomenOp']) if(k in b) b[k]=b[k]?new Date(b[k]).toISOString():null;
+      if(b.uitgangsbronref==='') b.uitgangsbronref=null;
+      if(soort==='proef') b.doelVersie=cr.groei.doelen.find(d=>d.id===b.doelId).versie;
+      if(soort==='stop') b.actie='stop';
+      verzend(soort==='stop'?'proef':soort,b,f.querySelector('[type="submit"]'));
+    }));
+    el.querySelectorAll('[data-creval]').forEach(b=>b.addEventListener('click',()=>verzend('evaluatie',{proefId:b.dataset.creval},b)));
+    const ex=el.querySelector('#crExport'); if(ex) ex.addEventListener('click',async()=>{
+      try { const d=await API.call('/supplier/creator/export',{}), url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})), a=document.createElement('a'); a.href=url; a.download='rtg-eigen-proefdossier.json'; a.click(); URL.revokeObjectURL(url); }
+      catch(e){toast(e.message);}
+    });
   }
 
   // ---- samenwerken: creators <-> leveranciers, met EGn knop ----
@@ -21,7 +32,9 @@
   async function laadSamenwerking(){
     if (!API.live) return;
     try { sw = await API.call('/supplier/samenwerking/mijn', {}); } catch(e){ sw = null; }
-    try { swLijst = sw && sw.isCreator ? { leveranciers: (await API.call('/supplier/samenwerking/leveranciers', {})).leveranciers } : { creators: (await API.call('/supplier/samenwerking/creators', {})).creators }; } catch(e){ swLijst = {}; }
+    try { swLijst = { creators: (await API.call('/supplier/samenwerking/creators', {})).creators };
+      if (sw && sw.isCreator) swLijst.leveranciers = (await API.call('/supplier/samenwerking/leveranciers', {})).leveranciers;
+    } catch(e){ swLijst = {}; }
     renderSamenwerking();
   }
   function renderSamenwerking(){
@@ -30,7 +43,7 @@
     const canEdit = actor().manager, mk = sw.isCreator;
     const st = 'style="background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.5rem 0.6rem;color:var(--txt);"';
     const kaartAnder = a => a.niche != null || a.bereik != null
-      ? '<b>'+esc(a.name)+'</b>'+(a.niche?' · '+esc(a.niche):'')+(a.bereik?' · '+kortN(a.bereik)+' '+T('sw.bereik','bereik'):'')
+      ? '<b>'+esc(a.name)+'</b>'+(a.niche?' · '+esc(a.niche):'')+(a.opgegevenVolgers?' · '+kortN(a.opgegevenVolgers)+' opgegeven volgers (geen uniek bereik)':'')
       : (a.icon||'')+' <b>'+esc(a.name)+'</b>'+(a.typeLabel?' · '+esc(a.typeLabel):'');
     const statusKl = { 'voorgesteld':'var(--gold)', 'geaccepteerd':'#7EE0A3', 'afgewezen':'#E0736A' };
     let html = '';
@@ -42,4 +55,3 @@
         (x.richting==='in'&&x.status==='voorgesteld'&&canEdit ? '<div class="s-fnxhcu"><button class="obtn primary" data-swja="'+x.id+'">'+T('sw.accept','Accepteren')+'</button><button class="obtn" data-swnee="'+x.id+'">'+T('sw.afwijs','Afwijzen')+'</button></div>' : '')+
         '</div>').join('')
         : '<div class="ds h-mt50">'+T('sw.geen','Nog geen samenwerkingen. Start er hieronder een.')+'</div>')+'</div>';
-

@@ -1129,10 +1129,12 @@ test('werkelijke Split-owner gebruikt het centrale Design System en houdt docume
 
 test('werkelijke Leverancier-owner houdt overlays statisch en documentbestemmingen zichtbaar',()=>{
  const bron=fs.readFileSync(path.join(__dirname,'../public/apps/leverancier.js'),'utf8');
+ // De vierde documentbestemming is de eigen JSON-export via een lokaal Blob-URL.
+ // Ook deze bestemming blijft zichtbaar in de analyse; er wordt geen uitzondering toegevoegd.
  const analyse=os.scriptLaadAnalyse(bron,{ds:true});
  assert.equal(analyse.injecties+analyse.mogelijkeInjecties,0);
- assert.equal(analyse.onzeker.filter(x=>x.includes('Berekende src/href')).length,3,analyse.onzeker.join('\n'));
- assert.equal(analyse.onzeker.length,3,analyse.onzeker.join('\n'));
+ assert.equal(analyse.onzeker.filter(x=>x.includes('Berekende src/href')).length,4,analyse.onzeker.join('\n'));
+ assert.equal(analyse.onzeker.length,4,analyse.onzeker.join('\n'));
  assert.doesNotMatch(bron,/(?:zc|aw|tt)StijlEenmalig|createElement\(['"]style['"]\)/);
  const html=fs.readFileSync(path.join(__dirname,'../public/apps/leverancier.html'),'utf8');
  assert.equal((html.match(/\/apps\/leverancier-overlays\.css/g)||[]).length,0);

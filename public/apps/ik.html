@@ -308,6 +308,14 @@
   </section>
 
   <p id="instellingenLeeg" role="status"><strong>Niets gevonden</strong>Probeer een andere zoekterm.</p>
+  <section class="rtg-settings-group" data-settings-group>
+    <h2>Mijn makerswerk</h2>
+    <button class="rtg-settings-row" type="button" id="creatorPriveOpen" data-open-settings="maker" data-search="maker kunst creatief doel proef waarneming eigen werk">
+      <span class="rtg-settings-icon" aria-hidden="true">+</span>
+      <span class="rtg-settings-copy"><span class="rtg-settings-name">Privé makerswerkruimte</span><span class="rtg-settings-note">Eigen doelen en proeven, ook zonder zaak of AI</span></span>
+      <span class="rtg-settings-value">Alleen van u</span><span class="rtg-settings-chevron"></span>
+    </button>
+  </section>
 </main>
 
 <div class="rtg-settings-overlay" id="instellingenDialoog" data-open="false" aria-hidden="true" inert>
@@ -330,6 +338,12 @@
       </div>
       <h2>Waar staat u in het leven</h2>
       <div class="kaart" id="fase"><p class="stil">Laden...</p></div>
+    </section>
+
+    <section class="rtg-setting-pane" data-settings-pane="maker">
+      <h2>Privé makerswerkruimte</h2>
+      <p class="stil">U kiest zelf of u hier een doel en een proef wilt bijhouden. Er wordt niets gepubliceerd. Dit opent geen zakelijke of financiële bevoegdheden.</p>
+      <div id="creatorPrive"><p class="stil">Open deze werkruimte om uw eigen dossier te laden.</p></div>
     </section>
 
     <section class="rtg-setting-pane" data-settings-pane="rahul">
@@ -374,6 +388,7 @@
   const rijen = [...document.querySelectorAll('.rtg-settings-row')];
   const groepen = [...document.querySelectorAll('[data-settings-group]')];
   const paneelTitels = {
+    maker: 'Mijn makerswerk',
     persoonlijk: 'Profiel en RTG ID',
     rahul: 'Rahul AI-voorkeuren',
     weergave: 'Taal en weergave',
@@ -650,5 +665,6 @@
 <script src="/shared/volscherm.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/ios.js" defer></script>
+<script src="/apps/creator-prive.js" defer></script>
 </body>
 </html>

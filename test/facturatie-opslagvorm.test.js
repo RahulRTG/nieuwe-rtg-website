@@ -11,6 +11,22 @@ function motor(db, save) {
 const invoer = ref => ({ verkoperCode: 'ZAAK', koper: { codenaam: 'ALFA', key: 'k:ALFA' },
   regels: [{ omschrijving: 'Proef', aantal: 2, stuk: 12.10, btw: 21 }], ref });
 
+test('samengestelde facturering weigert buiten een duurzame bundel zonder nummer of mutatie', () => {
+  const db = { data: { facturen: [], factuurTeller: 0 } };
+  let duurzaam = false, opgeslagen = 0;
+  const f = require('../server/kern/facturatie').maakFacturatie({ db, crypto,
+    save: () => { opgeslagen++; }, inBundel: eis => { assert.equal(eis.duurzaam, true); return duurzaam; },
+    findSupplier: () => ({ code: 'ZAAK', name: 'Proefzaak', land: 'NL' }) });
+  assert.equal(f.boekInBundel(invoer('ONBEVESTIGD')).uit.status, 503);
+  assert.equal(db.data.facturen.length, 0); assert.equal(db.data.factuurTeller, 0);
+  assert.equal(opgeslagen, 0);
+  duurzaam = true;
+  const b = f.boekInBundel(invoer('IN-BUNDEL'));
+  assert.equal(b.uit.ok, true); assert.equal(typeof b.seinen, 'function');
+  assert.equal(db.data.facturen.length, 1);
+  assert.equal(motor({ data: { facturen: [], factuurTeller: 0 } }, () => {}).boekInBundel(invoer('GEEN-BUNDEL')).uit.status, 503);
+});
+
 test('herhaald factureren bewaart gewone records, geen trackerproxies in de opslagarray', t => {
   const tracker = require('../server/db/mutatietracker');
   const db = { data: tracker.bewaak({ facturen: [], factuurTeller: 0 }) };

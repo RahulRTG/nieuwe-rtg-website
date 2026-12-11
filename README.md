@@ -6309,3 +6309,18 @@ toegevoegde toetsen zijn mutatiegevoelig gemeten. Dat is intern technisch bewijs
 Een productieclaim volgt pas uit de bestaande volledige lokale CI-, release- en
 stagingpoorten én uit de nog open externe, juridische en operationele besluiten
 die in `TRAVELOS-UITVOERING.md` staan.
+
+## Makerslus: privéproeven en gezamenlijke productie
+
+De bouwstand en grenzen staan in `CARRIERE.md` par. 8. Leden zonder onderneming
+hebben een privéwerkruimte in `/apps/ik.html#maker`; zaakmanagers gebruiken
+Creator voor doelen en groeiproeven, en Samenwerken voor productieafspraken,
+oplevering, beoordeling en bronfacturen. De schrijvers gebruiken bestaande
+accountopslag of duurzame opslagbundels, versiecontrole en herhaalontvangsten.
+Een afgesproken recht, opgegeven volgeraantal of gemelde betaling wordt nergens
+opgewaardeerd tot onafhankelijk bewijs. Externe publicatie, royaltybetaling en
+autonome bedrijfsvoering zijn hiermee niet vrijgegeven.
+Eigen audio uit Mijn muziek verschijnt en speelt ook in MediaOS via dezelfde
+bron en luistertickets. De uploaderverklaring is geen gecontroleerd
+rechtenbewijs; verwijderen blokkeert volgende bronverzoeken, niet al ontvangen
+kopieën.

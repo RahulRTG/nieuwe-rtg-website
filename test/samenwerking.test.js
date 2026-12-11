@@ -83,9 +83,11 @@ test('4. leverancier roept creators op, creator reageert, leverancier kiest', as
   assert.equal(mopr.reacties.length, 1, 'EGn reactie zichtbaar voor de leverancier');
   const kies = await api(base, '/api/supplier/samenwerking/kies', { oproepId: op.body.id, creatorCode: 'LUMINA' }, horecaTok);
   assert.equal(kies.status, 200);
-  // de creator heeft nu een geaccepteerde samenwerking uit de oproep
+  // Selectie is een voorstel, geen instemming namens de maker.
   mijnCr = (await api(base, '/api/supplier/samenwerking/mijn', {}, creatorTok)).body;
-  assert.ok(mijnCr.voorstellen.in.some(x => x.uitOproep && x.status === 'geaccepteerd'), 'creator is gekozen en heeft de samenwerking');
+  assert.ok(mijnCr.voorstellen.in.some(x => x.uitOproep && x.status === 'voorgesteld'), 'de maker aanvaardt de selectie zelf');
+  const herhaald = await api(base, '/api/supplier/samenwerking/kies', { oproepId: op.body.id, creatorCode: 'LUMINA' }, horecaTok);
+  assert.equal(herhaald.body.id, kies.body.id, 'een herhaalde keuze maakt geen tweede samenwerking');
 });
 
 test('5. een creator kan geen oproep plaatsen (dat is voor leveranciers)', async () => {

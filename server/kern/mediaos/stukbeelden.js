@@ -1,12 +1,14 @@
 /* Domeinbeelden worden mediastukken. Deze vertalers halen geen bron op en
    behouden de bestaande maker-, ondertitel- en afspeelgrenzen. */
 'use strict';
+const vanAudiobestand = require('./audiobestand');
 module.exports = ({ stukId, VORMEN }) => {
   /* ---- de vier vertalers: van een domeinbeeld naar één stuk ---- */
 
   // Muziek: een UITGAVE uit het Klankwerk. Het geluid reist niet als bestand;
   // de motor op het toestel rekent het uit, precies zoals de maker het hoorde.
   function vanTrack(u, key) {
+    if (u.bron === 'muziek-bestanden') return vanAudiobestand(u);
     const maker = (u.makers || [])[0] || {};
     return {
       id: stukId('track', u.id), vorm: 'track', vormNaam: VORMEN.track,

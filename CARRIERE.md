@@ -600,8 +600,8 @@ een ander bevestigt; die volgorde is de grens.
 
 - Het zegt niet dat de carrièrelus niet bestaat. Het zegt dat zij gemeten geen
   **object** is, en dat de meting het proces niet heeft aangeraakt. Voor die
-  tweede vraag is de vorm de ketenproef, en die is voor dit onderwerp **niet
-  gedraaid** — zoals `KETENVORM.json` dat voor drie andere ketens wel deed.
+  tweede vraag is de vorm de ketenproef. Par. 8 voegt een gerichte makersproef
+  toe, niet een bewijs voor alle vijftien carrièredomeinen.
 - Het meet niet of de vijftien domeinen de goede vijftien zijn. De lijst staat
   in `scripts/carrierevorm.js` en is ruim gekozen: een domein dat er ten
   onrechte bij staat verlaagt de gedeeldheid, een ontbrekend domein verbérgt
@@ -612,3 +612,97 @@ een ander bevestigt; die volgorde is de grens.
 - Het beweert niet dat de zestien bestaande bouwstenen uit par. 3 samen al iets
   vormen. Dat ze op dezelfde mens passen, is een ontwerpvraag en geen gemeten
   feit — precies dezelfde slag om de arm als in `RUGDEKKING.md` par. 8.
+
+## 8. Makerswerk uitvoeren en ervan leren — bouwstand 11 december 2026
+
+De opdracht om de makerslus te bouwen krijgt uitvoerbare verbindingen in de
+bestaande domeinen. Dit is geen nieuw Career-object, tweede financieel ledger
+of bewijs dat RTG al zonder mensen kan draaien.
+
+### Eigen werk, zonder verplichte onderneming
+
+Een lid kan in **Mijn RTG → Privé makerswerkruimte** een eigen doel, begrensde
+proef, bronverwijzing en waarneming bijhouden. De opslag is de bestaande
+`member_state`, onder `creatorWerkruimte`. Lezen maakt niets aan. De sessie
+bepaalt de eigenaar; een meegestuurd accountnummer verleent geen toegang.
+Dit maakt geen supplier, publieke artiestenpagina of financiële bevoegdheid.
+De bestaande Creator-werkplek biedt dezelfde groeikern aan de zaakmanager,
+maar deelt geen privéproeven met andere medewerkers.
+
+`creator-groei.js` bewaart doelversies, vooraf gekozen hypothese, aanpak,
+looptijd, urenlimiet, stopregel en vereiste waarnemingen. Correcties voegen een
+versie toe. Een evaluatie noemt precies welke bronversies zij vergeleek.
+Ontbrekende uitgangsbron of eindstand, een voortijdig gestopte proef en een
+overschreden urenlimiet kunnen geen gunstige einduitkomst produceren.
+Alle standen zijn nu **zelf verklaard**: de vergelijking bewijst geen
+causaliteit, onafhankelijk bereik of persoonlijke kwaliteit. Er is geen
+ranking van mensen en geen automatisch verzonden campagne.
+
+### Gezamenlijk produceren
+
+Onder **Samenwerken → Productiedossiers** ontstaat na wederzijdse aanvaarding
+een dossier op de bestaande samenwerking. Ook maker-tot-maker kan. Het kiezen
+van een reactie op een oproep is een voorstel, geen acceptatie namens de maker.
+Extra deelnemers moeten zelf toetreden voordat het dossier voor hen opent.
+
+Iedere afspraakversie bevat werk, acceptatiecriteria, uitvoerder, afzonderlijke
+beoordelaar, vergoeding, toegestaan gebruik, kanalen, gebied, periode, credits
+en bronverklaring. Iedereen aanvaardt dezelfde versie; veranderen vraagt nieuwe
+instemming. Een inhoudhash identificeert de versie, maar is geen elektronische
+handtekening of rechtenkeuring. Modeltraining is geen standaard gebruiksrecht.
+
+De uitvoerder levert een HTTPS-verwijzing op. De andere aangewezen partij
+aanvaardt of vraagt herziening. Pas na aanvaarding kan de uitvoerder vanuit het
+dossier een echte, nog onbetaalde factuur in de bestaande facturatiemotor maken.
+De factuur, dossierverwijzing en herhaalontvangst worden samen vastgelegd. De
+financiële projectie leest die factuur opnieuw; een afboeking is een verklaring
+in Facturen, geen bankbewijs. Blokkeren of betwisten sluit verdere uitvoering,
+maar wist geen factuur, eerdere afspraak of externe kopie.
+
+Plaatsingen zijn expliciet **verklaringen van een deelnemer**. RTG uploadt via
+die knop niets naar een sociaal platform. Een afschrift is downloadbaar en
+vermeldt dat het niet onafhankelijk is ondertekend of geverifieerd.
+
+### Eigen audio in dezelfde mediawereld
+
+De bestaande upload in Mijn muziek verschijnt nu ook in MediaOS: wereld,
+werkpagina en makerscatalogus verwijzen naar dezelfde bron, zonder kopie van
+het bestand. De speler haalt een kortlevend luisterticket op en speelt echte
+bytes, inclusief byte-range. Stop breekt de aanvraag af; een laat antwoord
+start de speler niet opnieuw. Verwijderen sluit de catalogus en verdere
+toegang via reeds uitgegeven tickets. Reeds ontvangen bytes bij een luisteraar
+zijn daarmee niet teruggehaald.
+
+Een eigenwerkverklaring blijft een verklaring van de uploader, zichtbaar in
+de catalogus, en wordt geen onafhankelijke rechtenkeuring. Dit voegt geen
+licentie op een externe muziekcatalogus toe en bewijst geen toegankelijkheid
+van gesproken audio zonder transcript.
+
+### Wat deze bouw niet aftekent
+
+- Geen universele Rights Vault, automatische licentieconflictcontrole of
+  automatisch afdwingbare verwijdering buiten RTG.
+- Geen royaltysplits, escrow, bankreconciliatie of uitbetalingsmandaat. Een
+  productie heeft nu één facturerende uitvoerder en één betalende beoordelaar.
+- Geen externe publicatieconnector, gevalideerde kanaalstatistiek of bewezen
+  groeivoorspelling. De groeiproef en het productiedossier zijn afzonderlijke
+  bronnen; hun verband is nog geen automatische effectmeting.
+- Geen onbewaakte codewijzigingen, modeltraining op andermans werk of autonoom
+  aangaan van contracten. Die grenzen uit AUTONOMIE.md blijven gelden.
+
+### Gericht bewijs, geen platformbrede releaseverklaring
+
+`test/creator-groei.test.js`, `creator-lid.test.js` en `creator-routes.test.js`
+controleren bronversies, onvoldoende bewijs, herhaling, eigenaarschap en
+opslagfouten. `test/samenwerking-uitvoering.test.js` controleert teamtoegang,
+versie-instemming, gescheiden beoordeling, gebruiksblokkade en bronfacturen.
+`test/samenwerking-keten.test.js` doorloopt echte HTTP-routes met de echte
+facturatiemotor en herhaalt de factuuraanvraag na een procesherstart zonder
+duplicaat. De proeven gebruiken geïsoleerde testdata, geen productieaccounts.
+`test/creator-prive.test.js` en `test/samenwerking-scherm.e2e.js` bedienen de
+werkruimtes in Chromium. `test/mediaos-audio.test.js` en
+`test/mediaos-audio-bron.test.js` bewaken bronprojectie en toegang;
+`test/mediaos-audio-scherm.e2e.js` bedient de echte upload vanuit MediaOS en
+controleert stoppen, late tickets, verwijdering en drie schermbreedtes.
+Dit vervangt geen volledige CI, stagingproef, juridische beoordeling of
+go-livebesluit. Ongebouwde onderdelen hierboven blijven open werk.

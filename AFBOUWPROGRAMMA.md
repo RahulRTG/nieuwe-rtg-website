@@ -1,5 +1,89 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Betekenisafbouw en bronkwalificatie — 11 december 2026
+
+Bronnen `6e9af2239` en `bca389faa` verduidelijken veertig domeinoperaties in
+39 modules. De publieke API-sleutels blijven gelijk; alleen de interne
+binding noemt voortaan de concrete handeling. Alle veertig volledige
+syntaxvergelijkingen slagen. **471/471** gedragstoetsen over veertig
+bestanden slagen op `6e9af2239`. De beknoptere naam `inspecteerHerstel` en de
+schoolconsolidatie zijn daarna met **59/59** bestaande toetsen gecontroleerd.
+De officiële keuring op `bca389faa` meet **118** naamgroepen (was 158),
+**326** omvangwaarschuwingen en **één** harde overschrijding. De ratel voor
+naamgroepen is aangescherpt naar 118; de andere normen blijven gelijk.
+
+De zes schoolreeksen gebruiken één eigenaar voor cryptografisch trekken,
+kiezen en schudden op een kopie. Hun opgavegeneratoren zijn verder bytegelijk.
+Dit verwijdert zes kopieën van hetzelfde algoritme zonder vragen, antwoord-
+controles of lesdoelen te schrappen. Het basisbestand daalt van 9300 naar
+9109 bytes; dit verlaagt de officiële omvangtelling niet.
+
+De volledige PostgreSQL/Redis-ronde slaagt op broncommit `70a6b08d8`:
+**alle 70 testbestanden**, in eigen tijdelijke testdatabases. De eerste ronde
+vond een ontbrekende verbinding tussen accountwissing en de nieuwe
+bezorginterface; `vergeten/positie` gebruikt nu `modebezorgLid.mbVergeet`.
+De gerichte privacycontroles (14 en 7) bevestigen wissing en behoud van
+andermans gegevens. De genoemde volledige databaseproef gaat vooraf aan de
+bovenstaande naamwijzigingen en schoolconsolidatie en kwalificeert die latere
+broncommit dus niet automatisch. De app-menucontrole slaagt op `70a6b08d8`
+met elf proeven, waaronder de census van alle app-pagina's.
+
+De bronregisters volgen hun werkelijke eigenaren. Het soevereiniteitsinstrument
+leest de ledenpoort nu in `opzet/lid-auth.js`; de isolatienorm blijft één.
+Het nieuwe demo-inloghulpmiddel is door de bestaande mutatiemotor beproefd:
+een veranderde retry-uitkomst laat zijn toets zakken. Alleen de specifieke
+401 wegens een gelijktijdige demo-bootstrap mag opnieuw worden geprobeerd.
+Verkeerde credentials, intrekking en andere fouten worden direct doorgegeven.
+
+Geen deadline is verlengd. De resterende omvang- en koppelingsafspraken
+blijven open; deze tussenstand is geen volledige architectuuraflossing of
+productievrijgave. De afzonderlijke testreeksen overlappen en worden niet
+opgeteld tot een platformscore.
+
+| Module | Oude binding | Eigen betekenis |
+|---|---|---|
+| `server/kern/aanmeldingen/abonnementscontext.js` | `prijsVoor` | `abonnementsPrijsVoor` — Berekent een pasaanbod met het btw-profiel van het eigen account. |
+| `server/kern/aanmeldingen/abonnementsherstel.js` | `inspecteer` | `inspecteerHerstel` — Beoordeelt de nieuwe automatische 31-dagenafspraak en haar herstelvoorwaarden. |
+| `server/kern/aanmeldingen/abonnementssettlement.js` | `factuur` | `gekoppeldeTermijnfactuur` — Verifieert de unieke factuur tegen account, contract, termijn, valuta en ontvangen bedrag. |
+| `server/kern/afdelingen/boardroom/index.js` | `kamers` | `boardroomKamers` — Leest de afdelingskamers met hun missie, KPI en open taken. |
+| `server/kern/antivirus/index.js` | `verwerk` | `scanEnRegistreer` — Scant bijlagebytes op bedreigingen en legt het scanresultaat vast. |
+| `server/kern/atelierweb.js` | `etalage` | `ontwerpEtalage` — Toont de gepubliceerde Atelier-ontwerpen met thema en bloktelling. |
+| `server/kern/beveiliging.js` | `functieLijst` | `beveiligingsFuncties` — Leest de ingestelde beveiligingsfuncties van een zaak. |
+| `server/kern/boerderij.js` | `ensure` | `verzekerBoerderijstaat` — Initialiseert en herstelt de collecties van een boerderij. |
+| `server/kern/borden.js` | `zichtbaar` | `bordenVoorMedewerker` — Filtert werkborden volgens medewerkerlidmaatschap en managerbevoegdheid. |
+| `server/kern/borden.js` | `kaartZet` | `verplaatsBordkaart` — Verplaatst een bestaande werkkaart naar een lijst en bewaart de nieuwe volgorde. |
+| `server/kern/clips-kantoor.js` | `officeLijst` | `clipMeldingenVoorKantoor` — Leest de recente clipmeldingen en de totale clipvoorraad. |
+| `server/kern/comm/collega.js` | `ongelezen` | `ongelezenCollegaberichten` — Leest de ongelezen berichten van een collega binnen dezelfde zaak. |
+| `server/kern/comm/wie.js` | `vanZaak` | `zaakGespreksidentiteit` — Leidt zaak- en medewerkeridentiteiten af uit een bevoegd verzoek. |
+| `server/kern/command/journaal.js` | `maakJournaal` | `maakCommandJournaal` — Bouwt het Command-auditjournaal met opslag, ketenhash en teller. |
+| `server/kern/command/object.js` | `feiten` | `objectFeiten` — Maakt een compact feitenbeeld van een object zonder kluisvelden te onthullen. |
+| `server/kern/command/toegang.js` | `maakToegang` | `maakCommandToegang` — Bouwt de tijdelijke Command-rechten met vierogencontrole. |
+| `server/kern/commercie/voornemen/plan.js` | `totaal` | `planBedragCenten` — Telt de centbedragen van de stappen in een commercieel voornemen. |
+| `server/kern/directpay/bevestigd.js` | `vastleggen` | `boekDirectpayOntvangst` — Registreert een bevestigde Directpay-ontvangst en de bijbehorende melding. |
+| `server/kern/doelen.js` | `doelMaak` | `maakPersoonlijkDoel` — Maakt een persoonlijk doel met reden, nulmeting, streefwaarde en deadline. |
+| `server/kern/flits.js` | `opschonen` | `schoonFlitsmeldingen` — Verwijdert verlopen flitsmeldingen en begrenst de actieve voorraad. |
+| `server/kern/frictie/index.js` | `routeer` | `routeerFrictiegevallen` — Verdeelt frictiegevallen volgens autonomieklasse, vierogenregel en rondebudget. |
+| `server/kern/gast/plekcode.js` | `geefUit` | `geefPlekcodeUit` — Geeft een zaakgebonden tafel- of kamercode uit met de bestaande vernieuwingsregels. |
+| `server/kern/gemeente/burgerzaken.js` | `afspraakMaak` | `maakBurgerzakenAfspraak` — Reserveert een gemeentelijk balieproduct binnen datum-, slot- en capaciteitsgrenzen. |
+| `server/kern/horeca/correctie.js` | `corrigeer` | `corrigeerRekeningregel` — Corrigeert een horecarekeningregel met de vereiste grond en reden. |
+| `server/kern/horeca/rahul-register.js` | `register` | `horecaHandelingen` — Leest het vaste register van uitvoerbare Rahul-horecahandelingen. |
+| `server/kern/horeca/werklijst.js` | `werklijst` | `horecaWerklijst` — Bouwt de horecawerklijst op basis van modus, klok en actuele taken. |
+| `server/kern/horeca/wijk.js` | `vanMij` | `draagtTafel` — Bepaalt welke medewerker een tafel draagt, met voorrang voor uitleen. |
+| `server/kern/isolatie/ontsluiting.js` | `openbaar` | `ontsluitingsBeeld` — Voegt ontbrekende voorwaarden en wachttijd toe aan een ontsluitingsverzoek. |
+| `server/kern/journaalbestand.js` | `standaard` | `openStandaardJournaal` — Opent het journaal in de standaard datamap en registreert de geopende bron. |
+| `server/kern/ledenbalie-pseudoniem.js` | `stadVan` | `onboardingWoonplaats` — Leest de woonplaats uit het eigen onboardingprofiel. |
+| `server/kern/lesmaker.js` | `doeMee` | `neemDeelAanLes` — Meldt een leerling met een unieke naam aan bij een bestaande klascode. |
+| `server/kern/livinglab/apparatuurgebruik.js` | `uitgifte` | `verwerkApparaatuitgifte` — Registreert uitlenen en terugbrengen van labapparatuur met audit. |
+| `server/kern/livinglab/mensen.js` | `rolZet` | `zetOnderzoeksrol` — Wijzigt een deelnemersrol binnen een onderzoek zonder tekenbevoegdheid te verlenen. |
+| `server/kern/livinglab/meting.js` | `venster` | `meetvensterVoorDeelnemer` — Leest het toegestane meetvenster en eigen metingen binnen een onderzoeksprotocol. |
+| `server/kern/mall/lijsten.js` | `voegToe` | `voegAanbodAanLijstToe` — Voegt bestaand Mall-aanbod eenmalig toe aan een eigen begrensde lijst. |
+| `server/kern/markt.js` | `zetStatus` | `zetAdvertentiestatus` — Wijzigt de verkoopstatus van een eigen marktplaatsadvertentie. |
+| `server/kern/mediaos/zaakwereld.js` | `merkVan` | `zaakMerkenVoorMaker` — Koppelt de toegestane zaken van een mediamaker aan hun huisstijl. |
+| `server/kern/pay/tegoed-uitgifte.js` | `metCode` | `metEenmaligeTegoedcode` — Toont de uitgegeven tegoedcode uitsluitend bij de eerste succesvolle uitgifte. |
+| `server/kern/podium/kanaal.js` | `kanaalMaak` | `maakPodiumkanaal` — Opent een uniek podiumkanaal binnen de zendbevoegdheid van de gekozen zone. |
+| `server/kern/reisgezelschap-groep.js` | `wisVoorLid` | `wisReisgezelschapVoorLid` — Laat instemmings- en opgavedomeinen het reisgezelschap van een lid wissen. |
+
+
 
 ## Onderscheid tussen domeinbetekenissen — 11 december 2026
 

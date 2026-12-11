@@ -1,9 +1,9 @@
 {
   "uitleg": "Gemeten met scripts/makers.js; de vraag en de methode staan in de kop van dat bestand en in CREATE.md par. 3. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist. De envelop is niet hier afgeleid maar overgenomen uit OBJECTMODEL.json.",
-  "vastgelegd": "2026-10-20",
+  "vastgelegd": "2026-12-11",
   "gemeten": {
     "makers": 8,
-    "bestanden": 75,
+    "bestanden": 80,
     "vormen": 17,
     "paren": 28,
     "metGedeeldeKern": 1,
@@ -61,13 +61,14 @@
     {
       "id": "appstore",
       "naam": "App Store",
-      "bestanden": 40,
+      "bestanden": 45,
       "vormen": 6,
       "talen": 6,
       "opslag": [
         "appstore:aankopen",
         "appstore:afdracht",
         "appstore:apps",
+        "appstore:arena",
         "appstore:bakjes",
         "appstore:journaal",
         "appstore:opslag",
@@ -104,10 +105,7 @@
       "bestanden": 4,
       "vormen": 1,
       "talen": 2,
-      "opslag": [
-        "clips",
-        "clipsVolg"
-      ],
+      "opslag": [],
       "levensloop": [],
       "poorten": [
         "auth",

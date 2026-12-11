@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3057,
+    "kernelFiles": 3059,
     "kernelGroups": [
       {
         "group": "_root",
@@ -238,7 +238,7 @@
       },
       {
         "group": "events",
-        "files": 2
+        "files": 3
       },
       {
         "group": "experience",
@@ -391,6 +391,10 @@
       {
         "group": "leerstof-data",
         "files": 22
+      },
+      {
+        "group": "leerstof-gen",
+        "files": 1
       },
       {
         "group": "leren",
@@ -1458,6 +1462,7 @@
       "server/kern/eten/orderbeeld-legacy.js",
       "server/kern/eten/partnerwerk.js",
       "server/kern/events/coach.js",
+      "server/kern/events/coachgeheugen.js",
       "server/kern/experience/action-attention.js",
       "server/kern/experience/action-network.js",
       "server/kern/experience/action-schedule.js",
@@ -10240,7 +10245,7 @@
         "mutationRoutes": 263,
         "declaredMutationSemantics": 109,
         "sourceFileCount": 26,
-        "kernelDependencyCount": 87,
+        "kernelDependencyCount": 88,
         "screenCount": 29,
         "sourceFiles": [
           "server/routes/baby.js",
@@ -10287,7 +10292,7 @@
           "server/kern/knelpunt/vondstenbundel.js",
           "server/kern/knelpunt/wegen.js"
         ],
-        "kernelDependenciesOmitted": 63,
+        "kernelDependenciesOmitted": 64,
         "screens": [
           "public/apps/app.html",
           "public/apps/connect.html",
@@ -16318,7 +16323,7 @@
         "mutationRoutes": 1034,
         "declaredMutationSemantics": 333,
         "sourceFileCount": 208,
-        "kernelDependencyCount": 2951,
+        "kernelDependencyCount": 2953,
         "screenCount": 40,
         "sourceFiles": [
           "server/routes/agenda.js",
@@ -16365,7 +16370,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2927,
+        "kernelDependenciesOmitted": 2929,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -17611,7 +17616,7 @@
         "mutationRoutes": 342,
         "declaredMutationSemantics": 142,
         "sourceFileCount": 84,
-        "kernelDependencyCount": 113,
+        "kernelDependencyCount": 114,
         "screenCount": 26,
         "sourceFiles": [
           "server/foundation.js",
@@ -17658,7 +17663,7 @@
           "server/kern/commercie/schaduw/rijpheid.js",
           "server/kern/dienstidentiteit.js"
         ],
-        "kernelDependenciesOmitted": 89,
+        "kernelDependenciesOmitted": 90,
         "screens": [
           "public/apps/app.html",
           "public/apps/foundation/babyboek.html",
@@ -17757,7 +17762,7 @@
         "mutationRoutes": 216,
         "declaredMutationSemantics": 92,
         "sourceFileCount": 57,
-        "kernelDependencyCount": 96,
+        "kernelDependencyCount": 97,
         "screenCount": 0,
         "sourceFiles": [
           "server/school/aandacht.js",
@@ -17804,7 +17809,7 @@
           "server/kern/journaalvorm.js",
           "server/kern/koppelvlak-kaart-eduapi.js"
         ],
-        "kernelDependenciesOmitted": 72,
+        "kernelDependenciesOmitted": 73,
         "screens": [],
         "screensOmitted": 0,
         "signals": [
@@ -27488,7 +27493,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 2918,
+        "kernelDependencyCount": 2920,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/code.js",
@@ -27522,7 +27527,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2894,
+        "kernelDependenciesOmitted": 2896,
         "screens": [
           "public/apps/geld.html"
         ],
@@ -28169,7 +28174,7 @@
         "mutationRoutes": 4,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 2921,
+        "kernelDependencyCount": 2923,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/winkel.js",
@@ -28203,7 +28208,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2897,
+        "kernelDependenciesOmitted": 2899,
         "screens": [
           "public/apps/app.html"
         ],
@@ -28541,7 +28546,7 @@
         "mutationRoutes": 5,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 2918,
+        "kernelDependencyCount": 2920,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/vertaal.js",
@@ -28574,7 +28579,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2894,
+        "kernelDependenciesOmitted": 2896,
         "screens": [
           "public/apps/vertaler.html"
         ],
@@ -32289,7 +32294,7 @@
         "mutationRoutes": 18,
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 40,
+        "kernelDependencyCount": 41,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/rtfleerling.js"
@@ -32321,7 +32326,7 @@
           "server/kern/leerstof-data/vo-natuurwet.js",
           "server/kern/leerstof-data/vo-talen.js"
         ],
-        "kernelDependenciesOmitted": 16,
+        "kernelDependenciesOmitted": 17,
         "screens": [
           "public/apps/foundation/index.html",
           "public/apps/foundation/leerpaspoort.html",

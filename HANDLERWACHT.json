@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-11T13:51:00.475Z",
-  "commit": "eee769509",
+  "op": "2026-12-11T14:26:12.445Z",
+  "commit": "bca389faa",
   "boomVuil": false,
-  "boomAnders": 8,
+  "boomAnders": 23,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -1201,6 +1201,7 @@
     "server/kern/eten/product.js",
     "server/kern/events.js",
     "server/kern/events/coach.js",
+    "server/kern/events/coachgeheugen.js",
     "server/kern/events/draaiboek.js",
     "server/kern/experience/action-attention.js",
     "server/kern/experience/action-living-world.js",
@@ -1751,6 +1752,7 @@
     "server/kern/leerstof-gen-vo.js",
     "server/kern/leerstof-gen-wereld.js",
     "server/kern/leerstof-gen.js",
+    "server/kern/leerstof-gen/toeval.js",
     "server/kern/leerstof-herhalen.js",
     "server/kern/leerstof-lijn.js",
     "server/kern/leerstof-taalvorm.js",
@@ -3924,8 +3926,11 @@
     "server/opzet/democratie-router.js",
     "server/opzet/diensten.js",
     "server/opzet/diensten2.js",
+    "server/opzet/dienstinterface.js",
     "server/opzet/domeingrens.js",
     "server/opzet/envelop.js",
+    "server/opzet/eventsdiensten.js",
+    "server/opzet/gastentoegang.js",
     "server/opzet/geldwegen.js",
     "server/opzet/handeling.js",
     "server/opzet/handelingtelling.js",
@@ -5044,6 +5049,7 @@
     "server/kern/ledenregister",
     "server/kern/leerhuis",
     "server/kern/leerstof-data",
+    "server/kern/leerstof-gen",
     "server/kern/leren",
     "server/kern/leren/overhoren",
     "server/kern/levensband",
@@ -5623,6 +5629,9 @@
     },
     {
      "pad": "server/kern/leerstof-data"
+    },
+    {
+     "pad": "server/kern/leerstof-gen"
     },
     {
      "pad": "server/kern/leren"
@@ -7322,7 +7331,7 @@
   },
   {
    "sleutel": "POST /api/cluster/:actie",
-   "bestand": "server/server.js:692",
+   "bestand": "server/server.js:691",
    "staat": "openbaar",
    "reden": "de clustersleutel zit in een eigen kop; zonder sleutel bestaat de route niet"
   },
@@ -10380,7 +10389,7 @@
   },
   {
    "sleutel": "POST /api/zegel/controleer",
-   "bestand": "server/server.js:1140",
+   "bestand": "server/server.js:1139",
    "staat": "openbaar",
    "reden": "controleert een handtekening; het bewijs zit in het verzoek"
   }

@@ -32,7 +32,7 @@
     "kernGedeeld": 255,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
-    "keuringDubbeling": 158,
+    "keuringDubbeling": 118,
     "keuringOmvang": 326,
     "keuringScheef": 1,
     "keuringStuk": 0,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringDubbeling 158 -> 118",
+      "reden": "Veertig verschillende domeinoperaties hebben een precieze interne naam gekregen, met behoud van hun publieke propertynamen en volledige syntaxis buiten de binding. Zes schoolgeneratoren delen bovendien dezelfde cryptografische trekking en kopierende shuffle; de opgavegeneratoren zijn verder bytegelijk.",
+      "waarheen": "AFBOUWPROGRAMMA.md: betekenisafbouw en bronkwalificatie op 11 december 2026. De 40 syntaxvergelijkingen, 471 gedragstoetsen en 59 school-/hersteltoetsen slagen. Geen vervaldatum gewijzigd; omvang en gedeelde kern blijven open."
+    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T12:12:28.565Z",
-    "commit": "e3488235f",
+    "op": "2026-12-11T14:16:54.380Z",
+    "commit": "70a6b08d8",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -4839,6 +4839,14 @@
       "module": "scripts/deltapoort.js",
       "operator": "===->!==#0",
       "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "demo-inlog-wacht.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "test/lib/login-na-demoherstart.js",
+      "operator": "false->true#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "democratie-aanval.test.js": {

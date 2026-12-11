@@ -1,7 +1,7 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1250,
-  "verschillendeNamen": 758,
+  "catalogi": 1248,
+  "verschillendeNamen": 757,
   "namenInMeerDomeinen": 136,
   "woordenMetMeerBetekenissen": 118,
   "betekenissenTotaal": 444,
@@ -544,7 +544,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 263,
+  "dubbelingenZonderNaam": 255,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -1719,7 +1719,7 @@
         },
         {
           "bestanden": [
-            "server/kern/appstore/context.js"
+            "server/kern/appstore/context-velden.js"
           ],
           "leden": 4,
           "voorbeeld": [
@@ -3803,5 +3803,5 @@
       ]
     }
   ],
-  "bestanden": 4822
+  "bestanden": 4873
 }

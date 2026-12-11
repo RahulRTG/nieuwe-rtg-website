@@ -3,8 +3,8 @@
   "vastgelegd": "2026-12-11",
   "gemeten": {
     "makers": 8,
-    "bestanden": 85,
-    "vormen": 17,
+    "bestanden": 99,
+    "vormen": 21,
     "paren": 28,
     "metGedeeldeKern": 1,
     "drempel": 0.6
@@ -61,9 +61,9 @@
     {
       "id": "appstore",
       "naam": "App Store",
-      "bestanden": 47,
-      "vormen": 6,
-      "talen": 6,
+      "bestanden": 61,
+      "vormen": 10,
+      "talen": 7,
       "opslag": [
         "appstore:aankopen",
         "appstore:afdracht",
@@ -72,11 +72,14 @@
         "appstore:bakjes",
         "appstore:journaal",
         "appstore:opslag",
+        "appstore:teruggaven",
         "appstore:uitgevers",
         "appstore:verleend",
         "appstore:versies"
       ],
       "levensloop": [
+        "concept",
+        "live",
         "offline",
         "spoor",
         "versies"
@@ -238,6 +241,8 @@
       "taalGedeeld": [],
       "opslagGedeeld": [],
       "levensloopGedeeld": [
+        "concept",
+        "live",
         "offline",
         "spoor",
         "versies"
@@ -352,7 +357,9 @@
       "taalB": null,
       "taalGedeeld": [],
       "opslagGedeeld": [],
-      "levensloopGedeeld": [],
+      "levensloopGedeeld": [
+        "concept"
+      ],
       "poortGedeeld": [
         "auth",
         "officeAuth"
@@ -536,6 +543,7 @@
       "taalGedeeld": [],
       "opslagGedeeld": [],
       "levensloopGedeeld": [
+        "live",
         "offline"
       ],
       "poortGedeeld": [

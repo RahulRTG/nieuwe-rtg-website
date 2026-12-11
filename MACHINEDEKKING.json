@@ -3,8 +3,8 @@
  "uitleg": "Per handeling: hoeveel van de eigen machinerie raakt hij? Zestien motoren die ieder apart gemeten zijn, hier voor het eerst naast elkaar op DEZELFDE route.",
  "grens": "Twee assen die verschillende dingen missen, nooit opgeteld: `handler` is lexicaal binnen de tekst van de handler (mist een hulpfunctie en de kern-tas) en `bestand` rekent het routebestand plus zijn DIRECTE requires (vangt de hulpfunctie, markeert alle routes in een bestand, mist nog steeds de kern-tas). De tas zit met opzet niet in de route-as: een hub als server.js zette zo 4162 routes op \"idempotent\". Woont een route ZELF in een hub, dan vervalt de bestandsas (bestandsasOnbruikbaar) en is ook zijn handlerspan grof, want die loopt door de infrastructuur van dat bestand. Alleen `mensAanDeDeur` komt uit de ROUTER en is hard. Sinds 6 oktober 2026 een derde meetweg, `tas` (scripts/lib/kerntas.js): de module die een fabriek of toewijzing in de kern-tas legt, telt een as alleen als zij of een directe require de BRON van die as inlaadt (structureel, geen woord), plus de ingespoten collectietransactie als aanroep. Ook `tas` wordt nooit bij de andere twee opgeteld. De assen uit EXECUTION_MAP.json zijn gelezen en niet hier geteld.",
  "stempel": {
-  "op": "2026-12-11T21:39:51.307Z",
-  "commit": "eb09fbed7",
+  "op": "2026-12-11T22:14:38.560Z",
+  "commit": "3f6de0b08",
   "boomVuil": false,
   "boomAnders": 6,
   "instrument": "scripts/machinedekking.js",
@@ -576,11 +576,15 @@
     "server/kern/appstore/brugmethodes.js",
     "server/kern/appstore/brugweigering.js",
     "server/kern/appstore/bundel.js",
+    "server/kern/appstore/celkaart.js",
     "server/kern/appstore/context-velden.js",
     "server/kern/appstore/context.js",
+    "server/kern/appstore/distributie.js",
     "server/kern/appstore/dossier-grenzen.js",
     "server/kern/appstore/dossier.js",
     "server/kern/appstore/etalage.js",
+    "server/kern/appstore/feedback.js",
+    "server/kern/appstore/gegevens.js",
     "server/kern/appstore/geld.js",
     "server/kern/appstore/gevermacht.js",
     "server/kern/appstore/index.js",
@@ -593,14 +597,23 @@
     "server/kern/appstore/meting.js",
     "server/kern/appstore/naad.js",
     "server/kern/appstore/naslag.js",
+    "server/kern/appstore/nazorg.js",
     "server/kern/appstore/niet-gebouwde-machtigingen.js",
     "server/kern/appstore/opruim.js",
     "server/kern/appstore/paspoort.js",
+    "server/kern/appstore/projectwerk.js",
+    "server/kern/appstore/samen-contract.js",
+    "server/kern/appstore/samen-eigen-inhoud.js",
+    "server/kern/appstore/samen-moderatie.js",
+    "server/kern/appstore/samen-voorbeeld.js",
+    "server/kern/appstore/samen.js",
     "server/kern/appstore/scan.js",
+    "server/kern/appstore/staat.js",
     "server/kern/appstore/teruggave.js",
     "server/kern/appstore/tijdelijk.js",
     "server/kern/appstore/tijdlijn.js",
     "server/kern/appstore/toegankelijk.js",
+    "server/kern/appstore/uitgevers-besluit.js",
     "server/kern/appstore/uitgevers-bevoegdheid.js",
     "server/kern/appstore/uitgevers-persoon.js",
     "server/kern/appstore/uitgevers.js",
@@ -609,6 +622,7 @@
     "server/kern/appstore/verboden.js",
     "server/kern/appstore/versiebeeld.js",
     "server/kern/appstore/versies.js",
+    "server/kern/appstore/vervolg.js",
     "server/kern/appstore/vierogen.js",
     "server/kern/appstore/winkel.js",
     "server/kern/architect/aiwerk.js",
@@ -1781,6 +1795,8 @@
     "server/kern/leerhuis/acties-mens.js",
     "server/kern/leerhuis/acties-oordeel.js",
     "server/kern/leerhuis/acties-simulatie.js",
+    "server/kern/leerhuis/bouwmissies.js",
+    "server/kern/leerhuis/bouwtraject.js",
     "server/kern/leerhuis/bron.js",
     "server/kern/leerhuis/brug.js",
     "server/kern/leerhuis/gereedheid.js",
@@ -3810,6 +3826,8 @@
     "server/lib/mutatiecontracten-afleidrest-e.js",
     "server/lib/mutatiecontracten-afleidrest.js",
     "server/lib/mutatiecontracten-afstemming.js",
+    "server/lib/mutatiecontracten-appstore-lus.js",
+    "server/lib/mutatiecontracten-appstore-samen.js",
     "server/lib/mutatiecontracten-arrival.js",
     "server/lib/mutatiecontracten-assetaanvraag.js",
     "server/lib/mutatiecontracten-bedrijfsvoorstellen.js",
@@ -4288,7 +4306,10 @@
     "server/routes/appstore/kantoor.js",
     "server/routes/appstore/kopen.js",
     "server/routes/appstore/lid.js",
+    "server/routes/appstore/makers.js",
+    "server/routes/appstore/nazorg.js",
     "server/routes/appstore/persoon.js",
+    "server/routes/appstore/samen.js",
     "server/routes/appstore/uitgever.js",
     "server/routes/atelierweb.js",
     "server/routes/auth.js",
@@ -4462,6 +4483,7 @@
     "server/routes/labfonds.js",
     "server/routes/ledenbalie.js",
     "server/routes/ledenregister.js",
+    "server/routes/leerhuis-lezen.js",
     "server/routes/leerhuis.js",
     "server/routes/leerstof.js",
     "server/routes/leren-huis.js",
@@ -6445,7 +6467,7 @@
  "bronnen": {
   "EXECUTION_MAP.json": "5284bc9d3bfd2cca",
   "KERNHERKOMST.json": "f78a14a2b756a50f",
-  "MUTATIECONTRACT.json": "34a10b0232ebafd1",
+  "MUTATIECONTRACT.json": "cd0790d5abfa262c",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
   "kernherkomstStempel": {
    "op": "2026-10-14",
@@ -6646,8 +6668,8 @@
   }
  },
  "gemeten": {
-  "routes": 5587,
-  "muterend": 4170,
+  "routes": 5620,
+  "muterend": 4203,
   "leesroutesUitRegister": 1314,
   "assen": 19,
   "perAs": {
@@ -7104,7 +7126,7 @@
     }
    }
   ],
-  "mutatiesZonderEnigeAs": 2609,
+  "mutatiesZonderEnigeAs": 2642,
   "mutatiesAlleenViaTas": 107,
   "kerntas": {
    "namenGevolgd": 837,
@@ -7157,7 +7179,7 @@
   "assenPerMutatie": [
    {
     "assen": 0,
-    "routes": 3239
+    "routes": 3272
    },
    {
     "assen": 1,
@@ -7488,6 +7510,46 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/appstore/eigen-inhoud",
+   "bestand": "server/routes/appstore/nazorg.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/feedback",
+   "bestand": "server/routes/appstore/nazorg.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/feedback/hulp",
+   "bestand": "server/routes/appstore/nazorg.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/feedback/meld",
+   "bestand": "server/routes/appstore/nazorg.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/feedback/terug",
+   "bestand": "server/routes/appstore/nazorg.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/appstore/installeer",
    "bestand": "server/routes/appstore/lid.js",
    "onder": [],
@@ -7518,6 +7580,22 @@
    "methode": "POST",
    "pad": "/api/appstore/kantoor/intrekken",
    "bestand": "server/routes/appstore/kantoor.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/kantoor/samen",
+   "bestand": "server/routes/appstore/samen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/kantoor/samen/besluit",
+   "bestand": "server/routes/appstore/samen.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -7592,6 +7670,22 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/appstore/persoon/feedback",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/persoon/feedback/antwoord",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/appstore/persoon/intrekken",
    "bestand": "server/routes/appstore/persoon.js",
    "onder": [],
@@ -7624,6 +7718,118 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/appstore/persoon/project/bewaar",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/persoon/project/lees",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/persoon/project/wis",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/persoon/samen",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/persoon/samen/besluit",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/persoon/toegang",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/persoon/toegang/intrekken",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/persoon/toegang/uitnodigen",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/samen/annuleer",
+   "bestand": "server/routes/appstore/samen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/samen/bezwaar",
+   "bestand": "server/routes/appstore/samen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/samen/mijn",
+   "bestand": "server/routes/appstore/samen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/samen/publiceer",
+   "bestand": "server/routes/appstore/samen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/samen/wis",
+   "bestand": "server/routes/appstore/samen.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/toegang/aanvaard",
+   "bestand": "server/routes/appstore/lid.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/appstore/uitgever",
    "bestand": "server/routes/appstore/uitgever.js",
    "onder": [],
@@ -7650,6 +7856,22 @@
    "methode": "POST",
    "pad": "/api/appstore/uitgever/dossier",
    "bestand": "server/routes/appstore/uitgever.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/feedback",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/feedback/antwoord",
+   "bestand": "server/routes/appstore/makers.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -7690,6 +7912,70 @@
    "methode": "POST",
    "pad": "/api/appstore/uitgever/proef",
    "bestand": "server/routes/appstore/uitgever.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/project/bewaar",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/project/lees",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/project/wis",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/samen",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/samen/besluit",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/toegang",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/toegang/intrekken",
+   "bestand": "server/routes/appstore/makers.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/appstore/uitgever/toegang/uitnodigen",
+   "bestand": "server/routes/appstore/makers.js",
    "onder": [],
    "boven": [],
    "tas": []

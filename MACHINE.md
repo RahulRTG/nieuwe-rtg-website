@@ -74,7 +74,7 @@ van stil meegeteld.
 
 ## 1. Wat er gemeten is
 
-<!--getal:machine.muterend-->4170<!--/getal--> muterende routes. Per as het
+<!--getal:machine.muterend-->4203<!--/getal--> muterende routes. Per as het
 aantal routes dat hem raakt (`handler` / `bestand`):
 
 | as | handler | bestand | motor |
@@ -115,8 +115,8 @@ de teller zakt naar 0 met de naam van die as erbij; dat is nagetrokken door
 
 **De drie getallen die de richting bepalen:**
 
-1. <!--getal:machine.zonderAs-->2609<!--/getal--> van de
-   <!--getal:machine.muterend-->4170<!--/getal--> muterende routes raken **geen
+1. <!--getal:machine.zonderAs-->2642<!--/getal--> van de
+   <!--getal:machine.muterend-->4203<!--/getal--> muterende routes raken **geen
    enkele** as — zelfs niet op de ruime bestandsas.
 
    **Let op de noemer: die is op 14 september 2026 verschoven, en een ronde van
@@ -209,7 +209,7 @@ Twee dingen over dat kapsel liggen vast voordat er een letter van wordt gebouwd:
   de motor die het antwoord bezit. Wie in het kapsel zelf gaat beslissen, heeft
   de 22e capabilitylijst gebouwd (`OS.md`, `CAPABILITEIT.json`:
   <!--getal:capabiliteit.lijsten-->22<!--/getal--> lijsten met
-  <!--getal:capabiliteit.leden-->253<!--/getal--> leden).
+  <!--getal:capabiliteit.leden-->254<!--/getal--> leden).
 
 ---
 

@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-11",
-    "commit": "eb09fbed7"
+    "commit": "3f6de0b08"
   },
   "bronnen": {
     "schermroutes": {
@@ -3028,9 +3028,10 @@
         "/api/appstore"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 2,
       "inkomendVan": [
+        "public/apps/leerhuis-bouwtraject.js",
         "public/apps/leverancier.js",
         "public/apps/leverancier/leverancier-72.js",
         "server/kern/appgids-data/deel12.js"
@@ -9527,9 +9528,10 @@
         "/api/leerhuis"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 2,
       "inkomendVan": [
+        "public/apps/appstore-uitgever.html",
         "public/apps/leerhuis-werk.html",
         "public/apps/loopbaan.html",
         "server/kern/appgids-data/deel12b.js"
@@ -10566,7 +10568,7 @@
         "/api/vak"
       ],
       "zonderServer": false,
-      "inkomend": 18,
+      "inkomend": 19,
       "inIndex": 7,
       "inkomendVan": [
         "public/apps/app-main/app-main-23b.js",
@@ -10577,10 +10579,10 @@
         "public/apps/mijnmall.js",
         "public/apps/rtg.html",
         "public/apps/wonen.js",
+        "public/shared/appstore-maker.js",
         "public/shared/rosapps.js",
         "public/shared/split.js",
-        "server/kern/afdelingen/kantoorleven.js",
-        "server/kern/appgids-data/deel1.js"
+        "server/kern/afdelingen/kantoorleven.js"
       ]
     },
     {

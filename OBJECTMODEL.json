@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-11",
   "gemeten": {
-    "bestanden": 3339,
-    "vormen": 1681,
-    "velden": 2348,
-    "modules": 985,
+    "bestanden": 3355,
+    "vormen": 1690,
+    "velden": 2353,
+    "modules": 989,
     "domeinen": 339,
     "envelopDrempel": 21,
     "envelop": 29,
-    "veldenDomeineigen": 1638,
-    "veldenGedeeldVanafVier": 239,
+    "veldenDomeineigen": 1639,
+    "veldenGedeeldVanafVier": 240,
     "gelijkendeVormparen": 64
   },
   "envelop": [
@@ -45,6 +45,18 @@
     "wat"
   ],
   "gedeeld": [
+    {
+      "veld": "key",
+      "domeinen": 20,
+      "waar": [
+        "kern/appstore",
+        "kern/assets",
+        "kern/care",
+        "kern/ervaring",
+        "kern/gemeente",
+        "kern/instant-reality"
+      ]
+    },
     {
       "veld": "omschrijving",
       "domeinen": 20,
@@ -91,18 +103,6 @@
         "kern/invoer-bevestiging",
         "kern/livinglab",
         "kern/luchthaven"
-      ]
-    },
-    {
-      "veld": "key",
-      "domeinen": 19,
-      "waar": [
-        "kern/assets",
-        "kern/care",
-        "kern/ervaring",
-        "kern/gemeente",
-        "kern/instant-reality",
-        "kern/ledenbalie-inzage"
       ]
     },
     {
@@ -286,6 +286,18 @@
       ]
     },
     {
+      "veld": "toegang",
+      "domeinen": 13,
+      "waar": [
+        "kern/appstore",
+        "kern/concern",
+        "kern/festival",
+        "kern/kantoor",
+        "kern/livinglab",
+        "kern/luchthaven"
+      ]
+    },
+    {
       "veld": "vanMij",
       "domeinen": 13,
       "waar": [
@@ -343,6 +355,18 @@
         "kern/festival",
         "kern/hulpdienst",
         "kern/mall"
+      ]
+    },
+    {
+      "veld": "actief",
+      "domeinen": 12,
+      "waar": [
+        "kern/appstore",
+        "kern/bank",
+        "kern/beveiliging",
+        "kern/command",
+        "kern/concern",
+        "kern/livinglab"
       ]
     },
     {
@@ -442,18 +466,6 @@
       ]
     },
     {
-      "veld": "toegang",
-      "domeinen": 12,
-      "waar": [
-        "kern/concern",
-        "kern/festival",
-        "kern/kantoor",
-        "kern/livinglab",
-        "kern/luchthaven",
-        "kern/magnaat-capabilities"
-      ]
-    },
-    {
       "veld": "bewijs",
       "domeinen": 12,
       "waar": [
@@ -490,6 +502,18 @@
       ]
     },
     {
+      "veld": "op",
+      "domeinen": 11,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bestanden",
+        "kern/bureau",
+        "kern/galerij",
+        "kern/gedachten"
+      ]
+    },
+    {
       "veld": "duurMin",
       "domeinen": 11,
       "waar": [
@@ -499,30 +523,6 @@
         "kern/gemeente",
         "kern/leverancier",
         "kern/mall"
-      ]
-    },
-    {
-      "veld": "actief",
-      "domeinen": 11,
-      "waar": [
-        "kern/bank",
-        "kern/beveiliging",
-        "kern/command",
-        "kern/concern",
-        "kern/livinglab",
-        "kern/machtiging"
-      ]
-    },
-    {
-      "veld": "wanneer",
-      "domeinen": 11,
-      "waar": [
-        "kern/checklijst",
-        "kern/defensie",
-        "kern/hulpdienst",
-        "kern/levenslijn",
-        "kern/mall",
-        "kern/onderneming"
       ]
     }
   ],

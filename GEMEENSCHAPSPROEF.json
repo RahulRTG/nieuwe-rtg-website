@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T21:40:24.777Z",
-    "commit": "eb09fbed7",
+    "op": "2026-12-11T22:15:11.268Z",
+    "commit": "3f6de0b08",
     "boomVuil": false,
-    "boomAnders": 15,
+    "boomAnders": 23,
     "instrument": "scripts/gemeenschapsproef.js",
     "node": "v26.15.0",
     "invoer": {
@@ -37,7 +37,7 @@
       "status": 200,
       "ziet": "gevonden: true, 1 lid",
       "fout": null,
-      "ms": 2
+      "ms": 4
     },
     {
       "nr": 2,
@@ -133,7 +133,7 @@
       "status": 200,
       "ziet": "2 inbreng zichtbaar",
       "fout": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "nr": 10,
@@ -145,7 +145,7 @@
       "status": 200,
       "ziet": "2 regels, elke inbreng gedekt: true",
       "fout": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "nr": 11,
@@ -182,7 +182,7 @@
       "status": 200,
       "ziet": "uitnodigingen per lid: 1,1,1,1,1, in de agenda: true",
       "fout": null,
-      "ms": 6
+      "ms": 4
     },
     {
       "nr": 14,
@@ -296,11 +296,11 @@
     "tweede": "een besloten genootschap met een eigen beheerder en een lid (geen drager)"
   },
   "ids": {
-    "genootschap": 1797025228735,
-    "tweede": 1797025228747,
-    "verbond": "vb9c37b2c2eac3aacf",
-    "beraad": 1797025228760,
-    "bijeenkomst": 1797025228781
+    "genootschap": 1797027315221,
+    "tweede": 1797027315234,
+    "verbond": "vbe3248d5ba0f14dff",
+    "beraad": 1797027315246,
+    "bijeenkomst": 1797027315266
   },
   "telling": {
     "schakels": 15,

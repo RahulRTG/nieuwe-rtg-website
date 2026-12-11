@@ -86,7 +86,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 14,
-        "kernelModules": 3081,
+        "kernelModules": 3097,
         "mutationContracts": 63,
         "routes": 66,
         "screens": 24,
@@ -140,7 +140,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 5,
-        "kernelModules": 187,
+        "kernelModules": 189,
         "mutationContracts": 298,
         "routes": 298,
         "screens": 8,
@@ -202,7 +202,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 13,
-        "kernelModules": 208,
+        "kernelModules": 210,
         "mutationContracts": 1090,
         "routes": 1111,
         "screens": 30,
@@ -475,8 +475,8 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 32,
-        "kernelModules": 80,
-        "mutationContracts": 531,
+        "kernelModules": 86,
+        "mutationContracts": 564,
         "routes": 535,
         "screens": 45,
         "dataSchema": "geen centrale uitbreiding toegestaan",
@@ -794,7 +794,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 3111,
+        "kernelModules": 3127,
         "mutationContracts": 2088,
         "routes": 2110,
         "screens": 104,

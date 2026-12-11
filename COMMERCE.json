@@ -2,7 +2,7 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-11",
   "gemeten": {
-    "bestanden": 3339,
+    "bestanden": 3355,
     "domeinenTotaal": 803,
     "koopbareVormen": 637,
     "koopbareDomeinen": 133,
@@ -11,18 +11,18 @@
     "veldenDomeineigen": 822,
     "veldenNietEnvelop": 1094,
     "gelijkendeVormparen": 19,
-    "werkwoordenVolledig": 2,
+    "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 42,
+    "werkwoordCombinaties": 41,
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 125,
-    "optelDomeinen": 63,
+    "optellingen": 126,
+    "optelDomeinen": 64,
     "optelCenten": 70,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 50
+    "optelOnbekend": 51
   },
   "envelop": [
     "aantal",
@@ -76,7 +76,7 @@
     "toon": 98,
     "prijs": 44,
     "beschikbaarheid": 57,
-    "reserveer": 36,
+    "reserveer": 37,
     "bevestig": 64,
     "lever": 25,
     "annuleer": 38,
@@ -84,6 +84,30 @@
   },
   "overalAanwezig": [],
   "matrix": [
+    {
+      "domein": "kern/appstore",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "kaart",
+        "prijs": "magPrijsVragen",
+        "beschikbaarheid": "aankopen",
+        "reserveer": "blokkeer",
+        "bevestig": "boek",
+        "lever": "maakUitgifte",
+        "annuleer": "annuleer",
+        "retour": "maakTeruggave"
+      },
+      "telt": 8
+    },
     {
       "domein": "kern/mobiliteit",
       "heeft": {
@@ -131,29 +155,6 @@
         "retour": "terugGave"
       },
       "telt": 8
-    },
-    {
-      "domein": "kern/appstore",
-      "heeft": {
-        "toon": true,
-        "prijs": true,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": true,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "kaart",
-        "prijs": "magPrijsVragen",
-        "beschikbaarheid": "aankopen",
-        "bevestig": "boek",
-        "lever": "maakUitgifte",
-        "annuleer": "intrekkenKaal",
-        "retour": "maakTeruggave"
-      },
-      "telt": 7
     },
     {
       "domein": "kern/command",

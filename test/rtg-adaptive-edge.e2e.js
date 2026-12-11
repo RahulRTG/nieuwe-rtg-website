@@ -5,6 +5,45 @@ const { browserOpties, geenBrowser, laadPlaywright, startServer, stop, pasAppAdr
 const edgeCore = require('../public/shared/rtg-adaptive-edge-core.js');
 const pw = laadPlaywright();
 
+test('een wachtende contextverversing behoudt Rahul-invoer tot de echte Enter-submit',
+  { skip: geenBrowser(pw) }, async () => {
+  const browser = await pw.chromium.launch(browserOpties(pw));
+  try {
+    const page = await browser.newPage();
+    await page.setContent('<div id="rtgCommand"><form class="cmd-vraagvorm"><input></form></div><section id="sheet"></section>');
+    await page.addScriptTag({ path: require('node:path').join(__dirname, '../public/shared/rtg-adaptive-edge-controls.js') });
+    await page.addScriptTag({ path: require('node:path').join(__dirname, '../public/shared/rtg-adaptive-edge-services.js') });
+    const queued = await page.evaluate(() => {
+      const frames = []; let refresh;
+      window.__vragen = [];
+      document.querySelector('.cmd-vraagvorm').addEventListener('submit', event => {
+        event.preventDefault(); window.__vragen.push(event.target.querySelector('input').value);
+      });
+      window.RTGAdaptiveEdgeInput = { reflect() {} };
+      window.RTGAdaptief = { context: () => ({ acties: [] }), voorNu: () => [], opContext(fn) { refresh = fn; } };
+      const rt = { doc: document, win: { requestAnimationFrame(fn) { frames.push(fn); return frames.length; }, cancelAnimationFrame() {} },
+        sheet: document.getElementById('sheet'), host: document.getElementById('sheet'), model: { state: 'expanded', deck: 'rahul' } };
+      window.RTGAdaptiveEdge = { setState(state) { rt.model.state = state; } };
+      window.RTGAdaptiveEdgeControls.start(rt);
+      const raf = window.requestAnimationFrame;
+      window.requestAnimationFrame = fn => { frames.push(fn); return frames.length; };
+      refresh(); // Alleen deze ene frame wordt tot na het invullen vastgehouden.
+      window.requestAnimationFrame = raf;
+      window.__flushContextFrame = () => frames.shift()();
+      window.__stopControls = () => rt.controlsStop();
+      return { frames: frames.length, active: document.activeElement.tagName, state: rt.model.state };
+    });
+    assert.equal(queued.frames, 1, JSON.stringify(queued));
+    const question = page.getByRole('textbox', { name: 'Vraag Rahul', exact: true });
+    await question.fill('open videobellen');
+    await page.evaluate(() => window.__flushContextFrame());
+    assert.equal(await question.inputValue(), 'open videobellen', 'de geplande frame verliest geen ingetypte opdracht');
+    await question.press('Enter');
+    assert.deepEqual(await page.evaluate(() => window.__vragen), ['open videobellen']);
+    await page.evaluate(() => window.__stopControls());
+  } finally { await browser.close(); }
+});
+
 const SCHERMEN = [
   ['/apps/foundation/os-publiek.html', 'foundation', { width: 390, height: 844 }],
   ['/apps/foundation/os-publiek.html', 'foundation', { width: 1366, height: 900 }]

@@ -1,5 +1,21 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Geplande Edge-verversing bewaart begonnen invoer — 11 december 2026
+
+Een contextwijziging kon een frame inplannen vóór het typen en dat frame kon
+het Rahul-formulier daarna vervangen. Zowel de unitproef als de echte
+Chromium-proef verloren op de oude code de opdracht `open videobellen`.
+De verversing controleert nu de actuele bladstand en invoerfocus wanneer
+het frame wordt uitgevoerd. Na verlaten van het veld kan de context weer
+verversen; een inmiddels gesloten blad wordt niet opnieuw opgebouwd.
+
+De bestaande servicemodule bezit nu ook de bouw en verzending van het
+Rahul-formulier. Beide modules blijven onder de bestaande productlimiet;
+het taalbewijs volgt beide bronbestanden. Alle 21 Edge-unitproeven en de
+browsertegenproef slagen zonder skips. Enter bereikt het bestaande formulier
+precies eenmaal. Dit bewijst de invoerreparatie, nog niet de oorzaak van de
+videobel-timeout in de volledige kandidaatmeting of een nieuwe livegang.
+
 ## Scherminventaris bewaart apppakketten als product — 11 december 2026
 
 De 364 HTML-bronnen zijn verklaard: 330 publieke bronnen, 28 ontwerpbestanden,

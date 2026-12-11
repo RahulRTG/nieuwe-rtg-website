@@ -102,27 +102,7 @@
     });
     c.scrollLeft = sx;
     function refreshLater() { rt.win.requestAnimationFrame(function () { render(rt); }); }
-    var command = d.querySelector('#rtgCommand .cmd-vraagvorm');
-    if (command && rt.model.deck === 'rahul') {
-      var form = d.createElement('form'); form.className = 'rtg-adaptive-question';
-      var input = d.createElement('input'); input.type = 'text'; input.maxLength = 300;
-      input.setAttribute('aria-label', 'Vraag Rahul'); input.placeholder = 'Vraag Rahul…';
-      var send = d.createElement('button'); send.type = 'submit'; send.textContent = 'Versturen';
-      form.appendChild(input); form.appendChild(send); c.prepend(form);
-      form.addEventListener('submit', function (event) {
-        event.preventDefault();
-        var original = d.querySelector('#rtgCommand .cmd-vraagvorm');
-        var field = original && original.querySelector('input');
-        if (!field || !input.value.trim()) return;
-        var mouth = d.querySelector('#rtgCommand .cmd-mondknop');
-        rt.questionOwner = mouth && mouth.closest('.cmd-balk');
-        if (mouth && !rt.questionOwner.classList.contains('vraagt')) mouth.click();
-        field.value = input.value; original.requestSubmit(); input.value = ''; close();
-        var reply = d.querySelector('#rtgCommand .cmd-praat');
-        if (reply && reply.children.length) reply.hidden = false;
-      });
-      c.appendChild(w.RTGAdaptiveEdgeServices.secureConversation(close));
-    }
+    w.RTGAdaptiveEdgeServices.question(rt, close);
     if(w.RTGAdaptiveEdgeCinema)w.RTGAdaptiveEdgeCinema.render(c,rt.model);
   }
   function start(rt){
@@ -135,8 +115,12 @@
     rt.sheet.addEventListener('click', primaryClick, true);
     var frame = 0;
     function refresh() {
-      if (frame || rt.model.state !== 'expanded' || (rt.controls && rt.controls.contains(d.activeElement) && d.activeElement.tagName === 'INPUT')) return;
-      frame=w.requestAnimationFrame(function(){frame=0;render(rt)});
+      if (frame) return;
+      frame=w.requestAnimationFrame(function(){
+        frame=0;
+        if (rt.model.state !== 'expanded' || (rt.controls && rt.controls.contains(d.activeElement) && d.activeElement.tagName === 'INPUT')) return;
+        render(rt)
+      });
     }
     var obs = new w.MutationObserver(function (records) {
       w.RTGAdaptiveEdgeInput.reflect(rt);

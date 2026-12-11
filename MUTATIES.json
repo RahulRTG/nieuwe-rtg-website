@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T21:01:45.227Z",
-    "commit": "7caafa63b",
+    "op": "2026-12-11T21:25:34.155Z",
+    "commit": "d1d0377c4",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -24057,6 +24057,21 @@
         "commit": "4bb5fd9a66a23e9af915e735d9e5734022f006e0",
         "sourceSha256": "8c94f51434fea575eec184c6eccf62b9143f6d766d36f6f906c98b53d99519f5",
         "testSha256": "04fc0209706d0732ca834d962a6b5c648474c58a3cd848ab4a13ae15625f46bf"
+      }
+    },
+    "vrijheid-kalender.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/vrijheid/tijd.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/workos-calendar-mutant-evidence/vrijheid-kalender.test.js.evidence.json",
+        "sha256": "ef01ae4786057f42d8111febffd73da70fb89aa9d1223dcf6de4b7405c34ef20",
+        "commit": "d1d0377c49718e436313ac8ca2ce2efa1c8b3aa3",
+        "sourceSha256": "4d07326c72b2b1ef7f5fec7416995e0de41c0e4fcc4f7e86d981e0bc9778d112",
+        "testSha256": "a67788833235656cba3cd6d73e60ba1b41a8353f80ef1397b7070c0f5780bf10"
       }
     },
     "vrijheid-lus.test.js": {

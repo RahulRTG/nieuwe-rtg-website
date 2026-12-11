@@ -50,7 +50,7 @@ module.exports = ({ MODI, catalogus, bronnen }) => {
       /* Elke zaak met haar eigen naam en kleur (kern/theater/huisstijl.js).
          De Media OS verzint dat merk niet: hij vraagt het aan de bron die het
          beheert, en die zet er zelf bij waar het ophoudt. */
-      zaken: merkVan(sess.key, zaken),
+      zaken: zaakMerkenVoorMaker(sess.key, zaken),
       stukken: uit, totaal: uit.length,
       leeg: uit.length ? null : { titel: 'Nog niets intern gepubliceerd',
         wat: 'Hier komt het interne werk van uw organisatie te staan: video uit haar eigen bibliotheek en haar interne uitzendingen.',
@@ -68,7 +68,7 @@ module.exports = ({ MODI, catalogus, bronnen }) => {
   /* De zaken van dit lid, aangevuld met hun huisstijl. Zonder die bron (of als
      er nog geen bibliotheek staat) blijft het gewoon naam en code -- geen
      verzonnen merk. */
-  function merkVan(key, zaken) {
+  function zaakMerkenVoorMaker(key, zaken) {
     const merken = bronnen.merkZaak ? (bronnen.merkZaak(key) || []) : [];
     return zaken.map(z => {
       const m = merken.find(x => x.code === z.code);

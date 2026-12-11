@@ -112,7 +112,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
     return { ok: true, doelen: mijne(key).map(d => planVan(d, nu)), bronnen: BESCHIKBAAR };
   }
 
-  function doelMaak(key, body, nu = klok.datum()) {
+  function maakPersoonlijkDoel(key, body, nu = klok.datum()) {
     if (mijne(key).length >= MAX_DOELEN) {
       return { status: 409, error: 'U heeft al ' + MAX_DOELEN + ' doelen lopen. Rond er een af of stop er een.' };
     }
@@ -183,7 +183,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
     return { ok: true, gestopt: doel.titel };
   }
 
-  return { doelenVan, doelMaak, doelMeet, doelVerzet, doelStop };
+  return { doelenVan, doelMaak: maakPersoonlijkDoel, doelMeet, doelVerzet, doelStop };
 };
 
 module.exports.planVan = planVan;

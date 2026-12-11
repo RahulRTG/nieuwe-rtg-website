@@ -90,7 +90,7 @@ module.exports = ({ horeca, schoon }) => {
   /* De regels die nog meetellen -- dus zonder de al gecorrigeerde. */
   const levend = (rek) => (rek.regels || []).filter(r => !r.gecorrigeerd);
 
-  function corrigeer(rek, { regelId, grond, reden, door }) {
+  function corrigeerRekeningregel(rek, { regelId, grond, reden, door }) {
     const regel = (rek.regels || []).find(x => x.id === String(regelId || ''));
     if (!regel) return { status: 404, error: 'Die regel staat niet op deze rekening.' };
     if (regel.gecorrigeerd) return { status: 409, error: 'Deze regel is al gecorrigeerd.', correctie: regel.gecorrigeerd };
@@ -147,7 +147,7 @@ module.exports = ({ horeca, schoon }) => {
     }));
   }
 
-  return { corrigeer, voorGast, GRONDEN, GROND, NIET_GEBOUWD, betaaldCenten, levend };
+  return { corrigeer: corrigeerRekeningregel, voorGast, GRONDEN, GROND, NIET_GEBOUWD, betaaldCenten, levend };
 };
 module.exports.GRONDEN = GRONDEN;
 module.exports.NIET_GEBOUWD = NIET_GEBOUWD;

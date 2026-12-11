@@ -38,7 +38,7 @@ module.exports = (ctx) => {
       .map(t => ({ tijd: t, vol: bezetOp(datum, t) >= cap }));
     return { ok: true, soort, label: BURGERZAKEN[soort].label, slots };
   }
-  function afspraakMaak(sess, codenaam, data) {
+  function maakBurgerzakenAfspraak(sess, codenaam, data) {
     seed();
     data = data || {};
     const soort = data.soort;
@@ -100,5 +100,5 @@ module.exports = (ctx) => {
       .map(a => ({ ref: a.ref, soort: a.soort, soortLabel: a.soortLabel, tijd: a.tijd, codenaam: a.codenaam, status: a.status, nieuwAdres: a.nieuwAdres || null })) };
   }
 
-  return { burgerzakenOverzicht, burgerzakenSlots, afspraakMaak, verhuizingDoorgeven, mijnAfspraken, afspraakAnnuleer, afsprakenLijst };
+  return { burgerzakenOverzicht, burgerzakenSlots, afspraakMaak: maakBurgerzakenAfspraak, verhuizingDoorgeven, mijnAfspraken, afspraakAnnuleer, afsprakenLijst };
 };

@@ -82,7 +82,7 @@ function maakBoerderij({ db, save, crypto, findSupplier, anthropic, schoon }) {
   function isBoer(s) { return !!s && (db.capsVan(s)).includes('boerderij'); }
 
   // Zorg dat de boerderij-structuur bestaat.
-  function ensure(s) {
+  function verzekerBoerderijstaat(s) {
     if (!s.boerderij) s.boerderij = { type: null, opgezet: false, percelen: [], dieren: [], taken: [], instel: {} };
     const b = s.boerderij;
     if (!Array.isArray(b.percelen)) b.percelen = [];
@@ -118,7 +118,7 @@ function maakBoerderij({ db, save, crypto, findSupplier, anthropic, schoon }) {
      na het mounten de context in zodat de volgende hem kan gebruiken. */
   const ctx = { db, save, crypto, findSupplier, anthropic, schoon,
     BTYPES, GEWASSEN, DIEREN,
-    isBoer, ensure, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal };
+    isBoer, ensure: verzekerBoerderijstaat, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal };
   const deelErf = require('./boerderij/erf')(ctx);
   Object.assign(ctx, deelErf);
   const deelBeheer = require('./boerderij/beheer')(ctx);
@@ -130,7 +130,7 @@ function maakBoerderij({ db, save, crypto, findSupplier, anthropic, schoon }) {
 
   return {
     BTYPES, GEWASSEN, DIEREN,
-    isBoer, ensure, overzicht, briefing,
+    isBoer, ensure: verzekerBoerderijstaat, overzicht, briefing,
     kiesType, zetPerceel, zaaiPerceel, waterPerceel, oogstPerceel,
     zetDier, voerDier, opbrengstDier, zetTaak, rondTaak,
     zetProduct, productVan, markeerInSalon,

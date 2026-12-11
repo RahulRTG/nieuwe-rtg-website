@@ -76,8 +76,8 @@ function afdruk({ handeling, doel, stappen }) {
   return crypto.createHash('sha256').update(kern).digest('hex').slice(0, 32);
 }
 
-function totaal(stappen) {
+function planBedragCenten(stappen) {
   return (stappen || []).reduce((n, s) => n + (Number(s.centen) || 0), 0);
 }
 
-module.exports = { STAND, OVERGANG, MAG_UITVOEREN, MAX_STAPPEN, magOvergaan, maakStap, afdruk, totaal };
+module.exports = { STAND, OVERGANG, MAG_UITVOEREN, MAX_STAPPEN, magOvergaan, maakStap, afdruk, totaal: planBedragCenten };

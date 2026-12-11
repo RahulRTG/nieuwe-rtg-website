@@ -121,7 +121,7 @@ module.exports = ({ horeca, schoon, verzoeklaag }) => {
      module: `nu` bevat alleen taken die over een grens zijn die het huis zelf
      heeft opgeschreven, geordend op hoe ver eroverheen. `open` bevat de rest,
      geordend op minuten, zonder enige bewering over urgentie. */
-  function werklijst(h, code, opties) {
+  function horecaWerklijst(h, code, opties) {
     /* Dezelfde klok als de cadans (lib/klok), en niet de OS-tijd: anders rekent
        de PDA met een andere "nu" dan het scherm waar hij naast staat. */
     const nuMs = klok.nu();
@@ -176,5 +176,5 @@ module.exports = ({ horeca, schoon, verzoeklaag }) => {
     };
   }
 
-  return { werklijst, MODI, PASMARGE };
+  return { werklijst: horecaWerklijst, MODI, PASMARGE };
 };

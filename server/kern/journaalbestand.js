@@ -153,7 +153,7 @@ function maakJournaalbestand({ dir, nu, maxBytes, maxBestanden, vensterMs, stape
    alles wat er open staat in een keer spoelen bij het afsluiten -- anders moet
    elke aanroeper zijn eigen boek doorgeven aan de afsluiter. */
 const geopend = [];
-function standaard() {
+function openStandaardJournaal() {
   const b = maakJournaalbestand({ dir: path.join(require('../db').DATA_DIR, 'journaal') });
   geopend.push(b);
   return b;
@@ -170,7 +170,7 @@ function spoelAlle() { let n = 0; for (const b of geopend) { try { n += b.spoelN
    dezelfde map en zagen elkaars regels. Wie samenstelt, kiest expliciet. */
 function metBestand(opties) {
   return require('./doorgeefjournaal').maakDoorgeefjournaal(
-    Object.assign({}, opties, { bestand: standaard() }));
+    Object.assign({}, opties, { bestand: openStandaardJournaal() }));
 }
 
-module.exports = { maakJournaalbestand, standaard, spoelAlle, metBestand };
+module.exports = { maakJournaalbestand, standaard: openStandaardJournaal, spoelAlle, metBestand };

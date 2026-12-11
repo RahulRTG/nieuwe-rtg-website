@@ -32,7 +32,7 @@ module.exports = ({ db, accounts }) => {
     }
     return { soort: 'zaak', code: code || null, capaciteiten: capsVan(pas) };
   }
-  function prijsVoor(pas, { frequentie, aanmelding }) {
+  function abonnementsPrijsVoor(pas, { frequentie, aanmelding }) {
     const md = aanmelding && accounts.getMemberState(Number(aanmelding.accountId));
     return abonnementsAanbod(pas, { frequentie, aanmelding, btwProfiel: (md && md.btwProfiel) || 'nl-21' });
   }
@@ -57,5 +57,5 @@ module.exports = ({ db, accounts }) => {
     return r.ok ? { ...r, bronContractId: c.id }
       : { ...r, status: 409, error: 'De betaalde ongebruikte periode kan niet automatisch worden vastgesteld. RTG moet de bronstukken controleren.' };
   }
-  return { scopeVoor, prijsVoor, verrekeningVoor };
+  return { scopeVoor, prijsVoor: abonnementsPrijsVoor, verrekeningVoor };
 };

@@ -155,7 +155,7 @@ module.exports = ({ horeca, schoon }) => {
      Is deze tafel van mij? Ja als hij in een wijk zit die ik draag, EN ja als
      hij van niemand is (regel 1 en 2). Nooit "nee" bij twijfel: een lijst mag
      verdelen, niet verbergen. */
-  function vanMij(h, tafel, staffId) {
+  function draagtTafel(h, tafel, staffId) {
     const t = tafelNaam(tafel);
     if (!t) return true;
     /* EEN UITGELEENDE TAFEL IS VAN WIE HEM DRAAGT, en van niemand anders -- ook
@@ -180,5 +180,5 @@ module.exports = ({ horeca, schoon }) => {
     return doosWijken(h).filter((w) => dienst[w.id] && String(dienst[w.id].staffId) === String(staffId));
   }
 
-  return { lijst, zet, weg, neem, laat, vanMij, mijne, leen, MAXWIJKEN, MAXTAFELS };
+  return { lijst, zet, weg, neem, laat, vanMij: draagtTafel, mijne, leen, MAXWIJKEN, MAXTAFELS };
 };

@@ -39,7 +39,7 @@ const NOOD_MINUTEN = 60;
    Waar de vijf rechten gelezen worden: test/command-zware-rechten.test.js. */
 const gedeeld = (w) => /gedeelde code/i.test(String(w || ''));
 
-function maakToegang({ opslag, save, crypto, journaal }) {
+function maakCommandToegang({ opslag, save, crypto, journaal }) {
   function rij() {
     return opslag.bak('commandRechten');
   }
@@ -140,4 +140,4 @@ function maakToegang({ opslag, save, crypto, journaal }) {
   return { geef, breekGlas, trekIn, geldig, vereist, vanWie, open, graaf, ZWAAR, NOOD_MINUTEN };
 }
 
-module.exports = { maakToegang, ZWAAR, NOOD_MINUTEN };
+module.exports = { maakToegang: maakCommandToegang, ZWAAR, NOOD_MINUTEN };

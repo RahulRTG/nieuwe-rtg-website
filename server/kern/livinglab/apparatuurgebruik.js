@@ -75,7 +75,7 @@ module.exports = (ctx) => {
   /* Uitgifte: wie heeft het apparaat nu fysiek in handen. Los van de
      reservering, want een gereserveerde laptop die nog in de kast ligt is iets
      anders dan een laptop die iemand mee naar huis nam. */
-  function uitgifte(b, wie) {
+  function verwerkApparaatuitgifte(b, wie) {
     b = b || {};
     const a = vind(b.id); if (!a) return { status: 404, error: 'Dit apparaat bestaat niet.' };
     if (b.terug) {
@@ -94,5 +94,5 @@ module.exports = (ctx) => {
     return { ok: true, apparaat: pub(a) };
   }
 
-  return { reserveer, reserveringWeg, uitgifte };
+  return { reserveer, reserveringWeg, uitgifte: verwerkApparaatuitgifte };
 };

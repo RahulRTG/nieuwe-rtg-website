@@ -13,7 +13,7 @@ module.exports = ({ save, schoon, codenaamVan, sseToOffice, eigen, lijsten, clip
     save(); sseToOffice('sync', { scope: 'clips' });
     return { status: 200, ok: true };
   }
-  function officeLijst() {
+  function clipMeldingenVoorKantoor() {
     lijsten();
     return { status: 200, meldingen: eigen.bak('clipsMeldingen').slice(-50).reverse(),
       totaal: eigen.bak('clips').length };
@@ -30,5 +30,5 @@ module.exports = ({ save, schoon, codenaamVan, sseToOffice, eigen, lijsten, clip
     return { status: 200, ok: true };
   }
 
-  return { meld, officeLijst, officeVerwijder };
+  return { meld, officeLijst: clipMeldingenVoorKantoor, officeVerwijder };
 };

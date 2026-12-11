@@ -112,7 +112,7 @@ module.exports = (ctx) => {
      alleen het id: staat het aanbod er over een maand niet meer, dan kan de
      lijst nog steeds zeggen WAT je had bewaard in plaats van een lege regel te
      tonen. Het levende aanbod wint bij het tonen; dit is het geheugen. */
-  function voegToe(key, id, aanbodId) {
+  function voegAanbodAanLijstToe(key, id, aanbodId) {
     const l = vind(key, id);
     if (!l) return { status: 404, error: 'Lijst niet gevonden.' };
     if (l.regels.length >= MAX_REGELS) return { status: 409, error: 'Deze lijst zit vol (' + MAX_REGELS + ' regels).' };
@@ -155,12 +155,12 @@ module.exports = (ctx) => {
     if (uit.lijst) uit.lijst = herstel.publiek(uit.lijst);
     return uit;
   }
-  const api = { mijn, maak, zet, weg, voegToe, haalWeg, toon, samenstellen,
+  const api = { mijn, maak, zet, weg, voegToe: voegAanbodAanLijstToe, haalWeg, toon, samenstellen,
     herstelSamenstelling: herstel.vind, REIS_ONDERDELEN, MAX_LIJSTEN, BEWAARD };
   // "Bewaard" en het volgen van prijzen staan in ./bewaard.js
   Object.assign(api, require('./bewaard')(ctx, {
     bak: (key, schrijf) => schrijf ? bak(key, true) : actief(key),
-    voegToe, haalWeg, toon, nu, BEWAARD }));
+    voegToe: voegAanbodAanLijstToe, haalWeg, toon, nu, BEWAARD }));
   ctx.lijsten = api;
   return { mallLijsten: api };
 };

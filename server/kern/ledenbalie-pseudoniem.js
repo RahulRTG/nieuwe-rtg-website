@@ -28,11 +28,11 @@ module.exports = ({ db, save, crypto, onboarding }) => {
   }
 
   // de stad komt uit het onboardingprofiel, net als in kern/ledenregister.js
-  function stadVan(key) {
+  function onboardingWoonplaats(key) {
     const p = ((onboarding && onboarding.store && onboarding.store().profielen) || {})[key];
     const w = p && p.velden && p.velden.woonplaats;
     return w ? String(w).trim() : null;
   }
 
-  return { steuncodeVan, stadVan };
+  return { steuncodeVan, stadVan: onboardingWoonplaats };
 };

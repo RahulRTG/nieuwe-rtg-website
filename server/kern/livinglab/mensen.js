@@ -124,7 +124,7 @@ module.exports = (ctx) => {
     return null;
   }
 
-  function rolZet(id, b, wie) {
+  function zetOnderzoeksrol(id, b, wie) {
     const s = vindStudie(id); if (!s) return { status: 404, error: 'Dit onderzoek bestaat niet.' };
     b = b || {};
     const p = s.dossier.deelnemers.find(x => x.alias === schoon(b.alias, 40));
@@ -140,7 +140,7 @@ module.exports = (ctx) => {
     return { ok: true, deelnemer: { alias: p.alias, rol: p.rol } };
   }
 
-  return { deelnemerBij, deelnemerWeg, opPas, rolZet,
+  return { deelnemerBij, deelnemerWeg, opPas, rolZet: zetOnderzoeksrol,
     /* De koppelrij opruimen hoort bij dit bestand (hier woont de koppeling met
        het Foundation-profiel), maar wordt aangeroepen door ./terugtrekken.js. */
     koppelWeg: db_koppelWeg };

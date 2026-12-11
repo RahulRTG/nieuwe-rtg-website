@@ -75,7 +75,7 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
   function postVan(s, pid) { return defaults(s).posten.find(p => p.id === pid) || null; }
 
   /* ---- functies ---- */
-  function functieLijst(s) {
+  function beveiligingsFuncties(s) {
     const b = defaults(s);
     return BEV_FUNCTIES.map(f => ({ id: f.id, naam: f.naam, aan: b.functies[f.id] !== false }));
   }
@@ -83,7 +83,7 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
     if (!BEV_FUNCTIES.some(f => f.id === fid)) return { status: 400, error: 'Onbekende functie.' };
     defaults(s).functies[fid] = aan !== false;
     save();
-    return { status: 200, ok: true, functies: functieLijst(s) };
+    return { status: 200, ok: true, functies: beveiligingsFuncties(s) };
   }
 
   /* ---- posten/objecten ---- */
@@ -128,7 +128,7 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
   const ctx = { db, opslag, save, accounts, findSupplier, notify, notifySupplier, sseToSupplier, sseToOffice, logActivity, haversine, laat, afwezigOp,
     BEV_FUNCTIES, BEV_SHIFTS, BEV_ERNST, AANVR_KLAAR,
     id, nu, vandaag, schoon, getal, shiftVan, isBeveiliging, defaults, functieAan,
-    diensten, aanvragen, incidenten, rondes, guards, guardNaam, postVan, functieLijst, zetPost };
+    diensten, aanvragen, incidenten, rondes, guards, guardNaam, postVan, functieLijst: beveiligingsFuncties, zetPost };
   const deelRooster = require('./beveiliging/rooster')(ctx);
   Object.assign(ctx, deelRooster);
   const deelPda = require('./beveiliging/pda')(ctx);
@@ -138,7 +138,7 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
   return {
     BEVEILIGING_FUNCTIES: BEV_FUNCTIES, BEVEILIGING_SHIFTS: BEV_SHIFTS, BEVEILIGING_ERNST: BEV_ERNST,
     bevIsBeveiliging: isBeveiliging, bevDefaults: defaults, bevFunctieAan: functieAan,
-    bevFunctieLijst: functieLijst, bevZetFunctie: zetFunctie,
+    bevFunctieLijst: beveiligingsFuncties, bevZetFunctie: zetFunctie,
     bevPosten: (s) => defaults(s).posten, bevZetPost: zetPost, bevVerwijderPost: verwijderPost,
     bevBudget: budget, bevZetBudget: zetBudget,
     bevRooster: rooster, bevZetDienst: zetDienst, bevSchrapDienst: schrapDienst, bevPlanAuto: planAuto,

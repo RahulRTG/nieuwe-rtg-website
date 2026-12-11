@@ -31,7 +31,7 @@ module.exports = function maakAbonnementssettlement({ accounts, db, fonds, naAbo
     return { ok: true };
   }
 
-  function factuur(md, ctx, betaling) {
+  function gekoppeldeTermijnfactuur(md, ctx, betaling) {
     const rijen = (Array.isArray(md.invoices) ? md.invoices : []).filter(i => i && i.id === ctx.invoiceId);
     if (rijen.length !== 1) return fout('De eigen abonnementsfactuur ontbreekt of is niet uniek.', 404);
     const inv = rijen[0], a = inv.abonnement;
@@ -59,7 +59,7 @@ module.exports = function maakAbonnementssettlement({ accounts, db, fonds, naAbo
     const geboekt = await accounts.achtergrondWerk(() => accounts.wijzigMemberState(ctx.accountId, md => {
       const b = bewijs(ctx, betaling);
       if (!b.ok) return { waarde: b };
-      const f = factuur(md, ctx, betaling);
+      const f = gekoppeldeTermijnfactuur(md, ctx, betaling);
       if (!f.ok) return { waarde: f };
       const inv = f.inv, herhaald = inv.status === 'paid';
       if (!herhaald) {

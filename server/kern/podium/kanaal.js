@@ -16,7 +16,7 @@ module.exports = (ctx) => {
   const lijstjes = require('./lijsten')(ctx);
 
   /* ---- het kanaal: aanmelden, en pas open na een mens van kantoor ---- */
-  function kanaalMaak(key, data) {
+  function maakPodiumkanaal(key, data) {
     /* De zone kiest de maker BIJ HET AANMELDEN, en daarna niet meer zelf: een
        kanaal dat van zone wisselt, wisselt van publiek en van beleid, en dat is
        een besluit van een mens bij het kantoor. */
@@ -144,7 +144,7 @@ module.exports = (ctx) => {
   }
 
   return {
-    podiumKanaalMaak: kanaalMaak, podiumKanaalZet: kanaalZet,
+    podiumKanaalMaak: maakPodiumkanaal, podiumKanaalZet: kanaalZet,
     podiumKanalen: lijstjes.kanalen, podiumGedeeld: lijstjes.gedeeld, podiumMijn: lijstjes.mijnPodium,
     podiumZaak: lijstjes.zaakKanalen,
     podiumLiveZet: liveZet,

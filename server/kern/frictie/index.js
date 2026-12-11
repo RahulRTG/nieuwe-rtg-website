@@ -96,7 +96,7 @@ function maakFrictie({ beleid }) {
   /* De vertrouwensroute over een stapel. Hij draait op DEZE beoordeel en niet
      op die van de motor, anders zou een geval dat de bodem raakt alsnog in de
      veilige stapel belanden -- en dat is precies het geval waar het om gaat. */
-  function routeer(gevallen, actie, basisCtx) {
+  function routeerFrictiegevallen(gevallen, actie, basisCtx) {
     const veilig = [], mens = [], hulp = [];
     for (const g of gevallen || []) {
       const ctx = Object.assign({}, basisCtx || {}, (g && g.ctx) || {}, { aantal: 1 });
@@ -116,7 +116,7 @@ function maakFrictie({ beleid }) {
     };
   }
 
-  return { beoordeel, routeer, GRONDSLAG };
+  return { beoordeel, routeer: routeerFrictiegevallen, GRONDSLAG };
 }
 
 /* De oude naam blijft bestaan zolang RTG Command hem gebruikt. Hij wijst naar

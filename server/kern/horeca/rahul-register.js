@@ -81,8 +81,8 @@ function handeling(id) {
 }
 
 // het hele register, leesbaar -- een rechtenmodel dat geheim is, is geen model
-function register() {
+function horecaHandelingen() {
   return Object.keys(HANDELINGEN).map((id) => Object.assign({ id }, HANDELINGEN[id]));
 }
 
-module.exports = { HANDELINGEN, LAGEN, handeling, register };
+module.exports = { HANDELINGEN, LAGEN, handeling, register: horecaHandelingen };

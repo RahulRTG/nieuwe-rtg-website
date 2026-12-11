@@ -77,6 +77,16 @@ eigen invariantcontrole — maar die controleert het spel, niet RTG.
 
 ### De uitkomst
 
+De onderstaande nulstand is historisch. De herijking van 11 december 2026
+neemt ook alle `magnaat*`-submappen mee: een module naar een submap verplaatsen
+mag geen simulatiecode uit de meting halen. De actuele bronmeting telt 142
+simulatiemodules, 355 requires en zes geraakte kernmodules in vijf van 754
+domeinen (afgerond 1%). Er zijn geen netwerkaanroepen en geen paren met een
+gedeelde implementatievorm. Dit bewijst nog steeds geen uitgevoerde RTG-keten.
+De tegenproef bewaakt dat ook een nieuw onderdeel zijn kernkoppelingen behoudt.
+
+Historische nulstand:
+
 ```
 66 simulatiemodules tegenover 1426 kernmodules in 415 domeinen
    magnaat        63 modules

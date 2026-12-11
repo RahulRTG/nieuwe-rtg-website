@@ -121,6 +121,17 @@ test('6. DE TEGENPROEF: roept de simulatielaag RTG WEL aan, dan ziet de meter da
   assert.ok(r.bereik.some(b => /pay\/poort$/.test(b.doel)), 'de betaalpoort staat er met naam bij');
 });
 
+test('een verplaatste simulatiemodule blijft zichtbaar met al haar kernkoppelingen', () => {
+  for (const map of ['magnaatwereld', 'magnaat-controle', 'magnaat-economische-motor']) {
+    const r = M.analyse([
+      mod('server/kern/' + map + '/deel.js', ['../pay/poort']),
+      mod('server/kern/pay/poort.js', [])
+    ]);
+    assert.equal(r.simulatiemodules, 1, map + ': de module blijft simulatie');
+    assert.equal(r.geraakteKernmodules, 1, map + ': haar koppeling blijft meetellen');
+  }
+});
+
 test('7. dezelfde vorm bij hetzelfde onderwerp wordt WEL als dubbeling geteld', () => {
   /* De tegenhanger van toets 5. Als er ooit echt een tweede uitvoering komt,
      hoort de meter hem aan te wijzen in plaats van hem weg te middelen. */

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-11",
-  "commit": "13dbc1caa",
-  "seconden": 5.6,
+  "commit": "9615a518c",
+  "seconden": 6.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5402,6 +5402,7 @@
     "server/lib/mutatiecontracten-schaduwtelling.js",
     "server/lib/mutatiecontracten-service-bel.js",
     "server/lib/mutatiecontracten-service-kantoor.js",
+    "server/lib/mutatiecontracten-service-register.js",
     "server/lib/mutatiecontracten-service-zaak.js",
     "server/lib/mutatiecontracten-service.js",
     "server/lib/mutatiecontracten-sessiestroom.js",
@@ -8197,18 +8198,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 6580,
-  "gelezen": 6239,
+  "bestandenGezien": 6581,
+  "gelezen": 6240,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
   "symbolen": 29939,
-  "bestandenMetUitvoer": 5195,
-  "uitvoerMetNamen": 2317,
+  "bestandenMetUitvoer": 5196,
+  "uitvoerMetNamen": 2318,
   "uitvoerOnvolledig": 12,
   "uitvoerZonderNamen": 2866,
   "zonderUitvoer": 1044,
-  "requireKanten": 9128
+  "requireKanten": 9129
  },
  "nietGelezen": [
   {
@@ -103968,25 +103969,25 @@
     {
      "naam": "domainFor",
      "soort": "functie",
-     "lijn": 51,
+     "lijn": 52,
      "geexporteerd": true
     },
     {
      "naam": "sensitivityFor",
      "soort": "functie",
-     "lijn": 56,
+     "lijn": 57,
      "geexporteerd": false
     },
     {
      "naam": "memoryFor",
      "soort": "functie",
-     "lijn": 64,
+     "lijn": 65,
      "geexporteerd": false
     },
     {
      "naam": "classify",
      "soort": "functie",
-     "lijn": 73,
+     "lijn": 74,
      "geexporteerd": true
     }
    ],
@@ -193705,7 +193706,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/lib/mutatiecontracten.js"
+    "server/lib/mutatiecontracten-service-register.js"
    ]
   },
   {
@@ -193719,6 +193720,26 @@
     ]
    },
    "requires": [
+    "server/lib/mutatiecontracten-service.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/lib/mutatiecontracten-service-register.js"
+   ]
+  },
+  {
+   "bestand": "server/lib/mutatiecontracten-service-register.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "CONTRACTEN"
+    ]
+   },
+   "requires": [
+    "server/lib/mutatiecontracten-service-bel.js",
+    "server/lib/mutatiecontracten-service-kantoor.js",
+    "server/lib/mutatiecontracten-service-zaak.js",
     "server/lib/mutatiecontracten-service.js"
    ],
    "extern": [],
@@ -193740,7 +193761,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/lib/mutatiecontracten.js"
+    "server/lib/mutatiecontracten-service-register.js"
    ]
   },
   {
@@ -193789,8 +193810,8 @@
    "gebruiktDoor": [
     "server/lib/mutatiecontracten-service-bel.js",
     "server/lib/mutatiecontracten-service-kantoor.js",
-    "server/lib/mutatiecontracten-service-zaak.js",
-    "server/lib/mutatiecontracten.js"
+    "server/lib/mutatiecontracten-service-register.js",
+    "server/lib/mutatiecontracten-service-zaak.js"
    ]
   },
   {
@@ -194490,10 +194511,7 @@
     "server/lib/mutatiecontracten-salon.js",
     "server/lib/mutatiecontracten-samenvoeging.js",
     "server/lib/mutatiecontracten-schaduwtelling.js",
-    "server/lib/mutatiecontracten-service-bel.js",
-    "server/lib/mutatiecontracten-service-kantoor.js",
-    "server/lib/mutatiecontracten-service-zaak.js",
-    "server/lib/mutatiecontracten-service.js",
+    "server/lib/mutatiecontracten-service-register.js",
     "server/lib/mutatiecontracten-sessiestroom.js",
     "server/lib/mutatiecontracten-ssogeheim.js",
     "server/lib/mutatiecontracten-stage.js",

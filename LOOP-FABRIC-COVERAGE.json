@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5583,
+    "routes": 5630,
     "mutationContracts": 5501,
     "screens": 328
   },
@@ -34,10 +34,10 @@
   ],
   "readinessSummary": {
     "READY_TO_IMPLEMENT": 1,
-    "NEEDS_TECHNICAL_PREREQUISITE": 99,
+    "NEEDS_TECHNICAL_PREREQUISITE": 98,
     "NEEDS_HUMAN_DECISION": 84,
     "BLOCKED_BY_SCALE_ARCHITECTURE": 32,
-    "PROHIBITED": 5,
+    "PROHIBITED": 6,
     "NO_LEARNING_VALUE": 8
   },
   "semanticSurfaces": {
@@ -8554,13 +8554,13 @@
     },
     {
       "domain": "personal-life",
-      "capabilities": 15,
+      "capabilities": 16,
       "eligibleFlows": 14,
       "LOOP_CAPABLE": 0,
       "PARTIALLY_LOOP_CAPABLE": 0,
       "NOT_YET_LOOP_CAPABLE": 12,
       "NO_LEARNING_VALUE": 0,
-      "PROHIBITED_FROM_LEARNING": 1,
+      "PROHIBITED_FROM_LEARNING": 2,
       "HUMAN_REVIEW_REQUIRED": 2
     },
     {
@@ -8576,11 +8576,11 @@
     },
     {
       "domain": "platform",
-      "capabilities": 7,
-      "eligibleFlows": 1,
+      "capabilities": 6,
+      "eligibleFlows": 0,
       "LOOP_CAPABLE": 0,
       "PARTIALLY_LOOP_CAPABLE": 0,
-      "NOT_YET_LOOP_CAPABLE": 1,
+      "NOT_YET_LOOP_CAPABLE": 0,
       "NO_LEARNING_VALUE": 6,
       "PROHIBITED_FROM_LEARNING": 0,
       "HUMAN_REVIEW_REQUIRED": 0
@@ -8654,9 +8654,9 @@
   ],
   "consentCoverage": {
     "explicitConsentNeeded": 24,
-    "otherBasisMustBeProven": 62,
+    "otherBasisMustBeProven": 61,
     "organizationalOrTechnicalState": 46,
-    "prohibited": 5,
+    "prohibited": 6,
     "humanOrLegalReview": 84
   },
   "capabilities": [
@@ -10121,11 +10121,12 @@
         "routeCount": 29,
         "mutationRoutes": 29,
         "declaredMutationSemantics": 14,
-        "sourceFileCount": 3,
+        "sourceFileCount": 4,
         "kernelDependencyCount": 28,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/member/salon-claims.js",
+          "server/routes/member/salon-etalage.js",
           "server/routes/member/salon.js",
           "server/routes/member/salonapp.js"
         ],
@@ -12190,11 +12191,12 @@
         "routeCount": 20,
         "mutationRoutes": 19,
         "declaredMutationSemantics": 6,
-        "sourceFileCount": 1,
+        "sourceFileCount": 2,
         "kernelDependencyCount": 0,
         "screenCount": 1,
         "sourceFiles": [
-          "server/routes/theater.js"
+          "server/routes/theater.js",
+          "server/routes/theater/stream.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [],
@@ -16104,7 +16106,7 @@
       "id": "creator-prive",
       "name": "Privé makerswerkruimte",
       "category": "Eigen apps",
-      "domain": "platform",
+      "domain": "personal-life",
       "semanticOwner": {
         "kind": "capability",
         "id": "creator-prive",
@@ -16114,78 +16116,88 @@
         "/api/creator"
       ],
       "behaviourEvidence": {
-        "routeCount": 0,
+        "routeCount": 6,
         "mutationRoutes": 6,
         "declaredMutationSemantics": 6,
-        "sourceFileCount": 0,
-        "kernelDependencyCount": 0,
+        "sourceFileCount": 1,
+        "kernelDependencyCount": 17,
         "screenCount": 0,
-        "sourceFiles": [],
+        "sourceFiles": [
+          "server/routes/creator.js"
+        ],
         "sourceFilesOmitted": 0,
-        "kernelDependencies": [],
+        "kernelDependencies": [
+          "server/kern/command/sensorstilte-koppelingen.js",
+          "server/kern/command/sensorstilte.js",
+          "server/kern/commercie/schaduw.js",
+          "server/kern/commercie/schaduw/rijpheid.js",
+          "server/kern/creator-groei-contract.js",
+          "server/kern/creator-groei.js",
+          "server/kern/creator-lid.js",
+          "server/kern/doorgeefjournaal.js",
+          "server/kern/doorgeefjournaal/inzage.js",
+          "server/kern/eigencollectie.js",
+          "server/kern/journaalverhuizing.js",
+          "server/kern/journaalvorm.js",
+          "server/kern/kosten/soorten.js",
+          "server/kern/muziek-instrumenten.js",
+          "server/kern/muziek-stijlen.js",
+          "server/kern/werkvormen-voorstel.js",
+          "server/kern/werkvormen.js"
+        ],
         "kernelDependenciesOmitted": 0,
         "screens": [],
         "screensOmitted": 0,
-        "signals": []
-      },
-      "classification": "NOT_YET_LOOP_CAPABLE",
-      "classificationReason": "Er bestaan betekenisvolle mutaties of uitkomsten, maar geen bewezen eligibility → change → recall-contract voor deze capability.",
-      "loop": {
-        "occurrences": [
-          "SEMANTIC_MUTATION"
-        ],
-        "observations": [
-          "SOURCE_OWNED_ONLY"
-        ],
-        "expectations": [],
-        "decisions": [],
-        "claimsContests": [],
-        "changes": [
-          "SOURCE_OWNED_CHANGE_REQUIRED"
-        ],
-        "verification": [
-          "NEW_SOURCE_OBSERVATION"
-        ],
-        "recallOpportunities": [
-          "CONTEXTUAL_SOURCE_RESOLUTION"
+        "signals": [
+          "decision",
+          "feedback",
+          "booking",
+          "transaction",
+          "failure",
+          "version",
+          "event",
+          "ai"
         ]
+      },
+      "classification": "PROHIBITED_FROM_LEARNING",
+      "classificationReason": "De primaire flow bevat bewust private inhoud; alleen afzonderlijke, inhoudsvrije technische incidenten mogen later apart worden beoordeeld.",
+      "loop": {
+        "occurrences": [],
+        "observations": [],
+        "expectations": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "decisions": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "claimsContests": [
+          "SOURCE_EVENT_CANDIDATE"
+        ],
+        "changes": [],
+        "verification": [],
+        "recallOpportunities": []
       },
       "participation": {
-        "eligibility": "SOURCE_MUST_ISSUE",
-        "purposes": [
-          "DOMAIN_IMPROVEMENT_EXPLICIT"
-        ],
-        "lawfulBasis": "SOURCE_MUST_PROVE",
-        "consent": "NOT_INFERRED_FROM_USE",
-        "allowedMemoryClasses": [
-          "ORGANIZATIONAL"
-        ],
-        "retention": "SOURCE_OWNED_EXPLICIT",
-        "promotion": "SEPARATE_ELIGIBILITY_REQUIRED",
-        "crossDomain": "SEPARATE_SOURCE_ISSUED_ELIGIBILITY",
-        "ai": "SEPARATE_EXPLICIT_SCOPE",
+        "eligibility": "DENY",
+        "purposes": [],
+        "lawfulBasis": "NONE",
+        "consent": "EXPLICIT_WHERE_PERSONAL",
+        "allowedMemoryClasses": [],
+        "retention": "NO_ARTIFACT",
+        "promotion": "FORBIDDEN",
+        "crossDomain": "DENY",
+        "ai": "DENY",
         "minimization": "ALLOWLIST_FIELDS_ONLY",
-        "sensitivity": "ordinary"
+        "sensitivity": "private-content"
       },
       "crossDomainHandoffs": [],
-      "missing": [
-        "source-issued-learning-eligibility",
-        "semantic-observation-or-outcome",
-        "source-change-receipt",
-        "recall-policy",
-        "vertical-slice-proof"
-      ],
+      "missing": [],
       "execution": {
-        "readiness": "NEEDS_TECHNICAL_PREREQUISITE",
-        "batchId": "B09_REGULATED_PRIVATE",
-        "action": "BUILD_SOURCE_PREREQUISITE_BEFORE_ADAPTER",
-        "reason": "Learning value is mogelijk, maar een stabiel source-object, versioned change target, durable event of recoverybewijs ontbreekt.",
-        "blockers": [
-          "source-object",
-          "versioned-change-target",
-          "durable-event",
-          "recovery-proof"
-        ]
+        "readiness": "PROHIBITED",
+        "batchId": "B00_FINAL_GUARDS",
+        "action": "ENFORCE_DENY",
+        "reason": "De primaire inhoud mag bewust geen learning artifact worden.",
+        "blockers": []
       }
     },
     {
@@ -16641,13 +16653,15 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1035,
+        "routeCount": 1043,
         "mutationRoutes": 1042,
         "declaredMutationSemantics": 341,
-        "sourceFileCount": 208,
-        "kernelDependencyCount": 3115,
+        "sourceFileCount": 209,
+        "kernelDependencyCount": 180,
         "screenCount": 40,
         "sourceFiles": [
+          "server/opzet/aanwezigheidsroutes.js",
+          "server/opzet/zegelroutes.js",
           "server/routes/agenda.js",
           "server/routes/alpine.js",
           "server/routes/bankhart.js",
@@ -16661,38 +16675,36 @@
           "server/routes/ghost.js",
           "server/routes/home.js",
           "server/routes/journalistiek.js",
-          "server/routes/kantoorpakket-formaten.js",
-          "server/routes/kantoorpakket-samen.js",
-          "server/routes/kantoorpakket.js"
+          "server/routes/kantoorpakket-formaten.js"
         ],
-        "sourceFilesOmitted": 192,
+        "sourceFilesOmitted": 193,
         "kernelDependencies": [
-          "server/bedrijf/aansluiting.js",
-          "server/bedrijf/bedrijfsprofiel.js",
-          "server/bedrijf/beeld-consolidatie.js",
-          "server/bedrijf/beeld.js",
-          "server/bedrijf/besluit-loop.js",
-          "server/bedrijf/besluit.js",
-          "server/bedrijf/besluitlijst.js",
-          "server/bedrijf/bouw.js",
-          "server/bedrijf/context-beschrijving.js",
-          "server/bedrijf/contract-persoon.js",
-          "server/bedrijf/contract-tekenen.js",
-          "server/bedrijf/contract.js",
-          "server/bedrijf/contractbeeld.js",
-          "server/bedrijf/contractklok.js",
-          "server/bedrijf/deuren.js",
-          "server/bedrijf/entiteitbetaling.js",
-          "server/bedrijf/experience-commit.js",
-          "server/bedrijf/experience.js",
-          "server/bedrijf/gebeurtenis-lezen.js",
-          "server/bedrijf/gebeurtenis-veld.js",
-          "server/bedrijf/gebeurtenis.js",
-          "server/bedrijf/geheugen.js",
-          "server/bedrijf/geheugenlezen.js",
-          "server/bedrijf/gevolg.js"
+          "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
+          "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
+          "server/kern/aanmeldingen/abonnementsaanbod-vorm.js",
+          "server/kern/aanmeldingen/abonnementsaanbod.js",
+          "server/kern/aanmeldingen/abonnementsdiensten.js",
+          "server/kern/aanmeldingen/abonnementsherstel.js",
+          "server/kern/aanmeldingen/abonnementsmeldingen.js",
+          "server/kern/aanmeldingen/abonnementstoelating.js",
+          "server/kern/activiteitendicht.js",
+          "server/kern/afgeleid.js",
+          "server/kern/agenda-idempotentie.js",
+          "server/kern/agenda-opslag.js",
+          "server/kern/agenda-taal.js",
+          "server/kern/agenda.js",
+          "server/kern/agentteken.js",
+          "server/kern/ai/contextpakket.js",
+          "server/kern/bearercode-keten.js",
+          "server/kern/bearercode-sleutelring.js",
+          "server/kern/bearercode-v2.js",
+          "server/kern/bearercode-zegel.js",
+          "server/kern/bearercode.js",
+          "server/kern/bedrijfscontrole-catalogus.js",
+          "server/kern/bedrijfscontrole.js",
+          "server/kern/betrouwbaarheid.js"
         ],
-        "kernelDependenciesOmitted": 3091,
+        "kernelDependenciesOmitted": 156,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -17937,7 +17949,7 @@
         "routeCount": 370,
         "mutationRoutes": 342,
         "declaredMutationSemantics": 142,
-        "sourceFileCount": 84,
+        "sourceFileCount": 85,
         "kernelDependencyCount": 121,
         "screenCount": 26,
         "sourceFiles": [
@@ -17958,7 +17970,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 68,
+        "sourceFilesOmitted": 69,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18083,7 +18095,7 @@
         "routeCount": 217,
         "mutationRoutes": 216,
         "declaredMutationSemantics": 92,
-        "sourceFileCount": 57,
+        "sourceFileCount": 58,
         "kernelDependencyCount": 103,
         "screenCount": 0,
         "sourceFiles": [
@@ -18104,7 +18116,7 @@
           "server/school/excursie.js",
           "server/school/financien-beheer.js"
         ],
-        "sourceFilesOmitted": 41,
+        "sourceFilesOmitted": 42,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/bearercode-keten.js",
@@ -24223,17 +24235,20 @@
         "/api/appstore"
       ],
       "behaviourEvidence": {
-        "routeCount": 53,
+        "routeCount": 86,
         "mutationRoutes": 86,
         "declaredMutationSemantics": 53,
-        "sourceFileCount": 5,
+        "sourceFileCount": 8,
         "kernelDependencyCount": 29,
         "screenCount": 5,
         "sourceFiles": [
           "server/routes/appstore/kantoor.js",
           "server/routes/appstore/kopen.js",
           "server/routes/appstore/lid.js",
+          "server/routes/appstore/makers.js",
+          "server/routes/appstore/nazorg.js",
           "server/routes/appstore/persoon.js",
+          "server/routes/appstore/samen.js",
           "server/routes/appstore/uitgever.js"
         ],
         "sourceFilesOmitted": 0,
@@ -24369,13 +24384,14 @@
         "/api/appstore/uitgever"
       ],
       "behaviourEvidence": {
-        "routeCount": 10,
+        "routeCount": 20,
         "mutationRoutes": 20,
         "declaredMutationSemantics": 10,
-        "sourceFileCount": 1,
+        "sourceFileCount": 2,
         "kernelDependencyCount": 22,
         "screenCount": 0,
         "sourceFiles": [
+          "server/routes/appstore/makers.js",
           "server/routes/appstore/uitgever.js"
         ],
         "sourceFilesOmitted": 0,
@@ -27838,48 +27854,29 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 3081,
+        "kernelDependencyCount": 6,
         "screenCount": 1,
         "sourceFiles": [
+          "server/opzet/zegelroutes.js",
           "server/routes/code.js",
-          "server/routes/drm.js",
-          "server/server.js"
+          "server/routes/drm.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
-          "server/bedrijf/aansluiting.js",
-          "server/bedrijf/bedrijfsprofiel.js",
-          "server/bedrijf/beeld-consolidatie.js",
-          "server/bedrijf/beeld.js",
-          "server/bedrijf/besluit-loop.js",
-          "server/bedrijf/besluit.js",
-          "server/bedrijf/besluitlijst.js",
-          "server/bedrijf/bouw.js",
-          "server/bedrijf/context-beschrijving.js",
-          "server/bedrijf/contract-persoon.js",
-          "server/bedrijf/contract-tekenen.js",
-          "server/bedrijf/contract.js",
-          "server/bedrijf/contractbeeld.js",
-          "server/bedrijf/contractklok.js",
-          "server/bedrijf/deuren.js",
-          "server/bedrijf/entiteitbetaling.js",
-          "server/bedrijf/experience-commit.js",
-          "server/bedrijf/experience.js",
-          "server/bedrijf/gebeurtenis-lezen.js",
-          "server/bedrijf/gebeurtenis-veld.js",
-          "server/bedrijf/gebeurtenis.js",
-          "server/bedrijf/geheugen.js",
-          "server/bedrijf/geheugenlezen.js",
-          "server/bedrijf/gevolg.js"
+          "server/kern/betrouwbaarheid.js",
+          "server/kern/link/wie.js",
+          "server/kern/tijdzone-format.js",
+          "server/kern/tijdzone-instant.js",
+          "server/kern/tijdzone.js",
+          "server/kern/zegelfeiten.js"
         ],
-        "kernelDependenciesOmitted": 3057,
+        "kernelDependenciesOmitted": 0,
         "screens": [
           "public/apps/geld.html"
         ],
         "screensOmitted": 0,
         "signals": [
           "decision",
-          "feedback",
           "booking",
           "transaction",
           "failure",
@@ -27903,9 +27900,7 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [
-          "SOURCE_EVENT_CANDIDATE"
-        ],
+        "claimsContests": [],
         "changes": [
           "SOURCE_OWNED_CHANGE_REQUIRED"
         ],
@@ -28519,42 +28514,33 @@
         "routeCount": 5,
         "mutationRoutes": 4,
         "declaredMutationSemantics": 3,
-        "sourceFileCount": 3,
-        "kernelDependencyCount": 3084,
+        "sourceFileCount": 4,
+        "kernelDependencyCount": 14,
         "screenCount": 1,
         "sourceFiles": [
+          "server/opzet/meldingsroutes.js",
+          "server/opzet/pushregistratie.js",
           "server/routes/member/winkel.js",
-          "server/routes/social.js",
-          "server/server.js"
+          "server/routes/social.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
-          "server/bedrijf/aansluiting.js",
-          "server/bedrijf/bedrijfsprofiel.js",
-          "server/bedrijf/beeld-consolidatie.js",
-          "server/bedrijf/beeld.js",
-          "server/bedrijf/besluit-loop.js",
-          "server/bedrijf/besluit.js",
-          "server/bedrijf/besluitlijst.js",
-          "server/bedrijf/bouw.js",
-          "server/bedrijf/context-beschrijving.js",
-          "server/bedrijf/contract-persoon.js",
-          "server/bedrijf/contract-tekenen.js",
-          "server/bedrijf/contract.js",
-          "server/bedrijf/contractbeeld.js",
-          "server/bedrijf/contractklok.js",
-          "server/bedrijf/deuren.js",
-          "server/bedrijf/entiteitbetaling.js",
-          "server/bedrijf/experience-commit.js",
-          "server/bedrijf/experience.js",
-          "server/bedrijf/gebeurtenis-lezen.js",
-          "server/bedrijf/gebeurtenis-veld.js",
-          "server/bedrijf/gebeurtenis.js",
-          "server/bedrijf/geheugen.js",
-          "server/bedrijf/geheugenlezen.js",
-          "server/bedrijf/gevolg.js"
+          "server/kern/agentteken.js",
+          "server/kern/eigencollectie.js",
+          "server/kern/elkesessie.js",
+          "server/kern/mall/levende-etalage.js",
+          "server/kern/rtc/ijs.js",
+          "server/kern/rtc/relayproef.js",
+          "server/kern/rtc/relaystand.js",
+          "server/kern/rtc/stunbericht.js",
+          "server/kern/rtc/turnclient.js",
+          "server/kern/sociaal/dmpost.js",
+          "server/kern/sociaal/pin-clusterrem.js",
+          "server/kern/sociaal/pin-formaat.js",
+          "server/kern/taalkeuring.js",
+          "server/kern/veilig.js"
         ],
-        "kernelDependenciesOmitted": 3060,
+        "kernelDependenciesOmitted": 0,
         "screens": [
           "public/apps/app.html"
         ],
@@ -28891,52 +28877,23 @@
         "routeCount": 5,
         "mutationRoutes": 5,
         "declaredMutationSemantics": 5,
-        "sourceFileCount": 2,
-        "kernelDependencyCount": 3081,
+        "sourceFileCount": 3,
+        "kernelDependencyCount": 0,
         "screenCount": 1,
         "sourceFiles": [
-          "server/routes/vertaal.js",
-          "server/server.js"
+          "server/opzet/taalroutes.js",
+          "server/opzet/ui-vertaalroutes.js",
+          "server/routes/vertaal.js"
         ],
         "sourceFilesOmitted": 0,
-        "kernelDependencies": [
-          "server/bedrijf/aansluiting.js",
-          "server/bedrijf/bedrijfsprofiel.js",
-          "server/bedrijf/beeld-consolidatie.js",
-          "server/bedrijf/beeld.js",
-          "server/bedrijf/besluit-loop.js",
-          "server/bedrijf/besluit.js",
-          "server/bedrijf/besluitlijst.js",
-          "server/bedrijf/bouw.js",
-          "server/bedrijf/context-beschrijving.js",
-          "server/bedrijf/contract-persoon.js",
-          "server/bedrijf/contract-tekenen.js",
-          "server/bedrijf/contract.js",
-          "server/bedrijf/contractbeeld.js",
-          "server/bedrijf/contractklok.js",
-          "server/bedrijf/deuren.js",
-          "server/bedrijf/entiteitbetaling.js",
-          "server/bedrijf/experience-commit.js",
-          "server/bedrijf/experience.js",
-          "server/bedrijf/gebeurtenis-lezen.js",
-          "server/bedrijf/gebeurtenis-veld.js",
-          "server/bedrijf/gebeurtenis.js",
-          "server/bedrijf/geheugen.js",
-          "server/bedrijf/geheugenlezen.js",
-          "server/bedrijf/gevolg.js"
-        ],
-        "kernelDependenciesOmitted": 3057,
+        "kernelDependencies": [],
+        "kernelDependenciesOmitted": 0,
         "screens": [
           "public/apps/vertaler.html"
         ],
         "screensOmitted": 0,
         "signals": [
-          "decision",
-          "feedback",
-          "booking",
-          "transaction",
           "failure",
-          "version",
           "event",
           "ai"
         ]
@@ -28946,15 +28903,9 @@
       "loop": {
         "occurrences": [],
         "observations": [],
-        "expectations": [
-          "SOURCE_EVENT_CANDIDATE"
-        ],
-        "decisions": [
-          "SOURCE_EVENT_CANDIDATE"
-        ],
-        "claimsContests": [
-          "SOURCE_EVENT_CANDIDATE"
-        ],
+        "expectations": [],
+        "decisions": [],
+        "claimsContests": [],
         "changes": [],
         "verification": [],
         "recallOpportunities": []

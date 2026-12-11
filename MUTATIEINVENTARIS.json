@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-11T22:28:16.646Z",
-  "commit": "13dbc1caa",
+  "op": "2026-12-11T22:39:27.973Z",
+  "commit": "9615a518c",
   "boomVuil": false,
   "boomAnders": 14,
   "instrument": "scripts/mutatieinventaris.js",
@@ -3951,6 +3951,7 @@
     "server/lib/mutatiecontracten-schaduwtelling.js",
     "server/lib/mutatiecontracten-service-bel.js",
     "server/lib/mutatiecontracten-service-kantoor.js",
+    "server/lib/mutatiecontracten-service-register.js",
     "server/lib/mutatiecontracten-service-zaak.js",
     "server/lib/mutatiecontracten-service.js",
     "server/lib/mutatiecontracten-sessiestroom.js",

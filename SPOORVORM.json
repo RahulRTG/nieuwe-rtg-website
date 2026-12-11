@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T22:27:18.870Z",
-    "commit": "13dbc1caa",
+    "op": "2026-12-11T22:38:56.764Z",
+    "commit": "9615a518c",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 5,
     "instrument": "scripts/spoorvorm.js",
     "node": "v26.15.0",
     "invoer": {

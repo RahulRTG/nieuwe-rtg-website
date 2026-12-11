@@ -62,6 +62,7 @@
         "member-dm",
         "gedachten",
         "noodkaart",
+        "creator-prive",
         "loop-fabric",
         "dom-notities",
         "dom-asset",
@@ -79,16 +80,16 @@
         "NEEDS_TECHNICAL_PREREQUISITE": 0,
         "NEEDS_HUMAN_DECISION": 0,
         "BLOCKED_BY_SCALE_ARCHITECTURE": 0,
-        "PROHIBITED": 5,
+        "PROHIBITED": 6,
         "NO_LEARNING_VALUE": 8
       },
       "decisionDossiers": [],
       "technicalPrerequisites": [],
       "blastRadius": {
-        "sourceOwners": 14,
-        "kernelModules": 3105,
-        "mutationContracts": 63,
-        "routes": 66,
+        "sourceOwners": 15,
+        "kernelModules": 209,
+        "mutationContracts": 69,
+        "routes": 72,
         "screens": 24,
         "dataSchema": "geen runtimewijziging",
         "newSharedPrimitive": "geen",
@@ -477,7 +478,7 @@
         "sourceOwners": 32,
         "kernelModules": 86,
         "mutationContracts": 564,
-        "routes": 535,
+        "routes": 568,
         "screens": 45,
         "dataSchema": "geen centrale uitbreiding toegestaan",
         "newSharedPrimitive": "partitionerings- en querycontract vereist vóór brede aansluiting",
@@ -678,8 +679,7 @@
         "health-care",
         "identity-organizations",
         "pay",
-        "personal-life",
-        "platform"
+        "personal-life"
       ],
       "capabilities": [
         "member",
@@ -707,7 +707,6 @@
         "tijdlijn",
         "voeding",
         "vertegenwoordiging",
-        "creator-prive",
         "rust",
         "supplier",
         "betalen",
@@ -772,7 +771,7 @@
       ],
       "readiness": {
         "READY_TO_IMPLEMENT": 0,
-        "NEEDS_TECHNICAL_PREREQUISITE": 14,
+        "NEEDS_TECHNICAL_PREREQUISITE": 13,
         "NEEDS_HUMAN_DECISION": 73,
         "BLOCKED_BY_SCALE_ARCHITECTURE": 0,
         "PROHIBITED": 0,
@@ -795,10 +794,10 @@
         "P08_PERSONAL_STRUCTURAL_RELEASE"
       ],
       "blastRadius": {
-        "sourceOwners": 87,
-        "kernelModules": 3135,
-        "mutationContracts": 2102,
-        "routes": 2110,
+        "sourceOwners": 86,
+        "kernelModules": 342,
+        "mutationContracts": 2096,
+        "routes": 2118,
         "screens": 104,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
         "newSharedPrimitive": "geen",
@@ -815,7 +814,6 @@
         ]
       },
       "blockers": [
-        "durable-event",
         "human-decision",
         "lawful-basis",
         "memory-class",
@@ -824,9 +822,7 @@
         "retention",
         "retention-proof",
         "source-contract",
-        "source-flow",
-        "source-object",
-        "versioned-change-target"
+        "source-flow"
       ]
     }
   ]

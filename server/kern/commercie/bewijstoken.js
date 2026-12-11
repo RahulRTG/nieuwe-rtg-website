@@ -178,26 +178,7 @@ function maakBewijstoken({ sleutel, nu, gezien }) {
 /* Een eenvoudige nonce-opslag in het geheugen, met opruiming op de vervaltijd.
    Voor een installatie met meerdere instances hoort hier een gedeelde plek te
    staan -- daarom komt hij van de aanroeper en niet uit deze module. */
-function geheugenGezien(nu) {
-  const tijd = nu || klok.nu;
-  const kaart = new Map();
-  return {
-    zag(nonce) {
-      const t = kaart.get(nonce);
-      if (t == null) return false;
-      if (t <= tijd()) { kaart.delete(nonce); return false; }
-      return true;
-    },
-    onthoud(nonce, vervalt) {
-      kaart.set(nonce, vervalt);
-      /* Opruimen bij het schrijven en niet met een timer: een Map die alleen
-         groeit is een lek, en een timer in een kernmodule is een tweede
-         levenscyclus die niemand aanzet of uitzet. */
-      if (kaart.size > 5000) for (const [n, t] of kaart) if (t <= tijd()) kaart.delete(n);
-    },
-    aantal: () => kaart.size
-  };
-}
+const { geheugenGezien } = require('./bewijstoken/geheugen');
 
 module.exports = { maakBewijstoken, geheugenGezien, afgeleideSleutel,
   MAX_GELDIG_SECONDEN, STANDAARD_GELDIG_SECONDEN, LABEL };

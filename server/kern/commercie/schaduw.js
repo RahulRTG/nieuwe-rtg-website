@@ -41,11 +41,7 @@ const klok = require('../../lib/klok');
 
 const MODUS = { UIT: 'UIT', SCHADUW: 'SCHADUW', AFDWINGEN: 'AFDWINGEN' };
 
-/* Hoeveel bewijs er nodig is voordat een regel mag bijten. Beide moeten gehaald
-   zijn: duizend waarnemingen op een dag zegt niets over de maandafsluiting, en
-   een week met drie verzoeken zegt niets over drukte. */
-const RIJP = { minWaarnemingen: 200, minDagen: 7 };
-const DAG = 86400000;
+const { RIJP, DAG, beoordeelRijpheid } = require('./schaduw/rijpheid');
 
 /* Hoeveel voorbeelden we bewaren van wat de regel zou hebben tegengehouden. Een
    getal zonder voorbeelden is niet te beoordelen ("120 keer" -- van wie? waarop?);
@@ -97,21 +93,7 @@ function maakSchaduw({ db, save, nu }) {
   /* Is deze regel rijp om af te dwingen? Geeft altijd een reden mee: "nog niet"
      zonder te zeggen hoeveel er nog ontbreekt, is een deur zonder klink. */
   function rijp(id) {
-    const r = rij(id);
-    if (r.vrijstelling) return { ok: true, reden: 'vrijgesteld: ' + r.vrijstelling.reden, vrijgesteld: true };
-    const dagen = Math.floor((tijd() - r.sinds) / DAG);
-    const tekort = [];
-    if (r.waarnemingen < RIJP.minWaarnemingen)
-      tekort.push(r.waarnemingen + ' van ' + RIJP.minWaarnemingen + ' waarnemingen');
-    if (dagen < RIJP.minDagen) tekort.push(dagen + ' van ' + RIJP.minDagen + ' dagen');
-    if (tekort.length) return { ok: false, reden: 'nog niet genoeg meegelopen: ' + tekort.join(', '), dagen };
-    return { ok: true, reden: r.waarnemingen + ' waarnemingen over ' + dagen + ' dagen', dagen,
-      /* GEEN BLOKKADE, MAAR WEL DE WAARSCHUWING. Een regel die nooit iemand zou
-         hebben tegengehouden is niet bewezen veilig -- er is alleen geen bewijs
-         dat hij iets doet. De mens die hem aanzet hoort dat te lezen. */
-      let: r.zouTegenhouden === 0
-        ? 'deze regel zou in de hele schaduwperiode niemand hebben tegengehouden; er is geen bewijs dat hij werkt'
-        : null };
+    return beoordeelRijpheid(rij(id), tijd);
   }
 
   /* DE MODUS ZETTEN. Naar AFDWINGEN kan alleen als de regel rijp is; alle andere

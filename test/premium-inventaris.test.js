@@ -44,6 +44,15 @@ test('gegenereerde inventaris bevat elke niet-genegeerde HTML-bron precies eenma
   assert.deepEqual(r.broninventaris.overigeHtml.map(x => x.bron).sort(),
     html.filter(f => !bronnen.documenten.some(x => x.bron === f)));
   assert.ok(r.broninventaris.overigeHtml.every(x => x.reden));
+  for (const bestand of html.filter(f => f.startsWith('storeapps/'))) {
+    const pagina = r.paginas.find(x => x.bestand === bestand);
+    const bron = r.broninventaris.overigeHtml.find(x => x.bron === bestand);
+    assert.equal(bron.soort, 'isolated-app-package', 'een eigen appbundel is productscope, geen fixture');
+    assert.equal(pagina.groep, 'Geïsoleerde apppakketten');
+    assert.match(pagina.behandeling, /sandbox/);
+    assert.doesNotMatch(pagina.behandeling, /Migreren naar bestaande DS-compositie/);
+    assert.equal(pagina.url, null, 'een pakket krijgt geen verzonnen RTG-webroute');
+  }
   assert.ok(r.router.routes.some(x => x.pad === '/'));
   assert.equal(r.router.aantal, r.router.routes.length);
   assert.equal(r.telling.dsGemigreerd, r.paginas.filter(x => x.volledigDs).length);

@@ -39,6 +39,20 @@ function lokaal(ref, vanaf) {
 function tabel(koppen, rijen) {
   return '| ' + koppen.join(' | ') + ' |\n|' + koppen.map(() => '---').join('|') + '|\n' + rijen.map(r => '| ' + r.map(cel).join(' | ') + ' |').join('\n') + '\n';
 }
+function overigeBron(bron) {
+  if (bron.startsWith('storeapps/')) return { bron, soort: 'isolated-app-package',
+    groep: 'Geïsoleerde apppakketten', reden: 'Eigen productbundel buiten de RTG-webroot; de cel en pakketversie vallen onder APPSTORE.md.',
+    behandeling: 'Pakket en sandbox behouden; eigen versie, machtigingen en taakacceptatie via de App Store toetsen' };
+  if (bron.startsWith('ontwerp/') || bron.startsWith('.ontwerp/')) return { bron, soort: 'design-source',
+    groep: 'Ontwerpbronnen', reden: 'Ontwerp of ontwerponderdeel; geen gedeployd productscherm.',
+    behandeling: 'Als ontwerpreferentie behouden; productacceptatie op de werkelijke gebruikersinterface uitvoeren' };
+  if (bron.startsWith('artifacts/praktijk/')) return { bron, soort: 'historical-failure-capture',
+    groep: 'Historische foutopnamen', reden: 'Opgeslagen foutbeeld uit een eerdere praktijkproef; geen actuele productbron.',
+    behandeling: 'Als historische waarneming behouden; niet als actuele interface of geslaagde proef tellen' };
+  return { bron, soort: 'unclassified', groep: 'Nog te classificeren HTML-bronnen',
+    reden: 'Buiten de publieke broninventaris; functie en eigenaar nog niet inhoudelijk vastgesteld.',
+    behandeling: 'Eerst bronfunctie en producteigenaar vaststellen; geen migratie- of uitsluitbesluit afleiden' };
+}
 function inventariseer() {
   const bestanden = uniek(git(['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter(Boolean))
     .filter(f => !f.startsWith(basis) && fs.existsSync(path.join(root, f)) && fs.statSync(path.join(root, f)).isFile());
@@ -62,13 +76,13 @@ function inventariseer() {
   const schermbronnen = selectie('html-bronnen', root);
   const schermPerBestand = new Map(schermbronnen.documenten.map(x => [x.bron, x]));
   const html = uniek([...bestanden.filter(f => /\.html$/i.test(f)), ...schermPerBestand.keys()]);
-  const overigeHtml = html.filter(f => !schermPerBestand.has(f)).map(bron => ({ bron,
-    reden: 'HTML-hulpmiddel of fixture buiten de canonieke publieke schermbronnen' }));
+  const overigeHtml = html.filter(f => !schermPerBestand.has(f)).map(overigeBron);
   const buitenManifest = schermbronnen.documenten.filter(x => !bestanden.includes(x.bron));
   if (buitenManifest.length) throw new Error('Schermbronnen ontbreken in het Git-bronmanifest: ' + buitenManifest.map(x => x.bron).join(', '));
   const paginas = html.map(bestand => {
     const s = lees(bestand), schoon = verwijderHtmlCommentaar(s);
     const schermbron = schermPerBestand.get(bestand);
+    const overig = schermbron ? null : overigeBron(bestand);
     const url = schermbron ? schermbron.route : null;
     const sleutel = bestand.replace(/^public\//, '');
     const scripts = uniek(matches(schoon, /<script\b[^>]*\bsrc=["']([^"']+)["']/gi));
@@ -87,7 +101,7 @@ function inventariseer() {
     return {
       bestand, url, schermId: schermbron ? schermbron.id : null,
       titel: (schoon.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.trim() || null,
-      groep: bestand.startsWith('public/apps/foundation/') ? 'Foundation' : bestand.startsWith('public/apps/') ? 'Apps en beheer' : bestand.startsWith('public/site/') || bestand === 'index.html' ? 'Publieke site' : bestand.startsWith('public/') ? 'Overig publiek / apppakket' : 'Buiten webroot / hulpmiddel',
+      groep: overig ? overig.groep : bestand.startsWith('public/apps/foundation/') ? 'Foundation' : bestand.startsWith('public/apps/') ? 'Apps en beheer' : bestand.startsWith('public/site/') || bestand === 'index.html' || bestand === 'explore/index.html' ? 'Publieke site' : 'Overig publiek',
       eigenaar: o, oordelen: oordeel, wereld: attr(schoon.match(/<(?:html|body)\b[^>]*data-rtg-world[^>]*>/i)?.[0] || '', 'data-rtg-world'),
       schermtypen: uniek(matches(schoon, /data-ds-schermtype=["']([^"']+)["']/g)),
       catalogus: catalogus.filter(x => kaal(x.url) === url),
@@ -97,7 +111,7 @@ function inventariseer() {
       edge: { signalen, actieMarkeringen: (bron.match(/data-ds-actie|data-rtg-edge-bar/g) || []).length, grens: 'Alleen bronvermeldingen in HTML en direct geladen scripts; geen bereikbaarheid- of autorisatiebewijs. Gedeelde injecties staan in de DS-laadgraaf.' },
       apiVermeldingenOpgeslagen: schermroutes.perScherm.filter(x => [bestand, ...eigenScripts].includes(x.bestand)),
       bewijs: { dsBrowsercontract: contract.bewijs[bestand] || contract.bewijs[sleutel] || null, appwerkt: bewijs, experience: exp, actueelDoorlopen: false },
-      behandeling: o?.rol === 'alias' ? 'Alias behouden; bestemming/context toetsen' : oordeel.some(x => x.stand === 'open') ? 'Open consolidatieoordeel eerst behandelen' : !o && bestand.startsWith('public/apps/') ? 'Eigenaarschap eerst vaststellen' : volledigDs ? 'DS verfijnen; functionele en visuele acceptatie uitvoeren' : 'Migreren naar bestaande DS-compositie; taak en rechten behouden',
+      behandeling: overig ? overig.behandeling : o?.rol === 'alias' ? 'Alias behouden; bestemming/context toetsen' : oordeel.some(x => x.stand === 'open') ? 'Open consolidatieoordeel eerst behandelen' : !o && bestand.startsWith('public/apps/') ? 'Eigenaarschap eerst vaststellen' : volledigDs ? 'DS verfijnen; functionele en visuele acceptatie uitvoeren' : 'Migreren naar bestaande DS-compositie; taak en rechten behouden',
     };
   });
   process.stderr.write('Geïsoleerde router meten…\n');
@@ -128,7 +142,7 @@ function rapport(r) {
   s += `Gemeten: ${r.gemetenOp}. Branch: \`${r.branch}\`. Commit: \`${r.commit}\`, inclusief lokale wijzigingen.\n\n`;
   s += 'Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.\n\n';
   s += '## Dekking en harde grenzen\n\n' + r.grens.map(x => '- ' + x).join('\n') + '\n\n';
-  s += `Publieke fysieke schermbronnen: ${r.broninventaris.geselecteerd}, uit \`scripts/lib/schermbronnen.js\`. Daarnaast ${r.broninventaris.overigeHtml.length} HTML-hulpmiddelen/fixtures buiten dat bereik; ieder heeft een expliciete reden in de JSON-bijlage. Explore behoudt zijn canonieke route \`/explore/\`.\n\n`;
+  s += `Publieke fysieke schermbronnen: ${r.broninventaris.geselecteerd}, uit \`scripts/lib/schermbronnen.js\`. Daarnaast ${r.broninventaris.overigeHtml.length} HTML-bronnen buiten dat bereik, afzonderlijk ingedeeld als apppakket, ontwerpbron, historische foutopname of nog te onderzoeken bron. Apppakketten blijven productscope onder hun eigen sandbox en toelatingspoort. Iedere bron heeft een expliciete reden in de JSON-bijlage. Explore behoudt zijn canonieke route \`/explore/\`.\n\n`;
   s += tabel(['Doorsnede', 'Aantal'], Object.entries(r.telling));
   s += '\n## Codebasis\n\n' + tabel(['Map', 'Bestanden', 'Bytes'], Object.entries(r.perGroep).map(([k,v]) => [k,v.bestanden,v.bytes]));
   s += '\n## Wat de migratie moet oplossen\n\n';

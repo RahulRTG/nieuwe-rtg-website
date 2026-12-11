@@ -1,5 +1,25 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Scherminventaris bewaart apppakketten als product — 11 december 2026
+
+De 364 HTML-bronnen zijn verklaard: 330 publieke bronnen, 28 ontwerpbestanden,
+twee historische foutopnamen en vier geïsoleerde apppakketten. De 330 publieke
+bronnen omvatten 316 appdocumenten (296 interfaces en twintig redirects),
+twee rootpagina's, elf overige publieke pagina's en één DS-voorbeeld.
+
+De premium-inventaris noemde alle 34 overige bronnen hulpmiddelen of fixtures
+en gaf ook de apppakketten het advies om naar de gewone DS-compositie te
+migreren. De tegenproef viel daarop. De afgeleide inventaris onderscheidt nu
+de bronsoorten en behoudt voor apppakketten de eigen sandbox, versie,
+machtigingen en toelatingspoort uit APPSTORE.md. Onbekende bronnen blijven
+expliciet ongeclassificeerd; zij krijgen geen automatische migratieopdracht.
+
+Alle 26 inventaris-, bronlezer-, eerste-app- en celproeven slagen zonder skips.
+De vier bestaande consumenten houden dezelfde publieke bronlezer. Dit sluit
+de fysieke aantallen, niet de dynamische toestanden, pakketacceptatie of
+volledige taak-, rechten- en visuele kwalificatie. De 114 APPWERKT-onderdelen
+zijn een ander meetbereik en worden niet gelijkgesteld aan 296 interfaces.
+
 ## Netwerkselectie vóór de shortlist — 9 december 2026
 
 De samensteller beperkte ieder onderdeel tot de drie alfabetisch eerste

@@ -1,5 +1,31 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## HDI-omvangtranche inhoudelijk afgelost — 11 december 2026
+
+De zeven omvangdragers uit PR #173 zijn teruggevonden op de oorspronkelijke
+merge-basis. Vijf hadden nog geen eigen grens en zijn nu verdeeld: de
+Foundation-schakelaars, zichtrechten van de levensgraaf, meldcode-opening,
+geldbeleidkoppeling en linkcapabilitykoppeling. Consent-register en RTG iD
+hadden hun inhoudelijke scheidingen al. Alle zeven staan onder 9400 bytes;
+geen commentaar of productfunctie is geschrapt om het getal te halen.
+
+De catalogus behoudt alle velden en volgorde. Van 166 betrokken proeven
+slaagden er meteen 165; één brontoets las nog de oude locatie. Die volgt nu
+de aangesloten linkmodule en eist dat haar aanroep aanwezig is. De gerichte
+herkansing slaagt 26/26. De aanvullende consent- en RTG iD-ronde slaagt 52/52.
+De bestaande bureauproef zakt met een geheugenmutatie die de bescherming
+van besloten knopen verwijdert. De werkboom is daarbij niet gemuteerd.
+
+De officiële keuring meet omvang 333 -> 328, duplicatie 186 en acht te grote
+bestanden. Kernbreedte 1695 en gedeelde namen 260 blijven ongewijzigd.
+De oude tranche 261 -> 268 krijgt uitsluitend de zeven nog onverdeelde
+punten 340 -> 333: twee eerdere commerciële/tokenpunten en vijf App Store-
+punten. Het vaste eindanker is de nieuwe overgang 333 -> 328; die vijf
+nieuwe punten blijven ongebruikt. Eerder toegekende punten tellen niet mee.
+Geen vervaldatum of norm is verruimd. De zeventien overige verlopen
+architectuurafspraken blijven open, net als de integrale releasekwalificatie.
+
+
 ## App Store-domeingrenzen — 11 december 2026
 
 De openbare versieprojectie, persoonsgebonden uitgeversidentiteit, leesbeelden

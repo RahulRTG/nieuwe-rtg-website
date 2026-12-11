@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 186,
-    "keuringOmvang": 333,
+    "keuringOmvang": 328,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 333 -> 328",
+      "reden": "De vijf resterende oorspronkelijke omvangdragers van HDI PR #173 zijn op inhoudelijke grenzen verdeeld: Foundation-schakelaars, zichtcontract van de levensgraaf, meldcode-opening, geldbeleidkoppeling en linkcapabilitykoppeling. Alle zeven oorspronkelijke dragers zijn nu onder 9400 bytes. De bestaande inhoud, volgorde en poorten blijven behouden; de catalogus is volledig vergeleken met de uitgangsstand.",
+      "waarheen": "AFBOUWPROGRAMMA.md, HDI-omvangtranche van 11 december 2026. De vijf nieuwe punten 333 -> 328 blijven onverdeeld. Deze overgang is het vaste eindanker voor de afzonderlijke aflossing 340 -> 333."
+    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",
@@ -2780,7 +2787,16 @@
       "van": 261,
       "vervalt": "2026-11-30",
       "meter": "keuringOmvang 261 -> 268",
-      "reden": "De HDI-tak (PR #173: beschermlaag, knelpuntmotor, ouderingang kinderopvang, bewijsmap) brengt 20 nieuwe schrijfroutes, 7 nieuwe toetsbestanden en 1 nieuw scherm mee. Twee meters die eerst ook slechter stonden zijn WEL hersteld in plaats van hier weggeschreven: routesNietSchakelbaar (9 -> 0, de routes staan nu in de boardroomcatalogus) en schermenZonderVormtaal (186 -> 185, bewijsmap.html draagt de tokenlaag). Wat hieronder staat is wat overblijft, per meter met zijn eigen aflosweg. 7 nieuwe bestanden zitten in de waarschuwingsband onder 10 kB (regel 13 zakt pas erboven). Twee zijn er in deze tak al geknipt op een inhoudelijke naad (consent-lezers.js -> consent-termijn.js, openingen.js -> openingen-kaart.js). Aflossen is hetzelfde doen voor de rest, en niet door commentaar weg te schaven: dat is de meter bedriegen in plaats van hem gehoorzamen."
+      "reden": "De HDI-tak (PR #173: beschermlaag, knelpuntmotor, ouderingang kinderopvang, bewijsmap) brengt 20 nieuwe schrijfroutes, 7 nieuwe toetsbestanden en 1 nieuw scherm mee. Twee meters die eerst ook slechter stonden zijn WEL hersteld in plaats van hier weggeschreven: routesNietSchakelbaar (9 -> 0, de routes staan nu in de boardroomcatalogus) en schermenZonderVormtaal (186 -> 185, bewijsmap.html draagt de tokenlaag). Wat hieronder staat is wat overblijft, per meter met zijn eigen aflosweg. 7 nieuwe bestanden zitten in de waarschuwingsband onder 10 kB (regel 13 zakt pas erboven). Twee zijn er in deze tak al geknipt op een inhoudelijke naad (consent-lezers.js -> consent-termijn.js, openingen.js -> openingen-kaart.js). Aflossen is hetzelfde doen voor de rest, en niet door commentaar weg te schaven: dat is de meter bedriegen in plaats van hem gehoorzamen.",
+      "naar": 268,
+      "aflossingsbewijs": {
+        "datum": "2026-12-11",
+        "van": 340,
+        "naar": 333,
+        "bronVan": "keuringOmvang 343 -> 340",
+        "bronNaar": "keuringOmvang 333 -> 328",
+        "bewijs": "De zeven oorspronkelijke dragers zijn teruggevonden door PR #173 op zijn merge-basis te vergelijken en inhoudelijk nagekeken. Vijf zijn nu op echte grenzen verdeeld: cat-domeinen2 6028 bytes (Foundation-schakelaars apart), levensgraaf/graaf 7117 (zichtrechten los van bronverzameling), rtfos/meldcode 7343 (toelating los van stapovergangen), aanbouw2 7323 (link- en betaalcapabilities samen), kernlaag3b 8190 (geldbeleid en betaalgrens als eigen koppeling). Consent-register 8408 scheidt de gedekte lagen van hun begrenzing; rtgid 7001 scheidt claims, dienst, bevestiging en regie. De oorspronkelijke catalogus blijft veld-voor-veld en in dezelfde volgorde gelijk. De 166 betrokken HDI/Link/Geld-proeven zijn groen na herstel van één brontoets die nog de oude montageplek las; de gerichte herkansing slaagt 26/26. Consent en RTG iD slagen daarnaast 52/52. Een geheugenmutatie die de besloten-knoopgrens verwijdert wordt door de bestaande bureauproef afgewezen. Numeriek worden uitsluitend de zeven nog onverdeelde punten 340 -> 333 toegewezen: twee uit de eerdere commerciële/tokenafbouw en vijf uit de getoetste App Store-scheiding. De vijf nieuwe punten 333 -> 328 worden niet meegerekend en blijven beschikbaar. Geen termijnen, rechten, meetregels of normen verruimd; de overige architectuurschuld blijft open."
+      }
     },
     {
       "datum": "2026-09-02",

@@ -403,7 +403,11 @@ test('elke rol die een HANDELING mag aanvaarden, heeft ook een weg naar binnen',
      zijn eigen definitie -- dus we lezen wie er zijn uit de aanmelding en wat ze
      aanvaarden uit hun bron. Zo groeit deze toets vanzelf mee met een handeling
      die er morgen bijkomt; een vaste lijst hier zou over gisteren gaan. */
-  const opzet = fs.readFileSync(path.join(WORTEL, 'server/opzet/aanbouw2.js'), 'utf8');
+  const montage = fs.readFileSync(path.join(WORTEL, 'server/opzet/aanbouw2.js'), 'utf8');
+  // Volg de domeinkoppeling, maar tel geen ongebruikte module als bedrading.
+  assert.match(montage, /require\('\.\/link-koppeling'\)\(kern,\s*grens\)/,
+    'de linklaag moet daadwerkelijk vanuit de aanbouw worden gemonteerd');
+  const opzet = montage + '\n' + fs.readFileSync(path.join(WORTEL, 'server/opzet/link-koppeling.js'), 'utf8');
   const bronnen = [...opzet.matchAll(/linkHandeling\(require\('([^']+)'\)/g)].map(m => m[1]);
   assert.ok(bronnen.length >= 2, 'er horen meerdere handelingen aangemeld te zijn, anders meet deze toets niets');
   const rollenVan = (rel) => {

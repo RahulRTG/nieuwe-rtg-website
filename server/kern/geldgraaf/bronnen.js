@@ -83,10 +83,10 @@ module.exports = ({ kern }) => {
      projecteren zou drie keer te veel lasten verzinnen -- dan liever
      eenmalig op zijn datum. */
   function mecenaatFeiten(key) {
-    /* kijk-variant: kern.mecenaat() gaat via L() en ZET het lifestyle-dossier
+    /* kijk-variant: kern.rechterhandDossier.mecenaat() gaat via L() en ZET het lifestyle-dossier
        op voor wie alleen keek (zie het waarom in kern/rechterhand/mecenaat.js).
        Een graaf die belooft alleen te lezen, hoort dat ook te doen. */
-    const giften = kern.mecenaatKijk(key);
+    const giften = kern.rechterhandDossier.mecenaatKijk(key);
     const uit = [];
     for (const g of giften) {
       if (g.betaald) continue;

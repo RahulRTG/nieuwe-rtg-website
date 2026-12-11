@@ -33,7 +33,7 @@
 
 module.exports = function hangRoutesOp(kern) {
   const { db, save, crypto, schoon, sseToCustomer, accounts, anthropic,
-    beveilig, logboek, fs, path, DATA_DIR, rtf, gidsHaal, keyVanCodenaam, leeftijdVan, leeftijdInstr } = kern;
+    beveilig, fs, path, DATA_DIR, rtf, gidsHaal, keyVanCodenaam, leeftijdVan, leeftijdInstr } = kern;
 
   /* DE DOMEINGRENS. Elke router krijgt vanaf hier geen kern meer maar een
      DOORKIJK op de kern die alleen doorlaat wat dat domein in GRENZEN.json heeft

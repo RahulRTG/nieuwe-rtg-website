@@ -32,7 +32,10 @@ module.exports = ({ db, save, crypto, liveCodename, anthropic, DATA_DIR }) => {
       const c = crypto.createCipheriv('aes-256-gcm', SLEUTEL, iv);
       const ct = Buffer.concat([c.update(String(text), 'utf8'), c.final()]);
       return 'enc:' + Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
-    } catch (e) { return text; }
+    } catch (e) {
+      // Een opslagfout mag de beloofde versleuteling nooit in klaartekst veranderen.
+      throw new Error('Het dossier kon niet worden versleuteld; er is niets opgeslagen.');
+    }
   }
   function dec(blob) {
     if (typeof blob !== 'string' || !blob.startsWith('enc:')) return blob;

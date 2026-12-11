@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T23:32:12.413Z",
-    "commit": "e798a1960",
+    "op": "2026-12-11T23:43:45.523Z",
+    "commit": "789917509",
     "boomVuil": false,
-    "boomAnders": 27,
+    "boomAnders": 19,
     "instrument": "scripts/gemeenschapsproef.js",
     "node": "v26.15.0",
     "invoer": {
@@ -85,7 +85,7 @@
       "status": 200,
       "ziet": "meldingen +1, stand: concept",
       "fout": null,
-      "ms": 4
+      "ms": 3
     },
     {
       "nr": 6,
@@ -133,7 +133,7 @@
       "status": 200,
       "ziet": "2 inbreng zichtbaar",
       "fout": null,
-      "ms": 2
+      "ms": 3
     },
     {
       "nr": 10,
@@ -145,7 +145,7 @@
       "status": 200,
       "ziet": "2 regels, elke inbreng gedekt: true",
       "fout": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "nr": 11,
@@ -157,7 +157,7 @@
       "status": 200,
       "ziet": "stand stemmen, eigen stem voor, tussenstand null",
       "fout": null,
-      "ms": 10
+      "ms": 9
     },
     {
       "nr": 12,
@@ -169,7 +169,7 @@
       "status": 200,
       "ziet": "eindstand aangenomen, 4 voor / 1 tegen / 1 onthouding",
       "fout": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "nr": 13,
@@ -182,7 +182,7 @@
       "status": 200,
       "ziet": "uitnodigingen per lid: 1,1,1,1,1, in de agenda: true",
       "fout": null,
-      "ms": 5
+      "ms": 4
     },
     {
       "nr": 14,
@@ -194,7 +194,7 @@
       "status": 200,
       "ziet": "berichten per deelnemer: 1,1,1,1,1,1, niet-deelnemer: 0, trede: gezien",
       "fout": null,
-      "ms": 5
+      "ms": 6
     },
     {
       "nr": 15,
@@ -296,11 +296,11 @@
     "tweede": "een besloten genootschap met een eigen beheerder en een lid (geen drager)"
   },
   "ids": {
-    "genootschap": 1797031935975,
-    "tweede": 1797031935988,
-    "verbond": "vb9cf1910148a687b0",
-    "beraad": 1797031935999,
-    "bijeenkomst": 1797031936020
+    "genootschap": 1797032629127,
+    "tweede": 1797032629139,
+    "verbond": "vbd5dd524b6563398a",
+    "beraad": 1797032629150,
+    "bijeenkomst": 1797032629169
   },
   "telling": {
     "schakels": 15,

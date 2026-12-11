@@ -3,7 +3,7 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-11",
-  "commit": "e798a1960",
+  "commit": "789917509",
   "seconden": 4.8,
   "invoer": {
    "meting": "invoerspoor",
@@ -8215,12 +8215,12 @@
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 29987,
-  "bestandenMetUitvoer": 5207,
-  "uitvoerMetNamen": 2327,
+  "symbolen": 29988,
+  "bestandenMetUitvoer": 5208,
+  "uitvoerMetNamen": 2328,
   "uitvoerOnvolledig": 12,
   "uitvoerZonderNamen": 2868,
-  "zonderUitvoer": 1045,
+  "zonderUitvoer": 1044,
   "requireKanten": 9148
  },
  "nietGelezen": [
@@ -34595,7 +34595,7 @@
      "geexporteerd": false
     },
     {
-     "naam": "binding",
+     "naam": "mediaBinding",
      "soort": "functie",
      "lijn": 16,
      "geexporteerd": false
@@ -35035,37 +35035,48 @@
    "bestand": "server/kern/appstore/samen-eigen-inhoud.js",
    "symbolen": [
     {
+     "naam": "maakEigenInhoud",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": true
+    },
+    {
      "naam": "eigen",
      "soort": "pijl",
-     "lijn": 7,
-     "geexporteerd": "onbekend"
+     "lijn": 8,
+     "geexporteerd": false
     },
     {
      "naam": "annuleer",
      "soort": "functie",
-     "lijn": 8,
-     "geexporteerd": "onbekend"
+     "lijn": 9,
+     "geexporteerd": false
     },
     {
      "naam": "mijn",
      "soort": "functie",
-     "lijn": 15,
-     "geexporteerd": "onbekend"
+     "lijn": 16,
+     "geexporteerd": false
     },
     {
      "naam": "wis",
      "soort": "functie",
-     "lijn": 23,
-     "geexporteerd": "onbekend"
+     "lijn": 24,
+     "geexporteerd": false
     },
     {
      "naam": "wisGedeeldeLidgegevens",
      "soort": "functie",
-     "lijn": 31,
-     "geexporteerd": "onbekend"
+     "lijn": 32,
+     "geexporteerd": false
     }
    ],
-   "uitvoer": null,
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakEigenInhoud"
+    ]
+   },
    "requires": [],
    "extern": [],
    "gebruiktDoor": [
@@ -35168,7 +35179,7 @@
      "geexporteerd": false
     },
     {
-     "naam": "projecteer",
+     "naam": "toonDeelvoorstel",
      "soort": "functie",
      "lijn": 27,
      "geexporteerd": false

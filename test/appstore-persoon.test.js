@@ -256,3 +256,23 @@ test('10 - een rechtspersoon mag wel geld vragen', () => {
   assert.equal(laag.magPrijsVragen('MENS').mag, false);
   assert.equal(laag.magPrijsVragen('BESTAAT-NIET').mag, false, 'en een onbekende org is ook geen ja');
 });
+
+
+test('eigen projectroutes gebruiken de geverifieerde sessie, nooit een opgegeven organisatie', async () => {
+  const werk = { manifest: manifest({ sleutel: 'eigen-concept', publicatie: 'prive' }), bestanden: [{ pad: 'index.html', inhoud: HTML }], revisie: 0 };
+  const r = await api('/api/appstore/persoon/project/bewaar', { ...werk, org: 'O-IEMAND-ANDERS' }, lid);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const p = await api('/api/appstore/persoon/project/lees', { sleutel: 'eigen-concept' }, lid);
+  assert.equal(p.status, 200); assert.equal(p.body.werk.manifest.publicatie, 'prive');
+  assert.equal((await api('/api/appstore/persoon/project/bewaar', werk, lid)).status, 409);
+  const uitnodiging = await api('/api/appstore/persoon/toegang/uitnodigen', { sleutel: 'eigen-concept', label: 'Proeftester', dagen: 1 }, lid);
+  assert.equal(uitnodiging.status, 200);
+  const gegevens = { sleutel: 'eigen-concept', id: uitnodiging.body.id };
+  assert.equal((await api('/api/appstore/persoon/toegang/intrekken', gegevens, lid)).status, 200);
+  assert.equal((await api('/api/appstore/persoon/toegang/intrekken', gegevens, lid)).status, 200);
+  const gelezen = await api('/api/appstore/persoon/toegang', { sleutel: 'eigen-concept' }, lid);
+  assert.equal(gelezen.body.rechten[0].actief, false);
+  assert.deepEqual((await api('/api/appstore/persoon/feedback', { sleutel: 'eigen-concept' }, lid)).body.meldingen, []);
+  assert.equal((await api('/api/appstore/persoon/project/wis', { sleutel: 'eigen-concept', revisie: r.body.revisie }, lid)).status, 200);
+  assert.equal((await api('/api/appstore/persoon/project/wis', { sleutel: 'eigen-concept', revisie: r.body.revisie }, lid)).status, 200);
+});

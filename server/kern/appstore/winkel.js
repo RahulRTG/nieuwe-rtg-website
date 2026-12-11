@@ -57,7 +57,7 @@ function maakWinkel(kern) {
 
   function installeer(key, sleutel, gekozen, tot) {
     const a = app(sleutel);
-    if (!a || !a.live) return { status: 404, error: 'Deze app staat niet in de App Store.' };
+    if (!a || !a.live || !kern.distributie.mag(key, sleutel)) return { status: 404, error: 'Deze app staat niet in de App Store.' };
     const v = versie(a.live);
     if (!v || v.status !== 'gepubliceerd') return { status: 404, error: 'Deze app staat niet in de App Store.' };
     const rij = rijVan(key);
@@ -93,7 +93,7 @@ function maakWinkel(kern) {
        woont in ./machtigingen.js; hem hier meeschrijven zou dezelfde tekst op
        twee plekken zetten, en de opgeslagen kopie loopt achter zodra iemand de
        uitleg verbetert (LAT-regel 4). */
-    rij[sleutel] = { machtigingen: uniek, doelen: gaf, at: nu(), versie: v.id, tot: t ? t.tot : null,
+    rij[sleutel] = { machtigingen: uniek, doelen: gaf, at: nu(), celId: require('crypto').randomBytes(12).toString('hex'), versie: v.id, tot: t ? t.tot : null,
       versmald: Object.keys(versmald).length ? versmald : null };
     save();
     /* De tijdlijn schrijft mee en beslist niets (./tijdlijn.js). Wat het lid
@@ -119,6 +119,7 @@ function maakWinkel(kern) {
   /* De machtigingen bijstellen zonder de app te verwijderen. Dit is de reden dat
      verlenen en installeren apart staan. */
   function verleen(key, sleutel, gekozen) {
+    if (!kern.distributie.mag(key, sleutel)) return { status: 404, error: 'Deze app is niet beschikbaar.' };
     const huidig = verleendeVan(key, sleutel);
     if (!huidig) return { status: 404, error: 'Deze app staat niet op je startscherm.' };
     const a = app(sleutel); const v = a && a.live ? versie(a.live) : null;

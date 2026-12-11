@@ -159,8 +159,10 @@ function lees(ruw) {
     }
   }
 
+  const publicatie = ruw.publicatie == null ? 'openbaar' : tekst(ruw.publicatie);
+  if (!['prive', 'openbaar'].includes(publicatie)) fout('publicatie', 'Kies prive of openbaar.');
   if (fouten.length) return { ok: false, manifest: null, fouten };
-  return { ok: true, fouten: [], manifest: { sleutel, naam, versie, uitleg, categorie, start, icoon: icoon || null, machtigingen: gevraagd, doelen, taal, prijsCenten: prijs, arena } };
+  return { ok: true, fouten: [], manifest: { sleutel, naam, versie, uitleg, categorie, start, icoon: icoon || null, machtigingen: gevraagd, doelen, taal, prijsCenten: prijs, arena, publicatie } };
 }
 
 module.exports = { lees, SLEUTELS, CATEGORIEEN, TALEN, PAD_VORM, VERSIE_VORM, SLEUTEL_VORM };

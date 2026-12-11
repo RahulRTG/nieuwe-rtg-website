@@ -2,7 +2,7 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-11",
   "gemeten": {
-    "bestanden": 3062,
+    "bestanden": 3068,
     "domeinenTotaal": 769,
     "koopbareVormen": 627,
     "koopbareDomeinen": 132,
@@ -17,12 +17,12 @@
     "wagenVormen": 33,
     "wagenVormenUniek": 30,
     "wagenDomeinen": 22,
-    "optellingen": 124,
-    "optelDomeinen": 63,
+    "optellingen": 125,
+    "optelDomeinen": 64,
     "optelCenten": 70,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 49
+    "optelOnbekend": 50
   },
   "envelop": [
     "aantal",
@@ -150,7 +150,7 @@
         "beschikbaarheid": "aankopen",
         "bevestig": "boek",
         "lever": "maakUitgifte",
-        "annuleer": "intrekkenApp",
+        "annuleer": "intrekken",
         "retour": "maakTeruggave"
       },
       "telt": 7

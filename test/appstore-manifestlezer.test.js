@@ -22,7 +22,7 @@ test('1. een minimaal manifest gaat door en krijgt zijn standaarden', () => {
   assert.equal(r.ok, true, JSON.stringify(r.fouten));
   assert.deepEqual(r.manifest, { sleutel: 'route-planner', naam: 'Routeplanner', versie: '1.0.0',
     uitleg: 'Plant een wandelroute langs de plekken die je bewaart.', categorie: 'reizen', start: 'index.html',
-    icoon: null, machtigingen: [], doelen: {}, taal: 'nl', prijsCenten: 0, arena: null });
+    icoon: null, machtigingen: [], doelen: {}, taal: 'nl', prijsCenten: 0, arena: null, publicatie: 'openbaar' });
 });
 
 test('2. geen object is geen manifest', () => {

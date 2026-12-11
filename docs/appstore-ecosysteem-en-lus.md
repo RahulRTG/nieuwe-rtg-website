@@ -83,19 +83,37 @@ De beoogde distributie heeft twee hoofdstanden:
 2. **Openbaar:** een goedgekeurde versie met een openbare Store-vermelding binnen
    het RTG-platform. De ontwikkelversie en gegevens blijven afzonderlijk beschermd.
 
-De private route is nog niet gebouwd. `CREATE.md` §7.5 geeft de richting:
-gebruik bestaande entitlements en identiteitsbronnen, geen derde ledenregister.
-De controle moet gelden bij zoeken, detail, dossier, installatie, opening,
-brugaanroep, alle bundelbestanden en intrekking. Alleen een tegel verbergen is
-onvoldoende. De huidige celbundels zijn publieke, langdurig cachebare inhoud;
-private distributie vraagt dus ook een andere geautoriseerde uitlevering en
-cachebehandeling. Eerder openbaar gemaakte code kan niet achteraf uit alle
-kopieën verdwijnen.
+De private route is nu gebouwd met appgebonden uitnodigingen op de bestaande
+app-identiteit. De uitgever maakt een eenmalige uitnodiging; de ontvanger
+vaardt die met zijn eigen account aan en kiest daarna afzonderlijk installatie
+en machtigingen. Catalogus, dossier, installatie, opening, brug en bundelbytes
+toetsen de actuele toegang. Een uitnodiging verleent geen bronproject of
+organisatiebevoegdheid. De huidige implementatie nodigt personen uit; groeps- en
+organisatiebrede distributie wordt niet impliciet uit een e-mailadres afgeleid.
+
+Private bundels worden geleverd met een versleutelde kaart van vijftien minuten,
+gebonden aan app, goedgekeurde versie, installatie en toegangsverlening. Elk
+bestand toetst die binding opnieuw. Privéantwoorden zijn `no-store`; de root
+service worker bewaart geen `/appcel/`-verzoeken. Intrekken, verlopen, verwijderen
+en een andere release blokkeren de oude kaart. Een ontvanger kan reeds ontvangen
+bronbytes kopiëren; private distributie is toegangscontrole, geen kopieerbeveiliging.
+De kaart is een kortlevend toegangsmiddel tot die bundelbytes en geeft geen
+account- of brugrechten. De eigen sleutel blijft in de runtime-datamap en moet
+in het operationele sleutel- en herstelbeleid worden meegenomen.
+
+Het bureau en `rtg new` beginnen privé. Voor bestaande API-clients blijft een
+manifest zonder `publicatie` openbaar; nieuwe clients moeten altijd expliciet
+`prive` of `openbaar` kiezen. Bestaande publicaties worden niet stilzwijgend
+privé gemaakt. Wijziging van distributie vraagt een nieuwe ingediende en
+onafhankelijk beoordeelde versie. Eerder openbaar gemaakte code kan niet
+achteraf uit kopieën verdwijnen.
 
 Het ontwerp belooft eigendom en RTG als uitvoeromgeving tegelijk. Het belooft
-geen onafhankelijk uitvoerbaar pakket buiten RTG. Export van eigen broncode en
-toegestane projectgegevens moet wel een expliciet ontworpen uitgang krijgen,
-naast bewaartermijnen, toegang bij stoppen en de voorwaarden voor hervatten.
+geen onafhankelijk uitvoerbaar pakket buiten RTG. Het bureau bewaart bewerkbare eigen bron op de app-identiteit, exporteert een
+`rtg-project-1`-bestand en importeert dat opnieuw. Ook een ingetrokken eigen
+release blijft exporteerbaar. Bronexport omvat geen RTG-platformcode of
+gebruikersgegevens. Bewaar- en dienstvoorwaarden na opzegging vragen nog een
+operationele overeenkomst; dit werk sluit geen overeenkomsten af.
 
 ## 4. Wat een externe grote uitgever nodig heeft
 
@@ -131,16 +149,17 @@ uitgeversplek kent dat recht niet automatisch toe. Bij de opleidingsuitwerking
 moet het inbegrepen gebruik expliciet via de bestaande bevoegdheden worden
 geleverd; de toegangspoort stil overslaan is geen koppeling.
 
-Feedback krijgt in het vervolgontwerp een retouradres binnen RTG: melding →
+Feedback heeft nu een retouradres binnen RTG: melding →
 ontvangst → antwoord → geplande verbetering of onderbouwde afwijzing → versie →
-controle door de melder → sluiten of heropenen. Gebruik hiervoor de bestaande
-serviceverantwoordelijkheid waar die betekenis overeenkomt. Het delen van
+controle door de melder → sluiten of heropenen. Versiegebonden productfeedback hoort bij de App Store. Op verzoek ontstaat
+een zaak bij de bestaande RTG Service; dezelfde aanvraag krijgt dezelfde zaak. Het delen van
 persoonlijke inhoud met een uitgever vraagt een zichtbare keuze. Een app krijgt
 geen vrije toegang tot het supportdossier van het lid.
 
 Dagelijkse tellingen van brugaanroepen en weigeringen bestaan al. Dat zijn geen
-unieke gebruikers of bewijs van tevredenheid. Het toeschrijven van een effect
-aan een specifieke release en structurele gebruikersfeedback zijn nog open.
+unieke gebruikers of bewijs van tevredenheid. Productfeedback bewaart de bronversie en de voorgestelde gepubliceerde
+oplossing. Causale effectmeting, tevredenheid en bereik worden niet uit die
+technische tellingen verzonnen.
 
 Na verwijderen kunnen eigen gegevens achterblijven zolang de gebruiker daarvoor
 kiest. Na intrekken mag de code niet meer worden geopend; gegevensbeheer en
@@ -148,6 +167,13 @@ aankoopafhandeling blijven bereikbaar. Terugbetaling blijft een menselijk
 besluit via RTG Pay. Een open recht is geen bevestiging van een betaling.
 
 ## 6. De opleiding en de economie sluiten aan
+
+Het pakket `softwarebouwen` sluit nu aan op het bestaande Leerhuis met twee
+instroomrollen, drie curricula, twaalf missies, vijf vaardigheden en een
+simulatie. Het komt als concept binnen via de curriculumeigenaar. Kennis vraagt
+een onafhankelijke kenniseigenaar en een eigen bron; trainers, assessoren en
+certificaten worden niet uit een startpakket toegekend. De deelnemer ziet
+alleen de missies van zijn eigen leerpaden.
 
 Een deelnemer doorloopt dezelfde productcyclus met begeleiding. Gebruikersvragen
 kunnen leerdoelen worden; een oplossing levert bewijs van vakmanschap op. Een
@@ -193,45 +219,56 @@ afzonderlijke werkboom. De eerder overgedragen megataakwerkboom is niet gewijzig
   uit de bestaande toestand. Toegankelijkheidsbevindingen worden getoond. Een
   persoonlijke maker zonder uitgeversplek kan het bureau weer openen.
 
-Dit is een verbetering van de bestaande levensloop. Private distributie,
-volledige projecteigendomsovereenkomsten, externe serveruitvoering en de
-opleidingskoppeling worden hiermee niet als gebouwd aangemerkt.
+De uitbreiding voegt daaraan toe:
 
-## 8. Bouwvolgorde en bewijs van voltooiing
+- Eigen projectbewaring met revisieconflict, browsereditor, starter, import,
+  bronexport en afzonderlijk concept wissen. De maker kiest expliciet de
+  persoonlijke of zakelijke uitgeversplek; de server ontleent eigendom aan de
+  sessie, nooit aan een ingestuurde organisatiecode.
+- Private distributie en actuele controle op alle uitleverpunten, inclusief
+  onderliggende scripts, beelden en andere bestanden.
+- Versiegebonden feedback met expliciet delen, antwoord, koppeling aan een
+  gepubliceerde nieuwe versie, bevestigen, heropenen en Service-escalatie.
+- Nazorg met eigen meldingen en inhoud, plus export van eigen appgegevens,
+  ook na verwijderen of verlies van toegang.
+- Dezelfde professionele route voor studenten en externe makers. De opleiding
+  is geen voorwaarde om een uitgeversplek aan te vragen.
+- Een concreet bouwtraject in het bestaande Leerhuis, zonder een tweede
+  opleidingsregister of automatische verklaring van bekwaamheid.
 
-| Volgorde | Uit te werken | Pas klaar wanneer |
-|---|---|---|
-| 1 | Herstel en nazorg van de bestaande Store | Herinzending, schorsing, gegevensbeheer en geldafhandeling werken over de echte poorten; isolatie blijft aantoonbaar |
-| 2 | Eigen project en private distributie | Dezelfde app is door een onbevoegde actor nergens te vinden, lezen of starten, ook niet via bestanden, cache of oude toegang; de eigenaar kan bewust publiceren |
-| 3 | Feedback en releasebewijs | Een gebruiker meldt iets, de juiste maker reageert, koppelt een verbetering aan een versie en de gebruiker kan de uitkomst bevestigen of heropenen |
-| 4 | Externe ontwikkelaarsroute | Een geverifieerde externe maker bouwt met het SDK-contract, test lokaal, dient in, begrijpt afwijzing, publiceert en onderhoudt zonder RTG-opleiding |
-| 5 | Grotere platformvoorzieningen | Iedere nieuwe capability heeft isolatie, quota, toestemming, observatie en herstel bewezen; minimaal één echte toepassing doorloopt de volledige keten |
-| 6 | Opleiding en vervolg | Beginner en ervaren deelnemer doorlopen online en fysiek de lus, tonen zelfstandig begrip en kunnen na afloop voortzetten of stoppen met behoud van hun rechten |
+## 8. Opleiding, organisatie en productielancering
 
-De acceptatieproef omvat een persoonlijke maker, een onafhankelijke studio en
-een organisatie met meerdere ontwikkelaars; publiek en privé; gratis en betaald
-waar bevoegd; afwijzing, storing, update met extra rechten, intrekking, herstel
-en vertrek. Een geslaagde demonstratie van één publieke app bewijst niet de
-private of enterprise-route.
+De volledige inrichting en volgorde staan in
+[het uitvoeringsplan](rtg-bouwtraject-uitvoering.md). Dat maakt onderscheid tussen
+gebouwde software, menselijk te organiseren onderwijs en grotere nog te bouwen
+runtime-capabilities. Een lokaal bewezen lus is geen productieverklaring.
 
-## 9. Verificatie van deze wijziging
+## 9. Verificatie van deze uitbreiding
 
-Lokaal uitgevoerd met Node 26.13.0:
+De kern- en routeproeven staan in `test/appstore*.test.js` en
+`test/leerhuis*.test.js`. `appstore-prive-lus.test.js` beproeft isolatie,
+intrekking, herstart, bronexport, revisieconflicten en de feedbackretour.
+`appstore-persoon.test.js` doorloopt ook de nieuwe persoonlijke uitgeversroutes.
+`leerhuis-bouwtraject.test.js` toont dat het pakket concept blijft, niemand benoemt
+en eigen missies uitsluitend bij het eigen leerpad verschijnen.
 
-- `node --test test/appstore*.test.js`: 171 geslaagd, geen overgeslagen toetsen.
-- `node --test test/appstore.e2e.js`: 3 geslaagd, geen overgeslagen toetsen.
-  De browser bedient ook intrekken, resterende inhoud terugvinden, installatie
-  verwijderen en eigen inhoud wissen via de werkelijke schermen.
-- `node scripts/build.js`: geslaagd.
-- `node scripts/check.js`: geslaagd voor de statische huisregels, registers en
-  documentwaarheid; `node scripts/bewijs.js --controle` bevestigt het bijgewerkte
-  toetsregister.
-- `git diff --check`: geen witruimtefouten.
+De browserproef `appstore-prive.e2e.js` doorloopt bron bewerken en exporteren,
+import, private uitnodiging, installatie, echte uitvoering in de cel, een nieuwe
+release, feedbackbevestiging, intrekking, heropening en een eigen Service-zaak.
+De bestaande Store-proeven bewaken de openbare cel, machtigingen en de betaalde
+route. De Leerhuis-proeven bewaken de bestaande schermen; `leerhuis-werk.e2e.js`
+laadt en activeert het nieuwe traject met gescheiden proefidentiteiten en
+controleert de missies op het leerlingenscherm.
 
-Deze uitslagen bewijzen de gewijzigde App Store-route binnen de lokale
-proefomgeving. De kernproeven gebruiken een testscanner en betaalstub; de
-bestaande route- en browserproeven vullen die aan. Ze bewijzen geen nieuwe
-private distributie, productiebetalingen of capaciteit voor een groot sociaal
-platform. De algemene controle meldt bovendien 912 vervallen APPWERKT-bewijzen;
-de platformbrede releasekwalificatie is hiermee niet afgerond. Er is niets
-samengevoegd naar main of uitgerold naar productie.
+De proeven gebruiken testidentiteiten, een testscanner en waar nodig een
+betaalfixture. Zij bewijzen geen productiebetalingen, onafhankelijk security-
+onderzoek, werkelijk beschikbare docenten, beroepsbekwaamheid van echte
+studenten of capaciteit voor een groot sociaal platform. De bestaande
+`ACADEMY_STATUS=BLOCKED` en productiepoorten worden niet opgehoogd door deze PR.
+
+Lokale uitvoering op 11 december 2026: **306 kern-, route-, contract- en SDK-tests
+gehaald**, plus **7 browserproeven**, zonder overgeslagen toetsen in deze selectie.
+`node scripts/build.js` slaagt. De selectie omvat de App Store- en
+Leerhuis-testbestanden, het mutatiecontract, de CLI, SDK/naslag en brugklant; de
+browserselectie omvat de Store, de private retourlus, beide Leerhuis-schermen
+en `rtg dev`. Dit is geen uitslag van de volledige repositorysuite.

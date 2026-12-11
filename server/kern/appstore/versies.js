@@ -78,6 +78,7 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
 
     const hash = versiehash(b.bestanden);
     const eerder = Object.values(S().versies).find(v => v.sleutel === m.manifest.sleutel && v.hash === hash &&
+      JSON.stringify(v.manifest) === JSON.stringify(m.manifest) &&
       !['geweigerd', 'ingetrokken'].includes(v.status));
     if (eerder) return { status: 409, error: 'Deze bundel is byte voor byte gelijk aan versie ' + eerder.manifest.versie + ' (' + eerder.status + '). Wijzig iets, of gebruik die versie.', versie: publiekV(eerder) };
 
@@ -108,7 +109,8 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
       maten: k.maten, bevindingen: k.bevindingen, status: 'wacht-op-mens', at: nu(), besluit: null,
       inzender: inz };
     S().versies[v.id] = v;
-    if (!bestaandeApp) S().apps[m.manifest.sleutel] = { sleutel: m.manifest.sleutel, org: o, naam: m.manifest.naam, categorie: m.manifest.categorie, at: nu(), live: null, ingetrokken: null };
+    if (!bestaandeApp) S().apps[m.manifest.sleutel] = { sleutel: m.manifest.sleutel, org: o, naam: m.manifest.naam, categorie: m.manifest.categorie, at: nu(), live: null, ingetrokken: null,
+      makerKey: inz && (inz.ids && inz.ids[0] || inz.id) };
     boek('inzending-door-naar-mens', m.manifest.sleutel, o, { versie: m.manifest.versie, hash });
     save();
     return { status: 200, ok: true, versie: publiekV(v),
@@ -136,7 +138,7 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
   function publiekV(v) {
     return { id: v.id, sleutel: v.sleutel, org: v.org, naam: v.manifest.naam, versie: v.manifest.versie,
       uitleg: v.manifest.uitleg, categorie: v.manifest.categorie, taal: v.manifest.taal,
-      prijsCenten: Number(v.manifest.prijsCenten || 0),
+      prijsCenten: Number(v.manifest.prijsCenten || 0), publicatie: v.manifest.publicatie || 'openbaar',
       vraagt: toonbaar(v.manifest.machtigingen, v.manifest.doelen), hash: v.hash, maten: v.maten,
       bevindingen: v.bevindingen, status: v.status, at: v.at, besluit: v.besluit ? Object.assign({}, v.besluit, { doorKey: undefined }) : null,
       /* WIE HET INZOND, voor de mens die aftekent -- met de NAAM en zonder het

@@ -53,7 +53,9 @@ const EXTRA = {
 
 const ROLTITEL = { RTG: 'Medewerker RTG Operations', RTF: 'Vrijwilliger', BUSINESS: 'Medewerker', SUPPLIER: 'Medewerker' };
 
-function stappen(soort) {
+function stappen(soort, pakket = 'basis') {
+  if (pakket === 'softwarebouwen') return require('./bouwtraject').stappen();
+  if (pakket !== 'basis') return null;
   const extra = EXTRA[soort];
   if (!extra) return null;
   const kennis = BASIS.concat([extra]);
@@ -85,14 +87,14 @@ const WAAR = { kennisSchrijf: 'kennis', vaardigheidZet: 'vaardigheden', rolZet: 
 
 /* `doe` en `stand` zijn die van het leerhuis zelf (index.js): geen eigen
    schrijfweg, dus geen tweede waarheid over wat een handeling mag. */
-function laad({ doe, stand }, org, door) {
+function laad({ doe, stand }, org, door, pakket = 'basis') {
   const st = stand(org);
   if (!st.org) return { ok: false, status: 404, reden: 'deze organisatie heeft geen leerhuis' };
   try { eisBestuur(st, door, ['CURRICULUM_OWNER'], 'een startpakket laden'); } catch (e) {
     if (e instanceof Weigering) return { ok: false, status: e.status, reden: e.message };
     throw e;
   }
-  const lijst = stappen(st.org.soort);
+  const lijst = stappen(st.org.soort, pakket);
   if (!lijst) return { ok: false, status: 400, reden: 'voor een organisatie van soort ' + st.org.soort + ' is er geen startpakket' };
   const gezet = []; const overgeslagen = [];
   for (const [actie, invoer] of lijst) {

@@ -43,6 +43,8 @@ function maakUitgeverij({ S, norm, uitgever, publiekU, publiekV, versie }) {
     const u = uitgever(o);
     const apps = Object.values(S().apps).filter(a => a.org === o).map(a => ({
       sleutel: a.sleutel, naam: a.naam, categorie: a.categorie, at: a.at,
+      werkRevisie: a.werkRevisie || (a.werk ? a.werk.revisie : 0),
+      project: a.werk ? { revisie: a.werk.revisie, at: a.werk.at, publicatie: a.werk.manifest.publicatie } : null,
       live: a.live ? publiekV(versie(a.live)) : null, ingetrokken: a.ingetrokken || null,
       versies: Object.values(S().versies).filter(v => v.sleutel === a.sleutel).reverse()
         .sort((x, y) => y.at.localeCompare(x.at)).map(publiekV)

@@ -175,6 +175,7 @@ const SJABLOON = {
     versie: '0.1.0',
     uitleg: 'Beschrijf hier in gewone taal wat deze app doet. Dit is wat een lid leest voordat hij iets verleent.',
     categorie: 'leven',
+    publicatie: 'prive',
     start: 'index.html',
     taal: 'nl',
     machtigingen: [{ id: 'profiel.basis', doel: 'aanspreken' }]

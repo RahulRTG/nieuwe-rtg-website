@@ -11,8 +11,13 @@ ontwikkelaars en externe organisaties. Eigen werk blijft van de maker; apps
 draaien op RTG en krijgen een keuze tussen openbare en private distributie.
 De complete samenhang, actuele grenzen en bouwvolgorde staan in
 [`docs/appstore-ecosysteem-en-lus.md`](docs/appstore-ecosysteem-en-lus.md).
-Private distributie en de runtime voor grote externe diensten zijn richting,
-geen bestaande mogelijkheden van de huidige publieke browsercel.
+Private distributie, eigen bronbewaring en versiegebonden productfeedback zijn
+nu gebouwd. Grote externe diensten met gedeelde data, media en serverprocessen
+vragen nog afzonderlijke runtime-capabilities. Het concrete onderwijs- en
+uitvoeringsplan staat in
+[`docs/rtg-bouwtraject-uitvoering.md`](docs/rtg-bouwtraject-uitvoering.md).
+Het bureau en `rtg new` starten privé; oudere API-manifesten zonder `publicatie`
+blijven voor compatibiliteit openbaar. Nieuwe clients kiezen de stand expliciet.
 
 De herstellus is uitgebreid: een ingetrokken bundel kan opnieuw ter beoordeling
 worden ingediend, met nieuwe controles en handtekening. Een schorsing gebruikt

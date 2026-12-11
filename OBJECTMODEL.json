@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-11",
   "gemeten": {
-    "bestanden": 3062,
-    "vormen": 1630,
-    "velden": 2337,
-    "modules": 918,
+    "bestanden": 3068,
+    "vormen": 1635,
+    "velden": 2339,
+    "modules": 920,
     "domeinen": 328,
     "envelopDrempel": 20,
     "envelop": 29,
-    "veldenDomeineigen": 1636,
+    "veldenDomeineigen": 1638,
     "veldenGedeeldVanafVier": 239,
     "gelijkendeVormparen": 64
   },
@@ -58,6 +58,18 @@
       ]
     },
     {
+      "veld": "key",
+      "domeinen": 19,
+      "waar": [
+        "kern/appstore",
+        "kern/assets",
+        "kern/care",
+        "kern/ervaring",
+        "kern/gemeente",
+        "kern/instant-reality"
+      ]
+    },
+    {
       "veld": "supplierCode",
       "domeinen": 19,
       "waar": [
@@ -90,18 +102,6 @@
         "kern/clubs",
         "kern/command",
         "kern/commercie",
-        "kern/ledenbalie-inzage"
-      ]
-    },
-    {
-      "veld": "key",
-      "domeinen": 18,
-      "waar": [
-        "kern/assets",
-        "kern/care",
-        "kern/ervaring",
-        "kern/gemeente",
-        "kern/instant-reality",
         "kern/ledenbalie-inzage"
       ]
     },
@@ -334,6 +334,18 @@
       ]
     },
     {
+      "veld": "actief",
+      "domeinen": 12,
+      "waar": [
+        "kern/appstore",
+        "kern/bank",
+        "kern/beveiliging",
+        "kern/command",
+        "kern/concern",
+        "kern/livinglab"
+      ]
+    },
+    {
       "veld": "zaak",
       "domeinen": 12,
       "waar": [
@@ -487,18 +499,6 @@
         "kern/gemeente",
         "kern/leverancier",
         "kern/mall"
-      ]
-    },
-    {
-      "veld": "actief",
-      "domeinen": 11,
-      "waar": [
-        "kern/bank",
-        "kern/beveiliging",
-        "kern/command",
-        "kern/concern",
-        "kern/livinglab",
-        "kern/machtiging"
       ]
     },
     {

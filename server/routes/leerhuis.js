@@ -68,7 +68,7 @@ module.exports = (kern) => {
     if (b.actie === 'orgOpen') return res.status(403).json({ error: 'Een leerhuis openen doet het kantoor op naam.', hoe: 'POST /api/office/leerhuis/open' });
     const sleutel = String(b.sleutel || req.get('idempotency-key') || '').slice(0, 80);
     if (!sleutel) return res.status(400).json({ error: 'Elke handeling draagt een sleutel; zonder sleutel is een herhaling een tweede handeling.' });
-    if (b.actie === 'startpakketLaden') return stuur(res, leerhuis.startpakketLaden(String(b.org || ''), door));
+    if (b.actie === 'startpakketLaden') return stuur(res, leerhuis.startpakketLaden(String(b.org || ''), door, b.invoer && b.invoer.pakket));
     const a = await aanwijzen(leerhuis.stand(String(b.org || '')), String(b.actie || ''), b.invoer || {}, door);
     if (!a.ok) return stuur(res, a);
     const invoer = a.invoer;
@@ -112,7 +112,7 @@ module.exports = (kern) => {
       const a = { gereedheid: () => l.gereedheid(org, b.eisen || {}), eenheid: () => l.eenheid(org),
         wieGeraakt: () => l.wieGeraakt(org, String(b.kennis || ''), b.klasse || null),
         reconstrueer: () => l.reconstrueer(org, String(b.certificaat || '')), certStand: () => l.certStand(org, String(b.certificaat || '')), schaduw: () => schaduw.stand(),
-        startpakket: () => l.startpakket(org) }[vraag];
+        startpakket: () => l.startpakket(org, b.pakket) }[vraag];
       return res.json({ ok: true, vraag, antwoord: a() });
     }
     res.status(400).json({ error: 'Onbekende vraag.', vragen: EIGEN_VRAGEN.concat(BESTUURSVRAGEN) });

@@ -71,6 +71,14 @@
   var I = window.RTGLeerhuisInrichten({ $: $, maak: maak, knop: knop, kaart: kaart, zet: zet, doe: doe, wie: wie });
   var K = window.RTGLeerhuisKaarten({ $: $, maak: maak, knop: knop, kaart: kaart, zet: zet, doe: doe, wie: wie, dag: dag, bewijs: bewijs });
 
+  function bouwpakket() {
+    const pakket = $('bouwpakket'); pakket.replaceChildren();
+    pakket.appendChild(maak('p', 'meta', 'Bouwtraject: twee instroomniveaus, twaalf praktijkmissies en dezelfde bewijscriteria online en op kantoor. Laden maakt concepten; wijs zelf gekwalificeerde begeleiders aan en laat de inhoud onafhankelijk beoordelen.'));
+    pakket.appendChild(knop('Bouwtraject als concept laden', true, function () {
+      doe('pakket:softwarebouwen', 'startpakketLaden', { pakket: 'softwarebouwen' }, 'Bouwtraject als concept klaargezet. De kennis en curricula vragen nu beoordeling.');
+    }));
+  }
+
   function laad() {
     if (!ORG) return Promise.resolve();
     try { localStorage.setItem(BEWAAR, ORG); } catch (e) {}
@@ -83,7 +91,7 @@
       $('assessorBlok').hidden = !(a && a.ok); if (a && a.ok) K.assessor(a);
       $('kennisBlok').hidden = !(w && w.ok); if (w && w.ok) { K.kennis(w); V(w); }
       $('managerBlok').hidden = !team; if (team) I.manager(m);
-      $('curriculumBlok').hidden = !(c && c.ok); if (c && c.ok) { I.curriculum(c); if (S) S(c); }
+      $('curriculumBlok').hidden = !(c && c.ok); if (c && c.ok) { I.curriculum(c); bouwpakket(); if (S) S(c); }
       $('eigenaarBlok').hidden = !(e && e.ok); if (e && e.ok) I.eigenaar(e);
       $('certificaatBlok').hidden = !(ca && ca.ok); if (ca && ca.ok) A.certificaat(ca);
       $('trainerautoriteitBlok').hidden = !(ta && ta.ok); if (ta && ta.ok) A.trainer(ta);

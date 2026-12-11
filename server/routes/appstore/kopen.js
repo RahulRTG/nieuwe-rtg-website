@@ -35,6 +35,7 @@ module.exports = (kern) => {
      geen probleem maar een vraag, en een vraag hoort een keuzelijst te krijgen. */
   app.post('/api/appstore/bon', auth, (req, res) => {
     if (!geld()) return geenGeld(res);
+    if (req.body.sleutel && !appstore.distributie.mag(req.session.key, String(req.body.sleutel))) return res.status(404).json({ error: 'Deze app is niet beschikbaar.' });
     const land = landcodeUit(req.body.land) || landVoorstel(req);
     if (!land) {
       return res.json({ landNodig: true, landen: landkeuze(),
@@ -53,6 +54,7 @@ module.exports = (kern) => {
      met een tarief dat hij niet heeft gezien. */
   app.post('/api/appstore/koop', auth, async (req, res) => {
     if (!geld()) return geenGeld(res);
+    if (req.body.sleutel && !appstore.distributie.mag(req.session.key, String(req.body.sleutel))) return res.status(404).json({ error: 'Deze app is niet beschikbaar.' });
     if (req.session.tier === 'guest') return res.status(403).json({ error: 'Kopen in de App Store is voor leden met een RTG-account.' });
     /* DEZELFDE POORT ALS ELK ANDER GELD-MOMENT. RTG Pay vraagt van een echt
        account eenmalig het paspoort (kern/onboarding: payGate); een aanschaf in

@@ -3,7 +3,7 @@
 /* Een ingetrokken app kan nog inhoud of een teruggaverecht achterlaten. Deze
    projectie houdt die uitgang vindbaar zonder de app opnieuw uitvoerbaar te
    maken. De winkelcatalogus en de actieve startschermlijst blijven ongewijzigd. */
-function maakNazorg({ S, app, versie, uitgever, eigen, geld }) {
+function maakNazorg({ S, app, versie, uitgever, eigen, geld, distributie }) {
   return function nazorg(key) {
     if (!key) return [];
     const s = S();
@@ -16,23 +16,27 @@ function maakNazorg({ S, app, versie, uitgever, eigen, geld }) {
     }
     const berichten = eigen(s.bakjes, key) || {};
     for (const sleutel of Object.keys(berichten)) sleutels.add(sleutel);
+    for (const a of Object.values(s.apps || {})) {
+      if ((a.feedback || []).some(f => f.key === key)) sleutels.add(a.sleutel);
+    }
     const uit = [];
     for (const sleutel of sleutels) {
       const a = app(sleutel);
       const v = a && a.live ? versie(a.live) : null;
-      const beschikbaar = !!v && v.status === 'gepubliceerd';
+      const beschikbaar = !!v && v.status === 'gepubliceerd' && distributie.mag(key, sleutel);
       const teruggaven = rechten.filter(r => r.sleutel === sleutel);
-      if (beschikbaar && !teruggaven.length) continue;
+      const meldingen = a ? (a.feedback || []).filter(f => f.key === key).length : 0;
+      if (beschikbaar && eigen(rij, sleutel) && !teruggaven.length) continue;
       const pot = eigen(s.opslag, sleutel);
       const inhoud = pot ? eigen(pot, key) : null;
       const waarden = inhoud ? Object.keys(inhoud).length : 0;
       const aantalBerichten = Array.isArray(berichten[sleutel]) ? berichten[sleutel].length : 0;
-      if (!eigen(rij, sleutel) && !waarden && !aantalBerichten && !teruggaven.length) continue;
+      if (!eigen(rij, sleutel) && !waarden && !aantalBerichten && !teruggaven.length && !meldingen) continue;
       const u = a ? uitgever(a.org) : null;
       uit.push({ sleutel, naam: (a && a.naam) || (teruggaven[0] && teruggaven[0].naam) || sleutel,
         uitgever: u ? { org: u.org, naam: u.naam } : null,
-        beschikbaar, geinstalleerd: !!eigen(rij, sleutel), waarden, berichten: aantalBerichten,
-        reden: beschikbaar ? 'De app is weer beschikbaar; de eerdere teruggave blijft afzonderlijk afgehandeld.'
+        beschikbaar, meldingen, geinstalleerd: !!eigen(rij, sleutel), waarden, berichten: aantalBerichten,
+        reden: beschikbaar ? 'De app is beschikbaar. Je bewaarde inhoud, meldingen en eerdere teruggaven blijven hier bereikbaar.'
           : (a && a.ingetrokken && a.ingetrokken.reden) || 'Deze app is niet meer beschikbaar.',
         teruggaven });
     }

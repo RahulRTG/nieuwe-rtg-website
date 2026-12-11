@@ -1,5 +1,13 @@
 # RTG Academy: het leerhuis
 
+Het optionele pakket `softwarebouwen` voegt twee instroomrollen, drie curricula,
+twaalf praktijkmissies en een datagrenssimulatie toe. Het wordt als concept via
+het bestaande werkscherm geladen, met eigen bron en onafhankelijke activering.
+Eigen projecten lopen via de App Store; publicatie geeft geen leerbewijs of
+certificaat. Zie [het uitvoeringsplan](docs/rtg-bouwtraject-uitvoering.md).
+Dit pakket verandert de kwalificatiestatus en productieblokkades hieronder niet.
+
+
 *Richtingsdocument én bouwverslag, zoals `PLATFORM.md` en `ECONOMIE.md`: per
 onderdeel staat er of het **staat**, **een stap weg** is, **een besluit vraagt**
 of **jaren weg** is. "De opdracht, par. N" in de code verwijst naar de

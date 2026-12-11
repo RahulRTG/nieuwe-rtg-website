@@ -37,7 +37,7 @@ const { INZENDINGEN_PER_UUR } = require('./versies');
    ./besluit.js (versie). */
 const STATUS_VERSIE = ['wacht-op-mens', 'gepubliceerd', 'geweigerd', 'ingetrokken'];
 
-function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, progressieMag, GEEN_PROGRESSIE }) {
+function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, progressieMag, GEEN_PROGRESSIE, serviceZaken }) {
   /* De gebeurtenissenstroom loopt over de BUS, en de bus doet de envelop.
 
      Hier stond eerst een eigen laag (kern/gebeurtenis.js) die zelf een envelop
@@ -89,6 +89,8 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   /* De toegankelijkheidspoort. Hij wordt VOOR ./besluit.js opgebouwd omdat die
      hem meekrijgt: publiceren kan niet zonder een geslaagde keuring op deze
      bundelhash (besluit 27 augustus 2026, kern/appstore/toegankelijk.js). */
+  const distributie = require('./distributie').maakDistributie({ S, app, versie, uitgever, save, nu, boek, norm });
+  const celkaart = require('./celkaart').maakCelkaart(dir, nu);
   const toegankelijk = require('./toegankelijk').maakToegankelijk({ S, save, nu, versie, boek });
 
   /* En het aftekenen apart daarvan (./besluit.js): dat is de ENIGE plek waar een
@@ -124,13 +126,16 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
      eigenschap van de opening, eenmalig en met een vervaltijd. */
   const context = require('./context').maakContext({ S, save, nu });
 
-  const motor = { progressieMag, GEEN_PROGRESSIE, arena, context,
+  const motor = { distributie, celkaart, progressieMag, GEEN_PROGRESSIE, arena, context,
     S, journaal, journaalVan, uitgeverApps, boek, opslag, nu, save, toegankelijk,
     uitgever, uitgevers, uitgeverAanvragen, uitgeverAanvragenPersoon, uitgeverBesluit,
     magInzenden, magPrijsVragen, uitgeverVanPersoon,
     app, versie, inzenden, proef, wachtrij, besluit, intrekken, mijnUitgeverij,
     publiekV, publiekU, eigen, norm, STATUS_VERSIE, STATUS_UITGEVER: U.STATUS_UITGEVER, geld,
     tijdlijn, noteer, hercontrole, TIJDLIJN_SOORTEN };
+  motor.projectwerk = require('./projectwerk').maakProjectwerk(motor);
+  motor.feedback = require('./feedback').maakFeedback({ ...motor, serviceZaken });
+  motor.gegevens = require('./gegevens').maakGegevens(motor);
   /* Het inkoopdossier leest alleen (./dossier.js): wie de leverancier is, wat er
      draait, wat het mag, wat het nooit krijgt en wat wij NIET kunnen aantonen.
      Het hangt achteraan omdat het alles hierboven leest en zelf niets zet. */

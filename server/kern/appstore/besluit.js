@@ -101,7 +101,7 @@ module.exports = function maakBesluit({ S, save, nu, boek, norm, uitgever, opsla
     // Een herinzending kan dezelfde bytes gebruiken als een ingetrokken versie.
     // Die historische bundel blijft bewijs, ook als de nieuwe inzending afvalt.
     const historisch = Object.values(S().versies).some(oud => oud.id !== v.id &&
-      oud.sleutel === v.sleutel && oud.hash === v.hash && oud.status === 'ingetrokken');
+      oud.sleutel === v.sleutel && oud.hash === v.hash && ['ingetrokken', 'gepubliceerd', 'wacht-op-mens'].includes(oud.status));
     if (keuze === 'geweigerd' && !historisch) opslag.weg(v.sleutel, v.hash);
     boek('versie-' + keuze, v.sleutel, wie, { versie: v.manifest.versie, hash: v.hash, reden: v.besluit.reden, intern: { doorKey } });
     save();

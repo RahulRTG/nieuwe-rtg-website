@@ -106,6 +106,8 @@ function naslag() {
     /* Wat er met een reden NIET is. Dit hoort naast de rest te staan en niet
        eronder: het is het antwoord op de vraag die iedere ontwikkelaar toch
        stelt, en het laat zien dat een ontbrekende API geen vergeten werk is. */
+    distributie: { veld: 'publicatie', keuzes: ['prive', 'openbaar'], standaardNieuwProject: 'prive', standaardOudManifest: 'openbaar',
+      let: 'Kies expliciet. Private toegang vraagt een uitnodiging en afzonderlijke installatie; een zichtbaarheidwijziging vraagt een nieuwe beoordeling.' },
     nietBeschikbaar: Object.entries(NIET_GEBOUWD).map(([wat, waarom]) => ({ wat, waarom })),
     grenzen: {
       opslagSleutels: GRENS.opslagSleutels,

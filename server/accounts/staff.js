@@ -122,54 +122,9 @@ function deactivateStaffVanZaak(code) {
   for (const r of rijen) deactivateStaff(r.id);
   return rijen.length;
 }
-// Actief personeelsaccount van een lid binnen een bedrijf (voorkomt dubbel aanmelden).
-function staffByMember(supplierCode, memberId) {
-  if (memberId == null) return null;
-  return S.zin('SELECT * FROM supplier_staff WHERE supplier_code = ? AND member_id = ? AND active = 1')
-    .get(String(supplierCode || '').toUpperCase(), Number(memberId)) || null;
-}
-// Alle actieve personeelsplekken van één RTG-lid, over alle bedrijven heen.
-// Basis voor de "1x aanmelden"-inlog: log één keer in en land meteen op het
-// juiste bedrijf; wie bij meer bedrijven werkt, ziet die allemaal als opties.
-function staffPositions(memberId) {
-  if (memberId == null) return [];
-  return S.zin('SELECT * FROM supplier_staff WHERE member_id = ? AND active = 1 ORDER BY supplier_code')
-    .all(Number(memberId));
-}
-// Koppel een bestaand personeelsaccount aan een RTG-lid (voor de demo-seed en
-// voor het achteraf verbinden van een naam-account met een echt RTG-account).
-function setStaffMember(id, memberId, memberTier) {
-  S.zin('UPDATE supplier_staff SET member_id = ?, member_tier = ? WHERE id = ?')
-    .run(memberId != null ? Number(memberId) : null, memberTier ? String(memberTier).slice(0, 20) : null, id);
-  mirror.markStaff(id);
-  return getStaffById(id);
-}
-/* Een nog ongekoppelde personeelsplek eenmalig claimen. De voorwaarde staat in
-   DE UPDATE en niet alleen in JavaScript: twee gelijktijdige juiste PIN-pogingen
-   kunnen daardoor nooit allebei de laatste schrijver worden. Dezelfde eigenaar
-   mag de handeling veilig herhalen. */
-function claimStaffMember(id, memberId, memberTier) {
-  const lid = Number(memberId);
-  if (!Number.isInteger(lid) || lid <= 0) return null;
-  const info = S.zin(`UPDATE supplier_staff SET member_id = ?, member_tier = ?
-    WHERE id = ? AND active = 1 AND (member_id IS NULL OR member_id = ?)`)
-    .run(lid, memberTier ? String(memberTier).slice(0, 20) : null, id, lid);
-  if (info.changes) mirror.markStaff(id);
-  const staff = getStaffById(id);
-  return staff && Number(staff.member_id) === lid ? staff : null;
-}
-/* Ontkoppel uitsluitend de eigenaar die de plek nu bezit. De member-id staat
-   in de UPDATE, zodat een verouderd verzoek nooit de koppeling van een later
-   gekoppeld account kan losmaken. */
-function releaseStaffMember(id, memberId) {
-  const lid = Number(memberId);
-  if (!Number.isSafeInteger(lid) || lid < 1) return false;
-  const info = S.zin(`UPDATE supplier_staff SET member_id = NULL, member_tier = NULL
-    WHERE id = ? AND active = 1 AND member_id = ?`).run(id, lid);
-  if (!info.changes) return false;
-  mirror.markStaff(id);
-  return true;
-}
+const { staffByMember, staffPositions, setStaffMember, claimStaffMember, releaseStaffMember } =
+  require('./staff-lidkoppeling')({ getStaffById });
+
 function publicStaff(s) { return s ? { id: s.id, name: s.name, role: s.role, func: s.func || null, lid: s.member_id != null } : null; }
 function makePin() { eisLegacyStaffPin('uitgegeven'); return String(crypto.randomInt(1000, 10000)); }
 

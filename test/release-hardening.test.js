@@ -150,7 +150,7 @@ test('container-golive draagt papieren en gebruikt een geverifieerd imagebewijs'
     'motor-health leunt nog op kale /api/leeft-liveness');
   assert.match(lees('scripts/lib/motor-proef.js'), /snapshotGeldig[\s\S]*api\/bank\/status/,
     'geld-readiness bewijst niet beide grootboeken en de snapshotstatus');
-  assert.match(lees('scripts/lib/productie-oordeel.js') + lees('server/config/external-release.js'), /deploymentRollback/,
+  assert.ok(require('../server/config/external-release').ALLE_CONTROLES.includes('deploymentRollback'),
     'de geïsoleerde readinessreis mag de echte externe rollbackrepetitie niet vervangen');
   assert.doesNotMatch(lees('docker-compose.yml'), /RTG_MOTOR_GELD:\s*\$\{/,
     'Compose overschrijft de gekeurde motorautoriteit uit het productiesecret');

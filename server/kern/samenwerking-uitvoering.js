@@ -104,11 +104,11 @@ module.exports = function maakUitvoering(ctx) {
     bron.uitvoering = u; save();
     return { status: 200, ok: true, revisie: u.revisie, naCommit: r?.naCommit };
   }
-  function afschrift(s, id) {
+  function samenwerkingsAfschrift(s, id) {
     const r = dossier(s, id);
     if (r.error) return r;
     return { status: 200, vorm: 'rtg-samenwerking-afschrift/1', dossier: r.dossier,
       nietZegt: 'Niet digitaal ondertekend; dit afschrift is geen zelfstandig bewijs van auteursrecht of betaling.' };
   }
-  return { dossier, dossiers, dossierActie, afschrift };
+  return { dossier, dossiers, dossierActie, afschrift: samenwerkingsAfschrift };
 };

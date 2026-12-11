@@ -34,7 +34,7 @@ module.exports = ({ scho, nu, fout, leden, hash }) => {
     u.versies.push({ ...inhoud, hash: hash(inhoud), voorgesteldDoor: s.code, at: nu(), akkoorden: [] });
     return { ok: true };
   }
-  function akkoord(sw, s, d) {
+  function aanvaardAfspraak(sw, s, d) {
     const u = sw.uitvoering, v = u.versies.at(-1);
     if (!v || d.versie !== v.nummer || d.hash !== v.hash) return fout('Aanvaard de huidige versie en haar inhoud.');
     if (u.intrekkingen.some(x => x.versie === v.nummer) || (v.tot && v.tot <= nu())) return fout('Deze uitvoering is geblokkeerd of verlopen.');
@@ -51,5 +51,5 @@ module.exports = ({ scho, nu, fout, leden, hash }) => {
       u.intrekkingen.push({ versie: v.nummer, code: s.code, reden, at: nu() });
     return { ok: true };
   }
-  return { afspraak, akkoord, intrekken };
+  return { afspraak, akkoord: aanvaardAfspraak, intrekken };
 };

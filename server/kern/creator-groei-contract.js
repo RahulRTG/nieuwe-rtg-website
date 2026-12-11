@@ -51,7 +51,7 @@ function controleWaarneming(b, proef, nu) {
     waargenomenOp: new Date(t).toISOString(), toelichting: (b.toelichting || '').trim(), bron: 'zelf_verklaard' };
 }
 
-function evalueer(g, proef, nu) {
+function evalueerMakersproef(g, proef, nu) {
   const doel = g.doelen.find(d => d.id === proef.doelId && d.versie === proef.doelVersie);
   const waarnemingen = laatste(g.waarnemingen).filter(w => w.proefId === proef.id)
     .sort((a, b) => a.waargenomenOp.localeCompare(b.waargenomenOp) || a.id.localeCompare(b.id));
@@ -76,4 +76,4 @@ function evalueer(g, proef, nu) {
       proef: { id: proef.id, versie: proef.versie }, waarnemingen: waarnemingen.map(w => ({ id: w.id, versie: w.versie })) } };
 }
 
-module.exports = { EENHEDEN, GRENS, kopie, fout, laatste, vind, tekst, controleDoel, controleProef, controleWaarneming, evalueer };
+module.exports = { EENHEDEN, GRENS, kopie, fout, laatste, vind, tekst, controleDoel, controleProef, controleWaarneming, evalueer: evalueerMakersproef };

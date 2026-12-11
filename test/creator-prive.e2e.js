@@ -5,18 +5,20 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
-const {startServer,stop,laadPlaywright,browserOpties}=require('./helper');
-test('lid zonder zaak gebruikt de private doel/proef/waarneming/evaluatie-lus via Mijn RTG',{timeout:120000},async()=>{
+const {startServer,stop,laadPlaywright,browserOpties,geenBrowser}=require('./helper');
+const pw=laadPlaywright();
+test('lid zonder zaak gebruikt de private doel/proef/waarneming/evaluatie-lus via Mijn RTG',{timeout:120000,skip:geenBrowser(pw)},async()=>{
   const map=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-creator-scherm-'));
   let srv,browser;
   try{
-    const pw=laadPlaywright();assert.ok(pw,'Voor deze bewijsproef is een echte browser nodig.');
     srv=await startServer({env:{SMTP_URL:'',RTG_DATA_DIR:map}});
     const api=async(p,b,t)=>fetch(srv.base+p,{method:'POST',headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(b||{})}).then(async r=>({status:r.status,body:await r.json()}));
     const reg=await api('/api/auth/register',{name:'Privé Maker',email:'maker@voorbeeld.test',phone:'0612345678',password:'geheim12345',geboortedatum:'1982-02-02',tier:'rtg'});
     assert.ok(reg.body.token,JSON.stringify(reg.body));const token=reg.body.token;
     assert.equal((await api('/api/creator/overzicht',{},token)).status,200,'ledenroutes werkelijk gemount');
     browser=await pw.chromium.launch(browserOpties(pw));const context=await browser.newContext({serviceWorkers:'block'}),page=await context.newPage();
+    const geslaagdePosts=new Set();
+    page.on('response',r=>{if(r.status()===200&&r.request().method()==='POST')geslaagdePosts.add(new URL(r.url()).pathname);});
     await page.goto(srv.base+'/apps/ik.html',{waitUntil:'domcontentloaded'});
     await page.evaluate(t=>{localStorage.setItem('rtg_member_token',t);localStorage.setItem('rtg_cookieinfo_v1','1');localStorage.setItem('rtg_lang','nl');},token);
     await page.goto(srv.base+'/apps/ik.html#maker',{waitUntil:'domcontentloaded'});
@@ -46,6 +48,8 @@ test('lid zonder zaak gebruikt de private doel/proef/waarneming/evaluatie-lus vi
     await page.waitForFunction(()=>!!document.querySelector('#creatorPrive [data-makerwaar]'));
     await page.locator('#creatorPrive [data-makerevaluatie]').click();
     await page.waitForFunction(()=>document.querySelector('#creatorPrive').textContent.includes('onvoldoende bewijs'));
+    for(const pad of ['/api/creator/doel','/api/creator/proef','/api/creator/waarneming','/api/creator/evaluatie'])
+      assert.ok(geslaagdePosts.has(pad),'De browser heeft '+pad+' werkelijk succesvol aangeroepen.');
     const gelezen=await api('/api/creator/export',{},token);
     assert.equal(gelezen.body.doelen.length,1);assert.equal(gelezen.body.proeven.length,1);
     assert.equal(gelezen.body.waarnemingen.length,1);assert.equal(gelezen.body.evaluaties[0].uitslag,'onvoldoende_bewijs');

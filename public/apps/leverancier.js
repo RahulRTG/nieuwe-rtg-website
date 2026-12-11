@@ -4613,6 +4613,7 @@
     h += g.evaluaties.slice(-10).reverse().map(e=>'<details class="card"><summary>'+esc(e.uitslag.replaceAll('_',' '))+' · '+esc(e.at)+'</summary><p>'+esc(e.grens)+'</p><p>'+esc(e.redenen.join(', '))+'</p><pre>'+esc(JSON.stringify({ bronnen:e.bronnen, laatsteWaarde:e.laatsteWaarde, verschil:e.verschil, meeteenheid:e.meeteenheid },null,2))+'</pre></details>').join('');
     return h+'</section>';
   }
+/* Makersproeven bedienen en het eigen proefdossier downloaden. */
   function bindCreatorGroei(el){
     async function verzend(pad, body, knop){
       const sleutel = JSON.stringify([pad,body]);

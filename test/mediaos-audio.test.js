@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-mediaos-audio-'));
 const WAV = Buffer.alloc(16044);
@@ -49,13 +49,13 @@ test.before(async () => {
     const r = await post('/api/auth/register', { name: 'Privenaam audio ' + n,
       email: 'mediaosaudio' + n + '@x.test', phone: '061999000' + n,
       password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg' });
-    assert.equal(r.status, 200, r.body.error); assert.ok(r.body.token); return r.body.token;
+    assert.equal(r.status, 200, r.body.error); assert.ok(r.body.token); maakBetaaldRtgTestaccount(TMP, 'mediaosaudio' + n + '@x.test'); return r.body.token;
   }
   maker = await lid(1); ander = await lid(2);
   gast = (await post('/api/login', { tier: 'guest', pasApp: 'rtg' })).body.token;
   makerNaam = (await post('/api/state', {}, maker)).body.state.user.codename;
 });
-test.after(() => { stop(srv && srv.child); fs.rmSync(TMP, { recursive: true, force: true }); });
+test.after(async () => { await stop(srv && srv.child); fs.rmSync(TMP, { recursive: true, force: true }); });
 
 test('upload vereist lid en eigenwerkverklaring; geen gast of anonieme catalogus/ticket', async () => {
   assert.equal((await upload(null, true, 'media-audio-anoniem-001')).status, 401);
@@ -106,15 +106,28 @@ test('afspelen loopt via bestaand luisterticket met exacte bytes en byte-range',
 });
 
 test('bewaren is een verwijzing; verwijderen sluit wereld, hub, maker en bestaande tickets', async () => {
-  assert.equal((await post('/api/mediaos/bewaar', { id: sid, aan: true }, ander)).status, 200);
+  const controle = await upload(maker, true, 'media-audio-controle-001');
+  assert.equal(controle.status, 200, controle.body.error);
+  const behouden = 'track:bestand:' + controle.body.nummer.id;
+  assert.notEqual(behouden, sid);
+  for (const id of [sid, behouden]) assert.equal((await post('/api/mediaos/bewaar', { id, aan: true }, ander)).status, 200);
+  const vooraf = await post('/api/mediaos/bieb', {}, ander);
+  assert.ok(vooraf.body.stukken.some(x => x.id === sid));
+  assert.ok(vooraf.body.stukken.some(x => x.id === behouden));
   assert.equal((await post('/api/muziek/bestand-weg', { id: nummer.id }, maker)).status, 200);
   assert.equal((await fetch(base + src)).status, 404);
   assert.equal((await post('/api/muziek/bestand-ticket', { id: nummer.id }, ander)).status, 404);
   assert.equal((await post('/api/mediaos/stuk', { id: sid }, ander)).status, 404);
   const wereld = await post('/api/mediaos/wereld', { modus: 'muziek' }, ander);
+  assert.ok(wereld.body.stukken.length > 0, 'controle-audio blijft zichtbaar');
+  assert.ok(wereld.body.stukken.some(x => x.id === behouden));
   assert.ok(!wereld.body.stukken.some(x => x.id === sid));
   const profiel = await post('/api/mediaos/maker', { codenaam: makerNaam }, ander);
+  assert.ok(profiel.body.werk.muziek.length > 0, 'controle-audio blijft zichtbaar');
+  assert.ok(profiel.body.werk.muziek.some(x => x.id === behouden));
   assert.ok(!profiel.body.werk.muziek.some(x => x.id === sid));
   const bieb = await post('/api/mediaos/bieb', {}, ander);
+  assert.ok(bieb.body.stukken.length > 0, 'controle-audio blijft zichtbaar');
+  assert.ok(bieb.body.stukken.some(x => x.id === behouden));
   assert.ok(!bieb.body.stukken.some(x => x.id === sid));
 });

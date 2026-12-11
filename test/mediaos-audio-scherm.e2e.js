@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
 const pw = laadPlaywright();
 function wav() {
   const data = 8000 * 8 * 2, b = Buffer.alloc(44 + data);
@@ -29,9 +29,11 @@ test('MediaOS speelt een echte upload; Stop sluit ook een laat luisterticket',
         const d = await r.json(); assert.equal(r.status, 200, d.error); return d;
       }
       async function lid(n) {
-        return (await post('/api/auth/register', { name: 'Audio maker ' + n,
+        const account = await post('/api/auth/register', { name: 'Audio maker ' + n,
           email: 'mediascherm' + n + '@x.test', phone: '061999700' + n,
-          password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg' })).token;
+          password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg' });
+        maakBetaaldRtgTestaccount(tmp, 'mediascherm' + n + '@x.test');
+        return account.token;
       }
       const maker = await lid(1), luisteraar = await lid(2);
       const r = await fetch(srv.base + '/api/muziek/bestand', { method: 'POST',

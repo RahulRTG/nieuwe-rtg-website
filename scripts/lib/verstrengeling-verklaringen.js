@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'ingang:member', naar: 'ingang:creator', soort: 'ORKESTRATIE',
+    reden: 'De ledenrouter monteert de private makerswerkruimte met de bestaande ledenauthenticatie en accountopslag; creator bewaakt de eigen accountidentiteit. Er wordt geen leverancierscontext of publicatiegezag doorgegeven.' },
   { van: 'domein:boardingpass-lezer', naar: 'domein:invoer-veld', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'de vaste boardingpassparser gebruikt dezelfde veldvorm met bron en zekerheid als vrije tekst; de veldconstructor leest geen data en geeft geen bevoegdheden' },
   { van: 'domein:invoer-lezer', naar: 'domein:boardingpass-lezer', soort: 'DOMEINRELATIE',

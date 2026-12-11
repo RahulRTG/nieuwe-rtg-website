@@ -1,6 +1,7 @@
 /* Echte HTTP-workers delen alleen PostgreSQL. Alle data leeft in een verse
    testdatabase. Geen productie- of stroomuitvalclaim. */
 'use strict';
+const loginNaDemoherstart = require('./lib/login-na-demoherstart');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const crypto = require('node:crypto');
@@ -75,7 +76,7 @@ test('RTF ondertekening: twee workers, onveranderlijke versies en procescrashher
       assert.deepEqual(historie(await lees())[v1], eerste);
     });
     const ownerLogin = async () => {
-      const r = await api(a, 'auth/login', { login: ownerEmail, password: 'Imran', pasApp: 'business' });
+      const r = await loginNaDemoherstart(() => api(a, 'auth/login', { login: ownerEmail, password: 'Imran', pasApp: 'business' }));
       assert.equal(r.status, 200, JSON.stringify(r)); return r.body.token;
     };
     let owner = await ownerLogin();

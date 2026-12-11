@@ -3,7 +3,7 @@
   "vastgelegd": "2026-12-11",
   "gemeten": {
     "makers": 8,
-    "bestanden": 80,
+    "bestanden": 81,
     "vormen": 17,
     "paren": 28,
     "metGedeeldeKern": 1,
@@ -148,7 +148,7 @@
     {
       "id": "creator",
       "naam": "Creator-laag",
-      "bestanden": 1,
+      "bestanden": 2,
       "vormen": 1,
       "talen": 3,
       "opslag": [],

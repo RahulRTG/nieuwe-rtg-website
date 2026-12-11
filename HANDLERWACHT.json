@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-11T16:03:12.421Z",
-  "commit": "3660cace3",
+  "op": "2026-12-11T16:30:52.933Z",
+  "commit": "b3a871298",
   "boomVuil": false,
-  "boomAnders": 5,
+  "boomAnders": 6,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -379,6 +379,7 @@
     "server/functies/doelgroep.js",
     "server/functies/register/cat-apps.js",
     "server/functies/register/cat-apps2.js",
+    "server/functies/register/cat-bank.js",
     "server/functies/register/cat-command.js",
     "server/functies/register/cat-democratie.js",
     "server/functies/register/cat-domeinen.js",
@@ -391,11 +392,13 @@
     "server/functies/register/cat-geld.js",
     "server/functies/register/cat-genres.js",
     "server/functies/register/cat-leden.js",
+    "server/functies/register/cat-ledengeld.js",
     "server/functies/register/cat-life.js",
     "server/functies/register/cat-life2.js",
     "server/functies/register/cat-loop-fabric.js",
     "server/functies/register/cat-partners.js",
     "server/functies/register/cat-partners2.js",
+    "server/functies/register/cat-toegang.js",
     "server/functies/register/cat-zaakregie.js",
     "server/functies/register/doelgroepen.js",
     "server/functies/register/fases.js",
@@ -489,6 +492,7 @@
     "server/kern/agenda-taal.js",
     "server/kern/agenda.js",
     "server/kern/agendatijd.js",
+    "server/kern/agent-rooster.js",
     "server/kern/agent.js",
     "server/kern/agentteken.js",
     "server/kern/ai.js",
@@ -620,6 +624,8 @@
     "server/kern/autoverkoop/herhaal.js",
     "server/kern/autoverkoop/showroom.js",
     "server/kern/avond/aanvragen.js",
+    "server/kern/avond/begroting.js",
+    "server/kern/avond/keuzeweging.js",
     "server/kern/avond/klok.js",
     "server/kern/avond/plan.js",
     "server/kern/avond/samenstellen.js",
@@ -737,6 +743,7 @@
     "server/kern/betaalopdracht/status.js",
     "server/kern/betaalopdracht/terugboeking.js",
     "server/kern/betaalopdracht/vrijgave.js",
+    "server/kern/betaalregie-catalogus.js",
     "server/kern/betaalregie-waarheid.js",
     "server/kern/betaalregie.js",
     "server/kern/betaalwaarheid/aanmaken.js",
@@ -1129,6 +1136,7 @@
     "server/kern/consent-termijn.js",
     "server/kern/consent.js",
     "server/kern/context.js",
+    "server/kern/creator-content.js",
     "server/kern/creator.js",
     "server/kern/dagcoach.js",
     "server/kern/defensie/beheer.js",
@@ -1374,6 +1382,7 @@
     "server/kern/gastzorg-profiel.js",
     "server/kern/gastzorg.js",
     "server/kern/gebouw-demo.js",
+    "server/kern/gebouw-overzicht.js",
     "server/kern/gebouw.js",
     "server/kern/gedachten.js",
     "server/kern/gegevensgesprek.js",
@@ -1511,6 +1520,7 @@
     "server/kern/hulpdienst/meldkamer.js",
     "server/kern/hulpdienst/zorg.js",
     "server/kern/huurherhaal.js",
+    "server/kern/ideeen-uitwerking.js",
     "server/kern/ideeen.js",
     "server/kern/identiteit/bezitsbewijs.js",
     "server/kern/identiteit/bezitsmeter.js",
@@ -1520,6 +1530,7 @@
     "server/kern/identiteit/demo-inlog.js",
     "server/kern/identiteit/doelen.js",
     "server/kern/identiteit/doelpoort.js",
+    "server/kern/identiteit/gegevensbewaring.js",
     "server/kern/identiteit/gegevenskaart.js",
     "server/kern/identiteit/gegevenspeiling.js",
     "server/kern/identiteit/gegevenssoorten.js",
@@ -2148,6 +2159,7 @@
     "server/kern/metier/netwerk.js",
     "server/kern/metier/opslag.js",
     "server/kern/metier/zoek.js",
+    "server/kern/metingen-beeld.js",
     "server/kern/metingen.js",
     "server/kern/mobiliteit/abonnement.js",
     "server/kern/mobiliteit/appbrug.js",
@@ -2537,6 +2549,7 @@
     "server/kern/planners/polis.js",
     "server/kern/planners/praktijk.js",
     "server/kern/planners/weddings.js",
+    "server/kern/platformfout-codes.js",
     "server/kern/platformfout.js",
     "server/kern/platformregister.js",
     "server/kern/platformregister/bediening-recht.js",
@@ -2552,6 +2565,7 @@
     "server/kern/podium/lijsten.js",
     "server/kern/podium/toegang.js",
     "server/kern/podium/zones.js",
+    "server/kern/postdatum-kalender.js",
     "server/kern/postdatum-lezer.js",
     "server/kern/postdatum.js",
     "server/kern/presentatie-beelden.js",
@@ -2714,6 +2728,7 @@
     "server/kern/rtc/stunbericht.js",
     "server/kern/rtc/turnclient.js",
     "server/kern/rtfappcatalogus-data.js",
+    "server/kern/rtfappcatalogus-leren.js",
     "server/kern/rtfbieb.js",
     "server/kern/rtfclubs.js",
     "server/kern/rtfkantoor-advies.js",
@@ -3101,6 +3116,7 @@
     "server/kern/studio/bank.js",
     "server/kern/studio/index.js",
     "server/kern/stuur.js",
+    "server/kern/stuur/beleid-lezen.js",
     "server/kern/stuur/beleid-lijsten.js",
     "server/kern/stuur/beleid.js",
     "server/kern/stuur/besmetting.js",
@@ -3314,6 +3330,7 @@
     "server/kern/vonk/vak.js",
     "server/kern/vonk/wensen.js",
     "server/kern/voorspel/index.js",
+    "server/kern/voorspel/plaatsweging.js",
     "server/kern/voorspel/rekenen.js",
     "server/kern/vracht-handelingen.js",
     "server/kern/vracht-toegang.js",
@@ -3367,6 +3384,7 @@
     "server/kern/waarde/herkomstsplitsing.js",
     "server/kern/waarde/index.js",
     "server/kern/waarde/kijken.js",
+    "server/kern/waarde/klassen-doelgebonden.js",
     "server/kern/waarde/klassen.js",
     "server/kern/waarde/omkering.js",
     "server/kern/waarde/oormerk.js",
@@ -3874,6 +3892,7 @@
     "server/media.js",
     "server/media/bestand.js",
     "server/media/disk.js",
+    "server/media/migratie.js",
     "server/media/montage.js",
     "server/media/openbare-plekken.js",
     "server/media/proef.js",
@@ -3888,6 +3907,7 @@
     "server/middleware/ai-browser-beleid.js",
     "server/middleware/apipoort.js",
     "server/middleware/blokafsplitsing.js",
+    "server/middleware/compressie-json.js",
     "server/middleware/compressie.js",
     "server/middleware/csp.js",
     "server/middleware/foundation-nog-gesloten.js",
@@ -4006,6 +4026,7 @@
     "server/opzet/kernlaag7b.js",
     "server/opzet/koppen.js",
     "server/opzet/kritiekspoor.js",
+    "server/opzet/leertoegang.js",
     "server/opzet/leverancierindex.js",
     "server/opzet/leverancierpoort.js",
     "server/opzet/leveranciersmeldingen.js",
@@ -4048,6 +4069,7 @@
     "server/opzet/schildwacht.js",
     "server/opzet/servicelaag.js",
     "server/opzet/sessieoplosser.js",
+    "server/opzet/socialetoegang.js",
     "server/opzet/standbypoort-antwoord.js",
     "server/opzet/standbypoort.js",
     "server/opzet/start.js",
@@ -4097,6 +4119,7 @@
     "server/pg/verzoektransactie.js",
     "server/pgaccounts-commit.js",
     "server/pgaccounts-intrekking.js",
+    "server/pgaccounts-schema.js",
     "server/pgaccounts.js",
     "server/pgwire/client-auth.js",
     "server/pgwire/client.js",
@@ -9441,45 +9464,45 @@
   },
   {
    "sleutel": "POST /api/les/antwoord",
-   "bestand": "server/routes/lesmaker.js:45",
+   "bestand": "server/routes/lesmaker.js:46",
    "staat": "sleutelDoorgegeven"
   },
   {
    "sleutel": "POST /api/les/apps",
-   "bestand": "server/routes/lesmaker.js:26",
+   "bestand": "server/routes/lesmaker.js:27",
    "staat": "openbaar",
    "reden": "idem"
   },
   {
    "sleutel": "POST /api/les/kijk",
-   "bestand": "server/routes/lesmaker.js:44",
+   "bestand": "server/routes/lesmaker.js:45",
    "staat": "sleutelDoorgegeven"
   },
   {
    "sleutel": "POST /api/les/leraar",
-   "bestand": "server/routes/lesmaker.js:38",
+   "bestand": "server/routes/lesmaker.js:39",
    "staat": "sleutelDoorgegeven"
   },
   {
    "sleutel": "POST /api/les/maak",
-   "bestand": "server/routes/lesmaker.js:11",
+   "bestand": "server/routes/lesmaker.js:12",
    "staat": "openbaar",
    "reden": "de lesmaker werkt op een meegestuurd profiel"
   },
   {
    "sleutel": "POST /api/les/mee",
-   "bestand": "server/routes/lesmaker.js:43",
+   "bestand": "server/routes/lesmaker.js:44",
    "staat": "openbaar",
    "reden": "idem"
   },
   {
    "sleutel": "POST /api/les/sluit",
-   "bestand": "server/routes/lesmaker.js:40",
+   "bestand": "server/routes/lesmaker.js:41",
    "staat": "sleutelDoorgegeven"
   },
   {
    "sleutel": "POST /api/les/volgende",
-   "bestand": "server/routes/lesmaker.js:39",
+   "bestand": "server/routes/lesmaker.js:40",
    "staat": "sleutelDoorgegeven"
   },
   {
@@ -9622,37 +9645,37 @@
   },
   {
    "sleutel": "POST /api/rtf/bieb",
-   "bestand": "server/routes/rtfbieb.js:16",
+   "bestand": "server/routes/rtfbieb.js:17",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/bieb/ai",
-   "bestand": "server/routes/rtfbieb.js:81",
+   "bestand": "server/routes/rtfbieb.js:82",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/bieb/catalogus",
-   "bestand": "server/routes/rtfbieb.js:20",
+   "bestand": "server/routes/rtfbieb.js:21",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/bieb/installeer",
-   "bestand": "server/routes/rtfbieb.js:24",
+   "bestand": "server/routes/rtfbieb.js:25",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/bieb/mijn",
-   "bestand": "server/routes/rtfbieb.js:34",
+   "bestand": "server/routes/rtfbieb.js:35",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/bieb/weg",
-   "bestand": "server/routes/rtfbieb.js:29",
+   "bestand": "server/routes/rtfbieb.js:30",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
@@ -9790,151 +9813,151 @@
   },
   {
    "sleutel": "POST /api/rtf/social/block",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:51",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:52",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/call",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:33",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:34",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/connect",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:46",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:45",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/connections",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:79",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:78",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/dm",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:102",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:101",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/dm/send",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:108",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:107",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/find",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:41",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:40",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/goedkeuren",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:114",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:113",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/kind/boardroom",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:79",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:80",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/kind/boardroom/herstel",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:104",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:105",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/kind/boardroom/zet",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:86",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:87",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/kind/boardroom/zetveel",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:96",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:97",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/kind/contacten",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:55",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:56",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/kind/verwijder",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:61",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:62",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/opdracht",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:140",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:139",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/oudervoeg",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:55",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:54",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/report",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:53",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:54",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/respond",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:73",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:72",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/snap/send",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:121",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:120",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/snap/view",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:128",
-   "staat": "bewaakt",
-   "wacht": "rtfSociaal"
-  },
-  {
-   "sleutel": "POST /api/rtf/social/snaps",
    "bestand": "server/routes/social/gezinnen/vrienden.js:127",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
+   "sleutel": "POST /api/rtf/social/snaps",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:126",
+   "staat": "bewaakt",
+   "wacht": "rtfSociaal"
+  },
+  {
    "sleutel": "POST /api/rtf/social/stories",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:141",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:140",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/story/post",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:134",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:133",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/story/view",
-   "bestand": "server/routes/social/gezinnen/vrienden.js:142",
+   "bestand": "server/routes/social/gezinnen/vrienden.js:141",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
   {
    "sleutel": "POST /api/rtf/social/unblock",
-   "bestand": "server/routes/social/gezinnen/toezicht.js:52",
+   "bestand": "server/routes/social/gezinnen/toezicht.js:53",
    "staat": "bewaakt",
    "wacht": "rtfSociaal"
   },
@@ -9946,259 +9969,259 @@
   },
   {
    "sleutel": "POST /api/rtf/spel/antwoord",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/arcade-bord",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/arcade-score",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/dag",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/dag-klaar",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/dag-start",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/kijk",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/klasgenoten",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/mijn",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/nabespreking",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/naspelen",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/nieuw",
-   "bestand": "server/routes/spellen.js:129",
+   "bestand": "server/routes/spellen.js:127",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/online",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/opgeven",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/praat",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/praat-stuur",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/prestaties",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/projectie-open",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/projectie-sluit",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/rahul",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/random",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/replay",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/sneek-bord",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/sneek-score",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/staat",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/stand",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/sudoku-klaar",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/sudoku-nieuw",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/team-antwoord",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/team-mijn",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/team-nieuw",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/team-nodig",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/team-verlaat",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/toernooi-antwoord",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/toernooi-mijn",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/toernooi-nieuw",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/toernooi-staat",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/toewijzen",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/uitslagen",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/varianten",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/zet",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/zichtbaar",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
   {
    "sleutel": "POST /api/rtf/spel/zichtbaar-zet",
-   "bestand": "server/routes/spellen.js:138",
+   "bestand": "server/routes/spellen.js:136",
    "staat": "bewaakt",
    "wacht": "rtfSpeler -> rtf.verifieerProfiel"
   },
@@ -10216,7 +10239,7 @@
   },
   {
    "sleutel": "POST /api/rtf/toegang",
-   "bestand": "server/routes/rtfbieb.js:43",
+   "bestand": "server/routes/rtfbieb.js:44",
    "staat": "bewaakt",
    "wacht": "profiel"
   },

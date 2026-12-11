@@ -1,6 +1,6 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1248,
+  "catalogi": 1249,
   "verschillendeNamen": 757,
   "namenInMeerDomeinen": 136,
   "woordenMetMeerBetekenissen": 118,
@@ -544,7 +544,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 255,
+  "dubbelingenZonderNaam": 263,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -1097,7 +1097,7 @@
           "bestanden": [
             "server/kern/identiteit/gegevenssoorten.js"
           ],
-          "leden": 13,
+          "leden": 11,
           "voorbeeld": [
             "naam",
             "codenaam",
@@ -3803,5 +3803,5 @@
       ]
     }
   ],
-  "bestanden": 4914
+  "bestanden": 4937
 }

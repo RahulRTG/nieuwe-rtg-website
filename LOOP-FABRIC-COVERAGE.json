@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3079,
+    "kernelFiles": 3094,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 654
+        "files": 663
       },
       {
         "group": "aanmeldingen",
@@ -102,7 +102,7 @@
       },
       {
         "group": "avond",
-        "files": 5
+        "files": 7
       },
       {
         "group": "bank",
@@ -342,7 +342,7 @@
       },
       {
         "group": "identiteit",
-        "files": 29
+        "files": 30
       },
       {
         "group": "initdata",
@@ -710,7 +710,7 @@
       },
       {
         "group": "stuur",
-        "files": 74
+        "files": 75
       },
       {
         "group": "tenant",
@@ -762,7 +762,7 @@
       },
       {
         "group": "voorspel",
-        "files": 2
+        "files": 3
       },
       {
         "group": "vrijgave",
@@ -774,7 +774,7 @@
       },
       {
         "group": "waarde",
-        "files": 15
+        "files": 16
       },
       {
         "group": "wacht",
@@ -1066,6 +1066,7 @@
       "server/kern/agenda-ics.js",
       "server/kern/agenda-pro.js",
       "server/kern/agenda.js",
+      "server/kern/agent-rooster.js",
       "server/kern/agent.js",
       "server/kern/ai.js",
       "server/kern/ai/contextpakket.js",
@@ -1568,6 +1569,7 @@
       "server/kern/gast/sessie.js",
       "server/kern/gast/verzoek.js",
       "server/kern/gastzorg.js",
+      "server/kern/gebouw-overzicht.js",
       "server/kern/gebouw.js",
       "server/kern/gedachten.js",
       "server/kern/gegevensgesprek.js",
@@ -1650,6 +1652,7 @@
       "server/kern/hulpdienst/meldkamer.js",
       "server/kern/hulpdienst/zorg.js",
       "server/kern/huurherhaal.js",
+      "server/kern/ideeen-uitwerking.js",
       "server/kern/ideeen.js",
       "server/kern/identiteit/bezitsbewijs.js",
       "server/kern/identiteit/bezitsmeter.js",
@@ -3672,12 +3675,12 @@
       "server/functies/register/cat-apps2.js",
       "server/functies/register/cat-domeinen.js",
       "server/functies/register/cat-domeinen2.js",
-      "server/functies/register/cat-domeinen3.js",
-      "server/functies/register/cat-domeinen4.js",
       "server/functies/register/cat-foundation-domeinen.js",
       "server/functies/register/cat-geld.js",
+      "server/functies/register/cat-ledengeld.js",
       "server/functies/register/cat-life.js",
       "server/functies/register/cat-life2.js",
+      "server/functies/register/cat-toegang.js",
       "server/inzagelog-bewaring.js",
       "server/inzagelog-lezen.js",
       "server/kern/aanmeldingen.js",
@@ -4310,6 +4313,7 @@
       "server/kern/streefbeeld.js",
       "server/kern/stroomticket.js",
       "server/kern/stuur.js",
+      "server/kern/stuur/beleid-lezen.js",
       "server/kern/stuur/beleid-lijsten.js",
       "server/kern/stuur/beleid.js",
       "server/kern/stuur/classificatie.js",
@@ -4735,7 +4739,7 @@
     "feedbackComplaintCandidates": [
       "server/betaal/connect/melding.js",
       "server/betaal/connect/reconciliatie.js",
-      "server/functies/register/cat-domeinen4.js",
+      "server/functies/register/cat-ledengeld.js",
       "server/kern/aanmeldingen/abonnementsherstel.js",
       "server/kern/appcatalogus-rijen/deel1b.js",
       "server/kern/appgids-data/deel9.js",
@@ -5423,9 +5427,9 @@
       "server/functies.js",
       "server/functies/register/cat-apps.js",
       "server/functies/register/cat-domeinen3.js",
-      "server/functies/register/cat-domeinen4.js",
       "server/functies/register/cat-genres.js",
       "server/functies/register/cat-leden.js",
+      "server/functies/register/cat-ledengeld.js",
       "server/functies/register/cat-life.js",
       "server/functies/register/cat-partners.js",
       "server/functies/register/doelgroepen.js",
@@ -5451,6 +5455,7 @@
       "server/kern/afhaalcode.js",
       "server/kern/agenda-pro.js",
       "server/kern/agenda.js",
+      "server/kern/agent-rooster.js",
       "server/kern/agent.js",
       "server/kern/agentteken.js",
       "server/kern/ai.js",
@@ -5567,6 +5572,7 @@
       "server/kern/consent-lezers.js",
       "server/kern/consent-register-grens.js",
       "server/kern/context.js",
+      "server/kern/creator-content.js",
       "server/kern/creator.js",
       "server/kern/defensie/index.js",
       "server/kern/democratie/partijen.js",
@@ -5658,6 +5664,7 @@
       "server/kern/hospitality-universe/director.js",
       "server/kern/huis.js",
       "server/kern/hulpdienst/index.js",
+      "server/kern/ideeen-uitwerking.js",
       "server/kern/ideeen.js",
       "server/kern/identiteit/demo-inlog.js",
       "server/kern/initdata/deel2-kern.js",
@@ -5940,6 +5947,7 @@
       "server/kern/studio/aiwerk.js",
       "server/kern/studio/index.js",
       "server/kern/stuur.js",
+      "server/kern/stuur/beleid-lezen.js",
       "server/kern/stuur/beleid-lijsten.js",
       "server/kern/stuur/beleid.js",
       "server/kern/stuur/bevestiging.js",
@@ -6002,6 +6010,7 @@
       "server/kern/vertegenwoordiging/machtiging.js",
       "server/kern/vonk/wensen.js",
       "server/kern/voorspel/index.js",
+      "server/kern/voorspel/plaatsweging.js",
       "server/kern/voorspel/rekenen.js",
       "server/kern/vrijheid/beeld.js",
       "server/kern/waarde/policy.js",
@@ -6422,6 +6431,7 @@
       "server/functies/register/cat-loop-fabric.js",
       "server/functies/register/cat-partners.js",
       "server/functies/register/cat-partners2.js",
+      "server/functies/register/cat-toegang.js",
       "server/functies/register/doelgroepen.js",
       "server/functies/register/fasetreden.js",
       "server/functies/register/index.js",
@@ -6790,6 +6800,7 @@
       "server/kern/hoteldorp/tools/index.js",
       "server/kern/hulpdienst/index.js",
       "server/kern/hulpdienst/zorg.js",
+      "server/kern/ideeen-uitwerking.js",
       "server/kern/identiteit/bezitspaden.js",
       "server/kern/identiteit/bezitsstand.js",
       "server/kern/identiteit/commercieel.js",
@@ -7346,6 +7357,7 @@
       "server/kern/staffseed2.js",
       "server/kern/stroomticket.js",
       "server/kern/stuur.js",
+      "server/kern/stuur/beleid-lezen.js",
       "server/kern/stuur/beleid-lijsten.js",
       "server/kern/stuur/beleid.js",
       "server/kern/stuur/gereedschap.js",
@@ -7432,7 +7444,7 @@
       "server/kern/vonk/match.js",
       "server/kern/vonk/selectie.js",
       "server/kern/vonk/state.js",
-      "server/kern/voorspel/index.js",
+      "server/kern/voorspel/plaatsweging.js",
       "server/kern/voorspel/rekenen.js",
       "server/kern/vracht-handelingen.js",
       "server/kern/vracht-toegang.js",
@@ -7658,6 +7670,7 @@
       "server/meetpoort.js",
       "server/meting-lus.js",
       "server/middleware/apipoort.js",
+      "server/middleware/compressie-json.js",
       "server/middleware/compressie.js",
       "server/middleware/foundation-nog-gesloten.js",
       "server/middleware/foundation-productiepoort.js",
@@ -8478,7 +8491,7 @@
         "mutationRoutes": 471,
         "declaredMutationSemantics": 173,
         "sourceFileCount": 43,
-        "kernelDependencyCount": 197,
+        "kernelDependencyCount": 198,
         "screenCount": 27,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -8525,7 +8538,7 @@
           "server/kern/bedrijfscontrole.js",
           "server/kern/betaalwaarheid/bewijs.js"
         ],
-        "kernelDependenciesOmitted": 173,
+        "kernelDependenciesOmitted": 174,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -13862,7 +13875,7 @@
         "mutationRoutes": 9,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 16,
+        "kernelDependencyCount": 18,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/avond.js",
@@ -13871,6 +13884,8 @@
         "sourceFilesOmitted": 0,
         "kernelDependencies": [
           "server/kern/avond/aanvragen.js",
+          "server/kern/avond/begroting.js",
+          "server/kern/avond/keuzeweging.js",
           "server/kern/avond/klok.js",
           "server/kern/avond/plan.js",
           "server/kern/avond/samenstellen.js",
@@ -16348,7 +16363,7 @@
         "mutationRoutes": 1034,
         "declaredMutationSemantics": 333,
         "sourceFileCount": 208,
-        "kernelDependencyCount": 2973,
+        "kernelDependencyCount": 2988,
         "screenCount": 40,
         "sourceFiles": [
           "server/routes/agenda.js",
@@ -16395,7 +16410,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2949,
+        "kernelDependenciesOmitted": 2964,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -18704,7 +18719,7 @@
         "mutationRoutes": 56,
         "declaredMutationSemantics": 14,
         "sourceFileCount": 19,
-        "kernelDependencyCount": 35,
+        "kernelDependencyCount": 36,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/balans.js",
@@ -18751,7 +18766,7 @@
           "server/kern/rahul-omgang.js",
           "server/kern/rahul.js"
         ],
-        "kernelDependenciesOmitted": 11,
+        "kernelDependenciesOmitted": 12,
         "screens": [
           "public/apps/chauffeur.html",
           "public/apps/oog.html",
@@ -21949,7 +21964,7 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 30,
+        "kernelDependencyCount": 31,
         "screenCount": 9,
         "sourceFiles": [
           "server/routes/member/persoonlijk-concept.js",
@@ -21980,10 +21995,10 @@
           "server/kern/rahul-hart.js",
           "server/kern/rahul-omgang.js",
           "server/kern/rahul.js",
-          "server/kern/stuur/beleid-lijsten.js",
-          "server/kern/stuur/beleid.js"
+          "server/kern/stuur/beleid-lezen.js",
+          "server/kern/stuur/beleid-lijsten.js"
         ],
-        "kernelDependenciesOmitted": 6,
+        "kernelDependenciesOmitted": 7,
         "screens": [
           "public/apps/app.html",
           "public/apps/camera.html",
@@ -23924,7 +23939,7 @@
         "mutationRoutes": 53,
         "declaredMutationSemantics": 20,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 21,
+        "kernelDependencyCount": 22,
         "screenCount": 5,
         "sourceFiles": [
           "server/routes/appstore/kantoor.js",
@@ -23955,6 +23970,7 @@
           "server/kern/mutatie.js",
           "server/kern/namens/versmalling-besluit.js",
           "server/kern/namens/versmalling.js",
+          "server/kern/platformfout-codes.js",
           "server/kern/platformfout.js"
         ],
         "kernelDependenciesOmitted": 0,
@@ -24067,7 +24083,7 @@
         "mutationRoutes": 10,
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 15,
+        "kernelDependencyCount": 16,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/appstore/uitgever.js"
@@ -24088,6 +24104,7 @@
           "server/kern/mutatie.js",
           "server/kern/namens/versmalling-besluit.js",
           "server/kern/namens/versmalling.js",
+          "server/kern/platformfout-codes.js",
           "server/kern/platformfout.js"
         ],
         "kernelDependenciesOmitted": 0,
@@ -27521,7 +27538,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 2939,
+        "kernelDependencyCount": 2954,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/code.js",
@@ -27555,7 +27572,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2915,
+        "kernelDependenciesOmitted": 2930,
         "screens": [
           "public/apps/geld.html"
         ],
@@ -27967,7 +27984,7 @@
         "mutationRoutes": 14,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 4,
-        "kernelDependencyCount": 182,
+        "kernelDependencyCount": 183,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-rechten.js",
@@ -28002,7 +28019,7 @@
           "server/kern/bedrijfscontrole.js",
           "server/kern/betaalwaarheid/bewijs.js"
         ],
-        "kernelDependenciesOmitted": 158,
+        "kernelDependenciesOmitted": 159,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -28202,7 +28219,7 @@
         "mutationRoutes": 4,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 2942,
+        "kernelDependencyCount": 2957,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/winkel.js",
@@ -28236,7 +28253,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2918,
+        "kernelDependenciesOmitted": 2933,
         "screens": [
           "public/apps/app.html"
         ],
@@ -28574,7 +28591,7 @@
         "mutationRoutes": 5,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 2939,
+        "kernelDependencyCount": 2954,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/vertaal.js",
@@ -28607,7 +28624,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2915,
+        "kernelDependenciesOmitted": 2930,
         "screens": [
           "public/apps/vertaler.html"
         ],
@@ -28682,7 +28699,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 30,
+        "kernelDependencyCount": 31,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/persoonlijk.js"
@@ -28711,10 +28728,10 @@
           "server/kern/rahul-hart.js",
           "server/kern/rahul-omgang.js",
           "server/kern/rahul.js",
-          "server/kern/stuur/beleid-lijsten.js",
-          "server/kern/stuur/beleid.js"
+          "server/kern/stuur/beleid-lezen.js",
+          "server/kern/stuur/beleid-lijsten.js"
         ],
-        "kernelDependenciesOmitted": 6,
+        "kernelDependenciesOmitted": 7,
         "screens": [
           "public/apps/app.html"
         ],
@@ -31589,7 +31606,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 30,
+        "kernelDependencyCount": 31,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/persoonlijk.js"
@@ -31618,10 +31635,10 @@
           "server/kern/rahul-hart.js",
           "server/kern/rahul-omgang.js",
           "server/kern/rahul.js",
-          "server/kern/stuur/beleid-lijsten.js",
-          "server/kern/stuur/beleid.js"
+          "server/kern/stuur/beleid-lezen.js",
+          "server/kern/stuur/beleid-lijsten.js"
         ],
-        "kernelDependenciesOmitted": 6,
+        "kernelDependenciesOmitted": 7,
         "screens": [
           "public/apps/app.html"
         ],

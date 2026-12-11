@@ -1,5 +1,40 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Atomische accountsynchronisatie en kleinere domeineigenaren — 11 december 2026
+
+Bron `5cd164f01` sluit een crashvenster in de legacy-accountspiegel: de
+accountwijziging en PostgreSQL-notificatie worden samen gecommit. Een worker
+kan daardoor niet meer tussen opslag en melding verdwijnen terwijl een andere
+worker de oude sessie blijft toelaten. Drie echte PostgreSQL-tegenproeven falen
+op de eerdere bron en slagen na herstel. De volledige officiële ronde op deze
+bron slaagt: **229/229 tests in alle 70 bestanden**, zonder skips, met eigen
+tijdelijke PostgreSQL-databases en Redis. Dit bewijs is aan die bron gebonden.
+
+De volgende drie bronstappen (`cde464224`, `464856d85`, `4dd7eddd2`) geven
+planning, inhoudelijke catalogi, meetbeelden, kalenderparsing en mediatransport
+eigen modules. De complete verplaatste functiebronnen en catalogusexports
+blijven gelijk. De gerichte reeksen slagen: 57 planning-/domeintoetsen, tien
+PostgreSQL-accounttoetsen, 83 beleidscontroles en 99 meet-/transporttoetsen.
+De eerste planningreeks vond een ontbrekende tijdzone-import; die is hersteld
+en de vier betrokken agenttoetsen slagen opnieuw. Deze reeksen overlappen en
+zijn geen opgetelde platformkwalificatie.
+
+Bron `6216df346` beperkt sociale toegang per afnemer; 159 gerichte en 129
+consumenttoetsen slagen. Bron `b3a871298` beperkt onderwijs- en bibliotheekroutes
+tot hun eigen handelingen. Een lesmaker kan catalogi lezen maar geen app
+installeren; bijles kan het leerpaspoort lezen maar geen onderwijsbewijs
+schrijven. De latere opbouw van bibliotheken blijft ondersteund. Alle 74
+onderwijs-/grensproeven en twaalf aanvullende bibliotheekproeven slagen.
+
+De officiële keuring op `b3a871298` meet **287 omvangwaarschuwingen**, één harde
+overschrijding en 118 naamgroepen. De omvanggrens van 287 is gehaald. De
+route-interface meet **1331** namen, **232** gedeelde namen, maximaal 44 per
+bestand en nul ongebruikte kernimports. Alle 272 oorspronkelijke vervaldata
+blijven ongewijzigd. Vier verlopen omvangafspraken en twee koppelingsafspraken
+blijven open. Deze voortgang is geen productievrijgave. De latere bronstappen
+vragen nog een volledige kwalificatie van de afgeronde kandidaat.
+
+
 
 
 ## Werktoegang, opslaggrens en cataloguseigenaren — 11 december 2026

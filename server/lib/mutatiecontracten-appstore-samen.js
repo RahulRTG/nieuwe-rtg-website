@@ -10,7 +10,7 @@ function zet(pad, klasse, lezen, uitleg, kantoor = false) {
       uitleg: kantoor ? 'Bestaande kantoorpoort met eigen persoonsinlog; eigen werk en eigen bezwaar aftekenen weigert de kern.' : 'Actor uit de sessie, uitgever uit bestaande tenantbinding; leden lezen en wissen alleen eigen inhoud, publicatie hercontroleert app, versie en toestemming.' },
     stand: lezen ? 'NOT_APPLICABLE' : klasse === 'nietHerhaalbaar' ? 'INTENTIONALLY_NON_IDEMPOTENT' : 'PROTECTED',
     waarom: uitleg,
-    bewijs: { op, gemeten: 'test/appstore-samen.test.js en test/appstore-samen.e2e.js: expliciete bevestiging, isolatie, private zichtbaarheid, moderatie, onafhankelijk bezwaar, diskherstart, export en wissen; lokale fixtures, geen productievrijgave' },
+    bewijs: { op, gemeten: 'test/appstore-samen.test.js, test/appstore-media.test.js, test/appstore-media-opslag.test.js en test/appstore-samen.e2e.js: expliciete bevestiging, isolatie, private zichtbaarheid, moderatie, onafhankelijk bezwaar, SQL-reservering, procescrash, opslagfouten, export en wissen; lokale fixtures, geen productievrijgave' },
     afgetekend: { door: 'Codex; code en lokale proeven, geen menselijke aftekening', op },
     ...(lezen ? { nagekeken: 'Projectie uit de eigen appgegevens; geen inhoud delen of extern effect.' } : {})
   };
@@ -24,4 +24,7 @@ for (const deur of ['persoon', 'uitgever', 'kantoor']) {
   zet('/api/appstore/' + deur + '/samen', 'idempotent', true, 'Lezen binnen de bestaande uitgevers- of kantoorbevoegdheid.', deur === 'kantoor');
   zet('/api/appstore/' + deur + '/samen/besluit', 'nietHerhaalbaar', false, 'Besluiten op de gelezen revisie; dezelfde mens beoordeelt het eigen bezwaar niet.', deur === 'kantoor');
 }
+zet('/api/appstore/media/lees', 'idempotent', true, 'Alleen de eigenaar kan een eigen foto na stoppen exporteren.');
+zet('/api/appstore/media/wis', 'idempotent', false, 'Direct onleesbaar; wisontvangst volgt pas na gecontroleerde verwijdering van opslag en cache.');
+for (const deur of ['persoon', 'uitgever', 'kantoor']) zet('/api/appstore/' + deur + '/samen/media', 'idempotent', true, 'Alleen media uit bijdragen binnen de bestaande moderatiebevoegdheid.', deur === 'kantoor');
 module.exports = { CONTRACTEN };

@@ -165,7 +165,8 @@ function maakMedia({ dir, env }) {
 
   return { MEDIA_DIR, backendNaam: backend.naam, isRef, url, naamVan, pad, bewaar, bewaarPubliek,
     bewaarBestandPubliek, bewaarBestandPrive, soortVanBuffer, leesBuf, leesDataUrl,
-    verwijder, bestaat, serveer, serveerLink, toon: toegang.toon, migreerDb };
+    verwijder, bestaat, serveer, serveerLink, toon: toegang.toon, migreerDb,
+    ...require('./media/prive-leven').maakPriveLeven({ backend, cache, put }) };
 }
 
 module.exports = { maakMedia, sigV4, afgeleideSleutel };

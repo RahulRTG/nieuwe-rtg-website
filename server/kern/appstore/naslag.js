@@ -43,6 +43,7 @@ const { maakBrug } = require('./brug');
    levert een zevende methode stilletjes `unknown` op. */
 const VORMEN = {
   ...require('./samen-contract').VORMEN,
+  ...require('./media-contract').VORMEN,
   'profiel.wieBenIk': { args: null, uit: '{ codenaam: string; taal: string; pas: string; let: string }' },
   'opslag.lees': { args: '{ sleutel: string }', uit: '{ sleutel: string; waarde: string | null }' },
   'opslag.lijst': { args: null, uit: '{ sleutels: string[] }' },

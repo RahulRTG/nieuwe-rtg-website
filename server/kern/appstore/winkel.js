@@ -1,22 +1,7 @@
-/* ============================================================================
-   DE WINKELKANT -- wat een LID van de App Store ziet, kiest en verleent.
-
-   DE REGEL DIE DIT BESTAND STUURT: VRAGEN EN VERLENEN ZIJN TWEE DINGEN.
-
-   Het manifest van een app VRAAGT machtigingen; het lid VERLEENT ze, stuk voor
-   stuk, en kan er later een intrekken zonder de app te verwijderen. Daarom staan
-   ze ook apart opgeslagen. Een winkel die installeren en toestemming tot een
-   knop maakt, heeft geen toestemming maar een drempel gemaakt.
-
-   TWEE DINGEN DIE HIER MET OPZET NIET GEBEUREN.
-
-   Er staat geen beoordeling, geen sterrensysteem en geen ranglijst. CLAUDE.md
-   verbiedt kunstmatige urgentie en ranglijsten buiten het potje; een winkel
-   waarin apps elkaar verdringen, is precies zo'n mechaniek. Wat er wel staat is
-   wat een app doet, van wie hij is, wat hij vraagt en wanneer hij is gekeurd.
-
-   Gratis en betaalde apps volgen dezelfde verlening; RTG Pay bepaalt de aanschaf.
-   ========================================================================== */
+/* De winkelkant: installeren en machtigingen verlenen zijn aparte keuzes.
+   Het manifest vraagt; het lid verleent en kan elk recht weer intrekken.
+   De leesprojecties wonen in etalage.js, opruimen in opruim.js. Gratis en
+   betaalde apps volgen dezelfde verlening; RTG Pay bepaalt de aanschaf. */
 'use strict';
 
 const { toonbaar, isMachtiging } = require('./machtigingen');
@@ -138,6 +123,7 @@ function maakWinkel(kern) {
       const d = (v && v.manifest.doelen ? v.manifest.doelen[id] : null) || oudeDoelen[id];
       if (d) gaf[id] = d;
     }
+    if (JSON.stringify([...huidig.machtigingen].sort()) !== JSON.stringify([...uniek].sort())) huidig.runtimeRevisie = (huidig.runtimeRevisie || 0) + 1;
     if (huidig.machtigingen.includes('samen.deelnemen') !== uniek.includes('samen.deelnemen')) huidig.samenRevisie = (huidig.samenRevisie || 0) + 1;
     huidig.machtigingen = uniek; huidig.doelen = gaf; huidig.at = nu();
     huidig.versmald = Object.keys(versmald).length ? versmald : null;

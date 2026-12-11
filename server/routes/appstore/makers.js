@@ -5,6 +5,8 @@
 
 exports.uitgever = ({ app, supplierAuth, appstore }, metOrg) => {
   /* mutatie: idempotent -- eigen gedeelde inhoud modereren */
+  /* mutatie: idempotent -- media lezen binnen de bestaande moderatiebevoegdheid */
+  app.post('/api/appstore/uitgever/samen/media', supplierAuth, metOrg((req, p) => appstore.appMedia.lees(req.actor && req.actor.lidKey, req.body.sleutel, req.body.id, false, p.org)));
   app.post('/api/appstore/uitgever/samen', supplierAuth, metOrg((req, p) => appstore.samen.beheer(p.org, req.body.sleutel)));
   /* mutatie: nietHerhaalbaar -- een mens op naam besluit op de gelezen revisie */
   app.post('/api/appstore/uitgever/samen/besluit', supplierAuth, metOrg((req, p) => appstore.samen.besluit(p.org, req.actor && req.actor.lidKey, req.body.sleutel, req.body)));
@@ -28,6 +30,8 @@ exports.uitgever = ({ app, supplierAuth, appstore }, metOrg) => {
 
 exports.persoon = ({ app, auth, appstore }, metPersoon) => {
   /* mutatie: idempotent -- eigen gedeelde inhoud modereren */
+  /* mutatie: idempotent -- media lezen binnen de eigen uitgeverij */
+  app.post('/api/appstore/persoon/samen/media', auth, metPersoon(true, (req, p) => appstore.appMedia.lees(req.session.key, req.body.sleutel, req.body.id, false, p.org)));
   app.post('/api/appstore/persoon/samen', auth, metPersoon(true, (req, p) => appstore.samen.beheer(p.org, req.body.sleutel)));
   /* mutatie: nietHerhaalbaar -- een mens op naam besluit op de gelezen revisie */
   app.post('/api/appstore/persoon/samen/besluit', auth, metPersoon(true, (req, p) => appstore.samen.besluit(p.org, req.session.key, req.body.sleutel, req.body)));

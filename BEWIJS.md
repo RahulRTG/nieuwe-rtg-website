@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3239 bestanden en 21573 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3241 bestanden en 21586 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3239 |
-| losse beweringen (`test(...)`) | 21573 |
+| toetsbestanden | 3241 |
+| losse beweringen (`test(...)`) | 21586 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 564 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3015 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 187 |
 | alleen in de kop *genoemd*, nog niet gemeten | 0 |
-| niets van beide | 37 |
+| niets van beide | 39 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-2788 bestanden, 20736 beweringen.
+2790 bestanden, 20749 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -165,8 +165,10 @@ toets omvalt.
 | `appstore-lab-toestemming-routes.test.js` | 15 | gezakt op `liegpoort /api/` | ACHT ROUTES UIT DE SAMENVOEGING DIE NOOIT OVER DE DRAAD ZIJN GEGAAN. De contextbrug (kern/appstore/context.js), de firewall (kern/consent-relaties.js) en de fondsschakel (kern/labfonds/onderzoek.js) hebben alle drie... |
 | `appstore-levensloop.test.js` | 7 | -- | DE LEVENSLOOP NA PUBLICATIE -- een intrekking sluit uitvoering, maar laat de eigenaar zijn inhoud en aankoopafhandeling beheren. Herinzenden vraagt een nieuwe keuring; schorsen volgt dezelfde intrekroute; dezelfde... |
 | `appstore-manifestlezer.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `appstore-media-opslag.test.js` | 1 | -- | Echte procescrash en SQL-writefouten. PostgreSQL alleen met een expliciete, geïsoleerde database; dezelfde proef draait standaard op SQLite. |
+| `appstore-media.test.js` | 11 | -- | Foto-inhoud doorloopt de echte scanner, beeldcontrole en diskopslag. Deze lokale proeven meten isolatie, races, herstel en eigen uitgang; geen claim over productie-ClamAV, S3-multiserveropruiming of een werkelijk cohort. |
 | `appstore-meting.test.js` | 10 | gezakt op `!==->===#0` | CIJFERS OVER EEN APP -- en of er werkelijk geen mens in zit. Besloten op 27 augustus 2026: privacyarme tellingen per dag. |
-| `appstore-persoon.test.js` | 14 | gezakt op `liegpoort /api/` | DE GEVERIFIEERDE PERSOON ALS UITGEVER -- en de grens die eraan hangt. Besloten op 27 augustus 2026: een geverifieerd persoon mag publiceren, maar alleen GRATIS. |
+| `appstore-persoon.test.js` | 15 | gezakt op `liegpoort /api/` | DE GEVERIFIEERDE PERSOON ALS UITGEVER -- en de grens die eraan hangt. Besloten op 27 augustus 2026: een geverifieerd persoon mag publiceren, maar alleen GRATIS. |
 | `appstore-prive-lus.test.js` | 7 | -- | PRIVÉ TOT BEVESTIGDE VERBETERING. Controleert de werkelijke App Store-kern: geen catalogus- of bestandslek, hercontrole bij intrekken, gescheiden eigen bron, concurrent bewaren, expliciet gedeelde feedback en een... |
 | `appstore-samen.test.js` | 10 | -- | Gedeelde tekst bewaakt toestemming, appisolatie, onafhankelijk bezwaar en de eigen uitgang. Echte kern met lokale scannerfixture. |
 | `appstore-teruggave-actor.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | rechtDoe EIST ZELF EEN ACTOR (11 oktober 2026). De route zet de sessiesleutel al mee, maar een toekomstige aanroeper zonder `doorKey` mag geen besluit over andermans geld vastleggen -- ook niet met een naam als label. |

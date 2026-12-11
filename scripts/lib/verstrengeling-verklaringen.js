@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:appstore', naar: 'domein:uploadquarantaine', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'De appfoto-upload gebruikt de bestaande pure decodeerfunctie voor dezelfde strikte data-URL en bytegrens als de quarantaine. De scanner blijft via de bestaande antiviruspoort aangesloten; app-eigendom en bevestigde mediaontvangsten blijven bij App Store.' },
   { van: 'domein:personalos', naar: 'domein:toegankelijk', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'PersonalOS projecteert het bestaande toegankelijkheidsprofiel in de persoonlijke compositie; kern/toegankelijk blijft eigenaar en PersonalOS maakt geen tweede profiel of bevoegdheid' },
   /* HET REISAANBOD EN HET REISBUREAU DELEN EEN DEUR. kern/reisaanbod.js schrijft

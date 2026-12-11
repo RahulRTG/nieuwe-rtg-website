@@ -58,6 +58,7 @@ const TOETSEN = Object.freeze([
   'test/kritiekspoor-auditboek.pg.test.js',
   'test/auditspoor-atomair.pg.test.js',
   'test/collectie-meervoudig.pg.test.js',
+  'test/appstore-media-opslag.test.js',
   'test/aanmelding-workers.pg.test.js',
   'test/aanmelding-crash.pg.test.js'
 ]);

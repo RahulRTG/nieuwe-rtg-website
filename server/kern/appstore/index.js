@@ -37,7 +37,7 @@ const { INZENDINGEN_PER_UUR } = require('./versies');
    ./besluit.js (versie). */
 const STATUS_VERSIE = ['wacht-op-mens', 'gepubliceerd', 'geweigerd', 'ingetrokken'];
 
-function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, progressieMag, GEEN_PROGRESSIE, serviceZaken }) {
+function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, progressieMag, GEEN_PROGRESSIE, serviceZaken, media, bewerkCollectie, store }) {
   /* De gebeurtenissenstroom loopt over de BUS, en de bus doet de envelop.
 
      Hier stond eerst een eigen laag (kern/gebeurtenis.js) die zelf een envelop
@@ -137,6 +137,7 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   motor.feedback = require('./feedback').maakFeedback({ ...motor, serviceZaken });
   const winkel = require('./winkel').maakWinkel(motor);
   motor.samen = require('./samen').maakSamen(motor, (key, sleutel) => winkel.open(key, sleutel, false));
+  motor.appMedia = require('./media-inhoud').maakAppMedia({ kern: motor, media, antivirus, bewerkCollectie, store, toegang: (key, sleutel) => winkel.open(key, sleutel, false) });
   motor.gegevens = require('./gegevens').maakGegevens(motor);
   /* Het inkoopdossier leest alleen (./dossier.js): wie de leverancier is, wat er
      draait, wat het mag, wat het nooit krijgt en wat wij NIET kunnen aantonen.

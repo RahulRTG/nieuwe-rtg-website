@@ -53,8 +53,8 @@ module.exports = (kern) => {
 
   /* De cel vernietigen: de app weg EN alles wat hij voor dit lid bewaarde, in
      een handeling, met de opgave van wat er verdween. */
-  app.post('/api/appstore/vernietig', auth, (req, res) => antwoord(res, appstoreWinkel.vernietig(req.session.key, req.body.sleutel)));   /* mutatie: idempotent -- twee keer vernietigen laat dezelfde lege stand achter */
-  app.post('/api/appstore/wis-opslag', auth, (req, res) => antwoord(res, appstoreWinkel.wisOpslag(req.session.key, req.body.sleutel)));   /* mutatie: idempotent -- twee keer wissen laat dezelfde lege opslag */
+  app.post('/api/appstore/vernietig', auth, async (req, res) => antwoord(res, await appstoreWinkel.vernietig(req.session.key, req.body.sleutel)));   /* mutatie: idempotent -- twee keer vernietigen laat dezelfde lege stand achter */
+  app.post('/api/appstore/wis-opslag', auth, async (req, res) => antwoord(res, await appstoreWinkel.wisOpslag(req.session.key, req.body.sleutel)));   /* mutatie: idempotent -- twee keer wissen laat dezelfde lege opslag */
 
   // wat de celpagina nodig heeft om een app te openen
   /* mutatie: idempotent -- lezen */
@@ -73,12 +73,12 @@ module.exports = (kern) => {
      op de route zou de ene of de andere helft van de waarheid zijn. De
      verklaring staat daarom per methode in kern/appstore/brug.js, waar
      kern/mutatie.js hem structureel afdwingt. */
-  app.post('/api/appstore/brug', auth, (req, res) => {
+  app.post('/api/appstore/brug', auth, async (req, res) => {
     if (geenGast(req, res)) return;
     const sleutel = String(req.body.sleutel || '');
     const open = appstoreWinkel.open(req.session.key, sleutel, false);
     if (open.error) return res.status(open.status || 400).json({ error: open.error });
-    const r = appstoreBrug.roep({
+    const r = await appstoreBrug.roep({
       key: req.session.key, sleutel, methode: req.body.methode, args: req.body.args,
       codenaam: codenaamVan(req.session.key), taal: req.body.taal || 'nl', pas: req.session.tier,
       /* Wat het lid VERLEENDE bepaalt of het mag; wat het manifest VRAAGT gaat

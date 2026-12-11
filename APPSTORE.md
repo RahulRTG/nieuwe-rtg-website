@@ -1,5 +1,8 @@
 # De RTG App Store — het derdenkanaal
 
+Eigen foto’s, de gecontroleerde verwijderketen en live volgen zijn uitgewerkt in
+[Appmedia en live inhoud](docs/appstore-media-en-live.md).
+
 Dit bestand hoort bij `PLATFORM.md` zoals `GELD.md` en `TENANT.md` dat doen: daar
 staat waar het huis heen gaat, hier staat hoe er iets van BUITEN binnenkomt.
 `LAT.md` zegt hoe er geschreven wordt, `CLAUDE.md` wat het merk is.

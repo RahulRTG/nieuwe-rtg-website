@@ -12,6 +12,23 @@
         d.meldingen.map(m => '<p>Jouw melding: ' + esc(m.reden || 'Inhoud gewist') + ' · ' + esc(m.stand) + ' · ' + esc(m.antwoord || 'Wacht op beoordeling') + '</p>').join('') +
         d.voorstellen.map(p => '<section><p>Niet gedeeld voorstel: ' + esc(p.tekst) + '</p><button class="knop stil" type="button" data-annuleer="' + esc(p.id) + '">Dit voorstel wissen</button></section>').join('') +
         (d.blokkades.length ? '<p>Je bewaart ' + d.blokkades.length + ' blokkades voor deze app. Exporteren neemt ze mee; alle eigen inhoud wissen verwijdert ze ook.</p>' : '');
+      if (d.media?.length) {
+        const kop = document.createElement('h4'); kop.textContent = 'Mijn foto’s'; vak.append(kop);
+        for (const m of d.media) {
+          const el = document.createElement('section'), p = document.createElement('p'); p.textContent = (m.alt || 'Foto') + ' · ' + m.stand + (m.fout ? ' · ' + m.fout : ''); el.append(p); vak.append(el);
+          if (m.stand === 'klaar') {
+            actie(el, 'Foto bekijken en downloaden', async () => {
+              const r = await api('/api/appstore/media/lees', { sleutel, id: m.id });
+              const img = document.createElement('img'); img.src = r.dataUrl; img.alt = r.media.alt; img.width = Math.min(480, r.media.width); el.append(img);
+              const a = document.createElement('a'); a.href = r.dataUrl; a.download = 'eigen-foto-' + m.id + (r.media.mime === 'image/png' ? '.png' : '.jpg'); a.textContent = 'Download mijn foto'; el.append(a);
+            }, meld);
+          }
+          if (m.stand !== 'gewist') actie(el, m.stand === 'wissen' ? 'Wisstand opnieuw controleren' : 'Deze foto wissen', async () => {
+            if (m.stand !== 'wissen' && !confirm('Deze eigen foto definitief wissen? Eerdere kopieën bij ontvangers kunnen blijven bestaan.')) return;
+            await api('/api/appstore/media/wis', { sleutel, id: m.id }); await mijn(vak, c);
+          }, meld);
+        }
+      }
       vak.querySelectorAll('[data-annuleer]').forEach(knop => knop.addEventListener('click', async () => {
         try { await api('/api/appstore/samen/annuleer', { sleutel, id: knop.dataset.annuleer }); await mijn(vak, c); } catch (e) { meld(e.message); }
       }));
@@ -40,6 +57,9 @@
           (b.stand === 'verborgen' ? '<button class="knop stil" type="button" data-besluit="herstel">Herstellen</button>' : '') + '</div></section>').join('') : '<p>Er is geen gedeelde inhoud.</p>');
       vak.querySelectorAll('[data-moderatie]').forEach(el => {
         const b = d.bijdragen.find(b => b.id === el.dataset.moderatie);
+        for (const m of b.media || []) if (m.stand === 'klaar') actie(el, 'Foto beoordelen: ' + m.alt, async () => {
+          const r = await api(prefix + '/samen/media', { sleutel, id: m.id }); const img = document.createElement('img'); img.src = r.dataUrl; img.alt = r.media.alt; img.width = Math.min(480, r.media.width); el.append(img);
+        }, meld);
         el.querySelectorAll('[data-besluit]').forEach(knop => knop.addEventListener('click', async () => {
           try { await api(prefix + '/samen/besluit', { sleutel, id: b.id, revisie: b.revisie, besluit: knop.dataset.besluit, reden: el.querySelector('[data-redenering]').value });
             if (c.herlaad) await c.herlaad(); else await beheer(vak, c);
@@ -48,5 +68,6 @@
       });
     } catch (e) { vak.textContent = e.message; }
   }
+  function actie(el, tekst, doe, meld) { const b = document.createElement('button'); b.type = 'button'; b.className = 'knop stil'; b.textContent = tekst; b.addEventListener('click', () => Promise.resolve().then(doe).catch(e => meld(e.message))); el.append(b); }
   window.RTGAppstoreSamen = { mijn, beheer };
 })();

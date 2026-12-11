@@ -92,7 +92,8 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     await api('/api/appstore/weg', { sleutel: 'samen-browser' }, alice);
     await page.reload(); await page.locator('#mallCompleteTrigger').click(); await page.locator('#asMijn').click();
     const downloadWacht = page.waitForEvent('download'); await page.locator('[data-sleutel="samen-browser"] .asExport').click();
-    const download = await downloadWacht, data = JSON.parse(fs.readFileSync(await download.path()));
+    const download = await downloadWacht, downloadPad = path.join(dir, 'eigen-export.json');
+    await download.saveAs(downloadPad); const data = JSON.parse(fs.readFileSync(downloadPad));
     assert.equal(data.samen.bijdragen[0].tekst, b.tekst);
     assert.equal(data.samen.voorstellen[0].tekst, 'Een onderbroken, niet gedeeld voorstel.');
     await page.locator('[data-sleutel="samen-browser"] .asSamen').click();
@@ -102,6 +103,44 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     page.once('dialog', d => d.accept()); await page.locator('[data-bijdrage] [data-wis]').click();
     await page.locator('[data-bijdrage]').filter({ hasText: 'Inhoud gewist' }).waitFor();
     assert.equal((await brug(bob, 'samen.lijst', {})).uit.bijdragen.length, 0);
+
+    // Dezelfde echte app krijgt nu foto-inhoud; upload, bevestiging, live lezen,
+    // moderatie en de uitgang gebruiken de normale routes en cel.
+    await api('/api/appstore/installeer', { sleutel: 'samen-browser', machtigingen: ['samen.deelnemen', 'media.eigen'] }, alice);
+    await api('/api/appstore/verleen', { sleutel: 'samen-browser', machtigingen: ['samen.deelnemen', 'media.eigen'] }, bob);
+    await page.goto(srv.base + '/apps/appcel.html?app=samen-browser');
+    const kijker = await browser.newPage(); await kijker.addInitScript(t => localStorage.setItem('rtg_member_token', t), bob);
+    await kijker.goto(srv.base + '/apps/appcel.html?app=samen-browser'); const andereCel = kijker.frameLocator('#cel-kader');
+    await andereCel.getByRole('button', { name: 'Live volgen' }).click();
+    await cel.getByRole('button', { name: 'Foto kiezen via RTG' }).click();
+    const foto = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAADHRFWHRHUFMANTIuMSw0LjMwjiV2AAAAFUlEQVR4nGOokNP4D8IMJxZE/QdhAEXMCP2u5XZBAAAAAElFTkSuQmCC', 'base64');
+    await page.locator('dialog input[type=file]').setInputFiles({ name: 'mijn-foto.png', mimeType: 'image/png', buffer: foto });
+    await page.locator('dialog textarea').fill('Mijn gekleurde beeld'); await page.getByRole('button', { name: 'Bewaren in deze app' }).click();
+    await cel.locator('#fotostand').filter({ hasText: 'klaar' }).waitFor();
+    await cel.locator('#tekst').fill('Mijn beeld blijft van mij'); await cel.locator('#deel button').click();
+    await page.locator('dialog img').waitFor(); await page.getByRole('button', { name: 'Niet delen', exact: true }).click();
+    assert.equal((await brug(bob, 'samen.lijst', {})).uit.bijdragen.length, 0);
+    await cel.locator('#deel button').click(); await page.getByRole('button', { name: 'Deze tekst en foto delen' }).click();
+    await andereCel.locator('#bijdragen').filter({ hasText: 'Mijn beeld blijft van mij' }).waitFor();
+    await andereCel.getByRole('button', { name: 'Foto bekijken: Mijn gekleurde beeld' }).click();
+    await andereCel.locator('img').waitFor(); assert.equal(await andereCel.locator('img').evaluate(i => i.complete && i.naturalWidth), 2);
+    const gedeeld = (await brug(bob, 'samen.lijst', {})).uit.bijdragen[0], mediaId = gedeeld.media[0].id;
+    await api('/api/appstore/media/lees', { sleutel: 'samen-browser', id: mediaId }, bob, 404);
+    assert.ok((await api('/api/appstore/uitgever/samen/media', { sleutel: 'samen-browser', id: mediaId }, sup)).dataUrl);
+    await api('/api/appstore/kantoor/samen/media', { sleutel: 'samen-browser', id: mediaId }, code, 403);
+    assert.ok((await api('/api/appstore/kantoor/samen/media', { sleutel: 'samen-browser', id: mediaId }, office)).dataUrl);
+    await api('/api/appstore/weg', { sleutel: 'samen-browser' }, alice);
+    await page.goto(srv.base + '/apps/mall.html'); await page.locator('#mallCompleteTrigger').click(); await page.locator('#asMijn').click();
+    await page.locator('[data-sleutel="samen-browser"] .asSamen').click();
+    await page.getByRole('button', { name: 'Foto bekijken en downloaden' }).click();
+    const fotoDownload = page.waitForEvent('download'); await page.getByRole('link', { name: 'Download mijn foto' }).click();
+    const fotoPad = path.join(dir, 'mijn-foto.png'); await (await fotoDownload).saveAs(fotoPad);
+    assert.equal(fs.readFileSync(fotoPad).includes(Buffer.from('GPS')), false);
+    page.once('dialog', d => d.accept()); await page.getByRole('button', { name: 'Deze foto wissen', exact: true }).click();
+    await page.getByRole('button', { name: 'Foto bekijken en downloaden' }).waitFor({ state: 'detached' });
+    await andereCel.locator('img').waitFor({ state: 'detached' });
+    await api('/api/appstore/media/lees', { sleutel: 'samen-browser', id: mediaId }, alice, 404);
+    assert.equal((await api('/api/appstore/media/wis', { sleutel: 'samen-browser', id: mediaId }, alice)).media.stand, 'gewist');
     assert.deepEqual(fouten, []);
   } finally { if (browser) await browser.close(); await stop(srv); fs.rmSync(dir, { recursive: true, force: true }); }
 });

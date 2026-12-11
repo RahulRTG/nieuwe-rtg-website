@@ -276,3 +276,9 @@ test('eigen projectroutes gebruiken de geverifieerde sessie, nooit een opgegeven
   assert.equal((await api('/api/appstore/persoon/project/wis', { sleutel: 'eigen-concept', revisie: r.body.revisie }, lid)).status, 200);
   assert.equal((await api('/api/appstore/persoon/project/wis', { sleutel: 'eigen-concept', revisie: r.body.revisie }, lid)).status, 200);
 });
+
+// Ook deze nieuwe leesdeur blijft achter de bestaande persoonsbevoegdheid.
+test('persoonlijke media-inzage weigert een gast en niet-bestaande inhoud', async () => {
+  assert.equal((await api('/api/appstore/persoon/samen/media', { sleutel: 'van-een-mens', id: 'ontbreekt' }, gast)).status, 403);
+  assert.equal((await api('/api/appstore/persoon/samen/media', { sleutel: 'van-een-mens', id: 'ontbreekt' }, lid)).status, 404);
+});

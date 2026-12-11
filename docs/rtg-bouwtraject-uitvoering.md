@@ -150,17 +150,18 @@ proefomgeving gebruikt dezelfde brug en CSP als de Store.
 Het voorbeeld waarin Meta zelf een RTG-uitvoering van Instagram bouwt blijft een
 productrichting, geen partnerclaim of huidige compatibiliteit. De browserruntime heeft nu een gedeelde tekstlaag met menselijke
 publicatiebevestiging, meldingen, blokkeren, onafhankelijke herbeoordeling en
-een eigen uitgang. Zij kan nog geen volledig sociaal platform met mediaverwerking, externe
-servers en realtime communicatie hosten. Daarvoor is een aparte bouwvolgorde nodig:
+een eigen uitgang. Eigen PNG/JPEG-foto’s, gecontroleerd wissen en begrensd live volgen zijn nu ook
+gebouwd (`docs/appstore-media-en-live.md`). Dit is nog geen volledig sociaal
+platform met video, externe servers en onbeperkte realtime communicatie. Daarvoor is een aparte bouwvolgorde nodig:
 
 | Voorziening | Eigenaar | Vereist bewijs voordat gebruik opengaat |
 |---|---|---|
 | Gedeelde appgegevens | Developer Cloud/App Store | Gedeelde tekst is lokaal gebouwd: appisolatie, expliciete publicatie, quota, export, wissen en herstart uit opgeslagen staat. Productieback-up, herstel en schaalcapaciteit moeten in de doelomgeving worden getoetst. |
-| Media | Bestaand mediabeleid plus afgeschermde appopslag | Uploadcontrole, eigenaar, gebruiksrechten, moderatie, verwijdering en verliesbestendig verwerken |
+| Media | Bestaand mediabeleid plus afgeschermde appopslag | PNG/JPEG-lus lokaal gebouwd: keuze, scanner, eigenaar, bevestiging, moderatie, export en aantoonbaar wissen. Video en productiekwalificatie blijven afzonderlijk. |
 | Achtergrondwerk | Runtimebeheer | Procesisolatie, tijd- en verbruiksgrenzen, idempotentie, onderbreken, herstel en zichtbare uitvoering |
 | Externe koppelingen | Connector-eigenaar en Authority | Beperkte doelen, toestemming, geheimen buiten appcode, intrekken en duidelijke storingstoestand |
 | Sociale interactie | Eigen appdomein plus Trust/Service | Blokkeren, melden, behandelen, beroep, bescherming en hercontrole; geen vrije publicatie zonder beheer |
-| Realtime levering | Runtimebeheer | Afgebakende kanalen, herverbinden, volgorde, duplicaten, capaciteit en herstel |
+| Realtime levering | Runtimebeheer | Begrensd live volgen via long polling lokaal gebouwd: actuele autorisatie, vervangende leesbeelden en herverbinden via cursor. Clusterlimieten en capaciteit moeten in de doelomgeving worden getoetst. |
 | Zakelijk beheer | Bestaande tenantlaag | Aantoonbare bevoegdheden, gescheiden omgevingen, overdracht, audit en supportverantwoordelijkheid |
 
 De gedeelde tekstlaag en haar concrete SDK-contract staan in

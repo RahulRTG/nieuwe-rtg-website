@@ -51,10 +51,10 @@ module.exports = (kern) => {
     return { ok: true, org: u.org, uitgever: u };
   }
 
-  const metPersoon = (plekNodig, fn) => (req, res) => {
+  const metPersoon = (plekNodig, fn) => async (req, res) => {
     const p = persoonVan(req, plekNodig);
     if (!p.ok) return res.status(p.status).json({ error: p.error });
-    const r = fn(req, p);
+    const r = await fn(req, p);
     if (r && r.error) return res.status(r.status || 400).json(r);
     res.json(r);
   };

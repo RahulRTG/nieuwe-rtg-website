@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { vereist } = require('./infra');
-const { startServer, stop, laadPlaywright, browserOpties, kantoorAlsPersoon, zaakMensOpNaam, letOpFouten } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, kantoorAlsPersoon, zaakMensOpNaam, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
 const { voorbeeld } = require('../server/kern/appstore/samen-voorbeeld');
 const pw = laadPlaywright();
 test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → melding → bezwaar → onafhankelijk herstel → uitgang', { skip: vereist('browser', !!pw, 'Playwright ontbreekt') }, async () => {
@@ -27,6 +27,7 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     const sup = await zaakMensOpNaam(srv.base, (await api('/api/supplier/login', { code: 'KIKUNOI', staffId: chef.id, pin: '1234' })).token, 'KIKUNOI');
     const maakLid = async (naam, nr) => (await api('/api/auth/register', { name: naam, email: naam + '@voorbeeld.test', phone: '06123456' + nr, password: 'Geheim123!', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
     const alice = await maakLid('AliceSamen', '71'), bob = await maakLid('BobSamen', '72'), vreemde = await maakLid('VreemdeSamen', '73');
+    for (const naam of ['AliceSamen', 'BobSamen', 'VreemdeSamen']) maakBetaaldRtgTestaccount(dir, naam + '@voorbeeld.test');
     await api('/api/techniek/tenant', { org: 'O-SAMEN', naam: 'Samenstudio' }, tech);
     await api('/api/techniek/tenant/bind', { org: 'O-SAMEN', soort: 'zaak', code: 'KIKUNOI' }, tech);
     await api('/api/appstore/uitgever/aanvraag', { naam: 'Samenstudio', contact: 'studio@voorbeeld.test' }, sup);
@@ -92,7 +93,9 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     await api('/api/appstore/weg', { sleutel: 'samen-browser' }, alice);
     await page.reload(); await page.locator('#mallCompleteTrigger').click(); await page.locator('#asMijn').click();
     const downloadWacht = page.waitForEvent('download'); await page.locator('[data-sleutel="samen-browser"] .asExport').click();
-    const download = await downloadWacht, data = JSON.parse(fs.readFileSync(await download.path()));
+    const download = await downloadWacht, eigenPad = path.join(dir, 'gedeelde-appgegevens.json');
+    await download.saveAs(eigenPad);
+    const data = JSON.parse(fs.readFileSync(eigenPad));
     assert.equal(data.samen.bijdragen[0].tekst, b.tekst);
     assert.equal(data.samen.voorstellen[0].tekst, 'Een onderbroken, niet gedeeld voorstel.');
     await page.locator('[data-sleutel="samen-browser"] .asSamen').click();

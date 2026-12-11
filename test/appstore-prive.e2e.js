@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { vereist } = require('./infra');
-const { startServer, stop, laadPlaywright, browserOpties, kantoorAlsPersoon, zaakMensOpNaam, letOpFouten } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, kantoorAlsPersoon, zaakMensOpNaam, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
 const pw = laadPlaywright();
 test('eigen project → privétester → echte cel → verbeterde versie → bevestiging → intrekken', { skip: vereist('browser', !!pw, 'Playwright niet beschikbaar') }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-prive-browser-'));
@@ -26,6 +26,7 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     const sup = await zaakMensOpNaam(srv.base, (await api('/api/supplier/login', { code: 'KIKUNOI', staffId: chef.id, pin: '1234' })).token, 'KIKUNOI');
     const lid = (await api('/api/auth/register', { name: 'Private Tester', email: 'private@voorbeeld.test', phone: '0612345689', password: 'Geheim123!', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
     const ander = (await api('/api/auth/register', { name: 'Andere Tester', email: 'andere@voorbeeld.test', phone: '0612345690', password: 'Geheim123!', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).token;
+    maakBetaaldRtgTestaccount(dir, 'private@voorbeeld.test');
     await api('/api/techniek/tenant', { org: 'O-PRIVE', naam: 'Privéstudio' }, tech);
     await api('/api/techniek/tenant/bind', { org: 'O-PRIVE', soort: 'zaak', code: 'KIKUNOI' }, tech);
     await api('/api/appstore/uitgever/aanvraag', { naam: 'Privéstudio', contact: 'studio@voorbeeld.test' }, sup);
@@ -44,7 +45,9 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     await maker.waitForFunction(() => document.querySelector('[data-werk="prive-browser"]') && document.querySelector('#mSleutel').value === 'prive-browser');
     const exportWacht = maker.waitForEvent('download');
     await maker.locator('[data-export="prive-browser"]').click();
-    const download = await exportWacht; const bron = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
+    const download = await exportWacht, bronPad = path.join(dir, 'eigen-project.rtg.json');
+    await download.saveAs(bronPad);
+    const bron = JSON.parse(fs.readFileSync(bronPad, 'utf8'));
     assert.equal(bron.manifest.publicatie, 'prive'); assert.equal(bron.formaat, 'rtg-project-1');
     assert.match(Buffer.from(bron.bestanden.find(f => f.pad === 'app.js').inhoud, 'base64').toString(), /Mijn wijziging werkt/);
     // De export kan terug de editor in; vervolgens opnieuw bewaren met actuele revisie.
@@ -117,7 +120,9 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     await tester.waitForFunction(() => document.querySelector('[data-melding]')?.textContent.includes('bij-uitgever'));
     const eigenDownload = tester.waitForEvent('download');
     await tester.locator('#asGrid .asExport').click();
-    const eigen = JSON.parse(fs.readFileSync(await (await eigenDownload).path(), 'utf8'));
+    const eigenPad = path.join(dir, 'eigen-appgegevens.json');
+    await (await eigenDownload).saveAs(eigenPad);
+    const eigen = JSON.parse(fs.readFileSync(eigenPad, 'utf8'));
     assert.equal(eigen.formaat, 'rtg-appgegevens-1'); assert.equal(eigen.meldingen.length, 1);
     const vreemde = await api('/api/appstore/eigen-inhoud', { sleutel: 'prive-browser', key: 'lid' }, ander);
     assert.deepEqual(vreemde.gegevens.meldingen, []);

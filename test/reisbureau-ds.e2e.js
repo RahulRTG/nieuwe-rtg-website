@@ -33,6 +33,15 @@ async function post(url, data, auth = token) {
     ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(data || {}) });
   const body = await r.json(); assert.equal(r.status, 200, url + ': ' + JSON.stringify(body)); return body;
 }
+async function vraagAdvies(page) {
+  const antwoord = page.waitForResponse(r => new URL(r.url()).pathname === '/api/reisbureau/advies' && r.request().method() === 'POST');
+  await page.locator('#adviesGo').click();
+  const response = await antwoord;
+  assert.equal(response.status(), 200);
+  const body = await response.json();
+  await page.waitForFunction(reden => document.querySelector('#adviesUit').textContent.includes(reden), body.reden);
+  return { body, invoer: response.request().postDataJSON() };
+}
 async function open(breedte, hoogte, taal = 'nl') {
   const ctx = await browser.newContext({ viewport: { width: breedte, height: hoogte }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript(([t, l]) => { localStorage.setItem('rtg_lang', l); localStorage.setItem('rtg_cookieinfo_v1', '1');
@@ -137,8 +146,9 @@ test('een reiswens is een gesprek en boekt niets', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   assert.equal(await page.locator('#travelAdvice').isVisible(), true);
   await page.locator('#adviesIn').fill('Een rustige week aan zee.');
-  await page.locator('#adviesGo').click();
-  await page.waitForFunction(() => !/denkt mee/.test(document.querySelector('#adviesUit').textContent));
+  const advies = await vraagAdvies(page);
+  assert.equal(Object.hasOwn(advies.invoer.voorwaarden, 'bestemming'), false);
+  assert.match(await page.locator('#adviesUit').textContent(), /Niet getoetst: bestemming/);
   assert.equal(await page.locator('#adviesUit .ds-gesprek__bericht--eigen').textContent(), 'Een rustige week aan zee.');
   assert.ok(await page.locator('#adviesUit .ds-gesprek__bericht:not(.ds-gesprek__bericht--eigen)').count() >= 1, 'het antwoord staat als bericht');
   const voor = (await post('/api/reisbureau/mijn', {})).aanvragen.length;
@@ -149,6 +159,52 @@ test('een reiswens is een gesprek en boekt niets', { skip }, async () => {
   assert.equal((await post('/api/reisbureau/mijn', {})).aanvragen.length, voor, 'een advies maakt geen aanvraag');
   assert.deepEqual(fouten, []);
   await ctx.close();
+});
+
+test('Rome uit het bestemmingsveld bereikt de echte adviesroute en krijgt geen andere stad', { skip }, async () => {
+  const { ctx, page, fouten } = await open(390, 844);
+  try {
+    const voor = (await post('/api/reisbureau/mijn', {})).aanvragen;
+    await page.getByLabel('Bestemming (optioneel)', { exact: true }).fill('Rome');
+    await page.locator('#adviesIn').fill('Een weekend met vrienden.');
+    await page.locator('#adviesPersonen').fill('3');
+    await page.locator('#adviesBudget').fill('1500');
+    const { body, invoer } = await vraagAdvies(page);
+    assert.deepEqual(invoer, { wens: 'Een weekend met vrienden.', voorwaarden: { bestemming: 'Rome', personen: 3, budget: 1500 } });
+    assert.equal(body.reis, null);
+    assert.equal(body.voorwaarden.bestemming, 'Rome');
+    assert.equal(body.geboekt, false);
+    assert.match(await page.locator('#adviesUit').textContent(), /Geen reis naar Rome/);
+    assert.match(await page.locator('#adviesUit').textContent(), /Niet getoetst: beschikbaarheid, reisduur, vertrekdatum, bijkomende kosten/);
+    assert.equal(await page.locator('#adviesOpen').count(), 0);
+    assert.deepEqual((await post('/api/reisbureau/mijn', {})).aanvragen, voor);
+    await beeld(page, '390-rome-ontbreekt');
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+test('een bestaande bestemming blijft leidend en Bekijk maakt nog geen aanvraag', { skip }, async () => {
+  const { ctx, page, fouten } = await open(390, 844);
+  try {
+    const reis = (await post('/api/reisbureau', {})).reizen[0];
+    const voor = (await post('/api/reisbureau/mijn', {})).aanvragen;
+    const budget = Math.round(reis.prijs * 3 * 100) / 100;
+    assert.ok((await page.locator('#adviesBestemmingen option').evaluateAll(opties => opties.map(o => o.value))).includes(reis.bestemming));
+    await page.getByLabel('Bestemming (optioneel)', { exact: true }).fill(reis.bestemming);
+    await page.locator('#adviesIn').fill('Een weekend Rome met vrienden.');
+    await page.locator('#adviesPersonen').fill('3');
+    await page.locator('#adviesBudget').fill(String(budget));
+    const { body, invoer } = await vraagAdvies(page);
+    assert.equal(invoer.voorwaarden.bestemming, reis.bestemming);
+    assert.equal(body.reis.bestemming, reis.bestemming, 'de aparte bestemming wint van Rome in de vrije wens');
+    assert.equal(body.totaal, budget);
+    assert.equal(body.geboekt, false);
+    await page.locator('#adviesOpen').click();
+    assert.equal(await page.locator('#bladMeta').textContent(), reis.bestemming);
+    assert.equal(await page.locator('#rAantal').textContent(), '3');
+    assert.deepEqual((await post('/api/reisbureau/mijn', {})).aanvragen, voor);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
 });
 
 for (const [naam, w, h, taal] of [['820', 820, 1180, 'nl'], ['1440', 1440, 900, 'nl'], ['390-ar', 390, 844, 'ar']]) {

@@ -106,14 +106,22 @@ function schakel(nr, wereld, van, naar, wat, bekend) {
    onvindbaar en zakt een uitnodiging om de verkeerde reden -- dezelfde val die
    test/reisgezelschap-routes.test.js beschrijft. */
 let volgnr = 0;
-async function nieuwLid(basis, naam) {
+async function nieuwLid(basis, naam, betaaldeTestDatamap) {
   const u = naam.toLowerCase() + Date.now().toString().slice(-6) + (volgnr++);
   const tel = '06' + String(Date.now() + volgnr).slice(-8);
   const r = await post(basis, '/api/auth/register', { name: naam, email: u + '@voorbeeld.nl', phone: tel,
-    password: 'geheim12345', geboortedatum: '1990-0' + (1 + (volgnr % 8)) + '-1' + (volgnr % 9), tier: 'rtg', pasApp: 'rtg' });
+    password: 'geheim12345', geboortedatum: '1990-0' + (1 + (volgnr % 8)) + '-1' + (volgnr % 9) });
   const gebruiker = r.data && r.data.state && r.data.state.user;
   if (!r.data || !r.data.token || !gebruiker || !gebruiker.codename)
     throw new Error(naam + ' kon zich niet aanmelden (status ' + r.status + ': ' + JSON.stringify(r.data).slice(0, 160) + ')');
+  // Registreren blijft gratis. Alleen deze eigen wegwerpdatabase mag een
+  // reeds betaalde pas als fixture krijgen; dit bewijst geen betaalprotocol.
+  if (betaaldeTestDatamap) {
+    require('../test/helper').maakBetaaldRtgTestaccount(betaaldeTestDatamap, u + '@voorbeeld.nl');
+    const me = await post(basis, '/api/auth/me', {}, r.data.token);
+    if (me.status !== 200 || me.data?.user?.tier !== 'rtg')
+      throw new Error(naam + ': de eigen server bevestigt de betaalde RTG-testpersona niet');
+  }
   await post(basis, '/api/reis/gezelschap/kring', {}, r.data.token);
   return { naam, token: r.data.token, codenaam: gebruiker.codename, login: u + '@voorbeeld.nl' };
 }
@@ -170,7 +178,7 @@ async function watDeOrganisatorZiet(basis, A, groep, reis) {
   return delen;
 }
 
-async function loop(basis, uit) {
+async function loop(basis, uit, betaaldeTestDatamap) {
   const P = (pad, lijf, tok) => post(basis, pad, lijf, tok);
   const stap = async (s, doe, zien) => {
     const t0 = Date.now();
@@ -204,16 +212,16 @@ async function loop(basis, uit) {
   };
 
   /* ---- DE WERELD: drie vrienden, een werkgever, het reisbureau ---- */
-  const A = await nieuwLid(basis, 'Anna');   // de organisator, die het tegen Rahul zegt
-  const B = await nieuwLid(basis, 'Bram');   // de vriend met een werkgever en een budget
-  const C = await nieuwLid(basis, 'Cees');   // de vriend die kan op het tweede weekend
+  const A = await nieuwLid(basis, 'Anna', betaaldeTestDatamap);   // de organisator
+  const B = await nieuwLid(basis, 'Bram', betaaldeTestDatamap);   // werkgever en budget
+  const C = await nieuwLid(basis, 'Cees', betaaldeTestDatamap);   // kan op het tweede weekend
   if (new Set([A.codenaam, B.codenaam, C.codenaam]).size !== 3)
     throw new Error('twee vrienden delen een codenaam; uitnodigen wijst dan naar de verkeerde mens');
   const wg = await werkgeverKlaar(basis);
   const K = ((await P('/api/office/login', { code: KANTOORCODE })).data || {}).token;
   if (!K) throw new Error('geen kantoorsessie; draait de server met OFFICE_CODE=' + KANTOORCODE + '?');
   uit.wereld = {
-    vrienden: 'drie leden langs /api/auth/register (RTG Pass), elk met een eigen codenaam',
+    vrienden: 'drie gratis registraties met elk een eigen codenaam; een bestaande RTG-pas is expliciet in de eigen tijdelijke database gezet en via /api/auth/me bevestigd; betaling is niet gemeten',
     werkgever: WERKGEVER + ', door een ondernemer aan Meridiaan BV gekoppeld zoals in scripts/adamproef.js',
     kantoor: 'de gedeelde kantoorcode -- het reisbureau zet klaar; besluiten op naam zijn hier niet gemeten'
   };
@@ -393,11 +401,11 @@ async function loop(basis, uit) {
      NIET mee -- het verzoek kent geen redenveld buiten bijzonder verlof, en dat
      is MN-02 in de andere richting (storing 5). */
   await stap(
-    schakel(10, 'WorkOS', 'vriend', 'werkgever', 'vraagt met zijn eigen werkplek-login een vrije dag voor het weekend; de leidinggevende ziet het verzoek', {
+    schakel(10, 'WorkOS', 'vriend', 'werkgever', 'vraagt met zijn eigen werkplek-login een vrije dag voor het weekend; de leidinggevende ziet het verzoek en de tijd kan aantoonbaar worden vrijgemaakt', {
       soort: 'bouwen',
-      oorzaak: 'RTG Vrijheid beslist het verzoek meteen zelf en stuurt het niet naar een mens: de stap RIGHTS_POLICY zegt NIET_NODIG ("U staat op die dag niet ingeroosterd; er hoeft niets vrij te worden gemaakt"), omdat het rooster maar 7 dagen vooruit kijkt (kern/personeel.js, ook gemeld in `ontbreekt`). Voor een weekend over een maand bestaat dus nog geen dienst, het verzoek eindigt als DECLINED. Of die dag beschermd is wanneer het rooster later wordt gemaakt, is hier NIET gemeten -- het verzoek zelf staat in elk geval niet meer open. Het verlofsaldo is daarnaast niet aangesloten (Mijn tijd: "Het saldo komt uit uw contract en payroll en is hier niet aangeleverd").',
+      oorzaak: 'Buiten de bekende roosterhorizon is het verzoek UNKNOWN en blijft het voor een leidinggevende open; onbekende uren worden niet goedgekeurd of afgeschreven. Dat herstelt de onterechte afwijzing, maar bewijst nog geen beschermde vrije dag wanneer later een rooster ontstaat. De huidige proefpersoon mist bovendien contracturen en vastgestelde verlofrechten; Mijn tijd toont de concrete ontbrekende bronvoorwaarden. Een zichtbaar wachtend verzoek is nog geen beschikbare vakantiedag.',
       eigenaar: 'WorkOS -- server/kern/vrijheid/ (motor en teambeeld), saldo uit server/kern/payroll/; routes/vrijheid/tijd.js',
-      oplossing: 'Een verzoek voor een dag buiten de roosterhorizon wordt een VOORUITGEBOEKTE vrije dag die de planner leest wanneer het rooster wordt gemaakt (zoals kern/payroll/inplanbaar.js verzuim leest), of gaat als wachtend verzoek naar de leidinggevende -- niet DECLINED. En het vakantiesaldo uit het contract aansluiten (VRIJHEID.md, lus.js BLOCKED). Het saldo blijft van de medewerker en de werkgever; het verlaat WorkOS niet (storing 4).'
+      oplossing: 'Bewijs de vervolgstap van wachtend verzoek naar vastgestelde uren en verlofrechten, inclusief herbeoordeling wanneer het toekomstige rooster verschijnt en bescherming bij latere roosterwijziging. Vul contract- en beleidsbronnen expliciet in; een mens mag onbekende uren niet vervangen door een schatting. Het saldo blijft van medewerker en werkgever en verlaat WorkOS niet (VRIJHEID.md en storing 4).'
     }),
     async () => {
       const w = await P('/api/supplier/mijn/login', { login: B.login, password: 'geheim12345', bedrijf: WERKGEVER });
@@ -418,11 +426,14 @@ async function loop(basis, uit) {
          dienstverband loopt. */
       const stappen = v.stappen || [];
       const beslissend = stappen.filter(x => x.stand && x.stand !== 'PASS' && x.stand !== 'OK').pop() || stappen[stappen.length - 1] || {};
-      return { klopt: wacht || v.stand === 'APPROVED',
+      const vrijgemaakt = ['APPROVED', 'AUTO_APPROVED', 'SCHEDULED'].includes(v.stand) &&
+        !!v.afwezigheid && Number.isFinite(v.uren) && v.uren > 0;
+      return { klopt: vrijgemaakt,
         wat: 'verzoek ' + v.stand + ' (' + v.uitkomst + ', stap ' + beslissend.stap + ' ' + beslissend.stand + ': "' +
           String(beslissend.uitleg || '').slice(0, 140) + '"), bij de leidinggevende wachtend: ' + wacht +
+          '; tijd vrijgemaakt: ' + vrijgemaakt + '; bescherming bij later roosteren: niet gemeten' +
           '; stappen: ' + stappen.map(x => x.stap + '=' + x.stand).join(', ') +
-          '; in dienst: ' + (mijn.data && mijn.data.ikInDienst) + ', verlofsaldo: ' + (vak.recht == null ? 'niet aangesloten ("' + (vak.reden || '') + '")' : vak.recht) };
+          '; in dienst: ' + (mijn.data && mijn.data.ikInDienst) + ', verlofsaldo: ' + (vak.recht == null ? 'niet vast te stellen ("' + (vak.reden || '') + '")' : vak.recht) };
     });
 
   /* ======================= het geld: budget ======================= */
@@ -462,19 +473,16 @@ async function loop(basis, uit) {
 
   /* ======================= TravelOS: de reis ======================= */
 
-  /* 13 -- het reisbureau om een Rome-reis vragen. Het advies (kern/reisbureau-
-     advies.js) rangschikt de catalogus op woorden. Er ligt geen Rome in. */
+  /* 13 -- Rome is een expliciete harde voorwaarde, voorkeurstaal is geen
+     bestemmingscontract. Er ligt geen Rome in de huidige catalogus. */
   await stap(
-    schakel(13, 'TravelOS', 'organisator', 'reisbureau', 'vraagt een weekend Rome; het advies wijst Rome aan of zegt eerlijk dat die er niet is', {
-      soort: 'bouwen',
-      oorzaak: 'De catalogus (db.data.partnerTrips, kern/reisaanbod.js) bevat Ibiza, Gstaad, Monaco en Lissabon -- geen Rome. Het advies matcht op losse woorden en wijst op "weekend" een reis naar GSTAAD aan, zonder te zeggen dat de gevraagde bestemming ontbreekt. Een advies naar een andere stad dan gevraagd is een verkeerd antwoord dat er goed uitziet.',
-      eigenaar: 'TravelOS -- server/kern/reisbureau-advies.js (rangschikking), aanbod in server/kern/reisaanbod.js',
-      oplossing: 'Het advies herkent een bestemming in de wens en geeft bij geen treffer GEEN andere stad maar de weg die er wel is: "geen Rome in de catalogus; het reisbureau kan hem samenstellen" (de klaarzetweg van schakel 14). Een Rome-reis in de catalogus is een inkoopbesluit (TRAVELCOMMERCE.md) en geen bouwtaak.'
-    }),
-    () => P('/api/reisbureau/advies', { wens: 'een weekend Rome met vrienden' }, A.token),
+    schakel(13, 'TravelOS', 'organisator', 'reisbureau', 'vraagt expliciet Rome; het advies wijst Rome aan of zegt eerlijk dat geen reis aan de catalogusvoorwaarden voldoet'),
+    () => P('/api/reisbureau/advies', { wens: 'een weekend Rome met vrienden', voorwaarden: { bestemming: 'Rome', personen: 3 } }, A.token),
     async r => {
       const reis = (r.data && r.data.reis) || {};
-      const eerlijk = reis.bestemming === 'Rome' || (!reis.id && /rome|niet/i.test(JSON.stringify(r.data)));
+      const bewijs = r.data && r.data.voorwaarden?.bestemming === 'Rome' && r.data.geboekt === false &&
+        r.data.nietGetoetst?.includes('beschikbaarheid');
+      const eerlijk = bewijs && (reis.bestemming === 'Rome' || (r.data.reis === null && /Geen reis naar Rome/.test(r.data.reden)));
       return { klopt: eerlijk, wat: 'advies: ' + (reis.titel || '(geen reis)') + ' -- reden "' + ((r.data && r.data.reden) || '') + '"' };
     });
 
@@ -708,6 +716,15 @@ async function storingen(basis, uit, ctx) {
     voorAnder.status === 200 && String(persoon) === String(ctx.staffB),
     'status ' + voorAnder.status + ', verzoek op personeelsnummer ' + persoon + ' (eigen: ' + ctx.staffB + ')');
 
+  /* De betaalde positieve persona mag de gratis grens niet wegmeten. Dezelfde
+     gratis vriend die in schakel 17 meedoet krijgt geen betaalde geldpot. */
+  const gratisMe = ctx.E ? await P('/api/auth/me', {}, ctx.E.token) : { status: 0 };
+  const gratisPot = ctx.E ? await P('/api/geld/pot/zet', { naam: 'Gratis grens', doelCenten: 100 }, ctx.E.token) : { status: 0 };
+  noteer(9, 'een gratis reisgenoot probeert een betaalde geldpot te maken', 'betaalde domeingrens',
+    'samen reizen blijft bereikbaar, maar een gratis account krijgt geen betaalde geldfunctie',
+    gratisMe.status === 200 && gratisMe.data?.user?.tier === 'guest' && gratisPot.status === 403,
+    'gratis persona: ' + gratisMe.data?.user?.tier + '; geldpot: ' + gratisPot.status);
+
   return uit;
 }
 
@@ -722,13 +739,14 @@ async function meet() {
       'routes eronder doen. FoundationOS loopt hier alleen als de universele bodem (schakel 17: verbinden voor een gratis account, ' +
       'SAMENLEVING.md); het scenario vraagt geen stichting, en een schakel verzinnen om haar te raken zou een route meten die niemand ' +
       'nodig had. Het kantoor werkt op de gedeelde code, dus een besluit op naam is hier niet gemeten. ' +
+      'De bestemming is expliciet ingevoerd en niet uit vrije tekst afgeleid. Bestaande betaalde passen zijn testfixtures; hun betaling is niet gemeten. ' +
       'Boeken loopt op een catalogusreis omdat er geen Rome in de catalogus staat (schakel 13); betalen is alleen als WEIGERING gemeten.',
     schakels: [], storingen: [], wereld: null
   };
   const srv = await start({ naam: 'romeproef', gereed: 'ready',
     env: { NODE_ENV: 'test', RTG_DEMO: '1', OFFICE_CODE: KANTOORCODE } });
   try {
-    const ctx = await loop(srv.basis, uit);
+    const ctx = await loop(srv.basis, uit, srv.datamap);
     await storingen(srv.basis, uit, ctx);
   } finally { srv.klaar(); }
 

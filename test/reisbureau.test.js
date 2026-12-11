@@ -118,6 +118,25 @@ test('6. AI-reisadvies wijst een reis uit de catalogus aan (regel-fallback zonde
   assert.ok(cat.body.reizen.some(x => x.id === r.body.reis.id), 'de aangeraden reis komt uit de catalogus');
 });
 
+test('6a. de echte adviesroute handhaaft de expliciete bestemming en boekt niets', async () => {
+  const voor = await api(base, '/api/reisbureau/mijn', {}, lid.token);
+  const r = await api(base, '/api/reisbureau/advies', {
+    wens: 'een weekend Rome met vrienden', voorwaarden: { bestemming: 'Rome', personen: 3 }
+  }, lid.token);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.reis, null, 'Rome staat niet in de zaadcatalogus; Gstaad is geen vervanging');
+  assert.equal(r.body.voorwaarden.bestemming, 'Rome');
+  assert.equal(r.body.voorwaarden.personen, 3);
+  assert.match(r.body.reden, /Geen reis naar Rome/);
+  assert.equal(r.body.geboekt, false);
+  assert.ok(r.body.nietGetoetst.includes('beschikbaarheid'));
+  const na = await api(base, '/api/reisbureau/mijn', {}, lid.token);
+  assert.deepEqual(na.body.aanvragen, voor.body.aanvragen);
+  assert.equal((await api(base, '/api/reisbureau/advies', {
+    wens: 'Rome', voorwaarden: { bestemming: '' }
+  }, lid.token)).status, 400);
+});
+
 /* ---------------------------------------------------------------------------
    DE REISBALIE: het kantoor achter het reisbureau.
 

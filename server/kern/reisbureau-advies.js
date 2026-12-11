@@ -40,13 +40,16 @@ module.exports = ({ reizen }) => {
     const toets = begrens(lijst, voorwaarden);
     if (toets.error) return toets;
     const bewijs = { voorwaarden: toets.voorwaarden, uitgesloten: toets.uitgesloten,
-      nietGetoetst: ['beschikbaarheid', 'reisduur', 'vertrekdatum', 'bijkomende kosten'], geboekt: false };
+      nietGetoetst: [...(toets.voorwaarden.bestemming === null ? ['bestemming'] : []),
+        'beschikbaarheid', 'reisduur', 'vertrekdatum', 'bijkomende kosten'], geboekt: false };
     if (!toets.passend.length) return { ok: true, reis: null, ai: false, bron: 'regel', ...bewijs,
-      reden: 'Geen reis voldoet aan deze catalogusvoorwaarden. Er is niets geboekt.' };
+      reden: (toets.voorwaarden.bestemming
+        ? 'Geen reis naar ' + toets.voorwaarden.bestemming + ' voldoet aan deze catalogusvoorwaarden.'
+        : 'Geen reis voldoet aan deze catalogusvoorwaarden.') + ' Er is niets geboekt.' };
     const val = regelRangschik(wens, toets.passend.map(p => p.reis));
     const reden = val.treffers.length
-      ? 'Deze reis sluit aan op ' + val.treffers.join(', ') + '.'
-      : 'Er is geen sterke inhoudelijke match; dit is het eerste beschikbare voorstel om mee te vergelijken.';
+      ? 'Dit catalogusvoorstel deelt de trefwoorden ' + val.treffers.join(', ') + '.'
+      : 'Er is geen sterke inhoudelijke match; dit is het eerste catalogusvoorstel om mee te vergelijken.';
     return { ok: true, reis: val.reis, reden, bron: 'regel', ai: false, ...bewijs,
       totaal: toets.passend.find(p => p.reis.id === val.reis.id).totaal,
       onderbouwing: { score: val.score, treffers: val.treffers } };

@@ -690,7 +690,7 @@ const EIGEN_MODULE = new Map([
   ['ov-ds.e2e.js', ['public/apps/ov.html']],
   ['move-ds.e2e.js', ['public/apps/move.html']],
   ['reizen-veilig-ds.e2e.js', ['public/apps/reizen-veilig.js']],
-  ['reisbureau-ds.e2e.js', ['public/apps/reisbureau-voorzijde.js']],
+  ['reisbureau-ds.e2e.js', ['public/apps/reisbureau-voorzijde.js', 'public/apps/reisbureau-advies.js']],
   ['vluchten-ds.e2e.js', ['public/apps/vluchten-voorzijde.js']],
   ['reisboek-ds.e2e.js', ['public/apps/reisboek.js']],
   /* Stroom F: de kantoorschermen routedossier en routedekking op de werklaag. */

@@ -14,6 +14,10 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-prive-browser-'));
   const srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: dir } });
   let browser;
+  const geslaagdePosts = new Set();
+  const volg = pagina => pagina.on('response', r => {
+    if (r.request().method() === 'POST' && r.status() === 200) geslaagdePosts.add(new URL(r.url()).pathname);
+  });
   const api = async (pad, body, token, verwacht = 200) => {
     const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') }, body: JSON.stringify(body || {}) });
     const d = await r.json(); assert.equal(r.status, verwacht, pad + ': ' + JSON.stringify(d)); return d;
@@ -32,7 +36,7 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     await api('/api/appstore/uitgever/aanvraag', { naam: 'Privéstudio', contact: 'studio@voorbeeld.test' }, sup);
     await api('/api/appstore/kantoor/uitgever', { org: 'O-PRIVE', besluit: 'toegelaten', door: 'Proefbeoordelaar' }, tekenaar);
     browser = await pw.chromium.launch(browserOpties(pw));
-    const maker = await browser.newPage(); const fouten = letOpFouten(maker, []);
+    const maker = await browser.newPage(); volg(maker); const fouten = letOpFouten(maker, []);
     await maker.addInitScript(t => localStorage.setItem('rtg_sup_token', t), sup);
     await maker.goto(srv.base + '/apps/appstore-uitgever.html');
     await maker.locator('#eigenEditor summary').click();
@@ -76,7 +80,7 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     await maker.locator('[data-uitnodiging] button').click();
     const linkveld = maker.locator('[data-maker-vak="prive-browser"] input[readonly]'); await linkveld.waitFor();
     const link = await linkveld.inputValue();
-    const tester = await browser.newPage(); const foutenTester = letOpFouten(tester, []);
+    const tester = await browser.newPage(); volg(tester); const foutenTester = letOpFouten(tester, []);
     await tester.addInitScript(t => { try { localStorage.setItem('rtg_member_token', t); } catch (e) {} }, lid);
     await tester.goto(link);
     assert.equal(await tester.locator('#mallCompleteTrigger').getAttribute('aria-expanded'), 'true');
@@ -86,7 +90,7 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     const open = await api('/api/appstore/open', { sleutel: 'prive-browser' }, lid);
     const bytes = await fetch(srv.base + open.start);
     assert.match(bytes.headers.get('cache-control'), /no-store/);
-    const cel = await browser.newPage(); await cel.addInitScript(t => { try { localStorage.setItem('rtg_member_token', t); } catch (e) {} }, lid);
+    const cel = await browser.newPage(); volg(cel); await cel.addInitScript(t => { try { localStorage.setItem('rtg_member_token', t); } catch (e) {} }, lid);
     await tester.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; });
     await cel.goto(srv.base + '/apps/appcel.html?app=prive-browser');
     await cel.frameLocator('iframe').locator('#actie').click();
@@ -132,6 +136,12 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     assert.ok(f.serviceId);
     assert.equal((await api('/api/appstore/feedback/hulp', { sleutel: 'prive-browser', id: f.id }, lid)).serviceId, f.serviceId);
     await api('/api/service/zaak', { id: f.serviceId }, ander, 404);
+    for (const route of ['/api/appstore/feedback/meld', '/api/appstore/feedback/terug', '/api/appstore/uitgever/feedback', '/api/appstore/uitgever/feedback/antwoord', '/api/appstore/uitgever/project/bewaar', '/api/appstore/uitgever/project/lees', '/api/appstore/uitgever/toegang/intrekken'])
+      assert.ok(geslaagdePosts.has(route), 'De browser moet de handeling echt bij de server afronden: ' + route);
+    const concept = await api('/api/appstore/uitgever/project/lees', { sleutel: 'prive-browser' }, sup);
+    await api('/api/appstore/uitgever/project/wis', { sleutel: 'prive-browser', revisie: concept.werk.revisie }, sup);
+    const publicatie = (await api('/api/appstore/uitgever', {}, sup)).apps.find(a => a.sleutel === 'prive-browser');
+    assert.equal(publicatie.live.id, nieuwe.versie.id, 'Concept wissen trekt de beoordeelde release niet in');
     assert.deepEqual(fouten, []); assert.deepEqual(foutenTester, []);
   } finally { if (browser) await browser.close(); await stop(srv); fs.rmSync(dir, { recursive: true, force: true }); }
 });

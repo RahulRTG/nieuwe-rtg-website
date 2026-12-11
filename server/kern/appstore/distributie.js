@@ -48,7 +48,7 @@ function maakDistributie({ S, app, versie, uitgever, save, nu, boek, norm }) {
     boek('app-uitnodiging', sleutel, norm(org), { recht: r.id }); save();
     return { status: 200, ok: true, code, id: r.id, tot: r.tot };
   }
-  function aanvaard(key, sleutel, code) {
+  function aanvaardUitnodiging(key, sleutel, code) {
     const a = app(sleutel);
     if (!key || !a || typeof code !== 'string' || !/^[a-f0-9]{48}$/.test(code)) return nee();
     const hash = digest(code);
@@ -65,6 +65,6 @@ function maakDistributie({ S, app, versie, uitgever, save, nu, boek, norm }) {
     if (!r.ingetrokken) { r.ingetrokken = nu(); boek('app-toegang-ingetrokken', sleutel, norm(org), { recht: r.id }); save(); }
     return { status: 200, ok: true };
   }
-  return { stand, mag, bewijs, overzicht, nodigUit, aanvaard, intrekken };
+  return { stand, mag, bewijs, overzicht, nodigUit, aanvaard: aanvaardUitnodiging, intrekken };
 }
 module.exports = { maakDistributie };

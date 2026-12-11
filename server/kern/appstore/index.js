@@ -56,14 +56,7 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   const norm = (o) => String(o == null ? '' : o).trim().toUpperCase();
   const eigen = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, String(k)) ? o[String(k)] : null);
 
-  function S() {
-    const d = db.data;
-    if (!d.appstore || typeof d.appstore !== 'object') d.appstore = {};
-    const s = d.appstore;
-    for (const k of ['uitgevers', 'apps', 'versies', 'verleend', 'bakjes', 'opslag']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
-    if (!Array.isArray(s.journaal)) s.journaal = [];
-    return s;
-  }
+  const S = require('./staat')({ db });
 
   /* Het journaal en wat er van naar buiten gaat, staan in ./journaal.js. Ook dat
      is een naad: dit bestand BOUWT de motor op, dat bestand houdt bij wat er

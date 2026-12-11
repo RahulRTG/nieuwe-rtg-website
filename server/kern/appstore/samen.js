@@ -9,7 +9,6 @@ const nieuwId = () => crypto.randomBytes(12).toString('hex');
 const hash = v => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const nee = () => ({ status: 404, error: 'Deze inhoud is niet beschikbaar.' });
 const fout = (error, status = 400) => ({ status, error });
-const kopie = v => JSON.parse(JSON.stringify(v));
 
 function maakSamen(kern, toegang) {
   const { app, versie, nu, save, distributie, boek } = kern;
@@ -23,20 +22,19 @@ function maakSamen(kern, toegang) {
     const g = kern.S ? kern.S().verleend?.[key]?.[sleutel] : null;
     return hash([g?.celId || null, g?.samenRevisie || 0]);
   };
-  const eigen = (s, key, id) => s.bijdragen.find(b => b.key === key && b.id === id);
   const geblokkeerd = (s, key, b) => s.blokkades.some(x => (x.key === key && x.auteur === b.auteur) || (x.key === b.key && x.auteur === auteur(s, key, false)));
   function auteur(s, key, maak = true) {
     const b = s.bijdragen.find(x => x.key === key);
     return b ? b.auteur : maak ? nieuwId() : null;
   }
-  function zichtbaar(a, s, key, b) {
+  function bijdrageZichtbaar(a, s, key, b) {
     return b.stand === 'gedeeld' && !geblokkeerd(s, key, b) &&
       (b.publicatie === 'openbaar' || distributie.stand(a) === 'prive');
   }
   function toon(b, key) {
     return { id: b.id, auteur: b.auteur, vanMij: b.key === key, tekst: b.tekst,
       revisie: b.revisie, stand: b.stand, op: b.op, publicatie: b.publicatie,
-      ...(b.key === key ? { reden: b.reden || null, bezwaar: b.bezwaar ? kopie(b.bezwaar) : null } : {}) };
+      ...(b.key === key ? { reden: b.reden || null, bezwaar: b.bezwaar ? JSON.parse(JSON.stringify(b.bezwaar)) : null } : {}) };
   }
   function lijst(key, sleutel, args = {}) {
     const weigering = mag(key, sleutel); if (weigering) return weigering;
@@ -46,7 +44,7 @@ function maakSamen(kern, toegang) {
     const cursor = hash([s.cursorGeheim, s.volgnummer, key]);
     // Een wijziging vraagt een volledige nieuwe pagina: ook verbergen, wissen
     // en blokkeren kunnen iets UIT een eerder gelezen lijst laten verdwijnen.
-    const rijen = s.bijdragen.filter(b => (!args.id || b.id === args.id) && zichtbaar(a, s, key, b));
+    const rijen = s.bijdragen.filter(b => (!args.id || b.id === args.id) && bijdrageZichtbaar(a, s, key, b));
     const anker = args.voor ? rijen.find(b => b.id === args.voor) : null;
     if (args.voor && !anker) return fout('Deze pagina is veranderd. Lees opnieuw vanaf het begin.');
     const voor = anker ? anker.nummer : Infinity;
@@ -65,15 +63,15 @@ function maakSamen(kern, toegang) {
     if (bestaand) return bestaand.digest === digest ? { status: 200, bijdrage: toon(bestaand, key), geplaatst: bestaand.stand !== 'gewist' } : fout('Deze verzoeksleutel hoort bij andere inhoud.', 409);
     const oud = s.voorstellen.find(b => b.key === key && b.verzoekId === args.verzoekId);
     if (oud && oud.digest !== digest) return fout('Deze verzoeksleutel hoort bij andere inhoud.', 409);
-    if (oud && Date.parse(oud.tot) > Date.parse(nu()) && oud.versie === v.id && oud.binding === binding(key, sleutel) && oud.toegang === distributie.bewijs(key, sleutel)) return { status: 200, voorstel: projecteer(oud) };
+    if (oud && Date.parse(oud.tot) > Date.parse(nu()) && oud.versie === v.id && oud.binding === binding(key, sleutel) && oud.toegang === distributie.bewijs(key, sleutel)) return { status: 200, voorstel: voorstelVoorBevestiging(oud) };
     if (s.bijdragen.length >= GRENS.bijdragen || s.bijdragen.filter(b => b.key === key).length >= GRENS.perLid) return fout('De ruimte voor bijdragen is bereikt. Vraag RTG om beheer van de app.', 409);
     s.voorstellen = s.voorstellen.filter(p => p !== oud && Date.parse(p.tot) > Date.parse(nu()));
     if (s.voorstellen.length >= GRENS.voorstellen || s.voorstellen.filter(p => p.key === key).length >= GRENS.voorstellenPerLid) return fout('Er wachten te veel voorstellen. Probeer het later opnieuw.', 429);
     const p = { id: nieuwId(), key, tekst, digest, verzoekId: args.verzoekId, versie: v.id,
       publicatie: distributie.stand(a), binding: binding(key, sleutel), toegang: distributie.bewijs(key, sleutel), tot: new Date(Date.parse(nu()) + 600000).toISOString() };
-    s.voorstellen.push(p); save(); return { status: 200, voorstel: projecteer(p) };
+    s.voorstellen.push(p); save(); return { status: 200, voorstel: voorstelVoorBevestiging(p) };
   }
-  function projecteer(p) { return { id: p.id, tekst: p.tekst, publicatie: p.publicatie, tot: p.tot,
+  function voorstelVoorBevestiging(p) { return { id: p.id, tekst: p.tekst, publicatie: p.publicatie, tot: p.tot,
     publiek: p.publicatie === 'prive' ? 'Huidige en toekomstige toegelaten gebruikers van deze private app en haar moderator.' : 'Gebruikers van deze app en haar moderator.',
     let: 'Alleen de bevestiging in RTG deelt deze inhoud. Ontvangers kunnen een eigen kopie maken.' }; }
   function publiceer(key, sleutel, id) {
@@ -91,36 +89,8 @@ function maakSamen(kern, toegang) {
     boek('app-inhoud-gedeeld', sleutel, null, { bijdrage: b.id }); save();
     return { status: 200, geplaatst: true, bijdrage: toon(b, key) };
   }
-  function annuleer(key, sleutel, id) {
-    const a = app(sleutel); if (!key || !a) return nee();
-    const s = staat(a), p = s.voorstellen.find(p => p.id === id);
-    if (p && p.key !== key) return nee();
-    if (p) { s.voorstellen = s.voorstellen.filter(x => x !== p); save(); }
-    return { status: 200, ok: true };
-  }
-  function mijn(key, sleutel) {
-    const a = app(sleutel); if (!key || !a) return { status: 200, bijdragen: [], voorstellen: [], meldingen: [], blokkades: [] };
-    const s = staat(a);
-    return { status: 200, bijdragen: s.bijdragen.filter(b => b.key === key).map(b => toon(b, key)),
-      voorstellen: s.voorstellen.filter(p => p.key === key).map(({ id, tekst, tot }) => ({ id, tekst, tot })),
-      meldingen: s.meldingen.filter(m => m.key === key).map(({ id, bijdrage, reden, stand, antwoord }) => ({ id, bijdrage, reden, stand, antwoord })),
-      blokkades: s.blokkades.filter(x => x.key === key).map(x => x.auteur) };
-  }
-  function wis(key, sleutel, id) {
-    const a = app(sleutel); if (!key || !a) return nee();
-    const s = staat(a), b = eigen(s, key, id); if (!b) return nee();
-    if (b.stand !== 'gewist') { b.tekst = ''; b.stand = 'gewist'; b.reden = null; b.bezwaar = null; b.revisie++; s.volgnummer++;
-      s.meldingen.filter(m => m.bijdrage === b.id).forEach(m => { m.stand = 'inhoud-gewist'; m.reden = ''; m.antwoord = 'De auteur heeft de inhoud gewist.'; });
-      boek('app-inhoud-gewist', sleutel, null, { bijdrage: b.id }); save(); }
-    return { status: 200, ok: true };
-  }
-  function wisLid(key, sleutel) {
-    const a = app(sleutel); if (!key || !a) return;
-    const s = staat(a); s.bijdragen.filter(b => b.key === key).forEach(b => wis(key, sleutel, b.id));
-    s.voorstellen = s.voorstellen.filter(p => p.key !== key);
-    s.meldingen = s.meldingen.filter(m => m.key !== key); s.blokkades = s.blokkades.filter(b => b.key !== key); s.volgnummer++; save();
-  }
-  const moderatie = require('./samen-moderatie').maakModeratie({ kern, mag, staat, zichtbaar, toon, nee, fout, nieuwId, GRENS });
-  return { lijst, voorstel, publiceer, annuleer, mijn: (key, s) => kopie(mijn(key, s)), wis, wisLid, ...moderatie, GRENS };
+  const eigenInhoud = require('./samen-eigen-inhoud').maakEigenInhoud({ app, staat, toon, nee, save, boek });
+  const moderatie = require('./samen-moderatie').maakModeratie({ kern, mag, staat, zichtbaar: bijdrageZichtbaar, toon, nee, fout, nieuwId, GRENS });
+  return { lijst, voorstel, publiceer, ...eigenInhoud, ...moderatie, GRENS };
 }
 module.exports = { maakSamen, GRENS };

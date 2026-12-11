@@ -38,7 +38,7 @@ function maakModeratie({ kern, mag, staat, zichtbaar, toon, nee, fout, nieuwId, 
     b.bezwaar = { reden, stand: 'open', op: nu(), antwoord: null }; b.revisie++; save();
     return { status: 200, ok: true };
   }
-  function beheer(org, sleutel) {
+  function moderatieInzage(org, sleutel) {
     const a = app(sleutel); if (!a || a.org !== norm(org)) return nee();
     const s = staat(a);
     return { status: 200, bijdragen: s.bijdragen.filter(b => b.stand !== 'gewist').map(b => ({
@@ -65,6 +65,6 @@ function maakModeratie({ kern, mag, staat, zichtbaar, toon, nee, fout, nieuwId, 
     s.volgnummer++; boek('app-inhoud-beoordeeld', sleutel, norm(org), { bijdrage: b.id, besluit: args.besluit, revisie: b.revisie, intern: { doorKey: actor } }); save();
     return { status: 200, ok: true };
   }
-  return { meld, blokkeer, bezwaar, beheer, besluit };
+  return { meld, blokkeer, bezwaar, beheer: moderatieInzage, besluit };
 }
 module.exports = { maakModeratie };

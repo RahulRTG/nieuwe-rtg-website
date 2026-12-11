@@ -273,6 +273,13 @@ test('eigen projectroutes gebruiken de geverifieerde sessie, nooit een opgegeven
   const gelezen = await api('/api/appstore/persoon/toegang', { sleutel: 'eigen-concept' }, lid);
   assert.equal(gelezen.body.rechten[0].actief, false);
   assert.deepEqual((await api('/api/appstore/persoon/feedback', { sleutel: 'eigen-concept' }, lid)).body.meldingen, []);
+  assert.deepEqual((await api('/api/appstore/persoon/samen', { sleutel: 'eigen-concept' }, lid)).body.bijdragen, []);
+  for (const route of ['/api/appstore/persoon/feedback/antwoord', '/api/appstore/persoon/samen/besluit']) {
+    const body = { sleutel: 'app-van-andere-maker', org: (await api('/api/appstore/persoon', {}, lid)).body.org,
+      id: 'vreemde-inhoud', revisie: 1, besluit: 'verberg', reden: 'Geen recht om dit te veranderen.', inhoud: 'Dit antwoord mag niet worden bewaard.' };
+    assert.equal((await api(route, body, lid)).status, 404, 'Een opgegeven organisatie verleent geen eigendom: ' + route);
+    assert.equal((await api(route, body, gast)).status, 403, 'De persoonspoort blijft dicht voor een ongeverifieerde gast: ' + route);
+  }
   assert.equal((await api('/api/appstore/persoon/project/wis', { sleutel: 'eigen-concept', revisie: r.body.revisie }, lid)).status, 200);
   assert.equal((await api('/api/appstore/persoon/project/wis', { sleutel: 'eigen-concept', revisie: r.body.revisie }, lid)).status, 200);
 });

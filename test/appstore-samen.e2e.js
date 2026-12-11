@@ -15,6 +15,10 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-samen-browser-'));
   const srv = await startServer({ env: { RTG_DATA_DIR: dir, SMTP_URL: '' } });
   let browser;
+  const geslaagdePosts = new Set();
+  const volg = pagina => pagina.on('response', r => {
+    if (r.request().method() === 'POST' && r.status() === 200) geslaagdePosts.add(new URL(r.url()).pathname);
+  });
   const api = async (pad, body, token, verwacht = 200) => {
     const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') }, body: JSON.stringify(body || {}) });
     const d = await r.json(); assert.equal(r.status, verwacht, pad + ': ' + JSON.stringify(d)); return d;
@@ -45,7 +49,7 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     await brug(vreemde, 'samen.lijst', {}, 404);
     await api('/api/appstore/kantoor/samen', {}, code, 403);
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage(); const fouten = letOpFouten(page, []);
+    const page = await browser.newPage(); volg(page); const fouten = letOpFouten(page, []);
     await page.addInitScript(t => { try { localStorage.setItem('rtg_member_token', t); } catch (e) {} }, alice);
     await page.goto(srv.base + '/apps/appcel.html?app=samen-browser');
     const cel = page.frameLocator('#cel-kader');
@@ -67,7 +71,7 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     assert.equal((await brug(bob, 'samen.lijst', {})).uit.bijdragen.length, 1);
     await api('/api/appstore/samen/wis', { sleutel: 'samen-browser', id: b.id }, bob, 404);
     await brug(bob, 'samen.meld', { id: b.id, reden: 'Dit idee lijkt niet te kloppen.', rtgBevestigd: true });
-    const maker = await browser.newPage(); await maker.addInitScript(t => localStorage.setItem('rtg_sup_token', t), sup);
+    const maker = await browser.newPage(); volg(maker); await maker.addInitScript(t => localStorage.setItem('rtg_sup_token', t), sup);
     await maker.goto(srv.base + '/apps/appstore-uitgever.html');
     await maker.locator('[data-samen="samen-browser"]').click();
     await maker.locator('[data-moderatie] [data-redenering]').fill('We verbergen dit tijdens onderzoek naar de melding.');
@@ -82,7 +86,7 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     await page.locator('[data-bijdrage]').filter({ hasText: 'Bezwaar: open' }).waitFor();
     const eigen = (await api('/api/appstore/samen/mijn', { sleutel: 'samen-browser' }, alice)).bijdragen[0];
     await api('/api/appstore/uitgever/samen/besluit', { sleutel: 'samen-browser', id: b.id, revisie: eigen.revisie, besluit: 'herstel', reden: 'Ik probeer mijn eigen besluit te herzien.' }, sup, 403);
-    const kantoor = await browser.newPage(); await kantoor.addInitScript(t => localStorage.setItem('rtg_office_token', t), office);
+    const kantoor = await browser.newPage(); volg(kantoor); await kantoor.addInitScript(t => localStorage.setItem('rtg_office_token', t), office);
     await kantoor.goto(srv.base + '/apps/appstore-kantoor.html'); await kantoor.locator('#samenLaad').click();
     await kantoor.locator('[data-moderatie] [data-redenering]').fill('Onafhankelijk bekeken: deze bijdrage kan terug.');
     await kantoor.locator('[data-besluit="herstel"]').click();
@@ -105,6 +109,8 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     page.once('dialog', d => d.accept()); await page.locator('[data-bijdrage] [data-wis]').click();
     await page.locator('[data-bijdrage]').filter({ hasText: 'Inhoud gewist' }).waitFor();
     assert.equal((await brug(bob, 'samen.lijst', {})).uit.bijdragen.length, 0);
+    for (const route of ['/api/appstore/samen/publiceer', '/api/appstore/samen/annuleer', '/api/appstore/samen/bezwaar', '/api/appstore/kantoor/samen/besluit'])
+      assert.ok(geslaagdePosts.has(route), 'De browser moet de handeling echt bij de server afronden: ' + route);
     assert.deepEqual(fouten, []);
   } finally { if (browser) await browser.close(); await stop(srv); fs.rmSync(dir, { recursive: true, force: true }); }
 });

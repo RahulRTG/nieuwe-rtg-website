@@ -120,16 +120,7 @@ module.exports = (kern) => {
   /* mutatie: idempotent -- twee keer gelezen melden laat dezelfde stand */
   app.post('/api/appstore/berichten/gelezen', auth, (req, res) => res.json(
     appstoreBrug.bakjeGelezen(req.session.key, String(req.body.sleutel || ''))));
-  /* mutatie: idempotent -- alleen de eigen gegevens exporteren, ook na stoppen */
-  app.post('/api/appstore/eigen-inhoud', auth, (req, res) => antwoord(res, appstore.gegevens.exporteer(req.session.key, req.body.sleutel)));
   /* mutatie: idempotent -- dezelfde uitnodiging blijft aan dezelfde actor gebonden */
   app.post('/api/appstore/toegang/aanvaard', auth, (req, res) => antwoord(res, appstore.distributie.aanvaard(req.session.key, req.body.sleutel, req.body.code)));
-  /* mutatie: idempotent -- alleen eigen meldingen */
-  app.post('/api/appstore/feedback', auth, (req, res) => antwoord(res, appstore.feedback.leesLid(req.session.key, req.body.sleutel)));
-  /* mutatie: sleutelVereist -- verzoeksleutel bindt actor en inhoud */
-  app.post('/api/appstore/feedback/meld', auth, (req, res) => antwoord(res, appstore.feedback.meld(req.session.key, req.body)));
-  /* mutatie: nietHerhaalbaar -- bevestigen of heropenen op de gelezen revisie */
-  app.post('/api/appstore/feedback/terug', auth, (req, res) => antwoord(res, appstore.feedback.terug(req.session.key, req.body)));
-  /* mutatie: idempotent -- dezelfde melding krijgt dezelfde servicezaak */
-  app.post('/api/appstore/feedback/hulp', auth, (req, res) => antwoord(res, appstore.feedback.hulp(req.session.key, req.body.sleutel, req.body.id)));
+  require('./nazorg')({ app, auth, appstore });
 };

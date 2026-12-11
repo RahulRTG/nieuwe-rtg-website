@@ -158,25 +158,98 @@ test('Foundation-browser bewaart alleen kamer-id en deelt nooit querycredentials
     assert.equal(geheim.isEenmalig('POST', route), true);
 });
 
-test('startup houdt verkeer dicht tot de autoritatieve Samen-migratie committe', () => {
+test('startup bindt Samen, boarding, WerkOS en partnercodes aan de migratiepoort', () => {
   const bron = fs.readFileSync(path.join(__dirname, '..', 'server', 'server.js'), 'utf8');
-  assert.match(bron, /opslagMotorKlaar\(\) && accounts\.postgresKlaar\(\) &&\s*salonMigratieKlaar && rtfSamenMigratieKlaar && boardingPassMigratieKlaar/);
-  const dicht = bron.indexOf('rtfSamenMigratieKlaar = false', bron.indexOf('const startPostgresMetSalon'));
-  const migratie = bron.indexOf('samenRtf.migreerAlles()', dicht);
-  const open = bron.indexOf('rtfSamenMigratieKlaar = true', migratie);
-  assert.ok(dicht >= 0 && migratie > dicht && open > migratie,
-    'Samen migreert binnen de pre-ready PostgreSQL-fase en opent pas na haar commit');
-  const lokaalBegin = bron.lastIndexOf("if (STORE !== 'postgres') {");
-  const lokaalEinde = bron.indexOf('\n}\n\n/* DE TWEE SLOTEN', lokaalBegin);
-  const lokaal = bron.slice(lokaalBegin, lokaalEinde);
-  const rtfMigreer = lokaal.indexOf('kern.samenRtf.migreerAlles()');
-  const rtfOpen = lokaal.indexOf('rtfSamenMigratieKlaar = true', rtfMigreer);
-  const passMigreer = lokaal.indexOf('kern.lucht.migreerBoardingPasses()', rtfOpen);
-  const passOpen = lokaal.indexOf('boardingPassMigratieKlaar = true', passMigreer);
-  assert.ok(lokaalBegin >= 0 && lokaalEinde > lokaalBegin && rtfMigreer >= 0 &&
-    rtfOpen > rtfMigreer && passMigreer > rtfOpen && passOpen > passMigreer,
-  'de lokale pre-ready-tak committeert Samen en boarding-pass in volgorde vóór hij beide open zet');
-  assert.match(bron, /startPostgres:\s*startPostgresMetSalon/);
+  assert.match(bron, /samen: \(\) => kern\.samenRtf\.migreerAlles\(\)/);
+  assert.match(bron, /boarding: \(\) => kern\.lucht\.migreerBoardingPasses\(\)/);
+  assert.match(bron, /werk: \(\) => kern\.bedrijf\.migreerSleutels\(bewerkCollectie\)/);
+  assert.match(bron, /partner: \(\) => kern\.partnerOudeCodes\.migreerOudeCodes\(\)/);
+  assert.match(bron, /startPostgres:\s*startPostgresMetToegang/);
+  assert.match(bron, /load\(\); migreerLokaleToegang\(\); initRealtime\(\)/);
+});
+
+/* Gedragsbewijs van de echte coördinator: oude bronproeven keken alleen naar
+   drie losse vlaggen. Die werden al groen vóór de WerkOS/partnercommits. */
+const maakToegangsmigraties = require('../server/opzet/toegangsmigraties');
+const migratieNamen = ['salon', 'samen', 'boarding', 'werk', 'partner'];
+function migratieProef(store = 'sqlite', afwijkend = {}) {
+  const spoor = [];
+  const staat = { motor: true, accounts: true };
+  const opties = {
+    store, motorKlaar: () => staat.motor, accountsKlaar: () => staat.accounts,
+    startPostgres: async voorGereed => { await voorGereed(); spoor.push('duurzaam'); return true; }
+  };
+  for (const naam of migratieNamen) opties[naam] = () => { spoor.push(naam); };
+  return { spoor, staat, poort: maakToegangsmigraties({ ...opties, ...afwijkend }) };
+}
+
+test('lokale toegang opent pas na vijf commits en volgt beide opslagmotoren', () => {
+  const { poort, spoor, staat } = migratieProef();
+  assert.equal(poort.opslagKlaar(), false);
+  poort.migreerLokaleToegang();
+  assert.deepEqual(spoor, migratieNamen);
+  assert.equal(poort.opslagKlaar(), true);
+  staat.motor = false;
+  assert.equal(poort.opslagKlaar(), false);
+  staat.motor = true; staat.accounts = false;
+  assert.equal(poort.opslagKlaar(), false);
+});
+
+for (const naam of migratieNamen) {
+  test('migratiefout sluit verkeer, ook bij hervatting: ' + naam, () => {
+    let faal = false;
+    const { poort } = migratieProef('sqlite', { [naam]: () => {
+      if (faal) throw new Error('commit ' + naam);
+    } });
+    poort.migreerLokaleToegang();
+    assert.equal(poort.opslagKlaar(), true);
+    faal = true;
+    assert.throws(() => poort.migreerLokaleToegang(), /commit/);
+    assert.equal(poort.opslagKlaar(), false);
+  });
+  test('lokale migratie weigert iedere asynchrone commit: ' + naam, () => {
+    const { poort } = migratieProef('sqlite', { [naam]: () => ({ then() {} }) });
+    assert.throws(() => poort.migreerLokaleToegang(), /niet synchroon/);
+    assert.equal(poort.opslagKlaar(), false);
+  });
+  test('PostgreSQL-migratiefout houdt verkeer dicht: ' + naam, async () => {
+    const { poort } = migratieProef('postgres', { [naam]: async () => { throw new Error('commit'); } });
+    await assert.rejects(poort.startPostgresMetToegang(), /commit/);
+    assert.equal(poort.opslagKlaar(), false);
+  });
+}
+
+test('PostgreSQL wacht op de laatste migratie, voorGereed en duurzame opslag', async () => {
+  let vrijPartner, vrijCallback, vrijOpslag;
+  const partnerWacht = new Promise(r => { vrijPartner = r; });
+  const callbackWacht = new Promise(r => { vrijCallback = r; });
+  const opslagWacht = new Promise(r => { vrijOpslag = r; });
+  const { poort, spoor } = migratieProef('postgres', {
+    partner: () => partnerWacht,
+    startPostgres: async voorGereed => { await voorGereed(); await opslagWacht; return true; }
+  });
+  poort.migreerLokaleToegang(); // een lokale aanroep opent PostgreSQL nooit
+  assert.equal(poort.opslagKlaar(), false);
+  const start = poort.startPostgresMetToegang(() => callbackWacht);
+  await new Promise(setImmediate);
+  assert.deepEqual(spoor, migratieNamen.slice(0, -1));
+  assert.equal(poort.opslagKlaar(), false);
+  vrijPartner(); await new Promise(setImmediate);
+  assert.equal(poort.opslagKlaar(), false);
+  vrijCallback(); await new Promise(setImmediate);
+  assert.equal(poort.opslagKlaar(), false);
+  vrijOpslag();
+  assert.equal(await start, true);
+  assert.equal(poort.opslagKlaar(), true);
+});
+
+test('afgewezen PostgreSQL-start en falende voorGereed leveren geen gereedheid', async () => {
+  const { poort } = migratieProef('postgres', { startPostgres: async () => false });
+  assert.equal(await poort.startPostgresMetToegang(), false);
+  assert.equal(poort.opslagKlaar(), false);
+  const tweede = migratieProef('postgres').poort;
+  await assert.rejects(tweede.startPostgresMetToegang(() => { throw new Error('accountcommit'); }), /accountcommit/);
+  assert.equal(tweede.opslagKlaar(), false);
 });
 
 /* VERNIEUWEN (kern/bearercode-keten.js): de gastheer geeft op naam een verse

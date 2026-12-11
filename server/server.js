@@ -37,11 +37,16 @@ const { db, load, save, bijeen, inBundel, persistentieStand, bewerkCollectie, le
 /* De opslagmotor kan technisch geladen zijn terwijl een verplichte
    datamigratie nog niet gecommitte is. Verkeer blijft dan dicht; een groene
    motorstatus alleen is geen groene applicatiestatus. */
-let salonMigratieKlaar = false;
-let rtfSamenMigratieKlaar = false;
-let boardingPassMigratieKlaar = false;
-const opslagKlaar = () => opslagMotorKlaar() && accounts.postgresKlaar() &&
-  salonMigratieKlaar && rtfSamenMigratieKlaar && boardingPassMigratieKlaar;
+const { opslagKlaar, migreerLokaleToegang, startPostgresMetToegang } =
+  require('./opzet/toegangsmigraties')({
+    store: STORE, motorKlaar: opslagMotorKlaar,
+    accountsKlaar: () => accounts.postgresKlaar(), startPostgres,
+    salon: () => salonClaimcode.migreerAlles(),
+    samen: () => kern.samenRtf.migreerAlles(),
+    boarding: () => kern.lucht.migreerBoardingPasses(),
+    werk: () => kern.bedrijf.migreerSleutels(bewerkCollectie),
+    partner: () => kern.partnerOudeCodes.migreerOudeCodes()
+  });
 const i18n = require('./translate');
 const accounts = require('./accounts');
 const eigenaar = require('./eigenaar');
@@ -446,82 +451,13 @@ const { sessions, tokenHash, rememberSession, forgetSession, forgetSessionDuurza
     // lui: accounts is hier al geladen, maar de pijl houdt de volgorde vrij
     sessieIngetrokken: (sid) => (accounts && typeof accounts.sessieIngetrokken === 'function' ? accounts.sessieIngetrokken(sid) : false) });
 
-/* Inlogpogingen afremmen: per emmer hooguit tien mislukkingen (of de grens die
-   de aanroeper meegeeft), daarna vijf minuten wachten. Geldt voor wachtwoorden
-   en toegangscodes.
-
-   WAT EEN EMMER IS, BEPAALT WAT DE REM KAN. Een emmer op IP+account remt tien
-   gokken van EEN bron op EEN account -- en niets anders. Veertig bronnen op
-   hetzelfde account zijn veertig verse emmers, dus een verspreide aanval loopt
-   er ongehinderd langs. Daarom hangt de inlog nu ook een emmer op de bron
-   alleen en een op het doel alleen (routes/auth/inlog.js), net zoals de
-   passkey-kant dat al deed. Gemeten voor de reparatie: 40 gokken op een account
-   vanaf 40 adressen leverden nul remmen op.
-
-   DE GRENS IS PER AANROEP INSTELBAAR omdat de emmers niet dezelfde schade
-   aanrichten als ze onterecht dichtgaan. Een emmer op IP+account raakt alleen
-   de aanvaller; een emmer op de bron alleen kan een heel kantoor achter een
-   NAT-adres treffen, en een emmer op het doel alleen kan een vreemde gebruiken
-   om iemands account dicht te houden. Die twee staan dus ruimer, en het slot
-   duurt bewust maar vijf minuten. */
-const loginFails = new Map(); // bucket -> { n, until, laatst }
-function tooManyTries(res, bucket) {
-  const f = loginFails.get(bucket);
-  if (f && f.until > Date.now()) {
-    res.status(429).json({ error: 'Te veel pogingen. Probeer het over een paar minuten opnieuw.' });
-    return true;
-  }
-  return false;
-}
-/* DE BUCKET IS DE DEUR, DE BRON IS DE AANVALLER -- EN DAT ZIJN TWEE DINGEN.
-
-   `bucket` is waar geteld wordt voor de snelheidsrem, en die is met opzet fijn:
-   'auth:<ip>:<account>' (kern/identiteit/wachtwoordrem.js). Het account hoort
-   daarin, want anders zet iemand het account van een ander op slot.
-
-   `bron` is WIE er klopt. Die gaat apart mee naar het beveiligingsjournaal,
-   want de noodrem daar stelt een andere vraag: hoeveel AANVALLERS zijn er?
-   Telde je daar buckets, dan is een script vanaf een adres dat zes namen
-   probeert -- credential stuffing, de meest gewone aanval die er is -- goed
-   voor zes "bronnen", en ging het hele platform in onderhoud. Zonder ook maar
-   een account te raken. Zie server/beveiliging.js bij noodrem() en
-   test/noodrem-bron.test.js.
-
-   Wie geen bron meegeeft valt terug op de bucket. Dat is de oude, te
-   schrikachtige stand -- veilig maar luidruchtig -- en hij zegt het er ook bij,
-   zodat een vergeten aanroep opvalt in plaats van stil de noodrem te voeden.
-
-   De GRENS staat los van allebei: de deur van een lid gaat na tien pogingen
-   dicht, maar een emmer die een heel adres of een heel doelwit telt heeft er
-   meer nodig voor hij iemand onterecht buitensluit. Wie niets meegeeft krijgt
-   tien. */
-let bronLoosGemeld = false;
-function noteFailedTry(bucket, bron, limiet, soort) {
-  const grens = Number(limiet) > 0 ? Number(limiet) : 10;
-  const f = loginFails.get(bucket) || { n: 0, until: 0 };
-  f.n += 1;
-  /* WANNEER DEZE TELLER MOCHT VERVALLEN WAS EEN GAT. De opruimlus gooide elke
-     vijf minuten alles weg wat niets tegenhield -- ook een emmer die nog aan
-     het tellen was. Daarmee was de regel in de praktijk "negen mislukkingen per
-     opruimronde", en wie zijn gokken doseerde kwam nooit aan de grens. Sinds
-     hier een tijdstempel bij staat, ruimt de lus alleen op wat ook echt stil
-     is (zie opzet/start.js). */
-  f.laatst = Date.now();
-  if (f.n >= grens) {
-    f.until = Date.now() + 5 * 60000; f.n = 0;
-    if (!bron && !bronLoosGemeld) {
-      bronLoosGemeld = true;
-      try { require('./log').log.warn('noteFailedTry zonder bron (' + String(bucket).split(':')[0] +
-        '): de noodrem telt deze deur als aparte aanvaller. Geef req.ip mee.'); } catch (e) {}
-    }
-    /* De rem sloeg aan. Een eigen `soort` meldt het als waarschuwing en NIET als
-       brute force, dus zonder noodrem (kern/identiteit/tweedestap-rem.js, N4). */
-    if (beveilig) beveilig.meld(soort || 'brute-force', soort ? 'waarschuwing' : 'kritiek',
-      'Te veel mislukte inlogpogingen (' + String(bucket).split(':')[0] + '). De inlog is tijdelijk op slot gezet; mogelijk een brute-force-aanval.',
-      { bron: bucket, aanvaller: String(bron || bucket) });
-  }
-  loginFails.set(bucket, f);
-}
+/* De pogingenteller bezit zijn staat; beveiliging wordt pas hieronder gebouwd
+   en ontvangt de alarmen daarom via een laat gebonden handeling. */
+const { loginFails, tooManyTries, noteFailedTry } =
+  require('./kern/identiteit/inlogpogingen')({
+    meld: (...args) => { if (beveilig) beveilig.meld(...args); },
+    waarschuw: tekst => log.warn(tekst)
+  });
 // de gedeelde rem voor elke deur die een tweede-factorcode toetst
 const tweedeStapRem = require('./kern/identiteit/tweedestap-rem').maakTweedeStapRem({ tooManyTries, noteFailedTry, loginFails });
 
@@ -637,31 +573,6 @@ const salonClaimcode = require('./kern/salon-claimcode')({
 const afhaalcode = require('./kern/afhaalcode')({ db, bewerkCollectie, crypto });
 const tickettoegang = require('./kern/tickettoegang')({ db, save, bewerkCollectie, crypto,
   oudeRijen: () => ({ boekingen: db.data.boekingen, posSales: db.data.posSales }) });
-// PostgreSQL neemt asynchroon over; lokaal migreert na Samen.
-const startPostgresMetSalon = (voorGereed) => {
-  // per motor aangeroepen: een lokale standby migreert niet via de Postgres-tak
-  if (STORE !== 'postgres') return Promise.resolve(false);
-  salonMigratieKlaar = false;
-  rtfSamenMigratieKlaar = false;
-  boardingPassMigratieKlaar = false;
-  return Promise.resolve(startPostgres(async () => {
-    await salonClaimcode.migreerAlles();
-    if (!kern.samenRtf || typeof kern.samenRtf.migreerAlles !== 'function')
-      throw new Error('FoundationOS Samen-migratie ontbreekt bij de opslagstart.');
-    await kern.samenRtf.migreerAlles();
-    if (!kern.lucht || typeof kern.lucht.migreerBoardingPasses !== 'function')
-      throw new Error('TravelOS boarding-passmigratie ontbreekt bij de opslagstart.');
-    await kern.lucht.migreerBoardingPasses();
-    await kern.bedrijf.migreerSleutels(bewerkCollectie);
-    await kern.partnerOudeCodes.migreerOudeCodes();
-    if (typeof voorGereed === 'function') await voorGereed();
-  })).then(gestart => {
-    salonMigratieKlaar = true;
-    rtfSamenMigratieKlaar = true;
-    boardingPassMigratieKlaar = true;
-    return gestart;
-  });
-};
 // De leden-kern wordt vóór de sociale laag gebouwd; deps.zijnVrienden wordt
 // hieronder laat-gebonden gevuld zodra de vriendenlaag bestaat (voor de
 // Salon-zichtbaarheid: van een vriend zie je een bericht altijd).
@@ -2163,33 +2074,6 @@ require('./opzet/kernlaag7b')(kern, hulp);   // de routers ophangen; zie de kop 
 /* Een losse server migreert vóór listen(); een trio-standby pas in
    /api/cluster/promote, na zijn verse load() (fail-closed, geen crashlus). */
 if (STORE !== 'postgres' && db.writable) migreerLokaleToegang();
-function migreerLokaleToegang() {
-  if (STORE !== 'postgres') {
-    salonMigratieKlaar = false;
-    rtfSamenMigratieKlaar = false;
-    boardingPassMigratieKlaar = false;
-    const salonMigratie = salonClaimcode.migreerAlles();
-    if (salonMigratie && typeof salonMigratie.then === 'function')
-      throw new Error('Lokale Salon-claimcodemigratie committe niet synchroon.');
-    salonMigratieKlaar = true;
-    if (!kern.samenRtf || typeof kern.samenRtf.migreerAlles !== 'function')
-      throw new Error('FoundationOS Samen-migratie ontbreekt bij de opslagstart.');
-    const rtfSamenMigratie = kern.samenRtf.migreerAlles();
-    if (rtfSamenMigratie && typeof rtfSamenMigratie.then === 'function')
-      throw new Error('Lokale FoundationOS Samen-migratie committe niet synchroon.');
-    rtfSamenMigratieKlaar = true;
-    if (!kern.lucht || typeof kern.lucht.migreerBoardingPasses !== 'function')
-      throw new Error('TravelOS boarding-passmigratie ontbreekt bij de opslagstart.');
-    const boardingMigratie = kern.lucht.migreerBoardingPasses();
-    if (boardingMigratie && typeof boardingMigratie.then === 'function')
-      throw new Error('Lokale TravelOS boarding-passmigratie committe niet synchroon.');
-    boardingPassMigratieKlaar = true;
-    if (kern.bedrijf.migreerSleutels(bewerkCollectie) instanceof Promise)
-      throw new Error('Lokale WerkOS-sleutelmigratie committe niet synchroon.');
-    if (kern.partnerOudeCodes.migreerOudeCodes() instanceof Promise)
-      throw new Error('Lokale B21-migratie (oude personeelscodes) committe niet synchroon.');
-  }
-}
 
 /* DE TWEE SLOTEN OP PUBLIEK VERKOPEN, aan de commerce-laag gegeven als LEZERS.
 
@@ -2229,7 +2113,7 @@ const { server, backupData } = require('./opzet/start')({
   log, db, accounts, save, eigenaar, webpush, kern,
   checkpointSqlite, checkpointGrootboek,
   initRealtime, startGedeeld, startSqliteSync,
-  startPostgres: startPostgresMetSalon, flushBijAfsluiten,
+  startPostgres: startPostgresMetToegang, flushBijAfsluiten,
   DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer,
   // voor de kappen in de onderhoudsronde: een weggeknipte snap heeft ook een
   // bestand op schijf (zie kern/kappen.js)

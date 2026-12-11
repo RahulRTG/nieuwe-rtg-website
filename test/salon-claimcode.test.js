@@ -140,12 +140,13 @@ test('antwoordcaches en de leden-UI respecteren eenmalige uitgifte', () => {
   assert.match(bron, /nooit in app-state/);
 });
 
-test('startup houdt verkeer dicht tot de autoritatieve migratie committe', () => {
+test('startup bindt alle toegangsmigraties aan dezelfde gereedheidspoort', () => {
   const bron = fs.readFileSync(path.join(__dirname, '..', 'server', 'server.js'), 'utf8');
   assert.match(bron, /opslagKlaar:\s*opslagMotorKlaar/);
-  assert.match(bron, /opslagMotorKlaar\(\) && accounts\.postgresKlaar\(\) &&\s*salonMigratieKlaar && rtfSamenMigratieKlaar && boardingPassMigratieKlaar/);
-  assert.match(bron, /salonMigratieKlaar = false/);
-  assert.match(bron, /salonClaimcode\.migreerAlles\(\)/);
-  assert.match(bron, /salonMigratieKlaar = true/);
-  assert.match(bron, /startPostgres:\s*startPostgresMetSalon/);
+  assert.match(bron, /require\('\.\/opzet\/toegangsmigraties'\)\(\{/);
+  assert.match(bron, /motorKlaar: opslagMotorKlaar/);
+  assert.match(bron, /accountsKlaar: \(\) => accounts\.postgresKlaar\(\)/);
+  assert.match(bron, /salon: \(\) => salonClaimcode\.migreerAlles\(\)/);
+  assert.match(bron, /startPostgres:\s*startPostgresMetToegang/);
+  assert.match(bron, /if \(STORE !== 'postgres' && db\.writable\) migreerLokaleToegang\(\)/);
 });

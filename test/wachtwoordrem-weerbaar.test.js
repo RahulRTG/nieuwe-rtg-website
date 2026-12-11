@@ -38,26 +38,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakWachtwoordRem, VERTRAGING_MS } = require('../server/kern/identiteit/wachtwoordrem');
 
-/* Een nabootsing van de drie kernfuncties uit server.js: noteFailedTry telt
-   per emmer en zet hem dicht op de grens (standaard 10); tooManyTries
-   antwoordt 429 zolang een emmer dicht is. */
+/* De echte gedeelde teller. Alleen de doorgegeven grens wordt geobserveerd;
+   tellen, vergrendelen en antwoorden lopen door de productie-implementatie. */
 function kern() {
-  const loginFails = new Map();
+  const { loginFails, tooManyTries, noteFailedTry } =
+    require('../server/kern/identiteit/inlogpogingen')({ meld() {}, waarschuw() {} });
   const genoteerd = [];
-  const noteFailedTry = (k, ip, grens = 10) => {
-    genoteerd.push([k, ip, grens]);
-    const r = loginFails.get(k) || { n: 0, until: 0 };
-    r.n += 1;
-    if (r.n >= grens) r.until = Date.now() + 15 * 60 * 1000;
-    loginFails.set(k, r);
-  };
-  const tooManyTries = (res, k) => {
-    const r = loginFails.get(k);
-    if (r && r.until > Date.now()) { res.status(429).json({ error: 'dicht: ' + k }); return true; }
-    return false;
-  };
-  return { loginFails, genoteerd, rem: maakWachtwoordRem({ tooManyTries, noteFailedTry, loginFails }) };
+  return { loginFails, genoteerd, rem: maakWachtwoordRem({ tooManyTries,
+    noteFailedTry: (k, ip, grens = 10, soort) => {
+      genoteerd.push([k, ip, grens]); return noteFailedTry(k, ip, grens, soort);
+    }, loginFails }) };
 }
+
 function res() {
   const r = { code: null, body: null };
   r.status = (c) => { r.code = c; return r; };
@@ -207,7 +199,8 @@ test('6. een dichte emmer antwoordt zelf, en de deur gaat niet verder', () => {
   const r = res();
   assert.equal(rem.dicht(r, a, 'kat', LID), true);
   assert.equal(r.code, 429);
-  assert.equal(r.body.error, 'dicht: auth:bron:' + a, 'het antwoord komt van tooManyTries zelf');
+  assert.equal(r.body.error, 'Te veel pogingen. Probeer het over een paar minuten opnieuw.',
+    'de echte teller antwoordt zonder een account of bron in het antwoord te tonen');
   // Een verlopen slot met een volle teller: de teller alleen sluit ook (de 50).
   loginFails.set('auth:bron:' + a, { n: 50, until: 0 });
   const s = res();
@@ -220,4 +213,34 @@ test('6. een dichte emmer antwoordt zelf, en de deur gaat niet verder', () => {
   assert.equal(g.genoteerd[0][2], 25);
   g.rem.account.gelukt('kat', LID);
   assert.equal(g.loginFails.size, 0);
+});
+
+
+test('de echte pogingenteller houdt vijf minuten tegen en bewaart de aanvaller apart', t => {
+  const nu = 1_800_000_000_000;
+  t.mock.timers.enable({ apis: ['Date'], now: nu });
+  const alarmen = [], waarschuwingen = [];
+  const teller = require('../server/kern/identiteit/inlogpogingen')({
+    meld: (...args) => alarmen.push(args), waarschuw: tekst => waarschuwingen.push(tekst)
+  });
+  for (let i = 0; i < 9; i++) teller.noteFailedTry('deur:a', '192.0.2.9');
+  assert.equal(teller.tooManyTries(res(), 'deur:a'), false);
+  assert.equal(alarmen.length, 0);
+  teller.noteFailedTry('deur:a', '192.0.2.9');
+  const antwoord = res();
+  assert.equal(teller.tooManyTries(antwoord, 'deur:a'), true);
+  assert.equal(antwoord.code, 429);
+  assert.deepEqual(teller.loginFails.get('deur:a'), { n: 0, until: nu + 300000, laatst: nu });
+  assert.deepEqual(alarmen[0].slice(0, 2), ['brute-force', 'kritiek']);
+  assert.deepEqual(alarmen[0][3], { bron: 'deur:a', aanvaller: '192.0.2.9' });
+  t.mock.timers.tick(299999);
+  assert.equal(teller.tooManyTries(res(), 'deur:a'), true);
+  t.mock.timers.tick(1);
+  assert.equal(teller.tooManyTries(res(), 'deur:a'), false);
+  teller.noteFailedTry('tweede:a', '192.0.2.9', 1, 'tweede-factor');
+  assert.deepEqual(alarmen[1].slice(0, 2), ['tweede-factor', 'waarschuwing']);
+  teller.noteFailedTry('deur:zonder-bron', undefined, 1);
+  teller.noteFailedTry('deur:zonder-bron', undefined, 1);
+  assert.equal(waarschuwingen.length, 1);
+  assert.equal(alarmen.at(-1)[3].aanvaller, 'deur:zonder-bron');
 });

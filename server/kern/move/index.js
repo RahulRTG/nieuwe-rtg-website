@@ -45,9 +45,9 @@ module.exports.maakMove = ({ kern }) => {
      (kern/mobiliteit/plekken.js). Lukt dat niet, dan is er geen plek -- geen
      benadering op de stadsnaam, want dan wordt de marge een gok. */
   function plekVan(rij) {
-    if (!rij || !rij.plek || !kern.plekBepaal) return null;
+    if (!rij || !rij.plek || !kern.mobiliteitPlekken?.plekBepaal) return null;
     try {
-      const p = kern.plekBepaal(rij.plek);
+      const p = kern.mobiliteitPlekken.plekBepaal(rij.plek);
       return (p && p.lat != null && p.lng != null && !p.onbekend) ? p : null;
     } catch (e) { return null; }
   }

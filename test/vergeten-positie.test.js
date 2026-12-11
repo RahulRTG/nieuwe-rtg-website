@@ -87,7 +87,7 @@ function kernVoor(db, orders) {
   const ontmoetLijsten = () => {};
   return {
     db, save, crypto,
-    ...require(path.join(S, 'mobiliteit', 'vergeten'))({ opslag: require(path.join(S, 'mobiliteit', 'opslag'))({ db }), save, nu }),
+    mobiliteitPrivacy: Object.freeze(require(path.join(S, 'mobiliteit', 'vergeten'))({ opslag: require(path.join(S, 'mobiliteit', 'opslag'))({ db }), save, nu })),
     veiligheidLid: Object.freeze(require(path.join(S, 'veiligheid', 'vergeten'))({ opslag: require(path.join(S, 'veiligheid', 'opslag'))({ db }), save })),
     ...require(path.join(S, 'ontmoeting', 'vergeten'))({ dateLijst: () => db.data.ontmoetDates,
       voorstelLijst: () => db.data.ontmoetVoorstellen, save, lijsten: ontmoetLijsten, nu }),

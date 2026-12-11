@@ -25,6 +25,41 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
 
+test('mobiliteit houdt opslag en intern beheer buiten reizigers en andere domeinen', () => {
+  const db = { data: {} }, save = () => {};
+  const state = { db, save, crypto: require('crypto'), schoon: String, accounts: {},
+    findSupplier: () => null, bewerkCollectie: () => { throw Error('geen kaarttransactie in deze toets'); } };
+  const bron = require('../server/kern/mobiliteit').maakMobiliteit(state);
+  for (const naam of ['db', 'save', 'crypto', 'opslag', 'nu', 'id', 'ensureRegister', 'kaartClaim', 'kaartMet'])
+    assert.equal(bron[naam], undefined, naam + ' blijft bij de eigenaar');
+  assert.equal(Object.isFrozen(bron), true);
+  assert.equal(Object.isFrozen(bron.mobToegang), true);
+  const deuren = require('../server/opzet/mobiliteitsdiensten')(state);
+  const kern = Object.assign({ db, save }, deuren);
+  assert.equal(kern.save, save, 'mobiliteit vervangt nooit de algemene duurzaamheidscommit');
+  assert.equal(kern.db, db);
+  const g = require('../GRENZEN.json').domeinen;
+  const routes = maakDoorkijk(kern, 'mobiliteit', g.mobiliteit);
+  const lid = maakDoorkijk(kern, 'member', g.member);
+  const bedrijf = maakDoorkijk(kern, 'bedrijf', g.bedrijf);
+  assert.equal(routes.mobiliteitLid.mobVraag({ tier: 'guest' }, {}).status, 403);
+  assert.equal(routes.mobiliteitLid.modZet, undefined);
+  assert.equal(routes.mobiliteitLid.dispatchWijsToe, undefined);
+  assert.equal(routes.mobiliteitZaak.mobVergeetLid, undefined);
+  assert.deepEqual(Object.keys(lid.mobiliteitPrivacy), ['mobVergeetLid']);
+  assert.deepEqual(Object.keys(bedrijf.mobiliteitBedrijf), ['assetMet', 'assetBeeld']);
+  assert.throws(() => lid.mobiliteitKantoor, /domeingrens/);
+  assert.throws(() => routes.mobiliteitPrivacy, /domeingrens/);
+  assert.throws(() => bedrijf.mobiliteitLid, /domeingrens/);
+  for (const [naam, deur] of Object.entries(deuren)) {
+    if (naam === 'appbrug') continue;
+    assert.equal(Object.isFrozen(deur), true);
+    assert.equal(deur.save, undefined);
+    assert.equal(deur.db, undefined);
+  }
+  assert.equal(Reflect.set(routes.mobiliteitLid, 'modZet', bron.modZet), false);
+});
+
 test('veiligheid geeft leden geen kringbeheer, bewaarklok of meldingsfilter', () => {
   const db = { data: { notifications: {} } };
   const bron = require('../server/kern/veiligheid')({ db, save() {}, crypto: require('crypto'),

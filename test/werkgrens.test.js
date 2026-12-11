@@ -280,8 +280,8 @@ test('14. de voertuiggrens: alleen vinden waar dit lid werkelijk werkt', () => {
   const bus = { id: 'bus28', vervoerder: 'KAAP', categorie: 'shuttlebus', naam: 'Bus 28' };
   const kernMet = (zaken) => ({
     werkplekken: { zakenVan: () => zaken },
-    assetMet: (code, id) => (code === 'KAAP' && id === bus.id ? bus : null),
-    assetBeeld: (a) => ({ id: a.id, naam: a.naam, categorieNaam: 'Shuttlebus', registratie: null, inzetbaar: true })
+    mobiliteitBedrijf: Object.freeze({ assetMet: (code, id) => (code === 'KAAP' && id === bus.id ? bus : null),
+    assetBeeld: (a) => ({ id: a.id, naam: a.naam, categorieNaam: 'Shuttlebus', registratie: null, inzetbaar: true }) })
   });
 
   const werktEr = oplosbaar.voertuig(kernMet([{ code: 'KAAP' }]), 'bus28', 'user-1');

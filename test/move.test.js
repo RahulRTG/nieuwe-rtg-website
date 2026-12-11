@@ -348,7 +348,7 @@ test('15. de volgende beweging is de eerste in de TIJD, niet de eerste in de rij
       { titel: 'Laat', soort: 'afspraak', kenmerk: 'B', van: '2099-01-02', tijd: '13:00', plek: { zaak: 'B' } },
       { titel: 'Vroeg', soort: 'afspraak', kenmerk: 'A', van: '2099-01-02', tijd: '10:00', plek: { zaak: 'A' } }
     ] }) },
-    plekBepaal: (p) => p.zaak === 'A' ? P(38.91, 1.43, 'A') : P(38.97, 1.41, 'B')
+    mobiliteitPlekken: Object.freeze({ plekBepaal: (p) => p.zaak === 'A' ? P(38.91, 1.43, 'A') : P(38.97, 1.41, 'B') })
   };
   const { move } = maakMove({ kern });
   const v = move.volgende('lid', Date.parse('2099-01-01T00:00:00Z'));
@@ -368,7 +368,7 @@ test('16. een afspraak om 11:00 bij een zaak op Ibiza is 11:00 op de klok daar, 
       { titel: 'Elf uur', soort: 'afspraak', kenmerk: 'A', van: '2026-07-15', tijd: '11:00', plek: { zaak: 'A' } },
       { titel: 'Een uur', soort: 'afspraak', kenmerk: 'B', van: '2026-07-15', tijd: '13:00', plek: { zaak: 'B' } }
     ] }) },
-    plekBepaal: (p) => p.zaak === 'A' ? P(38.91, 1.43, 'A') : P(38.97, 1.41, 'B'),
+    mobiliteitPlekken: Object.freeze({ plekBepaal: (p) => p.zaak === 'A' ? P(38.91, 1.43, 'A') : P(38.97, 1.41, 'B') }),
     findSupplier: (c) => zaken[c] || null
   };
   const { move } = maakMove({ kern });

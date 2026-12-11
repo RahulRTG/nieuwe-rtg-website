@@ -21,12 +21,10 @@
    kern. Die knip zit er om de omvangregel, en de naad valt waar hij hoort:
    boven wie een rit vraagt, onder wie hem uitvoert. */
 module.exports = (kern) => {
-  const { app, auth, supplierAuth, accounts, schoon, gegevensStop,
-    mobAanbod, mobMijn, mobVraag, mobAnnuleer, mobToegang,
-    plekLijst, favZet, favLijst,
-    opdrachtMet, opdrachtBeeld, opdrachtNaar, opdrachtPositie,
-    dispatchBeeld, pendelReserveer, pendelVoorMedewerker,
-    beleidLees, besteedDezeMaand } = kern;
+  const { app, auth, supplierAuth, accounts, schoon, gegevensStop } = kern;
+  const { mobAanbod, mobMijn, mobVraag, mobAnnuleer, mobToegang, plekLijst, favZet, favLijst, pendelReserveer, pendelVoorMedewerker, beleidLees, besteedDezeMaand } = kern.mobiliteitLid;
+  const { opdrachtMet, opdrachtBeeld, opdrachtNaar, opdrachtPositie } = kern.mobiliteitRit;
+  const { dispatchBeeld } = kern.mobiliteitZaak;
 
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error, ...r }) : res.json(r);
   const geenGast = (req, res) => {
@@ -81,12 +79,12 @@ module.exports = (kern) => {
   app.post('/api/mob/ontvangst', auth, (req, res) => {
     if (eigenStop(req, res)) return;
     if (gegevensStop(req, res, 'reservering')) return;
-    stuur(res, kern.ontvangstBevestig(req.session, req.body || {}));
+    stuur(res, kern.mobiliteitLid.ontvangstBevestig(req.session, req.body || {}));
   });
   app.post('/api/mob/ontvangst/probleem', auth, (req, res) => {
     if (eigenStop(req, res)) return;
     if (gegevensStop(req, res, 'reservering')) return;
-    stuur(res, kern.ontvangstProbleem(req.session, req.body || {}));
+    stuur(res, kern.mobiliteitLid.ontvangstProbleem(req.session, req.body || {}));
   });
 
   /* Het volgspoor van je eigen rit. Bewust een eigen route en niet een veld in

@@ -18,14 +18,10 @@
    maar een vinkje. */
 const logboekzicht = require('../../kern/leverancier/logboekzicht');
 module.exports = (kern, hulp) => {
-  const { app, auth, supplierAuth, managerOnly, officeAuth, gegevensStop,
-    kaartKoop, kaartMijn, kaartAanbod, kaartControle, kaartToonVoor,
-    aboKoop, aboMijn, aboAanbod,
-    storingMeld, storingLijst, storingTeruggave,
-    overeenkomstZet, overeenkomstLijst,
-    reisPlan, reisBoek, reisMijn, reisAnnuleer,
-    dienstStart, dienstSoort, dienstEind, cdtBeeld, regimeZet,
-    cdtExport, cdtExportLijst, cdtOverdracht, dienstverlenerZet, koppelingStand } = kern;
+  const { app, auth, supplierAuth, managerOnly, officeAuth, gegevensStop } = kern;
+  const { kaartKoop, kaartMijn, kaartAanbod, kaartToonVoor, aboKoop, aboMijn, aboAanbod, reisPlan, reisBoek, reisMijn, reisAnnuleer } = kern.mobiliteitLid;
+  const { kaartControle, storingMeld, storingLijst, storingTeruggave, dienstStart, dienstSoort, dienstEind, cdtBeeld, regimeZet, cdtExport, cdtExportLijst, cdtOverdracht, dienstverlenerZet, koppelingStand } = kern.mobiliteitZaak;
+  const { overeenkomstZet, overeenkomstLijst } = kern.mobiliteitKantoor;
   const { stuur } = hulp;
 
   const geenGast = (req, res) => {

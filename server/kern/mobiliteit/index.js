@@ -119,13 +119,7 @@ function maakMobiliteit(state) {
 
   const reiziger = require('./reiziger')({ ctx, schoon });
 
-  /* ctx.save is de gerichte mobiliteitscommit voor de deelmodules. Hij mag
-     nooit als `save` naar de gedeelde kern lekken: kernlaag6 voegt dit
-     antwoord met Object.assign samen en zou dan de algemene opslagfunctie
-     vervangen. Dat liet een WerkOS-route 200 antwoorden terwijl alleen de
-     mobiliteitscollecties waren nagekeken en de werkruimte na SIGKILL weg was.
-     Naar buiten blijft daarom de oorspronkelijke, algemene save zichtbaar. */
-  return Object.assign({}, ctx, reiziger, { save });
+  return require('./publiek')({ ctx, reiziger });
 }
 
 module.exports = { maakMobiliteit };

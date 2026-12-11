@@ -34,9 +34,9 @@ module.exports = {
   voertuig: (kern, id, sessieKey) => {
     const zaken = kern.werkplekken ? kern.werkplekken.zakenVan(sessieKey) : [];
     for (const z of zaken) {
-      const a = z && z.code ? kern.assetMet(z.code, id) : null;
+      const a = z && z.code ? kern.mobiliteitBedrijf.assetMet(z.code, id) : null;
       if (!a) continue;
-      const b = kern.assetBeeld(a, {});
+      const b = kern.mobiliteitBedrijf.assetBeeld(a, {});
       return { titel: b.naam || b.id,
         sub: [b.categorieNaam, b.registratie, b.inzetbaar ? 'inzetbaar' : 'niet inzetbaar']
           .filter(Boolean).join(' · ') };

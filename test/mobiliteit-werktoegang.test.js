@@ -33,6 +33,14 @@ async function fixture() {
   ctx.beleidZet('ZAAK', { goedkeuringVanaf: 500 }, 'Eigen manager');
   let gegevens = 0;
   require('../server/routes/mobiliteit')({ ...ctx,
+    mobiliteitLid: Object.freeze({ mobAanbod: ctx.mobAanbod, mobMijn: ctx.mobMijn,
+      mobVraag: ctx.mobVraag, mobAnnuleer: ctx.mobAnnuleer, mobToegang: ctx.mobToegang,
+      favLijst: ctx.favLijst, beleidLees: ctx.beleidLees, besteedDezeMaand: ctx.besteedDezeMaand,
+      ontvangstBevestig: ctx.ontvangstBevestig, ontvangstProbleem: ctx.ontvangstProbleem }),
+    mobiliteitRit: Object.freeze({ opdrachtMet: ctx.opdrachtMet, opdrachtBeeld: ctx.opdrachtBeeld,
+      opdrachtNaar: ctx.opdrachtNaar, opdrachtPositie: ctx.opdrachtPositie }),
+    // Deze proef heeft geen zaak- of kantoorbediening; HTTP-proeven dekken die ingangen.
+    mobiliteitZaak: Object.freeze({}), mobiliteitKantoor: Object.freeze({}),
     app: { post: (pad, ...handlers) => routes.set(pad, handlers.at(-1)) },
     gegevensStop() { gegevens++; return false; } });
   function route(pad, body = {}, session = sessie) {

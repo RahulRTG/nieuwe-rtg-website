@@ -59,7 +59,7 @@ module.exports = (kern) => {
   };
 
   const WISSERS = {
-    wisMobiliteit: ({ key }) => eis(kern.mobVergeetLid, 'mobVergeetLid')(key),
+    wisMobiliteit: ({ key }) => eis(kern.mobiliteitPrivacy?.mobVergeetLid, 'mobiliteitPrivacy.mobVergeetLid')(key),
     wisVeilig: ({ key }) => eis(kern.veiligheidLid?.veiligVergeet, 'veiligheidLid.veiligVergeet')(key),
     wisOntmoeten: ({ key }) => eis(kern.ontmoetVergeetLid, 'ontmoetVergeetLid')(key),
     wisFlits: ({ key, codenaam }) => eis(kern.flitsVergeet, 'flitsVergeet')(key, codenaam),

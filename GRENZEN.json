@@ -1498,14 +1498,10 @@
     "reis": [
       "invoer",
       "liveCodename",
-      "mijnReizen",
-      "reisLanden",
+      "reisInzage",
       "reisgezelschap",
       "reisoplosser",
       "reisuitnodiging",
-      "reiswacht",
-      "reiswereld",
-      "reiswijzer",
       "tooManyTries"
     ],
     "reis-opgave": [

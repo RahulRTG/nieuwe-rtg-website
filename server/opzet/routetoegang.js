@@ -55,4 +55,9 @@ module.exports = function koppelRoutetoegang(kern) {
     vakschema: () => kern.vakschema
   }));
   Object.assign(kern, require('./thuistoegang')({ thuis: () => kern.thuis }));
+  kern.reisInzage = require('./reislezing')({
+    wijzer: land => kern.reiswijzer(land), landen: () => kern.reisLanden(),
+    reizen: key => kern.mijnReizen(key), wereld: key => kern.reiswereld.komend(key),
+    wacht: key => kern.reiswacht.wacht(key)
+  });
 };

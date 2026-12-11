@@ -119,6 +119,8 @@ function maakPoortherkomst(graaf, levert) {
       if (patroon?.type === 'ObjectPattern') return patroon.properties.flatMap(p => namen(p.value));
       return [];
     };
+    for (const ingang of ingangen) for (const param of ingang.params)
+      for (const naam of namen(param)) declaraties.set(naam, 1);
     loop(boom(f), n => {
       if (n.type === 'VariableDeclarator') for (const naam of namen(n.id))
         declaraties.set(naam, (declaraties.get(naam) || 0) + 1);

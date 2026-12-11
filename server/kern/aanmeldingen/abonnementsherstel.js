@@ -45,7 +45,7 @@ function schuld(t, c, op) {
   if (['AANGEMAAKT', 'WACHT_OP_KLANT', 'IN_BEHANDELING'].includes(b.status)) return 'wacht';
   return ['GEWEIGERD', 'GEANNULEERD'].includes(b.status) && tekst(b.provider) && tekst(b.providerId) ? 'open' : 'onbekend';
 }
-function inspecteerAbonnementsherstel({ contract: c, termijnen, op } = {}) {
+function inspecteerHerstel({ contract: c, termijnen, op } = {}) {
   if (!c || c.automatischAbonnement !== true || c.aanbod?.voorwaarden?.herstelDagen !== 31)
     return { stop: oordeel('BESTAANDE_AFSPRAAK', 'Geen nieuwe automatische 31-dagenafspraak; bestaande voorwaarden blijven leidend.') };
   if (!iso(op) || !tekst(c.id) || !Number.isSafeInteger(c.accountId) || c.accountId <= 0 || !Array.isArray(termijnen))
@@ -83,7 +83,7 @@ function inhoud(c, ts, at, tot, zone) {
       ' Facturen, betalen, opzeggen en noodzakelijke nazorg blijven bereikbaar. Neem bij een betwisting contact op met RTG voor menselijke beoordeling.' };
 }
 function aankondiging(input) {
-  const v = inspecteerAbonnementsherstel(input);
+  const v = inspecteerHerstel(input);
   if (v.stop) return { ok: false, ...v.stop };
   if (!v.open.length) return { ok: false, ...oordeel(v.wacht.length ? 'BETALING_IN_BEHANDELING' : 'GEEN_ACHTERSTAND', 'Geen aantoonbaar open achterstand om aan te kondigen.') };
   const h = inhoud(v.c, v.open, v.op, herstelTot(v.op), T.HUIS_ZONE);
@@ -91,7 +91,7 @@ function aankondiging(input) {
   return { ok: true, herstel: { ...h, inhoudHash: hash(h) } };
 }
 function beoordeel(input) {
-  const v = inspecteerAbonnementsherstel(input);
+  const v = inspecteerHerstel(input);
   if (v.stop) return v.stop;
   const { c, open, wacht, termijnen, op } = v;
   if (!open.length) return oordeel(wacht.length ? 'BETALING_IN_BEHANDELING' : 'GEEN_ACHTERSTAND',

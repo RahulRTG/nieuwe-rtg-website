@@ -16,10 +16,7 @@
    woord niet), dan valt de generator terug op een tweede verbastering -- en
    anders slaat hij dat woord over. Een "fout" antwoord dat gelijk is aan het
    goede antwoord is geen opgave maar een strikvraag zonder oplossing. */
-const crypto = require('crypto');
-const r = n => crypto.randomInt(0, n);
-const kies = arr => arr[r(arr.length)];
-function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const { r, kies, schud } = require('./leerstof-gen/toeval');
 
 /* Elke verbastering maakt van een goed gespeld woord een fout gespeld woord,
    volgens precies de regel die het leerdoel oefent. */

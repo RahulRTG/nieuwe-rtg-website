@@ -10,10 +10,7 @@
 
    De regel is dezelfde als in elke reeks: een generator maakt een VERSE opgave
    uit parameters, en het antwoord blijft op de server. */
-const crypto = require('crypto');
-const r = n => crypto.randomInt(0, n);
-const kies = arr => arr[r(arr.length)];
-function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const { r, kies, schud } = require('./leerstof-gen/toeval');
 const tijd = (u, m) => u + ':' + String(m).padStart(2, '0');
 
 const GENM = {

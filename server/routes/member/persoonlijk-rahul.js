@@ -46,7 +46,7 @@ module.exports = (kern) => {
        bijzonders doen. Wat er ook gebeurt, hierna gaat het gesprek precies
        verder zoals altijd: geen ander antwoord, geen extra veld, geen vinkje.
        Elk zichtbaar verschil zou de functie kapotmaken. */
-    if (kern.codewoordCheck) { try { kern.codewoordCheck(req.session.key, req.body.q, 'rahul'); } catch (e) {} }
+    if (kern.veiligheidLid?.codewoordCheck) { try { kern.veiligheidLid?.codewoordCheck(req.session.key, req.body.q, 'rahul'); } catch (e) {} }
     const plafondTrede = plafond.geldigeTrede(req.body.plafond);
     const grendel = plafond.grendelVoor(plafondTrede, 'member');
     const grens = pestgrens.poort(req.session.key, req.body.q);

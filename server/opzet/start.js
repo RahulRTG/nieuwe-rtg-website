@@ -98,9 +98,11 @@ module.exports = function start(deps) {
     /* en de posities die bij een melding of venster horen: elk domein wist zijn
        eigen (NAVIGATIE.md N18, N19). Een naam die ontbreekt veegt niets. */
     sosVeeg: [(t, data) => require('../kern/voertuigsos').vergeetVoertuigSos(data.boekingen, t)].concat(
-      ['ontmoetVergeetSosPosities', 'veiligVergeetSosPosities', 'veiligVergeetVerlopenPlekken',
-        'bevVergeetSosPosities', 'bevVergeetRondePosities']
-        .map(n => (t) => (typeof kern[n] === 'function' ? kern[n](t) : 0))),
+      [() => kern.ontmoetVergeetSosPosities,
+        () => kern.veiligheidBewaren?.veiligVergeetSosPosities,
+        () => kern.veiligheidBewaren?.veiligVergeetVerlopenPlekken,
+        () => kern.bevVergeetSosPosities, () => kern.bevVergeetRondePosities]
+        .map(lees => (t) => { const veeg = lees(); return typeof veeg === 'function' ? veeg(t) : 0; })),
     // sollicitatiepost op de leidingsplek van RTMail (584A): de ronde blijft van het domein
     leidingVeeg: (t) => (kern.rtmailBewaar ? kern.rtmailBewaar.leiding.ronde(t,
       { meld: (...a) => kern.beveilig && kern.beveilig.meld(...a) }) : null) });

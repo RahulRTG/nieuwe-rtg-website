@@ -21,32 +21,32 @@ module.exports = (kern) => {
   app.post('/api/veiligheid/codewoord', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    res.json({ stand: kern.codewoordStand(h) });
+    res.json({ stand: kern.veiligheidRoutes.codewoordStand(h) });
   });
 
   app.post('/api/veiligheid/codewoord/zet', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    uit(res, kern.codewoordZetten(h, req.body.zin));
+    uit(res, kern.veiligheidRoutes.codewoordZetten(h, req.body.zin));
   });
 
   app.post('/api/veiligheid/codewoord/schakel', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    uit(res, kern.codewoordSchakel(h, req.body.aan !== false));
+    uit(res, kern.veiligheidRoutes.codewoordSchakel(h, req.body.aan !== false));
   });
 
   app.post('/api/veiligheid/codewoord/wis', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    uit(res, kern.codewoordWissen(h));
+    uit(res, kern.veiligheidRoutes.codewoordWissen(h));
   });
 
   // Zie de kop: het antwoord verraadt nooit of het raak was.
   app.post('/api/veiligheid/codewoord/check', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    try { kern.codewoordCheck(h, req.body.tekst, 'app'); } catch (e) { /* stil */ }
+    try { kern.veiligheidRoutes.codewoordCheck(h, req.body.tekst, 'app'); } catch (e) { /* stil */ }
     res.json({ ok: true });
   });
 
@@ -56,7 +56,7 @@ module.exports = (kern) => {
   app.post('/api/veiligheid/codewoord/proef', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    if (!kern.codewoordStand(h).ingesteld) return res.status(404).json({ error: 'Er is nog geen codewoord ingesteld.' });
-    res.json({ ok: true, raak: kern.codewoordProef(h, req.body.tekst) === true });
+    if (!kern.veiligheidRoutes.codewoordStand(h).ingesteld) return res.status(404).json({ error: 'Er is nog geen codewoord ingesteld.' });
+    res.json({ ok: true, raak: kern.veiligheidRoutes.codewoordProef(h, req.body.tekst) === true });
   });
 };

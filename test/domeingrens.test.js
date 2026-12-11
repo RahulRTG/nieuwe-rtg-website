@@ -25,6 +25,43 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
 
+test('veiligheid geeft leden geen kringbeheer, bewaarklok of meldingsfilter', () => {
+  const db = { data: { notifications: {} } };
+  const bron = require('../server/kern/veiligheid')({ db, save() {}, crypto: require('crypto'),
+    schoon: v => String(v || ''), sociaal: { codenaamVan: k => k, zijnVrienden: () => false },
+    kluis: {}, meldAan() {}, mail() {}, appUrl: () => '' });
+  const deuren = require('../server/opzet/veiligheidstoegang')(bron);
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const lid = maakDoorkijk(deuren, 'member', grenzen.member);
+  const route = maakDoorkijk(deuren, 'veiligheid', grenzen.veiligheid);
+  assert.equal(lid.veiligheidLid.codewoordCheck, bron.codewoordCheck);
+  assert.equal(lid.veiligheidLid.veiligVergeet, bron.veiligVergeet);
+  assert.equal(lid.veiligheidLid.kringToevoegen, undefined);
+  assert.equal(route.veiligheidRoutes.veiligVergeet, undefined);
+  assert.throws(() => lid.veiligheidRoutes, /domeingrens/);
+  assert.throws(() => route.veiligheidBewaren, /domeingrens/);
+  assert.throws(() => route.veiligheidMeldingen, /domeingrens/);
+  for (const deur of Object.values(deuren)) {
+    assert.equal(Object.isFrozen(deur), true);
+    assert.equal(deur.db, undefined);
+    assert.equal(deur.save, undefined);
+    assert.equal(deur.veiligSweep, undefined, 'de klok blijft bij de eigenaar');
+  }
+  assert.equal(Reflect.set(lid.veiligheidLid, 'kringToevoegen', bron.kringToevoegen), false);
+  const onvolledig = { ...bron }; delete onvolledig.veiligVergeetVerlopenPlekken;
+  assert.throws(() => require('../server/opzet/veiligheidstoegang')(onvolledig), /Dienstinterface mist veiligVergeetVerlopenPlekken/);
+
+  // De meldingsdienst bestaat eerder dan veiligheid; zijn filter blijft laat gebonden.
+  const kern = {};
+  const meldingen = require('../server/opzet/meldaan')({ kern, db, save() {}, crypto: require('crypto'),
+    sseToCustomer() {}, sendPush() {}, sendPushToUser() {} });
+  assert.ok(meldingen.meldLid('user-1', { scope: 'sociaal' }));
+  kern.veiligheidMeldingen = deuren.veiligheidMeldingen;
+  bron.rustAan('user-1', { stand: 'slaap', minuten: 10 });
+  assert.equal(meldingen.meldLid('user-1', { scope: 'sociaal' }), null);
+  assert.ok(meldingen.meldAan('user-1', { scope: 'veiligheid' }), 'de noodmelding gaat tijdens rust door');
+});
+
 test('een naam uit de eigen lijst komt door', () => {
   const kern = { app: 'APP', eigenDing: 42, vanEenAnder: 'nee' };
   const k = maakDoorkijk(kern, 'member', ['eigenDing']);

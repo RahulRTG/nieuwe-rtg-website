@@ -87,13 +87,14 @@ const { meldAan, meldLid } = require('./meldaan')({ kern, db, save, crypto, sseT
 
 // een getypte codenaam, alleen onder de eigen connecties (zie het bestand)
 const vriendOpCodenaam = require('../kern/veiligheid/vriendopcodenaam')(() => kern.socialConnecties);
-Object.assign(kern, require('../kern/veiligheid')({
+const veiligheid = require('../kern/veiligheid')({
   db, save, crypto, schoon, mail,
   kluis: require('../accounts/kluis'),
   sociaal: { codenaamVan: kern.codenaamVan, zijnVrienden: kern.zijnVrienden, vriendOpCodenaam },
   meldAan,
   appUrl: () => process.env.APP_URL || ''
-}));
+});
+Object.assign(kern, require('./veiligheidstoegang')(veiligheid));
 Object.assign(kern, require('../kern/instant-reality')({ db, save, crypto, schoon }));
 kern.meldAan = meldAan;
 kern.meldLid = meldLid;
@@ -119,7 +120,7 @@ Object.assign(kern, require('../kern/kletspraat')({
    zijn idempotent (elke stap kijkt eerst naar de huidige status), dus een
    dubbele sweep levert hooguit een dubbele melding op, nooit een dubbele
    toestand. */
-setInterval(() => { try { kern.veiligSweep(); } catch (e) { console.error('[veilig] sweep:', e.message); } }, 30 * 1000).unref();
+setInterval(() => { try { veiligheid.veiligSweep(); } catch (e) { console.error('[veilig] sweep:', e.message); } }, 30 * 1000).unref();
 
 /* De leerlaag (kern/leren.js): overhoorlijsten, het overhoorduel, samen aan
    projecten en schrijven met buddy-feedback; RTF- en RTG-leden doen samen mee. */

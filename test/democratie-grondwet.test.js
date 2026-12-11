@@ -69,7 +69,7 @@ test('2. geen route geeft de hele opslag naar buiten', () => {
 test('3. een tegengehouden melding is niet bezorgd, en de wek boekt hem niet als gewekt', async () => {
   const maak = require('../server/opzet/meldaan');
   const db = { data: { notifications: {}, meldingVoorkeur: { 'user-2': { democratie: false } } } };
-  const kern = { rustMagDoor: (h) => h !== 'user-1' };
+  const kern = { veiligheidMeldingen: Object.freeze({ rustMagDoor: (h) => h !== 'user-1' }) };
   const { meldLid } = maak({ kern, db, save: () => {}, crypto, sseToCustomer: () => {}, sendPush: () => {}, sendPushToUser: () => {} });
   assert.equal(meldLid('user-1', { title: 'x', scope: 'democratie' }), null, 'de rust hield hem tegen');
   assert.equal(meldLid('user-2', { title: 'x', scope: 'democratie' }), null, 'de voorkeur hield hem tegen');

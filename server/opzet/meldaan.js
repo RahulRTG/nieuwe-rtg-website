@@ -59,7 +59,7 @@ module.exports = ({ kern, db, save, crypto, sseToCustomer, sendPush, sendPushToU
        uitslag leunt (kern/democratie legt er de trede `gewekt` op vast), mag een
        melding die de rust of de voorkeur van het lid tegenhield niet als
        verstuurd boeken. */
-    if (kern.rustMagDoor && !kern.rustMagDoor(handle, n)) return null;
+    if (kern.veiligheidMeldingen?.rustMagDoor && !kern.veiligheidMeldingen.rustMagDoor(handle, n)) return null;
     /* De voorkeur van het lid geldt alleen voor gewone berichten. Afwezig
        betekent aan -- dezelfde regel als in notify(). */
     if (!veiligheid && n.scope) {

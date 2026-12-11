@@ -88,7 +88,7 @@ function kernVoor(db, orders) {
   return {
     db, save, crypto,
     ...require(path.join(S, 'mobiliteit', 'vergeten'))({ opslag: require(path.join(S, 'mobiliteit', 'opslag'))({ db }), save, nu }),
-    ...require(path.join(S, 'veiligheid', 'vergeten'))({ opslag: require(path.join(S, 'veiligheid', 'opslag'))({ db }), save }),
+    veiligheidLid: Object.freeze(require(path.join(S, 'veiligheid', 'vergeten'))({ opslag: require(path.join(S, 'veiligheid', 'opslag'))({ db }), save })),
     ...require(path.join(S, 'ontmoeting', 'vergeten'))({ dateLijst: () => db.data.ontmoetDates,
       voorstelLijst: () => db.data.ontmoetVoorstellen, save, lijsten: ontmoetLijsten, nu }),
     flitsVergeet: require(path.join(S, 'flits')).maakFlits({ db, save, crypto }).flitsVergeet,
@@ -160,8 +160,8 @@ test('een gedeeld dossier blijft staan, alleen zonder Wilma', () => {
 test('MUTATIE: een wisser die ontbreekt, faalt hardop in plaats van de plek te laten staan', () => {
   const { db, orders } = zaai();
   const kern = kernVoor(db, orders);
-  delete kern.veiligVergeet;
-  assert.throws(() => require(path.join(S, 'vergeten', 'positie'))(kern).wisPosities(WILMA, WCN), /veiligVergeet ontbreekt/);
+  delete kern.veiligheidLid;
+  assert.throws(() => require(path.join(S, 'vergeten', 'positie'))(kern).wisPosities(WILMA, WCN), /veiligheidLid\.veiligVergeet ontbreekt/);
 });
 
 test('de meter leest de tabel, en een rij zonder wisser telt niet', () => {

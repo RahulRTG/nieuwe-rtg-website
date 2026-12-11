@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T21:38:45.278Z",
-    "commit": "95910304c",
+    "op": "2026-12-11T22:26:19.642Z",
+    "commit": "fd3468f63",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -4658,12 +4658,72 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "creator-groei.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/creator-groei-contract.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/creator-groei.test.js.evidence.json",
+        "sha256": "1a243fc89e33a5b206fe956c68e8809501b54fe515c42a47da211f8b1036d47e",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "63bb6626567587b8c45d0810a1f66b4e9bce4f21c20820112c7d27ecdd4307a8",
+        "testSha256": "03bb8c7c1f63b4a1e7a460e8c3fa2ec62e9b86335af980d3de8ef5620f9b2769"
+      }
+    },
+    "creator-lid.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/creator-lid.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/creator-lid.test.js.evidence.json",
+        "sha256": "86957115a1bff45b67f5df62f7c38404c88e2c4d892d0db87675213db7a41818",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "ab815fec3f9f26f60b403a8228d06bee073dd45842c57a0a8e049331072c6d37",
+        "testSha256": "fb6ee090f70a5178d78c8d4833e470f2e24b67c3a0f34ae30683ad2dff54087e"
+      }
+    },
     "creator-portfolio.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 2,
       "scherp": "gezakt"
+    },
+    "creator-prive.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/creator-lid.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/creator-prive.e2e.js.evidence.json",
+        "sha256": "a284483520952431c26a34ff186bb91df4a061a87db6f2b4e25a1a7728546968",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "ab815fec3f9f26f60b403a8228d06bee073dd45842c57a0a8e049331072c6d37",
+        "testSha256": "909b02266d2a1a27adcb45c9e7205266d3729d8768d7f9750e3b7fed3db87813"
+      }
+    },
+    "creator-routes.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/routes/supplier/creator.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/creator-routes.test.js.evidence.json",
+        "sha256": "00ca1e49a496fe26a14ba4c55edf6a937e471b291ceed4b31233c3877c49ba67",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "d333369216bc604cc75ee5902c885515a93f93dd11add1698501e2f98de8e9e6",
+        "testSha256": "9a84e988713b739fa6a557d9967dfa73f22dbdd5418d2ea08725b61b3ffc68a5"
+      }
     },
     "creator.test.js": {
       "soort": "server",
@@ -12617,6 +12677,51 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
+    "mediaos-audio-bron.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/muziek-bestanden.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/mediaos-audio-bron.test.js.evidence.json",
+        "sha256": "3ba84b31abb07f8f3f4ccb05c09eb88235744932e74b3952658a1390f8391cb4",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "eddf139dc2b58bcba61ab96afb7df9daf172ffecfa0dcdc4bb7d14c3a5a5f553",
+        "testSha256": "64ade2cb33229984846fb4c26952bb2b4a998518f38b99c0e331ae806a3ba253"
+      }
+    },
+    "mediaos-audio-scherm.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/media/speler.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/mediaos-audio-scherm.e2e.js.evidence.json",
+        "sha256": "e57e3a7b7498cc1409763aeae5a81f3c15170413d929c3dabcf00dc398883003",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "98cb1ba7fc0a1afa75130d73cd64679542d8536e9e048285c35bc2de7291a778",
+        "testSha256": "02ae95e32b120b786561ffde23148bc414081264d2ad00633037b1227f00639b"
+      }
+    },
+    "mediaos-audio.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/mediaos/audiobestand.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/mediaos-audio.test.js.evidence.json",
+        "sha256": "5d0278d452df960678a332471222b03c7c3cdaedd70f5b7af914356138cd9372",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "2d4d945e2f0d9ff20962ca791816002864bcab9b28c28ae7f3dd3cc959d2e079",
+        "testSha256": "e9a7bc6ac3c0bd51524c62da082d9feacec83cb05e7da3b97dcd2ccfe9cb28cb"
+      }
+    },
     "mediaos.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -13601,6 +13706,21 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "native-topology.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/start-met-motor.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/native-topology-mutant-evidence/native-topology.test.js.evidence.json",
+        "sha256": "a40ee87d2e30c450fc24fcba3f92195c2e5aec06804aec3127f417a90e3803ca",
+        "commit": "e14c03cd06316d789a313635e65448a107338974",
+        "sourceSha256": "5bea6b3add34d7176476d4f68fdd2014da4139255e69e42061eeabf9850e0428",
+        "testSha256": "ea6b9479a5019ae092989a1d1c188c861035d7cfbfe373ae0445fc9a156736b7"
+      }
     },
     "navigatie-ds.e2e.js": {
       "soort": "puur",
@@ -19223,6 +19343,51 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
+    "samenwerking-keten.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/samenwerking-oplevering.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/samenwerking-keten.test.js.evidence.json",
+        "sha256": "b8ad2c0a3b45ee9d257cb35f269e9a2f44b860c6b51bb7ff22f2f1546b642332",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "9fc6547e6323381c46a2714fc0ef41fd70bb8ab45d77b3263dffbc6560b8231e",
+        "testSha256": "58f2d0b85991eea9427bb7e626be9d075da99d2bf6943109132223c01e1af687"
+      }
+    },
+    "samenwerking-scherm.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "public/apps/leverancier-samenwerking.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/samenwerking-scherm.e2e.js.evidence.json",
+        "sha256": "068ebf01ac6c3c3388e828909667de12f35883d90d37d212631bf303cf06524e",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "728fb0e5019aab4ca4229c52abf2e8c8968f9198b57610a72c025243d2c9493f",
+        "testSha256": "f51c5351ee1d0d441fc9404c55abadf0685dc8ce485f39aae2486d74d2130fc0"
+      }
+    },
+    "samenwerking-uitvoering.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/samenwerking-oplevering.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/makers-integration-mutant-evidence/samenwerking-uitvoering.test.js.evidence.json",
+        "sha256": "1d2e7df08a1b1ed8810c38143ebd8530fe8b52f03b45498f382703b13efd33d3",
+        "commit": "fd3468f639250516d643db6b049bf99c6d2dfb85",
+        "sourceSha256": "9fc6547e6323381c46a2714fc0ef41fd70bb8ab45d77b3263dffbc6560b8231e",
+        "testSha256": "f891876bdbc4a4d6b975efb05b725ed6ddfc680929e89db998f1b01cc92ce627"
+      }
+    },
     "samenwerking.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -24089,6 +24254,21 @@
         "testSha256": "04fc0209706d0732ca834d962a6b5c648474c58a3cd848ab4a13ae15625f46bf"
       }
     },
+    "vrijheid-kalender.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/vrijheid/tijd.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/workos-calendar-mutant-evidence/vrijheid-kalender.test.js.evidence.json",
+        "sha256": "ef01ae4786057f42d8111febffd73da70fb89aa9d1223dcf6de4b7405c34ef20",
+        "commit": "d1d0377c49718e436313ac8ca2ce2efa1c8b3aa3",
+        "sourceSha256": "4d07326c72b2b1ef7f5fec7416995e0de41c0e4fcc4f7e86d981e0bc9778d112",
+        "testSha256": "a67788833235656cba3cd6d73e60ba1b41a8353f80ef1397b7070c0f5780bf10"
+      }
+    },
     "vrijheid-lus.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -25928,36 +26108,6 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "native-topology.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/start-met-motor.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/native-topology-mutant-evidence/native-topology.test.js.evidence.json",
-        "sha256": "a40ee87d2e30c450fc24fcba3f92195c2e5aec06804aec3127f417a90e3803ca",
-        "commit": "e14c03cd06316d789a313635e65448a107338974",
-        "sourceSha256": "5bea6b3add34d7176476d4f68fdd2014da4139255e69e42061eeabf9850e0428",
-        "testSha256": "ea6b9479a5019ae092989a1d1c188c861035d7cfbfe373ae0445fc9a156736b7"
-      }
-    },
-    "vrijheid-kalender.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "server/kern/vrijheid/tijd.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/workos-calendar-mutant-evidence/vrijheid-kalender.test.js.evidence.json",
-        "sha256": "ef01ae4786057f42d8111febffd73da70fb89aa9d1223dcf6de4b7405c34ef20",
-        "commit": "d1d0377c49718e436313ac8ca2ce2efa1c8b3aa3",
-        "sourceSha256": "4d07326c72b2b1ef7f5fec7416995e0de41c0e4fcc4f7e86d981e0bc9778d112",
-        "testSha256": "a67788833235656cba3cd6d73e60ba1b41a8353f80ef1397b7070c0f5780bf10"
-      }
     }
   }
 }

@@ -17,7 +17,7 @@ function maakNazorg({ S, app, versie, uitgever, eigen, geld, distributie }) {
     const berichten = eigen(s.bakjes, key) || {};
     for (const sleutel of Object.keys(berichten)) sleutels.add(sleutel);
     for (const a of Object.values(s.apps || {})) {
-      if ((a.feedback || []).some(f => f.key === key)) sleutels.add(a.sleutel);
+      if ((a.feedback || []).some(f => f.key === key) || ['bijdragen', 'meldingen', 'voorstellen', 'blokkades'].some(veld => (a.samen?.[veld] || []).some(b => b.key === key))) sleutels.add(a.sleutel);
     }
     const uit = [];
     for (const sleutel of sleutels) {
@@ -25,17 +25,19 @@ function maakNazorg({ S, app, versie, uitgever, eigen, geld, distributie }) {
       const v = a && a.live ? versie(a.live) : null;
       const beschikbaar = !!v && v.status === 'gepubliceerd' && distributie.mag(key, sleutel);
       const teruggaven = rechten.filter(r => r.sleutel === sleutel);
+      const gedeeld = (a?.samen?.bijdragen || []).filter(b => b.key === key && b.stand !== 'gewist').length + (a?.samen?.meldingen || []).filter(m => m.key === key).length;
+      const resterend = ['voorstellen', 'blokkades'].some(veld => (a?.samen?.[veld] || []).some(b => b.key === key));
       const meldingen = a ? (a.feedback || []).filter(f => f.key === key).length : 0;
       if (beschikbaar && eigen(rij, sleutel) && !teruggaven.length) continue;
       const pot = eigen(s.opslag, sleutel);
       const inhoud = pot ? eigen(pot, key) : null;
       const waarden = inhoud ? Object.keys(inhoud).length : 0;
       const aantalBerichten = Array.isArray(berichten[sleutel]) ? berichten[sleutel].length : 0;
-      if (!eigen(rij, sleutel) && !waarden && !aantalBerichten && !teruggaven.length && !meldingen) continue;
+      if (!eigen(rij, sleutel) && !waarden && !aantalBerichten && !teruggaven.length && !meldingen && !gedeeld && !resterend) continue;
       const u = a ? uitgever(a.org) : null;
       uit.push({ sleutel, naam: (a && a.naam) || (teruggaven[0] && teruggaven[0].naam) || sleutel,
         uitgever: u ? { org: u.org, naam: u.naam } : null,
-        beschikbaar, meldingen, geinstalleerd: !!eigen(rij, sleutel), waarden, berichten: aantalBerichten,
+        beschikbaar, meldingen, gedeeld, geinstalleerd: !!eigen(rij, sleutel), waarden, berichten: aantalBerichten,
         reden: beschikbaar ? 'De app is beschikbaar. Je bewaarde inhoud, meldingen en eerdere teruggaven blijven hier bereikbaar.'
           : (a && a.ingetrokken && a.ingetrokken.reden) || 'Deze app is niet meer beschikbaar.',
         teruggaven });

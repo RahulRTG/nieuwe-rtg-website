@@ -26,7 +26,7 @@ const B = (claim, hoe, bron, waarde) => ({ claim, hoe, bron, waarde });
    wordt, en geen leverancier die er een uitzondering op krijgt. */
 const WAT_HET_NOOIT_KRIJGT = {
   punten: [
-    'de echte naam, het e-mailadres, het telefoonnummer, het adres of de geboortedatum van een lid',
+    'identiteitskluisgegevens zoals echte naam, e-mail, telefoon, adres of geboortedatum; zelf gedeelde tekst kan wel zulke informatie bevatten',
     'netwerktoegang: de app kan niets versturen en niets ophalen, ook niet naar RTG zelf',
     'camera en microfoon: het kader draagt een leeg allow',
     'toegang tot de RTG-pagina eromheen, de sessie, de cookies of de opslag van het lid',
@@ -39,15 +39,15 @@ const WAT_HET_NOOIT_KRIJGT = {
     B('De app heeft geen netwerk',
       "de CSP van de celroute zet connect-src op 'none'; ook wie de URL los opent zit in dezelfde sandbox",
       'server/routes/appstore/cel.js (CEL_CSP)', "connect-src 'none'"),
-    B('De brug KAN geen echte naam teruggeven',
+    B('De brug leest geen echte naam uit de identiteitskluis',
       'kern/appstore/brug.js heeft geen verwijzing naar de identiteitskluis, dus het kan er niet uit komen -- niet omdat het niet mag',
       'test/appstore-cel.test.js toets 3', 'geen require naar accounts')
   ]
 };
 
 const WAAR_DE_GEGEVENS_BLIJVEN = {
-  antwoord: 'Binnen RTG. De leverancier heeft geen kopie, en kan die ook niet krijgen.',
-  toelichting: 'Wat deze app over een lid bewaart, staat in de RTG-opslag onder de sleutel van die app. Er is geen weg waarlangs het naar de leverancier gaat, want de app heeft geen netwerk. Dit is geen belofte in een verwerkersovereenkomst maar een eigenschap van de uitvoering.',
+  antwoord: 'Eigen opslag blijft binnen RTG. Bewust gedeelde inhoud is ook leesbaar voor gebruikers en de moderator van deze app.',
+  toelichting: 'De app heeft geen vrije netwerktoegang. Persoonlijke opslag blijft per app en lid gescheiden. Voor gedeelde inhoud vraagt RTG afzonderlijke bevestiging; toegelaten lezers en moderators kunnen die inhoud zelf kopiëren. Een private bijdrage wordt niet openbaar als de app later openbaar wordt.',
   bewijs: [
     B('Er is geen uitgaande verbinding mogelijk',
       "connect-src 'none' in de CSP van elke celrespons, afgedwongen door de browser",
@@ -59,8 +59,8 @@ const WAAR_DE_GEGEVENS_BLIJVEN = {
 };
 
 const UITGANG = {
-  antwoord: 'Verwijderen is klaar zodra u het doet. Er is niets bij de leverancier om te laten wissen.',
-  toelichting: 'Bij het verwijderen vervallen alle machtigingen. Wat de app voor u had opgeslagen blijft staan tot u het zelf wist -- dat is uw inhoud en niet die van de app -- en verdwijnt dan volledig. Omdat de app nooit netwerk had, bestaat er geen tweede kopie waarvan om verwijdering gevraagd moet worden.',
+  antwoord: 'Verwijderen trekt de apprechten in. Eigen inhoud wissen is een afzonderlijke handeling.',
+  toelichting: 'Eigen inhoud en gedeelde bijdragen zijn na stoppen bereikbaar voor export, bezwaar en wissen. Wissen verwijdert de inhoud; minimale besluit- en herhaalgegevens blijven staan. Kopieën die andere mensen al maakten van gedeelde inhoud worden hiermee niet ingetrokken.',
   bewijs: [
     B('Intrekken werkt onmiddellijk en overal',
       'winkel, startscherm van het lid en de cel stellen dezelfde vraag: staat deze hash live? Er is geen tweede plek die kan achterlopen',

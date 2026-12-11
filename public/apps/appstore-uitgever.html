@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="nl">
 <head>
+<script src="/shared/appstore-samen.js"></script>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -485,7 +486,7 @@ async function laad(){
     $('#mSleutel').focus();
   }
   window.RTGAppstoreMaker.bind({ api, P, esc, meld, apps: STAND.apps || [], laadWerk, herlaad: laad });
-  EDITOR = window.RTGAppstoreEditor.bind({ vak: $('#eigenEditor'), lees: () => ({ manifest: manifestUit(), bestanden: BUNDEL }), laad: laadWerk, meld, budget: STAND.budget });
+  EDITOR = window.RTGAppstoreEditor.bind({ vak: $('#eigenEditor'), lees: () => ({ manifest: manifestUit(), bestanden: BUNDEL }), laad: laadWerk, meld, budget: STAND.budget, voorbeeldSamen: STAND.naslag?.voorbeeldSamen });
   /* WAT DE KLANT LEEST, hier en niet pas bij het inkoopgesprek.
 
      Een uitgever kan hier niets aan veranderen -- alles erin komt uit een meting

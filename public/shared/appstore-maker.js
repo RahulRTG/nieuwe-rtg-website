@@ -5,6 +5,7 @@
       '<button class="knop stil" type="button" data-export="' + esc(a.sleutel) + '">Eigen bron exporteren</button>' +
       (a.project ? '<button class="knop stil" type="button" data-wis-project="' + esc(a.sleutel) + '">Concept wissen</button>' : '') +
       '<button class="knop stil" type="button" data-deel="' + esc(a.sleutel) + '">Privétoegang beheren</button>' +
+      '<button class="knop stil" type="button" data-samen="' + esc(a.sleutel) + '">Gedeelde inhoud beheren</button>' +
       '<button class="knop stil" type="button" data-feedback="' + esc(a.sleutel) + '">Gebruikersfeedback</button></div>' +
       '<div data-maker-vak="' + esc(a.sleutel) + '" hidden></div>';
   }
@@ -55,6 +56,9 @@
       } catch (e) { vak.textContent = e.message; }
     }
     document.querySelectorAll('[data-deel]').forEach(b => b.addEventListener('click', () => deel(b.dataset.deel)));
+    document.querySelectorAll('[data-samen]').forEach(b => b.addEventListener('click', () => {
+      const sleutel = b.dataset.samen; window.RTGAppstoreSamen.beheer(vakVan(sleutel), { api, sleutel, prefix: P(''), esc, meld });
+    }));
     document.querySelectorAll('[data-feedback]').forEach(b => b.addEventListener('click', () => {
       const sleutel = b.dataset.feedback, a = apps.find(x => x.sleutel === sleutel);
       window.RTGAppstoreFeedback.open(vakVan(sleutel), { api, esc, sleutel, uitgever: P(''), versies: a.versies, meld });

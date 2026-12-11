@@ -135,6 +135,8 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
     tijdlijn, noteer, hercontrole, TIJDLIJN_SOORTEN };
   motor.projectwerk = require('./projectwerk').maakProjectwerk(motor);
   motor.feedback = require('./feedback').maakFeedback({ ...motor, serviceZaken });
+  const winkel = require('./winkel').maakWinkel(motor);
+  motor.samen = require('./samen').maakSamen(motor, (key, sleutel) => winkel.open(key, sleutel, false));
   motor.gegevens = require('./gegevens').maakGegevens(motor);
   /* Het inkoopdossier leest alleen (./dossier.js): wie de leverancier is, wat er
      draait, wat het mag, wat het nooit krijgt en wat wij NIET kunnen aantonen.
@@ -146,7 +148,7 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
      apart moeten worden opgebouwd, dan is er een volgorde die iemand fout kan
      doen, en een halve App Store is erger dan geen. */
   return { appstore: motor,
-    appstoreWinkel: require('./winkel').maakWinkel(motor),
+    appstoreWinkel: winkel,
     appstoreBrug: require('./brug').maakBrug(motor) };
 }
 

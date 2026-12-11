@@ -218,6 +218,7 @@
 
 <div class="melding" id="melding" role="status"></div>
 
+<script src="/shared/appstore-delen.js"></script>
 <script>
 /* ============================================================================
    DE CELPAGINA -- de RTG-kant van een app van derden.
@@ -386,8 +387,11 @@ window.addEventListener('message', async (e) => {
   if (!d || d.rtgcel !== 1 || typeof d.nr !== 'number') return;
   const stuur = (uit) => { try { frame.contentWindow.postMessage(Object.assign({ rtgcel: 1, nr: d.nr }, uit), '*'); } catch (x) {} };
   try {
-    const r = await api('/api/appstore/brug', { sleutel: SLEUTEL, methode: d.methode, args: d.args, taal: document.documentElement.lang || 'nl' });
-    stuur({ uit: r.uit });
+    if (!await window.RTGAppstoreVooraf(d.methode, d.args, async (methode, args) => (await api('/api/appstore/brug', { sleutel: SLEUTEL, methode, args })).uit)) throw new Error('Niet uitgevoerd: je hebt niet bevestigd.');
+    const args = ['samen.meld', 'samen.wis', 'samen.blokkeer'].includes(d.methode) ? { ...d.args, rtgBevestigd: true } : d.args;
+    const r = await api('/api/appstore/brug', { sleutel: SLEUTEL, methode: d.methode, args, taal: document.documentElement.lang || 'nl' });
+    const uit = d.methode === 'samen.voorstel' ? await window.RTGAppstoreDelen(r.uit, id => api('/api/appstore/samen/publiceer', { sleutel: SLEUTEL, id }), id => api('/api/appstore/samen/annuleer', { sleutel: SLEUTEL, id })) : r.uit;
+    stuur({ uit });
   } catch (err) {
     /* De weigering gaat als OBJECT de cel in, niet als zin. Alleen de velden uit
        FOUTVELDEN (kern/appstore/brugklant.js): een antwoord van de server kan

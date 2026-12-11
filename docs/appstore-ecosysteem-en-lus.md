@@ -1,5 +1,11 @@
 # RTG App Store: van eigen idee tot duurzaam product
 
+Vervolguitvoering: gedeelde tekst, expliciete RTG-publicatiebevestiging,
+moderatie, onafhankelijk bezwaar en de eigen uitgang zijn toegevoegd. Het
+contract en de resterende runtimegrenzen staan in
+[`appstore-gedeelde-inhoud.md`](appstore-gedeelde-inhoud.md). Deze toevoeging
+maakt media, achtergrondcode of productiecapaciteit niet automatisch beschikbaar.
+
 Eigenaarsrichting uit het gesprek van 11 december 2026. Dit ontwerp verbindt de
 opleiding, Create, Developer Cloud en de bestaande App Store. Het is geen nieuw
 completion-register en geen verklaring dat de volledige richting al draait.
@@ -266,9 +272,13 @@ onderzoek, werkelijk beschikbare docenten, beroepsbekwaamheid van echte
 studenten of capaciteit voor een groot sociaal platform. De bestaande
 `ACADEMY_STATUS=BLOCKED` en productiepoorten worden niet opgehoogd door deze PR.
 
-Lokale uitvoering op 11 december 2026: **306 kern-, route-, contract- en SDK-tests
+Eerdere lokale uitvoeringsronde op 11 december 2026: **306 kern-, route-, contract- en SDK-tests
 gehaald**, plus **7 browserproeven**, zonder overgeslagen toetsen in deze selectie.
 `node scripts/build.js` slaagt. De selectie omvat de App Store- en
 Leerhuis-testbestanden, het mutatiecontract, de CLI, SDK/naslag en brugklant; de
 browserselectie omvat de Store, de private retourlus, beide Leerhuis-schermen
 en `rtg dev`. Dit is geen uitslag van de volledige repositorysuite.
+
+De vervolgronde met gedeelde appinhoud omvat 316 gerichte tests en negen
+browserproeven. De precieze selectie, werking en grenzen staan in
+[`appstore-gedeelde-inhoud.md`](appstore-gedeelde-inhoud.md).

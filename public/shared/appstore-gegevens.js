@@ -1,6 +1,12 @@
 (function () {
   'use strict';
-  window.RTGAppstoreGegevens = function (vak, api, meld) {
+  window.RTGAppstoreGegevens = function (vak, api, meld, esc) {
+    vak.querySelectorAll('.asSamen').forEach(b => b.addEventListener('click', () => {
+      const kaart = b.closest('[data-sleutel]');
+      let inhoud = kaart.querySelector('.asSamenVak');
+      if (!inhoud) { inhoud = document.createElement('div'); inhoud.className = 'asSamenVak'; kaart.append(inhoud); }
+      window.RTGAppstoreSamen.mijn(inhoud, { api, meld, esc, sleutel: kaart.dataset.sleutel });
+    }));
     vak.querySelectorAll('.asExport').forEach(b => b.addEventListener('click', async () => {
       try {
         const sleutel = b.closest('[data-sleutel]').dataset.sleutel;

@@ -43,6 +43,7 @@ module.exports = function maakOpruim({ kern, S, eigen, rijVan, noteer, save }) {
        codenaam staan van iemand die alles heeft laten wissen -- en dat is
        precies het soort restant waar een wisknop voor bestaat. */
     if (kern.arena) kern.arena.wisLid(sleutel, key);
+    if (kern.samen) kern.samen.wisLid(key, sleutel);
     const bak = eigen(S().opslag, sleutel);
     if (bak && Object.prototype.hasOwnProperty.call(bak, String(key))) { delete bak[String(key)]; save(); }
     const bakjes = eigen(S().bakjes, String(key));
@@ -53,7 +54,7 @@ module.exports = function maakOpruim({ kern, S, eigen, rijVan, noteer, save }) {
        "ik heb dat laten wissen" achteraf niet te staven. */
     noteer(key, 'gewist', sleutel, { sleutels: bak ? Object.keys(bak).length : 0, berichten: hadBerichten });
     return { status: 200, ok: true,
-      let: 'Weg. Er bestaat geen tweede kopie bij de uitgever: een app in de cel heeft geen netwerk, dus er is nooit iets zijn kant op gegaan.' };
+      let: 'Je appinhoud en gedeelde bijdragen zijn gewist. Minimale besluit- en herhaalgegevens blijven bewaard. Eerder gedeelde inhoud kan door ontvangers zijn gekopieerd.' };
   }
 
 
@@ -75,7 +76,7 @@ module.exports = function maakOpruim({ kern, S, eigen, rijVan, noteer, save }) {
     return { status: 200, ok: true, sleutels, bytes,
       let: 'De cel is weg. ' + (sleutels
         ? sleutels + ' bewaarde waarden (' + bytes + ' tekens) zijn gewist, en je plaats op het bord van deze app ook.'
-        : 'Er stond niets bewaard.') + ' Er bestaat geen kopie bij de uitgever: een app in de cel heeft geen netwerk.' };
+        : 'Er stond niets bewaard.') + ' Ook je gedeelde bijdragen zijn gewist. Ontvangers kunnen eerder gedeelde inhoud zelf hebben bewaard.' };
   }
 
 

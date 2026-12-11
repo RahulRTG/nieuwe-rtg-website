@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-11",
   "gemeten": {
-    "bestanden": 3068,
-    "vormen": 1635,
-    "velden": 2339,
-    "modules": 920,
+    "bestanden": 3072,
+    "vormen": 1639,
+    "velden": 2342,
+    "modules": 922,
     "domeinen": 328,
     "envelopDrempel": 20,
     "envelop": 29,
-    "veldenDomeineigen": 1638,
-    "veldenGedeeldVanafVier": 239,
+    "veldenDomeineigen": 1637,
+    "veldenGedeeldVanafVier": 240,
     "gelijkendeVormparen": 64
   },
   "envelop": [
@@ -286,6 +286,18 @@
       ]
     },
     {
+      "veld": "toegang",
+      "domeinen": 13,
+      "waar": [
+        "kern/appstore",
+        "kern/concern",
+        "kern/festival",
+        "kern/kantoor",
+        "kern/livinglab",
+        "kern/luchthaven"
+      ]
+    },
+    {
       "veld": "vanMij",
       "domeinen": 13,
       "waar": [
@@ -442,18 +454,6 @@
       ]
     },
     {
-      "veld": "toegang",
-      "domeinen": 12,
-      "waar": [
-        "kern/concern",
-        "kern/festival",
-        "kern/kantoor",
-        "kern/livinglab",
-        "kern/luchthaven",
-        "kern/magnaat-capabilities"
-      ]
-    },
-    {
       "veld": "bewijs",
       "domeinen": 12,
       "waar": [
@@ -490,6 +490,18 @@
       ]
     },
     {
+      "veld": "op",
+      "domeinen": 11,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bestanden",
+        "kern/bureau",
+        "kern/galerij",
+        "kern/gedachten"
+      ]
+    },
+    {
       "veld": "duurMin",
       "domeinen": 11,
       "waar": [
@@ -511,18 +523,6 @@
         "kern/koppel",
         "kern/livinglab",
         "kern/office"
-      ]
-    },
-    {
-      "veld": "wanneer",
-      "domeinen": 11,
-      "waar": [
-        "kern/checklijst",
-        "kern/defensie",
-        "kern/hulpdienst",
-        "kern/levenslijn",
-        "kern/mall",
-        "kern/onderneming"
       ]
     }
   ],

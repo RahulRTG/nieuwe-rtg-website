@@ -42,6 +42,7 @@ const { maakBrug } = require('./brug');
    die zakt zodra er een methode bij komt die hier niet in staat -- anders
    levert een zevende methode stilletjes `unknown` op. */
 const VORMEN = {
+  ...require('./samen-contract').VORMEN,
   'profiel.wieBenIk': { args: null, uit: '{ codenaam: string; taal: string; pas: string; let: string }' },
   'opslag.lees': { args: '{ sleutel: string }', uit: '{ sleutel: string; waarde: string | null }' },
   'opslag.lijst': { args: null, uit: '{ sleutels: string[] }' },
@@ -118,6 +119,8 @@ function naslag() {
       berichtenPerDag: GRENS.berichtenPerDag,
       roepenPerMinuut: GRENS.roepenPerMinuut
     },
+    samen: require('./samen').GRENS,
+    voorbeeldSamen: require('./samen-voorbeeld').voorbeeld(),
     budget: {
       bestanden: BUDGET.bestanden, perBestand: BUDGET.perBestand,
       totaal: BUDGET.totaal, script: BUDGET.script, stijl: BUDGET.stijl

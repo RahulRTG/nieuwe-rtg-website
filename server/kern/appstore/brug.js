@@ -78,7 +78,7 @@ function maakBrug(kern) {
      de POORT is: de rem, de machtigingscontrole, het weigeren en het tellen. Wie
      wil weten wat een app mag, leest een tabel; wie wil weten of hij erdoor
      komt, leest dit. */
-  const METHODES = require('./brugmethodes').maakMethodes({ GRENS, bak, nu, save, arena });
+  const METHODES = require('./brugmethodes').maakMethodes({ GRENS, bak, nu, save, arena, samen: kern.samen });
 
   /* DE MUTATIEPOORT, en hij staat hier omdat dit de RAND van het platform is:
      alles in METHODES is publiek aanroepbaar door code van een derde. Een

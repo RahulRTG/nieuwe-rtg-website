@@ -102,7 +102,7 @@ function lees(ruw) {
         const reden = NIET_GEBOUWD[soort] || NIET_GEBOUWD[id];
         fout('machtigingen', reden
           ? '"' + id + '" bestaat niet. ' + reden
-          : '"' + id + '" bestaat niet. Er zijn er drie: ' + MACHTIGINGEN.map(x => x.id).join(', ') + '.');
+          : '"' + id + '" bestaat niet. Beschikbaar zijn: ' + MACHTIGINGEN.map(x => x.id).join(', ') + '.');
         continue;
       }
       if (gevraagd.includes(id)) { fout('machtigingen', '"' + id + '" staat er twee keer in; vraag hem een keer, met een doel.'); continue; }

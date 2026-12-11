@@ -15,11 +15,7 @@
    waarin apps elkaar verdringen, is precies zo'n mechaniek. Wat er wel staat is
    wat een app doet, van wie hij is, wat hij vraagt en wanneer hij is gekeurd.
 
-   En er staat geen prijs. Alles in de App Store is voor leden inbegrepen bij de
-   pas -- dezelfde regel als de bestaande App-Bibliotheek (kern/appbieb.js). Een
-   betaald kanaal voor derden is een besluit van de eigenaar en geen veld dat
-   hier vast alvast op nul staat; wat dat besluit inhoudt staat in APPSTORE.md
-   onder "de open beslissing".
+   Gratis en betaalde apps volgen dezelfde verlening; RTG Pay bepaalt de aanschaf.
    ========================================================================== */
 'use strict';
 
@@ -142,6 +138,7 @@ function maakWinkel(kern) {
       const d = (v && v.manifest.doelen ? v.manifest.doelen[id] : null) || oudeDoelen[id];
       if (d) gaf[id] = d;
     }
+    if (huidig.machtigingen.includes('samen.deelnemen') !== uniek.includes('samen.deelnemen')) huidig.samenRevisie = (huidig.samenRevisie || 0) + 1;
     huidig.machtigingen = uniek; huidig.doelen = gaf; huidig.at = nu();
     huidig.versmald = Object.keys(versmald).length ? versmald : null;
     save();

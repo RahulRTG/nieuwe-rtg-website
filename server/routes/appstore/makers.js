@@ -4,6 +4,10 @@
    persoons- en organisatiepoorten worden meegegeven; geen nieuwe identiteit. */
 
 exports.uitgever = ({ app, supplierAuth, appstore }, metOrg) => {
+  /* mutatie: idempotent -- eigen gedeelde inhoud modereren */
+  app.post('/api/appstore/uitgever/samen', supplierAuth, metOrg((req, p) => appstore.samen.beheer(p.org, req.body.sleutel)));
+  /* mutatie: nietHerhaalbaar -- een mens op naam besluit op de gelezen revisie */
+  app.post('/api/appstore/uitgever/samen/besluit', supplierAuth, metOrg((req, p) => appstore.samen.besluit(p.org, req.actor && req.actor.lidKey, req.body.sleutel, req.body)));
   /* mutatie: nietHerhaalbaar -- revisie voorkomt overschrijven van gelijktijdige wijzigingen */
   app.post('/api/appstore/uitgever/project/bewaar', supplierAuth, metOrg((req, p) => appstore.projectwerk.bewaar(p.org, req.actor && req.actor.lidKey, req.body)));
   /* mutatie: idempotent -- lezen en exporteren van eigen bron */
@@ -23,6 +27,10 @@ exports.uitgever = ({ app, supplierAuth, appstore }, metOrg) => {
 };
 
 exports.persoon = ({ app, auth, appstore }, metPersoon) => {
+  /* mutatie: idempotent -- eigen gedeelde inhoud modereren */
+  app.post('/api/appstore/persoon/samen', auth, metPersoon(true, (req, p) => appstore.samen.beheer(p.org, req.body.sleutel)));
+  /* mutatie: nietHerhaalbaar -- een mens op naam besluit op de gelezen revisie */
+  app.post('/api/appstore/persoon/samen/besluit', auth, metPersoon(true, (req, p) => appstore.samen.besluit(p.org, req.session.key, req.body.sleutel, req.body)));
   /* mutatie: nietHerhaalbaar -- revisie voorkomt overschrijven van gelijktijdige wijzigingen */
   app.post('/api/appstore/persoon/project/bewaar', auth, metPersoon(true, (req, p) => appstore.projectwerk.bewaar(p.org, req.session.key, req.body)));
   /* mutatie: idempotent -- lezen en exporteren van eigen bron */

@@ -12,7 +12,8 @@ draaien op RTG en krijgen een keuze tussen openbare en private distributie.
 De complete samenhang, actuele grenzen en bouwvolgorde staan in
 [`docs/appstore-ecosysteem-en-lus.md`](docs/appstore-ecosysteem-en-lus.md).
 Private distributie, eigen bronbewaring en versiegebonden productfeedback zijn
-nu gebouwd. Grote externe diensten met gedeelde data, media en serverprocessen
+nu gebouwd. Ook gedeelde tekst heeft een eigen bevestigings-, moderatie- en
+verwijderlus; zie [`docs/appstore-gedeelde-inhoud.md`](docs/appstore-gedeelde-inhoud.md). Grote externe diensten met gedeelde data, media en serverprocessen
 vragen nog afzonderlijke runtime-capabilities. Het concrete onderwijs- en
 uitvoeringsplan staat in
 [`docs/rtg-bouwtraject-uitvoering.md`](docs/rtg-bouwtraject-uitvoering.md).
@@ -530,19 +531,19 @@ hoort er niet in — dat is het hele verschil met een ingevulde vragenlijst. De
 bron staat zichtbaar op het scherm en niet in een tooltip: wie het niet gelooft,
 zoekt het bestand op.
 
-### De sterkste claim is een negatieve
+### Geïsoleerde opslag en bewust gedeelde inhoud
 
-> Binnen RTG. De leverancier heeft geen kopie, en kan die ook niet krijgen.
+De cel houdt `connect-src 'none'`: een app krijgt geen eigen netwerkverbinding
+en geen toegang tot de persoonlijke opslag van een ander lid. De gebruiker kan
+wel na een afzonderlijke RTG-bevestiging tekst delen met de gebruikers van die
+app en haar moderator. Ontvangers kunnen die tekst kopiëren. De CSP bewijst
+daardoor geen algemene garantie dat een leverancier nooit een kopie kan hebben.
 
-Dat volgt uit grens 1: een app in de cel heeft `connect-src 'none'`. Er is geen
-weg waarlangs een kopie zijn kant op had kunnen gaan. Geen
-verwerkersovereenkomst die het belooft, geen audit die het steekproefsgewijs
-vaststelt — de uitvoering maakt het onmogelijk, en de CSP-kop van élke celrespons
-is het bewijs. `test/appstore-dossier.test.js` toets 3 houdt de claim tegen de
-échte kop; zakt de kop weg, dan zakt de toets.
-
-Hetzelfde maakt de uitgang eenvoudig: er is niets bij de leverancier om te laten
-verwijderen. Wat een app bewaarde stond hier, en wordt hier gewist.
+`test/appstore-dossier.test.js` controleert zowel de echte CSP-kop als deze
+grens. Wissen verwijdert de inhoud bij RTG; eerder gedownloade exports en
+kopieën bij ontvangers worden niet op afstand teruggehaald. De concrete
+publicatie-, meld-, bezwaar- en verwijderlus staat in
+`docs/appstore-gedeelde-inhoud.md`.
 
 ### Wat dit dossier NIET zegt
 
@@ -617,7 +618,7 @@ bij onze betaalgegevens?" is geen vraag per app maar per platform.
 
 De volgorde is een standpunt: eerst wat géén enkele app kan vragen (betalen,
 agenda, bestanden, locatie, contacten, push — zes, elk met de reden), dan pas de
-drie machtigingen die er wél zijn. Een catalogus die begint met wat er mogelijk
+machtigingen die de runtime werkelijk biedt. Een catalogus die begint met wat er mogelijk
 is, leest als een menukaart, en dit is geen menukaart.
 
 Wat er níét in staat is één app of één leverancier. Dat is precies wat het tot

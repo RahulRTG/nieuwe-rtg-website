@@ -2,11 +2,12 @@
    proefkeuring en publicatie gebruiken de bestaande App Store-poort. */
 (function () {
   'use strict';
-  function bind({ vak, lees, laad, meld, budget }) {
+  function bind({ vak, lees, laad, meld, budget, voorbeeldSamen }) {
     if (!vak) return;
     vak.innerHTML = '<details><summary>In de browser bouwen of een eigen project importeren</summary>' +
       '<p>Begin met een werkende basis, pas je bestanden aan en bewaar je project. De proefkeuring controleert je werk. Alleen een beoordeelde versie kan door anderen worden uitgevoerd.</p>' +
       '<button class="knop stil" type="button" data-basis>Nieuw eigen project</button>' +
+      (voorbeeldSamen ? '<button class="knop stil" type="button" data-samen-basis>Samenwerkingsapp bouwen</button>' : '') +
       '<label>Eigen project terughalen<input class="veld" type="file" accept=".json" data-import></label>' +
       '<label>Tekstbestand<select class="veld" data-bestand><option value="">Kies eerst een project of map</option></select></label>' +
       '<label>Eigen bron<textarea class="veld vol-tekst" rows="16" spellcheck="false" data-bron></textarea></label>' +
@@ -37,6 +38,11 @@
         bestanden: [{ pad: 'index.html', inhoud: '<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Mijn eerste app</title></head><body><main><h1>Ik heb dit gebouwd</h1><p id="resultaat">Mijn eerste eigen toepassing.</p><button id="actie" type="button">Probeer het</button></main><script src="app.js"></script></body></html>' },
           { pad: 'app.js', inhoud: "'use strict';\ndocument.getElementById('actie').addEventListener('click', () => { document.getElementById('resultaat').textContent = 'Dit werkt. Wat bouw jij hierna?'; });\n" }] });
       toon(); meld('Je eigen privéproject staat klaar. Geef het jouw naam en pas de bron aan.');
+    });
+    vak.querySelector('[data-samen-basis]')?.addEventListener('click', () => {
+      if (lees().bestanden.length && !confirm('Het huidige werk vervangen door het samenwerkingsvoorbeeld? Bewaar het eerst als je het wilt houden.')) return;
+      const werk = JSON.parse(JSON.stringify(voorbeeldSamen)); werk.manifest.sleutel += '-' + crypto.randomUUID().slice(0, 8); laad(werk); toon();
+      meld('Je eigen samenwerkingsapp staat klaar. Proefkeur en bewaar hem voor publicatie.');
     });
     vak.querySelector('[data-import]').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;

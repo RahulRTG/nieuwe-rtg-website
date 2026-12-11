@@ -307,7 +307,9 @@ test('de winkel en het uitgeversbureau openen zonder fouten', { skip: vereist('b
     await page.waitForFunction(() => !/wordt opgemaakt/.test(document.querySelector('.asDosVak').textContent),
       null, { timeout: 15000 });
     const dos = await page.textContent('#asGrid .asDosVak');
-    assert.match(dos, /geen kopie/, 'de sterkste claim staat er, en die is negatief');
+    assert.match(dos, /Persoonlijke opslag blijft per app en lid gescheiden/, 'eigen opslag blijft geïsoleerd');
+    assert.match(dos, /moderators kunnen die inhoud zelf kopiëren/, 'bewust gedeelde tekst draagt de echte grens');
+    assert.doesNotMatch(dos, /De leverancier heeft geen kopie/, 'geen algemene kopieerbelofte');
     assert.match(dos, /bron: /, 'elke bewering draagt zijn bron zichtbaar, niet in een tooltip');
     assert.match(dos, /Wat dit dossier NIET zegt/, 'en wat wij niet kunnen aantonen staat er als eigen blok');
     assert.match(dos, /beschikbaarheid van de leverancier/, 'met de reden erbij en niet als kleine letters');
@@ -344,7 +346,8 @@ test('de winkel en het uitgeversbureau openen zonder fouten', { skip: vereist('b
       const v = document.querySelector('.uDos'); return v && !v.hidden && !/Bezig/.test(v.textContent);
     }, null, { timeout: 15000 });
     const uDos = await p2.textContent('.uDos');
-    assert.match(uDos, /geen kopie/, 'de claim waar hij op wordt afgerekend staat er');
+    assert.match(uDos, /Bewust gedeelde inhoud is ook leesbaar voor gebruikers en de moderator/, 'dezelfde grens staat ook bij de uitgever');
+    assert.doesNotMatch(uDos, /De leverancier heeft geen kopie/, 'de uitgever krijgt geen onjuiste kopieerbelofte');
     assert.match(uDos, /van je concurrent/, 'met de mededeling dat het NIET-blok bij elke app hetzelfde is');
     /* En dat blok staat er ook echt. Alleen op die mededeling toetsen liet het
        blok zelf ongemerkt van de pagina vallen: dan staat er "bij elke app

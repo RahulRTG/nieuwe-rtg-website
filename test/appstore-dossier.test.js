@@ -7,10 +7,9 @@
         waard omdat niemand hem kan nakijken.
      2. Het dossier zegt ook wat het NIET kan zeggen. Dat is niet de restpost
         maar het deel dat de rest geloofwaardig maakt.
-     3. De sterkste claim is een NEGATIEVE -- de leverancier heeft geen kopie,
-        want de app heeft geen netwerk -- en die wordt hier tegen de echte
-        CSP-kop gehouden. Een claim die alleen in een document staat, is precies
-        wat dit dossier niet wil zijn.
+     3. De echte CSP sluit eigen netwerkverkeer uit. Dat is geen algemene
+        kopieerbeveiliging: bewust gedeelde tekst kan door ontvangers worden
+        gekopieerd. Het dossier moet beide grenzen juist weergeven.
      4. De tijdlijn schrijft bij elk toestemmingsmoment mee, groeit aan en wordt
         nooit herschreven -- ook niet als het lid de app verwijdert. Juist dan
         niet: dan is hij het bewijs.
@@ -143,7 +142,9 @@ test('2. het dossier zegt ook wat het NIET kan zeggen', async () => {
 
 test('3. de sterkste claim is negatief, en hij klopt tegen de echte kop', async () => {
   const d = (await api('/api/appstore/dossier', { sleutel: 'dossier-app' }, lid)).body;
-  assert.match(d.waarDeGegevensBlijven.antwoord, /geen kopie/);
+  assert.match(d.waarDeGegevensBlijven.antwoord, /Eigen opslag blijft binnen RTG/);
+  assert.match(d.waarDeGegevensBlijven.toelichting, /kunnen die inhoud zelf kopiëren/);
+  assert.doesNotMatch(d.waarDeGegevensBlijven.antwoord, /geen kopie/);
   const bron = d.waarDeGegevensBlijven.bewijs.find(b => /connect-src/.test(b.hoe));
   assert.ok(bron, 'de claim wijst naar de CSP en niet naar een belofte');
 

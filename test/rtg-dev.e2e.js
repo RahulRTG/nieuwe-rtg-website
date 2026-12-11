@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const rtg = require('../scripts/rtg');
 const dev = require('../scripts/rtg-dev');
 
@@ -108,4 +108,32 @@ test('rtg dev in een echte browser', async (t) => {
 test.after(() => {
   if (server) server.close();
   fs.rmSync(TMP, { recursive: true, force: true });
+});
+
+test('rtg new --samen draait dezelfde bevestigingslus en de echte machtigingsgrens', async t => {
+  const pw = laadPlaywright();
+  if (geenBrowser(pw)) { t.skip(geenBrowser(pw)); return; }
+  const map = path.join(TMP, 'samen-proef'); stil(() => rtg.opdrachtNew([map, '--samen']));
+  const dienst = stil(() => dev([map, '--poort=4458'], { leesBundel: rtg.leesBundel, kleur: false, stil: true }));
+  if (!dienst.listening) await new Promise(resolve => dienst.once('listening', resolve));
+  const browser = await pw.chromium.launch(browserOpties(pw));
+  try {
+    const pagina = await browser.newPage(), fouten = [];
+    letOpFouten(pagina, fouten);
+    await pagina.goto('http://localhost:4458/'); const cel = pagina.frameLocator('#cel');
+    await cel.locator('#tekst').fill('Mijn lokale gedeelde idee');
+    pagina.once('dialog', d => d.dismiss()); await cel.locator('#deel button').click();
+    await cel.locator('#status').filter({ hasText: 'Niet gedeeld' }).waitFor();
+    pagina.once('dialog', d => d.accept()); await cel.locator('#deel button').click();
+    await cel.locator('#status').filter({ hasText: 'Gedeeld na jouw bevestiging' }).waitFor();
+    await cel.locator('#bijdragen').filter({ hasText: 'Mijn lokale gedeelde idee' }).waitFor();
+    await cel.locator('summary').click();
+    pagina.once('dialog', d => { assert.match(d.message(), /Mijn lokale gedeelde idee/); return d.accept(); });
+    await cel.getByRole('button', { name: 'Definitief wissen' }).click();
+    await cel.locator('#bijdragen').filter({ hasText: 'geen zichtbare bijdragen' }).waitFor();
+    await pagina.locator('input[data-id="samen.deelnemen"]').uncheck();
+    await cel.locator('#ververs').click();
+    await cel.locator('#status').filter({ hasText: 'niet verleend' }).waitFor();
+    assert.deepEqual(fouten, []);
+  } finally { await browser.close(); await new Promise(resolve => dienst.close(resolve)); }
 });

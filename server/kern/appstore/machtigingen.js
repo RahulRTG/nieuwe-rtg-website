@@ -68,10 +68,16 @@ const DOELEN = {
   'pas-tonen': 'tonen wat er bij jouw pas hoort',
   'herinneren': 'je herinneren aan iets wat jij zelf hebt gezet',
   'klaar-melden': 'melden dat iets waar je op wachtte klaar is',
+  'samen-bouwen': 'inhoud delen en samenwerken met gebruikers van deze app',
   'meedoen-arena': 'je score bewaren en je plaats tonen in de arena van deze app'
 };
 
 const MACHTIGINGEN = [
+  M('samen.deelnemen',
+    'Samenwerken binnen deze app',
+    'gedeelde tekst lezen, voorstellen maken, melden en blokkeren; delen vraagt een aparte RTG-bevestiging',
+    'eigen opslag van andere leden, gegevens van andere apps of publicatie zonder jouw bevestiging; ontvangers kunnen gedeelde inhoud kopiëren',
+    'hoog', ['samen-bouwen'], 'met-gedeelde-inhoud'),
   M('profiel.basis',
     'Wie je bent, op codenaam',
     'je codenaam, je taal en welke pas je hebt',

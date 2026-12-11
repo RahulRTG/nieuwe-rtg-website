@@ -16,6 +16,7 @@ module.exports = (kern) => {
   require('./appstore/persoon')(kern);
   require('./appstore/kantoor')(kern);
   require('./appstore/lid')(kern);
+  require('./appstore/samen')(kern);
   require('./appstore/kopen')(kern);
   require('./appstore/cel')(kern);
 };

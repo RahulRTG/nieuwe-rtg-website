@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="nl" data-rtg-thema="bordeaux">
 <head>
+<script src="/shared/appstore-samen.js"></script>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -981,7 +982,7 @@ function storeKaart(a){
       '<a class="knop stil as-kleinlink" href="/apps/appstore-dossier.html?app='+encodeURIComponent(a.sleutel)+'">Op eigen pagina &rarr;</a>'+
     '</div>'+
     '<div class="asPasVak as-scheiding-s" hidden></div>'+
-    (a.geinstalleerd ? '<button class="knop stil asExport" type="button">Eigen inhoud exporteren</button><button class="knop stil asFeedback" type="button">Feedback en verbeteringen</button><div class="asFeedbackVak" hidden></div>' : '')+
+    (a.geinstalleerd ? '<button class="knop stil asExport" type="button">Eigen inhoud exporteren</button><button class="knop stil asSamen" type="button">Mijn gedeelde inhoud</button><button class="knop stil asFeedback" type="button">Feedback en verbeteringen</button><div class="asFeedbackVak" hidden></div>' : '')+
     '<div class="asDosVak as-scheiding-s" hidden></div>'+
     '<div class="asBon as-scheiding-m" hidden></div></div>';
 }
@@ -1010,13 +1011,13 @@ function storeNazorg(a){
   return '<div class="boutiek as-stil" data-sleutel="'+esc(a.sleutel)+'">'+
     '<span class="stad">'+esc(a.beschikbaar ? 'Eerdere afhandeling' : 'Niet beschikbaar')+'</span>'+
     '<b class="as-naam">'+esc(a.naam)+'</b><span class="as-uitleg-blok">'+esc(a.reden)+'</span>'+
-    '<p class="as-klein">Bewaard: '+a.waarden+' waarden en '+a.berichten+' berichten. Verwijderen van de app laat deze inhoud staan; wissen verwijdert de inhoud en een eventuele ranglijstplaats.</p>'+
+    '<p class="as-klein">Bewaard: '+a.waarden+' waarden en '+a.berichten+' berichten. Verwijderen van de app laat deze inhoud staan; wissen verwijdert ook je gedeelde bijdragen en een eventuele ranglijstplaats.</p>'+
     (a.teruggaven || []).map(r => '<p class="as-klein"><b>Teruggave '+euroC(r.centen)+' · '+esc(r.status)+'</b><br>'+
       esc(r.status === 'open' ? 'Een mens van RTG moet hierover besluiten. Er is nog geen terugbetaling bevestigd.' :
         (r.besluit && r.besluit.reden) || 'Het besluit is vastgelegd.')+'</p>').join('')+
     '<div class="rij as-knoprij">'+
       (a.geinstalleerd ? '<button class="knop stil asWeg" type="button">App verwijderen</button>' : '')+
-      '<button class="knop stil asExport" type="button">Eigen inhoud exporteren</button>'+
+      '<button class="knop stil asExport" type="button">Eigen inhoud exporteren</button><button class="knop stil asSamen" type="button">Mijn gedeelde inhoud</button>'+
       '<button class="knop stil asWis" type="button">Bewaarde inhoud wissen</button>'+
       '<button class="knop stil asFeedback" data-geschiedenis="true" type="button">Mijn meldingen en afhandeling</button>'+
     '</div><div class="asFeedbackVak" hidden></div></div>';
@@ -1083,7 +1084,7 @@ async function tekenStore(){
        bij het tekenen van de lijst: een pagina die voor twintig apps een
        dossier ophaalt om er nul te tonen, is traag zonder dat iemand er iets
        aan heeft. */
-    window.RTGAppstoreGegevens(grid, api, meld);
+    window.RTGAppstoreGegevens(grid, api, meld, esc);
     grid.querySelectorAll('.asFeedback').forEach(b => b.addEventListener('click', () => { const kaart = b.closest('.boutiek'); window.RTGAppstoreFeedback.open(kaart.querySelector('.asFeedbackVak'), { api, esc, sleutel: kaart.dataset.sleutel, kanMelden: b.dataset.geschiedenis !== 'true', meld }); }));
     grid.querySelectorAll('.asDos').forEach(b => b.addEventListener('click', async () => {
       const kaart = b.closest('.boutiek'), vak = kaart.querySelector('.asDosVak');

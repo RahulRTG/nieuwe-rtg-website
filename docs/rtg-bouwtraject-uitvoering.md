@@ -148,13 +148,14 @@ vooraf weer. Gebruik `rtg new`, `rtg check`, `rtg dev` en `rtg sdk`; de lokale
 proefomgeving gebruikt dezelfde brug en CSP als de Store.
 
 Het voorbeeld waarin Meta zelf een RTG-uitvoering van Instagram bouwt blijft een
-productrichting, geen partnerclaim of huidige compatibiliteit. De huidige
-browserruntime kan geen volledig sociaal platform met mediaverwerking, externe
+productrichting, geen partnerclaim of huidige compatibiliteit. De browserruntime heeft nu een gedeelde tekstlaag met menselijke
+publicatiebevestiging, meldingen, blokkeren, onafhankelijke herbeoordeling en
+een eigen uitgang. Zij kan nog geen volledig sociaal platform met mediaverwerking, externe
 servers en realtime communicatie hosten. Daarvoor is een aparte bouwvolgorde nodig:
 
 | Voorziening | Eigenaar | Vereist bewijs voordat gebruik opengaat |
 |---|---|---|
-| Gedeelde appgegevens | Developer Cloud/App Store | Tenant- en gebruikersisolatie, expliciete doelen, quota, export, wissen, back-up en herstel |
+| Gedeelde appgegevens | Developer Cloud/App Store | Gedeelde tekst is lokaal gebouwd: appisolatie, expliciete publicatie, quota, export, wissen en herstart uit opgeslagen staat. Productieback-up, herstel en schaalcapaciteit moeten in de doelomgeving worden getoetst. |
 | Media | Bestaand mediabeleid plus afgeschermde appopslag | Uploadcontrole, eigenaar, gebruiksrechten, moderatie, verwijdering en verliesbestendig verwerken |
 | Achtergrondwerk | Runtimebeheer | Procesisolatie, tijd- en verbruiksgrenzen, idempotentie, onderbreken, herstel en zichtbare uitvoering |
 | Externe koppelingen | Connector-eigenaar en Authority | Beperkte doelen, toestemming, geheimen buiten appcode, intrekken en duidelijke storingstoestand |
@@ -162,7 +163,8 @@ servers en realtime communicatie hosten. Daarvoor is een aparte bouwvolgorde nod
 | Realtime levering | Runtimebeheer | Afgebakende kanalen, herverbinden, volgorde, duplicaten, capaciteit en herstel |
 | Zakelijk beheer | Bestaande tenantlaag | Aantoonbare bevoegdheden, gescheiden omgevingen, overdracht, audit en supportverantwoordelijkheid |
 
-Iedere rij wordt eerst een kleine zelfstandige capability met een SDK-contract,
+De gedeelde tekstlaag en haar concrete SDK-contract staan in
+`docs/appstore-gedeelde-inhoud.md`. Iedere verdere rij wordt eerst een kleine zelfstandige capability met een SDK-contract,
 negatieve proeven en een werkend voorbeeld van een externe maker. Pas daarna
 volgt verbreding. De CSP openzetten of een willekeurige website insluiten geldt
 niet als oplevering. Voor een eerste sociaal product is de volgorde: gedeelde
@@ -170,6 +172,14 @@ tekstinhoud, meld- en verwijderlus, gecontroleerde media, achtergrondverwerking,
 dan realtime en externe koppelingen. Geld blijft in RTG Pay.
 
 ## 8. Onderwijs en bedrijf organiseren
+
+De eigenaar heeft **Rahul Imran Ismail** genoemd voor de pilot. In dit plan is
+hij de beoogde Academy-verantwoordelijke en begeleider. Dit is een opgegeven
+rolkeuze, geen controle van docentbevoegdheid of benoeming in het productiesysteem.
+Een andere bevoegde persoon moet onafhankelijk beoordelen; die is nog niet
+opgegeven. Een cohort, rooster en betaling worden daardoor niet automatisch
+actief. De bestaande autoriteits- en opleidingspoorten blijven gelden.
+
 
 | Onderdeel | Wie beslist | Concrete uitkomst vóór het eerste cohort |
 |---|---|---|

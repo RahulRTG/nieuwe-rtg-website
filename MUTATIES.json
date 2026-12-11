@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T21:01:45.227Z",
-    "commit": "7caafa63b",
+    "op": "2026-12-11T21:38:45.278Z",
+    "commit": "95910304c",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -11879,16 +11879,16 @@
     "magnaat-controle.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/magnaat-controle.js",
+      "module": "server/kern/magnaat-controle/beelden.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/magnaat-summary-mutant-evidence-v2/magnaat-controle.test.js.evidence.json",
-        "sha256": "bdda229906e2ce5442faed1bf48b850925255f83720b4008d67838ce9ec5b183",
-        "commit": "9b6eab5c151ae82e051ae7e4b83f147fcd4d9790",
-        "sourceSha256": "413c088a1cdf672b63e45ca45dc8b6cf120b258b4486c364e77ecae5162119ea",
-        "testSha256": "274ec1a0140df6431c0cea57c008d84c4f5a8c5ae91f3d22e376f3fd09e53b93"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/qualification-repair-mutant-evidence/magnaat-controle.test.js.evidence.json",
+        "sha256": "8804483704f0e818370746ffaf749179b8721e49ebade6c981b4838709a11db1",
+        "commit": "95910304cc930453da35ee2b36835807076553ce",
+        "sourceSha256": "c3a45905f53af0c060b9d5f2a94f0fd6cf643e4a8f431f5b92c074e4d7e230ef",
+        "testSha256": "258095d7fb3784a554f24b98f6f1ac7d903f7044852141b7e577bdd33ec8f638"
       }
     },
     "magnaat-economenlab.test.js": {
@@ -17899,6 +17899,21 @@
       "operator": "&&->||#0",
       "gezakt": 1,
       "geprobeerd": 4
+    },
+    "ronde-ci-bewijs.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/appbewijs-ci-bewijs.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/qualification-repair-mutant-evidence/ronde-ci-bewijs.test.js.evidence.json",
+        "sha256": "554e6344cce8f41187fb6363c6848789fcd9116d0fd846d962541fee95c0f294",
+        "commit": "95910304cc930453da35ee2b36835807076553ce",
+        "sourceSha256": "d4e6da7c5ab6c7ac9a11fe0d64c09dde2db5972839bc0ec3fd96116cd8297c50",
+        "testSha256": "5d5701afd069f1c44c9510e77fcc33a84b184ed4d7acf3c51bd92beb368dbb57"
+      }
     },
     "ronde.test.js": {
       "soort": "puur",

@@ -84,8 +84,11 @@ const LADDER = [
          zodra hier nog een smalle evidence-poort bijkomt. */
       /evidence(?:-base|-gate|-control|-calibration)?\.js$/, /outputcollect\.js$/] },
   { id: 'eenheid', naam: 'Eenheid, contract en bevoegdheid', wat: 'de toetssuite zelf, plus de as-proeven per route',
-    patronen: [/test-runner\.js$/, /pgtoetsen\.js$/, /isolatiepoort\.test\.js$/, /mutatiecontract\.js$/,
-      /^test\/native-(artifact|process)\.test\.js$/,
+    patronen: [/test-runner\.js$/,
+      /* De omgevingswrapper is de testharnas-grens; de onderliggende proef
+         blijft daarnaast als eigen mechanisme in de keten gemeten. */
+      /lokale-toetsomgeving\.js$/, /pgtoetsen\.js$/, /isolatiepoort\.test\.js$/, /mutatiecontract\.js$/,
+      /^test\/native-[a-z-]+\.test\.js$/,
       /(rolproef|invoerproef|idemproef|staatproef|uitvoerproef|auditproef|handelingproef)-route\.js$/, /mutatie\.js$/,
       /wekkers\.js$/, /outputproof\.js$/, /mutationproof\.js$/] },
   { id: 'reis', naam: 'Echte reizen per rol', wat: 'een keten van begin tot eind, met de actor die hem loopt',
@@ -111,7 +114,7 @@ const LADDER = [
     patronen: [/rust-migraties\.js$/, /containerproef\.js$/, /kvwis\.js$/, /normbasis\.js$/, /norm\.js$/] },
   { id: 'releasebewijs', naam: 'Releasebewijs', wat: 'de bronboom gehasht, de stuklijst, de herkomst, de poort ervoor',
     patronen: [/release-bewijs\.js$/, /bron-release-bewijs\.js$/, /imageherkomst\.js$/, /release-gate\.js$/, /ci-pg-bewijs\.js$/,
-      /build\.js$/, /zekerheid\.js$/, /bewijsmatrix\.js$/, /vertrouwen\.js$/, /versheid\.js$/, /meetronde\.js$/,
+      /build\.js$/, /zekerheid\.js$/, /bewijsmatrix\.js$/, /vertrouwen\.js$/, /versheid\.js$/, /appwerkt-vers\.js$/, /(?:appbewijs|staging)-ci-bewijs\.js$/, /meetronde\.js$/,
       /envelop\.js$/, /gezag\.js$/, /release-workflow-bewijs\.js$/, /websitewaarheid\.js$/,
       /^npm run afbouw:software$/] },
   { id: 'kandidaat', naam: 'Onveranderlijke kandidaat', wat: 'het image gebonden aan een digest en een handtekening',

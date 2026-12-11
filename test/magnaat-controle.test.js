@@ -57,6 +57,25 @@ test('korte samenvatting leest een begrensde actuele stand, ook bij duizenden pu
   assert.equal(alles.totaal, 10000); assert.equal(alles.takenOpen, 2);
 });
 
+test('meerdere dekkingsgaten leveren taken op met hun actuele punt en kantoor', () => {
+  const { controle, graph } = omgeving();
+  let r;
+  assert.doesNotThrow(() => { r = controle.planGaten(boardroom, { limiet: 3 }); });
+  assert.equal(r.ok, true);
+  assert.equal(r.aangemaakt, 3, 'de planner moet meerdere taken tegelijk kunnen teruggeven');
+  assert.equal(new Set(r.taken.map(t => t.id)).size, 3);
+  for (const taak of r.taken) {
+    const punt = graph.controlepunten.find(p => p.id === taak.puntId);
+    assert.equal(taak.punt.naam, punt.naam);
+    assert.equal(taak.kantoor.id, punt.kantoor.id);
+  }
+  const eerste = r.taken[0];
+  const nieuwKantoor = graph.kantoren.find(k => k.id !== eerste.kantoor.id);
+  assert.equal(controle.zet(boardroom, eerste.puntId, { kantoorId: nieuwKantoor.id }).ok, true);
+  const herlezen = controle.overzicht(boardroom).taken.find(t => t.id === eerste.id);
+  assert.equal(herlezen.kantoor.id, nieuwKantoor.id, 'een latere lezing gebruikt de actuele stand');
+});
+
 for (const wijziging of [{ aan: false, status: 'ongeldig' }, { status: 'aandacht', teststatus: 'ongeldig' }]) {
   test('een afgewezen samengestelde wijziging laat bestaande overrides intact: ' + JSON.stringify(wijziging), () => {
     const { controle, graph, saves } = omgeving();

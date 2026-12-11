@@ -11,6 +11,8 @@ const MAX_PERIODES = 6;
 const MAX_PLAFOND = 10000000;
 
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+const geldigeDatum = s => DATUM.test(s) && Number.isFinite(Date.parse(s)) &&
+  new Date(s).toISOString().slice(0, 10) === s;
 
 function keur(invoer) {
   const i = invoer || {};
@@ -28,7 +30,7 @@ function keur(invoer) {
     }
     for (const d of i.data) {
       const van = String((d || {}).van || ''), tot = String((d || {}).tot || '');
-      if (!DATUM.test(van) || !DATUM.test(tot) || isNaN(Date.parse(van)) || isNaN(Date.parse(tot))) {
+      if (!geldigeDatum(van) || !geldigeDatum(tot)) {
         return { fout: 'Een periode heeft een begin- en einddatum als JJJJ-MM-DD.' };
       }
       if (tot < van) return { fout: 'Een periode eindigt niet voor ze begint (' + van + ' tot ' + tot + ').' };
@@ -47,4 +49,4 @@ function keur(invoer) {
   if (dubbel) return { fout: '"' + dubbel + '" kan niet tegelijk graag en liever niet zijn.' };
   return { invoer: uit };
 }
-module.exports = { VOORKEUREN, MAX_PERIODES, MAX_PLAFOND, DATUM, keur };
+module.exports = { VOORKEUREN, MAX_PERIODES, MAX_PLAFOND, DATUM, geldigeDatum, keur };

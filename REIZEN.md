@@ -634,6 +634,12 @@ niet mee en krijgt dit deel niet.
 besluit binnen het gezelschap; klaarzetten (stap 5) en uitvoeren zijn aparte
 gebeurtenissen, en geld verlaat het huis daar niet vanzelf.
 
+De datumdoorsnede rekent met periodes, zonder alle dagen uit te schrijven.
+Overlappende en aangrenzende eigen periodes vormen één venster; gaten blijven
+een grens. Nieuwe opgaven en opties accepteren alleen echte kalenderdatums.
+Deze berekening verandert geen ontvanger, instemming of toegang tot de eigen
+opgave (afbouw van 11 december 2026).
+
 ### Resterend risico: het laagste plafond is te benaderen
 
 Dit staat hier als RISICO en niet als opgelost, en dat is een besluit van de

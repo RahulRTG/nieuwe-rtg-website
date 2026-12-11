@@ -63,6 +63,7 @@ module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
   }
 
   const { BRONNEN } = require("./rtgonderzoeker-bronnen")({
+    formaatGewicht: kilos => kilos.toLocaleString('nl-NL'),
     waarnemingen: () => db.data.rtgai || { waarnemingen: 0, domeinen: {}, fouten: 0 },
     partners: () => (db.data.suppliers || []).map(p => ({ type: p.type, staff: p.staff })),
     vracht: () => db.data.vracht || {}

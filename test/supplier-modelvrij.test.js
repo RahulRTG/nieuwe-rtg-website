@@ -37,12 +37,12 @@ test('dagelijkse MEP blijft een afvinkbare regelplanning zonder provider', async
   t.after(() => { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; });
   process.env.RTG_AI_UIT = '1';
   const routes = new Map(); let calls = 0, saves = 0;
-  require('../server/routes/supplier/events/mep')({
+  require('../server/routes/supplier/events/mep')(require('./fixture-routeinterfaces')({
     app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) }, supplierAuth() {}, crypto,
     weekdagFactor: () => [1, 'normaal'], ordersVanZaak: () => [],
     save: () => saves++, logActivity() {}, sseToSupplier() {},
     anthropic: { messages: { create: async () => { calls++; throw Error('verboden'); } } }
-  });
+  }));
   const req = { body: {}, actor: { name: 'Kok' }, supplier: {
     code: 'ZAAK', dailyMeps: {}, menu: [{ id: 'soep', name: 'Soep', station: 'warm' }]
   } };
@@ -93,7 +93,7 @@ test('keukencoach wisselt modelcache voor regels bij strikt uitschakelen', async
   delete process.env.RTG_AI_UIT;
   const routes = new Map(); let calls = 0;
   const order = { ref: '1', status: 'nieuw', at: new Date().toISOString(), items: [] };
-  require('../server/routes/supplier/events/keuken/coach')({
+  require('../server/routes/supplier/events/keuken/coach')(require('./fixture-routeinterfaces')({
     app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) },
     supplierAuth() {},
     talen: { taalVan: () => 'nl' }, ordersVanZaak: () => [order], sectiesForOrder: () => ['warm'],
@@ -101,7 +101,7 @@ test('keukencoach wisselt modelcache voor regels bij strikt uitschakelen', async
       coachBeurt: require('../server/kern/events/coachgeheugen')({ crypto }) }, anthropic: { messages: { create: async () => {
       calls++; return { content: [{ text: '["Modeltaak"]' }] };
     } } }
-  });
+  }));
   const vraag = async () => {
     let antwoord;
     await routes.get('/api/supplier/kitchen/coach')({ body: {}, supplier: { code: 'ZAAK' } }, { json: x => { antwoord = x; } });
@@ -150,11 +150,11 @@ test('keukencoach herberekent na gewijzigde aantallen op dezelfde bon', async ()
     items: [{ id: 'a', name: 'Ramen', qty: 1 }], secties: {} }));
   const sectiesForOrder = () => ['warm'];
   const events = require('../server/kern/events').maakEvents({ crypto, sectiesForOrder });
-  require('../server/routes/supplier/events/keuken/coach')({
+  require('../server/routes/supplier/events/keuken/coach')(require('./fixture-routeinterfaces')({
     app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) },
     supplierAuth() {}, eventsZaak: events,
     talen: { taalVan: () => 'nl' }, ordersVanZaak: () => orders, sectiesForOrder
-  });
+  }));
   const vraag = async () => {
     let antwoord;
     await routes.get('/api/supplier/kitchen/coach')({ body: {}, supplier }, { json: x => { antwoord = x; } });

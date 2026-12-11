@@ -9,6 +9,7 @@ function kassa(f) {
     supplierAuth: noop, zaakAbonnement: f.zaakAbonnement, POS_METHODS: ['contant', 'tafel'],
     logActivity: noop, sseToSupplier: noop, save: noop, pickupCode: () => 'BON', keuken: { boekVerkoopAf: noop } };
   const herhaling = require('../server/kern/kassa/herhaling')({ db: f.db, save: noop });
+  require('./fixture-routeinterfaces')(kern);
   require('../server/routes/supplier/kassa/verkoop')(kern, herhaling);
   require('../server/routes/supplier/kassa/afrekenen')(kern, herhaling);
   async function post(pad, body) {

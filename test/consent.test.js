@@ -152,8 +152,8 @@ test('het register en het scherm lopen niet uiteen', () => {
           { id: 'm2', naar: 'IK', dienst: 'Gemeente', tot: '2026-12-01T00:00:00.000Z', ik: 'krijg' }]
       })
     },
-    paspoortMijn: () => ([{ id: 'p1', supplierName: 'Hotel Aurora', niveau: 'idkaart',
-      status: 'goedgekeurd', vervalt: '2099-01-01T00:00:00.000Z', incident: false }]),
+    paspoortLid: { paspoortMijn: () => ([{ id: 'p1', supplierName: 'Hotel Aurora', niveau: 'idkaart',
+      status: 'goedgekeurd', vervalt: '2099-01-01T00:00:00.000Z', incident: false }]) },
     vastleggingenVan: () => ({ vastleggingen: [{ id: 'v1', aanbiederNaam: 'Kliniek Clara', sinds: '2026-08-01' }] }),
     wachtlijstVan: () => ({ lijsten: [{ id: 'w1', aanbiederNaam: 'Zenith Spa', sinds: '2026-08-01' }] }),
     locMijn: () => ({ actief: [{ id: 'l1', supplierName: 'Kikunoi' }] }),
@@ -193,14 +193,14 @@ test('de paspoort-inzage: alleen een venster dat NU nog openstaat', () => {
   const maak = require('../server/kern/consent');
   let ingetrokken = null;
   const c = maak({ kern: {
-    paspoortMijn: () => ([
+    paspoortLid: { paspoortMijn: () => ([
       { id: 'open', supplierName: 'Hotel Aurora', niveau: 'idkaart', status: 'goedgekeurd',
         vervalt: new Date(Date.now() + 5 * 60000).toISOString(), incident: false },
       { id: 'verlopen', supplierName: 'Slijterij De Kurk', niveau: 'idkaart', status: 'goedgekeurd',
         vervalt: new Date(Date.now() - 60000).toISOString(), incident: false },
       { id: 'gevraagd', supplierName: 'Vage Webshop', niveau: 'paspoort', status: 'aangevraagd', vervalt: null }
     ]),
-    paspoortTrekIn: (key, id) => { ingetrokken = [key, id]; return { ok: true }; }
+    paspoortTrekIn: (key, id) => { ingetrokken = [key, id]; return { ok: true }; } }
   } });
 
   const rijen = c.consentVan('sleutel').toestemmingen.filter(t => t.laag === 'paspoort-inzage');
@@ -222,9 +222,9 @@ test('een vrijgegeven incident staat er met die reden bij', () => {
      lijst -- maar dan met de reden erbij, anders leest het als iets wat het lid
      zelf heeft aangezet. */
   const maak = require('../server/kern/consent');
-  const c = maak({ kern: { paspoortMijn: () => ([{ id: 'i1', supplierName: 'Bar Vesper',
+  const c = maak({ kern: { paspoortLid: { paspoortMijn: () => ([{ id: 'i1', supplierName: 'Bar Vesper',
     niveau: 'paspoort', status: 'goedgekeurd',
-    vervalt: new Date(Date.now() + 5 * 60000).toISOString(), incident: true }]) } });
+    vervalt: new Date(Date.now() + 5 * 60000).toISOString(), incident: true }]) } } });
   const rij = c.consentVan('sleutel').toestemmingen.find(t => t.laag === 'paspoort-inzage');
   assert.match(rij.wat, /incident/i, 'het lid ziet waarom dit openstaat');
 });

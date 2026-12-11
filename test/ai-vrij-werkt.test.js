@@ -97,15 +97,23 @@ test('alle modelclients lopen via de ene harde centrale schakel', () => {
     const bron = zonderCommentaar(fs.readFileSync(bestand, 'utf8'));
     return /\bnew\s+(?:Anthropic|OpenAI|Gemini|LocalAI)\s*\(/.test(bron);
   }).map((bestand) => path.relative(ROOT, bestand).replace(/\\/g, '/')).sort();
-  assert.deepEqual(bouwers, ['server/ai.js'],
-    'een route mag geen provider buiten server/ai.js construeren en zo RTG_AI_UIT omzeilen');
+  assert.deepEqual(bouwers, ['server/ai-providerketting.js'],
+    'een route mag geen provider buiten server/ai-providerketting.js construeren en zo RTG_AI_UIT omzeilen');
 
   const providerImporteurs = jsBestanden(path.join(ROOT, 'server')).filter((bestand) => {
     const bron = zonderCommentaar(fs.readFileSync(bestand, 'utf8'));
     return /\brequire\(\s*['"](?:\.\/anthropic|@anthropic-ai\/sdk|openai|@google\/generative-ai|@google\/genai)['"]\s*\)/.test(bron);
   }).map((bestand) => path.relative(ROOT, bestand).replace(/\\/g, '/')).sort();
-  assert.deepEqual(providerImporteurs, ['server/ai.js'],
+  assert.deepEqual(providerImporteurs, ['server/ai-providerketting.js'],
     'een route mag een provider ook niet rechtstreeks importeren en buiten de centrale no-modelschakel om bouwen');
+
+  const ketting = require('../server/ai-providerketting');
+  assert.deepEqual(ketting.bouwKetting({ uit: true, localUrl: 'http://127.0.0.1:1', anthropicKey: 'fixture' }), [],
+    'de enige providerbouwer sluit alle aanbieders bij expliciete uitschakeling');
+  const importeurs = jsBestanden(path.join(ROOT, 'server')).filter(bestand =>
+    /require\(\s*['"]\.\/ai-providerketting['"]\s*\)/.test(zonderCommentaar(fs.readFileSync(bestand, 'utf8')))
+  ).map(bestand => path.relative(ROOT, bestand).replace(/\\/g, '/')).sort();
+  assert.deepEqual(importeurs, ['server/ai.js'], 'alle uitvoering blijft via de centrale AI-grens gaan');
 
   const spraak = fs.readFileSync(path.join(ROOT, 'server/kern/spraaktekst.js'), 'utf8');
   assert.match(spraak, /isAiVrij/, 'spraaktekst moet zijn directe lokale modelpad vóór netwerkgebruik sluiten');

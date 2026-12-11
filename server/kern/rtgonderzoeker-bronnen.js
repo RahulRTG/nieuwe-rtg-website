@@ -1,7 +1,7 @@
 /* De bestaande leesbronnen voor RTG-onderzoek: verkeer, partners, vracht
    en werkvloer. Analyse, onderzoeksgeschiedenis en uitvoering blijven apart. */
 'use strict';
-module.exports = ({ waarnemingen, partners, vracht }) => {
+module.exports = ({ waarnemingen, partners, vracht, formaatGewicht }) => {
   /* ---- de bronnen: uitsluitend LEZEN, nooit schrijven ---- */
   const BRONNEN = {
     verkeer: { label: 'het verkeer op het platform', als: /verkeer|gebruik|druk|bezoek|api|systeem/i,
@@ -29,7 +29,7 @@ module.exports = ({ waarnemingen, partners, vracht }) => {
           if (z.status !== 'afgeleverd') { onderweg += 1; kilos += z.gewichtKg || 0; }
         }
         return { cijfers: { zendingen, onderweg, kilos },
-          tekst: zendingen + ' zendingen bij de expediteurs, waarvan ' + onderweg + ' lopend (' + kilos.toLocaleString('nl-NL') + ' kg onderweg).' };
+          tekst: zendingen + ' zendingen bij de expediteurs, waarvan ' + onderweg + ' lopend (' + formaatGewicht(kilos) + ' kg onderweg).' };
       } },
     werkvloer: { label: 'de mensen op de werkvloer', als: /personeel|medewerker|team|werkvloer|rooster|mensen/i,
       lees() {

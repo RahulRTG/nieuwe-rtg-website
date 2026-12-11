@@ -44,7 +44,7 @@ test('chatroute gebruikt de effectieve basispas, niet de opgeslagen oude betaald
   const w = wereld(), routes = new Map();
   require('../server/routes/member/assistent')({
     app: { post: (pad, ...fns) => routes.set(pad, fns.at(-1)) }, auth() {},
-    ...w.hulp, accounts: w.accounts, trChat: async x => x, talen: { taalVan: () => 'nl' }
+    ...w.hulp, accounts: w.accounts, werkLid: { trChat: async x => x }, talen: { taalVan: () => 'nl' }
   });
   const account = { id: 41, tier: 'business' };
   let antwoord;

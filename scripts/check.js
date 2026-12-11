@@ -2537,7 +2537,7 @@ console.log('\n34) elke AI-ingang draagt de toegangsregel, of staat erkend op de
     ['kern/leren/schrijven.js', 'RTF-onderwijs: schrijfcoach, geen pasgesprek'],
     ['kern/lesmaker.js', 'RTF-onderwijs: lesontwerper, geen pasgesprek'],
     ['kern/markt/toezicht.js', 'begrensd: advertentietekst schrijven'],
-    ['kern/office/delen.js', 'RTG Office werk-tool met vaste opdrachtenlijst, geen pasgesprek'],
+    ['kern/office/schrijfhulp.js', 'RTG Office werk-tool met vaste opdrachtenlijst, geen pasgesprek'],
     ['kern/onboarding/beheer.js', 'JSON-config voor een beheerder (intakevelden/contract), geen lid-gesprek'],
     ['kern/pakketten.js', 'begrensd: advies op basis van uitsluitend het meegegeven pakket'],
     ['kern/rtgonderzoeker.js', 'begrensd: analyse van aangeleverde bevindingen, "de mens beslist"'],

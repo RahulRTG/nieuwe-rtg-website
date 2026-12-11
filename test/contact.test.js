@@ -189,6 +189,7 @@ test('10. groothandelreplay opent alleen de lijn naar de zaak uit de bestaande o
   const handlers = new Map(), geopend = [];
   const kern = { app: { post: (pad, ...fns) => handlers.set(pad, fns.at(-1)) }, auth: stil,
     express: { json: () => stil }, db, groothandel: gh, findSupplier,
+    modebezorgLid: {},
     gegevensStop: () => false, liveCodename: () => 'Test Vos' };
   require('../server/routes/member/handel/winkel')({ kern, openLijn: s => geopend.push(s.code) });
   const bestel = code => {
@@ -212,11 +213,11 @@ test('11. gratis nazorg vereist een persoonlijke transactie, ook bij een bestaan
   const commGast = require('../server/kern/comm/gast').maakCommGast({ db, save: stil, comm });
   const lijn = commGast.gesprek('ZAAK', 'user-1', 'Team'); // oude lege history-lijn is geen aankoop
   const handlers = new Map();
-  require('../server/routes/member/terplaatse')({ db, comm, commGast, auth: stil,
+  require('../server/routes/member/terplaatse')(require('./fixture-routeinterfaces')({ db, comm, commGast, auth: stil,
     app: { post: (pad, ...fns) => handlers.set(pad, fns.at(-1)) },
     findSupplier: code => code === 'ZAAK' ? { code, name: 'Testzaak' } : null,
-    optieAan: () => true, validDept: () => 'Team', talen: { taalVan: () => 'nl' }, trChat: async m => m,
-    notifySupplier: stil, sseToSupplier: stil, sseToCustomer: stil });
+    optieAan: () => true, validDept: () => 'Team', talen: { taalVan: () => 'nl' }, werkLid: { trChat: async m => m },
+    notifySupplier: stil, sseToSupplier: stil, sseToCustomer: stil }));
   const stuur = (session = { tier: 'guest', key: 'user-1', account: { id: 1, codename: 'Test Vos' } }) => new Promise(resolve => {
     let status = 200;
     handlers.get('/api/partner/chat/send')({ session, body: { supplierCode: 'ZAAK', text: 'Hulp bij de aankoop' } },
@@ -268,11 +269,11 @@ test('12. een legacy-archief herstelt bij lezen geen verwijderde deelnemer van d
         'het gebleven lid behoudt zijn eigen historische gegevensuitvoer');
     }
     const handlers = new Map(), stil = () => {};
-    require('../server/routes/supplier/gastcontact')({ comm, commGast: gast, supplierAuth: stil,
+    require('../server/routes/supplier/gastcontact')(require('./fixture-routeinterfaces')({ comm, commGast: gast, supplierAuth: stil, directpayZaak: {},
       app: { post: (pad, ...fns) => handlers.set(pad, fns.at(-1)) },
-      talen: { taalVan: () => 'nl' }, trChat: async m => m, notify: stil,
+      talen: { taalVan: () => 'nl' }, werkZaak: { trChat: async m => m }, notify: stil,
       sseToCustomer: stil, sseToSupplier: stil, logActivity: stil,
-      klantSalon: () => assert.fail('een ingetrokken lijn mag geen klantprofiel openen') });
+      klantSalon: () => assert.fail('een ingetrokken lijn mag geen klantprofiel openen') }));
     for (const pad of ['/api/supplier/chat/history', '/api/supplier/chat/send', '/api/supplier/klant/salon']) {
       let status = 200, antwoord;
       handlers.get(pad)({ supplier: { code: 'MAISON', name: 'Testzaak' }, actor: { name: 'Team' },

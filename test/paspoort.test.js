@@ -116,6 +116,21 @@ test('5. het lid kan een gegeven goedkeuring weer intrekken', async () => {
   assert.equal(bekijk.status, 403, 'na intrekken geen inzage meer');
 });
 
+test('het toestemmingsoverzicht leest en sluit de echte paspoortinzage', async () => {
+  const vraag = await api(base, '/api/supplier/paspoort/vraag',
+    { codenaam: lid.codename, niveau: 'idkaart' }, brand.token);
+  assert.equal(vraag.status, 200);
+  const id = vraag.body.verzoek.id;
+  assert.equal((await api(base, '/api/paspoort/beslis', { id, akkoord: true }, lid.token)).status, 200);
+  const voor = await api(base, '/api/toestemming', {}, lid.token);
+  assert.deepEqual(voor.body.storingen, []);
+  assert.ok(voor.body.toestemmingen.some(t => t.laag === 'paspoort-inzage' && t.id === id));
+  assert.equal((await api(base, '/api/toestemming/intrek', { laag: 'paspoort-inzage', id }, lid.token)).status, 200);
+  assert.equal((await api(base, '/api/supplier/paspoort/bekijk', { id }, brand.token)).status, 403);
+  const na = await api(base, '/api/toestemming', {}, lid.token);
+  assert.ok(!na.body.toestemmingen.some(t => t.laag === 'paspoort-inzage' && t.id === id));
+});
+
 test('6. incident: partner eist op, RTG beoordeelt en geeft vrij', async () => {
   const inc = await api(base, '/api/supplier/paspoort/incident', { codenaam: lid.codename, reden: 'Schade op de kamer, gast weigert te betalen.', niveau: 'idkaart' }, brand.token);
   assert.equal(inc.status, 200);

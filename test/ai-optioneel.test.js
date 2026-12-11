@@ -122,7 +122,7 @@ test('de vrije assistent noemt de regelstand geen demo', () => {
 });
 
 test('de centrale healthroute meldt de werkelijke modelgrens, niet claude of demo', () => {
-  const bron = fs.readFileSync(path.join(__dirname, '..', 'server/server.js'), 'utf8');
+  const bron = fs.readFileSync(path.join(__dirname, '..', 'server/opzet/beschikbaarheidsroutes.js'), 'utf8');
   const health = bron.slice(bron.indexOf("app.get('/api/health'"), bron.indexOf("app.get('/api/health'") + 500);
   assert.match(health, /beschikbaarheid\(anthropic\)/);
   assert.doesNotMatch(health, /anthropic \? 'claude' : 'demo'/);

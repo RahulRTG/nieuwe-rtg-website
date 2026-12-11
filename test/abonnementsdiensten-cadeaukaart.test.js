@@ -28,6 +28,7 @@ function wereld(accountId = 17) {
     logActivity: () => logs++, managerOnly: () => true,
     aanmeldingen: { automatisch: { magDienst: (id, d) => { vragen.push(['lid', id, d]); return stand.lid; } } },
     zaakAbonnement: { magDienst: (code, d) => { vragen.push(['zaak', code, d]); return stand.zaak; } } };
+  require('./fixture-routeinterfaces')(kern);
   require('../server/routes/member/cadeaukaart')(kern);
   require('../server/routes/supplier/kassa/cadeaukaart')(kern, { metEigenAfdruk: metIdem('kassaIdem') });
   async function roep(pad, body = {}) {

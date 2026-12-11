@@ -28,7 +28,7 @@ const FEATURE_ID = 'gld-aitegoed';
 const FORMULA_ID = 'rtg.ai.bundle-price@1';
 const READ_ONLY_REASON = 'Catalogusproef: betaling, tegoed en commerciële rechten zijn niet aangesloten.';
 const SOURCE_REFS = Object.freeze([
-  Object.freeze({ role: 'CAPABILITY', file: 'server/functies/register/cat-domeinen4.js', symbol: 'gld-aitegoed' }),
+  Object.freeze({ role: 'CAPABILITY', file: 'server/functies/register/cat-ledengeld.js', symbol: 'gld-aitegoed' }),
   Object.freeze({ role: 'OFFER', file: 'server/kern/commercie/tegoed/inhoud.js', symbol: 'BUNDELS.ai-s' }),
   Object.freeze({ role: 'PRICING', file: 'server/kern/commercie/bundelprijs.js', symbol: 'prijsVan' })
 ]);

@@ -37,7 +37,7 @@ function opstelling(kasInt) {
   };
   const origineel = Module.prototype.require;
   Module.prototype.require = function (p) { return p === './tickets-deur' ? () => {} : origineel.apply(this, arguments); };
-  try { delete require.cache[ROUTE]; require(ROUTE)(kern); } finally { Module.prototype.require = origineel; }
+  try { delete require.cache[ROUTE]; require(ROUTE)(require('./fixture-routeinterfaces')(kern)); } finally { Module.prototype.require = origineel; }
   const verkoop = body => new Promise(klaar => {
     setImmediate(() => routes['/api/supplier/ticket/deurverkoop'](
       { supplier: zaak, actor: { name: 'deur' }, body: Object.assign({ activiteitId: 'a1', tijd: '23:00', method: 'rtgpay' }, body) },

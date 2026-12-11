@@ -200,7 +200,7 @@ test('MUTATIE: haal een melding weg en die massa-bewerking meet weer nul', () =>
         for (const c of CAPS) if (!c.vast) standen[c.id] = false;
         return meet({ leden: [] }, () => schakel.zetVeel('lid-7', standen, {})).h;
       } },
-    { bestand: 'server/kern/agent.js',
+    { bestand: 'server/kern/agent-rooster.js',
       zoek: "handeling.raakt('roosterdiensten', a.rooster.days.reduce((n, d) => n + d.staff.length, 0));",
       proef: () => {
         const { agent, zaak } = roosterlab(12);

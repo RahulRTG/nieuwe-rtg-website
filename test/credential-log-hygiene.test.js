@@ -101,7 +101,7 @@ test('cadeaukaartcodes komen bij verkoop, afboeking en rotatie niet in activitei
     logActivity(...delen) { logs.push(JSON.stringify(delen)); }
   };
   const herhaling = { metEigenAfdruk: async (_id, _vinger, werk) => werk() };
-  require('../server/routes/supplier/kassa/cadeaukaart')(kern, herhaling);
+  require('../server/routes/supplier/kassa/cadeaukaart')(require('./fixture-routeinterfaces')(kern), herhaling);
   const basis = { supplier: { code: 'ZAAK', name: 'De Zaak' }, actor: { name: 'Kassier' } };
   const verkocht = antwoord();
   await routes['/api/supplier/giftcard/sell'](
@@ -141,7 +141,7 @@ test('afhaalcode komt niet in fout, kassabontekst, activiteitenlog of antwoord',
     pickupCode() { return 'BONX'; }, save() {}, sseToCustomer() {}, sseToOffice() {},
     sseToSupplier() {}, supplierAuth() {}, orderMetRef: ref => (ref === order.ref ? order : null), afhaalcode
   };
-  require('../server/routes/supplier/kassa/innen')(kern);
+  require('../server/routes/supplier/kassa/innen')(require('./fixture-routeinterfaces')(kern));
   const basis = { supplier: { code: 'ZAAK', name: 'De Zaak' }, actor: { name: 'Kassier' } };
   const fout = antwoord();
   await routes['/api/supplier/pos/redeem'](Object.assign({ body: { code } }, basis), fout);
@@ -178,7 +178,7 @@ test('de kassaprojectie rekent alleen af als de claim dat besliste', async () =>
     sseToOffice() {}, sseToSupplier() {}, supplierAuth() {}, orderMetRef: () => order,
     afhaalcode: { claim: async () => ({ status: 200, ok: true, ref: 'ORDER-2', afgerekend: false }) }
   };
-  require('../server/routes/supplier/kassa/innen')(kern);
+  require('../server/routes/supplier/kassa/innen')(require('./fixture-routeinterfaces')(kern));
   const res = antwoord();
   await routes['/api/supplier/pos/redeem']({ body: { code: 'AH.' + 'D'.repeat(32) },
     supplier: { code: 'ZAAK', name: 'De Zaak' }, actor: { name: 'Kassier' } }, res);

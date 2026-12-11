@@ -26,22 +26,7 @@
    gemaakt in plaats van weggeschreven. */
 const { veiligeWebhookUrl } = require('../kern/ssrf');
 
-const SOORTEN = {
-  microsoft365: 'Microsoft 365', google: 'Google Workspace', teams: 'Microsoft Teams', zoom: 'Zoom',
-  boekhouding: 'Boekhoudsoftware', salaris: 'Salarissoftware', overheid: 'Overheidsdienst (DUO/leerplicht)',
-  bibliotheek: 'Bibliotheeksysteem', leermiddelen: 'Digitale leermiddelen', identiteit: 'Identiteitsprovider (SSO)',
-  betaal: 'Betaalprovider', vervoer: 'Schoolvervoer', kantine: 'Kantine', toegang: 'Toegangspoorten'
-};
-// de enige velden die een koppeling mag ontvangen. Zorg, incidenten en het
-// journaal staan hier bewust niet in en horen hier ook nooit bij te komen.
-const VELDEN = {
-  naam: 'naam van de leerling', klas: 'klas', opleiding: 'opleiding', vestiging: 'vestiging',
-  email: 'e-mailadres', geboortedatum: 'geboortedatum', leerlingnummer: 'leerlingnummer',
-  aanwezigheid: 'aanwezigheid (aantallen)', cijfers: 'cijfers', factuurregels: 'factuurregels',
-  personeelsnaam: 'naam van een personeelslid', urenregistratie: 'urenregistratie'
-};
-const GEBEURTENISSEN = ['leerling.ingeschreven', 'leerling.uitgeschreven', 'leerling.overstap',
-  'factuur.gemaakt', 'factuur.betaald', 'aanwezigheid.gezet', 'rapport.vastgesteld', 'calamiteit'];
+const { SOORTEN, VELDEN, GEBEURTENISSEN } = require('./koppelbeleid');
 
 module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, poort, log, leerlingLijst } = sctx;

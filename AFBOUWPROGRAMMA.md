@@ -1,5 +1,27 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Contractlijst over meerdere workers — 11 december 2026
+
+De contractlijst kon na een geslaagde opslag op worker A op worker B nog de
+oude stand tonen. Zij ververst nu de werkruimtebron vóór de werkpoort en bindt
+de lezing aan dezelfde requestcommit. Bij opslaguitval volgt 503 vóór inzage.
+De nieuwe regressie faalt op de oude route omdat die autoriseert voordat de
+verse stand is gelezen; op de reparatie slaagt zij.
+
+Op Node 26.15.0 slagen zestien contract-/sleutelproeven en zes echte
+PostgreSQL-HTTP-proeven zonder skips. De laatste bewaken ook beëindiging
+tussen controle en commit, een echte SQL-schrijffout, precies één handtekening
+na retry en herstart. De test wacht via de bestaande conditiehelpers op de
+commitbarrière en op herstel, zonder ruimere tijdslimieten.
+
+De sleutelproef toetst de uitgehaalde verzoekbron via haar echte bedrading,
+verversingsvolgorde en foutdoorgifte. De afgeleide capability-, Magnaat- en
+Experience-registers zijn opnieuw gegenereerd. Achtenveertig bijbehorende
+register- en normproeven slagen. De eerdere APPWERKT-meting op `2fc8e4b39`
+blijft 114/114 met nul defecten; zij bewijst deze nieuwe bronstand nog niet.
+De volledige releasekwalificatie en achttien verlopen architectuurafspraken
+blijven open. Deze reparatie is geen productievrijgave.
+
 ## Geplande Edge-verversing bewaart begonnen invoer — 11 december 2026
 
 Een contextwijziging kon een frame inplannen vóór het typen en dat frame kon

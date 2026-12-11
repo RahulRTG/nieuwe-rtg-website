@@ -4,7 +4,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const crypto = require('node:crypto');
-const { startServer, stopHard } = require('./helper');
+const { startServer, stopHard, wachtOpBestand, wachtOpWaarde } = require('./helper');
 const source = process.env.DATABASE_URL || process.env.PG_URL;
 const skip = require('./infra').vereist('pg', !!source, 'Contract en dienstverband vereisen echte PostgreSQL');
 
@@ -76,6 +76,7 @@ test('arbeidscontract leest Concern over HTTP en PostgreSQL, ook na wijziging op
       const opgeslagen = ok(await api(a, 'bedrijf/contract/zet', voorstel)).contract;
       const lijst = () => api(b, 'bedrijf/contracten', directie.auth);
       const gelezen = ok(await lijst()).contracten.find(c => c.id === opgeslagen.id);
+      assert.ok(gelezen, 'de andere worker leest het zojuist bevestigde contract zonder pollvertraging');
       assert.equal(gelezen.voorwaarden.medewerkerId, medewerker.id);
       assert.equal(gelezen.voorwaarden.employmentId, eigen);
       assert.ok(gelezen.voorwaardenVersie);
@@ -108,10 +109,8 @@ test('arbeidscontract leest Concern over HTTP en PostgreSQL, ook na wijziging op
         fs.writeFileSync(path.join(tmp, 'arm'), '');
         const antwoord = teken(concept.id, gezien.voorwaardenVersie);
         try {
-          const eind = Date.now() + 10000;
-          while (!fs.existsSync(path.join(tmp, 'gelezen')) && Date.now() < eind)
-            await new Promise(resolve => setTimeout(resolve, 10));
-          assert.ok(fs.existsSync(path.join(tmp, 'gelezen')), 'worker B bereikte de echte commitgrens');
+          await wachtOpBestand(tmp, naam => naam === 'gelezen', {
+            ms: 10000, wat: 'worker B aan de echte commitgrens' });
           ok(await api(a, 'concern/mens/uitdienst', { employment: employmentId, per: datum(-1) }, owner));
         } finally { fs.writeFileSync(path.join(tmp, 'vrij'), ''); }
         const nee = await antwoord;
@@ -144,13 +143,8 @@ test('arbeidscontract leest Concern over HTTP en PostgreSQL, ook na wijziging op
         assert.equal(na[beheer.werkruimte].contracten[concept.id].handtekeningen.length, 1);
         assert.deepEqual(na[beheer.werkruimte].leden[medewerker.id].rollen,
           voor[beheer.werkruimte].leden[medewerker.id].rollen);
-        const eind = Date.now() + 10000;
-        let ready;
-        do {
-          ready = await fetch(b.base + '/api/ready');
-          if (ready.status !== 200) await new Promise(resolve => setTimeout(resolve, 50));
-        } while (ready.status !== 200 && Date.now() < eind);
-        assert.equal(ready.status, 200, 'worker B herstelt na het opheffen van de opslagfout');
+        await wachtOpWaarde(async () => (await fetch(b.base + '/api/ready')).status === 200, {
+          ms: 10000, stap: 50, wat: 'worker B hersteld na het opheffen van de opslagfout' });
       });
       await t.test('beëindiging op worker A blokkeert de eerder gelezen keuze op worker B en na herstart', async () => {
         const concept = ok(await api(a, 'bedrijf/contract/zet', { ...voorstel, titel: 'Tweede afspraak' })).contract;

@@ -119,10 +119,12 @@ module.exports = (sctx) => {
         : null });
   });
 
-  app.post('/api/bedrijf/contracten', (req, res) => {
+  // De lijst kan direct na een opslag op een andere worker worden opgevraagd.
+  // Lees de bevestigde voorwaarden vóór de werkpoort uit de actuele bron.
+  app.post('/api/bedrijf/contracten', require('./contract-persoon').metActueleBron(sctx, (req, res) => {
     const g = werkPoort(req, res, 'recht'); if (!g) return;
     res.json(beeld.lijst(g.w.contracten, req.body.soort));
-  });
+  }, 'werkruimtes'));
 
   sctx.startBron('contracten', 'recht', (g) => beeld.start(g.w.contracten), 'werkruimte');
 

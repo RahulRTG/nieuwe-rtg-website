@@ -180,6 +180,20 @@
   },
   "notities": [
     {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 340 -> 338; keuringDubbeling 187 -> 186",
+      "reden": "De reeds vastgelegde commerciële moduleafbouw en de scheiding van tokenbeleid zijn gemeten in 82bd16402 en 33bfeb9ca. De levenslopen delen hun overgangsuitvoering, de rijpheidsbeoordeling en nonce-opslag hebben een eigen eigenaar, en inhoudelijke tokenclaims zijn gescheiden van uitgifte en verbruik. Deze notitie verbindt de eerdere aanscherpingen aan de bestaande meetketen tegenover main.",
+      "waarheen": "AFBOUWPROGRAMMA.md, Commerciële moduleafbouw van 11 december 2026, beschrijft de 63 commerciële en 34 schaduw-/bewijstokenproeven. NORM.json behoudt de al vastgelegde maxima 338 en 186. Geen nieuwe aflossing toegewezen, geen norm verruimd en geen deadline verlengd."
+    },
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "toetsenNietGemeten 350 -> 249",
+      "reden": "De volledige mutatieronde is opnieuw vastgelegd in MUTATIES.json: 3180 gevangen mutaties, nul overlevenden en 197 niet-meetbare toetsen. De officiële normmeting verlaagt de bestaande grondwaarde van 350 naar 249; deze notitie maakt die eerder vastgelegde aanscherping ook tegenover main traceerbaar.",
+      "waarheen": "MUTATIES.json en de officiële normmeting dragen de uitslag; AFBOUWPROGRAMMA.md beschrijft de gemeten afbouw. De doelen 250 en 305 zijn gehaald. De achttien overige verlopen architectuurafspraken blijven open en geen norm, doel of deadline wordt verruimd."
+    },
+    {
       "datum": "2026-12-09",
       "soort": "schuld",
       "sleutel": "toetsenNietGemeten",

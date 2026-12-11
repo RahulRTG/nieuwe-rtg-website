@@ -17,6 +17,32 @@ test('onleesbare actuele bron stopt vóór werkpoort en mutatie', async () => {
     assert.equal(status, 503); assert.match(body.error, /dienstverbandbron/);
   }
 });
+test('contractlijst wacht vóór autorisatie op de bevestigde werkruimtestand', async () => {
+  const routes = new Map(), w = { contracten: {} };
+  let vrij, gestart, poorten = 0, antwoord;
+  const bezig = new Promise(resolve => { gestart = resolve; });
+  const vers = new Promise(resolve => { vrij = resolve; });
+  const db = { async verversVerzoekCollectie(sleutel, opties) {
+    assert.equal(sleutel, 'werkruimtes'); assert.equal(opties.bewaarLezing, true);
+    gestart(); await vers;
+    w.contracten.C = { id: 'C', titel: 'Bevestigd', soort: 'arbeid', status: 'concept' };
+  } };
+  require('../server/bedrijf/contract')({ db, app: { post: (p, f) => routes.set(p, f) },
+    dag: () => '2026-12-11', startBron() {}, werkPoort() { poorten++; return { w }; } });
+  const lees = routes.get('/api/bedrijf/contracten');
+  const loopt = lees({ body: {} }, { json(b) { antwoord = b; } });
+  try {
+    assert.equal(poorten, 0, 'geen autorisatie voordat de verse stand is gelezen');
+    await bezig;
+    assert.equal(poorten, 0); assert.equal(antwoord, undefined);
+  } finally { vrij(); }
+  await loopt;
+  assert.equal(poorten, 1); assert.equal(antwoord.contracten[0].id, 'C');
+  db.verversVerzoekCollectie = async () => { throw Error('PG weg'); };
+  let status;
+  await lees({ body: {} }, { status(n) { status = n; return this; }, json(b) { antwoord = b; } });
+  assert.equal(status, 503); assert.equal(poorten, 1, 'geen inzage op de oude stand bij opslaguitval');
+});
 test('een geplande arbeidsrelatie koppelt op geverifieerde identiteit en dezelfde entiteit', () => {
   const s = omgeving(), voor = structuredClone([s.g, s.e]);
   const body = { medewerkerId: 'L', employmentId: 'E' };

@@ -36,14 +36,14 @@ function invoer(g, body, bestaand, soort, kern, dag) {
 // Vóór de werkpoort: zowel het lid als diens dienstverband komen daarna uit
 // dezelfde actuele requestbasis. Ook de lokale HTTP-tokenstroom kan op PG
 // draaien; een LISTEN/poll die later komt is geen huidige arbeidsrelatie.
-function metActueleBron(sctx, handler) {
+function metActueleBron(sctx, handler, sleutel = 'concern') {
   return (req, res) => {
     const db = sctx.db;
     if (!db) return handler(req, res); // zelfstandige domeinproeven zonder opslag
     const nietLeesbaar = () => res.status(503).json({
-      error: 'De actuele dienstverbandbron is niet beschikbaar. Probeer het opnieuw.' });
+      error: 'De actuele contract- en dienstverbandbron is niet beschikbaar. Probeer het opnieuw.' });
     if (typeof db.verversVerzoekCollectie !== 'function') return nietLeesbaar();
-    return Promise.resolve().then(() => db.verversVerzoekCollectie('concern', { bewaarLezing: true }))
+    return Promise.resolve().then(() => db.verversVerzoekCollectie(sleutel, { bewaarLezing: true }))
       .then(() => handler(req, res), nietLeesbaar);
   };
 }

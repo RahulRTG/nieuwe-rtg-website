@@ -355,3 +355,26 @@ test('eventdiensten geven de zaak geen cachemap of interne planningshelpers', ()
   assert.throws(() => zaak.eventsZaak.ALT_IDEE.noten.push('eigen alternatief'), TypeError);
   assert.throws(() => maakDoorkijk(kern, 'member', grenzen.member).eventsZaak, /domeingrens/);
 });
+
+test('leerinterfaces begrenzen handelingen en volgen pas later beschikbare bibliotheken', () => {
+  const maak = require('../server/opzet/leertoegang');
+  let bibliotheek = null;
+  const paspoort = { mijn: key => ({ key }), doelBehaald: () => { throw Error('geen schrijfrecht'); } };
+  const bronnen = { onderwijs: () => paspoort, bijles: () => ({ vraag: () => 'antwoord', gesprek: () => [] }),
+    appbieb: () => bibliotheek, bibliothecaris: () => ({ adviseer: () => [] }),
+    beroepenbieb: () => null, leerstof: () => null, reisbieb: () => null,
+    rtfbieb: () => null, schoolbieb: () => null, vervolg: () => null };
+  const toegang = maak(bronnen);
+  assert.deepEqual(toegang.leerBijles.onderwijs.mijn('lid-1'), { key: 'lid-1' });
+  assert.equal(toegang.leerBijles.onderwijs.doelBehaald, undefined);
+  assert.equal(toegang.leerLesmaker.appbieb.installeer, undefined);
+  assert.throws(() => toegang.leerLesmaker.appbieb.catalogus({}), /niet beschikbaar/);
+  bibliotheek = { waarde: 1, catalogus() { return this.waarde; }, installeer: () => 'geinstalleerd' };
+  assert.equal(toegang.leerLesmaker.appbieb.catalogus({}), 1);
+  assert.equal(toegang.leerLidApps.appbieb.installeer('app'), 'geinstalleerd');
+  bibliotheek = { waarde: 2, catalogus() { return this.waarde; } };
+  assert.equal(toegang.leerLesmaker.appbieb.catalogus({}), 2, 'de actuele bron wordt gelezen');
+  assert.equal(Object.isFrozen(toegang.leerLesmaker.appbieb), true);
+  assert.equal(Reflect.set(toegang.leerLesmaker.appbieb, 'installeer', () => {}), false);
+  assert.equal(toegang.leerLesmaker.appbieb.bron, undefined);
+});

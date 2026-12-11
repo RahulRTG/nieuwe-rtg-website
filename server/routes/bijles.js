@@ -3,7 +3,8 @@
    leerdoelen reizen mee, zodat de bijles meegroeit van groep 1 tot en met een
    leven lang leren. */
 module.exports = (kern) => {
-  const { app, auth, bijles, onderwijs } = kern;
+  const { app, auth } = kern;
+  const { bijles, onderwijs } = kern.leerBijles;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 
   function context(key) {

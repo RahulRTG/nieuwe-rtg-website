@@ -3,7 +3,8 @@
    stuur-laag ook voor Rahul bereikbaar ("geef me een les breuken",
    "overhoor me de tafel van 7"). */
 module.exports = (kern) => {
-  const { app, auth, leerstof, vervolg } = kern;
+  const { app, auth } = kern;
+  const { leerstof, vervolg } = kern.leerMateriaal;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 
   app.post('/api/leerstof/vakken', auth, (req, res) => stuur(res, leerstof.leerstofVakken(req.session.key, req.body || {})));

@@ -8,8 +8,8 @@ const { isAiVrij } = require('../lib/ai-vrij');
 const { handmatigeRahulVraag } = require('./rtfschool-handmatig');
 
 module.exports = (kern) => {
-  const { app, rtf, schoolbieb, samenRtf, beroepenbieb, tooManyTries,
-    noteFailedTry, loginFails } = kern;
+  const { app, rtf, samenRtf, tooManyTries, noteFailedTry, loginFails } = kern;
+  const { schoolbieb, beroepenbieb } = kern.leerSchoolbieb;
 
   function profiel(req, res) {
     const body = req.body || {};

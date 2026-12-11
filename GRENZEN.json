@@ -185,12 +185,11 @@
       "bestanden"
     ],
     "bieb": [
-      "bibliothecaris",
+      "leerBibliotheek",
       "status"
     ],
     "bijles": [
-      "bijles",
-      "onderwijs"
+      "leerBijles"
     ],
     "boeken": [
       "boeken"
@@ -418,8 +417,8 @@
       "geldgraaf"
     ],
     "geloofbieb": [
-      "bibliothecaris",
       "geloofbieb",
+      "leerGeloofbieb",
       "status"
     ],
     "gemeente": [
@@ -705,8 +704,7 @@
       "rtfos"
     ],
     "leerstof": [
-      "leerstof",
-      "vervolg"
+      "leerMateriaal"
     ],
     "leren": [
       "leren"
@@ -715,10 +713,8 @@
       "leren"
     ],
     "lesmaker": [
-      "appbieb",
+      "leerLesmaker",
       "lesmaker",
-      "reisbieb",
-      "schoolbieb",
       "status"
     ],
     "leven": [
@@ -859,7 +855,6 @@
       "ankerpost",
       "apiSpoor",
       "appUrl",
-      "appbieb",
       "appbrug",
       "assetsLid",
       "automatisering",
@@ -974,6 +969,7 @@
       "ledenInhoudVan",
       "ledenStaat",
       "leeftijdVan",
+      "leerLidApps",
       "levensgraaf",
       "lidBoard",
       "lidBoardHerstel",
@@ -1104,7 +1100,6 @@
       "redactie",
       "registerContact",
       "reisbetaling",
-      "reisbieb",
       "reisbureau",
       "reiswijzer",
       "rekeningVoor",
@@ -1112,7 +1107,6 @@
       "residentie",
       "resolveSession",
       "retailLid",
-      "rtfbieb",
       "rvAanwezigWis",
       "rvAkkoord",
       "rvArrange",
@@ -1377,8 +1371,7 @@
       "onboarding"
     ],
     "onderwijs": [
-      "onderwijs",
-      "vervolg"
+      "leerOnderwijs"
     ],
     "ov": [
       "ovCheckUit",
@@ -1530,8 +1523,7 @@
       "reisgezelschap"
     ],
     "rtfbieb": [
-      "bibliothecaris",
-      "rtfbieb",
+      "leerGezinsbieb",
       "status"
     ],
     "rtfkantoor": [
@@ -1543,10 +1535,7 @@
       "veilig"
     ],
     "rtfleerling": [
-      "bijles",
-      "leerstof",
-      "onderwijs",
-      "vervolg"
+      "leerLeerling"
     ],
     "rtfos": [
       "boardroomAuth",
@@ -1556,11 +1545,10 @@
       "rtfos"
     ],
     "rtfschool": [
-      "beroepenbieb",
+      "leerSchoolbieb",
       "loginFails",
       "noteFailedTry",
       "samenRtf",
-      "schoolbieb",
       "tooManyTries"
     ],
     "rtgid": [

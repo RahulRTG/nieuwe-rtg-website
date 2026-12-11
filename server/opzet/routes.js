@@ -48,6 +48,18 @@ module.exports = function hangRoutesOp(kern) {
      De belofte hieronder -- "met RTG_DOMAINS draait dit proces alleen die
      domeinen" -- is hier voor het eerst meer dan een belofte: een domein KAN nu
      niet meer bij het werk van een ander. */
+  Object.assign(kern, require('./leertoegang')({
+    appbieb: () => kern.appbieb,
+    beroepenbieb: () => kern.beroepenbieb,
+    bibliothecaris: () => kern.bibliothecaris,
+    bijles: () => kern.bijles,
+    leerstof: () => kern.leerstof,
+    onderwijs: () => kern.onderwijs,
+    reisbieb: () => kern.reisbieb,
+    rtfbieb: () => kern.rtfbieb,
+    schoolbieb: () => kern.schoolbieb,
+    vervolg: () => kern.vervolg
+  }));
   const grens = require('./domeingrens').maakVoor(kern);
   /* Welke domeinen dit proces bedient. Standaard alle (een proces, gedeeld
      geheugen, zoals nu). Met RTG_DOMAINS=member,social draait dit proces alleen

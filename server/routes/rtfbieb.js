@@ -3,7 +3,8 @@
    beschermde profielen zien en installeren nooit iets boven hun groep.
    Gasten (oppas, opa/oma) mogen meekijken maar installeren niet. */
 module.exports = (kern) => {
-  const { app, rtf, rtfbieb } = kern;
+  const { app, rtf } = kern;
+  const { rtfbieb } = kern.leerGezinsbieb;
 
   function profiel(req, res) {
     const sess = rtf.verifieerProfiel(req.body.code, req.body.token);
@@ -81,7 +82,7 @@ module.exports = (kern) => {
   app.post('/api/rtf/bieb/ai', async (req, res) => {
     const s = profiel(req, res); if (!s) return;
     try {
-      const r = await kern.bibliothecaris.adviseer(String(req.body.vraag || ''), { wereld: 'rtf', groep: s.groep });
+      const r = await kern.leerGezinsbieb.bibliothecaris.adviseer(String(req.body.vraag || ''), { wereld: 'rtf', groep: s.groep });
       const { status, ...rest } = r;
       res.status(status || 200).json(rest);
     } catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }

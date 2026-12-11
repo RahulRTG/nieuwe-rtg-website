@@ -3,7 +3,8 @@
    RTF-Bibliotheek). Apart gehouden zodat winkel.js klein blijft; alleen routes,
    de logica woont in de kern-modules. */
 module.exports = (kern) => {
-  const { app, auth, foodcourt, mall, appbieb, reisbieb, rtfbieb, gegevensStop } = kern;
+  const { app, auth, foodcourt, mall, gegevensStop } = kern;
+  const { appbieb, reisbieb, rtfbieb } = kern.leerLidApps;
   const levendeEtalage = require('../../kern/mall/levende-etalage');
 
   /* Het toegangsmodel van de echte RTG Bibliotheek: BLADEREN is voor iedereen

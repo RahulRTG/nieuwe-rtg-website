@@ -75,7 +75,7 @@ module.exports = (kern) => {
        adres als tekst; het punt gaat weg, zoals bij afronden (NAVIGATIE.md N20). */
     wisOrders: ({ key }) => {
       let n = 0;
-      for (const o of eis(kern.ordersVanKlant, 'ordersVanKlant')(key)) if (o && o.geo) { o.geo = null; n++; }
+      for (const o of eis(kern.transactiesLid?.ordersVanKlant, 'transactiesLid.ordersVanKlant')(key)) if (o && o.geo) { o.geo = null; n++; }
       return { punten: n };
     },
     wisModeBezorg: ({ key }) => eis(kern.modebezorgLid?.mbVergeet, 'modebezorgLid.mbVergeet')(key)

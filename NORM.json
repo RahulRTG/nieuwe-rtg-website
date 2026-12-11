@@ -28,15 +28,15 @@
     "gluurOnbewaakt": 0,
     "inlineStijlAttributen": 1222,
     "kernBreedsteBestand": 44,
-    "kernBreedte": 1562,
+    "kernBreedte": 1504,
     "kernGedeeld": 258,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
-    "keuringDubbeling": 186,
-    "keuringOmvang": 327,
-    "keuringScheef": 4,
+    "keuringDubbeling": 181,
+    "keuringOmvang": 326,
+    "keuringScheef": 1,
     "keuringStuk": 0,
-    "keuringTeGroot": 2,
+    "keuringTeGroot": 1,
     "laatSpoorVerdacht": 0,
     "ladderNietGeprobeerd": 1,
     "ladderRaak": 0,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 327 -> 326; keuringDubbeling 186 -> 181; keuringTeGroot 2 -> 1; keuringScheef 4 -> 1; kernBreedte 1562 -> 1504",
+      "reden": "Magnaat Wereld scheidt catalogus, broninventaris, dagdienst, taaktoelating, uitvoering, leesbeelden, partnertraining en voorstelbeheer. De grondwetmeter volgt de complete bron; de drie bestaande budgetafwijkingen blijven geteld. Schoolpresentie en taaldekking zijn meetinstrumenten en wonen nu bij scripts/lib, met dezelfde proeven en exports. Retail, autoverkoop en beveiligingsteams hebben bevroren interfaces per afnemer, met exact de bestaande routebevoegdheden. Vijf gelijknamige functies bleken verschillende begrippen; hun interne naam noemt nu de trainingskleur, codepuntrechten, codepuntstand, actieve dealers of bewakingsuren. Publieke sleutels en volledige syntaxis zijn behouden, op de bindingnaam na. Contractbudget en personeelsplanning hebben vervolgens aparte bevoegdheden.",
+      "waarheen": "AFBOUWPROGRAMMA.md, Magnaat en handelsgrenzen van 11 december 2026. Magnaat 66/66, meetinstrumenten 18/18, school/taal 17/17, handel 93/93, domeingrens/isolatie 35/35, betekeniscontrole 63/63 en bewakingsbudget 35/35. Dit zijn afzonderlijke gerichte meetronden met overlappende proeven, geen opgetelde platformkwalificatie. De nieuwe omvang-, breedte- en dubbelingspunten zijn niet apart aan historische tranches toegerekend. Alle oorspronkelijke vervaldata blijven staan."
+    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",

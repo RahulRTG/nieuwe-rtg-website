@@ -1,5 +1,34 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Magnaat en handelsgrenzen — 11 december 2026
+
+Magnaat Wereld is van 56.716 naar 9.296 bytes teruggebracht op inhoudelijke
+grenzen: catalogus en broninventaris, dagelijkse dossiers, taaktoelating,
+uitvoering, leesbeelden, partnertraining, vaste actorcontexten en menselijk
+voorstelbeheer. De 18+-poort blijft centraal. Alle 66 gerichte wereld-, route-,
+partner- en lobbyproeven slagen. De grondwetmeter telt dezelfde drie bestaande
+budgetafwijkingen; de testhalmeter volgt ook submappen en heeft een tegenproef.
+De 18 meetinstrumentproeven slagen. Presentielast en taaldekking zijn naar de
+meetlaag verplaatst, met behoud van hun exports en 17 geslaagde school/taalproeven.
+
+Retail, autoverkoop en beveiligingsteams krijgen een bevroren interface per
+afnemer. Een lid krijgt geen leveranciersbeheer, een dealer geen ondertekening
+namens een lid en geen route krijgt de interne plaats- of leveringskoppeling.
+De bestaande rechten en bedrijfstoetsen blijven leidend. De echte serverproeven
+slagen 93/93; de domeingrens-, charter-, isolatie- en productiepoortproeven 35/35.
+Vijf gelijknamige functies zijn inhoudelijk onderscheiden zonder hun publieke
+API of logica te wijzigen; de syntaxis is daarvoor volledig vergeleken en de
+betrokken gedragsronde slaagt 63/63. Contracturen en tariefbewaking staan apart
+van personeelsplanning; die vervolgmeting slaagt 35/35.
+
+De nieuwe bronmeting telt 326 modules in de waarschuwingsband, 181
+naamdubbelingen, één harde omvangoverschrijding (`server/server.js`) en één
+scheve bevinding. Er zijn geen onaangeroepen kernmodules. De routezichtbare
+kernbreedte is 1.504; 258 namen worden nog gedeeld en de breedste router raakt
+44 namen. Dit is voortgang, geen volledige architectuurafbouw of vrijgave.
+Geen vervaldatum of norm is verruimd. De meetronden overlappen en worden niet
+opgeteld tot een platformbrede testclaim.
+
 ## Concern en toegangscontrole — 11 december 2026
 
 Concern houdt zijn interne opslagcontext binnen het domein. De concernroutes,

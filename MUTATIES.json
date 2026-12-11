@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T19:31:50.637Z",
-    "commit": "f9302ee38",
+    "op": "2026-12-11T19:43:17.873Z",
+    "commit": "1ceda7346",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -5936,11 +5936,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-open-loops-mutant-evidence/experience-a11y-scan.test.js.evidence.json",
-        "sha256": "432640d0490bd04b29b8ab5df13499235d9f78d795ffac49abc2f81783f09dee",
-        "commit": "4bb5fd9a66a23e9af915e735d9e5734022f006e0",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-open-loops-process-final-evidence/experience-a11y-scan.test.js.evidence.json",
+        "sha256": "b77fc7453a7143a61663b31c3c5ef16692801ad845f58f2da03548040757b656",
+        "commit": "1ceda73464078a8a7c0b6b24c1128a9de037f866",
         "sourceSha256": "6e8cd79836cc56368430febe7cff065d91f7d75f38d44f98da84821965f2a7da",
-        "testSha256": "e822aab8a469023ebb569e19d1b4bafd93f170c97fe30926c65a4b8662856df3"
+        "testSha256": "8f82b6f59c300e585479af1e7d5df9a9e1d465aed2ac38153069632af48b3a42"
       }
     },
     "experience-a11y.proof.test.js": {

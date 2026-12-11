@@ -19,12 +19,12 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5587 |
-| servermodules (`server/**/*.js`) | 4863 |
+| servermodules (`server/**/*.js`) | 4870 |
 | routebestanden (`server/routes/**`) | 685 |
-| kernmodules (`server/kern/**`) | 3039 |
+| kernmodules (`server/kern/**`) | 3041 |
 | schermen (`public/**/*.html`) | 328 |
 | gedeelde browsermodules (`public/shared/*.js`) | 476 |
-| toetsbestanden (`test/*.test.js`) | 2991 |
+| toetsbestanden (`test/*.test.js`) | 2992 |
 | schermtoetsen (`test/*.e2e.js`) | 512 |
 
 ## 2. De weg van een verzoek
@@ -119,7 +119,7 @@ zie §5 -- er zijn nog 260 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 778 | 80 | 15 | 458 |
+| `member` | 778 | 80 | 15 | 390 |
 | `supplier` | 647 | 144 | 5 | 349 |
 | `office` | 100 | 22 | 3 | 95 |
 | `staff` | 27 | 10 | 0 | 44 |
@@ -144,13 +144,13 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1695 |
+| kern-namen die routes aanraken | 1627 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 260 |
-| daarvan door precies één domein | 1435 |
-| breedste enkele routebestand | 71 namen |
+| daarvan door precies één domein | 1367 |
+| breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
-Dat derde getal is de opening: 85% van wat er in de gedeelde zak zit, wordt door
+Dat derde getal is de opening: 84% van wat er in de gedeelde zak zit, wordt door
 precies één domein gebruikt. Dat hoort geen gedeelde kern te zijn maar bezit van dat
 domein. Alle vijf getallen staan in `NORM.json` aan een ratel en mogen alleen zakken.
 
@@ -173,7 +173,6 @@ overheid(5) sseToCustomer(5)
 
 | Namen uit kern | Bestand |
 |---|---|
-| 71 | `server/routes/member/rechterhand.js` |
 | 44 | `server/routes/auth/account.js` |
 | 41 | `server/routes/member/voertuigen.js` |
 | 40 | `server/routes/member/voertuigen/charter.js` |
@@ -183,6 +182,7 @@ overheid(5) sseToCustomer(5)
 | 35 | `server/routes/auth/herstel.js` |
 | 35 | `server/routes/auth.js` |
 | 35 | `server/routes/member/handel/uitjes.js` |
+| 34 | `server/routes/mobiliteit/vervoerbewijs.js` |
 
 ## 6. Waar de waarheid staat
 

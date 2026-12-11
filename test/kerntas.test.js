@@ -174,7 +174,10 @@ test('een niet gekoppelde fabriek en een hergebruikte alias bewijzen geen poort'
     '({ boek: () => kern.boek, ander: () => kern.ander }); };';
   for (const [route, koppeling] of [
     ['module.exports = kern => { kern.lid.boek.doe(); };', nietGekoppeld],
-    ['module.exports = kern => { let boek = kern.lid.boek; boek = ietsAnders; boek.doe(); };']
+    ['module.exports = kern => { let boek = kern.lid.boek; boek = ietsAnders; boek.doe(); };'],
+    ['module.exports = kern => {}; function ander(kern) { kern.lid.boek.doe(); }'],
+    ['module.exports = kern => { const boek = kern.lid.boek; return boek => boek.doe(); };'],
+    ['module.exports = kern => { const boek = kern.lid.boek; { const boek = ander; boek.doe(); } };']
   ]) {
     const { g, reg } = poortWereld(route, koppeling);
     assert.deepEqual(maakKerntas(g, reg).assenVia('server/routes/r.js', ASSEN).assen, []);

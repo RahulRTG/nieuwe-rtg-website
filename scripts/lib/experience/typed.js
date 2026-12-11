@@ -103,7 +103,8 @@ function bindings(contract,signatures,proof) {
   return expanded;
 }
 function diagnostics(log,prefix) {
-  return log.split(/\r?\n/).filter(line=>line.startsWith('# '+prefix+' ')).map(line=>JSON.parse(line.slice(prefix.length+3)));
+  return log.split(/\r?\n/).map(line=>line.trimStart())
+    .filter(line=>line.startsWith('# '+prefix+' ')).map(line=>JSON.parse(line.slice(prefix.length+3)));
 }
 function required(contract,signatures,proofs) {
   const declared=contract.executedProofs || [];

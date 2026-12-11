@@ -261,8 +261,11 @@ valideren:
    nergens. Vier eerlijkheden die hij hardop zegt:
    - wie geen eigen account of geen dienstverband bij die entiteit heeft, telt
      NIET als in dienst en krijgt BLOCKED met de reden;
-   - het rooster kijkt zeven dagen vooruit;
-   - een dag zonder vastgesteld rooster is het standaardpatroon;
+   - het rooster kijkt zeven dagen vooruit; de adapter bewaart welke
+     persoonsdagen daadwerkelijk zijn gelezen. Buiten die bron blijft een
+     verzoek `UNKNOWN` / `HUMAN_REVIEW`, zonder afschrijving of afwezigheid;
+   - een dag zonder vastgesteld rooster is het standaardpatroon; alleen een
+     expliciet gelezen vrije dag mag als `geen-dienst` worden behandeld;
    - verantwoordelijkheden per dienst legt geen enkel domein vast, dus de
      werkstand blijft UNKNOWN.
 5. **Half gedaan.** De motor hangt als `kern.vrijheid` in de server
@@ -414,3 +417,29 @@ valideren:
   moet die toets opnieuw worden gevoerd.
 - **Iets over een echte mens.** Het proefbeleid is geen beleid, en er is nog
   niemand door deze lus gelopen.
+
+
+### Verlof buiten het weekrooster en hervatten (11 december 2026)
+
+Een ontbrekende persoonsdag is geen vastgestelde vrije dag. De bronadapter
+onderscheidt een gelezen dienst of expliciet `Vrij` van een ontbrekende regel.
+Een toekomstig verzoek blijft in de bestaande menselijke wachtrij. Dezelfde
+beoordelingsroute kan het later hervatten zodra dienst, rechten en dekking
+bekend zijn; de oude beoordeling blijft als context bewaard. Het verzoek en
+zijn herhalingssleutel blijven dezelfde. Er is geen vooraf toegezegde reservering
+van capaciteit, geen nieuwe verlofadministratie en geen automatische boeking.
+
+Iedere menselijke goedkeuring in de gemonteerde toepassing herleest het actuele
+beleid en de bronrechten. Een beëindigd dienstverband, ingetrokken recht of
+verdwenen dienst blokkeert de handeling zonder afschrijving of half besluit.
+Bij gewijzigde maar geldige diensten worden de actuele uren geboekt. De ruil-
+en vervangingsinvoer blijft bij de aanvraag; onvolledige oude ruilverzoeken
+moeten worden ingetrokken en opnieuw ingediend. Gewijzigde ruiltijden kunnen
+niet onder dezelfde herhalingssleutel worden bevestigd.
+
+De gerichte Vrijheidgroep slaagt 101/101 op Node 26.13.0, zonder skips of todos.
+De twee eerste nieuwe bronproeven zijn vóór de reparatie rood gezien. De
+onafhankelijke review reproduceerde daarnaast drie oude goedkeuringsfouten
+(recht, dienstverband en rooster) en twee ruilproblemen; de regressies vangen
+ze nu. Dit is geen juridische validatie van de nog open verlofrekenregel en
+geen bewijs van een groepsbrede vakantiegarantie.

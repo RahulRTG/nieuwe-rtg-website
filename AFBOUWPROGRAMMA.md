@@ -10492,3 +10492,68 @@ De oorspronkelijke termijnen blijven staan; de vier verlopen doelen zijn
 nog niet volledig gehaald. De laatste volledige PostgreSQL-kwalificatie
 blijft 229/229 op `4c10dd43e`; de aanvullende codelevenscycluswijziging heeft
 op `8f4b59c2a` drie eigen PostgreSQL/Redis-proeven zonder skips doorstaan.
+
+
+### Integratie open lussen en bewijsherstel — 11 december 2026
+
+De vier overgedragen broncommits `6587baced`, `fd63180e6`, `91e699aad` en
+`2f7f1251a` zijn op de integratiekandidaat overgenomen. Verlof herleest actuele
+rechten, dienstverband en rooster; onbekend toekomstig rooster blijft wachten.
+De eigen gemeenschapsexport leest eigen beraadbijdragen bij hun broneigenaar.
+Paspoortintrekking is ook na herstart en tegenover een ander account getoetst.
+Reisadvies respecteert een expliciet gekozen bestemming vóór voorkeursscores;
+ontbrekend aanbod geeft geen andere bestemming terug. Rome gebruikt betaalde
+fixtures uitsluitend in zijn eigen wegwerpdatabase en bewaakt gratis toegang
+apart. Dit bewijst geen betaalprovider of volledige groepsreis.
+
+De browserproducent registreert zijn proef vóór browserwerk, bewaakt het
+bestaande uurplafond met ruimte voor diagnose en opruiming, en behoudt alle
+schermcellen. Eigen Node-kinderen erven de procesjournal, ook wanneer een
+expliciete kindomgeving is opgegeven. De tegenproef laat een detached leider
+stoppen terwijl zijn kleinkind doorgaat; de opruiming beëindigt ook dat kind.
+Een hergebruikt PID met een andere starttijd wordt niet geraakt. De geneste
+Node-TAP blijft gebonden aan de echte observaties; ontbrekende en dubbele
+observaties blijven een fout.
+
+De CI-bronmeters volgen expliciet bedrade, werkelijk aangeroepen beperkte
+routepoorten naar dezelfde oorspronkelijke eigenaar. Dit is herstel van
+herkomst na de architectuurverplaatsingen, geen nieuwe claim dat alle routes
+atomair zijn. Onbekende methoden, ongebruikte diensten, niet-bedrade fabrieken,
+hergebruikte aliassen en geschaduwde namen leveren geen as op. Verplaatste
+mandaat- en overgangsbronnen blijven bij hun daadwerkelijke bronbestand gemeten.
+
+De oorspronkelijke achttien architectuurdoelen waren op `d33146ced` gehaald,
+met alle 272 bestaande termijnen ongewijzigd. De integratie voegt nieuw gedrag
+toe en moet opnieuw worden gekwalificeerd. Eerder bewijs op een andere bron
+is niet één groen vrijgavedossier. Main en productie zijn nog niet bijgewerkt.
+
+Het geaccepteerde open-lussenprogramma blijft binnen dit afbouwprogramma;
+APPWERKT.json blijft het completion-register. De achttien werkpakketten zijn:
+
+| Pakket | Werk | Afsluiting |
+| --- | --- | --- |
+| 00 | Actuele basis en volledige werkvoorraad | Elke toezegging heeft eigenaar, scenario en verklaarde status. |
+| 01 | Paspoorttoestemming | Verlenen, eigen inzage, intrekken, vreemde actor en herstart bewezen. |
+| 02 | Integratie en browserblokkades | Oorzaken hersteld; dezelfde kandidaat slaagt volledig. |
+| 03 | Reproduceerbaar bewijs | Geïsoleerde echte runtimes, positieve fixtures en exacte bronbinding. |
+| 04 | Architectuurafspraken | Oorspronkelijke doelen zonder uitstel of normverruiming gehaald en behouden. |
+| 05 | Herhaling, herstel, aflevering | Brontransactie, provideronzekerheid en ontvanger aantoonbaar afgehandeld. |
+| 06 | Rome-testwereld | Betaalde en gratis beginvoorwaarden expliciet en controleerbaar. |
+| 07 | Beschikbaarheid en toekomstig verlof | Eigen opslag, actuele bronrechten en bescherming bij roosterwijziging. |
+| 08 | Bestemming en beschikbaar aanbod | Expliciete bestemming; capaciteit en leverancier opnieuw gecontroleerd. |
+| 09 | Groepsreis | Eigen versiegebonden instemming; geldbesluiten en overdrachten expliciet. |
+| 10 | Acht schermconsolidaties | Gekozen ervaringen met behoud van rechten, routes, concepten en terugweg. |
+| 11 | Eigen uitvoer en levenscyclus | Brongebonden export, intrekking en beëindiging volledig. |
+| 12 | Acht leerflows | Bronvoorwaarden, beoordeeld besluit, receipt, recall en verificatie. |
+| 13 | Overige technische capabilities | Bestaande bronvoorwaarden aantoonbaar aangesloten. |
+| 14 | Veertien besluitfamilies | Alleen echte bevoegde besluiten, geen veronderstelde toestemming. |
+| 15 | Schaalarchitectuur | Begrensde queries, partitionering, herstel en betekenisvol volumebewijs. |
+| 16 | Mandaat en modelvrije bediening | HTTP-verlenen, gebruiken, vervallen, intrekken en AI-vrije taakcontracten. |
+| 17 | Bevroren release en productiehost | Volledige kwalificatie, providers, backup, rollback en echte vrijgave. |
+
+Deze tabel declareert geen nieuw voltooiingspercentage. De al gekozen
+Salon/Pulse-, Wereld/Sociaal- en Mall/Commerce-ervaringen worden niet opnieuw
+ter besluitvorming voorgelegd. Het bestaande Reisgezelschapbesluit over
+privéplafonds, periodes, voorkeuren en versiegebonden instemming blijft gelden;
+instemming is geen boeking of betaling. Een nieuwe budgetoverdracht naar een
+andere ontvanger of gesplitste inning vraagt het eigen inhoudelijke besluit.

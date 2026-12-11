@@ -82,7 +82,7 @@ function maakPoortherkomst(graaf, levert) {
   const wortels = new Set([...paden.keys()].map(p => p.split('.')[0]));
   function modulesVan(f) {
     if (!f || graaf.hub.has(f)) return [];
-    const aliassen = new Map(), uit = new Set();
+    const aliassen = new Map(), uit = new Set(), ingangen = new Set();
     const zet = (naam, pad) => {
       if (aliassen.has(naam) && JSON.stringify(aliassen.get(naam)) !== JSON.stringify(pad)) aliassen.set(naam, null);
       else if (!aliassen.has(naam)) aliassen.set(naam, pad);
@@ -101,6 +101,7 @@ function maakPoortherkomst(graaf, levert) {
     loop(boom(f), n => {
       if (n.type !== 'AssignmentExpression' || !heet(n.left, 'module', 'exports')) return;
       const param = n.right?.params?.[0];
+      if (param) ingangen.add(n.right);
       if (param?.type === 'Identifier' && ['kern', 'ctx', 'actx', 'sctx'].includes(param.name)) zet(param.name, []);
       if (param?.type === 'ObjectPattern') for (const p of param.properties || []) {
         const k = sleutel(p); if (k === 'kern') bind(p.value, []); else if (wortels.has(k)) bind(p.value, [k]);
@@ -110,8 +111,23 @@ function maakPoortherkomst(graaf, levert) {
       if (n.type === 'VariableDeclarator') { const basis = padVan(n.init); if (basis) bind(n.id, basis); }
       if (n.type === 'AssignmentExpression' && n.left?.type === 'Identifier' && aliassen.has(n.left.name)) zet(n.left.name, null);
     });
+    // Dezelfde spelling in een andere functie is geen herkomstbewijs.
+    // Bij schaduwen of dubbele declaraties verliezen we de alias voorzichtig.
+    const declaraties = new Map();
+    const namen = patroon => {
+      if (patroon?.type === 'Identifier') return [patroon.name];
+      if (patroon?.type === 'ObjectPattern') return patroon.properties.flatMap(p => namen(p.value));
+      return [];
+    };
     loop(boom(f), n => {
-      if (n.type !== 'CallExpression') return;
+      if (n.type === 'VariableDeclarator') for (const naam of namen(n.id))
+        declaraties.set(naam, (declaraties.get(naam) || 0) + 1);
+      if (Array.isArray(n.params) && !ingangen.has(n)) for (const param of n.params)
+        for (const naam of namen(param)) if (aliassen.has(naam)) zet(naam, null);
+    });
+    for (const [naam, aantal] of declaraties) if (aantal > 1 && aliassen.has(naam)) zet(naam, null);
+    loop(boom(f), (n, voorouders) => {
+      if (n.type !== 'CallExpression' || !voorouders.some(v => ingangen.has(v))) return;
       const pad = padVan(n.callee), mod = pad && paden.get(pad.join('.'));
       if (mod) uit.add(mod);
     });

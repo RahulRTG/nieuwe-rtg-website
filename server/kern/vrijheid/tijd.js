@@ -5,7 +5,13 @@
 'use strict';
 
 const DAG = 24 * 60;
-const isDatum = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
+// Date.parse schuift bijvoorbeeld 31 februari door naar maart. Een rooster-
+// of verlofdag moet exact terugkomen, anders bestaat de gevraagde dag niet.
+function isDatum(d) {
+  if (typeof d !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const ms = Date.parse(d + 'T00:00:00Z');
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === d;
+}
 const isKlok = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t || ''));
 const dagIndex = (datum) => Math.round(Date.parse(datum + 'T00:00:00Z') / 86400000);
 const datumVan = (idx) => new Date(idx * 86400000).toISOString().slice(0, 10);

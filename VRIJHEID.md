@@ -459,3 +459,12 @@ managerroute vast voordat zij de open verlofrechten toetst. De volledige
 Vrijheidgroep plus de drie rooster-/verzuimgroepen slagen met 115/115 tests,
 zonder skips. Dit verandert geen arbeidsvoorwaarde, vormt geen goedkeuring
 van de nog open rechtenregel en sluit het volledige toekomstverlofwerk niet af.
+
+### Bestaande kalenderdagen (11 december 2026)
+
+Een datum moet een bestaande kalenderdag zijn. JavaScript verschuift 31 februari
+bij het lezen van een datum naar maart; Vrijheid weigert dat nu vóór een verzoek,
+feestdag of verjaardag wordt opgeslagen. Oude ongeldige verjaardagen blijven
+ter beoordeling staan en worden niet naar een andere dag verplaatst. Een geldige
+29 februari blijft toegestaan; het beleid voor een verjaardag in een gewoon jaar
+wordt hiermee niet ingevuld. De nachtdienst blijft één interval over middernacht.

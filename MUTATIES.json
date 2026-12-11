@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T19:59:58.820Z",
-    "commit": "960a9c773",
+    "op": "2026-12-11T20:40:33.355Z",
+    "commit": "eca23d797",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -13565,12 +13565,19 @@
       "geprobeerd": 1
     },
     "native-process.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/lib/native-process.js",
-      "operator": "!==->===#0",
-      "gezakt": 1,
-      "geprobeerd": 1
+      "module": "scripts/start-met-motor.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/staging-exit-mutant-evidence/native-process.test.js.evidence.json",
+        "sha256": "136ed7b0b552f922e07643886de79d6dc3959de3550a3f5f12d140f68f8b8457",
+        "commit": "eca23d7973e809c6e2d84f3889afe6fd6c72a273",
+        "sourceSha256": "17293b9f6d88c1acfa557599fe86de7a77ed1f73c449896812366a798fdf657b",
+        "testSha256": "ccb3657feaedf9b9dfbc38fa8ccb2a842c5d4dfc81f9ee367bc02938571c91e7"
+      }
     },
     "native-source-binding.test.js": {
       "soort": "puur",

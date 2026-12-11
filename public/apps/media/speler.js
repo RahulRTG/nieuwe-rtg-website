@@ -1,7 +1,9 @@
-/* RTG Media -- de speler: drie manieren waarop een stuk tot leven komt.
+/* RTG Media -- de speler: brongebonden manieren waarop een stuk tot leven komt.
 
    MUZIEK rekent uw eigen toestel uit met de motor van het Klankwerk: er reist
    geen audiobestand, alleen de getallen waarmee de maker het zelf hoorde.
+   EIGEN AUDIO komt via het bestaande, kortlevende luisterticket; geen
+   sessiesleutel in de bron-URL en geen kopie in een tweede opslag.
    VIDEO komt met bereik-verzoeken uit het Theater, in het origineel.
    EEN KORTE VIDEO komt rechtstreeks van het toestel van de maker, via de
    gedeelde clipdeler (/shared/clipdeler.js) -- dezelfde laag die /apps/clips.html
@@ -25,7 +27,7 @@
      een korte video hier ter plekke, en dient dit scherm de eigen clips ook uit
      zolang het openstaat. */
   var deler = window.RTGClipDeler ? window.RTGClipDeler.start({ token: TOKEN, opStatus: zeg }) : null;
-  var huidig = null;
+  var huidig = null, speelVersie = 0, audioVraag = null;
 
   function acties(s) {
     huidig = s || null;
@@ -34,6 +36,10 @@
   }
 
   function stopAlles() {
+    speelVersie++;
+    if (audioVraag) { audioVraag.abort(); audioVraag = null; }
+    var geluid = $('#mediaAudio');
+    geluid.pause(); geluid.removeAttribute('src'); geluid.load(); geluid.hidden = true;
     if (window.RTGStudioMotor) window.RTGStudioMotor.stop();
     var f = $('#film');
     f.pause(); f.removeAttribute('src'); f.load(); f.classList.remove('zien');
@@ -48,12 +54,39 @@
   function speel(s) {
     stopAlles();
     acties(s);
+    var versie = speelVersie;
+    if (s.spelen.soort === 'audio') {
+      var geluid = $('#mediaAudio');
+      audioVraag = new AbortController();
+      $('#spTitel').textContent = s.titel;
+      $('#spSub').textContent = s.maker.codenaam + ' · luistertoegang ophalen';
+      fetch('/api/muziek/bestand-ticket', { method: 'POST', signal: audioVraag.signal,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
+        body: JSON.stringify({ id: s.spelen.bron }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (versie !== speelVersie) return;
+          if (!d || d.error || !/^\/api\/muziek\/luister\/[0-9a-f]{48}$/.test(d.src || ''))
+            throw new Error((d && d.error) || 'De luistertoegang is niet beschikbaar.');
+          geluid.src = d.src; geluid.hidden = false;
+          $('#spSub').textContent = s.maker.codenaam + ' · eigen muziek; bronrechten zijn niet onafhankelijk gecontroleerd';
+          geluid.play().catch(function () {
+            if (versie === speelVersie) zeg('Gebruik de afspeelknop om dit nummer te starten.');
+          });
+        }).catch(function (e) {
+          if (versie === speelVersie && e.name !== 'AbortError') {
+            $('#spSub').textContent = 'Niet beschikbaar'; zeg(e.message);
+          }
+        });
+      return;
+    }
     if (s.spelen.soort === 'motor') {
       fetch('/api/muziek/uitgave', { method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
         body: JSON.stringify({ id: s.spelen.bron }) })
         .then(function (r) { return r.json(); })
         .then(function (d) {
+          if (versie !== speelVersie) return;
           if (!d || d.error || !d.uitgave) return zeg((d && d.error) || 'Dat stuk kon niet geladen worden.');
           var u = d.uitgave;
           window.RTGStudioMotor.speel({ bpm: u.bpm, maten: u.maten, stappen: u.stappen, kanalen: u.kanalen }, { lus: false });
@@ -101,6 +134,10 @@
     stopAlles();
     $('#spTitel').textContent = 'Nog stil';
     $('#spSub').textContent = 'Kies iets uit uw wereld.';
+  });
+
+  $('#mediaAudio').addEventListener('error', function () {
+    if (huidig && huidig.spelen.soort === 'audio') zeg('Dit audiobestand kon niet worden afgespeeld. Vraag de luistertoegang opnieuw aan.');
   });
 
   $('#spLijst').addEventListener('click', function () {

@@ -1,27 +1,11 @@
-/* Media OS (deelmodule): DE UNIVERSELE CONTENTIDENTITEIT.
-
-   Er waren vier media-apps die elkaar niet kenden: RTG Klankwerk (uitgegeven
-   muziek), RTG Theater (video), RTG Clips (korte verticale video) en RTG Podium
-   (live). Vier keer een maker, vier keer een volgknop, vier keer een lijst --
-   terwijl het bij een lid om ÉÉN maker en ÉÉN relatie gaat.
-
-   Dit bestand maakt van die vier één catalogus. Wat het NIET doet, en dat is de
-   kern van het ontwerp: het bewaart niets van die vier zelf. Elke rij komt bij
-   het opvragen uit het domein dat hem bezit (regel 4 van LAT.md: nooit twee
-   plekken die dezelfde waarheid vasthouden). De Media OS bezit alleen wat er
-   nog niet was: de bibliotheek, de smaak en de meldingsvoorkeur.
-
-   Een stuk krijgt hier één id: "<vorm>:<domein-id>", bijvoorbeeld
-   "video:v3f1a2" of "track:u91c0". Daarmee kan de hub, de bibliotheek en de
-   smaak over de vier vormen heen praten zonder te weten waar iets vandaan komt.
-
-   WAT ER MET OPZET NIET IN ZIT. Geen volgorde op populariteit en geen oneindige
-   lijst. Dat is niet vergeten: het Klankwerk, de Zaal van het Theater en de
-   dagselectie van Clips weigeren die alle drie al met zoveel woorden, en een
-   laag erboven die het alsnog invoert zou die keuze stil terugdraaien. */
+/* Media OS: een leesprojectie van muziek, video, clips en live (STAGE.md).
+   Elke rij komt opnieuw uit de bron; hier staan geen bronkopieën. Id's zijn
+   <vorm>:<domein-id>; uploads gebruiken track:bestand:<id>, Klankwerk behoudt
+   track:<uitgave-id>. Geen populariteitsrangorde en geen oneindige lijst. */
 'use strict';
 
 const VORMEN = { track: 'Muziek', video: 'Video', clip: 'Korte video', live: 'Live' };
+const vanAudiobestand = require('./audiobestand');
 
 /* Het id is één string zodat hij door een URL, een bibliotheekrij en een
    chatbericht kan reizen. Splitsen doen we op de EERSTE dubbele punt: een
@@ -63,6 +47,12 @@ function maakCatalogus({ bronnen }) {
     const m = haal(() => bronnen.tracks(sess));
     if (m.reden) buiten.push({ vorm: 'track', vormNaam: VORMEN.track, reden: m.reden });
     else for (const u of (m.rijen.uitgaven || [])) uit.push(vanTrack(u, key));
+
+    if (bronnen.audiobestanden) {
+      const a = haal(() => bronnen.audiobestanden(sess));
+      if (a.reden) buiten.push({ vorm: 'track', vormNaam: 'Audiobestanden', reden: a.reden });
+      else for (const u of (a.rijen.nummers || [])) uit.push(vanAudiobestand(u));
+    }
 
     const t = haal(() => bronnen.videos(key));
     if (t.reden) buiten.push({ vorm: 'video', vormNaam: VORMEN.video, reden: t.reden });

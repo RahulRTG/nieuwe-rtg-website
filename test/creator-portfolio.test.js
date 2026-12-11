@@ -96,7 +96,9 @@ test('2. vijf routes, een deur: de hele lus zit achter het management', async ()
     ['platform', { naam: 'instagram', volgers: 99999 }],
     ['tarief', { soort: 'post', bedrag: 1 }],
     ['portfolio', { titel: 'Gekaapt' }],
-    ['idee', { titel: 'Gekaapt' }]
+    ['idee', { titel: 'Gekaapt' }],
+    ['doel', { titel: 'Gekaapt' }],
+    ['proef', {}], ['waarneming', {}], ['evaluatie', {}], ['export', {}]
   ]) {
     assert.equal((await api('/api/supplier/creator/' + pad, body, creatorWerker)).status, 403,
       pad + ' hoort achter het management te zitten');
@@ -104,4 +106,6 @@ test('2. vijf routes, een deur: de hele lus zit achter het management', async ()
   // lezen mag het hele team wel: je moet weten wat er in de etalage staat
   assert.equal((await api('/api/supplier/creator/overzicht', {}, creatorWerker)).status, 200,
     'het overzicht lezen mag zonder managerrol');
+  assert.equal((await api('/api/supplier/creator/overzicht', {}, creatorWerker)).body.groei, undefined,
+    'het teamoverzicht bevat geen private proefgegevens');
 });

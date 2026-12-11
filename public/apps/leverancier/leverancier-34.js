@@ -1,5 +1,9 @@
 /* creator: leveranciers vinden en open oproepen */
     if (mk){
+      html += '<div class="card"><h2 class="tt-h">'+T('sw.samenmaken','Samen produceren met een maker')+'</h2>' +
+        ((swLijst && swLijst.creators) || []).map(c => '<div class="mitem"><b>' + esc(c.name) + '</b>' +
+          (canEdit ? '<label>'+T('sw.voorstel','Voorstel')+'<input data-swpitch="' + esc(c.code) + '"></label><button class="obtn" data-swvoorstel="' + esc(c.code) + '">'+T('sw.voorstellen','Samenwerking voorstellen')+'</button>' : '') + '</div>').join('') +
+        (!swLijst?.creators?.length ? '<p class="ds">'+T('sw.geenmakers','Er zijn nu geen andere makers beschikbaar om te benaderen.')+'</p>' : '') + '</div>';
       // CREATOR: leveranciers vinden + open oproepen
       html += '<div class="card"><div class="tt-h">'+T('sw.vind','Vind een leverancier om mee samen te werken')+'</div>'+
         ((swLijst&&swLijst.leveranciers)||[]).slice(0,40).map(l => '<div class="mitem"><div class="r1"><span class="nm">'+(window.RTGGlyf?RTGGlyf.svgHTML(l.icon,{klasse:'gl-inline'}):'')+' '+esc(l.name)+'</span><span class="pr s-9uxsi">'+esc(l.typeLabel||'')+'</span></div>'+
@@ -26,16 +30,18 @@
       });
       // creators direct benaderen
       html += '<div class="card"><div class="tt-h">'+T('sw.vindcreator','Benader een creator direct')+'</div>'+
-        ((swLijst&&swLijst.creators)||[]).slice(0,40).map(c => '<div class="mitem"><div class="r1"><span class="nm">'+esc(c.name)+(c.niche?' · '+esc(c.niche):'')+'</span><span class="pr">'+kortN(c.bereik||0)+'</span></div>'+
+        ((swLijst&&swLijst.creators)||[]).slice(0,40).map(c => '<div class="mitem"><div class="r1"><span class="nm">'+esc(c.name)+(c.niche?' · '+esc(c.niche):'')+'</span><span class="pr">'+kortN(c.opgegevenVolgers||0)+' '+T('sw.volgersopgave','opgegeven volgers, geen uniek bereik')+'</span></div>'+
           (canEdit?'<div class="s-15zpg3n"><input placeholder="'+T('sw.pitch','Korte pitch...')+'" data-swpitch="'+c.code+'" '+st+' style="flex:1;min-width:8rem;"><button class="obtn primary" data-swvoorstel="'+c.code+'">'+T('sw.werksamen','Werk samen')+'</button></div>':'')+'</div>').join('')+'</div>';
     }
+    if (window.RTGSamenwerkingDossier) html += RTGSamenwerkingDossier.render(sw.dossiers || [], sw.uitnodigingen || [], canEdit, esc);
     el.innerHTML = html;
+    if (window.RTGSamenwerkingDossier) RTGSamenwerkingDossier.bind(el, API, laadSamenwerking, toast);
     // wiring
     el.querySelectorAll('[data-swja]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/beslis', { id: b.dataset.swja, actie: 'accepteren' }); toast(T('sw.geaccept','Samenwerking geaccepteerd.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-swnee]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/beslis', { id: b.dataset.swnee, actie: 'afwijzen' }); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-swvoorstel]').forEach(b => b.addEventListener('click', async () => { const pi = el.querySelector('[data-swpitch="'+b.dataset.swvoorstel+'"]'); try { await API.call('/supplier/samenwerking/voorstel', { naarCode: b.dataset.swvoorstel, bericht: pi?pi.value:'' }); toast(T('sw.verstuurd','Voorstel verstuurd.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-swreageer]').forEach(b => b.addEventListener('click', async () => { const ri = el.querySelector('[data-swreactie="'+b.dataset.swreageer+'"]'); try { await API.call('/supplier/samenwerking/reageer', { oproepId: b.dataset.swreageer, bericht: ri?ri.value:'' }); toast(T('sw.gereageerd','Reactie verstuurd.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-swkies]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/kies', { oproepId: b.dataset.swkies, creatorCode: b.dataset.creator }); toast(T('sw.gekozenok','Creator gekozen; samenwerking staat vast.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
+    el.querySelectorAll('[data-swkies]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/kies', { oproepId: b.dataset.swkies, creatorCode: b.dataset.creator }); toast(T('sw.selectievoorstel','Voorstel klaar; de maker moet nog aanvaarden.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-swsluit]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/oproep/sluit', { id: b.dataset.swsluit }); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     const opP = $('#swOpPlaats'); if (opP) opP.addEventListener('click', async () => { const titel = $('#swOpTitel').value.trim(); if (!titel) return; try { await API.call('/supplier/samenwerking/oproep', { titel, omschrijving: $('#swOpOms').value, soort: $('#swOpSoort').value, budget: Number($('#swOpBudget').value)||0 }); toast(T('sw.oproepok','Oproep geplaatst; creators zien het.')); laadSamenwerking(); } catch(e){ toast(e.message); } });
   }

@@ -99,6 +99,9 @@ module.exports = [
      WAT ER MET OPZET NIET IN STAAT is een cijfer, een niveau of een percentage.
      CARRIERE.md par. 4.1 wijst de Career Score af en dit ledger in de plaats;
      scripts/lib/cijferopmens.js handhaaft dat. */
+  { id: 'creator-prive', categorie: 'Eigen apps', naam: 'Privé makerswerkruimte', standaard: true, doelgroepen: LEDEN,
+    uitleg: 'Eigen doelen, begrensde proeven en verklaarde waarnemingen. Geen openbare maker, zaak, persoonsranglijst of financiële bevoegdheid.',
+    paden: ['/api/creator'] },
   { id: 'carriereledger', categorie: 'Eigen apps', naam: 'Mijn loopbaan (het carriere ledger)', standaard: true, doelgroepen: LEDEN,
     uitleg: 'De loopbaan van een mens als chronologische reeks: wat er gebeurde, wanneer, en wie dat heeft ' +
       'bevestigd. Per regel staat erbij wat die bevestiging WEL en NIET zegt -- RTG stelt niets vast over de ' +

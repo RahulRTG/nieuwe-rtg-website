@@ -122,6 +122,7 @@ const REGISTER = new Map([
   ['public/apps/media.html#clipfilm', ['ondertiteld', 'een clip speelt hier via dezelfde clipdeler, met dezelfde ondertitelband', CLIPBAND]],
   ['public/apps/media.html#proVideo', ['ondertiteld', 'de lokale bronvideo van Studio Pro; handmatige tijdregels of het lokale spraakmodel worden als ondertitel in de gerenderde master ingebakken', ['public/apps/media/studio-pro-engine.js', 'cueOp']]],
   ['public/apps/media.html#proMuziek', ['muziek', 'de optionele lokale muzieklaag van Studio Pro; de maker kiest het bestand en ziet naam, mixsterkte en rechtenwaarschuwing in de werkbank']],
+  ['public/apps/media.html#mediaAudio', ['muziek', 'de bestaande muziekfeed, nu ook in Media OS; zichtbare titel, maker, rechtenverklaring en native afspeelbediening. Geen bewijs voor transcriptie van gesproken programma\'s.']],
   ['public/apps/muziek.html#eigenAudio', ['muziek', 'een door een lid gedeeld muzieknummer; dit vak accepteert uitsluitend muziekformaten en toont titel, maker, speelstand en voortgang als zichtbare bediening, niet een gesproken programma zonder tekstweg']],
   ['public/apps/meet/kamer.js#1', ['gesprek', 'de vergaderkamer: een tegel per deelnemer, en de eigen tegel krijgt muted', ['public/apps/meet/kamer.js', 'RTGMeelezen'], ['public/apps/meet.html', 'meeluister.js']]],
   ['public/apps/memo/app.js#1', ['ondertiteld', 'een eigen spraakmemo; het toestel maakt er een transcript bij dat in de lijst staat en samen te vatten is', ['public/apps/memo/app.js', 'transcript']]],

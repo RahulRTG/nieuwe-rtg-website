@@ -595,10 +595,11 @@ const boerderij = require('./kern/boerderij').maakBoerderij({ db, save, crypto, 
 const journalistiek = require('./kern/journalistiek')({ db, save, crypto, schoon, findSupplier });
 // De content-creator-laag (kern/creator.js): carriere-profiel, platforms, tarieven,
 // portfolio, content-kalender en een AI content/script-helper.
-const creator = require('./kern/creator').maakCreator({ db, save, crypto, anthropic, schoon });
+const creator = require('./kern/creator').maakCreator({ db, save, bijeen, inBundel, crypto, anthropic, schoon });
 // De samenwerkingslaag (kern/samenwerking.js): EGn knop tussen creators en
 // leveranciers, plus oproepen voor content creators.
-const samenwerking = require('./kern/samenwerking').maakSamenwerking({ db, save, crypto, findSupplier, notifySupplier, sseToSupplier, schoon });
+const samenwerking = require('./kern/samenwerking').maakSamenwerking({ db, save, bijeen, inBundel, crypto, findSupplier, notifySupplier, sseToSupplier, schoon,
+  facturatie: () => facturatie });
 // De centrale facturatielaag (kern/facturatie.js): bij elke verkoop/dienst/verhuur
 // automatisch EGn tweezijdige factuur die beide partijen in de app zien, plus een
 // AI-factuurtool. Alle apps haken hierop in.
@@ -1541,7 +1542,7 @@ const kern = {
   aiSystemPrompt, alcoholGrensVan, anthropic, app, appUrl,   auth, betaal, betaalWaarheid, betaalRegie, broadcastSync,
   bufferEvent, bus, canEngage, cannedAnswer, cannedBoekhouder, rondEuro, 
   chatKeyOf,  checkCred, conciergeInbox, connectedSupplierCodes, convOf,
-  crypto, cvReady, db, bijeen, deptsFor, dirTouch, eisAccount, engageError,  foutmelder,
+  crypto, cvReady, db, bijeen, inBundel, deptsFor, dirTouch, eisAccount, engageError,  foutmelder,
   ensureSupplierDefaults, etaMinutes, express, financeVoor, dagrapport, shiftSamenvatting, findPartner,
   findSupplier, forgetSession, forgetSessionDuurzaam, fs, cadeaukaart, geborenVan, geenGast, idGeverifieerd, generateAiReply,
   guestsFor, hasContact, hasCred, haversine, i18n, initRealtime, klokVan, ledenPrijs,
@@ -1600,7 +1601,7 @@ const kern = {
 const hulp = {
   DATA_DIR, FISCAAL_PEILJAAR, LANDEN, PERSONAS, accounts, alcoholGrensVan, annuleerReservering,
   anthropic, app, archief, betaal, betaalOpdrachten, beveilig, capGezondheid, bijeen, bewerkCollectie, leesCollectie, economischeBoekingEenmaal, boekingenVanKlant, boekingenVanZaak, boekingenVoegToe,
-  broadcastSync, centen: rondEuro, crypto, db, entreeCode, inBundel, etaMinutes, facturatie, findSupplier, fonds, fooiUit,
+  broadcastSync, centen: rondEuro, crypto, db, entreeCode, etaMinutes, facturatie, findSupplier, fonds, fooiUit,
   functieStand: () => (db.data && db.data.techniek && db.data.techniek.functies) || {},
   geborenVan, haversine, idGeverifieerd, keyVanCodenaam, klantProfiel, klokVan, ledenAantal,
   ledenPrijs, leeftijdVan, legApart, liveCodename, log, logActivity, loginFails, maakOntmoeting,

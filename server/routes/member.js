@@ -22,6 +22,8 @@ module.exports = (kern, aanvraagPrivacy) => {
   });
 
   require('./member/boardroom')(kern);
+  // Privé makerswerk voor leden: geen supplier-account of publieke etalage.
+  require('./creator')(kern);
 
   // ---- de submodules: elk een eigen, behapbaar domein ----
   // De RTF-gezinskoppeling (oppas/familie aan een gezin, kanaal, berichten).

@@ -13,7 +13,7 @@ function maakMediaOpslag(kern, bewerkCollectie, store) {
     if (!s.media && maak) s.media = [];
     return s.media || [];
   };
-  function binding(s, key, sleutel) {
+  function mediaBinding(s, key, sleutel) {
     const a = eigenWaarde(s.apps, sleutel), g = eigenWaarde(eigenWaarde(s.verleend, key), sleutel), v = eigenWaarde(s.versies, a?.live);
     const d = maakDistributie({ ...kern, S: () => s, app: id => eigenWaarde(s.apps, id), versie: id => eigenWaarde(s.versies, id), uitgever: org => eigenWaarde(s.uitgevers, org) });
     if (!a || !g || !v || v.status !== 'gepubliceerd' || !g.machtigingen?.includes('media.eigen') ||
@@ -30,6 +30,6 @@ function maakMediaOpslag(kern, bewerkCollectie, store) {
     });
   }
   const markeer = m => { if (m.stand !== 'gewist') { m.stand = 'wissen'; m.alt = ''; m.fout = null; } };
-  return { gereed, binding, bewerk, markeer, fotoRijen };
+  return { gereed, binding: mediaBinding, bewerk, markeer, fotoRijen };
 }
 module.exports = { maakMediaOpslag };

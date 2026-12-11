@@ -16,15 +16,15 @@ function maakPublicatie({ kern, mag, staat, binding, auteur, toon, nee, fout, ni
     if (bestaand) return bestaand.digest === digest ? { status: 200, bijdrage: toon(bestaand, key), geplaatst: bestaand.stand !== 'gewist' } : fout('Deze verzoeksleutel hoort bij andere inhoud.', 409);
     const oud = s.voorstellen.find(b => b.key === key && b.verzoekId === args.verzoekId);
     if (oud && oud.digest !== digest) return fout('Deze verzoeksleutel hoort bij andere inhoud.', 409);
-    if (oud && Date.parse(oud.tot) > Date.parse(nu()) && oud.versie === v.id && oud.binding === binding(key, sleutel) && oud.toegang === distributie.bewijs(key, sleutel)) return { status: 200, voorstel: projecteer(oud) };
+    if (oud && Date.parse(oud.tot) > Date.parse(nu()) && oud.versie === v.id && oud.binding === binding(key, sleutel) && oud.toegang === distributie.bewijs(key, sleutel)) return { status: 200, voorstel: toonDeelvoorstel(oud) };
     if (s.bijdragen.length >= GRENS.bijdragen || s.bijdragen.filter(b => b.key === key).length >= GRENS.perLid) return fout('De ruimte voor bijdragen is bereikt. Vraag RTG om beheer van de app.', 409);
     s.voorstellen = s.voorstellen.filter(p => p !== oud && Date.parse(p.tot) > Date.parse(nu()));
     if (s.voorstellen.length >= GRENS.voorstellen || s.voorstellen.filter(p => p.key === key).length >= GRENS.voorstellenPerLid) return fout('Er wachten te veel voorstellen. Probeer het later opnieuw.', 429);
     const p = { id: nieuwId(), key, tekst, digest, mediaIds, app: sleutel, verzoekId: args.verzoekId, versie: v.id,
       publicatie: distributie.stand(a), binding: binding(key, sleutel), toegang: distributie.bewijs(key, sleutel), tot: new Date(Date.parse(nu()) + 600000).toISOString() };
-    s.voorstellen.push(p); save(); return { status: 200, voorstel: projecteer(p) };
+    s.voorstellen.push(p); save(); return { status: 200, voorstel: toonDeelvoorstel(p) };
   }
-  function projecteer(p) { return { id: p.id, tekst: p.tekst, media: kern.appMedia?.beschrijf(p.app, p.mediaIds) || [], publicatie: p.publicatie, tot: p.tot,
+  function toonDeelvoorstel(p) { return { id: p.id, tekst: p.tekst, media: kern.appMedia?.beschrijf(p.app, p.mediaIds) || [], publicatie: p.publicatie, tot: p.tot,
     publiek: p.publicatie === 'prive' ? 'Huidige en toekomstige toegelaten gebruikers van deze private app en haar moderator.' : 'Gebruikers van deze app en haar moderator.',
     let: 'Alleen de bevestiging in RTG deelt deze inhoud. Ontvangers kunnen een eigen kopie maken.' }; }
   function publiceer(key, sleutel, id) {

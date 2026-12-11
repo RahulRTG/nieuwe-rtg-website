@@ -3,7 +3,8 @@
 /* De eigen uitgang blijft open na verlies van installatie, uitnodiging of
    machtiging. Zij leest en wist uitsluitend de ingelogde auteursinhoud; de
    actuele publicatiepoort beslist alleen over delen en andermans inhoud. */
-exports.maakEigenInhoud = ({ app, staat, toon, nee, save, boek, mediaVan = () => [] }) => {
+function maakEigenInhoud({ app, staat, toon, nee, save, boek, mediaVan }) {
+  if (mediaVan === undefined) mediaVan = () => [];
   const eigen = (s, key, id) => s.bijdragen.find(b => b.key === key && b.id === id);
   function annuleer(key, sleutel, id) {
     const a = app(sleutel); if (!key || !a) return nee();
@@ -35,4 +36,5 @@ exports.maakEigenInhoud = ({ app, staat, toon, nee, save, boek, mediaVan = () =>
     s.meldingen = s.meldingen.filter(m => m.key !== key); s.blokkades = s.blokkades.filter(b => b.key !== key); s.volgnummer++; save();
   }
   return { annuleer, mijn: (key, sleutel) => JSON.parse(JSON.stringify(mijn(key, sleutel))), wis, wisLid: wisGedeeldeLidgegevens };
-};
+}
+module.exports = { maakEigenInhoud };

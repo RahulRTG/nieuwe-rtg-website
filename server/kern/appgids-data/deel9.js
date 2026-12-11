@@ -1,6 +1,6 @@
 /* App-gids data, deel9 (13 pagina's). Zie ../appgids.js voor de uitleg;
    nieuwe pagina's krijgen hier (of in het passende deel) een eigen entry. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {
   '/apps/foundation/kleuren.html': G('Kleuren en vormen: zoeken op kleur, op vorm, of op allebei tegelijk.',

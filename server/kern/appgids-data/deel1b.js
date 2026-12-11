@@ -5,7 +5,7 @@
    toevallig ook op een onderwerp valt -- hierboven de sociale en huishoudelijke
    apps, hier het geld en de vrije tijd -- is meegenomen en geen regel: een
    gidslijst is een lijst. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {
   '/apps/rtgone.html': G('RTG One: de gezamenlijke command room voor personeel van RTG en RTF, met werkstromen, besluiten en governance in een gecontroleerde omgeving.',

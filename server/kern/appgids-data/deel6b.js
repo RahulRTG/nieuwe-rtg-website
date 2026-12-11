@@ -1,6 +1,6 @@
 /* App-gids data, deel6b: het vervolg van ./deel6.js, dat over de 10 kB ging.
    Zie ../appgids.js voor de uitleg. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {  '/apps/oog.html': G('RTG Eye: camera-visie op je toestel, voor voertuigschouw en werkvloerlog.',
     ['Scan een voertuig voor of na gebruik', 'Log hands-free wat je ziet', 'Deel het rapport met de zaak'],

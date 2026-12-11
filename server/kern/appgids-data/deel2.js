@@ -1,6 +1,6 @@
 /* App-gids data, deel2 (26 pagina's). Zie ../appgids.js voor de uitleg;
    nieuwe pagina's krijgen hier (of in het passende deel) een eigen entry. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = Object.assign({
   '/apps/wonen.html': G('Mijn thuis brengt de dingen die aandacht vragen samen, zonder van uw woning een dashboard vol techniek te maken.',

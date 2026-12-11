@@ -5,7 +5,7 @@
    knip zit op een entry-grens; ./deel1.js hangt dit deel er zelf achter, VOOR
    deel1b -- dezelfde vololgorde als toen het een bestand was, zodat een entry
    die in beide staat nog steeds dezelfde wint. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {
   '/apps/nieuws.html': G('RTG Nieuws: de redactie bundelt wat voor leden telt.',

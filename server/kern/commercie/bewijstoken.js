@@ -59,6 +59,7 @@ const bev = require('./bevoegdheid');
    en een fout in de envelop is een fout in ALLE tokens. Zie
    ./bewijstoken/zegel.js. */
 const { maakZegel, afgeleideSleutel, LABEL } = require('./bewijstoken/zegel');
+const { keurGebruik } = require('./bewijstoken/gebruik');
 
 /* Vijftien minuten. Zie punt 2 hierboven: dit is geen ronde-getallen-keuze maar
    het venster waarin een ingetrokken bevoegdheid nog geldig lijkt. */
@@ -145,24 +146,8 @@ function maakBewijstoken({ sleutel, nu, gezien }) {
     if (!r.ok) return r;
     const c = r.claim;
 
-    if (g.capability !== c.capability)  // leeg is dicht
-      return { error: 'Dit token is voor ' + c.capability +
-        (g.capability ? ' en niet voor ' + g.capability : '; zeg waarvoor het gebruikt wordt') + '.' };
-
-    /* De grenzen worden met DEZELFDE functie getoetst als een gewone
-       bevoegdheid. Zou hier een eigen lezing staan, dan bestaan er twee
-       antwoorden op "past dit erbinnen" en lopen ze een keer uiteen -- precies
-       hoe kern/thuis/zakelijk.js aan een eigen commissie van 10 procent kwam. */
-    const bezwaar = bev.past({ scope: c.scope, grenzen: c.grenzen },
-      { scope: g.doel, waardeCenten: g.waardeCenten, context: g.context });
-    if (bezwaar) return { error: bezwaar, claim: c };
-
-    /* De waarde waarvoor het token is gemunt, is een BOVENGRENS en geen
-       richtbedrag. Anders muntte je een token voor een euro en betaalde je er
-       duizend mee. */
-    if (Number.isFinite(c.waardeCenten) && Math.round(Number(g.waardeCenten) || 0) > c.waardeCenten)
-      return { error: 'Dit token is gemunt voor ' + bev.euro(c.waardeCenten) + ' en er wordt ' +
-        bev.euro(Math.round(Number(g.waardeCenten) || 0)) + ' mee gevraagd.', claim: c };
+    const bezwaar = keurGebruik(c, g);
+    if (bezwaar) return bezwaar;
 
     if (c.eenmalig) {
       if (!gezien) return { error: 'Een eenmalig token vraagt een plek om gebruikte tokens te onthouden.' };

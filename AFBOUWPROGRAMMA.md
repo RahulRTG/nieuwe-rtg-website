@@ -9757,3 +9757,12 @@ De officiële normmeting op `82bd16402` meet `keuringDubbeling` 186 (was 187)
 en `keuringOmvang` 339 (was 340), zonder verslechterde ratels. Die twee maxima
 zijn aangescherpt. De achttien verlopen architectuurafspraken blijven open;
 deze kleine afbouw is geen volledige aflossing of productiekwalificatie.
+
+De inhoudelijke toets van een tokenclaim staat nu los van uitgifte, zegel,
+verval en nonceverbruik. `bewijstoken/gebruik.js` vraagt dezelfde bestaande
+bevoegdheidsregel voor scope en grenzen; het verleent of verbruikt zelf niets.
+De levensloopmodule blijft eigenaar van de eenmaligheid. De 81 bestaande
+token-, voornemen-, geldketen-, besluit- en versmallingsproeven slagen zonder
+skips. De verse keuring meet omvang 338 (was 339), dubbeling 186 en acht te
+grote modules. Alleen de omvangratel wordt aangescherpt. Dit aanvullende
+deel staat apart van de lopende gebruikerskwalificatie op `42d8a2852`.

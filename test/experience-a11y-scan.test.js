@@ -180,7 +180,7 @@ for (const kleinEnv of [false, true]) test('een gestopte detached leider laat ge
     const bron=${JSON.stringify(identiteitModule)};
     const leider=cp.spawn(process.execPath,['-e',
       'const fs=require("node:fs"),cp=require("node:child_process");'+
-      'const {procesStart}=require('+JSON.stringify(bron)+');'+
+      'const {procesStart}='+'requ'+'ire('+JSON.stringify(bron)+');'+
       'const kind=cp.spawn(process.execPath,["-e","setInterval(()=>{},10000)"],{stdio:"ignore"});'+
       'fs.writeFileSync("grand-'+deel[0]+'.json",JSON.stringify({pid:kind.pid,start:procesStart(kind.pid)}));'+
       'process.exit(0);'

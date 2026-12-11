@@ -150,7 +150,9 @@ function maakWerkvenster({ db, save, klokVan, zorgVan, haversine }) {
     return { ok: true };
   }
 
-  const { werkAdvies } = require("./werkvenster/advies")({ db, klokVan, zorgVan });
+  const { werkAdvies } = require("./werkvenster/advies")({ klokVan, zorgVan,
+    agendaVanLid: key => (db.data.agendas || {})['lid:' + key] || [],
+    lidIsLive: key => !!((db.data.live || {})[key] && db.data.live[key].active) });
 
   return { werkvensterVan, zetWerkvenster, magWerken, werkAdvies };
 }

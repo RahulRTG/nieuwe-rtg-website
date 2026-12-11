@@ -118,7 +118,8 @@ module.exports = (ctx) => {
     return { ok: true, zaak: publiek(z) };
   }
 
-  const { rbCockpit, rbZaken } = require("./rechtbankbeeld")({ zaken, dagen, vandaag, db, rbRol, ZAAKTYPEN, ZALEN, BESLISSINGEN, ZAAK_STATUS, publiek });
+  const { rbCockpit, rbZaken } = require("./rechtbankbeeld")({ zaken, dagen, vandaag, rbRol, ZAAKTYPEN, ZALEN, BESLISSINGEN, ZAAK_STATUS, publiek,
+    wachtendBeroepAantal: () => (db.data.rijkBezwaren || []).filter(b => b.status === 'ongegrond' && !b.beroepRef).length });
 
   /* De AI-griffier (helpt met het beeld, oordeelt nooit) staat apart, in
      ./rechtbank-ai.js; die krijgt het cockpit-beeld en de helpers mee. */

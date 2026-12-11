@@ -25,34 +25,7 @@
 const { demoAan } = require('../demostand');
 const tijdzone = require('../tijdzone');
 
-// inkomstenbelasting (demo, twee schijven; peiljaar volgt de klok)
-const IB = { schijf: 75000, tarief1: 0.37, tarief2: 0.495, heffingskorting: 3070 };
-// toeslagen: eenvoudige, aflopende bedragen op basis van (jaar)inkomen
-const TOESLAGEN = {
-  zorgtoeslag: { label: 'Zorgtoeslag', max: 130, grens: 40000, af: 0.0032 },
-  huurtoeslag: { label: 'Huurtoeslag', max: 380, grens: 34000, af: 0.011 },
-  kindgebonden: { label: 'Kindgebonden budget', max: 290, grens: 45000, af: 0.0064 }
-};
-const UITKERINGEN = {
-  ww: 'WW-uitkering', bijstand: 'Bijstand (Participatiewet)',
-  aow: 'AOW (ouderdomspensioen)', kinderbijslag: 'Kinderbijslag'
-};
-const RECHTSVORMEN = { eenmanszaak: 'Eenmanszaak', vof: 'Vennootschap onder firma', bv: 'Besloten vennootschap (bv)', stichting: 'Stichting' };
-const RIJBEWIJS_CATS = ['AM', 'A', 'B', 'BE', 'C', 'D'];
-// provincie: subsidieregelingen (regionaal), met een maximumbijdrage
-const SUBSIDIES = {
-  verduurzaming: { label: 'Verduurzaming woning', max: 4000 },
-  natuur: { label: 'Natuur & landschap', max: 15000 },
-  cultuur: { label: 'Cultuur & erfgoed', max: 8000 },
-  innovatie: { label: 'MKB-innovatie', max: 25000 }
-};
-// waterschap: de jaarlijkse waterschapsbelasting en de meldingen aan het waterschap
-const WATERHEFFINGEN = [
-  { soort: 'Watersysteemheffing', basis: 120, spreiding: 180 },
-  { soort: 'Zuiveringsheffing', basis: 160, spreiding: 90 }
-];
-const WATERMELD = { verontreiniging: 'Verontreiniging/lozing', wateroverlast: 'Wateroverlast', kade: 'Kade/oever', beschoeiing: 'Beschoeiing/duiker' };
-const WATER_STATUS = ['nieuw', 'in behandeling', 'opgelost', 'afgewezen'];
+const { IB, TOESLAGEN, UITKERINGEN, RECHTSVORMEN, RIJBEWIJS_CATS, SUBSIDIES, WATERHEFFINGEN, WATERMELD, WATER_STATUS } = require('./demo-beleid');
 
 function maakOverheid({ db, save, crypto, anthropic, findSupplier, notify, notifySupplier, sseToSupplier,
   bankLive, bankBoek, bankSaldo, lidstandVan }) {
@@ -65,8 +38,43 @@ function maakOverheid({ db, save, crypto, anthropic, findSupplier, notify, notif
   // deterministische ruis per sleutel, zodat demo-cijfers stabiel maar gevarieerd zijn
   function hash(s) { let h = 0x811c9dc5 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
 
-  const { seed } = require("./initialisatie")({ db, save, demoAan, id, nu, jaar });
-
+  function seed() {
+    if (!Array.isArray(db.data.suppliers)) return;
+    require('../../seed/genres').zetGenre(db, 'rijk');
+    for (const k of ['rijkBerichten', 'rijkAanslagen', 'rijkToeslagen', 'rijkVoertuigen', 'rijkRijbewijzen',
+      'rijkKvk', 'rijkUitkeringen', 'rijkBezwaren', 'rijkStemmen', 'rijkBekend',
+      'rijkSubsidies', 'waterAanslagen', 'waterMeldingen', 'rijkZaken'])
+      if (!Array.isArray(db.data[k])) db.data[k] = [];
+    if (db.data._overheidSeed) return;
+    db.data._overheidSeed = true;
+    // verzonnen instelling: alleen in demostand aanmaken (kern/demostand.js)
+    if (!demoAan()) return;
+    if (!db.data.suppliers.find(s => s.code === 'RIJK')) {
+      db.data.suppliers.push({
+        code: 'RIJK', name: 'Rijksoverheid', type: 'rijk', city: 'Den Haag',
+        // geseed: opruimbaar op een database die ooit mét demo begon (kern/demostand.js)
+        geseed: true,
+        loc: { lat: 52.080, lng: 4.313, label: 'Rijksoverheid' }, rate: 0, menu: [], photos: [], rijk: {}
+      });
+    }
+    // een lopend referendum zodat "stemmen" meteen werkt
+    if (!db.data.rijkVerkiezing) {
+      db.data.rijkVerkiezing = {
+        id: id(), titel: 'Raadgevend referendum: een extra snelle veerverbinding naar het vasteland?',
+        toelichting: 'Het rijk overweegt mee te investeren in een snellere veerdienst. Wat vind jij?',
+        opties: [
+          { id: 'voor', label: 'Voor', stemmen: 0 },
+          { id: 'tegen', label: 'Tegen', stemmen: 0 },
+          { id: 'blanco', label: 'Blanco', stemmen: 0 }
+        ], open: true, geopend: nu(), gesloten: null
+      };
+    }
+    db.data.rijkBekend.unshift(
+      { id: id(), titel: 'Kennisgeving: peiljaar ' + jaar() + ' vastgesteld', tekst: 'De tarieven inkomstenbelasting en toeslagen voor ' + jaar() + ' zijn bekend. Doe tijdig aangifte via MijnOverheid.', soort: 'belasting', at: nu() },
+      { id: id(), titel: 'Digitale identiteit', tekst: 'Inloggen bij de overheid gaat voortaan met je RTG-account en passkey. Je gegevens blijven in de beveiligde kluis.', soort: 'algemeen', at: nu() }
+    );
+    save();
+  }
   function isRijk(s) { return !!(s && s.type === 'rijk'); }
   function magBehandelen(s) { return isRijk(s); }
 

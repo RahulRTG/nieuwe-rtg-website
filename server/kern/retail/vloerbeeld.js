@@ -1,11 +1,11 @@
 /* Het zaakgebonden beeld van de winkelvloer: voorraad, omzet en open werk.
    Verkoop en annulering blijven de enige eigenaren van voorraadmutaties. */
 'use strict';
-module.exports = ({ db, vandaag, rond, totaleVoorraad, klantProfiel, MATEN, SEIZOENEN }) => {
+module.exports = ({ verkopenVanZaak, apartVanZaak, paskamerVanZaak, stylingVanZaak, vandaag, rond, totaleVoorraad, klantProfiel, MATEN, SEIZOENEN }) => {
   /* ---- analytics: bestsellers, sell-through per collectie, dagomzet ---- */
   function retailStats(s) {
     const today = vandaag();
-    const sales = (db.data.posSales[s.code] || []);
+    const sales = verkopenVanZaak(s.code);
     const dag = sales.filter(x => String(x.at).slice(0, 10) === today);
     /* De OMZET telt de tegenboekingen gewoon mee: die zijn negatief, dus een
        teruggedraaide verkoop valt vanzelf weg. Het AANTAL BONNEN mag dat niet
@@ -59,9 +59,9 @@ module.exports = ({ db, vandaag, rond, totaleVoorraad, klantProfiel, MATEN, SEIZ
         publiekePrijs: a.publiekePrijs, price: a.price, drop: a.drop || null,
         varianten: a.varianten || [], voorraad: totaleVoorraad(a)
       })),
-      apart: (db.data.retailApart || []).filter(r => r.supplierCode === s.code && r.status === 'apart').slice(0, 40),
-      paskamer: (db.data.paskamerVerzoeken || []).filter(v => v.supplierCode === s.code && v.status === 'gevraagd').slice(0, 40),
-      styling: (db.data.stylingVoorstellen || []).filter(v => v.supplierCode === s.code).slice(0, 20),
+      apart: apartVanZaak(s.code),
+      paskamer: paskamerVanZaak(s.code),
+      styling: stylingVanZaak(s.code),
       klanten: Object.keys(s.klanten || {}).map(k => klantProfiel(s, k)).sort((a, b) => b.besteedTotaal - a.besteedTotaal).slice(0, 60),
       stats: retailStats(s),
       maten: MATEN, seizoenen: SEIZOENEN

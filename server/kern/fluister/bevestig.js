@@ -119,7 +119,9 @@ module.exports = (ctx) => {
     return klaar('Aangevraagd: ' + s.name + ', ' + datum + ' om ' + r.reservering.tijd + ' voor ' + personen + '. De zaak bevestigt zo; u ziet het in de bel.', true);
   }
 
-  const { zoek } = require("./aanbodzoeker")({ db, eur });
+  const { zoek } = require("./aanbodzoeker")({ eur,
+    partnerAanbod: () => (db.data.suppliers || []).map(({ name, type, city, icon, menu, services, products }) =>
+      ({ name, type, city, icon, menu, services, products })) });
 
   return { ja, nee, planDag, saldo, annuleerRes, reserveer, zoek };
 };

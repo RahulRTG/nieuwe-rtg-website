@@ -146,7 +146,7 @@ function maakDoorgeefjournaal({ db, save, nu, bestand }) {
   const binnen = (r) => schrijf(Object.assign({ richting: 'in' }, r));
   const buiten = (r) => schrijf(Object.assign({ richting: 'uit' }, r, { wat: r.wat, wie: bestemmingVorm(r.naar) }));
 
-  const { lees, beeld } = require("./journaalinzage")({ boek, rij, venster });
+  const { lees, beeld } = require("./doorgeefjournaal/inzage")({ boek, rij, venster });
 
   /* Aanmelden bij de haak (server/journaalhaak.js), zodat de lagen ONDER de kern
      kunnen melden zonder naar boven te hoeven reiken: mail.js meldt wat de deur

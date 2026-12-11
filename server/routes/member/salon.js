@@ -93,7 +93,11 @@ module.exports = (kern) => {
     res.json({ ok: true });
   });
 
-  require('./salon-etalage')(kern);
+  require('./salon-etalage')(kern, {
+    typeVanPartner: s => db.data.supplierTypes[s.type] || {},
+    postsVanPartner: (s, session) => db.data.posts.filter(p => p.partnerCode === s.code && kern.salonLid.salon.magLezen(session, p)),
+    promoFotos: () => require('../../kern/salonpromo').salonPromoFotos(db)
+  });
 
   /* Claimcode-uitgifte, rotatie en intrekking hebben hun eigen transactionele
      routebestand. Zo blijft deze sociale route onder de omvanggrens en kan de

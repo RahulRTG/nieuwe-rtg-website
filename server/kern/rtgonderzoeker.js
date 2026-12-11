@@ -62,7 +62,11 @@ module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
     return { ok: true, fase: s.fase, bouwstappen: s.bouwstappen, van: BOUWPLAN.length, stap };
   }
 
-  const { BRONNEN } = require("./rtgonderzoeker-bronnen")({ db });
+  const { BRONNEN } = require("./rtgonderzoeker-bronnen")({
+    waarnemingen: () => db.data.rtgai || { waarnemingen: 0, domeinen: {}, fouten: 0 },
+    partners: () => (db.data.suppliers || []).map(p => ({ type: p.type, staff: p.staff })),
+    vracht: () => db.data.vracht || {}
+  });
 
   async function aiAnalyse(vraag, bevindingen) {
     if (isAiVrij() || !anthropic) return handmatigeAnalyse(vraag, bevindingen);

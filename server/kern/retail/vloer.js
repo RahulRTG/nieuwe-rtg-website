@@ -70,7 +70,11 @@ module.exports = (ctx) => {
     return uit.sort((x, y) => (x.artikel + x.maat).localeCompare(y.artikel + y.maat)).slice(0, 60);
   }
 
-  const { retailStats, retailState } = require("./vloerbeeld")({ db, vandaag, rond, totaleVoorraad, klantProfiel, MATEN, SEIZOENEN });
+  const { retailStats, retailState } = require("./vloerbeeld")({ vandaag, rond, totaleVoorraad, klantProfiel, MATEN, SEIZOENEN,
+    verkopenVanZaak: code => db.data.posSales[code] || [],
+    apartVanZaak: code => (db.data.retailApart || []).filter(r => r.supplierCode === code && r.status === 'apart').slice(0, 40),
+    paskamerVanZaak: code => (db.data.paskamerVerzoeken || []).filter(v => v.supplierCode === code && v.status === 'gevraagd').slice(0, 40),
+    stylingVanZaak: code => (db.data.stylingVoorstellen || []).filter(v => v.supplierCode === code).slice(0, 20) });
 
   /* ---- de publieke catalogus voor de leden-app ---- */
   function catalogus(s, key, lang) {

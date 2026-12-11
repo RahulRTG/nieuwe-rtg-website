@@ -1,7 +1,7 @@
 /* Overzicht en dossierselectie van de rechtbank. Registreert geen zaak,
    zitting of uitspraak en bewaart de bestaande afhandeling van bezwaren. */
 'use strict';
-module.exports = ({ zaken, dagen, vandaag, db, rbRol, ZAAKTYPEN, ZALEN, BESLISSINGEN, ZAAK_STATUS, publiek }) => {
+module.exports = ({ zaken, dagen, vandaag, wachtendBeroepAantal, rbRol, ZAAKTYPEN, ZALEN, BESLISSINGEN, ZAAK_STATUS, publiek }) => {
   /* ---- de cockpit: het hele huis in een oogopslag ---- */
   function rbCockpit() {
     const alle = zaken();
@@ -16,7 +16,7 @@ module.exports = ({ zaken, dagen, vandaag, db, rbRol, ZAAKTYPEN, ZALEN, BESLISSI
       if (z.status === 'gepland' && z.zitting.datum === vandaag() && !z.zitting.klaargezet)
         signalen.push({ soort: 'bode', ref: z.ref, tekst: z.zitting.zaal + ' om ' + z.zitting.tijd + ' is nog niet klaargezet door de bode.' });
     }
-    const beroepenWachtend = (db.data.rijkBezwaren || []).filter(b => b.status === 'ongegrond' && !b.beroepRef).length;
+    const beroepenWachtend = wachtendBeroepAantal();
     return { ok: true, zaken: alle.length, perStatus, perType, doorloopDagen: doorloop,
       rolVandaag: rbRol().rol.length, beroepenWachtend, signalen: signalen.slice(0, 40),
       zaaktypen: ZAAKTYPEN, zalen: ZALEN, beslissingen: BESLISSINGEN };

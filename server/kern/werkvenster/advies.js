@@ -3,7 +3,7 @@
 'use strict';
 const klok = require('../../lib/klok');
 const tijdzone = require('../tijdzone');
-module.exports = ({ db, klokVan, zorgVan }) => {
+module.exports = ({ agendaVanLid, lidIsLive, klokVan, zorgVan }) => {
   /* Rahuls advies: kijkt (alleen lezend) naar de agenda van het gekoppelde
      lid, de geklokte uren en het zorgprofiel. Geeft hooguit een zin terug;
      null betekent: niets aan de hand, geen gepush. Nooit blokkerend. */
@@ -19,10 +19,9 @@ module.exports = ({ db, klokVan, zorgVan }) => {
     }
     if (lidKey) {
       const dag = tijdzone.datumIn(nu);
-      const items = (db.data.agendas || {})['lid:' + lidKey] || [];
+      const items = agendaVanLid(lidKey);
       const vrij = !items.some(i => !i.gedaan && String(i.datum) === dag);
-      const L = (db.data.live || {})[lidKey];
-      if (vrij && !(L && L.active) && redenen.length) redenen.push('je agenda is vandaag leeg');
+      if (vrij && !lidIsLive(lidKey) && redenen.length) redenen.push('je agenda is vandaag leeg');
       try {
         const z = zorgVan && zorgVan(lidKey);
         if (z && z.medisch && redenen.length) redenen.push('en met wat er in je zorgprofiel staat is rust extra waardevol');

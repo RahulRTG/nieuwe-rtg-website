@@ -1,8 +1,8 @@
 /* Partneretalage en volgen vanuit De Salon. Houdt ledenzichtbaarheid,
    codegebonden claims en de bestaande contactlijn bij elkaar. */
 const { toon } = require('../../media/toegang');
-module.exports = (kern) => {
-  const { app, auth, db, save, broadcastSync, findSupplier, salonZichtbaar, zorgContact, liveCodename } = kern;
+module.exports = (kern, { typeVanPartner, postsVanPartner, promoFotos }) => {
+  const { app, auth, save, broadcastSync, findSupplier, salonZichtbaar, zorgContact, liveCodename } = kern;
   const { salonClaimcode } = kern.codebewijsLid;
   // Een echt contact met de partner opent de bestaande ledenchatlijn.
   const openLijnVoor = (s, session) => {
@@ -14,7 +14,7 @@ module.exports = (kern) => {
   /* Beeld "Uit De Salon" voor de Website-maker: uitgelichte en partner-posts met
      een echte foto, plus het eigen RTG-campagnebeeld. De Salon levert het beeld. */
   app.post('/api/salon/promo', auth, (req, res) => {
-    res.json({ fotos: require('../../kern/salonpromo').salonPromoFotos(db) });
+    res.json({ fotos: promoFotos() });
   });
 
   app.post('/api/salon/volg', auth, (req, res) => {
@@ -37,8 +37,8 @@ module.exports = (kern) => {
     if (!s || !salonZichtbaar(s)) return res.status(404).json({ error: 'Partner niet gevonden.' });
     const key = req.session.key;
     openLijn(s, req); // vanaf nu geen vreemden meer: open lijn zodra je de Salon bekijkt
-    const t = db.data.supplierTypes[s.type] || {};
-    const eigen = db.data.posts.filter(p => p.partnerCode === s.code && kern.salonLid.salon.magLezen(req.session, p));
+    const t = typeVanPartner(s);
+    const eigen = postsVanPartner(s, req.session);
     const claimVan = p => p.deal ? salonClaimcode.vindVanLid(p, key) : null;
     const items = eigen.map(p => ({
       id: p.id, at: p.at || null, text: p.text, photo: toon(p.photo) || null,

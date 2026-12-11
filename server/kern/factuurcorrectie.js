@@ -154,7 +154,8 @@ function maakFactuurCorrectie({ db, accounts, payVan, fonds, bijeen, log, broadc
     } finally { bezig.delete(slot); }
   }
 
-  const { merkAfdracht } = require("./factuurcorrectie/afdracht")({ fonds, db });
+  const { merkAfdracht } = require("./factuurcorrectie/afdracht")({ fonds,
+    afdrachtVoor: id => ((db.data && db.data.fondsAfdrachten) || []).find(x => x && x.invoiceId === id) });
 
   return { corrigeerFactuur, GRONDEN, GROND, NIET_GEBOUWD, ontvangenCenten };
 }

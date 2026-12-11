@@ -1,7 +1,7 @@
 /* Zoeken door het actuele partneraanbod voor de persoonlijke assistent.
    Dit onderdeel toont aanbod en voert geen reservering of betaling uit. */
 'use strict';
-module.exports = ({ db, eur }) => {
+module.exports = ({ partnerAanbod, eur }) => {
   // "zoek lamsrack" / "waar kan ik sushi eten": door het hele aanbod
   // van alle partners (zaken, menukaarten, diensten en producten)
   async function zoek({ q, klaar }) {
@@ -9,7 +9,7 @@ module.exports = ({ db, eur }) => {
     const term = q.replace(/^(zoek|vind)\b(\s+(een|naar))?/i, '').replace(/\bwaar (kan|vind|koop|eet|drink|huur) ik\b/i, '').replace(/[?.!]/g, ' ').trim().toLowerCase();
     if (term.length < 2) return klaar('Waar zal ik naar zoeken? Zeg bijvoorbeeld: "zoek lamsrack" of "waar kan ik sushi eten".');
     const hits = [];
-    for (const s of (db.data.suppliers || [])) {
+    for (const s of partnerAanbod()) {
       if (((s.name || '') + ' ' + (s.type || '') + ' ' + (s.city || '')).toLowerCase().includes(term))
         hits.push((s.icon || 'gebouw') + ' ' + s.name + (s.type ? ' (' + s.type + ')' : '') + (s.city ? ' in ' + s.city : ''));
       for (const it of [].concat(s.menu || [], s.services || [], s.products || [])) {

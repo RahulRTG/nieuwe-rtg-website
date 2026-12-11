@@ -7,6 +7,29 @@ const bronnen = require('../server/kern/magnaat-capabilities-bronnen');
 
 const root = path.join(__dirname, '..');
 
+test('de controlebrug telt alleen met aangesloten en uitgegeven zelftest', t => {
+  const fs = require('node:fs'), os = require('node:os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-controlebrug-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const files = ['server/kern/magnaat-controle.js', 'server/kern/magnaat-controle/proeven.js', 'public/apps/magnaat.html'];
+  for (const f of files) {
+    fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true });
+    fs.copyFileSync(path.join(root, f), path.join(tmp, f));
+  }
+  const hoofd = path.join(tmp, files[0]), proef = path.join(tmp, files[1]);
+  const oorspronkelijk = fs.readFileSync(hoofd, 'utf8'), deel = fs.readFileSync(proef, 'utf8');
+  const meet = () => require('../server/kern/magnaat-dekkingsmatrix')({ root: tmp }).api(
+    { route: '/api/health', bestand: 'server/routes/health.js' }, { id: 'techniek', toewijzing: 'regel' }, 'medewerker').signalen.controleSpelbrug;
+  assert.equal(meet(), true);
+  fs.writeFileSync(hoofd, oorspronkelijk.replace("require('./magnaat-controle/proeven')", "require('./losgekoppeld')"));
+  assert.equal(meet(), false, 'een los bestand is geen aangesloten zelftest');
+  fs.writeFileSync(hoofd, oorspronkelijk.replace('taakZet, zelftest, planGaten, beschikbaar', 'taakZet, planGaten, beschikbaar'));
+  assert.equal(meet(), false, 'een niet uitgegeven zelftest is geen bruikbare brug');
+  fs.writeFileSync(hoofd, oorspronkelijk);
+  fs.writeFileSync(proef, deel.replace('function zelftest(', 'function verwijderd('));
+  assert.equal(meet(), false, 'de aangesloten module moet de zelftest werkelijk bevatten');
+});
+
 test('de Capability Graph leest apps, routes, werkprocessen en kantoren rechtstreeks uit de RTG-code', () => {
   const graph = maakScanner({ root, functies }).scan();
   assert.ok(graph.cijfers.apps >= 150, 'alle echte app-pagina’s worden gevonden');

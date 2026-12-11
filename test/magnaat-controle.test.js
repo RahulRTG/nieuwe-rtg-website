@@ -28,6 +28,19 @@ const serviceMedewerker = { key: 'user-service', kantoorId: 'klantenservice', ro
 const serviceCoordinator = { key: 'user-coordinator', kantoorId: 'klantenservice', rol: 'Klantenservice-coördinator' };
 const serviceTrainee = { key: 'user-trainee', kantoorId: 'klantenservice', rol: 'Trainee' };
 
+for (const wijziging of [{ aan: false, status: 'ongeldig' }, { status: 'aandacht', teststatus: 'ongeldig' }]) {
+  test('een afgewezen samengestelde wijziging laat bestaande overrides intact: ' + JSON.stringify(wijziging), () => {
+    const { controle, graph, saves } = omgeving();
+    const punt = graph.controlepunten[0];
+    assert.equal(controle.zet(boardroom, punt.id, { status: 'operationeel' }).ok, true);
+    const voor = structuredClone(controle._state()), aantal = saves();
+    const r = controle.zet(boardroom, punt.id, wijziging);
+    assert.equal(r.status, 400);
+    assert.deepEqual(controle._state(), voor, 'ook zonder save mag een afgewezen wijziging geen geheugenstand veranderen');
+    assert.equal(saves(), aantal);
+  });
+}
+
 test('letterlijk iedere API, scherm, functievlag en procesfamilie heeft één controlepunt', () => {
   const { graph, controle } = omgeving();
   const d = controle.overzicht(boardroom, { limiet: 10 });

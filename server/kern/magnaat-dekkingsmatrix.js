@@ -60,7 +60,10 @@ module.exports = ({ root, flags = [], volledigeWerkprocessen = [] }) => {
   const schermbrug = /function magnaatHtml\b/.test(lees(path.join(root, 'server/middleware/csp.js'))) &&
     /function openControlScreen\b/.test(lees(path.join(root, 'public/apps/magnaat.html'))) &&
     /RTG_MAGNAAT_PROEF/.test(lees(path.join(root, 'public/apps/magnaat-sandbox.js')));
-  const controleSpelbrug = /function zelftest\b/.test(lees(path.join(root, 'server/kern/magnaat-controle.js'))) &&
+  const controleBron = lees(path.join(root, 'server/kern/magnaat-controle.js'));
+  const controleSpelbrug = /const\s*\{\s*zelftest,\s*planGaten\s*\}\s*=\s*require\(['"]\.\/magnaat-controle\/proeven['"]\)/.test(controleBron) &&
+    /return\s*\{[^}]*\bzelftest\b/.test(controleBron) &&
+    /function zelftest\b/.test(lees(path.join(root, 'server/kern/magnaat-controle/proeven.js'))) &&
     /data-ctl-run/.test(lees(path.join(root, 'public/apps/magnaat.html'))) &&
     /data-ctl-task/.test(lees(path.join(root, 'public/apps/magnaat.html')));
   const analyseCache = new Map();

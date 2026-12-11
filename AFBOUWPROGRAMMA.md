@@ -1,5 +1,17 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Historische aflossingsbewijzen blijven geldig na verdere verbetering — 11 december 2026
+
+Twee bestaande aflossingen verwezen naar `huidige meter`: omvang 343 -> 340 en
+dubbeling 190 -> 187. De afzonderlijke vervolgdaling naar 338 en 186 maakte
+die exacte verwijzingen ongeldig. Beide bewijzen wijzen nu naar het vaste
+meetanker van die vervolgdaling. Hun oorspronkelijke datum blijft bewaard;
+de herbevestiging verandert geen afgeloste omvang en kent geen nieuw krediet toe.
+
+Alle 32 normbasis- en normvervaltests slagen. Geen normwaarde of vervaldatum
+is gewijzigd. De achttien overige verlopen architectuurafspraken blijven open;
+deze reparatie verklaart de volledige CI of productie niet gereed.
+
 ## Contractlijst over meerdere workers — 11 december 2026
 
 De contractlijst kon na een geslaagde opslag op worker A op worker B nog de

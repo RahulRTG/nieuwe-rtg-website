@@ -1305,12 +1305,13 @@
       "meter": "keuringOmvang 284 -> 287",
       "naar": 287,
       "aflossingsbewijs": {
-        "datum": "2026-12-08",
+        "datum": "2026-12-11",
         "van": 343,
         "naar": 340,
         "bronVan": "keuringOmvang 344 -> 343",
-        "bronNaar": "huidige meter",
-        "bewijs": "De drie oorspronkelijke dragers zijn op hun inhoudelijke grens nagekeken en onder de waarschuwingsband: webauthn 8458 bytes scheidt ceremonieopslag, registratie en beheer; eigenaarherstel 8761 scheidt begrensde leesbeelden en meldingen van quorum/wachttijd/voltooiing; kantoorgesprek 7412 is de accountgebonden gesprekspresentatie en delegeert pin/passkey-uitvoering aan de gedeelde kantoordeur. De vroegere code-terugval is geen zichtbare tweede toegang meer. De verse toegangsronde slaagt 31/31 inclusief echte passkey-registratie/login, herstelquorum en browserproef zonder kantoorcode-terugval. De numerieke aflossing gebruikt uitsluitend drie verse punten 343 -> 340 uit opslagvrije project-, uitgave- en releasebeelden: zeven vooraf rode regressies en 69 Werk OS-tests bewaken de echte inhoudelijke scheiding. Historische dalingen van de drie toegangsmodules en de eerder toegewezen vier punten 347 -> 343 worden niet hergebruikt. Geen toegangsbeleid, termijn of norm verruimd; dit is geen integrale productievrijgave."
+        "bronNaar": "keuringOmvang 340 -> 338; keuringDubbeling 187 -> 186",
+        "bewijs": "De drie oorspronkelijke dragers zijn op hun inhoudelijke grens nagekeken en onder de waarschuwingsband: webauthn 8458 bytes scheidt ceremonieopslag, registratie en beheer; eigenaarherstel 8761 scheidt begrensde leesbeelden en meldingen van quorum/wachttijd/voltooiing; kantoorgesprek 7412 is de accountgebonden gesprekspresentatie en delegeert pin/passkey-uitvoering aan de gedeelde kantoordeur. De vroegere code-terugval is geen zichtbare tweede toegang meer. De verse toegangsronde slaagt 31/31 inclusief echte passkey-registratie/login, herstelquorum en browserproef zonder kantoorcode-terugval. De numerieke aflossing gebruikt uitsluitend drie verse punten 343 -> 340 uit opslagvrije project-, uitgave- en releasebeelden: zeven vooraf rode regressies en 69 Werk OS-tests bewaken de echte inhoudelijke scheiding. Historische dalingen van de drie toegangsmodules en de eerder toegewezen vier punten 347 -> 343 worden niet hergebruikt. Geen toegangsbeleid, termijn of norm verruimd; dit is geen integrale productievrijgave. Herbevestigd op 11 december 2026: de oorspronkelijke aflossing en haar omvang blijven gelijk. De eindstand is nu vast verankerd aan de beginstand van de afzonderlijk gemeten vervolgdaling 340 -> 338 / 187 -> 186; die vervolgdaling wordt niet aan deze oude tranche toegerekend. De oorspronkelijke aflossingsdatum blijft afzonderlijk bewaard.",
+        "oorspronkelijkeDatum": "2026-12-08"
       },
       "reden": "Zelfde samenvoeging. Drie bestanden erbij die vlak onder de 10 kB van keuringsregel 13 zitten; de dragers uit deze twee takken zijn server/kern/webauthn.js (10103 na de knip die #184 al deed), server/kern/eigenaarherstel.js (9517) en public/shared/kantoorgesprek.js (9957). Die laatste verdient de aandacht bij het aflossen: #185 heeft hem INGEKORT tot onder de grens in plaats van hem te knippen, met als reden dat het proza was en geen tweede onderwerp. Dat is verdedigbaar en het is ook precies hoe een bestand vlak onder een grens blijft hangen. Deze meter is een waarschuwing en geen overtreding: hij telt wat er tegen de grens aan schuurt, zodat de volgende toevoeging niet als verrassing komt."
     },
@@ -1458,12 +1459,13 @@
       "meter": "keuringDubbeling 142 -> 145",
       "naar": 145,
       "aflossingsbewijs": {
-        "datum": "2026-12-07",
+        "datum": "2026-12-11",
         "van": 190,
         "naar": 187,
         "bronVan": "keuringDubbeling 192 -> 190",
-        "bronNaar": "huidige meter",
-        "bewijs": "Vanaf 15db86296 zijn codeVoor, codeIntrekken en codeRoteren van deelnemer en vrijwilliger één gedeelde implementatie in rtfos/persoonscode-kantoor.js. Donateur blijft apart vanwege groepsbinding. Keuring meet 190 -> 187, zonder hernoemen of meetwijziging. Alleen deze tranche krijgt deze drie punten; eerdere verbetering 192 -> 190 wordt niet opnieuw gebruikt. Alle zes autorisatieraces en rollback per actie zijn getest; een geheugenmutatie die de tx-autoriteit door de precheck vervangt laat beide uitgiftetests zakken. Echte PostgreSQL bewijst concurrerende uitgifte en cross-instance rotatie/intrekking via de domeinmodules."
+        "bronNaar": "keuringOmvang 340 -> 338; keuringDubbeling 187 -> 186",
+        "bewijs": "Vanaf 15db86296 zijn codeVoor, codeIntrekken en codeRoteren van deelnemer en vrijwilliger één gedeelde implementatie in rtfos/persoonscode-kantoor.js. Donateur blijft apart vanwege groepsbinding. Keuring meet 190 -> 187, zonder hernoemen of meetwijziging. Alleen deze tranche krijgt deze drie punten; eerdere verbetering 192 -> 190 wordt niet opnieuw gebruikt. Alle zes autorisatieraces en rollback per actie zijn getest; een geheugenmutatie die de tx-autoriteit door de precheck vervangt laat beide uitgiftetests zakken. Echte PostgreSQL bewijst concurrerende uitgifte en cross-instance rotatie/intrekking via de domeinmodules. Herbevestigd op 11 december 2026: de oorspronkelijke aflossing en haar omvang blijven gelijk. De eindstand is nu vast verankerd aan de beginstand van de afzonderlijk gemeten vervolgdaling 340 -> 338 / 187 -> 186; die vervolgdaling wordt niet aan deze oude tranche toegerekend. De oorspronkelijke aflossingsdatum blijft afzonderlijk bewaard.",
+        "oorspronkelijkeDatum": "2026-12-07"
       },
       "reden": "Drie functienamen uit onafhankelijk gebouwde PRs komen na de gezamenlijke merge in meer dan twee kernmodules voor. De eerstvolgende onderhoudsronde moet per naam bepalen of hernoemen of één gedeelde implementatie de juiste oplossing is."
     },

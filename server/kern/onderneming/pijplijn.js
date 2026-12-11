@@ -37,16 +37,9 @@ const DAG = 86400000;
    Tien dagen: ruim genoeg voor iemand die erover nadenkt, kort genoeg dat een
    belletje nog ergens over gaat. */
 const STIL_DAGEN = 10;
-/* Onder dit aantal afgeronde offertes geen scoringskans. Vijf: bij minder is
-   elke uitkomst een sprong van twintig procentpunt of meer. */
-const MIN_BESLIST = 5;
+const { MIN_BESLIST, scoringskans } = require('./scoringskans');
 
 const OPEN = ['aangevraagd', 'aangeboden'];
-const GEWONNEN = 'akkoord';
-/* Alleen wat de KLANT liet lopen. Wat de zaak zelf afwees telt niet als
-   verloren verkoop; zie de kop. */
-const KLANT_WEG = 'ingetrokken';
-
 const STADIA = {
   aangevraagd: { label: 'Bij u', wat: 'De klant wacht op een prijs.', bal: 'zaak' },
   aangeboden: { label: 'Bij de klant', wat: 'De prijs ligt er; de klant moet beslissen.', bal: 'klant' },
@@ -87,23 +80,6 @@ module.exports = ({ db }) => {
        nul regels is opgebouwd. Zie kern/onderneming/offertebouw.js. */
     opgebouwd: Array.isArray(x.regels) && x.regels.length ? x.regels.length : null
   });
-
-  /* De scoringskans uit de eigen geschiedenis. Alleen offertes die de zaak
-     ook echt heeft uitgebracht tellen mee: een aanvraag die de zaak zelf
-     afwees, is geen verloren verkoop maar een niet-gevoerde. */
-  function scoringskans(alle) {
-    const gewonnen = alle.filter(x => x.status === GEWONNEN);
-    const verloren = alle.filter(x => x.status === KLANT_WEG);
-    const beslist = gewonnen.length + verloren.length;
-    if (beslist < MIN_BESLIST) {
-      return { percentage: null, beslist, minimum: MIN_BESLIST,
-        reden: 'Er zijn ' + beslist + ' offertes afgerond en wij rekenen pas vanaf ' + MIN_BESLIST +
-          '. Een scoringskans op minder is eerder een indruk dan een meting.' };
-    }
-    return { percentage: Math.round((gewonnen.length / beslist) * 100),
-      beslist, gewonnen: gewonnen.length,
-      grondslag: 'Uitgebrachte offertes die de klant heeft beslist. Aanvragen die u zelf afwees tellen niet mee: dat is geen verloren verkoop.' };
-  }
 
   function pijplijn(o, nuMs) {
     const s = zaakVan(o);

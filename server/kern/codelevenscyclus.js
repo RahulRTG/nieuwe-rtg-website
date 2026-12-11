@@ -9,7 +9,7 @@
 const { vindOpHash } = require('./bearercode');
 const { keten } = require('./bearercode-keten');
 
-const maakUitgifte = require('./code-uitgifte');
+const maakUitgifte = require('./codelevenscyclus/uitgifte');
 const { DEFAULT_DAGEN, DEFAULT_MAX_GEBRUIK } = maakUitgifte;
 
 module.exports = ({ opslag, staat, nu, rid, crypto, save, bewerkCollectie }) => {

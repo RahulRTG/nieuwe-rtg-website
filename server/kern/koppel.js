@@ -39,25 +39,7 @@ module.exports = ({ db, save, crypto, schoon, dyncode, sseToSupplier }) => {
   const verlopen = v => v.status === 'open' && Date.parse(v.verlooptAt) < Date.now();
   const stand = v => (verlopen(v) ? 'verlopen' : v.status);
 
-  /* Een handtekening is een lijst paden; elk pad is een lijst punten
-     [x, y] tussen 0 en 1 (verhoudingen, dus schermgrootte doet er niet
-     toe). Begrensd, zodat niemand er een bestand in kwijt kan. */
-  function schoonHandtekening(ruw) {
-    if (!Array.isArray(ruw)) return null;
-    const paden = [];
-    for (const pad of ruw.slice(0, 12)) {
-      if (!Array.isArray(pad)) continue;
-      const punten = [];
-      for (const p of pad.slice(0, 120)) {
-        if (!Array.isArray(p) || p.length < 2) continue;
-        const x = Math.round(Math.min(1, Math.max(0, Number(p[0]))) * 1000) / 1000;
-        const y = Math.round(Math.min(1, Math.max(0, Number(p[1]))) * 1000) / 1000;
-        if (Number.isFinite(x) && Number.isFinite(y)) punten.push([x, y]);
-      }
-      if (punten.length > 1) paden.push(punten);
-    }
-    return paden.length ? paden : null;
-  }
+  const { schoonHandtekening } = require('./koppel/handtekening');
 
   const publiek = v => ({
     id: v.id, zaak: v.zaak, soort: v.soort, soortLabel: (SOORTEN[v.soort] || {}).label || v.soort,

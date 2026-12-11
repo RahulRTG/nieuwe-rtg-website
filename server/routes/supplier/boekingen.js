@@ -9,7 +9,7 @@ module.exports = (kern) => {
 
 
 app.post('/api/supplier/booking/status', supplierAuth, (req, res) => {
-  const b = (x => x && x.supplierCode === req.supplier.code ? x : undefined)(kern.boekingMetRef(req.body.ref));
+  const b = (x => x && x.supplierCode === req.supplier.code ? x : undefined)(kern.transactiesZaak.boekingMetRef(req.body.ref));
   if (!b) return res.status(404).json({ error: 'Boeking niet gevonden.' });
   if (b.status === 'wacht-op-betaling') return res.status(409).json({ error: 'Deze boeking is nog niet betaald.' });
   const status = String(req.body.status || '');

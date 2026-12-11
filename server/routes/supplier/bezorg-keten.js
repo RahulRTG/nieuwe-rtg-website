@@ -7,8 +7,8 @@
    4) de beste route over meerdere adressen, met voertuigkeuze;
    5) terugmelden op de zaak (de PDA zet de GPS dan vanzelf uit). */
 module.exports = (kern) => {
-  const { app, db, haversine, logActivity, orderMetRef, ordersVanZaak, save, schoon,
-    sseToSupplier, supplierAuth } = kern;
+  const { app, db, haversine, logActivity, save, schoon, sseToSupplier, supplierAuth } = kern;
+  const { orderMetRef, ordersVanZaak } = kern.transactiesZaak;
 
   // stadstempo per voertuig in km/u; lopen is de ondergrens
   const VOERTUIGEN = { auto: 28, motor: 32, scooter: 25, fatbike: 20, lopen: 5 };

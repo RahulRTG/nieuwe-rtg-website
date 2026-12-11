@@ -8,13 +8,8 @@
    sinds hij ECHT betaald wordt (met een pay-boeking en een herhaalgrendel) is
    het ook geen paar regels meer. Gemount vanuit routes/member.js. */
 module.exports = (kern) => {
-  const {
-    app, auth, db, save, crypto, findSupplier, schoon, leeftijdVan, geborenVan, optieAan, zorgMee,
-    boekingenVoegToe, boekingenVanKlant, betaalBoekingVoor, notifySupplier, sseToSupplier, sseToOffice,
-    PERSONAS, publicSupplier, salonZichtbaar, plaatsOrderVoor, betaalOrderVoor, rekeningVoor,
-    betaalRekeningVoor, ordersVanKlant, txLedgerActief, txLedgerVanKlant, txLedgerTel, gegevensStop,
-    ledenInhoudVan
-  } = kern;
+  const { app, auth, db, save, crypto, findSupplier, schoon, leeftijdVan, geborenVan, optieAan, zorgMee, betaalBoekingVoor, notifySupplier, sseToSupplier, sseToOffice, PERSONAS, publicSupplier, salonZichtbaar, plaatsOrderVoor, betaalOrderVoor, rekeningVoor, betaalRekeningVoor, gegevensStop, ledenInhoudVan } = kern;
+  const { boekingenVoegToe, boekingenVanKlant, ordersVanKlant, txLedgerActief, txLedgerVanKlant, txLedgerTel } = kern.transactiesLid;
   const { isFavoriet } = kern.ervaringLid;
 
   app.post('/api/booking/request', auth, (req, res) => {

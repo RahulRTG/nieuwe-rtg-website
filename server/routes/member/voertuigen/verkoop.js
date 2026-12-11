@@ -2,13 +2,8 @@
    Krijgt de gedeelde context een keer bij het opstarten vanuit
    routes/member/voertuigen.js. */
 module.exports = (vctx) => {
-  const {
-    app, auth, crypto, db, eisAccount, express, findSupplier, geborenVan, leeftijdVan, liveCodename,
-    notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, ontmoetZet, ontmoetPos,
-    ontmoetKies, ontmoetTeken, ontmoetHier, ontmoetStop, ontmoetSignaalKantoor, ontmoetMijnState, zorgVoor,
-    zorgContact, media, boekingMetRef, boekingenVanZaak, boekingenVoegToe, openLijn, gegevensStop,
-    autoverkoopLid
-  } = vctx;
+  const { app, auth, crypto, db, eisAccount, express, findSupplier, geborenVan, leeftijdVan, liveCodename, notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, ontmoetZet, ontmoetPos, ontmoetKies, ontmoetTeken, ontmoetHier, ontmoetStop, ontmoetSignaalKantoor, ontmoetMijnState, zorgVoor, zorgContact, media, openLijn, gegevensStop, autoverkoopLid } = vctx;
+  const { boekingMetRef, boekingenVanZaak, boekingenVoegToe } = vctx.transactiesLid;
 /* ================== autoverkoop: de exclusieve showroom ==================
    Leden bekijken de showroom, vragen een proefrit aan, doen een bod (optioneel
    met inruil en concierge-aflevering) en tekenen het digitale koopcontract. */

@@ -6,7 +6,9 @@ module.exports = (kern) => {
   const { app, supplierAuth, managerOnly, save, schoon, sseToSupplier, logActivity } = kern;
   const horeca = require('../../kern/horeca')(kern);
   const beeld = require('../../kern/eten/orderbeeld');
-  const partnerwerk = require('../../kern/eten/partnerwerk')(kern, horeca);
+  const partnerwerk = require('../../kern/eten/partnerwerk')({
+    ordersVanZaak: kern.transactiesZaak.ordersVanZaak, schoon
+  }, horeca);
   const korting = kern.etenKorting; // kern/eten/kortingscode.js, een instantie (opzet/kernlaag5f.js)
 
   const doos = code => horeca.H(code);

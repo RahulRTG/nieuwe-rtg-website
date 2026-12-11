@@ -3,8 +3,8 @@
    kern een keer bij het opstarten vanuit routes/supplier/orders.js. */
 const { overgang } = require('../../../kern/horeca/bezorgovergang');
 module.exports = (kern) => {
-  const { app, broadcastSync, logActivity, managerOnly, notify, save, sectiesForOrder, sseToOffice,
-          sseToSupplier, stationsForOrder, supplierAuth, orderMetRef, afhaalcode } = kern;
+  const { app, broadcastSync, logActivity, managerOnly, notify, save, sectiesForOrder, sseToOffice, sseToSupplier, stationsForOrder, supplierAuth, afhaalcode } = kern;
+  const { orderMetRef } = kern.transactiesZaak;
   /* Sluit de zaak een bestelling af, weigert of stort terug, dan gaat de
      afhaalcode EERST dicht (kern/afhaalcode.js) en pas daarna verandert de
      order. Lukt het intrekken niet, dan verandert er ook niets: een order die

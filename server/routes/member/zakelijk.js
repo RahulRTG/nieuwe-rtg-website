@@ -4,7 +4,8 @@
 const zek = require('../../kern/fiscaal/zekerheid');
 
 module.exports = (kern) => {
-  const { app, auth, db, LANDEN, ZZP, anthropic, ordersVanKlant } = kern;
+  const { app, auth, db, LANDEN, ZZP, anthropic } = kern;
+  const { ordersVanKlant } = kern.transactiesLid;
 
   app.post('/api/member/zzp', auth, (req, res) => {
     if (req.session.tier !== 'business') return res.status(403).json({ error: 'De zzp-belastingtool is onderdeel van de Business Pass.' });

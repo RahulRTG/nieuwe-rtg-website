@@ -2,7 +2,8 @@
    keukencoach die de lijn aanstuurt. Draait op de gedeelde kern; gemount
    vanuit routes/supplier/events/keuken.js. */
 module.exports = (kern) => {
-  const { anthropic, app, broadcastSync, talen, logActivity, save, sectiesForOrder, sseToSupplier, supplierAuth, ordersVanZaak } = kern;
+  const { anthropic, app, broadcastSync, talen, logActivity, save, sectiesForOrder, sseToSupplier, supplierAuth } = kern;
+  const { ordersVanZaak } = kern.transactiesZaak;
   const { coachBeurt, coachRules } = kern.eventsZaak;
   const { dagContext } = require('../../../../kern/context');
   const { isAiVrij } = require('../../../../lib/ai-vrij');

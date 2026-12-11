@@ -3,7 +3,8 @@
    personeelslid. netState komt via de context binnen nadat
    routes/supplier/pda.js de netwerklaag heeft gemount. */
 module.exports = (kctx) => {
-  const { accounts, anthropic, app, crypto, db, findSupplier, logActivity, loginFails, managerOnly, noteFailedTry, notifySupplier, rememberSession, save, schoon, sseToSupplier, supplierAuth, supplierState, tooManyTries, orderMetRef, ordersVanZaak } = kctx;
+  const { accounts, anthropic, app, crypto, db, findSupplier, logActivity, loginFails, managerOnly, noteFailedTry, notifySupplier, rememberSession, save, schoon, sseToSupplier, supplierAuth, supplierState, tooManyTries } = kctx;
+  const { orderMetRef, ordersVanZaak } = kctx.transactiesZaak;
   const { netState, netPaar, netLink, heeftKantoor } = kctx;
 
 /* Ingeklokt en geaccrediteerd: een personeelslid dat OOK op het rooster van een

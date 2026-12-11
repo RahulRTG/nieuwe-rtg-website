@@ -2,6 +2,19 @@
    kent de interne diensten; routers ontvangen de benoemde mogelijkheden. */
 'use strict';
 module.exports = function koppelRoutetoegang(kern) {
+  Object.assign(kern, require('./transactietoegang')({
+    orderMetRef: kern.orderMetRef,
+    ordersVanKlant: kern.ordersVanKlant,
+    ordersVoegToe: kern.ordersVoegToe,
+    boekingMetRef: kern.boekingMetRef,
+    boekingenVanKlant: kern.boekingenVanKlant,
+    boekingenVanZaak: kern.boekingenVanZaak,
+    boekingenVoegToe: kern.boekingenVoegToe,
+    txLedgerActief: kern.txLedgerActief,
+    txLedgerVanKlant: kern.txLedgerVanKlant,
+    txLedgerTel: kern.txLedgerTel,
+    ordersVanZaak: kern.ordersVanZaak
+  }));
   Object.assign(kern, require('./leertoegang')({
     appbieb: () => kern.appbieb,
     beroepenbieb: () => kern.beroepenbieb,

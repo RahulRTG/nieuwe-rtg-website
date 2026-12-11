@@ -49,7 +49,7 @@ module.exports = (kern, { heeftTickets }) => {
     if (betaalt) {
       if (!vastgehouden) {
         Object.assign(ticket, { status: 'wacht-op-betaling', paid: false, deurIdem: idem });
-        kern.boekingenVoegToe(ticket);
+        kern.transactiesZaak.boekingenVoegToe(ticket);
         save();
       }
       const p = await pay.kasInt({ supplierCode: s.code, code: req.body.payCode, centen: Math.round(total * 100), oms: s.name + ' - ' + act.name, idem: req.body.idem });
@@ -61,7 +61,7 @@ module.exports = (kern, { heeftTickets }) => {
       betaler = p.van;
       Object.assign(ticket, { status: 'bevestigd', paid: true, customerCodename: betaler || 'Deurverkoop' });
     } else {
-      kern.boekingenVoegToe(ticket);
+      kern.transactiesZaak.boekingenVoegToe(ticket);
     }
     const bonnen = db.data.posSales[s.code] = (db.data.posSales[s.code] || []);
     bonnen.unshift({

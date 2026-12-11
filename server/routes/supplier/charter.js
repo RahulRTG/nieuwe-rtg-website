@@ -14,7 +14,7 @@ module.exports = (kern) => {
     return true;
   }
   function charterVan(s, ref) {
-    const b = kern.boekingMetRef(String(ref || ''));
+    const b = kern.transactiesZaak.boekingMetRef(String(ref || ''));
     return b && b.kind === 'charter' && b.supplierCode === s.code ? b : undefined;
   }
   function fotosVan(ref) { return db.data.charterFotos[ref] = db.data.charterFotos[ref] || { voor: [], na: [] }; }

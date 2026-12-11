@@ -31,7 +31,7 @@ app.post('/api/ticket/koop', auth, (req, res) => {
    draagt een nieuwe 128-bit code en trekt de vorige in. Dit antwoord is de
    enige plek waar het lid hem kaal krijgt (eenmalig-geheim-routes). */
 app.post('/api/ticket/toon', auth, async (req, res) => {
-  const b = kern.boekingMetRef(String(req.body.ref || '').slice(0, 40));
+  const b = kern.transactiesLid.boekingMetRef(String(req.body.ref || '').slice(0, 40));
   let r;
   try { tickettoegang.ruimLegacy(); r = await tickettoegang.uitgeven({ boeking: b, key: req.session.key }); }
   catch (e) { return res.status(503).json({ error: 'De ticketcode kon nu niet veilig worden gemaakt. Probeer het zo opnieuw.' }); }
@@ -64,7 +64,7 @@ app.post('/api/tickets/mijn', auth, (req, res) => {
    chauffeur van de zaak neemt hem op naam aan, de klant ziet wie er komt
    (en andersom), en de zaak ziet alles in de eigen app. */
 app.post('/api/transfer/aanvraag', auth, (req, res) => {
-  const bt = kern.boekingMetRef(String(req.body.ticketRef || ''));
+  const bt = kern.transactiesLid.boekingMetRef(String(req.body.ticketRef || ''));
   const t = bt && bt.kind === 'ticket' && (bt.customerKey || bt.customerTier) === req.session.key ? bt : null;
   if (!t) return res.status(404).json({ error: 'Ticket niet gevonden.' });
   if (!t.paid) return res.status(409).json({ error: 'Betaal eerst het ticket; dan regelen we de transfer.' });

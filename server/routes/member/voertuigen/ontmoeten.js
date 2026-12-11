@@ -3,13 +3,8 @@
    routes/member/voertuigen.js. */
 const { coord } = require('../../../kern/util');
 module.exports = (vctx) => {
-  const {
-    app, auth, crypto, db, eisAccount, express, findSupplier, geborenVan, leeftijdVan, liveCodename,
-    notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, ontmoetZet, ontmoetPos,
-    ontmoetKies, ontmoetTeken, ontmoetHier, ontmoetStop, ontmoetNood, ontmoetSignaalKantoor,
-    ontmoetMijnState, zorgVoor, zorgContact, media, boekingMetRef, boekingenVanZaak, boekingenVoegToe,
-    openLijn
-  } = vctx;
+  const { app, auth, crypto, db, eisAccount, express, findSupplier, geborenVan, leeftijdVan, liveCodename, notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, ontmoetZet, ontmoetPos, ontmoetKies, ontmoetTeken, ontmoetHier, ontmoetStop, ontmoetNood, ontmoetSignaalKantoor, ontmoetMijnState, zorgVoor, zorgContact, media, openLijn } = vctx;
+  const { boekingMetRef, boekingenVanZaak, boekingenVoegToe } = vctx.transactiesLid;
 function ontmoetKey(req, res) { if (!eisAccount(req, res)) return null; return req.session.key; }
 
 app.post('/api/ontmoeten/state', auth, (req, res) => {

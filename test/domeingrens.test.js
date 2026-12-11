@@ -25,6 +25,33 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
 
+test('transactieopslag geeft zaakroutes geen ledenhistorie en leden geen zaakorderlijst', () => {
+  const ordersVanKlant = key => [{ customerKey: key }];
+  const ordersVanZaak = code => [{ supplierCode: code }];
+  const boekingenVoegToe = b => b;
+  const bron = { ordersVanKlant, ordersVanZaak, boekingenVoegToe, db: { data: {} }, save() {} };
+  const deuren = require('../server/opzet/transactietoegang')(bron);
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const kern = { ...bron, ...deuren };
+  const lid = maakDoorkijk(kern, 'member', grenzen.member);
+  const zaak = maakDoorkijk(kern, 'supplier', grenzen.supplier);
+  assert.deepEqual(lid.transactiesLid.ordersVanKlant('lid-1'), [{ customerKey: 'lid-1' }]);
+  assert.deepEqual(zaak.transactiesZaak.ordersVanZaak('zaak-1'), [{ supplierCode: 'zaak-1' }]);
+  assert.equal(zaak.transactiesZaak.ordersVanKlant, undefined);
+  assert.equal(zaak.transactiesZaak.txLedgerVanKlant, undefined);
+  assert.equal(lid.transactiesLid.ordersVanZaak, undefined);
+  assert.equal(lid.transactiesLid.boekingenVoegToe, boekingenVoegToe);
+  assert.throws(() => zaak.transactiesLid, /domeingrens/);
+  assert.throws(() => lid.transactiesZaak, /domeingrens/);
+  assert.throws(() => zaak.ordersVanKlant, /domeingrens/);
+  for (const deur of Object.values(deuren)) {
+    assert.equal(deur.db, undefined);
+    assert.equal(deur.save, undefined);
+    assert.equal(Object.isFrozen(deur), true);
+  }
+  assert.equal(Reflect.set(zaak.transactiesZaak, 'ordersVanKlant', ordersVanKlant), false);
+});
+
 test('sociale projecties en gastweb krijgen geen contactcode- of gezinsbeheer', () => {
   const bron = require('../server/kern/sociaal')({ db: { data: {} }, save() {},
     sseToCustomer() {}, rtf: {}, crypto: require('crypto'), gidsHaal() {},

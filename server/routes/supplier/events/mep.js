@@ -1,8 +1,8 @@
 /* Supplier-events (deelmodule): de dagelijkse mise-en-place-organisator (voorstel en afvinken).
    Draait op de gedeelde kern; gemount vanuit routes/supplier/events.js. */
 module.exports = (kern) => {
-  const { anthropic, app, crypto, logActivity, save, sseToSupplier, supplierAuth, weekdagFactor,
-          ordersVanZaak } = kern;
+  const { anthropic, app, crypto, logActivity, save, sseToSupplier, supplierAuth, weekdagFactor } = kern;
+  const { ordersVanZaak } = kern.transactiesZaak;
   const { dagContext } = require('../../../kern/context');
   const { isAiVrij } = require('../../../lib/ai-vrij');
 

@@ -19,9 +19,9 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5587 |
-| servermodules (`server/**/*.js`) | 4889 |
+| servermodules (`server/**/*.js`) | 4888 |
 | routebestanden (`server/routes/**`) | 685 |
-| kernmodules (`server/kern/**`) | 3057 |
+| kernmodules (`server/kern/**`) | 3055 |
 | schermen (`public/**/*.html`) | 328 |
 | gedeelde browsermodules (`public/shared/*.js`) | 476 |
 | toetsbestanden (`test/*.test.js`) | 2992 |
@@ -81,6 +81,7 @@ meldingenlezen
 rem
 pinslot
 kantoordeur
+handelstoegang
 kernlaag1
 kernlaag1b
 kernlaag2
@@ -119,8 +120,8 @@ zie §5 -- er zijn nog 258 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 778 | 80 | 15 | 390 |
-| `supplier` | 647 | 144 | 5 | 349 |
+| `member` | 778 | 80 | 15 | 379 |
+| `supplier` | 647 | 144 | 5 | 302 |
 | `office` | 100 | 22 | 3 | 95 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 74 |
@@ -144,9 +145,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1562 |
+| kern-namen die routes aanraken | 1504 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 258 |
-| daarvan door precies één domein | 1304 |
+| daarvan door precies één domein | 1246 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -174,15 +175,15 @@ overheid(5) sseToCustomer(5)
 | Namen uit kern | Bestand |
 |---|---|
 | 44 | `server/routes/auth/account.js` |
-| 41 | `server/routes/member/voertuigen.js` |
-| 40 | `server/routes/member/voertuigen/charter.js` |
 | 40 | `server/routes/staff.js` |
-| 39 | `server/routes/member/voertuigen/ontmoeten.js` |
-| 39 | `server/routes/member/voertuigen/verkoop.js` |
 | 35 | `server/routes/auth/herstel.js` |
 | 35 | `server/routes/auth.js` |
 | 35 | `server/routes/member/handel/uitjes.js` |
+| 35 | `server/routes/member/voertuigen.js` |
 | 34 | `server/routes/mobiliteit/vervoerbewijs.js` |
+| 34 | `server/routes/techniek.js` |
+| 33 | `server/routes/auth/verificatie.js` |
+| 33 | `server/routes/member/voertuigen/charter.js` |
 
 ## 6. Waar de waarheid staat
 

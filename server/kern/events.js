@@ -2,12 +2,12 @@
    de vervangende-gerechten-tabel en de keukencoach.
 
    RUN_STATIONS en ALT_IDEE zijn pure data en worden rechtstreeks geexporteerd.
-   coachCache is een gedeelde in-memory cache (per bedrijfscode). De functies
+   Het coachgeheugen is prive per eventdienst (en daarbinnen per zaak). De functies
    dragen state (crypto voor id's, sectiesForOrder voor de coach) en komen uit
    maakEvents(state), zodat server.js dun blijft en de logica los te testen is. */
 
 // draaiboek-posten horen bij de keuken, bar, bediening of de party manager (Events)
-const RUN_STATIONS = ['keuken', 'bar', 'bediening', 'party', 'alle'];
+const RUN_STATIONS = Object.freeze(['keuken', 'bar', 'bediening', 'party', 'alle']);
 
 // vervangend gerecht per allergeen (Claude verzint anders, dit is de vakkundige fallback)
 const ALT_IDEE = {
@@ -23,8 +23,9 @@ const ALT_IDEE = {
   sesam: ['topping van geroosterde quinoa', 'sesamvrij']
 };
 
-// gedeelde keukencoach-cache: code -> { hash, lines, at }
-const coachCache = new Map();
+// Afnemers mogen de alternatieven uit de bron niet aanpassen.
+for (const opties of Object.values(ALT_IDEE)) Object.freeze(opties);
+Object.freeze(ALT_IDEE);
 
 // nominale bereidingstijd per kant in minuten; prepMin op het gerecht wint.
 // De bar telt als eigen kant mee, zodat drankjes en eten samen uitgaan.
@@ -33,14 +34,14 @@ const SECTIE_MIN = { warm: 12, koud: 6, snack: 8, dessert: 5, bar: 4 };
 function maakEvents({ crypto, sectiesForOrder }) {
   /* De draaiboek- en coachlaag draaien als submodules op een gedeelde
      context, een keer opgebouwd bij het opstarten. */
-  const ctx = { crypto, sectiesForOrder, RUN_STATIONS, ALT_IDEE, coachCache, SECTIE_MIN };
+  const ctx = { crypto, sectiesForOrder, RUN_STATIONS, ALT_IDEE, SECTIE_MIN };
   const deelDraaiboek = require('./events/draaiboek')(ctx);
   Object.assign(ctx, deelDraaiboek);
   const deelCoach = require('./events/coach')(ctx);
   const { runItem, runKey, sortRunsheet, fallbackRunsheet, parseRunsheetText, cateringDishes, eventCovers } = deelDraaiboek;
   const { sectieTijd, vuurplan, coachRules } = deelCoach;
 
-  return { runItem, runKey, sortRunsheet, fallbackRunsheet, parseRunsheetText, cateringDishes, eventCovers, coachRules, vuurplan, sectieTijd };
+  return { coachBeurt: require('./events/coachgeheugen')({ crypto }), runItem, runKey, sortRunsheet, fallbackRunsheet, parseRunsheetText, cateringDishes, eventCovers, coachRules, vuurplan, sectieTijd };
 }
 
-module.exports = { RUN_STATIONS, ALT_IDEE, coachCache, SECTIE_MIN, maakEvents };
+module.exports = { RUN_STATIONS, ALT_IDEE, SECTIE_MIN, maakEvents };

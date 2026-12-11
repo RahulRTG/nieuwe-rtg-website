@@ -3,7 +3,8 @@
    keukenscherm. Draait op de gedeelde kern; gemount vanuit
    routes/supplier/events/keuken.js. */
 module.exports = (kern) => {
-  const { ALT_IDEE, anthropic, app, logActivity, save, supplierAuth } = kern;
+  const { anthropic, app, logActivity, save, supplierAuth } = kern;
+  const { ALT_IDEE } = kern.eventsZaak;
   const { dagContext } = require('../../../../kern/context');
   const { isAiVrij } = require('../../../../lib/ai-vrij');
   const hash = tekst => require('node:crypto').createHash('sha256').update(tekst).digest('hex');

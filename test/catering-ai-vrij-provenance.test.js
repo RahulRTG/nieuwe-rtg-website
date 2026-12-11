@@ -26,11 +26,12 @@ function maakRoute(anthropic) {
     }
   };
   monteerCatering({
-    ALT_IDEE, anthropic, app,
-    cateringDishes: () => [{ name: 'Proefgerecht', allergens: ['noten'] }],
+    anthropic, app,
+    eventsZaak: { ALT_IDEE, cateringDishes: () => [{ name: 'Proefgerecht', allergens: ['noten'] }],
+      eventCovers: () => 2, runItem: () => ({}), sortRunsheet: () => {} },
     crypto: { randomBytes: () => ({ toString: () => 'id' }) },
-    eventCovers: () => 2, logActivity: () => {}, managerOnly: () => true,
-    runItem: () => ({}), save: () => { bewaard++; }, sortRunsheet: () => {},
+    logActivity: () => {}, managerOnly: () => true,
+    save: () => { bewaard++; },
     sseToSupplier: () => {}, supplierAuth: () => {}
   });
   assert.equal(typeof allergieAlternatief, 'function', 'de alternatiefroute is gemount');

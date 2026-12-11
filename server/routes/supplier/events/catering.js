@@ -1,8 +1,8 @@
 /* Supplier-events (deelmodule): catering per event, allergenen met vervangend gerecht en de event-MEP.
    Draait op de gedeelde kern; gemount vanuit routes/supplier/events.js. */
 module.exports = (kern) => {
-  const { ALT_IDEE, anthropic, app, cateringDishes, crypto, eventCovers, logActivity, managerOnly,
-          runItem, save, sortRunsheet, sseToSupplier, supplierAuth } = kern;
+  const { anthropic, app, crypto, logActivity, managerOnly, save, sseToSupplier, supplierAuth } = kern;
+  const { ALT_IDEE, cateringDishes, eventCovers, runItem, sortRunsheet } = kern.eventsZaak;
   const { dagContext } = require('../../../kern/context');
   const { isAiVrij } = require('../../../lib/ai-vrij');
 

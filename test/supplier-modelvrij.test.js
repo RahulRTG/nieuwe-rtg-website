@@ -9,7 +9,7 @@ test('recepten: harde modelgrens en herkomst van het resultaat, niet van de prov
   const routes = new Map(); let calls = 0;
   require('../server/routes/supplier/events/keuken/recepten')({
     app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) },
-    supplierAuth() {}, save() {}, logActivity() {}, ALT_IDEE: {},
+    supplierAuth() {}, save() {}, logActivity() {}, eventsZaak: { ALT_IDEE: {} },
     anthropic: { messages: { create: async () => { calls++; throw Error('provider niet beschikbaar'); } } }
   });
   const menu = { id: 'soep', name: 'Soep', sectie: 'warm' };
@@ -95,9 +95,10 @@ test('keukencoach wisselt modelcache voor regels bij strikt uitschakelen', async
   const order = { ref: '1', status: 'nieuw', at: new Date().toISOString(), items: [] };
   require('../server/routes/supplier/events/keuken/coach')({
     app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) },
-    supplierAuth() {}, crypto, coachCache: new Map(),
+    supplierAuth() {},
     talen: { taalVan: () => 'nl' }, ordersVanZaak: () => [order], sectiesForOrder: () => ['warm'],
-    coachRules: () => ['Regeltaak'], anthropic: { messages: { create: async () => {
+    eventsZaak: { coachRules: () => ['Regeltaak'],
+      coachBeurt: require('../server/kern/events/coachgeheugen')({ crypto }) }, anthropic: { messages: { create: async () => {
       calls++; return { content: [{ text: '["Modeltaak"]' }] };
     } } }
   });
@@ -123,8 +124,8 @@ test('strikt draaiboek kan zonder provider worden opgeslagen en afgevinkt', asyn
   const routes = new Map(); let calls = 0, saves = 0;
   require('../server/routes/supplier/events/planning')({
     app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) }, supplierAuth() {},
-    managerOnly: () => true, fallbackRunsheet: () => [{ id: 'taak', text: 'Dek de tafel', done: false }],
-    save: () => saves++, sortRunsheet() {}, logActivity() {}, sseToSupplier() {},
+    managerOnly: () => true, eventsZaak: { fallbackRunsheet: () => [{ id: 'taak', text: 'Dek de tafel', done: false }], sortRunsheet() {} },
+    save: () => saves++, logActivity() {}, sseToSupplier() {},
     anthropic: { messages: { create: async () => { calls++; throw Error('verboden'); } } }
   });
   const event = { id: 'avond', name: 'Avond' };
@@ -139,4 +140,29 @@ test('strikt draaiboek kan zonder provider worden opgeslagen en afgevinkt', asyn
   assert.equal(event.runsheet[0].doneBy, 'Kok');
   assert.equal(calls, 0);
   assert.equal(saves, 2);
+});
+
+test('keukencoach herberekent na gewijzigde aantallen op dezelfde bon', async () => {
+  const routes = new Map();
+  const supplier = { code: 'ZAAL', menu: [{ id: 'a', name: 'Ramen', station: 'keuken', sectie: 'warm' }] };
+  const at = new Date(Date.now() - 3 * 60000).toISOString();
+  const orders = ['1', '2'].map(ref => ({ ref, pickup: ref, status: 'nieuw', at,
+    items: [{ id: 'a', name: 'Ramen', qty: 1 }], secties: {} }));
+  const sectiesForOrder = () => ['warm'];
+  const events = require('../server/kern/events').maakEvents({ crypto, sectiesForOrder });
+  require('../server/routes/supplier/events/keuken/coach')({
+    app: { post: (url, ...handlers) => routes.set(url, handlers.at(-1)) },
+    supplierAuth() {}, eventsZaak: events,
+    talen: { taalVan: () => 'nl' }, ordersVanZaak: () => orders, sectiesForOrder
+  });
+  const vraag = async () => {
+    let antwoord;
+    await routes.get('/api/supplier/kitchen/coach')({ body: {}, supplier }, { json: x => { antwoord = x; } });
+    return antwoord;
+  };
+  assert.ok((await vraag()).lines.some(x => /Maak 2× Ramen/.test(x)));
+  orders[0].items[0].qty = 3;
+  const nieuw = await vraag();
+  assert.ok(nieuw.lines.some(x => /Maak 4× Ramen/.test(x)), JSON.stringify(nieuw));
+  assert.equal((await vraag()).cached, true, 'ongewijzigde inhoud kan wel worden hergebruikt');
 });

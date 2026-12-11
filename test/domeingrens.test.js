@@ -214,3 +214,17 @@ test('een dienstinterface weigert geerfde of ontbrekende bevoegdheden', () => {
   assert.throws(() => deur(Object.create({ beslis() {} }), ['beslis']), /Dienstinterface mist beslis/);
   assert.throws(() => deur({ beslis: undefined }, ['beslis']), /Dienstinterface mist beslis/);
 });
+
+test('eventdiensten geven de zaak geen cachemap of interne planningshelpers', () => {
+  const eventsZaak = require('../server/opzet/eventsdiensten')({ crypto: require('crypto'), sectiesForOrder: () => [] });
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const kern = { eventsZaak };
+  const zaak = maakDoorkijk(kern, 'supplier', grenzen.supplier);
+  assert.equal(zaak.eventsZaak.runItem('18:30', 'keuken', 'Voorbereiden').text, 'Voorbereiden');
+  assert.equal(zaak.eventsZaak.coachCache, undefined);
+  assert.equal(zaak.eventsZaak.vuurplan, undefined);
+  assert.equal(zaak.eventsZaak.runKey, undefined);
+  assert.equal(Object.isFrozen(zaak.eventsZaak), true);
+  assert.throws(() => zaak.eventsZaak.ALT_IDEE.noten.push('eigen alternatief'), TypeError);
+  assert.throws(() => maakDoorkijk(kern, 'member', grenzen.member).eventsZaak, /domeingrens/);
+});

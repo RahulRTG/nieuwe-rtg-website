@@ -3,7 +3,7 @@
    catering-helpers. Krijgt de gedeelde context een keer bij het opstarten
    vanuit kern/events.js. */
 module.exports = (ctx) => {
-  const { crypto, sectiesForOrder, RUN_STATIONS, ALT_IDEE, coachCache, SECTIE_MIN } = ctx;
+  const { crypto, RUN_STATIONS } = ctx;
   function runItem(time, station, text, daysBefore, mep) {
     return {
       id: crypto.randomBytes(3).toString('hex'),

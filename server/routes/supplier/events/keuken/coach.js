@@ -2,8 +2,8 @@
    keukencoach die de lijn aanstuurt. Draait op de gedeelde kern; gemount
    vanuit routes/supplier/events/keuken.js. */
 module.exports = (kern) => {
-  const { anthropic, app, broadcastSync, coachCache, coachRules, crypto, talen, logActivity, save,
-          sectiesForOrder, sseToSupplier, supplierAuth, ordersVanZaak } = kern;
+  const { anthropic, app, broadcastSync, talen, logActivity, save, sectiesForOrder, sseToSupplier, supplierAuth, ordersVanZaak } = kern;
+  const { coachBeurt, coachRules } = kern.eventsZaak;
   const { dagContext } = require('../../../../kern/context');
   const { isAiVrij } = require('../../../../lib/ai-vrij');
 
@@ -27,9 +27,9 @@ app.post('/api/supplier/kitchen/coach', supplierAuth, async (req, res) => {
   const open = ordersVanZaak(s.code).filter(o => ['nieuw', 'in bereiding'].includes(o.status) && sectiesForOrder(s, o).length);
   if (!open.length) return res.json({ ok: true, lines: [], ai: false, bron: 'geen-open-bonnen' });
   const modelMag = !!anthropic && !isAiVrij();
-  const hash = crypto.createHash('sha1').update(String(modelMag) + lang + JSON.stringify(open.map(o => [o.ref, o.status, o.table, o.secties, Math.floor((Date.now() - new Date(o.at)) / 300000)]))).digest('hex');
-  const cached = coachCache.get(s.code);
-  if (cached && cached.hash === hash) return res.json({ ok: true, lines: cached.lines, ai: cached.ai ?? null, bron: cached.bron || 'onbekend', cached: true });
+  const beurt = coachBeurt(s, open, lang, modelMag);
+  const cached = beurt.cached;
+  if (cached) return res.json({ ok: true, lines: cached.lines, ai: cached.ai ?? null, bron: cached.bron || 'onbekend', cached: true });
   let lines = null;
   if (modelMag) {
     try {
@@ -48,7 +48,7 @@ app.post('/api/supplier/kitchen/coach', supplierAuth, async (req, res) => {
   const ai = !!lines;
   if (!lines) lines = coachRules(s, open, lang);
   const bron = ai ? 'model' : 'keukencoach-regels';
-  coachCache.set(s.code, { hash, lines, ai, bron, at: Date.now() });
+  beurt.bewaar({ lines, ai, bron });
   res.json({ ok: true, lines, ai, bron });
 });
 

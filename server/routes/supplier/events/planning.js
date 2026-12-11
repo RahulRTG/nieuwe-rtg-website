@@ -1,8 +1,8 @@
 /* Supplier-events (deelmodule): events aanmaken, gastenlijst/check-in en de runsheet (incl. AI-voorstel).
    Draait op de gedeelde kern; gemount vanuit routes/supplier/events.js. */
 module.exports = (kern) => {
-  const { anthropic, app, broadcastSync, crypto, fallbackRunsheet, logActivity, managerOnly,
-          parseRunsheetText, runItem, save, sortRunsheet, sseToSupplier, supplierAuth } = kern;
+  const { anthropic, app, broadcastSync, crypto, logActivity, managerOnly, save, sseToSupplier, supplierAuth } = kern;
+  const { fallbackRunsheet, parseRunsheetText, runItem, sortRunsheet } = kern.eventsZaak;
   const { dagContext } = require('../../../kern/context');
   const { isAiVrij } = require('../../../lib/ai-vrij');
 

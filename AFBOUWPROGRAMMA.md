@@ -1,5 +1,32 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+
+## Gastdiensten per afnemer — 11 december 2026
+
+Broncommit `3def30018` haalt reserveringen/ledenbeleving, modebezorging,
+directe betalingen en paspoorttoegang uit de vlakke gedeelde kern. Elke
+routeafnemer krijgt een eigen bevroren interface met uitsluitend zijn bestaande
+handelingen. Toestemmen als lid, uitvoeren als zaak en incidentbeoordeling door
+kantoor zijn afzonderlijke ingangen. De levensloop krijgt alleen datum/jaar;
+de puntenplafondkoppeling kan geen punten besteden. De paspoortniveaus worden
+als bevroren kopie gelezen, zodat een afnemer de bronklassen niet kan wijzigen.
+De bestaande autorisatie in routes en domeinfuncties blijft verplicht.
+
+De selector voor eigen, aanwezige bronvelden is gedeeld met de eerder gebouwde
+handelsinterfaces. Ontbrekende of geerfde bevoegdheden weigeren de opbouw.
+De bestaande late reserveringskoppeling blijft optioneel waar de aanroeper dat
+al toestond. Er zijn geen routes verwijderd of rechten toegevoegd.
+
+Validatie: **134/134** integratietoetsen (18 bestanden) en **24/24** gerichte
+grens-/levenslijntoetsen slagen. Daarbij horen paspoorttoestemming en intrekken,
+incidenten, koerierscodes, reserveringen, punten, directe betalingen en hun
+saveherstel. De verse grensmeting daalt van **1504 naar 1459** namen en van
+**258 naar 255** gedeelde namen; breedste bestand blijft 44 en ongebruikte
+kernimports blijven nul. Beide ratels zijn aangescherpt. De omvangmeting blijft
+326 bandmodules en een harde overschrijding; naamdubbelingen blijven 181.
+De twaalf verlopen architectuurafspraken blijven open en geen termijn is
+verlengd. Dit is geen main- of productievrijgave.
+
 ## Toegangsmigraties en pogingenteller — 11 december 2026
 
 De gereedheid van Salon-, Samen-, boarding-, WerkOS- en partnermigraties heeft

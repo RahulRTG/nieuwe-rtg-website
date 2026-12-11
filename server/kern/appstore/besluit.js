@@ -16,13 +16,10 @@
 
 const vierogen = require('./vierogen');
 
-
-module.exports = function maakBesluit({ S, save, nu, boek, eigen, norm, uitgever, publiekU, opslag, app, versie, publiekV, toegankelijk}) {
+module.exports = function maakBesluit({ S, save, nu, boek, norm, uitgever, opslag, app, versie, publiekV, toegankelijk}) {
   /* -------------------------------------------------------------- het aftekenen */
 
-  const { wachtrij, mijnUitgeverij, tovLive } = require('./beoordelingsbeeld')({
-    S, norm, uitgever, publiekU, app, versie, publiekV
-  });
+  const { wachtrij, tovLive } = require('./beoordelingsbeeld')({ S, app, versie, publiekV });
 
   /* GRENS 2, EN DIT IS DE PLEK WAAR HIJ WORDT AFGEDWONGEN. Een besluit draagt een
      mens (`door`) en een organisatie (`doorOrg`, als die er is). Is die
@@ -78,7 +75,11 @@ module.exports = function maakBesluit({ S, save, nu, boek, eigen, norm, uitgever
 
        Een INGETROKKEN versie blijft wel liggen: die heeft gedraaid, en "wat
        draaide er vorige week" hoort beantwoordbaar te blijven. */
-    if (keuze === 'geweigerd') opslag.weg(v.sleutel, v.hash);
+    // Een herinzending kan dezelfde bytes gebruiken als een ingetrokken versie.
+    // Die historische bundel blijft bewijs, ook als de nieuwe inzending afvalt.
+    const historisch = Object.values(S().versies).some(oud => oud.id !== v.id &&
+      oud.sleutel === v.sleutel && oud.hash === v.hash && ['ingetrokken', 'gepubliceerd', 'wacht-op-mens'].includes(oud.status));
+    if (keuze === 'geweigerd' && !historisch) opslag.weg(v.sleutel, v.hash);
     boek('versie-' + keuze, v.sleutel, wie, { versie: v.manifest.versie, hash: v.hash, reden: v.besluit.reden, intern: { doorKey } });
     save();
     return { status: 200, ok: true, versie: publiekV(v) };
@@ -111,5 +112,5 @@ module.exports = function maakBesluit({ S, save, nu, boek, eigen, norm, uitgever
       let: 'De app is meteen weg -- ook bij de leden die hem al hadden. Wat zij in deze app hebben opgeslagen blijft staan; komt er een nieuwe versie, dan is het er weer.' };
   }
 
-  return { wachtrij, besluit, intrekkenKaal, mijnUitgeverij, tovLive };
+  return { wachtrij, besluit, intrekkenKaal, tovLive };
 };

@@ -80,6 +80,7 @@
   }
 
   function toon(m) {
+    if (window.RTGLeerhuisBouwtraject) window.RTGLeerhuisBouwtraject(m.BOUWTRAJECT);
     zet('vandaag', (m.VANDAAG || []).map(function (x) {
       return kaart(x.titel || x.wat, x.stand, [x.waarom, x.volgende ? 'Volgende stap: ' + x.volgende : null]);
     }), 'Er staat vandaag niets voor u klaar.');

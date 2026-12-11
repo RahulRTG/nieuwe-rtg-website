@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="nl" data-rtg-thema="bordeaux">
 <head>
+<script src="/shared/appstore-samen.js"></script>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -447,6 +448,8 @@
   <a href="/apps/app.html#menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg><span>Menu</span></a>
 </div>
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/appstore-feedback.js"></script>
+<script src="/shared/appstore-gegevens.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = t => String(t==null?'':t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -868,7 +871,14 @@ async function laadAppstore(){
       '<button class="knop stil" id="asGesch" type="button" aria-expanded="false" aria-controls="asTijd">Mijn geschiedenis</button>'+
       '<a class="knop stil as-link" href="/apps/appstore-dossier.html">Wat geen app kan vragen</a>'+
     '</div><div id="asTijd" hidden class="as-mb"></div>'+
-    '<div id="asGrid"></div><div class="rij as-midden" id="asBlader"></div></div>';
+    '<form id="asUitnodiging"><details><summary>Een privé-app openen met een uitnodiging</summary><label>App-sleutel<input class="veld" name="sleutel" required></label><label>Uitnodigingscode<input class="veld" name="code" required></label><button class="knop" type="submit">Uitnodiging aanvaarden</button></details></form><div id="asGrid"></div><div class="rij as-midden" id="asBlader"></div></div>';
+  const uitnodiging = $('#asUitnodiging');
+  const hashUit = /^#app-uitnodiging=(.*)$/.exec(location.hash);
+  if (hashUit) { document.body.classList.add('mall-complete-open'); const knop = $('#mallCompleteTrigger'); if (knop) { knop.setAttribute('aria-expanded', 'true'); knop.textContent = 'Sluit de volledige Mall'; } let delen = []; try { delen = decodeURIComponent(hashUit[1]).split(':'); } catch (e) { meld('Deze uitnodigingslink is niet geldig.'); } uitnodiging.elements.sleutel.value = delen[0] || ''; uitnodiging.elements.code.value = delen[1] || ''; uitnodiging.querySelector('details').open = true; history.replaceState(null, '', location.pathname + location.search); }
+  uitnodiging.addEventListener('submit', async e => { e.preventDefault(); try {
+    await api('/api/appstore/toegang/aanvaard', { sleutel: uitnodiging.elements.sleutel.value, code: uitnodiging.elements.code.value });
+    AS.zoek = uitnodiging.elements.sleutel.value; $('#asZoek').value = AS.zoek; AS.mijn = false; AS.pagina = 1; uitnodiging.reset(); meld('Toegang aanvaard. Kies nu zelf de installatie.'); tekenStore();
+  } catch (f) { meld(f.message); } });
   let zt; $('#asZoek').addEventListener('input', () => { clearTimeout(zt); zt = setTimeout(() => { AS.zoek = $('#asZoek').value; AS.pagina = 1; AS.mijn = false; tekenStore(); }, 300); });
   $('#asMijn').addEventListener('click', () => { AS.mijn = !AS.mijn; AS.pagina = 1; tekenStore(); });
   /* De geschiedenis staat NAAST de winkel en niet erin: hij gaat over het lid en
@@ -897,7 +907,7 @@ function storeKaart(a){
         '<span class="as-zacht"><b class="as-goud">Nooit:</b> '+esc(m.nooit)+'</span></span></label>').join('')
     || '<div class="as-leeg">Deze app vraagt niets van je.</div>';
   return '<div class="boutiek as-stil" data-sleutel="'+esc(a.sleutel)+'">'+
-    '<span class="stad">van '+esc(a.uitgever ? a.uitgever.naam : 'een derde partij')+'</span>'+
+    '<span class="stad">'+(a.publicatie === 'prive' ? 'Privé · ' : '')+'van '+esc(a.uitgever ? a.uitgever.naam : 'een derde partij')+'</span>'+
     '<b class="as-naam">'+esc(a.naam)+'</b>'+
     '<span class="as-uitleg-blok">'+esc(a.uitleg)+'</span>'+
     /* HOE VER DEZE APP KOMT, in een oogopslag. Afgeleid in
@@ -974,6 +984,7 @@ function storeKaart(a){
       '<a class="knop stil as-kleinlink" href="/apps/appstore-dossier.html?app='+encodeURIComponent(a.sleutel)+'">Op eigen pagina &rarr;</a>'+
     '</div>'+
     '<div class="asPasVak as-scheiding-s" hidden></div>'+
+    (a.geinstalleerd ? '<button class="knop stil asExport" type="button">Eigen inhoud exporteren</button><button class="knop stil asSamen" type="button">Mijn gedeelde inhoud</button><button class="knop stil asFeedback" type="button">Feedback en verbeteringen</button><div class="asFeedbackVak" hidden></div>' : '')+
     '<div class="asDosVak as-scheiding-s" hidden></div>'+
     '<div class="asBon as-scheiding-m" hidden></div></div>';
 }
@@ -998,12 +1009,28 @@ function paspoortHtml(p){
     '<div class="as-voetnoot">'+esc(p.let)+'</div>';
 }
 
+function storeNazorg(a){
+  return '<div class="boutiek as-stil" data-sleutel="'+esc(a.sleutel)+'">'+
+    '<span class="stad">'+esc(a.beschikbaar ? 'Eerdere afhandeling' : 'Niet beschikbaar')+'</span>'+
+    '<b class="as-naam">'+esc(a.naam)+'</b><span class="as-uitleg-blok">'+esc(a.reden)+'</span>'+
+    '<p class="as-klein">Bewaard: '+a.waarden+' waarden en '+a.berichten+' berichten. Verwijderen van de app laat deze inhoud staan; wissen verwijdert ook je gedeelde bijdragen en een eventuele ranglijstplaats.</p>'+
+    (a.teruggaven || []).map(r => '<p class="as-klein"><b>Teruggave '+euroC(r.centen)+' · '+esc(r.status)+'</b><br>'+
+      esc(r.status === 'open' ? 'Een mens van RTG moet hierover besluiten. Er is nog geen terugbetaling bevestigd.' :
+        (r.besluit && r.besluit.reden) || 'Het besluit is vastgelegd.')+'</p>').join('')+
+    '<div class="rij as-knoprij">'+
+      (a.geinstalleerd ? '<button class="knop stil asWeg" type="button">App verwijderen</button>' : '')+
+      '<button class="knop stil asExport" type="button">Eigen inhoud exporteren</button><button class="knop stil asSamen" type="button">Mijn gedeelde inhoud</button>'+
+      '<button class="knop stil asWis" type="button">Bewaarde inhoud wissen</button>'+
+      '<button class="knop stil asFeedback" data-geschiedenis="true" type="button">Mijn meldingen en afhandeling</button>'+
+    '</div><div class="asFeedbackVak" hidden></div></div>';
+}
+
 async function tekenStore(){
   const grid = $('#asGrid'), blader = $('#asBlader');
   $('#asMijn').classList.toggle('aan', AS.mijn);
   try {
-    let items = [], d = null;
-    if (AS.mijn) { items = (await api('/api/appstore/mijn')).apps; blader.innerHTML = ''; }
+    let items = [], nazorg = [], d = null;
+    if (AS.mijn) { const mijn = await api('/api/appstore/mijn'); items = mijn.apps; nazorg = mijn.nazorg || []; blader.innerHTML = ''; }
     else { d = await api('/api/appstore/catalogus', { zoek: AS.zoek, pagina: AS.pagina }); items = d.items; }
     /* De paspoorten van deze lijst blijven bij de lijst horen. Ze worden hier
        vastgehouden en niet opnieuw opgehaald; zie de knop hieronder. */
@@ -1022,9 +1049,12 @@ async function tekenStore(){
               '<p class="as-uuitleg">'+esc(u.uitleg)+'</p>'+
               '<div class="boutieks">'+u.apps.map(k => opSleutel[k] ? storeKaart(opSleutel[k]) : '').join('')+'</div></div>').join('')
           : '<div class="boutieks">'+items.map(storeKaart).join('')+'</div>')
-      : '<div class="leeg">'+(AS.mijn
+      : nazorg.length ? '' : '<div class="leeg">'+(AS.mijn
           ? 'Je hebt nog geen apps van derden. Blader hierboven en kies zelf wat je een app geeft.'
           : 'Er staat nog geen app van een derde in de store. Elke app hier is door een mens van RTG bekeken voordat hij verschijnt; zolang er geen doorheen is, blijft dit leeg.')+'</div>';
+    if (nazorg.length) grid.innerHTML += '<div class="as-universum"><h3 class="as-udeel">Bewaren en afhandelen</h3>'+
+      '<p class="as-uuitleg">Ook als een app niet meer draait, blijven je inhoud en de afhandeling van een aankoop hier vindbaar.</p>'+
+      '<div class="boutieks">'+nazorg.map(storeNazorg).join('')+'</div></div>';
     if (d && d.paginas > 1) {
       blader.innerHTML = '<button class="knop stil" id="asVorig" data-stand="app-store"'+(d.pagina<=1?' disabled':'')+'>← Vorige</button>'+
         '<span class="bladtel">pagina '+d.pagina+' van '+d.paginas+' · '+d.totaal+' apps</span>'+
@@ -1056,6 +1086,8 @@ async function tekenStore(){
        bij het tekenen van de lijst: een pagina die voor twintig apps een
        dossier ophaalt om er nul te tonen, is traag zonder dat iemand er iets
        aan heeft. */
+    window.RTGAppstoreGegevens(grid, api, meld, esc);
+    grid.querySelectorAll('.asFeedback').forEach(b => b.addEventListener('click', () => { const kaart = b.closest('.boutiek'); window.RTGAppstoreFeedback.open(kaart.querySelector('.asFeedbackVak'), { api, esc, sleutel: kaart.dataset.sleutel, kanMelden: b.dataset.geschiedenis !== 'true', meld }); }));
     grid.querySelectorAll('.asDos').forEach(b => b.addEventListener('click', async () => {
       const kaart = b.closest('.boutiek'), vak = kaart.querySelector('.asDosVak');
       if (!vak.hidden) { vak.hidden = true; b.setAttribute('aria-expanded', 'false'); b.textContent = 'Inkoopdossier'; return; }
@@ -1082,6 +1114,12 @@ async function tekenStore(){
       try {
         const r = await api('/api/appstore/vernietig', { sleutel: b.closest('.boutiek').dataset.sleutel });
         meld(r.let || 'De cel is weg.'); tekenStore();
+      } catch(e){ meld(e.message); }
+    }));
+    grid.querySelectorAll('.asWis').forEach(b => b.addEventListener('click', async () => {
+      try {
+        const r = await api('/api/appstore/wis-opslag', { sleutel: b.closest('.boutiek').dataset.sleutel });
+        meld(r.let || 'De bewaarde inhoud is gewist.'); tekenStore();
       } catch(e){ meld(e.message); }
     }));
     grid.querySelectorAll('.asWeg').forEach(b => b.addEventListener('click', async () => {

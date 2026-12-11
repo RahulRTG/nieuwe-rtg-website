@@ -132,4 +132,5 @@ module.exports = (kern) => {
   /* mutatie: idempotent -- lezen */
   app.post('/api/appstore/persoon/omzet', auth, metPersoon(true, () => ({ status: 200, aantal: null,
     nietGebouwd: 'Als persoon publiceer je gratis, dus er is geen omzet. Wil je geld vragen voor een app, dan vraagt RTG een rechtspersoon: vraag een uitgeversplek aan vanuit een zaak.' })));
+  require('./makers').persoon(kern, metPersoon);
 };

@@ -155,7 +155,7 @@ function maakLeerhuis({ db, save, nu, bijeen, inBundel, bronToets, educationRele
 
   /* Besluit B7: een startpakket loopt langs doe() zelf, elk stuk met een eigen
      sleutel; zie startpakket.js. */
-  const startpakketLaden = (org, door) => require('./startpakket').laad({ doe, stand }, org, door);
+  const startpakketLaden = (org, door, pakket) => require('./startpakket').laad({ doe, stand }, org, door, pakket);
 
   return { doe, doeVast, startpakketLaden, stand, uitkomst, verifieer: spoorKlopt, organisaties, spoor: spoorLees, lees, ACTIES: Object.keys(ACTIES).sort() };
 }

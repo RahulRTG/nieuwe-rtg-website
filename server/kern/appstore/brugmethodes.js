@@ -18,7 +18,7 @@
    ========================================================================== */
 'use strict';
 
-function maakMethodes({ GRENS, bak, nu, save, arena }) {
+function maakMethodes({ GRENS, bak, nu, save, arena, samen }) {
   const METHODES = {
     /* profiel.basis -- de codenaam en verder niets waarmee je iemand vindt. */
     'profiel.wieBenIk': { machtiging: 'profiel.basis', mutatie: 'idempotent', doe: (ctx) => ({
@@ -80,7 +80,8 @@ function maakMethodes({ GRENS, bak, nu, save, arena }) {
     'arena.mijn': { machtiging: 'arena.meedoen', mutatie: 'idempotent', doe: (ctx) => arena.mijn(ctx) }
   };
 
-  return METHODES;
+  const samenMethodes = require('./samen-contract').methodes(samen);
+  return Object.assign(METHODES, samenMethodes);
 }
 
 module.exports = { maakMethodes };

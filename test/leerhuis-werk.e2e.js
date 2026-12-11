@@ -227,6 +227,30 @@ test('Leerhuis aan het werk: geen rol geen werk, en een startpakketconcept wordt
       assert.notEqual((await post('/api/leerhuis/lees', { org: ORG, vraag: 'kennisWerk' }, V)).status, 200,
         'wie uit dienst is, heeft geen relatie en leest hier niets meer');
       assert.equal(await e.locator('#eigenaar .kaart', { hasText: vCode }).filter({ hasText: 'Uit dienst melden' }).count(), 0);
+
+      // Het bouwtraject komt via het echte scherm als concept binnen. Geen
+      // automatische activering, trainer of certificaat door deze knop.
+      await l.reload();
+      await l.getByRole('button', { name: 'Bouwtraject als concept laden' }).click();
+      await melding(l, /Bouwtraject als concept klaargezet/);
+      assert.match(await l.textContent('#curriculum'), /Van beginner naar maker/);
+      const pakket = (await post('/api/leerhuis/lees', { org: ORG, vraag: 'startpakket', pakket: 'softwarebouwen' }, L)).body.antwoord;
+      for (const [actie, item] of pakket.stappen.filter(x => x[0] === 'kennisSchrijf')) {
+        assert.equal((await doe(L, 'kennisStand', { id: item.id, versie: 1, naar: 'REVIEW' }, item.id + '-review')).status, 200);
+        assert.equal((await doe(K, 'kennisStand', { id: item.id, versie: 1, naar: 'ACTIVE', bron: 'Gecontroleerd proefprogramma' }, item.id + '-active')).status, 200);
+      }
+      for (const [actie, item] of pakket.stappen.filter(x => x[0] === 'curriculumZet')) {
+        assert.equal((await doe(L, 'curriculumStand', { id: item.id, naar: 'REVIEW' }, item.id + '-review')).status, 200);
+        assert.equal((await doe(L, 'curriculumStand', { id: item.id, naar: 'ACTIVE' }, item.id + '-active')).status, 200);
+      }
+      assert.equal((await doe(E, 'relatieZet', { persoon: 'lid:' + kId, soort: 'PROJECT', manager: 'lid:' + eId }, 'bouw-relatie')).status, 200);
+      assert.equal((await doe(E, 'rolToewijzen', { persoon: 'lid:' + kId, rol: 'bouw-rol-instroom' }, 'bouw-rol')).status, 200);
+      assert.equal((await doe(E, 'startplanMaak', { persoon: 'lid:' + kId, rol: 'bouw-rol-instroom' }, 'bouw-plan')).status, 200);
+      const leerling = await opScherm(K, '/apps/leerhuis.html');
+      await leerling.locator('#bouwtraject:visible').waitFor();
+      assert.equal(await leerling.locator('#bouwtraject details').count(), 9);
+      assert.match(await leerling.textContent('#bouwtraject'), /Van feedback naar bevestiging/);
+      assert.match(await leerling.locator('#bouwtraject a').getAttribute('href'), /deur=persoon/);
     } finally {
       if (browser) await browser.close().catch(() => {});
       await stop(child);

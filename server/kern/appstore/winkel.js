@@ -15,11 +15,7 @@
    waarin apps elkaar verdringen, is precies zo'n mechaniek. Wat er wel staat is
    wat een app doet, van wie hij is, wat hij vraagt en wanneer hij is gekeurd.
 
-   En er staat geen prijs. Alles in de App Store is voor leden inbegrepen bij de
-   pas -- dezelfde regel als de bestaande App-Bibliotheek (kern/appbieb.js). Een
-   betaald kanaal voor derden is een besluit van de eigenaar en geen veld dat
-   hier vast alvast op nul staat; wat dat besluit inhoudt staat in APPSTORE.md
-   onder "de open beslissing".
+   Gratis en betaalde apps volgen dezelfde verlening; RTG Pay bepaalt de aanschaf.
    ========================================================================== */
 'use strict';
 
@@ -57,7 +53,7 @@ function maakWinkel(kern) {
 
   function installeer(key, sleutel, gekozen, tot) {
     const a = app(sleutel);
-    if (!a || !a.live) return { status: 404, error: 'Deze app staat niet in de App Store.' };
+    if (!a || !a.live || !kern.distributie.mag(key, sleutel)) return { status: 404, error: 'Deze app staat niet in de App Store.' };
     const v = versie(a.live);
     if (!v || v.status !== 'gepubliceerd') return { status: 404, error: 'Deze app staat niet in de App Store.' };
     const rij = rijVan(key);
@@ -93,7 +89,7 @@ function maakWinkel(kern) {
        woont in ./machtigingen.js; hem hier meeschrijven zou dezelfde tekst op
        twee plekken zetten, en de opgeslagen kopie loopt achter zodra iemand de
        uitleg verbetert (LAT-regel 4). */
-    rij[sleutel] = { machtigingen: uniek, doelen: gaf, at: nu(), versie: v.id, tot: t ? t.tot : null,
+    rij[sleutel] = { machtigingen: uniek, doelen: gaf, at: nu(), celId: require('crypto').randomBytes(12).toString('hex'), versie: v.id, tot: t ? t.tot : null,
       versmald: Object.keys(versmald).length ? versmald : null };
     save();
     /* De tijdlijn schrijft mee en beslist niets (./tijdlijn.js). Wat het lid
@@ -119,6 +115,7 @@ function maakWinkel(kern) {
   /* De machtigingen bijstellen zonder de app te verwijderen. Dit is de reden dat
      verlenen en installeren apart staan. */
   function verleen(key, sleutel, gekozen) {
+    if (!kern.distributie.mag(key, sleutel)) return { status: 404, error: 'Deze app is niet beschikbaar.' };
     const huidig = verleendeVan(key, sleutel);
     if (!huidig) return { status: 404, error: 'Deze app staat niet op je startscherm.' };
     const a = app(sleutel); const v = a && a.live ? versie(a.live) : null;
@@ -141,6 +138,7 @@ function maakWinkel(kern) {
       const d = (v && v.manifest.doelen ? v.manifest.doelen[id] : null) || oudeDoelen[id];
       if (d) gaf[id] = d;
     }
+    if (huidig.machtigingen.includes('samen.deelnemen') !== uniek.includes('samen.deelnemen')) huidig.samenRevisie = (huidig.samenRevisie || 0) + 1;
     huidig.machtigingen = uniek; huidig.doelen = gaf; huidig.at = nu();
     huidig.versmald = Object.keys(versmald).length ? versmald : null;
     save();
@@ -161,8 +159,9 @@ function maakWinkel(kern) {
      opnieuw wordt gemaakt: twee etalages lezen dezelfde toestand en dat is de
      tweede plek met dezelfde waarheid die LAT-regel 4 verbiedt. */
   const { open, magCel } = require('./uitgifte').maakUitgifte(kern, E);
+  const nazorg = require('./nazorg').maakNazorg(kern);
 
-  return { catalogus, installeer, verleen, verwijder, wisOpslag, vernietig, mijn, open, magCel, verleendeVan, celPad, MAX_PER_LID, verlopen };
+  return { catalogus, installeer, verleen, verwijder, wisOpslag, vernietig, mijn, nazorg, open, magCel, verleendeVan, celPad, MAX_PER_LID, verlopen };
 }
 
 module.exports = { maakWinkel, MAX_PER_LID };

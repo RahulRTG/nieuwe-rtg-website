@@ -7,7 +7,7 @@ const { toonbaar } = require('./machtigingen');
 function publiekV(v) {
   return { id: v.id, sleutel: v.sleutel, org: v.org, naam: v.manifest.naam, versie: v.manifest.versie,
     uitleg: v.manifest.uitleg, categorie: v.manifest.categorie, taal: v.manifest.taal,
-    prijsCenten: Number(v.manifest.prijsCenten || 0),
+    prijsCenten: Number(v.manifest.prijsCenten || 0), publicatie: v.manifest.publicatie || 'openbaar',
     vraagt: toonbaar(v.manifest.machtigingen, v.manifest.doelen), hash: v.hash, maten: v.maten,
     bevindingen: v.bevindingen, status: v.status, at: v.at, besluit: v.besluit ? Object.assign({}, v.besluit, { doorKey: undefined }) : null,
     /* WIE HET INZOND, voor de mens die aftekent -- met de NAAM en zonder het

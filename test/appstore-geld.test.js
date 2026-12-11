@@ -229,6 +229,10 @@ test('8. intrekken laat een RECHT achter, geen automatische terugboeking', async
   assert.equal((await api('/api/supplier/pay/overzicht', {}, sup)).body.saldo, partnerVoor,
     'en er is nog niets teruggeboekt: grens 5 blijft hard, het geld regelt een mens');
   assert.equal((await api('/api/appstore/mijn', {}, lid)).body.apps.length, 0, 'de app is weg, ook bij wie betaalde');
+  const nazorg = (await api('/api/appstore/mijn', {}, lid)).body.nazorg;
+  assert.equal(nazorg[0].teruggaven[0].status, 'open');
+  assert.equal(nazorg[0].teruggaven[0].centen, PRIJS);
+  assert.ok(!JSON.stringify(nazorg).includes(lidCode), 'de eigen afhandeling bevat geen betaaladres');
 
   const lijst = await api('/api/appstore/kantoor/teruggaven', {}, office);
   assert.equal(lijst.body.open.length, 1);
@@ -244,6 +248,7 @@ test('8. intrekken laat een RECHT achter, geen automatische terugboeking', async
   const saldoVoor = (await api('/api/pay/overzicht', {}, lid)).body.saldo;
   const g = await api('/api/appstore/kantoor/teruggave', { id: recht.id, besluit: 'terugbetaald', door: 'Iemand Anders' }, opNaam);
   assert.equal(g.status, 200, JSON.stringify(g.body));
+  assert.equal((await api('/api/appstore/mijn', {}, lid)).body.nazorg[0].teruggaven[0].status, 'terugbetaald');
   assert.notEqual(g.body.recht.besluit.door, 'Iemand Anders', 'een naam in het lijf telt niet');
   assert.ok(g.body.recht.besluit.door, 'de sessie levert de actor');
   /* N1: de SESSIESLEUTEL is geen label. Hij staat intern bij het besluit en in

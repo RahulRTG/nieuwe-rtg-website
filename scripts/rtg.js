@@ -175,6 +175,7 @@ const SJABLOON = {
     versie: '0.1.0',
     uitleg: 'Beschrijf hier in gewone taal wat deze app doet. Dit is wat een lid leest voordat hij iets verleent.',
     categorie: 'leven',
+    publicatie: 'prive',
     start: 'index.html',
     taal: 'nl',
     machtigingen: [{ id: 'profiel.basis', doel: 'aanspreken' }]
@@ -233,7 +234,7 @@ pre { white-space: pre-wrap; opacity: 0.8; }
 };
 
 function opdrachtNew(argv) {
-  const map = path.resolve(argv[0] || 'mijn-app');
+  const map = path.resolve(argv.find(a => !a.startsWith('--')) || 'mijn-app');
   const sleutel = path.basename(map).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, '').slice(0, 39) || 'mijn-app';
   if (!/^[a-z][a-z0-9-]{2,39}$/.test(sleutel)) {
     console.error(rood('"' + sleutel + '" kan geen appsleutel zijn: kleine letters, cijfers en streepjes, 3 tot 40 tekens, beginnend met een letter.'));
@@ -244,11 +245,13 @@ function opdrachtNew(argv) {
     return 2;
   }
   fs.mkdirSync(map, { recursive: true });
-  for (const [naam, maakInhoud] of Object.entries(SJABLOON)) {
+  const voorbeeld = argv.includes('--samen') ? require('../server/kern/appstore/samen-voorbeeld').voorbeeld(sleutel) : null;
+  const sjabloon = voorbeeld ? Object.fromEntries([['manifest.json', () => JSON.stringify(voorbeeld.manifest, null, 2)], ...voorbeeld.bestanden.map(f => [f.pad, () => f.inhoud])]) : SJABLOON;
+  for (const [naam, maakInhoud] of Object.entries(sjabloon)) {
     fs.writeFileSync(path.join(map, naam), maakInhoud(sleutel));
   }
   console.log('\n  ' + vet(sleutel) + ' staat klaar in ' + grijs(map) + '\n');
-  console.log('    ' + Object.keys(SJABLOON).join('  '));
+  console.log('    ' + Object.keys(sjabloon).join('  '));
   /* Een relatief pad is alleen prettiger als het ook korter is. Ligt de map
      buiten de huidige map, dan levert path.relative iets als
      ../../../tmp/... op -- dan is het volledige pad leesbaarder. */
@@ -268,7 +271,7 @@ function hulp() {
   console.log(`
   ${vet('rtg')} ${grijs('-- bouwen voor de RTG App Store')}
 
-    ${vet('rtg new')} [map]        een nieuwe app, klaar om te draaien
+    ${vet('rtg new')} [map] [--samen]  een eigen app of samenwerkingsvoorbeeld
     ${vet('rtg check')} [map]      de echte poort over je bundel, op je eigen machine
     ${vet('rtg dev')} [map]        draai je app in een echte cel, met een synthetisch lid
     ${vet('rtg a11y')} [map]       de toegankelijkheidskeuring van dit huis, op jouw app

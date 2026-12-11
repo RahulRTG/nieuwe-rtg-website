@@ -23,7 +23,8 @@ module.exports = (kern) => {
 
   /* mutatie: idempotent -- lezen */
   app.post('/api/appstore/mijn', auth, (req, res) => res.json({
-    apps: appstoreWinkel.mijn(req.session.key), berichten: appstoreBrug.bakjes(req.session.key) }));
+    apps: appstoreWinkel.mijn(req.session.key), nazorg: appstoreWinkel.nazorg(req.session.key),
+    berichten: appstoreBrug.bakjes(req.session.key) }));
 
   /* Installeren EN verlenen in een handeling, maar niet als een knop: het lid
      stuurt mee welke van de gevraagde machtigingen hij geeft. Stuurt hij er geen
@@ -75,7 +76,7 @@ module.exports = (kern) => {
   app.post('/api/appstore/brug', auth, (req, res) => {
     if (geenGast(req, res)) return;
     const sleutel = String(req.body.sleutel || '');
-    const open = appstoreWinkel.open(req.session.key, sleutel);
+    const open = appstoreWinkel.open(req.session.key, sleutel, false);
     if (open.error) return res.status(open.status || 400).json({ error: open.error });
     const r = appstoreBrug.roep({
       key: req.session.key, sleutel, methode: req.body.methode, args: req.body.args,
@@ -98,7 +99,7 @@ module.exports = (kern) => {
      de gegevens blijven, en -- het belangrijkste -- wat wij NIET kunnen
      aantonen. Een document dat alleen een inkoper mag lezen, is een
      verkooppraatje; dit hoort iedereen te kunnen openen die de app overweegt. */
-  app.post('/api/appstore/dossier', auth, (req, res) => antwoord(res, appstore.dossier(String(req.body.sleutel || ''))));   /* mutatie: idempotent -- lezen */
+  app.post('/api/appstore/dossier', auth, (req, res) => antwoord(res, (appstore.distributie.mag(req.session.key, String(req.body.sleutel || '')) ? appstore.dossier(String(req.body.sleutel || '')) : { status: 404, error: 'Deze app is niet beschikbaar.' })));   /* mutatie: idempotent -- lezen */
   // en wat voor het HELE kanaal geldt, los opvraagbaar: dat scheelt het per app lezen
   app.post('/api/appstore/kanaal', auth, (req, res) => res.json(appstore.kanaal()));   /* mutatie: idempotent -- lezen */
 
@@ -119,4 +120,16 @@ module.exports = (kern) => {
   /* mutatie: idempotent -- twee keer gelezen melden laat dezelfde stand */
   app.post('/api/appstore/berichten/gelezen', auth, (req, res) => res.json(
     appstoreBrug.bakjeGelezen(req.session.key, String(req.body.sleutel || ''))));
+  /* mutatie: idempotent -- alleen de eigen gegevens exporteren, ook na stoppen */
+  app.post('/api/appstore/eigen-inhoud', auth, (req, res) => antwoord(res, appstore.gegevens.exporteer(req.session.key, req.body.sleutel)));
+  /* mutatie: idempotent -- dezelfde uitnodiging blijft aan dezelfde actor gebonden */
+  app.post('/api/appstore/toegang/aanvaard', auth, (req, res) => antwoord(res, appstore.distributie.aanvaard(req.session.key, req.body.sleutel, req.body.code)));
+  /* mutatie: idempotent -- alleen eigen meldingen */
+  app.post('/api/appstore/feedback', auth, (req, res) => antwoord(res, appstore.feedback.leesLid(req.session.key, req.body.sleutel)));
+  /* mutatie: sleutelVereist -- verzoeksleutel bindt actor en inhoud */
+  app.post('/api/appstore/feedback/meld', auth, (req, res) => antwoord(res, appstore.feedback.meld(req.session.key, req.body)));
+  /* mutatie: nietHerhaalbaar -- bevestigen of heropenen op de gelezen revisie */
+  app.post('/api/appstore/feedback/terug', auth, (req, res) => antwoord(res, appstore.feedback.terug(req.session.key, req.body)));
+  /* mutatie: idempotent -- dezelfde melding krijgt dezelfde servicezaak */
+  app.post('/api/appstore/feedback/hulp', auth, (req, res) => antwoord(res, appstore.feedback.hulp(req.session.key, req.body.sleutel, req.body.id)));
 };

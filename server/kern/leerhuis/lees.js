@@ -17,7 +17,11 @@ const autoriteit = require('./werk-autoriteit');
 module.exports = (stand, klok) => {
   const t = () => klok();
   return {
-    mijn: (org, p) => zicht.mijn(stand(org), p, t()),
+    mijn: (org, p) => {
+      const m = zicht.mijn(stand(org), p, t());
+      if ((m.PAD || []).some(x => /^bouw-/.test(x.curriculum))) m.BOUWTRAJECT = require('./bouwtraject').beschrijving(m.PAD.map(x => x.curriculum));
+      return m;
+    },
     vakstaat: (org, p) => zicht.vakstaat(stand(org), p, t()),
     trainerCockpit: (org, p) => zicht.trainerCockpit(stand(org), p),
     managerCockpit: (org, p) => zicht.managerCockpit(stand(org), p, t()),
@@ -41,6 +45,6 @@ module.exports = (stand, klok) => {
     grond: (org, vraag) => uitleg.grond(stand(org), vraag),
     certStand: (org, c) => { const st = stand(org); return st.certificaten[c] ? certStand(st, st.certificaten[c], t()) : null; },
     /* Wat een startpakket zou klaarzetten, voordat iemand het laadt (besluit B7). */
-    startpakket: (org) => { const s = stand(org).org.soort; return { soort: s, stappen: stappen(s) }; }
+    startpakket: (org, pakket = 'basis') => { const s = stand(org).org.soort; return { soort: s, pakket, stappen: stappen(s, pakket) }; }
   };
 };

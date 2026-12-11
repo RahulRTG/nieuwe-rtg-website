@@ -65,8 +65,13 @@ module.exports = function dev(argv, hulp) {
   /* De opslag van de echte brug, in het geheugen. Leeg bij elke start, en dat is
      met opzet: een ontwikkelaar hoort te zien wat er gebeurt bij een lid dat
      zijn app voor het eerst opent. */
-  const staat = { opslag: {}, bakjes: {} };
-  const brug = maakBrug({
+  const staat = { opslag: {}, bakjes: {}, verleend: { [LID.key]: { [manifest.sleutel]: { celId: 'dev-installatie', samenRevisie: 0 } } } };
+  const app = { sleutel: manifest.sleutel, org: 'O-DEV', live: 'dev-versie' };
+  const kernSamen = { S: () => staat, app: s => s === manifest.sleutel ? app : null, versie: () => ({ id: 'dev-versie', manifest }),
+    nu: () => new Date().toISOString(), save() {}, boek() {}, norm: s => s,
+    distributie: { stand: () => manifest.publicatie, bewijs: () => 'dev-lid' } };
+  const samen = require('../server/kern/appstore/samen').maakSamen(kernSamen, () => ({ ok: true, machtigingen: verleend }));
+  const brug = maakBrug({ samen,
     S: () => staat, save() {}, boek() {},
     nu: () => new Date().toISOString(), eigen: (o, k) => o[k]
   });
@@ -111,6 +116,15 @@ module.exports = function dev(argv, hulp) {
       return;
     }
 
+    if (req.method === 'POST' && ['/api/samen/publiceer', '/api/samen/annuleer'].includes(pad)) {
+      let body = ''; req.on('data', c => { body += c; if (body.length > 65536) req.destroy(); });
+      req.on('end', () => {
+        let d; try { d = JSON.parse(body); } catch (e) { return json(400, { error: 'Geen geldige JSON.' }); }
+        const r = (pad.endsWith('/annuleer') ? samen.annuleer : samen.publiceer)(LID.key, manifest.sleutel, d.id); json(r.status, r);
+      }); return;
+    }
+    if (req.method === 'GET' && pad === '/shared/appstore-delen.js') return stuur(200, 'text/javascript', fs.readFileSync(path.join(WORTEL, 'public/shared/appstore-delen.js')));
+
     // ---- de machtigingenschakelaar ----
     if (req.method === 'POST' && pad === '/api/verleen') {
       let body = '';
@@ -120,6 +134,7 @@ module.exports = function dev(argv, hulp) {
         try { d = JSON.parse(body || '{}'); } catch (e) { return json(400, { error: 'geen geldige JSON' }); }
         const id = String(d.id || '');
         if (!manifest.machtigingen.includes(id)) return json(400, { error: 'je app vraagt deze machtiging niet' });
+        if (id === 'samen.deelnemen' && verleend.includes(id) !== !!d.aan) staat.verleend[LID.key][manifest.sleutel].samenRevisie++;
         verleend = d.aan ? [...new Set(verleend.concat([id]))] : verleend.filter(x => x !== id);
         console.log('  \x1b[33mverlening\x1b[0m  ' + id + ' staat nu ' + (d.aan ? 'AAN' : 'UIT'));
         json(200, { verleend });
@@ -214,6 +229,7 @@ module.exports = function dev(argv, hulp) {
   <div><h2>Wat er bewust niet is</h2><ul>${nietRijen}</ul></div>
   <div><h2>Over de brug</h2><div id="log"></div></div>
 </aside>
+<script src="/shared/appstore-delen.js"></script>
 <script>
 const cel = document.getElementById('cel'), log = document.getElementById('log');
 function regel(k, t){ const d=document.createElement('div'); d.className=k; d.textContent=t; log.prepend(d); }
@@ -223,10 +239,21 @@ window.addEventListener('message', async (e) => {
   const stuur = (o) => cel.contentWindow.postMessage(Object.assign({rtgcel:1,nr:d.nr},o),'*');
   regel('', '→ ' + d.methode + ' ' + JSON.stringify(d.args||{}));
   try {
+    if (!await window.RTGAppstoreVooraf(d.methode, d.args, async (methode, args) => {
+      const r = await fetch('/api/brug', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({methode,args})});
+      const d = await r.json(); if (!r.ok) throw new Error(d.error); return d.uit;
+    })) throw new Error('Niet uitgevoerd: je hebt niet bevestigd.');
+    const args = ['samen.meld','samen.wis','samen.blokkeer'].includes(d.methode) ? { ...d.args, rtgBevestigd: true } : d.args;
     const r = await fetch('/api/brug',{method:'POST',headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({methode:d.methode,args:d.args})}).then(x=>x.json());
+      body: JSON.stringify({methode:d.methode,args})}).then(x=>x.json());
     if (r.error) { regel('nee','← ' + r.code + '  ' + r.error + (r.hoe ? '\\n   ' + r.hoe : '')); stuur({fout:r}); }
-    else { regel('ok','← ' + JSON.stringify(r.uit)); stuur({uit:r.uit}); }
+    else { const uit = d.methode === 'samen.voorstel' ? await window.RTGAppstoreDelen(r.uit, async id => {
+      const a = await fetch('/api/samen/publiceer', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+      const b = await a.json(); if (!a.ok) throw new Error(b.error); return b;
+    }, async id => {
+      const a = await fetch('/api/samen/annuleer', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+      if (!a.ok) throw new Error('Het voorstel kon niet worden opgeruimd.');
+    }) : r.uit; regel('ok','← ' + JSON.stringify(uit)); stuur({uit}); }
   } catch (err) { regel('nee','← ' + err.message); stuur({fout:{error:err.message}}); }
 });
 document.querySelectorAll('input[data-id]').forEach(v => v.addEventListener('change', async () => {

@@ -152,7 +152,9 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-objectronde'),
   require('./mutatiecontracten-effect'),
   require('./mutatiecontracten-premium-opdrachten').CONTRACTEN,
-  require('./mutatiecontracten-deepgreen-r3').CONTRACTEN);
+  require('./mutatiecontracten-deepgreen-r3').CONTRACTEN,
+  require('./mutatiecontracten-appstore-lus').CONTRACTEN,
+  require('./mutatiecontracten-appstore-samen').CONTRACTEN);
 
 
 require('./mutatiecontracten-effectguard');

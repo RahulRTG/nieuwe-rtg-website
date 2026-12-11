@@ -77,7 +77,9 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
     if (!b.ok) return { status: 400, error: 'De bundel klopt nog niet.', fouten: b.fouten };
 
     const hash = versiehash(b.bestanden);
-    const eerder = Object.values(S().versies).find(v => v.sleutel === m.manifest.sleutel && v.hash === hash && v.status !== 'geweigerd');
+    const eerder = Object.values(S().versies).find(v => v.sleutel === m.manifest.sleutel && v.hash === hash &&
+      JSON.stringify(v.manifest) === JSON.stringify(m.manifest) &&
+      !['geweigerd', 'ingetrokken'].includes(v.status));
     if (eerder) return { status: 409, error: 'Deze bundel is byte voor byte gelijk aan versie ' + eerder.manifest.versie + ' (' + eerder.status + '). Wijzig iets, of gebruik die versie.', versie: publiekV(eerder) };
 
     const k = keur({ bestanden: b.bestanden, manifest: m.manifest, antivirus });
@@ -107,7 +109,8 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
       maten: k.maten, bevindingen: k.bevindingen, status: 'wacht-op-mens', at: nu(), besluit: null,
       inzender: inz };
     S().versies[v.id] = v;
-    if (!bestaandeApp) S().apps[m.manifest.sleutel] = { sleutel: m.manifest.sleutel, org: o, naam: m.manifest.naam, categorie: m.manifest.categorie, at: nu(), live: null, ingetrokken: null };
+    if (!bestaandeApp) S().apps[m.manifest.sleutel] = { sleutel: m.manifest.sleutel, org: o, naam: m.manifest.naam, categorie: m.manifest.categorie, at: nu(), live: null, ingetrokken: null,
+      makerKey: inz && (inz.ids && inz.ids[0] || inz.id) };
     boek('inzending-door-naar-mens', m.manifest.sleutel, o, { versie: m.manifest.versie, hash });
     save();
     return { status: 200, ok: true, versie: publiekV(v),

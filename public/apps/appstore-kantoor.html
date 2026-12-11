@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="nl">
 <head>
+<script src="/shared/appstore-samen.js"></script>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -230,7 +231,19 @@ async function laad(){
   }
   try { a = await api('/api/appstore/kantoor/afdracht'); } catch (e) {}
   try { t = await api('/api/appstore/kantoor/teruggaven'); } catch (e) {}
-  $('#main').innerHTML = tekenNaam() + tekenWachtrij(d) + tekenTeruggaven(t) + tekenRonde() + tekenAfdracht(a) + tekenUitgevers(d);
+  $('#main').innerHTML = tekenNaam() + tekenWachtrij(d) + tekenTeruggaven(t) + tekenRonde() + tekenAfdracht(a) + tekenUitgevers(d) + '<section class="kaart"><h2>Meldingen en bezwaar over appinhoud</h2><button class="knop stil" id="samenLaad" type="button">Gedeelde inhoud beoordelen</button><div id="samenKantoor"></div></section>';
+  const samenLaad = async () => {
+    const vak = $('#samenKantoor');
+    try { const r = await api('/api/appstore/kantoor/samen'); vak.replaceChildren();
+      if (!r.apps.length) vak.textContent = 'Er staan geen meldingen of bezwaren open.';
+      for (const a of r.apps) { const deel = document.createElement('div'); vak.append(deel);
+        const kop = document.createElement('h3'); kop.textContent = a.naam; deel.append(kop);
+        const lijst = document.createElement('div'); deel.append(lijst);
+        await window.RTGAppstoreSamen.beheer(lijst, { api, esc, meld, sleutel: a.sleutel, prefix: '/api/appstore/kantoor', data: a, herlaad: samenLaad });
+      }
+    } catch (e) { vak.textContent = e.message; }
+  };
+  $('#samenLaad').addEventListener('click', samenLaad);
 
   const wie = () => { const n = $('#wie').value.trim(); if (n) zetNaam(n); return n; };
   const doe = async (pad, body, klaar) => {

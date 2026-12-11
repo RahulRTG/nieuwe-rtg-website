@@ -13,18 +13,11 @@
    dossier. Een leverancierspak dat overal "ja" zegt, is niets waard; een dat
    zegt waar het ophoudt, is te vertrouwen op de rest.
 
-   DE STERKSTE CLAIM IN DIT DOSSIER IS EEN NEGATIEVE.
-
-   Een app van derden in de RTG-cel heeft GEEN netwerk (`connect-src 'none'`).
-   Daaruit volgt iets wat geen enkele gewone App Store kan zeggen: de leverancier
-   heeft geen kopie van de gegevens van dit lid, want er is geen weg waarlangs
-   die kopie zijn kant op had kunnen gaan. Geen verwerkersovereenkomst die dat
-   belooft, geen audit die het steekproefsgewijs vaststelt -- de architectuur
-   maakt het onmogelijk, en de CSP-kop van de celroute is het bewijs.
-
-   Datzelfde maakt de uitgang (punt 69 uit DEVELOPERCLOUD.md) eenvoudig: er is
-   niets bij de leverancier om te laten verwijderen. Wat een app bewaarde, stond
-   hier, en wordt hier gewist.
+   Een app van derden heeft GEEN eigen netwerk (`connect-src 'none'`). De
+   persoonlijke opslag blijft geïsoleerd. Bewust gedeelde tekst heeft wel
+   ontvangers en een moderator: zij kunnen een kopie maken. De CSP bewijst dus
+   geen algemene kopieerbeveiliging. De uitgang wist de inhoud bij RTG, maar
+   haalt eerder gedownloade exports of kopieën bij mensen niet terug.
    ========================================================================== */
 'use strict';
 

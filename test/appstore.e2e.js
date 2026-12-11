@@ -309,7 +309,9 @@ test('de winkel en het uitgeversbureau openen zonder fouten', { skip: vereist('b
     await page.waitForFunction(() => !/wordt opgemaakt/.test(document.querySelector('.asDosVak').textContent),
       null, { timeout: 15000 });
     const dos = await page.textContent('#asGrid .asDosVak');
-    assert.match(dos, /geen kopie/, 'de sterkste claim staat er, en die is negatief');
+    assert.match(dos, /Persoonlijke opslag blijft per app en lid gescheiden/, 'eigen opslag blijft geïsoleerd');
+    assert.match(dos, /moderators kunnen die inhoud zelf kopiëren/, 'bewust gedeelde tekst draagt de echte grens');
+    assert.doesNotMatch(dos, /De leverancier heeft geen kopie/, 'geen algemene kopieerbelofte');
     assert.match(dos, /bron: /, 'elke bewering draagt zijn bron zichtbaar, niet in een tooltip');
     assert.match(dos, /Wat dit dossier NIET zegt/, 'en wat wij niet kunnen aantonen staat er als eigen blok');
     assert.match(dos, /beschikbaarheid van de leverancier/, 'met de reden erbij en niet als kleine letters');
@@ -346,7 +348,8 @@ test('de winkel en het uitgeversbureau openen zonder fouten', { skip: vereist('b
       const v = document.querySelector('.uDos'); return v && !v.hidden && !/Bezig/.test(v.textContent);
     }, null, { timeout: 15000 });
     const uDos = await p2.textContent('.uDos');
-    assert.match(uDos, /geen kopie/, 'de claim waar hij op wordt afgerekend staat er');
+    assert.match(uDos, /Bewust gedeelde inhoud is ook leesbaar voor gebruikers en de moderator/, 'dezelfde grens staat ook bij de uitgever');
+    assert.doesNotMatch(uDos, /De leverancier heeft geen kopie/, 'de uitgever krijgt geen onjuiste kopieerbelofte');
     assert.match(uDos, /van je concurrent/, 'met de mededeling dat het NIET-blok bij elke app hetzelfde is');
     /* En dat blok staat er ook echt. Alleen op die mededeling toetsen liet het
        blok zelf ongemerkt van de pagina vallen: dan staat er "bij elke app
@@ -387,6 +390,27 @@ test('de winkel en het uitgeversbureau openen zonder fouten', { skip: vereist('b
     assert.match(kanaal, /profiel\.basis/, 'en daarna pas wat er wel te vragen valt');
     assert.ok(!/Winkel Uitgeverij/.test(kanaal), 'en het gaat over het platform, niet over een leverancier');
     assert.deepEqual(f3, [], 'de dossierpagina boot in beide standen zonder onopgevangen fouten');
+
+    // De lus na publicatie: de maker trekt in, het lid vindt zijn inhoud nog
+    // terug en kan die in de echte winkel wissen. De app zelf blijft dicht.
+    assert.match(await p2.textContent('.app-vervolg'), /gebruikstellingen/);
+    assert.equal((await api(base, '/api/appstore/brug', { sleutel: 'winkel-proef',
+      methode: 'opslag.zet', args: { sleutel: 'eigen', waarde: 'bewaren' } }, lid)).status, 200);
+    await p2.click('.aTrek');
+    await p2.waitForFunction(() => /opnieuw ter beoordeling/.test(document.querySelector('.app-vervolg')?.textContent || ''));
+    await klikRaakbaar(page, '#asMijn');
+    await page.waitForSelector('#asGrid .asWis');
+    assert.match(await page.textContent('#asGrid'), /Bewaren en afhandelen/);
+    assert.match(await page.textContent('#asGrid'), /1 waarden/);
+    assert.equal(await page.locator('#asGrid a:has-text("Openen")').count(), 0);
+    await klikRaakbaar(page, '#asGrid .asWeg');
+    await page.waitForFunction(() => !document.querySelector('#asGrid .asWeg'));
+    assert.equal(await page.locator('#asGrid .asWis').count(), 1, 'inhoud blijft vindbaar na verwijderen');
+    await klikRaakbaar(page, '#asGrid .asWis');
+    await page.waitForFunction(() => !document.querySelector('#asGrid .asWis'));
+    assert.deepEqual((await api(base, '/api/appstore/mijn', {}, lid)).body.nazorg, []);
+    assert.deepEqual(fouten, [], 'de nazorg werkt zonder browserfouten');
+    assert.deepEqual(f2, [], 'de vervolgstap werkt zonder browserfouten');
   } finally {
     if (browser) await browser.close().catch(() => {});
     await stopHard(srv && srv.child);

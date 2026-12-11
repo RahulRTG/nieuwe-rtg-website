@@ -80,6 +80,7 @@ module.exports = (kern) => {
     if (open.error) return res.status(open.status || 400).json({ error: open.error });
     const r = await appstoreBrug.roep({
       key: req.session.key, sleutel, methode: req.body.methode, args: req.body.args,
+      nogActief: () => !res.destroyed && !res.writableEnded,
       codenaam: codenaamVan(req.session.key), taal: req.body.taal || 'nl', pas: req.session.tier,
       /* Wat het lid VERLEENDE bepaalt of het mag; wat het manifest VRAAGT gaat
          alleen mee zodat een weigering kan uitleggen welke van de twee ontbrak.
@@ -90,6 +91,7 @@ module.exports = (kern) => {
          dit bepaalt niets -- het maakt alleen dat de weigering de juiste uitweg
          noemt in plaats van een knop die niets oplost. */
       versmald: open.versmald || null });
+    if (res.destroyed || res.writableEnded) return;
     antwoord(res, r);
   });
 

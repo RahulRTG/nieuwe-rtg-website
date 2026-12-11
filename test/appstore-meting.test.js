@@ -170,3 +170,15 @@ test('10 - de route geeft alleen de eigen apps door', () => {
   assert.match(bron, /appstore\.uitgeverApps\(o\.org\)/,
     'en de apps horen uit de organisatie van de INLOG te komen, niet uit het verzoek');
 });
+
+test('een afgebroken live lezing schrijft geen teller buiten haar verzoek', async () => {
+  const staat = { opslag: {}, bakjes: {} }; let schrijvingen = 0, actief = true, geef;
+  const wacht = new Promise(resolve => { geef = resolve; });
+  const brug = maakBrug({ S: () => staat, save: () => { schrijvingen++; }, boek() {},
+    nu: () => new Date().toISOString(), eigen: (o, k) => o[k], samen: { wacht: () => wacht } }, { perVerzoek: true });
+  const antwoord = brug.roep(ctx({ methode: 'samen.wacht', verleend: ['samen.deelnemen'], vraagt: ['samen.deelnemen'], nogActief: () => actief }));
+  actief = false; geef({ status: 200, gewijzigd: false, bijdragen: [] });
+  assert.equal((await antwoord).status, 200);
+  assert.equal(schrijvingen, 0);
+  assert.equal(Object.hasOwn(staat, 'meting'), false);
+});

@@ -102,8 +102,9 @@ function maakBrug(kern, { perVerzoek = false } = {}) {
 
   function roep(opdracht) {
     const { key, sleutel, methode, args, codenaam, taal, pas, verleend, vraagt, versmald } = opdracht;
+    const afronden = r => opdracht.nogActief && !opdracht.nogActief() ? r : uitkomst(sleutel, r);
     const r = roepKaal({ key, sleutel, methode, args, codenaam, taal, pas, verleend, vraagt, versmald });
-    return r && typeof r.then === 'function' ? r.then(v => uitkomst(sleutel, v)) : uitkomst(sleutel, r);
+    return r && typeof r.then === 'function' ? r.then(afronden) : afronden(r);
   }
 
   function roepKaal({ key, sleutel, methode, args, codenaam, taal, pas, verleend, vraagt, versmald }) {

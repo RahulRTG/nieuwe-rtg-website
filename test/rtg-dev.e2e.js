@@ -131,6 +131,44 @@ test('rtg new --samen draait dezelfde bevestigingslus en de echte machtigingsgre
     pagina.once('dialog', d => { assert.match(d.message(), /Mijn lokale gedeelde idee/); return d.accept(); });
     await cel.getByRole('button', { name: 'Definitief wissen' }).click();
     await cel.locator('#bijdragen').filter({ hasText: 'geen zichtbare bijdragen' }).waitFor();
+    const foto = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAADHRFWHRHUFMANTIuMSw0LjMwjiV2AAAAFUlEQVR4nGOokNP4D8IMJxZE/QdhAEXMCP2u5XZBAAAAAElFTkSuQmCC', 'base64');
+    // A wordt tijdens het lezen geannuleerd. Een late echte FileReader van A
+    // mag de inmiddels geopende vraag B niet vrijgeven voor een derde vraag.
+    await pagina.evaluate(() => {
+      window.echteFotoLezer = FileReader;
+      window.FileReader = class extends FileReader {
+        readAsDataURL(f) { window.laatFotoALezen = () => {
+          this.addEventListener('loadend', () => { window.fotoALaatGelezen = true; }); super.readAsDataURL(f);
+        }; }
+      };
+      window.fotoVraagA = RTGAppstoreMedia.kies().catch(e => e.message);
+    });
+    await pagina.locator('dialog input[type=file]').setInputFiles({ name: 'traag.png', mimeType: 'image/png', buffer: foto });
+    await pagina.locator('dialog textarea').fill('Vertraagde foto A');
+    await pagina.getByRole('button', { name: 'Bewaren in deze app' }).click();
+    await pagina.getByRole('button', { name: 'Annuleren', exact: true }).click();
+    assert.match(await pagina.evaluate(() => window.fotoVraagA), /geen foto gekozen/);
+    await pagina.evaluate(() => {
+      window.FileReader = window.echteFotoLezer;
+      window.fotoVraagB = RTGAppstoreMedia.kies().catch(e => e.message); window.laatFotoALezen();
+    });
+    await pagina.waitForFunction(() => window.fotoALaatGelezen === true);
+    const derde = await pagina.evaluate(async () => {
+      let uit = 'derde vraag bleef open';
+      RTGAppstoreMedia.kies().then(() => { uit = 'derde vraag uitgevoerd'; }, e => { uit = e.message; });
+      await new Promise(resolve => setTimeout(resolve, 0)); return uit;
+    });
+    assert.match(derde, /Rond eerst de open RTG-vraag af/);
+    assert.equal(await pagina.locator('dialog[open]').count(), 1);
+    await pagina.getByRole('button', { name: 'Annuleren', exact: true }).click();
+    assert.match(await pagina.evaluate(() => window.fotoVraagB), /geen foto gekozen/);
+    await cel.getByRole('button', { name: 'Foto kiezen via RTG' }).click();
+    await pagina.locator('dialog input[type=file]').setInputFiles({ name: 'lokaal.png', mimeType: 'image/png', buffer: foto });
+    await pagina.locator('dialog textarea').fill('Mijn lokale foto'); await pagina.getByRole('button', { name: 'Bewaren in deze app' }).click();
+    await cel.locator('#fotostand').filter({ hasText: 'klaar' }).waitFor();
+    await cel.locator('#tekst').fill('Mijn lokale fotobijdrage'); await cel.locator('#deel button').click();
+    await pagina.locator('dialog img').waitFor(); await pagina.getByRole('button', { name: 'Deze tekst en foto delen' }).click();
+    await cel.locator('#bijdragen').filter({ hasText: 'Mijn lokale fotobijdrage' }).waitFor();
     await pagina.locator('input[data-id="samen.deelnemen"]').uncheck();
     await cel.locator('#ververs').click();
     await cel.locator('#status').filter({ hasText: 'niet verleend' }).waitFor();

@@ -3,7 +3,7 @@
 /* De eigen uitgang blijft open na verlies van installatie, uitnodiging of
    machtiging. Zij leest en wist uitsluitend de ingelogde auteursinhoud; de
    actuele publicatiepoort beslist alleen over delen en andermans inhoud. */
-exports.maakEigenInhoud = ({ app, staat, toon, nee, save, boek }) => {
+exports.maakEigenInhoud = ({ app, staat, toon, nee, save, boek, mediaVan = () => [] }) => {
   const eigen = (s, key, id) => s.bijdragen.find(b => b.key === key && b.id === id);
   function annuleer(key, sleutel, id) {
     const a = app(sleutel); if (!key || !a) return nee();
@@ -13,10 +13,10 @@ exports.maakEigenInhoud = ({ app, staat, toon, nee, save, boek }) => {
     return { status: 200, ok: true };
   }
   function mijn(key, sleutel) {
-    const a = app(sleutel); if (!key || !a) return { status: 200, bijdragen: [], voorstellen: [], meldingen: [], blokkades: [] };
+    const a = app(sleutel); if (!key || !a) return { status: 200, bijdragen: [], voorstellen: [], meldingen: [], blokkades: [], media: [] };
     const s = staat(a);
-    return { status: 200, bijdragen: s.bijdragen.filter(b => b.key === key).map(b => toon(b, key)),
-      voorstellen: s.voorstellen.filter(p => p.key === key).map(({ id, tekst, tot }) => ({ id, tekst, tot })),
+    return { status: 200, media: mediaVan(key, sleutel), bijdragen: s.bijdragen.filter(b => b.key === key).map(b => toon(b, key)),
+      voorstellen: s.voorstellen.filter(p => p.key === key).map(({ id, tekst, tot, mediaIds }) => ({ id, tekst, tot, mediaIds: mediaIds || [] })),
       meldingen: s.meldingen.filter(m => m.key === key).map(({ id, bijdrage, reden, stand, antwoord }) => ({ id, bijdrage, reden, stand, antwoord })),
       blokkades: s.blokkades.filter(x => x.key === key).map(x => x.auteur) };
   }

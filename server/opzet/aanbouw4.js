@@ -76,7 +76,7 @@ module.exports = function bouwKernAanVier(kern, grens) {
      De drie lagen komen als een geheel binnen: motor, winkel en brug. Zie
      APPSTORE.md voor de zes begrippen en de zes grenzen. */
   Object.assign(kern, require('../kern/appstore').maakAppstore({
-    db, save, serviceZaken: kern.serviceZaken, dir: DATA_DIR, antivirus: kern.antivirus, pay: kern.pay, findSupplier: kern.findSupplier,
+    db, save, bewerkCollectie: require('../db').bewerkCollectie, store: require('../db').STORE, serviceZaken: kern.serviceZaken, dir: DATA_DIR, media: kern.media, antivirus: kern.antivirus, pay: kern.pay, findSupplier: kern.findSupplier,
     /* De bus komt van de kern en wordt hier alleen doorgegeven: elke
        journaalregel gaat daarmee ook als gebeurtenis naar de andere processen
        in de vloot -- van een envelop voorzien door de bus zelf (server/bus.js,

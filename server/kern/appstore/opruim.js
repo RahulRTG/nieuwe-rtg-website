@@ -39,6 +39,11 @@ module.exports = function maakOpruim({ kern, S, eigen, rijVan, noteer, save }) {
   }
 
   function wisOpslag(key, sleutel) {
+    const rondAf = () => wisTekst(key, sleutel);
+    if (kern.appMedia?.mijn(key, sleutel).media.length) return kern.appMedia.wisLid(key, sleutel).then(mis => mis || rondAf());
+    return rondAf();
+  }
+  function wisTekst(key, sleutel) {
     /* EN ZIJN PLAATS OP HET BORD. Zonder deze regel blijft er een score met een
        codenaam staan van iemand die alles heeft laten wissen -- en dat is
        precies het soort restant waar een wisknop voor bestaat. */
@@ -54,7 +59,7 @@ module.exports = function maakOpruim({ kern, S, eigen, rijVan, noteer, save }) {
        "ik heb dat laten wissen" achteraf niet te staven. */
     noteer(key, 'gewist', sleutel, { sleutels: bak ? Object.keys(bak).length : 0, berichten: hadBerichten });
     return { status: 200, ok: true,
-      let: 'Je appinhoud en gedeelde bijdragen zijn gewist. Minimale besluit- en herhaalgegevens blijven bewaard. Eerder gedeelde inhoud kan door ontvangers zijn gekopieerd.' };
+      let: 'Je tekstinhoud is gewist. Foto’s zijn onleesbaar gemaakt; de gecontroleerde bestandsverwijdering loopt op de achtergrond. Volg de stand bij Mijn gedeelde inhoud. Minimale besluit- en herhaalgegevens blijven bewaard. Eerder gedeelde inhoud kan door ontvangers zijn gekopieerd.' };
   }
 
 
@@ -71,12 +76,15 @@ module.exports = function maakOpruim({ kern, S, eigen, rijVan, noteer, save }) {
     const mijnBak = bak && Object.prototype.hasOwnProperty.call(bak, String(key)) ? bak[String(key)] : null;
     const bytes = mijnBak ? Object.entries(mijnBak).reduce((n, [k, v]) => n + k.length + String(v).length, 0) : 0;
     const sleutels = mijnBak ? Object.keys(mijnBak).length : 0;
-    wisOpslag(key, sleutel);
+    const rondAf = mis => {
+    if (mis?.error) return mis;
     verwijder(key, sleutel);
     return { status: 200, ok: true, sleutels, bytes,
       let: 'De cel is weg. ' + (sleutels
         ? sleutels + ' bewaarde waarden (' + bytes + ' tekens) zijn gewist, en je plaats op het bord van deze app ook.'
         : 'Er stond niets bewaard.') + ' Ook je gedeelde bijdragen zijn gewist. Ontvangers kunnen eerder gedeelde inhoud zelf hebben bewaard.' };
+    };
+    const r = wisOpslag(key, sleutel); return r && typeof r.then === 'function' ? r.then(rondAf) : rondAf(r);
   }
 
 

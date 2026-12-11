@@ -15,14 +15,14 @@
   :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --line:var(--rtg-line);
     --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
     --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  *:not(dialog,dialog *,.ds-knop){margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
   body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;
     display:flex;flex-direction:column;}
   h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
   header{flex:0 0 auto;background:var(--bg);border-bottom:1px solid var(--line);
     padding:calc(env(safe-area-inset-top) + .8rem) 1.1rem .7rem;display:flex;align-items:center;gap:.6rem;}
-  header > .knop{flex:0 0 auto;}
+  header > .ds-knop{flex:0 0 auto;}
   header .wie{min-width:0;flex:1 1 auto;}
   /* Leestoon, geen accent: het eigen --gold (#A98F1C) las 2,8:1 op parelmoer
      zodra een lid champagne koos (a11y-themaronde). --rtg-leesgoud is per thema
@@ -48,10 +48,6 @@
     header .wie{flex:1 0 100%;order:2;}
     header h1{font-size:1.02rem;}
   }
-  .knop{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;
-    padding:.42rem .75rem;font:inherit;font-size:.78rem;cursor:pointer;text-decoration:none;white-space:nowrap;min-height:2.5rem;
-    display:inline-flex;align-items:center;justify-content:center;}
-  .knop.aan{background:var(--txt);color:#000;border-color:var(--txt);font-weight:600;}
   /* DE SYSTEEMBALK. Dit is geen versiering: de cel is het meest
      onderscheidende deel van dit kanaal, en hij was nergens te zien. Wat hier
      staat komt van de server (/api/appstore/open) en wordt hier niet verzonnen.
@@ -66,8 +62,6 @@
   .systeem .feit b{color:var(--muted);font-weight:600;letter-spacing:.18em;}
   .systeem .rek{flex:1 1 auto;}
   .systeem .klasse{color:var(--gold);}
-  .knop.mini{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .6rem;
-    min-height:1.9rem;color:var(--muted);}
   /* DE OPENING. Zevenhonderd milliseconden waarin er iets WAARS staat: de cel
      wordt genoemd voordat de app hem vult. Wie hem niet wil, ziet hem ook niet
      -- prefers-reduced-motion haalt de beweging eruit en laat de tekst staan. */
@@ -135,6 +129,10 @@
   .leegregel{color:var(--soft);font-size:.85rem;line-height:1.6;}
 </style>
 <link href="/ds/tokens.css" rel="stylesheet">
+<link href="/ds/componenten/dialoog.css" rel="stylesheet">
+<link href="/ds/componenten/veld.css" rel="stylesheet">
+<link href="/ds/componenten/knop.css" rel="stylesheet">
+
 <link href="/ds/componenten/samen.css" rel="stylesheet">
 <link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
@@ -144,7 +142,7 @@
 <body data-rtg-world="work" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
 
 <header>
-  <a class="knop" href="/apps/mall.html#appstore" id="terug">← Store</a>
+  <a class="ds-knop ds-knop--klein ds-knop--stil" href="/apps/mall.html#appstore" id="terug">← Store</a>
   <div class="wie">
     <div class="ey">App Store · van derden</div>
     <h1 id="naam">Bezig met openen…</h1>
@@ -162,7 +160,7 @@
        naam, de bank en Rahul, en op telefoonformaat schoven die vijf over
        elkaar heen. Hier hoort hij ook inhoudelijk: deze balk gaat over wat de
        cel is en wat erin mag. -->
-  <button class="knop mini" id="watMag" type="button" aria-expanded="false"><span class="lang">Wat mag deze app?</span><span class="kort">Wat mag hij?</span></button>
+  <button class="ds-knop ds-knop--klein ds-knop--stil" id="watMag" type="button" aria-expanded="false"><span class="lang">Wat mag deze app?</span><span class="kort">Wat mag hij?</span></button>
 </div>
 
 <main class="cel" id="cel">
@@ -197,8 +195,8 @@
       <div id="overVelden"></div>
       <p class="let" id="overLet"></p>
       <div class="knoprij">
-        <button class="knop aan" id="overJa" type="button">Geef door</button>
-        <button class="knop" id="overNee" type="button">Niet doorgeven</button>
+        <button class="ds-knop ds-knop--primair" id="overJa" type="button">Geef door</button>
+        <button class="ds-knop ds-knop--klein ds-knop--stil" id="overNee" type="button">Niet doorgeven</button>
       </div>
     </div>
   </div>
@@ -208,9 +206,9 @@
       <p class="sub" id="paneelSub"></p>
       <div id="lijst"></div>
       <div class="knoprij">
-        <button class="knop aan" id="bewaar" type="button">Bewaren</button>
-        <button class="knop" id="sluit" type="button">Sluiten</button>
-        <button class="knop" id="weg" type="button">App verwijderen</button>
+        <button class="ds-knop ds-knop--primair" id="bewaar" type="button">Bewaren</button>
+        <button class="ds-knop ds-knop--klein ds-knop--stil" id="sluit" type="button">Sluiten</button>
+        <button class="ds-knop ds-knop--klein ds-knop--stil" id="weg" type="button">App verwijderen</button>
       </div>
     </div>
   </div>
@@ -218,6 +216,7 @@
 
 <div class="melding" id="melding" role="status"></div>
 
+<script src="/shared/appstore-media.js"></script>
 <script src="/shared/appstore-delen.js"></script>
 <script>
 /* ============================================================================
@@ -388,9 +387,9 @@ window.addEventListener('message', async (e) => {
   const stuur = (uit) => { try { frame.contentWindow.postMessage(Object.assign({ rtgcel: 1, nr: d.nr }, uit), '*'); } catch (x) {} };
   try {
     if (!await window.RTGAppstoreVooraf(d.methode, d.args, async (methode, args) => (await api('/api/appstore/brug', { sleutel: SLEUTEL, methode, args })).uit)) throw new Error('Niet uitgevoerd: je hebt niet bevestigd.');
-    const args = ['samen.meld', 'samen.wis', 'samen.blokkeer'].includes(d.methode) ? { ...d.args, rtgBevestigd: true } : d.args;
+    const args = d.methode === 'media.kies' ? await window.RTGAppstoreMedia.kies() : ['media.wis','samen.meld', 'samen.wis', 'samen.blokkeer'].includes(d.methode) ? { ...d.args, rtgBevestigd: true } : d.args;
     const r = await api('/api/appstore/brug', { sleutel: SLEUTEL, methode: d.methode, args, taal: document.documentElement.lang || 'nl' });
-    const uit = d.methode === 'samen.voorstel' ? await window.RTGAppstoreDelen(r.uit, id => api('/api/appstore/samen/publiceer', { sleutel: SLEUTEL, id }), id => api('/api/appstore/samen/annuleer', { sleutel: SLEUTEL, id })) : r.uit;
+    const uit = d.methode === 'samen.voorstel' ? await window.RTGAppstoreDelen(r.uit, id => api('/api/appstore/samen/publiceer', { sleutel: SLEUTEL, id }), id => api('/api/appstore/samen/annuleer', { sleutel: SLEUTEL, id }), async id => (await api('/api/appstore/brug', { sleutel: SLEUTEL, methode: 'media.lees', args: { id } })).uit) : r.uit;
     stuur({ uit });
   } catch (err) {
     /* De weigering gaat als OBJECT de cel in, niet als zin. Alleen de velden uit

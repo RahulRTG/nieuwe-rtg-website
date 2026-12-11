@@ -78,7 +78,7 @@ function maakBrug(kern) {
      de POORT is: de rem, de machtigingscontrole, het weigeren en het tellen. Wie
      wil weten wat een app mag, leest een tabel; wie wil weten of hij erdoor
      komt, leest dit. */
-  const METHODES = require('./brugmethodes').maakMethodes({ GRENS, bak, nu, save, arena, samen: kern.samen });
+  const METHODES = require('./brugmethodes').maakMethodes({ GRENS, bak, nu, save, arena, samen: kern.samen, appMedia: kern.appMedia });
 
   /* DE MUTATIEPOORT, en hij staat hier omdat dit de RAND van het platform is:
      alles in METHODES is publiek aanroepbaar door code van een derde. Een
@@ -102,7 +102,8 @@ function maakBrug(kern) {
 
   function roep(opdracht) {
     const { key, sleutel, methode, args, codenaam, taal, pas, verleend, vraagt, versmald } = opdracht;
-    return uitkomst(sleutel, roepKaal({ key, sleutel, methode, args, codenaam, taal, pas, verleend, vraagt, versmald }));
+    const r = roepKaal({ key, sleutel, methode, args, codenaam, taal, pas, verleend, vraagt, versmald });
+    return r && typeof r.then === 'function' ? r.then(v => uitkomst(sleutel, v)) : uitkomst(sleutel, r);
   }
 
   function roepKaal({ key, sleutel, methode, args, codenaam, taal, pas, verleend, vraagt, versmald }) {
@@ -118,6 +119,9 @@ function maakBrug(kern) {
     if (rem('roep:' + sleutel + ':' + key, GRENS.roepenPerMinuut, 60000)) {
       return fout.maak('RTG_TE_VEEL_AANROEPEN', 'Meer dan ' + GRENS.roepenPerMinuut + ' aanroepen per minuut houdt de brug tegen.', { methode: naam, perMinuut: GRENS.roepenPerMinuut });
     }
+    const mislukt = () => fout.maak('RTG_BRUG_FOUT', 'De brug kon deze aanroep niet uitvoeren.',
+      { methode: naam, herhaalbaar: require('../mutatie').magHerhalen(m.mutatie, false) });
+    const klaar = uit => uit && uit.fout ? fout.maak('RTG_ARGUMENT_ONGELDIG', uit.fout, { methode: naam }) : { status: 200, ok: true, uit };
     let uit;
     try { uit = m.doe({ key, sleutel, codenaam, taal, pas }, args || {}); }
     catch (e) {
@@ -127,8 +131,7 @@ function maakBrug(kern) {
       return fout.maak('RTG_BRUG_FOUT', 'De brug kon deze aanroep niet uitvoeren.',
         { methode: naam, herhaalbaar: require('../mutatie').magHerhalen(m.mutatie, false) });
     }
-    if (uit && uit.fout) return fout.maak('RTG_ARGUMENT_ONGELDIG', uit.fout, { methode: naam });
-    return { status: 200, ok: true, uit };
+    return uit && typeof uit.then === 'function' ? uit.then(klaar, mislukt) : klaar(uit);
   }
 
   /* De LEES-kant van de bakjes staat in ./bakjes.js. Dat is de naad die hier al

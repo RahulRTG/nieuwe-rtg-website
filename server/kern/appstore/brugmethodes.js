@@ -1,12 +1,12 @@
 /* ============================================================================
-   HET CONTRACT MET EEN DERDE -- de zes methodes die een app kan aanroepen.
+   HET CONTRACT MET EEN DERDE -- de methodes die een app kan aanroepen.
 
    Afgesplitst van ./brug.js langs een echte naad. Deze tabel is het CONTRACT:
    wat een app kan vragen en wat hij dan terugkrijgt. ./brug.js is de POORT: de
    rem, de machtigingscontrole, het weigeren en het tellen. Wie wil weten wat een
    app MAG, leest een tabel; wie wil weten of hij erdoor KOMT, leest de poort.
 
-   ER ZIJN ER ZES, EN DAT IS EEN GESLOTEN LIJST. Elke regel draagt drie dingen:
+   DIT IS EEN GESLOTEN LIJST. Elke regel draagt drie dingen:
    welke MACHTIGING een lid ervoor moet hebben verleend, welke MUTATIEKLASSE
    hij heeft (mag deze aanroep herhaald worden?), en wat hij DOET. Geen van de
    drie is optioneel -- een methode zonder mutatieklasse laat de server niet
@@ -18,7 +18,7 @@
    ========================================================================== */
 'use strict';
 
-function maakMethodes({ GRENS, bak, nu, save, arena, samen }) {
+function maakMethodes({ GRENS, bak, nu, save, arena, samen, appMedia }) {
   const METHODES = {
     /* profiel.basis -- de codenaam en verder niets waarmee je iemand vindt. */
     'profiel.wieBenIk': { machtiging: 'profiel.basis', mutatie: 'idempotent', doe: (ctx) => ({
@@ -81,7 +81,7 @@ function maakMethodes({ GRENS, bak, nu, save, arena, samen }) {
   };
 
   const samenMethodes = require('./samen-contract').methodes(samen);
-  return Object.assign(METHODES, samenMethodes);
+  return Object.assign(METHODES, samenMethodes, require('./media-contract').mediaMethodes(appMedia));
 }
 
 module.exports = { maakMethodes };

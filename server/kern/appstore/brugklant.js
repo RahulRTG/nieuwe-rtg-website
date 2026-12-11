@@ -112,7 +112,7 @@ window.addEventListener('message',terug,false);
 function roep(methode,args){ return new Promise(function(ja,nee){
   var n=++nr; open[n]={ja:ja,nee:nee};
   setTimeout(function(){ if(open[n]){ delete open[n];
-    nee(maakFout({code:'RTG_GEEN_ANTWOORD',error:'De brug antwoordde niet op tijd.',herhaalbaar:HERHAAL[String(methode)]===true,methode:String(methode)})); } },15000);
+    nee(maakFout({code:'RTG_GEEN_ANTWOORD',error:'De brug antwoordde niet op tijd.',herhaalbaar:HERHAAL[String(methode)]===true,methode:String(methode)})); } },['media.kies','samen.voorstel'].includes(String(methode))?300000:15000);
   window.parent.postMessage({rtgcel:1,nr:n,methode:String(methode),args:args||{}},'*'); }); }
 /* DE CONTEXT VAN DEZE OPENING. Hij komt van de celpagina en alleen als het lid
    hem daar heeft doorgegeven; hij komt EEN keer en er is niets op te vragen.

@@ -24,10 +24,10 @@ module.exports = (kern) => {
     return { ok: true, org: t.org, naam: t.naam };
   }
 
-  const metOrg = (fn) => (req, res) => {
+  const metOrg = (fn) => async (req, res) => {
     const o = orgVan(req);
     if (!o.ok) return res.status(o.status).json({ error: o.error });
-    const r = fn(req, o);
+    const r = await fn(req, o);
     if (r && r.error) return res.status(r.status || 400).json(r);
     res.json(r);
   };

@@ -17,7 +17,7 @@ function maakNazorg({ S, app, versie, uitgever, eigen, geld, distributie }) {
     const berichten = eigen(s.bakjes, key) || {};
     for (const sleutel of Object.keys(berichten)) sleutels.add(sleutel);
     for (const a of Object.values(s.apps || {})) {
-      if ((a.feedback || []).some(f => f.key === key) || ['bijdragen', 'meldingen', 'voorstellen', 'blokkades'].some(veld => (a.samen?.[veld] || []).some(b => b.key === key))) sleutels.add(a.sleutel);
+      if ((a.feedback || []).some(f => f.key === key) || ['bijdragen', 'meldingen', 'voorstellen', 'blokkades', 'media'].some(veld => (a.samen?.[veld] || []).some(b => b.key === key))) sleutels.add(a.sleutel);
     }
     const uit = [];
     for (const sleutel of sleutels) {
@@ -26,7 +26,7 @@ function maakNazorg({ S, app, versie, uitgever, eigen, geld, distributie }) {
       const beschikbaar = !!v && v.status === 'gepubliceerd' && distributie.mag(key, sleutel);
       const teruggaven = rechten.filter(r => r.sleutel === sleutel);
       const gedeeld = (a?.samen?.bijdragen || []).filter(b => b.key === key && b.stand !== 'gewist').length + (a?.samen?.meldingen || []).filter(m => m.key === key).length;
-      const resterend = ['voorstellen', 'blokkades'].some(veld => (a?.samen?.[veld] || []).some(b => b.key === key));
+      const resterend = ['voorstellen', 'blokkades', 'media'].some(veld => (a?.samen?.[veld] || []).some(b => b.key === key));
       const meldingen = a ? (a.feedback || []).filter(f => f.key === key).length : 0;
       if (beschikbaar && eigen(rij, sleutel) && !teruggaven.length) continue;
       const pot = eigen(s.opslag, sleutel);

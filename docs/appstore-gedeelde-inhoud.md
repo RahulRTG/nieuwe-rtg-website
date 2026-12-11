@@ -82,8 +82,9 @@ daarna bewust met dezelfde verzoeksleutel hervatten.
 
 De lijst is een actuele pagina, geen append-only stroom. Na een wijziging moet
 de app haar zichtbare lijst vervangen, zodat gewiste of verborgen tekst
-verdwijnt. Dit is verversen met een leespositie, geen realtime pushvoorziening.
-Het werkende voorbeeld gebruikt een expliciete verversknop en oudere pagina's.
+verdwijnt. `samen.wacht` voegt begrensd live volgen toe. Het voorbeeld heeft daarnaast een
+verversknop en oudere pagina’s. Zie `docs/appstore-media-en-live.md` voor foto’s,
+het volledige wisproces en de afgedwongen livegrenzen.
 
 ## Opslag, grenzen en herstel
 
@@ -107,9 +108,12 @@ kopie kan hebben.
 
 ## Lokale verificatie op 11 december 2026
 
-316 kern-, route-, contract- en SDK-tests slagen in de selectie
+338 kern-, route-, contract- en SDK-tests slagen in de selectie
 `test/appstore*.test.js`, `test/leerhuis*.test.js`, `test/mutatiecontract.test.js`,
 `test/rtg.test.js`, `test/naslag.test.js` en `test/brugklant.test.js`.
+De SQL-proeven draaiden daarbij met een apart beschikbare PostgreSQL-database;
+zonder die aansluiting wordt de PG-proef zichtbaar overgeslagen. De aanvullende
+privacyregressie is na de hoofdselectie afzonderlijk groen gemeten.
 De tien gedeelde-inhoudproeven omvatten gewijzigde toestemming, vervallen
 voorstellen, versie- en installatiebinding, appisolatie, private inhoud,
 moderatie, onafhankelijk bezwaar, quota, herstart, export en wissen.
@@ -131,9 +135,12 @@ die brede productie- en releasekwalificatie niet.
 
 ## Wat nog niet is opgeleverd
 
-- Beeld- en videobijdragen, verwerking van media en hun eigen verwijderketen.
-- Willekeurige servercode, geplande achtergrondtaken en externe koppelingen.
-- Realtime kanalen, gedeelde documentbewerking en onbeperkte opslag.
+- Videobijdragen. PNG/JPEG-foto’s, controle, eigen export en gecontroleerd wissen
+  zijn inmiddels gebouwd; zie `docs/appstore-media-en-live.md`.
+- Willekeurige servercode, geplande taken van derden en externe koppelingen.
+  Het duurzame achtergrondwerk voor mediaherstel en wissen is wel gebouwd.
+- Onbeperkte realtime kanalen, gedeelde documentbewerking en onbeperkte opslag.
+  Begrensd live volgen via long polling is wel gebouwd.
 - Productiecapaciteit, onafhankelijke operationele beoordeling, deployment en
   de eerste echte externe maker. De bestaande releasepoorten blijven gelden.
 

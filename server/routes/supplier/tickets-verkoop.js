@@ -2,7 +2,8 @@
    Afgesplitst uit ./tickets.js op de 10 kB-grens, toen de deurverkoop eerst de
    plek ging vasthouden en dan pas betalen. */
 module.exports = (kern, { heeftTickets }) => {
-  const { app, crypto, db, logActivity, pay, ticketsVoorSlot, save, sseToSupplier, supplierAuth, tickettoegang } = kern;
+  const { app, crypto, db, logActivity, pay, ticketsVoorSlot, save, sseToSupplier, supplierAuth } = kern;
+  const { tickettoegang } = kern.codebewijsZaak;
 
   /* Deurverkoop en VIP-entree: de kassa aan de deur. Het personeelslid verkoopt
      op de PDA (of het kassascherm) een kaartje voor een tijdslot van vandaag,

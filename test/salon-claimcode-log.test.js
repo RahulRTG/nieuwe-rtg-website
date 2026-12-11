@@ -14,6 +14,9 @@ test('verzilvering schrijft de kale Salon-claimcode nooit in het activiteitenlog
     logActivity(...delen) { logs.push(JSON.stringify(delen)); },
     supplierAuth() {}
   };
+  Object.assign(kern, require('../server/opzet/codebewijstoegang')({
+    salonClaimcode: () => kern.salonClaimcode
+  }));
   require('../server/routes/supplier/salon/claims')(kern);
   const res = { statusCode: 200, body: null,
     status(n) { this.statusCode = n; return this; }, json(b) { this.body = b; return this; } };

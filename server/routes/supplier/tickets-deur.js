@@ -6,7 +6,8 @@
    van een DEURticket -- een kaartje dat aan de deur is verkocht en dus geen lid
    heeft dat hem zelf kan tonen. Een ledenticket vernieuwt alleen het lid. */
 module.exports = (kern, { heeftTickets }) => {
-  const { app, save, logActivity, sseToCustomer, sseToSupplier, supplierAuth, tickettoegang } = kern;
+  const { app, save, logActivity, sseToCustomer, sseToSupplier, supplierAuth } = kern;
+  const { tickettoegang } = kern.codebewijsZaak;
 
   /* Check-in: het personeelslid (security, gids, balie) scant de code, op
      eigen naam. De claim legt de check-in vast in de collectietransactie van

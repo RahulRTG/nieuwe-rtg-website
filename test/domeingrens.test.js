@@ -25,6 +25,48 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
 
+test('codehouders en verzilverende zaken ontvangen verschillende bevoegdheden', async () => {
+  const ontvangen = [];
+  let afhaal;
+  const bronnen = {
+    afhaalcode: () => afhaal,
+    tickettoegang: () => ({ claim: () => 'entree', uitgeven: () => 'ticket', ruimLegacy() {} }),
+    salonClaimcode: () => ({ verzilver: () => 'verzilverd', uitgeven: () => 'claim', publiek: () => ({ status: 'open' }) })
+  };
+  const deuren = require('../server/opzet/codebewijstoegang')(bronnen);
+  afhaal = { id: 'actuele-eigenaar', uitgeven(arg) { ontvangen.push([this.id, arg]); return arg; },
+    async claim(arg) { return { eigenaar: this.id, ...arg }; }, sluit() {} };
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const kern = { ...deuren, afhaalcode: afhaal, tickettoegang: bronnen.tickettoegang(), salonClaimcode: bronnen.salonClaimcode() };
+  const lid = maakDoorkijk(kern, 'member', grenzen.member);
+  const zaak = maakDoorkijk(kern, 'supplier', grenzen.supplier);
+  const vraag = { order: 'eigen-order', key: 'lid-1' };
+  assert.equal(lid.codebewijsLid.afhaalcode.uitgeven(vraag), vraag);
+  assert.deepEqual(ontvangen, [['actuele-eigenaar', vraag]]);
+  assert.deepEqual(await zaak.codebewijsZaak.afhaalcode.claim({ supplierCode: 'zaak-1' }),
+    { eigenaar: 'actuele-eigenaar', supplierCode: 'zaak-1' });
+  assert.equal(lid.codebewijsLid.afhaalcode.claim, undefined);
+  assert.equal(lid.codebewijsLid.tickettoegang.claim, undefined);
+  assert.equal(lid.codebewijsLid.salonClaimcode.verzilver, undefined);
+  assert.equal(zaak.codebewijsZaak.afhaalcode.uitgeven, undefined);
+  assert.equal(zaak.codebewijsZaak.salonClaimcode.roteer, undefined);
+  assert.equal(zaak.codebewijsZaak.salonClaimcode.vindVanLid, undefined);
+  assert.equal(zaak.codebewijsZaak.salonClaimcode.verzilver(), 'verzilverd');
+  assert.throws(() => lid.codebewijsZaak, /domeingrens/);
+  assert.throws(() => zaak.codebewijsLid, /domeingrens/);
+  for (const rol of [lid, zaak]) for (const naam of ['afhaalcode', 'tickettoegang', 'salonClaimcode'])
+    assert.throws(() => rol[naam], /domeingrens/);
+  for (const port of Object.values(deuren)) {
+    assert.equal(Object.isFrozen(port), true);
+    for (const deel of Object.values(port)) {
+      assert.equal(Object.isFrozen(deel), true);
+      assert.equal(deel.migreerAlles, undefined);
+      assert.equal(deel.lidHash, undefined);
+      assert.equal(Reflect.set(deel, 'extra', () => true), false);
+    }
+  }
+});
+
 test('opvanglezers en vakvoorstellen bewaren de rol en de juiste late bron', () => {
   const kantoor = { bord: () => ({ dossiers: 2 }) };
   let kinderen, schema;

@@ -5,9 +5,8 @@
 const { toon } = require('../../media/toegang');
 
 module.exports = (kern) => {
-  const { app, auth, db, save, broadcastSync, canEngage, engageError, registerContact,
-    notify, findSupplier, salonZichtbaar, talen, AUTHOR_TIER, PERSONAS,
-    zorgContact, liveCodename, salonClaimcode } = kern;
+  const { app, auth, db, save, broadcastSync, canEngage, engageError, registerContact, notify, findSupplier, salonZichtbaar, talen, AUTHOR_TIER, PERSONAS, zorgContact, liveCodename } = kern;
+  const { salonClaimcode } = kern.codebewijsLid;
 
   // Een echt contact met de partner opent de bestaande ledenchatlijn.
   const openLijnVoor = (s, session) => {

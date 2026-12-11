@@ -2,6 +2,11 @@
    kent de interne diensten; routers ontvangen de benoemde mogelijkheden. */
 'use strict';
 module.exports = function koppelRoutetoegang(kern) {
+  Object.assign(kern, require('./codebewijstoegang')({
+    afhaalcode: () => kern.afhaalcode,
+    tickettoegang: () => kern.tickettoegang,
+    salonClaimcode: () => kern.salonClaimcode
+  }));
   Object.assign(kern, require('./transactietoegang')({
     orderMetRef: kern.orderMetRef,
     ordersVanKlant: kern.ordersVanKlant,

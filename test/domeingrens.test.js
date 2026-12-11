@@ -128,6 +128,8 @@ test('veiligheid geeft leden geen kringbeheer, bewaarklok of meldingsfilter', ()
   assert.equal(lid.veiligheidLid.veiligVergeet, bron.veiligVergeet);
   assert.equal(lid.veiligheidLid.kringToevoegen, undefined);
   assert.equal(route.veiligheidRoutes.veiligVergeet, undefined);
+  assert.equal(deuren.veiligheidLezen.wachtenVan, bron.wachtenVan);
+  assert.equal(deuren.veiligheidLezen.wachtStart, undefined);
   assert.throws(() => lid.veiligheidRoutes, /domeingrens/);
   assert.throws(() => route.veiligheidBewaren, /domeingrens/);
   assert.throws(() => route.veiligheidMeldingen, /domeingrens/);

@@ -21,6 +21,8 @@
    verleend, en ./brug.js kijkt alleen daarnaar. Een app die drie machtigingen
    vroeg en er een kreeg, werkt met een.
    ========================================================================== */
+
+const { NIET_GEBOUWD } = require('./niet-gebouwde-machtigingen');
 'use strict';
 
 /* `bereik` is de klasse die ../appstore/bereik.js aan deze machtiging hangt: hoe
@@ -111,14 +113,7 @@ const isMachtiging = (id) => OP_ID.has(String(id == null ? '' : id));
    routekaart: het is het antwoord dat een uitgever krijgt wanneer hij het toch
    in zijn manifest zet, zodat hij niet hoeft te raden waarom zijn inzending
    werd afgekeurd. Een regel hier verdwijnt pas als de brug hem uitvoert. */
-const NIET_GEBOUWD = {
-  'betalen': 'Een app van derden kan geen betaling starten. Geld verlaat het huis nooit vanzelf (GELD.md par. 3), en er is nog geen weg waarlangs een lid een betaling van een derde bevestigt in RTG Pay.',
-  'agenda': 'Er is geen leesweg naar de agenda die een codenaam niet terugvoert op een mens: een afspraaktitel bevat namen. Wel te bouwen, nog niet gebouwd.',
-  'bestanden': 'De bestandenlaag kent delen per persoon en per zaak, niet per app. Een vierde deelmodel erbij zou de vraag "wie mag hierbij" op twee plekken beantwoordbaar maken (LAT-regel 4).',
-  'locatie': 'De locatie van een lid is de gevoeligste waarde in dit huis. Zolang er geen intrekbare, zichtbare en tijdgebonden vorm van staat, komt er geen ruwe vorm van.',
-  'contacten': 'Het adresboek van een lid is dat van andere mensen. Die hebben deze app niet geinstalleerd en niets verleend.',
-  'push': 'Push onderbreekt. Een derde krijgt geen kanaal dat een telefoon laat trillen; bericht.klaarzetten legt het bericht neer en het lid haalt het op.'
-};
+
 
 /* De risico's in oplopende volgorde. De poort gebruikt dit om te bepalen wat
    een mens van RTG met eigen ogen moet zien; niet om iets tegen te houden. */

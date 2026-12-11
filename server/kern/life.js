@@ -18,9 +18,10 @@
    opstarten: deze motor hangt later in de bouw dan sommige lagen die hij leest,
    en een kopie op montagemoment zou undefined bevriezen. */
 
-const DAG = 86400000;
+
+const { winstVan } = require('./life-aandacht');
 const klok = require('../lib/klok');
-const { datumIn: dagVan, plusDagen } = require('./tijdzone');
+const { datumIn: dagVan } = require('./tijdzone');
 
 /* Een signaal is of gemeten, of eerlijk niet gemeten. Er is geen derde vorm, en
    vooral geen nul die zich voordoet als een meting. */
@@ -99,7 +100,7 @@ module.exports = ({ kern }) => {
     });
 
     /* ---- de dagelijkse check-in: uit de veiligheidskern (Vitaal) ---- */
-    const wacht = lees('Vitaal', kern.wachtenVan && (() => kern.wachtenVan(key)));
+    const wacht = lees('Vitaal', kern.veiligheidLezen && (() => kern.veiligheidLezen.wachtenVan(key)));
     if (wacht.fout) storingen.push(wacht.fout);
     const vitaal = ((wacht.waarde && wacht.waarde.lopend) || []).filter(w => w.soort === 'vitaal');
     signalen.push({
@@ -168,24 +169,6 @@ module.exports = ({ kern }) => {
 /* "Waar valt vandaag het meeste te winnen." Alleen uit wat er ECHT is, en met
    een uitweg naar niets: een scherm dat elke dag iets dringends moet vinden,
    verzint het op den duur. Stilte is hier een geldige uitkomst. */
-function winstVan({ beeld, lopend, komend, vandaag }) {
-  const bijna = lopend.find(d => d.mijlpalen && d.mijlpalen.length &&
-    new Date(d.mijlpalen[0].op) - new Date(vandaag) <= 3 * DAG);
-  if (bijna) {
-    return { kop: 'Uw eerstvolgende stap', tekst: bijna.titel + ': ' + bijna.bericht.replace(/^Volgende stap: /, '') };
-  }
-  const straks = komend.find(a => a.datum === vandaag || a.datum === plusDagen(vandaag, 1));
-  if (straks) {
-    return { kop: straks.datum === vandaag ? 'Vandaag' : 'Morgen',
-      tekst: straks.wat + ' bij ' + straks.waar + ', ' + straks.tijd + '.' };
-  }
-  if (beeld && beeld.vrijeDagen === 0) {
-    return { kop: 'Rust', tekst: 'Er staat de komende week geen enkele lege dag in uw agenda. Niks doen is ook een afspraak.' };
-  }
-  if (!lopend.length && (!beeld || beeld.vrijeDagen >= 5)) {
-    return { kop: 'Rustig', tekst: 'Er is niets dat om uw aandacht vraagt. Wilt u ergens naartoe werken, dan begint dat bij Doelen.' };
-  }
-  return { kop: 'Rustig', tekst: 'Er is vandaag niets dat om uw aandacht vraagt.' };
-}
+
 
 module.exports.winstVan = winstVan;

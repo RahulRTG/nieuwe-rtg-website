@@ -3,7 +3,7 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-11",
-  "commit": "210ab9150",
+  "commit": "3660cace3",
   "seconden": 5.2,
   "invoer": {
    "meting": "invoerspoor",
@@ -1482,9 +1482,11 @@
     "server/accounts/registratie.js",
     "server/accounts/sessiegrens.js",
     "server/accounts/staff-eigenaar.js",
+    "server/accounts/staff-lidkoppeling.js",
     "server/accounts/staff-sessie.js",
     "server/accounts/staff.js",
     "server/accounts/state.js",
+    "server/accounts/tokencontext.js",
     "server/accounts/tokens.js",
     "server/accounts/tokenvorm.js",
     "server/accounts/transactie-volgers.js",
@@ -1625,6 +1627,7 @@
     "server/betaal/naslag.js",
     "server/betaal/ontvangst.js",
     "server/betaal/providerbewijs.js",
+    "server/betaal/providerkeuze.js",
     "server/betaal/stripe-afspraak.js",
     "server/betaal/stripe-gehost.js",
     "server/betaal/stripe-klantactie.js",
@@ -1651,6 +1654,7 @@
     "server/config/connection-realtime-evidence.js",
     "server/config/evidence-runner-trust.js",
     "server/config/external-machine-evidence.js",
+    "server/config/external-release-schema.js",
     "server/config/external-release.js",
     "server/config/foundation-vrijgave.js",
     "server/config/installatiesoort.js",
@@ -1711,6 +1715,7 @@
     "server/db/opslag-slot.js",
     "server/db/opslag.js",
     "server/db/opslagfout.js",
+    "server/db/opstarttoegang.js",
     "server/db/postgres-poorten.js",
     "server/db/postgres-verzoeken.js",
     "server/db/postgres.js",
@@ -1953,6 +1958,8 @@
     "server/kern/appcatalogus-rijen/deel1.js",
     "server/kern/appcatalogus-rijen/deel1b.js",
     "server/kern/appcatalogus-rijen/deel2.js",
+    "server/kern/appgids-data/besturing-en-verantwoording.js",
+    "server/kern/appgids-data/contact-en-netwerk.js",
     "server/kern/appgids-data/deel1.js",
     "server/kern/appgids-data/deel10.js",
     "server/kern/appgids-data/deel10b.js",
@@ -1972,6 +1979,9 @@
     "server/kern/appgids-data/deel7b.js",
     "server/kern/appgids-data/deel8.js",
     "server/kern/appgids-data/deel9.js",
+    "server/kern/appgids-data/entry.js",
+    "server/kern/appgids-data/overheid-loketten.js",
+    "server/kern/appgids-data/zaken-en-web.js",
     "server/kern/appgids.js",
     "server/kern/appstore/aanschaf.js",
     "server/kern/appstore/arena-rangorde.js",
@@ -3169,7 +3179,9 @@
     "server/kern/leerstof-bibliotheek.js",
     "server/kern/leerstof-dag.js",
     "server/kern/leerstof-data/aardrijkskunde.js",
+    "server/kern/leerstof-data/engels-po.js",
     "server/kern/leerstof-data/geschiedenis.js",
+    "server/kern/leerstof-data/natuur-middenbouw.js",
     "server/kern/leerstof-data/natuur.js",
     "server/kern/leerstof-data/rekenen-g12.js",
     "server/kern/leerstof-data/rekenen-g34.js",
@@ -3185,9 +3197,12 @@
     "server/kern/leerstof-data/vervolg-hoger.js",
     "server/kern/leerstof-data/vervolg-vaardig.js",
     "server/kern/leerstof-data/vervolg.js",
+    "server/kern/leerstof-data/vo-biologie.js",
     "server/kern/leerstof-data/vo-economie.js",
     "server/kern/leerstof-data/vo-mens.js",
+    "server/kern/leerstof-data/vo-natuurkunde.js",
     "server/kern/leerstof-data/vo-natuurwet.js",
+    "server/kern/leerstof-data/vo-scheikunde.js",
     "server/kern/leerstof-data/vo-talen.js",
     "server/kern/leerstof-data/vo-wiskunde.js",
     "server/kern/leerstof-denkfout-lijst.js",
@@ -3767,7 +3782,11 @@
     "server/kern/onderneming/pijplijn.js",
     "server/kern/onderneming/plan.js",
     "server/kern/onderneming/rechtsvorm-angelsaksisch.js",
+    "server/kern/onderneming/rechtsvorm-be.js",
+    "server/kern/onderneming/rechtsvorm-de.js",
+    "server/kern/onderneming/rechtsvorm-es.js",
     "server/kern/onderneming/rechtsvorm-europa.js",
+    "server/kern/onderneming/rechtsvorm-fr.js",
     "server/kern/onderneming/rechtsvorm-landen.js",
     "server/kern/onderneming/rechtsvorm-nl.js",
     "server/kern/onderneming/rechtsvorm-woorden.js",
@@ -5490,6 +5509,7 @@
     "server/opzet/webhook-payout.js",
     "server/opzet/webhooks.js",
     "server/opzet/weefseldraden.js",
+    "server/opzet/werktoegang.js",
     "server/opzet/zegelroutes.js",
     "server/papieren/huidig.js",
     "server/papieren/index.js",
@@ -7951,18 +7971,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 6361,
-  "gelezen": 6021,
+  "bestandenGezien": 6381,
+  "gelezen": 6041,
   "nietGelezen": 340,
   "waarvanBundeldeel": 340,
   "waarvanParsefout": 0,
-  "symbolen": 29773,
-  "bestandenMetUitvoer": 4989,
-  "uitvoerMetNamen": 2251,
-  "uitvoerOnvolledig": 8,
-  "uitvoerZonderNamen": 2730,
+  "symbolen": 29753,
+  "bestandenMetUitvoer": 5009,
+  "uitvoerMetNamen": 2261,
+  "uitvoerOnvolledig": 11,
+  "uitvoerZonderNamen": 2737,
   "zonderUitvoer": 1032,
-  "requireKanten": 8828
+  "requireKanten": 8881
  },
  "nietGelezen": [
   {
@@ -10447,6 +10467,7 @@
     "server/accounts/intreklijst.js",
     "server/accounts/publiekmail.js",
     "server/accounts/staff.js",
+    "server/accounts/tokencontext.js",
     "server/accounts/tokens.js",
     "server/accounts/users.js",
     "server/accounts/wachtwoordbeheer.js",
@@ -10686,6 +10707,7 @@
     "server/accounts/intreklijst.js",
     "server/accounts/publiekmail.js",
     "server/accounts/staff-eigenaar.js",
+    "server/accounts/staff-lidkoppeling.js",
     "server/accounts/staff.js",
     "server/accounts/tokens.js",
     "server/accounts/transactie.js",
@@ -10942,6 +10964,53 @@
    ]
   },
   {
+   "bestand": "server/accounts/staff-lidkoppeling.js",
+   "symbolen": [
+    {
+     "naam": "staffByMember",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "staffPositions",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "setStaffMember",
+     "soort": "functie",
+     "lijn": 24,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "claimStaffMember",
+     "soort": "functie",
+     "lijn": 34,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "releaseStaffMember",
+     "soort": "functie",
+     "lijn": 47,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/accounts/mirror.js",
+    "server/accounts/state.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/accounts/staff.js"
+   ]
+  },
+  {
    "bestand": "server/accounts/staff-sessie.js",
    "symbolen": [
     {
@@ -11090,45 +11159,15 @@
      "geexporteerd": true
     },
     {
-     "naam": "staffByMember",
-     "soort": "functie",
-     "lijn": 126,
-     "geexporteerd": true
-    },
-    {
-     "naam": "staffPositions",
-     "soort": "functie",
-     "lijn": 134,
-     "geexporteerd": true
-    },
-    {
-     "naam": "setStaffMember",
-     "soort": "functie",
-     "lijn": 141,
-     "geexporteerd": true
-    },
-    {
-     "naam": "claimStaffMember",
-     "soort": "functie",
-     "lijn": 151,
-     "geexporteerd": true
-    },
-    {
-     "naam": "releaseStaffMember",
-     "soort": "functie",
-     "lijn": 164,
-     "geexporteerd": true
-    },
-    {
      "naam": "publicStaff",
      "soort": "functie",
-     "lijn": 173,
+     "lijn": 128,
      "geexporteerd": true
     },
     {
      "naam": "makePin",
      "soort": "functie",
-     "lijn": 174,
+     "lijn": 129,
      "geexporteerd": true
     }
    ],
@@ -11164,6 +11203,7 @@
     "server/accounts/kluis.js",
     "server/accounts/mirror.js",
     "server/accounts/staff-eigenaar.js",
+    "server/accounts/staff-lidkoppeling.js",
     "server/accounts/state.js",
     "server/accounts/users.js",
     "server/testomgeving.js"
@@ -11240,6 +11280,7 @@
     "server/accounts/onderhoud.js",
     "server/accounts/publiekmail.js",
     "server/accounts/staff-eigenaar.js",
+    "server/accounts/staff-lidkoppeling.js",
     "server/accounts/staff.js",
     "server/accounts/tokens.js",
     "server/accounts/transactie.js",
@@ -11255,6 +11296,36 @@
     "server/sso/index.js",
     "server/sso/koppelingen.js",
     "server/sso/saml/index.js"
+   ]
+  },
+  {
+   "bestand": "server/accounts/tokencontext.js",
+   "symbolen": [
+    {
+     "naam": "sessieVan",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "apparaatVanToken",
+     "soort": "functie",
+     "lijn": 26,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/accounts/kluis.js",
+    "server/accounts/tokenvorm.js",
+    "server/kern/util.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/accounts/tokens.js"
    ]
   },
   {
@@ -11279,21 +11350,9 @@
      "geexporteerd": false
     },
     {
-     "naam": "sessieVan",
-     "soort": "functie",
-     "lijn": 75,
-     "geexporteerd": false
-    },
-    {
-     "naam": "apparaatVanToken",
-     "soort": "functie",
-     "lijn": 90,
-     "geexporteerd": false
-    },
-    {
      "naam": "verifyToken",
      "soort": "functie",
-     "lijn": 109,
+     "lijn": 81,
      "geexporteerd": false
     }
    ],
@@ -11311,6 +11370,7 @@
     "server/accounts/mirror.js",
     "server/accounts/sessiegrens.js",
     "server/accounts/state.js",
+    "server/accounts/tokencontext.js",
     "server/accounts/tokenvorm.js",
     "server/accounts/users.js",
     "server/kern/util.js"
@@ -11349,6 +11409,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/accounts/actietokens.js",
+    "server/accounts/tokencontext.js",
     "server/accounts/tokens.js"
    ]
   },
@@ -16559,33 +16620,15 @@
    "bestand": "server/betaal/ontvangst.js",
    "symbolen": [
     {
-     "naam": "weigerUit",
+     "naam": "mollieBedrag",
      "soort": "pijl",
      "lijn": 13,
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "mogelijkheden",
-     "soort": "functie",
-     "lijn": 18,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "kiesAanbieder",
-     "soort": "functie",
-     "lijn": 36,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "mollieBedrag",
-     "soort": "pijl",
-     "lijn": 59,
-     "geexporteerd": "onbekend"
-    },
-    {
      "naam": "maakBetaling",
      "soort": "functie",
-     "lijn": 62,
+     "lijn": 16,
      "geexporteerd": "onbekend"
     }
    ],
@@ -16595,6 +16638,7 @@
    },
    "requires": [
     "server/betaal/naslag.js",
+    "server/betaal/providerkeuze.js",
     "server/betaal/stripe-afspraak.js",
     "server/betaal/stripe-gehost.js",
     "server/betaal/stripe-klantactie.js",
@@ -16637,6 +16681,38 @@
    "extern": [],
    "gebruiktDoor": [
     "server/betaal.js"
+   ]
+  },
+  {
+   "bestand": "server/betaal/providerkeuze.js",
+   "symbolen": [
+    {
+     "naam": "weigerUit",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "mogelijkheden",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kiesAanbieder",
+     "soort": "functie",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/betaal/ontvangst.js"
    ]
   },
   {
@@ -17872,6 +17948,68 @@
     "node:crypto"
    ],
    "gebruiktDoor": [
+    "server/config/external-release-schema.js",
+    "server/config/external-release.js"
+   ]
+  },
+  {
+   "bestand": "server/config/external-release-schema.js",
+   "symbolen": [
+    {
+     "naam": "fout",
+     "soort": "functie",
+     "lijn": 24,
+     "geexporteerd": true
+    },
+    {
+     "naam": "netteTekst",
+     "soort": "functie",
+     "lijn": 25,
+     "geexporteerd": true
+    },
+    {
+     "naam": "geldigMoment",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": true
+    },
+    {
+     "naam": "veiligeBestandsnaam",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": true
+    },
+    {
+     "naam": "controleerStructuur",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "ALLE_CONTROLES",
+     "FORMAAT",
+     "FOUNDATION_CONTROLES",
+     "GELD_CONTROLES",
+     "MACHINE_CONTROLES",
+     "MAX_BEWIJS_BYTES",
+     "MAX_DOSSIER_BYTES",
+     "RUNNER_CONTROLES",
+     "controleerStructuur",
+     "fout",
+     "geldigMoment",
+     "netteTekst",
+     "veiligeBestandsnaam"
+    ]
+   },
+   "requires": [
+    "server/config/external-machine-evidence.js",
+    "server/config/release-trust.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
     "server/config/external-release.js"
    ]
   },
@@ -17881,73 +18019,43 @@
     {
      "naam": "sha256",
      "soort": "pijl",
-     "lijn": 26,
-     "geexporteerd": true
-    },
-    {
-     "naam": "fout",
-     "soort": "functie",
-     "lijn": 28,
-     "geexporteerd": false
-    },
-    {
-     "naam": "netteTekst",
-     "soort": "functie",
-     "lijn": 29,
-     "geexporteerd": true
-    },
-    {
-     "naam": "geldigMoment",
-     "soort": "functie",
-     "lijn": 34,
-     "geexporteerd": true
-    },
-    {
-     "naam": "veiligeBestandsnaam",
-     "soort": "functie",
-     "lijn": 39,
+     "lijn": 12,
      "geexporteerd": true
     },
     {
      "naam": "leesRegulier",
      "soort": "functie",
-     "lijn": 43,
-     "geexporteerd": true
-    },
-    {
-     "naam": "controleerStructuur",
-     "soort": "functie",
-     "lijn": 61,
+     "lijn": 14,
      "geexporteerd": true
     },
     {
      "naam": "controleerBestanden",
      "soort": "functie",
-     "lijn": 94,
+     "lijn": 32,
      "geexporteerd": true
     },
     {
      "naam": "padenVoorDossier",
      "soort": "functie",
-     "lijn": 150,
+     "lijn": 88,
      "geexporteerd": true
     },
     {
      "naam": "controleerReleaseRoot",
      "soort": "functie",
-     "lijn": 157,
+     "lijn": 95,
      "geexporteerd": true
     },
     {
      "naam": "samenvatting",
      "soort": "functie",
-     "lijn": 163,
+     "lijn": 101,
      "geexporteerd": true
     },
     {
      "naam": "foundationReleaseBlokkades",
      "soort": "functie",
-     "lijn": 172,
+     "lijn": 110,
      "geexporteerd": true
     }
    ],
@@ -17977,6 +18085,7 @@
    },
    "requires": [
     "server/config/external-machine-evidence.js",
+    "server/config/external-release-schema.js",
     "server/config/release-trust.js"
    ],
    "extern": [
@@ -18682,6 +18791,7 @@
    "gebruiktDoor": [
     "server/config/evidence-runner-trust.js",
     "server/config/external-machine-evidence.js",
+    "server/config/external-release-schema.js",
     "server/config/external-release.js",
     "server/kern/auditboek/anker.js"
    ]
@@ -20693,6 +20803,19 @@
    "extern": [],
    "gebruiktDoor": [
     "server/db/postgres-verzoeken.js"
+   ]
+  },
+  {
+   "bestand": "server/db/opstarttoegang.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/server.js"
    ]
   },
   {
@@ -31934,22 +32057,47 @@
    ]
   },
   {
-   "bestand": "server/kern/appgids-data/deel1.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 10,
-     "geexporteerd": "onbekend"
-    }
+   "bestand": "server/kern/appgids-data/besturing-en-verantwoording.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [
+    "server/kern/appgids-data/entry.js"
    ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appgids-data/deel7.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appgids-data/contact-en-netwerk.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appgids-data/deel1.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appgids-data/deel1.js",
+   "symbolen": [],
    "uitvoer": {
     "vorm": "anders",
     "namen": null
    },
    "requires": [
+    "server/kern/appgids-data/contact-en-netwerk.js",
     "server/kern/appgids-data/deel1b.js",
-    "server/kern/appgids-data/deel1c.js"
+    "server/kern/appgids-data/deel1c.js",
+    "server/kern/appgids-data/entry.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -31958,20 +32106,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel10.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": "onbekend"
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "anders",
     "namen": null
    },
    "requires": [
-    "server/kern/appgids-data/deel10b.js"
+    "server/kern/appgids-data/deel10b.js",
+    "server/kern/appgids-data/entry.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -31980,19 +32122,15 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel10b.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 6,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
-    "vorm": "object",
+    "vorm": "object-onvolledig",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js",
+    "server/kern/appgids-data/zaken-en-web.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids-data/deel10.js"
@@ -32000,19 +32138,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel11.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 9,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids.js"
@@ -32020,20 +32153,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel12.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": "onbekend"
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "anders",
     "namen": null
    },
    "requires": [
-    "server/kern/appgids-data/deel12b.js"
+    "server/kern/appgids-data/deel12b.js",
+    "server/kern/appgids-data/entry.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -32042,19 +32169,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel12b.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 9,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids-data/deel12.js"
@@ -32062,19 +32184,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel1b.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 8,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids-data/deel1.js"
@@ -32082,19 +32199,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel1c.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 8,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids-data/deel1.js"
@@ -32102,20 +32214,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel2.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": "onbekend"
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "anders",
     "namen": null
    },
    "requires": [
-    "server/kern/appgids-data/deel2b.js"
+    "server/kern/appgids-data/deel2b.js",
+    "server/kern/appgids-data/entry.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -32124,19 +32230,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel2b.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 4,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids-data/deel2.js"
@@ -32144,19 +32245,15 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel3.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
-    "vorm": "object",
+    "vorm": "object-onvolledig",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js",
+    "server/kern/appgids-data/overheid-loketten.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids.js"
@@ -32164,19 +32261,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel4.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids.js"
@@ -32184,19 +32276,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel5.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids.js"
@@ -32204,20 +32291,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel6.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": "onbekend"
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "anders",
     "namen": null
    },
    "requires": [
-    "server/kern/appgids-data/deel6b.js"
+    "server/kern/appgids-data/deel6b.js",
+    "server/kern/appgids-data/entry.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -32226,19 +32307,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel6b.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids-data/deel6.js"
@@ -32246,19 +32322,15 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel7.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
-    "vorm": "object",
+    "vorm": "object-onvolledig",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/besturing-en-verantwoording.js",
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids.js"
@@ -32266,19 +32338,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel7b.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids.js"
@@ -32286,19 +32353,14 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel8.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids.js"
@@ -32306,22 +32368,82 @@
   },
   {
    "bestand": "server/kern/appgids-data/deel9.js",
-   "symbolen": [
-    {
-     "naam": "G",
-     "soort": "pijl",
-     "lijn": 3,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
     "vorm": "object",
     "namen": []
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appgids.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appgids-data/entry.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appgids-data/besturing-en-verantwoording.js",
+    "server/kern/appgids-data/contact-en-netwerk.js",
+    "server/kern/appgids-data/deel1.js",
+    "server/kern/appgids-data/deel10.js",
+    "server/kern/appgids-data/deel10b.js",
+    "server/kern/appgids-data/deel11.js",
+    "server/kern/appgids-data/deel12.js",
+    "server/kern/appgids-data/deel12b.js",
+    "server/kern/appgids-data/deel1b.js",
+    "server/kern/appgids-data/deel1c.js",
+    "server/kern/appgids-data/deel2.js",
+    "server/kern/appgids-data/deel2b.js",
+    "server/kern/appgids-data/deel3.js",
+    "server/kern/appgids-data/deel4.js",
+    "server/kern/appgids-data/deel5.js",
+    "server/kern/appgids-data/deel6.js",
+    "server/kern/appgids-data/deel6b.js",
+    "server/kern/appgids-data/deel7.js",
+    "server/kern/appgids-data/deel7b.js",
+    "server/kern/appgids-data/deel8.js",
+    "server/kern/appgids-data/deel9.js",
+    "server/kern/appgids-data/overheid-loketten.js",
+    "server/kern/appgids-data/zaken-en-web.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appgids-data/overheid-loketten.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appgids-data/deel3.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appgids-data/zaken-en-web.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [
+    "server/kern/appgids-data/entry.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appgids-data/deel10b.js"
    ]
   },
   {
@@ -93095,6 +93217,21 @@
    ]
   },
   {
+   "bestand": "server/kern/leerstof-data/engels-po.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "ENGELS_PO"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/leerstof-data/verkeer-engels.js"
+   ]
+  },
+  {
    "bestand": "server/kern/leerstof-data/geschiedenis.js",
    "symbolen": [],
    "uitvoer": {
@@ -93110,6 +93247,19 @@
    ]
   },
   {
+   "bestand": "server/kern/leerstof-data/natuur-middenbouw.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "anders",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/leerstof-data/natuur.js"
+   ]
+  },
+  {
    "bestand": "server/kern/leerstof-data/natuur.js",
    "symbolen": [],
    "uitvoer": {
@@ -93118,7 +93268,9 @@
      "NATUUR"
     ]
    },
-   "requires": [],
+   "requires": [
+    "server/kern/leerstof-data/natuur-middenbouw.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/leerstof-bibliotheek.js"
@@ -93294,7 +93446,9 @@
      "VERKEER"
     ]
    },
-   "requires": [],
+   "requires": [
+    "server/kern/leerstof-data/engels-po.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/leerstof-bibliotheek.js"
@@ -93346,6 +93500,23 @@
    ]
   },
   {
+   "bestand": "server/kern/leerstof-data/vo-biologie.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "doelen",
+     "fasen",
+     "vak"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/leerstof-data/vo-natuurwet.js"
+   ]
+  },
+  {
    "bestand": "server/kern/leerstof-data/vo-economie.js",
    "symbolen": [],
    "uitvoer": {
@@ -93376,6 +93547,23 @@
    ]
   },
   {
+   "bestand": "server/kern/leerstof-data/vo-natuurkunde.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "doelen",
+     "fasen",
+     "vak"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/leerstof-data/vo-natuurwet.js"
+   ]
+  },
+  {
    "bestand": "server/kern/leerstof-data/vo-natuurwet.js",
    "symbolen": [],
    "uitvoer": {
@@ -93384,10 +93572,31 @@
      "VO_NATUURWET"
     ]
    },
-   "requires": [],
+   "requires": [
+    "server/kern/leerstof-data/vo-biologie.js",
+    "server/kern/leerstof-data/vo-natuurkunde.js",
+    "server/kern/leerstof-data/vo-scheikunde.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/leerstof-bibliotheek.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/leerstof-data/vo-scheikunde.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "doelen",
+     "fasen",
+     "vak"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/leerstof-data/vo-natuurwet.js"
    ]
   },
   {
@@ -122899,6 +123108,60 @@
    ]
   },
   {
+   "bestand": "server/kern/onderneming/rechtsvorm-be.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "naam",
+     "vormen"
+    ]
+   },
+   "requires": [
+    "server/kern/onderneming/rechtsvorm-woorden.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/onderneming/rechtsvorm-europa.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/onderneming/rechtsvorm-de.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "naam",
+     "vormen"
+    ]
+   },
+   "requires": [
+    "server/kern/onderneming/rechtsvorm-woorden.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/onderneming/rechtsvorm-europa.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/onderneming/rechtsvorm-es.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "naam",
+     "vormen"
+    ]
+   },
+   "requires": [
+    "server/kern/onderneming/rechtsvorm-woorden.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/onderneming/rechtsvorm-europa.js"
+   ]
+  },
+  {
    "bestand": "server/kern/onderneming/rechtsvorm-europa.js",
    "symbolen": [],
    "uitvoer": {
@@ -122908,11 +123171,32 @@
     ]
    },
    "requires": [
-    "server/kern/onderneming/rechtsvorm-woorden.js"
+    "server/kern/onderneming/rechtsvorm-be.js",
+    "server/kern/onderneming/rechtsvorm-de.js",
+    "server/kern/onderneming/rechtsvorm-es.js",
+    "server/kern/onderneming/rechtsvorm-fr.js"
    ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/onderneming/rechtsvorm-landen.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/onderneming/rechtsvorm-fr.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "naam",
+     "vormen"
+    ]
+   },
+   "requires": [
+    "server/kern/onderneming/rechtsvorm-woorden.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/onderneming/rechtsvorm-europa.js"
    ]
   },
   {
@@ -122968,7 +123252,10 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/onderneming/rechtsvorm-angelsaksisch.js",
-    "server/kern/onderneming/rechtsvorm-europa.js",
+    "server/kern/onderneming/rechtsvorm-be.js",
+    "server/kern/onderneming/rechtsvorm-de.js",
+    "server/kern/onderneming/rechtsvorm-es.js",
+    "server/kern/onderneming/rechtsvorm-fr.js",
     "server/kern/onderneming/rechtsvorm-landen.js"
    ]
   },
@@ -168083,6 +168370,7 @@
    "gebruiktDoor": [
     "server/accounts/actiebewijs.js",
     "server/accounts/actietokens.js",
+    "server/accounts/tokencontext.js",
     "server/accounts/tokens.js",
     "server/bedrijf/handeling-bevestiging.js",
     "server/bedrijf/index.js",
@@ -195420,15 +195708,9 @@
    "bestand": "server/opzet/aanwezigheidsroutes.js",
    "symbolen": [
     {
-     "naam": "aanwezigVan",
-     "soort": "functie",
-     "lijn": 8,
-     "geexporteerd": "onbekend"
-    },
-    {
      "naam": "aanwezigTel",
      "soort": "functie",
-     "lijn": 9,
+     "lijn": 8,
      "geexporteerd": "onbekend"
     }
    ],
@@ -196228,7 +196510,8 @@
     "server/opzet/gastentoegang.js",
     "server/opzet/handelstoegang.js",
     "server/opzet/mobiliteitsdiensten.js",
-    "server/opzet/veiligheidstoegang.js"
+    "server/opzet/veiligheidstoegang.js",
+    "server/opzet/werktoegang.js"
    ]
   },
   {
@@ -199395,6 +199678,21 @@
    "extern": [],
    "gebruiktDoor": [
     "server/opzet/kernlaag7.js"
+   ]
+  },
+  {
+   "bestand": "server/opzet/werktoegang.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/opzet/dienstinterface.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/server.js"
    ]
   },
   {
@@ -209412,7 +209710,7 @@
     {
      "naam": "eigenHandelsrelatie",
      "soort": "functie",
-     "lijn": 14,
+     "lijn": 13,
      "geexporteerd": "onbekend"
     }
    ],
@@ -210840,7 +211138,7 @@
     {
      "naam": "eurF",
      "soort": "pijl",
-     "lijn": 50,
+     "lijn": 48,
      "geexporteerd": "onbekend"
     }
    ],
@@ -214782,7 +215080,7 @@
     {
      "naam": "lijnVan",
      "soort": "functie",
-     "lijn": 22,
+     "lijn": 20,
      "geexporteerd": "onbekend"
     }
    ],
@@ -220450,13 +220748,13 @@
     {
      "naam": "kansPoort",
      "soort": "pijl",
-     "lijn": 66,
+     "lijn": 65,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "past",
      "soort": "pijl",
-     "lijn": 100,
+     "lijn": 99,
      "geexporteerd": "onbekend"
     }
    ],
@@ -220478,43 +220776,43 @@
     {
      "naam": "Z",
      "soort": "functie",
-     "lijn": 19,
+     "lijn": 18,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nu",
      "soort": "pijl",
-     "lijn": 26,
+     "lijn": 25,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rid",
      "soort": "pijl",
-     "lijn": 27,
+     "lijn": 26,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pro",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 43,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "mijnProfiel",
      "soort": "pijl",
-     "lijn": 49,
+     "lijn": 48,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pasVan",
      "soort": "pijl",
-     "lijn": 50,
+     "lijn": 49,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "publiek",
      "soort": "functie",
-     "lijn": 65,
+     "lijn": 64,
      "geexporteerd": "onbekend"
     }
    ],
@@ -223548,67 +223846,67 @@
     {
      "naam": "geborenVan",
      "soort": "functie",
-     "lijn": 374,
+     "lijn": 375,
      "geexporteerd": false
     },
     {
      "naam": "alcoholGrensVan",
      "soort": "functie",
-     "lijn": 382,
+     "lijn": 383,
      "geexporteerd": false
     },
     {
      "naam": "memberTemplate",
      "soort": "functie",
-     "lijn": 539,
+     "lijn": 540,
      "geexporteerd": false
     },
     {
      "naam": "demoLidInhoud",
      "soort": "functie",
-     "lijn": 548,
+     "lijn": 549,
      "geexporteerd": false
     },
     {
      "naam": "leesUploadDataUrl",
      "soort": "functie",
-     "lijn": 617,
+     "lijn": 618,
      "geexporteerd": false
     },
     {
      "naam": "eisAccount",
      "soort": "functie",
-     "lijn": 642,
+     "lijn": 643,
      "geexporteerd": false
     },
     {
      "naam": "geenGast",
      "soort": "functie",
-     "lijn": 782,
+     "lijn": 783,
      "geexporteerd": false
     },
     {
      "naam": "idGeverifieerd",
      "soort": "functie",
-     "lijn": 802,
+     "lijn": 803,
      "geexporteerd": false
     },
     {
      "naam": "findPartner",
      "soort": "functie",
-     "lijn": 849,
+     "lijn": 850,
      "geexporteerd": false
     },
     {
      "naam": "stationsForOrder",
      "soort": "functie",
-     "lijn": 1414,
+     "lijn": 1416,
      "geexporteerd": false
     },
     {
      "naam": "sectiesForOrder",
      "soort": "functie",
-     "lijn": 1424,
+     "lijn": 1426,
      "geexporteerd": false
     }
    ],
@@ -223627,6 +223925,7 @@
     "server/config.js",
     "server/config/node-versie.js",
     "server/db/index.js",
+    "server/db/opstarttoegang.js",
     "server/eigenaar.js",
     "server/foutmelder.js",
     "server/kern/afgeleid.js",
@@ -223761,6 +224060,7 @@
     "server/opzet/ui-vertaalroutes.js",
     "server/opzet/verzoekketen.js",
     "server/opzet/webdiensten.js",
+    "server/opzet/werktoegang.js",
     "server/opzet/zegelroutes.js",
     "server/pinslot.js",
     "server/talen.js",

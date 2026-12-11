@@ -86,7 +86,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 14,
-        "kernelModules": 2948,
+        "kernelModules": 2962,
         "mutationContracts": 63,
         "routes": 66,
         "screens": 24,
@@ -202,7 +202,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 13,
-        "kernelModules": 199,
+        "kernelModules": 204,
         "mutationContracts": 1090,
         "routes": 1111,
         "screens": 30,
@@ -261,7 +261,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 7,
-        "kernelModules": 41,
+        "kernelModules": 46,
         "mutationContracts": 52,
         "routes": 52,
         "screens": 9,
@@ -539,7 +539,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 11,
-        "kernelModules": 84,
+        "kernelModules": 88,
         "mutationContracts": 159,
         "routes": 159,
         "screens": 13,
@@ -639,7 +639,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 38,
-        "kernelModules": 186,
+        "kernelModules": 195,
         "mutationContracts": 1161,
         "routes": 1191,
         "screens": 92,
@@ -794,7 +794,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 2978,
+        "kernelModules": 2992,
         "mutationContracts": 2088,
         "routes": 2110,
         "screens": 104,

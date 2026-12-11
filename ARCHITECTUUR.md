@@ -19,12 +19,12 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5587 |
-| servermodules (`server/**/*.js`) | 4917 |
+| servermodules (`server/**/*.js`) | 4937 |
 | routebestanden (`server/routes/**`) | 685 |
-| kernmodules (`server/kern/**`) | 3065 |
+| kernmodules (`server/kern/**`) | 3079 |
 | schermen (`public/**/*.html`) | 328 |
 | gedeelde browsermodules (`public/shared/*.js`) | 476 |
-| toetsbestanden (`test/*.test.js`) | 2993 |
+| toetsbestanden (`test/*.test.js`) | 2994 |
 | schermtoetsen (`test/*.e2e.js`) | 512 |
 
 ## 2. De weg van een verzoek
@@ -91,6 +91,7 @@ ui-vertaalroutes
 pinslot
 eventsdiensten
 kantoordeur
+werktoegang
 gastentoegang
 handelstoegang
 kernlaag1
@@ -126,13 +127,13 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 251 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 247 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 778 | 80 | 15 | 350 |
-| `supplier` | 647 | 144 | 5 | 276 |
+| `member` | 778 | 80 | 15 | 346 |
+| `supplier` | 647 | 144 | 5 | 272 |
 | `office` | 100 | 22 | 3 | 94 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 74 |
@@ -157,8 +158,8 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 | Meting | Nu |
 |---|---|
 | kern-namen die routes aanraken | 1360 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 251 |
-| daarvan door precies één domein | 1109 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 247 |
+| daarvan door precies één domein | 1113 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -177,8 +178,8 @@ crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11) noteFailedTry(10)
 payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9) onboarding(8)
 loginFails(8) stuur(8) logActivity(8) resolveSession(8) mail(7) naamAuth(7)
 sseToSupplier(7) zwaarbewijs(6) veilig(6) notifySupplier(6) talen(6) tweefactor(5)
-kluisAuth(5) tenant(5) logInlog(5) afdelingen(5) boardroomBaas(5) openVacatures(5)
-overheid(5) sseToCustomer(5)
+kluisAuth(5) tenant(5) logInlog(5) afdelingen(5) boardroomBaas(5) overheid(5)
+sseToCustomer(5)
 ```
 
 **De breedste routebestanden** -- hier zou je beginnen:

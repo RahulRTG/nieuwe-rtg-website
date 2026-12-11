@@ -1,6 +1,54 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
 
+
+## Werktoegang, opslaggrens en cataloguseigenaren — 11 december 2026
+
+Bron `093390c11` geeft sollicitanten, werkgevers, kantoor en vier vacaturelezers
+ieder een begrensde, bevroren werkinterface. De privacyprojectie voor
+sollicitaties blijft een interne verbinding. De gedeelde kernnamen dalen naar
+**247**; breedte blijft **1360**, breedste bestand 44, ongebruikte kernimports
+nul. De werkproeven slagen met **72/72** en de aanvullende toegangsproeven
+met **19/19**. Deze reeksen worden niet als onafhankelijke platformscores opgeteld.
+
+Bron `be49a5bdf` scheidt sessiecontext van sessieverificatie, de atomische
+personeels-lidkoppeling van credentialuitgifte, het dossierbeleid van
+bestands-/handtekeningcontrole en providerkeuze van betaaltransport.
+Veertien volledige functiebronnen blijven bytegelijk. De eerste ronde vond
+een ontbrekende simulatievlag in de terugbetaalverbinding; na herstel slagen
+**105/105** security-, personeels- en betaalcontroles. De releasecontrole
+vraagt voortaan de echte geëxporteerde lijst met verplichte controles op;
+`deploymentRollback` blijft verplicht. Geen productievoorwaarde vervalt.
+
+Bron `46075f0d9` herstelt de opslaggrens van zes eerder verplaatste
+opstartdiensten: de datalaag geeft iedere afnemer uitsluitend zijn eigen
+collectiehandeling of toestand. De actuele verzoekstaat wordt laat gelezen,
+en de bestaande commitweg blijft behouden. Rechtstreekse opslagtoegangen
+blijven **474**, waarvan **198** schrijvend. De opstart-, aanwezigheid-, push-,
+web-, seed- en clustercontroles slagen met **104/104**. De controle op een
+vervangen verzoekstaat bewijst dat de toegang geen oude collectie vasthoudt.
+De dependencyverklaringen volgen de nieuwe provider- en parser-eigenaren;
+onverklaarde relaties blijven nul.
+
+Bron `c06586de6` verdeelt acht omvangrijke catalogi over hun inhoudelijke
+onderwerpen: schoolvakken en leerjaren, landgebonden oprichtingsdata en
+app-gidsonderwerpen. Alle **23 volledige exports**, inclusief sleutel- en
+arrayvolgorde, blijven exact gelijk. Negentien app-gidsconstructors delen één
+gegevensvorm. De onderwijs- en rechtsvormcontroles slagen met **30/30**.
+De verse officiële keuring op de daaropvolgende bron meet **307**
+omvangwaarschuwingen, één harde overschrijding en 118 naamgroepen; routedekking
+blijft **5550/5550**. De omvang- en koppelingsratels worden alleen aangescherpt.
+
+De volledige databaseronde op `601be4e18` had **69 van 70** bestanden groen;
+één fixture strandde op een gelijktijdige demo-eigenaarswijziging. Bron
+`3660cace3` gebruikt uitsluitend voor die demo-login het bestaande begrensde
+herhaalpad. De gerichte PostgreSQL-contractproef plus de negatieve
+inlogherhaalcontroles slagen met **8/8**. Die gerichte proef vervangt geen
+volledige databasekwalificatie. Het mislukte volledige bewijs blijft bewaard.
+Alle 272 oorspronkelijke vervalvermeldingen blijven staan. Er zijn nog zeven
+verlopen omvang- en koppelingsafspraken; main en productie zijn niet vrijgegeven.
+
+
 ## Begrensde veiligheid en mobiliteit, expliciete opstarteigenaren — 11 december 2026
 
 Bronnen `ffb495fd7` en `4b6642b0f` geven veiligheid en mobiliteit bevroren

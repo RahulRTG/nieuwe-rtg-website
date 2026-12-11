@@ -1,6 +1,6 @@
 /* De zichtbare controlepunten, taken en samenvattingen. Deze leeslaag krijgt geen opslag- of auditfunctie. */
 'use strict';
-module.exports = ({ state, puntMetOverride, actorContext, rechtenVoor, graph, indexVoor, kantoorOpId, rollenVoor, schoon, VERSIE, STATUSSEN }) => {
+module.exports = ({ state, puntMetOverride, puntRuw, actorContext, rechtenVoor, graph, indexVoor, kantoorOpId, rollenVoor, schoon, VERSIE, STATUSSEN }) => {
   function taakAantallen(stand = state()) {
     const uit = {};
     for (const t of stand.taken) {

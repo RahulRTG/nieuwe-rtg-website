@@ -148,7 +148,7 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
   }
 
   const { taakAantallen, publiekPunt, publiekTaak, zichtbareTaken, samenvatting, overzicht } = require('./magnaat-controle/beelden')({
-    state, puntMetOverride, actorContext, rechtenVoor: codepuntRechtenVoor, graph, indexVoor, kantoorOpId, rollenVoor, schoon, VERSIE, STATUSSEN
+    state, puntMetOverride, puntRuw, actorContext, rechtenVoor: codepuntRechtenVoor, graph, indexVoor, kantoorOpId, rollenVoor, schoon, VERSIE, STATUSSEN
   });
 
   const { zet, taakMaak, taakZet } = require('./magnaat-controle/beheer')({

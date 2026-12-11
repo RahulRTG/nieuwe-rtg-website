@@ -25,6 +25,36 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
 
+test('reizigers en kantoor hebben ieder een beperkt reisdossiervenster', () => {
+  const bron = { invoer: { SOORTEN: ['vlucht'], lees: key => key, leesVoor: tekst => tekst },
+    reisuitnodiging: { nodigUit: key => key, zetKlaar: wie => wie } };
+  const deuren = require('../server/opzet/reisdossiertoegang')({ invoer: () => bron.invoer,
+    reisuitnodiging: () => bron.reisuitnodiging });
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const kern = { ...bron, ...deuren };
+  const lid = maakDoorkijk(kern, 'reis', grenzen.reis);
+  const kantoor = maakDoorkijk(kern, 'kantoren', grenzen.kantoren);
+  assert.equal(lid.reisDossierLid.invoer.lees('lid-1'), 'lid-1');
+  assert.equal(kantoor.reisDossierKantoor.invoer.leesVoor('tekst'), 'tekst');
+  assert.deepEqual(lid.reisDossierLid.invoer.SOORTEN, ['vlucht']);
+  assert.equal(lid.reisDossierLid.invoer.leesVoor, undefined);
+  assert.equal(kantoor.reisDossierKantoor.invoer.bevestig, undefined);
+  assert.equal(kantoor.reisDossierKantoor.invoer.mijn, undefined);
+  assert.equal(lid.reisDossierLid.reisuitnodiging.zetKlaar, undefined);
+  assert.equal(lid.reisDossierLid.reisuitnodiging.bewaarProgramma, undefined);
+  assert.equal(kantoor.reisDossierKantoor.reisuitnodiging.eisOp, undefined);
+  assert.throws(() => lid.reisDossierKantoor, /domeingrens/);
+  assert.throws(() => kantoor.reisDossierLid, /domeingrens/);
+  for (const rol of [lid, kantoor]) {
+    assert.throws(() => rol.invoer, /domeingrens/);
+    assert.throws(() => rol.reisuitnodiging, /domeingrens/);
+  }
+  for (const port of Object.values(deuren)) {
+    assert.equal(Object.isFrozen(port), true);
+    for (const deel of Object.values(port)) assert.equal(Object.isFrozen(deel), true);
+  }
+});
+
 test('communicatie en Salon bewaren rolgrenzen en late beschikbaarheid', () => {
   let comm, gast;
   const deuren = require('../server/opzet/communicatietoegang')({ comm: () => comm, commGast: () => gast });

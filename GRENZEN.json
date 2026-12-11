@@ -612,7 +612,6 @@
       "handhavingSchaduw",
       "hardware",
       "ideeen",
-      "invoer",
       "kantoorIntrekking",
       "kantoorUitnodiging",
       "kluisAuth",
@@ -626,10 +625,10 @@
       "payrollOS",
       "rampbeeld",
       "redactie",
+      "reisDossierKantoor",
       "reisaanbod",
       "reisbetaling",
       "reisbureau",
-      "reisuitnodiging",
       "salonUitlichten",
       "stad",
       "studio",
@@ -1489,12 +1488,11 @@
       "werkvormen"
     ],
     "reis": [
-      "invoer",
       "liveCodename",
+      "reisDossierLid",
       "reisInzage",
       "reisgezelschap",
       "reisoplosser",
-      "reisuitnodiging",
       "tooManyTries"
     ],
     "reis-opgave": [

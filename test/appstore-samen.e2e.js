@@ -23,6 +23,12 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') }, body: JSON.stringify(body || {}) });
     const d = await r.json(); assert.equal(r.status, verwacht, pad + ': ' + JSON.stringify(d)); return d;
   };
+  const openVolledigeMall = async pagina => {
+    await pagina.locator('#mallLiving[aria-busy="false"]').waitFor();
+    const knop = pagina.locator('#mallCompleteTrigger');
+    if (await knop.getAttribute('aria-expanded') !== 'true') await knop.click();
+    await pagina.locator('#mallCompleteTrigger[aria-expanded="true"]').waitFor();
+  };
   try {
     const tech = (await api('/api/techniek/inloggen', { login: 'roellie.i@gmail.com', wachtwoord: 'Imran' })).token;
     const code = (await api('/api/office/login', { code: 'RTG-OFFICE' })).token;
@@ -82,7 +88,7 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     await maker.locator('[data-moderatie]').filter({ hasText: 'verborgen' }).waitFor();
     assert.equal((await brug(bob, 'samen.lijst', {})).uit.bijdragen.length, 0);
     await page.goto(srv.base + '/apps/mall.html');
-    await page.locator('#mallCompleteTrigger').click(); await page.locator('#asMijn').click();
+    await openVolledigeMall(page); await page.locator('#asMijn').click();
     await page.locator('[data-sleutel="samen-browser"] .asSamen').click();
     await page.locator('[data-bijdrage] [data-reden]').fill('Dit is een eigen ontwerp en ik licht het graag toe.');
     await page.locator('[data-bezwaar]').click();
@@ -98,7 +104,7 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     assert.match((await api('/api/appstore/samen/mijn', { sleutel: 'samen-browser' }, bob)).meldingen[0].antwoord, /Onafhankelijk/);
     await brug(alice, 'samen.voorstel', { tekst: 'Een onderbroken, niet gedeeld voorstel.', verzoekId: 'onderbroken-voorstel' });
     await api('/api/appstore/weg', { sleutel: 'samen-browser' }, alice);
-    await page.reload(); await page.locator('#mallCompleteTrigger').click(); await page.locator('#asMijn').click();
+    await page.reload(); await openVolledigeMall(page); await page.locator('#asMijn').click();
     const downloadWacht = page.waitForEvent('download'); await page.locator('[data-sleutel="samen-browser"] .asExport').click();
     const download = await downloadWacht, eigenPad = path.join(dir, 'gedeelde-appgegevens.json');
     await download.saveAs(eigenPad);
@@ -143,7 +149,7 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     await api('/api/appstore/kantoor/samen/media', { sleutel: 'samen-browser', id: mediaId }, code, 403);
     assert.ok((await api('/api/appstore/kantoor/samen/media', { sleutel: 'samen-browser', id: mediaId }, office)).dataUrl);
     await api('/api/appstore/weg', { sleutel: 'samen-browser' }, alice);
-    await page.goto(srv.base + '/apps/mall.html'); await page.locator('#mallCompleteTrigger').click(); await page.locator('#asMijn').click();
+    await page.goto(srv.base + '/apps/mall.html'); await openVolledigeMall(page); await page.locator('#asMijn').click();
     await page.locator('[data-sleutel="samen-browser"] .asSamen').click();
     await page.getByRole('button', { name: 'Foto bekijken en downloaden' }).click();
     const fotoDownload = page.waitForEvent('download'); await page.getByRole('link', { name: 'Download mijn foto' }).click();

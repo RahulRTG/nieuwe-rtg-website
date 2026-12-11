@@ -651,8 +651,6 @@ console.log('\n13) modulegrootte: productcode onder de 10 KB per bestand');
     /* server/kern/rtgone.js STOND HIER en is er af (18 oktober 2026): het
        BESTUUR (rollen, rechten, goedkeuringen) woont in kern/rtgone-bestuur.js
        en de projectie VANDAAG in kern/rtgone-vandaag.js. Van 15,7 naar 8,5 KB. */
-    'server/kern/magnaat-controle.js',
-    'server/kern/magnaatwereld.js'
   ]);
   let teGroot = 0, uitz = 0, nog = [];
   for (const map of ['server', 'public']) {

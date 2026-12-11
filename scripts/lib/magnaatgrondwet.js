@@ -83,7 +83,9 @@ const DIRECTE_SALDOMUTATIE = {
   wat: 'een saldo dat rechtstreeks wordt gezet, verhoogd of verlaagd (st.geld[h] += ...), zonder journaalpost'
 };
 const BUDGET_BUITEN_GROOTBOEK = {
-  bestanden: ['server/kern/magnaatwereld.js'],
+  // De volledige oorspronkelijke scope volgt de nieuwe verantwoordelijkheden.
+  // Ook een later toegevoegd werelddeel blijft vanzelf in beeld.
+  bestanden: ['server/kern/magnaatwereld.js', { map: 'server/kern/magnaatwereld', zonder: [] }],
   patroon: '\\.virtueelBudget\\s*[-+]?=(?!=)',
   wat: 'spelgeld dat als beloning wordt bijgeschreven buiten het grootboek van de motor om'
 };

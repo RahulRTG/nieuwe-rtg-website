@@ -78,7 +78,9 @@ module.exports = [
   { bestand: 'server/kern/wacht/index.js', reden: 'beveiliging: De Wacht meet het verkeer voor het bord en de lastafworp; een bewaker die je met een functieschakelaar kunt uitzetten, bewaakt niets -- zijn stilte meldt kern/command/sensorstilte.js' },
   { bestand: 'server/opzet/kernlaag1.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
   { bestand: 'server/opzet/kernlaag3c.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
-  { bestand: 'server/opzet/kernlaag4b.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
+  /* De bestaande rechtsvorm-overlayklok verhuisde op 11 december 2026 met
+     de ondernemingsopbouw uit kernlaag4b.js. Ritme en bevoegdheden zijn gelijk. */
+  { bestand: 'server/opzet/ondernemingslaag.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
   { bestand: 'server/kern/aanmeldingen/naargast.js', reden: 'de ronde voert de eigen keuze van een lid uit (gast aan het eind van zijn periode) -- een schakelaar die dat stilzet houdt hem vast aan een pas die hij heeft opgezegd; de automatische regels in dezelfde ronde hebben elk hun eigen schakelaar in de boardroom, en die staan standaard uit' },
   { bestand: 'server/opzet/kernlaag4c.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
   { bestand: 'server/opzet/kernlaag5.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },

@@ -1,6 +1,55 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
 
+## Onderscheid tussen domeinbetekenissen — 11 december 2026
+
+Broncommit `a4c0ff58a` geeft 27 functies in 26 modules een naam die hun eigen
+betekenis draagt. Dit zijn verschillende operaties met toevallig dezelfde
+naam, geen aanleiding om hun verschillende bevoegdheden of opslag te delen.
+Bijvoorbeeld merkmanifestcontrole is geen auditcontrole, en een fiscale bron
+is geen communicatiebron. Publieke propertynamen blijven via expliciete
+aliassen gelijk; bestaande aanroepers houden hetzelfde contract.
+
+De volledige syntaxboom is voor en na elke wijziging vergeleken, met alleen
+de genoemde binding en de equivalente shorthand/aliasvorm uitgezonderd.
+Alle 27 vergelijkingen slagen; **306/306** gedragstoetsen over 27 bestanden
+slagen eveneens. De verse officiële meting daalt van **181 naar 158** groepen
+met een conflicterende functienaam: vier van de hernoemingen halen hun grotere
+groep nog niet onder de meldgrens. Dit is geen bewijs dat alle resterende
+namen of logische dubbelingen zijn afgebouwd. Omvang blijft 326 plus een harde
+overschrijding. De ratel is alleen aangescherpt; geen vervaldatum is veranderd.
+
+| Module | Oude binding | Eigen betekenis |
+|---|---|---|
+| `server/kern/aanmeldingen/abonnementsdiensten.js` | `organisatie` | `organisatieMagDienst` — Toets of een organisatiecontract deze dienst toelaat; geen organisatieobject of vlootbeeld. |
+| `server/kern/afdelingen/kameradvies.js` | `regelAdvies` | `kamerKnelpuntAdvies` — Advies uit open kamertaken en KPI-signalen; geen vakadvies of rampenbesluit. |
+| `server/kern/tenant/merkkern.js` | `verifieer` | `verifieerMerkmanifest` — HMAC-controle van een tenantmerkmanifest; geen auditketen of transactiepoort. |
+| `server/kern/koppelvlak.js` | `staatVan` | `koppelvlakBevestiging` — Stand van gelezen bronvelden en bevestigde specificatie; geen levenslijn of avondplan. |
+| `server/kern/klok.js` | `seintje` | `meldKloksignaal` — SSE- en pushmelding van een wekker; geen bank- of betaalmelding. |
+| `server/kern/bank/rekeningen.js` | `detail` | `rekeningDetail` — Geautoriseerd rekeningbeeld op IBAN en codenaam; geen product- of boekingsdetail. |
+| `server/kern/comm/deelnemer.js` | `concept` | `bewaarGespreksconcept` — Bewaart een gesprekconcept na deelnemerstoets; geen generatief bericht of OV-plan. |
+| `server/kern/isolatie/herkomst.js` | `keurIn` | `keurHerkomstwoorden` — Controleert herkomstklassen en effectnamen; geen activering van een beschermstand. |
+| `server/kern/samen-toegang.js` | `gebruik` | `verbruikSamencode` — Verhoogt gebruik van een Samen-bearer; geen bestandquotum of pin-intentie. |
+| `server/kern/bewijsvlak/v3-transaction.js` | `snapshot` | `transactieGezondheidsbeeld` — Bevroren leesbeeld van schrijfgezondheid en open incidenten; geen fabric- of bronkopie. |
+| `server/kern/festival/toegang.js` | `aanwezig` | `telFestivalAanwezigen` — Telt de laatste in/uit-scan per pas, dag en telplek; geen clipstatus of plaatswaarneming. |
+| `server/kern/webdomein-html.js` | `pagina` | `paginaBlokken` — Kiest gepubliceerde siteblokken op slug; geen code-inventaris of objectpagina. |
+| `server/kern/fiscaal/bronnen/index.js` | `maakBronnen` | `maakFiscaleBronnen` — Bouwt de fiscale regelbronadapters en hun signalen; geen communicatiemiddelen of gezondheidsbronnen. |
+| `server/kern/command/beleid.js` | `geschiedenis` | `beleidsregelGeschiedenis` — Versies van een Command-beleidsregel; geen contracttijdlijn of fiscale jaargang. |
+| `server/kern/tenant/merkkern.js` | `grondslag` | `merkOndertekenbasis` — Canonieke velden voor de merkhandtekening; geen simulatiegrondslag of bestuursbevoegdheid. |
+| `server/kern/command/toezicht.js` | `claims` | `toezichtClaims` — Collectie van toezichtclaims; geen commerciele claim of horecapasbewijs. |
+| `server/kern/magnaat-leven/contract.js` | `termijn` | `openVolgendeContracttermijn` — Opent de volgende synthetische klantopdracht en meldt haar deadline; geen termijnberekening. |
+| `server/kern/commercie/contract/verplichting.js` | `verlooptBinnen` | `verplichtingenBinnenTermijn` — Actieve verplichtingen die binnen de periode eindigen; geen payroll-dekking of Concern-contracten. |
+| `server/kern/mall/aanvraag-acties.js` | `controle` | `controleerAanvraagHandeling` — Toetst aanvraagversie en beschikbare actorhandeling; geen abonnementstoets of voorkeurvraag. |
+| `server/kern/payroll/contracten.js` | `opDatum` | `arbeidscontractOpDatum` — Zoekt de geldige versie van een personeelscontract; geen regelpakket of Concern-tijdlijn. |
+| `server/kern/fiscaal/regelbron.js` | `tariefOp` | `brontariefOpDatum` — Tarief uit de geldende fiscale bron op datum; geen kostprijs- of jaargangbedrag. |
+| `server/kern/fiscaal/tarief.js` | `tariefVan` | `zaakBtwTarief` — Btw-tabelwaarde voor het land en de categorie van een zaak; geen mobiliteitsprijs of regelsom. |
+| `server/kern/loop-fabric/constitution.js` | `manifest` | `constitutionManifest` — Geeft de constitutionele fabricregels en verboden capabilities; geen merk- of toestelpakket. |
+| `server/kern/stadsweefsel/tijdreeksen.js` | `zoneVan` | `stadszoneVanGebied` — Zoekt de bestuurlijke zone in het gebiedspad; geen tijdzone of bewegingszone. |
+| `server/kern/rtgone-idem.js` | `vingerafdruk` | `oneAanvraagVingerafdruk` — Canonieke verzoekinhoud zonder idem-sleutel; geen betaal- of pintombstone-hash. |
+| `server/kern/vonk/selectie.js` | `pastBij` | `voldoetAanMatchwensen` — Toetst geslacht, leeftijd en afstand aan persoonlijke matchwensen; geen handelsbod of reisoptie. |
+| `server/kern/tijdzone.js` | `moment` | `lokaalTijdstip` — Zet kalenderdatum en lokale minuten om naar een exact tijdstip; geen sociaal moment of subsidiefase. |
+
+
 ## Eventdiensten en het coachgeheugen — 11 december 2026
 
 Broncommit `3e437cf01` maakt het keukencoachgeheugen prive per eventdienst.

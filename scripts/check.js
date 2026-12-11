@@ -4511,7 +4511,7 @@ console.log('\n55) de dubbeltik staat na elke andere res.json-wikkel');
      kijken: hij kan de dubbeltik opnieuw onzichtbaar maken. De lijst staat hier
      bij naam, dus hij groeit niet stil. */
   const BEKEND = {
-    'server/middleware/compressie.js': 'jsonGzip -- staat VOOR de dubbeltik, precies daarom bestaat deze regel',
+    'server/middleware/compressie-json.js': 'jsonGzip -- via compressie.js gemount VOOR de dubbeltik; dezelfde registratievolgorde, bevestigd door dubbeltikgzip.test.js',
     'server/opzet/lijfpoort.js': 'het zaakdoos-journaal; staat voor de dubbeltik en verandert het antwoord niet',
     'server/opzet/liegpoort.js': 'meetgereedschap, draait alleen met RTG_LIEG en nooit in een echte rit',
     'server/lib/dubbeltik.js': 'de dubbeltik zelf',

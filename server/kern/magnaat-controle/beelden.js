@@ -34,7 +34,11 @@ module.exports = ({ state, puntMetOverride, puntRuw, actorContext, rechtenVoor, 
     };
   }
 
-  function publiekTaak(t, stand = state(), ix = indexVoor(graph())) {
+  // Publieke callbacks ontvangen ook Array.map-index en -lijst. Alleen de
+  // interne projectie mag een expliciete stand en index meekrijgen.
+  function publiekTaak(t) { return projecteerTaak(t, state(), indexVoor(graph())); }
+
+  function projecteerTaak(t, stand, ix) {
     const punt = puntMetOverride(ix.puntOpId.get(schoon(t.puntId, 80)), stand, ix);
     return {
       id: t.id, puntId: t.puntId, titel: t.titel, omschrijving: t.omschrijving,
@@ -57,7 +61,7 @@ module.exports = ({ state, puntMetOverride, puntRuw, actorContext, rechtenVoor, 
       if (ctx.boardroom) return true;
       if (punt.kantoor.id !== ctx.kantoorId) return false;
       return coordinator || t.toegewezenRol === ctx.rol || t.toegewezenRol === 'Iedereen';
-    }).map(t => publiekTaak(t, stand, ix));
+    }).map(t => projecteerTaak(t, stand, ix));
   }
 
   function samenvatting(punten) {

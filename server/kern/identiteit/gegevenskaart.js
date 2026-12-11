@@ -24,7 +24,7 @@
 
 const { SOORTEN, WAAR, HERKOMST, GRONDEN } = require('./gegevenssoorten');
 const { termijnVan } = require('./gegevenstermijn');
-const { maakPeilingen } = require('./gegevenspeiling');
+const { maakPeilingen, maakBeoordelaar } = require('./gegevenspeiling');
 /* DE DOELEN ERBIJ. De kaart noemde per gegeven EEN doel, in een zin -- en dat
    was precies de belofte in tekst waar LAT-regel 6 voor waarschuwt. Nu komt de
    lijst uit ./doelen.js, waar hij ook wordt AFGEDWONGEN, en de zin blijft staan
@@ -49,30 +49,7 @@ function maakGegevenskaart({ accounts, sessieregister, toestellen, commercieel, 
 
   const peiling = maakPeilingen({ accounts, sessieregister, toestellen, commercieel, inzagekaart });
 
-  /* Een peiling die stukloopt is GEEN "nee". Hij komt terug als onbekend met de
-     storing erbij, want een kaart die een storing als afwezigheid toont, liegt
-     precies op het moment dat het ertoe doet. */
-  function peil(soort, u, md, key, storing) {
-    if (!soort.meet) return { aanwezig: null, waarom: 'Deze kaart peilt dit niet; het staat hier omdat het bestaat en niet omdat het gemeten is.' };
-    /* HIER GING HET EEN KEER MIS, EN PRECIES ZOALS DE KOP HET VERBIEDT. Een
-       kluis die niet opengaat leverde `md = null`, en dan zeggen de
-       dossier-peilingen hieronder keurig `false` -- oftewel "u heeft geen
-       adres" op het moment dat we het niet KUNNEN weten. De storing moet dus
-       meereizen tot hier; hem opvangen bij de bron en dan doorgaan is precies
-       de vorm waarin een laag zijn eigen regel breekt. */
-    if (storing && soort.meet.startsWith('dossier:')) {
-      return { aanwezig: null, waarom: 'Uw dossier kon niet worden gelezen; dit is dus onbekend en niet afwezig.' };
-    }
-    const fn = peiling[soort.meet];
-    if (!fn) return { aanwezig: null, waarom: 'Er is voor dit gegeven geen peiling gebouwd.' };
-    try {
-      const uit = fn(u, md, key);
-      if (uit === null || uit === undefined) return { aanwezig: null, waarom: 'De laag die dit bezit is hier niet aangesloten.' };
-      return { aanwezig: !!uit };
-    } catch (e) {
-      return { aanwezig: null, waarom: 'De peiling liep stuk; dit is dus onbekend en niet afwezig.' };
-    }
-  }
+  const peil = maakBeoordelaar(peiling);
 
   function kaartVan(key, account) {
     const u = account && accounts.getUserById ? accounts.getUserById(account.id) : null;

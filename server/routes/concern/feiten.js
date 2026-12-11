@@ -12,7 +12,7 @@
 const { duidBestuurder } = require('../../kern/concern/persoon');
 
 module.exports = (kern, { mijn, stuur, nietGevonden }) => {
-  const { app, auth, entiteitBeeld, entiteitGeschiedenis, tijdZet, tijdBeeindig, tijdOpDatum } = kern;
+  const { app, auth, concern } = kern;
 
   /* ---- de juridische feiten (de tijdmachine) ----
      Elk feit draagt een bron; ./kern/concern/bron.js weigert het zonder. `wie`
@@ -26,7 +26,7 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
        (kern/concern/persoon.js): een tekengrens moet weten wie het is. */
     const d = await duidBestuurder(soort, req.body, kern.keyVanCodenaam);
     if (!d.ok) return stuur(res, d);
-    stuur(res, tijdZet(e.id, soort, Object.assign({}, d.body, { wie: req.session.key })));
+    stuur(res, concern.tijdZet(e.id, soort, Object.assign({}, d.body, { wie: req.session.key })));
   });
 
   app.post('/api/concern/feit/beeindig', auth, (req, res) => {
@@ -38,8 +38,8 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
        deze regel beeindigde een eigen entiteit plus andermans feit-id diens
        bestuurder (test/concern-routes.test.js). Dezelfde 404 als "bestaat niet". */
     const feitId = String(b.feit || '');
-    if (!entiteitGeschiedenis(e).some(f => f.id === feitId)) return stuur(res, { status: 404, error: 'Dit gegeven bestaat niet.' });
-    stuur(res, tijdBeeindig(feitId, b.tot, Object.assign({}, b, { wie: req.session.key })));
+    if (!concern.entiteitGeschiedenis(e).some(f => f.id === feitId)) return stuur(res, { status: 404, error: 'Dit gegeven bestaat niet.' });
+    stuur(res, concern.tijdBeeindig(feitId, b.tot, Object.assign({}, b, { wie: req.session.key })));
   });
 
   /* DE TIJDMACHINE ZELF: geef een datum en je krijgt de entiteit zoals zij er
@@ -47,14 +47,14 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
   app.post('/api/concern/opdatum', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    res.json(Object.assign({ ok: true, entiteit: entiteitBeeld(e, (req.body || {}).op) },
-      tijdOpDatum(e.id, (req.body || {}).op)));
+    res.json(Object.assign({ ok: true, entiteit: concern.entiteitBeeld(e, (req.body || {}).op) },
+      concern.tijdOpDatum(e.id, (req.body || {}).op)));
   });
 
   app.post('/api/concern/geschiedenis', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
     const b = req.body || {};
-    res.json({ ok: true, geschiedenis: entiteitGeschiedenis(e, b.soort || null, b.sleutel || null) });
+    res.json({ ok: true, geschiedenis: concern.entiteitGeschiedenis(e, b.soort || null, b.sleutel || null) });
   });
 };

@@ -8,9 +8,9 @@ function controleer(g, medewerkerId, employmentId, kern, dag) {
   if (!employmentId) return null;
   if (!l || !g.w.entiteitId || !l.rtgKey)
     return { status: 409, error: 'Koppel eerst de werkruimte aan een entiteit en de medewerker aan diens RTG-account.' };
-  if (!kern || typeof kern.employmentVind !== 'function')
+  if (!kern || !kern.concernWerk || typeof kern.concernWerk.employmentVind !== 'function')
     return { status: 503, error: 'De dienstverbandbron is niet beschikbaar.' };
-  const e = kern.employmentVind(employmentId);
+  const e = kern.concernWerk.employmentVind(employmentId);
   const personen = [l.rtgKey, l.rtgCodenaam].filter(Boolean);
   if (!e || e.entiteit !== g.w.entiteitId || e.soort !== 'employment' || !personen.includes(e.persoon))
     return { status: 404, error: 'Geen passend dienstverband binnen deze werkruimte.' };

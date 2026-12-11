@@ -29,12 +29,12 @@ const BESTUURSVRAGEN = ['gereedheid', 'eenheid', 'wieGeraakt', 'reconstrueer', '
 const LEESROLLEN = ['ACADEMY_OWNER', 'QUALITY_AUTHORITY', 'KNOWLEDGE_OWNER', 'ASSESSMENT_AUTHORITY'];
 
 module.exports = (kern) => {
-  const { app, auth, db, save, accounts, kluisAuth, employmentVanPersoon, entiteitVind } = kern;
+  const { app, auth, db, save, accounts, kluisAuth, concernLeerhuis } = kern;
   /* Besluit B2: de relatie komt uit de bron van het leerhuis (kern/leerhuis/bron.js).
      rtfos wordt pas NA dit bestand opgehangen (opzet/kernlaag7.js), dus die
      bron wordt bij de vraag opgezocht en niet bij het ophangen. */
   const rtfInStad = (key, stad) => !!(kern.rtfos && kern.rtfos.vrijwilligerportaal.account.inStad(key, stad));
-  const bronToets = require('../kern/leerhuis/bron').maakBronToets({ accounts, employmentVanPersoon, entiteitVind, rtfInStad });
+  const bronToets = require('../kern/leerhuis/bron').maakBronToets({ accounts, employmentVanPersoon: concernLeerhuis.employmentVanPersoon, entiteitVind: concernLeerhuis.entiteitVind, rtfInStad });
   const educationReleaseToets=(releaseRef,academyOrganization,academyContext)=>kern.library.education.resolve({
     releaseRef,academyOrganization,academyContext});
   const leerhuis = maakLeerhuis({ db, save, bijeen, inBundel, bronToets, educationReleaseToets });

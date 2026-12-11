@@ -6,7 +6,7 @@ function omgeving() {
   const l = { id: 'L', status: 'actief', rtgKey: 'key-1', rtgCodenaam: 'Code-1', rollen: [] };
   const e = { id: 'E', soort: 'employment', entiteit: 'ENT', persoon: 'key-1', van: '2027-01-01', tot: null };
   const g = { w: { entiteitId: 'ENT', leden: { L: l } }, l: { naam: 'HR' }, rechten: ['recht', 'mens'] };
-  const kern = { employmentVind: id => id === e.id ? e : null };
+  const kern = { concernWerk: { employmentVind: id => id === e.id ? e : null } };
   return { l, e, g, kern, dag: () => '2026-12-08' };
 }
 test('onleesbare actuele bron stopt vóór werkpoort en mutatie', async () => {

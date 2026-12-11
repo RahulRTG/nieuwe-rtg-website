@@ -38,26 +38,32 @@ module.exports = (ctx) => {
   const opslag = require('./opslag')({ db });
   const k = { db, save, crypto, schoon, findSupplier, vandaag: ctx.vandaag, opslag };
 
-  Object.assign(k, require('./tijd')(k));
-  Object.assign(k, require('./duiding')(k));
-  Object.assign(k, require('./entiteit')(k));
-  Object.assign(k, require('./vestiging')(k));
-  Object.assign(k, require('./graaf')(k));
+  // De interne context bezit opslag en afhankelijkheden; de gevel uitsluitend domeinfuncties.
+  const api = {};
+  function koppelConcernDeel(deel) {
+    Object.assign(k, deel);
+    Object.assign(api, deel);
+  }
+  koppelConcernDeel(require('./tijd')(k));
+  koppelConcernDeel(require('./duiding')(k));
+  koppelConcernDeel(require('./entiteit')(k));
+  koppelConcernDeel(require('./vestiging')(k));
+  koppelConcernDeel(require('./graaf')(k));
   /* codenaamVan gaat ALLEEN naar het dienstverband: daar leest hij een
      ledensleutel ook als codenaam (zie `wie()` in ./employment.js). */
-  Object.assign(k, require('./employment')(Object.assign({}, k, { codenaamVan: ctx.codenaamVan })));
-  Object.assign(k, require('./scope')(k));
+  koppelConcernDeel(require('./employment')(Object.assign({}, k, { codenaamVan: ctx.codenaamVan })));
+  koppelConcernDeel(require('./scope')(k));
   /* De collectietransactie gaat ALLEEN naar de uitnodiging, en niet in `k`:
-     `k` wordt aan het eind op de kern gezet, en dan reikte elk ander domein er
+     `k` werd vroeger aan het eind op de kern gezet, en dan reikte elk ander domein er
      ongevraagd naar (de domeingrens ving dat bij werving). */
-  Object.assign(k, require('./uitnodiging')(Object.assign({}, k, { bewerkCollectie: ctx.bewerkCollectie })));
-  Object.assign(k, require('./aanname')(k));
-  Object.assign(k, require('./readiness')(k));
-  Object.assign(k, require('./verandering')(k));
+  koppelConcernDeel(require('./uitnodiging')(Object.assign({}, k, { bewerkCollectie: ctx.bewerkCollectie })));
+  koppelConcernDeel(require('./aanname')(k));
+  koppelConcernDeel(require('./readiness')(k));
+  koppelConcernDeel(require('./verandering')(k));
   /* Document Intelligence en Discovery komen als LAATSTE: zij lezen alles wat
      hierboven staat en schrijven via entiteitNieuw/tijdZet. Andersom zou een
      halve context krijgen -- en dan valt de bevestiging stil in het niets. */
-  Object.assign(k, require('./voorstel')(Object.assign(k, { ondernemingVind: ctx.ondernemingVind })));
+  koppelConcernDeel(require('./voorstel')(Object.assign(k, { ondernemingVind: ctx.ondernemingVind })));
 
   /* ---- de twee samenvattingen ----
 
@@ -143,5 +149,5 @@ module.exports = (ctx) => {
     return wat.length ? wat.join(', ') : null;
   }
 
-  return Object.assign(k, { concernOverzicht, werkOverzicht, concernHangtAan: hangtAan });
+  return Object.assign(api, { concernOverzicht, werkOverzicht, concernHangtAan: hangtAan });
 };

@@ -8,8 +8,7 @@
 'use strict';
 
 module.exports = (kern, { mijn, stuur, nietGevonden }) => {
-  const { app, auth, employmentVanPersoon, scopeMag, scopeFunctiescheiding,
-    kwalificatieZet, kwalificatiesVan } = kern;
+  const { app, auth, concern } = kern;
 
   /* ---- rechten ----
      Deze route VERLEENT NIETS. Zij antwoordt op "mag deze persoon dit, hier?"
@@ -23,7 +22,7 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
     /* De uitslag gaat ONGEWIJZIGD de deur uit. Er stond hier even een `ok: true`
        omheen, en dat is precies verkeerd: scopeMag() draagt zijn eigen `ok`, en
        een tweede eromheen maakt van "mag niet" een geslaagd antwoord. */
-    res.json(scopeMag(String(b.persoon || ''), String(b.recht || ''), doel,
+    res.json(concern.scopeMag(String(b.persoon || ''), String(b.recht || ''), doel,
       /* `binnen`: anders las een eigenaar via `bijna` iemands rollen bij ANDERE werkgevers. */
       { kwalificatie: b.kwalificatie || null, binnen: e.id }));
   });
@@ -31,7 +30,7 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
   app.post('/api/concern/functiescheiding', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    res.json(Object.assign({ ok: true }, scopeFunctiescheiding(e.id)));
+    res.json(Object.assign({ ok: true }, concern.scopeFunctiescheiding(e.id)));
   });
 
   /* ---- kwalificaties ----
@@ -44,9 +43,9 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
        hieronder. Zonder deze regel zette een eigen entiteit een kwalificatie
        (de werkelijke toegang) op een willekeurige persoon (test/concern-routes.test.js). */
     const persoon = String((req.body || {}).persoon || '');
-    const werkt = employmentVanPersoon(persoon, true).some(x => x.entiteit === e.id);
+    const werkt = concern.employmentVanPersoon(persoon, true).some(x => x.entiteit === e.id);
     if (!werkt) return stuur(res, { status: 404, error: 'Deze persoon werkt hier niet.' });
-    stuur(res, kwalificatieZet(req.body || {}));
+    stuur(res, concern.kwalificatieZet(req.body || {}));
   });
 
   app.post('/api/concern/kwalificaties', auth, (req, res) => {
@@ -56,8 +55,8 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
     /* Alleen van iemand die hier werkt: kwalificaties van een willekeurige
        codenaam opvragen zou een leesbare persoonslijst opleveren. */
     const persoon = String(b.persoon || '');
-    const werkt = employmentVanPersoon(persoon, true).some(x => x.entiteit === e.id);
+    const werkt = concern.employmentVanPersoon(persoon, true).some(x => x.entiteit === e.id);
     if (!werkt) return stuur(res, { status: 404, error: 'Deze persoon werkt hier niet.' });
-    res.json({ ok: true, kwalificaties: kwalificatiesVan(persoon) });
+    res.json({ ok: true, kwalificaties: concern.kwalificatiesVan(persoon) });
   });
 };

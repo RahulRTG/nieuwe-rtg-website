@@ -33,13 +33,13 @@ const DAGEN_VOORUIT = 7;
 module.exports = ({ bronnen, instellingen }) => {
   function mensenVan(code, k, ontbreekt) {
     const staff = (k.accounts.listStaff(code) || []).map(s => ({ id: s.id, rol: s.role, lid: s.member_id != null ? Number(s.member_id) : null }));
-    const vest = k.vestigingVanUnit ? k.vestigingVanUnit(code) : null;
+    const vest = k.concernPlanning.vestigingVanUnit(code);
     if (!vest) ontbreekt.push({ veld: 'inDienst', reden: 'Deze zaak hangt aan geen vestiging van een entiteit; zonder werkgever is er geen dienstverband, dus niemand telt als in dienst.' });
     let zonderAccount = 0, zonderDienstverband = 0;
     const mensen = staff.map(s => {
       let inDienst = null;
       if (vest && s.lid != null) {
-        const lopen = (k.employmentVanPersoon('user-' + s.lid, true) || []).filter(e => e.entiteit === vest.entiteit);
+        const lopen = (k.concernPlanning.employmentVanPersoon('user-' + s.lid, true) || []).filter(e => e.entiteit === vest.entiteit);
         if (lopen.length) {
           const van = lopen.map(e => e.van).filter(Boolean).sort()[0] || null;
           const tot = lopen.some(e => !e.tot) ? null : lopen.map(e => e.tot).sort().pop();

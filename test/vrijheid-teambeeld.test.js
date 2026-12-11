@@ -22,7 +22,7 @@ function bronnen(extra) {
     { id: 5, role: 'staff', member_id: 105, supplier_code: 'KIKUNOI' }    // geen dienstverband
   ];
   const dienstverband = { 'user-101': 'ENT1', 'user-102': 'ENT1', 'user-103': 'ENT1', 'user-105': 'ANDERE' };
-  return Object.assign({
+  const bron = Object.assign({
     accounts: { listStaff: (code) => code === 'KIKUNOI' ? staff : [] },
     findSupplier: () => ({ roosterVast: { [VANDAAG]: { 2: 'Ochtend 07:00-15:00' } } }),
     vestigingVanUnit: (code) => code === 'KIKUNOI' ? { id: 'V1', entiteit: 'ENT1', units: ['KIKUNOI'] } : null,
@@ -31,6 +31,8 @@ function bronnen(extra) {
     vakbewijzenVan: (sleutel) => sleutel === 'lid:103'
       ? [{ wat: 'kassa_l3', tot: '2027-01-01', geldig: true, afgetekend: { door: 'Kantoor RTG' } }] : []
   }, extra || {});
+  const { vestigingVanUnit, employmentVanPersoon, ...overig } = bron;
+  return { ...overig, concernPlanning: { vestigingVanUnit, employmentVanPersoon } };
 }
 
 function huis(extra) {

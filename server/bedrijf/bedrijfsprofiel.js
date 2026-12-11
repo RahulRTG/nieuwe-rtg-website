@@ -14,15 +14,15 @@ module.exports = ({ app, kern, werkPoort }) => {
       return res.status(403).json({ error: 'Open uw eigen gekoppelde werkruimtelidmaatschap.', recht: 'werkruimte' });
     if (!g.w.entiteitId) return res.json({ ok: true, gekoppeld: false, vestigingen: [],
       uitleg: 'Deze werkruimte is nog niet aan een Concern-entiteit gekoppeld.' });
-    const e = kern.entiteitVind(g.w.entiteitId);
+    const e = kern.concernWerk.entiteitVind(g.w.entiteitId);
     if (!e) return res.status(404).json({ error: 'Geen toegankelijke bedrijfsstructuur gevonden.' });
     const eigenaar = e.eigenaar === sessie.key;
-    const zichtbaar = kern.vestigingVanEntiteit(e.id).filter(v => eigenaar ||
-      kern.scopeMag(sessie.key, 'werkruimte', { soort: 'vestiging', id: v.id }, { binnen: e.id }).ok === true);
+    const zichtbaar = kern.concernWerk.vestigingVanEntiteit(e.id).filter(v => eigenaar ||
+      kern.concernWerk.scopeMag(sessie.key, 'werkruimte', { soort: 'vestiging', id: v.id }, { binnen: e.id }).ok === true);
     if (!eigenaar && !zichtbaar.length)
       return res.status(404).json({ error: 'Geen toegankelijke bedrijfsstructuur gevonden.' });
     const vestigingen = zichtbaar.map(v => {
-      const beeld = kern.vestigingBeeld(v);
+      const beeld = kern.concernWerk.vestigingBeeld(v);
       return { id: beeld.id, naam: beeld.naam, bedrijfsprofiel: beeld.bedrijfsprofiel };
     });
     res.json({ ok: true, gekoppeld: true, werkruimte: g.w.code, inzage: eigenaar ? 'eigenaar' : 'scoped-beheer',

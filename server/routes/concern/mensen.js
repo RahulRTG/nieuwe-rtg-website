@@ -11,56 +11,52 @@
    bedrijf -- zou hij eerst moeten bewijzen dat hij erbij hoort, dan kon niemand
    ooit ergens beginnen. Wat hem binnenlaat is de code, en die is eenmalig. */
 module.exports = (kern, hulp) => {
-  const { app, auth, employmentVind, employmentNieuw, employmentBeeindig, employmentZet,
-    employmentVanEntiteit, employmentOpDatum, employmentOrganigram,
-    uitnodigingNieuw, uitnodigingAccepteer, uitnodigingIntrek, uitnodigingRoteer, uitnodigingVind,
-    uitnodigingVanEntiteit, uitnodigingBulk, uitnodigingBulkVerstuur,
-    werkOverzicht, entiteitVind } = kern;
+  const { app, auth, concern } = kern;
   const { mijn, stuur, nietGevonden } = hulp;
 
   /* ---- wat IK zelf heb ----
      Geen entiteit-eis: dit gaat over de aanvrager zelf. De ledensleutel komt uit
      de sessie, dus niemand leest andermans werkplekken. */
   app.post('/api/concern/mijnwerk', auth, (req, res) => {
-    res.json(werkOverzicht(req.session.key));
+    res.json(concern.werkOverzicht(req.session.key));
   });
 
   /* ---- uitnodigen ---- */
   app.post('/api/concern/uitnodigen', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    stuur(res, uitnodigingNieuw(req.session.key, Object.assign({}, req.body, { entiteit: e.id })));
+    stuur(res, concern.uitnodigingNieuw(req.session.key, Object.assign({}, req.body, { entiteit: e.id })));
   });
 
   app.post('/api/concern/uitnodigingen', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    res.json({ ok: true, uitnodigingen: uitnodigingVanEntiteit(e.id) });
+    res.json({ ok: true, uitnodigingen: concern.uitnodigingVanEntiteit(e.id) });
   });
 
   /* ACCEPTEREN. `persoon` komt uit de GEVERIFIEERDE sessie en nooit uit het
      lichaam -- anders accepteert de een op naam van de ander. Dezelfde regel als
      bij ondernemingAanvraag(). */
   app.post('/api/concern/uitnodiging/accepteer', auth, async (req, res) => {
-    stuur(res, await uitnodigingAccepteer(String((req.body || {}).code || ''), req.session.key));
+    stuur(res, await concern.uitnodigingAccepteer(String((req.body || {}).code || ''), req.session.key));
   });
 
   /* Intrekken en roteren: alleen de eigenaar van de entiteit. Roteren geeft een
      nieuwe code (kaal, alleen in dit antwoord) en trekt de vorige in. */
   const eigenUitnodiging = (req) => {
-    const u = uitnodigingVind(String((req.body || {}).uitnodiging || ''));
-    const e = u && entiteitVind(u.entiteit);
+    const u = concern.uitnodigingVind(String((req.body || {}).uitnodiging || ''));
+    const e = u && concern.entiteitVind(u.entiteit);
     return e && e.eigenaar === req.session.key ? u : null;
   };
   app.post('/api/concern/uitnodiging/intrek', auth, async (req, res) => {
     const u = eigenUitnodiging(req);
     if (!u) return stuur(res, { status: 404, error: 'Deze uitnodiging bestaat niet.' });
-    stuur(res, await uitnodigingIntrek(u, req.session.key));
+    stuur(res, await concern.uitnodigingIntrek(u, req.session.key));
   });
   app.post('/api/concern/uitnodiging/roteer', auth, async (req, res) => {
     const u = eigenUitnodiging(req);
     if (!u) return stuur(res, { status: 404, error: 'Deze uitnodiging bestaat niet.' });
-    stuur(res, await uitnodigingRoteer(u, req.session.key));
+    stuur(res, await concern.uitnodigingRoteer(u, req.session.key));
   });
 
   /* Bulk in twee stappen: eerst wat er uit het bestand komt (met de
@@ -69,13 +65,13 @@ module.exports = (kern, hulp) => {
   app.post('/api/concern/bulk/lees', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    stuur(res, uitnodigingBulk(req.session.key, e.id, (req.body || {}).regels));
+    stuur(res, concern.uitnodigingBulk(req.session.key, e.id, (req.body || {}).regels));
   });
 
   app.post('/api/concern/bulk/verstuur', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    stuur(res, uitnodigingBulkVerstuur(req.session.key, e.id, (req.body || {}).voorstel));
+    stuur(res, concern.uitnodigingBulkVerstuur(req.session.key, e.id, (req.body || {}).voorstel));
   });
 
   /* ---- dienstverbanden ---- */
@@ -84,14 +80,14 @@ module.exports = (kern, hulp) => {
     if (!e) return stuur(res, nietGevonden);
     const b = req.body || {};
     res.json({ ok: true,
-      mensen: b.op ? employmentOpDatum(e.id, b.op) : employmentVanEntiteit(e.id, !!b.ookOud),
+      mensen: b.op ? concern.employmentOpDatum(e.id, b.op) : concern.employmentVanEntiteit(e.id, !!b.ookOud),
       op: b.op || null });
   });
 
   app.post('/api/concern/mens/nieuw', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    stuur(res, employmentNieuw(Object.assign({}, req.body, { entiteit: e.id })));
+    stuur(res, concern.employmentNieuw(Object.assign({}, req.body, { entiteit: e.id })));
   });
 
   /* De inhaalslag voor aannames van voor de brug (kern/concern/aanname.js),
@@ -107,7 +103,7 @@ module.exports = (kern, hulp) => {
     const code = String((req.body || {}).code || '').toUpperCase();
     const personeel = hulp.personeelVan(code).map(st => ({ id: st.id, naam: st.name,
       rol: st.func || (st.role === 'manager' ? 'Manager' : ''), memberId: st.member_id }));
-    stuur(res, kern.dienstverbandInhaal({ zaak: code, vestiging: v.id, personeel, keuze }));
+    stuur(res, kern.concern.dienstverbandInhaal({ zaak: code, vestiging: v.id, personeel, keuze }));
   }
   app.post('/api/concern/vestiging/inhaal', auth, (req, res) => inhaal(req, res, undefined));
   app.post('/api/concern/vestiging/inhaal/bevestig', auth, (req, res) => {
@@ -121,9 +117,9 @@ module.exports = (kern, hulp) => {
      en niet langs het dienstverband zelf. Anders zou een employment-id uit het
      lichaam genoeg zijn om andermans personeel te ontslaan. */
   function mijnEmployment(req) {
-    const emp = employmentVind(String((req.body || {}).employment || ''));
+    const emp = concern.employmentVind(String((req.body || {}).employment || ''));
     if (!emp) return null;
-    const e = entiteitVind(emp.entiteit);
+    const e = concern.entiteitVind(emp.entiteit);
     if (!e || e.eigenaar !== req.session.key) return null;
     return emp;
   }
@@ -131,19 +127,19 @@ module.exports = (kern, hulp) => {
   app.post('/api/concern/mens/zet', auth, (req, res) => {
     const emp = mijnEmployment(req);
     if (!emp) return stuur(res, nietGevonden);
-    stuur(res, employmentZet(emp, req.body || {}));
+    stuur(res, concern.employmentZet(emp, req.body || {}));
   });
 
   app.post('/api/concern/mens/uitdienst', auth, (req, res) => {
     const emp = mijnEmployment(req);
     if (!emp) return stuur(res, nietGevonden);
-    stuur(res, employmentBeeindig(emp, (req.body || {}).per));
+    stuur(res, concern.employmentBeeindig(emp, (req.body || {}).per));
   });
 
   /* Het organigram wordt niet getekend maar gevolgd uit de dienstverbanden. */
   app.post('/api/concern/organigram', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    res.json(Object.assign({ ok: true }, employmentOrganigram(e.id)));
+    res.json(Object.assign({ ok: true }, concern.employmentOrganigram(e.id)));
   });
 };

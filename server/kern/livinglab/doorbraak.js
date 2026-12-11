@@ -133,25 +133,7 @@ module.exports = (ctx) => {
     return { ok: true, studie: r.studie };
   }
 
-  /* De pijplijn van een heel lab: wat er uit het onderzoek is gerold en waar het
-     staat. Dit is het beeld waar een gemeente of subsidiegever naar vraagt. */
-  function pijplijn(labId) {
-    const lab = ctx.vindLab(labId); if (!lab) return { status: 404, error: 'Dit lab bestaat niet.' };
-    const rijen = [];
-    for (const s of ctx.S().studies) {
-      if (s.labId !== lab.id) continue;
-      for (const x of s.dossier.uitgangen)
-        rijen.push({ studieId: s.id, studie: s.titel, uitgang: x.uitgang, titel: x.titel,
-          status: x.status, graad: x.graad, bedrag: x.bedrag, ontvanger: x.ontvanger,
-          koppeling: x.koppeling, at: x.at });
-    }
-    const perStatus = {};
-    for (const st of STATUS) perStatus[st] = rijen.filter(r => r.status === st).length;
-    const perUitgang = kader.UITGANGEN.map(u => ({ uitgang: u.uitgang, naam: u.naam, icon: u.icon,
-      aantal: rijen.filter(r => r.uitgang === u.uitgang).length }));
-    return { ok: true, totaal: rijen.length, perStatus, perUitgang,
-      rijen: rijen.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 300) };
-  }
+  const { pijplijn } = require("./doorbraakbeeld")({ vindLab: id => ctx.vindLab(id), S: () => ctx.S(), STATUS });
 
   return { uitgangBij, uitgangZet, naarLab, vervolgStudie, pijplijn, EIS, STATUS };
 };

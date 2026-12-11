@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T19:59:58.820Z",
-    "commit": "960a9c773",
+    "op": "2026-12-11T20:29:57.556Z",
+    "commit": "56f856b23",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -24062,11 +24062,19 @@
       "scherp": "gezakt"
     },
     "vrijheid-saldo.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
+      "module": "server/kern/vrijheid/teambeeld.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "scherp": "gezakt"
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/workos-roster-mutant-evidence/vrijheid-saldo.test.js.evidence.json",
+        "sha256": "5a54ec9e0aa2b051f311cf083f57a43765dcda75dd48afefb03bf223dfdfb2f3",
+        "commit": "56f856b2394aca16933d7cb6066c85815f684195",
+        "sourceSha256": "c2e917b976e85c71b23eee3d4432a2f3126d0e2990b1179f918cad774a201187",
+        "testSha256": "63b1618006f8145a21657cde16a264c98b07be2611a435dc0beebd90fc937368"
+      }
     },
     "vrijheid-scherm.e2e.js": {
       "soort": "server",
@@ -24076,12 +24084,19 @@
       "scherp": "gezakt"
     },
     "vrijheid-teambeeld.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/eigencollectie.js",
-      "operator": "===->!==#0",
+      "module": "server/kern/vrijheid/teambeeld.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 2,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/workos-roster-mutant-evidence/vrijheid-teambeeld.test.js.evidence.json",
+        "sha256": "94d10d2b3bfa042fe47fe13eade6f73443da0d441cec94ee4352e6eff60fe245",
+        "commit": "56f856b2394aca16933d7cb6066c85815f684195",
+        "sourceSha256": "c2e917b976e85c71b23eee3d4432a2f3126d0e2990b1179f918cad774a201187",
+        "testSha256": "7e693e1fdce74b72d5e72f8072b8514bfb216bd253edde2c73e1c606b8f18368"
+      }
     },
     "vrijheid-verzuim.test.js": {
       "soort": "puur",

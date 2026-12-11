@@ -66,9 +66,7 @@ const OVERGANG = {
 
 const OPEN = new Set([STATUS.GEMELD, STATUS.ERKEND, STATUS.BETWIST]);
 
-function magOvergaan(van, naar) {
-  return Array.isArray(OVERGANG[van]) && OVERGANG[van].includes(naar);
-}
+const magOvergaan = require('./overgang')(OVERGANG);
 
 function maakPrijsmeldingen({ db, save, nu }) {
   const tijd = nu || klok.nu;

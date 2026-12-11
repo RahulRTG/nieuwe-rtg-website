@@ -38,8 +38,6 @@ const AF = new Set([STATUS.AFGESTEMD]);
 
 const RIJ_MAX = 5000;
 
-function magOvergaan(van, naar) {
-  return Array.isArray(OVERGANG[van]) && OVERGANG[van].includes(naar);
-}
+const magOvergaan = require('../overgang')(OVERGANG);
 
 module.exports = { STATUS, OVERGANG, OPEN, AF, RIJ_MAX, magOvergaan };

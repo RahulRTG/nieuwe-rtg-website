@@ -52,9 +52,7 @@ const OVERGANG = {
 const MAG_UITVOEREN = new Set([STAND.GEKEURD, STAND.BEZIG]);
 const MAX_STAPPEN = 200;
 
-function magOvergaan(van, naar) {
-  return Array.isArray(OVERGANG[van]) && OVERGANG[van].includes(naar);
-}
+const magOvergaan = require('../overgang')(OVERGANG);
 
 /* Een stap. `centen` mag nul zijn (een stap die geen geld kost telt wel mee in
    de volgorde), maar niet negatief: een negatieve stap zou het totaal omlaag

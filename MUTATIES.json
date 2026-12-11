@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T21:38:45.278Z",
-    "commit": "95910304c",
+    "op": "2026-12-11T22:13:22.151Z",
+    "commit": "a5acf4550",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -1251,6 +1251,21 @@
       "gezakt": 15,
       "scherp": "gezakt"
     },
+    "appstore-levensloop.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/appstore/uitgevers-besluit.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appstore-integration-mutant-evidence/appstore-levensloop.test.js.evidence.json",
+        "sha256": "802457688eeab1d7fe9a69e103eb9cccb27c56a00479acd1c5d14f9138be96ba",
+        "commit": "a5acf455066f7ee4080724f03a28874750fd3141",
+        "sourceSha256": "266fb3c74f9851dd954631aeb5717465a3a7291bfccce77e301e885c151f5058",
+        "testSha256": "c15651eaf6ef1e40bd90c5bdf1a975a4483fa335cdfbd82cbbefc8e91c11e337"
+      }
+    },
     "appstore-manifestlezer.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -1273,6 +1288,66 @@
       "operator": "liegpoort /api/",
       "gezakt": 12,
       "scherp": "gezakt"
+    },
+    "appstore-prive-lus.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/appstore/uitgifte.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appstore-integration-mutant-evidence/appstore-prive-lus.test.js.evidence.json",
+        "sha256": "a56d0c864b29b9d5c6427ca6f5780ccf8a4b8af762f579cb2336137961c1d4ea",
+        "commit": "a5acf455066f7ee4080724f03a28874750fd3141",
+        "sourceSha256": "3e5db996da9f69b8097789f8743792724cd959a79961576ec3553a4a8d8343bb",
+        "testSha256": "f713657e6827dd0e2e911de177e695c6f26663375d8ddeb07831b057cef8dcef"
+      }
+    },
+    "appstore-prive.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/routes/appstore/cel.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appstore-integration-mutant-evidence/appstore-prive.e2e.js.evidence.json",
+        "sha256": "5d586b605e580852cdf0693215d72914ae20c6340fa292ca4160fc1efa144000",
+        "commit": "a5acf455066f7ee4080724f03a28874750fd3141",
+        "sourceSha256": "3378e2d46fb6b50bde4d3d1831f124049e28a23ba5a6a237d10d6b1dc9f7573a",
+        "testSha256": "de8940eb38adfdc4903f8d314f43e70e99c62bf989161207b1868d3915fab102"
+      }
+    },
+    "appstore-samen.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/appstore/samen-moderatie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appstore-integration-mutant-evidence/appstore-samen.e2e.js.evidence.json",
+        "sha256": "4863e511305e11f625a462ef8d92cb4805236e3c9fabf24308f93b7f7a2a7e40",
+        "commit": "a5acf455066f7ee4080724f03a28874750fd3141",
+        "sourceSha256": "461874f396da29da0fa04c007844017ab350d36c2639e3289706e299d0ec5e8e",
+        "testSha256": "a339570f70c995498687499544010401aaa9d6e34a11b371410d17482a589718"
+      }
+    },
+    "appstore-samen.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/appstore/samen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appstore-integration-mutant-evidence/appstore-samen.test.js.evidence.json",
+        "sha256": "e0c1fa8129013cc66d0eb9a6a8544f1e60bf7317519a757b32affd5d71d1d61b",
+        "commit": "a5acf455066f7ee4080724f03a28874750fd3141",
+        "sourceSha256": "de8b188b88214f12c81c53a4d1775a1bb99f24ee33700689e61b496aeb570f03",
+        "testSha256": "e36c83210fd5c1164f3a7c053ad44d311c44f18e36702bc5c0ba2082b5bad9e7"
+      }
     },
     "appstore-teruggave-actor.test.js": {
       "soort": "puur",
@@ -10779,6 +10854,21 @@
       "gezakt": 1,
       "geprobeerd": 9
     },
+    "leerhuis-bouwtraject.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/leerhuis/bouwmissies.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appstore-integration-mutant-evidence/leerhuis-bouwtraject.test.js.evidence.json",
+        "sha256": "20804671ee2da1258b81b41e7039e71a1a3b785305acd3b76a362461841d6c03",
+        "commit": "a5acf455066f7ee4080724f03a28874750fd3141",
+        "sourceSha256": "f8927f7867e1236759e4ab195a7e214694baf70e95245c7cd0530d05fb997fbd",
+        "testSha256": "788fe745965214a56a8dbeec85417ed7abeb72afbef4ea1cf33a33e2a110f970"
+      }
+    },
     "leerhuis-grenzen.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13601,6 +13691,21 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "native-topology.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/start-met-motor.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/native-topology-mutant-evidence/native-topology.test.js.evidence.json",
+        "sha256": "a40ee87d2e30c450fc24fcba3f92195c2e5aec06804aec3127f417a90e3803ca",
+        "commit": "e14c03cd06316d789a313635e65448a107338974",
+        "sourceSha256": "5bea6b3add34d7176476d4f68fdd2014da4139255e69e42061eeabf9850e0428",
+        "testSha256": "ea6b9479a5019ae092989a1d1c188c861035d7cfbfe373ae0445fc9a156736b7"
+      }
     },
     "navigatie-ds.e2e.js": {
       "soort": "puur",
@@ -24089,6 +24194,21 @@
         "testSha256": "04fc0209706d0732ca834d962a6b5c648474c58a3cd848ab4a13ae15625f46bf"
       }
     },
+    "vrijheid-kalender.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/vrijheid/tijd.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/workos-calendar-mutant-evidence/vrijheid-kalender.test.js.evidence.json",
+        "sha256": "ef01ae4786057f42d8111febffd73da70fb89aa9d1223dcf6de4b7405c34ef20",
+        "commit": "d1d0377c49718e436313ac8ca2ce2efa1c8b3aa3",
+        "sourceSha256": "4d07326c72b2b1ef7f5fec7416995e0de41c0e4fcc4f7e86d981e0bc9778d112",
+        "testSha256": "a67788833235656cba3cd6d73e60ba1b41a8353f80ef1397b7070c0f5780bf10"
+      }
+    },
     "vrijheid-lus.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -25928,36 +26048,6 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "native-topology.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/start-met-motor.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/native-topology-mutant-evidence/native-topology.test.js.evidence.json",
-        "sha256": "a40ee87d2e30c450fc24fcba3f92195c2e5aec06804aec3127f417a90e3803ca",
-        "commit": "e14c03cd06316d789a313635e65448a107338974",
-        "sourceSha256": "5bea6b3add34d7176476d4f68fdd2014da4139255e69e42061eeabf9850e0428",
-        "testSha256": "ea6b9479a5019ae092989a1d1c188c861035d7cfbfe373ae0445fc9a156736b7"
-      }
-    },
-    "vrijheid-kalender.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "server/kern/vrijheid/tijd.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/workos-calendar-mutant-evidence/vrijheid-kalender.test.js.evidence.json",
-        "sha256": "ef01ae4786057f42d8111febffd73da70fb89aa9d1223dcf6de4b7405c34ef20",
-        "commit": "d1d0377c49718e436313ac8ca2ce2efa1c8b3aa3",
-        "sourceSha256": "4d07326c72b2b1ef7f5fec7416995e0de41c0e4fcc4f7e86d981e0bc9778d112",
-        "testSha256": "a67788833235656cba3cd6d73e60ba1b41a8353f80ef1397b7070c0f5780bf10"
-      }
     }
   }
 }

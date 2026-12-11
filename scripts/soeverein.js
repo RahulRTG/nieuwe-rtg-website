@@ -108,7 +108,7 @@ const BOUWSTENEN = [
    drager mee. Gemeten op de toekenning en niet op het woord, want een poort die
    `req.session` alleen LEEST zet hem niet. */
 const POORTEN = [
-  { poort: 'ledenpoort', pad: 'server/opzet/diensten2.js' },
+  { poort: 'ledenpoort', pad: 'server/opzet/lid-auth.js' },
   { poort: 'leverancierpoort', pad: 'server/opzet/leverancierpoort.js' },
   { poort: 'kantoorpoort', pad: 'server/kern/kantoor/kluispoort.js' }
 ];

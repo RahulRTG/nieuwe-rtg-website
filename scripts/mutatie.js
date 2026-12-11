@@ -606,6 +606,7 @@ const EIGEN_MODULE = new Map([
   // De dekkingsvang toetst het vangmechanisme van de toetsservers (stop() in
   // dekkingsmodus), niet een API-antwoord: de liegpoort raakt hem dus niet.
   ['dekkingsvang.test.js', ['test/lib/dekkingsvang.js', 'test/lib/dekkingsvang-kind.js']],
+  ['demo-inlog-wacht.test.js', ['test/lib/login-na-demoherstart.js']],
   ['wacht-weerbaar.test.js', ['server/kern/wacht/index.js', 'server/kern/wacht/raadkamer.js', 'server/kern/wacht/flood.js']],
   // De SCIM-weerbaarheidstoetsen laden accounts alleen als onderlaag (init op
   // een wegwerpmap); wat ze toetsen is de organisatiegrens, de uitdienst-outbox

@@ -78,7 +78,7 @@ module.exports = (kern) => {
       for (const o of eis(kern.ordersVanKlant, 'ordersVanKlant')(key)) if (o && o.geo) { o.geo = null; n++; }
       return { punten: n };
     },
-    wisModeBezorg: ({ key }) => eis(kern.mbVergeet, 'mbVergeet')(key)
+    wisModeBezorg: ({ key }) => eis(kern.modebezorgLid?.mbVergeet, 'modebezorgLid.mbVergeet')(key)
   };
 
   for (const [tak, fn] of POSITIE_TAKKEN)

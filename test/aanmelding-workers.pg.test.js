@@ -2,6 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { startServer, stopHard } = require('./helper');
+const loginNaDemoherstart = require('./lib/login-na-demoherstart');
 const { equal: eq, deepEqual: same, notEqual: anders, ok, match, doesNotMatch } = assert;
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
 const skip = require('./infra').vereist('pg', !!URL, 'aanvraagontvangsten vereisen echte PostgreSQL-workers');
@@ -58,7 +59,7 @@ test('aanvraag: workers, ontvangst en herstel', { skip, timeout: 240000 }, async
   });
   let owner, kantoor;
   await t.test('bevoegd dossier; exact compacte replay', async () => {
-   owner = goed(await api(a, 'auth/login', { login: env.RTG_OWNER_EMAIL, password: env.DEMO_PASS })).token;
+   owner = goed(await loginNaDemoherstart(() => api(a, 'auth/login', { login: env.RTG_OWNER_EMAIL, password: env.DEMO_PASS }))).token;
    ok(owner); goed(await api(a, 'auth/me', {}, owner));
    kantoor = goed(await api(a, 'account/start', { rol: 'kantoor' }, owner)).token; ok(kantoor);
    const id = eerste.ontvangst.aanvraagId, notitie = 'GEHEIME_KANTOOR_NOTITIE';

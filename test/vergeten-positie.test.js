@@ -98,7 +98,7 @@ function kernVoor(db, orders) {
       opslag: require(path.join(S, 'gemeente', 'opslag'))({ db }) }).vergeetMelder },
     weefsel: { weefselVergeetMelder: require(path.join(S, 'stadsweefsel', 'zaakbeeld'))({ save, nu }, H).vergeetMelder },
     ordersVanKlant: key => orders.filter(o => o.customerKey === key),
-    mbVergeet: mode.mbVergeet
+    modebezorgLid: Object.freeze({ mbVergeet: mode.mbVergeet })
   };
 }
 

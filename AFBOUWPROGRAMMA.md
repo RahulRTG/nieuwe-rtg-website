@@ -9728,6 +9728,14 @@ verkeerde identiteit, entiteit en beëindiging worden zonder bijwerkingen
 geweigerd, ook na herstart. Zie §101 van het uitvoeringsplan voor de exacte
 teststand en de nog open concurrentie-, productie- en proceskwalificatie.
 
+De concurrentiegrens is op 11 december verder beproefd: beëindiging op worker A
+tussen routecontrole en commit op worker B werd eerst onterecht bevestigd.
+Een expliciete bronbinding in dezelfde PostgreSQL-transactie weigert dit nu
+zonder contractmutatie. Een echte SQL-fout geeft 503 en een retry op de andere
+worker tekent precies eenmaal. Zes PostgreSQL-, 21 context- en twaalf bestaande
+contractresultaten slagen zonder skips; zie §102 van het uitvoeringsplan.
+De volledige instroomketen en productiekwalificatie zijn daarmee niet bewezen.
+
 ### Mutatieschuld — gemeten afbouw op 10 december 2026
 
 De gezamenlijke mutatieronde verlaagt `toetsenNietGemeten` van de vastgelegde

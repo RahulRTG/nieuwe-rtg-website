@@ -2934,3 +2934,28 @@ kwalificeert geen productie-identiteitscutover, betaling of gehele hiringketen.
 Een wijziging die pas tussen bronlezing en commit arriveert is hiermee nog niet
 bewezen afgevangen. Sollicitatiebron, Sign-kwalificatie, algemene duurzame
 procescoördinatie en de resterende productieproeven blijven open.
+
+## 102. Contractbesluit aan de gelezen bron binden tot de commit
+
+De aanvullende tweewerkertest onderbreekt worker B nadat de route het actieve
+dienstverband heeft gecontroleerd, maar voordat zijn echte PostgreSQL-commit
+begint. Worker A beëindigt dan het dienstverband via de gewone HTTP-route.
+De nulmeting gaf onterecht 200 en sloeg de handtekening toch op.
+
+De request bewaart nu expliciet de beoordeelde Concern-bron. De gewone
+requesttransactie neemt de lees- en schrijfsloten samen in vaste volgorde en
+vergelijkt de beslisbron vóór enige schrijfactie. Een gewijzigde of verdwenen
+bron geeft 409; het hele contractbesluit wordt teruggedraaid. De basis blijft
+gedurende de route vast, ook wanneer LISTEN intussen de gedeelde cache bijwerkt.
+Gewone verzoeken zonder expliciete beslisbron behouden hun bestaande gedrag.
+De vergelijking geldt voor de gehele Concern-collectie: ook een andere
+gelijktijdige Concern-wijziging kan daarom een nieuwe beoordeling vragen.
+
+Dezelfde HTTP-proef veroorzaakt daarna een echte SQL-schrijffout. Die geeft
+503 zonder handtekening, statuswijziging of contractjournaal. Na herstel tekent
+de andere worker dezelfde voorwaarden precies eenmaal; herhaling geeft 409.
+De oorspronkelijke worker wordt weer schrijfgezond en de herstartproef blijft
+slagen. Zes PostgreSQL-resultaten, 21 requestcontexttests en twaalf bestaande
+contracttests slagen zonder skips. De nieuwe contexttest vangt bovendien een
+echte bronmutatie. Dit kwalificeert deze contractgrens op PostgreSQL; de overige
+proces- en productiegrenzen uit §101 blijven open.

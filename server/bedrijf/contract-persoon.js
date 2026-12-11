@@ -43,7 +43,7 @@ function metActueleBron(sctx, handler) {
     const nietLeesbaar = () => res.status(503).json({
       error: 'De actuele dienstverbandbron is niet beschikbaar. Probeer het opnieuw.' });
     if (typeof db.verversVerzoekCollectie !== 'function') return nietLeesbaar();
-    return Promise.resolve().then(() => db.verversVerzoekCollectie('concern'))
+    return Promise.resolve().then(() => db.verversVerzoekCollectie('concern', { bewaarLezing: true }))
       .then(() => handler(req, res), nietLeesbaar);
   };
 }

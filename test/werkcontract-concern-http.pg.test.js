@@ -20,7 +20,9 @@ test('arbeidscontract leest Concern over HTTP en PostgreSQL, ook na wijziging op
       RTG_VAULT_KEY: crypto.randomBytes(32).toString('hex'),
       RTG_SECRET_KEY: crypto.randomBytes(32).toString('hex') };
     async function start(naam) {
-      const w = await startServer({ env: { ...env, RTG_DATA_DIR: path.join(tmp, naam) } });
+      const w = await startServer({
+        ...(naam === 'b' ? { script: path.join(__dirname, 'fixtures/contract-commit-barriere.cjs') } : {}),
+        env: { ...env, RTG_DATA_DIR: path.join(tmp, naam), RTG_CONTRACT_COMMIT_BARRIER: tmp } });
       workers.push(w); return w;
     }
     async function api(w, p, body = {}, token) {
@@ -96,6 +98,59 @@ test('arbeidscontract leest Concern over HTTP en PostgreSQL, ook na wijziging op
         assert.equal(na[beheer.werkruimte].contracten[opgeslagen.id].handtekeningen[0].voorwaardenVersie,
           gelezen.voorwaardenVersie);
         assert.deepEqual(na[beheer.werkruimte].leden[medewerker.id].rollen, rollen);
+      });
+      await t.test('beëindiging tussen routecontrole en commit weigert de hele handtekening', async () => {
+        const employmentId = await employment(ent, persoon, 'Gelijktijdige afspraak');
+        const concept = ok(await api(a, 'bedrijf/contract/zet', {
+          ...voorstel, employmentId, titel: 'Gelijktijdige afspraak' })).contract;
+        const gezien = ok(await lijst()).contracten.find(c => c.id === concept.id);
+        const voor = await raw();
+        fs.writeFileSync(path.join(tmp, 'arm'), '');
+        const antwoord = teken(concept.id, gezien.voorwaardenVersie);
+        try {
+          const eind = Date.now() + 10000;
+          while (!fs.existsSync(path.join(tmp, 'gelezen')) && Date.now() < eind)
+            await new Promise(resolve => setTimeout(resolve, 10));
+          assert.ok(fs.existsSync(path.join(tmp, 'gelezen')), 'worker B bereikte de echte commitgrens');
+          ok(await api(a, 'concern/mens/uitdienst', { employment: employmentId, per: datum(-1) }, owner));
+        } finally { fs.writeFileSync(path.join(tmp, 'vrij'), ''); }
+        const nee = await antwoord;
+        assert.equal(nee.status, 409, 'een eerder geldige lezing mag na beëindiging geen handtekening committen');
+        assert.deepEqual(await raw(), voor, 'ook status, rollen en contractjournaal blijven ongewijzigd');
+        const retry = await teken(concept.id, gezien.voorwaardenVersie);
+        assert.equal(retry.status, 409); assert.match(retry.body.error, /beëindigd/);
+      });
+      await t.test('echte SQL-schrijffout rolt alles terug; retry op de andere worker tekent precies eenmaal', async () => {
+        const concept = ok(await api(a, 'bedrijf/contract/zet', { ...voorstel, titel: 'Opslagfout afspraak' })).contract;
+        const gezien = ok(await lijst()).contracten.find(c => c.id === concept.id), voor = await raw();
+        await pool.query(`CREATE FUNCTION weiger_contract() RETURNS trigger LANGUAGE plpgsql AS $$
+          BEGIN RAISE EXCEPTION 'opzettelijke contractopslagfout'; END $$`);
+        await pool.query(`CREATE TRIGGER contract_schrijffout BEFORE INSERT OR UPDATE ON kv
+          FOR EACH ROW WHEN (NEW.key = 'werkruimtes') EXECUTE FUNCTION weiger_contract()`);
+        try {
+          const nee = await teken(concept.id, gezien.voorwaardenVersie);
+          assert.equal(nee.status, 503, JSON.stringify(nee));
+          assert.deepEqual(await raw(), voor, 'mislukte commit laat geen handtekening, status of journaal achter');
+        } finally {
+          await pool.query('DROP TRIGGER contract_schrijffout ON kv');
+          await pool.query('DROP FUNCTION weiger_contract()');
+        }
+        const body = { ...directie.auth, contractId: concept.id, naam: 'Bevestiger',
+          partij: 'wij', voorwaardenVersie: gezien.voorwaardenVersie };
+        const ja = ok(await api(a, 'bedrijf/contract/teken', body));
+        assert.equal(ja.contract.handtekeningen.length, 1);
+        assert.equal((await api(a, 'bedrijf/contract/teken', body)).status, 409);
+        const na = await raw();
+        assert.equal(na[beheer.werkruimte].contracten[concept.id].handtekeningen.length, 1);
+        assert.deepEqual(na[beheer.werkruimte].leden[medewerker.id].rollen,
+          voor[beheer.werkruimte].leden[medewerker.id].rollen);
+        const eind = Date.now() + 10000;
+        let ready;
+        do {
+          ready = await fetch(b.base + '/api/ready');
+          if (ready.status !== 200) await new Promise(resolve => setTimeout(resolve, 50));
+        } while (ready.status !== 200 && Date.now() < eind);
+        assert.equal(ready.status, 200, 'worker B herstelt na het opheffen van de opslagfout');
       });
       await t.test('beëindiging op worker A blokkeert de eerder gelezen keuze op worker B en na herstart', async () => {
         const concept = ok(await api(a, 'bedrijf/contract/zet', { ...voorstel, titel: 'Tweede afspraak' })).contract;

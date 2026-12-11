@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-10T23:28:16.083Z",
-    "commit": "d0f934959",
-    "boomVuil": false,
-    "boomAnders": 0,
+    "op": "2026-12-11T01:12:57.926Z",
+    "commit": "aca17336e",
+    "boomVuil": true,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v24.18.0"
   },
@@ -23414,6 +23414,14 @@
       "module": "server/opzet/verzoekframe.js",
       "operator": "===->!==#0",
       "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "verzoeklezingen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/verzoekcontext.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
       "geprobeerd": 1
     },
     "verzorging-leden.test.js": {

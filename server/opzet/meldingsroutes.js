@@ -1,9 +1,9 @@
 /* Opstarteigenaar: meldingsroutes. Ontvangt uitsluitend de hieronder genoemde
    afhankelijkheden; de aanroep in server.js bewaart de registratievolgorde. */
 'use strict';
-module.exports = ({ app, auth, db, save }) => {
+module.exports = ({ app, auth, leesMeldingen, save }) => {
 /* Welke bakken een lid ziet en afvinkt: ./opzet/meldingenlezen.js. */
-const { meldingenVan, markeerGelezen } = require('../opzet/meldingenlezen').maakMeldingenLezer((naam) => db.data.notifications[naam]);
+const { meldingenVan, markeerGelezen } = require('../opzet/meldingenlezen').maakMeldingenLezer(leesMeldingen);
 
 app.post('/api/notifications', auth, (req, res) => {
   res.json({ notifications: meldingenVan(req.session) });

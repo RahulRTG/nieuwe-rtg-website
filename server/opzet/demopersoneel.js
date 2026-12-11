@@ -1,7 +1,7 @@
 /* Opstarteigenaar: demopersoneel. Ontvangt uitsluitend de hieronder genoemde
    afhankelijkheden; de aanroep in server.js bewaart de registratievolgorde. */
 'use strict';
-module.exports = ({ db, accounts, DEMO }) => {
+module.exports = ({ opslag, accounts, DEMO }) => {
 /* Het demopersoneel per leverancier staat als pure data in een kern-module. */
 const STAFF_SEED = Object.assign({}, require('../kern/staffseed').STAFF_SEED, require('../kern/staffseed2').STAFF_SEED);
 // demopersoneel bestaat alleen in demostand; in productie komt personeel
@@ -10,7 +10,7 @@ if (DEMO) {
   /* Later toegevoegde demo-zaken (zoals De Ibiza Bode) ook op bestaande
      demo-databases aanvullen; de verse seed draait immers maar een keer. */
   for (const s of require('../seed/leveranciers').suppliers) {
-    if (!db.data.suppliers.some(x => x.code === s.code)) db.data.suppliers.push(JSON.parse(JSON.stringify(s)));
+    if (!opslag.leveranciers().some(x => x.code === s.code)) opslag.leveranciers().push(JSON.parse(JSON.stringify(s)));
   }
   for (const [code, people] of Object.entries(STAFF_SEED)) {
     /* heling: bij een allereerste start kunnen de drie werkers tegelijk
@@ -33,7 +33,7 @@ if (DEMO) {
   }
   // het restaurant en de beachclub zijn verbonden in het personeelsnetwerk,
   // zodat het wisselen van afdeling (geaccrediteerd personeel) te proberen is
-  const net = db.data.supplierNet = db.data.supplierNet || { links: [], gesprek: {} };
+  const net = opslag.netwerk();
   if (!Array.isArray(net.links)) net.links = [];
   if (!net.links.some(l => [String(l.a), String(l.b)].sort().join('|') === 'KIKUNOI|VORA')) {
     net.links.push({ a: 'KIKUNOI', b: 'VORA', status: 'akkoord', doorCode: 'KIKUNOI', at: new Date().toISOString(), beslistAt: new Date().toISOString() });

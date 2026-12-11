@@ -1,11 +1,10 @@
 /* Opstarteigenaar: aanwezigheidsroutes. Ontvangt uitsluitend de hieronder genoemde
    afhankelijkheden; de aanroep in server.js bewaart de registratievolgorde. */
 'use strict';
-module.exports = ({ app, supplierAuth, db, save, sseToSupplier, logActivity }) => {
+module.exports = ({ app, supplierAuth, aanwezigVan, save, sseToSupplier, logActivity }) => {
 /* Aanwezigheid: elke receptie/entree ziet hoeveel mensen er binnen zijn en de
    verdeling man/vrouw. Bewust alleen GEAGGREGEERD -- nooit per persoon, nooit
    een naam. De deur telt op en af; bij het sluiten leeg je de teller. */
-function aanwezigVan(code) { const a = db.data.aanwezig = db.data.aanwezig || {}; return a[code] = a[code] || { man: 0, vrouw: 0, onbekend: 0, updated: null }; }
 function aanwezigTel(a) { return { man: a.man || 0, vrouw: a.vrouw || 0, onbekend: a.onbekend || 0, binnen: (a.man || 0) + (a.vrouw || 0) + (a.onbekend || 0), updated: a.updated }; }
 app.post('/api/supplier/aanwezig', supplierAuth, (req, res) => res.json({ aanwezig: aanwezigTel(aanwezigVan(req.supplier.code)) }));
 app.post('/api/supplier/aanwezig/pas', supplierAuth, (req, res) => {

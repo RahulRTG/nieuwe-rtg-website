@@ -1,7 +1,7 @@
 /* Opstarteigenaar: webdiensten. Ontvangt uitsluitend de hieronder genoemde
    afhankelijkheden; de aanroep in server.js bewaart de registratievolgorde. */
 'use strict';
-module.exports = ({ db, save, crypto, schoon, media, findSupplier, eigenWeb, functies, accounts, anthropic }) => {
+module.exports = ({ db, save, crypto, schoon, media, findSupplier, eigenWeb, functies, functiestaat, accounts, anthropic }) => {
 /* RTG Webmaker (kern/webmaker.js): de eigen site van een lid. Staat hier en
    niet eerder omdat hij de mediastore nodig heeft: een foto die uit de
    bibliotheek valt of wordt weggehaald, moet ook van schijf. */
@@ -20,7 +20,7 @@ webmerk = require('../kern/webmerk')({ db, save, scho: schoon, webmaker, findSup
 const webdomeinHtml = require('../kern/webdomein-html');
 eigenWeb.serveer = (req, res, next) => {
   try {
-    const staat = db.data && db.data.techniek && db.data.techniek.functies;
+    const staat = functiestaat();
     if (!functies.functieAan('dom-eigendomein', staat)) return next();
     const host = String(req.headers.host || '').split(':')[0];
     const d = webmaker.siteVoorHost(host);

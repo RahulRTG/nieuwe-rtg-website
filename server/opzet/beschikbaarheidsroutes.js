@@ -1,7 +1,7 @@
 /* Opstarteigenaar: beschikbaarheidsroutes. Ontvangt uitsluitend de hieronder genoemde
    afhankelijkheden; de aanroep in server.js bewaart de registratievolgorde. */
 'use strict';
-module.exports = ({ app, testomgeving, anthropic, betaal, db, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand }) => {
+module.exports = ({ app, testomgeving, anthropic, betaal, dataBeschikbaar, clusterStand, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand }) => {
 // Liveness: draait het proces? (Voor de load balancer/monitor, altijd 200 als
 // het proces leeft.)
 app.get('/api/health', (req, res) => {
@@ -13,7 +13,7 @@ app.get('/api/health', (req, res) => {
     /* `active`: schrijft dit proces? `leider`: doet het het werk dat per
        installatie een keer gebeurt (de backup)? Alleen in spreidingsmodus
        (RTG_SPREIDING=1) verschillen ze. */
-    server: Number(process.env.RTG_SERVER || 1), active: db.writable, leider: !!db.leider,
+    server: Number(process.env.RTG_SERVER || 1), active: clusterStand().writable, leider: clusterStand().leider,
     domeinen: process.env.RTG_DOMAINS || 'alle',
     // B10: code of passkey (kern/kantoor/productiedeur.js deurStand)
     kantoordeur: require('../kern/kantoor/productiedeur').deurStand(),
@@ -40,7 +40,7 @@ if (process.env.NODE_ENV === 'test') {
 // zodat de load balancer hem overslaat tot hij klaar is.
 app.get('/api/ready', (req, res) => {
   let dataOk = false;
-  try { dataOk = !!db.data && typeof db.data === 'object'; } catch (e) { dataOk = false; }
+  try { dataOk = dataBeschikbaar(); } catch (e) { dataOk = false; }
   // Echt klaar = de duurzame opslag is geladen. In Postgres-modus telt "geladen"
   // pas als de gedeelde data binnen is en het RAM-venster uit het grootboek is
   // bijgewerkt; zo krijgt een nog warmdraaiende instance nog geen verkeer van de
@@ -55,7 +55,7 @@ app.get('/api/ready', (req, res) => {
   let pool = null;
   try { pool = pgPoolStatus(); } catch (e) { pool = null; }
   res.status(klaar ? 200 : 503).json({
-    ready: klaar, data: dataOk, writable: !!db.writable, store: STORE,
+    ready: klaar, data: dataOk, writable: !!clusterStand().writable, store: STORE,
     ...(STORE === 'postgres' ? postgresSchrijfStand() : {}),
     ...(pool ? { pool } : {}),
     redis: process.env.REDIS_URL ? 'geconfigureerd' : 'uit', redisGereed,

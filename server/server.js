@@ -268,7 +268,8 @@ if (!DEMO) {
   } catch (e) { /* accounts nog niet klaar: dan meldt de golive-keuring het */ }
 }
 
-const { STAFF_SEED } = require('./opzet/demopersoneel')({ db, accounts, DEMO });
+const opstartOpslag = require('./db/opstarttoegang')(db);
+const { STAFF_SEED } = require('./opzet/demopersoneel')({ opslag: opstartOpslag.demopersoneel, accounts, DEMO });
 
 const app = express();
 
@@ -570,7 +571,7 @@ function demoLidInhoud() {
 
 /* ---------- endpoints ---------- */
 
-require('./opzet/beschikbaarheidsroutes')({ app, testomgeving, anthropic, betaal, db, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand });
+require('./opzet/beschikbaarheidsroutes')({ app, testomgeving, anthropic, betaal, dataBeschikbaar: opstartOpslag.beschikbaar, clusterStand: opstartOpslag.cluster, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand });
 
 const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, backupData: () => backupData() });
 
@@ -598,7 +599,7 @@ const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
    klein, hoeveel er ook gepost wordt. De publieke Salon-foto's worden via de
    /media-route uitgeserveerd; snaps komen alleen eenmalig als data-URL terug. */
 const media = require('./media').maakMedia({ dir: DATA_DIR });
-const { webmaker, webmerk, webmakerTeam, webplatform, webplatformTaal, webmakerAi } = require('./opzet/webdiensten')({ db, save, crypto, schoon, media, findSupplier, eigenWeb, functies, accounts, anthropic });
+const { webmaker, webmerk, webmakerTeam, webplatform, webplatformTaal, webmakerAi } = require('./opzet/webdiensten')({ db, save, crypto, schoon, media, findSupplier, eigenWeb, functies, functiestaat: opstartOpslag.functiestaat, accounts, anthropic });
 
 require('./media/montage')({ app, media, data: () => db.data, accounts });   // /media: fail-closed, zie daar
 // Eenmalige verhuizing van al bestaande base64-foto's (Salon + snaps) naar de
@@ -634,7 +635,7 @@ function leesUploadDataUrl(fname) {
 const { sessiestroom } = require('./opzet/stroomtoegang')({ app, db, crypto, bewerkCollectie, accounts,
   resolveSession, sseClients, sseSend, speelOpnieuw, meldingenVan: sess => meldingenVan(sess) });
 
-const { meldingenVan } = require('./opzet/meldingsroutes')({ app, auth, db, save });
+const { meldingenVan } = require('./opzet/meldingsroutes')({ app, auth, leesMeldingen: opstartOpslag.meldingen, save });
 
 /* ---------- RTFoundation-koppeling: een lid (oppas, opa/oma, familie) koppelt
    met zijn RTG-pas een gezinsprofiel, zodat de meldingen uit dat gezin hier in
@@ -820,7 +821,7 @@ function idGeverifieerd(sess) {
    toevoegen, chatten, bellen en snappen. Kinderprofielen hebben ouderakkoord
    nodig voordat een vriendschap actief wordt. */
 
-require('./opzet/pushregistratie')({ app, auth, webpush, ssrf, beveilig, db, save });
+require('./opzet/pushregistratie')({ app, auth, webpush, ssrf, beveilig, opslag: opstartOpslag.push, save });
 
 /* Eén tik betaalt: één factuur ({invoiceId}) of alles wat openstaat ({all:true}).
    De echte Face ID-/Apple Pay-verificatie gebeurt op het toestel; de server
@@ -833,7 +834,7 @@ require('./opzet/taalroutes')({ app, talen, aiPoort, i18n });
 
 const { zegel } = require('./opzet/zegelroutes')({ app, auth, supplierAuth, accounts, DATA_DIR, logActivity });
 
-require('./opzet/aanwezigheidsroutes')({ app, supplierAuth, db, save, sseToSupplier, logActivity });
+require('./opzet/aanwezigheidsroutes')({ app, supplierAuth, aanwezigVan: opstartOpslag.aanwezigheid, save, sseToSupplier, logActivity });
 
 require('./opzet/ui-vertaalroutes')({ app, talen, i18n, PUBLIC_DIR, DATA_DIR, path });
 

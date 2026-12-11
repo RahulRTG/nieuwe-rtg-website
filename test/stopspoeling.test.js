@@ -73,16 +73,37 @@ function handlerVan(bron, kop) {
   throw new Error('handler niet gesloten: ' + kop);
 }
 
-test('4. de crashweg in server.js geeft de crash door aan bijCrash (in code, niet in commentaar)', () => {
-  const h = handlerVan(code('server/server.js'), "process.on('uncaughtException'");
+test('4. de procesbewaker geeft de crash door aan bijCrash (in code, niet in commentaar)', () => {
+  const h = handlerVan(code('server/opzet/procesbewaking.js'), "proces.on('uncaughtException'");
   assert.match(h, /\.bijCrash\(/, 'de crashweg hoort de gedeelde stopspoeling te gebruiken');
   assert.match(h, /bijCrash\(\{[^}]*\binBundel\s*(?:,|\}|:\s*inBundel\b)/,
     'de crashweg geeft de ECHTE bundelvraag mee en geen eigen functie (toets 4g; tweede herkeuring van D1)');
   assert.match(code('server/server.js'), /const \{[^}]*\binBundel\b[^}]*\} = require\('\.\/db'\)/,
     'en die bundelvraag is die van de opslag');
+  assert.match(code('server/server.js'), /require\('\.\/opzet\/procesbewaking'\)\(\{[^}]*\binBundel\b/,
+    'de opstart geeft diezelfde bundelvraag aan de procesbewaker');
   assert.doesNotMatch(h, /\b(?:const|let|var|function)\s+inBundel\b|\binBundel\s*=[^=]/,
     'en de handler overschaduwt hem niet met een eigen inBundel');
   assert.doesNotMatch(h, /process\.exit\(\s*0\s*\)/, 'een crash mag nooit als nette afsluiting eindigen');
+});
+
+test('de echte procesbewaker stopt na een crash en flusht nooit een halve bundel', { timeout: 5000 }, () => {
+  const { spawnSync } = require('node:child_process');
+  const bewaker = path.join(__dirname, '../server/opzet/procesbewaking.js');
+  for (const inBundel of [false, true]) {
+    const r = spawnSync(process.execPath, ['-e', `
+      require(${JSON.stringify(bewaker)})({
+        env: {}, log: { warn() {}, info() {}, onError() {}, uitzondering(e, ctx) { console.log(ctx.bron); } },
+        save() { console.log('SAVE'); }, flushBijAfsluiten() { console.log('DB'); },
+        accounts: { flushBijAfsluiten() { console.log('ACCOUNTS'); } }, inBundel: () => ${inBundel}
+      });
+      setImmediate(() => { throw Error('gecontroleerde procescrash'); });
+    `], { encoding: 'utf8', timeout: 2000 });
+    assert.equal(r.error, undefined); assert.equal(r.signal, null); assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stdout, /uncaughtException/); assert.match(r.stdout, /SAVE/);
+    assert.equal(r.stdout.includes('DB'), !inBundel);
+    assert.equal(r.stdout.includes('ACCOUNTS'), !inBundel);
+  }
 });
 
 test('4b. bijCrash spoelt alles en stopt met exitcode 1', async () => {

@@ -20,7 +20,7 @@ function opzet(t, cipher = crypto) {
 
 test('dossierfuncties overschrijven geen gedeelde kernnamen en hebben een gesloten interface', t => {
   const { kern, logger } = opzet(t);
-  assert.equal(kern.logboek, logger, 'het dossier mag de verzoeklogger niet overschrijven');
+  assert.equal(kern.logboek === logger, true, 'het dossier mag de verzoeklogger niet overschrijven');
   assert.deepEqual(Object.keys(kern).sort(), ['logboek', 'rechterhandDossier']);
   assert.equal(typeof kern.rechterhandDossier.logboek, 'function');
   assert.equal(typeof kern.rechterhandDossier.entourage, 'function');

@@ -30,6 +30,7 @@ const S = require('./standen');
 const { maakSchrijver } = require('./ronde');
 const { maakZicht } = require('./zicht');
 const { maakTerugkoppeling } = require('./terugkoppeling');
+const { maakUitvoer } = require('./uitvoer');
 const { volgendId } = require('../../lib/volgendid');
 
 module.exports = ({ db, save, codenaamVan, notify, genootschap, nu = Date.now }) => {
@@ -39,6 +40,7 @@ module.exports = ({ db, save, codenaamVan, notify, genootschap, nu = Date.now })
   const schr = maakSchrijver({ nu });
   const zicht = maakZicht({ codenaamVan });
   const { wek, mijn, gezien } = maakTerugkoppeling({ notify, save, schr, zicht, lijstKijk, genootschap });
+  const { eigenUitvoer } = maakUitvoer({ genootschap, lijstKijk, zicht });
 
   const NIET = { status: 404, error: 'Dit beraad ken ik niet, of je bent geen lid van het genootschap waarin het loopt.' };
   const tekstVan = (t, max) => String(t == null ? '' : t).slice(0, max).trim();
@@ -161,5 +163,5 @@ module.exports = ({ db, save, codenaamVan, notify, genootschap, nu = Date.now })
   }
 
   return { open, inbreng, voorstel, naarStemmen, stem, sluit, heropen: heropenBeraad, lees, mijn, gezien,
-    poort, lijstKijk, huidige: schr.huidige };
+    poort, lijstKijk, huidige: schr.huidige, eigenUitvoer };
 };

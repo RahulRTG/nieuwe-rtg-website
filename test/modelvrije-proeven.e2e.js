@@ -47,8 +47,16 @@ test('modelvrije proeven: budget, brief bewaren/heropenen, hoorbare WAV en leesr
       await page.goto(srv.base + '/apps/reisbureau.html', { waitUntil: 'networkidle' });
       await page.locator('#adviesPersonen').fill('3');
       await page.locator('#adviesBudget').fill('0.01');
+      const adviesAntwoord = page.waitForResponse(r => r.url().endsWith('/api/reisbureau/advies') && r.request().method() === 'POST');
       await page.locator('#adviesGo').click();
-      await page.waitForFunction(() => document.getElementById('adviesUit').textContent.includes('geen passende reis'));
+      const antwoordLaagBudget = await adviesAntwoord;
+      assert.equal(antwoordLaagBudget.status(), 200);
+      const laagBudget = await antwoordLaagBudget.json();
+      assert.equal(laagBudget.reis, null); assert.equal(laagBudget.geboekt, false);
+      assert.match(laagBudget.reden, /Geen reis.*catalogusvoorwaarden/);
+      assert.ok(laagBudget.nietGetoetst.includes('beschikbaarheid'));
+      await page.waitForFunction(reden => document.getElementById('adviesUit').textContent.includes(reden), laagBudget.reden);
+      assert.equal(await page.locator('#adviesOpen').count(), 0);
       await page.locator('#adviesBudget').fill('10000000');
       await page.locator('#adviesGo').click();
       await page.locator('#adviesOpen').click();

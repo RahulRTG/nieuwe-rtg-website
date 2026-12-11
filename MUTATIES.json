@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T20:56:19.422Z",
-    "commit": "9b6eab5c1",
+    "op": "2026-12-11T21:01:45.227Z",
+    "commit": "7caafa63b",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -19855,12 +19855,19 @@
       "scherp": "gezakt"
     },
     "sentinel.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/release-bewijs.js",
-      "operator": "===->!==#0",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/sentinel-inventory-mutant-evidence/sentinel.test.js.evidence.json",
+        "sha256": "ae882c2f5e1803d7a85592544011c503ac2d7879467125b49c65e2f1043e6490",
+        "commit": "7caafa63b58cfbb678f785b0bd686233847727ae",
+        "sourceSha256": "05381f23d7360695eeab1a814bc3a516d8159871b5936baed2e0f6dc5f104148",
+        "testSha256": "850ff3e846517dfa2e7111b967b253cf418d647a51858d1002e7c05d59051638"
+      }
     },
     "server.test.js": {
       "soort": "server",

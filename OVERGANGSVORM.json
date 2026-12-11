@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T20:30:44.892Z",
-    "commit": "b06dbd0e5",
+    "op": "2026-12-11T20:58:41.094Z",
+    "commit": "b584131c8",
     "boomVuil": false,
     "boomAnders": 5,
     "instrument": "scripts/overgangsvorm.js",

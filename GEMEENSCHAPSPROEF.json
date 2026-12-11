@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T20:31:20.618Z",
-    "commit": "b06dbd0e5",
+    "op": "2026-12-11T20:59:26.964Z",
+    "commit": "b584131c8",
     "boomVuil": false,
     "boomAnders": 15,
     "instrument": "scripts/gemeenschapsproef.js",
@@ -37,7 +37,7 @@
       "status": 200,
       "ziet": "gevonden: true, 1 lid",
       "fout": null,
-      "ms": 4
+      "ms": 2
     },
     {
       "nr": 2,
@@ -49,7 +49,7 @@
       "status": 200,
       "ziet": "alle vijf in de ledenlijst: true",
       "fout": null,
-      "ms": 4
+      "ms": 7
     },
     {
       "nr": 3,
@@ -61,7 +61,7 @@
       "status": 200,
       "ziet": "stand: gevraagd, codenaam in het partnerantwoord: false",
       "fout": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "nr": 4,
@@ -73,7 +73,7 @@
       "status": 200,
       "ziet": "drager: {\"soort\":\"rtfpartner\",\"stand\":\"erkend\"}",
       "fout": null,
-      "ms": 2
+      "ms": 3
     },
     {
       "nr": 5,
@@ -85,7 +85,7 @@
       "status": 200,
       "ziet": "meldingen +1, stand: concept",
       "fout": null,
-      "ms": 3
+      "ms": 5
     },
     {
       "nr": 6,
@@ -97,7 +97,7 @@
       "status": 200,
       "ziet": "stand actief, verschilt: niets",
       "fout": null,
-      "ms": 4
+      "ms": 3
     },
     {
       "nr": 7,
@@ -133,7 +133,7 @@
       "status": 200,
       "ziet": "2 inbreng zichtbaar",
       "fout": null,
-      "ms": 2
+      "ms": 3
     },
     {
       "nr": 10,
@@ -145,7 +145,7 @@
       "status": 200,
       "ziet": "2 regels, elke inbreng gedekt: true",
       "fout": null,
-      "ms": 2
+      "ms": 4
     },
     {
       "nr": 11,
@@ -157,7 +157,7 @@
       "status": 200,
       "ziet": "stand stemmen, eigen stem voor, tussenstand null",
       "fout": null,
-      "ms": 9
+      "ms": 11
     },
     {
       "nr": 12,
@@ -182,7 +182,7 @@
       "status": 200,
       "ziet": "uitnodigingen per lid: 1,1,1,1,1, in de agenda: true",
       "fout": null,
-      "ms": 4
+      "ms": 8
     },
     {
       "nr": 14,
@@ -194,7 +194,7 @@
       "status": 200,
       "ziet": "berichten per deelnemer: 1,1,1,1,1,1, niet-deelnemer: 0, trede: gezien",
       "fout": null,
-      "ms": 6
+      "ms": 5
     },
     {
       "nr": 15,
@@ -296,11 +296,11 @@
     "tweede": "een besloten genootschap met een eigen beheerder en een lid (geen drager)"
   },
   "ids": {
-    "genootschap": 1797021084285,
-    "tweede": 1797021084296,
-    "verbond": "vb7fbf7cdd30a1e854",
-    "beraad": 1797021084308,
-    "bijeenkomst": 1797021084328
+    "genootschap": 1797022770846,
+    "tweede": 1797022770859,
+    "verbond": "vbb7967cc224b7e28b",
+    "beraad": 1797022770876,
+    "bijeenkomst": 1797022770901
   },
   "telling": {
     "schakels": 15,

@@ -1,6 +1,31 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
 
+## Eventdiensten en het coachgeheugen — 11 december 2026
+
+Broncommit `3e437cf01` maakt het keukencoachgeheugen prive per eventdienst.
+De zaakrouter ontvangt een gebonden beurt in plaats van een procesbrede Map.
+Lezen en bewaren horen bij dezelfde zaak en broninhoud; een afnemer krijgt een
+kopie van het advies, geen muteerbare cachewaarde. Hoogstens 256 zaakvakken
+blijven bewaard. Interne planningshelpers staan niet meer op de gedeelde kern;
+de allergenenalternatieven zijn alleen-lezen brondata.
+
+De eerste rode regressie toonde een concreet defect: na het verhogen van een
+bestelregel van 1 naar 3 bleef de coach twee porties adviseren waar vier nodig
+waren. De sleutel woog de inhoud van de bon niet mee. De eigenaar betrekt nu
+ook boninhoud, kaart, spoed, stations, bezetting, overschot, taal, modelstand en
+wachttijd. Dat houdt gewijzigd werk uit een oud antwoord. Modelvrij werken en
+provideruitval blijven de bestaande regeluitkomst gebruiken.
+
+De definitieve selectie slaagt **68/68** (negen bestanden), inclusief echte
+serverroutes, oude en nieuwe cachegevallen, instantiescheiding, begrenzing,
+kopiegedrag, AI-uit en cateringherkomst. Twee fixtures met de oude vlakke
+injectie zijn naar de nieuwe interface omgezet; hun eisen zijn behouden.
+De kernbreedte daalt **1459 -> 1451**, gedeeld blijft 255, breedste bestand 44
+en ongebruikte kernimports nul. Omvang blijft 326 plus een harde overschrijding,
+naamdubbelingen blijven 181. De twaalf verlopen afspraken blijven open.
+
+
 ## Gastdiensten per afnemer — 11 december 2026
 
 Broncommit `3def30018` haalt reserveringen/ledenbeleving, modebezorging,

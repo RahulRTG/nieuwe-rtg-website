@@ -19,9 +19,9 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5587 |
-| servermodules (`server/**/*.js`) | 4896 |
+| servermodules (`server/**/*.js`) | 4917 |
 | routebestanden (`server/routes/**`) | 685 |
-| kernmodules (`server/kern/**`) | 3059 |
+| kernmodules (`server/kern/**`) | 3065 |
 | schermen (`public/**/*.html`) | 328 |
 | gedeelde browsermodules (`public/shared/*.js`) | 476 |
 | toetsbestanden (`test/*.test.js`) | 2993 |
@@ -69,17 +69,25 @@ config
 betaalketen
 inzagespoor
 demo-eigenaar
+demopersoneel
 verzoekketen
 poortwachters
 ai
 ai-stand
 leverancierpoort
 diensten
+beschikbaarheidsroutes
+clusterbesturing
 media
+webdiensten
 kluis
 stroomtoegang
-meldingenlezen
-rem
+meldingsroutes
+pushregistratie
+taalroutes
+zegelroutes
+aanwezigheidsroutes
+ui-vertaalroutes
 pinslot
 eventsdiensten
 kantoordeur
@@ -118,7 +126,7 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 255 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 251 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
@@ -129,7 +137,7 @@ zie §5 -- er zijn nog 255 kern-namen die meer dan één domein aanraakt.
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 74 |
 | `techniek` | 80 | 20 | 1 | 66 |
-| `zakelijk` | 13 | 2 | 0 | 0 |
+| `zakelijk` | 13 | 2 | 0 | 25 |
 | `wereld` | 15 | 3 | 0 | 0 |
 
 "Zonder bewaker" betekent: geen `auth`/`supplierAuth`/`officeAuth`-achtige middleware
@@ -148,9 +156,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1451 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 255 |
-| daarvan door precies één domein | 1196 |
+| kern-namen die routes aanraken | 1360 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 251 |
+| daarvan door precies één domein | 1109 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -182,11 +190,11 @@ overheid(5) sseToCustomer(5)
 | 35 | `server/routes/auth/herstel.js` |
 | 35 | `server/routes/auth.js` |
 | 35 | `server/routes/member/voertuigen.js` |
-| 34 | `server/routes/mobiliteit/vervoerbewijs.js` |
 | 34 | `server/routes/techniek.js` |
 | 33 | `server/routes/auth/verificatie.js` |
 | 33 | `server/routes/member/voertuigen/charter.js` |
 | 33 | `server/routes/member/voertuigen/verkoop.js` |
+| 33 | `server/routes/vonk.js` |
 
 ## 6. Waar de waarheid staat
 

@@ -1,5 +1,49 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+
+## Begrensde veiligheid en mobiliteit, expliciete opstarteigenaren — 11 december 2026
+
+Bronnen `ffb495fd7` en `4b6642b0f` geven veiligheid en mobiliteit bevroren
+interfaces per afnemer. Opslag, klok, id-generatie en interne mobiliteitshulp
+blijven bij de eigenaar. De algemene serveropslag kan niet meer worden
+overschreven door het mobiliteitscontextobject. De privacy-, alarm-,
+bewaartermijn- en late meldingsverbindingen blijven expliciet aangesloten.
+De officiële grensmeting daalt van **1451 naar 1360** namen en van **255 naar
+251** gedeelde namen; het breedste routebestand blijft 44 en ongebruikte
+kernimports blijven nul. De verlopen breedtegrens van 1418 is daarmee gehaald.
+
+De volledige officiële PostgreSQL/Redis-ronde slaagt op `4b6642b0f`:
+**225/225 tests in alle 70 testbestanden**, zonder skips, in eigen tijdelijke
+testdatabases. Veiligheidsproeven slagen met **78/78**. De eerste
+mobiliteitsronde had twaalf verouderde fixtures naast 143 geslaagde toetsen;
+na aansluiting op de begrensde interfaces slagen alle twaalf afzonderlijk.
+De oorspronkelijke mislukte ronde blijft bewaard als negatieve waarneming.
+
+Bron `82b6b5dcb` geeft operationele endpoints en webcompositie tien eigen
+opstartmodules met expliciete invoer. De late backupverbinding blijft een
+functie; de clustersleutel blijft beschikbaar voor de kern. De hoofdmodule
+daalt van 124598 naar 102769 bytes en blijft dus een harde overschrijding.
+**78/78** gerichte regressietoetsen slagen na herstel van de ontbrekende
+clustersleutel. Bron `c1d364d72` scheidt providerkeuze, gebeurtenisenveloppen,
+bezorgtijdberekening en boardingpassinterpretatie; **79/79** toetsen slagen,
+inclusief clusterpromotie, demotie, races en autorisatie. De seed-toestemming
+verhuist in `7b7809baf` naar de demopersoneeleigenaar en verdwijnt voor de
+hoofdmodule; **5/5** demo-/productiehashcontroles slagen.
+
+Bron `210ab9150` scheidt installatieclassificatie, de bedrijfstoelatingscatalogus
+en privacycontrole op gebeurtenisidentiteiten. **57/57** toetsen slagen.
+De verse officiële keuring meet **319** omvangwaarschuwingen, **één** harde
+overschrijding, **118** naamgroepen, nul ongebruikte kernmodules, nul stuk en
+één scheef. De waargenomen routedekking blijft **5550/5550**. De ratels worden
+uitsluitend aangescherpt naar de gemeten waarden. De volledige databaseproef
+van `4b6642b0f` kwalificeert de latere wijzigingen niet automatisch.
+
+Alle 272 oorspronkelijke vervalvermeldingen blijven ongewijzigd. De vijf
+omvangafspraken en twee koppelingsafspraken blijven open. Dit is voortgang,
+geen volledige architectuuraflossing of productievrijgave. De afzonderlijke,
+deels overlappende testreeksen worden niet tot één platformscore opgeteld.
+
+
 ## Betekenisafbouw en bronkwalificatie — 11 december 2026
 
 Bronnen `6e9af2239` en `bca389faa` verduidelijken veertig domeinoperaties in

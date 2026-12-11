@@ -2,8 +2,8 @@
    Draait op de gedeelde kern; gemount vanuit routes/office.js. */
 module.exports = (octx) => {
   const { kern, officeQueryMag } = octx;
-  const { app, db, officeAuth, salonProfielCompleet, salonItemsVan, ontmoetKantoorState, ontmoetSosAf,
-          ontmoetSignaalLid } = kern;
+  const { app, db, officeAuth, ontmoetKantoorState, ontmoetSosAf, ontmoetSignaalLid } = kern;
+  const { salonProfielCompleet, salonItemsVan } = kern.salonKantoor;
 
   /* Salon-ontmoetingen: het RTG-veiligheidsteam ziet de lopende afspraken met
      live-locatie, handelt SOS-en af en kan bij een SOS live meekijken (WebRTC). */

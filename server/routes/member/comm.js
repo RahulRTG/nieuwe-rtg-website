@@ -20,7 +20,8 @@
 const { veiligeFout } = require('../../kern/util');
 
 module.exports = (kern) => {
-  const { app, auth, geenGast, comm, commBronnen, commAi } = kern;
+  const { app, auth, geenGast, commBronnen, commAi } = kern;
+  const { comm } = kern.communicatieLid;
   const { zijnVrienden } = kern.sociaalLid;
   if (!comm) return;
   const fout = (res, e) => res.status(400).json({ error: veiligeFout(e) });

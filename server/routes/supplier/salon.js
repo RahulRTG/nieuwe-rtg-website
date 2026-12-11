@@ -2,7 +2,8 @@
    gedeelde kern. Publiceren kan pas met een compleet Salon-profiel en met de
    Salon-marketing aan in de eigen boardroom. */
 module.exports = (kern) => {
-  const { salonProfielCompleet, zaakFunctieAan } = kern;
+  const { zaakFunctieAan } = kern;
+  const { salonProfielCompleet } = kern.salonZaak;
 
 // De Salon is verplicht: publiceren (post/folder/deal/poll) kan pas met een
 // compleet profiel (bio + foto). De bio/foto-endpoints zelf blijven altijd open.

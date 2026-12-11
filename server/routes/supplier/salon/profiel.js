@@ -3,7 +3,8 @@
    de gedeelde kern en eisSalonProfiel een keer bij het opstarten vanuit
    routes/supplier/salon.js. */
 module.exports = (kern, eisSalonProfiel) => {
-  const { app, broadcastSync, db, express, talen, logActivity, salonNaarVolgers, salonProfielCompleet, salonItemsVan, save, schoon, sseToOffice, supplierAuth, media, salon } = kern;
+  const { app, broadcastSync, db, express, talen, logActivity, salonNaarVolgers, save, schoon, sseToOffice, supplierAuth, media } = kern;
+  const { salonProfielCompleet, salonItemsVan, salon } = kern.salonZaak;
   const { salonClaimcode } = kern.codebewijsZaak;
 app.post('/api/supplier/salon/bio', express.json({ limit: '2mb' }), supplierAuth, async (req, res) => {
   if (!req.actor.manager) return res.status(403).json({ error: 'Alleen voor management.' });

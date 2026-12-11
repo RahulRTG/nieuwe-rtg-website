@@ -2,7 +2,12 @@
    kent de interne diensten; routers ontvangen de benoemde mogelijkheden. */
 'use strict';
 module.exports = function koppelRoutetoegang(kern) {
+  Object.assign(kern, require('./communicatietoegang')({ comm: () => kern.comm, commGast: () => kern.commGast }));
+  Object.assign(kern, require('./salontoegang')({ salon: () => kern.salon,
+    salonItemsVan: (...args) => kern.salonItemsVan(...args),
+    salonProfielCompleet: (...args) => kern.salonProfielCompleet(...args) }));
   Object.assign(kern, require('./codebewijstoegang')({
+    cadeaukaart: () => kern.cadeaukaart,
     afhaalcode: () => kern.afhaalcode,
     tickettoegang: () => kern.tickettoegang,
     salonClaimcode: () => kern.salonClaimcode

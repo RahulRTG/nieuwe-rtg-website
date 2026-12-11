@@ -25,7 +25,8 @@
    de maandboekhouding daarmee rekent, en waarom een verzilvering `viaBon`
    draagt. */
 module.exports = (kern, herhaling) => {
-  const { app, cadeaukaart, logActivity, managerOnly, supplierAuth } = kern;
+  const { app, logActivity, managerOnly, supplierAuth } = kern;
+  const { cadeaukaart } = kern.codebewijsZaak;
   const metIdem = herhaling.metEigenAfdruk;
   const vanZaak = (req, id) => g => g.id === String(id || '').slice(0, 40) && g.supplierCode === req.supplier.code;
   const fout = (res, r) => res.status(r.status || 409).json({ error: r.error, code: r.code });

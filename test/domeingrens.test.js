@@ -25,6 +25,50 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
 
+test('communicatie en Salon bewaren rolgrenzen en late beschikbaarheid', () => {
+  let comm, gast;
+  const deuren = require('../server/opzet/communicatietoegang')({ comm: () => comm, commGast: () => gast });
+  assert.equal(deuren.communicatieLid.comm, undefined);
+  assert.equal(deuren.communicatieZaak.commGast, undefined);
+  comm = { naam: 'actueel', gesprekMaak() { return this.naam; }, gesprekVan: () => 'draad',
+    tussen: () => 'gesprek', LADEN: ['zaak'] };
+  gast = { stuurGast: () => 'gast', stuurZaak: () => 'zaak', voorLid: key => key, voorZaak: code => code };
+  assert.equal(deuren.communicatieLid.comm.gesprekMaak(), 'actueel');
+  assert.equal(deuren.communicatieZaak.comm.gesprekMaak, undefined);
+  assert.equal(deuren.communicatieLid.comm.gesprekVan, undefined);
+  assert.equal(deuren.communicatieLid.commGast.stuurZaak, undefined);
+  assert.equal(deuren.communicatieZaak.commGast.voorLid, undefined);
+  assert.equal(deuren.communicatieZaak.commGast.stuurGast, undefined);
+  assert.equal(deuren.communicatieLid.commGast.stuurGast(), 'gast');
+  assert.equal(deuren.communicatieZaak.commGast.stuurZaak(), 'zaak');
+  assert.deepEqual(deuren.communicatieZaak.comm.LADEN, ['zaak']);
+  const salon = require('../server/opzet/salontoegang')({
+    salon: () => ({ magLezen: () => true, kap: () => 'venster', publiek: () => 'kaart',
+      ai: { bijschrift: () => 'voorstel' } }),
+    salonItemsVan: () => 3, salonProfielCompleet: () => true
+  });
+  assert.equal(salon.salonLid.salon.kap, undefined);
+  assert.equal(salon.salonZaak.salon.plaats, undefined);
+  assert.equal(salon.salonKantoor.salon, undefined);
+  assert.equal(salon.salonLid.salon.ai.bijschrift(), 'voorstel');
+  assert.equal(salon.salonKantoor.salonItemsVan(), 3);
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const kern = { ...deuren, ...salon, comm, commGast: gast, salon: {}, salonItemsVan() {}, salonProfielCompleet() {} };
+  for (const [rol, toegestaan, verboden] of [
+    ['member', 'communicatieLid', 'communicatieZaak'], ['supplier', 'salonZaak', 'salonLid'], ['office', 'salonKantoor', 'salonZaak']
+  ]) {
+    const venster = maakDoorkijk(kern, rol, grenzen[rol]);
+    assert.equal(Object.isFrozen(venster[toegestaan]), true);
+    assert.throws(() => venster[verboden], /domeingrens/);
+  }
+  for (const rol of ['member', 'supplier']) {
+    const venster = maakDoorkijk(kern, rol, grenzen[rol]);
+    assert.throws(() => venster.comm, /domeingrens/);
+    assert.throws(() => venster.commGast, /domeingrens/);
+    assert.throws(() => venster.salon, /domeingrens/);
+  }
+});
+
 test('codehouders en verzilverende zaken ontvangen verschillende bevoegdheden', async () => {
   const ontvangen = [];
   let afhaal;
@@ -46,6 +90,8 @@ test('codehouders en verzilverende zaken ontvangen verschillende bevoegdheden', 
   assert.deepEqual(await zaak.codebewijsZaak.afhaalcode.claim({ supplierCode: 'zaak-1' }),
     { eigenaar: 'actuele-eigenaar', supplierCode: 'zaak-1' });
   assert.equal(lid.codebewijsLid.afhaalcode.claim, undefined);
+  assert.equal(lid.codebewijsLid.cadeaukaart.verzilver, undefined);
+  assert.equal(zaak.codebewijsZaak.cadeaukaart.mijn, undefined);
   assert.equal(lid.codebewijsLid.tickettoegang.claim, undefined);
   assert.equal(lid.codebewijsLid.salonClaimcode.verzilver, undefined);
   assert.equal(zaak.codebewijsZaak.afhaalcode.uitgeven, undefined);

@@ -16,7 +16,8 @@
 const { veiligeFout } = require('../../kern/util');
 module.exports = (kern) => {
   const { wie: envelopWie } = require('../../opzet/envelop');
-  const { app, express, auth, geenGast, db, findSupplier, salon, salonProfiel, salonReacties, salonInzicht } = kern;
+  const { app, express, auth, geenGast, db, findSupplier, salonProfiel, salonReacties, salonInzicht } = kern;
+  const { salon } = kern.salonLid;
   const { zijnVrienden } = kern.sociaalLid;
   const zichtbaarheid = require('../../kern/salon/zichtbaarheid')({ db, findSupplier, zijnVrienden });
   // veiligeFout: laat de melding staan, haalt er alleen ons bestandssysteem uit

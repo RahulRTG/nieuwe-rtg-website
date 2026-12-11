@@ -13,8 +13,8 @@
    Gemount vanuit routes/member.js. */
 
 module.exports = (kern) => {
-  const { app, auth, findSupplier, schoon, notifySupplier, sseToSupplier,
-    cadeaukaart, PERSONAS, pay } = kern;
+  const { app, auth, findSupplier, schoon, notifySupplier, sseToSupplier, PERSONAS, pay } = kern;
+  const { cadeaukaart } = kern.codebewijsLid;
   const codenaamVan = req => (req.session.account ? req.session.account.codename : PERSONAS[req.session.tier].codename);
 
   /* EEN CADEAUKAART KOPEN KOSTTE NIETS, EN DAT IS HIER GEREPAREERD.

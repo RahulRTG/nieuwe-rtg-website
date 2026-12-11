@@ -8,7 +8,8 @@ const maakVergeten = require('../../kern/vergeten');
 const { maakOpnieuwBeginnen } = require('../../kern/opnieuwbeginnen');
 
 module.exports = (kern, aanvraagPrivacy) => {
-  const { app, auth, db, stateFor, myApplications, commGast, handelingsspoor } = kern;
+  const { app, auth, db, stateFor, myApplications, handelingsspoor } = kern;
+  const { commGast } = kern.communicatieLid;
   const { ordersVanKlant } = kern.transactiesLid;
   const { lidBoard, lidBoardLog, lidBoardLogKeten } = kern.lidboard;
   const { wisLid } = maakVergeten(kern, aanvraagPrivacy);

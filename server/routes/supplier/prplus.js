@@ -5,8 +5,8 @@
    dagen -- bewust geen spam), en bereik per post uit de bestaande
    Salon-data (geen nieuwe tracking, geen surveillance). */
 module.exports = (kern) => {
-  const { app, db, save, supplierAuth, managerOnly, findSupplier, schoon, logActivity,
-    sseToSupplier, broadcastSync, salonNaarVolgers, salon, crypto, rtmail } = kern;
+  const { app, db, save, supplierAuth, managerOnly, findSupplier, schoon, logActivity, sseToSupplier, broadcastSync, salonNaarVolgers, crypto, rtmail } = kern;
+  const { salon } = kern.salonZaak;
 
   const bak = code => {
     if (!db.data.campagnes) db.data.campagnes = {};

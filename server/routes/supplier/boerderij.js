@@ -3,7 +3,8 @@
    dieren, takenbord en een AI-adviseur die ook echt dingen doet. De logica zit
    in kern/boerderij.js; hier alleen de endpoints + rechten + realtime. */
 module.exports = (kern) => {
-  const { app, boerderij, broadcastSync, db, logActivity, managerOnly, save, salonNaarVolgers, sseToOffice, sseToSupplier, supplierAuth , salon} = kern;
+  const { app, boerderij, broadcastSync, db, logActivity, managerOnly, save, salonNaarVolgers, sseToOffice, sseToSupplier, supplierAuth } = kern;
+  const { salon } = kern.salonZaak;
 
   function isBoer(s, res) {
     if (!boerderij.isBoer(s)) { res.status(409).json({ error: 'Dit is geen boerderij.' }); return false; }

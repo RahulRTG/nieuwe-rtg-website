@@ -7,7 +7,8 @@
    daar bestaat de bestelling al, hier ontstaat de bon op dat moment. Dit
    bestand kwam op 10,4 kB en daarmee over keuringsregel 13. */
 module.exports = (kern, herhaling) => {
-  const { POS_METHODS, app, cadeaukaart, crypto, db, facturatie, logActivity, pickupCode, save, sseToSupplier, supplierAuth } = kern;
+  const { POS_METHODS, app, crypto, db, facturatie, logActivity, pickupCode, save, sseToSupplier, supplierAuth } = kern;
+  const { cadeaukaart } = kern.codebewijsZaak;
   // dezelfde factuurroutine als de app-kant; zie kern/lidacties/factuur.js
   const { maakFactuurVoorLid, regelsVanItems } = require('../../../kern/lidacties/factuur');
   const factuurVoorLid = maakFactuurVoorLid(facturatie);

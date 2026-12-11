@@ -4,7 +4,8 @@
    gastenlijst). Gemount vanuit routes/member.js. */
 const wie = require('../../kern/comm/wie');
 module.exports = (kern) => {
-  const { app, auth, db, save, crypto, findSupplier, optieAan, unlockDoor, logActivity, notifySupplier, notify, sseToSupplier, sseToOffice, sseToCustomer, schoon, PERSONAS, DOOR_RELOCK_MS, validDept, talen, commGast, comm } = kern;
+  const { app, auth, db, save, crypto, findSupplier, optieAan, unlockDoor, logActivity, notifySupplier, notify, sseToSupplier, sseToOffice, sseToCustomer, schoon, PERSONAS, DOOR_RELOCK_MS, validDept, talen } = kern;
+  const { commGast, comm } = kern.communicatieLid;
   const { trChat } = kern.werkLid;
 
   // Nazorg leest de bestaande transactie, niet een door de klant genoemde

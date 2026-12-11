@@ -1,39 +1,10 @@
-/* Het zichtcontract van de levensgraaf. Normaliseert knopen en begrenst
+/* Het zichtcontract van de levensgraaf. Begrenst
    knopen en kanten per kijkkring; kent geen opslag of domeinbronnen. */
 'use strict';
-const { OPEN, BESLOTEN } = require('./hulp');
 
 /* Wie mag het zien. Oplopend: wat de bureau-kant mag zien mag de Rechterhand
    ook, wat de Rechterhand mag zien mag het lid altijd. */
 const KRING = { lid: 0, rechterhand: 1, kantoor: 2 };
-
-/* De enige plek waar een knoop ontstaat. Alles loopt hierdoorheen, en daarom
-   kan hier EEN regel staan die overal geldt: besloten (3) betekent alleen het
-   lid. Een bron die per ongeluk `deel: 'kantoor'` bij een gezondheidsknoop
-   zet, wordt hier teruggezet -- niet gemeld en genegeerd, maar gecorrigeerd,
-   want een lek dat een waarschuwing geeft is nog steeds een lek.
-
-   Zonder deze regel op EEN plek zou elke bron hem apart moeten naleven, en
-   dat is precies de vorm waarvan regel 4 zegt dat hij uiteenloopt. */
-function knoop(rec) {
-  const gevoelig = Math.max(OPEN, Math.min(BESLOTEN, Number(rec.gevoelig) || OPEN));
-  let deel = KRING[rec.deel] === undefined ? 'rechterhand' : rec.deel;
-  if (gevoelig >= BESLOTEN) deel = 'lid';
-  return {
-    id: rec.id,
-    soort: rec.soort,
-    naam: String(rec.naam == null ? '' : rec.naam).slice(0, 120),
-    kamer: rec.kamer,
-    bron: rec.bron,
-    eigenaar: rec.eigenaar || 'lid',
-    deel,
-    gevoelig,
-    vervalt: rec.vervalt || '',
-    vervaltWat: rec.vervalt ? (rec.vervaltWat || 'termijn') : '',
-    waarde: Math.max(0, Math.round(Number(rec.waarde) || 0)),
-    ouder: rec.ouder || null
-  };
-}
 
 /* De graaf zoals EEN BEPAALDE KRING hem mag zien. Dit is de poort waar de
    privacy-belofte van CLAUDE.md hard wordt: het concierge-bureau werkt op
@@ -66,4 +37,4 @@ function voorKring(g, kring) {
   };
 }
 
-module.exports = { KRING, knoop, voorKring };
+module.exports = { KRING, voorKring };

@@ -37,7 +37,35 @@
    dubbeling die regel 4 van de lat verbiedt. */
 const { OPEN, PERSOONLIJK, VERTROUWELIJK, BESLOTEN } = require('./hulp');
 
-const { KRING, knoop, voorKring } = require('./graaf-zicht');
+const { KRING, voorKring } = require('./zicht');
+
+/* De enige plek waar een knoop ontstaat. Alles loopt hierdoorheen, en daarom
+   kan hier EEN regel staan die overal geldt: besloten (3) betekent alleen het
+   lid. Een bron die per ongeluk `deel: 'kantoor'` bij een gezondheidsknoop
+   zet, wordt hier teruggezet -- niet gemeld en genegeerd, maar gecorrigeerd,
+   want een lek dat een waarschuwing geeft is nog steeds een lek.
+
+   Zonder deze regel op EEN plek zou elke bron hem apart moeten naleven, en
+   dat is precies de vorm waarvan regel 4 zegt dat hij uiteenloopt. */
+function knoop(rec) {
+  const gevoelig = Math.max(OPEN, Math.min(BESLOTEN, Number(rec.gevoelig) || OPEN));
+  let deel = KRING[rec.deel] === undefined ? 'rechterhand' : rec.deel;
+  if (gevoelig >= BESLOTEN) deel = 'lid';
+  return {
+    id: rec.id,
+    soort: rec.soort,
+    naam: String(rec.naam == null ? '' : rec.naam).slice(0, 120),
+    kamer: rec.kamer,
+    bron: rec.bron,
+    eigenaar: rec.eigenaar || 'lid',
+    deel,
+    gevoelig,
+    vervalt: rec.vervalt || '',
+    vervaltWat: rec.vervalt ? (rec.vervaltWat || 'termijn') : '',
+    waarde: Math.max(0, Math.round(Number(rec.waarde) || 0)),
+    ouder: rec.ouder || null
+  };
+}
 
 /* De motor krijgt zijn BRONNEN mee en kiest ze niet zelf.
 

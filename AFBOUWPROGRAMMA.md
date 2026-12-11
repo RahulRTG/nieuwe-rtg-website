@@ -13,8 +13,10 @@ De catalogus behoudt alle velden en volgorde. Van 166 betrokken proeven
 slaagden er meteen 165; één brontoets las nog de oude locatie. Die volgt nu
 de aangesloten linkmodule en eist dat haar aanroep aanwezig is. De gerichte
 herkansing slaagt 26/26. De aanvullende consent- en RTG iD-ronde slaagt 52/52.
-De bestaande bureauproef zakt met een geheugenmutatie die de bescherming
-van besloten knopen verwijdert. De werkboom is daarbij niet gemuteerd.
+De graafbouwer behoudt de knoopfabriek; alleen de kringprojectie woont in
+zicht.js. Daardoor blijft de bron van GRAAFAS ongewijzigd. De 49 graafas- en
+bureauproeven slagen. De bestaande bureauproef zakt met een geheugenmutatie
+die de bescherming van besloten knopen verwijdert. De werkboom is daarbij niet gemuteerd.
 
 De officiële keuring meet omvang 333 -> 328, duplicatie 186 en acht te grote
 bestanden. Kernbreedte 1695 en gedeelde namen 260 blijven ongewijzigd.

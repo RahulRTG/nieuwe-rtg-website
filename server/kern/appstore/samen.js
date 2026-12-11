@@ -12,7 +12,13 @@ const fout = (error, status = 400) => ({ status, error });
 
 function maakSamen(kern, toegang) {
   const { app, versie, nu, save, distributie, boek } = kern;
-  const staat = a => a.samen || (a.samen = { bijdragen: [], voorstellen: [], blokkades: [], meldingen: [], volgnummer: 0, cursorGeheim: nieuwId() });
+  const staat = (a, alleenLezen = false) => {
+    if (a.samen) return a.samen;
+    const s = { bijdragen: [], voorstellen: [], blokkades: [], meldingen: [], volgnummer: 0,
+      cursorGeheim: alleenLezen ? hash(['lege-samenruimte', a.sleutel]) : nieuwId() };
+    if (!alleenLezen) a.samen = s;
+    return s;
+  };
   function mag(key, sleutel) {
     const r = toegang(key, sleutel);
     const a = app(sleutel), v = a && versie(a.live);
@@ -33,7 +39,7 @@ function maakSamen(kern, toegang) {
   }
   function mediaZichtbaar(key, sleutel, id) {
     if (mag(key, sleutel)) return false;
-    const a = app(sleutel), s = staat(a);
+    const a = app(sleutel), s = staat(a, true);
     return s.bijdragen.some(b => b.mediaIds?.includes(id) && bijdrageZichtbaar(a, s, key, b));
   }
   function toon(b, key) {
@@ -44,7 +50,7 @@ function maakSamen(kern, toegang) {
   }
   function lijst(key, sleutel, args = {}) {
     const weigering = mag(key, sleutel); if (weigering) return weigering;
-    const a = app(sleutel), s = staat(a);
+    const a = app(sleutel), s = staat(a, true);
     const na = args.na == null ? '' : args.na;
     if (na !== '' && (typeof na !== 'string' || !/^[a-f0-9]{64}$/.test(na))) return fout('Lees opnieuw vanaf het begin. De leespositie is ongeldig.');
     const cursor = hash([s.cursorGeheim, s.volgnummer, key, a.live, distributie.stand(a), binding(key, sleutel), distributie.bewijs(key, sleutel)]);

@@ -114,3 +114,20 @@ test('5. zonder inlog blijft de bibliotheek dicht', async () => {
   assert.equal((await api(base, '/api/mall/apps', {})).status, 401);
   assert.equal((await api(base, '/api/mall/apps/installeer', { id: APPS[0].id })).status, 401);
 });
+
+
+test('lege bibliotheek lezen en geweigerd verwijderen bewaren niets; installeren wel', () => {
+  const db = { data: {} }; let saves = 0;
+  const { appbieb } = require('../server/kern/appbieb').maakAppbieb({ db, save: () => { saves++; } });
+  assert.deepEqual(appbieb.mijnApps('nieuw-lid'), []);
+  assert.equal(appbieb.verwijder('nieuw-lid', APPS[0].id).status, 404);
+  assert.deepEqual(db.data, {});
+  assert.equal(saves, 0);
+  assert.equal(appbieb.installeer('nieuw-lid', APPS[0].id).aantal, 1);
+  assert.deepEqual(db.data.appInstallaties['nieuw-lid'], [APPS[0].id]);
+  assert.equal(appbieb.installeer('nieuw-lid', APPS[0].id).alGeinstalleerd, true);
+  assert.equal(saves, 1);
+  assert.equal(appbieb.verwijder('nieuw-lid', APPS[0].id).status, 200);
+  assert.deepEqual(appbieb.mijnApps('nieuw-lid'), []);
+  assert.equal(saves, 2);
+});

@@ -14,7 +14,7 @@ exports.maakEigenInhoud = ({ app, staat, toon, nee, save, boek, mediaVan = () =>
   }
   function mijn(key, sleutel) {
     const a = app(sleutel); if (!key || !a) return { status: 200, bijdragen: [], voorstellen: [], meldingen: [], blokkades: [], media: [] };
-    const s = staat(a);
+    const s = staat(a, true);
     return { status: 200, media: mediaVan(key, sleutel), bijdragen: s.bijdragen.filter(b => b.key === key).map(b => toon(b, key)),
       voorstellen: s.voorstellen.filter(p => p.key === key).map(({ id, tekst, tot, mediaIds }) => ({ id, tekst, tot, mediaIds: mediaIds || [] })),
       meldingen: s.meldingen.filter(m => m.key === key).map(({ id, bijdrage, reden, stand, antwoord }) => ({ id, bijdrage, reden, stand, antwoord })),

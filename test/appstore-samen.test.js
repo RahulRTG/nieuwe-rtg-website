@@ -41,6 +41,26 @@ function omgeving(t) {
   return { a, w, k, db, dir, publiceer, toegang, voorstel, deel,
     herstart() { db = { data: JSON.parse(fs.readFileSync(path.join(dir, 'staat.json'))) }; return bouw(); } };
 }
+test('lege en bestaande appinhoud lezen maakt geen opslag aan', t => {
+  const { a, db, voorstel } = omgeving(t);
+  const geld = require('../server/kern/appstore/geld')({ ...a });
+  for (const bestaand of [false, true]) {
+    if (bestaand) assert.equal(voorstel().status, 200);
+    const voor = JSON.stringify(db.data);
+    const eerste = a.samen.lijst('alice', 'samen-proef');
+    assert.equal(eerste.status, 200);
+    assert.equal(a.samen.lijst('alice', 'samen-proef', { na: eerste.cursor }).gewijzigd, false);
+    assert.equal(a.samen.mijn('alice', 'samen-proef').status, 200);
+    assert.equal(a.samen.beheer('O-SAMEN', 'samen-proef').status, 200);
+    assert.equal(a.samen.mediaZichtbaar('alice', 'samen-proef', 'ontbreekt'), false);
+    assert.deepEqual(a.appMedia.mijn('alice', 'samen-proef').media, []);
+    assert.equal(geld.omzet('O-SAMEN').aantal, 0);
+    assert.equal(geld.gekocht('alice', 'samen-proef'), null);
+    assert.deepEqual(geld.openRechten(), []);
+    assert.equal(JSON.stringify(db.data), voor, 'lezingen houden de bron exact gelijk');
+  }
+});
+
 test('delen vraagt een apart bevestigd voorstel; identiteit, app en rechten zijn geen invoervelden', t => {
   const { a, k, w, voorstel } = omgeving(t);
   const p = voorstel(); assert.equal(a.samen.lijst('bob', 'samen-proef').bijdragen.length, 0);

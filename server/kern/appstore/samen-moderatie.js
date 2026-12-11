@@ -40,7 +40,7 @@ function maakModeratie({ kern, mag, staat, zichtbaar, toon, nee, fout, nieuwId, 
   }
   function moderatieInzage(org, sleutel) {
     const a = app(sleutel); if (!a || a.org !== norm(org)) return nee();
-    const s = staat(a);
+    const s = staat(a, true);
     return { status: 200, bijdragen: s.bijdragen.filter(b => b.stand !== 'gewist').map(b => ({
       ...toon(b, null), reden: b.reden || null, bezwaar: b.bezwaar ? { ...b.bezwaar } : null,
       meldingen: s.meldingen.filter(m => m.bijdrage === b.id).map(({ id, reden, stand, antwoord }) => ({ id, reden, stand, antwoord })) })) };

@@ -52,10 +52,8 @@ module.exports = function maakGeld({ S, save, nu, boek, eigen, norm, uitgever, a
   /* ------------------------------------------------------------- de afdracht */
   function afdracht() {
     const s = S();
-    if (!s.afdracht || typeof s.afdracht !== 'object') {
-      s.afdracht = { procent: 0, sinds: nu(), door: 'standaard', reden: 'RTG rekent 0% commissie, zoals bij elke andere partnerstroom in dit huis.' };
-    }
-    return s.afdracht;
+    return s.afdracht && typeof s.afdracht === 'object' ? s.afdracht :
+      { procent: 0, sinds: null, door: 'standaard', reden: 'RTG rekent 0% commissie, zoals bij elke andere partnerstroom in dit huis.' };
   }
   function afdrachtZet({ procent, reden, door, doorKey }) {
     const p = Number(procent);

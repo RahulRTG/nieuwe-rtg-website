@@ -24,9 +24,8 @@ const WERKPLAATS_CAT = { id: 'werkplaats', label: 'Uit de Werkplaats', icon: 'st
 function maakAppbieb({ db, save }) {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/appbieb', bezit: { appInstallaties: 'kaart' } });
   const rij = (key) => {
-    const a = eigen.bak('appInstallaties');
-    if (!Array.isArray(a[key])) a[key] = [];
-    return a[key];
+    const a = eigen.kijk('appInstallaties');
+    return Array.isArray(a[key]) ? a[key] : [];
   };
 
   // ---- de bewerkbare overlay: apps/materiaal uit de RTG Werkplaats ----
@@ -84,8 +83,8 @@ function maakAppbieb({ db, save }) {
     const mijn = rij(key);
     if (mijn.includes(app.id)) return { status: 200, ok: true, app, alGeinstalleerd: true, aantal: mijn.length };
     if (mijn.length >= 500) return { status: 400, error: 'Het maximum van 500 apps op je startscherm is bereikt; verwijder er eerst een.' };
-    mijn.push(app.id); save();
-    return { status: 200, ok: true, app, aantal: mijn.length };
+    eigen.bak('appInstallaties')[key] = [...mijn, app.id]; save();
+    return { status: 200, ok: true, app, aantal: mijn.length + 1 };
   }
 
   function verwijder(key, id) {

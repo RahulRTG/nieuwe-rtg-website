@@ -8,7 +8,11 @@ function maakMediaOpslag(kern, bewerkCollectie, store) {
   const gereed = typeof bewerkCollectie === 'function' &&
     (['sqlite', 'postgres'].includes(store) || (store === 'ontwikkeling' && process.env.NODE_ENV !== 'production'));
   const eigenWaarde = (o, k) => o && Object.hasOwn(o, String(k)) ? o[String(k)] : null;
-  const fotoRijen = a => { const s = kern.samen.staat(a); return s.media || (s.media = []); };
+  const fotoRijen = (a, maak = false) => {
+    const s = kern.samen.staat(a, !maak);
+    if (!s.media && maak) s.media = [];
+    return s.media || [];
+  };
   function binding(s, key, sleutel) {
     const a = eigenWaarde(s.apps, sleutel), g = eigenWaarde(eigenWaarde(s.verleend, key), sleutel), v = eigenWaarde(s.versies, a?.live);
     const d = maakDistributie({ ...kern, S: () => s, app: id => eigenWaarde(s.apps, id), versie: id => eigenWaarde(s.versies, id), uitgever: org => eigenWaarde(s.uitgevers, org) });
@@ -21,7 +25,7 @@ function maakMediaOpslag(kern, bewerkCollectie, store) {
     if (!gereed) throw new Error('Deze mediastore heeft geen bevestigende collectietransactie.');
     return bewerkCollectie({ appstore: 'kaart' }, ({ appstore: s }) => {
       const a = eigenWaarde(s.apps, sleutel); if (!a) throw new Error('De app bestaat niet meer.');
-      const r = fn({ s, a, rijen: fotoRijen(a) });
+      const r = fn({ s, a, rijen: fotoRijen(a, true) });
       return r === undefined ? null : JSON.parse(JSON.stringify(r));
     });
   }

@@ -10576,3 +10576,30 @@ uitgeschreven agenda's en twintig deelnemers met zes periodes over de gehele
 viercijferige kalender in een eigen proces met 64 MiB heap. Dit is bewijs voor
 deze berekening, geen kwalificatie van alle schaalcapabilities of sluiting van
 de volledige Romeketen. Er is geen tweede opslag van privéperiodes gemaakt.
+
+### Appmedia, PostgreSQL-lezingen en afgebroken live verzoeken — 12 december 2026
+
+De integratie bevat alle veertien andere open PR-koppen en de definitieve
+App Store-overdracht `11a229363`. Private foto's gaan door de scanner en een
+bevestigde opslagreservering voordat bestanden worden geschreven. Delen vraagt
+een afzonderlijke bevestiging; export en wissen blijven beschikbaar na stoppen.
+De bestaande SQLite- en PostgreSQL-crashproeven bewaken herstel van onvoltooide
+writes en fouten bij de reservering, ontvangst en verwijdering.
+
+De echte PostgreSQL-browserlus vond drie oudere integratiefouten. De brug
+bevestigt haar dagteller nu binnen ieder PostgreSQL-verzoek. Lege bibliotheek-,
+omzet- en inhoudslezingen maken geen opslag meer aan. Een afgebroken live
+verzoek schrijft na afloop geen teller buiten zijn gesloten verzoekcontext.
+Op `c84f14805` slaagt de gehele deel-, moderatie-, bezwaar-, foto-, export- en
+wisroute op een eigen PostgreSQL-database; ook na sluiten van het browservenster
+blijft de server gereed. De proefdatabase is daarna verwijderd.
+
+Op die bron slagen 246 gerichte domein- en opslagtoetsen zonder skips. De zeven
+browserproeven slagen op `4d8febc99`; de laatste wijziging laat de proef op de
+werkelijk geopende private appcel wachten. Negen gerichte bronmutaties worden
+ontdekt, met groene begin- en herstelruns en nul skips. De proeven omvatten
+leesintrekking tijdens I/O, crashherstel, geannuleerde fotodialogen, gebonden
+instemming, onafhankelijk bezwaar, zuivere lezingen en verzoekgebonden tellingen.
+Deze bewijsstukken kwalificeren hun genoemde bron en vervangen geen volledige
+remote kwalificatie of onafhankelijke productievrijgave. De oorspronkelijke
+architectuurtermijnen en normgrenzen zijn ongewijzigd.

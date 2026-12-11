@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T22:26:19.642Z",
-    "commit": "fd3468f63",
+    "op": "2026-12-11T23:30:08.399Z",
+    "commit": "4d8febc99",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 2,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -1121,11 +1121,19 @@
       "reden": "broncontract over een eigenaarnaam en drie letterlijke themawaarden; 0 bruikbare rekenmutaties. Handmutatie RTGOSThema naar RTGOSThemaOud liet de eigenaarstoets zakken"
     },
     "appbieb.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 5,
-      "scherp": "gezakt"
+      "module": "server/kern/appbieb.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appmedia-integration-mutant-evidence/ronde-1/appbieb.test.js.evidence.json",
+        "sha256": "701fd8581246b0244b622b6c5e17902ffc40d5e9c1acaaeb35acf2269c8e6c99",
+        "commit": "4d8febc99d5d58106f85661594b1a9d4cf44c13a",
+        "sourceSha256": "05bd6cfb1703678414f872c9b316eccee41972a1e8706c4cfd8444edd04d9182",
+        "testSha256": "06f2ad2eb00c8aa0a53cac5e924c571331a35577cb032a6b6f531fbd9ce8f561"
+      }
     },
     "appbrug.test.js": {
       "soort": "puur",
@@ -1274,13 +1282,50 @@
       "gezakt": 9,
       "geprobeerd": 1
     },
-    "appstore-meting.test.js": {
-      "soort": "puur",
+    "appstore-media-opslag.test.js": {
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/appstore/meting.js",
-      "operator": "!==->===#0",
-      "gezakt": 4,
-      "geprobeerd": 1
+      "module": "server/kern/appstore/media-upload.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appmedia-integration-mutant-evidence/ronde-1/appstore-media-opslag.test.js.evidence.json",
+        "sha256": "78180599c70e2a7c00070c3589c6943c11b085af30a3aadc7283c7a8414538c8",
+        "commit": "4d8febc99d5d58106f85661594b1a9d4cf44c13a",
+        "sourceSha256": "ea732fd734a509503cb02d1da5620dcb023ef7cb749b1d7a5ebbf9a45ad45338",
+        "testSha256": "4e284f3f4c08a470d189f22254d56d732567a61b717b5348d43dfcb4ca4cbcf8"
+      }
+    },
+    "appstore-media.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/appstore/media-inhoud.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appmedia-integration-mutant-evidence/ronde-1/appstore-media.test.js.evidence.json",
+        "sha256": "bf1861d7e9fe16f1efea3620a4ee870a8edf4cc3c03959b5bc36ef6ac9d7cc65",
+        "commit": "4d8febc99d5d58106f85661594b1a9d4cf44c13a",
+        "sourceSha256": "3326aeee8b459c8be3d80498e5728a60ddbf31c6d0974fa40985abf6aeb525f6",
+        "testSha256": "b1231048b388f35d23076006f63721b1b20312e03f1ab3ef610e23b8991caad9"
+      }
+    },
+    "appstore-meting.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/appstore/brug.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appmedia-integration-mutant-evidence/ronde-2/appstore-meting.test.js.evidence.json",
+        "sha256": "3e52296540b88d58051f88c146ff9399119bbbc3bee595bdbeaf7a33f5facbca",
+        "commit": "4d8febc99d5d58106f85661594b1a9d4cf44c13a",
+        "sourceSha256": "c68f1ff70a22a47bce4e9ba11a2eca6895292a176ffdadb402c49932a494cc29",
+        "testSha256": "d467c9868afed0ff194a8183be3600017bc73b87034444b18395b4c78e49588b"
+      }
     },
     "appstore-persoon.test.js": {
       "soort": "server",
@@ -1327,26 +1372,26 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appstore-integration-mutant-evidence/appstore-samen.e2e.js.evidence.json",
-        "sha256": "4863e511305e11f625a462ef8d92cb4805236e3c9fabf24308f93b7f7a2a7e40",
-        "commit": "a5acf455066f7ee4080724f03a28874750fd3141",
-        "sourceSha256": "461874f396da29da0fa04c007844017ab350d36c2639e3289706e299d0ec5e8e",
-        "testSha256": "a339570f70c995498687499544010401aaa9d6e34a11b371410d17482a589718"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appmedia-integration-mutant-evidence/ronde-1/appstore-samen.e2e.js.evidence.json",
+        "sha256": "8329ada3122a69f25f2423b41002e2ffb856377d71e7a0a399b9cf17618492cd",
+        "commit": "4d8febc99d5d58106f85661594b1a9d4cf44c13a",
+        "sourceSha256": "b3a2d32bf33a9d657ee0a4e947baac1eb65a2f353e8cc088625781402e8ac2f5",
+        "testSha256": "0a584789856e87de937a5da54418912bb51e6fc11f5b9cd3f8a693504ed9ea61"
       }
     },
     "appstore-samen.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/appstore/samen.js",
+      "module": "server/kern/appstore/media-opslag.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appstore-integration-mutant-evidence/appstore-samen.test.js.evidence.json",
-        "sha256": "e0c1fa8129013cc66d0eb9a6a8544f1e60bf7317519a757b32affd5d71d1d61b",
-        "commit": "a5acf455066f7ee4080724f03a28874750fd3141",
-        "sourceSha256": "de8b188b88214f12c81c53a4d1775a1bb99f24ee33700689e61b496aeb570f03",
-        "testSha256": "e36c83210fd5c1164f3a7c053ad44d311c44f18e36702bc5c0ba2082b5bad9e7"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appmedia-integration-mutant-evidence/ronde-2/appstore-samen.test.js.evidence.json",
+        "sha256": "e7b01d187f58cfd2c08d987d86015934393b87ac556c876c8b4f6d5d78f93b28",
+        "commit": "4d8febc99d5d58106f85661594b1a9d4cf44c13a",
+        "sourceSha256": "e15710a644c69911ad6327b539a5b00a9e381278cfea9b4ed9b0b3a913910015",
+        "testSha256": "c0a3574c9133b52b7a7cfbaaece60f5f40d04702f1e7d6003f89e87ffa705964"
       }
     },
     "appstore-teruggave-actor.test.js": {
@@ -18666,12 +18711,19 @@
       "geprobeerd": 3
     },
     "rtg-dev.e2e.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/rtg-dev.js",
-      "operator": "===->!==#0",
+      "module": "public/shared/appstore-media.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appmedia-integration-mutant-evidence/ronde-1/rtg-dev.e2e.js.evidence.json",
+        "sha256": "5f58ce82cda0075030281912c24839ed0b7d577719100937b968ae870c96e2d3",
+        "commit": "4d8febc99d5d58106f85661594b1a9d4cf44c13a",
+        "sourceSha256": "00ca7a5ae5980f42b5cf28fe0286801810c7cef20d1e8d4f3831a1d7fd7767f8",
+        "testSha256": "7ff54ece870119ef2ca439725631069609dbdf1ad52e0dc781e36ba1afdfcea6"
+      }
     },
     "rtg-edge-2-pilots.test.js": {
       "soort": "puur",

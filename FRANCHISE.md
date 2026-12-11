@@ -186,7 +186,7 @@ franchisenemer stelt.
 nooit, leeg is dicht, verval is berekend, delegatie staat in de NOOIT-lijst.
 
 **Taal.** 114 talen in `server/talen.js`, 11 schiltalen in `server/taalschil.js`,
-een vertaalkast die een navigatie overleeft, en `kern/taaldekking.js` die eerlijk
+een vertaalkast die een navigatie overleeft, en `scripts/lib/taaldekking.js` die eerlijk
 meet wat "114 talen" wél en niet betekent.
 
 ---

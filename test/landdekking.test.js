@@ -25,7 +25,7 @@
 
    WAT HIER NIET IN ZIT: een oordeel over de kwaliteit van de landgegevens. Deze
    toets telt gevulde cellen; hij beoordeelt geen btw-tarief. Dezelfde grens als
-   kern/taaldekking.js over zijn 114 talen. */
+   scripts/lib/taaldekking.js over zijn 114 talen. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');

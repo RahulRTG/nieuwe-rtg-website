@@ -3,7 +3,7 @@
    DE TAALKWALITEIT -- wat weten we werkelijk over 113 vertalingen?
 
    Dit is met opzet geen cijfer. "114 talen" is een BELOFTE, en een belofte
-   zonder meting is een risico -- dat staat al in kern/taaldekking.js. Deze
+   zonder meting is een risico -- dat staat al in scripts/lib/taaldekking.js. Deze
    meter zegt per taal wat er is VASTGESTELD, in de vier bewijsgraden van
    BESTUUR.md, en zegt er even hard bij wat er niet is vastgesteld.
 
@@ -54,7 +54,7 @@ function sprekerOordelen() {
 }
 
 /* `bron` is er voor de IJKING en niet voor de app, precies zoals in
-   kern/taaldekking.js. De echte tabel heeft geen gaten, dus een meter die op de
+   scripts/lib/taaldekking.js. De echte tabel heeft geen gaten, dus een meter die op de
    echte tabel "geen fout gevonden" zegt, kan nooit uitslaan -- en een meter die
    je niet hebt zien uitslaan, meet niets (LAT-regel 10). Met een opzettelijk
    kapotte tabel, een keuring die alles goedkeurt of een register met sprekers

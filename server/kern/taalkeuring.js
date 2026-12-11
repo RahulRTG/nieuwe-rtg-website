@@ -24,7 +24,7 @@
    verkeerde woord kiest. Hij vindt de fouten die MECHANISCH vast te stellen
    zijn, en zegt bij elk oordeel of het bewijs beslissend was. Een groen vinkje
    hier betekent "geen aantoonbare fout", nooit "goed vertaald" -- dat verschil
-   is precies waar kern/taaldekking.js ook op staat.
+   is precies waar scripts/lib/taaldekking.js ook op staat.
 
    ALLEEN OP DE MODELWEG. Het huiswoordenboek gaat hier NIET langs, en dat is
    geen slordigheid: die tabel is met de hand geschreven en nagerekend, en zij

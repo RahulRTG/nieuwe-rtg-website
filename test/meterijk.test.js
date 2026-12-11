@@ -508,7 +508,7 @@ const IJKINGEN = {
 
   /* ---- de drie taalkwaliteitsmeters -------------------------------------
      Alle drie geijkt met een INJECTEERBARE bron (scripts/taalkwaliteit.js kent
-     `meet(bron)`, dezelfde vorm als kern/taaldekking.js). De echte tabel heeft
+     `meet(bron)`, dezelfde vorm als scripts/lib/taaldekking.js). De echte tabel heeft
      geen gaten, dus een proef op de echte tabel kan nooit uitslaan -- en dan
      bewijst hij niets over de meter. */
   taalSchilOffline: {

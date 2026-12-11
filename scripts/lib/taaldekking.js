@@ -27,9 +27,9 @@
    Het wordt GETELD en met naam opgesomd, zodat niemand hoeft te raden of daar
    een vergeten cel tussen zit. Verbieden zou de tabel liegen; verzwijgen zou
    erger zijn. */
-const { TALEN, BASIS } = require('../talen');
-const { KERN } = require('../translate/woordenboek/wereld-kern');
-const { dictVan, TALEN_MET_KERN } = require('../translate/woordenboek/wereld');
+const { TALEN, BASIS } = require('../../server/talen');
+const { KERN } = require('../../server/translate/woordenboek/wereld-kern');
+const { dictVan, TALEN_MET_KERN } = require('../../server/translate/woordenboek/wereld');
 
 /* De brontaal heeft geen terugvalrij nodig: de sleutels van het woordenboek
    ZIJN het Nederlands. Dat is geen gat maar de bodem van de tabel. */

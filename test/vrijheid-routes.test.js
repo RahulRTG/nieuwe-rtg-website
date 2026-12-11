@@ -105,6 +105,16 @@ test('RTG zelf als werkgever: het kantoor ziet de stand, alleen de boardroom maa
 /* DE DUBBELTIK-RONDE waar de contracten in server/lib/mutatiecontracten-vrijheid.js
    op rusten: elke schrijfweg twee keer met hetzelfde lijf, en kijken wat er
    bleef staan. */
+test('de echte Tijd-routes weigeren onbestaande kalenderdagen zonder bestaande instellingen te vervangen', async () => {
+  const before = (await api('staff/tijd', {}, medewerker.token)).body;
+  const office = (await api('supplier/tijd/overzicht', {}, baas.token)).body;
+  assert.equal((await api('staff/tijd/verjaardag', { mmdd:'02-31' }, medewerker.token)).status, 400);
+  assert.equal((await api('supplier/tijd/feestdagen', { feestdagen:['2030-02-31'] }, baas.token)).status, 400);
+  assert.equal((await api('staff/tijd/verzoek', { soort:'VRIJE_DAG', categorie:'RTG_DAY', datum:'2030-02-31', sleutel:'onbestaande-dag' }, medewerker.token)).status, 400);
+  assert.equal((await api('staff/tijd', {}, medewerker.token)).body.verjaardag, before.verjaardag);
+  assert.deepEqual((await api('supplier/tijd/overzicht', {}, baas.token)).body.feestdagen, office.feestdagen);
+});
+
 test('dubbeltik: toewijzingen blijven een, een verzoek met sleutel komt terug, zonder sleutel is het een nieuwe vraag', async () => {
   for (let i = 0; i < 2; i++) assert.equal((await api('staff/tijd/verjaardag', { mmdd: '11-11' }, medewerker.token)).status, 200);
   assert.equal((await api('staff/tijd', {}, medewerker.token)).body.verjaardag, '11-11');

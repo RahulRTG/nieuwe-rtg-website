@@ -26,6 +26,7 @@ const crypto = require('crypto');
 const D = require('./dekking');
 const C = require('./categorieen');
 const S = require('./standen');
+const T = require('./tijd');
 
 const ACTIEF = ['CHECKING', 'HUMAN_REVIEW', 'AUTO_APPROVED', 'APPROVED', 'SCHEDULED', 'HANDOVER_READY', 'TAKEN'];
 const TOEGEKEND = ['AUTO_APPROVED', 'APPROVED', 'SCHEDULED', 'HANDOVER_READY', 'TAKEN', 'COMPLETED'];
@@ -86,6 +87,7 @@ function maakVrijheid({ opslag, save, nu, meld, rooster, beoordelingsbron }) {
     const o = opts || {};
     if (!teamKlopt(code, team)) return fout(403, 'Dit teambeeld hoort niet bij deze organisatie.');
     if (!verzoek || !o.door || o.door !== verzoek.persoon) return fout(403, 'U kunt alleen voor uzelf een verzoek doen.');
+    if (!T.isDatum(verzoek.datum)) return fout(400, 'Geef een bestaande kalenderdag als JJJJ-MM-DD.');
     if (!o.beleid || typeof o.beleid.waarde !== 'function') return fout(422, 'Het geldende beleid ontbreekt.');
     const staat = org(code);
     const inhoudsdelen = [verzoek.soort, verzoek.categorie, verzoek.persoon, verzoek.datum, verzoek.vanaf || null, verzoek.tot || null, verzoek.vervanger || null];

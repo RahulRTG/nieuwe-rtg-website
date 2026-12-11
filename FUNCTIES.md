@@ -16,14 +16,14 @@ het?**
 
 | | |
 |---|---|
-| Functieschakelaars (aan/uit per functie) | **228** in 17 categorieën |
+| Functieschakelaars (aan/uit per functie) | **229** in 17 categorieën |
 | Apps in de leden-catalogus | **90** in 8 categorieën |
 | Bedrijfsgenres | **79** in 28 sectoren |
 | Genre-caps (waar de apps op sturen) | **40** |
 | API-routes (uit de router) | **4738** |
-| Kernmodules (`server/kern/**`) | **2944** |
+| Kernmodules (`server/kern/**`) | **2953** |
 | App-pagina's (`public/apps/**.html`) | **316** |
-| Testbestanden | **3233** |
+| Testbestanden | **3243** |
 
 ## De vier werelden
 
@@ -54,7 +54,7 @@ ook blokkeert.
 
 ---
 
-# 1. De 228 functieschakelaars
+# 1. De 229 functieschakelaars
 
 ### Leden (RTG-app) — 27
 
@@ -147,7 +147,7 @@ ook blokkeert.
 - **RTG Commerce (mand & retour)** (`commerce`) — De verkooplaag boven de domeinen: wat er te koop staat en wat NIET met de reden erbij, een mand over verkopers heen met een afrekening per verkoper, de overdracht naar de deur die bevestigt, en de weg terug. RTG bevestigt hier zelf niets.  
   _voor: rtg, lifestyle, business_
 
-### Eigen apps — 44
+### Eigen apps — 45
 
 - **Spelen (spellen met vrienden)** (`spellen`) — Alle spellen: schaken, dammen, rummi, Magnaat, sudoku en de partyspellen.  
   _voor: rtg, lifestyle, business, foundation_
@@ -228,6 +228,8 @@ ook blokkeert.
 - **Vertegenwoordiging (wie mag iets namens mij)** (`vertegenwoordiging`) — Machtigingen van mens tot mens: wie mag wat namens een lid, sinds wanneer, tot wanneer, en wat is er namens hem gedaan. Een machtiging versmalt alleen wat het lid zelf al mocht en voegt er nooit iets aan toe; aanvaarden doet het lid zelf en intrekken kan altijd, per direct.  
   _voor: rtg, lifestyle, business_
 - **Rugdekking (wie staat er achter mij)** (`rugdekking`) — Wat een lid ziet van het programma waarmee RTG achter hem staat: welke soort, welk bedrag, tot wanneer, en wat RTG ervoor terugvraagt. Daaronder staat even groot wat een tegenprestatie NOOIT kan zijn -- een mening, zwijgen, gezondheid, of exclusiviteit die hem afhankelijk maakt.  
+  _voor: rtg, lifestyle, business_
+- **Privé makerswerkruimte** (`creator-prive`) — Eigen doelen, begrensde proeven en verklaarde waarnemingen. Geen openbare maker, zaak, persoonsranglijst of financiële bevoegdheid.  
   _voor: rtg, lifestyle, business_
 - **Mijn loopbaan (het carriere ledger)** (`carriereledger`) — De loopbaan van een mens als chronologische reeks: wat er gebeurde, wanneer, en wie dat heeft bevestigd. Per regel staat erbij wat die bevestiging WEL en NIET zegt -- RTG stelt niets vast over de prestatie zelf. Een regel is apart te delen met een code die verloopt, zodat een sponsor of een bond een titel kan nakijken zonder het hele dossier te zien. Er staat nergens een cijfer op de mens.  
   _voor: rtg, lifestyle, business_

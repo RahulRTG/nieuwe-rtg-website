@@ -10,10 +10,15 @@ module.exports = (kern) => {
     return true;
   }
   function sync(s) { sseToSupplier(s.code, 'sync', { scope: 'creator' }); }
+  function overzicht(s, actor) {
+    const o = creator.overzicht(s);
+    if (actor && actor.manager) o.groei = creator.groeiOverzicht(s, actor);
+    return o;
+  }
 
   app.post('/api/supplier/creator/overzicht', supplierAuth, (req, res) => {
     const s = req.supplier; if (!isCreator(s, res)) return;
-    res.json(creator.overzicht(s));
+    res.json(overzicht(s, req.actor));
   });
 
   /* De paden staan voluit: een opgebouwd pad ziet scripts/schakelbaar.js niet,
@@ -25,7 +30,7 @@ module.exports = (kern) => {
     const s = req.supplier; if (!isCreator(s, res)) return;
     const r = creator[fn](s, req.body || {});
     if (r.error) return res.status(400).json(r);
-    sync(s); res.json(creator.overzicht(s));
+    sync(s); res.json(overzicht(s, req.actor));
   };
 
   app.post('/api/supplier/creator/profiel', supplierAuth, beheerDoe('zetProfiel'));
@@ -34,12 +39,37 @@ module.exports = (kern) => {
   app.post('/api/supplier/creator/portfolio', supplierAuth, beheerDoe('zetPortfolio'));
   app.post('/api/supplier/creator/idee', supplierAuth, beheerDoe('zetIdee'));
 
+  /* Manager en eigenaar komen uit de sessie, nooit uit het verzoek. Een
+     antwoord volgt pas NA de duurzame mutatie; een opslagfout krijgt geen sync. */
+  const groeiDoe = fn => async (req, res, next) => {
+    if (!managerOnly(req, res)) return;
+    const s = req.supplier; if (!isCreator(s, res)) return;
+    try {
+      const r = await creator[fn](s, req.body || {}, req.actor);
+      if (r.error) return res.status(r.status || 400).json(r);
+      if (!r.herhaald) sync(s);
+      res.json({ ...overzicht(s, req.actor), ontvangst: r.ontvangst, herhaald: r.herhaald });
+    } catch (e) { next(e); }
+  };
+  app.post('/api/supplier/creator/doel', supplierAuth, groeiDoe('zetDoel'));
+  app.post('/api/supplier/creator/proef', supplierAuth, groeiDoe('zetProef'));
+  app.post('/api/supplier/creator/waarneming', supplierAuth, groeiDoe('zetWaarneming'));
+  app.post('/api/supplier/creator/evaluatie', supplierAuth, groeiDoe('zetEvaluatie'));
+  app.post('/api/supplier/creator/export', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const s = req.supplier; if (!isCreator(s, res)) return;
+    const r = creator.exportGroei(s, req.actor);
+    if (r.error) return res.status(r.status || 400).json(r);
+    res.set('Cache-Control', 'no-store');
+    res.json({ ...r, profiel: creator.overzicht(s) });
+  });
+
   // de AI content/script-helper (manager)
   app.post('/api/supplier/creator/ai', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
     const s = req.supplier; if (!isCreator(s, res)) return;
-    const r = await creator.contentHulp(s, String(req.body.opdracht || ''), true);
+    const r = await creator.contentHulp(s, String((req.body || {}).opdracht || ''), true);
     if (r.gedaan) { logActivity(s.code, req.actor, 'liet de AI content-helper iets doen'); sync(s); }
-    res.json({ antwoord: r.antwoord, gedaan: !!r.gedaan, overzicht: creator.overzicht(s) });
+    res.json({ antwoord: r.antwoord, bron: r.bron, grens: r.grens, gedaan: !!r.gedaan, overzicht: overzicht(s, req.actor) });
   });
 };

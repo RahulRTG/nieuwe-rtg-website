@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-11-13T14:37:41.071Z",
-  "completedAt": "2026-11-13T14:38:04.965Z",
+  "startedAt": "2026-12-11T21:23:46.689Z",
+  "completedAt": "2026-12-11T21:24:22.460Z",
   "node": "v24.18.0",
   "command": "npm run language:proof",
   "testExitCode": 0,
-  "testOutputSha256": "bd724315d582a283e82d3e78198c798cbb72a4d6ef72195f8ad87638f386c9ee",
+  "testOutputSha256": "dfd36acaadc36e308dcd5fffd2a3d9d72585afec79e1edb19bda7f0e92257d9c",
   "sources": {
     "public/apps/access/meaning.js": "268dc805c892ee0e351c14fd2f8d955aa292b556a20af8109bece178559c8bf4",
     "public/apps/access/portal.css": "179b7fd31a231fea52fd7fc30999b115e93cf13001f2f7621275e0abcb40b181",
-    "public/apps/app.html": "8cedd729ea96a36d7022d80f3e9f98082e3295d8e80208315d9e198b789ac855",
+    "public/apps/app.html": "9382aedc398016b77b5d3637705af0d87ce49e8e6f2b23172e2acb78d280f038",
     "public/apps/app-main.js": "1f2b0681469a78ca9a73c717b9fcb4bd3d06c1d9150cbd30a1f8ed95532ab885",
     "public/shared/rtg-edge-2.css": "5ac6920ab86473edce36958ed39e01a4e3d86e8ab9dbfe674228ca0106947e70",
     "public/shared/rtg-adaptive-edge.css": "db226458d20ff7ee2dc7326445b0f60a438b6d07bab952cf96ed315ff5c9b06e",
@@ -31,7 +31,7 @@
     "server/translate/cache.js": "51fb8ae3cfe124f8da256f9ef20378990f290a85f24c32c49e59a01fb8a1f32a",
     "server/translate/uitslag.js": "98446b05189312cdda8e60a56685d2f2affad1d226fcc6a3bafad6845c7346dd",
     "server/kern/taalkeuring.js": "0110a0f1fa1e5a23a1676210778a148c3589fe38361197cbe29b73c518c7b271",
-    "server/server.js": "3c99f106593aad459eebec07e6fa4b4ed54214a352e5b2511c7644ab182a7846",
+    "server/server.js": "3be3d7fb9af8ff9ebeee772dce7fb794b68402a0a42d761a9eb7bc2edcbb8e6e",
     "server/lib/ui-vertaling.js": "f0b120a51a1dce2b573bea44b0f59d3879a985d6cbfec243ce4c3a2d76c5b8c7",
     "server/local-ai.js": "05e2de3bf8be5b432cf1af6d7a077471770757c44b519eab126be51d8a485213",
     "server/ai.js": "ba5c8c6e951f8585e33f95b6c17ae4b515e0dd21ab0dd066e5b6d065093a2b4a",
@@ -43,7 +43,7 @@
   },
   "productionReady114Languages": false,
   "scope": "RTG member account portal and shared language loader; mobile Chromium, synthetic input.",
-  "browser": "156.0.8078.4",
+  "browser": "151.0.7922.34",
   "viewport": {
     "width": 390,
     "height": 844

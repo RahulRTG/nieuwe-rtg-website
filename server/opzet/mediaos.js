@@ -50,6 +50,7 @@ module.exports = (kern, hulp) => {
       experiences: (key, id) => kern.experience.mediaExperiences(key, id),
       // de vier wereldbeelden, elk zoals het domein hem zelf al toont
       tracks: (sess) => kern.muziekZaal(sess, {}),
+      audiobestanden: (sess) => kern.muziekMaak.bestanden.feed(sess.key),
       videos: (key) => kern.theaterZaal(key),
       clips: (key) => kern.clipsFeed(key, {}),
       // alleen de zones die in de gedeelde index horen; 18+ en besloten niet
@@ -63,7 +64,8 @@ module.exports = (kern, hulp) => {
       // de eigen naam en kleur van elke zaak van dit lid
       merkZaak: (key) => kern.theaterZaakMerk(key),
       // gericht: één maker, en de verbinding tussen een uitgave en de clips eronder
-      tracksVan: (mKey, kijker) => kern.muziekUitgavenVan(mKey, kijker),
+      tracksVan: (mKey, kijker) => kern.muziekUitgavenVan(mKey, kijker)
+        .concat(kern.muziekMaak.bestanden.vanMaker(mKey, kijker)),
       videosVan: (mKey) => kern.theaterVideosVan(mKey),
       clipsVan: (mKey, kijker) => kern.clipsVan(mKey, kijker),
       clipsMetTrack: (trackId, kijker) => kern.clipsMetTrack(trackId, kijker),

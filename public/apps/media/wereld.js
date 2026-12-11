@@ -59,10 +59,11 @@
     m.appendChild(document.createTextNode(' · ' + s.meta));
     k.appendChild(m);
     if (s.waarom) k.appendChild(el('div', 'waarom', s.waarom));
+    if (s.rechtenUitleg) k.appendChild(el('div', 'waarom', s.rechtenUitleg));
 
     var rij = el('div', 'rij');
     var speelNaam = s.spelen.soort === 'stream' ? '▶ Kijk'
-      : (s.spelen.soort === 'motor' ? '▶ Luister' : (s.spelen.soort === 'p2p' && S.deler ? '▶ Speel' : '↗ Open'));
+      : (['motor', 'audio'].includes(s.spelen.soort) ? '▶ Luister' : (s.spelen.soort === 'p2p' && S.deler ? '▶ Speel' : '↗ Open'));
     var speel = knop(speelNaam, 'vol', function () { S.speel(s); });
     speel.setAttribute('data-contextactie', '');
     rij.appendChild(speel);

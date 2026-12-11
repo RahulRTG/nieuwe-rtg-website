@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-11-10T18:45:17.913Z",
-  "commit": "fb2743bdb",
-  "boomVuil": false,
-  "boomAnders": 0,
+  "op": "2026-12-11T21:20:36.525Z",
+  "commit": "fdb376b",
+  "boomVuil": true,
+  "boomAnders": 5,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.18.0"
  },
@@ -4190,7 +4190,7 @@
   },
   {
    "sleutel": "POST /api/zegel/controleer",
-   "bestand": "server/server.js:1228",
+   "bestand": "server/server.js:1229",
    "staat": "openbaar",
    "reden": "controleert een handtekening; het bewijs zit in het verzoek"
   }

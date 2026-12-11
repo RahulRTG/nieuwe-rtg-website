@@ -1,19 +1,19 @@
 {
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
-  "vastgelegd": "2026-11-13",
+  "vastgelegd": "2026-12-11",
   "gemeten": {
-    "bestanden": 3059,
-    "domeinenTotaal": 769,
-    "koopbareVormen": 627,
-    "koopbareDomeinen": 132,
-    "envelopDrempel": 8,
-    "envelop": 46,
-    "veldenDomeineigen": 806,
-    "veldenNietEnvelop": 1077,
-    "gelijkendeVormparen": 18,
+    "bestanden": 3068,
+    "domeinenTotaal": 777,
+    "koopbareVormen": 629,
+    "koopbareDomeinen": 134,
+    "envelopDrempel": 9,
+    "envelop": 39,
+    "veldenDomeineigen": 807,
+    "veldenNietEnvelop": 1087,
+    "gelijkendeVormparen": 19,
     "werkwoordenVolledig": 2,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 42,
+    "werkwoordCombinaties": 43,
     "wagenVormen": 33,
     "wagenVormenUniek": 30,
     "wagenDomeinen": 22,
@@ -34,9 +34,7 @@
     "centen",
     "codenaam",
     "datum",
-    "domein",
     "door",
-    "economischeSleutel",
     "id",
     "idem",
     "items",
@@ -44,11 +42,10 @@
     "label",
     "naam",
     "naar",
-    "notitie",
+    "nummer",
     "ok",
     "oms",
     "omschrijving",
-    "opties",
     "pagina",
     "prijs",
     "reden",
@@ -59,27 +56,23 @@
     "stand",
     "status",
     "supplierCode",
-    "tarief",
     "titel",
     "totaal",
     "totaalCenten",
-    "type",
     "uitleg",
     "valuta",
     "van",
-    "voorraad",
     "vraag",
-    "wat",
-    "zaak"
+    "wat"
   ],
   "perWerkwoord": {
     "toon": 97,
     "prijs": 43,
     "beschikbaarheid": 55,
     "reserveer": 34,
-    "bevestig": 64,
-    "lever": 25,
-    "annuleer": 37,
+    "bevestig": 65,
+    "lever": 26,
+    "annuleer": 38,
     "retour": 9
   },
   "overalAanwezig": [],
@@ -1712,6 +1705,24 @@
       "telt": 2
     },
     {
+      "domein": "kern/samenwerking-afspraak",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "bevestig": "akkoord",
+        "annuleer": "intrekken"
+      },
+      "telt": 2
+    },
+    {
       "domein": "kern/vertegenwoordiging",
       "heeft": {
         "toon": true,
@@ -2103,6 +2114,23 @@
       },
       "bewijs": {
         "lever": "projectOplever"
+      },
+      "telt": 1
+    },
+    {
+      "domein": "kern/samenwerking-oplevering",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": true,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "lever": "opleveren"
       },
       "telt": 1
     },
@@ -2627,23 +2655,6 @@
     },
     {
       "gelijkenis": 0.89,
-      "a": "server/kern/mall/demozaken.js",
-      "b": "server/kern/retail/vloer.js",
-      "domeinA": "kern/mall",
-      "domeinB": "kern/retail",
-      "gedeeld": [
-        "categorie",
-        "drop",
-        "foto",
-        "materiaal",
-        "price",
-        "publiekePrijs",
-        "sku",
-        "varianten"
-      ]
-    },
-    {
-      "gelijkenis": 0.89,
       "a": "server/kern/reisbureau-betalingsrijen.js",
       "b": "server/kern/reisbureau-teruggave.js",
       "domeinA": "kern/reisbureau-betalingsrijen",
@@ -2711,6 +2722,21 @@
       ]
     },
     {
+      "gelijkenis": 0.86,
+      "a": "server/kern/command/register.js",
+      "b": "server/kern/zaakcommand/register.js",
+      "domeinA": "kern/command",
+      "domeinB": "kern/zaakcommand",
+      "gedeeld": [
+        "collectie",
+        "domein",
+        "meervoud",
+        "sub",
+        "type",
+        "zoek"
+      ]
+    },
+    {
       "gelijkenis": 0.83,
       "a": "server/kern/bank/overboeken.js",
       "b": "server/kern/pay/partner-uitbetaal.js",
@@ -2740,19 +2766,23 @@
     },
     {
       "gelijkenis": 0.8,
-      "a": "server/kern/command/register.js",
-      "b": "server/kern/zaakcommand/register.js",
-      "domeinA": "kern/command",
-      "domeinB": "kern/zaakcommand",
+      "a": "server/kern/mall/demozaken.js",
+      "b": "server/kern/retail/vloer.js",
+      "domeinA": "kern/mall",
+      "domeinB": "kern/retail",
       "gedeeld": [
-        "collectie",
-        "meervoud",
-        "sub",
-        "zoek"
+        "categorie",
+        "drop",
+        "foto",
+        "materiaal",
+        "price",
+        "publiekePrijs",
+        "sku",
+        "varianten"
       ]
     },
     {
-      "gelijkenis": 0.73,
+      "gelijkenis": 0.77,
       "a": "server/kern/gast/order.js",
       "b": "server/kern/horeca/regel.js",
       "domeinA": "kern/gast",
@@ -2764,8 +2794,27 @@
         "gastNr",
         "ingredienten",
         "itemId",
+        "notitie",
+        "opties",
         "prepMin",
         "station"
+      ]
+    },
+    {
+      "gelijkenis": 0.67,
+      "a": "server/kern/magnaat-economische-motor/rust.js",
+      "b": "server/kern/magnaat-oefeneconomie.js",
+      "domeinA": "kern/magnaat-economische-motor",
+      "domeinB": "kern/magnaat-oefeneconomie",
+      "gedeeld": [
+        "basisProductiviteit",
+        "bestelling",
+        "kwaliteit",
+        "personeel",
+        "reputatie",
+        "trainingDag",
+        "vasteCapaciteit",
+        "voorraad"
       ]
     },
     {
@@ -2782,19 +2831,17 @@
       ]
     },
     {
-      "gelijkenis": 0.64,
-      "a": "server/kern/magnaat-economische-motor/rust.js",
-      "b": "server/kern/magnaat-oefeneconomie.js",
-      "domeinA": "kern/magnaat-economische-motor",
-      "domeinB": "kern/magnaat-oefeneconomie",
+      "gelijkenis": 0.63,
+      "a": "server/kern/command/register.js",
+      "b": "server/kern/werkcommand/soorten.js",
+      "domeinA": "kern/command",
+      "domeinB": "kern/werkcommand",
       "gedeeld": [
-        "basisProductiviteit",
-        "bestelling",
-        "kwaliteit",
-        "personeel",
-        "reputatie",
-        "trainingDag",
-        "vasteCapaciteit"
+        "domein",
+        "meervoud",
+        "sub",
+        "type",
+        "zoek"
       ]
     },
     {

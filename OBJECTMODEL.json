@@ -1,17 +1,17 @@
 {
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
-  "vastgelegd": "2026-11-13",
+  "vastgelegd": "2026-12-11",
   "gemeten": {
-    "bestanden": 3059,
+    "bestanden": 3068,
     "vormen": 1630,
-    "velden": 2337,
-    "modules": 918,
-    "domeinen": 328,
+    "velden": 2338,
+    "modules": 920,
+    "domeinen": 330,
     "envelopDrempel": 20,
     "envelop": 29,
-    "veldenDomeineigen": 1636,
-    "veldenGedeeldVanafVier": 239,
-    "gelijkendeVormparen": 64
+    "veldenDomeineigen": 1634,
+    "veldenGedeeldVanafVier": 240,
+    "gelijkendeVormparen": 65
   },
   "envelop": [
     "aantal",
@@ -286,18 +286,6 @@
       ]
     },
     {
-      "veld": "vanMij",
-      "domeinen": 13,
-      "waar": [
-        "kern/beraad",
-        "kern/berichten",
-        "kern/bestanden",
-        "kern/genootschap",
-        "kern/meet",
-        "kern/metier"
-      ]
-    },
-    {
       "veld": "land",
       "domeinen": 13,
       "waar": [
@@ -379,6 +367,18 @@
         "kern/frictie",
         "kern/geldbeleid",
         "kern/kantoor"
+      ]
+    },
+    {
+      "veld": "vanMij",
+      "domeinen": 12,
+      "waar": [
+        "kern/beraad",
+        "kern/berichten",
+        "kern/bestanden",
+        "kern/genootschap",
+        "kern/meet",
+        "kern/metier"
       ]
     },
     {
@@ -502,18 +502,6 @@
       ]
     },
     {
-      "veld": "voor",
-      "domeinen": 11,
-      "waar": [
-        "kern/carriereledger",
-        "kern/command",
-        "kern/creator",
-        "kern/koppel",
-        "kern/livinglab",
-        "kern/office"
-      ]
-    },
-    {
       "veld": "wanneer",
       "domeinen": 11,
       "waar": [
@@ -523,6 +511,18 @@
         "kern/levenslijn",
         "kern/mall",
         "kern/onderneming"
+      ]
+    },
+    {
+      "veld": "eigenaar",
+      "domeinen": 11,
+      "waar": [
+        "bedrijf",
+        "kern/command",
+        "kern/leerhuis",
+        "kern/levensgraaf",
+        "kern/onderneming",
+        "kern/reisgezelschap"
       ]
     }
   ],

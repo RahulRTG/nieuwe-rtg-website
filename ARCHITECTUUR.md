@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5576 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5590 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5576 |
-| servermodules (`server/**/*.js`) | 4703 |
-| routebestanden (`server/routes/**`) | 681 |
-| kernmodules (`server/kern/**`) | 2944 |
+| API-endpoints | 5590 |
+| servermodules (`server/**/*.js`) | 4714 |
+| routebestanden (`server/routes/**`) | 682 |
+| kernmodules (`server/kern/**`) | 2953 |
 | schermen (`public/**/*.html`) | 328 |
 | gedeelde browsermodules (`public/shared/*.js`) | 470 |
-| toetsbestanden (`test/*.test.js`) | 2784 |
-| schermtoetsen (`test/*.e2e.js`) | 449 |
+| toetsbestanden (`test/*.test.js`) | 2792 |
+| schermtoetsen (`test/*.e2e.js`) | 451 |
 
 ## 2. De weg van een verzoek
 
@@ -120,7 +120,7 @@ zie §5 -- er zijn nog 260 kern-namen die meer dan één domein aanraakt.
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 55 |
 | `member` | 777 | 80 | 15 | 456 |
-| `supplier` | 647 | 144 | 5 | 351 |
+| `supplier` | 655 | 144 | 5 | 351 |
 | `office` | 100 | 22 | 3 | 95 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 11 | 30 | 74 |
@@ -136,7 +136,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 3802 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 3808 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 

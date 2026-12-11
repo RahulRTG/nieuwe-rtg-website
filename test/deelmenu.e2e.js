@@ -202,10 +202,17 @@ test('deelmenu: geen knop opent een leeg scherm, geen knop herhaalt zijn eigen n
        drie maakt het deelmenu met opzet geen balk. De marker-met-eigen-kop-vorm
        waar deze toets om begon, staat hieronder als eerste synthetische vorm op
        het echte component; hier meet hij het scherm dat de delen nu draagt. */
+    assert.ok(reg.token, 'de positieve testpersona heeft een echte sessie');
     await page.goto(base + '/apps/mijn-relaties.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => document.getElementById('grenzen').textContent.includes('Log in'), null, { timeout: 8000 });
     await page.evaluate(t => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, reg.token);
     await page.goto(base + '/apps/mijn-relaties.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.rtgdeel-balk button', { state: 'attached', timeout: 8000 });
+
+    await page.waitForFunction(() => {
+      const tekst = document.getElementById('grenzen').textContent;
+      return tekst.trim() && !tekst.includes('Bezig met ophalen') && !tekst.includes('Log in');
+    }, null, { timeout: 8000 });
 
     /* 1. het toegangsscherm zoals hij op de plank ligt: vier delen, vier knoppen. */
     const id = await page.evaluate(METER, null);

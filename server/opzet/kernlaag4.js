@@ -38,19 +38,7 @@ Object.assign(kern, require('../kern/rendezvous')({ db, save, crypto, anthropic,
   sociaalRate: (...args) => kern.sociaalRate(...args) }));
 require('./salon-wereld')(kern, hulp);
 
-/* Métier (kern/metier/): de beroepskant. Het profiel draait op de codenaam, RTG
-   bevestigt alleen wat het echt zag (de bewezen rollen komen uit de sleutelbos
-   van kern/eenaccount.js) en de echte naam geeft het lid per werkgever vrij uit
-   de kluis -- intrekbaar, met een eigen inzagelog. Zie kern/metier/bewijs.js. */
-kern.metier = require('../kern/metier')({ db, save, liveCodename, codenaamVan: kern.codenaamVan, findSupplier });
-kern.metierZoek = require('../kern/metier/zoek')({ codenaamVan: kern.codenaamVan, metier: kern.metier, PAGINA: kern.metier.PAGINA });
-kern.metier.zoek = kern.metierZoek.zoek;
-kern.metierBewijs = require('../kern/metier/bewijs')({ db, save, accounts, codenaamVan: kern.codenaamVan,
-  keyVanCodenaam, findSupplier, notifySupplier, notify });
-kern.metierNetwerk = require('../kern/metier/netwerk')({ db, save, codenaamVan: kern.codenaamVan,
-  keyVanCodenaam, zijnVrienden: kern.zijnVrienden, liveCodename, notify, metier: kern.metier });
-kern.metierAI = require('../kern/metier/ai')({ anthropic, metier: kern.metier, netwerk: kern.metierNetwerk });
-kern.metierLoon = require('../kern/metier/loon')({ db });
+require('./metier-koppeling')(kern, hulp);
 
 /* Genootschap en wat erop draait (de gemeenschapslaag) staat in
    ./kernlaag4-gemeenschap.js, en wordt HIER aangeroepen: na Metier, voor de

@@ -3,7 +3,7 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-11",
-  "commit": "8044acd7c",
+  "commit": "62bd6a6ac",
   "seconden": 5.9,
   "invoer": {
    "meting": "invoerspoor",
@@ -8159,13 +8159,13 @@
   "nietGelezen": 340,
   "waarvanBundeldeel": 340,
   "waarvanParsefout": 0,
-  "symbolen": 29766,
+  "symbolen": 29767,
   "bestandenMetUitvoer": 5164,
   "uitvoerMetNamen": 2300,
   "uitvoerOnvolledig": 12,
   "uitvoerZonderNamen": 2852,
   "zonderUitvoer": 1033,
-  "requireKanten": 9081
+  "requireKanten": 9082
  },
  "nietGelezen": [
   {
@@ -138747,9 +138747,15 @@
    "bestand": "server/kern/reisgezelschap-opgave-invoer.js",
    "symbolen": [
     {
+     "naam": "geldigeDatum",
+     "soort": "pijl",
+     "lijn": 14,
+     "geexporteerd": true
+    },
+    {
      "naam": "keur",
      "soort": "functie",
-     "lijn": 15,
+     "lijn": 17,
      "geexporteerd": true
     }
    ],
@@ -138760,13 +138766,15 @@
      "MAX_PERIODES",
      "MAX_PLAFOND",
      "VOORKEUREN",
+     "geldigeDatum",
      "keur"
     ]
    },
    "requires": [],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/reisgezelschap-opgave.js"
+    "server/kern/reisgezelschap-opgave.js",
+    "server/kern/reisgezelschap-opties-reken.js"
    ]
   },
   {
@@ -138878,27 +138886,27 @@
      "geexporteerd": false
     },
     {
+     "naam": "vensters",
+     "soort": "functie",
+     "lijn": 25,
+     "geexporteerd": false
+    },
+    {
      "naam": "pastBij",
      "soort": "functie",
-     "lijn": 28,
+     "lijn": 41,
      "geexporteerd": true
     },
     {
      "naam": "gedeeldVenster",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 58,
      "geexporteerd": true
-    },
-    {
-     "naam": "dagenVan",
-     "soort": "pijl",
-     "lijn": 47,
-     "geexporteerd": false
     },
     {
      "naam": "keurOptie",
      "soort": "functie",
-     "lijn": 66,
+     "lijn": 78,
      "geexporteerd": true
     }
    ],
@@ -138917,7 +138925,9 @@
      "pastBij"
     ]
    },
-   "requires": [],
+   "requires": [
+    "server/kern/reisgezelschap-opgave-invoer.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/reisgezelschap-groep.js",

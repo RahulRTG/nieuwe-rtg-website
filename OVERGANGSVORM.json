@@ -1,18 +1,16 @@
 {
   "stempel": {
-    "op": "2026-12-11T19:38:08.245Z",
-    "commit": "8044acd7c",
+    "op": "2026-12-11T20:02:16.053Z",
+    "commit": "62bd6a6ac",
     "boomVuil": false,
-    "boomAnders": 35,
+    "boomAnders": 5,
     "instrument": "scripts/overgangsvorm.js",
     "node": "v26.15.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [
-        "OBJECTMODEL.json"
-      ],
+      "ongecommitteInvoer": [],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/lib/bron.js",

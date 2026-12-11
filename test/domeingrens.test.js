@@ -136,7 +136,7 @@ test('handelsinterfaces behouden de bronfuncties zonder beheer of opslag aan led
   assert.throws(() => lid.retailLevering, /domeingrens/);
   const onvolledig = { ...retail }; delete onvolledig.retailCatalogus;
   assert.throws(() => require('../server/opzet/handelstoegang')({ retail: onvolledig, autoverkoop, beveiliging }),
-    /Handelsinterface mist retailCatalogus/, 'onvolledige bedrading faalt bij opbouw');
+    /Dienstinterface mist retailCatalogus/, 'onvolledige bedrading faalt bij opbouw');
 });
 
 test('de plaatslaag verdraagt een ontbrekende beveiligingsdienst en leest een latere koppeling', () => {
@@ -150,4 +150,67 @@ test('de plaatslaag verdraagt een ontbrekende beveiligingsdienst en leest een la
     bevPosten: () => [{ id: 'P1', naam: 'Post 1', lat: 12, lng: -68 }] });
   assert.equal(bronnen.bevpost('bewaker', 'user-bewaker')[0].id, 'bevpost:WACHT:P1');
   assert.deepEqual(bronnen.bevpost('ander', 'user-ander'), [], 'alleen de eigen werkplekken worden zichtbaar');
+});
+
+test('gastdiensten scheiden toestemming, uitvoering en incidentbeoordeling met echte bronfuncties', t => {
+  const fs = require('fs');
+  const dataDir = fs.mkdtempSync(require('path').join(require('os').tmpdir(), 'rtg-gastdeur-'));
+  t.after(() => fs.rmSync(dataDir, { recursive: true, force: true }));
+  const db = { data: {} }, hulp = { db, save() {}, crypto: require('crypto'), accounts: {}, dataDir,
+    bewerkCollectie: (naam, werk) => werk(db.data[naam] || (db.data[naam] = {})) };
+  const ervaring = require('../server/kern/ervaring').maakErvaring(hulp);
+  const modebezorg = require('../server/kern/modebezorg').maakModebezorg(hulp);
+  const bron = require('../server/kern/paspoort').maakPaspoort(hulp);
+  const paspoort = { PASPOORT_NIVEAUS: bron.NIVEAUS,
+    paspoortStatus: bron.mijnStatus, paspoortVraag: bron.vraag, paspoortBeslis: bron.beslis,
+    paspoortTrekIn: bron.trekIn, paspoortBekijk: bron.bekijk, paspoortIncident: bron.dienIncidentIn,
+    paspoortBeoordeel: bron.beoordeelIncident, paspoortMijn: bron.mijnVerzoeken,
+    paspoortPartner: bron.partnerVerzoeken, paspoortIncidenten: bron.incidentenVoorOffice,
+    paspoortVervaldatumVan: bron.paspoortVervaldatumVan, paspoortGeboortejaarVan: bron.paspoortGeboortejaarVan };
+  const directpay = require('../server/kern/directpay').maakDirectpay({ ...hulp,
+    directBetalingMetRef() {}, directBetalingenVanKlant() {}, directBetalingenVanZaak() {}, directBetalingenVoegToe() {},
+    betaalVerzoekMetRef() {}, betaalVerzoekenVoorCodenaam() {}, betaalVerzoekenVanZaak() {}, betaalVerzoekenVoegToe() {} });
+  const bronnen = { ervaring, paspoort, directpay, modebezorg };
+  const deuren = require('../server/opzet/gastentoegang')(bronnen);
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const lid = maakDoorkijk(deuren, 'member', grenzen.member);
+  const zaak = maakDoorkijk(deuren, 'supplier', grenzen.supplier);
+  const kantoor = maakDoorkijk(deuren, 'office', grenzen.office);
+  assert.equal(lid.paspoortLid.paspoortBeslis, bron.beslis);
+  assert.equal(zaak.paspoortZaak.paspoortBekijk, bron.bekijk);
+  assert.equal(kantoor.paspoortKantoor.paspoortBeoordeel, bron.beoordeelIncident);
+  assert.equal(lid.ervaringLid.reserveerTafel, ervaring.reserveerTafel);
+  assert.equal(zaak.ervaringZaak.beslisReservering, ervaring.beslisReservering);
+  assert.equal(lid.directpayLid.dpBetaalDirect, directpay.dpBetaalDirect);
+  assert.equal(zaak.directpayZaak.dpVerzoekMaak, directpay.dpVerzoekMaak);
+  assert.equal(zaak.modebezorgZaak.mbOverhandig, modebezorg.mbOverhandig);
+  assert.equal(lid.modebezorgLid.mbCode, modebezorg.mbCode);
+  assert.equal(zaak.paspoortZaak.paspoortBeslis, undefined, 'de zaak kan niet namens het lid toestemmen');
+  assert.equal(zaak.paspoortZaak.paspoortBeoordeel, undefined, 'de zaak kan haar eigen incident niet vrijgeven');
+  assert.equal(lid.ervaringLid.beslisReservering, undefined, 'het lid kan de reservering niet bevestigen als zaak');
+  assert.equal(zaak.directpayZaak.dpBetaalDirect, undefined, 'de zaak kan niet via deze interface als lid betalen');
+  assert.equal(lid.modebezorgLid.mbOverhandig, undefined, 'het lid kan geen overdracht uitvoeren als koerier');
+  assert.equal(deuren.paspoortLevensloop.paspoortBekijk, undefined, 'levensloop krijgt geen documentinzage');
+  assert.equal(deuren.puntenPlafond.verzilverPunten, undefined, 'de plafondkoppeling kan geen punten besteden');
+  for (const deur of Object.values(deuren)) {
+    assert.equal(deur.db, undefined); assert.equal(deur.save, undefined);
+    assert.equal(Object.isFrozen(deur), true);
+  }
+  assert.equal(Reflect.set(lid.paspoortLid, 'paspoortBeoordeel', bron.beoordeelIncident), false);
+  assert.throws(() => zaak.paspoortKantoor, /domeingrens/);
+  assert.throws(() => lid.paspoortLevensloop, /domeingrens/);
+  assert.throws(() => lid.puntenPlafond, /domeingrens/);
+  assert.throws(() => kantoor.paspoortLid, /domeingrens/);
+  const niveaus = [...bron.NIVEAUS];
+  assert.throws(() => lid.paspoortLid.PASPOORT_NIVEAUS.push('ongecontroleerd'), TypeError);
+  assert.deepEqual(bron.NIVEAUS, niveaus, 'een afnemer kan geen deelklasse toevoegen aan de paspoortbron');
+  const onvolledig = { ...modebezorg }; delete onvolledig.mbOverhandig;
+  assert.throws(() => require('../server/opzet/gastentoegang')({ ...bronnen, modebezorg: onvolledig }),
+    /Dienstinterface mist mbOverhandig/);
+});
+
+test('een dienstinterface weigert geerfde of ontbrekende bevoegdheden', () => {
+  const deur = require('../server/opzet/dienstinterface');
+  assert.throws(() => deur(Object.create({ beslis() {} }), ['beslis']), /Dienstinterface mist beslis/);
+  assert.throws(() => deur({ beslis: undefined }, ['beslis']), /Dienstinterface mist beslis/);
 });

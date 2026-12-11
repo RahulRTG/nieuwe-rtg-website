@@ -2,7 +2,11 @@
    Gemount vanuit routes/member/handel.js op de gedeelde kern. */
 module.exports = (hctx) => {
   const { kern, openLijn } = hctx;
-  const { app, auth, db, express, findSupplier, liveCodename, notifySupplier, save, schoon, sseToSupplier, mbAanvraag, mbCode, mbMijn, gegevensStop } = kern;
+  const {
+    app, auth, db, express, findSupplier, liveCodename, notifySupplier, save, schoon, sseToSupplier,
+    gegevensStop
+  } = kern;
+  const { mbAanvraag, mbCode, mbMijn } = kern.modebezorgLid;
   const { ghMarkt, ghPlaatsBestelling, ghMijnBestellingen, ghAnnuleer } = kern.groothandel;
 /* ================== veilig laten bezorgen door een modewinkel ==================
    Een lid laat gekochte/apart-gelegde mode-artikelen thuisbezorgen. Veilig: een

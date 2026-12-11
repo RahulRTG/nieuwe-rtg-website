@@ -34,7 +34,7 @@ module.exports = (kern, hulp) => {
 // De levensgraaf: de motor onder het Privekantoor, maar voor ELKE pas. Staat
 // vóór kern/bureau, dat hem gebruikt; paspoortVervalt als thunk (andere laag).
 Object.assign(kern, require('../kern/levensgraaf')({ db,
-  paspoortVervalt: (key) => (kern.paspoortVervaldatumVan ? kern.paspoortVervaldatumVan(key) : null),
+  paspoortVervalt: (key) => (kern.paspoortLevensloop?.paspoortVervaldatumVan ? kern.paspoortLevensloop.paspoortVervaldatumVan(key) : null),
   /* LUI OPZOEKEN, net als paspoortVervalt hierboven, en hier is dat geen stijl
      maar noodzaak: het Consent Center wordt pas in opzet/aanbouw3.js gemonteerd,
      dus op DIT moment bestaat kern.consentVan nog niet. Een directe verwijzing

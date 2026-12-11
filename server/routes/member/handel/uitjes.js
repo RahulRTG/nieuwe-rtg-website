@@ -2,12 +2,15 @@
    Gemount vanuit routes/member/handel.js op de gedeelde kern. */
 module.exports = (hctx) => {
   const { kern, openLijn } = hctx;
-  const { DOOR_RELOCK_MS, app, auth, liveCodename, logActivity, optieAan, save, unlockDoor,
-          reserveerTafel, mijnReserveringen, annuleerReservering, annuleerItem, plaatsReview,
-          reviewsVoor, verblijfBoek, mijnVerblijven, verblijfAnnuleer, gastDeur, toggleFavoriet,
-          favorietenVan, agendaVoor, maakSplits, mijnSplitsen, betaalSplits, zetOpWachtlijst,
-          mijnWachtlijst, rsvpAnnuleer, puntenVan, verzilverPunten, zorgMee, idGeverifieerd,
-          gegevensStop } = kern;
+  const {
+    DOOR_RELOCK_MS, app, auth, liveCodename, logActivity, optieAan, save, unlockDoor, verblijfBoek,
+    mijnVerblijven, verblijfAnnuleer, gastDeur, zorgMee, idGeverifieerd, gegevensStop
+  } = kern;
+  const {
+    reserveerTafel, mijnReserveringen, annuleerReservering, annuleerItem, plaatsReview, reviewsVoor,
+    toggleFavoriet, favorietenVan, agendaVoor, maakSplits, mijnSplitsen, betaalSplits, zetOpWachtlijst,
+    mijnWachtlijst, rsvpAnnuleer, puntenVan, verzilverPunten
+  } = kern.ervaringLid;
   const U = kern.reserveringUitzondering;
 app.post('/api/verblijf', auth, (req, res) => {
   if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });

@@ -4,11 +4,7 @@
    zijn afzonderlijke broninterfaces en zijn niet toegestaan aan routes. */
 'use strict';
 module.exports = ({ retail, autoverkoop, beveiliging }) => {
-  const handelsdeur = (bron, namen) => Object.freeze(Object.fromEntries(namen.map(naam => {
-    if (!Object.hasOwn(bron, naam) || bron[naam] === undefined)
-      throw new Error('Handelsinterface mist ' + naam);
-    return [naam, bron[naam]];
-  })));
+  const handelsdeur = require('./dienstinterface');
   return Object.freeze({
     retailLid: handelsdeur(retail, [
       'mijnApart', 'mijnStyling', 'retailCatalogus', 'retailIsRetail', 'vraagPaskamer', 'wishlistToggle'

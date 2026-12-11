@@ -8,8 +8,8 @@ module.exports = (kern) => {
      keuring overheen. Na de hernoeming naar rondEuro was het meteen zichtbaar.
      Het bedrag zelf wordt niet hier bewaakt maar in kern/directpay/betalen.js
      (ondergrens, bovengrens, en NaN eruit) -- een grens hoort op een plek. */
-  const { app, auth, liveCodename, dpBetaalDirect, dpMijnBetalingen, dpVerzoekenVoor,
-          dpBetaalVerzoek } = kern;
+  const { app, auth, liveCodename } = kern;
+  const { dpBetaalDirect, dpMijnBetalingen, dpVerzoekenVoor, dpBetaalVerzoek } = kern.directpayLid;
 
 /* ============ rechtstreeks betalen aan een leverancier (Face ID) ============
    Elk betalend lid rekent alles met Face ID af, via de AI en de Salon, en het

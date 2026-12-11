@@ -4,10 +4,9 @@
 const { agentVan } = require('../../kern/agentteken');
 
 module.exports = (kern) => {
-  const {
-    app, auth, findSupplier, liveCodename, voorkeurVan, zetVoorkeur, PASPOORT_NIVEAUS, paspoortStatus,
-    paspoortMijn, paspoortBeslis, paspoortTrekIn, reisbureau, logies, uitgaan, gegevensStop, retailLid
-  } = kern;
+  const { app, auth, findSupplier, liveCodename, reisbureau, logies, uitgaan, gegevensStop, retailLid } = kern;
+  const { voorkeurVan, zetVoorkeur } = kern.ervaringLid;
+  const { PASPOORT_NIVEAUS, paspoortStatus, paspoortMijn, paspoortBeslis, paspoortTrekIn } = kern.paspoortLid;
 
 // koop- en bibliotheekingangen van de Mall staan apart
 require('./winkel-bieb')(kern);

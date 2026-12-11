@@ -3,9 +3,11 @@
    Draait op de gedeelde kern; gemount vanuit routes/office.js. */
 module.exports = (octx) => {
   const { kern, officeQueryMag, officeQueryOpNaam } = octx;
-  const { UPLOAD_DIR, accounts, app, broadcastSync, conciergeInbox, db, fs, notify,
-          notifySupplier, officeAuth, officeState, path, talen, trChat, save, sseToOffice, sseToSupplier,
-          paspoortIncidenten, paspoortBeoordeel } = kern;
+  const {
+    UPLOAD_DIR, accounts, app, broadcastSync, conciergeInbox, db, fs, notify, notifySupplier, officeAuth,
+    officeState, path, talen, trChat, save, sseToOffice, sseToSupplier
+  } = kern;
+  const { paspoortIncidenten, paspoortBeoordeel } = kern.paspoortKantoor;
 
 /* Wie kijkt hier in de identiteitskluis? Eén antwoord voor het hele huis, en
    het staat in ./wiekijkt.js -- ook routes/vakbewijs.js stelt die vraag nu, en

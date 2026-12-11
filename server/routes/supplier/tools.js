@@ -9,7 +9,8 @@
       minimum, dan gaat er een keer een melding uit; komt hij er weer boven,
       dan wapent de melding zich opnieuw. */
 module.exports = (kern) => {
-  const { app, db, save, crypto, supplierAuth, managerOnly, notifySupplier, sseToSupplier, schoon, reviewReageer, anthropic } = kern;
+  const { app, db, save, crypto, supplierAuth, managerOnly, notifySupplier, sseToSupplier, schoon, anthropic } = kern;
+  const { reviewReageer } = kern.ervaringZaak;
 
   // ---- 1. reviews & reputatie ----
   app.post('/api/supplier/review/reageer', supplierAuth, (req, res) => {

@@ -119,8 +119,8 @@ module.exports = (kern) => {
       const stap = a.stappen[i];
       if (stap.staat !== 'voorstel') { uitkomsten.push({ stap: stap.id, overgeslagen: true, staat: stap.staat }); continue; }
 
-      if (stap.soort === 'eten' && stap.zaak && kern.reserveerTafel) {
-        const r = kern.reserveerTafel(req.session, kern.liveCodename ? kern.liveCodename(req.session) : null, {
+      if (stap.soort === 'eten' && stap.zaak && kern.ervaringReservering?.reserveerTafel) {
+        const r = kern.ervaringReservering?.reserveerTafel(req.session, kern.liveCodename ? kern.liveCodename(req.session) : null, {
           supplierCode: stap.zaak, datum: a.datum, tijd: stap.van || a.start, personen: a.personen });
         if (r && r.error) {
           planlaag.koppel(req.session.key, a.id, stap.id, { staat: 'mislukt', reden: r.error });
@@ -136,7 +136,7 @@ module.exports = (kern) => {
 
       if (stap.soort === 'uitgaan' && stap.zaak) {
         const uit = aanvraaglaag.uitgaanStap(req.session, kern.liveCodename ? kern.liveCodename(req.session) : null,
-          a, stap, { findSupplier, reserveerTafel: kern.reserveerTafel, clubAanvraag: clublaag.vraagAan });
+          a, stap, { findSupplier, reserveerTafel: kern.ervaringReservering?.reserveerTafel, clubAanvraag: clublaag.vraagAan });
         planlaag.koppel(req.session.key, a.id, stap.id,
           { domein: uit.domein, id: uit.id, staat: uit.staat, reden: uit.reden });
         uitkomsten.push({ stap: stap.id, ok: uit.staat === 'aangevraagd', staat: uit.staat, reden: uit.reden });

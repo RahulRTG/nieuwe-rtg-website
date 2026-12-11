@@ -45,8 +45,8 @@ const LEEG = {
 };
 
 const motor = (over) => {
-  const { entourage, ...overig } = Object.assign({}, LEEG, over || {});
-  return maakLevenslijn({ kern: { ...overig, rechterhandDossier: { entourage } } }).levenslijn;
+  const { entourage, paspoortGeboortejaarVan, ...overig } = Object.assign({}, LEEG, over || {});
+  return maakLevenslijn({ kern: { ...overig, paspoortLevensloop: { paspoortGeboortejaarVan }, rechterhandDossier: { entourage } } }).levenslijn;
 };
 const faseUit = (l, id) => l.fasen.find(f => f.id === id);
 

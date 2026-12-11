@@ -122,7 +122,7 @@ kern.pay.koppelPlafond(() => bankregie.bankPlafonds().walletCenten);
 if (kern.waarde && typeof kern.waarde.koppelWalletPlafond === 'function') {
   kern.waarde.koppelWalletPlafond(() => bankregie.bankPlafonds().walletCenten);
 }
-kern.puntenKoppelPlafond(() => bankregie.bankPlafonds().puntenCenten);
+kern.puntenPlafond.puntenKoppelPlafond(() => bankregie.bankPlafonds().puntenCenten);
 /* De geldnaden (cutover-reconcile en de late binding van het fonds aan de bank)
    staan in ./kern-geldnaden.js: dit deel liep over de 10 kB-grens. Ze horen
    achteraan, want ze kunnen pas als alles hierboven er is. bankregie gaat mee

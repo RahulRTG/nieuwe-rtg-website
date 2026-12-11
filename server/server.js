@@ -522,13 +522,13 @@ const { sseToSupplier, sseToOffice, notifySupplier, supplierIndex,
    De in- en uitgangslijsten zijn uitgerekend met scripts/blokscan.js, niet met
    de hand bijgehouden. */
 const {
-  AUTHOR_TIER, SSE_BUFFER_TTL, aiPoort, antivirus, archief, atelierweb, auth, automatisering, 
-  beveilig, broadcastSync, bufferEvent, bus, connectedSupplierCodes, dirTouch, 
+  AUTHOR_TIER, SSE_BUFFER_TTL, aiPoort, antivirus, archief, atelierweb, auth, automatisering,
+  beveilig, broadcastSync, bufferEvent, bus, connectedSupplierCodes, dirTouch,
   ensureSupplierDefaults, etaMinutes, gidsHaal, gidsHaalWacht, gidsWeg, gidsZoekCodenaam, guestsFor,
-  haversine, initRealtime, keyVanCodenaam, ledenAantal, leverSse, liveCodename, liveStateFor, 
+  haversine, initRealtime, keyVanCodenaam, ledenAantal, leverSse, liveCodename, liveStateFor,
   mailQ, mailIn, mailAuth, mailBijlage, mailSleutel, rtmailAi, naamlaag, nextSseId, notify, ondernemerpoort, pushLive, resolveSession, sessieregister, toestellen, bezitsbewijs, tweefactor, commercieel, commercieelStand, commercieelZet, rtmail, rtmailTeam,
   rtmailVak, rtmailDraad, rtmailSchrijf, rtmailRegels, rtmailDossier, rtmailSla, rtmailRecht, rtmailBewaar, mailAanname,
-  ruimBuffer, salonItemsVan, salonProfielCompleet, salonZichtbaar, sendPush, sendPushToUser, 
+  ruimBuffer, salonItemsVan, salonProfielCompleet, salonZichtbaar, sendPush, sendPushToUser,
   speelOpnieuw, sseBuffer, sseClients, sseSend, sseToCustomer, toRad, webpush, werkmail
   , scanNet, wacht
 } = require('./opzet/diensten')({
@@ -1605,7 +1605,7 @@ const {
   /* De twee alleen-lezen vragen die andere lagen aan deze module stellen: de
      vervaldatum voor kern/levensgraaf en het geboortejaar voor
      kern/levenslijn. Ze staan hier omdat een naam die niet in de kern belandt
-     ook niet bestaat: kernlaag3b vraagt `kern.paspoortVervaldatumVan` achter
+     ook niet bestaat: kernlaag3b vraagt de vervaldatum via `paspoortLevensloop` achter
      een ternary, en die viel dus stil terug op null -- de paspoortknoop van de
      levensgraaf is daardoor nooit gebouwd. Een belofte in commentaar is een
      belofte in code (LAT.md regel 6), en dit is de plek waar hij waar wordt. */
@@ -1915,6 +1915,29 @@ const { officeAuth, kluisAuth, naamAuth, boardroomAuth, beleidsmotor, boardroomL
    uitsluitend via deze kern met de gedeelde data en realtime praat. Zo kan een
    domein later als eigen proces draaien zonder de routecode te veranderen. */
 const kern = {
+  ...require('./opzet/gastentoegang')({
+    ervaring: {
+      reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering, tafelplanning,
+      reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
+      reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
+      mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, puntenVan,
+      verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,
+      zetVoorkeur, MELDING_SCOPES
+    },
+    paspoort: {
+      paspoortStatus, paspoortVraag, paspoortBeslis, paspoortTrekIn, paspoortBekijk, paspoortIncident,
+      paspoortBeoordeel, paspoortMijn, paspoortPartner, paspoortIncidenten, paspoortVervaldatumVan,
+      paspoortGeboortejaarVan, PASPOORT_NIVEAUS
+    },
+    directpay: {
+      DP_MIN_CENTEN, DP_MAX_CENTEN, dpBetaalDirect, dpMijnBetalingen, dpVerzoekMaak, dpVerzoekenVoor,
+      dpBetaalVerzoek, dpVerzoekIntrek, dpOntvangsten, dpRegistreerMunt, dpRegistreerBevestigd
+    },
+    modebezorg: {
+      MODEBEZORG_KETEN, mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht, mbRoute,
+      mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet
+    }
+  }),
   ...require('./opzet/handelstoegang')({
     retail: {
       retailIsRetail, zetCollectie, zetArtikel, pasVoorraad, releaseDrop, klantProfiel, zetKlantMaten,
@@ -1973,13 +1996,6 @@ const kern = {
   geloof, stemmingToon: stemming.stemmingToon, stemmingZet: stemming.stemmingZet,
   stemmingVoor: stemming.stemmingVoor,
   webpush, weekdagFactor, werkgeverSollicitatie,
-  // de ervaring-laag (kern/ervaring.js)
-  MELDING_SCOPES, reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
-  tafelplanning, reserveringTafel, reserveringKomst, walkIn,
-  annuleerItem, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet, favorietenVan, isFavoriet,
-  fooiUit, agendaVoor, maakSplits, mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst,
-  meldWachtlijst, rsvpAnnuleer, puntenVan, verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond,
-  voorkeurVan, zetVoorkeur,
 /* DE GROOTHANDEL ALS EEN NAAM. Vier van deze zestien werden door zowel member
      als supplier aangeraakt (ghMarkt, ghPlaatsBestelling, ghAnnuleer,
      ghMijnBestellingen), en dat delen is ECHT: een lid bestelt en een zaak levert.
@@ -1993,8 +2009,6 @@ const kern = {
     ghPlaatsBestelling, ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend,
     ghBijbestelVoorstel },
   agentKoppel, agentPubliek, agentVoorstel, agentBeslis, roosterVoorstel, roosterBeslis,
-  // de mode-bezorging (kern/modebezorg.js)
-  mbSetup, mbInstel, mbMagLeveren, mbAanvraag, mbCode, mbWinkelOverzicht, mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet,
   // de eigen mini-boardroom per zaak (kern/zaak.js)
   ZAAK_CAPS, zaakFunctieAan, zaakFunctieLijst, zaakZet, zaakHr, zaakMarketing, zaakBoard,
   lidboard,
@@ -2002,9 +2016,6 @@ const kern = {
   // alleen tijdens de dienst, en niet in de pauze-armslag)
   werkbeleid, werkbeleidZet, werkbeleidOverzicht, werkgeversVan,
   werkbeleidPauzeStand, WERKBELEID_PAUZE_MINUTEN,
-  // de directe-betaallaag (kern/directpay.js)
-  DP_MIN_CENTEN, DP_MAX_CENTEN, dpBetaalDirect, dpMijnBetalingen,
-  dpVerzoekMaak, dpVerzoekenVoor, dpBetaalVerzoek, dpVerzoekIntrek, dpOntvangsten,
   // de RTFoundation-afdracht (kern/fonds.js)
   fonds,
   // de munt-ontvangst (kern/munten.js + server/muntbetaal.js)
@@ -2015,11 +2026,10 @@ const kern = {
   boekhoudkennis,
   // wereldtalen (server/talen.js): actieve talen + taalVan voor alle chatpaden
   talen,
-  PASPOORT_NIVEAUS, leesUploadDataUrl, paspoortStatus, paspoortVraag, paspoortBeslis,
-  paspoortTrekIn, paspoortBekijk, paspoortIncident, paspoortBeoordeel, paspoortMijn,
-  paspoortPartner, paspoortIncidenten,
-  paspoortVervaldatumVan, paspoortGeboortejaarVan
-};
+   leesUploadDataUrl,
+
+
+   };
 
 /* Centrale injecties voor de kernlagen; ontbrekende helpers laten de server
    bij het opstarten omvallen. */

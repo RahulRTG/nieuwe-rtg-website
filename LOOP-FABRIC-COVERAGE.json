@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3126,
+    "kernelFiles": 3134,
     "kernelGroups": [
       {
         "group": "_root",
@@ -185,6 +185,10 @@
         "files": 2
       },
       {
+        "group": "codelevenscyclus",
+        "files": 1
+      },
+      {
         "group": "comm",
         "files": 16
       },
@@ -258,7 +262,7 @@
       },
       {
         "group": "fluister",
-        "files": 17
+        "files": 18
       },
       {
         "group": "fonds",
@@ -371,6 +375,10 @@
       {
         "group": "knelpunt",
         "files": 12
+      },
+      {
+        "group": "koppel",
+        "files": 1
       },
       {
         "group": "kosten",
@@ -526,7 +534,7 @@
       },
       {
         "group": "navigatie",
-        "files": 18
+        "files": 19
       },
       {
         "group": "neiging",
@@ -546,7 +554,7 @@
       },
       {
         "group": "onderneming",
-        "files": 53
+        "files": 54
       },
       {
         "group": "ontmoeting",
@@ -702,7 +710,7 @@
       },
       {
         "group": "stadsweefsel",
-        "files": 39
+        "files": 41
       },
       {
         "group": "studio",
@@ -714,7 +722,7 @@
       },
       {
         "group": "tenant",
-        "files": 20
+        "files": 21
       },
       {
         "group": "theater",
@@ -1291,9 +1299,9 @@
       "server/kern/clubs.js",
       "server/kern/clubs/fitclub.js",
       "server/kern/clubs/golf.js",
-      "server/kern/code-uitgifte.js",
       "server/kern/codekoppel.js",
       "server/kern/codelevenscyclus.js",
+      "server/kern/codelevenscyclus/uitgifte.js",
       "server/kern/command/alarm-aanvullend.js",
       "server/kern/command/alarm-controles.js",
       "server/kern/command/alarm-uitgang.js",
@@ -1678,6 +1686,7 @@
       "server/kern/instant-reality.js",
       "server/kern/instelling.js",
       "server/kern/integriteitswacht.js",
+      "server/kern/invoer-bevestiging.js",
       "server/kern/invoer-onderdelen.js",
       "server/kern/invoer.js",
       "server/kern/isolatie/apparaatsleutel.js",
@@ -2093,6 +2102,7 @@
       "server/kern/onderneming/rechtsvormwacht.js",
       "server/kern/onderneming/regie.js",
       "server/kern/onderneming/relaties.js",
+      "server/kern/onderneming/scoringskans.js",
       "server/kern/onderneming/toegang.js",
       "server/kern/onderneming/werving.js",
       "server/kern/onderwijs-bewijs.js",
@@ -2575,6 +2585,7 @@
       "server/kern/stadsweefsel/inspraak.js",
       "server/kern/stadsweefsel/kansen.js",
       "server/kern/stadsweefsel/klimaat.js",
+      "server/kern/stadsweefsel/klimaatscenario.js",
       "server/kern/stadsweefsel/objecten.js",
       "server/kern/stadsweefsel/objectsoorten.js",
       "server/kern/stadsweefsel/onderhoud.js",
@@ -3535,6 +3546,7 @@
       "server/school/financien-beheer.js",
       "server/school/financien.js",
       "server/school/gezin.js",
+      "server/school/gezinsberichten.js",
       "server/school/hr-verlof.js",
       "server/school/hr.js",
       "server/school/hulplijn.js",
@@ -5957,6 +5969,7 @@
       "server/kern/stadsweefsel/inspraak.js",
       "server/kern/stadsweefsel/kansen.js",
       "server/kern/stadsweefsel/klimaat.js",
+      "server/kern/stadsweefsel/klimaatscenario.js",
       "server/kern/stadsweefsel/terugval.js",
       "server/kern/stadsweefsel/zaken.js",
       "server/kern/studio/aiwerk.js",
@@ -16392,7 +16405,7 @@
         "mutationRoutes": 1034,
         "declaredMutationSemantics": 333,
         "sourceFileCount": 208,
-        "kernelDependencyCount": 3019,
+        "kernelDependencyCount": 3027,
         "screenCount": 40,
         "sourceFiles": [
           "server/routes/agenda.js",
@@ -16439,7 +16452,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2995,
+        "kernelDependenciesOmitted": 3003,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -19614,7 +19627,7 @@
         "mutationRoutes": 14,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 50,
+        "kernelDependencyCount": 51,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/tenant.js",
@@ -19647,7 +19660,7 @@
           "server/kern/intreksignaal-gedeeld.js",
           "server/kern/intreksignaal-vorm.js"
         ],
-        "kernelDependenciesOmitted": 26,
+        "kernelDependenciesOmitted": 27,
         "screens": [
           "public/apps/werk.html"
         ],
@@ -27569,7 +27582,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 2985,
+        "kernelDependencyCount": 2993,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/code.js",
@@ -27603,7 +27616,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2961,
+        "kernelDependenciesOmitted": 2969,
         "screens": [
           "public/apps/geld.html"
         ],
@@ -28250,7 +28263,7 @@
         "mutationRoutes": 4,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 2988,
+        "kernelDependencyCount": 2996,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/winkel.js",
@@ -28284,7 +28297,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2964,
+        "kernelDependenciesOmitted": 2972,
         "screens": [
           "public/apps/app.html"
         ],
@@ -28622,7 +28635,7 @@
         "mutationRoutes": 5,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 2985,
+        "kernelDependencyCount": 2993,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/vertaal.js",
@@ -28655,7 +28668,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2961,
+        "kernelDependenciesOmitted": 2969,
         "screens": [
           "public/apps/vertaler.html"
         ],

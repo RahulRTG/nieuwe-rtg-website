@@ -10442,3 +10442,21 @@ token-, voornemen-, geldketen-, besluit- en versmallingsproeven slagen zonder
 skips. De verse keuring meet omvang 338 (was 339), dubbeling 186 en acht te
 grote modules. Alleen de omvangratel wordt aangescherpt. Dit aanvullende
 deel staat apart van de lopende gebruikerskwalificatie op `42d8a2852`.
+
+
+### Tenantquota, routezoekwerk en begrensde invoer — 11 december 2026
+
+De officiële keuring op `18aa1cdae` meet 241 omvangwaarschuwingen, één te
+ grote module en 118 naamgroepen. De omvangratel gaat van 250 naar 241.
+Tenantquota, bestemmingzoeken, gezinsberichten, menselijke reisbevestiging,
+energieadvies, klimaatscenario's, datumtaal, handtekeninggeometrie en de gemeten
+offertekans hebben nu elk hun eigen uitvoeringseenheid. De bestaande
+opslag-, bevoegdheids- en bevestigingsregels blijven bij hun eigenaren.
+De vier gerichte rondes slagen: 33 tenanttests, 75 navigatie/schooltests,
+61 reis/stadsweefseltests en 91 invoer-/code-/ondernemingtests. De 21 registers
+zijn opnieuw opgebouwd op deze broncommit. De code-uitgifte woont binnen
+codelevenscyclus; de require-scan vindt nul onverklaarde verbindingen.
+De oorspronkelijke termijnen blijven staan; de vier verlopen doelen zijn
+nog niet volledig gehaald. De laatste volledige PostgreSQL-kwalificatie
+blijft 229/229 op `4c10dd43e`; de aanvullende codelevenscycluswijziging heeft
+op `8f4b59c2a` drie eigen PostgreSQL/Redis-proeven zonder skips doorstaan.

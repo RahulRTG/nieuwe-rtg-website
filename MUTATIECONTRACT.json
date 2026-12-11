@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-11T17:30:48.501Z",
-  "commit": "a4cccff5d",
+  "op": "2026-12-11T17:40:34.905Z",
+  "commit": "18aa1cdae",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 6,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.0",
   "invoer": {
@@ -912,9 +912,9 @@
     "server/kern/clubs/fitclub.js",
     "server/kern/clubs/golf.js",
     "server/kern/code-inventaris.js",
-    "server/kern/code-uitgifte.js",
     "server/kern/codekoppel.js",
     "server/kern/codelevenscyclus.js",
+    "server/kern/codelevenscyclus/uitgifte.js",
     "server/kern/comm/bericht.js",
     "server/kern/comm/bronnen.js",
     "server/kern/comm/collega.js",
@@ -1361,6 +1361,7 @@
     "server/kern/fluister/betalen.js",
     "server/kern/fluister/bevestig.js",
     "server/kern/fluister/boeken.js",
+    "server/kern/fluister/datumtaal.js",
     "server/kern/fluister/gegevens.js",
     "server/kern/fluister/gesprek-handmatig.js",
     "server/kern/fluister/gesprek-model.js",
@@ -1597,6 +1598,7 @@
     "server/kern/intreksignaal-gedeeld.js",
     "server/kern/intreksignaal-vorm.js",
     "server/kern/intreksignaal.js",
+    "server/kern/invoer-bevestiging.js",
     "server/kern/invoer-lezer.js",
     "server/kern/invoer-onderdelen.js",
     "server/kern/invoer-veld.js",
@@ -1701,6 +1703,7 @@
     "server/kern/knelpunt/wegen.js",
     "server/kern/knelpunt/woorden.js",
     "server/kern/koppel.js",
+    "server/kern/koppel/handtekening.js",
     "server/kern/koppelvlak-kaart-eduapi.js",
     "server/kern/koppelvlak-kaarten.js",
     "server/kern/koppelvlak.js",
@@ -2280,6 +2283,7 @@
     "server/kern/navigatie/pakket.js",
     "server/kern/navigatie/partner-events.js",
     "server/kern/navigatie/plekken.js",
+    "server/kern/navigatie/plekzoeker.js",
     "server/kern/navigatie/route-engine.js",
     "server/kern/navigatie/toestelpakket.js",
     "server/kern/navigatie/wegennet.js",
@@ -2392,6 +2396,7 @@
     "server/kern/onderneming/rechtsvormwacht.js",
     "server/kern/onderneming/regie.js",
     "server/kern/onderneming/relaties.js",
+    "server/kern/onderneming/scoringskans.js",
     "server/kern/onderneming/simulatie.js",
     "server/kern/onderneming/stress-toetsen.js",
     "server/kern/onderneming/stress.js",
@@ -3111,6 +3116,7 @@
     "server/kern/stadsweefsel/bord.js",
     "server/kern/stadsweefsel/categorien.js",
     "server/kern/stadsweefsel/contracten.js",
+    "server/kern/stadsweefsel/energie-advies.js",
     "server/kern/stadsweefsel/energie.js",
     "server/kern/stadsweefsel/gebiedmaak.js",
     "server/kern/stadsweefsel/geografie.js",
@@ -3121,6 +3127,7 @@
     "server/kern/stadsweefsel/inspraak.js",
     "server/kern/stadsweefsel/kansen.js",
     "server/kern/stadsweefsel/klimaat.js",
+    "server/kern/stadsweefsel/klimaatscenario.js",
     "server/kern/stadsweefsel/meetkunde.js",
     "server/kern/stadsweefsel/objecten.js",
     "server/kern/stadsweefsel/objectseed.js",
@@ -3246,6 +3253,7 @@
     "server/kern/tenant/lezen.js",
     "server/kern/tenant/merkkern.js",
     "server/kern/tenant/opslag.js",
+    "server/kern/tenant/quotum.js",
     "server/kern/tenant/register.js",
     "server/kern/tenant/uitgang-grens.js",
     "server/kern/tenant/uitgang-leesbaar.js",
@@ -4890,6 +4898,7 @@
     "server/school/financien-beheer.js",
     "server/school/financien.js",
     "server/school/gezin.js",
+    "server/school/gezinsberichten.js",
     "server/school/hr-verlof.js",
     "server/school/hr.js",
     "server/school/hulplijn.js",
@@ -5091,6 +5100,7 @@
     "server/kern/carriereledger",
     "server/kern/civilis",
     "server/kern/clubs",
+    "server/kern/codelevenscyclus",
     "server/kern/comm",
     "server/kern/command",
     "server/kern/commerce",
@@ -5160,6 +5170,7 @@
     "server/kern/keuken",
     "server/kern/kletspraat",
     "server/kern/knelpunt",
+    "server/kern/koppel",
     "server/kern/kosten",
     "server/kern/labfonds",
     "server/kern/ledenregister",
@@ -5530,6 +5541,9 @@
      "pad": "server/kern/clubs"
     },
     {
+     "pad": "server/kern/codelevenscyclus"
+    },
+    {
      "pad": "server/kern/comm"
     },
     {
@@ -5726,6 +5740,9 @@
     },
     {
      "pad": "server/kern/knelpunt"
+    },
+    {
+     "pad": "server/kern/koppel"
     },
     {
      "pad": "server/kern/kosten"

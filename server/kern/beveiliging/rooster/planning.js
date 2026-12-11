@@ -12,7 +12,7 @@ module.exports = (ctx) => {
   // de deur van dit domein (../opslag.js); los gebouwd (een toets) uit dezelfde bron
   const opslag = ctx.opslag || require('../opslag')({ db: ctx.db });
   /* ---- budget: geplande uren x tarief tegen het contractbudget ---- */
-  function budget(s, opts) {
+  function bewakingsurenBudget(s, opts) {
     opts = opts || {};
     const b = defaults(s);
     const maand = opts.maand || vandaag(s).slice(0, 7);   // YYYY-MM
@@ -49,7 +49,7 @@ module.exports = (ctx) => {
     b.budget.periodeUren = getal(data.periodeUren, 0, 1e6, b.budget.periodeUren || 0);
     b.budget.tariefUur = getal(data.tariefUur, 0, 1e5, b.budget.tariefUur || 0);
     save();
-    return { status: 200, ok: true, budget: budget(s) };
+    return { status: 200, ok: true, budget: bewakingsurenBudget(s) };
   }
 
   /* ---- rooster: het raster van diensten, plus de open (ongedekte) plekken ---- */
@@ -154,5 +154,5 @@ module.exports = (ctx) => {
     sseToSupplier(s.code, 'sync', { scope: 'beveiliging' });
     return { status: 200, ok: true };
   }
-  return { budget, zetBudget, dienstPubliek, rooster, zetDienst, schrapDienst, rustBotsing, MIN_RUST_UUR };
+  return { budget: bewakingsurenBudget, zetBudget, dienstPubliek, rooster, zetDienst, schrapDienst, rustBotsing, MIN_RUST_UUR };
 };

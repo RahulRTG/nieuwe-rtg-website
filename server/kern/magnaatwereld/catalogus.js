@@ -11,7 +11,7 @@ module.exports = ({ alleFuncties }) => {
     return 'puzzel';
   }
 
-  function risicoVan(f) {
+  function trainingsrisicoVan(f) {
     const bron = [f.id, f.naam, f.categorie, ...(f.paden || [])].join(' ').toLowerCase();
     if (/betaal|pay|bank|verific|paspoort|webauthn|identiteit|kluis|office|boardroom|techniek|pos|finance/.test(bron)) return 'rood';
     if (/dm|chat|salon|sociaal|social|contact|personeel|staff|sollicit|partner/.test(bron)) return 'geel';
@@ -57,7 +57,7 @@ module.exports = ({ alleFuncties }) => {
       voorkeur: spelvorm === 'gesprek' || spelvorm === 'planning' ? 'pda' : 'computer',
       spelvorm,
       software: { sleutel: software.sleutel, naam: software.naam, route: '/apps/app.html?pas=business&magnaat=1' },
-      veiligheidsniveau: risicoVan(f),
+      veiligheidsniveau: trainingsrisicoVan(f),
       omgeving: 'trainingskopie',
       echteActie: false
     };

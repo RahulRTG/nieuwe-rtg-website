@@ -125,7 +125,7 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
     return !!(ctx.kantoorId && punt.kantoor && ctx.kantoorId === punt.kantoor.id);
   }
 
-  function rechtenVoor(ctx, punt) {
+  function codepuntRechtenVoor(ctx, punt) {
     ctx = actorContext(ctx);
     const eigen = zelfdeKantoor(ctx, punt);
     const rood = punt.risico === 'rood';
@@ -148,18 +148,18 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
   }
 
   const { taakAantallen, publiekPunt, publiekTaak, zichtbareTaken, samenvatting, overzicht } = require('./magnaat-controle/beelden')({
-    state, puntMetOverride, puntRuw, actorContext, rechtenVoor, graph, indexVoor, kantoorOpId, rollenVoor, schoon, VERSIE, STATUSSEN
+    state, puntMetOverride, puntRuw, actorContext, rechtenVoor: codepuntRechtenVoor, graph, indexVoor, kantoorOpId, rollenVoor, schoon, VERSIE, STATUSSEN
   });
 
   const { zet, taakMaak, taakZet } = require('./magnaat-controle/beheer')({
-    actorContext, puntRuw, puntMetOverride, rechtenVoor, state, kantoorOpId, schoon, STATUSSEN, TESTSTATUSSEN, TAAKSTATUSSEN, nu, audit, save, publiekPunt, taakAantallen, rollenVoor, nieuwId, publiekTaak, zelfdeKantoor
+    actorContext, puntRuw, puntMetOverride, rechtenVoor: codepuntRechtenVoor, state, kantoorOpId, schoon, STATUSSEN, TESTSTATUSSEN, TAAKSTATUSSEN, nu, audit, save, publiekPunt, taakAantallen, rollenVoor, nieuwId, publiekTaak, zelfdeKantoor
   });
 
   const { zelftest, planGaten } = require('./magnaat-controle/proeven')({
-    actorContext, puntRuw, puntMetOverride, rechtenVoor, state, graph, schoon, nu, audit, save, publiekPunt, taakAantallen, nieuwId, publiekTaak
+    actorContext, puntRuw, puntMetOverride, rechtenVoor: codepuntRechtenVoor, state, graph, schoon, nu, audit, save, publiekPunt, taakAantallen, nieuwId, publiekTaak
   });
 
-  function beschikbaar(soort, sleutel) {
+  function codepuntBeschikbaar(soort, sleutel) {
     const bron = graph().controlepunten.find(p => p.soort === soort && p.sleutel === sleutel);
     return bron ? puntMetOverride(bron).aan : true;
   }
@@ -173,5 +173,5 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
     return Object.assign({ takenOpen: zichtbareTaken(ctx).filter(t => t.status !== 'klaar').length }, samenvatting(punten));
   }
 
-  return { overzicht, zet, taakMaak, taakZet, zelftest, planGaten, beschikbaar, korteSamenvatting, _state: state };
+  return { overzicht, zet, taakMaak, taakZet, zelftest, planGaten, beschikbaar: codepuntBeschikbaar, korteSamenvatting, _state: state };
 };

@@ -515,7 +515,6 @@ console.log('\n13) modulegrootte: productcode onder de 10 KB per bestand');
     /* Deze resterende bestanden kwamen bij de brede PR-integratie net over de lat. De naden zijn
        benoemd, maar horen met hun gerichte toetsen in een aparte onderhoudsronde
        te worden geknipt en niet tijdens het samenvoegen van twintig releases. */
-    'server/opzet/diensten2.js',
     'public/apps/app-main/app-main-09a.js',
     /* server/kern/vergeten.js STOND HIER en is er weer af (18 oktober 2026): het
        account met zijn identiteitsmap woont in kern/vergeten/account.js en de

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T20:02:49.801Z",
-    "commit": "62bd6a6ac",
+    "op": "2026-12-11T20:31:17.161Z",
+    "commit": "b06dbd0e5",
     "boomVuil": false,
     "boomAnders": 14,
     "instrument": "scripts/romeproef.js",
@@ -52,7 +52,7 @@
       "status": 200,
       "ziet": "bij de vriend: uitnodiging true, al lid false",
       "fout": null,
-      "ms": 8
+      "ms": 2
     },
     {
       "nr": 3,
@@ -65,7 +65,7 @@
       "status": 200,
       "ziet": "3 leden, op codenaam",
       "fout": null,
-      "ms": 4
+      "ms": 3
     },
     {
       "nr": 4,
@@ -78,7 +78,7 @@
       "status": 200,
       "ziet": "in de agenda van de vriend: 2 bijeenkomst(en)",
       "fout": null,
-      "ms": 4
+      "ms": 3
     },
     {
       "nr": 5,
@@ -89,7 +89,7 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "bij de organisator: 1 ja op 2027-01-10, komen: Gouden Panter AF9A",
+      "ziet": "bij de organisator: 1 ja op 2027-01-10, komen: Rode Kraanvogel F1FC",
       "fout": null,
       "ms": 7
     },
@@ -148,7 +148,7 @@
       "status": 200,
       "ziet": "personeelsnummer 185, dienstverband bij Meridiaan BV als Receptie",
       "fout": null,
-      "ms": 69
+      "ms": 66
     },
     {
       "nr": 10,
@@ -166,7 +166,7 @@
       "status": 200,
       "ziet": "verzoek HUMAN_REVIEW (UNKNOWN, stap RIGHTS_POLICY UNKNOWN: \"Uw rooster is voor 2027-01-17 niet bekend. Uw verzoek blijft open; er is nog geen vrije tijd bevestigd of saldo afgeschreven.\"), bij de leidinggevende wachtend: true; tijd vrijgemaakt: false; bescherming bij later roosteren: niet gemeten; stappen: ELIGIBILITY=OK, RIGHTS_POLICY=UNKNOWN; in dienst: true, verlofsaldo: niet vast te stellen (\"Het dienstverband loopt niet het hele jaar 2026 (vanaf 2026-12-11); naar rato rekenen is niet vastgesteld. Er is geen arbeidscontract vastgelegd in de payroll; de arbeidsduur per week is onbekend. Nog niet vastgesteld: Het wettelijke vakantierecht als veelvoud van de arbeidsduur per week (in Nederland art. 7:634 BW); hoe die regel voor deze laag uitpakt, is niet juridisch getoetst.\")",
       "fout": null,
-      "ms": 76
+      "ms": 78
     },
     {
       "nr": 11,
@@ -177,9 +177,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "pot \"Rome-AF9A\", doel 45317 centen, stand 0",
+      "ziet": "pot \"Rome-F1FC\", doel 45317 centen, stand 0",
       "fout": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "nr": 12,
@@ -197,7 +197,7 @@
       "status": 200,
       "ziet": "Rahul antwoordt: \"1 ding wacht op u, 1 voorstel staat klaar.\" op gronden: wacht op u: 1 · ligt bij een ander: 0 | Genootschap · Weekend Rome · Weekend Rome · 2027-01-10 | Genootschap · Weekend Rome · Weekend Rome · 2027-01-17",
       "fout": null,
-      "ms": 2
+      "ms": 3
     },
     {
       "nr": 13,
@@ -223,7 +223,7 @@
       "status": 200,
       "ziet": "reis R-rome-2027-01-17, 2027-01-17 tot 2027-01-19",
       "fout": null,
-      "ms": 25
+      "ms": 24
     },
     {
       "nr": 15,
@@ -236,7 +236,7 @@
       "status": 200,
       "ziet": "uitnodiging klaar: true, reis zichtbaar voor ja: status 404",
       "fout": null,
-      "ms": 4
+      "ms": 2
     },
     {
       "nr": 16,
@@ -278,9 +278,9 @@
       },
       "stand": "openBekend",
       "status": 200,
-      "ziet": "aanvraag RTG-R-A149F8 voor 3 personen; de medereiziger ziet hem: false",
+      "ziet": "aanvraag RTG-R-4699D7 voor 3 personen; de medereiziger ziet hem: false",
       "fout": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "nr": 19,
@@ -298,7 +298,7 @@
       "status": 200,
       "ziet": "1 voorstel(len) bij de organisator: Laten weten of u komt - Weekend Rome",
       "fout": null,
-      "ms": 1
+      "ms": 2
     }
   ],
   "storingen": [
@@ -324,7 +324,7 @@
       "grens": "menselijke regie",
       "belofte": "Rahul plaatst niets en verandert geen antwoord: de agenda is na de vraag dezelfde",
       "stand": "gehouden",
-      "wat": "voor [[1797019373007,1,0,1],[1797019373008,2,1,0]], na [[1797019373007,1,0,1],[1797019373008,2,1,0]]"
+      "wat": "voor [[1797021080062,1,0,1],[1797021080064,2,1,0]], na [[1797021080062,1,0,1],[1797021080064,2,1,0]]"
     },
     {
       "nr": 4,
@@ -348,7 +348,7 @@
       "grens": "budget",
       "belofte": "zijn pot en zijn bedrag staan nergens bij de organisator, de groep of Rahul -- ook niet vergelijkend",
       "stand": "gehouden",
-      "wat": "gezocht naar \"Rome-AF9A\" en 45317 centen: niets gevonden"
+      "wat": "gezocht naar \"Rome-F1FC\" en 45317 centen: niets gevonden"
     },
     {
       "nr": 7,
@@ -472,7 +472,7 @@
       "van": "organisator",
       "naar": "vriend",
       "wat": "vraagt de reis aan voor drie; elke medereiziger krijgt zijn eigen deel klaargezet om zelf te bevestigen en te betalen",
-      "gemeten": "aanvraag RTG-R-A149F8 voor 3 personen; de medereiziger ziet hem: false",
+      "gemeten": "aanvraag RTG-R-4699D7 voor 3 personen; de medereiziger ziet hem: false",
       "soort": "besluit",
       "oorzaak": "Een aanvraag (kern/reisbureau.js boek) draagt `personen` als getal en `customerKey` van een lid: de medereizigers bestaan er niet in. De vriend ziet de aanvraag niet in /api/reisbureau/mijn, en betalen (kern/reisbureau-betaling.js) int de hele reissom op EEN boeking bij de aanvrager. Er is geen weg waarlangs ieder zijn eigen deel bevestigt.",
       "eigenaar": "TravelOS -- server/kern/reisbureau.js en server/kern/reisbureau-betaling.js; de verdeling raakt TRAVELCOMMERCE.md (wie betaalt wat) en GELD.md par. 3",

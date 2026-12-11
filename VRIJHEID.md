@@ -443,3 +443,19 @@ onafhankelijke review reproduceerde daarnaast drie oude goedkeuringsfouten
 (recht, dienstverband en rooster) en twee ruilproblemen; de regressies vangen
 ze nu. Dit is geen juridische validatie van de nog open verlofrekenregel en
 geen bewijs van een groepsbrede vakantiegarantie.
+
+
+### Vastgesteld rooster als bron (11 december 2026)
+
+Het zichtbare standaardpatroon is geen besluit van de werkgever. De
+Vrijheid-adapter neemt alleen persoonsdagen over die daadwerkelijk in het
+vastgestelde rooster staan. Een berekende vrije dag blijft daarom onbekend,
+en een berekende werkdienst kan geen bezetting of bevoegdheidsdekking dragen.
+Een ontbrekend rooster leidt tot de bestaande wachtrij, zonder afschrijving.
+Een mens kan die ontbrekende bron niet met een goedkeuring passeren.
+
+De integratieproef stelt het rooster nu via de bestaande persoonlijke
+managerroute vast voordat zij de open verlofrechten toetst. De volledige
+Vrijheidgroep plus de drie rooster-/verzuimgroepen slagen met 115/115 tests,
+zonder skips. Dit verandert geen arbeidsvoorwaarde, vormt geen goedkeuring
+van de nog open rechtenregel en sluit het volledige toekomstverlofwerk niet af.

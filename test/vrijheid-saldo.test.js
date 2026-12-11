@@ -198,12 +198,24 @@ test('het teambeeld en het saldo uit de echte bronnen: dienstverband, contract, 
   assert.ok(!/uurloon|1600/.test(JSON.stringify(b)), 'het uurloon reist niet mee');
   assert.ok(na.body.beleidOpen.includes('verlof.wettelijkWekenPerJaar'));
 
-  /* Een vakantieverzoek komt nu langs ELIGIBILITY, en eindigt bij de open regel. */
-  let datum = new Date(Date.now() + 86400000);
-  const r = await api('staff/tijd/verzoek', { soort: 'VRIJE_DAG', categorie: 'STATUTORY_LEAVE', datum: datum.toISOString().slice(0, 10) }, mw.zaak);
+  /* Eerst is alleen een patroon zichtbaar: dat bewijst nog geen dienst. */
+  const onbekend = await api('staff/tijd/verzoek', { soort: 'VRIJE_DAG', categorie: 'STATUTORY_LEAVE',
+    datum: new Date(Date.now() + 86400000).toISOString().slice(0, 10) }, mw.zaak);
+  assert.equal(onbekend.status, 200);
+  assert.equal(onbekend.body.verzoek.code, 'rooster-onbekend');
+  assert.equal((await api('staff/tijd/intrekken', { id: onbekend.body.verzoek.id }, mw.zaak)).status, 200);
+  /* De bevoegde leidinggevende stelt via de echte route het weekrooster vast.
+     Pas daarna bewijst deze proef dat de open rechtenregel bereikt wordt. */
+  const voorstel = await api('supplier/rooster/voorstel', {}, baas.zaak);
+  assert.equal(voorstel.status, 200, JSON.stringify(voorstel.body));
+  const vast = await api('supplier/rooster/beslis', { actie: 'akkoord' }, baas.zaak);
+  assert.equal(vast.status, 200, JSON.stringify(vast.body));
+  const dag = vast.body.rooster.days.find(d => d.staff.some(s => String(s.id) === mw.staffId && s.shift !== 'Vrij'));
+  assert.ok(dag, 'de vastgestelde bron bevat een werkdienst voor de medewerker');
+  const r = await api('staff/tijd/verzoek', { soort: 'VRIJE_DAG', categorie: 'STATUTORY_LEAVE', datum: dag.date }, mw.zaak);
   assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 300));
   const st = r.body.verzoek.stappen;
   assert.equal(st[0].stap, 'ELIGIBILITY'); assert.equal(st[0].stand, 'OK', 'in dienst: de eerste stap houdt niet meer tegen');
-  if (r.body.verzoek.uitkomst === 'UNKNOWN') assert.match(st[1].uitleg, /niet juridisch getoetst/);
-  else assert.equal(r.body.verzoek.code, 'geen-dienst', 'geen dienst op die dag: er hoeft niets vrij');
+  assert.equal(r.body.verzoek.uitkomst, 'UNKNOWN');
+  assert.match(st[1].uitleg, /niet juridisch getoetst/);
 });

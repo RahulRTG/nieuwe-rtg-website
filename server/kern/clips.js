@@ -13,7 +13,6 @@
 const CLIP_MAX_S = 60;               // een clip is kort
 const POSTER_MAX = 80000;            // kleine affiche (data-URI)
 const AANWEZIG_TTL_MS = 90 * 1000;   // zo lang is een maker "online"
-const SIGNALEN = ['vraag', 'offer', 'answer', 'ice', 'klaar', 'stop'];
 const DAGSELECTIE = 25;              // de eindige dagselectie
 const CLIPS_PER_MAKER = 100;
 const REACTIES_MAX = 200;
@@ -69,26 +68,7 @@ function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseTo
     return { status: 200, ok: true };
   }
 
-  /* ---- aanwezigheid en het signaal-doorgeefluik (P2P, buiten RTG om) ---- */
-  function aanwezig(key, ids) {
-    lijsten();
-    const geaccepteerd = [];
-    for (const cid of (Array.isArray(ids) ? ids.slice(0, CLIPS_PER_MAKER) : [])) {
-      const c = clipMet(cid);
-      if (c && c.key === key) { aanwezigheid.set(c.id, Date.now()); geaccepteerd.push(c.id); }
-    }
-    return { status: 200, ok: true, geaccepteerd, ttlS: AANWEZIG_TTL_MS / 1000 };
-  }
-  function signaal(key, cid, kind, doelKey, payload) {
-    lijsten();
-    const c = clipMet(cid); if (!c) return { status: 404, error: 'Clip niet gevonden.' };
-    if (!SIGNALEN.includes(kind)) return { status: 400, error: 'Onbekend signaal.' };
-    const ikMaker = c.key === key;
-    if (ikMaker && !doelKey) return { status: 400, error: 'De maker antwoordt gericht aan een kijker.' };
-    if (!ikMaker && !online(c)) return { status: 409, error: 'De maker is nu niet online; deze clip staat alleen op diens eigen toestel.' };
-    sseToCustomer(ikMaker ? String(doelKey) : c.key, 'clips', { kind, clipId: c.id, van: key, payload: payload || null });
-    return { status: 200, ok: true };
-  }
+  const { aanwezig, signaal } = require('./clips-signaal')({ lijsten, clipMet, aanwezigheid, online, sseToCustomer, CLIPS_PER_MAKER, AANWEZIG_TTL_MS });
 
   /* ---- de feed: een eindige dagselectie met een expliciet einde ---- */
   function beeld(c, key) {

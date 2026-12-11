@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-11",
-  "commit": "b584131c8",
-  "seconden": 6.1,
+  "commit": "2d6997e08",
+  "seconden": 6.5,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5611,6 +5611,7 @@
     "server/opzet/plaatsbronnen.js",
     "server/opzet/poortwachters.js",
     "server/opzet/postlaag.js",
+    "server/opzet/procesbewaking.js",
     "server/opzet/proxyvertrouwen.js",
     "server/opzet/push.js",
     "server/opzet/pushregistratie.js",
@@ -8154,18 +8155,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 6537,
-  "gelezen": 6197,
+  "bestandenGezien": 6538,
+  "gelezen": 6198,
   "nietGelezen": 340,
   "waarvanBundeldeel": 340,
   "waarvanParsefout": 0,
   "symbolen": 29767,
-  "bestandenMetUitvoer": 5164,
+  "bestandenMetUitvoer": 5165,
   "uitvoerMetNamen": 2300,
   "uitvoerOnvolledig": 12,
-  "uitvoerZonderNamen": 2852,
+  "uitvoerZonderNamen": 2853,
   "zonderUitvoer": 1033,
-  "requireKanten": 9082
+  "requireKanten": 9083
  },
  "nietGelezen": [
   {
@@ -25876,7 +25877,7 @@
     "url"
    ],
    "gebruiktDoor": [
-    "server/server.js"
+    "server/opzet/procesbewaking.js"
    ]
   },
   {
@@ -189323,6 +189324,12 @@
      "soort": "functie",
      "lijn": 55,
      "geexporteerd": true
+    },
+    {
+     "naam": "maakAppUrl",
+     "soort": "functie",
+     "lijn": 99,
+     "geexporteerd": true
     }
    ],
    "uitvoer": {
@@ -189331,6 +189338,7 @@
      "ONTBREEKT",
      "basisUitVerzoek",
      "lokaleUrl",
+     "maakAppUrl",
      "vasteBasis"
     ]
    },
@@ -201186,6 +201194,22 @@
    ]
   },
   {
+   "bestand": "server/opzet/procesbewaking.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/foutmelder.js",
+    "server/opzet/stopspoeling.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/server.js"
+   ]
+  },
+  {
    "bestand": "server/opzet/proxyvertrouwen.js",
    "symbolen": [],
    "uitvoer": {
@@ -201826,7 +201850,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/opzet/luister.js",
-    "server/server.js"
+    "server/opzet/procesbewaking.js"
    ]
   },
   {
@@ -226679,75 +226703,69 @@
    "bestand": "server/server.js",
    "symbolen": [
     {
-     "naam": "appUrl",
-     "soort": "functie",
-     "lijn": 172,
-     "geexporteerd": false
-    },
-    {
      "naam": "geborenVan",
      "soort": "functie",
-     "lijn": 375,
+     "lijn": 294,
      "geexporteerd": false
     },
     {
      "naam": "alcoholGrensVan",
      "soort": "functie",
-     "lijn": 383,
+     "lijn": 302,
      "geexporteerd": false
     },
     {
      "naam": "memberTemplate",
      "soort": "functie",
-     "lijn": 540,
+     "lijn": 459,
      "geexporteerd": false
     },
     {
      "naam": "demoLidInhoud",
      "soort": "functie",
-     "lijn": 549,
+     "lijn": 468,
      "geexporteerd": false
     },
     {
      "naam": "leesUploadDataUrl",
      "soort": "functie",
-     "lijn": 618,
+     "lijn": 537,
      "geexporteerd": false
     },
     {
      "naam": "eisAccount",
      "soort": "functie",
-     "lijn": 643,
+     "lijn": 562,
      "geexporteerd": false
     },
     {
      "naam": "geenGast",
      "soort": "functie",
-     "lijn": 783,
+     "lijn": 702,
      "geexporteerd": false
     },
     {
      "naam": "idGeverifieerd",
      "soort": "functie",
-     "lijn": 803,
+     "lijn": 722,
      "geexporteerd": false
     },
     {
      "naam": "findPartner",
      "soort": "functie",
-     "lijn": 850,
+     "lijn": 769,
      "geexporteerd": false
     },
     {
      "naam": "stationsForOrder",
      "soort": "functie",
-     "lijn": 1416,
+     "lijn": 1335,
      "geexporteerd": false
     },
     {
      "naam": "sectiesForOrder",
      "soort": "functie",
-     "lijn": 1426,
+     "lijn": 1345,
      "geexporteerd": false
     }
    ],
@@ -226768,7 +226786,6 @@
     "server/db/index.js",
     "server/db/opstarttoegang.js",
     "server/eigenaar.js",
-    "server/foutmelder.js",
     "server/kern/afgeleid.js",
     "server/kern/afhaalcode.js",
     "server/kern/agenda-samenstelling.js",
@@ -226891,9 +226908,9 @@
     "server/opzet/leverancierpoort.js",
     "server/opzet/meldingsroutes.js",
     "server/opzet/poortwachters.js",
+    "server/opzet/procesbewaking.js",
     "server/opzet/pushregistratie.js",
     "server/opzet/start.js",
-    "server/opzet/stopspoeling.js",
     "server/opzet/stroomtoegang.js",
     "server/opzet/taalroutes.js",
     "server/opzet/toegangsmigraties.js",

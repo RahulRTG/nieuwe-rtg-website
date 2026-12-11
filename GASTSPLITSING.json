@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T20:58:39.306Z",
-    "commit": "b584131c8",
+    "op": "2026-12-11T21:21:34.387Z",
+    "commit": "2d6997e08",
     "boomVuil": false,
     "boomAnders": 2,
     "instrument": "scripts/gastsplitsing.js",
@@ -4167,6 +4167,7 @@
         "server/opzet/plaatsbronnen.js",
         "server/opzet/poortwachters.js",
         "server/opzet/postlaag.js",
+        "server/opzet/procesbewaking.js",
         "server/opzet/proxyvertrouwen.js",
         "server/opzet/push.js",
         "server/opzet/pushregistratie.js",
@@ -6765,17 +6766,17 @@
       "zegt": null
     },
     {
-      "plek": "server/server.js:379",
+      "plek": "server/server.js:298",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:786",
+      "plek": "server/server.js:705",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:812",
+      "plek": "server/server.js:731",
       "soort": "vertakt",
       "zegt": null
     }

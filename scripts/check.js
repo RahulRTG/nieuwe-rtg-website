@@ -3966,7 +3966,7 @@ console.log('\n49) elk media-element draagt een besluit over ondertiteling');
     'server/accounts/users.js',        // de ledenaanmaak
     'server/accounts/wachtwoordbeheer.js', // bestaand zaai-wachtwoord onderhouden
     'server/accounts/staff.js',        // de personeelsvariant
-    'server/server.js',                // de eigenaar, het testpersoneel en Nora
+    'server/opzet/demopersoneel.js',   // uitsluitend het testpersoneel en Nora
     'server/opzet/demo-eigenaar.js',   // de uit server.js geknipte demo-eigenaarbootstrap
     'server/kern/staffseed-papieren.js' // de papieren van datzelfde personeel
   ]);

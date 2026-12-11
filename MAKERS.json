@@ -3,7 +3,7 @@
   "vastgelegd": "2026-12-11",
   "gemeten": {
     "makers": 8,
-    "bestanden": 84,
+    "bestanden": 85,
     "vormen": 17,
     "paren": 28,
     "metGedeeldeKern": 1,
@@ -102,7 +102,7 @@
     {
       "id": "clips",
       "naam": "Clips-studio",
-      "bestanden": 4,
+      "bestanden": 5,
       "vormen": 1,
       "talen": 2,
       "opslag": [],
@@ -211,7 +211,7 @@
       ],
       "taal": 0.09,
       "taalA": "server/kern/webmaker-schoon.js",
-      "taalB": "server/kern/clips.js",
+      "taalB": "server/kern/clips-signaal.js",
       "taalGedeeld": [
         "vraag"
       ],

@@ -147,7 +147,7 @@
       "naam": "SIGNALEN",
       "betekenissenVanDitWoord": 3,
       "waar": [
-        "server/kern/clips.js",
+        "server/kern/clips-signaal.js",
         "server/kern/podium/index.js",
         "server/kern/service/gesprek-lijn.js"
       ],
@@ -211,7 +211,7 @@
       "naam": "GROEPEN",
       "betekenissenVanDitWoord": 2,
       "waar": [
-        "server/foundation/gezinshulp.js",
+        "server/foundation/gezinsleeftijd.js",
         "server/kern/schoolbieb.js"
       ],
       "leden": 5,
@@ -1429,7 +1429,7 @@
         },
         {
           "bestanden": [
-            "server/school/koppelingen.js"
+            "server/school/koppelbeleid.js"
           ],
           "leden": 14,
           "voorbeeld": [
@@ -1840,7 +1840,7 @@
         },
         {
           "bestanden": [
-            "server/school/koppelingen.js"
+            "server/school/koppelbeleid.js"
           ],
           "leden": 12,
           "voorbeeld": [
@@ -2321,7 +2321,7 @@
         },
         {
           "bestanden": [
-            "server/kern/rtgonderzoeker.js"
+            "server/kern/rtgonderzoeker-bronnen.js"
           ],
           "leden": 4,
           "voorbeeld": [
@@ -3803,5 +3803,5 @@
       ]
     }
   ],
-  "bestanden": 4992
+  "bestanden": 5066
 }

@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-11",
-    "commit": "18aa1cdae"
+    "commit": "b11bba585"
   },
   "bronnen": {
     "schermroutes": {
@@ -5519,7 +5519,7 @@
         "public/apps/livinglab.html",
         "server/kern/appgids-data/deel5.js",
         "server/kern/werkplek-kantoren-bovenbouw.js",
-        "server/kern/werkplek.js"
+        "server/kern/werkplek/bedrijfsoverzicht.js"
       ]
     },
     {
@@ -5856,7 +5856,7 @@
         "public/apps/foundation/school.html",
         "public/apps/foundation/voorzijde-weergave.js",
         "server/kern/appgids-data/deel8.js",
-        "server/kern/experience/projections.js",
+        "server/kern/experience/foundation-projectie.js",
         "server/kern/rtfappcatalogus-leren.js"
       ]
     },
@@ -6622,7 +6622,7 @@
       "inkomendVan": [
         "public/apps/foundation/index.html",
         "server/kern/appgids-data/deel4.js",
-        "server/kern/experience/projections.js",
+        "server/kern/experience/foundation-projectie.js",
         "server/kern/leren/overhoren/lijsten.js",
         "server/kern/rtfappcatalogus-leren.js"
       ]
@@ -6794,7 +6794,7 @@
         "public/apps/foundation/school.html",
         "server/kern/appcatalogus-rijen/deel2.js",
         "server/kern/appgids-data/deel4.js",
-        "server/kern/experience/projections.js",
+        "server/kern/experience/foundation-projectie.js",
         "server/kern/leren/projecten-plan.js",
         "server/kern/rtfappcatalogus-leren.js",
         "server/kern/werkplek-kantoren-bovenbouw.js",
@@ -14383,7 +14383,7 @@
         "server/kern/mall/aanbodrtg.js",
         "server/kern/mall/bestellingen.js",
         "server/kern/mall/thuisplein.js",
-        "server/kern/thuis/zakelijk.js"
+        "server/kern/thuis/mallaanbod.js"
       ]
     },
     {

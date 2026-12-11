@@ -2,8 +2,8 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-11",
   "gemeten": {
-    "bestanden": 3271,
-    "domeinenTotaal": 797,
+    "bestanden": 3336,
+    "domeinenTotaal": 803,
     "koopbareVormen": 637,
     "koopbareDomeinen": 133,
     "envelopDrempel": 8,
@@ -17,12 +17,12 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 124,
+    "optellingen": 125,
     "optelDomeinen": 63,
     "optelCenten": 70,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 49
+    "optelOnbekend": 50
   },
   "envelop": [
     "aantal",
@@ -2651,7 +2651,7 @@
     {
       "gelijkenis": 0.89,
       "a": "server/kern/mall/demozaken.js",
-      "b": "server/kern/retail/vloer.js",
+      "b": "server/kern/retail/vloerbeeld.js",
       "domeinA": "kern/mall",
       "domeinB": "kern/retail",
       "gedeeld": [
@@ -2920,6 +2920,16 @@
       ]
     },
     {
+      "domein": "kern/payroll",
+      "plekken": 6,
+      "waar": [
+        "server/kern/payroll/correctie.js",
+        "server/kern/payroll/journaal-betalen.js",
+        "server/kern/payroll/motor-invoer.js",
+        "server/kern/payroll/motor.js"
+      ]
+    },
+    {
       "domein": "kern/pay",
       "plekken": 5,
       "waar": [
@@ -2927,16 +2937,6 @@
         "server/kern/pay/tegoed-zaak.js",
         "server/kern/pay/tegoed.js",
         "server/kern/pay/verkoop.js"
-      ]
-    },
-    {
-      "domein": "kern/payroll",
-      "plekken": 5,
-      "waar": [
-        "server/kern/payroll/correctie.js",
-        "server/kern/payroll/journaal-betalen.js",
-        "server/kern/payroll/motor.js",
-        "server/kern/payroll/run.js"
       ]
     },
     {

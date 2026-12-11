@@ -28,12 +28,12 @@
     "gluurOnbewaakt": 0,
     "inlineStijlAttributen": 1222,
     "kernBreedsteBestand": 44,
-    "kernBreedte": 1319,
-    "kernGedeeld": 204,
+    "kernBreedte": 1317,
+    "kernGedeeld": 193,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 118,
-    "keuringOmvang": 241,
+    "keuringOmvang": 169,
     "keuringScheef": 1,
     "keuringStuk": 0,
     "keuringTeGroot": 1,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 241 -> 169; kernGedeeld 204 -> 193; kernBreedte 1319 -> 1317",
+      "reden": "Codebewijs, communicatie, Salon en reisdossiers hebben afzonderlijke bevroren interfaces per afnemer. Projecties, menselijke besluiten, invoerclassificatie, codelevensloop en uitvoerende handelingen hebben eigen modules. Nieuwe lezers gebruiken collectiegebonden functies van de bestaande opslageigenaar; opslagtoegangen blijven 474 waarvan 198 schrijvend.",
+      "waarheen": "AFBOUWPROGRAMMA.md: oude architectuurafspraken inhoudelijk afgebouwd op 11 december 2026. De officiële keuring op b11bba58547e94ab1f11d6575093b87b09d5d899 meet 169 omvangwaarschuwingen, één harde overschrijding en 118 naamgroepen; de require-graaf heeft nul onverklaarde randen. Alle 21 registers zijn op deze schone bron opgebouwd. De bestaande deadlines en normgrenzen zijn niet verruimd."
+    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",

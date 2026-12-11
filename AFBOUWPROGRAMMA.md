@@ -1,6 +1,38 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
 
+## Oude architectuurafspraken inhoudelijk afgebouwd — 11 december 2026
+
+De officiële keuring op `b11bba585` meet **169** omvangwaarschuwingen,
+**één** harde overschrijding en **118** groepen gelijknamige functies.
+De route-interface telt **1317** namen, waarvan **193** gedeeld, maximaal
+44 per bestand en nul ongebruikte imports. Daarmee zijn de scherpste
+meetdoelen uit de achttien oude architectuurafspraken gehaald: omvang 169,
+dubbeling 121, breedte 1418 en gedeelde namen 194. Alle **272** oorspronkelijke
+vervaldata blijven staan; er is geen uitstel of normverruiming toegepast.
+
+Codebewijzen, communicatie, Salon en reisdossiers bieden per afnemer alleen
+de benodigde handelingen. Lezen, menselijke besluitvorming, codeonderhoud,
+prijs-/invoerbeleid en uitvoerende mutaties hebben afzonderlijke eigenaren.
+De projecties lezen via gerichte functies van de bestaande opslageigenaar.
+Het aantal opslagtoegangen blijft **474**, waarvan **198** schrijvend;
+de require-graaf telt nul onverklaarde randen. De 21 bronregisters zijn
+op deze schone commit opnieuw opgebouwd.
+
+De volledige officiële PostgreSQL/Redis-lijst slaagt op `cf322483b`:
+**229/229** tests in alle **70** bestanden, zonder skips. De daaropvolgende
+begrenzing van leesfuncties slaagt voor **118** gerichte tests en **12**
+vergelijkingen van onderzoeksuitkomsten, inclusief vervanging van de actuele
+brondata en controle op onbedoelde mutatie. De eerdere gerichte reeksen zijn
+in hun afzonderlijke bewijslogs vastgelegd; overlappende reeksen worden niet
+opgeteld tot een platformtotaal.
+
+Dit sluit de meetdoelen van de oude afspraken. De bestaande omvangsband,
+hoofdmodule-overschrijding en overige geregistreerde verbeterpunten blijven
+zichtbaar. Verplichte remote controles, onafhankelijk productiebeleid en
+beoordeelde rollback blijven afzonderlijke voorwaarden voor main/live.
+
+
 
 ## Projecties, machtigingen, documentinhoud en code-uitgifte — 11 december 2026
 

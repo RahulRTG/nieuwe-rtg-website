@@ -1,5 +1,34 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Toegangsmigraties en pogingenteller — 11 december 2026
+
+De gereedheid van Salon-, Samen-, boarding-, WerkOS- en partnermigraties heeft
+één eigenaar in opzet/toegangsmigraties.js. Een tegenproef op de vorige bron
+liet zien dat een falende WerkOS-migratie de gezamenlijke opslagKlaar-lezer
+nog true kon laten teruggeven: de drie eerdere vlaggen waren al gezet.
+De poort opent nu pas na alle vijf commits, en PostgreSQL ook pas na de
+voorGereed-callback en de afgeronde opslagstart. Een nieuwe lokale migratie
+sluit de poort eerst opnieuw; elke asynchrone lokale commit wordt geweigerd.
+De 33 migratieproeven slagen, inclusief fouten in elk van de vijf stappen,
+thenables, een vertraagde laatste commit en mislukte PostgreSQL-start.
+Dit is een bewijs van de gereedheidslezer, geen aangetoonde publieke omzeiling.
+
+De inlogpogingenteller bezit zijn telling, vijfminutenslot en waarschuwing
+voor een ontbrekende bron. Alarmbezorging blijft bij de beveiligingslaag.
+De weerbaarheidsproeven gebruiken nu die echte teller in plaats van een
+nabootsing met een afwijkende slotduur. Teller en onderhoud slagen 18/18;
+de echte serverronde met opstarten, credentialmigraties, noodrem, werkdeur,
+tweede factor en exportcontract slaagt 36/36. Het taalbewijs slaagt 27/27.
+Deze afzonderlijke, deels overlappende ronden zijn geen platformkwalificatie.
+
+server/server.js daalt van 131,102 naar 124,755 bytes, maar blijft boven de
+harde grens. De officiële telling blijft 326 bandmodules, 181 dubbelingen,
+één harde overschrijding en één scheve bevinding; er zijn nul onaangeroepen
+kernmodules. Er wordt dus geen aflossingspunt geclaimd voor alleen deze snede.
+Alle twaalf verlopen afspraken blijven open. GitHub bevestigt dat de taak
+met statische controles en PostgreSQL bij normverval stopt voordat PostgreSQL
+draait; de vervaldata en productiepoorten worden niet aangepast.
+
 ## Magnaat en handelsgrenzen — 11 december 2026
 
 Magnaat Wereld is van 56.716 naar 9.296 bytes teruggebracht op inhoudelijke

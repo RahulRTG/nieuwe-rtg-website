@@ -2,10 +2,9 @@
    De merk-backoffice (manager) en de winkelvloer (elke medewerker) delen dezelfde
    supplierAuth. */
 module.exports = (kern) => {
-  const { app, express, db, supplierAuth, managerOnly, logActivity, sseToOffice, facturatie,
-    retailState, RETAIL_MATEN, RETAIL_SEIZOENEN, zetCollectie, zetArtikel, pasVoorraad, releaseDrop,
-    voorraadZoek, klantProfiel, zetKlantMaten, voegKlantnotitie, legApart, paskamerBreng, stuurStyling,
-    retailVerkoop, retailVerkoopTerug, retailAnnuleer, retailBon, ANNULEERGRONDEN } = kern;
+  const {
+    app, express, db, supplierAuth, managerOnly, logActivity, sseToOffice, facturatie, retailZaak
+  } = kern;
   // dezelfde factuurroutine als de kassa; zie kern/lidacties/factuur.js
   const factuurVoorLid = require('../../kern/lidacties/factuur').maakFactuurVoorLid(facturatie);
 
@@ -20,78 +19,78 @@ function eisRetail(req, res) {
 // volledige retail-toestand (catalogus, voorraad, clienteling, analytics)
 app.post('/api/supplier/retail', supplierAuth, (req, res) => {
   if (!eisRetail(req, res)) return;
-  res.json({ retail: retailState(req.supplier), maten: RETAIL_MATEN, seizoenen: RETAIL_SEIZOENEN });
+  res.json({ retail: retailZaak.retailState(req.supplier), maten: retailZaak.RETAIL_MATEN, seizoenen: retailZaak.RETAIL_SEIZOENEN });
 });
 // collectie toevoegen/wijzigen/verwijderen (manager)
 app.post('/api/supplier/retail/collectie', supplierAuth, (req, res) => {
   if (!eisRetail(req, res) || !managerOnly(req, res)) return;
-  const r = zetCollectie(req.supplier, req.body); if (r.error) return res.status(r.status).json({ error: r.error }); res.json(r);
+  const r = retailZaak.zetCollectie(req.supplier, req.body); if (r.error) return res.status(r.status).json({ error: r.error }); res.json(r);
 });
 // artikel met varianten toevoegen/wijzigen/verwijderen (manager)
 app.post('/api/supplier/retail/artikel', supplierAuth, express.json({ limit: '2mb' }), (req, res) => {
   if (!eisRetail(req, res) || !managerOnly(req, res)) return;
-  const r = zetArtikel(req.supplier, req.body); if (r.error) return res.status(r.status).json({ error: r.error });
+  const r = retailZaak.zetArtikel(req.supplier, req.body); if (r.error) return res.status(r.status).json({ error: r.error });
   sseToOffice('sync', { scope: 'orders' }); res.json(r);
 });
 // voorraad van een variant bijstellen (ontvangst/correctie; elke medewerker)
 app.post('/api/supplier/retail/voorraad', supplierAuth, (req, res) => {
   if (!eisRetail(req, res)) return;
-  const r = pasVoorraad(req.supplier, String(req.body.vsku || ''), req.body.delta, req.body.absoluut);
+  const r = retailZaak.pasVoorraad(req.supplier, String(req.body.vsku || ''), req.body.delta, req.body.absoluut);
   if (r.error) return res.status(r.status).json({ error: r.error });
   logActivity(req.supplier.code, req.actor, 'zette voorraad ' + req.body.vsku + ' op ' + r.voorraad); res.json(r);
 });
 // een drop live zetten (manager): de wachtlijst gaat af
 app.post('/api/supplier/retail/drop/release', supplierAuth, (req, res) => {
   if (!eisRetail(req, res) || !managerOnly(req, res)) return;
-  const r = releaseDrop(req.supplier, String(req.body.artikelId || '')); if (r.error) return res.status(r.status).json({ error: r.error });
+  const r = retailZaak.releaseDrop(req.supplier, String(req.body.artikelId || '')); if (r.error) return res.status(r.status).json({ error: r.error });
   logActivity(req.supplier.code, req.actor, 'releasede een drop (' + r.bericht + ' op de wachtlijst)'); res.json(r);
 });
 // voorraad opzoeken op de vloer (naam/sku/kleur/maat)
 app.post('/api/supplier/retail/zoek', supplierAuth, (req, res) => {
   if (!eisRetail(req, res)) return;
-  res.json({ resultaten: voorraadZoek(req.supplier, req.body.q, req.body.drempel) });
+  res.json({ resultaten: retailZaak.voorraadZoek(req.supplier, req.body.q, req.body.drempel) });
 });
 // clienteling: het klantprofiel erbij pakken (maten, verlanglijst, historie, notities)
 app.post('/api/supplier/retail/klant', supplierAuth, (req, res) => {
   if (!eisRetail(req, res)) return;
   const key = String(req.body.key || '');
   if (!key) return res.status(400).json({ error: 'Geef een klant (codenaam-sleutel).' });
-  res.json({ klant: klantProfiel(req.supplier, key) });
+  res.json({ klant: retailZaak.klantProfiel(req.supplier, key) });
 });
 app.post('/api/supplier/retail/klant/maten', supplierAuth, (req, res) => {
   if (!eisRetail(req, res)) return;
-  const r = zetKlantMaten(req.supplier, String(req.body.key || ''), req.body.maten, req.body.voorkeuren);
+  const r = retailZaak.zetKlantMaten(req.supplier, String(req.body.key || ''), req.body.maten, req.body.voorkeuren);
   if (r.error) return res.status(r.status).json({ error: r.error }); res.json(r);
 });
 app.post('/api/supplier/retail/klant/notitie', supplierAuth, (req, res) => {
   if (!eisRetail(req, res)) return;
-  const r = voegKlantnotitie(req.supplier, String(req.body.key || ''), req.body.tekst, req.actor.name);
+  const r = retailZaak.voegKlantnotitie(req.supplier, String(req.body.key || ''), req.body.tekst, req.actor.name);
   if (r.error) return res.status(r.status).json({ error: r.error }); res.json(r);
 });
 // een variant apart leggen voor een klant
 app.post('/api/supplier/retail/apart', supplierAuth, (req, res) => {
   if (!eisRetail(req, res)) return;
-  const r = legApart(req.supplier, String(req.body.key || ''), String(req.body.vsku || ''), req.actor.name);
+  const r = retailZaak.legApart(req.supplier, String(req.body.key || ''), String(req.body.vsku || ''), req.actor.name);
   if (r.error) return res.status(r.status).json({ error: r.error });
   logActivity(req.supplier.code, req.actor, 'legde ' + r.apart.artikelNaam + ' (' + r.apart.maat + ') apart'); res.json(r);
 });
 // een paskamerverzoek afhandelen (maat gebracht)
 app.post('/api/supplier/retail/paskamer/breng', supplierAuth, (req, res) => {
   if (!eisRetail(req, res)) return;
-  const r = paskamerBreng(req.supplier, String(req.body.id || ''), req.body.paskamer, req.actor.name);
+  const r = retailZaak.paskamerBreng(req.supplier, String(req.body.id || ''), req.body.paskamer, req.actor.name);
   if (r.error) return res.status(r.status).json({ error: r.error }); res.json(r);
 });
 // een stylingvoorstel naar de app van de klant sturen
 app.post('/api/supplier/retail/styling', supplierAuth, (req, res) => {
   if (!eisRetail(req, res)) return;
-  const r = stuurStyling(req.supplier, String(req.body.key || ''), req.body, req.actor.name);
+  const r = retailZaak.stuurStyling(req.supplier, String(req.body.key || ''), req.body, req.actor.name);
   if (r.error) return res.status(r.status).json({ error: r.error });
   logActivity(req.supplier.code, req.actor, 'stuurde een stylingvoorstel'); res.json(r);
 });
 // mobiele kassa op de vloer: verkoop varianten (voorraad daalt, historie groeit)
 app.post('/api/supplier/retail/verkoop', supplierAuth, async (req, res) => {
   if (!eisRetail(req, res)) return;
-  const r = retailVerkoop(req.supplier, req.body, req.actor);
+  const r = retailZaak.retailVerkoop(req.supplier, req.body, req.actor);
   if (r.error) return res.status(r.status).json({ error: r.error });
   // RTG Pay: het totaal staat pas na de verkoop vast (serverprijzen), dus
   // eerst boeken, dan innen; ketst de code af, dan draait de verkoop terug.
@@ -104,7 +103,7 @@ app.post('/api/supplier/retail/verkoop', supplierAuth, async (req, res) => {
       code: req.body.payCode, centen: Math.round(r.sale.total * 100),
       idem: r.sale.id
     });
-    if (p.error) { retailVerkoopTerug(req.supplier, r.sale); return res.status(p.status || 400).json({ error: p.error }); }
+    if (p.error) { retailZaak.retailVerkoopTerug(req.supplier, r.sale); return res.status(p.status || 400).json({ error: p.error }); }
     r.sale.betaler = p.van;
   }
   logActivity(req.supplier.code, req.actor, 'verkocht ' + r.sale.items.reduce((n, i) => n + i.qty, 0) + ' stuk(s) · € ' + r.sale.total);
@@ -131,7 +130,7 @@ app.post('/api/supplier/retail/verkoop', supplierAuth, async (req, res) => {
 app.post('/api/supplier/retail/annuleer', supplierAuth, (req, res) => {
   if (!managerOnly(req, res)) return;
   const b = req.body || {};
-  const r = retailAnnuleer(req.supplier, String(b.saleId || ''), {
+  const r = retailZaak.retailAnnuleer(req.supplier, String(b.saleId || ''), {
     grond: String(b.grond || ''), toelichting: String(b.toelichting || ''),
     door: (req.actor && req.actor.name) || 'Manager'
   });
@@ -143,6 +142,6 @@ app.post('/api/supplier/retail/annuleer', supplierAuth, (req, res) => {
 /* De gronden en een bon opvragen: zodat een scherm de lijst niet hoeft na te
    maken en kan tonen wat er met een bon is gebeurd. */
 app.post('/api/supplier/retail/bon', supplierAuth, (req, res) =>
-  res.json({ ok: true, gronden: ANNULEERGRONDEN, bon: retailBon(req.supplier, String((req.body || {}).saleId || '')) }));
+  res.json({ ok: true, gronden: retailZaak.ANNULEERGRONDEN, bon: retailZaak.retailBon(req.supplier, String((req.body || {}).saleId || '')) }));
 
 };

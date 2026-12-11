@@ -2004,6 +2004,27 @@ const { officeAuth, kluisAuth, naamAuth, boardroomAuth, beleidsmotor, boardroomL
    uitsluitend via deze kern met de gedeelde data en realtime praat. Zo kan een
    domein later als eigen proces draaien zonder de routecode te veranderen. */
 const kern = {
+  ...require('./opzet/handelstoegang')({
+    retail: {
+      retailIsRetail, zetCollectie, zetArtikel, pasVoorraad, releaseDrop, klantProfiel, zetKlantMaten,
+      voegKlantnotitie, wishlistToggle, legApart, mijnApart, vraagPaskamer, paskamerBreng, stuurStyling,
+      mijnStyling, retailVerkoop, retailVerkoopTerug, retailPrijsVan, retailAnnuleer, retailBon,
+      ANNULEERGRONDEN, voorraadZoek, retailStats, retailState, retailCatalogus, RETAIL_MATEN,
+      RETAIL_SEIZOENEN
+    },
+    autoverkoop: {
+      AUTOVERKOOP_BRANDSTOF, avMagVerkopen, avZetAan, avZetAuto, avVerwijderAuto, avShowroom, avAanbevolen,
+      avProefrit, avKoop, avInruil, avBeslis, avTeken, avMijnDeals, avDealerInbox
+    },
+    beveiliging: {
+      BEVEILIGING_FUNCTIES, BEVEILIGING_SHIFTS, BEVEILIGING_ERNST, bevIsBeveiliging, bevDefaults,
+      bevFunctieAan, bevFunctieLijst, bevZetFunctie, bevPosten, bevZetPost, bevVerwijderPost, bevBudget,
+      bevZetBudget, bevRooster, bevZetDienst, bevSchrapDienst, bevPlanAuto, bevAanvraag, bevAanvraagLijst,
+      bevBeslisAanvraag, bevMijnDiensten, bevInklok, bevUitklok, bevRondeStart, bevRondeCheckpoint,
+      bevRondeKlaar, bevMeldIncident, bevBeslisIncident, bevSos, bevCommand, bevKoppelPlaats,
+      bevDienstVervalt
+    }
+  }),
   /* Het API-spoor komt uit de poortwachters (opzet/auditspoor.js) en gaat als
      `apiSpoor` de kern in, zodat RTG Command hem kan tonen en nakijken. Hij
      wordt daar gelezen, nooit geschreven: schrijven doet de middleware. */
@@ -2048,12 +2069,7 @@ const kern = {
   fooiUit, agendaVoor, maakSplits, mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst,
   meldWachtlijst, rsvpAnnuleer, puntenVan, verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond,
   voorkeurVan, zetVoorkeur,
-  // de retail-/mode-laag (kern/retail.js)
-  RETAIL_MATEN, RETAIL_SEIZOENEN, retailIsRetail, zetCollectie, zetArtikel, pasVoorraad, releaseDrop,
-  klantProfiel, zetKlantMaten, voegKlantnotitie, wishlistToggle, legApart, mijnApart,
-  vraagPaskamer, paskamerBreng, stuurStyling, mijnStyling, retailVerkoop, retailVerkoopTerug, retailPrijsVan, retailAnnuleer, retailBon, ANNULEERGRONDEN, voorraadZoek,
-  retailStats, retailState, retailCatalogus,
-  /* DE GROOTHANDEL ALS EEN NAAM. Vier van deze zestien werden door zowel member
+/* DE GROOTHANDEL ALS EEN NAAM. Vier van deze zestien werden door zowel member
      als supplier aangeraakt (ghMarkt, ghPlaatsBestelling, ghAnnuleer,
      ghMijnBestellingen), en dat delen is ECHT: een lid bestelt en een zaak levert.
      Precies daarom hoort er een naam te staan waar dat aan te zien is, in plaats
@@ -2075,17 +2091,6 @@ const kern = {
   // alleen tijdens de dienst, en niet in de pauze-armslag)
   werkbeleid, werkbeleidZet, werkbeleidOverzicht, werkgeversVan,
   werkbeleidPauzeStand, WERKBELEID_PAUZE_MINUTEN,
-  // de autoverkoop-laag (kern/autoverkoop.js)
-  AUTOVERKOOP_BRANDSTOF, avMagVerkopen, avZetAan, avZetAuto, avVerwijderAuto, avShowroom,
-  avAanbevolen, avProefrit, avKoop, avInruil, avBeslis, avTeken, avMijnDeals, avDealerInbox,
-  // de beveiligings-laag (kern/beveiliging.js)
-  BEVEILIGING_FUNCTIES, BEVEILIGING_SHIFTS, BEVEILIGING_ERNST,
-  bevIsBeveiliging, bevDefaults, bevFunctieAan, bevFunctieLijst, bevZetFunctie,
-  bevPosten, bevZetPost, bevVerwijderPost, bevBudget, bevZetBudget,
-  bevRooster, bevZetDienst, bevSchrapDienst, bevPlanAuto,
-  bevAanvraag, bevAanvraagLijst, bevBeslisAanvraag,
-  bevMijnDiensten, bevInklok, bevUitklok, bevRondeStart, bevRondeCheckpoint, bevRondeKlaar,
-  bevMeldIncident, bevBeslisIncident, bevSos, bevCommand, bevKoppelPlaats,
   // de directe-betaallaag (kern/directpay.js)
   DP_MIN_CENTEN, DP_MAX_CENTEN, dpBetaalDirect, dpMijnBetalingen,
   dpVerzoekMaak, dpVerzoekenVoor, dpBetaalVerzoek, dpVerzoekIntrek, dpOntvangsten,

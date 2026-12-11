@@ -4,11 +4,10 @@
 const { agentVan } = require('../../kern/agentteken');
 
 module.exports = (kern) => {
-  const { app, auth, findSupplier, liveCodename,
-    voorkeurVan, zetVoorkeur, retailCatalogus, wishlistToggle,
-    mijnApart, mijnStyling, vraagPaskamer, retailIsRetail, PASPOORT_NIVEAUS,
-    paspoortStatus, paspoortMijn, paspoortBeslis, paspoortTrekIn,
-    reisbureau, logies, uitgaan, gegevensStop } = kern;
+  const {
+    app, auth, findSupplier, liveCodename, voorkeurVan, zetVoorkeur, PASPOORT_NIVEAUS, paspoortStatus,
+    paspoortMijn, paspoortBeslis, paspoortTrekIn, reisbureau, logies, uitgaan, gegevensStop, retailLid
+  } = kern;
 
 // koop- en bibliotheekingangen van de Mall staan apart
 require('./winkel-bieb')(kern);
@@ -109,13 +108,13 @@ app.post('/api/reisbureau/advies', auth, async (req, res) => {
 // de catalogus van een merk (collecties + artikelen met ledenprijs, drops, wishlist)
 app.post('/api/retail/catalogus', auth, (req, res) => {
   const s = findSupplier(req.body.supplierCode);
-  if (!s || !retailIsRetail(s)) return res.status(404).json({ error: 'Modepartner niet gevonden.' });
-  res.json(retailCatalogus(s, req.session.key, req.body.lang));
+  if (!s || !retailLid.retailIsRetail(s)) return res.status(404).json({ error: 'Modepartner niet gevonden.' });
+  res.json(retailLid.retailCatalogus(s, req.session.key, req.body.lang));
 });
 // een artikel op de verlanglijst zetten of eraf halen
 app.post('/api/retail/wishlist', auth, (req, res) => {
   if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
-  const r = wishlistToggle(String(req.body.supplierCode || ''), req.session.key, String(req.body.artikelId || ''));
+  const r = retailLid.wishlistToggle(String(req.body.supplierCode || ''), req.session.key, String(req.body.artikelId || ''));
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json(r);
 });
@@ -123,13 +122,13 @@ app.post('/api/retail/wishlist', auth, (req, res) => {
 app.post('/api/retail/paskamer', auth, (req, res) => {
   if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
   const s = findSupplier(req.body.supplierCode);
-  if (!s || !retailIsRetail(s)) return res.status(404).json({ error: 'Modepartner niet gevonden.' });
-  const r = vraagPaskamer(s, req.session.key, liveCodename(req.session), req.body);
+  if (!s || !retailLid.retailIsRetail(s)) return res.status(404).json({ error: 'Modepartner niet gevonden.' });
+  const r = retailLid.vraagPaskamer(s, req.session.key, liveCodename(req.session), req.body);
   if (r.error) return res.status(r.status).json({ error: r.error });
   res.json(r);
 });
 // wat er voor mij apart ligt, en de stylingvoorstellen die ik kreeg
-app.post('/api/retail/mijn', auth, (req, res) => res.json({ apart: mijnApart(req.session.key), styling: mijnStyling(req.session.key) }));
+app.post('/api/retail/mijn', auth, (req, res) => res.json({ apart: retailLid.mijnApart(req.session.key), styling: retailLid.mijnStyling(req.session.key) }));
 
 /* ---- paspoort/identiteit: het lid houdt de regie (kern/paspoort.js) ---- */
 // mijn verificatiestatus en de openstaande/afgehandelde identiteitsverzoeken

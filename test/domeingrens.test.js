@@ -103,3 +103,38 @@ test('destructureren werkt zoals een router het doet', () => {
   assert.deepEqual([app, db, eigen], [1, 2, 3]);
   assert.throws(() => { const { vreemd } = k; void vreemd; }, /domeingrens/);
 });
+
+test('handelsinterfaces behouden de bronfuncties zonder beheer of opslag aan leden te geven', () => {
+  const db = { data: {}, capsVan: s => s.caps || [] };
+  const hulp = { db, save() {}, crypto: require('crypto') };
+  const bron = require('../server/kern/retail').maakRetail(hulp);
+  const retail = { ...bron, ...require('../server/kern/retail'), db, save: hulp.save,
+    retailIsRetail: bron.isRetail, retailCatalogus: bron.catalogus,
+    retailVerkoop: bron.verkoop, retailVerkoopTerug: bron.verkoopTerug,
+    retailAnnuleer: bron.annuleerVerkoop, retailBon: bron.bonBeeld };
+  const autoverkoop = require('../server/kern/autoverkoop').maakAutoverkoop(hulp);
+  const beveiliging = require('../server/kern/beveiliging').maakBeveiliging(hulp);
+  const deuren = require('../server/opzet/handelstoegang')({ retail, autoverkoop, beveiliging });
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const lid = maakDoorkijk(deuren, 'member', grenzen.member);
+  const zaak = maakDoorkijk(deuren, 'supplier', grenzen.supplier);
+  assert.equal(lid.retailLid.retailIsRetail({ caps: ['retail'] }), true);
+  assert.equal(lid.retailLid.retailIsRetail({ caps: [] }), false);
+  assert.equal(zaak.retailZaak.zetArtikel === bron.zetArtikel, true);
+  assert.equal(lid.retailLid.zetArtikel, undefined, 'leden krijgen geen assortimentsbeheer');
+  assert.equal(lid.autoverkoopLid.avBeslis, undefined, 'het lid kan geen dealerbesluit nemen');
+  assert.equal(zaak.autoverkoopZaak.avTeken, undefined, 'de dealer kan niet tekenen als lid');
+  for (const deur of Object.values(deuren)) {
+    assert.equal(deur.db, undefined, 'de opslagcontext blijft bij de producent');
+    assert.equal(deur.save, undefined, 'de opslagbevoegdheid blijft bij de producent');
+    assert.equal(Object.isFrozen(deur), true);
+  }
+  assert.equal(Reflect.set(lid.retailLid, 'zetArtikel', bron.zetArtikel), false);
+  assert.throws(() => lid.retailZaak, /domeingrens/);
+  assert.throws(() => zaak.retailLid, /domeingrens/);
+  assert.throws(() => zaak.beveiligingPlaatsen, /domeingrens/);
+  assert.throws(() => lid.retailLevering, /domeingrens/);
+  const onvolledig = { ...retail }; delete onvolledig.retailCatalogus;
+  assert.throws(() => require('../server/opzet/handelstoegang')({ retail: onvolledig, autoverkoop, beveiliging }),
+    /Handelsinterface mist retailCatalogus/, 'onvolledige bedrading faalt bij opbouw');
+});

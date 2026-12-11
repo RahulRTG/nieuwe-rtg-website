@@ -62,12 +62,12 @@ module.exports = (kern, hulp) => {
      beveiligingsbedrijf bewaakt is bedrijfsgevoelig, en die lijst hoort niet op
      het toestel van een willekeurig lid te belanden. */
   kern.plaats.plaatsBron('bevpost', 'dienst', (codenaam, key) => {
-    if (typeof kern.bevPosten !== 'function' || typeof kern.bevIsBeveiliging !== 'function') return [];
+    if (typeof kern.beveiligingPlaatsen.bevPosten !== 'function' || typeof kern.beveiligingPlaatsen.bevIsBeveiliging !== 'function') return [];
     const uit = [];
     for (const z of zakenVan(key)) {
       const s = findSupplier(z.code);
-      if (!s || !kern.bevIsBeveiliging(s)) continue;
-      for (const post of (kern.bevPosten(s) || [])) {
+      if (!s || !kern.beveiligingPlaatsen.bevIsBeveiliging(s)) continue;
+      for (const post of (kern.beveiligingPlaatsen.bevPosten(s) || [])) {
         if (!post || !Number.isFinite(post.lat) || !Number.isFinite(post.lng)) continue;
         uit.push({ id: 'bevpost:' + s.code + ':' + post.id, naam: post.naam || 'Post',
           soort: 'punt', punten: [{ lat: post.lat, lng: post.lng }] });
@@ -92,5 +92,5 @@ module.exports = (kern, hulp) => {
     if (!rij || rij.member_id == null || typeof kern.codenaamVan !== 'function') return null;
     try { return kern.codenaamVan('user-' + rij.member_id) || null; } catch (e) { return null; }
   }
-  if (typeof kern.bevKoppelPlaats === 'function') kern.bevKoppelPlaats(kern.plaats, codenaamVanGuard);
+  if (typeof kern.beveiligingPlaatsen.bevKoppelPlaats === 'function') kern.beveiligingPlaatsen.bevKoppelPlaats(kern.plaats, codenaamVanGuard);
 };

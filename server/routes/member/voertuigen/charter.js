@@ -3,14 +3,12 @@
    routes/member/voertuigen.js. */
 const { coord } = require('../../../kern/util');
 module.exports = (vctx) => {
-  const { app, auth, crypto, db, eisAccount,
-    express, findSupplier, geborenVan, leeftijdVan, liveCodename,
-    notifySupplier, save, schoon, sseToOffice, sseToSupplier,
-    salonZichtbaar, ontmoetZet, ontmoetPos, ontmoetKies, ontmoetTeken,
-    ontmoetHier, ontmoetStop, ontmoetSignaalKantoor, ontmoetMijnState,
-    avShowroom, avAanbevolen, avProefrit, avKoop, avInruil,
-    avTeken, avMijnDeals, zorgVoor, zorgMee, zorgContact, media,
-    boekingMetRef, boekingenVanZaak, boekingenVoegToe, openLijn, gegevensStop } = vctx;
+  const {
+    app, auth, crypto, db, eisAccount, express, findSupplier, geborenVan, leeftijdVan, liveCodename,
+    notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, ontmoetZet, ontmoetPos,
+    ontmoetKies, ontmoetTeken, ontmoetHier, ontmoetStop, ontmoetSignaalKantoor, ontmoetMijnState, zorgVoor,
+    zorgMee, zorgContact, media, boekingMetRef, boekingenVanZaak, boekingenVoegToe, openLijn, gegevensStop
+  } = vctx;
 /* ================== charter: boten en jachten huren ==================
    Zelfde eerlijke opzet als autoverhuur (vaste prijs vooraf, staat met foto's
    voor en na, borg, SOS op zee, vrijwillig live positie), met vaartuig-specifieke

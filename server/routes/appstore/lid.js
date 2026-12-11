@@ -23,7 +23,8 @@ module.exports = (kern) => {
 
   /* mutatie: idempotent -- lezen */
   app.post('/api/appstore/mijn', auth, (req, res) => res.json({
-    apps: appstoreWinkel.mijn(req.session.key), berichten: appstoreBrug.bakjes(req.session.key) }));
+    apps: appstoreWinkel.mijn(req.session.key), nazorg: appstoreWinkel.nazorg(req.session.key),
+    berichten: appstoreBrug.bakjes(req.session.key) }));
 
   /* Installeren EN verlenen in een handeling, maar niet als een knop: het lid
      stuurt mee welke van de gevraagde machtigingen hij geeft. Stuurt hij er geen

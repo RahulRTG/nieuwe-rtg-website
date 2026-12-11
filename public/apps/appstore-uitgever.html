@@ -334,7 +334,7 @@ function tekenOmzet(){
 const eur = c => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(Number(c || 0) / 100);
 
 function tekenApps(){
-  if (!STAND.apps.length) return '';
+  if (!Array.isArray(STAND.apps) || !STAND.apps.length) return '';
   return '<div class="kaart"><h2>Je apps</h2>'+ STAND.apps.map(a =>
     '<div class="scheiding-s">'+
       '<div class="rij mt-0"><h3 class="groei">'+esc(a.naam)+'</h3>'+
@@ -344,9 +344,13 @@ function tekenApps(){
                 : '<span class="st nee">niet live</span>')+'</div>'+
       '<div class="uDos mt-s" data-s="'+esc(a.sleutel)+'" hidden></div>'+
       (a.ingetrokken ? '<p class="sub">Ingetrokken door '+esc(a.ingetrokken.door)+(a.ingetrokken.reden ? ': '+esc(a.ingetrokken.reden) : '')+'</p>' : '')+
-      '<table><tr><th>versie</th><th>prijs</th><th>stand</th><th>hash</th><th>ingezonden</th><th>besluit</th></tr>'+
+      (a.vervolg ? '<p class="sub app-vervolg"><b>Volgende stap · '+esc(a.vervolg.eigenaar)+'</b><br>'+esc(a.vervolg.tekst)+'</p>' : '')+
+      '<table><tr><th>versie</th><th>prijs</th><th>stand</th><th>hash</th><th>ingezonden</th><th>toegankelijkheid</th><th>besluit</th></tr>'+
       a.versies.map(v => '<tr><td>'+esc(v.versie)+'</td><td>'+(v.prijsCenten ? eur(v.prijsCenten) : 'gratis')+'</td><td>'+esc(v.status)+'</td><td><code>'+esc(v.hash.slice(0,12))+'</code></td>'+
         '<td>'+esc(String(v.at).slice(0,16).replace('T',' '))+'</td>'+
+        '<td>'+esc(v.toegankelijk ? v.toegankelijk.stand : 'nog niet gemeten')+
+          (v.toegankelijk && Array.isArray(v.toegankelijk.bevindingen) ? v.toegankelijk.bevindingen.map(f =>
+            '<p>'+esc(typeof f === 'string' ? f : [f.bestand, f.wat, f.hoe].filter(Boolean).join(' · '))+'</p>').join('') : '')+'</td>'+
         '<td>'+(v.besluit ? esc(v.besluit.door)+(v.besluit.reden ? ' - '+esc(v.besluit.reden) : '') : '-')+'</td></tr>').join('')+
       '</table></div>').join('')+'</div>';
 }
@@ -439,8 +443,8 @@ async function laad(){
   if (toegelaten) { try { STAND.journaal = (await api(P('/journaal'))).lijst; } catch (e) {} }
   if (toegelaten) { try { STAND.cijfers = (await api(P('/cijfers'))).apps; } catch (e) {} }
   $('#main').innerHTML =
-    '<div class="kaart"><h2>'+esc(d.organisatie || d.org)+'</h2>'+
-      '<p class="sub">Organisatie <code>'+esc(d.org)+'</code> · '+(d.uitgever ? 'uitgeversplek: '+esc(d.uitgever.status) : 'nog geen uitgeversplek')+'</p></div>'+
+    '<div class="kaart"><h2>'+esc(d.organisatie || d.org || 'Jouw uitgeversplek')+'</h2>'+
+      '<p class="sub">'+(d.org ? 'Organisatie <code>'+esc(d.org)+'</code> · ' : '')+(d.uitgever ? 'uitgeversplek: '+esc(d.uitgever.status) : 'nog geen uitgeversplek')+'</p></div>'+
     (toegelaten ? '' : tekenAanvraag()) + (toegelaten ? tekenInzenden() : '') + tekenApps() + tekenOmzet()
     + tekenCijfers(STAND.cijfers) + tekenJournaal(STAND.journaal) + tekenNaslag(STAND.naslag);
 

@@ -996,12 +996,26 @@ function paspoortHtml(p){
     '<div class="as-voetnoot">'+esc(p.let)+'</div>';
 }
 
+function storeNazorg(a){
+  return '<div class="boutiek as-stil" data-sleutel="'+esc(a.sleutel)+'">'+
+    '<span class="stad">'+esc(a.beschikbaar ? 'Eerdere afhandeling' : 'Niet beschikbaar')+'</span>'+
+    '<b class="as-naam">'+esc(a.naam)+'</b><span class="as-uitleg-blok">'+esc(a.reden)+'</span>'+
+    '<p class="as-klein">Bewaard: '+a.waarden+' waarden en '+a.berichten+' berichten. Verwijderen van de app laat deze inhoud staan; wissen verwijdert de inhoud en een eventuele ranglijstplaats.</p>'+
+    (a.teruggaven || []).map(r => '<p class="as-klein"><b>Teruggave '+euroC(r.centen)+' · '+esc(r.status)+'</b><br>'+
+      esc(r.status === 'open' ? 'Een mens van RTG moet hierover besluiten. Er is nog geen terugbetaling bevestigd.' :
+        (r.besluit && r.besluit.reden) || 'Het besluit is vastgelegd.')+'</p>').join('')+
+    '<div class="rij as-knoprij">'+
+      (a.geinstalleerd ? '<button class="knop stil asWeg" type="button">App verwijderen</button>' : '')+
+      '<button class="knop stil asWis" type="button">Bewaarde inhoud wissen</button>'+
+    '</div></div>';
+}
+
 async function tekenStore(){
   const grid = $('#asGrid'), blader = $('#asBlader');
   $('#asMijn').classList.toggle('aan', AS.mijn);
   try {
-    let items = [], d = null;
-    if (AS.mijn) { items = (await api('/api/appstore/mijn')).apps; blader.innerHTML = ''; }
+    let items = [], nazorg = [], d = null;
+    if (AS.mijn) { const mijn = await api('/api/appstore/mijn'); items = mijn.apps; nazorg = mijn.nazorg || []; blader.innerHTML = ''; }
     else { d = await api('/api/appstore/catalogus', { zoek: AS.zoek, pagina: AS.pagina }); items = d.items; }
     /* De paspoorten van deze lijst blijven bij de lijst horen. Ze worden hier
        vastgehouden en niet opnieuw opgehaald; zie de knop hieronder. */
@@ -1020,9 +1034,12 @@ async function tekenStore(){
               '<p class="as-uuitleg">'+esc(u.uitleg)+'</p>'+
               '<div class="boutieks">'+u.apps.map(k => opSleutel[k] ? storeKaart(opSleutel[k]) : '').join('')+'</div></div>').join('')
           : '<div class="boutieks">'+items.map(storeKaart).join('')+'</div>')
-      : '<div class="leeg">'+(AS.mijn
+      : nazorg.length ? '' : '<div class="leeg">'+(AS.mijn
           ? 'Je hebt nog geen apps van derden. Blader hierboven en kies zelf wat je een app geeft.'
           : 'Er staat nog geen app van een derde in de store. Elke app hier is door een mens van RTG bekeken voordat hij verschijnt; zolang er geen doorheen is, blijft dit leeg.')+'</div>';
+    if (nazorg.length) grid.innerHTML += '<div class="as-universum"><h3 class="as-udeel">Bewaren en afhandelen</h3>'+
+      '<p class="as-uuitleg">Ook als een app niet meer draait, blijven je inhoud en de afhandeling van een aankoop hier vindbaar.</p>'+
+      '<div class="boutieks">'+nazorg.map(storeNazorg).join('')+'</div></div>';
     if (d && d.paginas > 1) {
       blader.innerHTML = '<button class="knop stil" id="asVorig" data-stand="app-store"'+(d.pagina<=1?' disabled':'')+'>← Vorige</button>'+
         '<span class="bladtel">pagina '+d.pagina+' van '+d.paginas+' · '+d.totaal+' apps</span>'+
@@ -1080,6 +1097,12 @@ async function tekenStore(){
       try {
         const r = await api('/api/appstore/vernietig', { sleutel: b.closest('.boutiek').dataset.sleutel });
         meld(r.let || 'De cel is weg.'); tekenStore();
+      } catch(e){ meld(e.message); }
+    }));
+    grid.querySelectorAll('.asWis').forEach(b => b.addEventListener('click', async () => {
+      try {
+        const r = await api('/api/appstore/wis-opslag', { sleutel: b.closest('.boutiek').dataset.sleutel });
+        meld(r.let || 'De bewaarde inhoud is gewist.'); tekenStore();
       } catch(e){ meld(e.message); }
     }));
     grid.querySelectorAll('.asWeg').forEach(b => b.addEventListener('click', async () => {

@@ -385,6 +385,27 @@ test('de winkel en het uitgeversbureau openen zonder fouten', { skip: vereist('b
     assert.match(kanaal, /profiel\.basis/, 'en daarna pas wat er wel te vragen valt');
     assert.ok(!/Winkel Uitgeverij/.test(kanaal), 'en het gaat over het platform, niet over een leverancier');
     assert.deepEqual(f3, [], 'de dossierpagina boot in beide standen zonder onopgevangen fouten');
+
+    // De lus na publicatie: de maker trekt in, het lid vindt zijn inhoud nog
+    // terug en kan die in de echte winkel wissen. De app zelf blijft dicht.
+    assert.match(await p2.textContent('.app-vervolg'), /gebruikstellingen/);
+    assert.equal((await api(base, '/api/appstore/brug', { sleutel: 'winkel-proef',
+      methode: 'opslag.zet', args: { sleutel: 'eigen', waarde: 'bewaren' } }, lid)).status, 200);
+    await p2.click('.aTrek');
+    await p2.waitForFunction(() => /opnieuw ter beoordeling/.test(document.querySelector('.app-vervolg')?.textContent || ''));
+    await klikRaakbaar(page, '#asMijn');
+    await page.waitForSelector('#asGrid .asWis');
+    assert.match(await page.textContent('#asGrid'), /Bewaren en afhandelen/);
+    assert.match(await page.textContent('#asGrid'), /1 waarden/);
+    assert.equal(await page.locator('#asGrid a:has-text("Openen")').count(), 0);
+    await klikRaakbaar(page, '#asGrid .asWeg');
+    await page.waitForFunction(() => !document.querySelector('#asGrid .asWeg'));
+    assert.equal(await page.locator('#asGrid .asWis').count(), 1, 'inhoud blijft vindbaar na verwijderen');
+    await klikRaakbaar(page, '#asGrid .asWis');
+    await page.waitForFunction(() => !document.querySelector('#asGrid .asWis'));
+    assert.deepEqual((await api(base, '/api/appstore/mijn', {}, lid)).body.nazorg, []);
+    assert.deepEqual(fouten, [], 'de nazorg werkt zonder browserfouten');
+    assert.deepEqual(f2, [], 'de vervolgstap werkt zonder browserfouten');
   } finally {
     if (browser) await browser.close().catch(() => {});
     stop(srv && srv.child);

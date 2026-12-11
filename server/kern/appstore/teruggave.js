@@ -32,7 +32,8 @@ module.exports = function maakTeruggave({ S, save, nu, boek, eigen, pay, aankope
     for (const key of Object.keys(bak)) {
       const b = eigen(bak, key) ? eigen(bak, key)[String(sleutel)] : null;
       if (!b || b.brutoCenten <= 0) continue;
-      if (rechten().some(x => x.key === key && x.sleutel === sleutel && x.status === 'open')) continue;
+      if (rechten().some(x => x.key === key && x.sleutel === sleutel &&
+        (x.status === 'open' || (x.status === 'terugbetaald' && (!x.gekochtOp || x.gekochtOp === b.at))))) continue;
       /* crypto en geen Math.random(): dit id is de sleutel van een TERUGGAVERECHT --
          wie hem kan raden, kan een teruggave aanwijzen die niet van hem is.
          Math.random() is voorspelbaar en hoort nergens waar geld aan hangt. */
@@ -54,6 +55,14 @@ module.exports = function maakTeruggave({ S, save, nu, boek, eigen, pay, aankope
   }
 
   const openRechten = () => rechten().filter(x => x.status === 'open').slice(0, 200);
+
+  // Het lid leest uitsluitend de eigen afhandeling, zonder betaaladressen,
+  // interne actorsleutels of gegevens van andere kopers. Lezen schrijft niets.
+  const mijnRechten = (key) => (Array.isArray(S().teruggaven) ? S().teruggaven : [])
+    .filter(r => key && r.key === key)
+    .map(r => ({ id: r.id, sleutel: r.sleutel, naam: r.naam, status: r.status,
+      centen: r.centen, at: r.at, reden: r.reden,
+      besluit: r.besluit ? { at: r.besluit.at, reden: r.besluit.reden } : null }));
 
   /* Afhandelen. Twee wegen, en allebei met een naam eronder: terugbetalen (het
      geld gaat van de zaak terug naar het lid) of afwijzen met een reden. */
@@ -93,5 +102,5 @@ module.exports = function maakTeruggave({ S, save, nu, boek, eigen, pay, aankope
     return { status: 200, ok: true, recht: r };
   }
 
-  return { rechtenBijIntrekken, openRechten, rechtDoe };
+  return { rechtenBijIntrekken, openRechten, mijnRechten, rechtDoe };
 };

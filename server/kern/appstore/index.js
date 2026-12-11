@@ -75,7 +75,9 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   /* Wie hier mag publiceren en wie dat besloot, staat in ./uitgevers.js. Dat is
      een naad en geen opdeling om de omvang: het gaat over een PARTIJ, terwijl de
      rest van dit bestand over BYTES gaat. */
-  const U = require('./uitgevers')({ S, save, nu, boek, eigen, norm });
+  const U = require('./uitgevers')({ S, save, nu, boek, eigen, norm,
+    // Pas aangeroepen na de opbouw: ook schorsen gebruikt de volledige intrekking.
+    intrekkenApp: (args) => intrekken(args) });
   const { uitgever, magInzenden, uitgeverAanvragen, uitgeverAanvragenPersoon, uitgeverBesluit, publiekU, uitgevers,
     magPrijsVragen, uitgeverVanPersoon } = U;
 
@@ -92,8 +94,9 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   /* En het aftekenen apart daarvan (./besluit.js): dat is de ENIGE plek waar een
      versie live gaat, en die scheiding is de reden dat grens 2 na te lezen is
      zonder de hele motor door te moeten. */
-  const { wachtrij, besluit, intrekkenKaal, mijnUitgeverij } =
-    require('./besluit')({ S, save, nu, boek, eigen, norm, uitgever, publiekU, opslag, app, versie, publiekV, toegankelijk });
+  const { wachtrij, besluit, intrekkenKaal } =
+    require('./besluit')({ S, save, nu, boek, norm, uitgever, opslag, app, versie, publiekV, toegankelijk });
+  const { mijnUitgeverij } = require('./vervolg').maakUitgeverij({ S, norm, uitgever, publiekU, publiekV, versie });
 
   /* De naad met het geld (./naad.js): daar wordt de betaalde kant opgebouwd en
      wordt intrekken uitgebreid met de teruggaverechten. Apart bestand omdat het

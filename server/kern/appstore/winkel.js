@@ -161,8 +161,9 @@ function maakWinkel(kern) {
      opnieuw wordt gemaakt: twee etalages lezen dezelfde toestand en dat is de
      tweede plek met dezelfde waarheid die LAT-regel 4 verbiedt. */
   const { open, magCel } = require('./uitgifte').maakUitgifte(kern, E);
+  const nazorg = require('./nazorg').maakNazorg(kern);
 
-  return { catalogus, installeer, verleen, verwijder, wisOpslag, vernietig, mijn, open, magCel, verleendeVan, celPad, MAX_PER_LID, verlopen };
+  return { catalogus, installeer, verleen, verwijder, wisOpslag, vernietig, mijn, nazorg, open, magCel, verleendeVan, celPad, MAX_PER_LID, verlopen };
 }
 
 module.exports = { maakWinkel, MAX_PER_LID };

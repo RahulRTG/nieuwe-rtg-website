@@ -4,6 +4,23 @@ Dit bestand hoort bij `PLATFORM.md` zoals `GELD.md` en `TENANT.md` dat doen: daa
 staat waar het huis heen gaat, hier staat hoe er iets van BUITEN binnenkomt.
 `LAT.md` zegt hoe er geschreven wordt, `CLAUDE.md` wat het merk is.
 
+## Uitbreiding en herstel van de lus — 11 december 2026
+
+De eigenaar wil één kanaal voor deelnemers aan de RTG-opleiding, zelfstandige
+ontwikkelaars en externe organisaties. Eigen werk blijft van de maker; apps
+draaien op RTG en krijgen een keuze tussen openbare en private distributie.
+De complete samenhang, actuele grenzen en bouwvolgorde staan in
+[`docs/appstore-ecosysteem-en-lus.md`](docs/appstore-ecosysteem-en-lus.md).
+Private distributie en de runtime voor grote externe diensten zijn richting,
+geen bestaande mogelijkheden van de huidige publieke browsercel.
+
+De herstellus is uitgebreid: een ingetrokken bundel kan opnieuw ter beoordeling
+worden ingediend, met nieuwe controles en handtekening. Een schorsing gebruikt
+dezelfde intrekking inclusief tijdlijn en teruggaverechten. Naast actieve apps
+toont Mijn apps nu bewaarde inhoud en de eigen teruggavestatus, met een werkende
+uitgang. Het uitgeversbureau toont de volgende stap vanuit de bestaande
+toestand. Deze verbeteringen wijzigen geen eigendom, afdracht of toestemming.
+
 ---
 
 ## Het principe

@@ -77,7 +77,8 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
     if (!b.ok) return { status: 400, error: 'De bundel klopt nog niet.', fouten: b.fouten };
 
     const hash = versiehash(b.bestanden);
-    const eerder = Object.values(S().versies).find(v => v.sleutel === m.manifest.sleutel && v.hash === hash && v.status !== 'geweigerd');
+    const eerder = Object.values(S().versies).find(v => v.sleutel === m.manifest.sleutel && v.hash === hash &&
+      !['geweigerd', 'ingetrokken'].includes(v.status));
     if (eerder) return { status: 409, error: 'Deze bundel is byte voor byte gelijk aan versie ' + eerder.manifest.versie + ' (' + eerder.status + '). Wijzig iets, of gebruik die versie.', versie: publiekV(eerder) };
 
     const k = keur({ bestanden: b.bestanden, manifest: m.manifest, antivirus });

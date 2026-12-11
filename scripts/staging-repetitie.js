@@ -278,8 +278,6 @@ async function belastingProef(tokens, aantal = 300, parallel = 24) {
     p50Ms: pctl(tijden, .50), p95Ms: pctl(tijden, .95),
     p99Ms: pctl(tijden, .99), maxMs: pctl(tijden, 1)
   };
-  eis(fouten === 0, 'De belastingproef had ' + fouten + ' fouten.');
-  eis(uit.p95Ms < 2500, 'De p95 van ' + uit.p95Ms + ' ms overschrijdt de staginggrens van 2500 ms.');
   return uit;
 }
 
@@ -425,6 +423,10 @@ async function hoofd() {
 
     meld('300 verzoeken over 24 gelijktijdige spelers uitvoeren');
     resultaat.controles.belasting = await belastingProef(tokens);
+    // Bewaar ook een rode meting volledig voordat dezelfde grenzen afwijzen.
+    const belasting = resultaat.controles.belasting;
+    eis(belasting.fouten === 0, 'De belastingproef had ' + belasting.fouten + ' fouten.');
+    eis(belasting.p95Ms < 2500, 'De p95 van ' + belasting.p95Ms + ' ms overschrijdt de staginggrens van 2500 ms.');
 
     meld('actieve app-instantie gecontroleerd uitschakelen en failover meten');
     resultaat.controles.failover = await failoverProef();

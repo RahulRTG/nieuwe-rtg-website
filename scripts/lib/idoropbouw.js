@@ -353,7 +353,9 @@ function stappen() {
     { pad: '/api/carriere/ledger/delen', lijf: {}, bewaar: (d, c) => { c.deelId = zoek(d, { patroon: /^cd[0-9a-f]{4,}$/ }); } },
     /* Veilig: C in de kring, een moment met C */
     { pad: '/api/veiligheid/kring/toevoegen', lijf: (c) => ({ handle: c.tegen.codenaam }) },
-    { pad: '/api/veiligheid/kring/mail', lijf: { adres: 'kring-proef@voorbeeld.test' } },
+    // De oogstgang heeft het vaste proefadres al toegevoegd. Deze opbouw
+    // maakt een eigen object; een dubbele aanvraag bewijst geen opbouw.
+    { pad: '/api/veiligheid/kring/mail', lijf: (c) => ({ adres: 'kring-' + c.merk + '@voorbeeld.test' }) },
     { pad: '/api/veiligheid/codewoord/zet', lijf: { zin: 'rode fiets bij de molen' } },
     { pad: '/api/veiligheid/moment/maak', lijf: (c) => ({ ontvangers: [{ soort: 'contact', id: c.tegen.codenaam, niveau: 'voortgang' }], titel: 'Wandeling', minuten: 120 }) },
     /* RTG iD: een machtiging aan C */
@@ -410,7 +412,7 @@ function stappen() {
       const a = (d.artikelen || d.items || [])[0]; c.artikel = a && a.id;
     } },
     { pad: '/api/commerce/mand/zet', lijf: { koopbaarId: 'dienst:TALLER:g1', aantal: 1 } },
-    { pad: '/api/reserveer', lijf: () => ({ supplierCode: 'KIKUNOI', datum: morgen(), tijd: '20:00', personen: 2 }) },
+    { pad: '/api/reserveer', lijf: () => ({ supplierCode: 'KIKUNOI', datum: morgen(), tijd: '18:00', personen: 2 }) },
     { pad: '/api/mall/aanvraag', lijf: (c) => ({ wat: 'Privechef gezocht ' + c.merk, verdieping: 'eten', plek: 'Ibiza' }) },
     /* Privé per sleutel: agenda, onderhoud, metingen, medicatie, noodkaart.
        De namen dragen A's merkwoord, zodat A's antwoord iets van A toont. */

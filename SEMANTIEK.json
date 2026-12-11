@@ -3414,7 +3414,7 @@
         },
         {
           "bestanden": [
-            "server/kern/stadsweefsel/terugval.js"
+            "server/kern/stadsweefsel/terugvalbeleid.js"
           ],
           "leden": 6,
           "voorbeeld": [
@@ -3803,5 +3803,5 @@
       ]
     }
   ],
-  "bestanden": 4975
+  "bestanden": 4983
 }

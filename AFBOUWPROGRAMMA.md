@@ -1,6 +1,28 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
 
+
+## Projecties, machtigingen, documentinhoud en code-uitgifte — 11 december 2026
+
+Bron `a4cccff5d` meet **250** omvangwaarschuwingen en één harde overschrijding.
+De route-interface blijft 1319 namen, 204 gedeeld. Fiscale projectie,
+manifestmachtigingen, concernhistorie, Office-inhoud, SMTP-protocol,
+terugvalbeleid, waardeposities en code-uitgifte hebben eigen verantwoordelijkheden.
+De machtigingslezer geeft voor 271 vergelijkingsgevallen dezelfde uitkomst.
+De invoer-/historie-/fiscaliteitsreeks slaagt met 80 tests; de waarde- en
+credentialreeks met 85. De document-/mail-/stadreeks slaagt voor 96 van 97;
+de enige fout was het oude bronpad in de SNI-controle. Die controle volgt nu
+de daadwerkelijke TLS-eigenaar en slaagt voor alle vijf SNI-proeven.
+
+Alle 21 registergeneratoren en 152 registercontroles slagen. De gerichte
+mutatiemeting bewijst dat de nieuwe Magnaat-hersteltest een ontbrekende
+opslagbevestiging vangt; het bronbestand is na de tegenproef hersteld.
+De volledige officiële PostgreSQL/Redis-ronde op de eerdere gepubliceerde
+bron `4c10dd43e` slaagt op Node 26: 229/229 tests in alle 70 bestanden, zonder
+skips. Dat bewijs gaat vooraf aan deze laatste acht afsplitsingen.
+De vier verlopen omvang-/koppelingsafspraken blijven open; de oorspronkelijke
+272 vervaldata en productievoorwaarden zijn ongewijzigd.
+
 ## Beperkte zorg- en reislezers, geldinstellingen en duurzaam herstel — 11 december 2026
 
 Bron `9a6545667` meet **258** omvangwaarschuwingen en één harde overschrijding.

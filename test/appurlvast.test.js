@@ -11,9 +11,18 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { vasteBasis } = require('../server/lib/linkbasis');
+const { vasteBasis, maakAppUrl } = require('../server/lib/linkbasis');
 const { startServer, stop } = require('./helper');
 const fs = require('fs'), os = require('os'), path = require('path');
+
+test('de centrale linkfactory houdt een vijandige verzoekbasis buiten productiemail', () => {
+  const req = { headers: { origin: 'https://kwaad.example' }, protocol: 'https', get: () => 'kwaad.example' };
+  assert.equal(maakAppUrl({ NODE_ENV: 'production', APP_URL: 'https://rtg.nl/' })(req), 'https://rtg.nl');
+  assert.equal(maakAppUrl({ NODE_ENV: 'production', RTG_DOMAINS: 'member,app.rtg.nl' })(req), 'https://app.rtg.nl');
+  assert.equal(maakAppUrl({ NODE_ENV: 'production' })(req), 'https://localhost');
+  assert.equal(maakAppUrl({})(req), '', 'ook een verkeerd als ontwikkeling ingestelde publieke host weigert de vreemde origin');
+  assert.equal(maakAppUrl({})({ headers: { origin: 'http://127.0.0.1:3210' } }), 'http://127.0.0.1:3210');
+});
 
 test('alleen APP_URL of een openbare hostnaam wordt de vaste basis', () => {
   assert.equal(vasteBasis({ APP_URL: 'https://rtg.nl/', RTG_DOMAINS: 'member' }), 'https://rtg.nl', 'APP_URL wint altijd');

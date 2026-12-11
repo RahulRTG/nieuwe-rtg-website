@@ -3047,6 +3047,7 @@
       "server/opzet/lid-auth.js",
       "server/opzet/living-world-context.js",
       "server/opzet/mobiliteitsdiensten.js",
+      "server/opzet/procesbewaking.js",
       "server/opzet/pushregistratie.js",
       "server/opzet/standbypoort.js",
       "server/opzet/start.js",

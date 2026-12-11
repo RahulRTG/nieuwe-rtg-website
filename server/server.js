@@ -88,92 +88,11 @@ const { maakTalen } = require('./talen');
 const { PASPOORT_NIVEAUS, maakPaspoort } = require('./kern/paspoort');
 const { maakOntmoeting } = require('./kern/ontmoeting');
 
-/* Fout-aggregatie zit ALTIJD aan in server/log.js (in-memory, zichtbaar op het
-   techniekbord: ERR-01 + de storingslijst) -- dat dekt het groeperen en tonen.
-   Daarbovenop kan optioneel EXTERNE bezorging via de eigen fout-melder
-   (server/foutmelder.js): een dunne webhook-POST, aan te zetten met
-   ERR_WEBHOOK_URL. Zonder blijft de eigen aggregatie gewoon draaien. */
-/* ALTIJD MAKEN, OOK ZONDER WEBHOOK. Hier stond dit hele blok achter
-   `if (process.env.ERR_WEBHOOK_URL)`, en dan bestond er zonder die variabele
-   geen melder-object -- dus kon het techniekbord ook niet TONEN dat er geen
-   externe alarmering is. Een ontbrekend alarm hoort zichtbaar te zijn, niet
-   afwezig. Zonder url is de melder inert (actief:false) en zegt de zelfproef
-   precies wat eraan ontbreekt. */
-const foutmelder = (() => {
-  try { return require('./foutmelder').maakFoutmelder({ url: process.env.ERR_WEBHOOK_URL || '' }); }
-  catch (e) {
-    log.warn('de fout-melder kon niet starten (' + (e && e.message) + ').');
-    return { melden() {}, async zelfproef() { return { ok: false, reden: 'de fout-melder kon niet starten' }; },
-      stand: () => ({ actief: false, geprobeerd: 0, bezorgd: 0, mislukt: 0, laatsteFout: 'niet gestart' }), actief: false };
-  }
-})();
-if (foutmelder.actief) {
-  log.onError((err, ctx) => foutmelder.melden(err, ctx));
-  log.info('Fout-tracker: eigen webhook-melder actief.');
-}
+// De procesbewaker bezit alarmering en de gedeelde crashspoeling.
+const foutmelder = require('./opzet/procesbewaking')({ log, save, flushBijAfsluiten, accounts, inBundel });
 
-// Vangnet: een niet-afgevangen belofte-afwijzing (bijv. een externe AI- of
-// vertaalaanroep die faalt) beeindigt in Node 22 standaard het proces. Voor een
-// webserver is dat een crash-DoS: een enkel verzoek zou de actieve server
-// kunnen platleggen. We loggen zo'n afwijzing en laten de server doordraaien;
-// het verzoek dat hem veroorzaakte krijgt geen antwoord, maar de rest wel.
-process.on('unhandledRejection', reason => {
-  log.uitzondering(reason instanceof Error ? reason : new Error(String(reason)), { bron: 'unhandledRejection' });
-});
-// Een niet-afgevangen synchrone uitzondering laat de staat mogelijk half klaar
-// achter; we loggen hem mét stack en stoppen netjes, zodat de proces-manager
-// (Docker/systemd) ons herstart in plaats van door te draaien op kapotte staat.
-/* Vooraf geladen: een require IN de handler kan zelf falen (EMFILE) als de
-   crash juist door uitgeputte bestandsdescriptors komt. */
-const stopspoeling = require('./opzet/stopspoeling');
-process.on('uncaughtException', err => {
-  log.uitzondering(err, { bron: 'uncaughtException', fataal: true });
-  // dezelfde spoeling als SIGTERM, begrensd, altijd exitcode 1 (opzet/stopspoeling.js)
-  stopspoeling.bijCrash({ save, flushBijAfsluiten, accounts, inBundel });
-});
-
-/* HET ADRES VAN DE LINK IN EEN E-MAIL KOMT NIET UIT HET VERZOEK.
-
-   appUrl() bouwt de links die in onze uitgaande e-mail terechtkomen: de
-   bevestigingslink en -- ernstiger -- de wachtwoord-herstellink met een geldig
-   token erin. Hij nam daarvoor de Origin- of Host-header over, en die zet de
-   aanvrager zelf.
-
-   Dat is een werkende overname. Iemand POST /api/auth/forgot met het adres van
-   een ander en `Origin: https://kwaadaardig.example`. Het slachtoffer krijgt een
-   ECHTE mail van RTG, van ons adres, met onze tekst -- en een link naar de
-   server van de aanvaller, met daarin het echte hersteltoken. Er is geen
-   phishing-pagina nodig die op ons lijkt; de mail is van ons.
-
-   In productie mag dat dus niet meer. De volgorde is nu:
-   1. APP_URL, als die gezet is. Dat is het antwoord van de beheerder en die
-      wint altijd.
-   2. Anders: een ECHTE openbare hostnaam uit RTG_DOMAINS -- ook uit de
-      omgeving, dus ook niet te sturen. Niet "het eerste element": die variabele
-      draagt meestal codedomeinen (member, social), en 'https://member' is geen
-      adres (lib/linkbasis.js vasteBasis).
-   3. Anders, in productie: WEIGEREN we te gokken. Liever een link naar
-      https://localhost die zichtbaar niet werkt dan een link naar een domein
-      dat de aanvrager koos. Dat valt op en wordt gerepareerd; het andere niet.
-   4. Buiten productie: gewoon de header, want daar draait het op wisselende
-      poorten en is dit precies wat je wilt.
-
-   De config-controle weigert inmiddels iedere productiestart zonder een vast
-   geldig APP_URL; deze terugval blijft alleen extra verdediging voor het geval
-   deze helper ooit vóór de configuratiekeuring wordt aangeroepen. */
-const linkbasis = require('./lib/linkbasis');
-const APP_URL_VAST = linkbasis.vasteBasis(process.env);
-/* 4 (vervolg). "Gewoon de header" was buiten productie OOK een server zonder
-   NODE_ENV op een publiek adres, en daar schreef een POST /api/auth/forgot met
-   `Origin: https://kwaad.example` precies die link in de mail. De kop levert de
-   basis nu alleen als de link naar deze machine of het eigen netwerk wijst, of
-   in de toetsstand (die alleen op de loopback luistert). Anders: '' -- en dan
-   weigert de route die een link wil versturen, met de reden (lib/linkbasis.js). */
-function appUrl(req) {
-  if (APP_URL_VAST) return APP_URL_VAST;
-  if (PRODUCTION) return 'https://localhost';
-  return linkbasis.basisUitVerzoek(req, process.env);
-}
+// Herstel- en bevestigingslinks gebruiken de centrale vertrouwde linkbasis.
+const appUrl = require('./lib/linkbasis').maakAppUrl(process.env);
 
 // Fail-fast: weiger te starten als productie onveilig is ingesteld (demo aan,
 // geen versleutelingssleutel, standaard-geheimen). Dit stopt het proces vóór

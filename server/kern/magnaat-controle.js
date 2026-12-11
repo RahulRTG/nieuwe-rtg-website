@@ -167,10 +167,13 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
   function korteSamenvatting(context) {
     const ctx = actorContext(context);
     const g = graph();
-    const bronnen = ctx.boardroom ? g.controlepunten : g.controlepunten.filter(p => puntMetOverride(p).kantoor.id === ctx.kantoorId);
-    const aantallen = taakAantallen();
-    const punten = bronnen.map(p => publiekPunt(ctx, p, aantallen));
-    return Object.assign({ takenOpen: zichtbareTaken(ctx).filter(t => t.status !== 'klaar').length }, samenvatting(punten));
+    // Eén actuele stand per synchrone projectie. Defaultargumenten herlazen
+    // anders de wereld voor elk van de duizenden punten en iedere taak.
+    const stand = state(), ix = indexVoor(g);
+    const bronnen = ctx.boardroom ? g.controlepunten : g.controlepunten.filter(p => puntMetOverride(p, stand, ix).kantoor.id === ctx.kantoorId);
+    const aantallen = taakAantallen(stand);
+    const punten = bronnen.map(p => publiekPunt(ctx, p, aantallen, stand, ix));
+    return Object.assign({ takenOpen: zichtbareTaken(ctx, null, stand, ix).filter(t => t.status !== 'klaar').length }, samenvatting(punten));
   }
 
   return { overzicht, zet, taakMaak, taakZet, zelftest, planGaten, beschikbaar: codepuntBeschikbaar, korteSamenvatting, _state: state };

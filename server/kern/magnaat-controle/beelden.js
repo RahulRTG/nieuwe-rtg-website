@@ -34,8 +34,8 @@ module.exports = ({ state, puntMetOverride, puntRuw, actorContext, rechtenVoor, 
     };
   }
 
-  function publiekTaak(t) {
-    const punt = puntMetOverride(puntRuw(t.puntId));
+  function publiekTaak(t, stand = state(), ix = indexVoor(graph())) {
+    const punt = puntMetOverride(ix.puntOpId.get(schoon(t.puntId, 80)), stand, ix);
     return {
       id: t.id, puntId: t.puntId, titel: t.titel, omschrijving: t.omschrijving,
       kantoor: punt ? punt.kantoor : { id: t.kantoorId, naam: t.kantoorNaam },
@@ -47,17 +47,17 @@ module.exports = ({ state, puntMetOverride, puntRuw, actorContext, rechtenVoor, 
     };
   }
 
-  function zichtbareTaken(ctx, kantoorId) {
+  function zichtbareTaken(ctx, kantoorId, stand = state(), ix = indexVoor(graph())) {
     ctx = actorContext(ctx);
     const coordinator = ctx.niveau >= 2;
-    return state().taken.filter(t => {
-      const punt = puntMetOverride(puntRuw(t.puntId));
+    return stand.taken.filter(t => {
+      const punt = puntMetOverride(ix.puntOpId.get(schoon(t.puntId, 80)), stand, ix);
       if (!punt) return false;
       if (kantoorId && punt.kantoor.id !== kantoorId) return false;
       if (ctx.boardroom) return true;
       if (punt.kantoor.id !== ctx.kantoorId) return false;
       return coordinator || t.toegewezenRol === ctx.rol || t.toegewezenRol === 'Iedereen';
-    }).map(publiekTaak);
+    }).map(t => publiekTaak(t, stand, ix));
   }
 
   function samenvatting(punten) {

@@ -116,13 +116,15 @@ let afsluiten = false;
 function stop(code) {
   if (afsluiten) return;
   afsluiten = true;
+  // Ook als alle kinderen vóór de unref-timer eindigen blijft de foutcode staan.
+  process.exitCode = code || 0;
   if (!motor.killed) motor.kill('SIGTERM');
   if (!app.killed) app.kill('SIGTERM');
   if (!sentinel.killed) sentinel.kill('SIGTERM');
   setTimeout(() => process.exit(code || 0), 250).unref();
 }
 motor.on('exit', code => { if (!afsluiten) { console.error('[rust-start] motor stopte (' + code + '); app wordt gesloten.'); stop(code || 1); } });
-app.on('exit', code => { if (!afsluiten) stop(code || 0); });
+app.on('exit', code => { if (!afsluiten) stop(code || 1); });
 sentinel.on('exit', code => { if (!afsluiten) { console.error('[rust-start] Sentinel stopte (' + code + '); app en motor worden gesloten.'); stop(code || 1); } });
 process.on('SIGINT', () => stop(0));
 process.on('SIGTERM', () => stop(0));

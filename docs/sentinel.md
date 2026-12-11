@@ -18,6 +18,9 @@ token nooit aan Node en zet beheerpoort 3091 nooit publiek open.
 
 - vergelijkt alle runtimebron, gebouwde frontend en beide Rust-binaries met het
   gepinde SHA-256-releasebewijs;
+- inventariseert ook alle meegeleverde JSON-rootregisters, uitrolscripts en
+  releaseconfiguratie; de Node-producent en Rust-controleur worden samen
+  beproefd op toevoegen, verwijderen en inhoudelijk wijzigen;
 - gaat fail-closed in isolatie bij nieuwe, verdwenen of veranderde code;
 - onthoudt de stand in een HMAC-beveiligd bestand;
 - schrijft iedere standwisseling in een append-only HMAC-hashketen;

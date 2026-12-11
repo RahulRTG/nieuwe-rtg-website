@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T20:29:57.556Z",
-    "commit": "56f856b23",
+    "op": "2026-12-11T20:56:19.422Z",
+    "commit": "9b6eab5c1",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -11877,12 +11877,19 @@
       "posities": 1
     },
     "magnaat-controle.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/magnaat-controle.js",
-      "operator": "!==->===#0",
-      "gezakt": 8,
-      "geprobeerd": 4
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/magnaat-summary-mutant-evidence-v2/magnaat-controle.test.js.evidence.json",
+        "sha256": "bdda229906e2ce5442faed1bf48b850925255f83720b4008d67838ce9ec5b183",
+        "commit": "9b6eab5c151ae82e051ae7e4b83f147fcd4d9790",
+        "sourceSha256": "413c088a1cdf672b63e45ca45dc8b6cf120b258b4486c364e77ecae5162119ea",
+        "testSha256": "274ec1a0140df6431c0cea57c008d84c4f5a8c5ae91f3d22e376f3fd09e53b93"
+      }
     },
     "magnaat-economenlab.test.js": {
       "soort": "puur",
@@ -13565,12 +13572,19 @@
       "geprobeerd": 1
     },
     "native-process.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/lib/native-process.js",
-      "operator": "!==->===#0",
-      "gezakt": 1,
-      "geprobeerd": 1
+      "module": "scripts/start-met-motor.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/staging-exit-mutant-evidence/native-process.test.js.evidence.json",
+        "sha256": "136ed7b0b552f922e07643886de79d6dc3959de3550a3f5f12d140f68f8b8457",
+        "commit": "eca23d7973e809c6e2d84f3889afe6fd6c72a273",
+        "sourceSha256": "17293b9f6d88c1acfa557599fe86de7a77ed1f73c449896812366a798fdf657b",
+        "testSha256": "ccb3657feaedf9b9dfbc38fa8ccb2a842c5d4dfc81f9ee367bc02938571c91e7"
+      }
     },
     "native-source-binding.test.js": {
       "soort": "puur",

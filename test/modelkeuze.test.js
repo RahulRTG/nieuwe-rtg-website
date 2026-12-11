@@ -137,9 +137,9 @@ test('4. en de plekken die WEL verlaagd zijn, staan er ook echt', () => {
     'kern/rtgonderzoeker.js': 'claude-sonnet-5',
     'kern/command/operator.js': 'claude-sonnet-5',
     'kern/facturatie/loket.js': 'claude-sonnet-5',
-    'kern/creator.js': 'claude-sonnet-5',
+    'kern/creator-content.js': 'claude-sonnet-5',
     'kern/boerderij/adviseur.js': 'claude-sonnet-5',
-    'kern/office/delen.js': 'claude-sonnet-5',
+    'kern/office/schrijfhulp.js': 'claude-sonnet-5',
     'translate/bericht-model.js': 'claude-sonnet-5',
     'translate/batch-model.js': 'claude-sonnet-5'
   };

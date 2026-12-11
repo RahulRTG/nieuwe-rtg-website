@@ -25928,6 +25928,21 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "native-topology.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/start-met-motor.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/native-topology-mutant-evidence/native-topology.test.js.evidence.json",
+        "sha256": "a40ee87d2e30c450fc24fcba3f92195c2e5aec06804aec3127f417a90e3803ca",
+        "commit": "e14c03cd06316d789a313635e65448a107338974",
+        "sourceSha256": "5bea6b3add34d7176476d4f68fdd2014da4139255e69e42061eeabf9850e0428",
+        "testSha256": "ea6b9479a5019ae092989a1d1c188c861035d7cfbfe373ae0445fc9a156736b7"
+      }
     }
   }
 }

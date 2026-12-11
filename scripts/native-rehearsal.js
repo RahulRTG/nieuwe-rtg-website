@@ -10,7 +10,9 @@ const native = require('./lib/native-artifact');
 
 const { freePort, stop } = require('./lib/native-process');
 
-async function rehearse(file, commit, output, previousFile) {
+async function rehearse(file, commit, output, previousFile, options = {}) {
+  const topology = options.topology === true;
+  const chain = topology ? require('./lib/native-topology-proof') : null;
   const p = native.inspect(file);
   assert.equal(p.manifest.commit, commit, 'artifact hoort bij de kandidaat');
   assert.equal(process.platform, p.manifest.platform); assert.equal(process.arch, p.manifest.arch);
@@ -29,11 +31,12 @@ async function rehearse(file, commit, output, previousFile) {
     manifestSha256:p.manifestSha256, startedAt:new Date().toISOString(),
     environment:'ISOLATED_NONPRODUCTION_SQLITE', device:'LOCAL_NATIVE_PROCESS',
     scope:'Exact package process, API, durable document state and restart; not full release, production configuration, provider or previous-artifact rollback proof.',
+    topology:topology ? 'sentinel-trio-v1' : 'single-node-v1',
     steps:[], requests:[], databaseAssertions:[], status:'FAIL', rollback:'NOT_PROVEN' };
   if (previous) Object.assign(evidence, { schema:'rtg-native-rollback-v1', previousSha256:previous.archiveSha256,
     previousCommit:previous.manifest.commit, previousKnownGood:false, dataPreserved:false,
     scope:'Isolated two-artifact rollback mechanism. Previous production baseline qualification requires independent evidence; never inferred from this rehearsal.' });
-  let child, base, token;
+  let child, base, token, activeEnv;
   const env = { PATH:path.join(release, 'runtime') + ':/usr/bin:/bin', HOME:temporary, TMPDIR:temporary,
     NODE_ENV:'test', RTG_DATA_DIR:data, RTG_STORE:'sqlite', RTG_MAGNAAT_TEST:'0', RTG_DEMO:'0',
     RTG_BIND:'127.0.0.1', RTG_AI_UIT:'1', RTG_EXTERNE_AI_UIT:'1', STUN_UIT:'1',
@@ -49,9 +52,10 @@ async function rehearse(file, commit, output, previousFile) {
     return r.json();
   };
   const start = async () => {
-    const port = await freePort(); base = 'http://127.0.0.1:' + port;
-    child = cp.spawn(path.join(release, 'runtime/node'), ['server/server.js'], {
-      cwd:path.join(release, 'app'), env:{ ...env, PORT:String(port) }, stdio:['ignore','pipe','pipe']
+    activeEnv = topology ? await chain.environment(release, env) : { ...env, PORT:String(await freePort()) };
+    base = 'http://127.0.0.1:' + activeEnv.PORT;
+    child = cp.spawn(path.join(release, 'runtime/node'), [topology ? 'scripts/start-met-motor.js' : 'server/server.js'], {
+      cwd:path.join(release, 'app'), env:activeEnv, stdio:['ignore','pipe','pipe']
     });
     let startupError, log = '';
     child.on('error', e => { startupError = e; });
@@ -63,10 +67,10 @@ async function rehearse(file, commit, output, previousFile) {
       if (child.exitCode !== null || child.signalCode) throw Error('Native proefserver stopte tijdens opstarten.');
       try {
         const h = await fetch(base + '/api/health', { signal:AbortSignal.timeout(2000) }).then(r => r.json());
-        if (h.ok && h.pid === child.pid) {
+        if (h.ok && (topology ? [1, 2, 3].includes(h.server) && h.pid > 1 : h.pid === child.pid)) {
           const ready = await request('/api/ready'); assert.equal(ready.ready, true);
           assert.equal(ready.store, 'sqlite');
-          evidence.steps.push({ name:'health/readiness', pid:child.pid, status:'PASS', logSha256:native.digest(log) });
+          evidence.steps.push({ name:'health/readiness', pid:h.pid, supervisorPid:child.pid, status:'PASS', logSha256:native.digest(log) });
           return;
         }
       } catch (e) { if (e.code === 'ERR_ASSERTION') throw e; }
@@ -75,6 +79,9 @@ async function rehearse(file, commit, output, previousFile) {
     throw Error('Native proefserver werd niet gereed binnen 90 seconden.');
   };
   const state = async id => (await request('/api/bestanden/mijn', {})).items.find(x => x.id === id);
+  const checkTopology = async () => {
+    if (topology) evidence.steps.push({ ...await chain.prove(release, activeEnv), commit:activeManifest.commit });
+  };
   const database = (id, trashed) => {
     const { DatabaseSync } = require('node:sqlite');
     const db = new DatabaseSync(path.join(data, 'store.db'), { readOnly:true });
@@ -90,12 +97,17 @@ async function rehearse(file, commit, output, previousFile) {
     } finally { db.close(); }
   };
   try {
+    if (topology) Object.assign(env, chain.prepare(release, data));
     await start();
     const account = { name:'Native proof', email:'native-proof@example.test', phone:'0612345678',
       password:crypto.randomBytes(24).toString('hex'), geboortedatum:'1990-01-01', tier:'rtg' };
     const registered = await request('/api/auth/register', account); assert.ok(registered.token); token = registered.token;
     const f = await request('/api/bestanden/upload', { naam:'native-proof.txt', dataUrl:'data:text/plain;base64,bmF0aXZlLXByb29m' });
     const before = await state(f.id); assert.ok(before);
+    if (topology) {
+      await checkTopology();
+      assert.equal((await state(f.id)).id, f.id, 'document blijft na trio-failover bereikbaar');
+    }
     if (previous) {
       await stop(child); child = null; database(f.id, false); native.verifyInstalled(release, activeManifest);
       evidence.steps.push({ name:'previous-baseline', status:'PASS' });
@@ -103,6 +115,7 @@ async function rehearse(file, commit, output, previousFile) {
       const login = await request('/api/auth/login', { email:account.email, password:account.password });
       assert.ok(login.token); token = login.token;
       assert.equal((await state(f.id)).weg, false);
+      await checkTopology();
     }
     const action = { capability:'documents.trash', contractVersion:1, operationId:crypto.randomUUID(), id:f.id, expectedVersion:before.documentVersion };
     const trash = await request('/api/bestanden/actie', action); assert.equal(trash.resource.state, 'trashed');
@@ -119,6 +132,7 @@ async function rehearse(file, commit, output, previousFile) {
     const login = await request('/api/auth/login', { email:account.email, password:account.password });
     assert.ok(login.token); token = login.token;
     const persisted = await state(f.id); assert.equal(persisted.weg, true);
+    await checkTopology();
     const restored = await request('/api/bestanden/actie', { ...action, operationId:crypto.randomUUID(), capability:'documents.restore', expectedVersion:persisted.documentVersion });
     assert.equal(restored.resource.state, 'active');
     evidence.steps.push({ name:'same-artifact restart, login, durable trash, restore', status:'PASS' });
@@ -132,6 +146,7 @@ async function rehearse(file, commit, output, previousFile) {
       assert.equal((await state(f.id)).weg, false);
       const content = await request('/api/bestanden/haal', { id:f.id });
       assert.equal(content.dataUrl, 'data:text/plain;base64,bmF0aXZlLXByb29m');
+      await checkTopology();
       await stop(child); child = null; database(f.id, false); native.verifyInstalled(release, activeManifest);
       evidence.steps.push({ name:'candidate-again', status:'PASS' }); evidence.dataPreserved = true;
     }
@@ -150,9 +165,10 @@ async function rehearse(file, commit, output, previousFile) {
   return evidence;
 }
 if (require.main === module) {
-  const [file, commit, output, previous] = process.argv.slice(2);
+  const args = process.argv.slice(2), topology = args.includes('--topology');
+  const [file, commit, output, previous] = args.filter(a => a !== '--topology');
   if (!file || !commit || !output) { console.error('Gebruik: native-rehearsal.js PAKKET COMMIT BEWIJS'); process.exitCode = 1; }
-  else rehearse(file, commit, output, previous).then(e => console.log('Native package rehearsal: ' + e.status))
+  else rehearse(file, commit, output, previous, { topology }).then(e => console.log('Native package rehearsal: ' + e.status))
     .catch(e => { console.error('[native-rehearsal] ' + e.message); process.exitCode = 1; });
 }
 module.exports = { rehearse };

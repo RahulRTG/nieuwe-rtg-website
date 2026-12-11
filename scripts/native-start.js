@@ -9,8 +9,14 @@ function start(root) {
     if (/^(NODE_OPTIONS|NODE_PATH|LD_PRELOAD|DYLD_.*)$/.test(key) && process.env[key])
       throw Error('Runtime-injectievariabele is niet toegestaan in de bevroren native release.');
   const a = require('./lib/native-host').current(root);
-  const env = { ...process.env, NODE_ENV:'production', PORT:String(a.config.port), RTG_DATA_DIR:a.config.dataDirectory };
-  const child = cp.spawn(path.join(a.release, 'runtime/node'), ['server/server.js'],
+  const proof = a.artifact.manifest.files.find(f => f.path === 'app/release-bewijs.json');
+  if (!proof || !a.artifact.manifest.files.some(f => f.path === 'app/scripts/lib/native-topology.js'))
+    throw Error('Native pakket mist de bevroren Sentinel/trio-start.');
+  const env = { ...process.env, NODE_ENV:'production', PORT:String(a.config.port), RTG_DATA_DIR:a.config.dataDirectory,
+    RTG_NATIVE_RELEASE:'1', RTG_RELEASE_BEWIJS_SHA256:proof.sha256 };
+  // Controleer externe paden en aanwezige sleutels vóór er een kind start.
+  require('./lib/native-topology').configuration(path.join(a.release, 'app'), env);
+  const child = cp.spawn(path.join(a.release, 'runtime/node'), ['scripts/start-met-motor.js'],
     { cwd:path.join(a.release, 'app'), env, stdio:'inherit' });
   const forward = signal => { if (child.exitCode === null && !child.signalCode) child.kill(signal); };
   process.on('SIGTERM', () => forward('SIGTERM')); process.on('SIGINT', () => forward('SIGINT'));

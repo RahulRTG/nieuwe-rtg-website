@@ -1,22 +1,22 @@
 {
   "stempel": {
-    "op": "2026-11-14T17:40:35.258Z",
-    "commit": "c7b4fbb9b",
+    "op": "2026-12-11T00:43:40.109Z",
+    "commit": "cdf194502",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 6,
     "instrument": "scripts/rolronde.js",
-    "node": "v24.22.1"
+    "node": "v24.18.0"
   },
   "uitleg": "De rolronde: welke rol komt waar binnen, gevraagd aan een echte server in plaats van aan de brontekst. gaten MAG ALLEEN DALEN en gemeten mag ALLEEN STIJGEN -- zie scripts/rolronde.js. Dit is de VERTICALE scheiding; de horizontale (lid A tegen lid B) is de gluurder-trede van de ladder.",
-  "gedraaid": "2026-11-14T17:40:35.259Z",
+  "gedraaid": "2026-12-11T00:43:40.109Z",
   "meters": {
     "rolscheidingGaten": 0,
-    "rolscheidingGemeten": 2055
+    "rolscheidingGemeten": 2058
   },
-  "routesOnderzocht": 5203,
+  "routesOnderzocht": 5208,
   "sessieHersteld": 2,
   "publiekOfVroegGevalideerd": 182,
-  "andereRol": 2960,
+  "andereRol": 2962,
   "zonderAntwoord": [],
   "nietMeetbaar": [
     {
@@ -53,11 +53,6 @@
       "route": "POST /api/leerhuis/lees",
       "status": 503,
       "reden": "het leerhuis staat standaard uit; de rolronde zet geen organisatie- en Academy-bron op"
-    },
-    {
-      "route": "POST /api/ondertiteling/fragment",
-      "status": 503,
-      "reden": "automatische ondertiteling vereist het lokale spraakmodel"
     },
     {
       "route": "POST /api/site/domein",
@@ -4398,6 +4393,20 @@
     },
     {
       "route": "POST /api/concern/vestiging/zaaklos",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/concern/vestiging/zaakvoorstel",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/concern/vestiging/zaakvoorstel",
       "rol": "kantoor",
       "voor": 200,
       "antwoord": 401,
@@ -20856,6 +20865,20 @@
       "na": 200
     },
     {
+      "route": "POST /api/ondertiteling/fragment",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/ondertiteling/fragment",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
       "route": "POST /api/ondertiteling/stand",
       "rol": "leverancier",
       "voor": 200,
@@ -21018,6 +21041,20 @@
     },
     {
       "route": "POST /api/ontmoeten/kies",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/ontmoeten/noodtekst",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/ontmoeten/noodtekst",
       "rol": "kantoor",
       "voor": 200,
       "antwoord": 401,
@@ -30201,6 +30238,7 @@
     "POST /api/concern/vestiging/sluit",
     "POST /api/concern/vestiging/zaak",
     "POST /api/concern/vestiging/zaaklos",
+    "POST /api/concern/vestiging/zaakvoorstel",
     "POST /api/concern/vestigingen",
     "POST /api/connect/dossier",
     "POST /api/connect/horizon",
@@ -31314,6 +31352,7 @@
     "POST /api/onderneming/voorraad",
     "POST /api/onderneming/werkruimte",
     "POST /api/onderneming/werving",
+    "POST /api/ondertiteling/fragment",
     "POST /api/ondertiteling/stand",
     "POST /api/onderwijs/advies",
     "POST /api/onderwijs/bewijs",
@@ -31326,6 +31365,7 @@
     "POST /api/ontmoeten/hier",
     "POST /api/ontmoeten/hier-date",
     "POST /api/ontmoeten/kies",
+    "POST /api/ontmoeten/noodtekst",
     "POST /api/ontmoeten/signaal",
     "POST /api/ontmoeten/sos",
     "POST /api/ontmoeten/state",

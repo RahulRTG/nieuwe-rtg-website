@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-10T22:03:27.018Z",
-  "commit": "1e0ae3ee4",
+  "op": "2026-12-11T00:43:08.295Z",
+  "commit": "cdf194502",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 5,
   "instrument": "scripts/rolproef-route.js",
   "node": "v24.18.0"
  },

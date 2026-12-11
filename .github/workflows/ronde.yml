@@ -152,6 +152,7 @@ jobs:
             .release/staging-*.log
           if-no-files-found: error
           retention-days: 30
+          include-hidden-files: true
 
   appbewijs:
     name: Volledige appmeting op een afzonderlijke kandidaat
@@ -261,6 +262,7 @@ jobs:
           path: .release/appbewijs/
           if-no-files-found: error
           retention-days: 30
+          include-hidden-files: true
 
   mutationproof:
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'mutationproof'

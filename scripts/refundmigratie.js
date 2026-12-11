@@ -7,7 +7,7 @@
    TEGENBOEKING is en geen wisser: een eenmaal geboekte verkoop is historische
    waarheid, en de terugbetaling is een nieuwe economische gebeurtenis die ernaar
    verwijst, met een eigen datum. Voor BESTELLINGEN is dat op 13 september 2026
-   uitgevoerd (kern/fiscaal/index.js telt twee gebeurtenissen per bon).
+   uitgevoerd (kern/fiscaal/maandomzet.js telt twee gebeurtenissen per bon).
 
    Rides, tickets en boekingen zijn NIET mee, en dat is geen vergeetpost. `paid`
    betekent daar nog "het geld staat bij de zaak", en hun annuleerweg zet die
@@ -67,7 +67,7 @@ const COLLECTIES = ['orders', 'rides', 'tickets', 'boekingen'];
    niet dat het oordeel klopt (dezelfde grens als scripts/ritmigratie.js). */
 const LEZERS = {
   /* --- orders: OM, op 13 september 2026 --- */
-  'server/kern/fiscaal/index.js': { collectie: 'orders', soort: 'telt', stand: 'om',
+  'server/kern/fiscaal/maandomzet.js': { collectie: 'orders', soort: 'telt', stand: 'om',
     wat: 'de omzet van de maand, en sinds deze ronde de tegenboeking ernaast',
     gedaan: 'telt twee gebeurtenissen per bon: de verkoop op paidAt, de terugstorting negatief op refundedAt' },
   'server/kern/afhaalcode-toegang.js': { collectie: 'orders', soort: 'grendel', stand: 'om',

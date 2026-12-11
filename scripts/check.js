@@ -512,11 +512,9 @@ console.log('\n13) modulegrootte: productcode onder de 10 KB per bestand');
      WAARSCHUWEN hier dus, ze breken de keuring niet -- anders staat het licht
      voor iedereen op rood voor iets wat gepland is. De lijst hoort te krimpen. */
   const NOG = new Set([
-    /* Deze zeven kwamen bij de brede PR-integratie net over de lat. De naden zijn
+    /* Deze resterende bestanden kwamen bij de brede PR-integratie net over de lat. De naden zijn
        benoemd, maar horen met hun gerichte toetsen in een aparte onderhoudsronde
        te worden geknipt en niet tijdens het samenvoegen van twintig releases. */
-    'server/accounts/users.js',
-    'server/kern/fiscaal/index.js',
     'server/opzet/diensten2.js',
     'public/apps/app-main/app-main-09a.js',
     /* server/kern/vergeten.js STOND HIER en is er weer af (18 oktober 2026): het
@@ -3968,7 +3966,8 @@ console.log('\n49) elk media-element draagt een besluit over ondertiteling');
   const zaaiWoorden = /\b(zaaiHash|createUserZaai|createStaffZaai|setPasswordZaai)\b/;
   const mag = new Set([
     'server/accounts/kluis.js',        // waar hij woont
-    'server/accounts/users.js',        // de twee ledenvarianten
+    'server/accounts/users.js',        // de ledenaanmaak
+    'server/accounts/wachtwoordbeheer.js', // bestaand zaai-wachtwoord onderhouden
     'server/accounts/staff.js',        // de personeelsvariant
     'server/server.js',                // de eigenaar, het testpersoneel en Nora
     'server/opzet/demo-eigenaar.js',   // de uit server.js geknipte demo-eigenaarbootstrap

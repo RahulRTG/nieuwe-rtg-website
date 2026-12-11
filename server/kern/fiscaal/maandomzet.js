@@ -8,13 +8,13 @@ const { FIN_CAT } = require('./landen');
 /* Dezelfde afrondregel als de aangifte, altijd per regel. */
 const { btwCenten } = require('../afgeleid');
 
-module.exports = ({ db, regelbron }) => (s, landCode, maand) => {
+module.exports = ({ regelbron }) => (s, landCode, maand, bronnen) => {
   const inMaand = iso => String(iso || '').slice(0, 7) === maand;
   /* De categorie en het tarief komen uit ./tarief.js -- DEZELFDE routine als
      waarmee kern/facturatie/motor.js de bon van de klant opmaakt. Ze stonden
      hier los van elkaar en liepen uiteen zodra de zaak buiten Nederland zat;
      zie de kop daar. */
-  const basisCat = tarief.basisCat(s, db.capsVan(s));
+  const basisCat = tarief.basisCat(s, bronnen.caps);
   /* Omzet per belastingcategorie EN PER TARIEF. Bar-items zijn drank,
      keuken-items eten -- en het percentage komt van de dag van de transactie
      zelf, niet van vandaag.
@@ -60,7 +60,7 @@ module.exports = ({ db, regelbron }) => (s, landCode, maand) => {
      `refundedAt`. Wie in de tweede lus per ongeluk `paidAt` gebruikt, boekt de
      correctie terug de geschiedenis in en is precies weer waar we vandaan
      kwamen -- alleen minder zichtbaar. */
-  for (const o of db.data.orders) {
+  for (const o of bronnen.orders) {
     if (o.supplierCode !== s.code || !o.paid) continue;
     if (inMaand(o.paidAt || o.at)) {
       for (const it of o.items || []) tel(catVan(it.name, it), (it.price || 0) * (it.qty || 1), o.paidAt || o.at);
@@ -80,7 +80,7 @@ module.exports = ({ db, regelbron }) => (s, landCode, maand) => {
      bij de check-out binnenkomen; en `omzetElders` merkt een gebundelde bon
      waarvan de onderdelen al geteld zijn. Dat laatste is een merk en geen
      methode: de methode moet blijven zeggen hoe er echt betaald is. */
-  for (const v of db.data.posSales[s.code] || []) {
+  for (const v of bronnen.kassabonnen) {
     /* `omzetElders` is het merk van een kassabon die alleen HET STUK is en
        niet de omzet: het tafelticket bundelt bonnen die hierboven al per
        bestelling zijn geteld. Zonder deze regel stond de maand van een zaak
@@ -89,11 +89,11 @@ module.exports = ({ db, regelbron }) => (s, landCode, maand) => {
     if (v.items && v.items.length) for (const it of v.items) tel(catVan(it.name, it), (it.price || 0) * (it.qty || 1), v.at);
     else tel(basisCat, v.total || 0, v.at);
   }
-  for (const r of db.data.rides) {
+  for (const r of bronnen.ritten) {
     if (r.supplierCode !== s.code || !r.paid || !inMaand(r.paidAt || r.at)) continue;
     tel(s.type === 'jet' ? 'jet' : 'vervoer', r.quote || 0, r.paidAt || r.at);
   }
-  for (const b of db.data.boekingen) {
+  for (const b of bronnen.boekingen) {
     if (b.supplierCode !== s.code || !b.paid || b.status === 'geweigerd' || !inMaand(b.paidAt || b.at)) continue;
     tel('dienst', b.price || 0, b.paidAt || b.at);
   }

@@ -21,14 +21,18 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
      (nog) niet zijn -- zie ./regelbron.js. Lui, want server.js bouwt deze laag
      op voordat de Regelwacht bestaat. */
   const regelbron = require('./regelbron')(jaargangen);
-  const maandomzet = require('./maandomzet')({ db, regelbron });
+  const maandomzet = require('./maandomzet')({ regelbron });
 
   function financeVoor(s) {
     const landCode = tarief.landVan(s);
     const L = LANDEN[landCode];
     const maand = new Date().toISOString().slice(0, 7);
     const inMaand = iso => String(iso || '').slice(0, 7) === maand;
-    const btw = maandomzet(s, landCode, maand);
+    const btw = maandomzet(s, landCode, maand, {
+      caps: db.capsVan(s), orders: db.data.orders,
+      kassabonnen: db.data.posSales[s.code] || [],
+      ritten: db.data.rides, boekingen: db.data.boekingen
+    });
     /* Cadeaukaarten (meervoudig inwisselbaar): het btw-moment is de INWISSELING,
        niet de verkoop -- de verkoop is een schuld aan de klant.
 

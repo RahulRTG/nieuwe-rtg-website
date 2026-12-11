@@ -2386,12 +2386,13 @@
       "vervalt": "2026-10-31",
       "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Modules die scheef staan (veel export, weinig samenhang) uit de gebundelde takken. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 5.",
       "aflossingsbewijs": {
-        "datum": "2026-11-06",
+        "datum": "2026-12-11",
         "van": 41,
         "naar": 10,
-        "bewijs": "De scheefstand daalde gemeten van 41 naar 10; 31 punten verbetering betaalt de tranche van 29.",
+        "bewijs": "De scheefstand daalde gemeten van 41 naar 10; 31 punten verbetering betaalt de tranche van 29. Herbevestigd op 11 december 2026: de oorspronkelijke eindstand is vast verankerd aan de beginstand van de afzonderlijk gemeten vervolgdaling. Die nieuwe verbetering wordt niet aan deze oude tranche toegerekend.",
         "bronVan": "keuringScheef 18 -> 41, keuringTeGroot 16 -> 37, inlineStijlAttributen 4936 -> 5999",
-        "bronNaar": "huidige meter"
+        "bronNaar": "kernBreedte 1695 -> 1627; kernBreedsteBestand 71 -> 44; keuringOmvang 328 -> 327; keuringTeGroot 8 -> 5; keuringScheef 10 -> 7",
+        "oorspronkelijkeDatum": "2026-11-06"
       }
     },
     {
@@ -2415,12 +2416,13 @@
       "vervalt": "2026-10-31",
       "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Servermodules ECHT over de 10 kB-grens, meegekomen uit de gebundelde takken. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 5.",
       "aflossingsbewijs": {
-        "datum": "2026-11-06",
+        "datum": "2026-12-11",
         "van": 37,
         "naar": 8,
-        "bewijs": "Het aantal te grote modules daalde gemeten van 37 naar 8; 29 punten verbetering betaalt de tranche van 21.",
+        "bewijs": "Het aantal te grote modules daalde gemeten van 37 naar 8; 29 punten verbetering betaalt de tranche van 21. Herbevestigd op 11 december 2026: de oorspronkelijke eindstand is vast verankerd aan de beginstand van de afzonderlijk gemeten vervolgdaling. Die nieuwe verbetering wordt niet aan deze oude tranche toegerekend.",
         "bronVan": "keuringScheef 18 -> 41, keuringTeGroot 16 -> 37, inlineStijlAttributen 4936 -> 5999",
-        "bronNaar": "huidige meter"
+        "bronNaar": "kernBreedte 1695 -> 1627; kernBreedsteBestand 71 -> 44; keuringOmvang 328 -> 327; keuringTeGroot 8 -> 5; keuringScheef 10 -> 7",
+        "oorspronkelijkeDatum": "2026-11-06"
       }
     },
     {

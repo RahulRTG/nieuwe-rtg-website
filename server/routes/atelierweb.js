@@ -2,7 +2,8 @@
    (officeAuth): het ontwerpbureau bewaart, opent, lijst en verwijdert zijn
    eigen website-sjablonen. Losstaand van de echte site. */
 module.exports = (kern) => {
-  const { app, officeAuth, atelierweb, antivirus, media } = kern;
+  const { app, officeAuth, antivirus, media } = kern;
+  const { atelierweb } = kern.webAtelier;
   const FOTO_MAX_BYTES = 2 * 1024 * 1024; // ~2 MB per foto
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 

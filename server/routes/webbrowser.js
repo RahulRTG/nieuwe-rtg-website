@@ -2,7 +2,8 @@
    van routes/webmaker.js (de maker) omdat dit de LEESKANT is: elk ingelogd
    lid mag bladeren, en het enige wat hier binnenkomt is een formulierbericht. */
 module.exports = (kern) => {
-  const { app, auth, db, webmaker, webplatform, webplatformTaal, findSupplier, addTicket, liveCodename, codenaamVan, sseToCustomer, notify, notifySupplier, save } = kern;
+  const { app, auth, db, webplatformTaal, findSupplier, addTicket, liveCodename, codenaamVan, sseToCustomer, notify, notifySupplier, save } = kern;
+  const { webmaker, webplatform } = kern.webBezoeker;
   const { connectieTussen, verbActief } = kern.sociaalWeb;
   /* Waar een formulier over gaat. De soort bepaalt hoe het bericht bij de
      ontvanger HEET -- een klacht hoort niet als "vraag" in een werklijst te

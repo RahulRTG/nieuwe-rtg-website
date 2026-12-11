@@ -173,6 +173,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
       wachtOpMelder: a.filter(z => z.stand === 'wachtOpMelder').length };
   }
 
-  return { open, lijst, dossier, tel, vind, kort, kortMelder, verwijzing, bak: Z, nu, schoon, inhoud,
+  const rahulControle = require('./rahulcontrole')(Z);
+  return { rahulControle, open, lijst, dossier, tel, vind, kort, kortMelder, verwijzing, bak: Z, nu, schoon, inhoud,
     rahul: { advies: rahul.advies, concept: rahul.concept } };
 };

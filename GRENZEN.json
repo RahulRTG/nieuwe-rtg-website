@@ -52,8 +52,8 @@
     ],
     "atelierweb": [
       "antivirus",
-      "atelierweb",
-      "media"
+      "media",
+      "webAtelier"
     ],
     "auth": [
       "DEMO",
@@ -346,7 +346,7 @@
       "sseToOffice"
     ],
     "fout": [
-      "serviceFoutsignaal",
+      "hulpBrowserFout",
       "tooManyTries"
     ],
     "galerij": [
@@ -1616,50 +1616,32 @@
       "tenant"
     ],
     "service": [
-      "findSupplier",
-      "magBalie",
-      "serviceBevestiging",
-      "serviceFoutsignaal",
-      "serviceGesprek",
-      "serviceKeuzes",
-      "serviceKlassen",
-      "serviceKwaliteit",
-      "serviceLoop",
-      "serviceLoopSource",
-      "serviceMachtiging",
-      "serviceMens",
-      "serviceOnderzoeker",
-      "servicePatronen",
-      "servicePersoonlijk",
-      "servicePost",
-      "serviceRahul",
-      "serviceZaken",
-      "spraaktekst",
-      "supplierAuth"
+      "hulpMelder"
     ],
     "service-kantoor": [
       "findSupplier",
+      "hulpBalie",
+      "hulpBorden",
+      "hulpOnderzoek",
       "magBalie",
-      "serviceBevestiging",
-      "serviceFoutsignaal",
-      "serviceGesprek",
-      "serviceKeuzes",
-      "serviceLoop",
+      "serviceKlassen",
+      "serviceKwaliteit",
       "serviceLoopSource",
-      "serviceMachtiging",
-      "serviceZaken"
+      "serviceOnderzoeker",
+      "servicePatronen",
+      "servicePost",
+      "spraaktekst"
     ],
     "service-kantoor-ai": [
-      "serviceLoop",
+      "hulpOnderzoek",
       "serviceOnderzoeker",
-      "serviceRahul",
-      "serviceZaken"
+      "serviceRahul"
     ],
     "service-kantoor-borden": [
       "balieAuth",
+      "hulpBorden",
       "kort",
       "lijf",
-      "serviceFoutsignaal",
       "serviceKwaliteit",
       "servicePatronen",
       "veilig"
@@ -1674,12 +1656,7 @@
     ],
     "service-kantoor-zaakbeeld": [],
     "service-zaak": [
-      "serviceBevestiging",
-      "serviceKeuzes",
-      "serviceLoop",
-      "serviceMens",
-      "servicePersoonlijk",
-      "serviceZaken"
+      "hulpOrganisatie"
     ],
     "sleutelwoorden": [
       "swInfo",
@@ -2404,24 +2381,20 @@
       "save",
       "sociaalWeb",
       "sseToCustomer",
-      "webmaker",
-      "webplatform",
+      "webBezoeker",
       "webplatformTaal"
     ],
     "webmaker": [
       "antivirus",
-      "atelierweb",
       "liveCodename",
       "media",
-      "webmaker",
-      "webmakerAi",
-      "webplatform"
+      "webOntwerper"
     ],
     "webmerk": [
       "webmerk"
     ],
     "webmeting": [
-      "webmaker"
+      "webBeheer"
     ],
     "welzijn": [
       "welzijn"
@@ -2478,10 +2451,8 @@
       "zaakcommand"
     ],
     "zaakweb": [
-      "webmaker",
-      "webmakerAi",
-      "webmakerTeam",
-      "webplatform"
+      "webZaak",
+      "webmakerTeam"
     ],
     "zakelijk": [
       "Z",

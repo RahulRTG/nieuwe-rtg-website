@@ -378,3 +378,56 @@ test('leerinterfaces begrenzen handelingen en volgen pas later beschikbare bibli
   assert.equal(Reflect.set(toegang.leerLesmaker.appbieb, 'installeer', () => {}), false);
   assert.equal(toegang.leerLesmaker.appbieb.bron, undefined);
 });
+
+test('webinterfaces scheiden etalagebeheer, publicatie en bezoek', () => {
+  const maak = require('../server/opzet/webtoegang');
+  const plan = {"webAtelier": {"atelierweb": ["bewaar", "fotoBewaar", "fotoWeg", "fotos", "haal", "lijst", "verwijder", "zetEtalage"]}, "webBezoeker": {"webmaker": ["adresVanZaak", "eigenaarVanAdres", "gids", "idVanAdres", "open", "telFormulier", "zaakVanAdres", "zoek"], "webplatform": ["losSite", "zaakInfo", "zoekZaken"]}, "webOntwerper": {"webmaker": ["bewaar", "fotoBewaar", "fotoHerhaling", "fotoWeg", "fotos", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "verwijder", "wacht", "zetLive"], "webplatform": ["genereerPersoon"], "webmakerAi": ["schrijf"], "atelierweb": ["etalage", "etalageHaal"]}, "webBeheer": {"webmaker": ["cijfers", "domein", "webOverzicht"]}, "webZaak": {"webmaker": ["bewaar", "haal", "herstel", "mijn", "offline", "plan", "publiceer", "slug", "spoorVan", "versies", "wacht", "zetLive"], "webplatform": ["genereer"], "webmakerAi": ["schrijf"]}};
+  const bronnen = {};
+  for (const diensten of Object.values(plan)) for (const [naam, methoden] of Object.entries(diensten)) {
+    bronnen[naam] ||= {};
+    for (const methode of methoden) bronnen[naam][methode] = function (...args) { return { bron: this, args }; };
+  }
+  const toegang = maak(bronnen);
+  assert.equal(toegang.webOntwerper.atelierweb.zetEtalage, undefined);
+  assert.equal(toegang.webBeheer.webmaker.publiceer, undefined);
+  assert.equal(toegang.webBezoeker.webmaker.bewaar, undefined);
+  assert.equal(Object.isFrozen(toegang.webOntwerper.atelierweb), true);
+  assert.equal(Reflect.set(toegang.webBeheer.webmaker, 'publiceer', () => {}), false);
+  const r = toegang.webZaak.webmaker.publiceer('zaak-1', 'ontwerp-2');
+  assert.equal(r.bron, bronnen.webmaker);
+  assert.deepEqual(r.args, ['zaak-1', 'ontwerp-2']);
+});
+
+test('serviceinterfaces houden baliebevoegdheden en de zaakbak buiten de melder', () => {
+  const maak = require('../server/opzet/servicetoegang');
+  let signalen = null;
+  const bron = { voorLid: key => [key], MINUTEN: 5, vraag: () => 'verzoek' };
+  const toegang = maak({ serviceBevestiging: () => bron, serviceFoutsignaal: () => signalen });
+  assert.deepEqual(toegang.hulpMelder.serviceBevestiging.voorLid('lid-1'), ['lid-1']);
+  assert.equal(toegang.hulpMelder.serviceBevestiging.MINUTEN, 5);
+  assert.equal(toegang.hulpMelder.serviceBevestiging.vraag, undefined);
+  assert.equal(toegang.hulpMelder.serviceMachtiging, undefined);
+  assert.equal(toegang.hulpOnderzoek.serviceZaken.bak, undefined);
+  assert.equal(toegang.hulpOnderzoek.serviceZaken.open, undefined);
+  assert.equal(toegang.hulpBrowserFout.lijst, undefined);
+  assert.equal(toegang.hulpBrowserFout.meld({ soort: 'start' }), undefined);
+  const gemeld = [];
+  signalen = { meld: x => gemeld.push(x), lijst: () => [] };
+  toegang.hulpBrowserFout.meld({ soort: 'laat' });
+  assert.deepEqual(gemeld, [{ soort: 'laat' }]);
+  assert.equal(Object.isFrozen(toegang.hulpMelder.serviceBevestiging), true);
+  assert.equal(Reflect.set(toegang.hulpMelder.serviceBevestiging, 'vraag', () => {}), false);
+});
+
+test('het AI-controlebeeld geeft alleen handelingen terug en bezit geen bronrijen', () => {
+  const bron = [{ id: 'zaak-1', melder: 'privaat', tekst: 'niet tonen', rahul: { versie: 3 },
+    tijdlijn: [{ wat: 'bericht', tekst: 'privaat' }, { wat: 'rahulAdvies', at: '2026-01-01', door: 'medewerker' }] }];
+  const lees = require('../server/kern/service/rahulcontrole')(() => bron);
+  const r = lees();
+  assert.equal(r.length, 1);
+  assert.equal(r[0].zaak, 'zaak-1');
+  assert.equal(r[0].versie, 3);
+  assert.equal(JSON.stringify(r).includes('privaat'), false);
+  r[0].door = 'overschrijven';
+  assert.equal(bron[0].tijdlijn[1].door, 'medewerker');
+});

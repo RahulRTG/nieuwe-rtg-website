@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T16:12:32.154Z",
-    "commit": "0addf5c91",
+    "op": "2026-12-11T17:26:34.241Z",
+    "commit": "06822c7ad",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -11792,6 +11792,21 @@
       "operator": "true->false#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "magnaat-besluit-herstel.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/magnaat-economische-motor/besluiten.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-magnaat-herstel-mutation-evidence/magnaat-besluit-herstel.test.js.evidence.json",
+        "sha256": "a816856701db5228277145eed1084ee1fdad29aa8d4bc1196c11f16bb6f71006",
+        "commit": "06822c7adb2f9ccc6b0c7936b51d386838b81ab8",
+        "sourceSha256": "98e52232feb942c0c921f0842eafb3a8897bbda5fad305a0e0919e49688ae87b",
+        "testSha256": "94696560c082e759723f5335ec2124a240864ef263d44e0674762bcbd27fac58"
+      }
     },
     "magnaat-besluit-workers.pg.test.js": {
       "soort": "server",

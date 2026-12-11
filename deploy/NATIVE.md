@@ -15,9 +15,12 @@ bouwomgeving. De uitvoer is `candidate.rtgp`: een begrensd bestandsmanifest met
 de werkelijke bytes van de app, frontend, Rust en Node. Dit formaat accepteert
 geen symlinks, hardlinks, traversal of ongekende extra bytes.
 
-De inhoud wordt beproefd met de meegeleverde Node en een nieuwe, synthetische
-SQLite-database: aanmelden, document maken, trash, retry, authorization denial,
-stoppen, nieuwe login na procesherstart en restore. Directe databaseassertions
+De inhoud wordt beproefd met de meegeleverde Node, Rust Sentinel, motor en het
+driekoppige app-trio, plus een nieuwe synthetische SQLite-database: aanmelden,
+document maken, failover van de bevestigde actieve instantie, trash, retry,
+authorization denial, stoppen, nieuwe login na procesherstart en restore.
+Sentinel restrict, isolate, scan, restore en audit worden echt uitgevoerd.
+Directe databaseassertions
 en controle van alle pakketbytes volgen na beide processen. De proef gebruikt
 een geïsoleerde nonproductieconfiguratie. Hij bewijst geen provider, geldketen,
 volledige regressie, productieconfiguratie of rollback naar een oudere versie.
@@ -29,7 +32,7 @@ bevoegde BUILD-signature blijft een diagnostische build.
 
 ```sh
 node scripts/native-release.js build .release/native
-node scripts/native-rehearsal.js .release/native/candidate.rtgp COMMIT .release/native/RUNTIME-PROOF.json
+node scripts/native-rehearsal.js .release/native/candidate.rtgp COMMIT .release/native/RUNTIME-PROOF.json --topology
 node scripts/native-release.js attest .release/native/candidate.rtgp .release/native/RUNTIME-PROOF.json
 node scripts/native-release.js verify .release/native/candidate.rtgp COMMIT
 node scripts/native-release.js stage .release/native/candidate.rtgp COMMIT /absolute/release-store
@@ -62,6 +65,18 @@ bestand wordt in READY en PROMOTION gepind. Data mag niet onder de releasestore
 staan. De wikkel moet `scripts/native-start.js` uit de vertrouwde, schone
 controller-checkout aanroepen; de script- en bewijsversie blijft gelijk.
 
+De native start gebruikt `scripts/start-met-motor.js` in bevroren stand. Hij
+bouwt geen frontend of Rust en maakt geen sleutels of geld-genesis aan. Het
+releasebewijs komt uit het geverifieerde pakket en blijft aan zijn hash gebonden.
+De Sentinel-token, auditdata en motorgegevens moeten vooraf buiten de gehele
+release zijn ingericht. Zonder expliciete paden staan zij onder `dataDirectory`
+in `sentinel/` (token en audit) en `motor/` (snapshot, gids en kluis). Bestaande
+`RTG_SENTINEL_TOKEN_FILE`, `RTG_SENTINEL_DATA`, `RTG_MOTOR_*` en `RTG_KLUIS_*`
+paden blijven mogelijk als ze buiten de release liggen, ook na symlinkresolutie.
+De snapshot-key en verwachte genesis blijven de bestaande geldpoort volgen.
+Een oud pakket zonder deze startweg of een bewijs van alleen één Node-proces
+kwalificeert niet voor deze native productietopologie.
+
 Na alle gates en ondertekening kan `node scripts/native-activate.js COMMIT`
 uitsluitend de gepinde kandidaat selecteren. Het bewaart eerst het geautoriseerde
 vorige pakket, schrijft een duurzame actieve verwijzing, herstart uitsluitend
@@ -80,7 +95,8 @@ smoke na rollback en opnieuw starten van exact de kandidaat. Een herstart van
 dezelfde versie telt niet als deze rollback. De huidige productiecheckout is
 nog geen ondertekend, onveranderlijk rollbackartifact.
 
-Een vierde argument voor `native-rehearsal.js` geeft het vorige pakket mee.
+Een vierde padargument voor `native-rehearsal.js` geeft het vorige pakket mee;
+`--topology` blijft vereist voor productiegebonden bewijs.
 Daarmee doorloopt de proef beide versies met dezelfde synthetische data en
 controleert hij integriteit en documentinhoud na terug- en vooruitzetten.
 `previousKnownGood` blijft daarbij bewust false: een gekozen testpakket is

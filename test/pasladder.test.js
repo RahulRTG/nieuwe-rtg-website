@@ -85,7 +85,7 @@ test('6. de boardroom kan een contractuele trede niet als prijslijst zetten', ()
   const db = { data: {} };
   const g = require('../server/kern/geldregie').maakGeldregie({ db, save: () => {}, crypto });
   for (const pas of ['business', 'lifestyle']) {
-    const r = g.geldPasprijsZet({ pas, euro: 30000 });
+    const r = g.geldInstellingen.pasprijsZet({ pas, euro: 30000 });
     assert.equal(r.status, 400, pas + ' hoort in de prijslijst geweigerd te worden');
     assert.match(r.error, /per klant af/, 'met de reden erbij, niet met "ongeldig"');
   }
@@ -94,12 +94,12 @@ test('6. de boardroom kan een contractuele trede niet als prijslijst zetten', ()
 test('7. de boardroom weigert een bedrag onder de bodem, en neemt het bedrag erop', () => {
   const db = { data: {} };
   const g = require('../server/kern/geldregie').maakGeldregie({ db, save: () => {}, crypto });
-  const teLaag = g.geldPasprijsZet({ pas: 'rtg', euro: 40 });
+  const teLaag = g.geldInstellingen.pasprijsZet({ pas: 'rtg', euro: 40 });
   assert.equal(teLaag.status, 400);
   assert.match(teLaag.error, /minimaal/, 'de invoerder hoort te lezen wat de ondergrens is');
   assert.equal(maandCentenVoor({}, 'rtg'), 6500, 'en de oude prijs staat er nog');
 
-  const mag = g.geldPasprijsZet({ pas: 'rtg', euro: 65 });
+  const mag = g.geldInstellingen.pasprijsZet({ pas: 'rtg', euro: 65 });
   assert.equal(mag.status, 200, JSON.stringify(mag));
   assert.equal(mag.maandCenten, 6500, 'de bodem zelf is een geldige prijs');
 });

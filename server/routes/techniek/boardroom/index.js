@@ -9,8 +9,7 @@ const functies = require('../../../functies');
 module.exports = (tctx) => {
   // alleen wat deze module echt gebruikt (de rest van de gedeelde context hoort
   // hier niet thuis; opgeruimd om dode destructuring te vermijden)
-  const { app, accounts, anthropic, db, save, LANDEN, keyVanCodenaam, talen, onboarding,
-    staat, isEigenaar, techAuth, eigenaarAlleen, geldPasprijsZet, geldKortingZet, geldCommissieZet } = tctx;
+  const { app, accounts, anthropic, db, save, LANDEN, keyVanCodenaam, talen, onboarding, staat, isEigenaar, techAuth, eigenaarAlleen, geldInstellingen } = tctx;
   /* ================== RTG Boardroom ==================
      Een complete stoplicht-schakelkast: elke functie van het platform met een
      status (groen = aan, rood = uit, oranje = storing), een directe schakelaar
@@ -118,6 +117,5 @@ module.exports = (tctx) => {
   });
 
   // De directe schakelaars, storing, reset en het toepassen van een AI-voorstel.
-  require('./schakelaar')({ app, techAuth, eigenaarAlleen, staat, save, herleidPersoon, boardroomTelling,
-    geldPasprijsZet, geldKortingZet, geldCommissieZet });
+  require('./schakelaar')({ app, techAuth, eigenaarAlleen, staat, save, herleidPersoon, boardroomTelling, geldInstellingen });
 };

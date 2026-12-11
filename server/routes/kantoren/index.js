@@ -6,8 +6,7 @@
    kantine, het rampbeeld, het reisbureau, de doos-regie, de diensten en de
    interne chat. */
 module.exports = (kern) => {
-  const { app, officeAuth, afdelingen, sseToOffice, db, save,
-    geldOverzicht, geldPasprijzen, geldPasprijsZet, geldCommissieZet, geldKortingZet } = kern;
+  const { app, officeAuth, afdelingen, sseToOffice, db, save, geldOverzicht, geldPasprijzen, geldInstellingen } = kern;
   const MIS = 'Er ging iets mis. Probeer het opnieuw.';
   const stuur = (res, r) => r.error ? res.status(r.status).json({ error: r.error }) : res.json(r);
   const veilig = async (res, werk) => { try { stuur(res, await werk()); } catch (e) { console.error('[kantoren]', e); res.status(500).json({ error: MIS }); } };
@@ -108,10 +107,7 @@ module.exports = (kern) => {
      aanvragen niet zien. Zie kern/kantoor/tweedehandtekening.js. */
   const tweedeHand = require('../../kern/kantoor/tweedehandtekening')({ db, save });
 
-  const ctx = { app, officeAuth, kluisAuth: kern.kluisAuth, boardroomAuth: kern.boardroomAuth, boardroomLijst: kern.boardroomLijst,
-    keyVanCodenaam: kern.keyVanCodenaam, veilig, stuur, afdelingen, sseToOffice, db, save, kern,
-    zwaar, boardroomUser, tweedeHand,
-    geldOverzicht, geldPasprijzen, geldPasprijsZet, geldCommissieZet, geldKortingZet };
+  const ctx = { app, officeAuth, kluisAuth: kern.kluisAuth, boardroomAuth: kern.boardroomAuth, boardroomLijst: kern.boardroomLijst, keyVanCodenaam: kern.keyVanCodenaam, veilig, stuur, afdelingen, sseToOffice, db, save, kern, zwaar, boardroomUser, tweedeHand, geldOverzicht, geldPasprijzen, geldInstellingen };
   require('./bureaus')(ctx);
   require('./regie')(ctx);
   require('./salon')(ctx);

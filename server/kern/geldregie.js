@@ -187,8 +187,11 @@ function maakGeldregie({ db, save }) {
       zaken: db.data.suppliers.map(s => ({ code: s.code, naam: s.name, genre: s.type, rate: commissieVoor(s) })) };
   }
 
-  return { geldPasprijzen: pasprijzen, geldPasprijsZet: pasprijsZet, geldCommissieZet: commissieZet,
-    geldKortingZet: kortingZet, geldOverzicht: overzicht, ledenvoordeelVoor, commissieVoor,
+  // Eén beperkte instelinterface voor de bevoegde kantoren en technische boardroom.
+  // De setterregels blijven hier; uitlezen en afrekenen staan daarbuiten.
+  return { geldPasprijzen: pasprijzen,
+    geldInstellingen: Object.freeze({ pasprijsZet, commissieZet, kortingZet }),
+    geldOverzicht: overzicht, ledenvoordeelVoor, commissieVoor,
     geldBetaaldienst: betaaldienst, geldBetaaldienstZet: betaaldienstZet, betaaldienstKosten,
     geldAiInkoop: aiInkoop, geldAiInkoopZet: aiInkoopZet };
 }

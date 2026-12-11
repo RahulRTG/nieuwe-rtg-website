@@ -13,8 +13,7 @@ const { wie: envelopWie } = require('../../opzet/envelop');
 const wieDeed = (req) => envelopWie(req) || 'boardroom';
 
 module.exports = (ctx) => {
-  const { app, officeAuth, boardroomAuth, veilig, stuur, afdelingen, kern,
-    geldOverzicht, geldPasprijzen, geldPasprijsZet, geldCommissieZet, geldKortingZet } = ctx;
+  const { app, officeAuth, boardroomAuth, veilig, stuur, afdelingen, kern, geldOverzicht, geldPasprijzen, geldInstellingen } = ctx;
 
   /* De geld-regie: RTG bepaalt de pasprijzen, de partnervergoeding (per genre
      of per zaak) en het ledenvoordeel per genre. De pasprijzen zijn publiek:
@@ -74,7 +73,7 @@ module.exports = (ctx) => {
 
   app.post('/api/office/geld', boardroomAuth, (req, res) => veilig(res, () => geldOverzicht()));
   app.post('/api/office/geld/pasprijs', boardroomAuth, (req, res) => veilig(res, () => {
-    const r = geldPasprijsZet(req.body || {});
+    const r = geldInstellingen.pasprijsZet(req.body || {});
     if (r.ok) afdelingen.audit(wieDeed(req), 'Pasprijs ' + r.pas + ' gezet op € ' + (r.maandCenten / 100).toFixed(2) + ' per maand (ex btw)');
     return r;
   }));
@@ -83,7 +82,7 @@ module.exports = (ctx) => {
      endpoint blijft bestaan en weigert met uitleg -- een verdwenen endpoint
      geeft 404 en dat leest als een storing, terwijl dit een besluit is. Er valt
      dus ook niets meer te auditen: een geweigerde zet verandert niets. */
-  app.post('/api/office/geld/commissie', boardroomAuth, (req, res) => veilig(res, () => geldCommissieZet(req.body || {})));
+  app.post('/api/office/geld/commissie', boardroomAuth, (req, res) => veilig(res, () => geldInstellingen.commissieZet(req.body || {})));
   // de betaaldienst: het tarief dat per kassabetaling DIRECT met de zaak wordt verrekend
   app.post('/api/office/geld/betaaldienst', boardroomAuth, (req, res) => veilig(res, () =>
     (req.body && (req.body.vastCenten != null || req.body.pct != null))
@@ -100,7 +99,7 @@ module.exports = (ctx) => {
   }));
 
   app.post('/api/office/geld/korting', boardroomAuth, (req, res) => veilig(res, () => {
-    const r = geldKortingZet(req.body || {});
+    const r = geldInstellingen.kortingZet(req.body || {});
     if (r.ok) afdelingen.audit(wieDeed(req), 'Ledenvoordeel ' + r.genre + ' gezet op ' + r.pct + '%');
     return r;
   }));

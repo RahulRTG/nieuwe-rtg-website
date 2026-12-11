@@ -46,7 +46,7 @@ test('2. de geld-regie kent geen commissie meer, en zegt waarom', () => {
 
   assert.equal(g.commissieVoor(db.data.suppliers[0]), 0, 'de regie geeft nul, wat er ook in de rij staat');
 
-  const zet = g.geldCommissieZet({ genre: 'restaurant', pct: 12 });
+  const zet = g.geldInstellingen.commissieZet({ genre: 'restaurant', pct: 12 });
   assert.equal(zet.status, 400, 'een commissie zetten hoort niet te kunnen');
   assert.match(zet.error, /geen commissie/, 'met de reden, niet met "ongeldig"');
   assert.match(zet.error, /betaaldienst/, 'en met wat het WEL kan zijn');

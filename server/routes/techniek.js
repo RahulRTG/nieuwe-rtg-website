@@ -12,12 +12,7 @@ const envelop = require('../opzet/envelop');
 const { log } = require('../log');
 
 module.exports = (kern) => {
-  const { app, accounts, anthropic, archief, betaal, beveilig, crypto, db, mail, save, sendPushToUser,
-          sessions, DATA_DIR, fs, path, LANDEN, keyVanCodenaam, talen, onboarding, geldPasprijsZet,
-          geldKortingZet, geldCommissieZet,
-          // de gedeelde inlogrem: dezelfde teller en dezelfde vijf minuten als elders
-    tooManyTries,
-          noteFailedTry, loginFails } = kern;
+  const { app, accounts, anthropic, archief, betaal, beveilig, crypto, db, mail, save, sendPushToUser, sessions, DATA_DIR, fs, path, LANDEN, keyVanCodenaam, talen, onboarding, geldInstellingen, tooManyTries, noteFailedTry, loginFails } = kern;
   const OWNER_EMAIL = eigenaar.OWNER_EMAIL;
 
   function staat() {
@@ -149,9 +144,7 @@ module.exports = (kern) => {
     res.json(r);
   });
 
-  const tctx = { app, accounts, anthropic, appUrl: kern.appUrl, archief, beveilig, wacht: kern.wacht, av: kern.antivirus, crypto, db, mail, save, sendPushToUser, zwaar, sessieSleutel,
-    LANDEN, keyVanCodenaam, talen, onboarding, staat, eigenaarUser, isEigenaar, magInzien, techAuth, eigenaarAlleen, ctx,
-    betaalRegie: kern.betaalRegie, geldPasprijsZet, geldKortingZet, geldCommissieZet, tooManyTries, noteFailedTry, loginFails, kern };
+  const tctx = { app, accounts, anthropic, appUrl: kern.appUrl, archief, beveilig, wacht: kern.wacht, av: kern.antivirus, crypto, db, mail, save, sendPushToUser, zwaar, sessieSleutel, LANDEN, keyVanCodenaam, talen, onboarding, staat, eigenaarUser, isEigenaar, magInzien, techAuth, eigenaarAlleen, ctx, betaalRegie: kern.betaalRegie, geldInstellingen, tooManyTries, noteFailedTry, loginFails, kern };
   require('./techniek/inlog')(tctx);   // de inlog op deze pagina, met rem en gelijk antwoord
   const bewaarDeel = require('./techniek/bewaren')(tctx);
   require('./techniek/functie')(tctx);

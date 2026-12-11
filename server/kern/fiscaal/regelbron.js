@@ -47,7 +47,7 @@ module.exports = function maakRegelbron(jaargangenIn) {
 
   // Het percentage van een categorie op een datum; de keuze zelf komt uit
   // ./tarief.js, dezelfde routine als voor de lopende tabel.
-  function tariefOp(landCode, cat, datum) {
+  function brontariefOpDatum(landCode, cat, datum) {
     const { regels } = regelsOp(landCode, datum);
     return regels ? uitTabel(regels.tarieven, cat) : null;
   }
@@ -66,5 +66,5 @@ module.exports = function maakRegelbron(jaargangenIn) {
     return { op: datum, bron, jaargangen: toegepast };
   }
 
-  return { regelsOp, tariefOp, stempel, heeftJaargangen: () => !!store() };
+  return { regelsOp, tariefOp: brontariefOpDatum, stempel, heeftJaargangen: () => !!store() };
 };

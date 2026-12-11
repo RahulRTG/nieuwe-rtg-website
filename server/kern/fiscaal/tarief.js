@@ -158,8 +158,8 @@ function uitTabel(tarieven, cat) {
 }
 
 // Het percentage voor deze zaak, uit de tabel zoals hij NU geldt.
-function tariefVan(s, cat) {
+function zaakBtwTarief(s, cat) {
   return uitTabel(LANDEN[landVan(s)].tarieven, cat);
 }
 
-module.exports = { landVan, basisCat, catVanItem, tariefVan, uitTabel, ETEN_GENRES };
+module.exports = { landVan, basisCat, catVanItem, tariefVan: zaakBtwTarief, uitTabel, ETEN_GENRES };

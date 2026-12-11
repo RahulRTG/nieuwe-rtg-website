@@ -28,7 +28,7 @@ function maakToezicht({ opslag, save, journaal, beleid, zwaar }) {
   function reg() {
     return opslag.bak('commandAgents');
   }
-  function claims() {
+  function toezichtClaims() {
     return opslag.bak('commandClaims');
   }
   const nu = () => Date.now();
@@ -79,7 +79,7 @@ function maakToezicht({ opslag, save, journaal, beleid, zwaar }) {
       return { mag: false, waarom: 'deze agent mag de handeling "' + w.actie + '" niet' };
     if (w.objectType && w.objectId) {
       const sleutel = w.objectType + ':' + w.objectId;
-      const c = claims()[sleutel];
+      const c = toezichtClaims()[sleutel];
       if (c && c.agent !== naam && t - c.at < 5 * 60 * 1000)
         return { mag: false, waarom: 'botsing: ' + c.agent + ' werkt al aan ' + sleutel };
     }
@@ -95,7 +95,7 @@ function maakToezicht({ opslag, save, journaal, beleid, zwaar }) {
     a.acties.push(t);
     if (w.centen) a.centen.push({ at: t, centen: Number(w.centen) });
     if (w.gelukt === false) a.mislukt++; else a.gelukt++;
-    if (w.objectType && w.objectId) claims()[w.objectType + ':' + w.objectId] = { agent: naam, at: t };
+    if (w.objectType && w.objectId) toezichtClaims()[w.objectType + ':' + w.objectId] = { agent: naam, at: t };
     /* Afwijking: minstens tien handelingen, en meer dan de helft mislukt.
        Onder de tien zegt een foutpercentage nog niets. */
     const totaal = a.gelukt + a.mislukt;

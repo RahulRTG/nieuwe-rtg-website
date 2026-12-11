@@ -50,7 +50,7 @@ module.exports = (ctx) => {
      straatsegment; dan is de zone zijn ouder. De reeksen draaien bewust op
      zone-niveau: fijner is een tijdreeks per lantaarnpaal (dat is een andere
      vraag), grover verliest het verschil tussen de haven en het centrum. */
-  function zoneVan(gebiedId) {
+  function stadszoneVanGebied(gebiedId) {
     const p = geo.pad(gebiedId);
     const z = p.find(g => g.niveau === 'zone');
     return z ? z.id : null;
@@ -64,7 +64,7 @@ module.exports = (ctx) => {
     if (!Number.isFinite(w)) return null;
     const s = String(sens || '').slice(0, 20);
     if (!s) return null;
-    const zone = zoneVan(gebied);
+    const zone = stadszoneVanGebied(gebied);
     if (!zone) return null;
     const t = Number.isFinite(Number(at)) ? Number(at) : nu();
     const R = reeksen();
@@ -152,7 +152,7 @@ module.exports = (ctx) => {
   }
 
   return {
-    BEWAAR, boek, reeks, trend, veeg, zoneVan,
+    BEWAAR, boek, reeks, trend, veeg, zoneVan: stadszoneVanGebied,
     api: {
       weefselReeks: ({ sens, gebied, laag, vanaf, tot }) => reeks({ sens, gebied, laag, vanaf, tot }),
       weefselTrend: ({ sens, gebied, dagen: d }) => trend({ sens, gebied, dagen: d }),

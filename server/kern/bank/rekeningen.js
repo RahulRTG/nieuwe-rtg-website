@@ -103,7 +103,7 @@ module.exports = (ctx) => {
     return { ok: true, rekeningen: eigen.map(publiek),
       totaalCenten: eigen.reduce((s, m) => s + Math.max(0, saldoVan(m.iban)), 0) };
   }
-  function detail(iban, codenaam) {
+  function rekeningDetail(iban, codenaam) {
     const m = rekMeta(iban);
     if (!magBij(m, codenaam)) return { status: 404, error: 'De rekening bestaat niet.' };
     return { ok: true, rekening: publiek(m) };
@@ -159,7 +159,7 @@ module.exports = (ctx) => {
 
   return {
     genIban, ibanControle,
-    rekeningOpen: open, rekeningenVanLid: vanLid, rekeningDetail: detail,
+    rekeningOpen: open, rekeningenVanLid: vanLid, rekeningDetail: rekeningDetail,
     rekeningBevries: bevries, rekeningRoodZet: roodZet, rekeningRoodKeur: roodKeur, rekeningSluit: sluit,
     bankLedenOverzicht: ledenbank.bankLedenOverzicht, bankLedenAkkoord: ledenbank.bankLedenAkkoord
   };

@@ -115,14 +115,14 @@ function maakVerplichting({ LOPEND, VERLENGING, STATUS, rij, tijd }) {
 
   /* Loopt de minimumtermijn af binnen `dagen`? Dit is wat een ronde zou vragen
      om VERLENGBAAR te zetten. De ronde zelf bestaat nog niet; de vraag wel. */
-  function verlooptBinnen(dagen, nuIso) {
+  function verplichtingenBinnenTermijn(dagen, nuIso) {
     const nuT = new Date(nuIso || new Date(tijd()).toISOString()).getTime();
     const grens = nuT + Math.max(0, dagen) * 86400000;
     return rij().filter(c => c.status === STATUS.ACTIEF)
       .filter(c => { const e = new Date(eindeVerbintenis(c)).getTime(); return e >= nuT && e <= grens; });
   }
 
-  return { verplichtingOp, termijnenTussen, eindeVerbintenis, verlooptBinnen };
+  return { verplichtingOp, termijnenTussen, eindeVerbintenis, verlooptBinnen: verplichtingenBinnenTermijn };
 }
 
 module.exports = { plusMaanden, perMaand, maakVerplichting };

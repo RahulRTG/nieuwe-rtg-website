@@ -17,7 +17,7 @@ module.exports = ({ db, nu = () => new Date(klok.nu()).toISOString() }) => {
         c.eindigtOp && (!iso(c.eindigtOp) || Date.parse(c.eindigtOp) <= Date.parse(nu()))) return false;
     return meldingen.magDienst(meldingen.beoordeel(c), dienst);
   }
-  function organisatie(org, dienst) {
+  function organisatieMagDienst(org, dienst) {
     if (!nieuw(dienst)) return true;
     const r = organisaties.vanOrganisatie(org);
     return !r || r.ok && contractMag(r.contract, dienst);
@@ -39,6 +39,6 @@ module.exports = ({ db, nu = () => new Date(klok.nu()).toISOString() }) => {
     // hetzelfde dossier/abonnement blijft bestaan voor de afhandeling.
     return contractMag(c, dienst);
   }
-  return { zaak, organisatie };
+  return { zaak, organisatie: organisatieMagDienst };
 };
 module.exports.fout = fout;

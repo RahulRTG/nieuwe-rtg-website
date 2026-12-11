@@ -111,7 +111,7 @@ function maakDeelnemer(binnen) {
   /* Het concept reist mee tussen apparaten. Een half getypt bericht dat weg is
      omdat je van telefoon naar laptop wisselde, is precies het soort verlies
      dat je niet aan de app vergeeft. */
-  function concept(key, gesprekId, tekst) {
+  function bewaarGespreksconcept(key, gesprekId, tekst) {
     eis(gesprekId, key);
     const st = standZet(key, gesprekId, 'concept', String(tekst || '').slice(0, MAX_TEKST) || null);
     save();
@@ -161,7 +161,7 @@ function maakDeelnemer(binnen) {
 
   return {
     wijzig, wis, reactie,
-    lees, vlag, concept,
+    lees, vlag, concept: bewaarGespreksconcept,
     levensteken, isAanwezig, typtNu, wieTypt, nudge
   };
 }

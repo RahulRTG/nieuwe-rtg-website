@@ -51,7 +51,7 @@ module.exports = (ctx) => {
 
   /* Hoeveel passen staan er nu op deze telplek? Telt de passen waarvan de
      laatste scan op deze plek en dag een 'in' was. */
-  function aanwezig(e, telplekId, dagId) {
+  function telFestivalAanwezigen(e, telplekId, dagId) {
     const stand = new Map();
     for (const s of e.scans || []) {
       if (s.telplek === telplekId && s.dag === dagId) stand.set(s.pas, s.richting);
@@ -95,7 +95,7 @@ module.exports = (ctx) => {
         return { stand: 'oranje', zin: 'Al gescand bij ' + vorige.poort + ', om ' + vorige.tijd + '.',
           pas: oordeel.pas, plek: oordeel.plek, telplek: tel, eerdere: vorige };
       }
-      const binnen = aanwezig(e, tel.id, oordeel.dag.id);
+      const binnen = telFestivalAanwezigen(e, tel.id, oordeel.dag.id);
       if (tel.capaciteit && binnen >= tel.capaciteit) {
         return { status: 409, stand: 'rood', zin: tel.naam + ' zit op de vergunde capaciteit (' + tel.capaciteit + ').',
           pas: oordeel.pas, plek: oordeel.plek, telplek: tel, vol: true };
@@ -165,5 +165,5 @@ module.exports = (ctx) => {
     return volgende();
   }
 
-  return { scan, scanBundel, telplekVan, aanwezig };
+  return { scan, scanBundel, telplekVan, aanwezig: telFestivalAanwezigen };
 };

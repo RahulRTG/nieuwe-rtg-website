@@ -59,7 +59,7 @@ module.exports = ({ crypto, nu = () => klok.datum().toISOString(), profiel = 'sa
     return bearer.reden(k.toegang, { doel: DOEL, scope: SCOPE });
   }
 
-  function gebruik(k) { bearer.gebruik(k.toegang); }
+  function verbruikSamencode(k) { bearer.gebruik(k.toegang); }
 
   function intrekken(k, actor, waarom) {
     if (k && k.toegang) bearer.intrekken(k.toegang, actor, waarom);
@@ -110,7 +110,7 @@ module.exports = ({ crypto, nu = () => klok.datum().toISOString(), profiel = 'sa
     }
   }
 
-  return { nieuw, zoek, reden, gebruik, intrekken, roteer, publiek, migreerLegacy };
+  return { nieuw, zoek, reden, gebruik: verbruikSamencode, intrekken, roteer, publiek, migreerLegacy };
 };
 
 module.exports.PROFIELEN = PROFIELEN;

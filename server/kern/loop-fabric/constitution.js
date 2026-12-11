@@ -79,9 +79,9 @@ function assertChangeReceipt(receipt) {
   return true;
 }
 
-function manifest(){return {schemaVersion:1,version:VERSION,rules:RULES,resolvedDecisions:RESOLVED_DECISIONS,
+function constitutionManifest(){return {schemaVersion:1,version:VERSION,rules:RULES,resolvedDecisions:RESOLVED_DECISIONS,
   genericLearningClosed:GENERIC_LEARNING_CLOSED,prohibitedCapabilities:PROHIBITED_CAPABILITIES,
   noLearningValueCapabilities:NO_LEARNING_VALUE_CAPABILITIES,genericClosedCapabilities:GENERIC_CLOSED_CAPABILITIES,
   aiScopes:AI_SCOPES};}
 module.exports={VERSION,RULES,AI_SCOPES,RESOLVED_DECISIONS,GENERIC_LEARNING_CLOSED,PROHIBITED_CAPABILITIES,
-  NO_LEARNING_VALUE_CAPABILITIES,GENERIC_CLOSED_CAPABILITIES,validateEligibility,assertChangeReceipt,manifest};
+  NO_LEARNING_VALUE_CAPABILITIES,GENERIC_CLOSED_CAPABILITIES,validateEligibility,assertChangeReceipt,manifest: constitutionManifest};

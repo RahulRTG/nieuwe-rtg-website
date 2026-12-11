@@ -43,6 +43,7 @@ on:
           - outputproof
           - mutationproof
           - appbewijs
+          - staging
       candidate:
         description: Volledige kandidaat-SHA; afzonderlijk van de workflow/runner-revisie
         type: string
@@ -92,6 +93,66 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  staging:
+    name: Geïsoleerde stagingrepetitie op een afzonderlijke kandidaat
+    if: github.event_name == 'workflow_dispatch' && inputs.scope == 'staging'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      CANDIDATE_SHA: ${{ inputs.candidate }}
+      RUNNER_SHA: ${{ github.sha }}
+      RTG_AI_UIT: '1'
+      RTG_EXTERNE_AI_UIT: '1'
+    steps:
+      - name: Alleen een exacte kandidaat
+        run: '[[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.candidate }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      # De werkmap kiest de bestaande vastgepinde Rust-toolchain.
+      - run: cargo build --release --locked
+        working-directory: motor
+      - name: Bron vastleggen
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          mkdir -p .release
+          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.RUNNER_SHA,startedAt:new Date().toISOString(),node:process.version}))'
+      - name: Trio, belasting, failover en Sentinel in wegwerpdata
+        run: node scripts/lokale-toetsomgeving.js node scripts/staging-repetitie.js 2>&1 | tee .release/staging-run.log
+      - name: Bewijs aan de exacte kandidaat binden
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs'),cp=require('node:child_process');
+          const start=JSON.parse(fs.readFileSync('.release/staging-runner.json'));
+          const proof=JSON.parse(fs.readFileSync('.release/staging-bewijs.json'));
+          const clean=require('./scripts/lib/stempel').eisSchoneBoom('stagingbewijs');
+          if(cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()!==start.commit||
+            !clean.ok||proof.bron.commit!==start.commit||proof.bron.boomVuil!==false||
+            !proof.geslaagd||!proof.tijdelijkeDataVerwijderd||!Number.isFinite(Date.parse(proof.gestart))||
+            !Number.isFinite(Date.parse(start.startedAt))||Date.parse(proof.gestart)<Date.parse(start.startedAt))
+            throw Error('Onvolledig, gewijzigd of niet passend stagingbewijs');
+          console.log('Exacte stagingrepetitie geslaagd; geen productievrijgave.');
+          NODE
+      - name: Bewaar stagingbewijs en foutlogs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: staging-${{ inputs.candidate }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .release/staging-*.json
+            .release/staging-*.log
+          if-no-files-found: error
+          retention-days: 30
+
   appbewijs:
     name: Volledige appmeting op een afzonderlijke kandidaat
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'appbewijs'

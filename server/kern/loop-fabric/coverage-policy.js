@@ -27,14 +27,15 @@ const DOMAINS=Object.freeze([
   ['governance',/^(democratie.*|rtgone|dom-samen|dom-overheid|dom-gemeente|vertegenwoordiging|contracten)$/],
   ['edge-ai',/^(kern-rahul|ov-aandacht|dom-bank-advies|ghost|oog|knelpunt)$/],
   ['health-care',/^(dom-care|ov-zorgprofiel|medicijnen|noodkaart)$/],
-  ['personal-life',/^(rechterhand|privekantoor|life|doelen|dagmetingen|gemoed|gewoonten|gedachten|training|tijdlijn|voeding|neiging|rust|kern-locatie|ov-spar)$/],
+  ['personal-life',/^(creator-prive|rechterhand|privekantoor|life|doelen|dagmetingen|gemoed|gewoonten|gedachten|training|tijdlijn|voeding|neiging|rust|kern-locatie|ov-spar)$/],
   ['media-culture',/^(podium|theater|mediaos|clips|dom-muziek|dom-galerij|dom-sport|dom-fluister|spellen)$/],
   ['foundationos',/^(opvangwijzer|office-school)$/],
   ['physical-commerce',/^(dom-doos)$/],
   ['platform',/.*/]
 ]);
 
-const PROHIBITED=new Set(['gedachten','member-dm','dom-notities','rtf-samen','noodkaart']);
+// Een eigen makersvergelijking geeft geen toestemming voor gedeeld Fabric-geheugen.
+const PROHIBITED=new Set(['creator-prive','gedachten','member-dm','dom-notities','rtf-samen','noodkaart']);
 const NO_VALUE=new Set(['kern-state','kern-live','kern-klok','kern-gids','ov-media','dom-asset','ov-browser','kern-taal']);
 const HUMAN=new Set([
   'dagmetingen','gemoed','medicijnen','ov-zorgprofiel','dom-care','opvangwijzer','dom-beschermdeur',

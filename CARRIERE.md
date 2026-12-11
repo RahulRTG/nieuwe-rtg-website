@@ -699,10 +699,17 @@ versie-instemming, gescheiden beoordeling, gebruiksblokkade en bronfacturen.
 `test/samenwerking-keten.test.js` doorloopt echte HTTP-routes met de echte
 facturatiemotor en herhaalt de factuuraanvraag na een procesherstart zonder
 duplicaat. De proeven gebruiken geïsoleerde testdata, geen productieaccounts.
-`test/creator-prive.test.js` en `test/samenwerking-scherm.e2e.js` bedienen de
+`test/creator-prive.e2e.js` en `test/samenwerking-scherm.e2e.js` bedienen de
 werkruimtes in Chromium. `test/mediaos-audio.test.js` en
 `test/mediaos-audio-bron.test.js` bewaken bronprojectie en toegang;
 `test/mediaos-audio-scherm.e2e.js` bedient de echte upload vanuit MediaOS en
 controleert stoppen, late tickets, verwijdering en drie schermbreedtes.
 Dit vervangt geen volledige CI, stagingproef, juridische beoordeling of
 go-livebesluit. Ongebouwde onderdelen hierboven blijven open werk.
+
+
+De private makerswerkruimte bewaart alleen het eigen werk en de eigen vergelijking.
+Deze inhoud krijgt geen deelname aan de algemene Loop Fabric, organisatorisch
+geheugen, cross-domain recall of AI-hergebruik. Dat is dezelfde inhoudsgrens als
+bij persoonlijke notities. Een eigen evaluatie blijft leesbaar in de werkruimte;
+zij is geen toestemming om daarvan een gedeeld leersignaal te maken.

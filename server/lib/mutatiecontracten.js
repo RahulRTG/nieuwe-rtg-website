@@ -38,13 +38,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-geld-b').CONTRACTEN,
   require('./mutatiecontracten-gelduit').CONTRACTEN,
   require('./mutatiecontracten-geld-lees').CONTRACTEN,
-  /* RTG Service: eenentwintig nieuwe schrijfroutes, en dus eenentwintig
-     contracten VOORAF -- MUTATIECONTRACT.md verbiedt `onbekend` voor wat nieuw
-     publiek aanroepbaar wordt. Eigen bestand om de reden hierboven. */
-  require('./mutatiecontracten-service').CONTRACTEN,
-  require('./mutatiecontracten-service-kantoor').CONTRACTEN,
-  require('./mutatiecontracten-service-zaak').CONTRACTEN,
-  require('./mutatiecontracten-service-bel').CONTRACTEN,
+  require('./mutatiecontracten-service-register').CONTRACTEN,
   require('./mutatiecontracten-supplier-notificaties').CONTRACTEN,
   require('./mutatiecontracten-credential').CONTRACTEN,
   require('./mutatiecontracten-rtfsamen').CONTRACTEN,

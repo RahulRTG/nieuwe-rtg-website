@@ -18,6 +18,14 @@ test('gevoelige keuzes falen gesloten en bewezen Fabric blijft zichtbaar',()=>{
   assert.equal(byId['loop-fabric'].classification,'LOOP_CAPABLE');
   assert.equal(byId.gedachten.classification,'PROHIBITED_FROM_LEARNING');
   assert.equal(byId.gedachten.participation.eligibility,'DENY');
+  const maker=byId['creator-prive'];
+  assert.equal(maker.domain,'personal-life');
+  assert.equal(maker.classification,'PROHIBITED_FROM_LEARNING');
+  assert.equal(maker.participation.eligibility,'DENY');
+  assert.deepEqual(maker.participation.allowedMemoryClasses,[]);
+  assert.equal(maker.participation.crossDomain,'DENY');
+  assert.equal(maker.participation.ai,'DENY');
+  assert.equal(maker.execution.readiness,'PROHIBITED');
   assert.equal(byId['tg-inlog'].classification,'HUMAN_REVIEW_REQUIRED');
   assert.equal(byId['tg-inlog'].participation.lawfulBasis,'UNDECIDED');
   assert.equal(byId['kern-state'].classification,'NO_LEARNING_VALUE');

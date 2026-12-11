@@ -51,7 +51,7 @@
         "server/kern/huis.js",
         "server/kern/invoer-lezer.js",
         "server/kern/magnaat-leven/regels-markt.js",
-        "server/kern/socialegraaf/lijn.js",
+        "server/kern/socialegraaf/lijnvakken.js",
         "server/kern/tijdlijn.js"
       ],
       "leden": 12,
@@ -805,7 +805,7 @@
       "overlap": 1,
       "a": "server/kern/kosten/factuurregel.js",
       "aNaam": "MAAND",
-      "b": "server/kern/socialegraaf/lijn.js",
+      "b": "server/kern/socialegraaf/lijnvakken.js",
       "bNaam": "MAANDEN",
       "leden": 12,
       "voorbeeld": [
@@ -2996,7 +2996,7 @@
       "waar": [
         {
           "bestanden": [
-            "server/kern/appstore/machtigingen.js"
+            "server/kern/appstore/niet-gebouwde-machtigingen.js"
           ],
           "leden": 6,
           "voorbeeld": [
@@ -3803,5 +3803,5 @@
       ]
     }
   ],
-  "bestanden": 4937
+  "bestanden": 4968
 }

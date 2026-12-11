@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-11",
-    "commit": "b3a871298"
+    "commit": "a81d84ad6"
   },
   "bronnen": {
     "schermroutes": {
@@ -3856,8 +3856,8 @@
         "public/shared/split.js",
         "server/kern/appcatalogus-rijen/deel1b.js",
         "server/kern/appgids-data/deel6.js",
-        "server/kern/mediaos/catalogus.js",
-        "server/kern/mediaos/leeg.js"
+        "server/kern/mediaos/leeg.js",
+        "server/kern/mediaos/stukbeelden.js"
       ]
     },
     {
@@ -12321,8 +12321,8 @@
         "public/shared/split.js",
         "server/kern/appcatalogus-rijen/deel1b.js",
         "server/kern/appgids-data/deel6.js",
-        "server/kern/mediaos/catalogus.js",
-        "server/kern/mediaos/leeg.js"
+        "server/kern/mediaos/leeg.js",
+        "server/kern/mediaos/stukbeelden.js"
       ]
     },
     {
@@ -14320,8 +14320,8 @@
         "public/shared/rosapps.js",
         "server/kern/appcatalogus-rijen/deel1b.js",
         "server/kern/appgids-data/deel6.js",
-        "server/kern/mediaos/catalogus.js",
         "server/kern/mediaos/leeg.js",
+        "server/kern/mediaos/stukbeelden.js",
         "server/kern/mediaos/zaakwereld.js"
       ]
     },

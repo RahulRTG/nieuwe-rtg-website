@@ -1,5 +1,43 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Beperkte lezers en eigenaren van beleid en projecties — 11 december 2026
+
+Bron `a81d84ad6` meet officieel **261 omvangwaarschuwingen**, één harde
+omvangoverschrijding en 118 naamgroepen. De omvangafspraak van 261 is gehaald.
+De route-interface telt **1329** namen en **216** gedeelde namen, maximaal 44
+per bestand, zonder ongebruikte kernimports. De ratels volgen die verbeterde
+metingen. Alle 272 oorspronkelijke vervaldata blijven ongewijzigd.
+
+Web, service en werelduitleg ontvangen uitsluitend hun benoemde mogelijkheden.
+De AI-controlelezing van service krijgt alleen handelingen, geen opslagrijen.
+Geld- en sociale uitleg kunnen lezen zonder beleid of relaties te bevestigen.
+De Life-check-in gebruikt de beperkte veiligheidslezer; een oude bewaakte
+verwijzing die deze bron stil oversloeg is hersteld en met een echte wacht en
+check-in beproefd. De modulevolgorde blijft behouden, ook bij later opgebouwde
+diensten en bibliotheken.
+
+Beleids- en machtigingscatalogi, privacyvragen, invoervalidatie, fiscale
+shiftbeelden, onderhoudstoegang, incidentbeelden, arcadevalidatie,
+kantooroverzichten, mediastukken en kalenderindeling hebben eigen modules.
+Geen vrijgavevoorwaarde, vraag, belastingregel of autorisatie is verwijderd.
+De spellenscanner benoemt de nieuwe arcadevalidator expliciet als helper.
+Het incidentbeeld wordt opgebouwd voordat de beschermstand het gebruikt.
+De compressiecontrole volgt de nieuwe eigenaar van de bestaande JSON-wrapper.
+
+De volledige officiële PostgreSQL/Redis-ronde slaagt op `66d85f369`:
+**229/229 tests in alle 70 bestanden**, zonder skips, op tijdelijke databases
+en Redis. Dit kwalificeert de bron tot en met de werelduitleginterfaces en gaat
+vooraf aan de laatste beleid- en projectieafsplitsingen. De latere reeksen
+slagen afzonderlijk: 121 beleidstoetsen, 30 Life-/grensproeven, 99 operationele
+proeven, 67 kantoor-/media-/webproeven en twaalf kalenderproeven. De eerdere
+invoerreeks had één Life-fout, die met de genoemde hercontrole is opgelost;
+de reeksen overlappen en zijn geen opgetelde platformkwalificatie.
+
+Alle 21 bronregistergeneratoren slagen op `a81d84ad6`. De volledige latere
+kandidaat vraagt nog haar eigen eindkwalificatie. De resterende omvangdoelen
+237, 220 en 169 en de gedeelde-kernnorm 194 zijn nog niet gehaald. Deze stand
+is voortgang in een open PR, geen gereedmelding voor main of productie.
+
 ## Atomische accountsynchronisatie en kleinere domeineigenaren — 11 december 2026
 
 Bron `5cd164f01` sluit een crashvenster in de legacy-accountspiegel: de

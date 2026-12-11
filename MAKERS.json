@@ -3,7 +3,7 @@
   "vastgelegd": "2026-12-11",
   "gemeten": {
     "makers": 8,
-    "bestanden": 81,
+    "bestanden": 83,
     "vormen": 17,
     "paren": 28,
     "metGedeeldeKern": 1,
@@ -13,7 +13,7 @@
     {
       "id": "websitemaker",
       "naam": "Website-maker",
-      "bestanden": 19,
+      "bestanden": 20,
       "vormen": 5,
       "talen": 9,
       "opslag": [
@@ -61,7 +61,7 @@
     {
       "id": "appstore",
       "naam": "App Store",
-      "bestanden": 45,
+      "bestanden": 46,
       "vormen": 6,
       "talen": 6,
       "opslag": [

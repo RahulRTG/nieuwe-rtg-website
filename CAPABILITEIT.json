@@ -228,7 +228,7 @@
       ]
     },
     {
-      "lijst": "server/kern/command/vermogens.js :: VERMOGENS",
+      "lijst": "server/kern/command/vermogenscatalogus.js :: VERMOGENS",
       "leden": 12,
       "draagt": [
         "label",
@@ -326,7 +326,7 @@
       "grens"
     ]
   },
-  "bestanden": 4937,
-  "bekeken": 4937,
+  "bestanden": 4968,
+  "bekeken": 4968,
   "kandidaten": 1251
 }

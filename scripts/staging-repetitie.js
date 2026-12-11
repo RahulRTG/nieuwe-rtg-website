@@ -113,7 +113,7 @@ async function wachtOpGezond(timeoutMs = 90000) {
     try {
       const r = await verzoek('/api/ready', {}, 1500);
       if (r.status === 200) return r;
-      laatste = 'HTTP ' + r.status;
+      laatste = 'HTTP ' + r.status + ': ' + JSON.stringify(r.data).slice(0, 600);
     } catch (e) { laatste = e.message; }
     await wacht(250);
   }
@@ -329,6 +329,7 @@ function sentinel(woorden) {
   });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error('Sentinel ' + woorden[0] + ' mislukte: ' + String(r.stderr || r.stdout || '').trim().slice(-600));
+  return String(r.stdout || '');
 }
 
 async function sentinelProef() {
@@ -438,6 +439,9 @@ async function hoofd() {
   } catch (e) {
     fout = e;
     resultaat.fout = e.message;
+    // Leg de onafhankelijke scan vast vóór de eigen tijdelijke keten verdwijnt.
+    try { resultaat.sentinelBijFout = JSON.parse(sentinel(['status'])); }
+    catch (diagnose) { resultaat.sentinelDiagnoseFout = diagnose.message; }
   } finally {
     await stopOmgeving();
     kopieerLog();

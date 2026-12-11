@@ -56,13 +56,18 @@ test('Sentinel bewaakt de echte procesgrens, standen en forwardingheaders',
   { timeout: 30000 }, async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-sentinel-e2e-'));
     const releaseRoot = path.join(tmp, 'release');
-    for (const map of ['server', 'public/dist', 'scripts', 'motor/src', 'motor/target/release'])
+    for (const map of ['server', 'public/dist', 'scripts', 'motor/src', 'motor/target/release', 'deploy'])
       fs.mkdirSync(path.join(releaseRoot, map), { recursive: true });
     const releaseBestanden = {
       'package.json': '{"name":"rtg-sentinel-proef","version":"1"}',
       'package-lock.json': '{}', 'motor/Cargo.toml': '[package]', 'motor/Cargo.lock': '',
       Dockerfile: 'FROM scratch', 'docker-compose.yml': 'services: {}', '.env.example': '',
       'SLO.json': '{}', 'RUST-MIGRATIES.json': '{"versie":1}',
+      'BEGROTING.json': '{"bedrag":100}', 'NIEUW-REGISTER.json': '{"versie":1}',
+      '.dockerignore': 'server/data', 'docker-compose.live.yml': 'services: {}',
+      'index.html': '<h1>RTG</h1>', 'VERWERKINGSREGISTER.md': 'verwerkingen', 'DATALEK.md': 'melding',
+      'deploy/start.sh': 'start', 'deploy/live.env': 'tijdelijk-geheim',
+      'SUITE.json': '{}', 'release-bewijs.json': '{}', '.rtg-proef.json': '{}',
       'server/app.js': 'veilig', 'public/dist/app.js': 'gebouwd',
       'scripts/start.js': 'start', 'motor/src/lib.rs': 'pub fn proef() {}'
     };
@@ -96,7 +101,33 @@ test('Sentinel bewaakt de echte procesgrens, standen en forwardingheaders',
       const start = await wachtOpBeheer(controle, token).catch(e => {
         throw new Error(e.message + (childFout ? '\n' + childFout : ''));
       });
-      assert.equal(start.body.release.ok, true);
+      assert.equal(start.body.release.ok, true, JSON.stringify(start.body.release.verschillen));
+      // De Node-producent en de onafhankelijke Rust-controleur moeten dezelfde
+      // runtime-invoer bewaken, ook registers die nooit in een vaste lijst stonden.
+      for (const rel of ['BEGROTING.json', 'NIEUW-REGISTER.json', 'deploy/start.sh', 'index.html']) {
+        const origineel = fs.readFileSync(path.join(releaseRoot, rel));
+        const gewijzigd = Buffer.from(origineel); gewijzigd[0] ^= 1;
+        fs.writeFileSync(path.join(releaseRoot, rel), gewijzigd);
+        let scan = await beheer(controle, token, '/v1/scan', {});
+        assert.equal(scan.body.release.ok, false, 'gewijzigd bestand: ' + rel);
+        assert.equal((await publiekVerzoek(publiek, '/api/goed')).status, 503);
+        fs.unlinkSync(path.join(releaseRoot, rel));
+        scan = await beheer(controle, token, '/v1/scan', {});
+        assert.equal(scan.body.release.ok, false, 'ontbrekend bestand: ' + rel);
+        fs.writeFileSync(path.join(releaseRoot, rel), origineel);
+        assert.equal((await beheer(controle, token, '/v1/scan', {})).body.release.ok, true);
+        assert.equal((await beheer(controle, token, '/v1/mode', {
+          mode: 'normaal', reden: 'Oorspronkelijke proefrelease teruggezet', bevestiging: 'HERSTEL RTG'
+        })).status, 200);
+      }
+      const nieuw = path.join(releaseRoot, 'LATER-REGISTER.json');
+      fs.writeFileSync(nieuw, '{}');
+      assert.equal((await beheer(controle, token, '/v1/scan', {})).body.release.ok, false, 'nieuw rootregister');
+      fs.unlinkSync(nieuw);
+      assert.equal((await beheer(controle, token, '/v1/scan', {})).body.release.ok, true);
+      assert.equal((await beheer(controle, token, '/v1/mode', {
+        mode: 'normaal', reden: 'Nieuw proefbestand verwijderd en gecontroleerd', bevestiging: 'HERSTEL RTG'
+      })).status, 200);
       const door = await publiekVerzoek(publiek, '/api/goed', {
         'X-Forwarded-For': '1.2.3.4', 'X-Forwarded-Proto': 'http'
       });

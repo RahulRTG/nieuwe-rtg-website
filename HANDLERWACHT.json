@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-11T17:04:17.526Z",
-  "commit": "964e92199",
+  "op": "2026-12-11T17:21:33.177Z",
+  "commit": "9a6545667",
   "boomVuil": false,
   "boomAnders": 5,
   "instrument": "scripts/handlerwacht.js",
@@ -946,6 +946,7 @@
     "server/kern/command/gezondheid-fundament.js",
     "server/kern/command/gezondheid-proef.js",
     "server/kern/command/gezondheid-taal.js",
+    "server/kern/command/gezondheid-verkeer.js",
     "server/kern/command/gezondheid.js",
     "server/kern/command/graaf.js",
     "server/kern/command/herkomst.js",
@@ -1086,6 +1087,7 @@
     "server/kern/concern/graaf-bevoegdheid.js",
     "server/kern/concern/graaf.js",
     "server/kern/concern/index.js",
+    "server/kern/concern/launch.js",
     "server/kern/concern/opslag.js",
     "server/kern/concern/persoon.js",
     "server/kern/concern/readiness.js",
@@ -1281,6 +1283,7 @@
     "server/kern/festival/artiest.js",
     "server/kern/festival/bezetting.js",
     "server/kern/festival/bundel.js",
+    "server/kern/festival/dagtijd.js",
     "server/kern/festival/dienst.js",
     "server/kern/festival/gast.js",
     "server/kern/festival/geheugen.js",
@@ -4085,6 +4088,7 @@
     "server/opzet/push.js",
     "server/opzet/pushregistratie.js",
     "server/opzet/rechterhand-dossier.js",
+    "server/opzet/reislezing.js",
     "server/opzet/routes-dwars-vervolg.js",
     "server/opzet/routes-dwars.js",
     "server/opzet/routes.js",
@@ -4106,6 +4110,7 @@
     "server/opzet/stroomtoegang.js",
     "server/opzet/taalroutes.js",
     "server/opzet/theater.js",
+    "server/opzet/thuistoegang.js",
     "server/opzet/toegangsmigraties.js",
     "server/opzet/transactietoegang.js",
     "server/opzet/trust-bewijs.js",
@@ -4123,6 +4128,7 @@
     "server/opzet/werelduitlegtoegang.js",
     "server/opzet/werktoegang.js",
     "server/opzet/zegelroutes.js",
+    "server/opzet/zorgtoegang.js",
     "server/papieren/datalek-vragen.js",
     "server/papieren/huidig.js",
     "server/papieren/index.js",
@@ -7409,7 +7415,7 @@
   },
   {
    "sleutel": "POST /api/betaaldiensttarief",
-   "bestand": "server/routes/kantoren/geld.js:37",
+   "bestand": "server/routes/kantoren/geld.js:36",
    "staat": "openbaar",
    "reden": "het betaaldiensttarief staat in de partnervoorwaarden"
   },
@@ -7421,7 +7427,7 @@
   },
   {
    "sleutel": "POST /api/claims",
-   "bestand": "server/routes/kantoren/geld.js:65",
+   "bestand": "server/routes/kantoren/geld.js:64",
    "staat": "openbaar",
    "reden": "de publieke claims voeden de voorwaardenpagina's, die je zonder inlog leest"
   },
@@ -9605,7 +9611,7 @@
   },
   {
    "sleutel": "POST /api/pasprijzen",
-   "bestand": "server/routes/kantoren/geld.js:22",
+   "bestand": "server/routes/kantoren/geld.js:21",
    "staat": "openbaar",
    "reden": "de prijslijst is publieke informatie"
   },
@@ -10313,7 +10319,7 @@
   },
   {
    "sleutel": "POST /api/sociaalbeleid",
-   "bestand": "server/routes/kantoren/geld.js:54",
+   "bestand": "server/routes/kantoren/geld.js:53",
    "staat": "openbaar",
    "reden": "de sociale afdracht is een publieke belofte (RTFoundation)"
   },

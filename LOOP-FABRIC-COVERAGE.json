@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3116,
+    "kernelFiles": 3119,
     "kernelGroups": [
       {
         "group": "_root",
@@ -190,7 +190,7 @@
       },
       {
         "group": "command",
-        "files": 75
+        "files": 76
       },
       {
         "group": "commerce",
@@ -202,7 +202,7 @@
       },
       {
         "group": "concern",
-        "files": 26
+        "files": 27
       },
       {
         "group": "connect",
@@ -250,7 +250,7 @@
       },
       {
         "group": "festival",
-        "files": 28
+        "files": 29
       },
       {
         "group": "fiscaal",
@@ -5141,6 +5141,7 @@
       "server/kern/loop-fabric/delivery.js",
       "server/kern/magnaat-capabilityvorm.js",
       "server/kern/magnaat-dekkingsmatrix.js",
+      "server/kern/magnaat-economische-motor/besluiten.js",
       "server/kern/magnaat-economische-motor/dag.js",
       "server/kern/magnaat-economische-motor/overzicht.js",
       "server/kern/magnaat-grootboek/boeken.js",
@@ -6627,8 +6628,8 @@
       "server/kern/command/bijstand-diagnose.js",
       "server/kern/command/bijstand-melden.js",
       "server/kern/command/bijstand-rtg.js",
-      "server/kern/command/gezondheid-bronnen.js",
       "server/kern/command/gezondheid-proef.js",
+      "server/kern/command/gezondheid-verkeer.js",
       "server/kern/command/gezondheid.js",
       "server/kern/command/incident-impact.js",
       "server/kern/command/index.js",
@@ -6726,6 +6727,7 @@
       "server/kern/experience/opslag.js",
       "server/kern/factuurcorrectie.js",
       "server/kern/festival/bezetting.js",
+      "server/kern/festival/dagtijd.js",
       "server/kern/festival/geheugen.js",
       "server/kern/festival/groep-toegang.js",
       "server/kern/festival/groep.js",
@@ -16384,7 +16386,7 @@
         "mutationRoutes": 1034,
         "declaredMutationSemantics": 333,
         "sourceFileCount": 208,
-        "kernelDependencyCount": 3009,
+        "kernelDependencyCount": 3012,
         "screenCount": 40,
         "sourceFiles": [
           "server/routes/agenda.js",
@@ -16431,7 +16433,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2985,
+        "kernelDependenciesOmitted": 2988,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -27561,7 +27563,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 2975,
+        "kernelDependencyCount": 2978,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/code.js",
@@ -27595,7 +27597,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2951,
+        "kernelDependenciesOmitted": 2954,
         "screens": [
           "public/apps/geld.html"
         ],
@@ -28242,7 +28244,7 @@
         "mutationRoutes": 4,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 2978,
+        "kernelDependencyCount": 2981,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/winkel.js",
@@ -28276,7 +28278,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2954,
+        "kernelDependenciesOmitted": 2957,
         "screens": [
           "public/apps/app.html"
         ],
@@ -28614,7 +28616,7 @@
         "mutationRoutes": 5,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 2975,
+        "kernelDependencyCount": 2978,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/vertaal.js",
@@ -28647,7 +28649,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 2951,
+        "kernelDependenciesOmitted": 2954,
         "screens": [
           "public/apps/vertaler.html"
         ],

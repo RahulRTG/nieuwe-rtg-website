@@ -1,5 +1,30 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+
+## Beperkte zorg- en reislezers, geldinstellingen en duurzaam herstel — 11 december 2026
+
+Bron `9a6545667` meet **258** omvangwaarschuwingen en één harde overschrijding.
+De route-interface telt **1319** namen, waarvan **204** gedeeld, maximaal 44
+per bestand en geen ongebruikte imports. Zorg en thuis zijn per rol begrensd;
+reisoverzichten krijgen alleen lezers en geldinstellingen hebben één eigenaar.
+De gerichte reeksen slagen: 126 zorg-/thuisproeven, 65 reisproeven en 52 proeven
+voor geldinstellingen. Festivaltijd, concernvrijgave en verkeersbeelden hebben
+eigen modules; alle 121 bijbehorende proeven slagen.
+
+De volledige databaseronde op `cdf68460c` faalde in twee van 70 bestanden.
+Deze run draaide op Node 24, maar beide fouten zijn daarna ook op Node 26
+vastgesteld. Accountwissing gebruikte indirect nog de oude orderingang;
+de beperkte ledeningang herstelt dit, met 11/11 controles op positie en echte
+PostgreSQL-accountwissing. Magnaat-replay bevestigt nu ook projectieherstel.
+De gerichte tegenproef faalt vóór die wijziging en slaagt erna zonder tweede
+lening; 26 economiecontroles en acht opeenvolgende workerproeven zijn groen.
+Een nieuwe volledige PostgreSQL/Redis-kwalificatie blijft nodig.
+
+Alle 21 registergeneratoren slagen op `9a6545667`. De vier verlopen afspraken
+voor omvang 237/220/169 en gedeelde namen 194 blijven open. Geen vervaldatum,
+vrijgavevoorwaarde of norm is verruimd.
+
+
 ## Transactieinterfaces, opslaglezers en ondertiteltransport — 11 december 2026
 
 Bron `964e92199` houdt de omvangmeting op **261** waarschuwingen en één harde

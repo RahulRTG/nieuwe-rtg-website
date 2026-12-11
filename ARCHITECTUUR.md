@@ -19,12 +19,12 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5587 |
-| servermodules (`server/**/*.js`) | 4992 |
+| servermodules (`server/**/*.js`) | 4998 |
 | routebestanden (`server/routes/**`) | 685 |
-| kernmodules (`server/kern/**`) | 3116 |
+| kernmodules (`server/kern/**`) | 3119 |
 | schermen (`public/**/*.html`) | 328 |
 | gedeelde browsermodules (`public/shared/*.js`) | 476 |
-| toetsbestanden (`test/*.test.js`) | 2994 |
+| toetsbestanden (`test/*.test.js`) | 2995 |
 | schermtoetsen (`test/*.e2e.js`) | 512 |
 
 ## 2. De weg van een verzoek
@@ -127,7 +127,7 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 211 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 204 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
@@ -137,7 +137,7 @@ zie §5 -- er zijn nog 211 kern-namen die meer dan één domein aanraakt.
 | `office` | 100 | 22 | 3 | 94 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 41 |
-| `techniek` | 80 | 20 | 1 | 66 |
+| `techniek` | 80 | 20 | 1 | 64 |
 | `zakelijk` | 13 | 2 | 0 | 0 |
 | `wereld` | 15 | 3 | 0 | 0 |
 
@@ -157,13 +157,13 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1320 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 211 |
-| daarvan door precies één domein | 1109 |
+| kern-namen die routes aanraken | 1319 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 204 |
+| daarvan door precies één domein | 1115 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
-Dat derde getal is de opening: 84% van wat er in de gedeelde zak zit, wordt door
+Dat derde getal is de opening: 85% van wat er in de gedeelde zak zit, wordt door
 precies één domein gebruikt. Dat hoort geen gedeelde kern te zijn maar bezit van dat
 domein. Alle vijf getallen staan in `NORM.json` aan een ratel en mogen alleen zakken.
 
@@ -190,10 +190,10 @@ sseToCustomer(5)
 | 40 | `server/routes/staff.js` |
 | 35 | `server/routes/auth/herstel.js` |
 | 35 | `server/routes/auth.js` |
-| 34 | `server/routes/techniek.js` |
 | 33 | `server/routes/auth/verificatie.js` |
 | 33 | `server/routes/member/voertuigen.js` |
 | 33 | `server/routes/vonk.js` |
+| 32 | `server/routes/techniek.js` |
 | 30 | `server/routes/member/voertuigen/charter.js` |
 | 30 | `server/routes/member/voertuigen/verkoop.js` |
 

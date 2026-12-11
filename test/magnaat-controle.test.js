@@ -59,7 +59,8 @@ test('korte samenvatting leest een begrensde actuele stand, ook bij duizenden pu
 
 test('meerdere dekkingsgaten leveren taken op met hun actuele punt en kantoor', () => {
   const { controle, graph } = omgeving();
-  const r = controle.planGaten(boardroom, { limiet: 3 });
+  let r;
+  assert.doesNotThrow(() => { r = controle.planGaten(boardroom, { limiet: 3 }); });
   assert.equal(r.ok, true);
   assert.equal(r.aangemaakt, 3, 'de planner moet meerdere taken tegelijk kunnen teruggeven');
   assert.equal(new Set(r.taken.map(t => t.id)).size, 3);

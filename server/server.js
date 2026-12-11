@@ -268,59 +268,7 @@ if (!DEMO) {
   } catch (e) { /* accounts nog niet klaar: dan meldt de golive-keuring het */ }
 }
 
-/* Het demopersoneel per leverancier staat als pure data in een kern-module. */
-const STAFF_SEED = Object.assign({}, require('./kern/staffseed').STAFF_SEED, require('./kern/staffseed2').STAFF_SEED);
-// demopersoneel bestaat alleen in demostand; in productie komt personeel
-// uitsluitend via de eigen zaak binnen (uitnodiging + eigen pincode)
-if (DEMO) {
-  /* Later toegevoegde demo-zaken (zoals De Ibiza Bode) ook op bestaande
-     demo-databases aanvullen; de verse seed draait immers maar een keer. */
-  for (const s of require('./seed/leveranciers').suppliers) {
-    if (!db.data.suppliers.some(x => x.code === s.code)) db.data.suppliers.push(JSON.parse(JSON.stringify(s)));
-  }
-  for (const [code, people] of Object.entries(STAFF_SEED)) {
-    /* heling: bij een allereerste start kunnen de drie werkers tegelijk
-       countStaff 0 zien en elk seeden; dubbele seed-rijen (zelfde naam+rol)
-       worden hier bij elke start weer opgeruimd */
-    const seedNamen = new Set(people.map(p => p[0] + '|' + p[1]));
-    const gezien = new Set();
-    for (const st of accounts.listStaff(code)) {
-      const k = st.name + '|' + st.role;
-      if (seedNamen.has(k) && gezien.has(k)) accounts.deactivateStaff(st.id); else gezien.add(k);
-    }
-    if (accounts.countStaff(code) === 0) {
-      /* createStaffZaai en niet createStaffSync: dit zijn 183 rijen met een
-         pincode die twee regels hierboven te lezen is. Op volle scrypt-kosten
-         duurde deze lus alleen al twintig seconden voor 'listen' -- zie
-         server/accounts/wachtwoord.js bij hashDemoSync voor het waarom en de
-         drie grendels eromheen. */
-      people.forEach(([name, role, func], i) => accounts.createStaffZaai({ supplierCode: code, name, role, func, pin: i === 0 ? '1234' : '5678' }));
-    }
-  }
-  // het restaurant en de beachclub zijn verbonden in het personeelsnetwerk,
-  // zodat het wisselen van afdeling (geaccrediteerd personeel) te proberen is
-  const net = db.data.supplierNet = db.data.supplierNet || { links: [], gesprek: {} };
-  if (!Array.isArray(net.links)) net.links = [];
-  if (!net.links.some(l => [String(l.a), String(l.b)].sort().join('|') === 'KIKUNOI|VORA')) {
-    net.links.push({ a: 'KIKUNOI', b: 'VORA', status: 'akkoord', doorCode: 'KIKUNOI', at: new Date().toISOString(), beslistAt: new Date().toISOString() });
-  }
-  // Demo van de "1x aanmelden"-inlog: een RTG-lid dat bij twee bedrijven op het
-  // rooster staat. Log in de personeels-app in met nora@rtg.example / werk en je
-  // landt meteen bij Sal de Mar, met Vora Beach Club als tweede werkplek om naar
-  // te wisselen. De personeelsrijen bestaan al (Nora Prins); we koppelen ze aan
-  // dit account via member_id, zodat de inlog ze allebei vindt.
-  try {
-    let nora = accounts.findByLogin('nora@rtg.example');
-    if (!nora) {
-      nora = accounts.createUserZaai({ username: 'nora', email: 'nora@rtg.example', password: process.env.DEMO_STAFF_PASS || 'werk', tier: 'rtg', realName: 'Nora Prins', phone: '+31600000002' });
-      accounts.setVerification(nora.id, 'verified');
-    }
-    for (const c of ['KIKUNOI', 'VORA']) {
-      const rij = accounts.listStaff(c).find(m => m.name === 'Nora Prins');
-      if (rij && rij.member_id == null) accounts.setStaffMember(rij.id, nora.id, nora.tier);
-    }
-  } catch (e) { /* demo-koppeling is optioneel */ }
-}
+const { STAFF_SEED } = require('./opzet/demopersoneel')({ db, accounts, DEMO });
 
 const app = express();
 
@@ -622,115 +570,9 @@ function demoLidInhoud() {
 
 /* ---------- endpoints ---------- */
 
-// Liveness: draait het proces? (Voor de load balancer/monitor, altijd 200 als
-// het proces leeft.)
-app.get('/api/health', (req, res) => {
-  const omgeving = testomgeving.status(process.env);
-  const model = require('./ai-stand').beschikbaarheid(anthropic);
-  res.json({
-    ok: true, ...omgeving, ai: model.modus, verwerking: model.verwerking,
-    betalen: betaal.AANBIEDER,
-    /* `active`: schrijft dit proces? `leider`: doet het het werk dat per
-       installatie een keer gebeurt (de backup)? Alleen in spreidingsmodus
-       (RTG_SPREIDING=1) verschillen ze. */
-    server: Number(process.env.RTG_SERVER || 1), active: db.writable, leider: !!db.leider,
-    domeinen: process.env.RTG_DOMAINS || 'alle',
-    // B10: code of passkey (kern/kantoor/productiedeur.js deurStand)
-    kantoordeur: require('./kern/kantoor/productiedeur').deurStand(),
-    pid: process.pid, up: Math.round(process.uptime())
-  });
-});
+require('./opzet/beschikbaarheidsroutes')({ app, testomgeving, anthropic, betaal, db, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand });
 
-/* De satelliet-ping en de /api/doos/-vloot (sleutelwacht, kloon, status,
-   meting, buurmelding, rapport) staan in server/routes/doos.js en worden
-   verderop met de andere routers gemount, nadat kern klaar is. De proxy- en
-   journaallagen die elke aanvraag omhullen, staan hierboven. */
-
-/* Alleen in de testsuite: twee opzettelijke storingen om de foutisolatie te
-   BEWIJZEN. /api/test/bug gooit een async fout (die ene aanvraag krijgt 500,
-   het proces leeft door); /api/test/crash laat dit proces echt sterven (de
-   vloot-toezichthouder moet hem herstarten, de andere apps merken niets). */
-if (process.env.NODE_ENV === 'test') {
-  app.post('/api/test/bug', async () => { throw new Error('opzettelijke testbug'); });
-  app.post('/api/test/crash', (req, res) => { res.json({ ok: true, doei: true }); setTimeout(() => process.exit(1), 50); });
-}
-
-// Readiness: mag deze instance verkeer krijgen? Controleert dat de datalaag
-// echt bruikbaar is (kan lezen). Een standby- of half-gestarte server geeft 503,
-// zodat de load balancer hem overslaat tot hij klaar is.
-app.get('/api/ready', (req, res) => {
-  let dataOk = false;
-  try { dataOk = !!db.data && typeof db.data === 'object'; } catch (e) { dataOk = false; }
-  // Echt klaar = de duurzame opslag is geladen. In Postgres-modus telt "geladen"
-  // pas als de gedeelde data binnen is en het RAM-venster uit het grootboek is
-  // bijgewerkt; zo krijgt een nog warmdraaiende instance nog geen verkeer van de
-  // load balancer (het boot-bottleneck-risico bij een herstart onder druk).
-  let klaar = dataOk;
-  try { klaar = opslagKlaar(); } catch (e) { klaar = false; }
-  let intrekking = { gekoppeld: false, soort: 'geen', gereed: false };
-  try { intrekking = require('./kern/intreksignaal').stand(); } catch (e) {}
-  const redisGereed = !process.env.REDIS_URL ||
-    (intrekking.gekoppeld && intrekking.soort === 'redis' && intrekking.gereed);
-  klaar = klaar && redisGereed;
-  let pool = null;
-  try { pool = pgPoolStatus(); } catch (e) { pool = null; }
-  res.status(klaar ? 200 : 503).json({
-    ready: klaar, data: dataOk, writable: !!db.writable, store: STORE,
-    ...(STORE === 'postgres' ? postgresSchrijfStand() : {}),
-    ...(pool ? { pool } : {}),
-    redis: process.env.REDIS_URL ? 'geconfigureerd' : 'uit', redisGereed,
-    intrekking, up: Math.round(process.uptime())
-  });
-});
-
-/* ---- failover-cluster (server/trio.js): drie servers, een actief ----
-   De poortwachter promoveert of degradeert een server via deze endpoints.
-   Alleen bereikbaar met de clustersleutel die het trio bij de start deelt;
-   draait de server los (zonder sleutel), dan bestaan ze feitelijk niet. */
-const CLUSTER_KEY = process.env.RTG_CLUSTER_KEY || null;
-app.post('/api/cluster/:actie', (req, res) => {
-  /* veiligGelijk en geen !==: dit is de sleutel waarmee een server actief wordt
-     gemaakt of teruggezet naar standby, en een gewone vergelijking stopt bij het
-     eerste verschillende teken. Op een netwerk waar je duizenden pogingen kunt
-     doen is dat een meetbaar verschil per positie. Overal elders in dit huis
-     staat al veiligGelijk; uitgerekend de zwaarste knop van het cluster stond
-     nog op de kale vergelijking. */
-  if (!CLUSTER_KEY || !veiligGelijk(String(req.get('x-rtg-cluster') || ''), CLUSTER_KEY)) return res.status(404).json({ error: 'Onbekend.' });
-  const nr = process.env.RTG_SERVER || '1';
-  if (req.params.actie === 'promote') {
-    /* `promote` maakt schrijvend EN leider; `promote?leider=0` maakt alleen
-       schrijvend. Dat tweede is de spreidingsmodus (server/trio-spreiding.js):
-       daar nemen alle gezonde servers verkeer aan, maar de klussen die per
-       installatie een keer horen te gebeuren blijven bij een. Zonder de
-       queryparameter verandert er niets aan wat de poortwachter altijd al deed. */
-    const wordtLeider = String(req.query && req.query.leider) !== '0';
-    // Eerst schrijfrecht, dan de verse data van schijf laden (bestaat er nog
-    // geen database, dan wordt de seed nu ook echt bewaard) en tot slot de
-    // realtime-tabellen (sessies, notificaties) opnieuw opbouwen.
-    db.writable = true;
-    db.leider = wordtLeider;
-    try { load(); migreerLokaleToegang(); initRealtime(); } catch (e) {
-      db.writable = false;
-      db.leider = false;
-      return res.status(500).json({ error: 'Data laden of migreren mislukte: ' + e.message });
-    }
-    console.log('[cluster] server ' + nr + (wordtLeider ? ' neemt over en is nu actief' : ' loopt mee en neemt verkeer aan'));
-    /* En meteen een backup. backupData() slaat alles over wat geen leider is
-       (die maken er terecht geen), en draait verder alleen op de dagteller. In de
-       trio-opstelling start ELKE server als standby, dus tot deze regel was er
-       na een overname tot 24 uur lang geen verse backup -- juist in het uur
-       waarin er net iets is omgevallen. Een meelopende server valt hier vanzelf
-       doorheen: die is wel schrijvend maar geen leider. */
-    try { backupData(); } catch (e) { console.warn('[cluster] backup na overname mislukt:', e.message); }
-  } else if (req.params.actie === 'demote') {
-    db.writable = false;
-    db.leider = false;
-    console.log('[cluster] server ' + nr + ' gaat terug naar standby');
-  } else return res.status(400).json({ error: 'Onbekende actie.' });
-  res.json({ ok: true, active: db.writable, leider: !!db.leider });
-});
-
-
+const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, backupData: () => backupData() });
 
 /* ---------- echte accounts (registreren / inloggen) ---------- */
 
@@ -756,48 +598,8 @@ const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
    klein, hoeveel er ook gepost wordt. De publieke Salon-foto's worden via de
    /media-route uitgeserveerd; snaps komen alleen eenmalig als data-URL terug. */
 const media = require('./media').maakMedia({ dir: DATA_DIR });
-/* RTG Webmaker (kern/webmaker.js): de eigen site van een lid. Staat hier en
-   niet eerder omdat hij de mediastore nodig heeft: een foto die uit de
-   bibliotheek valt of wordt weggehaald, moet ook van schijf. */
-/* Merken met vestigingen (kern/webmerk.js) en de Website-maker kennen elkaar:
-   de maker vraagt bij elke bewaring welke huisstijl er voor deze zaak geldt,
-   het merk laat zijn hoofdontwerp door de maker uitrollen. Late binding
-   daarom -- webmerk bestaat een regel later. */
-let webmerk = null;
-const webmaker = require('./kern/webmaker')({ db, save, crypto, schoon, media,
-  merkHuisstijl: z => webmerk && webmerk.huisstijlVoorZaak(z) });
-webmerk = require('./kern/webmerk')({ db, save, scho: schoon, webmaker, findSupplier });
-/* De haak vullen die de poortwachters boven express.static hebben gezet: een
-   verzoek op een gekoppelde hostnaam krijgt de GEPUBLICEERDE site als HTML.
-   De boardroom-schakelaar staat standaard uit; zolang die dicht is gebeurt hier
-   niets en valt het verzoek gewoon door naar de site van het huis. */
-const webdomeinHtml = require('./kern/webdomein-html');
-eigenWeb.serveer = (req, res, next) => {
-  try {
-    const staat = db.data && db.data.techniek && db.data.techniek.functies;
-    if (!functies.functieAan('dom-eigendomein', staat)) return next();
-    const host = String(req.headers.host || '').split(':')[0];
-    const d = webmaker.siteVoorHost(host);
-    if (!d) return next();
-    const s = d.zaakCode ? findSupplier(d.zaakCode) : null;
-    // wat er BUITEN staat is de gepubliceerde stand, nooit het concept
-    const site = webplatform.losSite(webmaker.publiekeStand(d), s, true);
-    const pad = req.path === '/' ? '' : req.path.replace(/^\//, '').replace(/\/$/, '');
-    const html = webdomeinHtml.render(site, pad);
-    if (html == null) return res.status(404).type('text/plain').send('Deze pagina bestaat niet.');
-    res.type('html').send(html);
-  } catch (e) { next(); }
-};
-/* RTG Web Platform (kern/webplatform.js): genereert bedrijfssites uit het
-   zaakprofiel en lost de live zaakdata-blokken op bij het openen. */
-/* Wie van het personeel op de bedrijfssite mag staan: een publicatiebesluit
-   van de leiding, geen veld in de personeelsadministratie. */
-const webmakerTeam = require('./kern/webmaker-team')({ db, save, listStaff: accounts.listStaff });
-const webplatform = require('./kern/webplatform')({ db, team: webmakerTeam });
-/* Een site lezen in je eigen taal: dezelfde vertaallaag als de berichten. */
-const webplatformTaal = require('./kern/webplatform-taal')({ vertaler: require('./translate') });
-// AI in de Website-maker: past een ontwerp aan op een opdracht; bewaart niets zelf
-const webmakerAi = require('./kern/webmaker-ai')({ anthropic, schoon });
+const { webmaker, webmerk, webmakerTeam, webplatform, webplatformTaal, webmakerAi } = require('./opzet/webdiensten')({ db, save, crypto, schoon, media, findSupplier, eigenWeb, functies, accounts, anthropic });
+
 require('./media/montage')({ app, media, data: () => db.data, accounts });   // /media: fail-closed, zie daar
 // Eenmalige verhuizing van al bestaande base64-foto's (Salon + snaps) naar de
 // mediastore, zodat ook oude data het geheugen niet meer belast. Alleen de
@@ -832,17 +634,7 @@ function leesUploadDataUrl(fname) {
 const { sessiestroom } = require('./opzet/stroomtoegang')({ app, db, crypto, bewerkCollectie, accounts,
   resolveSession, sseClients, sseSend, speelOpnieuw, meldingenVan: sess => meldingenVan(sess) });
 
-/* Welke bakken een lid ziet en afvinkt: ./opzet/meldingenlezen.js. */
-const { meldingenVan, markeerGelezen } = require('./opzet/meldingenlezen').maakMeldingenLezer((naam) => db.data.notifications[naam]);
-
-app.post('/api/notifications', auth, (req, res) => {
-  res.json({ notifications: meldingenVan(req.session) });
-});
-app.post('/api/notifications/read', auth, (req, res) => {
-  markeerGelezen(req.session.key); // alleen de eigen bak, nooit de gedeelde pas-bak
-  save();
-  res.json({ ok: true });
-});
+const { meldingenVan } = require('./opzet/meldingsroutes')({ app, auth, db, save });
 
 /* ---------- RTFoundation-koppeling: een lid (oppas, opa/oma, familie) koppelt
    met zijn RTG-pas een gezinsprofiel, zodat de meldingen uit dat gezin hier in
@@ -1028,30 +820,7 @@ function idGeverifieerd(sess) {
    toevoegen, chatten, bellen en snappen. Kinderprofielen hebben ouderakkoord
    nodig voordat een vriendschap actief wordt. */
 
-app.post('/api/push/subscribe', auth, (req, res) => {
-  if (!webpush) return res.status(501).json({ error: 'Push niet beschikbaar.' });
-  const sub = req.body.subscription;
-  if (!sub || !sub.endpoint) return res.status(400).json({ error: 'Ongeldige subscription.' });
-  // SSRF-afweer: het endpoint komt van de client en de server POST daar later
-  // naartoe. Alleen https naar bekende push-diensten; anders weigeren en melden
-  // (een intern/metadata-adres hier is een SSRF-poging).
-  if (!ssrf.pushEndpointOk(sub.endpoint)) {
-    if (beveilig) beveilig.meld('ssrf-push', 'kritiek',
-      'Push-subscription met een niet-vertrouwd endpoint geweigerd (mogelijke SSRF): ' + String(sub.endpoint).slice(0, 120),
-      { bron: 'user:' + (req.session.account ? req.session.account.id : req.ip) });
-    return res.status(400).json({ error: 'Ongeldig push-endpoint.' });
-  }
-  const list = db.data.pushSubs[req.session.tier] = (db.data.pushSubs[req.session.tier] || []);
-  if (!list.some(s => s.endpoint === sub.endpoint)) list.push(sub);
-  // echte accounts krijgen ook een persoonlijke push-lijst (voor o.a. RTFoundation-meldingen)
-  if (req.session.account) {
-    const uid = req.session.account.id;
-    const ulist = db.data.pushSubsUser[uid] = (db.data.pushSubsUser[uid] || []);
-    if (!ulist.some(s => s.endpoint === sub.endpoint)) ulist.push(sub);
-  }
-  save();
-  res.json({ ok: true });
-});
+require('./opzet/pushregistratie')({ app, auth, webpush, ssrf, beveilig, db, save });
 
 /* Eén tik betaalt: één factuur ({invoiceId}) of alles wat openstaat ({all:true}).
    De echte Face ID-/Apple Pay-verificatie gebeurt op het toestel; de server
@@ -1060,140 +829,13 @@ app.post('/api/push/subscribe', auth, (req, res) => {
 
 
 
-/* Vertaal een bericht naar de taal van de ontvanger. Iedereen schrijft in de
-   eigen taal; de lezer krijgt het in de zijne (en andersom). */
-/* Publiek, want de taalkiezer staat al op het inlogscherm. Maar wel met een
-   rem, en zonder inlog gaat er niets naar de AI-aanbieder: het woordenboek
-   volstaat voor de knoppen die een uitgelogde bezoeker ziet. Zie de toelichting
-   bij magAi in server/translate.js. */
-app.post('/api/translate', require('./rem')({ windowMs: 60000, limit: 30 }), async (req, res) => {
-  const text = String(req.body.text || '').slice(0, 1500);
-  const to = talen.taalVan(req.body.to); // elke actieve wereldtaal mag als doel
-  const from = req.body.from || undefined; // translate valideert tegen het register
-  // De beslissing staat in kern/aipoort.js, zodat hij beproefd kan worden zonder
-  // server en zonder AI-sleutel. Hier stond een regex op de HEADER, en die keurde
-  // "Bearer x" goed: een doorgeefluik naar de aanbieder zonder enig account.
-  const ingelogd = aiPoort.magAi(req);
-  try {
-    const out = await i18n.translate(text, to, from, { ai: ingelogd });
-    res.json(out);
-  } catch (e) {
-    res.json({ text, translated: false });
-  }
-});
+require('./opzet/taalroutes')({ app, talen, aiPoort, i18n });
 
-/* Wereldtalen: de actieve talen voor de taalkiezers in alle apps (publiek;
-   ook de inlogschermen tonen de kiezer al). De schakelaars zelf zitten in de
-   RTG Boardroom (/api/boardroom/talen). */
-// Publiek en voor iedereen gelijk (alleen Boardroom-schakelaars sturen het), en
-// bij elke app-boot geraakt: een response-cache haalt dit uit de staart. De
-// sleutel is de handtekening van de actieve set, dus een taal aan/uit zetten
-// verandert de sleutel en de cache is meteen ongeldig (geen staleness).
-const talenCache = require('./lib/cache').antwoordCache({ ttl: 3600000, max: 8, sleutel: () => 'talen:' + talen.handtekening() });
-/* De losse GitHub Pages-voordeur (index.html in de repositoryroot) draait op
-   rahulrtg.github.io en gebruikt dezelfde taal-API. Alleen die vaste publieke
-   voordeuren krijgen CORS; andere oorsprongen kunnen de response niet lezen. */
-const { OORSPRONGEN: UI_CORS_ORIGINS } = require('./lib/voordeuren');
-app.use(['/api/talen', '/api/vertaal/ui'], (req, res, next) => {
-  const origin = String(req.get('origin') || '');
-  if (UI_CORS_ORIGINS.has(origin)) {
-    res.set('Access-Control-Allow-Origin', origin);
-    res.set('Vary', 'Origin');
-    res.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.set('Access-Control-Allow-Headers', 'Content-Type');
-  }
-  if (req.method === 'OPTIONS') return res.status(204).end();
-  next();
-});
-// talen: de actieve set (voor autodetectie + vertaling) en de VOLLEDIGE wereld
-// (alle 114, met een aan/uit-vlag) zodat de taalkiezer alle landvlaggen toont.
-app.post('/api/talen', talenCache, (req, res) => res.json({ talen: talen.actieve(), alle: talen.alle() }));
+const { zegel } = require('./opzet/zegelroutes')({ app, auth, supplierAuth, accounts, DATA_DIR, logActivity });
 
-/* ---------- RTG Zegel: bewijs zonder tonen (offline verifieerbaar) ----------
-   Een lid bewijst een FEIT aan een partner (18+, geldig lid, welke pas) zonder
-   de onderliggende data te tonen. Het zegel is een Ed25519-token dat de partner-
-   /PDA-app met alleen de publieke sleutel controleert -- dus offline. Het
-   onderwerp is een paarsgewijs pseudoniem: twee venues kunnen een lid niet
-   matchen. Zie server/lib/zegel.js. */
-const zegel = require('./lib/zegel').maakZegel({ dataDir: DATA_DIR });
-const zegelfeiten = require('./kern/zegelfeiten').maakZegelfeiten({ accounts });
-// de publieke sleutel: hiermee verifieert een partner-app een zegel zonder server.
-app.get('/api/zegel/sleutel', (req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=300');
-  res.json({ sleutel: zegel.publiekeSleutel(), alg: 'ed25519' });
-});
-// een lid maakt een momentbewijs voor een partner: alleen de GEVRAAGDE en WARE
-// feiten gaan mee (selectieve onthulling); ruwe gegevens komen er nooit in.
-app.post('/api/zegel/maak', auth, (req, res) => {
-  const sess = req.session;
-  const partner = typeof req.body.partner === 'string' ? req.body.partner.slice(0, 64) : null;
-  const gevraagd = Array.isArray(req.body.claims) && req.body.claims.length ? req.body.claims : ['lid'];
-  // wat er getekend mag worden staat in kern/zegelfeiten.js (een leeftijd alleen als hij GEZIEN is)
-  const { claims, nietBewezen } = zegelfeiten(sess, gevraagd);
-  const seed = sess.key || (sess.account && sess.account.id) || 'onbekend';
-  const geldigMin = Math.max(1, Math.min(60, Number(req.body.geldigMin) || 5));
-  const token = zegel.zegel({ codenaam: seed, partner, claims, geldigMin });
-  res.json({ token, claims, sub: zegel.pseudoniem(seed, partner), geldigMin, nietBewezen });
-});
-// een partner/PDA controleert een zegel (kan ook offline met de publieke sleutel).
-app.post('/api/zegel/controleer', (req, res) => {
-  res.json(zegel.controleer(String((req.body && req.body.token) || '')));
-});
-// een leverancier voert een officiele ID-/leeftijdscontrole uit met het Zegel:
-// de server verifieert opnieuw (vertrouwt de client niet) en legt de controle
-// vast in het activiteitenlog. Nooit de echte naam, alleen het bewezen feit en
-// het paarsgewijze pseudoniem; RTG staat er met de handtekening garant voor.
-app.post('/api/supplier/zegel/check', supplierAuth, (req, res) => {
-  const r = zegel.controleer(String((req.body && req.body.token) || ''));
-  const claims = r.geldig ? (r.claims || {}) : {};
-  const samenvatting = r.geldig
-    ? (Object.keys(claims).map(k => k === 'pas' ? 'pas ' + claims[k] : k).join(', ') || 'geen claims')
-    : ('afgewezen (' + (r.reden || 'ongeldig') + ')');
-  logActivity(req.supplier.code, req.actor, 'ID-/leeftijdscheck via Zegel: ' + (r.geldig ? 'geldig · ' + samenvatting : samenvatting));
-  res.json(r);
-});
-/* Aanwezigheid: elke receptie/entree ziet hoeveel mensen er binnen zijn en de
-   verdeling man/vrouw. Bewust alleen GEAGGREGEERD -- nooit per persoon, nooit
-   een naam. De deur telt op en af; bij het sluiten leeg je de teller. */
-function aanwezigVan(code) { const a = db.data.aanwezig = db.data.aanwezig || {}; return a[code] = a[code] || { man: 0, vrouw: 0, onbekend: 0, updated: null }; }
-function aanwezigTel(a) { return { man: a.man || 0, vrouw: a.vrouw || 0, onbekend: a.onbekend || 0, binnen: (a.man || 0) + (a.vrouw || 0) + (a.onbekend || 0), updated: a.updated }; }
-app.post('/api/supplier/aanwezig', supplierAuth, (req, res) => res.json({ aanwezig: aanwezigTel(aanwezigVan(req.supplier.code)) }));
-app.post('/api/supplier/aanwezig/pas', supplierAuth, (req, res) => {
-  const a = aanwezigVan(req.supplier.code);
-  const groep = ['man', 'vrouw', 'onbekend'].includes(req.body.groep) ? req.body.groep : null;
-  if (!groep) return res.status(400).json({ error: 'Kies man, vrouw of onbekend.' });
-  const delta = Math.max(-1, Math.min(1, parseInt(req.body.delta, 10) || 0));
-  a[groep] = Math.max(0, (a[groep] || 0) + delta);
-  a.updated = new Date().toISOString();
-  save();
-  sseToSupplier(req.supplier.code, 'sync', { scope: 'aanwezig' });
-  res.json({ aanwezig: aanwezigTel(a) });
-});
-app.post('/api/supplier/aanwezig/leeg', supplierAuth, (req, res) => {
-  const a = aanwezigVan(req.supplier.code);
-  a.man = 0; a.vrouw = 0; a.onbekend = 0; a.updated = new Date().toISOString();
-  save();
-  logActivity(req.supplier.code, req.actor, 'zette de aanwezigheidsteller op nul');
-  sseToSupplier(req.supplier.code, 'sync', { scope: 'aanwezig' });
-  res.json({ aanwezig: aanwezigTel(a) });
-});
-/* Het UI-woordenboek van een pagina in een keer naar een ACTIEVE wereldtaal:
-   zo draait de hele app (elke pagina, elk scherm) in elke taal die de
-   boardroom aan laat staan. De route is publiek omdat ook de voordeur vóór
-   inloggen in de toesteltaal moet staan. Twee remmen begrenzen modelkosten:
-   per IP én installatiebreed. De vertaallaag groepeert de regels bovendien in
-   echte batches in plaats van één modelaanroep per knop te doen. */
-const uiVertaalPerIp = require('./rem')({ windowMs: 60000, limit: 30 });
-const uiVertaalGlobaal = require('./rem')({ windowMs: 60000, limit: 180, key: () => 'alle-ui' });
-const uiBronnen = require('./lib/ui-bronnen').maakUiBronnen(PUBLIC_DIR, [path.join(PUBLIC_DIR, '..', 'index.html')]);
-/* De vertaalkast: interface-tekst die een herstart overleeft. Dit is de ENIGE
-   plek die hem vult, want dit is de enige route waar `uiBronnen` al bewijst dat
-   een regel werkelijk uit de code van dit huis komt. Wat een lid typt gaat langs
-   /api/vertaal en komt dus nooit op schijf te staan. Zie lib/vertaalkast.js. */
-const vertaalkast = require('./lib/vertaalkast').maakVertaalkast({ dir: DATA_DIR });
-i18n.setVertaalkast(vertaalkast);
-app.post('/api/vertaal/ui', uiVertaalPerIp, uiVertaalGlobaal,
-  require('./lib/ui-vertaling')({ talen, i18n, uiBronnen }));
+require('./opzet/aanwezigheidsroutes')({ app, supplierAuth, db, save, sseToSupplier, logActivity });
+
+require('./opzet/ui-vertaalroutes')({ app, talen, i18n, PUBLIC_DIR, DATA_DIR, path });
 
 /* ---------- partnerkanaal: boeken zonder pas ----------
    Publieke endpoints (geen login): partner opzoeken, reizen ophalen en

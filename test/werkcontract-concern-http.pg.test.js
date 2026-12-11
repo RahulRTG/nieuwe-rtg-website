@@ -39,7 +39,10 @@ test('arbeidscontract leest Concern over HTTP en PostgreSQL, ook na wijziging op
     const datum = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
     try {
       const a = await start('a'), b = await start('b');
-      const owner = ok(await api(a, 'auth/login', { login: env.RTG_OWNER_EMAIL, password: env.DEMO_PASS })).token;
+      // Twee demo-workers kunnen tijdens bootstrap dezelfde eigenaarsrij bijwerken.
+      // Alleen die expliciete login-race mag opnieuw; normale accountfouten blijven fouten.
+      const owner = ok(await require('./lib/login-na-demoherstart')(() =>
+        api(a, 'auth/login', { login: env.RTG_OWNER_EMAIL, password: env.DEMO_PASS }))).token;
       const email = 'contract-lid@fixture.test', password = 'ContractLidFixture123!';
       const nieuw = ok(await api(a, 'auth/register', { name: 'Contractlid', email,
         phone: '0612345678', password, geboortedatum: '1985-05-05' }));

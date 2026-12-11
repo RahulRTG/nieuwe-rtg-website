@@ -61,18 +61,21 @@ module.exports = ({ bronnen, instellingen }) => {
     const uit = [], roosterBekend = []; let patroon = 0;
     for (const dag of r.days || []) {
       for (const p of dag.staff || []) {
+        /* scheduleFor vult ontbrekende persoonsdagen met een rekenpatroon.
+           Dat is geen toegezegde dienst of vrije dag en kan geen verlof of
+           dekking bewijzen. Ook een afwezigheid overschrijft alleen de
+           getoonde shift; zij maakt een ontbrekend rooster niet vastgesteld. */
+        const vastgesteld = vast[dag.date] && vast[dag.date][p.id];
+        if (!vastgesteld) { patroon++; continue; }
         const m = /(\d{2}:\d{2})-(\d{2}:\d{2})/.exec(String(p.shift || ''));
-        // Alleen een gelezen dienst of expliciet 'Vrij' bewijst deze persoonsdag.
         if ((m && T.interval({ datum: dag.date, van: m[1], tot: m[2] })) || /^vrij$/i.test(String(p.shift || '').trim()))
           roosterBekend.push({ persoon: String(p.id), datum: dag.date });
-        if (!m) continue;                                   // 'Vrij' of onbekend: geen dienst
-        const bron = vast[dag.date] && vast[dag.date][p.id] ? 'vastgesteld' : 'patroon';
-        if (bron === 'patroon') patroon++;
-        uit.push({ persoon: String(p.id), datum: dag.date, van: m[1], tot: m[2], bron });
+        if (!m) continue;
+        uit.push({ persoon: String(p.id), datum: dag.date, van: m[1], tot: m[2], bron: 'vastgesteld' });
       }
     }
     ontbreekt.push({ veld: 'diensten', reden: 'Het rooster kijkt ' + DAGEN_VOORUIT + ' dagen vooruit (kern/personeel.js); een verjaardag of verzoek verder weg heeft nog geen dienst om vrij te geven.' });
-    if (patroon) ontbreekt.push({ veld: 'diensten', reden: patroon + ' dienst(en) komen uit het standaardpatroon en niet uit een vastgesteld rooster.' });
+    if (patroon) ontbreekt.push({ veld: 'diensten', reden: patroon + ' persoonsdag(en) hebben geen vastgesteld rooster; het standaardpatroon bewijst geen dienst, vrije dag of dekking.' });
     return { diensten: uit, roosterBekend };
   }
 

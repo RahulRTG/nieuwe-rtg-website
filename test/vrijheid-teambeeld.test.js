@@ -24,7 +24,8 @@ function bronnen(extra) {
   const dienstverband = { 'user-101': 'ENT1', 'user-102': 'ENT1', 'user-103': 'ENT1', 'user-105': 'ANDERE' };
   const bron = Object.assign({
     accounts: { listStaff: (code) => code === 'KIKUNOI' ? staff : [] },
-    findSupplier: () => ({ roosterVast: { [VANDAAG]: { 2: 'Ochtend 07:00-15:00' } } }),
+    findSupplier: () => ({ roosterVast: Object.fromEntries([0, 1, 2].map(n => [plus(n),
+      Object.fromEntries(staff.map(s => [s.id, n === 2 && s.id === 3 ? 'Vrij' : 'Ochtend 07:00-15:00']))])) }),
     vestigingVanUnit: (code) => code === 'KIKUNOI' ? { id: 'V1', entiteit: 'ENT1', units: ['KIKUNOI'] } : null,
     employmentVanPersoon: (p) => dienstverband[p] ? [{ id: 'e-' + p, persoon: p, entiteit: dienstverband[p], van: '2025-01-01', tot: null, actief: true }] : [],
     scheduleFor: () => ({ days: [0, 1, 2].map(n => ({ date: plus(n), staff: staff.map(s => ({ id: s.id, shift: n === 2 && s.id === 3 ? 'Vrij' : 'Ochtend 07:00-15:00' })) })) }),
@@ -52,7 +53,7 @@ test('het teambeeld komt uit de bronnen, en zegt wat ontbreekt', () => {
   assert.ok(t.mensen.every(m => !('lid' in m)), 'het ledennummer gaat niet mee in het beeld');
   const d = t.diensten.find(x => x.persoon === '2' && x.datum === VANDAAG);
   assert.deepEqual([d.van, d.tot, d.bron], ['07:00', '15:00', 'vastgesteld']);
-  assert.equal(t.diensten.find(x => x.persoon === '1').bron, 'patroon');
+  assert.ok(t.diensten.every(x => x.bron === 'vastgesteld'));
   assert.ok(!t.diensten.some(x => x.persoon === '3' && x.datum === plus(2)), 'Vrij is geen dienst');
   assert.deepEqual(t.kwalificaties, [{ persoon: '3', code: 'KASSA_L3', geldigTot: '2027-01-01', afgetekendDoor: 'rtg:Kantoor RTG' }]);
   const velden = t.ontbreekt.map(o => o.veld);
@@ -152,7 +153,9 @@ test('een waargenomen vrije dag verschilt van een ontbrekende persoonsregel', ()
 test('wachtend verlof hervat op hetzelfde verzoek met het actuele rooster', () => {
   const datum = plus(20);
   let days = [];
-  const { h, db } = huis({ scheduleFor: () => ({ days }) });
+  const { h, db } = huis({ scheduleFor: () => ({ days }),
+    findSupplier: () => ({ roosterVast: Object.fromEntries(days.map(d => [d.date,
+      Object.fromEntries(d.staff.map(s => [s.id, s.shift]))])) }) });
   const beleid = h.beleidVoor('KIKUNOI');
   const verzoek = { soort: 'VRIJE_DAG', categorie: 'SCHEDULE_FLEXIBILITY', persoon: '2', datum };
   const v = h.motor.vraag('KIKUNOI', h.teambeeld('KIKUNOI'), verzoek,
@@ -181,4 +184,37 @@ test('wachtend verlof hervat op hetzelfde verzoek met het actuele rooster', () =
     { door: '2', beleid, sleutel: 'wacht-en-hervat' });
   assert.equal(replay.herhaling, true);
   assert.equal(replay.verzoek.id, v.id);
+});
+
+
+test('een standaardpatroon bewijst geen vrije dag, werkdienst of dekking voor verlof', () => {
+  const { h, db } = huis({ findSupplier: () => ({ roosterVast: {} }) });
+  const t = h.teambeeld('KIKUNOI');
+  assert.deepEqual(t.diensten, []);
+  assert.deepEqual(t.roosterBekend, []);
+  for (const datum of [VANDAAG, plus(2)]) {
+    const r = h.motor.vraag('KIKUNOI', t,
+      { soort: 'VRIJE_DAG', categorie: 'RTG_DAY', persoon: '3', datum },
+      { door: '3', beleid: h.beleidVoor('KIKUNOI', true) });
+    assert.equal(r.verzoek.code, 'rooster-onbekend');
+    assert.equal(r.verzoek.stand, 'HUMAN_REVIEW');
+    assert.equal(h.motor.beoordeelMens('KIKUNOI', t, r.verzoek.id,
+      { door: '1', besluit: 'APPROVED' }).status, 409);
+  }
+  assert.deepEqual(db.data.vrijheid.KIKUNOI.boekingen, []);
+});
+
+test('een vastgesteld eigen rooster krijgt geen dekking van onbevestigde collega-diensten', () => {
+  const { h, db } = huis({ findSupplier: () => ({ roosterVast: {
+    [VANDAAG]: { 2: 'Ochtend 07:00-15:00' }
+  } }) });
+  h.instellingen.zetEisen('KIKUNOI', [{ weekdag: 1, van: '07:00', tot: '15:00',
+    minBezetting: 2, vereist: { KASSA_L3: 1 } }], { door: '1', leidinggevende: true });
+  const t = h.teambeeld('KIKUNOI');
+  const r = h.motor.vraag('KIKUNOI', t,
+    { soort: 'VRIJE_DAG', categorie: 'RTG_DAY', persoon: '2', datum: VANDAAG },
+    { door: '2', beleid: h.beleidVoor('KIKUNOI', true) });
+  assert.notEqual(r.verzoek.uitkomst, 'AUTO_APPROVED');
+  assert.notEqual(r.verzoek.stand, 'SCHEDULED');
+  assert.deepEqual(db.data.vrijheid.KIKUNOI.boekingen, []);
 });

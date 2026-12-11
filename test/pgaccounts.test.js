@@ -119,4 +119,41 @@ if (!URL) {
       a.upsertStaff(Object.assign({ id: 6000002, name: 'Opnieuw' }, basis)));
     await a.sluit();
   });
+
+  test('pg-accounts: een committed wijziging verliest zijn melding niet bij wegvallen van de schrijver', async t => {
+    for (const soort of ['user', 'staff', 'delete']) await t.test(soort, async () => {
+      const a = nieuw(), b = nieuw();
+      try {
+        await leeg(a);
+        if (soort === 'delete') await a.upsertUser(userRow(42));
+        const meldingen = [];
+        await b.luister(payload => meldingen.push(payload));
+        const query = a.pool.query.bind(a.pool);
+        a.pool.query = async (sql, params) => {
+          const resultaat = await query(sql, params);
+          // De echte PostgreSQL-ronde is klaar. Een proces kan hier verdwijnen
+          // voordat JavaScript nog een query verstuurt. Geen databasefout of
+          // nagebootste NOTIFY: de ontvanger blijft een echte tweede verbinding.
+          if (/\b(?:INSERT INTO|DELETE FROM)\b/.test(sql))
+            throw new Error('proef: schrijver weg na databaseantwoord');
+          return resultaat;
+        };
+        const schrijf = soort === 'staff'
+          ? () => a.upsertStaff({ id: 42, supplier_code: 'PROEF', name: 'Test', pin_hash: 'test',
+            role: 'staff', active: 1, created_at: new Date().toISOString() })
+          : soort === 'delete' ? () => a.deleteUser(42)
+            : () => a.upsertUser(userRow(42, { sessies_vanaf: 12345 }));
+        await assert.rejects(schrijf, /schrijver weg/);
+        const tabel = soort === 'staff' ? 'supplier_staff' : 'users';
+        const { rows } = await b.pool.query('SELECT * FROM ' + tabel + ' WHERE id=42');
+        assert.equal(rows.length, soort === 'delete' ? 0 : 1, 'de verandering is echt committed');
+        if (soort === 'user') assert.equal(Number(rows[0].sessies_vanaf), 12345);
+        const verwacht = (soort === 'staff' ? 'staff' : 'user') + ':42:';
+        for (let i = 0; i < 100 && !meldingen.some(m => m.startsWith(verwacht)); i++)
+          await new Promise(resolve => setTimeout(resolve, 10));
+        assert.equal(meldingen.some(m => m.startsWith(verwacht)), true,
+          'iedere committed wijziging meldt zichzelf, ook zonder volgende JavaScript-stap');
+      } finally { await a.sluit(); await b.sluit(); }
+    });
+  });
 }

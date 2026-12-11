@@ -135,17 +135,26 @@ function maakPgAccounts({ url, log, onFout }) {
      instance blijven gewoon werken; daar is de melding voor. */
   const BRON = require('crypto').randomBytes(6).toString('hex');
 
+  /* Ook het oude spiegelpad moet wijziging en melding samen committen. Twee
+     losse pool.query-aanroepen lieten een crashvenster: PostgreSQL had de
+     nieuwe sessiegrens al, maar andere workers kregen nooit de NOTIFY. Deze
+     ene SQL-opdracht commit beide of geen van beide, ook als het proces het
+     antwoord niet meer ontvangt. De requestparticipant heeft zijn eigen
+     transactionele commitpad in pgaccounts-commit.js. */
+  async function schrijfEnMeld(sql, waarden, soort, id) {
+    const n = waarden.length;
+    await pool.query(`WITH wijziging AS (${sql})
+      SELECT pg_notify($${n + 1}, $${n + 2})`,
+    [...waarden, KANAAL, soort + ':' + id + ':' + BRON]);
+  }
   async function upsertUser(row) {
-    await pool.query(upUserSQL(), USER_COLS.map(c => waarde(row, c)));
-    await pool.query('SELECT pg_notify($1, $2)', [KANAAL, 'user:' + row.id + ':' + BRON]);
+    await schrijfEnMeld(upUserSQL(), USER_COLS.map(c => waarde(row, c)), 'user', row.id);
   }
   async function upsertStaff(row) {
-    await pool.query(upStaffSQL(), STAFF_COLS.map(c => row[c] === undefined ? null : row[c]));
-    await pool.query('SELECT pg_notify($1, $2)', [KANAAL, 'staff:' + row.id + ':' + BRON]);
+    await schrijfEnMeld(upStaffSQL(), STAFF_COLS.map(c => row[c] === undefined ? null : row[c]), 'staff', row.id);
   }
   async function deleteUser(id) {
-    await pool.query('DELETE FROM users WHERE id = $1', [id]);
-    await pool.query('SELECT pg_notify($1, $2)', [KANAAL, 'user:' + id + ':' + BRON]);
+    await schrijfEnMeld('DELETE FROM users WHERE id = $1', [id], 'user', id);
   }
 
   const pasAccountWijzigingenToe = require('./pgaccounts-commit')({

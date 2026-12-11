@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T14:16:54.380Z",
-    "commit": "70a6b08d8",
+    "op": "2026-12-11T16:12:32.154Z",
+    "commit": "0addf5c91",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -14628,6 +14628,14 @@
       "module": "server/opzet/opslagstart.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "opstartopslag.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/opstarttoegang.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "opvangleden.test.js": {

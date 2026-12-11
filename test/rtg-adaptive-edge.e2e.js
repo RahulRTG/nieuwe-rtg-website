@@ -495,6 +495,9 @@ test('de balk flikkert niet bij een scroll van de software, en een wiel werkt zo
         const m = await volgBalk(page, async () => {
           await page.mouse.wheel(0,700);await page.clock.runFor(350);
           await page.waitForFunction(()=>window.__publicWheelDelivered===true);
+          // De nepklok bestuurt de Edge-timers, niet de native wielanimatie.
+          // Een eerste scroll-event bewijst nog niet de vereiste verplaatsing.
+          await page.waitForFunction(y=>scrollY>y+100,before);
         }, 700);
         assert.equal(m.edge2, false, 'de landing hoort zonder Edge 2 te draaien; dan meet deze proef de verkeerde weg');
         assert.ok(m.y > before+100, 'het wiel scrolde het geopende artikel niet (' + before+' -> '+m.y + ')');

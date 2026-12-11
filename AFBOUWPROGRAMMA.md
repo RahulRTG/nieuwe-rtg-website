@@ -16,6 +16,12 @@ browsertegenproef slagen zonder skips. Enter bereikt het bestaande formulier
 precies eenmaal. Dit bewijst de invoerreparatie, nog niet de oorzaak van de
 videobel-timeout in de volledige kandidaatmeting of een nieuwe livegang.
 
+De bredere browserreeks vond daarnaast een te vroege scrollmeting: de eerste
+native scrollgebeurtenis viel vóór de vereiste verplaatsing, terwijl de
+JavaScript-nepklok al verstreken was. De proef wacht nu op dezelfde bestaande
+eis van meer dan 100 pixels. De vier scrollproeven slagen op Node 26.14.0;
+de productcode, afstandseis en controle van de gesloten Edge zijn gelijk.
+
 ## Scherminventaris bewaart apppakketten als product — 11 december 2026
 
 De 364 HTML-bronnen zijn verklaard: 330 publieke bronnen, 28 ontwerpbestanden,

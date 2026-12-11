@@ -9,10 +9,11 @@ function routesMet(samenRtf) {
   require('../server/routes/rtfschool')({ app, samenRtf,
     rtf: { verifieerProfiel() { return { handle: 'rtf:A:1', codenaam: 'A',
       gast: false, g: { code: 'A' } }; } },
+    ...require('../server/opzet/leertoegang')({
     schoolbieb: { overzicht: leeg, catalogus: leeg, installeer: leeg,
       verwijder: leeg, mijnApps: () => [] },
     beroepenbieb: { overzicht: leeg, catalogus: leeg, installeer: leeg,
-      verwijder: leeg, mijnApps: () => [] },
+      verwijder: leeg, mijnApps: () => [] } }),
     tooManyTries() { return false; }, noteFailedTry() {}, loginFails: new Map()
   });
   return routes;

@@ -1,4 +1,4 @@
-/* Pasprijzen lezen en instellen via dezelfde wettelijke productladder.
+/* Pasprijzen lezen en instellen via dezelfde bestaande productladder.
    Vaste en contractuele treden behouden hun bestaande prijsgrenzen. */
 'use strict';
 const ladder = require('../pasladder');

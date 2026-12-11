@@ -165,7 +165,9 @@ test('startup bindt Samen, boarding, WerkOS en partnercodes aan de migratiepoort
   assert.match(bron, /werk: \(\) => kern\.bedrijf\.migreerSleutels\(bewerkCollectie\)/);
   assert.match(bron, /partner: \(\) => kern\.partnerOudeCodes\.migreerOudeCodes\(\)/);
   assert.match(bron, /startPostgres:\s*startPostgresMetToegang/);
-  assert.match(bron, /load\(\); migreerLokaleToegang\(\); initRealtime\(\)/);
+  assert.match(bron, /require\('\.\/opzet\/clusterbesturing'\)\(\{[^\n]*load, migreerLokaleToegang, initRealtime/);
+  const cluster = fs.readFileSync(path.join(__dirname, '..', 'server', 'opzet', 'clusterbesturing.js'), 'utf8');
+  assert.match(cluster, /load\(\); migreerLokaleToegang\(\); initRealtime\(\)/);
 });
 
 /* Gedragsbewijs van de echte coördinator: oude bronproeven keken alleen naar

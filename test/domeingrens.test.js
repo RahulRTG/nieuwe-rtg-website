@@ -138,3 +138,16 @@ test('handelsinterfaces behouden de bronfuncties zonder beheer of opslag aan led
   assert.throws(() => require('../server/opzet/handelstoegang')({ retail: onvolledig, autoverkoop, beveiliging }),
     /Handelsinterface mist retailCatalogus/, 'onvolledige bedrading faalt bij opbouw');
 });
+
+test('de plaatslaag verdraagt een ontbrekende beveiligingsdienst en leest een latere koppeling', () => {
+  const bronnen = {};
+  const kern = { plaats: { plaatsBron: (id, doel, lees) => { bronnen[id] = lees; } },
+    werkplekken: { zakenVan: key => key === 'user-bewaker' ? [{ code: 'WACHT' }] : [] } };
+  const hulp = { accounts: {}, findSupplier: code => code === 'WACHT' ? { code, type: 'beveiliging' } : null };
+  assert.doesNotThrow(() => require('../server/opzet/plaatsbronnen')(kern, hulp));
+  assert.deepEqual(bronnen.bevpost('bewaker', 'user-bewaker'), []);
+  kern.beveiligingPlaatsen = Object.freeze({ bevIsBeveiliging: s => s.type === 'beveiliging',
+    bevPosten: () => [{ id: 'P1', naam: 'Post 1', lat: 12, lng: -68 }] });
+  assert.equal(bronnen.bevpost('bewaker', 'user-bewaker')[0].id, 'bevpost:WACHT:P1');
+  assert.deepEqual(bronnen.bevpost('ander', 'user-ander'), [], 'alleen de eigen werkplekken worden zichtbaar');
+});

@@ -109,6 +109,7 @@ module.exports = [
   /* EEN WETTELIJKE PLICHT IS GEEN FUNCTIE MET EEN SCHAKELAAR. Zelfde regel als
      /api/privacy in kern/platformregister/bediening.js. */
   { bestand: 'server/bewaarveger.js', reden: 'wist gegevens die over hun bewaartermijn zijn (AVG); een wettelijke plicht hoort niet achter een functieschakelaar, en uitzetten betekent hier bewaren wat weg moet' },
+  { bestand: 'server/kern/appstore/media-inhoud.js', reden: 'de herstelklok maakt bevestigde foto-wisopdrachten af en ruimt achtergebleven onvoltooide opslag op via dezelfde duurzame collectiepoort. Ook na stoppen of uitzetten van de app moet de eigen wisopdracht doorgaan; de klok verleent geen toegang, uploadt of publiceert niets. media-herstel begrenst elke ronde tot twintig verwijzingen en herleest onder het SQL-slot; appstore-media en de SQLite/PostgreSQL-crashproeven bewaken dat herstel' },
   { bestand: 'server/routes/techniek/bewaren.js', reden: 'de opruimknop van diezelfde bewaartermijnen, en hij hangt onder /api/techniek -- dat is bediening en geen functie (kern/platformregister/bediening.js)' },
 
   /* TWEE DIE HUN EIGEN SCHAKELAAR AL HEBBEN, en die staat niet in de

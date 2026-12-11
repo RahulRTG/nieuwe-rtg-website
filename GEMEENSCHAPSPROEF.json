@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T21:22:18.732Z",
-    "commit": "2d6997e08",
+    "op": "2026-12-11T21:40:24.777Z",
+    "commit": "eb09fbed7",
     "boomVuil": false,
-    "boomAnders": 18,
+    "boomAnders": 15,
     "instrument": "scripts/gemeenschapsproef.js",
     "node": "v26.15.0",
     "invoer": {
@@ -37,7 +37,7 @@
       "status": 200,
       "ziet": "gevonden: true, 1 lid",
       "fout": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "nr": 2,
@@ -49,7 +49,7 @@
       "status": 200,
       "ziet": "alle vijf in de ledenlijst: true",
       "fout": null,
-      "ms": 4
+      "ms": 5
     },
     {
       "nr": 3,
@@ -85,7 +85,7 @@
       "status": 200,
       "ziet": "meldingen +1, stand: concept",
       "fout": null,
-      "ms": 7
+      "ms": 4
     },
     {
       "nr": 6,
@@ -97,7 +97,7 @@
       "status": 200,
       "ziet": "stand actief, verschilt: niets",
       "fout": null,
-      "ms": 5
+      "ms": 4
     },
     {
       "nr": 7,
@@ -109,7 +109,7 @@
       "status": 200,
       "ziet": "B ziet: actief, A ziet: actief, codenaam van de andere kant: false",
       "fout": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "nr": 8,
@@ -145,7 +145,7 @@
       "status": 200,
       "ziet": "2 regels, elke inbreng gedekt: true",
       "fout": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "nr": 11,
@@ -157,7 +157,7 @@
       "status": 200,
       "ziet": "stand stemmen, eigen stem voor, tussenstand null",
       "fout": null,
-      "ms": 10
+      "ms": 9
     },
     {
       "nr": 12,
@@ -169,7 +169,7 @@
       "status": 200,
       "ziet": "eindstand aangenomen, 4 voor / 1 tegen / 1 onthouding",
       "fout": null,
-      "ms": 4
+      "ms": 3
     },
     {
       "nr": 13,
@@ -296,11 +296,11 @@
     "tweede": "een besloten genootschap met een eigen beheerder en een lid (geen drager)"
   },
   "ids": {
-    "genootschap": 1797024145084,
-    "tweede": 1797024145096,
-    "verbond": "vbff078249f1c9625e",
-    "beraad": 1797024145114,
-    "bijeenkomst": 1797024145139
+    "genootschap": 1797025228735,
+    "tweede": 1797025228747,
+    "verbond": "vb9c37b2c2eac3aacf",
+    "beraad": 1797025228760,
+    "bijeenkomst": 1797025228781
   },
   "telling": {
     "schakels": 15,

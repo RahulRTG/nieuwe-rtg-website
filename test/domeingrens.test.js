@@ -25,6 +25,43 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
 
+test('opvanglezers en vakvoorstellen bewaren de rol en de juiste late bron', () => {
+  const kantoor = { bord: () => ({ dossiers: 2 }) };
+  let kinderen, schema;
+  const ontvangen = [];
+  const deuren = require('../server/opzet/zorgtoegang')({ opvangKantoor: kantoor,
+    opvang: () => kinderen, vakschema: () => schema,
+    opvangwijzer: () => ({ overzicht: (...args) => {
+      ontvangen.push(args); return { opvangen: [{ naam: 'De tuin' }], eigen: ['privaat'] };
+    } }) });
+  kinderen = { overzicht: code => ({ code }) };
+  schema = { aanvaard: id => id, voorstel: () => 'voorstel' };
+  assert.deepEqual(deuren.opvangKantoor.bord(), { dossiers: 2 });
+  assert.deepEqual(deuren.kinderopvangZaak.overzicht('zaak-1'), { code: 'zaak-1' });
+  assert.equal(deuren.kinderopvangZaak.dossierLijst, undefined);
+  assert.equal(deuren.opvangKantoor.kindMeld, undefined);
+  assert.equal(deuren.kinderopvangOuder.kindMeld, undefined);
+  assert.deepEqual(deuren.kinderopvangAanbod.overzicht('ongewenste-identiteit'), { opvangen: [{ naam: 'De tuin' }] });
+  assert.deepEqual(ontvangen, [[]], 'de anonieme bron kan geen identiteit doorgeven');
+  assert.equal(deuren.kinderopvangAanbod.vraag, undefined);
+  assert.equal(deuren.vakschemaLid.voorstel, undefined);
+  assert.equal(deuren.vakschemaVakman.aanvaard, undefined);
+  assert.equal(deuren.vakschemaVakman.voorstel(), 'voorstel');
+  assert.equal(deuren.vakschemaLid.aanvaard('eigen-keuze'), 'eigen-keuze');
+  for (const deur of Object.values(deuren)) assert.equal(Object.isFrozen(deur), true);
+});
+
+test('zaakhosts ontvangen geen ledenboekingen en leden geen zakelijk omzetbord', () => {
+  let bron;
+  const deuren = require('../server/opzet/thuistoegang')({ thuis: () => bron });
+  bron = { thuisMijnHuizen: vlag => [vlag], thuisZakelijkBord: () => ({ omzet: 1 }) };
+  assert.deepEqual(deuren.thuisZaak.thuisMijnHuizen('zaak:1'), ['zaak:1']);
+  assert.equal(deuren.thuisZaak.thuisBoek, undefined);
+  assert.equal(deuren.thuisZaak.thuisMijnReizen, undefined);
+  assert.equal(deuren.thuisLid.thuisZakelijkBord, undefined);
+  assert.equal(Object.isFrozen(deuren.thuisZaak), true);
+});
+
 test('transactieopslag geeft zaakroutes geen ledenhistorie en leden geen zaakorderlijst', () => {
   const ordersVanKlant = key => [{ customerKey: key }];
   const ordersVanZaak = code => [{ supplierCode: code }];

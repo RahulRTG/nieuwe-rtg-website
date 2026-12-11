@@ -3,7 +3,7 @@
    draaien dus achter de kantoor-inlog; de werkvormen-route hangt aan de
    leverancierskant zodat een zaak ziet welke gereedschapskisten zij heeft. */
 module.exports = (kern) => {
-  const { app, officeAuth, supplierAuth, regering, opvang, afdelingshotel, werkvormen, afdelingen } = kern;
+  const { app, officeAuth, supplierAuth, regering, opvangKantoor: opvang, afdelingshotel, werkvormen, afdelingen } = kern;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   const wie = req => String((req.body && req.body.naam) || '').trim();
 

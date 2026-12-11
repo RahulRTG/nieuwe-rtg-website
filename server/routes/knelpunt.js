@@ -47,7 +47,7 @@ module.exports = (kern) => {
   const AANVOERBRONNEN = {
     werk: maakWerkbron(() => kern.werkKnelpunt?.openVacatures),
     opleiding: maakOpleidingbron(() => kern.beroepenbieb),
-    opvang: maakOpvangbron(() => kern.opvangwijzer),
+    opvang: maakOpvangbron(() => kern.kinderopvangAanbod),
     /* Geen ophaler op de kern-tas: het rechtsvormregister is data zonder
        database. Zie de kop van ../kern/knelpunt/aanvoer-ondernemen.js. */
     ondernemen: maakOndernemenbron()

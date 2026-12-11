@@ -655,7 +655,7 @@
     ],
     "knelpunt": [
       "beroepenbieb",
-      "opvangwijzer",
+      "kinderopvangAanbod",
       "rtf",
       "status",
       "werkKnelpunt"
@@ -1491,7 +1491,7 @@
     "regering": [
       "afdelingen",
       "afdelingshotel",
-      "opvang",
+      "opvangKantoor",
       "regering",
       "werkvormen"
     ],
@@ -2075,7 +2075,7 @@
       "supplierVanCode",
       "tafelticket",
       "temperatuurC",
-      "thuis",
+      "thuisZaak",
       "ticketsVoorSlot",
       "tickettoegang",
       "totaal",
@@ -2091,7 +2091,6 @@
       "vakbewijsZet",
       "vakbewijzenVan",
       "vakbewijzenVerlopend",
-      "vakschema",
       "vakwerk",
       "verbindCode",
       "verbindLid",
@@ -2213,7 +2212,7 @@
       "theaterZaal"
     ],
     "thuis": [
-      "thuis"
+      "thuisLid"
     ],
     "tiener": [
       "tiener"
@@ -2275,7 +2274,7 @@
       "vakbewijzenVerlopend"
     ],
     "vakschema": [
-      "vakschema"
+      "vakschemaLid"
     ],
     "veiligheid": [
       "veiligheidRoutes"
@@ -2288,8 +2287,8 @@
     ],
     "verzorging": [
       "beauty",
-      "opvang",
-      "opvangwijzer",
+      "kinderopvangOuder",
+      "kinderopvangZaak",
       "petcare",
       "status",
       "verzorgingLeden"
@@ -2455,6 +2454,11 @@
       "status",
       "wallet",
       "zorgpolis"
+    ],
+    "vakschema-zaak": [
+      "app",
+      "supplierAuth",
+      "vakschemaVakman"
     ]
   }
 }

@@ -5,8 +5,8 @@
    Onderaan staat de LEDENkant van de salon: dezelfde agenda, maar dan van de
    kant van wie er een afspraak maakt, op codenaam. */
 module.exports = (kern) => {
-  const { app, db, auth, liveCodename, supplierAuth, beauty, petcare, opvang, verzorgingLeden,
-    opvangwijzer, gegevensStop } = kern;
+  const { app, db, auth, liveCodename, supplierAuth, beauty, petcare, kinderopvangZaak: opvang, verzorgingLeden,
+    kinderopvangOuder: opvangwijzer, gegevensStop } = kern;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
   const maak = (basis, capNaam, domein) => (pad, fn) => app.post(basis + pad, supplierAuth, (req, res) => {
     const caps = db.capsVan(req.supplier);

@@ -48,4 +48,11 @@ module.exports = function koppelRoutetoegang(kern) {
     geldgraaf: () => kern.geldgraaf, geldbeleid: () => kern.geldbeleid,
     socialegraaf: () => kern.socialegraaf, socialecommand: () => kern.socialecommand
   }));
+  Object.assign(kern, require('./zorgtoegang')({
+    // De kantooropvang bestaat nu; kinderopvang wordt later onder opvang opgebouwd.
+    opvangKantoor: kern.opvang,
+    opvang: () => kern.opvang, opvangwijzer: () => kern.opvangwijzer,
+    vakschema: () => kern.vakschema
+  }));
+  Object.assign(kern, require('./thuistoegang')({ thuis: () => kern.thuis }));
 };

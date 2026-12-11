@@ -65,7 +65,7 @@ module.exports = function bouwKernAanDrie(kern, grens) {
      eeuwig 404. Een wachter die een bedradingsfout in stilte omzet in "die
      route bestaat niet", is precies het soort groen waar niemand iets aan
      heeft -- de e2e-toets vond hem, geen enkele unittoets kon dat. */
-  require('../routes/supplier/vakschema')(grens('vakschema'));
+  require('../routes/supplier/vakschema')(grens('vakschema-zaak'));
   /* De voedingslaag (kern/voeding.js): wat u van plan bent te eten. Een PLAN en
      geen meting -- er wordt niets geteld en er komt geen oordeel over wat u eet.
      Leest de allergenen uit het zorgprofiel als geheugensteun, niet als filter:

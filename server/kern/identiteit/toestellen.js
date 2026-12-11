@@ -36,7 +36,6 @@
    ========================================================================== */
 'use strict';
 
-const { randomBytes } = require('crypto');
 const { createHash } = require('crypto');
 const { idVan, schoneJwk, klopt } = require('./toestelsleutels');
 const klok = require('../../lib/klok');
@@ -65,25 +64,7 @@ function maakToestellen({ db, save }) {
     return s || null;
   };
 
-  /* ---- de uitdaging ---- */
-  function uitdaging(lidKey) {
-    if (!lidKey) return { error: 'Geen sessie.' };
-    const nonce = randomBytes(24).toString('base64url');
-    const kast = uitdagingen();
-    kast[String(lidKey)] = { nonce, tot: klok.nu() + UITDAGING_MS };
-    for (const [k, v] of Object.entries(kast)) if (!v || Number(v.tot) < klok.nu()) delete kast[k];
-    save();
-    return { nonce, geldigMs: UITDAGING_MS };
-  }
-
-  function pakUitdaging(lidKey) {
-    const kast = uitdagingen();
-    const u = kast[String(lidKey)];
-    if (!u || Number(u.tot) < klok.nu()) { delete kast[String(lidKey)]; save(); return null; }
-    delete kast[String(lidKey)];   // een uitdaging is voor EEN keer
-    save();
-    return u.nonce;
-  }
+  const { uitdaging, pakUitdaging } = require("./toesteluitdaging")({ uitdagingen, save, UITDAGING_MS });
 
   /* ---- binden: de handtekening controleren ---- */
   /* `voor({ toestelId, bindingId })` -- optioneel -- draait NA de controle van

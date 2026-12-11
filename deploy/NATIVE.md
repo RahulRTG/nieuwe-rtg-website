@@ -10,7 +10,10 @@ blijven gescheiden. De publieke identiteiten en hun secret stores staan in
 
 `release-native.yml` bouwt op een macOS arm64-runner. Het exporteert één schone
 Git-commit naar een tijdelijke map, bouwt frontend en Rust daar één keer en
-neemt de gebruikte Node 26-binary mee. Er komen geen runtimecredentials in de
+neemt de gebruikte Node 26.15.0-binary mee. `.nvmrc` legt dezelfde patch vast
+voor CI en de native build; de container heeft een bijbehorende digestpin.
+Dit volgt de [beveiligingsrelease van 9 december 2026](https://nodejs.org/en/blog/release/v26.15.0).
+Er komen geen runtimecredentials in de
 bouwomgeving. De uitvoer is `candidate.rtgp`: een begrensd bestandsmanifest met
 de werkelijke bytes van de app, frontend, Rust en Node. Dit formaat accepteert
 geen symlinks, hardlinks, traversal of ongekende extra bytes.

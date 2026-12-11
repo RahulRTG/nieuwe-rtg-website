@@ -106,7 +106,10 @@ module.exports = (ctx) => {
   /* De shift-samenvatting: het avondbriefing-moment in een kaart. De cijfers
      van het Z-rapport plus de gasten (reserveringen, walk-ins, no-shows), de
      toppers van de dag, de geboekte derving en wie er op de kassa stond. */
-  const shiftSamenvatting = require('./shiftbeeld')({ dagrapport, ordersVoor, db, rondEuro });
+  const shiftSamenvatting = require('./shiftbeeld')({ dagrapport, ordersVoor, rondEuro,
+    posVerkopenVan: code => db.data.posSales[code] || [],
+    reserveringen: () => db.data.reserveringen || [],
+    verblijven: () => db.data.verblijven || [] });
 
   return { dagrapport, shiftSamenvatting };
 };

@@ -11,7 +11,13 @@
    live-streams tellen niet mee: dat zijn langlopende verbindingen, geen
    verzoeken. Alleen in productie, of met RTG_RATELIMIT=1. */
 
-const { hoofdzekering } = require('./hoofdzekering');
+const { maakHoofdzekering } = require('./hoofdzekering');
+/* De middleware krijgt uitsluitend de actuele onderhoudsstand. De overige
+   techniekdata blijven bij de remmen die ze nodig hebben. */
+function hoofdzekering({ db, accounts, eigenaar, stroom }) {
+  return maakHoofdzekering({ accounts, eigenaar, stroom, onderhoudStand: () =>
+    db.data && db.data.techniek && db.data.techniek.zekeringen && db.data.techniek.zekeringen.onderhoud });
+}
 function remOpDeDeur(app, aan) {
   /* De async-context voor de AI-rem staat BUITEN de aan/uit van de deurrem:
      hij remt zelf niets, hij noteert alleen wie het verzoek doet, zodat

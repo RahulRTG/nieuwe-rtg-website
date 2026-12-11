@@ -1,7 +1,7 @@
 /* Onderhoudstoegang. Verifieert eigenaar en stroomticket voordat de
    onderhoudsstand kan worden gepasseerd; de registratievolgorde blijft in remmen. */
 'use strict';
-function hoofdzekering({ db, accounts, eigenaar, stroom = () => require('../kern/sessiestroom').actief() }) {
+function maakHoofdzekering({ onderhoudStand, accounts, eigenaar, stroom = () => require('../kern/sessiestroom').actief() }) {
   const { zekeringGesprongen } = require('../techniek');
   /* Is dit token van de eigenaar? Eerst accounts.verifyToken (handtekening,
      verloop, intrekking), pas daarna telt wie het is. */
@@ -10,7 +10,7 @@ function hoofdzekering({ db, accounts, eigenaar, stroom = () => require('../kern
   const dicht = (req, res, next) => req.path.startsWith('/api/')
     ? res.status(503).json({ error: 'De app is in onderhoud. Probeer het later opnieuw.' }) : next();
   return (req, res, next) => {
-    const z = db.data && db.data.techniek && db.data.techniek.zekeringen && db.data.techniek.zekeringen.onderhoud;
+    const z = onderhoudStand();
     /* zekeringGesprongen laat een tijdgebonden zekering hier vanzelf doven;
        de onderhouds-zekering is sinds de noodrem-ladder alleen nog handmatig
        (geen 'tot'), dus voor hem verandert er niets -- maar de lezing hoort
@@ -42,4 +42,4 @@ function hoofdzekering({ db, accounts, eigenaar, stroom = () => require('../kern
     }, () => dicht(req, res, next));
   };
 }
-module.exports = { hoofdzekering };
+module.exports = { maakHoofdzekering };

@@ -118,7 +118,7 @@ const REGISTER = new Map([
   ['public/apps/foundation/vrienden.html#belRemote', ['gesprek', 'bellen met een vriend: het beeld van de ander', ['public/apps/foundation/vrienden.html', 'RTGMeelezen'], ['public/apps/foundation/vrienden.html', 'meeluister.js']]],
   ['public/apps/foundation/vrienden.html#belLocal', ['spiegel', 'je eigen beeld tijdens dat bellen']],
   ['public/apps/geld/rtgcodeb.js#rcCam', ['werktuig', 'de camera leest een RTG-code; shared/media.js vraagt bij een camera nooit geluid']],
-  ['public/apps/media.html#film', ['ondertiteld', 'een opgenomen film uit het Theater; de kaart uit kern/mediaos draagt de cue-lijst mee en de gedeelde band toont hem', ['server/kern/mediaos/catalogus.js', 'ondertitels']]],
+  ['public/apps/media.html#film', ['ondertiteld', 'een opgenomen film uit het Theater; stukbeelden draagt de cue-lijst mee in de catalogus en de gedeelde band toont hem', ['server/kern/mediaos/stukbeelden.js', 'ondertitels']]],
   ['public/apps/media.html#clipfilm', ['ondertiteld', 'een clip speelt hier via dezelfde clipdeler, met dezelfde ondertitelband', CLIPBAND]],
   ['public/apps/media.html#proVideo', ['ondertiteld', 'de lokale bronvideo van Studio Pro; handmatige tijdregels of het lokale spraakmodel worden als ondertitel in de gerenderde master ingebakken', ['public/apps/media/studio-pro-engine.js', 'cueOp']]],
   ['public/apps/media.html#proMuziek', ['muziek', 'de optionele lokale muzieklaag van Studio Pro; de maker kiest het bestand en ziet naam, mixsterkte en rechtenwaarschuwing in de werkbank']],

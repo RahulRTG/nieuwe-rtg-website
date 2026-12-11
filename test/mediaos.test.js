@@ -134,6 +134,20 @@ test('2b. de video-kant: onderwerp uit het kanaal, streamen uit het Theater, eig
   await api('/api/theater/verwijder', { id: leeg.body.id }, maker);
 });
 
+test('2b-extra. de echte ondertitels bereiken de mediawereld voor video en clip', async () => {
+  const regels = [{ van: 1, tot: 3, tekst: 'De werkbank aan het water.' }];
+  for (const [vorm, id, modus] of [['theater', videoId, 'kijk'], ['clips', clipId, 'flow']]) {
+    const gezet = await api('/api/' + vorm + '/ondertitels', { id, regels }, maker);
+    assert.equal(gezet.status, 200);
+    const wereld = await api('/api/mediaos/wereld', { modus }, kijker);
+    assert.equal(wereld.status, 200);
+    const stuk = wereld.body.stukken.find(s => s.id === (vorm === 'theater' ? 'video:' : 'clip:') + id);
+    assert.ok(stuk, 'het ondertitelde stuk is bereikbaar');
+    assert.deepEqual(stuk.ondertitels, regels);
+    if (vorm === 'theater') assert.equal(stuk.ondertiteld, true);
+  }
+});
+
 test('2c. volgen zet nu ook het Theaterkanaal, in het domein zelf', async () => {
   const v = await api('/api/mediaos/volg', { codenaam: makerNaam }, kijker);
   assert.equal(v.status, 200);

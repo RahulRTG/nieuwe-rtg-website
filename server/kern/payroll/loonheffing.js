@@ -37,6 +37,7 @@
    vlakke percentage) blijft precies werken zoals het werkte. De meegeleverde
    ONGECONTROLEERDE jaargang is er zo een; de tabelvorm is er voor de echte. */
 'use strict';
+const { overSchijven, kortingUit } = require('./loonheffing-tabellen');
 
 const rond = (x) => Math.round(x);
 
@@ -44,22 +45,7 @@ const rond = (x) => Math.round(x);
    schijf in centen (null of ontbrekend = de laatste), deel is het tarief als
    deel van 1. Per schijf telt alleen wat ERIN valt -- dat is het verschil
    tussen een schijventabel en een staffel die het hele bedrag opnieuw belast. */
-function overSchijven(jaarloonCenten, schijven) {
-  let rest = Math.max(0, jaarloonCenten), onder = 0, som = 0;
-  const stappen = [];
-  for (const s of schijven) {
-    if (rest <= 0) break;
-    const boven = (s.tot == null) ? Infinity : s.tot;
-    const inDeze = Math.min(rest, boven - onder);
-    if (inDeze <= 0) { onder = boven; continue; }
-    const centen = rond(inDeze * s.deel);
-    som += centen;
-    stappen.push({ van: onder, tot: (boven === Infinity ? null : boven), deel: s.deel,
-      grondslag: rond(inDeze), centen });
-    rest -= inDeze; onder = boven;
-  }
-  return { centen: som, stappen };
-}
+
 
 /* Een heffingskorting. De vorm volgt de tabel zoals hij echt is opgeschreven:
    een rij stukken, elk met een bovengrens, een vast bedrag en een deel per euro
@@ -72,22 +58,7 @@ function overSchijven(jaarloonCenten, schijven) {
    `deel` is negatief bij afbouw. Dat staat er expliciet in plaats van een vlag
    "afbouw": een tabel die zichzelf leest, is een tabel die je kunt controleren
    tegen het Handboek. */
-function kortingUit(jaarloonCenten, stukken) {
-  if (!Array.isArray(stukken) || !stukken.length) return null;
-  let onder = 0;
-  for (const s of stukken) {
-    const boven = (s.tot == null) ? Infinity : s.tot;
-    if (jaarloonCenten <= boven || boven === Infinity) {
-      const basis = Number(s.vast) || 0;
-      const deel = Number(s.deel) || 0;
-      const bedrag = basis + (jaarloonCenten - onder) * deel;
-      return { centen: Math.max(0, rond(bedrag)), stuk: { van: onder,
-        tot: (boven === Infinity ? null : boven), vast: basis, deel } };
-    }
-    onder = boven;
-  }
-  return { centen: 0, stuk: null };
-}
+
 
 /* Hoeveel loonperioden zitten er in een jaar? Uit het contract, want dat is
    waar de betaling in staat -- maand of vier weken. Het regelpakket mag het

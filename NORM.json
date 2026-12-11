@@ -27,16 +27,16 @@
     "gluurGecontroleerd": 2417,
     "gluurOnbewaakt": 0,
     "inlineStijlAttributen": 1222,
-    "kernBreedsteBestand": 71,
-    "kernBreedte": 1695,
+    "kernBreedsteBestand": 44,
+    "kernBreedte": 1627,
     "kernGedeeld": 260,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 186,
-    "keuringOmvang": 328,
-    "keuringScheef": 10,
+    "keuringOmvang": 327,
+    "keuringScheef": 7,
     "keuringStuk": 0,
-    "keuringTeGroot": 8,
+    "keuringTeGroot": 5,
     "laatSpoorVerdacht": 0,
     "ladderNietGeprobeerd": 1,
     "ladderRaak": 0,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "kernBreedte 1695 -> 1627; kernBreedsteBestand 71 -> 44; keuringOmvang 328 -> 327; keuringTeGroot 8 -> 5; keuringScheef 10 -> 7",
+      "reden": "De Rechterhand verspreidt zijn 70 functies niet meer over de gedeelde kern. Een bevroren dossierinterface blijft eigendom van het domein; de ledenroutes gebruiken die expliciet, bestaande afnemers lezen hun bron daar, en de losse toelatingen zijn uit GRENZEN gehaald. Een gerichte mutatie bewijst dat overschrijven van de infrastructuurlogger wordt gedetecteerd. Accountaanmaak, herstelkanalen en wachtwoordonderhoud zijn gescheiden; de fiscale omzetprojectie, Salon/wereld-opbouw en Metier-koppeling hebben eigen grenzen. De hard te grote modules dalen van acht naar vijf. Hash-upgrade-, login- en encryptiefouten zijn eerst rood gezien en gerepareerd.",
+      "waarheen": "AFBOUWPROGRAMMA.md, architectuur- en veiligheidsafbouw van 11 december 2026. De 68 breedtepunten en dit ene omvangpunt zijn niet aan een historische tranche toegewezen. Geen norm of vervaldatum verruimd; de zeventien overige verlopen afspraken blijven open."
+    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",

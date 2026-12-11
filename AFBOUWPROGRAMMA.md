@@ -1,5 +1,41 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Domeingrenzen en accountveiligheid — 11 december 2026
+
+De Rechterhand bezit zijn zeventig dossierfuncties achter één bevroren
+interface. Ze overschrijven geen losse kernnamen meer; de verzoeklogger
+blijft aantoonbaar intact. De ledenroutes krijgen de dossierinterface,
+andere routegroepen krijgen haar niet. Huis, Reiswacht, levenslijn en
+geldprojecties lezen hun bestaande bronnen via de expliciete domeinnaam.
+
+Accountaanmaak, herstelkanalen en wachtwoordonderhoud zijn gescheiden.
+Een hash-upgrade vervangt alleen de exact gelezen oude hash. De login leest
+na cryptografie de actuele accountstand: een tussentijdse wachtwoordwijziging
+of deactivering kan geen nieuwe sessie meer opleveren. Encryptiefalen bij
+nalatenschap schrijft nooit klaartekst; ook de titel van een bestaande wens
+blijft bij zo'n fout intact. Deze foutpaden zijn vóór de reparatie rood gezien.
+
+De fiscale omzetprojectie is los van personeelskosten en rapportpresentatie.
+Salon/wereld en Métier hebben eigen opbouwmodules; de Mecenaat-bron krijgt
+uitsluitend een leesfunctie. Rekenregels, toestemming en mountvolgorde zijn
+behouden. De officiële meting: omvang 328 -> 327, te groot 8 -> 5, scheef
+10 -> 7, kernbreedte 1695 -> 1627 en breedste routebestand 71 -> 44.
+Duplicatie 186 en gedeelde kernnamen 260 zijn ongewijzigd.
+
+Toetsbewijs: 115 accountgevallen zijn afgedekt na herstel van één verouderde
+documentverwijzing (herkansing 27/27). De loginregressieronde slaagt 36/36,
+de fiscale ronde 91/91, de Rechterhand- en sociale ronde 119/119, de
+dossiergrens 3/3 en de aanvullende domeinaansluitingen 65/65. Een geïsoleerde
+checkout levert via de officiële mutatiemotor een groene nulproef, de juiste
+rode dossierassertie en een groene herproef. Gerichte geheugenmutaties laten
+ook de telefoonpoort- en dubbele-omzetproeven zakken.
+
+De 68 breedtepunten en dit ene omvangpunt zijn nog niet als historische
+aflossing toegewezen. De vijf eerdere HDI-omvangpunten blijven eveneens
+onverdeeld. Geen vervaldatum is veranderd. Zeventien verlopen afspraken
+blijven open; main en productie wachten op de volledige afbouw en kwalificatie.
+
+
 ## HDI-omvangtranche inhoudelijk afgelost — 11 december 2026
 
 De zeven omvangdragers uit PR #173 zijn teruggevonden op de oorspronkelijke

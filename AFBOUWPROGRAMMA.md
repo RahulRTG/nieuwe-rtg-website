@@ -10557,3 +10557,22 @@ ter besluitvorming voorgelegd. Het bestaande Reisgezelschapbesluit over
 privéplafonds, periodes, voorkeuren en versiegebonden instemming blijft gelden;
 instemming is geen boeking of betaling. Een nieuwe budgetoverdracht naar een
 andere ontvanger of gesplitste inning vraagt het eigen inhoudelijke besluit.
+
+
+### Begrensde gezamenlijke datumberekening — 11 december 2026
+
+Reisgezelschap berekent de doorsnede nu per opgegeven periode, zonder iedere
+kalenderdag tijdelijk in het geheugen te zetten. De bestaande maximaal zes
+periodes per deelnemer blijven gelden; de bestaande privacyprojectie, drempel,
+prijsstappen, toetslimiet en versiegebonden instemming blijven bij hun huidige
+eigenaren. Aangrenzende eigen periodes gelden ook bij een concrete reisoptie
+als één doorlopend beschikbaar venster; een echt gat blijft een afwijzing.
+Ongeldige kalenderdatums worden bij invoer geweigerd in plaats van door de
+JavaScript-datumparser naar een volgende maand verschoven.
+
+De gerichte reeks heeft 25 geslaagde toetsen zonder skips: bestaande HTTP-
+privacy- en instemmingsgrenzen, honderd vergelijkingen met onafhankelijk
+uitgeschreven agenda's en twintig deelnemers met zes periodes over de gehele
+viercijferige kalender in een eigen proces met 64 MiB heap. Dit is bewijs voor
+deze berekening, geen kwalificatie van alle schaalcapabilities of sluiting van
+de volledige Romeketen. Er is geen tweede opslag van privéperiodes gemaakt.

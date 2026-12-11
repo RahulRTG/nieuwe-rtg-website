@@ -102,6 +102,8 @@ test('3. een ongeldige opgave wordt geweigerd met de reden, en niet stil verbete
     [{ plafond: 12.5 }, /heel aantal centen/],
     [{ data: [{ van: dag(10), tot: dag(5) }] }, /eindigt niet voor/],
     [{ data: [{ van: 'morgen', tot: dag(5) }] }, /JJJJ-MM-DD/],
+    [{ data: [{ van: '2027-02-31', tot: '2027-03-10' }] }, /JJJJ-MM-DD/],
+    [{ data: [{ van: '2027-02-29', tot: '2027-03-10' }] }, /JJJJ-MM-DD/],
     [{ voorkeuren: ['casino'] }, /staat niet in de lijst/],
     [{ voorkeuren: ['strand'], nietGraag: ['strand'] }, /niet tegelijk/]
   ];

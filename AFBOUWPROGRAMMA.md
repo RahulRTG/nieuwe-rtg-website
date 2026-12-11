@@ -9738,3 +9738,14 @@ De twee overlevende bronmutatieproeven zijn opnieuw uitgevoerd tegen hun
 werkelijke bronmodule: beide vangen de fout. De mutatieregistratie telt nu
 3180 gevangen mutaties, nul overlevenden en 197 niet-meetbare toetsen. De norm
 voor ongevoelige toetsen blijft nul; dit lost de achttien andere afspraken niet op.
+
+### Commerciële moduleafbouw — 11 december 2026
+
+Vijf commerciële levenslopen delen nu de uitvoering van hun overgangstabel;
+iedere levensloop behoudt zijn eigen toegestane stappen. De rijpheidsbeoordeling
+van schaduwregels en de proceslokale nonce-opslag zijn uit hun levensloopmodules
+gehaald. De 63 commerciële en 34 schaduw-/bewijstokentests slagen zonder skips.
+De officiële normmeting op `82bd16402` meet `keuringDubbeling` 186 (was 187)
+en `keuringOmvang` 339 (was 340), zonder verslechterde ratels. Die twee maxima
+zijn aangescherpt. De achttien verlopen architectuurafspraken blijven open;
+deze kleine afbouw is geen volledige aflossing of productiekwalificatie.

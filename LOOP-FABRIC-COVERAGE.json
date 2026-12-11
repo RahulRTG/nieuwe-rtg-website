@@ -11,9 +11,9 @@
     "screens": "SCHERMFUNCTIE.json"
   },
   "measured": {
-    "capabilities": 228,
+    "capabilities": 229,
     "routes": 5583,
-    "mutationContracts": 5487,
+    "mutationContracts": 5501,
     "screens": 328
   },
   "classifications": [
@@ -34,7 +34,7 @@
   ],
   "readinessSummary": {
     "READY_TO_IMPLEMENT": 1,
-    "NEEDS_TECHNICAL_PREREQUISITE": 98,
+    "NEEDS_TECHNICAL_PREREQUISITE": 99,
     "NEEDS_HUMAN_DECISION": 84,
     "BLOCKED_BY_SCALE_ARCHITECTURE": 32,
     "PROHIBITED": 5,
@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3216,
+    "kernelFiles": 3224,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 676
+        "files": 683
       },
       {
         "group": "aanmeldingen",
@@ -518,7 +518,7 @@
       },
       {
         "group": "mediaos",
-        "files": 23
+        "files": 24
       },
       {
         "group": "metier",
@@ -1471,6 +1471,8 @@
       "server/kern/consent-lezers.js",
       "server/kern/consent-relaties.js",
       "server/kern/consent.js",
+      "server/kern/creator-groei-contract.js",
+      "server/kern/creator-groei.js",
       "server/kern/creator.js",
       "server/kern/dagcoach.js",
       "server/kern/defensie/beheer.js",
@@ -2030,6 +2032,7 @@
       "server/kern/markt/toezicht.js",
       "server/kern/media-invoer.js",
       "server/kern/mediaos/aanwezigheid.js",
+      "server/kern/mediaos/audiobestand.js",
       "server/kern/mediaos/eigen.js",
       "server/kern/mediaos/hub.js",
       "server/kern/mediaos/kamerbeeld.js",
@@ -2502,6 +2505,10 @@
       "server/kern/samenrtf-idem.js",
       "server/kern/samenrtf-kamer.js",
       "server/kern/samenrtf.js",
+      "server/kern/samenwerking-afspraak.js",
+      "server/kern/samenwerking-oplevering.js",
+      "server/kern/samenwerking-oproepen.js",
+      "server/kern/samenwerking-uitvoering.js",
       "server/kern/samenwerking.js",
       "server/kern/schild.js",
       "server/kern/schooladvies.js",
@@ -2975,6 +2982,7 @@
       "server/lib/mutatiecontracten-library.js",
       "server/lib/mutatiecontracten-lidabonnement.js",
       "server/lib/mutatiecontracten-magnaatleven.js",
+      "server/lib/mutatiecontracten-makerslus.js",
       "server/lib/mutatiecontracten-muziekfeed.js",
       "server/lib/mutatiecontracten-neiging.js",
       "server/lib/mutatiecontracten-officeformaten.js",
@@ -3511,6 +3519,7 @@
       "server/routes/supplier/salon/claims.js",
       "server/routes/supplier/salon/profiel.js",
       "server/routes/supplier/salon/publiceren.js",
+      "server/routes/supplier/samenwerking.js",
       "server/routes/supplier/stroom.js",
       "server/routes/supplier/tafels-team.js",
       "server/routes/supplier/thuis.js",
@@ -3986,6 +3995,7 @@
       "server/kern/connect/werkwoordlijst.js",
       "server/kern/connection-edge.js",
       "server/kern/connection-product-state.js",
+      "server/kern/creator-groei.js",
       "server/kern/democratie/afhankelijkheden.js",
       "server/kern/democratie/doe.js",
       "server/kern/democratie/index.js",
@@ -4368,6 +4378,8 @@
       "server/kern/rugdekking/index.js",
       "server/kern/rugdekking/soorten.js",
       "server/kern/salon/uitlichten.js",
+      "server/kern/samenwerking-oplevering.js",
+      "server/kern/samenwerking-uitvoering.js",
       "server/kern/schooladvies.js",
       "server/kern/service/gesprek-lijn.js",
       "server/kern/service/gesprek.js",
@@ -4877,6 +4889,7 @@
       "server/kern/commercie/prijsmelding.js",
       "server/kern/concern/duiding.js",
       "server/kern/connect/werkwoordlijst.js",
+      "server/kern/creator-groei.js",
       "server/kern/defensie/veld.js",
       "server/kern/dienst-opslag.js",
       "server/kern/economie/werelden.js",
@@ -5305,6 +5318,7 @@
       "server/kern/rtfos/opvang.js",
       "server/kern/rtgid.js",
       "server/kern/rtmail-inst.js",
+      "server/kern/samenwerking-oplevering.js",
       "server/kern/service/loop-source-delivery.js",
       "server/kern/service/loop-source-model.js",
       "server/kern/service/zaak.js",
@@ -7198,6 +7212,7 @@
       "server/kern/mutatiecontract/index.js",
       "server/kern/mutatiecontract/keuring.js",
       "server/kern/mutatiecontract/klassen.js",
+      "server/kern/muziek-bestanden.js",
       "server/kern/muziek-rahul.js",
       "server/kern/muziek.js",
       "server/kern/namens/verklaring-lijst-b.js",
@@ -7777,6 +7792,7 @@
       "server/lib/mutatiecontracten-loop-fabric.js",
       "server/lib/mutatiecontracten-machinesleutels.js",
       "server/lib/mutatiecontracten-magnaatleven.js",
+      "server/lib/mutatiecontracten-makerslus.js",
       "server/lib/mutatiecontracten-mall-aanvraag.js",
       "server/lib/mutatiecontracten-naleesronde.js",
       "server/lib/mutatiecontracten-objectronde.js",
@@ -8560,11 +8576,11 @@
     },
     {
       "domain": "platform",
-      "capabilities": 6,
-      "eligibleFlows": 0,
+      "capabilities": 7,
+      "eligibleFlows": 1,
       "LOOP_CAPABLE": 0,
       "PARTIALLY_LOOP_CAPABLE": 0,
-      "NOT_YET_LOOP_CAPABLE": 0,
+      "NOT_YET_LOOP_CAPABLE": 1,
       "NO_LEARNING_VALUE": 6,
       "PROHIBITED_FROM_LEARNING": 0,
       "HUMAN_REVIEW_REQUIRED": 0
@@ -8638,7 +8654,7 @@
   ],
   "consentCoverage": {
     "explicitConsentNeeded": 24,
-    "otherBasisMustBeProven": 61,
+    "otherBasisMustBeProven": 62,
     "organizationalOrTechnicalState": 46,
     "prohibited": 5,
     "humanOrLegalReview": 84
@@ -8662,7 +8678,7 @@
         "mutationRoutes": 471,
         "declaredMutationSemantics": 173,
         "sourceFileCount": 43,
-        "kernelDependencyCount": 200,
+        "kernelDependencyCount": 203,
         "screenCount": 27,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -8709,7 +8725,7 @@
           "server/kern/bedrijfscontrole.js",
           "server/kern/betaalwaarheid/bewijs.js"
         ],
-        "kernelDependenciesOmitted": 176,
+        "kernelDependenciesOmitted": 179,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -16085,6 +16101,94 @@
       }
     },
     {
+      "id": "creator-prive",
+      "name": "Privé makerswerkruimte",
+      "category": "Eigen apps",
+      "domain": "platform",
+      "semanticOwner": {
+        "kind": "capability",
+        "id": "creator-prive",
+        "source": "server/functies/register"
+      },
+      "entryPoints": [
+        "/api/creator"
+      ],
+      "behaviourEvidence": {
+        "routeCount": 0,
+        "mutationRoutes": 6,
+        "declaredMutationSemantics": 6,
+        "sourceFileCount": 0,
+        "kernelDependencyCount": 0,
+        "screenCount": 0,
+        "sourceFiles": [],
+        "sourceFilesOmitted": 0,
+        "kernelDependencies": [],
+        "kernelDependenciesOmitted": 0,
+        "screens": [],
+        "screensOmitted": 0,
+        "signals": []
+      },
+      "classification": "NOT_YET_LOOP_CAPABLE",
+      "classificationReason": "Er bestaan betekenisvolle mutaties of uitkomsten, maar geen bewezen eligibility → change → recall-contract voor deze capability.",
+      "loop": {
+        "occurrences": [
+          "SEMANTIC_MUTATION"
+        ],
+        "observations": [
+          "SOURCE_OWNED_ONLY"
+        ],
+        "expectations": [],
+        "decisions": [],
+        "claimsContests": [],
+        "changes": [
+          "SOURCE_OWNED_CHANGE_REQUIRED"
+        ],
+        "verification": [
+          "NEW_SOURCE_OBSERVATION"
+        ],
+        "recallOpportunities": [
+          "CONTEXTUAL_SOURCE_RESOLUTION"
+        ]
+      },
+      "participation": {
+        "eligibility": "SOURCE_MUST_ISSUE",
+        "purposes": [
+          "DOMAIN_IMPROVEMENT_EXPLICIT"
+        ],
+        "lawfulBasis": "SOURCE_MUST_PROVE",
+        "consent": "NOT_INFERRED_FROM_USE",
+        "allowedMemoryClasses": [
+          "ORGANIZATIONAL"
+        ],
+        "retention": "SOURCE_OWNED_EXPLICIT",
+        "promotion": "SEPARATE_ELIGIBILITY_REQUIRED",
+        "crossDomain": "SEPARATE_SOURCE_ISSUED_ELIGIBILITY",
+        "ai": "SEPARATE_EXPLICIT_SCOPE",
+        "minimization": "ALLOWLIST_FIELDS_ONLY",
+        "sensitivity": "ordinary"
+      },
+      "crossDomainHandoffs": [],
+      "missing": [
+        "source-issued-learning-eligibility",
+        "semantic-observation-or-outcome",
+        "source-change-receipt",
+        "recall-policy",
+        "vertical-slice-proof"
+      ],
+      "execution": {
+        "readiness": "NEEDS_TECHNICAL_PREREQUISITE",
+        "batchId": "B09_REGULATED_PRIVATE",
+        "action": "BUILD_SOURCE_PREREQUISITE_BEFORE_ADAPTER",
+        "reason": "Learning value is mogelijk, maar een stabiel source-object, versioned change target, durable event of recoverybewijs ontbreekt.",
+        "blockers": [
+          "source-object",
+          "versioned-change-target",
+          "durable-event",
+          "recovery-proof"
+        ]
+      }
+    },
+    {
       "id": "carriereledger",
       "name": "Mijn loopbaan (het carriere ledger)",
       "category": "Eigen apps",
@@ -16538,10 +16642,10 @@
       ],
       "behaviourEvidence": {
         "routeCount": 1035,
-        "mutationRoutes": 1034,
-        "declaredMutationSemantics": 333,
+        "mutationRoutes": 1042,
+        "declaredMutationSemantics": 341,
         "sourceFileCount": 208,
-        "kernelDependencyCount": 3108,
+        "kernelDependencyCount": 3115,
         "screenCount": 40,
         "sourceFiles": [
           "server/routes/agenda.js",
@@ -16588,7 +16692,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 3084,
+        "kernelDependenciesOmitted": 3091,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -27734,7 +27838,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 3074,
+        "kernelDependencyCount": 3081,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/code.js",
@@ -27768,7 +27872,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 3050,
+        "kernelDependenciesOmitted": 3057,
         "screens": [
           "public/apps/geld.html"
         ],
@@ -28181,7 +28285,7 @@
         "mutationRoutes": 14,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 4,
-        "kernelDependencyCount": 185,
+        "kernelDependencyCount": 188,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-rechten.js",
@@ -28216,7 +28320,7 @@
           "server/kern/bedrijfscontrole.js",
           "server/kern/betaalwaarheid/bewijs.js"
         ],
-        "kernelDependenciesOmitted": 161,
+        "kernelDependenciesOmitted": 164,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -28416,7 +28520,7 @@
         "mutationRoutes": 4,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 3077,
+        "kernelDependencyCount": 3084,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/winkel.js",
@@ -28450,7 +28554,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 3053,
+        "kernelDependenciesOmitted": 3060,
         "screens": [
           "public/apps/app.html"
         ],
@@ -28788,7 +28892,7 @@
         "mutationRoutes": 5,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 3074,
+        "kernelDependencyCount": 3081,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/vertaal.js",
@@ -28821,7 +28925,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 3050,
+        "kernelDependenciesOmitted": 3057,
         "screens": [
           "public/apps/vertaler.html"
         ],

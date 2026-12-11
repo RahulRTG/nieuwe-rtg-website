@@ -86,7 +86,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 14,
-        "kernelModules": 3097,
+        "kernelModules": 3105,
         "mutationContracts": 63,
         "routes": 66,
         "screens": 24,
@@ -678,7 +678,8 @@
         "health-care",
         "identity-organizations",
         "pay",
-        "personal-life"
+        "personal-life",
+        "platform"
       ],
       "capabilities": [
         "member",
@@ -706,6 +707,7 @@
         "tijdlijn",
         "voeding",
         "vertegenwoordiging",
+        "creator-prive",
         "rust",
         "supplier",
         "betalen",
@@ -770,7 +772,7 @@
       ],
       "readiness": {
         "READY_TO_IMPLEMENT": 0,
-        "NEEDS_TECHNICAL_PREREQUISITE": 13,
+        "NEEDS_TECHNICAL_PREREQUISITE": 14,
         "NEEDS_HUMAN_DECISION": 73,
         "BLOCKED_BY_SCALE_ARCHITECTURE": 0,
         "PROHIBITED": 0,
@@ -793,9 +795,9 @@
         "P08_PERSONAL_STRUCTURAL_RELEASE"
       ],
       "blastRadius": {
-        "sourceOwners": 86,
-        "kernelModules": 3127,
-        "mutationContracts": 2088,
+        "sourceOwners": 87,
+        "kernelModules": 3135,
+        "mutationContracts": 2102,
         "routes": 2110,
         "screens": 104,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
@@ -813,6 +815,7 @@
         ]
       },
       "blockers": [
+        "durable-event",
         "human-decision",
         "lawful-basis",
         "memory-class",
@@ -821,7 +824,9 @@
         "retention",
         "retention-proof",
         "source-contract",
-        "source-flow"
+        "source-flow",
+        "source-object",
+        "versioned-change-target"
       ]
     }
   ]

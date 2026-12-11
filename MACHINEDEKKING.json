@@ -3,8 +3,8 @@
  "uitleg": "Per handeling: hoeveel van de eigen machinerie raakt hij? Zestien motoren die ieder apart gemeten zijn, hier voor het eerst naast elkaar op DEZELFDE route.",
  "grens": "Twee assen die verschillende dingen missen, nooit opgeteld: `handler` is lexicaal binnen de tekst van de handler (mist een hulpfunctie en de kern-tas) en `bestand` rekent het routebestand plus zijn DIRECTE requires (vangt de hulpfunctie, markeert alle routes in een bestand, mist nog steeds de kern-tas). De tas zit met opzet niet in de route-as: een hub als server.js zette zo 4162 routes op \"idempotent\". Woont een route ZELF in een hub, dan vervalt de bestandsas (bestandsasOnbruikbaar) en is ook zijn handlerspan grof, want die loopt door de infrastructuur van dat bestand. Alleen `mensAanDeDeur` komt uit de ROUTER en is hard. Sinds 6 oktober 2026 een derde meetweg, `tas` (scripts/lib/kerntas.js): de module die een fabriek of toewijzing in de kern-tas legt, telt een as alleen als zij of een directe require de BRON van die as inlaadt (structureel, geen woord), plus de ingespoten collectietransactie als aanroep. Ook `tas` wordt nooit bij de andere twee opgeteld. De assen uit EXECUTION_MAP.json zijn gelezen en niet hier geteld.",
  "stempel": {
-  "op": "2026-12-11T22:14:38.560Z",
-  "commit": "3f6de0b08",
+  "op": "2026-12-11T22:27:26.511Z",
+  "commit": "13dbc1caa",
   "boomVuil": false,
   "boomAnders": 6,
   "instrument": "scripts/machinedekking.js",
@@ -1187,6 +1187,9 @@
     "server/kern/consent.js",
     "server/kern/context.js",
     "server/kern/creator-content.js",
+    "server/kern/creator-groei-contract.js",
+    "server/kern/creator-groei.js",
+    "server/kern/creator-lid.js",
     "server/kern/creator.js",
     "server/kern/dagcoach.js",
     "server/kern/defensie/beheer.js",
@@ -2206,6 +2209,7 @@
     "server/kern/mediaopruim.js",
     "server/kern/mediaos/aanwezigheid-beeld.js",
     "server/kern/mediaos/aanwezigheid.js",
+    "server/kern/mediaos/audiobestand.js",
     "server/kern/mediaos/catalogus.js",
     "server/kern/mediaos/eigen.js",
     "server/kern/mediaos/hub.js",
@@ -2985,6 +2989,10 @@
     "server/kern/samenrtf-kamer.js",
     "server/kern/samenrtf-onderhoud.js",
     "server/kern/samenrtf.js",
+    "server/kern/samenwerking-afspraak.js",
+    "server/kern/samenwerking-oplevering.js",
+    "server/kern/samenwerking-oproepen.js",
+    "server/kern/samenwerking-uitvoering.js",
     "server/kern/samenwerking.js",
     "server/kern/schild.js",
     "server/kern/schooladvies.js",
@@ -3905,6 +3913,7 @@
     "server/lib/mutatiecontracten-loop-fabric.js",
     "server/lib/mutatiecontracten-machinesleutels.js",
     "server/lib/mutatiecontracten-magnaatleven.js",
+    "server/lib/mutatiecontracten-makerslus.js",
     "server/lib/mutatiecontracten-mall-aanvraag.js",
     "server/lib/mutatiecontracten-mall-living.js",
     "server/lib/mutatiecontracten-move.js",
@@ -4359,6 +4368,7 @@
     "server/routes/connect.js",
     "server/routes/connection-policy.js",
     "server/routes/consent.js",
+    "server/routes/creator.js",
     "server/routes/dagcoach.js",
     "server/routes/democratie/index.js",
     "server/routes/democratie/kantoor.js",
@@ -6467,7 +6477,7 @@
  "bronnen": {
   "EXECUTION_MAP.json": "5284bc9d3bfd2cca",
   "KERNHERKOMST.json": "f78a14a2b756a50f",
-  "MUTATIECONTRACT.json": "cd0790d5abfa262c",
+  "MUTATIECONTRACT.json": "e0b9dd6d3e55f131",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
   "kernherkomstStempel": {
    "op": "2026-10-14",
@@ -6668,9 +6678,9 @@
   }
  },
  "gemeten": {
-  "routes": 5620,
-  "muterend": 4203,
-  "leesroutesUitRegister": 1314,
+  "routes": 5634,
+  "muterend": 4205,
+  "leesroutesUitRegister": 1326,
   "assen": 19,
   "perAs": {
    "mensAanDeDeur": {
@@ -6734,8 +6744,8 @@
     "tas": 0
    },
    "atomair": {
-    "handler": 3,
-    "bestand": 85,
+    "handler": 4,
+    "bestand": 97,
     "tas": 196
    },
    "bewijsketen": {
@@ -6947,8 +6957,8 @@
     "lezers": [
      "server/pg/index.js"
     ],
-    "routesHandler": 3,
-    "routesBestand": 85,
+    "routesHandler": 4,
+    "routesBestand": 97,
     "tokens": 4,
     "graad": "vermoed"
    },
@@ -7126,7 +7136,7 @@
     }
    }
   ],
-  "mutatiesZonderEnigeAs": 2642,
+  "mutatiesZonderEnigeAs": 2636,
   "mutatiesAlleenViaTas": 107,
   "kerntas": {
    "namenGevolgd": 837,
@@ -7179,11 +7189,11 @@
   "assenPerMutatie": [
    {
     "assen": 0,
-    "routes": 3272
+    "routes": 3273
    },
    {
     "assen": 1,
-    "routes": 846
+    "routes": 847
    },
    {
     "assen": 2,
@@ -7510,22 +7520,6 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/appstore/eigen-inhoud",
-   "bestand": "server/routes/appstore/nazorg.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/appstore/feedback",
-   "bestand": "server/routes/appstore/nazorg.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
    "pad": "/api/appstore/feedback/hulp",
    "bestand": "server/routes/appstore/nazorg.js",
    "onder": [],
@@ -7580,14 +7574,6 @@
    "methode": "POST",
    "pad": "/api/appstore/kantoor/intrekken",
    "bestand": "server/routes/appstore/kantoor.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/appstore/kantoor/samen",
-   "bestand": "server/routes/appstore/samen.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -7670,14 +7656,6 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/appstore/persoon/feedback",
-   "bestand": "server/routes/appstore/makers.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
    "pad": "/api/appstore/persoon/feedback/antwoord",
    "bestand": "server/routes/appstore/makers.js",
    "onder": [],
@@ -7726,14 +7704,6 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/appstore/persoon/project/lees",
-   "bestand": "server/routes/appstore/makers.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
    "pad": "/api/appstore/persoon/project/wis",
    "bestand": "server/routes/appstore/makers.js",
    "onder": [],
@@ -7742,23 +7712,7 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/appstore/persoon/samen",
-   "bestand": "server/routes/appstore/makers.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
    "pad": "/api/appstore/persoon/samen/besluit",
-   "bestand": "server/routes/appstore/makers.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/appstore/persoon/toegang",
    "bestand": "server/routes/appstore/makers.js",
    "onder": [],
    "boven": [],
@@ -7791,14 +7745,6 @@
   {
    "methode": "POST",
    "pad": "/api/appstore/samen/bezwaar",
-   "bestand": "server/routes/appstore/samen.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/appstore/samen/mijn",
    "bestand": "server/routes/appstore/samen.js",
    "onder": [],
    "boven": [],
@@ -7862,14 +7808,6 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/appstore/uitgever/feedback",
-   "bestand": "server/routes/appstore/makers.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
    "pad": "/api/appstore/uitgever/feedback/antwoord",
    "bestand": "server/routes/appstore/makers.js",
    "onder": [],
@@ -7926,14 +7864,6 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/appstore/uitgever/project/lees",
-   "bestand": "server/routes/appstore/makers.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
    "pad": "/api/appstore/uitgever/project/wis",
    "bestand": "server/routes/appstore/makers.js",
    "onder": [],
@@ -7942,23 +7872,7 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/appstore/uitgever/samen",
-   "bestand": "server/routes/appstore/makers.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
    "pad": "/api/appstore/uitgever/samen/besluit",
-   "bestand": "server/routes/appstore/makers.js",
-   "onder": [],
-   "boven": [],
-   "tas": []
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/appstore/uitgever/toegang",
    "bestand": "server/routes/appstore/makers.js",
    "onder": [],
    "boven": [],
@@ -11954,6 +11868,54 @@
    "methode": "POST",
    "pad": "/api/contract/weiger",
    "bestand": "server/routes/member/handel/winkel.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/creator/doel",
+   "bestand": "server/routes/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/creator/evaluatie",
+   "bestand": "server/routes/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/creator/export",
+   "bestand": "server/routes/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/creator/overzicht",
+   "bestand": "server/routes/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/creator/proef",
+   "bestand": "server/routes/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/creator/waarneming",
+   "bestand": "server/routes/creator.js",
    "onder": [],
    "boven": [],
    "tas": []
@@ -38129,6 +38091,30 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/supplier/creator/doel",
+   "bestand": "server/routes/supplier/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/supplier/creator/evaluatie",
+   "bestand": "server/routes/supplier/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/supplier/creator/export",
+   "bestand": "server/routes/supplier/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/supplier/creator/idee",
    "bestand": "server/routes/supplier/creator.js",
    "onder": [],
@@ -38161,6 +38147,14 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/supplier/creator/proef",
+   "bestand": "server/routes/supplier/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/supplier/creator/profiel",
    "bestand": "server/routes/supplier/creator.js",
    "onder": [],
@@ -38170,6 +38164,14 @@
   {
    "methode": "POST",
    "pad": "/api/supplier/creator/tarief",
+   "bestand": "server/routes/supplier/creator.js",
+   "onder": [],
+   "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/supplier/creator/waarneming",
    "bestand": "server/routes/supplier/creator.js",
    "onder": [],
    "boven": [],
@@ -42600,10 +42602,32 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/supplier/samenwerking/afschrift",
+   "bestand": "server/routes/supplier/samenwerking.js",
+   "onder": [],
+   "boven": [
+    "atomair"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/supplier/samenwerking/beslis",
    "bestand": "server/routes/supplier/samenwerking.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "atomair"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/supplier/samenwerking/dossier",
+   "bestand": "server/routes/supplier/samenwerking.js",
+   "onder": [],
+   "boven": [
+    "atomair"
+   ],
    "tas": []
   },
   {
@@ -42611,7 +42635,9 @@
    "pad": "/api/supplier/samenwerking/kies",
    "bestand": "server/routes/supplier/samenwerking.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "atomair"
+   ],
    "tas": []
   },
   {
@@ -42622,6 +42648,7 @@
     "herhaling"
    ],
    "boven": [
+    "atomair",
     "herhaling"
    ],
    "tas": []
@@ -42631,7 +42658,9 @@
    "pad": "/api/supplier/samenwerking/oproep/sluit",
    "bestand": "server/routes/supplier/samenwerking.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "atomair"
+   ],
    "tas": []
   },
   {
@@ -42639,7 +42668,21 @@
    "pad": "/api/supplier/samenwerking/reageer",
    "bestand": "server/routes/supplier/samenwerking.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "atomair"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/supplier/samenwerking/uitvoering",
+   "bestand": "server/routes/supplier/samenwerking.js",
+   "onder": [
+    "atomair"
+   ],
+   "boven": [
+    "atomair"
+   ],
    "tas": []
   },
   {
@@ -42647,7 +42690,9 @@
    "pad": "/api/supplier/samenwerking/voorstel",
    "bestand": "server/routes/supplier/samenwerking.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "atomair"
+   ],
    "tas": []
   },
   {

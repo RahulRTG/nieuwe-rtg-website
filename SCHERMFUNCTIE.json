@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-11",
-    "commit": "3f6de0b08"
+    "commit": "13dbc1caa"
   },
   "bronnen": {
     "schermroutes": {
@@ -8904,10 +8904,11 @@
         "/api/rahul"
       ],
       "zonderServer": false,
-      "inkomend": 36,
+      "inkomend": 37,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
+        "public/apps/app.html",
         "public/apps/architect-pda.html",
         "public/apps/arrival.html",
         "public/apps/boeken.html",
@@ -8917,8 +8918,7 @@
         "public/apps/hotels.html",
         "public/apps/juridisch.html",
         "public/apps/juridisch/partnervoorwaarden.html",
-        "public/apps/juridisch/privacy.html",
-        "public/apps/juridisch/voorwaarden.html"
+        "public/apps/juridisch/privacy.html"
       ]
     },
     {

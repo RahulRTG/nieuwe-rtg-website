@@ -3,8 +3,8 @@
   "vastgelegd": "2026-12-11",
   "gemeten": {
     "makers": 8,
-    "bestanden": 99,
-    "vormen": 21,
+    "bestanden": 102,
+    "vormen": 22,
     "paren": 28,
     "metGedeeldeKern": 1,
     "drempel": 0.6
@@ -151,11 +151,13 @@
     {
       "id": "creator",
       "naam": "Creator-laag",
-      "bestanden": 2,
-      "vormen": 1,
-      "talen": 3,
+      "bestanden": 5,
+      "vormen": 2,
+      "talen": 5,
       "opslag": [],
-      "levensloop": [],
+      "levensloop": [
+        "concept"
+      ],
       "poorten": [
         "auth",
         "officeAuth",
@@ -335,7 +337,9 @@
       "taalB": null,
       "taalGedeeld": [],
       "opslagGedeeld": [],
-      "levensloopGedeeld": [],
+      "levensloopGedeeld": [
+        "concept"
+      ],
       "poortGedeeld": [
         "auth",
         "officeAuth",
@@ -460,7 +464,9 @@
       "taalB": null,
       "taalGedeeld": [],
       "opslagGedeeld": [],
-      "levensloopGedeeld": [],
+      "levensloopGedeeld": [
+        "concept"
+      ],
       "poortGedeeld": [
         "auth",
         "officeAuth"
@@ -566,7 +572,9 @@
       "taalB": null,
       "taalGedeeld": [],
       "opslagGedeeld": [],
-      "levensloopGedeeld": [],
+      "levensloopGedeeld": [
+        "concept"
+      ],
       "poortGedeeld": [
         "auth",
         "officeAuth",

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-11T22:14:53.577Z",
-  "commit": "3f6de0b08",
+  "op": "2026-12-11T22:28:11.367Z",
+  "commit": "13dbc1caa",
   "boomVuil": false,
   "boomAnders": 13,
   "instrument": "scripts/mutatiecontract.js",
@@ -1180,6 +1180,9 @@
     "server/kern/consent.js",
     "server/kern/context.js",
     "server/kern/creator-content.js",
+    "server/kern/creator-groei-contract.js",
+    "server/kern/creator-groei.js",
+    "server/kern/creator-lid.js",
     "server/kern/creator.js",
     "server/kern/dagcoach.js",
     "server/kern/defensie/beheer.js",
@@ -2199,6 +2202,7 @@
     "server/kern/mediaopruim.js",
     "server/kern/mediaos/aanwezigheid-beeld.js",
     "server/kern/mediaos/aanwezigheid.js",
+    "server/kern/mediaos/audiobestand.js",
     "server/kern/mediaos/catalogus.js",
     "server/kern/mediaos/eigen.js",
     "server/kern/mediaos/hub.js",
@@ -2978,6 +2982,10 @@
     "server/kern/samenrtf-kamer.js",
     "server/kern/samenrtf-onderhoud.js",
     "server/kern/samenrtf.js",
+    "server/kern/samenwerking-afspraak.js",
+    "server/kern/samenwerking-oplevering.js",
+    "server/kern/samenwerking-oproepen.js",
+    "server/kern/samenwerking-uitvoering.js",
     "server/kern/samenwerking.js",
     "server/kern/schild.js",
     "server/kern/schooladvies.js",
@@ -3899,6 +3907,7 @@
     "server/lib/mutatiecontracten-loop-fabric.js",
     "server/lib/mutatiecontracten-machinesleutels.js",
     "server/lib/mutatiecontracten-magnaatleven.js",
+    "server/lib/mutatiecontracten-makerslus.js",
     "server/lib/mutatiecontracten-mall-aanvraag.js",
     "server/lib/mutatiecontracten-mall-living.js",
     "server/lib/mutatiecontracten-move.js",
@@ -4353,6 +4362,7 @@
     "server/routes/connect.js",
     "server/routes/connection-policy.js",
     "server/routes/consent.js",
+    "server/routes/creator.js",
     "server/routes/dagcoach.js",
     "server/routes/democratie/index.js",
     "server/routes/democratie/kantoor.js",
@@ -6460,18 +6470,18 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5487,
-  "geclassificeerd": 5487,
+  "totaal": 5501,
+  "geclassificeerd": 5501,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3163,
-   "NOT_APPLICABLE": 1326,
-   "PROTECTED": 758,
+   "NOT_APPLICABLE": 1331,
+   "PROTECTED": 767,
    "INTENTIONALLY_NON_IDEMPOTENT": 240
   },
-  "vastgesteldDoorMens": 2376,
+  "vastgesteldDoorMens": 2390,
   "afgeleidDoorScript": 3111,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4569,
+   "AUTHENTICATED": 4583,
    "PUBLIC": 85,
    "OBJECT_SCOPED": 792,
    "(niet af te leiden -- vraagt een verklaring)": 25,
@@ -6482,7 +6492,7 @@
    "kale ronde: beschermd": 138,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 4881,
-   "niet gemeten": 340
+   "niet gemeten": 354
   },
   "voorstellen": {},
   "metingVan": "2026-09-29T18:39:11.935Z"
@@ -25241,6 +25251,132 @@
     "hindernis": null
    },
    "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "creator.lid.doel",
+   "route": "POST /api/creator/doel",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "creator.lid.evaluatie",
+   "route": "POST /api/creator/evaluatie",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "creator.lid.export",
+   "route": "POST /api/creator/export",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "creator.lid.overzicht",
+   "route": "POST /api/creator/overzicht",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "creator.lid.proef",
+   "route": "POST /api/creator/proef",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "creator.lid.waarneming",
+   "route": "POST /api/creator/waarneming",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
@@ -118947,6 +119083,69 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "creator.zaak.doel",
+   "route": "POST /api/supplier/creator/doel",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "creator.zaak.evaluatie",
+   "route": "POST /api/supplier/creator/evaluatie",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "creator.zaak.export",
+   "route": "POST /api/supplier/creator/export",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "supplier.creator.idee",
    "route": "POST /api/supplier/creator/idee",
    "semantiek": {
@@ -119055,6 +119254,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "creator.zaak.proef",
+   "route": "POST /api/supplier/creator/proef",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "supplier.creator.profiel",
    "route": "POST /api/supplier/creator/profiel",
    "semantiek": {
@@ -119105,6 +119325,27 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "creator.zaak.waarneming",
+   "route": "POST /api/supplier/creator/waarneming",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -136817,6 +137058,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "samenwerking.afschrift",
+   "route": "POST /api/supplier/samenwerking/afschrift",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "supplier.samenwerking.beslis",
    "route": "POST /api/supplier/samenwerking/beslis",
    "semantiek": {
@@ -136865,6 +137127,27 @@
     "grond": null,
     "hindernis": null
    },
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "samenwerking.dossier",
+   "route": "POST /api/supplier/samenwerking/dossier",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
    "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,
@@ -137029,6 +137312,27 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "samenwerking.uitvoering",
+   "route": "POST /api/supplier/samenwerking/uitvoering",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

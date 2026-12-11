@@ -150,25 +150,7 @@ module.exports = (ctx) => {
     return { ok: true, opdracht: opdrachtBeeld(o) };
   }
 
-  /* Wat de reiziger en de dispatcher zien. `vol` geeft de chauffeurs- en
-     veiligheidsgegevens erbij; die horen niet in een lijstweergave. */
-  function opdrachtBeeld(o, vol) {
-    const b = { ref: o.ref, ritsoort: o.ritsoort, module: o.module, categorie: o.categorie, boeking: o.boeking,
-      van: o.van, naar: o.naar, stops: o.stops || [],
-      vertrekWens: o.vertrekWens, aankomstWens: o.aankomstWens,
-      reizigers: o.reizigers, bagage: o.bagage, eisen: o.eisen,
-      reizigerCodenaam: o.reizigerCodenaam, betaler: o.betaler, organisatie: o.organisatie,
-      medewerker: o.medewerkerNaam || null, goedkeuring: o.goedkeuring || null,
-      kostenplaats: o.kostenplaats, geboektDoor: o.geboektDoor,
-      vervoerder: o.vervoerder, voertuig: o.voertuig, chauffeur: o.chauffeur,
-      km: o.km, minuten: o.minuten, prijs: o.prijs, tarief: o.tarief,
-      status: o.status, gemaakt: o.gemaakt, stad: o.stad, notitie: o.notitie,
-      annulering: o.annulering, afgerekend: o.afgerekend || null,
-      // wat de chauffeur meldde en wat de reiziger bevestigde, naast elkaar (./ontvangst.js)
-      ontvangst: ontvangstBeeld(o) };
-    if (vol) { b.veiligheid = o.veiligheid; b.gebeurtenissen = o.gebeurtenissen || []; }
-    return b;
-  }
+  const { opdrachtBeeld } = require("./opdrachtbeeld")({ ontvangstBeeld });
 
   const opdrachtenVan = key => { ensureOpdrachten(); return opslag.bak('mobOpdrachten').filter(o => o.reiziger === key); };
   const opdrachtenVanVervoerder = code => { ensureOpdrachten(); return opslag.bak('mobOpdrachten').filter(o => o.vervoerder === code); };

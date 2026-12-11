@@ -2,7 +2,6 @@
    Ledenkant achter de gewone inlog; de bytes gaan rauw over de lijn (upload)
    en rauw terug (range-streaming), zodat er nergens kwaliteit verloren gaat.
    De kanaal-goedkeuring en meldingen liggen bij kantoor: een mens beslist. */
-const fs = require('fs');
 
 module.exports = (kern) => {
   const { app, express, auth, officeAuth, resolveSession,
@@ -21,8 +20,6 @@ module.exports = (kern) => {
      productie-IP-rem): kijken ruim (spoelen vuurt tientallen range-verzoeken
      per minuut, dat moet gewoon kunnen), uploaden strak. */
   const rem = require('../rem');
-  const kijkRem = rem({ windowMs: 60000, limit: 240,
-    handler: (req, res) => res.status(429).end() });
   const uploadRem = rem({ windowMs: 60000, limit: 12,
     handler: (req, res) => res.status(429).json({ error: 'Even rustig aan met uploaden; probeer het over een minuut opnieuw.' }) });
 
@@ -85,46 +82,7 @@ module.exports = (kern) => {
     stuur(res, theaterSignaal(req.session.key, String(req.body.id || ''), String(req.body.kind || ''), req.body.doelKey, req.body.payload));
   });
 
-  /* Kijken: het video-element kan geen Authorization-header sturen. De sessie
-     stond daarom als ?token= in het adres; nu ruilt het scherm hem eerst voor
-     een KIJKTICKET (POST /api/stroom/ticket, stroom `theater-kijk`, id = de
-     video) en staat alleen dat ticket in het adres. Een <video> vraagt
-     hetzelfde adres meerdere keren op (laden, spoelen: Range-verzoeken), dus dit
-     ticket is niet eenmalig maar BEGRENSD: vijf minuten, een geteld aantal
-     openingen, en alleen voor DEZE video van DEZE sessie -- en bij elke opening
-     wordt de sessie opnieuw getoetst. Een volledig token in ?token= krijgt 401.
-     Met een Range-header komt precies het gevraagde stuk terug (206): soepel
-     spoelen, byte voor byte het origineel. */
-  /* Het ticket vraagt alleen een LEDENsessie; of deze video voor dit lid
-     bestaat beslist de deur zelf bij het openen (404, zoals altijd) -- zo
-     verraadt de ruil niet welke ids er zijn. */
-  const kijkSessie = (raw) => {
-    const sess = resolveSession(raw);
-    return sess && sess.tier !== 'guest' ? sess : null;
-  };
-  sessiestroom.soort('theater-kijk', { geldig: raw => !!kijkSessie(raw), metBij: true,
-    geldigMs: 5 * 60000, maxGebruik: 600 });
-  app.get('/api/theater/kijk/:id', kijkRem, async (req, res) => {
-    if (req.query.token !== undefined) return res.status(401).end();
-    const id = String(req.params.id || '');
-    const uit = await sessiestroom.open('theater-kijk', req.query.ticket, id);
-    if (!uit.ok) return res.status(uit.status || 401).end();
-    const sess = kijkSessie(uit.token);
-    if (!sess) return res.status(401).end();
-    const v = theaterStreamVan(id, sess.key);
-    if (!v) return res.status(404).end();
-    const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
-    if (range && (range[1] || range[2])) {
-      const start = range[1] ? Number(range[1]) : Math.max(0, v.bytes - Number(range[2]));
-      const eind = range[1] && range[2] ? Math.min(Number(range[2]), v.bytes - 1) : v.bytes - 1;
-      if (!(start >= 0 && start <= eind)) return res.status(416).setHeader('Content-Range', 'bytes */' + v.bytes).end();
-      res.writeHead(206, { 'Content-Type': v.type, 'Accept-Ranges': 'bytes',
-        'Content-Length': eind - start + 1, 'Content-Range': 'bytes ' + start + '-' + eind + '/' + v.bytes });
-      return fs.createReadStream(v.pad, { start, end: eind }).pipe(res);
-    }
-    res.writeHead(200, { 'Content-Type': v.type, 'Accept-Ranges': 'bytes', 'Content-Length': v.bytes });
-    fs.createReadStream(v.pad).pipe(res);
-  });
+  require('./theater/stream')({ app, resolveSession, sessiestroom, theaterStreamVan });
 
   /* Media for Business, opgenomen kant: de interne bibliotheek van een
      organisatie. Wie er werkt kijkt; wie er niet werkt komt er niet in, ook

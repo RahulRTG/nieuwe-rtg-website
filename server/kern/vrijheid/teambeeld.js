@@ -58,10 +58,13 @@ module.exports = ({ bronnen, instellingen }) => {
     const sup = k.findSupplier ? k.findSupplier(code) : null;
     const vast = (sup && sup.roosterVast) || {};
     const r = k.scheduleFor(code) || { days: [] };
-    const uit = []; let patroon = 0;
+    const uit = [], roosterBekend = []; let patroon = 0;
     for (const dag of r.days || []) {
       for (const p of dag.staff || []) {
         const m = /(\d{2}:\d{2})-(\d{2}:\d{2})/.exec(String(p.shift || ''));
+        // Alleen een gelezen dienst of expliciet 'Vrij' bewijst deze persoonsdag.
+        if ((m && T.interval({ datum: dag.date, van: m[1], tot: m[2] })) || /^vrij$/i.test(String(p.shift || '').trim()))
+          roosterBekend.push({ persoon: String(p.id), datum: dag.date });
         if (!m) continue;                                   // 'Vrij' of onbekend: geen dienst
         const bron = vast[dag.date] && vast[dag.date][p.id] ? 'vastgesteld' : 'patroon';
         if (bron === 'patroon') patroon++;
@@ -70,7 +73,7 @@ module.exports = ({ bronnen, instellingen }) => {
     }
     ontbreekt.push({ veld: 'diensten', reden: 'Het rooster kijkt ' + DAGEN_VOORUIT + ' dagen vooruit (kern/personeel.js); een verjaardag of verzoek verder weg heeft nog geen dienst om vrij te geven.' });
     if (patroon) ontbreekt.push({ veld: 'diensten', reden: patroon + ' dienst(en) komen uit het standaardpatroon en niet uit een vastgesteld rooster.' });
-    return uit;
+    return { diensten: uit, roosterBekend };
   }
 
   function kwalificatiesVan(mensen, k, datum) {
@@ -105,18 +108,18 @@ module.exports = ({ bronnen, instellingen }) => {
     /* Bij RTG zelf zijn de kamers van het kantoor de teams (kern/vrijheid/rtghuis.js). */
     const rtg = k.rtghuis && k.rtghuis.isRtgZaak(code) ? k.rtghuis : null;
     if (rtg) for (const m of mensen) m.kamers = rtg.afdelingenVan(m.id);
-    const diensten = roosterDiensten(code, k, ontbreekt);
+    const { diensten, roosterBekend } = roosterDiensten(code, k, ontbreekt);
     const datums = [...new Set(diensten.map(d => d.datum))].sort();
     const eisen = eisenVan(inst, datums);
     if (!(inst.eisen || []).length) ontbreekt.push({ veld: 'eisen', reden: 'Er is geen bezetting vastgelegd; zonder eis is dekking niet aan te tonen en beslist een mens.' });
     if (!(inst.feestdagen || []).length) ontbreekt.push({ veld: 'feestdagen', reden: 'Er is geen feestdagenlijst vastgelegd; een feestdag telt als gewone dag.' });
     ontbreekt.push({ veld: 'verantwoordelijkheden', reden: 'Geen domein legt verantwoordelijkheden per dienst vast; de werkstand is daarom UNKNOWN en er komt geen automatisch aanbod om eerder weg te gaan.' });
-    const rosterVersie = crypto.createHash('sha256').update(JSON.stringify(diensten)).digest('hex').slice(0, 16);
+    const rosterVersie = crypto.createHash('sha256').update(JSON.stringify({ diensten, roosterBekend })).digest('hex').slice(0, 16);
     return {
       organisatie: String(code).toUpperCase(), rosterVersie,
       managers: mensen.filter(m => m.rol === 'manager').map(m => m.id),
       mensen: mensen.map(({ lid, ...rest }) => rest),
-      diensten, eisen, feestdagen: inst.feestdagen || [], verantwoordelijkheden: [], schaars: o.schaars || [],
+      diensten, roosterBekend, eisen, feestdagen: inst.feestdagen || [], verantwoordelijkheden: [], schaars: o.schaars || [],
       kwalificaties: kwalificatiesVan(mensen, k, o.datum || datums[0] || new Date().toISOString().slice(0, 10)),
       ontbreekt
     };

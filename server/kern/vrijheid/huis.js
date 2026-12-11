@@ -31,7 +31,13 @@ module.exports = ({ db, save, bijeen, inBundel, kern }) => {
      met een kale kern heeft hem niet, en dan gooit de brug -- ONBEKEND, nooit
      stil "gelukt". */
   const rooster = require('./verzuimbrug')({ verzuim: () => (kern().payrollOS || {}).verzuim });
-  const motor = maakVrijheid({ opslag: { bak: (naam) => eigen.bak(naam), kijk: (naam) => eigen.kijk(naam) }, save, rooster });
+  const motor = maakVrijheid({ opslag: { bak: (naam) => eigen.bak(naam), kijk: (naam) => eigen.kijk(naam) }, save, rooster,
+    beoordelingsbron: (code, team, verzoek) => {
+      const beleid = beleidVoor(code);
+      return { beleid, vandaag: require('../tijdzone').datumIn(),
+        rechten: saldo.verlofrechten(code, team.mensen.find(m => m.id === verzoek.persoon) || { id: verzoek.persoon },
+          String(verzoek.datum).slice(0, 4), beleid) };
+    } });
   const rtghuis = require('./rtghuis')({ db, save, kern });
   /* stap twee: een zetel in de RTG-zaak is de kantoorsleutel (./rtgzetel.js) */
   const rtgZetel = require('./rtgzetel')({ accounts: kern().accounts, rtghuis });

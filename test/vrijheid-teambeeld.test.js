@@ -114,3 +114,71 @@ test('de opslag is een eigen collectie en geen losse db.data-schrijver', () => {
   h.motor.planVerjaardagen('KIKUNOI', h.teambeeld('KIKUNOI'), 2026, { beleid: h.beleidVoor('KIKUNOI', true) });
   assert.ok(echt.data.vrijheid && echt.data.vrijheid.KIKUNOI, 'de motor schrijft in de collectie vrijheid');
 });
+
+
+test('buiten het waargenomen rooster blijft verlof onbeslist en zonder afschrijving', () => {
+  const { h, db } = huis();
+  const t = h.teambeeld('KIKUNOI');
+  const beleid = h.beleidVoor('KIKUNOI', true);
+  const verzoek = { soort: 'VRIJE_DAG', categorie: 'RTG_DAY', persoon: '2', datum: plus(20) };
+  const gevraagd = h.motor.vraag('KIKUNOI', t, verzoek, { door: '2', beleid, sleutel: 'toekomst' });
+  assert.equal(gevraagd.verzoek.uitkomst, 'UNKNOWN');
+  assert.equal(gevraagd.verzoek.code, 'rooster-onbekend');
+  assert.equal(gevraagd.verzoek.stand, 'HUMAN_REVIEW');
+  assert.match(gevraagd.verzoek.stappen.at(-1).uitleg, /rooster.*niet bekend/);
+  const voor = JSON.stringify(db.data);
+  const besluit = h.motor.beoordeelMens('KIKUNOI', t, gevraagd.verzoek.id, { door: '1', besluit: 'APPROVED' });
+  assert.equal(besluit.status, 409, 'een mens kan geen onbekende dienst wegtekenen');
+  assert.equal(JSON.stringify(db.data), voor, 'geen uren, roosterhandeling of besluit bij ontbrekende bron');
+  assert.equal(h.motor.vraag('KIKUNOI', t, verzoek, { door: '2', beleid, sleutel: 'toekomst' }).herhaling, true);
+  assert.deepEqual(db.data.vrijheid.KIKUNOI.boekingen, []);
+  assert.deepEqual(h.motor.teamBeeld('KIKUNOI', t).afwezig, []);
+  assert.equal(h.motor.trekIn('KIKUNOI', gevraagd.verzoek.id, '3').status, 403);
+  assert.equal(h.motor.trekIn('KIKUNOI', gevraagd.verzoek.id, '2').ok, true);
+});
+
+test('een waargenomen vrije dag verschilt van een ontbrekende persoonsregel', () => {
+  const bekend = huis();
+  const t = bekend.h.teambeeld('KIKUNOI');
+  const vraag = (h, beeld) => h.motor.vraag('KIKUNOI', beeld,
+    { soort: 'VRIJE_DAG', categorie: 'RTG_DAY', persoon: '3', datum: plus(2) },
+    { door: '3', beleid: h.beleidVoor('KIKUNOI', true) });
+  assert.equal(vraag(bekend.h, t).verzoek.code, 'geen-dienst');
+  const ontbrekend = huis({ scheduleFor: () => ({ days: [{ date: plus(2), staff: [] }] }) });
+  assert.equal(vraag(ontbrekend.h, ontbrekend.h.teambeeld('KIKUNOI')).verzoek.code, 'rooster-onbekend');
+});
+
+
+test('wachtend verlof hervat op hetzelfde verzoek met het actuele rooster', () => {
+  const datum = plus(20);
+  let days = [];
+  const { h, db } = huis({ scheduleFor: () => ({ days }) });
+  const beleid = h.beleidVoor('KIKUNOI');
+  const verzoek = { soort: 'VRIJE_DAG', categorie: 'SCHEDULE_FLEXIBILITY', persoon: '2', datum };
+  const v = h.motor.vraag('KIKUNOI', h.teambeeld('KIKUNOI'), verzoek,
+    { door: '2', beleid, sleutel: 'wacht-en-hervat' }).verzoek;
+  assert.equal(v.code, 'rooster-onbekend');
+  const beoordeel = () => h.motor.beoordeelMens('KIKUNOI', h.teambeeld('KIKUNOI'), v.id,
+    { door: '1', besluit: 'APPROVED' });
+  assert.equal(beoordeel().status, 409);
+  days = [{ date: datum, staff: [1, 2, 3].map(id => ({ id, shift: 'Ochtend 07:00-15:00' })) }];
+  h.instellingen.zetEisen('KIKUNOI', [{ weekdag: require('../server/kern/vrijheid/tijd').weekdag(datum),
+    van: '07:00', tot: '15:00', minBezetting: 3 }], { door: '1', leidinggevende: true });
+  assert.equal(beoordeel().status, 409, 'nieuwe bron met te weinig dekking keurt niets goed');
+  assert.equal(db.data.vrijheid.KIKUNOI.boekingen.length, 0);
+  assert.equal(v.stand, 'HUMAN_REVIEW');
+  h.instellingen.zetEisen('KIKUNOI', [{ weekdag: require('../server/kern/vrijheid/tijd').weekdag(datum),
+    van: '07:00', tot: '15:00', minBezetting: 2 }], { door: '1', leidinggevende: true });
+  assert.equal(beoordeel().ok, true);
+  assert.equal(v.stand, 'SCHEDULED');
+  assert.equal(v.uren, 8);
+  assert.equal(v.code, undefined);
+  assert.equal(v.eerdereBeoordeling.uitkomst, 'UNKNOWN');
+  assert.notEqual(v.rosterVersie, v.eerdereBeoordeling.rosterVersie);
+  assert.equal(beoordeel().status, 409, 'een tweede bevestiging plant niet nogmaals');
+  assert.equal(db.data.vrijheid.KIKUNOI.boekingen.length, 1);
+  const replay = h.motor.vraag('KIKUNOI', h.teambeeld('KIKUNOI'), verzoek,
+    { door: '2', beleid, sleutel: 'wacht-en-hervat' });
+  assert.equal(replay.herhaling, true);
+  assert.equal(replay.verzoek.id, v.id);
+});

@@ -45,6 +45,10 @@ function beoordeel({ team, beleid, verzoek: v, afwezig, grootboek, saldi, vandaa
   /* RIGHTS/POLICY */
   if (!AANVRAAGBAAR.includes(v.categorie)) { stap('RIGHTS_POLICY', 'BLOCKED', CATEGORIEEN[v.categorie] ? CATEGORIEEN[v.categorie].naam + ' wordt niet aangevraagd maar door RTG gepland of door een mens toegekend.' : 'Onbekende categorie.'); return klaar('BLOCKED_BY_LAW_OR_POLICY'); }
   const afw = afwezigheidVan(team, v);
+  if (!afw && Array.isArray(team.roosterBekend) && !team.roosterBekend.some(d => d.persoon === v.persoon && d.datum === v.datum)) {
+    stap('RIGHTS_POLICY', 'UNKNOWN', 'Uw rooster is voor ' + v.datum + ' niet bekend. Uw verzoek blijft open; er is nog geen vrije tijd bevestigd of saldo afgeschreven.');
+    return klaar('UNKNOWN', { code: 'rooster-onbekend' });
+  }
   if (!afw) { stap('RIGHTS_POLICY', 'NIET_NODIG', 'U staat op ' + v.datum + ' niet (op dat tijdstip) ingeroosterd; er hoeft niets vrij te worden gemaakt en er wordt niets afgeschreven.'); return klaar('DECLINED', { code: 'geen-dienst' }); }
   const uren = (afw.tot - afw.van) / 60;
   if (v.categorie === 'RTG_DAY') {

@@ -45,7 +45,7 @@ module.exports = (kern) => {
      medicijnbronnen tot loonbronnen. Een negende toevoegen kost hier niets om
      te vermijden en maakt de meter niet erger. */
   const AANVOERBRONNEN = {
-    werk: maakWerkbron(() => kern.openVacatures),
+    werk: maakWerkbron(() => kern.werkKnelpunt?.openVacatures),
     opleiding: maakOpleidingbron(() => kern.beroepenbieb),
     opvang: maakOpvangbron(() => kern.opvangwijzer),
     /* Geen ophaler op de kern-tas: het rechtsvormregister is data zonder

@@ -29,7 +29,7 @@ async function ai() {
   hulp.zetServiceOverdracht((user, text) => overdrachten.push({ user, text }));
   const automatisch = require('../server/kern/aanmeldingen/abonnementen')({ db: f.db, accounts, nu: () => f.stand.at });
   require('../server/routes/member/assistent')({ ...r, auth: noop, ...hulp, accounts, anthropic,
-    trChat: async x => x, talen: { taalVan: () => 'nl' }, aanmeldingen: { automatisch } });
+    werkLid: Object.freeze({ trChat: async x => x }), talen: { taalVan: () => 'nl' }, aanmeldingen: { automatisch } });
   const account = { id: 1, tier: 'rtg' }, session = { account, tier: 'rtg', key: 'user-1' };
   return { ...f, staten, modellen, overdrachten, account,
     post: (pad, body = {}, sess = session) => r.post(pad, { body, session: sess }) };

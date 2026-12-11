@@ -42,8 +42,8 @@
 'use strict';
 
 module.exports = (kern) => {
-  const { app, auth, db, save, liveCodename, codenaamVan, zijnVrienden, keyVanCodenaam,
-    gidsHaal, openVacatures, anthropic, wereldFeed: feed } = kern;
+  const { app, auth, db, save, liveCodename, codenaamVan, zijnVrienden, keyVanCodenaam, gidsHaal, anthropic, wereldFeed: feed } = kern;
+  const { openVacatures } = kern.werkWereld;
   const rechten = require('../kern/wereld/rechten');
   const lidmaatschap = require('../kern/lidmaatschap');
   const koppel = require('../kern/wereld/koppel');

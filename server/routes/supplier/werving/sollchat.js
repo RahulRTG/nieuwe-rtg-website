@@ -4,7 +4,8 @@
    opslag leest hij via de drie functies die dat bestand meegeeft, zodat er geen
    tweede bestand met een eigen greep in de database bijkomt. */
 module.exports = (kern, { chatVan, sollicitatieVan, heeftMeldingen }) => {
-  const { app, applyChatVertaald, chatStuur, managerOnly, notify, supplierAuth, talen } = kern;
+  const { app, managerOnly, notify, supplierAuth, talen } = kern;
+  const { applyChatVertaald, chatStuur } = kern.werkZaak;
 
   app.post('/api/supplier/apply/chat', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;   // werving is van de manager, net als het sturen hieronder

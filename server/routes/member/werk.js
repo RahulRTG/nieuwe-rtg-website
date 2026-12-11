@@ -3,9 +3,8 @@
    plus de sollicitatie-chat met de werkgever aan beide kanten. Alleen de routes;
    de helpers komen via het kern-object binnen. Gemount vanuit routes/member.js. */
 module.exports = (kern) => {
-  const { app, auth, db, save, crypto, talen, chatStuur, applyChatVertaald, meldWerkgever, LANDEN,
-          openVacatures, findSupplier, cvReady, leeftijdVan, geborenVan, notifySupplier, sseToSupplier,
-          sseToOffice, PERSONAS, automatisering, commWerk } = kern;
+  const { app, auth, db, save, crypto, talen, LANDEN, findSupplier, cvReady, leeftijdVan, geborenVan, notifySupplier, sseToSupplier, sseToOffice, PERSONAS, automatisering, commWerk } = kern;
+  const { chatStuur, applyChatVertaald, meldWerkgever, openVacatures } = kern.werkLid;
   const werving = require('../../kern/werk-opslag')({ db }); // de deur naar cv, sollicitatie en chat
   app.post('/api/member/apply/chats', auth, (req, res) => {
     // ook gratis gebruikers chatten met de werkgever over hun sollicitatie

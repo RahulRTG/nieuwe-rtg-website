@@ -13,8 +13,7 @@
    op de codenaam plus een zelfgekozen professionele naam. Niemand komt in de
    gids zonder er zelf voor te kiezen. */
 module.exports = (kern) => {
-  const { app, auth, crypto, db, save, schoon, liveCodename, openVacatures, gidsHaal, talen,
-    socialVerbind, connectieTussen, statusVan, zijnVrienden, codenaamVan, sseToCustomer } = kern;
+  const { app, auth, crypto, db, save, schoon, liveCodename, gidsHaal, talen, socialVerbind, connectieTussen, statusVan, zijnVrienden, codenaamVan, sseToCustomer, werkNetwerk } = kern;
 
   function Z() {
     if (!db.data.zakelijk) db.data.zakelijk = { profielen: {}, posts: [], kansen: [] };
@@ -80,7 +79,7 @@ module.exports = (kern) => {
 
   /* De netwerk- en prikbordlaag draaien als submodules op een gedeelde
      context, een keer opgebouwd bij het opstarten. */
-  const zctx = { app, auth, crypto, db, save, schoon, liveCodename, openVacatures, gidsHaal, talen,
+  const zctx = { app, auth, crypto, db, save, schoon, liveCodename, werkNetwerk, gidsHaal, talen,
     socialVerbind, connectieTussen, statusVan, zijnVrienden, codenaamVan, sseToCustomer,
     Z, nu, rid, pro, mijnProfiel, pasVan, connectiesVan, gedeeldeConnecties, publiek };
   require('./zakelijk/netwerk')(zctx);

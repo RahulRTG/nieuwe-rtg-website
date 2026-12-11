@@ -658,10 +658,10 @@
     ],
     "knelpunt": [
       "beroepenbieb",
-      "openVacatures",
       "opvangwijzer",
       "rtf",
-      "status"
+      "status",
+      "werkKnelpunt"
     ],
     "kosten": [
       "boardroomAuth",
@@ -861,7 +861,6 @@
       "appUrl",
       "appbieb",
       "appbrug",
-      "applyChatVertaald",
       "assetsLid",
       "automatisering",
       "autoverkoopLid",
@@ -905,7 +904,6 @@
       "carePakketOverzicht",
       "centen",
       "chatKeyOf",
-      "chatStuur",
       "comm",
       "commAi",
       "commBronnen",
@@ -998,7 +996,6 @@
       "mail",
       "mall",
       "media",
-      "meldWerkgever",
       "memberSays",
       "memberTemplate",
       "metier",
@@ -1074,7 +1071,6 @@
       "ontmoetVergeetLid",
       "ontmoetZet",
       "openLijn",
-      "openVacatures",
       "optieAan",
       "orderMetRef",
       "ordersVanKlant",
@@ -1178,7 +1174,6 @@
       "tickettoegang",
       "titel",
       "toestellen",
-      "trChat",
       "tweefactor",
       "txLedgerActief",
       "txLedgerTel",
@@ -1202,6 +1197,7 @@
       "wauwStemmingZet",
       "wauwTerugblik",
       "weefsel",
+      "werkLid",
       "werkgeversVan",
       "zaakAbonnement",
       "zijnVrienden",
@@ -1372,9 +1368,9 @@
       "sessions",
       "status",
       "totpOk",
-      "trChat",
       "veiligGelijk",
       "vertegenwoordiging",
+      "werkKantoor",
       "wieKijkt",
       "zaakAbonnement"
     ],
@@ -1444,8 +1440,8 @@
       "pay"
     ],
     "payroll": [
-      "openVacatures",
-      "payroll"
+      "payroll",
+      "werkPayroll"
     ],
     "payroll-os": [
       "codenaamVan",
@@ -1954,7 +1950,6 @@
       "alcoholGrensVan",
       "alpine",
       "appbrug",
-      "applyChatVertaald",
       "arrivalpas",
       "autoverkoopZaak",
       "bearer",
@@ -1982,7 +1977,6 @@
       "carriereledger",
       "centen",
       "charterVan",
-      "chatStuur",
       "checkCred",
       "clublaag",
       "comm",
@@ -2006,7 +2000,6 @@
       "dorpTools",
       "dorpVerder",
       "dubbeltikMs",
-      "ensureApplyChat",
       "ervaringZaak",
       "etaMinutes",
       "etenKorting",
@@ -2104,7 +2097,6 @@
       "netState",
       "noteFailedTry",
       "notify",
-      "notifyApplicant",
       "notifySupplier",
       "nu",
       "ondernemingAchterZaak",
@@ -2177,7 +2169,6 @@
       "ticketsVoorSlot",
       "tickettoegang",
       "totaal",
-      "trChat",
       "transactie",
       "trekInviteIn",
       "tweefactor",
@@ -2203,6 +2194,7 @@
       "weddings",
       "weekdagFactor",
       "werkAdvies",
+      "werkZaak",
       "werkmail",
       "werkvensterVan",
       "wervingsBasis",
@@ -2485,8 +2477,8 @@
     ],
     "wereld": [
       "gidsHaal",
-      "openVacatures",
       "wereldFeed",
+      "werkWereld",
       "zijnVrienden"
     ],
     "werkbeleid": [
@@ -2548,13 +2540,13 @@
       "gidsHaal",
       "mijnProfiel",
       "nu",
-      "openVacatures",
       "pasVan",
       "pro",
       "publiek",
       "rid",
       "socialVerbind",
       "statusVan",
+      "werkNetwerk",
       "zijnVrienden"
     ],
     "zorgwallet": [

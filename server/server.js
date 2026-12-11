@@ -953,7 +953,7 @@ const pinSlot = require('./pinslot').maakPinSlot({ beveilig });
    server/kern/werk.js. VAC_SOORTEN komt daar rechtstreeks vandaan; de functies
    dragen db, i18n, mail, LANDEN en de leverancier-/realtime-helpers.
    findSupplier, sseToSupplier, notifySupplier en notify zijn hoisted functies. */
-const { trChat, chatApplicant, ensureApplyChat, applyChatPubliek, applyChatVertaald, chatStuur, meldWerkgever, openVacatures, werkgeverSollicitatie, notifyApplicant } =
+const werkMotor =
   maakWerk({ db, save, i18n, mail, LANDEN, findSupplier, sseToSupplier, sseToCustomer, notifySupplier, notify,
     /* Late binding: de communicatiekern wordt pas in kernlaag4 gebouwd, ver na
        deze regel. Een verwijzing zou hier voor altijd undefined zijn en de
@@ -965,6 +965,7 @@ const { trChat, chatApplicant, ensureApplyChat, applyChatPubliek, applyChatVerta
        die gaat als late binding, net als commWerk hierboven. */
     rtf,
     meldLidVan: () => kern.meldLid });
+const { openVacatures, werkgeverSollicitatie } = werkMotor;
 
 /* De leverancier-laag (publieke weergave, dashboard/supplierState, kassa,
    gastchat, kamers/HK, deuren, tickets, De Salon, AI-zoekhulpjes, zaak-opties)
@@ -1556,6 +1557,7 @@ const { officeAuth, kluisAuth, naamAuth, boardroomAuth, beleidsmotor, boardroomL
    uitsluitend via deze kern met de gedeelde data en realtime praat. Zo kan een
    domein later als eigen proces draaien zonder de routecode te veranderen. */
 const kern = {
+  ...require('./opzet/werktoegang')(werkMotor),
   eventsZaak,
   ...require('./opzet/gastentoegang')({
     ervaring: {
@@ -1616,28 +1618,28 @@ const kern = {
   /* Spraak naar tekst voor een live gesprek -- lokaal of helemaal niet
      (kern/spraaktekst.js). Geen state, dus rechtstreeks op de kern. */
   spraaktekst: require('./kern/spraaktekst'),
-  aiSystemPrompt, alcoholGrensVan, anthropic, app, appUrl, applyChatPubliek, applyChatVertaald, auth, betaal, betaalWaarheid, betaalRegie, broadcastSync,
-  bufferEvent, bus, canEngage, cannedAnswer, cannedBoekhouder, rondEuro, chatApplicant,
-  chatKeyOf, chatStuur, checkCred, conciergeInbox, connectedSupplierCodes, convOf,
-  crypto, cvReady, db, bijeen, deptsFor, dirTouch, eisAccount, engageError, ensureApplyChat, foutmelder,
+  aiSystemPrompt, alcoholGrensVan, anthropic, app, appUrl,   auth, betaal, betaalWaarheid, betaalRegie, broadcastSync,
+  bufferEvent, bus, canEngage, cannedAnswer, cannedBoekhouder, rondEuro, 
+  chatKeyOf,  checkCred, conciergeInbox, connectedSupplierCodes, convOf,
+  crypto, cvReady, db, bijeen, deptsFor, dirTouch, eisAccount, engageError,  foutmelder,
   ensureSupplierDefaults, etaMinutes, express, financeVoor, dagrapport, shiftSamenvatting, findPartner,
   findSupplier, forgetSession, forgetSessionDuurzaam, fs, cadeaukaart, geborenVan, geenGast, idGeverifieerd, generateAiReply,
   guestsFor, hasContact, hasCred, haversine, i18n, initRealtime, klokVan, ledenPrijs,
   eersteBijdrageFactuur, ledenInhoudVan, leeftijdVan, leeftijdsgroepVan, leverSse, liveCodename, liveStateFor, load, logActivity, loginFails,
-  mail, makeSupplierCode, managerOnly, media, meldWerkgever, memberSays, noteerBeurt, memberTemplate, myApplications, nextSseId, onboarding, boerderij, journalistiek, creator, samenwerking, handelsketen, agenda, notities, vertegenwoordiging, rugdekking, carriereledger, bestanden, bestandenOpslag, meet, galerij, klok, boeken, onderwijs, leerstof, bijles, vervolg, facturatie, factuurSaldo, corrigeerFactuur, markt,
-  noteFailedTry, notify, notifyApplicant, notifySupplier, officeAuth, kluisAuth, naamAuth, boardroomAuth, beleidsmotor, boardroomLijst, boardroomBaas, boardroomWie, magBoardroom, officeState, mensdeurStand, openVacatures, optieAan,
+  mail, makeSupplierCode, managerOnly, media,  memberSays, noteerBeurt, memberTemplate, myApplications, nextSseId, onboarding, boerderij, journalistiek, creator, samenwerking, handelsketen, agenda, notities, vertegenwoordiging, rugdekking, carriereledger, bestanden, bestandenOpslag, meet, galerij, klok, boeken, onderwijs, leerstof, bijles, vervolg, facturatie, factuurSaldo, corrigeerFactuur, markt,
+  noteFailedTry, notify,  notifySupplier, officeAuth, kluisAuth, naamAuth, boardroomAuth, beleidsmotor, boardroomLijst, boardroomBaas, boardroomWie, magBoardroom, officeState, mensdeurStand,  optieAan,
   entreeCode, keyVanCodenaam, gidsHaal, gidsZoekCodenaam, gidsWeg, magBezorgen, path, pendingVerifications, pickupCode, pinSlot, posDay, publicPartner, publicSupplier, ticketsVoorSlot,
   publicTrip, pushLive, registerContact, rememberSession, resolveSession, sessieregister, toestellen, bezitsbewijs, tweefactor, commercieel, commercieelStand, commercieelZet, ritBezetting, ritVerder, rtf,
   salonNaarVolgers, salonProfielCompleet, salonZichtbaar, salonItemsVan, ...ondernemerpoort, save, scheduleFor, schoon, sectiesForOrder, sendPush,
   sendPushToUser, sessionFor, sessions, setRoomHk, speelOpnieuw, sseBuffer, sseClients,
   sseSend, sseToCustomer, sseToOffice, sseToSupplier, stateFor, stationsForOrder, supplierAuth, supplierState, persoonsPoort,
-  toRad, tokenHash, tooManyTries, totpOk, trChat, trustVan, unlockDoor, urenVan, validDept, veiligGelijk, logInlog,
+  toRad, tokenHash, tooManyTries, totpOk,  trustVan, unlockDoor, urenVan, validDept, veiligGelijk, logInlog,
   securityLogKeten, handelingsspoor, ankerdienst, ankerpost,
   zorgContact, klantSalon, salonClaimcode, afhaalcode, tickettoegang, sessiestroom,
   // de stemming van Rahul + de geloofslaag (kern/rahul/stemming.js, kern/geloof/)
   geloof, stemmingToon: stemming.stemmingToon, stemmingZet: stemming.stemmingZet,
   stemmingVoor: stemming.stemmingVoor,
-  webpush, weekdagFactor, werkgeverSollicitatie,
+  webpush, weekdagFactor, 
 /* DE GROOTHANDEL ALS EEN NAAM. Vier van deze zestien werden door zowel member
      als supplier aangeraakt (ghMarkt, ghPlaatsBestelling, ghAnnuleer,
      ghMijnBestellingen), en dat delen is ECHT: een lid bestelt en een zaak levert.

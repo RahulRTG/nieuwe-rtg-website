@@ -4,10 +4,8 @@
    komen via het kern-object binnen. */
 const wie = require('../../kern/comm/wie');
 module.exports = (kern) => {
-  const {
-    app, db, talen, guestsFor, bevestigAankomst, logActivity, notify, pushLive, save, sseToCustomer,
-    sseToSupplier, supplierAuth, trChat, klantSalon, comm, commGast
-  } = kern;
+  const { app, db, talen, guestsFor, bevestigAankomst, logActivity, notify, pushLive, save, sseToCustomer, sseToSupplier, supplierAuth, klantSalon, comm, commGast } = kern;
+  const { trChat } = kern.werkZaak;
   const { dpVerzoekMaak, dpVerzoekIntrek, dpOntvangsten } = kern.directpayZaak;
 
 

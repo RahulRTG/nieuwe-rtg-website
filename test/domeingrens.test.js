@@ -25,6 +25,32 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
 
+test('werk houdt vacaturelezers en sollicitanten buiten werkgeversbezorging', () => {
+  const bron = require('../server/kern/werk').maakWerk({
+    db: { data: {} }, save() {}, findSupplier: () => null,
+    i18n: { translate: async tekst => tekst }, sseToSupplier() {}, sseToCustomer() {},
+    notifySupplier() {}, mail() {}, rtf: {}, meldLidVan: () => () => {} });
+  const deuren = require('../server/opzet/werktoegang')(bron);
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const lid = maakDoorkijk(deuren, 'member', grenzen.member);
+  const zaak = maakDoorkijk(deuren, 'supplier', grenzen.supplier);
+  const vacatures = maakDoorkijk(deuren, 'payroll', grenzen.payroll);
+  assert.equal(lid.werkLid.chatStuur, bron.chatStuur);
+  assert.equal(zaak.werkZaak.ensureApplyChat, bron.ensureApplyChat);
+  assert.equal(lid.werkLid.ensureApplyChat, undefined);
+  assert.equal(lid.werkLid.notifyApplicant, undefined);
+  assert.deepEqual(Object.keys(vacatures.werkPayroll), ['openVacatures']);
+  assert.throws(() => lid.werkZaak, /domeingrens/);
+  assert.throws(() => vacatures.werkLid, /domeingrens/);
+  for (const deur of Object.values(deuren)) {
+    assert.equal(Object.isFrozen(deur), true);
+    assert.equal(deur.db, undefined);
+    assert.equal(deur.save, undefined);
+    assert.equal(deur.werkgeverSollicitatie, undefined, 'de privacyprojectie is een interne verbinding');
+  }
+  assert.equal(Reflect.set(lid.werkLid, 'notifyApplicant', bron.notifyApplicant), false);
+});
+
 test('mobiliteit houdt opslag en intern beheer buiten reizigers en andere domeinen', () => {
   const db = { data: {} }, save = () => {};
   const state = { db, save, crypto: require('crypto'), schoon: String, accounts: {},

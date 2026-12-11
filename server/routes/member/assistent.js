@@ -5,8 +5,8 @@
 const { isAiVrij } = require('../../lib/ai-vrij');
 
 module.exports = (kern) => {
-  const { app, auth, anthropic, aiSystemPrompt, cannedAnswer, trChat, convOf, talen,
-    memberSays, accounts, ledenInhoudVan } = kern;
+  const { app, auth, anthropic, aiSystemPrompt, cannedAnswer, convOf, talen, memberSays, accounts, ledenInhoudVan } = kern;
+  const { trChat } = kern.werkLid;
   const aiStatus = () => require('../../ai-stand').beschikbaarheid(anthropic);
   const meting = require('../../kern/ai/routermeting');
   const capaciteiten = require('../../kern/commercie/capaciteiten');

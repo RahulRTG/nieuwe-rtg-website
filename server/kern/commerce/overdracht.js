@@ -142,38 +142,7 @@ module.exports = ({ db, save, nu }) => {
     return { ok: true, overdracht: publiek(r), koopbaarIds: regels.map(x => x.koopbaarId) };
   }
 
-  /* Lezen kan alleen met de sleutel waarop hij is gemaakt. Een overdracht-id in
-     een adresbalk is anders een leesbaar briefje voor wie het adres deelt, en
-     daar staat in wat iemand koopt en voor hoeveel. */
-  function lees(id, sleutel) {
-    ruim();
-    const r = pot()[tekst(id, 60)];
-    if (!r) return { status: 404, error: 'Dit briefje bestaat niet meer. Een overdracht loopt na twee uur af.' };
-    if (r.sleutel !== sleutelVan(sleutel)) return { status: 403, error: 'Dit briefje is niet van jou.' };
-    if (!r.geopendOp) { r.geopendOp = klok(); save(); }
-    return { ok: true, overdracht: publiek(r) };
-  }
-
-  const vanSleutel = (sleutel) => {
-    ruim();
-    const s = sleutelVan(sleutel); const p = pot();
-    return Object.keys(p).filter(k => p[k].sleutel === s)
-      .map(k => publiek(p[k])).sort((a, b) => b.at - a.at);
-  };
-
-  /* Het beeld naar buiten. De sleutel gaat er nooit uit, en de twee zinnen over
-     wat RTG hier NIET doet gaan er wel uit: een scherm dat ze zelf moet
-     verzinnen, verzint ze een keer anders. */
-  function publiek(r) {
-    return {
-      id: r.id, at: r.at, vervalt: r.vervalt, geopendOp: r.geopendOp || null,
-      verkoper: r.verkoper, pagina: r.pagina,
-      regels: r.regels, brutoCenten: r.brutoCenten, valuta: 'EUR',
-      btw: r.btw, btwOnbekend: r.btwOnbekend,
-      bedragVan: 'Dit bedrag rekende RTG uit toen je je mand verliet. Bevestigen doet ' + r.verkoper.naam + ', en die noemt zijn eigen bedrag.',
-      rtgBevestigtNiet: 'RTG heeft hier niets besteld en niets betaald. Dit is je keuze, doorgegeven aan de plek waar hij bevestigd wordt.'
-    };
-  }
+  const { lees, vanSleutel, publiek } = require("./overdracht-inzage")({ ruim, pot, tekst, sleutelVan, klok, save });
 
   return { maak, lees, vanSleutel, ruim, VERVAL_MS, MAX_PER_SLEUTEL };
 };

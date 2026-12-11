@@ -57,7 +57,7 @@ test('gesloten vestiging krijgt geen nieuwe activiteit en behoudt haar oude verw
   assert.ok(zaken.HOTEL.rooms.length);
 });
 test('sluitingsproef faalt als de echte gesloten-poort wordt verwijderd', () => {
-  const bestand = require.resolve('../server/kern/concern/vestiging');
+  const bestand = require.resolve('../server/kern/concern/vestiging-voorstel');
   const bron = require('node:fs').readFileSync(bestand, 'utf8');
   const zonder = bron.replace("    if (v.gesloten) return { status: 409, error: 'Een gesloten vestiging kan geen nieuwe activiteit opnemen.' };", '');
   assert.notEqual(zonder, bron, 'de mutatie raakt de echte poort');
@@ -67,7 +67,13 @@ test('sluitingsproef faalt als de echte gesloten-poort wordt verwijderd', () => 
     const { K, a } = omgeving(fabriek); K.vestigingSluit(a);
     assert.equal(K.vestigingUnit(a, 'HOTEL', () => true).status, 409);
   };
-  bewijs(maak); assert.throws(() => bewijs(module.exports), { code: 'ERR_ASSERTION' });
+  const hoofdbestand = require.resolve('../server/kern/concern/vestiging');
+  const hoofdmodule = { exports: {} };
+  const origineelRequire = require('node:module').createRequire(hoofdbestand);
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(hoofdbestand, 'utf8'), {
+    module: hoofdmodule, require: naam => naam === './vestiging-voorstel' ? module.exports : origineelRequire(naam)
+  });
+  bewijs(maak); assert.throws(() => bewijs(hoofdmodule.exports), { code: 'ERR_ASSERTION' });
 });
 
 test('koppelvoorstel vergelijkt echte bronprofielen zonder schrijven en verandert bij bronwijziging', () => {

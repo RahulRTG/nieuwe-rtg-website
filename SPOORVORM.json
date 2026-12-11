@@ -1,11 +1,43 @@
 {
   "stempel": {
-    "op": "2026-09-15T12:09:19.226Z",
-    "commit": "ab7d2bb3",
+    "op": "2026-12-11T19:38:06.357Z",
+    "commit": "8044acd7c",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 35,
     "instrument": "scripts/spoorvorm.js",
-    "node": "v22.22.2"
+    "node": "v26.15.0",
+    "invoer": {
+      "meting": "invoerspoor",
+      "versie": 1,
+      "boomVuil": false,
+      "ongecommitteInvoer": [],
+      "bestanden": [
+        ".release/afbouw-slot/eigenaar.json",
+        "scripts/afbouw-slot.js",
+        "scripts/lib/bron.js",
+        "scripts/lib/stempel.js",
+        "scripts/spoorvorm.js",
+        "server/kern/appstore/brug.js",
+        "server/kern/command/bijstand-rtg.js",
+        "server/kern/fiscaal/gateway/mandaat-geldigheid.js",
+        "server/kern/fiscaal/gateway/mandaat.js",
+        "server/kern/machtiging.js",
+        "server/kern/service/machtiging.js",
+        "server/kern/stuur/mandaat.js",
+        "server/kern/vertegenwoordiging/handelen.js"
+      ],
+      "bestaat": [
+        "server/kern/appstore/brugweigering.js",
+        "server/kern/command/bijstand-klant.js",
+        "server/kern/command/bijstand.js",
+        "server/kern/service/machtiging-poort.js"
+      ],
+      "mappen": [],
+      "omgevingGekopieerd": false,
+      "omgeving": [],
+      "onwaarneembaar": [],
+      "nodeHoofdversie": 26
+    }
   },
   "graad": "vermoed",
   "hoe": "lexicaal op het lijf van een VERKLAARDE ingangsfunctie, met het commentaar eruit. Een spoorschrijver onder een onbekende naam wordt gemist en leest als afwezig.",
@@ -96,10 +128,11 @@
       "ingang": "geldt",
       "waarom": "geldt() wordt VOOR de zending gesteld; hij is de beslissing waar de gateway op afgaat",
       "bestandenGevonden": [
-        "server/kern/fiscaal/gateway/mandaat.js"
+        "server/kern/fiscaal/gateway/mandaat.js",
+        "server/kern/fiscaal/gateway/mandaat-geldigheid.js"
       ],
       "ingangGevonden": true,
-      "gelezenIn": "server/kern/fiscaal/gateway/mandaat.js",
+      "gelezenIn": "server/kern/fiscaal/gateway/mandaat-geldigheid.js",
       "V1": false,
       "V2": false,
       "V3": false,

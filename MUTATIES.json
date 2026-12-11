@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T18:43:00.334Z",
-    "commit": "f5417074e",
+    "op": "2026-12-11T19:31:50.637Z",
+    "commit": "f9302ee38",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -5913,6 +5913,36 @@
       "staat": "al rood",
       "gezakteZonderMutatie": 2
     },
+    "experience-a11y-protocol.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/experience/typed.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-open-loops-protocol-mutant-evidence/experience-a11y-protocol.test.js.evidence.json",
+        "sha256": "6815ea3603d61f5c57139c7768757214a1893fd5a29bfbc1f8f756145b718315",
+        "commit": "f9302ee38ebbac8e2dd84a0a5817a24d9532af3e",
+        "sourceSha256": "49a2b2188d4e6806fabf74c4cd9205eac43319bc3c8ec82f466959b49f5c31e7",
+        "testSha256": "e4bbdb821db3252b35b98259681b9b217db226db1aecd58c6dbaa8ff4783eed2"
+      }
+    },
+    "experience-a11y-scan.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/experience/a11y-processes.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-open-loops-mutant-evidence/experience-a11y-scan.test.js.evidence.json",
+        "sha256": "432640d0490bd04b29b8ab5df13499235d9f78d795ffac49abc2f81783f09dee",
+        "commit": "4bb5fd9a66a23e9af915e735d9e5734022f006e0",
+        "sourceSha256": "6e8cd79836cc56368430febe7cff065d91f7d75f38d44f98da84821965f2a7da",
+        "testSha256": "e822aab8a469023ebb569e19d1b4bafd93f170c97fe30926c65a4b8662856df3"
+      }
+    },
     "experience-a11y.proof.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -7485,6 +7515,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 4,
       "scherp": "gezakt"
+    },
+    "genootschap-beraad-uitvoer.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/beraad/uitvoer.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-open-loops-mutant-evidence/genootschap-beraad-uitvoer.test.js.evidence.json",
+        "sha256": "b0a3eea3faab8b3b8cfcec4d2a3d6da2e6c63a6743440de1a274e46ebe6c7c68",
+        "commit": "4bb5fd9a66a23e9af915e735d9e5734022f006e0",
+        "sourceSha256": "c0ea387841be9e5fe7cf82aacb4d0f90d410daaadb071e7c378984a94b9297cb",
+        "testSha256": "35d6eeb6ca03c775e1df7807433e8b189b55857d411fc905f5c90972b8a34012"
+      }
     },
     "genootschap-drager-server.test.js": {
       "soort": "server",
@@ -16981,6 +17026,21 @@
       "soort": "puur",
       "staat": "geen module gevonden"
     },
+    "reisbureau-advies.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/reisbureau-grenzen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-open-loops-mutant-evidence/reisbureau-advies.test.js.evidence.json",
+        "sha256": "ac80623d47738d0fcebfb573dcf630f4cb5be7a6271637af5a5c8d253eff01d7",
+        "commit": "4bb5fd9a66a23e9af915e735d9e5734022f006e0",
+        "sourceSha256": "f4ddda3f501db2a2917136b9b25521e7c17b9a5b516eaed279c6016c1ee5531d",
+        "testSha256": "5d14b941c4ee9d429f9e9da6a2d1880c33b7ee2f30ddfee1687365572117e1cf"
+      }
+    },
     "reisbureau-ds.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -17786,6 +17846,21 @@
       "operator": "false->true#0",
       "gezakt": 1,
       "geprobeerd": 5
+    },
+    "romeproef-keten.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/romeproef.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-open-loops-mutant-evidence/romeproef-keten.test.js.evidence.json",
+        "sha256": "9229a998d545a84d615e218437058056f2b8b0303d29d0b531df6016b1bfe448",
+        "commit": "4bb5fd9a66a23e9af915e735d9e5734022f006e0",
+        "sourceSha256": "f5daee6c2d874cbe7552752b1a21f21a7375c45092992a92d2ddc3e3f2a75027",
+        "testSha256": "6d2471c377f1bd60513c88c39528dbfd65ce77cdf4f147f71be684f2eecaeb45"
+      }
     },
     "romeproef.test.js": {
       "soort": "puur",
@@ -23931,6 +24006,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 17,
       "geprobeerd": 1
+    },
+    "vrijheid-herbeoordeling.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/vrijheid/mens.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 5,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-open-loops-mutant-evidence/vrijheid-herbeoordeling.test.js.evidence.json",
+        "sha256": "5a7224b5890040e9da33e14e298ccc05a167ee9b7b28c66bbbe9563f8f155f33",
+        "commit": "4bb5fd9a66a23e9af915e735d9e5734022f006e0",
+        "sourceSha256": "8c94f51434fea575eec184c6eccf62b9143f6d766d36f6f906c98b53d99519f5",
+        "testSha256": "04fc0209706d0732ca834d962a6b5c648474c58a3cd848ab4a13ae15625f46bf"
+      }
     },
     "vrijheid-lus.test.js": {
       "soort": "puur",

@@ -2563,8 +2563,8 @@ in plaats van aangenomen -- zelfde reden als bij `Asset`: <!--getal:codewereld.r
 loopt over de as ROUTE. De as SYMBOOL is **nul** -- geen register kent een
 functienaam met een plaats, dus het objectvoorbeeld `pay.boeken` met een
 `symbol`-veld belooft iets wat geen enkele meter vult. Die as is
-inmiddels GEBOUWD (`npm run symbolen`, `SYMBOLEN.json`): <!--getal:symbolen.totaal-->29759<!--/getal--> benoemde symbolen
-met een regelnummer en <!--getal:symbolen.kanten-->9075<!--/getal--> require-kanten heen en terug, met de eigen parser
+inmiddels GEBOUWD (`npm run symbolen`, `SYMBOLEN.json`): <!--getal:symbolen.totaal-->29766<!--/getal--> benoemde symbolen
+met een regelnummer en <!--getal:symbolen.kanten-->9081<!--/getal--> require-kanten heen en terug, met de eigen parser
 en <!--getal:symbolen.parsefout-->0<!--/getal--> parsefouten. De <!--getal:symbolen.nietGelezen-->340<!--/getal--> niet-gelezen bestanden staan er MET reden in
 (bundeldelen die pas samengevoegd een programma vormen) -- weglaten zou ze
 onzichtbaar maken. Wat hij met opzet niet doet: aanroepers raden (een naam in
@@ -2699,8 +2699,8 @@ zeventiende motor bouwt. De kern in één zin: **dit huis heeft geen tekort aan
 motoren, het heeft een tekort aan handelingen die erlangs gaan** -- en dat is
 gemeten in plaats van beweerd. `npm run machinedekking` (`MACHINEDEKKING.json`)
 legt zestien motoren naast elkaar op DEZELFDE route, iets wat geen enkele
-bestaande meter deed: van de <!--getal:machine.muterend-->4165<!--/getal-->
-muterende routes raken er <!--getal:machine.zonderAs-->2617<!--/getal--> geen
+bestaande meter deed: van de <!--getal:machine.muterend-->4170<!--/getal-->
+muterende routes raken er <!--getal:machine.zonderAs-->2609<!--/getal--> geen
 enkele as, <!--getal:machine.motorenZonderRoute-->1<!--/getal--> motoren bereiken
 geen enkele route (bewijstoken, veiligheidskern, gevolgmeting), en de hoogst
 geïntegreerde handeling buiten de hubs raakt DRIE assen -- er is dus geen enkele
@@ -2710,7 +2710,7 @@ dingen missen), en de meter heeft zichzelf twee keer betrapt op dezelfde fout va
 twee kanten: een hub in de kern-tas zette 4162 routes op "idempotent", en
 `/api/notifications` scoorde tien assen omdat die route zelf in `server/server.js`
 woont (143 requires). Vandaar de hubgrens en de
-<!--getal:machine.hubRoutes-->14<!--/getal--> routes waarvoor de bestandsas met
+<!--getal:machine.hubRoutes-->8<!--/getal--> routes waarvoor de bestandsas met
 naam en toenaam onbruikbaar is verklaard. **De eerste keten is rond** (par. 5a):
 `/api/office/bank/incasso` -> `handtekening/bevestig` -> `incasso/dossier`, vijftien
 verplichte assen voor haar klasse en alle vijftien gelopen, met

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T18:36:20.022Z",
-    "commit": "050c8898a",
+    "op": "2026-12-11T19:38:23.112Z",
+    "commit": "8044acd7c",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 35,
     "instrument": "scripts/soeverein.js",
     "node": "v26.15.0",
     "invoer": {
@@ -715,6 +715,7 @@
         "server/kern/beraad/ronde.js",
         "server/kern/beraad/standen.js",
         "server/kern/beraad/terugkoppeling.js",
+        "server/kern/beraad/uitvoer.js",
         "server/kern/beraad/zicht.js",
         "server/kern/berichten/ai.js",
         "server/kern/berichten/index.js",
@@ -3463,6 +3464,7 @@
         "server/kern/vrijheid/jaarplan.js",
         "server/kern/vrijheid/lus.js",
         "server/kern/vrijheid/mens.js",
+        "server/kern/vrijheid/rechtenbeoordeling.js",
         "server/kern/vrijheid/roosterhaak.js",
         "server/kern/vrijheid/rtgbeleid.js",
         "server/kern/vrijheid/rtghuis.js",
@@ -3473,6 +3475,7 @@
         "server/kern/vrijheid/teambeeld.js",
         "server/kern/vrijheid/tijd.js",
         "server/kern/vrijheid/verjaardag.js",
+        "server/kern/vrijheid/verzoekbeoordeling.js",
         "server/kern/vrijheid/verzuimbrug.js",
         "server/kern/vrijheid/werkstand.js",
         "server/kern/waarde/beslis.js",

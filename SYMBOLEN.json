@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-11",
-  "commit": "050c8898a",
-  "seconden": 5.3,
+  "commit": "8044acd7c",
+  "seconden": 5.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -715,6 +715,7 @@
     "public/apps/reisboek-momenten.js",
     "public/apps/reisboek.js",
     "public/apps/reisbureau-aanvragen.js",
+    "public/apps/reisbureau-advies.js",
     "public/apps/reisbureau-api.js",
     "public/apps/reisbureau-experience.js",
     "public/apps/reisbureau-keten.js",
@@ -2158,6 +2159,7 @@
     "server/kern/beraad/ronde.js",
     "server/kern/beraad/standen.js",
     "server/kern/beraad/terugkoppeling.js",
+    "server/kern/beraad/uitvoer.js",
     "server/kern/beraad/zicht.js",
     "server/kern/berichten/ai.js",
     "server/kern/berichten/index.js",
@@ -4906,6 +4908,7 @@
     "server/kern/vrijheid/jaarplan.js",
     "server/kern/vrijheid/lus.js",
     "server/kern/vrijheid/mens.js",
+    "server/kern/vrijheid/rechtenbeoordeling.js",
     "server/kern/vrijheid/roosterhaak.js",
     "server/kern/vrijheid/rtgbeleid.js",
     "server/kern/vrijheid/rtghuis.js",
@@ -4916,6 +4919,7 @@
     "server/kern/vrijheid/teambeeld.js",
     "server/kern/vrijheid/tijd.js",
     "server/kern/vrijheid/verjaardag.js",
+    "server/kern/vrijheid/verzoekbeoordeling.js",
     "server/kern/vrijheid/verzuimbrug.js",
     "server/kern/vrijheid/werkstand.js",
     "server/kern/waarde/beslis.js",
@@ -8150,18 +8154,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 6533,
-  "gelezen": 6193,
+  "bestandenGezien": 6537,
+  "gelezen": 6197,
   "nietGelezen": 340,
   "waarvanBundeldeel": 340,
   "waarvanParsefout": 0,
-  "symbolen": 29759,
-  "bestandenMetUitvoer": 5161,
-  "uitvoerMetNamen": 2298,
+  "symbolen": 29766,
+  "bestandenMetUitvoer": 5164,
+  "uitvoerMetNamen": 2300,
   "uitvoerOnvolledig": 12,
-  "uitvoerZonderNamen": 2851,
-  "zonderUitvoer": 1032,
-  "requireKanten": 9075
+  "uitvoerZonderNamen": 2852,
+  "zonderUitvoer": 1033,
+  "requireKanten": 9081
  },
  "nietGelezen": [
   {
@@ -40646,91 +40650,91 @@
     {
      "naam": "lijstSchrijf",
      "soort": "pijl",
-     "lijn": 37,
+     "lijn": 38,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lijstKijk",
      "soort": "pijl",
-     "lijn": 38,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "tekstVan",
      "soort": "pijl",
-     "lijn": 44,
+     "lijn": 46,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gekeurd",
      "soort": "pijl",
-     "lijn": 45,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "poort",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 50,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "quorumVan",
      "soort": "functie",
-     "lijn": 57,
+     "lijn": 59,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "klaar",
      "soort": "pijl",
-     "lijn": 65,
+     "lijn": 67,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "open",
      "soort": "functie",
-     "lijn": 68,
+     "lijn": 70,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "inbreng",
      "soort": "functie",
-     "lijn": 87,
+     "lijn": 89,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "voorstel",
      "soort": "functie",
-     "lijn": 101,
+     "lijn": 103,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "naarStemmen",
      "soort": "functie",
-     "lijn": 114,
+     "lijn": 116,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stem",
      "soort": "functie",
-     "lijn": 122,
+     "lijn": 124,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sluit",
      "soort": "functie",
-     "lijn": 129,
+     "lijn": 131,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "heropenBeraad",
      "soort": "functie",
-     "lijn": 145,
+     "lijn": 147,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "lees",
      "soort": "functie",
-     "lijn": 158,
+     "lijn": 160,
      "geexporteerd": "onbekend"
     }
    ],
@@ -40742,6 +40746,7 @@
     "server/kern/beraad/ronde.js",
     "server/kern/beraad/standen.js",
     "server/kern/beraad/terugkoppeling.js",
+    "server/kern/beraad/uitvoer.js",
     "server/kern/beraad/zicht.js",
     "server/kern/eigencollectie.js",
     "server/kern/veilig.js",
@@ -40979,6 +40984,40 @@
    "requires": [
     "server/log.js"
    ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beraad/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beraad/uitvoer.js",
+   "symbolen": [
+    {
+     "naam": "maakUitvoer",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": true
+    },
+    {
+     "naam": "eigenItems",
+     "soort": "pijl",
+     "lijn": 13,
+     "geexporteerd": false
+    },
+    {
+     "naam": "eigenUitvoer",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakUitvoer"
+    ]
+   },
+   "requires": [],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/beraad/index.js"
@@ -79074,43 +79113,43 @@
     {
      "naam": "bord",
      "soort": "pijl",
-     "lijn": 26,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bijeen",
      "soort": "pijl",
-     "lijn": 27,
+     "lijn": 28,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kaart",
      "soort": "pijl",
-     "lijn": 29,
+     "lijn": 30,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "peilingUit",
      "soort": "pijl",
-     "lijn": 34,
+     "lijn": 35,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "alles",
      "soort": "functie",
-     "lijn": 43,
+     "lijn": 44,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "oud",
      "soort": "pijl",
-     "lijn": 48,
+     "lijn": 49,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "mijn",
      "soort": "functie",
-     "lijn": 71,
+     "lijn": 72,
      "geexporteerd": "onbekend"
     }
    ],
@@ -137532,6 +137571,12 @@
      "soort": "functie",
      "lijn": 5,
      "geexporteerd": true
+    },
+    {
+     "naam": "vergelijk",
+     "soort": "pijl",
+     "lijn": 16,
+     "geexporteerd": false
     }
    ],
    "uitvoer": {
@@ -169774,6 +169819,7 @@
     "server/kern/verblijf/receptie.js",
     "server/kern/voorspel/index.js",
     "server/kern/voorspel/rekenen.js",
+    "server/kern/vrijheid/huis.js",
     "server/kern/waarde/policy.js",
     "server/kern/welzijn.js",
     "server/kern/werkvenster.js",
@@ -175685,7 +175731,8 @@
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/vrijheid/besluit.js"
+    "server/kern/vrijheid/besluit.js",
+    "server/kern/vrijheid/rechtenbeoordeling.js"
    ]
   },
   {
@@ -175816,19 +175863,19 @@
     {
      "naam": "beoordeel",
      "soort": "functie",
-     "lijn": 35,
+     "lijn": 34,
      "geexporteerd": true
     },
     {
      "naam": "stap",
      "soort": "pijl",
-     "lijn": 37,
+     "lijn": 36,
      "geexporteerd": false
     },
     {
      "naam": "klaar",
      "soort": "pijl",
-     "lijn": 38,
+     "lijn": 37,
      "geexporteerd": false
     }
    ],
@@ -175844,16 +175891,16 @@
    },
    "requires": [
     "server/kern/vrijheid/alternatief.js",
-    "server/kern/vrijheid/categorieen.js",
     "server/kern/vrijheid/dekking.js",
     "server/kern/vrijheid/eerlijkheid.js",
+    "server/kern/vrijheid/rechtenbeoordeling.js",
     "server/kern/vrijheid/rust.js",
     "server/kern/vrijheid/tijd.js",
     "server/kern/vrijheid/werkstand.js"
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/vrijheid/index.js"
+    "server/kern/vrijheid/verzoekbeoordeling.js"
    ]
   },
   {
@@ -175932,8 +175979,9 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/vrijheid/beeld.js",
-    "server/kern/vrijheid/besluit.js",
-    "server/kern/vrijheid/index.js"
+    "server/kern/vrijheid/index.js",
+    "server/kern/vrijheid/rechtenbeoordeling.js",
+    "server/kern/vrijheid/verzoekbeoordeling.js"
    ]
   },
   {
@@ -176095,7 +176143,7 @@
     {
      "naam": "beleidVoor",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 54,
      "geexporteerd": "onbekend"
     }
    ],
@@ -176105,6 +176153,7 @@
    },
    "requires": [
     "server/kern/eigencollectie.js",
+    "server/kern/tijdzone.js",
     "server/kern/vrijheid/beleid.js",
     "server/kern/vrijheid/index.js",
     "server/kern/vrijheid/instellingen.js",
@@ -176127,67 +176176,67 @@
     {
      "naam": "maakVrijheid",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 33,
      "geexporteerd": true
     },
     {
      "naam": "org",
      "soort": "pijl",
-     "lijn": 38,
+     "lijn": 37,
      "geexporteerd": false
     },
     {
      "naam": "orgLees",
      "soort": "pijl",
-     "lijn": 46,
+     "lijn": 45,
      "geexporteerd": false
     },
     {
      "naam": "id",
      "soort": "pijl",
-     "lijn": 51,
+     "lijn": 50,
      "geexporteerd": false
     },
     {
      "naam": "fout",
      "soort": "pijl",
-     "lijn": 52,
+     "lijn": 51,
      "geexporteerd": false
     },
     {
      "naam": "teamKlopt",
      "soort": "functie",
-     "lijn": 54,
+     "lijn": 53,
      "geexporteerd": false
     },
     {
      "naam": "afwezig",
      "soort": "functie",
-     "lijn": 58,
+     "lijn": 57,
      "geexporteerd": false
     },
     {
      "naam": "schrijfGrootboek",
      "soort": "functie",
-     "lijn": 66,
+     "lijn": 65,
      "geexporteerd": false
     },
     {
      "naam": "boek",
      "soort": "functie",
-     "lijn": 67,
+     "lijn": 66,
      "geexporteerd": false
     },
     {
      "naam": "plan",
      "soort": "functie",
-     "lijn": 75,
+     "lijn": 74,
      "geexporteerd": false
     },
     {
      "naam": "vraag",
      "soort": "functie",
-     "lijn": 84,
+     "lijn": 85,
      "geexporteerd": false
     }
    ],
@@ -176202,14 +176251,14 @@
    "requires": [
     "server/kern/vrijheid/aanbod.js",
     "server/kern/vrijheid/beeld.js",
-    "server/kern/vrijheid/besluit.js",
     "server/kern/vrijheid/categorieen.js",
     "server/kern/vrijheid/dekking.js",
     "server/kern/vrijheid/herstel.js",
     "server/kern/vrijheid/jaarplan.js",
     "server/kern/vrijheid/mens.js",
     "server/kern/vrijheid/roosterhaak.js",
-    "server/kern/vrijheid/standen.js"
+    "server/kern/vrijheid/standen.js",
+    "server/kern/vrijheid/verzoekbeoordeling.js"
    ],
    "extern": [
     "crypto"
@@ -176372,7 +176421,7 @@
     {
      "naam": "trekIn",
      "soort": "functie",
-     "lijn": 43,
+     "lijn": 56,
      "geexporteerd": "onbekend"
     }
    ],
@@ -176387,6 +176436,38 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/vrijheid/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/vrijheid/rechtenbeoordeling.js",
+   "symbolen": [
+    {
+     "naam": "beoordeelRechten",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": true
+    },
+    {
+     "naam": "weigering",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "AANVRAAGBAAR",
+     "beoordeelRechten"
+    ]
+   },
+   "requires": [
+    "server/kern/vrijheid/alternatief.js",
+    "server/kern/vrijheid/categorieen.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/vrijheid/besluit.js"
    ]
   },
   {
@@ -176689,19 +176770,19 @@
     {
      "naam": "kwalificatiesVan",
      "soort": "functie",
-     "lijn": 76,
+     "lijn": 79,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eisenVan",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 94,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teambeeld",
      "soort": "functie",
-     "lijn": 98,
+     "lijn": 101,
      "geexporteerd": "onbekend"
     }
    ],
@@ -176871,6 +176952,22 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/vrijheid/jaarplan.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/vrijheid/verzoekbeoordeling.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/vrijheid/besluit.js",
+    "server/kern/vrijheid/categorieen.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/vrijheid/index.js"
    ]
   },
   {
@@ -262735,6 +262832,33 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/reisbureau-advies.js",
+   "symbolen": [
+    {
+     "naam": "bericht",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "advies",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "toonBestemmingen",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/reisbureau-api.js",
    "symbolen": [
     {
@@ -262971,43 +263095,31 @@
     {
      "naam": "kaart",
      "soort": "functie",
-     "lijn": 40,
+     "lijn": 41,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laad",
      "soort": "functie",
-     "lijn": 46,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "bericht",
-     "soort": "functie",
-     "lijn": 67,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "advies",
-     "soort": "functie",
-     "lijn": 69,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "openReis",
      "soort": "functie",
-     "lijn": 86,
+     "lijn": 69,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadRegels",
      "soort": "functie",
-     "lijn": 104,
+     "lijn": 87,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rij",
      "soort": "pijl",
-     "lijn": 109,
+     "lijn": 92,
      "geexporteerd": "onbekend"
     }
    ],

@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3197,
+    "kernelFiles": 3200,
     "kernelGroups": [
       {
         "group": "_root",
@@ -122,7 +122,7 @@
       },
       {
         "group": "beraad",
-        "files": 7
+        "files": 8
       },
       {
         "group": "berichten",
@@ -794,7 +794,7 @@
       },
       {
         "group": "vrijheid",
-        "files": 28
+        "files": 30
       },
       {
         "group": "waarde",
@@ -1211,6 +1211,7 @@
       "server/kern/beraad/index.js",
       "server/kern/beraad/ronde.js",
       "server/kern/beraad/terugkoppeling.js",
+      "server/kern/beraad/uitvoer.js",
       "server/kern/beraad/zicht.js",
       "server/kern/berichten/ai.js",
       "server/kern/beroepenbieb/index.js",
@@ -2795,6 +2796,7 @@
       "server/kern/vrijheid/jaarplan.js",
       "server/kern/vrijheid/lus.js",
       "server/kern/vrijheid/mens.js",
+      "server/kern/vrijheid/rechtenbeoordeling.js",
       "server/kern/vrijheid/roosterhaak.js",
       "server/kern/vrijheid/rtgbeleid.js",
       "server/kern/vrijheid/rtghuis.js",
@@ -3851,6 +3853,7 @@
       "server/kern/beraad/index.js",
       "server/kern/beraad/ronde.js",
       "server/kern/beraad/standen.js",
+      "server/kern/beraad/uitvoer.js",
       "server/kern/beraad/zicht.js",
       "server/kern/beschermstand-lijst.js",
       "server/kern/beschermzaak/keten.js",
@@ -4019,6 +4022,7 @@
       "server/kern/genootschap/bijeenkomst.js",
       "server/kern/genootschap/drager-regels.js",
       "server/kern/genootschap/drager.js",
+      "server/kern/genootschap/uitvoer.js",
       "server/kern/gids.js",
       "server/kern/handelingsklasse/risico.js",
       "server/kern/handlerpoorten/buiten-routes.js",
@@ -4454,6 +4458,7 @@
       "server/kern/vrijheid/rtgzetel.js",
       "server/kern/vrijheid/saldobron.js",
       "server/kern/vrijheid/teambeeld.js",
+      "server/kern/vrijheid/verzoekbeoordeling.js",
       "server/kern/waarde/beslis.js",
       "server/kern/waarde/bijdragebasis.js",
       "server/kern/waarde/dekking.js",
@@ -16494,7 +16499,7 @@
         "mutationRoutes": 1034,
         "declaredMutationSemantics": 333,
         "sourceFileCount": 208,
-        "kernelDependencyCount": 3089,
+        "kernelDependencyCount": 3092,
         "screenCount": 40,
         "sourceFiles": [
           "server/routes/agenda.js",
@@ -16541,7 +16546,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 3065,
+        "kernelDependenciesOmitted": 3068,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -27681,7 +27686,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 4,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 3055,
+        "kernelDependencyCount": 3058,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/code.js",
@@ -27715,7 +27720,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 3031,
+        "kernelDependenciesOmitted": 3034,
         "screens": [
           "public/apps/geld.html"
         ],
@@ -28363,7 +28368,7 @@
         "mutationRoutes": 4,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 3058,
+        "kernelDependencyCount": 3061,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/member/winkel.js",
@@ -28397,7 +28402,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 3034,
+        "kernelDependenciesOmitted": 3037,
         "screens": [
           "public/apps/app.html"
         ],
@@ -28735,7 +28740,7 @@
         "mutationRoutes": 5,
         "declaredMutationSemantics": 5,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 3055,
+        "kernelDependencyCount": 3058,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/vertaal.js",
@@ -28768,7 +28773,7 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js"
         ],
-        "kernelDependenciesOmitted": 3031,
+        "kernelDependenciesOmitted": 3034,
         "screens": [
           "public/apps/vertaler.html"
         ],

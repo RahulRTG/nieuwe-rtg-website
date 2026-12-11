@@ -1,11 +1,28 @@
 {
   "stempel": {
-    "op": "2026-10-11T15:54:37.776Z",
-    "commit": "63a4dd4be",
+    "op": "2026-12-11T19:38:54.866Z",
+    "commit": "8044acd7c",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 35,
     "instrument": "scripts/gemeenschapsproef.js",
-    "node": "v22.22.0"
+    "node": "v26.15.0",
+    "invoer": {
+      "meting": "invoerspoor",
+      "versie": 1,
+      "boomVuil": false,
+      "ongecommitteInvoer": [],
+      "bestanden": [
+        "scripts/gemeenschapsproef.js",
+        "scripts/lib/stempel.js",
+        "scripts/lib/wegwerpserver.js"
+      ],
+      "bestaat": [],
+      "mappen": [],
+      "omgevingGekopieerd": false,
+      "omgeving": [],
+      "onwaarneembaar": [],
+      "nodeHoofdversie": 26
+    }
   },
   "uitleg": "De samenwerkingsketen van FoundationOS: drager, verbond, beraad, besluit, bijeenkomst, terugkoppeling (GEMEENSCHAP-FASE0.md par. 7). Gemeten per SCHAKEL (handelt actor A, en ziet actor B dat langs zijn eigen route?) en per STORING (houdt de keten zijn belofte als het misgaat?). Zie de kop van scripts/gemeenschapsproef.js.",
   "grens": "Twee genootschappen en een stichting op een wegwerpserver, geen browser. Het beraad hangt aan een genootschap en niet aan het verbond (het beraad kent vandaag alleen die drager). Rahul is gemeten als lezer (samenvatting) en als geweigerde stemmer via het stuur; het tweede slot in de route (het agentkenmerk) is van buitenaf niet te vervalsen en daarom hier niet beproefd. Gezinsprofielen en de partnerkant buiten de erkenning zijn niet gelopen.",
@@ -20,7 +37,7 @@
       "status": 200,
       "ziet": "gevonden: true, 1 lid",
       "fout": null,
-      "ms": 9
+      "ms": 4
     },
     {
       "nr": 2,
@@ -32,7 +49,7 @@
       "status": 200,
       "ziet": "alle vijf in de ledenlijst: true",
       "fout": null,
-      "ms": 16
+      "ms": 5
     },
     {
       "nr": 3,
@@ -44,7 +61,7 @@
       "status": 200,
       "ziet": "stand: gevraagd, codenaam in het partnerantwoord: false",
       "fout": null,
-      "ms": 14
+      "ms": 6
     },
     {
       "nr": 4,
@@ -56,7 +73,7 @@
       "status": 200,
       "ziet": "drager: {\"soort\":\"rtfpartner\",\"stand\":\"erkend\"}",
       "fout": null,
-      "ms": 7
+      "ms": 3
     },
     {
       "nr": 5,
@@ -68,7 +85,7 @@
       "status": 200,
       "ziet": "meldingen +1, stand: concept",
       "fout": null,
-      "ms": 12
+      "ms": 5
     },
     {
       "nr": 6,
@@ -80,7 +97,7 @@
       "status": 200,
       "ziet": "stand actief, verschilt: niets",
       "fout": null,
-      "ms": 33
+      "ms": 7
     },
     {
       "nr": 7,
@@ -92,7 +109,7 @@
       "status": 200,
       "ziet": "B ziet: actief, A ziet: actief, codenaam van de andere kant: false",
       "fout": null,
-      "ms": 6
+      "ms": 1
     },
     {
       "nr": 8,
@@ -104,7 +121,7 @@
       "status": 200,
       "ziet": "in beraad/mijn: true",
       "fout": null,
-      "ms": 9
+      "ms": 2
     },
     {
       "nr": 9,
@@ -116,7 +133,7 @@
       "status": 200,
       "ziet": "2 inbreng zichtbaar",
       "fout": null,
-      "ms": 17
+      "ms": 3
     },
     {
       "nr": 10,
@@ -128,7 +145,7 @@
       "status": 200,
       "ziet": "2 regels, elke inbreng gedekt: true",
       "fout": null,
-      "ms": 6
+      "ms": 2
     },
     {
       "nr": 11,
@@ -140,7 +157,7 @@
       "status": 200,
       "ziet": "stand stemmen, eigen stem voor, tussenstand null",
       "fout": null,
-      "ms": 38
+      "ms": 16
     },
     {
       "nr": 12,
@@ -152,7 +169,7 @@
       "status": 200,
       "ziet": "eindstand aangenomen, 4 voor / 1 tegen / 1 onthouding",
       "fout": null,
-      "ms": 13
+      "ms": 3
     },
     {
       "nr": 13,
@@ -165,7 +182,7 @@
       "status": 200,
       "ziet": "uitnodigingen per lid: 1,1,1,1,1, in de agenda: true",
       "fout": null,
-      "ms": 29
+      "ms": 8
     },
     {
       "nr": 14,
@@ -177,7 +194,7 @@
       "status": 200,
       "ziet": "berichten per deelnemer: 1,1,1,1,1,1, niet-deelnemer: 0, trede: gezien",
       "fout": null,
-      "ms": 34
+      "ms": 6
     },
     {
       "nr": 15,
@@ -185,11 +202,11 @@
       "naar": "lid",
       "wat": "zijn eigen inbreng en het besluit meenemen in de uitvoer van het genootschap",
       "bekend": "De meeneemuitvoer (kern/genootschap/uitvoer.js mijn) kent prikbord, peilingen en bijeenkomsten maar het beraad nog niet: B3 is na de uitvoer gebouwd en niet in die uitvoer opgenomen. Wat een lid inbracht en het besluit waaraan hij meedeed, gaan bij vertrek dus niet mee. Een uitvoer die het beraad leest is een koppeling tussen twee kernmodules, en dat is een besluit (GEMEENSCHAP-FASE0.md par. 7.2 schakel 11, \"deels nu\") en geen reparatie in deze proef.",
-      "stand": "openBekend",
+      "stand": "gesloten",
       "status": 200,
-      "ziet": "eigen inbreng mee: false, besluit mee: false",
+      "ziet": "eigen inbreng mee: true, besluit mee: true",
       "fout": null,
-      "ms": 4
+      "ms": 2
     }
   ],
   "storingen": [
@@ -279,34 +296,25 @@
     "tweede": "een besloten genootschap met een eigen beheerder en een lid (geen drager)"
   },
   "ids": {
-    "genootschap": 1791734085888,
-    "tweede": 1791734085932,
-    "verbond": "vbf00b5d07f5273647",
-    "beraad": 1791734085997,
-    "bijeenkomst": 1791734086097
+    "genootschap": 1797017939271,
+    "tweede": 1797017939287,
+    "verbond": "vb8a8314cf9a35b818",
+    "beraad": 1797017939305,
+    "bijeenkomst": 1797017939336
   },
   "telling": {
     "schakels": 15,
-    "gesloten": 14,
+    "gesloten": 15,
     "open": 0,
-    "openBekend": 1,
+    "openBekend": 0,
     "stuk": 0,
     "storingen": 13,
     "gehouden": 13,
     "gebroken": 0
   },
-  "sluit": false,
+  "sluit": true,
   "sluitMetBevinding": true,
-  "bevindingen": [
-    {
-      "schakel": 15,
-      "van": "lid",
-      "naar": "lid",
-      "wat": "zijn eigen inbreng en het besluit meenemen in de uitvoer van het genootschap",
-      "gemeten": "eigen inbreng mee: false, besluit mee: false",
-      "reden": "De meeneemuitvoer (kern/genootschap/uitvoer.js mijn) kent prikbord, peilingen en bijeenkomsten maar het beraad nog niet: B3 is na de uitvoer gebouwd en niet in die uitvoer opgenomen. Wat een lid inbracht en het besluit waaraan hij meedeed, gaan bij vertrek dus niet mee. Een uitvoer die het beraad leest is een koppeling tussen twee kernmodules, en dat is een besluit (GEMEENSCHAP-FASE0.md par. 7.2 schakel 11, \"deels nu\") en geen reparatie in deze proef."
-    }
-  ],
+  "bevindingen": [],
   "naden": [
     {
       "schakel": 13,

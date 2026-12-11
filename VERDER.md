@@ -109,7 +109,7 @@ opgeteld:
 - **A. De dimensies**: de verklaarde standen. Hierop rust de conclusie.
 - **B. De woorden**: dezelfde vraag, maar dan lexicaal over de namen in de code,
   met graad `vermoed`. Elke onenigheid tussen A en B wordt gemeld, en een mens
-  heeft er een reden bij geschreven. Er zijn er <!--getal:overgangsvorm.onenig-->31<!--/getal-->, en ze zijn alle
+  heeft er een reden bij geschreven. Er zijn er <!--getal:overgangsvorm.onenig-->29<!--/getal-->, en ze zijn alle
   31 verklaard. Deze as heeft zich al terugbetaald: de eerste indeling zette
   `oplossen.privacyklasse` op afwezig, en de woordenas vond dat een melder bij de
   klaarmelding alleen zijn **eigen** tekst ziet, niet die van zijn buren.
@@ -170,7 +170,7 @@ hetzelfde ding, horen dus niet dezelfde poort te dragen.
 
 **De vorm-as zegt hetzelfde**: 0 velden staan in alle overgangen. Het aandeel in
 precies één overgang is lager dan bij de andere vormmetingen
-(<!--getal:overgangsvorm.inEenPct-->44.4<!--/getal-->%), maar dat komt doordat dragers gedeeld worden:
+(<!--getal:overgangsvorm.inEenPct-->55.7<!--/getal-->%), maar dat komt doordat dragers gedeeld worden:
 `netwerk.js` draagt zowel `blauwdruk` als `fork`, en het leerhuis draagt er
 vier. Een bestand deelt zijn velden met zichzelf. Het register zet die paren
 erbij in `vorm.gedeeldeDragers`.

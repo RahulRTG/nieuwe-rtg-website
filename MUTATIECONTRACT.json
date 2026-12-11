@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-11T16:56:12.625Z",
-  "commit": "a81d84ad6",
+  "op": "2026-12-11T17:04:21.794Z",
+  "commit": "964e92199",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 6,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.0",
   "invoer": {
@@ -4113,6 +4113,7 @@
     "server/opzet/taalroutes.js",
     "server/opzet/theater.js",
     "server/opzet/toegangsmigraties.js",
+    "server/opzet/transactietoegang.js",
     "server/opzet/trust-bewijs.js",
     "server/opzet/ui-vertaalroutes.js",
     "server/opzet/veiligadres.js",

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-11",
-  "commit": "a81d84ad6",
-  "seconden": 5,
+  "commit": "964e92199",
+  "seconden": 5.3,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5547,6 +5547,7 @@
     "server/opzet/taalroutes.js",
     "server/opzet/theater.js",
     "server/opzet/toegangsmigraties.js",
+    "server/opzet/transactietoegang.js",
     "server/opzet/trust-bewijs.js",
     "server/opzet/ui-vertaalroutes.js",
     "server/opzet/veiligadres.js",
@@ -8025,18 +8026,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 6435,
-  "gelezen": 6095,
+  "bestandenGezien": 6436,
+  "gelezen": 6096,
   "nietGelezen": 340,
   "waarvanBundeldeel": 340,
   "waarvanParsefout": 0,
-  "symbolen": 29755,
-  "bestandenMetUitvoer": 5063,
+  "symbolen": 29756,
+  "bestandenMetUitvoer": 5064,
   "uitvoerMetNamen": 2282,
   "uitvoerOnvolledig": 11,
-  "uitvoerZonderNamen": 2770,
+  "uitvoerZonderNamen": 2771,
   "zonderUitvoer": 1032,
-  "requireKanten": 8948
+  "requireKanten": 8949
  },
  "nietGelezen": [
   {
@@ -194861,7 +194862,7 @@
    "bestand": "server/middleware/hoofdzekering.js",
    "symbolen": [
     {
-     "naam": "hoofdzekering",
+     "naam": "maakHoofdzekering",
      "soort": "functie",
      "lijn": 4,
      "geexporteerd": true
@@ -194888,7 +194889,7 @@
    "uitvoer": {
     "vorm": "object",
     "namen": [
-     "hoofdzekering"
+     "maakHoofdzekering"
     ]
    },
    "requires": [
@@ -195439,27 +195440,33 @@
    "bestand": "server/middleware/remmen.js",
    "symbolen": [
     {
+     "naam": "hoofdzekering",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": true
+    },
+    {
      "naam": "remOpDeDeur",
      "soort": "functie",
-     "lijn": 15,
+     "lijn": 21,
      "geexporteerd": true
     },
     {
      "naam": "opslagPoort",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 50,
      "geexporteerd": true
     },
     {
      "naam": "isInlogPad",
      "soort": "functie",
-     "lijn": 125,
+     "lijn": 131,
      "geexporteerd": true
     },
     {
      "naam": "inlogpauzePoort",
      "soort": "functie",
-     "lijn": 126,
+     "lijn": 132,
      "geexporteerd": true
     }
    ],
@@ -199719,6 +199726,7 @@
    "requires": [
     "server/opzet/leertoegang.js",
     "server/opzet/servicetoegang.js",
+    "server/opzet/transactietoegang.js",
     "server/opzet/webtoegang.js",
     "server/opzet/werelduitlegtoegang.js"
    ],
@@ -200231,6 +200239,19 @@
    "extern": [],
    "gebruiktDoor": [
     "server/server.js"
+   ]
+  },
+  {
+   "bestand": "server/opzet/transactietoegang.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/opzet/routetoegang.js"
    ]
   },
   {
@@ -209034,7 +209055,7 @@
     {
      "naam": "eigen",
      "soort": "pijl",
-     "lijn": 20,
+     "lijn": 21,
      "geexporteerd": "onbekend"
     }
    ],
@@ -210334,13 +210355,13 @@
     {
      "naam": "herstelSmsDicht",
      "soort": "pijl",
-     "lijn": 20,
+     "lijn": 21,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "zonderAccount",
      "soort": "pijl",
-     "lijn": 31,
+     "lijn": 32,
      "geexporteerd": "onbekend"
     }
    ],
@@ -210836,13 +210857,13 @@
     {
      "naam": "mijnCharter",
      "soort": "functie",
-     "lijn": 17,
+     "lijn": 13,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "charterFotos",
      "soort": "functie",
-     "lijn": 23,
+     "lijn": 19,
      "geexporteerd": "onbekend"
     }
    ],
@@ -210865,19 +210886,19 @@
     {
      "naam": "mijnHuur",
      "soort": "functie",
-     "lijn": 19,
+     "lijn": 16,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "huurFotos",
      "soort": "functie",
-     "lijn": 25,
+     "lijn": 22,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "apkVan",
      "soort": "functie",
-     "lijn": 28,
+     "lijn": 25,
      "geexporteerd": "onbekend"
     }
    ],
@@ -210901,7 +210922,7 @@
     {
      "naam": "ontmoetKey",
      "soort": "functie",
-     "lijn": 13,
+     "lijn": 8,
      "geexporteerd": "onbekend"
     }
    ],
@@ -210936,7 +210957,7 @@
     {
      "naam": "openLijn",
      "soort": "pijl",
-     "lijn": 15,
+     "lijn": 9,
      "geexporteerd": "onbekend"
     }
    ],
@@ -215269,13 +215290,13 @@
     {
      "naam": "A",
      "soort": "pijl",
-     "lijn": 26,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "viaStuur",
      "soort": "pijl",
-     "lijn": 38,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     }
    ],
@@ -215331,25 +215352,25 @@
     {
      "naam": "dag",
      "soort": "pijl",
-     "lijn": 22,
+     "lijn": 23,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "boekNaam",
      "soort": "pijl",
-     "lijn": 31,
+     "lijn": 32,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "telItems",
      "soort": "pijl",
-     "lijn": 56,
+     "lijn": 57,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eurF",
      "soort": "pijl",
-     "lijn": 86,
+     "lijn": 87,
      "geexporteerd": "onbekend"
     }
    ],
@@ -215420,7 +215441,7 @@
     {
      "naam": "bezorgVan",
      "soort": "functie",
-     "lijn": 10,
+     "lijn": 11,
      "geexporteerd": "onbekend"
     }
    ],
@@ -215832,25 +215853,25 @@
     {
      "naam": "doos",
      "soort": "pijl",
-     "lijn": 12,
+     "lijn": 14,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "leesdoos",
      "soort": "pijl",
-     "lijn": 18,
+     "lijn": 20,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "rekeningVan",
      "soort": "functie",
-     "lijn": 68,
+     "lijn": 70,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "audit",
      "soort": "functie",
-     "lijn": 73,
+     "lijn": 75,
      "geexporteerd": "onbekend"
     }
    ],
@@ -218094,19 +218115,19 @@
     {
      "naam": "netState",
      "soort": "functie",
-     "lijn": 15,
+     "lijn": 16,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "netPaar",
      "soort": "functie",
-     "lijn": 21,
+     "lijn": 22,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "netLink",
      "soort": "functie",
-     "lijn": 22,
+     "lijn": 23,
      "geexporteerd": "onbekend"
     }
    ],
@@ -218154,31 +218175,31 @@
     {
      "naam": "ikBij",
      "soort": "functie",
-     "lijn": 33,
+     "lijn": 34,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wisselDoelen",
      "soort": "functie",
-     "lijn": 37,
+     "lijn": 38,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "mijnPosities",
      "soort": "functie",
-     "lijn": 83,
+     "lijn": 84,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "staffSessie",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 92,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "posantwoord",
      "soort": "functie",
-     "lijn": 100,
+     "lijn": 101,
      "geexporteerd": "onbekend"
     }
    ],
@@ -218253,19 +218274,19 @@
     {
      "naam": "actorFunc",
      "soort": "functie",
-     "lijn": 38,
+     "lijn": 39,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eigenTips",
      "soort": "functie",
-     "lijn": 42,
+     "lijn": 43,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gelezenLijst",
      "soort": "functie",
-     "lijn": 46,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     }
    ],

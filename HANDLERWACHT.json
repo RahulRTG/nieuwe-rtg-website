@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-11T16:56:08.431Z",
-  "commit": "a81d84ad6",
+  "op": "2026-12-11T17:04:17.526Z",
+  "commit": "964e92199",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 5,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -4107,6 +4107,7 @@
     "server/opzet/taalroutes.js",
     "server/opzet/theater.js",
     "server/opzet/toegangsmigraties.js",
+    "server/opzet/transactietoegang.js",
     "server/opzet/trust-bewijs.js",
     "server/opzet/ui-vertaalroutes.js",
     "server/opzet/veiligadres.js",
@@ -9578,7 +9579,7 @@
   },
   {
    "sleutel": "POST /api/partner",
-   "bestand": "server/routes/member/kopen/bezorg.js:15",
+   "bestand": "server/routes/member/kopen/bezorg.js:14",
    "staat": "openbaar",
    "reden": "het partnerkanaal is bedoeld voor niet-leden"
   },

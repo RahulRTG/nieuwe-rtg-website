@@ -19,7 +19,7 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5587 |
-| servermodules (`server/**/*.js`) | 4991 |
+| servermodules (`server/**/*.js`) | 4992 |
 | routebestanden (`server/routes/**`) | 685 |
 | kernmodules (`server/kern/**`) | 3116 |
 | schermen (`public/**/*.html`) | 328 |
@@ -127,13 +127,13 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 216 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 211 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 778 | 80 | 15 | 343 |
-| `supplier` | 647 | 144 | 5 | 272 |
+| `member` | 778 | 80 | 15 | 334 |
+| `supplier` | 647 | 144 | 5 | 267 |
 | `office` | 100 | 22 | 3 | 94 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 41 |
@@ -157,9 +157,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1329 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 216 |
-| daarvan door precies één domein | 1113 |
+| kern-namen die routes aanraken | 1320 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 211 |
+| daarvan door precies één domein | 1109 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -190,12 +190,12 @@ sseToCustomer(5)
 | 40 | `server/routes/staff.js` |
 | 35 | `server/routes/auth/herstel.js` |
 | 35 | `server/routes/auth.js` |
-| 35 | `server/routes/member/voertuigen.js` |
 | 34 | `server/routes/techniek.js` |
 | 33 | `server/routes/auth/verificatie.js` |
-| 33 | `server/routes/member/voertuigen/charter.js` |
-| 33 | `server/routes/member/voertuigen/verkoop.js` |
+| 33 | `server/routes/member/voertuigen.js` |
 | 33 | `server/routes/vonk.js` |
+| 30 | `server/routes/member/voertuigen/charter.js` |
+| 30 | `server/routes/member/voertuigen/verkoop.js` |
 
 ## 6. Waar de waarheid staat
 

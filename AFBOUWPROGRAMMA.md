@@ -1,5 +1,27 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Transactieinterfaces, opslaglezers en ondertiteltransport — 11 december 2026
+
+Bron `964e92199` houdt de omvangmeting op **261** waarschuwingen en één harde
+overschrijding. De route-interface daalt naar **1320** namen, waarvan **211**
+gedeeld. Leden- en zaakroutes krijgen eigen bevroren opslaginterfaces: de zaak
+kan geen ledenhistorie ophalen en het lid geen algemene orderlijst van een
+zaak. Ook doorgegeven voertuig- en PDA-contexten dragen deze beperkte poort.
+Het partnerwerkblad ontvangt expliciet zijn orderlezer, niet de hele kern.
+Alle **116** gerichte transactie-, boekings-, bezorg-, keuken- en grensproeven
+slagen na herstel van die indirecte verbinding.
+
+Onderhoudstoegang en fiscale shiftprojecties ontvangen alleen de benodigde
+lezers. De databasegrens blijft **474** lezende en **198** schrijvende modules;
+de eerdere tussenmeting van 476 is hersteld zonder normverruiming.
+Het ondertitelanker verwijst naar de daadwerkelijke mediaprojectie. Een extra
+HTTP-proef toont dat echte cue-lijsten vanuit zowel Theater als Clips in de
+Media OS aankomen. De gecombineerde media-, onderhouds- en fiscale reeks
+slaagt met **65/65** tests. Alle 21 registergeneratoren slagen op `964e92199`.
+Dit is geen volledige productiekwalificatie; de vier verlopen afspraken voor
+omvang 237/220/169 en gedeelde namen 194 blijven open.
+
+
 ## Beperkte lezers en eigenaren van beleid en projecties — 11 december 2026
 
 Bron `a81d84ad6` meet officieel **261 omvangwaarschuwingen**, één harde

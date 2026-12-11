@@ -42,20 +42,7 @@
 const BORD_MAX = 20;          // wat een bord toont; wie er niet op staat krijgt zijn eigen positie
 const SCORE_MAX = 1e12;       // een getal, geen wetenschappelijke notatie en geen oneindig
 
-/* De week waarin een score valt. Een bord "deze week" is er omdat een
-   ranglijst-voor-altijd na drie maanden hetzelfde is als geen ranglijst: wie
-   later begint, komt er nooit meer op. Hij wordt AFGELEID uit het tijdstip en
-   niet apart bijgehouden, zodat hij niet kan achterlopen. */
-function weekVan(iso) {
-  const d = new Date(iso);
-  if (!Number.isFinite(d.getTime())) return '?';
-  const dag = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const nr = (dag.getUTCDay() + 6) % 7;                 // maandag = 0
-  dag.setUTCDate(dag.getUTCDate() - nr + 3);            // de donderdag van deze week
-  const eerste = new Date(Date.UTC(dag.getUTCFullYear(), 0, 4));
-  const week = 1 + Math.round(((dag - eerste) / 86400000 - 3 + ((eerste.getUTCDay() + 6) % 7)) / 7);
-  return dag.getUTCFullYear() + '-W' + String(week).padStart(2, '0');
-}
+const { maakRangorde, weekVan, beterDan } = require('./arena-rangorde');
 
 function maakArena({ S, save, nu, progressieMag, GEEN_PROGRESSIE, versieVan }) {
   /* De inzendingen van een app. Ze staan onder de APPSLEUTEL en niet onder het
@@ -65,6 +52,12 @@ function maakArena({ S, save, nu, progressieMag, GEEN_PROGRESSIE, versieVan }) {
     if (!s.arena || typeof s.arena !== 'object') s.arena = {};
     if (!s.arena[String(sleutel)] || typeof s.arena[String(sleutel)] !== 'object') s.arena[String(sleutel)] = {};
     return s.arena[String(sleutel)];
+  }
+
+  // Een ranglijst bekijken maakt geen opslag aan; alleen zet() opent een pot.
+  function kijk(sleutel) {
+    const arena = S().arena;
+    return (arena && arena[String(sleutel)]) || {};
   }
 
   /* De vorm van het bord komt uit het manifest van de LIVE versie -- door de
@@ -79,7 +72,6 @@ function maakArena({ S, save, nu, progressieMag, GEEN_PROGRESSIE, versieVan }) {
       uitManifest: !!a };
   }
 
-  const beterDan = (richting) => (a, b) => (richting === 'laag' ? a - b : b - a);
 
   /* Een score insturen. Twee uitkomsten die allebei `ok` zijn: bewaard, of niet
      bewaard met de reden. De derde -- een fout -- bestaat alleen bij een getal
@@ -110,29 +102,7 @@ function maakArena({ S, save, nu, progressieMag, GEEN_PROGRESSIE, versieVan }) {
       beste: rij.beste, positie: positieVan(ctx.sleutel, ctx.key, 'altijd'), vorm: v };
   }
 
-  /* De gesorteerde deelnemers van een periode. `altijd` telt de beste ooit,
-     `week` alleen wat er deze week is neergezet -- en dat tweede bestaat omdat
-     een lijst voor altijd na een half jaar niemand meer laat meedoen. */
-  function rangen(sleutel, periode) {
-    const p = pot(sleutel);
-    const v = vorm(sleutel);
-    const nuWeek = weekVan(nu());
-    const uit = [];
-    for (const key of Object.keys(p)) {
-      const r = p[key];
-      const s = periode === 'week' ? (r.week === nuWeek ? r.weekBeste : null) : r.beste;
-      if (s == null) continue;
-      uit.push({ key, score: s, at: r.at, codenaam: r.codenaam || 'onbekend' });
-    }
-    uit.sort((a, b) => beterDan(v.richting)(a.score, b.score));
-    return uit;
-  }
-
-  function positieVan(sleutel, key, periode) {
-    const lijst = rangen(sleutel, periode);
-    const i = lijst.findIndex(r => r.key === String(key));
-    return i === -1 ? null : i + 1;
-  }
+  const { rangen, positieVan } = maakRangorde({ kijk, vorm, nu });
 
   /* Het bord. De SLEUTEL van een lid gaat er nooit uit -- alleen zijn codenaam
      en zijn plaats. Wie zelf buiten de eerste twintig valt, krijgt zijn eigen
@@ -161,7 +131,7 @@ function maakArena({ S, save, nu, progressieMag, GEEN_PROGRESSIE, versieVan }) {
   function mijn(ctx) {
     const v = vorm(ctx.sleutel);
     if (!progressieMag(ctx.key)) return { beste: null, ranglijst: false, reden: GEEN_PROGRESSIE, vorm: v };
-    const r = pot(ctx.sleutel)[String(ctx.key)] || null;
+    const r = kijk(ctx.sleutel)[String(ctx.key)] || null;
     return { vorm: v, ranglijst: true, beste: r ? r.beste : null, pogingen: r ? r.n : 0,
       sinds: r ? r.at : null, plaats: positieVan(ctx.sleutel, ctx.key, 'altijd'),
       plaatsDezeWeek: positieVan(ctx.sleutel, ctx.key, 'week') };

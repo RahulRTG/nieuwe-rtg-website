@@ -45,11 +45,7 @@ module.exports = ({ db, save, codenaamVan, keyVanCodenaam, liveCodename, notify,
   const isBeheer = (gr, key) => { const l = lidRegel(gr, key); return !!(l && l.rol === 'beheerder'); };
 
 
-  async function keyVan(wie) {
-    const c = String(wie || '').trim();
-    if (!c || !keyVanCodenaam) return null;
-    try { const t = await keyVanCodenaam(c); return (t && t.key) || null; } catch (e) { return null; }
-  }
+  const keyVan = require('../../lib/codenaam-opzoek')({ keyVanCodenaam });
 
   /* Een genootschap oprichten. De oprichter is meteen beheerder; een groep zonder
      beheerder bestaat niet, want dan kan niemand hem nog opruimen. */

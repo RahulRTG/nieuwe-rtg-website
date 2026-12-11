@@ -1,5 +1,31 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## App Store-domeingrenzen — 11 december 2026
+
+De openbare versieprojectie, persoonsgebonden uitgeversidentiteit, leesbeelden
+voor kantoor en uitgever, het gesloten contextveldcontract en de rangorde
+hebben elk hun eigen module. De publicatiepoort, functiescheiding, eenmalige
+contextoverdracht, persoonlijke toestemming en 18+-poort blijven bij hun
+bestaande eigenaar. Drie gelijke codenaamzoekers delen één implementatie;
+rechten en toelating blijven bij Genootschap en Métier.
+
+Twee tegenproeven zakten vóór hun reparatie. De contextbrug nam de geërfde
+veldnaam constructor aan en maakte een overdracht; zij weigert nu ook
+constructor, toString en __proto__. De Arena maakte bij een leeg scorebord
+opslag aan; rangorde en mijn stand lezen nu zonder een scorepot te maken.
+Een echte toegestane score wordt nog steeds bewaard.
+
+De bestaande brede ronde slaagt 197/197. Na de twee reparaties slagen alle
+twintig context- en Arenaproeven op Node 26.15.0. De officiële keuring meet
+omvang 338 -> 333, acht te grote modules en duplicatie 186 ongewijzigd.
+De asynchrone codenaamkopieën vallen buiten die duplicatiemeter; daarvoor
+wordt geen numeriek krediet geclaimd. Geen meetregel of termijn is verruimd.
+De vijf omvangpunten blijven voorlopig ongebruikt voor historische tranches.
+De achttien verlopen afspraken en de integrale releasekwalificatie staan open.
+Automatische merge van PR #747 is uitgeschakeld conform het eigenaarsbesluit:
+eerst alle architectuurschuld afbouwen, daarna main.
+
+
 ## Historische aflossingsbewijzen blijven geldig na verdere verbetering — 11 december 2026
 
 Twee bestaande aflossingen verwezen naar `huidige meter`: omvang 343 -> 340 en

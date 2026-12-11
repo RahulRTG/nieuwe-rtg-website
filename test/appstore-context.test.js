@@ -110,3 +110,16 @@ test('8. dit is geen machtiging, en dat is het hele punt', () => {
     assert.ok(VELDEN[naam].label && VELDEN[naam].uitleg && VELDEN[naam].wereld, naam + ' is niet uit te leggen');
   }
 });
+
+test('9. geërfde objectnamen zijn geen velden en maken geen overdracht', () => {
+  const { c, staat } = proef();
+  for (const naam of ['constructor', 'toString', '__proto__']) {
+    const r = c.klaarzet('K1', 'app', JSON.parse('{"' + naam + '":"Rome"}'));
+    assert.equal(r.status, 400, naam + ' behoort niet tot het gesloten veldcontract');
+    assert.match(r.error, /bestaat niet/);
+    assert.deepEqual(staat, {}, 'een geweigerd veld laat geen overdracht achter');
+  }
+  const k = c.klaarzet('K1', 'app', { bestemming: 'Rome', duurDagen: 4 });
+  assert.equal(k.status, 200);
+  assert.deepEqual(c.geef('K1', k.id, 'app').velden, { bestemming: 'Rome', duurDagen: 4 });
+});

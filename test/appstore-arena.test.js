@@ -265,3 +265,20 @@ test('8. een lid dat zijn opslag wist, verdwijnt van het bord', () => {
   arena.wisApp('x');
   assert.deepEqual(staat.arena.x, undefined);
 });
+
+test('9. lege ranglijsten lezen legt geen scoreopslag aan', () => {
+  const staat = {};
+  let opgeslagen = 0;
+  const arena = maakArena({ S: () => staat, save: () => { opgeslagen++; },
+    nu: () => '2026-12-11T12:00:00.000Z', progressieMag: () => true,
+    GEEN_PROGRESSIE: 'niet volwassen', versieVan: () => null });
+  const ik = { key: 'K1', sleutel: 'lege-app', codenaam: 'Vos' };
+  assert.deepEqual(arena.bord(ik, {}).bord, []);
+  assert.deepEqual(staat, {}, 'een lege bordlezing maakt geen arena of appbak');
+  assert.equal(arena.mijn(ik).beste, null);
+  assert.deepEqual(staat, {}, 'ook mijn lege stand laat de opslag ongemoeid');
+  assert.equal(opgeslagen, 0);
+  assert.equal(arena.zet(ik, { score: 12 }).bewaard, true);
+  assert.equal(opgeslagen, 1, 'een echte score wordt nog steeds opgeslagen');
+  assert.equal(arena.bord(ik, {}).bord[0].score, 12);
+});

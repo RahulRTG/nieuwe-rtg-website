@@ -33,7 +33,7 @@
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 186,
-    "keuringOmvang": 338,
+    "keuringOmvang": 333,
     "keuringScheef": 10,
     "keuringStuk": 0,
     "keuringTeGroot": 8,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 338 -> 333",
+      "reden": "De App Store scheidt het gesloten overdrachtsveldcontract van eenmalige aflevering, beoordelingsbeelden van publicatie en intrekking, persoonsgebonden uitgeversidentiteit van toelating, publieke versieprojectie van inzending, en rangorde van scoreopslag. Vijf bestaande modules staan daardoor onder de waarschuwingsband. Twee eerst rode tegenproeven herstellen bovendien het toelaten van geerfde veldnamen en het aanmaken van arena-opslag door lege lezingen. Drie identieke asynchrone codenaamzoekers delen een implementatie zonder de domeinrechten te verplaatsen. De officiële duplicatiemeter telt alleen synchrone declaraties en blijft daarom eerlijk op 186.",
+      "waarheen": "AFBOUWPROGRAMMA.md: App Store-domeingrenzen van 11 december 2026. 197 bestaande App Store/genootschap/metier-proeven slagen; de twee nieuwe regressies zijn eerst rood gezien en vervolgens met de context- en arenasuite groen (20/20). Geen termijn of meetregel gewijzigd. De vijf nieuwe omvangpunten zijn nog niet als aflossing aan een historische tranche toegewezen."
+    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",

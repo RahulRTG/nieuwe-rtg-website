@@ -31,4 +31,8 @@ module.exports = function koppelRoutetoegang(kern) {
     servicePersoonlijk: () => kern.servicePersoonlijk,
     serviceZaken: () => kern.serviceZaken
   }));
+  Object.assign(kern, require('./werelduitlegtoegang')({
+    geldgraaf: () => kern.geldgraaf, geldbeleid: () => kern.geldbeleid,
+    socialegraaf: () => kern.socialegraaf, socialecommand: () => kern.socialecommand
+  }));
 };

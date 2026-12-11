@@ -308,3 +308,14 @@ test('rahul zonder AI-sleutel rekent met de echte vrijCenten en noemt het euro-b
      euro past niet in 500, dus het antwoord raadt af en belooft niets. */
   assert.match(r.body.antwoord, /raad ik af/i, 'boven de vrije ruimte hoort het antwoord af te raden');
 });
+
+test('de sociale uitlegroutes lezen via hun eigen doorkijk zonder een besluit uit te voeren', async () => {
+  const tok = await versLid();
+  const r = await api('/api/sociaal/rahul', { vraag: '' }, tok);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.ok, true);
+  assert.equal(typeof r.body.antwoord, 'string');
+  assert.ok(Array.isArray(r.body.gegevens));
+  const geweigerd = await api('/api/sociaal/rahul', {}, 'ongeldige-sessie');
+  assert.equal(geweigerd.status, 401);
+});

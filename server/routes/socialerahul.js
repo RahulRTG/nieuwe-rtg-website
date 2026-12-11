@@ -77,11 +77,11 @@ module.exports = (kern) => {
     try {
       const key = req.session.key;
       const vraag = schoon((req.body || {}).vraag, 400);
-      const beeld = kern.socialegraaf.beeld(key);
+      const beeld = kern.socialeUitleg.socialegraaf.beeld(key);
       /* Wat er klaarstaat hoort in de context, want daar gaat de helft van de
          vragen over. Valt die laag om, dan rekent Rahul zichtbaar zonder. */
       let cmd = null;
-      try { cmd = kern.socialecommand.command(key); }
+      try { cmd = kern.socialeUitleg.socialecommand.command(key); }
       catch (e) { if (!beeld.stil.includes('klaargezet')) beeld.stil.push('klaargezet'); }
       const gegevens = bronregels(beeld, cmd);
 

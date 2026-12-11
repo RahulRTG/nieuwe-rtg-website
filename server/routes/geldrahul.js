@@ -105,11 +105,11 @@ module.exports = (kern) => {
     try {
       const key = req.session.key;
       const vraag = schoon((req.body || {}).vraag, 400);
-      const beeld = kern.geldgraaf.cockpit(key);
+      const beeld = kern.geldUitleg.geldgraaf.cockpit(key);
       /* De bufferregel komt uit het beleid van het lid zelf; valt die laag om,
          dan staat 'beleid' al in beeld.stil en rekent Rahul zichtbaar zonder. */
       let buffer = null;
-      try { buffer = kern.geldbeleid.regels(kern.codenaamVan(key)).find(r => r.aan && r.soort === 'minimumbuffer') || null; }
+      try { buffer = kern.geldUitleg.geldbeleid.regels(kern.codenaamVan(key)).find(r => r.aan && r.soort === 'minimumbuffer') || null; }
       catch (e) { if (!beeld.stil.includes('beleid')) beeld.stil.push('beleid'); }
       const gegevens = bronregels(beeld, buffer);
       if (anthropic && vraag && !isAiVrij()) {

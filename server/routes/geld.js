@@ -12,7 +12,7 @@
    Identiteit: het token reist in de Authorization-kop (auth leest hem daar,
    nooit uit een URL), en binnen de beleidslaag is de CODENAAM de sleutel;
    echte namen blijven in de kluis (privacy by design). */
-module.exports = (kern) => {
+module.exports = (kern, hangUitleg) => {
   const { app, auth } = kern;
 
   /* GEEN GASTEN, en dat is hier geen beleefdheidsregel maar een lek dat we
@@ -84,7 +84,7 @@ module.exports = (kern) => {
   const doeVast = (werk) => async (req, res) => {
     if (geenGast(req, res)) return;
     const c = kern.codenaamVan(req.session.key), b = req.body || {};
-    try { stuur(res, await kern.geldbeleid.vast(() => werk(c, b))); }
+    try { stuur(res, await kern.geldLid.geldbeleid.vast(() => werk(c, b))); }
     catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   };
 
@@ -93,7 +93,7 @@ module.exports = (kern) => {
      een route loopt gegarandeerd uit de pas met de kern. */
   app.post('/api/geld/cockpit', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { res.json(Object.assign({ ok: true }, kern.geldgraaf.cockpit(req.session.key))); }
+    try { res.json(Object.assign({ ok: true }, kern.geldLid.geldgraaf.cockpit(req.session.key))); }
     catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 
@@ -101,16 +101,16 @@ module.exports = (kern) => {
      wie 'lid' in het append-only actielog: via deze routes handelt altijd het
      lid, en het log mag het lid en Rahul nooit door elkaar halen. */
   app.post('/api/geld/beleid', auth, doe((c) => ({ status: 200, ok: true,
-    regels: kern.geldbeleid.regels(c), potten: kern.geldbeleid.potten(c) })));
-  app.post('/api/geld/beleid/zet', auth, doeVast((c, b) => kern.geldbeleid.regelZet(c, b)));
-  app.post('/api/geld/pot/zet', auth, doeVast((c, b) => kern.geldbeleid.potZet(c, b, b.idem)));
+    regels: kern.geldLid.geldbeleid.regels(c), potten: kern.geldLid.geldbeleid.potten(c) })));
+  app.post('/api/geld/beleid/zet', auth, doeVast((c, b) => kern.geldLid.geldbeleid.regelZet(c, b)));
+  app.post('/api/geld/pot/zet', auth, doeVast((c, b) => kern.geldLid.geldbeleid.potZet(c, b, b.idem)));
   // centen mag negatief zijn: dat geeft een oormerk vrij; de kern bewaakt de nulgrens
-  app.post('/api/geld/pot/reserveer', auth, doeVast((c, b) => kern.geldbeleid.potReserveer(c, String(b.id || ''), b.centen, undefined, b.idem)));
+  app.post('/api/geld/pot/reserveer', auth, doeVast((c, b) => kern.geldLid.geldbeleid.potReserveer(c, String(b.id || ''), b.centen, undefined, b.idem)));
   /* opruimen hoort erbij: zonder deze route belooft de foutmelding bij
      veertig regels een handeling die niet bestaat (LAT.md regel 6) */
-  app.post('/api/geld/beleid/weg', auth, doeVast((c, b) => kern.geldbeleid.regelWeg(c, String(b.id || ''))));
-  app.post('/api/geld/pot/weg', auth, doeVast((c, b) => kern.geldbeleid.potWeg(c, String(b.id || ''))));
-  app.post('/api/geld/actielog', auth, doe((c) => ({ status: 200, ok: true, log: kern.geldbeleid.log(c) })));
+  app.post('/api/geld/beleid/weg', auth, doeVast((c, b) => kern.geldLid.geldbeleid.regelWeg(c, String(b.id || ''))));
+  app.post('/api/geld/pot/weg', auth, doeVast((c, b) => kern.geldLid.geldbeleid.potWeg(c, String(b.id || ''))));
+  app.post('/api/geld/actielog', auth, doe((c) => ({ status: 200, ok: true, log: kern.geldLid.geldbeleid.log(c) })));
 
   /* DE EIGEN GELDGRENS. Apart van /beleid hierboven, en dat is geen ordening
      maar een verschil in aard: die regels WAARSCHUWEN, deze WEIGERT. Ze op één
@@ -118,12 +118,12 @@ module.exports = (kern) => {
      afspraak is, terwijl het verschil tussen een melding en een gesloten deur
      nou juist is waar hij voor kiest. Zie kern/geldbeleid/grens.js voor de
      bedenktijd, en waarom die opt-in is. */
-  app.post('/api/geld/grens', auth, doe((c) => ({ status: 200, ok: true, grenzen: kern.geldbeleid.grenzen(c) })));
-  app.post('/api/geld/grens/zet', auth, doeVast((c, b) => kern.geldbeleid.grensZet(c, b)));
-  app.post('/api/geld/grens/weg', auth, doeVast((c, b) => kern.geldbeleid.grensWeg(c, String(b.id || ''))));
+  app.post('/api/geld/grens', auth, doe((c) => ({ status: 200, ok: true, grenzen: kern.geldLid.geldbeleid.grenzen(c) })));
+  app.post('/api/geld/grens/zet', auth, doeVast((c, b) => kern.geldLid.geldbeleid.grensZet(c, b)));
+  app.post('/api/geld/grens/weg', auth, doeVast((c, b) => kern.geldLid.geldbeleid.grensWeg(c, String(b.id || ''))));
 
   /* De gegronde Rahul staat in een eigen bestand: antwoorden (AI plus het
      rekenende terugvalpad) is meer dan vertalen, en dat hoort niet tussen de
      dunne routes hierboven te groeien. */
-  require('./geldrahul')(kern);
+  hangUitleg();
 };

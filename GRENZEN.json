@@ -409,12 +409,10 @@
       "gegevenskaart"
     ],
     "geld": [
-      "geldbeleid",
-      "geldgraaf"
+      "geldLid"
     ],
     "geldrahul": [
-      "geldbeleid",
-      "geldgraaf"
+      "geldUitleg"
     ],
     "geloofbieb": [
       "geloofbieb",
@@ -1665,9 +1663,8 @@
     ],
     "sociaal": [
       "objectlaag",
+      "socialeRegie",
       "socialebeleid",
-      "socialecommand",
-      "socialegraaf",
       "socialewereld"
     ],
     "social": [
@@ -1705,8 +1702,7 @@
       "webpush"
     ],
     "socialerahul": [
-      "socialecommand",
-      "socialegraaf"
+      "socialeUitleg"
     ],
     "spellen": [
       "arcadeBord",

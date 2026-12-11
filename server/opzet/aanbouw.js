@@ -114,8 +114,10 @@ module.exports = function bouwKernAan(kern, grens) {
   require('../routes/bankhart')(grens('bankhart'));
   require('../routes/reis')(grens('reis'));
   require('../routes/kantoor')(grens('kantoor'));
-  require('../routes/sociaal')(grens('sociaal'));
-  require('../routes/geld')(grens('geld'));
+  require('../routes/sociaal')(grens('sociaal'),
+    () => require('../routes/socialerahul')(grens('socialerahul')));
+  require('../routes/geld')(grens('geld'),
+    () => require('../routes/geldrahul')(grens('geldrahul')));
   // het Life OS van de RTFoundation (LEVEN.md); leest alleen, schrijft nooit
   require('../routes/leven')(grens('leven'));
   /* De rechten per relatie (LEVEN.md par. 2.8): de ENIGE schrijvende laag van

@@ -431,3 +431,19 @@ test('het AI-controlebeeld geeft alleen handelingen terug en bezit geen bronrije
   r[0].door = 'overschrijven';
   assert.equal(bron[0].tijdlijn[1].door, 'medewerker');
 });
+
+test('werelduitleg kan beleid en relaties lezen zonder beslissingen te bevestigen', () => {
+  const maak = require('../server/opzet/werelduitlegtoegang');
+  let beleid = { regels: key => [{ key }], regelZet: () => { throw Error('geen AI-schrijfrecht'); } };
+  const toegang = maak({ geldbeleid: () => beleid, geldgraaf: () => ({ cockpit: () => ({}) }),
+    socialecommand: () => ({ command: key => ({ key }), bevestig: () => { throw Error('mens nodig'); } }),
+    socialegraaf: () => ({ beeld: () => ({}) }) });
+  assert.deepEqual(toegang.geldUitleg.geldbeleid.regels('lid-1'), [{ key: 'lid-1' }]);
+  assert.equal(toegang.geldUitleg.geldbeleid.regelZet, undefined);
+  assert.equal(toegang.geldUitleg.geldbeleid.potReserveer, undefined);
+  assert.equal(toegang.socialeUitleg.socialecommand.bevestig, undefined);
+  assert.deepEqual(toegang.socialeUitleg.socialecommand.command('lid-1'), { key: 'lid-1' });
+  assert.equal(Object.isFrozen(toegang.socialeUitleg.socialecommand), true);
+  beleid = { regels: () => [] };
+  assert.deepEqual(toegang.geldUitleg.geldbeleid.regels('lid-1'), []);
+});

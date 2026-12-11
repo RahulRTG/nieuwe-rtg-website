@@ -17,7 +17,7 @@
    GEEN GASTEN OP DE GRAAF. De samenhanglaag mag een gast bedienen (die ziet dan
    gewoon niets), maar de graaf leest de vriendenlaag, de matches en de termijnen
    van de mensen om het lid heen. Dat is geen beeld voor een sessie zonder pas. */
-module.exports = (kern) => {
+module.exports = (kern, hangUitleg) => {
   const { app, auth, geenGast } = kern;
 
   app.post('/api/sociaal/wereld', auth, (req, res) =>
@@ -25,7 +25,7 @@ module.exports = (kern) => {
 
   app.post('/api/sociaal/graaf', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    res.json(kern.socialegraaf.beeld(req.session.key));
+    res.json(kern.socialeRegie.socialegraaf.beeld(req.session.key));
   });
 
   /* De momentlijn (LIFE.md fase 4): dezelfde gegevens als /graaf, geordend op
@@ -34,7 +34,7 @@ module.exports = (kern) => {
      en een scherm zelden allebei tegelijk toont. */
   app.post('/api/sociaal/lijn', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    res.json(Object.assign({ ok: true }, kern.socialegraaf.lijn(req.session.key)));
+    res.json(Object.assign({ ok: true }, kern.socialeRegie.socialegraaf.lijn(req.session.key)));
   });
 
   /* De gegronde Rahul van deze wereld (LIFE.md par. 6, vierde laag). Apart
@@ -42,7 +42,7 @@ module.exports = (kern) => {
      en die hoort niet door de leesroutes heen te lopen; zelfde opzet als
      routes/geld.js met geldrahul. HIJ LEEST ALLEEN: klaarzetten gebeurt in Life
      Command en bevestigen doet de mens. */
-  require('./socialerahul')(kern);
+  hangUitleg();
 
   /* HET BELEID VAN HET LID (LIFE.md par. 6, de tweede laag van het
      wereldpatroon). Lezen en zetten; wat het KAN is uitsluitend versmallen.
@@ -63,19 +63,19 @@ module.exports = (kern) => {
     /* Alleen een ECHTE wijziging komt in het log: een log dat volloopt met
        kliks die niets deden, is met ruis leeg te spoelen (de les uit
        kern/geldbeleid/actielog.js). */
-    if (r.gewijzigd) kern.socialecommand.logBeleid(req.session.key, req.body || {});
+    if (r.gewijzigd) kern.socialeRegie.socialecommand.logBeleid(req.session.key, req.body || {});
     res.json(r);
   });
 
   /* LIFE COMMAND (LIFE.md fase 5): drie vragen, en wat er klaarstaat. */
   app.post('/api/sociaal/command', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    res.json(kern.socialecommand.command(req.session.key));
+    res.json(kern.socialeRegie.socialecommand.command(req.session.key));
   });
 
   app.post('/api/sociaal/actielog', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    res.json({ ok: true, log: kern.socialecommand.log(req.session.key) });
+    res.json({ ok: true, log: kern.socialeRegie.socialecommand.log(req.session.key) });
   });
 
   /* DE ENIGE SCHRIJVENDE ROUTE VAN DEZE WERELD, en dat hoort zo te blijven.
@@ -92,7 +92,7 @@ module.exports = (kern) => {
   app.post('/api/sociaal/voorstel/bevestig', auth, (req, res) => {
     if (geenGast(req, res)) return;
     const b = req.body || {};
-    const r = kern.socialecommand.bevestig(req.session.key, b.id, b.keuze);
+    const r = kern.socialeRegie.socialecommand.bevestig(req.session.key, b.id, b.keuze);
     if (r.error) return res.status(r.status || 400).json({ error: r.error });
     res.json(r);
   });

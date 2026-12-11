@@ -7,14 +7,7 @@
    routers. Alleen de benoemde methode wordt daarom bij aanroep opgehaald;
    de afnemer krijgt de bron, ophaler of volledige dienst nooit in handen. */
 'use strict';
-function leerdienst(lees, namen) {
-  return Object.freeze(Object.fromEntries(namen.map(naam => [naam, (...args) => {
-    const bron = lees();
-    if (!bron || !Object.hasOwn(bron, naam) || typeof bron[naam] !== 'function')
-      throw new Error('Leerdienst is niet beschikbaar: ' + naam);
-    return Reflect.apply(bron[naam], bron, args);
-  }])));
-}
+const leerdienst = require('./dienstlezing');
 module.exports = bronnen => Object.freeze({
   leerBibliotheek: Object.freeze({
     bibliothecaris: leerdienst(bronnen.bibliothecaris, ["adviseer"])

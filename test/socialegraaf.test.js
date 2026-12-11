@@ -45,6 +45,8 @@ function kernMet(over) {
     levensgraaf: { termijnen: () => [], graaf: () => ({ knopen: [] }) }
   };
   Object.assign(k, over || {});
+  k.sociaalInzage = Object.freeze({ socialConnecties: k.socialConnecties });
+  delete k.socialConnecties;
   return k;
 }
 const graaf = (over) => maakSocialeGraaf({ kern: kernMet(over) }).socialegraaf;

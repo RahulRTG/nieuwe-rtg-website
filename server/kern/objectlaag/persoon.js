@@ -41,7 +41,7 @@ module.exports = ({ kern }) => {
      "hier kan niets" zeggen terwijl er een gedeeld lijstje bestaat. */
   const PROEVEN = [
     { cap: 'berichten', naam: 'verbinding', proef(key, codenaam) {
-      const s = kern.socialConnecties(key) || {};
+      const s = kern.sociaalInzage.socialConnecties(key) || {};
       const c = (s.connections || []).find(x => x.codename === codenaam);
       if (!c) return null;
       return c.unread > 0
@@ -130,7 +130,7 @@ module.exports = ({ kern }) => {
     const over = {}, stil = [];
 
     try {
-      const s = kern.socialConnecties(key) || {};
+      const s = kern.sociaalInzage.socialConnecties(key) || {};
       const c = (s.connections || []).find(x => x.codename === codenaam);
       if (c) {
         /* De sleutel komt uit de verbinding zelf; er is dus geen opzoeking in de

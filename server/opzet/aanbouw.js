@@ -40,7 +40,7 @@ module.exports = function bouwKernAan(kern, grens) {
     rtfbieb: kern.rtfbieb, schoolbieb: kern.schoolbieb, beroepenbieb: kern.beroepenbieb, geloofbieb: kern.geloofbieb, anthropic, schoon }));
   require('../routes/bieb')(grens('bieb'));
   Object.assign(kern, require('../kern/samenrtf')({
-    db, save, bewerkCollectie, crypto, schoon, zijnVrienden: kern.zijnVrienden
+    db, save, bewerkCollectie, crypto, schoon, zijnVrienden: kern.sociaalRelaties.zijnVrienden
   }));
   require('../routes/rtfschool')(grens('rtfschool'));
   /* Samen (kern/samen.js): met vrienden meekijken en samen doen door het hele

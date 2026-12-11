@@ -25,6 +25,35 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakDoorkijk, INTERFACE } = require('../server/opzet/domeingrens');
 
+test('sociale projecties en gastweb krijgen geen contactcode- of gezinsbeheer', () => {
+  const bron = require('../server/kern/sociaal')({ db: { data: {} }, save() {},
+    sseToCustomer() {}, rtf: {}, crypto: require('crypto'), gidsHaal() {},
+    gidsHaalWacht() {}, gidsZoekCodenaam() {}, media: {}, commDm: () => null,
+    dyncodeGeef: () => null });
+  const deuren = require('../server/opzet/socialetoegang')(bron);
+  const grenzen = require('../GRENZEN.json').domeinen;
+  const lid = maakDoorkijk(deuren, 'member', grenzen.member);
+  const web = maakDoorkijk(deuren, 'webbrowser', grenzen.webbrowser);
+  const sociaal = maakDoorkijk(deuren, 'social', grenzen.social);
+  assert.equal(lid.sociaalLid.zijnVrienden, bron.zijnVrienden);
+  assert.equal(sociaal.sociaalRoutes.pinVernieuw, bron.pinVernieuw);
+  assert.equal(lid.sociaalLid.pinVernieuw, undefined);
+  assert.equal(lid.sociaalLid.ouderVerbind, undefined);
+  assert.deepEqual(Object.keys(web.sociaalWeb).sort(), ['connectieTussen', 'verbActief']);
+  assert.deepEqual(Object.keys(deuren.sociaalInzage), ['socialConnecties']);
+  assert.equal(deuren.sociaalCodeLezer.pinUit, undefined);
+  assert.equal(deuren.sociaalCodeLezer.pinVernieuw, undefined);
+  assert.equal(deuren.sociaalCodeLezer.liveMaak, undefined);
+  assert.throws(() => lid.sociaalRoutes, /domeingrens/);
+  assert.throws(() => web.sociaalInzage, /domeingrens/);
+  for (const deur of Object.values(deuren)) {
+    assert.equal(Object.isFrozen(deur), true);
+    assert.equal(deur.db, undefined);
+    assert.equal(deur.save, undefined);
+  }
+  assert.equal(Reflect.set(lid.sociaalLid, 'pinUit', bron.pinUit), false);
+});
+
 test('werk houdt vacaturelezers en sollicitanten buiten werkgeversbezorging', () => {
   const bron = require('../server/kern/werk').maakWerk({
     db: { data: {} }, save() {}, findSupplier: () => null,

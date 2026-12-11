@@ -1,8 +1,8 @@
 /* Leden-belsignalering: doorgeven tussen verbonden, niet-geblokkeerde leden.
    Geen eigen gespreksregister of transcript. Uit leden.js op de 10 kB-naad. */
 module.exports = (kern) => {
-  const { app, auth, geenGast, isGeblokkeerd, connectieTussen, verbActief,
-    liveCodename, sseToCustomer } = kern;
+  const { app, auth, geenGast, liveCodename, sseToCustomer } = kern;
+  const { isGeblokkeerd, connectieTussen, verbActief } = kern.sociaalRoutes;
   app.post('/api/member/call', auth, (req, res) => {
     if (geenGast(req, res)) return;
     const ander = String(req.body.toKey || '');

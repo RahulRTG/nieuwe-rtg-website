@@ -5,8 +5,8 @@
    en niet dwars door een route. Gemount vanuit routes/social.js. */
 module.exports = (sctx) => {
   const { kern } = sctx;
-  const { app, express, auth, geenGast, snapSturen, snapsVoor, snapOpenen,
-          verhaalPlaatsen, verhalenVoor, verhaalBekijken, dagOpdracht } = kern;
+  const { app, express, auth, geenGast } = kern;
+  const { snapSturen, snapsVoor, snapOpenen, verhaalPlaatsen, verhalenVoor, verhaalBekijken, dagOpdracht } = kern.sociaalRoutes;
 
 app.post('/api/member/snap/send', express.json({ limit: '1.5mb' }), auth, async (req, res) => {
   if (geenGast(req, res)) return;

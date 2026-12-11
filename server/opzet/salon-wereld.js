@@ -6,16 +6,16 @@ module.exports = (kern, hulp) => {
   const { db, save, accounts, crypto, schoon, liveCodename, notify, findSupplier,
     media, broadcastSync, anthropic, keyVanCodenaam } = hulp;
 // De wauw-laag: stemming, verjaardagsglans en De Terugblik over alle socials
-Object.assign(kern, require('../kern/wauw')({ db, save, accounts, socialConnecties: kern.socialConnecties }));
+Object.assign(kern, require('../kern/wauw')({ db, save, accounts, socialConnecties: kern.sociaalInzage.socialConnecties }));
 // RTG Pulse: het eigen 9+-microblog (chronologisch, zonder verslavende trucs)
 Object.assign(kern, require('../kern/pulse')({ db, save, crypto, liveCodename, notify,
   stemmingVan: kern.stemmingVan, jarigVan: kern.jarigVan }));
 /* De leeslaag wordt hier samengesteld. De HTTP-router krijgt één wereldfeed,
    geen toegang tot de losse Pulse- en Salon-domeinen. Hun privacyregels blijven
    bij de bron; er wordt geen tweede opslag of selectiebeleid gemaakt. */
-const salonZicht = require('../kern/salon/zichtbaarheid')({ db, findSupplier, zijnVrienden: kern.zijnVrienden });
+const salonZicht = require('../kern/salon/zichtbaarheid')({ db, findSupplier, zijnVrienden: kern.sociaalRelaties.zijnVrienden });
 kern.wereldFeed = require('../kern/wereld/feed')({ db, codenaamVan: kern.codenaamVan,
-  zijnVrienden: kern.zijnVrienden, salonToegang: salonZicht.magLezen,
+  zijnVrienden: kern.sociaalRelaties.zijnVrienden, salonToegang: salonZicht.magLezen,
   pulseLezen: key => ((kern.pulseFeed(key, 'volgend') || {}).feed || []) }).feed;
 const wereldOpslag = require('../kern/wereld/opslag')({ db });
 kern.wereldFeed.saloon = require('../kern/wereld/saloon')({ kern, sociaal: kern.wereldFeed,
@@ -30,7 +30,7 @@ kern.salon = require('../kern/salon')({ db, save, media, liveCodename, codenaamV
 kern.salonProfiel = require('../kern/salon/profiel')({ db, save, codenaamVan: kern.codenaamVan,
   keyVanCodenaam: kern.keyVanCodenaam, liveCodename, salon: kern.salon });
 kern.salonReacties = require('../kern/salon/reacties')({ db, save, liveCodename, codenaamVan: kern.codenaamVan,
-  keyVanCodenaam: kern.keyVanCodenaam, zijnVrienden: kern.zijnVrienden, salon: kern.salon, notify });
+  keyVanCodenaam: kern.keyVanCodenaam, zijnVrienden: kern.sociaalRelaties.zijnVrienden, salon: kern.salon, notify });
 kern.salon.ai = require('../kern/salon/ai')({ anthropic, salon: kern.salon });
 kern.salonInzicht = require('../kern/salon/inzicht')({ db, save, salon: kern.salon });
 /* UITLICHTEN is een redactiehandeling en geen vinkje (kern/salon/uitlichten.js).

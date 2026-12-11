@@ -135,7 +135,7 @@ Object.assign(kern, require('../kern/webauthn').maakWebauthn({ db, save, account
    Na pay en sociaal gemount (gebruikt beide). */
 Object.assign(kern, require('../kern/wbw').maakWbw({
   db, save, crypto, schoon, codenaamVan: kern.codenaamVan,
-  connectieTussen: kern.connectieTussen, verbActief: kern.verbActief, pay: kern.pay, notify
+  connectieTussen: kern.sociaalRelaties.connectieTussen, verbActief: kern.sociaalRelaties.verbActief, pay: kern.pay, notify
 }));
 /* Het aanmeldgesprek (kern/aanmeldgesprek.js): Rahul vervangt het ouderwetse
    aanmeldformulier met een menselijk gesprek dat de velden voor de ene

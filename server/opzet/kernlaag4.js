@@ -34,8 +34,8 @@ Object.assign(kern, require('../kern/rendezvous')({ db, save, crypto, anthropic,
   tableZet: kern.rechterhandDossier.tableZet,
   /* De contactpin uit kern/sociaal: Encounter LEENT hem als adres en maakt geen
      eigen koppelcode. Zie de kop van kern/rendezvous-kring.js. */
-  handleVanPin: (pin) => kern.handleVanPin(pin),
-  sociaalRate: (...args) => kern.sociaalRate(...args) }));
+  handleVanPin: (pin) => kern.sociaalCodeLezer.handleVanPin(pin),
+  sociaalRate: (...args) => kern.sociaalRelaties.sociaalRate(...args) }));
 require('./salon-wereld')(kern, hulp);
 
 require('./metier-koppeling')(kern, hulp);
@@ -47,8 +47,8 @@ require('./kernlaag4-gemeenschap')(kern, hulp);
 /* De Berichten-app: zoeken over alle kanalen, gesprekken vastzetten/stilzetten/
    archiveren, en de drie AI-taken (samenvatten, een antwoord opstellen, de
    afspraken eruit halen). De AI stelt op, de mens verstuurt. */
-kern.berichten = require('../kern/berichten')({ db, save, bijeen, inBundel, socialConnecties: kern.socialConnecties,
-  dmSleutel: kern.dmSleutel, codenaamVan: kern.codenaamVan, rtmail, overheid: kern.overheid, anthropic,
+kern.berichten = require('../kern/berichten')({ db, save, bijeen, inBundel, socialConnecties: kern.sociaalInzage.socialConnecties,
+  dmSleutel: kern.sociaalRelaties.dmSleutel, codenaamVan: kern.codenaamVan, rtmail, overheid: kern.overheid, anthropic,
   // de brug wordt hieronder pas gezet; vandaar bij gebruik ophalen
   commDm: () => kern.commDm, commWerk: () => kern.commWerk });
 

@@ -45,7 +45,7 @@ module.exports = (kern, hulp) => {
     /* Voor het delen van een lijst en voor de luisterkamer: allebei mogen ze
        alleen tussen mensen die verbonden zijn, en die relatie woont in de
        sociale laag -- er komt hier geen tweede vriendenlijst naast. */
-    zijnVrienden: kern.zijnVrienden, sseToCustomer,
+    zijnVrienden: kern.sociaalRelaties.zijnVrienden, sseToCustomer,
     bronnen: {
       experiences: (key, id) => kern.experience.mediaExperiences(key, id),
       // de vier wereldbeelden, elk zoals het domein hem zelf al toont

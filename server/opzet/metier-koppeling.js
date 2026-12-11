@@ -14,7 +14,7 @@ kern.metier.zoek = kern.metierZoek.zoek;
 kern.metierBewijs = require('../kern/metier/bewijs')({ db, save, accounts, codenaamVan: kern.codenaamVan,
   keyVanCodenaam, findSupplier, notifySupplier, notify });
 kern.metierNetwerk = require('../kern/metier/netwerk')({ db, save, codenaamVan: kern.codenaamVan,
-  keyVanCodenaam, zijnVrienden: kern.zijnVrienden, liveCodename, notify, metier: kern.metier });
+  keyVanCodenaam, zijnVrienden: kern.sociaalRelaties.zijnVrienden, liveCodename, notify, metier: kern.metier });
 kern.metierAI = require('../kern/metier/ai')({ anthropic, metier: kern.metier, netwerk: kern.metierNetwerk });
 kern.metierLoon = require('../kern/metier/loon')({ db });
 

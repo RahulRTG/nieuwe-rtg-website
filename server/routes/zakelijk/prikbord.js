@@ -3,7 +3,8 @@
    met de open partnervacatures er automatisch in mee). Krijgt de gedeelde
    context een keer bij het opstarten vanuit routes/zakelijk.js. */
 module.exports = (zctx) => {
-  const { app, auth, crypto, db, save, schoon, liveCodename, gidsHaal, talen, socialVerbind, connectieTussen, statusVan, zijnVrienden, codenaamVan, sseToCustomer, Z, nu, rid, pro, mijnProfiel, pasVan, connectiesVan, gedeeldeConnecties, publiek } = zctx;
+  const { app, auth, crypto, db, save, schoon, liveCodename, gidsHaal, talen, codenaamVan, sseToCustomer, Z, nu, rid, pro, mijnProfiel, pasVan, connectiesVan, gedeeldeConnecties, publiek } = zctx;
+  const { socialVerbind, connectieTussen, statusVan, zijnVrienden } = zctx.sociaalNetwerk;
   const { openVacatures } = zctx.werkNetwerk;
   /* ---------- de zakelijke feed ---------- */
   app.post('/api/zakelijk/post', auth, pro, (req, res) => {

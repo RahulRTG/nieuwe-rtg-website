@@ -19,7 +19,7 @@ Object.assign(kern, require('../kern/onderneming')({ db, save, crypto, schoon, f
   /* Codenaam en pas van de eigenaar, voor de catalogus-wensen op het kantoor.
      Uit de sociale kern, die eerder is gebouwd -- zo staat er ook daar geen
      echte naam in een lijst. */
-  codenaamVan: kern.codenaamVan, tierVan: kern.soortVan,
+  codenaamVan: kern.codenaamVan, tierVan: kern.sociaalRelaties.soortVan,
   /* Een bestuurder of aandeelhouder wijst naar een MENS, en niet naar zestig
      tekens tekst: kern/onderneming/bestuur-persoon.js zoekt de codenaam op en
      legt het betrouwbaarheidsniveau vast dat er op dat moment stond. */

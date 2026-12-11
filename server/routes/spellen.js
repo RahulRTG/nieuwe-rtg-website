@@ -9,10 +9,8 @@ module.exports = (kern) => {
      eigen namen in ./spellen-rondom.js; ze hier ook uitpakken zou betekenen dat
      een routebestand namen uit de kern trekt die het niet aanraakt, en daar
      staat een controle op (check.js regel 39). */
-  const { app, auth, geenGast, rtf, spelNieuw, spelAntwoord, spelRandom, mijnSpellen, spelVarianten, spelStaat, spelZet,
-    spelOpgeven, spelToewijzen, spelKijk, spelReplay, spelNaspelen, spelRahul, spelNabespreking,
-    spelKlasgenoten, spelOnline, spelUitslagen, spelStand, spelPrestaties,
-    socialConnecties } = kern;
+  const { app, auth, geenGast, rtf, spelNieuw, spelAntwoord, spelRandom, mijnSpellen, spelVarianten, spelStaat, spelZet, spelOpgeven, spelToewijzen, spelKijk, spelReplay, spelNaspelen, spelRahul, spelNabespreking, spelKlasgenoten, spelOnline, spelUitslagen, spelStand, spelPrestaties } = kern;
+  const { socialConnecties } = kern.sociaalSpelers;
 
   function rtfSpeler(req, res) {
     const sess = rtf.verifieerProfiel(req.body.code, req.body.token);

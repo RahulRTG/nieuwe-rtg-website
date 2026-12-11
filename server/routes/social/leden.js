@@ -3,9 +3,8 @@
    ./snaps.js. Gemount vanuit routes/social.js op de gedeelde kern. */
 module.exports = (sctx) => {
   const { kern, isKindVanGezin, rtfOnbSess, rtfSociaal, dmPost } = sctx;
-  const { app, auth, geenGast, db, socialZoek, socialVerbind, socialAntwoord, socialIntrek,
-          socialConnecties, liveCodename, connectieTussen, verbActief, codenaamVan,
-          sseToCustomer } = kern;
+  const { app, auth, geenGast, db, liveCodename, codenaamVan, sseToCustomer } = kern;
+  const { socialZoek, socialVerbind, socialAntwoord, socialIntrek, socialConnecties, connectieTussen, verbActief } = kern.sociaalRoutes;
 
 // leden en RTF-gezinsleden zoeken op codenaam (nooit op echte naam).
 // De eigen naamlaag zoekt mee: wie zijn vriend een eigen naam gaf, vindt

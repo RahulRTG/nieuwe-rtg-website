@@ -18,14 +18,14 @@ module.exports = (kern, grens) => {
     dyncodeGeef: () => kern.dyncode,
     codenaamVan: (sleutel) => kern.codenaamVan(sleutel),
     // dezelfde teller als de rest van deze laag gebruikt, per lid per onderwerp
-    rate: (wie, wat, max, perMs) => kern.sociaalRate(wie, wat, max, perMs),
-    pinNormaliseer: (ruw) => kern.pinNormaliseer(ruw),
-    pinZoek: (mij, pin) => kern.pinZoek(mij, pin),
-    liveKijk: (mij, token) => kern.liveKijk(mij, token),
+    rate: (wie, wat, max, perMs) => kern.sociaalRelaties.sociaalRate(wie, wat, max, perMs),
+    pinNormaliseer: (ruw) => kern.sociaalCodeLezer.pinNormaliseer(ruw),
+    pinZoek: (mij, pin) => kern.sociaalCodeLezer.pinZoek(mij, pin),
+    liveKijk: (mij, token) => kern.sociaalCodeLezer.liveKijk(mij, token),
     /* De stand van een band, voor "wat kan ik hier nog aan doen" in mijn
        koppelingen. Uit de sociale kern gehaald en niet nagerekend: of een
        verzoek nog openstaat is daar de waarheid. */
-    bandStand: (mij, ander) => kern.statusVan(mij, kern.connectieTussen(mij, ander)),
+    bandStand: (mij, ander) => kern.sociaalCodeLezer.statusVan(mij, kern.sociaalRelaties.connectieTussen(mij, ander)),
     zaakVan: (code) => kern.findSupplier(code)
   }));
   /* De eerste capability, en hij komt uit het domein dat hem bezit: RTG Pay.

@@ -476,9 +476,9 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 32,
-        "kernelModules": 86,
-        "mutationContracts": 564,
-        "routes": 568,
+        "kernelModules": 89,
+        "mutationContracts": 569,
+        "routes": 573,
         "screens": 45,
         "dataSchema": "geen centrale uitbreiding toegestaan",
         "newSharedPrimitive": "partitionerings- en querycontract vereist vóór brede aansluiting",

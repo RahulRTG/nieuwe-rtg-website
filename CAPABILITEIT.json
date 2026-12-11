@@ -1,8 +1,8 @@
 {
   "grens": "De zeef op de naam (VERMOGENSWOORD) is door een mens gekozen: hij mist een woordenlijst die anders heet en vangt er een die toevallig zo heet. Weinig overlap tussen lijsten zegt dat het woord hier geen EEN ding noemt, niet welk contract het wel zou moeten zijn; gemeten op de leden, niet op het gedrag.",
   "woordenlijsten": 22,
-  "leden": 254,
-  "ledenInEen": 233,
+  "leden": 255,
+  "ledenInEen": 234,
   "ledenInMeer": 21,
   "ledenInEenPct": 92,
   "maxGelijkenis": 0.22,
@@ -186,7 +186,7 @@
   "contract": [
     {
       "lijst": "server/kern/appstore/machtigingen.js :: MACHTIGINGEN",
-      "leden": 5,
+      "leden": 6,
       "draagt": [
         "label",
         "risico",
@@ -318,7 +318,7 @@
   ],
   "volledigsteContract": {
     "lijst": "server/kern/appstore/machtigingen.js :: MACHTIGINGEN",
-    "leden": 5,
+    "leden": 6,
     "draagt": [
       "label",
       "risico",
@@ -326,7 +326,7 @@
       "grens"
     ]
   },
-  "bestanden": 5103,
-  "bekeken": 5103,
-  "kandidaten": 1254
+  "bestanden": 5114,
+  "bekeken": 5114,
+  "kandidaten": 1255
 }

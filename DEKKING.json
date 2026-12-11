@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-11T22:40:04.992Z",
-    "commit": "9615a518cffbe752db9ce4dadcaed0c14cf0d1f3",
+    "op": "2026-12-11T23:31:21.707Z",
+    "commit": "e798a1960dbb6b78aece6b5c834b66f70ac82b9a",
     "broncommit": null,
-    "routesToen": 5634
+    "routesToen": 5639
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 5,
+    "aantalBestanden": 7,
     "bestanden": [
       {
         "pad": "routejournaal.log",
@@ -35,6 +35,16 @@
         "pad": "makers-appstore-route-observations.log",
         "bytes": 45966,
         "sha256": "1ff76f4deeabb9e1b2d602301f919c02139af457ef2b846e8e1e7011754d288f"
+      },
+      {
+        "pad": "appmedia-integration-route-observations.log",
+        "bytes": 271764,
+        "sha256": "69fb1e12f2c324396ba117eec6794cb9023418d125b4c1e48900b434861c2930"
+      },
+      {
+        "pad": "appmedia-pg-http-routes.log",
+        "bytes": 38064,
+        "sha256": "9481c22f0fcf40a09c1bb51e1f67717704ef274073ceee7a52de3afeb47c03ce"
       }
     ],
     "suiteStatus": null
@@ -104,6 +114,7 @@
     "POST /api/appstore/kantoor/journaal",
     "POST /api/appstore/kantoor/samen",
     "POST /api/appstore/kantoor/samen/besluit",
+    "POST /api/appstore/kantoor/samen/media",
     "POST /api/appstore/kantoor/teruggave",
     "POST /api/appstore/kantoor/teruggaven",
     "POST /api/appstore/kantoor/toegankelijk",
@@ -112,6 +123,8 @@
     "POST /api/appstore/kantoor/wachtrij",
     "POST /api/appstore/koop",
     "POST /api/appstore/landen",
+    "POST /api/appstore/media/lees",
+    "POST /api/appstore/media/wis",
     "POST /api/appstore/mijn",
     "POST /api/appstore/naslag",
     "POST /api/appstore/open",
@@ -132,6 +145,7 @@
     "POST /api/appstore/persoon/project/wis",
     "POST /api/appstore/persoon/samen",
     "POST /api/appstore/persoon/samen/besluit",
+    "POST /api/appstore/persoon/samen/media",
     "POST /api/appstore/persoon/toegang",
     "POST /api/appstore/persoon/toegang/intrekken",
     "POST /api/appstore/persoon/toegang/uitnodigen",
@@ -158,6 +172,7 @@
     "POST /api/appstore/uitgever/project/wis",
     "POST /api/appstore/uitgever/samen",
     "POST /api/appstore/uitgever/samen/besluit",
+    "POST /api/appstore/uitgever/samen/media",
     "POST /api/appstore/uitgever/toegang",
     "POST /api/appstore/uitgever/toegang/intrekken",
     "POST /api/appstore/uitgever/toegang/uitnodigen",

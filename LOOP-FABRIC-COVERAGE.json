@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5630,
-    "mutationContracts": 5501,
+    "routes": 5635,
+    "mutationContracts": 5506,
     "screens": 328
   },
   "classifications": [
@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3224,
+    "kernelFiles": 3232,
     "kernelGroups": [
       {
         "group": "_root",
@@ -78,7 +78,7 @@
       },
       {
         "group": "appstore",
-        "files": 61
+        "files": 69
       },
       {
         "group": "architect",
@@ -1119,6 +1119,7 @@
       "server/kern/appstore/aanschaf.js",
       "server/kern/appstore/beoordelingsbeeld.js",
       "server/kern/appstore/besluit.js",
+      "server/kern/appstore/brug.js",
       "server/kern/appstore/context.js",
       "server/kern/appstore/distributie.js",
       "server/kern/appstore/dossier.js",
@@ -1126,6 +1127,11 @@
       "server/kern/appstore/feedback.js",
       "server/kern/appstore/gegevens.js",
       "server/kern/appstore/geld.js",
+      "server/kern/appstore/media-contract.js",
+      "server/kern/appstore/media-herstel.js",
+      "server/kern/appstore/media-inhoud.js",
+      "server/kern/appstore/media-opslag.js",
+      "server/kern/appstore/media-upload.js",
       "server/kern/appstore/naad.js",
       "server/kern/appstore/naslag.js",
       "server/kern/appstore/nazorg.js",
@@ -1134,6 +1140,7 @@
       "server/kern/appstore/samen-contract.js",
       "server/kern/appstore/samen-eigen-inhoud.js",
       "server/kern/appstore/samen-moderatie.js",
+      "server/kern/appstore/samen-publicatie.js",
       "server/kern/appstore/samen-voorbeeld.js",
       "server/kern/appstore/samen.js",
       "server/kern/appstore/teruggave.js",
@@ -5137,6 +5144,8 @@
       "server/kern/ai/substitutie.js",
       "server/kern/algpin-herstel.js",
       "server/kern/algpin.js",
+      "server/kern/appstore/media-herstel.js",
+      "server/kern/appstore/media-inhoud.js",
       "server/kern/appstore/samen-moderatie.js",
       "server/kern/arrivalpas.js",
       "server/kern/auditboek/anker.js",
@@ -5435,6 +5444,7 @@
       "server/mail-opstellen.js",
       "server/mail-outbox.js",
       "server/mail.js",
+      "server/media/prive-leven.js",
       "server/middleware/apipoort.js",
       "server/middleware/malwarescan.js",
       "server/middleware/remmen.js",
@@ -6662,6 +6672,8 @@
       "server/kern/appstore/machtigingen.js",
       "server/kern/appstore/manifest-machtigingen.js",
       "server/kern/appstore/manifest.js",
+      "server/kern/appstore/media-inhoud.js",
+      "server/kern/appstore/media-upload.js",
       "server/kern/appstore/naslag.js",
       "server/kern/appstore/niet-gebouwde-machtigingen.js",
       "server/kern/appstore/paspoort.js",
@@ -6830,7 +6842,6 @@
       "server/kern/connect/opslag.js",
       "server/kern/connect/portfolio.js",
       "server/kern/connect/tredenlijst.js",
-      "server/kern/connection-image.js",
       "server/kern/connection-partner.js",
       "server/kern/connection-policy.js",
       "server/kern/connection-profile-media.js",
@@ -7849,6 +7860,7 @@
       "server/lokaal-tls.js",
       "server/mail.js",
       "server/media.js",
+      "server/media/beeld.js",
       "server/media/montage.js",
       "server/media/toegang.js",
       "server/meetpoort.js",
@@ -24235,17 +24247,18 @@
         "/api/appstore"
       ],
       "behaviourEvidence": {
-        "routeCount": 86,
-        "mutationRoutes": 86,
-        "declaredMutationSemantics": 53,
-        "sourceFileCount": 8,
-        "kernelDependencyCount": 29,
+        "routeCount": 91,
+        "mutationRoutes": 91,
+        "declaredMutationSemantics": 58,
+        "sourceFileCount": 9,
+        "kernelDependencyCount": 32,
         "screenCount": 5,
         "sourceFiles": [
           "server/routes/appstore/kantoor.js",
           "server/routes/appstore/kopen.js",
           "server/routes/appstore/lid.js",
           "server/routes/appstore/makers.js",
+          "server/routes/appstore/media.js",
           "server/routes/appstore/nazorg.js",
           "server/routes/appstore/persoon.js",
           "server/routes/appstore/samen.js",
@@ -24260,12 +24273,15 @@
           "server/kern/appstore/gevermacht.js",
           "server/kern/appstore/keuring.js",
           "server/kern/appstore/machtigingen.js",
+          "server/kern/appstore/media-contract.js",
           "server/kern/appstore/meting.js",
           "server/kern/appstore/naslag.js",
           "server/kern/appstore/niet-gebouwde-machtigingen.js",
           "server/kern/appstore/samen-contract.js",
           "server/kern/appstore/samen-eigen-inhoud.js",
+          "server/kern/appstore/samen-live.js",
           "server/kern/appstore/samen-moderatie.js",
+          "server/kern/appstore/samen-publicatie.js",
           "server/kern/appstore/samen-voorbeeld.js",
           "server/kern/appstore/samen.js",
           "server/kern/appstore/scan.js",
@@ -24273,12 +24289,9 @@
           "server/kern/appstore/uitgevers-bevoegdheid.js",
           "server/kern/appstore/uitgevers-persoon.js",
           "server/kern/appstore/uitgevers.js",
-          "server/kern/appstore/verboden.js",
-          "server/kern/fiscaal/digitaal.js",
-          "server/kern/fiscaal/landen.js",
-          "server/kern/fiscaal/wereld.js"
+          "server/kern/appstore/verboden.js"
         ],
-        "kernelDependenciesOmitted": 5,
+        "kernelDependenciesOmitted": 8,
         "screens": [
           "public/apps/appcel.html",
           "public/apps/appstore-dossier.html",
@@ -24384,11 +24397,11 @@
         "/api/appstore/uitgever"
       ],
       "behaviourEvidence": {
-        "routeCount": 20,
-        "mutationRoutes": 20,
-        "declaredMutationSemantics": 10,
+        "routeCount": 21,
+        "mutationRoutes": 21,
+        "declaredMutationSemantics": 11,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 22,
+        "kernelDependencyCount": 25,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/appstore/makers.js",
@@ -24403,12 +24416,15 @@
           "server/kern/appstore/gevermacht.js",
           "server/kern/appstore/keuring.js",
           "server/kern/appstore/machtigingen.js",
+          "server/kern/appstore/media-contract.js",
           "server/kern/appstore/meting.js",
           "server/kern/appstore/naslag.js",
           "server/kern/appstore/niet-gebouwde-machtigingen.js",
           "server/kern/appstore/samen-contract.js",
           "server/kern/appstore/samen-eigen-inhoud.js",
+          "server/kern/appstore/samen-live.js",
           "server/kern/appstore/samen-moderatie.js",
+          "server/kern/appstore/samen-publicatie.js",
           "server/kern/appstore/samen-voorbeeld.js",
           "server/kern/appstore/samen.js",
           "server/kern/appstore/scan.js",
@@ -24416,10 +24432,9 @@
           "server/kern/mutatie.js",
           "server/kern/namens/versmalling-besluit.js",
           "server/kern/namens/versmalling.js",
-          "server/kern/platformfout-codes.js",
-          "server/kern/platformfout.js"
+          "server/kern/platformfout-codes.js"
         ],
-        "kernelDependenciesOmitted": 0,
+        "kernelDependenciesOmitted": 1,
         "screens": [],
         "screensOmitted": 0,
         "signals": [

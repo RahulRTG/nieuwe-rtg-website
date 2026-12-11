@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-11T22:39:24.523Z",
-  "commit": "9615a518c",
+  "op": "2026-12-11T23:31:50.184Z",
+  "commit": "e798a1960",
   "boomVuil": false,
-  "boomAnders": 13,
+  "boomAnders": 16,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.0",
   "invoer": {
@@ -581,12 +581,18 @@
     "server/kern/appstore/geld.js",
     "server/kern/appstore/gevermacht.js",
     "server/kern/appstore/index.js",
+    "server/kern/appstore/inhoud.js",
     "server/kern/appstore/journaal.js",
     "server/kern/appstore/keuring.js",
     "server/kern/appstore/machtigingen.js",
     "server/kern/appstore/manifest-machtigingen.js",
     "server/kern/appstore/manifest.js",
     "server/kern/appstore/manifestvorm.js",
+    "server/kern/appstore/media-contract.js",
+    "server/kern/appstore/media-herstel.js",
+    "server/kern/appstore/media-inhoud.js",
+    "server/kern/appstore/media-opslag.js",
+    "server/kern/appstore/media-upload.js",
     "server/kern/appstore/meting.js",
     "server/kern/appstore/naad.js",
     "server/kern/appstore/naslag.js",
@@ -597,7 +603,9 @@
     "server/kern/appstore/projectwerk.js",
     "server/kern/appstore/samen-contract.js",
     "server/kern/appstore/samen-eigen-inhoud.js",
+    "server/kern/appstore/samen-live.js",
     "server/kern/appstore/samen-moderatie.js",
+    "server/kern/appstore/samen-publicatie.js",
     "server/kern/appstore/samen-voorbeeld.js",
     "server/kern/appstore/samen.js",
     "server/kern/appstore/scan.js",
@@ -4033,11 +4041,13 @@
     "server/mail.js",
     "server/maildns.js",
     "server/media.js",
+    "server/media/beeld.js",
     "server/media/bestand.js",
     "server/media/disk.js",
     "server/media/migratie.js",
     "server/media/montage.js",
     "server/media/openbare-plekken.js",
+    "server/media/prive-leven.js",
     "server/media/proef.js",
     "server/media/s3.js",
     "server/media/toegang.js",
@@ -4311,6 +4321,7 @@
     "server/routes/appstore/kopen.js",
     "server/routes/appstore/lid.js",
     "server/routes/appstore/makers.js",
+    "server/routes/appstore/media.js",
     "server/routes/appstore/nazorg.js",
     "server/routes/appstore/persoon.js",
     "server/routes/appstore/samen.js",
@@ -6471,18 +6482,18 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5501,
-  "geclassificeerd": 5501,
+  "totaal": 5506,
+  "geclassificeerd": 5506,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3163,
-   "NOT_APPLICABLE": 1331,
-   "PROTECTED": 767,
+   "NOT_APPLICABLE": 1335,
+   "PROTECTED": 768,
    "INTENTIONALLY_NON_IDEMPOTENT": 240
   },
-  "vastgesteldDoorMens": 2390,
+  "vastgesteldDoorMens": 2395,
   "afgeleidDoorScript": 3111,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4583,
+   "AUTHENTICATED": 4588,
    "PUBLIC": 85,
    "OBJECT_SCOPED": 792,
    "(niet af te leiden -- vraagt een verklaring)": 25,
@@ -6493,7 +6504,7 @@
    "kale ronde: beschermd": 138,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 4881,
-   "niet gemeten": 354
+   "niet gemeten": 359
   },
   "voorstellen": {},
   "metingVan": "2026-09-29T18:39:11.935Z"
@@ -6525,6 +6536,18 @@
   },
   {
    "route": "POST /api/appstore/feedback/terug",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/appstore/media/lees",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/appstore/media/wis",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -6567,6 +6590,12 @@
   },
   {
    "route": "POST /api/appstore/persoon/samen/besluit",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/appstore/persoon/samen/media",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -6663,6 +6692,12 @@
   },
   {
    "route": "POST /api/appstore/uitgever/samen/besluit",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/appstore/uitgever/samen/media",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -8970,6 +9005,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "appstore.kantoor.samen.media",
+   "route": "POST /api/appstore/kantoor/samen/media",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "appstore.kantoor.teruggave",
    "route": "POST /api/appstore/kantoor/teruggave",
    "semantiek": {
@@ -9181,6 +9237,48 @@
     "hindernis": null
    },
    "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "appstore.media.lees",
+   "route": "POST /api/appstore/media/lees",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "appstore.media.wis",
+   "route": "POST /api/appstore/media/wis",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
@@ -9679,6 +9777,27 @@
    },
    "bewijs": null,
    "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "appstore.persoon.samen.media",
+   "route": "POST /api/appstore/persoon/samen/media",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
@@ -10285,6 +10404,27 @@
    },
    "bewijs": null,
    "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "appstore.uitgever.samen.media",
+   "route": "POST /api/appstore/uitgever/samen/media",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null

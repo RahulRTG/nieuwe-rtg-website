@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-11",
-  "commit": "9615a518c",
-  "seconden": 6.9,
+  "commit": "e798a1960",
+  "seconden": 4.8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -967,6 +967,7 @@
     "public/shared/appstore-feedback.js",
     "public/shared/appstore-gegevens.js",
     "public/shared/appstore-maker.js",
+    "public/shared/appstore-media.js",
     "public/shared/appstore-samen.js",
     "public/shared/basis.js",
     "public/shared/basis/basis-01.js",
@@ -2027,12 +2028,18 @@
     "server/kern/appstore/geld.js",
     "server/kern/appstore/gevermacht.js",
     "server/kern/appstore/index.js",
+    "server/kern/appstore/inhoud.js",
     "server/kern/appstore/journaal.js",
     "server/kern/appstore/keuring.js",
     "server/kern/appstore/machtigingen.js",
     "server/kern/appstore/manifest-machtigingen.js",
     "server/kern/appstore/manifest.js",
     "server/kern/appstore/manifestvorm.js",
+    "server/kern/appstore/media-contract.js",
+    "server/kern/appstore/media-herstel.js",
+    "server/kern/appstore/media-inhoud.js",
+    "server/kern/appstore/media-opslag.js",
+    "server/kern/appstore/media-upload.js",
     "server/kern/appstore/meting.js",
     "server/kern/appstore/naad.js",
     "server/kern/appstore/naslag.js",
@@ -2043,7 +2050,9 @@
     "server/kern/appstore/projectwerk.js",
     "server/kern/appstore/samen-contract.js",
     "server/kern/appstore/samen-eigen-inhoud.js",
+    "server/kern/appstore/samen-live.js",
     "server/kern/appstore/samen-moderatie.js",
+    "server/kern/appstore/samen-publicatie.js",
     "server/kern/appstore/samen-voorbeeld.js",
     "server/kern/appstore/samen.js",
     "server/kern/appstore/scan.js",
@@ -5478,11 +5487,13 @@
     "server/mail.js",
     "server/maildns.js",
     "server/media.js",
+    "server/media/beeld.js",
     "server/media/bestand.js",
     "server/media/disk.js",
     "server/media/migratie.js",
     "server/media/montage.js",
     "server/media/openbare-plekken.js",
+    "server/media/prive-leven.js",
     "server/media/proef.js",
     "server/media/s3.js",
     "server/media/toegang.js",
@@ -5756,6 +5767,7 @@
     "server/routes/appstore/kopen.js",
     "server/routes/appstore/lid.js",
     "server/routes/appstore/makers.js",
+    "server/routes/appstore/media.js",
     "server/routes/appstore/nazorg.js",
     "server/routes/appstore/persoon.js",
     "server/routes/appstore/samen.js",
@@ -8198,18 +8210,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 6581,
-  "gelezen": 6240,
+  "bestandenGezien": 6593,
+  "gelezen": 6252,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 29939,
-  "bestandenMetUitvoer": 5196,
-  "uitvoerMetNamen": 2318,
+  "symbolen": 29987,
+  "bestandenMetUitvoer": 5207,
+  "uitvoerMetNamen": 2327,
   "uitvoerOnvolledig": 12,
-  "uitvoerZonderNamen": 2866,
-  "zonderUitvoer": 1044,
-  "requireKanten": 9129
+  "uitvoerZonderNamen": 2868,
+  "zonderUitvoer": 1045,
+  "requireKanten": 9148
  },
  "nietGelezen": [
   {
@@ -20594,6 +20606,7 @@
     "server/kern/zelfzorg/beschermen.js",
     "server/opzet/aanbouw.js",
     "server/opzet/aanbouw2.js",
+    "server/opzet/aanbouw4.js",
     "server/opzet/handeling.js",
     "server/opzet/kernlaag2.js",
     "server/opzet/kernlaag3.js",
@@ -32287,73 +32300,73 @@
     {
      "naam": "overlayRuw",
      "soort": "functie",
-     "lijn": 33,
+     "lijn": 32,
      "geexporteerd": false
     },
     {
      "naam": "overlayApp",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 33,
      "geexporteerd": false
     },
     {
      "naam": "overlayLijst",
      "soort": "pijl",
-     "lijn": 44,
+     "lijn": 43,
      "geexporteerd": false
     },
     {
      "naam": "overlayVan",
      "soort": "pijl",
-     "lijn": 45,
+     "lijn": 44,
      "geexporteerd": false
     },
     {
      "naam": "isOverlayId",
      "soort": "pijl",
-     "lijn": 46,
+     "lijn": 45,
      "geexporteerd": false
     },
     {
      "naam": "appVan",
      "soort": "functie",
-     "lijn": 48,
+     "lijn": 47,
      "geexporteerd": false
     },
     {
      "naam": "overzicht",
      "soort": "functie",
-     "lijn": 50,
+     "lijn": 49,
      "geexporteerd": false
     },
     {
      "naam": "gefilterd",
      "soort": "functie",
-     "lijn": 58,
+     "lijn": 57,
      "geexporteerd": false
     },
     {
      "naam": "catalogus",
      "soort": "functie",
-     "lijn": 71,
+     "lijn": 70,
      "geexporteerd": false
     },
     {
      "naam": "installeer",
      "soort": "functie",
-     "lijn": 81,
+     "lijn": 80,
      "geexporteerd": false
     },
     {
      "naam": "verwijder",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 90,
      "geexporteerd": false
     },
     {
      "naam": "mijnApps",
      "soort": "pijl",
-     "lijn": 100,
+     "lijn": 99,
      "geexporteerd": false
     }
    ],
@@ -33198,9 +33211,27 @@
      "geexporteerd": false
     },
     {
+     "naam": "afronden",
+     "soort": "pijl",
+     "lijn": 105,
+     "geexporteerd": false
+    },
+    {
      "naam": "roepKaal",
      "soort": "functie",
-     "lijn": 108,
+     "lijn": 110,
+     "geexporteerd": false
+    },
+    {
+     "naam": "mislukt",
+     "soort": "pijl",
+     "lijn": 123,
+     "geexporteerd": false
+    },
+    {
+     "naam": "klaar",
+     "soort": "pijl",
+     "lijn": 125,
      "geexporteerd": false
     }
    ],
@@ -33280,6 +33311,7 @@
     ]
    },
    "requires": [
+    "server/kern/appstore/media-contract.js",
     "server/kern/appstore/samen-contract.js"
    ],
    "extern": [],
@@ -33637,7 +33669,8 @@
     "crypto"
    ],
    "gebruiktDoor": [
-    "server/kern/appstore/index.js"
+    "server/kern/appstore/index.js",
+    "server/kern/appstore/media-opslag.js"
    ]
   },
   {
@@ -33901,7 +33934,7 @@
    "requires": [],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/appstore/index.js"
+    "server/kern/appstore/inhoud.js"
    ]
   },
   {
@@ -33916,13 +33949,13 @@
     {
      "naam": "afdrachtZet",
      "soort": "functie",
-     "lijn": 60,
+     "lijn": 58,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bon",
      "soort": "functie",
-     "lijn": 81,
+     "lijn": 79,
      "geexporteerd": "onbekend"
     }
    ],
@@ -34062,12 +34095,11 @@
     "server/kern/appstore/distributie.js",
     "server/kern/appstore/dossier.js",
     "server/kern/appstore/feedback.js",
-    "server/kern/appstore/gegevens.js",
+    "server/kern/appstore/inhoud.js",
     "server/kern/appstore/journaal.js",
     "server/kern/appstore/keuring.js",
     "server/kern/appstore/naad.js",
     "server/kern/appstore/projectwerk.js",
-    "server/kern/appstore/samen.js",
     "server/kern/appstore/staat.js",
     "server/kern/appstore/toegankelijk.js",
     "server/kern/appstore/uitgevers.js",
@@ -34081,6 +34113,38 @@
    ],
    "gebruiktDoor": [
     "server/opzet/aanbouw4.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appstore/inhoud.js",
+   "symbolen": [
+    {
+     "naam": "koppelAppInhoud",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": true
+    },
+    {
+     "naam": "toegang",
+     "soort": "pijl",
+     "lijn": 7,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "koppelAppInhoud"
+    ]
+   },
+   "requires": [
+    "server/kern/appstore/gegevens.js",
+    "server/kern/appstore/media-inhoud.js",
+    "server/kern/appstore/samen.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appstore/index.js"
    ]
   },
   {
@@ -34187,37 +34251,37 @@
     {
      "naam": "M",
      "soort": "pijl",
-     "lijn": 41,
+     "lijn": 19,
      "geexporteerd": false
     },
     {
      "naam": "machtiging",
      "soort": "pijl",
-     "lijn": 115,
+     "lijn": 98,
      "geexporteerd": true
     },
     {
      "naam": "isMachtiging",
      "soort": "pijl",
-     "lijn": 116,
+     "lijn": 99,
      "geexporteerd": true
     },
     {
      "naam": "doelUitleg",
      "soort": "pijl",
-     "lijn": 128,
+     "lijn": 111,
      "geexporteerd": true
     },
     {
      "naam": "doelMag",
      "soort": "pijl",
-     "lijn": 129,
+     "lijn": 112,
      "geexporteerd": true
     },
     {
      "naam": "toonbaar",
      "soort": "functie",
-     "lijn": 138,
+     "lijn": 121,
      "geexporteerd": true
     }
    ],
@@ -34345,54 +34409,309 @@
    ]
   },
   {
+   "bestand": "server/kern/appstore/media-contract.js",
+   "symbolen": [
+    {
+     "naam": "mediaMethodes",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": true
+    },
+    {
+     "naam": "roep",
+     "soort": "pijl",
+     "lijn": 12,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "VORMEN",
+     "beeld",
+     "mediaMethodes"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appstore/brugmethodes.js",
+    "server/kern/appstore/naslag.js",
+    "server/kern/appstore/samen-contract.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appstore/media-herstel.js",
+   "symbolen": [
+    {
+     "naam": "maakMediaHerstel",
+     "soort": "functie",
+     "lijn": 4,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakMediaHerstel"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appstore/media-inhoud.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appstore/media-inhoud.js",
+   "symbolen": [
+    {
+     "naam": "fout",
+     "soort": "pijl",
+     "lijn": 5,
+     "geexporteerd": false
+    },
+    {
+     "naam": "nee",
+     "soort": "pijl",
+     "lijn": 6,
+     "geexporteerd": false
+    },
+    {
+     "naam": "maakAppMedia",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": true
+    },
+    {
+     "naam": "vind",
+     "soort": "pijl",
+     "lijn": 11,
+     "geexporteerd": false
+    },
+    {
+     "naam": "toon",
+     "soort": "pijl",
+     "lijn": 12,
+     "geexporteerd": false
+    },
+    {
+     "naam": "mag",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": false
+    },
+    {
+     "naam": "binding",
+     "soort": "pijl",
+     "lijn": 17,
+     "geexporteerd": false
+    },
+    {
+     "naam": "mijn",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": false
+    },
+    {
+     "naam": "ruimOp",
+     "soort": "functie",
+     "lijn": 19,
+     "geexporteerd": false
+    },
+    {
+     "naam": "bijlagen",
+     "soort": "functie",
+     "lijn": 36,
+     "geexporteerd": false
+    },
+    {
+     "naam": "leesbaar",
+     "soort": "functie",
+     "lijn": 42,
+     "geexporteerd": false
+    },
+    {
+     "naam": "lees",
+     "soort": "functie",
+     "lijn": 50,
+     "geexporteerd": false
+    },
+    {
+     "naam": "beschrijf",
+     "soort": "functie",
+     "lijn": 59,
+     "geexporteerd": false
+    },
+    {
+     "naam": "wis",
+     "soort": "functie",
+     "lijn": 60,
+     "geexporteerd": false
+    },
+    {
+     "naam": "wisLid",
+     "soort": "functie",
+     "lijn": 68,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "GRENS",
+     "maakAppMedia"
+    ]
+   },
+   "requires": [
+    "server/kern/appstore/media-herstel.js",
+    "server/kern/appstore/media-opslag.js",
+    "server/kern/appstore/media-upload.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appstore/inhoud.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appstore/media-opslag.js",
+   "symbolen": [
+    {
+     "naam": "maakMediaOpslag",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": true
+    },
+    {
+     "naam": "eigenWaarde",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": false
+    },
+    {
+     "naam": "fotoRijen",
+     "soort": "pijl",
+     "lijn": 11,
+     "geexporteerd": false
+    },
+    {
+     "naam": "binding",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": false
+    },
+    {
+     "naam": "bewerk",
+     "soort": "functie",
+     "lijn": 24,
+     "geexporteerd": false
+    },
+    {
+     "naam": "markeer",
+     "soort": "pijl",
+     "lijn": 32,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakMediaOpslag"
+    ]
+   },
+   "requires": [
+    "server/kern/appstore/distributie.js",
+    "server/kern/appstore/tijdelijk.js"
+   ],
+   "extern": [
+    "node:crypto"
+   ],
+   "gebruiktDoor": [
+    "server/kern/appstore/media-inhoud.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appstore/media-upload.js",
+   "symbolen": [
+    {
+     "naam": "maakMediaUpload",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": true
+    },
+    {
+     "naam": "kies",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakMediaUpload"
+    ]
+   },
+   "requires": [
+    "server/kern/uploadquarantaine.js",
+    "server/media/beeld.js"
+   ],
+   "extern": [
+    "node:crypto"
+   ],
+   "gebruiktDoor": [
+    "server/kern/appstore/media-inhoud.js"
+   ]
+  },
+  {
    "bestand": "server/kern/appstore/meting.js",
    "symbolen": [
     {
      "naam": "maakMeting",
      "soort": "functie",
-     "lijn": 51,
+     "lijn": 56,
      "geexporteerd": true
     },
     {
      "naam": "dag",
      "soort": "pijl",
-     "lijn": 54,
+     "lijn": 59,
      "geexporteerd": false
     },
     {
      "naam": "pot",
      "soort": "functie",
-     "lijn": 56,
+     "lijn": 61,
      "geexporteerd": false
     },
     {
      "naam": "rij",
      "soort": "functie",
-     "lijn": 61,
+     "lijn": 66,
      "geexporteerd": false
     },
     {
      "naam": "snoei",
      "soort": "functie",
-     "lijn": 68,
+     "lijn": 73,
      "geexporteerd": false
     },
     {
      "naam": "tel",
      "soort": "functie",
-     "lijn": 80,
+     "lijn": 85,
      "geexporteerd": false
     },
     {
      "naam": "cijfers",
      "soort": "functie",
-     "lijn": 98,
+     "lijn": 103,
      "geexporteerd": false
     },
     {
      "naam": "cijfersVan",
      "soort": "functie",
-     "lijn": 115,
+     "lijn": 120,
      "geexporteerd": false
     }
    ],
@@ -34448,25 +34767,25 @@
     {
      "naam": "brugStand",
      "soort": "functie",
-     "lijn": 74,
+     "lijn": 75,
      "geexporteerd": false
     },
     {
      "naam": "stand",
      "soort": "pijl",
-     "lijn": 90,
+     "lijn": 91,
      "geexporteerd": false
     },
     {
      "naam": "machtigingVan",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 92,
      "geexporteerd": true
     },
     {
      "naam": "naslag",
      "soort": "functie",
-     "lijn": 95,
+     "lijn": 96,
      "geexporteerd": true
     }
    ],
@@ -34482,6 +34801,7 @@
     "server/kern/appstore/brug.js",
     "server/kern/appstore/keuring.js",
     "server/kern/appstore/machtigingen.js",
+    "server/kern/appstore/media-contract.js",
     "server/kern/appstore/samen-contract.js",
     "server/kern/appstore/samen-voorbeeld.js",
     "server/kern/appstore/samen.js",
@@ -34546,9 +34866,27 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "rondAf",
+     "soort": "pijl",
+     "lijn": 42,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "wisTekst",
+     "soort": "functie",
+     "lijn": 46,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "vernietig",
      "soort": "functie",
-     "lijn": 66,
+     "lijn": 71,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "rondAf",
+     "soort": "pijl",
+     "lijn": 79,
      "geexporteerd": "onbekend"
     }
    ],
@@ -34661,13 +34999,19 @@
     {
      "naam": "methodes",
      "soort": "functie",
-     "lijn": 13,
+     "lijn": 15,
      "geexporteerd": true
     },
     {
      "naam": "roep",
      "soort": "pijl",
-     "lijn": 14,
+     "lijn": 16,
+     "geexporteerd": false
+    },
+    {
+     "naam": "klaar",
+     "soort": "pijl",
+     "lijn": 20,
      "geexporteerd": false
     }
    ],
@@ -34678,7 +35022,9 @@
      "methodes"
     ]
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appstore/media-contract.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appstore/brugmethodes.js",
@@ -34720,6 +35066,28 @@
     }
    ],
    "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appstore/samen.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appstore/samen-live.js",
+   "symbolen": [
+    {
+     "naam": "maakSamenLive",
+     "soort": "functie",
+     "lijn": 4,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakSamenLive"
+    ]
+   },
    "requires": [],
    "extern": [],
    "gebruiktDoor": [
@@ -34776,6 +35144,46 @@
     "vorm": "object",
     "namen": [
      "maakModeratie"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/appstore/samen.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/appstore/samen-publicatie.js",
+   "symbolen": [
+    {
+     "naam": "maakPublicatie",
+     "soort": "functie",
+     "lijn": 4,
+     "geexporteerd": true
+    },
+    {
+     "naam": "voorstel",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": false
+    },
+    {
+     "naam": "projecteer",
+     "soort": "functie",
+     "lijn": 27,
+     "geexporteerd": false
+    },
+    {
+     "naam": "publiceer",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakPublicatie"
     ]
    },
    "requires": [],
@@ -34848,61 +35256,49 @@
     {
      "naam": "mag",
      "soort": "functie",
-     "lijn": 16,
+     "lijn": 22,
      "geexporteerd": false
     },
     {
      "naam": "binding",
      "soort": "pijl",
-     "lijn": 21,
+     "lijn": 27,
      "geexporteerd": false
     },
     {
      "naam": "geblokkeerd",
      "soort": "pijl",
-     "lijn": 25,
+     "lijn": 31,
      "geexporteerd": false
     },
     {
      "naam": "auteur",
      "soort": "functie",
-     "lijn": 26,
+     "lijn": 32,
      "geexporteerd": false
     },
     {
      "naam": "bijdrageZichtbaar",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 36,
+     "geexporteerd": false
+    },
+    {
+     "naam": "mediaZichtbaar",
+     "soort": "functie",
+     "lijn": 40,
      "geexporteerd": false
     },
     {
      "naam": "toon",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 45,
      "geexporteerd": false
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 39,
-     "geexporteerd": false
-    },
-    {
-     "naam": "voorstel",
-     "soort": "functie",
-     "lijn": 56,
-     "geexporteerd": false
-    },
-    {
-     "naam": "voorstelVoorBevestiging",
-     "soort": "functie",
-     "lijn": 74,
-     "geexporteerd": false
-    },
-    {
-     "naam": "publiceer",
-     "soort": "functie",
-     "lijn": 77,
+     "lijn": 51,
      "geexporteerd": false
     }
    ],
@@ -34915,13 +35311,15 @@
    },
    "requires": [
     "server/kern/appstore/samen-eigen-inhoud.js",
-    "server/kern/appstore/samen-moderatie.js"
+    "server/kern/appstore/samen-live.js",
+    "server/kern/appstore/samen-moderatie.js",
+    "server/kern/appstore/samen-publicatie.js"
    ],
    "extern": [
     "crypto"
    ],
    "gebruiktDoor": [
-    "server/kern/appstore/index.js",
+    "server/kern/appstore/inhoud.js",
     "server/kern/appstore/naslag.js"
    ]
   },
@@ -35050,6 +35448,7 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/appstore/etalage.js",
+    "server/kern/appstore/media-opslag.js",
     "server/kern/appstore/uitgifte.js",
     "server/kern/appstore/winkel.js"
    ]
@@ -35542,25 +35941,25 @@
     {
      "naam": "maakWinkel",
      "soort": "functie",
-     "lijn": 26,
+     "lijn": 11,
      "geexporteerd": true
     },
     {
      "naam": "verlopen",
      "soort": "pijl",
-     "lijn": 52,
+     "lijn": 37,
      "geexporteerd": false
     },
     {
      "naam": "installeer",
      "soort": "functie",
-     "lijn": 54,
+     "lijn": 39,
      "geexporteerd": false
     },
     {
      "naam": "verleen",
      "soort": "functie",
-     "lijn": 117,
+     "lijn": 102,
      "geexporteerd": false
     }
    ],
@@ -63561,59 +63960,15 @@
   },
   {
    "bestand": "server/kern/connection-image.js",
-   "symbolen": [
-    {
-     "naam": "crc32",
-     "soort": "functie",
-     "lijn": 17,
-     "geexporteerd": false
-    },
-    {
-     "naam": "pngChunk",
-     "soort": "functie",
-     "lijn": 30,
-     "geexporteerd": false
-    },
-    {
-     "naam": "beeldGrenzen",
-     "soort": "functie",
-     "lijn": 37,
-     "geexporteerd": false
-    },
-    {
-     "naam": "png",
-     "soort": "functie",
-     "lijn": 44,
-     "geexporteerd": true
-    },
-    {
-     "naam": "jpeg",
-     "soort": "functie",
-     "lijn": 86,
-     "geexporteerd": true
-    },
-    {
-     "naam": "beeldNormaliseer",
-     "soort": "functie",
-     "lijn": 123,
-     "geexporteerd": false
-    }
-   ],
+   "symbolen": [],
    "uitvoer": {
-    "vorm": "object",
-    "namen": [
-     "MAX_BYTES",
-     "MAX_PIXELS",
-     "MAX_ZIJDE",
-     "jpeg",
-     "normaliseer",
-     "png"
-    ]
+    "vorm": "anders",
+    "namen": null
    },
-   "requires": [],
-   "extern": [
-    "node:zlib"
+   "requires": [
+    "server/media/beeld.js"
    ],
+   "extern": [],
    "gebruiktDoor": [
     "server/kern/connection-communication-media.js",
     "server/kern/connection-profile-media.js"
@@ -171655,6 +172010,7 @@
     "path"
    ],
    "gebruiktDoor": [
+    "server/kern/appstore/media-upload.js",
     "server/opzet/diensten2.js"
    ]
   },
@@ -185180,6 +185536,7 @@
     "server/kern/zelfzorg/beschermen.js",
     "server/mail-outbox.js",
     "server/media.js",
+    "server/media/prive-leven.js",
     "server/routes/auth/verificatie.js",
     "server/routes/office/werk.js",
     "server/server.js",
@@ -196501,6 +196858,66 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "server/media/beeld.js",
+   "symbolen": [
+    {
+     "naam": "crc32",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": false
+    },
+    {
+     "naam": "pngChunk",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": false
+    },
+    {
+     "naam": "beeldGrenzen",
+     "soort": "functie",
+     "lijn": 37,
+     "geexporteerd": false
+    },
+    {
+     "naam": "png",
+     "soort": "functie",
+     "lijn": 44,
+     "geexporteerd": true
+    },
+    {
+     "naam": "jpeg",
+     "soort": "functie",
+     "lijn": 86,
+     "geexporteerd": true
+    },
+    {
+     "naam": "beeldNormaliseer",
+     "soort": "functie",
+     "lijn": 123,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "MAX_BYTES",
+     "MAX_PIXELS",
+     "MAX_ZIJDE",
+     "jpeg",
+     "normaliseer",
+     "png"
+    ]
+   },
+   "requires": [],
+   "extern": [
+    "node:zlib"
+   ],
+   "gebruiktDoor": [
+    "server/kern/appstore/media-upload.js",
+    "server/kern/connection-image.js"
+   ]
+  },
+  {
    "bestand": "server/media/bestand.js",
    "symbolen": [
     {
@@ -196666,6 +197083,38 @@
    "extern": [],
    "gebruiktDoor": [
     "server/media/toegang.js"
+   ]
+  },
+  {
+   "bestand": "server/media/prive-leven.js",
+   "symbolen": [
+    {
+     "naam": "maakPriveLeven",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": true
+    },
+    {
+     "naam": "geldig",
+     "soort": "pijl",
+     "lijn": 7,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "maakPriveLeven"
+    ]
+   },
+   "requires": [
+    "server/kluis.js"
+   ],
+   "extern": [
+    "node:crypto"
+   ],
+   "gebruiktDoor": [
+    "server/media.js"
    ]
   },
   {
@@ -197025,6 +197474,7 @@
     "server/media/bestand.js",
     "server/media/disk.js",
     "server/media/migratie.js",
+    "server/media/prive-leven.js",
     "server/media/s3.js",
     "server/media/toegang.js"
    ],
@@ -199488,6 +199938,7 @@
     "namen": null
    },
    "requires": [
+    "server/db/index.js",
     "server/kern/appstore/index.js",
     "server/kern/consent-relaties.js",
     "server/kern/consent.js",
@@ -206485,6 +206936,26 @@
    ]
   },
   {
+   "bestand": "server/routes/appstore/media.js",
+   "symbolen": [
+    {
+     "naam": "antwoord",
+     "soort": "pijl",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/routes/appstore.js"
+   ]
+  },
+  {
    "bestand": "server/routes/appstore/nazorg.js",
    "symbolen": [
     {
@@ -206595,6 +207066,7 @@
     "server/routes/appstore/kantoor.js",
     "server/routes/appstore/kopen.js",
     "server/routes/appstore/lid.js",
+    "server/routes/appstore/media.js",
     "server/routes/appstore/persoon.js",
     "server/routes/appstore/samen.js",
     "server/routes/appstore/uitgever.js"
@@ -275509,6 +275981,51 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/shared/appstore-media.js",
+   "symbolen": [
+    {
+     "naam": "dialoog",
+     "soort": "functie",
+     "lijn": 4,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "sluit",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "element",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "knop",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kies",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bevestig",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/shared/appstore-samen.js",
    "symbolen": [
     {
@@ -275520,7 +276037,13 @@
     {
      "naam": "beheer",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 47,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "actie",
+     "soort": "functie",
+     "lijn": 71,
      "geexporteerd": "onbekend"
     }
    ],

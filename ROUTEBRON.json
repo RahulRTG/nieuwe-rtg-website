@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-11T22:38:32.206Z",
-  "commit": "9615a518c",
+  "op": "2026-12-11T23:31:19.579Z",
+  "commit": "e798a1960",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -573,12 +573,18 @@
     "server/kern/appstore/geld.js",
     "server/kern/appstore/gevermacht.js",
     "server/kern/appstore/index.js",
+    "server/kern/appstore/inhoud.js",
     "server/kern/appstore/journaal.js",
     "server/kern/appstore/keuring.js",
     "server/kern/appstore/machtigingen.js",
     "server/kern/appstore/manifest-machtigingen.js",
     "server/kern/appstore/manifest.js",
     "server/kern/appstore/manifestvorm.js",
+    "server/kern/appstore/media-contract.js",
+    "server/kern/appstore/media-herstel.js",
+    "server/kern/appstore/media-inhoud.js",
+    "server/kern/appstore/media-opslag.js",
+    "server/kern/appstore/media-upload.js",
     "server/kern/appstore/meting.js",
     "server/kern/appstore/naad.js",
     "server/kern/appstore/naslag.js",
@@ -589,7 +595,9 @@
     "server/kern/appstore/projectwerk.js",
     "server/kern/appstore/samen-contract.js",
     "server/kern/appstore/samen-eigen-inhoud.js",
+    "server/kern/appstore/samen-live.js",
     "server/kern/appstore/samen-moderatie.js",
+    "server/kern/appstore/samen-publicatie.js",
     "server/kern/appstore/samen-voorbeeld.js",
     "server/kern/appstore/samen.js",
     "server/kern/appstore/scan.js",
@@ -4024,11 +4032,13 @@
     "server/mail.js",
     "server/maildns.js",
     "server/media.js",
+    "server/media/beeld.js",
     "server/media/bestand.js",
     "server/media/disk.js",
     "server/media/migratie.js",
     "server/media/montage.js",
     "server/media/openbare-plekken.js",
+    "server/media/prive-leven.js",
     "server/media/proef.js",
     "server/media/s3.js",
     "server/media/toegang.js",
@@ -4302,6 +4312,7 @@
     "server/routes/appstore/kopen.js",
     "server/routes/appstore/lid.js",
     "server/routes/appstore/makers.js",
+    "server/routes/appstore/media.js",
     "server/routes/appstore/nazorg.js",
     "server/routes/appstore/persoon.js",
     "server/routes/appstore/samen.js",
@@ -6475,9 +6486,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5634,
+  "routerRoutes": 5639,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5630,
+  "routerRoutesMetBestand": 5635,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4897,
@@ -6485,9 +6496,9 @@
   "waarvanVerouderd": 18,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 715,
+  "alleenRouter": 720,
   "alleenBron": 335,
-  "toetsbaarPct": 87.3
+  "toetsbaarPct": 87.2
  },
  "verschillen": [
   {
@@ -6734,6 +6745,9 @@
   "POST /api/appstore/feedback/terug",
   "POST /api/appstore/kantoor/samen",
   "POST /api/appstore/kantoor/samen/besluit",
+  "POST /api/appstore/kantoor/samen/media",
+  "POST /api/appstore/media/lees",
+  "POST /api/appstore/media/wis",
   "POST /api/appstore/persoon/feedback",
   "POST /api/appstore/persoon/feedback/antwoord",
   "POST /api/appstore/persoon/project/bewaar",
@@ -6741,11 +6755,8 @@
   "POST /api/appstore/persoon/project/wis",
   "POST /api/appstore/persoon/samen",
   "POST /api/appstore/persoon/samen/besluit",
-  "POST /api/appstore/persoon/toegang",
-  "POST /api/appstore/persoon/toegang/intrekken",
-  "POST /api/appstore/persoon/toegang/uitnodigen",
-  "POST /api/appstore/samen/annuleer",
-  "POST /api/appstore/samen/bezwaar"
+  "POST /api/appstore/persoon/samen/media",
+  "POST /api/appstore/persoon/toegang"
  ],
  "alleenBronVoorbeeld": [
   "POST /gezin/chat",
@@ -6938,6 +6949,7 @@
   "POST /api/appstore/kantoor/journaal",
   "POST /api/appstore/kantoor/samen",
   "POST /api/appstore/kantoor/samen/besluit",
+  "POST /api/appstore/kantoor/samen/media",
   "POST /api/appstore/kantoor/teruggave",
   "POST /api/appstore/kantoor/teruggaven",
   "POST /api/appstore/kantoor/toegankelijk",
@@ -6946,6 +6958,8 @@
   "POST /api/appstore/kantoor/wachtrij",
   "POST /api/appstore/koop",
   "POST /api/appstore/landen",
+  "POST /api/appstore/media/lees",
+  "POST /api/appstore/media/wis",
   "POST /api/appstore/mijn",
   "POST /api/appstore/naslag",
   "POST /api/appstore/open",
@@ -6966,6 +6980,7 @@
   "POST /api/appstore/persoon/project/wis",
   "POST /api/appstore/persoon/samen",
   "POST /api/appstore/persoon/samen/besluit",
+  "POST /api/appstore/persoon/samen/media",
   "POST /api/appstore/persoon/toegang",
   "POST /api/appstore/persoon/toegang/intrekken",
   "POST /api/appstore/persoon/toegang/uitnodigen",
@@ -6992,6 +7007,7 @@
   "POST /api/appstore/uitgever/project/wis",
   "POST /api/appstore/uitgever/samen",
   "POST /api/appstore/uitgever/samen/besluit",
+  "POST /api/appstore/uitgever/samen/media",
   "POST /api/appstore/uitgever/toegang",
   "POST /api/appstore/uitgever/toegang/intrekken",
   "POST /api/appstore/uitgever/toegang/uitnodigen",
@@ -12625,13 +12641,13 @@
   {
    "route": "POST /api/appstore/berichten",
    "bestand": "server/routes/appstore/lid.js",
-   "regel": 118,
+   "regel": 120,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/berichten/gelezen",
    "bestand": "server/routes/appstore/lid.js",
-   "regel": 121,
+   "regel": 123,
    "samengesteld": false
   },
   {
@@ -12679,7 +12695,7 @@
   {
    "route": "POST /api/appstore/dossier",
    "bestand": "server/routes/appstore/lid.js",
-   "regel": 102,
+   "regel": 104,
    "samengesteld": false
   },
   {
@@ -12721,7 +12737,7 @@
   {
    "route": "POST /api/appstore/kanaal",
    "bestand": "server/routes/appstore/lid.js",
-   "regel": 104,
+   "regel": 106,
    "samengesteld": false
   },
   {
@@ -12764,6 +12780,12 @@
    "route": "POST /api/appstore/kantoor/samen/besluit",
    "bestand": "server/routes/appstore/samen.js",
    "regel": 26,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/appstore/kantoor/samen/media",
+   "bestand": "server/routes/appstore/media.js",
+   "regel": 13,
    "samengesteld": false
   },
   {
@@ -12815,6 +12837,18 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/appstore/media/lees",
+   "bestand": "server/routes/appstore/media.js",
+   "regel": 7,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/appstore/media/wis",
+   "bestand": "server/routes/appstore/media.js",
+   "regel": 10,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/appstore/mijn",
    "bestand": "server/routes/appstore/lid.js",
    "regel": 25,
@@ -12859,13 +12893,13 @@
   {
    "route": "POST /api/appstore/persoon/feedback",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 47,
+   "regel": 51,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/persoon/feedback/antwoord",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 49,
+   "regel": 53,
    "samengesteld": false
   },
   {
@@ -12907,49 +12941,55 @@
   {
    "route": "POST /api/appstore/persoon/project/bewaar",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 35,
+   "regel": 39,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/persoon/project/lees",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 37,
+   "regel": 41,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/persoon/project/wis",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 39,
+   "regel": 43,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/persoon/samen",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 31,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/persoon/samen/besluit",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 33,
+   "regel": 37,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/appstore/persoon/samen/media",
+   "bestand": "server/routes/appstore/makers.js",
+   "regel": 34,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/persoon/toegang",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 41,
+   "regel": 45,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/persoon/toegang/intrekken",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 45,
+   "regel": 49,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/persoon/toegang/uitnodigen",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 43,
+   "regel": 47,
    "samengesteld": false
   },
   {
@@ -12985,13 +13025,13 @@
   {
    "route": "POST /api/appstore/tijdlijn",
    "bestand": "server/routes/appstore/lid.js",
-   "regel": 110,
+   "regel": 112,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/toegang/aanvaard",
    "bestand": "server/routes/appstore/lid.js",
-   "regel": 124,
+   "regel": 126,
    "samengesteld": false
   },
   {
@@ -13021,13 +13061,13 @@
   {
    "route": "POST /api/appstore/uitgever/feedback",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 24,
+   "regel": 26,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/uitgever/feedback/antwoord",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 26,
+   "regel": 28,
    "samengesteld": false
   },
   {
@@ -13063,49 +13103,55 @@
   {
    "route": "POST /api/appstore/uitgever/project/bewaar",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 12,
+   "regel": 14,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/uitgever/project/lees",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 14,
+   "regel": 16,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/uitgever/project/wis",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 16,
+   "regel": 18,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/uitgever/samen",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 8,
+   "regel": 10,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/uitgever/samen/besluit",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 10,
+   "regel": 12,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/appstore/uitgever/samen/media",
+   "bestand": "server/routes/appstore/makers.js",
+   "regel": 9,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/uitgever/toegang",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 18,
+   "regel": 20,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/uitgever/toegang/intrekken",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 22,
+   "regel": 24,
    "samengesteld": false
   },
   {
    "route": "POST /api/appstore/uitgever/toegang/uitnodigen",
    "bestand": "server/routes/appstore/makers.js",
-   "regel": 20,
+   "regel": 22,
    "samengesteld": false
   },
   {

@@ -28,15 +28,15 @@
     "gluurOnbewaakt": 0,
     "inlineStijlAttributen": 1222,
     "kernBreedsteBestand": 44,
-    "kernBreedte": 1627,
-    "kernGedeeld": 260,
+    "kernBreedte": 1562,
+    "kernGedeeld": 258,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
     "keuringDubbeling": 186,
     "keuringOmvang": 327,
-    "keuringScheef": 7,
+    "keuringScheef": 4,
     "keuringStuk": 0,
-    "keuringTeGroot": 5,
+    "keuringTeGroot": 2,
     "laatSpoorVerdacht": 0,
     "ladderNietGeprobeerd": 1,
     "ladderRaak": 0,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "kernBreedte 1627 -> 1562; kernGedeeld 260 -> 258; keuringTeGroot 5 -> 2; keuringScheef 7 -> 4",
+      "reden": "Concern geeft uitsluitend domeinfuncties terug en lekt zijn opslagcontext niet meer. De concernroutes, werkruimte en het leerhuis krijgen afzonderlijke bevroren interfaces met exact hun bestaande bevoegdheden. Planning krijgt twee bronfuncties; de twee bestaande dienstverbandbruggen behouden hun eigen toelating. De identiteitsopbouw, ledenpoort en ondernemingsopbouw hebben eigen verantwoordelijkheden. Magnaat Codecontrole scheidt beelden, beheer en proeven; de gedeelde rechtenpoort blijft leidend. Races tijdens bezitsbewijs en gedeeltelijke mutatie bij afgewezen controlewijzigingen zijn eerst rood gezien en hersteld.",
+      "waarheen": "AFBOUWPROGRAMMA.md, Concern en toegangscontrole van 11 december 2026. De Concern-ronde slaagt 96/96; identiteit 114/114; de vervolgronde met toegang en onderneming 94/94; Magnaat en de native scanner 47/47. De officiële keuring op e6b4dd236 meet omvang 327, duplicatie 186, twee te grote modules en vier scheve bevindingen. De verlopen scheefstandafspraak met doel 5 is hierdoor gehaald. De 65 nieuwe breedtepunten en twee gedeelde punten zijn nog niet afzonderlijk aan historische tranches toegewezen. Geen norm of vervaldatum verruimd."
+    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",

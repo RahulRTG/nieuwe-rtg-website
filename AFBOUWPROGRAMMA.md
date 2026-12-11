@@ -1,5 +1,38 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## Concern en toegangscontrole — 11 december 2026
+
+Concern houdt zijn interne opslagcontext binnen het domein. De concernroutes,
+werkruimte en het leerhuis krijgen afzonderlijke bevroren interfaces met exact
+hun bestaande bevoegdheden. Planning leest twee bronfuncties; de bestaande
+enkelvoudige dienstverbandbruggen houden hun eigen toelating. De twee nieuwe
+grensproeven waren rood vóór deze wijziging. Alle 96 betrokken proeven slagen.
+
+Identiteitsregistratie en de ledenpoort zijn gescheiden van platformdiensten;
+de onderneming, onboardinghaken en rechtsvormregister hebben een eigen opbouw.
+De eerste identiteitsronde slaagt 114/114. Aanvullende tegenproeven bewezen dat
+een verzoek tijdens het wachten op een bezitsbewijs zijn sessie, pas of
+boardroomtoegang kon verliezen en toch doorgaan. De poort hercontroleert nu
+vóór bijwerkingen en uitvoering, ook wanneer dezelfde sessie in-place wijzigt.
+De vervolgmeting met de ondernemingsopbouw slaagt 94/94.
+
+Magnaat Codecontrole heeft aparte leesbeelden, beheer en statische proeven.
+De bestaande rechtenpoort en trainingsgrens blijven leidend. Een afgewezen
+samengestelde wijziging veranderde soms toch de bestaande override; twee
+eerst rode proeven bewijzen dat validatie nu vóór de daadwerkelijke mutatie
+afloopt. De dekkingsmeter controleert zowel de aangesloten deelmodule als de
+uitgegeven zelftest. Ontbrekende aansluiting, export of functie levert geen
+spelbrugbewijs op. Met de lokaal uit bron gebouwde Rust-motor slagen 47/47
+Magnaat- en scannerproeven, inclusief native/JavaScript-pariteit.
+
+De officiële keuring op e6b4dd236 meet omvang 327 en duplicatie 186
+ongewijzigd, te groot 5 -> 2 en scheef 7 -> 4. Kernbreedte daalt
+1627 -> 1562 en gedeelde namen 260 -> 258. Daarmee is ook de verlopen
+scheefstandafspraak met doel 5 gehaald. Deze 65 breedtepunten en twee gedeelde
+punten zijn nog niet aan afzonderlijke historische tranches toegewezen.
+Geen vervaldatum is veranderd. De volledige normvervalcontrole en alle
+releasepoorten blijven verplicht; deze voortgang is geen productievrijgave.
+
 ## Domeingrenzen en accountveiligheid — 11 december 2026
 
 De Rechterhand bezit zijn zeventig dossierfuncties achter één bevroren

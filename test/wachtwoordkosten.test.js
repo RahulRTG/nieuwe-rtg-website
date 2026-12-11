@@ -137,3 +137,28 @@ test('5. een lopende hash-upgrade overschrijft geen nieuw wachtwoord', async (t)
   assert.equal(await kluis.verifyPassword('NieuwWachtwoord9', na.password_hash), true);
   assert.equal(await kluis.verifyPassword('OudWachtwoord9', na.password_hash), false);
 });
+
+/* De login kan wachten op cryptografie terwijl het account verandert.
+   Een verse sessie mag daarna niet op het eerdere accountbeeld ontstaan. */
+for (const geval of ['wachtwoord gewijzigd', 'account uitgezet']) {
+  test('inlog geeft geen sessie uit na tussentijds ' + geval, async () => {
+    const u = accounts.createUserSync({ email: geval.replaceAll(' ', '-') + '@race.test', password: 'OudWachtwoord9', tier: 'rtg' });
+    const handlers = {}, uitgegeven = [];
+    const app = { post(pad, ...fns) { handlers[pad] = fns.at(-1); } };
+    const accountlaag = { ...accounts,
+      async vernieuwWachtwoordHash() {
+        if (geval === 'wachtwoord gewijzigd') accounts.setPasswordSync(u.id, 'NieuwWachtwoord9');
+        else accounts.zetActief(u.id, false);
+        return false;
+      },
+      issueToken(id) { uitgegeven.push(id); return 'mag-niet-worden-uitgegeven'; }
+    };
+    require('../server/routes/auth/inlog')({ app, accounts: accountlaag, loginFails: new Map(),
+      noteFailedTry() {}, tooManyTries: () => false, logInlog() {}, pasAppOk: () => true,
+      isBaas: () => false, kern: {}, stateFor: () => ({}) });
+    const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } };
+    await handlers['/api/auth/login']({ body: { login: accounts.emailOf(u), password: 'OudWachtwoord9' }, ip: '127.0.0.1' }, res);
+    assert.equal(res.code, geval === 'wachtwoord gewijzigd' ? 401 : 403, 'een eerder accountbeeld verleent geen nieuwe sessie');
+    assert.deepEqual(uitgegeven, []);
+  });
+}

@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-11T01:27:56.711Z",
-    "commit": "fcc68ff08",
+    "op": "2026-12-11T12:12:28.565Z",
+    "commit": "e3488235f",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
-    "node": "v24.18.0"
+    "node": "v26.15.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -16691,6 +16691,21 @@
       "operator": "===->!==#0",
       "gezakt": 3,
       "geprobeerd": 1
+    },
+    "rechterhand-grens.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/opzet/rechterhand-dossier.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/architecture-directed-evidence-e348/rechterhand-grens.test.js.evidence.json",
+        "sha256": "20c791a0f4cea7f798478b6dbc646673519edb101d8e143e16fb47eb73f02732",
+        "commit": "e3488235f766f643b9d075370d98be960f01e428",
+        "sourceSha256": "88e0febcbca8f8103fba057f068b8bcb63e84be6c3485384b7342d7d6304e780",
+        "testSha256": "3d95e1621ebe73a0106d7ccf10f48462217d8499dc2c5cd6b659f1018a8c84ff"
+      }
     },
     "rechterhand-huis.test.js": {
       "soort": "server",

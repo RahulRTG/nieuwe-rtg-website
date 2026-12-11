@@ -227,7 +227,7 @@ module.exports = function dev(argv, hulp) {
 <div class="doek">
   <div class="kop"><b>${esc(manifest.naam)}</b><span>${esc(manifest.sleutel)} ${esc(manifest.versie)}</span>
     <span style="margin-left:auto">cel · geen netwerk · naamloze herkomst</span></div>
-  <iframe id="cel" sandbox="allow-scripts" allow="" src="/cel/${esc(start || manifest.start)}" title="${esc(manifest.naam)}"></iframe>
+  <iframe id="cel" sandbox="allow-scripts" allow="" data-src="/cel/${esc(start || manifest.start)}" title="${esc(manifest.naam)}"></iframe>
 </div>
 <aside>
   <div><h2>Synthetisch lid</h2><p class="lid">codenaam <b>${esc(LID.codenaam)}</b> · taal ${esc(LID.taal)} · pas ${esc(LID.pas)}</p>
@@ -277,6 +277,8 @@ document.querySelectorAll('input[data-id]').forEach(v => v.addEventListener('cha
     body: JSON.stringify({id:v.dataset.id, aan:v.checked})});
   regel('', (v.checked?'+ ':'- ') + v.dataset.id);
 }));
+// De gastheer luistert voordat de cel haar eerste brugaanroep kan versturen.
+cel.src = cel.dataset.src;
 </script></body></html>`;
   }
 

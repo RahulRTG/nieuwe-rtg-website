@@ -193,7 +193,7 @@ const SJABLOON = {
   <main>
     <h1 id="groet">Hallo</h1>
     <p id="uitleg">Deze app draait in een cel: geen netwerk, geen cookies, een naamloze herkomst.</p>
-    <button id="knop">Wie ben ik?</button>
+    <button id="knop" disabled>Wie ben ik?</button>
     <pre id="uit"></pre>
   </main>
   <!-- Geen on...-attributen: die werken niet achter de CSP van de cel.
@@ -222,6 +222,7 @@ document.getElementById('knop').addEventListener('click', async () => {
     uit.textContent = e.code + '\\n' + e.message + (e.hoe ? '\\n\\n' + e.hoe : '');
   }
 });
+document.getElementById('knop').disabled = false;
 `,
 
   'app.css': () => `:root { color-scheme: light dark; }

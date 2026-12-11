@@ -50,8 +50,11 @@ test('rtg dev in een echte browser', async (t) => {
   if (geenBrowser(pw)) { t.skip(geenBrowser(pw)); return; }
   await start();
   const browser = await pw.chromium.launch(browserOpties(pw));
+  let geefScriptVrij;
   try {
     const pagina = await browser.newPage();
+    const scriptWacht = new Promise(resolve => { geefScriptVrij = resolve; });
+    await pagina.route('**/cel/app.js', async route => { await scriptWacht; await route.continue(); });
     const consolefouten = [];
     pagina.on('console', (m) => { if (m.type() === 'error') consolefouten.push(m.text()); });
     await pagina.goto('http://localhost:' + POORT + '/', { waitUntil: 'domcontentloaded' });
@@ -64,6 +67,9 @@ test('rtg dev in een echte browser', async (t) => {
 
     // 2 -- RTG.roep() bestaat in de cel zonder dat de app iets laadt
     const cel = pagina.frameLocator('#cel');
+    await cel.locator('#knop').waitFor();
+    assert.equal(await cel.locator('#knop').isDisabled(), true, 'De app neemt geen klik aan voordat haar bediening klaar is.');
+    geefScriptVrij();
     await cel.locator('#knop').click();
     await pagina.waitForFunction(() => {
       const f = document.querySelector('#cel');
@@ -101,6 +107,7 @@ test('rtg dev in een echte browser', async (t) => {
     assert.ok(consolefouten.some(t2 => /403/.test(t2)),
       'en de opzettelijke weigering hoort wel degelijk een 403 te zijn geweest');
   } finally {
+    if (geefScriptVrij) geefScriptVrij();
     await browser.close();
   }
 });
@@ -162,7 +169,9 @@ test('rtg new --samen draait dezelfde bevestigingslus en de echte machtigingsgre
     assert.equal(await pagina.locator('dialog[open]').count(), 1);
     await pagina.getByRole('button', { name: 'Annuleren', exact: true }).click();
     assert.match(await pagina.evaluate(() => window.fotoVraagB), /geen foto gekozen/);
-    await cel.getByRole('button', { name: 'Foto kiezen via RTG' }).click();
+    const kiesFoto = cel.getByRole('button', { name: 'Foto kiezen via RTG' });
+    await kiesFoto.hover();
+    await kiesFoto.click();
     await pagina.locator('dialog input[type=file]').setInputFiles({ name: 'lokaal.png', mimeType: 'image/png', buffer: foto });
     await pagina.locator('dialog textarea').fill('Mijn lokale foto'); await pagina.getByRole('button', { name: 'Bewaren in deze app' }).click();
     await cel.locator('#fotostand').filter({ hasText: 'klaar' }).waitFor();

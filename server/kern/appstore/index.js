@@ -129,9 +129,7 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   motor.projectwerk = require('./projectwerk').maakProjectwerk(motor);
   motor.feedback = require('./feedback').maakFeedback({ ...motor, serviceZaken });
   const winkel = require('./winkel').maakWinkel(motor);
-  motor.samen = require('./samen').maakSamen(motor, (key, sleutel) => winkel.open(key, sleutel, false));
-  motor.appMedia = require('./media-inhoud').maakAppMedia({ kern: motor, media, antivirus, bewerkCollectie, store, toegang: (key, sleutel) => winkel.open(key, sleutel, false) });
-  motor.gegevens = require('./gegevens').maakGegevens(motor);
+  require('./inhoud').koppelAppInhoud({ appstore: motor, winkel, media, antivirus, bewerkCollectie, store });
   /* Het inkoopdossier leest alleen (./dossier.js): wie de leverancier is, wat er
      draait, wat het mag, wat het nooit krijgt en wat wij NIET kunnen aantonen.
      Het hangt achteraan omdat het alles hierboven leest en zelf niets zet. */

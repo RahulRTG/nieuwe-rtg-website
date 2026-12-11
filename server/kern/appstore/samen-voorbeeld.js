@@ -6,7 +6,7 @@ function voorbeeld(sleutel = 'samen-bouwen') {
     uitleg: 'Deel een idee met gebruikers van deze app, lees reacties en houd zelf controle over je inhoud.',
     machtigingen: [{ id: 'samen.deelnemen', doel: 'samen-bouwen' }, { id: 'media.eigen', doel: 'media-maken' }] },
   bestanden: [
-    { pad: 'index.html', inhoud: '<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Samen bouwen</title></head><body><main><h1>Samen bouwen</h1><p>Een eigen ruimte voor ideeën. RTG vraagt bevestiging voordat je iets deelt.</p><section id="deel"><label>Jouw bijdrage<textarea id="tekst" maxlength="4096" required></textarea></label><button type="button">Voorstel bekijken</button></section><section><button type="button" id="foto">Foto kiezen via RTG</button><button type="button" id="zonder-foto" hidden>Foto losmaken</button><p id="fotostand"></p></section><p id="status" role="status"></p><button id="live" type="button">Live volgen</button><button id="ververs" type="button">Bijdragen verversen</button><button id="mijn" type="button">Mijn inhoud en meldingen</button><div id="bijdragen"></div><button id="volgende" type="button" hidden>Oudere bijdragen</button></main><script src="app.js"></script></body></html>' },
+    { pad: 'index.html', inhoud: '<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Samen bouwen</title></head><body><main><h1>Samen bouwen</h1><p>Een eigen ruimte voor ideeën. RTG vraagt bevestiging voordat je iets deelt.</p><section id="deel"><label>Jouw bijdrage<textarea id="tekst" maxlength="4096" required></textarea></label><button disabled type="button">Voorstel bekijken</button></section><section><button disabled type="button" id="foto">Foto kiezen via RTG</button><button disabled type="button" id="zonder-foto" hidden>Foto losmaken</button><p id="fotostand"></p></section><p id="status" role="status"></p><button disabled id="live" type="button">Live volgen</button><button disabled id="ververs" type="button">Bijdragen verversen</button><button disabled id="mijn" type="button">Mijn inhoud en meldingen</button><div id="bijdragen"></div><button disabled id="volgende" type="button" hidden>Oudere bijdragen</button></main><script src="app.js"></script></body></html>' },
     { pad: 'app.js', inhoud: `'use strict';
 const vak = document.getElementById('bijdragen'), status = document.getElementById('status');
 let verzoekId = null, verzoekTekst = null, volgende = null, mediaId = null, live = 0, cursor = null;
@@ -71,6 +71,7 @@ document.getElementById('live').addEventListener('click', async () => {
   catch (e) { if (ronde === live) { vak.replaceChildren(); stopLive(); meld(e); } }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopLive(); });
+document.querySelectorAll('button').forEach(b => { b.disabled = false; });
 laad().catch(meld);
 ` }
   ] };

@@ -53,12 +53,15 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     await page.addInitScript(t => { try { localStorage.setItem('rtg_member_token', t); } catch (e) {} }, alice);
     await page.goto(srv.base + '/apps/appcel.html?app=samen-browser');
     const cel = page.frameLocator('#cel-kader');
+    await page.locator('#opening[data-weg="1"]').waitFor();
     await cel.locator('#tekst').fill('Mijn eerste gedeelde productidee');
     page.once('dialog', async d => { assert.match(d.message(), /Mijn eerste gedeelde productidee/); await d.dismiss(); });
+    await cel.locator('#deel button').hover();
     await cel.locator('#deel button').click();
     try { await cel.locator('#status').filter({ hasText: 'Niet gedeeld' }).waitFor({ timeout: 8000 }); } catch (e) { throw new Error(e.message + ' Status: ' + await cel.locator('#status').textContent() + ' Fouten: ' + JSON.stringify(fouten)); }
     assert.equal((await brug(bob, 'samen.lijst', {})).uit.bijdragen.length, 0);
     page.once('dialog', async d => { assert.match(d.message(), /private app/); await d.accept(); });
+    await cel.locator('#deel button').hover();
     await cel.locator('#deel button').click();
     await cel.locator('#status').filter({ hasText: 'Gedeeld na jouw bevestiging' }).waitFor();
     const b = (await brug(bob, 'samen.lijst', {})).uit.bijdragen[0]; assert.equal(b.tekst, 'Mijn eerste gedeelde productidee');
@@ -128,6 +131,8 @@ test('gedeelde appinhoud: weigeren → bevestigen → andere gebruiker → meldi
     await cel.locator('#tekst').fill('Mijn beeld blijft van mij'); await cel.locator('#deel button').click();
     await page.locator('dialog img').waitFor(); await page.getByRole('button', { name: 'Niet delen', exact: true }).click();
     assert.equal((await brug(bob, 'samen.lijst', {})).uit.bijdragen.length, 0);
+    // Verplaats de echte aanwijzer terug de cel in na het sluiten van de gastheerdialoog.
+    await cel.locator('#deel button').hover();
     await cel.locator('#deel button').click(); await page.getByRole('button', { name: 'Deze tekst en foto delen' }).click();
     await andereCel.locator('#bijdragen').filter({ hasText: 'Mijn beeld blijft van mij' }).waitFor();
     await andereCel.getByRole('button', { name: 'Foto bekijken: Mijn gekleurde beeld' }).click();

@@ -124,3 +124,59 @@ test('de echte meter telt de tas apart en ziet LibraryOS', () => {
   const viaTas = u.perRoute.filter(r => !r.boven.length && r.tas.length).length;
   assert.equal(u.gemeten.mutatiesAlleenViaTas, viaTas);
 });
+
+function poortWereld(route, koppeling) {
+  return graaf({ ...BRONNEN,
+    'server/opzet/dienstlezing.js': 'module.exports = () => {};',
+    'server/opzet/poorten.js': 'const dienst = ' + req('./dienstlezing') + '; module.exports = bronnen => Object.freeze({' +
+      "lid: Object.freeze({ boek: dienst(bronnen.boek, ['doe']), ander: dienst(bronnen.ander, ['lees']) }) });",
+    'server/opzet/start.js': koppeling || 'module.exports = kern => { Object.assign(kern, ' + req('./poorten') +
+      '({ boek: () => kern.boek, ander: () => kern.ander })); };',
+    'server/kern/boek.js': 'module.exports = ({ bewerkCollectie }) => ({ doe: () => bewerkCollectie("boek", s => s) });',
+    'server/kern/ander.js': 'const e = ' + req('server/kern/envelop.js') + '; module.exports = {};',
+    'server/routes/r.js': route,
+  }, { reg: [['boek', 'server/kern/boek.js'], ['ander', 'server/kern/ander.js']] });
+}
+
+test('een beperkte poort volgt alleen de gebruikte methode naar haar bedrade eigenaar', () => {
+  const { g, reg } = poortWereld('module.exports = kern => { kern.lid.boek.doe(); };');
+  const r = maakKerntas(g, reg).assenVia('server/routes/r.js', ASSEN);
+  assert.deepEqual(r.modules, ['server/kern/boek.js']);
+  assert.deepEqual(r.assen, ['atomair']);
+  const ander = poortWereld('module.exports = kern => { kern.lid.ander.lees(); };');
+  assert.deepEqual(maakKerntas(ander.g, ander.reg).assenVia('server/routes/r.js', ASSEN).assen, ['envelop']);
+});
+
+test('geneste destructuring behoudt de beperkte poortherkomst', () => {
+  for (const route of [
+    'module.exports = kern => { const { boek } = kern.lid; boek.doe(); };',
+    'module.exports = ({ lid }) => { const { doe } = lid.boek; doe(); };'
+  ]) {
+    const { g, reg } = poortWereld(route);
+    assert.deepEqual(maakKerntas(g, reg).assenVia('server/routes/r.js', ASSEN).assen, ['atomair']);
+  }
+});
+
+test('een poort erft niets door een ongebruikte dienst, onbekende methode, string of commentaar', () => {
+  for (const route of [
+    'module.exports = kern => { const lid = kern.lid; };',
+    'module.exports = kern => { kern.lid.boek.onbekend(); };',
+    'module.exports = kern => { const voorbeeld = "kern.lid.boek.doe()"; };',
+    'module.exports = kern => { /* kern.lid.boek.doe() */ };'
+  ]) {
+    const { g, reg } = poortWereld(route);
+    assert.deepEqual(maakKerntas(g, reg).assenVia('server/routes/r.js', ASSEN).assen, []);
+  }
+});
+
+test('een niet gekoppelde fabriek en een hergebruikte alias bewijzen geen poort', () => {
+  const nietGekoppeld = 'module.exports = kern => { const los = ' + req('./poorten') +
+    '({ boek: () => kern.boek, ander: () => kern.ander }); };';
+  for (const [route, koppeling] of [
+    ['module.exports = kern => { kern.lid.boek.doe(); };', nietGekoppeld],
+    ['module.exports = kern => { let boek = kern.lid.boek; boek = ietsAnders; boek.doe(); };']
+  ]) {
+    const { g, reg } = poortWereld(route, koppeling);
+    assert.deepEqual(maakKerntas(g, reg).assenVia('server/routes/r.js', ASSEN).assen, []);
+  }
+});

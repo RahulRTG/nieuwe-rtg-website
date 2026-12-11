@@ -82,7 +82,7 @@ const MECHANISMEN = [
     waarom: 'de enige plek waar een agent te horen krijgt of hij zelfstandig mag handelen' },
 
   { naam: 'fiscaal-mandaat',
-    bestanden: ['server/kern/fiscaal/gateway/mandaat.js'],
+    bestanden: ['server/kern/fiscaal/gateway/mandaat.js', 'server/kern/fiscaal/gateway/mandaat-geldigheid.js'],
     ingang: 'geldt',
     waarom: 'geldt() wordt VOOR de zending gesteld; hij is de beslissing waar de gateway op afgaat' },
 

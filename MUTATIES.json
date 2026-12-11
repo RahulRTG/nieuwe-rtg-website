@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T17:26:34.241Z",
-    "commit": "06822c7ad",
+    "op": "2026-12-11T18:43:00.334Z",
+    "commit": "f5417074e",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -2392,6 +2392,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 18,
       "scherp": "gezakt"
+    },
+    "beschikbaarheidsroutes.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/opzet/beschikbaarheidsroutes.js",
+      "operator": "route-doel-weg#0",
+      "gezakt": 3,
+      "geprobeerd": 2
     },
     "beslisgeheugen.test.js": {
       "soort": "server",

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-11T20:40:33.355Z",
-    "commit": "eca23d797",
+    "op": "2026-12-11T20:56:19.422Z",
+    "commit": "9b6eab5c1",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -11877,12 +11877,19 @@
       "posities": 1
     },
     "magnaat-controle.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/magnaat-controle.js",
-      "operator": "!==->===#0",
-      "gezakt": 8,
-      "geprobeerd": 4
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/magnaat-summary-mutant-evidence-v2/magnaat-controle.test.js.evidence.json",
+        "sha256": "bdda229906e2ce5442faed1bf48b850925255f83720b4008d67838ce9ec5b183",
+        "commit": "9b6eab5c151ae82e051ae7e4b83f147fcd4d9790",
+        "sourceSha256": "413c088a1cdf672b63e45ca45dc8b6cf120b258b4486c364e77ecae5162119ea",
+        "testSha256": "274ec1a0140df6431c0cea57c008d84c4f5a8c5ae91f3d22e376f3fd09e53b93"
+      }
     },
     "magnaat-economenlab.test.js": {
       "soort": "puur",

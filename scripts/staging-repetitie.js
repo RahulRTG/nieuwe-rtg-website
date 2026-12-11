@@ -160,6 +160,7 @@ function startOmgeving() {
     RTG_KLUIS_KEY_FILE: path.join(motor, 'secret.key'),
     RTG_KLUIS_DATA: path.join(motor, 'kluis.json')
   };
+  Object.assign(env, require('./lib/staging-motor').initialiseer(ROOT, motor));
   logStroom = fs.createWriteStream(RUWE_LOG, { flags: 'w', mode: 0o600 });
   proces = spawn(process.execPath, [path.join(ROOT, 'scripts', 'start-met-motor.js')], {
     cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe']

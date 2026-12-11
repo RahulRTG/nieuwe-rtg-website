@@ -19,9 +19,9 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5587 |
-| servermodules (`server/**/*.js`) | 4870 |
+| servermodules (`server/**/*.js`) | 4876 |
 | routebestanden (`server/routes/**`) | 685 |
-| kernmodules (`server/kern/**`) | 3041 |
+| kernmodules (`server/kern/**`) | 3044 |
 | schermen (`public/**/*.html`) | 328 |
 | gedeelde browsermodules (`public/shared/*.js`) | 476 |
 | toetsbestanden (`test/*.test.js`) | 2992 |
@@ -114,7 +114,7 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 260 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 258 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
@@ -144,13 +144,13 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1627 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 260 |
-| daarvan door precies één domein | 1367 |
+| kern-namen die routes aanraken | 1562 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 258 |
+| daarvan door precies één domein | 1304 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
-Dat derde getal is de opening: 84% van wat er in de gedeelde zak zit, wordt door
+Dat derde getal is de opening: 83% van wat er in de gedeelde zak zit, wordt door
 precies één domein gebruikt. Dat hoort geen gedeelde kern te zijn maar bezit van dat
 domein. Alle vijf getallen staan in `NORM.json` aan een ratel en mogen alleen zakken.
 

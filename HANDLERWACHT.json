@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-09T11:11:22.205Z",
-  "commit": "80488352e",
+  "op": "2026-12-11T10:43:55.627Z",
+  "commit": "ce6d8229c",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 7,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v26.14.0",
+  "node": "v26.15.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -291,8 +291,10 @@
     "server/db/tx/sqliteachter.js",
     "server/db/tx/topup.js",
     "server/db/tx/vegen.js",
+    "server/db/verzoekbron.js",
     "server/db/verzoekcommit.js",
     "server/db/verzoekcontext.js",
+    "server/db/verzoeklezingen.js",
     "server/db/verzoekspoor.js",
     "server/db/verzoekvak.js",
     "server/db/verzoekwikkel.js",
@@ -985,6 +987,8 @@
     "server/kern/commercie/bevoegdheid-grenzen.js",
     "server/kern/commercie/bevoegdheid.js",
     "server/kern/commercie/bewijstoken.js",
+    "server/kern/commercie/bewijstoken/gebruik.js",
+    "server/kern/commercie/bewijstoken/geheugen.js",
     "server/kern/commercie/bewijstoken/zegel.js",
     "server/kern/commercie/btw.js",
     "server/kern/commercie/bundelprijs.js",
@@ -1006,12 +1010,14 @@
     "server/kern/commercie/handhaving/tekst.js",
     "server/kern/commercie/lidpoort.js",
     "server/kern/commercie/organisatieabonnement.js",
+    "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsmelding.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/risicouitzondering.js",
     "server/kern/commercie/ronde.js",
     "server/kern/commercie/routepoort.js",
     "server/kern/commercie/schaduw.js",
+    "server/kern/commercie/schaduw/rijpheid.js",
     "server/kern/commercie/subsidie.js",
     "server/kern/commercie/tegenfeit.js",
     "server/kern/commercie/tegoed.js",
@@ -3993,6 +3999,7 @@
     "server/pg/sync.js",
     "server/pg/verzoekbijzonder.js",
     "server/pg/verzoekinlog.js",
+    "server/pg/verzoeklezingen.js",
     "server/pg/verzoekmerge.js",
     "server/pg/verzoekmeters.js",
     "server/pg/verzoekrtgai.js",
@@ -4934,6 +4941,7 @@
     "server/kern/commercie/contract",
     "server/kern/commercie/fee",
     "server/kern/commercie/handhaving",
+    "server/kern/commercie/schaduw",
     "server/kern/commercie/tegoed",
     "server/kern/commercie/voornemen",
     "server/kern/commercie/voorstel",
@@ -5392,6 +5400,9 @@
     },
     {
      "pad": "server/kern/commercie/handhaving"
+    },
+    {
+     "pad": "server/kern/commercie/schaduw"
     },
     {
      "pad": "server/kern/commercie/tegoed"
@@ -6614,7 +6625,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/contracten",
-   "bestand": "server/bedrijf/contract.js:122",
+   "bestand": "server/bedrijf/contract.js:124",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },

@@ -38,13 +38,13 @@ const GRENS = {
   roepenPerMinuut: 120
 };
 
-function maakBrug(kern) {
+function maakBrug(kern, { perVerzoek = false } = {}) {
   const { S, eigen, nu, boek, arena } = kern;
   const save = kern.save;
   /* De meter. Hij telt aanroepen en weigeringen per app per dag en weet met
      opzet NIET welk lid er aanroept -- deze functie geeft hem alleen de
      appsleutel en de foutcode mee (kern/appstore/meting.js). */
-  const meting = require('./meting').maakMeting({ S, save, nu });
+  const meting = require('./meting').maakMeting({ S, save, nu, perVerzoek });
   /* De weigering die uitlegt (./brugweigering.js). `uitleg` gaat mee zodat een
      versmalde machtiging de ECHTE reden kan noemen; deze module beslist daar
      niets mee -- wat er verleend is, staat in `verleend`. */

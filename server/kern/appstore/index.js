@@ -141,7 +141,7 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
      doen, en een halve App Store is erger dan geen. */
   return { appstore: motor,
     appstoreWinkel: winkel,
-    appstoreBrug: require('./brug').maakBrug(motor) };
+    appstoreBrug: require('./brug').maakBrug(motor, { perVerzoek: store === 'postgres' }) };
 }
 
 module.exports = { maakAppstore, BUDGET, INZENDINGEN_PER_UUR };

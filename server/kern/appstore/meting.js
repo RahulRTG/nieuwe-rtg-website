@@ -29,12 +29,17 @@
    de reden die in kern/appstore/brug.js al staat waarom de REM in het geheugen
    zit.
 
-   Daarom: optellen gebeurt altijd en meteen (dat is gratis -- het is een getal
+   In de lokale opslag gebeurt optellen altijd en meteen (het is een getal
    in db.data), maar WEGSCHRIJVEN hooguit eens per SCHRIJFRUST. Wat dat kost is
    uitgesproken en niet verstopt: bij een herstart gaan de tellingen van
    hooguit dertig seconden verloren. Voor een dagteller is dat ruis; voor een
    journaal zou het onaanvaardbaar zijn, en daarom staat het journaal ook ergens
    anders (kern/appstore/index.js, boek()).
+
+   PostgreSQL bevestigt daarentegen iedere mutatie binnen het HTTP-verzoek.
+   Ook een dagteller moet daarom save() aanmelden; de opslagpoort bundelt die
+   met de overige wijzigingen van dat verzoek. Een teller mag geen leesantwoord
+   laten mislukken doordat de bevestiging dertig seconden wordt uitgesteld.
    ========================================================================== */
 'use strict';
 
@@ -48,7 +53,7 @@ const { nu: klokNu, datum } = require('../../lib/klok');
 const DAGEN_MAX = 90;          // drie maanden terugkijken, daarna valt de oudste dag eraf
 const SCHRIJFRUST = 30000;     // hooguit eens per dertig seconden naar schijf
 
-function maakMeting({ S, save, nu }) {
+function maakMeting({ S, save, nu, perVerzoek = false }) {
   let laatsteSchrijf = 0;
 
   const dag = () => String(nu ? nu() : datum().toISOString()).slice(0, 10);
@@ -90,13 +95,13 @@ function maakMeting({ S, save, nu }) {
     }
     snoei(r);
     const n = klokNu();
-    if (n - laatsteSchrijf > SCHRIJFRUST) { laatsteSchrijf = n; try { save(); } catch (e) { console.warn('[appstore] de appmeting niet bewaard:', e && e.message); } }
+    if (perVerzoek || n - laatsteSchrijf > SCHRIJFRUST) { laatsteSchrijf = n; try { save(); } catch (e) { console.warn('[appstore] de appmeting niet bewaard:', e && e.message); } }
   }
 
   /* De cijfers van EEN app. `dagen` is een lijst van jong naar oud, zodat een
      scherm er niets aan hoeft te sorteren. */
   function cijfers(sleutel, hoeveelDagen) {
-    const r = pot()[String(sleutel || '')];
+    const r = S().meting?.[String(sleutel || '')];
     const n = Math.max(1, Math.min(DAGEN_MAX, Number(hoeveelDagen) || 30));
     if (!r) return { sleutel, dagen: [], totaal: { aanroepen: 0, weigeringen: 0, codes: {} }, let: LET };
     const dagen = Object.keys(r.dagen).sort().reverse().slice(0, n)

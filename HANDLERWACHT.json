@@ -1,15 +1,15 @@
 {
  "stempel": {
-  "op": "2026-12-12T11:24:32.020Z",
-  "commit": "8d945d4",
-  "boomVuil": true,
-  "boomAnders": 7,
+  "op": "2026-12-12T11:51:24.310Z",
+  "commit": "5551a7c6",
+  "boomVuil": false,
+  "boomAnders": 1,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.18.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
+   "boomVuil": false,
    "ongecommitteInvoer": [],
    "bestanden": [
     "scripts/handlerwacht.js",

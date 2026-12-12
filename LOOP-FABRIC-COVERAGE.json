@@ -5071,6 +5071,7 @@
       "server/accounts/achtergrond.js",
       "server/accounts/actietokens.js",
       "server/accounts/dossier.js",
+      "server/accounts/duurzaamheid.js",
       "server/accounts/herstel.js",
       "server/accounts/herstelkanalen.js",
       "server/accounts/index.js",

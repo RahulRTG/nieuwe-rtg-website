@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5635,
-    "mutationContracts": 5506,
+    "routes": 5640,
+    "mutationContracts": 5511,
     "screens": 328
   },
   "classifications": [
@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3232,
+    "kernelFiles": 3239,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 683
+        "files": 690
       },
       {
         "group": "aanmeldingen",
@@ -2327,6 +2327,7 @@
       "server/kern/reisaanbod.js",
       "server/kern/reisbieb/index.js",
       "server/kern/reisbureau-advies.js",
+      "server/kern/reisbureau-bedrijfsbeeld.js",
       "server/kern/reisbureau-besluit.js",
       "server/kern/reisbureau-betaaltoestemming.js",
       "server/kern/reisbureau-betaling.js",
@@ -2334,9 +2335,12 @@
       "server/kern/reisbureau-grenzen.js",
       "server/kern/reisbureau-inning.js",
       "server/kern/reisbureau-keten.js",
+      "server/kern/reisbureau-ketenafrekening.js",
       "server/kern/reisbureau-ketenbetaling.js",
+      "server/kern/reisbureau-ketenbronnen.js",
       "server/kern/reisbureau-ketencontract.js",
       "server/kern/reisbureau-ketenexport.js",
+      "server/kern/reisbureau-ketenleren.js",
       "server/kern/reisbureau-ketennazorg.js",
       "server/kern/reisbureau-ketenopslag.js",
       "server/kern/reisbureau-nazorg.js",
@@ -4975,6 +4979,7 @@
       "server/kern/payroll/journaal-betalen.js",
       "server/kern/payroll/run.js",
       "server/kern/pulse/vrij.js",
+      "server/kern/reisbureau-ketenleren.js",
       "server/kern/reisbureau-wijziging.js",
       "server/kern/retail/assortiment.js",
       "server/kern/rtfos/berichten.js",
@@ -5001,6 +5006,7 @@
       "server/lib/idemsleutels-carriere.js",
       "server/lib/idemsleutels-geld.js",
       "server/lib/idemsleutels-horecateruggave.js",
+      "server/lib/idemsleutels-reisketen.js",
       "server/lib/idemsleutels-werelden.js",
       "server/lib/logboekretentie.js",
       "server/lib/mutatiecontracten-appstore-lus.js",
@@ -5009,6 +5015,7 @@
       "server/lib/mutatiecontracten-geld-tegenboeking.js",
       "server/lib/mutatiecontracten-horeca-correctie.js",
       "server/lib/mutatiecontracten-library.js",
+      "server/lib/mutatiecontracten-reisketen.js",
       "server/lib/mutatiecontracten-reisnazorg.js",
       "server/lib/mutatiecontracten-teruggave.js",
       "server/middleware/foundation-veilige-uitgangen.js",
@@ -5036,6 +5043,7 @@
       "server/routes/livinglab/openbaar.js",
       "server/routes/member.js",
       "server/routes/member/prijsgarantie.js",
+      "server/routes/member/reisketen.js",
       "server/routes/member/tweefactor.js",
       "server/routes/pay-correctie.js",
       "server/routes/pay.js",
@@ -5314,12 +5322,14 @@
       "server/kern/platformregister/bediening.js",
       "server/kern/presentatie-beelden.js",
       "server/kern/registerblik/gereedschap.js",
+      "server/kern/reisbureau-bedrijfsbeeld.js",
       "server/kern/reisbureau-betaling.js",
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-inning.js",
       "server/kern/reisbureau-keten.js",
       "server/kern/reisbureau-ketenbetaling.js",
       "server/kern/reisbureau-ketenexport.js",
+      "server/kern/reisbureau-ketennazorg.js",
       "server/kern/reisbureau-ketenopslag.js",
       "server/kern/reisbureau-nazorg.js",
       "server/kern/reisbureau-prijsgrond.js",
@@ -16665,9 +16675,9 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1043,
-        "mutationRoutes": 1042,
-        "declaredMutationSemantics": 341,
+        "routeCount": 1045,
+        "mutationRoutes": 1044,
+        "declaredMutationSemantics": 343,
         "sourceFileCount": 209,
         "kernelDependencyCount": 180,
         "screenCount": 40,
@@ -17698,9 +17708,9 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 699,
-        "mutationRoutes": 679,
-        "declaredMutationSemantics": 410,
+        "routeCount": 701,
+        "mutationRoutes": 681,
+        "declaredMutationSemantics": 412,
         "sourceFileCount": 115,
         "kernelDependencyCount": 196,
         "screenCount": 21,
@@ -20871,9 +20881,9 @@
         "/api/reisbureau"
       ],
       "behaviourEvidence": {
-        "routeCount": 14,
-        "mutationRoutes": 14,
-        "declaredMutationSemantics": 12,
+        "routeCount": 15,
+        "mutationRoutes": 15,
+        "declaredMutationSemantics": 13,
         "sourceFileCount": 2,
         "kernelDependencyCount": 7,
         "screenCount": 3,

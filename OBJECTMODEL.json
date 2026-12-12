@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-12",
   "gemeten": {
-    "bestanden": 3371,
-    "vormen": 1691,
-    "velden": 2355,
+    "bestanden": 3378,
+    "vormen": 1689,
+    "velden": 2354,
     "modules": 992,
     "domeinen": 341,
     "envelopDrempel": 21,
     "envelop": 29,
     "veldenDomeineigen": 1633,
-    "veldenGedeeldVanafVier": 243,
+    "veldenGedeeldVanafVier": 242,
     "gelijkendeVormparen": 65
   },
   "envelop": [
@@ -82,18 +82,6 @@
       ]
     },
     {
-      "veld": "supplierCode",
-      "domeinen": 19,
-      "waar": [
-        "kern/arrivalpas",
-        "kern/autoverkoop",
-        "kern/beveiliging",
-        "kern/comm",
-        "kern/commercie",
-        "kern/ervaring"
-      ]
-    },
-    {
       "veld": "code",
       "domeinen": 19,
       "waar": [
@@ -127,6 +115,18 @@
         "kern/consent-lezers",
         "kern/factuurcorrectie-gronden",
         "kern/horeca"
+      ]
+    },
+    {
+      "veld": "supplierCode",
+      "domeinen": 17,
+      "waar": [
+        "kern/arrivalpas",
+        "kern/autoverkoop",
+        "kern/beveiliging",
+        "kern/comm",
+        "kern/commercie",
+        "kern/ervaring"
       ]
     },
     {
@@ -322,6 +322,18 @@
       ]
     },
     {
+      "veld": "rol",
+      "domeinen": 13,
+      "waar": [
+        "kern/concern",
+        "kern/leerhuis",
+        "kern/livinglab",
+        "kern/magnaat-leven",
+        "kern/magnaatwereld",
+        "kern/onderneming"
+      ]
+    },
+    {
       "veld": "besluit",
       "domeinen": 12,
       "waar": [
@@ -451,18 +463,6 @@
         "kern/geldgraaf",
         "kern/leerhuis",
         "kern/levenslijn"
-      ]
-    },
-    {
-      "veld": "rol",
-      "domeinen": 12,
-      "waar": [
-        "kern/concern",
-        "kern/leerhuis",
-        "kern/livinglab",
-        "kern/magnaat-leven",
-        "kern/magnaatwereld",
-        "kern/onderneming"
       ]
     },
     {

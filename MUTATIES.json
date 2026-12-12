@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T03:35:04.015Z",
-    "commit": "3b3aea28a",
+    "op": "2026-12-12T04:24:42.676Z",
+    "commit": "9a7929ba2",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 39,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -17366,6 +17366,14 @@
         "testSha256": "5d14b941c4ee9d429f9e9da6a2d1880c33b7ee2f30ddfee1687365572117e1cf"
       }
     },
+    "reisbureau-briefing.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/reisbureau-briefing.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "reisbureau-ds.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -17421,6 +17429,14 @@
       "gezakt": 26,
       "geprobeerd": 1
     },
+    "reisbureau-ketenbronnen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/reisbureau-ketenbronnen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
     "reisbureau-ketenexport-routes.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -17436,6 +17452,14 @@
       "gezakt": 6,
       "geprobeerd": 2
     },
+    "reisbureau-ketenscenario.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/reisbureau-ketenscenario.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "reisbureau-legacy-isolatie.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -17450,6 +17474,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 8,
       "scherp": "gezakt"
+    },
+    "reisbureau-programma.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "reisbureau-programma.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/reisbureau-programma.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "reisbureau-tenantuitgang.test.js": {
       "soort": "puur",

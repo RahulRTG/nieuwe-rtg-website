@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-12",
-  "commit": "897219879",
-  "seconden": 5.6,
+  "commit": "39f30c53c",
+  "seconden": 5,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -724,9 +724,17 @@
     "public/apps/reisbureau-experience.js",
     "public/apps/reisbureau-keten.js",
     "public/apps/reisbureau-voorzijde.js",
+    "public/apps/reisketen-afrekening.js",
+    "public/apps/reisketen-bedrijfsbeeld.js",
+    "public/apps/reisketen-briefing.js",
+    "public/apps/reisketen-bronkeuze.js",
+    "public/apps/reisketen-feedback.js",
     "public/apps/reisketen-leverancier.js",
     "public/apps/reisketen-nazorg.js",
     "public/apps/reisketen-offerte.js",
+    "public/apps/reisketen-programma.js",
+    "public/apps/reisketen-programmabeeld.js",
+    "public/apps/reisketen-scenario.js",
     "public/apps/reisketen-werktafel.js",
     "public/apps/reisprogramma-editor.js",
     "public/apps/reisprogramma-velden.js",
@@ -4174,25 +4182,32 @@
     "server/kern/reisbieb/gidsen/oceanie.js",
     "server/kern/reisbieb/index.js",
     "server/kern/reisbureau-advies.js",
+    "server/kern/reisbureau-bedrijfsbeeld.js",
     "server/kern/reisbureau-besluit.js",
     "server/kern/reisbureau-betaaltoestemming.js",
     "server/kern/reisbureau-betaling.js",
     "server/kern/reisbureau-betalingsrijen.js",
+    "server/kern/reisbureau-briefing.js",
     "server/kern/reisbureau-context.js",
     "server/kern/reisbureau-geldrijen.js",
     "server/kern/reisbureau-grenzen.js",
     "server/kern/reisbureau-inning.js",
     "server/kern/reisbureau-keten.js",
+    "server/kern/reisbureau-ketenafrekening.js",
     "server/kern/reisbureau-ketenbetaling.js",
+    "server/kern/reisbureau-ketenbronnen.js",
     "server/kern/reisbureau-ketencontract.js",
     "server/kern/reisbureau-ketenexport.js",
+    "server/kern/reisbureau-ketenleren.js",
     "server/kern/reisbureau-ketennazorg.js",
     "server/kern/reisbureau-ketenopslag.js",
+    "server/kern/reisbureau-ketenscenario.js",
     "server/kern/reisbureau-nazorg.js",
     "server/kern/reisbureau-nazorgbeeld.js",
     "server/kern/reisbureau-nazorgtransactie.js",
     "server/kern/reisbureau-opslag.js",
     "server/kern/reisbureau-prijsgrond.js",
+    "server/kern/reisbureau-programma.js",
     "server/kern/reisbureau-samenstelling.js",
     "server/kern/reisbureau-terugboeking.js",
     "server/kern/reisbureau-teruggave.js",
@@ -8210,18 +8225,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 6593,
-  "gelezen": 6252,
+  "bestandenGezien": 6608,
+  "gelezen": 6267,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 29991,
-  "bestandenMetUitvoer": 5208,
-  "uitvoerMetNamen": 2328,
+  "symbolen": 30057,
+  "bestandenMetUitvoer": 5215,
+  "uitvoerMetNamen": 2331,
   "uitvoerOnvolledig": 12,
-  "uitvoerZonderNamen": 2868,
-  "zonderUitvoer": 1044,
-  "requireKanten": 9151
+  "uitvoerZonderNamen": 2872,
+  "zonderUitvoer": 1052,
+  "requireKanten": 9169
  },
  "nietGelezen": [
   {
@@ -20206,6 +20221,7 @@
     "server/kern/pay/verzoeken.js",
     "server/kern/pay/vrijgavepoort.js",
     "server/kern/reisbureau-betaling.js",
+    "server/kern/reisbureau-ketenafrekening.js",
     "server/kern/reisbureau-ketenbetaling.js",
     "server/kern/synergie.js",
     "server/kern/vonk/payment.js",
@@ -138768,6 +138784,26 @@
    ]
   },
   {
+   "bestand": "server/kern/reisbureau-bedrijfsbeeld.js",
+   "symbolen": [
+    {
+     "naam": "voeg",
+     "soort": "pijl",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/reisbureau-keten.js"
+   ]
+  },
+  {
    "bestand": "server/kern/reisbureau-besluit.js",
    "symbolen": [
     {
@@ -138938,6 +138974,58 @@
    ]
   },
   {
+   "bestand": "server/kern/reisbureau-briefing.js",
+   "symbolen": [
+    {
+     "naam": "geheel",
+     "soort": "pijl",
+     "lijn": 9,
+     "geexporteerd": false
+    },
+    {
+     "naam": "keuzes",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": false
+    },
+    {
+     "naam": "controle",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": true
+    },
+    {
+     "naam": "beeld",
+     "soort": "functie",
+     "lijn": 23,
+     "geexporteerd": true
+    },
+    {
+     "naam": "vergelijk",
+     "soort": "functie",
+     "lijn": 29,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "beeld",
+     "controle",
+     "vergelijk"
+    ]
+   },
+   "requires": [
+    "server/lib/zegel.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/reisbureau-keten.js",
+    "server/kern/reisbureau-ketencontract.js",
+    "server/kern/reisbureau-ketenexport.js"
+   ]
+  },
+  {
    "bestand": "server/kern/reisbureau-context.js",
    "symbolen": [
     {
@@ -139062,49 +139150,49 @@
     {
      "naam": "lidMag",
      "soort": "pijl",
-     "lijn": 10,
+     "lijn": 13,
      "geexporteerd": false
     },
     {
      "naam": "aanbiederMag",
      "soort": "pijl",
-     "lijn": 11,
+     "lijn": 14,
      "geexporteerd": false
     },
     {
      "naam": "opdrachtenbeeld",
      "soort": "functie",
-     "lijn": 12,
+     "lijn": 15,
      "geexporteerd": false
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 20,
+     "lijn": 25,
      "geexporteerd": false
     },
     {
      "naam": "biedAan",
      "soort": "functie",
-     "lijn": 43,
+     "lijn": 50,
      "geexporteerd": false
     },
     {
      "naam": "bevestigAkkoord",
      "soort": "functie",
-     "lijn": 55,
+     "lijn": 64,
      "geexporteerd": false
     },
     {
      "naam": "verwerkOpdracht",
      "soort": "functie",
-     "lijn": 78,
+     "lijn": 91,
      "geexporteerd": false
     },
     {
      "naam": "rondReisketenAf",
      "soort": "functie",
-     "lijn": 103,
+     "lijn": 116,
      "geexporteerd": false
     }
    ],
@@ -139115,8 +139203,13 @@
     ]
    },
    "requires": [
+    "server/kern/reisbureau-bedrijfsbeeld.js",
+    "server/kern/reisbureau-briefing.js",
+    "server/kern/reisbureau-ketenafrekening.js",
     "server/kern/reisbureau-ketenbetaling.js",
+    "server/kern/reisbureau-ketenbronnen.js",
     "server/kern/reisbureau-ketencontract.js",
+    "server/kern/reisbureau-ketenleren.js",
     "server/kern/reisbureau-ketennazorg.js",
     "server/kern/reisbureau-ketenopslag.js",
     "server/lib/klok.js"
@@ -139126,6 +139219,47 @@
    ],
    "gebruiktDoor": [
     "server/opzet/kernlaag2-reisbureau.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/reisbureau-ketenafrekening.js",
+   "symbolen": [
+    {
+     "naam": "uitkomst",
+     "soort": "pijl",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "inning",
+     "soort": "functie",
+     "lijn": 8,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "snapshot",
+     "soort": "functie",
+     "lijn": 34,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lees",
+     "soort": "functie",
+     "lijn": 43,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/db/economische-identiteit.js",
+    "server/kern/reisbureau-ketencontract.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/reisbureau-keten.js"
    ]
   },
   {
@@ -139146,7 +139280,7 @@
     {
      "naam": "betaal",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 31,
      "geexporteerd": "onbekend"
     }
    ],
@@ -139165,48 +139299,82 @@
    ]
   },
   {
+   "bestand": "server/kern/reisbureau-ketenbronnen.js",
+   "symbolen": [
+    {
+     "naam": "lees",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "selecteer",
+     "soort": "functie",
+     "lijn": 32,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "controle",
+     "soort": "functie",
+     "lijn": 41,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/reisbureau-ketencontract.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/reisbureau-keten.js"
+   ]
+  },
+  {
    "bestand": "server/kern/reisbureau-ketencontract.js",
    "symbolen": [
     {
      "naam": "fout",
      "soort": "pijl",
-     "lijn": 7,
+     "lijn": 10,
      "geexporteerd": true
     },
     {
      "naam": "tekst",
      "soort": "pijl",
-     "lijn": 8,
+     "lijn": 11,
      "geexporteerd": true
     },
     {
      "naam": "kopie",
      "soort": "pijl",
-     "lijn": 10,
+     "lijn": 13,
      "geexporteerd": true
     },
     {
      "naam": "geldigeOfferte",
      "soort": "pijl",
-     "lijn": 14,
+     "lijn": 17,
      "geexporteerd": true
     },
     {
      "naam": "maakKetenofferte",
      "soort": "functie",
-     "lijn": 16,
+     "lijn": 19,
      "geexporteerd": false
     },
     {
      "naam": "lidbeeld",
      "soort": "functie",
-     "lijn": 59,
+     "lijn": 70,
      "geexporteerd": true
     },
     {
      "naam": "verkoperbeeld",
      "soort": "functie",
-     "lijn": 81,
+     "lijn": 96,
      "geexporteerd": true
     }
    ],
@@ -139225,12 +139393,18 @@
     ]
    },
    "requires": [
+    "server/kern/reisbureau-briefing.js",
+    "server/kern/reisbureau-ketenscenario.js",
+    "server/kern/reisbureau-programma.js",
     "server/lib/zegel.js"
    ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/reisbureau-keten.js",
+    "server/kern/reisbureau-ketenafrekening.js",
     "server/kern/reisbureau-ketenbetaling.js",
+    "server/kern/reisbureau-ketenbronnen.js",
+    "server/kern/reisbureau-ketenleren.js",
     "server/kern/reisbureau-ketennazorg.js",
     "server/kern/reisbureau-ketenopslag.js"
    ]
@@ -139275,39 +139449,51 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "productbron",
+     "naam": "moment",
      "soort": "pijl",
      "lijn": 18,
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "programma",
+     "soort": "pijl",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "productbron",
+     "soort": "pijl",
+     "lijn": 22,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "levering",
      "soort": "pijl",
-     "lijn": 25,
+     "lijn": 29,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "offerte",
      "soort": "pijl",
-     "lijn": 31,
+     "lijn": 37,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nazorg",
      "soort": "pijl",
-     "lijn": 39,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "exporteer",
      "soort": "functie",
-     "lijn": 55,
+     "lijn": 69,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eigen",
      "soort": "pijl",
-     "lijn": 64,
+     "lijn": 78,
      "geexporteerd": "onbekend"
     }
    ],
@@ -139316,6 +139502,8 @@
     "namen": null
    },
    "requires": [
+    "server/kern/reisbureau-briefing.js",
+    "server/kern/reisbureau-ketenscenario.js",
     "server/lib/klok.js"
    ],
    "extern": [],
@@ -139324,18 +139512,12 @@
    ]
   },
   {
-   "bestand": "server/kern/reisbureau-ketennazorg.js",
+   "bestand": "server/kern/reisbureau-ketenleren.js",
    "symbolen": [
     {
-     "naam": "vraag",
+     "naam": "controleHerkomst",
      "soort": "functie",
-     "lijn": 8,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "antwoord",
-     "soort": "functie",
-     "lijn": 29,
+     "lijn": 6,
      "geexporteerd": "onbekend"
     }
    ],
@@ -139344,7 +139526,37 @@
     "namen": null
    },
    "requires": [
-    "server/kern/reisbureau-ketencontract.js"
+    "server/kern/reisbureau-ketencontract.js",
+    "server/kern/reisbureau-programma.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/reisbureau-keten.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/reisbureau-ketennazorg.js",
+   "symbolen": [
+    {
+     "naam": "vraag",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "antwoord",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/reisbureau-ketencontract.js",
+    "server/kern/reisbureau-ketenscenario.js"
    ],
    "extern": [
     "node:crypto"
@@ -139391,6 +139603,52 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/reisbureau-keten.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/reisbureau-ketenscenario.js",
+   "symbolen": [
+    {
+     "naam": "centen",
+     "soort": "pijl",
+     "lijn": 5,
+     "geexporteerd": false
+    },
+    {
+     "naam": "controle",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": true
+    },
+    {
+     "naam": "publiek",
+     "soort": "functie",
+     "lijn": 27,
+     "geexporteerd": true
+    },
+    {
+     "naam": "verkoper",
+     "soort": "functie",
+     "lijn": 33,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "controle",
+     "publiek",
+     "verkoper"
+    ]
+   },
+   "requires": [
+    "server/lib/zegel.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/reisbureau-ketencontract.js",
+    "server/kern/reisbureau-ketenexport.js",
+    "server/kern/reisbureau-ketennazorg.js"
    ]
   },
   {
@@ -139591,6 +139849,81 @@
     "server/kern/reisbureau-thuis.js",
     "server/kern/reisbureau-wijziging.js",
     "server/kern/reisbureau.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/reisbureau-programma.js",
+   "symbolen": [
+    {
+     "naam": "integer",
+     "soort": "pijl",
+     "lijn": 6,
+     "geexporteerd": false
+    },
+    {
+     "naam": "tekst",
+     "soort": "pijl",
+     "lijn": 7,
+     "geexporteerd": false
+    },
+    {
+     "naam": "controle",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": true
+    },
+    {
+     "naam": "start",
+     "soort": "pijl",
+     "lijn": 26,
+     "geexporteerd": false
+    },
+    {
+     "naam": "publiek",
+     "soort": "functie",
+     "lijn": 38,
+     "geexporteerd": true
+    },
+    {
+     "naam": "economie",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": true
+    },
+    {
+     "naam": "arbeid",
+     "soort": "pijl",
+     "lijn": 42,
+     "geexporteerd": false
+    },
+    {
+     "naam": "evaluatie",
+     "soort": "functie",
+     "lijn": 49,
+     "geexporteerd": true
+    },
+    {
+     "naam": "hergebruik",
+     "soort": "functie",
+     "lijn": 56,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "controle",
+     "economie",
+     "evaluatie",
+     "hergebruik",
+     "publiek"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/reisbureau-ketencontract.js",
+    "server/kern/reisbureau-ketenleren.js"
    ]
   },
   {
@@ -189895,7 +190228,7 @@
     {
      "naam": "isReisketenPad",
      "soort": "pijl",
-     "lijn": 25,
+     "lijn": 30,
      "geexporteerd": true
     }
    ],
@@ -193798,6 +194131,12 @@
      "soort": "pijl",
      "lijn": 13,
      "geexporteerd": false
+    },
+    {
+     "naam": "evaluatie",
+     "soort": "pijl",
+     "lijn": 15,
+     "geexporteerd": false
     }
    ],
    "uitvoer": {
@@ -196089,7 +196428,9 @@
     "path"
    ],
    "gebruiktDoor": [
+    "server/kern/reisbureau-briefing.js",
     "server/kern/reisbureau-ketencontract.js",
+    "server/kern/reisbureau-ketenscenario.js",
     "server/kern/zaakcommand/signalen.js",
     "server/opzet/zegelroutes.js"
    ]
@@ -265165,31 +265506,31 @@
     {
      "naam": "veld",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 35,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "slot",
      "soort": "functie",
-     "lijn": 39,
+     "lijn": 40,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laden",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 45,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "verstuur",
      "soort": "functie",
-     "lijn": 59,
+     "lijn": 60,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 76,
+     "lijn": 77,
      "geexporteerd": "onbekend"
     }
    ],
@@ -265271,6 +265612,165 @@
      "naam": "rij",
      "soort": "pijl",
      "lijn": 92,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/reisketen-afrekening.js",
+   "symbolen": [
+    {
+     "naam": "node",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geld",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/reisketen-bedrijfsbeeld.js",
+   "symbolen": [
+    {
+     "naam": "n",
+     "soort": "functie",
+     "lijn": 4,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geld",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/reisketen-briefing.js",
+   "symbolen": [
+    {
+     "naam": "n",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geld",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "formulier",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "veld",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "keuzes",
+     "soort": "functie",
+     "lijn": 21,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/reisketen-bronkeuze.js",
+   "symbolen": [
+    {
+     "naam": "node",
+     "soort": "functie",
+     "lijn": 4,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "maak",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "filter",
+     "soort": "functie",
+     "lijn": 20,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "toon",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/reisketen-feedback.js",
+   "symbolen": [
+    {
+     "naam": "node",
+     "soort": "functie",
+     "lijn": 4,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "keuze",
+     "soort": "functie",
+     "lijn": 12,
      "geexporteerd": "onbekend"
     }
    ],
@@ -265387,31 +265887,160 @@
     {
      "naam": "regel",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 35,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "v",
      "soort": "functie",
-     "lijn": 61,
+     "lijn": 65,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "waarde",
      "soort": "functie",
-     "lijn": 66,
+     "lijn": 71,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "ontvangen",
      "soort": "functie",
-     "lijn": 82,
+     "lijn": 88,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gelijk",
      "soort": "functie",
-     "lijn": 86,
+     "lijn": 92,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/reisketen-programma.js",
+   "symbolen": [
+    {
+     "naam": "node",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "veld",
+     "soort": "functie",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "soort",
+     "soort": "functie",
+     "lijn": 21,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "maak",
+     "soort": "functie",
+     "lijn": 22,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "reken",
+     "soort": "functie",
+     "lijn": 35,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "toon",
+     "soort": "functie",
+     "lijn": 68,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "regel",
+     "soort": "functie",
+     "lijn": 79,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lees",
+     "soort": "functie",
+     "lijn": 88,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "v",
+     "soort": "functie",
+     "lijn": 92,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "normaliseer",
+     "soort": "functie",
+     "lijn": 98,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/reisketen-programmabeeld.js",
+   "symbolen": [
+    {
+     "naam": "node",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/reisketen-scenario.js",
+   "symbolen": [
+    {
+     "naam": "node",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geld",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "formulier",
+     "soort": "functie",
+     "lijn": 7,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "veld",
+     "soort": "functie",
+     "lijn": 15,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "toon",
+     "soort": "functie",
+     "lijn": 29,
      "geexporteerd": "onbekend"
     }
    ],
@@ -265444,43 +266073,43 @@
     {
      "naam": "actueel",
      "soort": "functie",
-     "lijn": 18,
+     "lijn": 19,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "onthoud",
      "soort": "functie",
-     "lijn": 21,
+     "lijn": 22,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "slot",
      "soort": "functie",
-     "lijn": 26,
+     "lijn": 27,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "wis",
      "soort": "functie",
-     "lijn": 32,
+     "lijn": 33,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laden",
      "soort": "functie",
-     "lijn": 57,
+     "lijn": 58,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "opslaan",
      "soort": "functie",
-     "lijn": 83,
+     "lijn": 88,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teken",
      "soort": "functie",
-     "lijn": 101,
+     "lijn": 106,
      "geexporteerd": "onbekend"
     }
    ],

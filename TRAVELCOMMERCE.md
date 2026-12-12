@@ -134,7 +134,7 @@ scherm van iemands schoonmoeder.
 
 ## 4. Vier namen die al bezet zijn
 
-`SEMANTIEK.json` telt <!--getal:semantiek.namen-->137<!--/getal--> namen in meer
+`SEMANTIEK.json` telt <!--getal:semantiek.namen-->138<!--/getal--> namen in meer
 dan één domein, waarvan er <!--getal:semantiek.betekenissen-->119<!--/getal-->
 meer dan één betekenis dragen. Deze vier raakt deze laag rechtstreeks:
 

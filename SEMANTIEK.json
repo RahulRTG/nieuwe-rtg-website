@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1253,
+  "catalogi": 1256,
   "verschillendeNamen": 757,
-  "namenInMeerDomeinen": 137,
+  "namenInMeerDomeinen": 138,
   "woordenMetMeerBetekenissen": 119,
-  "betekenissenTotaal": 447,
+  "betekenissenTotaal": 449,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
-  "dubbelingen": 34,
+  "dubbelingen": 35,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -64,7 +64,7 @@
     },
     {
       "naam": "ROLLEN",
-      "betekenissenVanDitWoord": 10,
+      "betekenissenVanDitWoord": 11,
       "waar": [
         "server/bedrijf/rollen-register.js",
         "server/kern/rtfos/basis.js",
@@ -527,6 +527,20 @@
         "nooit",
         "gevraagd",
         "altijd"
+      ]
+    },
+    {
+      "naam": "TEMPO",
+      "betekenissenVanDitWoord": 1,
+      "waar": [
+        "server/kern/magnaat-leven/regels.js",
+        "server/kern/reisbureau-briefing.js"
+      ],
+      "leden": 3,
+      "voorbeeld": [
+        "rustig",
+        "vlot",
+        "proef"
       ]
     },
     {
@@ -2008,8 +2022,8 @@
     },
     {
       "naam": "ROLLEN",
-      "domeinen": 12,
-      "betekenissen": 10,
+      "domeinen": 13,
+      "betekenissen": 11,
       "hoogsteOverlap": 0.19,
       "soort": "gemengd",
       "waar": [
@@ -2121,6 +2135,18 @@
             "cellier",
             "table",
             "maison"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/reisbureau-briefing.js"
+          ],
+          "leden": 11,
+          "voorbeeld": [
+            "hotel",
+            "appartement",
+            "dmc",
+            "concierge"
           ]
         },
         {
@@ -3803,5 +3829,5 @@
       ]
     }
   ],
-  "bestanden": 5114
+  "bestanden": 5121
 }

@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-12T03:31:06.052Z",
-  "commit": "897219879",
+  "op": "2026-12-12T04:21:37.470Z",
+  "commit": "39f30c53c",
   "boomVuil": false,
-  "boomAnders": 11,
+  "boomAnders": 14,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.0",
   "invoer": {
@@ -2727,25 +2727,32 @@
     "server/kern/reisbieb/gidsen/oceanie.js",
     "server/kern/reisbieb/index.js",
     "server/kern/reisbureau-advies.js",
+    "server/kern/reisbureau-bedrijfsbeeld.js",
     "server/kern/reisbureau-besluit.js",
     "server/kern/reisbureau-betaaltoestemming.js",
     "server/kern/reisbureau-betaling.js",
     "server/kern/reisbureau-betalingsrijen.js",
+    "server/kern/reisbureau-briefing.js",
     "server/kern/reisbureau-context.js",
     "server/kern/reisbureau-geldrijen.js",
     "server/kern/reisbureau-grenzen.js",
     "server/kern/reisbureau-inning.js",
     "server/kern/reisbureau-keten.js",
+    "server/kern/reisbureau-ketenafrekening.js",
     "server/kern/reisbureau-ketenbetaling.js",
+    "server/kern/reisbureau-ketenbronnen.js",
     "server/kern/reisbureau-ketencontract.js",
     "server/kern/reisbureau-ketenexport.js",
+    "server/kern/reisbureau-ketenleren.js",
     "server/kern/reisbureau-ketennazorg.js",
     "server/kern/reisbureau-ketenopslag.js",
+    "server/kern/reisbureau-ketenscenario.js",
     "server/kern/reisbureau-nazorg.js",
     "server/kern/reisbureau-nazorgbeeld.js",
     "server/kern/reisbureau-nazorgtransactie.js",
     "server/kern/reisbureau-opslag.js",
     "server/kern/reisbureau-prijsgrond.js",
+    "server/kern/reisbureau-programma.js",
     "server/kern/reisbureau-samenstelling.js",
     "server/kern/reisbureau-terugboeking.js",
     "server/kern/reisbureau-teruggave.js",
@@ -6482,18 +6489,18 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5506,
-  "geclassificeerd": 5506,
+  "totaal": 5511,
+  "geclassificeerd": 5511,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3163,
-   "NOT_APPLICABLE": 1335,
-   "PROTECTED": 768,
+   "NOT_APPLICABLE": 1337,
+   "PROTECTED": 771,
    "INTENTIONALLY_NON_IDEMPOTENT": 240
   },
-  "vastgesteldDoorMens": 2395,
+  "vastgesteldDoorMens": 2400,
   "afgeleidDoorScript": 3111,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4588,
+   "AUTHENTICATED": 4593,
    "PUBLIC": 85,
    "OBJECT_SCOPED": 792,
    "(niet af te leiden -- vraagt een verklaring)": 25,
@@ -6504,7 +6511,7 @@
    "kale ronde: beschermd": 138,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 4881,
-   "niet gemeten": 359
+   "niet gemeten": 364
   },
   "voorstellen": {},
   "metingVan": "2026-09-29T18:39:11.935Z"
@@ -6925,6 +6932,12 @@
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
+   "route": "POST /api/office/reisbureau/keten/afrekening",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
    "route": "POST /api/office/reisbureau/keten/afronden",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
@@ -6938,6 +6951,12 @@
   },
   {
    "route": "POST /api/office/reisbureau/keten/offerte",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/office/reisbureau/keten/programma/evaluatie",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -7171,6 +7190,12 @@
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
+   "route": "POST /api/reisbureau/keten/programma/feedback",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
    "route": "POST /api/reisbureau/thuis",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
@@ -7291,6 +7316,12 @@
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
+   "route": "POST /api/supplier/reisbureau/keten/afrekening",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
    "route": "POST /api/supplier/reisbureau/keten/afronden",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
@@ -7304,6 +7335,12 @@
   },
   {
    "route": "POST /api/supplier/reisbureau/keten/offerte",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/reisbureau/keten/programma/evaluatie",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -79172,6 +79209,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "reisketen.kantoor.afrekening",
+   "route": "POST /api/office/reisbureau/keten/afrekening",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "reisketen.kantoor.afronden",
    "route": "POST /api/office/reisbureau/keten/afronden",
    "semantiek": {
@@ -79216,6 +79274,27 @@
   {
    "mutatieId": "reisketen.kantoor.offerte",
    "route": "POST /api/office/reisbureau/keten/offerte",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "reisketen.kantoor.programma.evaluatie",
+   "route": "POST /api/office/reisbureau/keten/programma/evaluatie",
    "semantiek": {
     "klasse": "idempotent"
    },
@@ -94375,6 +94454,27 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "reisketen.programma.feedback",
+   "route": "POST /api/reisbureau/keten/programma/feedback",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "ja",
     "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "auth"
@@ -134528,6 +134628,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "reisketen.partner.afrekening",
+   "route": "POST /api/supplier/reisbureau/keten/afrekening",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "reisketen.partner.afronden",
    "route": "POST /api/supplier/reisbureau/keten/afronden",
    "semantiek": {
@@ -134572,6 +134693,27 @@
   {
    "mutatieId": "reisketen.partner.offerte",
    "route": "POST /api/supplier/reisbureau/keten/offerte",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "reisketen.partner.programma.evaluatie",
+   "route": "POST /api/supplier/reisbureau/keten/programma/evaluatie",
    "semantiek": {
     "klasse": "idempotent"
    },

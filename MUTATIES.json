@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T12:56:20.535Z",
-    "commit": "cdefef3e",
+    "op": "2026-12-12T13:01:37.120Z",
+    "commit": "bdf7c038",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 17,
     "instrument": "scripts/mutatie.js",
     "node": "v24.18.0"
   },
@@ -1944,11 +1944,11 @@
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs/bank-entiteit-afstemming.test.js.evidence.json",
-        "sha256": "5fe67a8e4bf95c22866afe7b3303d8b6c2a690d8715eaf5cb2b0e86e1bd27d87",
-        "commit": "cdefef3ec815066227fb5d37b22621ba8573b12c",
-        "sourceSha256": "d44c62e171b8d6aa0ff3bd3a68d9d9dad89e67cd6fceeeed7082173369cab2f4",
-        "testSha256": "6596e330a7669bffd0e620392a17e8eb2b3e06b3a670cd19c5bf84cdfd789088"
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs-eind/bank-entiteit-afstemming.test.js.evidence.json",
+        "sha256": "2448479e821c2e50ac3b764bea7938f7037f095076b580b303061326986c027e",
+        "commit": "bdf7c038f911711d2193adf5e2cba81cc18d285e",
+        "sourceSha256": "c5737f7f34048de331830ffea1236c46c03b32891591ead1fbff838517129e56",
+        "testSha256": "4eb9d3317e60fbe61689d5fd9bd1667ad26aaa51c453efa1d17c32ceb810be05"
       }
     },
     "bank-lezen.test.js": {
@@ -6553,9 +6553,9 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs/facturatie-opslagvorm.test.js.evidence.json",
-        "sha256": "9519edaf3a8d592c95bb26246efc5656b4600832b074034ac8efd543ebf8dca8",
-        "commit": "cdefef3ec815066227fb5d37b22621ba8573b12c",
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs-eind/facturatie-opslagvorm.test.js.evidence.json",
+        "sha256": "fb04c2fedd368b23dd025ac790ea7f349ff03b778733e18a5e3e2c386c20b7d7",
+        "commit": "bdf7c038f911711d2193adf5e2cba81cc18d285e",
         "sourceSha256": "ed24d539239734755e474af41b400c83bf415be528ed695aa5c45fe01c6ac0e8",
         "testSha256": "deb0dde632e7cc966117e17e3039dec85db04c6fb2d43741325903fbc50c86eb"
       }
@@ -14569,10 +14569,10 @@
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs/ondernemen-bank-http.test.js.evidence.json",
-        "sha256": "9fb98403566766faf8a4d289b857b7f6de4715acb49cf8afc366da15eceb9a24",
-        "commit": "cdefef3ec815066227fb5d37b22621ba8573b12c",
-        "sourceSha256": "d44c62e171b8d6aa0ff3bd3a68d9d9dad89e67cd6fceeeed7082173369cab2f4",
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs-eind/ondernemen-bank-http.test.js.evidence.json",
+        "sha256": "8bc5b8968150edee4db12fb703dbbb8c2e4c703b8d5c4916a212c01708101a42",
+        "commit": "bdf7c038f911711d2193adf5e2cba81cc18d285e",
+        "sourceSha256": "c5737f7f34048de331830ffea1236c46c03b32891591ead1fbff838517129e56",
         "testSha256": "36373fa7ee70a50a7d38f7b4439c0d3c65e2204f16d732e9b58bf67c4d0f1568"
       }
     },
@@ -14614,10 +14614,10 @@
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs/ondernemen-financien.e2e.js.evidence.json",
-        "sha256": "b189f1bab9b3cd4fb40ee2538aaaa521549bdd8f5d1efa76165771da0734c50d",
-        "commit": "cdefef3ec815066227fb5d37b22621ba8573b12c",
-        "sourceSha256": "d44c62e171b8d6aa0ff3bd3a68d9d9dad89e67cd6fceeeed7082173369cab2f4",
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs-eind/ondernemen-financien.e2e.js.evidence.json",
+        "sha256": "1d95fc24bada73509e6faff7e819c7daae9a75a5fd1229ea7a04b2741fd2b1dc",
+        "commit": "bdf7c038f911711d2193adf5e2cba81cc18d285e",
+        "sourceSha256": "c5737f7f34048de331830ffea1236c46c03b32891591ead1fbff838517129e56",
         "testSha256": "1853ec3d1578d07cb78ed259dcc7b28fd6dcd8f868a288743f2be2002428c10e"
       }
     },

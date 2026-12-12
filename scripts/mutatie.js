@@ -2202,10 +2202,7 @@ function laadGericht(bestand) {
     declarationSha256: sha256(fs.readFileSync(bestand)) };
   return { ...spec, evidenceDirectory: bewijs, binding };
 }
-function gerichteAssertie(tap, verwacht) {
-  return String(tap).split(/(?=^not ok |^ok |^# tests |^1\.\.)/m)
-    .some(blok => blok.startsWith('not ok ') && /code: ['\"]ERR_ASSERTION['\"]/.test(blok) && blok.includes(verwacht));
-}
+const gerichteAssertie = require('./lib/tap-assertie');
 function proefGericht(proef, spec) {
   const { bron, mutant } = gerichteBron(proef), absoluut = path.join(WORTEL, proef.module);
   const prefix = path.join(spec.evidenceDirectory, path.basename(proef.test));

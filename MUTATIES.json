@@ -3674,6 +3674,14 @@
       "gezakt": 7,
       "geprobeerd": 1
     },
+    "ci-beleidsgrens.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/ci-beleidsgrens.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 14,
+      "geprobeerd": 1
+    },
     "ci-keten.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -3689,6 +3697,14 @@
       "operator": "<=-><#0",
       "gezakt": 2,
       "geprobeerd": 4
+    },
+    "ci-organisatie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/ci-organisatie.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "cijferopmens.test.js": {
       "soort": "puur",

@@ -455,6 +455,55 @@ via de organisatiepoort draait. Tot die proeven slagen blijven zowel de
 bestaande main-bescherming als de productiepoorten gelden. Deze maatregel
 vervangt geen productkwalificatie, review of beoordeelde rollback.
 
+### Fase 7b — Onafhankelijke meetlat voor mensen en ontwikkelagenten
+
+Op 12 december 2026 kiest de eigenaar voor een GitHub-organisatie met aparte
+beheerrechten; eventuele kosten worden vooraf voorgelegd. De bestaande
+persoonlijke repository heeft verplichte checks, maar geen onafhankelijke
+verplichte workflow en slechts één beheerder. Deze fase is **lokaal gebouwd en
+getoetst, nog niet op GitHub afgedwongen**. Een groen lokaal rapport verandert
+die stand niet.
+
+`scripts/ci-beleidsgrens.js` leest de Git-objecten van de exacte kandidaat en
+van een afzonderlijk vastgezette policy-commit. Hij voert geen kandidaatcode
+uit en accepteert geen zelfgeschreven groen rapport. De kandidaat moet de
+opgegeven main-basis bevatten. Alle bestanden buiten `server/`, `public/` en
+`docs/`, en alle `AGENTS.md`-bestanden, zijn onderdeel van de onafhankelijke
+meetlat: ook nieuwe bestanden, tests, scripts, lockfiles, registers en
+workflows. Wijzigingen daaraan vragen eerst onafhankelijke beoordeling en
+promotie van een nieuwe policy-commit. Symlinks en submodules worden geweigerd.
+Dit is een conservatieve autorisatiegrens, geen tweede impactgraaf. Het
+productbewijs komt vervolgens uit de bestaande, eveneens gepinde CI-keten.
+
+`scripts/lib/ci-organisatie.js` rendert die verplichte workflow en een
+organisatieregel. Hij voert geen migratie uit. De regel bewaart de bestaande
+verplichte checks, eist een actuele basis en onafhankelijke review, heeft geen
+bypassactoren en pint de workflow in een andere repository op een volledige
+commit. Het eindoordeel accepteert uitsluitend twee geslaagde stappen:
+meetlat én bestaande keten. Ontbrekend, overgeslagen en afgebroken blokkeren.
+De CI kan hiervoor hergebruikt worden; haar meetjobs hebben leesrechten.
+Het publiceren van een gewichtvoorstel draait afzonderlijk, uitsluitend na
+een geslaagde meting bij een push op main.
+
+De toegang is onderdeel van het bewijs: ontwikkelaars en agenten krijgen
+alleen ontwikkelrechten, geen organisatiebeheer, policy-schrijfrecht of
+productiecredentials. Een eigenaarstoken op dezelfde ontwikkelmachine maakt
+die scheiding ongedaan. De beheeridentiteit hoort daarom buiten de omgeving
+waarin kandidaatcode en ontwikkelagenten draaien. Ook een mens die ontwikkelt
+werkt via deze begrensde route. De organisatie-eigenaar blijft de expliciete
+vertrouwensgrens; software kan diens eigendomsrechten niet onherroepelijk
+afnemen.
+
+Activatie vereist een echte reviewer naast de auteur, de gekozen organisatie
+en het abonnement, een beoordeelde policy-commit en GitHub-proeven met
+beperkte credentials. Die proeven moeten een directe push, vervalste groene
+check, overgeslagen workflow, gewijzigd toetsinstrument en verouderde
+kandidaat weigeren; een geldige kandidaat moet normaal kunnen passeren.
+Daarna wordt de dubbele PR-trigger uitgezet, zodat de bestaande CI één keer
+via de organisatiepoort draait. Tot die proeven slagen blijven zowel de
+bestaande main-bescherming als de productiepoorten gelden. Deze maatregel
+vervangt geen productkwalificatie, review of beoordeelde rollback.
+
 ---
 
 ## 4. Parallel, en niet in deze opdracht

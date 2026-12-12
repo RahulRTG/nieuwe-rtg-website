@@ -1,3 +1,7 @@
+/* De onafhankelijke meetlat leest echte Git-objecten. Deze proeven wijzigen
+   workflows, tests, normen en bestandsmodi in wegwerprepositories. Ook een
+   vervalst rapport, replace-ref en symlink mogen de kandidaat niet vrijgeven.
+   Een gewone productwijziging is de positieve controle. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

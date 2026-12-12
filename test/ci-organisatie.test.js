@@ -1,3 +1,7 @@
+/* De organisatiepoort moet beide echte resultaten eisen. De gegenereerde
+   shellbeslissing draait voor elke combinatie van geslaagd, mislukt, leeg,
+   onbekend, overgeslagen en afgebroken. Verder bewaken we de vaste herkomst
+   en de scheiding tussen kandidaatmetingen en publiceren met schrijfrecht. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

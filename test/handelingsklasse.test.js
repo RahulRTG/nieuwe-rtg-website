@@ -1,4 +1,3 @@
-// @rtg-registercontrole
 /* WAT VOOR HANDELING IS DIT? (server/kern/handelingsklasse.js, TAKEN.md 4.71)
 
    WAT HIER OP HET SPEL STAAT. `risicoklasse` en `omkeerbaarheid` waren twee van
@@ -28,6 +27,7 @@
         uiteen (LAT.md regel 4).
 
    Draai los: node --test test/handelingsklasse.test.js */
+// @rtg-registercontrole
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

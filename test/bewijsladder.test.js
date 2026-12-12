@@ -1,4 +1,3 @@
-// @rtg-registercontrole
 /* ============================================================================
    DE BEWIJSLADDER -- levert dit huis nog elk soort bewijs, en waar?
 
@@ -15,6 +14,7 @@
    Elke bewering is zien zakken met een mutatie -- eerst het verboden geval,
    dan het toegestane.
    ========================================================================== */
+// @rtg-registercontrole
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

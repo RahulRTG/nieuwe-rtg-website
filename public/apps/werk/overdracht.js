@@ -12,6 +12,7 @@
       if (!geldig() || !r.isActueel() || nummer !== ronde) return;
       if (!r.body.ok) throw new Error(r.body.error || 'De overdrachten konden niet worden gelezen.');
       $('mLijst').innerHTML = window.RTGWorkOverdrachtUI.teken(r.body);
+      $('mExtra').innerHTML = window.RTGWorkOverdrachtUI.aandacht(r.body);
     } catch (err) { if (geldig() && nummer === ronde) $('mLijst').textContent = err.message; }
   }
   $('mLijst').addEventListener('submit', async ev => {

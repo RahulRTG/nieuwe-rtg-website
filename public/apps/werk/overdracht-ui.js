@@ -69,9 +69,14 @@
       '<h3>Open werk van ' + e(d.lid.naam) + '</h3>' + (d.taken.length ? d.taken.map(t => taak(t, d, true)).join('') : '<p>Geen exact gekoppelde open taken in dit venster.</p>') + paginas(d.pagina, 'offset') +
       '<h3>Overige voorstellen en overdrachten · ' + d.ontvangstPagina.totaal + '</h3>' + d.overdrachten.map(t => taak(t, d, false)).join('') + paginas(d.ontvangstPagina, 'ontvangstOffset') +
       '<h3>Onzekere koppelingen · eerste 25 van ' + d.telling.onzekerOpNaam + '</h3>' + d.onzeker.map(t => taak(t, d, true)).join('') +
-      '<h3>Afhankelijk werk · eerste 25 van ' + d.telling.afhankelijk + '</h3>' + lijst(d.afhankelijk.map(t => t.titel + ' · ' + t.id)) +
+      '<h3>Afhankelijk werk · eerste 25 van ' + d.telling.afhankelijk + '</h3>' + lijst(d.afhankelijk.map(t => t.titel + ' · ' + t.id)) + '</section>';
+  }
+  function aandacht(d) {
+    const problemen = [...d.taken, ...d.overdrachten].flatMap(t => (t.overdracht?.belemmeringen || []).map(s => t.titel + ': ' + s));
+    return '<section class="ds-ondernemen"><h3>Getoonde overdrachten</h3>' + (problemen.length ? lijst(problemen) :
+      '<p>Bij de getoonde overdrachten zijn geen toegangs- of bronproblemen gevonden. Controleer ook de overige verantwoordelijkheden.</p>') +
       '<h3>Overige verantwoordelijkheden</h3>' + lijst(d.andere.map(a => a.soort + ': ' + (a.aantal === null ? 'onbekend' : a.aantal) + '. ' + a.reden)) +
       '<h3>Wat nog controle vraagt</h3>' + lijst(d.onbekend) + '</section>';
   }
-  window.RTGWorkOverdrachtUI = { teken };
+  window.RTGWorkOverdrachtUI = { teken, aandacht };
 })();

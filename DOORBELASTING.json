@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T13:07:21.680Z",
-    "commit": "62b2b631",
+    "op": "2026-12-12T13:27:56.650Z",
+    "commit": "b2a5d449",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 11,
     "instrument": "scripts/doorbelasting.js",
     "node": "v24.18.0",
     "invoer": {
@@ -1026,6 +1026,8 @@
         "server/kern/facturatie.js",
         "server/kern/facturatie/afboeken.js",
         "server/kern/facturatie/afwikkeling.js",
+        "server/kern/facturatie/betaalregeling-beeld.js",
+        "server/kern/facturatie/betaalregeling.js",
         "server/kern/facturatie/btw.js",
         "server/kern/facturatie/creditnota.js",
         "server/kern/facturatie/loket.js",
@@ -4439,8 +4441,8 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1703,
-    "geldvormen": 221,
+    "vormenTotaal": 1705,
+    "geldvormen": 223,
     "volgbaar": 43,
     "perHerkomstveld": {
       "bron": 23,
@@ -4450,7 +4452,7 @@
       "leverancier": 8,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 178,
+    "nietVolgbaar": 180,
     "volgbareModules": [
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
@@ -4694,7 +4696,7 @@
         "volgbaar": 1
       },
       "server/kern/onderneming": {
-        "geldvormen": 4,
+        "geldvormen": 6,
         "volgbaar": 1
       },
       "server/kern/ov": {

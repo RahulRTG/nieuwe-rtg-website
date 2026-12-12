@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-12T13:06:36.986Z",
-  "commit": "62b2b631",
+  "op": "2026-12-12T13:26:41.034Z",
+  "commit": "b2a5d449",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 3,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.18.0",
   "invoer": {
@@ -1341,6 +1341,8 @@
     "server/kern/facturatie.js",
     "server/kern/facturatie/afboeken.js",
     "server/kern/facturatie/afwikkeling.js",
+    "server/kern/facturatie/betaalregeling-beeld.js",
+    "server/kern/facturatie/betaalregeling.js",
     "server/kern/facturatie/btw.js",
     "server/kern/facturatie/creditnota.js",
     "server/kern/facturatie/loket.js",
@@ -7269,7 +7271,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:49",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:50",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -7287,7 +7289,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/pdf",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:70",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:78",
    "staat": "bewaakt",
    "wacht": "poort"
   },

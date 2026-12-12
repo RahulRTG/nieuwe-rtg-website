@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-12",
   "gemeten": {
-    "bestanden": 3405,
+    "bestanden": 3407,
     "domeinenTotaal": 817,
-    "koopbareVormen": 640,
+    "koopbareVormen": 642,
     "koopbareDomeinen": 137,
     "envelopDrempel": 9,
     "envelop": 40,
-    "veldenDomeineigen": 822,
-    "veldenNietEnvelop": 1106,
+    "veldenDomeineigen": 825,
+    "veldenNietEnvelop": 1109,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
@@ -17,12 +17,12 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 131,
+    "optellingen": 132,
     "optelDomeinen": 64,
     "optelCenten": 72,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 54
+    "optelOnbekend": 55
   },
   "envelop": [
     "aantal",
@@ -1267,7 +1267,7 @@
         "retour": true
       },
       "bewijs": {
-        "toon": "creditnotaVoorbeeld",
+        "toon": "beeld",
         "bevestig": "boek",
         "retour": "crediteerInBundel"
       },
@@ -3030,6 +3030,16 @@
       ]
     },
     {
+      "domein": "kern/facturatie",
+      "plekken": 4,
+      "waar": [
+        "server/kern/facturatie/afwikkeling.js",
+        "server/kern/facturatie/betaalregeling.js",
+        "server/kern/facturatie/creditnota.js",
+        "server/kern/facturatie/loket.js"
+      ]
+    },
+    {
       "domein": "kern/kosten",
       "plekken": 4,
       "waar": [
@@ -3085,15 +3095,6 @@
         "server/kern/commerce/afrekening.js",
         "server/kern/commerce/afrekenregel.js",
         "server/kern/commerce/overdracht.js"
-      ]
-    },
-    {
-      "domein": "kern/facturatie",
-      "plekken": 3,
-      "waar": [
-        "server/kern/facturatie/afwikkeling.js",
-        "server/kern/facturatie/creditnota.js",
-        "server/kern/facturatie/loket.js"
       ]
     },
     {

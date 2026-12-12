@@ -3539,3 +3539,9 @@ gelijktijdige aanroepen, meerdere harde herstarts, kasdoorwerking en ingetrokken
 rechten. De bestaande factuur- en afstemmingsroutes slagen in twaalf
 regressieproeven. `ondernemen-financien.e2e.js` bedient het schema op 390 en
 1440 pixels en doorloopt daarna credit en terugbetaalopgave.
+
+Vier gerichte bronmutaties bevestigen deze proeven: een extra cent in de
+termijnprojectie wordt door unit-, HTTP- en browserproeven gevonden; het
+wegnemen van retentiebescherming voor betaalafspraken door de opslagproef.
+Elke nulproef en herstelproef slaagt. Build, norm en deltapoort slagen; de
+acht betrokken registerbestanden slagen in 78 controles.

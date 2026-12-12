@@ -1,16 +1,18 @@
 {
   "stempel": {
-    "op": "2026-12-12T13:07:23.105Z",
-    "commit": "62b2b631",
+    "op": "2026-12-12T13:27:57.459Z",
+    "commit": "b2a5d449",
     "boomVuil": false,
-    "boomAnders": 10,
+    "boomAnders": 12,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.18.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [],
+      "ongecommitteInvoer": [
+        "OBJECTMODEL.json"
+      ],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/groepvorm.js",
@@ -1043,6 +1045,8 @@
         "server/kern/facturatie.js",
         "server/kern/facturatie/afboeken.js",
         "server/kern/facturatie/afwikkeling.js",
+        "server/kern/facturatie/betaalregeling-beeld.js",
+        "server/kern/facturatie/betaalregeling.js",
         "server/kern/facturatie/btw.js",
         "server/kern/facturatie/creditnota.js",
         "server/kern/facturatie/loket.js",

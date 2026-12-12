@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-12T13:06:40.980Z",
-  "commit": "62b2b631",
+  "op": "2026-12-12T13:27:03.949Z",
+  "commit": "b2a5d449",
   "boomVuil": false,
   "boomAnders": 4,
   "instrument": "scripts/mutatiecontract.js",
@@ -1346,6 +1346,8 @@
     "server/kern/facturatie.js",
     "server/kern/facturatie/afboeken.js",
     "server/kern/facturatie/afwikkeling.js",
+    "server/kern/facturatie/betaalregeling-beeld.js",
+    "server/kern/facturatie/betaalregeling.js",
     "server/kern/facturatie/btw.js",
     "server/kern/facturatie/creditnota.js",
     "server/kern/facturatie/loket.js",

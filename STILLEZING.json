@@ -3,10 +3,10 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-12T13:07:04.114Z",
-  "commit": "62b2b631",
+  "op": "2026-12-12T13:27:43.327Z",
+  "commit": "b2a5d449",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 9,
   "instrument": "scripts/stillezing.js",
   "node": "v24.18.0",
   "invoer": {
@@ -2190,6 +2190,8 @@
     "server/kern/facturatie.js",
     "server/kern/facturatie/afboeken.js",
     "server/kern/facturatie/afwikkeling.js",
+    "server/kern/facturatie/betaalregeling-beeld.js",
+    "server/kern/facturatie/betaalregeling.js",
     "server/kern/facturatie/btw.js",
     "server/kern/facturatie/creditnota.js",
     "server/kern/facturatie/loket.js",
@@ -7280,7 +7282,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4902,
+    "regel": 4903,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -7288,7 +7290,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5406,
+    "regel": 5407,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -7297,7 +7299,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5677,
+    "regel": 5678,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -7305,7 +7307,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5853,
+    "regel": 5854,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -7313,7 +7315,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5866,
+    "regel": 5867,
     "leest": [
      "NORM.json"
     ],
@@ -7321,7 +7323,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6081,
+    "regel": 6082,
     "leest": [
      "APPWERKT.json"
     ],

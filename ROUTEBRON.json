@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-12T13:06:44.332Z",
-  "commit": "62b2b631",
+  "op": "2026-12-12T13:27:18.840Z",
+  "commit": "b2a5d449",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1338,6 +1338,8 @@
     "server/kern/facturatie.js",
     "server/kern/facturatie/afboeken.js",
     "server/kern/facturatie/afwikkeling.js",
+    "server/kern/facturatie/betaalregeling-beeld.js",
+    "server/kern/facturatie/betaalregeling.js",
     "server/kern/facturatie/btw.js",
     "server/kern/facturatie/creditnota.js",
     "server/kern/facturatie/loket.js",
@@ -14086,7 +14088,7 @@
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 49,
+   "regel": 50,
    "samengesteld": false
   },
   {
@@ -14104,7 +14106,7 @@
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/pdf",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 70,
+   "regel": 78,
    "samengesteld": false
   },
   {

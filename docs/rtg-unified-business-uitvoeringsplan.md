@@ -3127,3 +3127,23 @@ tweede worker voorgaan en bewijst daarna conflict, veilige herhaling en precies
 één personeelsplek en arbeidsrelatie. De overige rollback-, herstart-, beëindigings-
 en intrekkingsproeven blijven groen. Dit is geen automatische clientretry en
 geen uitbreiding van de bevoegdheden of de juridische arbeidsrelatie.
+
+## 109. Een ingetrokken claim bevestigt geen klaarstaande accountwrite
+
+De productieproef vond een tweede race: de accountactivering stond klaar toen
+een andere worker de uitnodiging introk. De claimcontrole retourneerde correct
+een weigering, maar die normale return liet de collectiecommit toch de pending
+accountwrite bevestigen. Het HTTP-antwoord was 409 terwijl de personeelsplek
+in PostgreSQL actief was. Alleen de antwoordstatus testen had dit gemist.
+
+Koppelen, voltooien en activering bevestigen eisen nu een geslaagde claimstap.
+Een weigering breekt de bestaande collectietransactie af en annuleert ook haar
+accountdeelnemer. De bestaande 409 blijft een verzoekconflict; er wordt geen
+algemene opslagstoring van gemaakt. De gewone uitnodigingslezingen houden hun
+bestaande uitkomsten. Er is geen nieuwe transactiemotor of toegangseigenaar.
+
+De PostgreSQL-proef laat een tweede productieproces intrekken terwijl de eerste
+precies vóór zijn activeringscommit wacht. Zij leest onafhankelijk de database:
+geen actieve personeelsplek en geen arbeidsrelatie. Een koude herstart houdt
+de toegang dicht en weigert de oude aanname. Gelijktijdig geldig herstel,
+SQL-weigering, herstart, beëindiging en de gerichte opslagproeven blijven groen.

@@ -64,6 +64,8 @@ async function main() {
     return werving.neemAan(s, inv, key, sollicitatieId);
   });
   route('/pauzeer-activering', () => { pauzeerActivering = true; return { ok: true }; });
+  route('/intrek-uitnodiging', () => werving.trekInviteIn(code,
+    opslag.db.data.staffInvites[code][0].id, 'Proefwerkgever'));
   route('/beeindig', () => {
     const e = concern.employmentAlle().find(x => x.persoon === key);
     return concern.employmentBeeindig(e, new Date().toISOString().slice(0, 10));

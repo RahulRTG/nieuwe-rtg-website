@@ -39,7 +39,7 @@ module.exports = (ctx, CODE_FOUT) => {
     inv.claim.staffId = Number(staffId);
     inv.claim.gekoppeld_at = inv.claim.gekoppeld_at || new Date().toISOString();
     return { ok: true };
-  });
+  }, true);
 
   const zetStaff = (invId, memberId, staffId) => transactie(bron => {
     const inv = Object.values(bron).flatMap(x => Array.isArray(x) ? x : [])
@@ -52,7 +52,7 @@ module.exports = (ctx, CODE_FOUT) => {
     inv.claim.status = 'voltooid';
     inv.claim.voltooid_at = new Date().toISOString();
     return { ok: true };
-  });
+  }, true);
 
   const bevestigActief = (invId, memberId, staffId) => transactie(bron => {
     const inv = Object.values(bron).flatMap(x => Array.isArray(x) ? x : [])
@@ -64,7 +64,7 @@ module.exports = (ctx, CODE_FOUT) => {
     const eerste = !inv.claim.geactiveerd_at;
     inv.claim.geactiveerd_at = inv.claim.geactiveerd_at || new Date().toISOString();
     return { ok: true, eerste };
-  });
+  }, true);
 
   return { beginClaim, koppelStaff, zetStaff, bevestigActief };
 };

@@ -8,7 +8,7 @@ const crypto = require('node:crypto'), { fork } = require('node:child_process');
 const url = process.env.DATABASE_URL || process.env.PG_URL;
 const skip = require('./infra').vereist('pg', !!url, 'aanname-accountcommit vereist echte PostgreSQL');
 
-test('aanname: productie-accountcommit, SQL-weigering, herstart en intrekking', { skip, timeout: 120000 }, async t => {
+async function proef(t, intrekken) {
   const iso = await require('./lib/living-world-pg-database')(url);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-aanname-accountpg-'));
   const { Pool } = require('../server/pgwire'), pool = new Pool({ connectionString: iso.url, max: 1 });
@@ -73,7 +73,8 @@ test('aanname: productie-accountcommit, SQL-weigering, herstart en intrekking', 
       assert.equal(Object.keys(d.data.concern?.employments || {}).length, 0,
         'geen arbeidsrelatie na afgewezen accountcommit');
     });
-    await t.test('herhaling herstelt dezelfde aanname en bevestigt account en dienstverband duurzaam', async () => {
+    await t.test(intrekken ? 'intrekking vóór activeringscommit houdt de personeelsplek gesloten'
+      : 'herhaling herstelt dezelfde aanname en bevestigt account en dienstverband duurzaam', async () => {
       await stop(w.child); w = await start('na-schrijffout');
       assert.equal((await inspectie(w)).staff.length, 0, 'de koude cache volgt de geweigerde activering');
       // Beide workers lezen dezelfde inactieve plek. De tweede commit eerst;
@@ -91,9 +92,20 @@ test('aanname: productie-accountcommit, SQL-weigering, herstart en intrekking', 
       let ander, tweede;
       try {
         await bereikt; ander = await start('tweede-schrijver');
-        tweede = goed(await api(ander, '/aanname'));
+        tweede = goed(await api(ander, intrekken ? '/intrek-uitnodiging' : '/aanname'));
       } finally { w.child.send({ soort: 'hervat-activering' }); }
       const conflict = await lopend;
+      if (intrekken) {
+        assert.equal(conflict.status, 409);
+        const d = await lees();
+        assert.equal(d.staff.filter(s => Number(s.active) === 1).length, 0,
+          'ingetrokken uitnodiging activeert geen personeelsplek');
+        assert.equal(Object.keys(d.data.concern?.employments || {}).length, 0);
+        await stop(w.child); w = await start('koud-na-intrekking');
+        assert.equal((await api(w, '/aanname')).status, 403);
+        assert.equal((await inspectie(w)).staff.length, 0);
+        return;
+      }
       const r = goed(await api(w, '/aanname')); staffId = r.staffId; employment = r.dienstverband.employment;
       assert.equal(tweede.staffId, staffId); assert.equal(tweede.dienstverband.employment, employment);
       await stop(ander.child);
@@ -108,6 +120,7 @@ test('aanname: productie-accountcommit, SQL-weigering, herstart en intrekking', 
       assert.equal(i.werk.werkplekken[0].employment, employment);
       assert.equal(r.dienstverband.entiteit, entiteit);
     });
+    if (intrekken) return;
     await t.test('SIGKILL en koude cache behouden de identiteit; retry maakt niets opnieuw', async () => {
       const voor = await lees(); await stop(w.child); w = await start('herstart');
       assert.equal(Number(w.memberId), Number(memberId));
@@ -134,4 +147,7 @@ test('aanname: productie-accountcommit, SQL-weigering, herstart en intrekking', 
     for (const child of workers) await stop(child);
     await pool.end(); await iso.close(); fs.rmSync(tmp, { recursive: true, force: true });
   }
-});
+}
+for (const intrekken of [false, true]) test('aanname: productie-accountcommit met ' +
+  (intrekken ? 'gelijktijdige intrekking' : 'gelijktijdig herstel en herstart'),
+{ skip, timeout: 120000 }, t => proef(t, intrekken));

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T13:01:37.120Z",
-    "commit": "bdf7c038",
+    "op": "2026-12-12T13:25:22.006Z",
+    "commit": "65287f9f",
     "boomVuil": false,
-    "boomAnders": 17,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v24.18.0"
   },
@@ -6553,11 +6553,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs-eind/facturatie-opslagvorm.test.js.evidence.json",
-        "sha256": "fb04c2fedd368b23dd025ac790ea7f349ff03b778733e18a5e3e2c386c20b7d7",
-        "commit": "bdf7c038f911711d2193adf5e2cba81cc18d285e",
-        "sourceSha256": "ed24d539239734755e474af41b400c83bf415be528ed695aa5c45fe01c6ac0e8",
-        "testSha256": "deb0dde632e7cc966117e17e3039dec85db04c6fb2d43741325903fbc50c86eb"
+        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/facturatie-opslagvorm.test.js.evidence.json",
+        "sha256": "b315bb800512d8acb3c65b9d3fabc211de40b69c9fec1b53b2e9a388cbb8f8d4",
+        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
+        "sourceSha256": "864a8ac35f0a88935c333b7cecf0c197aba58f62c0bb98a5efc06f3795dfe18d",
+        "testSha256": "12e5b1f0b8fe1fd410bf7afdcfcd9e78c864a541db4c9b6867e9d3a32e202b25"
       }
     },
     "facturatie.test.js": {
@@ -6580,6 +6580,21 @@
         "commit": "f91161f118ceac5cc26bbab429b62081291c5dd5",
         "sourceSha256": "c670370f0a14cb02f8e5c917b286a8c320d8bf7ab20d96c0ae88335e0c12eb45",
         "testSha256": "6a210b3dee941802de378584710a3e1e37f663444144675c8182ee138b37e036"
+      }
+    },
+    "factuur-betaalregeling.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/betaalregeling-beeld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/factuur-betaalregeling.test.js.evidence.json",
+        "sha256": "f60746e551608e9505c2daf24119910991ba9881be828cb23cb48edd60a86173",
+        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
+        "sourceSha256": "56df8c9a91574b69f1441b6694f59f02303085111fad5ba0ce0267459a0d4369",
+        "testSha256": "9479574b4d43bb27049caf33f015ac921270b944286ee90bc31b7fef6089a55c"
       }
     },
     "factuur-creditnota.test.js": {
@@ -14576,6 +14591,21 @@
         "testSha256": "36373fa7ee70a50a7d38f7b4439c0d3c65e2204f16d732e9b58bf67c4d0f1568"
       }
     },
+    "ondernemen-betaalregeling-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/betaalregeling-beeld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/ondernemen-betaalregeling-http.test.js.evidence.json",
+        "sha256": "78aac22ea901f71c540e161d9d37cd229666e7eac4f33d604d18b224c94d40d6",
+        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
+        "sourceSha256": "56df8c9a91574b69f1441b6694f59f02303085111fad5ba0ce0267459a0d4369",
+        "testSha256": "de288b9fde2d8b27dd428bf63189fc0b9a645eeaa3d28683a1022aeca778f480"
+      }
+    },
     "ondernemen-factuur-http.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -14609,16 +14639,16 @@
     "ondernemen-financien.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/bank/entiteit-afstemming.js",
+      "module": "server/kern/facturatie/betaalregeling-beeld.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs-eind/ondernemen-financien.e2e.js.evidence.json",
-        "sha256": "1d95fc24bada73509e6faff7e819c7daae9a75a5fd1229ea7a04b2741fd2b1dc",
-        "commit": "bdf7c038f911711d2193adf5e2cba81cc18d285e",
-        "sourceSha256": "c5737f7f34048de331830ffea1236c46c03b32891591ead1fbff838517129e56",
-        "testSha256": "1853ec3d1578d07cb78ed259dcc7b28fd6dcd8f868a288743f2be2002428c10e"
+        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/ondernemen-financien.e2e.js.evidence.json",
+        "sha256": "8fc5c38de30ad99b75571262d893964dde6f035fdfe75b8ccf55aa23036b5a0d",
+        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
+        "sourceSha256": "56df8c9a91574b69f1441b6694f59f02303085111fad5ba0ce0267459a0d4369",
+        "testSha256": "32c9f61223cd14af1d22356bd253b90706076869d4daf20d3004326d14953ab9"
       }
     },
     "ondernemen-financien.test.js": {

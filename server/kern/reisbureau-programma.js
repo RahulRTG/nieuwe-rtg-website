@@ -6,7 +6,7 @@ const ROLLEN = new Set(['hotel', 'appartement', 'dmc', 'concierge', 'taxi', 'act
 const integer = (v, max) => Number.isSafeInteger(v) && v >= 0 && v <= max;
 const tekst = (v, max) => typeof v === 'string' && v.trim().length > 0 &&
   v.trim().length <= max && !/[<>\x00-\x1f]/.test(v) ? v.trim() : null;
-function controle(data, onderdelen) {
+function controleReisprogramma(data, onderdelen) {
   if (data === undefined) return { ok: true };
   const fout = { status: 400, error: 'Controleer programmanaam, kosten en planning: unieke onderdelen, geldige rollen, dagen 1-90, HH:mm, duur en voldoende overstaptijd.' };
   if (!data || !tekst(data.naam, 120) || !Array.isArray(data.momenten) ||
@@ -46,7 +46,7 @@ function economie(o, evaluatie) {
     gemeldeVoorbereidingCenten: evaluatie ? arbeid(evaluatie.minuten) : null,
     kwalificatie: 'Raming vóór belastingen, overhead, restituties en betaalfees; geen nettowinst of bewezen besparing.' };
 }
-function evaluatie(b) {
+function controleProgrammaEvaluatie(b) {
   if (!integer(b.minuten, 100000) || !['behouden', 'meer-tijd', 'minder-overgangen', 'andere-samenstelling'].includes(b.les))
     return { status: 400, error: 'Vul de werkelijke voorbereidingsminuten en een verbeterkeuze in.' };
   return { minuten: b.minuten, les: b.les, bewijsSoort: 'verklaring-verkoper' };
@@ -58,4 +58,4 @@ function hergebruik(o, les, ref) {
   return { momenten: o.programma.momenten.map((m, i) => ({ ...m, id: 'moment-' + (i + 1) })), les: les.les,
     ...(ref ? { hergebruikVan: { ref, offerteHash: o.hash } } : {}) };
 }
-module.exports = { controle, publiek, economie, evaluatie, hergebruik };
+module.exports = { controle: controleReisprogramma, publiek, economie, evaluatie: controleProgrammaEvaluatie, hergebruik };

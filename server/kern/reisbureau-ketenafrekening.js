@@ -31,7 +31,7 @@ module.exports = ({ O, payVan, toegang, nu }) => {
         (p.status === 'betaald' && p.boekingRef !== bewijs.id)) return uitkomst('afwijking');
     return { ...uitkomst(p.status === 'betaald' ? 'bevestigd' : 'reisherstel-nodig', bewijs.centen), boekingRef: bewijs.id };
   }
-  function snapshot(actor, b) {
+  function leesReisafrekenbron(actor, b) {
     return O.schrijf(lijst => {
       const a = lijst.find(x => x.keten && x.ref === b.ref && O.eigenaar(x, actor));
       if (!a) return C.fout(404, 'Reis niet gevonden in deze werkruimte.');
@@ -43,12 +43,12 @@ module.exports = ({ O, payVan, toegang, nu }) => {
   async function lees(actor, b) {
     if (!Number.isSafeInteger(b.versie) || !C.tekst(b.ref, 160) || !C.tekst(b.offerteHash, 160))
       return C.fout(400, 'Controle vraagt een reis, exacte versie en offertehash.');
-    const eerste = await snapshot(actor, b);
+    const eerste = await leesReisafrekenbron(actor, b);
     if (eerste.error) return eerste;
     const a = eerste.reis, k = a.keten, o = k.offerte, betaling = await inning(a);
     // De bron kan tijdens de grootboeklezing wijzigen. Lever dan geen gemengd
     // oud/nieuw beeld en controleer ook de actuele tenantbinding opnieuw.
-    const tweede = await snapshot(actor, b);
+    const tweede = await leesReisafrekenbron(actor, b);
     if (tweede.error) return tweede;
     const zaak = toegang.ontvanger(actor.supplierCode);
     if (!zaak || zaak.error || zaak.org !== actor.org || (zaak.supplierCode || null) !== (actor.supplierCode || null))

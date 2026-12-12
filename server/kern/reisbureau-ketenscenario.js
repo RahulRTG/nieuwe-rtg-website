@@ -3,7 +3,7 @@
 'use strict';
 const { berichtHash: hash } = require('../lib/zegel');
 const centen = (v, max) => Number.isSafeInteger(v) && v >= 0 && v <= max;
-function controle(data, vraag, offerte, antwoordSoort) {
+function controleAnnuleringsscenario(data, vraag, offerte, antwoordSoort) {
   if (data === undefined) return { ok: true };
   const fout = { status: 400, error: 'Een annuleringsvoorstel vraagt precies de gevraagde onderdelen met gehele centbedragen binnen de oorspronkelijke verkoop- en leveranciersbedragen.' };
   if (!data || vraag.soort !== 'annulering' || antwoordSoort !== 'voorstel' ||
@@ -36,4 +36,4 @@ function verkoper(b) {
     regels: b.regels.map(r => ({ id: r.id, terugAanReizigerCenten: r.terugAanReizigerCenten,
       verminderingLeverancierCenten: r.verminderingLeverancierCenten })) };
 }
-module.exports = { controle, publiek, verkoper };
+module.exports = { controle: controleAnnuleringsscenario, publiek, verkoper };

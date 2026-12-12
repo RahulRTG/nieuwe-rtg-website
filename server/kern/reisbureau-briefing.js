@@ -9,7 +9,7 @@ const TEMPO = ['rustig', 'gebalanceerd', 'vol'];
 const geheel = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
 const keuzes = (xs, opties) => Array.isArray(xs) && xs.length <= opties.length &&
   new Set(xs).size === xs.length && xs.every(x => opties.includes(x));
-function controle(b) {
+function controleReisbriefing(b) {
   if (b === undefined) return { ok: true };
   if (!b || b.delenMetVerkoper !== true || !geheel(b.reizigers, 1, 50) || !geheel(b.dagen, 1, 90) ||
       !TEMPO.includes(b.tempo) || !keuzes(b.doelen, DOELEN) || !keuzes(b.rollen, ROLLEN) ||
@@ -36,4 +36,4 @@ function vergelijk(b, o) {
     planningAanwezig: !!o.programma,
     uitleg: 'Vergelijking met uw opgegeven wensen, geen geschiktheidsoordeel of capaciteitscontrole. Aantal reizigers, tempo en doelen moeten inhoudelijk worden afgestemd; budget is een wens, geen prijsafspraak.' };
 }
-module.exports = { controle, beeld, vergelijk };
+module.exports = { controle: controleReisbriefing, beeld, vergelijk };

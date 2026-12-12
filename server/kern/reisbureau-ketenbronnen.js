@@ -38,12 +38,12 @@ module.exports = ({ commerceVan = () => null, toegang }) => {
       return fout(409, 'Het geselecteerde aanbod is gewijzigd of ontbreekt. Kies de actuele bron en beoordeel de offerte opnieuw.');
     return { ok: true, catalogus: { id: actueel.id, hash: actueel.hash } };
   }
-  function controle(o) {
+  function controleReisbronnen(o) {
     const delen = o.onderdelen.filter(p => p.catalogus);
     if (!delen.length) return { ok: true };
     const stand = lees();
     for (const p of delen) { const r = selecteer(p, stand); if (r.error) return r; }
     return { ok: true };
   }
-  return { lees, selecteer, controle };
+  return { lees, selecteer, controle: controleReisbronnen };
 };

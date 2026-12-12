@@ -1,6 +1,8 @@
 'use strict';
 // WerkOS toetst iedere oproep opnieuw; de eigen domeinbon regelt herhaling.
 module.exports = [
+  'POST /api/bedrijf/klant/contacten/beeld',
+  'POST /api/bedrijf/klant/contacten/zet',
   'POST /api/bedrijf/overdracht/beeld',
   'POST /api/bedrijf/overdracht/wijzig',
   'POST /api/bedrijf/uren/beeld',
@@ -31,4 +33,6 @@ module.exports = [
   'POST /api/bedrijf/ondernemen/factuur/afwikkelen',
   'POST /api/bedrijf/ondernemen/factuur/beeld',
   'POST /api/bedrijf/ondernemen/factuur/pdf',
+  'POST /api/bedrijf/ondernemen/factuur/herinnering/voorbeeld',
+  'POST /api/bedrijf/ondernemen/factuur/herinnering/verstuur',
 ];

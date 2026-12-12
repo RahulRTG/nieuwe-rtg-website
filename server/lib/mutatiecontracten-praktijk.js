@@ -65,3 +65,18 @@ for (const pad of ['beeld', 'schrijf', 'wijzig']) CONTRACTEN['POST /api/bedrijf/
   bewijs: { op: '2026-12-12', gemeten: 'test/taak-uren.test.js en test/taak-uren-http.test.js: daglimiet, correcties, goedkeuring en herhaling.' },
   afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
 };
+
+for (const pad of ['voorbeeld', 'verstuur']) CONTRACTEN['POST /api/bedrijf/ondernemen/factuur/herinnering/' + pad] = {
+  mutatieId: 'bedrijf.ondernemen.herinnering.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: pad === 'verstuur' ? 'PROTECTED' : 'NOT_APPLICABLE',
+  nagekeken: 'Persoonlijk RTG-account is hetzelfde werkruimtelid; actuele financiële rechten en entiteitseigenaar vóór herhaling. Versie bindt schuld, dag, contact en tekst. Canonieke interne RTMail-ontvangst, factuurverwijzing en actorbon staan duurzaam samen.',
+  bewijs: { op: '2026-12-12', gemeten: 'test/factuur-herinnering.test.js, test/rtmail-eenmaal.test.js en test/ondernemen-herinnering-http.test.js: actuele schuld, bronwijziging, gelijktijdigheid, herstart, dubbele post en intrekking.' },
+  afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
+};
+for (const pad of ['beeld', 'zet']) CONTRACTEN['POST /api/bedrijf/klant/contacten/' + pad] = {
+  mutatieId: 'bedrijf.klant.contacten.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: pad === 'zet' ? 'PROTECTED' : 'NOT_APPLICABLE',
+  nagekeken: 'Huidige klantrechten vóór herhaalbon, versie van de oorspronkelijke contactlijst en duurzame actorbon. De bestaande klant blijft de enige relatiebron.',
+  bewijs: { op: '2026-12-12', gemeten: 'test/klant-contacten-http.test.js: nieuwe bewerking, versieconflict, invoergrenzen, twee herstarts en ingetrokken klantrechten.' },
+  afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
+};

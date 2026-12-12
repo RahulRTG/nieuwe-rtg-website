@@ -4,6 +4,7 @@ module.exports = sctx => {
   const { app, kern, werkPoort, praktijk } = sctx;
   const factuur = require('./ondernemen-factuur')(sctx);
   const bank = require('./ondernemen-bank')(sctx, factuur);
+  const herinnering = require('./ondernemen-herinnering')(sctx, factuur, poort);
   const stuur = (res, r) => res.status(r.status || 200).json(r);
   function poort(req, res, schrijf) {
     res.set('Cache-Control', 'private, no-store');
@@ -39,6 +40,8 @@ module.exports = sctx => {
       betaaldGenoteerd: r.factuur.betaald === true, vervaldatum: r.factuur.vervaldatum,
       afwikkeling: kern.facturatie.afwikkeling(r.factuur),
       betaalregeling: kern.facturatie.betaalregeling(r.factuur),
+      herinnering: kern.facturatie.herinnering(r.factuur),
+      herinneringContacten: herinnering.contacten(g, req.body || {}),
       creditruimte: kern.facturatie.creditruimte(r.factuur),
       bankafstemming: bank.beeld(g, r.factuur, req.body || {}),
       creditnotas: (r.factuur.afwikkelingen || []).filter(x => x.soort === 'creditnota').map(x => {

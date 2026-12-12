@@ -14,7 +14,7 @@ module.exports = ({ store, nu, factuurSave, sseToSupplier, ctx }) => {
     }
     const naar = betaald !== false;
     if (f.documentSoort === 'creditnota') return { status: 409, error: 'Wikkel deze creditnota af via de oorspronkelijke factuur.' };
-    if (f.afwikkelingen?.length || f.betaalregelingen?.length) return { status: 409, error: 'Deze factuur heeft afwikkelingshistorie of een betaalafspraak. Gebruik de afwikkeling met correctiehistorie.' };
+    if (f.afwikkelingen?.length || f.betaalregelingen?.length || f.herinneringen?.length) return { status: 409, error: 'Deze factuur heeft afwikkelingshistorie, een betaalafspraak of een herinnering. Gebruik de afwikkeling met correctiehistorie.' };
     if (!!f.betaald === naar) return { status: 200, ok: true, betaald: naar, ongewijzigd: true };
     f.betaald = naar;
     f.betaaldAt = naar ? nu() : null;

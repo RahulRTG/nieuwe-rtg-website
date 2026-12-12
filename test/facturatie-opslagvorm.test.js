@@ -111,7 +111,8 @@ test('een gewone nieuwe factuur kan geen oorspronkelijke factuur of creditnota u
   for (const laatste of [{ id: 'origineel', afwikkelingen: [{ soort: 'creditnota', creditnotaId: 'credit' }] },
     { id: 'credit', documentSoort: 'creditnota', creditVan: { id: 'origineel' } },
     { id: 'betaalbron', afwikkelingen: [{ id: 'O', soort: 'ontvangst', bedragMinor: 100 }] },
-    { id: 'afspraakbron', betaalregelingen: [{ id: 'A', soort: 'regeling-vastleggen' }] }]) {
+    { id: 'afspraakbron', betaalregelingen: [{ id: 'A', soort: 'regeling-vastleggen' }] },
+    { id: 'herinnerbron', herinneringen: [{ id: 'M', berichtId: 'M' }] }]) {
     const db = { data: { facturen: [...Array.from({ length: 99999 }, (_, i) => ({ id: 'f' + i })), laatste], factuurTeller: 100000 } };
     let writes = 0;
     const r = motor(db, () => { writes++; }).boek(invoer('NIEUW'));

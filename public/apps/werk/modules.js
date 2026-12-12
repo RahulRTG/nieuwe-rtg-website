@@ -69,13 +69,7 @@
   }
 
   function klanten() {
-    C.api('/klant', {}).then(function (r) {
-      if (fout(r)) return toon([], 'Geen toegang tot klanten.');
-      toon((r.body.klanten || []).map(function (k) {
-        return K.rij('<b>' + esc(k.naam) + '</b> <span class="stil">' + esc(k.branche || '') + '</span>',
-          (k.producten || []).map(esc).join(', ') || 'nog geen producten');
-      }), 'Nog geen klanten.');
-    });
+    window.RTGWorkKlantContacten.laad();
     C.api('/pijplijn', {}).then(function (r) {
       if (r.body.error) return;
       var d = r.body;

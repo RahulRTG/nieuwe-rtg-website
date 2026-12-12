@@ -3545,3 +3545,63 @@ termijnprojectie wordt door unit-, HTTP- en browserproeven gevonden; het
 wegnemen van retentiebescherming voor betaalafspraken door de opslagproef.
 Elke nulproef en herstelproef slaagt. Build, norm en deltapoort slagen; de
 acht betrokken registerbestanden slagen in 78 controles.
+
+## 110. Debiteurenopvolging via RTMail en beheerbare klantcontacten
+
+B03 verbindt nu factuurafwikkeling, geschil, betaalafspraak en herinnering.
+Het herinneringsvoorbeeld gebruikt dezelfde canonieke openpostprojectie als
+Onderneming. Alleen onbetwiste bedragen met een verstreken vervaldatum komen
+in de tekst; toekomstige termijnen en betwistingen blijven erbuiten. Een
+betaalafspraak die herbeoordeling vraagt, blokkeert verzending. Het voorbeeld
+bindt de volledige factuurbron, kalenderdag, contactpersoon, afzender en tekst.
+Een gewijzigde ontvangst, credit, afspraak of klantcontact vraagt een nieuw
+voorbeeld en expliciete bevestiging.
+
+De nieuwe financiële poort controleert zowel het persoonlijke RTG-account als
+hetzelfde gekoppelde WorkOS-lid, de huidige financiële rechten en de bestaande
+entiteitseigenaar. De afzender volgt de bestaande RTMail-identiteitslaag. De
+ondernemer verzendt vanuit zijn persoonlijke postvak, niet impliciet vanuit
+het zaakpostvak. De ontvanger is een geselecteerd, opgeslagen klantcontact met
+een intern RTMail-adres. Vrije ontvangers, externe e-mail, automatische
+verzending en incassomaatregelen zijn hier niet aangesloten.
+
+RTMail blijft eigenaar van bericht, integriteitszegel en ontvangst. Een nieuwe
+begrensde verzendontvangst binnen die bron voorkomt dubbele post, ook bij
+herhaling nadat het bericht is verwijderd. De ontvangst wordt vóór save en de
+bestaande na-bezorgingsregels geregistreerd. De factuur bewaart uitsluitend de
+berichtverwijzing en relevante ontvangstmetadata; er ontstaat geen tweede
+mailbox. Bericht, factuurverwijzing en persoonlijke WorkOS-herhaalbon gaan
+samen door de duurzame bundel. Een factuur krijgt maximaal één herinnering per
+UTC-kalenderdag; de historie blijft behouden bij retentie. De oude betaaldknop
+mag een factuur met herinneringen niet buiten de afwikkelingshistorie sluiten.
+De ontvangst bevestigt interne vastlegging, geen lezing, betaling of externe
+bezorging. PostgreSQL- en live-providerkwalificatie volgen niet uit deze proef.
+
+In **Klanten en verkoop** zijn nu maximaal twintig contactpersonen per klant
+te beheren. De bestaande klantlijst blijft de bron. Een bronafdruk voorkomt
+het overschrijven van een intussen veranderde contactlijst; een nieuwe
+bewerkingssleutel onderscheidt een bewuste wijziging van een retry. Daardoor
+kan de ondernemer een adres ook direct terugzetten naar een eerder gebruikt
+adres. De nieuwe contactingang controleert huidige klantrechten vóór een
+herhaalantwoord, en bewaart wijziging en actorbon duurzaam samen. Oude
+contactbewerkingen veranderen dezelfde bron en maken het nieuwe formulier
+ongeldig wanneer diens bronafdruk niet meer klopt.
+
+De factuurbediening toont **Betalingsherinnering**, het huidige bedrag, de
+ontvanger, het complete berichtvoorbeeld en de eerdere RTMail-verwijzingen.
+Wijziging van de invoer trekt de bevestigingsknop in. Het klantformulier en
+de herinnering bewaken tevens sessie- en modulewissels.
+
+Bewijs: zes factuurherinneringsproeven en drie RTMail-herhaalproeven; de
+financiële/postregressiebatch slaagt met 73 proeven (dit aantal is geen
+verklaring over de 73 productonderdelen). De herinnerings-HTTP-keten slaagt
+met drie proeven voor bronnen, gelijktijdigheid, meerdere harde herstarts,
+postvakisolatie en intrekking. Drie contactketenproeven bewaken bronversies,
+invoergrenzen, twee herstarts en huidige rechten. Het volledige contact- en
+herinneringspad wordt bediend op 390 en 1440 pixels; de bestaande financiële
+schermketen slaagt daarnaast op beide formaten. De bestaande factuur-,
+betaalafspraak- en rekeningafstemmings-HTTP-ketens slagen in zestien proeven.
+
+De bredere 73-delige opdracht blijft open. Onder meer externe
+communicatiebezorging, afschriftimport, kostenreconciliatie en periodeafsluiting
+vragen verdere aansluiting en bewijs; dit increment verklaart die niet af.

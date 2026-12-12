@@ -42,7 +42,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel }) => {
   function store() { leiding.migreer(); return ruw(); }
 
   // De geverifieerde serverroute zet `bron`; de client bepaalt dit vertrouwen niet.
-  function bezorg({ van, naar, onderwerp, tekst, soort, bron, antwoordOp } = {}, bewaar = save) {
+  function bezorg({ van, naar, onderwerp, tekst, soort, bron, antwoordOp } = {}, bewaar = save, ontvangst) {
     const opgegeven = normAdres(naar);
     if (!opgegeven) return { error: 'Geen geldig ontvang-adres.' };
     // alias -> postvak (rtmail-inst.js aliasDoel)
@@ -82,6 +82,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel }) => {
     veiligheid.zegel(msg);
     s.berichten.unshift(msg);
     if (s.berichten.length > MAX) s.berichten.length = MAX;
+    if (ontvangst) ontvangst(msg);
     bewaar();
     /* NA DE BEZORGING. De regels van een postvak en het afwezigheidsbericht
        horen te draaien voor ELKE bezorging, niet alleen voor post die
@@ -102,6 +103,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel }) => {
   let adresOplosser = null;
   const zetAdresOplosser = (fn) => { adresOplosser = typeof fn === 'function' ? fn : null; };
   const stuur = input => bezorg(input);
+  const stuurEenmaal = require('./rtmail-eenmaal')({ store, crypto, bezorg: (input, ontvangst) => bezorg(input, save, ontvangst) });
 
   // De rail voor de automatiseringen: het platform stuurt vanuit "rtg@rtmail"
   // (bron 'systeem', altijd vertrouwd).
@@ -160,7 +162,7 @@ module.exports = ({ db, save, crypto, integriteitSleutel }) => {
     return Object.assign(pub(m), { workflow: m.workflow.slice(-20) });
   }
 
-  return { SYSTEEM, VERTROUWDE_BRONNEN, normAdres, scanLinks, stuur, systeemStuur, postvak, verzonden, ongelezen, lees, workflow,
+  return { SYSTEEM, VERTROUWDE_BRONNEN, normAdres, scanLinks, stuur, stuurEenmaal, systeemStuur, postvak, verzonden, ongelezen, lees, workflow,
     publiek:pub, herzegel, controleerIntegriteit:veiligheid.controleer,
     zetNaBezorging, zetAdresOplosser, leiding,
     // de adreslaag doorgeven, zodat routes en tests er maar een bron voor hebben

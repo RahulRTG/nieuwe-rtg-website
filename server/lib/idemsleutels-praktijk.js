@@ -14,3 +14,6 @@ for (const p of ['voorbeeld', 'beeld', 'pdf', 'boek', 'afwikkelen'])
   SLEUTELS['POST /api/bedrijf/ondernemen/factuur/' + p] = ['boek', 'afwikkelen'].includes(p) ? { velden: ['idem'] } : { leest: true };
 
 for (const p of ['beeld', 'schrijf', 'wijzig']) SLEUTELS['POST /api/bedrijf/uren/' + p] = p === 'beeld' ? { leest: true } : { velden: ['idem'] };
+
+for (const p of ['voorbeeld', 'verstuur']) SLEUTELS['POST /api/bedrijf/ondernemen/factuur/herinnering/' + p] = p === 'voorbeeld' ? { leest: true } : { velden: ['idem'] };
+for (const p of ['beeld', 'zet']) SLEUTELS['POST /api/bedrijf/klant/contacten/' + p] = p === 'beeld' ? { leest: true } : { velden: ['idem'] };

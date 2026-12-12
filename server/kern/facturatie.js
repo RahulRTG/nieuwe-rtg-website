@@ -52,7 +52,8 @@ function maakFacturatie({ db, save, crypto, findSupplier, keyVanCodenaam, notify
   const afwikkeling = require('./facturatie/afwikkeling')({ vind, save, crypto, nu, inBundel });
   const creditnota = require('./facturatie/creditnota')({ ...ctx, inBundel });
   const regeling = require('./facturatie/betaalregeling')({ vind, save, crypto, nu, inBundel });
-  return { SOORTEN, boek, boekInBundel, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai, ...afwikkeling, ...creditnota, ...regeling };
+  const herinnering = require('./facturatie/herinnering')({ vind, save, inBundel, nu: () => require('../lib/klok').datum().toISOString() });
+  return { SOORTEN, boek, boekInBundel, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai, ...afwikkeling, ...creditnota, ...regeling, ...herinnering };
 }
 
 module.exports = { maakFacturatie };

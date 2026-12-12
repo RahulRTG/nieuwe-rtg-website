@@ -3540,6 +3540,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/kern/creator-groei.js', 'Een makersdoel, proef, waarneming en herhaalsleutel zijn eigen werk en mogen na bevestiging niet verloren gaan.'],
     ['server/kern/bankregie/index.js', 'een bevestigde bankregieschakeling en haar uitvoeringsaudit moeten samen de procesherstart overleven; een menselijke noodstop mag niet alleen in write-behind staan'],
     ['server/bedrijf/praktijk.js', 'Werk van een organisatie en de herhaalsleutel worden samen duurzaam bevestigd; verlies na een geslaagde reactie zou dubbel werk veroorzaken.'],
+    ['server/bedrijf/uitgave.js', 'Opdrachtkoppeling en uitgave met herhaalsleutel worden samen bevestigd; pas na de duurzame commit mag een indiener ontvangst zien.'],
     ['server/bedrijf/praktijk-leverancier-routes.js', 'Leveranciersbeslissing en eenmalig gebruik moeten duurzaam staan vóór bevestiging.'],
     ['server/bedrijf/praktijk-betalen-routes.js', 'Betaalopdracht, ontvanger en hervatopties moeten duurzaam staan vóór extern netwerkverkeer.'],
     ['server/bedrijf/praktijk-gast.js', 'Gastakkoord op een voorstel wordt pas bevestigd na duurzame opslag van dezelfde versie en beslissing.'],

@@ -1,16 +1,49 @@
 {
  "stempel": {
-  "op": "2026-12-12T05:04:55.407Z",
-  "commit": "fd0953d7a",
-  "boomVuil": false,
-  "boomAnders": 11,
+  "op": "2026-12-12T09:47:37.139Z",
+  "commit": "5503f2e",
+  "boomVuil": true,
+  "boomAnders": 12,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v26.15.0",
+  "node": "v24.18.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "server/bedrijf/index.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
+    "server/bedrijf/praktijk-vorm.js",
+    "server/bedrijf/praktijk.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
+    "server/bedrijf/uitgave.js",
+    "server/bedrijf/uitgavebeeld.js",
+    "server/lib/eenmalig-geheim-routes.js",
+    "server/lib/idemsleutels-eigenaar.js",
+    "server/lib/idemsleutels-praktijk.js",
+    "server/lib/mutatiecontracten-beleidsmotor.js",
+    "server/lib/mutatiecontracten-praktijk.js",
+    "server/bedrijf/index.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
+    "server/bedrijf/praktijk-vorm.js",
+    "server/bedrijf/praktijk.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
+    "server/bedrijf/uitgave.js",
+    "server/bedrijf/uitgavebeeld.js",
+    "server/lib/eenmalig-geheim-routes.js",
+    "server/lib/idemsleutels-eigenaar.js",
+    "server/lib/idemsleutels-praktijk.js",
+    "server/lib/mutatiecontracten-beleidsmotor.js",
+    "server/lib/mutatiecontracten-praktijk.js"
+   ],
    "bestanden": [
     "scripts/handlerwacht.js",
     "scripts/lib/bewakers.js",
@@ -126,6 +159,10 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
     "server/bedrijf/oplosbaar.js",
     "server/bedrijf/postbrug.js",
     "server/bedrijf/praktijk-betalen-routes.js",
@@ -162,6 +199,8 @@
     "server/bedrijf/toen.js",
     "server/bedrijf/uitdienst-gevolg.js",
     "server/bedrijf/uitdienst.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
     "server/bedrijf/uitgave.js",
     "server/bedrijf/uitgavebeeld.js",
     "server/bedrijf/uitval.js",
@@ -5172,7 +5211,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5520,9 +5558,6 @@
     },
     {
      "pad": "server/config"
-    },
-    {
-     "pad": "server/data"
     },
     {
      "pad": "server/db"
@@ -6481,13 +6516,13 @@
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 24
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 654,
-  "bewaakt": 566,
+  "zonderBewakerslaag": 656,
+  "bewaakt": 568,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -6529,7 +6564,7 @@
   },
   {
    "naam": "poort",
-   "aantal": 87
+   "aantal": 89
   },
   {
    "naam": "familieVan",
@@ -7230,6 +7265,18 @@
    "wacht": "werkPoort"
   },
   {
+   "sleutel": "POST /api/bedrijf/ondernemen",
+   "bestand": "server/bedrijf/ondernemen.js:90",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/ondernemen/scenario",
+   "bestand": "server/bedrijf/ondernemen.js:93",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/pijplijn",
    "bestand": "server/bedrijf/klant-pijplijn.js:6",
    "staat": "bewaakt",
@@ -7237,7 +7284,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/aanbod",
-   "bestand": "server/bedrijf/praktijk.js:86",
+   "bestand": "server/bedrijf/praktijk.js:87",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
@@ -7249,37 +7296,37 @@
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/betaalverzoek",
-   "bestand": "server/bedrijf/praktijk.js:91",
+   "bestand": "server/bedrijf/praktijk.js:92",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/delen",
-   "bestand": "server/bedrijf/praktijk.js:89",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/inrichten",
-   "bestand": "server/bedrijf/praktijk.js:85",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/leverancier",
    "bestand": "server/bedrijf/praktijk.js:90",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
+   "sleutel": "POST /api/bedrijf/praktijk/inrichten",
+   "bestand": "server/bedrijf/praktijk.js:86",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/praktijk/leverancier",
+   "bestand": "server/bedrijf/praktijk.js:91",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/praktijk/stap",
-   "bestand": "server/bedrijf/praktijk.js:88",
+   "bestand": "server/bedrijf/praktijk.js:89",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/vraag",
-   "bestand": "server/bedrijf/praktijk.js:87",
+   "bestand": "server/bedrijf/praktijk.js:88",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
@@ -7507,19 +7554,19 @@
   },
   {
    "sleutel": "POST /api/bedrijf/uitgave/betaald",
-   "bestand": "server/bedrijf/uitgave.js:78",
+   "bestand": "server/bedrijf/uitgave.js:65",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/uitgave/maak",
-   "bestand": "server/bedrijf/uitgave.js:48",
+   "bestand": "server/bedrijf/uitgave.js:46",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/uitgaven",
-   "bestand": "server/bedrijf/uitgave.js:69",
+   "bestand": "server/bedrijf/uitgave.js:56",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },

@@ -1,16 +1,16 @@
-/* Routes die een kale credential precies eenmaal in hun antwoord mogen zetten.
-
-   Geen van de drie generieke antwoordcaches (dubbeltik, body-idempotentie en
-   Idempotency-Key-poort) mag zo'n antwoord bewaren of herhalen. Het domein
-   voorkomt zelf dubbele uitgifte of roteert naar een nieuw geheim; een retry
-   krijgt een conflict zonder kale code. */
+/* Deze routes passeren dubbeltik, body-idempotentie en Idempotency-Key-cache.
+   Het domein bewaakt actuele toegang en herhaling: een kale credential wordt
+   nooit herhaald; een domeinbon volgt zijn eigen toegangs- en broncontrole. */
 'use strict';
 
 const ROUTES = new Set([
   // App-uitnodigingen tonen het 192-bit geheim eenmaal. Geen retrycache mag het bewaren.
   'POST /api/appstore/uitgever/toegang/uitnodigen',
   'POST /api/appstore/persoon/toegang/uitnodigen',
-  // De domeinbon controleert eerst de actuele rol; een antwoordcache mag die niet overslaan.
+  // WorkOS herleest rollen en bronnen; uitgaven bewaren hun eigen duurzame bon.
+  'POST /api/bedrijf/uitgave/maak',
+  'POST /api/bedrijf/ondernemen',
+  'POST /api/bedrijf/ondernemen/scenario',
   'POST /api/bedrijf/praktijk/delen',
   'POST /api/bedrijf/praktijk/leverancier',
   'POST /api/bedrijf/praktijk/betaalverzoek',

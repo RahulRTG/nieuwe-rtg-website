@@ -32,19 +32,19 @@
   }
   const openSleutel = el => el.dataset.prWerk ? 'werk|' + el.dataset.prWerk :
     [el.closest('[data-pr-werk]')?.dataset.prWerk || '', el.dataset.prOpen].join('|');
-  async function laad(naSchrijven = false) {
+  async function laad(naSchrijven = false, projectId = null) {
     if (!K.sessie() || (bezig && !naSchrijven)) return;
     const gekozen = K.sessie().werkruimte;
     if (ruimte !== gekozen) { concepten.clear(); ruimte = gekozen; offset = 0; paneel.replaceChildren(); stand = null; }
     const nummer = ++laadNummer, versie = K.sessieVersie(); paneel.setAttribute('aria-busy','true');
     try {
-      const data = await api('beeld', {offset});
+      const data = await api('beeld', {offset, ...(projectId ? {projectId} : {})});
       if (!actueel(versie) || nummer !== laadNummer || K.sessie()?.werkruimte !== gekozen) return;
       const open = new Map([...paneel.querySelectorAll('details[data-pr-open],details[data-pr-werk]')].map(el => [openSleutel(el),el.open]));
       const actief = document.activeElement, actiefForm = actief?.closest('form[data-pr]');
       const focus = actiefForm && paneel.contains(actiefForm) ? { form:formulierSleutel(actiefForm), naam:actief.name,
         begin:actief.selectionStart, einde:actief.selectionEnd } : null;
-      stand = data; paneel.innerHTML = UI.teken(stand);
+      stand = data; offset = data.pagina.offset; paneel.innerHTML = UI.teken(stand);
       paneel.querySelectorAll('details[data-pr-open],details[data-pr-werk]').forEach(el => {
         if (open.has(openSleutel(el))) el.open = open.get(openSleutel(el));
       });
@@ -121,20 +121,14 @@
     } catch (err) { if (!err.verouderd && actueel(versie) && !toegangVervallen(err)) uit.textContent = err.message; }
     finally { if (actueel(versie)) { bezig = false; k.disabled = false; } }
   });
-  const begin = document.createElement('details'); begin.className = 'praktijk';
-  begin.innerHTML = '<summary>Begin zonder bestaande software</summary><form id="prBegin">' + UI.veld('naam','Naam van uw organisatie') + UI.knop('Eigen werkruimte maken') + '<p role="status"></p></form>';
-  document.querySelector('#inlog').prepend(begin);
-  begin.querySelector('form').addEventListener('submit', async ev => {
-    ev.preventDefault(); const f = ev.target, k = f.querySelector('button'), uit = f.querySelector('[role=status]'); if (k.disabled) return;
-    k.disabled = true; f._idem = f._idem || crypto.randomUUID();
-    try {
-      const r = await K.api('/werkruimte/maak',{ naam:new FormData(f).get('naam'), idem:f._idem });
-      if (!r.isActueel()) return;
-      if (!r.body.ok) throw new Error(r.body.error || 'De werkruimte is niet gemaakt.');
-      K.bewaar(r.body.beheerToken ? { werkruimte:r.body.werkruimte, beheerToken:r.body.beheerToken } : { werkruimte:r.body.werkruimte });
-      K.poort(); await laad(); window.RTGWerkStart.laad();
-    } catch (err) { uit.textContent = err.message; } finally { k.disabled = false; }
-  });
-  window.RTGPraktijk = { laad };
+  window.RTGPraktijk = { laad, open: async (id, pagina = 0) => {
+    if (bezig) return;
+    // laad() reset een eerste sessie; daarna pas de gevraagde bronpagina kiezen.
+    if (ruimte !== K.sessie()?.werkruimte) await laad();
+    offset = Number.isSafeInteger(pagina) && pagina >= 0 ? pagina : 0;
+    await laad(false, id);
+    const kaart = [...paneel.querySelectorAll('[data-pr-werk]')].find(el => el.dataset.prWerk === id);
+    if (kaart) { kaart.open = true; const kop = kaart.querySelector('summary'); kop.focus(); kop.scrollIntoView({block:'start'}); }
+  } };
   laad();
 })();

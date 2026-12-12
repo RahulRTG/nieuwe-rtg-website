@@ -2959,3 +2959,134 @@ slagen. Zes PostgreSQL-resultaten, 21 requestcontexttests en twaalf bestaande
 contracttests slagen zonder skips. De nieuwe contexttest vangt bovendien een
 echte bronmutatie. Dit kwalificeert deze contractgrens op PostgreSQL; de overige
 proces- en productiegrenzen uit §101 blijven open.
+
+## 103. Ondernemerssturing op dagelijks werk en uitgaven
+
+Uitwerking van de opdracht van 12 december 2026: de breedte en diepte van een
+ondernemerssuite in WorkOS bouwen. De volledige functiematrix staat in
+[de onderzoeksbijlage](workos-ondernemersfuncties-integratieplan.md). Deze
+paragraaf is de uitvoeringsstand; de bijlage begint geen tweede programma.
+Basis is main `5503f2e80c1612eafea5bdb164fb34cae5af85b4`.
+
+### Wat de ondernemer kan doen
+
+Via **Uw dagelijkse werk → Open ondernemerssturing**, of via de modulekeuze,
+opent de ondernemer een overzicht van de opdrachten in de gekozen werkruimte.
+Zoeken en filteren werken over alle opdrachten. Totalen volgen dezelfde
+selectie, over alle pagina's, en worden afzonderlijk per valuta berekend.
+
+De ondernemer ziet de keten vraag, voorstel, akkoord, planning, uitvoering en
+administratieve afronding naast de geregistreerde taken en uren. De briefing
+benoemt ontbrekende voorstellen, klantbesluiten, planning, administratieve
+afronding, geblokkeerde taken, overschreden deadlines, leveranciersbevestiging
+en financiële goedkeuring. De volgorde is naar keuze op belemmering of datum;
+de gekozen regel staat erbij. Een bronknop opent de juiste opdracht, ook op
+een volgende pagina van het dagelijkse werk.
+
+Negen bestaande werkgebieden zijn vanuit dezelfde omgeving bereikbaar:
+projecten en uren, klanten en verkoop, uitgaven, service, contracten, besluiten,
+kennis, IT en ontwikkeling. De bestaande organisatiegezondheid levert haar
+signalen aan dezelfde briefing. Deze navigatie bouwt geen tweede domeinmotor
+en maakt de volledige keten van ieder gebied niet automatisch gekwalificeerd.
+
+### De financiële verbinding
+
+De bestaande uitgavenadministratie kan een uitgave verbinden aan een opdracht
+en optioneel aan één bevestigde leveranciersopdracht. De schrijver controleert
+werkruimte, klant- en projectrechten, valuta, status, prijs en bronrelatie.
+Een leverancierskoppeling dekt in dit increment één volledige prijs in EUR.
+Een gedeeltelijke of afwijkende factuur wordt geweigerd met een verklaring;
+een andere of ontbrekende taak kan niet via een getypt id worden gekoppeld.
+
+Het kostenbeeld telt dezelfde leveranciersafspraak en gekoppelde uitgave
+precies eenmaal. Ingediend, goedgekeurd en betaald genoteerd blijven aparte
+standen. De functiescheiding en tekengrenzen blijven in de bestaande
+goedkeurings- en betaalroutes. Een uitgave indienen betaalt niets.
+
+Het opdrachtbedrag blijft een afspraak. Ontvangst wordt alleen getoond als de
+bestaande betaalwaarheid dezelfde werkruimte, opdracht, valuta en prijs draagt,
+bevestigd is en is afgehandeld. Een terugbetaling of controlegeval toont geen
+oude bruto-ontvangst. De bestaande providerfixture bewijst de verbinding met
+het echte callbackpad; dit is geen bewijs van een betaling bij een live provider.
+
+De ruimte na bekende kosten is uitdrukkelijk geen winst. Niet gekoppelde kosten,
+eigen arbeid, overhead en btw-afwikkeling kunnen ontbreken. Een lege kostenbron
+is onbekend. Een expliciete nulprijs kan wel nul zijn. Geen EUR-centen bij JPY,
+geen omrekening zonder wisselkoersbron en geen bankstand uit een offertelijst.
+
+### Scenario zonder bijwerking
+
+Een ondernemer kan prijs, arbeidsminuten, interne uurkosten, overige kosten
+en een inkoopwijziging doorrekenen. De basis zijn de bekende kosten, of een
+expliciet ingevulde eigen inkoopaanname. Ook de aanname nul moet worden ingevuld;
+de berekening vult geen ontbrekende bron op. De prijs van een geaccepteerde
+opdracht blijft behouden.
+
+Een inhoudsvingerafdruk bindt het scenario aan de getoonde gegevens. Nieuwe
+uitgaven, gewijzigde leveranciersafspraken, goedkeuringen en betaalstatus
+maken die bronversie oud; de ondernemer moet vernieuwen. De berekening schrijft
+geen offerte, taak, bedrag of betaalopdracht. Kasdata, personeelsbeschikbaarheid,
+fiscale winst en niet ingevoerde kosten staan als niet berekend vermeld.
+
+### Code- en toegangscontract
+
+| Onderdeel | Bestaande eigenaar / nieuwe aansluiting |
+|---|---|
+| Werk en klanten | `werkruimtes[code].projecten`, `kansen[].praktijk`, `klanten` en `taken` blijven canoniek |
+| Uitgaven | `uitgave-indienen.js` schrijft in de bestaande `uitgaven`; `uitgave-project.js` valideert de bronkoppeling |
+| Leesbeeld | `ondernemen.js`, `ondernemen-werk.js`, `ondernemen-geld.js`; geen nieuwe collectie |
+| Scenario | `ondernemen-scenario.js`; pure berekening, bedrag in kleinste valuta-eenheid |
+| HTTP | `POST /api/bedrijf/ondernemen` en `POST /api/bedrijf/ondernemen/scenario` |
+| Browser | Bestaande modulehouder in `werk.html`, met sessiegebonden levensduur en centrale ontwerpcomponent |
+
+Lezen vraagt project- en klantrechten. Kosten en betaalgegevens worden alleen
+opgehaald met geldrecht; het scenario vraagt dat recht opnieuw. Een externe
+mag niet via deze brede lezer binnenkomen. Voor indienen is een persoonlijk
+bevoegd account nodig; het gedeelde beheer-token dient geen uitgave in.
+
+Een opdrachtuitgave eist een herhaalsleutel. De actor en genormaliseerde inhoud
+worden samen met de uitgave duurzaam vastgelegd. Dezelfde sleutel met dezelfde
+inhoud herhaalt dezelfde uitgave, andere inhoud geeft een conflict. Zonder
+sleutel blijft de bestaande algemene uitgavenroute een nieuwe indiening.
+De ontvangst gaat pas na de duurzame commit terug naar de browser.
+
+De regressieproef vond dat een generieke antwoordcache een oud uitgaveantwoord
+na rechtenintrekking kon teruggeven. De drie generieke caches laten deze
+domeinroute en de twee lezers nu door naar de actuele toegangscontrole, volgens
+het bestaande uitsluitingsregister. De eigen domeinbon blijft verantwoordelijk
+voor herhaling. De test bewaakt dit, ook met een expliciete sleutel op een lezing.
+
+Het browserpaneel wist data en concepten bij sessiewissel. Een laat antwoord
+uit een vorige werkruimte of module mag geen gegevens terugplaatsen. Een
+onbevestigde indiening houdt binnen dezelfde sessie haar sleutel voor een retry.
+
+### Aantoonbare deeloplevering en resterend werk
+
+| Matrix | Wat dit increment toevoegt | Wat nog open is |
+|---|---|---|
+| A01, A02, X01 | Brongebonden opdrachtbriefing, filters en verklaarde prioritering | Kas, volledige capaciteit en overige domeinbeloften in dezelfde lijst |
+| A05, C02, C04 | Prijs-/kosten-/arbeidscenario op bronversie en expliciete aannames | Volledige bedrijfs-, kas- en capaciteitssimulatie |
+| B05, B07 | Bekende opdrachtkosten, uitgavenstatus en voorkomen van dubbeltelling | Volledige marge, boekhoudkundige periode, correcties, creditnota en bankreconciliatie |
+| E01, E02, E07 | Taken, geschreven uren, blokkades, uitvoerdatum en afspraak naast elkaar | Gekwalificeerde urenfacturatie, meerwerk en echte capaciteitsreservering |
+| F01 | Bevestigde leveranciersopdracht naar gecontroleerde uitgave | Deellevering, prijsverschil, retour en volledige inkoopadministratie |
+| H04, H05, H06 | Bestaande goedkeuring, duidelijke herkomst, actuele rechten en duurzame retry | Productieproef met meerdere PostgreSQL-workers en opslagfout tijdens gekoppelde indiening |
+
+De eerste volgende financiële aansluiting blijft de canonieke zakelijke
+factuurroute, inclusief juiste verkoper/entiteit, belastingbasis, correctie en
+debiteur. Het huidige `extern-vastgelegd` blijft een verwijzing en maakt nog
+steeds geen factuur. Daarna kunnen vervaldata en een geautoriseerde saldo-
+bron de kasvooruitblik voeden. Voor personeelscapaciteit moet eerst de expliciete
+relatie tussen werkruimtelid, dienstverband en planner beschikbaar zijn; een
+vrije naam op een taak is daarvoor geen identiteitsbewijs.
+
+De overige rijen uit de 73-delige matrix blijven de vervolgscope. Deze
+deeloplevering verklaart geen volledige voorraad-, MRP-, payroll-, marketing-,
+Odoo-connector- of autonome agentketen gereed. De nieuwe schrijver is nog geen
+nieuw Experience-commando en verleent Rahul geen extra uitvoeringsrecht.
+
+Gerichte controle: `ondernemen.test.js`, `ondernemen-http.test.js` en
+`ondernemen.e2e.js`, aangevuld met de bestaande uitgaven-, praktijk-, sessie-,
+leveranciers-, betaal- en idempotentieproeven. De browserproef gebruikt echte
+HTTP-routes op 390 en 1440 pixels. De HTTP-proef controleert gelijktijdige
+herhaling, functiescheiding, rechtenintrekking en een harde herstart. Deze lokale
+proeven vervangen geen PostgreSQL-productiecutover of expliciet releasebesluit.

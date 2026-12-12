@@ -1,5 +1,12 @@
 'use strict';
 const CONTRACTEN = {};
+for (const pad of ['ondernemen', 'ondernemen/scenario']) CONTRACTEN['POST /api/bedrijf/' + pad] = {
+  mutatieId: 'bedrijf.' + pad.replaceAll('/', '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: 'NOT_APPLICABLE',
+  nagekeken: 'Alleen lezen en rekenen in de actuele werkruimte. Klant- en projectrechten; geldvelden en scenario vragen geldrecht. Geen generieke antwoordcache.',
+  bewijs: { op: '2026-12-12', gemeten: 'test/ondernemen.test.js en test/ondernemen-http.test.js: scope, financiële afscherming, bronversies en ongewijzigde brongegevens.' },
+  afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
+};
 const paden = ['beeld', 'inrichten', 'aanbod', 'vraag', 'stap', 'delen', 'leverancier', 'betaalverzoek'];
 for (const pad of paden) CONTRACTEN['POST /api/bedrijf/praktijk/' + pad] = {
   mutatieId: 'bedrijf.praktijk.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },

@@ -65,6 +65,7 @@ module.exports = sctx => {
   app.post('/api/bedrijf/praktijk/beeld', (req, res) => {
     const g = poort(req, res); if (!g) return;
     const uit = V.beeld(g.w, req.body || {});
+    if (uit.error) return stuur(res, uit);
     uit.werk.forEach(x => { x.betaling = betalen.beeld(g.w,V.project(g.w,x.id),x); });
     stuur(res, { ...uit, rechten: g.rechten });
   });
@@ -92,5 +93,5 @@ module.exports = sctx => {
   require('./praktijk-gast')(sctx, deel, stuur, betalen);
   require('./praktijk-leverancier-routes')(sctx, leverancier, stuur);
   require('./praktijk-betalen-routes')(sctx, deel, betalen, stuur);
-  return { praktijk: { beeld: V.beeld, ...functies, wijzig } };
+  return { praktijkBetalen: betalen, praktijk: { beeld: V.beeld, ...functies, wijzig } };
 };

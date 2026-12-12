@@ -180,6 +180,8 @@
   function laad() {
     C.begin();
     var id = $('mKeuze').value;
+    $('vModules').classList.toggle('ds-on-module', id === 'ondernemen');
+    $('vModules').classList.toggle('wk-modules', id !== 'ondernemen');
     var m = MODULES[id];
     if (!m) return;
     $('mTitel').textContent = m.titel;

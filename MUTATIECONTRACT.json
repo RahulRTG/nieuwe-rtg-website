@@ -1,16 +1,49 @@
 {
  "stempel": {
-  "op": "2026-12-12T05:04:59.334Z",
-  "commit": "fd0953d7a",
-  "boomVuil": false,
+  "op": "2026-12-12T09:47:29.507Z",
+  "commit": "5503f2e",
+  "boomVuil": true,
   "boomAnders": 12,
   "instrument": "scripts/mutatiecontract.js",
-  "node": "v26.15.0",
+  "node": "v24.18.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "server/bedrijf/index.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
+    "server/bedrijf/praktijk-vorm.js",
+    "server/bedrijf/praktijk.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
+    "server/bedrijf/uitgave.js",
+    "server/bedrijf/uitgavebeeld.js",
+    "server/lib/eenmalig-geheim-routes.js",
+    "server/lib/idemsleutels-eigenaar.js",
+    "server/lib/idemsleutels-praktijk.js",
+    "server/lib/mutatiecontracten-beleidsmotor.js",
+    "server/lib/mutatiecontracten-praktijk.js",
+    "server/bedrijf/index.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
+    "server/bedrijf/praktijk-vorm.js",
+    "server/bedrijf/praktijk.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
+    "server/bedrijf/uitgave.js",
+    "server/bedrijf/uitgavebeeld.js",
+    "server/lib/eenmalig-geheim-routes.js",
+    "server/lib/idemsleutels-eigenaar.js",
+    "server/lib/idemsleutels-praktijk.js",
+    "server/lib/mutatiecontracten-beleidsmotor.js",
+    "server/lib/mutatiecontracten-praktijk.js"
+   ],
    "bestanden": [
     "IDEMBESLUIT.json",
     "IDEMPROEF.json",
@@ -131,6 +164,10 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
     "server/bedrijf/oplosbaar.js",
     "server/bedrijf/postbrug.js",
     "server/bedrijf/praktijk-betalen-routes.js",
@@ -167,6 +204,8 @@
     "server/bedrijf/toen.js",
     "server/bedrijf/uitdienst-gevolg.js",
     "server/bedrijf/uitdienst.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
     "server/bedrijf/uitgave.js",
     "server/bedrijf/uitgavebeeld.js",
     "server/bedrijf/uitval.js",
@@ -5178,7 +5217,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -6483,26 +6521,26 @@
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 24
   }
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5511,
-  "geclassificeerd": 5511,
+  "totaal": 5513,
+  "geclassificeerd": 5513,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3163,
-   "NOT_APPLICABLE": 1337,
+   "NOT_APPLICABLE": 1339,
    "PROTECTED": 771,
    "INTENTIONALLY_NON_IDEMPOTENT": 240
   },
-  "vastgesteldDoorMens": 2400,
+  "vastgesteldDoorMens": 2402,
   "afgeleidDoorScript": 3111,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4593,
    "PUBLIC": 85,
-   "OBJECT_SCOPED": 792,
+   "OBJECT_SCOPED": 794,
    "(niet af te leiden -- vraagt een verklaring)": 25,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
@@ -6511,7 +6549,7 @@
    "kale ronde: beschermd": 138,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 4881,
-   "niet gemeten": 364
+   "niet gemeten": 366
   },
   "voorstellen": {},
   "metingVan": "2026-09-29T18:39:11.935Z"
@@ -14180,6 +14218,44 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen",
+   "route": "POST /api/bedrijf/ondernemen",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen.scenario",
+   "route": "POST /api/bedrijf/ondernemen/scenario",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

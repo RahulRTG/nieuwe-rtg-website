@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T10:45:49.527Z",
-    "commit": "4a2bc3725",
+    "op": "2026-12-12T10:47:12.563Z",
+    "commit": "6273416f2",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -14870,12 +14870,19 @@
       "scherp": "gezakt"
     },
     "ontvanger.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/ontvanger.js",
-      "operator": "===->!==#0",
-      "gezakt": 6,
-      "geprobeerd": 1
+      "module": "server/kern/werk-bezorging.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-wervingbericht-bewijs/ontvanger.test.js.evidence.json",
+        "sha256": "1afc1d7733cb43443acd45144063049b1fc8f9c3ec27d2288e791be7fe6576dc",
+        "commit": "6273416f27a9aa48f61f307911e70424e8ed5afd",
+        "sourceSha256": "1d11e58244e2a483b2e27970d4272c17e5e0622f71d211651a6e484836019266",
+        "testSha256": "02e9e70d4f678847159dd71371982d27f49061efaf25733bcf1caa4901e23cec"
+      }
     },
     "ontwerp.test.js": {
       "soort": "puur",

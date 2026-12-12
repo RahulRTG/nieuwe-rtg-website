@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T11:53:37.059Z",
-    "commit": "75d6a6c43",
+    "op": "2026-12-12T12:07:28.276Z",
+    "commit": "6399b718e",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -23841,6 +23841,21 @@
       "operator": "&&->||#14",
       "gezakt": 1,
       "geprobeerd": 85
+    },
+    "verhalen-podium.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/betaalde-proefpas.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-beproeving-fixtures-mutatiebewijs/verhalen-podium.test.js.evidence.json",
+        "sha256": "ee91365833801c4735e9dc56286660a5ed65d2b409af44af34b37cd2f471a962",
+        "commit": "6399b718e4c3089d57c730eaea2c48efcba079dd",
+        "sourceSha256": "99effc1c820747fb6f5143fa0f9a774a8c8f19d194fc52c2dd91b43cad5bb1d9",
+        "testSha256": "b1ff8318e4d269988d35d17c1b3c39b6b48196d698c9fce6237c2ace9460d243"
+      }
     },
     "verhuur.test.js": {
       "soort": "server",

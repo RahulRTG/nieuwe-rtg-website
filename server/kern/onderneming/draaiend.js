@@ -27,6 +27,10 @@ module.exports = (L, hulp) => {
       return kas.kas(o, deb.debiteuren(o, t), cred.crediteuren(o, t), bel.belasting(o, t), t, dagen);
     },
     ondernemingKasSaldo: kas.kasSaldoZet,
+    ondernemingKas13Weken: (o, nu) => {
+      const t = Number.isFinite(nu) ? nu : Date.now();
+      return kas.kas13Weken(o, deb.debiteuren(o, t), cred.crediteuren(o, t), bel.belasting(o, t), t);
+    },
     ondernemingCapaciteit: cap.capaciteit,
     ondernemingPijplijn: pij.pijplijn,
     ondernemingVoorraad: vrd.voorraad,

@@ -83,6 +83,9 @@ test('echte werk-, leveranciers- en betaalroutes: scope, duurzame herhaling, ann
     const status=await api('/api/werk-gast/betaling/status',{sleutel:nieuw});assert.equal(status.status,200,JSON.stringify(status));
     assert.equal(status.body.betaling.stand.status,'BEVESTIGD');assert.equal(status.body.betaling.stand.afgehandeld,true);assert.equal(posten,1);
     assert.equal((await doe('beeld')).body.werk[0].betaling.stand.status,'BEVESTIGD');
+    const ondernemen = await api('/api/bedrijf/ondernemen', context);
+    assert.equal(ondernemen.status,200);assert.equal(ondernemen.body.opdrachten.find(x=>x.id===p).geld.ontvangstMinor,4200,
+      'ondernemerssturing leest hetzelfde afgehandelde providerbewijs');
     assert.equal((await api('/api/werk-gast/betaling/start',pay)).status,409,'geen tweede betaling na bevestiging');
     await doe('delen',{projectId:p,versie:await versie(),intrekken:true});
     assert.equal((await api('/api/werk-gast/betaling/status',{sleutel:nieuw})).status,404);

@@ -8,7 +8,7 @@ module.exports = ({ regelStand, betaalwijze, tekenwijze, euro }) => {
     return { stand, ontbreekt: s.ontbreekt, eist: s.eist };
   }
   const toon = (w, u) => Object.assign({ id: u.id, omschrijving: u.omschrijving, begunstigde: u.begunstigde,
-    factuur: u.factuur, iban: u.iban || null, bedrag: euro(u.waardeCenten), afdeling: u.afdeling, land: u.land,
+    factuur: u.factuur, projectId: u.projectId || null, leveranciersTaakId: u.leveranciersTaakId || null, iban: u.iban || null, bedrag: euro(u.waardeCenten), afdeling: u.afdeling, land: u.land,
     door: u.door.naam, at: u.at, betaald: u.betaald || null,
     goedkeuringen: (u.goedkeuringen || []).filter(k => !k.vervallen).map(k => ({ naam: k.naam, recht: k.recht, at: k.at })) },
   standVan(w, u));

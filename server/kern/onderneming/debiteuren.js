@@ -29,6 +29,7 @@
    dreigt de levering stil te vallen. De grenzen zijn rekenkunde en dus
    gedeeld; het advies is dat niet. */
 const OUD = require('./ouderdom');
+const { saldo } = require('../facturatie/afwikkeling');
 
 const TEKSTEN = {
   loopt: { label: 'Loopt nog', wat: 'Nog niet vervallen.' },
@@ -74,7 +75,9 @@ module.exports = ({ db }) => {
 
     const open = openVan(s.code).map(f => ({
       id: f.id, nummer: f.nummer, klant: f.koper.codenaam || f.koper.naam || null,
-      totaal: f.totaal, datum: f.datum, vervaldatum: f.vervaldatum || null
+      totaal: saldo(f).openMinor / 100, betwist: saldo(f).betwistMinor / 100,
+      kasBedrag: saldo(f).verwachtMinor / 100, origineel: f.totaal,
+      datum: f.datum, vervaldatum: f.vervaldatum || null
     }));
     const ing = OUD.deelIn(open, nuT, TEKSTEN);
 

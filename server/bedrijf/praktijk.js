@@ -18,7 +18,7 @@ module.exports = sctx => {
     return g;
   }
   function wijzig(g, soort, b, doe) {
-    if (!/^[\w-]{16,100}$/.test(b.idem || '')) return V.fout('Een herhaalsleutel is nodig. Vernieuw het formulier.');
+    if (typeof b.idem !== 'string' || !/^[\w-]{16,100}$/.test(b.idem)) return V.fout('Een herhaalsleutel is nodig. Vernieuw het formulier.');
     const sleutel = hash((g.l.id || 'beheer') + '|' + soort + '|' + b.idem);
     const inhoud = { ...b }; delete inhoud.idem; delete inhoud.lidToken; delete inhoud.beheerToken;
     const vinger = hash(JSON.stringify(inhoud));
@@ -31,7 +31,7 @@ module.exports = sctx => {
     const r = doe();
     if (!r.error) {
       (g.w.praktijkBonnen || (g.w.praktijkBonnen = {}))[sleutel] = { vinger,
-        antwoord: ['delen', 'leverancier'].includes(soort) ? { ok: true } : r };
+        antwoord: ['delen', 'leverancier'].includes(soort) ? { ok: true } : JSON.parse(JSON.stringify(r)) };
       save();
     }
     return r;
@@ -65,6 +65,7 @@ module.exports = sctx => {
   app.post('/api/bedrijf/praktijk/beeld', (req, res) => {
     const g = poort(req, res); if (!g) return;
     const uit = V.beeld(g.w, req.body || {});
+    if (uit.error) return stuur(res, uit);
     uit.werk.forEach(x => { x.betaling = betalen.beeld(g.w,V.project(g.w,x.id),x); });
     stuur(res, { ...uit, rechten: g.rechten });
   });
@@ -73,6 +74,10 @@ module.exports = sctx => {
     await kern.bijeen(() => {
       const g = poort(req, res, ['inrichten', 'aanbod', 'delen'].includes(soort) ? 'werkruimte' : 'project');
       if (!g) return;
+      if (soort === 'stap' && require('./praktijk-aanpassing').STAPPEN.includes(req.body?.stap) &&
+          (g.directie || !g.l.id || !['geld', 'geld.goedkeuren'].every(recht => g.rechten.includes(recht)))) {
+        r = { ...V.fout('Budget en afspraakwijzigingen vragen een persoonlijk account met financiële goedkeuringsrechten.', 403), recht: 'geld.goedkeuren' }; return;
+      }
       if (['leverancier','betaalverzoek'].includes(soort) &&
           !['werkruimte','geld','geld.goedkeuren'].every(recht => g.rechten.includes(recht))) {
         r = V.fout('U heeft ook werkruimtebeheer en financiële goedkeuringsrechten nodig.',403); return;
@@ -92,5 +97,5 @@ module.exports = sctx => {
   require('./praktijk-gast')(sctx, deel, stuur, betalen);
   require('./praktijk-leverancier-routes')(sctx, leverancier, stuur);
   require('./praktijk-betalen-routes')(sctx, deel, betalen, stuur);
-  return { praktijk: { beeld: V.beeld, ...functies, wijzig } };
+  return { praktijkBetalen: betalen, praktijk: { beeld: V.beeld, ...functies, wijzig } };
 };

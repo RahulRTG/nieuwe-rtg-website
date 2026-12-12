@@ -14,8 +14,8 @@
       "route": "/apps/werk.html",
       "file": "organisatie.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
-      "sourceHash": "669c96469f667bf5181fabf657329aa65e0fc07e5b5d83514c9ab06e7c96cb1a",
-      "imageHash": "205e49090ccca66e6f4fb5d2be350e501d28870809442c7fd712dbffdf007279"
+      "sourceHash": "886ac0ae7a22696363fa2d0a5883acd474232cbd61144f5c54c8c25085ecaa8b",
+      "imageHash": "863454c079574e08ac5aadb8fd7aca86195223313ac0a97758443cc7008d1db5"
     },
     {
       "id": "partner",

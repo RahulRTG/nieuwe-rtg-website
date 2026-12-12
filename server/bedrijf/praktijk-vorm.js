@@ -36,8 +36,13 @@ function project(w, id) {
 }
 function details(w, p) { return (p && pak(w.kansen, p.praktijkRef) || {}).praktijk || null; }
 function beeld(w, b = {}) {
-  const offset = Number.isSafeInteger(b.offset) && b.offset >= 0 ? b.offset : 0;
+  let offset = Number.isSafeInteger(b.offset) && b.offset >= 0 ? b.offset : 0;
   const alle = Object.values(w.projecten || {}).filter(p => details(w, p)).reverse();
+  if (b.projectId) {
+    const index = alle.findIndex(p => p.id === b.projectId);
+    if (index < 0) return fout('Deze opdracht is niet gevonden in uw werkruimte.', 404);
+    offset = Math.floor(index / 50) * 50;
+  }
   const perProject = new Map();
   for (const t of Object.values(w.taken || {})) {
     if (!perProject.has(t.projectId)) perProject.set(t.projectId, []);

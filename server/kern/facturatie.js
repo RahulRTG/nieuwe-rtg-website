@@ -49,7 +49,8 @@ function maakFacturatie({ db, save, crypto, findSupplier, keyVanCodenaam, notify
       return { uit: { error: 'Deze boeking vereist een duurzame opslagbundel.', status: 503 } };
     return deelMotor.boekInBundel(data);
   }
-  return { SOORTEN, boek, boekInBundel, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai };
+  const afwikkeling = require('./facturatie/afwikkeling')({ vind, save, crypto, nu, inBundel });
+  return { SOORTEN, boek, boekInBundel, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai, ...afwikkeling };
 }
 
 module.exports = { maakFacturatie };

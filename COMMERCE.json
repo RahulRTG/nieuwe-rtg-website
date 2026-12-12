@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-12",
   "gemeten": {
-    "bestanden": 3378,
+    "bestanden": 3394,
     "domeinenTotaal": 817,
     "koopbareVormen": 640,
     "koopbareDomeinen": 137,
     "envelopDrempel": 9,
     "envelop": 40,
-    "veldenDomeineigen": 820,
-    "veldenNietEnvelop": 1101,
+    "veldenDomeineigen": 823,
+    "veldenNietEnvelop": 1104,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
@@ -17,12 +17,12 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 126,
+    "optellingen": 129,
     "optelDomeinen": 64,
     "optelCenten": 70,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 51
+    "optelOnbekend": 54
   },
   "envelop": [
     "aantal",
@@ -3059,6 +3059,16 @@
       ]
     },
     {
+      "domein": "bedrijf",
+      "plekken": 4,
+      "waar": [
+        "server/bedrijf/beeld.js",
+        "server/bedrijf/klant-pijplijn.js",
+        "server/bedrijf/ondernemen-budget.js",
+        "server/bedrijf/ondernemen-geld.js"
+      ]
+    },
+    {
       "domein": "kern/commerce",
       "plekken": 3,
       "waar": [
@@ -3107,6 +3117,14 @@
       "waar": [
         "server/kern/command/operator.js",
         "server/kern/command/toezicht.js"
+      ]
+    },
+    {
+      "domein": "kern/facturatie",
+      "plekken": 2,
+      "waar": [
+        "server/kern/facturatie/afwikkeling.js",
+        "server/kern/facturatie/loket.js"
       ]
     },
     {
@@ -3171,22 +3189,6 @@
       "waar": [
         "server/kern/retail/assortiment.js",
         "server/kern/retail/klant.js"
-      ]
-    },
-    {
-      "domein": "kern/sportclub",
-      "plekken": 2,
-      "waar": [
-        "server/kern/sportclub/stadion.js",
-        "server/kern/sportclub/zakelijk.js"
-      ]
-    },
-    {
-      "domein": "kern/thuis",
-      "plekken": 2,
-      "waar": [
-        "server/kern/thuis/aanbod.js",
-        "server/kern/thuis/extra.js"
       ]
     }
   ]

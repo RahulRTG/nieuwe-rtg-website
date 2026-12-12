@@ -31,12 +31,9 @@
    die opdracht. De stand wordt BEREKEND, en nergens met de hand gezet. */
 'use strict';
 
-const EENHEID = require('../kern/geld/eenheid');
-
 module.exports = (sctx) => {
-  const { app, save, schoon, nu, rid, werkPoort, log, eigenVeld, kern } = sctx;
+  const { app, save, schoon, nu, werkPoort, log, eigenVeld, kern } = sctx;
   const U = (w) => { if (!w.uitgaven) w.uitgaven = {}; return w.uitgaven; };
-  const ibanVan = (v) => { const x = String(v || '').replace(/\s/g, '').toUpperCase(); return /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(x) ? x : null; };
   const euro = (c) => (Number(c || 0) / 100).toFixed(2);
 
   // Late binding: de regelpoort wordt na de uitgavelaag aangesloten.
@@ -45,25 +42,15 @@ module.exports = (sctx) => {
     betaalwijze: w => sctx.betaalwijze(w), tekenwijze: w => sctx.tekenwijze(w) });
   const { standVan, toon } = beeld;
 
-  app.post('/api/bedrijf/uitgave/maak', (req, res) => {
-    const g = werkPoort(req, res, 'geld'); if (!g) return;
-    if (g.directie || !g.l.id) return res.status(403).json({
-      error: 'Een uitgave dient een lid met een eigen sleutel in, niet het beheer-token. Anders is niet te zien wie hem maakte, en dan kan niemand toetsen dat de indiener hem niet zelf goedkeurt.' });
-    const omschrijving = schoon(req.body.omschrijving, 160);
-    const begunstigde = schoon(req.body.begunstigde, 80);
-    const centen = EENHEID.naarCenten(Number(req.body.bedrag)) || 0;
-    if (!omschrijving || !begunstigde) return res.status(400).json({ error: 'Een uitgave heeft een omschrijving en een begunstigde.' });
-    if (!(centen > 0)) return res.status(400).json({ error: 'Een uitgave heeft een bedrag boven nul, in euro.' });
-    const u = { id: rid(5), omschrijving, begunstigde, factuur: schoon(req.body.factuur, 40) || null,
-      waardeCenten: centen, afdeling: schoon(req.body.afdeling, 40) || null,
-      land: (schoon(req.body.land, 2) || '').toUpperCase() || null, iban: ibanVan(req.body.iban),
-      door: { lidId: g.l.id, naam: g.l.naam }, at: nu(), goedkeuringen: [], betaald: null };
-    U(g.w)[u.id] = u;
-    log(g.w, g.l, 'uitgave-ingediend', u.id, euro(centen));
-    save();
-    const t = toon(g.w, u);
-    res.json({ ok: true, uitgave: t,
-      let: 'Ingediend. Nodig: goedkeuring namens ' + t.ontbreekt.join(' en ') + ', door een ander dan u. RTG verplaatst geen geld: na de goedkeuring wordt hij buiten RTG betaald.' });
+  const indienen = require('./uitgave-indienen')(sctx, toon);
+  app.post('/api/bedrijf/uitgave/maak', async (req, res) => {
+    let r;
+    await kern.bijeen(() => {
+      const g = werkPoort(req, res, 'geld'); if (!g) return;
+      r = indienen(g, req.body || {});
+      if (r.ok && !r.herhaald) save();
+    }, { duurzaam: true });
+    if (r) { res.set('Cache-Control', 'no-store'); res.status(r.status || 200).json(r); }
   });
 
   app.post('/api/bedrijf/uitgaven', (req, res) => {

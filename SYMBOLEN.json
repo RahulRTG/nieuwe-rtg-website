@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-12",
-  "commit": "edf2fa6c9",
-  "seconden": 4.9,
+  "commit": "e5c39ae4e",
+  "seconden": 5.3,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -8221,7 +8221,7 @@
   "uitvoerOnvolledig": 12,
   "uitvoerZonderNamen": 2868,
   "zonderUitvoer": 1044,
-  "requireKanten": 9148
+  "requireKanten": 9149
  },
  "nietGelezen": [
   {
@@ -33458,13 +33458,13 @@
     {
      "naam": "geef",
      "soort": "functie",
-     "lijn": 16,
+     "lijn": 11,
      "geexporteerd": false
     },
     {
      "naam": "lees",
      "soort": "functie",
-     "lijn": 22,
+     "lijn": 17,
      "geexporteerd": false
     }
    ],
@@ -33474,10 +33474,11 @@
      "maakCelkaart"
     ]
    },
-   "requires": [],
+   "requires": [
+    "server/lib/sleutelbestand.js"
+   ],
    "extern": [
     "crypto",
-    "fs",
     "path"
    ],
    "gebruiktDoor": [
@@ -195134,6 +195135,7 @@
     "server/accounts/index.js",
     "server/db/geheugen-kluis.js",
     "server/foundation/basis.js",
+    "server/kern/appstore/celkaart.js",
     "server/kern/bearercode-sleutelring.js",
     "server/kern/care/intakesleutel.js",
     "server/kern/dyncode.js",

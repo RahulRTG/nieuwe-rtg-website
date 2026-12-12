@@ -3336,3 +3336,26 @@ rollback, herstart, V2/V3, migratie en export. Een synthetische proef met 2000
 records en 2000 bewijsverwijzingen maakt exact dezelfde 2,5 MB opslagtekst;
 hergebruik verlaagt de lokale mediane omzetting van circa 3 naar 1 ms.
 Dat is diagnostiek, geen vervanging van de geïsoleerde prestatietoets.
+
+## 117. Bankinstellingen volledig keuren en hun audit afwachten
+
+Een opdracht met een geldige rente of tariefwaarde en een ongeldig later veld
+kon eerder al een deel van de bankregiestand wijzigen. Een latere save kon die
+afgewezen deelwijziging alsnog bewaren. De instellingseigenaar keurt nu eerst
+alle waarden in een afzonderlijk wijzigingsobject. Pas na volledige goedkeuring
+worden bestaande instellingen en de genoemde tarieven aangepast. Afgewezen
+invoer maakt ook geen ontbrekende standaardwaarden aan.
+
+De instellingenroute gebruikt nu dezelfde duurzame besluitfunctie als de
+andere bankregiehandelingen. Zij wacht op de uitvoeringsaudit en bevestigt pas
+na de gezamenlijke opslag; de schermmelding volgt daarna. Rente, walletplafond
+en puntenplafond blijven afzonderlijk in de bestaande audittekst staan. De
+bestaande autorisatie, bedragen en grenzen veranderen niet. Deze besluitfunctie
+belooft bij een auditstoring geen rollback; zij geeft dan geen succes terug.
+
+Vier nieuwe controles falen op de vorige bron. Na herstel slagen alle vijftien
+gerichte tests: drie gedeeltelijk ongeldige opdrachten laten niets achter,
+een geldige opdracht behoudt niet genoemde tarieven, en instelling plus audit
+delen één FULL-commit. Echte HTTP-antwoorden voor instellingen, ledenbank en
+noodstop overleven daarna SIGKILL en herstart op JSON en SQLite. Alleen eigen
+tijdelijke testdata is gebruikt, zonder externe betaling of productiewijziging.

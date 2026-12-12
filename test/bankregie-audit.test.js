@@ -32,3 +32,47 @@ test('expliciet auditfoutantwoord wordt geen succesvol bankantwoord',async t=>{
   const r=await p.bank.bankLedenZet({aan:true,audit:async()=>fout});
   assert.equal(r.status,503);assert.equal(r.error,fout.error);assert.notEqual(r.ok,true);
 });
+
+for(const [naam,invoer] of [
+  ['rente voor ongeldige roodlimiet',{spaarrenteBp:175,roodLimietEuro:-1}],
+  ['eerste tarief voor ongeldig tweede tarief',{tarieven:{sepaUitCenten:25,spoedCenten:-1}}],
+  ['walletplafond voor ongeldig puntenplafond',{walletPlafondEuro:6000,puntenPlafondEuro:6000}]
+]) test('ongeldige bankinstellingen wijzigen geen eerdere velden: '+naam,async t=>{
+  const p=setup(t),voor=JSON.stringify(p.db.data.bankregie);
+  const r=await p.bank.bankInstellingenZet(invoer);
+  assert.equal(r.status,400);
+  assert.equal(JSON.stringify(p.db.data.bankregie),voor,'geweigerde invoer mag ook geen gedeeltelijke bankinstelling of defaults bewaren');
+  p.save();
+  assert.equal(JSON.stringify(p.lees('bankregie')),voor,'een latere save neemt geen afgewezen deelwijziging mee');
+});
+
+test('bankinstellingen wachten op audit en worden samen duurzaam bevestigd',async t=>{
+  const p=setup(t);let vrij,klaar=false;
+  const {DatabaseSync}=require('node:sqlite'),exec=DatabaseSync.prototype.exec,modes=[];
+  t.mock.method(DatabaseSync.prototype,'exec',function(sql){
+    if(sql==='COMMIT')modes.push(this.prepare('PRAGMA synchronous').get().synchronous);
+    return exec.call(this,sql);
+  });
+  const wacht=new Promise(r=>{vrij=r;});
+  const belofte=Promise.resolve(p.bank.bankInstellingenZet({spaarrenteBp:175,
+    audit:async()=>{await wacht;return p.audit('synthetische tester','bankinstelling bevestigd');}}));
+  belofte.then(()=>{klaar=true;},()=>{klaar=true;});await new Promise(setImmediate);
+  const teVroeg=klaar,voorAudit=p.lees('bankregie').spaarrenteBp;
+  vrij();const r=await belofte;
+  assert.equal(teVroeg,false,'bankinstellingen bevestigen niet voordat hun audit is bewaard');
+  assert.equal(voorAudit,undefined,'geen afzonderlijke instellingcommit vóór audit');
+  assert.equal(r.ok,true);assert.equal(p.lees('bankregie').spaarrenteBp,175);
+  assert.equal(p.lees('kantoorAudit').filter(x=>x.wat==='bankinstelling bevestigd').length,1);
+  assert.deepEqual(modes,[2],'instelling en audit delen één bevestigde FULL-commit');
+});
+
+test('een volledig geldige bankopdracht bewaart alle velden en behoudt overige tarieven',async t=>{
+  const p=setup(t);p.db.data.bankregie.tarieven={sepaUitCenten:10,spoedCenten:20,passenCenten:30};p.save();
+  const r=await p.bank.bankInstellingenZet({spaarrenteBp:175,roodLimietEuro:21,
+    tarieven:{sepaUitCenten:55},walletPlafondEuro:6000,puntenPlafondEuro:1000});
+  assert.equal(r.ok,true);
+  const b=p.lees('bankregie');
+  assert.deepEqual([b.spaarrenteBp,b.roodLimietCenten,b.walletPlafondCenten,b.puntenTegoedMaxCenten],
+    [175,2100,600000,100000]);
+  assert.deepEqual(b.tarieven,{sepaUitCenten:55,spoedCenten:20,passenCenten:30});
+});

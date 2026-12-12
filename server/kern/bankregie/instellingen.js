@@ -37,23 +37,23 @@ module.exports = (ctx) => {
   const { d, save } = ctx;
 
   function instellingenZet({ spaarrenteBp: rente, roodLimietEuro, tarieven, walletPlafondEuro, puntenPlafondEuro }) {
-    const b = d();
+    const wijziging = {}, tariefWijziging = {};
     if (rente != null) {
       const bp = Math.round(Number(rente));
       if (!Number.isFinite(bp) || bp < 0 || bp > RENTE_BP_MAX) return { status: 400, error: 'De spaarrente moet tussen 0 en 20% liggen.' };
-      b.spaarrenteBp = bp;
+      wijziging.spaarrenteBp = bp;
     }
     if (roodLimietEuro != null) {
       const centen = Math.round(Number(roodLimietEuro) * 100);
       if (!Number.isFinite(centen) || centen < 0 || centen > ROOD_MAX_CENTEN) return { status: 400, error: 'De rood-staan-limiet moet tussen 0 en 50.000 euro liggen.' };
-      b.roodLimietCenten = centen;
+      wijziging.roodLimietCenten = centen;
     }
     if (tarieven && typeof tarieven === 'object') {
       for (const naam of ['sepaUitCenten', 'spoedCenten', 'passenCenten']) {
         if (tarieven[naam] == null) continue;
         const c = Math.round(Number(tarieven[naam]));
         if (!Number.isFinite(c) || c < 0 || c > FOOI_MAX_CENTEN) return { status: 400, error: 'Een tarief moet tussen 0 en 1000 euro liggen.' };
-        b.tarieven[naam] = c;
+        tariefWijziging[naam] = c;
       }
     }
     if (walletPlafondEuro != null) {
@@ -61,14 +61,18 @@ module.exports = (ctx) => {
       if (!Number.isFinite(centen) || centen < WALLET_PLAFOND_MIN || centen > WALLET_PLAFOND_MAX)
         return { status: 400, error: 'Het walletplafond moet tussen ' + (WALLET_PLAFOND_MIN / 100) +
           ' en ' + (WALLET_PLAFOND_MAX / 100) + ' euro liggen. Lager breekt het automatisch bijladen.' };
-      b.walletPlafondCenten = centen;
+      wijziging.walletPlafondCenten = centen;
     }
     if (puntenPlafondEuro != null) {
       const centen = Math.round(Number(puntenPlafondEuro) * 100);
       if (!Number.isFinite(centen) || centen < 0 || centen > PUNTEN_PLAFOND_MAX)
         return { status: 400, error: 'Het punten-tegoedplafond moet tussen 0 en ' + (PUNTEN_PLAFOND_MAX / 100) + ' euro liggen.' };
-      b.puntenTegoedMaxCenten = centen;
+      wijziging.puntenTegoedMaxCenten = centen;
     }
+    // Keur de hele opdracht vóór de eerste wijziging, ook vóór luie defaults.
+    const b = d();
+    Object.assign(b, wijziging);
+    Object.assign(b.tarieven, tariefWijziging);
     save();
     return { ok: true, spaarrenteBp: b.spaarrenteBp, roodLimietCenten: b.roodLimietCenten, tarieven: { ...b.tarieven },
       walletPlafondCenten: b.walletPlafondCenten, puntenTegoedMaxCenten: b.puntenTegoedMaxCenten };

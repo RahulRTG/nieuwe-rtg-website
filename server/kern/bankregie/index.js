@@ -156,7 +156,8 @@ function maakBankregie({ db, save, bijeen }) {
     bankLedenAan: ledenAan,
     bankLedenZet: ({ aan, wie, audit } = {}) => besluit(() => ledenZet({ aan, wie }), audit),
     bankPlafonds: plafonds,
-    bankInstellingenZet: inst.instellingenZet, bankregieOverzicht: overzicht
+    bankInstellingenZet: ({ audit, ...invoer } = {}) => besluit(() => inst.instellingenZet(invoer), audit),
+    bankregieOverzicht: overzicht
   };
 }
 

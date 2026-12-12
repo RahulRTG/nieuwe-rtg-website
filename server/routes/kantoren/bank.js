@@ -115,13 +115,14 @@ module.exports = (ctx) => {
     if (r.ok) sync();
     return r;
   }));
-  app.post('/api/office/bank/instellingen', officeAuth, (req, res) => veilig(res, () => {
-    const r = kern.bankInstellingenZet(req.body || {});
+  app.post('/api/office/bank/instellingen', officeAuth, (req, res) => veilig(res, async () => {
     /* De plafonds staan APART in het auditspoor en niet samengevat als
        "instellingen gewijzigd": ze zijn de grond onder een besluit, en wie
        later vraagt wanneer die grond is verzet, hoort dat te kunnen lezen. */
-    if (r.ok) { afdelingen.audit(naam(req), 'RTG Bank-instellingen gewijzigd (spaarrente ' + (r.spaarrenteBp / 100) +
-      '%, walletplafond EUR ' + (r.walletPlafondCenten / 100) + ', punten-tegoedplafond EUR ' + (r.puntenTegoedMaxCenten / 100) + ')'); sync(); }
+    const r = await kern.bankInstellingenZet({ ...(req.body || {}),
+      audit: u => afdelingen.audit(naam(req), 'RTG Bank-instellingen gewijzigd (spaarrente ' + (u.spaarrenteBp / 100) +
+        '%, walletplafond EUR ' + (u.walletPlafondCenten / 100) + ', punten-tegoedplafond EUR ' + (u.puntenTegoedMaxCenten / 100) + ')') });
+    if (r.ok) sync();
     return r;
   }));
 

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T13:29:03.764Z",
-    "commit": "e662585f9",
+    "op": "2026-12-12T13:38:08.283Z",
+    "commit": "f597cb917",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -2087,31 +2087,31 @@
     "bankregie-audit.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/bankregie/index.js",
+      "module": "server/kern/bankregie/instellingen.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 3,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-11-11/kan-je-alle-agenten-die-vast/validation/mutations-b24dfb/bankregie-audit.test.js.evidence.json",
-        "sha256": "33d16a287aed1809b3414b325eac7ba198b85ceb217cd9c591e8447987ce76d0",
-        "commit": "b24dfbf813d31149b327dcc927819f9ddd1f2591",
-        "sourceSha256": "80e0be799b8759b11aa0748fbfa8c9fd2c5dd245dbd8cb84907638267c0b5fc5",
-        "testSha256": "4f1e176c953a2db4191fb1f141266619f55ed34ee4ceae4f4b5be6786124a9b2"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-bankinstellingen-mutatiebewijs/bankregie-audit.test.js.evidence.json",
+        "sha256": "1ea32e3b957c0413fc28a7deb39072ddd8c1ecbb84cc2a5fc953f31317540343",
+        "commit": "f597cb917a2a53a067e641efa0943b7e5e6ee556",
+        "sourceSha256": "5ad0a30bfdfc0d06296a24c6efb9e083172576c5776016c57a3e8c76240f973b",
+        "testSha256": "ee282be5da9fd1d9b8812c62f69b35a51e036f013c8db9e3dc5501811fbcc564"
       }
     },
     "bankregie-http-crash.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/bankregie/index.js",
+      "module": "server/routes/kantoren/bank.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-11-11/kan-je-alle-agenten-die-vast/validation/mutations-b24dfb/bankregie-http-crash.test.js.evidence.json",
-        "sha256": "d028759355ed9c768ac72d7070c290f0ac74c1f2b1aba3050523348d62cd2618",
-        "commit": "b24dfbf813d31149b327dcc927819f9ddd1f2591",
-        "sourceSha256": "80e0be799b8759b11aa0748fbfa8c9fd2c5dd245dbd8cb84907638267c0b5fc5",
-        "testSha256": "5a0f70f073b515fa64aeba881ecdbd02aa28fe04d409e88d09616e2a22c5f27b"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-bankinstellingen-mutatiebewijs/bankregie-http-crash.test.js.evidence.json",
+        "sha256": "694756cb87650bf1387e051ab46a09c14b06136e94e831350a3451ea834d2877",
+        "commit": "f597cb917a2a53a067e641efa0943b7e5e6ee556",
+        "sourceSha256": "f9708f5458cec4fd30a85449c4714bbf2ffc7c5f43e016744c6914d4eddc6ba1",
+        "testSha256": "075055a8d1eeccf67ad59c2610d27b16014ee3683d481685040d572574a448ff"
       }
     },
     "bankscherm.e2e.js": {

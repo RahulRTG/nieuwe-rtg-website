@@ -252,12 +252,17 @@ De hostbestanden staan standaard in `./backups`. Zet
 voordat je Compose start; een back-up op dezelfde fysieke schijf beschermt
 niet tegen schijfverlies.
 
-Herstellen:
+Herstellen gebeurt naar een **lege, afzonderlijke datamap**. Kopieer nooit een
+nieuwe SQLite-snapshot over een oude database met achtergebleven `-wal`- of
+`-shm`-bestanden. Bewaar de oude datamap voor diagnose en stel het nieuwe pad als
+`RTG_DATA_DIR` in de serviceconfiguratie in voordat de service opnieuw start:
 
 ```bash
 systemctl stop rtg                      # of: docker compose down
-cp <datamap>/backups/<datum>/* <datamap>/
+install -d -m 700 <lege-herstelmap>
+cp -a <datamap>/backups/<datum>/. <lege-herstelmap>/
 export RTG_VAULT_KEY=...  RTG_SECRET_KEY=...   # uit de secrets manager
+# Configureer RTG_DATA_DIR=<lege-herstelmap> in de gestopte service.
 systemctl start rtg
 ```
 

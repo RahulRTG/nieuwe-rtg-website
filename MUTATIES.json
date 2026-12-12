@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T11:04:16.353Z",
-    "commit": "18b88866b",
+    "op": "2026-12-12T11:25:55.483Z",
+    "commit": "699224644",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -1927,6 +1927,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 5,
       "scherp": "gezakt"
+    },
+    "backup-sqlite-snapshot.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/opzet/backup-sqlite.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-backup-snapshot-mutatiebewijs/backup-sqlite-snapshot.test.js.evidence.json",
+        "sha256": "bfc0656fc9a8290a0018888ae81c0b38c36de8d80be35953f912bd9c95dc0a91",
+        "commit": "699224644e7186c42b3b0986e9f858050d9860f1",
+        "sourceSha256": "b90d80c2ac5aa968e7017254380a12f58d4eda4c1ca4c671848786fc701cbdad",
+        "testSha256": "dda8931551a2373e38ee1f3d21b38dcd44962fc53ffa8d9bdb0b70073bfafa77"
+      }
     },
     "backupstand.test.js": {
       "soort": "puur",

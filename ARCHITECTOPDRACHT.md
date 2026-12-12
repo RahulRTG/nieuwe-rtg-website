@@ -391,9 +391,20 @@ worden niet als afhankelijkheid teruggevolgd. Gedeelde `public/shared/`- en
 projectie vult de bestaande registers aan en maakt hun kennisgaten niet
 onzichtbaar.
 
-De preflight is in deze fase adviserend. Hij wordt pas een verplichte poort na
-representatieve vergelijking, nul gemiste verplichte tests en een afzonderlijk
-eigenaarsbesluit.
+De CLI geeft alleen exitcode **0** als het rapport geldig is én het afgeleide
+oordeel `VALID` is. `INSUFFICIENT_CONTEXT`, `CONFLICT` en een ongeldig rapport
+geven exitcode **2**. Een geldig beschreven kennisgat is geen geslaagde
+voorcontrole. Dit geldt gelijk voor tekst en `--json`; een aanroeper kan zo
+zijn volgende stap op succes laten wachten.
+
+De preflight is nog geen verplichte uitvoerder: hij verleent geen rechten,
+houdt geen schrijverslot vast en voorkomt niet dat een agent hem overslaat.
+Ook betekent `VALID` geen product- of vrijgavebewijs; de lokale Git-ref heeft
+zonder fetch geen bewezen actualiteit. Verplichte toepassing op iedere
+opdracht vraagt de afzonderlijke uitvoerder met beperkte rechten en een
+onafhankelijke integratiepoort. De eigenaar heeft die afdwinging op
+12 december 2026 opgedragen. Representatieve vergelijking en nul gemiste
+verplichte tests blijven voorwaarden voor die uitrol.
 
 ---
 

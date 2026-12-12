@@ -22,13 +22,15 @@ function lees(w, p, taken, vandaag, index) {
   const geschreven = taken.flatMap(t => t.urenlijst || []);
   const uren = taken.reduce((n, t) => n + (Number.isFinite(t.uren) && t.uren >= 0 ? t.uren : 0), 0);
   return { id: p.id, naam: p.naam, klant: V.pak(w.klanten, x.klantId)?.naam || 'Relatie verwijderd',
-    stand: x.stand, versie: x.versie, datum: x.datum || null, locatie: x.locatie || null,
+    stand: x.stand, versie: x.versie, datum: x.datum || null, locatie: x.locatie || null, factuurRef: x.factuurRef || null,
     bron: { werkruimte: w.code, soort: 'project', id: p.id, kansId: p.praktijkRef, versie: x.versie },
     praktijkOffset: Math.floor(index / 50) * 50,
     taken: { totaal: taken.filter(t => !t.geannuleerd).length, open: open.length,
       klaar: taken.filter(t => !t.geannuleerd && t.kolom === 'klaar').length,
       geblokkeerd: geblokkeerd.length, teLaat: teLaat.length,
-      uren: geschreven.length || uren > 0 ? uren : null },
+      uren: geschreven.length || uren > 0 ? uren : null,
+      factureerbaar: geschreven.filter(r => r.status === 'goedgekeurd' && r.factureerbaar && !r.factuurRef && r.lidId && r.beoordeeldDoor)
+        .map(r => ({ id: r.id, datum: r.datum, minuten: r.minuten, omschrijving: r.omschrijving })) },
     signalen, geld: null };
 }
 module.exports = { lees, STANDEN };

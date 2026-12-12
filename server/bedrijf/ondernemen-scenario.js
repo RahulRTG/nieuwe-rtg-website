@@ -3,6 +3,7 @@ const V = require('./praktijk-vorm');
 // Expliciete aannames, geen voorspelling, mutatie of automatische prijszetting.
 module.exports = (opdracht, b) => {
   if (b.bronVersie !== opdracht.bronVersie) return V.fout('De brongegevens zijn gewijzigd. Vernieuw het overzicht en reken opnieuw.', 409);
+  const milieu = require('./ondernemen-milieu')(b.milieu); if (milieu.error) return milieu;
   const g = opdracht.geld;
   if (!g) return V.fout('Financiële inzage is nodig voor deze berekening.', 403);
   if (!V.prijs(b.prijsMinor) || !V.prijs(b.uurtariefMinor) || !V.prijs(b.overigeKostenMinor) ||
@@ -19,7 +20,7 @@ module.exports = (opdracht, b) => {
   const totaleKostenMinor = inkoopMinor + arbeidMinor + b.overigeKostenMinor;
   const ruimteMinor = b.prijsMinor - totaleKostenMinor;
   return { ok: true, soort: 'scenario', bron: opdracht.bron, bronVersie: opdracht.bronVersie,
-    valuta: g.valuta, decimalen: g.decimalen,
+    valuta: g.valuta, decimalen: g.decimalen, milieu: milieu.berekening,
     aannames: { prijsMinor: b.prijsMinor, minuten: b.minuten, uurtariefMinor: b.uurtariefMinor,
       overigeKostenMinor: b.overigeKostenMinor, inkoopWijzigingBp: b.inkoopWijzigingBp,
       inkoopBasisMinor: basisKosten, inkoopBron: eigenBasis ? 'eigen aanname' : 'bekende bronnen' },

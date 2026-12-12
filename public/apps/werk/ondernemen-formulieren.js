@@ -14,7 +14,7 @@
       getal('overigeKosten', 'Overige kosten in ' + g.valuta, '', String(1 / unit)) +
       '<label>Eigen inkoopaanname in ' + e(g.valuta) + ' (leeg = bekende kosten)<input class="veld" type="number" name="inkoopBasis" min="0" step="' + (1 / unit) + '"></label>' +
       getal('inkoopPct', 'Wijziging bekende inkoop en uitgaven (%)', '0', '0.01', '-100') +
-      '</div><button class="knop" type="submit">Scenario berekenen</button><div data-on-uit role="status" aria-live="polite"></div></form></details>';
+      '</div>' + window.RTGWorkMilieu.formulier() + '<button class="knop" type="submit">Scenario berekenen</button><div data-on-uit role="status" aria-live="polite"></div></form></details>';
   }
   function formUitgave(p, mag) {
     const g = p.geld;

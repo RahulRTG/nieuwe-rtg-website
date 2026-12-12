@@ -13,6 +13,7 @@ module.exports = ({ store, nu, factuurSave, sseToSupplier, ctx }) => {
       return { status: 403, error: 'Alleen de verkoper kan een factuur afboeken.' };
     }
     const naar = betaald !== false;
+    if (f.afwikkelingen?.length) return { status: 409, error: 'Deze factuur heeft deelbetalingen of een geschil. Gebruik de afwikkeling met correctiehistorie.' };
     if (!!f.betaald === naar) return { status: 200, ok: true, betaald: naar, ongewijzigd: true };
     f.betaald = naar;
     f.betaaldAt = naar ? nu() : null;

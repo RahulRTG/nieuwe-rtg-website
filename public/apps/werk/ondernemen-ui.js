@@ -19,15 +19,16 @@
       '<h4>Gekoppelde uitgaven</h4>' + (g.uitgaven.length ? '<ul>' + g.uitgaven.map(u => '<li>' + e(u.omschrijving) + ' · ' + e(geld(u.bedragMinor, g)) +
         ' · ' + e(u.stand) + ' · kenmerk ' + e(u.id) + '</li>').join('') + '</ul>' : '<p>Geen uitgaven aan deze opdracht gekoppeld.</p>') +
       '<ul class="stil">' + g.onbekend.map(x => '<li>' + e(x.reden) + '</li>').join('') + '</ul>' +
-      window.RTGWorkOndernemenFormulieren.uitgave(p, mag) + window.RTGWorkOndernemenFormulieren.scenario(p);
+      window.RTGWorkOndernemenFormulieren.uitgave(p, mag) + window.RTGWorkOndernemenFormulieren.scenario(p) + window.RTGWorkFactuur.formulier(p);
   }
   function opdracht(p, d) {
     return '<details class="ds-on-opdracht" data-on-project="' + e(p.id) + '"><summary><b>' + e(p.naam) + '</b> · ' + e(p.klant) +
       ' <span class="tag">' + e(p.stand) + '</span></summary><p>' + e(p.datum || 'Uitvoerdatum nog niet bepaald') +
       (p.locatie ? ' · ' + e(p.locatie) : '') + '</p>' +
       '<p>Voortgang: ' + p.taken.klaar + ' van ' + p.taken.totaal + ' taken klaar. ' + p.taken.geblokkeerd + ' geblokkeerd. ' +
-      (p.taken.uren === null ? 'Geschreven uren: niet gemeten.' : 'Geschreven uren: ' + e(p.taken.uren) + '.') + '</p>' +
+      (p.taken.uren === null ? 'Geschreven uren: niet gemeten.' : 'Geschreven uren: ' + e(Math.round(p.taken.uren * 100) / 100) + '.') + '</p>' +
       '<ul>' + p.signalen.map(s => '<li>' + e(s.tekst) + '</li>').join('') + '</ul>' +
+      '<details><summary>Uren bij deze opdracht</summary>' + knop('Urenregistratie openen', 'data-on-uren-open="' + e(p.id) + '"') + '<div data-on-uren-beeld></div></details>' +
       knop('Open dagelijks werk', 'data-on-werk="' + e(p.id) + '" data-offset="' + p.praktijkOffset + '"') + financieel(p, d.magIndienen) +
       '<small>Bron: opdracht ' + e(p.id) + ', versie ' + p.versie + ', werkruimte ' + e(p.bron.werkruimte) + '.</small></details>';
   }
@@ -69,7 +70,7 @@
       ['Inkoop en uitgaven na wijziging', r.uitkomst.inkoopMinor], ['Ingevoerde arbeid', r.uitkomst.arbeidMinor],
       ['Totale ingevoerde kosten', r.uitkomst.totaleKostenMinor], ['Resterende ruimte', r.uitkomst.ruimteMinor]
     ].map(([k, v]) => '<div><dt>' + e(k) + '</dt><dd>' + e(geld(v, r)) + '</dd></div>').join('') +
-      '</dl><p>Inkoopbasis: ' + e(geld(r.aannames.inkoopBasisMinor, r)) + ' · ' + e(r.aannames.inkoopBron) + '.</p><p>' + e(r.let) + '</p><ul>' + r.nietBerekend.map(t => '<li>Niet berekend: ' + e(t) + '</li>').join('') + '</ul>';
+      '</dl>' + window.RTGWorkMilieu.resultaat(r.milieu) + '<p>Inkoopbasis: ' + e(geld(r.aannames.inkoopBasisMinor, r)) + ' · ' + e(r.aannames.inkoopBron) + '.</p><p>' + e(r.let) + '</p><ul>' + r.nietBerekend.map(t => '<li>Niet berekend: ' + e(t) + '</li>').join('') + '</ul>';
   }
   window.RTGWorkOndernemenUI = { teken, aandacht, uitkomst, geld };
 })();

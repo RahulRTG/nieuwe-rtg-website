@@ -2,9 +2,9 @@
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { startServer, stopHard } = require('../helper');
-module.exports = async () => {
+module.exports = async (extraEnv = {}) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ondernemen-'));
-  const env = { RTG_DATA_DIR: tmp, SMTP_URL: '', PAYMENT_ENABLED: 'false' };
+  const env = { RTG_DATA_DIR: tmp, SMTP_URL: '', PAYMENT_ENABLED: 'false', ...extraEnv };
   let server = await startServer({ env });
   async function api(pad, b = {}, token) {
     const r = await fetch(server.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json',

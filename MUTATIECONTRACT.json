@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-12T09:47:29.507Z",
-  "commit": "5503f2e",
+  "op": "2026-12-12T10:38:28.359Z",
+  "commit": "a3bd8ee",
   "boomVuil": true,
-  "boomAnders": 12,
+  "boomAnders": 10,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.18.0",
   "invoer": {
@@ -12,36 +12,54 @@
    "boomVuil": true,
    "ongecommitteInvoer": [
     "server/bedrijf/index.js",
-    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-factuur.js",
+    "server/bedrijf/ondernemen-factuurroutes.js",
+    "server/bedrijf/ondernemen-financien.js",
+    "server/bedrijf/ondernemen-milieu.js",
     "server/bedrijf/ondernemen-scenario.js",
     "server/bedrijf/ondernemen-werk.js",
     "server/bedrijf/ondernemen.js",
-    "server/bedrijf/praktijk-vorm.js",
     "server/bedrijf/praktijk.js",
-    "server/bedrijf/uitgave-indienen.js",
-    "server/bedrijf/uitgave-project.js",
-    "server/bedrijf/uitgave.js",
-    "server/bedrijf/uitgavebeeld.js",
+    "server/bedrijf/taak-uren-factuur.js",
+    "server/bedrijf/taak-uren-routes.js",
+    "server/bedrijf/taak-uren.js",
+    "server/bedrijf/taak.js",
+    "server/kern/facturatie.js",
+    "server/kern/facturatie/afboeken.js",
+    "server/kern/facturatie/afwikkeling.js",
+    "server/kern/onderneming/crediteuren.js",
+    "server/kern/onderneming/debiteuren.js",
+    "server/kern/onderneming/draaiend.js",
+    "server/kern/onderneming/kas.js",
+    "server/kern/onderneming/ouderdom.js",
+    "server/lib/antwoordcache-werk.js",
     "server/lib/eenmalig-geheim-routes.js",
-    "server/lib/idemsleutels-eigenaar.js",
     "server/lib/idemsleutels-praktijk.js",
-    "server/lib/mutatiecontracten-beleidsmotor.js",
     "server/lib/mutatiecontracten-praktijk.js",
     "server/bedrijf/index.js",
-    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-factuur.js",
+    "server/bedrijf/ondernemen-factuurroutes.js",
+    "server/bedrijf/ondernemen-financien.js",
+    "server/bedrijf/ondernemen-milieu.js",
     "server/bedrijf/ondernemen-scenario.js",
     "server/bedrijf/ondernemen-werk.js",
     "server/bedrijf/ondernemen.js",
-    "server/bedrijf/praktijk-vorm.js",
     "server/bedrijf/praktijk.js",
-    "server/bedrijf/uitgave-indienen.js",
-    "server/bedrijf/uitgave-project.js",
-    "server/bedrijf/uitgave.js",
-    "server/bedrijf/uitgavebeeld.js",
+    "server/bedrijf/taak-uren-factuur.js",
+    "server/bedrijf/taak-uren-routes.js",
+    "server/bedrijf/taak-uren.js",
+    "server/bedrijf/taak.js",
+    "server/kern/facturatie.js",
+    "server/kern/facturatie/afboeken.js",
+    "server/kern/facturatie/afwikkeling.js",
+    "server/kern/onderneming/crediteuren.js",
+    "server/kern/onderneming/debiteuren.js",
+    "server/kern/onderneming/draaiend.js",
+    "server/kern/onderneming/kas.js",
+    "server/kern/onderneming/ouderdom.js",
+    "server/lib/antwoordcache-werk.js",
     "server/lib/eenmalig-geheim-routes.js",
-    "server/lib/idemsleutels-eigenaar.js",
     "server/lib/idemsleutels-praktijk.js",
-    "server/lib/mutatiecontracten-beleidsmotor.js",
     "server/lib/mutatiecontracten-praktijk.js"
    ],
    "bestanden": [
@@ -164,7 +182,11 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-factuur.js",
+    "server/bedrijf/ondernemen-factuurroutes.js",
+    "server/bedrijf/ondernemen-financien.js",
     "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-milieu.js",
     "server/bedrijf/ondernemen-scenario.js",
     "server/bedrijf/ondernemen-werk.js",
     "server/bedrijf/ondernemen.js",
@@ -199,6 +221,9 @@
     "server/bedrijf/start.js",
     "server/bedrijf/storing.js",
     "server/bedrijf/taak-idem.js",
+    "server/bedrijf/taak-uren-factuur.js",
+    "server/bedrijf/taak-uren-routes.js",
+    "server/bedrijf/taak-uren.js",
     "server/bedrijf/taak.js",
     "server/bedrijf/tekengrens.js",
     "server/bedrijf/toen.js",
@@ -1362,6 +1387,7 @@
     "server/kern/experience/workos-runtime.js",
     "server/kern/facturatie.js",
     "server/kern/facturatie/afboeken.js",
+    "server/kern/facturatie/afwikkeling.js",
     "server/kern/facturatie/btw.js",
     "server/kern/facturatie/loket.js",
     "server/kern/facturatie/motor.js",
@@ -3719,6 +3745,7 @@
     "server/lib/ankertimer.js",
     "server/lib/ankerzegel.js",
     "server/lib/antwoord-einde.js",
+    "server/lib/antwoordcache-werk.js",
     "server/lib/antwoordspoor.js",
     "server/lib/asn1.js",
     "server/lib/auditwacht.js",
@@ -6527,20 +6554,20 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5513,
-  "geclassificeerd": 5513,
+  "totaal": 5523,
+  "geclassificeerd": 5523,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3163,
-   "NOT_APPLICABLE": 1339,
-   "PROTECTED": 771,
+   "NOT_APPLICABLE": 1344,
+   "PROTECTED": 776,
    "INTENTIONALLY_NON_IDEMPOTENT": 240
   },
-  "vastgesteldDoorMens": 2402,
+  "vastgesteldDoorMens": 2412,
   "afgeleidDoorScript": 3111,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4593,
    "PUBLIC": 85,
-   "OBJECT_SCOPED": 794,
+   "OBJECT_SCOPED": 804,
    "(niet af te leiden -- vraagt een verklaring)": 25,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
@@ -6549,7 +6576,7 @@
    "kale ronde: beschermd": 138,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 4881,
-   "niet gemeten": 366
+   "niet gemeten": 376
   },
   "voorstellen": {},
   "metingVan": "2026-09-29T18:39:11.935Z"
@@ -14241,6 +14268,139 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "bedrijf.ondernemen.factuur.afwikkelen",
+   "route": "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen.factuur.beeld",
+   "route": "POST /api/bedrijf/ondernemen/factuur/beeld",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen.factuur.boek",
+   "route": "POST /api/bedrijf/ondernemen/factuur/boek",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen.factuur.pdf",
+   "route": "POST /api/bedrijf/ondernemen/factuur/pdf",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen.factuur.voorbeeld",
+   "route": "POST /api/bedrijf/ondernemen/factuur/voorbeeld",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen.financien",
+   "route": "POST /api/bedrijf/ondernemen/financien",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen.kassaldo",
+   "route": "POST /api/bedrijf/ondernemen/kassaldo",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "bedrijf.ondernemen.scenario",
    "route": "POST /api/bedrijf/ondernemen/scenario",
    "semantiek": {
@@ -15145,7 +15305,7 @@
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "OBJECT_SCOPED",
-    "uitHandler": "object: werkruimte",
+    "uitHandler": "object: schoolCode",
     "bedoeld": "OBJECT_SCOPED",
     "bewakers": []
    },
@@ -15533,6 +15693,63 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.uren.beeld",
+   "route": "POST /api/bedrijf/uren/beeld",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.uren.schrijf",
+   "route": "POST /api/bedrijf/uren/schrijf",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.uren.wijzig",
+   "route": "POST /api/bedrijf/uren/wijzig",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

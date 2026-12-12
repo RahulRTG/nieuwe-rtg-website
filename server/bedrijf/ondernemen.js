@@ -6,6 +6,7 @@ const { datumIn, zoneVan } = require('../kern/tijdzone');
 const werk = require('./ondernemen-werk');
 const scenario = require('./ondernemen-scenario');
 const VELDEN = [
+  ['financien', 'Financiën en liquiditeit', 'geld'],
   ['projecten', 'Uitvoering en uren', 'project'], ['klanten', 'Klanten en verkoop', 'klant'],
   ['uitgaven', 'Uitgaven en goedkeuring', 'geld'], ['service', 'Service en herstel', 'service'],
   ['recht', 'Contracten en verplichtingen', 'recht'], ['besluit', 'Besluiten en evaluatie', 'besluit'],
@@ -82,7 +83,7 @@ module.exports = sctx => {
       financieel: d.financieel, magIndienen: d.financieel && !g.alleenLezen && !g.directie && !!g.l.id,
       totalen, gezondheid: g.rechten.includes('cijfer') ? gezondheidVan(g.w) : null,
       werkvelden: VELDEN.map(([id, naam, recht]) => ({ id, naam, beschikbaar: g.rechten.includes(recht), recht })),
-      grenzen: ['Geen kasstand: bankkoppeling en vervaldata zijn niet aan deze opdrachten verbonden.',
+      grenzen: ['Dit opdrachtoverzicht toont geen kasstand. Financiën en liquiditeit leest de facturen van de gehele gekoppelde zaak; een bankkoppeling ontbreekt.',
         'Geen bezettingspercentage: beschikbaarheid, verlof en contracturen ontbreken in deze werkbron.',
         'Administratief afgerond is geen factuur- of betaalbewijs.',
         'Voorraad, productie, payroll en publicatie blijven bij hun specialistische eigenaar.'] };

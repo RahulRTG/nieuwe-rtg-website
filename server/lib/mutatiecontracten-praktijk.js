@@ -33,3 +33,25 @@ for (const [pad,leest] of [['/api/werk-leverancier/beeld',true],['/api/werk-leve
   afgetekend:{door:'Codex: implementatie en geautomatiseerde controle, geen menselijke UX-goedkeuring',op:'2026-10-01'}
 };
 module.exports = { CONTRACTEN };
+for (const pad of ['financien', 'kassaldo']) CONTRACTEN['POST /api/bedrijf/ondernemen/' + pad] = {
+  mutatieId: 'bedrijf.ondernemen.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: pad === 'kassaldo' ? 'PROTECTED' : 'NOT_APPLICABLE',
+  nagekeken: 'Persoonlijk financieel recht en de actuele gekoppelde entiteitseigenaar. Saldo schrijft via Onderneming, met duurzame actor- en ondernemingsgebonden herhaling. Geen bankbetaling.',
+  bewijs: { op: '2026-12-12', gemeten: 'test/ondernemen-financien.test.js en test/ondernemen-factuur-http.test.js: ontbrekende bron, weekgrenzen, canoniek saldo, herhaling en ingetrokken rechten.' },
+  afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
+};
+for (const pad of ['voorbeeld', 'boek', 'beeld', 'pdf', 'afwikkelen']) CONTRACTEN['POST /api/bedrijf/ondernemen/factuur/' + pad] = {
+  mutatieId: 'bedrijf.ondernemen.factuur.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: ['boek', 'afwikkelen'].includes(pad) ? 'PROTECTED' : 'NOT_APPLICABLE',
+  nagekeken: 'Persoonlijke actuele rollen, gekoppelde entiteitseigenaar en bronversie. Boeken gebruikt canonieke facturatie en dezelfde duurzame opdrachtbon. Geen automatische verzending.',
+  bewijs: { op: '2026-12-12', gemeten: 'test/ondernemen-factuur.test.js en test/ondernemen-factuur-http.test.js: bron, bedrag, herhaling, intrekking en canonieke factuur; test/factuur-afwikkeling.test.js: deelontvangst, betwisting en tegenboeking.' },
+  afgetekend: { door: 'Codex: implementatie en geautomatiseerde controle, geen productie-goedkeuring', op: '2026-12-12' }
+};
+
+for (const pad of ['beeld', 'schrijf', 'wijzig']) CONTRACTEN['POST /api/bedrijf/uren/' + pad] = {
+  mutatieId: 'bedrijf.uren.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: pad === 'beeld' ? 'NOT_APPLICABLE' : 'PROTECTED',
+  nagekeken: 'Persoonlijke actuele projectrechten; actor, datum, versie en duurzame bon. Goedkeurder verschilt van schrijver; correcties bewaren historie.',
+  bewijs: { op: '2026-12-12', gemeten: 'test/taak-uren.test.js en test/taak-uren-http.test.js: daglimiet, correcties, goedkeuring en herhaling.' },
+  afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
+};

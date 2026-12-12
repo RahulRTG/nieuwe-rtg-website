@@ -18,7 +18,7 @@ module.exports = sctx => {
     return g;
   }
   function wijzig(g, soort, b, doe) {
-    if (!/^[\w-]{16,100}$/.test(b.idem || '')) return V.fout('Een herhaalsleutel is nodig. Vernieuw het formulier.');
+    if (typeof b.idem !== 'string' || !/^[\w-]{16,100}$/.test(b.idem)) return V.fout('Een herhaalsleutel is nodig. Vernieuw het formulier.');
     const sleutel = hash((g.l.id || 'beheer') + '|' + soort + '|' + b.idem);
     const inhoud = { ...b }; delete inhoud.idem; delete inhoud.lidToken; delete inhoud.beheerToken;
     const vinger = hash(JSON.stringify(inhoud));
@@ -31,7 +31,7 @@ module.exports = sctx => {
     const r = doe();
     if (!r.error) {
       (g.w.praktijkBonnen || (g.w.praktijkBonnen = {}))[sleutel] = { vinger,
-        antwoord: ['delen', 'leverancier'].includes(soort) ? { ok: true } : r };
+        antwoord: ['delen', 'leverancier'].includes(soort) ? { ok: true } : JSON.parse(JSON.stringify(r)) };
       save();
     }
     return r;

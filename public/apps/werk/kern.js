@@ -107,7 +107,9 @@
       return fetch(doel, { method: 'POST',
         headers: headers, body: JSON.stringify(lijf) })
         .then(function (r) {
-          return r.json().catch(function () { return {}; }).then(function (b) {
+          var inhoud = r.ok && (r.headers.get('Content-Type') || '').includes('application/pdf')
+            ? r.blob() : r.json().catch(function () { return {}; });
+          return inhoud.then(function (b) {
             /* TWEE SOORTEN 403, EN ZE HOREN NIET HETZELFDE TE BETEKENEN.
 
                Hier stond: elke 403 wist de sessie en gooide de inlogkaart open.

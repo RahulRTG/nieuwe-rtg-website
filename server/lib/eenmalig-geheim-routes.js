@@ -7,23 +7,7 @@ const ROUTES = new Set([
   // App-uitnodigingen tonen het 192-bit geheim eenmaal. Geen retrycache mag het bewaren.
   'POST /api/appstore/uitgever/toegang/uitnodigen',
   'POST /api/appstore/persoon/toegang/uitnodigen',
-  // WorkOS herleest rollen en bronnen; uitgaven bewaren hun eigen duurzame bon.
-  'POST /api/bedrijf/uitgave/maak',
-  'POST /api/bedrijf/ondernemen',
-  'POST /api/bedrijf/ondernemen/scenario',
-  'POST /api/bedrijf/praktijk/delen',
-  'POST /api/bedrijf/praktijk/leverancier',
-  'POST /api/bedrijf/praktijk/betaalverzoek',
-  'POST /api/werk-leverancier/beeld',
-  'POST /api/werk-leverancier/besluit',
-  'POST /api/werk-gast/betaling/start',
-  'POST /api/werk-gast/betaling/status',
-  'POST /api/bedrijf/praktijk/inrichten',
-  'POST /api/bedrijf/praktijk/aanbod',
-  'POST /api/bedrijf/praktijk/vraag',
-  'POST /api/bedrijf/praktijk/stap',
-  'POST /api/werk-gast/beeld',
-  'POST /api/werk-gast/besluit',
+  ...require('./antwoordcache-werk'),
   /* Account- en personeelsroutes geven een sessie/PIN eenmalig terug. Een
      generieke retrycache zou die na intrekking vóór de echte deur herhalen. */
   'POST /api/auth/register',

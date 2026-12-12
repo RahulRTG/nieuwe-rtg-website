@@ -24,6 +24,7 @@
 'use strict';
 
 const OUD = require('./ouderdom');
+const { saldo } = require('../facturatie/afwikkeling');
 
 /* Dezelfde grenzen als bij de debiteuren, andere raad. Te laat betalen is geen
    incasso-probleem maar een leveringsprobleem: uw leverancier stopt. */
@@ -35,7 +36,6 @@ const TEKSTEN = {
   oud: { label: 'Meer dan 60 dagen over', wat: 'Dit kost u de relatie en waarschijnlijk kosten. Handel nu.' }
 };
 
-const DAG = 86400000;
 const rond = (n) => Math.round(n * 100) / 100;
 
 module.exports = ({ db }) => {
@@ -55,11 +55,9 @@ module.exports = ({ db }) => {
      zonder vervaldatum tellen NIET mee: die weten we niet, en meetellen zou een
      bedrag suggereren dat op een datum rust die er niet is. */
   function binnen(posten, dagen, nuMs) {
-    const grens = nuMs + dagen * DAG;
     return posten.filter(p => {
-      if (!p.vervaldatum) return false;
-      const t = Date.parse(p.vervaldatum + 'T12:00:00Z');
-      return Number.isFinite(t) && t <= grens;
+      const over = OUD.dagenOver(p, nuMs);
+      return over !== null && over >= -dagen;
     });
   }
 
@@ -71,7 +69,7 @@ module.exports = ({ db }) => {
     const open = openVan(s.code).map(f => ({
       id: f.id, nummer: f.nummer,
       leverancier: f.verkoper.naam || f.verkoper.code || null,
-      totaal: f.totaal, datum: f.datum, vervaldatum: f.vervaldatum || null
+      totaal: saldo(f).openMinor / 100, origineel: f.totaal, datum: f.datum, vervaldatum: f.vervaldatum || null
     }));
     const ing = OUD.deelIn(open, nuT, TEKSTEN);
 

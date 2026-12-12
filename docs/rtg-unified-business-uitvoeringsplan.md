@@ -3090,3 +3090,141 @@ leveranciers-, betaal- en idempotentieproeven. De browserproef gebruikt echte
 HTTP-routes op 390 en 1440 pixels. De HTTP-proef controleert gelijktijdige
 herhaling, functiescheiding, rechtenintrekking en een harde herstart. Deze lokale
 proeven vervangen geen PostgreSQL-productiecutover of expliciet releasebesluit.
+
+## 104. Opdracht, uren, factuur, ontvangstopgave en liquiditeit
+
+De gebruiker heeft op 12 december expliciet gekozen voor **alle 73 onderdelen
+bouwen**, niet alleen de bouwopdrachten uitschrijven. Dat blijft de scope van
+[de functiematrix](workos-ondernemersfuncties-integratieplan.md). Dit increment
+levert de hieronder beschreven werkende ketens; het verklaart de volledige
+73-delige opdracht niet voltooid. APPWERKT blijft het enige kwalificatieregister.
+
+### Bedienbare keten in dezelfde werkruimte
+
+Een persoonlijk bevoegd account kan bij een geaccepteerde EUR-opdracht een
+factuurvoorbeeld maken, de btw-keuze en betaaltermijn controleren en de
+factuur boeken. De verkoper volgt uitsluitend de koppeling werkruimte →
+Concern-entiteit → Onderneming → zaak. De entiteits- en ondernemingseigenaar
+moeten overeenkomen met het gekoppelde account. Deze eerste aansluiting is
+bewust beperkt tot die eigenaar; een financiële rol alleen verleent geen
+vertegenwoordiging van een andere juridische entiteit.
+
+Het factuurbedrag moet exact gelijk zijn aan het geaccepteerde opdrachtbedrag.
+De gedeelde regelsom levert exclusief-bedrag, btw en inclusief-bedrag. Het
+voorbeeld draagt een vingerafdruk van opdracht, klant, verkoper, factuurinvoer
+en eventueel gekozen uren. Wijzigt één van die bronnen, dan wordt de bevestiging
+geweigerd. De canonieke factuurmotor maakt een open factuur, met een duurzame
+verwijzing vanuit de opdracht. Het kiezen van een betaalmethode maakt de
+factuur hier niet betaald. Er wordt niets automatisch verstuurd of geïncasseerd.
+De PDF is vanuit dezelfde opdracht te downloaden.
+
+### Uren met persoon, beoordeling en correctie
+
+Uren blijven in de bestaande `taak.urenlijst`. De nieuwe bediening registreert
+hele minuten, een geldige werkdatum, de ingelogde schrijver, uitgevoerd werk
+en expliciete factureerbaarheid. Het maximum van 24 uur geldt over de taken
+van dezelfde persoon en dag. Bestaande uren zonder bewezen identiteit blijven
+historisch zichtbaar en worden niet automatisch goedgekeurd of toegeschreven.
+Een volle lijst wordt geweigerd; oudere uren worden niet meer weggesneden.
+
+Een andere persoon met financieel goedkeuringsrecht beoordeelt de regel.
+De schrijver kan corrigeren met een reden; de vorige versie blijft in de
+historie en de nieuwe versie moet opnieuw beoordeeld worden. Een afgewezen
+regel telt niet mee in de actuele taakuren. De bestaande projectmodule gebruikt
+via `/taak/uren` dezelfde schrijver en behoudt haar budgetwaarschuwing.
+
+De ondernemer kan goedgekeurde factureerbare uren bij het factuurvoorbeeld
+selecteren. Die regels moeten bij deze opdracht horen, nog vrij zijn en door
+een tweede persoon zijn beoordeeld. De factuurboeking en urenverwijzingen gaan
+samen in de duurzame commit. Daarna zijn hergebruik en gewone urencorrectie
+geblokkeerd. Het afgesproken opdrachtbedrag blijft leidend: deze aansluiting
+verandert een vaste prijs niet stilzwijgend in een factuur op nacalculatie.
+Correcties van reeds gefactureerde uren vragen nog de creditnota-keten.
+
+### Deelontvangsten en betwisting in de factuurbron
+
+De verkoper kan een handmatig gecontroleerde ontvangstopgave vastleggen met
+bedrag, datum, afschriftreferentie en toelichting. Deelontvangsten verminderen
+het openstaande bedrag; een betaling boven het restbedrag wordt geweigerd.
+Een afschriftreferentie kan op dezelfde factuur niet tweemaal worden gebruikt.
+Een herstel voegt een tegenregel toe, zodat de oorspronkelijke opgave leesbaar
+blijft. Een betwist bedrag is apart zichtbaar en telt niet mee als verwachte
+kasontvangst. Het blijft wel deel van de openstaande vordering.
+
+Deze gegevens worden door `kern/facturatie/afwikkeling.js` op dezelfde factuur
+bewaard. Debiteuren en crediteuren lezen hetzelfde restbedrag. De oude binaire
+betaald-knop kan een factuur met afwikkelingshistorie niet overschrijven.
+Een handmatige opgave wordt nergens gepresenteerd als onafhankelijk bankbewijs
+of als bevestiging van de bestaande betaalprovider. Beide herkomsten blijven
+onderscheiden. Herinneringen, betaalregelingen, creditnota's en bankreconciliatie
+zijn hiermee nog niet gebouwd.
+
+### Dertien weken liquiditeit
+
+De module **Financiën en liquiditeit** leest de bestaande Onderneming-bronnen
+voor de gehele gekoppelde zaak; die scope staat expliciet bij de cijfers.
+Dertien weken worden uit de volledige postenlijst berekend, ook voorbij de
+vijftig schermregels. Achterstallige ontvangsten blijven onzeker. Achterstallige
+uitgaven en de bestaande btw-reservering komen éénmaal in de eerste week.
+Vervaldatums gebruiken kalenderdagen, zodat een factuur vóór en na de middag
+in dezelfde week valt.
+
+Zonder opgegeven beginsaldo verschijnen alleen bewegingen. Een ontbrekend,
+verouderd, ongeldig of toekomstig saldo geeft geen actuele kaspositie. Een
+persoonlijk bevoegde eigenaar kan een eigen saldo-opgave bevestigen. De
+schrijver blijft `ondernemingKasSaldo`; dit is geen bankkoppeling. Een herhaling
+is gebonden aan persoon, inhoud, werkruimte en onderneming. De kasweergave
+benoemt de niet aangesloten kosten en ontbrekende belastingbron.
+
+### Milieu als afzonderlijke scenariomaat
+
+De bestaande pure prijs-/kostensimulatie kan optioneel een milieuberekening
+meenemen. Hoeveelheid, eenheid, meetwijze, meetdatum, bewijsreferentie, factorbron,
+factorversie en bereik moeten expliciet zijn. De factor moet in `kg CO2e` per
+dezelfde hoeveelheidseenheid staan. Ontbrekende informatie geeft geen nul.
+Het resultaat blijft een berekening op de bronopgave van de ondernemer;
+RTG kwalificeert de factor daarmee niet. Er komt geen gecombineerde
+winst-/duurzaamheidsscore en geen automatische inkoop- of investeringsactie.
+
+### Transactie, rechten en herstel
+
+- Factuur, opdrachtverwijzing, gekoppelde uren en ontvangstbon worden gezamenlijk
+  duurzaam opgeslagen. Saldo en uren hebben dezelfde afspraak voor hun eigen bron.
+- Alle nieuwe routes vallen buiten de generieke antwoordcaches. Actuele rollen,
+  persoon en verkopersbinding worden vóór het teruggeven van een bon getoetst.
+- Concern, Onderneming en zaak worden bij financiële mutaties herlezen met een
+  bewaakte leesbasis. De lokale HTTP-proef is geen multiworker-PostgreSQL-bewijs.
+- De gedeelde praktijkbon bewaart een kopie van het antwoord; latere wijzigingen
+  aan een urenregel mogen de oude ontvangst niet achteraf veranderen.
+- Het browserpaneel bewaakt sessie en module. Een laat antwoord uit een andere
+  werkruimte wordt weggegooid. Downloads volgen dezelfde poort als de factuur.
+- De noodzakelijke kernverbindingen staan expliciet in `GRENZEN.json`.
+  De cache-uitzonderingen van WerkOS zijn samengebracht in
+  `server/lib/antwoordcache-werk.js`, zonder de eerdere uitzonderingen te verliezen.
+
+### Wat dit aan de 73-delige scope toevoegt
+
+| Matrix | Gebouwd in dit increment | Resterende diepte |
+|---|---|---|
+| B01, C03, E01 | Geaccepteerde opdracht → canonieke open factuur → PDF | Grootboek per entiteit, creditnota, bankverschil en maandafsluiting; volledige canonieke offerte- en meerwerkketen |
+| B02 | Dertien weken uit echte open posten, recente saldo-opgave en expliciete onzekerheid | Bankkoppeling, overige verplichtingen en bredere liquiditeitsscenario's |
+| B03 | Deelontvangst, tegenboeking, betwist bedrag en één restsaldo voor beide partijen | Betaalregeling, toestemminggebonden herinnering en bankreconciliatie |
+| E02, H04 | Persoonlijke uren, tweede beoordelaar, versiecorrectie en één factuurverwijzing | Correctie na facturatie via creditnota en overige facturatievormen |
+| H03, H05, H06 | Actuele broncontrole, duurzame herhaling, zichtbare herkomst en herstelhistorie | PostgreSQL-concurrentie en live providerkwalificatie voor deze nieuwe verbindingen |
+| X10, A05 | Afzonderlijke milieuberekening met bron, eenheid, factorversie en bereik | Gekwalificeerde factorbronnen en opname in inkoop-/investeringsbesluiten |
+
+A03–A04/A06, B04/B06/B08, C05–C08, D01–D08, E03–E06, F02–F09,
+G01–G09 en de overige H/X-verdiepingen zijn niet door dit increment afgebouwd.
+Hun bestaande bronmodules en alle nog open acceptatie-uitkomsten in de matrix
+blijven vervolgwerk. Ook een route of scherm dat al bestond is geen bewijs dat
+zo'n complete keten aan de gevraagde diepte voldoet. Er is geen nieuwe bevoegdheid
+voor een agent toegevoegd en er heeft geen productie-uitrol plaatsgevonden.
+
+Gerichte proeven: `ondernemen-factuur.test.js`, `ondernemen-factuur-http.test.js`,
+`factuur-afwikkeling.test.js`, `ondernemen-financien.test.js`,
+`taak-uren.test.js`, `taak-uren-http.test.js`, `ondernemen-milieu.test.js` en
+`ondernemen-financien.e2e.js`, aangevuld met de bestaande ondernemers-,
+project-, debiteuren-, crediteuren-, kas-, uitgaven-, praktijk- en
+idempotentieproeven. De browserketen op 390 en 1440 pixels omvat schrijven en
+beoordelen van uren, factuur, PDF, deelontvangst, debiteur, saldo en sessiewissel.
+De scenario-browserproef bedient ook de optionele milieuvelden.

@@ -1,6 +1,6 @@
 # WorkOS — integratieplan voor de volledige ondernemerssuite
 
-Datum: 12 december 2026. Status: onderzoeks- en planningsbijlage. De eerste implementatie staat in het bestaande [uitvoeringsplan, paragraaf 103](rtg-unified-business-uitvoeringsplan.md#103-ondernemerssturing-op-dagelijks-werk-en-uitgaven). De matrix is de bredere opdracht en geen verklaring dat alle 73 functies zijn opgeleverd.
+Datum: 12 december 2026. Status: onderzoeks- en planningsbijlage. De uitvoeringsstand staat in het bestaande [uitvoeringsplan, paragrafen 103–104](rtg-unified-business-uitvoeringsplan.md#104-opdracht-uren-factuur-ontvangstopgave-en-liquiditeit). De gebruiker heeft expliciet gekozen voor het bouwen van alle 73 onderdelen; de gebouwde deelketens en resterende scope zijn daar onderscheiden. De matrix is de bredere opdracht en geen verklaring dat alle 73 functies zijn opgeleverd.
 
 ## 1. Doel, scope en gecontroleerde bron
 

@@ -71,6 +71,7 @@
         overigeKostenMinor: minor(b.overigeKosten, p.geld.decimalen), inkoopWijzigingBp: Math.round(Number(b.inkoopPct) * 100)
       };
       if (soort === 'scenario' && b.inkoopBasis !== '') body.inkoopBasisMinor = minor(b.inkoopBasis, p.geld.decimalen);
+      if (soort === 'scenario') body.milieu = window.RTGWorkMilieu.lees(f);
       const r = await K.api(soort === 'uitgave' ? '/api/bedrijf/uitgave/maak' : '/api/bedrijf/ondernemen/scenario', body);
       if (!actueel() || !r.isActueel() || !f.isConnected) return;
       if (!r.body.ok) throw new Error(r.body.error || 'Deze handeling is niet gelukt.');

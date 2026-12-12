@@ -1,0 +1,32 @@
+'use strict';
+// WerkOS toetst iedere oproep opnieuw; de eigen domeinbon regelt herhaling.
+module.exports = [
+  'POST /api/bedrijf/uren/beeld',
+  'POST /api/bedrijf/uren/schrijf',
+  'POST /api/bedrijf/uren/wijzig',
+  'POST /api/bedrijf/taak/uren',
+  'POST /api/bedrijf/ondernemen/financien',
+  'POST /api/bedrijf/ondernemen/kassaldo',
+  // WorkOS herleest rollen en bronnen; uitgaven bewaren hun eigen duurzame bon.
+  'POST /api/bedrijf/uitgave/maak',
+  'POST /api/bedrijf/ondernemen',
+  'POST /api/bedrijf/ondernemen/scenario',
+  'POST /api/bedrijf/praktijk/delen',
+  'POST /api/bedrijf/praktijk/leverancier',
+  'POST /api/bedrijf/praktijk/betaalverzoek',
+  'POST /api/werk-leverancier/beeld',
+  'POST /api/werk-leverancier/besluit',
+  'POST /api/werk-gast/betaling/start',
+  'POST /api/werk-gast/betaling/status',
+  'POST /api/bedrijf/praktijk/inrichten',
+  'POST /api/bedrijf/praktijk/aanbod',
+  'POST /api/bedrijf/praktijk/vraag',
+  'POST /api/bedrijf/praktijk/stap',
+  'POST /api/werk-gast/beeld',
+  'POST /api/werk-gast/besluit',
+  'POST /api/bedrijf/ondernemen/factuur/voorbeeld',
+  'POST /api/bedrijf/ondernemen/factuur/boek',
+  'POST /api/bedrijf/ondernemen/factuur/afwikkelen',
+  'POST /api/bedrijf/ondernemen/factuur/beeld',
+  'POST /api/bedrijf/ondernemen/factuur/pdf',
+];

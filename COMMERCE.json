@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-12",
   "gemeten": {
-    "bestanden": 3384,
+    "bestanden": 3392,
     "domeinenTotaal": 817,
-    "koopbareVormen": 641,
+    "koopbareVormen": 640,
     "koopbareDomeinen": 137,
     "envelopDrempel": 9,
     "envelop": 40,
-    "veldenDomeineigen": 820,
-    "veldenNietEnvelop": 1102,
+    "veldenDomeineigen": 823,
+    "veldenNietEnvelop": 1104,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
@@ -17,12 +17,12 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 127,
+    "optellingen": 128,
     "optelDomeinen": 64,
     "optelCenten": 70,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 52
+    "optelOnbekend": 53
   },
   "envelop": [
     "aantal",
@@ -3119,6 +3119,14 @@
       ]
     },
     {
+      "domein": "kern/facturatie",
+      "plekken": 2,
+      "waar": [
+        "server/kern/facturatie/afwikkeling.js",
+        "server/kern/facturatie/loket.js"
+      ]
+    },
+    {
       "domein": "kern/fluister",
       "plekken": 2,
       "waar": [
@@ -3180,14 +3188,6 @@
       "waar": [
         "server/kern/retail/assortiment.js",
         "server/kern/retail/klant.js"
-      ]
-    },
-    {
-      "domein": "kern/sportclub",
-      "plekken": 2,
-      "waar": [
-        "server/kern/sportclub/stadion.js",
-        "server/kern/sportclub/zakelijk.js"
       ]
     }
   ]

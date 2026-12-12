@@ -6,7 +6,7 @@ test('echte overdracht: persoonlijk aannemen, canonieke uitvoerder, dubbele ontv
   try {
     f = await fixture(); const c = f.eigenaar.context, vc = f.vervanger.context;
     const voor = await f.invoer('voorstellen');
-    const dubbel = await Promise.all([f.schrijf(voor), f.schrijf(voor)]);
+    const dubbel = await Promise.all([f.api('/api/bedrijf/overdracht/wijzig', voor), f.schrijf(voor)]);
     dubbel.forEach(r => assert.equal(r.status, 200, JSON.stringify(r.body))); assert.deepEqual(dubbel[0].body, dubbel[1].body);
     assert.equal((await f.schrijf({ ...voor, toelichting: 'Andere inhoud' })).status, 409);
     assert.equal((await f.rij()).wieId, f.eigenaar.id);
@@ -15,7 +15,7 @@ test('echte overdracht: persoonlijk aannemen, canonieke uitvoerder, dubbele ontv
     assert.equal((await f.schrijf(neem)).status, 200);
     let t = (await f.api('/api/bedrijf/taken', { ...vc, projectId: f.projectId })).body.taken[0];
     assert.equal(t.wieId, f.vervanger.id); assert.equal(t.wie, 'Vervanger'); assert.equal(t.overdrachtHistorie.length, 2);
-    assert.equal((await f.overdrachtBeeld()).body.telling.afgedekt, 1);
+    assert.equal((await f.api('/api/bedrijf/overdracht/beeld', c)).body.telling.afgedekt, 1);
     const rollen = (await f.api('/api/bedrijf/mijn-rechten', vc)).body.rollen;
     assert.deepEqual(rollen.sort(), ['projectleider', 'verkoop']);
     await f.herstart(); assert.deepEqual((await f.schrijf(neem)).body, (await f.schrijf(neem)).body);

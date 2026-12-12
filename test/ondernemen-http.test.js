@@ -9,6 +9,9 @@ test('werkruimtegrens, rollen, financiële veldafscherming en veilige lege stand
   assert.equal((await f.api('/api/bedrijf/ondernemen')).status, 403);
   const ander = await f.maakRuimte('Andere organisatie');
   assert.equal((await f.beeld({}, { werkruimte: ander.werkruimte, lidToken: f.eigenaar.context.lidToken })).status, 403);
+  const gevuld = await f.beeld();
+  assert.equal(gevuld.body.totalen.length, 1);
+  assert.equal(gevuld.body.totalen[0].valuta, 'EUR');
   const leeg = await f.beeld({}, { werkruimte: ander.werkruimte, beheerToken: ander.beheerToken });
   assert.equal(leeg.body.pagina.totaal, 0); assert.deepEqual(leeg.body.totalen, []);
   const beperkt = await f.lid('Uitvoering en verkoop', ['projectleider', 'verkoop']);

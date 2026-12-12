@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:onderneming', naar: 'domein:facturatie', soort: 'DOMEINRELATIE',
+    reden: 'Debiteuren en crediteuren lezen het canonieke openstaande, betwiste en verwachte saldo uit facturatie/afwikkeling. Facturatie blijft eigenaar van ontvangsten en tegenboekingen; Onderneming gebruikt die uitkomst voor ouderdom en kas, zonder een tweede saldoformule of schrijfbevoegdheid.' },
   { van: 'domein:appstore', naar: 'domein:uploadquarantaine', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'De appfoto-upload gebruikt de bestaande pure decodeerfunctie voor dezelfde strikte data-URL en bytegrens als de quarantaine. De scanner blijft via de bestaande antiviruspoort aangesloten; app-eigendom en bevestigde mediaontvangsten blijven bij App Store.' },
   { van: 'ingang:member', naar: 'ingang:creator', soort: 'ORKESTRATIE',

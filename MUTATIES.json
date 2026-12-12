@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T13:07:23.341Z",
-    "commit": "6e830d3df",
+    "op": "2026-12-12T13:29:03.764Z",
+    "commit": "e662585f9",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -23362,16 +23362,16 @@
     "trust-json-cache.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/db/mutatietracker.js",
+      "module": "server/kern/bewijsvlak/ledger.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-11-11/kan-je-alle-agenten-die-vast/validation/securitylog-84989f/mutations/trust-json-cache.test.js.evidence.json",
-        "sha256": "7e31549d0bd29241f500b499eeb7003d30fd205993b70cfa106719dc7b51a802",
-        "commit": "84989f4e3faecb9f85689dbcceac0c8ebef792b0",
-        "sourceSha256": "8436cae6c5ae8037ac8be713a286854983640efcb4721bfcbd4902e27de267d4",
-        "testSha256": "914240d7025089702e6dddae5f174761867bc812e4aff137517e5f577e0174a6"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-trust-blob-cache-mutatiebewijs/trust-json-cache.test.js.evidence.json",
+        "sha256": "98b538499bc753023c355ca32e057e68caecabc3813eaca8ca03987562fcef53",
+        "commit": "e662585f9edd84e754f677709d32d414c307056a",
+        "sourceSha256": "bf54aa0e94ea1af9b0bee48ef64daa979d70df635f1fd58e0e43fb9841d262e4",
+        "testSha256": "c7921ecb7092500f34ed7f9638fc5be042c0f009ff57ca703739be852d3ca374"
       }
     },
     "trust-json-opslag.test.js": {

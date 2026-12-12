@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T10:47:12.563Z",
-    "commit": "6273416f2",
+    "op": "2026-12-12T11:03:39.102Z",
+    "commit": "dbb0ebc6c",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -496,12 +496,19 @@
       "geprobeerd": 13
     },
     "accounts-transactie.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/accounts/state.js",
-      "operator": "return-weg#0",
-      "gezakt": 8,
-      "geprobeerd": 6
+      "module": "server/accounts/duurzaamheid.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-opruimfout-mutatiebewijs/accounts-transactie.test.js.evidence.json",
+        "sha256": "a328fa1e5a4d6e63e98d6da902b131e2cae7580e4a6c3c6f4fac645345c84451",
+        "commit": "dbb0ebc6c68251e07e1ac93aeb0f3b5a797b501d",
+        "sourceSha256": "21fc08612371c41a0afae35ce3bad95bfd93940aceac621dbb09573ff5a77437",
+        "testSha256": "52221d09e2bc0d8f04ded38547ea4bbd6a0179e6d3f4083edd37c19d42c01434"
+      }
     },
     "accounts.test.js": {
       "soort": "puur",

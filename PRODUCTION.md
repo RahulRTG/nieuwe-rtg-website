@@ -220,8 +220,9 @@ De server maakt elke dag een backup in `<datamap>/backups/<datum>/`, en met
 `RTG_BACKUP_DIR` ook een kopie op een tweede schijf. Meegekopieerd worden
 `db.json`, `rtg.db`, `store.db`, `grootboek.db` en de overige bestanden uit
 `server/opzet/backup-lijst.js`. SQLite maakt per database een zelfstandige
-snapshot via zijn online backup-API, met een vastgehouden leessnapshot en een
-integriteitscontrole. De levende WAL wordt niet apart gekopieerd: een checkpoint
+snapshot via zijn online backup-API, met een integriteitscontrole. Er staat
+geen eigen leestransactie open over de asynchrone kopie: die kon de normale
+duurzame checkpoint tegenhouden. De levende WAL wordt niet apart gekopieerd: een checkpoint
 tijdens twee losse bestandskopieën kon eerder stil gegevens verliezen. De
 `.complete`-marker benoemt de gemaakte SQLite-snapshots. Oude dagsets blijven
 hun meegekopieerde WAL nodig hebben.

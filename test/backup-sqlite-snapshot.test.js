@@ -100,6 +100,16 @@ test('verloren leiderschap publiceert de lopende dag niet', async t => {
   assert.deepEqual(fs.readdirSync(backup.BACKUP_DIR), []);
 });
 
+test('achtergrondkopie houdt een duurzame checkpoint niet vast tot haar Promise afloopt', async t => {
+  const w = wereld(t), running = w.factory().backupData();
+  try {
+    w.writer.exec("PRAGMA busy_timeout=1000; UPDATE facts SET value='a1' WHERE rowid=42");
+    const checkpoint = w.writer.prepare('PRAGMA wal_checkpoint(FULL)').get();
+    assert.equal(checkpoint.busy, 0, 'geen eigen leesslot over de asynchrone kopie');
+    assert.equal(checkpoint.checkpointed, checkpoint.log, 'de gewone duurzame schrijfgrens kan afronden');
+  } finally { await running; }
+});
+
 test('nieuwe app op teruggezette dag herstelt login en document zonder oorspronkelijke datamap', { timeout: 90000 }, async t => {
   const { startServer, stopNet } = require('./helper');
   const { randomBytes } = require('node:crypto');

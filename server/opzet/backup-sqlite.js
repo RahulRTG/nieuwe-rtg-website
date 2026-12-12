@@ -2,14 +2,15 @@
 const fs = require('node:fs');
 const { DatabaseSync, backup } = require('node:sqlite');
 
-// SQLite leest database en WAL onder één vastgehouden leessnapshot. Een losse
+// SQLite leest database en WAL via zijn eigen consistente backup-API. Een losse
 // bestandskopie kan bij een gelijktijdig checkpoint verschillende generaties
 // combineren, zelfs wanneer integrity_check daarna nog slaagt.
 module.exports = async function sqliteSnapshot(from, to) {
   const source = new DatabaseSync(from, { readOnly: true, timeout: 5000 });
   try {
-    source.exec('BEGIN');
-    source.prepare('SELECT name FROM sqlite_schema LIMIT 1').get();
+    // Geen eigen BEGIN over await: dat houdt de WAL vast terwijl een synchrone
+    // duurzame checkpoint op deze eventloop op diezelfde lezer kan wachten.
+    // De backup-API bewaakt zelf de samenhang en herstart bij andere writes.
     const fd = fs.openSync(to, 'wx', 0o600); fs.closeSync(fd);
     await backup(source, to);
   } finally { source.close(); }

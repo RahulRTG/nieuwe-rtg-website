@@ -3156,12 +3156,16 @@ andere verbinding een checkpoint en een nieuwe write. De teruggezette database
 was technisch integer, maar bevatte een combinatie die nooit de actuele
 toestand was. De `.complete`-marker verhulde het verlies.
 
-De bestaande back-upvoorziening gebruikt nu SQLite's online backup-API met een
-vaste leessnapshot. Accountdatabase, appdatabase en grootboek blijven apart
+De bestaande back-upvoorziening gebruikt nu SQLite's online backup-API.
+Accountdatabase, appdatabase en grootboek blijven apart
 bezit en worden elk zelfstandig herstelbaar gekopieerd; rowids blijven behouden.
 Een kapotte bron laat de vorige dag en tweede kopie intact. Overlappende lokale
 aanroepen delen één ronde en verloren leiderschap verhindert publicatie.
-Oudere dagsets blijven met hun bestaande WAL gecontroleerd.
+Oudere dagsets blijven met hun bestaande WAL gecontroleerd. De integratieproef
+vond dat een extra leestransactie rond de asynchrone kopie een synchrone duurzame
+checkpoint kon blokkeren. Die extra grendel is verwijderd; SQLite bewaakt de
+consistente kopie zelf. Een afzonderlijke regressie bewaakt gelijktijdige
+duurzame checkpoint en back-up zonder dat de Promise eerst hoeft af te lopen.
 
 De regressie lokt de oude fout op alle drie databases uit. Een echte app wordt
 daarnaast teruggezet op een andere datamap nadat de oorspronkelijke map is

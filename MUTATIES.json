@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T12:22:21.199Z",
-    "commit": "8365ebe76",
+    "op": "2026-12-12T12:28:53.060Z",
+    "commit": "e4f74eb34",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -20401,15 +20401,15 @@
     "service-zaaknummer.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/service/zaak.js",
+      "module": "server/kern/service/zaaknummer.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 3,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-service-zaaknummer-mutatiebewijs/service-zaaknummer.test.js.evidence.json",
-        "sha256": "b22845bd8d97a4c505410b5ec164c22e62b392052b5e23fa0e5693d350295a6e",
-        "commit": "8365ebe763b9030f67d11e39747581f5d4edf43b",
-        "sourceSha256": "960376a6a65084f1e4eede93fde806670a3db77ca3adac24316b66f6b4f384ea",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-service-zaaknummer-module-mutatiebewijs/service-zaaknummer.test.js.evidence.json",
+        "sha256": "d10af6adb658e22bd43b2028f77b77f91560bb92b78b2e1f673c2a51847322c0",
+        "commit": "e4f74eb34eed5f1f7213ea9012ecba3cc29ad42e",
+        "sourceSha256": "41e65915a16346c182705ef37f05c53a74f01dabf9f3ab4a1910ae946a59f399",
         "testSha256": "9f2ad2e1f7420f040550dc82949460957e78ac04d3920bade7056779d72eec50"
       }
     },

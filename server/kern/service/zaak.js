@@ -36,6 +36,7 @@ const { SOORTEN, DOELGROEPEN, KANALEN, STANDEN, geldig } = require('./klassen');
 const prioriteit = require('./prioriteit');
 const router = require('./router');
 const zaakregiebeeld = require('../zaakregiebeeld');
+const nieuwZaaknummer = require('./zaaknummer');
 
 const MAX = 20000;
 
@@ -46,16 +47,6 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
   const nu = () => klok.datum().toISOString();
   const schoon = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
   const inhoud = (s) => String(s || '').replace(/[^\p{L}\p{N}]/gu, '').length;
-  function nummer() {
-    const bezet = new Set(lees().map(z => z.id));
-    // Ruime willekeur beperkt de kans op botsingen tussen afzonderlijke processen.
-    // Controleer ook de actuele collectie; blijf bij een defecte bron niet draaien.
-    for (let poging = 0; poging < 32; poging++) {
-      const id = 'SUP-' + crypto.randomBytes(12).toString('hex').toUpperCase();
-      if (!bezet.has(id)) return id;
-    }
-    return null;
-  }
 
   /* EEN VERWIJZING EN NOOIT GEGEVENS. Twee velden, allebei kort, allebei
      geschoond. Wie hier een derde veld bij wil, moet zich afvragen of hij niet
@@ -82,7 +73,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
     const titel = schoon(g.titel, 120);
     if (inhoud(titel) < 3) return { status: 400, error: 'Schrijf in een zin waar het over gaat.' };
     if (!g.melder) return { status: 400, error: 'Een zaak zonder melder kan niemand beantwoorden.' };
-    const id = nummer();
+    const id = nieuwZaaknummer(crypto, lees());
     if (!id) return { status: 503, error: 'Er kon geen vrij zaaknummer worden gemaakt. Probeer het opnieuw.' };
 
     const p = prioriteit.bereken(g.termen || {});

@@ -3254,3 +3254,5 @@ melders, behoud van de vorige zaak, het uitblijven van een opslagopdracht bij
 weigering en de leesbaarheid van oude verwijzingen. De bestaande Service-,
 meldings- en machtigingsproeven blijven onderdeel van de controle. Deze
 nummercontrole is geen nieuwe transactielaag of globale reserveringsdienst.
+Het nummerbeleid woont in `service/zaaknummer.js`, zonder eigen opslagdeur;
+de zaakeigenaar geeft de actuele collectie mee en blijft de enige schrijver.

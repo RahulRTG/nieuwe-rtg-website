@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T10:05:56.534Z",
-    "commit": "0bbbf55a5",
+    "op": "2026-12-12T10:11:08.038Z",
+    "commit": "4aa1278ed",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -20827,15 +20827,15 @@
     },
     "sollicitatie-aanname-http.test.js": {
       "soort": "gericht",
-      "staat": "onvolledig gericht bewijs",
+      "staat": "al rood",
       "module": "server/kern/concern/aanname-herstel.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
+      "gezakt": 0,
+      "geprobeerd": 0,
       "bewijs": {
         "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-aanname-mutatiebewijs/sollicitatie-aanname-http.test.js.evidence.json",
-        "sha256": "96c66c38f7e322eaad4387c92867997b407d3128a3bbf4462b0a66d7d7c4747c",
-        "commit": "0bbbf55a575d9f0f1706040a9db2491af8724275",
+        "sha256": "c0c935d6df9707d3041c7a620e6d2d8f9479fd8f7a6602d432d617d60ca3da21",
+        "commit": "4aa1278ed57c5233321b054d98e089ac41719401",
         "sourceSha256": "59a85757e573f30f2e7817f11518b25e1178e8c54faf2099cb6a2024fa87ad69",
         "testSha256": "138af314b1843cfd94d4b51f39841f48b02429aa3e01fa7ab2e8bfbfbc4cfcee"
       }

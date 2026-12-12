@@ -58,7 +58,7 @@ module.exports = ({ kern }) => {
       return werk(bron);
     };
     if (typeof bewerkCollectie === 'function')
-      return bewerkCollectie('staffInvites', doe);
+      return bewerkCollectie('staffInvites', doe, { duurzaam: true, verzoekdeelnemers: true });
     // de claim is alleen atomair in een collectietransactie: in productie nooit zonder
     if (process.env.NODE_ENV === 'production')
       throw new Error('staffInvites vereist bewerkCollectie (opzet/kernlaag6b.js)');

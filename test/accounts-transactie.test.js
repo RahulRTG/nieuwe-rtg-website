@@ -267,6 +267,25 @@ test('9. de releasestand volgt de STRUCTUUR en niet een vlag', () => {
   } finally { verzoekcontext.registreerDeelnemer = echt; }
 });
 
+test('een volgende accountwerkkopie mag alleen na een bevestigde vroege commit', async () => {
+  const ctx = verzoekcontext.nieuw(null), protocol = require('../server/db/deelnemers');
+  const deelnemer = () => ({ heeftWerk: () => true, pasToe: async () => {}, publiceer() {}, annuleer() {} });
+  await verzoekcontext.voer(ctx, async () => {
+    const eerste = deelnemer();
+    assert.equal(verzoekcontext.registreerDeelnemer('accounts', eerste), true);
+    assert.equal(verzoekcontext.registreerDeelnemer('accounts', deelnemer()), false, 'open');
+    await protocol.pasToe([eerste], {});
+    assert.equal(verzoekcontext.registreerDeelnemer('accounts', deelnemer()), false, 'bezig met commit');
+    protocol.publiceer([eerste]);
+    const tweede = deelnemer();
+    assert.equal(verzoekcontext.registreerDeelnemer('accounts', tweede), true, 'bevestigd');
+    protocol.annuleer([tweede], false);
+    assert.equal(verzoekcontext.registreerDeelnemer('accounts', deelnemer()), false, 'geannuleerd');
+    verzoekcontext.sluit(ctx);
+    assert.equal(verzoekcontext.registreerDeelnemer('accounts', deelnemer()), false, 'verzoek gesloten');
+  });
+});
+
 test('10. leesVers is BEGRENSD: een stand die tijdens elke lezing verandert, faalt hardop', alsProductie(async () => {
   /* Elke lezing ziet een eigen accountcommit voorbijkomen, dus geen enkele ronde
      levert een verse stand op. Hier draaide de lus eindeloos door; nu geeft hij

@@ -1,3 +1,5 @@
+/* Echte PostgreSQL-aanname via HTTP: SQL-weigering, herstart, meerprocesherstel
+   en gelijktijdige intrekking. De accountspiegel draait hier in testmodus. */
 'use strict';
 const test = require('node:test');
 const source = process.env.DATABASE_URL || process.env.PG_URL;

@@ -3059,3 +3059,36 @@ beëindigt die juridische relatie niet vanzelf. Dat besluit blijft bij de
 bestaande Concern-route. Dit bewijst de intrekkingsroute van werving, niet alle
 mogelijke accountuitschakelingen of de gehele offboardingketen. De grenzen
 van §104 en het opleverregister APPWERKT blijven gelden.
+
+## 106. Personeelsclaim en productie-accountcommit samen bevestigen
+
+De productie-accountlaag houdt wijzigingen eerst in een verzoekgebonden
+werkkopie. De eerdere aannameproeven gebruikten de asynchrone testspiegel en
+zagen daardoor een werkelijke fout niet: een personeelsclaim en dienstverband
+konden al in PostgreSQL staan terwijl de accountactivering pas bij het
+HTTP-antwoord werd geweigerd. Herhalen liep daarna vast op de claim.
+
+De uitnodigingsmotor vraagt nu expliciet om de open accountdeelnemers in haar
+duurzame collectiecommit mee te nemen. Het bestaande deelnemersprotocol
+schrijft de accounts na de collecties en vóór dezelfde COMMIT. Alleen daarna
+volgen de lokale caches. Een geweigerde accountwrite draait ook de claim terug;
+een onbekende commituitkomst plant accountherstel. Een bevestigde vroege commit
+mag binnen hetzelfde verzoek een volgende accountwerkkopie openen. Een open,
+lopende of geannuleerde deelnemer kan niet worden vervangen. Concern verwerkt
+de arbeidsrelatie pas na de bevestigde personeelsactivatie.
+
+De nieuwe verplichte PostgreSQL-proef draait met `NODE_ENV=production` en leest
+de database onafhankelijk van de servercache. Een echte SQL-trigger weigert
+activering: er mag geen actieve personeelsplek of arbeidsrelatie achterblijven.
+Een koud serverproces herstelt vervolgens dezelfde aanname. Een harde herstart,
+herhaling, beëindiging en intrekking behouden de identiteit en besluiten.
+Gerichte opslagproeven bewaken daarnaast rollback, publicatie na COMMIT en de
+onbekende commituitkomst. De drie oudere Concern-testfixtures gebruiken weer
+de werkelijke opslagpoort in plaats van een onvolledige vervanging daarvan.
+
+De proef vervangt authenticatie door een vaste testidentiteit; routerrechten
+blijven onderwerp van de bestaande HTTP-proeven. Dit maakt sollicitatiestatus,
+dienstverband en meldingen niet tot één transactie, kwalificeert geen externe
+loonbetaling en is geen productie-uitrol. De grenzen van §104–105 blijven
+gelden. De verplichte PostgreSQL-lijst wordt tegen alle aanwezige PG-proeven
+gecontroleerd, zodat een nieuw testbestand niet stil buiten CI kan vallen.

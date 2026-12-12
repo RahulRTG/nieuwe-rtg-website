@@ -609,3 +609,206 @@ ronde zakten ook terwijl de algemene toegangsdeuren openbleven. Dit bewijst
 gevoeligheid voor fout gedrag, niet externe pilotgeschiktheid. De open TRV-
 besluiten en de juridische, financiële en operationele GO/NO-GO-grenzen blijven
 dus ongewijzigd.
+
+## 16. Persoonlijke reisprogramma's — lokale bouwstap, 12 december 2026
+
+De bestaande kantoor- en partnerwerktafel kan nu een programma toevoegen aan
+dezelfde gehashte offerte. Vier invulstructuren helpen op weg: jubileumverblijf,
+terroir, de stad van een local en een DMC-groepsdag. Ze vullen geen aanbieder,
+product, prijs, voorwaarden of beschikbaarheid in. De verkoper kiest deze
+expliciet; bestaande onderdelen worden alleen na bevestiging vervangen.
+
+De programmabijdragen omvatten hotel, appartement, DMC, conciërge, taxi,
+activiteit, local, wijnhuis, warenhuis, kapper, restaurant en overige diensten.
+Een bijdrage is een planningsrol, geen gecontroleerd bedrijfsgenre, vergunning
+of bewijs van kwaliteit. Locals gebruiken dezelfde bestaande toelatings- en
+leverancierspoorten; dit opent geen ongecontroleerde particuliere marktplaats.
+
+`server/kern/reisbureau-programma.js` valideert één moment per offerteonderdeel:
+reisdag, lokale starttijd, duur en overstaptijd. De volgorde wordt canoniek
+vastgelegd en overlap, ook over middernacht, geweigerd. Het is één opeenvolgend
+reizigersprogramma; geen capaciteitsagenda of parallel groepsrooster. Bij een
+verblijf staat bijvoorbeeld de ontvangst in de planning, niet de hele nacht.
+Absolute reisdata en bijzondere afspraken blijven expliciet in de voorwaarden.
+
+De reiziger ziet programma en verkoopprijzen. Iedere aanbieder ziet uitsluitend
+het eigen moment en de eigen opdracht. Alleen de verkoper ziet geraamde
+voorbereiding, interne uurkosten, overige directe kosten en de berekende
+bijdrage: verkoop minus aanbiedersbedragen minus voorbereiding en overige
+kosten. Het formulier toont een voorlopige berekening; de server rekent opnieuw.
+Negatieve bijdragen blijven zichtbaar. Dit is geen nettowinst, gerealiseerde
+besparing, fiscaal oordeel of betalingsbewijs.
+
+Na alle leveringsverklaringen kan de eigen verkoper eenmaal werkelijke
+voorbereidingsminuten en een gestructureerde verbeterkeuze vastleggen.
+De bestaande actor-, zaakversie-, ontvangst- en transportpoorten blijven gelden.
+De verklaring verwijst naar de offertehash; bronactor en tijd blijven bewaard.
+Een volgende offerte kan bewust de geëvalueerde structuur overnemen. Alleen
+rollen, dagen, tijden, duur, overstaptijd en de verbeterkeuze keren terug.
+Namen, oorspronkelijke regel-id's, persoonlijke tekst, aanbieders, bedragen en
+voorwaarden worden niet gekopieerd. De verbeterkeuze past niets automatisch aan.
+Dit is een lokale, menselijke verbeterlus, **geen** aangesloten autonome Loop
+Fabric, cross-tenant aanbevelingsmotor of bewezen conversieverbetering.
+
+De documentaire export bewaart programma en offertehash en aliasseert de
+evaluatieactor. Aanbieders krijgen ook bij export alleen hun eigen momenten.
+Er komen geen nieuwe boekingsbron, login, stylinglaag of betaalrechten bij.
+
+Gerichte proeven: `reisbureau-programma.test.js`, aanvullingen in
+`reisbureau-keten.test.js`, `reisbureau-keten-routes.test.js` en
+`reisbureau-ketenexport.test.js`, plus `reisbureau-programma.e2e.js` voor de
+zevendelige jubileumervaring in Chromium, levering, evaluatie en hergebruik.
+Dit zijn lokale softwareproeven met fictieve aanbieders en verklaringen.
+Live aanbodpublicatie, automatische partnerwerving, capaciteitsholds,
+profiel-/consentgestuurde personalisatie, commissieverdeling, refunds en
+leverancierssettlement zijn hiermee niet gebouwd of vrijgegeven. De bestaande
+productieblokkade blijft van kracht; geen Deep Green- of marktacceptatieclaim.
+
+## 17. Bestaand aanbod, reizigersfeedback en controleerbaar hergebruik
+
+Vervolg op de lokale programmawerktafel van 12 december 2026. De werktafel
+leest nu via `reisbureau-ketenbronnen` de bestaande Commerce/Mall-projectie.
+Een leverancier onderhoudt zijn aanbod in zijn eigen bestaande domein;
+reisbureau en RTG leggen geen tweede product- of voorraadadministratie aan.
+Alleen aanbod met een actuele zakelijke leverancier-/tenantbinding komt in de
+keuzelijst. Particuliere en RTG-brede catalogusrijen worden niet stilzwijgend
+zakelijke leveranciers. De bron kan ook een zaakniveau of een prijs op aanvraag
+beschrijven; een geselecteerde rij is geen specifiek gereserveerde kamer.
+
+De verkoper koppelt bewust een bron aan een onderdeel. Catalogus-id en hash
+worden deel van de gehashte offerte; de persoonlijke omschrijving, soort,
+verkoopprijs en verschuldigde vergoeding blijven expliciete afspraken. Een
+vanafprijs, gerechtprijs of prijs per nacht wordt nooit als pakketprijs of
+netto leveranciersvergoeding ingevuld. Er is geen AI-aanroep voor deze selectie.
+
+Bij aanbieden, klantakkoord en nieuwe inning wordt de bron opnieuw gelezen.
+Gewijzigde prijsopties, bronbeschikbaarheid, zaakbinding of verdwenen aanbod
+stoppen de vervolgstap. Bronuitval of een onvolledige/ambigue catalogus geeft
+geen bruikbare actuele selectie. Dit is een momentcontrole, geen lock, hold of
+garantie tegen latere wijzigingen. De aanbieder moet de eigen opdracht nog
+steeds expliciet accepteren. Handmatige productreferenties blijven mogelijk
+en worden als ongecontroleerde productopgave benoemd. Bekend betaalbewijs na
+antwoordverlies blijft read-only herstelbaar, ook als de catalogus uitvalt;
+dat autoriseert geen tweede inning.
+
+Na levering kan de eigen reiziger eenmaal een score en verbeterkeuze delen,
+met expliciete toestemming voor alleen de eigen verkoper. Geen vrije tekst,
+openbare review, cross-tenant profiel of verspreiding naar aanbieders. De
+bestaande versie-, persoonlijke sessie-, privacy- en duurzame replaypoorten
+gelden ook voor `/api/reisbureau/keten/programma/feedback`.
+
+Een hergebruikte structuur draagt nu de oorspronkelijke reisref en offertehash.
+De server controleert onder hetzelfde opslagslot dat de bron een andere,
+geleverde en geëvalueerde reis van dezelfde verkoper en zaak is. Deze verwijzing
+blijft alleen bij de verkoper en diens documentaire export; de reiziger en
+uitvoerders krijgen geen toegang tot de eerdere klantreis. Klantwensen, namen,
+voorwaarden, prijzen en leveranciers worden nog steeds niet meegekopieerd.
+De verkoper ziet na evaluatie het verschil tussen de twee zelf gerapporteerde
+voorbereidingstijden. Dat is een tijdsvergelijking, geen causale besparing,
+omzettoerekening, nettowinst of bewezen marktwerking.
+
+Proeven: `reisbureau-ketenbronnen.test.js`, `reisbureau-keten.test.js`,
+`reisbureau-ketenexport.test.js` en de uitgebreide echte Chromium-proef
+`reisbureau-programma.e2e.js`: catalogusselectie via Commerce, behoud van
+concepten, feedback met toestemming, verwerking bij de verkoper en hergebruik.
+De kernproef doorloopt ook een tweede geleverde/evalueerde reis en vergelijkt
+de voorbereiding. Fictieve reisopdrachten en lokale betaalfixtures blijven
+uitdrukkelijk geen externe marktacceptatie.
+
+De lus is hiermee lokaal verbonden van bestaand aanbod tot het volgende
+programma. Nog niet afgebouwd: productieboeking met live capaciteitsholds,
+herstel met echte providerannulering, kwalificatie van contractrollen,
+supplier settlement en refunds, commissies, operationele partneronboarding,
+autonome acquisitie en consentgestuurde persoonlijke aanbevelingen. Bestaande
+publicatie- en productiepoorten blijven dicht waar die bewijsstukken ontbreken.
+
+## 18. Afrekening lezen en annuleringsscenario — lokale afbouw 2026-12-12
+
+De bestaande verkoperswerktafel kan op verzoek een verse afrekening lezen.
+Dezelfde contractbron wordt vóór en na `Pay.boekBekend` gecontroleerd op versie,
+offertehash en tenantbinding. Een ontbrekende boeking, een onbekende uitkomst,
+een afwijkend bewijs en een geboekte inning waarvoor reisherstel ontbreekt
+krijgen verschillende standen. Alleen een exact aangesloten, bevestigde inning
+dekt de contractregels in dit beeld. Dit is intern grootboekbewijs, geen
+bankafschrift, leveranciersbetaling of beschikbaar uitbetaalsaldo.
+
+Per onderdeel staan verkoopbedrag, leveranciersbedrag, verschil en levering
+naast elkaar. Onbekende providerkosten, refunds en uitbetalingen zijn `null`,
+nooit impliciet nul. Er wordt geen reisledger, commissiecalculator of tweede
+geldadministratie toegevoegd. De lezing verandert geen reisstatus, ontvangt
+geen mutatie-idem en vraagt nooit een nieuwe Pay-boeking of Connect-transfer.
+
+De eigen verkoper kan bij een bestaande annuleringsvraag een onveranderlijk,
+gehasht scenario toevoegen: per gevraagd onderdeel afzonderlijk het voorgestelde
+bedrag terug aan de reiziger en de voorgestelde vermindering van het
+leveranciersbedrag. Beide zijn expliciete gehele centen, begrensd door de
+oorspronkelijke contractregel. De reiziger ziet alleen het reizigersdeel;
+leveranciers ontvangen niet automatisch de vertrouwelijke nazorg. De eigen
+verkoper en diens documentaire export zien beide kanten. Negatief verschil
+wordt zichtbaar als benodigde dekking, niet als geautoriseerde uitbetaling.
+Afzonderlijke voorstellen worden niet opgeteld tot restitutierechten. Een
+scenario wijzigt geen offerte, leveringsbewijs, schuld of geldstand.
+
+Het beleid is al vastgesteld in `PRIJZEN.md §9.3`, versie `2026-11-12.1`,
+inclusief Stripe Payments/Connect. Er ontbreekt dus geen providerkeuze, maar
+ordergebonden aansluiting en kwalificatie: contractscope, fiscale grondslag,
+rechten op het acceptatiemoment, werkelijke kosten en afzonderlijke bewijzen
+voor transfers, payouts, refunds en terugdraaiingen. Een partneraccount maakt
+een eigen reis niet vanzelf commissiebelast; RTG berekent geen commissie aan
+zichzelf. Deze uitbreiding migreert geen oude overeenkomsten en schakelt de
+bestaande globale commissieregel niet om.
+
+Proeven: `reisbureau-ketenscenario.test.js`, `reisbureau-keten.test.js`,
+`reisbureau-ketenexport.test.js`, `reisketen-nazorg.test.js` en de echte lokale
+Chromium-keten in `reisbureau-programma.e2e.js`. Dekking omvat bronraces,
+ingetrokken tenant, betaling vóór/na een gesimuleerde crash, gedeeltelijke
+levering, herhaling, herstart, privéprojecties en onveranderde geldstanden.
+Routes `/api/office/reisbureau/keten/afrekening` en
+`/api/supplier/reisbureau/keten/afrekening` blijven achter dezelfde lokale
+NO-GO-poort. Geen productie- of externe providerkwalificatie geclaimd.
+
+## 19. Reisbriefing, aanbodzoeken en eigen bedrijfsoverzicht
+
+Lokale vervolgstap van 12 december 2026. Een reiziger kan bij een nieuwe
+aanvraag vrijwillig een gestructureerde briefing meesturen: aantal reizigers,
+reisdagen, tempo, doelen (ontdekken, ontmoeten, leren, ontspannen, vieren),
+gewenste bijdragerollen en een optioneel totaalbudget in eurocenten. Alleen
+na expliciete bevestiging wordt dit aan de gekozen reisverkoper gedeeld.
+Zonder die keuze verstuurt het formulier geen briefing. De server valideert
+dezelfde keuze, grenzen en gesloten woordenlijsten; onbekende persoonsvelden
+worden niet opgeslagen. Dit is geen herbruikbaar klantprofiel en geen
+toestemming voor marketing of doorgifte aan uitvoerders. Wijzigingen na de
+aanvraag worden met de reisadviseur besproken via de bestaande nazorg;
+er is nog geen afzonderlijke briefing-editor.
+
+De briefing is onderdeel van de bestaande aanvraag en startidentiteit. De
+reiziger en eigen verkoper zien dezelfde positieve projectie. Uitvoerders
+krijgen haar niet, ook niet via zelfexport. De eigen verkopersexport neemt de
+briefing documentair mee; veilige programmahergebruikstructuren niet. Prijzen
+blijven in de offerte. Een vergelijking toont verschil met de budgetwens,
+ontbrekende gewenste programmarollen en momenten buiten de gewenste dagen.
+Dat is geen garantie van geschiktheid: aantal reizigers, doelen, tempo,
+voorwaarden en werkelijke capaciteit vereisen inhoudelijke afstemming.
+
+In dezelfde offertewerktafel kan de verkoper bestaande aanbodbronnen op
+aanbieder, titel, type en broncode doorzoeken en op brontype filteren. De
+resultaten behouden hun oorspronkelijke id en hash; filteren vervangt of
+ontkoppelt geen reeds gekozen bron en verandert geen prijs. Geen semantische
+AI-match, locatie-inferentie, betaalde ranking of reservering toegevoegd.
+
+Het bedrijfsoverzicht wordt afgeleid van uitsluitend de reizen die de
+bestaande zaakpoort al mag tonen, inclusief een eventuele reisfilter. Het
+groepeert actuele offerte- en leveranciersbedragen per reisstatus, telt
+kostenramingen apart en vergelijkt geraamde en gemelde voorbereiding alleen
+voor dezelfde geëvalueerde programma's. Geen optelling van offertehistorie,
+geen verwarring van pipeline met omzet, geen nettowinst- of besparingsclaim.
+Opvolgsignalen tonen aanvragen, verlopen offertes, weigeringen, onzekere
+inning, open nazorg, negatieve ramingen en nog te evalueren programma's.
+De knop verwijst naar de betreffende reis; er wordt niets automatisch geboekt,
+verstuurd of betaald. Sessie-intrekking verwijdert ook dit afgeleide beeld.
+
+Proeven: `reisbureau-briefing.test.js`, `reisbureau-keten.test.js`,
+`reisbureau-ketenexport.test.js`, `reisketen-nazorg.test.js` en de uitgebreide
+Chromium-keten `reisbureau-programma.e2e.js`. Bestaande productie-, juridische,
+capaciteits-, refund- en settlementgrenzen blijven ongewijzigd. Deze stap
+bewijst lokale softwarewerking, geen omzetgroei of partneracquisitie.

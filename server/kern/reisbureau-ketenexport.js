@@ -15,6 +15,10 @@ function projecteerReisexport(a, actor, rol) {
     return actoren.get(ref);
   };
   const bewijs = p => ({ ...neem(p, ['besluit', 'status', 'bewijsRef', 'at', 'bewijsSoort']), actor: persoon(p.actorRef) });
+  const moment = m => neem(m, ['id', 'rol', 'dag', 'tijd', 'duurMinuten', 'bufferMinuten']);
+  const programma = p => ({ naam: p.naam, momenten: p.momenten.map(moment),
+    ...(p.hergebruikVan ? { hergebruikVan: neem(p.hergebruikVan, ['ref', 'offerteHash']) } : {}),
+    kosten: neem(p.kosten, ['voorbereidingMinuten', 'uurkostenCenten', 'overigeCenten']) });
   const productbron = p => {
     const b = p.bron;
     if (!b || b.soort !== 'opgegeven-productreferentie' ||
@@ -23,26 +27,36 @@ function projecteerReisexport(a, actor, rol) {
     return neem(b, ['soort', 'org', 'supplierCode', 'productRef']);
   };
   const levering = p => ({ ...neem(p, ['id', 'wat', 'productRef', 'org', 'supplierCode', 'verschuldigdCenten', 'status']),
+    ...(p.catalogus ? { catalogus: neem(p.catalogus, ['id', 'hash']) } : {}),
+    ...(p.moment ? { moment: moment(p.moment) } : {}),
     bron: productbron(p), valuta: 'EUR', ...bewijs(p), bewijzen: (p.bewijzen || []).map(bewijs) });
   if (rol === 'aanbieder') return {
     ref: a.ref, versie: k.versie, status: a.status, verkoper: { naam: k.verkoper.naam },
     opdrachten: k.leveringen.filter(p => p.org === actor.org && p.supplierCode === actor.supplierCode).map(levering)
   };
   const offerte = o => o ? { ...neem(o, ['schemaVersion', 'versie', 'hash', 'geldigTot', 'voorwaarden', 'valuta', 'totaalCenten']),
+    ...(o.programma ? { programma: programma(o.programma) } : {}),
     verkoper: neem(o.verkoper, ['org', 'supplierCode']),
     rollen: neem(o.rollen, ['hoedanigheid', 'contractpartij', 'factureert', 'aansprakelijk']),
     onderdelen: (o.onderdelen || []).map(p => ({
       ...neem(p, ['id', 'wat', 'soort', 'productRef', 'supplierCode', 'org', 'naam', 'centen', 'verschuldigdCenten']),
+      ...(p.catalogus ? { catalogus: neem(p.catalogus, ['id', 'hash']) } : {}),
       // Een ontbrekend legacyveld toevoegen zou de historische offertehash veranderen.
       ...(Object.hasOwn(p, 'bron') ? { bron: productbron(p) } : {}) }))
   } : null;
   const nazorg = v => ({ ...neem(v, ['id', 'soort', 'status', 'offerteHash', 'offerteVersie', 'toelichting', 'at',
     'uitvoering', 'financieleUitvoering']), onderdelen: v.onderdelen.slice(), actor: persoon(v.actorRef),
     antwoord: v.antwoord ? { ...neem(v.antwoord, ['soort', 'toelichting', 'bronRef', 'at', 'bewijsSoort']),
+      ...(v.antwoord.berekening ? { berekening: require('./reisbureau-ketenscenario').verkoper(v.antwoord.berekening) } : {}),
       actor: persoon(v.antwoord.actorRef), juridischGoedgekeurd: false } : null });
   return { ...neem(a, ['ref', 'titel', 'bestemming', 'at', 'status']), versie: k.versie,
+    ...(k.briefing ? { briefing: require('./reisbureau-briefing').beeld(k.briefing) } : {}),
     codenaam: a.codename, verkoper: neem(k.verkoper, ['org', 'supplierCode', 'naam']),
     offerte: offerte(k.offerte), offerteVersies: (k.offerteVersies || []).map(offerte),
+    ...(k.reizigersfeedback ? { reizigersfeedback: neem(k.reizigersfeedback,
+      ['score', 'les', 'offerteHash', 'delenMetVerkoper', 'at', 'bewijsSoort']) } : {}),
+    ...(k.programmaEvaluatie ? { programmaEvaluatie: { ...neem(k.programmaEvaluatie, ['minuten', 'les', 'bewijsSoort', 'at', 'offerteHash']),
+      actor: persoon(k.programmaEvaluatie.actorRef) } } : {}),
     akkoord: k.akkoord ? { ...neem(k.akkoord, ['offerteHash', 'at']), actor: persoon(k.akkoord.actorRef) } : null,
     leveringen: (k.leveringen || []).map(levering),
     betaling: k.betaling ? { ...neem(k.betaling, ['status', 'centen', 'at', 'boekingRef']), valuta: 'EUR' } : null,

@@ -26,6 +26,7 @@
     const titel = veld('titel', 'Wat wilt u voor uw reis laten samenstellen?', true);
     const bestemming = veld('bestemming', 'Bestemming of gebied', true);
     const supplierCode = veld('supplierCode', 'Reisbureaucode (optioneel; leeg is RTG Travel)', false);
+    const briefing = w.RTGReisBriefing.formulier(form);
     const start = knop('Stuur mijn reiswens', 'start'); start.type = 'submit'; form.appendChild(start);
     const ververs = knop('Controleer mijn reiscontracten', 'ververs');
     host.replaceChildren(n('h2', 'Mijn reiscontracten', 'ds-titel ds-titel--scherm'),
@@ -80,12 +81,23 @@
         n('p', reis.bestemming + ' · ' + reis.verkoper.naam, 'ds-meta'));
       const stand = n('p', reis.status, 'ds-detail__status'); stand.dataset.ketenStatus = ''; inhoud.appendChild(stand);
       const o = reis.offerte;
+      w.RTGReisBriefing.teken(inhoud, reis);
       if (o) {
         inhoud.append(n('p', 'Offerte ' + o.versie + ' · ' + geld(o.totaalCenten, o.valuta), 'ds-meta'),
           n('p', 'Geldig tot ' + new Date(o.geldigTot).toLocaleString(document.documentElement.lang || 'nl'), 'ds-meta'));
         const regels = n('ul', null, 'ds-detail__gegevens');
         (o.onderdelen || []).forEach(p => regels.appendChild(n('li', p.wat + ' · ' + geld(p.centen, o.valuta), 'ds-detail__gegeven')));
         inhoud.append(regels, n('p', o.voorwaarden, 'ds-meta'));
+        if (o.programma) {
+          inhoud.appendChild(n('h4', o.programma.naam, 'ds-titel'));
+          const planning = n('ol', null, 'ds-detail__gegevens');
+          o.programma.momenten.forEach(m => {
+            const deel = o.onderdelen.find(p => p.id === m.id);
+            planning.appendChild(n('li', 'Dag ' + m.dag + ' · ' + m.tijd + ' · ' + (deel ? deel.wat : m.rol) +
+              ' · ' + m.duurMinuten + ' minuten · daarna ' + m.bufferMinuten + ' minuten overstaptijd', 'ds-detail__gegeven'));
+          }); inhoud.appendChild(planning);
+          inhoud.appendChild(n('p', 'Lokale bestemmingstijden; reisdata staan in de voorwaarden. De planning is geen bevestiging van beschikbaarheid.', 'ds-meta'));
+        }
         if (o.rollen) inhoud.append(n('p', 'Contractpartij: ' + o.rollen.contractpartij + '. Factuur: ' +
           o.rollen.factureert + '. Rol: ' + o.rollen.hoedanigheid + '. ' + o.rollen.aansprakelijk, 'ds-meta'));
         if (reis.status === 'aangeboden') {
@@ -109,11 +121,12 @@
         inhoud.appendChild(n('p', 'Betalen kan zodra alle aanbieders hun onderdeel hebben bevestigd.', 'ds-meta'));
       } else if (reis.status === 'herstel-vereist') inhoud.appendChild(n('p', 'Uw reisadviseur moet deze reis herstellen. Er wordt geen nieuwe betaling uitgevoerd.', 'ds-meta'));
       w.RTGReisNazorg.teken(inhoud, reis, 'lid', (pad, body) => verstuur('/api/reisbureau/' + pad, body));
+      w.RTGReisFeedback.teken(inhoud, reis, verstuur);
       return vak;
     }
     form.addEventListener('submit', e => {
       e.preventDefault();
-      const body = { titel: titel.value.trim(), bestemming: bestemming.value.trim(), supplierCode: supplierCode.value.trim() };
+      const body = { titel: titel.value.trim(), bestemming: bestemming.value.trim(), supplierCode: supplierCode.value.trim(), ...briefing() };
       const afdruk = JSON.stringify(body);
       if (!pendingStart || pendingStart.afdruk !== afdruk) pendingStart = { afdruk, idem: crypto.randomUUID() };
       verstuur('/api/reisbureau/keten/start', { ...body, idem: pendingStart.idem }, () => { form.reset(); pendingStart = null; });

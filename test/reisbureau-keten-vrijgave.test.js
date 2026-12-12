@@ -33,6 +33,9 @@ test('alle contractlezers en mutaties omzeilen transportreplay, niet hun actuele
   const paden = [
     '/api/reisbureau/keten', '/api/reisbureau/keten/start', '/api/reisbureau/keten/akkoord', '/api/reisbureau/keten/betaal',
     '/api/reisbureau/keten/nazorg', '/api/office/reisbureau/keten/nazorg/antwoord',
+    '/api/reisbureau/keten/programma/feedback', '/api/office/reisbureau/keten/programma/evaluatie',
+    '/api/supplier/reisbureau/keten/programma/evaluatie',
+    '/api/supplier/reisbureau/keten/afrekening', '/api/office/reisbureau/keten/afrekening',
     '/api/supplier/reisbureau/keten/nazorg/antwoord',
     '/api/office/reisbureau/keten', '/api/office/reisbureau/keten/offerte', '/api/office/reisbureau/keten/afronden',
     '/api/supplier/reisbureau/keten', '/api/supplier/reisbureau/keten/offerte', '/api/supplier/reisbureau/keten/afronden',

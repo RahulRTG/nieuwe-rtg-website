@@ -10,10 +10,11 @@
   function mount(host, api) {
     if (!host) return;
     var generatie = (host._reisGeneratie || 0) + 1; host._reisGeneratie = generatie;
-    var leesGeneratie = 0, mutatieBezig = false, controleNodig = false, concepten = new Map();
+    var leesGeneratie = 0, mutatieBezig = false, controleNodig = false, concepten = new Map(), hergebruikOpties = [], aanbod = null;
     var staat = node('p', 'Reiscontracten laden…', 'ds-meta'); staat.setAttribute('role', 'status');
+    var bedrijf = node('div');
     var lijst = node('div'); host.replaceChildren(node('h3', 'Reiscontracten', 'ds-titel'),
-      node('p', 'Lokale kwalificatieproef · aanvragen en leveranciersverklaringen, geen productieboekingen. Financiële afsluiting blijft geblokkeerd.', 'ds-meta'), staat, lijst);
+      node('p', 'Lokale kwalificatieproef · aanvragen en leveranciersverklaringen, geen productieboekingen. Financiële afsluiting blijft geblokkeerd.', 'ds-meta'), staat, bedrijf, lijst);
     var herlaad = knop('Reiscontracten vernieuwen'); host.appendChild(herlaad);
     function actueel(lezing) {
       return host._reisGeneratie === generatie && host.isConnected && (lezing === undefined || lezing === leesGeneratie);
@@ -26,10 +27,10 @@
     function slot(aan) {
       mutatieBezig = aan; herlaad.disabled = aan;
       lijst.querySelectorAll('button,input,select,textarea').forEach(function (b) {
-        b.disabled = aan || controleNodig || !!b.closest('form[data-alleen-lezen]');
+        b.disabled = aan || controleNodig || !!b.closest('form[data-alleen-lezen], [data-programma-uit]');
       });
     }
-    function wis() { concepten.clear(); lijst.replaceChildren(); }
+    function wis() { concepten.clear(); hergebruikOpties = []; aanbod = null; lijst.replaceChildren(); bedrijf.replaceChildren(); }
     // Een leveranciers-sync mag een geopend concept niet door een nieuwe
     // mount vervangen. Controleer wel opnieuw via dezelfde serverpoort;
     // dit antwoord tekent niets en kan geen lopende mutatie overschrijven.
@@ -62,8 +63,12 @@
         if (!actueel(lezing)) return;
         if (r.error) throw new Error(r.error);
         onthoud(); controleNodig = false; lijst.replaceChildren();
+        window.RTGReisBedrijfsbeeld.teken(bedrijf, r.bedrijfsoverzicht);
+        aanbod = r.aanbod || null;
         var ontvangen = false, refs = new Set((r.reizen || []).map(function (reis) { return reis.ref; }));
         concepten.forEach(function (c, ref) { if (!refs.has(ref)) concepten.delete(ref); });
+        hergebruikOpties = (r.reizen || []).filter(function (reis) { return !!reis.herbruikbaarProgramma; })
+          .map(function (reis) { return reis.herbruikbaarProgramma; });
         (r.reizen || []).forEach(function (reis) {
           if (window.RTGReisketenOfferte.ontvangen(reis, concepten.get(reis.ref))) {
             concepten.delete(reis.ref); ontvangen = true;
@@ -99,6 +104,8 @@
       } finally { if (actueel()) slot(false); }
     }
     function teken(reis) {
+      reis.hergebruikOpties = hergebruikOpties;
+      reis.aanbod = aanbod;
       var vak = node('section', null, 'ds-velden'), concept = concepten.get(reis.ref);
       vak.dataset.reisref = reis.ref;
       vak.appendChild(node('h4', reis.titel, 'ds-titel'));
@@ -109,6 +116,20 @@
       if (reis.aansluiting) vak.appendChild(node('p', 'Settlement: ' + reis.aansluiting.settlement +
         '. Ontvangen: ' + (reis.aansluiting.ontvangenCenten / 100).toFixed(2) + ' EUR. Verschuldigd aan aanbieders: ' +
         (reis.aansluiting.verschuldigdCenten / 100).toFixed(2) + ' EUR.', 'ds-meta'));
+      window.RTGReisprogrammaBeeld.teken(vak, reis, opslaan);
+      window.RTGReisBriefing.teken(vak, reis);
+      window.RTGReisAfrekening.teken(vak, reis, async function (body) {
+        if (mutatieBezig || controleNodig || !actueel()) return null;
+        var lezing = leesGeneratie;
+        try {
+          var r = await api('keten/afrekening', body);
+          return actueel(lezing) ? r : null;
+        } catch (e) {
+          if (!actueel(lezing)) return null;
+          if ([401, 403].includes(e.status)) { wis(); controleNodig = true; slot(mutatieBezig); }
+          throw e;
+        }
+      });
       var bewerkbaar = ['aangevraagd', 'aangeboden'].includes(reis.status);
       if (concept) {
         var bron = node('details'); bron.appendChild(node('summary', 'Actuele bron vergelijken met uw concept'));

@@ -30,6 +30,7 @@
     veld(form, 'aansprakelijk', 'Verantwoordelijkheid en aansprakelijkheid', rollen.aansprakelijk, { gebied: true, max: 500 });
     veld(form, 'voorwaarden', 'Volledige offertevoorwaarden en reisspecificatie (data, gezelschap en annulering)', o.voorwaarden, { gebied: true, max: 4000 });
     veld(form, 'geldigTot', 'Offerte geldig tot', concept && concept.geldigTot, { type: 'datetime-local' });
+    var programma = w.RTGReisprogramma.maak(form, o, reis, function (delen) { regels.replaceChildren(); n = 0; delen.forEach(regel); });
     var regels = node('div'), n = 0; form.appendChild(regels);
     function regel(p) {
       n++; var rij = node('fieldset', null, 'ds-velden'); rij.dataset.onderdeel = p && p.id || 'deel-' + crypto.randomUUID();
@@ -43,11 +44,14 @@
       soort.value = p && p.soort || 'verblijf'; label.appendChild(soort); rij.appendChild(label);
       veld(rij, 'centen', 'Verkoopbedrag in eurocenten (100 = € 1)', p && String(p.centen), { type: 'number' });
       veld(rij, 'verschuldigdCenten', 'Verschuldigd aan aanbieder in eurocenten', p && String(p.verschuldigdCenten), { type: 'number' });
-      var weg = knop('Onderdeel verwijderen'); weg.addEventListener('click', function () { rij.remove(); form._gewijzigd = true; });
+      rij._bron = w.RTGReisBronkeuze.maak(rij, p, reis.aanbod, form);
+      programma.regel(rij, p);
+      var weg = knop('Onderdeel verwijderen'); weg.addEventListener('click', function () { rij.remove(); programma.toon(); form._gewijzigd = true; });
       rij.appendChild(weg); regels.appendChild(rij);
     }
     (o.onderdelen && o.onderdelen.length ? o.onderdelen : [null]).forEach(regel);
-    var erbij = knop('Reisonderdeel toevoegen'); erbij.addEventListener('click', function () { if (regels.children.length < 20) { regel(null); form._gewijzigd = true; } });
+    programma.toon();
+    var erbij = knop('Reisonderdeel toevoegen'); erbij.addEventListener('click', function () { if (regels.children.length < 20) { regel(null); programma.toon(); form._gewijzigd = true; } });
     form.appendChild(erbij);
     if (concept) {
       form.appendChild(node('p', 'Uw onopgeslagen concept uit bronversie ' + concept.basisVersie + '. Actuele bronversie: ' + reis.versie + '. Geen automatische samenvoeging. Sluiten of sessiewisselen wist dit concept.', 'ds-meta'));
@@ -61,10 +65,11 @@
       var v = function (naam) { return form.elements.namedItem(naam).value; };
       return { ref: reis.ref, versie: reis.versie, basisVersie: concept ? concept.basisVersie : reis.versie, valuta: 'EUR',
         geldigTot: v('geldigTot'), voorwaarden: v('voorwaarden'), pending: pending,
+        programma: programma.lees(),
         rollen: { hoedanigheid: v('hoedanigheid'), contractpartij: v('contractpartij'), factureert: v('factureert'), aansprakelijk: v('aansprakelijk') },
         onderdelen: Array.from(regels.children).map(function (rij) {
           var waarde = function (naam) { return rij.querySelector('[name="' + naam + '"]').value; };
-          return { id: rij.dataset.onderdeel, wat: waarde('wat'), supplierCode: waarde('supplierCode'), productRef: waarde('productRef'),
+          return { ...rij._bron(), id: rij.dataset.onderdeel, wat: waarde('wat'), supplierCode: waarde('supplierCode'), productRef: waarde('productRef'),
             soort: waarde('soort'), centen: waarde('centen'), verschuldigdCenten: waarde('verschuldigdCenten') };
         }) };
     };
@@ -72,6 +77,7 @@
       event.preventDefault(); if (verzend.disabled || (oordeel && !oordeel.checked)) return;
       var body = form._concept(); delete body.basisVersie; delete body.pending;
       body.geldigTot = new Date(body.geldigTot).toISOString();
+      body.programma = w.RTGReisprogramma.normaliseer(body.programma);
       body.onderdelen.forEach(function (p) { p.centen = Number(p.centen); p.verschuldigdCenten = Number(p.verschuldigdCenten); });
       var afdruk = JSON.stringify(body);
       if (!pending || pending.afdruk !== afdruk) pending = { afdruk: afdruk, idem: crypto.randomUUID() };
@@ -83,11 +89,15 @@
     if (!concept || !concept.pending || !reis.offerte) return false;
     var body = concept, o = reis.offerte, geldig = Date.parse(body.geldigTot);
     if (!Number.isFinite(geldig)) return false;
-    function gelijk(a, b) { return Object.keys(a).every(function (k) {
+    function gelijk(a, b) {
+      if (!!a.catalogus !== !!b.catalogus) return false;
+      return Object.keys(a).every(function (k) {
+      if (k === 'catalogus') return !!b[k] && a[k].id === b[k].id && a[k].hash === b[k].hash;
       if (typeof b[k] === 'number') return a[k] !== '' && Number(a[k]) === b[k];
       return typeof a[k] === 'string' ? a[k].trim() === b[k] : a[k] === b[k];
     }); }
-    return new Date(geldig).toISOString() === o.geldigTot && body.voorwaarden.trim() === o.voorwaarden && gelijk(body.rollen, o.rollen) &&
+    return JSON.stringify(w.RTGReisprogramma.normaliseer(body.programma)) === JSON.stringify(w.RTGReisprogramma.normaliseer(o.programma)) &&
+      new Date(geldig).toISOString() === o.geldigTot && body.voorwaarden.trim() === o.voorwaarden && gelijk(body.rollen, o.rollen) &&
       body.onderdelen.length === o.onderdelen.length && body.onderdelen.every(function (p, i) { return gelijk(p, o.onderdelen[i]); });
   }
   w.RTGReisketenOfferte = { maak: maak, ontvangen: ontvangen };

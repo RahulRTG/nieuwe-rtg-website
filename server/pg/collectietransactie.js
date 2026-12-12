@@ -22,6 +22,7 @@ const { KANAAL } = require('./schrijflanen');
 const publiceerCollectie = require('../db/collectie-publicatie');
 const { merge3 } = require('../db/merge');
 const contractVan = require('../db/collectie-contract');
+const deelnemerProtocol = require('../db/deelnemers');
 
 module.exports = (ctx, schrijver) => {
   const { pool, uitStore, naarStore, toegepast, laatsteJson,
@@ -40,7 +41,7 @@ module.exports = (ctx, schrijver) => {
      rolt de mutatie mee terug. Alleen als de collectie werkelijk verandert,
      gaat het spoor mee: een bewerker die niets wijzigde, heeft niets
      vastgelegd waar een regel bij hoort. */
-  async function bewerkCollectie(sleutel, dataNu, werk, spoor, opties) {
+  async function bewerkCollectie(sleutel, dataNu, werk, spoor, opties, deelnemers = []) {
     const duurzaam = opties && opties.duurzaam === true;
     const contract = contractVan(sleutel, werk), sleutels = contract.sleutels;
     const spoorLijst = spoor && schrijver
@@ -48,7 +49,7 @@ module.exports = (ctx, schrijver) => {
     if (spoor) spoor.geschreven = false;
     const client = await pool.connect();
     const waarden = Object.create(null), standen = [];
-    let resultaat, spoorPublicaties = [];
+    let resultaat, spoorPublicaties = [], commitVerstuurd = false;
     try {
       await client.query('BEGIN');
       if (duurzaam) {
@@ -122,10 +123,15 @@ module.exports = (ctx, schrijver) => {
         } else if (s.rij) s.versie = Number(s.rij.ver);
       }
       if (gewijzigd && spoorLijst.length) spoorPublicaties = await schrijver.schrijfIn(client, spoorLijst);
+      // Zelfde lockvolgorde en protocol als de requestcommit: eerst collecties,
+      // dan accounts. Een geweigerde accountwrite rolt ook de claim terug.
+      await deelnemerProtocol.pasToe(deelnemers, client);
+      commitVerstuurd = true;
       await client.query('COMMIT');
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
     } catch (e) {
       try { await client.query('ROLLBACK'); } catch (x) {}
+      deelnemerProtocol.annuleer(deelnemers, commitVerstuurd);
       throw e;
     } finally { client.release(); }
     // Pas NA de gezamenlijke commit publiceren. Gewone routes kunnen tijdens
@@ -143,6 +149,7 @@ module.exports = (ctx, schrijver) => {
         laatsteCheck.set(s.k, klok.nu());
       }
     }
+    deelnemerProtocol.publiceer(deelnemers);
     return resultaat;
   }
 

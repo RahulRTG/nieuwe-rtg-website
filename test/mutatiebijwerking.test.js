@@ -131,3 +131,28 @@ test('7. een PASS-naam, time-out of andere falende toets bewijst de gerichte ass
   assert.equal(gerichteAssertie(failed.replace('not ok', 'ok'), claim), false);
   assert.equal(gerichteAssertie('not ok 1 - offline cache is empty\n  error: Timeout\n', claim), false);
 });
+
+test('8. een geneste fout telt alleen met zijn eigen afgeronde assertiediagnose', () => {
+  const { gerichteAssertie } = require('../scripts/mutatie');
+  const claim = 'geen arbeidsrelatie na gelijktijdige intrekking';
+  const kind = "    not ok 1 - intrekking\n      ---\n      error: |-\n        " + claim +
+    "\n      code: 'ERR_ASSERTION'\n      ...\n";
+  const ouder = "not ok 1 - HTTP-keten\n  ---\n  error: '1 subtest failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n";
+  assert.equal(gerichteAssertie('# Subtest: HTTP-keten\n' + kind + '    1..1\n' + ouder, claim), true);
+  assert.equal(gerichteAssertie(kind.replace('not ok', 'ok') + ouder, claim), false);
+  assert.equal(gerichteAssertie(kind.replace(claim, 'andere fout') + ouder.replace('HTTP-keten', claim), claim), false);
+  assert.equal(gerichteAssertie(kind.replace("      code: 'ERR_ASSERTION'", "        code: 'ERR_ASSERTION'\n      code: 'ERR_TEST_FAILURE'") + ouder, claim), false,
+    'een code binnen de fouttekst is geen assertiecode');
+  assert.equal(gerichteAssertie(kind.replace('      ...\n', ''), claim), false, 'afgebroken diagnose is geen bewijs');
+});
+
+test('9. een bronmutatie krijgt minstens de gemeten nulproeftijd, binnen een harde bovengrens', () => {
+  const { wachtVoorMutatie } = require('../scripts/mutatie');
+  const nul = ms => ({ gestartOp: '2026-12-12T10:00:00.000Z',
+    klaarOp: new Date(Date.parse('2026-12-12T10:00:00.000Z') + ms).toISOString() });
+  assert.equal(wachtVoorMutatie(nul(1000)), 90000);
+  assert.equal(wachtVoorMutatie(nul(120000)), 185000);
+  assert.equal(wachtVoorMutatie(nul(230000)), 240000);
+  assert.equal(wachtVoorMutatie({}), 90000);
+  assert.equal(wachtVoorMutatie(nul(-1000)), 90000);
+});

@@ -137,6 +137,34 @@ function pgFixture(bijLezen = () => {}, beleid = { commit: 'on', fsync: 'on', pa
   return { data, calls, maps, pg, wacht, los: () => los(), faal: () => { fail = true; } };
 }
 
+test('PG bevestigt accountdeelnemers met de claim; rollback en onbekende commit publiceren niets', async () => {
+  for (const fout of [null, 'account', 'commit']) {
+    const f = pgFixture(), events = [];
+    const deelnemer = { naam: 'accounts', fase: 'open', heeftWerk: () => true,
+      pasToe: async () => {
+        assert.ok(f.calls.some(([sql]) => sql.startsWith('INSERT INTO kv')), 'collecties vóór accountlocks');
+        assert.equal(f.calls.some(([sql]) => sql === 'COMMIT'), false);
+        events.push('toegepast'); if (fout === 'account') throw Error('accountwrite geweigerd');
+      },
+      publiceer: () => { assert.equal(f.data.aanvragen.length, 1); events.push('gepubliceerd'); },
+      annuleer: () => events.push('geannuleerd'), onzeker: () => events.push('onzeker') };
+    const p = f.pg.bewerkCollectie(contract, f.data, voegToe, null, {}, [deelnemer]);
+    if (fout === 'account') await assert.rejects(p, /accountwrite geweigerd/);
+    else {
+      await f.wacht; assert.deepEqual(events, ['toegepast']); assert.deepEqual(f.data, {});
+      if (fout === 'commit') f.faal();
+      f.los();
+      if (fout) await assert.rejects(p, /commit faalt/); else await p;
+    }
+    if (fout) {
+      assert.deepEqual(f.data, {}); assert.equal(f.maps.laatsteJson.size, 0);
+      assert.ok(f.calls.some(([sql]) => sql === 'ROLLBACK'));
+      assert.deepEqual(events, ['toegepast', 'geannuleerd', ...(fout === 'commit' ? ['onzeker'] : [])]);
+      assert.equal(deelnemer.fase, 'geannuleerd');
+    } else { assert.deepEqual(events, ['toegepast', 'gepubliceerd']); assert.equal(deelnemer.fase, 'klaar'); }
+  }
+});
+
 test('PG vraagt duurzaam beleid vóór lezen en weigert ontbrekende garanties zonder mutatie', async () => {
   const opties = { duurzaam: true };
   const f = pgFixture();

@@ -50,22 +50,38 @@ module.exports = ({ kern }) => {
     }
   }
 
-  function transactie(werk) {
+  function transactie(werk, moetSlagen = false) {
+    let afgewezen;
+    const vang = e => { if (e === afgewezen) return e.antwoord; throw e; };
     const doe = bron => {
       if (!bron || typeof bron !== 'object' || Array.isArray(bron))
         throw new Error('staffInvites hoort een kaart te zijn');
       migreerLegacy(bron);
-      return werk(bron);
+      const antwoord = werk(bron);
+      // Bij claimbevestiging staan accountwrites klaar. Een domeinweigering
+      // moet ook die deelnemer terugdraaien vóór de gezamenlijke COMMIT.
+      if (moetSlagen && antwoord && antwoord.error) {
+        afgewezen = Object.assign(new Error(antwoord.error),
+          { code: 'PG_REQUEST_CONFLICT', antwoord });
+        throw afgewezen;
+      }
+      return antwoord;
     };
-    if (typeof bewerkCollectie === 'function')
-      return bewerkCollectie('staffInvites', doe);
+    if (typeof bewerkCollectie === 'function') {
+      try {
+        const uit = bewerkCollectie('staffInvites', doe, { duurzaam: true, verzoekdeelnemers: true });
+        return uit && typeof uit.then === 'function' ? uit.catch(vang) : uit;
+      } catch (e) { return vang(e); }
+    }
     // de claim is alleen atomair in een collectietransactie: in productie nooit zonder
     if (process.env.NODE_ENV === 'production')
       throw new Error('staffInvites vereist bewerkCollectie (opzet/kernlaag6b.js)');
     db.data.staffInvites = db.data.staffInvites && typeof db.data.staffInvites === 'object'
       ? db.data.staffInvites : {};
     const voor = JSON.stringify(db.data.staffInvites);
-    const antwoord = doe(db.data.staffInvites);
+    let antwoord;
+    try { antwoord = doe(db.data.staffInvites); }
+    catch (e) { db.data.staffInvites = JSON.parse(voor); return vang(e); }
     if (antwoord && typeof antwoord.then === 'function')
       throw new Error('staffInvites-transactie mag niet asynchroon zijn');
     if (JSON.stringify(db.data.staffInvites) !== voor && typeof save === 'function') save();

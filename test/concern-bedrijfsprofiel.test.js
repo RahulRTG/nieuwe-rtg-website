@@ -4,14 +4,15 @@ const assert = require('node:assert/strict');
 const maak = require('../server/kern/concern/vestiging');
 const profiel = require('../server/kern/concern/bedrijfsprofiel');
 function omgeving(fabriek = maak) {
-  const vestigingen = {}, zaken = {
+  const zaken = {
     HOTEL: { code: 'HOTEL', org: 'groep', type: 'hotel', rooms: [{ id: 'kamer' }], staff: [{}, {}] },
     REST: { code: 'REST', org: 'groep', type: 'restaurant', menu: [{ id: 'menu' }], staff: [{}, {}] },
     TAXI: { code: 'TAXI', org: 'groep', type: 'taxi', fleet: [{ id: 'auto' }], staff: [{}, {}] }
   };
   const db = { data: { supplierTypes: { hotel: { caps: ['bookings'] }, restaurant: { caps: ['menu'] }, taxi: { caps: ['rides'] } } } };
   const ctx = { db, findSupplier: c => zaken[c] || null, save() {}, crypto: require('node:crypto'),
-    schoon: (v, n) => String(v || '').trim().slice(0, n), tijdVandaag: () => '2026-12-08', opslag: { tak: () => vestigingen } };
+    schoon: (v, n) => String(v || '').trim().slice(0, n), tijdVandaag: () => '2026-12-08',
+    opslag: require('../server/kern/concern/opslag')({ db }) };
   const K = fabriek(ctx), entiteit = { id: 'entiteit', land: 'NL' };
   const a = K.vestigingVind(K.vestigingNieuw(entiteit, { naam: 'Amsterdam' }).vestiging.id);
   const b = K.vestigingVind(K.vestigingNieuw(entiteit, { naam: 'Rotterdam' }).vestiging.id);

@@ -25,8 +25,10 @@
 
 module.exports = (ctx) => {
   const { vestigingVanUnit, employmentNieuw, employmentVanPersoon } = ctx;
+  const { dienstverbandBronVoorAanname, herstel } = require('./aanname-herstel')(ctx);
 
-  function dienstverbandUitAanname({ zaak, persoon, rol } = {}) {
+  function dienstverbandUitAanname({ zaak, persoon, rol, aanname } = {}) {
+    if (aanname) return herstel({ zaak, persoon, rol, aanname });
     if (!persoon) return { gemaakt: false, reden: 'Zonder eigen RTG-account is er niemand om in dienst te nemen.' };
     const v = vestigingVanUnit(zaak);
     if (!v) return { gemaakt: false,
@@ -130,5 +132,5 @@ module.exports = (ctx) => {
     return Object.assign(uit, { uitgevoerd: true, gemaakt, overgeslagen });
   }
 
-  return { dienstverbandUitAanname, dienstverbandToets, dienstverbandInhaal };
+  return { dienstverbandUitAanname, dienstverbandBronVoorAanname, dienstverbandToets, dienstverbandInhaal };
 };

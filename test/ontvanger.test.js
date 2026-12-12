@@ -114,3 +114,46 @@ test('9. uitSollicitatie verzint geen ontvanger', () => {
   assert.deepEqual(uitSollicitatie(null), {});
   assert.deepEqual(uitSollicitatie({ rtf: { code: 'A' } }), {}, 'een halve rtf-verwijzing is geen ontvanger');
 });
+
+// Het besluit wordt vóór kanaalkeuze gevormd, zodat alle ontvangers hetzelfde horen.
+const maakWerkBezorging = require('../server/kern/werk-bezorging');
+for (const [status, verwacht] of [
+  ['uitgenodigd', /uitgenodigd|uitnodiging/i],
+  ['aangenomen', /aangenomen|geaccepteerd/i],
+  ['afgewezen', /afgewezen/i]
+]) test('besluit ' + status + ' bereikt elk bestaand kanaal met dezelfde betekenis', () => {
+  const berichten = [];
+  const b = maakWerkBezorging({
+    meldLidVan: () => (key, bericht) => berichten.push({ kanaal: 'lid', tekst: bericht.title + ' ' + bericht.body }),
+    sseToCustomer() {},
+    rtf: { aanGezinslid: bericht => { berichten.push({ kanaal: 'gezin', tekst: bericht.tekst }); return { ok: true }; } },
+    mail: { send: (adres, onderwerp, tekst) => berichten.push({ kanaal: 'mail', tekst: onderwerp + ' ' + tekst }) }
+  });
+  const uit = b.notifyApplicant({ status, name: 'Proef', func: 'Keuken', key: 'user-7',
+    rtf: { code: 'TEST', profielId: 'p1' }, contact: 'fixture@example.test' }, { name: 'Proefzaak' });
+  assert.deepEqual(uit.bezorgd, ['lid', 'gezin', 'mail']);
+  assert.equal(berichten.length, 3);
+  for (const bericht of berichten) {
+    assert.match(bericht.tekst, verwacht, bericht.kanaal + ' hoort hetzelfde besluit te melden');
+    if (status === 'uitgenodigd') assert.doesNotMatch(bericht.tekst, /afgewezen|aangenomen|geaccepteerd/i);
+  }
+});
+
+test('zonder een besluit wordt geen afwijzing verzonnen', () => {
+  const berichten = [], b = maakWerkBezorging({ meldLidVan: () => (_, bericht) => berichten.push(bericht), sseToCustomer() {} });
+  for (const status of [undefined, 'nieuw', 'typfout']) {
+    const uit = b.notifyApplicant({ status, key: 'user-7' }, { name: 'Proefzaak' });
+    assert.equal(uit.geenEnkeleWeg, true);
+    assert.equal(berichten.length, 0);
+  }
+});
+
+test('een welkomstvervolg hoort uitsluitend bij een aanname', () => {
+  for (const status of ['uitgenodigd', 'aangenomen', 'afgewezen']) {
+    const berichten = [], b = maakWerkBezorging({
+      meldLidVan: () => (_, bericht) => berichten.push(bericht.title), sseToCustomer() {} });
+    b.notifyApplicant({ status, key: 'user-7', func: 'Keuken' }, { name: 'Proefzaak' },
+      { vervolg: { titel: 'Welkom', tekst: 'Uw werkplek staat klaar.' } });
+    assert.equal(berichten.filter(titel => titel === 'Welkom').length, status === 'aangenomen' ? 1 : 0);
+  }
+});

@@ -95,23 +95,33 @@ module.exports = ({ rtf, mail, meldLidVan, sseToCustomer }) => {
      dat ALLES wat naar hem gaat langs dezelfde ontvangeroplossing loopt. Een
      tweede ingang is een tweede plek waar iemand `if (!a.key)` kan schrijven. */
   function notifyApplicant(a, supplier, opties) {
+    const status = a && a.status;
+    if (!['uitgenodigd', 'aangenomen', 'afgewezen'].includes(status))
+      return { bezorgd: [], nietBezorgd: [{ weg: null, reden: 'geen-sollicitatiebesluit' }], geenEnkeleWeg: true };
     const vervolg = opties && opties.vervolg;
-    const hired = a.status === 'aangenomen';
+    const hired = status === 'aangenomen';
+    const invited = status === 'uitgenodigd';
     const staart = hired ? ' geaccepteerd.' : ' helaas afgewezen.';
     const uit = bezorgAanSollicitant(a, {
       icon: hired ? 'ster' : 'werk',
-      titel: hired ? 'U bent aangenomen!' : 'Sollicitatie afgerond',
-      tekst: supplier.name + ' heeft uw sollicitatie als ' + a.func + staart +
+      titel: invited ? 'Uitnodiging voor gesprek' : hired ? 'U bent aangenomen!' : 'Sollicitatie afgerond',
+      tekst: invited ? supplier.name + ' nodigt u uit voor een gesprek over de functie ' + a.func +
+        '. Open uw sollicitatiechat om een moment af te spreken.'
+        : supplier.name + ' heeft uw sollicitatie als ' + a.func + staart +
         (hired ? ' Het bedrijf neemt contact met u op.' : ''),
-      mailOnderwerp: hired ? 'U bent aangenomen bij ' + supplier.name : 'Uw sollicitatie bij ' + supplier.name,
-      mailTekst: 'Beste ' + a.name + ',\n\n' + supplier.name + ' heeft uw sollicitatie als ' + a.func +
+      mailOnderwerp: invited ? 'Uitnodiging voor gesprek bij ' + supplier.name
+        : hired ? 'U bent aangenomen bij ' + supplier.name : 'Uw sollicitatie bij ' + supplier.name,
+      mailTekst: invited ? 'Beste ' + a.name + ',\n\n' + supplier.name +
+        ' nodigt u uit voor een gesprek over de functie ' + a.func +
+        '. Open uw sollicitatiechat om een moment af te spreken.\n\nRahul Travel Group'
+        : 'Beste ' + a.name + ',\n\n' + supplier.name + ' heeft uw sollicitatie als ' + a.func +
         (hired ? ' geaccepteerd. Het bedrijf neemt contact met u op over uw eerste werkdag.' : ' helaas afgewezen.') +
         '\n\nRahul Travel Group'
     });
     /* Het vervolgbericht gaat NIET per mail: het gaat over het binnenkomen in
        de app, en dat staat al in de mail hierboven. Twee mails op een besluit
        leest als een storing. */
-    if (vervolg) bezorgAanSollicitant(a, Object.assign({ geenMail: true }, vervolg));
+    if (hired && vervolg) bezorgAanSollicitant(a, Object.assign({ geenMail: true }, vervolg));
     return uit;
   }
 

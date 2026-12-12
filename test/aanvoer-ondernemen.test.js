@@ -35,7 +35,7 @@ test('1. ondernemen staat op de kaart, met een bron, een ingang en wat het niet 
   const k = KAART.ondernemen;
   assert.equal(k.stand, 'bron');
   assert.equal(k.ingang, '/api/onderneming/rechtsvormen',
-    'de ingang hoort de OPEN voorlichting te zijn; het plan zit achter een account');
+    'de ingang hoort de voorlichting te zijn, bereikbaar met een gratis account');
   for (const w of WOORDEN.ondernemen) assert.ok(terreinenVan({ wat: w }).includes('ondernemen'), w);
   /* `zaak` hoort er NIET in: een werkzoekende die "een zaak die mij aanneemt"
      schrijft, bedoelt een werkgever en geen eigen bedrijf. */
@@ -95,13 +95,16 @@ test('5. een leeg of onbereikbaar register is een storing en geen lege lijst', (
   assert.deepEqual(uit.geenBron, [], '"de bron is stuk" mag niet lezen als "de bron heeft niets"');
 });
 
-test('6. de tweede ingang bestaat, en zijn vondst zegt voor wie hij dicht is', () => {
+test('6. beide ingangen bestaan, en elke vondst zegt voor wie hij dicht is', () => {
   const routes = fs.readFileSync(path.join(WORTEL, 'server', 'routes', 'member', 'onderneming.js'), 'utf8');
+  assert.match(routes, /app\.get\('\/api\/onderneming\/rechtsvormen', auth,/);
   assert.match(routes, /app\.post\('\/api\/onderneming\/nieuw', auth,/);
-  const plan = maakOndernemenbron()(RV).vondsten.find(v => v.ingang === '/api/onderneming/nieuw');
-  assert.ok(plan, 'de verkenning en het plan zijn geen vondst meer');
-  assert.match(plan.dektNiet, /RTG-account.*gezinsingang.*dicht/,
-    'de vondst reist naar /api/rtf/knelpunt; daar is deze deur dicht, en dat hoort erbij te staan');
+  for (const ingang of ['/api/onderneming/rechtsvormen', '/api/onderneming/nieuw']) {
+    const vondst = maakOndernemenbron()(RV).vondsten.find(v => v.ingang === ingang);
+    assert.ok(vondst, ingang + ' is geen vondst meer');
+    assert.match(vondst.dektNiet, /RTG-account.*gezinsingang.*dicht/,
+      ingang + ' reist naar /api/rtf/knelpunt; daar is deze deur dicht, en dat hoort erbij te staan');
+  }
 });
 
 test('7. tegen een echte server: een kaal ondernemersdoel en een ondernemersknelpunt', async () => {

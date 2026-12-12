@@ -2857,7 +2857,7 @@ afgeronde hiringworkflow:
 
 | Schakel | Bestaande schrijver | Nog te verbinden bewijs |
 |---|---|---|
-| Sollicitatie → personeelsuitnodiging | `routes/supplier/werving/sollicitaties.js`, `maakInvite`/`neemAan` | De sollicitatieketen schrijft zaakpersoneel; een WorkOS-contract- of Concern-employmentkoppeling volgt niet uit deze route. |
+| Sollicitatie → personeelsuitnodiging | `routes/supplier/werving/sollicitaties.js`, `maakInvite`/`neemAan` | `uitnodiging-na.js` roept de bestaande Concern-brug aan wanneer de zaak aan een entiteit hangt. Een WorkOS-contractreferentie en duurzame afronding van alle vervolgstappen ontbreken nog; zie §103 voor aannameherstel. |
 | Concern-uitnodiging → dienstverband | `kern/concern/uitnodiging.js` → `employmentNieuw` | De acceptatie bewaart een employment-id, maar geeft geen WorkOS-contractreferentie mee. |
 | Arbeidscontract | `bedrijf/contract.js` + regelpoort | Voorwaarden en verklaringen zijn beschermd; een vrije wederpartijnaam is geen geverifieerde koppeling aan medewerker of employment. |
 | Instroomcontrole | `bedrijf/indienst.js` | Meet werkruimtelid, actuele rollen en apparatuur; drie stappen blijven expliciete menselijke verklaringen, geen Learning-/rooster-/payrollbewijzen. |
@@ -2959,3 +2959,191 @@ slagen. Zes PostgreSQL-resultaten, 21 requestcontexttests en twaalf bestaande
 contracttests slagen zonder skips. De nieuwe contexttest vangt bovendien een
 echte bronmutatie. Dit kwalificeert deze contractgrens op PostgreSQL; de overige
 proces- en productiegrenzen uit §101 blijven open.
+
+## 103. Een onderbroken aanname vanuit de app hervatten
+
+De sollicitatieroute gaf eerst een eenmalige uitnodiging uit en koppelde pas
+daarna het account. Na een onderbreking blokkeerde dezelfde aanname op de reeds
+uitgegeven code. Een nieuwe uitnodiging draagt nu de oorspronkelijke
+sollicitatie-id en het bijbehorende account. De route leest die bron uit de
+opgeslagen sollicitatie; een manager kan geen andere identiteit in het verzoek
+meegeven. De bestaande claimmotor hervat dezelfde personeelsplek zonder code
+of pincode opnieuw te tonen. De bronreferentie blijft buiten het publieke beeld.
+
+Een mislukte accountkoppeling wordt niet langer als aangenomen gemeld. Na een
+geslaagde aanname geeft herhaling dezelfde personeelsplek terug zonder opnieuw
+de aannameberichten te versturen. Intrekking, ontslag, een inactief account en
+een andere sollicitatie of zaak blijven weigeringen. Een onbekende opdracht
+wordt 400, geen impliciete afwijzing; een aangenomen sollicitatie terugzetten
+naar afgewezen of uitgenodigd wordt 409.
+
+De HTTP-proeven gebruiken echte accounts en afzonderlijke testopslag op SQLite
+en PostgreSQL. Zij onderbreken de personeelsactivatie na de duurzame claim,
+controleren de 503 en de ongewijzigde sollicitatiestatus, en hervatten in een
+nieuw serverproces. Herhaling, gelijktijdige herstelverzoeken en ontslag worden
+eveneens getoetst. De activatiefout wordt door een testfixture geïnjecteerd;
+dit is geen bewijs van iedere mogelijke SQL-fout of ieder crashmoment.
+
+Dit betreft nieuwe uitnodigingen met een expliciete sollicitatiebron. Oude
+uitnodigingen krijgen geen gegiste bronkoppeling. De Concern-brug bestond al;
+de eerdere tabel overschatte wat daar ontbrak. Deze wijziging rondt de volledige
+keten naar WorkOS-contract, opleiding, rooster en loon nog niet af en maakt
+de vervolgeffecten na personeelsactivatie niet tot één transactie. Geen
+schermen, frontendwijzigingen, productstatusverhoging of productie-uitrol.
+
+## 104. Het dienstverband na een onderbroken app-aanname herstellen
+
+Voor nieuwe sollicitatiegebonden aannames bewaart de personeelsclaim vóór
+activatie de bron die Concern aanwijst: zaak, account, functie, begindatum,
+vestiging en werkgever. De werving bepaalt die werkgever niet zelf. Een bron
+zonder werkgever blijft een expliciete bevinding; een latere koppeling of
+verplaatsing van de zaak verleent geen toestemming voor een ander dienstverband.
+
+Na teamactivatie verwerkt Concern de bron in een duurzame collectietransactie.
+Het dienstverband en de verwijzing naar de personeelsuitnodiging landen samen.
+Herhaling zoekt deze verwijzing ook in beëindigde arbeidsrelaties: zij maakt
+geen tweede relatie en opent een beëindigde relatie nooit opnieuw. De bestaande
+uitkomst reist mee onder `direct.dienstverband`; een technische storing draagt
+`herstelbaar: true`, een voltooide herhaling hetzelfde `employment` en
+`herhaald: true`. `beeindigd: true` meldt een eerder beëindigde relatie.
+De interne bronbinding staat niet in publieke uitnodigings- of personeelsbeelden.
+
+De HTTP-proeven onderbreken de stap na activatie en verliezen een antwoord na
+de dienstverbandcommit. Nieuwe serverprocessen herstellen dezelfde aanname op
+SQLite en PostgreSQL. De PostgreSQL-proef gebruikt ook twee gelijktijdige
+workers en een echte SQL-trigger die de Concern-write weigert: dienstverband
+en bronbewijs rollen samen terug, waarna een andere worker de stap afmaakt.
+De bron- en bevoegdheidsgrenzen en beëindiging blijven onderdeel van de toets.
+De lege lezing van `Mijn werk` maakt daarbij geen employment-collectie meer aan;
+zij veranderde eerder gegevens zonder opslagbevestiging op PostgreSQL.
+
+Dit herstelt het dienstverband bij herhalen van de bestaande aannameopdracht;
+er is geen automatische achtergrondherstelwerker toegevoegd. Oude claims en
+los uitgegeven uitnodigingen worden niet achteraf van een werkgever voorzien.
+Teamactivatie, sollicitatiestatus en meldingen vormen nog geen gezamenlijke
+transactie; verloren meldingen zijn hiermee niet afgedekt. De resterende keten
+naar contract, opleiding, rooster en loon blijft afzonderlijk te kwalificeren.
+APPWERKT blijft het opleverregister: deze proeven verhogen geen productstatus.
+
+## 105. Intrekking tijdens dienstverbandherstel respecteren
+
+Tussen de laatste personeelsclaimcontrole en de Concern-commit zat nog een
+onderbreekbaar moment. Een andere worker kon de medewerker daar verwijderen
+en de uitnodiging intrekken, terwijl de lopende aanname daarna alsnog een
+dienstverband vastlegde. De aanname neemt nu `concern` en `staffInvites` samen
+onder het bestaande getypeerde collectieslot. Werving controleert haar eigen
+bron binnen die transactie; Concern blijft eigenaar van de arbeidsrelatie.
+Er komt geen tweede rechtenmodel of opslagverzameling bij.
+
+De toets vereist de oorspronkelijke persoon, personeelsplek, rol en
+werkgeverbron, een voltooide geactiveerde claim en een nog geldige toegang.
+Zonder broncontrole wordt geen arbeidsrelatie toegevoegd. Een intrekking is
+een definitieve weigering met reden, geen technische storing met automatisch
+hersteladvies. De bestaande herhaling na opslagfalen of verloren antwoord
+blijft werken zolang die bron nog geldig is.
+
+De HTTP-proef bewaart eerst de personeelsplek en pauzeert het aannameherstel
+vóór de Concern-commit. Zowel personeelsverwijdering als de route voor het
+intrekken van een uitnodiging worden getoetst; op PostgreSQL trekt een tweede
+serverproces de claim in. Daarna wordt de eerste aanname vrijgegeven en
+moet het arbeidsverleden leeg blijven. De proef controleert ook dat de
+personeelsplek uit blijft en een volgende aannamepoging wordt geweigerd.
+De testomgeving gebruikt de asynchrone accountspiegel en wacht expliciet tot
+beide workers de personeelswijziging zien. De Concern- en claimtransactie
+gebruikt echte PostgreSQL; de proef kwalificeert de productie-accountcommit
+niet opnieuw.
+
+De volgorde van de databasecommits bepaalt de grens. Een arbeidsrelatie die
+al vóór intrekking is vastgelegd, blijft een bestaand feit; teamverwijdering
+beëindigt die juridische relatie niet vanzelf. Dat besluit blijft bij de
+bestaande Concern-route. Dit bewijst de intrekkingsroute van werving, niet alle
+mogelijke accountuitschakelingen of de gehele offboardingketen. De grenzen
+van §104 en het opleverregister APPWERKT blijven gelden.
+
+## 106. Personeelsclaim en productie-accountcommit samen bevestigen
+
+De productie-accountlaag houdt wijzigingen eerst in een verzoekgebonden
+werkkopie. De eerdere aannameproeven gebruikten de asynchrone testspiegel en
+zagen daardoor een werkelijke fout niet: een personeelsclaim en dienstverband
+konden al in PostgreSQL staan terwijl de accountactivering pas bij het
+HTTP-antwoord werd geweigerd. Herhalen liep daarna vast op de claim.
+
+De uitnodigingsmotor vraagt nu expliciet om de open accountdeelnemers in haar
+duurzame collectiecommit mee te nemen. Het bestaande deelnemersprotocol
+schrijft de accounts na de collecties en vóór dezelfde COMMIT. Alleen daarna
+volgen de lokale caches. Een geweigerde accountwrite draait ook de claim terug;
+een onbekende commituitkomst plant accountherstel. Een bevestigde vroege commit
+mag binnen hetzelfde verzoek een volgende accountwerkkopie openen. Een open,
+lopende of geannuleerde deelnemer kan niet worden vervangen. Concern verwerkt
+de arbeidsrelatie pas na de bevestigde personeelsactivatie.
+
+De nieuwe verplichte PostgreSQL-proef draait met `NODE_ENV=production` en leest
+de database onafhankelijk van de servercache. Een echte SQL-trigger weigert
+activering: er mag geen actieve personeelsplek of arbeidsrelatie achterblijven.
+Een koud serverproces herstelt vervolgens dezelfde aanname. Een harde herstart,
+herhaling, beëindiging en intrekking behouden de identiteit en besluiten.
+Gerichte opslagproeven bewaken daarnaast rollback, publicatie na COMMIT en de
+onbekende commituitkomst. De drie oudere Concern-testfixtures gebruiken weer
+de werkelijke opslagpoort in plaats van een onvolledige vervanging daarvan.
+
+De proef vervangt authenticatie door een vaste testidentiteit; routerrechten
+blijven onderwerp van de bestaande HTTP-proeven. Dit maakt sollicitatiestatus,
+dienstverband en meldingen niet tot één transactie, kwalificeert geen externe
+loonbetaling en is geen productie-uitrol. De grenzen van §104–105 blijven
+gelden. De verplichte PostgreSQL-lijst wordt tegen alle aanwezige PG-proeven
+gecontroleerd, zodat een nieuw testbestand niet stil buiten CI kan vallen.
+De bestaande registervoorpoort selecteert nu ook de Experience-inventaris;
+haar bronafdruk liep eerder achter terwijl de lokale voorbereiding groen was.
+Een selectietegenproef bewaakt dat deze controle daadwerkelijk meedraait.
+
+## 107. Een gespreksuitnodiging meldt geen afwijzing
+
+De bestaande route voor een kennismaking zette de sollicitatie correct op
+`uitgenodigd`, maar de bezorglaag kende alleen aangenomen of niet-aangenomen.
+Daardoor meldde zij een afwijzing via elk ingericht berichtkanaal. De bezorglaag
+onderscheidt nu uitnodiging, aanname en afwijzing vóór de kanaalkeuze. Een
+onbekende of nog nieuwe status verzint geen afwijzing; de bestaande uitkomst
+meldt dat er geen sollicitatiebesluit is bezorgd. Een welkomstvervolg hoort
+uitsluitend bij een aanname.
+
+De regressieproef controleert dezelfde betekenis voor het lid, het gezinsprofiel
+en de bestaande mailweg, zonder werkelijke berichten te versturen. De oude
+implementatie zakt op de uitnodiging en de ontbrekende besluitstatus. De
+ontvangers, bevoegdheden en kanaalvoorkeuren blijven bij hun bestaande eigenaren.
+
+## 108. De oorspronkelijke opslagweigering blijft leidend
+
+Twee productieprocessen kunnen dezelfde onderbroken activering hervatten. De
+eerste commit wint; de andere krijgt een databaseconflict. Een daaropvolgende
+opruimpoging probeerde in het al teruggedraaide verzoek een nieuwe accountstap
+te openen en overschreef daarmee de oorspronkelijke fout. De app kreeg zo een
+algemene 503 in plaats van de bestaande 409 voor gewijzigde gegevens.
+
+De accountgrens bewaart nu de eerste harde fout. De opruimpoging blijft geweigerd
+en kan geen accountwijziging bevestigen. Ook een gebroken auditspoor houdt zijn
+oorspronkelijke melding; een opgevangen fout kan geen succesvol antwoord worden.
+De productieproef pauzeert één worker vóór zijn activeringscommit, laat een
+tweede worker voorgaan en bewijst daarna conflict, veilige herhaling en precies
+één personeelsplek en arbeidsrelatie. De overige rollback-, herstart-, beëindigings-
+en intrekkingsproeven blijven groen. Dit is geen automatische clientretry en
+geen uitbreiding van de bevoegdheden of de juridische arbeidsrelatie.
+
+## 109. Een ingetrokken claim bevestigt geen klaarstaande accountwrite
+
+De productieproef vond een tweede race: de accountactivering stond klaar toen
+een andere worker de uitnodiging introk. De claimcontrole retourneerde correct
+een weigering, maar die normale return liet de collectiecommit toch de pending
+accountwrite bevestigen. Het HTTP-antwoord was 409 terwijl de personeelsplek
+in PostgreSQL actief was. Alleen de antwoordstatus testen had dit gemist.
+
+Koppelen, voltooien en activering bevestigen eisen nu een geslaagde claimstap.
+Een weigering breekt de bestaande collectietransactie af en annuleert ook haar
+accountdeelnemer. De bestaande 409 blijft een verzoekconflict; er wordt geen
+algemene opslagstoring van gemaakt. De gewone uitnodigingslezingen houden hun
+bestaande uitkomsten. Er is geen nieuwe transactiemotor of toegangseigenaar.
+
+De PostgreSQL-proef laat een tweede productieproces intrekken terwijl de eerste
+precies vóór zijn activeringscommit wacht. Zij leest onafhankelijk de database:
+geen actieve personeelsplek en geen arbeidsrelatie. Een koude herstart houdt
+de toegang dicht en weigert de oude aanname. Gelijktijdig geldig herstel,
+SQL-weigering, herstart, beëindiging en de gerichte opslagproeven blijven groen.

@@ -3,6 +3,7 @@
    laag); de sollicitatiechat staat in ./sollchat.js. Gemount vanuit
    routes/supplier/werving.js. */
 const { vulVacature } = require('./vacature');
+const { idVanKey } = require('../../../lib/lidsleutel');
 module.exports = (wctx) => {
   const { kern, maakInvite, neemAan, wervingsBasis, wervingsLink } = wctx;
   const { VAC_SOORTEN, app, crypto, db, talen, findSupplier, logActivity, managerOnly, notifySupplier, save, schoon, sseToOffice, sseToSupplier, supplierAuth, auth } = kern;
@@ -44,11 +45,15 @@ app.post('/api/supplier/apply/decide', supplierAuth, async (req, res) => {
   if (!managerOnly(req, res)) return;
   const a = werving.sollicitatiesVan(req.supplier.code).find(x => x.id === req.body.id);
   if (!a) return res.status(404).json({ error: 'Sollicitatie niet gevonden.' });
+  if (!['uitnodigen', 'aannemen', 'afwijzen'].includes(req.body.action))
+    return res.status(400).json({ error: 'Kies uitnodigen, aannemen of afwijzen.' });
+  if (a.status === 'aangenomen' && req.body.action !== 'aannemen')
+    return res.status(409).json({ error: 'Deze sollicitant is al aangenomen. Beheer de werkrelatie via het personeel.' });
   if (req.body.action === 'uitnodigen') {
     // gesprek: open de chat, nog geen personeelsaccount
-    a.status = 'uitgenodigd';
     const chat = ensureApplyChat(req.supplier.code, a);
     if (!chat) return res.status(400).json({ error: 'Deze sollicitant heeft geen app-account; neem contact op via het opgegeven telefoonnummer of e-mailadres.' });
+    a.status = 'uitgenodigd';
     if (!chat.berichten.length) chatStuur(chat, 'werkgever', req.supplier.name, 'Hallo ' + a.name + ', leuk dat je wilt komen werken als ' + a.func + '. Wanneer kun je langskomen voor een kennismaking?');
     save();
     logActivity(req.supplier.code, req.actor, 'nodigde ' + a.name + ' uit voor een gesprek', 'werving');
@@ -59,26 +64,30 @@ app.post('/api/supplier/apply/decide', supplierAuth, async (req, res) => {
   if (req.body.action === 'aannemen') {
     if (!wervingsBasis().ok)
       return res.status(503).json({ error: 'Personeelsuitnodigingen zijn tijdelijk niet veilig geconfigureerd.' });
-    let inv;
+    const memberId = idVanKey(a.key);
+    const aanname = memberId == null ? null : { sollicitatieId: a.id, memberId };
+    let inv, direct;
     try {
       inv = await Promise.resolve(maakInvite(req.supplier, req.actor,
-        { naam: a.name, role: 'staff', func: a.func, idem: 'sollicitatie:' + a.id }));
+        { naam: a.name, role: 'staff', func: a.func, idem: 'sollicitatie:' + a.id, aanname }));
+      // Uitgifte blijft eenmalig. Alleen de brongebonden aanname kan de
+      // bestaande claim hervatten; zij heeft de kale code niet meer nodig.
+      if (!inv || (inv.error && !(aanname && inv.herhaald)))
+        return res.status(inv && inv.status || 409).json(inv || { error: 'Uitnodiging maken mislukt.' });
+      direct = await neemAan(req.supplier, inv, a.key, aanname && a.id);
+      if (direct && direct.error) return res.status(direct.status || 409).json(direct);
+      if (aanname && !direct)
+        return res.status(409).json({ error: 'De personeelsplek kon niet aan deze sollicitatie worden gekoppeld.' });
     } catch (e) {
       console.error('[staff-invite] veilige verwerking mislukt');
-      return res.status(503).json({ error: 'De uitnodiging kon niet veilig worden opgeslagen.' });
+      return res.status(503).json({ error: 'De aanname kon niet veilig worden voltooid. Probeer opnieuw.' });
     }
-    if (!inv || inv.error) return res.status(inv && inv.status || 409).json(inv || { error: 'Uitnodiging maken mislukt.' });
+    if (a.status === 'aangenomen' && direct)
+      return res.json({ ok: true, herhaald: true, bedrijf: req.supplier.name, direct });
     a.status = 'aangenomen';
 
-    // wie via de app solliciteerde is meteen in dienst; wie daarbuiten
-    // solliciteerde houdt de kassacode en de wervingslink (zie uitnodiging.js)
-    const direct = await neemAan(req.supplier, inv, a.key);
-    /* EEN GEZINSLID HEEFT GEEN LIDSESSIE, dus neemAan() kan hem niet verbinden,
-       en de link moest de werkgever met de hand doorgeven (Adamproef schakel
-       13). Hij staat nu op de sollicitatie zelf: /gezin/sollicitaties toont hem
-       alleen aan het profiel dat solliciteerde, en de werkgever ziet de rij door
-       de positieve lijst van werkgeverSollicitatie(), waar `plek` niet in staat.
-       De kassacode blijft eenmalig: claimen doet Adam met een eigen account. */
+    // Een gezinsprofiel zonder eigen account krijgt de link op zijn eigen
+    // sollicitatie. werkgeverSollicitatie() laat `plek` niet naar de werkgever.
     if (!direct && a.viaRTF) a.plek = { link: wervingsLink(req, inv.kassacode), at: new Date().toISOString() };
     ensureApplyChat(req.supplier.code, a); // ook na aanname: chatten om af te spreken
     save();
@@ -93,13 +102,6 @@ app.post('/api/supplier/apply/decide', supplierAuth, async (req, res) => {
       : { icon: 'ster', titel: 'Aangenomen bij ' + req.supplier.name,
           tekst: a.plek ? 'Je plek staat klaar: open je sollicitaties in de app, daar staat je persoonlijke uitnodiging.'
             : 'Uw personeelsuitnodiging staat klaar. Vraag uw werkgever om de eenmalige beveiligde uitnodigingslink.' } });
-    /* HET VERVOLGBERICHT LANGS DEZELFDE WEGEN. Hier stond `if (a.key && ...)`,
-       en dat is dezelfde stille val als in notifyApplicant: een sollicitant
-       zonder LIDsessie -- een gezinslid uit de RTFoundation -- kreeg deze
-       tweede, praktische mededeling nooit. Juist die telt: `direct` is voor hem
-       per definitie vals (neemAan hangt aan a.key), dus hij is degene die de
-       uitnodigingslink moet vragen. kern/ontvanger.js kiest de weg. */
-
     return res.json({ ok: true, bedrijf: req.supplier.name,
       // de kassacode blijft in het antwoord voor wie hem nog nodig heeft; is de
       // sollicitant al verbonden, dan is hij verbruikt en zegt 'direct' dat
@@ -121,15 +123,7 @@ require('./sollchat')(kern, { chatVan: werving.chat,
 app.post('/api/supplier/vacature', supplierAuth, (req, res) => {
   if (!managerOnly(req, res)) return;
   const b = req.body || {};
-  /* LEZEN, NIET SCHRIJVEN, en dat is de hele reparatie. Hier stond
-     `const list = db.data.vacatures[code] = (db.data.vacatures[code] || [])`:
-     een toewijzing, dus een zaak die nog nooit een vacature plaatste kreeg zijn
-     lege lijst al aangemaakt VOORDAT `vulVacature` de invoer had gekeurd. Een
-     verzoek dat daarna met een 400 werd afgewezen, liet dus toch een spoor na.
-     De staatproef ving dat als een gezakte ROLLBACK -- "geweigerd (status 400)
-     en de toestand veranderde toch: vacatures" -- en via VERTROUWEN.json en de
-     schorspoort werd die route met een 503 dichtgezet.
-     De lijst wordt nu pas VASTGEZET als er werkelijk iets bij komt. */
+  // Eerst keuren: een geweigerd formulier mag ook geen lege lijst opslaan.
   const list = werving.vacaturesVan(req.supplier.code);
   const bestaand = b.id ? list.find(v => v.id === b.id) : null;
   const vac = bestaand || { id: crypto.randomBytes(4).toString('hex'), at: new Date().toISOString() };

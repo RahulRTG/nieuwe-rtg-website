@@ -29,11 +29,11 @@ const crypto = require('crypto');
 const { startServer, stop, kantoorAlsPersoon, kantoorKoppelBody } = require('./helper');
 
 function nepLaag(codenamen) {
-  const takken = {};
-  const opslag = { tak: (n) => (takken[n] = takken[n] || {}) };
+  const db = { data: {} };
+  const opslag = require('../server/kern/concern/opslag')({ db });
   const ent = { ent_a: { id: 'ent_a' } };
   return require('../server/kern/concern/employment')({
-    db: { data: {} }, save() {}, crypto, opslag,
+    db, save() {}, crypto, opslag,
     schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n || 200),
     entiteitVind: (id) => ent[id] || null, vestigingVind: () => null,
     tijdVandaag: () => '2026-10-11',

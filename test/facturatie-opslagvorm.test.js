@@ -110,7 +110,8 @@ test('de bestaande retentiegrens blijft 100000 met dezelfde rootvervanging boven
 test('een gewone nieuwe factuur kan geen oorspronkelijke factuur of creditnota uit de creditketen verwijderen', () => {
   for (const laatste of [{ id: 'origineel', afwikkelingen: [{ soort: 'creditnota', creditnotaId: 'credit' }] },
     { id: 'credit', documentSoort: 'creditnota', creditVan: { id: 'origineel' } },
-    { id: 'betaalbron', afwikkelingen: [{ id: 'O', soort: 'ontvangst', bedragMinor: 100 }] }]) {
+    { id: 'betaalbron', afwikkelingen: [{ id: 'O', soort: 'ontvangst', bedragMinor: 100 }] },
+    { id: 'afspraakbron', betaalregelingen: [{ id: 'A', soort: 'regeling-vastleggen' }] }]) {
     const db = { data: { facturen: [...Array.from({ length: 99999 }, (_, i) => ({ id: 'f' + i })), laatste], factuurTeller: 100000 } };
     let writes = 0;
     const r = motor(db, () => { writes++; }).boek(invoer('NIEUW'));

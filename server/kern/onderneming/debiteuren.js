@@ -48,7 +48,7 @@ function debiteurenOpvolging(d) {
   if (!d || !d.vervallenAantal) return null;
   return {
     id: 'debiteuren', soort: 'factuur', aantal: d.vervallenAantal,
-    kop: d.vervallenAantal + ' factu' + (d.vervallenAantal === 1 ? 'ur is' : 'ren zijn') +
+    kop: d.vervallenAantal + ' post' + (d.vervallenAantal === 1 ? ' is' : 'en zijn') +
       ' vervallen (' + Math.round(d.vervallenBedrag) + ' euro)',
     waarom: d.oudste
       ? 'De oudste staat ' + d.oudste.dagenOver + ' dagen open. Hoe ouder een post, hoe kleiner de kans dat hij nog binnenkomt.'
@@ -91,7 +91,7 @@ module.exports = ({ db }) => {
       posten: ing.rijen.slice(0, 50),
       alle: ing.rijen,
       zonderVervaldatum: ing.zonderVervaldatum,
-      voorbehoud: 'Open facturen en terugbetalingen die u nog moet ontvangen. Creditnota’s zijn bij hun oorspronkelijke factuur verrekend. Oude facturen zonder betaalstatus gelden als betaald.'
+      voorbehoud: 'Open facturen, betaaltermijnen en terugbetalingen die u nog moet ontvangen. Termijnen en betwisting zijn afzonderlijke posten. Creditnota’s zijn bij hun oorspronkelijke factuur verrekend. Oude facturen zonder betaalstatus gelden als betaald.'
     };
   }
 

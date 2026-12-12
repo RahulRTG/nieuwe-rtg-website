@@ -3547,6 +3547,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/bedrijf/overdracht-routes.js', 'Persoonlijk aanvaarde taakoverdracht, bronversie, historie en herhaalsleutel vormen één duurzame ontvangst.'],
     ['server/kern/facturatie/afwikkeling.js', 'Controleert vóór afwikkeling dat de aanroeper al in de verplichte duurzame bundel staat; opent zelf geen tweede bundel.'],
     ['server/kern/bank/entiteit-afstemming.js', 'Toewijzingen en herstelhistorie bevestigen alleen binnen de duurzame WorkOS-bundel met haar herhaalsleutel; geen geldbeweging.'],
+    ['server/kern/facturatie/betaalregeling.js', 'Betaalafspraak, versiehistorie en herhaalsleutel vragen de bestaande duurzame WorkOS-bundel; geen geldbeweging.'],
     ['server/kern/facturatie/creditnota.js', 'Creditdocument, nummer en verrekening met het origineel vragen dezelfde duurzame buitenste bundel; weigert vóór een mutatie zonder die bundel.'],
     ['server/bedrijf/praktijk-leverancier-routes.js', 'Leveranciersbeslissing en eenmalig gebruik moeten duurzaam staan vóór bevestiging.'],
     ['server/bedrijf/praktijk-betalen-routes.js', 'Betaalopdracht, ontvanger en hervatopties moeten duurzaam staan vóór extern netwerkverkeer.'],

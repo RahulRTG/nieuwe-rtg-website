@@ -51,7 +51,7 @@ module.exports = (ctx) => {
     // kunnen naar een rekeningmutatie verwijzen en blijven herstelbaar;
     // expliciet archiveren gaat vóór een volgende boeking.
     if (s.facturen.length >= 100000 && s.facturen.slice(99999).some(f =>
-      f.documentSoort === 'creditnota' || f.afwikkelingen?.length))
+      f.documentSoort === 'creditnota' || f.afwikkelingen?.length || f.betaalregelingen?.length))
       return { uit: { status: 429, error: 'Het bewaarlimiet raakt een afwikkelings- of creditketen. Archiveer gecontroleerd voordat u verder factureert.' } };
     const koper = data.koper || {};
     const f = {

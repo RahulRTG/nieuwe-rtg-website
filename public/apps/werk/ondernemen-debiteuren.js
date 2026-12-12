@@ -18,7 +18,7 @@
       s.historie.filter(r => ['ontvangst', 'terugbetaling'].includes(r.soort) && !s.historie.some(x => x.correctieVan === r.id)).map(r => '<option value="' + e(r.id) + '">' + e(r.soort) + ' · ' + e(r.referentie) + ' · ' + e(geld(r.bedragMinor)) + '</option>').join('') + '</select></label>' +
       '<label>Toelichting<textarea class="veld" name="reden" maxlength="500" required></textarea></label>' +
       '<label><input type="checkbox" name="akkoord" required> Ik heb de bron gecontroleerd en bevestig deze opgave.</label>' +
-      '<button class="knop" type="submit">Opgave vastleggen</button><p role="status" data-on-afwikkeling-uit></p></form>' + window.RTGWorkCreditnota.formulier(d, id) + window.RTGWorkBankafstemming.formulier(d, id);
+      '<button class="knop" type="submit">Opgave vastleggen</button><p role="status" data-on-afwikkeling-uit></p></form>' + window.RTGWorkCreditnota.formulier(d, id) + window.RTGWorkBankafstemming.formulier(d, id) + window.RTGWorkBetaalregeling.formulier(d, id);
   }
   async function laad(id, uit, geldig, bank = {}) {
     const r = await K.api('/api/bedrijf/ondernemen/factuur/beeld', { projectId: id, ...bank });

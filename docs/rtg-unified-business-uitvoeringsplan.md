@@ -3487,3 +3487,55 @@ bankafschriftimport, kosten- en loonreconciliatie, een volledig ondernemings-
 grootboek, periodeafsluiting en intercompany blijven afzonderlijke onderdelen
 van B01. Een afstemming sluit die administratie niet automatisch af en is geen
 liveproviderkwalificatie. De bouw van de volledige 73 onderdelen loopt door.
+
+## 109. Betaalafspraken, termijnen en dezelfde kasbron
+
+Bij de oorspronkelijke WorkOS-factuur kan de financieel bevoegde ondernemer
+nu een betaalafspraak vastleggen, wijzigen en stoppen. De klantbevestiging,
+afsprakendatum, reden, persoon en termijnen blijven als afzonderlijke versie
+bewaard. Dit is de opgave van de ondernemer over het klantakkoord, geen
+gekwalificeerde handtekening of bewijs van ontvangst. Het voorbeeld is gebonden
+aan de actuele factuur, haar afwikkeling en de eerdere afspraken; bevestigen
+vraagt opnieuw de actuele verkoper, persoonlijke rechten en duurzame bundel.
+Een herhaling maakt geen tweede versie, ook niet na een harde herstart.
+
+De termijnen verdelen precies het onbetwiste openstaande bedrag in hele centen.
+Datums moeten geldig en oplopend zijn en op of na het vastgelegde klantakkoord
+liggen. De oorspronkelijke factuur en vervaldatum veranderen niet. Ontvangsten
+na de afspraak verminderen eerst de oudste open termijn; credits verminderen
+eerst de laatste. Deze verdeling staat ook in het scherm. Terugbetaalopgaven
+bij een credit heropenen geen ontvangtermijn. Als niets onbetwist resteert,
+meldt het scherm dat er geen onbetwiste termijnen meer openstaan; het maakt daar
+geen zelfstandige bankbevestiging van.
+
+Een herstelde ontvangst, nieuwe betwisting of gewijzigde oorspronkelijke bron
+maakt het schema ongeldig tot de ondernemer het opnieuw beoordeelt. Het oude
+akkoord blijft leesbaar. De financiële projectie valt dan zichtbaar terug op
+de oorspronkelijke factuurdatum en het actuele saldo; er blijven geen
+onbevestigde termijndata in de kas staan. Stoppen bewaart de eerdere versie en
+wist geen vordering. De oude betaaldknop weigert facturen met betaalafspraken:
+ontvangst en herstel volgen de bestaande afwikkeling. Retentie bewaart ook een
+factuur die al afspraken maar nog geen betaalopgaven heeft.
+
+Debiteuren en crediteuren lezen dezelfde projectie: elke resterende termijn
+is een herkenbare post, met de oorspronkelijke factuur als bron. Een betwist
+restbedrag staat afzonderlijk op de oorspronkelijke vervaldatum en telt niet
+als verwachte ontvangst. De bestaande dertienwekenberekening gebruikt deze
+posten zonder een tweede kasberekening. Ook een termijnschema dat een eerdere
+vervaldatum vervangt, blijft daardoor zichtbaar in de juiste week.
+
+De bediening staat in **Factuurafwikkeling openen**, onder **Betaalafspraken**.
+Er zijn maximaal zestig termijnen per afspraak en een begrensde versiehistorie,
+met ruimte gereserveerd om de laatste afspraak te kunnen stoppen. Er worden
+geen berichten verstuurd. De herinnerings- en communicatieketen blijft een
+vervolgonderdeel van B03; automatische incasso, juridische inning en externe
+akkoordverificatie zijn hier niet toegevoegd.
+
+`factuur-betaalregeling.test.js` beproeft de exacte verdeling, ontvangst/credit,
+geschillen, bronwijziging, historie, invoergrenzen, duurzame opslag en de oude
+betaaldknop. De gerichte financiële regressiebatch slaagt met 60 proeven.
+`ondernemen-betaalregeling-http.test.js` slaagt met vier ketenproeven, waaronder
+gelijktijdige aanroepen, meerdere harde herstarts, kasdoorwerking en ingetrokken
+rechten. De bestaande factuur- en afstemmingsroutes slagen in twaalf
+regressieproeven. `ondernemen-financien.e2e.js` bedient het schema op 390 en
+1440 pixels en doorloopt daarna credit en terugbetaalopgave.

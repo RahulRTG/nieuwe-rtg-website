@@ -51,7 +51,8 @@ function maakFacturatie({ db, save, crypto, findSupplier, keyVanCodenaam, notify
   }
   const afwikkeling = require('./facturatie/afwikkeling')({ vind, save, crypto, nu, inBundel });
   const creditnota = require('./facturatie/creditnota')({ ...ctx, inBundel });
-  return { SOORTEN, boek, boekInBundel, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai, ...afwikkeling, ...creditnota };
+  const regeling = require('./facturatie/betaalregeling')({ vind, save, crypto, nu, inBundel });
+  return { SOORTEN, boek, boekInBundel, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai, ...afwikkeling, ...creditnota, ...regeling };
 }
 
 module.exports = { maakFacturatie };

@@ -38,6 +38,7 @@ module.exports = sctx => {
     stuur(res, r.error ? r : { ok: true, factuur: kern.facturatie.publiek(r.factuur),
       betaaldGenoteerd: r.factuur.betaald === true, vervaldatum: r.factuur.vervaldatum,
       afwikkeling: kern.facturatie.afwikkeling(r.factuur),
+      betaalregeling: kern.facturatie.betaalregeling(r.factuur),
       creditruimte: kern.facturatie.creditruimte(r.factuur),
       bankafstemming: bank.beeld(g, r.factuur, req.body || {}),
       creditnotas: (r.factuur.afwikkelingen || []).filter(x => x.soort === 'creditnota').map(x => {
@@ -57,6 +58,13 @@ module.exports = sctx => {
       const f = gevonden.factuur;
       if (['bank-koppel', 'bank-ontkoppel'].includes(b.soort)) {
         r = praktijk.wijzig(g, 'factuur-bankafstemming', { ...b, factuurId: f.id }, () => bank.wijzig(g, b)); return;
+      }
+      if (['regeling-vastleggen', 'regeling-stop'].includes(b.soort)) {
+        r = praktijk.wijzig(g, 'factuur-betaalregeling', { ...b, factuurId: f.id }, () => {
+          const uit = kern.facturatie.regelingInBundel({ ...b, factuurId: f.id, verkoperCode: f.verkoper.code, actor: g.l.id });
+          if (!uit.error) sctx.log(g.w, g.l, b.soort, f.id, b.reden);
+          return uit;
+        }); return;
       }
       r = praktijk.wijzig(g, 'factuur-afwikkelen', { ...b, factuurId: f.id }, () => {
         if (b.akkoord !== true) return V.fout('Controleer en bevestig deze opgave.');

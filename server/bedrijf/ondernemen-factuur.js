@@ -29,6 +29,10 @@ module.exports = ({ kern, crypto, log }) => {
     return { p, x, v, klant, ref: 'werk:' + g.w.code + ':' + p.id };
   }
   function voorbereiding(g, b) {
+    if (b.documentSoort === 'betaalregeling') {
+      const d = vind(g, b); if (d.error) return d;
+      return kern.facturatie.regelingVoorbeeld({ ...b, factuurId: d.factuur.id, verkoperCode: d.factuur.verkoper.code, actor: g.l.id });
+    }
     if (b.documentSoort === 'creditnota') {
       const d = vind(g, b); if (d.error) return d;
       return kern.facturatie.creditnotaVoorbeeld({ ...b, factuurId: d.factuur.id, verkoperCode: d.factuur.verkoper.code, actor: g.l.id });

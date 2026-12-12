@@ -7,7 +7,7 @@
     if (!d) return '<h3>' + naam + '</h3><p>Geen verbonden bron.</p>';
     return '<h3>' + naam + '</h3><p>' + e(d.aantal) + ' open posten · ' + e(euro(d.bedrag)) + '</p><ul>' +
       (d.posten || []).map(p => '<li>' + e(p.nummer) + ' · ' + e(p.klant || p.leverancier || '') + ' · ' + e(euro(p.totaal)) +
-        (p.soort === 'terugbetaling' ? ' · terugbetaling' : '') + ' · vervalt ' + e(p.vervaldatum || 'niet bekend') + '</li>').join('') + '</ul><p class="stil">' + e(d.voorbehoud || '') + '</p>';
+        (p.soort === 'terugbetaling' ? ' · terugbetaling' : p.soort === 'betaaltermijn' ? ' · termijn ' + e(p.termijn) : p.soort === 'betwisting' ? ' · betwist' : '') + ' · vervalt ' + e(p.vervaldatum || 'niet bekend') + (p.regelingStand === 'herbeoordelen' ? ' · betaalafspraak opnieuw beoordelen' : '') + '</li>').join('') + '</ul><p class="stil">' + e(d.voorbehoud || '') + '</p>';
   }
   function teken(d) {
     const k = d.kas;

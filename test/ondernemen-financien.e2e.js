@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), crypto = require('node:crypto');
 const { laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const fixture = require('./lib/ondernemen'), verkoper = require('./lib/ondernemen-verkoper');
-const bankfixture = require('./lib/ondernemen-bank');
+const bankfixture = require('./lib/ondernemen-bank'), T = require('../server/kern/tijdzone');
 const pw = laadPlaywright();
 for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en dertien weken op ' + width, { skip: geenBrowser(pw) }, async () => {
   let f, browser;
@@ -78,6 +78,23 @@ for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en
     const afgestemd = (await f.api('/api/bedrijf/ondernemen/factuur/beeld', { ...f.eigenaar.context, projectId })).body.bankafstemming;
     assert.equal(afgestemd.historie[0].afgestemd, true); assert.equal(afgestemd.historie[0].bedragMinor, 4000);
     assert.equal(afgestemd.regels[0].beschikbaarMinor, 2000);
+    await kaart.getByText('Betaalafspraak vastleggen of wijzigen', { exact: true }).click();
+    const regeling = kaart.locator('[data-on-regeling][data-regeling-soort="regeling-vastleggen"]');
+    const vandaag = T.datumIn(new Date(), 'UTC'), helft = width === 1440 ? 70 : 40;
+    await regeling.getByLabel('Datum klantakkoord').fill(vandaag);
+    await regeling.getByLabel('Waar staat het klantakkoord?').fill('Telefonisch akkoord in het klantdossier');
+    await regeling.locator('[data-termijn-datum]').fill(T.plusDagen(vandaag, 10));
+    await regeling.locator('[data-termijn-bedrag]').fill(String(helft));
+    await regeling.getByRole('button', { name: 'Termijn toevoegen' }).click();
+    await regeling.locator('[data-termijn-datum]').nth(1).fill(T.plusDagen(vandaag, 31));
+    await regeling.locator('[data-termijn-bedrag]').nth(1).fill(String(helft));
+    await regeling.getByLabel('Toelichting betaalafspraak').fill('Twee termijnen met klant afgesproken');
+    await regeling.getByRole('button', { name: 'Betaalafspraak controleren' }).click();
+    await regeling.getByRole('button', { name: 'Bevestigen en betaalafspraak vastleggen' }).click();
+    await kaart.getByText('Actieve betaalafspraak', { exact: true }).waitFor();
+    const afspraak = (await f.api('/api/bedrijf/ondernemen/factuur/beeld', { ...f.eigenaar.context, projectId })).body.betaalregeling;
+    assert.equal(afspraak.stand, 'actief'); assert.equal(afspraak.historie.length, 1);
+    assert.deepEqual(afspraak.termijnen.map(t => t.resterendMinor), [helft * 100, helft * 100]);
     await page.locator('#mKeuze').selectOption('financien');
     await page.getByRole('heading', { name: 'Kasvooruitblik · 13 weken', exact: true }).waitFor();
     assert.equal(await page.locator('#mLijst tbody tr').count(), 13);
@@ -117,6 +134,7 @@ for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en
     await af.getByRole('button', { name: 'Opgave vastleggen' }).click();
     await kaart.getByText('nog terug te betalen: € 0,00', { exact: false }).waitFor();
     const sluit = (await f.api('/api/bedrijf/ondernemen/financien', f.eigenaar.context)).body;
+    assert.equal((await f.api('/api/bedrijf/ondernemen/factuur/beeld', { ...f.eigenaar.context, projectId })).body.betaalregeling.stand, 'afgewikkeld');
     assert.equal(sluit.debiteuren.bedrag, 0); assert.equal(sluit.crediteuren.bedrag, 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false);
     fs.mkdirSync('/tmp/rtg-ondernemen-preview', { recursive: true });

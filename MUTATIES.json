@@ -1,18 +1,16 @@
 {
   "stempel": {
-    "op": "2026-12-12T12:00:19.671Z",
-    "commit": "ec22b055",
+    "op": "2026-12-12T12:09:37.183Z",
+    "commit": "96507b9e",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
     "node": "v24.18.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [
-        "MUTATIES.json"
-      ],
+      "ongecommitteInvoer": [],
       "bestanden": [
         "MUTATIES.json",
         "scripts/afbouw-slot.js",
@@ -22,8 +20,8 @@
         "scripts/lib/procinfo.js",
         "scripts/lib/stempel.js",
         "scripts/mutatie.js",
-        "test/ondernemen-factuur-http.test.js",
-        "test/ondernemen.test.js"
+        "test/machinedekking.test.js",
+        "test/ondernemen.e2e.js"
       ],
       "bestaat": [
         ".env",
@@ -40,8 +38,8 @@
       "omgeving": [],
       "onwaarneembaar": [
         "getconf CLK_TCK",
-        "node --test --test-reporter=tap test/ondernemen-factuur-http.test.js",
-        "node --test --test-reporter=tap test/ondernemen.test.js",
+        "node --test --test-reporter=tap test/machinedekking.test.js",
+        "node --test --test-reporter=tap test/ondernemen.e2e.js",
         "ps -o lstart= -p"
       ],
       "nodeHoofdversie": 24
@@ -12137,12 +12135,19 @@
       "geprobeerd": 1
     },
     "machinedekking.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/machinedekking.js",
-      "operator": "true->false#0",
+      "operator": "expliciete bronmutatie",
       "gezakt": 2,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence-ci/machinedekking.test.js.evidence.json",
+        "sha256": "fb55e63fd608b46a04e98817687aa445cf4a14dbc71f0db1bb6fc4c0172d5b60",
+        "commit": "96507b9ed54e6a0c06a3e2908c05b244d57e978c",
+        "sourceSha256": "ef8d0285c8194882e0c9ca6b7f5d595a20883c50bcbc02706812f0bb1ff095c6",
+        "testSha256": "acc16076427fc10963c40143bff28e59a1aa72e79bd23cea261bf4e08708b1ec"
+      }
     },
     "magnaat-besluit-herstel.test.js": {
       "soort": "gericht",
@@ -14662,11 +14667,11 @@
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-workos-mutation-evidence/ondernemen.e2e.js.evidence.json",
-        "sha256": "dbbad5788660e0618992f093e5c988e2fac1ccaf62dfc71ed4b5fe9bf5ab9a92",
-        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence-ci/ondernemen.e2e.js.evidence.json",
+        "sha256": "71f8cb3b98468e87e2d3eeed3277e47f0105c06e00e4445f2ac681f4cdf6cc34",
+        "commit": "96507b9ed54e6a0c06a3e2908c05b244d57e978c",
         "sourceSha256": "bb7571846b166719f373b9f9e10e156cb1854de32bb22daa9c4a8beeb9c07b77",
-        "testSha256": "e231f4d14144ccc64cb070ecee88bbe75b2983ea86974d389ae9358517930c33"
+        "testSha256": "52dd6fa63009805b25c9376af64220f00b326f0b65a2aaf41c47b877aaf7572f"
       }
     },
     "ondernemen.test.js": {

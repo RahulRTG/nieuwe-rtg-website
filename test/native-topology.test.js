@@ -57,7 +57,7 @@ test('native start weigert runtimepaden via relatieve namen, traversal en symlin
   fs.symlinkSync(f.root, path.join(f.temp, 'alias'));
   assert.throws(() => configuration(f.root, { ...f.env, RTG_MOTOR_DATA:path.join(f.temp, 'alias/new/state.json') }), /bevroren/);
 });
-test('de echte bevroren keten start zonder bouwen of sleutels aanmaken en bewaart de procesfout', { timeout:10000 }, t => {
+for (const protocol of ['', 'http', 'https']) test('de bevroren keten bewaart het voordeurprotocol ' + (protocol || 'standaard http') + ' en de procesfout', { timeout:10000 }, t => {
   const f = fixture(t);
   for (const name of ['scripts/start-met-motor.js', 'scripts/lib/native-topology.js'])
     f.write(path.join(f.root, name), fs.readFileSync(path.join(__dirname, '..', name)));
@@ -67,13 +67,29 @@ test('de echte bevroren keten start zonder bouwen of sleutels aanmaken en bewaar
   for (const [name, relative] of [['motor','motor/target/release/rtg-motor'], ['sentinel','motor/target/release/rtg-sentinel'], ['trio','server/trio.js']]) {
     f.write(path.join(f.root, relative), (name === 'trio' ? '' : '#!' + process.execPath + '\n') +
       "require('fs').writeFileSync(" + JSON.stringify(path.join(pids, name)) + ",String(process.pid));" +
+      (name === 'sentinel' ? "require('fs').writeFileSync(" + JSON.stringify(path.join(f.temp, 'protocol')) + ",process.env.RTG_SENTINEL_FORWARDED_PROTO);" : '') +
       (name === 'motor' ? 'setInterval(()=>{if(require("fs").readdirSync(' + JSON.stringify(pids) + ').length===3)process.exit(17);},50);' : 'setInterval(()=>{},1000);'), 0o700);
   }
   const r = spawnSync(process.execPath, ['scripts/start-met-motor.js'], {
-    cwd:f.root, env:{ ...process.env, ...f.env }, timeout:5000, encoding:'utf8' });
+    cwd:f.root, env:{ ...process.env, ...f.env, RTG_SENTINEL_FORWARDED_PROTO:protocol }, timeout:5000, encoding:'utf8' });
   assert.ifError(r.error); assert.equal(r.status, 17, r.stderr);
+  assert.equal(fs.readFileSync(path.join(f.temp, 'protocol'), 'utf8'), protocol || 'http',
+    'een TLS-voordeur mag geen http aan de productie-HTTPS-poort doorgeven');
   assert.equal(fs.existsSync(path.join(f.root, 'UNEXPECTED_BUILD')), false);
   assert.equal(fs.existsSync(path.join(f.root, '.sentinel-token')), false);
   assert.equal(fs.existsSync(path.join(f.root, 'server/data')), false);
   assert.deepEqual(fs.readdirSync(pids).sort(), ['motor', 'sentinel', 'trio']);
+});
+test('een ongeldig voordeurprotocol stopt vóór bouwen, initialiseren of kinderen starten', t => {
+  const f = fixture(t);
+  f.write(path.join(f.root, 'scripts/start-met-motor.js'), fs.readFileSync(path.join(__dirname, '../scripts/start-met-motor.js')));
+  for (const protocol of ['ftp', 'https\r\nX-Injected: yes']) {
+    const r = spawnSync(process.execPath, ['scripts/start-met-motor.js'], {
+      cwd:f.root, env:{ ...process.env, RTG_SENTINEL_FORWARDED_PROTO:protocol }, timeout:5000, encoding:'utf8' });
+    assert.ifError(r.error); assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /Ongeldig Sentinel-voordeurprotocol/);
+    assert.equal(fs.existsSync(path.join(f.root, 'server/data')), false);
+    assert.equal(fs.existsSync(path.join(f.root, '.sentinel-token')), false);
+    assert.equal(fs.existsSync(path.join(f.root, '.release')), false);
+  }
 });

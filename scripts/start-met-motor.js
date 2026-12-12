@@ -12,6 +12,11 @@ const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
+// Het protocol komt uitsluitend uit de installatieconfiguratie. Achter een
+// TLS-tunnel moet Sentinel https doorgeven; http zou een redirectlus maken.
+const voordeurProtocol = String(process.env.RTG_SENTINEL_FORWARDED_PROTO || 'http').toLowerCase();
+if (!['http', 'https'].includes(voordeurProtocol))
+  throw Error('Ongeldig Sentinel-voordeurprotocol; gebruik http of https.');
 const native = process.env.RTG_NATIVE_RELEASE === '1'
   ? require('./lib/native-topology').configuration(ROOT, process.env) : null;
 const BIN = path.join(ROOT, 'motor', 'target', 'release', 'rtg-motor');
@@ -107,7 +112,7 @@ const sentinelEnv = Object.assign(sentinelBasisEnv(), {
   RTG_SENTINEL_ADDR: sentinelAdres,
   RTG_SENTINEL_CONTROL_ADDR: sentinelControle,
   RTG_SENTINEL_UPSTREAM: '127.0.0.1:' + internePoort,
-  RTG_SENTINEL_FORWARDED_PROTO: 'http',
+  RTG_SENTINEL_FORWARDED_PROTO: voordeurProtocol,
   RTG_SENTINEL_FAIL_CLOSED: '1'
 });
 const sentinel = spawn(SENTINEL_BIN, ['serve'], { cwd: ROOT, env: sentinelEnv, stdio: 'inherit' });

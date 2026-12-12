@@ -3,10 +3,10 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-12T05:04:50.075Z",
-  "commit": "fd0953d7a",
+  "op": "2026-12-12T09:29:23.554Z",
+  "commit": "2a0097fd6",
   "boomVuil": false,
-  "boomAnders": 10,
+  "boomAnders": 3,
   "instrument": "scripts/stillezing.js",
   "node": "v26.15.0",
   "invoer": {
@@ -1958,6 +1958,7 @@
     "server/kern/commercie/voorstel.js",
     "server/kern/commercie/voorstel/weging.js",
     "server/kern/commercie/zaakabonnement.js",
+    "server/kern/concern/aanname-herstel.js",
     "server/kern/concern/aanname.js",
     "server/kern/concern/bedrijfsprofiel.js",
     "server/kern/concern/bron.js",
@@ -5768,6 +5769,7 @@
     "server/routes/supplier/werving/talentmatch.js",
     "server/routes/supplier/werving/uitnodiging-afnemers.js",
     "server/routes/supplier/werving/uitnodiging-claim.js",
+    "server/routes/supplier/werving/uitnodiging-claimopslag.js",
     "server/routes/supplier/werving/uitnodiging-na.js",
     "server/routes/supplier/werving/uitnodiging-uitgifte.js",
     "server/routes/supplier/werving/uitnodiging.js",
@@ -7249,7 +7251,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4894,
+    "regel": 4895,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -7257,7 +7259,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5398,
+    "regel": 5399,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -7266,7 +7268,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5669,
+    "regel": 5670,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -7274,7 +7276,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5845,
+    "regel": 5846,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -7282,7 +7284,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5858,
+    "regel": 5859,
     "leest": [
      "NORM.json"
     ],
@@ -7290,7 +7292,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6073,
+    "regel": 6074,
     "leest": [
      "APPWERKT.json"
     ],

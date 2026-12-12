@@ -111,8 +111,10 @@ test('een gewone nieuwe factuur kan geen oorspronkelijke factuur of creditnota u
   for (const laatste of [{ id: 'origineel', afwikkelingen: [{ soort: 'creditnota', creditnotaId: 'credit' }] },
     { id: 'credit', documentSoort: 'creditnota', creditVan: { id: 'origineel' } }]) {
     const db = { data: { facturen: [...Array.from({ length: 99999 }, (_, i) => ({ id: 'f' + i })), laatste], factuurTeller: 100000 } };
-    const r = motor(db, () => { throw new Error('niet opslaan'); }).boek(invoer('NIEUW'));
+    let writes = 0;
+    const r = motor(db, () => { writes++; }).boek(invoer('NIEUW'));
     assert.equal(r.status, 429); assert.equal(db.data.facturen.length, 100000);
     assert.equal(db.data.facturen.at(-1), laatste); assert.equal(db.data.factuurTeller, 100000);
+    assert.equal(writes, 0);
   }
 });

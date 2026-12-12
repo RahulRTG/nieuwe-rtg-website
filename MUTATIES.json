@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T10:11:08.038Z",
-    "commit": "4aa1278ed",
+    "op": "2026-12-12T10:45:49.527Z",
+    "commit": "4a2bc3725",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -113,6 +113,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 3,
       "scherp": "gezakt"
+    },
+    "aanname-accountcommit.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/collectie-postgres.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "aanname-broncontrole.test.js": {
       "soort": "gericht",
@@ -20825,19 +20833,27 @@
       "gezakt": 1,
       "geprobeerd": 9
     },
+    "sollicitatie-aanname-http.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/routes/supplier/werving/sollicitaties.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "sollicitatie-aanname-http.test.js": {
       "soort": "gericht",
-      "staat": "al rood",
+      "staat": "gezakt",
       "module": "server/kern/concern/aanname-herstel.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 0,
-      "geprobeerd": 0,
+      "gezakt": 1,
+      "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-aanname-mutatiebewijs/sollicitatie-aanname-http.test.js.evidence.json",
-        "sha256": "c0c935d6df9707d3041c7a620e6d2d8f9479fd8f7a6602d432d617d60ca3da21",
-        "commit": "4aa1278ed57c5233321b054d98e089ac41719401",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-mutatiebewijs-4a2/sollicitatie-aanname-http.test.js.evidence.json",
+        "sha256": "f7ae9fc826cf1f40816eec39237059b80ea57e6191544bcbf96eea327d79ac00",
+        "commit": "4a2bc3725c8589b134596d85d035b6a290a64fd9",
         "sourceSha256": "59a85757e573f30f2e7817f11518b25e1178e8c54faf2099cb6a2024fa87ad69",
-        "testSha256": "138af314b1843cfd94d4b51f39841f48b02429aa3e01fa7ab2e8bfbfbc4cfcee"
+        "testSha256": "9459bb80d000862a4a6a3e096e24aa10e2e3767c12a817f4c7d2d2098bfe02ef"
       }
     },
     "sonde-bewaking.test.js": {

@@ -3147,3 +3147,25 @@ precies vóór zijn activeringscommit wacht. Zij leest onafhankelijk de database
 geen actieve personeelsplek en geen arbeidsrelatie. Een koude herstart houdt
 de toegang dicht en weigert de oude aanname. Gelijktijdig geldig herstel,
 SQL-weigering, herstart, beëindiging en de gerichte opslagproeven blijven groen.
+
+## 110. Een complete back-up bevat geen gemengde SQLite-generaties
+
+De herstelproef reproduceerde stil gegevensverlies: een oude lezer hield een
+commit in de WAL; tussen het kopiëren van de database en haar WAL deed een
+andere verbinding een checkpoint en een nieuwe write. De teruggezette database
+was technisch integer, maar bevatte een combinatie die nooit de actuele
+toestand was. De `.complete`-marker verhulde het verlies.
+
+De bestaande back-upvoorziening gebruikt nu SQLite's online backup-API met een
+vaste leessnapshot. Accountdatabase, appdatabase en grootboek blijven apart
+bezit en worden elk zelfstandig herstelbaar gekopieerd; rowids blijven behouden.
+Een kapotte bron laat de vorige dag en tweede kopie intact. Overlappende lokale
+aanroepen delen één ronde en verloren leiderschap verhindert publicatie.
+Oudere dagsets blijven met hun bestaande WAL gecontroleerd.
+
+De regressie lokt de oude fout op alle drie databases uit. Een echte app wordt
+daarnaast teruggezet op een andere datamap nadat de oorspronkelijke map is
+verwijderd: login, documentverwijzing en documentinhoud blijven bruikbaar.
+Versleutelde security-rijen behouden hun keten, ook met een geblokkeerd
+checkpoint. Dit bewijst geen atomaire snapshot over databases en bestanden
+heen, geen PostgreSQL-back-up en geen productie- of offsitevrijgave.

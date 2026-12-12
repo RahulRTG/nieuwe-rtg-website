@@ -5220,6 +5220,7 @@
       "server/kern/command/werkbesparing.js",
       "server/kern/commercie/bewijstoken/zegel.js",
       "server/kern/commercie/geldomkeer.js",
+      "server/kern/concern/aanname.js",
       "server/kern/concern/verandering.js",
       "server/kern/directpay/index.js",
       "server/kern/document-capability.js",

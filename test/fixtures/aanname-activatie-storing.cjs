@@ -12,4 +12,18 @@ accounts.activateStaff = (...args) => {
   }
   return activeer(...args);
 };
+// Een storing ná activatie, vóór de brug of na haar commit maar vóór antwoord.
+const pad = require.resolve('../../server/kern/concern/aanname');
+const maak = require(pad);
+require.cache[pad].exports = ctx => {
+  const api = maak(ctx), brug = api.dienstverbandUitAanname;
+  api.dienstverbandUitAanname = args => {
+    const vlag = process.env.RTG_DIENSTVERBAND_STORING;
+    if (!vlag || !fs.existsSync(vlag)) return brug(args);
+    const moment = fs.readFileSync(vlag, 'utf8'); fs.unlinkSync(vlag);
+    if (moment === 'voor') throw new Error('test: na activatie, vóór dienstverband');
+    return Promise.resolve(brug(args)).then(() => { throw new Error('test: antwoord na commit verloren'); });
+  };
+  return api;
+};
 require('../../server/server');

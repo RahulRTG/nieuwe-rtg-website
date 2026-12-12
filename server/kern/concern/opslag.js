@@ -99,6 +99,17 @@ module.exports = function maakOpslag({ db }) {
     return w[naam];
   }
 
+  // Een lege leesvraag maakt geen collectie aan. Anders zou Mijn werk op
+  // PostgreSQL een mutatie zonder opslagbevestiging veroorzaken.
+  function leesTak(naam) {
+    const spec = REGISTER[naam];
+    if (!spec) throw new Error('concern/opslag: onbekende tak ' + naam);
+    const w = actief || db.data[WORTEL];
+    const waarde = w && w[naam];
+    return spec.soort === 'lijst' ? (Array.isArray(waarde) ? waarde : [])
+      : (waarde && typeof waarde === 'object' && !Array.isArray(waarde) ? waarde : {});
+  }
+
   /* EEN COLLECTIETRANSACTIE. `onder(w, werk)` laat elke tak tijdens het
      synchrone `werk` naar de werkkopie `w` van de transactie wijzen, zodat een
      claim en zijn gevolg (een dienstverband) in EEN commit landen. */
@@ -110,7 +121,7 @@ module.exports = function maakOpslag({ db }) {
     try { return werk(); } finally { actief = vorig; }
   }
 
-  return { tak, wortel, onder, REGISTER, NIET_GEBOUWD };
+  return { tak, leesTak, wortel, onder, REGISTER, NIET_GEBOUWD };
 };
 
 module.exports.REGISTER = REGISTER;

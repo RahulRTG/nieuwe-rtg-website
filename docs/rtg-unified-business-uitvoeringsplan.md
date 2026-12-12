@@ -2990,3 +2990,37 @@ de eerdere tabel overschatte wat daar ontbrak. Deze wijziging rondt de volledige
 keten naar WorkOS-contract, opleiding, rooster en loon nog niet af en maakt
 de vervolgeffecten na personeelsactivatie niet tot één transactie. Geen
 schermen, frontendwijzigingen, productstatusverhoging of productie-uitrol.
+
+## 104. Het dienstverband na een onderbroken app-aanname herstellen
+
+Voor nieuwe sollicitatiegebonden aannames bewaart de personeelsclaim vóór
+activatie de bron die Concern aanwijst: zaak, account, functie, begindatum,
+vestiging en werkgever. De werving bepaalt die werkgever niet zelf. Een bron
+zonder werkgever blijft een expliciete bevinding; een latere koppeling of
+verplaatsing van de zaak verleent geen toestemming voor een ander dienstverband.
+
+Na teamactivatie verwerkt Concern de bron in een duurzame collectietransactie.
+Het dienstverband en de verwijzing naar de personeelsuitnodiging landen samen.
+Herhaling zoekt deze verwijzing ook in beëindigde arbeidsrelaties: zij maakt
+geen tweede relatie en opent een beëindigde relatie nooit opnieuw. De bestaande
+uitkomst reist mee onder `direct.dienstverband`; een technische storing draagt
+`herstelbaar: true`, een voltooide herhaling hetzelfde `employment` en
+`herhaald: true`. `beeindigd: true` meldt een eerder beëindigde relatie.
+De interne bronbinding staat niet in publieke uitnodigings- of personeelsbeelden.
+
+De HTTP-proeven onderbreken de stap na activatie en verliezen een antwoord na
+de dienstverbandcommit. Nieuwe serverprocessen herstellen dezelfde aanname op
+SQLite en PostgreSQL. De PostgreSQL-proef gebruikt ook twee gelijktijdige
+workers en een echte SQL-trigger die de Concern-write weigert: dienstverband
+en bronbewijs rollen samen terug, waarna een andere worker de stap afmaakt.
+De bron- en bevoegdheidsgrenzen en beëindiging blijven onderdeel van de toets.
+De lege lezing van `Mijn werk` maakt daarbij geen employment-collectie meer aan;
+zij veranderde eerder gegevens zonder opslagbevestiging op PostgreSQL.
+
+Dit herstelt het dienstverband bij herhalen van de bestaande aannameopdracht;
+er is geen automatische achtergrondherstelwerker toegevoegd. Oude claims en
+los uitgegeven uitnodigingen worden niet achteraf van een werkgever voorzien.
+Teamactivatie, sollicitatiestatus en meldingen vormen nog geen gezamenlijke
+transactie; verloren meldingen zijn hiermee niet afgedekt. De resterende keten
+naar contract, opleiding, rooster en loon blijft afzonderlijk te kwalificeren.
+APPWERKT blijft het opleverregister: deze proeven verhogen geen productstatus.

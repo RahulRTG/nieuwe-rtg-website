@@ -3650,6 +3650,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
        afgeschreven. Eenmaal betaald, tweemaal geboekt. */
     ['server/kern/assets.js', 'de servicefee: geind geld en het merkteken dat het geind is, horen als EEN duurzame commit te landen -- anders boekt de volgende ronde de kas nog een keer'],
     ['server/opzet/inzagespoor.js', 'het inzagejournaal: wie te horen krijgt dat een kluis is geopend, hoort dat spoor na een herstart terug te vinden -- en waar het spoor niet vaststaat, gaat de inzage niet door'],
+    ['server/kern/concern/aanname-herstel.js', 'brongebonden aanname: dienstverband en herstelbewijs delen dezelfde duurzame commit; een herhaling mag een beëindigde arbeidsrelatie nooit opnieuw maken'],
     ['test/idembundel.test.js', 'de toets die bewijst dat een genestelde bundel meedoet en dat een gewone bundel een geldcommit niet degradeert'],
     ['test/idem-beschermd.test.js', 'bewijst met een nagemaakte duurzame bundel dat beschermde ontvangst-migratie commit of rollback deelt; de test voert geen echte commit uit']
   ]);

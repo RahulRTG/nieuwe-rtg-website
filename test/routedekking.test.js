@@ -26,6 +26,7 @@
      - Math.floor terug naar Math.round                       -> toets 5 zakt
      - een route bij de app zetten zonder hem in DEKKING.json -> toets 6 zakt
    Toets 6 is de belangrijkste van de vier: die is de poort zelf. */
+// @rtg-registercontrole
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

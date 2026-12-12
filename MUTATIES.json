@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T12:28:53.060Z",
-    "commit": "e4f74eb34",
+    "op": "2026-12-12T12:46:11.810Z",
+    "commit": "7a77ba298",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -10077,6 +10077,21 @@
       "operator": "===->!==#0",
       "gezakt": 4,
       "geprobeerd": 1
+    },
+    "kantoor-weekberekening.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/kantoor/metrics-week.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-kantoor-week-mutatiebewijs/kantoor-weekberekening.test.js.evidence.json",
+        "sha256": "a975bfde62704aadbe710e39d2805b6a7efdb03230cf4a3e8878134332e527e2",
+        "commit": "7a77ba2980cf97848a10372f7e2e08c572b795e5",
+        "sourceSha256": "3a143471b354e4309f15cd8bd1dca505e14b3fa016bf1613c73a6654450a3620",
+        "testSha256": "c2559bc9c533a9cd5d4833c29741e6ddbce2b9e5a62a0d024858bc83c2081cbf"
+      }
     },
     "kantoor.e2e.js": {
       "soort": "server",

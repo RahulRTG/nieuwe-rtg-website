@@ -1088,19 +1088,7 @@
       "url": "/apps/mall.html"
     },
     {
-      "label": "Ander land",
-      "app": "Mall",
-      "wereld": "LivingOS",
-      "url": "/apps/mall.html"
-    },
-    {
       "label": "Bekijk",
-      "app": "Mall",
-      "wereld": "LivingOS",
-      "url": "/apps/mall.html"
-    },
-    {
-      "label": "Betalen",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
@@ -1119,6 +1107,12 @@
     },
     {
       "label": "Diensten",
+      "app": "Mall",
+      "wereld": "LivingOS",
+      "url": "/apps/mall.html"
+    },
+    {
+      "label": "Eigen inhoud exporteren",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
@@ -1154,13 +1148,13 @@
       "url": "/apps/mall.html"
     },
     {
-      "label": "Mijn geschiedenis",
+      "label": "Mijn gedeelde inhoud",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
     },
     {
-      "label": "Mijn reisgidsen",
+      "label": "Mijn geschiedenis",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
@@ -1203,6 +1197,12 @@
     },
     {
       "label": "Softwarepaspoort",
+      "app": "Mall",
+      "wereld": "LivingOS",
+      "url": "/apps/mall.html"
+    },
+    {
+      "label": "Uitnodiging aanvaarden",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"

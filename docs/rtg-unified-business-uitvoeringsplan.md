@@ -3256,3 +3256,28 @@ meldings- en machtigingsproeven blijven onderdeel van de controle. Deze
 nummercontrole is geen nieuwe transactielaag of globale reserveringsdienst.
 Het nummerbeleid woont in `service/zaaknummer.js`, zonder eigen opslagdeur;
 de zaakeigenaar geeft de actuele collectie mee en blijft de enige schrijver.
+
+## 114. Kantoor rekent een transactiedag eenmaal per overzicht
+
+De geïsoleerde SQLite-storm op `597c6ffcd` verwerkt alle functionele verhalen,
+maar overschrijdt de bestaande grens voor de serverlus: 186,7 ms tegenover
+97,9 ms. De diagnostische profielrun toont onder andere herhaalde ICU-omzetting
+van dezelfde transactietijden in `kantoor/metrics-week.js`. Zeven volledige
+dagscans verdringen bij grotere lijsten telkens de begrensde formattercache.
+
+Het kantoor deelt elke order en rit nu eenmaal in de zeven gevraagde
+kalenderdagen in. Alleen de huidige aanroep bewaart deze indeling. Daggrenzen
+blijven bij de bestaande Amsterdamse tijdzonefunctie; de optelvolgorde en de
+groepspoort voor dag- en weekbedragen blijven gelijk. De regressie telt 600
+omzettingen voor 600 verschillende tijdstippen, tegenover 4200 vóór herstel,
+en controleert wintertijd, zomertijd, ongeldige invoer, voorrang van betaaldatum,
+kleine groepen, gewijzigde brondata en de overgang naar een volgende dag.
+
+De volledige CI vond tevens een verouderde opslagfixture in de verlofsaldoproef:
+de nagebouwde payroll-opslag kende de zuivere leesfunctie niet. Contracten en
+verzuim gebruiken in die proef nu de echte payroll-opslag; de eigen Vrijheid-
+collectie blijft bij haar afzonderlijke eigenaar. Er is geen terugval naar
+schrijvend lezen toegevoegd aan de productiecode.
+
+Deze gerichte verbetering bewijst nog niet dat de storm de prestatielat haalt.
+Daarvoor blijft een nieuwe geïsoleerde meting zonder profiler verplicht.

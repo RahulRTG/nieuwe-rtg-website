@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T11:43:12.282Z",
-    "commit": "3e02b1b61",
+    "op": "2026-12-12T11:53:37.059Z",
+    "commit": "75d6a6c43",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -15743,6 +15743,21 @@
       "operator": "!==->===#0",
       "gezakt": 10,
       "geprobeerd": 2
+    },
+    "payroll-contract-invoer.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/payroll/contracten.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 9,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-payroll-invoer-mutatiebewijs/payroll-contract-invoer.test.js.evidence.json",
+        "sha256": "4b57cd96b313bdfa435d2d0ce8393770bd1c9cfc2ada26f4f7d412d5da406472",
+        "commit": "75d6a6c4300af9233fea0b50f3ca77150135a329",
+        "sourceSha256": "8fdb5969499fac986b6238fd9cf3855dc6b1c9b8cebac7ec0986b6bff4f1c24b",
+        "testSha256": "0fd80005de3b6886f26d62d77a0c30661c2f3072d84067c69623734445eeef2f"
+      }
     },
     "payroll-dekking.test.js": {
       "soort": "puur",

@@ -3,7 +3,7 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-12",
-  "commit": "5fddfedf8",
+  "commit": "fd0953d7a",
   "seconden": 4.8,
   "invoer": {
    "meting": "invoerspoor",
@@ -139609,7 +139609,7 @@
    "bestand": "server/kern/reisbureau-ketenscenario.js",
    "symbolen": [
     {
-     "naam": "centen",
+     "naam": "binnenCentengrens",
      "soort": "pijl",
      "lijn": 5,
      "geexporteerd": false

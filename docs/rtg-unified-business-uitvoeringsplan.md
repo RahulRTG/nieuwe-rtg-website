@@ -3200,3 +3200,33 @@ De regressies toetsen de domeintoestand en echte werkgever- en kantoor-API's.
 De bestaande samenstel-, loonrun-, route- en dossierproeven blijven onderdeel
 van de controle. Dit kwalificeert geen loonbetaling, fiscale jaargang of externe
 aangifte en verhoogt geen algemene productstatus.
+
+## 112. De brede backendproef gebruikt expliciete pasfixtures
+
+De Beproeving op `9d2cc949a` strandde op twee verhalen en twee positieve
+rolcontroles. De registratie vroeg een RTG-pas aan, maar verleent terecht geen
+betaalde pas: het nieuwe account bleef gratis. Daardoor rekende bestellen de
+bestaande gasttoeslag, weigerde de rittoegang en stopte het opbouwen van de
+websitefixture vóór de positieve controle. De financiële integriteitsproef
+slaagde; de rolproef vond geen ongeoorloofde toegang, maar bleef onbeslist voor
+die twee routes. Dat is geen volledig geslaagde backendkwalificatie.
+
+Het vaste verhaalaccount en het eigen positieve rolcontroleaccount krijgen nu
+uitsluitend in de expliciet aangewezen tijdelijke testdatamap de bestaande
+betaalde-pasfixture. De eigen API moet vervolgens de pas én hetzelfde account
+bevestigen. De helper weigert standaard- en productiedatamappen. De andere
+verhaalaccounts, stormregistraties en geldproefaccounts blijven gratis. De
+regressie draait alle zeven verhalen via de echte server, controleert de
+gasttoeslag en weigering van gratis rittoegang, en weigert een onbevestigde pas
+of bevestiging voor een ander account. De zelfstandige verhalendraaier krijgt
+dezelfde expliciete optie `--betaalde-testdatamap=...`.
+
+De workflow bewaart daarnaast de drie benoemde bewijsbestanden onder
+`.release/` in zijn runartefact. Voorheen sloeg de upload verborgen bestanden
+over, zodat herkomst, meting en oordeel ontbraken bij terughalen van de run.
+Een contracttoets bewaakt de export en de beperkte lijst bewijsbestanden.
+
+Dit herstelt de proefopstelling; productieprijzen, registratie, toegangsregels
+en prestatienormen veranderen niet. Een lokale betaalde-pasfixture bewijst
+geen echte betaling of lidmaatschapsuitgifte. De brede Beproeving en volledige
+CI moeten de geconsolideerde kandidaat opnieuw kwalificeren.

@@ -32,7 +32,8 @@ const wie = require('../../kern/comm/wie');
 const { veiligeFout } = require('../../kern/util');
 
 module.exports = (kern) => {
-  const { app, accounts, comm, supplierAuth } = kern;
+  const { app, accounts, supplierAuth } = kern;
+  const { comm } = kern.communicatieZaak;
   if (!comm) return;
   const fout = (res, e) => res.status(400).json({ error: veiligeFout(e) });
 

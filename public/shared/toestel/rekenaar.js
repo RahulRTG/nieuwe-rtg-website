@@ -22,6 +22,24 @@
 
   function weiger(stap, reden) { return { ok: false, stap: stap, reden: reden }; }
 
+  /* De server houdt nieuwe modelbytes al buiten in de AI-vrije stand. Dit
+     tweede slot zit vóór de cel, want een eerder gedownload artefact kan nog
+     in OPFS of in een caller leven. Gewone, expliciet niet-model-WASM mag
+     blijven bestaan: die valt niet onder de modelgrens. */
+  function isModelOpdracht(o) {
+    var c = o && o.contract || {}, k = o && o.kandidaat || {};
+    var technieken = Array.isArray(c.technieken) ? c.technieken : [];
+    return k.techniek === 'model' || technieken.indexOf('model') >= 0 ||
+      ['onnx', 'whisper', 'browser'].indexOf(k.uitvoerder) >= 0 ||
+      c.taak === 'spraak.naartekst' || c.taak === 'tekst.vector';
+  }
+
+  function modelMag(o) {
+    if (!isModelOpdracht(o)) return true;
+    var b = root.RTGAIBeleid;
+    return !!(b && b.aiVrij !== true && b.browserToestelModellen === true);
+  }
+
   function openCel(url, wachtMs) {
     return new Promise(function (klaar, faal) {
       var f = document.createElement('iframe');
@@ -45,6 +63,7 @@
 
   async function voer(opdracht) {
     var o = opdracht || {}, c = o.contract || {}, k = o.kandidaat || {};
+    if (!modelMag(o)) return weiger('beleid', 'Deze toestelmodelroute staat uit; kies een handmatige of regelroute.');
     var Manifest = root.RTGToestelManifest; // laat gebonden: de laadvolgorde mag niet uitmaken
     if (!Manifest) return weiger('grendel', 'de manifestgrendel is niet geladen; dan wordt niets uitgevoerd');
     if (k.plaats !== 'toestel') return weiger('plaats', 'deze rekenaar voert alleen uit op het toestel');

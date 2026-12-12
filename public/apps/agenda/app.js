@@ -115,7 +115,22 @@
   });
   $('#nieuwBtn').addEventListener('click', function () { paneel.toon({ datum: stand.anker }); });
 
-  /* Rahul plant in gewone taal; de bestaande AI-route zet het om */
+  /* Gewone taal blijft bruikbaar via de serverroute, maar het scherm raadt
+     nooit of een regelparser of een mens/model de inhoud leverde. */
+  function handmatigePlanning(d) {
+    var kaart = d && d.werkkaart || {}, stappen = (kaart.volgende || []).map(function (stap) {
+      return String(stap && stap.label || '').trim(); }).filter(Boolean);
+    return 'Handmatige route: ' + (kaart.titel || 'Vul de afspraak zelf in') + '. ' +
+      (kaart.tekst || d.antwoord || 'Er is geen afspraak automatisch ingepland.') +
+      (stappen.length ? ' Volgende stap: ' + stappen.join(' Daarna: ') : '');
+  }
+  function planningTekst(d) {
+    if (!d) return 'Geen bevestiging ontvangen.';
+    if (d.handmatig === true && d.werkkaart) return handmatigePlanning(d);
+    if (d.ai === false && d.modus === 'regels') return 'Regelroute: ' +
+      (d.antwoord || 'De agenda gebruikte een vaste datum- en tijdregel.');
+    return d.error || d.antwoord || 'Geen bevestiging ontvangen.';
+  }
   var planningBezig = false;
   function rahul() {
     var t = $('#rahulIn').value.trim();
@@ -123,12 +138,13 @@
     planningBezig = true; $('#rahulBtn').disabled = true;
     window.RTGOperation.setState($('#agendaStatus'), 'sent');
     api('ai', { opdracht: t }).then(function (r) {
-      meld(r.body.error || r.body.antwoord || 'Geen bevestiging ontvangen.');
+      var antwoord = planningTekst(r.body);
+      meld(antwoord);
       if (r.status === 200 && !r.body.error && r.body.gedaan) {
         if ($('#rahulIn').value.trim() === t) $('#rahulIn').value = '';
         window.RTGOperation.setState($('#agendaStatus'), 'confirmed', { confirmed: true, source: '/api/agenda/ai' });
         laad();
-      } else window.RTGOperation.setState($('#agendaStatus'), r.status === 0 ? 'waiting' : 'failed', { message: r.body.error || r.body.antwoord || 'Geen afspraak bevestigd.' });
+      } else window.RTGOperation.setState($('#agendaStatus'), r.status === 0 ? 'waiting' : 'failed', { message: antwoord });
     }).finally(function () {
       planningBezig = false; $('#rahulBtn').disabled = false;
     });

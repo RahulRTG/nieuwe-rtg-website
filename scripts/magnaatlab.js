@@ -75,7 +75,7 @@ const WORTEL = path.join(__dirname, '..');
    omdat de opzet over "de simulatieomgeving" spreekt en niet over een van de
    twee; wie ze apart wil zien, leest `perWereld` in de uitkomst. */
 const WERELDEN = {
-  magnaat: [/^server\/kern\/spellen\/magnaat\//, /^server\/kern\/magnaat[^/]*\.js$/],
+  magnaat: [/^server\/kern\/spellen\/magnaat\//, /^server\/kern\/magnaat[^/]*(?:\.js$|\/)/],
   hospitality: [/^server\/kern\/hospitality-universe\//]
 };
 

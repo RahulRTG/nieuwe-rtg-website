@@ -29,7 +29,7 @@ const STATUS_UITGEVER = ['aangevraagd', 'toegelaten', 'geweigerd', 'geschorst'];
 const B = require('./uitgevers-bevoegdheid');
 const { SOORTEN, mensMagUitgeven } = B;
 
-module.exports = function maakUitgevers({ S, save, nu, boek, eigen, norm }) {
+module.exports = function maakUitgevers({ S, save, nu, boek, eigen, norm, intrekkenApp }) {
   /* ---------------------------------------------------------------- uitgevers */
 
   function uitgever(org) { return eigen(S().uitgevers, norm(org)); }
@@ -66,64 +66,9 @@ module.exports = function maakUitgevers({ S, save, nu, boek, eigen, norm }) {
     return { status: 200, ok: true, uitgever: publiekU(u) };
   }
 
-  /* De mens van RTG beslist. `door` is wie er tekent en gaat mee het journaal in;
-     een besluit zonder naam is een besluit dat niemand heeft genomen. */
-  function uitgeverBesluit({ org, besluit, reden, door, doorKey }) {
-    const u = uitgever(org);
-    if (!u) return { status: 404, error: 'Deze uitgever bestaat niet.' };
-    if (!STATUS_UITGEVER.includes(besluit) || besluit === 'aangevraagd') return { status: 400, error: 'Een besluit is toegelaten, geweigerd of geschorst.' };
-    const wie = String(door || '').trim().slice(0, 80);
-    if (!wie) return { status: 400, error: 'Zet je naam erbij: een besluit over een uitgever hoort een mens te hebben genomen.' };
-    if (besluit !== 'toegelaten' && String(reden || '').trim().length < 5) return { status: 400, error: 'Een weigering of schorsing draagt een reden; die krijgt de uitgever te lezen.' };
-    u.status = besluit;
-    u.reden = besluit === 'toegelaten' ? null : String(reden || '').trim().slice(0, 400);
-    u.besloten = { door: wie, at: nu() };
-    /* Een geschorste uitgever verliest zijn etalage onmiddellijk. Zou dat pas bij
-       de volgende publicatie gebeuren, dan blijft een app van een partij waar we
-       net afscheid van namen gewoon draaien bij de leden. */
-    let gevallen = 0;
-    if (besluit !== 'toegelaten') {
-      for (const a of Object.values(S().apps)) {
-        if (a.org !== u.org || !a.live) continue;
-        const v = eigen(S().versies, a.live);
-        if (v) v.status = 'ingetrokken';
-        a.live = null; a.ingetrokken = { at: nu(), door: wie, reden: 'de uitgever is ' + besluit };
-        gevallen++;
-      }
-    }
-    boek('uitgever-' + besluit, u.org, wie, { reden: u.reden, appsGevallen: gevallen, intern: doorKey ? { doorKey } : null });
-    save();
-    return { status: 200, ok: true, uitgever: publiekU(u), appsGevallen: gevallen };
-  }
-
-  /* DE UITGEVERSPLEK VAN EEN MENS AANVRAGEN. Hij komt hier binnen en niet via
-     uitgeverAanvragen(), om een reden: bij een ZAAK bestaat de organisatiecode
-     al (het tenantregister kent hem), bij een MENS niet -- en hij mag ook niet
-     uit de mens worden afgeleid. Zie uitgeverVanPersoon hieronder.
-
-     Twee keer aanvragen levert dus geen tweede plek: er wordt eerst gekeken of
-     deze mens er al een heeft, en anders wordt er een code gemaakt. */
-  function uitgeverAanvragenPersoon({ persoonKey, naam, contact }) {
-    const k = String(persoonKey || '');
-    if (!k) return { status: 400, error: 'Er is geen sessie om deze uitgeversplek aan te hangen.' };
-    const al = uitgeverVanPersoon(k);
-    return uitgeverAanvragen({ org: al ? al.org : nieuweOrgcode(), naam, contact,
-      soort: 'persoon', persoonKey: k });
-  }
-
-  /* Een WILLEKEURIGE code, en dat is de hele afweging. `publiekU.org` staat in
-     de catalogus bij elke app; zou hij uit het account of de codenaam zijn
-     gebouwd, dan is die publiek. Botsen kan in theorie: dan nog een keer. */
-  function nieuweOrgcode() {
-    for (let poging = 0; poging < 8; poging++) {
-      const code = 'P-' + require('crypto').randomBytes(5).toString('hex').toUpperCase();
-      if (!eigen(S().uitgevers, code)) return code;
-    }
-    /* Acht botsingen op tien willekeurige bytes gebeurt niet; als het toch
-       gebeurt, is er iets anders stuk en dan is stil doorgaan het slechtste
-       antwoord (LAT-regel 5). */
-    throw new Error('Er kon geen vrije organisatiecode worden gemaakt.');
-  }
+  const { uitgeverAanvragenPersoon, uitgeverVanPersoon } = require('./uitgevers-persoon')({
+    S, eigen, uitgeverAanvragen
+  });
 
   /* MAG DEZE UITGEVER GELD VRAGEN? Dit is de ENIGE plek waar die grens staat.
      Zou hij ook in een route staan, dan is er een tweede plek die op een dag
@@ -140,23 +85,15 @@ module.exports = function maakUitgevers({ S, save, nu, boek, eigen, norm }) {
     return { mag: true };
   }
 
-  /* De uitgeversplek van een MENS, gezocht op de sleutel van zijn sessie. Niet
-     op een afgeleide code: `publiekU.org` staat in de catalogus bij elke app, en
-     een code die uit het account is gebouwd maakt dat account publiek -- dat is
-     het codenaamontwerp omzeilen (CLAUDE.md). De orgcode is dus willekeurig, en
-     de sleutel staat ernaast in de opslag. */
-  function uitgeverVanPersoon(persoonKey) {
-    const k = String(persoonKey || '');
-    if (!k) return null;
-    return Object.values(S().uitgevers).find(u => u.soort === 'persoon' && u.persoonKey === k) || null;
-  }
-
   /* `soort` staat er wel in: een lid mag weten of er een bedrijf of een mens
      achter een app staat. `persoonKey` staat er met opzet NIET in -- dat is de
      sessiesleutel van een lid, en die hoort nergens publiek te worden. */
   const publiekU = (u) => ({ org: u.org, naam: u.naam, contact: u.contact, soort: u.soort || 'rechtspersoon',
     status: u.status, reden: u.reden || null, at: u.at, besloten: u.besloten || null });
   const uitgevers = () => Object.values(S().uitgevers).map(publiekU);
+
+  const { uitgeverBesluit } = require('./uitgevers-besluit')({ S, save, nu, boek,
+    uitgever, publiekU, intrekkenApp, STATUS_UITGEVER });
 
   return { uitgever, magInzenden, uitgeverAanvragen, uitgeverAanvragenPersoon, uitgeverBesluit,
     publiekU, uitgevers, magPrijsVragen, uitgeverVanPersoon, STATUS_UITGEVER, SOORTEN };

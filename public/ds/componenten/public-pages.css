@@ -1,0 +1,86 @@
+/* Openbare verhalen: dezelfde redactionele maat, geen tweede app-shell.
+   De wereld bepaalt de kleur; inhoud en bediening houden hun eigen ritme. */
+@layer rtg.component {
+  .ds-publiek-verhaal { --ds-verhaal-inzet: clamp(1.5rem, 6vw, 7rem); }
+  .ds-publiek-verhaal :is(h1,h2,h3) { text-wrap: balance; }
+  .ds-publiek-verhaal main :is(p,li) { font-family: var(--ds-letter-tekst); font-size: 1rem; line-height: 1.8; }
+  .ds-publiek-verhaal :is(section,[id]) { scroll-margin-block-start: 6rem; }
+  .ds-publiek-verhaal :focus-visible { outline: 2px solid var(--ds-public-accent); outline-offset: 5px; }
+  .ds-verhaal-index { padding: .75rem var(--ds-verhaal-inzet); background: var(--ds-public-card); color: var(--ds-public-ink); }
+  .ds-verhaal-index summary { display: flex; align-items: center; gap: 1rem; min-block-size: 44px; cursor: pointer; font: 500 .875rem/1.6 var(--ds-letter-tekst); }
+  .ds-verhaal-index nav { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 3rem; padding-block: 1rem 2rem; }
+  .ds-verhaal-index a { display: flex; align-items: center; min-block-size: 44px; color: inherit; font: 400 1rem/1.6 var(--ds-letter-tekst); text-decoration: none; }
+  .ds-verhaal-index a:hover { text-decoration: underline; text-underline-offset: .3em; }
+  .ds-verhaal-blok, .ds-verhaal-mogelijkheden, .ds-verhaal-past {
+    padding: clamp(4rem, 8vw, 8rem) var(--ds-verhaal-inzet);
+    background: var(--ds-public-bg); color: var(--ds-public-ink);
+  }
+  .ds-verhaal-blok:nth-of-type(even) { background: var(--ds-public-card); }
+  .ds-verhaal-past { background: color-mix(in srgb, var(--ds-public-action) 6%, var(--ds-public-bg)); }
+  .ds-verhaal-binnen { max-inline-size: 76rem; margin-inline: auto; }
+  .ds-verhaal-intro, .ds-verhaal-kop, .ds-verhaal-past-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .ds-verhaal-label { margin-block: 0 1.25rem; color: var(--ds-public-ink); font: 500 .75rem/1.6 var(--ds-letter-tekst); letter-spacing: .15em; text-transform: uppercase; }
+  .ds-verhaal-intro h2, .ds-verhaal-kop h2, .ds-verhaal-past h2, .ds-verhaal-moment h2, .ds-verhaal-slot h2 {
+    margin-block: 0 1.5rem; font: 400 clamp(2.2rem, 3.5vw, 4rem)/1.13 var(--ds-letter-display); letter-spacing: -.035em;
+  }
+  .ds-verhaal-tekst p, .ds-verhaal-kop > p { margin-block: 0 1.25rem; color: var(--ds-public-muted); }
+  .ds-verhaal-tekst p:first-child { color: var(--ds-public-ink); font-size: 1.125rem; line-height: 1.75; }
+  .ds-verhaal-uitkomsten { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(2rem, 5vw, 5rem); margin-block-start: 4rem; }
+  .ds-verhaal-uitkomst { min-inline-size: 0; }
+  .ds-verhaal-nummer { color: var(--ds-public-accent); font: 400 1rem/1.4 var(--ds-letter-display); }
+  .ds-verhaal-uitkomst h3, .ds-verhaal-mogelijkheid h3, .ds-verhaal-past-item h3 { margin-block: 1rem; font: 500 1.125rem/1.45 var(--ds-letter-tekst); }
+  .ds-verhaal-uitkomst p, .ds-verhaal-mogelijkheid p, .ds-verhaal-past-item p { color: var(--ds-public-muted); }
+  .ds-verhaal-bewijs { margin-block-start: 1rem; }
+  .ds-verhaal-bewijs summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 48px; color: var(--ds-public-ink); font: 500 .875rem/1.5 var(--ds-letter-tekst); cursor: pointer; list-style: none; }
+  .ds-verhaal-bewijs summary::-webkit-details-marker { display: none; }
+  .ds-verhaal-bewijs summary::after { content: '+'; font-size: 1.5rem; font-weight: 400; }
+  .ds-verhaal-bewijs[open] summary::after { content: '−'; }
+  .ds-verhaal-bron { display: block; color: var(--ds-public-muted); font: 400 .8125rem/1.7 var(--ds-letter-tekst); overflow-wrap: anywhere; }
+  .ds-verhaal-moment { display: grid; grid-template-columns: 1fr 1fr; background: var(--ds-public-card); color: var(--ds-public-ink); }
+  .ds-verhaal-momentbeeld { position: relative; display: block; min-block-size: 38rem; overflow: hidden; }
+  .ds-verhaal-momentbeeld img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .ds-verhaal-momenttekst { display: grid; align-content: center; padding: clamp(3rem, 6vw, 6rem); }
+  .ds-verhaal-momenttekst p:not(.ds-verhaal-label) { color: var(--ds-public-muted); }
+  .ds-verhaal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 7vw, 7rem); margin-block-start: 3rem; }
+  .ds-verhaal-mogelijkheid { min-inline-size: 0; }
+  .ds-verhaal-past-item { display: grid; grid-template-columns: 2rem 1fr; gap: 1rem; margin-block-end: 2rem; }
+  .ds-verhaal-past-item > span { padding-block-start: 1rem; color: var(--ds-public-accent); }
+  .ds-verhaal-slot { padding: clamp(4rem, 8vw, 8rem) var(--ds-verhaal-inzet); background: color-mix(in srgb, var(--ds-public-action) 12%, var(--ds-public-card)); color: var(--ds-public-ink); text-align: center; }
+  .ds-verhaal-slot h2 { max-inline-size: 22ch; margin-inline: auto; }
+  .ds-verhaal-slot .ds-verhaal-label { color: var(--ds-public-ink); }
+  .ds-verhaal-slot > p:not(.ds-verhaal-label) { max-inline-size: 64ch; margin: 1.25rem auto; color: var(--ds-public-muted); }
+  .ds-verhaal-slot .world-actions { justify-content: center; }
+  .ds-verhaal-voet { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 2rem; padding: 3rem var(--ds-verhaal-inzet) 5rem; background: var(--ds-public-bg); color: var(--ds-public-ink); }
+  .ds-verhaal-voet p { margin: 0; max-inline-size: 24ch; font: 400 1.5rem/1.3 var(--ds-letter-display); }
+  .ds-verhaal-voet nav { display: flex; flex-wrap: wrap; gap: .5rem 2rem; }
+  .ds-verhaal-voet a { display: inline-flex; align-items: center; min-block-size: 44px; color: inherit; font: 500 .875rem/1.5 var(--ds-letter-tekst); text-decoration: none; }
+  .ds-verhaal-voet a:hover { text-decoration: underline; text-underline-offset: .35em; }
+  .ds-pascover { display: grid; grid-template-columns: 1.1fr 1fr; min-block-size: min(52rem, 90svh); background: var(--ds-public-card); color: var(--ds-public-ink); }
+  .ds-pascover__inhoud { display: grid; justify-items: start; align-content: center; padding: clamp(3rem,6vw,7rem); }
+  .ds-pascover__inhoud h1 { max-inline-size: 16ch; margin-block: 1rem 2rem; font: 400 clamp(2.75rem,4.5vw,5rem)/1.08 var(--ds-letter-display); letter-spacing: -.04em; }
+  .ds-pascover__inhoud > p { max-inline-size: 43ch; }
+  .ds-pascover__prijs { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; margin-block: .5rem; }
+  .ds-pascover__prijs strong { font: 400 clamp(2rem,3vw,3rem)/1.2 var(--ds-letter-display); }
+  .ds-pascover__prijs span, .ds-pascover__status { font: 400 .875rem/1.7 var(--ds-letter-tekst); color: var(--ds-public-muted); }
+  .ds-pascover__beeld { position: relative; min-block-size: 32rem; }
+  .ds-pascover__beeld img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .ds-pascover__beeldlabel { position: absolute; inset: auto 1.5rem 1.5rem; z-index: 1; inline-size: fit-content; padding: .75rem 1rem; border-radius: var(--ds-radius-capsule); color: var(--ds-cover-inkt); background: color-mix(in srgb, var(--ds-cover-grond) 85%, transparent); font: 500 .875rem/1.5 var(--ds-letter-tekst); }
+  .ds-verhaal-voorwaarden { margin-block: 1rem; color: var(--ds-public-muted); font: 400 1rem/1.8 var(--ds-letter-tekst); }
+  .ds-publiek-status { min-block-size: 100svh; display: grid; align-items: center; justify-items: center; gap: 3rem; padding: clamp(2rem,8vw,9rem); background: var(--ds-public-bg); color: var(--ds-public-ink); }
+  .ds-publiek-status__code { font: 400 clamp(6rem,18vw,18rem)/1 var(--ds-letter-display); color: var(--ds-public-action); }
+  .ds-publiek-status h1 { max-inline-size: 16ch; font: 400 clamp(2.5rem,4vw,4.5rem)/1.15 var(--ds-letter-display); }
+  .ds-publiek-status p { max-inline-size: 44ch; font: 400 1rem/1.8 var(--ds-letter-tekst); }
+  .ds-publiek-status__acties { display: flex; flex-wrap: wrap; gap: 1rem; margin-block-start: 2rem; }
+  @media (max-width: 820px) {
+    .ds-verhaal-intro, .ds-verhaal-kop, .ds-verhaal-past-grid, .ds-verhaal-moment, .ds-pascover, .ds-publiek-status { grid-template-columns: 1fr; }
+    .ds-verhaal-uitkomsten { grid-template-columns: 1fr; gap: 2rem; }
+    .ds-verhaal-uitkomsten, .ds-verhaal-grid { margin-block-start: 2rem; }
+    .ds-verhaal-grid { gap: 2rem; }
+    .ds-verhaal-momentbeeld { min-block-size: 30rem; }
+    .ds-pascover__inhoud { padding: 3rem 1.5rem; }
+    .ds-pascover__beeld { min-block-size: 26rem; }
+    .ds-publiek-status { gap: 1.5rem; }
+    .ds-verhaal-index nav { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 540px) { .ds-verhaal-grid { grid-template-columns: 1fr; } }
+}

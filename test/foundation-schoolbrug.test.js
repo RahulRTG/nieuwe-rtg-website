@@ -1,0 +1,21 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+test('school houdt levende diensten, ook na vervangen of loskoppelen', () => {
+  const brug = require('../server/foundation/schoolbrug')();
+  const { onderwijs, leerstof, schoolMailBrug } = brug;
+  assert.equal(onderwijs(), null);
+  assert.equal(leerstof(), null);
+  assert.equal(schoolMailBrug.dienst, null);
+  const o = {}, l = {}, mail = {};
+  brug.setOnderwijs(o, l); brug.setSchoolMail(mail);
+  assert.equal(onderwijs(), o); assert.equal(leerstof(), l);
+  assert.equal(schoolMailBrug.dienst, mail);
+  const vervanger = {};
+  brug.setOnderwijs(vervanger);
+  assert.equal(onderwijs(), vervanger); assert.equal(leerstof(), l);
+  brug.setSchoolMail(null); brug.setOnderwijs(null);
+  assert.equal(onderwijs(), null); assert.equal(schoolMailBrug.dienst, null);
+  const ander = require('../server/foundation/schoolbrug')();
+  assert.equal(ander.leerstof(), null);
+});

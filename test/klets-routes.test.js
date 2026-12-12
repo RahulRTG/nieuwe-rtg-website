@@ -23,10 +23,11 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const http = require('node:http');
 const { startServer, stop } = require('./helper');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kletsroutes-'));
-let srv, B, a, b, derde, gast;
+let srv, B, a, b, derde, gast, provider, modelBeurten = '';
 async function api(pad, body, token) {
   const h = { 'Content-Type': 'application/json' };
   if (token) h.Authorization = 'Bearer ' + token;
@@ -44,15 +45,27 @@ async function registreer() {
 }
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, ANTHROPIC_API_KEY: '' } });
+  provider = http.createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      res.setHeader('content-type', 'application/json');
+      res.end(JSON.stringify({ choices: [{ message: { content: modelBeurten }, finish_reason: 'stop' }] }));
+    });
+  });
+  await new Promise(resolve => provider.listen(0, '127.0.0.1', resolve));
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP,
+    RTG_AI_UIT: '0', RTG_EXTERNE_AI_UIT: '1', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '',
+    GEMINI_API_KEY: '', GOOGLE_API_KEY: '', LOCAL_AI_URL: 'http://127.0.0.1:' + provider.address().port,
+    LOCAL_AI_MODEL: 'klets-teststub', LOCAL_AI_CONTEXT: '32768' } });
   B = srv.base;
   a = await registreer(); b = await registreer(); derde = await registreer();
   assert.equal((await api('/api/member/connect', { key: b.key }, a.token)).status, 200);
   assert.equal((await api('/api/member/connect/respond', { key: a.key, action: 'accept' }, b.token)).status, 200);
   gast = (await api('/api/login', { tier: 'guest' })).body.token;
 });
-test.after(() => {
-  stop(srv && srv.child);
+test.after(async () => {
+  await stop(srv && srv.child);
+  if (provider) await new Promise(resolve => provider.close(resolve));
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
 });
 
@@ -81,16 +94,33 @@ test('het gesprek is van hen tweeen: beiden lezen het, ieder vanuit de eigen kan
   const g = await api('/api/klets/start', { vriend: b.key }, a.token);
   assert.equal(g.status, 200, JSON.stringify(g.body).slice(0, 200));
   assert.equal(g.body.echt, false, 'zonder model geen echt gesprek');
-  assert.ok(g.body.beurten.length > 0, 'er staan beurten in');
-  assert.match(g.body.noot, /verzonnen/);
+  assert.deepEqual(g.body.beurten, []);
+  assert.equal(g.body.handmatig, true);
+  assert.match(g.body.noot, /geen gesprek/);
 
   const bijB = await api('/api/klets/gesprek', { id: g.body.id }, b.token);
-  assert.equal(bijB.status, 200);
-  assert.equal(bijB.body.beurten.length, g.body.beurten.length, 'hetzelfde gesprek');
-  for (let i = 0; i < bijB.body.beurten.length; i++) {
-    assert.equal(bijB.body.beurten[i].mij, !g.body.beurten[i].mij, 'wie "mij" is hangt af van wie kijkt');
-  }
+  assert.equal(bijB.status, 404, 'de handmatige kaart is geen opgeslagen gesprek');
   assert.equal((await api('/api/klets/gesprek', { id: g.body.id }, derde.token)).status, 404, 'een derde vindt het niet');
+
+  // Nu dezelfde route met een gecontroleerd stubantwoord: een altijd lege
+  // gesprekslezer mag deze privacy- en bewaarproef niet kunnen laten slagen.
+  modelBeurten = JSON.stringify(Array.from({ length: 6 }, (_, i) => ({
+    wie: i % 2 ? 'b' : 'a', tekst: 'Gecontroleerde testbeurt ' + i + '.'
+  })));
+  const gevuld = await api('/api/klets/start', { vriend: b.key }, a.token);
+  assert.equal(gevuld.status, 200);
+  assert.equal(gevuld.body.echt, true);
+  assert.equal(gevuld.body.beurten.length, 6);
+  const eigen = await api('/api/klets/gesprek', { id: gevuld.body.id }, a.token);
+  const ander = await api('/api/klets/gesprek', { id: gevuld.body.id }, b.token);
+  assert.equal(eigen.status, 200);
+  assert.equal(ander.status, 200);
+  assert.deepEqual(eigen.body.beurten.map(x => x.tekst), gevuld.body.beurten.map(x => x.tekst));
+  assert.deepEqual(ander.body.beurten.map(x => x.tekst), gevuld.body.beurten.map(x => x.tekst));
+  assert.deepEqual(eigen.body.beurten.map(x => x.mij), [true, false, true, false, true, false]);
+  assert.deepEqual(ander.body.beurten.map(x => x.mij), [false, true, false, true, false, true]);
+  assert.equal((await api('/api/klets/gesprek', { id: gevuld.body.id }, derde.token)).status, 404,
+    'een derde krijgt ook een werkelijk gevuld gesprek niet');
 
   // uitzetten sluit de deur voor een volgend gesprek
   assert.equal((await api('/api/klets/zet', { aan: false }, b.token)).body.aan, false);

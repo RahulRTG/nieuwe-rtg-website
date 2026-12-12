@@ -1,10 +1,10 @@
 {
   "uitleg": "Gemeten met scripts/makers.js; de vraag en de methode staan in de kop van dat bestand en in CREATE.md par. 3. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist. De envelop is niet hier afgeleid maar overgenomen uit OBJECTMODEL.json.",
-  "vastgelegd": "2026-10-20",
+  "vastgelegd": "2026-12-12",
   "gemeten": {
     "makers": 8,
-    "bestanden": 75,
-    "vormen": 17,
+    "bestanden": 110,
+    "vormen": 23,
     "paren": 28,
     "metGedeeldeKern": 1,
     "drempel": 0.6
@@ -13,7 +13,7 @@
     {
       "id": "websitemaker",
       "naam": "Website-maker",
-      "bestanden": 19,
+      "bestanden": 20,
       "vormen": 5,
       "talen": 9,
       "opslag": [
@@ -61,21 +61,27 @@
     {
       "id": "appstore",
       "naam": "App Store",
-      "bestanden": 40,
-      "vormen": 6,
-      "talen": 6,
+      "bestanden": 69,
+      "vormen": 11,
+      "talen": 9,
       "opslag": [
         "appstore:aankopen",
         "appstore:afdracht",
         "appstore:apps",
+        "appstore:arena",
         "appstore:bakjes",
         "appstore:journaal",
+        "appstore:meting",
         "appstore:opslag",
+        "appstore:teruggaven",
         "appstore:uitgevers",
         "appstore:verleend",
         "appstore:versies"
       ],
       "levensloop": [
+        "concept",
+        "herstel",
+        "live",
         "offline",
         "spoor",
         "versies"
@@ -101,13 +107,10 @@
     {
       "id": "clips",
       "naam": "Clips-studio",
-      "bestanden": 4,
+      "bestanden": 5,
       "vormen": 1,
       "talen": 2,
-      "opslag": [
-        "clips",
-        "clipsVolg"
-      ],
+      "opslag": [],
       "levensloop": [],
       "poorten": [
         "auth",
@@ -150,11 +153,13 @@
     {
       "id": "creator",
       "naam": "Creator-laag",
-      "bestanden": 1,
-      "vormen": 1,
-      "talen": 3,
+      "bestanden": 5,
+      "vormen": 2,
+      "talen": 5,
       "opslag": [],
-      "levensloop": [],
+      "levensloop": [
+        "concept"
+      ],
       "poorten": [
         "auth",
         "officeAuth",
@@ -213,7 +218,7 @@
       ],
       "taal": 0.09,
       "taalA": "server/kern/webmaker-schoon.js",
-      "taalB": "server/kern/clips.js",
+      "taalB": "server/kern/clips-signaal.js",
       "taalGedeeld": [
         "vraag"
       ],
@@ -240,6 +245,9 @@
       "taalGedeeld": [],
       "opslagGedeeld": [],
       "levensloopGedeeld": [
+        "concept",
+        "herstel",
+        "live",
         "offline",
         "spoor",
         "versies"
@@ -332,7 +340,9 @@
       "taalB": null,
       "taalGedeeld": [],
       "opslagGedeeld": [],
-      "levensloopGedeeld": [],
+      "levensloopGedeeld": [
+        "concept"
+      ],
       "poortGedeeld": [
         "auth",
         "officeAuth",
@@ -354,7 +364,9 @@
       "taalB": null,
       "taalGedeeld": [],
       "opslagGedeeld": [],
-      "levensloopGedeeld": [],
+      "levensloopGedeeld": [
+        "concept"
+      ],
       "poortGedeeld": [
         "auth",
         "officeAuth"
@@ -455,7 +467,9 @@
       "taalB": null,
       "taalGedeeld": [],
       "opslagGedeeld": [],
-      "levensloopGedeeld": [],
+      "levensloopGedeeld": [
+        "concept"
+      ],
       "poortGedeeld": [
         "auth",
         "officeAuth"
@@ -538,6 +552,7 @@
       "taalGedeeld": [],
       "opslagGedeeld": [],
       "levensloopGedeeld": [
+        "live",
         "offline"
       ],
       "poortGedeeld": [
@@ -560,7 +575,9 @@
       "taalB": null,
       "taalGedeeld": [],
       "opslagGedeeld": [],
-      "levensloopGedeeld": [],
+      "levensloopGedeeld": [
+        "concept"
+      ],
       "poortGedeeld": [
         "auth",
         "officeAuth",

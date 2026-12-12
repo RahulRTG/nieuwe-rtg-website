@@ -72,12 +72,12 @@ module.exports = (ctx) => {
       vermogenPk: a.vermogenPk, opties: a.opties, garantieMnd: a.garantieMnd, historie: a.historie,
       fotos: a.fotos, vip: !!a.vip, status: a.status };
   }
-  function bedrijven() { return db.data.suppliers.filter(s => magVerkopen(s)); }
+  function actieveAutodealers() { return db.data.suppliers.filter(s => magVerkopen(s)); }
   function showroom(opts) {
     opts = opts || {};
     const zoek = String(opts.zoek || '').toLowerCase();
     const uit = [];
-    for (const s of bedrijven()) {
+    for (const s of actieveAutodealers()) {
       for (const a of ver(s).showroom) {
         if (a.status !== 'te koop') continue;   // gereserveerd/verkocht niet in de vrije showroom
         if (opts.brandstof && a.brandstof !== opts.brandstof) continue;
@@ -102,5 +102,5 @@ module.exports = (ctx) => {
   }
 
   /* ---- proefrit ---- */
-  return { zetAan, zetAuto, verwijderAuto, publiekeAuto, bedrijven, showroom, aanbevolen, vindAuto };
+  return { zetAan, zetAuto, verwijderAuto, publiekeAuto, bedrijven: actieveAutodealers, showroom, aanbevolen, vindAuto };
 };

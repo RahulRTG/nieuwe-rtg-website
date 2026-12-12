@@ -46,6 +46,10 @@ module.exports = ({ db, save, schoon, anthropic, notify, reserveerTafel, annulee
   const wieBen = () => 'Rahul'; // het ene AI-hart: iedereen praat met Rahul
   const eigen = require('./eigencollectie')({ db, domein: 'kern/fluister', bezit: { fluister: 'kaart' } });
   const lijsten = () => { eigen.bak('fluister'); };
+  const kijk = key => {
+    const p = eigen.kijk('fluister')[key] || { weetjes: [], focus: {} };
+    return Object.assign({}, p, { gesprek: Array.isArray(p.gesprek) ? p.gesprek : [] });
+  };
   const van = key => {
     const alles = eigen.bak('fluister');
     const p = alles[key] || (alles[key] = { weetjes: [], focus: {}, at: nu() });
@@ -97,34 +101,13 @@ module.exports = ({ db, save, schoon, anthropic, notify, reserveerTafel, annulee
   }
   const topFocus = (p, n) => Object.entries(p.focus).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
 
-  /* ---- datums verstaan: "3 augustus" in een weetje wordt een echt seintje ---- */
-  const MAANDEN = {
-    januari: 1, februari: 2, maart: 3, april: 4, mei: 5, juni: 6, juli: 7,
-    augustus: 8, september: 9, oktober: 10, november: 11, december: 12,
-    january: 1, february: 2, march: 3, may: 5, june: 6, july: 7, august: 8, october: 10
-  };
-  const vandaag = () => new Date().toISOString().slice(0, 10);
-  function datumUit(tekst) {
-    const m = String(tekst).toLowerCase().match(/(\d{1,2})\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december|january|february|march|may|june|july|august|october)/);
-    if (!m) return null;
-    const dag = parseInt(m[1], 10), maand = MAANDEN[m[2]];
-    if (!(dag >= 1 && dag <= 31)) return null;
-    const jaar = new Date().getUTCFullYear();
-    const dd = j => j + '-' + String(maand).padStart(2, '0') + '-' + String(dag).padStart(2, '0');
-    return dd(jaar) >= vandaag() ? dd(jaar) : dd(jaar + 1);
-  }
-  const dagenTot = datum => Math.round((Date.parse(datum) - Date.parse(vandaag())) / 86400000);
-  const plusDagen = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-  const wanneer = d => d <= 0 ? 'vandaag' : d === 1 ? 'morgen' : 'over ' + d + ' dagen';
+  const { MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, datumInZin } = require('./fluister/datumtaal');
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
-  // een dag uit een zin: 2026-08-03, "vandaag", "morgen" of "3 augustus"
-  const datumInZin = txt => (String(txt).match(/\d{4}-\d{2}-\d{2}/) || [])[0] ||
-    (/\bvandaag\b/i.test(txt) ? vandaag() : /\bovermorgen\b/i.test(txt) ? plusDagen(2) : /\bmorgen\b/i.test(txt) ? plusDagen(1) : datumUit(txt));
 
   /* De seintjesmotor draait als submodule op een gedeelde context, een
      keer opgebouwd bij het opstarten. */
   const ctx = { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, pay, acties,
-    nu, wieBen, lijsten, van, topFocus, MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, eur, datumInZin };
+    nu, wieBen, lijsten, van, kijk, topFocus, MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, eur, datumInZin };
   const { teSnel, maakSeintjesIndex, bronnenVoor, fluisterSeintjes, fluisterPush, fluisterPushAlle, fluisterProfiel, standVan } = require('./fluister/seintjes')(ctx);
 
   /* Sparren (kern/fluister/sparren.js): Rahul denkt mee om het idee beter te

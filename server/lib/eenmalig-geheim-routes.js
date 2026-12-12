@@ -7,6 +7,9 @@
 'use strict';
 
 const ROUTES = new Set([
+  // App-uitnodigingen tonen het 192-bit geheim eenmaal. Geen retrycache mag het bewaren.
+  'POST /api/appstore/uitgever/toegang/uitnodigen',
+  'POST /api/appstore/persoon/toegang/uitnodigen',
   // De domeinbon controleert eerst de actuele rol; een antwoordcache mag die niet overslaan.
   'POST /api/bedrijf/praktijk/delen',
   'POST /api/bedrijf/praktijk/leverancier',

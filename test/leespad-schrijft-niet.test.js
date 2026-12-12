@@ -133,11 +133,11 @@ test('alleen een expliciet managerverzoek berekent de backoffice-bronstempel', (
   const signalen = { alerts: () => [], bronstempel: () => {
     berekend++; return { schema: 1, bereik: 'zaakcommand-signalen', sha256: 'a'.repeat(64) };
   } };
-  require('../server/routes/supplier/backoffice')({
+  require('../server/routes/supplier/backoffice')(require('./fixture-routeinterfaces')({
     app: { post: (_pad, _auth, fn) => { handler = fn; } }, supplierAuth() {},
     db: { data: { rides: [], posSales: {}, klok: {} } },
     ordersVanZaak: () => [], boekingenVanZaak: () => [], zaakcommand: { voor: () => ({ signalen }) }
-  });
+  }));
   const lees = (body, manager = true) => {
     let status = 200, data;
     handler({ supplier: zaak, actor: { manager }, body }, {

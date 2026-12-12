@@ -161,7 +161,18 @@ test('8. productie: de deur is het account plus een verse stand, en zonder die s
     session: { key: 'user-1', account: { actief: 1 } } }, r2, () => { door++; });
   assert.equal(r2.u.status, 400, 'in productie opent geen enkele sessiesleutel iets');
   const idx = fs.readFileSync(path.join(__dirname, '..', 'server', 'db', 'index.js'), 'utf8');
-  assert.match(idx, /db\.verversVerzoekCollectie = async/, 'de opslag levert de verse stand echt');
+  assert.match(idx, /db\.verversVerzoekCollectie = require\('\.\/verzoekbron'\)/,
+    'de opslag gebruikt de getoetste verse-basishook');
+  const volgorde = [];
+  const ververs = require('../server/db/verzoekbron')({ store: 'postgres',
+    db: { get data() { volgorde.push('requestbasis'); return {}; } },
+    postgres: { async verversPostgres() { volgorde.push('postgres'); } },
+    context: { bewaarLezing(k) { volgorde.push(k); } } });
+  await ververs('werkruimtes', { bewaarLezing: true });
+  assert.deepEqual(volgorde, ['postgres', 'requestbasis', 'werkruimtes']);
+  const onleesbaar = require('../server/db/verzoekbron')({ store: 'postgres',
+    postgres: { async verversPostgres() { throw Error('PG weg'); } } });
+  await assert.rejects(onleesbaar('werkruimtes'), /PG weg/, 'een mislukte verversing blijft een fout');
 });
 
 async function api(base, pad, body, extra) {

@@ -61,11 +61,12 @@ module.exports = ({ db, save, schoon, tijdVandaag, accounts }) => {
   // kluis): ./vakbewijs-verhuis.js
   const verhuis = require('./vakbewijs-verhuis')({ db, save, vandaag, sleutelConcern, accounts });
 
-  function bak() {
-    if (!Array.isArray(db.data.vakbewijzen)) db.data.vakbewijzen = [];
+  function bak(schrijven) {
+    const oud = db.data.concern && db.data.concern.kwalificaties;
+    if (!Array.isArray(db.data.vakbewijzen) && (schrijven || (Array.isArray(oud) && oud.length))) db.data.vakbewijzen = [];
     verhuis.concern();
-    verhuis.nummers();
-    return db.data.vakbewijzen;
+    if (Array.isArray(db.data.vakbewijzen)) verhuis.nummers();
+    return Array.isArray(db.data.vakbewijzen) ? db.data.vakbewijzen : [];
   }
 
   /* Waar het NUMMER woont en waarom, staat in ./vakbewijs-nummer.js. Kort: in
@@ -75,30 +76,7 @@ module.exports = ({ db, save, schoon, tijdVandaag, accounts }) => {
 
   const vind = (sleutel, wat) => bak().find(v => v.sleutel === sleutel && v.wat === wat) || null;
 
-  /* Is dit bewijs op datum d geldig? Geen opgeslagen vlag maar een berekening,
-     elke keer opnieuw. Een `geldig`-veld in de rij zou op de dag van verlopen
-     nog steeds true zeggen, en niemand die dat merkt. */
-  function geldigOp(v, d) {
-    const dag = d || vandaag();
-    if (v.ingetrokken) return false;
-    if (v.van && v.van > dag) return false;
-    if (v.tot && v.tot < dag) return false;
-    return true;
-  }
-
-  /* De leesbare vorm van een rij. Het NUMMER zit er met opzet niet in: wie het
-     nodig heeft vraagt het apart op, en op de kantoorweg gaat daar een reden en
-     een journaalregel overheen. Zou toon() hem meesturen, dan lekt hij mee in
-     elke lijst die ooit op deze functie wordt gebouwd. */
-  function toon(v, d) {
-    const uit = Object.assign({}, v, {
-      geldig: geldigOp(v, d),
-      verlopen: !!(v.tot && v.tot < (d || vandaag())),
-      gezien: !!v.afgetekend
-    });
-    delete uit.nummer;
-    return uit;
-  }
+  const { geldigOp, toon } = require('./vakbewijs-beeld')(vandaag);
 
   /* ---- vastleggen ----
      `zet` is een BEWERING en verandert niets aan toegang. Opnieuw zetten wist de
@@ -139,7 +117,7 @@ module.exports = ({ db, save, schoon, tijdVandaag, accounts }) => {
     v.toelichting = kap(b.toelichting, 300) || null;
     if (anders) { v.afgetekend = null; v.ingediend = nu(); }
     delete v.ingetrokken;
-    if (!bestaand) bak().push(v);
+    if (!bestaand) bak(true).push(v);
     save();
     return { ok: true, vakbewijs: toon(v),
       uitleg: v.afgetekend ? 'Vastgelegd.'
@@ -153,44 +131,7 @@ module.exports = ({ db, save, schoon, tijdVandaag, accounts }) => {
   const { vakbewijsTeken, vakbewijsIntrek } =
     require('./vakbewijs-aftekenen')({ vind, toon, nu, kap, save });
 
-  const vakbewijzenVan = (sleutel, d) => !geldigeSleutel(sleutel) ? []
-    : bak().filter(v => v.sleutel === sleutel).map(v => toon(v, d));
-
-  /* DE VRAAG WAAR ALLES OP UITKOMT: heeft deze mens dit stuk, nu, en telt het?
-     `aftekening` zegt of een gezien stuk vereist is; dat besluit hoort bij de
-     eis (kern/persoonseis.js) en niet hier, want het verschilt per genre.
-     Antwoord altijd MET reden -- een poort die alleen "nee" zegt, leert mensen
-     dingen stapelen tot het werkt. */
-  function vakbewijsHeeft(sleutel, wat, opties) {
-    const o = opties || {};
-    const d = o.datum || vandaag();
-    if (!geldigeSleutel(sleutel)) return { ok: false, reden: 'geen-persoon' };
-    const treffers = bak().filter(v => v.sleutel === sleutel &&
-      (v.wat === wat || (v.opent || []).includes(wat)));
-    if (!treffers.length) return { ok: false, reden: 'ontbreekt' };
-    const geldig = treffers.filter(v => geldigOp(v, d));
-    if (!geldig.length) {
-      const ingetrokken = treffers.some(v => v.ingetrokken);
-      return { ok: false, reden: ingetrokken ? 'ingetrokken' : 'verlopen',
-        tot: treffers.map(v => v.tot).filter(Boolean).sort().pop() || null };
-    }
-    if (o.aftekening !== false) {
-      const gezien = geldig.filter(v => v.afgetekend);
-      if (!gezien.length) return { ok: false, reden: 'niet-gezien' };
-      return { ok: true, vakbewijs: toon(gezien[0], d) };
-    }
-    return { ok: true, vakbewijs: toon(geldig[0], d) };
-  }
-
-  /* Wat er binnen `dagen` verloopt. Zonder vooruitkijken merkt een zaak het pas
-     op de ochtend dat er iemand niet meer naar binnen kan. */
-  function vakbewijzenVerlopend(sleutels, dagen) {
-    const grens = new Date(Date.now() + (Number(dagen) || 60) * 86400000).toISOString().slice(0, 10);
-    const d = vandaag();
-    const set = Array.isArray(sleutels) ? new Set(sleutels) : null;
-    return bak().filter(v => !v.ingetrokken && v.tot && v.tot >= d && v.tot <= grens &&
-      (!set || set.has(v.sleutel))).map(v => toon(v, d));
-  }
+  const { vakbewijzenVan, vakbewijsHeeft, vakbewijzenVerlopend } = require('./vakbewijs-lezing')({ geldigeSleutel, bak, toon, geldigOp, vandaag });
 
   return { vakbewijsZet, vakbewijsTeken, vakbewijsIntrek, vakbewijzenVan, vakbewijsHeeft, vakbewijsNummer: nummerVan,
     vakbewijzenVerlopend, sleutelLid, sleutelConcern, vakbewijsGeldigOp: geldigOp };

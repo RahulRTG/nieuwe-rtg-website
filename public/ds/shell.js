@@ -45,6 +45,7 @@
   /* De lippen met hun eigen verloop (champagne naar brons); elk exemplaar een
      eigen id, want twee keer hetzelfde id in een pagina breekt de verwijzing. */
   function lippen() {
+    if (w.RTGEdgeBrand) return w.RTGEdgeBrand.html();
     var id = 'dsLippen' + (++lippenTeller);
     return '<svg viewBox="0 0 48 24" aria-hidden="true" focusable="false"><defs><linearGradient id="' + id +
       '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ds-edge__lippen-licht"/><stop offset="1" class="ds-edge__lippen-diep"/></linearGradient></defs>' +
@@ -85,6 +86,7 @@
   /* Het blikveld ontleent de vaste wereld eerst aan het centrale
      routecontract. Basis laadt dit contract ook, maar pas als deferred script;
      dan kon een vroeg Edge-oordeel tijdelijk op het pagina-attribuut vallen. */
+  laadScript('/shared/edge/brand.js');
   laadScript('/shared/rtg-world-identity.js');
   laadScript('/shared/edge/actiestaat.js');
   laadScript('/shared/edge/blikveld-hoofdactie.js');

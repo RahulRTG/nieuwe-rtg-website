@@ -94,7 +94,7 @@ function maakOntsluiting({ opslag, save, klok, ordening }) {
     };
     lijst().unshift(verzoek);
     if (save) save();
-    return openbaar(verzoek);
+    return ontsluitingsBeeld(verzoek);
   }
 
   /* EEN STAP AFTEKENEN. Het bewijs komt van elders; hier wordt het genoteerd. */
@@ -120,7 +120,7 @@ function maakOntsluiting({ opslag, save, klok, ordening }) {
         bewijs: bewijs ? String(bewijs).slice(0, 120) : null };
     }
     if (save) save();
-    return openbaar(v);
+    return ontsluitingsBeeld(v);
   }
 
   function wachttijdVerstreken(v) {
@@ -145,7 +145,7 @@ function maakOntsluiting({ opslag, save, klok, ordening }) {
     v.voltooidOp = nu().toISOString();
     v.voltooidDoor = String(door || 'onbekend').slice(0, 64);
     if (save) save();
-    return { verzoek: openbaar(v), nieuweStand: v.naar, drager: v.drager, sleutel: v.sleutel };
+    return { verzoek: ontsluitingsBeeld(v), nieuweStand: v.naar, drager: v.drager, sleutel: v.sleutel };
   }
 
   function afbreken(id, { door, reden }) {
@@ -156,20 +156,20 @@ function maakOntsluiting({ opslag, save, klok, ordening }) {
     v.afgebroken = { at: nu().toISOString(), door: String(door || 'onbekend').slice(0, 64),
       reden: String(reden || '').slice(0, 240) };
     if (save) save();
-    return openbaar(v);
+    return ontsluitingsBeeld(v);
   }
 
-  function openbaar(v) {
+  function ontsluitingsBeeld(v) {
     return Object.assign({}, v, {
       ontbreekt: v.status === 'open' ? ontbreekt(v) : [],
       wachttijdVerstreken: wachttijdVerstreken(v)
     });
   }
 
-  function open() { return kijk().filter(v => v.status === 'open').map(openbaar); }
+  function open() { return kijk().filter(v => v.status === 'open').map(ontsluitingsBeeld); }
 
   return { STAPPEN, WACHTTIJD_MINUTEN, doelVoor, eisenVoor, start, stap, commit, afbreken, open, vind: id => {
-    const v = vind(id); return v ? openbaar(v) : null; } };
+    const v = vind(id); return v ? ontsluitingsBeeld(v) : null; } };
 }
 
 module.exports = { maakOntsluiting, STAPPEN, WACHTTIJD_MINUTEN, doelVoor };

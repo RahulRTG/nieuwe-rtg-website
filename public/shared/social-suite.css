@@ -195,7 +195,6 @@ body.rtg-social-messages .lijst{background:#e7e4dd!important;border-right:1px so
 body.rtg-social-messages .lijst-kop{padding:1.75rem 1.3rem .8rem!important;}
 body.rtg-social-messages .lijst-kop h1{font:500 2rem/1 "Bodoni Moda",Georgia,serif!important;color:var(--suite-text);}
 body.rtg-social-messages .zoekrij input{border-radius:0!important;background:rgba(255,255,255,.55)!important;}
-body.rtg-social-messages .nieuwknop{width:44px!important;height:44px!important;border-radius:0!important;background:var(--suite-ink)!important;color:#fff!important;}
 body.rtg-social-messages .laden{padding:0 1.25rem!important;}
 body.rtg-social-messages .laden button{min-height:48px!important;color:#625f57!important;}
 body.rtg-social-messages .laden button[aria-current="true"]{color:var(--suite-text)!important;border-bottom-color:var(--suite-gold)!important;}
@@ -406,8 +405,6 @@ body.rtg-social-messages .lijst{background:linear-gradient(165deg,#20211e 0%,#18
 body.rtg-social-messages .lijst-kop{padding:2rem 1.45rem .95rem!important;border-bottom:1px solid rgba(255,255,255,.08);}
 body.rtg-social-messages .lijst-kop h1{color:var(--rtg-p-metaal,#f3ede1);}
 body.rtg-social-messages .zoekrij input{border-color:rgba(255,255,255,.11)!important;background:rgba(0,0,0,.18)!important;color:#f3ede1!important;}
-body.rtg-social-messages .zoekrij input::placeholder{color:#949189;}
-body.rtg-social-messages .nieuwknop{border:1px solid rgba(205,184,121,.36)!important;background:transparent!important;color:#d5bd7c!important;}
 body.rtg-social-messages .laden{padding:0 1.15rem!important;border-bottom-color:rgba(255,255,255,.09)!important;}
 body.rtg-social-messages .laden button{color:#948F88!important;}
 /* De donkere inbox herkleurde koppen, knoppen en gesprekken, maar niet de LEGE
@@ -515,7 +512,6 @@ body.rtg-social-messages .comm,
 body.rtg-social-private-hub,
 .private-world,
 body.rtg-suite-page button.knop.vol,
-body.rtg-social-messages .nieuwknop,
 body.rtg-social-messages .stuurknop{
   --rtg-leesgoud:var(--gold-tekst);
   --rtg-goud:var(--gold-tekst);
@@ -572,28 +568,7 @@ body.rtg-social-messages .zoekrij input{
   min-height:48px;
   padding:.7rem .9rem!important;
 }
-body.rtg-social-messages .nieuwknop{
-  min-width:48px;
-  min-height:48px;
-  gap:.5rem;
-  padding:0 .95rem!important;
-  font:650 .65rem/1 Inter,system-ui,sans-serif!important;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-}
-body.rtg-social-messages .nieuwknop span:first-child{
-  font-size:1.15rem;
-  line-height:1;
-}
-@media(min-width:431px){
-  body.rtg-social-messages .nieuwknop{
-    width:48px!important;
-    height:48px!important;
-    flex:0 0 auto!important;
-    padding:0!important;
-  }
-  body.rtg-social-messages .nieuwknop span:last-child{display:none;}
-}
+
 body.rtg-social-messages .laden{
   gap:1rem!important;
   padding:0 clamp(1.15rem,4vw,1.65rem)!important;
@@ -612,13 +587,9 @@ body.rtg-social-messages .gesprekken{
     flex-direction:row!important;
     flex-wrap:wrap!important;
   }
-  body.rtg-social-messages .zoekrij input,
-  body.rtg-social-messages .nieuwknop{
+  body.rtg-social-messages .zoekrij input{
     width:100%!important;
     max-width:none!important;
     flex:1 1 100%!important;
-  }
-  body.rtg-social-messages .nieuwknop{
-    justify-content:center;
   }
 }

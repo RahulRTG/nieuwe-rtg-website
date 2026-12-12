@@ -1,3 +1,5 @@
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
+
 /* Redactie, deelbestand "hoofdredacteur": de nieuwstips-wand die verhaal-
    ideeen uit het hele platform haalt (Pulse-trends, de bekendmakingen van het
    Rijk, de uitgewerkte ideeen van de bureaus) en de AI-hoofdredacteur die
@@ -5,6 +7,13 @@
    Krijgt de gedeelde ctx van ./index.js. */
 module.exports = (ctx) => {
   const { db, anthropic, scho, vind, RUBRIEKEN } = ctx;
+  const modelMeta = { ai: true, modus: 'model', bron: 'model', handmatig: false };
+  const handmatigMeta = { ai: false, modus: 'handmatig', bron: 'redactie-handmatige-conceptkaart', handmatig: true };
+  const regelsMeta = { ai: false, modus: 'regels', bron: 'redactie-regelcontrole', handmatig: true };
+
+  function kaart(capability, titel, beperking, velden, volgende) {
+    return werkkaart({ capability, titel, beperking, velden, volgende: [{ type: 'editor', label: volgende }] });
+  }
 
   /* ---------- de samenwerking: de nieuwstips-wand uit het hele platform ---------- */
   function nieuwstips() {
@@ -32,7 +41,7 @@ module.exports = (ctx) => {
     const q = scho(onderwerp, 200);
     if (!q) return { status: 400, error: 'Waar moet het stuk over gaan?' };
     const rub = RUBRIEKEN.includes(rubriek) ? rubriek : 'nieuws';
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 700,
@@ -43,17 +52,26 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: q }]
         });
         const m = ((r.content.find(c => c.type === 'text') || {}).text || '').match(/\{[\s\S]*\}/);
-        if (m) { const j = JSON.parse(m[0]); if (j.kop) return { ok: true, kop: scho(j.kop, 120), intro: scho(j.intro, 300), tekst: scho(j.tekst, 8000), bron: 'ai' }; }
-      } catch (e) { /* val terug */ }
+        if (m) { const j = JSON.parse(m[0]); if (j.kop) return Object.assign({ ok: true,
+          kop: scho(j.kop, 120), intro: scho(j.intro, 300), tekst: scho(j.tekst, 8000), werkkaart: null }, modelMeta); }
+      } catch (e) { /* val terug op de handmatige conceptkaart */ }
     }
-    return { ok: true, bron: 'demo', kop: q.slice(0, 1).toUpperCase() + q.slice(1),
-      intro: 'De redactie duikt in ' + q + '. Wat er speelt en waarom het ertoe doet.',
-      tekst: 'Eerste alinea: wat is er gebeurd rond ' + q + '? [check de feiten]\n\nTweede alinea: wat betekent het voor de leden en partners? [check]\n\nDerde alinea: hoe gaat dit verder? De redactie volgt het.' };
+    return Object.assign({ ok: true, kop: q.slice(0, 1).toUpperCase() + q.slice(1),
+      intro: '[vul in: wat is de gecontroleerde kern van dit onderwerp?]',
+      tekst: 'Handmatige conceptkaart voor "' + q + '".\n\n' +
+        '[vul in: welke bron is gecontroleerd, wanneer en door wie?]\n\n' +
+        '[vul in: wat betekent dit concreet? Markeer onbewezen uitspraken.]\n\n' +
+        '[vul in: welke vervolgvraag of update is nog nodig?]',
+      werkkaart: kaart('redactie.concept.schrijven', 'Concept handmatig schrijven',
+        'Zonder model maakt RTG geen artikel namens de redactie; vul de broncontrole en tekst zelf aan.',
+        [{ id: 'bron', label: 'Gecontroleerde bron', verplicht: true, uitleg: 'Noteer bron, datum en verifieerbare feiten.' },
+          { id: 'tekst', label: 'Eigen tekst', verplicht: true, uitleg: 'Schrijf het concept en markeer open verificaties.' }],
+        'Werk het concept op de schrijftafel af') }, handmatigMeta);
   }
   async function aiRedactie(aid) {
     const a = vind(aid);
     if (!a) return { status: 404, error: 'Artikel niet gevonden.' };
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 400,
@@ -63,15 +81,21 @@ module.exports = (ctx) => {
           messages: [{ role: 'user', content: 'KOP: ' + a.kop + '\nINTRO: ' + (a.intro || '-') + '\nTEKST:\n' + (a.tekst || '-') }]
         });
         const tekst = (r.content.find(c => c.type === 'text') || {}).text;
-        if (tekst) return { ok: true, redactie: tekst };
-      } catch (e) { /* val terug */ }
+        if (tekst) return Object.assign({ ok: true, redactie: tekst, werkkaart: null }, modelMeta);
+      } catch (e) { /* val terug op de regelcontrole */ }
     }
     const punten = [];
     if (!a.intro) punten.push('Er is nog geen intro; twee zinnen die de lezer vastpakken.');
     if ((a.tekst || '').length < 200) punten.push('Het stuk is nog dun; werk het uit naar minstens drie alinea\'s.');
     if (/\[check\]/i.test(a.tekst || '')) punten.push('Er staan nog [check]-plekken open; eerst de feiten rond maken.');
     punten.push('Lees de kop hardop: dekt hij de lading in acht woorden?');
-    return { ok: true, redactie: 'Redactie op "' + a.kop + '":\n- ' + punten.join('\n- ') + '\n\nOordeel: ' + (punten.length > 2 ? 'nog niet klaar voor publicatie.' : 'bijna klaar; publiceren blijft uw besluit.') };
+    return Object.assign({ ok: true,
+      redactie: 'Regelcontrole voor "' + a.kop + '":\n- ' + punten.join('\n- ') +
+        '\n\nOordeel: ' + (punten.length > 2 ? 'nog niet klaar voor publicatie.' : 'bijna klaar; publiceren blijft uw besluit.'),
+      werkkaart: kaart('redactie.concept.controleren', 'Artikel handmatig controleren',
+        'De regelcontrole beoordeelt geen feiten en neemt geen publicatiebesluit.',
+        [{ id: 'feiten', label: 'Feiten gecontroleerd', verplicht: true, uitleg: 'Controleer iedere bron en open markering.' }],
+        'Werk het artikel en de feiten handmatig bij') }, regelsMeta);
   }
 
   return { nieuwstips, aiSchrijf, aiRedactie };

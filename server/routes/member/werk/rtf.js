@@ -4,9 +4,10 @@
    routes/member/werk.js. */
 const { datum: klokDatum } = require('../../../lib/klok');
 module.exports = (wctx) => {
-  const { app, auth, db, save, crypto, talen, trChat, chatStuur, applyChatVertaald, meldWerkgever,
-    rtf, LANDEN, openVacatures, tooManyTries, noteFailedTry, findSupplier, cvReady,
+  const { app, auth, db, save, crypto, talen,
+    rtf, LANDEN, tooManyTries, noteFailedTry, findSupplier, cvReady,
     leeftijdVan, geborenVan, notifySupplier, sseToSupplier, sseToOffice, PERSONAS } = wctx;
+  const { trChat, chatStuur, applyChatVertaald, meldWerkgever, openVacatures } = wctx.werkLid;
   const werving = require('../../../kern/werk-opslag')({ db });
   app.post('/api/rtf/apply/chat', (req, res) => {
     const sess = rtf.verifieerProfiel(req.body.code, req.body.token);

@@ -28,6 +28,67 @@ const serviceMedewerker = { key: 'user-service', kantoorId: 'klantenservice', ro
 const serviceCoordinator = { key: 'user-coordinator', kantoorId: 'klantenservice', rol: 'Klantenservice-coördinator' };
 const serviceTrainee = { key: 'user-trainee', kantoorId: 'klantenservice', rol: 'Trainee' };
 
+test('korte samenvatting leest een begrensde actuele stand, ook bij duizenden punten', () => {
+  const kantoren = [{ id: 'klantenservice', naam: 'Klantenservice' }, { id: 'intern', naam: 'Intern' }];
+  const graph = { kantoren, controlepunten: Array.from({ length: 10000 }, (_, i) => ({
+    id: 'punt-' + i, soort: 'api', sleutel: 'route-' + i, kantoor: kantoren[i % 2],
+    rol: 'Klantenservice-medewerker', risico: 'groen', functieIds: []
+  })) };
+  const wereld = {}; let reads = 0;
+  const controle = maakControle({ wereldState: () => { reads++; return wereld; }, getGraph: () => graph, crypto });
+  const s = controle._state();
+  s.taken = [
+    { id: 'eigen', puntId: 'punt-0', toegewezenRol: serviceMedewerker.rol, status: 'open' },
+    { id: 'ander-kantoor', puntId: 'punt-1', toegewezenRol: serviceMedewerker.rol, status: 'open' },
+    { id: 'andere-rol', puntId: 'punt-2', toegewezenRol: 'Andere medewerker', status: 'open' }
+  ];
+  reads = 0;
+  let r = controle.korteSamenvatting(serviceMedewerker);
+  assert.equal(r.totaal, 5000); assert.equal(r.takenOpen, 1);
+  assert.ok(reads <= 2, 'samenvatting herleest de wereld ' + reads + ' keer');
+  // Geen cache over verzoeken: een herindeling en een afgeronde taak tellen direct mee.
+  s.overrides['punt-1'] = { kantoorId: 'klantenservice', status: 'aandacht' };
+  s.taken[0].status = 'klaar';
+  reads = 0;
+  r = controle.korteSamenvatting(serviceMedewerker);
+  assert.equal(r.totaal, 5001); assert.equal(r.aandacht, 1); assert.equal(r.takenOpen, 1);
+  assert.ok(reads <= 2, 'ook de volgende stand blijft begrensd');
+  const alles = controle.korteSamenvatting(boardroom);
+  assert.equal(alles.totaal, 10000); assert.equal(alles.takenOpen, 2);
+});
+
+test('meerdere dekkingsgaten leveren taken op met hun actuele punt en kantoor', () => {
+  const { controle, graph } = omgeving();
+  let r;
+  assert.doesNotThrow(() => { r = controle.planGaten(boardroom, { limiet: 3 }); });
+  assert.equal(r.ok, true);
+  assert.equal(r.aangemaakt, 3, 'de planner moet meerdere taken tegelijk kunnen teruggeven');
+  assert.equal(new Set(r.taken.map(t => t.id)).size, 3);
+  for (const taak of r.taken) {
+    const punt = graph.controlepunten.find(p => p.id === taak.puntId);
+    assert.equal(taak.punt.naam, punt.naam);
+    assert.equal(taak.kantoor.id, punt.kantoor.id);
+  }
+  const eerste = r.taken[0];
+  const nieuwKantoor = graph.kantoren.find(k => k.id !== eerste.kantoor.id);
+  assert.equal(controle.zet(boardroom, eerste.puntId, { kantoorId: nieuwKantoor.id }).ok, true);
+  const herlezen = controle.overzicht(boardroom).taken.find(t => t.id === eerste.id);
+  assert.equal(herlezen.kantoor.id, nieuwKantoor.id, 'een latere lezing gebruikt de actuele stand');
+});
+
+for (const wijziging of [{ aan: false, status: 'ongeldig' }, { status: 'aandacht', teststatus: 'ongeldig' }]) {
+  test('een afgewezen samengestelde wijziging laat bestaande overrides intact: ' + JSON.stringify(wijziging), () => {
+    const { controle, graph, saves } = omgeving();
+    const punt = graph.controlepunten[0];
+    assert.equal(controle.zet(boardroom, punt.id, { status: 'operationeel' }).ok, true);
+    const voor = structuredClone(controle._state()), aantal = saves();
+    const r = controle.zet(boardroom, punt.id, wijziging);
+    assert.equal(r.status, 400);
+    assert.deepEqual(controle._state(), voor, 'ook zonder save mag een afgewezen wijziging geen geheugenstand veranderen');
+    assert.equal(saves(), aantal);
+  });
+}
+
 test('letterlijk iedere API, scherm, functievlag en procesfamilie heeft één controlepunt', () => {
   const { graph, controle } = omgeving();
   const d = controle.overzicht(boardroom, { limiet: 10 });

@@ -57,7 +57,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   const huidig = await page.locator('[data-ds-opsnav] .ds-chip[aria-current="page"]').textContent();
   assert.equal(huidig, 'Regie');
   assert.match(await page.title(), /Mobility Control Tower/);

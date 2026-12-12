@@ -43,7 +43,8 @@ function wachtMet(over) {
     agenda: { lijst: () => [] },
     reiswijzer: () => ({ ok: true, naam: 'Verenigde Arabische Emiraten', visum: { soort: 'vrij', label: 'Visumvrij' } })
   }, over || {});
-  return maakReiswacht({ kern }).reiswacht;
+  const { entourage, ...overig } = kern;
+  return maakReiswacht({ kern: { ...overig, rechterhandDossier: { entourage } } }).reiswacht;
 }
 const bron = (r, naam) => (r.bronnen || []).find(b => b.naam === naam);
 

@@ -259,14 +259,14 @@ test('4. de aanvrager beoordeelt zijn eigen hold niet', () => {
     assert.equal(h.aanvraag({ adres: 'kik@partner.rtg', ids: ['m1'], grondslag: 'geschil', doel: 'd', herbeoordeling: d, door: 7, sleutel: 'user-5' }).status, 400, d);
 });
 
-test('5. de bewaarveger logt verlopen holds, ook als er niets verdwijnt', () => {
+test('5. de bewaarveger logt verlopen holds, ook als er niets verdwijnt', async () => {
   const regels = [];
   const { maakBewaarveger } = require('../server/bewaarveger');
   const v = maakBewaarveger({ db: { data: { live: {} } }, save: () => {}, accounts: { listByVerification: () => [] },
     identiteitsmap: { wisAllesVan: () => {} }, nu: () => Date.now(),
     log: { schrijf: (niveau, wat, velden) => regels.push({ niveau, wat, velden }) },
     leidingVeeg: () => ({ verwijderd: 0, wachtOpToets: 0, vastgehouden: 1, holdsVerlopen: 1, let: 'x' }) });
-  assert.equal(v.veeg().leidingpost.holdsVerlopen, 1);
+  assert.equal((await v.veeg()).leidingpost.holdsVerlopen, 1);
   const r = regels.find(x => x.wat === 'bewaarveger-leidingpost');
   assert.ok(r && r.velden.holdsVerlopen === 1, 'een verlopen hold staat in de log: ' + JSON.stringify(regels));
 });

@@ -130,59 +130,29 @@ module.exports = (ctx) => {
 
   function employmentZet(e, body) {
     const b = body || {};
-    if (b.rol !== undefined) { const r = schoon(b.rol, 80); if (r) e.rol = r; }
-    if (b.afdeling !== undefined) e.afdeling = schoon(b.afdeling, 60) || null;
-    if (b.leidinggevende !== undefined) e.leidinggevende = b.leidinggevende ? String(b.leidinggevende) : null;
-    if (b.scope !== undefined) e.scope = b.scope && typeof b.scope === 'object' ? b.scope : null;
+    // Eerst alle invoer beoordelen: de levende rij bepaalt ook direct toegang.
+    // Een afgewezen vestiging mag dus geen eerder gewijzigde rol achterlaten.
+    const wijziging = {};
+    if (b.rol !== undefined) { const r = schoon(b.rol, 80); if (r) wijziging.rol = r; }
+    if (b.afdeling !== undefined) wijziging.afdeling = schoon(b.afdeling, 60) || null;
+    if (b.leidinggevende !== undefined) wijziging.leidinggevende = b.leidinggevende ? String(b.leidinggevende) : null;
+    if (b.scope !== undefined) wijziging.scope = b.scope && typeof b.scope === 'object' ? b.scope : null;
     if (b.vestiging !== undefined) {
-      if (!b.vestiging) e.vestiging = null;
+      if (!b.vestiging) wijziging.vestiging = null;
       else {
         const v = vestigingVind(b.vestiging);
         if (!v) return { status: 404, error: 'Deze vestiging bestaat niet.' };
         if (v.entiteit !== e.entiteit) return { status: 400, error: 'Deze vestiging hoort bij een andere entiteit.' };
-        e.vestiging = v.id;
+        if (v.gesloten) return { status: 409, error: 'Deze vestiging is gesloten.' };
+        wijziging.vestiging = v.id;
       }
     }
+    Object.assign(e, wijziging);
     save();
     return { ok: true, employment: beeld(e) };
   }
 
-  /* ---- lezen ---- */
-  function beeld(e) {
-    const d = tijdVandaag();
-    const ent = entiteitVind(e.entiteit);
-    const v = e.vestiging ? vestigingVind(e.vestiging) : null;
-    return { id: e.id, persoon: e.persoon,
-      entiteit: e.entiteit, vestiging: e.vestiging,
-      vestigingNaam: v ? v.naam : null,
-      afdeling: e.afdeling, rol: e.rol,
-      soort: e.soort, soortLabel: SOORTEN[e.soort].label, telt: SOORTEN[e.soort].telt,
-      leidinggevende: e.leidinggevende || null,
-      van: e.van, tot: e.tot,
-      actief: loopt(e, d),
-      /* Een dienstverband dat nog moet beginnen is niet hetzelfde als een dat is
-         afgelopen, en allebei zijn ze "niet actief". Wie dat verschil niet
-         toont, laat iemand zoeken naar een fout die er niet is. */
-      stand: loopt(e, d) ? 'loopt' : (e.van > d ? 'begint nog' : 'beëindigd'),
-      bestaatEntiteit: !!ent };
-  }
-
-  const vanPersoon = (persoon, ookOud) => { const z = wie(persoon);
-    return Object.values(bak()).filter(e => z.has(e.persoon) && (ookOud || loopt(e, tijdVandaag()))).map(beeld); };
-
-  const vanEntiteit = (entiteitId, ookOud) => Object.values(bak())
-    .filter(e => e.entiteit === entiteitId && (ookOud || loopt(e, tijdVandaag())))
-    .map(beeld);
-
-  const vanVestiging = (vestigingId, ookOud) => Object.values(bak())
-    .filter(e => e.vestiging === vestigingId && (ookOud || loopt(e, tijdVandaag())))
-    .map(beeld);
-
-  /* Wie werkte hier op een gegeven dag -- de tijdmachine voor mensen. */
-  const opDatum = (entiteitId, datum) => {
-    const d = DATUM.test(String(datum)) ? datum : tijdVandaag();
-    return Object.values(bak()).filter(e => e.entiteit === entiteitId && loopt(e, d)).map(beeld);
-  };
+  const { beeld, vanPersoon, vanEntiteit, vanVestiging, opDatum } = require("./employment-lezing")({ tijdVandaag, entiteitVind, vestigingVind, SOORTEN, DATUM, loopt, wie, bak });
 
   return Object.assign({ EMPLOYMENT_SOORTEN: SOORTEN, employmentVind: vind,
     employmentNieuw, employmentBeeindig, employmentZet, employmentBeeld: beeld,

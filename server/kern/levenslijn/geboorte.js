@@ -33,7 +33,7 @@ module.exports = ({ kern }) => {
   /* Geen paspoortjaar (een demo-persona, een gast): geen aanwijzing, en dan
      begint de lijn gewoon later. Dat is eerlijker dan een geraden jaartal. */
   return function geboorte(key) {
-    const jaar = geldigJaar(kern.paspoortGeboortejaarVan(key));
+    const jaar = geldigJaar(kern.paspoortLevensloop.paspoortGeboortejaarVan(key));
     if (jaar === null) return [];
     const gezien = bronVan(key) === 'paspoort';
     return [aanwijzing({ fase: 'geboorte', staat: 'geweest', vanaf: jaar,

@@ -57,7 +57,12 @@ module.exports = (m) => {
     const bestaand = beschermd ? m.state().besluitOntvangsten[ontvangst] : null;
     if (bestaand) {
       if (bestaand.afdruk !== afdruk) return { status: 409, error: 'Deze idempotentiesleutel hoort al bij een ander bedrijfsbesluit.' };
-      return Object.assign({ ok: true, herhaald: true }, m.overzicht(actor));
+      const antwoord = Object.assign({ ok: true, herhaald: true }, m.overzicht(actor));
+      /* state/overzicht kan een achterlopende projectie herstellen. Ook bij
+         replay moet dat herstel door dezelfde opslagbevestiging. De bestaande
+         ontvangst blijft staan en het besluit wordt niet opnieuw uitgevoerd. */
+      m.save();
+      return antwoord;
     }
     const uitkomst = transactie(actor, (e) => {
       const tijdens = beschermd ? e.besluitOntvangsten[ontvangst] : null;

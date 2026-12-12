@@ -119,27 +119,9 @@ module.exports = (ctx) => {
     return klaar('Aangevraagd: ' + s.name + ', ' + datum + ' om ' + r.reservering.tijd + ' voor ' + personen + '. De zaak bevestigt zo; u ziet het in de bel.', true);
   }
 
-  // "zoek lamsrack" / "waar kan ik sushi eten": door het hele aanbod
-  // van alle partners (zaken, menukaarten, diensten en producten)
-  async function zoek({ q, klaar }) {
-    if (!(/^(zoek|vind)\b/i.test(q) || /\bwaar (kan|vind|koop|eet|drink|huur) ik\b/i.test(q))) return null;
-    const term = q.replace(/^(zoek|vind)\b(\s+(een|naar))?/i, '').replace(/\bwaar (kan|vind|koop|eet|drink|huur) ik\b/i, '').replace(/[?.!]/g, ' ').trim().toLowerCase();
-    if (term.length < 2) return klaar('Waar zal ik naar zoeken? Zeg bijvoorbeeld: "zoek lamsrack" of "waar kan ik sushi eten".');
-    const hits = [];
-    for (const s of (db.data.suppliers || [])) {
-      if (((s.name || '') + ' ' + (s.type || '') + ' ' + (s.city || '')).toLowerCase().includes(term))
-        hits.push((s.icon || 'gebouw') + ' ' + s.name + (s.type ? ' (' + s.type + ')' : '') + (s.city ? ' in ' + s.city : ''));
-      for (const it of [].concat(s.menu || [], s.services || [], s.products || [])) {
-        const naam = it.name || it.naam || '';
-        if (!naam.toLowerCase().includes(term)) continue;
-        const prijs = Number(it.price != null ? it.price : it.prijs);
-        hits.push('· ' + naam + (Number.isFinite(prijs) ? ' voor ' + eur(Math.round(prijs * 100)) : '') + ' bij ' + s.name);
-      }
-      if (hits.length >= 8) break;
-    }
-    if (!hits.length) return klaar('Ik vond niets over "' + term + '" in het aanbod. Probeer een ander woord, of vraag het de zaak via de gastchat.');
-    return klaar('Dit vond ik voor u: ' + hits.slice(0, 6).join(' | ') + '. Zal ik iets reserveren of regelen? Zeg het maar.');
-  }
+  const { zoek } = require("./aanbodzoeker")({ eur,
+    partnerAanbod: () => (db.data.suppliers || []).map(({ name, type, city, icon, menu, services, products }) =>
+      ({ name, type, city, icon, menu, services, products })) });
 
   return { ja, nee, planDag, saldo, annuleerRes, reserveer, zoek };
 };

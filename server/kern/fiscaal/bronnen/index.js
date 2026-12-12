@@ -56,7 +56,7 @@ const BRONNEN = Object.freeze({
   }
 });
 
-function maakBronnen({ db, save, LANDEN, fetchImpl, nu }) {
+function maakFiscaleBronnen({ db, save, LANDEN, fetchImpl, nu }) {
   const haalHttp = fetchImpl || ((...a) => fetch(...a));
   const tijd = nu || (() => new Date().toISOString());
 
@@ -125,4 +125,4 @@ function maakBronnen({ db, save, LANDEN, fetchImpl, nu }) {
   return { bronnen: { status, haal, signalen, ruimSignalenOp, register: BRONNEN, urlVan } };
 }
 
-module.exports = { maakBronnen, BRONNEN };
+module.exports = { maakBronnen: maakFiscaleBronnen, BRONNEN };

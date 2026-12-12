@@ -76,9 +76,9 @@ module.exports = (sctx) => {
   });
 
   sctx.startBron('bouw', 'bouw', (g) => {
-    const vlaggen = Object.values(F(g.w));
-    return { openIssues: Object.values(sctx.ISSUES(g.w)).filter(i => i.status === 'open' || i.status === 'bezig').length,
+    const vlaggen = Object.values(g.w.vlaggen || {});
+    return { openIssues: Object.values(g.w.issues || {}).filter(i => i.status === 'open' || i.status === 'bezig').length,
       vlaggenOverDatum: vlaggen.filter(v => dagenTot(v.opruimen) < 0).length,
-      laatsteRelease: Object.values(sctx.RELEASES(g.w)).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] || null };
-  });
+      laatsteRelease: Object.values(g.w.releases || {}).sort((a, b) => String(b.at).localeCompare(String(a.at)))[0] || null };
+  }, 'werkruimte');
 };

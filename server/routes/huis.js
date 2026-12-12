@@ -4,6 +4,8 @@
    tekst om mee te nemen. Alles achter de leden-inlog, en alles op de sessie --
    nooit een sleutel of een lidnummer uit de body, want dan kon je in het
    dossier van een ander kijken. */
+const { isAiVrij } = require('../lib/ai-vrij');
+
 module.exports = (kern) => {
   const { app, auth, huis, anthropic } = kern;
   if (!huis) return;
@@ -19,7 +21,9 @@ module.exports = (kern) => {
      dat is precies waar dit dossier eerlijk over hoort te zijn. */
   app.post('/api/member/huis/rahul', auth, async (req, res) => {
     const d = huis.dossier(req.session);
-    if (!anthropic || !d.reis) return res.json({ ok: true, tekst: d.tekst, ai: false });
+    const telling = () => ({ ok: true, tekst: d.tekst, ai: false, modus: 'regels', bron: 'dossier-telling',
+      handmatig: false, aiVrij: isAiVrij() });
+    if (isAiVrij() || !anthropic || !d.reis) return res.json(telling());
     try {
       const feiten = [
         'Bestemming: ' + d.reis.bestemming,
@@ -39,7 +43,8 @@ module.exports = (kern) => {
         messages: [{ role: 'user', content: 'Dossier:\n' + feiten }]
       });
       const t = r && r.content && r.content[0] && r.content[0].text;
-      res.json({ ok: true, tekst: String(t || '').trim() || d.tekst, ai: true });
-    } catch (e) { res.json({ ok: true, tekst: d.tekst, ai: false }); }
+      if (String(t || '').trim()) return res.json({ ok: true, tekst: String(t).trim(), ai: true, modus: 'model', bron: 'model', handmatig: false });
+      res.json(telling());
+    } catch (e) { res.json(telling()); }
   });
 };

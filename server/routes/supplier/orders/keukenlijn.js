@@ -5,8 +5,8 @@
 // wie er aan de lijn staat, voor deze kijker: kern/leverancier/personeelzicht.js
 const personeelzicht = require('../../../kern/leverancier/personeelzicht');
 module.exports = (kern) => {
-  const { app, crypto, logActivity, pickupCode, save, sseToSupplier, supplierAuth, orderMetRef,
-          ordersVoegToe } = kern;
+  const { app, crypto, logActivity, pickupCode, save, sseToSupplier, supplierAuth } = kern;
+  const { orderMetRef, ordersVoegToe } = kern.transactiesZaak;
 
 
 

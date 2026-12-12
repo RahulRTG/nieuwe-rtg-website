@@ -21,6 +21,7 @@
    kennen, staat er als ONBEPAALD MET REDEN. Een kaart die risico, herstel en
    kosten invult omdat de kolom nu eenmaal bestaat, verzint ze. */
 'use strict';
+// @rtg-registercontrole: de kaart moet bytegelijk zijn aan de hercompilatie.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -38,6 +39,42 @@ test('0. de compiler draait en levert een kaart met inhoud', () => {
   assert.ok(!K.fout, K.fout);
   assert.ok(K.telling.capabilities > 1000, 'te weinig routes: ' + K.telling.capabilities);
   assert.ok(K.telling.bereikbaarPerRol > 100, 'te weinig bereikbare paren: ' + K.telling.bereikbaarPerRol);
+});
+test('0b. de kaart omvat elke huidige POST-route, ook zonder idempotentieproef of bronplek', () => {
+  const aangeboden = require('../scripts/lib/routes').alleRoutes()
+    .filter(r => r.methode === 'POST').map(r => r.pad).sort();
+  assert.deepEqual(K.capabilities.map(c => c.pad).sort(), [...new Set(aangeboden)],
+    'een bewijsproef mag niet bepalen welke routes bestaan');
+});
+test('0c. een nieuwe route blijft zichtbaar zonder gemeten rol, bronplek of bewijs', () => {
+  const pad = '/api/nieuwe-onbeproefde-route';
+  const kaart = bouw({ routebron: { alleRoutes: ['POST ' + pad, 'GET /alleen-lezen'], perRoute: [] } });
+  assert.deepEqual(kaart.capabilities.map(c => c.pad), [pad]);
+  const rij = kaart.capabilities[0];
+  assert.equal(rij.herhaling, 'ongemeten'); assert.equal(rij.bewijs, 'ONBEPAALD');
+  assert.equal(rij.bereik, 'verboden'); assert.equal(rij.bronregistratie, 'ONBEPAALD');
+  assert.ok(rij.bronregistratieReden); assert.equal(rij.rol, '');
+});
+test('0d. historische proefroutes blijven apart vindbaar en worden geen aangeboden capability', () => {
+  const kaart = bouw({ routebron: { alleRoutes: ['POST /api/nieuwe-onbeproefde-route'], perRoute: [] } });
+  const oud = [...new Set(require('../IDEMPROEF.json').perRoute.filter(r => r.methode === 'POST').map(r => r.pad))].sort();
+  assert.deepEqual(kaart.historischNietAangeboden, oud);
+  assert.equal(kaart.telling.historischNietAangeboden, oud.length);
+});
+test('0e. zonder bruikbare routerbron weigert de compiler, zonder terugval op testdekking', () => {
+  for (const routebron of [null, {}, { alleRoutes: [], perRoute: [] }, { alleRoutes: ['GET /alleen-lezen'], perRoute: [] }])
+    assert.match(bouw({ routebron }).fout || '', /router/i);
+});
+test('0f. een bronplek is herkomst; tegenstrijdige bronplekken blijven onbepaald', () => {
+  const route = 'POST /api/nieuwe-onbeproefde-route';
+  const a = { route, bestand: 'server/routes/a.js', regel: 8, samengesteld: true };
+  const b = { route, bestand: 'server/routes/b.js', regel: 4 };
+  const maak = perRoute => bouw({ routebron: { alleRoutes: [route], perRoute } }).capabilities[0];
+  const bekend = maak([a]);
+  assert.deepEqual(bekend.bronregistratie, { bestand: a.bestand, regel: 8, samengesteld: true });
+  assert.equal(bekend.bewijs, 'ONBEPAALD'); assert.equal(bekend.bereik, 'verboden');
+  for (const bronnen of [[a, b], [b, a], [a, b, a]])
+    assert.equal(maak(bronnen).bronregistratie, 'ONBEPAALD');
 });
 
 test('1. DE KAART OP SCHIJF IS GELIJK AAN WAT DE BRONNEN OPLEVEREN', () => {

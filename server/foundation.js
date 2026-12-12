@@ -13,7 +13,7 @@ const { db, save, eigenVeld, crypto,
   router, F, nu, rid, schoon, LETTERS, DEMO, TIPS } = ctx;
 /* Foundation start vóór de hoofd-postlaag. Dit levende brugobject wordt na de
    bouw van RTMAIL gevuld; de schoolroutes houden dezelfde verwijzing. */
-const schoolMailBrug = { dienst:null };
+const { schoolMailBrug, setOnderwijs, setSchoolMail, onderwijs, leerstof } = require('./foundation/schoolbrug')();
 // de onderwijslaag registreert zijn routes op dezelfde router
 require('./foundation/onderwijs')(ctx);
 
@@ -36,33 +36,15 @@ require('./foundation/gezinssessie')(gctx);
 require('./foundation/gezinsdeur')(gctx);
 // het gezin aan een ouderaccount: zie de kop van ./foundation/gezinseigenaar.js
 const eigen = require('./foundation/gezinseigenaar')(gctx, ctx, plicht);
-/* De zware passkeypoort komt later in de montage (opzet/kernlaag7-eigenaar.js). */
-const setPasskey = f => { gctx.passkeyVan = f; };
-// na de ceremonie opnieuw opzoeken (B19)
-function koppelPasskey(s, userId) {
-  const g = G()[s.g.code], p = g && eigenVeld(g.profielen, s.p.id);
-  if (p) { p.passkey = { userId, at: nu() }; save(); }
-  return !!p;
-}
+// Gezinsgezag en de hercontrole na de passkeyceremonie hebben één grens.
+const { setPasskey, koppelPasskey, sessieVan, familieVan } = require('./foundation/gezinsgezag')({
+  G, gctx, save, nu, eigenVeld, gezinVan, profielVan, tokenUit, isGast });
 
 /* Wat dit gezin kost, en wie het betaalt (foundation/kosten.js). Een eigen
    bestandje, want het antwoord draagt een belofte en geen bedrag: de
    RTFoundation betaalt, en er komt nooit een rekening. */
 const { setKostenHook } = require('./foundation/kosten')({ router, gezinVan, beheerderVan });
 
-/* ---------- de gezinssessie: wie ben je, en mag je bij de privezaken ---------- */
-function sessieVan(req, res) {
-  const g = gezinVan(req, res); if (!g) return null;
-  const p = profielVan(g, tokenUit(req));
-  if (!p) { res.status(403).json({ error: 'Log opnieuw in bij je gezin.' }); return null; }
-  return { g, p };
-}
-// voor privezaken van het gezin: een gast (oppas/opa/oma/familie) wordt geweigerd.
-function familieVan(req, res) {
-  const s = sessieVan(req, res); if (!s) return null;
-  if (isGast(s.p)) { res.status(403).json({ error: 'Dit hoort bij de privezaken van het gezin. Als oppas of familie heb je hier geen toegang toe.' }); return null; }
-  return s;
-}
 
 /* ---------- vooruit + buddy + zorg: eigen modules op de context ----------
    De gezins-helpers gaan een keer op de context; de submodules registreren hun
@@ -113,17 +95,6 @@ const { setMarkt } = require('./foundation/markt')(ctx);
    niets; de geschiedenis staat in scripts/lib/publiekeroutes.js. */
 router.get('/health', (req, res) => res.json({ ok: true, dienst: 'rtfoundation' }));
 
-/* De onderwijskern (het leerpaspoort) komt LAAT binnen: hij wordt in
-   server.js gemaakt, na deze module. School heeft hem nodig om bewijs van
-   beheersing in het paspoort van een leerling te schrijven -- een toets die
-   een leraar becijfert, is bewijs dat die leerling iets kan.
-
-   Daarom een getter en geen waarde: bij het opstarten is hij er nog niet, en
-   een school die dan al draait, hoort niet om te vallen maar het bewijs
-   gewoon over te slaan. */
-let onderwijsKern = null;
-let leerstofKern = null;
-function setOnderwijs(o, l) { onderwijsKern = o; if (l) leerstofKern = l; }
 
 // RTF School (het schoolkanaal, "slimmer dan Magister"): aparte module op
 // dezelfde router en dezelfde gezins-authenticatie. Zie server/school.js.
@@ -136,9 +107,8 @@ function setOnderwijs(o, l) { onderwijsKern = o; if (l) leerstofKern = l; }
    niet aangesloten. */
 const schoolMail = require('./school')({ router, F, G, save, rid, nu, schoon, gezinVan, profielVan, crypto, anthropic,
   encS, decS, teVaak, misluktePoging, goedePoging, ipVan, schoolMailBrug,
-  onderwijs: () => onderwijsKern, leerstof: () => leerstofKern, rtfHandle });
+  onderwijs, leerstof, rtfHandle });
 const foundationMail = require('./foundation/leden-mail')({ router, G, save, sessieVan, isGast, schoolMailBrug });
-function setSchoolMail(dienst) { schoolMailBrug.dienst=dienst || null; }
 
 /* De leeftijdsgroepen en wat eruit volgt, wonen in ./foundation/leeftijdsgroepen.js
    -- zie de kop daar. Hier doorgegeven zodat niets buiten dit bestand iets

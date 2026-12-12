@@ -7,22 +7,8 @@ const { db, save, sseToCustomer, rtf, crypto, gidsHaal, gidsZoekCodenaam, media,
   dmSleutel, connectieTussen, isRtf, codeBestaat, codenaamVan, soortVan, isKindHandle,
   isBeschermdHandle, verbActief, isGeblokkeerd, blokkeer, deblokkeer, meldMisbruik, sociaalRate } = ctx;
 const S = ctx.opslag || require('../opslag')({ db: ctx.db }); // de vijf sociale lijsten
-function kindContacten(gezinCode, kidHandle) {
-  const okKid = rtf.socialProfielen().some(sp => sp.handle === kidHandle && sp.gezinCode === gezinCode && sp.beschermd);
-  if (!okKid) return { status: 403, error: 'Dit is geen kind van jouw gezin.' };
-  const contacten = S.lijst('connections').filter(c => c.a === kidHandle || c.b === kidHandle).map(c => {
-    const ander = c.a === kidHandle ? c.b : c.a;
-    return { key: ander, codename: codenaamVan(ander), soort: soortVan(ander), volwassene: !isKindHandle(ander), status: verbActief(c) ? 'vriend' : (c.voogdWacht && c.voogdWacht.length ? 'wacht-op-ouder' : 'aangevraagd') };
-  });
-  return { status: 200, contacten };
-}
-function kindVerwijder(gezinCode, kidHandle, anderHandle) {
-  const okKid = rtf.socialProfielen().some(sp => sp.handle === kidHandle && sp.gezinCode === gezinCode && sp.beschermd);
-  if (!okKid) return { status: 403, error: 'Dit is geen kind van jouw gezin.' };
-  S.zet('connections', S.lijst('connections').filter(c => !((c.a === kidHandle && c.b === anderHandle) || (c.a === anderHandle && c.b === kidHandle))));
-  save();
-  return { status: 200, ok: true };
-}
+  const { kindContacten, kindVerwijder } = require("./kindcontacten")({ rtf, S, codenaamVan, soortVan, isKindHandle, verbActief, save });
+
 function statusVan(mij, c) {
   if (!c) return 'geen';
   if (verbActief(c)) return 'verbonden';

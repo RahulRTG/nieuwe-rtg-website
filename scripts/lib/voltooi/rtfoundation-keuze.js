@@ -19,7 +19,7 @@ const sc = {
       }, lid.token);
       const open = async () => {
         await p.goto(w.basis + sc.ingang);
-        await p.locator('.rtg-adaptive-item[aria-label="Praat met Rahul"]').click();
+        await require('../../../test/helper').edgeRahul(p);
         const vraag = p.locator('input[placeholder^="Vraag Rahul"]:visible').first();
         await vraag.fill('open RTFoundation'); await vraag.press('Enter');
         await observeer('#osBelScrim.open');

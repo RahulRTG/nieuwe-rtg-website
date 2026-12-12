@@ -1,0 +1,124 @@
+/* De ledenpoort: sessie, eigen boardroom, contractstand en bezitsbewijs
+   gaan vooraf aan envelop en verzoektoerekening. De opbouw van de registraties
+   is apart; deze poort krijgt alleen de functies waarmee zij toegang beoordeelt. */
+'use strict';
+const envelop = require('./envelop');
+const kostenhaak = require('../kern/kosten/haak');
+const lidpoort = require('../kern/commercie/lidpoort');
+module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
+  contractStandVoor, bezitsbewijs, dirTouch }) => {
+  return function auth(req, res, next) {
+  const header = req.get('authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const sess = resolveSession(token);
+  if (!sess) return res.status(401).json({ error: 'Niet ingelogd.' });
+  // Alleen leden-sessies horen hier: een echt account, of een demo-pas met een
+  // bekende persona-tier. Leverancier- en kantoor-sessies (met een eigen auth
+  // en zonder tier) worden geweigerd i.p.v. verderop de ledengids te laten
+  // crashen op een ontbrekende codenaam.
+  if (!sess.account && !PERSONAS[sess.tier]) return res.status(401).json({ error: 'Niet ingelogd als lid.' });
+  // Buiten de demo is een persona zonder account geen lid (eigenaarsbesluit
+  // 19 oktober 2026): ook een oude sessie uit de sessiebak komt hier niet door.
+  if (!sess.account && !DEMO) return res.status(401).json({ error: 'Niet ingelogd als lid.', accountNodig: true });
+  const sessieKey = sess.key, sessiePas = sess.tier;
+  req.session = sess;
+  // Recheck after a document operation waited for its collection lock.
+  req.documentAuthority = () => {
+    const current = resolveSession(token);
+    return !!(current && current.key === sess.key && (current.account || PERSONAS[current.tier]) &&
+      (current.account || current.tier !== 'guest') && !lidBoardUit(current.key, lidPadFunctie(req.path)));
+  };
+  // Handhaving van de eigen boardroom: heeft het lid (of, via de kind-sleutel,
+  // de ouder) deze functie uitgezet, dan gaat de API ook echt dicht. Alles staat
+  // standaard aan, dus dit raakt pas iets zodra iemand bewust iets omzet.
+  const _fid = lidPadFunctie(req.path);
+  if (_fid && sess.key && lidBoardUit(sess.key, _fid)) {
+    return res.status(403).json({ error: 'Deze functie staat uit in je boardroom.', functieUit: _fid });
+  }
+  /* DE CONTRACTSTAND ERBIJ -- leest, telt, en houdt niemand tegen. Additief: hij
+     staat VOOR de bezitsbewijstak omdat die asynchroon vertakt, en een regel die
+     alleen op de lichte helft van de paden meeloopt meet de helft van het huis.
+
+     `sess.contractStand` is een GELEZEN stand en geen besluit. Stap 7 van
+     AFSPRAAK.md mag hem gebruiken om een recht af te leiden; tot dan leest hem
+     niemand, en dat is de bedoeling van een schaduwperiode. */
+  try {
+    const cs = contractStandVoor(sess);
+    if (cs) {
+      sess.contractStand = cs;
+      /* A-P1-03: een voorbije overeenkomst zet DEZE sessie op de basislaag. Server-
+         side en per verzoek: geen uitlog nodig, en het token zelf verandert niet.
+         req.session wordt een kopie, zodat een gedeeld sessieobject niet muteert. */
+      if (lidpoort.afgedwongen(cs)) {
+        req.session = Object.assign({}, sess, { tier: lidpoort.BASIS_TIER, tierVoorContract: sess.tier,
+          contractGeeindigd: cs.stand === lidpoort.STAND.GEEINDIGD, contractOnbekend: cs.stand === lidpoort.STAND.ONBEKEND });
+        res.set('RTG-Contract', cs.stand === lidpoort.STAND.ONBEKEND ? 'onbekend' : 'geeindigd');
+      }
+      /* NIET-AFGEDWONGEN STAAT OP HET ANTWOORD, want een regel die niets doet en
+         dat niet zegt, is over een half jaar een regel waarvan niemand weet of hij
+         aanstaat. `append` en niet `set`: de bezitsbewijstak hieronder zet dezelfde
+         kop, en twee regels die beide niet afdwingen horen beide zichtbaar te
+         blijven -- een kop die er stil een van weggooit is dezelfde fout als twee
+         uitkomsten op een hoop. */
+      if (cs.bezwaar && !lidpoort.afgedwongen(cs)) res.append('RTG-Niet-Afgedwongen', cs.regel);
+    }
+  } catch (e) {
+    /* A-P1-03: deze tak mocht stil doorlaten. Een betalende pas waarvan niet
+       vast te stellen is of zijn afspraak loopt, krijgt dit verzoek de
+       basislaag -- de gratis app blijft werken, betaald werk niet. */
+    if (lidpoort.afgedwongen(lidpoort.onbekend(sess.tier, 'storing in de contractpoort'))) {
+      req.session = Object.assign({}, sess, { tier: lidpoort.BASIS_TIER, tierVoorContract: sess.tier, contractOnbekend: true });
+      try { res.set('RTG-Contract', 'onbekend'); } catch (e2) { /* de kop is extra */ }
+    }
+  }
+  /* HET BEZITSBEWIJS (MIJN RTG blok 4), op hetzelfde keelgat als de boardroom
+     hierboven en om dezelfde reden: een regel die op een van de 213
+     routebestanden moet worden herhaald, staat er over een half jaar op 212.
+
+     Hij is asynchroon (een handtekening controleren is dat), dus de rest van de
+     keten schuift naar `verder()`. In de stand `schaduw` -- de standaard --
+     weigert hij nooit; hij rekent alleen uit wat er zou gebeuren. */
+  if (bezitsbewijs.zwaarPad(req.path)) {
+    bezitsbewijs.controleer({ sess, methode: req.method, pad: req.path,
+      kop: req.get('rtg-bezitsbewijs') || null })
+      .then(uit => {
+        if (uit.stand === 'geweigerd') return res.status(uit.code || 401).json({ error: uit.reden, bezitsbewijs: 'vereist' });
+        if (uit.nietAfgedwongen) res.append('RTG-Niet-Afgedwongen', 'bezitsbewijs');
+        verder();
+      })
+      /* A-P1-04: een storing in de bewijslaag laat een ZWAAR pad niet door. */
+      .catch(() => res.status(503).json({ error: 'Het bezitsbewijs kon niet worden gecontroleerd; er is niets uitgevoerd.', bezitsbewijs: 'storing' }));
+    return;
+  }
+  return verder();
+
+  function verder() {
+  /* Tijdens de asynchrone bewijscontrole kunnen sessie en boardroom wijzigen.
+     Een geldige handtekening houdt een ingetrokken recht niet in leven. Vergelijk
+     met de gelezen waarden, ook wanneer de sessiebak hetzelfde object bijwerkt. */
+  const actueel = resolveSession(token);
+  if (!actueel || actueel.key !== sessieKey || actueel.tier !== sessiePas) {
+    return res.status(401).json({ error: 'Je sessie is gewijzigd of ingetrokken. Probeer opnieuw.' });
+  }
+  if (_fid && lidBoardUit(sessieKey, _fid)) {
+    return res.status(403).json({ error: 'Deze functie staat uit in je boardroom.', functieUit: _fid });
+  }
+  /* DE ENVELOP (server/opzet/envelop.js). Additief: req.session blijft precies
+     wat hij was, hier komt alleen de canonieke vorm bij zodat een teller, een
+     rem of een bonnetje niet zeven vormen hoeft te kennen. `capability` draagt
+     de functie-id uit de boardroom -- de enige plek in dit huis waar een
+     poortwachter vandaag al een RECHT kent en geen rol. */
+  envelop.zet(req, { soort: 'lid', id: sess.key || null, rol: sess.tier || null,
+    capability: _fid || null });
+  dirTouch(sess);
+  /* WIE DRAAGT DE KOSTEN VAN DIT VERZOEK -- één keer, op het keelgat van elke
+     leden-route; verderop vindt alles de eigenaar in de async-context
+     (kern/kosten/haak.js). Het verzoek telt mee, anders leest een gebruiker die
+     nooit met de AI praat als kosteloos. */
+  const drager = kostenhaak.drager('lid', sess.key);
+  kostenhaak.meld('verzoek', 1, { drager, pas: sess.tier });
+  require('./kritiekspoor').poort(req, res, sess.key, () => kostenhaak.binnen(drager, next, sess.tier, 'sessie'));
+  }
+}
+
+};

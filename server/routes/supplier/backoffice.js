@@ -2,7 +2,8 @@
    (dagcijfers, weektrend, toppers, actiecentrum en briefing). Krijgt de
    gedeelde kern een keer bij het opstarten vanuit routes/supplier.js. */
 module.exports = (kern) => {
-  const { app, db, supplierAuth, ordersVanZaak, boekingenVanZaak } = kern;
+  const { app, db, supplierAuth } = kern;
+  const { ordersVanZaak, boekingenVanZaak } = kern.transactiesZaak;
   /* zaakcommand OP AANROEPMOMENT uit de kern, en niet hierboven uit de
      destructurering. Deze router wordt opgehangen vóórdat opzet/aanbouw.js de
      zaak-commandolaag aan de kern hangt; wie hem hier vastpakt, pakt undefined

@@ -28,7 +28,12 @@ function validate(measurement,screenRoutes) {
   }
   const required=[...new Set(screenRoutes)].sort(),actual=Object.keys(measurement.routes).sort();
   if(required.length!==screenRoutes.length) blockers.push('EXPERIENCE_ROUTE_INVENTORY_DUPLICATE');
-  const allowed=new Set(required.concat('/site/404.html'));
+  // De volledige bronmeting bevat ook de publieke site en het DS-voorbeeld.
+  // Deze adapter projecteert alleen de gevraagde Experience-schermen; overige
+  // echte bronnen zijn geen onbekende route en krijgen hier geen eigen claim.
+  const overige=require('../schermbronnen').selectie('html-bronnen').documenten
+    .filter(d=>d.gebied!=='apps').map(d=>d.route);
+  const allowed=new Set(required.concat(overige));
   for(const route of required) if(!own(measurement.routes,route)) blockers.push('A11Y_ROUTE_MISSING:'+route);
   for(const route of actual) if(!allowed.has(route)) blockers.push('A11Y_ROUTE_UNKNOWN:'+route);
   if(!own(measurement.routes,'/site/404.html')) blockers.push('A11Y_404_MISSING');

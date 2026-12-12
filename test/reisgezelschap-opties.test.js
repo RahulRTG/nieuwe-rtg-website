@@ -202,3 +202,56 @@ test('6. de rekenregels zelf: grove stappen, data binnen een periode, en de drem
   assert.match(b.groep.waaromNiet, /vanaf 3 deelnemers/);
   assert.equal(b.groep.opties[0].voorIedereen, null);
 });
+
+
+test('7. gezamenlijke data behouden gaten, schrikkeldagen en aaneengesloten eigen periodes', () => {
+  const data = [{ van: '2028-03-01', tot: '2028-03-03' },
+    { van: '2028-02-28', tot: '2028-02-29' }, { van: '2028-03-08', tot: '2028-03-10' }];
+  const voor = JSON.stringify(data);
+  assert.deepEqual(R.gedeeldVenster([{ data }, { data: [{ van: '2028-02-29', tot: '2028-03-09' }] }]),
+    [{ van: '2028-02-29', tot: '2028-03-03' }, { van: '2028-03-08', tot: '2028-03-09' }]);
+  assert.equal(R.pastBij({ van: '2028-02-29', tot: '2028-03-02' }, { data }).past, true);
+  assert.equal(R.pastBij({ van: '2028-03-02', tot: '2028-03-08' }, { data }).past, false);
+  assert.equal(JSON.stringify(data), voor, 'de berekening wijzigt geen eigen opgave');
+  assert.equal(R.gedeeldVenster([{ data: [] }, {}]), null);
+  assert.deepEqual(R.gedeeldVenster([{ data }, { data: [{ van: '2029-01-01', tot: '2029-01-02' }] }]), []);
+  for (const van of ['2027-02-29', '2028-02-30', '2028-13-01'])
+    assert.ok(R.keurOptie({ titel: 'Weekend', prijsPP: 10000, van, tot: '2029-01-01' }, []).fout);
+});
+
+test('8. intervaldoorsnede geeft dezelfde dagen als onafhankelijk uitgeschreven agenda’s', () => {
+  let seed = 937;
+  const kies = n => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed % n; };
+  const datum = n => new Date(Date.UTC(2028, 0, 1 + n)).toISOString().slice(0, 10);
+  for (let ronde = 0; ronde < 100; ronde++) {
+    const opgaven = Array.from({ length: 1 + kies(6) }, () => ({ data:
+      Array.from({ length: 1 + kies(6) }, () => {
+        const van = kies(50); return { van: datum(van), tot: datum(van + kies(10)) };
+      }) }));
+    const verwacht = [];
+    for (let d = 0; d < 60; d++) {
+      const dag = datum(d);
+      if (!opgaven.every(o => o.data.some(p => p.van <= dag && dag <= p.tot))) continue;
+      const laatste = verwacht.at(-1);
+      if (laatste && laatste.tot === datum(d - 1)) laatste.tot = dag;
+      else verwacht.push({ van: dag, tot: dag });
+    }
+    assert.deepEqual(R.gedeeldVenster(opgaven), verwacht, 'agenda ' + ronde);
+  }
+});
+
+test('9. toegestane lange periodes blijven binnen een kleine eigen procesheap', () => {
+  // Alleen dit kind krijgt 64 MiB: de toegestane viercijferige kalender mag
+  // geen miljoenen tijdelijke dagstrings maken of de serverheap uitputten.
+  const script = `
+    const R=module.require(process.argv[1]);
+    const data=Array.from({length:6},()=>({van:'1000-01-01',tot:'9999-12-31'}));
+    const opgaven=Array.from({length:20},()=>({data}));
+    process.stdout.write(JSON.stringify(R.gedeeldVenster(opgaven)));
+  `;
+  const uit = require('node:child_process').spawnSync(process.execPath,
+    ['--max-old-space-size=64', '-e', script, require.resolve('../server/kern/reisgezelschap-opties-reken')],
+    { encoding: 'utf8', timeout: 10000, maxBuffer: 1024 * 1024 });
+  assert.equal(uit.status, 0, uit.error?.message || uit.stderr);
+  assert.deepEqual(JSON.parse(uit.stdout), [{ van: '1000-01-01', tot: '9999-12-31' }]);
+});

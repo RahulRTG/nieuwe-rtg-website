@@ -18,7 +18,7 @@ module.exports = (kern, hulp) => {
      register van je societeiten) of Rendez-vous (de datingdienst van de Lifestyle
      Pass); zie de kop van kern/genootschap/index.js voor waarom. */
   kern.genootschap = require('../kern/genootschap')({ db, save, codenaamVan: kern.codenaamVan,
-    keyVanCodenaam, liveCodename, notify, zijnVrienden: kern.zijnVrienden,
+    keyVanCodenaam, liveCodename, notify, zijnVrienden: kern.sociaalRelaties.zijnVrienden,
     toelating: require('../kern/genootschap/drager-regels').maakToelating(kern.volwassen) });
   /* De drager (B1, GEMEENSCHAP-FASE0.md par. 4.1): een organisatie draagt een
      genootschap, als verwijzing en nooit als ledenbezit. Of een stichting erkend
@@ -41,7 +41,7 @@ module.exports = (kern, hulp) => {
   kern.genootschapInzicht = require('../kern/genootschap/inzicht')({ db, save, genootschap: kern.genootschap,
     prikbord: kern.prikbord, bijeenkomst: kern.bijeenkomst });
   kern.genootschapUitvoer = require('../kern/genootschap/uitvoer')({ genootschap: kern.genootschap,
-    codenaamVan: kern.codenaamVan });
+    codenaamVan: kern.codenaamVan, beraadUitvoer: (sess, groep) => kern.beraad.eigenUitvoer(sess, groep) });
   /* Het verbond (kern/verbond/): een afspraak tussen twee genootschappen. Het
      krijgt het genootschap om te VRAGEN wie lid of beheerder is, en bezit zelf
      geen leden (GEMEENSCHAP-FASE0.md par. 4.2). */

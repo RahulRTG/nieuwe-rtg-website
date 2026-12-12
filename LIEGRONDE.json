@@ -1,15 +1,20 @@
 {
   "stempel": {
-    "op": "2026-11-09T15:20:01.546Z",
-    "commit": "acf193db3e",
+    "op": "2026-12-11T00:40:30.254Z",
+    "commit": "cdf194502",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 3,
     "instrument": "scripts/liegronde.js",
-    "node": "v26.12.1"
+    "node": "v24.18.0"
   },
   "uitleg": "Bewijs 4 (waarheidsgetrouw) per onderdeel uit MAPPEN: het scherm met de persona van de rij, terwijl de backend buiten de deuren leeg antwoordt (RTG_LIEG). Zie de kop van scripts/liegronde.js.",
   "grens": "alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt. Een scherm dat niets aan de backend vraagt, is NIET_GETEST en niet BEWEZEN.",
   "sessiesOvergeslagen": [],
+  "persoonlijkePas": {
+    "tier": "rtg",
+    "betaaldeTestfixture": true,
+    "grens": "Bestaande pas in eigen tijdelijke database; geen betaling of pasuitgifte bewezen."
+  },
   "telling": {
     "BEWEZEN": 114
   },
@@ -1030,8 +1035,8 @@
       "ingang": "(os in de app, geen eigen adres)",
       "persona": "lid",
       "status": "BEWEZEN",
-      "reden": "28 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
-      "gelogen": 28,
+      "reden": "30 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
+      "gelogen": 30,
       "klachten": []
     },
     {
@@ -1040,8 +1045,8 @@
       "ingang": "(os in de app, geen eigen adres)",
       "persona": "lid",
       "status": "BEWEZEN",
-      "reden": "28 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
-      "gelogen": 28,
+      "reden": "30 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
+      "gelogen": 30,
       "klachten": []
     },
     {
@@ -1050,8 +1055,8 @@
       "ingang": "(os in de app, geen eigen adres)",
       "persona": "lid",
       "status": "BEWEZEN",
-      "reden": "28 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
-      "gelogen": 28,
+      "reden": "30 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
+      "gelogen": 30,
       "klachten": []
     },
     {
@@ -1060,8 +1065,8 @@
       "ingang": "(os in de app, geen eigen adres)",
       "persona": "lid",
       "status": "BEWEZEN",
-      "reden": "28 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
-      "gelogen": 28,
+      "reden": "30 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
+      "gelogen": 30,
       "klachten": []
     },
     {
@@ -1070,8 +1075,8 @@
       "ingang": "(os in de app, geen eigen adres)",
       "persona": "lid",
       "status": "BEWEZEN",
-      "reden": "28 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
-      "gelogen": 28,
+      "reden": "30 antwoord(en) gelogen, en geen verzonnen zekerheid, geen rommel en geen JS-fout; alleen een LEEG antwoord is beproefd; een backend die iets verkeerds antwoordt, wordt hier niet betrapt",
+      "gelogen": 30,
       "klachten": []
     },
     {

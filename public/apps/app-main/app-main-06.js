@@ -14,6 +14,7 @@
     try {
       const d = await API.call('/member/connections');
       social = d; socialOK = true;
+      belVanBerichten();
     } catch(e){ socialOK = false; }
     renderSocialBar();
     renderContacts();

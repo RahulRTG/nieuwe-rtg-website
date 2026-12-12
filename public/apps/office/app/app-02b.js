@@ -53,7 +53,9 @@
   /* ---------- versiegeschiedenis ---------- */
   $('#versiesBtn').addEventListener('click', function () {
     if (!open) return;
-    api('versies', { id: open.id }).then(function (r) {
+    var doc = open;
+    api('versies', { id: doc.id }).then(function (r) {
+      if (open !== doc) return;
       if (r.body.error) return zeg(r.body.error);
       $('#versieLijst').innerHTML = (r.body.versies || []).length ? r.body.versies.map(function (v) {
         return '<div class="vitem"><span class="rek">' + new Date(v.om).toLocaleString('nl-NL') + ' · ' + esc(v.door || '') + '</span>' +
@@ -62,9 +64,12 @@
       $('#versieScrim').classList.add('open');
       Array.prototype.forEach.call($('#versieLijst').querySelectorAll('[data-terug]'), function (b) {
         b.addEventListener('click', function () {
-          api('terug', { id: open.id, nr: b.dataset.terug }).then(function (t) {
+          if (open !== doc || vuil) return zeg('Bewaar eerst uw wijzigingen en open de versiegeschiedenis opnieuw.');
+          api('terug', { id: doc.id, nr: b.dataset.terug, herstelVersie: r.body.herstelVersie }).then(function (t) {
+            if (open !== doc || vuil) return;
             if (t.body.error) return zeg(t.body.error);
             open.gewijzigd = t.body.gewijzigd; open.inhoud = t.body.inhoud; vuil = false;
+            open.werkstroomVersie = t.body.werkstroomVersie;
             open.werkstroom = open.werkstroom || {};
             open.werkstroom.fase = 'concept';
             if (open.soort === 'blad') blad.laad(t.body.inhoud, magBewerken);

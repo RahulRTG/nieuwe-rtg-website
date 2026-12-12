@@ -91,16 +91,8 @@ const leesIdx = process.argv.indexOf('--lees');
    scherm niet wil laten toetsen moet dat kunnen uitleggen, en dan hoort die
    uitleg in TAKEN.md te staan en niet in een filter hier. */
 function alleSchermen() {
-  const uit = [];
-  const loop = (d) => {
-    for (const f of fs.readdirSync(d, { withFileTypes: true })) {
-      const p = path.join(d, f.name);
-      if (f.isDirectory()) { loop(p); continue; }
-      if (f.name.endsWith('.html')) uit.push('/' + path.relative(path.join(WORTEL, 'public'), p).split(path.sep).join('/'));
-    }
-  };
-  loop(path.join(WORTEL, 'public', 'apps'));
-  return uit.sort();
+  return require('./lib/schermbronnen').selectie('app-documenten', WORTEL)
+    .documenten.map(d => d.route).sort();
 }
 
 /* ---- het journaal: welke schermen zijn geopend, en door welke toets ----

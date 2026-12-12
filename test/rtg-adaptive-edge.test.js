@@ -25,6 +25,37 @@ const PERSONAL_IMAGES = lees('public/shared/interface/personal-images.js');
 const PERSONAL_IMAGE_EDITOR = lees('public/shared/interface/personal-image-editor.js');
 const DESKTOP_FRAME = lees('public/shared/interface/world-desktop-frame.js');
 
+test('een eerder geplande Edge-verversing wist geen inmiddels begonnen invoer', () => {
+  const vm = require('node:vm');
+  const frames = []; let refresh, cleared = 0;
+  const input = { tagName: 'INPUT', dataset: {}, value: 'open videobellen', isConnected: true };
+  const controls = { contains: e => e === input, scrollLeft: 0, querySelectorAll: () => [],
+    set textContent(_) { cleared++; input.isConnected = false; } };
+  const doc = { activeElement: null, body: {}, querySelector: () => null,
+    querySelectorAll: () => [], getElementById: () => null };
+  const win = { RTGAdaptiveEdgeInput: { reflect() {} }, RTGAdaptiveEdgeServices: { question() {} },
+    RTGAdaptief: { context: () => ({ acties: [] }), voorNu: () => [], opContext(fn) { refresh = fn; } },
+    requestAnimationFrame(fn) { frames.push(fn); return frames.length; }, cancelAnimationFrame() {},
+    MutationObserver: class { observe() {} disconnect() {} } };
+  const rt = { doc, win, controls, host: { contains: () => false },
+    model: { state: 'expanded', deck: 'rahul' },
+    sheet: { addEventListener() {}, removeEventListener() {} } };
+  vm.runInNewContext(CONTROLS, { window: win, document: doc });
+  win.RTGAdaptiveEdgeControls.start(rt);
+  const before = cleared;
+  refresh(); // De context verandert vóór de gebruiker in het veld begint.
+  assert.equal(frames.length, 1);
+  input.isConnected = true; doc.activeElement = input;
+  frames.shift()(); // De al geplande frame komt pas NA het begin van de invoer.
+  assert.equal(cleared, before, 'het formulier blijft staan totdat de gebruiker klaar is');
+  assert.equal(input.isConnected, true); assert.equal(input.value, 'open videobellen');
+  doc.activeElement = null; refresh(); frames.shift()();
+  assert.equal(cleared, before + 1, 'na verlaten van de invoer werkt contextverversing nog');
+  refresh(); rt.model.state = 'dock'; frames.shift()();
+  assert.equal(cleared, before + 1, 'een inmiddels gesloten blad wordt niet opnieuw opgebouwd');
+  rt.controlsStop();
+});
+
 test('Adaptive Edge heeft vier toestanden en zeven swipebare decks', () => {
   assert.deepEqual(kern.STATES, ['peek', 'dock', 'deck', 'expanded']);
   assert.deepEqual(kern.DECKS, ['home', 'apps', 'object', 'context', 'actions', 'connect', 'rahul']);

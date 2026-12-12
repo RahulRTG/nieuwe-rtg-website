@@ -21,7 +21,7 @@ module.exports = (ctx, potje) => {
 
   /* Wat de DEELNEMER ziet: zijn meetvenster. Alleen de vragen -- geen antwoorden
      van anderen, geen aantallen, geen voortgang van de studie. */
-  function venster(studieId, alias) {
+  function meetvensterVoorDeelnemer(studieId, alias) {
     const s = vindStudie(studieId); if (!s) return { status: 404, error: 'Dit onderzoek bestaat niet.' };
     const d = potje(s);
     if (!d.protocol.versie) return { status: 404, error: 'Voor dit onderzoek staat nog geen meetvenster klaar.' };
@@ -93,5 +93,5 @@ module.exports = (ctx, potje) => {
   }
 
 
-  return { venster, metingBij, MAX_METINGEN };
+  return { venster: meetvensterVoorDeelnemer, metingBij, MAX_METINGEN };
 };

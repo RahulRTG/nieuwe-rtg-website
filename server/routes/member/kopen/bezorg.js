@@ -6,9 +6,8 @@ const { coord } = require('../../../kern/util');
 const { servicekostenVoor } = require('../../../kern/servicekosten');
 const bezorgvolg = require('../../../kern/bezorgvolg');
 module.exports = (kern) => {
-  const { PERSONAS, app, auth, crypto, db, findPartner, findSupplier, magBezorgen, pickupCode,
-          save, schoon, salonZichtbaar, zorgMee, orderMetRef, ordersVoegToe,
-          gegevensStop } = kern;
+  const { PERSONAS, app, auth, crypto, db, findPartner, findSupplier, magBezorgen, pickupCode, save, schoon, salonZichtbaar, zorgMee, gegevensStop } = kern;
+  const { orderMetRef, ordersVoegToe } = kern.transactiesLid;
 /* De partnercode is een OPENBARE ATTRIBUTIELINK (B14): hij zegt wie iemand
    stuurde en opent niets -- geen tarief, geen bedrijfsgegevens, en ook niet of
    de partner een personeelskanaal heeft. Alleen de naam, voor "via ...". */

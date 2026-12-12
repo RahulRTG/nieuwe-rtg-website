@@ -25,12 +25,18 @@
 
   function weiger(stap, reden) { return { ok: false, stap: stap, reden: reden }; }
 
+  function modelMag() {
+    var b = root.RTGAIBeleid;
+    return !!(b && b.aiVrij !== true && b.browserToestelModellen === true);
+  }
+
   async function sha(tekst) {
     var h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(tekst));
     return Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
   }
 
   async function naarVectoren(o) {
+    if (!modelMag()) return weiger('beleid', 'Lokale vectormodelinference staat uit; gebruik de handmatige zoekroute.');
     var M = root.RTGToestelManifest, V = root.RTGToestelVector, R = root.RTGToestelRekenaar;
     if (!M || !V || !R) return weiger('grendel', 'de vectorlaag is niet volledig geladen; dan wordt niets uitgevoerd');
     var teksten = o.teksten || [];

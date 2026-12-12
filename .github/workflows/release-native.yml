@@ -2,6 +2,30 @@ name: Native Mac releasekandidaat
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Bouw een kandidaat of beproef twee bestaande ondertekende pakketten
+        type: choice
+        options: [build, rollback]
+        default: build
+      candidate_run:
+        description: Geslaagde kandidaatbouw, run-id (poging 1)
+        type: string
+      candidate_commit:
+        description: Volledige broncommit van de kandidaat
+        type: string
+      candidate_sha256:
+        description: SHA256 van de kandidaatbytes
+        type: string
+      previous_run:
+        description: Geslaagde eerdere bouw, run-id (poging 1); geen productieacceptatie
+        type: string
+      previous_commit:
+        description: Volledige broncommit van het eerdere pakket
+        type: string
+      previous_sha256:
+        description: SHA256 van de eerdere pakketbytes
+        type: string
   push:
     branches: ['fix/main-release-blockers-*']
 
@@ -10,6 +34,7 @@ permissions:
 
 jobs:
   native:
+    if: inputs.mode != 'rollback'
     runs-on: macos-15
     timeout-minutes: 90
     steps:
@@ -22,13 +47,13 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Pakket- en trustgrenzen
-        run: node --test test/native-artifact.test.js test/native-process.test.js test/native-source-binding.test.js test/release-trust.test.js test/productie-promotie.test.js test/productie-status.test.js
+        run: node --test test/native-artifact.test.js test/native-process.test.js test/native-topology.test.js test/native-source-binding.test.js test/release-trust.test.js test/productie-promotie.test.js test/productie-status.test.js
       - name: Eén native kandidaat bouwen uit een schone commit
         run: node scripts/native-release.js build .release/native
       - name: Exacte broninventaris bewaren
         run: node scripts/bron-release-bewijs.js --uit=.release/native/bron-release-bewijs.json
-      - name: Exact pakket met eigen runtime, SQLite en procesherstart beproeven
-        run: node scripts/native-rehearsal.js .release/native/candidate.rtgp "$GITHUB_SHA" .release/native/RUNTIME-PROOF.json
+      - name: Exact pakket met Sentinel, trio, SQLite, failover en procesherstart beproeven
+        run: node scripts/native-rehearsal.js .release/native/candidate.rtgp "$GITHUB_SHA" .release/native/RUNTIME-PROOF.json --topology
       # Alleen deze stap krijgt de BUILD-key. Er is geen toegang tot de twee
       # owner-Keychain-identiteiten en deze workflow kan niets promoveren.
       - name: BUILD-herkomst ondertekenen
@@ -44,3 +69,73 @@ jobs:
           path: .release/native/
           retention-days: 90
           if-no-files-found: error
+
+  rollback:
+    name: Geïsoleerde rollback tussen exact twee native pakketten
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'rollback'
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    env:
+      CANDIDATE_SHA: ${{ inputs.candidate_commit }}
+      CANDIDATE_DIGEST: ${{ inputs.candidate_sha256 }}
+      CANDIDATE_RUN: ${{ inputs.candidate_run }}
+      PREVIOUS_SHA: ${{ inputs.previous_commit }}
+      PREVIOUS_DIGEST: ${{ inputs.previous_sha256 }}
+      PREVIOUS_RUN: ${{ inputs.previous_run }}
+      RTG_AI_UIT: '1'
+      RTG_EXTERNE_AI_UIT: '1'
+    steps:
+      - name: Alleen exacte en verschillende artifactreferenties
+        run: |
+          [[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$PREVIOUS_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$CANDIDATE_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$PREVIOUS_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$CANDIDATE_RUN" =~ ^[0-9]+$ ]]
+          [[ "$PREVIOUS_RUN" =~ ^[0-9]+$ ]]
+          test "$CANDIDATE_DIGEST" != "$PREVIOUS_DIGEST"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.candidate_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.candidate_run }}
+          name: native-candidate-${{ inputs.candidate_commit }}-${{ inputs.candidate_run }}-1
+          path: .release/rollback-input/candidate
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.previous_run }}
+          name: native-candidate-${{ inputs.previous_commit }}-${{ inputs.previous_run }}-1
+          path: .release/rollback-input/previous
+      - name: Exacte bytes en beide BUILD-handtekeningen controleren
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          test "$(shasum -a 256 .release/rollback-input/candidate/candidate.rtgp | cut -d ' ' -f 1)" = "$CANDIDATE_DIGEST"
+          test "$(shasum -a 256 .release/rollback-input/previous/candidate.rtgp | cut -d ' ' -f 1)" = "$PREVIOUS_DIGEST"
+          node scripts/native-release.js verify .release/rollback-input/candidate/candidate.rtgp "$CANDIDATE_SHA"
+          node scripts/native-release.js verify .release/rollback-input/previous/candidate.rtgp "$PREVIOUS_SHA"
+      # Geen BUILD-key, EVIDENCE-key of PROMOTE-key. previousKnownGood blijft
+      # false: een geslaagde mechanische terugweg is geen onafhankelijke acceptatie.
+      - name: Eerder pakket, kandidaat, rollback en kandidaat opnieuw met dezelfde wegwerpdata
+        run: node scripts/native-rehearsal.js .release/rollback-input/candidate/candidate.rtgp "$CANDIDATE_SHA" .release/native-rollback/ROLLBACK-PROOF.json .release/rollback-input/previous/candidate.rtgp --topology
+      - name: Bewaar uitsluitend het rollbackbewijs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: native-rollback-${{ inputs.candidate_commit }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .release/native-rollback/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

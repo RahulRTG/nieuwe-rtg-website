@@ -35,7 +35,7 @@ const MAX_PER_SOORT = 8;
    verband tussen twee identiteiten dat juist gescheiden hoort te blijven. */
 const VERBORGEN = new Set(['email', 'e-mail', 'realName', 'naamEcht', 'wachtwoord', 'password', 'token', 'sessies', 'beheerSessies', 'secret', 'iban', 'foto', 'image', 'avatar', 'rtgKey']);
 
-function feiten(r) {
+function objectFeiten(r) {
   const uit = [];
   for (const [k, v] of Object.entries(r || {})) {
     if (VERBORGEN.has(k)) { uit.push({ veld: k, waarde: '- in de kluis -', kluis: true }); continue; }
@@ -126,7 +126,7 @@ function dossier(reg, db, type, id, { journaal, actiesVoor, bron }) {
   const afh = afhankelijkheden(reg, db, soort, r);
   return {
     object: k,
-    feiten: feiten(r),
+    feiten: objectFeiten(r),
     afhankelijkheden: afh.groepen,
     afhankelijkhedenOnvolledig: afh.onvolledig,
     tijdlijn: tijdlijn(soort, r, journaal, bron),
@@ -134,4 +134,4 @@ function dossier(reg, db, type, id, { journaal, actiesVoor, bron }) {
   };
 }
 
-module.exports = { dossier, feiten, afhankelijkheden, tijdlijn };
+module.exports = { dossier, feiten: objectFeiten, afhankelijkheden, tijdlijn };

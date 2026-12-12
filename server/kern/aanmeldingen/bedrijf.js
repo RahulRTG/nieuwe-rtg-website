@@ -27,6 +27,7 @@
    openzet, doet dat op één plek en deze lijst verandert mee. */
 const register = require('../../seed/genres');
 const GENRES = register.aanvraagbareGenres();
+const planZaak = require('./bedrijf-plan');
 
 /* De fabriek, met de genrelijst er los naast: het proefpubliek in
    test/gezelschap.js zet voor elk genre een lid neer en moet die lijst kunnen
@@ -34,56 +35,7 @@ const GENRES = register.aanvraagbareGenres();
 module.exports = Object.assign((ctx) => {
   const { db, save, kap, nu, accounts } = ctx;
 
-  // Eén normalisatie voor de aanvraagbouwer én zijn inhoudsafdruk.
-  function normaliseer(data) {
-    if (!data || typeof data !== 'object') return null;
-    const naam = kap(data.naam, 60);
-    if (!naam) return null;
-    return { naam, type: typeof data.type === 'string' ? data.type.trim() : '',
-      plaats: kap(data.plaats, 60), behoeften: (Array.isArray(data.behoeften) ? data.behoeften : [])
-        .slice(0, 8).map(b => kap(b, 120)).filter(Boolean) };
-  }
-
-  /* De behoeften-intake: wat de ondernemer invult (of aan Rahul vertelt)
-     komt netjes geklemd op de aanmelding te staan.
-
-     EEN GENRE DAT NIET OPENSTAAT WORDT NIET IETS ANDERS. Deze functie zette
-     hier `: 'zzp'` en dat is de stille fallback die het register komt
-     opruimen. Nu geeft zij de weigering terug en schrijft zij niets: de
-     aanvrager hoort te lezen dat zijn genre nog niet open is, en waarom.
-
-     Geeft { ok: true } terug, of een fout met een code die de aanroeper kan
-     doorgeven. Geen bedrijf meegestuurd is geen fout -- niet elke aanmelding
-     gaat over een zaak. */
-  function zetBedrijf(a, data, opties) {
-    const inhoud = normaliseer(data);
-    if (!inhoud) return { ok: true, bedrijf: false };
-    const { type } = inhoud;
-    if (!type) {
-      return { status: 400, error: 'In welke branche werkt dit bedrijf?',
-        uitleg: 'Zonder branche weten we niet welke tools de zaak nodig heeft. Eerder werd dit stil een zzp-zaak; dat doen we niet meer.' };
-    }
-    const poort = register.genreToegang(type, opties);
-    if (!poort.ok) {
-      return { status: poort.reden === 'onbekend' ? 400 : 409,
-        error: poort.reden === 'onbekend'
-          ? 'Deze branche kennen we niet.'
-          : 'De branche "' + ((register.GENRES[type] || {}).label || type) + '" staat nog niet open voor aanvragen.',
-        genre: type, stand: poort.reden, uitleg: poort.uitleg };
-    }
-
-    a.bedrijf = inhoud;
-    if (poort.bewijsNodig) a.bedrijf.bewijsNodig = true;
-    return { ok: true, bedrijf: true };
-  }
-
-  // een leesbare, unieke zaakcode uit de bedrijfsnaam
-  function codeVoor(naam) {
-    let basis = String(naam).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 10) || 'ZAAK';
-    let code = basis, n = 2;
-    while ((db.data.suppliers || []).some(s => s.code === code)) code = basis + n++;
-    return code;
-  }
+  const { normaliseer, zetBedrijf } = require('./bedrijf-intake')({ kap });
 
   /* De provisioning zelf: zaak + aan het persoonlijke RTG-account gebonden
      eigenaarsplek + wensen. Idempotent: een tweede aanroep doet niets. */
@@ -94,6 +46,8 @@ module.exports = Object.assign((ctx) => {
   const bewijs = require('./bewijs')({ save, kap, nu });
 
   function provisioneer(a) {
+    if ((db.data.contracten || []).some(c => c.aanmeldingId === a.id && c.automatischAbonnement))
+      return { status: 409, error: 'Deze zaak wordt alleen via de getekende overeenkomst en geverifieerde betaling geactiveerd.' };
     if (!a.bedrijf || a.gezaakt) return a.gezaakt || null;
     /* GEEN ZAAK VOOR EEN GEREGULEERD BEROEP ZONDER AFGETEKEND STUK. De aanvraag
        mocht binnenkomen -- een plan indienen is geen beroepsuitoefening -- maar
@@ -107,7 +61,7 @@ module.exports = Object.assign((ctx) => {
         uitleg: 'Laat de eigenaar de bedrijfsaanvraag opnieuw indienen terwijl die met het eigen RTG-account is ingelogd.' };
     }
     if (!Array.isArray(db.data.suppliers)) db.data.suppliers = [];
-    const code = codeVoor(a.bedrijf.naam);
+    const plan = planZaak(a, db.data.suppliers, nu()), code = plan.code;
     /* `online: false` IS DE POORT, EN HIJ STOND HIER NIET.
 
        kern/ondernemerpoort.js belooft letterlijk: "Zo staat er nooit een lege of
@@ -125,8 +79,7 @@ module.exports = Object.assign((ctx) => {
 
        Gevonden door scripts/zaakliveproef.js schakel 5, die precies die zin uit
        de kop van ondernemerpoort.js toetst aan de LEDENkant. */
-    db.data.suppliers.push({ code, name: a.bedrijf.naam, type: a.bedrijf.type,
-      city: a.bedrijf.plaats || '', loc: null, rate: 0, menu: [], photos: [], online: false });
+    db.data.suppliers.push(plan.supplier);
     const pin = legacyPin ? accounts.makePin() : null;
     let staffId = null;
     try {
@@ -142,9 +95,9 @@ module.exports = Object.assign((ctx) => {
       return { status: 503, error: 'De zaak is niet klaargezet omdat de persoonlijke eigenaarswerkplek niet veilig kon worden gemaakt.' };
     }
     // de behoeften uit de intake landen als open wensen bij de nieuwe zaak
-    if (a.bedrijf.behoeften.length) {
+    if (plan.wensen.length) {
       if (!db.data.bedrijfsWensen) db.data.bedrijfsWensen = {};
-      db.data.bedrijfsWensen[code] = a.bedrijf.behoeften.map(w => ({ wens: w, status: 'open', at: nu() }));
+      db.data.bedrijfsWensen[code] = plan.wensen;
     }
     a.gezaakt = { code, staffId, at: nu() };
     a.bijgewerkt = nu();
@@ -157,6 +110,8 @@ module.exports = Object.assign((ctx) => {
      administratieve bevestiging). Bij de eerste voldane termijn van een
      geaccepteerde ondernemersaanmelding wordt de zaak klaargezet. */
   function termijnVoldaan(B, a, maand, door) {
+    if ((db.data.contracten || []).some(c => c.aanmeldingId === a.id && c.automatischAbonnement))
+      return { status: 409, error: 'Een automatische abonnementstermijn vereist betaalbewijs; herstel de bestaande betaling.' };
     const rij = B().find(r => r.aanmeldingId === a.id);
     if (!rij) return { status: 404, error: 'Geen betaalschema voor deze aanmelding.' };
     const t = (rij.termijnen || []).find(x => x.maand === Number(maand));
@@ -180,5 +135,6 @@ module.exports = Object.assign((ctx) => {
     return { ok: true, maand: t.maand, zaak };
   }
 
-  return Object.assign({ normaliseer, zetBedrijf, provisioneer, termijnVoldaan, GENRES }, bewijs);
+  const provisioneerAutomatisch = require('./bedrijf-automatisch')({ ...ctx, bewijsKlaar: bewijs.bewijsKlaar });
+  return Object.assign({ normaliseer, zetBedrijf, provisioneer, provisioneerAutomatisch, termijnVoldaan, GENRES }, bewijs);
 }, { GENRES });

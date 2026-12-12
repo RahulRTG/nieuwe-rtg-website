@@ -68,6 +68,7 @@
       '<div class="note-soft">'+T('bh.note','Dicht = leden kunnen direct niet meer bestellen of reserveren; de kaart blijft zichtbaar. Alles wordt gelogd.')+'</div></div>'+
       kaartConnection() +
       kaartGeschikt() +
+      '<div class="card" id="bedrijfsprofiel"><h3>'+T('dna.titel','Uw bedrijfsinrichting')+'</h3><p>'+T('dna.intro','Vergelijk een uitbreiding zonder uw huidige inrichting te veranderen.')+'</p><button type="button" class="obtn" data-dna-open>'+T('dna.open','Bekijk activiteiten')+'</button><div data-dna-inhoud></div></div>'+
       '<div class="card"><div class="tt-h">'+T('bh.more','Verder beheren')+'</div>'+
       '<div class="s-130lboj">'+T('bh.tips','Menukaart bewerken doet u onder Menu. Tafels onder Tafels. Kamers en prijzen onder Kamers. Personeel en pincodes onder Team.')+'</div></div>'+
       '<div class="card"><div class="tt-h">Magnaat Partnerstudio</div><div class="note-soft">Bouw een veilige digitale tweeling van uw echte bedrijf en train personeel zonder echt geld, klantdata of productieacties.</div><div class="tt-add"><a class="obtn primary" href="/apps/magnaat-partnerstudio.html">Open Partnerstudio</a></div></div>'+
@@ -85,6 +86,7 @@
     }));
     koppelGeschikt(el, async () => { await refresh(); openTab('beheer'); });
     koppelConnection(el, async () => { await refresh(); openTab('beheer'); });
+    koppelBedrijfsprofiel(el);
     const lp = $('#bhLuchtPctZet'); if (lp) lp.addEventListener('click', async () => {
       try { await API.call('/supplier/settings', { luchtToeslagPct: Number($('#bhLuchtPct').value) }); toast(T('bh.saved','Opgeslagen, leden zien het direct.')); await refresh(); openTab('beheer'); } catch(e){ toast(e.message); }
     });

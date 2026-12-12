@@ -419,7 +419,13 @@
         .then(function(d){ melding(d.error||'Op het prikbord.'); if(!d.error) openGroep(OPEN); });
     }
     if (id === 'baankondig') return api('/genootschap/ai/aankondiging', { groep:OPEN, steekwoorden:$('#ptekst').value })
-      .then(function(d){ var u=$('#uprik'); u.hidden=false; u.textContent = d.aankondiging || d.reden || 'Geen antwoord.';
+      .then(function(d){ var u=$('#uprik'); u.hidden=false;
+        if (d.handmatig && d.werkkaart) {
+          u.textContent = d.werkkaart.tekst || d.werkkaart.beperking || 'Schrijf uw aankondiging zelf.';
+          $('#ptekst').focus();
+          return;
+        }
+        u.textContent = d.aankondiging || d.reden || 'Geen antwoord.';
         if (d.aankondiging) $('#ptekst').value = d.aankondiging; });
     if (id === 'bsamen') return api('/genootschap/ai/prikbord', { groep:OPEN })
       .then(function(d){ var u=$('#uprik'); u.hidden=false; u.textContent = d.samenvatting || d.reden || 'Geen antwoord.'; });

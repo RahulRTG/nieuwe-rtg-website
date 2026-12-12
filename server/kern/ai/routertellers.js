@@ -64,7 +64,7 @@ function neemOver(doel, bron) {
 /* De aanroeper geeft een plek met lees() en schrijf(). Zonder die plek tellen we
    in dit proces EN zeggen we dat erbij: een teller die bij elke herstart op nul
    springt draagt geen besluit, en mag zich dus niet duurzaam noemen. */
-function onthoud(plek) {
+function onthoudRouterteller(plek) {
   if (!plek || typeof plek.lees !== 'function' || typeof plek.schrijf !== 'function') return false;
   bewaarplek = plek;
   /* Ook LEZEN achter een vangnet: een meting die de aanroeper kan laten klappen
@@ -145,4 +145,4 @@ function nulstel(nu) {
   schrijfDoor();
 }
 
-module.exports = { tel, stand, onthoud, nulstel, INGANGEN };
+module.exports = { tel, stand, onthoud: onthoudRouterteller, nulstel, INGANGEN };

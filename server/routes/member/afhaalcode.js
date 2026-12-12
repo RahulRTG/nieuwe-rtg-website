@@ -15,7 +15,9 @@
    wil tonen -- met een vervaltijd van uren in plaats van de levensduur van de
    order. */
 module.exports = (kern) => {
-  const { app, auth, orderMetRef, afhaalcode } = kern;
+  const { app, auth } = kern;
+  const { afhaalcode } = kern.codebewijsLid;
+  const { orderMetRef } = kern.transactiesLid;
 
   const eigen = (req) => {
     const o = orderMetRef(String(req.body.ref || '').slice(0, 40));

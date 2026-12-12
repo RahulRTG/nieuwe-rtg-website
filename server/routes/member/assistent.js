@@ -2,11 +2,21 @@
    AI-conversatie (model met regelgestuurde uitwijk) en de doorlopende chat met het
    eigen account (vertaald in de taal van het lid).
    Gemount vanuit routes/member.js. */
+const { isAiVrij } = require('../../lib/ai-vrij');
+
 module.exports = (kern) => {
-  const { app, auth, anthropic, aiSystemPrompt, cannedAnswer, trChat, convOf, talen,
-    memberSays, accounts, ledenInhoudVan } = kern;
+  const { app, auth, anthropic, aiSystemPrompt, cannedAnswer, convOf, talen, memberSays, accounts, ledenInhoudVan } = kern;
+  const { trChat } = kern.werkLid;
   const aiStatus = () => require('../../ai-stand').beschikbaarheid(anthropic);
   const meting = require('../../kern/ai/routermeting');
+  const capaciteiten = require('../../kern/commercie/capaciteiten');
+  const aiDienst = Object.freeze({ capability: 'can_use_ai', nieuweBetaaldeDienst: true });
+  // Alleen deze betaalde uitvoering; status, geschiedenis en menselijke nazorg
+  // blijven bereikbaar. Het account komt uit auth, nooit uit de vraagbody.
+  const magAi = session => !capaciteiten.mag(session.tier, aiDienst.capability) || !session.account ||
+    kern.aanmeldingen?.automatisch?.magDienst?.(session.account.id, aiDienst) !== false;
+  const chatMode = tier => tier === 'rtg' ? 'rahul'
+    : tier === 'lifestyle' || tier === 'business' ? 'concierge' : 'service';
 
   app.post('/api/ai/status', auth, (req, res) => res.json(aiStatus()));
 
@@ -25,6 +35,10 @@ module.exports = (kern) => {
     if (!history.length || history[history.length - 1].role !== 'user') {
       return res.status(400).json({ error: 'Geen vraag ontvangen.' });
     }
+    if (!magAi(req.session)) {
+      const r = require('../../kern/aanmeldingen/abonnementsdiensten').fout();
+      return res.status(r.status).json({ error: r.error });
+    }
 
     /* De vraag en de reis staan hier al klaar, want de schaduwmeting onderaan
        heeft ze allebei nodig en tweemaal opzoeken is twee waarheden. */
@@ -33,7 +47,7 @@ module.exports = (kern) => {
     const meet = (modelAntwoordde) => meting.meet(vraag,
       { ingang: 'ai', pas: req.session.tier, reis: eigenReis, modelAntwoordde });
 
-    if (anthropic) {
+    if (anthropic && !isAiVrij()) {
       try {
         const response = await anthropic.messages.create({
           model: 'claude-opus-4-8',
@@ -64,8 +78,8 @@ module.exports = (kern) => {
        noemt Rahul geen bestemming. Deze antwoorden waren geschreven voor de
        demo-reis uit de seed en gingen zo ook naar leden die nergens heen gingen. */
     meet(false);
-    res.json({ reply: cannedAnswer(vraag, req.session.tier, eigenReis), source: 'regels', ai: false,
-      modus: 'handmatig', verwerking: 'geen-model', kompas: stand.kompas,
+    res.json({ reply: cannedAnswer(vraag, req.session.tier, eigenReis), source: 'regels', bron: 'vaste-regelantwoorden', ai: false,
+      modus: 'handmatig', handmatig: true, aiVrij: isAiVrij(), verwerking: 'geen-model', kompas: stand.kompas,
       uitgevoerd: require('../../ai-stand').uitgevoerd() });
   });
 
@@ -74,7 +88,7 @@ module.exports = (kern) => {
     // het lid leest alles (ook concierge-antwoorden) in de eigen taal
     trChat(convOf(req.session.account.id), talen.taalVan(req.body.lang)).then(messages => res.json({
       messages,
-      mode: req.session.tier === 'rtg' ? 'rahul' : 'concierge',
+      mode: req.session.tier === 'rtg' && !magAi(req.session) ? 'service' : chatMode(req.session.tier),
       phone: accounts.phoneOf(req.session.account)
     }));
   });
@@ -84,8 +98,12 @@ module.exports = (kern) => {
     const text = String(req.body.text || '').trim();
     if (!text) return res.status(400).json({ error: 'Leeg bericht.' });
     const taal = talen.taalVan(req.body.lang);
-    await memberSays(req.session.account, text, 'app', taal);
+    // De effectieve sessiepas kan beperkter zijn dan de opgeslagen oude pas.
+    // Een herstelbeperking verandert die identiteit niet; alleen de nieuwe
+    // modelbeurt valt terug op dezelfde service als account-/betaalnazorg.
+    const betaaldeAi = req.session.tier !== 'rtg' || magAi(req.session);
+    await memberSays({ ...req.session.account, tier: req.session.tier }, text, 'app', taal, { betaaldeAi });
     const messages = await trChat(convOf(req.session.account.id), taal);
-    res.json({ ok: true, messages, mode: req.session.tier === 'rtg' ? 'rahul' : 'concierge' });
+    res.json({ ok: true, messages, mode: req.session.tier === 'rtg' && !betaaldeAi ? 'service' : chatMode(req.session.tier) });
   });
 };

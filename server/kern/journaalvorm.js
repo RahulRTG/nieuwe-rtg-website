@@ -11,6 +11,7 @@
    en staat er bovendien geen id in het journaal dat naar een persoon leidt. */
 function padVorm(p) {
   return String(p || '')
+    .replace(/^\/appcel\/(?:api\/)?prive\/[^/]+(?=\/|$)/i, '/appcel/api/prive/:ticket')
     /* Een profielfoto-ticket is een kortlevende bearer: wie hem bezit kan de
        foto binnen de geprojecteerde context ophalen. Hij mag daarom net zo min
        als een wachtwoord in een log of foutmelding belanden. Deze specifieke

@@ -78,7 +78,9 @@ module.exports = [
   { bestand: 'server/kern/wacht/index.js', reden: 'beveiliging: De Wacht meet het verkeer voor het bord en de lastafworp; een bewaker die je met een functieschakelaar kunt uitzetten, bewaakt niets -- zijn stilte meldt kern/command/sensorstilte.js' },
   { bestand: 'server/opzet/kernlaag1.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
   { bestand: 'server/opzet/kernlaag3c.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
-  { bestand: 'server/opzet/kernlaag4b.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
+  /* De bestaande rechtsvorm-overlayklok verhuisde op 11 december 2026 met
+     de ondernemingsopbouw uit kernlaag4b.js. Ritme en bevoegdheden zijn gelijk. */
+  { bestand: 'server/opzet/ondernemingslaag.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
   { bestand: 'server/kern/aanmeldingen/naargast.js', reden: 'de ronde voert de eigen keuze van een lid uit (gast aan het eind van zijn periode) -- een schakelaar die dat stilzet houdt hem vast aan een pas die hij heeft opgezegd; de automatische regels in dezelfde ronde hebben elk hun eigen schakelaar in de boardroom, en die staan standaard uit' },
   { bestand: 'server/opzet/kernlaag4c.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
   { bestand: 'server/opzet/kernlaag5.js', reden: 'bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen' },
@@ -107,6 +109,7 @@ module.exports = [
   /* EEN WETTELIJKE PLICHT IS GEEN FUNCTIE MET EEN SCHAKELAAR. Zelfde regel als
      /api/privacy in kern/platformregister/bediening.js. */
   { bestand: 'server/bewaarveger.js', reden: 'wist gegevens die over hun bewaartermijn zijn (AVG); een wettelijke plicht hoort niet achter een functieschakelaar, en uitzetten betekent hier bewaren wat weg moet' },
+  { bestand: 'server/kern/appstore/media-inhoud.js', reden: 'de herstelklok maakt bevestigde foto-wisopdrachten af en ruimt achtergebleven onvoltooide opslag op via dezelfde duurzame collectiepoort. Ook na stoppen of uitzetten van de app moet de eigen wisopdracht doorgaan; de klok verleent geen toegang, uploadt of publiceert niets. media-herstel begrenst elke ronde tot twintig verwijzingen en herleest onder het SQL-slot; appstore-media en de SQLite/PostgreSQL-crashproeven bewaken dat herstel' },
   { bestand: 'server/routes/techniek/bewaren.js', reden: 'de opruimknop van diezelfde bewaartermijnen, en hij hangt onder /api/techniek -- dat is bediening en geen functie (kern/platformregister/bediening.js)' },
 
   /* TWEE DIE HUN EIGEN SCHAKELAAR AL HEBBEN, en die staat niet in de

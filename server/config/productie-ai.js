@@ -8,7 +8,10 @@ function keurAi(env, fouten, waarschuwingen) {
   const externUit = env.RTG_EXTERNE_AI_UIT === '1';
   const extern = !!(env.ANTHROPIC_API_KEY || env.OPENAI_API_KEY || env.GEMINI_API_KEY || env.GOOGLE_API_KEY);
   const lokaal = !!(env.LOCAL_AI_URL || env.LOCAL_AI_BASE_URL);
-  const provider = extern || lokaal;
+  /* Spraak gebruikt een afzonderlijk lokaal modelpad en gaat dus niet door
+     server/ai.js. De strikte uit-stand moet ook die configuratie afwijzen. */
+  const spraak = !!env.LOCAL_AI_MODEL_SPRAAK;
+  const provider = extern || lokaal || spraak;
   if (lokaal && !env.LOCAL_AI_MODEL)
     fouten.push('LOCAL_AI_URL is gezet maar LOCAL_AI_MODEL ontbreekt. Kies expliciet welk lokaal model RTG gebruikt.');
   if (lokaal) {
@@ -22,7 +25,7 @@ function keurAi(env, fouten, waarschuwingen) {
     } catch (e) { fouten.push(e.message); }
   }
   if (uit && provider)
-    fouten.push('RTG_AI_UIT=1 botst met een ingestelde AI-sleutel of lokale modelserver. Verwijder de providerconfiguratie zodat uit ook werkelijk uit betekent.');
+    fouten.push('RTG_AI_UIT=1 botst met een ingestelde AI-sleutel, lokale modelserver of spraakmodel. Verwijder de modelconfiguratie zodat uit ook werkelijk uit betekent.');
   if (externUit && extern)
     fouten.push('RTG_EXTERNE_AI_UIT=1 botst met ingestelde externe AI-sleutels. Verwijder die sleutels; lokaal mag actief blijven.');
   if (uit && !provider)

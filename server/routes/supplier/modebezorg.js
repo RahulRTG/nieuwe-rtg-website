@@ -5,8 +5,8 @@
      dure stukken), of neemt het aan de deur retour. Draait op kern/modebezorg. */
 const { coord, coordPaar } = require('../../kern/util');
 module.exports = (kern) => {
-  const { app, express, supplierAuth, managerOnly,
-    mbSetup, mbWinkelOverzicht, mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour } = kern;
+  const { app, express, supplierAuth, managerOnly } = kern;
+  const { mbSetup, mbWinkelOverzicht, mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour } = kern.modebezorgZaak;
 
   // De winkel zet de bezorgdienst aan/uit en stelt hem in (manager).
   app.post('/api/supplier/mode/bezorg/setup', supplierAuth, (req, res) => {

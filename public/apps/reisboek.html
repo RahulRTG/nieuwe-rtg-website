@@ -18,7 +18,7 @@
      Detail (Vandaag, met groot beeld en de reisregels), Collectie (de
      documenten), Status (wijzigingen, leeg) en Taak (het beheerblad). Geen
      eigen stijl: alles komt uit /ds/rtg-ds.css. -->
-<body class="ds-scherm" data-rtg-world="travel" data-ds-schermtype="detail" data-rb-tab="vandaag">
+<body data-rtg-context-bron="reisboek" class="ds-scherm" data-rtg-world="travel" data-ds-schermtype="detail" data-rb-tab="vandaag">
 <header class="ds-kop">
   <button class="ds-kop__actie" type="button" data-ds-zoek aria-label="Spring naar een functie"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <a class="ds-kop__merk" href="/apps/reizen.html" aria-label="RTG TravelOS">RTG</a>
@@ -53,10 +53,17 @@
 <p class="ds-melding" id="melding" role="status" aria-live="polite"></p>
 
 <script src="/shared/uitvoer.js"></script>
+<script src="/apps/reisboek-documenten.js"></script>
 <script src="/apps/reisboek-momenten.js"></script>
 <script src="/apps/reisboek-beheer.js"></script>
 <script src="/apps/reisboek.js"></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
+<script src="/shared/adaptief.js" defer></script>
+<script src="/shared/objectverwijzing.js" defer></script>
+<script src="/shared/adaptief/vorm.js" defer></script>
+<script src="/shared/adaptief/register.js" defer></script>
+<script src="/shared/adaptief/brug.js" defer></script>
+<script src="/apps/schermcontext.js" defer></script>
 </body>
 </html>

@@ -574,6 +574,31 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  // Deze toetsen importeren via een doorgeefmodule of laden VM-bronnen uit
+  // een namenlijst. Muteer het gedrag dat ze werkelijk uitvoeren.
+  ['website-source-hash.test.js', ['scripts/lib/schermbron-hash.js']],
+  ['public-world-identity.test.js', ['public/site/platform-data.js', 'public/site/platform-app-data.js']],
+  // Publieke magazineproeven draaien een eigen read-only statische server.
+  // De API-liegpoort verandert daar niets; muteer de echte presentatie-owner.
+  // De motor blijft een groene nulproef en een werkelijk gezakte proef eisen.
+  ['public-brand-lockup.e2e.js', ['public/site/edge-door.js']],
+  ['public-colour-tabs.e2e.js', ['public/site/edge-door.js', 'public/site/edge-editorial.js']],
+  ['public-desktop-magazine.e2e.js', ['public/site/magazine-layout.js']],
+  ['public-discover-menu.e2e.js', ['public/site/platform-edge.js', 'public/site/edge-menu-pager.js']],
+  ['public-edge-editorial.e2e.js', ['public/site/edge-editorial.js']],
+  ['public-edge-quiet.e2e.js', ['public/site/edge-quiet.js']],
+  ['public-edge-tabs.e2e.js', ['public/site/edge-editorial.js', 'public/site/platform-edge.js']],
+  ['public-editorial-pages.e2e.js', ['public/site/platform-detail.js']],
+  ['public-editorial-pages.test.js', ['public/site/passen/rtg-pass.html']],
+  ['public-fixed-magazine.e2e.js', ['public/site/edge-menu-layout.js', 'public/site/edge-menu-pager.js']],
+  ['public-full-bleed.e2e.js', ['public/site/platform-magazine.js', 'public/site/platform-detail.js']],
+  ['public-magazine-navigation.e2e.js', ['public/site/magazine-history.js']],
+  ['public-magazine-search.e2e.js', ['public/site/start/command-index.js', 'public/site/start/experience-command.js']],
+  ['public-magazine.e2e.js', ['public/site/platform-magazine.js']],
+  ['public-painted-edge.e2e.js', ['public/site/edge-door.js']],
+  ['public-painted-site.e2e.js', ['public/site/platform-detail.js']],
+  ['public-travel-volume.e2e.js', ['public/site/platform-detail.js']],
+  ['public-website-edge.e2e.js', ['public/site/edge-door.js', 'public/site/platform-edge.js']],
   // De weerbaarheidstoetsen van WEERBAARHEID.md stap 2 laden de helper alleen
   // voor wachtOpWaarde; ze starten geen server en lezen niets van /api/.
   ['auditwacht-weerbaar.test.js', ['server/lib/auditwacht.js']],
@@ -581,6 +606,7 @@ const EIGEN_MODULE = new Map([
   // De dekkingsvang toetst het vangmechanisme van de toetsservers (stop() in
   // dekkingsmodus), niet een API-antwoord: de liegpoort raakt hem dus niet.
   ['dekkingsvang.test.js', ['test/lib/dekkingsvang.js', 'test/lib/dekkingsvang-kind.js']],
+  ['demo-inlog-wacht.test.js', ['test/lib/login-na-demoherstart.js']],
   ['wacht-weerbaar.test.js', ['server/kern/wacht/index.js', 'server/kern/wacht/raadkamer.js', 'server/kern/wacht/flood.js']],
   // De SCIM-weerbaarheidstoetsen laden accounts alleen als onderlaag (init op
   // een wegwerpmap); wat ze toetsen is de organisatiegrens, de uitdienst-outbox
@@ -664,7 +690,7 @@ const EIGEN_MODULE = new Map([
   ['ov-ds.e2e.js', ['public/apps/ov.html']],
   ['move-ds.e2e.js', ['public/apps/move.html']],
   ['reizen-veilig-ds.e2e.js', ['public/apps/reizen-veilig.js']],
-  ['reisbureau-ds.e2e.js', ['public/apps/reisbureau-voorzijde.js']],
+  ['reisbureau-ds.e2e.js', ['public/apps/reisbureau-voorzijde.js', 'public/apps/reisbureau-advies.js']],
   ['vluchten-ds.e2e.js', ['public/apps/vluchten-voorzijde.js']],
   ['reisboek-ds.e2e.js', ['public/apps/reisboek.js']],
   /* Stroom F: de kantoorschermen routedossier en routedekking op de werklaag. */
@@ -757,6 +783,9 @@ const EIGEN_MODULE = new Map([
   ['sqlite-tombstone-restart.test.js', ['server/db/sqlite.js']],
   // This test executes the browser language loader in a VM, not through require.
   ['i18n-dictionary.test.js', ['public/shared/i18n.js']],
+  // De spraakpresentatie gebruikt een browserfixture, geen API-antwoord.
+  // Muteren moet de werkelijk geladen bediening raken, niet de liegpoort.
+  ['spraak-ds.e2e.js', ['public/shared/spraak.js']],
   /* De grendel op een openbare Magnaat Test-installatie draait VOOR er ook maar
      een route bestaat: server/config.js weigert de start. Tien van de twaalf
      rijen doen daarom nooit een verzoek, en de twee die wel een proces starten
@@ -1250,6 +1279,10 @@ const EIGEN_MODULE = new Map([
      onbetrouwbaar maken -- elke regel hier hoort een uitspraak te zijn die de
      standaardweg niet al doet. */
   ['camerascherm.e2e.js', ['public/shared/media.js']],
+  /* Deze toets leest de policy in het echte HTML-document en controleert de
+     browserherkenner; hij leest geen API-antwoord. De liegpoort raakt dus niet
+     zijn bewering. Muteer de serverpolicy die voor het appscript wordt geladen. */
+  ['browser-ai-vrij-spraak.e2e.js', ['server/middleware/ai-browser-beleid.js']],
   /* De zoekindex van de Toestelkluis leeft helemaal in de BROWSER (OPFS) en
      raakt /api/ nooit: de liegpoort kan hem niet raken, dus die "overleefde" zei
      niets over de toets. De bronmutatie op kluisindex.js wel. Bevestigd. */

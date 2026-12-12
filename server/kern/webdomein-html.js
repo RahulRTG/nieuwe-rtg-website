@@ -50,7 +50,7 @@ function blokHtml(b) {
   return '';
 }
 
-function pagina(site, pad) {
+function paginaBlokken(site, pad) {
   const paginas = site.paginas || [];
   const p = pad ? paginas.find(x => x.slug === pad) : null;
   if (pad && !p) return null;
@@ -58,7 +58,7 @@ function pagina(site, pad) {
 }
 
 function render(site, pad) {
-  const blokken = pagina(site, pad);
+  const blokken = paginaBlokken(site, pad);
   if (!blokken) return null;
   const k = site.kleuren || {};
   const donker = site.thema !== 'licht';

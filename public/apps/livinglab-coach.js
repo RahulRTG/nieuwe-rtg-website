@@ -3,19 +3,15 @@
    Drie dingen, en het verschil ertussen is precies de grens die dit lab trekt:
 
    1. MEEDENKEN. Een vrije vraag; de coach antwoordt in gewone taal. Zonder
-      AI-sleutel geeft hij het vaste advies dat bij de huidige stap hoort, en dus
-      geen foutmelding -- een team zonder sleutel moet dit systeem gewoon kunnen
-      gebruiken.
+      model geeft het scherm een brongebonden handmatige werkkaart, zodat het
+      team zelf verder kan zonder een nagebootste coachstem.
    2. METHODEADVIES. Welke methoden passen bij deze soort en deze ambitie. Dat is
       PUUR REKENWERK uit het kader (server/kern/livinglab/kader.js) en heeft
       helemaal geen AI nodig; het is dezelfde tabel waarmee de poort straks
       rekent. Vandaar dat dit altijd werkt en altijd klopt.
-   3. EEN CONCLUSIE VOORSTELLEN. De coach mag formuleren wat er te concluderen
-      valt -- en het komt binnen als VOORSTEL op de laagste graad. Het optillen
-      naar een echte bewijsgraad blijft een handeling van een mens met een naam
-      (./livinglab-bewijs.js). Het scherm zet dat er ook bij, want een voorstel
-      dat er hetzelfde uitziet als een conclusie is precies hoe een AI-zin een
-      feit wordt.
+   3. EEN CONCLUSIE VOORSTELLEN. Alleen met een model kan de coach tekst
+      voorstellen. De AI-vrije route bewaart niets: zij opent een werkkaart om
+      de bewering en bewijsdragers zelf vast te leggen.
 
    Afgesplitst uit ./livinglab-studie.js, dat daarmee onder de 10 KB blijft. */
 (function () {
@@ -41,11 +37,11 @@
       '<div class="leeg" data-cmuit></div>' +
 
       (s.stap === 'resultaten' || s.stap === 'besluit'
-        ? '<div class="sec h-mt90">Laat de coach een conclusie formuleren</div>' +
+        ? '<div class="sec h-mt90">Conclusie handmatig opstellen</div>' +
           '<div class="rij"><input class="veld" data-cctekst placeholder="Waar moet hij naar kijken?" maxlength="300">' +
-            '<button class="knop stil" data-cconc type="button">Stel voor</button></div>' +
-          '<div class="leeg">Het voorstel komt binnen als <b>aanname</b> en met het label "voorstel van de coach". ' +
-            'Een bewijsgraad eraan hangen blijft mensenwerk.</div>'
+            '<button class="knop stil" data-cconc type="button">Open werkkaart</button></div>' +
+          '<div class="leeg">Een bewijsgraad eraan hangen blijft mensenwerk. Zonder model wordt geen voorstel als conclusie opgeslagen.</div>' +
+          '<div class="ai" data-cconcuit hidden></div>'
         : '') +
       '</div>';
   }
@@ -56,9 +52,13 @@
     q('[data-coach]').addEventListener('click', function () {
       var v = q('[data-cvraag]').value.trim(); if (!v) return;
       q('[data-cuit]').hidden = false;
-      q('[data-cuit]').textContent = 'Rahul denkt mee...';
+      q('[data-cuit]').textContent = 'Werkkaart ophalen...';
       api('coach', { id: s.id, vraag: v })
-        .then(function (r) { q('[data-cuit]').textContent = r.antwoord + (r.demo ? ' (vast advies; er staat geen AI-sleutel)' : ''); })
+        .then(function (r) {
+          q('[data-cuit]').textContent = (r.ai === false
+            ? 'AI-vrije werkkaart · bron: ' + (r.bron || 'dossier') + '. '
+            : '') + r.antwoord;
+        })
         .catch(function (e) { q('[data-cuit]').textContent = e.message; });
     });
 
@@ -76,7 +76,15 @@
     });
 
     if (q('[data-cconc]')) q('[data-cconc]').addEventListener('click', function () {
-      doe(api('coach/conclusie', { id: s.id, vraag: q('[data-cctekst]').value }));
+      var uit = q('[data-cconcuit]');
+      uit.hidden = false; uit.textContent = 'Werkkaart ophalen...';
+      api('coach/conclusie', { id: s.id, vraag: q('[data-cctekst]').value }).then(function (r) {
+        if (r.ai === false || r.handmatig) {
+          uit.textContent = 'AI-vrije werkkaart · bron: ' + (r.bron || 'dossier') + '. ' + r.antwoord;
+          return;
+        }
+        doe(Promise.resolve(r));
+      }).catch(function (e) { uit.textContent = e.message; });
     });
   }
 

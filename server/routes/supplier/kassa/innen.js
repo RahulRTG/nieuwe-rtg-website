@@ -24,8 +24,9 @@
    besluit terug (`herhaald`) -- zonder tweede afrekening, en met de projectie
    alsnog als die bij de eerste poging niet was gelukt. */
 module.exports = (kern) => {
-  const { app, broadcastSync, crypto, db, facturatie, logActivity, notify, pickupCode, save,
-          sseToCustomer, sseToOffice, sseToSupplier, supplierAuth, orderMetRef, afhaalcode } = kern;
+  const { app, broadcastSync, crypto, db, facturatie, logActivity, notify, pickupCode, save, sseToCustomer, sseToOffice, sseToSupplier, supplierAuth } = kern;
+  const { afhaalcode } = kern.codebewijsZaak;
+  const { orderMetRef } = kern.transactiesZaak;
   // dezelfde factuurroutine als de app-kant; zie kern/lidacties/factuur.js
   const { maakFactuurVoorLid, regelsVanItems } = require('../../../kern/lidacties/factuur');
   const factuurVoorLid = maakFactuurVoorLid(facturatie);

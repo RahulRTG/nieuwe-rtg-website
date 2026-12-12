@@ -3,7 +3,8 @@
 'use strict';
 
 module.exports = (kern) => {
-  const { app, supplierAuth, salonClaimcode, logActivity } = kern;
+  const { app, supplierAuth, logActivity } = kern;
+  const { salonClaimcode } = kern.codebewijsZaak;
   const sleutel = (req, b) => String(b.idem || b.idempotentieSleutel ||
     (req.get && req.get('Idempotency-Key')) || '');
   const actor = req => String((req.actor && (req.actor.id || req.actor.memberId ||

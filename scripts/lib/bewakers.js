@@ -101,6 +101,13 @@ const KAART = new Map([
   ['kantoorAuth', ['rol', 'office', 'een ingelogd kantoormedewerker; Nederlandse naam voor officeAuth']],
   ['adminOnly', ['rol', 'office', 'een kantoormedewerker met beheerrechten; smaller dan officeAuth, zelfde token']],
 
+  /* Experience gebruikt na `auth` nog een contextpoort: een persoonlijke
+     sessie mag door, of een medewerker met een actuele werkruimte. Deze laag
+     stelt geen nieuwe identiteit vast; hij versmalt de reeds vastgestelde
+     ledensessie op de gekozen context. */
+  ['werkOfLid', ['verfijner', null,
+    'versmalt auth tot een persoonlijke sessie of een medewerker met werkruimte; de identiteit komt uit auth']],
+
   // ---- eigenrol: identiteit met een rol buiten het drietal ----
   // Geen herbruikbare bearerrol: het bewijs zit in de HMAC-kop en is gebonden
   // aan de onbewerkte body, event-id en tijd. De eigen HTTP-proef tekent dit.

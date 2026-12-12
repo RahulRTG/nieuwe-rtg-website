@@ -30,7 +30,7 @@ module.exports = ({ bon, crypto }) => {
     return t;
   }
 
-  function metCode(r, doos) {
+  function metEenmaligeTegoedcode(r, doos) {
     if (!r || !r.ok || r.herhaald || !doos.code) {
       return r && r.herhaald
         ? Object.assign({}, r, { codeGetoond: false,
@@ -70,5 +70,5 @@ module.exports = ({ bon, crypto }) => {
     });
   }
 
-  return { uitgeef, metCode, roteer };
+  return { uitgeef, metCode: metEenmaligeTegoedcode, roteer };
 };

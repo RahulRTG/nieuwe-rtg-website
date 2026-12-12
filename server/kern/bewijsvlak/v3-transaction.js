@@ -122,7 +122,7 @@ function maakCoordinator(opties) {
     }
   }
 
-  function snapshot() {
+  function transactieGezondheidsbeeld() {
     const h = health;
     return bevries({ status: h.status, acceptingWrites: h.acceptingWrites,
       failureCount: Number(h.failureCount || 0), unresolvedCount: Number(h.unresolvedCount || 0),
@@ -130,7 +130,7 @@ function maakCoordinator(opties) {
       incidents: (h.incidents || []).filter(x => !x.resolved).map(kopie) });
   }
 
-  return Object.freeze({ atomic, stage, pending, active, root, snapshot });
+  return Object.freeze({ atomic, stage, pending, active, root, snapshot: transactieGezondheidsbeeld });
 }
 
 module.exports = { maakCoordinator };

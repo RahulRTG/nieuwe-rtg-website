@@ -72,7 +72,8 @@ function maakLezer(wortel) {
 /* Een map wordt ZELF gelezen, zodat een nieuw bestand in de World-map niet
    stil buiten de telling valt. */
 function bestanden(wortel, spec) {
-  if (Array.isArray(spec)) return spec;
+  if (typeof spec === 'string') return [spec];
+  if (Array.isArray(spec)) return [...new Set(spec.flatMap(deel => bestanden(wortel, deel)))];
   try {
     return fs.readdirSync(path.join(wortel, spec.map))
       .filter(n => n.endsWith('.js') && !(spec.zonder || []).includes(n))

@@ -34,18 +34,15 @@ module.exports = (kern, hulp) => {
 // De levensgraaf: de motor onder het Privekantoor, maar voor ELKE pas. Staat
 // vóór kern/bureau, dat hem gebruikt; paspoortVervalt als thunk (andere laag).
 Object.assign(kern, require('../kern/levensgraaf')({ db,
-  paspoortVervalt: (key) => (kern.paspoortVervaldatumVan ? kern.paspoortVervaldatumVan(key) : null),
+  paspoortVervalt: (key) => (kern.paspoortLevensloop?.paspoortVervaldatumVan ? kern.paspoortLevensloop.paspoortVervaldatumVan(key) : null),
   /* LUI OPZOEKEN, net als paspoortVervalt hierboven, en hier is dat geen stijl
      maar noodzaak: het Consent Center wordt pas in opzet/aanbouw3.js gemonteerd,
      dus op DIT moment bestaat kern.consentVan nog niet. Een directe verwijzing
      zou hier stil `undefined` vastleggen en de bron zou voor altijd niets
      opleveren -- zonder dat iets klaagt. */
   toestemmingen: (key) => (kern.consentVan ? kern.consentVan(key) : null) }));
-// bezitZet komt uit de lifestyle-mount hierboven: een geregelde inkoopzaak
-// schrijft zichzelf in het register. Vandaar NA die twee.
-
 Object.assign(kern, require('../kern/bureau')({ db, save, bewerkCollectie: hulp.bewerkCollectie, crypto, anthropic, liveCodename, notify, notifySupplier,
-  bezitZet: kern.bezitZet, levensgraaf: kern.levensgraaf }));
+  bezitZet: kern.bezitZet, levensgraaf: kern.levensgraaf, magDienst: require('../kern/bureau/diensten')(kern) }));
 /* Postdatums (kern/postdatum.js): de datums die in de EIGEN post staan, als
    voorstel. Staat hier omdat hij de tower voedt langs de agenda -- niet als
    eigen opslag. Een aangenomen voorstel is een gewone afspraak. */
@@ -53,29 +50,7 @@ Object.assign(kern, { postdatum: require('../kern/postdatum')({ db, save, rtmail
 // De RTF-gezinsagenda leest en schrijft via dezelfde motor (sleutel
 // gezin:<code>); bij het binden gaan de oude gezinspunten een keer over.
 kern.rtf.setAgenda(kern.agenda);
-/* Geldbeleid (kern/geldbeleid/): het beleid van het LID over zijn eigen geld --
-   regels, potten en het append-only actielog (GELD.md par. 3-5). Aan db/save
-   zoals geldregie in kernlaag4, want dit is een schrijvende opslaglaag en geen
-   projectie. Ze staan in DIT bestand omdat kernlaag3.js tegen de omvangregel
-   aan zit, en bij de levensgraaf hierboven horen ze inhoudelijk thuis: de
-   geldgraaf is daar de financiele evenknie van. VOOR de graaf gemount, want
-   de graaf krijgt deze laag als argument mee -- een thunk zou die echte
-   afhankelijkheid alleen maar verstoppen. */
-Object.assign(kern, require('../kern/geldbeleid').maakGeldbeleid({ db, save, bijeen: hulp.bijeen, inBundel: hulp.inBundel }));
-/* DE EIGEN GELDGRENS AANSLUITEN OP DE BETAALWEG. Zonder deze regel bestaat
-   `grensVoor` wel en vraagt niemand hem, en dan is een grens die het lid stelt
-   een instelling die nergens bijt -- precies de fout die het besluit
-   WALLET_SALDO maakte met zijn plafond (zie WAARDE.md par. 3). Late binding,
-   want geldbeleid wordt na pay gemount en pay hoeft niets van geldbeleid te
-   weten om te bestaan. */
-if (kern.pay && kern.pay.koppelGrens) kern.pay.koppelGrens(kern.geldbeleid.grensVoor);
-/* De geldgraaf (kern/geldgraaf/): de alleen-lezen projectielaag over de
-   gelddomeinen, met de vooruitblik (GELD.md par. 1). Leest de kern LAAT zoals
-   kern/geldwereld.js, zodat de mountvolgorde van de bronnen er niet toe doet;
-   alleen het geldbeleid gaat expliciet mee, omdat het hierboven net is
-   gemonteerd en de graaf er zichtbaar van afhangt (potten trekken van het
-   vrij besteedbare af). */
-Object.assign(kern, require('../kern/geldgraaf')({ kern, geldbeleid: kern.geldbeleid }));
+require('./kern-geldbeleid')(kern, hulp);
 /* De levenslijn (kern/levenslijn/): EEN lijn door een leven in plaats van vijf
    leeftijdshokjes (LEVEN.md par. 1.1). Hoort bij deze motorlaag om dezelfde
    reden als de geldgraaf: hij projecteert alleen-lezen over domeinen die de

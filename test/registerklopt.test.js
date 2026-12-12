@@ -25,9 +25,30 @@ test('de afleiding vindt de toetsen die registers tegen een verse meting houden'
     'een poort die niets vindt, laat alles door. Is de melding hernoemd, pas dan MERK aan.');
   /* De twee die deze poort hebben opgeleverd horen er sowieso in te zitten:
      zij zakten in CI terwijl `npm run check` lokaal groen stond. */
-  for (const n of ['magnaatlab.test.js', 'capabilities.test.js']) {
+  for (const n of ['magnaatlab.test.js', 'capabilities.test.js', 'sprongindex.test.js', 'executionmap.test.js',
+    'bewijsladder.test.js', 'handelingsklasse.test.js', 'routedekking.test.js', 'geldeenheid.test.js']) {
     assert.ok(namen.includes(n), n + ' zit niet in de afleiding, terwijl juist die toets deze poort opleverde');
   }
+});
+
+test('expliciet verklaarde registercontroles zijn onafhankelijk van hun foutmelding', t => {
+  const map = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rtg-registerselectie-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(map, 'nieuw.test.js'), '// @rtg-registercontrole\n' +
+    'require("node:test")("Een anders geformuleerde controle", () => {});');
+  fs.writeFileSync(path.join(map, 'ander.test.js'), 'require("node:test")("Gedrag", () => {});');
+  fs.writeFileSync(path.join(map, 'scherm.e2e.js'), 'assert.doesNotMatch(tekst, /je loopt achter/);');
+  assert.deepEqual(poort.vind(map), ['nieuw.test.js']);
+});
+
+test('nul, overgeslagen, geannuleerde of onvolledig gerapporteerde registertests zijn geen groen', () => {
+  const tap = '# tests 2\n# pass 2\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n';
+  assert.equal(poort.volledig({ status: 0, stdout: tap }), true);
+  for (const stdout of ['', tap.replace('# skipped 0', '# skipped 1'),
+    tap.replace('# cancelled 0', '# cancelled 1'), tap.replace('# tests 2', '# tests 0'),
+    tap.replace('# todo 0\n', ''), tap + '# tests 2\n'])
+    assert.equal(poort.volledig({ status: 0, stdout }), false);
+  assert.equal(poort.volledig({ status: null, signal: 'SIGKILL', stdout: tap }), false);
 });
 
 test('het script weigert bij een te dunne afleiding in plaats van groen te melden', () => {

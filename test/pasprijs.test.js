@@ -99,7 +99,7 @@ test('6. een prijswijziging in de boardroom komt overal door', () => {
   const voor = maandCentenUit(g.geldPasprijzen, 'rtg');
   assert.equal(voor, 6500);
 
-  const r = g.geldPasprijsZet({ pas: 'rtg', euro: 99 });
+  const r = g.geldInstellingen.pasprijsZet({ pas: 'rtg', euro: 99 });
   assert.equal(r.status, 200, JSON.stringify(r));
   assert.equal(maandCentenUit(g.geldPasprijzen, 'rtg'), 9900,
     'wie de prijs in de boardroom zet, verandert hem overal -- ook op de factuur');

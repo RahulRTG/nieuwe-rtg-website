@@ -23,7 +23,8 @@ module.exports = (kern) => {
 
   /* mutatie: idempotent -- lezen */
   app.post('/api/appstore/mijn', auth, (req, res) => res.json({
-    apps: appstoreWinkel.mijn(req.session.key), berichten: appstoreBrug.bakjes(req.session.key) }));
+    apps: appstoreWinkel.mijn(req.session.key), nazorg: appstoreWinkel.nazorg(req.session.key),
+    berichten: appstoreBrug.bakjes(req.session.key) }));
 
   /* Installeren EN verlenen in een handeling, maar niet als een knop: het lid
      stuurt mee welke van de gevraagde machtigingen hij geeft. Stuurt hij er geen
@@ -52,8 +53,8 @@ module.exports = (kern) => {
 
   /* De cel vernietigen: de app weg EN alles wat hij voor dit lid bewaarde, in
      een handeling, met de opgave van wat er verdween. */
-  app.post('/api/appstore/vernietig', auth, (req, res) => antwoord(res, appstoreWinkel.vernietig(req.session.key, req.body.sleutel)));   /* mutatie: idempotent -- twee keer vernietigen laat dezelfde lege stand achter */
-  app.post('/api/appstore/wis-opslag', auth, (req, res) => antwoord(res, appstoreWinkel.wisOpslag(req.session.key, req.body.sleutel)));   /* mutatie: idempotent -- twee keer wissen laat dezelfde lege opslag */
+  app.post('/api/appstore/vernietig', auth, async (req, res) => antwoord(res, await appstoreWinkel.vernietig(req.session.key, req.body.sleutel)));   /* mutatie: idempotent -- twee keer vernietigen laat dezelfde lege stand achter */
+  app.post('/api/appstore/wis-opslag', auth, async (req, res) => antwoord(res, await appstoreWinkel.wisOpslag(req.session.key, req.body.sleutel)));   /* mutatie: idempotent -- twee keer wissen laat dezelfde lege opslag */
 
   // wat de celpagina nodig heeft om een app te openen
   /* mutatie: idempotent -- lezen */
@@ -72,13 +73,14 @@ module.exports = (kern) => {
      op de route zou de ene of de andere helft van de waarheid zijn. De
      verklaring staat daarom per methode in kern/appstore/brug.js, waar
      kern/mutatie.js hem structureel afdwingt. */
-  app.post('/api/appstore/brug', auth, (req, res) => {
+  app.post('/api/appstore/brug', auth, async (req, res) => {
     if (geenGast(req, res)) return;
     const sleutel = String(req.body.sleutel || '');
-    const open = appstoreWinkel.open(req.session.key, sleutel);
+    const open = appstoreWinkel.open(req.session.key, sleutel, false);
     if (open.error) return res.status(open.status || 400).json({ error: open.error });
-    const r = appstoreBrug.roep({
+    const r = await appstoreBrug.roep({
       key: req.session.key, sleutel, methode: req.body.methode, args: req.body.args,
+      nogActief: () => !res.destroyed && !res.writableEnded,
       codenaam: codenaamVan(req.session.key), taal: req.body.taal || 'nl', pas: req.session.tier,
       /* Wat het lid VERLEENDE bepaalt of het mag; wat het manifest VRAAGT gaat
          alleen mee zodat een weigering kan uitleggen welke van de twee ontbrak.
@@ -89,6 +91,7 @@ module.exports = (kern) => {
          dit bepaalt niets -- het maakt alleen dat de weigering de juiste uitweg
          noemt in plaats van een knop die niets oplost. */
       versmald: open.versmald || null });
+    if (res.destroyed || res.writableEnded) return;
     antwoord(res, r);
   });
 
@@ -98,7 +101,7 @@ module.exports = (kern) => {
      de gegevens blijven, en -- het belangrijkste -- wat wij NIET kunnen
      aantonen. Een document dat alleen een inkoper mag lezen, is een
      verkooppraatje; dit hoort iedereen te kunnen openen die de app overweegt. */
-  app.post('/api/appstore/dossier', auth, (req, res) => antwoord(res, appstore.dossier(String(req.body.sleutel || ''))));   /* mutatie: idempotent -- lezen */
+  app.post('/api/appstore/dossier', auth, (req, res) => antwoord(res, (appstore.distributie.mag(req.session.key, String(req.body.sleutel || '')) ? appstore.dossier(String(req.body.sleutel || '')) : { status: 404, error: 'Deze app is niet beschikbaar.' })));   /* mutatie: idempotent -- lezen */
   // en wat voor het HELE kanaal geldt, los opvraagbaar: dat scheelt het per app lezen
   app.post('/api/appstore/kanaal', auth, (req, res) => res.json(appstore.kanaal()));   /* mutatie: idempotent -- lezen */
 
@@ -119,4 +122,7 @@ module.exports = (kern) => {
   /* mutatie: idempotent -- twee keer gelezen melden laat dezelfde stand */
   app.post('/api/appstore/berichten/gelezen', auth, (req, res) => res.json(
     appstoreBrug.bakjeGelezen(req.session.key, String(req.body.sleutel || ''))));
+  /* mutatie: idempotent -- dezelfde uitnodiging blijft aan dezelfde actor gebonden */
+  app.post('/api/appstore/toegang/aanvaard', auth, async (req, res) => antwoord(res, await appstore.distributie.aanvaard(req.session.key, req.body.sleutel, req.body.code)));
+  require('./nazorg')({ app, auth, appstore });
 };

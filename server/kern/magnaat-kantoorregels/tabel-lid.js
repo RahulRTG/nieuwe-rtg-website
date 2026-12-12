@@ -14,6 +14,9 @@
 'use strict';
 
 module.exports = [
+  // Privédoelen en eigen waarnemingen horen bij dezelfde service-eigenaar als
+  // /api/doelen. Deze codetoewijzing verleent geen inzage in ledengegevens.
+  [/(?:^|\s)\/api\/creator(?:\/|\s|$)/, 'klantenservice', 'Klantenservice'],
   /* DE ZELFBEDIENINGSLAAG VAN HET LID -- /api/mijn en de mijn-schermen.
 
      Kwam mee met de samenvoeging en viel met tweeentwintig punten op de

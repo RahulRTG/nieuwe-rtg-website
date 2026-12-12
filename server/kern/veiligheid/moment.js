@@ -73,7 +73,7 @@ module.exports = ({ opslag, save, crypto, schoon, sociaal, plek, sleutelVan }) =
       ritRef:schoon(body.ritRef,30)||null,bijgewerkt:nu(),log:[{at:nu(),soort:'gemaakt'}]};
     lijst().push(m);save();return {status:200,ok:true,moment:eigenBeeld(m)};
   }
-  function mijn(handle) { return {momenten:lijst().filter(m=>m.handle===handle&&actief(m)).map(eigenBeeld),voorMij:voorContact(handle)}; }
+  function mijn(handle) { return {momenten:opslag.kijk('momenten').filter(m=>m.handle===handle&&actief(m)).map(eigenBeeld),voorMij:voorContact(handle)}; }
   function vind(handle,id){return lijst().find(m=>m.id===id&&m.handle===handle)}
   function zetStatus(handle,id,body) {
     const m=vind(handle,id);if(!m)return {status:404,error:'Dit Moment bestaat niet.'};
@@ -85,7 +85,7 @@ module.exports = ({ opslag, save, crypto, schoon, sociaal, plek, sleutelVan }) =
   }
   function pauze(handle,id,aan) { const m=vind(handle,id);if(!m)return {status:404,error:'Dit Moment bestaat niet.'};m.gepauzeerd=aan!==false;m.bijgewerkt=nu();save();return {status:200,ok:true,moment:eigenBeeld(m)}; }
   function stop(handle,id) { const m=vind(handle,id);if(!m)return {status:404,error:'Dit Moment bestaat niet.'};m.status='gestopt';m.tot=klok.nu();m.gepauzeerd=true;m.bijgewerkt=nu();delete m.laatstePlek;save();return {status:200,ok:true}; }
-  function voorContact(handle) { return lijst().filter(m=>actief(m)&&!m.gepauzeerd).flatMap(m=>m.ontvangers.filter(r=>r.soort==='contact'&&r.id===handle).map(r=>gedeeldBeeld(m,r))); }
-  function voorBedrijf(code) { const c=String(code||'').toUpperCase();return lijst().filter(m=>actief(m)&&!m.gepauzeerd).flatMap(m=>m.ontvangers.filter(r=>r.soort==='bedrijf'&&r.id===c).map(r=>gedeeldBeeld(m,r))); }
+  function voorContact(handle) { return opslag.kijk('momenten').filter(m=>actief(m)&&!m.gepauzeerd).flatMap(m=>m.ontvangers.filter(r=>r.soort==='contact'&&r.id===handle).map(r=>gedeeldBeeld(m,r))); }
+  function voorBedrijf(code) { const c=String(code||'').toUpperCase();return opslag.kijk('momenten').filter(m=>actief(m)&&!m.gepauzeerd).flatMap(m=>m.ontvangers.filter(r=>r.soort==='bedrijf'&&r.id===c).map(r=>gedeeldBeeld(m,r))); }
   return { momentMaak:maak,momentMijn:mijn,momentStatus:zetStatus,momentPauze:pauze,momentStop:stop,momentVoorContact:voorContact,momentVoorBedrijf:voorBedrijf };
 };

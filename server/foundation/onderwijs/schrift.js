@@ -1,10 +1,12 @@
 /* Onderwijs (deelmodule): het schrift: opslaan en teruglezen per leerling,
-   opgaven maken en inleveren, de agenda, de AI-bijleshulp met demo-terugval,
+   opgaven maken en inleveren, de agenda, de AI-bijleshulp met handmatige terugval,
    de dagtip en de reis-aanvraag/voordracht. Krijgt de gedeelde context een
    keer bij het opstarten vanuit foundation/onderwijs.js. */
 module.exports = (octx) => {
-  const { router, F, save, nu, rid, schoon, anthropic, SYSTEM, DEMO, TIPS,
+  const { router, F, save, nu, rid, schoon, anthropic, SYSTEM, TIPS,
     teVaak, misluktePoging, ipVan, stuur, presentie, lesVan, docentCheck, leerlingVan } = octx;
+  const { isAiVrij } = require('../../lib/ai-vrij');
+  const { handmatigeLesBijles } = require('./handmatige-bijles');
   /* ---------- het schrift ---------- */
   router.post('/schrift/opslaan', (req, res) => {
     const les = lesVan(req, res); if (!les) return;
@@ -90,17 +92,18 @@ module.exports = (octx) => {
   router.post('/ai', async (req, res) => {
     /* lesVan() laat alleen een geldige leraar- of leerlingsleutel van DEZE les door. */
     const les = lesVan(req, res); if (!les) return;
+    if (isAiVrij() || !anthropic) return res.json(handmatigeLesBijles());
     const clean = (Array.isArray(req.body.messages) ? req.body.messages : [])
       .filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
       .map(m => ({ role: m.role, content: m.content.slice(0, 1500) })).slice(-10);
     while (clean.length && clean[0].role !== 'user') clean.shift();
     if (!clean.length) return res.json({ text: 'Stel je vraag maar, dan denk ik met je mee.' });
-    if (!anthropic) return res.json({ text: DEMO[Math.floor(Math.random() * DEMO.length)], demo: true });
     try {
       const bb = octx.kiesBuddy(req.body.buddy);
       const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 400, system: 'Je heet ' + bb.naam + ' en bent ' + bb.wie + '. ' + SYSTEM + octx.leeftijdInstr(req.body.groep), messages: clean });
-      res.json({ text: (r.content || []).map(b => b.text || '').join('').trim() || DEMO[0] });
-    } catch (e) { res.json({ text: DEMO[Math.floor(Math.random() * DEMO.length)], demo: true }); }
+      const text = (r.content || []).map(b => b.text || '').join('').trim();
+      res.json(text ? { text: text, ai: true, modus: 'ai' } : handmatigeLesBijles());
+    } catch (e) { res.json(handmatigeLesBijles()); }
   });
   router.get('/tip', (req, res) => {
     const dag = Math.floor(Date.now() / 86400000);

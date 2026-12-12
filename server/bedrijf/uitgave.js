@@ -39,18 +39,11 @@ module.exports = (sctx) => {
   const ibanVan = (v) => { const x = String(v || '').replace(/\s/g, '').toUpperCase(); return /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(x) ? x : null; };
   const euro = (c) => (Number(c || 0) / 100).toFixed(2);
 
-  /* De stand, afgeleid. `regelStand` komt uit ./regelpoort.js en weet welke
-     goedkeuringen nog ontbreken; hier komt alleen de betaalnotitie bij. */
-  function standVan(w, u) {
-    const s = sctx.regelStand(w, 'uitgave', u);
-    const stand = u.betaald ? 'betaald' : s.mag ? 'goedgekeurd' : 'wacht op goedkeuring';
-    return { stand, ontbreekt: s.ontbreekt, eist: s.eist };
-  }
-  const toon = (w, u) => Object.assign({ id: u.id, omschrijving: u.omschrijving, begunstigde: u.begunstigde,
-    factuur: u.factuur, iban: u.iban || null, bedrag: euro(u.waardeCenten), afdeling: u.afdeling, land: u.land,
-    door: u.door.naam, at: u.at, betaald: u.betaald || null,
-    goedkeuringen: (u.goedkeuringen || []).filter(k => !k.vervallen).map(k => ({ naam: k.naam, recht: k.recht, at: k.at })) },
-  standVan(w, u));
+  // Late binding: de regelpoort wordt na de uitgavelaag aangesloten.
+  const beeld = require('./uitgavebeeld')({ euro,
+    regelStand: (...args) => sctx.regelStand(...args),
+    betaalwijze: w => sctx.betaalwijze(w), tekenwijze: w => sctx.tekenwijze(w) });
+  const { standVan, toon } = beeld;
 
   app.post('/api/bedrijf/uitgave/maak', (req, res) => {
     const g = werkPoort(req, res, 'geld'); if (!g) return;
@@ -75,9 +68,7 @@ module.exports = (sctx) => {
 
   app.post('/api/bedrijf/uitgaven', (req, res) => {
     const g = werkPoort(req, res, 'geld'); if (!g) return;
-    const rijen = Object.values(U(g.w)).map(u => toon(g.w, u)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    res.json({ ok: true, aantal: rijen.length, uitgaven: rijen, betaalwijze: sctx.betaalwijze(g.w), tekenwijze: sctx.tekenwijze(g.w),
-      let: 'De stand is berekend uit de goedkeuringen en de betaalnotitie; niemand zet hem met de hand.' });
+    res.json(beeld.lijst(g.w));
   });
 
   /* Betaald NOTEREN. Er gaat geen geld; een mens die de betaling buiten RTG deed
@@ -87,7 +78,7 @@ module.exports = (sctx) => {
   app.post('/api/bedrijf/uitgave/betaald', (req, res) => {
     const g = werkPoort(req, res, 'geld'); if (!g) return;
     if (g.directie || !g.l.id) return res.status(403).json({ error: 'Betaald noteert een lid met een eigen sleutel, niet het beheer-token.' });
-    const u = eigenVeld(U(g.w), String(req.body.id || ''));
+    const u = eigenVeld(g.w.uitgaven || {}, String(req.body.id || ''));
     if (!u) return res.status(404).json({ error: 'Die uitgave kennen we niet.' });
     if (u.betaald) return res.status(409).json({ error: 'Deze uitgave staat al als betaald, sinds ' + u.betaald.at + '.' });
     if (u.door.lidId === g.l.id) return res.status(409).json({
@@ -126,7 +117,7 @@ module.exports = (sctx) => {
     if (!b.vanDeze) return { status: 409, error: 'Die opdracht kwam niet van uw eigen RTG-rekening.' };
     if (b.centen !== Number(u.waardeCenten)) return { status: 409, error: 'Die opdracht is ' + euro(b.centen) + ' euro; de uitgave is ' + euro(u.waardeCenten) + ' euro.' };
     if (b.bestemming !== u.iban) return { status: 409, error: 'Die opdracht ging naar een ander IBAN dan de begunstigde van deze uitgave.' };
-    if (Object.values(U(g.w)).some(x => x.betaald && x.betaald.kenmerk === id)) return { status: 409, error: 'Die opdracht staat al bij een andere uitgave.' };
+    if (Object.values(g.w.uitgaven || {}).some(x => x.betaald && x.betaald.kenmerk === id)) return { status: 409, error: 'Die opdracht staat al bij een andere uitgave.' };
     return null;
   }
 
@@ -141,8 +132,7 @@ module.exports = (sctx) => {
   /* Wat een soort altijd eist, los van de bedrijfsregels. */
   const basisEis = (soort) => (soort === 'uitgave' ? ['geld.goedkeuren'] : []);
 
-  sctx.startBron('uitgaven', 'geld', (g) => ({
-    wachtOpGoedkeuring: Object.values(U(g.w)).filter(u => standVan(g.w, u).stand === 'wacht op goedkeuring').length }));
+  sctx.startBron('uitgaven', 'geld', g => beeld.start(g.w), 'werkruimte');
 
   return { UITGAVEN: U, keurGrendel, basisEis };
 };

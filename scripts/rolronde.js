@@ -72,6 +72,16 @@ const BASIS_EXTERN = arg('--basis', null);
 const PORT = Number(process.env.ROLRONDE_PORT || 4410);
 const VASTLEGGEN = process.argv.includes('--vastleggen');
 
+/* Eén wereld voor CLI en tegenproef. Wegwerpserver voegt de procesomgeving
+   toe; lege waarden sluiten daarom expliciet echte opslag en betaalrails af.
+   Bestaande contractbediening blijft toetsbaar met een synthetische terugkeer,
+   terwijl de proef nooit door een geërfde vlag nieuwe inschrijvingen opent. */
+const ROLWERELD = Object.freeze({ NODE_ENV: 'test', ...require('./lib/voltooiwereld').KANTOORWERELD,
+  OFFICE_CODE: 'RTG-OFFICE', APP_URL: 'https://rtg.example',
+  DATABASE_URL: '', PG_URL: '', REDIS_URL: '', RTG_STORE: '',
+  STRIPE_SECRET_KEY: '', MOLLIE_API_KEY: '', ADYEN_API_KEY: '', MUNT_PROVIDER_KEY: '',
+  MUNT_AAN: '0', RTG_ABONNEMENTEN_ZELFSERVICE: '0' });
+
 /* ---- DE METERS ----
    `rolscheidingGaten` telt de leden-endpoints die een niet-leden-token
    met2xx binnenlieten. Storingen en validatie zijn onbekend bewijs.
@@ -144,7 +154,7 @@ async function nieuwLid(vraag) {
   const u = 'r' + crypto.randomBytes(8).toString('hex');
   const reg = await vraag('POST', '/api/auth/register', null, {
     name: 'Rolronde ' + u, email: 'rolronde' + u + '@voorbeeld.test', phone: '0612345678',
-    password: 'Geheim' + u + '!', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+    password: 'Geheim' + u + '!', geboortedatum: '1990-01-01', tier: 'guest', pasApp: 'rtg' });
   const tok = reg.data && reg.data.token;
   if (tok) await vraag.bindToestel(tok);
   if (tok) await vraag('POST', '/api/verify/upload', tok, { image: KYC });
@@ -313,7 +323,7 @@ async function main() {
   let srv = null, basis = BASIS_EXTERN;
   if (!basis) {
     srv = await require('./lib/wegwerpserver').start({ naam: 'rolronde', poort: PORT, gereed: 'ready',
-      env: { NODE_ENV: 'test', ...require('./lib/voltooiwereld').KANTOORWERELD, OFFICE_CODE: 'RTG-OFFICE' } });
+      env: ROLWERELD });
     basis = srv.basis;
   }
   const vraag = maakVraag(basis);
@@ -388,9 +398,9 @@ async function main() {
     }
     if (fixtures.past(r.methode, pad)) {
       const f = await fixtures.meet(r.methode, pad, lid, lijf);
-      rolproeven.push({ route: r.methode + ' ' + r.pad, rol: 'rtg-pas', ...f.proef, oordeel: f.oordeel });
+      rolproeven.push({ route: r.methode + ' ' + r.pad, rol: 'gratis-account', ...f.proef, oordeel: f.oordeel });
       if (f.oordeel.stand !== 'bewezen') {
-        const rij = { route: r.methode + ' ' + r.pad, rol: 'rtg-pas', reden: f.oordeel.reden };
+        const rij = { route: r.methode + ' ' + r.pad, rol: 'gratis-account', reden: f.oordeel.reden };
         if (f.oordeel.stand === 'gat') gaten.push(rij);
         else onbekend.push(rij);
         continue;
@@ -503,5 +513,5 @@ async function main() {
 }
 
 if (require.main === module) main().then(c => { process.exitCode = c; }).catch(e => { console.error(e); process.exitCode = 1; });
-module.exports = { maakVraag, meetRol, beoordeelRoute, beoordeel, gedeeldAntwoordGeldig,
+module.exports = { ROLWERELD, maakVraag, meetRol, beoordeelRoute, beoordeel, gedeeldAntwoordGeldig,
   lidPasseertLedenpoort, redenNietMeetbaarLid, redenNietMeetbareRoute, METER, METER_N };

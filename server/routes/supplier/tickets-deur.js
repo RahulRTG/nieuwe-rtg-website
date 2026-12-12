@@ -6,7 +6,8 @@
    van een DEURticket -- een kaartje dat aan de deur is verkocht en dus geen lid
    heeft dat hem zelf kan tonen. Een ledenticket vernieuwt alleen het lid. */
 module.exports = (kern, { heeftTickets }) => {
-  const { app, save, logActivity, sseToCustomer, sseToSupplier, supplierAuth, tickettoegang } = kern;
+  const { app, save, logActivity, sseToCustomer, sseToSupplier, supplierAuth } = kern;
+  const { tickettoegang } = kern.codebewijsZaak;
 
   /* Check-in: het personeelslid (security, gids, balie) scant de code, op
      eigen naam. De claim legt de check-in vast in de collectietransactie van
@@ -20,9 +21,9 @@ module.exports = (kern, { heeftTickets }) => {
     let r;
     try {
       tickettoegang.ruimLegacy();
-      r = await tickettoegang.claim({ code, supplierCode: s.code, actor: req.actor, boekingVan: kern.boekingMetRef });
+      r = await tickettoegang.claim({ code, supplierCode: s.code, actor: req.actor, boekingVan: kern.transactiesZaak.boekingMetRef });
     } catch (e) { return res.status(503).json({ error: 'De entreecode kon nu niet veilig worden gecontroleerd. Probeer het zo opnieuw.' }); }
-    const t = r.ref ? kern.boekingMetRef(r.ref) : null;
+    const t = r.ref ? kern.transactiesZaak.boekingMetRef(r.ref) : null;
     // de projectie op de boeking: bij een geslaagde claim, en ter reparatie als
     // een eerdere claim wel vaststond maar de boeking hem miste
     if (t && r.checkin && !t.checkin) { t.checkin = r.checkin; t.status = 'afgerond'; save(); }
@@ -39,7 +40,7 @@ module.exports = (kern, { heeftTickets }) => {
   app.post('/api/supplier/ticket/toon', supplierAuth, async (req, res) => {
     const s = req.supplier;
     if (!heeftTickets(s)) return res.status(409).json({ error: 'Deze sector verkoopt geen tickets.' });
-    const b = kern.boekingMetRef(String(req.body.ref || '').slice(0, 40));
+    const b = kern.transactiesZaak.boekingMetRef(String(req.body.ref || '').slice(0, 40));
     let r;
     try {
       tickettoegang.ruimLegacy();

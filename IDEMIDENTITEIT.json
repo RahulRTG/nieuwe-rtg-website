@@ -1,11 +1,27 @@
 {
   "stempel": {
-    "op": "2026-11-12T21:27:12.078Z",
-    "commit": "a06d1852a0",
+    "op": "2026-12-12T05:04:35.677Z",
+    "commit": "fd0953d7a",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 3,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v26.12.1"
+    "node": "v26.15.0",
+    "invoer": {
+      "meting": "invoerspoor",
+      "versie": 1,
+      "boomVuil": false,
+      "ongecommitteInvoer": [],
+      "bestanden": [
+        "scripts/idemidentiteit.js",
+        "scripts/lib/stempel.js"
+      ],
+      "bestaat": [],
+      "mappen": [],
+      "omgevingGekopieerd": false,
+      "omgeving": [],
+      "onwaarneembaar": [],
+      "nodeHoofdversie": 26
+    }
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -19,8 +35,8 @@
   "voegtToe": 25,
   "nietTeLezen": 4,
   "voegtToeIsGeenGoedkeuring": true,
-  "handwerkPlekken": 5,
-  "handwerkVergelijkt": 5,
+  "handwerkPlekken": 7,
+  "handwerkVergelijkt": 7,
   "handwerkGeenVergelijking": 0,
   "plekken": [
     {
@@ -516,7 +532,7 @@
     },
     {
       "bestand": "server/kern/pay/verzoeken.js",
-      "regel": 91,
+      "regel": 86,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -617,7 +633,7 @@
     },
     {
       "bestand": "server/routes/supplier/kassa/cadeaukaart.js",
-      "regel": 38,
+      "regel": 39,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -701,6 +717,28 @@
       ],
       "uitspraak": "vergelijkt",
       "regelTekst": "const al = verzoekIdemZoek(idemSleutel);"
+    },
+    {
+      "bestand": "server/kern/experience/opslag.js",
+      "regel": 96,
+      "opzoeker": "idemLees",
+      "gevondenAls": "r",
+      "vergeleken": [
+        "fingerprint"
+      ],
+      "uitspraak": "vergelijkt",
+      "regelTekst": "const r = idemLees(key, idemKey);"
+    },
+    {
+      "bestand": "server/kern/experience/opslag.js",
+      "regel": 109,
+      "opzoeker": "idemLees",
+      "gevondenAls": "eerder",
+      "vergeleken": [
+        "fingerprint"
+      ],
+      "uitspraak": "vergelijkt",
+      "regelTekst": "const eerder = idemLees(key, idemKey);"
     }
   ]
 }

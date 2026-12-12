@@ -256,3 +256,40 @@ test('10 - een rechtspersoon mag wel geld vragen', () => {
   assert.equal(laag.magPrijsVragen('MENS').mag, false);
   assert.equal(laag.magPrijsVragen('BESTAAT-NIET').mag, false, 'en een onbekende org is ook geen ja');
 });
+
+
+test('eigen projectroutes gebruiken de geverifieerde sessie, nooit een opgegeven organisatie', async () => {
+  const werk = { manifest: manifest({ sleutel: 'eigen-concept', publicatie: 'prive' }), bestanden: [{ pad: 'index.html', inhoud: HTML }], revisie: 0 };
+  const r = await api('/api/appstore/persoon/project/bewaar', { ...werk, org: 'O-IEMAND-ANDERS' }, lid);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const p = await api('/api/appstore/persoon/project/lees', { sleutel: 'eigen-concept' }, lid);
+  assert.equal(p.status, 200); assert.equal(p.body.werk.manifest.publicatie, 'prive');
+  assert.equal((await api('/api/appstore/persoon/project/bewaar', werk, lid)).status, 409);
+  const uitnodiging = await api('/api/appstore/persoon/toegang/uitnodigen', { sleutel: 'eigen-concept', label: 'Proeftester', dagen: 1 }, lid);
+  assert.equal(uitnodiging.status, 200);
+  assert.match(uitnodiging.body.code, /^[a-f0-9]{48}$/);
+  assert.equal((await api('/api/appstore/toegang/aanvaard', { sleutel: 'ander-project', code: uitnodiging.body.code }, lid)).status, 404);
+  assert.equal((await api('/api/appstore/toegang/aanvaard', { sleutel: 'eigen-concept', code: uitnodiging.body.code }, lid)).status, 200);
+  const gegevens = { sleutel: 'eigen-concept', id: uitnodiging.body.id, org: 'O-IEMAND-ANDERS' };
+  assert.equal((await api('/api/appstore/persoon/toegang/intrekken', gegevens, lid)).status, 200);
+  assert.equal((await api('/api/appstore/persoon/toegang/intrekken', gegevens, lid)).status, 200);
+  const gelezen = await api('/api/appstore/persoon/toegang', { sleutel: 'eigen-concept' }, lid);
+  assert.equal(gelezen.body.rechten[0].actief, false);
+  assert.equal((await api('/api/appstore/toegang/aanvaard', { sleutel: 'eigen-concept', code: uitnodiging.body.code }, lid)).status, 404);
+  assert.deepEqual((await api('/api/appstore/persoon/feedback', { sleutel: 'eigen-concept' }, lid)).body.meldingen, []);
+  assert.deepEqual((await api('/api/appstore/persoon/samen', { sleutel: 'eigen-concept' }, lid)).body.bijdragen, []);
+  for (const route of ['/api/appstore/persoon/feedback/antwoord', '/api/appstore/persoon/samen/besluit']) {
+    const body = { sleutel: 'app-van-andere-maker', org: (await api('/api/appstore/persoon', {}, lid)).body.org,
+      id: 'vreemde-inhoud', revisie: 1, besluit: 'verberg', reden: 'Geen recht om dit te veranderen.', inhoud: 'Dit antwoord mag niet worden bewaard.' };
+    assert.equal((await api(route, body, lid)).status, 404, 'Een opgegeven organisatie verleent geen eigendom: ' + route);
+    assert.equal((await api(route, body, gast)).status, 403, 'De persoonspoort blijft dicht voor een ongeverifieerde gast: ' + route);
+  }
+  assert.equal((await api('/api/appstore/persoon/project/wis', { sleutel: 'eigen-concept', revisie: r.body.revisie }, lid)).status, 200);
+  assert.equal((await api('/api/appstore/persoon/project/wis', { sleutel: 'eigen-concept', revisie: r.body.revisie }, lid)).status, 200);
+});
+
+// Ook deze nieuwe leesdeur blijft achter de bestaande persoonsbevoegdheid.
+test('persoonlijke media-inzage weigert een gast en niet-bestaande inhoud', async () => {
+  assert.equal((await api('/api/appstore/persoon/samen/media', { sleutel: 'van-een-mens', id: 'ontbreekt' }, gast)).status, 403);
+  assert.equal((await api('/api/appstore/persoon/samen/media', { sleutel: 'van-een-mens', id: 'ontbreekt' }, lid)).status, 404);
+});

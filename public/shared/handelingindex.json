@@ -1088,19 +1088,7 @@
       "url": "/apps/mall.html"
     },
     {
-      "label": "Ander land",
-      "app": "Mall",
-      "wereld": "LivingOS",
-      "url": "/apps/mall.html"
-    },
-    {
       "label": "Bekijk",
-      "app": "Mall",
-      "wereld": "LivingOS",
-      "url": "/apps/mall.html"
-    },
-    {
-      "label": "Betalen",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
@@ -1119,6 +1107,12 @@
     },
     {
       "label": "Diensten",
+      "app": "Mall",
+      "wereld": "LivingOS",
+      "url": "/apps/mall.html"
+    },
+    {
+      "label": "Eigen inhoud exporteren",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
@@ -1154,13 +1148,13 @@
       "url": "/apps/mall.html"
     },
     {
-      "label": "Mijn geschiedenis",
+      "label": "Mijn gedeelde inhoud",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
     },
     {
-      "label": "Mijn reisgidsen",
+      "label": "Mijn geschiedenis",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
@@ -1203,6 +1197,12 @@
     },
     {
       "label": "Softwarepaspoort",
+      "app": "Mall",
+      "wereld": "LivingOS",
+      "url": "/apps/mall.html"
+    },
+    {
+      "label": "Uitnodiging aanvaarden",
       "app": "Mall",
       "wereld": "LivingOS",
       "url": "/apps/mall.html"
@@ -1820,6 +1820,12 @@
       "url": "/apps/lifestyle.html"
     },
     {
+      "label": "Statusoverzicht zonder AI",
+      "app": "Privekantoor",
+      "wereld": "LivingOS",
+      "url": "/apps/lifestyle.html"
+    },
+    {
       "label": "Terug",
       "app": "Privekantoor",
       "wereld": "LivingOS",
@@ -2282,6 +2288,12 @@
       "url": "/apps/office.html"
     },
     {
+      "label": "Zonder AI",
+      "app": "RTDocs",
+      "wereld": "WorkOS",
+      "url": "/apps/office.html"
+    },
+    {
       "label": "Deelnemer worden",
       "app": "RTFoundation in jouw buurt",
       "wereld": "FoundationOS",
@@ -2624,6 +2636,12 @@
       "url": "/apps/veilig.html"
     },
     {
+      "label": "Activiteiten bekijken",
+      "app": "RTG Werk OS",
+      "wereld": "WorkOS",
+      "url": "/apps/werk.html"
+    },
+    {
       "label": "Authority",
       "app": "RTG Werk OS",
       "wereld": "WorkOS",
@@ -2667,6 +2685,12 @@
     },
     {
       "label": "Rahul AI WORKSPACE",
+      "app": "RTG Werk OS",
+      "wereld": "WorkOS",
+      "url": "/apps/werk.html"
+    },
+    {
+      "label": "Regels bekijken",
       "app": "RTG Werk OS",
       "wereld": "WorkOS",
       "url": "/apps/werk.html"

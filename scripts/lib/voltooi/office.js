@@ -68,7 +68,7 @@ async function loop(w, stap) {
     /* De lijst toont wanneer en door wie, nieuwste eerst; de vorige stand is nr 0. */
     const v = await post(VERSIES, { id });
     const lijst = (v.data && v.data.versies) || [];
-    const t = await post(TERUG, { id, nr: lijst[0] && lijst[0].nr });
+    const t = await post(TERUG, { id, nr: lijst[0] && lijst[0].nr, herstelVersie: v.data.herstelVersie });
     stand = await open(id);
     return { klopt: v.status === 200 && lijst.length >= 2 && t.status === 200 && tekst(stand) === 'Eerste versie ' + merk,
       ziet: 'versies ' + v.status + ' (' + lijst.length + '), terug ' + t.status + ', tekst "' + tekst(stand) + '"' };

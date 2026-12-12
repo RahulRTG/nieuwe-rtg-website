@@ -29,7 +29,7 @@ const json = r => r.json();
 const overDagen = n => tijdzone.plusDagen(tijdzone.datumIn(), n);
 
 test.before(async () => {
-  ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '' }, wachtPad: '/api/foundation/health' }));
+  ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '', RTG_AI_UIT: '1' }, wachtPad: '/api/foundation/health' }));
 });
 test.after(() => {
   if (child) try { child.kill('SIGKILL'); } catch (e) {}
@@ -107,9 +107,15 @@ test('gasten blijven uit de tiener-tools', async () => {
   assert.equal(r.status, 403);
 });
 
-test('de tienercoach praat op ooghoogte mee (demo zonder sleutel)', async () => {
+test('de modelvrije tienerwerkkaart houdt de hulplijn open zonder persoonlijke analyse', async () => {
   const { sess } = await tienerSessie();
   const d = await json(await fnd('/api/foundation/hulp/ai', { code: sess.code, token: sess.token, kind: 'tiener', messages: [{ role: 'user', content: 'Iedereen vapet in mijn klas en ik wil er niet bij horen maar ook wel.' }] }));
-  assert.ok(d.text && d.text.length > 40, 'de coach geeft een echt antwoord');
+  assert.equal(d.ai, false);
+  assert.equal(d.handmatig, true);
+  assert.equal(d.persoonlijkAntwoord, false);
+  assert.equal(d.bewaarAlsCoachbeurt, false);
+  assert.equal(d.werkkaart.capability, 'foundation.hulp.tiener');
+  assert.match(d.text, /geen persoonlijk coachantwoord/);
   assert.match(d.text, /Kindertelefoon/i, 'en noemt de gratis hulplijn');
+  assert.match(d.text, /0800-0432/);
 });

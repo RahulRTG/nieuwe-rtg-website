@@ -62,11 +62,19 @@ module.exports = ({ kern, W, eigenVeld, sleutels }) => {
      er wel en niet mee geteld wordt -- aantallen en geen tijdreeks per klant,
      en nooit mee naar Prometheus -- staat in ../meting-tenant.js. */
   function quotumOk(req, res, w) {
+    const c = req.werkosContext;
+    const werkkopie = PRODUCTIE && c && c.autoritatief && c.collectieWerkkopie === true;
+    if (werkkopie && (c.werkruimte !== w || !Object.hasOwn(c, 'tenant') ||
+        !kern.tenant || !kern.tenant.contract ||
+        typeof kern.tenant.contract.telInWerkkopie !== 'function')) {
+      res.status(503).json({ error: 'De zakelijke quota-commitcontext ontbreekt.' });
+      return false;
+    }
     if (req.geenQuotum || !kern.tenant) return true;
-    const t = kern.tenant.register.vanWerkruimte(w.code);
+    const t = werkkopie ? c.tenant : kern.tenant.register.vanWerkruimte(w.code);
     metingTenant.volg(req, res, t ? t.org : null);
     if (!t) return true;
-    const uit = kern.tenant.contract.tel(t.org);
+    const uit = werkkopie ? kern.tenant.contract.telInWerkkopie(t) : kern.tenant.contract.tel(t.org);
     if (uit.ok) return true;
     res.status(429).json({ error: uit.reden, quotum: { gebruikt: uit.gebruikt, grens: uit.grens } });
     return false;

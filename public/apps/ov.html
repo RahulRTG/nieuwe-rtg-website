@@ -678,6 +678,7 @@
   /* De code geldt alleen bij de vervoerder van de dichtstbijzijnde lijn; die
      staat erbij, zodat het lid ziet bij wie hij incheckt. */
   $('#knopCode').addEventListener('click', async () => {
+    if (!nabij) return zeg('De lijnen zijn nog niet geladen. Probeer het zo opnieuw.');
     const lijn = nabij[0];
     if (!lijn) return zeg('Er rijdt hier geen lijn; inchecken met een code kan niet.');
     const r = await post('/api/ov/code', { zaak: lijn.code });

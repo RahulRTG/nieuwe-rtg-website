@@ -74,7 +74,11 @@ for (const scherm of schermen) {
     const q = 'Welke eerste stap kan ik zelf doen?'; await page.locator('#vraag').fill(q);
     const antwoord = page.waitForResponse(r => r.url().endsWith('/api/foundation/hulp/ai') && r.request().method() === 'POST');
     await page.locator('#stuur').click(); const r = await antwoord; assert.equal(r.status(), 200); const d = await r.json(); assert.ok(d.text);
-    await page.waitForFunction(tekst => [...document.querySelectorAll('#chat .ai')].some(el => el.textContent === tekst), d.text);
+    assert.equal(d.ai, false); assert.equal(d.handmatig, true);
+    assert.equal(d.persoonlijkAntwoord, false); assert.equal(d.bewaarAlsCoachbeurt, false);
+    await page.waitForFunction(tekst => [...document.querySelectorAll('#chat [data-ai-modus="handmatig"]')]
+      .some(el => el.textContent.includes(tekst)), d.text);
+    assert.match(await page.locator('#chat [data-ai-modus="handmatig"]').last().textContent(), /Handmatige route:/);
     const failed = 'Bewaar deze vraag na een verbindingsfout';
     await page.route('**/api/foundation/hulp/ai', r => r.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Geïsoleerde transporttegenproef' }) }));
     await page.locator('#vraag').fill(failed); await page.locator('#stuur').click();
@@ -87,7 +91,10 @@ for (const scherm of schermen) {
     await page.locator('.rsm-rahul').click(); const ri = page.locator('.rsm-rsheet input'); await ri.fill('Hoe kan ik leren?');
     const rr = page.waitForResponse(r => r.url().endsWith('/api/rtf/rahul'));
     await page.locator('.rsm-rsheet button[type=submit]').click(); const actual = await rr; assert.equal(actual.status(), 200); const rd = await actual.json(); assert.ok(rd.antwoord);
-    await page.waitForFunction(text => document.querySelector('.rsm-ruit').textContent === text, rd.antwoord);
+    assert.equal(rd.handmatig, true); assert.equal(rd.persoonlijkAntwoord, false);
+    assert.equal(rd.werkkaart.capability, 'foundation.rahul.vraag');
+    await page.waitForFunction(text => document.querySelector('.rsm-ruit').textContent.includes(text), rd.antwoord);
+    assert.match(await page.locator('.rsm-ruit').textContent(), /^Handmatige route:/);
     await ri.focus(); await page.keyboard.press('Escape'); assert.equal(await page.locator('.rsm-rahul').evaluate(e => document.activeElement === e), true);
     if (route === 'studie') {
       await page.setViewportSize({ width: 1440, height: 1000 });

@@ -3,8 +3,11 @@
    Verbatim afgesplitst uit routes/supplier.js; alleen de routes, de helpers
    komen via het kern-object binnen. */
 module.exports = (kern) => {
-  const { alcoholGrensVan, app, auth, isFavoriet, crypto, db, express, findSupplier, geborenVan, i18n, ledenPrijs,
-          leeftijdVan, logActivity, managerOnly, media, publicSupplier, save, schoon, sseToOffice, supplierAuth } = kern;
+  const {
+    alcoholGrensVan, app, auth, crypto, db, express, findSupplier, geborenVan, i18n, ledenPrijs,
+    leeftijdVan, logActivity, managerOnly, media, publicSupplier, save, schoon, sseToOffice, supplierAuth
+  } = kern;
+  const { isFavoriet } = kern.ervaringZaak;
   const bewaar = sleutels => typeof save.sleutels === 'function' ? save.sleutels(sleutels) : save();
   const noteer = logActivity.alleenActiviteit || logActivity;
 

@@ -160,6 +160,30 @@ test('7. SOS zet een alarm bij RTG-kantoor; kantoor handelt het af', async () =>
   const d = (kant.body.dates || []).find(x => x.id === dateId);
   assert.equal(d.status, 'noodgeval');
   assert.ok(d.sos.length >= 1, 'de SOS staat bij kantoor');
+  const buitenstaander = await nieuwLid('m');
+  const vreemd = await api(base, '/api/ontmoeten/noodtekst', { dateId, tekst: 'Vreemde melding' }, buitenstaander.token);
+  assert.equal(vreemd.status, 404, 'een ingelogd lid buiten deze afspraak krijgt geen toegang tot de SOS');
+  const anoniem = await api(base, '/api/ontmoeten/noodtekst', { dateId, tekst: 'Anonieme melding' });
+  assert.equal(anoniem.status, 401, 'zonder sessie blijft de meldkamerroute gesloten');
+  // Een open SOS heeft ook een modelvrije tekstbaan. De regel is bewaard bij
+  // de melding, niet alleen als vluchtig WebRTC-signaal, zodat kantoor hem na
+  // verversen nog ziet.
+  const tekst = await api(base, '/api/ontmoeten/noodtekst', { dateId, tekst: 'Ik kan niet praten; ik sta bij de ingang.' }, vrouw.token);
+  assert.equal(tekst.status, 200, JSON.stringify(tekst.body).slice(0, 140));
+  /* Elke bewuste verzending is een eigen meldkamerregel. De browser blokkeert
+     dubbelklikken en leegt het veld; wie later dezelfde zin opnieuw verstuurt,
+     voegt dus bewust een tweede statusregel toe in plaats van de eerste stil te
+     overschrijven. Dit is de gemeten grond onder het mutatiecontract. */
+  const tekstNogEen = await api(base, '/api/ontmoeten/noodtekst', { dateId, tekst: 'Ik kan niet praten; ik sta bij de ingang.' }, vrouw.token);
+  assert.equal(tekstNogEen.status, 200, JSON.stringify(tekstNogEen.body).slice(0, 140));
+  assert.notEqual(tekst.body.tekstId, tekstNogEen.body.tekstId, 'twee bewuste zendingen zijn twee afzonderlijke meldkamerregels');
+  const naTekst = await api(base, '/api/office/ontmoetingen', {}, office);
+  const sosNaTekst = (naTekst.body.dates || []).find(x => x.id === dateId).sos[0];
+  assert.equal(sosNaTekst.teksten.length, 2, 'beide bewuste meldkamerregels blijven bij dezelfde SOS bewaard');
+  assert.deepEqual(sosNaTekst.teksten[0] && { door: sosNaTekst.teksten[0].door, tekst: sosNaTekst.teksten[0].tekst, bron: sosNaTekst.teksten[0].bron },
+    { door: vrouw.codename, tekst: 'Ik kan niet praten; ik sta bij de ingang.', bron: 'handmatig' });
+  const leeg = await api(base, '/api/ontmoeten/noodtekst', { dateId, tekst: '   ' }, vrouw.token);
+  assert.equal(leeg.status, 400, 'een lege noodtekst mag niet als melding doorgaan');
   // kantoor handelt af
   /* HET MEEKIJK-KANAAL GAAT ALLEEN OPEN BIJ EEN SOS.
 
@@ -180,6 +204,8 @@ test('7. SOS zet een alarm bij RTG-kantoor; kantoor handelt het af', async () =>
   // en daarna valt het kanaal dicht: er is niets meer om mee te kijken
   const erna = await api(base, '/api/ontmoeten/signaal', { dateId, payload: { type: 'offer', sdp: 'v=0' } }, vrouw.token);
   assert.equal(erna.status, 409, 'zonder lopende SOS geen kanaal naar de meldkamer');
+  const tekstErna = await api(base, '/api/ontmoeten/noodtekst', { dateId, tekst: 'Bent u daar?' }, vrouw.token);
+  assert.equal(tekstErna.status, 409, 'zonder lopende SOS sluit ook de tekstbaan');
 
   // en een payload zonder bovengrens zou elk open kantoorscherm kunnen vollopen
   await api(base, '/api/ontmoeten/sos', { dateId, bericht: 'nogmaals', lat: 38.91, lng: 1.43 }, vrouw.token);

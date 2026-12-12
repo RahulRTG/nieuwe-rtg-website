@@ -29,6 +29,16 @@ const { maakCommDm } = require('../server/kern/comm/dm');
 
 const NAMEN = { a: 'Amberen Vos', b: 'Noordelijke Ster' };
 
+test('lege communicatie lezen maakt geen gesprekken, berichten of leesstanden aan', () => {
+  const db = { data: {} };
+  const comm = maakComm({ db, save: () => { throw Error('leespad schrijft'); }, crypto, codenaamVan: k => k });
+  const voor = JSON.stringify(db.data);
+  assert.deepEqual(comm.inbox('a', {}).gesprekken, []);
+  assert.equal(comm.gesprekVan('onbekend'), null);
+  assert.equal(comm.gesprekMetSleutel('onbekend'), null);
+  assert.equal(JSON.stringify(db.data), voor);
+});
+
 function opzet(oudeChat) {
   const db = { data: { memberChats: oudeChat ? { 'a|b': oudeChat } : {} } };
   let bewaard = 0;

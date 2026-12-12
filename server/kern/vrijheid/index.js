@@ -23,15 +23,15 @@
    BEFORE RETRY). */
 'use strict';
 const crypto = require('crypto');
-const B = require('./besluit');
 const D = require('./dekking');
 const C = require('./categorieen');
 const S = require('./standen');
+const T = require('./tijd');
 
 const ACTIEF = ['CHECKING', 'HUMAN_REVIEW', 'AUTO_APPROVED', 'APPROVED', 'SCHEDULED', 'HANDOVER_READY', 'TAKEN'];
 const TOEGEKEND = ['AUTO_APPROVED', 'APPROVED', 'SCHEDULED', 'HANDOVER_READY', 'TAKEN', 'COMPLETED'];
 
-function maakVrijheid({ opslag, save, nu, meld, rooster }) {
+function maakVrijheid({ opslag, save, nu, meld, rooster, beoordelingsbron }) {
   const tijd = nu || (() => new Date().toISOString());
   const bewaar = save || (() => {});
   const zend = meld || (() => {});
@@ -81,12 +81,18 @@ function maakVrijheid({ opslag, save, nu, meld, rooster }) {
     zend(v.categorie === 'RTG_DAY' ? 'RTG_DAY_SCHEDULED' : 'FREEDOM_APPROVED', { organisatie: code, id: v.id });
   }
 
+  const beoordeelVerzoek = require('./verzoekbeoordeling')({ org, afwezig, beoordelingsbron });
+
   function vraag(code, team, verzoek, opts) {
     const o = opts || {};
     if (!teamKlopt(code, team)) return fout(403, 'Dit teambeeld hoort niet bij deze organisatie.');
     if (!verzoek || !o.door || o.door !== verzoek.persoon) return fout(403, 'U kunt alleen voor uzelf een verzoek doen.');
+    if (!T.isDatum(verzoek.datum)) return fout(400, 'Geef een bestaande kalenderdag als JJJJ-MM-DD.');
+    if (!o.beleid || typeof o.beleid.waarde !== 'function') return fout(422, 'Het geldende beleid ontbreekt.');
     const staat = org(code);
-    const inhoud = JSON.stringify([verzoek.soort, verzoek.categorie, verzoek.persoon, verzoek.datum, verzoek.vanaf || null, verzoek.tot || null, verzoek.vervanger || null]);
+    const inhoudsdelen = [verzoek.soort, verzoek.categorie, verzoek.persoon, verzoek.datum, verzoek.vanaf || null, verzoek.tot || null, verzoek.vervanger || null];
+    if (verzoek.soort === 'SHIFT_SWAP') inhoudsdelen.push(verzoek.ruilMet || null, verzoek.nieuweDienst || null);
+    const inhoud = JSON.stringify(inhoudsdelen);
     if (o.sleutel) {
       const eerder = staat.sleutels[o.sleutel];
       if (eerder) return eerder.inhoud === inhoud ? { ok: true, herhaling: true, verzoek: staat.verzoeken[eerder.id] } : fout(409, 'Deze sleutel is al gebruikt voor een ander verzoek.');
@@ -94,19 +100,11 @@ function maakVrijheid({ opslag, save, nu, meld, rooster }) {
     const dubbel = Object.values(staat.verzoeken).find(x => x.inhoud === inhoud && ACTIEF.includes(x.stand));
     if (dubbel) return fout(409, 'U heeft dit verzoek al lopen.', { verzoek: dubbel });
 
-    /* Het saldo komt uit de rechten (contract, payroll) plus de eigen boekingen
-       van dit jaar; het RTG Day-recht uit het beleid. Nooit door de aanroeper
-       voorgerekend: dan kan een saldo worden opgegeven in plaats van berekend. */
-    const jaar = String(verzoek.datum || '').slice(0, 4);
-    const rtg = o.beleid.waarde('rtgDag.perJaar');
-    const r = o.rechten || {};
-    const saldi = C.saldi({ wettelijk: r.wettelijk != null ? r.wettelijk : null, contractueel: r.contractueel != null ? r.contractueel : null, rtgDag: rtg.open ? null : rtg.waarde },
-      staat.boekingen.filter(b => b.persoon === verzoek.persoon && !b.ingetrokken && String(b.datum).startsWith(jaar)));
-    /* Waarom een recht onbekend is, reist mee tot in de zin van het besluit. */
-    for (const t of ['wettelijk', 'contractueel']) if (saldi[t] && saldi[t].recht == null && r.waarom && r.waarom[t]) saldi[t].reden = r.waarom[t];
     const vid = id('vv', code, inhoud, tijd(), Object.keys(staat.verzoeken).length);
-    const oordeel = B.beoordeel({ team, beleid: o.beleid, verzoek, afwezig: afwezig(code), grootboek: staat.grootboek, saldi, vandaag: o.vandaag });
-    const v = { id: vid, inhoud, stand: 'DRAFT', soort: verzoek.soort, categorie: verzoek.categorie, persoon: verzoek.persoon,
+    const oordeel = beoordeelVerzoek(code, team, verzoek, o);
+    const aanvraag = Object.fromEntries(['soort', 'categorie', 'persoon', 'datum', 'vanaf', 'tot', 'vervanger', 'ruilMet', 'nieuweDienst']
+      .filter(k => verzoek[k] !== undefined).map(k => [k, JSON.parse(JSON.stringify(verzoek[k]))]));
+    const v = { id: vid, inhoud, aanvraag, stand: 'DRAFT', soort: verzoek.soort, categorie: verzoek.categorie, persoon: verzoek.persoon,
       datum: verzoek.datum, vanaf: verzoek.vanaf || null, tot: verzoek.tot || null, aangevraagd: tijd(), ...oordeel };
     if (verzoek.reden && verzoek.categorie === 'SPECIAL_LEAVE') staat.vertrouwelijk[vid] = String(verzoek.reden).slice(0, 500);
     S.zet(v, 'verzoek', 'SUBMITTED', v.persoon, tijd());
@@ -125,7 +123,7 @@ function maakVrijheid({ opslag, save, nu, meld, rooster }) {
     return { ok: true, verzoek: v };
   }
 
-  const ctx = { org, orgLees, id, fout, tijd, bewaar, zend, teamKlopt, afwezig, schrijfGrootboek, boek, roosterPas, vrijgaveTerug, plan, rooster, TOEGEKEND };
+  const ctx = { org, orgLees, id, fout, tijd, bewaar, zend, teamKlopt, afwezig, schrijfGrootboek, boek, roosterPas, vrijgaveTerug, plan, rooster, TOEGEKEND, beoordeelVerzoek, beoordelingsbron };
   return Object.assign({ vraag }, require('./mens')(ctx),
     require('./aanbod')(ctx), require('./herstel')(ctx), require('./jaarplan')(ctx), require('./beeld')(ctx));
 }

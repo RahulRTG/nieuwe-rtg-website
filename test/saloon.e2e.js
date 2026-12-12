@@ -5,18 +5,26 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const pw = require('playwright');
-const { startServer, stop, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { startServer, stop, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
 
 test('Saloon: publiceren, reageren, bewaren, filters en mobiele bediening', { skip: geenBrowser(pw) }, async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-saloon-ui-'));
   let srv, browser;
   try {
     srv = await startServer({ env: { RTG_DATA_DIR: tmp, SMTP_URL: '' } });
-    const post = async (pad, body, token) => (await fetch(srv.base + pad, { method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') }, body: JSON.stringify(body) })).json();
+    const post = async (pad, body, token, status = 200) => {
+      const r = await fetch(srv.base + pad, { method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || '') }, body: JSON.stringify(body) });
+      const data = await r.json();
+      assert.equal(r.status, status, pad + ': ' + JSON.stringify(data));
+      return data;
+    };
     const reg = await post('/api/auth/register', { name: 'Saloon Scherm', email: 'scherm@example.test',
       phone: '0612345678', password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg' });
     assert.ok(reg.token);
+    assert.equal(reg.state.user.tier, 'guest', 'registratie verleent geen betaalde pas');
+    await post('/api/wereld/modus', { modus: 'alles', saloon: { bronnen: ['sociaal'] } }, reg.token, 403);
+    maakBetaaldRtgTestaccount(tmp, 'scherm@example.test');
     await post('/api/wereld/modus', { modus: 'alles', saloon: { bronnen: ['sociaal'] } }, reg.token);
     browser = await pw.chromium.launch(browserOpties(pw, { headless: true }));
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -79,6 +87,9 @@ test('Saloon: publiceren, reageren, bewaren, filters en mobiele bediening', { sk
     }
     const maker = await post('/api/auth/register', { name: 'Maker Saloon', email: 'maker-scherm@example.test',
       phone: '0612345678', password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg' });
+    assert.equal(maker.state.user.tier, 'guest');
+    await post('/api/clips/maak', { titel: 'Geen betaalde toegang', duurS: 20, mbGeschat: 4 }, maker.token, 403);
+    maakBetaaldRtgTestaccount(tmp, 'maker-scherm@example.test');
     const clip = await post('/api/clips/maak', { titel: 'Een creator aan het werk', duurS: 20, mbGeschat: 4 }, maker.token);
     assert.ok(clip.id);
     await post('/api/wereld/modus', { modus: 'alles', saloon: { bronnen: ['makers'], plaats: '', vorm: 'overzicht' } }, reg.token);

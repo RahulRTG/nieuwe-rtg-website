@@ -20,6 +20,24 @@ module.exports = function maakMeldingen(deps) {
     DEMO, GIDS_SEED_TIERS, PERSONAS, accounts, bus, crypto, db, eigenaar,
     ensureSupplierDefaults, save, sessions, tokenHash, webpush, nextSseId
   } = deps;
+  // Deze bestaande opslagdeur blijft de enige eigenaar van de abonnementen.
+  // De bezorger krijgt alleen lezen en verlopen endpoint verwijderen mee.
+  const { sendPush, sendPushToUser } = require('./push')({ webpush,
+    gebruikers: {
+      lees: id => db.data.pushSubsUser[id] || [],
+      verwijder(id, endpoint) {
+        db.data.pushSubsUser[id] = (db.data.pushSubsUser[id] || []).filter(s => s.endpoint !== endpoint);
+        save();
+      }
+    },
+    passen: {
+      lees: tier => db.data.pushSubs[tier] || [],
+      verwijder(tier, endpoint) {
+        db.data.pushSubs[tier] = (db.data.pushSubs[tier] || []).filter(s => s.endpoint !== endpoint);
+        save();
+      }
+    }
+  });
 /* DE PASSEN ZIJN DE ENIGE BROADCAST-DOELEN. Een lid-SLEUTEL ('user-<id>') is in
    productie nooit een van deze waarden; een persoonlijke melding die per ongeluk
    een pas als bestemming kreeg, mag daarom nooit als tier-broadcast de deur uit.
@@ -123,37 +141,6 @@ function meld(dest, note, bewaar, opties) {
     if (m) { try { sendPushToUser(m[1], n); } catch (e) {} }
   }
   return n;
-}
-
-// push naar één specifiek account (voor persoonlijke meldingen, bijv. van de RTFoundation)
-function sendPushToUser(userId, note) {
-  if (!webpush || userId == null) return;
-  const subs = (db.data.pushSubsUser[userId] || []).slice();
-  if (!subs.length) return;
-  const payload = JSON.stringify({ title: note.title, body: note.body, icon: '/icon.svg', tag: note.tag });
-  for (const sub of subs) {
-    webpush.sendNotification(sub, payload).catch(err => {
-      if (err && (err.statusCode === 404 || err.statusCode === 410)) {
-        db.data.pushSubsUser[userId] = (db.data.pushSubsUser[userId] || []).filter(s => s.endpoint !== sub.endpoint);
-        save();
-      }
-    });
-  }
-}
-
-function sendPush(tier, note) {
-  if (!webpush) return;
-  const subs = db.data.pushSubs[tier] || [];
-  const payload = JSON.stringify({ title: note.title, body: note.body, icon: '/icon.svg', tag: note.id });
-  for (const sub of subs.slice()) {
-    webpush.sendNotification(sub, payload).catch(err => {
-      // verlopen/ongeldige subscription opruimen
-      if (err && (err.statusCode === 404 || err.statusCode === 410)) {
-        db.data.pushSubs[tier] = (db.data.pushSubs[tier] || []).filter(s => s.endpoint !== sub.endpoint);
-        save();
-      }
-    });
-  }
 }
 
 /* Beveiligingsmeldingen (inbraakdetectie) voor het technische bord. Een kritieke

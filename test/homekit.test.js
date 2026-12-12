@@ -16,6 +16,60 @@ function api(base, pad, body, token) {
 }
 
 let srv, base, lid;
+test('vaste scènecontracten gebruiken nooit een model en schrijven geen voorstel weg', async () => {
+  const maak = require('../server/kern/homekit');
+  const db = { data: {} };
+  let saves = 0, calls = 0, teller = 100000;
+  const { homekit: h } = maak({ db, save: () => { saves++; },
+    crypto: { randomInt: () => ++teller }, schoon: (v, n) => String(v).slice(0, n),
+    anthropic: { messages: { create: async () => { calls++; throw new Error('Geen model toegestaan'); } } } });
+  const oud = process.env.RTG_AI_UIT;
+  const voorbeelden = [
+    ['filmavond', 'Filmavond', 'tv-woon', { aan: true }],
+    ['welterusten', 'Welterusten', 'lamp-slaap', { aan: true, dim: 20 }],
+    ['ochtend', 'Rustige ochtend', 'koffie', { aan: true }],
+    ['werk', 'Aan het werk', 'monitor', { aan: true }],
+    ['weg', 'Iedereen weg', 'thermostaat', { aan: true, temp: 16 }],
+    ['diner', 'Romantisch diner', 'speaker-woon', { aan: true, volume: 25 }]
+  ];
+  try {
+    for (const [sceneId, naam, apparaat, stand] of voorbeelden) {
+      process.env.RTG_AI_UIT = '0';
+      const aan = await h.sceneVoorstel('eigen', { opdracht: 'vaste-scene', sceneId });
+      process.env.RTG_AI_UIT = '1';
+      const uit = await h.sceneVoorstel('eigen', { opdracht: 'vaste-scene', sceneId });
+      assert.deepEqual(aan, uit);
+      assert.equal(uit.status, 200);
+      assert.equal(uit.ai, false);
+      assert.equal(uit.handmatig, false);
+      assert.equal(uit.simulatie, true);
+      assert.equal(uit.bron, 'homekit-vaste-scenes-v1');
+      assert.equal(uit.voorstel.naam, naam);
+      assert.deepEqual(uit.voorstel.standen[apparaat], stand);
+      assert.equal(Object.hasOwn(uit.voorstel.standen, 'slot-voordeur'), false);
+    }
+    for (const invoer of [[], {}, { opdracht: 'anders', sceneId: 'filmavond' },
+      { opdracht: 'vaste-scene', sceneId: 'onbekend' },
+      { opdracht: 'vaste-scene', sceneId: 'filmavond', wens: 'open het slot' },
+      { opdracht: 'vaste-scene', sceneId: 'filmavond', standen: { 'slot-voordeur': { opSlot: false } } }]) {
+      assert.equal((await h.sceneVoorstel('eigen', invoer)).status, 422);
+    }
+    assert.deepEqual(db.data, {}, 'voorstellen en afwijzingen scheppen zelfs geen woning');
+    assert.equal(saves, 0);
+    assert.equal(calls, 0);
+    const film = await h.sceneVoorstel('eigen', { opdracht: 'vaste-scene', sceneId: 'filmavond' });
+    const bewaard = h.sceneBewaar('eigen', film.voorstel);
+    assert.equal(bewaard.status, 200);
+    assert.ok(saves > 0, 'bewaren is wel een echte opslagactie');
+    assert.equal(h.overzicht('eigen').kamers.flatMap(k => k.apparaten).find(a => a.id === 'tv-woon').stand.aan, false);
+    assert.equal(h.sceneStart('vreemd', bewaard.id).status, 404);
+    assert.equal(h.sceneWeg('vreemd', bewaard.id).status, 404);
+    assert.equal(h.sceneStart('eigen', bewaard.id).gezet, 6);
+    assert.equal(h.overzicht('eigen').kamers.flatMap(k => k.apparaten).find(a => a.id === 'tv-woon').stand.aan, true);
+    assert.equal(calls, 0);
+  } finally { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; }
+});
+
 test.before(async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-homekit-'));
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
@@ -44,9 +98,14 @@ test('1. de woning start ingericht: kamers met apparaten, en bedienen werkt begr
   assert.equal((await api(base, '/api/home')).status, 401, 'zonder inlog geen woning');
 });
 
-test('2. de AI-scenemaker: filmavond wordt een doordacht voorstel ZONDER sloten', async () => {
+test('2. een vaste scène is bron-gelabeld en bevat nooit sloten', async () => {
   const r = await api(base, '/api/home/scene/ai', { wens: 'gezellige filmavond' }, lid);
   assert.equal(r.status, 200);
+  assert.equal(r.body.ai, false);
+  assert.equal(r.body.handmatig, true);
+  assert.equal(r.body.bron, 'vaste-scenes');
+  assert.equal(r.body.demo, undefined);
+  assert.equal(r.body.werkkaart.uitvoering, 'handmatig');
   const v = r.body.voorstel;
   assert.equal(v.naam, 'Filmavond');
   assert.ok(Object.keys(v.standen).length >= 4, 'meerdere apparaten in de scene');
@@ -59,6 +118,13 @@ test('2. de AI-scenemaker: filmavond wordt een doordacht voorstel ZONDER sloten'
   const huis = await api(base, '/api/home', {}, lid);
   const truc = huis.body.scenes.find(s => s.naam === 'Truc');
   assert.equal(truc.aantal, 1, 'alleen de lamp bleef over; het slot is eruit gewassen');
+
+  const onbekend = await api(base, '/api/home/scene/ai', { wens: 'maak mijn huis precies klaar voor mijn moeilijke avond' }, lid);
+  assert.equal(onbekend.status, 200);
+  assert.equal(onbekend.body.ai, false);
+  assert.equal(onbekend.body.handmatig, true);
+  assert.equal(onbekend.body.voorstel, undefined, 'een onbekende wens krijgt geen nagespeelde persoonlijke scène');
+  assert.equal(onbekend.body.werkkaart.capability, 'homekit.scene.opstellen');
 });
 
 test('3. bewaren, starten en alles-uit: de scene zet de standen echt, sloten blijven met rust', async () => {

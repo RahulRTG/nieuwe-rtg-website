@@ -49,7 +49,9 @@ const KLASSEN = [
      een ANDER terechtkomt: uw codenaam staat op het bord van deze app. Alles
      eronder blijft tussen u en de app. */
   { sleutel: 'op-een-bord', rang: 4, label: 'Uw codenaam op een ranglijst',
-    betekent: 'Andere spelers van deze app zien uw codenaam en uw score op het bord van deze app. Alleen van deze app, en alleen als u zelf een score instuurt.' }
+    betekent: 'Andere spelers van deze app zien uw codenaam en uw score op het bord van deze app. Alleen van deze app, en alleen als u zelf een score instuurt.' },
+  { sleutel: 'met-gedeelde-inhoud', rang: 5, label: 'Inhoud delen binnen deze app',
+    betekent: 'U kunt inhoud delen met gebruikers en de moderator van deze app. RTG vraagt u vóór iedere publicatie om bevestiging.' }
 ];
 
 const OP_SLEUTEL = new Map(KLASSEN.map(k => [k.sleutel, k]));

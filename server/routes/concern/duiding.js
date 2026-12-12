@@ -11,7 +11,7 @@
 const { duidBestuurder } = require('../../kern/concern/persoon');
 
 module.exports = (kern, { mijn, stuur, nietGevonden }) => {
-  const { app, auth, tijdDuid } = kern;
+  const { app, auth, concern } = kern;
 
   app.post('/api/concern/feit/duid', auth, async (req, res) => {
     const e = mijn(req);
@@ -20,7 +20,7 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
     const naar = await duidBestuurder('bestuurder', { sleutel: b.extern === true ? 'extern' : b.codenaam, extern: b.extern === true },
       kern.keyVanCodenaam);
     if (!naar.ok) return stuur(res, naar);
-    stuur(res, tijdDuid(e.id, String(b.feit || ''), { sleutel: naar.body.sleutel, extern: b.extern === true },
+    stuur(res, concern.tijdDuid(e.id, String(b.feit || ''), { sleutel: naar.body.sleutel, extern: b.extern === true },
       { bronSoort: b.bronSoort, bronDetail: b.bronDetail, wie: req.session.key }));
   });
 };

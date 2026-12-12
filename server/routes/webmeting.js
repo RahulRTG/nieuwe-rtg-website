@@ -7,7 +7,8 @@
    lezen die er werkt. Dat is geen slordigheid maar dezelfde regel van twee
    kanten bekeken. */
 module.exports = (kern) => {
-  const { app, auth, webmaker, supplierAuth, managerOnly, officeAuth } = kern;
+  const { app, auth, supplierAuth, managerOnly, officeAuth } = kern;
+  const { webmaker } = kern.webBeheer;
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 
   app.post('/api/site/cijfers', auth, (req, res) => stuur(res, webmaker.cijfers(req.session.key, (req.body || {}).id)));

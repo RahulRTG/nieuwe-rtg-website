@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Bouw de Rust-motor los van de kleine Node-runtime-image. Cargo gebruikt het
 # vastgezette Cargo.lock; de uiteindelijke container krijgt alleen de binary.
-FROM rust:1.99-slim@sha256:2752b332db73fdbb7dc576f06c82ed1f312005784ef913d7e04a28f5f55dc581 AS motor-builder
+FROM rust:1.99-slim@sha256:f6c4a35d21dbb3c89d7a8d056c193e94fc09037f2b58dd858b09c39a47dd02d7 AS motor-builder
 WORKDIR /src/motor
 COPY motor/Cargo.toml motor/Cargo.lock ./
 COPY motor/src ./src
@@ -18,7 +18,10 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # De back-upsidecar gebruikt pg_dump uit het officiële PostgreSQL-image en
 # alleen de OpenSSL-CLI extra. Daarmee kan hij naar een publieke sleutel
 # versleutelen zonder ooit de offline privésleutel te bezitten.
-FROM postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873 AS backup-runtime
+# De major volgt de database in Compose. Een pg_restore 19 stuurt onder
+# andere transaction_timeout, dat PostgreSQL 16 weigert. De echte terugzetproef
+# in CI bewaakt de combinatie, niet alleen het kunnen maken van een dump.
+FROM postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685 AS backup-runtime
 RUN apk add --no-cache openssl
 COPY scripts/docker/backup.sh /usr/local/bin/rtg-backup
 COPY scripts/docker/herstel.sh /usr/local/bin/rtg-herstel
@@ -30,7 +33,7 @@ RUN chmod 0555 /usr/local/bin/rtg-backup /usr/local/bin/rtg-herstel
 # vandaar dat --experimental-sqlite uit de hele boom is); de ondergrens staat
 # in package.json (engines) en wordt afgedwongen in server/server.js, vóór
 # het eerste require.
-FROM node:26-slim@sha256:0d1e33586362bb9e608c4e751e7a9e7edb55c9ac11461ed5666af696cc461dd4
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 
 # Alleen productie-afhankelijkheden; de dev-tools (terser, axe) horen niet in de
 # runtime-image. npm ci is reproduceerbaar op basis van de lockfile.

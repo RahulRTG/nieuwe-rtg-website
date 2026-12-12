@@ -30,9 +30,10 @@ function scherm(antwoord) {
   const ketens = [];
   const meldingen = [];
   const elementen = {};
-  const document = { getElementById: id => (elementen[id] = elementen[id] || { textContent: '', innerHTML: '' }) };
+  const document = { getElementById: id => (elementen[id] = elementen[id] || { textContent: '', innerHTML: '', querySelectorAll: () => [] }) };
   const window = {
     RTGWerk: {
+      sessieVersie: () => 0, bijSessiewissel: () => {},
       api: () => {
         const p = Promise.resolve(antwoord);
         return { then: (ja, nee) => { const q = p.then(ja, nee); ketens.push(q); return q; } };
@@ -68,4 +69,15 @@ test('een volledig antwoord vult het scherm zoals altijd', async () => {
   assert.equal(s.elementen.wWie.textContent, 'Mira · Bar · team');
   assert.equal(s.elementen.wRuimte.textContent, 'De Zaak (WR1)');
   assert.deepEqual(s.meldingen, []);
+});
+
+test('bestaande uitgaven-, onboarding- en nieuwsbronnen worden zichtbaar', async () => {
+  const s = scherm({ status: 200, body: { wie: { naam: 'Mira' }, werkruimte: { naam: 'Werk', code: 'W' },
+    blokken: { uitgaven: { wachtOpGoedkeuring: 3 },
+      mensen: { inDienstNietAf: 2, wachtOpRollen: 1, aanmeldingenOpen: 4 },
+      nieuws: { aantal: 1, berichten: [{ titel: 'Nieuwe werkafspraak' }] } } } });
+  assert.deepEqual(await zonderFouten(s), []);
+  const html = s.elementen.wBlokken.innerHTML;
+  for (const tekst of ['Uitgaven', '3 wachten op goedkeuring', 'Onboarding', '2 niet afgerond',
+    '1 wachten op rollen', '4 open aanmeldingen', 'Nieuws', 'Nieuwe werkafspraak']) assert.ok(html.includes(tekst), tekst);
 });

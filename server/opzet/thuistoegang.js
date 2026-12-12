@@ -1,0 +1,9 @@
+/* Beperkte interfaces voor leden en zaakhosts.
+   De bestaande eigendoms- en bevoegdheidscontrole blijft in de domeindienst.
+   Alleen de benoemde methoden worden gedeeld; bronopslag en de ophaler niet. */
+'use strict';
+const dienst = require('./dienstlezing');
+module.exports = bronnen => Object.freeze({
+  thuisLid: dienst(bronnen.thuis, ["thuisAnnuleer","thuisBericht","thuisBerichten","thuisBeslis","thuisBlokkeer","thuisBoek","thuisCheckin","thuisCheckuit","thuisCoHost","thuisDetail","thuisHostBord","thuisHuisReviews","thuisHuisZet","thuisMijnHuizen","thuisMijnReizen","thuisReview","thuisSlimmePrijs","thuisTypes","thuisWensLijst","thuisWensToggle","thuisZakelijkZet","thuisZoek"]),
+  thuisZaak: dienst(bronnen.thuis, ["thuisBericht","thuisBerichten","thuisBeslis","thuisBlokkeer","thuisCheckuit","thuisHostBord","thuisHuisZet","thuisMijnHuizen","thuisReview","thuisSlimmePrijs","thuisZakelijkBord","thuisZakelijkZet"])
+});

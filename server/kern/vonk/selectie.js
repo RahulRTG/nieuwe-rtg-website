@@ -43,7 +43,7 @@ module.exports = (ctx) => {
 
   /* ---- profiel en wensen (alles op codenaam; alleen de stad is zichtbaar) ---- */
 
-  function pastBij(a, b) { // valt b binnen de wensen van a?
+  function voldoetAanMatchwensen(a, b) { // valt b binnen de wensen van a?
     if (!a.zoekt.includes(b.geslacht)) return false;
     if (b.leeftijd < a.leeftijdMin || b.leeftijd > a.leeftijdMax) return false;
     const afstand = km(a, b);
@@ -59,7 +59,7 @@ module.exports = (ctx) => {
     const basis = Object.entries(d().profielen)
       .filter(([k, p]) => k !== key && p.actief !== false
         && !geblokkeerd(key, k)
-        && pastBij(ik, p) && pastBij(p, ik)
+        && voldoetAanMatchwensen(ik, p) && voldoetAanMatchwensen(p, ik)
         && !likeVan(key, k) && !matchTussen(key, k));
     const door = basis.filter(([, p]) => hardePoort(ik, p));
     const wegDoorEis = basis.length - door.length;   // wat de harde eisen ECHT weghaalden

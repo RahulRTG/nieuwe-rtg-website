@@ -2,7 +2,8 @@
    Voor iedereen die is ingelogd, ook de gratis gast: advies vragen mag
    altijd; wat je vervolgens mag installeren bepalen de bibliotheek-routes. */
 module.exports = (kern) => {
-  const { app, auth, bibliothecaris } = kern;
+  const { app, auth } = kern;
+  const { bibliothecaris } = kern.leerBibliotheek;
 
   app.post('/api/bieb/ai', auth, async (req, res) => {
     try {

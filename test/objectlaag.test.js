@@ -41,6 +41,8 @@ function kernMet(over) {
     comm: { isAanwezig: () => false }
   };
   Object.assign(k, over || {});
+  k.sociaalInzage = Object.freeze({ socialConnecties: k.socialConnecties });
+  delete k.socialConnecties;
   return k;
 }
 const laag = (over) => maakObjectlaag({ kern: kernMet(over) }).objectlaag;

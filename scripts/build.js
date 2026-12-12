@@ -107,6 +107,7 @@ function stempelBouw() {
     'shared/command/verdeler.js', 'shared/command/bank.js', 'shared/command/praat.js',
     'shared/command/inlogpoort.js', 'shared/command/bladhaak.js', 'shared/command/romp.js',
     'shared/command/geheugen.js', 'shared/command/beginscherm.js', 'shared/command/bladstand.js',
+    'shared/command/surfaces.js',
     'shared/command/werktafel.js',
     'shared/command.css', 'shared/objectverwijzing.js', 'shared/rtg-schil.js']
     .map(p => path.join(PUB, p)).concat(interfaceDelen.sort());
@@ -181,12 +182,16 @@ function stempelServiceWorkers() {
 (async () => {
   require('./workspace-worlds').schrijf();
   require('./world-widgets').schrijf();
-  require('./websitewaarheid').schrijf();
   const gebundeld = schrijfBundels();
   console.log('[build] gebundeld: ' + (gebundeld.length ? gebundeld.join(', ') : 'bundels al actueel'));
+  // Minify moet de definitieve bouwstempel lezen, ook bij de eerste build.
+  stempelBouw();
   await minifyGedeeld();
   await minifyServe();
-  stempelBouw();
   stempelServiceWorkers();
+  /* Beeldbewijs bindt aan de definitieve schermbron. Bij stale bewijs faalt
+     deze build nog steeds, maar staan de bronnen nu klaar voor één echte
+     websitebeelden-meting; de volgende build verandert die bytes niet meer. */
+  require('./websitewaarheid').schrijf();
   console.log('[build] klaar.');
 })().catch((e) => { console.error('[build] mislukt:', e); process.exit(1); });

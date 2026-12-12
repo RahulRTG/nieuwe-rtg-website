@@ -15,7 +15,7 @@
    1. EEN DEEL DAT NIETS AFLEVERDE. Zonder controle telt dit script drie kwart
       van de ronde op, vindt netjes nul fouten en meldt groen. Daarom: er moeten
       evenveel metingen zijn als delen beloofd, en samen moeten ze ALLE schermen
-      hebben gezien die scripts/schermen.js kent.
+      hebben gezien die de centrale fysieke HTML-inventaris kent.
    2. EEN DEEL DAT MINDER SCHERMEN ZAG DAN HET DACHT. Dezelfde controle vangt
       dat: het aantal opgetelde schermen moet exact kloppen, niet ongeveer.
    3. HET BUDGET PER DEEL. Dat is de fout die dit hele bestand voorkomt -- zie
@@ -27,7 +27,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { alleSchermen } = require('./schermen');
+const bronbereik = require('./lib/schermbronnen').selectie('html-bronnen');
 const oordeel = require('./lib/a11yoordeel');
 
 const ROOT = path.join(__dirname, '..');
@@ -68,7 +68,7 @@ if (verwachteDelen && delen.length !== verwachteDelen) {
 }
 
 const samen = oordeel.telOp(delen);
-const verwachteRoutes = alleSchermen().concat(['/site/404.html']).sort();
+const verwachteRoutes = bronbereik.documenten.map(d => d.route).sort();
 const verwachteSchermen = verwachteRoutes.length;
 if (samen.paginas !== verwachteSchermen) {
   console.error('[a11y] de delen samen zagen ' + samen.paginas + ' schermen, en er zijn er ' +
@@ -108,6 +108,7 @@ console.log(uit.samenvatting);
    NADAT deelgetal, routebereik, browseridentiteit en het gezamenlijke budget
    geldig zijn bevonden. Een half oordeel mag nooit een bewijsbestand worden. */
 if (metingUit) {
+  samen.bronbereik = bronbereik.verantwoording;
   const tijdelijk = metingUit + '.tmp-' + process.pid;
   fs.writeFileSync(tijdelijk, JSON.stringify(samen, null, 1) + '\n');
   fs.renameSync(tijdelijk, metingUit);

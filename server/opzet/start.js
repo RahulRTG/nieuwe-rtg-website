@@ -38,7 +38,7 @@ module.exports = function start(deps) {
     log, db, accounts, save, eigenaar, webpush, kern,
     checkpointSqlite, checkpointGrootboek,
     initRealtime, startGedeeld, startSqliteSync, startPostgres, flushBijAfsluiten,
-    DEMO, PRODUCTION, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, media
+    DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, media
   } = deps;
 
   require('./afsluiters')({ app, path, PUBLIC_DIR, log });
@@ -48,8 +48,8 @@ module.exports = function start(deps) {
   });
 
   require('./opslagstart')({ log, accounts, initRealtime, startGedeeld, startSqliteSync,
-    startPostgres, DEMO, zetEigenaarsAccount,
-    // de papieren van het demopersoneel; draait daar direct na initRealtime()
+    startPostgres, DEMO, STORE, zetEigenaarsAccount,
+    // Lokaal na initRealtime(); bij PG binnen de pre-ready fase na de accountspiegel.
     demoPapieren: () => require('../kern/staffseed-papieren').zaaiPapieren({
       db, save, accounts, findSupplier: kern.findSupplier, log }) });
 
@@ -70,6 +70,9 @@ module.exports = function start(deps) {
        processtoring strandde, blijft niet op een nieuwe providerretry wachten. */
     if (kern.betaalWaarheid && typeof kern.betaalWaarheid.ronde === 'function')
       kern.betaalWaarheid.ronde().catch(e => log.uitzondering(e, { bron: 'betaalwaarheid-herstel' }));
+    if (kern.aanmeldingen?.automatisch) kern.aanmeldingen.automatisch.ronde()
+      .then(r => { if (r.fouten?.length) log.warn('Abonnementen vragen herstel', { aantal: r.fouten.length }); })
+      .catch(e => log.uitzondering(e, { bron: 'abonnementen-herstel' }));
   }, RONDE_MS).unref();
 
   /* Een IdP-retry blijft gewenst, maar is niet de enige herstelmotor. Een na
@@ -95,9 +98,11 @@ module.exports = function start(deps) {
     /* en de posities die bij een melding of venster horen: elk domein wist zijn
        eigen (NAVIGATIE.md N18, N19). Een naam die ontbreekt veegt niets. */
     sosVeeg: [(t, data) => require('../kern/voertuigsos').vergeetVoertuigSos(data.boekingen, t)].concat(
-      ['ontmoetVergeetSosPosities', 'veiligVergeetSosPosities', 'veiligVergeetVerlopenPlekken',
-        'bevVergeetSosPosities', 'bevVergeetRondePosities']
-        .map(n => (t) => (typeof kern[n] === 'function' ? kern[n](t) : 0))),
+      [() => kern.ontmoetVergeetSosPosities,
+        () => kern.veiligheidBewaren?.veiligVergeetSosPosities,
+        () => kern.veiligheidBewaren?.veiligVergeetVerlopenPlekken,
+        () => kern.bevVergeetSosPosities, () => kern.bevVergeetRondePosities]
+        .map(lees => (t) => { const veeg = lees(); return typeof veeg === 'function' ? veeg(t) : 0; })),
     // sollicitatiepost op de leidingsplek van RTMail (584A): de ronde blijft van het domein
     leidingVeeg: (t) => (kern.rtmailBewaar ? kern.rtmailBewaar.leiding.ronde(t,
       { meld: (...a) => kern.beveilig && kern.beveilig.meld(...a) }) : null) });

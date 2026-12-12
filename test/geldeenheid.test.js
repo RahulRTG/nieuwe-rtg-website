@@ -35,6 +35,7 @@
    in scripts/check.js: hij mag krimpen en nooit groeien.
 
    Draai los: node --test test/geldeenheid.test.js */
+// @rtg-registercontrole
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

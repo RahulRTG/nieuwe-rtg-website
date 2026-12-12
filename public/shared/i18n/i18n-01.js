@@ -392,7 +392,8 @@
       // spreken. Daarna verschijnt één duidelijke keuze.
       this._lijst = this._alleTalen || WERELD || Object.keys(LANGS).map(c => ({ code: c, naam: LANGS[c].native, en: LANGS[c].label }));
       this._aanbevolen = recommended || 'en';
-      const kanSpreken = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+      const browserSpraakMag = !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraakherkenning === true);
+      const kanSpreken = browserSpraakMag && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
       const tekst = {
         aria: this.t('language.chooser.aria', 'Kies uw taal'),
         label: this.t('language.chooser.label', 'Taal'),

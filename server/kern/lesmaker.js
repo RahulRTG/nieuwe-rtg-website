@@ -107,7 +107,7 @@ module.exports = ({ db, save, crypto, schoon, anthropic, leeftijdInstr }) => {
   }
 
   /* ---- de kinderkant: meedoen, kijken, antwoorden ---- */
-  function doeMee(c, naam) {
+  function neemDeelAanLes(c, naam) {
     opruimen();
     const les = vind(c);
     if (!les) return { status: 404, error: 'Deze klascode bestaat niet (meer). Vraag de juf of meester om de code op het bord.' };
@@ -157,5 +157,5 @@ module.exports = ({ db, save, crypto, schoon, anthropic, leeftijdInstr }) => {
     return { status: 200, goed, punten, score: d.score };
   }
 
-  return { lesmaker: { maakLes, leraar, volgende, sluit, doeMee, kijk, antwoord } };
+  return { lesmaker: { maakLes, leraar, volgende, sluit, doeMee: neemDeelAanLes, kijk, antwoord } };
 };

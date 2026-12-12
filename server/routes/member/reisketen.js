@@ -25,4 +25,8 @@ module.exports = kern => {
   }));
   app.post('/api/reisbureau/keten/nazorg', auth, (req, res) => antwoord(req, res, actor(req),
     a => reisketen.vraagNazorg(a, req.body || {})));
+  app.post('/api/reisbureau/keten/programma/feedback', auth, (req, res) => {
+    if (gegevensStop(req, res, 'reservering')) return;
+    return antwoord(req, res, actor(req), a => reisketen.reizigersfeedback(a, req.body || {}));
+  });
 };

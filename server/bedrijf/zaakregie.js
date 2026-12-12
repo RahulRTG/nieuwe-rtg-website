@@ -40,7 +40,7 @@ module.exports = function hangZaakregie(sctx) {
     return {
       tenantVanWerkruimte: code => kern.tenant.register.vanWerkruimte(code),
       werkruimtesVan: account => kern.tenant.brug.werkruimtesVan(account),
-      employmentVanPersoon: (account, oud) => kern.employmentVanPersoon(account, oud),
+      employmentVanPersoon: (account, oud) => kern.concernWerk.employmentVanPersoon(account, oud),
       vertegenwoordigingMijn: account => kern.vertegenwoordiging.mijn(account),
       serviceMachtigingenVan: account => kern.serviceMachtiging.lijst({ mens: account, max: 100 })
     };

@@ -5,6 +5,45 @@ const { browserOpties, geenBrowser, laadPlaywright, startServer, stop, pasAppAdr
 const edgeCore = require('../public/shared/rtg-adaptive-edge-core.js');
 const pw = laadPlaywright();
 
+test('een wachtende contextverversing behoudt Rahul-invoer tot de echte Enter-submit',
+  { skip: geenBrowser(pw) }, async () => {
+  const browser = await pw.chromium.launch(browserOpties(pw));
+  try {
+    const page = await browser.newPage();
+    await page.setContent('<div id="rtgCommand"><form class="cmd-vraagvorm"><input></form></div><section id="sheet"></section>');
+    await page.addScriptTag({ path: require('node:path').join(__dirname, '../public/shared/rtg-adaptive-edge-controls.js') });
+    await page.addScriptTag({ path: require('node:path').join(__dirname, '../public/shared/rtg-adaptive-edge-services.js') });
+    const queued = await page.evaluate(() => {
+      const frames = []; let refresh;
+      window.__vragen = [];
+      document.querySelector('.cmd-vraagvorm').addEventListener('submit', event => {
+        event.preventDefault(); window.__vragen.push(event.target.querySelector('input').value);
+      });
+      window.RTGAdaptiveEdgeInput = { reflect() {} };
+      window.RTGAdaptief = { context: () => ({ acties: [] }), voorNu: () => [], opContext(fn) { refresh = fn; } };
+      const rt = { doc: document, win: { requestAnimationFrame(fn) { frames.push(fn); return frames.length; }, cancelAnimationFrame() {} },
+        sheet: document.getElementById('sheet'), host: document.getElementById('sheet'), model: { state: 'expanded', deck: 'rahul' } };
+      window.RTGAdaptiveEdge = { setState(state) { rt.model.state = state; } };
+      window.RTGAdaptiveEdgeControls.start(rt);
+      const raf = window.requestAnimationFrame;
+      window.requestAnimationFrame = fn => { frames.push(fn); return frames.length; };
+      refresh(); // Alleen deze ene frame wordt tot na het invullen vastgehouden.
+      window.requestAnimationFrame = raf;
+      window.__flushContextFrame = () => frames.shift()();
+      window.__stopControls = () => rt.controlsStop();
+      return { frames: frames.length, active: document.activeElement.tagName, state: rt.model.state };
+    });
+    assert.equal(queued.frames, 1, JSON.stringify(queued));
+    const question = page.getByRole('textbox', { name: 'Vraag Rahul', exact: true });
+    await question.fill('open videobellen');
+    await page.evaluate(() => window.__flushContextFrame());
+    assert.equal(await question.inputValue(), 'open videobellen', 'de geplande frame verliest geen ingetypte opdracht');
+    await question.press('Enter');
+    assert.deepEqual(await page.evaluate(() => window.__vragen), ['open videobellen']);
+    await page.evaluate(() => window.__stopControls());
+  } finally { await browser.close(); }
+});
+
 const SCHERMEN = [
   ['/apps/foundation/os-publiek.html', 'foundation', { width: 390, height: 844 }],
   ['/apps/foundation/os-publiek.html', 'foundation', { width: 1366, height: 900 }]
@@ -255,19 +294,20 @@ test('Edge voert appbediening uit, controleert actuele beschikbaarheid en sluit 
     }, account.token);
     const page = await context.newPage();
     await page.goto(await pasAppAdres(base, account.token), { waitUntil: 'domcontentloaded' });
-    await wacht(page, '/apps/app.html');
+    await page.locator('.ds-edge-command__lips').waitFor({state:'visible'});
     await page.waitForSelector('#rtgCommand[data-stand="open"]');
+    await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
     assert.equal(await page.locator('.cmd-balk').isVisible(), false);
 
-    await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]').click();
+    await require('./helper').edgeRahul(page);
     await page.locator('.rtg-adaptive-question input').fill('open LIFE');
     await page.locator('.rtg-adaptive-question button').click();
-    await page.waitForFunction(() => Array.from(document.querySelectorAll('.cmd-pane iframe'))
+    await page.waitForFunction(() => Array.from(document.querySelectorAll('.ds-command-pane iframe'))
       .some(frame => frame.getAttribute('src') === '/apps/rtg.html'));
     assert.equal(await page.locator('.cmd-praat').isVisible(), true, 'the existing reply remains readable above Edge');
     await require('./helper').edgeActies(page);
     await page.locator('.rtg-adaptive-controls').getByRole('button', { name: 'Sluit dit werkblad', exact: true }).click();
-    await page.waitForSelector('.cmd-pane', { state: 'detached' });
+    await page.waitForSelector('.ds-command-pane', { state: 'detached' });
 
     // A retained proxy must recheck its original control at the moment of use.
     await page.evaluate(() => {
@@ -432,18 +472,39 @@ test('de balk flikkert niet bij een scroll van de software, en een wiel werkt zo
       } finally { await page.close(); }
     });
 
-    await t.test('landing: een wiel omlaag geeft peek, ook zonder Edge 2', async () => {
+    await t.test('publiek magazine: alleen het artikel scrollt en een geopende Edge wordt daarbij weer transparant', async () => {
       const page = await context.newPage();
       await page.clock.install(); // volgBalk laat de nepklok springen
       try {
         await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('.rtg-experience-edge .rtg-adaptive-bar');
-        await page.waitForFunction(() => document.querySelector('.rtg-adaptive-edge').dataset.rtgAdaptiveState === 'dock');
+        await page.waitForSelector('body[data-magazine-view="cover"] .ds-public-edge-toggle');
+        assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(),false);
         await page.mouse.move(195, 420);
-        const m = await volgBalk(page, () => page.mouse.wheel(0, 700), 700);
+        const cover = await volgBalk(page, () => page.mouse.wheel(0, 700), 700);
+        assert.equal(cover.y,0,'het vaste magazine krijgt geen verticale scroll door een wiel');
+        await page.goto(base + '/#artikel-interview', { waitUntil: 'domcontentloaded' });
+        await page.locator('#magazineDetailContent > #artikel-interview').waitFor({state:'visible'});
+        await page.waitForSelector('.ds-public-edge[data-public-quiet-bound="true"]');
+        await page.evaluate(()=>document.fonts.ready);
+        await page.locator('#rtg-lang-modal[aria-modal="true"]').waitFor({state:'attached'});
+        assert.equal(await page.locator('#rtg-lang-modal').evaluate(el=>el.open),false,'de echte taalcatalogus heeft een gesloten dialoog klaargezet');
+        await page.locator('.ds-public-edge-toggle').click();
+        assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(),true,'de echte lippenknop opent de Edge');
+        await page.mouse.move(195,420);
+        const before=await page.evaluate(()=>{window.__publicWheelDelivered=false;document.addEventListener('scroll',()=>{window.__publicWheelDelivered=true;},{once:true});return scrollY;});
+        const m = await volgBalk(page, async () => {
+          await page.mouse.wheel(0,700);await page.clock.runFor(350);
+          await page.waitForFunction(()=>window.__publicWheelDelivered===true);
+          // De nepklok bestuurt de Edge-timers, niet de native wielanimatie.
+          // Een eerste scroll-event bewijst nog niet de vereiste verplaatsing.
+          await page.waitForFunction(y=>scrollY>y+100,before);
+        }, 700);
         assert.equal(m.edge2, false, 'de landing hoort zonder Edge 2 te draaien; dan meet deze proef de verkeerde weg');
-        assert.ok(m.y > 100, 'het wiel scrolde de landing niet (' + m.y + ')');
-        assert.ok(m.standen.includes('peek'), 'een wiel op de landing gaf geen peek: ' + m.standen.join(' > '));
+        assert.ok(m.y > before+100, 'het wiel scrolde het geopende artikel niet (' + before+' -> '+m.y + ')');
+        assert.ok(m.standen.includes('dock'),'een gesloten taaldialoog blokkeert geen native Edge-sluiting: '+m.standen.join(' > '));
+        assert.equal(await page.locator('.rtg-adaptive-bar').isVisible(),false);
+        assert.equal(await page.locator('.ds-public-edge-toggle').getAttribute('aria-expanded'),'false');
+        assert.equal(await page.locator('.ds-public-edge-toggle').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
       } finally { await page.close(); }
     });
   } finally {

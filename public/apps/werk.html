@@ -44,6 +44,7 @@
 <link href="/ds/componenten/cookie.css" rel="stylesheet">
 <link href="/ds/componenten/samen.css" rel="stylesheet">
 <link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+<link href="/ds/componenten/werkos.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
 <link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
@@ -74,8 +75,9 @@
         <p><b id="wWie">-</b></p>
         <p class="stil" id="wRuimte"></p>
         <p class="stil h-mt50">Snelle acties: <span id="wActies"></span></p>
+        <section aria-label="Beschikbare werkcommando's"><h3>Met bevestiging uitvoeren</h3><div id="wCommandos"></div></section>
       </div>
-      <div class="kpis" id="wBlokken"></div>
+      <div class="ds-werkos-overzicht" id="wBlokken"></div>
       </article><article class="wk-view wk-attention"><div class="wk-ey">OPERATIONS UNIVERSE</div><h2>Wat vraagt aandacht?</h2>
       <div class="kaart">
         <div class="kop">Waarschuwingen</div>
@@ -140,6 +142,19 @@
       <article class="wk-view">
         <div class="wk-ey">TENANT STATUS &middot; WAT WIJ HARD KUNNEN MAKEN</div>
         <h2 id="stKop">Uw organisatie.</h2>
+        <section class="kaart" id="wkBedrijfsprofiel" aria-label="Bedrijfsstructuur">
+          <h3>Bedrijfsstructuur</h3>
+          <p>Bekijk de actuele vestigingen en activiteiten waarvoor u eigenaar of bevoegd beheerder bent.</p>
+          <button class="knop" type="button" data-bedrijfsprofiel-open>Activiteiten bekijken</button>
+          <div data-bedrijfsprofiel-uit role="status" aria-live="polite"></div>
+        </section>
+        <section class="kaart" id="wkRegels" aria-label="Bedrijfsregels">
+          <h3>Goedkeuringsregels</h3>
+          <p>Vergelijk eerst de gevolgen van een drempel. Opslaan vraagt daarna een afzonderlijke bevestiging met uw persoonlijke beheerbevoegdheid.</p>
+          <button class="knop" type="button" data-regels-open>Regels bekijken</button>
+          <div data-regels-inhoud></div>
+          <p data-regels-status role="status" aria-live="polite"></p>
+        </section>
         <p class="stil" id="stLet"></p>
         <div class="kaart"><div class="kop">Levensloop en contract</div><div id="stContract"></div></div>
         <div class="kaart"><div class="kop">Wat wij kunnen aantonen</div><div id="stWaar"></div></div>
@@ -167,9 +182,12 @@
 <script src="/apps/werk/kern.js"></script>
 <script src="/apps/werk/merk.js"></script>
 <script src="/apps/werk/start.js"></script>
+<script src="/apps/werk/command-catalogus.js"></script>
+<script src="/apps/werk/module-context.js"></script>
 <script src="/apps/werk/modules.js"></script>
 <script src="/apps/werk/acties.js"></script>
 <script src="/apps/werk/uitgaven.js"></script>
+<script src="/apps/werk/startacties.js"></script>
 <script src="/apps/werk/praktijk-regio.js"></script>
 <script src="/apps/werk/praktijk-extern.js"></script>
 <script src="/shared/accountdeur.js"></script>
@@ -181,10 +199,15 @@
 <script src="/apps/werk/praktijk-team.js"></script>
 <script src="/apps/werk/app.js"></script>
 <script src="/apps/werk/status.js"></script>
+<script src="/apps/werk/regels.js"></script>
+<script src="/apps/werk/bedrijfsprofiel.js"></script>
 <script src="/apps/werk/bijstand.js"></script>
+<script src="/apps/werk/command-herstel.js"></script>
+<script src="/apps/werk/command-broker.js"></script>
 <script src="/apps/werk/command.js"></script>
 <script src="/apps/werk/ai-toggle.js"></script>
 <script src="/apps/werk/command-entry.js"></script>
+<script src="/apps/werk/object-entry.js"></script>
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>

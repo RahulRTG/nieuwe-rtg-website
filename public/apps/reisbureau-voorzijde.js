@@ -9,7 +9,7 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&a
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_member_token'); } catch (e) {}
 const api = window.RTGReisbureauApi(TOKEN);
 const taal = () => document.documentElement.lang || 'nl';
-const euro = n => new Intl.NumberFormat(taal(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+const euro = n => new Intl.NumberFormat(taal(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 }).format(Number(n) || 0);
 /* Sfeerbeeld uit eigen huis, geen beeld van de bestemming zelf: er bestaat
    (nog) geen herkomstbeeld per reis, dus het beeld beweert geen plek. */
 const BEELD = ['/images/worlds/heritage/travel-heritage-v2.jpg', '/campagne/jet.jpg', '/campagne/palacio.jpg'];
@@ -30,6 +30,7 @@ function welkom(gast) {
 
 let ALLE = [], HUIDIG = null, travelFlow = null;
 const AANVRAGEN = window.RTGReisbureauAanvragen({ $, esc, api, meld });
+const ADVIES = TOKEN ? window.RTGReisbureauAdvies({ $, esc, api, meld, euro, openReis }) : null;
 /* Meenemen (shared/uitvoer.js): de reizen die klaarstaan, met de velden los.
    Eigen aanvragen staan hier niet in; dit is de etalage. */
 if (window.RTGUitvoer) RTGUitvoer.bron(function () {
@@ -47,6 +48,7 @@ async function laad() {
   let d;
   try { d = await api('/api/reisbureau'); } catch (e) { $('#lijst').innerHTML = '<div class="ds-status ds-status--binnen"><p class="ds-status__tekst">' + esc(e.message) + '</p></div>'; return; }
   ALLE = d.reizen || [];
+  ADVIES.toonBestemmingen(ALLE);
   $('#lijst').innerHTML = ALLE.length ? '<div class="ds-collectie__raster">' + ALLE.map(kaart).join('') + '</div>' : welkom(false);
   $('#travelAdvice').hidden = !ALLE.length;
   /* Een andere ingang (Reizen & Veilig) mag een wens of een reis MEEGEVEN, nooit
@@ -64,24 +66,9 @@ async function laad() {
   $('#lijst').querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => openReis(b.dataset.id)));
   AANVRAGEN.laadMijn();
 }
-function bericht(tekst, eigen) { return '<p class="ds-gesprek__bericht' + (eigen ? ' ds-gesprek__bericht--eigen" data-user-content' : '"') + '>' + tekst + '</p>'; }
-const GEEN = 'Er is op dit moment geen passende reis beschikbaar. Uw reiswens is niet verstuurd en er is niets geboekt.';
-async function advies() {
-  const wens = $('#adviesIn').value.trim();
-  if (!wens) { meld('Vertel eerst waar je zin in hebt.'); return; }
-  const uit = $('#adviesUit'), eigen = bericht(esc(wens), true);
-  uit.innerHTML = eigen + bericht('Rahul denkt mee...');
-  try {
-    const d = await api('/api/reisbureau/advies', { wens });
-    if (d.reis) {
-      uit.innerHTML = eigen + bericht('<b>' + esc(d.reis.titel) + '</b> · ' + esc(d.reden)) + '<div><button class="ds-knop ds-knop--stil ds-knop--klein" type="button" id="adviesOpen">Bekijk</button></div>';
-      $('#adviesOpen').addEventListener('click', () => openReis(d.reis.id));
-    } else uit.innerHTML = eigen + bericht(GEEN);
-  } catch (e) { uit.innerHTML = eigen + bericht(e.status === 404 ? GEEN : esc(e.message)); }
-}
-function openReis(id) {
+function openReis(id, voorwaarden) {
   const next = ALLE.find(r => r.id === id); if (!next) return;
-  if (travelFlow.open(next)) {
+  if (travelFlow.open(next, voorwaarden)) {
     HUIDIG = next;
     $('#bladBeeld').setAttribute('src', BEELD[Math.max(0, ALLE.indexOf(next)) % BEELD.length]);
     $('#bladNaam').textContent = HUIDIG.titel;
@@ -130,7 +117,6 @@ else {
       $('#travelAdvice').scrollIntoView({ block: 'center' }); $('#adviesIn').focus();
     }
   });
-  $('#adviesGo').addEventListener('click', advies);
   $('#bladTerug').addEventListener('click', () => $('#blad').close());
   /* Escape sluit het blad niet terwijl een aanvraag onderweg is (dan staat Terug uit). */
   $('#blad').addEventListener('cancel', e => { if ($('#bladTerug').disabled) e.preventDefault(); });

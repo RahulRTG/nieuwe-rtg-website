@@ -33,7 +33,7 @@ const MAX = 5000;
    De waarheid "wat is er in zaak X gebeurd" staat daarmee op precies één
    plek -- wat LAT.md regel 4 vraagt. */
 let releaseidentiteit = null; // lui geladen en daarna onthouden: zie de toelichting in opzet/handeling.js
-function maakJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
+function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
   let werkVak = null;
   const bron = typeof vak === 'function' ? vak : (() => opslag.vak());
   const V = () => werkVak || (auditOpslag ? auditOpslag.view() : bron());
@@ -171,4 +171,4 @@ function maakJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
     aantal: () => tellerLees(), venster: () => lijst().length, MAX };
 }
 
-module.exports = { maakJournaal };
+module.exports = { maakJournaal: maakCommandJournaal };

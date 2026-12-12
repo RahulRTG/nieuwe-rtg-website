@@ -1,0 +1,30 @@
+/* De verkoper boekt een factuur af of herstelt zijn vergissing.
+   Bevoegdheid, idempotentie en de bestaande duurzame bundel blijven behouden. */
+'use strict';
+module.exports = ({ store, nu, factuurSave, sseToSupplier, ctx }) => {
+  /* Een openstaande factuur afboeken. Alleen de VERKOPER mag dat, want alleen
+     hij weet of het geld binnen is; een koper die zijn eigen factuur op betaald
+     zet, is geen betaling maar een bewering. Idempotent, en terugdraaien mag
+     ook -- een vergissing hoort herstelbaar te zijn. */
+  function factuurBetaald(id, verkoperCode, betaald) {
+    const f = store().facturen.find(x => x.id === String(id || ''));
+    if (!f) return { status: 404, error: 'Deze factuur bestaat niet.' };
+    if (!verkoperCode || f.verkoper.code !== verkoperCode) {
+      return { status: 403, error: 'Alleen de verkoper kan een factuur afboeken.' };
+    }
+    const naar = betaald !== false;
+    if (!!f.betaald === naar) return { status: 200, ok: true, betaald: naar, ongewijzigd: true };
+    f.betaald = naar;
+    f.betaaldAt = naar ? nu() : null;
+    factuurSave();
+    if (sseToSupplier && f.verkoper.code) sseToSupplier(f.verkoper.code, 'sync', { scope: 'facturen' });
+    return { status: 200, ok: true, betaald: naar };
+  }
+
+  // afboeken idem: de debiteurenlijst slaat een "betaalde" factuur over
+  const factuurBetaaldVast = (id, verkoperCode, betaald) => ctx.vastleggen
+    ? ctx.vastleggen.antwoord(() => factuurBetaald(id, verkoperCode, betaald))
+    : Promise.resolve(factuurBetaald(id, verkoperCode, betaald));
+
+  return { factuurBetaald, factuurBetaaldVast };
+};

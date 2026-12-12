@@ -45,7 +45,7 @@ body[data-rtg-communication] .rtg-adaptive-surface .antwoordop[hidden]{display:n
 .rtg-adaptive-surface .cs-foot button{width:44px!important;height:44px!important;min-height:44px;border-radius:50%!important;border:1px solid transparent!important;background:transparent!important;color:#f4e9d8!important}
 .rtg-adaptive-surface .cs-foot #csWeg{border-color:rgba(231,177,160,.4)!important;background:linear-gradient(145deg,#8c2b42,#60182c)!important;color:#fff1e6!important}
 .rtg-adaptive-surface .cs-foot .dicht{background:rgba(239,210,168,.2)!important;border-color:var(--edge-bar-line)!important}
-body[data-rtg-communication="call"] #callScreen.open{bottom:var(--rtg-adaptive-inset);border:0;border-radius:0;background:#14110e}
+body[data-rtg-communication="call"] #callScreen.open{border:0;border-radius:0;background:#14110e}
 /* No invented portrait. The original audio-call initials are an intentional
    fallback when the caller has supplied no photo. */
 body[data-rtg-communication="call"] #csAudioOnly{background:radial-gradient(ellipse at 72% 18%,rgba(128,94,60,.29),transparent 60%),linear-gradient(155deg,#282019,#100e0c 70%);padding:32px 28px 52px;justify-content:flex-end;align-items:flex-start}

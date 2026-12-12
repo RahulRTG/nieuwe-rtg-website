@@ -229,7 +229,7 @@ wachtOpSchoneBoom();
      ledenrol op een zwaar pad alleen via de vingerafdruk langs; de verkeerde
      rollen krijgen het proeflid nooit te zien. */
   const { maakProeflid, metToestellen } = require('./lib/proeftoestel');
-  const proeflid = await maakProeflid({ post, naam: 'Proeflid Rolproef', basis });
+  const proeflid = await maakProeflid({ post, naam: 'Proeflid Rolproef', basis, betaaldeTestDatamap: server.datamap });
   console.log('  proeflid met een gebonden toestel    : ' + (proeflid.klaar
     ? 'klaar (' + (proeflid.klaar.codenaam || '?') + (proeflid.klaar.gekeurd ? ', paspoort gekeurd' : ', NIET gekeurd: ' + proeflid.klaar.keurReden) + ')'
     : 'NIET -- ' + proeflid.reden));

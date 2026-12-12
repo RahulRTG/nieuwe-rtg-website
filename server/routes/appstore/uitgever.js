@@ -24,10 +24,10 @@ module.exports = (kern) => {
     return { ok: true, org: t.org, naam: t.naam };
   }
 
-  const metOrg = (fn) => (req, res) => {
+  const metOrg = (fn) => async (req, res) => {
     const o = orgVan(req);
     if (!o.ok) return res.status(o.status).json({ error: o.error });
-    const r = fn(req, o);
+    const r = await fn(req, o);
     if (r && r.error) return res.status(r.status || 400).json(r);
     res.json(r);
   };
@@ -133,7 +133,8 @@ module.exports = (kern) => {
   app.post('/api/appstore/uitgever/voorbeeld', supplierAuth, metOrg((req, o) => {
     const a = appstore.app(req.body.sleutel);
     if (!a || a.org !== o.org) return { status: 404, error: 'Deze app is niet van jou.' };
-    const kaart = appstoreWinkel.catalogus({ zoek: '' }, null).items.find(x => x.sleutel === a.sleutel);
+    const kaart = appstoreWinkel.catalogus({ zoek: a.sleutel }, a.makerKey).items.find(x => x.sleutel === a.sleutel);
     return { status: 200, kaart: kaart || null, nietGebouwd: kaart ? undefined : 'Deze app staat niet live; er is dus nog geen winkelkaart om te tonen.' };
   }));
+  require('./makers').uitgever(kern, metOrg);
 };

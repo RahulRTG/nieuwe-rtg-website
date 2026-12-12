@@ -15,8 +15,8 @@
    Gemount vanuit routes/social/gezinnen.js op de gedeelde context. */
 module.exports = (sctx) => {
   const { kern, gezinsPoort, nietBeschermd, linkBon, pinClusterRem } = sctx;
-  const { app, pinKaart, pinVernieuw, pinUit, pinZoek, pinVerbind,
-          liveMaak, liveKijk, liveVerbind, liveTrekIn } = kern;
+  const { app } = kern;
+  const { pinKaart, pinVernieuw, pinUit, pinZoek, pinVerbind, liveMaak, liveKijk, liveVerbind, liveTrekIn } = kern.sociaalRoutes;
 
 /* De twee poorten staan sinds RTG Link in ../gezinnen.js en komen hier mee: het
    zijn twee besluiten (hoor je bij dit gezin, en ben je oud genoeg om zelf

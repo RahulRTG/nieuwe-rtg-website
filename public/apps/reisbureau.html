@@ -35,8 +35,16 @@
       <div class="ds-gesprek__wie"><span class="ds-gesprek__monogram" aria-hidden="true">R</span><span><b class="ds-veld__label" id="travelAdviceTitle">Vertel ons hoe u wilt reizen.</b><span class="ds-veld__waarde">Rahul kijkt welke reizen bij uw wensen passen. Er wordt niets geboekt.</span></span></div>
       <div class="ds-gesprek__stroom" id="adviesUit" role="status" aria-live="polite"></div>
       <div class="ds-velden">
+        <label class="ds-veldlabel" for="adviesBestemming">Bestemming (optioneel)</label>
+        <input class="ds-invoer" id="adviesBestemming" type="text" maxlength="60" list="adviesBestemmingen" aria-describedby="adviesGrenzen" placeholder="Bijvoorbeeld: Rome">
+        <datalist id="adviesBestemmingen"></datalist>
         <label class="ds-veldlabel" for="adviesIn">Wat zou deze reis voor u bijzonder maken?</label>
         <input class="ds-invoer" id="adviesIn" maxlength="200" placeholder="Bijvoorbeeld: een rustige week aan zee met mijn gezin.">
+        <label class="ds-veldlabel" for="adviesPersonen">Aantal reizigers</label>
+        <input class="ds-invoer" id="adviesPersonen" type="number" min="1" max="20" step="1" value="1">
+        <label class="ds-veldlabel" for="adviesBudget">Catalogusbudget voor alle reizigers in euro (optioneel)</label>
+        <input class="ds-invoer" id="adviesBudget" type="number" min="0.01" max="10000000" step="0.01">
+        <p class="ds-meta" id="adviesGrenzen">Geef bestemming en budget apart op als deze vaststaan. De vrije wens bepaalt alleen voorkeuren. Beschikbaarheid, reisduur, vertrekdatum en bijkomende kosten zijn niet getoetst. Er wordt niets geboekt.</p>
         <button class="ds-knop ds-knop--primair" id="adviesGo" type="button" data-ds-actie="Bekijk wat bij mij past">Bekijk wat bij mij past</button>
       </div>
     </section>
@@ -96,8 +104,12 @@
 <script src="/apps/reisbureau-experience.js"></script>
 <script src="/apps/reisbureau-aanvragen.js"></script>
 <script src="/apps/reisketen-nazorg.js"></script>
+<script src="/apps/reisketen-scenario.js"></script>
 <script src="/apps/reisbureau-keten.js"></script>
+<script src="/apps/reisketen-briefing.js"></script>
+<script src="/apps/reisketen-feedback.js"></script>
 <script src="/apps/reisbureau-api.js"></script>
+<script src="/apps/reisbureau-advies.js"></script>
 <script src="/apps/reisbureau-voorzijde.js"></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/cookie.js" defer></script>

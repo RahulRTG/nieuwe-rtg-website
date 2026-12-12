@@ -1,6 +1,6 @@
 /* App-gids data, deel6, eerste helft. Zie ../appgids.js voor de uitleg;
    nieuwe pagina's krijgen hier (of in het passende deel) een eigen entry. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 /* Opgeknipt op de 10 kB-grens: het vervolg staat in ./deel6b.js. De knip zit
    op een entry-grens en niet op een onderwerp -- een gidslijst is een lijst.

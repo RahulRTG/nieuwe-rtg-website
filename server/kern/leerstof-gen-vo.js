@@ -12,10 +12,7 @@
    uitkomst" heeft. De som staat als tekst in de leerlijn ('a / b') en wordt
    hier gerekend door een kleine rekenaar -- GEEN eval: een leerlijn is data en
    data hoort nooit code te kunnen worden. */
-const crypto = require('crypto');
-const r = n => crypto.randomInt(0, n);
-const kies = arr => arr[r(arr.length)];
-function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const { r, kies } = require('./leerstof-gen/toeval');
 
 /* Het rekenwerkje: alleen a, b, getallen en + - * / ( ). Alles wat daarbuiten
    valt, is een fout in de leerlijn en valt luid om. */

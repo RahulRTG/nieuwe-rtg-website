@@ -135,7 +135,7 @@ function maakMarkt({ db, save, crypto, anthropic, schoon, notify, notifySupplier
     if (pk(ad.verkoper) !== pk(verkoper)) return { error: 'Dit is jouw advertentie niet.', status: 403 };
     return { ad };
   }
-  function zetStatus(id, verkoper, status) {
+  function zetAdvertentiestatus(id, verkoper, status) {
     const r = magEigen(id, verkoper); if (r.error) return r;
     if (!['te-koop', 'gereserveerd', 'verkocht'].includes(status)) return { error: 'Onbekende status.', status: 400 };
     r.ad.status = status; save();
@@ -157,7 +157,7 @@ function maakMarkt({ db, save, crypto, anthropic, schoon, notify, notifySupplier
 
   return {
     CATEGORIEEN, STATEN, LEVERING,
-    plaats, lijst, detail, vind, mijn, zetStatus, verwijder,
+    plaats, lijst, detail, vind, mijn, zetStatus: zetAdvertentiestatus, verwijder,
     reageer, antwoord, postvak, chatOpen, chatPub,
     dealVoorstel, dealHier, dealBetaal,
     meld, blokkeer, deblokkeer, aiHelp,

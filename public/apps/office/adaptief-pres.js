@@ -39,16 +39,16 @@ function caps() {
     var knop = $(r[1]);
     if (!knop || getComputedStyle(knop).display === 'none') return;
     var id = 'office.pres.' + r[0];
-    A.declareer({ id: id, naam: r[2], label: r[3], groep: 'Dia',
+    o.declareer({ id: id, naam: r[2], label: r[3], groep: 'Dia',
       telefoon: r[4], tablet: r[4], bureau: ['werkbalk'],
-      doe: function () { tik(knop); } });
+      doe: function () { tik(knop); } }, knop);
     uit.push({ id: id, knop: knop, sleutel: r[0] });
   });
   var kies = $('#diaIndeling');
   if (kies) {
-    A.declareer({ id: 'office.pres.indeling', naam: 'Indeling', label: '▤', groep: 'Dia',
+    o.declareer({ id: 'office.pres.indeling', naam: 'Indeling', label: '▤', groep: 'Dia',
       telefoon: ['lade'], tablet: ['lade'], bureau: ['werkbalk'],
-      doe: function () { keuzelade(kies, 'Indeling'); } });
+      doe: function () { keuzelade(kies, 'Indeling'); } }, kies);
     uit.push({ id: 'office.pres.indeling', knop: kies, sleutel: 'indeling' });
   }
   return uit;

@@ -1,4 +1,7 @@
-/* RTG EDITORIAL INTERFACE V4: presentatie; domeinen blijven eigenaar. */
+/* RTG EDITORIAL INTERFACE V4. */
+@import url('/ds/tokens.css');
+@import url('/ds/componenten/editorial-surface.css');
+.ds-editorial-surface[data-rtg-skin]{background:var(--v4-paper)!important;color:var(--v4-ink);color-scheme:light}
 
 body[data-rtg-editorial-v4="true"]{
   --rtg-editorial-version:20261016;
@@ -12,6 +15,7 @@ body[data-rtg-editorial-v4="true"]{
   font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;color-scheme:light;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
+
 html:has(body[data-rtg-editorial-v4="true"]){overflow-x:clip}
 body[data-rtg-editorial-v4="true"]:is([data-rtg-world="travel"],[data-rtg-palette="travel"]){--v4-accent:#791a35;--v4-photo:url('/images/editorial/travel-inspiration.webp')}
 body[data-rtg-editorial-v4="true"]:is([data-rtg-world="work"],[data-rtg-palette="work"]){--v4-accent:#173d37;--v4-photo:url('/images/editorial/company-technology.webp')}
@@ -25,8 +29,7 @@ body[data-rtg-editorial-v4="true"] p{line-height:1.65}
 body[data-rtg-editorial-v4="true"] img{max-width:100%;height:auto}
 body[data-rtg-editorial-v4="true"] :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--v4-accent)!important;outline-offset:4px!important}
 
-/* Eén globale kop. Route-eigen taakbediening verhuist door de runtime naar de
-   actieruimte; de oude merkbalk blijft niet als tweede schil staan. */
+/* Eén globale kop. */
 .rtg-v4-header{position:fixed;z-index:9100;inset:0 0 auto;height:var(--v4-header);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px;padding:0 var(--v4-frame);border-bottom:1px solid var(--v4-line);background:color-mix(in srgb,var(--v4-paper) 88%,transparent);backdrop-filter:blur(24px) saturate(1.05);-webkit-backdrop-filter:blur(24px) saturate(1.05);pointer-events:none}
 body[data-rtg-editorial-v4="true"].rtg-edge-host>header.rtg-v4-header{display:grid!important;position:fixed!important;inset:0 0 auto!important;top:0!important;right:0!important;bottom:auto!important;left:0!important;transform:none!important;margin:0!important}
 .rtg-v4-brand{color:var(--v4-ink)!important;text-decoration:none!important;font:400 clamp(1.8rem,3vw,2.5rem)/1 "Bodoni Moda",serif!important;letter-spacing:-.045em;pointer-events:auto}
@@ -45,10 +48,8 @@ html body[data-rtg-editorial-v4="true"]:has(#onbGate:not([hidden]))>.rtg-v4-head
 body[data-rtg-v4-kind="conversation"] .rtm-kop,body[data-rtg-v4-kind="conversation"]>header[aria-hidden="true"],body[data-rtg-v4-kind="conversation"]>main[aria-hidden="true"],body[data-rtg-v4-kind="conversation"] .wd-page>header[aria-hidden="true"],body[data-rtg-v4-kind="conversation"] .wd-page>main[aria-hidden="true"]{display:none!important}
 
 /* Eén inhoudsvlak; desktopaccessoires mogen de app niet meer in een smalle
-   middenkolom drukken. */
-/* Zelfstandige routes krijgen één brede redactionele kolom. Wereldhomes houden
-   hun bestaande driekolomsraster: die rails bevatten echte functies en vormen
-   samen met het middenvlak één responsieve werkruimte. */
+   middenkolom drukken. Zelfstandige routes krijgen één brede kolom; wereldhomes
+   houden hun bestaande rails. */
 body[data-rtg-editorial-v4="true"]:not([data-world-home]) .wd-shell{display:block!important;width:min(calc(100% - 2 * var(--v4-frame)),var(--v4-wide))!important;max-width:var(--v4-wide)!important;margin:0 auto!important;padding:clamp(24px,4vw,64px) 0!important}
 body[data-rtg-editorial-v4="true"]:not([data-world-home]) :is(.wd-page,[data-rtg-screen-root="content"]):not(#gate):not(#onbGate){display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin-inline:auto!important;padding-inline:0!important}
 body[data-rtg-editorial-v4="true"]:not([data-world-home]) :is(.wd-greeting,.wd-people,.wd-favorites,.wd-library,.wp-tabs,.wp-domain,.wp-atmosphere){display:none!important}
@@ -105,7 +106,7 @@ body[data-rtg-v4-kind="canvas"]{padding:var(--v4-header) 0 var(--v4-edge-space)!
 body[data-rtg-v4-kind="canvas"] :is(main[data-rtg-native-canvas],[data-rtg-screen-root="immersive"],body>[data-rtg-native-canvas]){position:fixed!important;inset:var(--v4-header) 0 var(--v4-edge-space)!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
 
 /* De ene Edge: dun glas, subtiele wereldkleur en de lippen als anker. */
-body[data-rtg-editorial-v4="true"] .rtg-adaptive-edge{--edge-bar-bg:rgba(10,10,9,.9)!important;--edge-bar-copy:#fffaf2!important;--edge-bar-dim:#cfc6ba!important;--edge-bar-line:rgba(217,188,137,.55)!important;--edge-bar-accent:#e2c38e!important;--edge-bar-accent-soft:rgba(226,195,142,.1)!important;pointer-events:auto!important}
+body[data-rtg-editorial-v4="true"] .rtg-adaptive-edge{--edge-bar-bg:rgba(10,10,9,.9)!important;--edge-bar-copy:#fffaf2!important;--edge-bar-dim:#cfc6ba!important;--edge-bar-line:rgba(217,188,137,.55)!important;--edge-bar-accent:#e2c38e!important;--edge-bar-accent-soft:rgba(226,195,142,.1)!important}
 body[data-rtg-editorial-v4="true"] .rtg-adaptive-edge{position:fixed!important}
 body[data-rtg-editorial-v4="true"]>.rtg-edge-chrome:has(>.rtg-adaptive-edge){z-index:9200!important}
 body[data-rtg-editorial-v4="true"]>.rtg-edge-chrome:has(>.rtg-adaptive-edge[data-rtg-adaptive-state="expanded"]){pointer-events:none!important}
@@ -524,15 +525,11 @@ html body[data-rtg-editorial-v4="true"][data-rtg-v4-kind="collection"] .rtg-v4-s
      inhoud. Deze late, bewust specifieke regel wint ook wanneer de oude
      desktoplaag na V4 wordt geladen. */
   html body[data-rtg-editorial-v4="true"]:not([data-world-home]) .wd-shell>.wd-page{display:block!important}
-  /* De oude mobiele bureaulaag zette iedere werkruimte opnieuw op inset:0.
-     Daardoor liep een iframe achter de vaste Edge door en ving de Edge de
-     onderste formulierknoppen af. De ene schil reserveert hier expliciet haar
-     kop- en Edgegebied; de inhoud blijft daarbinnen zelfstandig scrollen. */
   html body[data-rtg-editorial-v4="true"] #rtgWorldContent.wd-page:is(:has(>.rtg-werkruimte),:has(>#rtgCommand)){
     position:fixed!important;
     inset:var(--v4-header) 0 var(--v4-edge-space) 0!important;
     width:auto!important;height:auto!important;min-height:0!important;
-    contain:layout!important;isolation:isolate!important;
+    contain:layout!important;isolation:isolate;
   }
   html body.rtg-edge-workspace[data-rtg-editorial-v4="true"] #rtgWorldContent.wd-page>.rtg-werkruimte{
     position:absolute!important;

@@ -62,26 +62,13 @@ async function zoekInHeelRtg(browser, base, tok, termen) {
   }, tok);
   const p = await ctx.newPage();
   const fouten = []; letOpFouten(p, fouten);
-  await p.goto(base + '/apps/app.html', { waitUntil: 'domcontentloaded' });
-  await p.click('.rtg-adaptive-item[aria-label="Alle functies"]');
-  await p.click('[data-edge-face="all"]');
-  await p.click('[data-edge-smart-search]');
-  await p.waitForSelector('[data-catalogus-ready="true"]', { state: 'attached', timeout: 20000 });
+  await p.goto(await require('./helper').pasAppAdres(base,tok), { waitUntil: 'domcontentloaded' });
   const uit = {};
   for (const t of termen) {
-    await p.locator('.rtg-edge-face-all .rtg-edge-find input').fill(t);
-    /* Ook een lege uitslag moet bij de nieuwe term horen: wachten op alleen
-       stilte of nul treffers zou de uitslag van de vorige term kunnen lezen. */
-    await wachtTot(p, (term) => {
-      const host = document.querySelector('.rtg-edge-face-all');
-      const invoer = host && host.querySelector('.rtg-edge-find input');
-      const links = host ? [...host.querySelectorAll('.rtg-edge-group a[data-search]')] : [];
-      return invoer && invoer.value === term && links.length > 0 && links.every((a) => {
-        const past = ((a.dataset.search || '') + ' ' + a.textContent.toLowerCase()).includes(term);
-        return a.hidden === !past;
-      });
-    }, t, { wat: 'de gefilterde functielijst voor ' + t });
-    uit[t] = await p.locator('.rtg-edge-face-all a[data-catalog-app]:visible').evaluateAll((as) => as.map((a) => a.dataset.catalogApp));
+    const dialog = await require('./helper').edgeZoek(p,t);
+    const meer = dialog.getByRole('button',{name:'Meer onderdelen',exact:true});
+    while(await meer.isVisible()) await meer.click();
+    uit[t] = await dialog.locator('[data-edge-result]').evaluateAll(rows=>rows.map(row=>row.dataset.edgeResult));
   }
   await ctx.close();
   return { uit, fouten };
@@ -98,14 +85,14 @@ test('Heel RTG: een lid vindt het tweede scherm niet, een zaakmanager wel; kanto
     const Z = await zaakLid(post, 'KIKUNOI');
     browser = await pw.chromium.launch(browserOpties(pw, {}));
     const a = await zoekInHeelRtg(browser, base, A, ['scherm', 'rtg one', 'decision', 'cellier', 'agenda']);
-    assert.ok(!a.uit.scherm.includes('scherm'), 'een lid ziet "Tweede scherm" in Heel RTG: ' + a.uit.scherm.join(','));
-    assert.ok(!a.uit['rtg one'].includes('rtgone'), 'een lid ziet het kantoorscherm RTG One: ' + a.uit['rtg one'].join(','));
-    assert.ok(!a.uit.decision.includes('decision-room'), 'een lid ziet de Decision Room: ' + a.uit.decision.join(','));
-    assert.ok(!a.uit.cellier.includes('cellier'), 'een RTG-lid ziet de Lifestyle-app Cellier: ' + a.uit.cellier.join(','));
-    assert.ok(a.uit.agenda.includes('agenda'), 'de poort is te streng: Agenda is voor iedereen, en het lid vindt hem niet');
+    assert.ok(!a.uit.scherm.includes('link:tweedescherm'), 'een lid ziet "Tweede scherm" in Heel RTG: ' + a.uit.scherm.join(','));
+    assert.ok(!a.uit['rtg one'].includes('link:rtgone'), 'een lid ziet het kantoorscherm RTG One: ' + a.uit['rtg one'].join(','));
+    assert.ok(!a.uit.decision.includes('link:decisionroom'), 'een lid ziet de Decision Room: ' + a.uit.decision.join(','));
+    assert.ok(!a.uit.cellier.includes('link:cellier'), 'een RTG-lid ziet de Lifestyle-app Cellier: ' + a.uit.cellier.join(','));
+    assert.ok(a.uit.agenda.includes('catalog:agenda'), 'de poort is te streng: Agenda is voor iedereen, en het lid vindt hem niet');
     assert.deepEqual(a.fouten, [], 'paginafouten bij het lid');
     const z = await zoekInHeelRtg(browser, base, Z, ['scherm']);
-    assert.ok(z.uit.scherm.includes('scherm'), 'een zaakmanager vindt zijn tweede scherm niet: ' + z.uit.scherm.join(','));
+    assert.ok(z.uit.scherm.includes('link:tweedescherm'), 'een zaakmanager vindt zijn tweede scherm niet: ' + z.uit.scherm.join(','));
     assert.deepEqual(z.fouten, [], 'paginafouten bij de zaakmanager');
   } finally {
     if (browser) await browser.close();

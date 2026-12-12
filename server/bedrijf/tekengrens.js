@@ -54,13 +54,13 @@ module.exports = (sctx) => {
     const id = schoon(req.body.entiteitId, 40);
     /* Loskoppelen doet ook alleen de eigenaar van wat er NU hangt: anders is
        loskoppelen de weg om de tekenlimieten en het bestuur te ontlopen. */
-    const huidig = g.w.entiteitId ? kern.entiteitVind(g.w.entiteitId) : null;
+    const huidig = g.w.entiteitId ? kern.concernWerk.entiteitVind(g.w.entiteitId) : null;
     if (huidig && huidig.eigenaar !== g.l.rtgKey) return res.status(404).json({ error: 'De gekoppelde entiteit staat niet op uw naam.' });
     if (!id) {
       g.w.entiteitId = null; log(g.w, g.l, 'entiteit-los', null); save();
       return res.json({ ok: true, entiteitId: null, let: 'Losgekoppeld: alleen de tekengrens van de werkruimte telt nog.' });
     }
-    const e = kern.entiteitVind(id);
+    const e = kern.concernWerk.entiteitVind(id);
     if (!e || e.eigenaar !== g.l.rtgKey) return res.status(404).json({ error: 'Deze entiteit staat niet op uw naam.' });
     g.w.entiteitId = e.id;
     log(g.w, g.l, 'entiteit-gekoppeld', e.id);
@@ -107,7 +107,7 @@ module.exports = (sctx) => {
     if (eigen != null && bedrag > eigen) return { status: 403,
       error: 'Dit bedrag (' + euro(bedrag) + ' euro) ligt boven uw tekengrens van ' + euro(eigen) + ' euro in deze werkruimte. Een lid met een hogere grens keurt dit goed.' };
     if (!g.w.entiteitId || !g.l.rtgCodenaam) return null;
-    const m = kern.concernMagTekenen(g.w.entiteitId, bedrag / 100);
+    const m = kern.concernWerk.concernMagTekenen(g.w.entiteitId, bedrag / 100);
     const ik = (m.teLaag || []).find(x => x.herkend && x.wie === g.l.rtgCodenaam);
     if (ik) return { status: 403,
       error: 'Dit bedrag (' + euro(bedrag) + ' euro) ligt boven uw tekenlimiet van ' + Number(ik.limiet).toFixed(2) +

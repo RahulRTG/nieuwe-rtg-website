@@ -135,12 +135,12 @@ test('4. en de plekken die WEL verlaagd zijn, staan er ook echt', () => {
     'kern/markt/toezicht.js': 'claude-haiku-4-5',
     'kern/kijken.js': 'claude-sonnet-5',
     'kern/rtgonderzoeker.js': 'claude-sonnet-5',
-    'kern/command/operator.js': 'claude-sonnet-5',
+    'kern/command/operator-taal.js': 'claude-sonnet-5',
     'kern/facturatie/loket.js': 'claude-sonnet-5',
-    'kern/creator.js': 'claude-sonnet-5',
+    'kern/creator-content.js': 'claude-sonnet-5',
     'kern/boerderij/adviseur.js': 'claude-sonnet-5',
-    'kern/office/delen.js': 'claude-sonnet-5',
-    'translate.js': 'claude-sonnet-5',
+    'kern/office/schrijfhulp.js': 'claude-sonnet-5',
+    'translate/bericht-model.js': 'claude-sonnet-5',
     'translate/batch-model.js': 'claude-sonnet-5'
   };
   for (const [rel, verwacht] of Object.entries(LICHT)) {

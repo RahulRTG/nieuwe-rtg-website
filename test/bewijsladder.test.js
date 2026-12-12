@@ -14,6 +14,7 @@
    Elke bewering is zien zakken met een mutatie -- eerst het verboden geval,
    dan het toegestane.
    ========================================================================== */
+// @rtg-registercontrole
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

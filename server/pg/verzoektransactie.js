@@ -65,7 +65,7 @@ module.exports = (ctx) => {
   /* `deelnemers` (./db/deelnemers.js) landen in DEZELFDE transactie: na de
      collecties, zodat hun advisory locks altijd na de collectielocks komen en
      twee verzoeken nooit in omgekeerde volgorde op elkaar wachten. */
-  async function commitVerzoek(dataNu, wijzigingen, deelnemers = []) {
+  async function commitVerzoek(dataNu, wijzigingen, deelnemers = [], lezingen = []) {
     const mee = Array.isArray(deelnemers) ? deelnemers : [];
     wijzigingen = Array.isArray(wijzigingen) ? wijzigingen : [];
     if (!wijzigingen.length && !mee.length) return { geschreven: 0, sleutels: [] };
@@ -75,6 +75,7 @@ module.exports = (ctx) => {
     let gecommit = false, commitVerstuurd = false;
     try {
       await client.query('BEGIN');
+      await require('./verzoeklezingen')(client, lezingen, lijst, schrijver, uitStore);
       publicaties = await schrijver.schrijfIn(client, lijst);
       await deelnemerProtocol.pasToe(mee, client);
       commitVerstuurd = true;

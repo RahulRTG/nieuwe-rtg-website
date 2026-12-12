@@ -6,7 +6,7 @@
    de staarten van deel 4 en 5 werden. De samengevoegde gids is er niet door
    veranderd; test/bibliotheek.test.js zou het zien als dat wel zo was. */
 
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {
   /* De vijf wereld-apps zelf. Hun entries stonden in de gids-delen zoals de

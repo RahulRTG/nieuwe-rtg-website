@@ -38,7 +38,9 @@ module.exports = (kern) => {
   app.post('/api/agenda/ai', auth, async (req, res) => {
     if (geenGast(req, res)) return;
     const r = await agenda.aiVoegToe(lidKey(req), String(req.body.opdracht || ''), true);
-    res.json({ antwoord: r.antwoord, gedaan: !!r.gedaan, items: agenda.lijst(lidKey(req)), telling: agenda.telling(lidKey(req)) });
+    res.json({ antwoord: r.antwoord, gedaan: !!r.gedaan, ai: r.ai, modus: r.modus,
+      bron: r.bron, handmatig: !!r.handmatig, werkkaart: r.werkkaart || null,
+      items: agenda.lijst(lidKey(req)), telling: agenda.telling(lidKey(req)) });
   });
 
   /* ---------- de pro-laag: kalender, uitnodigen, ICS (kern/agenda-pro.js) ---------- */
@@ -100,6 +102,8 @@ module.exports = (kern) => {
   app.post('/api/supplier/agenda/ai', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
     const r = await agenda.aiVoegToe(supKey(req), String(req.body.opdracht || ''), true);
-    res.json({ antwoord: r.antwoord, gedaan: !!r.gedaan, items: agenda.lijst(supKey(req)), telling: agenda.telling(supKey(req)) });
+    res.json({ antwoord: r.antwoord, gedaan: !!r.gedaan, ai: r.ai, modus: r.modus,
+      bron: r.bron, handmatig: !!r.handmatig, werkkaart: r.werkkaart || null,
+      items: agenda.lijst(supKey(req)), telling: agenda.telling(supKey(req)) });
   });
 };

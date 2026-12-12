@@ -96,7 +96,7 @@ async function proef(reducedMotion) {
     await page.waitForFunction(() => window.RTGCommand && window.RTGCommand.actief(), null, { timeout: 30000 });
     await page.evaluate(() => window.RTGCommand.open('/apps/reizen.html', 'TravelOS'));
     const blad = () => page.frames().find((f) => { try { return new URL(f.url()).pathname === '/apps/reizen.html'; } catch (e) { return false; } });
-    await page.waitForFunction(() => !!document.querySelector('.cmd-pane.actief iframe'), null, { timeout: 20000 });
+    await page.waitForFunction(() => !!document.querySelector('.ds-command-pane.actief iframe'), null, { timeout: 20000 });
     /* Wachten tot het blad echt op TravelOS staat, niet een vaste tik per ronde. */
     await page.waitForFunction(() => [...document.querySelectorAll('iframe')].some((f) => {
       try { return f.contentWindow.location.pathname === '/apps/reizen.html'; } catch (e) { return false; } }), null, { timeout: 20000 });

@@ -150,12 +150,12 @@ test('een laag die het niet doet, wordt gemeld en niet stil overgeslagen', () =>
      en dat is precies het verschil dat je wilt zien. */
   const maak = require('../server/kern/life');
   const stuk = maak({ kern: {
-    // let op de vorm: kern.balans is een object, de rest hangt plat in de kern
+    // Lezers behouden hun eigen vorm; Vitaal deelt alleen de leesinterface.
     balans: { balansVoorLid: () => ({ beeld: { vrijeDagen: 3, avonden: 1 }, adviezen: [] }) },
     doelenVan: () => ({ doelen: [] }),
     careMijn: () => { throw new Error('kapot'); },
     verzorgingLeden: { mijn: () => ({ afspraken: [] }) },
-    wachtenVan: () => ({ lopend: [] }),
+    veiligheidLezen: { wachtenVan: () => ({ lopend: [] }) },
     metingenVan: () => ({ beeld: {} })
   } });
   const b = stuk.lifeVoor('sleutel', 'CODENAAM', new Date('2026-08-09T12:00:00Z'));
@@ -166,4 +166,24 @@ test('een laag die het niet doet, wordt gemeld en niet stil overgeslagen', () =>
   const leeg = heel.lifeVoor('sleutel', 'CODENAAM', new Date('2026-08-09T12:00:00Z'));
   assert.equal(leeg.storingen.length, 6, 'zes ontbrekende lagen geven zes meldingen, geen stilte');
   assert.equal(sig(leeg, 'ritme').gemeten, false, 'en het signaal zelf doet ook niet alsof');
+});
+
+test('Life volgt een echte Vitaal-wacht via de begrensde leesinterface', async () => {
+  const registratie = await api('auth/register', { name: 'Life Lezer', email: 'life-lezer@x.nl',
+    phone: '0612340088', password: 'life-lezer-123', geboortedatum: '1990-01-01', pasApp: 'rtg' }, '');
+  const token = registratie.body.token;
+  assert.ok(token, JSON.stringify(registratie.body));
+  assert.equal((await api('veiligheid/kring/mail', { adres: 'life-contact@voorbeeld.test' }, token)).status, 200);
+  const start = await api('veiligheid/wacht/start', { soort: 'vitaal', minuten: 30, deelLocatie: false }, token);
+  assert.equal(start.status, 200, JSON.stringify(start.body));
+  try {
+    const beeld = await api('life', {}, token);
+    assert.equal(beeld.status, 200);
+    assert.equal(sig(beeld.body, 'checkin').gemeten, true);
+    assert.equal(sig(beeld.body, 'checkin').waarde, 1);
+    assert.deepEqual(beeld.body.storingen, []);
+  } finally {
+    assert.equal((await api('veiligheid/wacht/stop', { id: start.body.wacht.id }, token)).status, 200);
+  }
+  assert.equal(sig((await api('life', {}, token)).body, 'checkin').gemeten, false);
 });

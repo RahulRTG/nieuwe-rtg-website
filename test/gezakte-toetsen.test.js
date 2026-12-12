@@ -85,3 +85,17 @@ test('een log zonder gezakte toets levert geen valse lijst op', () => {
   const r = rapport('ok 1 - alles goed\n# tests 1\n# pass 1\n# fail 0');
   assert.equal(r.aantal, 0);
 });
+
+test('de spec-reporter levert dezelfde foutinventaris met bronplek en reden, zonder dubbele voortgang', () => {
+  const log = '✖ een antwoord verschijnt (20ms)\n✔ iets anders (1ms)\nℹ tests 3\nℹ pass 1\nℹ fail 2\n' +
+    '✖ failing tests:\n\ntest at test/scherm.e2e.js:28:1\n' +
+    '✖ een antwoord verschijnt (20ms)\n  Error: antwoord bleef uit\n    at scherm:77\n\n' +
+    'test at test/tweede.e2e.js:10:1\n✖ tweede fout (2ms)\n  Error: eigenaar ontbreekt\n';
+  const r = rapport(log);
+  assert.equal(r.aantal, 2);
+  assert.equal(r.tekst.match(/een antwoord verschijnt/g).length, 1);
+  assert.match(r.tekst, /scherm.e2e.js:28:1/);
+  assert.match(r.tekst, /antwoord bleef uit/);
+  assert.match(r.tekst, /eigenaar ontbreekt/);
+  assert.match(r.tekst, /ℹ fail 2/);
+});

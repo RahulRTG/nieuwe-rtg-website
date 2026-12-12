@@ -121,8 +121,8 @@ function schil() {
     title: 'RTG', documentElement: { setAttribute() {} },
     body: { getAttribute(n) { return n === 'data-rtg-blad-wereld' ? 'travel' : null; } },
     getElementById(id) { return id === 'rtgCommand' ? {} : null; },
-    querySelector(sel) { return sel === '#rtgCommand .cmd-pane.actief iframe' ? frame : null; },
-    querySelectorAll(sel) { return sel === '#rtgCommand .cmd-pane iframe' ? [frame] : []; }
+    querySelector(sel) { return sel === '#rtgCommand :is(.cmd-pane,.ds-command-pane).actief iframe' ? frame : null; },
+    querySelectorAll(sel) { return sel === '#rtgCommand :is(.cmd-pane,.ds-command-pane) iframe' ? [frame] : []; }
   };
   const ctx = vm.createContext({
     document, console: { warn() {}, error() {} },
@@ -179,6 +179,7 @@ test('5. in de schil zetten alleen de brug en expliciete Edge-modulecontracten c
      Een willekeurig gedeeld script dat RTGAdaptief.context(...) gaat zetten,
      laat deze poort nog steeds onmiddellijk zakken. */
   assert.deepEqual(publicisten, [
+    '/apps/schermcontext.js',
     '/shared/adaptief/brug.js',
     '/shared/interface/modules/coordination-edge.js',
     '/shared/interface/modules/travel-edge.js',

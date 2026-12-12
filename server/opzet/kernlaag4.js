@@ -3,7 +3,7 @@
 'use strict';
 
 module.exports = (kern, hulp) => {
-  const { accounts, anthropic, bewerkCollectie, bijeen, inBundel, broadcastSync, crypto, db, findSupplier, keyVanCodenaam, ledenAantal, leeftijdVan, liveCodename, media, notify, notifySupplier, onboarding, rtmail, save, schoon } = hulp;
+  const { accounts, anthropic, bewerkCollectie, bijeen, inBundel, crypto, db, findSupplier, keyVanCodenaam, ledenAantal, leeftijdVan, liveCodename, media, notify, notifySupplier, onboarding, rtmail, save, schoon } = hulp;
   // sseToCustomer/sseToSupplier/sseToOffice worden via hulp.* gelezen (zie kern.comm)
 
 
@@ -14,7 +14,7 @@ kern.huis = require('../kern/huis')({
   reisVan: (sess) => (sess && sess.account
     ? (accounts.getMemberState(sess.account.id) || {}).trip
     : (sess && sess.tier !== 'guest' ? db.data.trip : null)) || null,
-  entourageVan: (sess) => { try { return kern.entourage(sess.key); } catch (e) { return null; } }
+  entourageVan: (sess) => { try { return kern.rechterhandDossier.entourage(sess.key); } catch (e) { return null; } }
 });
 /* Connection OS formaliseert wat de twee producten al delen: de policy is een
    contract, de blokkadelaag een gedeelde waarheid, zodat een veiligheidsactie
@@ -31,62 +31,14 @@ Object.assign(kern, require('../kern/rendezvous')({ db, save, crypto, anthropic,
   codenaamVan: (k) => kern.codenaamVan(k),
   /* tableZet komt uit kern/rechterhand (kernlaag3) en staat er dus al: bij twee
      akkoorden krijgt elk lid de gelegenheid in zijn EIGEN dossier. */
-  tableZet: kern.tableZet,
+  tableZet: kern.rechterhandDossier.tableZet,
   /* De contactpin uit kern/sociaal: Encounter LEENT hem als adres en maakt geen
      eigen koppelcode. Zie de kop van kern/rendezvous-kring.js. */
-  handleVanPin: (pin) => kern.handleVanPin(pin),
-  sociaalRate: (...args) => kern.sociaalRate(...args) }));
-// De wauw-laag: stemming, verjaardagsglans en De Terugblik over alle socials
-Object.assign(kern, require('../kern/wauw')({ db, save, accounts, socialConnecties: kern.socialConnecties }));
-// RTG Pulse: het eigen 9+-microblog (chronologisch, zonder verslavende trucs)
-Object.assign(kern, require('../kern/pulse')({ db, save, crypto, liveCodename, notify,
-  stemmingVan: kern.stemmingVan, jarigVan: kern.jarigVan }));
-/* De leeslaag wordt hier samengesteld. De HTTP-router krijgt één wereldfeed,
-   geen toegang tot de losse Pulse- en Salon-domeinen. Hun privacyregels blijven
-   bij de bron; er wordt geen tweede opslag of selectiebeleid gemaakt. */
-const salonZicht = require('../kern/salon/zichtbaarheid')({ db, findSupplier, zijnVrienden: kern.zijnVrienden });
-kern.wereldFeed = require('../kern/wereld/feed')({ db, codenaamVan: kern.codenaamVan,
-  zijnVrienden: kern.zijnVrienden, salonToegang: salonZicht.magLezen,
-  pulseLezen: key => ((kern.pulseFeed(key, 'volgend') || {}).feed || []) }).feed;
-const wereldOpslag = require('../kern/wereld/opslag')({ db });
-kern.wereldFeed.saloon = require('../kern/wereld/saloon')({ kern, sociaal: kern.wereldFeed,
-  voorkeurOpslag: {
-    haal: key => (wereldOpslag.peil('saloon') || {})[key],
-    schrijf: (key, keuze) => { wereldOpslag.tak('saloon')[key] = keuze; save(); }
-  }
-});
-// De Salon bewaart zijn eigen posts en publicatierechten.
-kern.salon = require('../kern/salon')({ db, save, media, liveCodename, codenaamVan: kern.codenaamVan,
-  crypto, broadcastSync, spraaktekst: kern.spraaktekst, magLezen: salonZicht.magLezen });
-kern.salonProfiel = require('../kern/salon/profiel')({ db, save, codenaamVan: kern.codenaamVan,
-  keyVanCodenaam: kern.keyVanCodenaam, liveCodename, salon: kern.salon });
-kern.salonReacties = require('../kern/salon/reacties')({ db, save, liveCodename, codenaamVan: kern.codenaamVan,
-  keyVanCodenaam: kern.keyVanCodenaam, zijnVrienden: kern.zijnVrienden, salon: kern.salon, notify });
-kern.salon.ai = require('../kern/salon/ai')({ anthropic, salon: kern.salon });
-kern.salonInzicht = require('../kern/salon/inzicht')({ db, save, salon: kern.salon });
-/* UITLICHTEN is een redactiehandeling en geen vinkje (kern/salon/uitlichten.js).
-   De twee haken naar de Media OS zijn LAAT GEBONDEN: die laag wordt pas in
-   opzet/mediaos.js samengesteld, en zonder haak licht de redactie gewoon uit --
-   er gaat dan alleen geen melding uit. Zelfde patroon als `nieuwWerk`. */
-kern.salonUitlichten = require('../kern/salon/uitlichten')({
-  db, save, schoon, codenaamVan: kern.codenaamVan,
-  nieuwMoment: (id, soort, titel) => (kern.mediaNieuwMoment ? kern.mediaNieuwMoment(id, soort, titel) : null),
-  aanwezigZorg: (soort, code, naam) => (kern.aanwezigZorg ? kern.aanwezigZorg(soort, code, naam) : null)
-});
+  handleVanPin: (pin) => kern.sociaalCodeLezer.handleVanPin(pin),
+  sociaalRate: (...args) => kern.sociaalRelaties.sociaalRate(...args) }));
+require('./salon-wereld')(kern, hulp);
 
-/* Métier (kern/metier/): de beroepskant. Het profiel draait op de codenaam, RTG
-   bevestigt alleen wat het echt zag (de bewezen rollen komen uit de sleutelbos
-   van kern/eenaccount.js) en de echte naam geeft het lid per werkgever vrij uit
-   de kluis -- intrekbaar, met een eigen inzagelog. Zie kern/metier/bewijs.js. */
-kern.metier = require('../kern/metier')({ db, save, liveCodename, codenaamVan: kern.codenaamVan, findSupplier });
-kern.metierZoek = require('../kern/metier/zoek')({ codenaamVan: kern.codenaamVan, metier: kern.metier, PAGINA: kern.metier.PAGINA });
-kern.metier.zoek = kern.metierZoek.zoek;
-kern.metierBewijs = require('../kern/metier/bewijs')({ db, save, accounts, codenaamVan: kern.codenaamVan,
-  keyVanCodenaam, findSupplier, notifySupplier, notify });
-kern.metierNetwerk = require('../kern/metier/netwerk')({ db, save, codenaamVan: kern.codenaamVan,
-  keyVanCodenaam, zijnVrienden: kern.zijnVrienden, liveCodename, notify, metier: kern.metier });
-kern.metierAI = require('../kern/metier/ai')({ anthropic, metier: kern.metier, netwerk: kern.metierNetwerk });
-kern.metierLoon = require('../kern/metier/loon')({ db });
+require('./metier-koppeling')(kern, hulp);
 
 /* Genootschap en wat erop draait (de gemeenschapslaag) staat in
    ./kernlaag4-gemeenschap.js, en wordt HIER aangeroepen: na Metier, voor de
@@ -95,8 +47,8 @@ require('./kernlaag4-gemeenschap')(kern, hulp);
 /* De Berichten-app: zoeken over alle kanalen, gesprekken vastzetten/stilzetten/
    archiveren, en de drie AI-taken (samenvatten, een antwoord opstellen, de
    afspraken eruit halen). De AI stelt op, de mens verstuurt. */
-kern.berichten = require('../kern/berichten')({ db, save, bijeen, inBundel, socialConnecties: kern.socialConnecties,
-  dmSleutel: kern.dmSleutel, codenaamVan: kern.codenaamVan, rtmail, overheid: kern.overheid, anthropic,
+kern.berichten = require('../kern/berichten')({ db, save, bijeen, inBundel, socialConnecties: kern.sociaalInzage.socialConnecties,
+  dmSleutel: kern.sociaalRelaties.dmSleutel, codenaamVan: kern.codenaamVan, rtmail, overheid: kern.overheid, anthropic,
   // de brug wordt hieronder pas gezet; vandaar bij gebruik ophalen
   commDm: () => kern.commDm, commWerk: () => kern.commWerk });
 

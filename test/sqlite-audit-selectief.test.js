@@ -199,7 +199,7 @@ function orderAfhandeling(t) {
     assert.equal(p.lees('supplierActivity').AAA.length, 1, 'activiteit staat op schijf vóór teamsync');
     sein('team');
   });
-  require('../server/routes/supplier/orders/afhandeling')({
+  require('../server/routes/supplier/orders/afhandeling')(require('./fixture-routeinterfaces')({
     app: { post(pad, ...handlers) { routes.set(pad, handlers.at(-1)); } },
     supplierAuth() {}, orderMetRef: ref => p.db.data.orders.find(o => o.ref === ref),
     save: p.save, logActivity: poort.logActivity,
@@ -209,7 +209,7 @@ function orderAfhandeling(t) {
       p.db.data.notifications[tier] = [note]; p.save(); sein('melding');
       p.db.data.ander.waarde = 9; scans = 0;
     }
-  });
+  }));
   const handeling = require('../server/lib/handelingsspoor')({ db: p.db, save: p.save });
   const audit = require('../server/opzet/auditspoor').maakAuditspoor({ db: p.db, save: p.save });
   const run = async (soort, body) => {

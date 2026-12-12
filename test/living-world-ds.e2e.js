@@ -15,11 +15,12 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { startServer, stopHard, maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { alleenDs, edgeLabels, edgeActies, geenOverloop, beeld } = require('./lib/ds-toets');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw);
-let srv, browser, token;
+let srv, browser, token, freeToken, tmp;
 
 async function post(url, data, auth) {
   const r = await fetch(srv.base + url, { method: 'POST', headers: { 'Content-Type': 'application/json',
@@ -40,18 +41,53 @@ async function open(breedte, hoogte, taal = 'nl', adres = '/apps/living-world.ht
 
 test.before(async () => {
   if (skip) return;
-  srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_BETALEN_UIT: '1' } });
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-living-world-ds-'));
+  srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_BETALEN_UIT: '1', RTG_DATA_DIR: tmp } });
   browser = await pw.chromium.launch(browserOpties(pw));
   const n = String(Date.now());
   token = (await post('/api/auth/register', { name: 'Wereld Maker', email: 'lw-ds-' + n + '@e.test', phone: '06' + n.slice(-8),
     password: 'VeiligWachtwoord123!', geboortedatum: '1990-01-01', tier: 'rtg' })).token;
+  maakBetaaldRtgTestaccount(tmp, 'lw-ds-' + n + '@e.test');
+  freeToken = (await post('/api/auth/register', { name: 'Wereld Gast', email: 'lw-free-' + n + '@e.test',
+    phone: '07' + n.slice(-8), password: 'VeiligWachtwoord123!', geboortedatum: '1990-01-01', tier: 'rtg' })).token;
 });
-test.after(async () => { if (browser) await browser.close(); if (srv) await stop(srv.child); });
+test.after(async () => { if (browser) await browser.close(); if (srv) await stopHard(srv.child); if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); });
+
+test('zonder toegang is de volgende stap bereikbaar voor beide handen', { skip }, async () => {
+  const mobiel = require('../scripts/mobielkeuring');
+  for (const [sessie, label, href] of [[null, 'Naar inloggen', '/apps/app.html'], [freeToken, 'Naar uw account', '/apps/ik.html']]) {
+    for (const hand of ['rechts', 'links']) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+      try {
+        await ctx.addInitScript(t => {
+          localStorage.setItem('rtg_cookieinfo_v1', '1'); localStorage.setItem('rtg_lang', 'nl');
+          if (t) localStorage.setItem('rtg_member_token', t);
+        }, sessie);
+        await ctx.addCookies([{ name: 'rtg_hand', value: hand, url: srv.base }]);
+        const page = await ctx.newPage();
+        const cdp = await ctx.newCDPSession(page);
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, bottom: 34, left: 0, right: 0 } });
+        await page.goto(srv.base + '/apps/living-world.html');
+        const actie = page.locator('#lwContent [data-hoofdactie]');
+        await actie.waitFor({ state: 'visible' });
+        assert.equal(await actie.textContent(), label);
+        assert.equal(await actie.getAttribute('href'), href);
+        await page.waitForSelector('.ds-edge__balk');
+        const meting = await page.evaluate(mobiel.mobielInPagina, { hand, maat: mobiel.MAAT,
+          onder: mobiel.ONDER, smal: mobiel.SMAL, kwart: mobiel.ANKERKWART });
+        assert.equal(meting.hoofd.naam, label);
+        assert.deepEqual(meting.gebreken, [], JSON.stringify(meting));
+        await actie.click();
+        await page.waitForURL(srv.base + href);
+      } finally { await ctx.close(); }
+    }
+  }
+});
 
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
   await alleenDs(page);
-  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(await edgeLabels(page), ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   assert.equal(await page.locator('#lwHero').isVisible(), true, 'Wereld opent met het beeld');
   await beeld(page, 'living-world-390');
   assert.deepEqual(fouten, []);

@@ -103,7 +103,7 @@ module.exports = ({ kern, LAGEN, NIET_GEDEKT }) => {
        overnemen, dan meldt het een inzage die allang dicht is -- precies de
        schijnzekerheid waar dit bestand bovenaan voor waarschuwt. Vervallen is
        hier dus WEG, niet grijs. */
-    const pas = pak('Paspoort', kern.paspoortMijn && (() => kern.paspoortMijn(key)));
+    const pas = pak('Paspoort', kern.paspoortLid?.paspoortMijn && (() => kern.paspoortLid.paspoortMijn(key)));
     const nuMs = klok.nu();
     for (const v of pas || []) {
       if (v.status !== 'goedgekeurd') continue;

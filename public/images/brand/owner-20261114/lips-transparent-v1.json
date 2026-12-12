@@ -1,0 +1,8 @@
+{
+  "source": "lips.jpg",
+  "output": "lips-transparent-v1.png",
+  "date": "2026-11-14",
+  "method": "Built-in image generation tool, background extraction",
+  "status": "Derived transparent asset; original preserved. AI extraction can alter fine brush detail.",
+  "prompt": "Background extraction only, NOT a new design. Return the attached exact burgundy brush-painted lips isolated on a fully transparent background (alpha=0 everywhere that was white in the input, including the opening between lips). No glow, no haze, no vignette, no shadow, no black background, no red background. The shape, paint texture, color, proportions and orientation of the lips must match the input. Clean transparent PNG cutout for a tiny UI logo. Keep the original lip pixels unchanged as much as possible. Do not interpret the scene, do not decorate, simply extract the lips and remove all white."
+}

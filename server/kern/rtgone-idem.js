@@ -15,7 +15,7 @@
 const IDEM_MAX = 2000;
 
 /* Wat het verzoek IS: het lijf zonder de sleutel, met vaste veldvolgorde. */
-function vingerafdruk(body) {
+function oneAanvraagVingerafdruk(body) {
   const b = Object.assign({}, body || {}); delete b.idem;
   return JSON.stringify(Object.keys(b).sort().map(k => [k, b[k]]));
 }
@@ -29,7 +29,7 @@ module.exports = ({ S, save, vind, nu }) => function eenmalig(soort, lijst, body
   const s = S();
   if (!s.idem || typeof s.idem !== 'object' || Array.isArray(s.idem)) s.idem = {};
   const k = soort + '|' + String(wie || 'kantoor').slice(0, 100) + '|' + sleutel;
-  const vinger = vingerafdruk(body);
+  const vinger = oneAanvraagVingerafdruk(body);
   const eerder = s.idem[k] && vind(s[lijst], s.idem[k].id);
   if (eerder && s.idem[k].vinger && s.idem[k].vinger !== vinger) {
     return { status: 409, error: 'Deze herhaalsleutel hoort bij een ander verzoek; er is niets vastgelegd.' };

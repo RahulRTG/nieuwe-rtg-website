@@ -159,3 +159,55 @@ test('een uitnodiging laat iemand binnen zonder betaalde pas, en maar één keer
     assert.equal(mensen.body.mensen.length, 1);
   });
 });
+
+test('vestigingsprofiel volgt de eigen gekoppelde zaak via de bestaande beveiligde deur', async () => {
+  await metServer(async base => {
+    const eigenaar = await lid(base, 31), vreemde = await lid(base, 32);
+    const code = 'MERIDIAAN';
+    const team = (await post(base, '/api/supplier/roster', { code })).body.staff;
+    const manager = team.find(x => x.role === 'manager');
+    const s = (await post(base, '/api/supplier/login', { code, staffId: manager.id, pin: '1234' })).body.token;
+    const inv = await post(base, '/api/supplier/staff/invite', { name: 'Profielbeheerder', role: 'manager', func: 'Eigenaar' }, s);
+    assert.equal((await post(base, '/api/werving/verbind', { kassacode: inv.body.invite.kassacode }, eigenaar)).status, 200);
+    const entiteit = (await post(base, '/api/concern/entiteit/nieuw', { naam: 'Profielgroep', land: 'NL' }, eigenaar)).body.entiteit.id;
+    const v = (await post(base, '/api/concern/vestiging/nieuw', { entiteit, naam: 'Amsterdam' }, eigenaar)).body.vestiging;
+    const vrij = (await post(base, '/api/concern/vestigingen', { entiteit }, eigenaar)).body;
+    assert.ok(vrij.koppelbareZaken.some(z => z.code === code));
+    assert.equal(vrij.koppelbareZaken.some(z => z.code === 'BRISA'), false, 'geen beheerrelatie, geen keuze');
+    const verzoek = { vestiging: v.id, code, actie: 'koppelen', profielVersie: v.bedrijfsprofiel.versie };
+    assert.equal((await post(base, '/api/concern/vestiging/zaakvoorstel', verzoek, vreemde)).status, 404);
+    const preview = await post(base, '/api/concern/vestiging/zaakvoorstel', verzoek, eigenaar);
+    assert.equal(preview.status, 200); assert.equal(preview.body.geactiveerd, false);
+    assert.equal((await post(base, '/api/concern/vestigingen', { entiteit }, eigenaar)).body.vestigingen[0].aantalUnits, 0);
+    assert.equal((await post(base, '/api/concern/vestiging/zaak', { ...verzoek, voorstelVersie: 'ander-voorstel' }, eigenaar)).status, 409);
+    const gekoppeld = await post(base, '/api/concern/vestiging/zaak', { ...verzoek, voorstelVersie: preview.body.voorstel.versie }, eigenaar);
+    assert.equal(gekoppeld.status, 200);
+    const p = gekoppeld.body.vestiging.bedrijfsprofiel;
+    const zaak = (await post(base, '/api/supplier/werkvormen', {}, s)).body.profiel;
+    assert.deepEqual(p.units, [{ code, profiel: zaak }]);
+    assert.equal(p.bevoegdheidsclaim, false);
+    const lijst = await post(base, '/api/concern/vestigingen', { entiteit }, eigenaar);
+    assert.equal(lijst.body.vestigingen[0].bedrijfsprofiel.versie, p.versie);
+    assert.equal(lijst.body.koppelbareZaken.some(z => z.code === code), false, 'gekoppelde zaak niet opnieuw aanbieden');
+    const verouderd = await post(base, '/api/concern/vestiging/zaaklos', { vestiging: v.id, code,
+      profielVersie: v.bedrijfsprofiel.versie }, eigenaar);
+    assert.equal(verouderd.status, 409);
+    assert.equal((await post(base, '/api/concern/vestigingen', { entiteit }, eigenaar)).body.vestigingen[0].aantalUnits, 1);
+    const geweigerd = await post(base, '/api/concern/vestigingen', { entiteit }, vreemde);
+    assert.equal(geweigerd.status, 404); assert.equal(geweigerd.body.vestigingen, undefined);
+    assert.equal((await post(base, '/api/concern/vestiging/sluit', { vestiging: v.id }, eigenaar)).status, 200);
+    assert.equal((await post(base, '/api/concern/vestiging/zaak', { vestiging: v.id, code }, eigenaar)).status, 409);
+    const na = (await post(base, '/api/concern/vestigingen', { entiteit }, eigenaar)).body.vestigingen[0];
+    assert.deepEqual(na.bedrijfsprofiel.kandidaatCaps, []);
+    assert.deepEqual((await post(base, '/api/supplier/werkvormen', {}, s)).body.profiel, zaak);
+    const tweede = (await post(base, '/api/concern/vestiging/nieuw', { entiteit, naam: 'Rotterdam' }, eigenaar)).body.vestiging;
+    assert.ok((await post(base, '/api/concern/vestigingen', { entiteit }, eigenaar)).body.koppelbareZaken.some(z => z.code === code));
+    assert.equal((await post(base, '/api/supplier/staff/invite/intrek', { id: inv.body.invite.id, reden: 'Einde beheerrol' }, s)).status, 200);
+    assert.equal((await post(base, '/api/concern/vestigingen', { entiteit }, eigenaar)).body.koppelbareZaken.some(z => z.code === code), false);
+    const ingetrokken = await post(base, '/api/concern/vestiging/zaak', { vestiging: tweede.id, code,
+      profielVersie: tweede.bedrijfsprofiel.versie }, eigenaar);
+    assert.equal(ingetrokken.status, 403, 'eerder getoonde keuze geeft geen recht na intrekking');
+    assert.equal((await post(base, '/api/concern/vestiging/zaakvoorstel', { ...verzoek, vestiging: tweede.id,
+      profielVersie: tweede.bedrijfsprofiel.versie }, eigenaar)).status, 403);
+  });
+});

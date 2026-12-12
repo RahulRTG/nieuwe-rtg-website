@@ -26,7 +26,7 @@ module.exports = ({ bewerkCollectie, nu }) => {
       if (a.keten.ontvangsten.length >= 1000) return fout(409, 'Deze reis vraagt handmatige opvolging voordat meer wijzigingen mogelijk zijn.');
       if (a.keten.betaling && a.keten.betaling.status === 'bezig')
         return fout(409, 'De betaaluitkomst is nog niet bevestigd. Herstel eerst dezelfde betaling.');
-      const r = werk(a);
+      const r = werk(a, lijst);
       if (r && r.error) return r;
       ketengebeurtenis(a, soort, actor.actorRef);
       a.keten.ontvangsten.push({ sleutel, afdruk });

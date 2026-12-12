@@ -23,13 +23,7 @@
    schrijven: dat is de diagnose, dit is de telling. */
 module.exports = (kern) => {
   const { app, tooManyTries } = kern;
-  /* LAAT GEBONDEN, en dat is geen stijl. Deze router wordt opgehangen VOOR
-     kern/service bestaat; een `const { serviceFoutsignaal } = kern` hierboven
-     bevriest dan een undefined, en de teller telt voor altijd niets zonder dat
-     iets dat meldt. Dat is exact de stille breuk waar de doorkijk in
-     opzet/domeingrens.js voor bestaat -- die leest elke keer opnieuw uit de
-     echte kern, dus hier hoort de naam pas op aanroepmoment te worden gehaald. */
-  const signaal = () => kern.serviceFoutsignaal || null;
+  /* De meldinterface haalt de latere serviceteller pas bij aanroep op. */
   // log komt uit de module zelf: hij zit niet in de kern-bundel die routes krijgen
   const { log } = require('../log');
 
@@ -69,11 +63,8 @@ module.exports = (kern) => {
        een profiel in wording. De teller mag nooit de reden zijn dat deze route
        omvalt -- een kapot scherm dat zijn fout niet kwijt kan, is stiller dan
        een kapot scherm. */
-    const sig = signaal();
-    if (sig) {
-      try { sig.meld(gemeld); }
-      catch (e) { console.error('[fout] foutsignaal', e && e.message); }
-    }
+    try { kern.hulpBrowserFout.meld(gemeld); }
+    catch (e) { console.error('[fout] foutsignaal', e && e.message); }
     res.status(204).end();
   });
 };

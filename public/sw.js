@@ -1,12 +1,10 @@
 /* RTG app-schil: network-first, met een offline vangnet. */
-/* DE CACHENAAM IS DE VINGERAFDRUK VAN DE SCHIL, en dat is hij nu ook echt:
-   sha256 over de bestanden hieronder, eerste acht tekens. Draai
-   `npm run swcache` na een wijziging aan de schil; keuringsregel controleert
-   of hij nog klopt.
-
-   Een inhoudsafdruk voorkomt dat een geinstalleerde app een oude schil houdt. */
-const CACHE = 'rtg-app-6c662c1a';
+/* Schilhash: draai npm run swcache na een wijziging. */
+const CACHE = 'rtg-app-bb5a5dcc';
 const SHELL = [
+  '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/navigation.js', '/shared/edge/command-center.js', '/shared/edge/communication.js',
+  '/shared/sw-edge-assets.js', '/ds/edge.assets.json', '/images/brand/owner-20261114/lips-transparent-v1.png',
+  '/images/brand/edge-painted-20261114/texture.jpg',
   '/shared/interface/module-sdk.js',
   '/shared/interface/workspace-world-catalog.js',
   '/shared/interface/workspace-registries.js',
@@ -42,8 +40,7 @@ const SHELL = [
   '/shared/rtg-world-palette.css', '/shared/rtg-editorial-system.css',
 '/apps/app.html', '/shared/id.js',
   '/shared/sw-pass-assets.js', '/shared/pass-cache.js', '/shared/pass-recovery.js', '/shared/pass-recovery.css',
-  /* Heritage is één systeemlaag. Een offline start mag niet alleen de HTML
-     bewaren en daarna identiteit, materiaal, beweging of lettertypen missen. */
+  /* Offline bewaart ook de gedeelde merklaag en lettertypen. */
   '/shared/basis.js', '/shared/rtg-world-identity.js',
   '/shared/rtg-world-home.css', '/shared/rtg-world-home-copy.js', '/shared/rtg-world-home.js',
   '/apps/wereld.html', '/apps/wereld-feed.css', '/apps/wereld-feed.js', '/apps/wereld-welcome.js',
@@ -91,11 +88,11 @@ const SHELL = [
   '/shared/taalschil/ru.json', '/shared/taalschil/ja.json', '/shared/taalschil/fr.json',
   '/shared/taalschil/en.json'];
 
-importScripts('/shared/sw-pass-assets.js');
+importScripts('/shared/sw-pass-assets.js', '/shared/sw-edge-assets.js');
 self.RTGPassAssets(CACHE);
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
+  e.waitUntil(self.RTGEdgeAssets(CACHE, SHELL));
   self.skipWaiting();
 });
 
@@ -109,7 +106,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/') || url.pathname.startsWith('/media/')) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/api/') || url.pathname.startsWith('/media/') || url.pathname.startsWith('/appcel/')) return;
   // Iconen en manifests veranderen zelden: die mogen uit de cache komen.
   const staticAsset = /^\/(icons|manifests)\//.test(url.pathname) || url.pathname === '/icon.svg';
   e.respondWith(

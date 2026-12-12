@@ -59,9 +59,10 @@
     var doc = open;
     return Promise.resolve(vuil ? bewaarNu() : true).then(function (veilig) {
       if (veilig === false || open !== doc) return false;
-      return api('fase', { id: doc.id, naar: naar, mens: mens }).then(function (r) {
+      return api('fase', { id: doc.id, naar: naar, mens: mens, werkstroomVersie: doc.werkstroomVersie }).then(function (r) {
         if (r.status !== 200) { zeg(r.body.error || 'Kon de werkstatus niet wijzigen.'); return false; }
         doc.gewijzigd = r.body.gewijzigd;
+        doc.werkstroomVersie = r.body.werkstroomVersie;
         doc.werkstroom = doc.werkstroom || { audit: [] };
         doc.werkstroom.fase = r.body.fase; doc.werkstroom.laatstDoor = r.body.laatstDoor;
         if (r.body.actie && Array.isArray(doc.werkstroom.audit)) doc.werkstroom.audit.unshift(r.body.actie);
@@ -73,10 +74,15 @@
   }
   $('#faseBadge').addEventListener('click', function () {
     if (!open) return;
+    var doc = open;
     Promise.resolve(vuil ? bewaarNu() : true).then(function (veilig) {
-      if (veilig === false) return;
-      return api('open', { id: open.id }).then(function (r) {
+      if (veilig === false || open !== doc) return;
+      return api('open', { id: doc.id }).then(function (r) {
+        if (open !== doc) return;
         if (r.status === 200) {
+          if (open.werkstroomVersie !== r.body.werkstroomVersie) {
+            zeg('Dit document is gewijzigd. Open de nieuwste inhoud opnieuw voordat u beslist.'); return;
+          }
           open.gewijzigd = r.body.gewijzigd; open.werkstroom = r.body.werkstroom;
           tekenFase(); tekenFaseModal(); $('#faseScrim').classList.add('open');
         }

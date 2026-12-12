@@ -7,6 +7,7 @@
 'use strict';
 
 const { FASES } = require('./basis');
+const werkstroomVersie = require('./werkstroomversie');
 
 module.exports = ({ save, sseToCustomer }, basis) => {
   const { nu, docMet, naamVan, magSchrijven, magLezen, faseVan, schrijfAudit } = basis;
@@ -19,7 +20,6 @@ module.exports = ({ save, sseToCustomer }, basis) => {
     const van = faseVan(d);
     if (!FASES.includes(naar)) return { status: 400, error: 'Kies concept, beoordeling, goedgekeurd of archief.' };
     if (data && data.bron === 'ai') return { status: 403, error: 'AI kan een documentstatus niet wijzigen.' };
-    if (naar === van) return { status: 200, ok: true, fase: van, gewijzigd: d.gewijzigd };
 
     const eigenaar = d.key === key;
     const schrijver = magSchrijven(d, key, kring);
@@ -27,7 +27,7 @@ module.exports = ({ save, sseToCustomer }, basis) => {
       return { status: 403, error: 'Alleen een schrijver kan beoordeling vragen.' };
     if (naar === 'goedgekeurd') {
       if (!eigenaar) return { status: 403, error: 'Alleen de eigenaar keurt dit document goed.' };
-      if (van !== 'beoordeling') return { status: 409, error: 'Vraag eerst beoordeling aan.' };
+      if (van !== 'beoordeling' && van !== naar) return { status: 409, error: 'Vraag eerst beoordeling aan.' };
       if (!data || data.mens !== true) return { status: 409, error: 'Goedkeuren vraagt een menselijke bevestiging.' };
     }
     if (naar === 'archief') {
@@ -38,6 +38,12 @@ module.exports = ({ save, sseToCustomer }, basis) => {
       return { status: 403, error: 'Alleen de eigenaar haalt een document uit het archief.' };
     if (naar === 'concept' && !schrijver)
       return { status: 403, error: 'Alleen een schrijver kan dit document terugzetten naar concept.' };
+
+    if ((naar === 'goedgekeurd' || naar === 'archief') && typeof data.werkstroomVersie !== 'string')
+      return { status: 428, code: 'WERKSTROOMVERSIE_NODIG', error: 'Open en beoordeel eerst de actuele documentinhoud.' };
+    if (data && Object.hasOwn(data, 'werkstroomVersie') && data.werkstroomVersie !== werkstroomVersie(d))
+      return { status: 409, code: 'VERSIECONFLICT', error: 'Dit document is gewijzigd. Open en beoordeel de nieuwste inhoud voordat u beslist.' };
+    if (naar === van) return { status: 200, ok: true, fase: van, gewijzigd: d.gewijzigd, werkstroomVersie: werkstroomVersie(d) };
 
     d.fase = naar;
     d.laatstDoor = naamVan(key);
@@ -50,7 +56,7 @@ module.exports = ({ save, sseToCustomer }, basis) => {
       if (mk === key || !magLezen(d, mk)) continue;
       try { sseToCustomer(mk, 'office', { kind: 'status', id: d.id, titel: d.titel, van, naar }); } catch (e) {}
     }
-    return { status: 200, ok: true, fase: naar, gewijzigd: d.gewijzigd,
+    return { status: 200, ok: true, fase: naar, gewijzigd: d.gewijzigd, werkstroomVersie: werkstroomVersie(d),
       laatstDoor: d.laatstDoor, actie: (d.audit || [])[0] };
   }
 

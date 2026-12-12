@@ -6,8 +6,7 @@
    het bord-object binnen. */
 const functies = require('../../../functies');
 module.exports = (b) => {
-  const { app, techAuth, eigenaarAlleen, staat, save, herleidPersoon, boardroomTelling,
-    geldPasprijsZet, geldKortingZet, geldCommissieZet } = b;
+  const { app, techAuth, eigenaarAlleen, staat, save, herleidPersoon, boardroomTelling, geldInstellingen } = b;
 
   /* Directe schakelaar (alleen de eigenaar). Vijf assen, meest specifiek wint:
      - { id, persoon, aan }   -> per persoon (e-mail/codenaam/sleutel)
@@ -111,9 +110,9 @@ module.exports = (b) => {
     const fouten = [];
     for (const w of wijz) {
       if (w.soort === 'pasprijs' || w.soort === 'korting' || w.soort === 'commissie') {
-        const doe = w.soort === 'pasprijs' ? geldPasprijsZet({ pas: w.pas, euro: w.euro })
-          : w.soort === 'korting' ? geldKortingZet({ genre: w.genre, pct: w.pct })
-          : geldCommissieZet(w.code ? { code: w.code, pct: w.pct } : { genre: w.genre, pct: w.pct });
+        const doe = w.soort === 'pasprijs' ? geldInstellingen.pasprijsZet({ pas: w.pas, euro: w.euro })
+          : w.soort === 'korting' ? geldInstellingen.kortingZet({ genre: w.genre, pct: w.pct })
+          : geldInstellingen.commissieZet(w.code ? { code: w.code, pct: w.pct } : { genre: w.genre, pct: w.pct });
         if (doe && doe.ok) toegepast++; else fouten.push(w.naam + ': ' + ((doe && doe.error) || 'mislukt'));
         continue;
       }

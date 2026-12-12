@@ -25,7 +25,7 @@
 
    De duur is het enige getal dat RTG aanraakt, en alleen omdat u het invult. */
 
-const dagVan = d => new Date(d).toISOString().slice(0, 10);
+const { datumIn: dagVan } = require('./tijdzone');
 const MAX_SCHEMA = 12;
 
 module.exports = ({ db, save, schoon, crypto, metingZet }) => {

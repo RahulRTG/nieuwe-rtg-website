@@ -15,6 +15,7 @@
    - hij belooft nooit toegang tot de Lifestyle of Business Pass, en niet aan een
      baan. Dat is mensenwerk, altijd. */
 const { tekst } = require('../../ai-kort');
+const { lokaleProfielKritiek, handmatigeBrief, handmatigOefenen } = require('./handmatig');
 
 const TOON = 'Je bent Rahul, de assistent van Rahul Travel Group. Je helpt een lid met zijn ' +
   'beroepsprofiel en sollicitaties. Schrijf rustig, zeker en zonder opsmuk. Geen uitroeptekens, ' +
@@ -22,7 +23,6 @@ const TOON = 'Je bent Rahul, de assistent van Rahul Travel Group. Je helpt een l
   'Verzin NOOIT ervaring, opleidingen of vaardigheden die niet in de aangeleverde gegevens staan: ' +
   'een lid dat met een verzonnen regel bij een werkgever zit, is slechter af dan met een lege regel. ' +
   'Beloof nooit een baan, en nooit toegang tot een pas of lidmaatschap.';
-const geenAI = { ok: false, status: 503, reden: 'De AI is nu niet bereikbaar. Probeer het zo nog eens.' };
 
 module.exports = ({ anthropic, metier, netwerk }) => {
 
@@ -58,7 +58,7 @@ module.exports = ({ anthropic, metier, netwerk }) => {
       'Noem in maximaal zes korte punten wat sterk is en wat ontbreekt of vaag blijft. Wees concreet en eerlijk. ' +
       'Vul niets in en schrijf geen nieuwe profieltekst; benoem alleen wat het lid zelf zou moeten aanvullen.',
     profielTekst(sess.key), { max: 500 });
-    return t ? { ok: true, kritiek: t } : geenAI;
+    return t ? { ok: true, kritiek: t } : { ok: true, kritiek: lokaleProfielKritiek(metier, sess.key), stand: 'lokaal', ai: false, bron: 'lokale-regels' };
   }
 
   /* Een sollicitatiebrief bij een vacature. De grond is het eigen profiel; wat
@@ -70,7 +70,7 @@ module.exports = ({ anthropic, metier, netwerk }) => {
       'Gebruik ALLEEN de ervaring uit het profiel hieronder. Noem de codenaam niet en zet er geen naam onder: ' +
       'het lid ondertekent zelf. Sluit af zonder loze beloften.',
     'De vacature:\n' + v + '\n\nHet profiel van het lid:\n' + profielTekst(sess.key), { max: 700 });
-    return t ? { ok: true, brief: t } : geenAI;
+    return t ? { ok: true, brief: t } : handmatigeBrief(v, sess.key, profielTekst);
   }
 
   /* Oefenen. Rahul stelt EEN vraag per keer en geeft daarna korte feedback op je
@@ -87,14 +87,14 @@ module.exports = ({ anthropic, metier, netwerk }) => {
       const t = await tekst(anthropic, TOON + ' Je oefent een sollicitatiegesprek. Stel EEN eerste vraag ' +
         'die een werkgever voor deze functie echt zou stellen. Alleen de vraag, niets erbij.',
       'Functie: ' + rol + '\n\nHet profiel van het lid:\n' + profielTekst(sess.key), { max: 150 });
-      return t ? { ok: true, vraag: t } : geenAI;
+      return t ? { ok: true, vraag: t } : handmatigOefenen(rol, '');
     }
     const t = await tekst(anthropic, TOON + ' Je oefent een sollicitatiegesprek. Geef in maximaal drie zinnen ' +
       'feedback op het antwoord: wat werkte, en wat zou je scherper zeggen. Stel daarna EEN volgende vraag. ' +
       'Zet de feedback en de vraag op aparte regels, met de vraag als laatste regel.',
     'Functie: ' + rol + '\nDe vraag was: ' + (vraag || '(onbekend)') + '\nHet antwoord van het lid: ' + antwoord,
     { max: 400 });
-    if (!t) return geenAI;
+    if (!t) return handmatigOefenen(rol, antwoord);
     const regels = t.split('\n').map(r => r.trim()).filter(Boolean);
     return { ok: true, feedback: regels.slice(0, -1).join(' ') || t, vraag: regels.length > 1 ? regels[regels.length - 1] : null };
   }

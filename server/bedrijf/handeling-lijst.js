@@ -17,6 +17,14 @@
 'use strict';
 
 const HANDELINGEN = {
+  'regel.zet': {
+    recht: 'werkruimte', wat: 'een beoordeelde bedrijfsregel opslaan', zeef: [],
+    samenvat: v => (v.regelId ? 'Wijzig' : 'Maak') + ' een ' + v.soort + '-regel boven ' + v.boven + ' ' + v.valuta +
+      ': ' + v.eist.join(' + ') + '. Land: ' + (v.land || 'alle') + '; afdeling: ' + (v.afdeling || 'alle') +
+      (v.herstelIndex == null ? '' : '. Herstel uit historieversie ' + (v.herstelIndex + 1)) +
+      '. Niet met terugwerkende kracht.',
+    raakt: v => [{ soort: 'regel', id: v.regelId, wat: 'goedkeuringsbeleid bij de eerstvolgende handeling' }]
+  },
   'taak.maak': {
     recht: 'project', wat: 'een taak aanmaken',
     zeef: [/^(?:maak|zet|nieuwe?)\s+(?:een\s+)?taak[:\s]+(.{3,120})$/i, /^taak[:\s]+(.{3,120})$/i],
@@ -34,4 +42,12 @@ const HANDELINGEN = {
 };
 
 
-module.exports = { HANDELINGEN };
+// Eén inventaris voor boninzage, werkstart en Experience. Dit beschrijft wat
+// de huidige werkpoort toestaat; bij uitvoering wordt het recht opnieuw getoetst.
+function beschikbareHandelingen(g) {
+  if (!g || g.alleenLezen || !Array.isArray(g.rechten)) return [];
+  return Object.entries(HANDELINGEN)
+    .filter(([, h]) => g.directie || g.rechten.includes(h.recht))
+    .map(([id, h]) => ({ id, wat: h.wat, recht: h.recht }));
+}
+module.exports = { HANDELINGEN, beschikbareHandelingen };

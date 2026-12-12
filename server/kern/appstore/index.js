@@ -37,7 +37,7 @@ const { INZENDINGEN_PER_UUR } = require('./versies');
    ./besluit.js (versie). */
 const STATUS_VERSIE = ['wacht-op-mens', 'gepubliceerd', 'geweigerd', 'ingetrokken'];
 
-function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, progressieMag, GEEN_PROGRESSIE }) {
+function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, progressieMag, GEEN_PROGRESSIE, serviceZaken, media, bewerkCollectie, store }) {
   /* De gebeurtenissenstroom loopt over de BUS, en de bus doet de envelop.
 
      Hier stond eerst een eigen laag (kern/gebeurtenis.js) die zelf een envelop
@@ -56,14 +56,7 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   const norm = (o) => String(o == null ? '' : o).trim().toUpperCase();
   const eigen = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, String(k)) ? o[String(k)] : null);
 
-  function S() {
-    const d = db.data;
-    if (!d.appstore || typeof d.appstore !== 'object') d.appstore = {};
-    const s = d.appstore;
-    for (const k of ['uitgevers', 'apps', 'versies', 'verleend', 'bakjes', 'opslag']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
-    if (!Array.isArray(s.journaal)) s.journaal = [];
-    return s;
-  }
+  const S = require('./staat')({ db });
 
   /* Het journaal en wat er van naar buiten gaat, staan in ./journaal.js. Ook dat
      is een naad: dit bestand BOUWT de motor op, dat bestand houdt bij wat er
@@ -75,7 +68,9 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   /* Wie hier mag publiceren en wie dat besloot, staat in ./uitgevers.js. Dat is
      een naad en geen opdeling om de omvang: het gaat over een PARTIJ, terwijl de
      rest van dit bestand over BYTES gaat. */
-  const U = require('./uitgevers')({ S, save, nu, boek, eigen, norm });
+  const U = require('./uitgevers')({ S, save, nu, boek, eigen, norm,
+    // Pas aangeroepen na de opbouw: ook schorsen gebruikt de volledige intrekking.
+    intrekkenApp: (args) => intrekken(args) });
   const { uitgever, magInzenden, uitgeverAanvragen, uitgeverAanvragenPersoon, uitgeverBesluit, publiekU, uitgevers,
     magPrijsVragen, uitgeverVanPersoon } = U;
 
@@ -87,13 +82,16 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   /* De toegankelijkheidspoort. Hij wordt VOOR ./besluit.js opgebouwd omdat die
      hem meekrijgt: publiceren kan niet zonder een geslaagde keuring op deze
      bundelhash (besluit 27 augustus 2026, kern/appstore/toegankelijk.js). */
+  const distributie = require('./distributie').maakDistributie({ S, app, versie, uitgever, nu, norm, bewerkCollectie, store, bus, log });
+  const celkaart = require('./celkaart').maakCelkaart(dir, nu);
   const toegankelijk = require('./toegankelijk').maakToegankelijk({ S, save, nu, versie, boek });
 
   /* En het aftekenen apart daarvan (./besluit.js): dat is de ENIGE plek waar een
      versie live gaat, en die scheiding is de reden dat grens 2 na te lezen is
      zonder de hele motor door te moeten. */
-  const { wachtrij, besluit, intrekkenKaal, mijnUitgeverij } =
-    require('./besluit')({ S, save, nu, boek, eigen, norm, uitgever, publiekU, opslag, app, versie, publiekV, toegankelijk });
+  const { wachtrij, besluit, intrekkenKaal } =
+    require('./besluit')({ S, save, nu, boek, norm, uitgever, opslag, app, versie, publiekV, toegankelijk });
+  const { mijnUitgeverij } = require('./vervolg').maakUitgeverij({ S, norm, uitgever, publiekU, publiekV, versie });
 
   /* De naad met het geld (./naad.js): daar wordt de betaalde kant opgebouwd en
      wordt intrekken uitgebreid met de teruggaverechten. Apart bestand omdat het
@@ -121,13 +119,17 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
      eigenschap van de opening, eenmalig en met een vervaltijd. */
   const context = require('./context').maakContext({ S, save, nu });
 
-  const motor = { progressieMag, GEEN_PROGRESSIE, arena, context,
+  const motor = { distributie, celkaart, progressieMag, GEEN_PROGRESSIE, arena, context,
     S, journaal, journaalVan, uitgeverApps, boek, opslag, nu, save, toegankelijk,
     uitgever, uitgevers, uitgeverAanvragen, uitgeverAanvragenPersoon, uitgeverBesluit,
     magInzenden, magPrijsVragen, uitgeverVanPersoon,
     app, versie, inzenden, proef, wachtrij, besluit, intrekken, mijnUitgeverij,
     publiekV, publiekU, eigen, norm, STATUS_VERSIE, STATUS_UITGEVER: U.STATUS_UITGEVER, geld,
     tijdlijn, noteer, hercontrole, TIJDLIJN_SOORTEN };
+  motor.projectwerk = require('./projectwerk').maakProjectwerk(motor);
+  motor.feedback = require('./feedback').maakFeedback({ ...motor, serviceZaken });
+  const winkel = require('./winkel').maakWinkel(motor);
+  require('./inhoud').koppelAppInhoud({ appstore: motor, winkel, media, antivirus, bewerkCollectie, store });
   /* Het inkoopdossier leest alleen (./dossier.js): wie de leverancier is, wat er
      draait, wat het mag, wat het nooit krijgt en wat wij NIET kunnen aantonen.
      Het hangt achteraan omdat het alles hierboven leest en zelf niets zet. */
@@ -138,8 +140,8 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
      apart moeten worden opgebouwd, dan is er een volgorde die iemand fout kan
      doen, en een halve App Store is erger dan geen. */
   return { appstore: motor,
-    appstoreWinkel: require('./winkel').maakWinkel(motor),
-    appstoreBrug: require('./brug').maakBrug(motor) };
+    appstoreWinkel: winkel,
+    appstoreBrug: require('./brug').maakBrug(motor, { perVerzoek: store === 'postgres' }) };
 }
 
 module.exports = { maakAppstore, BUDGET, INZENDINGEN_PER_UUR };

@@ -12,14 +12,21 @@ const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
+// Het protocol komt uitsluitend uit de installatieconfiguratie. Achter een
+// TLS-tunnel moet Sentinel https doorgeven; http zou een redirectlus maken.
+const voordeurProtocol = String(process.env.RTG_SENTINEL_FORWARDED_PROTO || 'http').toLowerCase();
+if (!['http', 'https'].includes(voordeurProtocol))
+  throw Error('Ongeldig Sentinel-voordeurprotocol; gebruik http of https.');
+const native = process.env.RTG_NATIVE_RELEASE === '1'
+  ? require('./lib/native-topology').configuration(ROOT, process.env) : null;
 const BIN = path.join(ROOT, 'motor', 'target', 'release', 'rtg-motor');
 const SENTINEL_BIN = path.join(ROOT, 'motor', 'target', 'release', 'rtg-sentinel');
-const SENTINEL_TOKEN = path.join(ROOT, '.sentinel-token');
+const SENTINEL_TOKEN = native ? native.token : path.join(ROOT, '.sentinel-token');
 // Een staging- of herstelproef moet de echte Sentinel-historie nooit mengen
 // met tijdelijke auditdata. Productie behoudt zonder override exact dezelfde
 // vaste locatie; tests en repetities kunnen een geïsoleerde map aanwijzen.
-const SENTINEL_DATA = process.env.RTG_SENTINEL_DATA || path.join(ROOT, 'sentinel-data');
-const BEWIJS = path.join(ROOT, '.release', 'release-bewijs.json');
+const SENTINEL_DATA = native ? native.sentinelData : process.env.RTG_SENTINEL_DATA || path.join(ROOT, 'sentinel-data');
+const BEWIJS = native ? native.proof : path.join(ROOT, '.release', 'release-bewijs.json');
 const CARGO = process.env.CARGO || 'cargo';
 
 function zonderSentinelGeheim(env) {
@@ -38,7 +45,7 @@ function sentinelBasisEnv() {
   return uit;
 }
 
-if (!fs.existsSync(BIN) || !fs.existsSync(SENTINEL_BIN)) {
+if (!native && (!fs.existsSync(BIN) || !fs.existsSync(SENTINEL_BIN))) {
   console.log('[rust-start] native binaries ontbreken; eenmalig release-build uitvoeren...');
   const b = spawnSync(CARGO, ['build', '--release', '--manifest-path', path.join(ROOT, 'motor', 'Cargo.toml'), '--locked'], {
     cwd: ROOT, stdio: 'inherit'
@@ -46,14 +53,14 @@ if (!fs.existsSync(BIN) || !fs.existsSync(SENTINEL_BIN)) {
   if (b.status !== 0 || !fs.existsSync(BIN) || !fs.existsSync(SENTINEL_BIN)) process.exit(b.status || 1);
 }
 
-if (!fs.existsSync(SENTINEL_TOKEN)) {
+if (!native && !fs.existsSync(SENTINEL_TOKEN)) {
   const i = spawnSync(SENTINEL_BIN, ['init', SENTINEL_TOKEN], { cwd: ROOT, stdio: 'inherit' });
   if (i.status !== 0 || !fs.existsSync(SENTINEL_TOKEN)) process.exit(i.status || 1);
 }
 
 /* De gebouwde frontend is onderdeel van het bewijs. Opzettelijk iedere start:
    zo kan een oude manifest-pin nooit per ongeluk een nieuwe werkboom zegenen. */
-for (const [script, label] of [[path.join(ROOT, 'scripts', 'build.js'), 'frontend-build'],
+if (!native) for (const [script, label] of [[path.join(ROOT, 'scripts', 'build.js'), 'frontend-build'],
   [path.join(ROOT, 'scripts', 'release-bewijs.js'), 'releasebewijs']]) {
   const r = spawnSync(process.execPath, [script], { cwd: ROOT, stdio: 'inherit' });
   if (r.status !== 0) { console.error('[rust-start] ' + label + ' is mislukt.'); process.exit(r.status || 1); }
@@ -69,11 +76,11 @@ const sentinelControle = process.env.RTG_SENTINEL_CONTROL_ADDR || '127.0.0.1:' +
 if (![publiekePoort, internePoort].every(Number.isSafeInteger) || publiekePoort < 1 || internePoort < 1 || publiekePoort > 65535 || internePoort > 65535) {
   console.error('[rust-start] ongeldige publieke of interne poort.'); process.exit(1);
 }
-const dataMap = path.join(ROOT, 'server', 'data', 'motor');
+const dataMap = native ? native.motor : path.join(ROOT, 'server', 'data', 'motor');
 fs.mkdirSync(dataMap, { recursive: true, mode: 0o700 });
 fs.mkdirSync(SENTINEL_DATA, { recursive: true, mode: 0o700 });
 
-const gedeeld = Object.assign(zonderSentinelGeheim(process.env), {
+const gedeeld = Object.assign(zonderSentinelGeheim(process.env), native ? native.runtime : {}, {
   RTG_MOTOR_ADDR: adres,
   RTG_MOTOR_TOKEN: token,
   RTG_MOTOR_SALDI: '1',
@@ -105,7 +112,7 @@ const sentinelEnv = Object.assign(sentinelBasisEnv(), {
   RTG_SENTINEL_ADDR: sentinelAdres,
   RTG_SENTINEL_CONTROL_ADDR: sentinelControle,
   RTG_SENTINEL_UPSTREAM: '127.0.0.1:' + internePoort,
-  RTG_SENTINEL_FORWARDED_PROTO: 'http',
+  RTG_SENTINEL_FORWARDED_PROTO: voordeurProtocol,
   RTG_SENTINEL_FAIL_CLOSED: '1'
 });
 const sentinel = spawn(SENTINEL_BIN, ['serve'], { cwd: ROOT, env: sentinelEnv, stdio: 'inherit' });
@@ -116,13 +123,15 @@ let afsluiten = false;
 function stop(code) {
   if (afsluiten) return;
   afsluiten = true;
+  // Ook als alle kinderen vóór de unref-timer eindigen blijft de foutcode staan.
+  process.exitCode = code || 0;
   if (!motor.killed) motor.kill('SIGTERM');
   if (!app.killed) app.kill('SIGTERM');
   if (!sentinel.killed) sentinel.kill('SIGTERM');
   setTimeout(() => process.exit(code || 0), 250).unref();
 }
 motor.on('exit', code => { if (!afsluiten) { console.error('[rust-start] motor stopte (' + code + '); app wordt gesloten.'); stop(code || 1); } });
-app.on('exit', code => { if (!afsluiten) stop(code || 0); });
+app.on('exit', code => { if (!afsluiten) stop(code || 1); });
 sentinel.on('exit', code => { if (!afsluiten) { console.error('[rust-start] Sentinel stopte (' + code + '); app en motor worden gesloten.'); stop(code || 1); } });
 process.on('SIGINT', () => stop(0));
 process.on('SIGTERM', () => stop(0));

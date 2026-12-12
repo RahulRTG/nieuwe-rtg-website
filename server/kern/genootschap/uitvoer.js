@@ -12,7 +12,8 @@
      de aantallen. Alles wat erin staat, zag elk lid al; het verschil is dat het
      nu ook buiten dit huis leesbaar is.
    - ELK LID neemt zijn EIGEN inbreng mee, ook zonder beheerder te zijn: wat jij
-     schreef, waar jij op reageerde, hoe jij stemde en wat jij antwoordde.
+     schreef, waar jij op reageerde, hoe jij stemde en wat jij antwoordde. Het
+     beraad levert die eigen inbreng met de vraag en het besluit als context.
 
    Twee dingen gaan er NOOIT in mee, ook niet in de beheerdersversie:
    - echte namen. Alles loopt op codenaam, zoals overal in dit huis; de kluis
@@ -21,7 +22,7 @@
 
    Zo is vertrekken hier goedkoop. Een groep die alleen blijft omdat weggaan te
    duur is, is geen groep maar een slot. */
-module.exports = ({ genootschap, codenaamVan }) => {
+module.exports = ({ genootschap, codenaamVan, beraadUitvoer }) => {
 
   const bord = (id) => (genootschap.S().prikbord[id] || []);
   const bijeen = (id) => (genootschap.S().bijeenkomst[id] || []);
@@ -73,6 +74,8 @@ module.exports = ({ genootschap, codenaamVan }) => {
     if (!gr) return { error: 'Dit genootschap bestaat niet.' };
     if (!genootschap.isLid(gr, sess.key)) return { error: 'Je bent hier geen lid van.' };
     const mij = sess.key;
+    const beraad = beraadUitvoer(sess, gr.id);
+    if (!beraad.ok) return beraad;
 
     const berichten = [], reacties = [], stemmen = [];
     for (const b of bord(groepId)) {
@@ -93,8 +96,8 @@ module.exports = ({ genootschap, codenaamVan }) => {
       uitgevoerdOp: new Date().toISOString(),
       genootschap: { naam: gr.naam, soort: gr.soort },
       ik: { codenaam: codenaamVan(mij), rol: lid ? lid.rol : null, sinds: lid ? lid.sinds : null },
-      berichten, reacties, stemmen, antwoorden,
-      voorwaarde: 'Alleen wat jij zelf schreef, stemde of antwoordde. Van andere leden staat er niets in.' };
+      berichten, reacties, stemmen, antwoorden, beraden: beraad.beraden,
+      voorwaarde: 'Je eigen inbreng, stemmen en antwoorden, met de vraag, het voorstel en het besluit als context. Geen individuele stemmen of persoonlijke inbreng van andere leden.' };
   }
 
   return { alles, mijn };

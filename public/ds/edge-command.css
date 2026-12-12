@@ -1,0 +1,4 @@
+/* Tijdelijke ingang voor de bestaande Command-host. Zelfde DS-component. */
+@layer rtg.reset, rtg.tokens, rtg.thema, rtg.component, rtg.scherm;
+@import url("tokens.css");
+@import url("componenten/edge-command.css");

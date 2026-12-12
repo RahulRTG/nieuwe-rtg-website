@@ -11,7 +11,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { deelIn, alleenToetsstand } = require('../scripts/routenoemer');
+const { deelIn, alleenToetsstand, REGISTERS } = require('../scripts/routenoemer');
 
 const S = (...a) => new Set(a);
 const commit = S('POST /api/a', 'POST /api/b', 'GET /pagina');
@@ -60,4 +60,17 @@ test('6. zonder router op de meetcommit is het niet vast te stellen, en dat is g
   const u = deelIn({ register: 'X', telling: 2, opCommit: null, opHead: head, definitie: 'api' });
   assert.equal(u.vastTeStellen, false);
   assert.equal(u.onverklaard, undefined);
+});
+test('7. de executiekaart gebruikt de volledige POST-noemer en het routerstempel', () => {
+  const r = REGISTERS.find(r => r.naam === 'EXECUTION_MAP.json');
+  assert.equal(r.afgeleidVan, 'ROUTEBRON.json'); assert.equal(r.definitie, 'post');
+  const router = S('POST /api/a', 'POST /api/x/:id', 'POST /ontvangst', 'GET /api/lees');
+  const u = deelIn({ register: r.naam, telling: 3,
+    sleutels: ['POST /api/a', 'POST /api/x/:id', 'POST /ontvangst'],
+    opCommit: router, opHead: router, definitie: r.definitie });
+  assert.equal(u.gereproduceerd, true); assert.equal(u.definitieVerschil, 1);
+  assert.deepEqual(u.onverklaard, []);
+  const mist = deelIn({ register: r.naam, telling: 2,
+    sleutels: ['POST /api/a', 'POST /ontvangst'], opCommit: router, opHead: router, definitie: r.definitie });
+  assert.equal(mist.gereproduceerd, false, 'onbeproefde parameterroute blijft deel van de noemer');
 });

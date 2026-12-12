@@ -8,10 +8,10 @@
    WIE DE GRENS ZET. Vier wegen (paden vanaf server/), niet allemaal op
    verzoek van het lid:
      wachtwoord        accounts/herstel.js setPassword (en de zaaiweg in
-                       accounts/users.js zetWachtwoordHash): het lid wijzigt
+                       accounts/wachtwoordbeheer.js zetWachtwoordHash): het lid wijzigt
                        zijn wachtwoord, dus wat hij eerder uitgaf telt niet meer;
      herstel           accounts/herstel.js consumeReset: hetzelfde, via de link;
-     eigenaarsherstel  routes/eigenaarherstel.js, via accounts/users.js
+     eigenaarsherstel  routes/eigenaarherstel.js, via accounts/wachtwoordbeheer.js
                        zetSessiegrens: na een quorum, want een herstel dat de
                        sessie van een indringer laat staan, herstelt niets;
      pas naar gast     kern/aanmeldingen/naargast.js, via zetSessiegrens: het

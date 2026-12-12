@@ -77,7 +77,9 @@
   });
 
   /* ---------- autosave ---------- */
+  var bewaarLopend = null, wijziging = 0;
   function markeer() {
+    wijziging++;
     vuil = true; $('#staat').textContent = 'Opslaan…';
     meldTypen();
     clearTimeout(bewaarT); bewaarT = setTimeout(bewaarNu, 900);
@@ -91,16 +93,21 @@
       : { tekst: $('#tekst').innerHTML.slice(0, 500000) };
   }
   function bewaarNu() {
+    if (bewaarLopend) return bewaarLopend.then(function (veilig) {
+      return veilig === false ? false : bewaarNu();
+    });
     if (!open || !magBewerken || !vuil) return Promise.resolve(true);
     // Het document vastpakken vóór de rondreis: wie tijdens het bewaren
     // teruggaat naar de lijst (open wordt dan null) of een ander document
     // opent, mag niet door het late antwoord worden ingehaald.
-    var doc = open, inhoud = inhoudNu();
-    return api('bewaar', { id: doc.id, titel: $('#titel').value, inhoud: inhoud,
+    clearTimeout(bewaarT);
+    var doc = open, inhoud = JSON.parse(JSON.stringify(inhoudNu())), titel = $('#titel').value, generatie = wijziging;
+    bewaarLopend = api('bewaar', { id: doc.id, titel: titel, inhoud: inhoud,
       verwachtGewijzigd: doc.gewijzigd }).then(function (r) {
       if (r.status === 409 && r.body.code === 'VERSIECONFLICT') {
+        if (open !== doc) return false;
         conflict = { id: doc.id, soort: doc.soort, titel: $('#titel').value,
-          inhoud: JSON.parse(JSON.stringify(inhoud)), laatstDoor: r.body.laatstDoor };
+          inhoud: JSON.parse(JSON.stringify(inhoudNu())), laatstDoor: r.body.laatstDoor };
         $('#staat').textContent = 'Nieuwere versie gevonden';
         $('#conflictUitleg').textContent = 'Uw wijzigingen zijn niet overschreven. ' +
           (r.body.laatstDoor ? r.body.laatstDoor + ' bewerkte intussen de nieuwste versie. ' : '') +
@@ -108,18 +115,23 @@
         $('#conflictScrim').classList.add('open');
         return false;
       }
-      if (r.body.error) { $('#staat').textContent = ''; zeg(r.body.error); return false; }
+      if (r.status !== 200 || r.body.error) { if (open === doc) { $('#staat').textContent = ''; zeg(r.body.error || 'Bewaren is niet bevestigd. Probeer het opnieuw.'); } return false; }
       doc.gewijzigd = r.body.gewijzigd; doc.inhoud = inhoud;
+      doc.werkstroomVersie = r.body.werkstroomVersie;
       if (doc.werkstroom) doc.werkstroom.fase = r.body.fase || 'concept';
       if (open === doc) {
-        vuil = false;
-        open.titel = $('#titel').value;
+        vuil = wijziging !== generatie;
+        open.titel = titel;
         zetTab(open); tekenFase();
         meldAanwezig('bewerkt');
-        $('#staat').textContent = 'Bewaard ' + new Date().toLocaleTimeString('nl-NL').slice(0, 5);
+        $('#staat').textContent = vuil ? 'Nieuwe wijzigingen opslaan…' : 'Bewaard ' + new Date().toLocaleTimeString('nl-NL').slice(0, 5);
       }
       return true;
-    });
+    }).catch(function () {
+      if (open === doc) { $('#staat').textContent = 'Niet bewaard'; zeg('Bewaren lukte niet. Uw wijzigingen staan nog in de editor; probeer het opnieuw.'); }
+      return false;
+    }).finally(function () { bewaarLopend = null; });
+    return bewaarLopend.then(function (veilig) { return veilig !== false && open === doc && vuil ? bewaarNu() : veilig; });
   }
   $('#titel').addEventListener('input', markeer);
   setInterval(function () { if (vuil) bewaarNu(); }, 8000);

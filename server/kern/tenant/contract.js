@@ -33,27 +33,11 @@
 'use strict';
 const { nu: klokNu, datum: klokDatum } = require('../../lib/klok');
 
-const UUR = 3600000;
 
-/* De pakketten. Bewust een KORTE lijst met ronde getallen: een prijslijst met
-   veertien varianten is een prijslijst die niemand meer kan uitleggen, en elke
-   variant hier is een gedragsverschil dat ergens moet worden afgedwongen. */
-const PAKKETTEN = {
-  proef: { naam: 'Proef', werkruimtes: 1, apiPerUur: 2000 },
-  zakelijk: { naam: 'Zakelijk', werkruimtes: 5, apiPerUur: 20000 },
-  concern: { naam: 'Concern', werkruimtes: 50, apiPerUur: 200000 }
-};
-
-/* Wat een verkooptekst ook belooft, hier wordt het niet gemeten. Met naam en
-   reden, want een lege lijst leest als volledige dekking. */
-const NIET_AFGEDWONGEN = [
-  { grens: 'opslag', reden: 'Bijlagen en media van een werkruimte worden nergens per tenant opgeteld.' },
-  { grens: 'aantal leden', reden: 'Toelaten gebeurt in de werkruimte zelf; die laag kent het contract niet en krijgt er geen tweede poort bij.' },
-  { grens: 'supportvenster', reden: 'Er is geen ticketsysteem dat een reactietijd meet, dus een venster zou een belofte zonder meter zijn.' },
-  { grens: 'hersteltijd (RPO/RTO)', reden: 'De backups draaien en zijn getoetst, maar niet per tenant en niet tegen een afgesproken tijd.' }
-];
+const { PAKKETTEN, NIET_AFGEDWONGEN } = require('./contract-pakketten');
 
 module.exports = ({ db, save, schoon }) => {
+  const diensten = require('../aanmeldingen/abonnementsdiensten')({ db });
   const nu = () => klokDatum().toISOString();
   const eigen = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, String(k)) ? o[String(k)] : null);
   const haal = (org) => eigen(db.data.tenants || {}, String(org || '').trim().toUpperCase());
@@ -135,6 +119,8 @@ module.exports = ({ db, save, schoon }) => {
   function magWerkruimteErbij(org) {
     const t = haal(org);
     if (!t) return { ok: true };                       // geen tenant: geen contractgrens
+    const abo = magInrichting(org);
+    if (!abo.ok) return abo;
     const c = pot(t);
     const g = grenzenVan(c);
     if (!loopt(c))
@@ -144,45 +130,16 @@ module.exports = ({ db, save, schoon }) => {
     return { ok: true };
   }
 
-  /* ---------- het quotum ---------- */
-  function uurteller(t) {
-    const c = pot(t);
-    const uur = Math.floor(klokNu() / UUR);
-    if (!c.teller || c.teller.uur !== uur) c.teller = { uur, n: 0, geweigerd: 0 };
-    return c.teller;
+  // De getekende organisatieafspraak begrenst alleen NIEUWE inrichting.
+  // Dagelijks werk, afhandeling, beveiliging en uitvoer blijven beschikbaar;
+  // bestaande pakketquota en rollen worden door Business niet overschreven.
+  function magInrichting(org) {
+    return diensten.organisatie(org, { nieuweBetaaldeDienst: true }) ? { ok: true }
+      : { ok: false, reden: 'Nieuwe inrichting is voor dit organisatieabonnement niet beschikbaar.' +
+        ' Bestaand werk, facturen, betalen, opzeggen en noodzakelijke nazorg blijven bereikbaar.' };
   }
 
-  /* Hoe vaak de teller naar de SCHIJF gaat. De teller staat altijd in db.data
-     en klopt dus binnen het proces tot op het verzoek; save() is de weg naar
-     schijf, en die loopt bij SQLite langs een JSON.stringify van ELKE
-     collectie. Per verzoek save() aanroepen maakt van elke LEESactie in een
-     werkruimte een schrijfactie op het hele bestand.
+  const { uurteller, tel, telInWerkkopie, VLOEDLIJN } = require('./quotum')({ pot, grenzenVan, haal, save });
 
-     Dus: eerste verzoek van een uur, elke VLOEDLIJN verzoeken, en elke
-     weigering. De prijs staat erbij: bij een herstart gaan hooguit
-     VLOEDLIJN-1 tellingen verloren. Dit is een eerlijkheidsgrens en geen
-     betaalmeter -- wie er structureel doorheen loopt haalt de grens ook met
-     vierentwintig verzoeken minder. Zie TENANT.md. */
-  const VLOEDLIJN = 25;
-
-  /* Eén verzoek meetellen. Geeft terug of het nog mag. */
-  function tel(org) {
-    const t = haal(org);
-    if (!t) return { ok: true, buitenContract: true };
-    const c = pot(t);
-    const g = grenzenVan(c);
-    const teller = uurteller(t);
-    if (teller.n >= g.apiPerUur) {
-      teller.geweigerd++;
-      save();                                   // een weigering is zeldzaam en telt zwaar
-      return { ok: false, gebruikt: teller.n, grens: g.apiPerUur,
-        reden: 'Deze organisatie zit aan haar uurgrens van ' + g.apiPerUur + ' verzoeken (pakket "' + c.pakket + '"). ' +
-          'Over een uur telt hij opnieuw. Uitvoer van uw gegevens wordt nooit geweigerd.' };
-    }
-    teller.n++;
-    if (teller.n === 1 || teller.n % VLOEDLIJN === 0) save();
-    return { ok: true, gebruikt: teller.n, grens: g.apiPerUur };
-  }
-
-  return { van, zet, magWerkruimteErbij, tel, PAKKETTEN, NIET_AFGEDWONGEN, VLOEDLIJN };
+  return { van, zet, magWerkruimteErbij, magInrichting, tel, telInWerkkopie, PAKKETTEN, NIET_AFGEDWONGEN, VLOEDLIJN };
 };

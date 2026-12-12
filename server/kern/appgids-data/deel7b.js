@@ -1,6 +1,6 @@
 /* App-gids data, deel7b (het vervolg van deel7; dat bestand liep over de
    10 KB-keuringsgrens). Zie ../appgids.js voor de uitleg. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {
   '/apps/thuiswacht.html': G('De Thuiswacht: je zegt hoe lang je onderweg bent, en meld je je niet, dan krijgt je kring bericht met je laatst bekende plek.',

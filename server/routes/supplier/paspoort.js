@@ -2,8 +2,8 @@
    Een partner vraagt de identiteit achter een codenaam op; inzage is tijdgebonden
    en (behalve bevestiging) alleen met toestemming of na een gemeld incident. */
 module.exports = (kern) => {
-  const { app, supplierAuth, keyVanCodenaam, logActivity, PASPOORT_NIVEAUS,
-    paspoortVraag, paspoortBekijk, paspoortIncident, paspoortPartner } = kern;
+  const { app, supplierAuth, keyVanCodenaam, logActivity } = kern;
+  const { PASPOORT_NIVEAUS, paspoortVraag, paspoortBekijk, paspoortIncident, paspoortPartner } = kern.paspoortZaak;
 
 /* ================= PASPOORT / IDENTITEIT (kern/paspoort.js) =================
    Een partner vraagt de identiteit achter een codenaam op. 'bevestiging' (ja/nee)

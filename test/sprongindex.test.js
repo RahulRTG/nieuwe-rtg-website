@@ -9,6 +9,7 @@
    Deze toets draait de generatoren in controlestand: zij zakken als de lijst op
    schijf niet meer is wat de bron zegt. Draait zonder browser. */
 'use strict';
+// @rtg-registercontrole: indexen worden tegen hun canonieke generator gehouden.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');

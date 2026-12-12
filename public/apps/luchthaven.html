@@ -38,7 +38,7 @@
       <label class="ds-veld"><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span><span class="ds-veld__label">Medewerker</span><select class="ds-veld__invoer" id="wie"><option value="">Laden…</option></select></span><span></span></label>
       <label class="ds-veld"><svg class="ds-veld__icoon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><span class="ds-veld__label">Pincode</span><input class="ds-veld__invoer" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Pincode"></span><span></span></label>
     </div>
-    <button class="ds-knop ds-knop--primair ds-knop--breed ds-taak__actie" id="loginGo" type="button" data-ds-actie="Inloggen">Inloggen</button>
+    <button class="ds-knop ds-knop--primair ds-knop--breed ds-taak__actie" id="loginGo" type="button" data-hoofdactie data-ds-actie="Inloggen">Inloggen</button>
   </section>
   <div id="app" hidden></div>
   <nav class="ds-chips" aria-label="Verder">
@@ -49,6 +49,7 @@
 <p class="ds-melding" id="melding" role="status" aria-live="polite"></p>
 <script src="/shared/uitvoer.js"></script>
 <script src="/apps/werkvloer.js"></script>
+<script src="/apps/werkvloer-hulp.js"></script>
 <script src="/apps/luchthaven-bord.js"></script>
 <script src="/apps/luchthaven-loket.js"></script>
 <script src="/apps/luchthaven.js"></script>

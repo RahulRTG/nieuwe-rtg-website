@@ -95,7 +95,7 @@ test('het Werk OS toont zonder sleutel een inlogkaart, en daarbinnen een startsc
 
     const acties = await page.evaluate(() => document.getElementById('wActies').innerText);
     assert.match(acties, /Nieuwe taak/, 'de snelle acties volgen de rechten van een projectleider');
-    assert.ok(!/Verlof beoordelen/.test(acties), 'en tonen niets waar hij geen recht op heeft');
+    assert.ok(!/Onboarding bekijken/.test(acties), 'en tonen niets waar hij geen recht op heeft');
 
     /* ---- de directe projectendeur opent hetzelfde bestaande paneel ---- */
     await page.goto(base + '/apps/werk.html#projecten', { waitUntil: 'domcontentloaded' });

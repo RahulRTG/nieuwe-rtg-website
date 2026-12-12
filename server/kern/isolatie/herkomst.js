@@ -92,7 +92,7 @@ const NOOIT_UIT_ONVERTROUWD = Object.freeze([
 const NOOIT_UIT_ACTIEF = Object.freeze(
   NOOIT_UIT_ONVERTROUWD.concat(['DERDENCODE_UITVOEREN', 'UITGAANDE_AANROEP', 'SCHRIJVEN_EIGEN']));
 
-function keurIn() {
+function keurHerkomstwoorden() {
   const fout = [...new Set(NOOIT_UIT_ONVERTROUWD.concat(NOOIT_UIT_ACTIEF))].filter(e => !NAMEN.includes(e));
   if (fout.length) {
     throw new Error('isolatie/herkomst: onbekend effect ' + fout.join(', ') + '. De lijst staat in ' +
@@ -102,7 +102,7 @@ function keurIn() {
   if (onbekend.length) throw new Error('isolatie/herkomst: onbekende klasse ' + onbekend.join(', '));
   return Object.keys(KANALEN).length;
 }
-const KANALEN_INGEDEELD = keurIn();
+const KANALEN_INGEDEELD = keurHerkomstwoorden();
 
 /* Het label. Een onbekend kanaal is ONVERTROUWD en niet `MENS`. */
 function klasseVan(kanaal) {

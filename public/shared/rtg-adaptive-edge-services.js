@@ -8,6 +8,7 @@
     });
   }
   function lips() {
+    if (w.RTGEdgeBrand) return w.RTGEdgeBrand.html();
     return '<svg class="rtg-adaptive-lips" viewBox="0 0 100 58" aria-hidden="true"><path d="M3 31C20 26 32 6 50 17C68 6 80 26 97 31C80 52 68 57 50 47C32 57 20 52 3 31Z"/><path d="M13 31C29 34 40 29 50 29C60 29 71 34 87 31"/></svg>';
   }
   function serviceButton(label, action, secondary) {
@@ -32,6 +33,30 @@
       if (source) source.click();
     });
     button.classList.add('rtg-adaptive-sheet-action', 'rtg-adaptive-secure-conversation'); return button;
+  }
+  function question(rt, close) {
+    var c = rt.controls;
+    var command = d.querySelector('#rtgCommand .cmd-vraagvorm');
+    if (command && rt.model.deck === 'rahul') {
+      var form = d.createElement('form'); form.className = 'rtg-adaptive-question';
+      var input = d.createElement('input'); input.type = 'text'; input.maxLength = 300;
+      input.setAttribute('aria-label', 'Vraag Rahul'); input.placeholder = 'Vraag Rahul…';
+      var send = d.createElement('button'); send.type = 'submit'; send.textContent = 'Versturen';
+      form.appendChild(input); form.appendChild(send); c.prepend(form);
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        var original = d.querySelector('#rtgCommand .cmd-vraagvorm');
+        var field = original && original.querySelector('input');
+        if (!field || !input.value.trim()) return;
+        var mouth = d.querySelector('#rtgCommand .cmd-mondknop');
+        rt.questionOwner = mouth && mouth.closest('.cmd-balk');
+        if (mouth && !rt.questionOwner.classList.contains('vraagt')) mouth.click();
+        field.value = input.value; original.requestSubmit(); input.value = ''; close();
+        var reply = d.querySelector('#rtgCommand .cmd-praat');
+        if (reply && reply.children.length) reply.hidden = false;
+      });
+      c.appendChild(secureConversation(close));
+    }
   }
   function navigate(rt, api, path) {
     if (!path) return false;
@@ -132,5 +157,5 @@
     modes(rt);
   }
   w.RTGAdaptiveEdgeServices = Object.freeze({ mount: mount, open: open, render: render, clear: clear,
-    modes: modes, escape: esc, lips: lips, hasQuestionSurface: hasQuestionSurface, secureConversation: secureConversation });
+    modes: modes, question: question, escape: esc, lips: lips, hasQuestionSurface: hasQuestionSurface, secureConversation: secureConversation });
 }(window, document));

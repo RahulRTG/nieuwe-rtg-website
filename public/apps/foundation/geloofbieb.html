@@ -119,7 +119,9 @@ document.getElementById('bibGo').addEventListener('click', async () => {
   knop.disabled = true; uit.textContent = 'De bibliothecaris zoekt…';
   try {
     const d = await api('/ai', { vraag: document.getElementById('bibVraag').value });
-    uit.innerHTML = esc(d.antwoord) + (d.aanraders && d.aanraders.length
+    const herkomst = d.ai === false && d.modus === 'catalogusregels'
+      ? '<p class="intro s-1p72wcu">Vaste catalogusselectie op zoekwoorden; geen modelantwoord.</p>' : '';
+    uit.innerHTML = herkomst + esc(d.antwoord) + (d.aanraders && d.aanraders.length
       ? '<ul class="s-16mvxxl">'+d.aanraders.map(a => '<li><b>'+esc(a.naam)+'</b> <span style="opacity:.7;">· '+esc(a.bieb)+'</span></li>').join('')+'</ul>' : '');
   } catch(e){ uit.textContent = e.message; }
   knop.disabled = false;

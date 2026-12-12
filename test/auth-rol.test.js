@@ -67,6 +67,34 @@ test.before(async () => {
 });
 test.after(() => { stop(srv && srv.child); try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} });
 
+for (const wijziging of ['ingetrokken', 'andere pas', 'pas in dezelfde sessie gewijzigd', 'boardroom uit']) {
+  test('een wachtend bezitsbewijs hercontroleert toegang: ' + wijziging, async () => {
+    let actueel = { account: { id: 1 }, key: 'user-1', tier: 'business' }, uit = false, aanrakingen = 0;
+    let vrij, klaar;
+    const resultaat = new Promise(resolve => { klaar = resolve; });
+    const bewijs = new Promise(resolve => { vrij = resolve; });
+    const auth = require('../server/opzet/lid-auth')({
+      DEMO: false, PERSONAS: {}, resolveSession: () => actueel,
+      lidBoardUit: () => uit, lidPadFunctie: () => 'pay', contractStandVoor: () => null,
+      bezitsbewijs: { zwaarPad: () => true, controleer: () => bewijs },
+      dirTouch: () => { aanrakingen++; }
+    });
+    let status = 200;
+    auth({ path: '/api/pay/tik', method: 'POST', get: h => h === 'authorization' ? 'Bearer proef' : null },
+      { status(n) { status = n; return this; }, json(body) { klaar({ status, body }); }, set() {}, append() {} },
+      () => klaar({ status: 200, uitgevoerd: true }));
+    if (wijziging === 'ingetrokken') actueel = null;
+    if (wijziging === 'andere pas') actueel = { ...actueel, tier: 'rtg' };
+    if (wijziging === 'pas in dezelfde sessie gewijzigd') actueel.tier = 'rtg';
+    if (wijziging === 'boardroom uit') uit = true;
+    vrij({ stand: 'bewezen' });
+    const antwoord = await resultaat;
+    assert.equal(antwoord.status, wijziging === 'boardroom uit' ? 403 : 401);
+    assert.equal(antwoord.uitgevoerd, undefined);
+    assert.equal(aanrakingen, 0, 'geen gids- of routebijwerking na ingetrokken toegang');
+  });
+}
+
 test('ELK leden-endpoint weigert een leverancier- en kantoor-token met 401 (geen 2xx, geen 5xx)', async () => {
   const sup = (await (await fetch(base + '/api/supplier/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'rahul', password: 'Imran' }) })).json()).token;
   const office = (await (await fetch(base + '/api/office/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: 'RTG-OFFICE' }) })).json()).token;

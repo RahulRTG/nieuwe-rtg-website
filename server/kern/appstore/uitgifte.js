@@ -45,9 +45,9 @@ function maakUitgifte(kern, E) {
   /* Wat de celpagina nodig heeft om een app te openen. Hier en nergens anders
      wordt bepaald WELKE bundel er draait: de celroute leest dit niet uit de URL
      maar controleert hem hiertegen. */
-  function open(key, sleutel) {
+  function open(key, sleutel, metKaart = true) {
     const a = app(sleutel);
-    if (!a || !a.live) return { status: 404, error: 'Deze app is niet (meer) beschikbaar.' };
+    if (!a || !a.live || !kern.distributie.mag(key, sleutel)) return { status: 404, error: 'Deze app is niet (meer) beschikbaar.' };
     const v = versie(a.live);
     if (!v || v.status !== 'gepubliceerd') return { status: 404, error: 'Deze app is niet (meer) beschikbaar.' };
     const verleend = verleendeVan(key, sleutel);
@@ -68,7 +68,10 @@ function maakUitgifte(kern, E) {
       return { status: 402, error: 'Deze app kost geld; koop hem in de App Store.', prijsCenten: prijsVan(v), moetKopen: true };
     }
     const u = uitgever(a.org);
-    return { status: 200, ok: true, sleutel, hash: v.hash, start: celPad(sleutel, v.hash, v.manifest.start),
+    const prive = kern.distributie.stand(a) === 'prive';
+    const kaart = prive && metKaart ? kern.celkaart.geef(key, sleutel, v.id, verleend.celId || verleend.at, kern.distributie.bewijs(key, sleutel)) : null;
+    const start = kaart ? '/appcel/api/prive/' + kaart + '/' + sleutel + '/' + v.hash + '/' + v.manifest.start : celPad(sleutel, v.hash, v.manifest.start);
+    return { status: 200, ok: true, sleutel, hash: v.hash, start, publicatie: prive ? 'prive' : 'openbaar',
       naam: v.manifest.naam, versie: v.manifest.versie, taal: v.manifest.taal,
       uitgever: u ? { org: u.org, naam: u.naam } : null,
       verleend: toonbaar(verleend.machtigingen, verleend.doelen), machtigingen: verleend.machtigingen,
@@ -97,11 +100,16 @@ function maakUitgifte(kern, E) {
      worden? Alleen de LIVE hash van een gepubliceerde app. Een ingetrokken versie
      is daarmee op hetzelfde moment onbereikbaar als hij uit de winkel valt -- dat
      is wat grens 5 in de praktijk betekent. */
-  function magCel(sleutel, hash) {
+  function magCel(sleutel, hash, token) {
     const a = app(sleutel);
     if (!a || !a.live) return false;
     const v = versie(a.live);
-    return !!v && v.status === 'gepubliceerd' && v.hash === String(hash || '');
+    if (!v || v.status !== 'gepubliceerd' || v.hash !== String(hash || '')) return false;
+    if (kern.distributie.stand(a) === 'openbaar') return true;
+    const k = kern.celkaart.lees(token);
+    if (!k || k.app !== sleutel || k.versie !== v.id || k.toegang !== kern.distributie.bewijs(k.key, sleutel)) return false;
+    const g = verleendeVan(k.key, sleutel);
+    return !!g && (g.celId || g.at) === k.verlening && open(k.key, sleutel, false).ok === true;
   }
 
   return { open, magCel };

@@ -52,6 +52,20 @@ test('1. elk korps heeft een bord met eenheden over land, water en door de lucht
   assert.equal((await api('/api/supplier/hulp/overzicht', {}, kik.body.token)).status, 409, 'een restaurant is geen hulpdienst');
 });
 
+test('modelvrij bordoverzicht leest het eigen korps zonder vrije triage of toewijzing', async () => {
+  const vraag = { opdracht: 'bordoverzicht' };
+  assert.equal((await api('/api/supplier/hulp/ai', vraag)).status, 401);
+  for (const token of Object.values(tokens)) {
+    const voor = await api('/api/supplier/hulp/overzicht', {}, token);
+    const r = await api('/api/supplier/hulp/ai', { ...vraag, code: 'ANDER' }, token);
+    assert.equal(r.status, 200); assert.equal(r.body.ai, false); assert.equal(r.body.handmatig, false);
+    assert.equal(r.body.tellingen.eenheden, voor.body.eenheden.length);
+    assert.equal(r.body.tellingen.openGetoondeMeldingen, voor.body.meldingen.filter(m => m.status !== 'afgerond').length);
+    assert.equal((await api('/api/supplier/hulp/ai', { ...vraag, q: 'Welke patiënt eerst?' }, token)).status, 422);
+    assert.deepEqual(await api('/api/supplier/hulp/overzicht', {}, token), voor);
+  }
+});
+
 test('2. de meldkamer: aannemen, eenheid sturen, statusketen en het logboek', async () => {
   const m = await api('/api/supplier/hulp/melding/maak', { tekst: 'Vaartuig in nood bij Es Vedra', plek: 'Es Vedra', prio: 1 }, tokens.GUARDIA);
   assert.equal(m.status, 200);

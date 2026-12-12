@@ -13,10 +13,7 @@
    aflezen van een tabelletje. Daarmee dekt de leerlijn rekenen niet alleen
    "getallen" maar ook meten, verhoudingen en verbanden -- de vier domeinen van
    het referentiekader. */
-const crypto = require('crypto');
-const r = n => crypto.randomInt(0, n);
-const kies = arr => arr[r(arr.length)];
-function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const { r, kies, schud } = require('./leerstof-gen/toeval');
 const tijd = (u, m) => u + ':' + String(m).padStart(2, '0');
 
 const GEN2 = {

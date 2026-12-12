@@ -186,7 +186,7 @@ test('de kijkroute gebruikt alleen het schermtoken en antwoordt nooit cachebaar'
     spelToewijzen: leeg, spelKijk: leeg, spelReplay: leeg, spelNaspelen: leeg,
     spelRahul: leeg, spelNabespreking: leeg, spelKlasgenoten: () => ({ klasgenoten: [] }),
     spelOnline: leeg, spelUitslagen: leeg, spelStand: leeg, spelPrestaties: leeg,
-    socialConnecties: () => ({ connections: [] }), projectieKoppel: leeg,
+    sociaalSpelers: { socialConnecties: () => ({ connections: [] }) }, projectieKoppel: leeg,
     projectieStand(token) {
       ontvangen = token;
       return { status: 200, staat: { ronde: 3, scores: [2, 1] } };

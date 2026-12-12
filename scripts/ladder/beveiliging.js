@@ -392,7 +392,7 @@ BEVEILIGING.push({
        achter NODE_ENV === 'test'; de ladder draait met NODE_ENV=test, dus we
        kunnen hier alleen bewijzen dat de grendel er in de BRON staat. Dat is
        weinig, en daarom staat er wat het is. */
-    const bron = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'server', 'server.js'), 'utf8');
+    const bron = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'server', 'opzet', 'beschikbaarheidsroutes.js'), 'utf8');
     const blok = bron.indexOf("app.post('/api/test/crash'");
     const grendel = blok > 0 && bron.slice(Math.max(0, blok - 400), blok).includes("NODE_ENV === 'test'");
     if (!grendel) w.raak('/api/test/crash staat niet achter NODE_ENV=test', 'een anonieme POST zou de server doden');

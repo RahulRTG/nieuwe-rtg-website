@@ -17,7 +17,7 @@ const crypto = require('node:crypto');
 
 const { maakNamen, NAMEN } = require('../server/kern/kletspraat/namen');
 const { dagbeeld, verhul, omvang, soortVanType } = require('../server/kern/kletspraat/dagbeeld');
-const { leesBeurten, demoGesprek } = require('../server/kern/kletspraat/gesprek');
+const { leesBeurten, maakGesprek } = require('../server/kern/kletspraat/gesprek');
 const maakKlets = require('../server/kern/kletspraat');
 
 /* ---------------- een nagebouwde omgeving ---------------- */
@@ -43,7 +43,7 @@ function omgeving(opties) {
       },
       ordersVanKlant: (h) => orders[h] || [],
       boekingenVanKlant: (h) => boekingen[h] || [],
-      anthropic: null,                       // demogesprek: geen sleutel nodig
+      anthropic: o.zonderModel ? null : { messages: { create: async () => ({ content: [{ type: 'text', text: JSON.stringify(Array.from({ length: 6 }, (_, i) => ({ wie: i % 2 ? 'b' : 'a', tekst: 'Een gecontroleerde modelbeurt.' }))) }] }) } },
       dagContext: () => ({ zin: 'Het is zondagmiddag in de zomer.' }),
       sseToCustomer: () => {}
     }),
@@ -136,12 +136,15 @@ test('het dagbeeld: wel wat er gebeurde, geen bedragen', async (t) => {
 
 /* ---------------- het gesprek zelf ---------------- */
 test('het gesprek', async (t) => {
-  await t.test('zonder sleutel komt er een demogesprek dat over de feiten gaat', () => {
-    const b = demoGesprek('ORION', ['vanmiddag besteld bij Bistro Solene (iets kleins)'], 'VESPER', []);
-    assert.ok(b.length >= 6);
-    assert.equal(b[0].wie, 'a');
-    assert.equal(b[1].wie, 'b');
-    assert.match(b[0].tekst, /Bistro Solene/, 'het eerste feit hoort erin terug te komen');
+  await t.test('zonder model wordt geen persoonlijk gesprek gemaakt of bewaard', async () => {
+    const b = await maakGesprek({ anthropic: null }, {});
+    assert.equal(b.handmatig, true);
+    assert.deepEqual(b.beurten, []);
+    const { kern, db } = omgeving({ zonderModel: true });
+    kern.kletsZet('user-1', true); kern.kletsZet('user-2', true);
+    const voor = JSON.stringify(db.data);
+    assert.equal((await kern.kletsStart('user-1', 'user-2')).handmatig, true);
+    assert.equal(JSON.stringify(db.data), voor);
   });
 
   await t.test('een rommelig modelantwoord wordt geweigerd in plaats van half getoond', () => {
@@ -185,7 +188,7 @@ test('de sloten op het salongesprek', async (t) => {
     assert.ok(r.ok, JSON.stringify(r));
     assert.ok(r.beurten.length >= 6);
     assert.equal(r.metCodenaam, 'VESPER');
-    assert.equal(r.echt, false, 'zonder sleutel hoort hij eerlijk te zeggen dat het demo is');
+    assert.equal(r.echt, true, 'de gecontroleerde modelclient leverde het gesprek');
     // de ander ziet hetzelfde gesprek, met de kanten omgedraaid
     const bij2 = kern.kletsHaal('user-2', r.id);
     assert.ok(bij2.ok);

@@ -2,6 +2,8 @@
    antwoordt (Claude of eigen regels) en handelt met de drempel: alles met
    geld of een poolclaim wordt eerst een voorstel dat u met "ja" bevestigt.
    Verbatim afgesplitst uit acties.js; voerUit komt via de context binnen. */
+const { isAiVrij } = require('../../lib/ai-vrij');
+
 module.exports = (ctx) => {
   const { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
     assetGebruik, zorgVoor, pay, acties, nu, wieBen, lijsten, van,
@@ -11,6 +13,7 @@ module.exports = (ctx) => {
   const SPAR = /\b(spar(ren)?|brainstorm|denk (even )?met me mee|wat vind je van (mijn |het )?idee|help me (na)?denken)\b/i;
   const intent = require('./intent')(ctx);
   const modelAntwoord = require('./gesprek-model')(ctx);
+  const handmatigeSpar = require('./gesprek-handmatig');
   /* Het gesprek. Eerst de eigen commando's (onthouden, opvragen, vergeten);
      daarna Claude met het volledige persoonlijke beeld, of de eigen regels. */
   async function fluisterZeg(key, codenaam, qIn, sess, scherm) {
@@ -80,7 +83,10 @@ module.exports = (ctx) => {
       sparModus = true;
       const idee = q.replace(SPAR, '').replace(/^\s*(kun je|wil je|kunnen we|laten we|even|met me|over)\b/gi, '').replace(/\s+/g, ' ').trim().slice(0, 200);
       if (sparParkeer && idee) try { sparParkeer(key, idee, 'gesprek'); } catch (e) {}
-      if (!anthropic) return klaar('Goed, laten we samen sparren. Ik denk mee om het beter te maken, niet om mijn gelijk te halen. Wat wil je met dit idee bereiken, en waar zit nu je grootste twijfel? Dan noem ik een kans en een risico. Ben je nu druk? Ik heb het geparkeerd en kom er op een rustig moment op terug.');
+      if (isAiVrij() || !anthropic) {
+        const handmatig = handmatigeSpar(idee);
+        return Object.assign(klaar(handmatig.antwoord), handmatig);
+      }
     }
     /* De reislaag (kern/fluister/reis.js): een hele reis op een vraag,
        kleding en voorspellen voor leden, en de servicedag voor zaak en

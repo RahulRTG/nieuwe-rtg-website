@@ -6,7 +6,7 @@
    AI-prijsadvies. Lezen mag het hele team; beheren (huizen zetten,
    aanvragen beslissen, blokkeren, uitchecken) is voor de manager. */
 module.exports = (kern) => {
-  const { app, supplierAuth, managerOnly, logActivity, thuis } = kern;
+  const { app, supplierAuth, managerOnly, logActivity, thuisZaak: thuis } = kern;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   const vlag = req => 'zaak:' + req.supplier.code;
 

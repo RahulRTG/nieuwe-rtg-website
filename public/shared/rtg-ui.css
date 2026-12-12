@@ -795,7 +795,7 @@ body.rtg-stijl select,body.rtg-stijl textarea{
   color:var(--rtg-txt);font:inherit;font-size:.9rem;padding:.6rem .8rem;transition:border-color .15s;}
 body.rtg-stijl .veld:focus,body.rtg-stijl input:focus,body.rtg-stijl select:focus,body.rtg-stijl textarea:focus{
   outline:none;border-color:color-mix(in srgb,var(--rtg-acc) 60%,var(--rtg-line));}
-body.rtg-stijl input::placeholder,body.rtg-stijl textarea::placeholder{color:var(--rtg-soft);}
+body.rtg-stijl :is(input,textarea):not(.ds-invoer)::placeholder{color:var(--rtg-soft);}
 
 /* leegte en meldingen */
 /* .leeg is de klasse van de LEGE STAND, en die staat op ruim tachtig plekken

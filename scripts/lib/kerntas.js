@@ -33,6 +33,7 @@
 
 const path = require('path');
 const { zonderCommentaar } = require('./bron');
+const { maakPoortherkomst } = require('./kerntas-poorten');
 
 /* De motoren die ingespoten worden in plaats van gerequired. */
 const AANROEPEN = Object.freeze({ atomair: ['bewerkCollectie'] });
@@ -81,6 +82,7 @@ function maakKerntas(graaf, reg) {
     return namen;
   };
 
+  const poorten = maakPoortherkomst(graaf, levert);
   const cache = new Map();
   function assenVia(f, assen) {
     if (cache.has(f)) return cache.get(f);
@@ -92,6 +94,9 @@ function maakKerntas(graaf, reg) {
        kern/mobiliteit/index.js laadt negenentwintig deelmodules, en dat een
        daarvan (de kaarttoegang) een collectietransactie draagt, maakt niet alle
        197 mobiliteitsroutes atomair. Dat was de tweede overschatting. */
+    // Een benoemde routepoort wordt alleen langs een werkelijk aangeroepen
+    // dienstlezing-methode gevolgd, naar dezelfde oorspronkelijke eigenaar.
+    for (const m of poorten.modulesVan(f)) modules.add(m);
     const set = modules;
     for (const [naam, as] of Object.entries(assen)) {
       if (as.uitRouter || !as.tokens || !as.tokens.length) continue;

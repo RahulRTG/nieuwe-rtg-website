@@ -110,7 +110,7 @@ module.exports = ({ app, officeAuth, veilig, stuur, afdelingen, kern }) => {
 
      Het voorlezen bewaart ook niets: er is nog geen account om een voorstel aan
      te hangen en geen kluis om een origineel in te leggen. */
-  app.post('/api/office/reisbureau/lees', officeAuth, (req, res) => veilig(res, () => kern.invoer.leesVoor((req.body || {}).tekst)));
+  app.post('/api/office/reisbureau/lees', officeAuth, (req, res) => veilig(res, () => kern.reisDossierKantoor.invoer.leesVoor((req.body || {}).tekst)));
   const uitnodigingVeilig = async (res, werk) => {
     try { stuur(res, await Promise.resolve(werk())); }
     catch (e) { console.error('[reisbureau-uitnodiging] veilige verwerking mislukt'); res.status(503).json({ error: 'De uitnodiging kon niet veilig worden verwerkt. Probeer het later opnieuw.' }); }
@@ -121,19 +121,19 @@ module.exports = ({ app, officeAuth, veilig, stuur, afdelingen, kern }) => {
       const idem = String(((req.body || {}).idem || req.get('idempotency-key') || '')).slice(0, 200);
       const b=req.body||{};
       const r = await Promise.resolve(b.programma
-        ? kern.reisuitnodiging.bewaarProgramma(wie,{...b,idem})
-        : kern.reisuitnodiging.zetKlaar(wie,b.onderdelen,idem));
+        ? kern.reisDossierKantoor.reisuitnodiging.bewaarProgramma(wie,{...b,idem})
+        : kern.reisDossierKantoor.reisuitnodiging.zetKlaar(wie,b.onderdelen,idem));
       if (r.ok) afdelingen.audit(wie, 'Reisbureau: reis klaargezet voor een klant (' +
         (r.uitnodiging.bestemming || 'zonder bestemming') + ', ' + r.uitnodiging.aantal + ' onderdelen)');
       return r;
     });
   });
   app.post('/api/office/reisbureau/uitnodigingen', officeAuth, (req, res) =>
-    uitnodigingVeilig(res, () => kern.reisuitnodiging.lijst('kantoor')));
+    uitnodigingVeilig(res, () => kern.reisDossierKantoor.reisuitnodiging.lijst('kantoor')));
   app.post('/api/office/reisbureau/uitnodiging-weg', officeAuth, async (req, res) => {
     const wie = kern.boardroomWie(req) || 'backoffice (gedeelde code)';
     await uitnodigingVeilig(res, async () => {
-      const r = await Promise.resolve(kern.reisuitnodiging.trekIn('kantoor', (req.body || {}).id, wie, (req.body || {}).reden));
+      const r = await Promise.resolve(kern.reisDossierKantoor.reisuitnodiging.trekIn('kantoor', (req.body || {}).id, wie, (req.body || {}).reden));
       if (r.ok) afdelingen.audit(wie, 'Reisbureau: klaargezette reis ingetrokken (' + String((req.body || {}).id) + ')');
       return r;
     });
@@ -141,7 +141,7 @@ module.exports = ({ app, officeAuth, veilig, stuur, afdelingen, kern }) => {
   app.post('/api/office/reisbureau/uitnodiging-roteer', officeAuth, (req, res) => {
     const wie = kern.boardroomWie(req) || 'backoffice (gedeelde code)';
     const idem = String(((req.body || {}).idem || req.get('idempotency-key') || '')).slice(0, 200);
-    return uitnodigingVeilig(res, () => kern.reisuitnodiging.roteer(
+    return uitnodigingVeilig(res, () => kern.reisDossierKantoor.reisuitnodiging.roteer(
       'kantoor', (req.body || {}).id, wie, idem));
   });
 };

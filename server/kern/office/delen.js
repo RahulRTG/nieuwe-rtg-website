@@ -5,7 +5,11 @@
 
 const { MAX_VERSIES } = require('./basis');
 const { poort } = require('./uitgangspoort');
-const { samenvat, actiepunten, zinnen } = require('../../lib/lokale-taal');
+const werkstroomVersie = require('./werkstroomversie');
+const { createHash } = require('node:crypto');
+const herstelVersie = d => createHash('sha256').update(JSON.stringify({
+  document: werkstroomVersie(d), versies: d.versies || []
+})).digest('hex');
 
 module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, basis) => {
   const { nu, docMet, naamVan, magSchrijven, magLezen, faseVan, schrijfAudit } = basis;
@@ -15,13 +19,20 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
     const d = docMet(did);
     if (!d) return { status: 404, error: 'Document niet gevonden.' };
     if (!magLezen(d, key, kring)) return { status: 403, error: 'Dit document is niet met u gedeeld.' };
-    return { status: 200, versies: (d.versies || []).map((v, i) => ({ nr: i, om: v.om, door: v.door })) };
+    return { status: 200, herstelVersie: herstelVersie(d),
+      versies: (d.versies || []).map((v, i) => ({ nr: i, om: v.om, door: v.door })) };
   }
-  function terug(key, did, nr) {
+  function terug(key, did, nr, verwacht) {
     const d = docMet(did);
     if (!d) return { status: 404, error: 'Document niet gevonden.' };
     if (d.key !== key) return { status: 403, error: 'Alleen de eigenaar zet een versie terug.' };
-    const v = (d.versies || [])[Math.round(Number(nr))];
+    if (typeof verwacht !== 'string' || !verwacht)
+      return { status: 428, error: 'Lees de versiegeschiedenis opnieuw voordat u herstelt.' };
+    if (verwacht !== herstelVersie(d)) return { status: 409, code: 'VERSIECONFLICT',
+      error: 'Het document of de versiegeschiedenis is gewijzigd. Kies opnieuw de gewenste versie.' };
+    if (!['string', 'number'].includes(typeof nr) || !/^\d+$/.test(String(nr)) || !Number.isSafeInteger(Number(nr)))
+      return { status: 400, error: 'Kies een geldig versienummer.' };
+    const v = (d.versies || [])[Number(nr)];
     if (!v) return { status: 404, error: 'Deze versie bestaat niet (meer).' };
     d.versies.unshift({ om: d.gewijzigd, door: naamVan(key), inhoud: d.inhoud });
     if (d.versies.length > MAX_VERSIES) d.versies.length = MAX_VERSIES;
@@ -32,7 +43,8 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
     d.gewijzigd = nu();
     schrijfAudit(d, key, 'versie-teruggezet', { van: oudeFase, naar: 'concept' });
     save();
-    return { status: 200, ok: true, inhoud: d.inhoud, gewijzigd: d.gewijzigd };
+    return { status: 200, ok: true, inhoud: d.inhoud, gewijzigd: d.gewijzigd,
+      werkstroomVersie: werkstroomVersie(d) };
   }
 
   /* ---- delen op codenaam: alleen-lezen of meeschrijven, en weer intrekken ---- */
@@ -64,76 +76,7 @@ module.exports = ({ save, schoon, keyVanCodenaam, sseToCustomer, anthropic }, ba
 
   const kringDeel = require('./gezinsdeling')({ save }, basis);
 
-  /* ---- de AI-schrijfhulp: stelt alleen voor, de mens voegt in of niet ---- */
-  const AI_OPDRACHTEN = ['samenvatten', 'herschrijven', 'doorschrijven', 'formule',
-    'actiepunten', 'inkorten', 'engels', 'kritisch'];
-  async function aiHulp(key, did, opdracht, vraag, kring) {
-    const d = docMet(did);
-    if (!d) return { status: 404, error: 'Document niet gevonden.' };
-    if (!magSchrijven(d, key, kring)) return { status: 403, error: 'AI-hulp is er voor wie mag schrijven.' };
-    if (!AI_OPDRACHTEN.includes(opdracht)) return { status: 400, error: 'Deze opdracht kent RTG Office niet.' };
-    const kaal = d.soort === 'tekst' ? String(d.inhoud.tekst || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 6000)
-      : d.soort === 'presentatie' ? (d.inhoud.dias || []).map(x => x.titel + ': ' + x.tekst).join('\n').slice(0, 6000)
-      : '';
-    const w = schoon(vraag, 300);
-
-    /* Selecteren, inkorten, rekenen en vaste kwaliteitscontroles zijn lokale
-       documentbewerkingen. Ze draaien voor een beschikbaar model langs, zodat
-       de inhoud niet zonder noodzaak naar een provider gaat. */
-    if (opdracht === 'formule') {
-      const refs = w.toUpperCase().match(/\b[A-Z]{1,2}\d{1,3}\b/g) || [];
-      const bereik = refs.length >= 2 ? refs[0] + ':' + refs[1] : refs[0] ? refs[0] + ':' + refs[0] : 'A1:A10';
-      const formule = /gemiddel/i.test(w) ? '=GEM(' + bereik + ')'
-        : /afrond/i.test(w) ? '=AFRONDEN(' + (refs[0] || 'A1') + ';2)'
-        : /als|indien|drempel/i.test(w) ? '=ALS(' + (refs[0] || 'A1') + '>100;"boven";"onder")'
-        : /minim/i.test(w) ? '=MIN(' + bereik + ')'
-        : /maxim|hoogste/i.test(w) ? '=MAX(' + bereik + ')'
-        : /aantal|tel hoeveel/i.test(w) ? '=AANTAL(' + bereik + ')'
-        : '=SOM(' + bereik + ')';
-      return { status: 200, opdracht, stand: 'lokaal', voorstel: formule };
-    }
-    if (opdracht === 'samenvatten') return { status: 200, opdracht, stand: 'lokaal',
-      voorstel: samenvat(kaal, { maxZinnen: 5, maxTekens: 1000 }) || 'Dit document bevat nog geen tekst om samen te vatten.' };
-    if (opdracht === 'inkorten') {
-      const regels = zinnen(kaal);
-      return { status: 200, opdracht, stand: 'lokaal', voorstel:
-        samenvat(kaal, { maxZinnen: Math.max(1, Math.ceil(regels.length / 2)), maxTekens: Math.max(120, Math.ceil(kaal.length / 2)) })
-          || 'Dit document bevat nog geen tekst om in te korten.' };
-    }
-    if (opdracht === 'actiepunten') {
-      const acties = actiepunten(kaal, { max: 8 });
-      const voorstel = acties.map(a => '- ' + a.wat + (a.wanneer && !a.wat.toLowerCase().includes(a.wanneer.toLowerCase()) ? ' · ' + a.wanneer : '')).join('\n');
-      return { status: 200, opdracht, stand: 'lokaal', voorstel: voorstel ||
-        'Geen concrete actiepunten gevonden. Voeg per actie een verantwoordelijke, handeling en datum toe.' };
-    }
-    if (opdracht === 'kritisch') {
-      const punten = [];
-      if (!/[€%]|\b\d+[.,]?\d*\b/.test(kaal)) punten.push('Cijfers of meetbare onderbouwing ontbreken.');
-      if (!/\b(maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|vandaag|morgen|\d{1,2}[-/]\d{1,2})\b/i.test(kaal)) punten.push('Er staat geen concrete datum of termijn bij.');
-      if (!/\b(besluit|akkoord|keuze|goedkeuring)\b/i.test(kaal)) punten.push('De gevraagde beslissing staat niet expliciet in de tekst.');
-      return { status: 200, opdracht, stand: 'lokaal', voorstel:
-        (punten.length ? punten : ['Geen vaste structurele lacunes gevonden.']).map((x, i) => (i + 1) + ') ' + x).join('\n') };
-    }
-
-    /* Alleen hier gaat documenttekst naar een model, en een STRIKT document
-       niet (OFFICE.md par. 3, punt 10). Lokaal-only is geen uitweg: server/ai.js
-       valt bij een storing door naar extern. Zie office-ai-classificatie.test.js. */
-    const naarModel = poort(d, 'model');
-    if (!naarModel.mag) return { status: 403, code: naarModel.code, opdracht, handmatig: true, error: naarModel.reden };
-    if (anthropic) {
-      try {
-        const prompt = opdracht === 'herschrijven' ? 'Herschrijf deze tekst zakelijk en helder, in het Nederlands, ongeveer even lang:\n' + kaal
-          : opdracht === 'engels' ? 'Translate this business document into professional British English. Keep the structure. Return only the translation:\n' + kaal
-          : 'Schrijf twee tot vier zinnen die dit stuk logisch voortzetten, in het Nederlands' + (w ? ' (wens: ' + w + ')' : '') + ':\n' + kaal;
-        const uit = await anthropic.messages.create({ model: 'claude-sonnet-5', max_tokens: 600,
-          messages: [{ role: 'user', content: prompt }] });
-        const tekst = (uit.content || []).map(c => c.text || '').join('').trim();
-        if (tekst) return { status: 200, opdracht, voorstel: tekst.slice(0, 4000) };
-      } catch (e) {}
-    }
-    return { status: 503, error: 'Rahul is nu niet beschikbaar voor deze creatieve opdracht. U kunt het document zonder AI blijven bewerken.',
-      code: 'AI_NIET_BESCHIKBAAR', handmatig: true, opdracht };
-  }
+  const { aiHulp } = require("./schrijfhulp")({ docMet, magLezen, magSchrijven, schoon, anthropic });
 
   return { officeVersies: versies, officeTerug: terug, officeDeel: deel, officeKring: kringDeel, officeAI: aiHulp };
 };

@@ -69,6 +69,9 @@ test('Pass opent na één installatie offline met de volledige interface, zonder
   const browser = await pw.chromium.launch(h.browserOpties(pw));
   try {
     const ctx = await context(browser,'allow'), page = await ctx.newPage();
+    // A long startup can exhaust the Resource Timing buffer before Command
+    // finishes. Installation must still include the document's exact assets.
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(1));
     await page.goto(srv.base+'/apps/app.html?pas=rtg');
     await page.waitForSelector('.cmd-leeg h2');
     await page.waitForSelector('body[data-rtg-pass-cache="ready"]');
@@ -78,10 +81,15 @@ test('Pass opent na één installatie offline met de volledige interface, zonder
       return (await c.keys()).map(r => new URL(r.url).pathname+new URL(r.url).search);
     });
     for (const prefix of ['/scriptbundel.js?', '/stijlbundel.css?', '/stijlblok.css?',
-      '/shared/command.js?', '/shared/interface/world-desktop-home.js', '/shared/interface/world-widget-catalog.json',
+      '/shared/interface/world-desktop-home.js', '/shared/interface/world-widget-catalog.json',
       '/images/world-homes/living-sfeer.jpg']) {
       assert.ok(cached.some(p => p.startsWith(prefix)), 'missing offline dependency: '+prefix);
     }
+    assert.ok(cached.some(p => {
+      const u = new URL(p,srv.base);
+      return u.pathname === '/shared/command.js' || (u.pathname === '/scriptbundel.js' &&
+        Buffer.from(u.searchParams.get('f') || '', 'base64url').toString().split('\n').includes('/shared/command.js'));
+    }), 'de echte Command-bron is afzonderlijk of in de serverbundel offline aanwezig');
     assert.ok(cached.every(p => !p.startsWith('/api/') && !p.startsWith('/uploads/')), 'cache contains public assets only');
     await ctx.setOffline(true);
     await page.reload({waitUntil:'domcontentloaded'});

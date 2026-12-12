@@ -112,9 +112,9 @@ test('tickettransfer deelt dezelfde referentiepoort en eigenaarsgrens als ritten
   const ticket = { ref: 'TICKET-A', kind: 'ticket', customerKey: A.key, paid: true,
     supplierCode: zaak.code, datum: '2100-01-01', tijd: '12:00', personen: 2,
     service: { name: 'Bezoek' } };
-  require('../server/routes/member/kopen/tickets')({ ...p.ctx,
+  require('../server/routes/member/kopen/tickets')(require('./fixture-routeinterfaces')({ ...p.ctx,
     app: { post: (pad, ...handlers) => routes.set(pad, handlers.at(-1)) },
-    auth() {}, boekingMetRef: ref => ref === ticket.ref ? ticket : null });
+    auth() {}, boekingMetRef: ref => ref === ticket.ref ? ticket : null }));
   const aanvraag = actor => {
     let resultaat, status = 200;
     const res = { status(v) { status = v; return this; }, json(v) { resultaat = v; } };

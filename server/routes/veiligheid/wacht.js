@@ -14,7 +14,7 @@ module.exports = (kern) => {
   app.post('/api/veiligheid/wacht/start', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    uit(res, kern.wachtStart(h, liveCodename(req.session), req.body || {}));
+    uit(res, kern.veiligheidRoutes.wachtStart(h, liveCodename(req.session), req.body || {}));
   });
 
   /* Inchecken: het levensteken. Dit is de knop die het alarm tegenhoudt, en
@@ -23,24 +23,24 @@ module.exports = (kern) => {
   app.post('/api/veiligheid/wacht/checkin', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    uit(res, kern.veiligCheckin(h, req.body.id));
+    uit(res, kern.veiligheidRoutes.veiligCheckin(h, req.body.id));
   });
 
   app.post('/api/veiligheid/wacht/verleng', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    uit(res, kern.wachtVerlengen(h, req.body.id, req.body.minuten));
+    uit(res, kern.veiligheidRoutes.wachtVerlengen(h, req.body.id, req.body.minuten));
   });
 
   app.post('/api/veiligheid/wacht/stop', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    uit(res, kern.wachtStop(h, req.body.id));
+    uit(res, kern.veiligheidRoutes.wachtStop(h, req.body.id));
   });
 
   app.post('/api/veiligheid/wacht', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    res.json(kern.wachtenVan(h));
+    res.json(kern.veiligheidRoutes.wachtenVan(h));
   });
 };

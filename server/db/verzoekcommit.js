@@ -23,7 +23,8 @@ module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden,
     const w = context.wijzigingen(ctx);
     const d = context.deelnemersMetWerk(ctx);
     if (!w.length && !d.length) return { geschreven: 0 };
-    try { return await slot(() => p.commitVerzoek(state.getRuweData(), w, d)); }
+    const lezingen = require('./verzoeklezingen').lijst(ctx);
+    try { return await slot(() => p.commitVerzoek(state.getRuweData(), w, d, lezingen)); }
     catch (e) {
       /* Een conflict en een gebroken auditspoor gaan over DIT verzoek en zijn
          geen opslagstoring: de schrijfpoort voor iedereen dichtzetten zou van een

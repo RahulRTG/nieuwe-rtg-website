@@ -12,7 +12,7 @@
 'use strict';
 
 module.exports = (kern, { mijn, stuur, nietGevonden }) => {
-  const { app, auth, entiteitBeeld, concernMagTekenen, entiteitRekening, entiteitRekeningOpen, entiteitRekeningStand } = kern;
+  const { app, auth, entiteitRekening, entiteitRekeningOpen, entiteitRekeningStand, concern } = kern;
 
   app.post('/api/concern/rekening', auth, (req, res) => {
     const e = mijn(req);
@@ -24,8 +24,8 @@ module.exports = (kern, { mijn, stuur, nietGevonden }) => {
   app.post('/api/concern/rekening/open', auth, async (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    const reg = (entiteitBeeld(e) || {}).registraties || [];
-    const m = concernMagTekenen(e.id, null);
+    const reg = (concern.entiteitBeeld(e) || {}).registraties || [];
+    const m = concern.concernMagTekenen(e.id, null);
     const herkend = (m.alleen || []).concat(m.samen || []).some(x => x.herkend);
     const mist = [];
     if (!reg.length) mist.push('een registratie (bijvoorbeeld het KvK-nummer)');

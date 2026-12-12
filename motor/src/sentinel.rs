@@ -11,10 +11,10 @@ const MAX_BEWIJS: u64 = 16 * 1024 * 1024;
 const MAX_BESTAND: u64 = 128 * 1024 * 1024;
 const MAX_BESTANDEN: usize = 20_000;
 const MAX_VERSCHILLEN: usize = 200;
-const MAPPEN: [&str; 4] = ["server", "public", "scripts", "motor/src"];
-const LOS: [&str; 9] = ["package.json", "package-lock.json", "motor/Cargo.toml",
-    "motor/Cargo.lock", "Dockerfile", "docker-compose.yml", ".env.example", "SLO.json",
-    "RUST-MIGRATIES.json"];
+const MAPPEN: [&str; 5] = ["server", "public", "scripts", "motor/src", "deploy"];
+const LOS: [&str; 12] = ["package.json", "package-lock.json", "motor/Cargo.toml",
+    "motor/Cargo.lock", "Dockerfile", ".dockerignore", "docker-compose.yml",
+    "docker-compose.live.yml", ".env.example", "index.html", "VERWERKINGSREGISTER.md", "DATALEK.md"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode { Normaal, Waakzaam, Beperkt, Isolatie }
@@ -60,6 +60,7 @@ fn veilig_rel(p: &str) -> bool {
 }
 fn hex64(s:&str)->bool { s.len()==64 && s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()) }
 fn uitgesloten(rel:&str)->bool {
+    rel=="release-bewijs.json" || rel=="SUITE.json" || rel=="deploy/live.env" || rel.starts_with(".rtg-") ||
     rel=="server/data" || rel.starts_with("server/data/") || rel==".release" || rel.starts_with(".release/") ||
     rel=="node_modules" || rel.starts_with("node_modules/")
 }
@@ -81,6 +82,19 @@ fn voeg_pad(root:&Path, rel:&str, uit:&mut Vec<String>, fouten:&mut Vec<String>)
 fn verzamel(root:&Path)->(Vec<String>,Vec<String>) {
     let mut uit=Vec::new(); let mut fouten=Vec::new();
     for p in LOS { voeg_pad(root,p,&mut uit,&mut fouten); }
+    // Dezelfde grens als de producent scripts/release-bewijs.js: alle
+    // meegeleverde rootregisters, ook toekomstige runtime-invoer.
+    match fs::read_dir(root) {
+        Ok(items)=>for item in items {
+            match item {
+                Ok(item)=>if let Some(naam)=item.file_name().to_str() {
+                    if naam.ends_with(".json") { voeg_pad(root,naam,&mut uit,&mut fouten); }
+                },
+                Err(e)=>fouten.push(format!("Rootregister onleesbaar: {}",e)),
+            }
+        },
+        Err(e)=>fouten.push(format!("Releasemap onleesbaar: {}",e)),
+    }
     for p in MAPPEN { voeg_pad(root,p,&mut uit,&mut fouten); }
     let image=root.join("rtg-motor").exists();
     for p in if image { vec!["rtg-motor","rtg-sentinel"] }
@@ -309,17 +323,17 @@ mod tests{
         let h=sha256::hex(b"veilig");
         let totaal=sha256::hex(format!("server/a.js{}6{}{}\n",'\0','\0',h).as_bytes());
         let tekst=format!("{{\"formaat\":\"rtg-release-bewijs-v1\",\"inhoudSha256\":\"{}\",\"bestanden\":[{{\"pad\":\"server/a.js\",\"bytes\":6,\"sha256\":\"{}\"}}]}}",totaal,h);
-        let p=root.join("proof.json");fs::write(&p,tekst.as_bytes()).unwrap();*pin_uit=sha256::hex(tekst.as_bytes());
+        let p=root.join("release-bewijs.json");fs::write(&p,tekst.as_bytes()).unwrap();*pin_uit=sha256::hex(tekst.as_bytes());
     }
     #[test] fn scan_ziet_pin_inhoud_en_nieuw_bestand(){let r=tmp();let mut pin=String::new();bewijs(&r,&mut pin);
-        let eerste=scan_release(&r,&r.join("proof.json"),&pin);assert!(eerste.ok,"{:?}",eerste.verschillen);fs::write(r.join("server/a.js"),b"kwaad!").unwrap();
-        assert!(!scan_release(&r,&r.join("proof.json"),&pin).ok);fs::write(r.join("server/a.js"),b"veilig").unwrap();fs::write(r.join("server/nieuw.js"),b"x").unwrap();
-        assert!(!scan_release(&r,&r.join("proof.json"),&pin).ok);let _=fs::remove_dir_all(r);}
+        let eerste=scan_release(&r,&r.join("release-bewijs.json"),&pin);assert!(eerste.ok,"{:?}",eerste.verschillen);fs::write(r.join("server/a.js"),b"kwaad!").unwrap();
+        assert!(!scan_release(&r,&r.join("release-bewijs.json"),&pin).ok);fs::write(r.join("server/a.js"),b"veilig").unwrap();fs::write(r.join("server/nieuw.js"),b"x").unwrap();
+        assert!(!scan_release(&r,&r.join("release-bewijs.json"),&pin).ok);let _=fs::remove_dir_all(r);}
     #[test] fn stand_en_audit_zijn_herstartbaar_en_tamper_evident(){let r=tmp();let mut pin=String::new();bewijs(&r,&mut pin);let data=r.join("data");let token=b"dit-is-een-lang-en-onvoorspelbaar-testgeheim".to_vec();
-        {let mut s=Sentinel::open(r.clone(),r.join("proof.json"),pin.clone(),data.clone(),token.clone()).unwrap();s.scan_nu(true);s.wijzig(Mode::Beperkt,"verdachte betaalroute gezien",vec!["/api/pay".into()],"beperk").unwrap();assert!(!s.staat_pad_toe("/api/pay/stuur"));}
-        let s=Sentinel::open(r.clone(),r.join("proof.json"),pin,data.clone(),token.clone()).unwrap();assert_eq!(s.mode,Mode::Beperkt);assert!(s.audit_veilig);
+        {let mut s=Sentinel::open(r.clone(),r.join("release-bewijs.json"),pin.clone(),data.clone(),token.clone()).unwrap();s.scan_nu(true);s.wijzig(Mode::Beperkt,"verdachte betaalroute gezien",vec!["/api/pay".into()],"beperk").unwrap();assert!(!s.staat_pad_toe("/api/pay/stuur"));}
+        let s=Sentinel::open(r.clone(),r.join("release-bewijs.json"),pin,data.clone(),token.clone()).unwrap();assert_eq!(s.mode,Mode::Beperkt);assert!(s.audit_veilig);
         let p=data.join("audit.jsonl");let mut x=fs::read_to_string(&p).unwrap();x=x.replace("verdachte","veranderde");fs::write(&p,x).unwrap();
-        let s=Sentinel::open(r.clone(),r.join("proof.json"),String::new(),data,token).unwrap();assert_eq!(s.mode,Mode::Isolatie);assert!(!s.audit_veilig);let _=fs::remove_dir_all(r);}
+        let s=Sentinel::open(r.clone(),r.join("release-bewijs.json"),String::new(),data,token).unwrap();assert_eq!(s.mode,Mode::Isolatie);assert!(!s.audit_veilig);let _=fs::remove_dir_all(r);}
     #[test] fn prefixvalidatie_is_strikt(){assert!(valideer_prefixes(&["/api/pay".into()]).is_ok());assert!(valideer_prefixes(&["api/pay".into()]).is_err());assert!(valideer_prefixes(&["/api/pay\n/x".into()]).is_err());}
     #[test] fn herstel_eist_eerst_een_groene_scan(){let r=tmp();let data=r.join("data");let token=b"dit-is-een-lang-en-onvoorspelbaar-testgeheim".to_vec();
         let mut s=Sentinel::open(r.clone(),r.join("ontbreekt.json"),String::new(),data,token).unwrap();

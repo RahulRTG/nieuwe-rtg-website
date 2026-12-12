@@ -39,6 +39,9 @@ test('leerhulp gebruikt de bestaande bijles en bewaart de eerlijke privacytekst'
   assert.match(gedrag, /\/api\/rtf\/leerling\/bijles\/vraag/);
   assert.match(html, /blijft bij uw profiel en wordt niet automatisch met een begeleider gedeeld/i);
   assert.match(html, /geen reeks, achterstand of ranglijst/i);
+  assert.match(gedrag, /rol:x&&x\.handmatig\?'handmatig':'rahul'/);
+  assert.match(beeld, /Handmatige leerroute/);
+  assert.match(beeld, /data-ai-modus/);
 });
 
 test('de bestaande live les blijft volledig bereikbaar', () => {

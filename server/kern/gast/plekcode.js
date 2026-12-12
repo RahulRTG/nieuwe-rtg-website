@@ -64,7 +64,7 @@ module.exports = ({ db, save, crypto, horeca }) => {
     h.instel.qrHistorie = h.instel.qrHistorie.slice(0, 250);
   }
 
-  function geefUit(zaakcode, naam, { soort = 'tafel', vernieuw = false, door = null } = {}) {
+  function geefPlekcodeUit(zaakcode, naam, { soort = 'tafel', vernieuw = false, door = null } = {}) {
     if (!['tafel', 'kamer'].includes(soort)) return { status: 400, error: 'Een QR hoort bij een tafel of een kamer.' };
     const plek = String(naam || '').trim();
     if (!plek) return { status: 400, error: soort === 'kamer' ? 'Voor welke kamer?' : 'Voor welke tafel?' };
@@ -126,5 +126,5 @@ module.exports = ({ db, save, crypto, horeca }) => {
   }
 
   migreerLeesbareCodes();
-  return { geefUit, trekIn, vind, afdruk, actief, JAAR_MS };
+  return { geefUit: geefPlekcodeUit, trekIn, vind, afdruk, actief, JAAR_MS };
 };

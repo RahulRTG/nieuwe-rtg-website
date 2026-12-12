@@ -12,7 +12,7 @@ function isVerhuur(s, res) {
   return true;
 }
 function huurVan(s, ref) {
-  const b = kern.boekingMetRef(String(ref || ''));
+  const b = kern.transactiesZaak.boekingMetRef(String(ref || ''));
   return b && b.kind === 'huur' && b.supplierCode === s.code ? b : undefined;
 }
 function fotosVan(ref) { return db.data.huurFotos[ref] = db.data.huurFotos[ref] || { voor: [], na: [] }; }

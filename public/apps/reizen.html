@@ -21,7 +21,7 @@
      en de rubrieken), en daaronder de bestaande functies als Collectie, Taak
      en Gesprek. De motor is dezelfde: /api/reis/..., /api/reis/gezelschap/... en
      /api/mob/.... Geen eigen stijl: alles komt uit /ds/rtg-ds.css. -->
-<body class="ds-scherm" data-rtg-world="travel" data-world-home="travel" data-ds-schermtype="cover">
+<body data-rtg-context-bron="reizen" class="ds-scherm" data-rtg-world="travel" data-world-home="travel" data-ds-schermtype="cover">
 <div class="ds-scherm ds-scherm--cover">
   <section class="ds-cover" aria-labelledby="coverTitel">
     <img class="ds-cover__beeld" src="/images/worlds/heritage/travel-heritage-v2.jpg" alt="" fetchpriority="high">
@@ -33,7 +33,7 @@
     <div><h1 class="ds-cover__wereld" id="coverTitel">TravelOS</h1><p class="ds-cover__ondertitel">Experience the elite class</p></div>
     <div class="ds-cover__onder">
       <p class="ds-cover__zin" id="worldTravelTitle" data-wh-copy="travelTitle">Uw reis begint hier.</p>
-      <a class="ds-knop ds-knop--op-beeld" href="#inhoud" data-betreed data-ds-actie="Betreed TravelOS">Betreed TravelOS <svg viewBox="0 0 24 24" aria-hidden="true" class="ds-knop__pijl"><path d="m9 18 6-6-6-6"/></svg></a>
+      <a class="ds-knop ds-knop--op-beeld" href="#inhoud" data-betreed data-hoofdactie data-ds-actie="Betreed TravelOS">Betreed TravelOS <svg viewBox="0 0 24 24" aria-hidden="true" class="ds-knop__pijl"><path d="m9 18 6-6-6-6"/></svg></a>
       <nav class="ds-cover__nav" aria-label="TravelOS">
         <a href="#reizen" data-naar-blad="reizen">Reizen</a><a href="#taxi" data-naar-blad="taxi">Taxi</a><a href="#samen" data-naar-blad="samen">Samen</a><a href="#rahul" data-naar-blad="rahul">Rahul</a>
       </nav>
@@ -448,5 +448,6 @@
 <script src="/shared/adaptief/brug.js" defer></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
+<script src="/apps/schermcontext.js" defer></script>
 </body>
 </html>

@@ -22,7 +22,8 @@ function kernMet(over) {
     mecenaatKijk: () => []
   };
   Object.assign(k, over || {});
-  return k;
+  const { mecenaatKijk, ...overig } = k;
+  return { ...overig, rechterhandDossier: { mecenaatKijk } };
 }
 const wereld = (over) => maakGeldwereld({ kern: kernMet(over) }).geldwereld;
 

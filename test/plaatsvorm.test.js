@@ -51,6 +51,21 @@ test('4. minder dan twee domeinen is niet vast te stellen, en geen "geen gedeeld
   assert.match(u.conclusie, /NIET VAST TE STELLEN/);
 });
 
+test('de SOS-melding blijft als locatievorm zichtbaar naast haar tekstbaan', () => {
+  const { vormenVan } = require('../scripts/objectmodel');
+  const bron = fs.readFileSync(path.join(__dirname, '../server/kern/ontmoeting/date.js'), 'utf8');
+  const vormen = vormenVan(bron);
+  assert.ok(vormen.some(v => ['id', 'lat', 'lng', 'door', 'teksten'].every(k => v.includes(k))));
+  assert.ok(vormen.some(v => ['id', 'door', 'tekst', 'bron'].every(k => v.includes(k))));
+});
+
+test('de concernvestiging blijft een meetbare plaats naast haar bedrijfsprofiel', () => {
+  const { vormenVan } = require('../scripts/objectmodel');
+  const bron = fs.readFileSync(path.join(__dirname, '../server/kern/concern/vestiging.js'), 'utf8');
+  assert.ok(vormenVan(bron).some(v =>
+    ['id', 'entiteit', 'plaats', 'adres', 'land', 'geopend', 'gesloten'].every(k => v.includes(k))));
+});
+
 test('5. het register loopt niet achter op een verse meting', () => {
   const reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'PLAATSVORM.json'), 'utf8'));
   const u = meet();

@@ -94,6 +94,12 @@
       if(second)second.setState(breed()?'workspace':'panel');else thuis();return null}
     return kant?t.openNaast([titel,url],kant):t.toon(url,titel);
   }
+  /* Both work surfaces pass through the same session/intake gate. These
+     operations only arrange existing documents; they grant no domain rights. */
+  function surfaceCall(method,args){
+    if(!mag())return{ok:false,reason:'signed-out'};
+    var t=bouwTafel();t.zet('open');return t.surfaces[method].apply(null,args||[]);
+  }
 
   function bestemming(tekst){var q=String(tekst||'').trim(),laag=q.toLowerCase(),links=null,rechts=null,m,t;
     /* De 116 functies lopen via de accountgebonden gids van app-main. Zo zoekt
@@ -144,9 +150,16 @@
     herken:function(q){var a=appUit(q);return a?{naam:a[0],url:a[1]}:null},
     actief:mag,
     land:land,
+    thuis:thuis,
     werelden:zetWerelden,
     systeem:zetSysteem,
     rahul:rahul,
+    pinCurrent:function(){return surfaceCall('pinCurrent')},
+    swapSurfaces:function(){return surfaceCall('swapSurfaces')},
+    closeEdge:function(){return surfaceCall('closeEdge')},
+    setEdgeExpanded:function(value){return surfaceCall('setEdgeExpanded',[value])},
+    openInEdge:function(url,title){return surfaceCall('openInEdge',[url,title])},
+    getSurfaceState:function(){return mag()&&tafel?tafel.surfaces.getSurfaceState():{edge:null,main:null,expanded:false,activeSurface:'main'}},
     uitKind:function(bron,url){return !!(tafel&&tafel.thuisUitKind(bron,url))},
     sluitAlles:function(){if(tafel)tafel.sluitAlles()}};
   /* HOME EN HET BEELDMERK IN DE SCHIL. De Edge van app.html is die van

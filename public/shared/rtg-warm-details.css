@@ -10,8 +10,6 @@ body[data-rtg-desktop][data-rtg-layout="standard"] .wp-domain-content .rtg-dashb
 /* The closed-room gate keeps private content hidden; the shared atmosphere is public. */
 html.rtf-toegang-dicht body[data-rtg-desktop-access="locked"]>.wp-atmosphere{visibility:visible!important}
 
-body[data-rtg-desktop] .wd-page>#rtgCommand{position:absolute!important;inset:0!important;min-height:560px}
-body[data-rtg-desktop] .wd-page:has(>#rtgCommand){min-height:640px}
 body[data-rtg-desktop] .wd-page:has(>#cel){display:flex;flex-direction:column;height:max(640px,calc(100dvh - 240px))!important}
 body[data-rtg-desktop] .wd-page>#cel{flex:1;min-height:400px!important}
 body[data-rtg-desktop][data-rtg-world] .wd-page>.rtg-werkruimte{height:max(640px,calc(100dvh - 240px))!important;overflow:hidden!important}

@@ -153,7 +153,7 @@ module.exports = ({ kern }) => {
   };
 
   function entourage(key) {
-    const e = kern.entourage(key) || {};
+    const e = kern.rechterhandDossier.entourage(key) || {};
     const tel = new Map();
     for (const p of (Array.isArray(e.gezelschap) ? e.gezelschap : [])) {
       const b = BAND_FASE[p && p.band];

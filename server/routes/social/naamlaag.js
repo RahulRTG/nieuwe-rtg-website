@@ -6,7 +6,8 @@
    op codenaam. Gemount vanuit routes/social.js op de gedeelde kern. */
 module.exports = (sctx) => {
   const { kern } = sctx;
-  const { app, auth, geenGast, naamlaag, connectieTussen, verbActief, keyVanCodenaam } = kern;
+  const { app, auth, geenGast, naamlaag, keyVanCodenaam } = kern;
+  const { connectieTussen, verbActief } = kern.sociaalRoutes;
 
   // eigen naam zetten (lege naam = weghalen); alleen voor echte connecties,
   // zodat het etiket altijd bij een bestaande vriendschap hoort

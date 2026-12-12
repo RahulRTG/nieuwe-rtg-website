@@ -1,0 +1,53 @@
+/* Ingebedde redactionele taken blijven in hun eigen raster, maar gebruiken
+   dezelfde wereldgrond en Edge-inzet als een zelfstandige V4-route. */
+@layer rtg.component {
+  .ds-editorial-surface[data-rtg-skin] {
+    --rtg-editorial-version: 20261016;
+    --v4-paper: var(--ds-editorial-paper);
+    --v4-paper-strong: var(--ds-editorial-paper-strong);
+    --v4-ink: var(--ds-editorial-ink);
+    --v4-muted: var(--ds-editorial-muted);
+    --v4-line: var(--ds-editorial-line);
+    --v4-accent: var(--ds-editorial-accent);
+    --v4-accent-strong: var(--ds-editorial-accent-strong);
+    --v4-metal: var(--ds-editorial-metal);
+    --v4-dark: var(--ds-editorial-dark);
+    background: var(--v4-paper);
+    color: var(--v4-ink);
+    color-scheme: light;
+  }
+  .ds-editorial-surface:is([data-rtg-world="work"], [data-rtg-palette="work"]) {
+    --v4-accent: var(--ds-editorial-accent-work);
+  }
+  .ds-editorial-surface:is([data-rtg-world="travel"], [data-rtg-palette="travel"]) {
+    --v4-accent: var(--ds-editorial-accent-travel);
+  }
+  .ds-editorial-surface:is([data-rtg-world="foundation"], [data-rtg-palette="foundation"]) {
+    --v4-accent: var(--ds-editorial-accent-foundation);
+  }
+  .ds-editorial-surface[data-rtg-skin="heritage"][data-rtg-layout="standard"] {
+    background: var(--v4-paper);
+    color: var(--v4-ink);
+    color-scheme: light;
+  }
+  .ds-editorial-surface[data-rtg-v4-kind="cover"],
+  .ds-editorial-surface[data-rtg-v4-kind="canvas"] {
+    --v4-paper: var(--ds-editorial-dark);
+    --v4-paper-strong: var(--ds-editorial-dark-strong);
+    --v4-ink: var(--ds-editorial-dark-ink);
+    --v4-muted: var(--ds-editorial-dark-muted);
+    --v4-line: var(--ds-editorial-dark-line);
+    background: var(--v4-paper);
+    color: var(--v4-ink);
+    color-scheme: dark;
+  }
+  .ds-editorial-surface[data-rtg-skin="heritage"][data-rtg-layout="standard"][data-rtg-v4-kind="cover"],
+  .ds-editorial-surface[data-rtg-skin="heritage"][data-rtg-layout="standard"][data-rtg-v4-kind="canvas"] {
+    background: var(--v4-paper);
+    color: var(--v4-ink);
+    color-scheme: dark;
+  }
+  .ds-editorial-surface #rtgWorldContent.wd-page:is(:has(>.rtg-werkruimte), :has(>#rtgCommand)) {
+    --cmd-shell-inset: 0;
+  }
+}

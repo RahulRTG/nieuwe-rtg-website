@@ -21,13 +21,10 @@
         van schijf komt en niet overeenkomt met wat is goedgekeurd, komt er niet
         uit.
 
-   WAAROM DEZE ROUTE GEEN INLOG VRAAGT. Een gepubliceerde bundel is publieke
-   inhoud: elk lid met de app kan hem lezen, en er staat per definitie niets
-   persoonlijks in -- persoonlijke gegevens komen alleen over de brug, en die
-   zit wel achter een inlog. Zou hier een inlog staan, dan zou de browser de
-   bundel niet mogen bewaren en werd elke opening opnieuw een verzoek. Dit is
-   dus geen gat maar de reden dat het snel is: de hash staat in het pad, dus de
-   inhoud is onveranderlijk en de browser bewaart hem voorgoed.
+   Openbare bundels zijn cachebaar. Privébundels vragen een kortlevende,
+   versleutelde celkaart uit de ingelogde opening. Elk bestand controleert opnieuw
+   de actuele uitnodiging, installatie en versie; privéantwoorden zijn no-store.
+   De kaart geeft alleen deze bundelbytes vrij, nooit brug- of accountrechten.
    ========================================================================== */
 const zlib = require('zlib');
 
@@ -62,12 +59,9 @@ module.exports = (kern) => {
      niemand het ziet. De naamloosheid die de veiligheid maakt, zou de app dus
      onbruikbaar maken.
 
-     `cross-origin` is hier de juiste waarde en niet de zwakkere: deze bytes zijn
-     PUBLIEKE inhoud (een gepubliceerde app-bundel, die elk lid mag lezen) en er
-     staat per definitie niets persoonlijks in -- persoonlijke gegevens komen
-     alleen over de brug, en die zit achter een inlog. Wat CORP hier zou
-     beschermen, bestaat niet. Wat een andere site NIET kan, blijft staan:
-     frame-ancestors laat alleen ons eigen scherm dit document insluiten. */
+     `cross-origin` laat de naamloze cel haar bestanden laden. De uitleverpoort
+     hieronder beslist afzonderlijk over openbare en private bundels. De
+     frame-ancestors-regel laat alleen ons eigen scherm de app insluiten. */
   const CEL_KOPPEN = (req, res) => {
     res.set('Content-Security-Policy', CEL_CSP(herkomst(req)));
     res.set('Cross-Origin-Resource-Policy', 'cross-origin');
@@ -90,7 +84,9 @@ module.exports = (kern) => {
       return res.type('text/javascript').send(CEL_BRUGKLANT);
     }
 
-    const m = /^\/([a-z][a-z0-9-]{2,39})\/([0-9a-f]{32})\/(.+)$/.exec(rest);
+    const privaat = /^\/api\/prive\/([A-Za-z0-9_-]{30,1200})(\/.*)$/.exec(rest);
+    if (privaat) res.set('Cache-Control', 'private, no-store');
+    const m = /^\/([a-z][a-z0-9-]{2,39})\/([0-9a-f]{32})\/(.+)$/.exec(privaat ? privaat[2] : rest);
     if (!m) return next();
     const sleutel = m[1], hash = m[2];
     let pad;
@@ -99,7 +95,7 @@ module.exports = (kern) => {
     /* GRENS 5 in de praktijk: alleen de LIVE hash van een GEPUBLICEERDE app komt
        er nog uit. Een ingetrokken versie is op hetzelfde moment onbereikbaar als
        hij uit de winkel valt -- er is geen tweede plek die dat moet bijhouden. */
-    if (!appstoreWinkel.magCel(sleutel, hash)) return res.status(404).type('text/plain').send('Deze app staat niet (meer) in de App Store.');
+    if (!appstoreWinkel.magCel(sleutel, hash, privaat && privaat[1])) return res.status(404).type('text/plain').send('Deze app staat niet (meer) in de App Store.');
 
     const html = /\.html$/.test(pad);
     const wilGz = /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
@@ -109,7 +105,7 @@ module.exports = (kern) => {
     CEL_KOPPEN(req, res);
     /* De hash staat in het pad, dus deze bytes veranderen nooit meer. Dit is de
        hele snelheidsbelofte: een tweede opening van een app is nul verzoeken. */
-    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    res.set('Cache-Control', privaat ? 'private, no-store' : 'public, max-age=31536000, immutable');
     res.set('Vary', 'Accept-Encoding');
     res.type(b.mime);
     if (b.gz) { res.set('Content-Encoding', 'gzip'); return res.send(b.buf); }

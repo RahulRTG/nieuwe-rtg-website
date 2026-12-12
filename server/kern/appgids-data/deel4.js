@@ -1,6 +1,6 @@
 /* App-gids data, deel4 (19 pagina's). Zie ../appgids.js voor de uitleg;
    nieuwe pagina's krijgen hier (of in het passende deel) een eigen entry. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {
   '/apps/foundation/meedoen-ontdekken.html': G('Meedoen & Ontdekken: openbaar buurtaanbod en kansen uit FoundationOS in één warme ingang.',

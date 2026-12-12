@@ -17,11 +17,7 @@
    rekening van een entiteit in ./concern/rekening.js: dit bestand ging over de
    10 kB van het modulebeleid, en dat is de goede naad. */
 module.exports = (kern) => {
-  const { app, auth, accounts, concernNieuw, concernZet, concernBoom, concernUbo,
-    concernBelangen, concernMagTekenen, concernGeraaktDoorVerloop, concernReadiness,
-    concernLaunch, concernOverzicht, concernHangtAan, entiteitVind, entiteitNieuw,
-    entiteitVanEigenaar, entiteitBeeld, entiteitRegistratie, entiteitOnderneming,
-    entiteitVerwijder, ondernemingVind, vestigingVind } = kern;
+  const { app, auth, accounts, ondernemingVind, concern } = kern;
 
   /* Zoals in routes/member/onderneming.js: een kernmodule mag een domeinstand in
      `status` zetten, en res.status() weigert een niet-numerieke code. Alleen een
@@ -31,7 +27,7 @@ module.exports = (kern) => {
 
   const nietGevonden = { status: 404, error: 'Deze entiteit staat niet op uw naam.' };
   function mijn(req) {
-    const e = entiteitVind(String((req.body || {}).entiteit || ''));
+    const e = concern.entiteitVind(String((req.body || {}).entiteit || ''));
     if (!e || e.eigenaar !== req.session.key) return null;
     return e;
   }
@@ -39,56 +35,56 @@ module.exports = (kern) => {
      tweede stap zou een vestiging-id uit het lichaam genoeg zijn om aan
      andermans vestiging te komen -- dezelfde fout, een niveau lager. */
   function mijnVestiging(req) {
-    const v = vestigingVind(String((req.body || {}).vestiging || ''));
+    const v = concern.vestigingVind(String((req.body || {}).vestiging || ''));
     if (!v) return null;
-    const e = entiteitVind(v.entiteit);
+    const e = concern.entiteitVind(v.entiteit);
     if (!e || e.eigenaar !== req.session.key) return null;
     return v;
   }
 
   /* ---- het geheel ---- */
   app.post('/api/concern/overzicht', auth, (req, res) => {
-    res.json(concernOverzicht(req.session.key));
+    res.json(concern.concernOverzicht(req.session.key));
   });
 
   app.post('/api/concern/nieuw', auth, (req, res) => {
-    stuur(res, concernNieuw(req.session.key, req.body || {}));
+    stuur(res, concern.concernNieuw(req.session.key, req.body || {}));
   });
 
   app.post('/api/concern/boom', auth, (req, res) => {
     const b = req.body || {};
     /* De boom van een groep waar geen enkele entiteit van deze aanvrager in
        zit, is niet zijn boom. Zonder deze controle leest iedereen elke groep. */
-    const eigen = entiteitVanEigenaar(req.session.key).some(e => e.concern === String(b.concern || ''));
+    const eigen = concern.entiteitVanEigenaar(req.session.key).some(e => e.concern === String(b.concern || ''));
     if (!eigen) return stuur(res, { status: 404, error: 'Deze groep staat niet op uw naam.' });
-    res.json(concernBoom(String(b.concern), b.op));
+    res.json(concern.concernBoom(String(b.concern), b.op));
   });
 
   /* ---- de entiteit ---- */
   app.post('/api/concern/entiteiten', auth, (req, res) => {
-    res.json({ ok: true, entiteiten: entiteitVanEigenaar(req.session.key).map(e => entiteitBeeld(e)) });
+    res.json({ ok: true, entiteiten: concern.entiteitVanEigenaar(req.session.key).map(e => concern.entiteitBeeld(e)) });
   });
 
   app.post('/api/concern/entiteit/nieuw', auth, (req, res) => {
-    stuur(res, entiteitNieuw(req.session.key, Object.assign({}, req.body, { wie: req.session.key })));
+    stuur(res, concern.entiteitNieuw(req.session.key, Object.assign({}, req.body, { wie: req.session.key })));
   });
 
   app.post('/api/concern/entiteit', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    res.json({ ok: true, entiteit: entiteitBeeld(e, (req.body || {}).op) });
+    res.json({ ok: true, entiteit: concern.entiteitBeeld(e, (req.body || {}).op) });
   });
 
   app.post('/api/concern/entiteit/groep', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    stuur(res, concernZet(e, (req.body || {}).concern ?? null));
+    stuur(res, concern.concernZet(e, (req.body || {}).concern ?? null));
   });
 
   app.post('/api/concern/entiteit/registratie', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    stuur(res, entiteitRegistratie(e, Object.assign({}, req.body, { wie: req.session.key })));
+    stuur(res, concern.entiteitRegistratie(e, Object.assign({}, req.body, { wie: req.session.key })));
   });
 
   /* De bestaande onderneming aanwijzen. Het bewijs komt uit de SESSIE en niet
@@ -101,13 +97,13 @@ module.exports = (kern) => {
       const o = ondernemingVind(id);
       return !!(o && o.eigenaar === req.session.key);
     };
-    stuur(res, entiteitOnderneming(e, (req.body || {}).onderneming, magKoppelen));
+    stuur(res, concern.entiteitOnderneming(e, (req.body || {}).onderneming, magKoppelen));
   });
 
   app.post('/api/concern/entiteit/verwijder', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    stuur(res, entiteitVerwijder(e, concernHangtAan));
+    stuur(res, concern.entiteitVerwijder(e, concern.concernHangtAan));
   });
 
   /* De juridische feiten en de tijdmachine: ./concern/feiten.js. */
@@ -118,7 +114,7 @@ module.exports = (kern) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
     const b = req.body || {};
-    res.json({ ok: true, ubo: concernUbo(e.id, b.op), belangen: concernBelangen(e.id, b.op),
+    res.json({ ok: true, ubo: concern.concernUbo(e.id, b.op), belangen: concern.concernBelangen(e.id, b.op),
       grens: 'Dit is de voorbereiding van uw UBO-opgave, niet de opgave zelf. Die doet u bij het handelsregister, met echte namen en identiteitsbewijzen.' });
   });
 
@@ -126,26 +122,26 @@ module.exports = (kern) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
     const b = req.body || {};
-    res.json(Object.assign({ ok: true }, concernMagTekenen(e.id, Number(b.bedrag), b.op)));
+    res.json(Object.assign({ ok: true }, concern.concernMagTekenen(e.id, Number(b.bedrag), b.op)));
   });
 
   app.post('/api/concern/verloopt', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    res.json({ ok: true, verloopt: concernGeraaktDoorVerloop(e.id, Number((req.body || {}).dagen) || 60) });
+    res.json({ ok: true, verloopt: concern.concernGeraaktDoorVerloop(e.id, Number((req.body || {}).dagen) || 60) });
   });
 
   /* ---- readiness en livegang ---- */
   app.post('/api/concern/readiness', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    res.json(Object.assign({ ok: true }, concernReadiness(e)));
+    res.json(Object.assign({ ok: true }, concern.concernReadiness(e)));
   });
 
   app.post('/api/concern/launch', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    res.json(Object.assign({ ok: true }, concernLaunch(e)));
+    res.json(Object.assign({ ok: true }, concern.concernLaunch(e)));
   });
 
   const personeelVan = (code) => (accounts && accounts.listStaff ? accounts.listStaff(code) : []);

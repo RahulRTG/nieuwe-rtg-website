@@ -38,18 +38,17 @@
 
    OPSLAG: een kaart op de sleutel van het LID (`reisOpgaven[key][reisSleutel]`),
    zodat vergeten hem in een keer meeneemt (kern/vergeten/eigen.js). */
+
+const { VOORKEUREN, MAX_PERIODES, MAX_PLAFOND, DATUM, keur } = require('./reisgezelschap-opgave-invoer');
 'use strict';
 
 /* De gesloten lijst. Wat hier niet staat, kan niet worden opgegeven -- een
    onbekende waarde wordt geweigerd en niet stil weggelaten, zodat het lid weet
    dat zijn keuze niet is aangekomen. */
-const VOORKEUREN = Object.freeze([
-  'strand', 'stad', 'natuur', 'bergen', 'cultuur', 'eten', 'rust', 'actief',
-  'nachtleven', 'kindvriendelijk', 'toegankelijk', 'korte-reistijd'
-]);
-const MAX_PERIODES = 6;
-const MAX_PLAFOND = 10000000;   // € 100.000 per persoon: daarboven is het een typefout
-const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+
+
+   // € 100.000 per persoon: daarboven is het een typefout
+
 
 function reisSleutel(eigenaar, reisId) { return eigenaar + '|' + reisId; }
 
@@ -57,41 +56,7 @@ function reisSleutel(eigenaar, reisId) { return eigenaar + '|' + reisId; }
    gerepareerd: een plafond van -5 wordt geen 0, en een periode met het einde
    voor het begin wordt niet omgedraaid. Wie stil verbetert, legt iets vast dat
    het lid niet heeft gezegd. */
-function keur(invoer) {
-  const i = invoer || {};
-  const uit = { plafond: null, data: [], voorkeuren: [], nietGraag: [] };
-  if (i.plafond != null && i.plafond !== '') {
-    const p = Number(i.plafond);
-    if (!Number.isInteger(p) || p <= 0 || p > MAX_PLAFOND) {
-      return { fout: 'Geef uw plafond op als een heel aantal centen per persoon, groter dan nul en hoogstens ' + MAX_PLAFOND + '.' };
-    }
-    uit.plafond = p;
-  }
-  if (i.data != null) {
-    if (!Array.isArray(i.data) || i.data.length > MAX_PERIODES) {
-      return { fout: 'Geef hoogstens ' + MAX_PERIODES + ' periodes op.' };
-    }
-    for (const d of i.data) {
-      const van = String((d || {}).van || ''), tot = String((d || {}).tot || '');
-      if (!DATUM.test(van) || !DATUM.test(tot) || isNaN(Date.parse(van)) || isNaN(Date.parse(tot))) {
-        return { fout: 'Een periode heeft een begin- en einddatum als JJJJ-MM-DD.' };
-      }
-      if (tot < van) return { fout: 'Een periode eindigt niet voor ze begint (' + van + ' tot ' + tot + ').' };
-      uit.data.push({ van, tot });
-    }
-  }
-  for (const veld of ['voorkeuren', 'nietGraag']) {
-    if (i[veld] == null) continue;
-    if (!Array.isArray(i[veld])) return { fout: 'Kies ' + veld + ' uit de lijst.' };
-    for (const v of i[veld]) {
-      if (!VOORKEUREN.includes(v)) return { fout: '"' + String(v).slice(0, 40) + '" staat niet in de lijst. Kies uit: ' + VOORKEUREN.join(', ') + '.' };
-      if (!uit[veld].includes(v)) uit[veld].push(v);
-    }
-  }
-  const dubbel = uit.voorkeuren.find(v => uit.nietGraag.includes(v));
-  if (dubbel) return { fout: '"' + dubbel + '" kan niet tegelijk graag en liever niet zijn.' };
-  return { invoer: uit };
-}
+
 
 const WIE_ZIET = 'Alleen u ziet wat u hier invult. Anderen in het gezelschap zien alleen hoeveel ' +
   'deelnemers iets hebben ingevuld, niet wie en niet wat. De server van RTG verwerkt uw invoer ' +

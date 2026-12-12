@@ -42,7 +42,14 @@ function maakFacturatie({ db, save, crypto, findSupplier, keyVanCodenaam, notify
   const { store, nummer, standaardBtw, verwerkRegels, boek, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast } = deelMotor;
   const { publiek, vind, voorSupplier, voorLid, classificeer, mag, pdf, bedragUit, aantalUit, codenaamUit, ai } = deelLoket;
 
-  return { SOORTEN, boek, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai };
+  function boekInBundel(data) {
+    // Deze ingang stelt meldingen uit; zonder duurzame buitenste bundel is
+    // dat geen volledige boeking. Weiger vóór nummering of gegevens muteren.
+    if (typeof inBundel !== 'function' || !inBundel({ duurzaam: true }))
+      return { uit: { error: 'Deze boeking vereist een duurzame opslagbundel.', status: 503 } };
+    return deelMotor.boekInBundel(data);
+  }
+  return { SOORTEN, boek, boekInBundel, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai };
 }
 
 module.exports = { maakFacturatie };

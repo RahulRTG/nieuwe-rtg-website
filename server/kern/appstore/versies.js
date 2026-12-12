@@ -21,7 +21,7 @@
 const manifestLezer = require('./manifest');
 const { keur, BUDGET } = require('./keuring');
 const { neem, versiehash } = require('./bundel');
-const { MACHTIGINGEN, toonbaar, NIET_GEBOUWD } = require('./machtigingen');
+const { publiekV } = require('./versiebeeld');
 
 const INZENDINGEN_PER_UUR = 12;
 
@@ -77,7 +77,9 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
     if (!b.ok) return { status: 400, error: 'De bundel klopt nog niet.', fouten: b.fouten };
 
     const hash = versiehash(b.bestanden);
-    const eerder = Object.values(S().versies).find(v => v.sleutel === m.manifest.sleutel && v.hash === hash && v.status !== 'geweigerd');
+    const eerder = Object.values(S().versies).find(v => v.sleutel === m.manifest.sleutel && v.hash === hash &&
+      JSON.stringify(v.manifest) === JSON.stringify(m.manifest) &&
+      !['geweigerd', 'ingetrokken'].includes(v.status));
     if (eerder) return { status: 409, error: 'Deze bundel is byte voor byte gelijk aan versie ' + eerder.manifest.versie + ' (' + eerder.status + '). Wijzig iets, of gebruik die versie.', versie: publiekV(eerder) };
 
     const k = keur({ bestanden: b.bestanden, manifest: m.manifest, antivirus });
@@ -107,7 +109,8 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
       maten: k.maten, bevindingen: k.bevindingen, status: 'wacht-op-mens', at: nu(), besluit: null,
       inzender: inz };
     S().versies[v.id] = v;
-    if (!bestaandeApp) S().apps[m.manifest.sleutel] = { sleutel: m.manifest.sleutel, org: o, naam: m.manifest.naam, categorie: m.manifest.categorie, at: nu(), live: null, ingetrokken: null };
+    if (!bestaandeApp) S().apps[m.manifest.sleutel] = { sleutel: m.manifest.sleutel, org: o, naam: m.manifest.naam, categorie: m.manifest.categorie, at: nu(), live: null, ingetrokken: null,
+      makerKey: inz && (inz.ids && inz.ids[0] || inz.id) };
     boek('inzending-door-naar-mens', m.manifest.sleutel, o, { versie: m.manifest.versie, hash });
     save();
     return { status: 200, ok: true, versie: publiekV(v),
@@ -132,27 +135,6 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
         : 'Zo komt deze bundel de poort niet door. Hieronder staat per bestand en regel wat er is gevonden en hoe het wel kan.' };
   }
 
-  function publiekV(v) {
-    return { id: v.id, sleutel: v.sleutel, org: v.org, naam: v.manifest.naam, versie: v.manifest.versie,
-      uitleg: v.manifest.uitleg, categorie: v.manifest.categorie, taal: v.manifest.taal,
-      prijsCenten: Number(v.manifest.prijsCenten || 0),
-      vraagt: toonbaar(v.manifest.machtigingen, v.manifest.doelen), hash: v.hash, maten: v.maten,
-      bevindingen: v.bevindingen, status: v.status, at: v.at, besluit: v.besluit ? Object.assign({}, v.besluit, { doorKey: undefined }) : null,
-      /* WIE HET INZOND, voor de mens die aftekent -- met de NAAM en zonder het
-         handvat. De sleutel is er om twee handelingen te kunnen vergelijken
-         (kern/appstore/vierogen.js) en niet om te tonen; hij hoort in geen enkel
-         antwoord thuis. Deze regels gaan naar de wachtrij van het kantoor en
-         naar de eigen uitgeverij, en dat zijn allebei plekken waar bekend hoort
-         te zijn wie er aanspreekbaar is. */
-      inzender: v.inzender ? { soort: v.inzender.soort, naam: v.inzender.naam || null } : null,
-      /* DE TOEGANKELIJKHEIDSUITSLAG REIST MEE, en alleen als hij bij DEZE bytes
-         hoort. Een uitslag van een vorige bundel is geen uitslag (zie
-         ./toegankelijk.js), dus hij hoort hier ook niet te verschijnen -- anders
-         leest een mens op het keuringsscherm een groen vinkje dat over iets
-         anders gaat. Dit is TONEN en geen beslissen: de poort blijft
-         toegankelijk.belet() in ./besluit.js (LAT-regel 4). */
-      toegankelijk: v.toegankelijk && v.toegankelijk.hash === v.hash ? v.toegankelijk : null };
-  }
 
   return { app, versie, inzenden, proef, publiekV, remGehaald, INZENDINGEN_PER_UUR };
 };

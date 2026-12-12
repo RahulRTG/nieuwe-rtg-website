@@ -11,6 +11,17 @@ const REL = Object.freeze({
   releaseBewijs:PREFIX + 'app-release-bewijs.json'
 });
 const read = (root, name) => JSON.parse(fs.readFileSync(path.join(root, name)));
+function topologyProven(proof, commit) {
+  const controls = ['restrict', 'isolate', 'scan', 'restore', 'verify-audit'];
+  return proof.topology === 'sentinel-trio-v1' && proof.steps?.some(s => s.commit === commit &&
+    s.topology === 'sentinel-trio-v1' && s.status === 'PASS' &&
+    Array.isArray(s.processes) && s.processes.length === 3 && new Set(s.processes).size === 3 &&
+    s.processes.every(pid => Number.isInteger(pid) && pid > 1) && s.processes.includes(s.stoppedPid) &&
+    Number.isInteger(s.replacementPid) && s.replacementPid > 1 && s.replacementPid !== s.stoppedPid &&
+    Number.isInteger(s.restartedPid) && s.restartedPid > 1 && s.restartedPid !== s.stoppedPid &&
+    Number.isFinite(s.failoverMs) && s.failoverMs >= 0 && s.failoverMs <= 3000 &&
+    controls.every(c => s.sentinel?.includes(c))) === true;
+}
 function controleer(root, commit) {
   const attestation = read(root, REL.nativeAttestation);
   const candidate = native.verify(path.join(root, REL.nativeArchive), attestation, root, commit);
@@ -24,6 +35,7 @@ function controleer(root, commit) {
       runtime.commit !== commit || runtime.archiveSha256 !== candidate.archiveSha256 ||
       runtime.manifestSha256 !== candidate.manifestSha256)
     throw Error('Native runtimebewijs is niet door BUILD aan exact het artifact gebonden.');
+  if (!topologyProven(runtime, commit)) throw Error('Native runtimebewijs mist de echte Sentinel/trio-topologie.');
   const release = candidate.manifest.files.find(f => f.path === 'app/release-bewijs.json');
   if (!release || release.sha256 !== native.hashFile(path.join(root, REL.releaseBewijs)))
     throw Error('Native app-inhoudsbewijs wijkt af van het bevroren pakket.');
@@ -37,6 +49,7 @@ function controleer(root, commit) {
   const phases = ['previous-baseline', 'candidate-mutation', 'rollback-previous', 'schema-integrity', 'candidate-again'];
   if (rollback.schema !== 'rtg-native-rollback-v1' || rollback.status !== 'PASS' || rollback.commit !== commit ||
       rollback.archiveSha256 !== candidate.archiveSha256 || rollback.previousSha256 !== previous.archiveSha256 ||
+      !topologyProven(rollback, commit) || !topologyProven(rollback, previous.manifest.commit) ||
       !phases.every(name => rollback.steps?.some(s => s.name === name && s.status === 'PASS')) ||
       rollback.dataPreserved !== true || rollback.previousKnownGood !== true)
     throw Error('Native rollback mist artifact-, schema- of databehoudbewijs.');
@@ -56,4 +69,4 @@ function geldig(k) {
     hash(k.artifact.attestationSha256) && id(k.rollback?.previousDigest) && hash(k.rollback?.proofSha256) &&
     k.rollback.externalEvidenceBound === true && k.rollback.previousDigest !== k.artifact.digest;
 }
-module.exports = { REL, controleer, geldig };
+module.exports = { REL, controleer, geldig, topologyProven };

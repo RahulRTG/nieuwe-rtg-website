@@ -36,7 +36,7 @@ module.exports = ({ kern }) => {
 
     if (laag === 'care-intake') return kern.careIntakeStop(key, id);
     if (laag === 'care-vastlegging') return kern.vastleggingStop(key, id);
-    if (laag === 'paspoort-inzage') return kern.paspoortTrekIn(key, id);
+    if (laag === 'paspoort-inzage') return kern.paspoortLid.paspoortTrekIn(key, id);
     if (laag === 'rtgid-sessie') return kern.rtgid.intrek(key, id);
     if (laag === 'rtgid-machtiging') return kern.rtgid.machtigIntrek(key, id);
     if (laag === 'locatie') return kern.locStopKlant(key, id);

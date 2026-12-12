@@ -59,7 +59,7 @@ const DAG = 24 * 60 * 60 * 1000;
 
 module.exports = function maakBewaren({ db, save, crypto, nu }) {
   const tijd = () => (nu ? nu() : klok.datum().toISOString());
-  const { bak, actor, schoon, lijstVan } = require('./opslag')({ db, crypto });
+  const { bak, actor, schoon, lijstVan, leesLijst } = require('./opslag')({ db, crypto });
 
   /* De vorm die naar buiten gaat. De GRAAD wordt hier berekend, elke keer
      opnieuw -- zie de kop: een bewaarde graad veroudert stil. */
@@ -133,7 +133,7 @@ module.exports = function maakBewaren({ db, save, crypto, nu }) {
       error: 'Onbekend doel. Deze laag kent alleen tonen en helpen.', doelen: DOELEN.slice() };
     const o = opties || {}, wanneer = tijd();
     const kijker = KRING[o.kijker] === undefined ? 'lid' : o.kijker;
-    const rijen = lijstVan(actor(key))
+    const rijen = leesLijst(actor(key))
       .filter(n => !n.geweigerd)
       .filter(n => n.doel.includes(doel))
       .filter(n => KRING[kijker] <= KRING[n.deel])
@@ -148,7 +148,7 @@ module.exports = function maakBewaren({ db, save, crypto, nu }) {
      alleen het geldige toont, verzwijgt wat er is opgeslagen. */
   function alles(key) {
     const wanneer = tijd();
-    return lijstVan(actor(key)).map(n => toon(n, wanneer))
+    return leesLijst(actor(key)).map(n => toon(n, wanneer))
       .sort((a, b) => String(b.laatst).localeCompare(String(a.laatst)));
   }
 

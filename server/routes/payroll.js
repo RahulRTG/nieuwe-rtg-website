@@ -2,7 +2,8 @@
    medewerker (supplierAuth: eigen loonstroken, eigen kansen en de eigen
    "open voor werk"-schakelaar). Draait op de gedeelde kern. */
 module.exports = (kern) => {
-  const { app, officeAuth, supplierAuth, payroll, openVacatures, db, schoon } = kern;
+  const { app, officeAuth, supplierAuth, payroll, db, schoon } = kern;
+  const { openVacatures } = kern.werkPayroll;
 
   /* ---------- het payroll-kantoor (RTG-office) ---------- */
   app.post('/api/office/payroll/overzicht', officeAuth, (req, res) => {

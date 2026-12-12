@@ -92,6 +92,8 @@ const SPRAAKMODULE = 'public/shared/meeluister.js';
    een anker bestaat. */
 const SPRAAKEERLIJK = ['public/shared/meeluister.js', 'meelees-geenauto'];
 const REGISTER = new Map([
+  ['public/site/travel-conversation.js#1', ['spiegel', 'lokale stille camerapreview; geen gesprekspartner, opname of verzending']],
+  ['public/apps/office.html#regelAudio', ['ondertiteld', 'klassieke spraaksynthese uit het bevoegde document; de exacte voorgelezen tekst staat zichtbaar naast de speler', ['public/apps/office/app/app-02d.js', 'regelTranscript']]],
   ['public/shared/connection-communication-view.js#1', ['ondertiteld', 'een spraakbericht wordt uitsluitend geplaatst met het zichtbare, door de afzender geschreven transcript er direct naast', ['public/shared/connection-communication-view.js', 'connection-transcript']]],
   ['public/shared/connection-communication-view.js#2', ['gesprek', 'het beeld en geluid van de andere deelnemer in een besloten Connection-gesprek, met dezelfde meelees- en lokale ondertitelbaan', ['public/shared/connection-communication.js', 'RTGMeelezen'], ['public/apps/vonk.html', 'meeluister.js']]],
   ['public/shared/connection-communication-view.js#3', ['spiegel', 'het eigen stille beeld in de hoek van een besloten Connection-gesprek']],
@@ -116,10 +118,11 @@ const REGISTER = new Map([
   ['public/apps/foundation/vrienden.html#belRemote', ['gesprek', 'bellen met een vriend: het beeld van de ander', ['public/apps/foundation/vrienden.html', 'RTGMeelezen'], ['public/apps/foundation/vrienden.html', 'meeluister.js']]],
   ['public/apps/foundation/vrienden.html#belLocal', ['spiegel', 'je eigen beeld tijdens dat bellen']],
   ['public/apps/geld/rtgcodeb.js#rcCam', ['werktuig', 'de camera leest een RTG-code; shared/media.js vraagt bij een camera nooit geluid']],
-  ['public/apps/media.html#film', ['ondertiteld', 'een opgenomen film uit het Theater; de kaart uit kern/mediaos draagt de cue-lijst mee en de gedeelde band toont hem', ['server/kern/mediaos/catalogus.js', 'ondertitels']]],
+  ['public/apps/media.html#film', ['ondertiteld', 'een opgenomen film uit het Theater; stukbeelden draagt de cue-lijst mee in de catalogus en de gedeelde band toont hem', ['server/kern/mediaos/stukbeelden.js', 'ondertitels']]],
   ['public/apps/media.html#clipfilm', ['ondertiteld', 'een clip speelt hier via dezelfde clipdeler, met dezelfde ondertitelband', CLIPBAND]],
   ['public/apps/media.html#proVideo', ['ondertiteld', 'de lokale bronvideo van Studio Pro; handmatige tijdregels of het lokale spraakmodel worden als ondertitel in de gerenderde master ingebakken', ['public/apps/media/studio-pro-engine.js', 'cueOp']]],
   ['public/apps/media.html#proMuziek', ['muziek', 'de optionele lokale muzieklaag van Studio Pro; de maker kiest het bestand en ziet naam, mixsterkte en rechtenwaarschuwing in de werkbank']],
+  ['public/apps/media.html#mediaAudio', ['muziek', 'de bestaande muziekfeed, nu ook in Media OS; zichtbare titel, maker, rechtenverklaring en native afspeelbediening. Geen bewijs voor transcriptie van gesproken programma\'s.']],
   ['public/apps/muziek.html#eigenAudio', ['muziek', 'een door een lid gedeeld muzieknummer; dit vak accepteert uitsluitend muziekformaten en toont titel, maker, speelstand en voortgang als zichtbare bediening, niet een gesproken programma zonder tekstweg']],
   ['public/apps/meet/kamer.js#1', ['gesprek', 'de vergaderkamer: een tegel per deelnemer, en de eigen tegel krijgt muted', ['public/apps/meet/kamer.js', 'RTGMeelezen'], ['public/apps/meet.html', 'meeluister.js']]],
   ['public/apps/memo/app.js#1', ['ondertiteld', 'een eigen spraakmemo; het toestel maakt er een transcript bij dat in de lijst staat en samen te vatten is', ['public/apps/memo/app.js', 'transcript']]],

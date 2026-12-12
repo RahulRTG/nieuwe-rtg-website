@@ -25,7 +25,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, stopNet, stroomAdres } = require('./helper');
+const { startServer, stop, stopNet, stroomAdres, maakBetaaldRtgTestaccount } = require('./helper');
 const { registreerGratis } = require('../scripts/lib/gratisaccount');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg==';
@@ -65,6 +65,9 @@ async function lid() {
   const r = await api('/api/auth/register', { name: 'Toegang ' + seq, email: 'mt' + u + '@x.nl', phone: '06' + u,
     password: 'geheim123', geboortedatum: '1989-06-06', geslacht: 'm', tier: 'rtg', pasApp: 'rtg' });
   assert.ok(r.body.token, 'registreren lukt');
+  // Deze helper maakt de leden voor de positieve leescontrole. De expliciete
+  // registreerGratis-persona G in N1 blijft buiten deze betaalde fixture.
+  maakBetaaldRtgTestaccount(TMP, 'mt' + u + '@x.nl');
   email[r.body.token] = 'mt' + u + '@x.nl';
   return r.body.token;
 }
@@ -349,11 +352,33 @@ test('M4: een menu neemt geen vreemde /media-naam over, wel de eigen foto', asyn
   await alsOnbestaand(vreemd, 'anoniem na de poging');
 });
 
-test('beide servicewerkers cachen /media niet en ruimen oud mediabeeld op', () => {
+test('beide servicewerkers cachen /media niet en ruimen oud mediabeeld op', async () => {
   for (const f of ['public/sw.js', 'public/apps/foundation/sw.js']) {
     const bron = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-    assert.match(bron, /url\.pathname\.startsWith\('\/media\/'\)\) return;/, f + ': /media gaat langs de schil heen');
-    assert.match(bron, /\.filter\(r => r\.url\.includes\('\/media\/'\)\)\.map\(r => c\.delete\(r\)\)/, f + ': oud mediabeeld gaat eruit bij activering');
+    const handlers = {}, acties = [], origin = 'https://rtg.example';
+    const oud = [{ url: origin + '/media/t/privaat' }, { url: origin + '/icon.svg' }];
+    const cache = { keys: async () => oud, delete: async r => { acties.push(['wis', r.url]); },
+      put: async r => { acties.push(['bewaar', r.url]); } };
+    require('node:vm').runInNewContext(bron, {
+      self: { addEventListener: (naam, fn) => { handlers[naam] = fn; }, clients: { claim() {} }, RTGPassAssets() {} },
+      location: { origin }, URL, Request, Response, importScripts() {},
+      caches: { keys: async () => [], open: async () => cache, match: async () => null },
+      fetch: async req => { acties.push(['netwerk', req.url]); return new Response('openbare inhoud'); }
+    }, { filename: f });
+    for (const pad of ['/media/foto.png', '/media/t/geheim?x=1']) {
+      let overgenomen = false;
+      handlers.fetch({ request: new Request(origin + pad), respondWith() { overgenomen = true; } });
+      assert.equal(overgenomen, false, f + ': privéverzoek blijft buiten de worker');
+    }
+    assert.deepEqual(acties, [], f + ': geen cache- of netwerkactie op privébeeld');
+    let activering;
+    handlers.activate({ waitUntil(p) { activering = p; } }); await activering;
+    assert.deepEqual(acties, [['wis', oud[0].url]], f + ': alleen oud privébeeld verwijderd');
+    let antwoord;
+    handlers.fetch({ request: new Request(origin + '/openbaar.js'), respondWith(p) { antwoord = p; } });
+    assert.ok(antwoord, f + ': positieve controle neemt openbare inhoud wel over');
+    assert.equal(await (await antwoord).text(), 'openbare inhoud');
+    assert.ok(acties.some(([soort, url]) => soort === 'bewaar' && url.endsWith('/openbaar.js')));
   }
 });
 

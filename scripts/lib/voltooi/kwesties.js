@@ -38,12 +38,14 @@ async function loop(w, stap) {
       ziet: 'kort: ' + kort.status + ' (' + (kort.data && kort.data.error) + '); inbreng ' + r.status + ', op naam: ' + l.length };
   });
 
-  await stap('voltooibaar', 'B heeft de kwestie niet op zijn naam en kan er niets mee; A opent de uitkomst (gezien)', async () => {
+  await stap('bevoegd', 'B heeft de kwestie niet op zijn naam en kan er niets mee; A opent de uitkomst (gezien)', async () => {
+    const voor = JSON.stringify((await eigen(A.token)).find(k => k.id === kwestie.id));
     const nietVanB = await eigen(B.token);
     const gezienB = await w.post(GEZIEN, { id: kwestie.id }, B.token);
     const intrekB = await w.post(INTREK, { id: kwestie.id }, B.token);
+    const na = JSON.stringify((await eigen(A.token)).find(k => k.id === kwestie.id));
     const g = await w.post(GEZIEN, { id: kwestie.id }, A.token);
-    return { klopt: nietVanB.length === 0 && gezienB.status === 404 && intrekB.status === 404 && g.status === 200 && !!g.data.kwestie,
+    return { klopt: voor === na && nietVanB.length === 0 && gezienB.status === 404 && intrekB.status === 404 && g.status === 200 && !!g.data.kwestie,
       ziet: 'B ziet ' + nietVanB.length + ', B gezien ' + gezienB.status + ', B intrek ' + intrekB.status + ' (' + (intrekB.data && intrekB.data.error) + '); A gezien ' + g.status };
   });
 

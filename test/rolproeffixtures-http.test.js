@@ -26,7 +26,10 @@ for (const viaE3 of [false, true]) test((viaE3 ? 'E3: ' : '') +
       assert.equal((await vraag(route.methode, route.pad, {}, tokens[route.rol] || tokens.office)).status, 503,
         route.pad + ' is zonder eigenaarbesluit standaard uit');
     }
-    const lid = await maakProeflid({ post, naam: 'Rolfixture HTTP', basis: server.basis });
+    // Alleen dit positieve proeflid heeft een betaalde fixture nodig voor de
+    // website. Verificatie- en aanvallersaccounts blijven gewone gratis accounts.
+    const lid = await maakProeflid({ post, naam: 'Rolfixture HTTP', basis: server.basis,
+      betaaldeTestDatamap: server.datamap });
     assert.ok(lid.klaar?.gekeurd, lid.reden || lid.klaar?.keurReden);
     // De storm kan de gewone sitegrens al bereikt hebben. De domeinproef
     // moet dan een EIGEN bestaand ontwerp gebruiken, niet een dertiende site

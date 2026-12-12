@@ -1,18 +1,18 @@
 {
-  "vastgelegd": "2026-11-10",
+  "vastgelegd": "2026-12-11",
   "meters": {
     "activeringOnbepaald": 3,
     "activeringOndergrens": 39,
     "activeringZonderReden": 0,
     "appwerktDefecten": 0,
-    "beweringenZonderVulcontrole": 55,
+    "beweringenZonderVulcontrole": 57,
     "bewijsAchterstand": 805,
     "bewijsAlleenKeten": 21,
     "bewijsCellenBewezen": 28249,
     "bronBlindeBestanden": 0,
     "browserpoortToetsen": 475,
     "carriereDomeinenGemeten": 15,
-    "dbDeuren": 464,
+    "dbDeuren": 474,
     "dbDeurenSchrijvend": 198,
     "dekkingPct": 100,
     "dekkingWaargenomenPct": 100,
@@ -27,16 +27,16 @@
     "gluurGecontroleerd": 2417,
     "gluurOnbewaakt": 0,
     "inlineStijlAttributen": 1222,
-    "kernBreedsteBestand": 71,
-    "kernBreedte": 1695,
-    "kernGedeeld": 260,
+    "kernBreedsteBestand": 44,
+    "kernBreedte": 1317,
+    "kernGedeeld": 193,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
-    "keuringDubbeling": 184,
-    "keuringOmvang": 350,
-    "keuringScheef": 10,
+    "keuringDubbeling": 118,
+    "keuringOmvang": 169,
+    "keuringScheef": 1,
     "keuringStuk": 0,
-    "keuringTeGroot": 8,
+    "keuringTeGroot": 1,
     "laatSpoorVerdacht": 0,
     "ladderNietGeprobeerd": 1,
     "ladderRaak": 0,
@@ -60,7 +60,7 @@
     "taalPoortHoudtTegen": 7,
     "taalSchilOffline": 10,
     "testbestanden": 2622,
-    "toetsenNietGemeten": 141,
+    "toetsenNietGemeten": 249,
     "toetsenOngevoeligPct": 0,
     "tredeIngangLekken": 0,
     "tredeLekken": 0,
@@ -71,7 +71,7 @@
     "wekkersZonderTrede": 0,
     "wettenOnbewezen": 5,
     "zaakwigGezakt": 0,
-    "zelfpoortendeToetsen": 48,
+    "zelfpoortendeToetsen": 15,
     "geldRoutesPubliek": 0,
     "geldRoutesZonderSemantiek": 0,
     "geldRoutesZonderIdemBewijs": 3,
@@ -179,6 +179,202 @@
     "gemeenschapOpenBekend": 1
   },
   "notities": [
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 241 -> 169; kernGedeeld 204 -> 193; kernBreedte 1319 -> 1317",
+      "reden": "Codebewijs, communicatie, Salon en reisdossiers hebben afzonderlijke bevroren interfaces per afnemer. Projecties, menselijke besluiten, invoerclassificatie, codelevensloop en uitvoerende handelingen hebben eigen modules. Nieuwe lezers gebruiken collectiegebonden functies van de bestaande opslageigenaar; opslagtoegangen blijven 474 waarvan 198 schrijvend.",
+      "waarheen": "AFBOUWPROGRAMMA.md: oude architectuurafspraken inhoudelijk afgebouwd op 11 december 2026. De officiële keuring op b11bba58547e94ab1f11d6575093b87b09d5d899 meet 169 omvangwaarschuwingen, één harde overschrijding en 118 naamgroepen; de require-graaf heeft nul onverklaarde randen. Alle 21 registers zijn op deze schone bron opgebouwd. De bestaande deadlines en normgrenzen zijn niet verruimd."
+    },
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringDubbeling 158 -> 118",
+      "reden": "Veertig verschillende domeinoperaties hebben een precieze interne naam gekregen, met behoud van hun publieke propertynamen en volledige syntaxis buiten de binding. Zes schoolgeneratoren delen bovendien dezelfde cryptografische trekking en kopierende shuffle; de opgavegeneratoren zijn verder bytegelijk.",
+      "waarheen": "AFBOUWPROGRAMMA.md: betekenisafbouw en bronkwalificatie op 11 december 2026. De 40 syntaxvergelijkingen, 471 gedragstoetsen en 59 school-/hersteltoetsen slagen. Geen vervaldatum gewijzigd; omvang en gedeelde kern blijven open."
+    },
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 327 -> 326; keuringDubbeling 186 -> 181; keuringTeGroot 2 -> 1; keuringScheef 4 -> 1; kernBreedte 1562 -> 1504",
+      "reden": "Magnaat Wereld scheidt catalogus, broninventaris, dagdienst, taaktoelating, uitvoering, leesbeelden, partnertraining en voorstelbeheer. De grondwetmeter volgt de complete bron; de drie bestaande budgetafwijkingen blijven geteld. Schoolpresentie en taaldekking zijn meetinstrumenten en wonen nu bij scripts/lib, met dezelfde proeven en exports. Retail, autoverkoop en beveiligingsteams hebben bevroren interfaces per afnemer, met exact de bestaande routebevoegdheden. Vijf gelijknamige functies bleken verschillende begrippen; hun interne naam noemt nu de trainingskleur, codepuntrechten, codepuntstand, actieve dealers of bewakingsuren. Publieke sleutels en volledige syntaxis zijn behouden, op de bindingnaam na. Contractbudget en personeelsplanning hebben vervolgens aparte bevoegdheden.",
+      "waarheen": "AFBOUWPROGRAMMA.md, Magnaat en handelsgrenzen van 11 december 2026. Magnaat 66/66, meetinstrumenten 18/18, school/taal 17/17, handel 93/93, domeingrens/isolatie 35/35, betekeniscontrole 63/63 en bewakingsbudget 35/35. Dit zijn afzonderlijke gerichte meetronden met overlappende proeven, geen opgetelde platformkwalificatie. De nieuwe omvang-, breedte- en dubbelingspunten zijn niet apart aan historische tranches toegerekend. Alle oorspronkelijke vervaldata blijven staan."
+    },
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "kernBreedte 1627 -> 1562; kernGedeeld 260 -> 258; keuringTeGroot 5 -> 2; keuringScheef 7 -> 4",
+      "reden": "Concern geeft uitsluitend domeinfuncties terug en lekt zijn opslagcontext niet meer. De concernroutes, werkruimte en het leerhuis krijgen afzonderlijke bevroren interfaces met exact hun bestaande bevoegdheden. Planning krijgt twee bronfuncties; de twee bestaande dienstverbandbruggen behouden hun eigen toelating. De identiteitsopbouw, ledenpoort en ondernemingsopbouw hebben eigen verantwoordelijkheden. Magnaat Codecontrole scheidt beelden, beheer en proeven; de gedeelde rechtenpoort blijft leidend. Races tijdens bezitsbewijs en gedeeltelijke mutatie bij afgewezen controlewijzigingen zijn eerst rood gezien en hersteld.",
+      "waarheen": "AFBOUWPROGRAMMA.md, Concern en toegangscontrole van 11 december 2026. De Concern-ronde slaagt 96/96; identiteit 114/114; de vervolgronde met toegang en onderneming 94/94; Magnaat en de native scanner 47/47. De officiële keuring op e6b4dd236 meet omvang 327, duplicatie 186, twee te grote modules en vier scheve bevindingen. De verlopen scheefstandafspraak met doel 5 is hierdoor gehaald. De 65 nieuwe breedtepunten en twee gedeelde punten zijn nog niet afzonderlijk aan historische tranches toegewezen. Geen norm of vervaldatum verruimd."
+    },
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "kernBreedte 1695 -> 1627; kernBreedsteBestand 71 -> 44; keuringOmvang 328 -> 327; keuringTeGroot 8 -> 5; keuringScheef 10 -> 7",
+      "reden": "De Rechterhand verspreidt zijn 70 functies niet meer over de gedeelde kern. Een bevroren dossierinterface blijft eigendom van het domein; de ledenroutes gebruiken die expliciet, bestaande afnemers lezen hun bron daar, en de losse toelatingen zijn uit GRENZEN gehaald. Een gerichte mutatie bewijst dat overschrijven van de infrastructuurlogger wordt gedetecteerd. Accountaanmaak, herstelkanalen en wachtwoordonderhoud zijn gescheiden; de fiscale omzetprojectie, Salon/wereld-opbouw en Metier-koppeling hebben eigen grenzen. De hard te grote modules dalen van acht naar vijf. Hash-upgrade-, login- en encryptiefouten zijn eerst rood gezien en gerepareerd.",
+      "waarheen": "AFBOUWPROGRAMMA.md, architectuur- en veiligheidsafbouw van 11 december 2026. De 68 breedtepunten en dit ene omvangpunt zijn niet aan een historische tranche toegewezen. Geen norm of vervaldatum verruimd; de zeventien overige verlopen afspraken blijven open."
+    },
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 333 -> 328",
+      "reden": "De vijf resterende oorspronkelijke omvangdragers van HDI PR #173 zijn op inhoudelijke grenzen verdeeld: Foundation-schakelaars, zichtcontract van de levensgraaf, meldcode-opening, geldbeleidkoppeling en linkcapabilitykoppeling. Alle zeven oorspronkelijke dragers zijn nu onder 9400 bytes. De bestaande inhoud, volgorde en poorten blijven behouden; de catalogus is volledig vergeleken met de uitgangsstand.",
+      "waarheen": "AFBOUWPROGRAMMA.md, HDI-omvangtranche van 11 december 2026. De vijf nieuwe punten 333 -> 328 blijven onverdeeld. Deze overgang is het vaste eindanker voor de afzonderlijke aflossing 340 -> 333."
+    },
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 338 -> 333",
+      "reden": "De App Store scheidt het gesloten overdrachtsveldcontract van eenmalige aflevering, beoordelingsbeelden van publicatie en intrekking, persoonsgebonden uitgeversidentiteit van toelating, publieke versieprojectie van inzending, en rangorde van scoreopslag. Vijf bestaande modules staan daardoor onder de waarschuwingsband. Twee eerst rode tegenproeven herstellen bovendien het toelaten van geerfde veldnamen en het aanmaken van arena-opslag door lege lezingen. Drie identieke asynchrone codenaamzoekers delen een implementatie zonder de domeinrechten te verplaatsen. De officiële duplicatiemeter telt alleen synchrone declaraties en blijft daarom eerlijk op 186.",
+      "waarheen": "AFBOUWPROGRAMMA.md: App Store-domeingrenzen van 11 december 2026. 197 bestaande App Store/genootschap/metier-proeven slagen; de twee nieuwe regressies zijn eerst rood gezien en vervolgens met de context- en arenasuite groen (20/20). Geen termijn of meetregel gewijzigd. De vijf nieuwe omvangpunten zijn nog niet als aflossing aan een historische tranche toegewezen."
+    },
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "keuringOmvang 340 -> 338; keuringDubbeling 187 -> 186",
+      "reden": "De reeds vastgelegde commerciële moduleafbouw en de scheiding van tokenbeleid zijn gemeten in 82bd16402 en 33bfeb9ca. De levenslopen delen hun overgangsuitvoering, de rijpheidsbeoordeling en nonce-opslag hebben een eigen eigenaar, en inhoudelijke tokenclaims zijn gescheiden van uitgifte en verbruik. Deze notitie verbindt de eerdere aanscherpingen aan de bestaande meetketen tegenover main.",
+      "waarheen": "AFBOUWPROGRAMMA.md, Commerciële moduleafbouw van 11 december 2026, beschrijft de 63 commerciële en 34 schaduw-/bewijstokenproeven. NORM.json behoudt de al vastgelegde maxima 338 en 186. Geen nieuwe aflossing toegewezen, geen norm verruimd en geen deadline verlengd."
+    },
+    {
+      "datum": "2026-12-11",
+      "soort": "structureel",
+      "meter": "toetsenNietGemeten 350 -> 249",
+      "reden": "De volledige mutatieronde is opnieuw vastgelegd in MUTATIES.json: 3180 gevangen mutaties, nul overlevenden en 197 niet-meetbare toetsen. De officiële normmeting verlaagt de bestaande grondwaarde van 350 naar 249; deze notitie maakt die eerder vastgelegde aanscherping ook tegenover main traceerbaar.",
+      "waarheen": "MUTATIES.json en de officiële normmeting dragen de uitslag; AFBOUWPROGRAMMA.md beschrijft de gemeten afbouw. De doelen 250 en 305 zijn gehaald. De achttien overige verlopen architectuurafspraken blijven open en geen norm, doel of deadline wordt verruimd."
+    },
+    {
+      "datum": "2026-12-09",
+      "soort": "schuld",
+      "sleutel": "toetsenNietGemeten",
+      "van": 195,
+      "naar": 350,
+      "vervalt": "2027-03-09",
+      "meter": "toetsenNietGemeten 195 -> 350",
+      "reden": "De beschermde integratietak brengt de open-PR-scope samen met 130 nieuwe testbestanden en de bijbehorende KYC-, WorkOS-, Edge- en websiteproeven. De mutationele bronregistratie is sinds de vorige grondwaarde niet opnieuw op een schone boom gegenereerd; de lokale statische, build-, deltaport- en gerichte gedragsproeven zijn wel opnieuw groen gemeten. Dit is gemeten achterstand en geen uitspraak dat deze proeven ongevoelig zijn.",
+      "waarheen": "Draai `npm run mutatie` op een schone boom met de volledige dienstmatrix, leg de nieuwe MUTATIES.json vast en vervang deze tijdelijke grondwaarde door de gemeten stand. Browser- en PostgreSQL-proeven volgen hun eigen CI-scherf."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 343 -> 340",
+      "reden": "Vanaf eb004445e staan projectvoortgang, uitgavestand en releasehistorie in opslagvrije leesmodules; de handlers behouden bevoegdheid, wijziging en journaling.",
+      "waarheen": "Zeven regressies waren eerst rood: lege overzichten en ontbrekende objecten maakten opslag aan, projectvoortgang maakte een takenbak en de echte uitgaveregelketen een regelbak. De leeshelpers zijn gescheiden; de bestaande regelsVoor leest eveneens zonder te scheppen. Berekening, geldbedragen, functiescheiding en rollbackhistorie blijven behouden. De gezamenlijke Werk OS-ronde slaagt 69/69. Deze drie verse punten staan los van de vier al toegewezen punten 347 -> 343; het vorige eindanker is daarom vastgezet op deze overgang."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 344 -> 343",
+      "reden": "Vanaf e5f980095 heeft de Werk OS-contractbibliotheek een opslagvrij leesbeeld met dezelfde gedeelde contractklok.",
+      "waarheen": "Lezen en een ontbrekend contract tekenen of opzeggen maken geen lege contractopslag meer aan. Beide regressies waren eerst rood. De seriele HTTP- en contractronde slaagt 57/57 zonder aangepaste tijdslimieten; 26 idempotentie- en schoolcontracttests slagen eveneens. Bevoegdheid, schrijven en journaling blijven bij de bestaande handlers. Vier verse omvangpunten vanaf 347 zijn beschikbaar maar nog niet toegewezen: de inhoudelijke afbouwafspraak is niet uitsluitend op een lagere teller gesloten. Geen norm verruimd."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 346 -> 344",
+      "reden": "Vanaf 66a5ba031 zijn contractpresentatie en ondernemersintake gescheiden van respectievelijk accountselectie en bedrijfsprovisioning.",
+      "waarheen": "lidabonnement-beeld bewaart prijsafspraken en toont niet-actieve of onbekende contractstanden niet meer als Actief; een ontbrekende opzegeinddatum wordt expliciet gemeld. Twee regressies waren eerst rood. bedrijf-intake heeft geen opslag of accountrechten nodig en bewaart de bestaande genrepoort. De abonnementsronde slaagt 38/38; intake, genres en bedrijfsgrenzen 31/31 (vier menselijke toelatingsproeven overlappen). Deze twee verse omvangpunten zijn nog niet toegewezen; met 347 -> 346 zijn drie beschikbaar, niet vier. Geen afbouwafspraak dichtgezet en geen norm verruimd."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 347 -> 346",
+      "reden": "Vanaf f47812d1f heeft de schoolwereld haar eigen set mutatiecontracten met dezelfde centrale bewijsbouwers en schoolcode-grens.",
+      "waarheen": "proefronde-school registreert 29 schoolroutes zonder gedeelde mutabele toestand. De behoudsproef vergelijkt alle velden van de 140 oorspronkelijke verklaringen met de uitgangscommit; toegangsgrenzen, aftekening en verschil tussen eigen bescherming en platformsleutel blijven gelijk. De 32 contracttests slagen. Dit ene verse omvangpunt is nog niet toegewezen; de afspraak 233 -> 237 blijft open. Het anker 347 legt uitsluitend het eind van de eerdere zevenpuntsaflossing vast."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 349 -> 347",
+      "reden": "Vanaf c55ef7685 zijn abonnementstoelating en exact betaalbewijs afzonderlijke domeingrenzen. Prijzen, bevoegdheden, transacties en activeringsvolgorde zijn ongewijzigd.",
+      "waarheen": "abonnementstoelating.js bewaakt het eigen dossier en menselijke Business/Lifestyle-toelating; abonnementsbetaalbewijs.js valideert de exacte eerste betaalverplichting zonder opslag of activering. De gerichte abonnementsronde slaagt 68/68. Gerichte geheugenmutaties op betaal-eigendom en menselijke toelating falen terecht; de mutatiemotor bewijst de nieuwe toets gevoelig. Met de vijf nog niet toegewezen punten 354 -> 349 worden precies zeven verse punten uitsluitend aan afspraak 237 -> 244 toegewezen. Historische verlagingen voor log en productie worden niet opnieuw geteld."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 351 -> 349",
+      "reden": "Vanaf 9758ec074 krijgen horeca-schuiven en Foundation-montage eigen inhoudelijke grenzen. Geen bytes gesnoeid om onder een grens te komen, geen meter of deadline verruimd.",
+      "waarheen": "schuifvoorstel.js rekent zonder opslag of bevoegdheid; de route houdt gezags-, status- en somcontrole vóór uitvoering. Eerst rode proeven vonden ongeldige splitsdelen, foutieve korting op gecorrigeerde regels, negatieve afrondingsrest en het verlies van het kortingsplafond bij samenvoegen. gezinsgezag.js bezit de bestaande sessie/familiegrens en passkeyhercontrole; schoolbrug.js bewaart levende late diensten. Gastgrens en onderwijsgetter zijn met geheugenmutaties rood gezien. Beide nieuwe omvangpunten zijn nog niet toegewezen; met media en gezinsbeelden zijn vijf verse punten beschikbaar voor de zeven-module-afspraak 237 -> 244. Eerdere aflossingsankers blijven ongewijzigd."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 353 -> 351",
+      "reden": "Vanaf 2db721b1a zijn de leesbeelden van gezondheid en verjaardagen los van hun gezinsregistraties. Twee bandmodules minder, zonder commentaar te schrappen, meetregels te wijzigen of toegang te verruimen.",
+      "waarheen": "gezondheid-beeld.js en verjaardagen-beeld.js bouwen alleen hun bestaande overzicht. De routes houden gezinsdeur, toestemming en schrijfhandelingen; lezen gebruikt kijk in plaats van bak. Beide opslagregressies waren eerst rood. De verjaardagsprojectie is ook met een privacy-geheugenmutatie rood gezien. Gezondheids-, toestemmings-, verjaardags- en productiepoortproeven slagen 30/30. Dit zijn twee verdere deelstappen van 237 -> 244; deze twee omvangpunten zijn nog niet als aflossing toegewezen."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 354 -> 353",
+      "reden": "Vanaf c479fc202 staat de leesweg van Media OS-afspeellijsten apart van de schrijfweg. De eigenaar blijft lijsten.js; lijstlezen.js krijgt geen opslagaanmaak of save. De module komt uit de waarschuwingsband. Geen meetregel gewijzigd.",
+      "waarheen": "Lezen en geweigerde wijzigingen laten ontbrekende opslag afwezig. Gedeeld detail verbergt andere ontvangers en bepaalt eigendom niet uit een beschikbare codenaam. Twee eerst rode regressies en een rode privacy-geheugenmutatie bewaken dat; de vier mediasuites slagen 34/34. Dit is een deelstap van de zeven-module-afspraak 237 -> 244, niet haar volledige aflossing. Het omvangpunt is nog niet toegewezen."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 355 -> 354",
+      "reden": "Vanaf 08caa1c4c zijn teller en leesbeeld van mensdeur gescheiden. Eigenaarsherstel heeft afzonderlijke leesprojectie en meldkanalen; de ceremonie blijft beslissen. Keuring meet één bandmodule minder, dubbeling blijft 187. Geen meetregel gewijzigd.",
+      "waarheen": "mensdeur-beeld.js krijgt alleen een projectie, geen opslag of schrijfvermogen. eigenaarherstel-beeld.js geeft alleen benoemde statusvelden en kopieën van logregels terug; een eerst rode regressie bewaakt dat. eigenaarherstel-meldingen.js verandert geen quorum of venster. Dit omvangpunt plus het ongebruikte punt 356 -> 355 betaalt uitsluitend tranche 320 -> 322."
+    },
+    {
+      "datum": "2026-12-08",
+      "soort": "structureel",
+      "meter": "keuringOmvang 360 -> 356",
+      "reden": "Historisch meetanker, geen nieuwe verbetering: de stand 356 op 15db86296 is al vastgelegd in de auditgrenzen-tranche. Alle vier eerdere punten blijven uitsluitend toegewezen aan 318 -> 320.",
+      "waarheen": "Dit anker markeert alleen het begin van de niet-overlappende afbouw 356 -> 354, verdeeld over 08caa1c4c en de leesgrenzen-tranche. De eerdere aflossing wordt niet hergebruikt."
+    },
+    {
+      "datum": "2026-12-07",
+      "soort": "structureel",
+      "meter": "keuringOmvang 356 -> 355; keuringDubbeling 190 -> 187",
+      "reden": "Deelnemer en vrijwilliger delen nu één kantoorimplementatie voor uitgifte, intrekking en rotatie van een persoonscode voor één dossier. Keuring meet één bandmodule en drie implementatiedubbelingen minder vanaf 15db86296. Dit is afbouw, geen verruiming.",
+      "waarheen": "persoonscode-kantoor.js bewaart beide autoriteitscontroles en de bestaande collectietransactie. Domeinen houden scope, onderwerp, taal en auditlabel. Donateur met gegroepeerde giften blijft afzonderlijk. foundation-persoonscodes.test.js bewaakt beide domeinen en alle drie acties; de PG-proef gebruikt de echte domeinmodules op twee instances. De drie dubbelingspunten zijn uitsluitend voor tranche 142 -> 145; het ene omvangpunt blijft ongebruikt."
+    },
+    {
+      "datum": "2026-12-07",
+      "soort": "structureel",
+      "meter": "keuringDubbeling 192 -> 190",
+      "reden": "Historisch meetanker van de al uitgevoerde afbouw in 084614e68, nog steeds 190 op 15db86296. Geen nieuwe verbetering: deze twee punten waren al volledig toegewezen aan tranche 163 -> 165.",
+      "waarheen": "ontwerpbeheer.js en lib/canonieke-json.js dragen de gedeelde implementaties; het bestaande aflossingsbewijs blijft onveranderd in omvang. Dit anker legt alleen de beginstand vast van de volgende, niet-overlappende afbouw 190 -> 187."
+    },
+    {
+      "datum": "2026-11-14",
+      "soort": "structureel",
+      "sleutel": "keuringOmvang",
+      "van": 350,
+      "meter": "keuringOmvang 350 -> 360; keuringDubbeling 184 -> 192",
+      "reden": "De abonnementsroute is bewust in kleine eigenaarsmodules geknipt: aanbod, ondertekening, termijn, betaling, settlement, activering, herstel en organisatiegrens blijven afzonderlijk toetsbaar en ieder productbestand blijft onder de harde 10 kB-grens. De tien bestanden in de waarschuwingsband en acht extra herhaalde functienamen zijn de gemeten prijs van die opsplitsing; er is geen nieuw te groot productbestand.",
+      "waarheen": "Bij volgende groei alleen knippen op een echte nieuwe domeinnaad; de harde 10 kB-poort en de bestaande dubbelingsanalyse blijven ongewijzigd actief."
+    },
+    {
+      "datum": "2026-11-14",
+      "soort": "structureel",
+      "sleutel": "dbDeuren",
+      "van": 464,
+      "meter": "dbDeuren 464 -> 474; dbDeurenSchrijvend blijft 198",
+      "reden": "Tien nieuwe abonnementsmodules lezen meerdere bestaande collecties om eigenaar, contract, factuur, betaalwaarheid en organisatie exact aan elkaar te binden. De schrijvende-deurenmeter stijgt niet: mutaties blijven door de bestaande collectietransactie- en accountpoorten lopen. Deze lezingen samenvoegen tot een algemene abonnementendoos zou juist een nieuwe brede eigenaar maken.",
+      "waarheen": "Een toekomstige eigen abonnementsprojectie mag deze lezingen verminderen zodra zij dezelfde cross-collectiebewijzen atomair kan dragen; geen rechtstreekse schrijver toevoegen."
+    },
+    {
+      "datum": "2026-11-14",
+      "soort": "schuld",
+      "sleutel": "toetsenNietGemeten",
+      "van": 141,
+      "vervalt": "2027-02-14",
+      "meter": "toetsenNietGemeten 141 -> 195",
+      "reden": "De abonnementsbouw voegt een brede set gerichte gedragstoetsen toe. De samengevoegde ronde is 254/254 groen en de echte PostgreSQL-keten 5/5, maar de bronmutatiemotor is nog niet op elk nieuw toetsbestand losgelaten. Het tussentijds op een vuile boom gemaakte register is juist verwijderd; alleen het oudere schone register blijft als bewijs tellen.",
+      "waarheen": "Draai de mutatiemotor op een schone boom over de nieuwe abonnement-, organisatie- en Stripe-toetsen en leg alleen de werkelijk geraakte uitslagen vast."
+    },
+    {
+      "datum": "2026-11-14",
+      "soort": "schuld",
+      "sleutel": "beweringenZonderVulcontrole",
+      "van": 55,
+      "vervalt": "2027-02-14",
+      "meter": "beweringenZonderVulcontrole 55 -> 57",
+      "reden": "Twee extra leegtebeweringen kwamen mee in de uitgebreide herstel- en regressiefixtures. De tandeloosmeter markeert ze terecht als nog niet afzonderlijk gevuld; dit verandert geen productiegedrag en wordt niet als bewijs van aanwezigheid gebruikt.",
+      "waarheen": "Voeg bij de betrokken toetsen eerst een expliciete vulling of een beoordeelde vrijstelling met reden toe; de meter blijft vanaf 57 weer alleen omlaag ratelen."
+    },
     {
       "datum": "2026-10-12",
       "soort": "schuld",
@@ -1057,6 +1253,15 @@
       "van": 318,
       "vervalt": "2026-12-01",
       "meter": "keuringOmvang 318 -> 320",
+      "naar": 320,
+      "aflossingsbewijs": {
+        "datum": "2026-12-07",
+        "van": 360,
+        "naar": 356,
+        "bronVan": "keuringOmvang 350 -> 360; keuringDubbeling 184 -> 192",
+        "bronNaar": "keuringOmvang 356 -> 355; keuringDubbeling 190 -> 187",
+        "bewijs": "De expliciet gevraagde onderwerpnaden zijn uitgevoerd: ledger-vegen staat sinds 084614e68 los van de geordende rijschrijver; handelingLog en apiSpoor hebben nu eigen mergemodules achter dezelfde verzoeksporen-ingang. Ledger is 8263 bytes; de auditmodules blijven afzonderlijk onder de waarschuwingsband. De eerder gemeten daling 360 -> 356 was nog nergens als omvangaflossing toegewezen; de volledige vier punten worden uitsluitend aan deze tranche van twee toegewezen, niet opnieuw aan andere afspraken. Echte PostgreSQL-auditproef 8/8, PostgreSQL-ledger 1/1 en SQLite-ledger 2/2 slagen. Audit/requestregressies bewaken retentie, wissing, ketenbreuk, gelijktijdigheid en opslagfalen; routerregressie is met geheugenmutatie rood gezien. Botsende inhoud onder hetzelfde command-ID wordt nu aantoonbaar geweigerd. Geen norm verruimd of termijn verlengd."
+      },
       "reden": "De samenvoeging van de tien open PR-takken op 6 september 2026 brengt met #193 (Heritage) twee modules in de waarschuwingsband onder 10 kB: server/db/tx/ledger.js groeide van 8378 naar 9824 bytes door het ledgertrim en het dubbele-ref-behoud, en server/pg/verzoeksporen.js is nieuw met 10093 bytes. Geen van beide overschrijdt de harde grens. Aflossen is deze twee langs hun onderwerpnaad te knippen (de trim los van de rij, de API-sporen los van de handelingssporen); dat hoort in een eigen wijziging en niet in een samenvoeging die tien takken tegelijk draagt."
     },
     {
@@ -1147,6 +1352,16 @@
       "van": 284,
       "vervalt": "2026-12-01",
       "meter": "keuringOmvang 284 -> 287",
+      "naar": 287,
+      "aflossingsbewijs": {
+        "datum": "2026-12-11",
+        "van": 343,
+        "naar": 340,
+        "bronVan": "keuringOmvang 344 -> 343",
+        "bronNaar": "keuringOmvang 340 -> 338; keuringDubbeling 187 -> 186",
+        "bewijs": "De drie oorspronkelijke dragers zijn op hun inhoudelijke grens nagekeken en onder de waarschuwingsband: webauthn 8458 bytes scheidt ceremonieopslag, registratie en beheer; eigenaarherstel 8761 scheidt begrensde leesbeelden en meldingen van quorum/wachttijd/voltooiing; kantoorgesprek 7412 is de accountgebonden gesprekspresentatie en delegeert pin/passkey-uitvoering aan de gedeelde kantoordeur. De vroegere code-terugval is geen zichtbare tweede toegang meer. De verse toegangsronde slaagt 31/31 inclusief echte passkey-registratie/login, herstelquorum en browserproef zonder kantoorcode-terugval. De numerieke aflossing gebruikt uitsluitend drie verse punten 343 -> 340 uit opslagvrije project-, uitgave- en releasebeelden: zeven vooraf rode regressies en 69 Werk OS-tests bewaken de echte inhoudelijke scheiding. Historische dalingen van de drie toegangsmodules en de eerder toegewezen vier punten 347 -> 343 worden niet hergebruikt. Geen toegangsbeleid, termijn of norm verruimd; dit is geen integrale productievrijgave. Herbevestigd op 11 december 2026: de oorspronkelijke aflossing en haar omvang blijven gelijk. De eindstand is nu vast verankerd aan de beginstand van de afzonderlijk gemeten vervolgdaling 340 -> 338 / 187 -> 186; die vervolgdaling wordt niet aan deze oude tranche toegerekend. De oorspronkelijke aflossingsdatum blijft afzonderlijk bewaard.",
+        "oorspronkelijkeDatum": "2026-12-08"
+      },
       "reden": "Zelfde samenvoeging. Drie bestanden erbij die vlak onder de 10 kB van keuringsregel 13 zitten; de dragers uit deze twee takken zijn server/kern/webauthn.js (10103 na de knip die #184 al deed), server/kern/eigenaarherstel.js (9517) en public/shared/kantoorgesprek.js (9957). Die laatste verdient de aandacht bij het aflossen: #185 heeft hem INGEKORT tot onder de grens in plaats van hem te knippen, met als reden dat het proza was en geen tweede onderwerp. Dat is verdedigbaar en het is ook precies hoe een bestand vlak onder een grens blijft hangen. Deze meter is een waarschuwing en geen overtreding: hij telt wat er tegen de grens aan schuurt, zodat de volgende toevoeging niet als verrassing komt."
     },
     {
@@ -1291,6 +1506,16 @@
       "van": 142,
       "vervalt": "2026-11-30",
       "meter": "keuringDubbeling 142 -> 145",
+      "naar": 145,
+      "aflossingsbewijs": {
+        "datum": "2026-12-11",
+        "van": 190,
+        "naar": 187,
+        "bronVan": "keuringDubbeling 192 -> 190",
+        "bronNaar": "keuringOmvang 340 -> 338; keuringDubbeling 187 -> 186",
+        "bewijs": "Vanaf 15db86296 zijn codeVoor, codeIntrekken en codeRoteren van deelnemer en vrijwilliger één gedeelde implementatie in rtfos/persoonscode-kantoor.js. Donateur blijft apart vanwege groepsbinding. Keuring meet 190 -> 187, zonder hernoemen of meetwijziging. Alleen deze tranche krijgt deze drie punten; eerdere verbetering 192 -> 190 wordt niet opnieuw gebruikt. Alle zes autorisatieraces en rollback per actie zijn getest; een geheugenmutatie die de tx-autoriteit door de precheck vervangt laat beide uitgiftetests zakken. Echte PostgreSQL bewijst concurrerende uitgifte en cross-instance rotatie/intrekking via de domeinmodules. Herbevestigd op 11 december 2026: de oorspronkelijke aflossing en haar omvang blijven gelijk. De eindstand is nu vast verankerd aan de beginstand van de afzonderlijk gemeten vervolgdaling 340 -> 338 / 187 -> 186; die vervolgdaling wordt niet aan deze oude tranche toegerekend. De oorspronkelijke aflossingsdatum blijft afzonderlijk bewaard.",
+        "oorspronkelijkeDatum": "2026-12-07"
+      },
       "reden": "Drie functienamen uit onafhankelijk gebouwde PRs komen na de gezamenlijke merge in meer dan twee kernmodules voor. De eerstvolgende onderhoudsronde moet per naam bepalen of hernoemen of één gedeelde implementatie de juiste oplossing is."
     },
     {
@@ -1474,9 +1699,18 @@
       "soort": "schuld",
       "sleutel": "toetsenNietGemeten",
       "van": 170,
+      "naar": 250,
       "vervalt": "2026-10-01",
       "meter": "toetsenNietGemeten 170 -> 250 (VERHOOGD, gemeten over de verzameling)",
-      "reden": "De tweede samenvoegronde (PR #83): 23 PR-takken bijeen. Tachtig toetsbestanden extra waar de mutatiemotor nog niet langs is geweest. Die motor draait uren en is in deze ronde niet gedraaid; MUTATIES.json is samengevoegd uit twee runs en niet opnieuw gemeten. Aflossen is een volle ronde npm run mutatie."
+      "reden": "De tweede samenvoegronde (PR #83): 23 PR-takken bijeen. Tachtig toetsbestanden extra waar de mutatiemotor nog niet langs is geweest. Die motor draait uren en is in deze ronde niet gedraaid; MUTATIES.json is samengevoegd uit twee runs en niet opnieuw gemeten. Aflossen is een volle ronde npm run mutatie.",
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De latere schone mutatieronde bracht de gemeten achterstand van 674 naar 129; 545 punten verbetering betaalt deze tranche van 80. Nieuwe, later ontstane toetsbestanden blijven hun eigen tranche dragen.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-08-21",
@@ -2180,12 +2414,13 @@
       "vervalt": "2026-10-31",
       "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Modules die scheef staan (veel export, weinig samenhang) uit de gebundelde takken. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 5.",
       "aflossingsbewijs": {
-        "datum": "2026-11-06",
+        "datum": "2026-12-11",
         "van": 41,
         "naar": 10,
-        "bewijs": "De scheefstand daalde gemeten van 41 naar 10; 31 punten verbetering betaalt de tranche van 29.",
+        "bewijs": "De scheefstand daalde gemeten van 41 naar 10; 31 punten verbetering betaalt de tranche van 29. Herbevestigd op 11 december 2026: de oorspronkelijke eindstand is vast verankerd aan de beginstand van de afzonderlijk gemeten vervolgdaling. Die nieuwe verbetering wordt niet aan deze oude tranche toegerekend.",
         "bronVan": "keuringScheef 18 -> 41, keuringTeGroot 16 -> 37, inlineStijlAttributen 4936 -> 5999",
-        "bronNaar": "huidige meter"
+        "bronNaar": "kernBreedte 1695 -> 1627; kernBreedsteBestand 71 -> 44; keuringOmvang 328 -> 327; keuringTeGroot 8 -> 5; keuringScheef 10 -> 7",
+        "oorspronkelijkeDatum": "2026-11-06"
       }
     },
     {
@@ -2209,12 +2444,13 @@
       "vervalt": "2026-10-31",
       "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Servermodules ECHT over de 10 kB-grens, meegekomen uit de gebundelde takken. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 5.",
       "aflossingsbewijs": {
-        "datum": "2026-11-06",
+        "datum": "2026-12-11",
         "van": 37,
         "naar": 8,
-        "bewijs": "Het aantal te grote modules daalde gemeten van 37 naar 8; 29 punten verbetering betaalt de tranche van 21.",
+        "bewijs": "Het aantal te grote modules daalde gemeten van 37 naar 8; 29 punten verbetering betaalt de tranche van 21. Herbevestigd op 11 december 2026: de oorspronkelijke eindstand is vast verankerd aan de beginstand van de afzonderlijk gemeten vervolgdaling. Die nieuwe verbetering wordt niet aan deze oude tranche toegerekend.",
         "bronVan": "keuringScheef 18 -> 41, keuringTeGroot 16 -> 37, inlineStijlAttributen 4936 -> 5999",
-        "bronNaar": "huidige meter"
+        "bronNaar": "kernBreedte 1695 -> 1627; kernBreedsteBestand 71 -> 44; keuringOmvang 328 -> 327; keuringTeGroot 8 -> 5; keuringScheef 10 -> 7",
+        "oorspronkelijkeDatum": "2026-11-06"
       }
     },
     {
@@ -2265,8 +2501,17 @@
       "soort": "schuld",
       "sleutel": "toetsenNietGemeten",
       "van": 165,
+      "naar": 305,
       "vervalt": "2026-10-31",
-      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Toetsen waar de mutatiemotor nog niet langs is geweest; de suite groeide met 1169 bestanden mee. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 165."
+      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Toetsen waar de mutatiemotor nog niet langs is geweest; de suite groeide met 1169 bestanden mee. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 165.",
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De latere schone mutatieronde bracht de gemeten achterstand van 674 naar 129; 545 punten verbetering betaalt deze tranche van 140. Nieuwe, later ontstane toetsbestanden blijven hun eigen tranche dragen.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-08-27",
@@ -2533,6 +2778,15 @@
       "van": 233,
       "vervalt": "2026-11-30",
       "meter": "keuringOmvang 233 -> 237",
+      "naar": 237,
+      "aflossingsbewijs": {
+        "datum": "2026-12-08",
+        "van": 347,
+        "naar": 343,
+        "bronVan": "keuringOmvang 349 -> 347",
+        "bronNaar": "keuringOmvang 343 -> 340",
+        "bewijs": "De contractronde is op inhoudelijke grenzen herzien: school registreert zelfstandig 29 routes met schoolcode-grens, rijk zelfstandig 25 overheidsroutes zonder globale importbijwerking; de horeca-clubdeur staat bij de leveranciers in de samensteller. Bouw bewaart centraal de drie bewijssterktes en haalt niet-herhaalbaar-redenen uit de bestaande sleutelverklaringen; die sleutelmodule blijft de enige bron voor duplicaatbeleid, niet een tweede classificatie. Alle vier oorspronkelijke bestanden staan onder 9400 bytes. De behoudsproef vergelijkt alle velden van de 140 verklaringen met de uitgangscommit; 28 school/rijks/idempotentieproeven en 30 contractpoorttests slagen. Geen bewijssterkte, toegang, aftekening of runtimebeleid is gewijzigd. Numeriek worden uitsluitend de vier nog niet toegewezen verse punten 347 -> 343 gebruikt: schoolregistratie een, abonnementsbeeld en intake twee, opslagvrij contractbeeld een. De eerdere zeven punten 354 -> 347 worden niet opnieuw geteld. Dit sluit alleen de vierpuntsafspraak, niet de releasekwalificatie."
+      },
       "reden": "De mutatiecontractronde splitste vier bestanden op de 10 kB-grens: de contractlijst van de proefronde in bouw/lijst/rijk, en de sleutelverklaringen in eigen ronden. Dat is precies wat de grens vraagt, en het gevolg is dat de delen VLAK ERONDER landen -- deze meter telt die band. Ze verder knippen zou de uitleg losmaken van de lijst die hij verklaart, en dat is de kwaal erger dan de kwaal. Vervalt eind november: dan hoort er een ronde te zijn geweest die de contractbestanden op inhoudelijke naden herschikt in plaats van op bytes."
     },
     {
@@ -2570,7 +2824,16 @@
       "van": 261,
       "vervalt": "2026-11-30",
       "meter": "keuringOmvang 261 -> 268",
-      "reden": "De HDI-tak (PR #173: beschermlaag, knelpuntmotor, ouderingang kinderopvang, bewijsmap) brengt 20 nieuwe schrijfroutes, 7 nieuwe toetsbestanden en 1 nieuw scherm mee. Twee meters die eerst ook slechter stonden zijn WEL hersteld in plaats van hier weggeschreven: routesNietSchakelbaar (9 -> 0, de routes staan nu in de boardroomcatalogus) en schermenZonderVormtaal (186 -> 185, bewijsmap.html draagt de tokenlaag). Wat hieronder staat is wat overblijft, per meter met zijn eigen aflosweg. 7 nieuwe bestanden zitten in de waarschuwingsband onder 10 kB (regel 13 zakt pas erboven). Twee zijn er in deze tak al geknipt op een inhoudelijke naad (consent-lezers.js -> consent-termijn.js, openingen.js -> openingen-kaart.js). Aflossen is hetzelfde doen voor de rest, en niet door commentaar weg te schaven: dat is de meter bedriegen in plaats van hem gehoorzamen."
+      "reden": "De HDI-tak (PR #173: beschermlaag, knelpuntmotor, ouderingang kinderopvang, bewijsmap) brengt 20 nieuwe schrijfroutes, 7 nieuwe toetsbestanden en 1 nieuw scherm mee. Twee meters die eerst ook slechter stonden zijn WEL hersteld in plaats van hier weggeschreven: routesNietSchakelbaar (9 -> 0, de routes staan nu in de boardroomcatalogus) en schermenZonderVormtaal (186 -> 185, bewijsmap.html draagt de tokenlaag). Wat hieronder staat is wat overblijft, per meter met zijn eigen aflosweg. 7 nieuwe bestanden zitten in de waarschuwingsband onder 10 kB (regel 13 zakt pas erboven). Twee zijn er in deze tak al geknipt op een inhoudelijke naad (consent-lezers.js -> consent-termijn.js, openingen.js -> openingen-kaart.js). Aflossen is hetzelfde doen voor de rest, en niet door commentaar weg te schaven: dat is de meter bedriegen in plaats van hem gehoorzamen.",
+      "naar": 268,
+      "aflossingsbewijs": {
+        "datum": "2026-12-11",
+        "van": 340,
+        "naar": 333,
+        "bronVan": "keuringOmvang 343 -> 340",
+        "bronNaar": "keuringOmvang 333 -> 328",
+        "bewijs": "De zeven oorspronkelijke dragers zijn teruggevonden door PR #173 op zijn merge-basis te vergelijken en inhoudelijk nagekeken. Vijf zijn nu op echte grenzen verdeeld: cat-domeinen2 6028 bytes (Foundation-schakelaars apart), levensgraaf/graaf 8264 (zichtrechten los van bronverzameling), rtfos/meldcode 7343 (toelating los van stapovergangen), aanbouw2 7323 (link- en betaalcapabilities samen), kernlaag3b 8190 (geldbeleid en betaalgrens als eigen koppeling). Consent-register 8408 scheidt de gedekte lagen van hun begrenzing; rtgid 7001 scheidt claims, dienst, bevestiging en regie. De oorspronkelijke catalogus blijft veld-voor-veld en in dezelfde volgorde gelijk. De 166 betrokken HDI/Link/Geld-proeven zijn groen na herstel van één brontoets die nog de oude montageplek las; de gerichte herkansing slaagt 26/26. Consent en RTG iD slagen daarnaast 52/52. Een geheugenmutatie die de besloten-knoopgrens verwijdert wordt door de bestaande bureauproef afgewezen. Numeriek worden uitsluitend de zeven nog onverdeelde punten 340 -> 333 toegewezen: twee uit de eerdere commerciële/tokenafbouw en vijf uit de getoetste App Store-scheiding. De vijf nieuwe punten 333 -> 328 worden niet meegerekend en blijven beschikbaar. Geen termijnen, rechten, meetregels of normen verruimd; de overige architectuurschuld blijft open."
+      }
     },
     {
       "datum": "2026-09-02",
@@ -2692,6 +2955,15 @@
       "van": 237,
       "vervalt": "2026-12-01",
       "meter": "keuringOmvang 237 -> 244",
+      "naar": 244,
+      "aflossingsbewijs": {
+        "datum": "2026-12-08",
+        "van": 354,
+        "naar": 347,
+        "bronVan": "keuringOmvang 355 -> 354",
+        "bronNaar": "keuringOmvang 347 -> 346",
+        "bewijs": "Alle zeven genoemde modules hebben inhoudelijke scheidingen en staan onder de waarschuwingsband: productie via specifieke configuratiecontroles, log via redactie/aggregatie, Foundation via gezinsgezag/schoolbrug, gezondheid en verjaardagen via zuivere leesbeelden, media via lijstlezen en horeca via schuifvoorstel. Gerichte log/productie-, Foundation-, media- en horecaproeven zijn opnieuw uitgevoerd; rode grens- en privacyproeven bewaken de scheidingen. De numerieke aflossing gebruikt uitsluitend de zeven verse punten 354 -> 347: media één, gezinsbeelden twee, horeca/gezinsgezag twee en abonnementstoelating/betaalbewijs twee. Oude log/productiepunten en eerder toegewezen verlagingen worden niet hergebruikt. Dit sluit alleen deze omvangafspraak, niet de integrale releasekwalificatie."
+      },
       "reden": "Zeven servermodules zijn deze tak in de band 9400-10240 bytes gekomen: config/productie.js, foundation.js, foundation/gasten/gezondheid.js, foundation/gasten/verjaardagen.js, kern/mediaos/lijsten.js, log.js en routes/supplier/horeca/schuif.js. De oorzaak is in alle zeven dezelfde en het is geen code: de reparatieronde 'keuren voor scheppen' (TAKEN.md 7.30) zette naast elke kijk-zonder-scheppen uit waarom die er is, en LAT.md vraagt om precies die uitleg. Drie ervan stonden bovendien even BOVEN de grens en zijn met deze tak teruggebracht (alarm.js 12116 -> 9061 door een afsplitsing, log.js 11274 -> 9445, productie.js 10800 -> 10227), dus keuringTeGroot beweegt de goede kant op. Aflossen is knippen en niet snoeien: verjaardagen.js (10139) en productie.js (10227) hebben de minste marge en horen als eerste een deelbestand af te staan; de vier andere zitten net over de 9400 en kunnen wachten. Wie hier bytes gaat schaven in plaats van knippen, maakt het erger: een bestand op 9399 is een komma van de band af (TAKEN.md 7.21)."
     },
     {
@@ -2828,6 +3100,15 @@
       "van": 163,
       "vervalt": "2026-12-01",
       "meter": "keuringDubbeling 163 -> 165",
+      "naar": 165,
+      "aflossingsbewijs": {
+        "datum": "2026-12-07",
+        "van": 192,
+        "naar": 190,
+        "bronVan": "keuringOmvang 350 -> 360; keuringDubbeling 184 -> 192",
+        "bronNaar": "keuringOmvang 356 -> 355; keuringDubbeling 190 -> 187",
+        "bewijs": "Vanaf 41358ca93 twee echte implementatiedubbelingen verwijderd: collectieMaak van vier ontwerpbureaus in ontwerpbeheer; identieke recursieve serialisatie van tenant-uitgang en fiscale gateway in lib/canonieke-json. Keuring meet 192 -> 190. Alleen deze tranche van twee krijgt deze aflossing; geen hergebruik voor andere afspraken. Domeinspecifieke conceptgeneratoren, bewijstokens en Revenue-serialisatie blijven apart. Regressies in ontwerpbank.test.js en tenantuitgang-validatie.test.js zijn met gerichte mutaties rood gezien; de zes gerichte integratiesuites slagen 43/43."
+      },
       "reden": "Drie gelijktijdig geopende PR's (#180, #181, #182) zijn als een verzameling samengevoegd op een integratietak (#183). Elke tak bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier per meter benoemd in plaats van stil verrekend. Twee functienamen staan nu in meer dan twee kernmodules doordat twee takken los van elkaar een naam kozen die de derde ook al gebruikte. Dat is precies de vorm die SEMANTIEK.json meet en waar BEWIJSMACHINE.md over gaat: dezelfde naam, mogelijk twee betekenissen. Aflossen is niet hernoemen-om-het-getal maar eerst kijken of het hetzelfde BETEKENT."
     },
     {
@@ -2864,6 +3145,15 @@
       "van": 320,
       "vervalt": "2026-12-01",
       "meter": "keuringOmvang 320 -> 322",
+      "naar": 322,
+      "aflossingsbewijs": {
+        "datum": "2026-12-08",
+        "van": 356,
+        "naar": 354,
+        "bronVan": "keuringOmvang 360 -> 356",
+        "bronNaar": "keuringOmvang 354 -> 353",
+        "bewijs": "De expliciet gevraagde scheiding tussen teller en uitslag is uitgevoerd: mensdeur-beeld.js is een zuivere projectie, zonder opslag, spoelen of autorisatie. De uitleg blijft bij de bijbehorende code. Tests bewaken drie categorieën, sortering, maximum 50, overloop, privacy en ongewijzigde bron. Een geheugenmutatie die de lijstgrens verruimt is rood gezien. De echte serverroutes voor kantoor en eigenaarsherstel slagen 11/11. Omvang 356 -> 355 uit 08caa1c4c was nog niet toegewezen; samen met 355 -> 354 door de scheiding van ceremonie, meldingen en leesbeeld bij eigenaarsherstel zijn precies twee nieuwe punten beschikbaar. Alleen deze tranche krijgt die twee; eerdere 360 -> 356 wordt niet hergebruikt."
+      },
       "reden": "De schaduwmeting van de kantoordeur brengt twee bestanden mee die vlak onder de 10 kB-grens zitten: server/kern/kantoor/mensdeur.js en test/mensdeur.test.js. Dat is groei door TOEVOEGEN en niet door iets te laten verslechteren -- precies het geval dat bij deze meter al eerder is uitgeschreven ('ontstaan door bestanden toe te voegen'). De omvang zit in de koppen, en die dragen hier de reden waarom de meting een TELLER is en geen journaal (KANTOOR.md par. 11.3); die weghalen om een getal te halen maakt de code slechter. Sluitweg: wie de kop wil verkorten, splitst de teller van de uitslag -- niet de uitleg van de code."
     },
     {
@@ -4652,9 +4942,9 @@
     "waarom": "Vanaf deze datum heeft elke notitie een soort: \"structureel\" (het gemetene veranderde van vorm; zeg dan met waarheen waar de belofte heen ging) of \"schuld\" (we konden het even niet; zeg dan met sleutel, van en vervalt wanneer hij terug is). scripts/normverval.js keurt alleen wat vanaf hier bij komt. DE GRENS IS NU TWEE KEER OPGESCHOVEN, en dat is geen verzachting maar twee keer dezelfde oorzaak. De eerste keer (18 -> 19 augustus) schreef main twee notities op een eigen tak waar deze regel niet bestond. De tweede keer (19 -> 21 augustus) kwamen bij de samenvoeging van 23 PR-takken elf notities van 20 augustus mee, geschreven op takken die van dezelfde dag zijn als de regel en hem dus niet kenden. WAAROM ZE NIET ALSNOG WORDEN INGEDEELD: een soort toekennen aan andermans notitie betekent hem woorden in de mond leggen -- en bij een schuld ook een vervaldatum, dus een afspraak die hij nooit heeft gemaakt. Dat is precies de reden die de eerste verschuiving al gaf. WAT DAT KOST, EERLIJK: elf verlagingen uit die ronde staan nu zonder soort in het register. Ze dragen wel allemaal een uitgeschreven reden -- wat ze missen is het VELD. En om te laten zien dat dit geen uitweg voor mezelf is: alle acht notities die deze samenvoeging zelf schrijft (2026-08-21) dragen een soort, zeven daarvan als schuld met een sleutel, een van-waarde en een einddatum. Vanaf 21 augustus geldt de eis onverkort; test/normverval.test.js toetst de logica met eigen data en staat dus niet stil tot die datum."
   },
   "sinds": {
-    "keuringOmvang": "2026-10-18",
+    "keuringOmvang": "2026-11-14",
     "testbestanden": "2026-10-25",
-    "toetsenNietGemeten": "2026-10-23",
+    "toetsenNietGemeten": "2026-11-14",
     "inlineStijlAttributen": "2026-10-23",
     "ratelTanden": "2026-10-18",
     "metingenZonderRatel": "2026-10-11",
@@ -4664,15 +4954,15 @@
     "dekkingPct": "2026-10-18",
     "keuringScheef": "2026-10-18",
     "keuringTeGroot": "2026-10-18",
-    "keuringDubbeling": "2026-10-18",
+    "keuringDubbeling": "2026-11-14",
     "keuringDekkingAdvies": "2026-10-18",
-    "dbDeuren": "2026-10-18",
+    "dbDeuren": "2026-11-14",
     "dbDeurenSchrijvend": "2026-10-18",
     "browserpoortToetsen": "2026-10-25",
     "e2eBestanden": "2026-10-23",
     "schermenZonderVormtaal": "2026-10-23",
     "bewijsCellenBewezen": "2026-10-04",
-    "beweringenZonderVulcontrole": "2026-10-18",
+    "beweringenZonderVulcontrole": "2026-11-14",
     "verstrengelingOnverklaard": "2026-09-02",
     "activeringOndergrens": "2026-10-18",
     "activeringOnbepaald": "2026-09-02",

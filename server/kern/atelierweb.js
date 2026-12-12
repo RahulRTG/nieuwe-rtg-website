@@ -105,7 +105,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
     d.etalage = !!aan; save();
     return { ok: true, etalage: d.etalage };
   }
-  function etalage() {
+  function ontwerpEtalage() {
     return store().lijst.filter(d => d.etalage)
       .map(d => ({ id: d.id, titel: d.titel, thema: d.thema, accent: d.accent, blokken: (d.blokken || []).length }));
   }
@@ -115,5 +115,5 @@ module.exports = ({ db, save, crypto, schoon }) => {
     return { titel: d.titel, thema: d.thema, accent: d.accent, kleuren: d.kleuren || null, blokken: d.blokken || [], volgorde: d.volgorde || null };
   }
 
-  return { bewaar, lijst, haal, verwijder, zetEtalage, etalage, etalageHaal, fotos, fotoBewaar, fotoWeg, TYPES };
+  return { bewaar, lijst, haal, verwijder, zetEtalage, etalage: ontwerpEtalage, etalageHaal, fotos, fotoBewaar, fotoWeg, TYPES };
 };

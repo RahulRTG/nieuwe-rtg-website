@@ -92,7 +92,7 @@
       if (deel) {
         var k = classificatie();
         var dicht = k === 'strikt';
-        A.declareer({ id: 'office.doc.delen', naam: 'Delen', label: '↗', groep: 'Document',
+        o.declareer({ id: 'office.doc.delen', naam: 'Delen', label: '↗', groep: 'Document',
           gewicht: 'bewust',
           telefoon: ['balk', 'lade'], tablet: ['werkbalk', 'lade'], bureau: ['werkbalk'],
           verhinderd: dicht ? {
@@ -100,7 +100,7 @@
             bron: 'classificatie',
             stap: 'Een beheerder kan de classificatie in het documentbeleid aanpassen.'
           } : null,
-          doe: function () { tik(deel); } });
+          doe: function () { tik(deel); } }, deel);
         uit.push({ id: 'office.doc.delen', knop: deel, sleutel: 'delen',
           bevestiging: {
             watGebeurt: 'Dit document wordt gedeeld op codenaam. De ontvanger kan het openen zolang u de toegang niet intrekt.',
@@ -110,10 +110,10 @@
       var fase = $('#faseHoofd');
       if (fase && zichtbaar(fase)) {
         var doel = (fase.textContent || '').trim();
-        A.declareer({ id: 'office.doc.fase', naam: doel, label: '⇧', groep: 'Document',
+        o.declareer({ id: 'office.doc.fase', naam: doel, label: '⇧', groep: 'Document',
           gewicht: 'bewust',
           telefoon: ['balk', 'lade'], tablet: ['werkbalk', 'lade'], bureau: ['werkbalk'],
-          doe: function () { tik(fase); } });
+          doe: function () { tik(fase); } }, fase);
         uit.push({ id: 'office.doc.fase', knop: fase, sleutel: 'fase',
           bevestiging: {
             watGebeurt: 'Dit document gaat naar "' + doel + '". Wie meekijkt ziet die stand meteen.',

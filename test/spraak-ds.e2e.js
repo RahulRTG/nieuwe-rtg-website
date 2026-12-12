@@ -10,6 +10,10 @@ test('spraakbediening gebruikt op DS en legacy dezelfde bereikbare centrale pres
     browser = await pw.chromium.launch(browserOpties(pw));
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
     await ctx.addInitScript(() => {
+      // Deze eigen HTML-fixture passeert de serverpolicy niet. De proef gaat
+      // over de presentatie in de expliciet toegestane stand; de harde
+      // gesloten stand wordt apart in browser-ai-vrij-spraak.e2e.js gemeten.
+      window.RTGAIBeleid = { browserSpraakherkenning: true };
       class Herkenner {
         constructor() { this.events = {}; window.rtgHerkenner = this; }
         addEventListener(name, fn) { this.events[name] = fn; }

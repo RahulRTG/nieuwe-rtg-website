@@ -133,8 +133,12 @@ test('Four editorial first visits: responsive, language, shared Edge and real fi
     await page.locator('[data-first-preference="rest"]').click();
     await page.locator('[data-first-action="wish"]').click();
     assert.equal(await page.locator('#adviesIn').inputValue(), 'Ik wil tot rust komen.');
+    const leegAdvies = page.waitForResponse(r => r.url().endsWith('/api/reisbureau/advies') && r.request().method() === 'POST');
     await page.locator('#adviesGo').click();
-    await page.waitForFunction(() => /geen passende reis/.test(document.querySelector('#adviesUit').textContent));
+    assert.equal((await leegAdvies).status(), 404, 'een lege catalogus verzint geen voorstel');
+    await page.waitForFunction(() => /geen passend catalogusvoorstel/.test(document.querySelector('#adviesUit').textContent));
+    assert.equal(await page.locator('#adviesOpen').count(), 0);
+    assert.match(await page.locator('#adviesUit').textContent(), /niets aangevraagd of geboekt/);
     const mine = await post(srv.base, '/api/reisbureau/mijn', {}, reg.token);
     assert.equal((mine.aanvragen || []).length, 0, 'exploring never makes a booking request');
 

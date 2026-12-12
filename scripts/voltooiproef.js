@@ -398,6 +398,7 @@ async function meet(opties) {
       mail: 'postvanger (server/post-vanger.js): alleen met RTG_POSTVANGER=1, nooit in productie, nooit naast SMTP_URL of MAIL_DIRECT',
       sms: 'sms-sandbox (server/sms-sandbox.js): alleen met SMS_SANDBOX=1, nooit in productie; beide choke points (sendSms en send("sms:...")) lopen erdoor',
       betalen: 'betaalscenario\'s gebruiken de simulatiebank (server/betaal/synthetisch.js), geen echte betaalrail; de grens staat per scenario',
+      lidmaatschap: 'nieuwLid maakt een bestaande RTG-pas met de betaalde fixture in de eigen tijdelijke SQLite-database; guest blijft gratis. Dit bewijst geen abonnementbetaling of productie-toelating.',
       opslag: 'eigen RTG_DATA_DIR per scenario, gelezen met node:sqlite readOnly',
       storing: 'SIGTERM (deploy) en SIGKILL (stroomstoring) op dezelfde datamap; een afgebroken verzoek met AbortController'
     },

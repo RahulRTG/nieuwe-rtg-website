@@ -59,6 +59,7 @@ const bev = require('./bevoegdheid');
    en een fout in de envelop is een fout in ALLE tokens. Zie
    ./bewijstoken/zegel.js. */
 const { maakZegel, afgeleideSleutel, LABEL } = require('./bewijstoken/zegel');
+const { keurGebruik } = require('./bewijstoken/gebruik');
 
 /* Vijftien minuten. Zie punt 2 hierboven: dit is geen ronde-getallen-keuze maar
    het venster waarin een ingetrokken bevoegdheid nog geldig lijkt. */
@@ -145,24 +146,8 @@ function maakBewijstoken({ sleutel, nu, gezien }) {
     if (!r.ok) return r;
     const c = r.claim;
 
-    if (g.capability !== c.capability)  // leeg is dicht
-      return { error: 'Dit token is voor ' + c.capability +
-        (g.capability ? ' en niet voor ' + g.capability : '; zeg waarvoor het gebruikt wordt') + '.' };
-
-    /* De grenzen worden met DEZELFDE functie getoetst als een gewone
-       bevoegdheid. Zou hier een eigen lezing staan, dan bestaan er twee
-       antwoorden op "past dit erbinnen" en lopen ze een keer uiteen -- precies
-       hoe kern/thuis/zakelijk.js aan een eigen commissie van 10 procent kwam. */
-    const bezwaar = bev.past({ scope: c.scope, grenzen: c.grenzen },
-      { scope: g.doel, waardeCenten: g.waardeCenten, context: g.context });
-    if (bezwaar) return { error: bezwaar, claim: c };
-
-    /* De waarde waarvoor het token is gemunt, is een BOVENGRENS en geen
-       richtbedrag. Anders muntte je een token voor een euro en betaalde je er
-       duizend mee. */
-    if (Number.isFinite(c.waardeCenten) && Math.round(Number(g.waardeCenten) || 0) > c.waardeCenten)
-      return { error: 'Dit token is gemunt voor ' + bev.euro(c.waardeCenten) + ' en er wordt ' +
-        bev.euro(Math.round(Number(g.waardeCenten) || 0)) + ' mee gevraagd.', claim: c };
+    const bezwaar = keurGebruik(c, g);
+    if (bezwaar) return bezwaar;
 
     if (c.eenmalig) {
       if (!gezien) return { error: 'Een eenmalig token vraagt een plek om gebruikte tokens te onthouden.' };
@@ -178,26 +163,7 @@ function maakBewijstoken({ sleutel, nu, gezien }) {
 /* Een eenvoudige nonce-opslag in het geheugen, met opruiming op de vervaltijd.
    Voor een installatie met meerdere instances hoort hier een gedeelde plek te
    staan -- daarom komt hij van de aanroeper en niet uit deze module. */
-function geheugenGezien(nu) {
-  const tijd = nu || klok.nu;
-  const kaart = new Map();
-  return {
-    zag(nonce) {
-      const t = kaart.get(nonce);
-      if (t == null) return false;
-      if (t <= tijd()) { kaart.delete(nonce); return false; }
-      return true;
-    },
-    onthoud(nonce, vervalt) {
-      kaart.set(nonce, vervalt);
-      /* Opruimen bij het schrijven en niet met een timer: een Map die alleen
-         groeit is een lek, en een timer in een kernmodule is een tweede
-         levenscyclus die niemand aanzet of uitzet. */
-      if (kaart.size > 5000) for (const [n, t] of kaart) if (t <= tijd()) kaart.delete(n);
-    },
-    aantal: () => kaart.size
-  };
-}
+const { geheugenGezien } = require('./bewijstoken/geheugen');
 
 module.exports = { maakBewijstoken, geheugenGezien, afgeleideSleutel,
   MAX_GELDIG_SECONDEN, STANDAARD_GELDIG_SECONDEN, LABEL };

@@ -753,6 +753,38 @@ kantoor accepteert).
 
 ### De keten op deze machine (`npm run ci:lokaal`)
 
+De kandidaatvoorbereiding is verplicht vóór de verdeelde CI-ronde. Lokaal
+draait precies dezelfde ingang met `npm run pr:ready:voorbereiding` (of als
+eerste stap van `npm run pr:ready`). De uitvoerder in
+`scripts/lib/pr-voorbereiding.js` bundelt het CI-contract, documentfitness,
+releaseketen, credentialinventaris, huisregels en de bestaande registercontrole. Hij verzamelt de
+onafhankelijke fouten in één ronde, vóór de urenlange scherm- en toetsscherven.
+
+Bron én registers moeten gecommit zijn. De uitvoerder bindt het rapport aan de
+commit, Git-boom, lokale main-ref, meetdag, Node-versie, platform, het geïnstalleerde
+npm-manifest en een hash van de relevante omgeving.
+Hij controleert de schone kandidaat vóór en na elke stap. Verandert de bron,
+dan wordt de ronde ongeldig en stopt hij. Een slot in de gedeelde Git-map
+voorkomt dat twee werkbomen tegelijk deze voorbereiding uitvoeren. Een
+achtergebleven slot wordt nooit automatisch gestolen: controleer het genoemde
+proces en de werkboom voordat het slot wordt verwijderd.
+
+Het rapport en de afzonderlijke logs staan onder
+`.release/pr-voorbereiding/`; CI bewaart ze ook als artefact, bij rood én groen.
+Een complete groene voorbereiding wordt op dezelfde meetdag en kandidaat hergebruikt
+als alle loghashes nog kloppen. Een rode of onderbroken ronde start niet vanzelf
+opnieuw: herstel de oorzaak en commit, of gebruik bewust `--opnieuw` om dezelfde
+kandidaat nogmaals te onderzoeken. `--dirty-ok` werkt uitsluitend met
+`--dry-run`, dat geen bewijs produceert.
+
+`VOORBEREID` betekent uitsluitend dat deze voorcontroles zijn geslaagd. Het is
+geen merge- of productiegoedkeuring en geen bewijs dat alle gedrag klopt. De
+bestaande Evidence DAG kiest daarna het vereiste bewijs; de volledige CI en de
+productiepoorten blijven beslissen. Registertests kunnen expliciet deelnemen
+via `@rtg-registercontrole`, onafhankelijk van hun foutmelding; de bestaande
+markerselectie blijft daarnaast werken. Niet ontdekte registertests worden
+hier niet als bewezen geteld en blijven onderdeel van de volledige suite.
+
 `npm test` en `npm run check` zijn wat een mens hier draait. De keten draait
 daarnaast nog vierentwintig poorten die in geen enkele lokale ronde stonden --
 de deltapoort, het verval, het wettenregister, de overleving, het gezag, de
@@ -6309,3 +6341,18 @@ toegevoegde toetsen zijn mutatiegevoelig gemeten. Dat is intern technisch bewijs
 Een productieclaim volgt pas uit de bestaande volledige lokale CI-, release- en
 stagingpoorten én uit de nog open externe, juridische en operationele besluiten
 die in `TRAVELOS-UITVOERING.md` staan.
+
+## Makerslus: privéproeven en gezamenlijke productie
+
+De bouwstand en grenzen staan in `CARRIERE.md` par. 8. Leden zonder onderneming
+hebben een privéwerkruimte in `/apps/ik.html#maker`; zaakmanagers gebruiken
+Creator voor doelen en groeiproeven, en Samenwerken voor productieafspraken,
+oplevering, beoordeling en bronfacturen. De schrijvers gebruiken bestaande
+accountopslag of duurzame opslagbundels, versiecontrole en herhaalontvangsten.
+Een afgesproken recht, opgegeven volgeraantal of gemelde betaling wordt nergens
+opgewaardeerd tot onafhankelijk bewijs. Externe publicatie, royaltybetaling en
+autonome bedrijfsvoering zijn hiermee niet vrijgegeven.
+Eigen audio uit Mijn muziek verschijnt en speelt ook in MediaOS via dezelfde
+bron en luistertickets. De uploaderverklaring is geen gecontroleerd
+rechtenbewijs; verwijderen blokkeert volgende bronverzoeken, niet al ontvangen
+kopieën.

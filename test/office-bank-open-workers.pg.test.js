@@ -1,4 +1,5 @@
 'use strict';
+const loginNaDemoherstart = require('./lib/login-na-demoherstart');
 /* Werkelijke office-route en twee serverprocessen; synthetische rekeningen.
    Bewijst PG-account/sleutelcommit, herstart en procesuitval rond COMMIT. */
 const test=require('node:test'),assert=require('node:assert/strict');
@@ -34,7 +35,7 @@ test('office bank: dezelfde bedoeling over twee workers en na procesverlies', {s
   return r;
  }
  async function login(w){
-  const r=await api(w,'auth/login',{login:env.RTG_OWNER_EMAIL,password:env.DEMO_PASS},null);assert.equal(r.status,200,JSON.stringify(r));w.token=r.body.token;
+  const r=await loginNaDemoherstart(() => api(w,'auth/login',{login:env.RTG_OWNER_EMAIL,password:env.DEMO_PASS},null));assert.equal(r.status,200,JSON.stringify(r));w.token=r.body.token;
   const me=await api(w,'auth/me');assert.equal(me.status,200,JSON.stringify(me));return me.body.user;
  }
  async function start(n,fase){const w=await startServer({script:path.join(__dirname,'fixtures/bank-open-crash-worker.cjs'),env:{...env,RTG_DATA_DIR:path.join(tmp,n),RTG_BANK_CRASH_FASE:fase||'',RTG_BANK_CRASH_MARKER:path.join(tmp,n+'.json')}});workers.push(w);return w;}

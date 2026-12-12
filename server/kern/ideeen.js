@@ -7,6 +7,7 @@
    Volgt het vaste kern-patroon maakIdeeen(state). De bureaus worden als
    referenties meegegeven zodat een spin-off echt een concept aanmaakt. */
 
+
 const BUREAUS = {
   atelier:   { label: 'RTG Atelier', icon: 'mode', wat: 'mode en alles wat je draagt' },
   studio:    { label: 'RTG Ontwerpstudio', icon: 'ontwerp', wat: 'voertuigen en vaartuigen' },
@@ -46,10 +47,15 @@ function maakIdeeen({ db, save, crypto, anthropic, schoon, bureaus }) {
   }
 
   function publiek(o) {
+    /* Oude, al bewaarde uitwerkingen kennen hun herkomst niet. Geef ze niet
+       alsnog een AI- of regelstempel: de gebruiker moet dat kunnen zien. */
+    const uitwerkingMeta = o.uitwerkingMeta || (o.uitwerking ? {
+      ai: null, modus: 'onbekend', bron: 'herkomst-niet-vastgelegd', handmatig: true
+    } : null);
     return {
       id: o.id, titel: o.titel, brief: o.brief, status: o.status,
       bureaus: o.bureaus.map(b => ({ id: b, label: BUREAUS[b].label, icon: BUREAUS[b].icon })),
-      uitwerking: o.uitwerking || null,
+      uitwerking: o.uitwerking || null, uitwerkingMeta,
       spinoffs: o.spinoffs || [],
       reacties: o.reacties || [],
       door: o.door || null, at: o.at, updatedAt: o.updatedAt || o.at
@@ -60,7 +66,7 @@ function maakIdeeen({ db, save, crypto, anthropic, schoon, bureaus }) {
     const o = {
       id: id(), titel: scho(data.titel, 100) || 'Naamloos idee',
       brief: scho(data.brief, 800), bureaus: schoonBureaus(data.bureaus),
-      status: 'nieuw', uitwerking: null, spinoffs: [], reacties: [],
+      status: 'nieuw', uitwerking: null, uitwerkingMeta: null, spinoffs: [], reacties: [],
       door: scho(data.door, 60) || null, at: nu(), updatedAt: nu()
     };
     alle().unshift(o);
@@ -104,39 +110,8 @@ function maakIdeeen({ db, save, crypto, anthropic, schoon, bureaus }) {
     return { ok: true, idee: publiek(o) };
   }
 
-  function _sjabloonBrief(o) {
-    const uit = {};
-    for (const b of o.bureaus) {
-      uit[b] = 'Voor ' + BUREAUS[b].label + ' (' + BUREAUS[b].wat + '): vertaal "' + o.titel + '" naar ' + BUREAUS[b].wat +
-        '; houd de lijn ingetogen en herkenbaar, met een gedempt palet en een enkel signatuurdetail.';
-    }
-    return uit;
-  }
-
-  /* De AI werkt het idee uit tot een korte brief per betrokken bureau, zodat
-     elk atelier meteen aan de slag kan met dezelfde gedachte. */
-  async function aiUitwerken(iid) {
-    const o = vind(iid); if (!o) return { status: 404, error: 'Idee niet gevonden.' };
-    let uit = null;
-    if (anthropic) {
-      try {
-        const labels = o.bureaus.map(b => '"' + b + '" = ' + BUREAUS[b].label + ' (' + BUREAUS[b].wat + ')').join(', ');
-        const sys = require('./rahul').RAHUL_LEAD + 'je leidt de gezamenlijke ideeenkamer van de RTG-ontwerpbureaus. Werk het idee uit tot een korte, concrete ontwerpbrief per bureau. ' +
-          'Antwoord ALLEEN met JSON met precies deze sleutels: ' + o.bureaus.map(b => '"' + b + '"').join(', ') + '. Elke waarde is een korte brief (max 2 zinnen), in het Nederlands. Bureaus: ' + labels + '.';
-        const r = await anthropic.messages.create({ model: 'claude-sonnet-5', max_tokens: 600, system: sys, messages: [{ role: 'user', content: 'Idee: ' + o.titel + '. ' + (o.brief || '') }] });
-        const t = (r && r.content && r.content[0] && r.content[0].text || '');
-        const jm = t.match(/\{[\s\S]*\}/);
-        if (jm) { const p = JSON.parse(jm[0]); const acc = {};
-          for (const b of o.bureaus) if (p[b]) acc[b] = scho(p[b], 400);
-          if (Object.keys(acc).length) uit = acc;
-        }
-      } catch (e) { /* val terug op het sjabloon */ }
-    }
-    o.uitwerking = uit || _sjabloonBrief(o);
-    if (o.status === 'nieuw') o.status = 'in-uitwerking';
-    o.updatedAt = nu(); save();
-    return { ok: true, idee: publiek(o) };
-  }
+  const { aiUitwerken } = require('./ideeen-uitwerking')({
+    BUREAUS, vind, scho, nu, save, publiek, anthropic });
 
   /* Spin-off: het idee gaat als echt concept naar het gekozen bureau. Het
      bureau maakt er een ontwerp van, met de uitgewerkte brief als vertrekpunt. */

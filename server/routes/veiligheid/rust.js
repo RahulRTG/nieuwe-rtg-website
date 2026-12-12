@@ -14,18 +14,18 @@ module.exports = (kern) => {
   app.post('/api/veiligheid/rust', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    res.json({ rust: kern.rustStand(h) });
+    res.json({ rust: kern.veiligheidRoutes.rustStand(h) });
   });
 
   app.post('/api/veiligheid/rust/aan', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    uit(res, kern.rustAan(h, req.body || {}));
+    uit(res, kern.veiligheidRoutes.rustAan(h, req.body || {}));
   });
 
   app.post('/api/veiligheid/rust/uit', auth, (req, res) => {
     const h = mij(req);
     if (!h) return res.status(403).json({ error: 'Log eerst in.' });
-    uit(res, kern.rustUit(h));
+    uit(res, kern.veiligheidRoutes.rustUit(h));
   });
 };

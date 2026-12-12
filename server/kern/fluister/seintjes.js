@@ -4,7 +4,7 @@
    context een keer bij het opstarten vanuit kern/fluister.js. */
 module.exports = (ctx) => {
   const { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, pay, acties,
-    nu, wieBen, lijsten, van, topFocus, MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, eur, datumInZin } = ctx;
+    nu, wieBen, lijsten, van, kijk, topFocus, MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, eur, datumInZin } = ctx;
   /* ---- rem op de motor: hooguit 60 berichten per minuut per gebruiker.
      Beschermt de AI-kosten en de doe-laag tegen scripts en vastlopende
      spraak-loops; een mens merkt er niets van. ---- */
@@ -46,7 +46,7 @@ module.exports = (ctx) => {
   /* ---- proactief: Fluister fluistert zelf, nog voordat je iets vraagt ---- */
   const BEDENKTIJD_DAGEN = 14; // gelijk aan kern/assets.js
   function fluisterSeintjes(key, idx) {
-    const p = van(key);
+    const p = kijk(key);
     const bron = bronnenVoor(key, idx);
     const s = [];
     // 1. datums in je eigen weetjes: verjaardagen en afspraken die naderen
@@ -116,10 +116,13 @@ module.exports = (ctx) => {
      web-push). Met geheugen: elk seintje piept precies een keer. */
   function fluisterPush(key, idx) {
     if (String(key).startsWith('staff:') || !notify) return { ok: true, gepusht: 0 };
+    const gezien = kijk(key).geseind || {};
+    const nieuw = fluisterSeintjes(key, idx).filter(s => !gezien[s.tekst]);
+    if (!nieuw.length) return { ok: true, gepusht: 0 };
     const p = van(key);
     if (!p.geseind) p.geseind = {};
     let n = 0;
-    for (const s of fluisterSeintjes(key, idx)) {
+    for (const s of nieuw) {
       if (p.geseind[s.tekst]) continue;
       p.geseind[s.tekst] = nu();
       notify(key, { title: 'Rahul', body: s.tekst, scope: 'fluister', soort: s.soort });
@@ -151,22 +154,10 @@ module.exports = (ctx) => {
   }
 
   function fluisterProfiel(key) {
-    const p = van(key);
+    const p = kijk(key);
     return { ok: true, weetjes: p.weetjes, top: topFocus(p, 5), seintjes: fluisterSeintjes(key), gesprek: p.gesprek.length };
   }
 
-  // de actuele stand van dit lid, kort: dat maakt de antwoorden persoonlijk
-  function standVan(key) {
-    const delen = [];
-    const orders = require('../../db').ordersVanKlant(key).filter(o => !['geserveerd', 'geweigerd', 'terugbetaald', 'bezorgd', 'opgehaald'].includes(o.status));
-    if (orders.length) delen.push(orders.length + ' lopende bestelling(en)');
-    const res = (db.data.reserveringen || []).filter(r => r.customerKey === key && ['aangevraagd', 'bevestigd'].includes(r.status));
-    if (res.length) delen.push('eerstvolgende reservering ' + res[0].datum + ' ' + res[0].tijd + ' bij ' + res[0].supplierName);
-    const vb = (db.data.verblijven || []).filter(v => (v.customerKey || v.key) === key && ['bevestigd', 'ingecheckt'].includes(v.status));
-    if (vb.length) delen.push('verblijf: ' + vb[0].roomName + ' (' + vb[0].status + ')');
-    const tickets = (db.data.assetTickets || []).filter(t => t.key === key && t.status === 'actief');
-    if (tickets.length) delen.push(tickets.length + ' Shared Asset-ticket(s)');
-    return delen;
-  }
+  const standVan = require('./stand')({ bronnenVoor, ordersVanKlant: require('../../db').ordersVanKlant });
   return { teSnel, maakSeintjesIndex, bronnenVoor, fluisterSeintjes, fluisterPush, fluisterPushAlle, fluisterProfiel, standVan };
 };

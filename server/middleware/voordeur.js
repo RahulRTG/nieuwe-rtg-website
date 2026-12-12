@@ -86,34 +86,33 @@ function opPagina(fn) { paginaHaak = typeof fn === 'function' ? fn : null; }
 
 function cspNonce(publicDir, aan) {
   return (req, res, next) => {
-    const isLanding = req.path === '/';
+    const openbaar = landing.openbareBron(publicDir, req.path);
     /* HEAD meet dezelfde bron en CSP als GET, ook op de app-root. */
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-    if (!aan && !isLanding) return next();
+    if (!aan && !openbaar) return next();
     let rel = req.path;
     if (rel.endsWith('/')) rel += 'index.html';
-    if (!rel.endsWith('.html')) return next();
-    const bestand = isLanding ? landing.bronbestand(publicDir) : path.join(publicDir, rel);
-    if (!isLanding && !bestand.startsWith(publicDir + path.sep)) return next(); // geen path traversal
+    if (!openbaar && !rel.endsWith('.html')) return next();
+    const bestand = openbaar ? openbaar.bestand : path.join(publicDir, rel);
+    if (!openbaar && !bestand.startsWith(publicDir + path.sep)) return next(); // geen path traversal
     fs.readFile(bestand, 'utf8', (err, html) => {
       if (err) return next(); // bestaat niet: laat de statische laag/404 het doen
       // het verzoek gaat mee: alleen daaraan is te zien of dit een bezoek was
       // of een voorophaling van een service worker (zie server/routelog.js)
-      const paginaPad = isLanding ? '/' : rel;
+      const paginaPad = openbaar ? req.path : rel;
       if (paginaHaak) { try { paginaHaak(paginaPad, req); } catch (e) {} }
-      if (isLanding) html = landing.voorNode(html);
-      /* Met de nonce-schakelaar uit blijft de openbare landing bereikbaar. De
+      if (openbaar) html = landing.voorNode(html);
+      /* Met de nonce-schakelaar uit blijven de openbare bronnen bereikbaar. De
          canonieke bron heeft alleen externe scripts en bladen, dus de strenge
          terugval-CSP uit koppen.js blijft daarbij bruikbaar. */
       if (!aan) return landing.stuurZonderNonce(req, res, html);
       const nonce = crypto.randomBytes(16).toString('base64');
       const magnaat = req.query && String(req.query.magnaat || '') === '1' && rel.startsWith('/apps/');
-      /* Voor / geven we ook / aan de keten. De blokafsplitsers herkennen dat
-         bewust niet als public/*.html-bron en laten een eventueel toekomstig
-         inline blok dus op zijn plek; hun uitleverroute kan de canonieke
-         repository-index buiten public/ immers niet terugzoeken. Bundelen en
-         versieadressen blijven wel gewoon werken. */
-      html = herschrijfPagina(html, paginaPad, publicDir, magnaat);
+      /* Repositorybronnen gaan als / of /explore/ naar de keten. De
+         blokafsplitsers herkennen die bewust niet als public/*.html-bron en
+         laten toekomstige inline blokken op hun plek: hun uitleverroute kan
+         geen bron buiten public/ terugzoeken. Bundelen en versies werken wel. */
+      html = herschrijfPagina(html, openbaar ? openbaar.pad : paginaPad, publicDir, magnaat);
       html = html.replace(/<script(?![^>]*\bnonce=)/g, '<script nonce="' + nonce + '"');
       // dezelfde behandeling voor de stijlblokken: sinds style-src een nonce
       // draagt, komt een ongestempeld blok er niet meer doorheen
@@ -121,7 +120,7 @@ function cspNonce(publicDir, aan) {
       /* Stempelaar, sandbox-volgorde en het handattribuut: zie ./kopinjectie.js,
          met daar de reden waarom de volgorde heilig is. */
       html = kopinjecties(html, nonce, req, res, magnaat);
-      res.set('Content-Security-Policy', CSP(nonce, magnaat));
+      res.set('Content-Security-Policy', CSP(nonce, magnaat, paginaPad));
       res.type('html');
       if (req.method === 'HEAD') {
         res.setHeader('Content-Length', Buffer.byteLength(html));

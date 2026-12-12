@@ -99,7 +99,7 @@ module.exports = (kern) => {
   // de meldkamer-AI: prioriteren en de juiste eenheid kiezen, eerlijk over de demo-aard
   app.post('/api/supplier/hulp/ai', supplierAuth, async (req, res) => {
     const s = req.supplier; if (!isKorps(s, res)) return;
-    try { stuur(res, await hulpdienst.meldkamerAi(s, req.body.q)); }
+    try { stuur(res, await hulpdienst.meldkamerAi(s, req.body.q, req.body.opdracht)); }
     catch (e) { console.error('[hulpdienst]', e); res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }
   });
 };

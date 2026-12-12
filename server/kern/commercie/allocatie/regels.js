@@ -48,9 +48,7 @@ const OVERGANG = {
   [STATUS.VERVALLEN]: []
 };
 
-function magOvergaan(van, naar) {
-  return Array.isArray(OVERGANG[van]) && OVERGANG[van].includes(naar);
-}
+const magOvergaan = require('../overgang')(OVERGANG);
 
 function regelVan(versie) { return REGELS[versie] || REGELS[HUIDIGE_VERSIE]; }
 

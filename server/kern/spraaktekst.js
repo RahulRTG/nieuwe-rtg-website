@@ -35,6 +35,7 @@
 'use strict';
 
 const { netwerkGrens, normaliseerUrl } = require('../local-ai')._intern;
+const { isAiVrij, reden: aiVrijReden, werkkaart } = require('../lib/ai-vrij');
 
 /* Een fragment is een paar seconden spraak. De grens staat hier en niet op de
    route: wie hem daar zet, moet hem bij een tweede ingang opnieuw bedenken. */
@@ -45,10 +46,43 @@ const SOORTEN = ['audio/webm', 'audio/ogg', 'audio/wav', 'audio/mp4', 'audio/mpe
    ./../local-ai.js: een tekstmodel kan geen geluid horen, en een zwaar model
    wakker maken voor drie seconden spraak is verspilling. Leeg = deze
    voorziening bestaat hier niet, en dat wordt gezegd. */
-const modelNaam = (env) => String((env || process.env).LOCAL_AI_MODEL_SPRAAK || '').trim();
+function modelNaam(env) {
+  /* De expliciete process.env-lezing is tevens het productiecontract: deze
+     aparte modelkeuze mag niet stilzwijgend terugvallen op een tekstmodel. */
+  return String(env ? env.LOCAL_AI_MODEL_SPRAAK || '' : process.env.LOCAL_AI_MODEL_SPRAAK || '').trim();
+}
+
+function handmatigeOndertitelKaart() {
+  return werkkaart({
+    capability: 'ondertiteling',
+    titel: 'Handmatige ondertiteling',
+    beperking: aiVrijReden('Automatische ondertiteling'),
+    velden: [{ id: 'tijdregels', label: 'Tijdregels en tekst', verplicht: true,
+      uitleg: 'Schrijf per regel het begin, einde en de gesproken tekst.' }],
+    volgende: [{ type: 'editor', label: 'Open de tijdregel-editor', route: null }],
+    tekst: 'Gebruik de meeleesbaan in een gesprek of voer bij een video zelf tijdregels in.'
+  });
+}
+
+function nietBeschikbaarAntwoord(st) {
+  return st && st.aiVrij
+    ? { status: 409, error: st.reden, ingericht: false, ai: false,
+      modus: 'handmatig', handmatig: true, werkkaart: st.werkkaart }
+    : { status: 503, error: st && st.reden, ingericht: false };
+}
 
 function beschikbaar(env) {
   const e = env || process.env;
+  /* Dit pad gebruikt geen `server/ai.js`: het spreekt rechtstreeks met een
+     lokaal transcriptiemodel. Daarom hoort de harde stand hier expliciet
+     vóór elke URL- of modelcontrole te staan. */
+  if (isAiVrij(e)) {
+    return { beschikbaar: false, aiVrij: true,
+      reden: aiVrijReden('Automatische ondertiteling') +
+        ' Gebruik de zichtbare meelees- en tekstbaan in het gesprek.',
+      ai: false, modus: 'handmatig', handmatig: true,
+      werkkaart: handmatigeOndertitelKaart() };
+  }
   const model = modelNaam(e);
   const url = String(e.LOCAL_AI_URL || e.LOCAL_AI_BASE_URL || '').trim();
   if (!url) {
@@ -75,7 +109,7 @@ function beschikbaar(env) {
 async function transcribeer(bytes, { soort, taal, env, fetchImpl } = {}) {
   const e = env || process.env;
   const st = beschikbaar(e);
-  if (!st.beschikbaar) return { status: 503, error: st.reden, ingericht: false };
+  if (!st.beschikbaar) return nietBeschikbaarAntwoord(st);
 
   const buf = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes || []);
   if (!buf.length) return { status: 400, error: 'Er kwam geen geluid mee.' };
@@ -120,5 +154,6 @@ const opname = require('./spraaktekst-opname');
 const transcribeerOpname = opname({ beschikbaar });
 
 module.exports = { beschikbaar, transcribeer, transcribeerOpname, modelNaam,
+  handmatigeOndertitelKaart, nietBeschikbaarAntwoord,
   MAX_BYTES, MAX_OPNAME_BYTES: opname.MAX_OPNAME_BYTES, SOORTEN,
   OPNAME_SOORTEN: opname.OPNAME_SOORTEN };

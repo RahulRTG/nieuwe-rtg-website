@@ -38,6 +38,11 @@ module.exports = function koppen({ app }) {
       res.set('Cache-Control', 'no-store');
       res.set('Pragma', 'no-cache');
     }
+    // Persoonlijke context, projecties en bewijs mogen ook bij een vroeg
+    // idempotentieantwoord niet in een browser- of gedeelde cache belanden.
+    if (/^\/api\/experience(?:\/|$)/.test(req.path) || req.path === '/api/living-world/view') {
+      res.set('Cache-Control', 'private, no-store');
+    }
     // 9+-hardening: eigen vensters delen geen proces met vreemden (COOP), onze
     // bestanden zijn niet als bron voor andere sites bruikbaar (CORP), de
     // browser lekt geen DNS-voorkennis, en gevoelige browser-API's staan

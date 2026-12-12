@@ -1,6 +1,6 @@
 /* App-gids data, deel5 (13 pagina's). Zie ../appgids.js voor de uitleg;
    nieuwe pagina's krijgen hier (of in het passende deel) een eigen entry. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {
   '/apps/foundation/kantoor.html': G('Het RTF-kantoor: het eigen kantoor van de RTFoundation, gebouwd op dezelfde plattegrond als het RTG-kantoor.',

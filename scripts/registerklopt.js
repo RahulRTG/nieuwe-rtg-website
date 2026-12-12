@@ -103,22 +103,38 @@ const TEST = path.join(WORTEL, 'test');
    niets. Wie een nieuwe grendel schrijft met een vierde formulering, hoort hem
    hier bij te zetten -- en merkt dat pas als CI het hem vertelt. */
 const MERKEN = [
+  // Expliciete deelname verandert niet wanneer een foutmelding wordt herschreven.
+  { merk: '@rtg-registercontrole', klasse: 'verklaard' },
   { merk: 'loopt achter', klasse: 'inhoud' },
   { merk: 'versheidslijst', klasse: 'inventaris' },
   { merk: 'niet aan zijn eigen regels', klasse: 'meetlaag' }
 ];
-const MERK = MERKEN[0].merk;   // voor aanroepers die de oude naam gebruiken
+const MERK = 'loopt achter';   // voor aanroepers die de oude naam gebruiken
 
-function vind() {
-  return fs.readdirSync(TEST)
+function vind(testmap = TEST) {
+  return fs.readdirSync(testmap)
     .filter(n => /\.(test|e2e)\.js$/.test(n))
     .filter(n => {
       try {
-        const bron = fs.readFileSync(path.join(TEST, n), 'utf8');
+        const bron = fs.readFileSync(path.join(testmap, n), 'utf8');
+        // Een schermtekst zoals "je loopt achter" is geen registercontrole.
+        // Browsercontroles nemen alleen met een expliciete verklaring deel.
+        if (n.endsWith('.e2e.js') && !bron.includes('@rtg-registercontrole')) return false;
         return MERKEN.some(m => bron.includes(m.merk));
       } catch (e) { return false; }
     })
     .sort();
+}
+
+function volledig(ronde) {
+  if (ronde.status !== 0 || ronde.error || ronde.signal) return false;
+  const tekst = String(ronde.stdout || '');
+  const tel = naam => {
+    const r = tekst.match(new RegExp('^# ' + naam + ' (\\d+)\\s*$', 'gm'));
+    return r?.length === 1 ? Number(r[0].trim().split(' ').at(-1)) : null;
+  };
+  return tel('tests') > 0 && tel('pass') === tel('tests') &&
+    ['fail', 'cancelled', 'skipped', 'todo'].every(k => tel(k) === 0);
 }
 
 const K = { rood: '\x1b[31m', groen: '\x1b[32m', grijs: '\x1b[2m', vet: '\x1b[1m', uit: '\x1b[0m' };
@@ -155,7 +171,7 @@ if (require.main === module) {
   const concurrency = Math.max(2, Math.min(4,
     os.availableParallelism ? os.availableParallelism() : 4));
   const draai = (lijst) => spawnSync(process.execPath,
-    ['--test', '--test-concurrency=' + concurrency, '--test-timeout=600000', '--test-force-exit',
+    ['--test', '--test-reporter=tap', '--test-concurrency=' + concurrency, '--test-timeout=600000', '--test-force-exit',
       ...lijst.map(n => path.join('test', n))],
     { cwd: WORTEL, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
@@ -166,7 +182,7 @@ if (require.main === module) {
   for (const batch of batches) rondes.push(draai(batch));
 
   const tekst = rondes.map(u => String(u.stdout || '') + String(u.stderr || '')).join('\n');
-  const uit = { status: rondes.some(u => u.status !== 0) ? 1 : 0 };
+  const uit = { status: rondes.every(volledig) ? 0 : 1 };
   /* Alleen de regels die zeggen WELK register achterloopt en HOE het te
      herstellen is. De volle testuitvoer is duizenden regels; wie moet
      handelen, heeft deze twee nodig. */
@@ -179,16 +195,20 @@ if (require.main === module) {
     !/^\s*(ok|# Subtest:|[✔✖])/.test(r) &&
     (MERKEN.some(m => r.includes(m.merk)) || /draai: npm run/.test(r)));
   if (uit.status === 0) {
-    console.log('  ' + K.groen + 'Alle registers kloppen met een verse meting.' + K.uit + '\n');
+    console.log('  ' + K.groen + 'Alle geselecteerde registercontroles zijn geslaagd.' + K.uit + '\n');
     process.exit(0);
   }
   console.error('  ' + K.rood + K.vet + 'EEN OF MEER REGISTERS LOPEN ACHTER.' + K.uit);
+  if (rondes.some(r => r.status === 0 && !volledig(r)))
+    console.error('  Een controle is overgeslagen of de TAP-uitvoer is onvolledig; dat is geen bewijs.');
   const regels = [...new Set(meldingen)];
   /* NIETS TE MELDEN IS GEEN LEGE LIJST MAAR EEN ANDER SOORT FOUT. Zakte er een
      toets zonder dat hij over een register ging (een verdwenen bestand, een
      stukke meter), dan hoort daar de NAAM van die toets te staan in plaats van
      een stilte onder een kop die zegt dat een register achterloopt. */
   if (regels.length) for (const m of regels) console.error('    ' + m.trim());
+  const fouten = require('./gezakte-toetsen').rapport(tekst);
+  if (fouten.aantal) console.error(fouten.tekst);
   else {
     console.error('    ' + K.grijs + 'geen register meldde dat het achterloopt; er zakte iets anders:' + K.uit);
     for (const ronde of rondes.filter(r => r.status !== 0)) {
@@ -203,4 +223,4 @@ if (require.main === module) {
   process.exit(1);
 }
 
-module.exports = { vind, MERK, MERKEN };
+module.exports = { vind, volledig, MERK, MERKEN };

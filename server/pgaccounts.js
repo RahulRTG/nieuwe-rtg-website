@@ -55,39 +55,7 @@ function maakPgAccounts({ url, log, onFout }) {
   const intrekkingen = require('./pgaccounts-intrekking')(pool);
   let luisterClient = null;
 
-  async function schema() {
-    await intrekkingen.schema();
-    await pool.query(`CREATE TABLE IF NOT EXISTS users (
-      id BIGINT PRIMARY KEY,
-      email_hash TEXT UNIQUE, username TEXT UNIQUE, password_hash TEXT NOT NULL,
-      tier TEXT NOT NULL DEFAULT 'rtg', codename TEXT,
-      enc_name TEXT, enc_email TEXT, enc_phone TEXT, phone_hash TEXT,
-      created_at TEXT NOT NULL, verified TEXT NOT NULL DEFAULT 'unverified', id_doc TEXT,
-      member_state TEXT, email_verified INTEGER NOT NULL DEFAULT 0,
-      reset_hash TEXT, reset_expires BIGINT, actief INTEGER NOT NULL DEFAULT 1,
-      sessies_vanaf BIGINT NOT NULL DEFAULT 0, public_mail_hash TEXT
-    )`);
-    await pool.query(`CREATE TABLE IF NOT EXISTS supplier_staff (
-      id BIGINT PRIMARY KEY, supplier_code TEXT NOT NULL, name TEXT NOT NULL,
-      pin_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'staff',
-      active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, func TEXT,
-      member_id BIGINT, member_tier TEXT
-    )`);
-    // Bestaande installaties veilig vooruit migreren; IF NOT EXISTS maakt dit
-    // herhaalbaar bij iedere start en vraagt geen migratiepakket.
-    await pool.query('ALTER TABLE supplier_staff ADD COLUMN IF NOT EXISTS member_id BIGINT');
-    await pool.query('ALTER TABLE supplier_staff ADD COLUMN IF NOT EXISTS member_tier TEXT');
-    await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS actief INTEGER NOT NULL DEFAULT 1');
-    await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS sessies_vanaf BIGINT NOT NULL DEFAULT 0');
-    await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS public_mail_hash TEXT');
-    await pool.query('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_public_mail_hash ON users(public_mail_hash) WHERE public_mail_hash IS NOT NULL');
-    await pool.query(`CREATE INDEX IF NOT EXISTS idx_staff_code ON supplier_staff(supplier_code)`);
-    await pool.query(`CREATE INDEX IF NOT EXISTS idx_staff_member ON supplier_staff(member_id)`);
-    await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS idx_staff_actief_lid
-      ON supplier_staff(supplier_code, member_id)
-      WHERE active = 1 AND member_id IS NOT NULL`);
-    await pool.query(`CREATE SEQUENCE IF NOT EXISTS rtg_id_seq INCREMENT BY ${BLOK} START ${BLOK_START} MINVALUE ${BLOK_START}`);
-  }
+  const schema = require('./pgaccounts-schema')({ pool, intrekkingen, BLOK, BLOK_START });
 
   // Reserveer een blok id's: de reeks springt met BLOK, dus dit proces bezit
   // [v, v+BLOK-1] exclusief; een ander proces krijgt het volgende blok.
@@ -135,17 +103,26 @@ function maakPgAccounts({ url, log, onFout }) {
      instance blijven gewoon werken; daar is de melding voor. */
   const BRON = require('crypto').randomBytes(6).toString('hex');
 
+  /* Ook het oude spiegelpad moet wijziging en melding samen committen. Twee
+     losse pool.query-aanroepen lieten een crashvenster: PostgreSQL had de
+     nieuwe sessiegrens al, maar andere workers kregen nooit de NOTIFY. Deze
+     ene SQL-opdracht commit beide of geen van beide, ook als het proces het
+     antwoord niet meer ontvangt. De requestparticipant heeft zijn eigen
+     transactionele commitpad in pgaccounts-commit.js. */
+  async function schrijfEnMeld(sql, waarden, soort, id) {
+    const n = waarden.length;
+    await pool.query(`WITH wijziging AS (${sql})
+      SELECT pg_notify($${n + 1}, $${n + 2})`,
+    [...waarden, KANAAL, soort + ':' + id + ':' + BRON]);
+  }
   async function upsertUser(row) {
-    await pool.query(upUserSQL(), USER_COLS.map(c => waarde(row, c)));
-    await pool.query('SELECT pg_notify($1, $2)', [KANAAL, 'user:' + row.id + ':' + BRON]);
+    await schrijfEnMeld(upUserSQL(), USER_COLS.map(c => waarde(row, c)), 'user', row.id);
   }
   async function upsertStaff(row) {
-    await pool.query(upStaffSQL(), STAFF_COLS.map(c => row[c] === undefined ? null : row[c]));
-    await pool.query('SELECT pg_notify($1, $2)', [KANAAL, 'staff:' + row.id + ':' + BRON]);
+    await schrijfEnMeld(upStaffSQL(), STAFF_COLS.map(c => row[c] === undefined ? null : row[c]), 'staff', row.id);
   }
   async function deleteUser(id) {
-    await pool.query('DELETE FROM users WHERE id = $1', [id]);
-    await pool.query('SELECT pg_notify($1, $2)', [KANAAL, 'user:' + id + ':' + BRON]);
+    await schrijfEnMeld('DELETE FROM users WHERE id = $1', [id], 'user', id);
   }
 
   const pasAccountWijzigingenToe = require('./pgaccounts-commit')({

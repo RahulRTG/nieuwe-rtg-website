@@ -40,9 +40,7 @@
   }
   function kopie(x) { try { return x == null ? null : JSON.parse(JSON.stringify(x)); } catch (e) { return null; } }
   function adaptief() { return w.RTGAdaptief && typeof w.RTGAdaptief.context === 'function' ? w.RTGAdaptief : null; }
-  /* Wanneer de context er kwam, weet alleen wie hem zag komen. Het blikveld hangt
-     zich daarom een keer aan opContext -- lezend; de context zelf blijft van het
-     scherm. */
+  /* De contextdatum komt van opContext; de schermbron blijft eigenaar. */
   function haak(A) {
     if (gehaakt || !A || typeof A.opContext !== 'function') return;
     gehaakt = true;
@@ -135,9 +133,10 @@
     var t = nu(), gebreken = [], A = adaptief();
     haak(A);
     var c = A ? A.context() : null, snap = core();
-    /* In de schil zet alleen de brug (adaptief/brug.js) een context, en die geeft
-       door wat het BLAD zei: dan is dat de herkomst, en niet `scherm`. */
-    var bij = d.getElementById('rtgCommand') ? 'blad' : 'scherm';
+    /* De brug geeft bladcontext door; een expliciete schermbron blijft scherm. */
+    var bij = d.querySelector('#rtgCommand :is(.cmd-pane,.ds-command-pane).actief iframe') ? 'blad' :
+      d.body && d.body.getAttribute('data-rtg-context-bron') ? 'scherm' :
+      (d.getElementById('rtgCommand') ? 'blad' : 'scherm');
     var trust = (c && c.rail && c.rail.length) ? veld(kopie(c.rail), bij + ':rail', 'ui', contextGezien) :
       veld(null, 'geen', 'geen', t, 'het scherm publiceert geen Trust Rail');
     if (w.navigator && w.navigator.onLine === false) {

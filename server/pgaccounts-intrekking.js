@@ -16,7 +16,8 @@ module.exports = function maakIntrekkingen(pool) {
   async function bewaar(rij) {
     await pool.query(`INSERT INTO intrekking_outbox (sleutel, soort, waarde, verloopt)
       VALUES ($1,$2,$3,$4) ON CONFLICT (sleutel) DO UPDATE SET
-      soort=EXCLUDED.soort, waarde=EXCLUDED.waarde, verloopt=EXCLUDED.verloopt`,
+      soort=EXCLUDED.soort, waarde=EXCLUDED.waarde,
+      verloopt=GREATEST(intrekking_outbox.verloopt,EXCLUDED.verloopt)`,
     [rij.sleutel, rij.soort, rij.waarde, Number(rij.verloopt)]);
     return true;
   }

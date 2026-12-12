@@ -5,9 +5,8 @@
 const { vulVacature } = require('./vacature');
 module.exports = (wctx) => {
   const { kern, maakInvite, neemAan, wervingsBasis, wervingsLink } = wctx;
-  const { VAC_SOORTEN, app, applyChatVertaald, chatStuur, crypto, db, ensureApplyChat, talen,
-          findSupplier, logActivity, managerOnly, notifyApplicant, notifySupplier, save, schoon,
-          sseToOffice, sseToSupplier, supplierAuth, auth } = kern;
+  const { VAC_SOORTEN, app, crypto, db, talen, findSupplier, logActivity, managerOnly, notifySupplier, save, schoon, sseToOffice, sseToSupplier, supplierAuth, auth } = kern;
+  const { applyChatVertaald, chatStuur, ensureApplyChat, notifyApplicant } = kern.werkZaak;
   const werving = require('../../../kern/werk-opslag')({ db }); // de deur naar sollicitatie, vacature en chat
 const { sollGeremd } = require('./sollrem');
 const { handleVan } = require('../../../kern/gast/naad')(); // de codenaam van de sessie, nooit een echte naam

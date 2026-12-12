@@ -29,6 +29,11 @@
     "live:rollback": "sh scripts/docker/live.sh rollback",
     "live:restore": "sh scripts/docker/live.sh restore",
     "ai:lokaal:check": "node scripts/lokale-ai-check.js",
+    "ai:vrij:werkt": "node scripts/ai-vrij-werkt.js",
+    "modelvrij:proeven": "node --test test/modelvrije-proeven.test.js test/modelvrije-proeven.e2e.js",
+    "modelvrij:breedte": "node scripts/modelvrij-breedte.js",
+    "modelvrij:taken": "node scripts/ai-vrij-werkt.js --taken",
+    "modelvrij:bediening": "node scripts/ai-vrij-werkt.js --bediening",
     "contextmeting": "node scripts/contextmeting.js",
     "kennisindex": "node scripts/kennisindex.js",
     "kluisbeheer": "node scripts/kluisbeheer.js",
@@ -110,6 +115,7 @@
     "ci:lokaal:snel": "node scripts/ci-lokaal.js --snel",
     "ci:lokaal:controle": "node scripts/ci-lokaal.js --controle",
     "pr:ready": "node scripts/pr-ready.js",
+    "pr:ready:voorbereiding": "node scripts/pr-ready.js --voorbereiding",
     "pr:ready:plan": "node scripts/pr-ready.js --dry-run",
     "evidence:control": "node scripts/evidence-control.js build",
     "evidence:control:verify": "node scripts/evidence-control.js verify",
@@ -554,7 +560,7 @@
     "bezorgproef": "node scripts/bezorgproef.js"
   },
   "devDependencies": {
-    "playwright": "^1.64.1"
+    "playwright": "^1.65.0"
   },
   "bin": {
     "rtg": "scripts/rtg.js"

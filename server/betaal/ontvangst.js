@@ -6,54 +6,10 @@
 module.exports = function ontvangst({ crypto, stripe, mollie, adyen, standaard, get, set, env, uit, simulatie,
   markProviderEvidence, vrijgave }) {
   const stripeGehost = stripe && require('./stripe-gehost')(stripe);
-  /* De simulatiebank (./synthetisch.js) is de vierde rail en gedraagt zich als
-     de andere drie: hij is er of hij is er niet, en als hij er niet is zegt hij
-     waarom. Zie de kop daar voor de drie grendels. */
-  const simAan = !!(simulatie && simulatie.aan());
-  const weigerUit = () => {
-    if (uit) throw new Error('Betalen staat bewust uitgeschakeld. Er is niets afgeschreven.');
-  };
-  function mogelijkheden() {
-    if (uit) return { standaard: 'uit', rails: [], uit: true,
-      uitleg: 'Betalen staat bewust uitgeschakeld; er is geen betaalrail actief.' };
-    const rails = [];
-    if (stripe) rails.push({ id: 'stripe', label: 'Stripe · kaart, iDEAL of wallet', soort: 'doorsturen', echt: true });
-    if (mollie) rails.push({ id: 'mollie', label: 'Mollie · iDEAL of bankbetaling', soort: 'doorsturen', echt: true });
-    if (adyen) rails.push({ id: 'adyen', label: 'Adyen · kaart, iDEAL of wallet', soort: 'doorsturen', echt: true });
-    /* De simulatiebank staat VOOR de demo in de lijst, en dat is met opzet: een
-       testhal die stilzwijgend de altijd-slaagt-demo krijgt, bewijst niets. */
-    if (!rails.length && simAan)
-      rails.push({ id: 'simulatie', label: 'Simulatiebank · testhal, geen echt geld', soort: 'simulatie', echt: false });
-    if (!rails.length && standaard === 'magnaat-test')
-      rails.push({ id: 'magnaat-test', label: 'Magnaat Test-betaling', soort: 'test', echt: false });
-    if (!rails.length) return { standaard: 'uit', rails: [], uit: true,
-      uitleg: 'Geen echte betaalprovider actief; de betaalrail staat fail-closed.' };
-    return { standaard, rails };
-  }
-
-  function kiesAanbieder(opdracht) {
-    weigerUit();
-    const gevraagd = String(opdracht && opdracht.aanbieder || '').toLowerCase();
-    if (gevraagd) {
-      if (gevraagd === 'stripe' && stripe) return 'stripe';
-      if (gevraagd === 'mollie' && mollie) return 'mollie';
-      if (gevraagd === 'adyen' && adyen) return 'adyen';
-      if (gevraagd === 'magnaat-test' && standaard === 'magnaat-test' && !stripe && !mollie && !adyen)
-        return 'magnaat-test';
-      /* Wie de simulatiebank vraagt terwijl die dichtzit, hoort te horen WELKE
-         grendel dichtzit -- niet "niet beschikbaar", want dan zoekt iemand een
-         kwartier naar een sleutel die er niet toe doet. */
-      if (gevraagd === 'simulatie') {
-        if (simAan) return 'simulatie';
-        throw new Error(simulatie ? simulatie.belet()
-          : 'De simulatiebank is niet gekoppeld. Er is niets afgeschreven.');
-      }
-      throw new Error('Betaalprovider "' + gevraagd + '" is niet beschikbaar. Er is niets afgeschreven.');
-    }
-    if (String(opdracht && opdracht.methode || '').toLowerCase() === 'ideal' && mollie) return 'mollie';
-    return standaard;
-  }
-
+  const { simAan, weigerUit, mogelijkheden, kiesAanbieder } = require('./providerkeuze')({
+    stripe, mollie, adyen, standaard, uit, simulatie });
+  const terugkerendOpties = require('./terugkerend');
+  const afspraken = require('./stripe-afspraak')({ stripe, weigerUit, get, set, crypto });
   const mollieBedrag = (centen, valuta) => ({ currency: String(valuta || 'eur').toUpperCase(),
     value: (Math.round(centen) / 100).toFixed(2) });
 
@@ -62,20 +18,31 @@ module.exports = function ontvangst({ crypto, stripe, mollie, adyen, standaard, 
     const { bedrag, valuta = 'eur', referentie, idempotentieSleutel, omschrijving,
       returnUrl, webhookUrl, methode, bestemming } = opdracht || {};
     if (!Number.isFinite(bedrag) || bedrag <= 0) throw new Error('Bedrag moet een positief bedrag in centen zijn.');
+    const terugkerend = terugkerendOpties.normaliseer(opdracht.terugkerend);
+    const rail = kiesAanbieder(opdracht);
+    if (terugkerend && (rail !== 'stripe' || bestemming ||
+        (terugkerend.modus === 'vastleggen') !== (String(methode || '').toLowerCase() === 'hosted')))
+      throw terugkerendOpties.ongeldig('Terugkerend betalen vereist de passende Stripe-flow zonder partnerbestemming.');
+    const terugkerendAfdruk = terugkerend ? crypto.createHash('sha256').update(JSON.stringify([
+      Math.round(bedrag), valuta, referentie, terugkerend])).digest('hex') : null;
     const sleutel = idempotentieSleutel || (referentie ? 'ref:' + referentie : crypto.randomUUID());
     const bestaand = get(sleutel);
-    if (bestaand) return Object.assign({}, bestaand, { herhaald: true });
+    if (bestaand) {
+      if ((bestaand.terugkerendAfdruk || null) !== terugkerendAfdruk)
+        throw terugkerendOpties.ongeldig('Deze betaalsleutel hoort bij andere terugkerende betaalopties.');
+      return Object.assign({}, bestaand, { herhaald: true });
+    }
 
-    const rail = kiesAanbieder(opdracht);
     let res;
     if (rail === 'stripe' && String(methode || '').toLowerCase() === 'hosted') {
       res = await stripeGehost.maak({ bedrag, valuta, referentie, omschrijving,
-        returnUrl, bestemming, sleutel });
+        returnUrl, bestemming, sleutel, terugkerend: terugkerend || undefined });
     } else if (rail === 'stripe') {
       const parameters = { amount: Math.round(bedrag), currency: valuta, description: omschrijving,
         metadata: { referentie: referentie || '' } };
       if (bestemming) parameters.transfer_data = { destination: bestemming };
-      const p = await stripe.paymentIntents.create(parameters, { idempotencyKey: sleutel });
+      const p = terugkerend ? await afspraken.innen(parameters, { idempotencyKey: sleutel }, terugkerend)
+        : await stripe.paymentIntents.create(parameters, { idempotencyKey: sleutel });
       res = { id: p.id, status: p.status, clientSecret: p.client_secret, aanbieder: 'stripe',
         bedrag: Math.round(bedrag), valuta, referentie };
     } else if (rail === 'mollie') {
@@ -120,7 +87,12 @@ module.exports = function ontvangst({ crypto, stripe, mollie, adyen, standaard, 
     if (['stripe', 'mollie', 'adyen'].includes(rail) && typeof markProviderEvidence === 'function')
       markProviderEvidence(res, rail, ['api', 'create', rail, res.id, res.status].join(':'),
         rail + '-authenticated-api');
-    set(sleutel, res);
+    if (terugkerend) res.terugkerendAfdruk = terugkerendAfdruk;
+    // Klantactie voor een termijn wordt vers en alleen voor de eigenaar
+    // opgehaald. De duurzame idemring heeft daarvoor geen client secret nodig.
+    const cache = { ...res };
+    if (terugkerend) delete cache.clientSecret;
+    set(sleutel, cache);
     return res;
   }
 
@@ -130,5 +102,7 @@ module.exports = function ontvangst({ crypto, stripe, mollie, adyen, standaard, 
     crypto, stripe, mollie, adyen, stripeGehost, weigerUit, mollieBedrag, markProviderEvidence, vrijgave,
     simulatie: simAan ? simulatie : null });
 
-  return { mogelijkheden, kiesAanbieder, maakBetaling, haalBetaling, maakTerugbetaling, haalTerugbetaling };
+  return { mogelijkheden, kiesAanbieder, maakBetaling, haalBetaling, maakTerugbetaling, haalTerugbetaling,
+    haalKlantactie: require('./stripe-klantactie')({ stripe, weigerUit, env }),
+    maakBetaalafspraak: afspraken.maakBetaalafspraak, haalBetaalafspraak: afspraken.haalBetaalafspraak };
 };

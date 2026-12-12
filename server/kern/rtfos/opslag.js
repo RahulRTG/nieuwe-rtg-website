@@ -25,6 +25,25 @@
 module.exports = function maakRtfosOpslag({ db }) {
   if (!db) throw new Error('kern/rtfos/opslag: zonder db is er niets om te bewaren');
 
+  const LEEG = { steden: [], zetels: [], partners: [], projecten: [], vrijwilligers: [],
+    casussen: [], bronnen: [], uitgaven: [], subsidies: [], incidenten: [],
+    gemeenten: [], ondernemers: [], voorraad: [], activiteiten: [], berichten: [],
+    blauwdrukken: [], inkoop: [], uitleen: [], campagnes: [],
+    // de buurtruil: spullen tussen leden, zonder geld (./ruil.js)
+    ruil: [],
+    // fase drie, de governance-laag: het bestuur zelf, de regels die het stelt,
+    // de verantwoording achteraf en de dingen die mis kunnen gaan
+    vergaderingen: [], beleid: [], jaarverslagen: [], risicos: [], meldcodes: [],
+    beschermzaken: [],   // eigen KLASSE, gedeelde poort; zie kern/beschermzaak/klasse.js
+    // CIVILIS-opvang: geen tweede casus, alleen voorziening en uitvoering rond
+    // een beschermzaak. Naam, adres en diagnose bestaan hier met opzet niet.
+    opvangvoorzieningen: [], opvangreserveringen: [],
+    // Persoonscodes hebben verval, gebruik, intrekking en eigen opslag.
+    codelevenscycli: [],
+    audit: [] };
+
+  const standaardWortel = () => wortel(Object.keys(LEEG));
+
   function wortel(takken) {
     if (!db.data.rtfos || typeof db.data.rtfos !== 'object') db.data.rtfos = {};
     const r = db.data.rtfos;
@@ -40,5 +59,5 @@ module.exports = function maakRtfosOpslag({ db }) {
     db.data.foundationRegistraties = lijst;
     return lijst;
   }
-  return { wortel, registraties, zetRegistraties };
+  return { wortel, standaardWortel, registraties, zetRegistraties };
 };

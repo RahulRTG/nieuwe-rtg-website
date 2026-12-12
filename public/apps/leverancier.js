@@ -1505,13 +1505,19 @@
               ? e.catering.itemIds.map(id => (state.menu||[]).find(m => m.id === id)).filter(Boolean)
               : (state.menu||[]).filter(m => m.station !== 'bar');
             const covers = Math.max((e.guests||[]).reduce((n,g)=>n+g.qty,0), Math.ceil(e.capacity*0.6));
+            const herkomstLabel = alternatief => {
+              const h = alternatief && alternatief.herkomst;
+              if (h && (h.modus === 'regels' || h.ai === false)) return T('ek.alt.rules','Regelkaart · chefcontrole vereist');
+              if (h && (h.modus === 'model' || h.ai === true)) return T('ek.alt.model','Modelvoorstel · chefcontrole vereist');
+              return T('ek.alt.unknown','Herkomst onbekend · chefcontrole vereist');
+            };
             return '<div class="tkc">'+
               '<div class="tkc-top"><span class="s-12h62uq">'+e.name+'</span><span class="tkc-age">'+e.date+'</span></div>'+
               '<div class="tkc-who">'+(e.catering.mode==='menu'?T('ek.menu','Vast menu')+' \u00b7 '+dishes.length+' '+T('ek.courses','gangen'):e.catering.mode==='alacarte'?'\u00c0 la carte':'')+' \u00b7 \u00b1'+covers+' couverts</div>'+
               (e.catering.mode==='menu' && dishes.length ? '<div class="tkc-items s-2tvgiv">'+dishes.map(d=>'<span>\u2022 '+d.name+'</span>').join('')+'</div>' : '')+
               ((e.allergies||[]).length ? (e.allergies||[]).map(a =>
                 '<div class="tkc-alg">\u26a0 '+a.allergen+' ('+a.count+'\u00d7)'+
-                (a.alternative?'<br>\u2192 <b>'+a.alternative.name+'</b>'+(a.alternative.desc?': '+a.alternative.desc:''):'<br>'+T('ek.noalt','Nog geen vervangend gerecht, vraag het Kantoor of tik hieronder.'))+'</div>').join('') : '')+
+                (a.alternative?'<br>\u2192 <b>'+a.alternative.name+'</b>'+(a.alternative.desc?': '+a.alternative.desc:'')+'<span class="sub"> · '+herkomstLabel(a.alternative)+'</span>':'<br>'+T('ek.noalt','Nog geen vervangend gerecht, vraag het Kantoor of tik hieronder.'))+'</div>').join('') : '')+
               '<div class="tkc-act"><button class="tkc-ready" data-kmep="'+e.id+'">\u2728 '+T('ek.mep','Organiseer de mise en place')+'</button></div>'+
             '</div>';
           }).join('');
@@ -2830,6 +2836,12 @@
         const taken=(e.guests||[]).reduce((n,g)=>n+g.qty,0);
         const rs = e.runsheet || [];
         const stOpts = [['keuken','\uD83D\uDD25 '+T('kt.keuken','Keuken')],['bar','\uD83C\uDF78 Bar'],['bediening','\uD83E\uDDFE '+T('kt.bediening','Bediening')],['party','\uD83C\uDF9F Party manager'],['alle','\uD83D\uDCE2 '+T('rs.all','Iedereen')]];
+        const herkomstLabel = alternatief => {
+          const h = alternatief && alternatief.herkomst;
+          if (h && (h.modus === 'regels' || h.ai === false)) return T('ek.alt.rules','Regelkaart · chefcontrole vereist');
+          if (h && (h.modus === 'model' || h.ai === true)) return T('ek.alt.model','Modelvoorstel · chefcontrole vereist');
+          return T('ek.alt.unknown','Herkomst onbekend · chefcontrole vereist');
+        };
         return '<div class="tkc'+(e.published?'':' dim')+' h-volbreed"><div class="tkc-top"><span class="s-12h62uq">'+e.name+'</span><span class="tkc-age">'+e.date+(e.time?' \u00b7 '+e.time:'')+'</span></div>'+
         '<div class="tkc-who">'+taken+' / '+e.capacity+' '+T('ev.signedup','aangemeld')+(e.price?' \u00b7 '+eur(e.price)+' p.p.':'')+(e.published?'':' \u00b7 '+T('ev.concept','concept'))+'</div>'+
         '<h3 class="h-mt40">\uD83D\uDC68\u200D\uD83C\uDF73 '+T('ek.h','Event-keuken')+'</h3>'+
@@ -2842,7 +2854,7 @@
         '<button class="obtn" data-kcat="'+e.id+'">'+T('ek.save','Bewaar de eventkeuken')+'</button></div>'+
         '<div class="st-form h-mt50">'+
         ((e.allergies||[]).map(a=>'<div class="st-row"><span>\u26a0 '+a.allergen+' ('+a.count+'\u00d7)'+
-          (a.alternative?'<span class="sub">\u2192 '+a.alternative.name+'</span>':'')+'</span>'+
+          (a.alternative?'<span class="sub">\u2192 '+a.alternative.name+' · '+herkomstLabel(a.alternative)+'</span>':'')+'</span>'+
           '<span class="acts">'+(!a.alternative?'<button class="obtn primary" data-kalt="'+e.id+'" data-al="'+a.id+'">\u2728 '+T('ek.alt','Vervangend gerecht')+'</button>':'')+
           '<button class="obtn warn" data-kaldel="'+e.id+'" data-al="'+a.id+'">\u2715</button></span></div>').join(''))+
         '<div class="row-gap"><input class="st-in h-flex2" id="kaN'+e.id+'" placeholder="'+T('ek.allergen','Allergeen, bijv. noten')+'"><input class="st-in h-flex1" id="kaC'+e.id+'" type="number" placeholder="1\u00d7"></div>'+
@@ -3727,9 +3739,15 @@
       try { await API.call('/supplier/event/allergy', { id: b.dataset.kaldel, action:'remove', allergyId: b.dataset.al }); await refresh(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-kalt]').forEach(b => b.addEventListener('click', async () => {
-      b.disabled = true; b.textContent = T('ek.thinking','De chef denkt na...');
+      b.disabled = true; b.textContent = T('ek.altmaking','Voorstel wordt opgesteld...');
       try { const d = await API.call('/supplier/event/allergy/alt', { id: b.dataset.kalt, allergyId: b.dataset.al });
-        kantoorMsg = '\u2728 '+T('ek.altmade','Vervangend gerecht')+': <b>'+d.alternative.name+'</b>'+(d.alternative.desc?' \u00b7 '+d.alternative.desc:'');
+        const h = d.alternative && d.alternative.herkomst;
+        const herkomstLabel = h && (h.modus === 'regels' || h.ai === false)
+          ? T('ek.alt.rules','Regelkaart · chefcontrole vereist')
+          : h && (h.modus === 'model' || h.ai === true)
+            ? T('ek.alt.model','Modelvoorstel · chefcontrole vereist')
+            : T('ek.alt.unknown','Herkomst onbekend · chefcontrole vereist');
+        kantoorMsg = '\u2728 '+T('ek.altmade','Vervangend gerecht')+': <b>'+d.alternative.name+'</b>'+(d.alternative.desc?' \u00b7 '+d.alternative.desc:'')+'<span class="sub"> · '+herkomstLabel+'</span>';
         await refresh(); } catch(e){ toast(e.message); b.disabled = false; }
     }));
     el.querySelectorAll('[data-kmep]').forEach(b => b.addEventListener('click', async () => {
@@ -4474,7 +4492,8 @@
 
   // ---- content creator: de carriere-backoffice ----
   let cr = null;
-  const IDEE_KL = { 'idee':'var(--soft)', 'productie':'var(--gold)', 'gepost':'#7EE0A3' };
+  let crDoelEdit = null, crWaarnemingEdit = null;
+  const crHerhalingen = new Map();
   const PLAT_ICO = { instagram:'', tiktok:'', youtube:'▶', x:'𝕏', twitch:'', podcast:'', blog:'' };
   async function laadCreator(){
     if (!has('creator') || !API.live) return;
@@ -4487,64 +4506,139 @@
     if (!has('creator')){ el.innerHTML = ''; return; }
     if (!cr){ el.innerHTML = '<div class="empty">…</div>'; laadCreator(); return; }
     const canEdit = actor().manager, o = cr, st = o.stats || {};
-    const inp = 'style="background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.5rem 0.6rem;color:var(--txt);"';
+    const inp = 'class="rtg-veld"';
     const kort = n => n >= 1000 ? (Math.round(n/100)/10)+'K' : String(n);
     let html = '';
     // profiel
     html += '<div class="card"><div class="tt-h">'+T('cr.profiel','Profiel')+'</div>'+
-      (canEdit ? '<div class="s-1o01ub"><input id="crNiche" placeholder="'+T('cr.niche','Niche (bijv. Reizen & lifestyle)')+'" value="'+escAttr(o.niche||'')+'" '+inp+'><textarea id="crBio" placeholder="'+T('cr.bio','Korte bio')+'" '+inp+' rows="2">'+esc(o.bio||'')+'</textarea><button class="obtn primary" id="crProfielOp" style="align-self:flex-start;">'+T('cr.opslaan','Opslaan')+'</button></div>'
+      (canEdit ? '<div class="s-1o01ub"><input id="crNiche" aria-label="Specialisme" placeholder="Specialisme" value="'+escAttr(o.niche||'')+'" '+inp+'><textarea id="crBio" aria-label="Korte bio" placeholder="'+T('cr.bio','Korte bio')+'" '+inp+' rows="2">'+esc(o.bio||'')+'</textarea><fieldset><legend>Vakgebieden, ook zonder AI</legend>'+ (o.vakkeuze||[]).map(v => '<label><input type="checkbox" name="crVak" value="'+escAttr(v.id)+'"'+((o.vakken||[]).includes(v.id)?' checked':'')+'> '+esc(v.naam)+'</label>').join(' ')+'</fieldset><button class="obtn primary" id="crProfielOp">'+T('cr.opslaan','Opslaan')+'</button></div>'
         : '<div class="h-mt40"><b>'+esc(o.niche||'')+'</b><div class="ds">'+esc(o.bio||'')+'</div></div>')+'</div>';
     // stats
-    const tiles = [[kort(st.bereik||0), T('cr.bereik','totaal bereik')],[st.platforms||0, T('cr.platforms','platforms')],[st.teProduceren||0, T('cr.productie','in productie')],[st.gepost||0, T('cr.gepost','gepost')],['€ '+(st.gemTarief||0), T('cr.gemtarief','gem. tarief')],[st.portfolio||0, T('cr.portfolio','portfolio')]];
+    const tiles = [[kort(st.zelfOpgegevenVolgers||0), T('cr.zelfvolgers','zelf opgegeven volgers')],[st.platforms||0, T('cr.platforms','platforms')],[st.teProduceren||0, T('cr.productie','in productie')],[st.gepost||0, T('cr.gepostzelf','gepost: eigen opgave')],['€ '+(st.gemTarief||0), T('cr.gemtarief','gem. tarief')],[st.portfolio||0, T('cr.portfolio','portfolio')]];
     html += '<div class="card"><div class="s-1qcxkm">'+
-      tiles.map(c => '<div class="s-nzmwiy"><div class="s-mfl5gt">'+c[0]+'</div><div class="s-1jq4whw">'+c[1]+'</div></div>').join('')+'</div></div>';
+      tiles.map(c => '<div class="s-nzmwiy"><div class="s-mfl5gt">'+c[0]+'</div><div class="s-1jq4whw">'+c[1]+'</div></div>').join('')+'</div><p class="ds">'+esc(st.bereikToelichting||'Geen gemeten bereik.')+'</p></div>';
     // platforms
-    html += '<div class="card"><div class="tt-h">'+T('cr.platf','Platforms & bereik')+'</div>'+
+    html += '<div class="card"><div class="tt-h">'+T('cr.platformzelf','Platforms & eigen opgaven')+'</div>'+
       (o.platforms||[]).map(p => '<div class="mitem"><div class="r1"><span class="nm">'+(PLAT_ICO[p.platform]||'')+' '+esc(p.handle||p.platform)+'</span><span class="pr">'+kort(p.volgers||0)+'</span></div>'+
-        (canEdit?'<div class="s-18zj5ot"><input type="number" min="0" data-pfvin="'+p.id+'" value="'+(p.volgers||0)+'" class="s-b6g00f"><button class="obtn" data-pfvset="'+p.id+'">'+T('cr.volgersop','Bereik')+'</button><button class="rr-del" data-pfdel="'+p.id+'">✕</button></div>':'')+'</div>').join('')+
-      (canEdit ? '<div class="s-m6o005"><select id="crPfPlat" class="s-1h2i3jg">'+o.platformkeuze.map(p=>'<option value="'+p+'">'+(PLAT_ICO[p]||'')+' '+p+'</option>').join('')+'</select><input id="crPfHandle" placeholder="@handle" '+inp+' style="flex:1;min-width:7rem;"><input id="crPfVolg" type="number" min="0" placeholder="'+T('cr.volgers','volgers')+'" class="s-18q0949"><button class="obtn primary" id="crPfAdd">+</button></div>' : '')+'</div>';
+        '<div class="ds">Zelf verklaard · '+esc(p.verklaardOp||'datum onbekend')+'</div>'+
+        (canEdit?'<div class="s-18zj5ot"><input aria-label="Zelf opgegeven volgers" type="number" min="0" data-pfvin="'+p.id+'" value="'+(p.volgers||0)+'" class="s-b6g00f"><button class="obtn" data-pfvset="'+p.id+'">'+T('cr.volgersbewaar','Opgave bewaren')+'</button><button class="rr-del" data-pfdel="'+p.id+'">✕</button></div>':'')+'</div>').join('')+
+      (canEdit ? '<div class="s-m6o005"><select id="crPfPlat" class="s-1h2i3jg">'+o.platformkeuze.map(p=>'<option value="'+p+'">'+(PLAT_ICO[p]||'')+' '+p+'</option>').join('')+'</select><input id="crPfHandle" placeholder="@handle" '+inp+'><input id="crPfVolg" type="number" min="0" placeholder="'+T('cr.volgers','volgers')+'" class="s-18q0949"><button class="obtn primary" id="crPfAdd">+</button></div>' : '')+'</div>';
     // tarieven
     html += '<div class="card"><div class="tt-h">'+T('cr.tarieven','Tarieven')+'</div>'+
       (o.tarieven||[]).map(t => '<div class="mitem"><div class="r1"><span class="nm">'+esc(t.soort)+'</span><span class="pr">€ '+(t.prijs||0)+(canEdit?' <button class="rr-del" data-trdel="'+t.id+'">✕</button>':'')+'</span></div></div>').join('')+
-      (canEdit ? '<div class="s-m6o005"><select id="crTrSoort" class="s-1h2i3jg">'+o.soortkeuze.map(x=>'<option value="'+x+'">'+x+'</option>').join('')+'</select><input id="crTrPrijs" type="number" min="0" placeholder="€" class="s-18q0949"><button class="obtn primary" id="crTrAdd">+</button></div>' : '')+'</div>';
+      (canEdit ? '<div class="s-m6o005"><select id="crTrSoort" class="s-1h2i3jg">'+(o.werksoortkeuze||[]).map(x=>'<option value="'+x.id+'">'+esc(x.naam)+'</option>').join('')+'</select><input id="crTrPrijs" type="number" min="0" placeholder="€" class="s-18q0949"><button class="obtn primary" id="crTrAdd">+</button></div>' : '')+'</div>';
     // content-kalender
     html += '<div class="card"><div class="tt-h">'+T('cr.kalender','Content-kalender')+'</div>'+
-      (o.ideeen||[]).map(i => '<div class="mitem" style="border-left:3px solid '+(IDEE_KL[i.status]||'var(--soft)')+';"><div class="r1"><span class="nm">'+esc(i.tekst)+'</span>'+(i.voor?'<span class="pr s-1pv2lmv">'+esc(i.voor)+'</span>':'')+'</div>'+
-        '<div class="ds">'+T('cr.status.'+i.status, i.status)+(i.script?' ·  '+T('cr.heeftscript','script klaar'):'')+'</div>'+
+      (o.ideeen||[]).map(i => '<div class="mitem"><div class="r1"><span class="nm">'+esc(i.tekst)+'</span>'+(i.voor?'<span class="pr s-1pv2lmv">'+esc(i.voor)+'</span>':'')+'</div>'+
+        '<div class="ds">'+(i.status==='gepost'?'Gepost volgens eigen verklaring; niet bevestigd door een platform':T('cr.status.'+i.status, i.status))+(i.script?' ·  '+T('cr.heeftscript','script klaar'):'')+'</div>'+
         (canEdit?'<div class="s-15zpg3n">'+
           (i.status!=='productie'?'<button class="obtn" data-ideest="'+i.id+'" data-st="productie">▶ '+T('cr.naarprod','In productie')+'</button>':'')+
-          (i.status!=='gepost'?'<button class="obtn primary" data-ideest="'+i.id+'" data-st="gepost">✓ '+T('cr.naargepost','Gepost')+'</button>':'')+
+          (i.status!=='gepost'?'<button class="obtn primary" data-ideest="'+i.id+'" data-st="gepost">'+T('cr.gepostverklaar','Verklaar als gepost')+'</button>':'')+
           (i.script?'<button class="obtn" data-ideescript="'+i.id+'">'+T('cr.bekijkscript','Script')+'</button>':'')+
           '<button class="rr-del" data-ideedel="'+i.id+'">✕</button></div>':'')+
-        '<div class="crScript" data-scriptbox="'+i.id+'" style="display:none;white-space:pre-wrap;font-size:0.8rem;color:var(--soft);margin-top:0.5rem;border-top:1px solid var(--line);padding-top:0.4rem;">'+esc(i.script||'')+'</div></div>').join('')+
-      (canEdit ? '<div class="s-1l9czlq"><input id="crIdTekst" placeholder="'+T('cr.nieuwidee','Nieuw idee')+'" '+inp+' style="flex:1;min-width:9rem;"><input id="crIdVoor" type="date" '+inp+'><button class="obtn primary" id="crIdAdd">+</button></div>' : '')+'</div>';
+        '<div class="crScript ds s-pcf0s6" data-scriptbox="'+i.id+'" hidden>'+esc(i.script||'')+'</div></div>').join('')+
+      (canEdit ? '<div class="s-1l9czlq"><input id="crIdTekst" placeholder="'+T('cr.nieuwidee','Nieuw idee')+'" '+inp+'><input id="crIdVoor" type="date" '+inp+'><button class="obtn primary" id="crIdAdd">+</button></div>' : '')+'</div>';
+    if (canEdit && o.groei) html += creatorGroeiHtml(o.groei);
     // AI content-helper
     if (canEdit){
       html += '<div class="card"><div class="tt-h">'+T('cr.ai','AI content-helper')+'</div>'+
-        '<p class="sub h-mt30">'+T('cr.ai.sub','Vraag om ideeen of een kant-en-klaar script, bijv. "schrijf een script voor een reel over een strandclub" of "voeg idee ... toe aan de kalender".')+'</p>'+
+        '<p class="sub h-mt30">'+T('cr.ai.voorstel','Ideeën en bewerkbare scripts, ook via lokale sjablonen. Geen gemeten of gegarandeerde groei. Publiceren gebeurt hier niet.')+'</p>'+
         '<div id="crAiOut" class="h-mt50"></div>'+
-        '<div class="s-1stuony"><input id="crAiIn" placeholder="'+T('cr.ai.ph','Vraag of opdracht...')+'" '+inp+' class="h-flex1"><button class="obtn primary" id="crAiGo">'+T('cr.ai.go','Vraag')+'</button></div></div>';
+        '<div class="s-1stuony"><input id="crAiIn" placeholder="'+T('cr.ai.ph','Vraag of opdracht...')+'" '+inp+'><button class="obtn primary" id="crAiGo">'+T('cr.ai.go','Vraag')+'</button></div></div>';
     }
     el.innerHTML = html;
     // wiring
-    const pOp = $('#crProfielOp'); if (pOp) pOp.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/profiel', { niche: $('#crNiche').value, bio: $('#crBio').value })); toast(T('cr.profielok','Profiel opgeslagen.')); } catch(e){ toast(e.message); } });
+    const pOp = $('#crProfielOp'); if (pOp) pOp.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/profiel', { niche: $('#crNiche').value, bio: $('#crBio').value, vakken: [...el.querySelectorAll('[name="crVak"]:checked')].map(v=>v.value) })); toast(T('cr.profielok','Profiel opgeslagen.')); } catch(e){ toast(e.message); } });
     el.querySelectorAll('[data-pfvset]').forEach(b => b.addEventListener('click', async () => { const i2 = el.querySelector('[data-pfvin="'+b.dataset.pfvset+'"]'); try { crToe(await API.call('/supplier/creator/platform', { id: b.dataset.pfvset, volgers: i2?Number(i2.value):0 })); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-pfdel]').forEach(b => b.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/platform', { weg: true, id: b.dataset.pfdel })); } catch(e){ toast(e.message); } }));
 /* portfolio en trajecten van een creator */
+    bindCreatorGroei(el);
     const pfAdd = $('#crPfAdd'); if (pfAdd) pfAdd.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/platform', { platform: $('#crPfPlat').value, handle: $('#crPfHandle').value, volgers: Number($('#crPfVolg').value)||0 })); } catch(e){ toast(e.message); } });
     el.querySelectorAll('[data-trdel]').forEach(b => b.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/tarief', { weg: true, id: b.dataset.trdel })); } catch(e){ toast(e.message); } }));
     const trAdd = $('#crTrAdd'); if (trAdd) trAdd.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/tarief', { soort: $('#crTrSoort').value, prijs: Number($('#crTrPrijs').value)||0 })); } catch(e){ toast(e.message); } });
     el.querySelectorAll('[data-ideest]').forEach(b => b.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/idee', { id: b.dataset.ideest, status: b.dataset.st })); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-ideedel]').forEach(b => b.addEventListener('click', async () => { try { crToe(await API.call('/supplier/creator/idee', { weg: true, id: b.dataset.ideedel })); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-ideescript]').forEach(b => b.addEventListener('click', () => { const box = el.querySelector('[data-scriptbox="'+b.dataset.ideescript+'"]'); if (box) box.style.display = box.style.display==='none'?'block':'none'; }));
+    el.querySelectorAll('[data-ideescript]').forEach(b => b.addEventListener('click', () => { const box = el.querySelector('[data-scriptbox="'+b.dataset.ideescript+'"]'); if (box) box.hidden = !box.hidden; }));
     const idAdd = $('#crIdAdd'); if (idAdd) idAdd.addEventListener('click', async () => { const tekst = $('#crIdTekst').value.trim(); if (!tekst) return; try { crToe(await API.call('/supplier/creator/idee', { tekst, voor: $('#crIdVoor').value })); } catch(e){ toast(e.message); } });
     const aiGo = $('#crAiGo'); if (aiGo){
       const doe = async () => { const opdracht = $('#crAiIn').value.trim(); if (!opdracht) return; const out = $('#crAiOut'); out.innerHTML = '<div class="ds">'+T('cr.aidenkt','Even denken...')+'</div>';
-        try { const r = await API.call('/supplier/creator/ai', { opdracht }); out.innerHTML = '<div class="mitem"'+(r.gedaan?' style="border-left:3px solid #7EE0A3;"':'')+'><div class="ds s-pcf0s6">'+esc(r.antwoord)+'</div></div>'; $('#crAiIn').value=''; if (r.overzicht){ cr = r.overzicht; } if (r.gedaan) renderCreator(); }
+        try { const r = await API.call('/supplier/creator/ai', { opdracht }); out.innerHTML = '<div class="mitem"><div class="ds">'+esc(r.bron||'Voorstel')+'</div><div class="ds s-pcf0s6">'+esc(r.antwoord)+'</div></div>'; $('#crAiIn').value=''; if (r.overzicht){ cr = r.overzicht; } if (r.gedaan) renderCreator(); }
         catch(e){ out.innerHTML = '<div class="ds s-14n40hq">'+esc(e.message)+'</div>'; } };
       aiGo.addEventListener('click', doe);
       const aiIn = $('#crAiIn'); if (aiIn) aiIn.addEventListener('keydown', e => { if (e.key==='Enter') doe(); });
     }
+  }
+
+  function crLokaleTijd(iso){ const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
+  function creatorGroeiHtml(g){
+    const veld = (naam, label, type, waarde, keuzes, optioneel) => '<label>'+esc(label)+
+      (keuzes ? '<select class="rtg-veld" name="'+naam+'">'+keuzes.map(x=>'<option value="'+escAttr(x.id)+'"'+(x.id===waarde?' selected':'')+'>'+esc(x.naam)+'</option>').join('')+'</select>'
+        : '<input class="rtg-veld" name="'+naam+'" type="'+type+'"'+(type==='number'?' step="any"':'')+(optioneel?'':' required')+' value="'+escAttr(waarde == null ? '' : waarde)+'">')+'</label>';
+    const formulier = (soort, titel, inhoud) => '<form class="card" data-crform="'+soort+'"><h3>'+esc(titel)+'</h3>'+inhoud+'<button class="obtn primary" type="submit">Vastleggen</button><p class="ds" role="status" data-crmelding></p></form>';
+    const verborgen = (naam, waarde) => '<input type="hidden" name="'+naam+'" value="'+escAttr(String(waarde))+'">';
+    let h = '<section><h2>Eigen doel en proef</h2><p class="ds">'+esc(g.grens)+'</p><p class="ds">Privé voor de managers van dit account. Meetmethode: een vaste stand in de gekozen eenheid, niet de som van losse metingen. De eindstand hoort bij het exacte eindmoment van de proef. Een stopregel in woorden beoordeelt u zelf.</p><button class="obtn" id="crExport">Exporteer eigen dossier en historie</button>';
+    if (!g.beschikbaar) return h+'<p class="ds">Duurzame opslag is niet aangesloten; schrijven is niet beschikbaar.</p></section>';
+    h += g.doelen.map(d=>'<div class="mitem"><b>'+esc(d.titel)+'</b><p class="ds">Versie '+d.versie+' · '+esc(d.richting)+' '+d.streefwaarde+' '+esc(d.meeteenheid)+' · '+d.capaciteitUren+' uur beschikbaar</p><button class="obtn" data-crdoeledit="'+d.id+'">Nieuwe doelversie</button></div>').join('');
+    const d = g.doelen.find(x=>x.id===crDoelEdit) || {};
+    h += formulier('doel', d.id?'Doel bijstellen; eerdere versies blijven bewaard':'Een doel kiezen',
+      (d.id?verborgen('id',d.id)+verborgen('verwachteVersie',d.versie)+veld('reden','Waarom bijstellen?','text',''):'')+
+      veld('titel','Doel','text',d.titel)+veld('uitgangssituatie','Uitgangssituatie','text',d.uitgangssituatie)+
+      veld('meeteenheid','Eenheid','',d.meeteenheid,g.meeteenheden.map(id=>({id,naam:id})))+
+      veld('uitgangswaarde','Uitgangswaarde (mag onbekend blijven)','number',d.uitgangswaarde,null,true)+
+      veld('uitgangsbronref','Bronverwijzing uitgangswaarde','text',d.uitgangsbronref,null,true)+
+      veld('uitgangsdatum','Meetmoment uitgangswaarde','datetime-local',d.uitgangsdatum?crLokaleTijd(d.uitgangsdatum):'',null,true)+
+      veld('richting','Vergelijking','',d.richting,[{id:'minstens',naam:T('cr.minimaal','Minstens')},{id:'hoogstens',naam:T('cr.maximaal','Hoogstens')}])+
+      veld('streefwaarde','Streefwaarde','number',d.streefwaarde)+veld('capaciteitUren','Beschikbare uren voor de proef','number',d.capaciteitUren));
+    if (d.id) h += '<button class="obtn" data-crdoeledit="">Nieuw doel in plaats van bijstellen</button>';
+    if (g.doelen.length) h += formulier('proef','Een begrensde proef vastleggen',
+      veld('doelId','Doel','',null,g.doelen.map(x=>({id:x.id,naam:x.titel+' · versie '+x.versie})))+
+      veld('hypothese','Hypothese','text','')+veld('aanpak','Welke handeling probeert u?','text','')+
+      veld('start','Begin','datetime-local',crLokaleTijd(Date.now()+60000))+
+      veld('einde','Einde (maximaal 90 dagen)','datetime-local',crLokaleTijd(Date.now()+7*86400000))+
+      veld('maxUren','Urenlimiet','number','')+veld('minimumWaarnemingen','Benodigd aantal standen, inclusief eindstand','number',1)+veld('stopregel','Wanneer stopt u eerder?','text',''));
+    h += g.proeven.map(p=>'<div class="card"><h3>'+esc(p.hypothese)+'</h3><p class="ds">'+esc(p.start)+' tot '+esc(p.einde)+' · maximaal '+p.maxUren+' uur · doelversie '+p.doelVersie+'</p><p>'+esc(p.stopregel)+'</p>'+
+      (p.gestoptOp?'<p>Gestopt: '+esc(p.stopreden)+'</p>':Date.parse(p.einde)>Date.now()?formulier('stop','Proef stoppen',verborgen('id',p.id)+verborgen('verwachteVersie',p.versie)+veld('reden','Stopreden','text','')):'')+
+      '<button class="obtn" data-creval="'+p.id+'">Evaluatie vastleggen</button></div>').join('');
+    if (g.proeven.length){
+      const w = g.waarnemingen.find(x=>x.id===crWaarnemingEdit) || {}, p = g.proeven.find(x=>x.id===w.proefId) || g.proeven.at(-1);
+      h += formulier('waarneming',w.id?'Waarneming corrigeren met behoud van historie':'Zelf verklaarde waarneming',
+        (w.id?verborgen('id',w.id)+verborgen('verwachteVersie',w.versie)+veld('reden','Correctiereden','text',''):'')+
+        veld('proefId','Proef','',p.id,g.proeven.map(x=>({id:x.id,naam:x.hypothese})))+
+        veld('waarde','Stand in de gekozen eenheid','number',w.waarde)+veld('bestedeUren','Tot en met dit meetmoment bestede uren','number',w.bestedeUren)+
+        veld('waargenomenOp','Meetmoment (eindstand: exact het einde)','datetime-local',crLokaleTijd(w.waargenomenOp || (Date.parse(p.einde)<Date.now()?p.einde:Date.now())))+
+        veld('bronref','Eigen bronverwijzing; niet door RTG geverifieerd','text',w.bronref)+veld('toelichting','Toelichting','text',w.toelichting,null,true));
+      h += g.waarnemingen.map(x=>'<p class="ds">'+esc(x.waargenomenOp)+' · '+x.waarde+' · '+esc(x.bronref)+' · zelf verklaard · versie '+x.versie+' <button class="obtn" data-crwaaredit="'+x.id+'">Corrigeren</button></p>').join('');
+      if (w.id) h += '<button class="obtn" data-crwaaredit="">Nieuwe waarneming</button>';
+    }
+    h += g.evaluaties.slice(-10).reverse().map(e=>'<details class="card"><summary>'+esc(e.uitslag.replaceAll('_',' '))+' · '+esc(e.at)+'</summary><p>'+esc(e.grens)+'</p><p>'+esc(e.redenen.join(', '))+'</p><pre>'+esc(JSON.stringify({ bronnen:e.bronnen, laatsteWaarde:e.laatsteWaarde, verschil:e.verschil, meeteenheid:e.meeteenheid },null,2))+'</pre></details>').join('');
+    return h+'</section>';
+  }
+/* Makersproeven bedienen en het eigen proefdossier downloaden. */
+  function bindCreatorGroei(el){
+    async function verzend(pad, body, knop){
+      const sleutel = JSON.stringify([pad,body]);
+      if (!crHerhalingen.has(sleutel)) crHerhalingen.set(sleutel,RTGIdem('creator'));
+      knop.disabled = true;
+      try { const r = await API.call('/supplier/creator/'+pad,{...body,idem:crHerhalingen.get(sleutel)}); crHerhalingen.delete(sleutel); crDoelEdit=null; crWaarnemingEdit=null; crToe(r); }
+      catch(e){ const m=knop.closest('form')?.querySelector('[data-crmelding]'); if(m) m.textContent=e.message; else toast(e.message); }
+      finally { knop.disabled=false; }
+    }
+    el.querySelectorAll('[data-crdoeledit]').forEach(b=>b.addEventListener('click',()=>{ crDoelEdit=b.dataset.crdoeledit; renderCreator(); }));
+    el.querySelectorAll('[data-crwaaredit]').forEach(b=>b.addEventListener('click',()=>{ crWaarnemingEdit=b.dataset.crwaaredit; renderCreator(); }));
+    el.querySelectorAll('[data-crform]').forEach(f=>f.addEventListener('submit',e=>{
+      e.preventDefault(); const b=Object.fromEntries(new FormData(f)), soort=f.dataset.crform;
+      for(const k of ['uitgangswaarde','streefwaarde','capaciteitUren','maxUren','minimumWaarnemingen','waarde','bestedeUren','verwachteVersie']) if(k in b) b[k]=b[k]===''?null:Number(b[k]);
+      for(const k of ['uitgangsdatum','start','einde','waargenomenOp']) if(k in b) b[k]=b[k]?new Date(b[k]).toISOString():null;
+      if(b.uitgangsbronref==='') b.uitgangsbronref=null;
+      if(soort==='proef') b.doelVersie=cr.groei.doelen.find(d=>d.id===b.doelId).versie;
+      if(soort==='stop') b.actie='stop';
+      verzend(soort==='stop'?'proef':soort,b,f.querySelector('[type="submit"]'));
+    }));
+    el.querySelectorAll('[data-creval]').forEach(b=>b.addEventListener('click',()=>verzend('evaluatie',{proefId:b.dataset.creval},b)));
+    const ex=el.querySelector('#crExport'); if(ex) ex.addEventListener('click',async()=>{
+      try { const d=await API.call('/supplier/creator/export',{}), url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'})), a=document.createElement('a'); a.href=url; a.download='rtg-eigen-proefdossier.json'; a.click(); URL.revokeObjectURL(url); }
+      catch(e){toast(e.message);}
+    });
   }
 
   // ---- samenwerken: creators <-> leveranciers, met EGn knop ----
@@ -4553,7 +4647,9 @@
   async function laadSamenwerking(){
     if (!API.live) return;
     try { sw = await API.call('/supplier/samenwerking/mijn', {}); } catch(e){ sw = null; }
-    try { swLijst = sw && sw.isCreator ? { leveranciers: (await API.call('/supplier/samenwerking/leveranciers', {})).leveranciers } : { creators: (await API.call('/supplier/samenwerking/creators', {})).creators }; } catch(e){ swLijst = {}; }
+    try { swLijst = { creators: (await API.call('/supplier/samenwerking/creators', {})).creators };
+      if (sw && sw.isCreator) swLijst.leveranciers = (await API.call('/supplier/samenwerking/leveranciers', {})).leveranciers;
+    } catch(e){ swLijst = {}; }
     renderSamenwerking();
   }
   function renderSamenwerking(){
@@ -4562,7 +4658,7 @@
     const canEdit = actor().manager, mk = sw.isCreator;
     const st = 'style="background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.5rem 0.6rem;color:var(--txt);"';
     const kaartAnder = a => a.niche != null || a.bereik != null
-      ? '<b>'+esc(a.name)+'</b>'+(a.niche?' · '+esc(a.niche):'')+(a.bereik?' · '+kortN(a.bereik)+' '+T('sw.bereik','bereik'):'')
+      ? '<b>'+esc(a.name)+'</b>'+(a.niche?' · '+esc(a.niche):'')+(a.opgegevenVolgers?' · '+kortN(a.opgegevenVolgers)+' opgegeven volgers (geen uniek bereik)':'')
       : (a.icon||'')+' <b>'+esc(a.name)+'</b>'+(a.typeLabel?' · '+esc(a.typeLabel):'');
     const statusKl = { 'voorgesteld':'var(--gold)', 'geaccepteerd':'#7EE0A3', 'afgewezen':'#E0736A' };
     let html = '';
@@ -4574,9 +4670,12 @@
         (x.richting==='in'&&x.status==='voorgesteld'&&canEdit ? '<div class="s-fnxhcu"><button class="obtn primary" data-swja="'+x.id+'">'+T('sw.accept','Accepteren')+'</button><button class="obtn" data-swnee="'+x.id+'">'+T('sw.afwijs','Afwijzen')+'</button></div>' : '')+
         '</div>').join('')
         : '<div class="ds h-mt50">'+T('sw.geen','Nog geen samenwerkingen. Start er hieronder een.')+'</div>')+'</div>';
-
 /* creator: leveranciers vinden en open oproepen */
     if (mk){
+      html += '<div class="card"><h2 class="tt-h">'+T('sw.samenmaken','Samen produceren met een maker')+'</h2>' +
+        ((swLijst && swLijst.creators) || []).map(c => '<div class="mitem"><b>' + esc(c.name) + '</b>' +
+          (canEdit ? '<label>'+T('sw.voorstel','Voorstel')+'<input data-swpitch="' + esc(c.code) + '"></label><button class="obtn" data-swvoorstel="' + esc(c.code) + '">'+T('sw.voorstellen','Samenwerking voorstellen')+'</button>' : '') + '</div>').join('') +
+        (!swLijst?.creators?.length ? '<p class="ds">'+T('sw.geenmakers','Er zijn nu geen andere makers beschikbaar om te benaderen.')+'</p>' : '') + '</div>';
       // CREATOR: leveranciers vinden + open oproepen
       html += '<div class="card"><div class="tt-h">'+T('sw.vind','Vind een leverancier om mee samen te werken')+'</div>'+
         ((swLijst&&swLijst.leveranciers)||[]).slice(0,40).map(l => '<div class="mitem"><div class="r1"><span class="nm">'+(window.RTGGlyf?RTGGlyf.svgHTML(l.icon,{klasse:'gl-inline'}):'')+' '+esc(l.name)+'</span><span class="pr s-9uxsi">'+esc(l.typeLabel||'')+'</span></div>'+
@@ -4603,16 +4702,18 @@
       });
       // creators direct benaderen
       html += '<div class="card"><div class="tt-h">'+T('sw.vindcreator','Benader een creator direct')+'</div>'+
-        ((swLijst&&swLijst.creators)||[]).slice(0,40).map(c => '<div class="mitem"><div class="r1"><span class="nm">'+esc(c.name)+(c.niche?' · '+esc(c.niche):'')+'</span><span class="pr">'+kortN(c.bereik||0)+'</span></div>'+
+        ((swLijst&&swLijst.creators)||[]).slice(0,40).map(c => '<div class="mitem"><div class="r1"><span class="nm">'+esc(c.name)+(c.niche?' · '+esc(c.niche):'')+'</span><span class="pr">'+kortN(c.opgegevenVolgers||0)+' '+T('sw.volgersopgave','opgegeven volgers, geen uniek bereik')+'</span></div>'+
           (canEdit?'<div class="s-15zpg3n"><input placeholder="'+T('sw.pitch','Korte pitch...')+'" data-swpitch="'+c.code+'" '+st+' style="flex:1;min-width:8rem;"><button class="obtn primary" data-swvoorstel="'+c.code+'">'+T('sw.werksamen','Werk samen')+'</button></div>':'')+'</div>').join('')+'</div>';
     }
+    if (window.RTGSamenwerkingDossier) html += RTGSamenwerkingDossier.render(sw.dossiers || [], sw.uitnodigingen || [], canEdit, esc);
     el.innerHTML = html;
+    if (window.RTGSamenwerkingDossier) RTGSamenwerkingDossier.bind(el, API, laadSamenwerking, toast);
     // wiring
     el.querySelectorAll('[data-swja]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/beslis', { id: b.dataset.swja, actie: 'accepteren' }); toast(T('sw.geaccept','Samenwerking geaccepteerd.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-swnee]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/beslis', { id: b.dataset.swnee, actie: 'afwijzen' }); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-swvoorstel]').forEach(b => b.addEventListener('click', async () => { const pi = el.querySelector('[data-swpitch="'+b.dataset.swvoorstel+'"]'); try { await API.call('/supplier/samenwerking/voorstel', { naarCode: b.dataset.swvoorstel, bericht: pi?pi.value:'' }); toast(T('sw.verstuurd','Voorstel verstuurd.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-swreageer]').forEach(b => b.addEventListener('click', async () => { const ri = el.querySelector('[data-swreactie="'+b.dataset.swreageer+'"]'); try { await API.call('/supplier/samenwerking/reageer', { oproepId: b.dataset.swreageer, bericht: ri?ri.value:'' }); toast(T('sw.gereageerd','Reactie verstuurd.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-swkies]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/kies', { oproepId: b.dataset.swkies, creatorCode: b.dataset.creator }); toast(T('sw.gekozenok','Creator gekozen; samenwerking staat vast.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
+    el.querySelectorAll('[data-swkies]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/kies', { oproepId: b.dataset.swkies, creatorCode: b.dataset.creator }); toast(T('sw.selectievoorstel','Voorstel klaar; de maker moet nog aanvaarden.')); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-swsluit]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/samenwerking/oproep/sluit', { id: b.dataset.swsluit }); laadSamenwerking(); } catch(e){ toast(e.message); } }));
     const opP = $('#swOpPlaats'); if (opP) opP.addEventListener('click', async () => { const titel = $('#swOpTitel').value.trim(); if (!titel) return; try { await API.call('/supplier/samenwerking/oproep', { titel, omschrijving: $('#swOpOms').value, soort: $('#swOpSoort').value, budget: Number($('#swOpBudget').value)||0 }); toast(T('sw.oproepok','Oproep geplaatst; creators zien het.')); laadSamenwerking(); } catch(e){ toast(e.message); } });
   }
@@ -4690,8 +4791,8 @@
         '<textarea id="mktOms" placeholder="'+T('mkt.oms','Omschrijving')+'" style="width:100%;min-height:4rem;background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.6rem 0.7rem;color:var(--txt);margin-top:0.4rem;"></textarea>'+
         '<div class="s-1s2zw02">'+
           '<input id="mktPlaats" placeholder="'+T('mkt.plaatsnaam','Plaats')+'" style="flex:1;min-width:6rem;background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.55rem 0.6rem;color:var(--txt);">'+
-          '<button class="obtn" id="mktAiOms">'+T('mkt.aioms','AI-omschrijving')+'</button>'+
-          '<button class="obtn" id="mktAiPrijs">'+T('mkt.aiprijs','AI-prijs')+'</button>'+
+          '<button class="obtn" id="mktAiOms">'+T('mkt.omshulp','Omschrijving opzetten')+'</button>'+
+          '<button class="obtn" id="mktAiPrijs">'+T('mkt.prijshulp','Prijs indiceren')+'</button>'+
         '</div>'+
         '<div id="mktAiUit" class="sub" style="margin-top:0.35rem;color:var(--rtg-leesgoud,var(--gold));"></div>'+
         '<label class="s-dpwh9n"><input type="checkbox" id="mktAkkoord" class="h-mt20"><span>'+T('mkt.akkoord','Ik bied alleen toegestane waar aan en houd het netjes en respectvol.')+'</span></label>'+
@@ -4711,10 +4812,10 @@
     const uit = $('#mktAiUit');
     const aiOms = $('#mktAiOms'); if (aiOms) aiOms.addEventListener('click', async () => {
       const titel = $('#mktTitel').value.trim(); if (!titel){ uit.textContent = T('mkt.eerst','Vul eerst een titel in.'); return; }
-      try { const r = await API.call('/supplier/markt/ai', { soort:'beschrijving', titel, beschrijving:$('#mktOms').value.trim(), categorie:$('#mktCat').value, staat:$('#mktStaat').value }); if (r.tekst) $('#mktOms').value = r.tekst; } catch(e){}
+      try { const r = await API.call('/supplier/markt/ai', { soort:'beschrijving', titel, beschrijving:$('#mktOms').value.trim(), categorie:$('#mktCat').value, staat:$('#mktStaat').value }); if (r.tekst) $('#mktOms').value = r.tekst; uit.textContent = r.ai === false ? 'Vaste invulhulp · bron: '+(r.bron||'ingevoerde velden')+'. Controleer de omschrijving zelf.' : ''; } catch(e){}
     });
     const aiPr = $('#mktAiPrijs'); if (aiPr) aiPr.addEventListener('click', async () => {
-      try { const r = await API.call('/supplier/markt/ai', { soort:'prijs', titel:$('#mktTitel').value.trim(), categorie:$('#mktCat').value, staat:$('#mktStaat').value }); if (r.prijs && !$('#mktPrijs').value) $('#mktPrijs').value = r.prijs.midden; uit.textContent = r.tekst||''; } catch(e){}
+      try { const r = await API.call('/supplier/markt/ai', { soort:'prijs', titel:$('#mktTitel').value.trim(), categorie:$('#mktCat').value, staat:$('#mktStaat').value }); if (r.prijs && !$('#mktPrijs').value) $('#mktPrijs').value = r.prijs.midden; uit.textContent = (r.ai === false ? 'Lokale prijsregel · bron: '+(r.bron||'richtprijsregels')+'. ' : '')+(r.tekst||''); } catch(e){}
     });
 /* iets op de marktplaats plaatsen */
     const plaatsBtn = $('#mktPlaatsBtn'); if (plaatsBtn) plaatsBtn.addEventListener('click', async () => {
@@ -8378,6 +8479,7 @@
       '<div class="note-soft">'+T('bh.note','Dicht = leden kunnen direct niet meer bestellen of reserveren; de kaart blijft zichtbaar. Alles wordt gelogd.')+'</div></div>'+
       kaartConnection() +
       kaartGeschikt() +
+      '<div class="card" id="bedrijfsprofiel"><h3>'+T('dna.titel','Uw bedrijfsinrichting')+'</h3><p>'+T('dna.intro','Vergelijk een uitbreiding zonder uw huidige inrichting te veranderen.')+'</p><button type="button" class="obtn" data-dna-open>'+T('dna.open','Bekijk activiteiten')+'</button><div data-dna-inhoud></div></div>'+
       '<div class="card"><div class="tt-h">'+T('bh.more','Verder beheren')+'</div>'+
       '<div class="s-130lboj">'+T('bh.tips','Menukaart bewerken doet u onder Menu. Tafels onder Tafels. Kamers en prijzen onder Kamers. Personeel en pincodes onder Team.')+'</div></div>'+
       '<div class="card"><div class="tt-h">Magnaat Partnerstudio</div><div class="note-soft">Bouw een veilige digitale tweeling van uw echte bedrijf en train personeel zonder echt geld, klantdata of productieacties.</div><div class="tt-add"><a class="obtn primary" href="/apps/magnaat-partnerstudio.html">Open Partnerstudio</a></div></div>'+
@@ -8395,6 +8497,7 @@
     }));
     koppelGeschikt(el, async () => { await refresh(); openTab('beheer'); });
     koppelConnection(el, async () => { await refresh(); openTab('beheer'); });
+    koppelBedrijfsprofiel(el);
     const lp = $('#bhLuchtPctZet'); if (lp) lp.addEventListener('click', async () => {
       try { await API.call('/supplier/settings', { luchtToeslagPct: Number($('#bhLuchtPct').value) }); toast(T('bh.saved','Opgeslagen, leden zien het direct.')); await refresh(); openTab('beheer'); } catch(e){ toast(e.message); }
     });
@@ -9873,6 +9976,55 @@
       try { await API.call('/supplier/settings', { geschikt }); toast(T('bh.saved','Opgeslagen, leden zien het direct.')); if (klaar) klaar(); }
       catch(e){ toast(e.message); }
     });
+  }
+  /* Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag.
+     Oude antwoorden mogen een vervangen scherm of sessie niet vullen. */
+  function koppelBedrijfsprofiel(el) {
+    const kaart = el.querySelector('#bedrijfsprofiel');
+    if (!kaart) return;
+    const open = kaart.querySelector('[data-dna-open]'), inhoud = kaart.querySelector('[data-dna-inhoud]');
+    const token = API.token;
+    const actueel = () => kaart.isConnected && API.token === token && actor().manager;
+    let profiel, keuzes, aanvraag = 0;
+    open.addEventListener('click', async () => {
+      const ronde = ++aanvraag;
+      open.disabled = true;
+      inhoud.textContent = T('dna.laden','Bedrijfsprofiel laden…');
+      try {
+        const r = await API.call('/supplier/werkvormen', {});
+        if (!actueel() || ronde !== aanvraag) return;
+        profiel = r.profiel; keuzes = r.voorstelKeuzes;
+        const handmatig = new Set(r.vormen.filter(v => v.handmatig).map(v => v.id));
+        inhoud.innerHTML = '<p>'+esc(T('dna.nu','Huidige activiteiten'))+': '+r.vormen.map(v => esc(v.label)).join(', ')+'.</p>'+
+          '<form data-dna-form><fieldset><legend>'+esc(T('dna.keuze','Handmatige aanvullingen vergelijken'))+'</legend>'+
+          keuzes.map(k => '<label class="room-row"><span>'+esc(k.label)+'</span><input type="checkbox" name="werkvorm" value="'+esc(k.id)+'"'+(handmatig.has(k.id)?' checked':'')+'></label>').join('')+
+          '</fieldset><p>'+esc(T('dna.grens','Dit schakelt niets in of uit. Automatisch afgeleide activiteiten blijven bestaan zolang hun bron bestaat.'))+'</p>'+
+          '<button class="obtn" type="submit">'+esc(T('dna.vergelijk','Vergelijk voorstel'))+'</button></form><div data-dna-resultaat role="status" aria-live="polite"></div>';
+        inhoud.querySelector('form').addEventListener('submit', vergelijk);
+        inhoud.querySelector('form').addEventListener('change', () => {
+          ++aanvraag;
+          inhoud.querySelector('[data-dna-resultaat]').textContent = T('dna.opnieuw','Keuze gewijzigd. Vergelijk opnieuw.');
+        });
+      } catch (e) { if (actueel() && ronde === aanvraag) inhoud.textContent = e.message; }
+      finally { if (actueel()) open.disabled = false; }
+    });
+    async function vergelijk(e) {
+      e.preventDefault();
+      if (!actueel()) return;
+      const ronde = ++aanvraag, resultaat = inhoud.querySelector('[data-dna-resultaat]');
+      const extraVormen = Array.from(inhoud.querySelectorAll('input[name="werkvorm"]:checked')).map(x => x.value);
+      resultaat.textContent = T('dna.rekenen','Voorstel vergelijken…');
+      try {
+        const r = await API.call('/supplier/werkvormen/voorstel', { profielVersie: profiel.versie, extraVormen });
+        if (!actueel() || ronde !== aanvraag) return;
+        const namen = ids => ids.map(id => (keuzes.find(k => k.id === id) || {}).label || id).join(', ') || T('dna.geen','geen');
+        resultaat.textContent = T('dna.resultaat','Voorstel, niets geactiveerd.')+' '+
+          T('dna.erbij','Activiteiten erbij')+': '+namen(r.verschil.activiteitenToegevoegd)+'. '+
+          T('dna.eraf','Activiteiten eraf')+': '+namen(r.verschil.activiteitenVerwijderd)+'. '+
+          T('dna.bron','Andere onderbouwing')+': '+namen(r.verschil.activiteitenGewijzigd)+'. '+
+          T('dna.controle','Vergunningen, rechten, abonnement en operationele inrichting zijn hiermee niet beoordeeld.');
+      } catch (fout) { if (actueel() && ronde === aanvraag) resultaat.textContent = fout.message; }
+    }
   }
 /* Een algemene reserveringsschakelaar geeft RTG geen toestemming voor een
    Connection-programma. De serverprojectie bepaalt de beschikbare keuzes. */

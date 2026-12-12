@@ -89,6 +89,21 @@ async function federatief() {
 }
 
 for (const [naam, maak] of [['klassiek', klassiek], ['federatief', federatief]]) {
+  test(naam + ': tegenstrijdig foutantwoord met betaalbewijs blijft onbekend en behoudt herstelclaim', async () => {
+    const x = await maak(), boek = x.pay.boekAsync;
+    x.pay.boekAsync = async b => ({ ...await boek(b), status: 402, error: 'Tegenstrijdige provideruitkomst' });
+    const r = await x.betaal(mag);
+    assert.equal(r.status, naam === 'klassiek' ? 502 : 503);
+    assert.ok(x.claim(), 'een bon plus fout is geen zekere weigering');
+    assert.equal(!!x.betaald(), false);
+    assert.equal(x.boekingen.size, 1);
+    x.pay.vrijgavePoort.intern = () => { assert.fail('herstel mag niet opnieuw innen'); };
+    assert.equal((await x.betaal(dicht)).ok, true);
+    assert.equal(x.betaald(), true);
+    assert.equal(x.pogingen.length, 1);
+    assert.equal(x.lezingen.length, 1);
+  });
+
   test(naam + ': gesloten of ontbrekende Pay-poort creëert geen eerste claim of geldbeweging', async () => {
     for (const poort of [dicht, undefined]) {
       const x = await maak(), voor = x.rij();

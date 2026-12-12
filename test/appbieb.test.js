@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop } = require('./helper');
+const { maakBetaaldRtgTestaccount, startServer, stop } = require('./helper');
 const { APPS } = require('../server/kern/appbieb');
 
 function api(base, pad, body, token) {
@@ -24,6 +24,7 @@ test.before(async () => {
   base = srv.base;
   const reg = await api(base, '/api/auth/register', { name: 'App Liefhebber', email: 'apps@x.nl', phone: '0612345678',
     password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  maakBetaaldRtgTestaccount(TMP, 'apps@x.nl');
   lid = reg.body.token;
   assert.ok(lid, 'lid-registratie geeft een token');
 });
@@ -112,4 +113,21 @@ test('4. op het startscherm zetten en er weer afhalen: idempotent, per lid', asy
 test('5. zonder inlog blijft de bibliotheek dicht', async () => {
   assert.equal((await api(base, '/api/mall/apps', {})).status, 401);
   assert.equal((await api(base, '/api/mall/apps/installeer', { id: APPS[0].id })).status, 401);
+});
+
+
+test('lege bibliotheek lezen en geweigerd verwijderen bewaren niets; installeren wel', () => {
+  const db = { data: {} }; let saves = 0;
+  const { appbieb } = require('../server/kern/appbieb').maakAppbieb({ db, save: () => { saves++; } });
+  assert.deepEqual(appbieb.mijnApps('nieuw-lid'), []);
+  assert.equal(appbieb.verwijder('nieuw-lid', APPS[0].id).status, 404);
+  assert.deepEqual(db.data, {});
+  assert.equal(saves, 0);
+  assert.equal(appbieb.installeer('nieuw-lid', APPS[0].id).aantal, 1);
+  assert.deepEqual(db.data.appInstallaties['nieuw-lid'], [APPS[0].id]);
+  assert.equal(appbieb.installeer('nieuw-lid', APPS[0].id).alGeinstalleerd, true);
+  assert.equal(saves, 1);
+  assert.equal(appbieb.verwijder('nieuw-lid', APPS[0].id).status, 200);
+  assert.deepEqual(appbieb.mijnApps('nieuw-lid'), []);
+  assert.equal(saves, 2);
 });

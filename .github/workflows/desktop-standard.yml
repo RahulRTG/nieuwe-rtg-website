@@ -16,7 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         width: [1440, 390]
-    runs-on: ubuntu-latest
+    # Playwright's pinned WebKit --with-deps list targets the 24.04 image.
+    runs-on: ubuntu-24.04
     # De mobiele scherf installeert bewust zowel Chromium als WebKit. Op een
     # koude GitHub-run kan alleen die gecontroleerde installatie al ruim twintig
     # minuten kosten; de kwaliteitsproeven mogen daardoor niet onuitgevoerd
@@ -38,6 +39,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
       - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
       - run: node scripts/browserinstall.js
       - if: matrix.width == 390
         run: npx playwright install --with-deps webkit
@@ -74,7 +83,8 @@ jobs:
     # ontbrekende browser een fout en geen stille overslag. Wat WebKit hier niet
     # kan (een virtuele passkey) staat op de iPhone-checklist.
     name: Kernroutes in WebKit (Safari-motor)
-    runs-on: ubuntu-latest
+    # Keep the Safari-motor runner aligned with Playwright's supported apt set.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -85,6 +95,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: npm
       - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
       - run: npx playwright install --with-deps webkit
       - run: node --test --test-concurrency=1 test/kantoordeur.e2e.js test/rtg-edge-2.e2e.js test/rahulscherm.e2e.js test/paytegoed.e2e.js test/reisschermen.e2e.js test/experience-travel.e2e.js
         env:

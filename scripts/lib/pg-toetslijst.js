@@ -3,6 +3,14 @@ const crypto = require('crypto');
 
 const TOETSEN = Object.freeze([
   'test/pg.test.js',
+  'test/appstore-uitnodiging.pg.test.js',
+  'test/experience-collectie.pg.test.js',
+  'test/experience-crash.pg.test.js',
+  'test/werkcontext-collectie.pg.test.js',
+  'test/werkcontext-crash.pg.test.js',
+  'test/experience-workos.pg.test.js',
+  'test/experience-workos-http.pg.test.js',
+  'test/experience-workos-regels.pg.test.js',
   'test/living-world.pg.test.js',
   'test/loop-fabric.pg.test.js',
   'test/library.pg.test.js',
@@ -37,6 +45,8 @@ const TOETSEN = Object.freeze([
   'test/postgres-requestcommit.pg.test.js',
   'test/inlog-appendmerge.pg.test.js',
   'test/accounts-requestcommit.pg.test.js',
+  'test/kyc-restanten-multi-instance.pg.test.js',
+  'test/kyc-berichten.pg.test.js',
   'test/duurzaamheid-pg.test.js',
   'test/pgaccounts.test.js',
   'test/chaos.pg.test.js',
@@ -58,8 +68,12 @@ const TOETSEN = Object.freeze([
   'test/kritiekspoor-auditboek.pg.test.js',
   'test/auditspoor-atomair.pg.test.js',
   'test/collectie-meervoudig.pg.test.js',
+  'test/appstore-media-opslag.test.js',
   'test/aanmelding-workers.pg.test.js',
-  'test/aanmelding-crash.pg.test.js'
+  'test/aanmelding-crash.pg.test.js',
+  'test/bedrijf-eigenaar-account.pg.test.js',
+  'test/werkcontract-concern-http.pg.test.js',
+  'test/abonnementen-keten.pg.test.js'
 ]);
 
 const toetslijstSha256 = crypto.createHash('sha256').update(TOETSEN.join('\n') + '\n').digest('hex');

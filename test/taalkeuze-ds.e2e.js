@@ -40,6 +40,10 @@ async function open(pad, spreken = false) {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(spraak => {
     localStorage.setItem('rtg_lang', 'nl');
+    /* Deze kleine losstaande componentserver heeft niet de RTG-voordeur die
+       de production policy injecteert. Een expliciete fixture is nodig om
+       browserherkenning hier bewust toe te staan. */
+    window.RTGAIBeleid = { browserSpraakherkenning: true };
     if (spraak) window.SpeechRecognition = class { constructor() { window.spraak = this; } start() { this.gestart = true; } };
   }, spreken);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);

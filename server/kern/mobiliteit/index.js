@@ -45,7 +45,7 @@
 
 function maakMobiliteit(state) {
   const { db, save, crypto, schoon, codenaamVan, haversine, etaMinutes, notify,
-    findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, bewerkCollectie, afwezigOp } = state;
+    findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, bewerkCollectie, afwezigOp, zaakAbonnement } = state;
 
   const nu = () => new Date().toISOString();
   const id = p => (p || 'mb') + crypto.randomBytes(4).toString('hex');
@@ -64,7 +64,7 @@ function maakMobiliteit(state) {
      gedrag: assets leunt op het register, de opdracht op plekken en het
      register, matching op assets, dispatch op alledrie. */
   const ctx = { db, save: mobSave, crypto, schoon, nu, id, codenaamVan, haversine, etaMinutes,
-    notify, findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, afwezigOp };
+    notify, findSupplier, logActivity, sseToOffice, sseToCustomer, pay, ovPrijsVan, accounts, afwezigOp, zaakAbonnement };
 
   ctx.opslag = opslag;   // de enige db-aanraking; zie ./opslag.js
 
@@ -119,13 +119,7 @@ function maakMobiliteit(state) {
 
   const reiziger = require('./reiziger')({ ctx, schoon });
 
-  /* ctx.save is de gerichte mobiliteitscommit voor de deelmodules. Hij mag
-     nooit als `save` naar de gedeelde kern lekken: kernlaag6 voegt dit
-     antwoord met Object.assign samen en zou dan de algemene opslagfunctie
-     vervangen. Dat liet een WerkOS-route 200 antwoorden terwijl alleen de
-     mobiliteitscollecties waren nagekeken en de werkruimte na SIGKILL weg was.
-     Naar buiten blijft daarom de oorspronkelijke, algemene save zichtbaar. */
-  return Object.assign({}, ctx, reiziger, { save });
+  return require('./publiek')({ ctx, reiziger });
 }
 
 module.exports = { maakMobiliteit };

@@ -12,10 +12,7 @@
    is een regel erbij, en de afleiders komen uit de tabel zelf -- dus altijd
    uit dezelfde soort en nooit een lachwekkende keuze die het antwoord
    weggeeft. */
-const crypto = require('crypto');
-const r = n => crypto.randomInt(0, n);
-const kies = arr => arr[r(arr.length)];
-function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const { r, kies, schud } = require('./leerstof-gen/toeval');
 
 const GENW = {
   /* Twee kolommen aan elkaar koppelen, heen en (als g.terug er staat) terug.

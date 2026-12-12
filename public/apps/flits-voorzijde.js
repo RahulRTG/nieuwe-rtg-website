@@ -14,7 +14,8 @@ let meldT;
 const zeg = t => { const m = $('#melding'); m.textContent = t; m.classList.add('toon');
   clearTimeout(meldT); meldT = setTimeout(() => m.classList.remove('toon'), 3200); };
 // rustige spraak, alleen als het ertoe doet (nadering); geen gebabbel
-const spreek = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) {} };
+const browserSpraaksyntheseMag = () => !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraaksynthese === true);
+const spreek = t => { if (!browserSpraaksyntheseMag()) return; try { const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) {} };
 const el = (tag, klasse, tekst) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (tekst != null) e.textContent = tekst; return e; };
 const km = n => new Intl.NumberFormat(document.documentElement.lang || 'nl', { maximumFractionDigits: 1 }).format(n);
 

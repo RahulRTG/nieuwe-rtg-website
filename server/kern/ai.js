@@ -17,10 +17,10 @@ const AI_TONE = {
 
 const { naamEn } = require('../talen');
 const { dagContext } = require('./context');
-// Geen AI-taal: de schrobber gaat over alles wat Rahul zegt, ook over de vaste
-// regelantwoorden (die komen niet langs een model, dus een prompt helpt daar niet).
+// Schrob alle Rahul-uitvoer, ook regelantwoorden.
 const { schrob } = require('./rahul/taal');
 const meting = require('./ai/routermeting');
+const regelsEerst = require('./ai/regels-eerst');
 /* De overnameregel woont in de servicelaag en niet hier: welke pas een mens
    kent, is geen eigenschap van de AI. Pure module, geen state -- zie
    kern/service/mens.js. */
@@ -43,21 +43,19 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
     AI_TONE, naamEn, dagContext, stemmingVoor, geloofRegel };
   const { aiSystemPrompt, cannedAnswer } = require('./ai/prompt')(ctx);
 
-  /* Geeft { text, lang }: met AI antwoordt Rahul direct in de taal van het
-     lid; zonder AI proberen we het regelantwoord te vertalen en anders blijft
-     het Nederlands, eerlijk gelabeld met de echte taal van de tekst. */
+  // Geeft tekst plus de taal die werkelijk is uitgevoerd.
   async function generateAiReply(tier, convo, lang, key) {
     lang = lang || 'nl';
     const gesprek = gesprekVan(convo);
     const last = gesprek.length ? gesprek[gesprek.length - 1].content : '';
 
-    // de eigen reis mee: zonder reis noemt Rahul geen bestemming. Staat hier
-    // omdat de schaduwmeting hem ook nodig heeft; tweemaal opzoeken is twee
-    // waarheden.
+    // Een reis hoort bij het lid en wordt een keer gelezen voor alle paden.
     const eigenReis = (ledenInhoudVan ? (ledenInhoudVan(key) || {}) : {}).trip || null;
 
+    // Opt-in: alleen een gesloten Nederlands contract slaat het model over.
+    const regel = process.env.RTG_REGELS_EERST === '1' && lang === 'nl' && regelsEerst.voor(last, tier, eigenReis);
     let modelTekst = null;
-    if (anthropic && gesprek.length && gesprek[gesprek.length - 1].role === 'user') {
+    if (!regel && anthropic && gesprek.length && gesprek[gesprek.length - 1].role === 'user') {
       try {
         // de prompt pas met een model: nooit stil afgekapt (kern/ai/chatpakket.js)
         const pak = chatPakket({ delen: aiSystemPrompt(tier, lang, key, true), convo, toon: AI_TONE,
@@ -69,12 +67,11 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
       } catch (e) { console.error('Claude-fout (rahul):', e.message); }
     }
 
-    /* DE SCHADUWMETING (kern/ai/routermeting.js, EXECUTIE.md blok 8). Beslist
-       niets -- het antwoord hierboven is al gevormd. Staat NA de modelpoging,
-       anders is `modelNodig` bij het tellen nog niet bekend. */
+    // De meter beslist nooit.
     const keuze = meting.meet(last, { ingang: 'chat', pas: tier, reis: eigenReis,
       modelAntwoordde: modelTekst !== null });
 
+    if (regel) return regelsEerst.antwoord(regel, keuze);
     if (modelTekst !== null)
       return { text: schrob(modelTekst), lang, techniek: 'ai', waarom: keuze.reden, schaduw: keuze.techniek };
     const canned = schrob(cannedAnswer(last, tier, eigenReis));
@@ -89,33 +86,22 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
 
   function convOf(userId) { const md = accounts.getMemberState(userId) || {}; return md.conversation || []; }
 
-  async function memberSays(user, text, channel, lang) {
+  async function memberSays(user, text, channel, lang, opties = {}) {
     const md = accounts.getMemberState(user.id) || {};
     md.conversation = md.conversation || [];
     md.conversation.push({ from: 'member', text: String(text).slice(0, 1000), lang: lang || 'nl', at: new Date().toISOString(), channel });
-    if (user.tier === 'rtg') {
-      // Rahul (AI) antwoordt meteen, in de taal van het lid.
-      const reply = await generateAiReply(user.tier, md.conversation, lang, 'user-' + user.id);
-      md.conversation.push({ from: 'rahul', text: reply.text, lang: reply.lang, at: new Date().toISOString(), channel: 'rahul' });
+    const concierge = user.tier === 'lifestyle' || user.tier === 'business';
+    if (!concierge) {
+      // Gratis/nazorg krijgt service, niet stilzwijgend een betaald AI-model.
+      const metAi = user.tier === 'rtg' && opties.betaaldeAi !== false;
+      const reply = metAi
+        ? await generateAiReply(user.tier, md.conversation, lang, 'user-' + user.id)
+        : { text: 'Voor hulp bij uw account, betaling of nazorg kunt u een medewerker vragen. Bekijk uw hulpvragen via Hulp in de app.', lang: 'nl' };
+      md.conversation.push({ from: metAi ? 'rahul' : 'service', text: reply.text,
+        lang: reply.lang, at: new Date().toISOString(), channel: metAi ? 'rahul' : 'service' });
 
-      /* HIER STOND `md.needsConcierge = false;` EN VERDER NIETS.
-
-         Dat was geen bug maar de merkregel, eerlijk uitgevoerd: de RTG Pass
-         krijgt De Rechterhand niet. Het GEVOLG was wel een gebrek -- een
-         RTG-lid dat in de chat om een mens vroeg, kwam nergens uit. Er was een
-         mens voor hem (de ledenbalie helpt elk lid), en de melder was de enige
-         die niet bij hem kon.
-
-         De regel blijft dus staan, met de betekenis die hij hoorde te hebben:
-         geen CONCIERGE. Dat is iets anders dan geen mens. Vraagt het lid om
-         een mens, dan gaat dat verzoek naar RTG Service, dat er een zaak van
-         maakt en hem bij het team Leden neerlegt. De concierge-inbox blijft
-         onaangeroerd -- die is en blijft van Lifestyle en Business.
-
-         WAAROM DE ANDERS-TAK LUID IS. Zonder haak zou dit stilletjes terugvallen
-         op precies het gedrag dat hersteld moest worden, en niemand zou het
-         merken. Een lid dat om een mens vraagt en niets hoort, is de duurste
-         stille breuk die deze laag kan hebben (LAT.md regel 5). */
+      // Een mens is een ondergrens; concierge-uitvoering blijft van B/L.
+      // Zonder servicehaak niet doen alsof het verzoek is aangekomen.
       md.needsConcierge = false;
       if (mensLaag.vraagtOmMens(text)) {
         if (overdracht) {
@@ -133,7 +119,7 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
     md.conversation = md.conversation.slice(-120);
     accounts.saveMemberState(user.id, md);
     broadcastSync([user.tier], 'chat');
-    if (user.tier !== 'rtg') sseToOffice('sync', { scope: 'concierge' });
+    if (concierge) sseToOffice('sync', { scope: 'concierge' });
   }
 
   /* Een uitwisseling die AL heeft plaatsgevonden vastleggen in het gesprek.

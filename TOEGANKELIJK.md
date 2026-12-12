@@ -8,6 +8,44 @@ De regel voor dit bestand is dezelfde als voor `BELOFTE.md`: **wat hier als
 "kan" staat, is gemeten. Wat niet gemeten is, staat als niet gemeten.** Een
 groene poort is geen bewijs dat iemand het kan.
 
+**Meetbereik bijgewerkt op 9 december 2026:** de automatische scan en het
+samengevoegde oordeel lezen nu de centrale fysieke HTML-inventaris: 330 bronnen,
+waarvan 316 appdocumenten en 14 publieke of ontwerpsysteemdocumenten. De oude
+selectie van apps plus 404 miste dertien documenten. Telefoon, tablet en de drie
+thema's wegen nu ook mee wanneer CI de delen samenvoegt; ontbrekende
+routewaarnemingen gelden als ontbrekend bewijs. Het budget geldt eenmaal over
+de hele ronde. De 14 publieke en ontwerpsysteemdocumenten zijn na herstel van
+kleine losse links en de tekstkleur boven donkere oefenomgevingen opnieuw in
+de echte browser gemeten: nul gevonden structuur-, contrast-, aanraak- of
+layoutgebreken in die rondes. Dit is gericht bewijs, geen nieuwe volledige
+platformmeting of menselijke toegankelijkheidsacceptatie. De oudere cijfers
+hieronder blijven historische metingen op hun genoemde datum.
+
+**Volledige bronronde en gerichte reparatie, 9 december 2026:** de schone
+kandidaat `1f7a39df7` is over alle 330 bronnen gemeten: 990 sessiewaarnemingen,
+660 telefoonwaarnemingen, 330 tabletwaarnemingen en 990 themawaarnemingen.
+Het gezamenlijke oordeel wees drie hoofdacties voor linkshandigen af:
+Berichten, zijn oude berichtenadres en Magnaat. De overige gemeten structuur,
+contrasten, breedte en aanraakmaten hadden geen bevindingen, ook onder 44px.
+De drie hoofdacties gebruiken nu op telefoonformaat de volle inhoudsbreedte.
+De gesprekknop is naar de bestaande DS-knop verhuisd; de concurrerende oude
+knopstijlen zijn verwijderd. Alle standaardronden op deze drie routes zijn
+opnieuw zonder bevindingen gemeten. Daarnaast zijn beide handen op 320, 390
+en 834px bediend: achttien geslaagde combinaties, inclusief het openen van
+het echte gesprekvenster of de missie.
+
+De beeldcontrole vond ook een zoekhint die de gewone tekstmeter niet zag:
+1,07:1 op het lichte zoekveld. De vaste lichte erfeniskleur is verwijderd;
+de hint haalt in de gerichte nameting 7,98:1. De tekst over de foto boven dit
+veld blijft een afzonderlijk te beoordelen vlak. Van de 74.442 zichtbare
+tekstwaarnemingen in de volledige ronde kon de meter er 67.714 wegen; bij
+6.728 was de achtergrond niet berekenbaar. Ook 486 telefoonwaarnemingen
+zonder aangewezen hoofdactie vragen classificatie per route en toestand.
+Dat zijn geen bewezen bruikbare interacties. De schaduwassen vonden in hun
+afgeleide bereik geen contrastfouten, maar wegen nog niet mee in de poort.
+De gerichte reparatie vervangt geen nieuwe volledige ronde op de uiteindelijke
+kandidaat, volledige rol-/taakdekking of menselijke toegankelijkheidsacceptatie.
+
 Gemeten op **17 augustus 2026** over alle 259 schermen, ingelogd én uitgelogd,
 op telefoonformaat (390x844).
 
@@ -296,17 +334,37 @@ in de veronderstelling dat hij het kan volgen. Het kantoor ziet die stand op
 `/api/office/service/kanalen`, met het gevolg erbij in gewone woorden -- anders
 leest een rode regel als een ontbrekend extraatje.
 
+**In de strikte AI-vrije stand (`RTG_AI_UIT=1`) gaat dit verder.** Ook als een
+browser zelf spraakherkenning aanbiedt, wordt die niet gestart; externe, lokale
+en toestelmodelinference staan dan eveneens uit. De getypte invoer en de
+meeleesbaan blijven beschikbaar. Dat is een bewuste grens: de app belooft geen
+spraakvoorziening die in deze stand toch een model of browserdienst nodig heeft.
+Een directe ondertitelvraag krijgt in die stand een handmatige tijdregelkaart
+in plaats van een serverfout; een Salon-maker kan de cues zelf invullen of
+vastleggen dat er geen gesproken tekst is.
+
+**Afgebakende media-invoer (7 december 2026):** een Salon-maker kan bestaande
+RTG-tijdregels uit een JSON-bestand importeren; de app controleert en koppelt ze
+automatisch aan de video. Ze worden niet uit het geluid herkend. Bij foto's
+bouwt de app een beschrijving uit opgegeven onderwerp, handeling en plaats;
+zij herkent geen beeldinhoud en toetst de juistheid niet. De browserproef meet
+invoer, weigering, publiceren en herladen, geen begrijpelijkheid voor echte
+gebruikers of gelijkwaardigheid met vrije spraak- en beeldherkenning.
+
 **De twee uitzendingen staan er anders voor, en die twee verschillen onderling.**
 Zichzelf ondertitelen helpt hier niet: dit is eenrichting, de kijker spreekt niet.
 Daarvoor is een tweede weg nodig -- de ZENDER laten ondertitelen -- en bij SOS
 betekent dat dat het geluid van iemand in nood door een model gaat. Dat besluit
 wordt hier niet stilzwijgend genomen.
 Het Podium heeft al een tekstbaan: de kanaalchat naast de uitzending, met
-`aria-live`, waarin de uitzender kan meeschrijven. Het SOS-scherm heeft er geen.
-Dat is de eerlijke stand en niet een gat dat nog even gedicht wordt: **wie doof
-is kan geen SOS-dienst draaien**, want daar komt het geluid van een lid in nood
-binnen en er is niets dat het opschrijft. Een noodscherm is niet de plek om er
-ongevraagd iets bij te zetten; dat is een besluit dat RTG neemt.
+`aria-live`, waarin de uitzender kan meeschrijven. Sinds de no-AI-herstelronde
+heeft het SOS-scherm daarnaast een **handmatige tekstbaan naar RTG-kantoor**:
+na een open SOS kan het lid typen, ook wanneer camera, microfoon of spraakmodel
+niet werkt. De regel wordt bij de SOS bewaard en verschijnt voor de meldkamer
+als *handmatig getypt*; een lokale transcriptie blijft nadrukkelijk als zodanig
+gemarkeerd. Die tekstbaan alarmeert geen hulpdiensten op zichzelf en vervangt
+geen gesprek met 112 -- het is een zelfstandige, modelvrije manier om de
+meldkamer informatie te geven terwijl het kantoor handelt.
 
 De keuring houdt dit vast en niet alleen dit document: een gesprek dat de
 tekstbaan verliest, laat `npm run check` regel 49 zakken -- gemeten door hem uit

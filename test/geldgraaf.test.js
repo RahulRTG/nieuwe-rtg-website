@@ -17,9 +17,11 @@
    Draai los: node --test test/geldgraaf.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { startServer, stop } = require('./helper');
 
 let srv, base;
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-geldgraaf-'));
 
 const api = (pad, body, token) => fetch(base + pad, {
   method: 'POST',
@@ -37,11 +39,11 @@ const MINI_PNG = 'data:image/png;base64,' +
 let teller = 0;
 async function versLid() {
   const t = Date.now() + '-' + (teller++);
-  const r = await api('/api/auth/register', {
-    name: 'Graaf Toets', email: 'geldgraaf-' + t + '@toets.example',
-    password: 'geheim123', geboortedatum: '1985-05-05', tier: 'rtg'
-  });
-  assert.ok(r.body.token, 'registreren hoort een token te geven, kreeg: ' + JSON.stringify(r.body).slice(0, 160));
+  const email = 'geldgraaf-' + t + '@toets.example';
+  require('./lib/historisch-account')(TMP, { name: 'Graaf Toets', email,
+    password: 'geheim123', tier: 'rtg' });
+  const r = await api('/api/auth/login', { login: email, password: 'geheim123', pasApp: 'rtg' });
+  assert.ok(r.body.token, 'het historische regressielid hoort een token te geven, kreeg: ' + JSON.stringify(r.body).slice(0, 160));
   const kyc = await api('/api/verify/upload', { image: MINI_PNG }, r.body.token);
   assert.equal(kyc.status, 200, 'het paspoort hoort aangenomen te worden: ' + JSON.stringify(kyc.body).slice(0, 160));
   return r.body.token;
@@ -51,10 +53,11 @@ async function versLid() {
    terugvalpad, en met een sleutel uit de omgeving zou hij stil een
    modelantwoord toetsen in plaats van de som. */
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', GEMINI_API_KEY: '', GOOGLE_API_KEY: '' } });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP,
+    ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', GEMINI_API_KEY: '', GOOGLE_API_KEY: '' } });
   base = srv.base;
 });
-test.after(() => stop(srv));
+test.after(() => { stop(srv); try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} });
 
 /* 2a. Een vers lid krijgt een staande cockpit in exact de contractvorm.
    Bronnen mogen stil melden (dat is eerlijkheid, geen fout), maar de cockpit
@@ -286,7 +289,10 @@ test('rahul zonder AI-sleutel rekent met de echte vrijCenten en noemt het euro-b
   const r = await api('/api/geld/rahul', { vraag: 'Kan ik deze maand nog 1000 euro uitgeven?' }, tok);
   assert.equal(r.status, 200);
   assert.equal(r.body.ok, true);
-  assert.equal(r.body.demo, true, 'zonder sleutel hoort het rekenpad te antwoorden, niet een model');
+  assert.equal(r.body.ai, false, 'zonder sleutel hoort het rekenpad te antwoorden, niet een model');
+  assert.equal(r.body.modus, 'regels');
+  assert.equal(r.body.bron, 'geldgraaf-regels');
+  assert.equal(r.body.demo, undefined, 'een echte regelberekening is geen demo');
 
   /* De euro-omzetting hier nagerekend langs een EIGEN weg (centen uit de
      cockpit, zelf geformatteerd): het antwoord moet het bedrag noemen
@@ -301,4 +307,15 @@ test('rahul zonder AI-sleutel rekent met de echte vrijCenten en noemt het euro-b
   /* De huisregel bewaakt zich ook in het terugvalpad: een uitgave van 1000
      euro past niet in 500, dus het antwoord raadt af en belooft niets. */
   assert.match(r.body.antwoord, /raad ik af/i, 'boven de vrije ruimte hoort het antwoord af te raden');
+});
+
+test('de sociale uitlegroutes lezen via hun eigen doorkijk zonder een besluit uit te voeren', async () => {
+  const tok = await versLid();
+  const r = await api('/api/sociaal/rahul', { vraag: '' }, tok);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.ok, true);
+  assert.equal(typeof r.body.antwoord, 'string');
+  assert.ok(Array.isArray(r.body.gegevens));
+  const geweigerd = await api('/api/sociaal/rahul', {}, 'ongeldige-sessie');
+  assert.equal(geweigerd.status, 401);
 });

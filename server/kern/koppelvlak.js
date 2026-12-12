@@ -53,7 +53,7 @@ function buitenDeKaart(s) {
    nagekeken naam is niet half betrouwbaar maar onbetrouwbaar, en een kaart uit
    een specificatie die niemand heeft geopend is dat helemaal -- ook als er
    toevallig geen veld meereist. */
-function staatVan(s, onbev) {
+function koppelvlakBevestiging(s, onbev) {
   const bevestigd = !!s.gelezen && onbev.length === 0;
   const reden = [];
   if (!s.gelezen) reden.push('de specificatie van ' + s.naam + ' is nooit gelezen (' + s.bron + ')');
@@ -83,7 +83,7 @@ function naarBuiten(canoniek, standaard) {
   }
   return Object.assign({ ok: true, standaard, naam: s.naam, velden: uit, weggelaten: weg, kanNiet: s.kanNiet,
     uitleg: 'Wat ' + s.naam + ' niet kan dragen, staat hierboven. Een koppeling die dat verzwijgt, laat de ontvanger denken dat hij alles heeft.' },
-  staatVan(s, onbev));
+  koppelvlakBevestiging(s, onbev));
 }
 
 /* Van buiten naar binnen. Alles wat niet op de kaart staat wordt geweigerd en
@@ -102,7 +102,7 @@ function naarBinnen(extern, standaard) {
   }
   return Object.assign({ ok: true, standaard, naam: s.naam, velden: uit, geweigerd,
     uitleg: 'Geweigerde velden zijn niet bewaard "voor later": ons model volgt geen koppelvlak. Hoort een veld er wel bij, dan komt het op de kaart en niet in een uitzondering.' },
-  staatVan(s, onbev));
+  koppelvlakBevestiging(s, onbev));
 }
 
 /* `staatVan` staat in de uitvoer omdat hij anders niet te beproeven is. Sinds
@@ -111,4 +111,4 @@ function naarBinnen(extern, standaard) {
    echte data -- en een regel zonder voorbeeld is een regel die je niet hebt
    zien werken. Met een verzonnen kaart is hij wel te beproeven; zie
    test/overdracht.test.js. */
-module.exports = { naarBuiten, naarBinnen, STANDAARDEN, staatVan };
+module.exports = { naarBuiten, naarBinnen, STANDAARDEN, staatVan: koppelvlakBevestiging };

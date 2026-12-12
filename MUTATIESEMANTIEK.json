@@ -1,17 +1,17 @@
 {
   "uitleg": "Gemeten met scripts/mutatiesemantiek.js; de vraag en de methode staan in de kop van dat bestand en in CREATE.md par. 10. Dit script plakt geen etiketten: het legt VERKLAARD naast GEMETEN en meldt de tegenspraak.",
-  "vastgelegd": "2026-11-13",
+  "vastgelegd": "2026-12-12",
   "gemeten": {
     "routesMetRol": 4376,
-    "routesGevonden": 4951,
-    "verklaard": 39,
-    "onverklaard": 4912,
+    "routesGevonden": 5019,
+    "verklaard": 77,
+    "onverklaard": 4942,
     "beproefd": 1739,
     "onbereikbaarVoorDeProef": 3409,
     "verklaardEnBeproefd": 14,
     "tegenspraken": 0,
     "onbekendeKlassen": 0,
-    "randVerklaard": 9
+    "randVerklaard": 20
   },
   "rand": [
     {
@@ -35,6 +35,26 @@
       "herhaalbaar": false
     },
     {
+      "naam": "media.kies",
+      "klasse": "hooguitEens",
+      "herhaalbaar": false
+    },
+    {
+      "naam": "media.lees",
+      "klasse": "idempotent",
+      "herhaalbaar": true
+    },
+    {
+      "naam": "media.mijn",
+      "klasse": "idempotent",
+      "herhaalbaar": true
+    },
+    {
+      "naam": "media.wis",
+      "klasse": "idempotent",
+      "herhaalbaar": true
+    },
+    {
       "naam": "opslag.lees",
       "klasse": "idempotent",
       "herhaalbaar": true
@@ -56,6 +76,41 @@
     },
     {
       "naam": "profiel.wieBenIk",
+      "klasse": "idempotent",
+      "herhaalbaar": true
+    },
+    {
+      "naam": "samen.blokkeer",
+      "klasse": "idempotent",
+      "herhaalbaar": true
+    },
+    {
+      "naam": "samen.lijst",
+      "klasse": "idempotent",
+      "herhaalbaar": true
+    },
+    {
+      "naam": "samen.meld",
+      "klasse": "idempotent",
+      "herhaalbaar": true
+    },
+    {
+      "naam": "samen.mijn",
+      "klasse": "idempotent",
+      "herhaalbaar": true
+    },
+    {
+      "naam": "samen.voorstel",
+      "klasse": "hooguitEens",
+      "herhaalbaar": false
+    },
+    {
+      "naam": "samen.wacht",
+      "klasse": "idempotent",
+      "herhaalbaar": true
+    },
+    {
+      "naam": "samen.wis",
       "klasse": "idempotent",
       "herhaalbaar": true
     }
@@ -122,7 +177,7 @@
       "methode": "POST",
       "pad": "/api/appstore/installeer",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 32,
+      "regel": 33,
       "klasse": "idempotent",
       "waarom": "twee keer installeren laat dezelfde app op het startscherm */",
       "gemeten": "ongemeten",
@@ -133,7 +188,7 @@
       "methode": "POST",
       "pad": "/api/appstore/verleen",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 37,
+      "regel": 38,
       "klasse": "idempotent",
       "waarom": "de verlening wordt GEZET en niet opgeteld */",
       "gemeten": "ongemeten",
@@ -144,7 +199,7 @@
       "methode": "POST",
       "pad": "/api/appstore/weg",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 41,
+      "regel": 42,
       "klasse": "idempotent",
       "waarom": "twee keer verwijderen laat dezelfde stand achter */",
       "gemeten": "ongemeten",
@@ -155,7 +210,7 @@
       "methode": "POST",
       "pad": "/api/appstore/context/lees",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 48,
+      "regel": 49,
       "klasse": "nietHerhaalbaar",
       "waarom": "elke aanroep zet een nieuwe overdracht klaar */",
       "gemeten": "ongemeten",
@@ -166,7 +221,7 @@
       "methode": "POST",
       "pad": "/api/appstore/context/geef",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 50,
+      "regel": 51,
       "klasse": "nietHerhaalbaar",
       "waarom": "elke aanroep zet een nieuwe overdracht klaar */",
       "gemeten": "ongemeten",
@@ -177,7 +232,7 @@
       "methode": "POST",
       "pad": "/api/appstore/vernietig",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 55,
+      "regel": 56,
       "klasse": "idempotent",
       "waarom": "twee keer vernietigen laat dezelfde lege stand achter */",
       "gemeten": "ongemeten",
@@ -188,7 +243,7 @@
       "methode": "POST",
       "pad": "/api/appstore/wis-opslag",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 56,
+      "regel": 57,
       "klasse": "idempotent",
       "waarom": "twee keer wissen laat dezelfde lege opslag */",
       "gemeten": "beschermd",
@@ -199,7 +254,7 @@
       "methode": "POST",
       "pad": "/api/appstore/open",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 60,
+      "regel": 61,
       "klasse": "idempotent",
       "waarom": "lezen */",
       "gemeten": "ongemeten",
@@ -210,7 +265,7 @@
       "methode": "POST",
       "pad": "/api/appstore/dossier",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 101,
+      "regel": 104,
       "klasse": "idempotent",
       "waarom": "lezen */",
       "gemeten": "ongemeten",
@@ -221,7 +276,7 @@
       "methode": "POST",
       "pad": "/api/appstore/kanaal",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 103,
+      "regel": 106,
       "klasse": "idempotent",
       "waarom": "lezen */",
       "gemeten": "beschermd",
@@ -232,7 +287,7 @@
       "methode": "POST",
       "pad": "/api/appstore/tijdlijn",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 109,
+      "regel": 112,
       "klasse": "idempotent",
       "waarom": "lezen */",
       "gemeten": "beschermd",
@@ -243,7 +298,7 @@
       "methode": "POST",
       "pad": "/api/appstore/berichten",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 117,
+      "regel": 120,
       "klasse": "idempotent",
       "waarom": "lezen */",
       "gemeten": "beschermd",
@@ -254,11 +309,352 @@
       "methode": "POST",
       "pad": "/api/appstore/berichten/gelezen",
       "bestand": "server/routes/appstore/lid.js",
-      "regel": 120,
+      "regel": 123,
       "klasse": "idempotent",
       "waarom": "twee keer gelezen melden laat dezelfde stand */",
       "gemeten": "beschermd",
       "reden": "de server merkte de herhaling zelf (herhaald: true)",
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/toegang/aanvaard",
+      "bestand": "server/routes/appstore/lid.js",
+      "regel": 126,
+      "klasse": "idempotent",
+      "waarom": "dezelfde uitnodiging blijft aan dezelfde actor gebonden */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/samen/media",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 9,
+      "klasse": "idempotent",
+      "waarom": "media lezen binnen de bestaande moderatiebevoegdheid */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/samen",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 10,
+      "klasse": "idempotent",
+      "waarom": "media lezen binnen de bestaande moderatiebevoegdheid */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/samen/besluit",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 12,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "een mens op naam besluit op de gelezen revisie */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/project/bewaar",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 14,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "revisie voorkomt overschrijven van gelijktijdige wijzigingen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/project/lees",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 16,
+      "klasse": "idempotent",
+      "waarom": "lezen en exporteren van eigen bron */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/project/wis",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 18,
+      "klasse": "idempotent",
+      "waarom": "alleen het eigen concept wissen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/toegang",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 20,
+      "klasse": "idempotent",
+      "waarom": "lezen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/toegang/uitnodigen",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 22,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "maakt een nieuwe uitnodiging */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/toegang/intrekken",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 24,
+      "klasse": "idempotent",
+      "waarom": "toegang intrekken */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/feedback",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 26,
+      "klasse": "idempotent",
+      "waarom": "lezen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/uitgever/feedback/antwoord",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 28,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "antwoord met controle op de gelezen revisie */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/samen/media",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 34,
+      "klasse": "idempotent",
+      "waarom": "media lezen binnen de eigen uitgeverij */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/samen",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 35,
+      "klasse": "idempotent",
+      "waarom": "media lezen binnen de eigen uitgeverij */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/samen/besluit",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 37,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "een mens op naam besluit op de gelezen revisie */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/project/bewaar",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 39,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "revisie voorkomt overschrijven van gelijktijdige wijzigingen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/project/lees",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 41,
+      "klasse": "idempotent",
+      "waarom": "lezen en exporteren van eigen bron */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/project/wis",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 43,
+      "klasse": "idempotent",
+      "waarom": "alleen het eigen concept wissen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/toegang",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 45,
+      "klasse": "idempotent",
+      "waarom": "lezen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/toegang/uitnodigen",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 47,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "maakt een nieuwe uitnodiging */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/toegang/intrekken",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 49,
+      "klasse": "idempotent",
+      "waarom": "toegang intrekken */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/feedback",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 51,
+      "klasse": "idempotent",
+      "waarom": "lezen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/persoon/feedback/antwoord",
+      "bestand": "server/routes/appstore/makers.js",
+      "regel": 53,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "antwoord met controle op de gelezen revisie */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/media/lees",
+      "bestand": "server/routes/appstore/media.js",
+      "regel": 7,
+      "klasse": "idempotent",
+      "waarom": "eigen foto exporteren zonder de derde te openen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/media/wis",
+      "bestand": "server/routes/appstore/media.js",
+      "regel": 10,
+      "klasse": "idempotent",
+      "waarom": "eigen foto wordt direct onleesbaar, wiswerk kan hervatten */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/kantoor/samen/media",
+      "bestand": "server/routes/appstore/media.js",
+      "regel": 13,
+      "klasse": "idempotent",
+      "waarom": "lezen door een aangemelde kantoormedewerker */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/eigen-inhoud",
+      "bestand": "server/routes/appstore/nazorg.js",
+      "regel": 8,
+      "klasse": "idempotent",
+      "waarom": "alleen de eigen gegevens exporteren, ook na stoppen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/feedback",
+      "bestand": "server/routes/appstore/nazorg.js",
+      "regel": 10,
+      "klasse": "idempotent",
+      "waarom": "alleen eigen meldingen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/feedback/meld",
+      "bestand": "server/routes/appstore/nazorg.js",
+      "regel": 12,
+      "klasse": "sleutelVereist",
+      "waarom": "verzoeksleutel bindt actor en inhoud */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/feedback/terug",
+      "bestand": "server/routes/appstore/nazorg.js",
+      "regel": 14,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "bevestigen of heropenen op de gelezen revisie */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/feedback/hulp",
+      "bestand": "server/routes/appstore/nazorg.js",
+      "regel": 16,
+      "klasse": "idempotent",
+      "waarom": "dezelfde melding krijgt dezelfde servicezaak */",
+      "gemeten": null,
+      "reden": null,
       "tegenspraak": null
     },
     {
@@ -358,6 +754,83 @@
       "waarom": "lezen */",
       "gemeten": "ongemeten",
       "reden": "de eerste oproep deed geen werk (status 409)",
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/samen/publiceer",
+      "bestand": "server/routes/appstore/samen.js",
+      "regel": 8,
+      "klasse": "idempotent",
+      "waarom": "alleen het onveranderlijke eigen voorstel bevestigen */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/samen/annuleer",
+      "bestand": "server/routes/appstore/samen.js",
+      "regel": 12,
+      "klasse": "idempotent",
+      "waarom": "een geannuleerd eigen voorstel blijft afwezig */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/samen/mijn",
+      "bestand": "server/routes/appstore/samen.js",
+      "regel": 14,
+      "klasse": "idempotent",
+      "waarom": "alleen eigen inhoud, ook na toegangsverlies */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/samen/wis",
+      "bestand": "server/routes/appstore/samen.js",
+      "regel": 16,
+      "klasse": "idempotent",
+      "waarom": "gewiste eigen inhoud blijft gewist */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/samen/bezwaar",
+      "bestand": "server/routes/appstore/samen.js",
+      "regel": 18,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "bezwaar tegen de gelezen besluitrevisie */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/kantoor/samen",
+      "bestand": "server/routes/appstore/samen.js",
+      "regel": 20,
+      "klasse": "idempotent",
+      "waarom": "alleen open meldingen en bezwaren, achter de kantoorpoort */",
+      "gemeten": null,
+      "reden": null,
+      "tegenspraak": null
+    },
+    {
+      "methode": "POST",
+      "pad": "/api/appstore/kantoor/samen/besluit",
+      "bestand": "server/routes/appstore/samen.js",
+      "regel": 26,
+      "klasse": "nietHerhaalbaar",
+      "waarom": "onafhankelijke menselijke herbeoordeling */",
+      "gemeten": null,
+      "reden": null,
       "tegenspraak": null
     },
     {

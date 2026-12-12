@@ -30,7 +30,7 @@ function aanbod(st, bron, verlenging) {
 }
 
 /* Een termijn begint: een opdracht met een deadline aan het eind van de vier weken. */
-function termijn(st, c) {
+function openVolgendeContracttermijn(st, c) {
   c.termijn += 1;
   c.volgende = st.dag + B.KLANTCONTRACT.periode;
   st.deals.push({ id: 'd' + (++st.dealTeller), klantId: c.klantId, klant: c.klant, fase: 'overeenkomst', sinds: st.dag, vervolg: true, contract: c.id,
@@ -48,7 +48,7 @@ function contractDag(st) {
       meld(st, c.klant + ' hoorde niets over het contract en laat het erbij.', 'slecht');
     }
     if (c.stand !== 'actief' || st.dag < c.volgende) continue;
-    if (c.termijn < c.termijnen && !c.opgezegd) { termijn(st, c); continue; }
+    if (c.termijn < c.termijnen && !c.opgezegd) { openVolgendeContracttermijn(st, c); continue; }
     c.stand = c.opgezegd ? 'opgezegd' : 'afgelopen';
     const laat = st.deals.filter(d => d.contract === c.id && d.laatGeleverd).length;
     if (c.opgezegd) continue;
@@ -71,7 +71,7 @@ function teken(st, z) {
   c.stand = 'actief';
   mijlpaal(st, 'contract', 'Je eerste vaste klant: ' + c.klant + '.');
   meld(st, 'Contract met ' + c.klant + ' getekend: ' + euro(c.bedrag) + ' per vier weken, ' + c.termijnen + ' termijnen.', 'goed');
-  termijn(st, c);
+  openVolgendeContracttermijn(st, c);
   return { ok: true };
 }
 

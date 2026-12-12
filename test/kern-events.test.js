@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const { RUN_STATIONS, ALT_IDEE, coachCache, maakEvents } = require('../server/kern/events');
+const { RUN_STATIONS, ALT_IDEE, maakEvents } = require('../server/kern/events');
 
 // sectiesForOrder zoals in server.js: welke keukensecties heeft een bon nodig.
 function sectiesForOrder(s, o) {
@@ -20,7 +20,8 @@ const ev = maakEvents({ crypto, sectiesForOrder });
 test('pure exports zijn aanwezig', () => {
   assert.ok(RUN_STATIONS.includes('keuken') && RUN_STATIONS.includes('party'));
   assert.ok(ALT_IDEE.noten && ALT_IDEE.gluten, 'allergeen-alternatieven');
-  assert.ok(coachCache instanceof Map);
+  assert.equal(require('../server/kern/events').coachCache, undefined);
+  assert.equal(typeof ev.coachBeurt, 'function');
 });
 
 test('runItem: normaliseert tijd, station en daysBefore', () => {
@@ -77,4 +78,52 @@ test('coachRules: signaleert een oude bon en batcht dezelfde gerechten', () => {
   assert.ok(lines.some(l => /in .*keer|Ramen/.test(l)), 'batch-advies voor hetzelfde gerecht');
   const en = ev.coachRules(s, open, 'en');
   assert.ok(en.some(l => /waiting|one go/.test(l)), 'Engelse variant');
+});
+
+test('coachgeheugen blijft bij zaak en instantie; teruggegeven regels kunnen de cache niet veranderen', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1796990000000 });
+  const dienst = maakEvents({ crypto, sectiesForOrder });
+  const zaak = { code: 'A', menu: [] }, bonnen = [{ ref: '1', at: new Date().toISOString() }];
+  const beurt = dienst.coachBeurt(zaak, bonnen, 'nl', false);
+  const advies = { lines: ['Regel A'], ai: false, bron: 'keukencoach-regels' };
+  beurt.bewaar(advies);
+  advies.lines[0] = 'gewijzigd buiten de eigenaar';
+  const gelezen = dienst.coachBeurt(zaak, bonnen, 'nl', false).cached;
+  assert.deepEqual(gelezen.lines, ['Regel A']);
+  gelezen.lines[0] = 'gewijzigd na lezen';
+  assert.deepEqual(dienst.coachBeurt(zaak, bonnen, 'nl', false).cached.lines, ['Regel A']);
+  assert.equal(dienst.coachBeurt({ code: 'B' }, bonnen, 'nl', false).cached, null);
+  assert.equal(maakEvents({ crypto, sectiesForOrder }).coachBeurt(zaak, bonnen, 'nl', false).cached, null);
+  assert.equal(dienst.coachBeurt(zaak, bonnen, 'en', false).cached, null);
+  assert.equal(dienst.coachBeurt(zaak, bonnen, 'nl', true).cached, null);
+  const zonderZaak = dienst.coachBeurt({}, bonnen, 'nl', false);
+  zonderZaak.bewaar(advies);
+  assert.equal(dienst.coachBeurt({}, bonnen, 'nl', false).cached, null);
+  assert.equal(Object.isFrozen(beurt), true);
+  t.mock.timers.tick(60001);
+  assert.equal(dienst.coachBeurt(zaak, bonnen, 'nl', false).cached, null, 'wachttijd wordt opnieuw gewogen');
+});
+
+test('coachgeheugen vervalt bij gewijzigde kaart, werkverdeling of spoed en begrenst het aantal zaken', t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1796990000000 });
+  const dienst = maakEvents({ crypto, sectiesForOrder });
+  const zaak = { code: 'A', menu: [{ id: 'm', prepMin: 12 }], lijn: { warm: ['kok'] }, overschot: [] };
+  const bonnen = [{ ref: '1', status: 'nieuw', at: new Date().toISOString(), items: [{ id: 'm', qty: 1 }] }];
+  const bewaar = () => dienst.coachBeurt(zaak, bonnen, 'nl', false).bewaar({ lines: ['A'], ai: false });
+  const veranderingen = [
+    () => { zaak.menu[0].prepMin = 20; },
+    () => { zaak.lijn.warm.push('tweede kok'); },
+    () => { zaak.overschot.push({ itemId: 'm', qty: 2, at: new Date().toISOString() }); },
+    () => { bonnen[0].spoed = { itemId: 'm' }; },
+    () => { bonnen[0].stations = { bar: 'klaar' }; }
+  ];
+  for (const verander of veranderingen) {
+    bewaar(); verander();
+    assert.equal(dienst.coachBeurt(zaak, bonnen, 'nl', false).cached, null);
+  }
+  bewaar();
+  for (let i = 0; i < 256; i++) dienst.coachBeurt({ code: 'Z' + i }, bonnen, 'nl', false)
+    .bewaar({ lines: ['zaak ' + i], ai: false });
+  assert.equal(dienst.coachBeurt(zaak, bonnen, 'nl', false).cached, null, 'oude cachevakken wijken voor nieuwe');
+  assert.deepEqual(dienst.coachBeurt({ code: 'Z255' }, bonnen, 'nl', false).cached.lines, ['zaak 255']);
 });

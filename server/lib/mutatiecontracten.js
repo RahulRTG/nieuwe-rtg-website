@@ -38,13 +38,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-geld-b').CONTRACTEN,
   require('./mutatiecontracten-gelduit').CONTRACTEN,
   require('./mutatiecontracten-geld-lees').CONTRACTEN,
-  /* RTG Service: eenentwintig nieuwe schrijfroutes, en dus eenentwintig
-     contracten VOORAF -- MUTATIECONTRACT.md verbiedt `onbekend` voor wat nieuw
-     publiek aanroepbaar wordt. Eigen bestand om de reden hierboven. */
-  require('./mutatiecontracten-service').CONTRACTEN,
-  require('./mutatiecontracten-service-kantoor').CONTRACTEN,
-  require('./mutatiecontracten-service-zaak').CONTRACTEN,
-  require('./mutatiecontracten-service-bel').CONTRACTEN,
+  require('./mutatiecontracten-service-register').CONTRACTEN,
   require('./mutatiecontracten-supplier-notificaties').CONTRACTEN,
   require('./mutatiecontracten-credential').CONTRACTEN,
   require('./mutatiecontracten-rtfsamen').CONTRACTEN,
@@ -89,6 +83,7 @@ const CONTRACTEN = Object.assign({},
   /* Een lid en zijn eigen lidmaatschap: twee lezers en een opzegging. Eigen
      bestand omdat het indelen er een defect uit haalde -- zie de kop. */
   require('./mutatiecontracten-lidabonnement').CONTRACTEN,
+  require('./mutatiecontracten-abonnementen').CONTRACTEN,
   require('./mutatiecontracten-integratie').CONTRACTEN,
   /* RTG Move: drie routes die alle drie lezen, met de BOUW als grond in plaats
      van een meting. Eigen bestand om dat verschil te bewaren -- zie de kop. */
@@ -96,6 +91,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-network').CONTRACTEN,
   require('./mutatiecontracten-praktijk').CONTRACTEN,
   require('./mutatiecontracten-zaakregie').CONTRACTEN,
+  require('./mutatiecontracten-bedrijfsvoorstellen').CONTRACTEN,
   /* De kaartkeuze van een lid. Eigen bestand omdat de grond de BOUW is (de
      keuze is een verzameling) en niet een kale meetronde. */
   require('./mutatiecontracten-kaarten').CONTRACTEN,
@@ -116,6 +112,7 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-herstel').CONTRACTEN,
   require('./mutatiecontracten-kantoorstuur').CONTRACTEN,
   require('./mutatiecontracten-rtgboek').CONTRACTEN,
+  require('./mutatiecontracten-ontmoeting-sos').CONTRACTEN,
   require('./mutatiecontracten-vrijgave').CONTRACTEN,
   require('./mutatiecontracten-naargast').CONTRACTEN,
   require('./mutatiecontracten-leidingtermijn').CONTRACTEN,
@@ -149,7 +146,10 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-objectronde'),
   require('./mutatiecontracten-effect'),
   require('./mutatiecontracten-premium-opdrachten').CONTRACTEN,
-  require('./mutatiecontracten-deepgreen-r3').CONTRACTEN);
+  require('./mutatiecontracten-deepgreen-r3').CONTRACTEN,
+  require('./mutatiecontracten-appstore-lus').CONTRACTEN,
+  require('./mutatiecontracten-appstore-samen').CONTRACTEN,
+  require('./mutatiecontracten-makerslus').CONTRACTEN);
 
 
 require('./mutatiecontracten-effectguard');

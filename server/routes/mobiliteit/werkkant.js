@@ -6,13 +6,10 @@
    naad is niet willekeurig: hierboven staat wie een rit VRAAGT, hieronder wie
    hem UITVOERT en wie bepaalt welk vervoer er in een gebied bestaat. */
 module.exports = (kern, hulp) => {
-  const { app, supplierAuth, managerOnly, officeAuth, schoon, plekLijst,
-    modBord, modZet, modStoring, modAan,
-    assetZet, assetLijst,
-    matchGewichten, matchGewichtenZet,
-    dispatchBeeld, dispatchVoorstel, dispatchWijsToe, dispatchOverboek, dispatchTelefoonboeking, dispatchSpoor,
-    pendelZet, pendelLijst, pendelRooster, pendelPlan, pendelNoShow,
-    beleidZet, beleidLees, zakelijkWacht, zakelijkBesluit, zakelijkOverzicht } = kern;
+  const { app, supplierAuth, managerOnly, officeAuth, schoon } = kern;
+  const { plekLijst, beleidLees } = kern.mobiliteitLid;
+  const { modBord, modZet, modStoring, modAan } = kern.mobiliteitKantoor;
+  const { assetZet, assetLijst, matchGewichten, matchGewichtenZet, dispatchBeeld, dispatchVoorstel, dispatchWijsToe, dispatchOverboek, dispatchTelefoonboeking, dispatchSpoor, pendelZet, pendelLijst, pendelRooster, pendelPlan, pendelNoShow, beleidZet, zakelijkWacht, zakelijkBesluit, zakelijkOverzicht } = kern.mobiliteitZaak;
   const { stuur } = hulp;
 
   /* ---------------- de vervoerder en de dispatcher ---------------- */

@@ -69,6 +69,9 @@ function schrijfSnapshotNu(opties) {
     saveDuur = klok.nu() - t0;
     saveKlaar = klok.nu();
   }
+  // Geen verzonnen transactieteller: de vereiste schrijver keert uitsluitend
+  // terug na volledige write, file-fsync, rename en directory-fsync.
+  return { duurzaam: vereist };
 }
 function planSnapshot() {
   saveVuil = true;

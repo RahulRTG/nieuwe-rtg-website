@@ -7,7 +7,7 @@ const D = require('./dekking');
 const S = require('./standen');
 
 module.exports = (ctx) => {
-  const { org, fout, tijd, bewaar, zend, teamKlopt, afwezig, schrijfGrootboek, plan, vrijgaveTerug, TOEGEKEND } = ctx;
+  const { org, fout, tijd, bewaar, zend, teamKlopt, afwezig, schrijfGrootboek, plan, vrijgaveTerug, TOEGEKEND, beoordeelVerzoek, beoordelingsbron } = ctx;
 
   /* Een mens beslist. Nooit de aanvrager zelf, en een goedkeuring rekent de
      dekking OPNIEUW met wat er intussen is toegekend -- zo kunnen twee
@@ -26,14 +26,27 @@ module.exports = (ctx) => {
       return { ok: true, verzoek: v };
     }
     if (besluit !== 'APPROVED') return fout(422, 'Besluit is APPROVED of DECLINED.');
-    if (v.afwezigheid) {
-      const dek = D.toets(team, v.afwezigheid, afwezig(code, vid));
+    // Een wachtend verzoek hervat alleen met actuele bronrechten en een echte dienst.
+    const herlezen = !!beoordelingsbron || !v.afwezigheid;
+    const nieuw = herlezen ? beoordeelVerzoek(code, team, v) : null;
+    if (herlezen && (!nieuw || !['AUTO_APPROVED', 'HUMAN_REVIEW_REQUIRED'].includes(nieuw.uitkomst)))
+      return fout(409, nieuw?.stappen.at(-1)?.uitleg || 'De dienst en rechten zijn nog niet vastgesteld. Het verzoek blijft open.');
+    const actueel = nieuw ? { ...v, ...nieuw } : v;
+    if (!actueel.afwezigheid || !Number.isFinite(actueel.uren))
+      return fout(409, 'De dienst en uren zijn nog niet vastgesteld. Het verzoek blijft open.');
+    if (actueel.afwezigheid) {
+      const dek = D.toets(team, actueel.afwezigheid, afwezig(code, vid));
       const bevoegdGat = dek.gaten.some(g => g.ontbreekt !== 'bezetting');
       /* Een uitzondering kan een krappe bezetting aanvaarden -- nooit een
          ontbrekende bevoegdheid. Die verandert geen mens door te tekenen. */
       if (bevoegdGat) return fout(409, 'Nu niet meer mogelijk: ' + dek.uitleg);
       if (dek.stand === 'GAP' && !uitzondering) return fout(409, 'Sinds de aanvraag is de dekking veranderd: ' + dek.uitleg);
       if (uitzondering) { schrijfGrootboek(code, { soort: 'POLICY_EXCEPTION_GRANTED', persoon: v.persoon, datum: v.datum, door }); zend('POLICY_EXCEPTION_GRANTED', { organisatie: code, id: vid }); }
+    }
+    if (nieuw) {
+      v.eerdereBeoordeling = { uitkomst: v.uitkomst, stappen: v.stappen, beleidVersie: v.beleidVersie, rosterVersie: v.rosterVersie };
+      Object.assign(v, nieuw);
+      if (!nieuw.code) delete v.code;
     }
     v.beoordeeldDoor = door;
     S.zet(v, 'verzoek', 'APPROVED', door, tijd()); plan(code, v); bewaar();

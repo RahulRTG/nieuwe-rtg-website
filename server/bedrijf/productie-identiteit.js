@@ -70,6 +70,14 @@ module.exports = function maakProductieIdentiteit({ app, auth, db, bewerkCollect
         'De actuele WerkOS-identiteit kan niet uit de autoritatieve opslag worden gelezen.');
     }
 
+    return bindContext(req, res, next, db.data, opties);
+  }
+
+  // Eén gezagsbesluit, zowel voor de requestbaseline als voor een reeds
+  // vergrendelde collectie-werkkopie. Deze functie haalt zelf niets op.
+  function bindContext(req, res, next, data, opties) {
+    delete req.werkosContext;
+
     const sessie = req.session;
     if (!sessie || !sessie.account || !/^user-\d+$/.test(String(sessie.key || '')) ||
         sessie.account.actief === 0) {
@@ -97,21 +105,27 @@ module.exports = function maakProductieIdentiteit({ app, auth, db, bewerkCollect
     }
     if (!code && vrij.includes(pad)) {
       req.werkosContext = { accountKey: sessie.key, account: sessie.account,
-        werkruimtes: (db.data && db.data.werkruimtes) || {}, tenant: null,
+        werkruimtes: (data && data.werkruimtes) || {}, tenant: null,
         autoritatief: true, zonderWerkruimte: true };
       return next();
     }
     if (!code) return fout(res, 400, CODE_CONTEXT, 'Kies een werkruimte voor deze handeling.');
 
-    const ruimtes = (db.data && db.data.werkruimtes) || {};
+    const ruimtes = (data && data.werkruimtes) || {};
     const w = heeft(ruimtes, code) ? ruimtes[code] : null;
-    const t = w ? tenantVoor(db.data, code) : null;
+    const t = w ? tenantVoor(data, code) : null;
     if (!w || !tenantOpen(t))
       return fout(res, 403, CODE_TOEGANG, 'Geen actieve toegang tot deze werkruimte.');
 
     const toetreden = pad === '/api/bedrijf/lid/aanmeld';
     const leden = Object.values(w.leden || {});
-    const l = leden.find(x => x && x.rtgKey === sessie.key) || null;
+    const matches = leden.filter(x => x && x.rtgKey === sessie.key);
+    /* Een account heeft hier precies één lididentiteit. Bij dubbele records
+       mag de objectvolgorde niet bepalen welke rollen of status gelden, ook
+       niet als één van de records al uit dienst is. */
+    if (matches.length > 1)
+      return fout(res, 403, CODE_TOEGANG, 'Geen eenduidige toegang tot deze werkruimte.');
+    const l = matches[0] || null;
     if (!toetreden && (!l || l.status !== 'actief'))
       return fout(res, 403, CODE_TOEGANG, 'Geen actieve toegang tot deze werkruimte.');
 
@@ -119,6 +133,20 @@ module.exports = function maakProductieIdentiteit({ app, auth, db, bewerkCollect
       werkruimtes: ruimtes, werkruimte: w, lid: l, tenant: t || null,
       autoritatief: true, toetreden };
     return next();
+  }
+
+  function metCollectieContext(req, res, waarden, werk) {
+    // Alleen een complete typed werkkopie; nooit terugvallen op de lokale
+    // cache. De aanroeper bezit de collectiecommit en haar levensduur.
+    if (!waarden || !['tenants', 'werkruimtes'].every(k =>
+      heeft(waarden, k) && waarden[k] && typeof waarden[k] === 'object' && !Array.isArray(waarden[k])))
+      return fout(res, 503, CODE_OPSLAG, 'De volledige zakelijke commitcontext ontbreekt.');
+    const gebonden = Object.assign(Object.create(Object.getPrototypeOf(req)), req,
+      { body: { ...req.body } });
+    return bindContext(gebonden, res, () => {
+      gebonden.werkosContext.collectieWerkkopie = true;
+      return werk(gebonden);
+    }, waarden);
   }
 
   function hang(prefix, opties) {
@@ -139,7 +167,7 @@ module.exports = function maakProductieIdentiteit({ app, auth, db, bewerkCollect
      aangeroepen. Zonder de autoritatieve collectietransactie faalt deze methode
      hard; de centrale productiegrendel blijft dicht totdat zowel die schrijfweg
      als de verse leesbaseline echt door PostgreSQL worden geleverd. */
-  return { hang, laadContext, migreerLegacyTokens: tokenMigratie.migreerAlles,
+  return { hang, laadContext, metCollectieContext, migreerLegacyTokens: tokenMigratie.migreerAlles,
     productie: isProductie };
 };
 

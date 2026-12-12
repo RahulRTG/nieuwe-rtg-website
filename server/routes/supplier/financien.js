@@ -2,6 +2,7 @@
    AI-boekhouder). Draait op de gedeelde kern. */
 module.exports = (kern) => {
   const { LANDEN, anthropic, app, cannedBoekhouder, financeVoor, factuur, boekhoudkennis, supplierAuth } = kern;
+  const { isAiVrij } = require('../../lib/ai-vrij');
 
 app.post('/api/supplier/finance', supplierAuth, (req, res) => {
   if (!req.actor.manager) return res.status(403).json({ error: 'Alleen voor management.' });
@@ -57,7 +58,7 @@ app.post('/api/supplier/accountant', supplierAuth, async (req, res) => {
   const L = LANDEN[fin.land];
   const profiel = boekhoudkennis.genreProfiel(req.supplier.type);
   let answer = null;
-  if (anthropic) {
+  if (anthropic && !isAiVrij()) {
     try {
       const msg = await anthropic.messages.create({
         model: 'claude-sonnet-5', max_tokens: 550,
@@ -70,8 +71,9 @@ app.post('/api/supplier/accountant', supplierAuth, async (req, res) => {
       answer = msg.content[0].text;
     } catch (err) { answer = null; }
   }
+  const ai = !!answer;
   if (!answer) answer = cannedBoekhouder(vraag, fin, L);
-  res.json({ answer, land: fin.land, genre: profiel.label, ai: !!anthropic });
+  res.json({ answer, land: fin.land, genre: profiel.label, ai, bron: ai ? 'model' : 'boekhoudregels' });
 });
 
 /* Proactieve adviezen: de AI-boekhouder stuurt de ondernemer bij op de eigen
@@ -82,7 +84,7 @@ app.post('/api/supplier/accountant/adviezen', supplierAuth, async (req, res) => 
   const fin = financeVoor(req.supplier);
   const out = boekhoudkennis.adviezen(req.supplier, fin);
   let intro = null;
-  if (anthropic) {
+  if (anthropic && !isAiVrij()) {
     try {
       const msg = await anthropic.messages.create({
         model: 'claude-sonnet-5', max_tokens: 160,
@@ -92,7 +94,8 @@ app.post('/api/supplier/accountant/adviezen', supplierAuth, async (req, res) => 
       intro = msg.content[0].text;
     } catch (err) { intro = null; }
   }
-  res.json({ genre: out.genre, intro, adviezen: out.adviezen, cijfers: { omzet: out.omzet, btw: out.btw, loon: out.loon, netto: out.netto }, ai: !!anthropic });
+  res.json({ genre: out.genre, intro, adviezen: out.adviezen, cijfers: { omzet: out.omzet, btw: out.btw, loon: out.loon, netto: out.netto }, ai: !!intro,
+    bron: intro ? 'boekhoudregels-met-modelintro' : 'boekhoudregels' });
 });
 
 /* De branchevragen die de AI-boekhouder voorstelt: genre-specifiek, zodat de

@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const rtg = require('../scripts/rtg');
 const dev = require('../scripts/rtg-dev');
 
@@ -50,8 +50,11 @@ test('rtg dev in een echte browser', async (t) => {
   if (geenBrowser(pw)) { t.skip(geenBrowser(pw)); return; }
   await start();
   const browser = await pw.chromium.launch(browserOpties(pw));
+  let geefScriptVrij;
   try {
     const pagina = await browser.newPage();
+    const scriptWacht = new Promise(resolve => { geefScriptVrij = resolve; });
+    await pagina.route('**/cel/app.js', async route => { await scriptWacht; await route.continue(); });
     const consolefouten = [];
     pagina.on('console', (m) => { if (m.type() === 'error') consolefouten.push(m.text()); });
     await pagina.goto('http://localhost:' + POORT + '/', { waitUntil: 'domcontentloaded' });
@@ -64,6 +67,9 @@ test('rtg dev in een echte browser', async (t) => {
 
     // 2 -- RTG.roep() bestaat in de cel zonder dat de app iets laadt
     const cel = pagina.frameLocator('#cel');
+    await cel.locator('#knop').waitFor();
+    assert.equal(await cel.locator('#knop').isDisabled(), true, 'De app neemt geen klik aan voordat haar bediening klaar is.');
+    geefScriptVrij();
     await cel.locator('#knop').click();
     await pagina.waitForFunction(() => {
       const f = document.querySelector('#cel');
@@ -101,6 +107,7 @@ test('rtg dev in een echte browser', async (t) => {
     assert.ok(consolefouten.some(t2 => /403/.test(t2)),
       'en de opzettelijke weigering hoort wel degelijk een 403 te zijn geweest');
   } finally {
+    if (geefScriptVrij) geefScriptVrij();
     await browser.close();
   }
 });
@@ -108,4 +115,73 @@ test('rtg dev in een echte browser', async (t) => {
 test.after(() => {
   if (server) server.close();
   fs.rmSync(TMP, { recursive: true, force: true });
+});
+
+test('rtg new --samen draait dezelfde bevestigingslus en de echte machtigingsgrens', async t => {
+  const pw = laadPlaywright();
+  if (geenBrowser(pw)) { t.skip(geenBrowser(pw)); return; }
+  const map = path.join(TMP, 'samen-proef'); stil(() => rtg.opdrachtNew([map, '--samen']));
+  const dienst = stil(() => dev([map, '--poort=4458'], { leesBundel: rtg.leesBundel, kleur: false, stil: true }));
+  if (!dienst.listening) await new Promise(resolve => dienst.once('listening', resolve));
+  const browser = await pw.chromium.launch(browserOpties(pw));
+  try {
+    const pagina = await browser.newPage(), fouten = [];
+    letOpFouten(pagina, fouten);
+    await pagina.goto('http://localhost:4458/'); const cel = pagina.frameLocator('#cel');
+    await cel.locator('#tekst').fill('Mijn lokale gedeelde idee');
+    pagina.once('dialog', d => d.dismiss()); await cel.locator('#deel button').click();
+    await cel.locator('#status').filter({ hasText: 'Niet gedeeld' }).waitFor();
+    pagina.once('dialog', d => d.accept()); await cel.locator('#deel button').click();
+    await cel.locator('#status').filter({ hasText: 'Gedeeld na jouw bevestiging' }).waitFor();
+    await cel.locator('#bijdragen').filter({ hasText: 'Mijn lokale gedeelde idee' }).waitFor();
+    await cel.locator('summary').click();
+    pagina.once('dialog', d => { assert.match(d.message(), /Mijn lokale gedeelde idee/); return d.accept(); });
+    await cel.getByRole('button', { name: 'Definitief wissen' }).click();
+    await cel.locator('#bijdragen').filter({ hasText: 'geen zichtbare bijdragen' }).waitFor();
+    const foto = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAADHRFWHRHUFMANTIuMSw0LjMwjiV2AAAAFUlEQVR4nGOokNP4D8IMJxZE/QdhAEXMCP2u5XZBAAAAAElFTkSuQmCC', 'base64');
+    // A wordt tijdens het lezen geannuleerd. Een late echte FileReader van A
+    // mag de inmiddels geopende vraag B niet vrijgeven voor een derde vraag.
+    await pagina.evaluate(() => {
+      window.echteFotoLezer = FileReader;
+      window.FileReader = class extends FileReader {
+        readAsDataURL(f) { window.laatFotoALezen = () => {
+          this.addEventListener('loadend', () => { window.fotoALaatGelezen = true; }); super.readAsDataURL(f);
+        }; }
+      };
+      window.fotoVraagA = RTGAppstoreMedia.kies().catch(e => e.message);
+    });
+    await pagina.locator('dialog input[type=file]').setInputFiles({ name: 'traag.png', mimeType: 'image/png', buffer: foto });
+    await pagina.locator('dialog textarea').fill('Vertraagde foto A');
+    await pagina.getByRole('button', { name: 'Bewaren in deze app' }).click();
+    await pagina.getByRole('button', { name: 'Annuleren', exact: true }).click();
+    assert.match(await pagina.evaluate(() => window.fotoVraagA), /geen foto gekozen/);
+    await pagina.evaluate(() => {
+      window.FileReader = window.echteFotoLezer;
+      window.fotoVraagB = RTGAppstoreMedia.kies().catch(e => e.message); window.laatFotoALezen();
+    });
+    await pagina.waitForFunction(() => window.fotoALaatGelezen === true);
+    await pagina.evaluate(() => {
+      window.derdeFotoVraag = null;
+      RTGAppstoreMedia.kies().then(() => { window.derdeFotoVraag = 'derde vraag uitgevoerd'; }, e => { window.derdeFotoVraag = e.message; });
+    });
+    await pagina.waitForFunction(() => window.derdeFotoVraag !== null);
+    const derde = await pagina.evaluate(() => window.derdeFotoVraag);
+    assert.match(derde, /Rond eerst de open RTG-vraag af/);
+    assert.equal(await pagina.locator('dialog[open]').count(), 1);
+    await pagina.getByRole('button', { name: 'Annuleren', exact: true }).click();
+    assert.match(await pagina.evaluate(() => window.fotoVraagB), /geen foto gekozen/);
+    const kiesFoto = cel.getByRole('button', { name: 'Foto kiezen via RTG' });
+    await kiesFoto.hover();
+    await kiesFoto.click();
+    await pagina.locator('dialog input[type=file]').setInputFiles({ name: 'lokaal.png', mimeType: 'image/png', buffer: foto });
+    await pagina.locator('dialog textarea').fill('Mijn lokale foto'); await pagina.getByRole('button', { name: 'Bewaren in deze app' }).click();
+    await cel.locator('#fotostand').filter({ hasText: 'klaar' }).waitFor();
+    await cel.locator('#tekst').fill('Mijn lokale fotobijdrage'); await cel.locator('#deel button').click();
+    await pagina.locator('dialog img').waitFor(); await pagina.getByRole('button', { name: 'Deze tekst en foto delen' }).click();
+    await cel.locator('#bijdragen').filter({ hasText: 'Mijn lokale fotobijdrage' }).waitFor();
+    await pagina.locator('input[data-id="samen.deelnemen"]').uncheck();
+    await cel.locator('#ververs').click();
+    await cel.locator('#status').filter({ hasText: 'niet verleend' }).waitFor();
+    assert.deepEqual(fouten, []);
+  } finally { await browser.close(); await new Promise(resolve => dienst.close(resolve)); }
 });

@@ -1,6 +1,6 @@
 /* App-gids data, deel10: de acht werkschermen van het Horeca OS naast
    /apps/horeca.html (dat in deel8 staat). Zie ../appgids.js voor de uitleg. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = Object.assign({
   '/apps/horeca-pda.html': G('PDA Service: wat is uw eerstvolgende handeling, geordend op wie het langst op ons wacht.',

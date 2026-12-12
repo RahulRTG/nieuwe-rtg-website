@@ -10,10 +10,7 @@
    parameters, en het antwoord blijft op de server. Een vaste vragenlijst is na
    drie keer een geheugenspel, en dan meet je het geheugen van de vragen in
    plaats van het rekenen. */
-const crypto = require('crypto');
-const r = n => crypto.randomInt(0, n);
-const kies = arr => arr[r(arr.length)];
-function schud(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const { r, kies, schud } = require('./leerstof-gen/toeval');
 
 const GEN = {
   tel(g) { const n = 1 + r(g.max); return { v: 'Tel de stippen: ' + '● '.repeat(n).trim(), a: String(n) }; },

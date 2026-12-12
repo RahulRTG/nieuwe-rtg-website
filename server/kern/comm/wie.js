@@ -146,7 +146,7 @@ function zelfdeZaak(a, b) {
    `alle` is de lijst waarmee een route zoekt welke van beide in een gesprek
    zit. Dat het er twee zijn en niet een, is precies het verschil tussen de
    gedeelde zaakinbox en de eigen berichten van een medewerker. */
-function vanZaak(req) {
+function zaakGespreksidentiteit(req) {
   const code = req && req.supplier ? codeVan(req.supplier.code) : '';
   if (!code) return null;
   const staffId = req.actor && req.actor.staffId != null ? Number(req.actor.staffId) : null;
@@ -160,4 +160,4 @@ function vanZaak(req) {
    steeds de ingang is. */
 const { maakNaam, maakSein } = require('./wie-buiten')({ ontleed });
 
-module.exports = { RUIMTES, KANTOOR, lid, zaak, mens, gezin, ontleed, isLid, voornaam, zelfdeZaak, vanZaak, maakNaam, maakSein };
+module.exports = { RUIMTES, KANTOOR, lid, zaak, mens, gezin, ontleed, isLid, voornaam, zelfdeZaak, vanZaak: zaakGespreksidentiteit, maakNaam, maakSein };

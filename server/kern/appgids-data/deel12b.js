@@ -6,7 +6,7 @@
    dezelfde vraag vanaf twee kanten -- wie mag iets van mij, en wie mag mij
    bereiken -- en horen daarom bij elkaar in plaats van bij de festival- en
    Living OS-schermen waar ze naast stonden. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {
   '/apps/living-world.html': G('Living World: van een gedeelde plek naar uw eigen ervaring en kennis voor de volgende persoon.',

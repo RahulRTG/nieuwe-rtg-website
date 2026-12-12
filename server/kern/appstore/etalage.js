@@ -80,7 +80,8 @@ module.exports = function maakEtalage(kern) {
       vraagt: toonbaar(v.manifest.machtigingen, v.manifest.doelen),
       gekeurd: v.besluit ? v.besluit.at : v.at,
       grootte: v.maten ? v.maten.totaal : null,
-      icoon: v.manifest.icoon ? celPad(a.sleutel, v.hash, v.manifest.icoon) : null,
+      publicatie: kern.distributie.stand(a),
+      icoon: kern.distributie.stand(a) === 'openbaar' && v.manifest.icoon ? celPad(a.sleutel, v.hash, v.manifest.icoon) : null,
       bron: 'derden',
       prijsCenten: prijsVan(v),
       gekocht: prijsVan(v) > 0 ? heeftGekocht(key, a.sleutel) : true,
@@ -120,9 +121,9 @@ module.exports = function maakEtalage(kern) {
   function catalogus({ zoek, categorie, pagina, per } = {}, key) {
     const q = String(zoek || '').toLowerCase().trim().slice(0, 60);
     const c = String(categorie || '').trim();
-    let alles = live().map(a => kaart(a, key));
+    let alles = live().filter(a => kern.distributie.mag(key, a.sleutel)).map(a => kaart(a, key));
     if (c) alles = alles.filter(a => a.categorie === c);
-    if (q) alles = alles.filter(a => (a.naam + ' ' + a.uitleg + ' ' + (a.uitgever ? a.uitgever.naam : '')).toLowerCase().includes(q));
+    if (q) alles = alles.filter(a => (a.sleutel + ' ' + a.naam + ' ' + a.uitleg + ' ' + (a.uitgever ? a.uitgever.naam : '')).toLowerCase().includes(q));
     alles.sort((x, y) => (x.naam.toLowerCase() < y.naam.toLowerCase() ? -1 : 1));
     const p = Math.max(1, Math.min(1000, Number(pagina) || 1));
     const n = Math.max(1, Math.min(48, Number(per) || 24));
@@ -148,7 +149,7 @@ module.exports = function maakEtalage(kern) {
     const uit = [];
     for (const sleutel of Object.keys(rij)) {
       const a = app(sleutel);
-      if (!a || !a.live) continue;
+      if (!a || !a.live || !kern.distributie.mag(key, sleutel)) continue;
       const v = versie(a.live);
       if (!v || v.status !== 'gepubliceerd') continue;
       uit.push(kaart(a, key));

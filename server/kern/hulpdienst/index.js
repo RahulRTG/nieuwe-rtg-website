@@ -21,6 +21,7 @@
    eigen aan deze module; het LABEL en de caps komen uit het genre-register, zodat
    er geen tweede beschrijving van hetzelfde genre ontstaat (LAT-regel 4). */
 const { GENRES } = require('../../seed/genres');
+const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 const HULP_TYPES_GENRES = ['politie', 'brandweer', 'ambulance', 'ziekenhuis', 'huisarts', 'specials'];
 const HULP_TYPES = Object.fromEntries(HULP_TYPES_GENRES.map(g => [g, GENRES[g]]));
 const EENHEID_SOORTEN = ['land', 'water', 'lucht', 'heli'];
@@ -78,14 +79,23 @@ module.exports = ({ db, save, crypto, anthropic, findSupplier }) => {
   }
 
   /* ---------- de meldkamer-AI ---------- */
-  async function meldkamerAi(s, vraag) {
+  async function meldkamerAi(s, vraag, opdracht) {
+    if (!isHulp(s)) return { status: 403, error: 'Alleen een hulpdienst heeft dit bord.' };
+    if (opdracht !== undefined) {
+      if (opdracht !== 'bordoverzicht' || (vraag !== undefined && vraag !== ''))
+        return { status: 422, error: 'Kies bordoverzicht zonder vrije vraag. Deze vaste controle doet geen triage of inzetbesluit.' };
+      const b = overzicht(s);
+      const beddenBekend = !!(db.data.hulp && db.data.hulp.bedden && Object.hasOwn(db.data.hulp.bedden, s.code));
+      return require('./bordfeiten')(b, beddenBekend);
+    }
     const v = schoonTekst(vraag, 400);
     if (!v) return { status: 400, error: 'Wat wilt u weten?' };
     const o = overzicht(s);
     const beeld = 'Korps: ' + s.name + ' (' + HULP_TYPES[s.type].label + '). Eenheden: ' +
       (o.eenheden || []).map(e => e.naam + ' (' + e.soort + ', ' + e.status + ')').join(', ') +
       '. Open meldingen: ' + (o.meldingen || []).filter(m => m.status !== 'afgerond').map(m => 'prio ' + m.prio + ': ' + m.tekst).join(' | ');
-    if (anthropic) {
+    /* Een al geïnitialiseerde provider mag RTG_AI_UIT niet omzeilen. */
+    if (anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 400,
@@ -94,13 +104,32 @@ module.exports = ({ db, save, crypto, anthropic, findSupplier }) => {
           messages: [{ role: 'user', content: v }]
         });
         const t = (r && r.content && r.content[0] && r.content[0].text || '').trim();
-        if (t) return { ok: true, antwoord: t };
+        if (t) return { ok: true, antwoord: t,
+          ai: true, modus: 'model', bron: 'model', handmatig: false, werkkaart: null };
       } catch (e) { /* de vaste hulp hieronder vangt het op */ }
     }
     const vrij = (o.eenheden || []).filter(e => e.status === 'vrij');
-    return { ok: true, antwoord: 'Op het bord: ' + (o.open || 0) + ' open melding(en) en ' + vrij.length + ' vrije eenheid(en)' +
-      (vrij.length ? ' (' + vrij.map(e => e.naam + ', ' + e.soort + ')').join('; ') : '') +
-      '. Wijs de hoogste prio als eerste toe; water en lucht alleen als de plek erom vraagt. Dit is de demo-omgeving: bij echt levensgevaar geldt altijd 112 en het eigen protocol.' };
+    return {
+      ok: true,
+      ai: false,
+      modus: 'werkprocedure',
+      bron: 'meldkamerbord-en-prioregels',
+      handmatig: true,
+      antwoord: 'Handmatige werkkaart op basis van het meldkamerbord: ' + (o.open || 0) + ' open melding(en) en ' + vrij.length + ' vrije eenheid(en)' +
+        (vrij.length ? ' (' + vrij.map(e => e.naam + ', ' + e.soort + ')').join('; ') : '') +
+        '. Open de hoogste prioriteit, controleer locatie en beschikbaarheid en wijs daarna zelf een eenheid toe. Bij echt levensgevaar geldt altijd 112 en het eigen protocol.',
+      werkkaart: werkkaart({
+        capability: 'hulpdienst.meldkamer.controleren',
+        titel: 'Melding handmatig verwerken',
+        beperking: 'De AI-vrije werkmodus doet geen triage, diagnose of inzetbesluit.',
+        velden: [
+          { id: 'melding', label: 'Melding op het bord', verplicht: true, uitleg: 'Open en verifieer de melding.' },
+          { id: 'eenheid', label: 'Menselijke toewijzing', verplicht: true, uitleg: 'Kies pas na protocolcontrole een beschikbare eenheid.' }
+        ],
+        volgende: [{ type: 'editor', label: 'Open meldingen', route: '/apps/meldkamer.html' }],
+        tekst: 'De bordtellingen zijn zichtbaar; een mens beoordeelt en registreert iedere inzet.'
+      })
+    };
   }
 
   // de gedeelde ctx voor de deelbestanden

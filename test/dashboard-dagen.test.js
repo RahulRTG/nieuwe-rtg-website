@@ -25,12 +25,12 @@ function backofficeDagFixture(t, klok, data = {}) {
   t.mock.method(tz, 'omzetdag', zaak => origineel(zaak, new Date(klok)));
   const zaak = { code: 'DAG', name: 'Dagproef', tijdzone: 'Europe/Amsterdam' };
   let handler;
-  require('../server/routes/supplier/backoffice')({
+  require('../server/routes/supplier/backoffice')(require('./fixture-routeinterfaces')({
     app: { post(pad, auth, fn) { assert.equal(pad, '/api/supplier/backoffice'); handler = fn; } },
     supplierAuth() {}, db: { data: { rides: data.rides || [], posSales: { DAG: data.kassa || [] }, klok: { DAG: data.klok || [] } } },
     ordersVanZaak: () => data.orders || [], boekingenVanZaak: () => data.boekingen || [],
     zaakcommand: { voor: () => ({ signalen: { alerts: () => [] } }) }
-  });
+  }));
   return { zaak, lees() {
     let antwoord;
     handler({ actor: { manager: true }, supplier: zaak, body: {} }, { json(value) { antwoord = value; } });

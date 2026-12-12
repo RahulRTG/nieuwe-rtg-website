@@ -19,6 +19,10 @@ module.exports = kern => {
       a => reisketen.export.zaken(a)));
   app.post('/api/supplier/reisbureau/keten/offerte', supplierAuth, (req, res) =>
     antwoord(req, res, reisketen.toegang.partner(req), a => reisketen.biedAan(a, req.body || {})));
+  app.post('/api/supplier/reisbureau/keten/afrekening', supplierAuth, (req, res) =>
+    antwoord(req, res, reisketen.toegang.partner(req), a => reisketen.afrekening(a, req.body || {})));
+  app.post('/api/supplier/reisbureau/keten/programma/evaluatie', supplierAuth, (req, res) =>
+    antwoord(req, res, reisketen.toegang.partner(req), a => reisketen.evalueerProgramma(a, req.body || {})));
   app.post('/api/supplier/reisbureau/keten/afronden', supplierAuth, (req, res) =>
     antwoord(req, res, reisketen.toegang.partner(req), a => reisketen.afronden(a, req.body || {})));
   app.post('/api/supplier/reisbureau/keten/nazorg/antwoord', supplierAuth, (req, res) =>

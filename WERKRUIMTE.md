@@ -528,3 +528,39 @@ en geen wens:
   "aangevraagd" toont. Sneller voelen mag nooit iets beweren wat niet waar is.
 - Animatie verbergt geen traagheid. Een gedeelde-elementovergang komt NA de
   meting, op een stap die al snel is.
+
+### 12.8 Edge als tweede werkvlak — lokale uitvoering, 14 november 2026
+
+De bestaande Command-werktafel heeft nu maximaal twee hoofdbladen en één
+Edge-blad (`shared/command/surfaces.js`). Dit vervangt voor deze uitvoering de
+grens van twee bladen uit 12.2; het is geen vierde host. Op desktop kunnen beide
+hoofdbladen naast elkaar staan, op een smaller scherm staat één hoofdblad in
+beeld. Het Edge-blad blijft daarnaast actief. Vastzetten en wisselen verplaatsen
+geen iframe in de DOM en laden het document niet opnieuw. Daardoor blijven een
+concept, selectie en lopende media bij die handelingen behouden. Een vol
+Edge-blad wordt niet stilzwijgend vervangen. Home laat het Edge-blad staan;
+uitloggen of de sessiegrendel sluit beide werkvlakken.
+
+De geverfde lippen openen het commandocentrum, ook bereikbaar met Ctrl/⌘K.
+`shared/edge/command-center.js` presenteert zoeken, Rahul, bestaande
+schermhandelingen en instellingen. De gids leest de bestaande wereldcatalogus,
+handelingsbestemmingen en appacties; hij kent geen eigen rechtenregister en
+controleert de beschikbare bestemming opnieuw bij het openen. Vindbaarheid van
+een bestemming is geen bewijs dat iedere achterliggende werkstroom getest is.
+
+Chat blijft van Comm en bellen van de bestaande eigenaar in `app-main`.
+`shared/edge/communication.js` toont alleen diens gespreksstand en bediening:
+verkleinen, terughalen en ophangen maken geen tweede verbinding. Dezelfde
+oorsprong, sessie en contactvoorwaarden blijven gelden. Bevestigingen van
+schermhandelingen zijn gebonden aan hun oorspronkelijke blad en context;
+een oude bevestiging mag niet de inmiddels actieve taak uitvoeren.
+
+Bewijs: `command-surfaces.e2e.js` controleert document- en mediabehoud;
+`edge-command-center.e2e.js` de echte catalogus, navigatie en geometrie op
+1440, 834 en 390 pixels; `communication-controls.e2e.js` de chat- en
+gespreksbediening. De gespreksproef gebruikt nagebootste media en signalering,
+geen echte oproep tussen apparaten. `edge-action-binding.test.js` controleert
+verouderde bevestigingen en `edge-offline.test.js` de gedeelde cache-assets.
+De brede Edge-kaart en schermdekkingsmeting zijn hiermee niet opnieuw bewezen.
+Deze lokale uitvoering is nog geen productie-uitrol, cross-device overdracht
+of bewijs dat alle RTG-functies end-to-end werken.

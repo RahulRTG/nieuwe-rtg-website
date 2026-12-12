@@ -186,7 +186,7 @@ franchisenemer stelt.
 nooit, leeg is dicht, verval is berekend, delegatie staat in de NOOIT-lijst.
 
 **Taal.** 114 talen in `server/talen.js`, 11 schiltalen in `server/taalschil.js`,
-een vertaalkast die een navigatie overleeft, en `kern/taaldekking.js` die eerlijk
+een vertaalkast die een navigatie overleeft, en `scripts/lib/taaldekking.js` die eerlijk
 meet wat "114 talen" wél en niet betekent.
 
 ---
@@ -269,9 +269,9 @@ een REISbestemming, en een tweede betekenis op de centrale naam van een
 reisbedrijf is de `VERMOGENS`-botsing uit `SEMANTIEK.json`.
 
 Dit is de **primitief en niet de migratie**. Van de
-<!--getal:doorbelasting.geldvormen-->224<!--/getal--> geldvormen in dit huis
-dragen er <!--getal:doorbelasting.volgbaar-->43<!--/getal--> een aantoonbare
-herkomst; die andere <!--getal:doorbelasting.nietVolgbaar-->181<!--/getal-->
+<!--getal:doorbelasting.geldvormen-->221<!--/getal--> geldvormen in dit huis
+dragen er <!--getal:doorbelasting.volgbaar-->42<!--/getal--> een aantoonbare
+herkomst; die andere <!--getal:doorbelasting.nietVolgbaar-->179<!--/getal-->
 gaan hier niet vanzelf op over. Wat de module levert is de VORM waarin een
 geldrij het wél kan dragen, plus het oordeel of een gegeven rij te volgen is. De
 ratel eromheen — volgbaar alleen omhoog, niet-volgbaar alleen omlaag — maakt daar

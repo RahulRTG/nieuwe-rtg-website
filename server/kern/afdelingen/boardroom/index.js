@@ -46,7 +46,7 @@ module.exports = (ctx) => {
       lijsten: a.lijsten(), taken: taken(id).slice(0, 30)
     };
   }
-  function kamers() {
+  function boardroomKamers() {
     return { ok: true, kamers: KAMER_IDS.map(id => {
       const a = AFDELINGEN[id];
       const open = taken(id).filter(t => !t.af).length;
@@ -87,7 +87,7 @@ module.exports = (ctx) => {
     const cat = functies.catalogus(functiesStand());
     return {
       ok: true,
-      kamers: kamers().kamers,
+      kamers: boardroomKamers().kamers,
       functies: cat, doelgroepen: functies.DOELGROEPEN,
       koppels: (functies.KOPPELS || []).map(k => ({ a: k.a, b: k.b,
         aNaam: (functies.OP_ID[k.a] || {}).naam, bNaam: (functies.OP_ID[k.b] || {}).naam, uitleg: k.uitleg })),
@@ -142,7 +142,7 @@ module.exports = (ctx) => {
     ] };
   }
 
-  return { taken, taakMaak, taakZet, kamer, kamers,
+  return { taken, taakMaak, taakZet, kamer, kamers: boardroomKamers,
     functiesStand: sch.functiesStand, schakel: sch.schakel, schakelFijn: sch.schakelFijn,
     schakelAlles: sch.schakelAlles,
     schakelGenre: sch.schakelGenre, schakelFase: sch.schakelFase,

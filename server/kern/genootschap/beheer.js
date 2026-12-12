@@ -8,11 +8,7 @@
    - jezelf eruit zetten bestaat niet; dat heet vertrekken en zit in index.js.
    Gemount vanuit server.js, met de groepen-module als buur. */
 module.exports = ({ save, codenaamVan, keyVanCodenaam, genootschap }) => {
-  async function keyVan(wie) {
-    const c = String(wie || '').trim();
-    if (!c || !keyVanCodenaam) return null;
-    try { const t = await keyVanCodenaam(c); return (t && t.key) || null; } catch (e) { return null; }
-  }
+  const keyVan = require('../../lib/codenaam-opzoek')({ keyVanCodenaam });
 
   async function rolZet(sess, id, wie, rol) {
     const gr = genootschap.groepMet(id);

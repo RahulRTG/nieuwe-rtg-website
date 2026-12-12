@@ -18,13 +18,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
 const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 const BEELDEN = process.env.RTG_DS_BEELDEN || '';
-let srv, browser, token, lucht, vluchtId;
+let srv, browser, token, lucht, vluchtId, dataDir;
 
 async function post(url, data, auth = token) {
   const r = await fetch(srv.base + url, { method: 'POST', headers: { 'Content-Type': 'application/json',
@@ -61,11 +62,13 @@ async function bladen(page) {
 
 test.before(async () => {
   if (skip) return;
-  srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1' } });
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vluchten-ds-'));
+  srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: dataDir } });
   browser = await pw.chromium.launch(browserOpties(pw));
   const now = Date.now();
   token = (await post('/api/auth/register', { name: 'Vlucht Lid', email: 'vlucht-' + now + '@e.test',
     phone: '06' + String(now).slice(-8), password: 'geheim123', geboortedatum: '1980-01-01', tier: 'rtg', pasApp: 'rtg' }, null)).token;
+  maakBetaaldRtgTestaccount(dataDir, 'vlucht-' + now + '@e.test');
   /* Een vlucht boeken eist de paspoortstrook (gegevenspoort, soort 'vlucht'). */
   await post('/api/onboarding/paspoort', { nummer: 'NX7654321', vervaldatum: '2033-01-01', nationaliteit: 'Nederlandse', geboortedatum: '1980-01-01' });
   const rooster = await post('/api/supplier/roster', { code: 'LUCHT' }, null);
@@ -75,7 +78,10 @@ test.before(async () => {
   vluchtId = (await post('/api/lucht/vlucht/maak', { nummer: 'RT977', bestemming: 'Lissabon', datum: morgen, tijd: '10:40' }, lucht)).vlucht.id;
   await post('/api/lucht/vlucht/status', { id: vluchtId, status: 'inchecken' }, lucht);
 });
-test.after(async () => { if (browser) await browser.close(); if (srv) await stop(srv.child); });
+test.after(async () => {
+  try { if (browser) await browser.close(); }
+  finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
 
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
@@ -89,7 +95,7 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   }
   assert.equal(await page.locator('html[data-ds]').count(), 1);
   const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   await page.locator('[data-ds-edge="acties"]').click();
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Mijn reizen/, 'Acties toont de handelingen van dit scherm');
   await page.keyboard.press('Escape');

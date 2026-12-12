@@ -1,14 +1,14 @@
 'use strict';
 const P=require('./protocol');
 
-const VERSION='2026-10-06.1';
+const VERSION='2026-12-12.1';
 const AI_SCOPES=Object.freeze(['assistance','inference','training']);
 const RESOLVED_DECISIONS=Object.freeze(['D01_PERSONAL_MEMORY','D06_WORKFORCE_DEVELOPMENT','D07_TRAVEL_EXPERIENCE',
   'D08_FOUNDATION_ASSISTANCE','D11_COMMUNITY_EVENTS','D13_DISCOVERY_COMMONS','D14_AI_ASSISTANCE',
   'D15_SERVICE_IMPROVEMENT','D23_LIBRARY_EDUCATION_RELEASE']);
 const GENERIC_LEARNING_CLOSED=Object.freeze(['D03_HEALTH_CONTEXT','D09_CHILD_EDUCATION','D12_DATING',
   'D17_SECURITY_CREDENTIALS','D18_IDENTITY_VERIFICATION','D20_PAYMENT_OPERATIONS','D21_FINANCIAL_PROFILING']);
-const PROHIBITED_CAPABILITIES=Object.freeze(['member-dm','gedachten','noodkaart','dom-notities','rtf-samen']);
+const PROHIBITED_CAPABILITIES=Object.freeze(['creator-prive','member-dm','gedachten','noodkaart','dom-notities','rtf-samen']);
 const NO_LEARNING_VALUE_CAPABILITIES=Object.freeze(['dom-asset','kern-state','kern-live','kern-taal','kern-klok','kern-gids','ov-media','ov-browser']);
 const GENERIC_CLOSED_CAPABILITIES=Object.freeze([
   'medicijnen','dom-care','ov-zorgprofiel','opvangwijzer','office-school','foundation','foundation-school','vonk',
@@ -79,9 +79,9 @@ function assertChangeReceipt(receipt) {
   return true;
 }
 
-function manifest(){return {schemaVersion:1,version:VERSION,rules:RULES,resolvedDecisions:RESOLVED_DECISIONS,
+function constitutionManifest(){return {schemaVersion:1,version:VERSION,rules:RULES,resolvedDecisions:RESOLVED_DECISIONS,
   genericLearningClosed:GENERIC_LEARNING_CLOSED,prohibitedCapabilities:PROHIBITED_CAPABILITIES,
   noLearningValueCapabilities:NO_LEARNING_VALUE_CAPABILITIES,genericClosedCapabilities:GENERIC_CLOSED_CAPABILITIES,
   aiScopes:AI_SCOPES};}
 module.exports={VERSION,RULES,AI_SCOPES,RESOLVED_DECISIONS,GENERIC_LEARNING_CLOSED,PROHIBITED_CAPABILITIES,
-  NO_LEARNING_VALUE_CAPABILITIES,GENERIC_CLOSED_CAPABILITIES,validateEligibility,assertChangeReceipt,manifest};
+  NO_LEARNING_VALUE_CAPABILITIES,GENERIC_CLOSED_CAPABILITIES,validateEligibility,assertChangeReceipt,manifest: constitutionManifest};

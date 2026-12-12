@@ -88,7 +88,7 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   }
   assert.ok(!scripts.includes('/shared/deur.js'), 'de deur van shared/ zet zelf stijl en laadt hier niet');
   const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   const naam = await page.locator('[data-rtg-gedeeld-doel="reisboek"]').evaluate(e => getComputedStyle(e).viewTransitionName);
   assert.equal(naam, 'rtg-gedeeld-reisboek', 'het doel draagt zijn naam vast; minder beweging zet alleen de overgang zelf uit');
   assert.deepEqual(fouten, []);

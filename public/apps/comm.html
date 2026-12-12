@@ -54,9 +54,6 @@
   .zoekrij input{flex:1;min-width:0;background:var(--rtg-card);border:1px solid var(--rtg-line);
     border-radius:0;padding:.5rem .9rem;color:var(--rtg-txt);font:inherit;font-size:.85rem;outline:none;}
   .zoekrij input:focus{border-color:var(--rtg-goud);}
-  .nieuwknop{flex-shrink:0;width:2.2rem;height:2.2rem;border-radius:50%;border:1px solid var(--rtg-line);
-    background:var(--rtg-card);color:var(--rtg-txt);font-size:1.1rem;cursor:pointer;line-height:1;}
-  .nieuwknop:hover{border-color:var(--rtg-goud);}
 
   /* de laden van de inbox: mensen / zaken / onderweg / officieel / Rahul */
   .laden{display:flex;gap:.1rem;padding:0 1rem;overflow-x:auto;flex-shrink:0;
@@ -216,6 +213,9 @@
 .s-26tkt:not(#_#_#_){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:12rem}
 </style>
 <link href="/ds/tokens.css" rel="stylesheet">
+<link href="/ds/componenten/knop.css" rel="stylesheet">
+<link href="/ds/componenten/veld.css" rel="stylesheet">
+<link href="/ds/componenten/handelingen.css" rel="stylesheet">
 <link href="/ds/componenten/cookie.css" rel="stylesheet">
 <link href="/ds/componenten/samen.css" rel="stylesheet">
 <link href="/ds/componenten/handenvrij.css" rel="stylesheet">
@@ -245,9 +245,9 @@
       <p class="lijst-kicker">Berichten &middot; uw mensen</p>
       <h1>De mensen<br>dichtbij.</h1>
       <p class="lijst-intro">Berichten, bellen en videobellen vanuit het gesprek dat u al voert.</p>
-      <div class="zoekrij rtg-duimeind">
-        <input id="zoek" type="search" placeholder="Zoek in al je gesprekken" aria-label="Zoek in al je gesprekken">
-        <button class="nieuwknop" id="nieuwBtn" type="button" aria-label="Nieuw gesprek" data-hoofdactie><span aria-hidden="true">+</span><span>Nieuw gesprek</span></button>
+      <div class="zoekrij rtg-duimeind ds-handelingen--mobiel">
+        <input class="ds-invoer" id="zoek" type="search" placeholder="Zoek in al je gesprekken" aria-label="Zoek in al je gesprekken">
+        <button class="ds-knop ds-knop--op-beeld ds-knop--mobiel-breed" id="nieuwBtn" type="button" aria-label="Nieuw gesprek" data-hoofdactie><span aria-hidden="true">+</span><span class="ds-knop__label">Nieuw gesprek</span></button>
       </div>
     </div>
     <nav class="laden" id="laden" aria-label="Soorten gesprekken"></nav>
@@ -392,11 +392,14 @@
   function open(g) {
     if (g.extern && GEEN_ANTWOORD.test(g.id)) { location.href = g.link || '/apps/app.html'; return; }
     staat.open = g.id; staat.antwoordOp = null;
+    staat.gesprek = null;
+    $('#veld').value = g.concept || '';
+    $('#antwoordop').hidden = true;
     document.body.setAttribute('data-pane', 'draad');
     $('#draad').hidden = false;
     laadGesprek().then(function () {
+      if (staat.open !== g.id) return;
       var veld = $('#veld');
-      if (g.concept) veld.value = g.concept;
       /* De echte composer is al aan de ene Edge uitgeleend door
          rtg-communication-surface. Een tweede visuele chat kopieerde hem,
          verborg de veilige uitgang en kon de domeinactie niet uitvoeren. */
@@ -406,16 +409,18 @@
 
   function laadGesprek() {
     if (!staat.open) return Promise.resolve();
-    return api('/api/comm/gesprek', { id: staat.open }).then(function (d) {
+    var doel = staat.open;
+    return api('/api/comm/gesprek', { id: doel }).then(function (d) {
+      if (staat.open !== doel) return;
       staat.gesprek = d.gesprek;
       tekenGesprek(); vulAppMenu();
       /* Een bron houdt zijn eigen leesstand bij (in zijn module, op het moment
          dat je hem opent). De kern een leesmelding sturen voor een gesprek dat
          hij niet kent zou alleen een foutmelding opleveren. */
       if (staat.gesprek.extern) return null;
-      return api('/api/comm/lees', { id: staat.open });
+      return api('/api/comm/lees', { id: doel });
     }).then(function () { return laadInbox(); }).catch(function (e) {
-      $('#bubbels').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
+      if (staat.open === doel) $('#bubbels').innerHTML = '<p class="leeg">' + esc(e.message) + '</p>';
     });
   }
 
@@ -560,15 +565,19 @@
   veld.addEventListener('input', function () {
     if (!staat.open || (staat.gesprek && staat.gesprek.extern)) return;
     clearTimeout(conceptTimer);
+    var doel = staat.open, tekst = veld.value;
     conceptTimer = setTimeout(function () {
-      api('/api/comm/concept', { id: staat.open, tekst: veld.value }).catch(function () {});
+      api('/api/comm/concept', { id: doel, tekst: tekst }).catch(function () {});
     }, 1200);
   });
 
   $('#invoerrij').addEventListener('submit', function (e) {
     e.preventDefault();
     var tekst = veld.value.trim();
-    if (!tekst || !staat.open) return;
+    if (!tekst || !staat.open || staat.verstuurt) return;
+    var doel = staat.open, antwoord = staat.antwoordOp, invoer = veld.value;
+    staat.verstuurt = true;
+    clearTimeout(conceptTimer);
     $('#stuur').disabled = true;
     /* HIER STOND EEN TWEEDE VERSTUURWEG, voor gesprekken die nog buiten de kern
        woonden: de server gaf in `antwoord` mee naar welke route van welke
@@ -584,19 +593,21 @@
     /* Een sleutel per opgesteld bericht, en dezelfde bij een nieuwe poging:
        een tweede tik of een herhaling na een weggevallen verbinding is
        hetzelfde bericht en geen tweede (kern/comm/bericht.js). */
-    if (!staat.idem || staat.idemTekst !== tekst) {
+    if (!staat.idem || staat.idemTekst !== tekst || staat.idemDoel !== doel || staat.idemAntwoord !== antwoord) {
       staat.idem = RTGId('bericht');
       staat.idemTekst = tekst;
+      staat.idemDoel = doel; staat.idemAntwoord = antwoord;
     }
-    api('/api/comm/stuur', { id: staat.open, tekst: tekst, antwoordOp: staat.antwoordOp, idem: staat.idem })
+    api('/api/comm/stuur', { id: doel, tekst: tekst, antwoordOp: antwoord, idem: staat.idem })
       .then(function () {
         staat.idem = null; staat.idemTekst = null;
-        veld.value = ''; veld.style.height = 'auto';
-        staat.antwoordOp = null; $('#antwoordop').hidden = true;
+        if (staat.open !== doel) return laadInbox();
+        if (veld.value === invoer) { veld.value = ''; veld.style.height = 'auto'; }
+        if (staat.antwoordOp === antwoord) { staat.antwoordOp = null; $('#antwoordop').hidden = true; }
         return laadGesprek();
       })
       .catch(function (err) { alert(err.message); })
-      .then(function () { $('#stuur').disabled = false; });
+      .then(function () { staat.verstuurt = false; $('#stuur').disabled = false; });
   });
 
   /* ------------------------------------------------- bellen en de por */
@@ -606,12 +617,31 @@
      codenaam erbij -- een tweede belimplementatie zou een tweede plek zijn
      waar het misgaat. */
   function bel(video) {
-    if (!staat.gesprek || staat.gesprek.aantal > 2) {
+    if (!staat.gesprek || staat.belt) return;
+    if (staat.gesprek.aantal > 2) {
       alert('Groepsgesprekken bellen loopt via RTG Meet.');
       location.href = '/apps/meet.html';
       return;
     }
-    location.href = '/apps/app.html?bel=' + encodeURIComponent(staat.gesprek.titel) + (video ? '&video=1' : '');
+    var naam = (staat.gesprek.deelnemers || [])[0] || staat.gesprek.titel;
+    var eigenaar = window;
+    try { if (window.top.location.origin === location.origin) eigenaar = window.top; } catch (e) {}
+    if (!eigenaar.RTGSocial || !eigenaar.RTGSocial.belNaam) {
+      // Alleen deze expliciete klik mag de nieuwe app laten bellen. Een
+      // gedeelde, geboekte of extern aangeleverde URL is geen beltoestemming.
+      try { eigenaar.sessionStorage.setItem('rtg.comm.call-intent', JSON.stringify({ naam: naam, video: !!video, at: Date.now() })); }
+      catch (e) { $('#draadSub').textContent = 'Open Berichten in de app om veilig te bellen.'; return; }
+      eigenaar.location.href = '/apps/app.html?bel=' + encodeURIComponent(naam) + (video ? '&video=1' : '');
+      return;
+    }
+    var doel = staat.open;
+    staat.belt = true; $('#belBtn').disabled = true; $('#vidBtn').disabled = true;
+    $('#draadSub').setAttribute('role', 'status');
+    $('#draadSub').textContent = video ? 'Videogesprek starten…' : 'Spraakoproep starten…';
+    Promise.resolve().then(function () { return eigenaar.RTGSocial.belNaam(naam, !!video); })
+      .then(function (ok) { if (staat.open === doel) $('#draadSub').textContent = ok ? 'Oproep gestart' : 'Oproep niet gestart. Controleer de melding in de app.'; })
+      .catch(function (e) { if (staat.open === doel) $('#draadSub').textContent = e.message || 'Oproep kon niet worden gestart.'; })
+      .then(function () { staat.belt = false; $('#belBtn').disabled = false; $('#vidBtn').disabled = false; });
   }
   $('#belBtn').addEventListener('click', function () { bel(false); });
   $('#vidBtn').addEventListener('click', function () { bel(true); });
@@ -683,7 +713,15 @@
       b.disabled = true;
       api('/api/comm/ai', { id: staat.open, taak: taak, wens: taak === 'concept' ? veld.value : '' })
         .then(function (d) {
-          if (taak === 'concept') { veld.value = d.concept || ''; veld.focus(); return; }
+          if (taak === 'concept') {
+            if (d.handmatig && d.werkkaart) {
+              blad('<h2>Handmatige antwoordkaart</h2><pre>' + esc(d.werkkaart.tekst || d.werkkaart.beperking || '') +
+                '</pre><p class="uit">Schrijf daarna uw eigen antwoord in het berichtveld. Er is niets namens u opgesteld of verstuurd.</p>');
+              veld.focus();
+              return;
+            }
+            veld.value = d.concept || ''; veld.focus(); return;
+          }
           if (taak === 'samenvat') { blad('<h2>Samenvatting</h2><pre>' + esc(d.samenvatting) + '</pre>'); return; }
           var lijst = (d.afspraken || []).map(function (a) {
             return '&bull; ' + esc(a.wat) + (a.datum ? ' (' + esc(a.datum) + (a.tijd ? ' ' + esc(a.tijd) : '') + ')' : '');

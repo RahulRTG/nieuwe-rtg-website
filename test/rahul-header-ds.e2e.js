@@ -71,7 +71,7 @@ test('Wonen en Studio houden één Rahul-ingang en dezelfde werkruimte op 390 en
         await werk.waitFor({ state: 'hidden' });
 
         // Ook de lippen houden hun bestaande vraagroute naar dezelfde owner.
-        await page.locator('[data-ds-edge="rahul"]').click();
+        await require('./helper').edgeRahul(page);
         assert.equal(await tab.isVisible(), false);
         const vraag = 'Welke hulp is op dit werkblad beschikbaar?';
         const antwoord = page.waitForResponse(r => r.url().endsWith('/api/fluister') && r.request().method() === 'POST');

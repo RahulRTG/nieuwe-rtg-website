@@ -161,7 +161,7 @@
 
   <section aria-label="Wat dit scherm niet dekt">
     <h2>Wat dit scherm niet dekt</h2>
-    <div id="grenzen"></div>
+    <div id="grenzen"><p class="stil">Bezig met ophalen&#8230;</p></div>
   </section>
   <div id="grens" class="rtgdeel-vast"></div>
 </main>
@@ -280,8 +280,16 @@
   let laad = async function () {
     const r = await api('/api/toestemming/relaties');
     const lijst = $('#lijst'); lijst.textContent = '';
-    if (r.status === 401) { lijst.appendChild(tekst(maak('p', 'stil'), 'Log in om dit te zien.')); return; }
-    if (r.body.error) { lijst.appendChild(tekst(maak('p', 'stil'), r.body.error)); return; }
+    if (r.status === 401 || r.body.error) {
+      const melding = r.status === 401 ? 'Log in om dit te zien.' : r.body.error;
+      lijst.appendChild(tekst(maak('p', 'stil'), melding));
+      $('#los').textContent = '';
+      $('#grenzen').textContent = '';
+      $('#grenzen').appendChild(tekst(maak('p', 'stil'), r.status === 401
+        ? 'Log in om te zien wat buiten uw toegangsoverzicht valt.'
+        : 'De grenzen van dit overzicht konden niet worden opgehaald: ' + melding));
+      return;
+    }
 
     const rel = r.body.relaties || [];
     lijst.appendChild(tekst(maak('h3', 'telling'), 'Partijen met toegang'));
@@ -316,6 +324,8 @@
       d.appendChild(tekst(maak('span'), b.reden));
       gr.appendChild(d);
     }
+    if (!gr.children.length) gr.appendChild(tekst(maak('p', 'stil'),
+      'Deze bron geeft geen toelichting op wat buiten dit overzicht valt.'));
   };
 
 

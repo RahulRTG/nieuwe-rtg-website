@@ -5,12 +5,6 @@
    waarmee je kunt ZIEN dat er werkelijk is geschreven (saveDuurzaam leest hem
    voor en na), en de control die TOEZICHT.md eruit haalt.
 
-   WAAROM DIT EEN EIGEN BESTAND IS. ./index.js stond op 23911 byte, ruim twee
-   keer de grens uit keuringsregel 13. Dit is de grootste aaneengesloten naad die
-   er zit, en het is er ook een in het onderwerp: index.js gaat over de werkkopie
-   en de gewone, write-behind save(). Hier staat wat er gebeurt als "later" niet
-   goed genoeg is.
-
    DE LIJST MET AANROEPPLEKKEN BLIJFT WAAR HIJ IS. saveDuurzaam mag maar op een
    handvol plekken worden aangeroepen en scripts/check.js regel 47 bewaakt dat.
    Die regel kijkt naar de AANROEPERS, niet naar de plek van de definitie, dus
@@ -58,9 +52,9 @@ module.exports = ({ save }) => {
 
      WAT HIJ TERUGGEEFT, en waarom dat geen boolean is. `{ duurzaam, stand }`:
      `duurzaam` is alleen true als de opslag het ook echt kon BEVESTIGEN. Op een
-     opslagsoort zonder teller is dat niet vast te stellen, en dan staat er false
-     met stand null -- niet stilzwijgend true. Een aanroeper die dat verschil
-     negeert, bouwt precies de valse bevestiging waar dit voor is gemaakt.
+     opslagsoort zonder teller of expliciete schrijfbevestiging staat er false
+     met stand null. JSON bevestigt zijn vereiste fsync/rename-keten rechtstreeks
+     en houdt stand null; een ontbrekende teller is zelf nooit bewijs.
 
      WIE ERAAN HANGT. De geldcommit (kern/pay via lib/idem) en het werk van een lid
      (kern/notities via lib/duurzaam), allebei via de duurzame bundel hieronder en
@@ -82,13 +76,14 @@ module.exports = ({ save }) => {
     if (verraad.sla('schrijf-faalt')) throw new Error('[verraad] de duurzame schrijfactie mislukte (schrijf-faalt)');
     if (verraad.sla('schrijf-verloren')) {
       const stand = persistentieStand();
-      return { duurzaam: false, bevestigbaar: stand !== null, afgewezen: true, stand,
+      return { duurzaam: false, bevestigbaar: STORE === 'json' || stand !== null, afgewezen: true, stand,
         reden: 'de opslag bevestigde de schrijfactie niet' };
     }
 
     const voor = persistentieStand();
     let alGelijk = false;
     let sqliteBevestigd = false;
+    let snapshotBevestigd = false;
     let geschreven = null;               // welke collecties de commit schreef; alleen sqlite weet het
     if (STORE === 'sqlite') {
       /* Een bundel die al exact weet welke collecties zij muteerde hoeft voor
@@ -103,17 +98,18 @@ module.exports = ({ save }) => {
          Dat bewijst geen stroomuitval: die garantie komt nu van FULL op deze
          eigen transactie, of de gecontroleerde checkpoint bij een netto-noop. */
     } else if (STORE === 'json') {
-      schrijfSnapshotNu({ vereist: true }); // fsync + rename; een fout of cooldown bevestigt niets
+      snapshotBevestigd = schrijfSnapshotNu({ vereist: true })?.duurzaam === true;
     } else {
       save();                            // postgres/geheugen: geen synchrone weg hier
     }
     const na = persistentieStand();
-    /* `bevestigbaar` en `duurzaam` zijn twee verschillende dingen, en dat verschil
+    /* JSON bevestigt de vereiste snapshot rechtstreeks, zonder transactieteller.
+       `bevestigbaar` en `duurzaam` zijn twee verschillende dingen, en dat verschil
        is het hele verschil. Bevestigbaar: deze opslag KAN het aantonen. Duurzaam:
-       hij heeft het ook aangetoond. Een opslag die niet kan tellen mag geen
-       transactie laten mislukken -- dat brak eerder vier geldtoetsen -- maar mag
-       evenmin doorgaan voor bewijs. */
-    const bevestigbaar = voor !== null && na !== null;
+       hij heeft het ook aangetoond. De bestaande bundel houdt zijn terugval
+       voor opslag zonder lokale bevestiging; de expliciete collectiepoort
+       accepteert zo'n ontbrekend bewijs niet. */
+    const bevestigbaar = STORE === 'json' || (voor !== null && na !== null);
     /* `alGelijk` is de derde stand naast opgelopen en blijven staan: de opslag
        had niets te schrijven omdat wat in het geheugen staat er al stond. Dat
        IS duurzaam -- geheugen en schijf zijn gelijk -- maar het laat de teller
@@ -121,8 +117,8 @@ module.exports = ({ save }) => {
        en het weer losliet, kwam zo als 500 terug in plaats van als haar eigen
        402. Alleen de opslag zelf mag dit zeggen; afleiden uit een gelijke
        teller zou echt verlies meedekken. */
-    const bevestigd = bevestigbaar && (na > voor || alGelijk)
-      && (STORE !== 'sqlite' || sqliteBevestigd);
+    const bevestigd = STORE === 'json' ? snapshotBevestigd
+      : bevestigbaar && (na > voor || alGelijk) && (STORE !== 'sqlite' || sqliteBevestigd);
 
     /* STERF-NA-COMMIT. Het gemeenste moment dat er bestaat, en het is hier
        eenduidig aan te wijzen: de schrijfactie is duurzaam, de aanroeper heeft

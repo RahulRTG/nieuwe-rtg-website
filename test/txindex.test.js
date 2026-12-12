@@ -19,6 +19,48 @@ const { orderMetRef, ordersVanKlant, ordersVanZaak, ordersVoegToe,
   boekingMetRef, boekingenVanKlant, boekingenVanZaak, boekingenVoegToe } = require('../server/db/tx');
 const { veegplan } = require('../server/db/tx/rij');
 
+test('veegronde wacht op archivering, weigert overlap en herstelt na opslagfalen', async t => {
+  const { COLLECTIES, NAMEN } = require('../server/db/tx/collecties');
+  const orders = Array.from({ length: COLLECTIES.orders.ramMax + 2 }, (_, i) => ({ ref: 'veeg-' + i }));
+  const opslag = { writable: true, data: { orders } };
+  const bekend = Object.fromEntries(NAMEN.map(n => [n, new Set(n === 'orders' ? orders.map(o => o.ref) : [])]));
+  let vrij, gestart, fout = true, schriften = 0, trims = 0, actief = true;
+  const begint = new Promise(r => { gestart = r; });
+  const wacht = new Promise(r => { vrij = r; });
+  const waarschuwingen = [];
+  t.mock.method(console, 'warn', (...args) => waarschuwingen.push(args.join(' ')));
+  t.mock.method(console, 'log', () => {});
+  const veeg = require('../server/db/tx/vegen')({
+    db: opslag, actief: () => actief, txBekend: bekend, TX_KAP: 10, TX_KOP: 0,
+    venster: () => ({
+      txStaartNa: (naam, grens) => opslag.data[naam].slice(grens),
+      bewerkCollectie: async (naam, verwijder) => { trims++; return verwijder(opslag.data[naam]); }
+    }),
+    txLedgerBulk: async (naam, items) => {
+      if (!items.length) return;
+      schriften++; gestart(); await wacht;
+      if (fout) throw new Error('proef: archief onbereikbaar');
+    }
+  });
+  const eerste = veeg(); await begint;
+  const tweede = veeg(); await Promise.resolve();
+  try {
+    assert.equal(schriften, 1, 'overlap mag geen tweede archivering starten');
+    assert.equal(trims, 0, 'geen verwijdering voor de opslagbevestiging');
+  } finally { vrij(); await Promise.all([eerste, tweede]); }
+  assert.equal(trims, 0, 'ook na opslagfalen blijft de volledige staart staan');
+  assert.equal(orders.length, COLLECTIES.orders.ramMax + 2);
+  assert.ok(waarschuwingen.some(m => m.includes('archief onbereikbaar')));
+  fout = false;
+  await veeg();
+  assert.equal(trims, 1, 'busy-grendel komt na een fout vrij');
+  assert.equal(orders.length, COLLECTIES.orders.ramMax);
+  const geschreven = schriften;
+  opslag.writable = false; await veeg();
+  opslag.writable = true; actief = false; await veeg();
+  assert.equal(schriften, geschreven, 'geen archivering zonder schrijfgezag of achterkant');
+});
+
 const ZAKEN = ['KIKUNOI', 'PONTO', 'HOSHI'];
 function maakOrder(i) {
   return { ref: 'RTG-O-' + i, supplierCode: ZAKEN[i % 3], customerKey: 'user-' + (i % 7),

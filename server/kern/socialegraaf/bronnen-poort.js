@@ -31,7 +31,7 @@ module.exports = ({ kern }) => {
      De vrienden zelf komen alleen mee als er ongelezen berichten liggen; een
      vriendenlijst is een toestand en geen moment. */
   function vrienden(key) {
-    const s = kern.socialConnecties(key) || {};
+    const s = kern.sociaalInzage.socialConnecties(key) || {};
     /* HET BEREIK-FILTER (kern/socialebeleid). Staat de schakelaar uit, dan komen
        alleen verzoeken in beeld van mensen met wie het lid een genootschap
        deelt. Dit is een FILTER en geen blokkade: blokkeren woont in

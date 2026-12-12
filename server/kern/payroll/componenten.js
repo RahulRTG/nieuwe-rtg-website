@@ -48,6 +48,7 @@
    NIETS HIERVAN BEVAT BEDRAGEN. Een component zegt WAT iets is, niet hoeveel.
    Het hoeveel komt uit het contract, de klok of een goedgekeurde invoer. */
 'use strict';
+const { BASIS } = require('./componenten-catalogus');
 
 const SOORTEN = ['bruto', 'inhouding', 'netto', 'werkgever'];
 const BRONNEN = ['klok', 'contract', 'rooster', 'handmatig', 'motor', 'koppeling'];
@@ -56,51 +57,7 @@ const GOEDKEURING = ['geen', 'manager', 'administrateur'];
 /* De basisset. Bewust klein: dit is wat elke werkgever nodig heeft, niet een
    catalogus van alles wat denkbaar is. Een sector voegt zijn eigen rijen toe.
    De sleutels zijn stabiel -- ze staan straks in stroken van jaren geleden. */
-const BASIS = [
-  { sleutel: 'basissalaris', naam: 'Basissalaris', soort: 'bruto', belast: true,
-    grondslagen: ['loonheffing', 'premies', 'zvw'], pensioengevend: true, vakantiegeldgevend: true,
-    invoerbron: 'contract', goedkeuring: 'geen', grootboek: '4000' },
-  { sleutel: 'gewerkte_uren', naam: 'Gewerkte uren', soort: 'bruto', belast: true,
-    grondslagen: ['loonheffing', 'premies', 'zvw'], pensioengevend: true, vakantiegeldgevend: true,
-    invoerbron: 'klok', goedkeuring: 'manager', grootboek: '4000' },
-  { sleutel: 'overuren_125', naam: 'Overuren 125%', soort: 'bruto', belast: true,
-    grondslagen: ['loonheffing', 'premies', 'zvw'], pensioengevend: false, vakantiegeldgevend: true,
-    invoerbron: 'klok', goedkeuring: 'manager', grootboek: '4010' },
-  { sleutel: 'nachttoeslag', naam: 'Nachttoeslag', soort: 'bruto', belast: true,
-    grondslagen: ['loonheffing', 'premies', 'zvw'], pensioengevend: false, vakantiegeldgevend: true,
-    invoerbron: 'klok', goedkeuring: 'manager', grootboek: '4011' },
-  /* Vakantiegeld is BIJZONDER loon: het hoort niet bij deze maand. Zonder die
-     vlag wordt het meeherleid naar een jaarloon -- maal twaalf -- en jaagt een
-     enkele uitbetaling de hele strook een schijf omhoog. Zie loonheffing.js. */
-  { sleutel: 'vakantiegeld', naam: 'Vakantiegeld', soort: 'bruto', belast: true, bijzonder: true,
-    grondslagen: ['loonheffing', 'premies', 'zvw'], pensioengevend: false, vakantiegeldgevend: false,
-    invoerbron: 'motor', goedkeuring: 'geen', grootboek: '4020' },
-  /* Loondoorbetaling bij verzuim: ziekte, zwangerschap, zorgverlof. Een eigen
-     component en niet "minder basissalaris", want op de strook hoort te staan
-     WAAROM er een ander bedrag staat. Het percentage komt uit de verlofsoort
-     (kern/payroll/verzuim.js), niet van hier -- deze rij zegt wat het IS. */
-  { sleutel: 'loondoorbetaling', naam: 'Loondoorbetaling bij verzuim', soort: 'bruto', belast: true,
-    grondslagen: ['loonheffing', 'premies', 'zvw'], pensioengevend: true, vakantiegeldgevend: true,
-    invoerbron: 'motor', goedkeuring: 'geen', grootboek: '4050' },
-  { sleutel: 'fooi', naam: 'Fooi', soort: 'bruto', belast: true,
-    grondslagen: ['loonheffing'], pensioengevend: false, vakantiegeldgevend: false,
-    invoerbron: 'handmatig', goedkeuring: 'manager', grootboek: '4030' },
-  { sleutel: 'pensioen_werknemer', naam: 'Pensioen (werknemersdeel)', soort: 'inhouding', belast: false,
-    grondslagen: [], pensioengevend: false, vakantiegeldgevend: false,
-    invoerbron: 'motor', goedkeuring: 'geen', grootboek: '4100' },
-  { sleutel: 'loonbeslag', naam: 'Loonbeslag', soort: 'inhouding', belast: false,
-    grondslagen: [], pensioengevend: false, vakantiegeldgevend: false,
-    invoerbron: 'handmatig', goedkeuring: 'administrateur', grootboek: '4110' },
-  { sleutel: 'kilometervergoeding', naam: 'Kilometervergoeding', soort: 'netto', belast: false,
-    grondslagen: [], pensioengevend: false, vakantiegeldgevend: false,
-    invoerbron: 'handmatig', goedkeuring: 'manager', grootboek: '4200' },
-  { sleutel: 'maaltijdinhouding', naam: 'Maaltijdinhouding', soort: 'netto', belast: false,
-    grondslagen: [], pensioengevend: false, vakantiegeldgevend: false,
-    invoerbron: 'handmatig', goedkeuring: 'manager', grootboek: '4210' },
-  { sleutel: 'werkgeverslasten', naam: 'Werkgeverslasten', soort: 'werkgever', belast: false,
-    grondslagen: [], pensioengevend: false, vakantiegeldgevend: false,
-    invoerbron: 'motor', goedkeuring: 'geen', grootboek: '4300' }
-];
+
 
 function keur(c) {
   const bez = [];

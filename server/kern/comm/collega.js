@@ -152,7 +152,7 @@ function maakCommCollega({ db, save, comm }) {
     save();
   }
 
-  function ongelezen(code, mij, ander) {
+  function ongelezenCollegaberichten(code, mij, ander) {
     const g = gesprek(code, mij, ander);
     return comm.gesprek(sleutelVan(code, mij), g.id, { aantal: 500 }).ongelezen;
   }
@@ -172,7 +172,7 @@ function maakCommCollega({ db, save, comm }) {
     return wie2.has(String(mij)) && wie2.has(String(ander));
   }
 
-  return { gesprek, stuur, berichten, markeerGelezen, ongelezen, laatste, wederkerig, oudeVorm, sleutelVan };
+  return { gesprek, stuur, berichten, markeerGelezen, ongelezen: ongelezenCollegaberichten, laatste, wederkerig, oudeVorm, sleutelVan };
 }
 
 module.exports = { maakCommCollega };

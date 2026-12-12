@@ -3,25 +3,25 @@
    iedereen). Het reisbureau en het partnerkanaal reiken de wijzer daarnaast
    AUTOMATISCH uit bij een boeking (zie winkel.js en partnerkanaal.js). */
 module.exports = (kern) => {
-  const { app, auth, reiswijzer, reisLanden } = kern;
+  const { app, auth, reisInzage } = kern;
 
   app.post('/api/reis/wijzer', auth, (req, res) => {
-    const r = reiswijzer(req.body.land || req.body.bestemming);
+    const r = reisInzage.wijzer(req.body.land || req.body.bestemming);
     if (r.error) return res.status(r.status || 400).json({ error: r.error });
     res.json(r);
   });
 
-  app.post('/api/reis/landen', auth, (req, res) => res.json({ landen: reisLanden() }));
+  app.post('/api/reis/landen', auth, (req, res) => res.json({ landen: reisInzage.landen() }));
 
   /* RTG Reizen, de samenhanglaag: uw komende reis uit alle reisdomeinen bij
      elkaar. Alleen lezen -- boeken, wijzigen en annuleren blijft in de
      gespecialiseerde app, en deze route heeft er geen tegenhanger voor. */
-  app.post('/api/reis/wereld', auth, (req, res) => res.json(kern.reiswereld.komend(req.session.key)));
+  app.post('/api/reis/wereld', auth, (req, res) => res.json(reisInzage.wereld(req.session.key)));
 
   /* DE REIS: dezelfde regels, maar gegroepeerd tot reizen (REIZEN.md fase 1).
      Ook alleen lezen, en om dezelfde reden: hier ontstaat geen boeking. Wat
      niet te plaatsen was komt mee terug in `los`, met de reden. */
-  app.post('/api/reis/reizen', auth, (req, res) => res.json(kern.mijnReizen(req.session.key)));
+  app.post('/api/reis/reizen', auth, (req, res) => res.json(reisInzage.reizen(req.session.key)));
 
   /* HET REISGEZELSCHAP (kern/reisgezelschap.js). Alles hier loopt over dezelfde
      poort: wat een ander van uw reis ziet, bepaalt `zicht()` en niet de route.
@@ -77,7 +77,7 @@ module.exports = (kern) => {
      per bron of hij gemeten is, stilviel of simpelweg niet bestaat. Alleen
      lezen; en het antwoord zegt zelf dat het een momentopname is. */
   app.post('/api/reis/wacht', auth, (req, res) => {
-    const r = kern.reiswacht.wacht(req.session.key);
+    const r = reisInzage.wacht(req.session.key);
     r.ok ? res.json(r) : res.status(r.status || 503).json(r);
   });
 
@@ -106,15 +106,15 @@ module.exports = (kern) => {
      wel CORRIGEREN, en dan staat er `door u ingevuld` bij dat veld. */
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   app.post('/api/reis/invoer/lees', auth, async (req, res) => {
-    try { stuur(res, await kern.invoer.lees(req.session.key, req.body || {})); }
+    try { stuur(res, await kern.reisDossierLid.invoer.lees(req.session.key, req.body || {})); }
     catch (e) { console.error('[invoer]', e); res.status(500).json({ error: 'Er ging iets mis bij het lezen. Probeer het opnieuw.' }); }
   });
   app.post('/api/reis/invoer/bevestig', auth, (req, res) =>
-    stuur(res, kern.invoer.bevestig(req.session.key, (req.body || {}).id, (req.body || {}).velden || {})));
+    stuur(res, kern.reisDossierLid.invoer.bevestig(req.session.key, (req.body || {}).id, (req.body || {}).velden || {})));
   app.post('/api/reis/invoer/mijn', auth, (req, res) =>
-    res.json({ ok: true, onderdelen: kern.invoer.mijn(req.session.key), soorten: kern.invoer.SOORTEN }));
+    res.json({ ok: true, onderdelen: kern.reisDossierLid.invoer.mijn(req.session.key), soorten: kern.reisDossierLid.invoer.SOORTEN }));
   app.post('/api/reis/invoer/weg', auth, (req, res) =>
-    stuur(res, kern.invoer.weg(req.session.key, (req.body || {}).id)));
+    stuur(res, kern.reisDossierLid.invoer.weg(req.session.key, (req.body || {}).id)));
 
   /* ---- DE REISUITNODIGING ----
 
@@ -132,22 +132,22 @@ module.exports = (kern) => {
   app.post('/api/reis/uitnodiging/open', async (req, res) => {
     res.set('Cache-Control','no-store');
     if (kern.tooManyTries && kern.tooManyTries(res, 'reisuitnodiging:' + req.ip)) return;
-    await reisUitnodiging(res, () => kern.reisuitnodiging.open((req.body || {}).code));
+    await reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.open((req.body || {}).code));
   });
   // opeisen kan alleen met een account: vanaf hier is er een mens met een sessie
   app.post('/api/reis/uitnodiging/eisop', auth, (req, res) =>
-    reisUitnodiging(res, () => kern.reisuitnodiging.eisOp(req.session, (req.body || {}).code)));
+    reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.eisOp(req.session, (req.body || {}).code)));
   /* Een lid nodigt zijn reisgenoot uit. Hij deelt ONDERDELEN uit zijn eigen
      reis; de kern schoont die en laat er geen bewijsstukken of sleutels in. */
   app.post('/api/reis/uitnodiging/nodig-uit', auth, (req, res) =>
-    reisUitnodiging(res, () => kern.reisuitnodiging.nodigUit(req.session.key, kern.liveCodename(req.session),
+    reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.nodigUit(req.session.key, kern.liveCodename(req.session),
       (req.body || {}).onderdelen, uitnodigingIdem(req))));
   app.post('/api/reis/uitnodiging/mijn', auth, (req, res) =>
-    reisUitnodiging(res, () => kern.reisuitnodiging.lijst(req.session.key)));
+    reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.lijst(req.session.key)));
   app.post('/api/reis/uitnodiging/weg', auth, (req, res) =>
-    reisUitnodiging(res, () => kern.reisuitnodiging.trekIn(req.session.key, (req.body || {}).id,
+    reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.trekIn(req.session.key, (req.body || {}).id,
       kern.liveCodename(req.session), (req.body || {}).reden)));
   app.post('/api/reis/uitnodiging/roteer', auth, (req, res) =>
-    reisUitnodiging(res, () => kern.reisuitnodiging.roteer(req.session.key, (req.body || {}).id,
+    reisUitnodiging(res, () => kern.reisDossierLid.reisuitnodiging.roteer(req.session.key, (req.body || {}).id,
       kern.liveCodename(req.session), uitnodigingIdem(req))));
 };

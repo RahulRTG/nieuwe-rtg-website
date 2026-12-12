@@ -4,7 +4,8 @@
    een quizbord in de klas): de leraarsleutel beschermt de regie, kinderen
    kunnen alleen antwoorden. Een lichte uurgrens remt misbruik. */
 module.exports = (kern) => {
-  const { app, lesmaker, schoolbieb, appbieb, reisbieb } = kern;
+  const { app, lesmaker } = kern;
+  const { schoolbieb, appbieb, reisbieb } = kern.leerLesmaker;
   const stuur = (res, r) => { const { status, ...rest } = r; res.status(status || 200).json(rest); };
 
   const maakTellers = new Map(); // ip -> [timestamps]

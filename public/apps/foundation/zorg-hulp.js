@@ -24,13 +24,14 @@
   }
   function boeking(ref){return staat.boekingen.find(function(x){return x.ref===ref})}
   function mutatie(pad,body,knop){knop.disabled=true;return care(pad,body).then(function(){var dlg=el('fhDetail');if(dlg.open)dlg.close();return laad()}).catch(function(e){w.alert(e.message);knop.disabled=false})}
+  function handmatigeTekst(x){var k=x&&x.werkkaart,stappen=k&&Array.isArray(k.volgende)?k.volgende.map(function(v){return v&&v.label}).filter(Boolean):[];return ['Handmatige route: '+((k&&k.titel)||'zelf verder'),k&&k.beperking,x&&x.text].concat(stappen).filter(Boolean).join(' ')}
   function vraag(e){
     e.preventDefault();var s=gezin(),tekst=el('fhHulpTekst').value.trim(),antwoord=el('fhHulpAntwoord'),knop=e.currentTarget.querySelector('[type="submit"]');
     antwoord.hidden=false;
     if(!s||!s.code||!s.token){antwoord.textContent='Kies eerst uw eigen Foundation-profiel. Dan kan de hulpwijzer rekening houden met uw gezin, zonder uw tekst te bewaren.';return}
     if(!tekst){antwoord.textContent='Vertel eerst kort wat er speelt.';return}
     knop.disabled=true;antwoord.textContent='De hulpwijzer denkt met u mee...';
-    fetch('/api/foundation/hulp/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:s.code,token:s.token,kind:staat.soort,buddy:(s.profiel&&s.profiel.buddy)||'vrouw',groep:(s.profiel&&s.profiel.groep)||'',messages:[{role:'user',content:tekst}]})}).then(json).then(function(x){antwoord.textContent=x.text||'Er kwam nog geen advies terug. Probeer het zo opnieuw.'},function(x){antwoord.textContent=x.message}).finally(function(){knop.disabled=false})
+    fetch('/api/foundation/hulp/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:s.code,token:s.token,kind:staat.soort,buddy:(s.profiel&&s.profiel.buddy)||'vrouw',groep:(s.profiel&&s.profiel.groep)||'',messages:[{role:'user',content:tekst}]})}).then(json).then(function(x){if(x&&x.handmatig){antwoord.setAttribute('data-ai-modus','handmatig');antwoord.textContent=handmatigeTekst(x)}else antwoord.textContent=x.text||'Er kwam nog geen advies terug. Probeer het zo opnieuw.'},function(x){antwoord.textContent=x.message}).finally(function(){knop.disabled=false})
   }
   d.addEventListener('click',function(e){
     var nav=e.target.closest('[data-fh-tab],[data-fh-open]'),keuze=e.target.closest('[data-fh-soort]'),detail=e.target.closest('[data-fh-detail]'),betaal=e.target.closest('[data-fh-betaal]'),annuleer=e.target.closest('[data-fh-annuleer]'),sluit=e.target.closest('[data-fh-sluit]');

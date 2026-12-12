@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, keurLidGoed } = require('./helper');
 
 function api(base, pad, body, token) {
   const h = { 'Content-Type': 'application/json' };
@@ -22,17 +22,26 @@ test.before(async () => {
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
   base = srv.base;
   const u = Date.now().toString().slice(-8);
-  lid = (await api(base, '/api/auth/register', { name: 'Inwoner Een', email: 'b1' + u + '@x.nl',
-    phone: '061' + u.slice(1), password: 'geheim123', geboortedatum: '1985-04-04', tier: 'rtg', pasApp: 'rtg' })).body.token;
-  lid2 = (await api(base, '/api/auth/register', { name: 'Inwoner Twee', email: 'b2' + u + '@x.nl',
-    phone: '062' + u.slice(1), password: 'geheim123', geboortedatum: '1979-09-09', tier: 'rtg', pasApp: 'rtg' })).body.token;
+  const eerste = await api(base, '/api/auth/register', { name: 'Inwoner Een', email: 'b1' + u + '@x.nl',
+    phone: '061' + u.slice(1), password: 'geheim123', geboortedatum: '1985-04-04' });
+  const tweede = await api(base, '/api/auth/register', { name: 'Inwoner Twee', email: 'b2' + u + '@x.nl',
+    phone: '062' + u.slice(1), password: 'geheim123', geboortedatum: '1979-09-09' });
+  assert.equal(eerste.status, 200);
+  assert.equal(tweede.status, 200);
+  lid = eerste.body.token;
+  lid2 = tweede.body.token;
+  assert.equal(eerste.body.state.user.tier, 'guest');
+  assert.equal(tweede.body.state.user.tier, 'guest');
+  // Aangifte vraagt een gecontroleerde identiteit, geen betaalde pas.
+  await keurLidGoed(base, lid, eerste.body.state.user.codename, '1985-04-04');
+  await keurLidGoed(base, lid2, tweede.body.state.user.codename, '1979-09-09');
   const roster = await api(base, '/api/supplier/roster', { code: 'RIJK' });
   const man = roster.body.staff.find(m => m.role === 'manager');
   rijk = (await api(base, '/api/supplier/login', { code: 'RIJK', staffId: man.id, pin: '1234' })).body.token;
   partner = (await api(base, '/api/supplier/login', { username: 'rahul', password: 'Imran' })).body.token;
   // twee aangiftes: een met openstaand saldo (niets ingehouden) en een met hoge aftrek (controle-signaal)
-  await api(base, '/api/overheid/aangifte', { inkomen: 90000, aftrek: 1000, ingehouden: 0 }, lid);
-  await api(base, '/api/overheid/aangifte', { inkomen: 50000, aftrek: 30000, ingehouden: 20000 }, lid2);
+  assert.equal((await api(base, '/api/overheid/aangifte', { inkomen: 90000, aftrek: 1000, ingehouden: 0 }, lid)).status, 200);
+  assert.equal((await api(base, '/api/overheid/aangifte', { inkomen: 50000, aftrek: 30000, ingehouden: 20000 }, lid2)).status, 200);
 });
 test.after(() => stop(srv && srv.child));
 
@@ -184,6 +193,49 @@ test('5. de AI-chef-inspecteur adviseert op het hele beeld (en beslist niets)', 
   assert.equal(r.status, 200);
   assert.ok(r.body.antwoord && r.body.antwoord.length > 20);
   assert.match(r.body.antwoord, /beslis|besluit|zelf/i, 'het advies benadrukt dat de mens beslist');
+});
+
+test('modelvrij cockpitoverzicht leest exacte registraties zonder besluiten of vrije invoer', async () => {
+  const c = (await api(base, '/api/overheid/bd/cockpit', {}, rijk)).body;
+  const voor = (await api(base, '/api/overheid/bd/aanslagen', {}, rijk)).body;
+  const opdracht = { opdracht: 'cockpitoverzicht' };
+  const r = await api(base, '/api/overheid/bd/ai', opdracht, rijk);
+  assert.equal(r.status, 200); assert.equal(r.body.ai, false); assert.equal(r.body.handmatig, false);
+  assert.equal(r.body.jaar, c.jaar);
+  for (const [k, n] of Object.entries(r.body.tellingen)) assert.equal(n, c[k]);
+  assert.deepEqual(Object.keys(r.body.tellingen), ['aanslagen', 'ingediendDitJaar', 'openstaand', 'regelingen', 'toeslagenLopend', 'ondernemingen']);
+  assert.deepEqual(Object.keys(r.body.bedragenEuro), ['ontvangen', 'teOntvangen', 'teruggaven', 'toeslagenPerMaand', 'btwDitJaar', 'grondslagDitJaar']);
+  for (const [k, n] of Object.entries(r.body.bedragenEuro)) assert.equal(n, c[k]);
+  assert.match(r.body.antwoord, /geen bevestiging van betalingen/);
+  assert.equal(Object.hasOwn(r.body, 'signalen'), false);
+  for (const fout of [{ opdracht: 'kwijtschelden' }, { ...opdracht, vraag: 'Wie eerst?' }, { ...opdracht, ref: 'x' }])
+    assert.equal((await api(base, '/api/overheid/bd/ai', fout, rijk)).status, 422);
+  assert.equal((await api(base, '/api/overheid/bd/ai', opdracht, partner)).status, 403);
+  assert.equal((await api(base, '/api/overheid/bd/ai', opdracht, lid)).status, 401);
+  assert.equal((await api(base, '/api/overheid/bd/ai', opdracht)).status, 401);
+  assert.deepEqual((await api(base, '/api/overheid/bd/aanslagen', {}, rijk)).body, voor);
+});
+
+test('cockpitfeiten zijn gelijk met AI aan/uit en weigeren ongeldige bronwaarden', async () => {
+  const bron = { jaar: 2026, aanslagen: 7, ingediendDitJaar: 3, openstaand: 2, regelingen: 1,
+    toeslagenLopend: 4, ondernemingen: 9, ontvangen: 125, teOntvangen: 80, teruggaven: 20,
+    toeslagenPerMaand: 50, btwDitJaar: -7, grondslagDitJaar: -35, signalen: [{ wie: 'NIET-DELEN', tekst: 'privé' }] };
+  let calls = 0;
+  const maak = () => require('../server/kern/overheid/kantoor-ai')({ bdCockpit: () => structuredClone(bron),
+    schoon: String, anthropic: { messages: { create: () => { calls++; throw new Error('Model verboden'); } } } });
+  const oud = process.env.RTG_AI_UIT;
+  try {
+    process.env.RTG_AI_UIT = '0'; const aan = await maak()(undefined, 'cockpitoverzicht');
+    process.env.RTG_AI_UIT = '1'; const uit = await maak()(undefined, 'cockpitoverzicht');
+    assert.deepEqual(aan, uit); assert.equal(uit.tellingen.aanslagen, 7);
+    assert.equal(uit.bedragenEuro.btwDitJaar, -7, 'negatieve bronbedragen blijven negatief');
+    assert.doesNotMatch(JSON.stringify(uit), /NIET-DELEN|privé/);
+    for (const [veld, fout] of [['openstaand', -1], ['aanslagen', '7'], ['ontvangen', NaN], ['btwDitJaar', Infinity], ['jaar', null]]) {
+      const waarde = bron[veld]; bron[veld] = fout;
+      assert.equal((await maak()(undefined, 'cockpitoverzicht')).status, 422); bron[veld] = waarde;
+    }
+    assert.equal(calls, 0);
+  } finally { if (oud === undefined) delete process.env.RTG_AI_UIT; else process.env.RTG_AI_UIT = oud; }
 });
 
 test('6. het kantoor is alleen voor het rijk: partner en anoniem komen er niet in', async () => {

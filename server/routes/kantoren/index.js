@@ -6,8 +6,7 @@
    kantine, het rampbeeld, het reisbureau, de doos-regie, de diensten en de
    interne chat. */
 module.exports = (kern) => {
-  const { app, officeAuth, afdelingen, sseToOffice, db, save,
-    geldOverzicht, geldPasprijzen, geldPasprijsZet, geldCommissieZet, geldKortingZet } = kern;
+  const { app, officeAuth, afdelingen, sseToOffice, db, save, geldOverzicht, geldPasprijzen, geldInstellingen } = kern;
   const MIS = 'Er ging iets mis. Probeer het opnieuw.';
   const stuur = (res, r) => r.error ? res.status(r.status).json({ error: r.error }) : res.json(r);
   const veilig = async (res, werk) => { try { stuur(res, await werk()); } catch (e) { console.error('[kantoren]', e); res.status(500).json({ error: MIS }); } };
@@ -50,7 +49,7 @@ module.exports = (kern) => {
   app.post('/api/office/rampbeeld/schaal', officeAuth, (req, res) => veilig(res, () => kern.rampbeeld.schaal(String(req.body.niveau || ''), req.body.naam || 'boardroom')));
   app.post('/api/office/rampbeeld/evaluatie', officeAuth, (req, res) => veilig(res, () => kern.rampbeeld.evaluatie(null)));
   app.post('/api/office/rampbeeld/ai', officeAuth, async (req, res) => {
-    try { const r = await kern.rampbeeld.coordinatorAi(null, req.body.q); r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r); }
+    try { const r = await kern.rampbeeld.coordinatorAi(null, req.body.q, req.body.opdracht); r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r); }
     catch (e) { console.error('[rampbeeld]', e); res.status(500).json({ error: MIS }); }
   });
 
@@ -108,10 +107,7 @@ module.exports = (kern) => {
      aanvragen niet zien. Zie kern/kantoor/tweedehandtekening.js. */
   const tweedeHand = require('../../kern/kantoor/tweedehandtekening')({ db, save });
 
-  const ctx = { app, officeAuth, kluisAuth: kern.kluisAuth, boardroomAuth: kern.boardroomAuth, boardroomLijst: kern.boardroomLijst,
-    keyVanCodenaam: kern.keyVanCodenaam, veilig, stuur, afdelingen, sseToOffice, db, save, kern,
-    zwaar, boardroomUser, tweedeHand,
-    geldOverzicht, geldPasprijzen, geldPasprijsZet, geldCommissieZet, geldKortingZet };
+  const ctx = { app, officeAuth, kluisAuth: kern.kluisAuth, boardroomAuth: kern.boardroomAuth, boardroomLijst: kern.boardroomLijst, keyVanCodenaam: kern.keyVanCodenaam, veilig, stuur, afdelingen, sseToOffice, db, save, kern, zwaar, boardroomUser, tweedeHand, geldOverzicht, geldPasprijzen, geldInstellingen };
   require('./bureaus')(ctx);
   require('./regie')(ctx);
   require('./salon')(ctx);

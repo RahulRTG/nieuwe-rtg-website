@@ -69,7 +69,7 @@ const MEDIAPAGINAS = ['/apps/camera.html', '/apps/oog.html', '/apps/clips.html',
   '/apps/podium.html', '/apps/theater.html', '/apps/scanner.html', '/apps/rtgcode.html',
   '/apps/memo.html', '/apps/meet.html', '/apps/vertaler.html', '/apps/app.html',
   '/apps/index.html', '/apps/personeel.html', '/apps/kantoren.html',
-  '/apps/foundation/vrienden.html'];
+  '/apps/foundation/vrienden.html', '/apps/foundation/contact.html'];
 
 test('camera en microfoon: op een LAN-adres zegt de app WAAROM het niet gaat, en op een veilig adres gaat het',
   { skip: geenBrowser(pw) }, async () => {

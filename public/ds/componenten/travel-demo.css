@@ -1,0 +1,43 @@
+@layer rtg.component {
+ .ds-reisproef-host { padding:clamp(2rem,5vw,5rem); background:var(--ds-public-bg); color:var(--ds-public-ink); }
+ .ds-reisproef-host > header { max-inline-size:45rem; margin-inline:auto; margin-block-end:3rem; text-align:center; }
+ .ds-reisproef-host > header h2 { font:400 clamp(2.5rem,4vw,4rem)/1.15 var(--ds-letter-display); }
+ .ds-reisproef-host > header .story-kicker { color:var(--ds-public-ink); }
+ .ds-reisproef { background:var(--ds-public-card); color:var(--ds-public-ink); text-align:start; }
+ .ds-reisproef__cover { display:grid; grid-template-columns:1fr 1fr; align-items:center; }
+ .ds-reisproef__cover img { inline-size:100%; block-size:28rem; object-fit:cover; }
+ .ds-reisproef__intro { padding:clamp(1.5rem,4vw,4rem); }
+ .ds-reisproef h3 { font:400 clamp(2rem,4vw,3.8rem)/1.15 var(--ds-letter-display); margin-block:1rem; }
+ .ds-reisproef p { font:400 1rem/1.8 var(--ds-letter-tekst); color:inherit; }
+ .ds-reisproef :is(h4,label,summary) { color:inherit; }
+ .ds-reisproef a { color:var(--ds-public-ink); text-decoration:underline; text-underline-offset:.2em; }
+ .ds-reisproef :where(.ds-reisproef__plan > a, [data-login], [data-call]) { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); }
+ .ds-reisproef__body { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:3rem; padding:clamp(1.5rem,4vw,4rem); }
+ .ds-reisproef__form { display:grid; align-content:start; gap:1.2rem; }
+ .ds-reisproef label { display:grid; gap:.5rem; font:500 1rem/1.6 var(--ds-letter-tekst); }
+ .ds-reisproef :is(select,input,textarea) { box-sizing:border-box; inline-size:100%; min-inline-size:0; min-block-size:48px; padding:.75rem 1rem; border:1px solid var(--ds-public-muted); border-radius:var(--ds-radius-inhoud); background:var(--ds-public-bg); color:var(--ds-public-ink); font:inherit; }
+ .ds-reisproef__actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-block:1rem; }
+ .ds-reisproef button { min-block-size:48px; padding:.875rem 1.25rem; border:0; border-radius:var(--ds-radius-capsule); background:var(--ds-public-action); color:var(--ds-public-action-ink,var(--ds-cover-inkt)); font:500 1rem/1.5 var(--ds-letter-tekst); cursor:pointer; }
+ .ds-reisproef button:disabled { opacity:.5; cursor:default; }
+ .ds-reisproef .ds-reisproef__photo { position:relative; padding:0; border-radius:var(--ds-radius-inhoud); background:transparent; overflow:hidden; }
+ .ds-reisproef__photo span { position:absolute; inset-inline-start:1rem; inset-block-end:1rem; padding:.75rem 1rem; border-radius:var(--ds-radius-capsule); background:var(--ds-public-bg); color:var(--ds-public-ink); }
+ .ds-reisproef :focus-visible { outline:2px solid var(--ds-public-accent); outline-offset:4px; }
+ .ds-reisproef__plan { padding:1.5rem; background:var(--ds-public-bg); }
+ .ds-reisproef__plan ol { padding-inline-start:1.5rem; }
+ .ds-reisproef__plan li { padding-block:.75rem; font:400 1rem/1.7 var(--ds-letter-tekst); }
+ .ds-reisproef__status { min-block-size:3rem; }
+ .ds-reisproef details { padding-block:1rem; }
+ .ds-reisproef summary { cursor:pointer; min-block-size:44px; }
+ .ds-reisproef__sheet { padding:1.5rem; }
+ .ds-reisproef__sheet h3 { font-size:2rem; }
+ .ds-worlddemo__stats { display:flex; flex-wrap:wrap; gap:1.5rem; }
+ .ds-reisproef h3 > span { font-family:var(--ds-letter-display); font-weight:400; }
+ .ds-worlddemo__stats p { font:500 1.15rem/1.5 var(--ds-letter-tekst); }
+ .ds-worlddemo [data-demo-task] { padding-block:1rem; }
+ .ds-worlddemo [data-demo-task] p { overflow-wrap:anywhere; }
+ .ds-reisproef__conversation { padding-block:3rem; }
+ .ds-reisproef__conversation > :is(h3,p) { margin-inline:clamp(1.5rem,4vw,4rem); }
+ .ds-reisproef__conversation video { inline-size:100%; aspect-ratio:4/3; object-fit:cover; background:var(--ds-public-ink); }
+ .ds-reisproef__conversation [data-chat] { max-block-size:24rem; overflow:auto; overflow-wrap:anywhere; }
+ @media(max-width:820px) { .ds-reisproef__cover,.ds-reisproef__body { grid-template-columns:minmax(0,1fr); } .ds-reisproef__cover img { block-size:19rem; } }
+}

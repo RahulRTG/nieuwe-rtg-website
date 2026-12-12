@@ -61,19 +61,75 @@ test('de laatste opzegdag wordt uitgerekend, niet overgetypt', async () => {
   assert.equal(lijst.binnenkortOpzeggen.length, 1, 'hij staat in de lijst die binnen dertig dagen op moet');
 });
 
+test('arbeidscontracten koppelen aan een lokaal lid, niet aan diens naam of een andere werkruimte', async () => {
+  const a = await lid('Naamgenoot', ['medewerker']), b = await lid('Naamgenoot', ['medewerker']);
+  const andereRuimte = (await api('/werkruimte/maak', { naam: 'Andere werkgever', land: 'NL' })).body;
+  const buiten = (await api('/lid/aanmeld', { werkruimte: andereRuimte.werkruimte, naam: 'Naamgenoot' })).body;
+  const invoer = { ...DIR, titel: 'Arbeidsafspraak', wederpartij: 'Naamgenoot', soort: 'arbeid',
+    medewerkerId: a.id, waarde: 8765, verplichtingen: ['Vertrouwelijke afspraak'] };
+  assert.equal((await api('/contract/zet', { ...invoer, ...JUR })).status, 403);
+  assert.equal((await api('/contract/zet', { ...invoer, medewerkerId: buiten.lidId })).status, 404);
+  assert.equal((await api('/contract/zet', { ...invoer, medewerkerId: '__proto__' })).status, 404);
+  assert.equal((await api('/contract/zet', { ...invoer, medewerkerId: [a.id] })).status, 400);
+  assert.equal((await api('/contract/zet', { ...invoer, soort: 'leverancier' })).status, 400);
+  assert.equal((await api('/contract/zet', { ...invoer, employmentId: 'geraden' })).status, 409,
+    'een lokaal lid zonder RTG-account en entiteitskoppeling krijgt geen dienstverbandreferentie');
+  const maak = await api('/contract/zet', invoer);
+  assert.equal(maak.status, 200);
+  const id = maak.body.contract.id;
+  let lijst = (await api('/indienst', DIR)).body.indienst;
+  assert.equal(lijst.find(x => x.lidId === a.id).arbeidscontracten.gekoppeld, 1);
+  assert.equal(lijst.find(x => x.lidId === b.id).arbeidscontracten.gekoppeld, 0);
+  assert.ok(!JSON.stringify(lijst).includes('8765'));
+  assert.ok(!JSON.stringify(lijst).includes('Vertrouwelijke afspraak'));
+  const oud = (await api('/contracten', DIR)).body.contracten.find(x => x.id === id);
+  assert.equal((await api('/contract/zet', { ...invoer, contractId: id, medewerkerId: b.id })).status, 200);
+  const teken = { ...DIR, contractId: id, partij: 'wij', naam: 'Directeur' };
+  assert.equal((await api('/contract/teken', { ...teken, voorwaardenVersie: oud.voorwaardenVersie })).status, 409);
+  const vers = (await api('/contracten', DIR)).body.contracten.find(x => x.id === id);
+  assert.equal(vers.voorwaarden.medewerkerId, b.id);
+  assert.equal((await api('/contract/teken', { ...teken, voorwaardenVersie: vers.voorwaardenVersie })).status, 200);
+  assert.equal((await api('/contract/zet', { ...invoer, contractId: id })).status, 409);
+  lijst = (await api('/indienst', DIR)).body.indienst;
+  assert.equal(lijst.find(x => x.lidId === a.id).arbeidscontracten.gekoppeld, 0);
+  assert.equal(lijst.find(x => x.lidId === b.id).arbeidscontracten.gekoppeld, 1);
+  assert.equal(lijst.find(x => x.lidId === b.id).arbeidscontracten.actief, 0);
+});
+
+test('tekenen vereist de gelezen voorwaarden en weigert een gewijzigde afspraak', async () => {
+  const invoer = { ...JUR, titel: 'Onderhoud', wederpartij: 'Werkplaats', soort: 'leverancier',
+    verplichtingen: ['Maandelijks onderhoud'] };
+  const c = (await api('/api/bedrijf/contract/zet', invoer)).body.contract;
+  const oud = (await api('/api/bedrijf/contracten', JUR)).body.contracten.find(x => x.id === c.id);
+  assert.deepEqual(oud.voorwaarden.verplichtingen, ['Maandelijks onderhoud']);
+  const teken = { ...JUR, contractId: c.id, partij: 'wij', naam: 'Mens' };
+  assert.equal((await api('/api/bedrijf/contract/teken', teken)).status, 428);
+  await api('/api/bedrijf/contract/zet', { ...invoer, contractId: c.id, verplichtingen: ['Eenmalig onderhoud'] });
+  const nee = await api('/api/bedrijf/contract/teken', { ...teken, voorwaardenVersie: oud.voorwaardenVersie });
+  assert.equal(nee.status, 409); assert.equal(nee.body.code, 'VERSIECONFLICT');
+  const vers = (await api('/api/bedrijf/contracten', JUR)).body.contracten.find(x => x.id === c.id);
+  const ja = await api('/api/bedrijf/contract/teken', { ...teken, voorwaardenVersie: vers.voorwaardenVersie });
+  assert.equal(ja.status, 200);
+  assert.equal(ja.body.contract.handtekeningen.length, 1);
+  assert.equal(ja.body.contract.handtekeningen[0].voorwaardenVersie, vers.voorwaardenVersie);
+});
+
 test('een contract met een handtekening is een aanbod', async () => {
   const c = (await api('/api/bedrijf/contract/zet', Object.assign({ titel: 'Verwerkersovereenkomst',
     wederpartij: 'Analysebureau', soort: 'verwerkers', eindigt: dag(365), opzegtermijnDagen: 30 }, JUR))).body.contract;
   assert.equal(c.status, 'concept');
 
-  const een = (await api('/api/bedrijf/contract/teken', Object.assign({ contractId: c.id, partij: 'wij', naam: 'R. Rahul' }, JUR))).body;
+  const gelezen = (await api('/api/bedrijf/contracten', JUR)).body.contracten.find(x => x.id === c.id);
+  const voorwaardenVersie = gelezen.voorwaardenVersie;
+
+  const een = (await api('/api/bedrijf/contract/teken', Object.assign({ contractId: c.id, voorwaardenVersie, partij: 'wij', naam: 'R. Rahul' }, JUR))).body;
   assert.equal(een.contract.status, 'concept');
   assert.match(een.let, /een aanbod/i);
 
-  const dubbel = await api('/api/bedrijf/contract/teken', Object.assign({ contractId: c.id, partij: 'wij', naam: 'Iemand anders' }, JUR));
+  const dubbel = await api('/api/bedrijf/contract/teken', Object.assign({ contractId: c.id, voorwaardenVersie, partij: 'wij', naam: 'Iemand anders' }, JUR));
   assert.equal(dubbel.status, 409, 'namens dezelfde partij tekent niemand twee keer');
 
-  const twee = (await api('/api/bedrijf/contract/teken', Object.assign({ contractId: c.id, partij: 'wederpartij', naam: 'A. Bureau' }, JUR))).body;
+  const twee = (await api('/api/bedrijf/contract/teken', Object.assign({ contractId: c.id, voorwaardenVersie, partij: 'wederpartij', naam: 'A. Bureau' }, JUR))).body;
   assert.equal(twee.contract.status, 'actief');
   assert.equal(twee.let, null);
 });

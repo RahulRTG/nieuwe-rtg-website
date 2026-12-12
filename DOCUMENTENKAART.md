@@ -1091,6 +1091,21 @@ bovenkwam: het antwoord van
 `/api/office/payroll/run/open` is een samenvatting zonder stroken, dus wie
 daarin naar loonregels zoekt meet altijd nul.
 
+**Actualisatie commercieel beleid, 13 november 2026:** lees eerst de actuele
+leesstatus van `COMMERCIE.md` en `PRIJZEN.md`. De officiële abonnementsprijsbasis
+en jaarbetaling staan uitsluitend in `PRIJZEN.md` §7.3 (versie
+`abonnementen-2026-11-13.1`); §7.7 regelt een uitsluitend abonnementgedragen
+begroting, na 30% maatschappelijke reservering en inclusief alle gratis RTG-kosten.
+Andere inkomsten staan op nul in die begroting; netto realisatie is extra.
+§9.3 blijft het commissiebesluit met 15%/15%/5%/0%, dus geen algemene nulcommissie.
+Serviceprofielen, publieke prijsactualisatie, runtime- en contractmigratie zijn
+niet door deze interne vaststelling vrijgegeven; zie §7.8–7.9.
+
+**Historische kaartblokken:** de bewaarde samenvattingen van COMMERCIE en PRIJZEN
+hieronder beschrijven de eerdere architectuur/runtime. Hun bedragen,
+Lifestyle-bodem en universele nulcommissie zijn geen actueel prijsbeleid.
+De bevroren instructie-inventaris blijft intact; de actualisatie hierboven is leidend.
+
 **`LINK.md` is de adres- en capabilitylaag** — wat een RTG-code is. De contactpin
 was een sociale functie; RTG Link is de laag eronder: één menselijk adres (RTG
 PIN), waarachter het platform per context tijdelijke, begrensde bevoegdheden
@@ -1515,7 +1530,7 @@ gestandaardiseerde capabilities". Lees die vóór je een capability, een woorden
 met rechten of een nieuwe laag toevoegt. De eerste wet van de opzet — *Everything
 is a Capability* — is er eerst **gemeten** in plaats van aangenomen
 (`scripts/capabilityroepers.js`, `CAPABILITEIT.json`), en de uitkomst is streng: er is
-geen capabilitylaag in deze code, er zijn er **<!--getal:capabiliteit.lijsten-->21<!--/getal-->** met <!--getal:capabiliteit.leden-->248<!--/getal--> leden,
+geen capabilitylaag in deze code, er zijn er **<!--getal:capabiliteit.lijsten-->22<!--/getal-->** met <!--getal:capabiliteit.leden-->255<!--/getal--> leden,
 91% van de leden woont in precies één lijst en geen twee lijsten lijken op elkaar. Twee bestanden dragen
 allebei een `VERMOGENS` met nul gedeelde leden — de les van het gedeelde
 routevoorvoegsel, nu op een woord. Daaruit volgt de grens die het document
@@ -1617,8 +1632,8 @@ dat RTG vandaag klopt (`MAGNAATLAB.md`) maar of hij kan voorspellen dat RTG
 mórgen nog klopt. Lees die vóór je een begrip introduceert, een register aanlegt
 of een scorecard bouwt. De opzet vraagt een semantisch register naar aanleiding
 van de twee `VERMOGENS`; de vraag ervóór is gemeten (`scripts/semantiek.js`,
-`SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->136<!--/getal--> namen die in meer dan
-één domein staan, dragen er **<!--getal:semantiek.betekenissen-->118<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->441<!--/getal-->
+`SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->138<!--/getal--> namen die in meer dan
+één domein staan, dragen er **<!--getal:semantiek.betekenissen-->119<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->449<!--/getal-->
 betekenissen, met `SOORTEN` op **39**. Daarnaast **29** betekenissen die op meer
 dan één plek wonen én **106** paren die dezelfde waarheid onder een ándere naam
 dragen — die tweede ronde bestaat omdat de eerste ze miste, en de duurste
@@ -1877,7 +1892,7 @@ NORM.json en geen achteruitgang. Daarnaast vond ronde 0
 luisterde en die geen scherm verstuurde -- ronde 1 sloot ze alle 17 (zestien
 weggehaald, een aangesloten; er is geen zender bij verzonnen), en de kaart staat
 nu op <!--getal:edgekaart.dodeKanalen-->0<!--/getal--> dode tegenover
-<!--getal:edgekaart.levendeKanalen-->19<!--/getal--> levende kanalen. Het **Edge
+<!--getal:edgekaart.levendeKanalen-->24<!--/getal--> levende kanalen. Het **Edge
 Blikveld** (`shared/edge/blikveld.js`) is het ene leespad: elke waarde draagt
 herkomst, gezag en sinds, een leeg veld draagt zijn reden, en `autoritatief` is
 voorbehouden aan de server -- die er vandaag niet is, dus staat `bevoegdheid` op
@@ -2548,9 +2563,9 @@ in plaats van aangenomen -- zelfde reden als bij `Asset`: <!--getal:codewereld.r
 loopt over de as ROUTE. De as SYMBOOL is **nul** -- geen register kent een
 functienaam met een plaats, dus het objectvoorbeeld `pay.boeken` met een
 `symbol`-veld belooft iets wat geen enkele meter vult. Die as is
-inmiddels GEBOUWD (`npm run symbolen`, `SYMBOLEN.json`): <!--getal:symbolen.totaal-->29018<!--/getal--> benoemde symbolen
-met een regelnummer en <!--getal:symbolen.kanten-->8348<!--/getal--> require-kanten heen en terug, met de eigen parser
-en <!--getal:symbolen.parsefout-->0<!--/getal--> parsefouten. De <!--getal:symbolen.nietGelezen-->340<!--/getal--> niet-gelezen bestanden staan er MET reden in
+inmiddels GEBOUWD (`npm run symbolen`, `SYMBOLEN.json`): <!--getal:symbolen.totaal-->30057<!--/getal--> benoemde symbolen
+met een regelnummer en <!--getal:symbolen.kanten-->9169<!--/getal--> require-kanten heen en terug, met de eigen parser
+en <!--getal:symbolen.parsefout-->0<!--/getal--> parsefouten. De <!--getal:symbolen.nietGelezen-->341<!--/getal--> niet-gelezen bestanden staan er MET reden in
 (bundeldelen die pas samengevoegd een programma vormen) -- weglaten zou ze
 onzichtbaar maken. Wat hij met opzet niet doet: aanroepers raden (een naam in
 aanroeppositie is geen verwijzing), en iets beweren over welk symbool een route
@@ -2684,8 +2699,8 @@ zeventiende motor bouwt. De kern in één zin: **dit huis heeft geen tekort aan
 motoren, het heeft een tekort aan handelingen die erlangs gaan** -- en dat is
 gemeten in plaats van beweerd. `npm run machinedekking` (`MACHINEDEKKING.json`)
 legt zestien motoren naast elkaar op DEZELFDE route, iets wat geen enkele
-bestaande meter deed: van de <!--getal:machine.muterend-->4130<!--/getal-->
-muterende routes raken er <!--getal:machine.zonderAs-->2723<!--/getal--> geen
+bestaande meter deed: van de <!--getal:machine.muterend-->4204<!--/getal-->
+muterende routes raken er <!--getal:machine.zonderAs-->2637<!--/getal--> geen
 enkele as, <!--getal:machine.motorenZonderRoute-->1<!--/getal--> motoren bereiken
 geen enkele route (bewijstoken, veiligheidskern, gevolgmeting), en de hoogst
 geïntegreerde handeling buiten de hubs raakt DRIE assen -- er is dus geen enkele
@@ -2695,7 +2710,7 @@ dingen missen), en de meter heeft zichzelf twee keer betrapt op dezelfde fout va
 twee kanten: een hub in de kern-tas zette 4162 routes op "idempotent", en
 `/api/notifications` scoorde tien assen omdat die route zelf in `server/server.js`
 woont (143 requires). Vandaar de hubgrens en de
-<!--getal:machine.hubRoutes-->14<!--/getal--> routes waarvoor de bestandsas met
+<!--getal:machine.hubRoutes-->8<!--/getal--> routes waarvoor de bestandsas met
 naam en toenaam onbruikbaar is verklaard. **De eerste keten is rond** (par. 5a):
 `/api/office/bank/incasso` -> `handtekening/bevestig` -> `incasso/dossier`, vijftien
 verplichte assen voor haar klasse en alle vijftien gelopen, met

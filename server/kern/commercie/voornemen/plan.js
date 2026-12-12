@@ -52,9 +52,7 @@ const OVERGANG = {
 const MAG_UITVOEREN = new Set([STAND.GEKEURD, STAND.BEZIG]);
 const MAX_STAPPEN = 200;
 
-function magOvergaan(van, naar) {
-  return Array.isArray(OVERGANG[van]) && OVERGANG[van].includes(naar);
-}
+const magOvergaan = require('../overgang')(OVERGANG);
 
 /* Een stap. `centen` mag nul zijn (een stap die geen geld kost telt wel mee in
    de volgorde), maar niet negatief: een negatieve stap zou het totaal omlaag
@@ -78,8 +76,8 @@ function afdruk({ handeling, doel, stappen }) {
   return crypto.createHash('sha256').update(kern).digest('hex').slice(0, 32);
 }
 
-function totaal(stappen) {
+function planBedragCenten(stappen) {
   return (stappen || []).reduce((n, s) => n + (Number(s.centen) || 0), 0);
 }
 
-module.exports = { STAND, OVERGANG, MAG_UITVOEREN, MAX_STAPPEN, magOvergaan, maakStap, afdruk, totaal };
+module.exports = { STAND, OVERGANG, MAG_UITVOEREN, MAX_STAPPEN, magOvergaan, maakStap, afdruk, totaal: planBedragCenten };

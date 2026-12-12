@@ -140,7 +140,7 @@ module.exports = (ctx) => {
     return r;
   }
 
-  function verwerk(buf, meta) {
+  function scanEnRegistreer(buf, meta) {
     meta = meta || {};
     return legVast(scan(buf, meta), meta);
   }
@@ -153,7 +153,7 @@ module.exports = (ctx) => {
   }
 
   // De decodeer- en groottepoort staat apart om deze scanner klein te houden.
-  const scanDataUrl = require('./data-url')({ legVast, verwerk });
+  const scanDataUrl = require('./data-url')({ legVast, verwerk: scanEnRegistreer });
 
   // Praktische poort voor de intake-plekken: geef {ok:false, error} terug bij een
   // BESMET bestand (verdacht mag door, maar staat wel op het bord).
@@ -204,6 +204,6 @@ module.exports = (ctx) => {
       definities: definities.length, versie: s.versie, laatste: s.laatste.slice(0, 20) };
   }
 
-  return { scan, verwerk, registreerExtern, scanDataUrl, veiligeFoto, scanBody, voegSignatuurToe, stand,
+  return { scan, verwerk: scanEnRegistreer, registreerExtern, scanDataUrl, veiligeFoto, scanBody, voegSignatuurToe, stand,
     definities: () => definities.map(d => ({ id: d.id, naam: d.naam, ernst: d.ernst })) };
 };

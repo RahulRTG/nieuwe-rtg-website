@@ -83,7 +83,7 @@ kern.commBronnen = require('../kern/comm/bronnen').maakBronnen({ db,
    sinds de verhuizing IN de kern (kern/comm/dm.js), met de oude geschiedenis
    die er per paar eenmalig bij wordt gehaald. Zo is er nog maar een plek waar
    deze gesprekken staan. */
-kern.commDm = require('../kern/comm/dm').maakCommDm({ db, save: commSave, comm: kern.comm, dmSleutel: kern.dmSleutel });
+kern.commDm = require('../kern/comm/dm').maakCommDm({ db, save: commSave, comm: kern.comm, dmSleutel: kern.sociaalRelaties.dmSleutel });
 /* En dezelfde brug voor de collegaberichten op de werkvloer (kern/comm/
    collega.js). Die kon pas verhuizen sinds een deelnemer ook een mens BINNEN
    EEN ZAAK kan zijn; routes/staff/collega.js schrijft er sindsdien in, met

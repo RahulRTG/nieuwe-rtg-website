@@ -47,9 +47,7 @@ const LOPEND = new Set([STATUS.ACTIEF, STATUS.VERLENGBAAR, STATUS.OPZEGGEND]);
 
 const VERLENGING = { STILZWIJGEND: 'stilzwijgend', OPZEGBAAR: 'opzegbaar', GEEN: 'geen' };
 
-function magOvergaan(van, naar) {
-  return Array.isArray(OVERGANG[van]) && OVERGANG[van].includes(naar);
-}
+const magOvergaan = require('../overgang')(OVERGANG);
 
 /* Het contract zelf. `afgesprokenCenten` mag null zijn zolang er nog niets is
    getekend (CONCEPT), maar niet meer zodra het ACTIEF wordt -- dat wordt

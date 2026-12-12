@@ -9,9 +9,9 @@
    aanvraag verandert -- hij leest de catalogus en rangschikt hem. Hij draait op
    dezelfde `reizen()` als de rest, zodat er geen tweede projectie van de prijs
    ontstaat. */
+const { begrens } = require('./reisbureau-grenzen');
 module.exports = ({ reizen }) => {
-  function regelRangschik(wens) {
-    const lijst = reizen();
+  function regelRangschik(wens, lijst) {
     if (!lijst.length) return null;
     const w = String(wens || '').toLowerCase();
     const woorden = [...new Set(w.split(/[^a-z0-9à-ÿ]+/).filter(x => x.length > 2))];
@@ -34,14 +34,24 @@ module.exports = ({ reizen }) => {
     }
     return { reis: beste, score, treffers: treffers.slice(0, 4) };
   }
-  async function advies(wens) {
+  async function advies(wens, voorwaarden = {}) {
     const lijst = reizen();
     if (!lijst.length) return { status: 404, error: 'Er staan nu geen reizen klaar.' };
-    const val = regelRangschik(wens);
+    const toets = begrens(lijst, voorwaarden);
+    if (toets.error) return toets;
+    const bewijs = { voorwaarden: toets.voorwaarden, uitgesloten: toets.uitgesloten,
+      nietGetoetst: [...(toets.voorwaarden.bestemming === null ? ['bestemming'] : []),
+        'beschikbaarheid', 'reisduur', 'vertrekdatum', 'bijkomende kosten'], geboekt: false };
+    if (!toets.passend.length) return { ok: true, reis: null, ai: false, bron: 'regel', ...bewijs,
+      reden: (toets.voorwaarden.bestemming
+        ? 'Geen reis naar ' + toets.voorwaarden.bestemming + ' voldoet aan deze catalogusvoorwaarden.'
+        : 'Geen reis voldoet aan deze catalogusvoorwaarden.') + ' Er is niets geboekt.' };
+    const val = regelRangschik(wens, toets.passend.map(p => p.reis));
     const reden = val.treffers.length
-      ? 'Deze reis sluit aan op ' + val.treffers.join(', ') + '.'
-      : 'Er is geen sterke inhoudelijke match; dit is het eerste beschikbare voorstel om mee te vergelijken.';
-    return { ok: true, reis: val.reis, reden, bron: 'regel', ai: false,
+      ? 'Dit catalogusvoorstel deelt de trefwoorden ' + val.treffers.join(', ') + '.'
+      : 'Er is geen sterke inhoudelijke match; dit is het eerste catalogusvoorstel om mee te vergelijken.';
+    return { ok: true, reis: val.reis, reden, bron: 'regel', ai: false, ...bewijs,
+      totaal: toets.passend.find(p => p.reis.id === val.reis.id).totaal,
       onderbouwing: { score: val.score, treffers: val.treffers } };
   }
 

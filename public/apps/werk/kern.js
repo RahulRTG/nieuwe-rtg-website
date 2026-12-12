@@ -14,7 +14,36 @@
   if (window.RTGWerk) return;
   var SLEUTEL = 'rtg_werk_sessie';
   var sessie = null;
+  var sessieVersie = 0, sessieLuisteraars = [];
+  var opslagSessie = null, opslagAccount = null;
+  var externGewijzigd = false;
+  function onthoudOpslag() {
+    try { opslagSessie = localStorage.getItem(SLEUTEL); opslagAccount = localStorage.getItem('rtg_member_token'); } catch (_) {}
+  }
+  function sessieGewijzigd() {
+    ++sessieVersie;
+    sessieLuisteraars.slice().forEach(function (fn) { fn(); });
+  }
   try { sessie = JSON.parse(localStorage.getItem(SLEUTEL) || 'null'); } catch (e) {}
+  onthoudOpslag();
+  function sluitLokaal() {
+    // Niet wis(): een andere tab kan al een NIEUWE sessie hebben opgeslagen.
+    sessie = null;
+    externGewijzigd = true;
+    onthoudOpslag();
+    sessieGewijzigd();
+    window.RTGWerk._welkom = null;
+    window.RTGWerk.poort();
+    window.RTGWerk.meld('Uw sessie is in een ander tabblad gewijzigd. Open uw werkruimte opnieuw.');
+  }
+  function controleerOpslag() {
+    try {
+      if (localStorage.getItem(SLEUTEL) !== opslagSessie || localStorage.getItem('rtg_member_token') !== opslagAccount) {
+        sluitLokaal(); return false;
+      }
+    } catch (_) {}
+    return true;
+  }
 
   function gewenst() {
     var code = '';
@@ -33,15 +62,25 @@
     esc: esc,
     euro: function (c) { return '€ ' + ((c || 0) / 100).toFixed(2); },
     sessie: function () { return sessie; },
+    sessieVersie: function () { return sessieVersie; },
+    bijSessiewissel: function (fn) {
+      sessieLuisteraars.push(fn);
+      return function () { sessieLuisteraars = sessieLuisteraars.filter(function (x) { return x !== fn; }); };
+    },
     gewensteWerkruimte: gewenst,
     wisselNodig: function () { var code = gewenst(); return !!(code && (!sessie || sessie.werkruimte !== code)); },
     bewaar: function (s) {
       sessie = s;
+      externGewijzigd = false;
       try { localStorage.setItem(SLEUTEL, JSON.stringify(s)); } catch (e) {}
+      onthoudOpslag();
+      sessieGewijzigd();
     },
     wis: function () {
       sessie = null;
       try { localStorage.removeItem(SLEUTEL); } catch (e) {}
+      onthoudOpslag();
+      sessieGewijzigd();
     },
     meld: function (t) {
       var m = document.getElementById('melding');
@@ -54,6 +93,9 @@
        server. Een 403 betekent dat de sleutel niet (meer) werkt, en dan gaat
        de inlogkaart weer open in plaats van dat het scherm leeg blijft. */
     api: function (pad, body) {
+      if (!controleerOpslag() || externGewijzigd) return Promise.resolve({ status: 401,
+        body: { error: 'Uw sessie is gewijzigd. Open uw werkruimte opnieuw.' }, isActueel: function () { return false; } });
+      var aanvraagVersie = sessieVersie;
       var lijf = Object.assign({}, body || {}, sessie || {});
       var headers = { 'Content-Type': 'application/json' };
       /* De meeste bestaande handelingen dragen een pad binnen /api/bedrijf.
@@ -80,9 +122,17 @@
                het veld `recht`, een sleutelweigering niet. Daar leunen we op --
                en op niets anders, want een tekstvergelijking op de foutmelding
                breekt zodra iemand een woord verandert. */
-            var rechtenfout = b && typeof b.recht === 'string';
-            if (r.status === 403 && sessie && !rechtenfout) { window.RTGWerk.wis(); window.RTGWerk.poort(); }
-            return { status: r.status, body: b };
+            var rechtenfout = b && (typeof b.recht === 'string' ||
+              ['AUTHORITY_DENIED', 'WORK_EXECUTION_DENIED', 'WORK_EVIDENCE_DENIED'].indexOf(b.code) !== -1);
+            var aanvraagActueel = aanvraagVersie === sessieVersie;
+            if (r.status === 403 && sessie && aanvraagVersie === sessieVersie && !rechtenfout) {
+              window.RTGWerk.wis(); window.RTGWerk.poort();
+            }
+            // Ook een eigen sleutelweigering (die hierboven wist) mag nog
+            // worden uitgelegd. Een nieuwere sessie maakt dit antwoord ongeldig.
+            var antwoordVersie = sessieVersie;
+            return { status: r.status, body: b,
+              isActueel: function () { return aanvraagActueel && antwoordVersie === sessieVersie; } };
           });
         });
     },
@@ -93,12 +143,14 @@
       var lid = null;
       try { lid = localStorage.getItem('rtg_member_token'); } catch (e) {}
       var keuze = gewenst();
+      var aanvraagVersie = sessieVersie;
       if (!lid || (sessie && (!keuze || sessie.werkruimte === keuze))) return Promise.resolve(false);
       return fetch('/api/bedrijf/mijn', { method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + lid },
         body: '{}' })
         .then(function (r) { return r.json().catch(function () { return {}; }); })
         .then(function (d) {
+          if (aanvraagVersie !== sessieVersie || localStorage.getItem('rtg_member_token') !== lid) return false;
           var lijst = d.werkruimtes || [];
           var w = keuze ? lijst.find(function (row) { return row.werkruimte === keuze; }) : lijst[0];
           if (!w) { if (keuze) window.RTGWerk.wis(); return false; }
@@ -133,4 +185,11 @@
       el.innerHTML = rijen.length ? rijen.join('') : '<p class="stil">' + esc(leeg) + '</p>';
     }
   };
+  if (window.addEventListener) {
+    window.addEventListener('storage', function (e) {
+      if (e.storageArea && e.storageArea !== localStorage) return;
+      if (e.key === null || e.key === SLEUTEL || e.key === 'rtg_member_token') sluitLokaal();
+    });
+    window.addEventListener('focus', controleerOpslag);
+  }
 })();

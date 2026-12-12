@@ -23,7 +23,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, letOpFouten, kantoorAlsPersoon, browserOpties, geenBrowser, laadPlaywright } = require('./helper');
+const { startServer, stop, letOpFouten, kantoorAlsPersoon, maakBetaaldRtgTestaccount, browserOpties, geenBrowser, laadPlaywright } = require('./helper');
 
 const pw = laadPlaywright();
 /* Dezelfde browserkeuze als test/office-suite.e2e.js: een meegeleverde Chromium
@@ -42,10 +42,12 @@ test('de reisbalie bevestigt echt: wat het kantoor hier besluit, ziet het lid',
 
   try {
     const u = Date.now().toString().slice(-8);
-    const reg = await post('/api/auth/register', { name: 'Reiziger', email: 'b' + u + '@x.nl',
-      phone: '06' + u, password: 'geheim123', geboortedatum: '1990-01-01', tier: 'business', pasApp: 'business' });
+    const email = 'b' + u + '@x.nl';
+    const reg = await post('/api/auth/register', { name: 'Reiziger', email,
+      phone: '06' + u, password: 'geheim123', geboortedatum: '1990-01-01', pasApp: 'rtg' });
     const lid = reg.body.token;
     assert.ok(lid, 'het lid staat ingeschreven');
+    maakBetaaldRtgTestaccount(TMP, email); // Betaalde reiziger als lokale preconditie; geen Business- of kantoorgoedkeuring.
     const kantoor = await kantoorAlsPersoon(srv.base);
     assert.ok(kantoor, 'de eigenaar staat als persoon in de backoffice');
 
@@ -54,8 +56,13 @@ test('de reisbalie bevestigt echt: wat het kantoor hier besluit, ziet het lid',
        aanvraag hoort -- dan werkt een verkeerde koppeling net zo goed. */
     const cat = await post('/api/reisbureau', {}, lid);
     assert.ok(cat.body.reizen.length >= 2, 'er staan minstens twee reizen klaar');
-    const eerste = (await post('/api/reisbureau/boek', { tripId: cat.body.reizen[0].id, personen: 2 }, lid)).body.aanvraag;
-    const tweede = (await post('/api/reisbureau/boek', { tripId: cat.body.reizen[1].id, personen: 4 }, lid)).body.aanvraag;
+    const boek = async (tripId, personen) => {
+      const r = await post('/api/reisbureau/boek', { tripId, personen }, lid);
+      assert.equal(r.status, 200, JSON.stringify(r.body));
+      return r.body.aanvraag;
+    };
+    const eerste = await boek(cat.body.reizen[0].id, 2);
+    const tweede = await boek(cat.body.reizen[1].id, 4);
     assert.ok(eerste.ref && tweede.ref && eerste.ref !== tweede.ref, 'twee aanvragen, twee refs');
 
     browser = await pw.chromium.launch(browserOpties());

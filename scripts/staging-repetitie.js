@@ -113,7 +113,7 @@ async function wachtOpGezond(timeoutMs = 90000) {
     try {
       const r = await verzoek('/api/ready', {}, 1500);
       if (r.status === 200) return r;
-      laatste = 'HTTP ' + r.status;
+      laatste = 'HTTP ' + r.status + ': ' + JSON.stringify(r.data).slice(0, 600);
     } catch (e) { laatste = e.message; }
     await wacht(250);
   }
@@ -160,6 +160,7 @@ function startOmgeving() {
     RTG_KLUIS_KEY_FILE: path.join(motor, 'secret.key'),
     RTG_KLUIS_DATA: path.join(motor, 'kluis.json')
   };
+  Object.assign(env, require('./lib/staging-motor').initialiseer(ROOT, motor));
   logStroom = fs.createWriteStream(RUWE_LOG, { flags: 'w', mode: 0o600 });
   proces = spawn(process.execPath, [path.join(ROOT, 'scripts', 'start-met-motor.js')], {
     cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe']
@@ -277,8 +278,6 @@ async function belastingProef(tokens, aantal = 300, parallel = 24) {
     p50Ms: pctl(tijden, .50), p95Ms: pctl(tijden, .95),
     p99Ms: pctl(tijden, .99), maxMs: pctl(tijden, 1)
   };
-  eis(fouten === 0, 'De belastingproef had ' + fouten + ' fouten.');
-  eis(uit.p95Ms < 2500, 'De p95 van ' + uit.p95Ms + ' ms overschrijdt de staginggrens van 2500 ms.');
   return uit;
 }
 
@@ -328,6 +327,7 @@ function sentinel(woorden) {
   });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error('Sentinel ' + woorden[0] + ' mislukte: ' + String(r.stderr || r.stdout || '').trim().slice(-600));
+  return String(r.stdout || '');
 }
 
 async function sentinelProef() {
@@ -423,6 +423,10 @@ async function hoofd() {
 
     meld('300 verzoeken over 24 gelijktijdige spelers uitvoeren');
     resultaat.controles.belasting = await belastingProef(tokens);
+    // Bewaar ook een rode meting volledig voordat dezelfde grenzen afwijzen.
+    const belasting = resultaat.controles.belasting;
+    eis(belasting.fouten === 0, 'De belastingproef had ' + belasting.fouten + ' fouten.');
+    eis(belasting.p95Ms < 2500, 'De p95 van ' + belasting.p95Ms + ' ms overschrijdt de staginggrens van 2500 ms.');
 
     meld('actieve app-instantie gecontroleerd uitschakelen en failover meten');
     resultaat.controles.failover = await failoverProef();
@@ -437,6 +441,9 @@ async function hoofd() {
   } catch (e) {
     fout = e;
     resultaat.fout = e.message;
+    // Leg de onafhankelijke scan vast vóór de eigen tijdelijke keten verdwijnt.
+    try { resultaat.sentinelBijFout = JSON.parse(sentinel(['status'])); }
+    catch (diagnose) { resultaat.sentinelDiagnoseFout = diagnose.message; }
   } finally {
     await stopOmgeving();
     kopieerLog();

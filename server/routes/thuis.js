@@ -3,7 +3,7 @@
    reviewen en berichten zijn voor leden (op codenaam -- privacy by design).
    De kern woont in kern/thuis/. */
 module.exports = (kern) => {
-  const { app, auth, liveCodename, thuis, gegevensStop } = kern;
+  const { app, auth, liveCodename, thuisLid: thuis, gegevensStop } = kern;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   const gast = (req, res) => { if (req.session.tier === 'guest') { res.status(403).json({ error: 'RTG Thuis boeken en hosten is voor leden.' }); return true; } return false; };
   const cn = req => liveCodename(req.session);

@@ -137,16 +137,27 @@ test('6. de Ideeenkamer: de Redactie doet mee als bureau en een spin-off wordt e
   assert.equal(art.auteur, 'Ideeenkamer');
 });
 
-test('7. de AI-hoofdredacteur schrijft een concept (zonder feiten te verzinnen) en de eindredacteur oordeelt -- publiceren blijft mensenwerk', async () => {
+test('7. de hoofdredacteur levert zonder model een gelabelde conceptkaart en regelcontrole -- publiceren blijft mensenwerk', async () => {
   const sch = await api('/api/office/redactie/ai/schrijf', { onderwerp: 'het nieuwe beachpaviljoen', rubriek: 'lifestyle' }, office);
   assert.equal(sch.status, 200);
   assert.ok(sch.body.kop && sch.body.tekst, 'kop en tekst');
-  if (sch.body.bron === 'demo') assert.match(sch.body.tekst, /\[check/, 'open plekken zijn gemarkeerd, niet ingevuld');
-  const mk = await api('/api/office/redactie/artikel/maak', { kop: sch.body.kop, intro: sch.body.intro, tekst: sch.body.tekst, rubriek: 'lifestyle', auteur: 'AI-concept' }, office);
+  assert.equal(sch.body.ai, false);
+  assert.equal(sch.body.modus, 'handmatig');
+  assert.equal(sch.body.bron, 'redactie-handmatige-conceptkaart');
+  assert.equal(sch.body.handmatig, true);
+  assert.equal(sch.body.werkkaart.uitvoering, 'handmatig');
+  assert.match(sch.body.tekst, /Handmatige conceptkaart/, 'open plekken zijn als handmatige invulling gemarkeerd');
+  const mk = await api('/api/office/redactie/artikel/maak', { kop: sch.body.kop, intro: sch.body.intro, tekst: sch.body.tekst, rubriek: 'lifestyle', auteur: 'Handmatige conceptkaart' }, office);
   const red = await api('/api/office/redactie/ai/redactie', { id: mk.body.artikel.id }, office);
   assert.equal(red.status, 200);
+  assert.equal(red.body.ai, false);
+  assert.equal(red.body.modus, 'regels');
+  assert.equal(red.body.bron, 'redactie-regelcontrole');
+  assert.equal(red.body.werkkaart.uitvoering, 'handmatig');
   assert.ok(red.body.redactie.length > 20, 'de eindredacteur geeft echte redactie');
   // en het stuk staat na dit alles nog steeds gewoon op concept: de AI publiceert nooit
   const r = await api('/api/office/redactie', {}, office);
-  assert.equal(r.body.artikelen.find(a => a.id === mk.body.artikel.id).status, 'concept');
+  const artikel = r.body.artikelen.find(a => a.id === mk.body.artikel.id);
+  assert.equal(artikel.status, 'concept');
+  assert.equal(artikel.auteur, 'Handmatige conceptkaart', 'de bewaarde terugval doet niet alsof AI auteur was');
 });

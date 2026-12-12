@@ -156,7 +156,7 @@ test('de ds-Edge op TravelOS blijft in rust bedienbaar en wordt bij herstel een 
     await page.locator('#rahulSnel').focus();
     await page.clock.runFor(7200);
     assert.ok((await maat()).zichtbaar, 'een actieve invoer verkleint de Edge niet');
-    await page.locator('[data-ds-edge="rahul"]').click();
+    await require('./helper').edgeRahul(page);
     assert.equal(await page.locator('.ds-edge__balk').getAttribute('data-ds-modus'), 'rahul');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('.ds-edge__balk').getAttribute('data-ds-modus'), 'navigatie', 'Escape brengt de navigatie terug');

@@ -1651,7 +1651,8 @@ window.RTGUiBronTekst = function(source){
       // spreken. Daarna verschijnt één duidelijke keuze.
       this._lijst = this._alleTalen || WERELD || Object.keys(LANGS).map(c => ({ code: c, naam: LANGS[c].native, en: LANGS[c].label }));
       this._aanbevolen = recommended || 'en';
-      const kanSpreken = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+      const browserSpraakMag = !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraakherkenning === true);
+      const kanSpreken = browserSpraakMag && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
       const tekst = {
         aria: this.t('language.chooser.aria', 'Kies uw taal'),
         label: this.t('language.chooser.label', 'Taal'),
@@ -1744,7 +1745,8 @@ window.RTGUiBronTekst = function(source){
     // spreken -> tekst (Web Speech API, geen afhankelijkheden). Lukt het niet,
     // dan gebeurt er gewoon niets bijzonders; typen blijft altijd werken.
     _luister(zoek, stelVoor, kies, mic) {
-      const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const browserSpraakMag = !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraakherkenning === true);
+      const R = browserSpraakMag && (window.SpeechRecognition || window.webkitSpeechRecognition);
       if (!R) return;
       try {
         const rec = new R();

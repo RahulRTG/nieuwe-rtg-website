@@ -78,7 +78,7 @@ module.exports = (ctx) => {
      verzint geen minuten. */
   function vervoer(e, moment, uit) {
     const k = kern();
-    if (typeof k.storingLijst !== 'function' || typeof k.findSupplier !== 'function') return;
+    if (typeof k.mobiliteitStoringen?.storingLijst !== 'function' || typeof k.findSupplier !== 'function') return;
     const nu = Date.parse(moment);
     if (!Number.isFinite(nu)) return;
     for (const p of partnersVan(e, 'vervoer')) {
@@ -88,7 +88,7 @@ module.exports = (ctx) => {
       try { zaak = k.findSupplier(p.zaak); } catch (err) { zaak = null; }
       if (!zaak) continue;
       let r;
-      try { r = k.storingLijst(zaak); } catch (err) { continue; }
+      try { r = k.mobiliteitStoringen.storingLijst(zaak); } catch (err) { continue; }
       for (const st of ((r || {}).storingen || [])) {
         if (!deelt.includes(st.lijnId)) continue;
         const van = Date.parse(st.van), tot = Date.parse(st.tot);

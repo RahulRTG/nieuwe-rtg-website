@@ -10,6 +10,7 @@
   var tab = document.getElementById('wkRahulTab');
 
   function toon(open) {
+    if (open && window.RTGWerkBroker) window.RTGWerkBroker.herstel();
     balk.classList.toggle('page', open);
     balk.hidden = !open;
     document.querySelectorAll('.wk-tabs>button').forEach(function (item) { item.classList.toggle('actief', open ? item === tab : item === document.querySelector('.wk-tabs>button')); });

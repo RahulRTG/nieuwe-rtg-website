@@ -19,15 +19,15 @@
 'use strict';
 const metDekking = require('./lib/dekking');
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
-const OVERSLAAN = vereist('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
+verplicht('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
 
 test('tegoedbon: claim en escrowboeking zijn atomair over twee PostgreSQL-instances en crash/hervat',
-  { skip: OVERSLAAN, timeout: 120000 }, async () => {
+  { timeout: 120000 }, async () => {
     const { maakPg } = require('../server/pg');
     const { merge3 } = require('../server/db/merge');
     const kluis = require('../server/kluis');

@@ -11,6 +11,7 @@ const { losWaarde, objectProxy } = require('./verzoekwikkel')({
   eisMutatieOpen: (ctx) => eisMutatieOpen(ctx)
 });
 const deelnemers = require('./deelnemers');
+const lezingen = require('./verzoeklezingen');
 const winkel = new AsyncLocalStorage();
 const heeft = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 let achtergrondEffecten = null;
@@ -38,7 +39,7 @@ function nieuw(req) {
   return {
     req: req || null, open: true, opslaan: false, stroom: false,
     bron: null, wortel: null, vakken: new Map(), proxies: new Map(), handlers: new Map(),
-    voorCommit: [], naCommit: [], commitEigen: new Set(), deelnemers: new Map()
+    voorCommit: [], naCommit: [], deelnemers: new Map()
   };
 }
 
@@ -49,6 +50,13 @@ function zonder(fn) { return winkel.exit(fn); }
    slikt de save() van zijn synchrone domeinbewerker: diezelfde primitive commit
    ze al. Zo ontstaat geen tweede requestcommit en geen achtergrondalarm. */
 function eigenWerk(fn) { return winkel.run({ open: false, eigenOpslag: true }, fn); }
+
+function bewaarLezing(sleutel) {
+  const ctx = huidige();
+  if (!ctx || !ctx.open || !ctx.bron) throw new Error('Geen open verzoekbasis voor deze beslisbron.');
+  eisMutatieOpen(ctx);
+  lezingen.bewaar(ctx, vakVoor(ctx, sleutel));
+}
 
 function vakVoor(ctx, sleutel) {
   if (ctx.vakken.has(sleutel)) return ctx.vakken.get(sleutel);
@@ -179,7 +187,6 @@ function verzamelWijzigingen(ctx) {
   if (!ctx) return [];
   const uit = [];
   for (const vak of ctx.vakken.values()) {
-    if (ctx.commitEigen.has(vak.sleutel)) continue;
     const na = vak.bestaat ? JSON.stringify(vak.waarde) : null;
     if (vak.basisBestaat === vak.bestaat && vak.basisJson === na) continue;
     uit.push({ sleutel: vak.sleutel, basisBestaat: vak.basisBestaat,
@@ -192,9 +199,12 @@ function onbevestigdeWijzigingen(ctx) { return verzamelWijzigingen(ctx); }
 
 function eigenCommit(sleutels) {
   const ctx = huidige(); if (!ctx || !ctx.open) return;
-  for (const k of [].concat(sleutels || [])) {
-    ctx.commitEigen.add(String(k)); ctx.vakken.delete(String(k));
-  }
+  /* De vroege collectiepoort heeft de actuele waarde al gepubliceerd. Laat de
+     oude werkkopie daarom los en bouw een volgende mutatie vanaf die commit.
+     De sleutel mag niet blijvend van de responsecommit worden uitgesloten:
+     betaalwaarheid muteert dezelfde collectie na een vroege startcontrole en
+     die latere providerstatus moet juist nog vóór het antwoord vaststaan. */
+  for (const k of [].concat(sleutels || [])) ctx.vakken.delete(String(k));
 }
 
 function beginAchtergrond() {
@@ -234,7 +244,7 @@ function sluit(ctx) {
   if (ctx.deelnemers && ctx.deelnemers.size) deelnemers.annuleer([...ctx.deelnemers.values()], false);
 }
 
-module.exports = { nieuw, huidige, voer, zonder, eigenWerk, dataVoor, zetWortel, noteerSave,
+module.exports = { nieuw, huidige, voer, zonder, eigenWerk, dataVoor, zetWortel, noteerSave, bewaarLezing,
   haakVoorCommit, haakNaCommit, draaiVoorCommit, draaiNaCommit, wijzigingen,
   onbevestigdeWijzigingen, eigenCommit, beginAchtergrond, voltooiAchtergrond,
   annuleerAchtergrond, sluit, registreerDeelnemer, deelnemersMetWerk, heeftDeelnemers };

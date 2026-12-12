@@ -17,9 +17,11 @@ module.exports = (kern, hulp) => {
      midden in een besluit over iemands vrije tijd. Dus bij het opstarten
      nagelopen: ontbreekt er een, dan start de server niet en staat erbij welke.
      Elke servertoets vangt dat, ook zonder route. */
-  const nodig = ['scheduleFor', 'findSupplier', 'vestigingVanUnit', 'employmentVanPersoon', 'vakbewijzenVan',
+  const nodig = ['scheduleFor', 'findSupplier', 'vakbewijzenVan',
     'makeSupplierCode', 'ensureSupplierDefaults'];
   const mist = nodig.filter(n => typeof kern[n] !== 'function');
+  for (const n of ['vestigingVanUnit', 'employmentVanPersoon'])
+    if (!kern.concernPlanning || typeof kern.concernPlanning[n] !== 'function') mist.push('concernPlanning.' + n);
   for (const n of ['listStaff', 'findByLogin', 'createAccountStaff', 'staffByMember'])
     if (!kern.accounts || typeof kern.accounts[n] !== 'function') mist.push('accounts.' + n);
   if (!kern.afdelingen || !Array.isArray(kern.afdelingen.KAMER_IDS)) mist.push('afdelingen.KAMER_IDS');

@@ -21,7 +21,7 @@ function maakKlok({ db, save, crypto, schoon, sseToCustomer, sendPushToUser }) {
     if (!db.data.klok[k]) db.data.klok[k] = { wekkers: [], timers: [] };
     return db.data.klok[k];
   }
-  function seintje(key, data) {
+  function meldKloksignaal(key, data) {
     try { sseToCustomer(key, 'klok', data); } catch (e) {}
     try { if (sendPushToUser) sendPushToUser(key, { title: data.titel, body: data.tekst, tag: 'klok' }); } catch (e) {}
   }
@@ -86,13 +86,13 @@ function maakKlok({ db, save, crypto, schoon, sseToCustomer, sendPushToUser }) {
         w.laatstAf = vandaag;
         if (!w.dagen.length) w.aan = false;   // een losse wekker gaat een keer af
         anders = true;
-        seintje(key, { kind: 'wekker', id: w.id, titel: 'Wekker', tekst: w.label || ('Het is ' + w.tijd + '.') });
+        meldKloksignaal(key, { kind: 'wekker', id: w.id, titel: 'Wekker', tekst: w.label || ('Het is ' + w.tijd + '.') });
       }
       for (const t of b.timers || []) {
         if (t.af || Date.parse(t.eindOp) > Date.now()) continue;
         t.af = true;
         anders = true;
-        seintje(key, { kind: 'timer', id: t.id, titel: 'Timer', tekst: t.label || 'De timer is afgelopen.' });
+        meldKloksignaal(key, { kind: 'timer', id: t.id, titel: 'Timer', tekst: t.label || 'De timer is afgelopen.' });
       }
     }
     if (anders) save();

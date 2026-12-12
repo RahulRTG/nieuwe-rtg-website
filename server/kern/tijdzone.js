@@ -99,12 +99,12 @@ const weekdagVan = datum => new Date(kalender(datum)).getUTCDay();
 
 /* Het moment van `datum` + `minuten` in `zone` (wat new Date(j, m, d, u, mi)
    deed). Twee rondes voor de zomertijd; 02:30 in maart wordt 03:30. */
-function moment(datum, minuten, zone) {
+function lokaalTijdstip(datum, minuten, zone) {
   return new Date(require('./tijdzone-instant').uitLokaleMinuten(
     kalender(datum) + (Number(minuten) || 0) * 60000, zoneOf(zone)));
 }
 
-const middernacht = (datum, zone) => moment(datum, 0, zone);
+const middernacht = (datum, zone) => lokaalTijdstip(datum, 0, zone);
 
 /* DE OMZETDAG van een zaak loopt tot 05:00 lokaal (eigenaarsbesluit 19 oktober
    2026, HORECA.md): een kasopmaak om 00:30 telt de hele avond. */
@@ -147,4 +147,4 @@ const nuBijZaak = (s, wanneer) => lokaal(zaakZone(s).zone, wanneer);
 const instantIn = (...a) => require('./tijdzone-instant')(...a);
 
 module.exports = { LAND_ZONE, TERUGVAL, geldigeZone, zoneVan, lokaal, zetLandVind, landVindAan, zaakZone, nuBijZaak, instantIn,
-  HUIS_ZONE, huis, uurIn, weekdagIn, datumIn, datumVan, jaarIn, maandIn, hhmmIn, plusDagen, weekdagVan, middernacht, moment, zaakZoneOfHuis, OMZETDAG_GRENS, omzetdag, omzetdagVan };
+  HUIS_ZONE, huis, uurIn, weekdagIn, datumIn, datumVan, jaarIn, maandIn, hhmmIn, plusDagen, weekdagVan, middernacht, moment: lokaalTijdstip, zaakZoneOfHuis, OMZETDAG_GRENS, omzetdag, omzetdagVan };

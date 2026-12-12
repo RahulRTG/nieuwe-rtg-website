@@ -124,13 +124,18 @@
     }
   }
   /* Editorial V4 annotatie en levenscyclus: eigenaarschap, viewport en herstel. */
+  function headerWorld(body) {
+    // Projectie van de actieve taak; de vaste route-identiteit blijft intact.
+    var world = body.dataset.rtgFrameWorld || body.dataset.rtgBladWereld || body.dataset.rtgWorld;
+    return world === 'geen' ? '' : worldName(world);
+  }
   function buildHeader(doc, body, name) {
     var old = body.querySelector('[data-rtg-edge-2-contextual="native-header"], :scope > header:not(.rtg-v4-header), :scope > .wd-page > header:not(.rtg-v4-header)');
     var header = make(doc, 'header', 'rtg-v4-header');
     header.setAttribute('aria-label', 'RTG hoofdnavigatie');
     var home = make(doc, 'a', 'rtg-v4-brand', 'RTG'); home.href = '/apps/app.html';
     var context = make(doc, 'div', 'rtg-v4-context');
-    context.append(make(doc, 'span', 'rtg-v4-world', worldName(body.dataset.rtgWorld)), make(doc, 'strong', 'rtg-v4-title', name));
+    context.append(make(doc, 'span', 'rtg-v4-world', headerWorld(body)), make(doc, 'strong', 'rtg-v4-title', name));
     var actions = make(doc, 'div', 'rtg-v4-header-actions');
     var search = make(doc, 'a', 'rtg-v4-icon'); search.href = '/apps/wereld.html'; search.setAttribute('aria-label', 'Zoeken'); search.innerHTML = icon('search');
     var account = make(doc, 'a', 'rtg-v4-icon'); account.href = '/apps/mijn-gegevens.html'; account.setAttribute('aria-label', 'Account'); account.innerHTML = icon('account');
@@ -171,11 +176,37 @@
     /* Eén universele bediening: elk scherm met een wereld krijgt de V4-kop en
        de gedeelde Edge. Er is geen opt-out per route. */
     var kind = classify(route, body, registry);
-    body.dataset.rtgEditorialV4 = 'true';
+    // In een werkvlak blijven grid/flex en hoogte van de taak zelf. De V4-
+    // paginalaag maakt content-roots anders tot blokken en duwt gesprekken
+    // onder hun inbox. Metadata blijft beschikbaar voor de bovenliggende UI.
+    if (embedded) delete body.dataset.rtgEditorialV4;
+    else body.dataset.rtgEditorialV4 = 'true';
+    // Een ingebedde taak houdt zijn eigen raster, maar de gedeelde wereldlaag
+    // moet wel het werkelijk geschilderde frame kleuren. Dit aparte merkteken
+    // activeert alleen de smalle oppervlakregels in het V4-blad en voorkomt dat
+    // de volledige zelfstandige paginalayout het taakwerkvlak overneemt.
+    if (embedded) {
+      body.dataset.rtgV4Surface = 'true';
+      body.classList.add('ds-editorial-surface');
+    } else {
+      delete body.dataset.rtgV4Surface;
+      body.classList.remove('ds-editorial-surface');
+    }
     body.dataset.rtgV4Kind = kind;
+    if (embedded) {
+      body.style.setProperty('transition', 'none', 'important');
+      body.style.setProperty('background', 'var(--v4-paper)', 'important');
+      body.style.setProperty('color', 'var(--v4-ink)', 'important');
+      body.dataset.rtgV4InlineSurface = 'true';
+    } else if (body.dataset.rtgV4InlineSurface === 'true') {
+      body.style.removeProperty('transition');
+      body.style.removeProperty('background');
+      body.style.removeProperty('color');
+      delete body.dataset.rtgV4InlineSurface;
+    }
     body.dataset.rtgV4Viewport = win.innerWidth < 700 ? 'phone' : (win.innerWidth < 1180 ? 'tablet' : 'desktop');
-    setSurface(doc, win, body);
     if (embedded) body.dataset.rtgV4Embedded = 'true'; else delete body.dataset.rtgV4Embedded;
+    setSurface(doc, win, body);
     var name = body.dataset.rtgV4Title || title(doc);
     body.dataset.rtgV4Title = name.slice(0, 120);
     /* Een openbare gastdeur (travel-guest) laadt basis.js en het V4-blad niet
@@ -204,7 +235,7 @@
       });
       syncHeaderActions(doc, header);
       var worldNode = header.querySelector('.rtg-v4-world'), titleNode = header.querySelector('.rtg-v4-title');
-      var worldText = worldName(world);
+      var worldText = headerWorld(body);
       if (worldNode && worldNode.textContent !== worldText) worldNode.textContent = worldText;
       if (titleNode && titleNode.textContent !== name) titleNode.textContent = name;
     }
@@ -223,9 +254,12 @@
     }
     if (header && header.parentNode === body && skipLink && skipLink.parentNode !== body) body.insertBefore(skipLink, header);
     else if (header && header.parentNode === body && skipLink && (header.compareDocumentPosition(skipLink) & 4)) body.insertBefore(skipLink, header);
-    ensureWorldTitle(doc, body, world);
-    ensureSectionMasthead(doc, body, route, name);
-    ensurePhotoLead(doc, body, route, world);
+    // Embedded taken krijgen geen extra decoratief kind in hun eigen raster.
+    if (!embedded) {
+      ensureWorldTitle(doc, body, world);
+      ensureSectionMasthead(doc, body, route, name);
+      ensurePhotoLead(doc, body, route, world);
+    }
     return true;
   }
 
@@ -244,15 +278,17 @@
         });
       }, { passive:true });
       if (win.MutationObserver) new win.MutationObserver(function (records) {
-        if (queued || !records.some(function (record) { return record.addedNodes && record.addedNodes.length; })) return;
+        if (queued || !records.some(function (record) { return record.type === 'attributes' && record.target === doc.body || record.addedNodes && record.addedNodes.length; })) return;
         queued = true; win.requestAnimationFrame(function () { queued = false; annotate(doc, win); });
-      }).observe(doc.body, { childList:true, subtree:true });
+      }).observe(doc.body, { childList:true, subtree:true, attributes:true,
+        attributeFilter:['data-rtg-frame-world','data-rtg-blad-wereld','data-rtg-world'] });
     }
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start, { once:true }); else start();
   }
 
   /* Het werkvlak blijft zichtbaar onder de V4-kop, behalve op het wereldbeginscherm. */
   function setSurface(doc, win, body) {
+    if (body.dataset.rtgV4Embedded === 'true') return;
     var page = doc.querySelector('.wd-page');
     if (page && !body.hasAttribute('data-world-home')) page.style.setProperty('display', 'block', 'important');
   }

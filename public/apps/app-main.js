@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '13834956';
+var RTG_BOUW = '3842171b';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -146,29 +146,9 @@ var RTG_BOUW = '13834956';
     } catch(e){ toast(T('fin.dlfout','Downloaden lukte niet.')); }
   }
 
-  // API-client uit de gedeelde app-shell (public/shared/appshell.js).
-  const API = RTGApp.maakAPI({ foutTekst: 'API-fout' });
+  // De app-eigen statebinding gebruikt de gedeelde API-client (02_state).
+  const { API, applyState, refreshState, verwerpOudeState, aanvaardSessie } = maakAppState();
   let magnaatProef = false;
-  // Een 403 met kyc:true (bijv. een gratis lid dat RTG Pay gebruikt zonder
-  // paspoort) laat Rahul meteen de paspoort-stap van de onboarding tonen.
-  const _apiCall = API.call.bind(API);
-  API.call = function (pad, body) {
-    return _apiCall(pad, body).catch(function (e) {
-      if (e && e.data && e.data.kyc && typeof checkOnboarding === 'function') { try { checkOnboarding(); } catch (x) {} }
-      throw e;
-    });
-  };
-
-  function applyState(state){
-    if (!state) return;
-    if (state.user) user = state.user;
-    if (state.invoices) invoices = state.invoices;
-    if (state.trip) trip = state.trip;
-    if (state.posts) posts = state.posts;
-    if (typeof state.creatorLikes === 'number') creatorLikes = state.creatorLikes;
-    if (state.myApplications) myApps = state.myApplications;
-    if (state.foundation) rtf = state.foundation;
-  }
 
   /* Meenemen: de app kent zijn eigen model, dus geeft hij dat door in plaats
      van de gedeelde laag naar het scherm te laten raden. Facturen zijn hier het
@@ -188,11 +168,6 @@ var RTG_BOUW = '13834956';
       })
     };
   });
-
-  // verse state van de server (bijv. na volgen, claimen of stemmen op De Salon)
-  async function refreshState(){
-    try { applyState((await API.call('/api/state')).state); } catch(e){}
-  }
 
   let toastTimer;
   function toast(msg){
@@ -306,6 +281,60 @@ var RTG_BOUW = '13834956';
     document.title = 'RTG, log in';
     const ml = document.getElementById('manifestLink');
     if (ml) ml.remove(); // een keuzescherm installeer je niet als app
+  }
+/* Eén eigenaar voor de app-API en volledige accountprojecties. De factory is
+   gehoist binnen de bestaande bundel; 02 initialiseert haar vóór pasconfiguratie
+   en de vroege verify-email-aanroep. Geen tweede client of globale testdeur. */
+  function maakAppState(){
+    const API = RTGApp.maakAPI({ foutTekst: 'API-fout' });
+    const bindingen = new WeakMap(), apiCall = API.call.bind(API);
+    let generatie = 0;
+    function verwerpOudeState(){ generatie++; }
+    API.call = function(pad, body, herkans){
+      const token = API.token, begonnen = generatie;
+      return apiCall(pad, body, herkans).then(function(data){
+        if (data.state){
+          if (token !== API.token || begonnen !== generatie) throw new Error('Deze accountprojectie is niet meer actueel.');
+          // Login levert het nieuwe token; aanvaardSessie neemt token en state samen aan.
+          bindingen.set(data.state, { token: data.token || token, bronToken: token, generatie: begonnen });
+        }
+        return data;
+      }).catch(function(e){
+        // Een echte KYC-weigering blijft de bestaande onboarding openen.
+        if (e && e.data && e.data.kyc && typeof checkOnboarding === 'function') { try { checkOnboarding(); } catch (x) {} }
+        throw e;
+      });
+    };
+    function aanvaardSessie(data){
+      const binding = data && bindingen.get(data.state);
+      // Ontvangst kan vóór een andere login zijn voltooid. Controleer opnieuw
+      // vóór token én projectie samen veranderen, niet pas na de tokenwissel.
+      if (!binding || !data.token || binding.token !== data.token ||
+          binding.bronToken !== API.token || binding.generatie !== generatie) {
+        throw new Error('Deze accountprojectie is niet meer actueel.');
+      }
+      API.token = data.token;
+      applyState(data.state);
+    }
+    function applyState(state){
+      if (!state) return false;
+      const binding = bindingen.get(state);
+      if (!binding || binding.token !== API.token || binding.generatie !== generatie) return false;
+      if (state.user) user = state.user;
+      if (state.invoices) invoices = state.invoices;
+      if (state.trip) trip = state.trip;
+      if (state.posts) posts = state.posts;
+      if (typeof state.creatorLikes === 'number') creatorLikes = state.creatorLikes;
+      if (state.myApplications) myApps = state.myApplications;
+      // stateFor is volledig; ontbreken trekt de vorige gezinsprojectie in.
+      rtf = state.foundation || { gekoppeld: [], meldingen: [] };
+      syncGezinContext();
+      return true;
+    }
+    async function refreshState(){
+      try { return applyState((await API.call('/api/state')).state); } catch(e){ return false; }
+    }
+    return { API, applyState, refreshState, verwerpOudeState, aanvaardSessie };
   }
 /* de trainingsmelding: een proef is een toestand, geen terugval na een storing */
   /* TRAINING IS VAN MAGNAAT, NIET VAN RTG. Alleen de afgeschermde Magnaat-kopie
@@ -518,8 +547,7 @@ var RTG_BOUW = '13834956';
           if (data.tweedeFactorNodig) return data;
           if (data.aanmeldkanaalVraag) aanmeldkanaalVraag = data.aanmeldkanaalVraag;
           if (!data.token || !data.state) throw new Error('De server heeft nog geen geldige sessie bevestigd.');
-          API.token = data.token;
-          applyState(data.state);           // user = het echte account
+          aanvaardSessie(data);             // token en echt account samen aannemen
           tier = user.tier;
           if(cred.register&&cred.personalOS){
             try{await API.call('/personalos/complete',cred.personalOS);}catch(personalFout){
@@ -571,8 +599,7 @@ var RTG_BOUW = '13834956';
       if (API.enabled){
         try {
           const data = await API.call('/login', {tier, pasApp: vastePas || undefined});
-          API.token = data.token;
-          applyState(data.state);
+          aanvaardSessie(data);
         } catch (e) { toast(e.message || 'De server kon de sessie niet openen.'); return; }
       } else if (magnaatKopie) {
         user = {...PERSONAS[tier]}; laadMagnaatData();
@@ -604,7 +631,7 @@ var RTG_BOUW = '13834956';
 /* inloggen en de staat binnenhalen: token, pas en het eerste scherm */
     API.token = t;
     try {
-      applyState((await API.call('/state')).state);
+      if (!applyState((await API.call('/state')).state)) return;
       if (wervingscode) {
         try {
           await API.call('/werving/verbind', { kassacode: wervingscode });
@@ -634,6 +661,7 @@ var RTG_BOUW = '13834956';
       loadSocial();
       checkOnboarding(); laadAgendaLid();
     } catch(e){
+      if (API.token !== t) return; // een oude restore mag een nieuwe login niet afmelden
       API.token = null;
       // A lost connection is not a revoked session. Keep the stored token for
       // an explicit retry, while the existing gate keeps the workspace closed.
@@ -1059,6 +1087,7 @@ var RTG_BOUW = '13834956';
     try {
       const d = await API.call('/member/connections');
       social = d; socialOK = true;
+      belVanBerichten();
     } catch(e){ socialOK = false; }
     renderSocialBar();
     renderContacts();
@@ -2133,14 +2162,27 @@ var RTG_BOUW = '13834956';
 
   let call = null;
   let inkomend = null;
+  let belStart = null;
   let csMee = null;
+
+  // Alleen presentatiestaat: geen streams, sleutels of tweede bel-eigenaar.
+  function belStaat(){
+    const wie = call || inkomend || belStart;
+    return { kind: call ? 'active' : inkomend ? 'incoming' : belStart ? 'starting' : 'idle',
+      name: wie ? (wie.naam || wie.codename || '') : '', video: !!(wie && wie.video), pending: !!belStart,
+      duration: call ? $('#csTijd').textContent : '',
+      minimized: !!call && !$('#callScreen').classList.contains('open'),
+      muted: !!call && call.stream.getAudioTracks().some(t => !t.enabled),
+      cameraOff: !!call && call.stream.getVideoTracks().some(t => !t.enabled) };
+  }
+  function belMeld(){ window.dispatchEvent(new CustomEvent('rtg-call-state', { detail: belStaat() })); }
 
   function csBaan(){
     if (csMee || !window.RTGMeelezen) return csMee;
     csMee = window.RTGMeelezen.maak({
       stroom: () => (call && call.stream) || null,
       stuur: r => {
-        if (call) API.call('/api/member/call', { toKey: call.withKey, kind: 'tekst', payload: { r } }).catch(()=>{});
+        if (call) API.call('/api/member/call', { toKey: call.withKey, kind: 'tekst', payload: { r } }).catch(e => toast(e.message || T('sal.tekstfout','Gesprekstekst kon niet worden verstuurd.')));
       } });
     csMee.el.style.cssText += 'position:absolute;left:12px;right:12px;bottom:96px;z-index:4;color:#F7F5F1;';
     const scherm = $('#callScreen'); if (scherm) scherm.appendChild(csMee.el);
@@ -2150,7 +2192,8 @@ var RTG_BOUW = '13834956';
   function belUI(open){
     $('#callScreen').classList.toggle('open', !!open);
     if (open) csBaan();
-    if (!open){ $('#csRemote').srcObject = null; $('#csLocal').srcObject = null; if (csMee) csMee.leeg(); if(window.RTGAdaptiveEdgeVisual)RTGAdaptiveEdgeVisual.close(); }
+    if (!open){ $('#csRemote').srcObject = null; $('#csLocal').srcObject = null; if (csMee) { csMee.stop(); csMee.leeg(); } if(window.RTGAdaptiveEdgeVisual)RTGAdaptiveEdgeVisual.close(); }
+    belMeld();
   }
   function belTimer(){
     if (!call) return;
@@ -2158,23 +2201,35 @@ var RTG_BOUW = '13834956';
     const tijd = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     $('#csTijd').textContent = tijd;
     if(window.RTGAdaptiveEdgeVisual)RTGAdaptiveEdgeVisual.update({duration:tijd});
+    belMeld();
   }
   let iceConfig = null;
   async function haalIce(){ try { iceConfig = (await API.call('/api/ice', {})).iceServers; } catch(e){ iceConfig = [{ urls:'stun:stun.l.google.com:19302' }]; } return iceConfig; }
+  function stopBelMedia(stream){ if (stream) stream.getTracks().forEach(t => t.stop()); }
+  function belFout(e, eigenaar){
+    if (eigenaar && call !== eigenaar) return;
+    toast((e && e.message) || T('sal.belmislukt','De verbinding kon niet worden gestart.'));
+    // De andere kant kan haar microfoon al geopend hebben vóór er een PC is.
+    // Een lokale onderhandelingsfout moet ook die wachtende peer beëindigen.
+    eindeGesprek(true);
+  }
   function maakPc(){
+    const eigenaar = call;
     const pc = new RTCPeerConnection({ iceServers: iceConfig || [{ urls:'stun:stun.l.google.com:19302' }] });
-    call.stream.getTracks().forEach(t => pc.addTrack(t, call.stream));
-    pc.onicecandidate = ev => { if (ev.candidate && call) API.call('/api/member/call', { toKey: call.withKey, kind: 'ice', payload: ev.candidate }).catch(()=>{}); };
+    eigenaar.pc = pc;
+    eigenaar.stream.getTracks().forEach(t => pc.addTrack(t, eigenaar.stream));
+    pc.onicecandidate = ev => { if (ev.candidate && call === eigenaar) API.call('/api/member/call', { toKey: eigenaar.withKey, kind: 'ice', payload: ev.candidate }).catch(e => belFout(e, eigenaar)); };
     pc.ontrack = ev => {
+      if (call !== eigenaar) return;
       const v = $('#csRemote');
       if (v.srcObject !== ev.streams[0]) v.srcObject = ev.streams[0];
     };
     pc.onconnectionstatechange = () => {
+      if (call !== eigenaar) return;
       if (pc.connectionState === 'connected' && call && !call.t0){ call.t0 = Date.now(); call.timer = setInterval(belTimer, 1000); }
-      if (pc.connectionState === 'failed'){ toast(T('sal.belmislukt','Verbinding mislukt. Op een streng netwerk lukt bellen soms niet.')); eindeGesprek(false); }
+      if (pc.connectionState === 'failed'){ toast(T('sal.belmislukt','Verbinding mislukt. Op een streng netwerk lukt bellen soms niet.')); eindeGesprek(true); }
       else if (pc.connectionState === 'closed') eindeGesprek(false);
     };
-    call.pc = pc;
     window.__rtgCall = () => call;
     return pc;
   }
@@ -2194,21 +2249,28 @@ var RTG_BOUW = '13834956';
     $('#csAudioOnly').style.display = video ? 'none' : 'flex';
     $('#csLocal').style.display = video ? '' : 'none';
     $('#csCam').style.display = video ? '' : 'none';
+    ['#csMute','#csCam'].forEach(id => { $(id).classList.remove('dicht'); $(id).setAttribute('aria-pressed','false'); });
+    $('#csRemote').muted = false;
     $('#csTijd').textContent = T('sal.belt','gaat over…');
     belUI(true);
     const c = call; toonRand({kind:'active-call',name:naam,duration:T('sal.belt','gaat over…')}, () => call === c);
   }
-  async function beginGesprek(video){
-    if (!dmWith) return;
-    if (call){ toast(T('sal.algesprek','Er loopt al een gesprek.')); return; }
+  async function beginGesprek(video, ontvanger){
+    const met = ontvanger || { key: dmWith, naam: dmNaam };
+    if (!met.key) return false;
+    if (call || belStart || inkomend){ toast(T('sal.algesprek','Er loopt al een gesprek.')); return false; }
+    const start = belStart = { naam: met.naam, video: !!video }; belMeld();
     await haalIce();
+    if (belStart !== start) return false;
     const stream = await pakMedia(video);
-    if (!stream) return;
-    call = { withKey: dmWith, naam: dmNaam, video, richting: 'uit', pendingIce: [], stream, t0: 0 };
+    if (belStart !== start){ stopBelMedia(stream); return false; }
+    belStart = null;
+    if (!stream){ belMeld(); return false; }
+    const eigenaar = call = { withKey: met.key, naam: met.naam, video: !!video, richting: 'uit', pendingIce: [], stream, t0: 0 };
     $('#csLocal').srcObject = stream;
-    toonGesprek(dmNaam, video);
-    try { await API.call('/api/member/call', { toKey: call.withKey, kind: 'ring', video }); }
-    catch(e){ toast(e.message); eindeGesprek(false); }
+    toonGesprek(met.naam, video);
+    try { await API.call('/api/member/call', { toKey: met.key, kind: 'ring', video: !!video }); return call === eigenaar; }
+    catch(e){ belFout(e, eigenaar); return false; }
   }
   $('#dmBel').addEventListener('click', () => beginGesprek(false));
   $('#dmVideo').addEventListener('click', () => beginGesprek(true));
@@ -2222,34 +2284,48 @@ var RTG_BOUW = '13834956';
       toast(keuze === '2' ? T('sal.gemeld', 'Bedankt, je melding is doorgegeven.') : T('sal.geblokkeerd', 'Geblokkeerd.'));
     } catch (e) { toast(e.message); }
   });
-
+/* OPNEMEN, OPRUIMEN EN DE BELSIGNALEN; -11 gaat verder in opBelsignaal. */
   async function neemOp(){
+    if (!inkomend || call || belStart) return false;
+    const wie = inkomend, start = belStart = {};
     $('#callIncoming').classList.remove('open');
-    if (!inkomend) return;
+    belMeld();
     await haalIce();
-    const stream = await pakMedia(inkomend.video);
-    if (!stream){ API.call('/api/member/call', { toKey: inkomend.from, kind: 'decline' }).catch(()=>{}); inkomend = null; return; }
-    call = { withKey: inkomend.from, naam: inkomend.codename, video: inkomend.video, richting: 'in', pendingIce: [], stream, t0: 0 };
+    if (belStart !== start || inkomend !== wie) return false;
+    const stream = await pakMedia(wie.video);
+    if (belStart !== start || inkomend !== wie){ stopBelMedia(stream); return false; }
+    belStart = null; inkomend = null;
+    if (!stream){
+      belUI(false);
+      API.call('/api/member/call', { toKey: wie.from, kind: 'decline' }).catch(e => toast(e.message));
+      return false;
+    }
+    const eigenaar = call = { withKey: wie.from, naam: wie.codename, video: !!wie.video, richting: 'in', pendingIce: [], stream, t0: 0 };
     $('#csLocal').srcObject = stream;
-    toonGesprek(inkomend.codename, inkomend.video);
-    await API.call('/api/member/call', { toKey: call.withKey, kind: 'accept' }).catch(()=>{});
-    inkomend = null;
+    toonGesprek(wie.codename, wie.video);
+    try { await API.call('/api/member/call', { toKey: wie.from, kind: 'accept' }); return call === eigenaar; }
+    catch(e){ belFout(e, eigenaar); return false; }
   }
   $('#ciJa').addEventListener('click', neemOp);
   $('#ciNee').addEventListener('click', () => {
     $('#callIncoming').classList.remove('open');
-    if (inkomend) API.call('/api/member/call', { toKey: inkomend.from, kind: 'decline' }).catch(()=>{});
-    inkomend = null;
+    if (inkomend) API.call('/api/member/call', { toKey: inkomend.from, kind: 'decline' }).catch(e => toast(e.message));
+    inkomend = null; belStart = null;
     if(window.RTGAdaptiveEdgeVisual)RTGAdaptiveEdgeVisual.close();
+    belMeld();
   });
 
   function eindeGesprek(zeggen){
+    belStart = null;
+    inkomend = null;
+    $('#callIncoming').classList.remove('open');
     if (!call) { belUI(false); return; }
-    if (zeggen) API.call('/api/member/call', { toKey: call.withKey, kind: 'hangup' }).catch(()=>{});
-    clearInterval(call.timer);
-    try { call.stream.getTracks().forEach(t => t.stop()); } catch(e){}
-    try { if (call.pc) call.pc.close(); } catch(e){}
+    const eigenaar = call;
     call = null;
+    if (zeggen) API.call('/api/member/call', { toKey: eigenaar.withKey, kind: 'hangup' }).catch(e => toast(e.message));
+    clearInterval(eigenaar.timer);
+    stopBelMedia(eigenaar.stream);
+    if (eigenaar.pc) eigenaar.pc.close();
     belUI(false);
   }
   $('#csWeg').addEventListener('click', () => eindeGesprek(true));
@@ -2258,50 +2334,76 @@ var RTG_BOUW = '13834956';
     const t = call.stream.getAudioTracks()[0]; if (!t) return;
     t.enabled = !t.enabled;
     $('#csMute').classList.toggle('dicht', !t.enabled);
+    $('#csMute').setAttribute('aria-pressed', String(!t.enabled));
+    belMeld();
   });
   $('#csCam').addEventListener('click', () => {
     if (!call) return;
     const t = call.stream.getVideoTracks()[0]; if (!t) return;
     t.enabled = !t.enabled;
     $('#csCam').classList.toggle('dicht', !t.enabled);
+    $('#csCam').setAttribute('aria-pressed', String(!t.enabled));
+    belMeld();
   });
-
-/* DE BELSIGNALEN VAN DE LIVE-VERBINDING (uit app-main-10.js geknipt op de 10 kB): ICE die vooruit liep, en de eerste helft van opBelsignaal; -11 gaat erin verder. */
-  async function flushIce(){
-    if (!call || !call.pc || !call.pc.remoteDescription) return;
-    for (const c of call.pendingIce.splice(0)) { try { await call.pc.addIceCandidate(c); } catch(e){} }
+  window.addEventListener('pagehide', () => eindeGesprek(false));
+  window.addEventListener('rtg-call-action', e => {
+    if (!call) return;
+    const action = e.detail && e.detail.action;
+    if (action !== 'minimize' && action !== 'show') return;
+    // Verkleinen wijzigt uitsluitend de presentatie, nooit de mediastreams.
+    $('#callScreen').classList.toggle('open', action === 'show'); belMeld();
+  });
+  async function flushIce(eigenaar){
+    if (call !== eigenaar || !eigenaar.pc || !eigenaar.pc.remoteDescription) return;
+    for (const c of eigenaar.pendingIce.splice(0)) {
+      if (call !== eigenaar) return;
+      await eigenaar.pc.addIceCandidate(c);
+    }
   }
   async function opBelsignaal(d){
     if (d.kind === 'ring'){
-      if (call){ API.call('/api/member/call', { toKey: d.from, kind: 'busy' }).catch(()=>{}); return; }
+      if (call || belStart || inkomend){ API.call('/api/member/call', { toKey: d.from, kind: 'busy' }).catch(e => toast(e.message)); return; }
       inkomend = { from: d.from, codename: d.codename, video: d.video };
       $('#ciAv').textContent = initCN(d.codename);
       $('#ciNaam').textContent = d.codename;
       $('#ciSoort').textContent = d.video ? T('sal.videogesprek','Videogesprek') : T('sal.spraakoproep','Spraakoproep');
       $('#callIncoming').classList.add('open');
+      belMeld();
       const wie = inkomend; toonRand({kind:'incoming-call',name:d.codename}, () => inkomend === wie);
       return;
     }
+    if (d.kind === 'hangup' && inkomend && d.from === inkomend.from){ eindeGesprek(false); return; }
     if (!call || d.from !== call.withKey) return;
+    const eigenaar = call;
+    try {
 /* DE LIVE-VERBINDING EN DE DOORGIFTE NAAR DE DYNAMISCHE EDGE. */
     if (d.kind === 'accept'){
+      if (eigenaar.pc || eigenaar.richting !== 'uit') return;
       const pc = maakPc();
       const offer = await pc.createOffer();
+      if (call !== eigenaar) return;
       await pc.setLocalDescription(offer);
-      API.call('/api/member/call', { toKey: call.withKey, kind: 'offer', payload: offer }).catch(()=>{});
+      if (call !== eigenaar) return;
+      await API.call('/api/member/call', { toKey: eigenaar.withKey, kind: 'offer', payload: offer });
     } else if (d.kind === 'offer'){
+      if (eigenaar.pc || eigenaar.richting !== 'in') return;
       const pc = maakPc();
       await pc.setRemoteDescription(d.payload);
-      await flushIce();
+      if (call !== eigenaar) return;
+      await flushIce(eigenaar);
+      if (call !== eigenaar) return;
       const answer = await pc.createAnswer();
+      if (call !== eigenaar) return;
       await pc.setLocalDescription(answer);
-      API.call('/api/member/call', { toKey: call.withKey, kind: 'answer', payload: answer }).catch(()=>{});
+      if (call !== eigenaar) return;
+      await API.call('/api/member/call', { toKey: eigenaar.withKey, kind: 'answer', payload: answer });
     } else if (d.kind === 'answer'){
-      await call.pc.setRemoteDescription(d.payload);
-      await flushIce();
+      if (!eigenaar.pc || eigenaar.richting !== 'uit') return;
+      await eigenaar.pc.setRemoteDescription(d.payload);
+      await flushIce(eigenaar);
     } else if (d.kind === 'ice'){
-      if (call.pc && call.pc.remoteDescription) { try { await call.pc.addIceCandidate(d.payload); } catch(e){} }
-      else call.pendingIce.push(d.payload);
+      if (eigenaar.pc && eigenaar.pc.remoteDescription) await eigenaar.pc.addIceCandidate(d.payload);
+      else eigenaar.pendingIce.push(d.payload);
     } else if (d.kind === 'tekst'){
       const m = csBaan();
       if (m && d.payload && d.payload.r) m.voed(d.payload.r, { wie: d.codename, bron: 'mens' });
@@ -2309,6 +2411,7 @@ var RTG_BOUW = '13834956';
       toast(d.kind === 'busy' ? T('sal.bezet','In gesprek.') : d.kind === 'decline' ? T('sal.geweigerd','Oproep geweigerd.') : T('sal.opgehangen','Gesprek beëindigd.'));
       eindeGesprek(false);
     }
+    } catch(e){ belFout(e, eigenaar); }
   }
 
   window.addEventListener('rtg-edge-visual-action',function(event){
@@ -2344,10 +2447,32 @@ var RTG_BOUW = '13834956';
   window.RTGSocial = {
     ok: () => socialOK,
     lijst: () => (social.connections || []),
-    bel: (key, naam, video) => snelBel(key, naam, video),
+    callState: belStaat,
+    bel: (key, naam, video) => beginGesprek(!!video, { key, naam }),
+    // Comm (ook in de persistente Command-frame) gebruikt dezelfde eigenaar.
+    // Los een codenaam alleen op binnen de actuele, toegestane connecties.
+    belNaam: async (naam, video) => {
+      const d = await API.call('/member/connections');
+      const matches = (d.connections || []).filter(c => c.codename === naam);
+      if (matches.length !== 1) throw new Error('Bellen kan alleen met een eenduidige, bestaande connectie.');
+      return beginGesprek(!!video, { key: matches[0].key, naam: matches[0].codename });
+    },
     snap: key => snapKies(key)
   };
 
+  function belVanBerichten(){
+    const url = new URL(location.href), naam = url.searchParams.get('bel');
+    if (!naam || !API.live) return;
+    const video = url.searchParams.get('video') === '1';
+    url.searchParams.delete('bel'); url.searchParams.delete('video');
+    history.replaceState(history.state, '', url.href);
+    let intent = null;
+    try { const saved = sessionStorage.getItem('rtg.comm.call-intent'); sessionStorage.removeItem('rtg.comm.call-intent'); intent = JSON.parse(saved); } catch(e) {}
+    if (!intent || intent.naam !== naam || intent.video !== video || !Number.isFinite(intent.at) || Date.now() - intent.at < 0 || Date.now() - intent.at > 120000) {
+      toast(T('sal.oproepnietgestart','Oproep niet gestart. Kies bellen vanuit Berichten.')); return;
+    }
+    window.RTGSocial.belNaam(naam, video).catch(e => toast(e.message));
+  }
   /* ---- het salongesprek: jouw Rahul kletst met die van je vriend ----
 
      Een gimmick, en zo staat het er ook. De knop zit in de kop van de DM,
@@ -2369,19 +2494,19 @@ var RTG_BOUW = '13834956';
 
   function kletsTekenLeeg(d){
     $('#kletsBody').innerHTML =
-      '<p class="stil" style="font-size:.82rem;color:var(--soft);line-height:1.6;">' + escT(d.uitleg || '') + '</p>' +
-      '<label style="display:flex;gap:.6rem;align-items:flex-start;margin:0.75rem 0;font-size:.85rem;">' +
+      '<p class="stil ds-klets-uitleg">' + escT(d.uitleg || '') + '</p>' +
+      '<label class="ds-klets-toestemming">' +
         '<input class="h-mt20" type="checkbox" id="kletsSchakel"' + (kletsAan ? ' checked' : '') + '>' +
         '<span>Rahul mag met de Rahul van mijn vrienden kletsen over hoe mijn dag was.' +
-        '<br><span style="color:var(--soft);font-size:.78rem;">Uit te zetten wanneer je wilt. Zolang het uit staat, gebeurt er niets.</span></span>' +
+        '<br><span class="ds-klets-toestemming-extra">Uit te zetten wanneer je wilt. Zolang het uit staat, gebeurt er niets.</span></span>' +
       '</label>' +
       '<button class="knop" id="kletsGo"' + (kletsAan ? '' : ' disabled') + '>Laat ze kletsen</button>' +
       (d.gesprekken && d.gesprekken.length
         ? '<div class="s-j1o3rf">' +
           d.gesprekken.slice(0, 8).map(g =>
-            '<button class="klets-eerder" data-klets="' + escT(g.id) + '" style="display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:.5rem 0;font:inherit;cursor:pointer;">' +
+            '<button class="ds-klets-eerder" data-klets="' + escT(g.id) + '">' +
             '<b class="s-13g16je">' + escT(g.metCodenaam) + '</b>' +
-            '<span style="display:block;font-size:.82rem;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escT(g.eerste) + '</span></button>'
+            '<span class="ds-klets-eerder-tekst">' + escT(g.eerste) + '</span></button>'
           ).join('') + '</div>'
         : '');
     const schakel = $('#kletsSchakel');
@@ -2397,11 +2522,24 @@ var RTG_BOUW = '13834956';
   }
 
   function kletsToon(g){
+    if (g.handmatig && g.werkkaart) {
+      const kaart = g.werkkaart;
+      const velden = (kaart.velden || []).map(v => '<li><b>' + escT(v.label) + '</b>' + (v.verplicht ? ' · nodig' : '') +
+        (v.uitleg ? '<br><span>' + escT(v.uitleg) + '</span>' : '') + '</li>').join('');
+      const volgende = (kaart.volgende || []).map(v => escT(v.label)).join(' · ');
+      $('#kletsBody').innerHTML = '<div class="klets-draad"><div class="dm-m mine"><b>AI-vrije werkkaart · handmatig</b><br>' +
+        escT(kaart.beperking || 'Er is geen gesprek aangemaakt.') + (velden ? '<ul>' + velden + '</ul>' : '') +
+        (volgende ? '<span>Volgende stap: ' + volgende + '</span>' : '') + '</div></div>' +
+        '<p class="s-1bpjqct">Herkomst: handmatige kaart · niets gedeeld of bewaard.</p><button class="knop h-mt70" id="kletsTerug">Terug</button>';
+      const terug = $('#kletsTerug');
+      if (terug) terug.addEventListener('click', async () => kletsTekenLeeg(await kletsLaad()));
+      return;
+    }
     $('#kletsBody').innerHTML =
       '<div class="klets-draad">' + (g.beurten || []).map(b =>
         '<div class="dm-m' + (b.mij ? ' mine' : '') + '">' + escT(b.tekst) + '</div>').join('') + '</div>' +
       '<p class="s-1bpjqct">' + escT(g.noot || '') +
-      (g.echt ? '' : ' Dit antwoord komt uit de ingebouwde assistent; vrije AI is niet actief.') + '</p>' +
+      (g.echt ? '' : ' Herkomst: ouder automatisch gesprek; vrije AI is niet actief.') + '</p>' +
       '<button class="knop h-mt70" id="kletsTerug">Terug</button>';
     const t = $('#kletsTerug');
     if (t) t.addEventListener('click', async () => kletsTekenLeeg(await kletsLaad()));
@@ -2565,13 +2703,15 @@ var RTG_BOUW = '13834956';
        blijft de stand leeg als het account even later wel binnen is. */
     if (!lijst || gevuldeTabs[tab] || !user) return;
     gevuldeTabs[tab] = true;
-    // een gratis gebruiker heeft geen reizen, betalen, AI of assets: die
+    // een gratis gebruiker heeft geen reizen, AI of assets: die
     // tabbladen staan voor hem verborgen, dus halen we er ook niets voor op.
     // Zorg wel, zodra hij een eigen account heeft: dat tabblad hoort bij
     // FoundationOS, en dat staat open na het aanmaken van een account
     // (besluit van de eigenaar, 5 oktober 2026). Een bezoeker zonder account
     // ziet het nog steeds niet.
-    if (user.tier === 'guest' && ['reizen','betalen','ai','assets'].includes(tab)) return;
+    if (user.tier === 'guest' && ['reizen','ai','assets'].includes(tab)) return;
+    // Eigen facturen en betaalherstel blijven ook zonder betaalde pas bereikbaar.
+    if (tab === 'betalen' && user.tier === 'guest' && !user.account) return;
     if (tab === 'zorg' && user.tier === 'guest' && !user.account) return;
     for (const [naam, fn] of lijst) stap(naam, fn);
   }
@@ -2714,11 +2854,12 @@ var RTG_BOUW = '13834956';
        aannemen dat een element bestaat. Viel er een om, dan kwam de rest van
        renderAll niet eens op gang en hielp het afschermen van de stappen
        hieronder niets. */
-    // gratis gebruiker (zonder pas): reizen, betalen en AI zijn voor leden
+    // Gratis account: betaalde diensten blijven apart, eigen facturen bereikbaar.
     const guest = user.tier === 'guest';
     stap('scherm-aanloop', () => {
     $('#codeChipTxt').textContent = user.codename;
-    ['reizen','betalen','ai','assets'].forEach(t => { const b = document.querySelector('.tabbar button[data-tab="'+t+'"]'); if (b) b.style.display = guest ? 'none' : ''; });
+    ['reizen','ai','assets'].forEach(t => { const b = document.querySelector('.tabbar button[data-tab="'+t+'"]'); if (b) b.style.display = guest ? 'none' : ''; });
+    { const b = document.querySelector('.tabbar button[data-tab="betalen"]'); if (b) b.style.display = (guest && !user.account) ? 'none' : ''; }
     // zorg hoort bij FoundationOS: open voor elk eigen account, ook gratis
     { const b = document.querySelector('.tabbar button[data-tab="zorg"]'); if (b) b.style.display = (guest && !user.account) ? 'none' : ''; }
     // het OS-beginscherm leest dit: zonder pas geen wallet-tegel en geen balk
@@ -6302,12 +6443,89 @@ var RTG_BOUW = '13834956';
   const zonderQuery = u => { const s = String(u || ''), h = s.indexOf('#'); return (h < 0 ? s : s.slice(0, h)).split('?')[0] + (h < 0 ? '' : s.slice(h)); };
   window.RTGAppCatalogusPoort = url => {
     const doel = zonderQuery(url), ids = [];
+    // Ook rolgebonden links buiten de korte wereldindeling blijven bewaakt.
+    for (const key of Object.keys(LINKS)) if (zonderQuery(LINKS[key].url) === doel) ids.push('link:' + key);
     for (const w of window.RTGWorkspaceWorldCatalog || []) for (const i of w.items || []) if (i.url && zonderQuery(i.url) === doel) ids.push(i.id);
     return ids.length ? ids.some(id => gidsToegang(id)) : null;
   };
   document.addEventListener('input', e => {
     const t = e.target;
     if (t && t.matches && t.matches('.rtg-edge-face-all .rtg-edge-find input')) heelRtgZoek(t);
+  });
+  /* Edge presenteert dezelfde accountgebonden gids. Geen tweede register,
+     geen vrijbrief: iedere klik leest de huidige sessie en toegang opnieuw. */
+  function edgeGids() {
+    const D = window.RTGWorkspaceDirectory;
+    return D && D.list ? D.list({ catalog: window.RTGWorkspaceWorldCatalog,
+      guard: gidsContext(), allow: gidsToegang }) : { status: 'closed', matches: [] };
+  }
+  function edgeAdres(id) {
+    for (const wereld of window.RTGWorkspaceWorldCatalog || []) {
+      if ('world:' + wereld.id === id) return wereld.home || null;
+      for (const item of wereld.items || []) if (item.id === id) return item.url || null;
+    }
+    return null;
+  }
+  let edgeCatalog = [], edgeLoading;
+  function edgeReady() {
+    if (!edgeLoading) edgeLoading = fetch('/shared/interface/world-widget-catalog.json').then(r => {
+      if (!r.ok) throw new Error('Catalogus niet beschikbaar'); return r.json();
+    }).then(data => {
+      if (!Array.isArray(data.apps)) throw new Error('Catalogus ontbreekt');
+      edgeCatalog = data.apps.filter(a => a && /^[a-z0-9][a-z0-9-]*$/.test(a.id) && typeof a.name === 'string' &&
+        /^\/apps\/(?:[\w-]+\/)*[\w-]+\.html(?:[?#][^\s]*)?$/.test(a.url));
+    }).catch(error => { edgeLoading = null; throw error; });
+    return edgeLoading;
+  }
+  function edgeCatalogRows(rows) {
+    const seen = new Set(rows.map(r => r.url).filter(Boolean));
+    for (const app of edgeCatalog) {
+      const world = (window.RTGWorkspaceWorldCatalog || []).find(w => w.id === app.world + 'os');
+      if (!world || seen.has(app.url) || window.RTGAppCatalogusPoort(app.url) === false) continue;
+      const key = Object.keys(LINKS).find(k => zonderQuery(LINKS[k].url) === zonderQuery(app.url));
+      seen.add(app.url);
+      rows.push({ id: key ? 'link:' + key : 'catalog:' + app.id, name: app.name, world: world.name, url: app.url, kind: 'destination' });
+    }
+  }
+  function edgeResultaten(query) {
+    const gids = edgeGids();
+    if (gids.status !== 'ready') return [];
+    const q = String(query || '').trim().toLocaleLowerCase();
+    const rijen = gids.matches.map(m => ({ ...m, url: edgeAdres(m.id) }));
+    edgeCatalogRows(rijen);
+    osActies().forEach(a => rijen.push({ id: 'setting:' + a.naam, name: a.naam, world: 'Instellingen', kind: 'setting' }));
+    // Handelingen zijn vindplaatsen, nooit een machtiging tot uitvoeren.
+    if (q) for (const h of HANDELINGEN) {
+      if (!h.url || !gids.matches.some(m => {
+        const url = edgeAdres(m.id);
+        return url && url.split(/[?#]/)[0] === h.url.split(/[?#]/)[0];
+      })) continue;
+      rijen.push({ id: 'handeling:' + h.url + ':' + h.label, name: h.label,
+        world: 'In ' + h.app, url: h.url, kind: 'destination' });
+    }
+    return rijen.filter(m => !q || (m.name + ' ' + m.world + ' ' + m.id).toLocaleLowerCase().includes(q));
+  }
+  window.RTGEdgeDirectory = Object.freeze({
+    search: edgeResultaten, ready: edgeReady,
+    open: function (id, target, query) {
+      const match = edgeResultaten(query).find(m => m.id === id);
+      if (!match) return { ok: false, reason: 'Uw toegang of sessie is gewijzigd. Zoek opnieuw.' };
+      if (match.kind === 'setting') {
+        const actie = osActies().find(a => 'setting:' + a.naam === id);
+        if (!actie) return { ok: false, reason: 'Deze instelling is niet meer beschikbaar.' };
+        actie.doe(); return { ok: true };
+      }
+      if (target === 'edge') {
+        if (!match.url) return { ok: false, reason: 'Dit onderdeel gebruikt de centrale app. Open het op het hoofdscherm.' };
+        return RTGCommand.openInEdge(match.url, match.name);
+      }
+      // De permanente host blijft leven: sommige oude openMap/openItem-paden
+      // navigeren het hele document. Alleen OS-interne tabs houden die eigenaar.
+      if (match.url && !/^\/apps\/(?:app|index|bureau)\.html(?:[?#]|$)/.test(match.url)) {
+        RTGCommand.open(match.url, match.name); return { ok: true };
+      }
+      return { ok: gidsOpen(match) };
+    }
   });
 /* de app-regie van de boardroom: uitgezette apps verdwijnen van het springboard */
   bouw();
@@ -7852,6 +8070,8 @@ var RTG_BOUW = '13834956';
   // en solliciteren. Geen ledenpas, geen reis, geen Rahul. Wat hij wel en niet
   // kan staat bij Ter plaatse -- dat is zijn app.
   function renderHomeGuest(){
+    // Een gratis eigen account kan ook aan een gezin gekoppeld zijn.
+    renderFoundation();
     document.documentElement.setAttribute('data-stem', 'rtg');
     stemKoppen();
     $('#homeSub').textContent = T('app.guestsub','Gratis, zonder pas');
@@ -7875,8 +8095,11 @@ var RTG_BOUW = '13834956';
         '<button class="go" data-goto="salon">'+T('app.tosalon','Naar De Salon')+' →</button>';
     }
     document.querySelectorAll('#content [data-goto]').forEach(b => b.addEventListener('click', () => openTab(b.dataset.goto)));
-    const fEl = $('#homeFoundation'); if (fEl) fEl.style.display='none';
-    const gtab = $('#tabGezin'); if (gtab) gtab.classList.add('h-weg');
+    if (user.account && ((rtf.gekoppeld || []).length || (rtf.meldingen || []).length)) renderFoundation();
+    else {
+      const fEl = $('#homeFoundation'); if (fEl) fEl.style.display='none';
+      const gtab = $('#tabGezin'); if (gtab) gtab.classList.add('h-weg');
+    }
     // een gratis account (met paspoort) kan vrienden toevoegen en met hen chatten
 /* de betaalgeschiedenis van de gratis gebruiker */
     if (user.account) loadSocial(); else { const c = $('#homeContacts'); if (c) c.style.display='none'; }
@@ -7914,8 +8137,25 @@ var RTG_BOUW = '13834956';
   }
 
   /* ---------- RTFoundation: eigen gezinsruimte voor gekoppelde oppas/opa/oma ---------- */
+  let grtInit=false, grtActief=null, grtContext='', grtEpoch=0, grtChatLaad=0, grtInfoLaad=0, grtThreadLaad=0;
+  function gezinSleutel(){
+    const g=rtf.gekoppeld||[];
+    return user && user.account && API.token && g.length ? JSON.stringify([user.id,API.token,g.map(x=>[x.code,x.profielId])]) : '';
+  }
+  function syncGezinContext(){
+    const g=user && user.account && API.token ? (rtf.gekoppeld||[]) : [];
+    rtf.gekoppeld=g; rtf.meldingen=(rtf.meldingen||[]).filter(x=>g.some(y=>y.code===x.code));
+    const sleutel=gezinSleutel(); if(sleutel===grtContext) return;
+    grtContext=sleutel; grtEpoch++; verwerpOudeState(); grtInit=false; grtActief=null;
+    if(window.GezinRT) GezinRT.stop();
+    for(const id of ['homeFoundation','gezinFamilies','gezinFeed','gezinInfo','gezinChat']){ const el=$('#'+id); if(el) el.replaceChildren(); }
+    const chat=$('#gezinChat'); if(chat) chat.style.display='none';
+    for(const id of ['tabGezin','tabGezinDot']){ const el=$('#'+id); if(el) el.classList.add('h-weg'); }
+  }
+  function gezinGeldig(epoch){ return !!grtContext && epoch===grtEpoch && grtContext===gezinSleutel(); }
   function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function renderFoundation(){
+    syncGezinContext();
     const homeEl = $('#homeFoundation'), tab = $('#tabGezin'), dot = $('#tabGezinDot');
     if (!user || !user.account){ if(homeEl) homeEl.style.display='none'; if(tab) tab.classList.add('h-weg'); return; }
     const g = (rtf.gekoppeld || []), m = (rtf.meldingen || []);
@@ -7947,6 +8187,7 @@ var RTG_BOUW = '13834956';
       '<div class="s-1qms1gn">'+esc(x.tekst)+'</div></div>';
   }
   function renderGezin(){
+    syncGezinContext();
     const fam = $('#gezinFamilies'), feed = $('#gezinFeed'); if (!fam || !feed) return;
     const g = (rtf.gekoppeld || []), m = (rtf.meldingen || []);
     $('#gezinSub').textContent = g.length ? 'De RTFoundation-gezinnen die je als oppas of familie volgt.' : 'Je volgt nog geen gezin.';
@@ -7956,23 +8197,25 @@ var RTG_BOUW = '13834956';
     feed.innerHTML = '<div class="label">Meldingen van het gezin</div>'+
       (m.length ? m.slice(0,30).map(rtfBerichtHtml).join('') : '<div class="meta">Nog geen meldingen. Zodra het gezin iets deelt, zie je het hier en op je telefoon.</div>')+
       (g.length ? '<div style="display:flex;gap:.5rem;margin-top:.8rem;"><input id="rtfReplyIn" placeholder="Antwoord het gezin..." style="flex:1;background:var(--card2,#1B1817);border:1px solid var(--line);border-radius:0;padding:.6rem .8rem;color:var(--txt);"><button class="go" id="rtfReplyBtn">Stuur</button></div>' : '');
-    fam.querySelectorAll('[data-los]').forEach(b=> b.addEventListener('click', async ()=>{ const [code,pid]=b.dataset.los.split('|'); if(!confirm('Dit gezin niet meer volgen?')) return; try{ await API.call('/api/rtf/ontkoppel',{code,profielId:pid}); toast('Ontkoppeld.'); await refreshState(); renderFoundation(); if(!(rtf.gekoppeld||[]).length) openTab('home'); }catch(e){ toast(e.message); } }));
+    fam.querySelectorAll('[data-los]').forEach(b=> b.addEventListener('click', ()=> rtfOntkoppel(b.dataset.los)));
     const kb=$('#rtfKoppelBtn2'); if(kb) kb.addEventListener('click', rtfKoppelStart);
     const pb=$('#rtfPushBtn'); if(pb) pb.addEventListener('click', ()=> ensurePush(true));
     const rb=$('#rtfReplyBtn'); if(rb) rb.addEventListener('click', rtfReply);
     const ri=$('#rtfReplyIn'); if(ri) ri.addEventListener('keydown', e=>{ if(e.key==='Enter') rtfReply(); });
     if (m.filter(x=>!x.gelezen).length) API.call('/api/rtf/meldingen/gelezen').catch(()=>{});
-    if (g.length){ laadGezinInfo(); laadGezinChat(); } else { const gc=$('#gezinChat'); if(gc) gc.style.display='none'; }
+    if (g.length){ laadGezinInfo(); laadGezinChat(); }
   }
-  let grtInit=false, grtActief=null;
   async function laadGezinChat(){
     const box=$('#gezinChat'); if(!box) return;
-    const g=(rtf.gekoppeld||[]); if(!g.length){ box.style.display='none'; return; }
+    const epoch=grtEpoch, nummer=++grtChatLaad, geldig=()=>gezinGeldig(epoch)&&nummer===grtChatLaad;
+    const g=(rtf.gekoppeld||[]); if(!geldig()) return;
     box.style.display='';
-    let kan; try{ kan=await API.call('/api/rtf/kanaal',{ code:g[0].code }); }catch(e){ box.innerHTML='<div class="meta">Chat is nu niet beschikbaar.</div>'; return; }
-    if (!grtInit && window.GezinRT){ GezinRT.init({ base:'/api/foundation', code:kan.code, token:kan.token, mijnId:kan.profielId, mijnNaam:'ik', leden:kan.leden, onChat:onGrtChat }); grtInit=true; }
+    let kan; try{ kan=await API.call('/api/rtf/kanaal',{ code:g[0].code }); }catch(e){ if(geldig()) box.innerHTML='<div class="meta">Chat is nu niet beschikbaar.</div>'; return; }
+    if(!geldig() || kan.code!==g[0].code || kan.profielId!==g[0].profielId) return;
+    if (!grtInit && window.GezinRT){ GezinRT.init({ base:'/api/foundation', code:kan.code, token:kan.token, mijnId:kan.profielId, mijnNaam:'ik', leden:kan.leden, onChat:m=>{if(gezinGeldig(epoch)) onGrtChat(m);} }); grtInit=true; }
     else if (window.GezinRT){ GezinRT.setLeden(kan.leden); if (GezinRT.setToken) GezinRT.setToken(kan.token); }
     let chats=[]; try{ chats=(await GezinRT.chats()).chats||[]; }catch(e){}
+    if(!geldig()) return;
     const byId={}; chats.forEach(c=> byId[c.id]=c);
 /* het gezinsblok: chatten en bellen met het gezin */
     box.innerHTML='<div class="label">Chat en bellen</div>'+
@@ -7986,8 +8229,11 @@ var RTG_BOUW = '13834956';
   function grtMsgHtml(m){ var mij=m.vanMij; var inner = mij ? esc(m.tekst) : '<span class="xlate">'+esc(m.tekst)+'</span>'; return '<div style="align-self:'+(mij?'flex-end':'flex-start')+';max-width:80%;padding:.4rem .7rem;border-radius:0;'+(mij?'background:var(--gold);color:#1a1710;':'background:var(--card2,#1B1817);border:1px solid var(--line);')+'white-space:pre-wrap;">'+inner+'</div>'; }
   function scrollGrt(){ var m=$('#grtMsgs'); if(m) m.scrollTop=m.scrollHeight; }
   async function openGrtThread(id, lid){
+    const epoch=grtEpoch, nummer=++grtThreadLaad;
+    if(!gezinGeldig(epoch)) return;
     grtActief=id; var t=$('#grtThread'); t.style.display='';
     var d={berichten:[]}; try{ d=await GezinRT.thread(id); }catch(e){}
+    if(!gezinGeldig(epoch) || nummer!==grtThreadLaad || t!==$('#grtThread')) return;
     t.innerHTML='<div class="s-gl2mqk">Gesprek met '+esc(lid?lid.naam:'')+'</div>'+
       '<div id="grtMsgs" style="max-height:14rem;overflow:auto;display:flex;flex-direction:column;gap:.3rem;">'+(d.berichten||[]).map(grtMsgHtml).join('')+'</div>'+
       '<div style="display:flex;gap:.5rem;margin-top:.5rem;"><input id="grtIn" placeholder="Bericht..." style="flex:1;background:var(--card2,#1B1817);border:1px solid var(--line);border-radius:0;padding:.5rem .7rem;color:var(--txt);"><button class="go" id="grtStuur">Stuur</button></div>';
@@ -7995,14 +8241,17 @@ var RTG_BOUW = '13834956';
     vertaalBubbels($('#grtMsgs'));
     scrollGrt();
   }
-  async function grtStuur(){ var inp=$('#grtIn'); if(!inp) return; var t=(inp.value||'').trim(); if(!t||!grtActief) return; inp.value=''; try{ var r=await GezinRT.stuur(grtActief,t); var el=$('#grtMsgs'); if(el){ el.insertAdjacentHTML('beforeend', grtMsgHtml({tekst:r.bericht.tekst,vanMij:true})); scrollGrt(); } }catch(e){ toast(e.message); } }
+  async function grtStuur(){ var inp=$('#grtIn'); if(!inp) return; const epoch=grtEpoch,id=grtActief; var t=(inp.value||'').trim(); if(!t||!id||!gezinGeldig(epoch)) return; inp.value=''; try{ var r=await GezinRT.stuur(id,t); if(!gezinGeldig(epoch)||id!==grtActief) return; var el=$('#grtMsgs'); if(el){ el.insertAdjacentHTML('beforeend', grtMsgHtml({tekst:r.bericht.tekst,vanMij:true})); scrollGrt(); } }catch(e){ if(gezinGeldig(epoch)) toast(e.message); } }
   function onGrtChat(m){ if(grtActief && m.van===grtActief){ var el=$('#grtMsgs'); if(el){ el.insertAdjacentHTML('beforeend', grtMsgHtml({tekst:m.tekst,vanMij:false})); vertaalBubbels(el); scrollGrt(); } } }
   const telHref = t => 'tel:' + String(t||'').replace(/[^0-9+]/g,'');
   function geleden(iso){ const s=Math.floor((Date.now()-new Date(iso).getTime())/1000); if(s<60)return 'net nu'; if(s<3600)return Math.floor(s/60)+' min geleden'; if(s<86400)return Math.floor(s/3600)+' uur geleden'; return Math.floor(s/86400)+' dag(en) geleden'; }
   function datumKort(d){ try{ const dt=new Date(d+'T00:00:00'); const vd=new Date(); vd.setHours(0,0,0,0); const mo=new Date(vd); mo.setDate(mo.getDate()+1); if(dt.getTime()===vd.getTime())return 'Vandaag'; if(dt.getTime()===mo.getTime())return 'Morgen'; return dt.toLocaleDateString(lang(),{weekday:'short',day:'numeric',month:'short'}); }catch(e){ return d; } }
   async function laadGezinInfo(){
     const box = $('#gezinInfo'); if(!box) return;
-    let d; try{ d = await API.call('/api/rtf/overzicht'); }catch(e){ box.innerHTML=''; return; }
+    const epoch=grtEpoch,nummer=++grtInfoLaad,geldig=()=>gezinGeldig(epoch)&&nummer===grtInfoLaad;
+    if(!geldig()) return;
+    let d; try{ d = await API.call('/api/rtf/overzicht'); }catch(e){ if(geldig()) box.innerHTML=''; return; }
+    if(!geldig()) return;
     box.innerHTML = (d.gezinnen||[]).map(gz=>{
       const o = gz.oppasinfo||{};
       const meerdan1 = (d.gezinnen||[]).length>1;
@@ -8032,11 +8281,23 @@ var RTG_BOUW = '13834956';
   function infoRij(titel, tekst){ return tekst ? '<div class="h-mt50"><div class="meta s-aekzga">'+esc(titel)+'</div><div class="s-yztz7f">'+esc(tekst)+'</div></div>' : ''; }
   async function rtfReply(){
     const inp=$('#rtfReplyIn'); if(!inp) return; const t=(inp.value||'').trim(); if(!t) return;
-    const g=(rtf.gekoppeld||[]); if(!g.length) return;
+    const g=(rtf.gekoppeld||[]),epoch=grtEpoch; if(!gezinGeldig(epoch)) return;
     // een sleutel per geschreven bericht: een tweede tik of een herhaling is hetzelfde bericht
     if(inp.dataset.idemTekst!==t){ inp.dataset.idem=RTGId('gezin-bericht'); inp.dataset.idemTekst=t; }
-    try{ await API.call('/api/rtf/bericht',{ code:g[0].code, tekst:t, idem:inp.dataset.idem }); inp.value=''; delete inp.dataset.idem; delete inp.dataset.idemTekst; toast('Verstuurd naar '+g[0].gezinNaam+'.'); }
-    catch(e){ toast(e.message); }
+    try{ await API.call('/api/rtf/bericht',{ code:g[0].code, tekst:t, idem:inp.dataset.idem }); if(!gezinGeldig(epoch)) return; inp.value=''; delete inp.dataset.idem; delete inp.dataset.idemTekst; toast('Verstuurd naar '+g[0].gezinNaam+'.'); }
+    catch(e){ if(gezinGeldig(epoch)) toast(e.message); }
+  }
+  async function rtfOntkoppel(keuze){
+    const [code,profielId]=keuze.split('|'),epoch=grtEpoch,token=API.token;
+    if(!gezinGeldig(epoch)||!confirm('Dit gezin niet meer volgen?')) return;
+    try{
+      await API.call('/api/rtf/ontkoppel',{code,profielId}); if(!gezinGeldig(epoch)) return;
+      rtf.gekoppeld=rtf.gekoppeld.filter(x=>x.code!==code||x.profielId!==profielId);
+      syncGezinContext(); renderFoundation(); toast('Ontkoppeld.');
+      if(!rtf.gekoppeld.length) openTab('home');
+      const na=grtEpoch,r=await API.call('/api/state'); if(token!==API.token||na!==grtEpoch) return;
+      applyState(r.state); renderFoundation();
+    }catch(e){ if(token===API.token) toast(e.message); }
   }
   async function rtfKoppelStart(){
     const uitnodiging = prompt('Plak de persoonlijke uitnodigingslink of code die je van het gezin kreeg:');
@@ -8074,8 +8335,7 @@ var RTG_BOUW = '13834956';
   /* ---------- reizen ---------- */
 
   function renderTrip(){
-    /* Nog geen reis: dan staat hier wat een reisoverzicht IS en hoe het ontstaat.
-       Een nieuw account begint leeg en erft de demo-reis niet meer. */
+    // Geen reis: uitleg, nooit geerfde demo-inhoud.
     if (!trip){
       $('#tripSub').textContent = T('app.trip.emptysub','Uw reisoverzicht is nog leeg.');
       const uitleg = (k, kop, tekst) =>
@@ -8100,9 +8360,8 @@ var RTG_BOUW = '13834956';
     renderAgenda();
   }
 
-  /* de reisagenda: alles met een datum (tafels, tickets, ritten, events)
-     automatisch samengevoegd tot een dagprogramma onder de reis */
-  const AGENDA_ICO = {};  // geen emoji-markers meer; alle items dragen het rustige '·'
+  /* Reisagenda: het dagprogramma onder de reis. */
+  const AGENDA_ICO = {};
   async function renderAgenda(){
     if (!API.live) return;
     let wrap = $('#agendaWrap');
@@ -8140,6 +8399,9 @@ var RTG_BOUW = '13834956';
       const data = await API.call('/api/pay', target === 'all' ? {all:true} : {invoiceId: target});
       foundation = data.foundation;
       applyState(data.state);
+      // Een gestart betaalverzoek is nog geen betaling. De server houdt de
+      // factuur open tot providerbewijs is verwerkt; de app vertelt hetzelfde.
+      if (data.pending || (data.intents && data.intents.length)) return { pending: true };
     } else {
       const targets = target === 'all' ? invoices.filter(i => i.status === 'open') : invoices.filter(i => i.id === target);
       for (const inv of targets){
@@ -8159,12 +8421,20 @@ var RTG_BOUW = '13834956';
     const pw = $('#paywait'), card = pw.querySelector('.paycard');
     $('#payAmt').textContent = amount;
     $('#payIcon').innerHTML = FID.replace(/currentColor/g, '#0C0C0B');
-    $('#payLbl').textContent = T('app.payingfid','Betalen met Face ID…');
+    $('#payLbl').textContent = T('app.paymentprocessing','Betaling verwerken…');
     card.classList.add('scanning'); card.classList.remove('done');
     pw.classList.add('open');
     setTimeout(async () => {
       try {
         const result = await doPay();
+        if (result && result.pending) {
+          card.classList.remove('scanning');
+          pw.classList.remove('open');
+          payBusy = false;
+          toast(T('app.paymentpending','Nog niet betaald: de betaalprovider wacht op bevestiging. Uw factuur blijft open.'));
+          renderPay(); renderHome(); renderTrip();
+          return;
+        }
         card.classList.remove('scanning'); card.classList.add('done');
         $('#payIcon').innerHTML = CHECK;
         $('#payLbl').textContent = T('app.confirmed','Bevestigd');
@@ -8172,7 +8442,7 @@ var RTG_BOUW = '13834956';
           pw.classList.remove('open');
           payBusy = false;
           if (opts.message) toast(opts.message(result));
-          else { toast(T('app.paid','Betaald') + '. ' + eur(result) + ' ' + T('app.tofoundation','gaat naar de RTFoundation.')); renderPay(); renderHome(); renderTrip(); }
+          else { toast(T('app.paid','Betaald') + (result > 0 ? '. ' + eur(result) + ' ' + T('app.foundationreserved','gereserveerd voor de RTFoundation.') : '.')); renderPay(); renderHome(); renderTrip(); }
           if (opts.after) opts.after(result);
         }, 700);
       } catch (e) {
@@ -8184,9 +8454,7 @@ var RTG_BOUW = '13834956';
   }
 
   /* ---------- betalen met munten (crypto) ----------
-     Kies een munt, ontvang het exacte bedrag en een adres. RTG zet de munten via
-     een vergunninghoudende aanbieder meteen om naar euro; wij houden zelf geen
-     crypto vast. Zodra het netwerk bevestigt, zetten we de factuur op betaald. */
+     Bedrag en adres via de aanbieder; pas betaald na netwerkbevestiging. */
   let muntPoll = null;
   function muntStop(){ if (muntPoll){ clearInterval(muntPoll); muntPoll = null; } }
   // cfg: { euro, titel, maak: async(munt)=>verzoek, klaar?: async()=>bool }
@@ -8793,11 +9061,28 @@ var RTG_BOUW = '13834956';
   }
 
   /* ---------- doorlopend gesprek in de app voor echte accounts ---------- */
-  function renderChatMsgs(msgs, concierge){
+  function eigenChatMode(){
+    return user.tier === 'rtg' ? 'rahul'
+      : user.tier === 'lifestyle' || user.tier === 'business' ? 'concierge' : 'service';
+  }
+  function renderChatMsgs(msgs, mode){
+    const concierge = mode === 'concierge';
+    // Ook een al geopend scherm volgt de actuele servermodus na pasverval.
+    $('#aiTitle').textContent = mode === 'service' ? T('chat.service.title','RTG Service.')
+      : concierge ? T('chat.concierge.title','Uw concierge.') : T('ai.title.rtg','Rahul.');
+    const deck = document.querySelector('.view[data-view="ai"] .sub');
+    if (deck) deck.textContent = mode === 'service' ? T('chat.service.deck','Ondersteuning bij uw account, betaling en nazorg. Geen persoonlijke AI of concierge.') : concierge
+      ? T('chat.concierge.deck','Uw persoonlijke concierge, in uw beveiligde app-lijn. Eén doorlopend gesprek.')
+      : T('chat.rahul.deck','Rahul, in uw beveiligde app-lijn. Eén doorlopend gesprek.');
+    if (mode !== 'service'){
+      $('#chips').innerHTML = '<button class="chip" id="aiBetaalChip">' + FID_MINI + T('dp.aichip','Betaal een partner') + '</button>';
+      const bc = $('#aiBetaalChip'); if (bc) bc.addEventListener('click', () => kiesPartnerEnBetaal('ai'));
+    } else { $('#chips').innerHTML = ''; }
     const chat = $('#chat');
     if (!msgs.length){
       chat.innerHTML = '';
-      bubble(concierge ? T('chat.concierge.hi','Goedendag. Schrijf ons hier in de app; uw concierge helpt u persoonlijk.') : aiOpener(), 'ai');
+      bubble(mode === 'service' ? T('chat.service.hi','Hulp bij uw account, betaling of nazorg vindt u via Hulp in de app. U kunt daar een medewerker vragen.')
+        : concierge ? T('chat.concierge.hi','Goedendag. Schrijf ons hier in de app; uw concierge helpt u persoonlijk.') : aiOpener(), 'ai');
       return;
     }
     // Met Util.el: de berichttekst (van de gast of de concierge) gaat structureel
@@ -8805,7 +9090,7 @@ var RTG_BOUW = '13834956';
     const E = Util.el;
     const bubbels = msgs.map(m => E('div', { class: 'bubble ' + (m.from === 'member' ? 'user' : 'ai') },
       null,
-      m.text));
+      (m.from === 'service' ? T('chat.service.automatisch','RTG Service · automatisch bericht: ') : '') + m.text));
     const last = msgs[msgs.length - 1];
     if (concierge && last && last.from === 'member'){
       bubbels.push(E('div', { class: 'bubble ai pending' }, T('chat.concierge.pending', 'Uw concierge is ingelicht en reageert zo.')));
@@ -8814,20 +9099,10 @@ var RTG_BOUW = '13834956';
     $('#content').scrollTop = $('#content').scrollHeight;
   }
   async function renderChat(){
-    const concierge = user.tier !== 'rtg';
-    $('#aiTitle').textContent = concierge ? T('chat.concierge.title','Uw concierge.') : T('ai.title.rtg','Rahul.');
-    const deck = document.querySelector('.view[data-view="ai"] .sub');
-    if (deck) deck.textContent = concierge
-      ? T('chat.concierge.deck','Uw persoonlijke concierge, in uw beveiligde app-lijn. Eén doorlopend gesprek.')
-      : T('chat.rahul.deck','Rahul, in uw beveiligde app-lijn. Eén doorlopend gesprek.');
-    // Vaste snelactie: alles regelen én afrekenen kan hier. Face ID, direct naar de partner.
-    if (user.tier !== 'guest'){
-      $('#chips').innerHTML = '<button class="chip" id="aiBetaalChip">' + FID_MINI + T('dp.aichip','Betaal een partner') + '</button>';
-      const bc = $('#aiBetaalChip'); if (bc) bc.addEventListener('click', () => kiesPartnerEnBetaal('ai'));
-    } else { $('#chips').innerHTML = ''; }
-    if (!API.live){ $('#chat').innerHTML = ''; bubble(aiOpener(), 'ai'); return; }
-    try { const d = await API.call('/chat/history'); renderChatMsgs(d.messages, concierge); }
-    catch (e) { $('#chat').innerHTML = ''; bubble(aiOpener(), 'ai'); }
+    const mode = eigenChatMode();
+    if (!API.live){ renderChatMsgs([], mode); return; }
+    try { const d = await API.call('/chat/history'); renderChatMsgs(d.messages, d.mode || mode); }
+    catch (e) { renderChatMsgs([], mode); }
   }
   // Kies een partner en reken direct met Face ID af (vanuit de AI/concierge).
   function kiesPartnerEnBetaal(bron){
@@ -8869,7 +9144,7 @@ var RTG_BOUW = '13834956';
       } catch (e) { bubble(T('direct.mis','Versturen lukte nog niet. Uw tekst blijft hieronder staan.'), 'ai'); const i = $('#askInput'); if (i) i.value = q; }
       return;
     }
-    try { const d = await API.call('/chat/send', { text: q }); renderChatMsgs(d.messages, user.tier !== 'rtg'); }
+    try { const d = await API.call('/chat/send', { text: q }); renderChatMsgs(d.messages, d.mode || eigenChatMode()); }
     catch (e) { toast(e.message || 'Versturen mislukt.'); }
   }
 
@@ -10081,7 +10356,15 @@ var RTG_BOUW = '13834956';
         blokken += '<div style="margin-top:0.7rem;border-top:1px solid var(--line);padding-top:0.7rem;' + (nood ? 'background:rgba(220,40,40,0.08);border-radius:0;padding:0.7rem;' : '') + '">' +
           '<b class="s-2tvgiv">' +RTGGlyf.tekst(d.icon)+ ' ' + escT(d.activiteitLabel) + ' ' + T('ont.met','met') + ' ' + metNaam + '</b>' +
           '<div class="s-78xvax">' + T('ont.kijktmee','RTG-kantoor kijkt live mee voor jullie veiligheid, tot jullie afronden.') + '</div>' +
-          (nood ? '<div class="s-qny34e">' + T('ont.noodloopt','Noodsignaal actief. Kantoor kijkt mee via je camera.') + '</div>' : '') +
+          (nood ? '<div class="s-qny34e">' + T('ont.noodloopt','Noodsignaal actief. RTG-kantoor is gewaarschuwd.') + '</div>' +
+            '<form class="js-ontnoodtekst field h-mt60" data-d="' + d.id + '">' +
+              '<label for="ontNoodTekst-' + d.id + '">' + T('ont.noodtekstlabel','Typ een bericht aan RTG-kantoor') + '</label>' +
+              '<div>' +
+                '<input id="ontNoodTekst-' + d.id + '" class="js-ontnoodtekstveld" maxlength="400" required autocomplete="off" placeholder="' + escT(T('ont.noodteksthint','Bijvoorbeeld: ik kan niet praten')) + '">' +
+                '<button class="js-ontnoodtekstknop knop h-mt60" type="submit">' + T('ont.noodtekststuur','Verstuur tekst') + '</button>' +
+              '</div>' +
+              '<p class="sub">' + T('ont.noodteksttoelichting','Dit bericht gaat rechtstreeks naar RTG-kantoor; het vervangt geen gesprek met 112.') + '</p>' +
+            '</form>' : '') +
           '<div style="display:flex;gap:0.5rem;">' +
           '<button class="js-osos" data-d="' + d.id + '" style="flex:1;background:#c62828;color:#fff;border:none;border-radius:0;padding:0.6rem;font-weight:700;font-family:inherit;cursor:pointer;">' + T('ont.sos','SOS') + '</button>' +
           '<button class="js-ostop s-1txy447" data-d="' + d.id + '">' + T('ont.afronden','Afronden') + '</button>' +
@@ -10120,6 +10403,20 @@ var RTG_BOUW = '13834956';
     el.querySelectorAll('.js-oteken').forEach(b => b.addEventListener('click', () => ontmoetTeken(b.dataset.d)));
     el.querySelectorAll('.js-ostop').forEach(b => b.addEventListener('click', () => ontmoetStop(b.dataset.d)));
     el.querySelectorAll('.js-osos').forEach(b => b.addEventListener('click', () => ontmoetSos(b.dataset.d)));
+    el.querySelectorAll('.js-ontnoodtekst').forEach(form => form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const veld = form.querySelector('.js-ontnoodtekstveld');
+      const knop = form.querySelector('.js-ontnoodtekstknop');
+      const tekst = (veld && veld.value || '').trim();
+      if (!tekst) return;
+      if (knop) knop.disabled = true;
+      try {
+        await API.call('/ontmoeten/noodtekst', { dateId: form.dataset.d, tekst });
+        if (veld) veld.value = '';
+        toast('' + T('ont.noodtekstverstuurd','Tekst is naar RTG-kantoor verstuurd.'));
+      } catch(e){ toast(e.message); }
+      finally { if (knop) knop.disabled = false; }
+    }));
   }
   async function ontmoetKies(voorstelId, keuze){
     try { const r = await API.call('/ontmoeten/kies', { voorstelId, keuze }); ontmoetState = r.state;
@@ -10141,7 +10438,7 @@ var RTG_BOUW = '13834956';
     const pos = await ontmoetPositie();
     try {
       await API.call('/ontmoeten/sos', { dateId, bericht: T('ont.sosbericht','Ik voel me niet veilig'), lat: pos ? pos.lat : undefined, lng: pos ? pos.lng : undefined });
-      toast('' + T('ont.sosverstuurd','SOS verstuurd. RTG-kantoor is gewaarschuwd en kijkt mee.'));
+      toast('' + T('ont.sosverstuurd','SOS verstuurd. RTG-kantoor is gewaarschuwd; u kunt ook typen.'));
       ontmoetSosLive(dateId);         // camera + microfoon naar kantoor
       try { window.location.href = 'tel:112'; } catch(e){}   // en direct de hulpdiensten
       await laadOntmoet();

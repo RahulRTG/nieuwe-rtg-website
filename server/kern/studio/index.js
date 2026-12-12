@@ -82,12 +82,9 @@ function maakStudio({ db, save, crypto, anthropic, schoon }) {
   async function ontwerpVerwijder(oid) {
     return wis(() => { const s = store(); s.ontwerpen = s.ontwerpen.filter(o => o.id !== oid); });
   }
-  function collectieMaak(data) {
-    const naam = scho(data && data.naam, 80); if (!naam) return { status: 400, error: 'Geef het programma een naam.' };
-    const c = { id: id(), naam, seizoen: scho(data.seizoen, 40) || null, huis: scho(data.huis, 80) || null, at: nu() };
-    store().collecties.push(c); save();
-    return { ok: true, collectie: c };
-  }
+  const { collectieMaak } = require("../ontwerpbeheer").maakCollectiebeheer({
+    scho, id, nu, store, save, naamFout: "Geef het programma een naam."
+  });
 
   /* Het lookbook per programma: alle concepten die aan dit programma zijn
      toegewezen (op naam), met hun uitgewerkte concept, klaar om als

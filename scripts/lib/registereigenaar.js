@@ -257,6 +257,23 @@ const EIGENAAR = {
   'BEREIK.json': { handmatig: true, lezer: 'test/bereikbaar.test.js',
     waarom: 'schuldlijst van schermen zonder klikroute; wordt met de hand bijgehouden en mag alleen krimpen. ' +
       'Precies daarom kon een nieuw script hem stil overschrijven zonder dat een schrijverscan iets zag.' },
+  /* De 9+-investeerdersronde (7 december 2026). Het baselinebestand en de twee
+     begeleidende documenten zijn besluiten en werkhypothesen, geen door de
+     bouw afleidbare metingen. scripts/9plus.js leest het JSON-dossier en
+     controleert de vorm en de bewijsverwijzingen; het schrijft niets terug.
+     EXECUTION_MAP staat hier apart als echte projectie met een generator. */
+  '9PLUS-BASELINE.json': { handmatig: true, lezer: 'scripts/9plus.js',
+    waarom: 'Bestuurlijk 9+-programma- en risicodossier met expliciete IN UITVOERING-statussen; ' +
+      'scripts/9plus.js leest en valideert de domeinen en bewijsverwijzingen, maar genereert geen score.' },
+  'PLAN-9PLUS-RTG-2026-12-07.md': { soort: 'BRON',
+    waarom: 'Handgeschreven plan voor investeerders- en partnergereedheid; het beschrijft doelen en gates, ' +
+      'en wordt niet door een generator samengesteld.' },
+  'WAARDERING-INVESTEERDERS-2026-12-07.md': { soort: 'BRON',
+    waarom: 'Handgeschreven indicatieve waardering met expliciete beperkingen; de bedragen zijn een menselijk ' +
+      'oordeel en geen reproduceerbare runtime-meting.' },
+  'EXECUTION_MAP.json': { schrijver: 'scripts/executionmap.js',
+    waarom: 'De capability-kaart is een projectie van ROUTEBRON, IDEMPROEF, beleid, VERTROUWEN en de gezagsnoemer; ' +
+      'scripts/executionmap.js compileert haar en test/executionmap.test.js bewaakt byte-voor-byte herbouw.' },
 
   /* De internationale laag. Beide hebben een eigen ratel (scripts/lib/metingen.js)
      en worden door precies een script geschreven; ze staan hier zodat het getal

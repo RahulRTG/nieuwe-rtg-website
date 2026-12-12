@@ -248,13 +248,22 @@ test('de zaak-AI heeft hetzelfde geheugen gekregen: onthouden, opvragen, wissen'
   assert.ok(!/fustwissel/.test(naWis.body.reply), 'wissen is echt wissen');
 });
 
-test('pakt Rahul een gesprek niet, dan zegt hij dat eerlijk (pakte=false)', async () => {
-  // een vers lid zonder stand, weetjes of seintjes: een gewone vraag is
-  // dan voor de gesprekslaag van de app, niet voor de motor
-  const lid3 = (await (await fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier: 'lifestyle' }) })).json()).token;
+test('een onbekende vraag krijgt een eerlijke terugval, zonder verzonnen uitvoering)', async () => {
+  // Een demo-tier hergebruikt de vaste persona en is niet leeg. Registreer
+  // een echt nieuw account: deze route vereist geen betaald lidmaatschap.
+  const nieuw = await api('auth/register', { name: 'Fluister Toets', email: 'fluister-leeg@toets.example', password: 'Toets-wachtwoord-123!', geboortedatum: '1985-05-05' });
+  assert.equal(nieuw.status, 200);
+  assert.equal(nieuw.body.state.user.tier, 'guest');
+  const lid3 = nieuw.body.token;
   await api('fluister', { q: 'vergeet alles' }, lid3);
   const r = await api('fluister', { q: 'hoe laat gaat de zon onder?' }, lid3);
-  assert.equal(r.body.pakte, false);
+  if (process.env.RTG_AI_UIT === '1') {
+    assert.equal(r.body.pakte, true, 'de expliciete handmatige route handelt de beurt af');
+    assert.equal(r.body.handmatig, true);
+    assert.equal(r.body.ai, false);
+    assert.equal(r.body.gedaan, false);
+    assert.ok(r.body.werkkaart);
+  } else assert.equal(r.body.pakte, false);
   assert.ok(r.body.antwoord && r.body.antwoord.length > 10, 'maar hij laat u nooit met lege handen staan');
 });
 

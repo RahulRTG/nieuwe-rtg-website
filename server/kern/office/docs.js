@@ -4,21 +4,23 @@
 
 const { poort } = require('./uitgangspoort');
 const herhaling = require('./herhaling');
+const werkstroomVersie = require('./werkstroomversie');
 const { SOORTEN, MAX_DOCS, MAX_BYTES, MAX_TITEL, MAX_VERSIES, SJABLONEN } = require('./basis');
 
 module.exports = ({ save, schoon, sseToCustomer }, basis) => {
   const { id, nu, lijsten, docMet, grootteVan, naamVan, magSchrijven, magLezen,
     faseVan, schrijfAudit, spoorVan, schoonInhoud } = basis;
+  const bewaard = d => ({ status: 200, ok: true, gewijzigd: d.gewijzigd,
+    fase: faseVan(d), werkstroomVersie: werkstroomVersie(d) });
 
   /* ---- de mappenlijst: eigen documenten + wat met mij is gedeeld ---- */
   function mijn(key, kring) {
-    const alle = lijsten();
+    const alle = lijsten(true);
     const eigen = Object.values(alle).filter(d => d.key === key)
       .sort((a, b) => String(b.gewijzigd).localeCompare(String(a.gewijzigd)));
     const gedeeld = Object.values(alle).filter(d => d.key !== key && magLezen(d, key, kring))
       .sort((a, b) => String(b.gewijzigd).localeCompare(String(a.gewijzigd)));
-    // per document net genoeg om de drive te kunnen tekenen zonder de inhoud
-    // mee te sturen: soort, wanneer, van wie, hoe groot en of het uw eigen is
+    // Drivekop zonder documentinhoud.
     const kop = (d, vanMij) => ({ id: d.id, soort: d.soort, titel: d.titel, gewijzigd: d.gewijzigd,
       gemaakt: d.gemaakt || d.gewijzigd, door: naamVan(d.key), vanMij: !!vanMij,
       ster: !!d.ster, grootte: grootteVan(d.inhoud), versies: (d.versies || []).length,
@@ -107,6 +109,7 @@ module.exports = ({ save, schoon, sseToCustomer }, basis) => {
       samenwerken: { openActies: (d.opmerkingen || []).filter(o => !o.opgelost).length,
         classificatie: poort(d, 'lijst').classificatie,
         herzienOp: (d.beheer && d.beheer.herzienOp) || '' },
+      werkstroomVersie: werkstroomVersie(d),
       werkstroom: { fase: faseVan(d), laatstDoor: d.laatstDoor || naamVan(d.key),
         audit: ikEigenaar ? spoorVan(d) : undefined } };
   }
@@ -121,7 +124,7 @@ module.exports = ({ save, schoon, sseToCustomer }, basis) => {
        werken; de nieuwe Office-client stuurt de laatst geopende tijd mee. */
     if (data.verwachtGewijzigd && String(data.verwachtGewijzigd) !== String(d.gewijzigd)) {
       if (herhaling.staatEr(d, data, schoonInhoud, t => schoon(t, MAX_TITEL))) // ./herhaling.js
-        return { status: 200, ok: true, gewijzigd: d.gewijzigd, fase: faseVan(d), herhaald: true };
+        return { ...bewaard(d), herhaald: true };
       return { status: 409, error: 'Dit document is intussen door iemand anders gewijzigd.',
         code: 'VERSIECONFLICT', huidig: d.gewijzigd, laatstDoor: d.laatstDoor || naamVan(d.key) };
     }
@@ -147,7 +150,7 @@ module.exports = ({ save, schoon, sseToCustomer }, basis) => {
       }
       d.inhoud = schoon2;
     }
-    if (!veranderd) return { status: 200, ok: true, gewijzigd: d.gewijzigd, fase: faseVan(d) };
+    if (!veranderd) return bewaard(d);
     const oudeFase = faseVan(d);
     if (oudeFase !== 'concept') {
       d.fase = 'concept';
@@ -162,7 +165,7 @@ module.exports = ({ save, schoon, sseToCustomer }, basis) => {
       if (mk === key || !magLezen(d, mk)) continue;
       try { sseToCustomer(mk, 'office', { kind: 'gewijzigd', id: d.id }); } catch (e) {}
     }
-    return { status: 200, ok: true, gewijzigd: d.gewijzigd, fase: faseVan(d) };
+    return bewaard(d);
   }
 
   /* ---- verwijderen (alleen de eigenaar) ---- */

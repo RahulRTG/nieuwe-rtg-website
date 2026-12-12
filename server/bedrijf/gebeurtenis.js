@@ -95,7 +95,7 @@ function plat(v) {
   if (v === undefined || v === null) return null;
   if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return String(v);
   if (Array.isArray(v) && v.every(x => x && typeof x === 'object' && x.id)) {
-    return v.map(x => String(x.id) + (x.tot ? '<' + x.tot : '')).sort().join(',');
+    return v.map(x => String(x.id) + (x.van ? '>' + x.van : '') + (x.tot ? '<' + x.tot : '')).sort().join(',');
   }
   return undefined;
 }

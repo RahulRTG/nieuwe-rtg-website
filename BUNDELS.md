@@ -9,17 +9,18 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 530 delen, 0 zonder onderwerp.**
+**75 bundels, 539 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 107 delen, 10360 regels in de delen
+`public/apps/app-main/` -- 110 delen, 10657 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `app-main-01.js` | de bouwstempel-controle en de start van de app-bundel: html en script van dezelfde bouw |
 | `app-main-01b.js` | De synthetische inhoud woont uitsluitend in magnaat-data.js |
 | `app-main-02.js` | de API-laag van de app: elke aanroep met token, taal en foutafhandeling |
+| `app-main-02_state.js` | Eén eigenaar voor de app-API en volledige accountprojecties |
 | `app-main-02a.js` | de trainingsmelding: een proef is een toestand, geen terugval na een storing |
 | `app-main-02b.js` | pas-thema (kleuren van de website) |
 | `app-main-03.js` | de stem van de pas: welke koppen en teksten bij RTG, Lifestyle of Business horen |
@@ -43,8 +44,9 @@ omlaag.
 | `app-main-09a2.js` | de levende code en de aan/uit-schakelaar |
 | `app-main-09b.js` | de directe berichten openen |
 | `app-main-10.js` | DIRECTE BERICHTEN, DELEN EN HET BEGIN VAN DE LIVE-VERBINDING |
-| `app-main-10a.js` | DE BELSIGNALEN VAN DE LIVE-VERBINDING (uit app-main-10.js geknipt op de 10 kB): ICE die vooruit liep, en de eerste he... |
+| `app-main-10a.js` | OPNEMEN, OPRUIMEN EN DE BELSIGNALEN; -11 gaat verder in opBelsignaal |
 | `app-main-11.js` | DE LIVE-VERBINDING EN DE DOORGIFTE NAAR DE DYNAMISCHE EDGE |
+| `app-main-11a.js` | het salongesprek: jouw Rahul kletst met die van je vriend |
 | `app-main-12.js` | DE MELDINGENLIJST, DE BEL EN HET ONGELEZEN-MERK |
 | `app-main-12a-voor.js` | De opbouw van het beginscherm: het vangnet, de melding als er iets leeg blijft, en de volgorde eerst-beeld-dan-gegevens |
 | `app-main-12a.js` | Rendert de hoofdapp en vangt ontbrekende onderdelen gecontroleerd op |
@@ -83,6 +85,7 @@ omlaag.
 | `app-main-29b.js` | het gesprek met Rahul op het beginscherm |
 | `app-main-29c.js` | de werelden aanreiken aan de bank van RTG Command |
 | `app-main-29d.js` | Heel RTG leest de functiegids (eigenaarsbesluit 19 oktober 2026) |
+| `app-main-29e.js` | Edge presenteert dezelfde accountgebonden gids |
 | `app-main-30.js` | de app-regie van de boardroom: uitgezette apps verdwijnen van het springboard |
 | `app-main-31.js` | Achtergrond (wallpaper) in het bedieningspaneel |
 | `app-main-31c.js` | Onderweg: de live reis |
@@ -127,7 +130,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 10 delen, 1162 regels in de delen
+`public/apps/backoffice/` -- 10 delen, 1177 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -190,16 +193,17 @@ omlaag.
 
 ## `apps/defensie.js`
 
-`public/apps/defensie/` -- 2 delen, 176 regels in de delen
+`public/apps/defensie/` -- 3 delen, 176 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `defensie-01.js` | RTG Defensie: het commando- en logistiekscherm |
-| `defensie-02.js` | het overzicht laden en de stand bijhouden |
+| `defensie-01a.js` | De stafvraag: vrije invoer naar de bestaande assistent, los van bordmutaties |
+| `defensie-02.js` | Het stafbord: geregistreerde standen tonen en menselijke invoer verwerken |
 
 ## `apps/foundation/gezin-rt.js`
 
-`public/apps/foundation/gezin-rt/` -- 3 delen, 208 regels in de delen
+`public/apps/foundation/gezin-rt/` -- 3 delen, 238 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -218,7 +222,7 @@ omlaag.
 
 ## `apps/foundation/samen.js`
 
-`public/apps/foundation/samen/` -- 4 delen, 244 regels in de delen
+`public/apps/foundation/samen/` -- 4 delen, 253 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -229,20 +233,21 @@ omlaag.
 
 ## `apps/foundation/sessie.js`
 
-`public/apps/foundation/sessie/` -- 6 delen, 485 regels in de delen
+`public/apps/foundation/sessie/` -- 7 delen, 546 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `sessie-00.js` | Sessie: het gezin-account en het gekozen profiel, net als bij een streamingdienst |
 | `sessie-00b.js` | Presentatie van dezelfde serverdeur |
 | `sessie-00c.js` | Dezelfde coach-owner, in dezelfde sessiebundel |
+| `sessie-00d.js` | Afgebakende opdracht naast het vrije coachgesprek, in dezelfde owner/bundel |
 | `sessie-01.js` | WELKE LETTER PAST OP DEZE CIRKEL |
 | `sessie-02.js` | de ongelezen-teller |
 | `sessie-03.js` | De wereldschil van de RTFoundation: welke bestemmingen er zijn, en welk scherm onder welke valt |
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 116 delen, 9921 regels in de delen
+`public/apps/leverancier/` -- 118 delen, 10073 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -299,7 +304,8 @@ omlaag.
 | `leverancier-30.js` | de boerderijkaart: dier of gewas, met zijn cijfers |
 | `leverancier-31.js` | Verkoop: producten (oogst vult de voorraad) en verkopen via de Salon |
 | `leverancier-32.js` | de boerderij-AI: een vraag over het bedrijf |
-| `leverancier-33.js` | portfolio en trajecten van een creator |
+| `leverancier-32a.js` | portfolio en trajecten van een creator |
+| `leverancier-33.js` | Makersproeven bedienen en het eigen proefdossier downloaden |
 | `leverancier-34.js` | creator: leveranciers vinden en open oproepen |
 | `leverancier-35.js` | de AI-factuurtool |
 | `leverancier-36.js` | iets op de marktplaats plaatsen |
@@ -361,6 +367,7 @@ omlaag.
 | `leverancier-83.js` | de recepten en hun marges |
 | `leverancier-84.js` | de meldingenlijst van de zaak |
 | `leverancier-84a.js` | HET ETEN-WERKBLAD AAN ZIJN KNOPPEN, en de rest van het werkblad zelf |
+| `leverancier-84ab.js` | Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag |
 | `leverancier-84b.js` | Een algemene reserveringsschakelaar geeft RTG geen toestemming voor een Connection-programma |
 
 ## `apps/library/app.js`
@@ -384,12 +391,13 @@ omlaag.
 
 ## `apps/meldkamer.js`
 
-`public/apps/meldkamer/` -- 4 delen, 480 regels in de delen
+`public/apps/meldkamer/` -- 5 delen, 495 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `meldkamer-01.js` | RTG Meldkamer: het werkscherm van de zes hulpdienst-korpsen |
 | `meldkamer-02.js` | doorverwijzen naar een andere dienst |
+| `meldkamer-02a.js` | Werkhulp: vrije vragen en de afzonderlijke vaste bordtelling |
 | `meldkamer-03.js` | het ketengesprek |
 | `meldkamer-04.js` | het gezamenlijke rampbeeld |
 
@@ -404,7 +412,7 @@ omlaag.
 
 ## `apps/office/app.js`
 
-`public/apps/office/app/` -- 9 delen, 1034 regels in de delen
+`public/apps/office/app/` -- 10 delen, 1166 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -416,6 +424,7 @@ omlaag.
 | `app-02a2.js` | menselijke documentwerkstroom |
 | `app-02b.js` | delen |
 | `app-02c.js` | live samenwerking en documentbeleid |
+| `app-02d.js` | Modelvrije briefopbouw en klassiek voorlezen delen de Office-rechten en opslag |
 | `app-03.js` | Rahul leest mee |
 
 ## `apps/office/blad.js`
@@ -611,7 +620,7 @@ omlaag.
 
 ## `apps/werkplek-bureaus.js`
 
-`public/apps/werkplek-bureaus/` -- 2 delen, 223 regels in de delen
+`public/apps/werkplek-bureaus/` -- 2 delen, 225 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -698,7 +707,7 @@ omlaag.
 
 ## `shared/cookie.js`
 
-`public/shared/cookie/` -- 2 delen, 133 regels in de delen
+`public/shared/cookie/` -- 2 delen, 137 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -788,7 +797,7 @@ omlaag.
 
 ## `shared/i18n.js`
 
-`public/shared/i18n/` -- 9 delen, 1867 regels in de delen
+`public/shared/i18n/` -- 9 delen, 1869 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -950,7 +959,7 @@ omlaag.
 
 ## `shared/rtg-editorial-v4.js`
 
-`public/shared/rtg-editorial-v4/` -- 2 delen, 261 regels in de delen
+`public/shared/rtg-editorial-v4/` -- 2 delen, 297 regels in de delen
 
 | deel | onderwerp |
 |---|---|

@@ -67,7 +67,11 @@ const DOEL = path.join(WORTEL, 'DOORBELASTING.json');
    herkomst aanduidt. `btw` staat bij de bedragen omdat een btw-veld altijd een
    geldbedrag is; `soort` en `type` staan NIET bij de herkomsten, want die
    dragen in dit huis tientallen betekenissen (SEMANTIEK.json). */
-const BEDRAG = /^(centen|bedrag|prijs|stuk|totaal|subtotaal|bruto|netto|saldo|amount|btwBedrag|btwCenten|[a-z]+Centen)$/;
+/* `waardeCenten` is a temporary threshold in the rule simulator, not money
+   held, booked or transferred. Counting it as a money form would increase the
+   ratel every time a simulation accepts another input shape without adding an
+   economic origin to that input. */
+const BEDRAG = /^(centen|bedrag|prijs|stuk|totaal|subtotaal|bruto|netto|saldo|amount|btwBedrag|btwCenten|(?!waarde)[a-z]+Centen)$/;
 /* `economischeHerkomst` is er op 15 september 2026 bijgekomen, en dat is een
    verruiming met een reden in plaats van een bredere greep. Het is de KANONIEKE
    naam die kern/waarde/economischeherkomst.js voor precies deze vraag heeft

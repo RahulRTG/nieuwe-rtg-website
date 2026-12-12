@@ -44,7 +44,7 @@ module.exports = (ctx) => {
     const tekst = schoon(b.tekst, 800);
     if (!tekst) return { status: 400, error: 'Wat wilt u vastleggen?' };
     const n = N(key);
-    if (b.id) { const w = n.wensen.find(x => x.id === b.id); if (!w) return { status: 404, error: 'Niet gevonden.' }; w.titel = schoon(b.titel, 100); w.tekst = enc(tekst); save(); return { status: 200, ok: true }; }
+    if (b.id) { const w = n.wensen.find(x => x.id === b.id); if (!w) return { status: 404, error: 'Niet gevonden.' }; const versleuteld = enc(tekst); w.titel = schoon(b.titel, 100); w.tekst = versleuteld; save(); return { status: 200, ok: true }; }
     if (n.wensen.length >= 200) return { status: 400, error: 'De lijst is vol.' };
     n.wensen.push({ id: rid(), titel: schoon(b.titel, 100), tekst: enc(tekst), at: nu() }); save();
     return { status: 200, ok: true };

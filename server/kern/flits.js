@@ -49,7 +49,7 @@ function maakFlits({ db, save, crypto, haversine, ghostSimuleer }) {
     const basis = new Date(m.laatstBevestigd || m.at).getTime();
     return Date.now() - basis < s.ttlMin * 60 * 1000 && (m.weg || 0) < WEG_STEMMEN;
   }
-  function opschonen() {
+  function schoonFlitsmeldingen() {
     const rij = lijst().filter(vers);
     if (rij.length > MAX_MELDINGEN) rij.splice(0, rij.length - MAX_MELDINGEN);
     eigen.zetBak('flitsMeldingen', rij);
@@ -82,7 +82,7 @@ function maakFlits({ db, save, crypto, haversine, ghostSimuleer }) {
     const vorige = laatsteMelder.get(key);
     if (vorige && Date.now() - vorige < MELD_PAUZE_MS)
       return { status: 429, error: 'Rustig aan: uw vorige melding staat er net.' };
-    const rij = opschonen();
+    const rij = schoonFlitsmeldingen();
     // dichtbij dezelfde soort? Dan telt de tik als bevestiging, niet als nieuw.
     const buurman = rij.find(m => m.soort === soort && haversine({ lat, lng }, m) <= DEDUPE_M);
     laatsteMelder.set(key, Date.now());
@@ -133,7 +133,7 @@ function maakFlits({ db, save, crypto, haversine, ghostSimuleer }) {
   function rond(hier, land) {
     const lat = Number(hier.lat), lng = Number(hier.lng);
     const geldig = Number.isFinite(lat) && Number.isFinite(lng);
-    const rij = opschonen()
+    const rij = schoonFlitsmeldingen()
       .filter(m => !(m.soort === 'flitser' && flitsVerbodenIn(land)))
       .map(m => beeld(m, geldig ? { lat, lng } : null))
       .filter(m => !geldig || m.afstandKm <= RADIUS_KM)

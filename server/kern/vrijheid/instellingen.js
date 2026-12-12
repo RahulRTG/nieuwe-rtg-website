@@ -42,7 +42,7 @@ module.exports = ({ eigen, save, nu }) => {
   function zetVerjaardag(code, staffId, mmdd, door) {
     if (!door || String(door) !== String(staffId)) return { status: 403, error: 'Alleen uzelf geeft uw verjaardag op.' };
     if (mmdd != null && mmdd !== '') {
-      const ok = /^\d{2}-\d{2}$/.test(String(mmdd)) && !Number.isNaN(Date.parse('2024-' + mmdd));
+      const ok = /^\d{2}-\d{2}$/.test(String(mmdd)) && T.isDatum('2024-' + mmdd);
       if (!ok) return { status: 400, error: 'Geef dag en maand op als MM-DD, bijvoorbeeld 05-30.' };
     }
     const inst = schrijf(code);

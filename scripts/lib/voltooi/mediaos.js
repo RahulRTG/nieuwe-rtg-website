@@ -102,12 +102,16 @@ async function loop(w, stap) {
       ziet: 'B weggooien ' + weg.status + ', B eruit ' + erin.status + ', C leest ' + vreemd.status + ', C deelt ' + cDeelt.status + ', C-bieb ' + JSON.stringify(cBieb) };
   });
 
-  await stap('bevoegd', 'bevoegd: delen met iemand met wie het lid niet verbonden is wordt geweigerd; een gratis account komt de Media OS niet in', async () => {
+  await stap('bevoegd', 'bevoegd: delen met een vreemde blijft dicht; een gratis account opent de wereld, een anonieme bezoeker niet', async () => {
     const cc = ((await w.post('/api/member/connections', {}, C.token)).data || {}).codename;
     const d = await w.post(DEEL, { id: lijst.id, codenaam: cc }, A.token);
     const g = await w.post(WERELD, {}, gast.token);
-    return { klopt: d.status === 403 && /verbonden/.test((d.data && d.data.error) || '') && g.status === 403 && /voor leden/.test((g.data && g.data.error) || ''),
-      ziet: 'delen met vreemde ' + d.status + ' (' + (d.data && d.data.error) + '), gast ' + g.status };
+    const prive = await w.post(LIJST, { id: lijst.id }, gast.token);
+    const bezoeker = await w.post('/api/login', { tier: 'guest' });
+    const zonder = await w.post(WERELD, {});
+    return { klopt: d.status === 403 && /verbonden/.test((d.data && d.data.error) || '') && g.status === 200 && prive.status === 404 &&
+      bezoeker.status === 403 && bezoeker.data.accountNodig === true && !bezoeker.data.token && zonder.status === 401,
+      ziet: 'delen met vreemde ' + d.status + ', gratis account ' + g.status + ', privélijst ' + prive.status + ', anonieme inlog ' + bezoeker.status + ', zonder sessie ' + zonder.status };
   });
 
   /* ---------------- persistent ---------------- */

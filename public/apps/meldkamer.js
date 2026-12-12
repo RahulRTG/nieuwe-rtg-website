@@ -253,19 +253,6 @@
       laad();
     } catch (e) { $('#aUit').textContent = e.message; }
   });
-  $('#aiStuur').addEventListener('click', async () => {
-    const q = $('#aiVraag').value.trim();
-    if (!q) return;
-    $('#aiVraag').value = '';
-    const chat = $('#aiChat');
-    chat.insertAdjacentHTML('beforeend', '<div class="b ik">' + esc(q) + '</div>');
-    try {
-      const r = await api('hulp/ai', { q });
-      chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc(r.antwoord) + '</div>');
-    } catch (e) { chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc(e.message) + '</div>'); }
-    chat.scrollTop = chat.scrollHeight;
-  });
-  $('#aiVraag').addEventListener('keydown', e => { if (e.key === 'Enter') $('#aiStuur').click(); });
 
   /* ---------- de interne noodknop: het hele team + RTG in een tik ---------- */
   $('#noodKnop').addEventListener('click', () => {
@@ -306,6 +293,32 @@
     laadKetenGesprek();
   }
   async function laadKetenGesprek() {
+  /* Werkhulp: vrije vragen en de afzonderlijke vaste bordtelling. Deze
+     bediening deelt alleen de bestaande API en chat; ze wijst niets toe. */
+  $('#aiStuur').addEventListener('click', async () => {
+    const q = $('#aiVraag').value.trim();
+    if (!q) return;
+    $('#aiVraag').value = '';
+    const chat = $('#aiChat');
+    chat.insertAdjacentHTML('beforeend', '<div class="b ik">' + esc(q) + '</div>');
+    try {
+      const r = await api('hulp/ai', { q });
+      chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc((r.ai ? '' : 'AI-vrije werkkaart · ' + r.bron + ' · ') + r.antwoord) + '</div>');
+    } catch (e) { chat.insertAdjacentHTML('beforeend', '<div class="b">' + esc(e.message) + '</div>'); }
+    chat.scrollTop = chat.scrollHeight;
+  });
+  $('#aiVraag').addEventListener('keydown', e => { if (e.key === 'Enter') $('#aiStuur').click(); });
+  $('#aiFeiten').addEventListener('click', async () => {
+    const knop = $('#aiFeiten'), chat = $('#aiChat');
+    knop.disabled = true;
+    const uit = document.createElement('div'); uit.className = 'b'; uit.textContent = 'Bordoverzicht ophalen…'; chat.appendChild(uit);
+    try {
+      const r = await api('hulp/ai', { opdracht: 'bordoverzicht' });
+      uit.textContent = 'Automatisch zonder AI · bron: ' + r.bron + ' · ' + r.antwoord;
+    } catch (e) { uit.textContent = e.message; }
+    finally { knop.disabled = false; }
+    chat.scrollTop = chat.scrollHeight;
+  });
 /* het ketengesprek */
     if (!ktGekozen) { $('#ktChat').innerHTML = ''; return; }
     try {
@@ -392,9 +405,11 @@
     }));
   }
   $('#coordKnop').addEventListener('click', async () => {
-    $('#coordUit').textContent = 'De coordinator denkt mee…';
-    try { const r = await api('keten/rampbeeld/ai', {}); $('#coordUit').textContent = r.antwoord; }
+    $('#coordKnop').disabled = true;
+    $('#coordUit').textContent = 'Ketenoverzicht ophalen…';
+    try { const r = await api('keten/rampbeeld/ai', { opdracht: 'ketenoverzicht' }); $('#coordUit').textContent = 'Automatisch zonder AI · bron: ' + r.bron + '. ' + r.antwoord; }
     catch (e) { $('#coordUit').textContent = e.message; }
+    finally { $('#coordKnop').disabled = false; }
   });
   function toonRapport(ev) {
     const m = ev.meldingen, e = ev.evacuaties;

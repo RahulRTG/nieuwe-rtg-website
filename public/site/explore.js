@@ -1,6 +1,6 @@
 (function (w, d) {
   'use strict';
-  var truth = null, current = 'work', locale = d.documentElement.lang || undefined;
+  var truth = null, current = 'travel', locale = d.documentElement.lang || undefined;
   var appBase = new URL(d.querySelector('meta[name="rtg-app-base"]').content, d.baseURI).href;
   function appUrl(path) { return new URL(path.replace(/^\//, ''), appBase).href; }
   function draw(id) {
@@ -35,5 +35,7 @@
     d.getElementById('worldTitle').textContent = 'Zoekresultaten';
     d.getElementById('worldCount').textContent = 'Resultaten uit alle vier werelden.';
   });
-  fetch('../public/site/website-truth.json', { credentials: 'same-origin' }).then(function (response) { if (!response.ok) throw new Error('bron niet beschikbaar'); return response.json(); }).then(function (data) { truth = data; draw(current); }).catch(function () { d.getElementById('worldCount').textContent = 'De actuele productkaart kon niet worden geladen.'; });
+  var assetBase = d.querySelector('meta[name="rtg-asset-base"]');
+  var truthUrl = new URL('site/website-truth.json', assetBase ? new URL(assetBase.content, d.baseURI) : d.baseURI);
+  fetch(truthUrl.href, { credentials: 'same-origin' }).then(function (response) { if (!response.ok) throw new Error('bron niet beschikbaar'); return response.json(); }).then(function (data) { truth = data; draw(current); }).catch(function () { d.getElementById('worldCount').textContent = 'De actuele productkaart kon niet worden geladen.'; });
 }(window, document));

@@ -133,10 +133,14 @@ test('2. de lijst van A bestaat voor B niet -- ook niet om weg te gooien', async
   assert.equal((await leer('/api/member/leren/lijst-haal', { id }, A.token)).status, 404, 'en daarna is hij echt weg');
 });
 
-test('2b. een AI-lijst voor een lid: zonder sleutel het demosetje, en hij is van het lid zelf', async () => {
+test('2b. een vaste lijst voor een lid blijft bron-gelabeld en van het lid zelf', async () => {
   const d = await leer('/api/member/leren/lijst-ai', { onderwerp: 'hoofdsteden van Europa', groep: 'kind' }, A.token);
   assert.equal(d.status, 200, JSON.stringify(d.body).slice(0, 160));
   assert.ok(d.body.ok && d.body.id, 'er staat een lijst klaar');
+  assert.equal(d.body.ai, false);
+  assert.equal(d.body.handmatig, false);
+  assert.equal(d.body.bron, 'gecontroleerde-vaste-lijst');
+  assert.equal(d.body.demo, undefined);
   const haal = await leer('/api/member/leren/lijst-haal', { id: d.body.id }, A.token);
   assert.equal(haal.status, 200);
   assert.ok(haal.body.lijst.paren.length >= 8, 'een volwaardige lijst');
@@ -327,6 +331,10 @@ test('10. een schrijfopdracht, feedback die niet herschrijft, en bewaarde stukke
   const tekst = 'De zee was grijs die ochtend en ik wist meteen dat het een lange dag zou worden.';
   const fb = await leer('/api/member/leren/schrijf-feedback', { tekst, opdracht: opdracht.body.opdracht, groep: '12-14' }, A.token);
   assert.equal(fb.status, 200, JSON.stringify(fb.body));
+  assert.equal(fb.body.ai, false);
+  assert.equal(fb.body.handmatig, true);
+  assert.equal(fb.body.bron, 'tekstkenmerken-en-schrijfregels');
+  assert.equal(fb.body.demo, undefined);
   /* De belofte van deze functie is "compliment plus tips, nooit een
      herschrijving". Een buddy die je tekst teruggeeft als zijn eigen versie
      leert je niets, dus dat mag er niet uit komen. */

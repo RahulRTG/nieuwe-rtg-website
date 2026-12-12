@@ -52,6 +52,35 @@ function bouw(zaken, vandaag) {
 const maakEnt = (K, naam, extra) => K.entiteitVind(
   K.entiteitNieuw('lid_a', Object.assign({ naam, land: 'NL', rechtsvorm: 'bv' }, extra)).entiteit.id);
 
+test('Concern geeft domeinfuncties terug zonder de interne opslagcontext te lekken', () => {
+  const K = bouw();
+  for (const naam of ['db', 'save', 'crypto', 'schoon', 'findSupplier', 'vandaag', 'opslag', 'ondernemingVind']) {
+    assert.equal(Object.hasOwn(K, naam), false, 'interne afhankelijkheid blijft binnen Concern: ' + naam);
+  }
+  const entiteit = maakEnt(K, 'De eigen onderneming');
+  assert.equal(entiteit.eigenaar, 'lid_a');
+  assert.equal(K.concernOverzicht('lid_a').telling.entiteiten, 1);
+});
+
+test('Concern deelt uitsluitend de afgesproken capability per afnemer', () => {
+  const db = { data: {}, writable: true }, kern = {};
+  const hulp = { db, save() {}, crypto, schoon: (v, n) => String(v || '').trim().slice(0, n), findSupplier: () => null };
+  require('../server/opzet/kernlaag4b-concern')(kern, hulp);
+  assert.equal(Object.hasOwn(kern, 'db'), false, 'de opbouw kopieert geen database over de kern');
+  assert.equal(Object.hasOwn(kern, 'entiteitVerwijder'), false, 'geen losse globale verwijderfunctie');
+  assert.ok(Object.isFrozen(kern.concern));
+  assert.ok(Object.isFrozen(kern.concernWerk));
+  assert.equal(kern.concernWerk.entiteitVerwijder, undefined);
+  assert.equal(kern.concernLeerhuis.employmentNieuw, undefined);
+  assert.deepEqual(Object.keys(kern.concernLeerhuis).sort(), ['employmentVanPersoon', 'entiteitVind']);
+  const grens = require('../server/opzet/domeingrens').maakVoor(kern);
+  assert.equal(grens('concern').concern, kern.concern);
+  assert.equal(grens('bedrijf').concernWerk, kern.concernWerk);
+  assert.equal(grens('leerhuis').concernLeerhuis, kern.concernLeerhuis);
+  assert.throws(() => grens('supplier').concern, /domeingrens/);
+  assert.throws(() => grens('leerhuis').concernWerk, /domeingrens/);
+});
+
 test('een juridisch gegeven zonder bron bestaat niet', () => {
   const K = bouw();
   const e = maakEnt(K, 'Hotel BV');

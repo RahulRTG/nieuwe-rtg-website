@@ -1,0 +1,110 @@
+@layer rtg.component {
+  .ds-edge-art { display: block; inline-size: 72px; block-size: 48px; object-fit: contain; }
+  .ds-edge-retired { display: none; }
+  /* De lege oude dock onderschept geen tikken op de nieuwe ingang. Haar
+     gesprek- en actielagen behouden hun eigen pointer-events wanneer ze open zijn. */
+  .ds-edge-retired-host { pointer-events: none; }
+  .ds-edge-command { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 9250; color: var(--ds-cover-inkt); background: linear-gradient(color-mix(in srgb,var(--ds-cover-grond) 88%,transparent),color-mix(in srgb,var(--ds-cover-grond) 88%,transparent)),url('../../images/brand/edge-painted-20261114/texture.jpg') center / cover; font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); padding-block-end: env(safe-area-inset-bottom, 0px); box-shadow: 0 -16px 48px color-mix(in srgb,var(--ds-cover-grond) 30%,transparent),inset 0 1px color-mix(in srgb,var(--ds-cover-inkt) 9%,transparent); }
+  .ds-edge-command__nav { display: grid; grid-template-columns: var(--ds-ruimte-4) minmax(100px,1fr) minmax(0,640px) minmax(100px,1fr) var(--ds-ruimte-4); align-items: center; gap: var(--ds-ruimte-4); min-block-size: 80px; box-sizing: border-box; }
+  .ds-edge-command__nav::before, .ds-edge-command__nav::after { content: ''; }
+  .ds-edge-command__dock { display: grid; grid-template-columns: 1fr 1fr 100px 1fr 1fr; align-items: center; min-block-size: 64px; padding-inline: var(--ds-ruimte-3); border-radius: var(--ds-radius-capsule); background: url('../../images/brand/edge-painted-20261114/texture.jpg') center / cover var(--ds-cover-grond); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--ds-lippen-licht) 65%,transparent),inset 0 1px 2px var(--ds-lippen-licht),inset 0 -2px 6px color-mix(in srgb,var(--ds-cover-grond) 24%,transparent),0 6px 16px color-mix(in srgb,var(--ds-cover-grond) 65%,transparent); }
+  .ds-edge-command__signature { display: flex; align-items: baseline; gap: var(--ds-ruimte-3); margin-inline-start: var(--ds-ruimte-8); color: var(--ds-lippen-licht); }
+  .ds-edge-command__signature span { font: 400 30px/1 var(--ds-letter-display); }
+  .ds-edge-command__signature small { font-size: 9px; letter-spacing: .24em; opacity: .7; }
+  .ds-edge-command__context { display: grid; gap: var(--ds-ruimte-1); text-align: end; min-inline-size: 0; margin-inline-end: var(--ds-ruimte-8); }
+  .ds-edge-command__context small { font-size: 8px; letter-spacing: .2em; color: var(--ds-lippen-licht); }
+  .ds-edge-command__context span { font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ds-edge-command__dock .ds-edge-command__button { padding: 6px 4px; min-block-size: 56px; }
+  .ds-edge-command__dock svg { inline-size: 25px; block-size: 25px; color: var(--ds-cover-inkt); opacity: 1; filter: drop-shadow(0 1px 2px color-mix(in srgb,var(--ds-cover-grond) 65%,transparent)); }
+  .ds-edge-command__button, .ds-edge-command__lips { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--ds-doel); min-inline-size: var(--ds-doel); padding: var(--ds-ruimte-2) var(--ds-ruimte-4); border: 0; border-radius: var(--ds-radius-capsule); background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: center; }
+  .ds-edge-command__button:hover { background: color-mix(in srgb,var(--ds-cover-inkt) 9%,transparent); }
+  .ds-edge-command__button:disabled { opacity: .5; cursor: default; }
+  .ds-edge-command__lips { padding: 0 var(--ds-ruimte-3); min-block-size: 60px; background: radial-gradient(ellipse,color-mix(in srgb,var(--ds-lippen-licht) 13%,transparent),transparent 70%); }
+  .ds-edge-command__lips:hover .ds-edge-art { transform: translateY(-2px); }
+  .ds-edge-command__toolbar { display: flex; gap: var(--ds-ruimte-3); align-items: center; min-block-size: 56px; padding-inline: var(--ds-ruimte-8); background: linear-gradient(180deg,color-mix(in srgb,var(--ds-cover-inkt) 4%,transparent),transparent); }
+  .ds-edge-command__toolbar .ds-edge-command__button { font-size: 11px; }
+  .ds-edge-command__toolbar[hidden] { display: none; }
+  .ds-edge-command__toolbar strong { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 400 19px/1.3 var(--ds-letter-display); }
+  .ds-edge-command__caption { color: var(--ds-cover-metaal); font-size: var(--ds-maat-meta); letter-spacing: .08em; }
+  .ds-edge-command__dialog { position: fixed; inset-block-start: auto; inset-block-end: max(100px,env(safe-area-inset-bottom,0px)); inset-inline: 0; inline-size: min(720px,calc(100% - 32px)); max-block-size: calc(100dvh - 140px); box-sizing: border-box; padding: var(--ds-ruimte-8); overflow: auto; overscroll-behavior: contain; color: var(--ds-cover-inkt); background: linear-gradient(140deg,color-mix(in srgb,var(--ds-cover-metaal) 8%,var(--ds-cover-grond)),var(--ds-cover-grond) 50%); border: 1px solid var(--ds-glasrand); border-radius: var(--ds-radius-systeem); box-shadow: var(--ds-schaduw-systeem); font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); }
+  .ds-edge-command__dialog::backdrop { background: color-mix(in srgb,var(--ds-cover-grond) 48%,transparent); }
+  .ds-edge-command__dialog [hidden] { display: none; }
+  .ds-edge-command__head { display: flex; justify-content: space-between; gap: var(--ds-ruimte-3); align-items: center; }
+  .ds-edge-command__head h2 { margin: 0; font: 400 var(--ds-maat-kop)/1.2 var(--ds-letter-display); color: inherit; }
+  .ds-edge-command__search { display: block; inline-size: 100%; box-sizing: border-box; margin-block: var(--ds-ruimte-6); padding: var(--ds-ruimte-4); min-block-size: var(--ds-doel); color: var(--ds-inkt); background: var(--ds-oppervlak); font: 400 var(--ds-maat-tekst)/1.5 var(--ds-letter-tekst); border: 0; border-radius: var(--ds-radius-capsule); }
+  .ds-edge-command__tools { display: flex; flex-wrap: wrap; gap: var(--ds-ruimte-2); }
+  .ds-edge-command__target { min-block-size: var(--ds-doel); padding-inline: var(--ds-ruimte-3); color: var(--ds-inkt); background: var(--ds-oppervlak); font: inherit; border-radius: var(--ds-radius-capsule); border: 0; }
+  .ds-edge-command__results { display: grid; gap: var(--ds-ruimte-1); }
+  .ds-edge-command__result { display: flex; justify-content: space-between; align-items: center; gap: var(--ds-ruimte-4); min-block-size: 56px; padding: var(--ds-ruimte-3) var(--ds-ruimte-4); text-align: start; color: var(--ds-cover-inkt); background: transparent; border: 0; border-radius: var(--ds-radius-inhoud); font: inherit; cursor: pointer; }
+  .ds-edge-command__result:hover { background: color-mix(in srgb,var(--ds-cover-inkt) 8%,transparent); }
+  .ds-edge-command__result small { font-size: var(--ds-maat-meta); color: var(--ds-cover-inkt); opacity: .8; }
+  .ds-edge-command__status:empty { display: none; }
+  .ds-edge-command :focus-visible, .ds-edge-command__dialog :focus-visible { outline: 2px solid var(--ds-cover-metaal); outline-offset: 3px; }
+  .ds-edge-command__dock :focus-visible { outline-color: var(--ds-cover-inkt); outline-offset: -4px; box-shadow: inset 0 0 0 5px color-mix(in srgb,var(--ds-cover-grond) 70%,transparent); }
+  .ds-command-workspace { --ds-edge-screen-height: clamp(220px,32dvh,380px); }
+  .ds-command-workspace[data-edge-expanded="true"] { --ds-edge-screen-height: min(65dvh,680px,calc(100dvh - 380px)); }
+  .ds-command-main { min-inline-size: 0; min-block-size: 0; display: grid; grid-template-rows: 48px minmax(0,1fr); margin: 0; padding: 0; }
+  .ds-command-main:has(.ds-command-pane) { position: fixed; inset-block: 72px calc(80px + env(safe-area-inset-bottom,0px)); inset-inline: 0; z-index: 1; background: var(--ds-grond); }
+  .ds-command-tabs { display: flex; overflow-x: auto; align-items: stretch; color: var(--ds-cover-inkt); background: var(--ds-cover-grond); }
+  .ds-command-tab { display: inline-flex; align-items: center; gap: var(--ds-ruimte-4); min-block-size: var(--ds-doel); padding-inline: var(--ds-ruimte-4); color: var(--ds-cover-inkt); background: transparent; border: 0; font: 400 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); cursor: pointer; }
+  .ds-command-tab.actief { background: color-mix(in srgb,var(--ds-cover-inkt) 10%,transparent); }
+  .ds-command-tab i { font-style: normal; }
+  .ds-command-surfaces { min-inline-size: 0; min-block-size: 0; display: flex; position: relative; box-sizing: border-box; }
+  .ds-command-workspace[data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 136px + env(safe-area-inset-bottom,0px)); }
+  .ds-command-frame { inline-size: 100%; block-size: 100%; min-block-size: 0; }
+  .ds-command-pane { flex: 1 1 0; min-inline-size: 0; min-block-size: 0; position: relative; overflow: hidden; }
+  .ds-command-pane iframe { display: block; inline-size: 100%; block-size: 100%; border: 0; }
+  .ds-command-pane:not(.ds-command-edge-pane):not(.ds-command-main-selected) { display: none; }
+  .ds-command-edge-pane { position: fixed; inset-inline: 0; inset-block-end: calc(136px + env(safe-area-inset-bottom,0px)); block-size: var(--ds-edge-screen-height); z-index: 9240; background: var(--ds-grond); overflow: hidden; }
+  .ds-command-edge-pane iframe { display: block; inline-size: 100%; block-size: 100%; border: 0; }
+  .ds-command-pane[data-main-order="0"] { order: 0; }
+  .ds-command-pane[data-main-order="1"] { order: 1; }
+  .ds-edge-call { display: flex; align-items: center; gap: var(--ds-ruimte-4); min-block-size: 64px; padding-inline: var(--ds-ruimte-6); color: var(--ds-cover-inkt); background: var(--ds-cover-grond); }
+  .ds-edge-call[hidden], .ds-edge-call button[hidden] { display: none; }
+  .ds-edge-call-status { flex: 1; min-inline-size: 0; font-size: var(--ds-maat-klein); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ds-edge-call-actions { display: flex; gap: var(--ds-ruimte-2); max-inline-size: 80%; overflow-x: auto; }
+  .ds-edge-call-actions button { flex: none; }
+  .ds-edge-call-button, .ds-edge-call-minimize { min-block-size: var(--ds-doel); padding-inline: var(--ds-ruimte-3); border: 1px solid var(--ds-glasrand); border-radius: var(--ds-radius-capsule); color: var(--ds-cover-inkt); background: var(--ds-cover-grond); font: 500 var(--ds-maat-klein)/1.5 var(--ds-letter-tekst); cursor: pointer; }
+  .ds-edge-call-minimize { position: absolute; inset-block-start: var(--ds-ruimte-6); inset-inline-end: var(--ds-ruimte-6); z-index: 10; }
+  .ds-edge-call-screen { position: fixed; inset-block: 72px 200px; inset-inline: 0; z-index: 9300; display: none; flex-direction: column; color: var(--ds-cover-inkt); background: var(--ds-cover-grond); pointer-events: auto; }
+  .ds-edge-call-screen.open { display: flex; }
+  .ds-edge-call-screen > video { min-block-size: 0; }
+  .ds-edge-call-screen { overflow: hidden; }
+  .ds-command-workspace[data-call-open="true"] .ds-command-edge-pane { inset-block-end: calc(200px + env(safe-area-inset-bottom,0px)); }
+  .ds-command-workspace[data-call-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(144px + env(safe-area-inset-bottom,0px)); }
+  .ds-command-workspace[data-call-open="true"][data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 200px + env(safe-area-inset-bottom,0px)); }
+  .ds-command-workspace[data-call-open="true"][data-edge-expanded="true"] { --ds-edge-screen-height: min(65dvh,680px,calc(100dvh - 444px)); }
+  @media (min-width: 1000px) {
+    /* Beide werkbladen volgen dezelfde werkruimte, ook als die smaller is dan
+       het venster. Een vast viewport-adres zou onder de zijrail verdwijnen. */
+    .ds-command-main:has(.ds-command-pane) { position: absolute; }
+    .ds-command-workspace.rtg-ss-workspace .ds-command-main:has(.ds-command-pane) { inset-inline-start: var(--rtg-workspace-wide,360px); }
+    .ds-command-workspace.rtg-ss-panel .ds-command-main:has(.ds-command-pane) { inset-inline-start: var(--rtg-workspace-panel,360px); }
+    .ds-command-workspace .ds-command-edge-pane { position: absolute; inset-block-start: 100%; inset-block-end: auto; }
+    .ds-command-pane:not(.ds-command-edge-pane):not(.ds-command-main-selected) { display: block; } }
+  @media (max-width: 999px) {
+    .ds-edge-command__nav { grid-template-columns: minmax(0,640px); justify-content: center; padding-inline: var(--ds-ruimte-4); }
+    .ds-edge-command__nav::before, .ds-edge-command__nav::after { display: none; }
+    .ds-edge-command__signature, .ds-edge-command__context { display: none; }
+  }
+  @media (max-width: 639px) {
+    .ds-edge-command__nav { min-block-size: 72px; padding-inline: var(--ds-ruimte-1); gap: 0; }
+    .ds-edge-command__dock { grid-template-columns: 1fr 1fr 76px 1fr 1fr; min-block-size: 62px; padding-inline: var(--ds-ruimte-1); margin-inline: var(--ds-ruimte-2); }
+    .ds-edge-command__nav .ds-edge-command__button { font-size: .65rem; padding-inline: var(--ds-ruimte-1); }
+    .ds-edge-command__lips { padding-inline: var(--ds-ruimte-2); }
+    .ds-edge-command__toolbar { gap: var(--ds-ruimte-2); padding-inline: var(--ds-ruimte-2); }
+    .ds-edge-command__toolbar strong { margin-inline-start: var(--ds-ruimte-3); }
+    .ds-edge-command__toolbar .ds-edge-command__button:last-child { margin-inline-end: var(--ds-ruimte-3); }
+    .ds-edge-command__toolbar .ds-edge-command__button { padding-inline: var(--ds-ruimte-2); font-size: var(--ds-maat-meta); }
+    .ds-edge-command__toolbar .ds-edge-command__caption { display: none; }
+    .ds-command-workspace { --ds-edge-screen-height: 150px; }
+    .ds-command-main:has(.ds-command-pane) { inset-block-start: 48px; inset-block-end: calc(72px + env(safe-area-inset-bottom,0px)); }
+    .ds-command-workspace[data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 128px + env(safe-area-inset-bottom,0px)); }
+    .ds-command-edge-pane { inset-block-end: calc(128px + env(safe-area-inset-bottom,0px)); }
+    .ds-command-workspace[data-call-open="true"] .ds-command-edge-pane { inset-block-end: calc(192px + env(safe-area-inset-bottom,0px)); }
+    .ds-command-workspace[data-call-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(136px + env(safe-area-inset-bottom,0px)); }
+    .ds-command-workspace[data-call-open="true"][data-edge-open="true"] .ds-command-main:has(.ds-command-pane) { inset-block-end: calc(var(--ds-edge-screen-height) + 192px + env(safe-area-inset-bottom,0px)); }
+    .ds-edge-call { padding-inline: var(--ds-ruimte-2); gap: var(--ds-ruimte-2); }
+  }
+  @media (prefers-reduced-motion: reduce) { .ds-edge-command__lips:hover .ds-edge-art { transform: none; } }
+}

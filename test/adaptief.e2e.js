@@ -18,7 +18,7 @@
    overgeslagen. Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { laadScherm, startServer, stop, letOpFouten, browserOpties, geenBrowser, wachtOpRust, pasAppAdres } = require('./helper');
+const { laadScherm, startServer, maakBetaaldRtgTestaccount, stop, letOpFouten, browserOpties, geenBrowser, wachtOpRust, pasAppAdres } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -46,6 +46,8 @@ async function metLid(breedte, hoogte, fn) {
       email: 'adaptief' + process.pid + breedte + '@x.nl', phone: '0612345799',
       password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
     assert.ok(reg.token, 'lid-registratie geeft een token');
+    maakBetaaldRtgTestaccount(TMP, 'adaptief' + process.pid + breedte + '@x.nl');
+
     browser = await pw.chromium.launch(browserOpties(pw));
     const ctx = await browser.newContext({ viewport: { width: breedte, height: hoogte } });
     await ctx.route('**/api/onboarding/status', (r) => r.fulfill({
@@ -76,8 +78,8 @@ async function metLid(breedte, hoogte, fn) {
    keten werkt: declaratie -> brug -> balk -> terug het frame in. */
 async function metDocument(page, fn) {
   await page.evaluate(() => window.RTGCommand.open('/apps/office.html', 'Documenten'));
-  await page.waitForSelector('#rtgCommand .cmd-pane.actief iframe', { timeout: 20000 });
-  const fr = page.frameLocator('#rtgCommand .cmd-pane.actief iframe');
+  await page.waitForSelector('#rtgCommand .ds-command-pane.actief iframe', { timeout: 20000 });
+  const fr = page.frameLocator('#rtgCommand .ds-command-pane.actief iframe');
   await fr.locator('text=Zakelijke brief').first().waitFor({ timeout: 25000 });
   await fr.locator('text=Zakelijke brief').first().click();
   await page.waitForSelector('#rtgCommand .cmd-balk[data-zone="acties"]', { state: 'attached', timeout: 20000 });
@@ -139,7 +141,7 @@ test('de contextuele schilbalk', { skip: geenBrowser(pw), concurrency: false }, 
 
       // en een tik erop opent het werkblad meteen -- geen tussenstap
       await acties.first().click();
-      await page.waitForSelector('#rtgCommand .cmd-pane', { timeout: 20000 });
+      await page.waitForSelector('#rtgCommand .ds-command-pane', { timeout: 20000 });
     });
   });
 
@@ -251,7 +253,7 @@ test('de contextuele schilbalk', { skip: geenBrowser(pw), concurrency: false }, 
         await page.locator('.rtg-adaptive-controls .cmd-actie').first().click();
         await wachtOpRust(page);
         const na = await fr.locator('#tekst').innerHTML();
-        assert.notEqual(na, voor, 'een tik in de balk hoort het document te veranderen');
+        assert.notEqual(na, voor, 'een tik in de balk hoort het document te veranderen: ' + JSON.stringify(await page.evaluate(() => ({ rail: window.RTGRail && RTGRail.staat(), context: RTGAdaptief.context().bron }))));
         assert.ok(/<b>|<strong>/i.test(na), 'er hoort vette tekst te staan');
       });
     });
@@ -324,14 +326,14 @@ test('een appblad heeft één scrollbaan en één Edge', { skip: geenBrowser(pw)
   await metLid(390, 844, async (page) => {
     await page.evaluate(() => window.RTGCommand.open('/apps/geld.html', 'Geld'));
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const doc = f && f.contentDocument;
       return doc && doc.documentElement &&
         doc.documentElement.classList.contains('rtg-command-blad') && doc.querySelector('#standen');
     }, null, { timeout: 20000 });
 
     const voor = await page.evaluate(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const doc = f.contentDocument, balk = doc.querySelector('#standen');
       return {
         lokaleBalk: f.contentWindow.getComputedStyle(balk).display,
@@ -344,17 +346,17 @@ test('een appblad heeft één scrollbaan en één Edge', { skip: geenBrowser(pw)
 
     await page.evaluate(() => {
       window.scrollTo(0, 0);
-      document.querySelector('#rtgCommand .cmd-pane.actief iframe').contentWindow.scrollTo(0, 0);
+      document.querySelector('#rtgCommand .ds-command-pane.actief iframe').contentWindow.scrollTo(0, 0);
     });
     await page.mouse.move(195, 420);
     await page.mouse.wheel(0, 500);
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return f && f.contentWindow.scrollY > 0;
     }, null, { timeout: 5000 });
     const banen = await page.evaluate(() => ({
       ouder: window.scrollY,
-      blad: document.querySelector('#rtgCommand .cmd-pane.actief iframe').contentWindow.scrollY
+      blad: document.querySelector('#rtgCommand .ds-command-pane.actief iframe').contentWindow.scrollY
     }));
     assert.equal(banen.ouder, 0, 'de appschil scrolt naast het actieve werkblad');
     assert.ok(banen.blad > 0, 'de inhoud van het actieve werkblad scrolt niet');
@@ -367,7 +369,7 @@ test('een appblad heeft één scrollbaan en één Edge', { skip: geenBrowser(pw)
 
     await page.locator('.rtg-adaptive-controls .rtg-adaptive-sheet-action', { hasText: 'Betalen' }).click();
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return f && f.contentWindow.location.hash === '#betalen';
     }, null, { timeout: 5000 });
   });

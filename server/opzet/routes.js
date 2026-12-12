@@ -33,7 +33,7 @@
 
 module.exports = function hangRoutesOp(kern) {
   const { db, save, crypto, schoon, sseToCustomer, accounts, anthropic,
-    beveilig, logboek, fs, path, DATA_DIR, rtf, gidsHaal, keyVanCodenaam, leeftijdVan, leeftijdInstr } = kern;
+    beveilig, fs, path, DATA_DIR, rtf, gidsHaal, keyVanCodenaam, leeftijdVan, leeftijdInstr } = kern;
 
   /* DE DOMEINGRENS. Elke router krijgt vanaf hier geen kern meer maar een
      DOORKIJK op de kern die alleen doorlaat wat dat domein in GRENZEN.json heeft
@@ -48,6 +48,7 @@ module.exports = function hangRoutesOp(kern) {
      De belofte hieronder -- "met RTG_DOMAINS draait dit proces alleen die
      domeinen" -- is hier voor het eerst meer dan een belofte: een domein KAN nu
      niet meer bij het werk van een ander. */
+  require('./routetoegang')(kern);
   const grens = require('./domeingrens').maakVoor(kern);
   /* Welke domeinen dit proces bedient. Standaard alle (een proces, gedeeld
      geheugen, zoals nu). Met RTG_DOMAINS=member,social draait dit proces alleen

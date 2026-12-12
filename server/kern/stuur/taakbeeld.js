@@ -10,11 +10,12 @@
                         mens. Wat het MODEL aanleverde (het doel, de bedoelde
                         uitkomst per stap) staat er met `herkomst: 'model'` bij
                         en draagt nooit een stand.
-     de uitvoeringen    wat stuurRoep werkelijk teruggaf (./lusstap.js): een
-                        2xx zonder voorstel is uitgevoerd, een 428 met een
-                        goedkeuring wacht op een mens, al het andere is
-                        geweigerd. Het plan zelf (`pad: 'plan'`) is NOOIT een
-                        uitvoering.
+     de aanroepen       wat stuurRoep werkelijk teruggaf (./lusstap.js), met
+                        het servergekozen beleidsniveau. Lezen is GELEZEN;
+                        een bekende mutatie met 2xx is UITGEVOERD. Zonder
+                        bekende betekenis is de uitkomst ONBEVESTIGD. Een
+                        goedkeuring wacht op een mens; fouten zijn geweigerd.
+                        Het plan zelf is NOOIT een uitvoering.
 
    DAT LAATSTE WAS EEN ECHT GEBREK. De route zette `gedaan` op "er is een actie
    met een status onder de 400", en het gewogen plan staat in die lijst met 200.
@@ -22,7 +23,8 @@
    zeggen. `uitgevoerd` hieronder is de enige bron voor `gedaan`.
 
    DE STANDEN ZIJN DIE VAN shared/edge/actiestaat.js (GEBLOKKEERD, BESCHIKBAAR)
-   plus twee uitkomsten die alleen na een aanroep bestaan (UITGEVOERD, WACHT).
+   plus uitkomsten die alleen na een aanroep bestaan. UITGEVOERD beschrijft
+   een verwerkte mutatie, geen bewijs van externe acceptatie of levering.
    Er komt geen standmachine bij: een stap verandert hier niet van stand, het
    beeld wordt per beurt opnieuw uit de bronnen afgeleid. */
 'use strict';
@@ -54,9 +56,11 @@ function uitkomsten(acties) {
   for (const a of acties || []) {
     if (!a || !a.pad || a.pad === 'plan') continue;
     const st = typeof a.status === 'number' ? a.status : null;
-    const uitkomst = a.goedkeuring ? 'WACHT'
-      : (st !== null && st >= 200 && st < 300) ? 'UITGEVOERD'
-      : 'GEWEIGERD';
+    const succes = st !== null && st >= 200 && st < 300;
+    const uitkomst = a.goedkeuring ? 'WACHT' : !succes ? 'GEWEIGERD'
+      : a.niveau === NIVEAUS.lezen ? 'GELEZEN'
+      : [NIVEAUS.klein, NIVEAUS.voorstel].includes(a.niveau) ? 'UITGEVOERD'
+      : 'ONBEVESTIGD';
     per.set(a.pad, { pad: a.pad, status: st, uitkomst });
   }
   return per;
@@ -105,6 +109,8 @@ function taakBeeld({ vraag, sch, acties, plafond, concept }) {
   const plan = planBeeld(plannen.length ? plannen[plannen.length - 1].plan : null, per, plafond);
   const lijst = [...per.values()];
   const uitgevoerd = lijst.filter((u) => u.uitkomst === 'UITGEVOERD');
+  const gelezen = lijst.filter((u) => u.uitkomst === 'GELEZEN');
+  const onbevestigd = lijst.filter((u) => u.uitkomst === 'ONBEVESTIGD');
   return {
     begrepen: { vraag: tekst(vraag), onderwerp: sch && sch.onderwerp ? tekst(sch.onderwerp) : null,
       relatie: (sch && sch.relatie) || null },
@@ -112,10 +118,14 @@ function taakBeeld({ vraag, sch, acties, plafond, concept }) {
     concept: concept || null,
     plan,
     uitgevoerd,
+    gelezen,
+    onbevestigd,
     wachtOpBevestiging: lijst.filter((u) => u.uitkomst === 'WACHT').map((u) => u.pad),
     geweigerd: lijst.filter((u) => u.uitkomst === 'GEWEIGERD').map((u) => u.pad),
     grens: uitgevoerd.length
-      ? 'Alleen wat als uitgevoerd is gemarkeerd, is gebeurd; de rest is een voorstel.'
+      ? 'De gemarkeerde handelingen zijn verwerkt. Dat bevestigt nog geen boeking, betaling of levering.'
+      : onbevestigd.length ? 'Een of meer uitkomsten zijn nog niet bevestigd.'
+      : gelezen.length ? 'De informatie is opgehaald. Er is niets gewijzigd, ingediend, geboekt of betaald.'
       : concept ? 'Er is niets ingediend, geboekt of betaald. Dit is een voorbereiding.'
       : 'Er is niets uitgevoerd. Wat hier staat is een voorstel van Rahul, gewogen door RTG.'
   };
@@ -123,11 +133,14 @@ function taakBeeld({ vraag, sch, acties, plafond, concept }) {
 
 /* DE EINDTEKST VAN EEN LUS ZONDER WOORDEN VAN HET MODEL. Hier stond in
    ./lus.js en ./lus-zwaar.js `tekst || 'Gedaan.'`: een leeg antwoord werd
-   "Gedaan." ook als er niets was gedaan. Nu alleen als stuurRoep echt iets
-   uitvoerde; anders blijft het leeg, en dan antwoordt het gesprek. */
+   "Gedaan." ook als er niets was gedaan. Een leesaanroep meldt nu alleen
+   opgehaalde informatie; een ontbrekende betekenis bevestigt niets. */
 function eindtekst(tekst, acties) {
   if (tekst) return tekst;
-  return [...uitkomsten(acties).values()].some((u) => u.uitkomst === 'UITGEVOERD') ? 'Gedaan.' : '';
+  const uit = [...uitkomsten(acties).values()];
+  if (uit.some(u => u.uitkomst === 'UITGEVOERD')) return 'De handeling is verwerkt.';
+  if (uit.some(u => u.uitkomst === 'ONBEVESTIGD')) return 'De uitkomst is nog niet bevestigd.';
+  return uit.some(u => u.uitkomst === 'GELEZEN') ? 'De informatie is opgehaald.' : '';
 }
 
 module.exports = { taakBeeld, uitkomsten, eindtekst, VOOR_MENS };

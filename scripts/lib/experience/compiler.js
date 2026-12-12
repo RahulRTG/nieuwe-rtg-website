@@ -4,15 +4,14 @@ const fs = require('node:fs'), path = require('node:path');
 const identity = require('../../../public/shared/rtg-world-identity');
 const manifests = require('../../../server/kern/experience/manifesten');
 const { routesInBron } = require('../routes');
+const { selectie } = require('../schermbronnen');
 function files(dir) {
   return fs.readdirSync(dir, {recursive:true}).filter(f => /\.(js|html|css|json|yml|yaml)$/.test(f))
     .map(f => path.join(dir,f)).sort();
 }
 function inventory(root) {
-  const paths = files(path.join(root,'public/apps')).filter(f => f.endsWith('.html'))
-    .map(f => '/' + path.relative(path.join(root,'public'),f).replace(/\\/g,'/'))
-    .filter(route => identity.classify(route) !== 'redirect');
-  return paths.map(route => ({id:'screen:'+route,route,world:identity.classify(route),coverage:'NOT_MODELED'}));
+  return selectie('app-interfaces', root).documenten
+    .map(({id,route}) => ({id,route,world:identity.classify(route),coverage:'NOT_MODELED'}));
 }
 function compile(root, constitution, journeys) {
   const errors = [], nodes = inventory(root), edges = [], ids = new Set(), proofIds = new Set();
@@ -83,6 +82,7 @@ function compile(root, constitution, journeys) {
       else edges.push({from:'intent:'+j.id,to:'proof:'+owner.id+':'+id});
     }
   }
-  return {valid:!errors.length,errors,nodes,edges,worlds:manifests.publiek(),journeys};
+  return {valid:!errors.length,errors,nodes,edges,worlds:manifests.publiek(),journeys,
+    broninventaris:selectie('app-interfaces', root).verantwoording};
 }
 module.exports = {compile,inventory,files};

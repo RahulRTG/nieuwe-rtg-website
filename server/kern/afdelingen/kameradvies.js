@@ -22,7 +22,7 @@ module.exports = (ctx) => {
 
   // Het regelgebaseerde advies: puur uit de eigen cijfers, altijd iets zinnigs,
   // ook zonder AI-sleutel. Kort en concreet, geen verzonnen getallen.
-  function regelAdvies(k, open, sig) {
+  function kamerKnelpuntAdvies(k, open, sig) {
     const uit = [];
     for (const s of sig.slice(0, 4)) uit.push(s);
     if (open.length >= 5) uit.push(open.length + ' taken staan open in deze kamer; kies de drie die vandaag het meest opleveren en parkeer de rest bewust.');
@@ -42,7 +42,7 @@ module.exports = (ctx) => {
     if (k.error) return k;
     const open = taken(id).filter(t => !t.af);
     const sig = voorstellenVoor(id);
-    const regels = regelAdvies(k, open, sig);
+    const regels = kamerKnelpuntAdvies(k, open, sig);
     const v = String(vraag || '').replace(/[<>]/g, '').trim().slice(0, 300);
 
     if (anthropic) {

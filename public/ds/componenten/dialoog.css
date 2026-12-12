@@ -9,6 +9,12 @@
     border-radius: var(--ds-radius-systeem);
     box-shadow: var(--ds-schaduw-systeem);
   }
+  .ds-dialoog--appmedia, .ds-dialoog--appmedia * { box-sizing: border-box; min-inline-size: 0; }
+  .ds-dialoog--appmedia { margin: auto; max-block-size: calc(100dvh - 2 * var(--ds-goot)); overflow-y: auto; font-family: var(--ds-letter-tekst); line-height: 1.55; }
+  .ds-dialoog--appmedia[open] { display: grid; gap: var(--ds-ruimte-4); }
+  .ds-dialoog--appmedia h2 { font-family: var(--ds-letter-display); font-size: var(--ds-maat-kop); }
+  .ds-dialoog--appmedia img { max-inline-size: 100%; block-size: auto; }
+  .ds-dialoog--appmedia input[type="file"] { padding-block: var(--ds-ruimte-3); }
   .ds-dialoog::backdrop { background: var(--ds-glas); }
   /* Vol: een Detail of Taak die het scherm overneemt (het verblijfsblad).
      Op de telefoon het hele scherm, daarboven een ruim venster. */

@@ -19,10 +19,26 @@ const duurzaamheid = require('./duurzaamheid');
 
 function maakDossier(getUserById) {
   /* ---------- ledeninhoud per persoon (eigen boekingen/betalingen) ---------- */
-  function getMemberState(userId) {
+  function getMemberState(userId, { streng = false } = {}) {
     const row = S.zin('SELECT id, member_state FROM users WHERE id = ?').get(userId);
-    if (!row || !row.member_state) return null;
-    try { return JSON.parse(gebonden.lees('member_state', row)); } catch (e) { return null; }
+    return leesDossier(row, streng);
+  }
+  function leesDossier(row, streng = false) {
+    if (!row || row.member_state == null) return null;
+    try {
+      const md = JSON.parse(gebonden.lees('member_state', row));
+      if (streng && (!md || typeof md !== 'object' || Array.isArray(md)))
+        throw new Error('Dossier heeft geen objectvorm.');
+      return md;
+    } catch (e) {
+      if (streng) throw Object.assign(new Error('Het verificatiedossier is niet betrouwbaar leesbaar.'),
+        { code: 'KYC_DOSSIER_ONLEESBAAR', status: 503 });
+      return null;
+    }
+  }
+  function verificatieWiswerk() {
+    return S.zin('SELECT id, member_state FROM users WHERE member_state IS NOT NULL').all()
+      .filter(row => leesDossier(row)?.verificatieWiswerk).map(row => row.id);
   }
   /* Het ledendossier gaat versleuteld de kolom in. Dat is geen luxe: hier staan
      de gesprekken met Rahul, de boekingen, de facturen en de geboortedatum, en
@@ -68,6 +84,37 @@ function maakDossier(getUserById) {
     else S.zin('UPDATE users SET verified = ? WHERE id = ?').run(status, userId);
     mirror.markUser(userId);
     return getUserById(userId);
+  }
+  /* Verificatiestatus en het versleutelde ledenstaat horen bij één besluit.
+
+     De oude route deed eerst setVerification() en daarna saveMemberState().
+     In productie konden beide zinnen wel in dezelfde requesttransactie vallen,
+     maar buiten die context (en bij een toekomstige route die een deel opvangt)
+     kon een gedeeltelijk KYC-besluit blijven staan. Deze gevel maakt de
+     schrijfgrens expliciet: SQLite krijgt één BEGIN/COMMIT en productie haakt
+     aan op de al geopende PostgreSQL-requesttransactie. */
+  function wijzigVerificatie(userId, { status, docFilename, memberState, verwacht } = {}) {
+    duurzaamheid.eisMutatie('KYC-verificatie en ledenstaat');
+    const schrijfDb = duurzaamheid.transactieDatabase() || S.db;
+    const eigenTransactie = !duurzaamheid.transactieDatabase();
+    if (eigenTransactie) schrijfDb.exec('BEGIN IMMEDIATE');
+    try {
+      if (verwacht) {
+        const huidig = getUserById(userId);
+        if (!huidig || ['verified', 'id_doc', 'member_state'].some(k => huidig[k] !== verwacht[k]))
+          throw Object.assign(new Error('Het verificatiedossier is intussen gewijzigd. Beoordeel het actuele bewijs opnieuw.'),
+            { code: 'KYC_DOSSIER_GEWIJZIGD', status: 409 });
+      }
+      if (docFilename !== undefined) S.zin('UPDATE users SET verified = ?, id_doc = ? WHERE id = ?').run(status, docFilename, userId);
+      else S.zin('UPDATE users SET verified = ? WHERE id = ?').run(status, userId);
+      if (memberState !== undefined) saveMemberState(userId, memberState);
+      if (eigenTransactie) schrijfDb.exec('COMMIT');
+      mirror.markUser(userId);
+      return getUserById(userId);
+    } catch (e) {
+      if (eigenTransactie) { try { schrijfDb.exec('ROLLBACK'); } catch (x) {} }
+      throw e;
+    }
   }
   function listByVerification(status) {
     return S.zin('SELECT * FROM users WHERE verified = ? ORDER BY created_at DESC').all(status);
@@ -115,7 +162,7 @@ function maakDossier(getUserById) {
     return u.id_doc || null;
   }
 
-  return { getMemberState, saveMemberState, wijzigMemberState, setVerification, listByVerification,
+  return { getMemberState, saveMemberState, wijzigMemberState, setVerification, wijzigVerificatie, listByVerification, verificatieWiswerk,
     conversations, ledenRegisterRijen, deleteUser };
 }
 

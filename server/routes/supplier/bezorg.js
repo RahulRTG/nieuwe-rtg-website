@@ -2,7 +2,8 @@
 const { coord } = require('../../kern/util');
 const { overgang } = require('../../kern/horeca/bezorgovergang');
 module.exports = (kern) => {
-  const { app, crypto, db, logActivity, magBezorgen, haversine, etaMinutes, managerOnly, notify, save, schoon, sseToCustomer, sseToOffice, sseToSupplier, supplierAuth, orderMetRef, ordersVanZaak } = kern;
+  const { app, crypto, db, logActivity, magBezorgen, haversine, etaMinutes, managerOnly, notify, save, schoon, sseToCustomer, sseToOffice, sseToSupplier, supplierAuth } = kern;
+  const { orderMetRef, ordersVanZaak } = kern.transactiesZaak;
 
 /* ================== de ophaal/bezorgdienst van de zaak ==================
    Beheer (assortiment + schakelaars) is voor managers; de bezorgersritten

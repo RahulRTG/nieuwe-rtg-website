@@ -117,6 +117,23 @@ test('de training van gisteren telt niet mee in het cijfer van vandaag', async (
     'alleen de minuten van die dag, en op die dag geschreven');
 });
 
+for (const [tijd, datum] of [['2026-12-10T23:15:00Z', '2026-12-11'], ['2026-06-05T22:15:00Z', '2026-06-06']])
+test('trainingslog en beweegmeting gebruiken dezelfde kalenderdag na lokale middernacht: ' + tijd, () => {
+  const db = { data: {} }, save = () => {}, nu = new Date(tijd);
+  const metingen = require('../server/kern/metingen')({ db, save });
+  const training = require('../server/kern/trainingsschema')({ db, save,
+    schoon: (s, n) => String(s || '').slice(0, n), crypto: require('crypto'), metingZet: metingen.metingZet });
+  const eerste = training.trainingDeed('kalenderlid', { wat: 'Wandeling', duurMin: 40 }, nu);
+  assert.equal(eerste.vandaag, datum);
+  assert.equal(eerste.gedaan[0].op, datum);
+  assert.equal(metingen.metingenVan('kalenderlid', nu).beeld.beweging.vandaag, 40);
+  const tweede = training.trainingDeed('kalenderlid', { wat: 'Tweede wandeling', duurMin: 20 }, nu);
+  const tweedeId = tweede.gedaan.find(g => g.wat === 'Tweede wandeling').id;
+  assert.equal(metingen.metingenVan('kalenderlid', nu).beeld.beweging.vandaag, 60);
+  training.trainingWegGedaan('kalenderlid', tweedeId, nu);
+  assert.equal(metingen.metingenVan('kalenderlid', nu).beeld.beweging.vandaag, 40);
+});
+
 test('de laatste training weghalen zet uw beweging niet op nul', async () => {
   /* Nul zou een bewering zijn die RTG niet kan doen: u kunt die dag ook zonder
      training hebben bewogen. De meting blijft staan zoals hij stond, en het
@@ -147,7 +164,7 @@ test('een mislukte schrijfactie staat in het antwoord en niet alleen in de logs'
 test('wat vandaag op schema staat, staat er zonder aansporing', async () => {
   /* Een training die op de dag van vandaag valt, want anders toetst dit een lege
      lijst -- en een lege lijst draagt vanzelf geen oordeel. */
-  const vandaagNr = new Date().getUTCDay() || 7;
+  const vandaagNr = require('../server/kern/tijdzone').weekdagIn(new Date()) || 7;
   await api('training/zet', { naam: 'Vandaag iets', dagen: String(vandaagNr), duurMin: 30 }, lid);
 
   const d = (await api('training', {}, lid)).body;

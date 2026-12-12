@@ -74,7 +74,10 @@
         : 'alleen lezen · van ' + r.body.door;
       $('#deelBtn').style.display = r.body.eigenaar ? '' : 'none';
       // Rahul leest tekst en dia's; op een formulier of schets heeft hij niets te zoeken
-      $('#aiBtn').style.display = magBewerken && r.body.soort !== 'formulier' && r.body.soort !== 'schets' && r.body.soort !== 'bord' ? '' : 'none';
+      stopRegelSpraak();
+      $('#aiScrim').classList.remove('open');
+      $('#aiBtn').style.display = r.body.soort === 'tekst' || (magBewerken && ['blad', 'presentatie'].includes(r.body.soort)) ? '' : 'none';
+      $('#regelHulpBtn').hidden = !['tekst', 'blad'].includes(r.body.soort) || (r.body.soort === 'blad' && !magBewerken);
       $('#presBtn').classList.toggle('h-weg', r.body.soort !== 'presentatie');
       $('#formBalk').classList.toggle('h-weg', r.body.soort !== 'blad');
       $('#tekstTools').classList.add('h-weg'); $('#bladTools').classList.add('h-weg');
@@ -98,8 +101,9 @@
     clearInterval(leesT);
     leesT = setInterval(function () {
       if (!open || vuil) return;
-      api('open', { id: open.id }).then(function (v) {
-        if (v.status !== 200 || v.body.gewijzigd === open.gewijzigd) return;
+      var doc = open;
+      api('open', { id: doc.id }).then(function (v) {
+        if (open !== doc || vuil || v.status !== 200 || v.body.werkstroomVersie === doc.werkstroomVersie) return;
         // wie een formulier aan het invullen is raakt zijn half getypte
         // antwoorden niet kwijt aan een verversing; nieuwe vragen komen
         // vanzelf bij de volgende keer openen
@@ -109,6 +113,8 @@
         // serverstand wordt nooit stil door de zichtbare oude tekst vervangen.
         if (document.activeElement && document.activeElement.id === 'tekst') return;
         open.gewijzigd = v.body.gewijzigd; open.inhoud = v.body.inhoud; open.werkstroom = v.body.werkstroom;
+        open.werkstroomVersie = v.body.werkstroomVersie;
+        open.titel = v.body.titel; $('#titel').value = v.body.titel;
         if (open.soort === 'blad') blad.laad(v.body.inhoud, magBewerken);
         else if (open.soort === 'presentatie') pres.laad(v.body.inhoud, magBewerken);
         else if (open.soort === 'formulier') formulier.laad(v.body.inhoud, magBewerken, open.id);
@@ -121,6 +127,7 @@
     }, 5000);
   }
   function sluitEditor() {
+    stopRegelSpraak();
     clearInterval(leesT); stopSamen(); $('#editor').classList.remove('aan');
     open = null; vuil = false; $('#voetbalk').textContent = ''; tekenTabs();
     // Show only the refreshed rows; a pending reply must not erase an open gesture.

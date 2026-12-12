@@ -27,6 +27,7 @@
    entiteit blijft, en het personeel houdt zijn dienstverband bij de entiteit.
    Dat is precies wat CONCERN.md §4 belooft. */
 'use strict';
+const bedrijfsprofiel = require('./bedrijfsprofiel');
 
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, findSupplier, tijdVandaag, opslag } = ctx;
@@ -73,22 +74,16 @@ module.exports = (ctx) => {
      WELK bewijs nodig is. Zonder bewijsfunctie gaat de deur niet open -- een
      ontbrekende controle is geen reden om iets toe te staan. */
   function vestigingUnit(v, code, magKoppelen) {
+    const fout = koppelFout(v, code, magKoppelen);
+    if (fout) return fout;
     const s = findSupplier(code);
-    if (!s) return { status: 404, error: 'Deze zaak bestaat niet.' };
     if ((v.units || []).includes(s.code)) return { ok: true, vestiging: vestigingBeeld(v) };
-    const bezet = Object.values(bak()).find(x => (x.units || []).includes(s.code));
-    if (bezet) {
-      return { status: 409, error: 'Deze zaak hoort al bij een andere vestiging.',
-        uitleg: 'Een zaak draait op één plek. Verplaatsen doet u door hem hier los te maken en daar aan te wijzen.' };
-    }
-    if (typeof magKoppelen !== 'function' || magKoppelen(s.code) !== true) {
-      return { status: 403, error: 'Deze zaak is niet van u.',
-        uitleg: 'Aanwijzen kan met een zaak waar u als beheerder in het personeelsregister staat, of die uit uw eigen aanvraag is voortgekomen.' };
-    }
     v.units = (v.units || []).concat(s.code);
     save();
     return { ok: true, vestiging: vestigingBeeld(v) };
   }
+
+  const { koppelFout, vestigingZaakVoorstel } = require("./vestiging-voorstel")({ findSupplier, bak, bedrijfsprofiel, db });
 
   function vestigingUnitLos(v, code) {
     const c = String(code || '').toUpperCase();
@@ -121,10 +116,12 @@ module.exports = (ctx) => {
       const s = findSupplier(code);
       return s ? { code: s.code, naam: s.name, genre: s.type } : { code, naam: null, genre: null, weg: true };
     });
+    const profiel = bedrijfsprofiel({ db, findSupplier }, v);
     return {
       id: v.id, entiteit: v.entiteit, naam: v.naam, plaats: v.plaats, adres: v.adres,
       land: v.land, vestigingsnummer: v.vestigingsnummer,
       units, aantalUnits: units.length,
+      bedrijfsprofiel: profiel,
       geopend: v.geopend, gesloten: v.gesloten || null, open: !v.gesloten
     };
   }
@@ -136,7 +133,17 @@ module.exports = (ctx) => {
     return Object.values(bak()).find(v => (v.units || []).includes(c)) || null;
   }
 
+  // De aanroeper levert uitsluitend zaakcodes uit de actuele beheerrelatie.
+  // Geen namen of locaties van reeds elders gekoppelde zaken teruggeven.
+  function vestigingKoppelkeuzes(codes) {
+    return [...new Set(codes)].sort().filter(code => !vestigingVanUnit(code)).map(code => {
+      const s = findSupplier(code);
+      return s ? { code: s.code, naam: s.name, genre: s.type } : null;
+    }).filter(Boolean);
+  }
+
   return { vestigingVind: vind, vestigingVanEntiteit: vanEntiteit,
     vestigingAlleVanEntiteit: alleVanEntiteit, vestigingNieuw, vestigingUnit,
-    vestigingUnitLos, vestigingSluit, vestigingBeeld, vestigingVanUnit };
+    vestigingUnitLos, vestigingSluit, vestigingBeeld, vestigingVanUnit, vestigingKoppelkeuzes,
+    vestigingZaakVoorstel };
 };

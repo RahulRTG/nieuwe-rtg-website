@@ -24,7 +24,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { startServer, elevateTier } = require('./helper');
+const { startServer } = require('./helper');
 
 let BASE;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bureau-'));
@@ -51,14 +51,31 @@ test.after(() => {
 let teller = 0;
 async function lidMet(tier) {
   const t = Date.now() + '' + (teller++);
-  const regTier = (tier === 'lifestyle' || tier === 'business') ? 'rtg' : tier;
-  const r = await json(await raw('/auth/register', { name: 'Lid ' + t, email: 'b' + t + '@v.test',
-    phone: '06' + String(t).slice(-8), password: 'geheim123', geboortedatum: '1980-05-05', tier: regTier }));
-  if (tier === 'lifestyle' || tier === 'business') await elevateTier(BASE, r.token, tier, await officeTok());
-  return r.token;
+  const email = 'b' + t + '@v.test';
+  require('./lib/historisch-account')(TMP, { name: 'Lid ' + t, email,
+    phone: '06' + String(t).slice(-8), password: 'geheim123', tier });
+  return (await json(await raw('/auth/login', { login: email, password: 'geheim123', pasApp: tier }))).token;
 }
 const tijdzone = require('../server/kern/tijdzone');
 const overDagen = n => tijdzone.plusDagen(tijdzone.datumIn(), n);
+
+test('modelvrij statusoverzicht respecteert pas en eigen dossier en voert niets uit', async () => {
+  const a = await lidMet('lifestyle'), b = await lidMet('business'), rtg = await lidMet('rtg');
+  const vraag = { opdracht: 'statusoverzicht' };
+  assert.equal((await bu('ai', vraag)).status, 401);
+  assert.equal((await bu('ai', vraag, rtg)).status, 403);
+  const gemaakt = await json(await bu('zaak/open', { idem: 'modelvrij-status-a', titel: 'Alleen van A', soort: 'bijzonder', domein: 'gelegenheden' }, a));
+  assert.ok(gemaakt.zaak);
+  const voor = await json(await bu('zaken', {}, a));
+  const r = await json(await bu('ai', vraag, a));
+  assert.equal(r.ai, false); assert.equal(r.handmatig, false);
+  assert.ok(r.regels.some(x => x.tekst === 'Alleen van A'));
+  const ander = await json(await bu('ai', { ...vraag, key: 'eigen', id: gemaakt.zaak.id }, b));
+  assert.equal(ander.handmatig, false);
+  assert.equal(ander.regels.some(x => x.tekst === 'Alleen van A'), false);
+  assert.equal((await bu('ai', { ...vraag, vraag: 'Bevestig nu' }, a)).status, 422);
+  assert.deepEqual(await json(await bu('zaken', {}, a)), voor);
+});
 
 /* Het kantoor rechtstreeks bouwen, voor de toetsen die geen server nodig hebben.
    De levensgraaf gaat er apart in: die is sinds deze ronde GEEN onderdeel meer

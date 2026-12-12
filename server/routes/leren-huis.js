@@ -34,7 +34,7 @@ module.exports = (kern) => {
   app.post('/api/rtf/leren/lijst-maak', huisPoort, viaHuis((mij, b) => leren.lijstMaak(mij, { naam: b.naam, paren: b.paren })));
   app.post('/api/rtf/leren/lijst-haal', huisPoort, viaHuis((mij, b) => leren.lijstHaal(mij, String(b.id || ''))));
   app.post('/api/rtf/leren/lijst-weg', huisPoort, viaHuis((mij, b) => leren.lijstWeg(mij, String(b.id || ''))));
-  app.post('/api/rtf/leren/lijst-ai', huisPoort, viaHuis((mij, b) => leren.lijstAi(mij, b.onderwerp, b.groep)));
+  app.post('/api/rtf/leren/lijst-ai', huisPoort, viaHuis((mij, b) => leren.lijstAi(mij, b.onderwerp, b.groep, b.vast)));
   app.post('/api/rtf/leren/overhoor-klaar', huisPoort, viaHuis((mij, b) => leren.overhoorKlaar(mij, String(b.id || ''), b.goed, b.totaal)));
   app.post('/api/rtf/leren/herhaal', huisPoort, viaHuis((mij) => leren.herhaalVandaag(mij)));
   app.post('/api/rtf/leren/herhaal-antwoord', huisPoort, viaHuis((mij, b) => leren.herhaalAntwoord(mij, { lijstId: b.lijstId, idx: b.idx, goed: b.goed === true })));
@@ -53,7 +53,7 @@ module.exports = (kern) => {
   app.post('/api/rtf/leren/taak-maak', huisPoort, viaHuis((mij, b) => leren.taakMaak(mij, { id: b.id, tekst: b.tekst })));
   app.post('/api/rtf/leren/taak-zet', huisPoort, viaHuis((mij, b) => leren.taakZet(mij, { id: b.id, taakId: b.taakId, af: b.af, claim: b.claim })));
   app.post('/api/rtf/leren/notitie', huisPoort, viaHuis((mij, b) => leren.notitie(mij, { id: b.id, tekst: b.tekst })));
-  app.post('/api/rtf/leren/project-ai', huisPoort, viaHuis((mij, b) => leren.projectAi(mij, { id: b.id, groep: b.groep })));
+  app.post('/api/rtf/leren/project-ai', huisPoort, viaHuis((mij, b) => leren.projectAi(mij, { id: b.id, groep: b.groep, sjabloon: b.sjabloon })));
   app.post('/api/rtf/leren/schrijf-opdracht', huisPoort, viaHuis((mij, b) => leren.schrijfOpdracht(b.groep, b.anders === true)));
   app.post('/api/rtf/leren/schrijf-feedback', huisPoort, viaHuis((mij, b) => leren.schrijfFeedback(mij, { tekst: b.tekst, opdracht: b.opdracht, groep: b.groep, buddy: b.buddy })));
   app.post('/api/rtf/leren/schrijf-bewaar', huisPoort, viaHuis((mij, b) => leren.schrijfBewaar(mij, { opdracht: b.opdracht, tekst: b.tekst, feedback: b.feedback })));

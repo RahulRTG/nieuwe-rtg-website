@@ -5,15 +5,15 @@
 'use strict';
 
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
-const OVERSLAAN = vereist('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
+verplicht('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist een echte PostgreSQL');
 
 test('Foundation-persoonscode is één multi-instance collectietransactie',
-  { skip: OVERSLAAN }, async () => {
+  async () => {
     const { merge3 } = require('../server/db');
     const { maakPg } = require('../server/pg');
     const kluis = require('../server/kluis');
@@ -25,11 +25,16 @@ test('Foundation-persoonscode is één multi-instance collectietransactie',
       await a.pool.query('DROP SEQUENCE IF EXISTS kv_ver_seq');
       await a.schema();
       await a.flush({ rtfos: {
+        steden: [{ id: 's-kantoor', naam: 'Stad', status: 'actief',
+          vlaggen: ['volunteer_management', 'individual_cases'] }],
+        zetels: [{ key: 'werker-1', stad: 's-kantoor', rol: 'stadsbestuur' }],
+        casussen: [{ id: 'c-kantoor', stad: 's-kantoor', codenaam: 'HV-1' }],
         vrijwilligers: [
           { id: 'v-race', naam: 'Race', persoonscode_id: null },
           { id: 'v-fout', naam: 'Rollback', persoonscode_id: null },
           { id: 'v-los', naam: 'Los', persoonscode_id: null },
-          { id: 'v-overlap', naam: 'Overlap', persoonscode_id: null }
+          { id: 'v-overlap', naam: 'Overlap', persoonscode_id: null },
+          { id: 'v-kantoor', stad: 's-kantoor', naam: 'Kantoor', status: 'actief' }
         ], codelevenscycli: [], audit: []
       } }, true);
 
@@ -169,6 +174,37 @@ test('Foundation-persoonscode is één multi-instance collectietransactie',
         'een live collision draaide de transactionele securitybinding terug');
       assert.ok(waar.audit.some(x => x.id === 'live-overlap'),
         'een gewone live mutatie tijdens PG-I/O ging verloren');
+
+      // Nu ook de echte domeinmodules, niet alleen de code-engine. Uitgeven,
+      // roteren en intrekken lopen door dezelfde kantoorgrens op twee instances.
+      const context = (pg, data) => require('../server/kern/rtfos/basis')({
+        db: { writable: true, data }, save() {}, crypto,
+        boardroomWie: req => req.key, magBoardroom: () => false,
+        bewerkCollectie: (sleutel, werk) => pg.bewerkCollectie(sleutel, data, werk)
+      });
+      const ctxA = context(a, dataA), ctxB = context(b, dataB);
+      for (const soort of ['vrijwilliger', 'deelnemer']) {
+        const maak = require('../server/kern/rtfos/' + soort + 'portaal');
+        const pa = maak(ctxA, {}), pb = maak(ctxB, {});
+        const id = soort === 'vrijwilliger' ? 'v-kantoor' : 'c-kantoor';
+        const req = { key: 'werker-1' };
+        const uit = await Promise.all([pa.codeVoor(req, id, {}), pb.codeVoor(req, id, {})]);
+        assert.equal(uit.filter(r => r.ok).length, 1, soort + ': dubbele uitgifte');
+        assert.equal(uit.filter(r => r.status === 409).length, 1);
+        const eerste = uit.find(r => r.ok);
+        const nieuw = await pb.codeRoteren(req, id, { reden: 'vernieuwen' });
+        assert.equal(nieuw.ok, true);
+        assert.equal((await pa.portaal(eerste.code)).status, 403, 'oude code werkt na rotatie');
+        assert.equal((await pa.codeIntrekken(req, id, 'stop')).ok, true);
+        assert.equal((await pb.portaal(nieuw.code)).status, 403, 'andere instance ziet de intrekking niet');
+        const bewaard = await leesWaar(a);
+        const regels = bewaard.codelevenscycli.filter(c => c.onderwerp.id === id);
+        assert.equal(regels.length, 2);
+        assert.ok(regels.every(c => c.ingetrokken_at));
+        const prefix = soort === 'vrijwilliger' ? 'vrijwilliger' : 'casus';
+        assert.equal(bewaard.audit.filter(r => r.wat.startsWith(prefix + '.code-')).length,
+          soort === 'vrijwilliger' ? 6 : 3, 'elke geslaagde kantoorhandeling draagt een auditregel');
+      }
     } finally {
       await a.sluit();
       await b.sluit();

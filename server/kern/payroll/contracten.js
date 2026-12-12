@@ -78,7 +78,7 @@ function maakContracten({ opslag, save, nu }) {
 
   /* De versie die gold op een dag. Dit is de enige manier waarop de loonmotor
      aan een contract mag komen. */
-  function opDatum(code, staffId, datum, nr) {
+  function arbeidscontractOpDatum(code, staffId, datum, nr) {
     const d = String(datum || '').slice(0, 10);
     if (!isDatum(d)) return null;
     const geldig = versiesVan(code, staffId, nr).filter(v => v.vanaf <= d && (!v.tot || v.tot >= d));
@@ -94,7 +94,7 @@ function maakContracten({ opslag, save, nu }) {
 
   const geschiedenis = (code, staffId, nr) => versiesVan(code, staffId, nr).slice();
 
-  return { leg, opDatum, nummersVan, geschiedenis, keur, SOORTEN, BETALING };
+  return { leg, opDatum: arbeidscontractOpDatum, nummersVan, geschiedenis, keur, SOORTEN, BETALING };
 }
 
 module.exports = { maakContracten, keur, SOORTEN, BETALING };

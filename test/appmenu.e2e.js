@@ -33,7 +33,7 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, edgeActies, volgVerzoeken, wachtOpRust, wachtTot } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount, laadPlaywright, browserOpties, geenBrowser, edgeActies, volgVerzoeken, wachtOpRust, wachtTot } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -73,6 +73,7 @@ async function metLid(fn) {
   let browser;
   try {
     const tok = await lidToken(base, 'appmenu' + process.pid + '@x.nl');
+    maakBetaaldRtgTestaccount(TMP, 'appmenu' + process.pid + '@x.nl');
     browser = await pw.chromium.launch(browserOpties(pw));
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     /* DE INTAKE STAAT HIER BUITEN, EN DAT MOET VIA DE STATUS.
@@ -164,22 +165,9 @@ async function wachtWerelden(page) {
    horen, en de nav draagt alleen nog werelden. De voet (Rahul, Instellingen,
    Pagina-instellingen) staat in .cmd-bankvoet en niet hierin. */
 async function werelden(page) {
-  return page.evaluate(() => {
-    const nav = document.querySelector('#rtgCommand .cmd-nav');
-    const koppen = [...nav.querySelectorAll('.cmd-kop')].map((k) => k.textContent.trim());
-    const uit = [];
-    for (const el of [...nav.children]) {
-      if (el.tagName !== 'BUTTON') continue;
-      const r = el.getBoundingClientRect();
-      uit.push({
-        url: el.dataset.url || '', naam: el.textContent.trim(),
-        glyf: !!el.querySelector('.cmd-glyf svg'),
-        breed: Math.round(r.width), hoog: Math.round(r.height),
-        top: Math.round(r.top)
-      });
-    }
-    return { koppen, werelden: uit };
-  });
+  return page.locator('.ds-edge-command__dialog [data-edge-world]').evaluateAll(buttons=>({
+    werelden:buttons.map(el=>{const r=el.getBoundingClientRect();return {url:el.dataset.url,naam:el.textContent.trim(),glyf:!!el.querySelector('.cmd-glyf svg'),breed:r.width,hoog:r.height,top:r.top};})
+  }));
 }
 
 /* Open de zichtbare witte Edge-laag zoals een lid dat doet. De oude Command-
@@ -190,47 +178,21 @@ async function sluitEdgeWerkvlak(page) {
   if (await sluiten.isVisible()) await sluiten.click();
 }
 
-async function openEdge(page, gezicht) {
-  await page.waitForFunction(() => document.body.getAttribute('data-rtg-edge-2-rendered') === 'true' &&
-    document.querySelectorAll('.rtg-edge-chrome').length === 1, null, { timeout: 10000 });
-  const greep = page.locator('.rtg-edge-2-reveal');
-  if (await greep.isVisible()) await greep.click();
+async function openEdge(page) {
   await sluitEdgeWerkvlak(page);
-  const menu = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]');
-  await menu.waitFor({ state: 'visible', timeout: 5000 });
-  if (await page.locator('.rtg-edge-menu').getAttribute('aria-expanded') !== 'true') await menu.click();
-  await page.waitForSelector('.rtg-edge-index[aria-hidden="false"]', { timeout: 5000 });
-  if (gezicht) await page.locator('[role="tab"][data-edge-face="' + gezicht + '"]').click();
+  return require('./helper').edgeZoek(page,'');
 }
 
 async function openWereldWerkblad(page, url) {
-  await openEdge(page, 'all');
-  const deur = page.locator('.rtg-edge-smart-worlds a[href="' + url + '"]');
-  await deur.waitFor({ state: 'visible', timeout: 5000 });
-  await deur.click();
+  const dialog=await openEdge(page);
+  await dialog.locator('[data-edge-world][data-url="'+url+'"]').click();
 }
 
-/* De lade openen ALS hij dicht is. Nog een keer klikken sluit hem, en zolang hij
-   openstaat ligt hij over de greep heen -- dan wacht een klik zich dood op een
-   knop die eronder zit. Dat is precies wat er in de lus hieronder gebeurde. */
 async function openLade(page) {
-  if (await page.evaluate(() => !!document.querySelector('#rtgCommand.bank-open'))) return;
-  const lade = page.locator('#rtgCommand .cmd-lade');
-  if (!(await page.evaluate(() => matchMedia('(max-width:999px)').matches))) return; // breed: vaste rail
-  await page.waitForFunction(() => !document.querySelector('.rtg-edge-menu') ||
-    document.querySelector('.rtg-edge-menu[data-rtg-command-brug="true"]'), null,
-  { timeout: 5000 }).catch(() => {});
-  await sluitEdgeWerkvlak(page);
-  const edge = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]');
-  await edge.waitFor({ state: 'visible', timeout: 10000 });
-  if (await edge.isVisible()) {
-    await edge.click();
-    if (await page.evaluate(() => !!document.querySelector('#rtgCommand').__rtgSecondScreen)) {
-      const ruimte = page.locator('.rtg-edge-index[aria-hidden="false"] .rtg-edge-here-action').filter({ hasText: 'Uw ruimte' });
-      await ruimte.waitFor({ state: 'visible', timeout: 5000 }); await ruimte.click();
-    } else await require('./helper').edgeWerkbladen(page);
-  } else await lade.click();
-  await page.waitForSelector('#rtgCommand.bank-open', { timeout: 5000 });
+  if(await page.locator('#rtgCommand.bank-open').isVisible())return;
+  const dialog=await openEdge(page);
+  await dialog.getByRole('button',{name:'Uw ruimte',exact:true}).click();
+  await page.waitForSelector('#rtgCommand.bank-open',{state:'visible'});
 }
 
 test('Rahul heeft één balk en elk app-scherm houdt een veilige systeemdeur',
@@ -525,7 +487,7 @@ test('het beginscherm draagt geen gereedschapskist: het systeem komt van de witt
        geen zichtbare omweg meer; profiel, meldingen en weergave wonen in één
        warme laag die vanaf dezelfde hamburger bereikbaar is. */
     await openEdge(page, 'here');
-    const ruimte = page.locator('.rtg-edge-here-action', { hasText: 'Uw ruimte' });
+    const ruimte = page.getByRole('dialog',{name:'Uw commandocentrum',exact:true}).getByRole('button',{name:'Uw ruimte',exact:true});
     await ruimte.waitFor({ state: 'visible', timeout: 5000 });
     await ruimte.click();
     await page.waitForFunction(() => document.querySelector('#rtgCommand')
@@ -619,10 +581,10 @@ test('het witte Edge-menu zet de vier werelden bovenaan, en het springboard is w
     await wachtWerelden(page);
     await openEdge(page, 'all');
     const b = await page.evaluate(() => ({
-      koppen: [...document.querySelectorAll('.rtg-edge-face-all > h2')].map((k) => k.textContent.trim()),
-      werelden: [...document.querySelectorAll('.rtg-edge-smart-worlds a')].map((el) => {
+      koppen: [...document.querySelectorAll('.ds-edge-command__dialog section[aria-label="Uw vier werelden"] > h3')].map((k) => k.textContent.trim()),
+      werelden: [...document.querySelectorAll('.ds-edge-command__dialog [data-edge-world]')].map((el) => {
         const r = el.getBoundingClientRect();
-        return { url: new URL(el.href).pathname, naam: el.textContent.trim(),
+        return { url: el.dataset.url, naam: el.textContent.trim(),
           breed: Math.round(r.width), hoog: Math.round(r.height), top: Math.round(r.top) };
       })
     }));
@@ -633,7 +595,7 @@ test('het witte Edge-menu zet de vier werelden bovenaan, en het springboard is w
     assert.deepEqual(b.koppen, ['Uw vier werelden'],
       'het witte menu benoemt de vier werelden niet, gevonden: ' + b.koppen.join(', '));
     assert.deepEqual(b.werelden.map((w) => w.url),
-      ['/apps/wereld.html', '/apps/kantoor.html', '/apps/reizen.html', '/apps/foundation/index.html'],
+      ['/apps/rtg.html', '/apps/kantoor.html', '/apps/reizen.html', '/apps/foundation/os-publiek.html'],
       'het witte menu hoort exact LivingOS, WorkOS, TravelOS en FoundationOS bovenaan te dragen');
     const onzichtbaar = b.werelden.filter((w) => w.breed < 8 || w.hoog < 8);
     assert.deepEqual(onzichtbaar.map((w) => w.naam), [],
@@ -696,11 +658,11 @@ test('elke hoofdwereld houdt een volwaardig beeldmerk op de instappas',
     await page.setViewportSize({ width: 393, height: 852 });
     await page.goto(base + '/apps/app.html?pas=rtg', { waitUntil: 'domcontentloaded' });
     await wachtWerelden(page);
-    await openLade(page);
+    await openEdge(page);
 
     const b = await werelden(page);
-    assert.deepEqual(b.werelden.map((w) => w.url),
-      ['/apps/rtg.html', '/apps/kantoor.html', '/apps/reizen.html', '/apps/foundation/os-publiek.html'],
+    assert.deepEqual(b.werelden.map((w) => w.url).sort(),
+      ['/apps/rtg.html', '/apps/reizen.html', '/apps/kantoor.html', '/apps/foundation/os-publiek.html'].sort(),
       'de bank hoort exact LivingOS, WorkOS, TravelOS en FoundationOS te dragen');
     const kaal = b.werelden.filter((w) => !w.glyf);
     assert.deepEqual(kaal.map((w) => w.naam), [],
@@ -732,16 +694,16 @@ test('elke wereld in het witte Edge-menu opent ook echt zijn huis, als werkblad'
     await wachtWerelden(page);
 
     const homes = [
-      { naam: 'LivingOS', url: '/apps/wereld.html' },
+      { naam: 'LivingOS', url: '/apps/rtg.html' },
       { naam: 'WorkOS', url: '/apps/kantoor.html' },
       { naam: 'TravelOS', url: '/apps/reizen.html' },
-      { naam: 'FoundationOS', url: '/apps/foundation/index.html' }
+      { naam: 'FoundationOS', url: '/apps/foundation/os-publiek.html' }
     ];
     for (const w of homes) {
       await openWereldWerkblad(page, w.url);
       await page.waitForFunction((url) => {
-        const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe') ||
-                  document.querySelector('#rtgCommand .cmd-pane iframe');
+        const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe') ||
+                  document.querySelector('#rtgCommand .ds-command-pane iframe');
         return !!(f && f.getAttribute('src') === url);
       }, w.url, { timeout: 10000 });
       // en we zijn de werktafel niet kwijtgeraakt: een blad is geen navigatie
@@ -768,7 +730,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
     await wachtWerelden(page);
     await openWereldWerkblad(page, '/apps/reizen.html');
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const h = f && f.contentDocument && f.contentDocument.documentElement;
       /* TravelOS staat op het RTG Design System: het blad is er als de Cover er is. */
       return !!(h && h.classList.contains('rtg-command-mobiel') &&
@@ -785,9 +747,9 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     });
     const maat = await page.evaluate(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const doc = f.contentDocument;
-      const balk = document.querySelector('.rtg-adaptive-bar');
+      const balk = document.querySelector('.ds-edge-command__dock');
       const eigen = doc.querySelector('.hoofdtabs');
       /* Een ds-scherm draagt zijn eigen Edge; in een blad hoort die te wijken
          voor de ene Edge van de werktafel, en telt hij dus mee als onderbalk. */
@@ -797,7 +759,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
         el.getBoundingClientRect().height > 0);
       return {
         frameTop: Math.round(f.getBoundingClientRect().top),
-        schilbalk: zichtbaar(balk) && document.querySelectorAll('.rtg-adaptive-edge').length === 1,
+        schilbalk: zichtbaar(balk) && document.querySelectorAll('.ds-edge-command').length === 1,
         eigenBalk: zichtbaar(eigen),
         wereldbalk: zichtbaar(werelden),
         onderbalken: [balk, eigen, eigenEdge].filter(zichtbaar).length,
@@ -819,7 +781,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
       await require('./helper').edgeActies(page);
       await page.locator('.rtg-adaptive-controls [data-cap="' + id + '"]').click();
       await page.waitForFunction((naam) => {
-        const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+        const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
         const b = f && f.contentDocument && f.contentDocument.querySelector('[data-blad="' + naam + '"]');
         return !!(b && !b.hidden);
       }, blad, { timeout: 10000 });
@@ -840,7 +802,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
     'de TravelOS-handeling moet focus kunnen ontvangen');
     await toetsenbord.press('Enter');
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const b = f && f.contentDocument && f.contentDocument.querySelector('[data-blad="vandaag"]');
       const s = window.RTGAdaptief && window.RTGAdaptief.context().staat;
       return !!(b && !b.hidden && s && s['reizen.vandaag'] && s['reizen.vandaag'].aan);
@@ -853,7 +815,7 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
     await page.reload({ waitUntil: 'domcontentloaded' });
     await wachtWerelden(page);
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const b = f && f.contentDocument && f.contentDocument.querySelector('[data-blad="taxi"]');
       return !!(f && f.contentWindow.location.hash === '#taxi' && b && !b.hidden);
     }, null, { timeout: 20000 });
@@ -865,12 +827,12 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
        terugweg verdween de enige mobiele bediening na een werkbladwissel. */
     await openWereldWerkblad(page, '/apps/kantoor.html');
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return !!(f && f.getAttribute('src') === '/apps/kantoor.html');
     }, null, { timeout: 10000 });
     await openWereldWerkblad(page, '/apps/reizen.html');
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       if (!f || f.getAttribute('src') !== '/apps/reizen.html') return false;
       const c = window.RTGAdaptief && window.RTGAdaptief.context();
       return !!(c && c.bron === 'reizen.tabs' && c.acties.includes('reizen.taxi'));
@@ -882,14 +844,14 @@ test('TravelOS gebruikt mobiel één veilige onderbalk met alle vier reisbladen'
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return !!(f && f.contentDocument &&
         !f.contentDocument.documentElement.classList.contains('rtg-command-mobiel'));
     }, null, { timeout: 10000 });
     const bureau = await page.evaluate(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const tabs = f.contentDocument.querySelector('.hoofdtabs');
-      const schil = document.querySelector('.rtg-adaptive-bar');
+      const schil = document.querySelector('.ds-edge-command__dock');
       return { tabs: getComputedStyle(tabs).display !== 'none' && tabs.getBoundingClientRect().height > 0,
         schil: getComputedStyle(schil).display !== 'none' && schil.getBoundingClientRect().height > 0 };
     });
@@ -912,21 +874,20 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     await wachtWerelden(page);
     // Het openbare Living-register blijft via Werkbladen bereikbaar. De
     // wereldkiezer opent inmiddels de persoonlijke home /apps/wereld.html.
-    await openLade(page);
-    await page.locator('#rtgCommand .cmd-nav button[data-url="/apps/rtg.html"]').click();
+    await openWereldWerkblad(page,'/apps/rtg.html');
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return !!(f && f.contentDocument && /\/apps\/rtg\.html$/.test(f.contentWindow.location.pathname));
     }, null, { timeout: 20000 });
 
-    const living = page.frameLocator('#rtgCommand .cmd-pane.actief iframe');
+    const living = page.frameLocator('#rtgCommand .ds-command-pane.actief iframe');
     /* Sinds het huis drie standen heeft, staat de bank op een telefoon niet in
        beeld en woont Reizen onder de stand "Alles" -- een tik verder, zoals een
        lid het ook doet. */
     await living.locator('.standen button[data-paneel="alles"]').click();
     await living.locator('a[href="/apps/reizen-veilig.html"]:visible').first().click();
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const c = window.RTGAdaptief && window.RTGAdaptief.context();
       return !!(f && f.contentDocument && f.contentDocument.documentElement &&
         f.contentWindow.location.pathname === '/apps/reizen-veilig.html' &&
@@ -937,11 +898,11 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     const begin = await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const doc = f.contentDocument;
       return {
         acties: window.RTGAdaptief.context().acties,
-        schil: zichtbaar(document.querySelector('.rtg-adaptive-bar')) && document.querySelectorAll('.rtg-adaptive-edge').length === 1,
+        schil: zichtbaar(document.querySelector('.ds-edge-command__dock')) && document.querySelectorAll('.ds-edge-command').length === 1,
         bank: zichtbaar(doc.querySelector('#rvBank')),
         rahul: zichtbaar(doc.querySelector('#rvRahul')),
         /* Reizen & Veilig staat op het Design System: in een blad tekent het
@@ -961,28 +922,28 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     /* Ook een gewone specialist-link blijft hetzelfde directe werkblad. Zo'n
        route heeft geen embed-query, dus bewaakt de hostmarker zelf dat de
        TravelOS-balk en haar gereserveerde ruimte niet terugkomen. */
-    const rvFrame = page.frameLocator('#rtgCommand .cmd-pane.actief iframe');
+    const rvFrame = page.frameLocator('#rtgCommand .ds-command-pane.actief iframe');
     await rvFrame.locator('[data-specialisten] summary').click();
     await rvFrame.locator('[data-specialisten] a[href="/apps/vluchten.html"]').click();
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe'), doc = f && f.contentDocument;
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe'), doc = f && f.contentDocument;
       return !!(f && doc && doc.documentElement && f.contentWindow.location.pathname === '/apps/vluchten.html' &&
         doc.documentElement.classList.contains('rtg-command-mobiel') && doc.querySelector('html.ds-ingebed #inhoud'));
     }, null, { timeout: 20000 });
     /* Vluchten staat op het RTG Design System (TRAVELOS-MIGRATIE.md): ingebed
        bouwt de ds-schil geen eigen Edge, dus er is één eigenaar van de balk. */
     assert.deepEqual(await page.evaluate(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe'), doc = f.contentDocument;
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe'), doc = f.contentDocument;
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
-      return { eigenaren: [...document.querySelectorAll('.rtg-adaptive-bar'), doc.querySelector('.tos-nav'), doc.querySelector('.ds-edge__balk')].filter(zichtbaar).length,
+      return { eigenaren: [...document.querySelectorAll('.ds-edge-command__dock'), doc.querySelector('.tos-nav'), doc.querySelector('.ds-edge__balk')].filter(zichtbaar).length,
         travel: zichtbaar(doc.querySelector('.tos-nav')), ingebed: doc.documentElement.classList.contains('ds-ingebed'),
         kop: zichtbaar(doc.querySelector('.ds-kop')) };
     }), { eigenaren: 1, travel: false, ingebed: true, kop: false },
     'een gewone specialist-link brengt een tweede balk terug');
-    await page.evaluate(() => document.querySelector('#rtgCommand .cmd-pane.actief iframe').contentWindow.history.back());
+    await page.evaluate(() => document.querySelector('#rtgCommand .ds-command-pane.actief iframe').contentWindow.history.back());
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const c = window.RTGAdaptief && window.RTGAdaptief.context();
       return !!(f && f.contentWindow.location.pathname === '/apps/reizen-veilig.html' && c && c.bron === 'reizen-veilig.bank');
     }, null, { timeout: 20000 });
@@ -994,17 +955,17 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
 
     await kies('reisveilig.vervoer', 'Gaan');
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return !!(f && f.contentDocument && f.contentDocument.body &&
         f.contentWindow.location.pathname === '/apps/ov.html' &&
         f.contentDocument.documentElement.getAttribute('data-ds-ingebed') === '1' &&
-        document.querySelectorAll('#rtgCommand > .cmd-werk > .cmd-panes > .cmd-pane').length === 2);
+        document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane').length === 2);
     }, null, { timeout: 20000 });
     const vervoer = await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
-      const buiten = [...document.querySelectorAll('.rtg-adaptive-bar')];
-      const frames = [...document.querySelectorAll('#rtgCommand > .cmd-werk > .cmd-panes > .cmd-pane > iframe')];
+      const buiten = [...document.querySelectorAll('.ds-edge-command__dock')];
+      const frames = [...document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane > .ds-command-frame > iframe')];
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       const leaf = frames.find(f => f.contentWindow.location.pathname === '/apps/ov.html');
       const bank = rv.contentDocument.querySelector('#rvBank');
@@ -1033,25 +994,25 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     /* Keer naar het bronblad terug. Zijn zes handelingen moeten opnieuw aan de
        buitenbalk worden gemeld; daarna vervangt Navigatie alleen het rechterblad. */
     await page.evaluate(() => {
-      const frames = [...document.querySelectorAll('#rtgCommand > .cmd-werk > .cmd-panes > .cmd-pane > iframe')];
+      const frames = [...document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane > .ds-command-frame > iframe')];
       const i = frames.findIndex(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       document.querySelectorAll('#rtgCommand .cmd-balkblad')[i].click();
     });
     await page.waitForFunction(() => {
       const c = window.RTGAdaptief && window.RTGAdaptief.context();
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return !!(f && f.contentWindow.location.pathname === '/apps/reizen-veilig.html' &&
         c && c.bron === 'reizen-veilig.bank');
     }, null, { timeout: 10000 });
     await kies('reisveilig.reisblad', 'Reizen');
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const p = f && f.contentDocument && f.contentDocument.querySelector('[data-actief]');
       return !!(p && p.dataset.id === 'reisblad' && !p.querySelector('iframe'));
     }, null, { timeout: 10000 });
     await kies('reisveilig.navigatie', 'Navigatie');
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const doc = f && f.contentDocument;
       /* Navigatie staat sinds batch 4 van TRAVELOS-MIGRATIE.md op het Design
          System: in een blad tekent het geen tweede Edge en geen eigen kop
@@ -1061,24 +1022,24 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
         doc.documentElement.getAttribute('data-ds-ingebed') === '1' &&
         ![...doc.querySelectorAll('.ds-edge, .ds-kop')].some(el =>
           el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0) &&
-        document.querySelectorAll('#rtgCommand > .cmd-werk > .cmd-panes > .cmd-pane').length === 2);
+        document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane').length === 2);
     }, null, { timeout: 20000 });
 
     /* Een ingebed moduleblad toont geen eigen terug- of merklink. De verborgen
        actiebron blijft bestaan zodat de ouder-Edge haar acties kan dragen. */
-    assert.equal(await page.frameLocator('#rtgCommand .cmd-pane.actief iframe')
+    assert.equal(await page.frameLocator('#rtgCommand .ds-command-pane.actief iframe')
       .locator('.ds-kop:visible, .ds-kop__merk:visible').count(), 0, 'het ingebedde blad tekent toch een eigen kop');
-    assert.equal(await page.frameLocator('#rtgCommand .cmd-pane.actief iframe')
+    assert.equal(await page.frameLocator('#rtgCommand .ds-command-pane.actief iframe')
       .locator('a[href="/apps/app.html"]:visible').count(), 0,
     'een moduleblad biedt opnieuw een geneste app-shell aan');
 
     /* Ook een programmatische oude Homealias wordt door de host teruggenomen;
        de actieve taak blijft staan en er initialiseert geen child-Command. */
     await page.evaluate(() => {
-      document.querySelector('#rtgCommand .cmd-pane.actief iframe').contentWindow.location.href = '/apps/index.html';
+      document.querySelector('#rtgCommand .ds-command-pane.actief iframe').contentWindow.location.href = '/apps/index.html';
     });
     await page.waitForFunction(() => {
-      const r = document.getElementById('rtgCommand'), f = r.querySelector('.cmd-pane.actief iframe');
+      const r = document.getElementById('rtgCommand'), f = r.querySelector('.ds-command-pane.actief iframe');
       return r.dataset.rtgSecondScreen === 'panel' && f.contentWindow.location.pathname === '/apps/navigatie.html' &&
         !f.contentDocument.querySelector('#rtgCommand');
     }, null, { timeout: 20000 });
@@ -1089,18 +1050,18 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     await page.keyboard.press('Escape');
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.waitForFunction(() => {
-      const frames = [...document.querySelectorAll('#rtgCommand > .cmd-werk > .cmd-panes > .cmd-pane > iframe')];
+      const frames = [...document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane > .ds-command-frame > iframe')];
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       return !!(rv && !rv.contentDocument.documentElement.classList.contains('rtg-command-mobiel'));
     }, null, { timeout: 10000 });
     const bureau = await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
-      const frames = [...document.querySelectorAll('#rtgCommand > .cmd-werk > .cmd-panes > .cmd-pane > iframe')];
+      const frames = [...document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane > .ds-command-frame > iframe')];
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       const leaf = frames.find(f => f.contentWindow.location.pathname === '/apps/navigatie.html');
       return { bank: zichtbaar(rv.contentDocument.querySelector('#rvBank')),
-        schil: zichtbaar(document.querySelector('.rtg-adaptive-bar')) && document.querySelectorAll('.rtg-adaptive-edge').length === 1,
+        schil: zichtbaar(document.querySelector('.ds-edge-command__dock')) && document.querySelectorAll('.ds-edge-command').length === 1,
         kindnav: zichtbaar(leaf && leaf.contentDocument.querySelector('.tos-nav')),
         directeBladen: frames.length };
     });
@@ -1109,16 +1070,16 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
 
     await page.setViewportSize({ width: 393, height: 852 });
     await page.waitForFunction(() => {
-      const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       return !!(f && f.contentDocument && f.contentDocument.documentElement.classList.contains('rtg-command-mobiel'));
     }, null, { timeout: 10000 });
     assert.equal(await page.evaluate(() => {
       const zichtbaar = (el) => !!(el && el.ownerDocument.defaultView.getComputedStyle(el).display !== 'none' &&
         el.getBoundingClientRect().height > 0);
-      const frames = [...document.querySelectorAll('#rtgCommand > .cmd-werk > .cmd-panes > .cmd-pane > iframe')];
+      const frames = [...document.querySelectorAll('#rtgCommand > .ds-command-main > .ds-command-surfaces > .ds-command-pane > .ds-command-frame > iframe')];
       const rv = frames.find(f => f.contentWindow.location.pathname === '/apps/reizen-veilig.html');
       const leaf = frames.find(f => f.contentWindow.location.pathname === '/apps/navigatie.html');
-      return [document.querySelector('.rtg-adaptive-bar'), rv.contentDocument.querySelector('#rvBank'),
+      return [document.querySelector('.ds-edge-command__dock'), rv.contentDocument.querySelector('#rvBank'),
         leaf.contentDocument.querySelector('.tos-nav')].filter(zichtbaar).length;
     }), 1, 'na terugdraaien naar telefoon verschijnen de drie balken opnieuw');
 
@@ -1148,8 +1109,13 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     await los.evaluate(() => { document.querySelector('#rvPanes [data-actief] iframe').contentWindow.location.href = '/apps/reizen.html?embed=1#reizen'; });
     await los.waitForFunction(() => {
       const f = document.querySelector('#rvPanes [data-actief] iframe');
-      const tabs = f && f.contentDocument && f.contentDocument.querySelector('.hoofdtabs');
-      return !!(f && f.contentWindow.location.pathname === '/apps/reizen.html' &&
+      const doc = f && f.contentDocument;
+      const tabs = doc && doc.querySelector('.hoofdtabs');
+      /* location wisselt voordat het nieuwe document en zijn DS-schil klaar
+         zijn. Een nog ontbrekende tabrail is geen bewijs van onderdrukking. */
+      return !!(f && doc && doc.body && doc.body.dataset.dsReady === 'true' &&
+        doc.documentElement.getAttribute('data-ds-ingebed') === '1' &&
+        f.contentWindow.location.pathname === '/apps/reizen.html' &&
         f.contentWindow.location.search.includes('embed=1') && !f.contentDocument.querySelector('#rtgCommand') &&
         (!tabs || getComputedStyle(tabs).display === 'none'));
     }, null, { timeout: 20000 });
@@ -1172,7 +1138,7 @@ test('Reizen & Veilig opent vervoer als direct RTG-werkblad met één onderbalk'
     assert.deepEqual(deep, { bel: true, herstel: true, ai: true, pas: true, index: false },
       'de host verwart een Home-deeplink met kale Home');
     await page.evaluate(() => {
-      document.querySelector('#rtgCommand .cmd-pane.actief iframe').contentWindow.location.href = '/apps/app.html#ai';
+      document.querySelector('#rtgCommand .ds-command-pane.actief iframe').contentWindow.location.href = '/apps/app.html#ai';
     });
     await page.waitForURL(/\/apps\/app\.html#ai$/, { timeout: 20000 });
     await page.waitForFunction(() => document.querySelectorAll('#rtgCommand').length === 1 &&
@@ -1223,7 +1189,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
       const zichtbaar = (el) => !!(el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0);
       return { state: r.dataset.rtgSecondScreen, top: Math.round(rect.top), bottom: Math.round(innerHeight - rect.bottom),
         width: Math.round(rect.width), modules: r.querySelectorAll('[data-ss-module]').length,
-        balken: [document.querySelector('.rtg-adaptive-bar')].filter(zichtbaar).length,
+        balken: [document.querySelector('.ds-edge-command__dock')].filter(zichtbaar).length,
         overloop: b.scrollWidth > b.clientWidth,
         personal: document.body.hasAttribute('data-rtg-personal-surface'),
         quick: [...r.querySelectorAll('.rtg-ss-quick > .rtg-ss-quick-door')].map(x => x.textContent.replace('›', '').trim()),
@@ -1248,7 +1214,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     assert.equal(await page.evaluate(() => {
       const r = document.getElementById('rtgCommand');
       return r.dataset.rtgSecondScreen === 'panel' &&
-        !r.querySelector('.cmd-pane iframe[src*="/apps/app.html"]');
+        !r.querySelector('.ds-command-pane iframe[src*="/apps/app.html"]');
     }), true, 'een inboxlink naar Home bouwt de app-shell in een werkblad');
 
     await page.click('#rtgCommand [data-personal-action="appearance"]');
@@ -1257,7 +1223,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     const focusKnop = page.locator('#rtgCommand [data-ss-action="focus"]');
     await focusKnop.click();
     await page.waitForFunction(() => {
-      const r = document.getElementById('rtgCommand'), b = r.querySelector('.cmd-bank'), werk = r.querySelector('.cmd-werk');
+      const r = document.getElementById('rtgCommand'), b = r.querySelector('.cmd-bank'), werk = r.querySelector('.ds-command-main');
       return r.dataset.rtgSecondScreen === 'focus' && b.getAttribute('role') === 'dialog' &&
         b.contains(document.activeElement) && werk.hasAttribute('inert') && werk.getAttribute('aria-hidden') === 'true';
     });
@@ -1276,12 +1242,12 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     assert.equal(await page.evaluate(() => {
       const r = document.getElementById('rtgCommand');
       return document.activeElement === r.querySelector('[data-ss-action="focus"]') &&
-        !r.querySelector('.cmd-werk').hasAttribute('inert');
+        !r.querySelector('.ds-command-main').hasAttribute('inert');
     }), true, 'Focus herstelt de aanroeper of werkruimte niet');
     await page.click('#rtgCommand [data-ss-action="close"]');
     await page.waitForFunction(() => {
       const r = document.getElementById('rtgCommand');
-      const deur = document.querySelector('.rtg-adaptive-bar [data-rtg-adaptive-action="menu"]') ||
+      const deur = document.querySelector('.ds-edge-command__lips') ||
         r.querySelector('.cmd-lade');
       return r.dataset.rtgSecondScreen === 'peek' && document.activeElement === deur;
     });
@@ -1292,7 +1258,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     await page.click('#rtgCommand [data-ss-url="/apps/reizen.html#reizen"]');
     await page.waitForFunction(() => {
       const r = document.getElementById('rtgCommand');
-      const f = r.querySelector('.cmd-pane.actief iframe');
+      const f = r.querySelector('.ds-command-pane.actief iframe');
       return !!(f && f.contentWindow.location.pathname === '/apps/reizen.html' &&
         r.dataset.rtgSecondScreen === 'peek');
     }, null, { timeout: 20000 });
@@ -1303,7 +1269,7 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     }, null, { timeout: 10000 });
     assert.equal(await page.evaluate(() => {
       const r = document.getElementById('rtgCommand');
-      return [...document.querySelectorAll('.rtg-adaptive-bar')].filter(x => getComputedStyle(x).display !== 'none').length;
+      return [...document.querySelectorAll('.ds-edge-command__dock')].filter(x => getComputedStyle(x).display !== 'none').length;
     }), 1, 'na een moduleactie hoort nog steeds één onderdock zichtbaar te zijn');
     await page.click('#rtgCommand [data-ss-action="close"]');
     await page.keyboard.press('Escape');
@@ -1330,13 +1296,13 @@ test('RTG Second Screen groeit van Peek naar Focus zonder tweede navigatie',
     await page.waitForFunction(() => {
       const r = document.getElementById('rtgCommand'), out = document.querySelector('.rtguitvoer-knop');
       return !r.__rtgSecondScreen && !r.querySelector('.rtg-ss-shell') &&
-        r.querySelector('.cmd-nav').parentElement === r.querySelector('.cmd-bank') && !r.querySelector('.cmd-werk').inert &&
+        r.querySelector('.cmd-nav').parentElement === r.querySelector('.cmd-bank') && !r.querySelector('.ds-command-main').inert &&
         !!(out && out.isConnected);
     }, null, { timeout: 10000 });
     assert.equal(await page.evaluate(() => {
       const r = document.getElementById('rtgCommand'), out = document.querySelector('.rtguitvoer-knop');
       return !r.__rtgSecondScreen && !r.querySelector('.rtg-ss-shell') &&
-        r.querySelector('.cmd-nav').parentElement === r.querySelector('.cmd-bank') && !r.querySelector('.cmd-werk').inert &&
+        r.querySelector('.cmd-nav').parentElement === r.querySelector('.cmd-bank') && !r.querySelector('.ds-command-main').inert &&
         !!(out && out.isConnected);
     }), true, 'Second Screen laat na afbreken DOM, focus of uitvoerbediening achter');
     await page.close();

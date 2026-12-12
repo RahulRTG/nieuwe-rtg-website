@@ -44,7 +44,10 @@ const LEEG = {
   levensgraaf: { tower: () => ({ achterstallig: [], vensters: [] }) }
 };
 
-const motor = (over) => maakLevenslijn({ kern: Object.assign({}, LEEG, over || {}) }).levenslijn;
+const motor = (over) => {
+  const { entourage, paspoortGeboortejaarVan, ...overig } = Object.assign({}, LEEG, over || {});
+  return maakLevenslijn({ kern: { ...overig, paspoortLevensloop: { paspoortGeboortejaarVan }, rechterhandDossier: { entourage } } }).levenslijn;
+};
 const faseUit = (l, id) => l.fasen.find(f => f.id === id);
 
 /* Een leven waarin echt iets speelt: vwo afgerond, aan een universitaire

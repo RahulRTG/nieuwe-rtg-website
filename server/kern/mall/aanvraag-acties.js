@@ -35,7 +35,7 @@ function acties(a, actor) {
   return ids.filter(id => !actor.beleid || !actor.beleid(padVoor(actor, id)))
     .map(id => ({ id, label: labels[id], versie: versie(a) }));
 }
-function controle(a, actor, actie, data = {}) {
+function controleerAanvraagHandeling(a, actor, actie, data = {}) {
   if (data.versie !== versie(a))
     return { status: 409, error: 'Deze aanvraag is gewijzigd. Vernieuw en bekijk de huidige stand.' };
   if (!acties(a, actor).some(x => x.id === actie))
@@ -48,4 +48,4 @@ function noteer(a, actor, actie, tekst) {
   a.verloop = (a.verloop || []).concat({ versie: a.versie, at: a.bij,
     door: actor.key === a.key ? 'lid' : actor.code, actie, tekst: tekst || null });
 }
-module.exports = { acties, controle, noteer, versie, verlopen, eigenaar, DAGEN_GELDIG };
+module.exports = { acties, controle: controleerAanvraagHandeling, noteer, versie, verlopen, eigenaar, DAGEN_GELDIG };

@@ -118,7 +118,7 @@ function volledig(merk, valNaamTerugOp) {
    waarin de sleutels zijn gezet, en dan valt de controle om zodra iemand een
    veld verplaatst in plaats van toevoegt. Komt er een veld bij, dan hoort VERSIE
    omhoog -- dat is precies waarvoor hij vooraan staat. */
-function grondslag(org, modus, m) {
+function merkOndertekenbasis(org, modus, m) {
   return JSON.stringify([VERSIE, org, modus, m.naam, m.payoff, m.accent, m.thema, m.logo || '']);
 }
 
@@ -129,21 +129,21 @@ function manifest(org, modus, merk, valNaamTerugOp, herkomst) {
     herkomst: herkomst || 'Geleverd door Rahul Travel Group.',
     grens: GRENS
   };
-  kern.handtekening = crypto.createHmac('sha256', sleutel()).update(grondslag(org, modus, m)).digest('hex');
+  kern.handtekening = crypto.createHmac('sha256', sleutel()).update(merkOndertekenbasis(org, modus, m)).digest('hex');
   return kern;
 }
 
 /* Klopt dit manifest nog met zijn eigen inhoud? Tijdvast vergelijken: een
    controle die bij het eerste verschillende teken stopt, vertelt met zijn duur
    hoe ver iemand zat. */
-function verifieer(man) {
+function verifieerMerkmanifest(man) {
   if (!man || typeof man !== 'object' || typeof man.handtekening !== 'string') return false;
   let verwacht;
-  try { verwacht = crypto.createHmac('sha256', sleutel()).update(grondslag(man.org, man.modus, man.merk || {})).digest('hex'); }
+  try { verwacht = crypto.createHmac('sha256', sleutel()).update(merkOndertekenbasis(man.org, man.modus, man.merk || {})).digest('hex'); }
   catch (e) { return false; }
   const a = Buffer.from(verwacht, 'utf8');
   const b = Buffer.from(man.handtekening, 'utf8');
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-module.exports = { leesMerkvelden, volledig, manifest, verifieer, STANDAARD_ACCENT, MAX_LOGO, GRENS, VERSIE };
+module.exports = { leesMerkvelden, volledig, manifest, verifieer: verifieerMerkmanifest, STANDAARD_ACCENT, MAX_LOGO, GRENS, VERSIE };

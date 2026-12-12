@@ -48,7 +48,7 @@ module.exports = (kern) => {
   app.post('/api/rtf/geloof/ai', async (req, res) => {
     const s = profiel(req, res); if (!s) return;
     try {
-      const r = await kern.bibliothecaris.adviseer(String(req.body.vraag || ''), { wereld: 'geloof', groep: s.groep });
+      const r = await kern.leerGeloofbieb.bibliothecaris.adviseer(String(req.body.vraag || ''), { wereld: 'geloof', groep: s.groep });
       const { status, ...rest } = r;
       res.status(status || 200).json(rest);
     } catch (e) { res.status(500).json({ error: 'Er ging iets mis. Probeer het opnieuw.' }); }

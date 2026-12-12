@@ -11,7 +11,8 @@
    eerste, en dat is precies de fout waar dit huis zich vaker op heeft gebrand.
    ========================================================================== */
 module.exports = (kern, hulp) => {
-  const { app, officeAuth, servicePatronen, serviceFoutsignaal, serviceKwaliteit } = kern;
+  const { app, officeAuth, servicePatronen, serviceKwaliteit } = kern;
+  const { serviceFoutsignaal } = kern.hulpBorden;
   const { veilig, lijf, kort, balieAuth } = hulp;
 
   /* ------------------------------------------------------------ patronen -- */

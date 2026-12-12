@@ -1,7 +1,7 @@
 /* App-gids data, deel2b: het vervolg van ./deel2.js, dat over de 10 kB ging.
    Geknipt op een entry-grens, dus de samengevoegde gids is er niet door
    veranderd. Zie ../appgids.js voor de uitleg. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = {
   '/apps/hangar.html': G('Hangar: uw privevliegtuigen en charters, met vlieguren en de laatst bekende positie.',

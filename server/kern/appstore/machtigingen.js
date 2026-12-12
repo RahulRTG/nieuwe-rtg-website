@@ -1,26 +1,6 @@
-/* ============================================================================
-   DE MACHTIGINGEN VAN DE APP STORE -- wat een app van derden mag VRAGEN, en
-   wat hij daarmee wel en niet krijgt.
-
-   WAAROM DIT EEN EIGEN BESTAND IS, EN WAAROM HET ZO KORT IS.
-
-   De verleiding bij een App Store is een lange lijst rechten: agenda, contacten,
-   locatie, bestanden, betalen, meldingen. Die lijst is in een middag te typen en
-   in geen enkele middag waar te maken. Elk recht dat hier staat maar nergens
-   wordt afgedwongen, is de duurste vorm van LAT-regel 6: elk scherm dat hem
-   leest gaat zich ernaar gedragen, en de derde die hem aanvraagt denkt dat hij
-   hem krijgt.
-
-   Daarom staan er DRIE machtigingen in deze lijst, en die drie worden alle drie
-   uitgevoerd in ./brug.js. Wat er niet is, staat hieronder in NIET_GEBOUWD met
-   de reden -- niet als lege lijst en niet als toekomstig veld.
-
-   DE MACHTIGING IS NIET WAT HET MANIFEST VRAAGT. Een manifest VRAAGT; een lid
-   VERLEENT. Die twee zijn met opzet verschillende woorden en verschillende
-   opslag: kern/appstore/index.js bewaart per lid per app wat er werkelijk is
-   verleend, en ./brug.js kijkt alleen daarnaar. Een app die drie machtigingen
-   vroeg en er een kreeg, werkt met een.
-   ========================================================================== */
+/* Machtigingen en doelen van de App Store. Alleen uitvoerbare mogelijkheden
+   staan in de catalogus; wat ontbreekt staat met reden in NIET_GEBOUWD.
+   Het manifest vraagt, het lid verleent en de brug dwingt de grens af. */
 'use strict';
 
 /* `bereik` is de klasse die ../appstore/bereik.js aan deze machtiging hangt: hoe
@@ -57,7 +37,7 @@ const M = (id, label, geeft, nooit, risico, doelen, bereik, eistVanLid) =>
    Een doel erbij is een besluit, geen invulveld: het hoort hier te staan met een
    uitleg die een lid begrijpt zonder dit bestand te openen. */
 
-/* De drie. Elk van hen heeft een uitvoering in ./brug.js; test/appstore.test.js
+/* Elke machtiging heeft een uitvoering in ./brug.js; test/appstore.test.js
    zakt op een machtiging die hier staat en daar niet. */
 const DOELEN = {
   'voortgang-onthouden': 'onthouden waar je gebleven was',
@@ -68,10 +48,21 @@ const DOELEN = {
   'pas-tonen': 'tonen wat er bij jouw pas hoort',
   'herinneren': 'je herinneren aan iets wat jij zelf hebt gezet',
   'klaar-melden': 'melden dat iets waar je op wachtte klaar is',
+  'media-maken': 'eigen foto’s in deze app gebruiken en bewust delen',
+  'samen-bouwen': 'inhoud delen en samenwerken met gebruikers van deze app',
   'meedoen-arena': 'je score bewaren en je plaats tonen in de arena van deze app'
 };
 
 const MACHTIGINGEN = [
+  M('media.eigen', 'Eigen foto’s gebruiken',
+    'zelf een foto kiezen, veilig bewaren, lezen en wissen; delen vraagt samenwerken én een aparte bevestiging',
+    'je fotobibliotheek doorzoeken, bestanden automatisch kiezen of ongecontroleerd publiceren',
+    'hoog', ['media-maken'], 'met-gedeelde-inhoud'),
+  M('samen.deelnemen',
+    'Samenwerken binnen deze app',
+    'gedeelde tekst lezen, voorstellen maken, melden en blokkeren; delen vraagt een aparte RTG-bevestiging',
+    'eigen opslag van andere leden, gegevens van andere apps of publicatie zonder jouw bevestiging; ontvangers kunnen gedeelde inhoud kopiëren',
+    'hoog', ['samen-bouwen'], 'met-gedeelde-inhoud'),
   M('profiel.basis',
     'Wie je bent, op codenaam',
     'je codenaam, je taal en welke pas je hebt',
@@ -111,14 +102,7 @@ const isMachtiging = (id) => OP_ID.has(String(id == null ? '' : id));
    routekaart: het is het antwoord dat een uitgever krijgt wanneer hij het toch
    in zijn manifest zet, zodat hij niet hoeft te raden waarom zijn inzending
    werd afgekeurd. Een regel hier verdwijnt pas als de brug hem uitvoert. */
-const NIET_GEBOUWD = {
-  'betalen': 'Een app van derden kan geen betaling starten. Geld verlaat het huis nooit vanzelf (GELD.md par. 3), en er is nog geen weg waarlangs een lid een betaling van een derde bevestigt in RTG Pay.',
-  'agenda': 'Er is geen leesweg naar de agenda die een codenaam niet terugvoert op een mens: een afspraaktitel bevat namen. Wel te bouwen, nog niet gebouwd.',
-  'bestanden': 'De bestandenlaag kent delen per persoon en per zaak, niet per app. Een vierde deelmodel erbij zou de vraag "wie mag hierbij" op twee plekken beantwoordbaar maken (LAT-regel 4).',
-  'locatie': 'De locatie van een lid is de gevoeligste waarde in dit huis. Zolang er geen intrekbare, zichtbare en tijdgebonden vorm van staat, komt er geen ruwe vorm van.',
-  'contacten': 'Het adresboek van een lid is dat van andere mensen. Die hebben deze app niet geinstalleerd en niets verleend.',
-  'push': 'Push onderbreekt. Een derde krijgt geen kanaal dat een telefoon laat trillen; bericht.klaarzetten legt het bericht neer en het lid haalt het op.'
-};
+const { NIET_GEBOUWD } = require('./niet-gebouwde-machtigingen');
 
 /* De risico's in oplopende volgorde. De poort gebruikt dit om te bepalen wat
    een mens van RTG met eigen ogen moet zien; niet om iets tegen te houden. */

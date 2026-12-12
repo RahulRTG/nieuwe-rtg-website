@@ -77,6 +77,22 @@ test('coach preserves family/age payload, escapes input, serializes DS questions
   f.reply(f.requests.at(-1), { text: 'Een echte antwoordtekst' }); await tick(); assert.match(chat.textContent, /Een echte antwoordtekst/);
 });
 
+test('coach toont een handmatige kaart niet als coachantwoord en bewaart haar niet lokaal', async () => {
+  const f = fixture(), chat = f.add('div'), input = f.add('textarea'), knop = f.add('button');
+  f.session.coach({ kind: 'studie', chat, input, knop });
+  input.value = 'Help mij met een som'; knop.click();
+  f.reply(f.requests.at(-1), { ok: true, ai: false, modus: 'handmatig', handmatig: true,
+    text: 'Er is geen persoonlijke uitleg gemaakt.', werkkaart: { titel: 'Kies een leerstap',
+      beperking: 'De vraag is niet als coachanalyse verwerkt.', volgende: [{ label: 'Vraag een begeleider om één hint.' }] } });
+  await tick();
+  assert.match(chat.textContent, /Handmatige route: Kies een leerstap/);
+  assert.match(chat.textContent, /geen persoonlijke uitleg/i);
+  assert.doesNotMatch(chat.textContent, /Rahul denkt mee/i);
+  input.value = 'Nieuwe vraag'; knop.click();
+  const payload = JSON.parse(f.requests.at(-1).opts.body);
+  assert.deepEqual(payload.messages, [{ role: 'user', content: 'Nieuwe vraag' }], 'de kaart wordt geen assistant-beurt');
+});
+
 test('Samen and Family Rahul use canonical DS without changing their transport or focus return', async () => {
   const f = fixture(); const bar = f.add('div'); f.session.balk(bar); f.samen();
   assert.equal(f.document.querySelectorAll('style').length, 0);
@@ -89,6 +105,19 @@ test('Samen and Family Rahul use canonical DS without changing their transport o
   form.fire('submit'); assert.equal(f.requests.at(-1), req);
   f.reply(req, { error: 'Geen antwoord' }, 503); await tick(); assert.equal(input.value, 'Kun je helpen?');
   rp.fire('keydown', { key: 'Escape' }); assert.equal(f.document.activeElement, rahul);
+});
+
+test('Family Rahul presenteert een no-modelkaart niet als persoonlijk antwoord', async () => {
+  const f = fixture(); f.session.balk(f.add('div')); f.samen(); f.node('.rsm-rahul').click();
+  const panel = f.node('.rsm-rsheet'), input = panel.querySelector('input'), form = panel.querySelector('form');
+  input.value = 'Ik wil beter leren rekenen'; form.fire('submit');
+  f.reply(f.requests.at(-1), { ok: true, ai: false, modus: 'handmatig', handmatig: true,
+    persoonlijkAntwoord: false, werkkaart: { titel: 'Kies een leerstap',
+      tekst: 'Er is geen persoonlijk Rahul-antwoord gemaakt.', volgende: [{ label: 'Kies een bestaande oefening.' }] } });
+  await tick();
+  assert.match(panel.querySelector('.rsm-ruit').textContent, /Handmatige route: Kies een leerstap/);
+  assert.match(panel.querySelector('.rsm-ruit').textContent, /geen persoonlijk Rahul-antwoord/i);
+  assert.doesNotMatch(panel.querySelector('.rsm-ruit').textContent, /Rahul denkt na/i);
 });
 
 test('alle Foundation-hosts van Samen laden de centrale presentatie vooraf', () => {

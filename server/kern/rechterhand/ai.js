@@ -4,6 +4,8 @@
    samenvatting van de eigen gegevens van het lid in die app als context.
    Afgesplitst uit index.js zodat elk deel klein blijft; de opgebouwde api en de
    gedeelde helpers komen via de context binnen. */
+const { isAiVrij, reden, werkkaart } = require('../../lib/ai-vrij');
+
 module.exports = ({ api, anthropic, schoon }) => {
   const euro = c => '€ ' + Math.round(Number(c) || 0).toLocaleString('nl-NL');
   const ROLLEN = {
@@ -34,11 +36,31 @@ module.exports = ({ api, anthropic, schoon }) => {
     if (app === 'attenties') { const d = api.attenties(key); const e = d.aankomend[0]; return 'Relatiebeheer: ' + d.relaties.length + ' relaties, ' + d.aankomend.length + ' attenties binnen 30 dagen' + (e ? ' (eerstvolgende: ' + e.naam + ', ' + e.soort + ' over ' + e.dagenTot + ' dagen)' : '') + '.'; }
     const d = api.maison(key); return 'Huishouden: ' + d.staf.length + ' personeelsleden, ' + d.openTaken + ' openstaande taken.';
   }
+  function handmatigeAdvieskaart(app, ctxTekst) {
+    const kaart = werkkaart({
+      capability: 'rechterhand.' + app,
+      titel: 'Handmatige dossierkaart',
+      beperking: isAiVrij()
+        ? reden('De Rechterhand')
+        : 'Er is geen modelprovider beschikbaar. RTG maakt geen nagebootst persoonlijk advies.',
+      velden: [
+        { id: 'vraag', label: 'Vraag of besluit', verplicht: true, uitleg: 'Noteer wat u in het dossier wilt beoordelen.' },
+        { id: 'volgende-stap', label: 'Volgende stap', verplicht: true, uitleg: 'Kies zelf een concrete, controleerbare vervolgstap.' }
+      ],
+      volgende: [
+        { type: 'dossier', label: 'Controleer het dossier in deze app' },
+        { type: 'mens', label: 'Leg een verzoek pas daarna bij De Rechterhand vast' }
+      ],
+      tekst: 'Handmatige werkkaart: controleer het dossieroverzicht en bepaal daarna zelf de volgende stap. U krijgt geen nagebootst persoonlijk advies. Dossieroverzicht: ' + ctxTekst
+    });
+    return { status: 200, ok: true, ai: false, modus: 'handmatig', handmatig: true,
+      bron: 'handmatige-werkkaart', antwoord: kaart.tekst, werkkaart: kaart };
+  }
   return async function rechterhandAI(key, app, vraag) {
     if (!ROLLEN[app]) return { status: 400, error: 'Onbekende app.' };
     const q = schoon(vraag, 400);
     const ctxTekst = contextVan(app, key);
-    if (anthropic && q) {
+    if (anthropic && q && !isAiVrij()) {
       try {
         const res = await anthropic.messages.create({
           model: 'claude-sonnet-5', max_tokens: 300,
@@ -47,9 +69,10 @@ module.exports = ({ api, anthropic, schoon }) => {
           messages: [{ role: 'user', content: q }]
         });
         const tekst = res.content && res.content[0] && res.content[0].text;
-        if (tekst) return { status: 200, ok: true, antwoord: tekst };
+        if (tekst) return { status: 200, ok: true, ai: true, modus: 'model', handmatig: false,
+          bron: 'model', antwoord: tekst };
       } catch (e) { /* val terug */ }
     }
-    return { status: 200, ok: true, demo: true, antwoord: 'Tot uw dienst. ' + ctxTekst + ' Stel mij gerust een vraag; wat een boeking vraagt, zet ik voor u klaar bij De Rechterhand.' };
+    return handmatigeAdvieskaart(app, ctxTekst);
   };
 };

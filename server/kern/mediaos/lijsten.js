@@ -49,25 +49,24 @@ module.exports = ({ db, save, schoon, crypto, catalogus, codenaamVan, keyVanCode
     if (!Array.isArray(t[key])) t[key] = [];
     return t[key];
   };
-  // van MIJ: de enige ingang voor alles wat de lijst VERANDERT
-  const vind = (key, lid) => mijne(key).find(l => l.id === String(lid || '')) || null;
   /* KIJKEN ZONDER SCHEPPEN. `mijne()` hierboven SCHRIJFT -- hij zet `t[key] = []`
      als de lezer nog geen enkele lijst had. Op de leesweg is dat verkeerd: wie
      een lijst opvraagt die niet bestaat, krijgt een 404 en hoort niets achter te
      laten. De staatproef ving dat als een gezakte ROLLBACK. Op de SCHRIJFwegen
      blijft `mijne()` staan: daar hoort de rij te ontstaan. */
-  const kijk = (key, lid) => {
-    const t = tabel();
-    const rij = Array.isArray(t[key]) ? t[key] : [];
-    return rij.find(l => l.id === String(lid || '')) || null;
+  const leesTabel = () => eigen.kijk('mediaLijsten');
+  const leesRij = key => {
+    const rij = leesTabel()[key];
+    return Array.isArray(rij) ? rij : [];
   };
+  const kijk = (key, lid) => leesRij(key).find(l => l.id === String(lid || '')) || null;
   const kort = (l) => ({ id: l.id, naam: l.naam, aantal: (l.stukken || []).length, at: l.at, bijgewerkt: l.bijgewerkt || l.at,
     gedeeldMet: (l.gedeeld || []).map(x => (codenaamVan ? codenaamVan(x) : x)) });
 
   /* "Wie mag er nog meer bij" is een eigen onderwerp en staat in ./lijstdelen.js:
      het opzoeken van een lijst die met MIJ gedeeld is, het delen zelf, en de
      lijst van wat anderen met mij deelden. */
-  const delen = require('./lijstdelen')({ tabel, kort, nu, save, codenaamVan, keyVanCodenaam, zijnVrienden, MAX_GEDEELD });
+  const delen = require('./lijstdelen')({ tabel: leesTabel, kort, nu, save, codenaamVan, keyVanCodenaam, zijnVrienden, MAX_GEDEELD });
   const vindGedeeld = delen.vindGedeeld;
 
   /* ---- de lijst als geheel ---- */
@@ -92,7 +91,7 @@ module.exports = ({ db, save, schoon, crypto, catalogus, codenaamVan, keyVanCode
      staan: anders leest een lezer "bestaat niet" over een lijst die hij op dat
      moment openheeft, en dat is geen fout maar een leugen (LAT.md regel 5). */
   function vanMij(sess, lid) {
-    const l = vind(sess.key, lid);
+    const l = kijk(sess.key, lid);
     if (l) return { l };
     if (vindGedeeld(sess.key, lid))
       return { fout: { status: 403, error: 'Deze lijst is met u gedeeld om te lezen; alleen de eigenaar wijzigt hem.' } };
@@ -143,41 +142,10 @@ module.exports = ({ db, save, schoon, crypto, catalogus, codenaamVan, keyVanCode
     return { status: 200, ok: true, lijst: kort(l), volgorde: l.stukken.map(x => x.id) };
   }
 
-  /* ---- lezen ----
-     Alles wat een lijst TOONT komt uit de catalogus met de sessie van de
-     lezer. Een stuk dat weg is of achter een dichte deur staat, komt daarom
-     niet als kaart terug maar als regel in `verdwenen` -- met de reden die de
-     catalogus zelf geeft, niet met een eigen verzinsel. */
-  function een(sess, lijstId) {
-    let l = kijk(sess.key, lijstId), van = null;
-    if (!l) {
-      const g = vindGedeeld(sess.key, lijstId);
-      if (!g) return { status: 404, error: 'Deze lijst bestaat niet.' };
-      l = g.lijst; van = codenaamVan ? codenaamVan(g.eigenaar) : null;
-    }
-    const wereld = catalogus.alles(sess);
-    const kaart = new Map(wereld.rijen.map(r => [r.id, r]));
-    const stukken = [], verdwenen = [];
-    for (const x of (l.stukken || [])) {
-      const s = kaart.get(x.id);
-      if (s) stukken.push(Object.assign({}, s, { erinOp: x.at }));
-      else verdwenen.push({ id: x.id, vorm: (catalogus.deelId(x.id) || {}).vorm || null, erinOp: x.at });
-    }
-    return { status: 200, lijst: kort(l), stukken, verdwenen,
-      ikEigenaar: !van, van,
-      buiten: wereld.buiten || [],
-      uitleg: verdwenen.length
-        ? verdwenen.length + ' stuk(ken) uit deze lijst zijn er niet meer voor u: weggehaald door de maker, of achter een deur die nu dicht staat. Ze blijven staan tot u ze weghaalt.'
-        : 'Alles in deze lijst is er nog.' };
-  }
-  /* Mijn lijsten, en de lijsten die iemand MET MIJ deelde. Twee aparte velden
-     en niet een lijst met een vlaggetje: het zijn twee verschillende dingen --
-     de ene mag ik veranderen, de andere alleen lezen. */
-  function alle(sess) {
-    return { status: 200, lijsten: mijne(sess.key).map(kort), metMij: delen.metMij(sess.key), max: MAX_LIJSTEN, maxPerLijst: MAX_PER_LIJST,
-      uitleg: 'Een lijst die met u is gedeeld, leest u: alleen de eigenaar verandert hem. En u ziet er alleen ' +
-        'de stukken in die ook voor u opengaan.' };
-  }
+  const { een, alle } = require('./lijstlezen')({
+    kijk, leesRij, kort, vindGedeeld, delen, catalogus, codenaamVan,
+    MAX_LIJSTEN, MAX_PER_LIJST
+  });
 
   return { mediaLijsten: alle, mediaLijst: een, mediaLijstMaak: maak, mediaLijstZet: zet, mediaLijstStuk: stuk,
     mediaLijstDeel: (sess, o) => delen.deel(sess, o, vanMij), MEDIA_MAX_LIJSTEN: MAX_LIJSTEN };

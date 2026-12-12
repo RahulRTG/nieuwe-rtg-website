@@ -193,7 +193,7 @@ test('6. de kantoordrive van het gezin: de gast leest mee, maar schrijft niet', 
   const versies = await drive('/api/rtf/kantoorpakket/versies', { id });
   assert.equal(versies.status, 200);
   assert.ok(versies.body.versies.length >= 1);
-  const terug = await drive('/api/rtf/kantoorpakket/terug', { id, nr: 0 });
+  const terug = await drive('/api/rtf/kantoorpakket/terug', { id, nr: 0, herstelVersie: versies.body.herstelVersie });
   assert.equal(terug.status, 200);
   assert.equal(terug.body.inhoud.tekst, 'Eerste opzet.');
   assert.equal((await drive('/api/rtf/kantoorpakket/ster', { id, aan: true })).body.ster, true);

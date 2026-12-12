@@ -3,9 +3,11 @@
   "versie": 1,
   "uitleg": "Het afdwingbare contract van public/ds/. scripts/ontwerpsysteem.js --controle keurt elk bestand hiertegen; ONTWERPSYSTEEM.md legt uit waarom. Een wijziging hier is een ontwerpbesluit en hoort in dezelfde PR als de reden.",
   "ingangen": {
+    "edge-command.css": "Tijdelijke ingang voor de gedeelde Edge-presentatie op de bestaande Command-host; vervalt met diens volledige DS-migratie.",
     "rtg-ds.css": "Volledige Design-System-root voor gemigreerde schermen.",
     "taalkeuze-standalone.css": "Minimale tijdelijke ingang voor de centrale taalkeuze op nog niet gemigreerde hosts.",
-    "uurwerk.css": "Minimale tijdelijke ingang voor de centrale huisbrede uurwerkpresentatie op nog niet gemigreerde hosts."
+    "uurwerk.css": "Minimale tijdelijke ingang voor de centrale huisbrede uurwerkpresentatie op nog niet gemigreerde hosts.",
+    "brand-lockup.css": "Minimale tijdelijke ingang voor de ongewijzigde logo-lockup op publieke legacy-hosts; verdwijnt bij migratie van de laatste host naar rtg-ds.css."
   },
   "lagen": [
     "rtg.reset",
@@ -52,6 +54,7 @@
     "--ds-duur"
   ],
   "componenten": [
+    "edge-command",
     "kop",
     "knop",
     "icoon",
@@ -74,6 +77,9 @@
     "vel",
     "beeldsnede",
     "beleving",
+    "brand-lockup",
+    "magazine",
+    "publiek-detail",
     "accountdeur",
     "rahul",
     "samen",
@@ -149,7 +155,15 @@
     "--ds-cover-metaal",
     "--ds-cover-sluier",
     "--ds-focus",
-    "--ds-beeld-positie"
+    "--ds-beeld-positie",
+    "--ds-public-bg",
+    "--ds-public-card",
+    "--ds-public-ink",
+    "--ds-public-muted",
+    "--ds-public-line",
+    "--ds-public-accent",
+    "--ds-public-action",
+    "--ds-public-action-ink"
   ],
   "talen": [
     "nl",
@@ -196,6 +210,19 @@
   },
   "bewijs": {
     "uitleg": "Per scherm op het Design System de browsertoets die in een echte browser bewijst dat er geen erfenisblad actief is, dat de ds-poort van de basis klopt en dat de kernhandeling slaagt.",
+    "index.html": "test/public-painted-site.e2e.js",
+    "explore/index.html": "test/public-painted-site.e2e.js",
+    "public/site/passen/community.html": "test/public-painted-site.e2e.js",
+    "public/site/passen/rtg-pass.html": "test/public-painted-site.e2e.js",
+    "public/site/passen/business-lite.html": "test/public-painted-site.e2e.js",
+    "public/site/passen/business-pass.html": "test/public-painted-site.e2e.js",
+    "public/site/passen/lifestyle-pass.html": "test/public-painted-site.e2e.js",
+    "public/site/werelden/livingos.html": "test/public-painted-site.e2e.js",
+    "public/site/werelden/travelos.html": "test/public-painted-site.e2e.js",
+    "public/site/werelden/workos.html": "test/public-painted-site.e2e.js",
+    "public/site/werelden/foundationos.html": "test/public-painted-site.e2e.js",
+    "public/site/techniek/techniek.html": "test/public-painted-site.e2e.js",
+    "public/site/404.html": "test/public-painted-site.e2e.js",
     "public/apps/hotels.html": "test/hotels-ds.e2e.js",
     "public/apps/hangar.html": "test/hangar-ds.e2e.js",
     "public/apps/zakelijk.html": "test/zakelijk-ds.e2e.js",

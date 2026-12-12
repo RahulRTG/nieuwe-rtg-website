@@ -108,9 +108,12 @@ test('een leerling komt via de deellink van het bord in de les, en het geheim bl
       await bord.goto(base + '/apps/foundation/leren.html', { waitUntil: 'domcontentloaded' });
       await bord.evaluate((l) => window.RTGSchoolSession.zet('rtf_docent', { code: l.lesId, token: l.token }), les);
       await bord.goto(base + '/apps/foundation/bord.html?code=' + les.lesId, { waitUntil: 'domcontentloaded' });
+      await bord.waitForFunction(() => !document.documentElement.classList.contains('rtf-toegang-dicht'));
       assert.equal(await bord.locator('#btnDeel').isHidden(), true, 'zonder lescode is er niets te delen');
       const roteer = bord.waitForResponse((r) => r.url().endsWith('/api/foundation/les/code/roteer'));
-      await bord.locator('#btnKopieer').click();
+      // De statische knop heet nog Kopieer. Pas de geladen schoolsessie
+      // verklaart de echte actie Nieuwe lescode en sluit haar handler aan.
+      await bord.getByRole('button', { name: 'Nieuwe lescode', exact: true }).click();
       assert.equal((await roteer).status(), 200, 'de lescode is vernieuwd');
       await wachtTot(bord, () => /^LES\.[A-F0-9]{32}$/.test(document.querySelector('#lesCode').textContent), null, { wat: 'de lescode op het bord' });
       const lescode = await bord.evaluate(() => document.querySelector('#lesCode').textContent);

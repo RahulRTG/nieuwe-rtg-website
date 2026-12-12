@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, kantoorAlsPersoon, zaakMensOpNaam } = require('./helper');
+const { startServer, stop, kantoorAlsPersoon, zaakMensOpNaam, maakBetaaldRtgTestaccount } = require('./helper');
 const { lees } = require('../server/kern/appstore/manifest');
 const { maakArena } = require('../server/kern/appstore/arena');
 
@@ -50,6 +50,9 @@ test.before(async () => {
     password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).body.token;
   lid2 = (await api('/api/auth/register', { name: 'Speler Twee', email: 'a2@x.nl', phone: '0612340002',
     password: 'geheim123', geboortedatum: '1988-01-01', tier: 'rtg', pasApp: 'rtg' })).body.token;
+  // Alleen app-toegang, nadrukkelijk geen KYC: de progressiepoort blijft dicht.
+  maakBetaaldRtgTestaccount(TMP, 'a1@x.nl');
+  maakBetaaldRtgTestaccount(TMP, 'a2@x.nl');
   office = (await api('/api/office/login', { code: 'RTG-OFFICE' })).body.token;
   /* DE TEKENAAR IS EEN MENS OP NAAM: de gedeelde code met een getypte naam
      tekent geen app meer af (kern/appstore/vierogen.js, 11 oktober 2026). */
@@ -261,4 +264,21 @@ test('8. een lid dat zijn opslag wist, verdwijnt van het bord', () => {
   arena.zet(ik, { score: 20 });
   arena.wisApp('x');
   assert.deepEqual(staat.arena.x, undefined);
+});
+
+test('9. lege ranglijsten lezen legt geen scoreopslag aan', () => {
+  const staat = {};
+  let opgeslagen = 0;
+  const arena = maakArena({ S: () => staat, save: () => { opgeslagen++; },
+    nu: () => '2026-12-11T12:00:00.000Z', progressieMag: () => true,
+    GEEN_PROGRESSIE: 'niet volwassen', versieVan: () => null });
+  const ik = { key: 'K1', sleutel: 'lege-app', codenaam: 'Vos' };
+  assert.deepEqual(arena.bord(ik, {}).bord, []);
+  assert.deepEqual(staat, {}, 'een lege bordlezing maakt geen arena of appbak');
+  assert.equal(arena.mijn(ik).beste, null);
+  assert.deepEqual(staat, {}, 'ook mijn lege stand laat de opslag ongemoeid');
+  assert.equal(opgeslagen, 0);
+  assert.equal(arena.zet(ik, { score: 12 }).bewaard, true);
+  assert.equal(opgeslagen, 1, 'een echte score wordt nog steeds opgeslagen');
+  assert.equal(arena.bord(ik, {}).bord[0].score, 12);
 });

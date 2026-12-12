@@ -48,6 +48,8 @@
   const zonderQuery = u => { const s = String(u || ''), h = s.indexOf('#'); return (h < 0 ? s : s.slice(0, h)).split('?')[0] + (h < 0 ? '' : s.slice(h)); };
   window.RTGAppCatalogusPoort = url => {
     const doel = zonderQuery(url), ids = [];
+    // Ook rolgebonden links buiten de korte wereldindeling blijven bewaakt.
+    for (const key of Object.keys(LINKS)) if (zonderQuery(LINKS[key].url) === doel) ids.push('link:' + key);
     for (const w of window.RTGWorkspaceWorldCatalog || []) for (const i of w.items || []) if (i.url && zonderQuery(i.url) === doel) ids.push(i.id);
     return ids.length ? ids.some(id => gidsToegang(id)) : null;
   };

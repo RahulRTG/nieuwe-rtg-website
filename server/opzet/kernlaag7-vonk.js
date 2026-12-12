@@ -7,7 +7,7 @@ module.exports = function bindVonk(kern, hulp) {
     haversine, etaMinutes, media, notify, sseToCustomer, sseToOffice } = hulp;
   Object.assign(kern, require('../kern/vonk').maakVonk({
     db, save, crypto, schoon, accounts, leeftijdVan, codenaamVan: kern.codenaamVan,
-    keyVanCodenaam, haversine, etaMinutes, reserveerTafel: kern.reserveerTafel,
+    keyVanCodenaam, haversine, etaMinutes, reserveerTafel: kern.ervaringReservering?.reserveerTafel,
     pay: kern.pay, notify, sseToCustomer, sseToOffice,
     connectionBlocking: kern.connectionBlocking, media,
     connectionMediaTicketSecret: process.env.RTG_ENC_KEY

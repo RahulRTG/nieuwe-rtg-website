@@ -31,7 +31,7 @@ module.exports = (kern) => {
   // het openingsscherm: kop, regels, vensters, plattegrond
   app.post('/api/member/bureau/overzicht', auth, doe((k) => B.overzicht(k)));
   app.post('/api/member/bureau/nu', auth, doe((k) => B.nu(k)));
-  app.post('/api/member/bureau/ai', auth, doe((k, b) => B.ai(k, b.vraag)));
+  app.post('/api/member/bureau/ai', auth, doe((k, b) => B.ai(k, b.vraag, b.opdracht)));
 
   // de Control Tower
   app.post('/api/member/bureau/tower', auth, doe((k) => B.tower(k)));

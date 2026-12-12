@@ -112,7 +112,7 @@ async function loop(w, stap) {
       ziet: 'blokkeer ' + b.status + ' (' + (b.data && b.data.error) + '), chat ' + c.status + ' (' + (c.data && c.data.error) + ')' };
   });
 
-  await stap('bevoegd', 'bevoegdheid: de maker blokkeert een kijker -- die kijkt en chat dan niet meer; een gratis account heeft geen Podium', async () => {
+  await stap('bevoegd', 'bevoegdheid: een geblokkeerde kijker kijkt en chat niet meer; een gratis account opent kanalen, een anonieme bezoeker niet', async () => {
     await w.post(KIJK, { id: kanaal.id }, D.token);
     const dKey = ((await w.post('/api/member/connections', {}, D.token)).data || {}).me;
     const b = await w.post(BLOKKEER, { id: kanaal.id, key: dKey }, M.token);
@@ -120,8 +120,12 @@ async function loop(w, stap) {
     const c = await w.post(CHAT, { id: kanaal.id, tekst: 'Geblokkeerd ' + merk }, D.token);
     const g = await nieuwLid(w, 'pog', 'guest');
     const z = await w.post(KANALEN, {}, g.token);
-    return { klopt: b.status === 200 && k.status === 403 && c.status === 403 && z.status === 403,
-      ziet: 'blokkeer ' + b.status + ', kijk ' + k.status + ', chat ' + c.status + ', gast ' + z.status };
+    const bezoeker = await w.post('/api/login', { tier: 'guest' });
+    const anoniem = await w.post(KANALEN, {}, bezoeker.data && bezoeker.data.token);
+    const zonder = await w.post(KANALEN, {});
+    return { klopt: b.status === 200 && k.status === 403 && c.status === 403 && z.status === 200 &&
+      bezoeker.status === 200 && !!bezoeker.data.token && anoniem.status === 403 && /voor accounts/.test((anoniem.data && anoniem.data.error) || '') && zonder.status === 401,
+      ziet: 'blokkeer ' + b.status + ', kijk ' + k.status + ', chat ' + c.status + ', gratis account ' + z.status + ', anonieme bezoeker ' + anoniem.status + ', zonder sessie ' + zonder.status };
   });
 
   /* ---------------- persistent ---------------- */

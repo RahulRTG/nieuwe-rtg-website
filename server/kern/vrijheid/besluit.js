@@ -23,11 +23,10 @@ const D = require('./dekking');
 const { werkstand } = require('./werkstand');
 const { rustToets } = require('./rust');
 const { oneerlijkeOverdracht } = require('./eerlijkheid');
-const { CATEGORIEEN } = require('./categorieen');
+const { AANVRAAGBAAR, beoordeelRechten } = require('./rechtenbeoordeling');
 
 const UITKOMSTEN = Object.freeze(['AUTO_APPROVED', 'APPROVED', 'ALTERNATIVE_AVAILABLE', 'HUMAN_REVIEW_REQUIRED',
   'DECLINED', 'BLOCKED_BY_LAW_OR_POLICY', 'UNKNOWN', 'ROTATION']);
-const AANVRAAGBAAR = Object.freeze(['STATUTORY_LEAVE', 'CONTRACTUAL_LEAVE', 'RTG_DAY', 'SCHEDULE_FLEXIBILITY', 'SPECIAL_LEAVE', 'UNPAID_LEAVE']);
 const ALTIJD_MENS = Object.freeze(['SPECIAL_LEAVE', 'UNPAID_LEAVE']);
 
 const { afwezigheidVan, alternatieven } = require('./alternatief');
@@ -42,23 +41,11 @@ function beoordeel({ team, beleid, verzoek: v, afwezig, grootboek, saldi, vandaa
   if (!D.inDienst(mens, v.datum)) { stap('ELIGIBILITY', 'BLOCKED', 'Op ' + v.datum + ' loopt er geen dienstverband.'); return klaar('BLOCKED_BY_LAW_OR_POLICY'); }
   stap('ELIGIBILITY', 'OK', 'Dienstverband loopt op ' + v.datum + '.');
 
-  /* RIGHTS/POLICY */
-  if (!AANVRAAGBAAR.includes(v.categorie)) { stap('RIGHTS_POLICY', 'BLOCKED', CATEGORIEEN[v.categorie] ? CATEGORIEEN[v.categorie].naam + ' wordt niet aangevraagd maar door RTG gepland of door een mens toegekend.' : 'Onbekende categorie.'); return klaar('BLOCKED_BY_LAW_OR_POLICY'); }
-  const afw = afwezigheidVan(team, v);
-  if (!afw) { stap('RIGHTS_POLICY', 'NIET_NODIG', 'U staat op ' + v.datum + ' niet (op dat tijdstip) ingeroosterd; er hoeft niets vrij te worden gemaakt en er wordt niets afgeschreven.'); return klaar('DECLINED', { code: 'geen-dienst' }); }
-  const uren = (afw.tot - afw.van) / 60;
-  if (v.categorie === 'RTG_DAY') {
-    const r = beleid.waarde('rtgDag.perJaar');
-    if (r.open) { stap('RIGHTS_POLICY', 'BLOCKED', r.reden); return klaar('BLOCKED_BY_LAW_OR_POLICY'); }
-  }
-  const teller = CATEGORIEEN[v.categorie].teller;
-  if (teller) {
-    const s = saldi && saldi[teller];
-    if (!s || s.recht == null) { stap('RIGHTS_POLICY', 'UNKNOWN', 'Het saldo voor ' + CATEGORIEEN[v.categorie].naam + ' is niet bekend.' + (s && s.reden ? ' ' + s.reden : '')); return klaar('UNKNOWN'); }
-    const nodig = teller === 'rtgDag' ? 1 : uren;
-    if (s.over < nodig) { stap('RIGHTS_POLICY', 'DECLINED', 'Er staat nog ' + s.over + ' over; nodig is ' + nodig + '.'); return klaar('DECLINED', { code: 'saldo' }); }
-  }
-  stap('RIGHTS_POLICY', 'OK', CATEGORIEEN[v.categorie].naam + ' past binnen de rechten' + (teller ? '' : ' en wordt van geen saldo afgeschreven') + '.');
+  /* Rechten blijven een eigen pure stap; onbekend rooster is geen afwijzing. */
+  const rechten = beoordeelRechten({ team, beleid, verzoek: v, saldi });
+  stap('RIGHTS_POLICY', rechten.stand, rechten.uitleg);
+  if (rechten.uitkomst) return klaar(rechten.uitkomst, rechten.code ? { code: rechten.code } : undefined);
+  const { afwezigheid: afw, uren } = rechten;
 
   /* WORK STATE -- alleen op de dag zelf; vooraf is er nog geen werkstand. */
   let ws = null;

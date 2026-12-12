@@ -564,6 +564,7 @@ function doeControle() {
    altijd al, zie trust.authorizedPrivate in doeBinden). Een onbekende vlag
    stil negeren laat zo'n schijngarantie ontstaan; daarom een gesloten lijst. */
 const VLAGGEN = new Set(['nieuwe-sleutel', 'sleutelcontrole', 'sbom', 'binden', 'controle',
+  'crypto-inventaris',
   'eis-image', 'eis-kandidaat', 'bewijs', 'bewijs-inhoud', 'commit', 'digest', 'draait',
   'herkomst', 'image', 'image-id', 'pakketten', 'rol', 'uit']);
 function onbekendeVlaggen(argv) {
@@ -573,12 +574,20 @@ function onbekendeVlaggen(argv) {
 function hoofd() {
   const onbekend = onbekendeVlaggen(process.argv.slice(2));
   if (onbekend.length) throw new Error('Onbekende vlag: --' + onbekend.join(', --') + '. Een vlag die niets doet, mag geen bescherming suggereren.');
+  if (process.argv.includes('--crypto-inventaris')) {
+    if (process.argv.slice(2).length !== 1)
+      throw new Error('--crypto-inventaris is uitsluitend lezen en mag niet met andere vlaggen worden gecombineerd.');
+    const rapport = require('./lib/crypto-inventaris').inventariseer(WORTEL);
+    console.log(JSON.stringify({ bron: gitInfo(), ...rapport }, null, 2));
+    if (!rapport.bronScanCompleet) process.exitCode = 2;
+    return;
+  }
   if (process.argv.includes('--nieuwe-sleutel')) return doeNieuweSleutel();
   if (process.argv.includes('--sleutelcontrole')) return doeSleutelcontrole();
   if (process.argv.includes('--sbom')) return doeSbom();
   if (process.argv.includes('--binden')) return doeBinden();
   if (process.argv.includes('--controle')) return doeControle();
-  console.log('Gebruik: --sleutelcontrole | --sbom | --binden | --controle (bootstrap: deploy/TRUST.md).');
+  console.log('Gebruik: --sleutelcontrole | --sbom | --crypto-inventaris | --binden | --controle (bootstrap: deploy/TRUST.md).');
   process.exitCode = 1;
 }
 

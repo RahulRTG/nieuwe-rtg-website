@@ -42,6 +42,8 @@ const { maakBrug } = require('./brug');
    die zakt zodra er een methode bij komt die hier niet in staat -- anders
    levert een zevende methode stilletjes `unknown` op. */
 const VORMEN = {
+  ...require('./samen-contract').VORMEN,
+  ...require('./media-contract').VORMEN,
   'profiel.wieBenIk': { args: null, uit: '{ codenaam: string; taal: string; pas: string; let: string }' },
   'opslag.lees': { args: '{ sleutel: string }', uit: '{ sleutel: string; waarde: string | null }' },
   'opslag.lijst': { args: null, uit: '{ sleutels: string[] }' },
@@ -106,6 +108,8 @@ function naslag() {
     /* Wat er met een reden NIET is. Dit hoort naast de rest te staan en niet
        eronder: het is het antwoord op de vraag die iedere ontwikkelaar toch
        stelt, en het laat zien dat een ontbrekende API geen vergeten werk is. */
+    distributie: { veld: 'publicatie', keuzes: ['prive', 'openbaar'], standaardNieuwProject: 'prive', standaardOudManifest: 'openbaar',
+      let: 'Kies expliciet. Private toegang vraagt een uitnodiging en afzonderlijke installatie; een zichtbaarheidwijziging vraagt een nieuwe beoordeling.' },
     nietBeschikbaar: Object.entries(NIET_GEBOUWD).map(([wat, waarom]) => ({ wat, waarom })),
     grenzen: {
       opslagSleutels: GRENS.opslagSleutels,
@@ -116,6 +120,8 @@ function naslag() {
       berichtenPerDag: GRENS.berichtenPerDag,
       roepenPerMinuut: GRENS.roepenPerMinuut
     },
+    samen: require('./samen').GRENS,
+    voorbeeldSamen: require('./samen-voorbeeld').voorbeeld(),
     budget: {
       bestanden: BUDGET.bestanden, perBestand: BUDGET.perBestand,
       totaal: BUDGET.totaal, script: BUDGET.script, stijl: BUDGET.stijl

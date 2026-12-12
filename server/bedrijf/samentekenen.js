@@ -56,7 +56,7 @@ module.exports = (sctx) => {
   /* Wat het bestuur nog mist, als extra regels voor `ontbreekt` in ./regelpoort.js. */
   function bestuurOntbreekt(w, soort, obj, geldig) {
     if (soort !== 'uitgave' || !w.entiteitId) return [];
-    const m = kern.concernMagTekenen(w.entiteitId, Number(obj.waardeCenten || 0) / 100);
+    const m = kern.concernWerk.concernMagTekenen(w.entiteitId, Number(obj.waardeCenten || 0) / 100);
     const her = (lijst) => new Set((lijst || []).filter(x => x.herkend).map(x => x.wie));
     const alleen = her(m.alleen), samen = her(m.samen), teLaag = her(m.teLaag);
     const wie = (k) => { const l = (w.leden || {})[k.lidId]; return (l && l.rtgCodenaam) || null; };
@@ -80,7 +80,7 @@ module.exports = (sctx) => {
     const g = werkPoort(req, res, 'werkruimte'); if (!g) return;
     if (!g.w.entiteitId) return res.status(409).json({
       error: 'Deze werkruimte hangt niet aan een entiteit. Koppel hem eerst; zonder bestuur valt er niets te kiezen.' });
-    const e = kern.entiteitVind(g.w.entiteitId);
+    const e = kern.concernWerk.entiteitVind(g.w.entiteitId);
     if (g.directie || !g.l.rtgKey || !e || e.eigenaar !== g.l.rtgKey) return res.status(403).json({
       error: 'De tekenwijze kiest de eigenaar van de gekoppelde entiteit. Wie zelf moet goedkeuren, zet het regime niet losser.',
       recht: 'werkruimte' });

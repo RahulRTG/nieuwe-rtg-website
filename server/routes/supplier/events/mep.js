@@ -1,9 +1,10 @@
 /* Supplier-events (deelmodule): de dagelijkse mise-en-place-organisator (voorstel en afvinken).
    Draait op de gedeelde kern; gemount vanuit routes/supplier/events.js. */
 module.exports = (kern) => {
-  const { anthropic, app, crypto, logActivity, save, sseToSupplier, supplierAuth, weekdagFactor,
-          ordersVanZaak } = kern;
+  const { anthropic, app, crypto, logActivity, save, sseToSupplier, supplierAuth, weekdagFactor } = kern;
+  const { ordersVanZaak } = kern.transactiesZaak;
   const { dagContext } = require('../../../kern/context');
+  const { isAiVrij } = require('../../../lib/ai-vrij');
 
 app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
   const s = req.supplier;
@@ -40,7 +41,7 @@ app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
   });
 
   let tasks = null;
-  if (anthropic) {
+  if (anthropic && !isAiVrij()) {
     try {
       const msg = await anthropic.messages.create({
         model: 'claude-sonnet-5', max_tokens: 900,
@@ -51,6 +52,7 @@ app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
       if (Array.isArray(arr) && arr.length) tasks = arr.slice(0, 10).map(x => ({ id: crypto.randomBytes(3).toString('hex'), time: /^\d{2}:\d{2}$/.test(x.time) ? x.time : '12:00', task: String(x.task).slice(0, 160), done: false, doneBy: null }));
     } catch (err) { tasks = null; }
   }
+  const ai = !!tasks;
   if (!tasks) {
     const t = (time, task) => ({ id: crypto.randomBytes(3).toString('hex'), time, task, done: false, doneBy: null });
     tasks = [
@@ -61,7 +63,8 @@ app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
       t('16:30', 'Lijn-check met de chef: proeven, aantallen aftekenen, briefing service')
     ];
   }
-  s.dailyMeps[date] = { date, covers, factorLabel, portions, tasks, by: req.actor.name, at: new Date().toISOString() };
+  const herkomst = { ai, bron: ai ? 'model' : 'mep-regelplanning' };
+  s.dailyMeps[date] = { date, covers, factorLabel, portions, tasks, herkomst, by: req.actor.name, at: new Date().toISOString() };
   // oude dagen opruimen
   const gisteren = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   for (const k of Object.keys(s.dailyMeps)) if (k < gisteren) delete s.dailyMeps[k];
@@ -72,7 +75,7 @@ app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
   // dan ligt er direct na de voorspelling een inkoopvoorstel klaar voor de
   // gemachtigde (er wordt nooit besteld zonder goedkeuring)
   if (s.agent && s.agent.auto && s.agent.partnerCode) kern.agentVoorstel(s, 'AI-agent (na de MEP-voorspelling)');
-  res.json({ ok: true, plan: s.dailyMeps[date], histDagen: histDagen.size, ai: !!anthropic });
+  res.json({ ok: true, plan: s.dailyMeps[date], histDagen: histDagen.size, ...herkomst });
 });
 
 app.post('/api/supplier/mep/daily/done', supplierAuth, (req, res) => {

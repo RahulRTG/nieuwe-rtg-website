@@ -16,9 +16,8 @@
    vraagt een bevestiging van het lid (kern/service/bevestiging.js). De code van
    die bevestiging staat met opzet NIET in deze antwoorden. */
 module.exports = (kern) => {
-  const { app, officeAuth, boardroomWie, magBalie,
-    serviceZaken, serviceLoop, serviceMachtiging, serviceBevestiging, serviceKeuzes,
-    serviceFoutsignaal, findSupplier, serviceGesprek } = kern;
+  const { app, officeAuth, boardroomWie, magBalie, findSupplier } = kern;
+  const { serviceZaken, serviceLoop, serviceMachtiging, serviceBevestiging, serviceKeuzes, serviceFoutsignaal, serviceGesprek } = kern.hulpBalie;
 
   const veilig = async (res, werk) => {
     try { const r = await werk(); res.status(r && r.status ? r.status : 200).json(r); }

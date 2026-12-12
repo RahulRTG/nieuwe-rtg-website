@@ -7,7 +7,8 @@ provider stuurt voor werk dat de applicatie zelf kan doen.
 
 ## Zonder model
 
-Deze taken blijven in gewone, testbare code en werken offline:
+Deze taken gebruiken gewone, testbare code zonder model. Serverfuncties hebben
+nog steeds verbinding met de RTG-server nodig:
 
 | Taak | Lokale uitvoering |
 |---|---|
@@ -26,6 +27,416 @@ Deze taken blijven in gewone, testbare code en werken offline:
 De gedeelde primitieve laag staat in `server/lib/lokale-taal.js`. Herkomst staat
 in metadata (`bron: lokale-taal` of `lokale-regels`) en wordt niet als technische
 rommel in de menselijke tekst geplakt.
+
+Vaste vertalingen hebben dezelfde uitvoering met AI aan en uit: de centrale
+vertaler kiest het huiswoordenboek vóór modelcache en provider, zowel voor
+losse berichten als voor batches. Meerdere afzonderlijk afgesloten, volledig
+bekende boodschappen mogen op aparte regels staan. Iedere regel moet daarbij
+op zinsinterpunctie eindigen; alleen een regeleinde bewijst geen zinsgrens.
+Een onbekende regel laat de hele brontekst staan. Losse woorden worden nooit
+tot een quasi-vertaling samengevoegd. Een mislukte vertaling wordt niet als
+geslaagde cachetreffer bewaard en kan later opnieuw worden geprobeerd.
+
+Office gebruikt dezelfde woordenboekroute bij de opdracht Engels, ook op een
+strikt document. De gebruiker beoordeelt het voorstel en bewaart het via de
+bestaande documentroute. De schrijfrechten blijven vereist. De lokale route
+verandert geen classificatie en verstuurt geen document naar een model; vrije
+tekst buiten het woordenboek blijft een open gelijkwaardigheidspunt. In de
+harde AI-uitstand bewaakt Office bovendien zelf dat een geïnjecteerde provider
+niet wordt aangeroepen. Deze uitbreiding is getoetst via de gedeelde kern
+voor zes eigenaarsleutels en via echte leden-API's; niet als zes volledige
+browser- en rolkwalificaties.
+
+## Strikte AI-vrije werkmodus
+
+De eigenaar heeft de modelvrije gelijkwaardigheid expliciet afgebakend tot
+ondersteunde invoer. Voor zorg, recht, geld en veiligheid betreft de automatische
+functie feitenoverzichten, vaste controles en dossieropbouw. Persoonlijke
+beoordeling en besluiten blijven afzonderlijk bij een bevoegde mens. Deze grens
+is geen bewijs dat alle betreffende functies al zijn omgebouwd; handmatige
+werkkaarten tellen niet als automatische uitvoering.
+
+### Foundation: afgebakend gespreksdossier
+
+De bestaande gezinshulproute accepteert `opdracht: gespreksdossier` met een
+bekende hulpsoort, 1–10 eigen waarnemingen, 0–10 eigen vragen en een optionele
+zelfgekozen stap. Iedere regel is maximaal 300 tekens. Extra velden, gemengde
+coachvragen en onbekende opdrachten worden geweigerd. De vaste projectie ordent
+de letterlijke opgaven en telt ingevulde velden, met identieke uitvoer bij AI
+aan en uit. Zij doet geen inhoudelijke controle, diagnose, urgentiebeoordeling,
+persoonlijke aanbeveling of besluit. De uitvoer noemt eigen opgaven expliciet
+ongeverifieerd; de vrije coachroute blijft afzonderlijk.
+
+De gedeelde coach-owner biedt dit formulier naast het gesprek. Alleen een
+bewuste download bewaart een tekstbestand op het toestel; de opdracht schrijft
+geen dossier of coachbeurt naar het gezin en deelt niets met gezinsleden. Een
+invoerwijziging maakt oude uitvoer en export ongeldig. Een sessie- of
+profielwijziging wist invoer en uitvoer. De bestaande familiepoort blijft gelden:
+een gast of een token uit een ander gezin krijgt geen dossieruitvoer. Dit is
+dossieropbouw, geen automatische specialistische beoordeling; het kwalificeert
+niet de overige functies op dezelfde schermen of de gehele Foundation.
+
+### Sportclub: geregistreerde clubstand
+
+De opdracht `cockpitoverzicht` geeft acht clubtellingen en vier bedragen in
+exacte centen uit de bestaande club- en kassaregistratie. Zij accepteert geen
+vrije vraag, clubkeuze of extra velden. De bestaande leverancier-/clubpoort
+bepaalt de club. De UTC-brondag wordt eenmaal vastgezet; het aantal getoonde
+bronmeldingen is begrensd op veertig. Geregistreerde tickets en bedragen zijn
+geen betalingsbewijs; een veldstatus is geen nieuwe keuring. Persoonlijke
+gegevens en teksten uit meldingen gaan niet mee in deze projectie. Geen
+prioritering, begrotingsadvies, opstelling, sponsorselectie of boekingsbesluit.
+Dezelfde expliciete knop staat op de zeven bestaande clubwerkplekken. Vrije
+vragen blijven apart. De bestaande demo-initialisatie blijft bestaan; FC RTG
+bevat in demostand oefengegevens, geen bewezen externe clubadministratie.
+
+### Home Kit: zes vaste demoscènes
+
+De opdracht `vaste-scene` accepteert uitsluitend `sceneId` met filmavond,
+welterusten, ochtend, werk, weg of diner. Vrije wensen en aanvullende velden
+worden binnen dit contract geweigerd. Dezelfde voorstelbouwer draait zonder
+model bij AI aan en uit en schrijft niets, ook geen nieuwe woning. Bewaren en
+starten zijn afzonderlijke bestaande handelingen, gebonden aan de eigen sessie.
+Sloten zijn uitgesloten. Dit zijn geregistreerde demoapparaatstanden, geen
+bevestiging van fysieke aansturing. De schermkeuze maakt oude antwoorden
+ongeldig; een mislukte opslagaanvraag laat het voorstel beschikbaar voor herstel.
+De legacy vrije API-vraag blijft apart en telt niet als deze automatische taak.
+
+### Luchthaven en brigade: administratieve cockpitregistraties
+
+De opdracht `cockpitoverzicht` leest vaste tellingen uit de bestaande
+luchthaven- of brigadecockpit, ook met AI aan zonder model. De antwoordtekst
+onderscheidt de registratiedatum van tellingen over alle bewaarde registraties.
+Het zijn oefengegevens, geen externe luchtvaartbron of bewijs van echte
+grenscontroles. Geen passagiersgegevens, risicoprofielen, vluchtprioriteit,
+klaring of inzetadvies. Bestaande personeels- en organisatiepoorten blijven
+gelden. De knop staat op de zeven luchthavenwerkplekken en drie brigadeposten;
+dat zijn tien schermkeuzes, geen bewijs voor tien verschillende personeelsrollen.
+De gezamenlijke antwoordbediening woont in `werkvloer-hulp.js`, na
+`werkvloer.js` geladen door beide schermen. Een nieuwere aanvraag, schermwissel
+of andere sessie voorkomt dat een oud antwoord alsnog wordt getoond. Nieuwere
+eigen vraagtekst wordt niet door een oud antwoord gewist.
+
+### Belastingkantoor: cockpitfeiten zonder fiscale duiding
+
+De opdracht `cockpitoverzicht` geeft zes bestaande tellingen en zes bedragen
+in hele euro uit de inspecteurscockpit. Het aanslagjaar en de begrenzing van het
+btw-beeld tot maximaal honderd ondernemingen staan erbij; de overige tellingen
+betreffen alle bewaarde registraties. Een betaald-markering is geen bewijs van
+betaling. Ongeldige bronwaarden, vrije vragen naast de opdracht en extra velden
+worden geweigerd. Geen signalenteksten of persoonsgegevens worden overgenomen,
+geen burger wordt geprioriteerd en er wordt geen herinnering, regeling of
+kwijtschelding uitgevoerd. De bestaande rijkspoort blijft gelden. AI aan of uit
+geeft hetzelfde modelvrije resultaat; een nieuwe aanvraag of afmelding maakt
+een laat schermantwoord ongeldig.
+
+### Rechtbank: rolcontrole zonder juridisch oordeel
+
+De opdracht `rolcontrole` vereist een expliciete geldige kalenderdatum en
+accepteert geen vrije vraag. De bestaande rijkspoort blijft gelden. Alleen
+geregistreerde tijden, zalen en klaarzetstatussen worden gecontroleerd; een
+dubbel tijdstip in dezelfde zaal wordt gemeld. Zonder geregistreerde duur is
+overlap niet vast te stellen. Geen controlepunt betekent niet dat de planning
+juist is. Het resultaat bevat zaakreferenties, maar geen partijen of zaakinhoud.
+Het maakt geen planning, prioriteit, juridische beoordeling of uitspraak.
+Een wijziging van de datum maakt een lopend antwoord ongeldig; opnieuw lezen
+toont een door een mens gewijzigde klaarzetstatus. Met AI aan geldt hetzelfde
+modelvrije contract. De bestaande vrije vraag blijft apart.
+
+### Gezamenlijk rampbeeld: ketenfeiten zonder inzetadvies
+
+De opdracht `ketenoverzicht` gebruikt uitsluitend het al toegestane beeld:
+de eigen organisatie en rechtstreeks geaccepteerde ketenpartners, of de
+bestaande kantoorprojectie achter de kantoorpoort. Ze telt bronstatussen en
+meldingen, zonder persoonsinhoud, rangschikking of automatische inzet.
+Een ontbrekende of tegenstrijdige zichtbare beddenstand maakt het gezamenlijke
+beddenverschil onbekend; ongeldige waarden worden geweigerd. Verborgen bronnen
+worden niet gecontroleerd of meegerekend. Ook met AI aan wordt geen model
+geraadpleegd. De meldkamerknop kiest dit vaste contract. Afstand, geschiktheid,
+triage, opname en opschaling blijven buiten de berekening en bij bevoegde mensen.
+De oude vrije-vraagroute blijft apart en telt niet als automatische gelijkwaardigheid.
+
+### Hulpdiensten: bordfeiten zonder triage
+
+De opdracht `bordoverzicht` telt het bestaande eigen korpsbord zonder model,
+voor politie, brandweer, ambulance, special forces, ziekenhuis en huisarts.
+De bronvensters blijven expliciet: maximaal vijftig eigen meldingen, twintig
+bijstandsregels en dertig opnames of consulten. Het overzicht deelt geen
+patiëntgegevens, wijst geen eenheid toe en beoordeelt geen urgentie of diagnose.
+Een ontbrekende beddenstand heet onbekend, een ongeldige waarde wordt geweigerd
+en een bezetting boven het geregistreerde totaal verschijnt als bronconflict.
+Een verschil tussen totaal en bezet is alleen rekenwerk, geen opnamebesluit.
+Het scherm blijft een oefenomgeving, geen officiële meldkamer. De bestaande
+toegangs- en korpsgrenzen blijven gelden; de gegevens worden niet gewijzigd.
+
+### Privékantoor: statusoverzicht zonder uitvoering
+
+De opdracht `statusoverzicht` gebruikt de bestaande eigen kantoorprojectie:
+beslissingen, zaken in uitvoering, achterstallige punten, weekpunten,
+bronstoringen en begrensde bronnen. Maximaal veertig bestaande bronregels zijn
+zichtbaar. De knop geeft dezelfde modelvrije uitvoering met AI aan en uit.
+Een ontbrekende bron wordt niet stil als een lege bron behandeld. Het overzicht
+maakt geen zaak, vergroot geen mandaat en bevestigt geen boeking. Vrije vragen
+blijven apart. De bestaande Lifestyle-/Business-poort en de eigen dossiergrens
+gelden ook voor deze opdracht. Een laat antwoord overschrijft geen nieuwere
+keuze in het scherm.
+
+### Bank: rekeningfeiten zonder persoonlijk advies
+
+De expliciete opdracht `rekeningoverzicht` telt uitsluitend de rekeningstanden
+van de ingelogde rekeninghouder. Het scherm kiest die opdracht bij openen en
+via de knop "Rekeningoverzicht zonder AI". Dezelfde berekening draait met AI
+aan of uit zonder modelaanroep. Elke stand wordt eenmaal uit de bron gelezen;
+het netto totaal, positieve standen en negatieve standen blijven onderscheiden.
+Een ongeldige bronwaarde levert geen berekend overzicht op. Vrije vragen worden
+niet als opdracht geraden; een vrije vraag naast deze opdracht wordt geweigerd.
+Er wordt niets aangevraagd, overgeboekt of opgeslagen. Persoonlijke financiële
+beoordeling blijft bij een bevoegde mens. Dit vervangt geen persoonlijk advies.
+
+### Expliciete Office-formules
+
+De formulebouwer kiest nooit zelf cellen of getallen. De gebruiker kiest som,
+gemiddelde, minimum, maximum, aantal getallen, afronden of een vergelijking.
+Een bereik vraagt beide eindcellen; afronden vraagt het aantal decimalen
+(0 tot en met 10); een vergelijking vraagt cel, operator, drempel en beide
+uitkomstteksten. De grens is A1 tot BH500. Onbekende velden, onvolledige invoer,
+omgekeerde bereiken en vrije opdrachten worden geweigerd met 422 zonder voorstel
+of documentwijziging. Het oude tekstpad begrijpt uitsluitend een volledige
+opdracht zoals `som A1:A10` of `tel A1 tot A10 op`; `tel kolom A op` wordt niet
+meer vertaald naar een geraden A1:A10.
+
+Dit gebruikt dezelfde code met AI aan en uit, ook bij een strikt document.
+Schrijfrechten blijven vereist. De gebruiker controleert het voorstel en voegt
+het zelf in de gekozen cel in. Een wijziging van de formulevelden maakt een oud
+of nog onderweg zijnd voorstel ongeldig. Bewaren en heropenen gebruiken de
+bestaande documentroute en rekenmotor, niet een tweede opslag.
+
+### Afgebakende leerhulpen
+
+Overhoren biedt vijf vaste basislijsten en de tafels van 1 tot en met 20.
+Een tafel wordt exact berekend: vermenigvuldiging met 1 tot en met 10.
+Dezelfde bekende keuze gaat bij AI aan en uit vóór ieder model. Alleen een
+volledige bekende lijstnaam of tafelopdracht wordt herkend; `Frans hoofdstuk 3`
+is geen verzoek om de basislijst Frans. De schermkeuze stuurt `vast: true`:
+onbekende invoer krijgt dan 422 zonder opslag en zonder modeluitwijk. Vrije
+onderwerpen op het oude API-pad blijven afzonderlijk bestaan; in AI-uitstand
+maken die geen lijst aan. De bestaande lijstlimiet en eigenaarsrechten blijven
+gelden. De bediening toont na samenstellen de bewaarde lijst en kan na een
+verbindingsfout opnieuw worden gebruikt.
+
+Projecten biedt een expliciete keuze uit presentatie, verslag en bouwen.
+Die voegt zes vaste processtappen toe, zonder de vrije projecttitel te
+interpreteren. Het is geen persoonlijke inhoud of zelfstandig projectadvies.
+Herhalen voegt geen dubbele taken toe en geeft geen nieuwe melding. Past het
+hele sjabloon niet binnen veertig taken, dan weigert de afgebakende route zonder
+een half plan op te slaan. De leden- en gezinsroutes houden hun eigen
+toegangscontrole. De browserproef bewaart, heropent en controleert weigeringen;
+de kerntoetsen verbieden modelaanroepen in beide AI-standen.
+
+### Afbakening gekozen op 7 december 2026
+
+De eigenaar kiest voor afgebakende automatische taken zonder AI, met expliciete
+grenzen aan vrije invoer. Dit is toestemming om invoercontracten te beperken,
+geen bewijs dat alle vervangingen al bestaan. Per taak moeten ondersteunde invoer,
+automatisch resultaat, weigering buiten het contract en bewaren/herstellen worden
+gebouwd en beproefd. Een handmatige werkkaart telt niet als automatische uitvoering.
+
+Office heeft daarom een aparte keuze **Vertaal bekende zinnen naar Engels** in
+de modelvrije hulp. Die verwerkt het vaste woordenboek, ook wanneer AI aan staat,
+en wijkt nooit uit naar een model. Onbekende invoer geeft `BUITEN_VAST_WOORDENBOEK`
+zonder voorstel of documentwijziging. De gewone vrije vertaalopdracht blijft
+apart bestaan. Voor media zijn twee afgebakende omzettingen toegevoegd aan
+De Salon; ze vervangen niet het herkennen van vrije spraak of willekeurige foto's.
+Appbrede gelijkwaardigheid is daarmee nog niet bewezen.
+
+**Tijdregelbestand naar ondertitels.** Bij een gekozen video kan de maker een
+RTG-JSON-bestand importeren: `{"versie":1,"regels":[{"van":0,"tot":2.5,"tekst":"Welkom."}]}`.
+De server controleert maximaal 64 KiB, 200 regels, 120 tekens gewone tekst per
+regel, oplopende niet-overlappende tijden in tienden van seconden en een bekende
+videoduur van maximaal zes uur. Een ongeldige regel weigert het hele bestand;
+bestaande ondertitels blijven intact. Er wordt geen audio geïnterpreteerd en
+geen timing geraden. Dit is import, geen spraakherkenning. Dezelfde eigenaars-
+en publicatiepoorten blijven gelden. `geimporteerd` blijft bij de opgeslagen video.
+
+**Beeldgegevens naar beschrijving.** Bij een foto kan de maker onderwerp,
+handeling en eventueel plaats invullen. De vaste bouwer stelt daaruit een
+beschrijving samen voor het bestaande beschrijvingsveld. Hij leest geen pixels,
+haalt geen locatie op, verifieert geen feiten en publiceert niets. De gebruiker
+controleert en plaatst zelf. Ongeldige of onbekende velden leveren geen voorstel.
+Beide taken gebruiken dezelfde uitvoering bij AI aan en uit.
+
+De ondertitelkamer bewaakt de actuele keuze: A → B → A herstelt werkelijk A.
+Alleen actueel modelwerk wordt ontdubbeld; een trage modeluitkomst na een import
+wordt geweigerd. De browserproef maakt een echte video, importeert tijdregels,
+bouwt de beschrijving, weigert een fout bestand en een andere uploader, plaatst
+expliciet en leest beide resultaten na herladen terug. Dit is een Salon-proef,
+geen kwalificatie van alle rollen, live gesprekken of mediatoepassingen.
+
+De AI-vrije werkkaarten in Salon en Berichten behouden bestaande concepttekst;
+een hulpvraag is geen opdracht om eigen invoer te wissen. Bij de Salon-bouwer
+en tijdregelimport worden vertraagde antwoorden niet over nieuwere invoer gezet,
+ook niet na heen-en-terug wijzigen. Publiceren wacht zolang een ondertitelimport
+loopt. De gerichte browserproeven gebruiken echte serverantwoorden en vertragen
+alleen de aflevering om deze gelijktijdigheid te controleren.
+
+`RTG_AI_UIT=1` is de harde productstand voor een huis dat geheel zonder
+modelinference moet kunnen werken. Hij blokkeert externe en lokale providers,
+toestelmodellen, browser-spraakherkenning en browser-spraaksynthese, ook wanneer daarvoor configuratie
+aanwezig is. Vaste, controleerbare regelroutes blijven werken. Een onbekende
+vrije opdracht wordt niet geraden en voert niets uit: de gebruiker krijgt een
+handmatige werkkaart met de volgende veilige stap.
+
+Getypte invoer blijft beschikbaar wanneer browser-spraak is uitgezet. Zo blijft
+de route bruikbaar zonder een browser- of spraakmodel als voorwaarde te maken.
+Voor automatische ondertiteling verschijnt in deze stand een handmatige
+tijdregelkaart in plaats van een 5xx: de maker kan zelf cues schrijven of
+verklaren dat een video geen gesproken tekst heeft. De video en de rest van de
+publicatieroute blijven daarbij gewoon bruikbaar.
+`npm run ai:vrij:werkt` is de herhaalbare kwalificatie van deze stand: die wist
+modelconfiguratie voor de proef, zet de harde schakelaars aan en blokkeert
+niet-lokaal netwerkverkeer tijdens de test.
+
+De kwalificatie controleert representatieve taken en de centrale modelgrens.
+Zij bewijst geen volledige gelijkwaardigheid van iedere rol, taal en
+toegankelijkheidsvariant. Vrije vertaling, beeldduiding en open gesprekken
+worden zonder model handmatig afgehandeld. De netwerkblokkade is een
+testvoorziening; de productstand sluit de modelproviders en toestelfuncties.
+
+### Appbrede diagnose, geen voltooiingsclaim
+
+`npm run modelvrij:breedte` inventariseert alle statische appschermen, de
+bestaande appcatalogus en kandidaatbestanden met model-, spraak-, toestel- of
+handmatige uitwegen. Onbekende schermen blijven meetellen, ook zonder eigenaar
+of doelgroep. De scan is lexicaal: indirecte aanroepen en dynamische apps vragen
+afzonderlijk onderzoek. Een ontbrekende treffer is geen bewijs van modelvrijheid.
+
+`npm run modelvrij:breedte -- --browser` draait daarnaast de bestaande
+APPWERKT-browsermeter met de harde AI-uitstand en het testnetwerkslot. De
+diagnose staat in `.release/modelvrij-breedte.json`; het bestaande
+`APPWERKT.json` wordt niet overschreven. Deze proef meet alleen bereikbaarheid
+en bediening. Muterende klikken kunnen testantwoorden krijgen:
+dat bewijst geen opgeslagen resultaat. De overige zes bewijssoorten blijven
+expliciet niet getest; oude groene bewijzen worden niet overgenomen.
+
+Volledige gelijkwaardigheid blijft niet bewezen totdat iedere relevante taak
+en bevoegde rol haar echte eindresultaat, opslag, rechten en herstel heeft
+doorlopen. Een handmatige werkkaart of bereikbare knop is daarvoor onvoldoende.
+De diagnose is geen tweede voltooiingsregister naast APPWERKT.
+
+De vier open bedieningsbevindingen hebben daarnaast een gerichte proef:
+`npm run modelvrij:bediening`. Die bedient Bestellen (inclusief de verplichte
+ondertekening, bezorgen en annuleren), Magnaat (oefening naar echte missie),
+het RTDocs-kaartenbord (verplaatsen, ordenen, heropenen en verwijderen) en
+Website (bewaren, heropenen, publiceren en offline). Bestellen loopt op
+telefoon- en desktopbreedte. De bestaande, bredere Office-regressie draait
+mee: alle zes documentsoorten, favorieten, verwijderen, een geweigerde
+verwijdering, gedeelde rechten en een vertraagd oud lijstantwoord. De laatste
+proef heeft een begrensde wacht op het onderschepte antwoord en geeft dat
+antwoord ook bij een mislukte controle vrij. De browser
+gebruikt echte lokale routes en opslag, geen gesimuleerde mutatieantwoorden.
+De Salon-mediaflow en Berichten-regressie draaien inmiddels in hetzelfde
+commando mee, inclusief behoud van concepten en vertraagde media-antwoorden.
+Dit is een gerichte regressie, geen nieuwe volledige APPWERKT-meting.
+De proef vond bij Bestellen een echte overlap: de desktoplaag verwijderde de
+eigen onderruimte van het scherm, waardoor de Home-knop over Bezorgen viel.
+De desktop- en telefoonopmaak laten die lokale ruimte nu intact. De toets
+controleert de vrije klikpositie en bestelt werkelijk, zonder geforceerde klik.
+
+`npm run modelvrij:taken` voert de bestaande 114 voltooiscenario's uit onder
+dezelfde harde AI-uitstand en het netwerkslot. Eén scenario kan met bijvoorbeeld
+`npm run modelvrij:taken -- --alleen=bestellen`. Dit commando overschrijft geen
+register. Een beschikbaar commando is geen geslaagde meetronde; ook een
+geslaagd scenario bewijst alleen zijn eigen taken, invoer en actoren.
+
+Op 7 december 2026 zijn alle 114 bestaande scenario's in deze stand uitgevoerd:
+110 API-scenario's en vier browserscenario's. Alle 342 deelbewijzen voor
+voltooibaar, persistent en herstelbaar sluiten binnen hun eigen contract.
+Daarbij horen ook vluchtige taken: een afgesloten videogesprek hoort juist
+niet na herladen terug te keren. Dit is geen belofte dat elk gegeven wordt
+bewaard. De antwoord-/schermcontroles voor menselijk sluiten eveneens; die
+vervangen geen beoordeling door echte gebruikers.
+
+Na aangescherpte herhalingen van Balans, Kwesties, Verificatie en Videobellen
+sluiten 111 expliciete bevoegdheidsproeven. Balans en Verificatie hadden al
+een uitgevoerde kruisproef, maar die stond onder voltooibaar. Kwesties toetst
+nu ook dat de geweigerde actie het dossier niet wijzigt. Videobellen weigert
+in de eigen proef een anonieme en een onverbonden beller. Camera, Juridisch
+en de Foundation-keuzetaak hebben geen expliciete vreemde-actorproef en
+blijven voor dat bewijs niet beproefd; ze zijn niet automatisch groen.
+
+Deze meting geldt voor de lokale werkboom, niet voor een deployment. De
+canonieke registers zijn niet overschreven. De negen gerichte browserproeven,
+41 modelvrije regressietests en tien centrale integratieproeven zijn daarnaast
+geslaagd. Vrije vertaling, vrije beeldinterpretatie en alle combinaties van
+rollen, talen en toegankelijkheid blijven buiten deze gelijkwaardigheidsclaim.
+De Office-taakproef gebruikt de kantoorrol; de aanvullende browserproef de
+ledenrol. Die twee worden niet stilzwijgend als alle rollen geteld.
+
+De keukenrecepten bewaken de harde AI-uitstand ook bij een geïnjecteerde
+provider. De herkomst hoort bij de geproduceerde tekst, niet bij het bestaan
+van een providerconfiguratie. Bij oude of gewijzigde opgeslagen tekst blijft
+de herkomst onbekend. Een regeltekst is geen gevalideerde huisreceptuur of
+voedselveiligheidsverklaring; de bestaande controle door de chef blijft nodig.
+
+## Beperkte regels-eerst-proef
+
+### Drie afgebakende modelvrije productproeven
+
+De eerste uitbreiding voorbij handmatige werkkaarten zit in bestaande schermen:
+
+- **Reisbureau:** aantal reizigers en een optioneel totaalbudget voor de
+  gepubliceerde catalogusprijs zijn harde voorwaarden vóór de trefwoordscore.
+  Er wordt gerekend in centen. Geen passende reis betekent geen voorstel;
+  ontbrekende of nulprijzen tellen niet als gratis reizen. Dit is nog geen
+  volledige reisoptimalisatie: beschikbaarheid, vertrekdatum, reisduur en
+  bijkomende kosten worden niet getoetst. Vrije wenszinnen zijn voorkeuren,
+  geen automatisch begrepen harde voorwaarden.
+- **Office, Meer > Zonder AI > brief:** ontvanger, onderwerp, feiten, vervolgactie
+  en afzender leveren een conceptbrief op. Feiten worden letterlijk overgenomen,
+  niet onafhankelijk gecontroleerd. De gebruiker voegt het voorstel toe; daarna
+  gelden dezelfde opslag, versies, deelrechten en goedkeuringsstappen als voor
+  andere documenten. Geen automatische verzending of goedkeuring.
+- **Office, Meer > Zonder AI > voorlezen:** de klassieke Nederlandse stem van
+  eSpeak NG maakt WAV uit het opgeslagen document. Ook een bevoegde meelezer
+  kan luisteren; schrijven blijft afzonderlijk beschermd. De classificatie
+  wordt uitgesproken en de exacte gesproken tekst staat naast de speler.
+  Lange documenten worden in opeenvolgende delen aangeboden. Geen browserstem,
+  model, externe dienst of op schijf opgeslagen spraakbestand. Dit is een
+  serverfunctie, niet een offline browserfunctie.
+
+Voor voorlezen moet beheer **eSpeak NG** apart op de RTG-server installeren:
+`espeak-ng` op PATH, of een beheerd uitvoerbaar pad via `RTG_ESPEAK_NG_BIN`.
+De code kiest uitsluitend de Nederlandse formantstem, zonder MBROLA-backend.
+Ontbreekt de motor of faalt hij, dan meldt de app dat en gebruikt geen alternatief.
+Maximaal twee syntheses lopen tegelijk per serverproces, met een tijd- en
+uitvoerlimiet. De normale API-toegangscontrole blijft gelden. Installatie op
+de ontwikkelmachine is geen installatie op productie; licenties en distributie
+moeten bij opname in een deploymentpakket worden gecontroleerd.
+
+`npm run modelvrij:proeven` toetst de budgetgrens, briefopbouw, opslaan/heropenen,
+leesrechten en echte WAV-decodering in de browser. De browserproef vereist
+Playwright en eSpeak NG. Een overgeslagen proef is geen kwalificatie. De
+kerntoetsen gebruiken verschillende Office-eigenaarsleutels; dat vervangt geen
+end-to-endtest van elke rol en ingang. Nederlandse verstaanbaarheid en
+toegankelijkheid met echte gebruikers zijn nog niet beoordeeld. Deze proeven
+bewijzen geen appbrede gelijkwaardigheid, vrije vertaling of beeldbegrip.
+
+### Algemene router
+
+De algemene intelligentierouter blijft een schaduwmeting: hij mag niet zomaar
+vóór een model worden gezet zolang de kwaliteit daarvan niet per vraagsoort is
+bewezen. `RTG_REGELS_EERST=1` is daarom een kleine, uitgeschakelde proef, geen
+globale wissel. Hij behandelt nu alleen de exacte Nederlandse vraag `Wat moet ik
+inpakken?` met de bestaande lokale reisdossierregel. Een vrije toevoeging of een
+andere formulering blijft op het gewone pad; zonder model blijft daar de
+bestaande eerlijke regeluitweg gelden.
+
+Een resultaat uit deze proef draagt altijd techniek, herkomst, motor,
+contractnaam en reden mee. Een nieuw contract mag pas worden toegevoegd met een
+afzonderlijke test, een werkelijk gedekt antwoord en onafhankelijke
+kwaliteitsmeting. Zo blijft de app zuiniger waar dat aantoonbaar kan, zonder
+een plausibel maar te smal regelantwoord stil boven een beter modelantwoord te
+zetten.
 
 ## Een lokaal model
 

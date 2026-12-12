@@ -4,6 +4,7 @@
 'use strict';
 const { randomUUID } = require('node:crypto');
 const C = require('./reisbureau-ketencontract');
+const scenario = require('./reisbureau-ketenscenario');
 module.exports = ({ O, nu }) => {
   function vraag(actor, b) {
     return O.mutatie(actor, b, 'nazorg-vraag', (a, wie) => a.customerKey === wie.actorRef, a => {
@@ -34,7 +35,12 @@ module.exports = ({ O, nu }) => {
       const tekst = C.tekst(b.toelichting, 2000, true), bronRef = C.tekst(b.bronRef, 160);
       if (tekst.length < 8 || !bronRef || !['voorstel', 'toelichting'].includes(b.soort))
         return C.fout(400, 'Geef een voorstel of toelichting met een controleerbare bronreferentie.');
+      if (!C.geldigeOfferte(a.keten.offerte) || v.offerteHash !== a.keten.offerte.hash)
+        return C.fout(409, 'De nazorg en oorspronkelijke offerte sluiten niet aan. Herstel is nodig.');
+      const s = scenario.controle(b.berekening, v, a.keten.offerte, b.soort);
+      if (s.error) return s;
       v.antwoord = { soort: b.soort, toelichting: tekst, bronRef, actorRef: actor.actorRef,
+        ...(s.berekening ? { berekening: s.berekening } : {}),
         at: nu(), bewijsSoort: 'verklaring-eigen-verkoper', juridischGoedgekeurd: false };
       v.status = 'beantwoord';
       // Het oorspronkelijke reiscontract, de opdracht en het geld blijven

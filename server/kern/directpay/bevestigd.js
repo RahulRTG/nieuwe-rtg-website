@@ -36,7 +36,7 @@ module.exports = (ctx) => {
       bron: ['ai', 'salon', 'verzoek', 'app'].includes(bron) ? bron : 'app', providerId: providerId || null,
       aanbieder: aanbieder || (isMunt ? 'munt' : 'stripe'), betaalwijze: isMunt ? 'munt' : 'kaart', idem: idemSleutel, at: nu()
     };
-    vastleggen(b, cent, key, isMunt ? 'Rechtstreeks betaald (munten)' : 'Rechtstreeks betaald',
+    boekDirectpayOntvangst(b, cent, key, isMunt ? 'Rechtstreeks betaald (munten)' : 'Rechtstreeks betaald',
       'betaalde rechtstreeks € ' + (cent / 100).toFixed(2) + (isMunt ? ' met munten' : ''));
     idemBewaar(b);
     save();
@@ -50,7 +50,7 @@ module.exports = (ctx) => {
   /* De betaling in de boeken en iedereen die het aangaat een seintje. Beide
      betaalwijzen deden dit woord voor woord hetzelfde; de teller mag maar op
      een plek opgehoogd worden, anders loopt hij ooit uiteen. */
-  function vastleggen(b, cent, key, kop, log) {
+  function boekDirectpayOntvangst(b, cent, key, kop, log) {
     /* Ging met unshift + slice(0, 200000). Die slice kopieerde bij elke betaling
        de hele array, en wat erbuiten viel verdween zonder spoor -- boeking
        50.001, maar dan met geld. Nu via de transactie-index: geindexeerd, en de

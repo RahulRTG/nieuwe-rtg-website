@@ -20,8 +20,8 @@
    - ze beloven geen mens waar er geen is. Zonder account is het antwoord nee,
      met de reden erbij, en niet een zaak die in een wachtrij blijft staan. */
 module.exports = (kern) => {
-  const { app, auth, serviceZaken, serviceLoop, serviceBevestiging, serviceKeuzes, serviceMens,
-    servicePersoonlijk, serviceGesprek } = kern;
+  const { app, auth } = kern;
+  const { serviceZaken, serviceLoop, serviceBevestiging, serviceKeuzes, serviceMens, servicePersoonlijk, serviceGesprek } = kern.hulpMelder;
 
   const veilig = async (res, werk) => {
     try { const r = await werk(); res.status(r && r.status ? r.status : 200).json(r); }

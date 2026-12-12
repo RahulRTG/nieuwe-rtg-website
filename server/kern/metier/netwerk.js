@@ -32,11 +32,7 @@ module.exports = ({ db, save, codenaamVan, keyVanCodenaam, zijnVrienden, liveCod
   const PER_PROFIEL = 50;
   const nu = () => new Date().toISOString();
 
-  async function keyVan(wie) {
-    const c = String(wie || '').trim();
-    if (!c || !keyVanCodenaam) return null;
-    try { const t = await keyVanCodenaam(c); return (t && t.key) || null; } catch (e) { return null; }
-  }
+  const keyVan = require('../../lib/codenaam-opzoek')({ keyVanCodenaam });
 
   const verbonden = (a, b) => !!(zijnVrienden && a && b && zijnVrienden(a, b));
 

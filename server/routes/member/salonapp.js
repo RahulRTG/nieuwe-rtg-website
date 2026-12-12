@@ -16,8 +16,9 @@
 const { veiligeFout } = require('../../kern/util');
 module.exports = (kern) => {
   const { wie: envelopWie } = require('../../opzet/envelop');
-  const { app, express, auth, geenGast, db, findSupplier, zijnVrienden,
-    salon, salonProfiel, salonReacties, salonInzicht } = kern;
+  const { app, express, auth, geenGast, db, findSupplier, salonProfiel, salonReacties, salonInzicht } = kern;
+  const { salon } = kern.salonLid;
+  const { zijnVrienden } = kern.sociaalLid;
   const zichtbaarheid = require('../../kern/salon/zichtbaarheid')({ db, findSupplier, zijnVrienden });
   // veiligeFout: laat de melding staan, haalt er alleen ons bestandssysteem uit
   const fout = (res, e) => res.status(400).json({ error: veiligeFout(e) });
@@ -150,7 +151,9 @@ module.exports = (kern) => {
   app.post('/api/salon/ai/bijschrift', auth, async (req, res) => {
     if (geenGast(req, res)) return;
     try {
-      const r = await salon.ai.bijschrift(req.body.steekwoorden, req.body.plaats);
+      const r = Object.hasOwn(req.body, 'beeldgegevens')
+        ? require('../../kern/media-invoer').beschrijfBeeld(req.body.beeldgegevens)
+        : await salon.ai.bijschrift(req.body.steekwoorden, req.body.plaats);
       res.status(r.ok ? 200 : (r.status || 400)).json(r);
     } catch (e) { fout(res, e); }
   });

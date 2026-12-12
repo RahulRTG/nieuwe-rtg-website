@@ -21,6 +21,14 @@ on:
   push:
     branches: [ main, master ]
   pull_request:
+  # De organisatie kan exact deze keten vanuit een onafhankelijk gepinde
+  # werkstroom aanroepen. Dit activeert op zichzelf geen organisatieregel.
+  workflow_call:
+    inputs:
+      organisatiepoort:
+        description: Verplichte organisatierondes mogen niet door concurrency worden geannuleerd
+        type: boolean
+        default: false
   # Dagelijks kalibreert de volledige werkelijkheid het selectieve model. Een
   # rode of onafgemaakte ijking degradeert oudere bewijsboeken automatisch;
   # de volgende PR schaalt dan op naar full.
@@ -78,7 +86,7 @@ permissions:
 # uitslag door de nieuwere commit al niet meer merge-bepalend kon zijn.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ inputs.organisatiepoort != true }}
 
 # ============================================================================
 # WAAROM DEZE KETEN ER ZO UITZIET (26 augustus 2026)
@@ -126,7 +134,7 @@ jobs:
   preflight:
     name: Bewijs-preflight
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
       reused: ${{ steps.plan.outputs.reused }}
@@ -155,12 +163,17 @@ jobs:
           RTG_EXPECTED_COMMIT: ${{ inputs.verwachte_commit }}
         run: node scripts/evidence-control.js bind-source
       - run: npm ci
-      - name: De goedkope harde poorten
-        run: |
-          npm run ci-keten
-          node scripts/document-fitness.js
-          npm run releaseketenwacht
-          npm run check
+      - name: Dezelfde kandidaatvoorbereiding als lokaal
+        run: npm run pr:ready:voorbereiding
+      - name: Voorbereidingsrapport en alle bevindingen bewaren
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pr-voorbereiding
+          path: .release/pr-voorbereiding/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 5
       - name: Vertrouwde content-addressed main-basis zoeken
         id: basis
         run: node scripts/evidence-base.js
@@ -220,7 +233,7 @@ jobs:
   # ==========================================================================
   toetsscherf:
     name: Toetsscherf ${{ matrix.scherf }} van 4
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: preflight
     if: needs.preflight.outputs.mode == 'full'
     timeout-minutes: 120
@@ -265,6 +278,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
       # DE RUST-MOTOR, want zonder hem is de pariteitstoets een belofte zonder
       # dekking. test/magnaat-capabilities.test.js eist `motor.bron === 'rust'`:
       # de Capability Graph wordt door twee onafhankelijke motoren gescand en de
@@ -294,7 +315,7 @@ jobs:
         # systeemdienst gaat meteen uit: de toets start zijn eigen exemplaar op
         # vrije poorten, en 3478 hoort bij de STUN-server van de app.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn espeak-ng
           sudo systemctl disable --now coturn || true
       # EEN GEZAKTE TOETS MOET TE LEZEN ZIJN, ANDERS IS HET GEEN SIGNAAL.
       # Deze stap zakte een keer met drie rode toetsen, en die namen waren niet
@@ -740,7 +761,7 @@ jobs:
   # geen van beide kan een onzeker plan smaller interpreteren.
   incremental-unit:
     name: Incrementeel bewijs - unit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: preflight
     if: needs.preflight.outputs.mode == 'incremental' && needs.preflight.outputs.unit != '0'
     # DEZE JOB DRAAIT OOK DE IJKINGEN DIE HET PLAN OPNIEUW WIL ZIEN, en daarmee
@@ -784,6 +805,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
       - name: Het vastgezette bewijsplan ophalen
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -804,7 +833,7 @@ jobs:
         # systeemdienst gaat meteen uit: de toets start zijn eigen exemplaar op
         # vrije poorten, en 3478 hoort bij de STUN-server van de app.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn espeak-ng
           sudo systemctl disable --now coturn || true
       - name: De Rust-motor en de Sentinel bouwen
         working-directory: motor
@@ -823,7 +852,7 @@ jobs:
 
   incremental-browser:
     name: Incrementeel bewijs - browser
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: preflight
     if: needs.preflight.outputs.mode == 'incremental' && needs.preflight.outputs.e2e != '0'
     # Een bewijsherbinding kan ook in de incrementele weg alle schermbestanden
@@ -860,6 +889,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
       - name: Alleen een door main opgebouwde Chromium-cache herstellen
         id: browser-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -883,7 +920,7 @@ jobs:
         # systeemdienst gaat meteen uit: de toets start zijn eigen exemplaar op
         # vrije poorten, en 3478 hoort bij de STUN-server van de app.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn espeak-ng
           sudo systemctl disable --now coturn || true
       - name: De Rust-motor en de Sentinel bouwen
         working-directory: motor
@@ -1261,6 +1298,8 @@ jobs:
           persist-credentials: false
       - name: De Node uit de Dockerfile draait de CMD uit de Dockerfile
         run: node scripts/containerproef.js
+      - name: Het back-upimage herstelt versleutelde gegevens naar de Compose-database
+        run: node scripts/backupcontainerproef.js
 
   a11y:
     # OPGEDEELD METEN, EEN KEER OORDELEN. Deze scan was met ruim een kwartier de
@@ -1276,7 +1315,7 @@ jobs:
     # test/a11yoordeel.test.js laat dat zakken zodra iemand het per deel gaat
     # afrekenen; die toets heeft geen browser nodig.
     name: Toegankelijkheid deel ${{ matrix.deel }} van 4
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: preflight
     if: needs.preflight.outputs.mode == 'full'
     # De drie geslaagde delen van de bevroren run 42780106784 gebruikten
@@ -1298,6 +1337,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
       - name: Alleen een door main opgebouwde Chromium-cache herstellen
         id: browser-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -1372,7 +1419,7 @@ jobs:
 
   schermen:
     name: Schermtoetsen deel ${{ matrix.deel }} van 5
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: preflight
     if: needs.preflight.outputs.mode == 'full'
     timeout-minutes: 45
@@ -1389,6 +1436,14 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - name: Schakel tijdelijk onbereikbare Microsoft apt-bron uit
+        shell: bash
+        run: |
+          for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do
+            if [ -f "$source" ]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
       - name: Alleen een door main opgebouwde Chromium-cache herstellen
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -1407,9 +1462,9 @@ jobs:
         run: node scripts/browserinstall.js --meting=browsermeting/${{ github.job }}-${{ matrix.deel }}.json
       # test/rtc-relay.e2e.js belt in Chromium via een ECHTE coturn; zonder het
       # pakket zakt die toets in CI. De systeemdienst gaat meteen uit.
-      - name: coturn voor de relaybelproef
+      - name: coturn en eSpeak NG voor echte relay- en modelvrije spraakproeven
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq coturn
+          sudo apt-get update -qq && sudo apt-get install -y -qq coturn espeak-ng
           sudo systemctl disable --now coturn || true
       # RTG_E2E_STRICT=1 zegt: deze omgeving BELOOFT schermtoetsen te draaien.
       # test/browserpoort.e2e.js zakt dan als er geen browser is. Zonder die
@@ -1538,12 +1593,6 @@ jobs:
     needs: [preflight, test-volledig, schermen-oordeel]
     if: needs.preflight.outputs.mode == 'full'
     timeout-minutes: 20
-    # De enige job in deze keten die iets mag wegschrijven, en alleen om een
-    # VOORSTEL te doen: een tak plus een pull request met het opnieuw gemeten
-    # gewichtregister. Naar main schrijft hij nooit.
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -1725,17 +1774,32 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # CI MEET, CI STELT VOOR, EEN MENS MERGET. De regel hierboven -- het
-      # register verandert alleen in een commit -- blijft staan; wat erbij komt
-      # is dat het voorstel er ook echt KOMT. Tot nu toe stond het artefact
-      # klaar en heeft niemand het ooit opgehaald, en daardoor stuurde een
-      # lokale meting maandenlang de verdeling op de runners.
-      #
-      # Alleen op main: op een PR zou dit voorstellen over een meting die over
-      # die PR gaat en niet over de hoofdlijn, en dat zijn twee verschillende
-      # vragen.
+  # Kandidaatcode meet met alleen leesrecht. Alleen een geslaagde main-meting
+  # krijgt in een ANDERE runner een token om een voorstel te publiceren.
+  gewichtvoorstel:
+    name: Gewichtregister voorstellen uit geslaagde hoofdlijnmeting
+    needs: dekking
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: '.nvmrc'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gewichtdrift
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: toetsduur
       - name: Een nieuw gewichtregister voorstellen bij materiele drift
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/gewichtvoorstel.js --oordeel gewichtdrift.json

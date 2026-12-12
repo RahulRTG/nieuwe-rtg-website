@@ -29,7 +29,9 @@ const path = require('path');
    van de reparatie: op een route dek je de aanroepers die je kent, in de kern
    ook die van volgend jaar. Toets 4 bewaakt dat de grendel daar blijft. */
 test('4. de grendel zit in de kern en niet op een route', () => {
-  const bron = fs.readFileSync(path.join(__dirname, '..', 'server', 'accounts', 'users.js'), 'utf8');
+  const users = fs.readFileSync(path.join(__dirname, '..', 'server', 'accounts', 'users.js'), 'utf8');
+  assert.ok(users.includes("require('./herstelkanalen')(getUserById)"), 'de kanaalpoort is aangesloten op de accountbron');
+  const bron = fs.readFileSync(path.join(__dirname, '..', 'server', 'accounts', 'herstelkanalen.js'), 'utf8');
   assert.match(bron, /function setPhone\(id, phone, opties\)/,
     'setPhone hoort een optie te kennen; zonder die vorm kan geen enkele aanroeper bewijzen dat hij de mens opnieuw controleerde');
   assert.match(bron, /vervangenMag === true/,
@@ -258,7 +260,9 @@ test('8e. de aanvraag verraadt niet of een adres al bestaat', () => {
 });
 
 test('8f. het nieuwe adres komt binnen als onbevestigd', () => {
-  const bron = fs.readFileSync(path.join(__dirname, '..', 'server', 'accounts', 'users.js'), 'utf8');
+  const users = fs.readFileSync(path.join(__dirname, '..', 'server', 'accounts', 'users.js'), 'utf8');
+  assert.ok(users.includes("require('./herstelkanalen')(getUserById)"), 'de kanaalpoort is aangesloten op de accountbron');
+  const bron = fs.readFileSync(path.join(__dirname, '..', 'server', 'accounts', 'herstelkanalen.js'), 'utf8');
   const i = bron.indexOf('function setEmail(');
   const blok = bron.slice(i, i + 1800);
   assert.match(blok, /email_verified = 0/,

@@ -9,7 +9,10 @@
    in de code: de Onderzoeker LEEST alleen en ADVISEERT alleen; hij verandert
    nooit iets in het systeem en de mens beslist wat er met een rapport
    gebeurt. Met een lokale of externe modelprovider ontstaat vrije analyse; zonder model
-   een nette demo-analyse op dezelfde echte cijfers. */
+   blijven de bronstappen beschikbaar en formuleert een mens de conclusie. */
+
+const { isAiVrij } = require('../lib/ai-vrij');
+const { handmatigeAnalyse } = require('./rtgonderzoeker-handmatig');
 
 const BOUWPLAN = [
   'het leesgeheugen: de meelees-kennis van de RTG AI als leerstof ingeladen',
@@ -59,49 +62,15 @@ module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
     return { ok: true, fase: s.fase, bouwstappen: s.bouwstappen, van: BOUWPLAN.length, stap };
   }
 
-  /* ---- de bronnen: uitsluitend LEZEN, nooit schrijven ---- */
-  const BRONNEN = {
-    verkeer: { label: 'het verkeer op het platform', als: /verkeer|gebruik|druk|bezoek|api|systeem/i,
-      lees() {
-        const r = db.data.rtgai || { waarnemingen: 0, domeinen: {}, fouten: 0 };
-        const top = Object.entries(r.domeinen || {}).sort((a, b) => b[1] - a[1]).slice(0, 5)
-          .map(([d, n]) => d + ' (' + n + ')').join(', ') || 'nog geen';
-        return { cijfers: { waarnemingen: r.waarnemingen || 0, fouten: r.fouten || 0, topDomeinen: top },
-          tekst: (r.waarnemingen || 0) + ' waarnemingen, ' + (r.fouten || 0) + ' serverfouten; drukste domeinen: ' + top + '.' };
-      } },
-    partners: { label: 'de partners per sector', als: /partner|leverancier|sector|zaak|zaken|genre/i,
-      lees() {
-        const per = {};
-        for (const p of db.data.suppliers || []) per[p.type] = (per[p.type] || 0) + 1;
-        const totaal = (db.data.suppliers || []).length;
-        const top = Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([t, n]) => t + ' (' + n + ')').join(', ');
-        return { cijfers: { totaal, sectoren: Object.keys(per).length },
-          tekst: totaal + ' partners over ' + Object.keys(per).length + ' sectoren; grootste: ' + top + '.' };
-      } },
-    vracht: { label: 'de vrachtstromen', als: /vracht|zending|logistiek|transport|douane|expedit/i,
-      lees() {
-        let zendingen = 0, onderweg = 0, kilos = 0;
-        for (const lijst of Object.values(db.data.vracht || {})) for (const z of lijst) {
-          zendingen += 1;
-          if (z.status !== 'afgeleverd') { onderweg += 1; kilos += z.gewichtKg || 0; }
-        }
-        return { cijfers: { zendingen, onderweg, kilos },
-          tekst: zendingen + ' zendingen bij de expediteurs, waarvan ' + onderweg + ' lopend (' + kilos.toLocaleString('nl-NL') + ' kg onderweg).' };
-      } },
-    werkvloer: { label: 'de mensen op de werkvloer', als: /personeel|medewerker|team|werkvloer|rooster|mensen/i,
-      lees() {
-        let staf = 0, zaken = 0;
-        for (const p of db.data.suppliers || []) { const n = (p.staff || []).length; if (n) { staf += n; zaken += 1; } }
-        return { cijfers: { staf, zaken }, tekst: staf + ' medewerkers op het rooster, verdeeld over ' + zaken + ' zaken.' };
-      } }
-  };
+  const { BRONNEN } = require("./rtgonderzoeker-bronnen")({
+    formaatGewicht: kilos => kilos.toLocaleString('nl-NL'),
+    waarnemingen: () => db.data.rtgai || { waarnemingen: 0, domeinen: {}, fouten: 0 },
+    partners: () => (db.data.suppliers || []).map(p => ({ type: p.type, staff: p.staff })),
+    vracht: () => db.data.vracht || {}
+  });
 
-  function demoAnalyse(vraag, bevindingen) {
-    return 'Op uw vraag "' + vraag + '" leggen de bronnen dit beeld neer: ' + bevindingen.join(' ') +
-      ' Mijn lezing: het platform draait stabiel en de cijfers zijn consistent met elkaar; de grootste kans zit waar de drukte zit.';
-  }
   async function aiAnalyse(vraag, bevindingen) {
-    if (!anthropic) return demoAnalyse(vraag, bevindingen);
+    if (isAiVrij() || !anthropic) return handmatigeAnalyse(vraag, bevindingen);
     try {
       const r = await anthropic.messages.create({
         model: 'claude-sonnet-5', max_tokens: 400,
@@ -109,8 +78,9 @@ module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
         messages: [{ role: 'user', content: 'Onderzoeksvraag: ' + vraag + '\nBevindingen:\n- ' + bevindingen.join('\n- ') }]
       });
       const t = (r.content || []).filter(c => c.type === 'text').map(c => c.text).join(' ').trim();
-      return t || demoAnalyse(vraag, bevindingen);
-    } catch (e) { return demoAnalyse(vraag, bevindingen); }
+      if (t) return { tekst: t, ai: true, modus: 'model', bron: 'model', werkkaart: null };
+    } catch (e) { /* Een modelstoring wordt evenmin als analyse nagebootst. */ }
+    return handmatigeAnalyse(vraag, bevindingen);
   }
 
   /* ---- het agentische onderzoek: plan -> stappen -> rapport ---- */
@@ -140,14 +110,18 @@ module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
       stap('bron', 'Verzameld uit ' + BRONNEN[k].label + ': ' + uit.tekst);
     }
 
-    // stap: de analyse (Claude of de demo-motor, altijd op de echte cijfers)
-    const analyse = await aiAnalyse(vraag, bevindingen);
+    // Stap: vrije analyse met model, anders een zichtbare handmatige werkkaart.
+    // De bronstappen erboven blijven in beide gevallen het bewijs.
+    const analyseUit = await aiAnalyse(vraag, bevindingen);
+    const analyse = analyseUit.tekst;
     stap('analyse', analyse);
     stap('rapport', 'Rapport opgemaakt. Dit is een advies: wat ermee gebeurt, beslist het kantoor.');
 
     const rapport = {
       id: 'o' + crypto.randomBytes(4).toString('hex'),
       vraag, gestart: Date.now(), stappen, bevindingen, analyse,
+      ai: analyseUit.ai, modus: analyseUit.modus, bron: analyseUit.bron,
+      werkkaart: analyseUit.werkkaart,
       advies: 'De Onderzoeker adviseert; de mens beslist.'
     };
     s.rapporten.unshift(rapport);

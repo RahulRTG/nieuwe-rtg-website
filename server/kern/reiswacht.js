@@ -113,7 +113,7 @@ module.exports.maakReiswacht = ({ kern }) => {
     }
 
     const ent = meet('documenten', 'de vervaldatums van uw gezelschap (Entourage)',
-      () => (kern.entourage(key) || {}).attenties || [], bronnen);
+      () => (kern.rechterhandDossier.entourage(key) || {}).attenties || [], bronnen);
     const agendaTaken = meet('visumtaken', 'de reistaken in uw eigen agenda',
       () => kern.agenda.lijst(agendaLidSleutel(key)).filter(t => String(t.bron || '').startsWith('reis:')), bronnen);
 

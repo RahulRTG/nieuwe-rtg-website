@@ -3,7 +3,7 @@
    overschot, tafels en bezetting. Krijgt de gedeelde context een keer bij
    het opstarten vanuit kern/events.js. */
 module.exports = (ctx) => {
-  const { crypto, sectiesForOrder, RUN_STATIONS, ALT_IDEE, coachCache, SECTIE_MIN } = ctx;
+  const { sectiesForOrder, SECTIE_MIN } = ctx;
   /* Het vuurplan: wanneer moet elke kant van een bon starten zodat alles
      tegelijk warm op de pas ligt. Rekent per kant met de nominale tijd (of
      prepMin op het gerecht) en de fase die de kant al heeft: klaar telt 0,

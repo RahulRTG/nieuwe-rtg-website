@@ -59,8 +59,8 @@ module.exports = (kern) => {
   };
 
   const WISSERS = {
-    wisMobiliteit: ({ key }) => eis(kern.mobVergeetLid, 'mobVergeetLid')(key),
-    wisVeilig: ({ key }) => eis(kern.veiligVergeet, 'veiligVergeet')(key),
+    wisMobiliteit: ({ key }) => eis(kern.mobiliteitPrivacy?.mobVergeetLid, 'mobiliteitPrivacy.mobVergeetLid')(key),
+    wisVeilig: ({ key }) => eis(kern.veiligheidLid?.veiligVergeet, 'veiligheidLid.veiligVergeet')(key),
     wisOntmoeten: ({ key }) => eis(kern.ontmoetVergeetLid, 'ontmoetVergeetLid')(key),
     wisFlits: ({ key, codenaam }) => eis(kern.flitsVergeet, 'flitsVergeet')(key, codenaam),
     wisPlaats: ({ codenaam }) => eis(kern.plaats && kern.plaats.plaatsVergeet, 'plaats.plaatsVergeet')(codenaam),
@@ -75,10 +75,10 @@ module.exports = (kern) => {
        adres als tekst; het punt gaat weg, zoals bij afronden (NAVIGATIE.md N20). */
     wisOrders: ({ key }) => {
       let n = 0;
-      for (const o of eis(kern.ordersVanKlant, 'ordersVanKlant')(key)) if (o && o.geo) { o.geo = null; n++; }
+      for (const o of eis(kern.transactiesLid?.ordersVanKlant, 'transactiesLid.ordersVanKlant')(key)) if (o && o.geo) { o.geo = null; n++; }
       return { punten: n };
     },
-    wisModeBezorg: ({ key }) => eis(kern.mbVergeet, 'mbVergeet')(key)
+    wisModeBezorg: ({ key }) => eis(kern.modebezorgLid?.mbVergeet, 'modebezorgLid.mbVergeet')(key)
   };
 
   for (const [tak, fn] of POSITIE_TAKKEN)

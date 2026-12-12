@@ -27,6 +27,7 @@
         uiteen (LAT.md regel 4).
 
    Draai los: node --test test/handelingsklasse.test.js */
+// @rtg-registercontrole
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

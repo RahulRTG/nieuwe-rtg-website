@@ -8,11 +8,9 @@
    sinds hij ECHT betaald wordt (met een pay-boeking en een herhaalgrendel) is
    het ook geen paar regels meer. Gemount vanuit routes/member.js. */
 module.exports = (kern) => {
-  const { app, auth, db, save, crypto, findSupplier, schoon, leeftijdVan, geborenVan,
-    optieAan, zorgMee, boekingenVoegToe, boekingenVanKlant, betaalBoekingVoor,
-    notifySupplier, sseToSupplier, sseToOffice, PERSONAS, publicSupplier,
-    isFavoriet, salonZichtbaar, plaatsOrderVoor, betaalOrderVoor, rekeningVoor, betaalRekeningVoor, ordersVanKlant,
-    txLedgerActief, txLedgerVanKlant, txLedgerTel , gegevensStop, ledenInhoudVan} = kern;
+  const { app, auth, db, save, crypto, findSupplier, schoon, leeftijdVan, geborenVan, optieAan, zorgMee, betaalBoekingVoor, notifySupplier, sseToSupplier, sseToOffice, PERSONAS, publicSupplier, salonZichtbaar, plaatsOrderVoor, betaalOrderVoor, rekeningVoor, betaalRekeningVoor, gegevensStop, ledenInhoudVan } = kern;
+  const { boekingenVoegToe, boekingenVanKlant, ordersVanKlant, txLedgerActief, txLedgerVanKlant, txLedgerTel } = kern.transactiesLid;
+  const { isFavoriet } = kern.ervaringLid;
 
   app.post('/api/booking/request', auth, (req, res) => {
     if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
@@ -82,7 +80,11 @@ module.exports = (kern) => {
   });
 
   app.post('/api/suppliers', auth, (req, res) => {
-    if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
+    /* De gids is de etalage, geen betaalde dienst. Een gratis account mag de
+       zichtbare partners dus zien; alleen de anonieme gastpersona blijft buiten
+       omdat favorieten en reiscontext aan een eigen sessie hangen. */
+    if (req.session.tier === 'guest' && !req.session.account)
+      return res.status(403).json({ error: 'Alleen voor accounts.' });
     const city = req.body.city;
     // De Salon is verplicht: partners zonder compleet Salon-profiel tonen we niet
     const list = db.data.suppliers.filter(s => (!city || s.city === city) && salonZichtbaar(s))

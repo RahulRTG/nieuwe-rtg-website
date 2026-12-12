@@ -140,13 +140,13 @@ function maakBeleid({ db, save, crypto, journaal, vak, start, opslag, zwaar }) {
     return { regel: b.id, waarde: vorige.waarde, versie: nu2.v + 1, terugNaar: vorige.v };
   }
 
-  function geschiedenis(id) {
+  function beleidsregelGeschiedenis(id) {
     const b = regLees()[String(id)];
     return b ? { id: b.id, wat: b.wat, versies: b.versies.slice().reverse() } : { error: 'Die regel bestaat niet.', status: 404 };
   }
   const openVoorstellen = () => voorstellenLees().filter(v => v.status === 'wacht');
 
-  return { alles, waarde, getal, zet, keur, terug, geschiedenis, openVoorstellen,
+  return { alles, waarde, getal, zet, keur, terug, geschiedenis: beleidsregelGeschiedenis, openVoorstellen,
     voorstellen: () => voorstellenLees().slice().reverse().slice(0, 50), START: REGELS };
 }
 

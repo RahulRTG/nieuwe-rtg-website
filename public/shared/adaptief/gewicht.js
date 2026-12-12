@@ -1,30 +1,6 @@
-/* WAT EEN HANDELING WEEGT, EN WAT DAT KOST AAN ZEKERHEID.
-
-   De trappen staan in shared/adaptief/grammatica.js; dit is wat er gebeurt als
-   iemand tikt. Vijf wegen, en het verschil is de bedoeling:
-
-     licht     het gebeurt. Nul extra handelingen.
-     terug     het gebeurt, en er staat "Ongedaan maken" in de rail.
-     bewust    je ziet eerst WIE het krijgt en WELKE classificatie eraan hangt.
-     zwaar     vasthouden om te bevestigen, met een reden.
-     plechtig  klaarzetten, nakijken, en een mens bevestigt.
-
-   DE REGEL DIE HIERONDER LIGT: ONGEDAAN VOOR BEVESTIGEN. Vragen of iemand het
-   zeker weet is de duurste oplossing en meestal de slechtste -- hij kost een
-   handeling bij ELKE keer, ook de negenennegentig keer dat het klopte, en hij
-   leert mensen op ja drukken. Een weg terug kost alleen iets in het ene geval
-   dat het misging. Bevestigen blijft daarom voor wat NIET terug kan.
-
-   EN DE REGEL DIE DAAROP VOLGT: `terug` ZONDER WEG TERUG BESTAAT NIET. Wie
-   `terug` declareert en geen `ongedaan` meelevert, belooft iets wat er niet is.
-   Dat wordt hier geen stille tik maar een trap hoger: dan maar vooraf vragen.
-   Zo kan de belofte niet leeglopen zonder dat iemand het merkt.
-
-   WAT DEZE LAAG NIET DOET: iets vastleggen. Bij `zwaar` en `plechtig` wordt de
-   reden GEVRAAGD en doorgegeven aan de handeling zelf; of hij in een journaal
-   belandt, weet alleen het scherm dat de handeling uitvoert.
-
-   Levert window.RTGGewicht. */
+/* RTGGewicht voert de vijf trappen van grammatica.js uit. Ongedaan gaat voor
+   bevestigen; terug zonder herstel wordt bewust. Reden en bevestiging gaan naar
+   het domein, dat zelf autoriseert en vastlegt. Een geopende lade is geen succes. */
 (function (w, d) {
   'use strict';
   if (w.RTGGewicht) return;
@@ -62,18 +38,29 @@
   }
 
   function draai(it, extra, after) {
+    if (it.binding && !it.binding.geldig()) {
+      var r = rail(); if (r) r.meld({ tekst: 'De context is gewijzigd. Open de handeling opnieuw en controleer de gegevens.' });
+      return false;
+    }
     var f = it.doe || (w.RTGAdaptief && function (a) { return w.RTGAdaptief.doe(it.id, a, { gewogen: true }); });
     if (typeof f !== 'function') return false;
+    function klaar(result) {
+      if (result === false) { mislukt(); return false; }
+      if (after) after();
+      return true;
+    }
+    function mislukt() {
+      var r = rail(); if (r) r.meld({ tekst: 'De handeling is niet bevestigd. Controleer de actuele toestand.' });
+      return false;
+    }
     try {
       var result = f(extra);
       if (result && typeof result.then === 'function') {
-        result.then(function () { if (after) after(); }, function () {
-          var r = rail(); if (r) r.meld({ tekst: 'De handeling is niet bevestigd. Controleer de actuele toestand.' });
-        });
-      } else if (result !== false && after) after();
-      if (result === false) return false;
-    } catch (e) { if (w.console) w.console.error('[gewicht] ' + it.id, e); return false; }
-    return true;
+        /* Ook de aanroeper krijgt pas na afronding de werkelijke uitkomst. */
+        return result.then(klaar, mislukt);
+      }
+      return klaar(result);
+    } catch (e) { if (w.console) w.console.error('[gewicht] ' + it.id, e); return mislukt(); }
   }
 
   /* ------------------------------------------------------------- bewust --
@@ -98,8 +85,10 @@
       ga.type = 'button'; ga.className = 'gw-ga';
       ga.textContent = bev.knop || it.naam;
       ga.onclick = function () {
+        if (ga.disabled) return false;
+        ga.disabled = true;
         L.sluit();
-        draai(it, {}, function () { naMelding(it, it.ongedaan); });
+        return draai(it, { bevestigd: true, gewicht: it.gewicht }, function () { naMelding(it, it.ongedaan); });
       };
       rij.appendChild(af); rij.appendChild(ga);
       lijf.appendChild(rij);
@@ -142,15 +131,19 @@
       af.textContent = 'Annuleren';
       af.onclick = function () { L.sluit(); };
       vak.appendChild(af);
+      var bevestigd = false;
       var houd = w.RTGVasthoud({
         duur: gram.VASTHOUD[plechtigStap ? 'plechtig' : 'zwaar'],
         tekst: bev.knop || 'Houd vast om te bevestigen',
         klaar: function () {
+          if (bevestigd || !veld.value.trim()) return false;
+          bevestigd = true;
+          houd.disabled = true;
           L.sluit();
-          if (draai(it, { reden: veld.value.trim(), gewicht: it.gewicht, bevestigd: true })) {
+          return draai(it, { reden: veld.value.trim(), gewicht: it.gewicht, bevestigd: true }, function () {
             var r = rail();
             if (r) r.meld({ tekst: it.gedaan || (it.naam + ' bevestigd') });
-          }
+          });
         }
       });
       houd.disabled = true;
@@ -204,6 +197,8 @@
     }
     // compensatie is nooit "Ongedaan maken" (EDGE.md par. 3)
     var cap = w.RTGAdaptief && w.RTGAdaptief.capability ? w.RTGAdaptief.capability(it.id) : null;
+    if (cap && w.RTGAdaptief.binding && !it.binding) it = Object.assign({}, it, { binding: w.RTGAdaptief.binding(it.id) });
+    if (it.binding && !it.binding.geldig()) return draai(it, {});
     if (cap && cap.herstel === 'compensatie' && it.ongedaan) { it = Object.assign({}, it); delete it.ongedaan; }
     var g = gram.effectief(it.gewicht, typeof it.ongedaan === 'function');
     var bev = bevestiging || it.bevestiging || {};

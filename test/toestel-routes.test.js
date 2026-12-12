@@ -90,3 +90,40 @@ test('5. GET /toestel/artefact/:sha: een artefact heet naar zijn hash, komt met 
   assert.equal((await fetch(srv.base + '/toestel/artefact/' + '0'.repeat(64))).status, 404);
   assert.equal((await fetch(srv.base + '/toestel/artefact/..%2F..%2Fmanifest.json')).status, 400);
 });
+
+test('6. in de harde AI-vrije stand levert geen toestelmodelmanifest of -artefact uit', async () => {
+  const aiVrijMap = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-toestel-ai-vrij-'));
+  const aiVrijToestel = path.join(aiVrijMap, 'toestel');
+  let aiVrijSrv;
+  try {
+    fs.mkdirSync(path.join(aiVrijToestel, 'artefacten'), { recursive: true });
+    fs.writeFileSync(path.join(aiVrijToestel, 'manifest.json'), JSON.stringify({
+      versie: 1,
+      artefacten: [{ id: 'ingesteld-model', sha256: SHA, grootte: BYTES.length }]
+    }));
+    fs.writeFileSync(path.join(aiVrijToestel, 'artefacten', SHA), BYTES);
+    aiVrijSrv = await startServer({ env: {
+      RTG_DATA_DIR: aiVrijMap,
+      RTG_TOESTEL_DIR: aiVrijToestel,
+      RTG_AI_UIT: '1',
+      SMTP_URL: ''
+    } });
+
+    const manifest = await fetch(aiVrijSrv.base + '/toestel/manifest.json');
+    assert.equal(manifest.status, 409);
+    const manifestJson = await manifest.json();
+    assert.equal(manifestJson.modus, 'ai-vrij', JSON.stringify(manifestJson));
+    assert.deepEqual(manifestJson.artefacten, []);
+    assert.match(manifestJson.reden, /AI-vrije werkmodus/i);
+
+    const artefact = await fetch(aiVrijSrv.base + '/toestel/artefact/' + SHA);
+    assert.equal(artefact.status, 409);
+    const artefactJson = await artefact.json();
+    assert.equal(artefactJson.modus, 'ai-vrij', JSON.stringify(artefactJson));
+    assert.deepEqual(artefactJson.artefacten, []);
+    assert.match(artefactJson.reden, /AI-vrije werkmodus/i);
+  } finally {
+    if (aiVrijSrv) await stop(aiVrijSrv);
+    fs.rmSync(aiVrijMap, { recursive: true, force: true });
+  }
+});

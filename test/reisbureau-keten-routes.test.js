@@ -8,13 +8,19 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 const { maakReisketenFixture, goed } = require('./lib/reisketen-fixture');
 const { registreerGratis } = require('../scripts/lib/gratisaccount');
 const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-reisketen-http-'));
 let srv, x, rtgReis, partnerReis;
 const env = { RTG_DATA_DIR: map, SMTP_URL: '', OFFICE_CODE: 'RTG-OFFICE' };
-test.before(async () => { srv = await startServer({ env }); x = await maakReisketenFixture(() => srv.base); });
+test.before(async () => {
+  srv = await startServer({ env });
+  x = await maakReisketenFixture(() => srv.base);
+  // De twee leden uit reisketen-fixture zijn hier al betalende RTG-persona's.
+  // De aparte Community-proef hieronder blijft onbetaald.
+  for (const n of ['81', '82']) maakBetaaldRtgTestaccount(map, 'reisketen-' + n + '@voorbeeld.test');
+});
 test.after(async () => { await stop(srv); fs.rmSync(map, { recursive: true, force: true }); });
 const MP = '/api/reisbureau/keten';
 const OP = '/api/office/reisbureau/keten';
@@ -58,6 +64,9 @@ test('persoonlijke actoren, geen gedeelde werkplek of tenant uit de aanvraag als
 
 async function doorloop(reis, pad, token) {
   const offerte = x.offerte(reis);
+  offerte.programma = { naam: 'Eigen routeprogramma', kosten: { voorbereidingMinuten: 60, uurkostenCenten: 4000, overigeCenten: 500 },
+    momenten: offerte.onderdelen.map((p, i) => ({ id: p.id, rol: ['hotel', 'taxi', 'activiteit'][i],
+      dag: 1, tijd: (10 + i * 2) + ':00', duurMinuten: 60, bufferMinuten: 30 })) };
   const aangeboden = goed(await x.api(pad + '/offerte', offerte, token), 'offerte').reis;
   assert.equal(aangeboden.offerte.totaalCenten, 80000);
   assert.equal(goed(await x.api(pad + '/offerte', offerte, token), 'offerte retry').herhaald, true);
@@ -110,7 +119,14 @@ async function doorloop(reis, pad, token) {
     idem: 'afronden-' + reis.ref }, token);
   assert.equal(afsluiting.status, 409);
   assert.match(afsluiting.body.error, /settlement/);
-  return actueel;
+  const evaluatie = { ref: reis.ref, versie: actueel.versie, idem: 'evaluatie-' + reis.ref, minuten: 45, les: 'meer-tijd' };
+  const headers = { 'Idempotency-Key': 'transport-evaluatie-' + reis.ref };
+  const gemeten = goed(await x.api(pad + '/programma/evaluatie', evaluatie, token, headers), 'programma evalueren');
+  assert.equal(gemeten.reis.programmaEvaluatie.minuten, 45);
+  assert.equal(gemeten.reis.economie.gemeldeVoorbereidingCenten, 3000);
+  assert.equal(goed(await x.api(pad + '/programma/evaluatie', evaluatie, token, headers), 'evaluatie herhalen').herhaald, true);
+  assert.equal((await x.api(pad + '/programma/evaluatie', { ...evaluatie, minuten: 46 }, token, headers)).status, 409);
+  return lees(reis.ref);
 }
 
 test('RTG: aanvraag, offerte, klantakkoord, drie eigen aanbieders, één echte ledgerinning en leveringsverklaring', async () => {

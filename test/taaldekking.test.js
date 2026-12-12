@@ -17,7 +17,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'); const path = require('path');
-const { meet, regel, BRON } = require('../server/kern/taaldekking');
+const { meet, regel, BRON } = require('../scripts/lib/taaldekking');
 
 test('het register is heel: elke taal heeft twee namen en staat er een keer in', () => {
   const m = meet();

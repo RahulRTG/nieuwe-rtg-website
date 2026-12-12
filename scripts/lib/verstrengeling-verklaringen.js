@@ -4,6 +4,20 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:appstore', naar: 'domein:uploadquarantaine', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'De appfoto-upload gebruikt de bestaande pure decodeerfunctie voor dezelfde strikte data-URL en bytegrens als de quarantaine. De scanner blijft via de bestaande antiviruspoort aangesloten; app-eigendom en bevestigde mediaontvangsten blijven bij App Store.' },
+  { van: 'ingang:member', naar: 'ingang:creator', soort: 'ORKESTRATIE',
+    reden: 'De ledenrouter monteert de private makerswerkruimte met de bestaande ledenauthenticatie en accountopslag; creator bewaakt de eigen accountidentiteit. Er wordt geen leverancierscontext of publicatiegezag doorgegeven.' },
+  { van: 'domein:boardingpass-lezer', naar: 'domein:invoer-veld', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'de vaste boardingpassparser gebruikt dezelfde veldvorm met bron en zekerheid als vrije tekst; de veldconstructor leest geen data en geeft geen bevoegdheden' },
+  { van: 'domein:invoer-lezer', naar: 'domein:boardingpass-lezer', soort: 'DOMEINRELATIE',
+    reden: 'de invoerlezer kiest tussen tekst en de gespecialiseerde boardingpassparser; de parser herkent vaste barcodeposities en schrijft geen reis of identiteit' },
+  { van: 'motor:bewaarveger', naar: 'motor:verificatie-bewaartermijn', soort: 'DOMEINRELATIE',
+    reden: 'de uurveger laat de KYC-bewaarregel haar eigen accountbesluit en commit uitvoeren; die regel kent geen locaties, SOS, RTMail of operationele database. Planning, herstelvolgorde en totaaltelling blijven bij de veger; exact fysiek wissen bij verificatie-wiswerk.' },
+  { van: 'domein:aanmeldingen', naar: 'domein:onboarding', soort: 'DOMEINRELATIE',
+    reden: 'de automatische abonnementsovereenkomst gebruikt de bestaande versiegebonden onboarding-ondertekening als ontvangstbewijs; onboarding beslist niet over prijs, betaling, rechten of contractstand' },
+  { van: 'domein:salon', naar: 'domein:media-invoer', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'De Salon importeert aangeleverde RTG-tijdregelbestanden (JSON versie 1) via de gedeelde pure media-invoerparser; uploadbezit, bewaartermijn en ondertitelversie blijven bij de Salon. Dit voorkomt een tweede parser en geeft geen toegang tot bestanden of modellen.' },
   { van: 'domein:personalos', naar: 'domein:toegankelijk', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'PersonalOS projecteert het bestaande toegankelijkheidsprofiel in de persoonlijke compositie; kern/toegankelijk blijft eigenaar en PersonalOS maakt geen tweede profiel of bevoegdheid' },
   /* HET REISAANBOD EN HET REISBUREAU DELEN EEN DEUR. kern/reisaanbod.js schrijft
@@ -116,12 +130,12 @@ module.exports = [
      hem uitkiest. MAGNAATLAB.md zegt het andersom voor de betaalkant -- een
      simulatie-adapter vervangt de RAIL, nooit de poort -- en dat kan alleen
      omdat de rails hier los naast elkaar liggen. */
-  { van: 'motor:ai', naar: 'motor:anthropic', soort: 'DOMEINRELATIE',
+  { van: 'motor:ai-providerketting', naar: 'motor:anthropic', soort: 'DOMEINRELATIE',
     reden: 'modelrail: server/ai.js r.13 kiest tussen vier aanbieders, elk een eigen dunne client' },
-  { van: 'motor:ai', naar: 'motor:openai', soort: 'DOMEINRELATIE',
-    reden: 'modelrail: zie motor:ai -> motor:anthropic' },
-  { van: 'motor:ai', naar: 'motor:gemini', soort: 'DOMEINRELATIE',
-    reden: 'modelrail: zie motor:ai -> motor:anthropic' },
+  { van: 'motor:ai-providerketting', naar: 'motor:openai', soort: 'DOMEINRELATIE',
+    reden: 'modelrail: de providerketting bouwt de beschikbare adapters; uitvoering, budget en uitwijkbeleid blijven bij motor:ai' },
+  { van: 'motor:ai-providerketting', naar: 'motor:gemini', soort: 'DOMEINRELATIE',
+    reden: 'modelrail: de providerketting bouwt de beschikbare adapters; uitvoering, budget en uitwijkbeleid blijven bij motor:ai' },
   { van: 'motor:ai', naar: 'motor:local-ai', soort: 'DOMEINRELATIE',
     reden: 'modelrail, en de enige die zonder externe verbinding werkt (RTG_EXTERNE_AI_UIT=1 laat deze over)' },
   { van: 'motor:betaal', naar: 'motor:stripe', soort: 'DOMEINRELATIE',

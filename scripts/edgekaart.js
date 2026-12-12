@@ -153,7 +153,7 @@ const KAART = [
     ['beslist', 'trust-rail:b', 'strook weg als er niets is', 'r.hidden = !uit.length && !melding;'],
     ['schrijft', 'trust-rail:s', 'de rail-API', 'w.RTGRail = { teken: teken, zet: zet, meld: meld, wis: wisMelding,']]],
   ['adaptief/brug.js', 'brug', 'vluchtige-context:bl capability-register:l gewicht:b', [
-    ['beslist', 'vluchtige-context:b', 'alleen het actieve blad levert', 'if (frame !== actiefFrame()) return;'],
+    ['beslist', 'vluchtige-context:b', 'alleen het actieve blad levert', "if (m.soort !== 'context' || frame !== actiefFrame()) return;"],
     ['schrijft', 'capability-register:l', 'herdeclareert met een postbode', 'A.declareer({ id: c.id, naam: c.naam, label: c.label, groep: c.groep'],
     ['beslist', 'gewicht:b', 'standaard licht over de grens', "gewicht: c.gewicht || 'licht',"],
     ['schrijft', 'vluchtige-context:l', 'zet de context bovenin', 'A.context(ctx);']]],
@@ -267,8 +267,8 @@ const KAART = [
     ['beslist', '-', 'vangt Home van de Edge af', 'if(!a||!mag()||!tafel)return;e.preventDefault();e.stopPropagation();thuis()']]],
   ['command/werktafel.js', 'schil', 'onderbalk:s voortzetting:bl vluchtige-context:l', [
     ['rendert', 'onderbalk:s', 'bladen in de Command-balk', "b.className='cmd-balkblad'+(i===actief?' actief':'');"],
-    ['beslist', 'voortzetting:b', 'hooguit twee bladen', 'if(panes.length>=2)verwijder(actief>=0?actief:0);'],
-    ['bewaart', 'voortzetting:l', 'bladen bij elke sync', 'w.RTGCommandGeheugen.schrijf(panes,actief);'],
+    ['beslist', 'voortzetting:b', 'hooguit twee hoofdbladen naast een Edge-blad', 'if(!voorEdge&&main.length>=2)verwijder(panes.indexOf(surfaces.main()||main[0]));'],
+    ['bewaart', 'voortzetting:l', 'hoofdbladen bij elke sync', 'w.RTGCommandGeheugen.schrijf(hoofdbladen(),hoofdbladen().indexOf(surfaces.main()));'],
     ['leest', 'voortzetting:l', 'hervat de laatste bladen', 'if(w.RTGCommandGeheugen)w.RTGCommandGeheugen.hervat(']]],
   ['command/bladstand.js', 'schil', 'wereld:sbl', [
     ['leest', 'wereld:l', 'de echte plek van het blad', 'wereld=id.classify(pad)'],
@@ -351,7 +351,7 @@ const KAART = [
     ['leest', 'capability-register:l', 'de handelingen van RTGAdaptief', 'var A = adaptief(), lijst = A && A.voorNu ? A.voorNu() : [];'],
     ['projecteert', 'bevoegdheid:l', 'bevoegdheid zonder bron', "bevoegdheid: veld(null, 'geen', 'geen', t,"]]],
   ['edge/blikveld-hoofdactie.js', 'blikveld', 'hoofdactie:l', [
-    ['leest', 'hoofdactie:l', 'het actieve blad, alleen lezend', "querySelector('#rtgCommand .cmd-pane.actief iframe')"],
+    ['leest', 'hoofdactie:l', 'het actieve blad, alleen lezend', "querySelector('#rtgCommand :is(.cmd-pane,.ds-command-pane).actief iframe')"],
     ['leest', 'hoofdactie:l', 'twee hoofdactiebronnen naast elkaar', "edgeLabel !== tekstVan(scherm[0])) gebreken.push('hoofdactie-dubbel')"],
     ['projecteert', 'hoofdactie:l', 'herkomst blad of scherm', "herkomst: b ? 'blad:data-hoofdactie' : 'scherm:data-hoofdactie'"]]],
   ['edge/actiestaat.js', 'blikveld', 'gewicht:bl waarom:b bevoegdheid:l', [
@@ -361,14 +361,14 @@ const KAART = [
     ['beslist', 'waarom:b', 'redenloos krijgt een vangnetzin', "gebreken.push('redenloos');"]]],
   ['public/apps/office/adaptief.js', 'afnemer', 'capability-register:l vluchtige-context:l', [
     ['schrijft', 'vluchtige-context:l', 'Office-context naar het register', 'A.context({ bron: bron, titel: titel(), acties:'],
-    ['schrijft', 'capability-register:l', 'werkbalkknop als capability', 'A.declareer({ id: id, naam: naamVan(b), label: labelVan(b)'],
-    ['schrijft', 'vluchtige-context:l', 'wist ieders context', 'if (!bron || !knoppen.length) { A.wisContext(); return; }']]],
+    ['schrijft', 'capability-register:l', 'werkbalkknop via stabiele declaratie', 'declareer({ id: id, naam: naamVan(b), label: labelVan(b)'],
+    ['schrijft', 'vluchtige-context:l', 'wist uitsluitend de eigen Office-context', 'if (/^office\\./.test(eigen)) A.wisContext(eigen);']]],
   ['public/apps/office/adaptief-staat.js', 'afnemer', 'trust-rail:l gewicht:l waarom:l capability-register:l', [
     ['projecteert', 'trust-rail:l', 'rail-onderdeel classificatie', "uit.push({ sleutel: 'classificatie', tekst: CLASSNAAM[k] || k,"],
     ['beslist', 'waarom:l', 'strikt: delen verhinderd', "var dicht = k === 'strikt';"],
     ['beslist', 'gewicht:l', 'delen weegt bewust', "gewicht: 'bewust',"]]],
   ['public/apps/office/adaptief-pres.js', 'afnemer', 'capability-register:l', [
-    ['schrijft', 'capability-register:l', 'indeling als lade-capability', "A.declareer({ id: 'office.pres.indeling', naam: 'Indeling'"],
+    ['schrijft', 'capability-register:l', 'indeling via de stabiele Office-declaratie', "o.declareer({ id: 'office.pres.indeling', naam: 'Indeling'"],
     ['schrijft', '-', 'change op het echte element', "kies.dispatchEvent(new w.Event('change', { bubbles: true }));"]]],
   ['public/apps/bestanden/adaptief.js', 'afnemer', 'capability-register:l vluchtige-context:l gewicht:l trust-rail:l', [
     ['schrijft', 'vluchtige-context:l', 'bestandscontext', "A.context({ bron: 'bestanden', titel: f.naam || 'Bestand',"],
@@ -395,6 +395,8 @@ const KAART = [
     ['schrijft', 'wereld:s', 'het gekozen openbare verhaal bepaalt de wereld', 'd.body.dataset.rtgWorld=story.world;']]],
   ['public/site/platform-app.js', 'schil', 'wereld:s', [
     ['schrijft', 'wereld:s', 'de publieke apppagina kiest haar wereld', 'd.body.dataset.rtgWorld']]],
+  ['public/site/website-truth.js', 'afnemer', 'wereld:s', [
+    ['schrijft', 'wereld:s', 'de appkaart draagt haar bronwereld; de publieke paginakleur blijft bij de DS-presentatie', 'kaart.dataset.rtgWorld = wereld.id;']]],
   ['public/site/start/experience-edge.js', 'afnemer', 'wereld:s', [
     ['schrijft', 'wereld:s', 'wereld op body per scene', "d.body.dataset.rtgWorld = active.id === 'werelden' ? X.currentWorld() : active.dataset.tone;"]]],
   ['public/site/start/experience.js', 'afnemer', 'wereld:s', [
@@ -407,7 +409,9 @@ const KAART = [
     ['schrijft', 'wereld:s', 'wereld op body per verhaal', 'd.body.dataset.rtgWorld=story.world;'],
     ['schrijft', 'wereld:s', 'wereld op body bij een keuze', 'd.body.dataset.rtgWorld=selected.world;']]],
   ['public/site/platform-app.js', 'afnemer', 'wereld:s', [
-    ['schrijft', 'wereld:s', 'wereld op body in de werelden-scene', "if(id==='werelden'){d.body.dataset.rtgWorld=X.currentWorld();"]]]
+    ['schrijft', 'wereld:s', 'wereld op body in de werelden-scene, buiten de magazine-eigenaar', "if(!d.body.classList.contains('ds-magazine-page'))d.body.dataset.rtgWorld=X.currentWorld();"]]],
+  ['public/site/platform-magazine.js', 'afnemer', 'wereld:s', [
+    ['schrijft', 'wereld:s', 'terug naar het openbare magazine herstelt de living-wereld', "d.body.dataset.rtgWorld='living';"]]]
 ];
 
 /* Waarom een dubbele eigenaar dubbel is. Afgeleid wordt WIE; dit zegt WAAROM.
@@ -416,7 +420,7 @@ const KAART = [
 const WAAROM = {
   'capability-register': 'Het tweede register van de Edge-Core is weg (ronde 2, stap 18: registerAction, setProjection en voer bestaan niet meer, en de afgeleide controle 1 staat op nul). Wat overblijft is RTGAdaptief als schrijver (declareer, laatste wint) met de keuring van adaptief.js als beslisser, naast de controls die paginaknoppen oogsten als tweede bron van wat er in het blad staat -- en dat is de reden dat deze verantwoordelijkheid nog twee beslissers heeft.',
   'vluchtige-context': 'Twee contextmodellen: RTGAdaptief.context() (bron, titel, acties, selectie) en RTGEdge.active.ctx (scope, titel, actie, tool); tot ronde 2 was er een derde, RTGWorkspaceContext met een eigen current en een eigen ontdubbeling, en sinds stap 23 is dat een lezer van het blikveld zonder eigen staat; reizen-performance.js voedt de eerste twee allebei, en wie de context mag zetten beslissen het register (sleutel, bron bij wissen) en de brug (actief blad) elk apart.',
-  wereld: 'De huidige wereld wordt op vier plekken BEPAALD: de casco (key, anders work), randen.js (eigen padlijst), bladstand.js (het actieve blad) en de wereldcatalogus naast MAPPEN; het slimme menu laat het blad voorgaan op de casco. GESCHREVEN wordt hij op meer: rtg-world-identity.js bakt hem uit het MANIFEST op body, het wereldbureau zet zijn label in het merk van de Edge, en de landing zet hem per scene vanuit drie scripts.',
+  wereld: 'De huidige wereld wordt op vier plekken BEPAALD: de casco (key, anders work), randen.js (eigen padlijst), bladstand.js (het actieve blad) en de wereldcatalogus naast MAPPEN; het slimme menu laat het blad voorgaan op de casco. GESCHREVEN wordt hij op meer: rtg-world-identity.js bakt hem uit het MANIFEST op body, het wereldbureau zet zijn label in het merk van de Edge, de landing zet hem per scene vanuit drie scripts en de openbare wereldpagina projecteert de appbron op body.',
   'trust-rail': 'Verbinding en beveiliging worden op drie plekken zelf afgeleid en elk op een eigen strook getoond: RTGRail (navigator.onLine), het statuspaneel van de casco (/api/ready, Beveiligd) en de Intelligence-strook (protocol als ONLINE / TLS); geen van drie leest een ander.',
   voortzetting: 'Vier geheugens voor waar was ik: continueWith (alleen in het model van de Edge), de werktafelbladen (localStorage), de routecontext (sessionStorage, 24 uur) en Recent bezocht van het slimme menu (sessionStorage); geen van vier leest een ander.',
   hoofdactie: 'De library maakt de knop, de casco en de Edge 2-loader (padtabel) zetten tekst en actie, de Continue Key herbouwt inhoud en anker en de controls verhuizen hem; het scherm wijst intussen zijn eigen data-hoofdactie aan, en het blikveld meldt het verschil als hoofdactie-dubbel.',

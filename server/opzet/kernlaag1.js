@@ -30,7 +30,7 @@ const { maakVolwassen } = require('../kern/volwassen');
 module.exports = (kern, hulp) => {
   const { DATA_DIR, PERSONAS, accounts, anthropic, bewerkCollectie, boekingenVanKlant, crypto, db, findSupplier, keyVanCodenaam, ledenAantal, leeftijdVan, lidBoardUit, mail, media, ordersVanKlant, ordersVanZaak, rtf, save, schoon, sendPush, sendPushToUser, sociaal, sseClients, sseToCustomer } = hulp;
 
-Object.assign(kern, sociaal); // de sociale kern-helpers erbij
+Object.assign(kern, require('./socialetoegang')(sociaal), { codenaamVan: sociaal.codenaamVan });
 /* Tafelticket (kern/tafelticket.js): de bonnen van dezelfde tafel op een
    gezegeld ticket (HMAC), met verse controle bij het afrekenen. De AI en de
    kassa lopen over dezelfde /api/supplier/tafelticket-route. */
@@ -56,8 +56,8 @@ kern.volwassen = maakVolwassen({ accounts: hulp.accounts });
    een kind gaat pas open als de eigenaar volwassen() is, en geen tweede regel. */
 rtf.setVolwassen((sleutel) => kern.volwassen(sleutel) === true);
 Object.assign(kern, require('../kern/spellen')({
-  db, save, bewerkCollectie, crypto, zijnVrienden: kern.zijnVrienden, codenaamVan: kern.codenaamVan, sseToCustomer,
-  isGeblokkeerd: kern.isGeblokkeerd, socialZoek: kern.socialZoek, sociaalRate: kern.sociaalRate,
+  db, save, bewerkCollectie, crypto, zijnVrienden: kern.sociaalRelaties.zijnVrienden, codenaamVan: kern.codenaamVan, sseToCustomer,
+  isGeblokkeerd: kern.sociaalRelaties.isGeblokkeerd, socialZoek: kern.sociaalRelaties.socialZoek, sociaalRate: kern.sociaalRelaties.sociaalRate,
   // Rahul als spelmaatje: praat met een echte sleutel, valt anders terug op vaste tips
   anthropic, magnaatLeren: kern.magnaatLeren,
   // wie er NU is: de levende lijst van open live-verbindingen uit beide apps,
@@ -86,14 +86,15 @@ Object.assign(kern, require('../kern/spellen')({
 const { meldAan, meldLid } = require('./meldaan')({ kern, db, save, crypto, sseToCustomer, sendPush, sendPushToUser });
 
 // een getypte codenaam, alleen onder de eigen connecties (zie het bestand)
-const vriendOpCodenaam = require('../kern/veiligheid/vriendopcodenaam')(() => kern.socialConnecties);
-Object.assign(kern, require('../kern/veiligheid')({
+const vriendOpCodenaam = require('../kern/veiligheid/vriendopcodenaam')(() => kern.sociaalInzage.socialConnecties);
+const veiligheid = require('../kern/veiligheid')({
   db, save, crypto, schoon, mail,
   kluis: require('../accounts/kluis'),
-  sociaal: { codenaamVan: kern.codenaamVan, zijnVrienden: kern.zijnVrienden, vriendOpCodenaam },
+  sociaal: { codenaamVan: kern.codenaamVan, zijnVrienden: kern.sociaalRelaties.zijnVrienden, vriendOpCodenaam },
   meldAan,
   appUrl: () => process.env.APP_URL || ''
-}));
+});
+Object.assign(kern, require('./veiligheidstoegang')(veiligheid));
 Object.assign(kern, require('../kern/instant-reality')({ db, save, crypto, schoon }));
 kern.meldAan = meldAan;
 kern.meldLid = meldLid;
@@ -110,7 +111,7 @@ Object.assign(kern, require('../kern/kijken').maakKijken({ anthropic }));
    met verzonnen plaatsnamen. Zie de kop van die module. */
 Object.assign(kern, require('../kern/kletspraat')({
   db, save, crypto,
-  sociaal: { codenaamVan: kern.codenaamVan, zijnVrienden: kern.zijnVrienden },
+  sociaal: { codenaamVan: kern.codenaamVan, zijnVrienden: kern.sociaalRelaties.zijnVrienden },
   ordersVanKlant, boekingenVanKlant, anthropic,
   dagContext: require('../kern/context').dagContext, sseToCustomer
 }));
@@ -119,13 +120,13 @@ Object.assign(kern, require('../kern/kletspraat')({
    zijn idempotent (elke stap kijkt eerst naar de huidige status), dus een
    dubbele sweep levert hooguit een dubbele melding op, nooit een dubbele
    toestand. */
-setInterval(() => { try { kern.veiligSweep(); } catch (e) { console.error('[veilig] sweep:', e.message); } }, 30 * 1000).unref();
+setInterval(() => { try { veiligheid.veiligSweep(); } catch (e) { console.error('[veilig] sweep:', e.message); } }, 30 * 1000).unref();
 
 /* De leerlaag (kern/leren.js): overhoorlijsten, het overhoorduel, samen aan
    projecten en schrijven met buddy-feedback; RTF- en RTG-leden doen samen mee. */
 Object.assign(kern, require('../kern/leren')({
-  db, save, crypto, codenaamVan: kern.codenaamVan, zijnVrienden: kern.zijnVrienden, socialZoek: kern.socialZoek,
-  isGeblokkeerd: kern.isGeblokkeerd, sociaalRate: kern.sociaalRate, sseToCustomer, anthropic, leeftijdInstr: rtf.leeftijdInstr
+  db, save, crypto, codenaamVan: kern.codenaamVan, zijnVrienden: kern.sociaalRelaties.zijnVrienden, socialZoek: kern.sociaalRelaties.socialZoek,
+  isGeblokkeerd: kern.sociaalRelaties.isGeblokkeerd, sociaalRate: kern.sociaalRelaties.sociaalRate, sseToCustomer, anthropic, leeftijdInstr: rtf.leeftijdInstr
 }));
 /* Het babyboekje (kern/baby.js): het dagboek van de allerkleinsten, met
    gezinsnamen en AI-gezinsmomenten; foto's gaan naar de mediastore. */

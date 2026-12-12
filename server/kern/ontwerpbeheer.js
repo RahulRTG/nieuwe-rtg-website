@@ -1,8 +1,19 @@
-/* Gedeelde invoerbewerking voor architect, hardwarelab en studio.
-   Deze twee handelingen waren identiek in alle drie. Opslag, catalogus,
-   toegestane statussen en publieke projectie blijven bij het domein.
-   De pure conceptgeneratoren blijven afzonderlijk in ontwerpbank.js. */
+/* Gedeelde invoerbewerking voor de ontwerpbureaus: ontwerpMaak/ontwerpZet
+   voor architect, hardwarelab en studio; collectieMaak ook voor atelier.
+   Opslag, catalogus, toegestane statussen en projectie blijven bij het domein.
+   De verschillende conceptgeneratoren blijven in de afzonderlijke bank.js. */
 'use strict';
+
+const maakCollectiebeheer = ({ scho, id, nu, store, save, naamFout }) => {
+  function collectieMaak(data) {
+    const naam = scho(data && data.naam, 80);
+    if (!naam) return { status: 400, error: naamFout };
+    const c = { id: id(), naam, seizoen: scho(data.seizoen, 40) || null, huis: scho(data.huis, 80) || null, at: nu() };
+    store().collecties.push(c); save();
+    return { ok: true, collectie: c };
+  }
+  return { collectieMaak };
+};
 
 module.exports = ({ scho, _maak, save, publiek, vind, STATUS, nu }) => {
   function ontwerpMaak(data) {
@@ -24,3 +35,5 @@ module.exports = ({ scho, _maak, save, publiek, vind, STATUS, nu }) => {
   }
   return { ontwerpMaak, ontwerpZet };
 };
+// Alle vier bureaus delen deze opslaghandeling; taal, IDs en opslag blijven lokaal.
+module.exports.maakCollectiebeheer = maakCollectiebeheer;

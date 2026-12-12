@@ -65,8 +65,17 @@ module.exports = function dev(argv, hulp) {
   /* De opslag van de echte brug, in het geheugen. Leeg bij elke start, en dat is
      met opzet: een ontwikkelaar hoort te zien wat er gebeurt bij een lid dat
      zijn app voor het eerst opent. */
-  const staat = { opslag: {}, bakjes: {} };
-  const brug = maakBrug({
+  let staat = { opslag: {}, bakjes: {}, verleend: { [LID.key]: { [manifest.sleutel]: { celId: 'dev-installatie', samenRevisie: 0, machtigingen: manifest.machtigingen.slice() } } } };
+  const app = { sleutel: manifest.sleutel, org: 'O-DEV', makerKey: LID.key, live: 'dev-versie' };
+  const kernSamen = { S: () => staat, app: s => staat.apps?.[s], versie: () => ({ id: 'dev-versie', status: 'gepubliceerd', manifest }),
+    nu: () => new Date().toISOString(), save() {}, boek() {}, norm: s => s,
+    distributie: { stand: () => manifest.publicatie, bewijs: () => 'dev-lid' } };
+  const samen = require('../server/kern/appstore/samen').maakSamen(kernSamen, () => ({ ok: true, machtigingen: verleend }));
+  kernSamen.samen = samen; staat.apps = { [manifest.sleutel]: app };
+  staat.versies = { 'dev-versie': { id: 'dev-versie', status: 'gepubliceerd', manifest } }; staat.uitgevers = { 'O-DEV': { status: 'toegelaten' } };
+  const mediaDev = require('./rtg-dev-media')(kernSamen, () => ({ ok: true, machtigingen: verleend }), nieuw => { staat = nieuw; });
+  kernSamen.appMedia = mediaDev.appMedia;
+  const brug = maakBrug({ samen, appMedia: mediaDev.appMedia,
     S: () => staat, save() {}, boek() {},
     nu: () => new Date().toISOString(), eigen: (o, k) => o[k]
   });
@@ -95,11 +104,11 @@ module.exports = function dev(argv, hulp) {
     // ---- de brug: dezelfde aanroep als /api/appstore/brug in productie ----
     if (req.method === 'POST' && pad === '/api/brug') {
       let body = '';
-      req.on('data', (c) => { body += c; if (body.length > 65536) req.destroy(); });
-      req.on('end', () => {
+      req.on('data', (c) => { body += c; if (body.length > 6 * 1024 * 1024) req.destroy(); });
+      req.on('end', async () => {
         let d = {};
         try { d = JSON.parse(body || '{}'); } catch (e) { return json(400, { error: 'geen geldige JSON' }); }
-        const r = brug.roep({
+        const r = await brug.roep({
           key: LID.key, sleutel: manifest.sleutel, methode: d.methode, args: d.args,
           codenaam: LID.codenaam, taal: LID.taal, pas: LID.pas,
           verleend, vraagt: manifest.machtigingen
@@ -111,16 +120,30 @@ module.exports = function dev(argv, hulp) {
       return;
     }
 
+    if (req.method === 'POST' && ['/api/samen/publiceer', '/api/samen/annuleer'].includes(pad)) {
+      let body = ''; req.on('data', c => { body += c; if (body.length > 65536) req.destroy(); });
+      req.on('end', () => {
+        let d; try { d = JSON.parse(body); } catch (e) { return json(400, { error: 'Geen geldige JSON.' }); }
+        const r = (pad.endsWith('/annuleer') ? samen.annuleer : samen.publiceer)(LID.key, manifest.sleutel, d.id); json(r.status, r);
+      }); return;
+    }
+    if (req.method === 'GET' && ['/ds/tokens.css', '/ds/componenten/dialoog.css', '/ds/componenten/veld.css', '/ds/componenten/knop.css'].includes(pad)) return stuur(200, 'text/css', fs.readFileSync(path.join(WORTEL, 'public', pad)));
+    if (req.method === 'GET' && pad === '/shared/appstore-media.js') return stuur(200, 'text/javascript', fs.readFileSync(path.join(WORTEL, 'public/shared/appstore-media.js')));
+    if (req.method === 'GET' && pad === '/shared/appstore-delen.js') return stuur(200, 'text/javascript', fs.readFileSync(path.join(WORTEL, 'public/shared/appstore-delen.js')));
+
     // ---- de machtigingenschakelaar ----
     if (req.method === 'POST' && pad === '/api/verleen') {
       let body = '';
       req.on('data', (c) => { body += c; });
-      req.on('end', () => {
+      req.on('end', async () => {
         let d = {};
         try { d = JSON.parse(body || '{}'); } catch (e) { return json(400, { error: 'geen geldige JSON' }); }
         const id = String(d.id || '');
         if (!manifest.machtigingen.includes(id)) return json(400, { error: 'je app vraagt deze machtiging niet' });
+        if (verleend.includes(id) !== !!d.aan) staat.verleend[LID.key][manifest.sleutel].runtimeRevisie = (staat.verleend[LID.key][manifest.sleutel].runtimeRevisie || 0) + 1;
+        if (id === 'samen.deelnemen' && verleend.includes(id) !== !!d.aan) staat.verleend[LID.key][manifest.sleutel].samenRevisie++;
         verleend = d.aan ? [...new Set(verleend.concat([id]))] : verleend.filter(x => x !== id);
+        staat.verleend[LID.key][manifest.sleutel].machtigingen = verleend.slice();
         console.log('  \x1b[33mverlening\x1b[0m  ' + id + ' staat nu ' + (d.aan ? 'AAN' : 'UIT'));
         json(200, { verleend });
       });
@@ -184,14 +207,14 @@ module.exports = function dev(argv, hulp) {
 <title>${esc(manifest.naam)} · rtg dev</title>
 <style>
  :root{color-scheme:dark;--l:#2a2a28;--g:#8A8680;--goud:#A98F1C;}
- *{box-sizing:border-box;margin:0;padding:0}
+ *:not(.ds-dialoog):not(.ds-dialoog *){box-sizing:border-box;margin:0;padding:0}
  body{background:#0C0C0B;color:#fff;font:14px/1.5 system-ui,sans-serif;display:grid;grid-template-columns:1fr 22rem;height:100vh}
  .doek{display:flex;flex-direction:column;border-right:1px solid var(--l)}
  .kop{padding:.7rem 1rem;border-bottom:1px solid var(--l);display:flex;gap:.6rem;align-items:baseline}
  .kop b{font-weight:600}.kop span{color:var(--g);font-size:.8rem}
  iframe{flex:1;border:0;background:#fff;width:100%}
  aside{overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:1.2rem}
- h2{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--goud);font-weight:600}
+ h2:not(dialog h2){font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--goud);font-weight:600}
  .m{display:flex;gap:.5rem;align-items:flex-start;padding:.45rem 0;border-bottom:1px solid var(--l);cursor:pointer}
  .m i{display:block;color:var(--g);font-style:normal;font-size:.74rem}
  .m .nooit{color:#C23A5E}
@@ -204,7 +227,7 @@ module.exports = function dev(argv, hulp) {
 <div class="doek">
   <div class="kop"><b>${esc(manifest.naam)}</b><span>${esc(manifest.sleutel)} ${esc(manifest.versie)}</span>
     <span style="margin-left:auto">cel · geen netwerk · naamloze herkomst</span></div>
-  <iframe id="cel" sandbox="allow-scripts" allow="" src="/cel/${esc(start || manifest.start)}" title="${esc(manifest.naam)}"></iframe>
+  <iframe id="cel" sandbox="allow-scripts" allow="" data-src="/cel/${esc(start || manifest.start)}" title="${esc(manifest.naam)}"></iframe>
 </div>
 <aside>
   <div><h2>Synthetisch lid</h2><p class="lid">codenaam <b>${esc(LID.codenaam)}</b> · taal ${esc(LID.taal)} · pas ${esc(LID.pas)}</p>
@@ -214,6 +237,12 @@ module.exports = function dev(argv, hulp) {
   <div><h2>Wat er bewust niet is</h2><ul>${nietRijen}</ul></div>
   <div><h2>Over de brug</h2><div id="log"></div></div>
 </aside>
+<link href="/ds/tokens.css" rel="stylesheet">
+<link href="/ds/componenten/dialoog.css" rel="stylesheet">
+<link href="/ds/componenten/veld.css" rel="stylesheet">
+<link href="/ds/componenten/knop.css" rel="stylesheet">
+<script src="/shared/appstore-media.js"></script>
+<script src="/shared/appstore-delen.js"></script>
 <script>
 const cel = document.getElementById('cel'), log = document.getElementById('log');
 function regel(k, t){ const d=document.createElement('div'); d.className=k; d.textContent=t; log.prepend(d); }
@@ -223,10 +252,24 @@ window.addEventListener('message', async (e) => {
   const stuur = (o) => cel.contentWindow.postMessage(Object.assign({rtgcel:1,nr:d.nr},o),'*');
   regel('', '→ ' + d.methode + ' ' + JSON.stringify(d.args||{}));
   try {
+    if (!await window.RTGAppstoreVooraf(d.methode, d.args, async (methode, args) => {
+      const r = await fetch('/api/brug', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({methode,args})});
+      const d = await r.json(); if (!r.ok) throw new Error(d.error); return d.uit;
+    })) throw new Error('Niet uitgevoerd: je hebt niet bevestigd.');
+    const args = d.methode === 'media.kies' ? await window.RTGAppstoreMedia.kies() : ['media.wis','samen.meld','samen.wis','samen.blokkeer'].includes(d.methode) ? { ...d.args, rtgBevestigd: true } : d.args;
     const r = await fetch('/api/brug',{method:'POST',headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({methode:d.methode,args:d.args})}).then(x=>x.json());
+      body: JSON.stringify({methode:d.methode,args})}).then(x=>x.json());
     if (r.error) { regel('nee','← ' + r.code + '  ' + r.error + (r.hoe ? '\\n   ' + r.hoe : '')); stuur({fout:r}); }
-    else { regel('ok','← ' + JSON.stringify(r.uit)); stuur({uit:r.uit}); }
+    else { const uit = d.methode === 'samen.voorstel' ? await window.RTGAppstoreDelen(r.uit, async id => {
+      const a = await fetch('/api/samen/publiceer', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+      const b = await a.json(); if (!a.ok) throw new Error(b.error); return b;
+    }, async id => {
+      const a = await fetch('/api/samen/annuleer', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+      if (!a.ok) throw new Error('Het voorstel kon niet worden opgeruimd.');
+    }, async id => {
+      const a = await fetch('/api/brug', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({methode:'media.lees',args:{id}})});
+      const b = await a.json(); if (!a.ok) throw new Error(b.error); return b.uit;
+    }) : r.uit; regel('ok','← ' + JSON.stringify(uit)); stuur({uit}); }
   } catch (err) { regel('nee','← ' + err.message); stuur({fout:{error:err.message}}); }
 });
 document.querySelectorAll('input[data-id]').forEach(v => v.addEventListener('change', async () => {
@@ -234,9 +277,12 @@ document.querySelectorAll('input[data-id]').forEach(v => v.addEventListener('cha
     body: JSON.stringify({id:v.dataset.id, aan:v.checked})});
   regel('', (v.checked?'+ ':'- ') + v.dataset.id);
 }));
+// De gastheer luistert voordat de cel haar eerste brugaanroep kan versturen.
+cel.src = cel.dataset.src;
 </script></body></html>`;
   }
 
+  server.on('close', () => mediaDev.stop());
   server.listen(poort, () => {
     /* `stil` is er voor rtg a11y, die deze server als motor gebruikt: die wil
        zijn eigen uitslag tonen en niet de opstartregels van een ander gereedschap

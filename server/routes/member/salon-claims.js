@@ -4,7 +4,8 @@
 'use strict';
 
 module.exports = (kern) => {
-  const { app, auth, notifySupplier, PERSONAS, salonClaimcode } = kern;
+  const { app, auth, notifySupplier, PERSONAS } = kern;
+  const { salonClaimcode } = kern.codebewijsLid;
   const sleutel = (req, b) => String(b.idem || b.idempotentieSleutel ||
     (req.get && req.get('Idempotency-Key')) || '');
   const stuur = (res, r) => {

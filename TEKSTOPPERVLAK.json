@@ -232,7 +232,7 @@
       "server/kern/commercie/tegenfeit.js": 1,
       "server/kern/factuur.js": 1,
       "server/kern/kantoor/metrics-week.js": 1,
-      "server/kern/magnaatwereld.js": 2,
+      "server/kern/magnaatwereld/dagdienst.js": 2,
       "server/kern/mall/stand-agenda.js": 1,
       "server/kern/pasladder.js": 1,
       "server/kern/rechterhand/ai.js": 1,

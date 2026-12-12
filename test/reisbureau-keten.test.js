@@ -15,7 +15,7 @@ const hotel = { org: 'ORG-HOTEL', supplierCode: 'HOTEL', actorRef: 'user-92', ro
 const transfer = { org: 'ORG-TRANSFER', supplierCode: 'TRANSFER', actorRef: 'user-93', role: 'manager' };
 const clone = value => structuredClone(value);
 
-function huis() {
+function huis(commerceVan) {
   let data = { reisAanvragen: [{ ref: 'LEGACY', customerKey: lid.actorRef, codename: 'oude-reiziger' }] };
   let queue = Promise.resolve(), failPublish = null, tijd = '2026-11-11T10:00:00.000Z', teller = 0;
   const bronnen = new Map([
@@ -67,7 +67,7 @@ function huis() {
       return { ok: true, boeking: clone(boeking) };
     }
   };
-  const dienst = maakReisketen({ bewerkCollectie, toegang, payVan: () => pay, nu: () => tijd });
+  const dienst = maakReisketen({ bewerkCollectie, toegang, payVan: () => pay, commerceVan, nu: () => tijd });
   // De kernproef simuleert uitsluitend de bestaande identiteitspoort;
   // echte sessie/intrekkingscontroles staan in reisketen-financiele-grenzen.
   const betaal = dienst.betaal;
@@ -91,6 +91,235 @@ function offerte(h, reis, extra = {}) {
     ], ...extra });
 }
 function geslaagd(uit) { assert.equal(uit.ok, true, JSON.stringify(uit)); return uit.reis; }
+test('briefing blijft bij eigen klant en verkoper, startreplay bindt wensen en bedrijfsoverzicht is zaakgebonden', async () => {
+  const h = huis(), briefing = { reizigers: 2, dagen: 3, tempo: 'rustig', doelen: ['leren'],
+    rollen: ['hotel', 'local'], budgetCenten: 30000, delenMetVerkoper: true };
+  const b = { titel: 'Persoonlijke wens', bestemming: 'Eigen bestemming', supplierCode: bureau.supplierCode, idem: 'briefing-start', briefing };
+  const voor = h.snapshot();
+  assert.equal((await h.dienst.start(lid, 'reiziger-maan', { ...b, briefing: { ...briefing, delenMetVerkoper: false } })).status, 400);
+  assert.deepEqual(h.snapshot(), voor);
+  let r = geslaagd(await h.dienst.start(lid, 'reiziger-maan', b));
+  assert.equal(r.briefing.budgetCenten, 30000);
+  assert.equal((await h.dienst.start(lid, 'reiziger-maan', b)).herhaald, true);
+  assert.equal((await h.dienst.start(lid, 'reiziger-maan', { ...b, briefing: { ...briefing, reizigers: 3 } })).status, 409);
+  r = geslaagd(await h.dienst.biedAan(bureau, offerte(h, r, { programma: jubileum() })));
+  assert.equal(r.wensvergelijking.budgetVerschilCenten, -5000);
+  assert.deepEqual(r.wensvergelijking.ontbrekendeRollen, ['local']);
+  const eigen = await h.dienst.zaken(bureau);
+  assert.equal(eigen.bedrijfsoverzicht.reizen, 1);
+  assert.equal(eigen.bedrijfsoverzicht.categorieen.aangeboden.offerteCenten, 35000);
+  assert.equal((await h.dienst.zaken(kantoor)).bedrijfsoverzicht.reizen, 0);
+  assert.equal((await h.dienst.zaken({ ...bureau, supplierCode: 'ANDERE-ZAAK' })).bedrijfsoverzicht.reizen, 0);
+  assert.equal((await h.dienst.mijn(anderLid)).reizen.length, 0);
+  r = geslaagd(await h.dienst.akkoord(lid, h.body(r, { offerteHash: r.offerte.hash })));
+  const provider = (await h.dienst.opdrachten(hotel)).reizen[0];
+  assert.equal(Object.hasOwn(provider, 'briefing'), false); assert.equal(Object.hasOwn(provider, 'wensvergelijking'), false);
+});
+function jubileum() {
+  return { naam: 'Persoonlijk jubileum', kosten: { voorbereidingMinuten: 90, uurkostenCenten: 4000, overigeCenten: 500 },
+    momenten: [
+      { id: 'rit', rol: 'taxi', dag: 1, tijd: '12:00', duurMinuten: 30, bufferMinuten: 30 },
+      { id: 'slaap', rol: 'hotel', dag: 1, tijd: '13:00', duurMinuten: 30, bufferMinuten: 0 }
+    ] };
+}
+const afrekenvraag = (r, h) => ({ ref: r.ref, versie: h ? h.rij(r.ref).keten.versie : r.versie,
+  offerteHash: (r.offerte || h.rij(r.ref).keten.offerte).hash });
+test('afrekening sluit per onderdeel op de echte interne inning, zonder geld of status te veranderen', async () => {
+  for (const actor of [kantoor, bureau]) {
+    const h = huis(); let reis = await bevestigd(h, actor);
+    let r = await h.dienst.afrekening(actor, afrekenvraag(reis, h));
+    assert.equal(r.afrekening.betaling.status, 'niet-geclaimd');
+    assert.equal(r.afrekening.betaling.ontvangenCenten, 0);
+    reis = geslaagd(await h.dienst.betaal(lid, 'reiziger-maan', h.body(reis)));
+    const voor = h.snapshot(), pogingen = h.pogingen.length;
+    r = await h.dienst.afrekening(actor, afrekenvraag(reis));
+    assert.equal(r.ok, true, JSON.stringify(r));
+    const a = r.afrekening;
+    assert.equal(a.betaling.status, 'bevestigd'); assert.equal(a.betaling.ontvangenCenten, 35000);
+    assert.equal(a.leveranciersCenten, 28000); assert.equal(a.verkopersVerschilCenten, 7000);
+    assert.equal(a.regels.reduce((s, p) => s + p.gedektDoorInningCenten, 0), 35000);
+    assert.equal(a.verkoopCenten, a.leveranciersCenten + a.verkopersVerschilCenten);
+    for (const key of ['pspKostenCenten', 'terugbetaaldCenten', 'uitbetaaldCenten']) assert.equal(a[key], null, key + ' is niet nul');
+    assert.equal(a.status, 'niet-afgewikkeld');
+    assert.equal(JSON.stringify(a).includes('user-17'), false);
+    assert.equal(JSON.stringify(a).includes('lid:reiziger'), false);
+    assert.deepEqual(h.snapshot(), voor); assert.equal(h.pogingen.length, pogingen);
+    assert.equal((await h.dienst.afrekening(hotel, afrekenvraag(reis))).status, 404);
+    assert.equal((await h.dienst.afrekening(actor, { ...afrekenvraag(reis), versie: reis.versie - 1 })).status, 409);
+    assert.equal((await h.dienst.afrekening(actor, { ...afrekenvraag(reis), offerteHash: 'vals' })).status, 409);
+  }
+});
+
+test('afrekening onderscheidt niet geboekt, onbekend en geboekt met ontbrekend reisherstel', async () => {
+  for (const mode of ['throw-before', 'throw-after']) {
+    const h = huis(), reis = await bevestigd(h, bureau); h.modes.push(mode);
+    assert.equal((await h.dienst.betaal(lid, 'reiziger-maan', h.body(reis))).status, 503);
+    const voor = h.snapshot();
+    const r = await h.dienst.afrekening(bureau, afrekenvraag(reis, h));
+    assert.equal(r.afrekening.betaling.status, mode === 'throw-before' ? 'niet-geboekt' : 'reisherstel-nodig');
+    assert.equal(r.afrekening.regels[0].gedektDoorInningCenten, null);
+    assert.deepEqual(h.snapshot(), voor); assert.equal(h.pogingen.length, 1);
+    h.pay.boekBekend = async () => { throw new Error('testuitval'); };
+    const onbekend = await h.dienst.afrekening(bureau, afrekenvraag(reis, h));
+    assert.equal(onbekend.afrekening.betaling.status, 'onbekend');
+    assert.equal(onbekend.afrekening.betaling.ontvangenCenten, null);
+  }
+});
+
+test('afwijkend of verdwenen grootboekbewijs geeft geen betaalde afrekening', async () => {
+  const h = huis(); let reis = await bevestigd(h);
+  reis = geslaagd(await h.dienst.betaal(lid, 'reiziger-maan', h.body(reis)));
+  const origineel = h.pay.boekBekend, bewijs = await origineel(h.pogingen[0]);
+  for (const key of ['van', 'naar', 'centen', 'soort', 'ref', 'id']) {
+    h.pay.boekBekend = async () => ({ ok: true, boeking: { ...bewijs.boeking, [key]: 'afwijkend' } });
+    const r = await h.dienst.afrekening(kantoor, afrekenvraag(reis));
+    assert.equal(r.afrekening.betaling.status, 'afwijking', key);
+    assert.equal(r.afrekening.betaling.ontvangenCenten, null);
+  }
+  h.pay.boekBekend = async () => ({ status: 404, onbekend: true, code: 'PAY_BOEKING_ONBEKEND' });
+  assert.equal((await h.dienst.afrekening(kantoor, afrekenvraag(reis))).afrekening.betaling.status, 'afwijking');
+  h.pay.boekBekend = async () => ({ status: 404, onbekend: true });
+  assert.equal((await h.dienst.afrekening(kantoor, afrekenvraag(reis))).afrekening.betaling.status, 'onbekend');
+  assert.equal(h.pogingen.length, 1);
+});
+
+test('afrekening weigert een bronrace en een tijdens lezen ingetrokken tenant', async () => {
+  for (const intrekken of [false, true]) {
+    const h = huis(); let reis = await bevestigd(h, bureau);
+    reis = geslaagd(await h.dienst.betaal(lid, 'reiziger-maan', h.body(reis)));
+    const origineel = h.pay.boekBekend;
+    h.pay.boekBekend = async v => {
+      const bewijs = await origineel(v);
+      if (intrekken) h.bronnen.delete('BUREAU');
+      else geslaagd(await h.dienst.vraagNazorg(lid, h.body(reis, { offerteHash: reis.offerte.hash, soort: 'annulering',
+        onderdelen: ['slaap'], toelichting: 'Verandering tijdens grootboeklezing' })));
+      return bewijs;
+    };
+    assert.equal((await h.dienst.afrekening(bureau, afrekenvraag(reis))).status, intrekken ? 403 : 409);
+    assert.equal(h.pogingen.length, 1);
+  }
+});
+test('programma loopt door dezelfde keten: privé-economie, eigen opdrachten en begrensd hergebruik', async () => {
+  const h = huis(); let reis = await aangevraagd(h, bureau);
+  reis = geslaagd(await h.dienst.biedAan(bureau, offerte(h, reis, { programma: jubileum() })));
+  assert.equal(reis.economie.geraamdeBijdrageCenten, 500);
+  assert.equal(reis.herbruikbaarProgramma, null);
+  const klant = (await h.dienst.mijn(lid, reis.ref)).reizen[0];
+  assert.equal(klant.offerte.programma.momenten.length, 2);
+  assert.equal(klant.offerte.programma.kosten, undefined);
+  assert.equal(klant.economie, undefined);
+  assert.equal((await h.dienst.evalueerProgramma(bureau, h.body(reis, { minuten: 60, les: 'behouden' }))).status, 409);
+  reis = geslaagd(await h.dienst.akkoord(lid, h.body(reis, { offerteHash: reis.offerte.hash })));
+  const eigen = (await h.dienst.opdrachten(hotel)).reizen[0];
+  assert.deepEqual(eigen.opdrachten.map(p => p.moment.rol), ['hotel']);
+  assert.equal(JSON.stringify(eigen).includes('uurkosten'), false);
+  for (const [actor, id] of [[hotel, 'slaap'], [transfer, 'rit']])
+    reis = geslaagd(await h.dienst.opdracht(actor, h.body(reis, { onderdeel: id, besluit: 'accepteer', bewijsRef: 'TEST-ACCEPT' })));
+  reis = geslaagd(await h.dienst.betaal(lid, 'reiziger-maan', h.body(reis)));
+  for (const [actor, id] of [[hotel, 'slaap'], [transfer, 'rit']])
+    reis = geslaagd(await h.dienst.opdracht(actor, h.body(reis, { onderdeel: id, besluit: 'lever', bewijsRef: 'TEST-DELIVER' })));
+  const body = h.body(reis, { minuten: 60, les: 'meer-tijd' });
+  assert.equal((await h.dienst.evalueerProgramma(kantoor, body)).status, 404);
+  assert.equal((await h.dienst.evalueerProgramma(hotel, body)).status, 404);
+  const voor = h.rij(reis.ref);
+  assert.equal((await h.dienst.evalueerProgramma(bureau, { ...body, minuten: -1 })).status, 400);
+  assert.deepEqual(h.rij(reis.ref), voor);
+  reis = geslaagd(await h.dienst.evalueerProgramma(bureau, body));
+  assert.equal(reis.economie.gemeldeVoorbereidingCenten, 4000);
+  assert.equal(reis.programmaEvaluatie.offerteHash, reis.offerte.hash);
+  assert.deepEqual(Object.keys(reis.herbruikbaarProgramma), ['momenten', 'les', 'hergebruikVan']);
+  assert.equal(reis.herbruikbaarProgramma.les, 'meer-tijd');
+  assert.equal((await h.dienst.evalueerProgramma(bureau, body)).herhaald, true);
+  assert.equal((await h.dienst.evalueerProgramma(bureau, { ...body, les: 'behouden' })).status, 409);
+  assert.equal((await h.dienst.evalueerProgramma(bureau, h.body(reis, { minuten: 60, les: 'behouden' }))).status, 409);
+  assert.equal((await h.dienst.mijn(lid, reis.ref)).reizen[0].programmaEvaluatie, undefined);
+  assert.equal((await h.dienst.afronden(bureau, h.body(reis))).status, 409, 'evaluatie heft settlementgrens niet op');
+  const feedback = h.body(reis, { offerteHash: reis.offerte.hash, score: 4, les: 'meer-tijd', delenMetVerkoper: true });
+  assert.equal((await h.dienst.reizigersfeedback(anderLid, feedback)).status, 404);
+  assert.equal((await h.dienst.reizigersfeedback(lid, { ...feedback, delenMetVerkoper: false })).status, 400);
+  assert.equal((await h.dienst.reizigersfeedback(lid, { ...feedback, offerteHash: 'vals' })).status, 400);
+  reis = geslaagd(await h.dienst.reizigersfeedback(lid, feedback));
+  assert.equal((await h.dienst.reizigersfeedback(lid, feedback)).herhaald, true);
+  assert.equal((await h.dienst.reizigersfeedback(lid, { ...feedback, score: 5 })).status, 409);
+  assert.equal((await h.dienst.zaken(bureau, reis.ref)).reizen[0].reizigersfeedback.score, 4);
+  assert.equal((await h.dienst.opdrachten(hotel)).reizen[0].reizigersfeedback, undefined);
+  const volgende = await aangevraagd(h, bureau), hergebruikVan = { ref: reis.ref, offerteHash: reis.offerte.hash };
+  const plan = { ...jubileum(), hergebruikVan };
+  const nieuw = geslaagd(await h.dienst.biedAan(bureau, offerte(h, volgende, { programma: plan })));
+  assert.deepEqual(nieuw.offerte.programma.hergebruikVan, hergebruikVan);
+  assert.equal((await h.dienst.mijn(lid, nieuw.ref)).reizen[0].offerte.programma.hergebruikVan, undefined);
+  assert.equal((await h.dienst.zaken(bureau, nieuw.ref)).reizen[0].leerlus.vorigeMinuten, 60);
+  const vreemde = await aangevraagd(h, kantoor);
+  assert.equal((await h.dienst.biedAan(kantoor, offerte(h, vreemde, { programma: plan }))).status, 409);
+  assert.equal((await h.dienst.biedAan(bureau, offerte(h, nieuw, { programma: { ...plan, hergebruikVan: { ...hergebruikVan, offerteHash: 'vals' } } }))).status, 409);
+  let vervolg = geslaagd(await h.dienst.akkoord(lid, h.body(nieuw, { offerteHash: nieuw.offerte.hash })));
+  for (const besluit of ['accepteer', 'lever']) {
+    for (const [actor, id] of [[hotel, 'slaap'], [transfer, 'rit']])
+      vervolg = geslaagd(await h.dienst.opdracht(actor, h.body(vervolg, { onderdeel: id, besluit, bewijsRef: 'TEST-VERVOLG' })));
+    if (besluit === 'accepteer') vervolg = geslaagd(await h.dienst.betaal(lid, 'reiziger-maan', h.body(vervolg)));
+  }
+  geslaagd(await h.dienst.evalueerProgramma(bureau, h.body(vervolg, { minuten: 30, les: 'behouden' })));
+  const lus = (await h.dienst.zaken(bureau, vervolg.ref)).reizen[0].leerlus;
+  assert.equal(lus.verschilMinuten, 30);
+  assert.match(lus.uitleg, /geen bewezen besparing/);
+});
+
+test('Commerce-bronselectie controleert prijswijziging, uitval, betaalherstel en eigen projecties', async () => {
+  const bron = { id: 'dienst:HOTEL:spa', bron: 'dienstenplein', type: 'dienst', titel: 'Persoonlijk ontvangst',
+    aanbieder: { soort: 'zaak', code: 'HOTEL' }, prijs: { bedrag: 25, eenheid: 'per persoon', valuta: 'EUR' },
+    open: true, beschikbaar: { tekst: 'Op aanvraag' }, werkwoorden: ['vraag'], geheim: 'GEEN-KLANTDATA' };
+  let stand = { ok: true, volledig: true, koopbaren: [bron] };
+  const h = huis(() => ({ aanbod: () => stand }));
+  const kies = (await h.dienst.zaken(kantoor)).aanbod.aanbiedingen[0];
+  assert.equal(kies.geheim, undefined);
+  let reis = await aangevraagd(h);
+  const body = offerte(h, reis); body.onderdelen[0].productRef = kies.id;
+  body.onderdelen[0].catalogus = { id: kies.id, hash: kies.hash, geheim: 'NIET-BEWAREN' };
+  assert.equal((await h.dienst.biedAan(kantoor, { ...body, onderdelen: [{ ...body.onderdelen[0], supplierCode: 'TRANSFER' }] })).status, 409);
+  reis = geslaagd(await h.dienst.biedAan(kantoor, body));
+  assert.deepEqual(reis.offerte.onderdelen[0].catalogus, { id: kies.id, hash: kies.hash });
+  assert.equal(reis.offerte.onderdelen[0].centen, 30000, 'geen catalogusprijs als reisprijs');
+  assert.equal((await h.dienst.mijn(lid, reis.ref)).aanbod, undefined);
+  bron.prijs.bedrag = 30;
+  assert.equal((await h.dienst.akkoord(lid, h.body(reis, { offerteHash: reis.offerte.hash }))).status, 409);
+  bron.prijs.bedrag = 25;
+  stand.volledig = false;
+  assert.equal((await h.dienst.akkoord(lid, h.body(reis, { offerteHash: reis.offerte.hash }))).status, 503);
+  assert.deepEqual((await h.dienst.zaken(kantoor)).aanbod.aanbiedingen, []);
+  stand.volledig = true;
+  reis = geslaagd(await h.dienst.akkoord(lid, h.body(reis, { offerteHash: reis.offerte.hash })));
+  for (const [actor, id] of [[hotel, 'slaap'], [transfer, 'rit']])
+    reis = geslaagd(await h.dienst.opdracht(actor, h.body(reis, { onderdeel: id, besluit: 'accepteer', bewijsRef: 'TEST' })));
+  bron.prijs.bedrag = 30;
+  assert.equal((await h.dienst.betaal(lid, 'reiziger-maan', h.body(reis))).status, 409);
+  assert.equal(h.pogingen.length, 0);
+  bron.prijs.bedrag = 25;
+  h.modes.push('throw-after'); const betaling = h.body(reis);
+  assert.equal((await h.dienst.betaal(lid, 'reiziger-maan', betaling)).status, 503);
+  stand = null;
+  assert.equal(geslaagd(await h.dienst.betaal(lid, 'reiziger-maan', betaling)).betaling.status, 'betaald');
+  assert.equal(h.pogingen.length, 1, 'bestaand betaalbewijs herstelt zonder nieuwe bron of inning');
+});
+
+test('feedback vóór levering en hergebruik zonder evaluatie schrijven niets', async () => {
+  const h = huis(), reis = await aangevraagd(h), voor = h.rij(reis.ref);
+  assert.equal((await h.dienst.reizigersfeedback(lid, h.body(reis, { score: 5, les: 'behouden', delenMetVerkoper: true }))).status, 409);
+  const plan = jubileum(); plan.hergebruikVan = { ref: reis.ref, offerteHash: 'zelf' };
+  assert.equal((await h.dienst.biedAan(kantoor, offerte(h, reis, { programma: plan }))).status, 409);
+  assert.deepEqual(h.rij(reis.ref), voor);
+});
+
+test('programmaplanning is gehasht, ongeldige planning schrijft niets', async () => {
+  const h = huis(), reis = await aangevraagd(h, bureau), voor = h.rij(reis.ref);
+  const plan = jubileum(); plan.momenten[1].tijd = '12:45';
+  assert.equal((await h.dienst.biedAan(bureau, offerte(h, reis, { programma: plan }))).status, 400);
+  assert.deepEqual(h.rij(reis.ref), voor);
+  const eerste = geslaagd(await h.dienst.biedAan(bureau, offerte(h, reis, { programma: jubileum() })));
+  plan.momenten[1].tijd = '14:00';
+  const tweede = geslaagd(await h.dienst.biedAan(bureau, offerte(h, eerste, { programma: plan })));
+  assert.notEqual(eerste.offerte.hash, tweede.offerte.hash);
+  assert.equal((await h.dienst.akkoord(lid, h.body(tweede, { offerteHash: eerste.offerte.hash }))).status, 409);
+});
 async function aangevraagd(h, actor = kantoor) {
   return geslaagd(await h.dienst.start(lid, 'reiziger-maan', { titel: 'Eigen vakantie', bestemming: 'Eigen bestemming',
     supplierCode: actor.supplierCode, idem: h.body({}).idem }));
@@ -479,6 +708,20 @@ test('een afwijkend betaalbewijs bevestigt niets en bewaart de herstelclaim', as
     assert.equal(h.rij(reis.ref).keten.gebeurtenissen.some(e => e.soort === 'betaling-bevestigd'), false);
     assert.equal(geslaagd(await h.dienst.betaal(lid, 'reiziger-maan', b)).betaling.status, 'betaald');
     assert.equal(h.boekingen.size, 1);
+  }
+});
+
+test('ketenbetaling accepteert uitsluitend expliciet succes, niet een truthy succesvlag', async () => {
+  for (const ok of [undefined, false, 1, 'true', {}, []]) {
+    const h = huis(), reis = await bevestigd(h), b = h.body(reis);
+    h.modes.push(boeking => ({ ok, boeking }));
+    assert.equal((await h.dienst.betaal(lid, 'reiziger-maan', b)).status, 503);
+    assert.equal(h.rij(reis.ref).keten.betaling.status, 'bezig');
+    assert.equal(h.rij(reis.ref).keten.gebeurtenissen.some(e => e.soort === 'betaling-bevestigd'), false);
+    assert.equal(h.boekingen.size, 1);
+    assert.equal(geslaagd(await h.dienst.betaal(lid, 'reiziger-maan', b)).betaling.status, 'betaald');
+    assert.equal(h.pogingen.length, 1);
+    assert.equal(h.rij(reis.ref).keten.gebeurtenissen.filter(e => e.soort === 'betaling-bevestigd').length, 1);
   }
 });
 

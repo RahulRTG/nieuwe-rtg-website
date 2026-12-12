@@ -49,6 +49,11 @@ test('configuratie- en observatievolgorde bepalen geen celbinding',t=>{
   qualified(f,run);
 });
 
+test('ingesprongen subtestdiagnostics behouden exacte procesreceipts en worden geen releasebewijs',t=>{
+  const f=fixture(t),run=f.run({indent:'    '});
+  qualified(f,run);
+});
+
 for(const [name,batch] of [
   ['ontbrekende configuratie',b=>{b.configurations.pop();}],
   ['dubbele configuratie',b=>{b.configurations.push(structuredClone(b.configurations[1]));}],

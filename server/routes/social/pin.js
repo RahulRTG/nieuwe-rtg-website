@@ -12,8 +12,8 @@
 module.exports = (sctx) => {
   const { kern, linkBon: bon } = sctx;
   const { pinClusterRem, pinBeveiliging } = sctx;
-  const { app, auth, geenGast, pinKaart, pinVernieuw, pinUit, pinZoek, pinVerbind,
-          liveMaak, liveKijk, liveVerbind, liveTrekIn, appUrl } = kern;
+  const { app, auth, geenGast, appUrl } = kern;
+  const { pinKaart, pinVernieuw, pinUit, pinZoek, pinVerbind, liveMaak, liveKijk, liveVerbind, liveTrekIn } = kern.sociaalRoutes;
   const PIN_ACTIES = new Set(['rtg-pin-vernieuw', 'rtg-pin-noodslot-uit', 'rtg-pin-vast-aan']);
   const oorsprong = req => { try { return new URL(appUrl(req)).origin; } catch (e) { return ''; } };
   const gastheer = req => { try { return new URL(oorsprong(req)).hostname; } catch (e) { return req.hostname; } };

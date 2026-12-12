@@ -22,6 +22,7 @@
    Bewaakt door test/kijken.test.js. */
 
 const { schrob } = require('./rahul/taal');
+const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
 
 const MAX = 1400 * 1024;           // ~1,4 MB dataURL; genoeg voor een nette foto
 const SOORTEN = ['image/jpeg', 'image/png', 'image/webp'];
@@ -49,11 +50,30 @@ function leesFoto(foto) {
   return { soort: m[1], data: m[2] };
 }
 
+function handmatigeKijkkaart() {
+  const tekstKaart = 'Ik interpreteer deze foto zonder model niet en ga niet raden wat erop staat. ' +
+    'Beschrijf zelf zichtbare tekst, kleur, vorm en eventuele schade in het invoerveld; deel de foto alleen bewust met een mens als u hulp nodig hebt.';
+  return {
+    ok: true, tekst: tekstKaart, stand: 'handmatig', handmatig: true, ai: false,
+    bron: 'handmatige-werkkaart',
+    werkkaart: werkkaart({
+      capability: 'kijken.foto', titel: 'Foto-beschrijfkaart',
+      beperking: 'Zonder model wordt beeldinhoud niet automatisch geïnterpreteerd.',
+      velden: [
+        { id: 'zichtbaar', label: 'Wat ziet u zelf?', verplicht: true, uitleg: 'Beschrijf alleen zichtbare tekst, vorm, kleur of schade.' },
+        { id: 'vraag', label: 'Wat wilt u weten?', verplicht: true, uitleg: 'Maak de vraag zo concreet mogelijk.' },
+        { id: 'mens', label: 'Hulp van een mens', verplicht: false, uitleg: 'Deel alleen bewust en via een bestaande veilige route.' }
+      ],
+      volgende: [{ type: 'editor', label: 'Beschrijf de foto zelf of vraag een mens om hulp' }], tekst: tekstKaart
+    })
+  };
+}
+
 function maakKijken({ anthropic }) {
   async function kijk(foto, vraag) {
     const beeld = leesFoto(foto);
     if (!beeld) return { status: 400, error: 'Stuur een foto (jpeg, png of webp, max ongeveer 1 MB).' };
-    if (!anthropic) return { status: 503, error: 'Ik kan nu niet kijken: er staat geen AI-sleutel ingesteld. Ik ga niet raden wat erop staat.' };
+    if (isAiVrij() || !anthropic) return handmatigeKijkkaart();
     const tekst = String(vraag || '').trim().slice(0, 200) || 'Wat is dit?';
     try {
       const r = await anthropic.messages.create({
@@ -64,12 +84,13 @@ function maakKijken({ anthropic }) {
         ] }]
       });
       const uit = schrob((r.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim());
-      return uit ? { ok: true, tekst: uit } : { status: 502, error: 'Ik kreeg er niets uit. Probeer een scherpere foto.' };
+      return uit ? { ok: true, tekst: uit, stand: 'model', handmatig: false, ai: true,
+        bron: 'model', werkkaart: null } : handmatigeKijkkaart();
     } catch (e) {
-      return { status: 502, error: 'Kijken lukte nu niet: ' + String(e && e.message || '').slice(0, 80) };
+      return handmatigeKijkkaart();
     }
   }
   return { kijk, leesFoto };
 }
 
-module.exports = { maakKijken, leesFoto, OPDRACHT, MAX };
+module.exports = { maakKijken, leesFoto, OPDRACHT, MAX, handmatigeKijkkaart };

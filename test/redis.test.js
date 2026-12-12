@@ -138,6 +138,28 @@ async function sluit(clients) {
   }
 }
 
+test('duurzame intrekking verkort payload noch TTL bij een kortere herhaling', { timeout: 10000 }, async () => {
+  require('./infra').verplicht('redis-server', HEEFT_REDIS, 'intrekkingstermijn vereist echte Redis');
+  const c = eigen.createClient({ url: URL }); c.on('error', () => {});
+  try {
+    await metDeadline(c.connect(), 3000, 'connect');
+    const bewaar = require('../server/bus-bewaren');
+    const kanaal = 'rtg:intrekking:v1', sleutel = kanaal + ':sessie:termijnproef';
+    const lang = { soort: 'sessie', waarde: 'termijnproef', verloopt: Date.now() + 120000 };
+    const kort = { ...lang, verloopt: lang.verloopt - 60000 };
+    await bewaar(c, kanaal, sleutel, lang, 120000);
+    await bewaar(c, kanaal, sleutel, kort, 60000);
+    assert.equal(JSON.parse(await c.get(sleutel)).verloopt, lang.verloopt);
+    assert.ok(Number(await c.eval("return redis.call('PTTL',KEYS[1])", [sleutel], [])) > 90000);
+    await bewaar(c, kanaal, sleutel, { ...lang, verloopt: lang.verloopt + 60000 }, 180000);
+    assert.equal(JSON.parse(await c.get(sleutel)).verloopt, lang.verloopt + 60000);
+    // Buiten intrekkingen blijft de bestaande vervangsemantiek gelden.
+    await bewaar(c, 'ander', 'ander:proef', lang, 120000);
+    await bewaar(c, 'ander', 'ander:proef', kort, 60000);
+    assert.equal(JSON.parse(await c.get('ander:proef')).verloopt, kort.verloopt);
+  } finally { await sluit([c]); }
+});
+
 test('set/get gaan over de eigen client', { skip: OVERSLAAN }, async () => {
   const c = eigen.createClient({ url: URL }); c.on('error', () => {});
   try {

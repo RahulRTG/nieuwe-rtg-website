@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, kantoorAlsPersoon } = require('./helper');
+const { startServer, stop, stopNet, kantoorAlsPersoon, maakBetaaldRtgTestaccount } = require('./helper');
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAAMCAoHf3ZQAAAAASUVORK5CYII=';
 
@@ -20,14 +20,20 @@ function api(base, pad, body, token) {
     .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 }
 
-let srv, base, brand, office, lid;
+let srv, base, brand, office, lid, TMP;
 let seq = 0;
+const startPaspoortServer = () => startServer({ env: {
+  SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_ENC_KEY: 'test-encryptiesleutel-1234567890'
+} });
 
 // een geverifieerd lid: registreren, paspoort + selfie uploaden, RTG keurt goed
 async function nieuwGeverifieerdLid() {
   const u = (Date.now() + (++seq)).toString().slice(-8);
   const reg = await api(base, '/api/auth/register', { name: 'Jamie de Vries', email: 'p' + u + '@x.nl',
-    phone: '06' + u, password: 'geheim123', geboortedatum: '1991-03-12', tier: 'business', pasApp: 'business' });
+    phone: '06' + u, password: 'geheim123', geboortedatum: '1991-03-12', pasApp: 'rtg' });
+  assert.equal(reg.status, 200, JSON.stringify(reg.body));
+  // Alleen het bestaande abonnement is fixture; identiteit en toestemming gaan echt via de routes.
+  maakBetaaldRtgTestaccount(TMP, 'p' + u + '@x.nl');
   const token = reg.body.token;
   const st = await api(base, '/api/state', {}, token);
   const codename = st.body.state.user.codename;
@@ -37,12 +43,12 @@ async function nieuwGeverifieerdLid() {
   const pend = await api(base, '/api/office/verifications', {}, office);
   const mij = (pend.body.pending || []).find(p => p.codename === codename) || (pend.body.pending || [])[0];
   await api(base, '/api/office/verify', { userId: mij.id, decision: 'approve', faceMatch: true, nationaliteit: 'Nederlandse' }, office);
-  return { token, codename };
+  return { token, codename, email: 'p' + u + '@x.nl' };
 }
 
 test.before(async () => {
-  const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-paspoort-'));
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_ENC_KEY: 'test-encryptiesleutel-1234567890' } });
+  TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-paspoort-'));
+  srv = await startPaspoortServer();
   base = srv.base;
   const login = await api(base, '/api/supplier/login', { username: 'rahul', password: 'Imran' });
   brand = { token: login.body.token, code: login.body.state.supplier.code };
@@ -213,4 +219,65 @@ test('11. de goedkeuring levert een melding op, en die is af te vinken', async (
   const na = await api(base, '/api/notifications', {}, lid.token);
   assert.equal((na.body.notifications || []).some(n => !n.read), false,
     'na afvinken staat er niets meer ongelezen');
+});
+
+/* Als laatste: dezelfde versleutelde opslag opnieuw openen na een nette stop.
+   Dit bewijst een herstart, geen stroomstoring. Verse sessies voorkomen dat
+   alleen een antwoord uit de oude sessie de ingetrokken toestand bewijst. */
+test('het toestemmingsoverzicht sluit alleen eigen paspoortinzage, ook bij retry en na herstart', async () => {
+  const ander = await nieuwGeverifieerdLid();
+  const vraag = await api(base, '/api/supplier/paspoort/vraag',
+    { codenaam: lid.codename, niveau: 'idkaart' }, brand.token);
+  assert.equal(vraag.status, 200);
+  const id = vraag.body.verzoek.id;
+  const intrek = { laag: 'paspoort-inzage', id };
+  const heeft = r => r.body.toestemmingen.some(t => t.laag === 'paspoort-inzage' && t.id === id);
+  const verzoek = async token => {
+    const r = await api(base, '/api/paspoort/mijn', {}, token);
+    assert.equal(r.status, 200);
+    return r.body.verzoeken.find(v => v.id === id);
+  };
+  assert.equal((await api(base, '/api/paspoort/beslis', { id, akkoord: true }, lid.token)).status, 200);
+  const voor = await api(base, '/api/toestemming', {}, lid.token);
+  assert.equal(voor.status, 200);
+  assert.deepEqual(voor.body.storingen, []);
+  assert.ok(heeft(voor));
+  const vreemd = await api(base, '/api/toestemming', {}, ander.token);
+  assert.equal(vreemd.status, 200);
+  assert.equal(heeft(vreemd), false, 'een ander ziet de toestemming niet');
+  assert.equal((await api(base, '/api/toestemming/intrek', { ...intrek, codenaam: lid.codename }, ander.token)).status, 404);
+  assert.equal((await api(base, '/api/supplier/paspoort/bekijk', { id }, brand.token)).status, 200,
+    'andermans intrekpoging verandert de echte inzage niet');
+
+  assert.equal((await api(base, '/api/toestemming/intrek', intrek, lid.token)).status, 200);
+  const ingetrokken = await verzoek(lid.token);
+  assert.equal(ingetrokken.status, 'ingetrokken');
+  assert.equal(ingetrokken.vervalt, null);
+  assert.equal((await api(base, '/api/toestemming/intrek', intrek, lid.token)).status, 409,
+    'de bron weigert een tweede intrekking zonder de toestand terug te zetten');
+  assert.deepEqual(await verzoek(lid.token), ingetrokken);
+  assert.equal((await api(base, '/api/supplier/paspoort/bekijk', { id }, brand.token)).status, 403);
+  assert.equal(heeft(await api(base, '/api/toestemming', {}, lid.token)), false);
+
+  const gestopt = srv.child;
+  await stopNet(gestopt);
+  assert.equal(gestopt.exitCode, 0, 'de server heeft zijn opslag netjes afgesloten');
+  srv = await startPaspoortServer();
+  base = srv.base;
+  const lidLogin = await api(base, '/api/auth/login', { email: lid.email, password: 'geheim123', pasApp: 'rtg' });
+  const partnerLogin = await api(base, '/api/supplier/login', { username: 'rahul', password: 'Imran' });
+  assert.equal(lidLogin.status, 200, JSON.stringify(lidLogin.body));
+  assert.equal(partnerLogin.status, 200, JSON.stringify(partnerLogin.body));
+  assert.ok(lidLogin.body.token);
+  assert.ok(partnerLogin.body.token);
+  lid.token = lidLogin.body.token;
+  brand.token = partnerLogin.body.token;
+  assert.deepEqual(await verzoek(lid.token), ingetrokken, 'de bron bewaart dezelfde intrekking na herstart');
+  const na = await api(base, '/api/toestemming', {}, lid.token);
+  assert.equal(na.status, 200);
+  assert.deepEqual(na.body.storingen, []);
+  assert.equal(heeft(na), false);
+  assert.equal((await api(base, '/api/toestemming/intrek', intrek, lid.token)).status, 409);
+  assert.equal((await api(base, '/api/supplier/paspoort/bekijk', { id }, brand.token)).status, 403,
+    'een verse partnersessie krijgt ook na herstart geen ingetrokken inzage');
 });

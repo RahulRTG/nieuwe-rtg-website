@@ -2,9 +2,14 @@
    en Samen voor de gezinsapps. Achter de gezinscode + het profieltoken; de
    leeftijdsgroep van het profiel is de poort. Gasten kijken mee in de
    bibliotheek maar installeren niet, en doen niet mee met Samen. */
+'use strict';
+
+const { isAiVrij } = require('../lib/ai-vrij');
+const { handmatigeRahulVraag } = require('./rtfschool-handmatig');
+
 module.exports = (kern) => {
-  const { app, rtf, schoolbieb, samenRtf, beroepenbieb, tooManyTries,
-    noteFailedTry, loginFails } = kern;
+  const { app, rtf, samenRtf, tooManyTries, noteFailedTry, loginFails } = kern;
+  const { schoolbieb, beroepenbieb } = kern.leerSchoolbieb;
 
   function profiel(req, res) {
     const body = req.body || {};
@@ -135,7 +140,8 @@ module.exports = (kern) => {
   /* ---- Rahul voor het gezin: de kindveilige vraagbaak op elke RTF-pagina.
      Antwoordt op het niveau van de leeftijdsgroep, belooft nooit toegang of
      aankopen, en verwijst bij zware onderwerpen naar een vertrouwde grote.
-     Zonder API-sleutel een warm demo-antwoord; met sleutel echte AI. ---- */
+     Zonder model is een vrije vraag geen nagebootst persoonlijk antwoord maar
+     een zichtbare handmatige vervolgstap. ---- */
   const rahulTellers = new Map(); // handle -> [timestamps], simpele uurgrens
   app.post('/api/rtf/rahul', async (req, res) => {
     const s = profiel(req, res); if (!s) return;
@@ -147,28 +153,17 @@ module.exports = (kern) => {
     rij.push(nu); rahulTellers.set(s.handle, rij);
     if (rahulTellers.size > 5000) rahulTellers.delete(rahulTellers.keys().next().value);
     const { anthropic } = kern;
-    if (anthropic) {
-      try {
-        const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 350,
-          system: 'Je bent Rahul, de vriendelijke hulp in de RTFoundation-gezinsapp. Antwoord kort, warm en kindveilig. ' +
-            'Regels: beloof nooit toegang, aankopen of afspraken; alles in de app is gratis. Bij zware onderwerpen (verdriet, pesten, onveilig thuis) ' +
-            'wijs je liefdevol naar een vertrouwde volwassene en naar de Steun- of Veilig-pagina in de app. Geen medisch of juridisch advies. ' +
-            (rtf.leeftijdInstr ? rtf.leeftijdInstr(s.groep || 'kind') : ''),
-          messages: [{ role: 'user', content: q }] });
-        const uit = (r.content || []).map(b => b.text || '').join('').trim();
-        if (uit) return res.json({ antwoord: uit });
-      } catch (e) { /* val terug op het demo-antwoord */ }
-    }
-    // demoterugval: warm, eerlijk over wat Rahul hier wel en niet kan
-    const laag = q.toLowerCase();
-    let antwoord;
-    if (/verdriet|bang|pest|alleen|onveilig|thuis/.test(laag)) {
-      antwoord = 'Wat goed dat je dit vraagt. Dit is iets om samen met een grote te bekijken die je vertrouwt. In de app staan ook de pagina\'s Steun voor jou en Veilig thuis; daar vind je wie je altijd mag bellen.';
-    } else if (/leren|leer|school|toets|huiswerk|woordjes|rekenen|lezen|studie/.test(laag)) {
-      antwoord = 'Goede vraag! Kijk eens bij Leren of de School-Bibliotheek in de app: daar kun je oefenen op jouw niveau. En onthoud: elke dag een kwartiertje werkt beter dan één keer heel lang.';
-    } else {
-      antwoord = 'Leuk dat je het vraagt! Kijk eens bij de tegels op het startscherm; grote kans dat er een app is die je hierbij helpt. Kom je er niet uit, vraag dan een grote even mee te kijken.';
-    }
-    res.json({ antwoord, demo: true });
+    if (isAiVrij() || !anthropic) return res.json(handmatigeRahulVraag(q));
+    try {
+      const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 350,
+        system: 'Je bent Rahul, de vriendelijke hulp in de RTFoundation-gezinsapp. Antwoord kort, warm en kindveilig. ' +
+          'Regels: beloof nooit toegang, aankopen of afspraken; alles in de app is gratis. Bij zware onderwerpen (verdriet, pesten, onveilig thuis) ' +
+          'wijs je liefdevol naar een vertrouwde volwassene en naar de Steun- of Veilig-pagina in de app. Geen medisch of juridisch advies. ' +
+          (rtf.leeftijdInstr ? rtf.leeftijdInstr(s.groep || 'kind') : ''),
+        messages: [{ role: 'user', content: q }] });
+      const uit = (r.content || []).map(b => b.text || '').join('').trim();
+      if (uit) return res.json({ antwoord: uit, ai: true, modus: 'model', persoonlijkAntwoord: true });
+    } catch (e) { /* Een mislukte modelroute wordt evenmin als antwoord nagebootst. */ }
+    res.json(handmatigeRahulVraag(q));
   });
 };

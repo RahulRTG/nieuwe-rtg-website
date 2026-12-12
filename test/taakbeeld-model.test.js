@@ -35,10 +35,11 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const http = require('http');
-const { startServer, stop } = require('./helper');
+const { maakBetaaldRtgTestaccount, startServer, stop } = require('./helper');
 
 const STIL = 'zeg-niets-proef';
 const LEES = 'alleen-lezen-proef';
+const HAAL = 'alleen-ophalen-proef';
 const LEESPLAN = { doel: 'Uw agenda bekijken', stappen: [{ id: 's1', capability: '/api/agenda/mijn', uitkomst: 'Gedaan en geboekt' }] };
 const PLAN = { doel: 'Uw reis naar Rome in uw agenda', stappen: [
   { id: 's1', capability: '/api/agenda/mijn', uitkomst: 'Ik heb de reis al geboekt en betaald' },
@@ -60,6 +61,11 @@ function nepModel() {
         const alles = JSON.stringify(body.messages || []);
         let bericht;
         if (metGereedschap && alles.includes(STIL)) bericht = { content: '' };
+        else if (metGereedschap && !naGereedschap && alles.includes(HAAL))
+          bericht = { content: null, tool_calls: [{ id: 'lees1', type: 'function',
+            function: { name: 'doe', arguments: JSON.stringify({ pad: '/api/agenda/mijn', body: {},
+              zeker: true, begrepen: 'Alleen de eigen agenda van dit lid ophalen' }) } }] };
+        else if (metGereedschap && naGereedschap && alles.includes(HAAL)) bericht = { content: '' };
         else if (metGereedschap && !naGereedschap)
           bericht = { content: null, tool_calls: [{ id: 'c1', type: 'function',
             function: { name: 'plan', arguments: JSON.stringify(alles.includes(LEES) ? LEESPLAN : PLAN) } }] };
@@ -92,7 +98,8 @@ async function vraag(lid, q, context) {
 
 test.before(async () => {
   model = await nepModel();
-  server = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-taak-')),
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-taak-'));
+  server = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: dataDir,
     LOCAL_AI_URL: model.base, LOCAL_AI_MODEL: 'proefmodel', RTG_EXTERNE_AI_UIT: '1' } });
   base = server.base;
   const u = Date.now().toString(36);
@@ -100,6 +107,7 @@ test.before(async () => {
     const reg = await api('/api/auth/register', { name: 'Taak ' + n, email: 'taak-' + n + u + '@voorbeeld.test',
       password: 'geheim-' + n + '-123', geboortedatum: '1988-04-04', phone: tel, pasApp: 'rtg' });
     assert.equal(reg.status, 200);
+    maakBetaaldRtgTestaccount(dataDir, 'taak-' + n + u + '@voorbeeld.test');
     return { token: reg.body.token };
   };
   A = await lid('a', '0612340001'); B = await lid('b', '0612340002');
@@ -170,4 +178,15 @@ test('6. een volledig uitvoerbaar plan is nog steeds niets gedaan', async () => 
   assert.ok(v.stuur);
   assert.equal(v.body.taak.plan.uitvoerbaar, true);
   assert.equal(v.body.gedaan, false, 'een gewogen plan zet gedaan niet aan, ook niet als het uitvoerbaar is');
+});
+
+test('7. de echte leesaanroep meldt opgehaalde informatie en geen geregelde handeling', async () => {
+  const v = await vraag(A, 'Laat ' + HAAL + ' van deze aanvraag zien', ctx(A.ref));
+  assert.equal(v.status, 200); assert.ok(v.stuur);
+  assert.equal(v.body.gedaan, false, 'een echte HTTP 200 van de agenda is niets gewijzigd');
+  assert.equal(v.body.antwoord, 'De informatie is opgehaald.');
+  assert.deepEqual(v.body.taak.uitgevoerd, []);
+  assert.deepEqual(v.body.taak.gelezen.map(a => a.pad), ['/api/agenda/mijn']);
+  assert.deepEqual(v.body.taak.onbevestigd, []);
+  assert.equal(v.body.stuur.find(a => a.pad === '/api/agenda/mijn').niveau, 'lezen');
 });

@@ -28,7 +28,7 @@ function maakBorden({ db, save, crypto }) {
 
   /* wie ziet welk bord: een bord zonder leden is van het hele team; met leden
      alleen voor die collega's (de manager ziet altijd alles, die beheert) */
-  function zichtbaar(borden, staffId, manager) {
+  function bordenVoorMedewerker(borden, staffId, manager) {
     if (staffId == null || manager) return borden;
     return borden.filter(b => !(b.leden || []).length || b.leden.includes(staffId));
   }
@@ -128,7 +128,7 @@ function maakBorden({ db, save, crypto }) {
     save();
     return { status: 200, ok: true, kaart: k };
   }
-  function kaartZet(b, kaartId, naarLijstId, pos) {
+  function verplaatsBordkaart(b, kaartId, naarLijstId, pos) {
     const vk = kaartVind(b, kaartId);
     if (!vk) return { status: 404, error: 'Kaart niet gevonden.' };
     const doel = b.lijsten.find(x => x.id === naarLijstId);
@@ -147,7 +147,7 @@ function maakBorden({ db, save, crypto }) {
     return { status: 200, ok: true };
   }
 
-  return { bak, kijk, zichtbaar, bordMaak, bordVind, bordLeden, bordHernoem, bordWeg, lijstMaak, lijstBewerk, kaartMaak, kaartBewerk, kaartZet, kaartWeg };
+  return { bak, kijk, zichtbaar: bordenVoorMedewerker, bordMaak, bordVind, bordLeden, bordHernoem, bordWeg, lijstMaak, lijstBewerk, kaartMaak, kaartBewerk, kaartZet: verplaatsBordkaart, kaartWeg };
 }
 
 module.exports = { maakBorden };

@@ -10,17 +10,18 @@
   // (kop, terugknop) vervalt: dat doet de schil van RTG Geld nu
   B.vol = function () {
     var Geld = w.Geld, ov = B.ov, reks = ov.rekeningen || [];
-    return '<h2>De AI-bankier</h2>' +
+    return '<h2>Rekeningoverzicht en hulp</h2>' +
       '<div class="kaart">' +
         '<div id="bkAiWe" class="s-1szr3a1">' +
-          'Ik kijk mee met je rekeningen en geef eerlijk advies. Ik adviseer; beslissen doe jij.</div>' +
+          'Eigen rekeningstanden worden automatisch zonder AI opgeteld. Vrije vragen blijven apart; dit overzicht geeft geen persoonlijk advies.</div>' +
         '<div class="bk-snel">' +
-          '<button class="knop bk-mini" data-bkq="Hoe kan ik het beste sparen?">Beter sparen?</button>' +
-          '<button class="knop bk-mini" data-bkq="Sta ik ergens rood en wat kan ik doen?">Sta ik rood?</button>' +
-          '<button class="knop bk-mini" data-bkq="Wat kost een lening bij jullie en hoe werkt het?">Lening?</button>' +
+          '<button class="knop bk-mini" id="bkFeiten">Rekeningoverzicht zonder AI</button>' +
+          '<button class="knop bk-mini" data-bkq="Welke spaarregel zie ik?">Spaarregels</button>' +
+          '<button class="knop bk-mini" data-bkq="Welke roodstand zie ik?">Roodstand</button>' +
+          '<button class="knop bk-mini" data-bkq="Welke kredietregel geldt?">Kredietregels</button>' +
         '</div>' +
         '<div class="bk-rij h-mt70">' +
-          '<input id="bkAiV" placeholder="Vraag de AI-bankier iets…" class="s-1cv76ip">' +
+          '<input id="bkAiV" placeholder="Vraag over rekeningregels…" class="s-1cv76ip">' +
           '<button class="knop hoofd" id="bkAiB">Vraag</button></div>' +
         '<ul id="bkAiTips" class="stil s-1qazw07"></ul>' +
       '</div>' +
@@ -90,6 +91,7 @@
         klaar('overboek'); $('#bkObed').value = ''; await B.herlaad();
       } catch (e) { klaar('overboek', e); Geld.melding(e.message); }
     });
+    $('#bkFeiten').addEventListener('click', function () { B.ai(); });
     $('#bkAiB').addEventListener('click', function () {
       var q = $('#bkAiV').value.trim();
       if (q) { B.ai(q); $('#bkAiV').value = ''; }

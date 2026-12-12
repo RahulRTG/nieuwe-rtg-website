@@ -1,4 +1,5 @@
 'use strict';
+const loginNaDemoherstart = require('./lib/login-na-demoherstart');
 /* Echte route en PG: concurrentie en SIGKILL vóór/na collectiecommit.
    Geen host-, stroomuitval- of volledige platformclaim. */
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
@@ -20,7 +21,7 @@ test('werkplektaak: twee workers, conflict, bewust nieuw en herstart', {skip,tim
   return wachtOpWaarde(()=>fs.existsSync(p)&&JSON.parse(fs.readFileSync(p,'utf8')),
    {ms:10000,wat:'duurzaam crashcheckpoint '+n});
  }
- async function login(w){const r=await api(w,'auth/login',{login:env.RTG_OWNER_EMAIL,password:env.DEMO_PASS},null);assert.equal(r.status,200,JSON.stringify(r));w.token=r.body.token;const me=await api(w,'auth/me');assert.equal(me.status,200);w.key='user-'+me.body.user.id;}
+ async function login(w){const r=await loginNaDemoherstart(() => api(w,'auth/login',{login:env.RTG_OWNER_EMAIL,password:env.DEMO_PASS},null));assert.equal(r.status,200,JSON.stringify(r));w.token=r.body.token;const me=await api(w,'auth/me');assert.equal(me.status,200);w.key='user-'+me.body.user.id;}
  async function close(w){if(w.child.exitCode!==null||w.child.signalCode!==null)return;const p=new Promise(r=>w.child.once('exit',r));stop(w);await p;}
  async function taken(){const {rows}=await pool.query("SELECT val FROM kv WHERE key='werkplekTaken' AND NOT weg");return JSON.parse(require('../server/kluis').ontsleutel(rows[0].val));}
  try{
@@ -63,7 +64,7 @@ test('werkplektaak: twee workers, conflict, bewust nieuw en herstart', {skip,tim
   await t.test('ingetrokken accountsessie mag ook een bestaande ontvangst niet opvragen',async()=>{
    const ander=await start('intrekking');await login(ander);await login(c);
    const geldig=await api(ander,'auth/me',{},c.token);assert.equal(geldig.status,200,JSON.stringify(geldig));
-   const voor=await taken();assert.equal((await api(c,'logout')).status,200);
+   const voor=await taken(),uitlog=await api(c,'logout');assert.equal(uitlog.status,200,JSON.stringify(uitlog));
    const geweigerd=await api(ander,pad,body,c.token);assert.equal(geweigerd.status,403,JSON.stringify(geweigerd));
    assert.deepEqual(await taken(),voor);
   });

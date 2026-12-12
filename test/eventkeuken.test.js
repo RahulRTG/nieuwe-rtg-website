@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 
 let srv, base, chef, kok, lid, lidKey;
 let eventId = null, allergieId = null;
@@ -52,6 +52,9 @@ test.before(async () => {
   const u = String(Date.now()).slice(-8);
   const reg = await api('/api/auth/register', { name: 'Gast Eventman', email: 'ev' + u + '@voorbeeld.test',
     password: 'eventgeheim12', geboortedatum: '1988-03-03', tier: 'rtg', pasApp: 'rtg' });
+  assert.equal(reg.status, 200);
+  assert.equal(reg.body.state.user.tier, 'guest', 'een evenementgast krijgt niet door registratie een betaalde pas');
+  maakBetaaldRtgTestaccount(TMP, 'ev' + u + '@voorbeeld.test');
   lid = reg.body.token;
   lidKey = (await api('/api/state', {}, lid)).body.state.user.codename;
   assert.ok(chef && kok && lid, 'chef, kok en lid staan klaar');
@@ -107,6 +110,15 @@ test('3. een vervangend gerecht, ook zonder AI-sleutel', async () => {
   assert.ok(alt.body.alternative.name && alt.body.alternative.name.length > 3, 'er komt een naam terug');
   assert.match(alt.body.alternative.name + ' ' + alt.body.alternative.desc, /noten/i, 'het allergeen staat erin');
   assert.equal(alt.body.ai, false, 'zonder sleutel komt het uit de vaste ideeenlijst');
+  assert.deepEqual(alt.body.alternative.herkomst, {
+    ai: false, modus: 'regels', bron: 'allergie-regelkaart', handmatig: true, chefControleNodig: true
+  }, 'de vaste regelkaart draagt haar herkomst en verplichte chefcontrole mee');
+  assert.match(alt.body.alternative.desc, /geen veiligheidsbevestiging|chef.*controle/i,
+    'de regelkaart doet geen veiligheidsbelofte');
+  const bewaard = (await api('/api/supplier/state', {}, chef)).body.state.events.find(x => x.id === eventId)
+    .allergies.find(x => x.id === allergieId).alternative;
+  assert.deepEqual(bewaard.herkomst, alt.body.alternative.herkomst,
+    'ook de bewaarde variant houdt de herkomst vast');
 });
 
 test('4. de mise en place: per allergeen een taak die gescheiden werken afdwingt', async () => {

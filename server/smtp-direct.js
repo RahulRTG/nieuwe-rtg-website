@@ -29,14 +29,10 @@
    ========================================================================== */
 'use strict';
 const net = require('net');
-const tls = require('tls');
-const { sniVan } = require('./lib/sni');
 const dns = require('dns').promises;
-const os = require('os');
 const ssrf = require('./kern/ssrf');
+const { bijServer } = require('./smtp-direct-gesprek');
 
-const CRLF = '\r\n';
-const TIJD = Number(process.env.MAIL_TIMEOUT_MS || 20000);
 
 // de mailservers van een domein, op voorkeur gesorteerd
 async function mxVan(domein) {
@@ -45,97 +41,6 @@ async function mxVan(domein) {
     if (rijen && rijen.length) return rijen.slice().sort((a, b) => a.priority - b.priority);
   } catch (e) { /* geen MX: dan is de A-record van het domein de mailserver (RFC 5321) */ }
   return [{ exchange: domein, priority: 0, viaA: true }];
-}
-
-/* Een gesprek met een mailserver. Bewust klein: verbinden, antwoorden lezen,
-   commando's sturen, en bij elke stap de CODE teruggeven -- want die code
-   bepaalt of we later opnieuw mogen proberen. */
-function praat(sok) {
-  let buffer = '';
-  const wachtenden = [];
-  sok.setEncoding('binary');
-  sok.on('data', (stuk) => {
-    buffer += stuk;
-    let m;
-    // een antwoord is af zodra er een regel staat als "250 tekst" (zonder streepje)
-    while ((m = /^(?:\d{3}-[^\r\n]*\r\n)*(\d{3}) [^\r\n]*\r\n/.exec(buffer)) !== null) {
-      const heel = buffer.slice(0, m[0].length);
-      buffer = buffer.slice(m[0].length);
-      const w = wachtenden.shift();
-      if (w) w({ code: Number(m[1]), tekst: heel.trim() });
-    }
-  });
-  const lees = () => new Promise((res, rej) => {
-    const t = setTimeout(() => rej(new Error('de mailserver antwoordde niet binnen ' + TIJD + ' ms')), TIJD);
-    wachtenden.push((a) => { clearTimeout(t); res(a); });
-  });
-  const zeg = (regel) => { sok.write(regel + CRLF, 'binary'); return lees(); };
-  return { lees, zeg };
-}
-
-const tijdelijk = (code) => code >= 400 && code < 500;
-const goed = (code) => code >= 200 && code < 400;
-
-/* Afleveren bij EEN mailserver. Geeft altijd een uitslag terug met een soort:
-   'bezorgd', 'tijdelijk' of 'permanent'. Nooit een kale exception naar boven --
-   de aanroeper moet kunnen beslissen of hij het later nog eens probeert. */
-async function bijServer(host, poort, { van, naar, bericht, naam }) {
-  let sok;
-  try {
-    sok = await new Promise((res, rej) => {
-      const s = net.createConnection({ host, port: poort || 25, timeout: TIJD }, () => res(s));
-      s.once('error', rej);
-      s.once('timeout', () => { s.destroy(); rej(new Error('verbinding met ' + host + ' liep in een time-out')); });
-    });
-  } catch (e) {
-    return { soort: 'tijdelijk', host, waarom: e.message };
-  }
-
-  try {
-    let g = praat(sok);
-    let a = await g.lees();
-    if (!goed(a.code)) return { soort: tijdelijk(a.code) ? 'tijdelijk' : 'permanent', host, code: a.code, waarom: a.tekst };
-
-    const ik = naam || process.env.MAIL_HELO || os.hostname();
-    a = await g.zeg('EHLO ' + ik);
-    const kanTls = /STARTTLS/i.test(a.tekst);
-    if (!goed(a.code)) return { soort: 'tijdelijk', host, code: a.code, waarom: a.tekst };
-
-    if (kanTls) {
-      const s = await g.zeg('STARTTLS');
-      if (goed(s.code)) {
-        /* STARTTLS is alleen bescherming als het certificaat ook bij de MX-host
-           hoort. Een onbekend certificaat wordt daarom een tijdelijke fout:
-           opnieuw proberen is veilig, doorsturen via een mogelijke MITM niet. */
-        /* SNI alleen bij een NAAM -- de regel woont sinds 26 augustus 2026 in
-           ./lib/sni.js, omdat hij hier wel stond en in smtp.js en redis.js niet. */
-        sok = tls.connect(Object.assign({ socket: sok, rejectUnauthorized: true }, sniVan(host)));
-        await new Promise((res, rej) => { sok.once('secure', res); sok.once('error', rej); });
-        g = praat(sok);
-        a = await g.zeg('EHLO ' + ik);
-        if (!goed(a.code)) return { soort: 'tijdelijk', host, code: a.code, waarom: a.tekst };
-      }
-    }
-
-    a = await g.zeg('MAIL FROM:<' + van + '>');
-    if (!goed(a.code)) return { soort: tijdelijk(a.code) ? 'tijdelijk' : 'permanent', host, code: a.code, waarom: a.tekst };
-    a = await g.zeg('RCPT TO:<' + naar + '>');
-    if (!goed(a.code)) return { soort: tijdelijk(a.code) ? 'tijdelijk' : 'permanent', host, code: a.code, waarom: a.tekst };
-    a = await g.zeg('DATA');
-    if (!goed(a.code)) return { soort: tijdelijk(a.code) ? 'tijdelijk' : 'permanent', host, code: a.code, waarom: a.tekst };
-
-    // dot-stuffing: een regel die met een punt begint zou het bericht beeindigen
-    const lijf = String(bericht).replace(/\r?\n/g, CRLF).replace(/^\./gm, '..');
-    sok.write(lijf + CRLF + '.' + CRLF, 'binary');
-    a = await g.lees();
-    if (!goed(a.code)) return { soort: tijdelijk(a.code) ? 'tijdelijk' : 'permanent', host, code: a.code, waarom: a.tekst };
-    try { await g.zeg('QUIT'); } catch (e) { /* de deur dichtdoen is beleefdheid, geen eis */ }
-    return { soort: 'bezorgd', host, code: a.code, tekst: a.tekst, tls: kanTls };
-  } catch (e) {
-    return { soort: 'tijdelijk', host, waarom: e.message };
-  } finally {
-    try { sok.destroy(); } catch (e) {}
-  }
 }
 
 /* Bezorgen bij een adres: alle MX-servers op voorkeur af, tot er een lukt.

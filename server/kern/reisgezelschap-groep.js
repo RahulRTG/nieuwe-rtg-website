@@ -22,13 +22,13 @@ module.exports.maakGezelschapGroep = ({ db, save, klok, crypto, leden, reisVan }
     pastBij: require('./reisgezelschap-opties-reken').pastBij });
 
   /* Wie uit het gezelschap gaat, neemt zijn opgave en zijn instemming mee. */
-  function wisVoorLid(lid, eigenaar, reisId) {
+  function wisReisgezelschapVoorLid(lid, eigenaar, reisId) {
     instemming.wisVoorLid(lid, eigenaar, reisId);
     return opgave.wisVoorLid(lid, eigenaar, reisId);
   }
 
   return {
-    voortgang: opgave.voortgang, wisVoorLid,
+    voortgang: opgave.voortgang, wisVoorLid: wisReisgezelschapVoorLid,
     routes: Object.assign({}, opgave.routes, {
       zetOptie: opties.zetOptie, wisOptie: opties.wisOptie, groepsbeeld: opties.groepsbeeld,
       legVoor: instemming.legVoor, trekVoorstelIn: instemming.trekVoorstelIn,

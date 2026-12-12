@@ -7,9 +7,8 @@ module.exports = (sctx) => {
      een gezinsvriend die hem mag zien, ziet hem; anders nietBeschikbaar. */
   const metPosts = (s, berichten) => (berichten || []).map(m => m.post
     ? Object.assign({}, m, { post: dmPost().voorLezer(rtfOnbSess(s), m.post) }) : m);
-  const { app, express, db, rtf, socialZoek, socialVerbind, ouderVerbind, socialAntwoord, socialConnecties,
-          socialDm, socialDmSend, socialGoedkeur, socialIntrek, socialTeKeuren, snapSturen, snapsVoor, snapOpenen,
-          verhaalPlaatsen, verhalenVoor, verhaalBekijken, dagOpdracht, onboarding, pinKaart } = kern;
+  const { app, express, db, rtf, onboarding } = kern;
+  const { socialZoek, socialVerbind, ouderVerbind, socialAntwoord, socialConnecties, socialDm, socialDmSend, socialGoedkeur, socialIntrek, socialTeKeuren, snapSturen, snapsVoor, snapOpenen, verhaalPlaatsen, verhalenVoor, verhaalBekijken, dagOpdracht, pinKaart } = kern.sociaalRoutes;
 /* Verplichte onboarding + contract voor RTF-leden: dezelfde platform-scope 'rtg',
    maar met de RTF-handle als sleutel. RTF vraagt standaard de contactgegevens + het
    contract (geen paspoort; dat is voor de reispas). */

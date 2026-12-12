@@ -34,11 +34,11 @@ module.exports = function kantoordeur(app, kern, deps) {
   beleidsmotor.huisZet = (req, entiteitId) => {
     const wie = rauw.boardroomWie(req);
     if (!wie || !rauw.boardroomBaas(wie)) return { status: 403, error: 'Alleen de eigenaar wijst aan welke entiteit RTG is.' };
-    return huis.wijsAan(entiteitId, wie, (id) => !!(kern().entiteitVind && kern().entiteitVind(id)));
+    return huis.wijsAan(entiteitId, wie, (id) => !!(kern().concern.entiteitVind && kern().concern.entiteitVind(id)));
   };
   beleidsmotor.review = require('../kern/beleidsmotor/review').maakReview({ kantoorHouders: () => kern().kantoorHouders(),
     werkverband: (k) => huis.werkverband(k, { codenaamVan: (x) => kern().codenaamVan(x),
-      employmentVanPersoon: (p, oud) => kern().employmentVanPersoon(p, oud) }),
+      employmentVanPersoon: (p, oud) => kern().concern.employmentVanPersoon(p, oud) }),
     huis: () => huis.aanwijzing(),
     boardroomLijst: rauw.boardroomLijst, magBoardroom: rauw.magBoardroom, boardroomBaas: rauw.boardroomBaas,
     magBalie: (k) => kern().magBalie(k), balieZetels: () => kern().balieZetels(),

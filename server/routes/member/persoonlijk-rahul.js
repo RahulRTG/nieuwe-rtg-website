@@ -15,6 +15,8 @@
 const { maakLiveTwin } = require('../../ai-live-twin');
 const plafond = require('../../kern/stuur/plafond');
 const { taakBeeld } = require('../../kern/stuur/taakbeeld');
+const { vrijeLidopdracht } = require('./persoonlijk-rahul-handmatig');
+const { isAiVrij } = require('../../lib/ai-vrij');
 // het volle plan zit al in `taak`; in `stuur` reist hij niet nog eens mee
 const zonderPlan = (a) => Object.fromEntries(Object.entries(a).filter(([k]) => k !== 'plan'));
 
@@ -35,21 +37,22 @@ module.exports = (kern) => {
   /* ---- Fluister: de persoonlijke assistent met geheugen (kern/fluister.js).
      Voor iedereen, over de eigen gegevens; alles is opvraagbaar en wisbaar. */
   app.post('/api/fluister', auth, async (req, res) => {
-    /* De pestgrens staat VOOR alles: drie waarschuwingen bij pesten, dan een
-       vurig slotantwoord en 24 uur weg; daarna opent alleen een excuus de
-       deur weer (kern/pestgrens.js). Neemt de poort het gesprek over, dan
-       komt er geen gewone AI-beurt en ook geen stuur-lus. */
+    /* De pestgrens stopt alleen deze verdachte beurt, nooit automatisch de
+       volgende of het account. Voor langdurige sancties is een mens nodig.
+       Bij een gestopte beurt geen gewone AI-uitvoering en geen stuur-lus. */
     /* Het stille codewoord (kern/veilig/codewoord.js). Staat hier, in de gewone
        Rahul-route, omdat de zin juist in een DOODGEWOON gesprek moet kunnen
        vallen: je hoeft geen app te openen, en degene die meekijkt ziet je niets
        bijzonders doen. Wat er ook gebeurt, hierna gaat het gesprek precies
        verder zoals altijd: geen ander antwoord, geen extra veld, geen vinkje.
        Elk zichtbaar verschil zou de functie kapotmaken. */
-    if (kern.codewoordCheck) { try { kern.codewoordCheck(req.session.key, req.body.q, 'rahul'); } catch (e) {} }
+    if (kern.veiligheidLid?.codewoordCheck) { try { kern.veiligheidLid?.codewoordCheck(req.session.key, req.body.q, 'rahul'); } catch (e) {} }
     const plafondTrede = plafond.geldigeTrede(req.body.plafond);
     const grendel = plafond.grendelVoor(plafondTrede, 'member');
     const grens = pestgrens.poort(req.session.key, req.body.q);
-    if (grens) return res.json({ antwoord: grens.antwoord, pestgrens: true, weg: !!grens.weg });
+    if (grens) return res.json({ antwoord: grens.antwoord, pestgrens: true, weg: false,
+      bescherming: grens.bescherming, beoordelingNodig: !!grens.beoordelingNodig,
+      service: grens.service });
     // het scherm, aan DEZE sessie gebonden (EDGE.md par. 14.4)
     const sch = kern.contextDomeinen.scherm(req.session, req.body.context, req.body.q);
     // sessie mee voor doen (reserveren, 24 uur plannen)
@@ -72,7 +75,7 @@ module.exports = (kern) => {
        geen tekst en valt het antwoord van hierboven gewoon terug op zijn plek.
        Een zin die vandaag niets doet, doet pas iets zodra er echt een voorstel
        openstaat en de rail de zin herkent. */
-    if (stuurLus && (!r.pakte || r.stuurMagKijken)) {
+    if (stuurLus && !isAiVrij() && (!r.pakte || r.stuurMagKijken)) {
       const lus = await lusVoorLid(req, { grendel, opzoeking: sch.opzoeking });
       if (lus && lus.tekst) {
         onthoudGesprek(req, lus.tekst);
@@ -103,6 +106,15 @@ module.exports = (kern) => {
           gedekt: goedkoopDekte(r), modelAntwoordde: true });
         return res.json(antwoord);
       }
+    }
+    /* Een vrije opdracht mag in de strikte no-AI-stand niet ongemerkt terug
+       vallen op een algemene praatzin. De gewone regelcommando's zijn hierboven
+       al afgehandeld; wat hier overblijft is echt niet begrepen. In plaats van
+       te gokken op een effect krijgt het lid een concrete handmatige route.
+       Dit is bewust VÓÓR `stuurEerst`: ook een aangewezen schermcontext mag
+       zonder interpretatielaag geen doel of endpoint uit de zin afleiden. */
+    if (isAiVrij() && (!r.pakte || r.stuurMagKijken || r.stuurEerst)) {
+      return res.json(vrijeLidopdracht({ req, aiStatus, onthoudGesprek, meting }));
     }
     if (r.stuurEerst) r = await zeg(false);   // de stuurlus zei niets: dan het gesprek
     if (r.error) return res.status(r.status).json({ error: r.error });

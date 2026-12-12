@@ -8,6 +8,8 @@ const { offerte: maakKetenofferte } = require('../server/kern/reisbureau-ketenco
 const { berichtHash } = require('../server/lib/zegel');
 const kloon = x => structuredClone(x), AT = '2026-11-11T15:00:00.000Z';
 const account = 'user-91919', klant = 'user-81818';
+const briefing = require('../server/kern/reisbureau-briefing').controle({ reizigers: 2, dagen: 3,
+  tempo: 'rustig', rollen: ['local'], doelen: ['leren'], budgetCenten: 25000, delenMetVerkoper: true }).briefing;
 const actor = (supplierCode = 'BUREAU-A', org = 'ORG-A') => ({ actorRef: account, role: 'manager', supplierCode, org });
 function reis(ref, supplierCode, org, titel) {
   const offerte = { schemaVersion: 1, versie: 2, geldigTot: '2026-11-20T00:00:00.000Z', voorwaarden: 'Eigen voorwaarden',
@@ -19,7 +21,7 @@ function reis(ref, supplierCode, org, titel) {
       naam: 'Taxi B', centen: 10000, verschuldigdCenten: 7777 }] };
   offerte.hash = berichtHash(offerte);
   return { ref, titel, bestemming: 'Eigen bestemming', at: AT, status: 'geleverd', customerKey: klant, codename: 'eigen-reiziger',
-    keten: { versie: 8, verkoper: { org, supplierCode, naam: titel }, offerte,
+    keten: { versie: 8, briefing: { ...briefing, geheim: 'GEHEIME-BRIEFING' }, verkoper: { org, supplierCode, naam: titel }, offerte,
       offerteVersies: [{ ...kloon(offerte), versie: 1, hash: 'EERDERE-OFFERTE-HASH' }],
       akkoord: { offerteHash: offerte.hash, at: AT, actorRef: klant },
       leveringen: offerte.onderdelen.map(p => ({ ...kloon(p), status: 'geleverd', bewijsRef: p.id + '-geleverd', actorRef: account, at: AT,
@@ -74,6 +76,34 @@ function canoniek(v) {
 }
 const som = v => crypto.createHash('sha256').update(canoniek(v)).digest('hex');
 function nagerekend(h, u) { u.catalogus = h.uitgang.catalogus(u.inhoud); u.checksum = som(u.catalogus); return u; }
+
+test('programma-export bewaart offertehash en private evaluatie alleen voor verkoper', async () => {
+  const h = huis(), k = h.db.data.reisAanvragen[0].keten;
+  k.offerte.programma = { naam: 'Persoonlijk programma', kosten: { voorbereidingMinuten: 60, uurkostenCenten: 4000, overigeCenten: 500 },
+    hergebruikVan: { ref: 'EIGEN-EERDERE-REIS', offerteHash: 'EERDERE-HASH' },
+    momenten: [{ id: 'hotel', rol: 'hotel', dag: 1, tijd: '12:00', duurMinuten: 30, bufferMinuten: 30 },
+      { id: 'taxi', rol: 'taxi', dag: 1, tijd: '13:00', duurMinuten: 30, bufferMinuten: 0 }] };
+  k.offerte.onderdelen[0].catalogus = { id: 'verblijf:HOTEL-A', hash: 'BRON-HASH' };
+  delete k.offerte.hash; k.offerte.hash = berichtHash(k.offerte);
+  k.reizigersfeedback = { score: 4, les: 'meer-tijd', offerteHash: k.offerte.hash, delenMetVerkoper: true, at: AT,
+    bewijsSoort: 'verklaring-reiziger', geheim: 'NIET-EXPORTEREN' };
+  k.programmaEvaluatie = { minuten: 50, les: 'meer-tijd', at: AT, actorRef: account, offerteHash: k.offerte.hash, bewijsSoort: 'verklaring-verkoper' };
+  k.leveringen.forEach((p, i) => { p.moment = kloon(k.offerte.programma.momenten[i]); });
+  const uit = await h.uitvoer.zaken(actor()); assert.equal(uit.ok, true);
+  const a = uit.uitvoer.inhoud.reisarchief.reizen[0], { hash, ...grond } = a.offerte;
+  assert.equal(berichtHash(grond), hash);
+  assert.equal(a.programmaEvaluatie.les, 'meer-tijd');
+  assert.equal(a.reizigersfeedback.score, 4);
+  assert.equal(a.reizigersfeedback.geheim, undefined);
+  assert.equal(a.programmaEvaluatie.actorRef, undefined);
+  assert.ok(a.programmaEvaluatie.actor.startsWith('actor-'));
+  const eigen = await h.uitvoer.opdrachten(actor('HOTEL-A', 'ORG-A'));
+  const lever = eigen.uitvoer.inhoud.reisarchief.reizen[0];
+  assert.equal(lever.opdrachten[0].moment.rol, 'hotel');
+  assert.equal(JSON.stringify(lever).includes('uurkosten'), false);
+  assert.equal(lever.programmaEvaluatie, undefined);
+  assert.equal(lever.reizigersfeedback, undefined);
+});
 
 test('verkoper neemt volledige benoemde eigen geschiedenis mee, niet zusterzaak of concurrent', async () => {
   const h = huis(), voor = kloon(h.db.data), r = await h.uitvoer.zaken(actor());
@@ -175,12 +205,22 @@ test('aanbieder krijgt alleen eigen opdrachten en bewijs, nooit klant, verkooppr
 test('nazorg is een expliciete documentaire projectie, nooit een gevalideerde contract- of betaalbeslissing', async () => {
   const h = huis();
   h.db.data.reisAanvragen[0].keten.nazorg[0].antwoord.juridischGoedgekeurd = true;
+  const keten = h.db.data.reisAanvragen[0].keten;
+  const scenario = require('../server/kern/reisbureau-ketenscenario').controle({ regels: [
+    { id: 'hotel', terugAanReizigerCenten: 6000, verminderingLeverancierCenten: 5000 }
+  ] }, keten.nazorg[0], keten.offerte, 'voorstel').berekening;
+  keten.nazorg[0].antwoord.berekening = { ...scenario, geheim: 'NIET-EXPORTEREN',
+    regels: scenario.regels.map(r => ({ ...r, rekening: 'NIET-EXPORTEREN' })) };
   const u = (await h.uitvoer.zaken(actor())).uitvoer, a = u.inhoud.reisarchief, v = a.reizen[0].nazorg[0];
+  assert.deepEqual(a.reizen[0].briefing, briefing);
+  assert.equal(JSON.stringify(a).includes('GEHEIME-BRIEFING'), false);
   assert.deepEqual(v.onderdelen, ['hotel']); assert.equal(v.offerteHash, a.reizen[0].offerte.hash);
   assert.equal(v.offerteVersie, 2); assert.equal(v.status, 'beantwoord');
   assert.equal(v.uitvoering, 'niet-uitgevoerd'); assert.equal(v.financieleUitvoering, 'geblokkeerd');
   assert.equal(v.antwoord.bronRef, 'NAZORG-BRONCLAIM'); assert.equal(v.antwoord.juridischGoedgekeurd, false);
   assert.equal(v.antwoord.bewijsSoort, 'verklaring-eigen-verkoper');
+  assert.deepEqual(v.antwoord.berekening, scenario);
+  assert.equal(JSON.stringify(v).includes('NIET-EXPORTEREN'), false);
   assert.equal(a.reizen[0].nazorg[1].antwoord, null);
   assert.equal(v.internDossier, undefined); assert.equal(v.antwoord.betaalOpdracht, undefined);
   assert.match(a.dekking.bewijs, /nazorgbronref is een ongeverifieerde verkopersverklaring, geen contractgoedkeuring/);

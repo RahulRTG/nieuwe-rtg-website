@@ -99,6 +99,20 @@ test('5 - de teller schrijft niet bij elke aanroep naar schijf', () => {
   assert.equal(brug.meting.cijfers('mijn-app').totaal.aanroepen, 50);
 });
 
+test('de PostgreSQL-brug bevestigt ook herhaalde lezingen binnen ieder verzoek', () => {
+  const staat = { opslag: {}, bakjes: {} };
+  let schrijvingen = 0;
+  const brug = maakBrug({ S: () => staat, save: () => { schrijvingen++; }, boek() {},
+    nu: () => new Date().toISOString(), eigen: (o, k) => o[k] }, { perVerzoek: true });
+  assert.equal(brug.meting.cijfers('mijn-app').totaal.aanroepen, 0);
+  assert.equal(Object.hasOwn(staat, 'meting'), false, 'een lege uitlezing maakt geen opslag aan');
+  for (let i = 0; i < 3; i++) {
+    assert.equal(brug.roep(ctx({ methode: 'profiel.wieBenIk' })).status, 200);
+    assert.equal(schrijvingen, i + 1, 'iedere requestmutatie vraagt een bevestiging');
+  }
+  assert.equal(brug.meting.cijfers('mijn-app').totaal.aanroepen, 3);
+});
+
 test('6 - de dagenlijst blijft begrensd', () => {
   const { brug, staat } = bouw();
   brug.roep(ctx({ methode: 'profiel.wieBenIk' }));
@@ -155,4 +169,16 @@ test('10 - de route geeft alleen de eigen apps door', () => {
     'de cijfers horen achter metOrg, anders leest een zaak zonder organisatie mee');
   assert.match(bron, /appstore\.uitgeverApps\(o\.org\)/,
     'en de apps horen uit de organisatie van de INLOG te komen, niet uit het verzoek');
+});
+
+test('een afgebroken live lezing schrijft geen teller buiten haar verzoek', async () => {
+  const staat = { opslag: {}, bakjes: {} }; let schrijvingen = 0, actief = true, geef;
+  const wacht = new Promise(resolve => { geef = resolve; });
+  const brug = maakBrug({ S: () => staat, save: () => { schrijvingen++; }, boek() {},
+    nu: () => new Date().toISOString(), eigen: (o, k) => o[k], samen: { wacht: () => wacht } }, { perVerzoek: true });
+  const antwoord = brug.roep(ctx({ methode: 'samen.wacht', verleend: ['samen.deelnemen'], vraagt: ['samen.deelnemen'], nogActief: () => actief }));
+  actief = false; geef({ status: 200, gewijzigd: false, bijdragen: [] });
+  assert.equal((await antwoord).status, 200);
+  assert.equal(schrijvingen, 0);
+  assert.equal(Object.hasOwn(staat, 'meting'), false);
 });

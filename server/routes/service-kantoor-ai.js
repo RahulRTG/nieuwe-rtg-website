@@ -16,7 +16,8 @@
 'use strict';
 
 module.exports = (kern, { veilig, lijf, kort, balieAuth }) => {
-  const { app, officeAuth, serviceOnderzoeker, serviceZaken, serviceLoop } = kern;
+  const { app, officeAuth, serviceOnderzoeker } = kern;
+  const { serviceZaken, serviceLoop } = kern.hulpOnderzoek;
 
   const voorZaak = (req, soort) => {
     const z = serviceZaken.vind(kort(lijf(req).id, 40));
@@ -37,12 +38,7 @@ module.exports = (kern, { veilig, lijf, kort, balieAuth }) => {
     veilig(res, () => voorZaak(req, 'concept')));
 
   app.post('/api/office/service/rahul/controle', officeAuth, balieAuth, (req, res) => veilig(res, () => {
-    const regels = serviceZaken.bak().flatMap(z => (z.tijdlijn || [])
-      .filter(r => r.wat === 'rahulTriage' || r.wat === 'rahulAdvies')
-      .map(r => ({ zaak: z.id, wat: r.wat, at: r.at, door: r.door,
-        versie: r.versie || (z.rahul && z.rahul.versie) || null,
-        onderwerp: r.onderwerp || null, team: r.team || null, soort: r.soort || null })))
-      .sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 100);
+    const regels = serviceZaken.rahulControle();
     return { ok: true, naam: 'Rahul AI', regels,
       let: 'Alleen handelingen en uitkomsten; geen tweede kopie van gesprekken of persoonsgegevens.' };
   }));

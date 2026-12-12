@@ -82,7 +82,7 @@ test('3. date: de plek van de SOS blijft open en 90 dagen na afhandelen; de live
      ZAKT OP: `d.posities = {}` in sosAf weghalen -- dan blijft de live-positie
      van een afspraak die al voorbij was staan nadat de SOS is afgehandeld. */
   const { db, o } = bouwOntmoeting();
-  assert.equal(o.ontmoetSos('A', 'd1', 'help', 38.91, 1.43).status, 200);
+  assert.equal(o.ontmoetNood.meld('A', 'd1', 'help', 38.91, 1.43).status, 200);
   const d = db.data.ontmoetDates[0];
   assert.equal(d.sos[0].lat, 38.91);
   assert.equal(o.ontmoetVergeetSosPosities(Date.now() + 365 * DAG), 0, 'open: een jaar later staat hij er nog');

@@ -61,7 +61,7 @@ test('de drie clients gebruiken ALLEMAAL deze ene regel', () => {
   const path = require('path');
   const wortel = path.join(__dirname, '..', 'server');
   const los = [];
-  for (const naam of ['smtp.js', 'smtp-direct.js', 'redis.js']) {
+  for (const naam of ['smtp.js', 'smtp-direct-gesprek.js', 'redis.js']) {
     const bron = fs.readFileSync(path.join(wortel, naam), 'utf8');
     if (!bron.includes("require('./lib/sni')")) los.push(naam + ' haalt de regel niet op');
     for (const regel of bron.split('\n')) {

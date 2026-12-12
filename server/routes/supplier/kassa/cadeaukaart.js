@@ -25,7 +25,8 @@
    de maandboekhouding daarmee rekent, en waarom een verzilvering `viaBon`
    draagt. */
 module.exports = (kern, herhaling) => {
-  const { app, cadeaukaart, logActivity, managerOnly, supplierAuth } = kern;
+  const { app, logActivity, managerOnly, supplierAuth } = kern;
+  const { cadeaukaart } = kern.codebewijsZaak;
   const metIdem = herhaling.metEigenAfdruk;
   const vanZaak = (req, id) => g => g.id === String(id || '').slice(0, 40) && g.supplierCode === req.supplier.code;
   const fout = (res, r) => res.status(r.status || 409).json({ error: r.error, code: r.code });
@@ -38,6 +39,7 @@ app.post('/api/supplier/giftcard/sell', supplierAuth, async (req, res) => {
   const r = await metIdem(idem, 'gc|' + req.supplier.code + '|' + bedrag, async () => {
     const u = await cadeaukaart.uitgeef({ supplierCode: req.supplier.code, supplierName: req.supplier.name,
       bedrag, kocht: req.actor.name + ' (kassa)', customerKey: null, issuer: 'zaak:' + req.supplier.code,
+      magNieuweUitgifte: () => kern.zaakAbonnement?.magDienst?.(req.supplier.code, { nieuweBetaaldeDienst: true }) !== false,
       idem: req.body.idem ? String(req.body.idem).slice(0, 60) : null });
     if (!u.ok) return u;
     doos.code = u.code;

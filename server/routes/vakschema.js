@@ -9,7 +9,7 @@
    weigering blijft bij het lid: waarom u iets niet wilt, is niet aan de
    afzender. */
 module.exports = (kern) => {
-  const { app, vakschema, auth } = kern;
+  const { app, vakschemaLid: vakschema, auth } = kern;
   const stuur = (res, r) => (r && r.error)
     ? res.status(r.status || 400).json({ error: r.error })
     : res.json(r);

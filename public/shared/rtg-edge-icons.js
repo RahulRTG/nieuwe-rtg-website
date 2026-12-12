@@ -2,6 +2,10 @@
 (function (w) {
   'use strict';
   w.RTGEdgeIcons = {
+    edgeHome: '<path d="m3.5 10 7-6a2.3 2.3 0 0 1 3 0l7 6M5.5 8.5v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-10M9.5 20.5v-7h5v7"/>',
+    edgeSearch: '<circle cx="10.75" cy="10.75" r="6.75"/><path d="m16 16 4.5 4.5"/>',
+    edgeWorkspace: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 14h18M15 4.5V14"/>',
+    edgeSettings: '<path d="m10 3-.5 2.3-2 .9-2.1-.7-2 3.5L5 10.7v2.6l-1.6 1.7 2 3.5 2.1-.7 2 .9L10 21h4l.5-2.3 2-.9 2.1.7 2-3.5-1.6-1.7v-2.6L20.6 9l-2-3.5-2.1.7-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/>',
     pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
     bookmark: '<path d="M6 3h12v18l-6-4-6 4Z"/>',
     camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/>',
@@ -11,6 +15,7 @@
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
     back: '<path d="m15 18-6-6 6-6"/>', next: '<path d="m9 18 6-6-6-6"/>',
     search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+    settings: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>',
     calendar: '<rect x="4" y="5" width="16" height="15" rx="1"/><path d="M8 3v4m8-4v4M4 10h16"/>',
     brief: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>',
     people: '<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8-1a2.5 2.5 0 1 0 0-5M3 20c0-4 2-6 5-6s5 2 5 6m1-6c4 0 6 2 6 6"/>',

@@ -56,22 +56,13 @@ test('Heel RTG: "video" vindt Videobellen, en een tik opent de kiezer met de vri
       }, A.token);
       const p = await ctx.newPage();
       const fouten = []; letOpFouten(p, fouten);
-      await p.goto(base + '/apps/app.html', { waitUntil: 'domcontentloaded' });
+      await p.goto(await require('./helper').pasAppAdres(base,A.token), { waitUntil: 'domcontentloaded' });
       await p.waitForFunction(() => window.RTGSocial && window.RTGSocial.ok() && window.RTGSocial.lijst().length > 0, null, { timeout: 30000 });
       const breed = viewport.width + ' px';
-      /* De rand: Alle functies opent het menu, Heel RTG is het tweede gezicht,
-         en Zoeken zet het zoekveld van de hele catalogus open. */
-      await p.click('.rtg-adaptive-item[aria-label="Alle functies"]');
-      await p.click('[data-edge-face="all"]');
-      await p.click('[data-edge-smart-search]');
-      const zoek = p.locator('.rtg-edge-face-all .rtg-edge-find input');
-      await zoek.fill('video');
-      /* De poort blijft de poort: het tweede scherm is van de zaak (werkrol), en
-         de gids toont het een lid niet. */
-      await zoek.fill('tweede scherm');
-      assert.equal(await p.locator('[data-edge-gids] a', { hasText: 'Tweede scherm' }).count(), 0, breed + ': de gids toont een ingang met een werkrol die het lid niet heeft');
-      await zoek.fill('video');
-      const treffer = p.locator('.rtg-edge-face-all :is(a,button):visible', { hasText: 'Videobellen' }).first();
+      const dialog = await require('./helper').edgeZoek(p,'tweede scherm');
+      assert.equal(await dialog.locator('[data-edge-result="link:tweedescherm"]').count(),0,breed+': een lid zonder werkrol vindt het zaakscherm niet');
+      await require('./helper').edgeZoek(p,'video');
+      const treffer=dialog.locator('[data-edge-result="os:videobellen"]');
       await treffer.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
       assert.equal(await treffer.count(), 1, breed + ': Heel RTG vindt Videobellen niet bij "video"');
       await treffer.click();

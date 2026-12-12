@@ -22,7 +22,7 @@ module.exports = (kern) => {
      kern legt. Hij staat nu in opzet/aanbouw3.js, direct na die kern -- en als
      hij daar ooit opnieuw te vroeg komt, hoort de server dat hardop te zeggen
      in plaats van een route te laten verdwijnen. */
-  const { app, vakschema, supplierAuth } = kern;
+  const { app, vakschemaVakman: vakschema, supplierAuth } = kern;
   const stuur = (res, r) => (r && r.error)
     ? res.status(r.status || 400).json(r)
     : res.json(r);

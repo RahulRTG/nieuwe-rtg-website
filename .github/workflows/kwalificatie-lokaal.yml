@@ -48,6 +48,7 @@ on:
       - server/kern/appgids-data/**
       - server/kern/pasladder.js
       - server/kern/rtfappcatalogus-data.js
+      - server/kern/rtfappcatalogus-leren.js
       - server/kern/wereldroutes.js
       - server/kern/wereldroutes/**
       - .github/workflows/release-image.yml

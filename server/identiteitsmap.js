@@ -26,12 +26,17 @@
    Het koppelteken doet het scheidingswerk: account 5 matcht "5-", en "55-..."
    begint daar niet mee. Geen kans op andermans scan.
 
-   Bijkomend effect, en niet het kleinste: doordat een nieuwe upload de vorige
-   opruimt, staat er per account hooguit een bewijs en een selfie. Daarmee is
-   ook de onbegrensde groei van deze map weg -- er was geen plafond, geen
-   bewaartermijn en geen opruimtaak, en 5 MB per verzoek loopt hard op. */
+   De huidige uploadroute geeft ieder bestand daarnaast een UUID en bewaart
+   een exact wisplan in het accountdossier. Pas na de bevestigde commit worden
+   eerdere bytes gewist, met behoud van de huidige scan en selfie. Een volgende
+   geslaagde upload neemt ook restanten van mislukte pogingen mee. De opstart-
+   en uurveger plant restanten van bekende accounts eveneens duurzaam;
+   onbekende eigenaars blijven buiten die wissing.
+   houdAlleenBewijs/Selfie hieronder zijn alleen de oude tijdstempelhelpers. */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { veiligGelijk } = require('./kern/util');
 
 function maakIdentiteitsmap(UPLOAD_DIR) {
   const veiligId = (id) => String(id).replace(/[^0-9]/g, '');
@@ -75,7 +80,40 @@ function maakIdentiteitsmap(UPLOAD_DIR) {
     return weg;
   }
 
-  return { houdAlleenBewijs, houdAlleenSelfie, wisAllesVan };
+  /* Een uitgestelde wissing bezit alleen deze bytes, nooit latere uploads.
+     Leesfouten zijn hier geen lege map: zonder volledige opname geen plan. */
+  function leesNamen() {
+    try { return fs.readdirSync(UPLOAD_DIR); }
+    catch (e) { if (e.code === 'ENOENT') return []; throw e; }
+  }
+  // Alleen exact representeerbare account-id's. Onbekende namen geven nooit
+  // toestemming om bij een afgerond of anders geschreven id te wissen.
+  function eigenaars() {
+    return [...new Set(leesNamen().map(n => /^([1-9]\d*)-/.exec(n)?.[1])
+      .filter(id => id && Number.isSafeInteger(Number(id)) && String(Number(id)) === id)
+      .map(Number))].sort((a, b) => a - b);
+  }
+  function planWissen(id) {
+    return leesNamen().filter(n => isVanAccount(id).test(n)).map(naam => {
+      const p = path.join(UPLOAD_DIR, naam);
+      if (!fs.lstatSync(p).isFile()) throw new Error('Identiteitsbewijs is geen gewoon bestand.');
+      return { naam, hash: crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') };
+    });
+  }
+  function wisGepland(id, bestanden) {
+    for (const b of bestanden) {
+      if (!b || path.basename(b.naam || '') !== b.naam || !isVanAccount(id).test(b.naam) || !/^[a-f0-9]{64}$/.test(b.hash))
+        throw new Error('Ongeldige afbakening van identiteitswissing.');
+      const p = path.join(UPLOAD_DIR, b.naam);
+      try {
+        if (!fs.lstatSync(p).isFile() || !veiligGelijk(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'), b.hash))
+          throw new Error('Identiteitsbestand gewijzigd sinds het wisbesluit.');
+        fs.unlinkSync(p);
+      } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    }
+  }
+
+  return { houdAlleenBewijs, houdAlleenSelfie, wisAllesVan, planWissen, wisGepland, eigenaars };
 }
 
 module.exports = { maakIdentiteitsmap };

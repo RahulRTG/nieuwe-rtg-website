@@ -158,11 +158,11 @@ module.exports = ({ db, save, schoon, findSupplier, contract }) => {
      vragen "onder welk contract val ik", zonder alle tenants te kennen. */
   function vanWerkruimte(code) {
     const c = norm(code);
-    return Object.values(pot()).find(t => t.werkruimtes.includes(c)) || null;
+    return Object.values(opslag.tenantsKijk()).find(t => t.werkruimtes.includes(c)) || null;
   }
   function vanZaak(code) {
     const c = norm(code);
-    return Object.values(pot()).find(t => t.zaken.includes(c)) || null;
+    return Object.values(opslag.tenantsKijk()).find(t => t.zaken.includes(c)) || null;
   }
 
   return { haal, lijst, zet, bind, vanWerkruimte, vanZaak, uit, MODI, SOVEREIGN_WAAROM };

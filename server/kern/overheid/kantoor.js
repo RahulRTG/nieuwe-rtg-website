@@ -106,30 +106,6 @@ module.exports = (ctx) => {
      sinds deze ronde door TWEE inspecteurs gaat en de andere twee niet. */
   const deelInvordering = require('./kantoor-invordering')({ nu, save, schoon, bericht, aanslagen, open });
 
-  /* ---- de AI-chef-inspecteur: Rahul denkt mee op het hele beeld ----
-     Adviserend, nooit beslissend: elke herinnering, regeling of kwijtschelding
-     blijft een menselijke handeling. Werkomgeving, dus neutraal karakter. */
-  async function bdAI(vraag) {
-    const c = bdCockpit();
-    const beeld = 'Ontvangen € ' + c.ontvangen + ', te ontvangen € ' + c.teOntvangen + ' (' + c.openstaand + ' open, ' + c.regelingen + ' regelingen), teruggaven € ' + c.teruggaven +
-      '. Toeslagen: ' + c.toeslagenLopend + ' lopend (€ ' + c.toeslagenPerMaand + '/mnd). Btw dit jaar € ' + c.btwDitJaar + ' over € ' + c.grondslagDitJaar + ' omzet (grondslag), ' + c.ondernemingen + ' ondernemingen in het register. ' +
-      'Signalen: ' + (c.signalen.length ? c.signalen.slice(0, 5).map(s => s.soort + ': ' + s.tekst).join(' | ') : 'geen') + '.';
-    const q = schoon(vraag, 400);
-    if (anthropic && q) {
-      try {
-        const r = await anthropic.messages.create({
-          model: 'claude-sonnet-5', max_tokens: 350,
-          system: require('../rahul').RAHUL_LEAD + 'je bent de chef-inspecteur van het Belastingkantoor op het RTG-platform. ' +
-            'Je adviseert de inspecteurs over invordering, controle-signalen en het btw-beeld, kort en beslist. ' +
-            'Je adviseert ALLEEN: elk besluit (herinnering, regeling, kwijtschelding) neemt een mens. Geen fiscaal advies aan burgers; dit is het interne kantoor. Huidige beeld: ' + beeld,
-          messages: [{ role: 'user', content: q }]
-        });
-        const tekst = r.content && r.content[0] && r.content[0].text;
-        if (tekst) return { ok: true, antwoord: tekst };
-      } catch (e) { /* val terug */ }
-    }
-    return { ok: true, demo: true, antwoord: 'Het beeld van vandaag: ' + beeld + ' Mijn advies: pak eerst de invorderingssignalen op (herinnering sturen kost niets), en kijk daarna naar de controle-signalen. Beslissen doet u zelf.' };
-  }
-
+  const bdAI = require('./kantoor-ai')({ bdCockpit, schoon, anthropic });
   return Object.assign({ bdCockpit, bdAanslagen, bdBtwBeeld: btwBeeld, bdAI }, deelInvordering);
 };

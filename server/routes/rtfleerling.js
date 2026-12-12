@@ -5,7 +5,8 @@ const { FASEN } = require('../kern/onderwijs-ladder');
 const { DOELEN } = require('../kern/leerstof');
 
 module.exports = (kern) => {
-  const { app, rtf, onderwijs, leerstof, vervolg, bijles } = kern;
+  const { app, rtf } = kern;
+  const { onderwijs, leerstof, vervolg, bijles } = kern.leerLeerling;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 
   function auth(req, res, next) {

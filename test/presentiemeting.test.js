@@ -15,7 +15,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { startServer, stop } = require('./helper');
-const { BUDGET_SECONDEN, handelingen, metMinuten, ongemeten } = require('../server/kern/presentielast');
+const { BUDGET_SECONDEN, handelingen, metMinuten, ongemeten } = require('../scripts/lib/presentielast');
 
 /* De server krijgt een klein deel van de dertig seconden. Niet omdat dat mooi
    uitkomt maar omdat het de bedoeling is: de tijd hoort naar het overzien van

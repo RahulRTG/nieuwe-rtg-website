@@ -167,7 +167,33 @@ function onleesbarePoort(tekst, bestand) {
   return fout;
 }
 
-const REGELS = [losseActions, checkoutMetCredential, overgetypteRuntime, installatieBuitenLockfile, onleesbarePoort];
+function kandidaatVoorbereiding(tekst, bestand) {
+  if (path.basename(bestand) !== 'ci.yml') return [];
+  const jobs = werkstroom.ontleed(tekst).jobs || {};
+  const fout = [];
+  const stappen = jobs.preflight?.steps || [];
+  const i = stappen.findIndex(s => s.run?.trim() === 'npm run pr:ready:voorbereiding');
+  const plan = stappen.findIndex(s => s.id === 'plan');
+  if (i < 0 || plan < 0 || i >= plan || stappen[i].if ||
+      (stappen[i]['continue-on-error'] && stappen[i]['continue-on-error'] !== 'false'))
+    fout.push(bestand + ': kandidaatvoorbereiding moet onvoorwaardelijk slagen vóór het bewijsplan');
+  const bereikt = (naam, gezien = new Set()) => {
+    if (naam === 'preflight') return true;
+    if (gezien.has(naam)) return false;
+    gezien.add(naam);
+    const needs = jobs[naam]?.needs || [];
+    return (Array.isArray(needs) ? needs : [needs]).some(n => bereikt(n, gezien));
+  };
+  for (const [naam, job] of Object.entries(jobs)) {
+    if (!job.strategy?.matrix) continue;
+    if (!bereikt(naam) || /always\s*\(/.test(job.if || ''))
+      fout.push(bestand + ': verdeelde job ' + naam + ' mag pas na geslaagde kandidaatvoorbereiding starten');
+  }
+  return fout;
+}
+
+const REGELS = [losseActions, checkoutMetCredential, overgetypteRuntime, installatieBuitenLockfile, onleesbarePoort,
+  kandidaatVoorbereiding];
 
 function controleer(map) {
   const fout = [];
@@ -194,4 +220,4 @@ if (require.main === module) {
 }
 
 module.exports = { losseActions, checkoutMetCredential, overgetypteRuntime,
-  installatieBuitenLockfile, onleesbarePoort, REGELS, controleer };
+  installatieBuitenLockfile, onleesbarePoort, kandidaatVoorbereiding, REGELS, controleer };

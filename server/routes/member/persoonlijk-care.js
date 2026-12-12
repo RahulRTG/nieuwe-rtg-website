@@ -5,11 +5,13 @@
    gedeeld. Betalen loopt via careBetaal (RTG Pay-punten via verdienPunten).
    Afgesplitst uit persoonlijk.js zodat elk deel klein blijft. */
 module.exports = (kern) => {
-  const { app, auth, liveCodename, verdienPunten,
-    careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn, careIntakeDeel, careIntakeStop,
-    carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn, gegevensStop,
-    vastleggingDeel, vastleggingStop, vastleggingenVan,
-    wachtlijstZet, wachtlijstAf, wachtlijstVan, idGeverifieerd } = kern;
+  const {
+    app, auth, liveCodename, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn, careIntakeDeel,
+    careIntakeStop, carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn, gegevensStop,
+    vastleggingDeel, vastleggingStop, vastleggingenVan, wachtlijstZet, wachtlijstAf, wachtlijstVan,
+    idGeverifieerd
+  } = kern;
+  const { verdienPunten } = kern.ervaringLid;
   /* Een intake delen met een zorgaanbieder hoort bij de universele bodem
      (SAMENLEVING.md, besluit 4c): open voor een gratis account na een
      paspoortcontrole. Een behandeling BOEKEN blijft een ledenfunctie. */

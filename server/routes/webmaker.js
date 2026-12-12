@@ -1,7 +1,8 @@
 /* Routes voor de Website-maker: de bouwkant, voor leden en zaken. De
    leeskant (de RTG-browser) staat in routes/webbrowser.js. */
 module.exports = (kern) => {
-  const { app, auth, webmaker, webplatform, webmakerAi, atelierweb, antivirus, media, liveCodename } = kern;
+  const { app, auth, antivirus, media, liveCodename } = kern;
+  const { webmaker, webplatform, webmakerAi, atelierweb } = kern.webOntwerper;
   const FOTO_MAX_BYTES = 2 * 1024 * 1024; // ~2 MB per foto
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   /* Het scherm moet weten of er bewaarde wijzigingen klaarstaan die nog niet

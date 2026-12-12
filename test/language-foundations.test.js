@@ -56,7 +56,7 @@ test('critical projection ignores model and cache text and marks its source-lang
     assert.equal(result.fallback,!['nl','en'].includes(code));
   }
 });
-test('stop a real loopback model socket: warm translation survives; unknown text falls back and recovers',async()=>{
+test('stop a real loopback model socket: warm translation survives; unknown text falls back and recovers',async(t)=>{
   const {maakAI}=require('../server/ai');
   const translator=require('../server/translate');
   let calls=0;const warnings=[];
@@ -66,7 +66,15 @@ test('stop a real loopback model socket: warm translation survives; unknown text
     res.end(JSON.stringify({choices:[{message:{role:'assistant',content:JSON.stringify(['Die Verbindung ist bereit.'])},finish_reason:'stop'}]}));
   });
   await new Promise(resolve=>model.listen(0,'127.0.0.1',resolve));
+  t.after(async()=>{translator.setAnthropic(null);if(model.listening)await new Promise(resolve=>model.close(resolve));});
   const port=model.address().port;
+  // This failover test needs the explicit loopback adapter and its cache.
+  // Restore the caller's switch after the test; external providers stay excluded.
+  const previous=process.env.RTG_AI_UIT;
+  t.after(()=>{
+    if(previous===undefined)delete process.env.RTG_AI_UIT;else process.env.RTG_AI_UIT=previous;
+  });
+  process.env.RTG_AI_UIT='0';
   const client=maakAI({localUrl:'http://127.0.0.1:'+port,externUit:true,volgorde:['local'],
     local:{model:'synthetic-fixture',timeout:1500,maxRetries:0},log:{warn:(kind,value)=>warnings.push({kind,...value})}});
   assert.deepEqual(client.aanbieders,['local']);

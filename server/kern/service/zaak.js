@@ -42,6 +42,7 @@ const MAX = 20000;
 module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul') }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/service', bezit: { serviceZaken: 'lijst' } });
   const Z = () => eigen.bak('serviceZaken');
+  const lees = () => eigen.kijk('serviceZaken') || [];
   const nu = () => klok.datum().toISOString();
   const schoon = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
   const inhoud = (s) => String(s || '').replace(/[^\p{L}\p{N}]/gu, '').length;
@@ -59,7 +60,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
     return { soort, code };
   }
 
-  const vind = (id) => Z().find(z => z.id === String(id || '').toUpperCase()) || null;
+  const vind = (id) => lees().find(z => z.id === String(id || '').toUpperCase()) || null;
 
   /* Openen. `termen` gaan naar ./prioriteit.js en worden NIET bewaard als
      losse velden: de opbouw van de prioriteit draagt ze al, en een tweede
@@ -150,7 +151,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
 
   function lijst(f) {
     const o = f || {};
-    let a = Z();
+    let a = lees();
     if (o.melder) a = a.filter(z => z.melder === String(o.melder));
     if (o.team) a = a.filter(z => z.team === String(o.team));
     if (o.soort) a = a.filter(z => z.soort === String(o.soort));
@@ -163,7 +164,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
      schuurt. `zonderEigenaar` staat er apart bij: een zaak met een prioriteit
      en zonder mens is de enige soort die vanzelf blijft liggen. */
   function tel() {
-    const a = Z().filter(z => !(STANDEN[z.stand] || {}).eind);
+    const a = lees().filter(z => !(STANDEN[z.stand] || {}).eind);
     const perTeam = {};
     for (const z of a) perTeam[z.team] = (perTeam[z.team] || 0) + 1;
     return { open: a.length, perTeam,
@@ -172,6 +173,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
       wachtOpMelder: a.filter(z => z.stand === 'wachtOpMelder').length };
   }
 
-  return { open, lijst, dossier, tel, vind, kort, kortMelder, verwijzing, bak: Z, nu, schoon, inhoud,
+  const rahulControle = require('./rahulcontrole')(Z);
+  return { rahulControle, open, lijst, dossier, tel, vind, kort, kortMelder, verwijzing, bak: Z, nu, schoon, inhoud,
     rahul: { advies: rahul.advies, concept: rahul.concept } };
 };

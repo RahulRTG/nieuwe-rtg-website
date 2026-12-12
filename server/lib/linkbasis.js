@@ -1,6 +1,6 @@
 /* WELKE BASIS MAG EEN LINK IN EEN E-MAIL KRIJGEN ALS APP_URL ONTBREEKT?
 
-   De kop van appUrl() in ../server.js legt uit waarom de Origin- en Host-kop
+   De centrale appUrl-factory hieronder legt uit waarom de Origin- en Host-kop
    geen bron zijn voor een herstellink: die zet de aanvrager zelf, en dan stuurt
    RTG een echte mail met een echt hersteltoken naar het domein van een
    aanvaller. In productie was dat al dicht. BUITEN productie nam appUrl() de kop
@@ -67,4 +67,42 @@ function vasteBasis(env) {
   return null;
 }
 
-module.exports = { basisUitVerzoek, lokaleUrl, vasteBasis, ONTBREEKT };
+/* HET ADRES VAN DE LINK IN EEN E-MAIL KOMT NIET UIT HET VERZOEK.
+
+   appUrl() bouwt de links die in onze uitgaande e-mail terechtkomen: de
+   bevestigingslink en -- ernstiger -- de wachtwoord-herstellink met een geldig
+   token erin. Hij nam daarvoor de Origin- of Host-header over, en die zet de
+   aanvrager zelf.
+
+   Dat is een werkende overname. Iemand POST /api/auth/forgot met het adres van
+   een ander en `Origin: https://kwaadaardig.example`. Het slachtoffer krijgt een
+   ECHTE mail van RTG, van ons adres, met onze tekst -- en een link naar de
+   server van de aanvaller, met daarin het echte hersteltoken. Er is geen
+   phishing-pagina nodig die op ons lijkt; de mail is van ons.
+
+   In productie mag dat dus niet meer. De volgorde is nu:
+   1. APP_URL, als die gezet is. Dat is het antwoord van de beheerder en die
+      wint altijd.
+   2. Anders: een ECHTE openbare hostnaam uit RTG_DOMAINS -- ook uit de
+      omgeving, dus ook niet te sturen. Niet "het eerste element": die variabele
+      draagt meestal codedomeinen (member, social), en 'https://member' is geen
+      adres (lib/linkbasis.js vasteBasis).
+   3. Anders, in productie: WEIGEREN we te gokken. Liever een link naar
+      https://localhost die zichtbaar niet werkt dan een link naar een domein
+      dat de aanvrager koos. Dat valt op en wordt gerepareerd; het andere niet.
+   4. Buiten productie: gewoon de header, want daar draait het op wisselende
+      poorten en is dit precies wat je wilt.
+
+   De config-controle weigert inmiddels iedere productiestart zonder een vast
+   geldig APP_URL; deze terugval blijft alleen extra verdediging voor het geval
+   deze helper ooit vóór de configuratiekeuring wordt aangeroepen. */
+function maakAppUrl(env = process.env) {
+  const vast = vasteBasis(env), productie = env.NODE_ENV === 'production';
+  return req => {
+    if (vast) return vast;
+    if (productie) return 'https://localhost';
+    return basisUitVerzoek(req, env);
+  };
+}
+
+module.exports = { basisUitVerzoek, lokaleUrl, vasteBasis, maakAppUrl, ONTBREEKT };

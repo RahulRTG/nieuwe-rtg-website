@@ -3,7 +3,7 @@
    opeenvolgende tests niet meer op dezelfde poort (de oude oorzaak van
    sporadische "fetch failed"), en kan de suite weer met concurrency draaien. */
 const { randomUUID } = require('node:crypto');
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
@@ -700,6 +700,29 @@ async function elevateTier(base, memberToken, pas, approverToken) {
   if (!besluit.aanmelding || besluit.aanmelding.status !== 'geaccepteerd')
     throw new Error('elevateTier: beslis mislukt (' + JSON.stringify(besluit).slice(0, 120) + ')');
   return besluit;
+}
+
+/* EEN BETAALD RTG-ACCOUNT ALS TESTFIXTURE, NIET ALS PRODUCTROUTE.
+
+   Registreren levert bewust altijd een gratis account op. Toetsen die over De
+   Residence, mobiliteit of een ander betaald onderdeel gaan, hoeven de hele
+   Stripe-protocolproef niet opnieuw op te bouwen; die keten staat apart in
+   abonnementen-http.test.js. Vroeger smokkelden zulke toetsen `tier: 'rtg'`
+   mee naar /api/auth/register. Dat veld wordt terecht genegeerd, waardoor de
+   toets niet meer zijn onderwerp bereikte.
+
+   Dit hulpje zet daarom alleen in de GEISOLEERDE testdatabase een reeds
+   geregistreerd account op RTG. Er is met opzet geen HTTP-deur en geen
+   productiecode voor. De aanroeper moet de eigen RTG_DATA_DIR en het exacte
+   e-mailadres noemen; een onbekend account of niet-testproces faalt hard. */
+function maakBetaaldRtgTestaccount(dataDir, email) {
+  if (!dataDir || !email) throw new TypeError('maakBetaaldRtgTestaccount vraagt een testdatamap en e-mailadres');
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'fixtures/betaald-rtg-account.cjs'), String(email)], {
+    cwd: path.join(__dirname, '..'), encoding: 'utf8',
+    env: { ...process.env, NODE_ENV: 'test', RTG_DATA_DIR: String(dataDir), SMTP_URL: '',
+      DATABASE_URL: '', PG_URL: '', RTG_STORE: 'sqlite', RTG_AUDIT_DATABASE_URL: '', REDIS_URL: '' }
+  });
+  if (r.status !== 0) throw new Error('betaalde RTG-testfixture mislukte: ' + String(r.stderr || r.stdout || '').trim());
 }
 
 /* Paginafouten verzamelen, zonder de ruis van de browser zelf.
@@ -1759,6 +1782,9 @@ async function edgeActies(page) {
   // Chat/mail lenen hun echte invoer aan de surface; haar mond opent dezelfde
   // acties. Nooit op de bewust verborgen oude balk blijven wachten.
   if (!await page.locator('.rtg-adaptive-sheet').isVisible()) {
+    const command = await persoonlijkCommandocentrum(page);
+    if (command) await command.getByRole('button', { name: 'Acties op dit scherm', exact: true }).click();
+    else {
     const mounted = page.locator('.rtg-adaptive-surface [data-rtg-adaptive-action="ai"]');
     if (await mounted.isVisible()) await mounted.click();
     else {
@@ -1775,6 +1801,7 @@ async function edgeActies(page) {
       }
       await context.focus();
       await context.click();
+    }
     }
   }
   await page.waitForSelector('.rtg-adaptive-sheet:not([hidden])', { state: 'visible' });
@@ -1813,6 +1840,11 @@ async function edgeBediening(page, naam, actieId) {
    van de vijf vloeiende standen en draagt daarna over aan het beveiligde
    gesprek. Tests nemen dezelfde zichtbare route als een gebruiker. */
 async function edgeRahul(page) {
+  const command = await persoonlijkCommandocentrum(page);
+  if (command) {
+    await command.getByRole('button', { name: 'Vraag Rahul', exact: true }).click();
+    return;
+  }
   const mouth = page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]');
   if (await mouth.isVisible()) await mouth.click();
   else await page.locator('.rtg-adaptive-sheet [data-rtg-sheet-action="ai"]').click();
@@ -1829,6 +1861,25 @@ async function edgeRahul(page) {
   const open = page.getByRole('button', { name: 'Open beveiligd gesprek' });
   await open.waitFor({ state: 'visible' });
   await open.click();
+}
+
+async function persoonlijkCommandocentrum(page) {
+  const bestaand = page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true });
+  if (await bestaand.isVisible()) return bestaand;
+  const knop = page.getByRole('button', { name: /^(Open persoonlijk commandocentrum|Persoonlijk commandocentrum)$/ });
+  if (!await knop.isVisible()) return null;
+  await knop.click();
+  const dialog = page.getByRole('dialog', { name: 'Uw commandocentrum', exact: true });
+  await dialog.waitFor({ state: 'visible' });
+  return dialog;
+}
+
+async function edgeZoek(page, query) {
+  await page.getByRole('button', { name: 'Open persoonlijk commandocentrum', exact: true }).waitFor({ state: 'visible' });
+  const dialog = await persoonlijkCommandocentrum(page);
+  await page.waitForFunction(() => document.querySelector('.ds-edge-command__dialog')?.getAttribute('aria-busy') !== 'true');
+  await dialog.getByRole('searchbox', { name: 'Zoek alle RTG-functies' }).fill(query);
+  return dialog;
 }
 
 async function edgeWerkbladen(page) {
@@ -1873,6 +1924,13 @@ async function bankDeur(page, naam, opties) {
   /* Tijdens login wordt de gesloten Command-root door de echte werktafel
      vervangen. Een kort zichtbare gesloten root is nog geen bedienbare deur. */
   await page.waitForSelector('#rtgCommand[data-stand="open"]', { state: 'visible', timeout: 10000 });
+  const command = page.locator('.ds-edge-command__nav');
+  if (await command.isVisible()) {
+    if (naam === 'Rahul') await edgeRahul(page);
+    else if (naam === 'Instellingen') await command.getByRole('button', { name: 'Instellingen', exact: true }).click();
+    else throw new Error('Onbekende bankdeur: ' + naam);
+    return;
+  }
   if (naam === 'Rahul') {
     await page.locator('.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]').click({ timeout: ms });
     return;
@@ -1898,8 +1956,8 @@ async function bankDeur(page, naam, opties) {
   await deur.click();
 }
 
-module.exports = { startBrowser, testMotor, testMotoren, webkitAfbreking, afbrekingsTekst, afgebrokenIn, edgeActies, edgeBediening, edgeRahul, edgeCatalogus, edgeWerkbladen, bankDeur, pasAppAdres, bewaakKind, binnenEenDag, browserOpties, drukte, elevateTier, geduld, geenBrowser, wachtOpWaarde, wachtOpSchil,
-  installeerNepMicrofoon, kantoorAlsPersoon, kantoorKoppelBody, zaakMensOpNaam, keurLidGoed, laadPlaywright, laadScherm, metGedeeldeBrowser, letOpFouten,
+module.exports = { startBrowser, testMotor, testMotoren, webkitAfbreking, afbrekingsTekst, afgebrokenIn, edgeActies, edgeBediening, edgeRahul, edgeZoek, edgeCatalogus, edgeWerkbladen, bankDeur, pasAppAdres, bewaakKind, binnenEenDag, browserOpties, drukte, elevateTier, geduld, geenBrowser, wachtOpWaarde, wachtOpSchil,
+  installeerNepMicrofoon, kantoorAlsPersoon, kantoorKoppelBody, maakBetaaldRtgTestaccount, zaakMensOpNaam, keurLidGoed, laadPlaywright, laadScherm, metGedeeldeBrowser, letOpFouten,
   nepMediaArgs, opstartGeduld, startServer, stroomAdres, stop, stopHard, stopNet, veegDoor, volgVerzoeken, vrijePoort, vrijePoortReeks, efemeerBereik,
   wachtOpRust, wachtTot, wachtOpTekst, wachtOpZichtbaar, wachtOpVerandering,
   wachtOpNetstilte, wachtOpVloeiend, wachtOpBestand, klikEnWacht, tekstVan, postJson,

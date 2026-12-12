@@ -31,9 +31,20 @@ const oordeel = require('../scripts/lib/a11yoordeel');
 
 /* Het echte register, want de grens die hier telt is de grens die de CI gebruikt. */
 const GRENS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'A11Y-INGELOGD.json'), 'utf8'));
+const scherm = () => ({
+  states:Object.fromEntries(['uitgelogd','ingelogd','zaak'].map(n=>[n,{measured:true,structural:0,contrast:0}])),
+  themes:Object.fromEntries(['champagne','bordeaux','royal'].map(n=>[n,{measured:true,structural:0,contrast:0}])),
+  mobile:Object.fromEntries(['rechts','links'].map(n=>[n,{measured:true,viewportWidth:390,overflow:false,
+    empty:false,barsOutside:0,mainActionDeclared:false,mainActionDefects:0}])),
+  tablet:{measured:true,viewportWidth:834,overflow:false},
+  touchTargets:{mobile:{measured:true,belowWcagMinimum:0,belowPremiumMinimum:0},
+    tablet:{measured:true,belowWcagMinimum:0,belowPremiumMinimum:0}}
+});
 
 const deel = (n, { struct = 0, uit = 0, in_ = 0, zaak = 0, raak = 0, paginas = 67 } = {}) => ({
   deel: n + '/4', paginas, totaal: struct, raakTotaal: raak,
+  schemaVersion:2,browser:{name:'chromium',version:'145.0.0.0'},
+  routes:Object.fromEntries(Array.from({length:paginas},(_,i)=>['/proef/'+n+'/'+i,scherm()])),
   perRonde: [
     { naam: 'uitgelogd', struct: 0, contr: uit },
     { naam: 'ingelogd', struct: 0, contr: in_ },
@@ -43,7 +54,7 @@ const deel = (n, { struct = 0, uit = 0, in_ = 0, zaak = 0, raak = 0, paginas = 6
 
 const bewezenDeel = (n, routes) => ({...deel(n, { paginas: routes.length }), schemaVersion:2,
   browser:{name:'chromium',version:'145.0.0.0'},
-  routes:Object.fromEntries(routes.map(route=>[route,{states:{},mobile:{},touchTargets:{},tablet:null,themes:{}}]))});
+  routes:Object.fromEntries(routes.map(route=>[route,scherm()]))});
 
 /* Voer het echte mobiele meetblok uit, niet een tweede implementatie ervan.
    Alleen de twee DOM-metingen zijn bestuurbaar; lus, teller, foutafhandeling
@@ -163,7 +174,8 @@ test('per-schermmetingen worden uniek samengevoegd en duplicaten blijven zichtba
   assert.deepEqual(schoon.routeIssues,[]);
   const dubbel=oordeel.telOp([bewezenDeel(1,['/apps/a.html']),bewezenDeel(2,['/apps/a.html'])]);
   assert.deepEqual(dubbel.routeIssues,['DUPLICATE_ROUTE:/apps/a.html']);
-  const oud=oordeel.telOp([deel(1)]);
+  const legacy=deel(1);delete legacy.browser;delete legacy.routes;delete legacy.schemaVersion;
+  const oud=oordeel.telOp([legacy]);
   assert.deepEqual(oud.routeIssues,['BROWSER_IDENTITY_MISSING:1/4','ROUTE_EVIDENCE_MISSING:1/4']);
 });
 
@@ -220,8 +232,21 @@ test('minder metingen dan beloofde delen zakt', () => {
   }
 });
 
+test('het bereik van de echte scanner bevat ook alle publieke HTML-bronnen', () => {
+  const script=path.join(__dirname,'..','scripts','a11y.js');
+  const bron=fs.readFileSync(script,'utf8');
+  const eind=bron.indexOf('/* OPGEDEELD METEN');
+  assert.ok(eind>0);
+  const context={require:require('node:module').createRequire(script),__dirname:path.dirname(script),process,console};
+  const routes=vm.runInNewContext(bron.slice(0,eind)+'\nALLE_PAGINAS;',context);
+  const verwacht=require('../scripts/lib/schermbronnen').selectie('html-bronnen').documenten.map(d=>d.route);
+  assert.deepEqual([...routes].sort(),verwacht.sort());
+  for(const route of ['/','/explore/','/site/werelden/travelos.html','/site/passen/rtg-pass.html'])
+    assert.ok(routes.includes(route),route+' ontbreekt');
+});
+
 test('alle unieke actuele routes leveren wel een controleerbaar totaaloordeel', () => {
-  const routes=require('../scripts/schermen').alleSchermen().concat(['/site/404.html']);
+  const routes=require('../scripts/lib/schermbronnen').selectie('html-bronnen').documenten.map(d=>d.route);
   const map=fs.mkdtempSync(path.join(os.tmpdir(),'a11yvolledig-'));
   try {
     const samengevoegd=path.join(map,'samengevoegd-uit.json');
@@ -238,4 +263,39 @@ test('alle unieke actuele routes leveren wel een controleerbaar totaaloordeel', 
     assert.equal(Object.keys(meting.routes).length,routes.length);
     assert.deepEqual(meting.routeIssues,[]);
   } finally { fs.rmSync(map,{recursive:true,force:true}); }
+});
+
+test('alleen appdocumenten en 404 mogen niet als een volledige a11y-ronde slagen', () => {
+  const routes=require('../scripts/schermen').alleSchermen().concat(['/site/404.html']);
+  const map=fs.mkdtempSync(path.join(os.tmpdir(),'a11y-oud-bereik-'));
+  try {
+    fs.writeFileSync(path.join(map,'oud.json'),JSON.stringify(bewezenDeel(1,routes)));
+    const r=spawnSync(process.execPath,[path.join(__dirname,'..','scripts','a11y-oordeel.js'),map],{encoding:'utf8'});
+    assert.equal(r.status,1,'de publieke voordeur ontbreekt en moet het oordeel tegenhouden');
+    assert.match(r.stderr,/schermen|ontbrekend/);
+  } finally { fs.rmSync(map,{recursive:true,force:true}); }
+});
+
+for(const [naam,wijzig,patroon] of [
+  ['tablet-raakvlak',r=>{r.touchTargets.tablet.belowWcagMinimum=1;},/tablet/],
+  ['tablet-overloop',r=>{r.tablet.overflow=true;},/tablet/],
+  ['telefoon-overloop',r=>{r.mobile.links.overflow=true;},/telefoon/],
+  ['themacontrast',r=>{r.themes.royal.contrast=1;},/royal/],
+  ['ontbrekende tabletmeting',r=>{delete r.tablet;},/onvolledig/],
+  ['mislukte mobiele meting',r=>{r.mobile.rechts.measured=false;},/onvolledig/]
+]) test('het gezamenlijke oordeel weigert '+naam,()=>{
+  const d=bewezenDeel(1,['/proef']);wijzig(d.routes['/proef']);
+  assert.match(oordeel.veld(oordeel.telOp([d]),GRENS).fouten.join('\n'),patroon);
+});
+
+test('een themabudget geldt over de hele ronde, ook bij opdelen',()=>{
+  const delen=[1,2,3,4].map(n=>{const d=bewezenDeel(n,['/proef/'+n]);d.routes['/proef/'+n].themes.royal.contrast=1;return d;});
+  const grens=structuredClone(GRENS);grens.themas.royal=3;
+  assert.deepEqual(oordeel.veld(delen[0],grens).fouten,[]);
+  assert.match(oordeel.veld(oordeel.telOp(delen),grens).fouten.join('\n'),/4 contrastfouten.*royal/);
+});
+
+test('een los scandeel kan geen eigen groen oordeel afleveren',()=>{
+  const r=spawnSync(process.execPath,[path.join(__dirname,'..','scripts','a11y.js'),'--deel=1/330'],{encoding:'utf8'});
+  assert.equal(r.status,2);assert.match(r.stderr,/deel vereist --meting/);
 });

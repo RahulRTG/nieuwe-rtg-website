@@ -38,7 +38,8 @@ app.post('/api/auth/login', async (req, res) => {
      vertraagt en sluit niet. De emmers staan in kern/identiteit/wachtwoordrem.js
      en de werkplekinlog deelt ze (N28). Eerst opzoeken: de emmers hangen aan
      het account en niet aan de getikte naam (I1, zie de kop daar). */
-  const user = accounts.findByLogin(login);
+  let user = accounts.findByLogin(login);
+  const sessiegrensVoor = Number(user && user.sessies_vanaf || 0);
   if (rem.dicht(res, req.ip, login, user)) return;
   if (!user || !await accounts.verifyPassword(req.body.password, user.password_hash)) {
     /* De emmers worden hier meteen gevuld, nog voor het spoor: faalt het spoor,
@@ -86,6 +87,15 @@ app.post('/api/auth/login', async (req, res) => {
     try { await accounts.vernieuwWachtwoordHash(user.id, req.body.password); }
     catch (e) { try { require('../../log').log.warn('hash opwaarderen mislukte voor gebruiker ' + user.id + ': ' + e.message); } catch (x) {} }
   }
+  /* Cryptografie wacht buiten de accountschrijfzin. Herstel of uitdiensttreding
+     tijdens dat wachten mag geen NIEUWE sessie op het oude accountbeeld geven.
+     Ook de pas en de tweede factor lezen vanaf hier de actuele accountstand. */
+  const actueel = accounts.getUserById(user.id);
+  if (!actueel || Number(actueel.sessies_vanaf || 0) !== sessiegrensVoor) {
+    logInlog('account', false, user.id, req);
+    return res.status(401).json({ error: 'Uw account is tijdens het inloggen gewijzigd. Log opnieuw in.' });
+  }
+  user = actueel;
   /* Uit dienst gemeld door de organisatie (SCIM) = ook met het juiste wachtwoord
      niet meer naar binnen. verifyToken weigert de sessie toch al, dus zonder
      deze regel zou iemand een token krijgen dat meteen daarna nergens voor

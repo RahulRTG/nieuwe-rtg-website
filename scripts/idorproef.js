@@ -272,6 +272,12 @@ if (require.main !== module) { module.exports = { maakIdorVraag }; return; }
     geheugen[n] = { email, wachtwoord };
     const tok = r.data && r.data.token;
     if (!tok) return tok;
+    // Alle drie actoren hebben dezelfde bestaande RTG-pas in deze eigen
+    // wegwerpdatabase. Gratis registratie bewijst geen betaalde objectgrens.
+    require('../test/helper').maakBetaaldRtgTestaccount(server.datamap, email);
+    const me = await post('/api/auth/me', {}, tok);
+    if (me.status !== 200 || me.data?.user?.tier !== 'rtg')
+      throw new Error('IDOR-actor ' + n + ' heeft geen bevestigde RTG-testpas');
     /* Gekeurd, zoals een echt lid dat geld beweegt: RTG Pay vraagt eenmalig het
        paspoort, en zonder keuring zou A op de betaalpaden niets oogsten. De
        keuring loopt langs de echte weg (test/helper.js keurLidGoed). */
@@ -825,7 +831,7 @@ if (require.main !== module) { module.exports = { maakIdorVraag }; return; }
 
   /* GANG 6: verse eigen streams, waarneembare events en strikte replayproeven.
      De helper gebruikt de bestaande echte leden- en verbindingsfixtures. */
-  const stroom = await require('./lib/stroomisolatie').meet({ basis, post });
+  const stroom = await require('./lib/stroomisolatie').meet({ basis, post, datamap: server.datamap });
   for (const [methode, pad] of [['GET', '/api/stream'], ['POST', '/api/stroom/ticket']]) {
     perRoute[methode + ' ' + pad] = { ...stroom, methode, pad };
   }
@@ -982,6 +988,8 @@ if (require.main !== module) { module.exports = { maakIdorVraag }; return; }
   }
   const uit = {
     stempel: stempel(),
+    persoonlijkePas: { tier: 'rtg', betaaldeTestfixture: true,
+      grens: 'A, B en controle C hebben dezelfde bestaande pas in de eigen tijdelijke SQLite-database; geen betaling of pasuitgifte bewezen.' },
     uitleg: 'Twee echte leden met dezelfde rol: A oogst objecten (objectpool), B probeert ze te ' +
       'bedienen. gescheiden = B geweigerd (bewijs); doorbraak = B kreeg 2xx op een object uit A\'s ' +
       'antwoord (BEVINDING, met de hand nakijken -- kan publiek zijn); onbereikbaar = geen id of ' +

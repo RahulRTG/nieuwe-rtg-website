@@ -18,13 +18,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
 const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw);
 const BEELDEN = process.env.RTG_DS_BEELDEN || '';
-let srv, browser, token;
+let srv, browser, token, dataDir;
 
 async function post(url, data, auth = token) {
   const r = await fetch(srv.base + url, { method: 'POST', headers: { 'Content-Type': 'application/json',
@@ -60,13 +61,18 @@ async function bladen(page) {
 
 test.before(async () => {
   if (skip) return;
-  srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1' } });
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ov-ds-'));
+  srv = await startServer({ env: { SMTP_URL: '', RTG_AI_UIT: '1', RTG_DATA_DIR: dataDir } });
   browser = await pw.chromium.launch(browserOpties(pw));
   const now = Date.now();
   token = (await post('/api/auth/register', { name: 'Vervoer Lid', email: 'ov-' + now + '@e.test',
     phone: '06' + String(now).slice(-8), password: 'geheim123', geboortedatum: '1980-01-01', tier: 'rtg', pasApp: 'rtg' }, null)).token;
+  maakBetaaldRtgTestaccount(dataDir, 'ov-' + now + '@e.test');
 });
-test.after(async () => { if (browser) await browser.close(); if (srv) await stop(srv.child); });
+test.after(async () => {
+  try { if (browser) await browser.close(); }
+  finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
 
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
@@ -79,7 +85,7 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   assert.ok(scripts.includes('/shared/plek.js') || scripts.includes('/scriptbundel.js'), 'de locatievraag blijft');
   assert.equal(await page.evaluate(() => typeof window.RTGPlek), 'object');
   const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
-  assert.deepEqual(edge, ['Home', 'Werelden', 'Vraag Rahul', 'Acties', 'Menu']);
+  assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   await page.locator('[data-ds-edge="acties"]').click();
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Plan mijn reis/);
   await page.keyboard.press('Escape');
@@ -116,6 +122,22 @@ test('een reis plannen en boeken loopt over de echte vervoerskern', { skip }, as
   assert.ok((await page.locator('#kaartReden').innerText()).trim().length > 5, 'de reden staat er');
   assert.deepEqual(fouten, []);
   await ctx.close();
+});
+
+test('een code vragen vóór de lijnen geladen zijn geeft uitleg zonder codeverzoek of crash', { skip }, async () => {
+  const { ctx, page, fouten } = await open(390, 844);
+  let vrij, codes = 0;
+  const wacht = new Promise(resolve => { vrij = resolve; });
+  await page.route('**/api/ov/kaart', async route => { await wacht; await route.continue(); });
+  page.on('request', r => { if (new URL(r.url()).pathname === '/api/ov/code') codes++; });
+  try {
+    const gestart = page.waitForRequest('**/api/ov/kaart');
+    await page.locator('#tabOv').click(); await gestart;
+    await page.locator('#knopCode').click();
+    await page.waitForFunction(() => /nog niet geladen/.test(document.querySelector('#melding').textContent));
+    assert.equal(codes, 0);
+    assert.deepEqual(fouten, []);
+  } finally { vrij(); await ctx.close(); }
 });
 
 for (const [naam, w, h, taal] of [['820', 820, 1180, 'nl'], ['1440', 1440, 900, 'nl'], ['390-ar', 390, 844, 'ar']]) {

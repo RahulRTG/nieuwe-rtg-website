@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 
 let srv, base, lidA, lidB, codeB, zaakChef, zaakBediening, anderTeam, kantoor;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kpa-'));
@@ -26,6 +26,7 @@ async function lid() {
   const u = (Date.now() + (++seq)).toString().slice(-8);
   const reg = await api('/api/auth/register', { name: 'Lid ' + seq, email: 'kp' + u + '@x.nl', phone: '06' + u,
     password: 'geheim123', geboortedatum: '1990-05-05', geslacht: 'v', tier: 'rtg', pasApp: 'rtg' });
+  maakBetaaldRtgTestaccount(TMP, 'kp' + u + '@x.nl');
   const st = await api('/api/state', {}, reg.body.token);
   return { token: reg.body.token, codenaam: st.body.state.user.codename };
 }
@@ -119,10 +120,11 @@ test('5. de versiegeschiedenis: elke wijziging bewaart de vorige stand, en terug
   assert.equal(v.status, 200);
   assert.ok(v.body.versies.length >= 1, 'er staat geschiedenis');
   // nr 0 is de jongste bewaarde vorige stand; terugzetten haalt die terug
-  const t = await api('/api/kantoorpakket/terug', { id, nr: 0 }, lidA);
+  const t = await api('/api/kantoorpakket/terug', { id, nr: 0, herstelVersie: v.body.herstelVersie }, lidA);
   assert.equal(t.status, 200);
   assert.equal(t.body.inhoud.tekst, 'Versie een.', 'de vorige stand staat terug');
-  assert.equal((await api('/api/kantoorpakket/terug', { id, nr: 99 }, lidA)).status, 404);
+  const vers = await api('/api/kantoorpakket/versies', { id }, lidA);
+  assert.equal((await api('/api/kantoorpakket/terug', { id, nr: 99, herstelVersie: vers.body.herstelVersie }, lidA)).status, 404);
 });
 
 test('6. sjablonen: een vliegende start met een factuurblad en een pitch', async () => {
@@ -151,7 +153,9 @@ test('7. de AI-schrijfhulp: lokale hulp blijft werken, en alleen voor wie mag sc
   assert.equal(s.body.stand, 'lokaal');
   assert.ok(s.body.voorstel && s.body.voorstel.length > 10, 'er komt een voorstel');
   const fm = await api('/api/kantoorpakket/ai', { id, opdracht: 'formule', vraag: 'tel kolom A op' }, lidA);
-  assert.match(fm.body.voorstel, /^=SOM\(/, 'een formule-voorstel voor het rekenblad');
+  assert.equal(fm.status, 422, 'geen geraden eindrij bij een hele kolom');
+  const exact = await api('/api/kantoorpakket/ai', { id, opdracht: 'formule', vraag: 'som A1:A10' }, lidA);
+  assert.equal(exact.body.voorstel, '=SOM(A1:A10)');
   assert.equal((await api('/api/kantoorpakket/ai', { id, opdracht: 'hack' }, lidA)).status, 400);
   assert.equal((await api('/api/kantoorpakket/ai', { id, opdracht: 'samenvatten' }, lidB)).status, 403, 'zonder schrijfrechten geen AI-hulp');
 });

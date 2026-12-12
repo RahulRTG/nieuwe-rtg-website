@@ -2,8 +2,8 @@
    claimcodes (maken en verzilveren) en polls. Kan alleen met een compleet
    Salon-profiel (eisSalonProfiel komt mee vanuit routes/supplier/salon.js). */
 module.exports = (kern, eisSalonProfiel) => {
-  const { app, broadcastSync, db, express, talen, logActivity, salonNaarVolgers, save, schoon,
-          sseToOffice, supplierAuth, media, salon } = kern;
+  const { app, broadcastSync, db, express, talen, logActivity, salonNaarVolgers, save, schoon, sseToOffice, supplierAuth, media } = kern;
+  const { salon } = kern.salonZaak;
 app.post('/api/supplier/salon/post', express.json({ limit: '6mb' }), supplierAuth, async (req, res) => {
   /* Publiceren namens de zaak is management-werk, net als de vijf andere
      Salon-routes (deal, poll, bio, folder, stats). Deze was de enige zonder die

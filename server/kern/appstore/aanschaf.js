@@ -27,7 +27,7 @@ module.exports = function maakAanschaf({ S, save, nu, boek, eigen, norm, uitgeve
     if (!s.aankopen[String(key)] || typeof s.aankopen[String(key)] !== 'object') s.aankopen[String(key)] = {};
     return s.aankopen[String(key)];
   }
-  const gekocht = (key, sleutel) => eigen(aankopen(key), sleutel);
+  const gekocht = (key, sleutel) => eigen(S().aankopen?.[String(key)] || {}, sleutel);
   const isBetaald = (sleutel) => {
     const a = app(sleutel); const v = a && a.live ? versie(a.live) : null;
     return !!(v && Number(v.manifest.prijsCenten || 0) > 0);

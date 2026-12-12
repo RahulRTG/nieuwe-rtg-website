@@ -20,7 +20,7 @@ const crypto = require('crypto');
 
 module.exports = function maakTeruggave({ S, save, nu, boek, eigen, pay, aankopen, noteer }) {
 
-  function rechten() { const s = S(); if (!Array.isArray(s.teruggaven)) s.teruggaven = []; return s.teruggaven; }
+  function rechten(maak = false) { const s = S(); if (!Array.isArray(s.teruggaven) && maak) s.teruggaven = []; return s.teruggaven || []; }
 
   /* Een ingetrokken app die iemand heeft GEKOCHT, laat een recht achter. Het
      wordt hier alleen KLAARGEZET: uitbetalen is een handeling van een mens, en
@@ -32,11 +32,12 @@ module.exports = function maakTeruggave({ S, save, nu, boek, eigen, pay, aankope
     for (const key of Object.keys(bak)) {
       const b = eigen(bak, key) ? eigen(bak, key)[String(sleutel)] : null;
       if (!b || b.brutoCenten <= 0) continue;
-      if (rechten().some(x => x.key === key && x.sleutel === sleutel && x.status === 'open')) continue;
+      if (rechten().some(x => x.key === key && x.sleutel === sleutel &&
+        (x.status === 'open' || (x.status === 'terugbetaald' && (!x.gekochtOp || x.gekochtOp === b.at))))) continue;
       /* crypto en geen Math.random(): dit id is de sleutel van een TERUGGAVERECHT --
          wie hem kan raden, kan een teruggave aanwijzen die niet van hem is.
          Math.random() is voorspelbaar en hoort nergens waar geld aan hangt. */
-      rechten().unshift({ id: 'tg' + crypto.randomBytes(5).toString('hex').slice(0, 8), key, sleutel, naam: b.naam,
+      rechten(true).unshift({ id: 'tg' + crypto.randomBytes(5).toString('hex').slice(0, 8), key, sleutel, naam: b.naam,
         codenaam: b.codenaam || null,
         /* De drie potjes van de bon gaan MEE op het recht. Terugbetalen loopt de
            weg van de verkoop terug -- de uitgever geeft zijn netto terug, RTG de
@@ -54,6 +55,14 @@ module.exports = function maakTeruggave({ S, save, nu, boek, eigen, pay, aankope
   }
 
   const openRechten = () => rechten().filter(x => x.status === 'open').slice(0, 200);
+
+  // Het lid leest uitsluitend de eigen afhandeling, zonder betaaladressen,
+  // interne actorsleutels of gegevens van andere kopers. Lezen schrijft niets.
+  const mijnRechten = (key) => (Array.isArray(S().teruggaven) ? S().teruggaven : [])
+    .filter(r => key && r.key === key)
+    .map(r => ({ id: r.id, sleutel: r.sleutel, naam: r.naam, status: r.status,
+      centen: r.centen, at: r.at, reden: r.reden,
+      besluit: r.besluit ? { at: r.besluit.at, reden: r.besluit.reden } : null }));
 
   /* Afhandelen. Twee wegen, en allebei met een naam eronder: terugbetalen (het
      geld gaat van de zaak terug naar het lid) of afwijzen met een reden. */
@@ -93,5 +102,5 @@ module.exports = function maakTeruggave({ S, save, nu, boek, eigen, pay, aankope
     return { status: 200, ok: true, recht: r };
   }
 
-  return { rechtenBijIntrekken, openRechten, rechtDoe };
+  return { rechtenBijIntrekken, openRechten, mijnRechten, rechtDoe };
 };

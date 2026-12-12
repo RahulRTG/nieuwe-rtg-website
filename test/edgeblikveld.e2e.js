@@ -154,13 +154,12 @@ test('het blikveld in de schil en op een los scherm: wereld, brug, leespad, hoof
     await page.waitForFunction((id) => document.querySelector('.rtg-adaptive-controls [data-cap]') &&
       ![...document.querySelectorAll('.rtg-adaptive-controls [data-cap]')].some((b) => b.dataset.cap === id), weg, { timeout: 10000 });
 
-    /* 4b) De hoofdactie van het ACTIEVE blad (ronde 1, stap 5). Reizen wijst er
-       geen aan: dan zegt het blikveld 'blad' met de reden, en leent het de knop
-       van de schil NIET. De agenda wijst '+ Afspraak' aan, en die komt uit het
-       blad. Terug naar reizen: weer 'blad' -- er wordt niets onthouden. */
+    /* 4b) De hoofdactie van het ACTIEVE blad. De TravelOS-cover wijst zijn
+       ingang aan, de agenda '+ Afspraak'. Terug naar reizen: de coveractie
+       uit dat blad, niet de onthouden agendaactie of een knop van de schil. */
     l = await page.evaluate(() => RTGEdgeBlikveld.lees());
-    assert.equal(l.velden.hoofdactie.herkomst, 'blad', 'reizen wijst geen hoofdactie aan');
-    assert.match(l.velden.hoofdactie.reden, /padtabel/);
+    assert.equal(l.velden.hoofdactie.herkomst, 'blad:data-hoofdactie');
+    assert.equal(l.velden.hoofdactie.waarde.label, 'Betreed TravelOS');
     const agendaBlad = async () => {
       await page.evaluate(() => RTGCommand.open('/apps/agenda.html'));
       await page.waitForFunction(() => RTGEdgeBlikveld.lees().velden.hoofdactie.herkomst === 'blad:data-hoofdactie', null, { timeout: 20000 });
@@ -170,12 +169,12 @@ test('het blikveld in de schil en op een los scherm: wereld, brug, leespad, hoof
     assert.equal(l.velden.hoofdactie.waarde.label, '+ Afspraak', 'de hoofdactie komt uit het actieve blad');
     assert.ok(!l.gebreken.includes('hoofdactie-dubbel'), 'de schil toont geen eigen primary die iets anders zegt');
     await page.evaluate(() => RTGCommand.open('/apps/reizen.html'));
-    await page.waitForFunction(() => RTGEdgeBlikveld.lees().velden.hoofdactie.herkomst === 'blad', null, { timeout: 20000 });
+    await page.waitForFunction(() => RTGEdgeBlikveld.lees().velden.hoofdactie.waarde?.label === 'Betreed TravelOS', null, { timeout: 20000 });
     await agendaBlad();
 
     // 5) lees() schrijft niets: geen opslag, geen attribuut, geen bericht -- ook niet in het blad.
     const schrijfsels = await page.evaluate(() => {
-      const log = [], frame = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+      const log = [], frame = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
       const vensters = [window, frame && frame.contentWindow].filter(Boolean);
       const bewaar = vensters.map((v) => [v.Storage.prototype.setItem, v.Element.prototype.setAttribute, v.postMessage, v.fetch]);
       vensters.forEach((v, i) => {

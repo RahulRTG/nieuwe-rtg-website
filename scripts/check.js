@@ -512,12 +512,9 @@ console.log('\n13) modulegrootte: productcode onder de 10 KB per bestand');
      WAARSCHUWEN hier dus, ze breken de keuring niet -- anders staat het licht
      voor iedereen op rood voor iets wat gepland is. De lijst hoort te krimpen. */
   const NOG = new Set([
-    /* Deze zeven kwamen bij de brede PR-integratie net over de lat. De naden zijn
+    /* Deze resterende bestanden kwamen bij de brede PR-integratie net over de lat. De naden zijn
        benoemd, maar horen met hun gerichte toetsen in een aparte onderhoudsronde
        te worden geknipt en niet tijdens het samenvoegen van twintig releases. */
-    'server/accounts/users.js',
-    'server/kern/fiscaal/index.js',
-    'server/opzet/diensten2.js',
     'public/apps/app-main/app-main-09a.js',
     /* server/kern/vergeten.js STOND HIER en is er weer af (18 oktober 2026): het
        account met zijn identiteitsmap woont in kern/vergeten/account.js en de
@@ -654,8 +651,6 @@ console.log('\n13) modulegrootte: productcode onder de 10 KB per bestand');
     /* server/kern/rtgone.js STOND HIER en is er af (18 oktober 2026): het
        BESTUUR (rollen, rechten, goedkeuringen) woont in kern/rtgone-bestuur.js
        en de projectie VANDAAG in kern/rtgone-vandaag.js. Van 15,7 naar 8,5 KB. */
-    'server/kern/magnaat-controle.js',
-    'server/kern/magnaatwereld.js'
   ]);
   let teGroot = 0, uitz = 0, nog = [];
   for (const map of ['server', 'public']) {
@@ -1177,17 +1172,18 @@ console.log('\n17) een scherm dat door de poort kan, kan het gesprek ook voeren'
     const bron = fs.readFileSync(f, 'utf8');
     const map = path.posix.dirname(rel.replace(/^public\//, ''));
     // alles wat deze pagina bereikt: zijzelf, haar scripts, en de delen van een bundel
-    const bereik = [bron];
+    const bereik = [bron], geladen = new Set();
     for (const m of bron.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) {
-      const src = m[1].split('?')[0];
+      const src = m[1].split(/[?#]/)[0];
       const doel = src.startsWith('/') ? src.slice(1) : path.posix.normalize(path.posix.join(map, src));
+      geladen.add(doel);
       for (const p of [doel, ...(delenVan.get(doel) || [])]) {
         const vol = path.join(ROOT, 'public', p);
         if (fs.existsSync(vol)) { try { bereik.push(fs.readFileSync(vol, 'utf8')); } catch (e) {} }
       }
     }
     if (!bereik.some(raakt)) return;
-    if (/<script[^>]*\ssrc="\/shared\/poortgesprek\.js"/.test(bron)) { gedekt++; return; }
+    if (geladen.has('shared/poortgesprek.js')) { gedekt++; return; }
     mist++;
     fout('poortpad zonder gegevensgesprek: ' + rel +
       ' -- deze pagina kan een 428 krijgen; laad /shared/poortgesprek.js erbij');
@@ -2541,7 +2537,7 @@ console.log('\n34) elke AI-ingang draagt de toegangsregel, of staat erkend op de
     ['kern/leren/schrijven.js', 'RTF-onderwijs: schrijfcoach, geen pasgesprek'],
     ['kern/lesmaker.js', 'RTF-onderwijs: lesontwerper, geen pasgesprek'],
     ['kern/markt/toezicht.js', 'begrensd: advertentietekst schrijven'],
-    ['kern/office/delen.js', 'RTG Office werk-tool met vaste opdrachtenlijst, geen pasgesprek'],
+    ['kern/office/schrijfhulp.js', 'RTG Office werk-tool met vaste opdrachtenlijst, geen pasgesprek'],
     ['kern/onboarding/beheer.js', 'JSON-config voor een beheerder (intakevelden/contract), geen lid-gesprek'],
     ['kern/pakketten.js', 'begrensd: advies op basis van uitsluitend het meegegeven pakket'],
     ['kern/rtgonderzoeker.js', 'begrensd: analyse van aangeleverde bevindingen, "de mens beslist"'],
@@ -2555,7 +2551,7 @@ console.log('\n34) elke AI-ingang draagt de toegangsregel, of staat erkend op de
     ['routes/supplier/tools.js', 'begrensd: reactie namens een leverancier'],
     ['routes/techniek/beheer.js', 'techniek/eigenaar-gereedschap, geen lid-gesprek'],
     ['routes/techniek/functie.js', 'techniek/eigenaar-gereedschap, geen lid-gesprek'],
-    ['translate.js', 'vertaalmachine, geen gesprek'],
+    ['translate/bericht-model.js', 'vertaalmachine, geen gesprek'],
     ['translate/batch-model.js', 'JSON-lijstvertaler voor aantoonbare UI-brontekst, geen gesprek'],
   ]);
   const sites = scan(ROOT);
@@ -3005,16 +3001,27 @@ console.log('\n38) camera en microfoon: een deur, elk kader geeft het recht door
        glyf, handenvrij-bureau, palet, wauw) de mediapoort -- nagekeken -- maar
        als er ooit een bijkomt, valt hij hier niet op. */
     const gebruikt = (s) => /\bRTGMedia\b/.test(s);
+    // Resolve both server-absolute and static Pages-relative asset references.
+    // A data-ds host loads the same message component via the canonical root;
+    // loading shell.js merely to satisfy this check would create another Edge.
+    const bronPad = (pagina, url) => {
+      if (/^(?:[a-z]+:|\/\/)/i.test(url)) return null;
+      const schoon = url.split(/[?#]/)[0];
+      const f = schoon.startsWith('/') ? path.resolve(PUB, '.' + schoon) : path.resolve(path.dirname(pagina), schoon);
+      return f.startsWith(PUB + path.sep) ? f : null;
+    };
     const paginas = [];
     loop(PUB, /\.html$/, f => { if (!web(f).startsWith('/dist/')) paginas.push(f); });
     let misDeur = 0, metDeur = 0;
     for (const p of paginas) {
       const s = lees(p);
+      const scripts = [...s.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/g)].map(m => bronPad(p, m[1])).filter(Boolean);
+      const bladen = [...s.matchAll(/<link\b[^>]*\bhref=["']([^"']+)["']/g)].map(m => bronPad(p, m[1])).filter(Boolean);
+      const deur = path.join(PUB, 'shared/media.js');
       let raakt = gebruikt(zonderCommentaar(s));
       if (!raakt) {
-        for (const m of s.matchAll(/<script[^>]*src="(\/[^"]+\.js)"/g)) {
-          if (m[1] === '/shared/media.js') continue;
-          const f = path.join(PUB, m[1].slice(1));
+        for (const f of scripts) {
+          if (f === deur) continue;
           if (gebruikt(zonderCommentaar(lees(f)))) { raakt = true; break; }
           const delen = f.replace(/\.js$/, '');
           let namen = []; try { namen = fs.readdirSync(delen); } catch (e) { namen = []; }
@@ -3023,14 +3030,14 @@ console.log('\n38) camera en microfoon: een deur, elk kader geeft het recht door
       }
       if (!raakt) continue;
       metDeur++;
-      if (!s.includes('/shared/media.js')) {
+      const dsRoot = path.join(PUB, 'ds/rtg-ds.css');
+      const dsMelding = /<html\b[^>]*\bdata-ds(?:[\s=>])/.test(s) && bladen.includes(dsRoot) && lees(dsRoot).includes('componenten/melding.css');
+      if (!scripts.includes(deur)) {
         misDeur++;
         fout(web(p) + ' gebruikt RTGMedia maar laadt /shared/media.js niet');
-      } else if (!s.includes('/shared/media.css') && !s.includes('/ds/shell.js')) {
-        /* Een ds-scherm laadt geen erfenisblad; daar geeft .ds-melding--blijft
-           (public/ds/componenten/melding.css) de melding haar vorm. */
+      } else if (!bladen.includes(path.join(PUB, 'shared/media.css')) && !scripts.includes(path.join(PUB, 'ds/shell.js')) && !dsMelding) {
         misDeur++;
-        fout(web(p) + ' laadt de mediapoort maar niet /shared/media.css; de melding staat er dan zonder vorm');
+        fout(web(p) + ' laadt de mediapoort maar geen gedeeld meldingsblad');
       }
     }
     if (!misDeur) ok(metDeur + ' pagina\'s gebruiken de mediapoort, en alle ' + metDeur + ' laden module en blad');
@@ -3195,6 +3202,7 @@ console.log('\n41) BEWIJS.md loopt niet achter op de toetsen');
 console.log('\n42) geen functie die binnen een andere functie staat en erbuiten wordt aangeroepen');
 {
   const { loop: loopKnopen } = require('./ast/walk');
+  const { bindingenUit } = require('./lib/vrijenamen');
   const bundels = require('./bundel').bundels;
   let stuk = 0, gekeken = 0;
   for (const doel of Object.keys(bundels)) {
@@ -3225,13 +3233,20 @@ console.log('\n42) geen functie die binnen een andere functie staat en erbuiten 
        namen die elders gewoon een const zijn. */
     const bindingen = new Map();
     const bind = (naam) => { if (naam) bindingen.set(naam, (bindingen.get(naam) || 0) + 1); };
+    // Een factory-export via const {functie} bindt opnieuw dezelfde naam.
+    // Lees alleen bindingsdoelen: alias-sleutels en default-RHS tellen niet mee.
+    const bindPatroon = (patroon) => {
+      const namen = new Set();
+      bindingenUit(patroon, namen);
+      for (const naam of namen) bind(naam);
+    };
     loopKnopen(ast, (n) => {
       if (n.type === 'FunctionDeclaration' && n.id) bind(n.id.name);
-      else if (n.type === 'VariableDeclarator' && n.id && n.id.name) bind(n.id.name);
+      else if (n.type === 'VariableDeclarator') bindPatroon(n.id);
       else if (n.type === 'FunctionExpression' || n.type === 'ArrowFunctionExpression') {
-        for (const p2 of (n.params || [])) if (p2 && p2.name) bind(p2.name);
+        for (const p2 of (n.params || [])) bindPatroon(p2);
       }
-      if (n.type === 'FunctionDeclaration') for (const p2 of (n.params || [])) if (p2 && p2.name) bind(p2.name);
+      if (n.type === 'FunctionDeclaration') for (const p2 of (n.params || [])) bindPatroon(p2);
     });
 
     /* Elke functieverklaring die BINNEN een andere functie staat, met de grenzen
@@ -3502,6 +3517,27 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['server/bedrijf/experience-commit.js', 'interne zakelijke werkkopie moet tenantquotum en werkruimtemutatie duurzaam samen bewaren voordat de aanroeper een uitkomst krijgt'],
+    ['test/werkcontext-duurzaam.test.js', 'bewijst gezamenlijke zakelijke JSON- en SQLite-terugrol en herstel na harde processtop'],
+    ['test/werkcontext-collectie.pg.test.js', 'bewijst zakelijke quota- en planserialisatie met twee echte processen op de PostgreSQL-collectiepoort'],
+    ['test/werkcontext-crash.pg.test.js', 'bewijst gezamenlijk herstel van tenantquotum en werkhandeling bij SIGKILL voor en na SQL-COMMIT'],
+    ['test/experience-workos.pg.test.js', 'bewijst de echte zakelijke brokerpreview, bevestiging, geautoriseerde replay en gezamenlijke PostgreSQL-rollback onder races en procesuitval'],
+    ['test/experience-workos-http.pg.test.js', 'bewijst de bestaande zakelijke HTTP-routes met PostgreSQL, rechtenintrekking, opslagfouten en sessie-intrekking achter een echte opslaggrendel'],
+    ['test/experience-workos-regels.pg.test.js', 'bewijst versiegebonden regelpublicatie en brokerontvangst binnen dezelfde duurzame PostgreSQL-commit, met rollback en actuele rechten'],
+    ['test/experience-workos-duurzaam.test.js', 'bewijst de echte zakelijke brokerketen op JSON en SQLite over rollback en harde herstart met geautoriseerde replay'],
+    ['test/lib/werkcontext-pg-seed.js', 'legt de expliciete previewfixture duurzaam vast voor de zakelijke drie-collectie race- en crashproeven'],
+    ['test/experience-collectie.pg.test.js', 'bewijst de attention-broker onder twee echte processen en een nieuwe worker via de duurzame PostgreSQL-collectiepoort'],
+    ['test/experience-crash.pg.test.js', 'bewijst attention-herstel bij SIGKILL voor en na de echte PostgreSQL-commit'],
+    ['test/experience-platform.test.js', 'toetst de echte collectiepoort met gecontroleerde duurzame schrijver voor attention-rollback en idempotente herhaling'],
+    ['test/collectie-meervoudig.pg.test.js', 'bewijst expliciete PostgreSQL-durability bij async sessiebeleid, herbevestiging en rollback in een geïsoleerde database'],
+    ['test/collectie-duurzaam-json.test.js', 'bewijst expliciete JSON-collectiecommit over SIGKILL, verloren writes, rollback en herhaling met de echte schrijver'],
+    ['server/db/collectie-bewerken.js', 'voert uitsluitend de expliciete duurzaamheidsvraag van een collectieaanroeper uit via de bestaande JSON-schrijver; rollback bij ontbrekende bevestiging'],
+    ['test/collectie-meervoudig-sqlite.test.js', 'bewijst expliciete FULL-collectiecommit, rollback en noopbarrière; geen productaanroeper'],
+    ['test/collectie-meervoudig.test.js', 'bewijst dat een expliciete duurzame collectie-eis niet stil naar write-behind wordt gedegradeerd; geen productaanroeper'],
+    ['test/experience-duurzaam.test.js', 'bewijst duurzame Experience-previews, geneste bundels en herbevestiging na opslagverlies met de bestaande bundelaar; geen productaanroeper'],
+    ['server/bedrijf/handeling-commit.js', 'bevestigd commandoplan, domeinmutatie en actiebon moeten samen een harde herstart overleven; gemeten met JSON/SQLite en opslagfoutinjectie'],
+    ['server/kern/samenwerking.js', 'Deelnemersakkoord, oplevering, intrekking, factuur en herhaalsleutel moeten dezelfde duurzame bevestiging krijgen.'],
+    ['server/kern/creator-groei.js', 'Een makersdoel, proef, waarneming en herhaalsleutel zijn eigen werk en mogen na bevestiging niet verloren gaan.'],
     ['server/kern/bankregie/index.js', 'een bevestigde bankregieschakeling en haar uitvoeringsaudit moeten samen de procesherstart overleven; een menselijke noodstop mag niet alleen in write-behind staan'],
     ['server/bedrijf/praktijk.js', 'Werk van een organisatie en de herhaalsleutel worden samen duurzaam bevestigd; verlies na een geslaagde reactie zou dubbel werk veroorzaken.'],
     ['server/bedrijf/praktijk-leverancier-routes.js', 'Leveranciersbeslissing en eenmalig gebruik moeten duurzaam staan vóór bevestiging.'],
@@ -3513,6 +3549,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/db/index.js', 'draagt de vlag van de aanroeper door naar de bundel; kiest zelf niets'],
     ['scripts/check.js', 'deze regel zelf noemt zijn naam'],
     ['test/saveduurzaam.test.js', 'de toets die bewijst dat hij bevestigt'],
+    ['test/memberfactuur-basis.test.js', 'legt uitsluitend de historische contractfixture vast in een test-tempmap, voor de HTTP-proef van eigen factuurtoegang na contractafloop; geen nieuwe productaanroeper'],
     ['test/sqlite-duurzaam-sync.test.js', 'bewijst FULL vóór dezelfde atomaire commit, fouten zonder schijnsucces en duurzame herhaling zonder dubbel effect'],
     ['test/sqlite-noop-barriere.test.js', 'bewijst de echte FULL-noopbarrière met een actieve actuele lezer en behoud van de TRUNCATE-backupgrens'],
     ['test/geldbeleid-opslagvlak.test.js', 'bewijst eigenaargerichte geldbeleidopslag binnen dezelfde duurzame buitenbundel, echte FULL-noopbarrières en fouten zonder vals succes; geen nieuwe productaanroeper'],
@@ -3928,9 +3965,10 @@ console.log('\n49) elk media-element draagt een besluit over ondertiteling');
   const zaaiWoorden = /\b(zaaiHash|createUserZaai|createStaffZaai|setPasswordZaai)\b/;
   const mag = new Set([
     'server/accounts/kluis.js',        // waar hij woont
-    'server/accounts/users.js',        // de twee ledenvarianten
+    'server/accounts/users.js',        // de ledenaanmaak
+    'server/accounts/wachtwoordbeheer.js', // bestaand zaai-wachtwoord onderhouden
     'server/accounts/staff.js',        // de personeelsvariant
-    'server/server.js',                // de eigenaar, het testpersoneel en Nora
+    'server/opzet/demopersoneel.js',   // uitsluitend het testpersoneel en Nora
     'server/opzet/demo-eigenaar.js',   // de uit server.js geknipte demo-eigenaarbootstrap
     'server/kern/staffseed-papieren.js' // de papieren van datzelfde personeel
   ]);
@@ -4475,7 +4513,7 @@ console.log('\n55) de dubbeltik staat na elke andere res.json-wikkel');
      kijken: hij kan de dubbeltik opnieuw onzichtbaar maken. De lijst staat hier
      bij naam, dus hij groeit niet stil. */
   const BEKEND = {
-    'server/middleware/compressie.js': 'jsonGzip -- staat VOOR de dubbeltik, precies daarom bestaat deze regel',
+    'server/middleware/compressie-json.js': 'jsonGzip -- via compressie.js gemount VOOR de dubbeltik; dezelfde registratievolgorde, bevestigd door dubbeltikgzip.test.js',
     'server/opzet/lijfpoort.js': 'het zaakdoos-journaal; staat voor de dubbeltik en verandert het antwoord niet',
     'server/opzet/liegpoort.js': 'meetgereedschap, draait alleen met RTG_LIEG en nooit in een echte rit',
     'server/lib/dubbeltik.js': 'de dubbeltik zelf',

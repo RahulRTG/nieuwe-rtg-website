@@ -4,7 +4,8 @@
    andere rolverdeling geldt: bewerken mag iedereen die bij de zaak werkt,
    maar naar buiten brengen is werk van de leiding. */
 module.exports = (kern) => {
-  const { app, webmaker, webplatform, webmakerAi, webmakerTeam, supplierAuth, managerOnly } = kern;
+  const { app, webmakerTeam, supplierAuth, managerOnly } = kern;
+  const { webmaker, webplatform, webmakerAi } = kern.webZaak;
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   const metWacht = d => Object.assign({}, d, { wacht: webmaker.wacht(d) });
 

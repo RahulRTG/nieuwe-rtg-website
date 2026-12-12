@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-10-20T10:05:23.867Z",
-    "commit": "d14f1ae752",
+    "op": "2026-12-10T20:01:49.970Z",
+    "commit": "be844ea31",
     "boomVuil": false,
-    "boomAnders": 12,
+    "boomAnders": 0,
     "instrument": "scripts/plaatsvorm.js",
-    "node": "v26.12.0"
+    "node": "v24.18.0"
   },
   "uitleg": "Wat verstaat RTG onder een plaats? Elke objectvorm die een plaats draagt, per domein, over drie assen: de vorm (gedeelde velden), de woordenschat (hoeveel manieren om een punt te schrijven) en de aspecten (etiket, zichtbaarheid, toestand, bewijs, termijn naast de plek). Gemeten met de lezer van scripts/objectmodel.js.",
   "graad": "vermoed",
@@ -53,10 +53,10 @@
         "school"
       ],
       "vorm": {
-        "velden": 176,
+        "velden": 179,
         "inAlleDomeinen": [],
         "inMinstensHelft": 0,
-        "inEenDomeinPct": 90.3
+        "inEenDomeinPct": 90.5
       },
       "woordenschat": {
         "varianten": [
@@ -370,12 +370,13 @@
           ]
         },
         {
-          "module": "server/kern/mall/lijsten.js",
+          "module": "server/kern/mall/lijst-samenstellen.js",
           "domein": "kern/mall",
           "punt": [
             "plek"
           ],
           "aspecten": [
+            "etiket",
             "termijn"
           ]
         },
@@ -386,7 +387,6 @@
             "plek"
           ],
           "aspecten": [
-            "etiket",
             "termijn"
           ]
         },
@@ -751,10 +751,10 @@
         "kern/stadsweefsel"
       ],
       "vorm": {
-        "velden": 40,
+        "velden": 41,
         "inAlleDomeinen": [],
         "inMinstensHelft": 0,
-        "inEenDomeinPct": 90
+        "inEenDomeinPct": 90.2
       },
       "woordenschat": {
         "varianten": [

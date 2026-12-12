@@ -1,6 +1,6 @@
 /* App-gids data, deel 12: de samengestelde commandoschermen en Living OS.
    Zie ../appgids.js voor de gedeelde uitleglaag. */
-const G = (wat, doe, tip) => ({ wat, doe, tip });
+const G = require('./entry');
 
 module.exports = Object.assign({
   '/apps/festival.html': G('Het festival draaien: de poort, het beeld en het terrein.',

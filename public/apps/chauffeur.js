@@ -10,6 +10,9 @@
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var browserSpraaksyntheseMag = function () {
+    return !!(window.RTGAIBeleid && window.RTGAIBeleid.browserSpraaksynthese === true);
+  };
   var token = null;
   try { token = localStorage.getItem('rtg_pda_token') || localStorage.getItem('rtg_sup_token'); } catch (e) {}
 
@@ -38,7 +41,7 @@
     gegevens: null, fout: null, bezig: false, gekozen: null, blad: 'ritten',
     genegeerd: new Set(), laatsteOpen: null, eersteLading: true, poll: null,
     positieWatch: null, laatstePositieAt: 0, laatstePositie: null,
-    automatischVoorlezen: leesKeuze('rtg_chauffeur_voorlezen'),
+    automatischVoorlezen: browserSpraaksyntheseMag() && leesKeuze('rtg_chauffeur_voorlezen'),
     demoVoltooid: []
   };
 
@@ -154,7 +157,9 @@
     $('#sessieStand').textContent = staat.demo ? 'Geïsoleerde trainingskopie' : (token ? 'Persoonlijk aangemeld' : 'Niet aangemeld');
     $('#meldingStand').textContent = !('Notification' in window) ? 'Niet beschikbaar op dit apparaat'
       : Notification.permission === 'granted' ? 'Ingeschakeld' : Notification.permission === 'denied' ? 'Geblokkeerd in apparaatinstellingen' : 'Schakel apparaatmeldingen in';
-    $('#voorleesStand').textContent = staat.automatischVoorlezen ? 'Aan' : 'Uit';
+    var voorlezenMag = browserSpraaksyntheseMag();
+    $('#voorlezenKnop').disabled = !voorlezenMag;
+    $('#voorleesStand').textContent = !voorlezenMag ? 'Uit in AI-vrije werkmodus' : (staat.automatischVoorlezen ? 'Aan' : 'Uit');
   }
 
   /* De kaarten van de werkvloer, in de vorm van /ds/. Wat een toets of een
@@ -172,6 +177,7 @@
     b.appendChild(maak('span', '', tekst)); if (doe) b.addEventListener('click', doe); return b;
   }
   function voorleesKnop(rit) {
+    if (!browserSpraaksyntheseMag()) return null;
     return knop('ds-knop--stil ds-knop--klein', 'WORDT VOORGELEZEN', function () { spreekRit(rit, true); });
   }
   function kaartMet(soort) {
@@ -183,7 +189,8 @@
     var k = kaartMet('nieuw'), b = k.binnen;
     b.appendChild(maak('p', 'ds-label', 'NIEUWE RITAANVRAAG'));
     b.appendChild(maak('p', 'ds-meta', geleden(rit.gemaakt)));
-    b.appendChild(routeRegel(rit)); b.appendChild(ritFeiten(rit)); b.appendChild(voorleesKnop(rit));
+    b.appendChild(routeRegel(rit)); b.appendChild(ritFeiten(rit));
+    var voorlezen = voorleesKnop(rit); if (voorlezen) b.appendChild(voorlezen);
     var bekijken = knop('ds-knop--primair', 'BEKIJK RIT', function () { openRitDialoog(rit); });
     bekijken.setAttribute('data-ds-actie', 'Bekijk rit'); bekijken.setAttribute('data-bekijk', '');
     b.appendChild(bekijken);
@@ -427,6 +434,7 @@
   }
 
   function spreekRit(rit, handmatig) {
+    if (!browserSpraaksyntheseMag()) { if (handmatig) toast('Voorlezen staat uit in de AI-vrije werkmodus.'); return; }
     if (!('speechSynthesis' in window)) { if (handmatig) toast('Voorlezen is op dit apparaat niet beschikbaar.'); return; }
     window.speechSynthesis.cancel();
     var tekst = 'Nieuwe ritaanvraag. Van ' + plaats(rit.van) + ' naar ' + plaats(rit.naar) + '. ' + minuten(rit) + ', ' + km(rit) + ', ritprijs ' + geld(rit.prijs) + '.';
@@ -493,7 +501,10 @@
   $('#openNavigatie').addEventListener('click', openRoute); $('#deelPositie').addEventListener('click', deelEenPositie);
   $('#verversVandaag').addEventListener('click', function () { laad().then(function () { toast('Ritoverzicht bijgewerkt.'); }); });
   $('#meldingenKnop').addEventListener('click', vraagMeldingen);
-  $('#voorlezenKnop').addEventListener('click', function () { staat.automatischVoorlezen = !staat.automatischVoorlezen; bewaarKeuze('rtg_chauffeur_voorlezen', staat.automatischVoorlezen); zetModus(); toast(staat.automatischVoorlezen ? 'Nieuwe aanvragen worden automatisch voorgelezen.' : 'Automatisch voorlezen staat uit.'); });
+  $('#voorlezenKnop').addEventListener('click', function () {
+    if (!browserSpraaksyntheseMag()) { staat.automatischVoorlezen = false; zetModus(); toast('Automatisch voorlezen staat uit in de AI-vrije werkmodus.'); return; }
+    staat.automatischVoorlezen = !staat.automatischVoorlezen; bewaarKeuze('rtg_chauffeur_voorlezen', staat.automatischVoorlezen); zetModus(); toast(staat.automatischVoorlezen ? 'Nieuwe aanvragen worden automatisch voorgelezen.' : 'Automatisch voorlezen staat uit.');
+  });
   $('#demoKnop').addEventListener('click', simuleerRit);
   $('#noodKnop').addEventListener('click', function () { toonDialoog($('#noodDialoog')); });
   $('#sluitNood').addEventListener('click', function () { sluitDialoog($('#noodDialoog')); });

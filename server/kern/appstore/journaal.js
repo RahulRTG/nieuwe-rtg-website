@@ -32,6 +32,13 @@ module.exports = function maakJournaal({ S, nu, norm, bus, log }) {
     j.unshift(Object.assign({ at: nu(), wat, over: over || null, wie: wie || null }, rest, intern ? { intern } : null));
     extra = rest;
     if (j.length > 5000) j.length = 5000;
+    publiceer(wat, over, wie, extra);
+    return j[0];
+  }
+  // Een collectietransactie kan hetzelfde bericht pas NA haar commit uitzenden.
+  function publiceer(wat, over, wie, extra) {
+    const { intern, ...rest } = extra && typeof extra === 'object' ? extra : {};
+    extra = rest;
     /* En dezelfde regel gaat als GEBEURTENIS naar buiten. Het journaal blijft de
        waarheid -- het groeit aan en wordt nooit herschreven; de uitzending is
        vluchtig en belooft niets (envelop.NIET_GEBOUWD). Twee dingen met een
@@ -57,7 +64,6 @@ module.exports = function maakJournaal({ S, nu, norm, bus, log }) {
         try { (log || console.warn)('[appstore] de bus weigerde ' + wat + ': ' + (e && e.message)); } catch (e2) {}
       }
     }
-    return j[0];
   }
   const journaal = (n) => S().journaal.slice(0, Math.max(1, Math.min(500, Number(n) || 100)));
 
@@ -84,6 +90,6 @@ module.exports = function maakJournaal({ S, nu, norm, bus, log }) {
       .map(({ intern, ...r }) => r);
   }
 
-  return { boek, journaal, uitgeverApps, journaalVan, KANAAL };
+  return { boek, publiceer, journaal, uitgeverApps, journaalVan, KANAAL };
 };
 module.exports.KANAAL = KANAAL;

@@ -3,9 +3,8 @@
    ./snaps.js. Gemount vanuit routes/social.js op de gedeelde kern. */
 module.exports = (sctx) => {
   const { kern, isKindVanGezin, rtfOnbSess, rtfSociaal, dmPost } = sctx;
-  const { app, auth, geenGast, db, socialZoek, socialVerbind, socialAntwoord, socialIntrek,
-          socialConnecties, liveCodename, connectieTussen, verbActief, codenaamVan,
-          sseToCustomer, isGeblokkeerd } = kern;
+  const { app, auth, geenGast, db, liveCodename, codenaamVan, sseToCustomer } = kern;
+  const { socialZoek, socialVerbind, socialAntwoord, socialIntrek, socialConnecties, connectieTussen, verbActief } = kern.sociaalRoutes;
 
 // leden en RTF-gezinsleden zoeken op codenaam (nooit op echte naam).
 // De eigen naamlaag zoekt mee: wie zijn vriend een eigen naam gaf, vindt
@@ -148,22 +147,7 @@ app.post('/api/member/dm/send', auth, async (req, res) => {
   res.json({ ok: true, message: Object.assign({}, msg, { post: dmPost().voorLezer(req.session, msg.post) }) });
 });
 
-// bel-signalering: pure doorgeefluik tussen twee verbonden leden
-app.post('/api/member/call', auth, (req, res) => {
-  if (geenGast(req, res)) return;
-  const ander = String(req.body.toKey || '');
-  if (isGeblokkeerd(req.session.key, ander)) return res.status(403).json({ error: 'Dit contact is niet beschikbaar.' });
-  const c = connectieTussen(req.session.key, ander);
-  if (!verbActief(c)) return res.status(403).json({ error: 'Je bent nog niet verbonden met deze codenaam.' });
-  const kind = String(req.body.kind || '');
-  if (!['ring', 'accept', 'offer', 'answer', 'ice', 'hangup', 'decline', 'busy'].includes(kind))
-    return res.status(400).json({ error: 'Onbekend signaal.' });
-  sseToCustomer(ander, 'call', {
-    kind, from: req.session.key, codename: liveCodename(req.session),
-    video: !!req.body.video, payload: req.body.payload || null
-  });
-  res.json({ ok: true });
-});
+require('./bellen')(kern);
 
 /* Snaps en 24-uurs verhalen staan in ./snaps.js (uitgeknipt op de 10 kB-grens,
    op de naad van het onderwerp). */

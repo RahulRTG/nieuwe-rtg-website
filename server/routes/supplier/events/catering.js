@@ -1,9 +1,10 @@
 /* Supplier-events (deelmodule): catering per event, allergenen met vervangend gerecht en de event-MEP.
    Draait op de gedeelde kern; gemount vanuit routes/supplier/events.js. */
 module.exports = (kern) => {
-  const { ALT_IDEE, anthropic, app, cateringDishes, crypto, eventCovers, logActivity, managerOnly,
-          runItem, save, sortRunsheet, sseToSupplier, supplierAuth } = kern;
+  const { anthropic, app, crypto, logActivity, managerOnly, save, sseToSupplier, supplierAuth } = kern;
+  const { ALT_IDEE, cateringDishes, eventCovers, runItem, sortRunsheet } = kern.eventsZaak;
   const { dagContext } = require('../../../kern/context');
+  const { isAiVrij } = require('../../../lib/ai-vrij');
 
 app.post('/api/supplier/event/catering', supplierAuth, (req, res) => {
   if (!managerOnly(req, res)) return;
@@ -51,27 +52,45 @@ app.post('/api/supplier/event/allergy/alt', supplierAuth, async (req, res) => {
   const dishes = cateringDishes(req.supplier, e);
   const geraakt = dishes.filter(d => (d.allergens || []).some(x => String(x).toLowerCase().includes(al.allergen)));
   let alt = null;
-  if (anthropic) {
+  let viaModel = false;
+  /* `anthropic` kan in een al draaiende kern nog bestaan terwijl de strikte
+     AI-vrije stand is aangezet. Die stand is een verbod op inference, niet een
+     voorkeur voor de vaste kaart: sla de provider dus expliciet over. */
+  if (anthropic && !isAiVrij()) {
     try {
       const msg = await anthropic.messages.create({
         model: 'claude-sonnet-5', max_tokens: 400,
-        system: 'Je bent een chef-kok. Antwoord UITSLUITEND met JSON: {"name":"...","desc":"..."}. Bedenk een volwaardig vervangend gerecht in de stijl van de kaart, veilig voor het allergeen, kort en concreet in het Nederlands.',
+        system: 'Je bent een chef-kok. Antwoord UITSLUITEND met JSON: {"name":"...","desc":"..."}. Bedenk een volwaardig vervangend gerecht in de stijl van de kaart, kort en concreet in het Nederlands. Doe geen veiligheidsclaim: de verantwoordelijke chef moet ingrediënten, etiketten en kruisbesmetting altijd nog controleren.',
         messages: [{ role: 'user', content: 'Allergeen: ' + al.allergen + '. Getroffen gerecht(en): ' + (geraakt.map(d => d.name + ' (' + (d.desc || '') + ')').join('; ') || 'onbekend') + '. Keuken: ' + req.supplier.name + '.' }]
       });
       alt = JSON.parse((msg.content[0].text.match(/\{[\s\S]*\}/) || ['{}'])[0]);
-      if (!alt.name) alt = null;
+      if (!alt || typeof alt.name !== 'string' || !alt.name.trim()) alt = null;
+      else viaModel = true;
     } catch (err) { alt = null; }
   }
   if (!alt) {
-    const idee = ALT_IDEE[al.allergen] || ['aangepaste bereiding zonder ' + al.allergen, 'veilig voor ' + al.allergen];
+    const idee = ALT_IDEE[al.allergen] || ['aangepaste bereiding zonder ' + al.allergen];
     const basis = geraakt[0] ? geraakt[0].name : 'het hoofdgerecht';
-    alt = { name: basis + ', variant zonder ' + al.allergen, desc: 'Zelfde opbouw als ' + basis.toLowerCase() + ', met ' + idee[0] + '; ' + idee[1] + '.' };
+    /* Dit is een vaste regelkaart, geen bevestiging dat een gerecht veilig is.
+       De waarschuwing staat vooraan zodat de begrensde omschrijving hem nooit
+       wegknipt en wordt ook als structuur en schermlabel doorgegeven. */
+    alt = { name: basis + ', variant zonder ' + al.allergen,
+      desc: 'Regelkaart, geen veiligheidsbevestiging: de verantwoordelijke chef controleert ingrediënten, etiketten en kruisbesmetting vóór uitgifte. Idee: zelfde opbouw als ' + basis.toLowerCase() + ', met ' + idee[0] + '.' };
   }
-  al.alternative = { name: String(alt.name).slice(0, 80), desc: String(alt.desc || '').slice(0, 200) };
+  const herkomst = viaModel
+    ? { ai: true, modus: 'model', bron: 'model', handmatig: false, chefControleNodig: true }
+    : { ai: false, modus: 'regels', bron: 'allergie-regelkaart', handmatig: true, chefControleNodig: true };
+  al.alternative = {
+    name: String(alt.name).slice(0, 80),
+    desc: String(alt.desc || '').slice(0, 200),
+    herkomst
+  };
   save();
   logActivity(req.supplier.code, req.actor, 'vervangend gerecht voor ' + al.allergen + ': "' + al.alternative.name + '" (' + e.name + ')');
   sseToSupplier(req.supplier.code, 'sync', { scope: 'events' });
-  res.json({ ok: true, event: e, alternative: al.alternative, ai: !!anthropic });
+  res.json({ ok: true, event: e, alternative: al.alternative,
+    ai: herkomst.ai, modus: herkomst.modus, bron: herkomst.bron,
+    handmatig: herkomst.handmatig, chefControleNodig: herkomst.chefControleNodig });
 });
 
 app.post('/api/supplier/event/mep', supplierAuth, async (req, res) => {
@@ -82,7 +101,7 @@ app.post('/api/supplier/event/mep', supplierAuth, async (req, res) => {
     return res.status(409).json({ error: 'Stel eerst de eventkeuken in (vast menu of a la carte) in het Kantoor.' });
   const covers = eventCovers(e);
   let items = null;
-  if (anthropic) {
+  if (anthropic && !isAiVrij()) {
     try {
       const msg = await anthropic.messages.create({
         model: 'claude-sonnet-5', max_tokens: 1400,
@@ -93,6 +112,7 @@ app.post('/api/supplier/event/mep', supplierAuth, async (req, res) => {
       if (Array.isArray(arr) && arr.length) items = arr.slice(0, 18).map(x => runItem(x.time, 'keuken', x.task, x.daysBefore, true));
     } catch (err) { items = null; }
   }
+  const ai = !!items;
   if (!items) {
     items = [
       runItem('10:00', 'keuken', 'Bestellingen plaatsen en voorraad controleren voor ' + e.name + ' (' + covers + ' couverts)', 2, true),
@@ -112,6 +132,8 @@ app.post('/api/supplier/event/mep', supplierAuth, async (req, res) => {
     }
     items.push(runItem('10:00', 'keuken', 'MEP-briefing keukenteam: taken verdelen, tijden en allergenen doorspreken', 0, true));
   }
+  const herkomst = { ai, bron: ai ? 'model' : 'event-mep-regels' };
+  items = items.map(it => ({ ...it, herkomst }));
   // eerdere automatische MEP weggooien zodat opnieuw organiseren geen dubbels geeft
   e.runsheet = (e.runsheet || []).filter(x => !x.mep);
   e.runsheet = [...e.runsheet, ...items].slice(0, 90);
@@ -119,7 +141,7 @@ app.post('/api/supplier/event/mep', supplierAuth, async (req, res) => {
   save();
   logActivity(req.supplier.code, req.actor, 'organiseerde de mise en place voor "' + e.name + '" (' + items.length + ' taken, ' + covers + ' couverts)');
   sseToSupplier(req.supplier.code, 'sync', { scope: 'events' });
-  res.json({ ok: true, event: e, added: items.length, covers, ai: !!anthropic });
+  res.json({ ok: true, event: e, added: items.length, covers, ...herkomst });
 });
 
 };

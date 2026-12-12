@@ -64,24 +64,8 @@ module.exports = ({ db, save, bewerkCollectie, crypto, boardroomWie, magBoardroo
   };
   const euro = c => Math.round(Number(c) || 0) / 100;
 
-  const LEEG = { steden: [], zetels: [], partners: [], projecten: [], vrijwilligers: [],
-    casussen: [], bronnen: [], uitgaven: [], subsidies: [], incidenten: [],
-    gemeenten: [], ondernemers: [], voorraad: [], activiteiten: [], berichten: [],
-    blauwdrukken: [], inkoop: [], uitleen: [], campagnes: [],
-    // de buurtruil: spullen tussen leden, zonder geld (./ruil.js)
-    ruil: [],
-    // fase drie, de governance-laag: het bestuur zelf, de regels die het stelt,
-    // de verantwoording achteraf en de dingen die mis kunnen gaan
-    vergaderingen: [], beleid: [], jaarverslagen: [], risicos: [], meldcodes: [],
-    beschermzaken: [],   // eigen KLASSE, gedeelde poort; zie kern/beschermzaak/klasse.js
-    // CIVILIS-opvang: geen tweede casus, alleen voorziening en uitvoering rond
-    // een beschermzaak. Naam, adres en diagnose bestaan hier met opzet niet.
-    opvangvoorzieningen: [], opvangreserveringen: [],
-    // Persoonscodes hebben verval, gebruik, intrekking en eigen opslag.
-    codelevenscycli: [],
-    audit: [] };
   const opslag = require('./opslag')({ db }); // de deur naar db.data.rtfos
-  const S = () => opslag.wortel(Object.keys(LEEG));
+  const S = opslag.standaardWortel;
 
   /* ---------- het auditspoor ----------
      Elke muterende handeling schrijft hier. Append-only voor iedereen: er is

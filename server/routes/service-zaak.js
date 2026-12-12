@@ -34,8 +34,8 @@
    de twee soorten melders uit elkaar te houden op de plek waar het telt: het
    filter dat bepaalt wiens zaken u ziet. */
 module.exports = (kern) => {
-  const { app, supplierAuth, serviceZaken, serviceLoop, serviceBevestiging, serviceKeuzes, serviceMens,
-    servicePersoonlijk } = kern;
+  const { app, supplierAuth } = kern;
+  const { serviceZaken, serviceLoop, serviceBevestiging, serviceKeuzes, serviceMens, servicePersoonlijk } = kern.hulpOrganisatie;
 
   const veilig = async (res, werk) => {
     try { const r = await werk(); res.status(r && r.status ? r.status : 200).json(r); }

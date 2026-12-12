@@ -1,6 +1,9 @@
 /* Leren-projecten: samen aan een project werken (uitnodigen, taken,
    notities) en de AI die een projectplan voorstelt. nodigUit komt via de
    context binnen nadat kern/leren.js het overhoordeel heeft gemount. */
+const { isAiVrij } = require('../../lib/ai-vrij');
+const { vasteTaken, takenVoorSjabloon, handmatigeProjectkaart } = require('./projecten-plan');
+
 module.exports = (ctx) => {
   const { db, save, crypto, codenaamVan, zijnVrienden, socialZoek, isGeblokkeerd, sociaalRate, sseToCustomer, anthropic, leeftijdInstr,
     rid, nu, schoon, L, schud, opruimen, seintje, norm } = ctx;
@@ -60,7 +63,7 @@ module.exports = (ctx) => {
     tekst = schoon(tekst, 140);
     if (!tekst) return { status: 400, error: 'Wat moet er gebeuren?' };
     if (p.taken.length >= 40) return { status: 400, error: 'Veertig taken is echt genoeg; vink er eerst wat af.' };
-    p.taken.push({ id: rid(3), tekst, wie: null, af: false }); save();
+    p.taken.push({ id: rid(3), tekst, wie: null, af: false, bron: 'lid' }); save();
     return { status: 200, ok: true };
   }
   function taakZet(mij, { id, taakId, af, claim }) {
@@ -86,38 +89,46 @@ module.exports = (ctx) => {
     p.leden.filter(sp => sp !== mij).forEach(sp => seintje(sp, 'project', p.id));
     return { status: 200, ok: true };
   }
-  // de AI stelt een projectplan voor als taken; zonder sleutel een net standaardplan
-  const DEMO_PLANNEN = [
-    { test: /spreekbeurt|presentatie/i, taken: ['Kies je onderwerp en schrijf op waarom je het koos', 'Zoek drie goede bronnen (boek, site, iemand die er veel van weet)', 'Maak een begin, een midden en een slot', 'Maak je poster of je dia-presentatie', 'Oefen hardop, ook op de tijd', 'Bedenk twee vragen voor je publiek'] },
-    { test: /werkstuk|verslag/i, taken: ['Maak een hoofdstukindeling (inleiding, drie vragen, slot)', 'Zoek per hoofdstuk een bron en schrijf steekwoorden op', 'Schrijf de eerste versie zonder aan mooi te denken', 'Lees elkaars stukken en geef een tip en een top', 'Maak een voorkant en de bronnenlijst', 'Laat iemand anders de spelling controleren'] },
-    { test: /knutsel|bouw|maak/i, taken: ['Teken eerst hoe het eruit moet zien', 'Maak een lijstje van alle spullen', 'Verdeel wie wat meeneemt', 'Bouw een proefversie en kijk wat beter kan', 'Maak de echte versie samen af', 'Ruim samen op en maak een foto van het resultaat'] }
-  ];
-  const DEMO_PLAN_ALGEMEEN = ['Schrijf samen op wat het doel is', 'Verdeel de eerste taken: wie doet wat', 'Spreek een moment af om elkaar bij te praten', 'Maak een eerste versie of proefopstelling', 'Vraag iemand om mee te kijken en verwerk de tips', 'Rond af en vier het samen'];
-  async function projectAi(mij, { id, groep }) {
+  async function projectAi(mij, { id, groep, sjabloon }) {
     const p = L().projecten[String(id || '')];
     if (!p || !p.leden.includes(mij)) return { status: 404, error: 'Dit project bestaat niet (meer).' };
     if (!sociaalRate(mij, 'leren-ai', 30, 3600000)) return { status: 429, error: 'Rustig aan; probeer het over een uurtje weer.' };
-    let plan = null, demo = false;
-    if (anthropic) {
+    const afgebakend = sjabloon !== undefined;
+    let plan = afgebakend ? takenVoorSjabloon(sjabloon) : null;
+    if (afgebakend && !plan) return { status: 422, error: 'Kies presentatie, verslag of bouwen. Er zijn geen taken toegevoegd.' };
+    let bron = plan ? 'gecontroleerd-projectsjabloon' : null;
+    if (!plan && anthropic && !isAiVrij()) {
       try {
         const r = await anthropic.messages.create({ model: 'claude-opus-4-8', max_tokens: 600,
           system: 'Je helpt kinderen en gezinnen een project in behapbare taken te verdelen. Concreet, kort, doe-taal. ' + (leeftijdInstr ? leeftijdInstr(groep) : ''),
           messages: [{ role: 'user', content: 'Project: "' + p.titel + '". ' + (p.wat ? 'Omschrijving: ' + p.wat + '. ' : '') + 'Stel 5 tot 7 taken voor. Antwoord ALLEEN met een JSON-array van strings.' }] });
         const tekst = (r.content || []).map(b => b.text || '').join('');
         const m = tekst.match(/\[[\s\S]*\]/);
-        if (m) plan = JSON.parse(m[0]).map(t => schoon(t, 140)).filter(Boolean).slice(0, 8);
-      } catch (e) { /* val terug op het standaardplan */ }
+        if (m) {
+          plan = JSON.parse(m[0]).map(t => schoon(t, 140)).filter(Boolean).slice(0, 8);
+          if (plan.length) bron = 'model';
+        }
+      } catch (e) { /* val terug op een gecontroleerd vast sjabloon */ }
     }
-    if (!plan || !plan.length) { plan = (DEMO_PLANNEN.find(k => k.test.test(p.titel + ' ' + p.wat)) || { taken: DEMO_PLAN_ALGEMEEN }).taken; demo = true; }
+    if (!plan || !plan.length) {
+      plan = vasteTaken(p);
+      if (!plan) return handmatigeProjectkaart(p);
+      bron = 'gecontroleerd-projectsjabloon';
+    }
     const bestaand = new Set(p.taken.map(t => norm(t.tekst)));
+    if (afgebakend && p.taken.length + plan.filter(t => !bestaand.has(norm(t))).length > 40)
+      return { status: 422, error: 'Het hele sjabloon past niet binnen veertig taken. Ruim eerst taken op; er is niets toegevoegd.' };
     let erbij = 0;
     for (const tekst of plan) {
       if (bestaand.has(norm(tekst)) || p.taken.length >= 40) continue;
-      p.taken.push({ id: rid(3), tekst, wie: null, af: false }); erbij++;
+      p.taken.push({ id: rid(3), tekst, wie: null, af: false, bron }); erbij++;
     }
-    save();
-    p.leden.filter(sp => sp !== mij).forEach(sp => seintje(sp, 'project', p.id));
-    return { status: 200, ok: true, erbij, demo };
+    if (erbij) {
+      save();
+      p.leden.filter(sp => sp !== mij).forEach(sp => seintje(sp, 'project', p.id));
+    }
+    return { status: 200, ok: true, erbij, ai: bron === 'model',
+      modus: bron === 'model' ? 'model' : 'regels', bron, handmatig: !afgebakend && bron !== 'model' };
   }
 
   /* ================= schrijven ================= */

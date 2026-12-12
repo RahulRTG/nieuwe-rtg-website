@@ -53,12 +53,12 @@ function stubKern() {
       { postId: 'p2', post: 'Backstage', klant: 'Testival', open: 0, shifts: [] },
       { postId: 'p9', post: 'Bankfiliaal', klant: 'Andere klant', open: 3, shifts: [] }
     ] }] }),
-    storingLijst: () => ({ storingen: [
+    mobiliteitStoringen: Object.freeze({ storingLijst: () => ({ storingen: [
       { id: 'st1', lijnId: 'l1', lijnNaam: 'Pendel Lelystad', soort: 'vertraging',
         oorzaak: 'wegwerkzaamheden', van: VANDAAG + 'T19:00:00.000Z', tot: VANDAAG + 'T21:00:00.000Z' },
       { id: 'st2', lijnId: 'l9', lijnNaam: 'Lijn van een ander', soort: 'uitval',
         oorzaak: null, van: VANDAAG + 'T19:00:00.000Z', tot: VANDAAG + 'T21:00:00.000Z' }
-    ] })
+    ] }) })
   };
 }
 

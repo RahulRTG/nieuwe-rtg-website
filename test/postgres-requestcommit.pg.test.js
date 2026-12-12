@@ -4,7 +4,7 @@
    retryen. */
 'use strict';
 const test = require('node:test');
-const { vereist } = require('./infra');
+const { verplicht } = require('./infra');
 const assert = require('node:assert/strict');
 const web = require('../server/web');
 const context = require('../server/db/verzoekcontext');
@@ -14,7 +14,7 @@ const { merge3 } = require('../server/db/merge');
 const kluis = require('../server/kluis');
 
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
-const OVERSLAAN = vereist('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist echte PostgreSQL');
+verplicht('pg', !!URL, 'DATABASE_URL ontbreekt; deze proef vereist echte PostgreSQL');
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 function begrens(belofte, naam, ms = 5000) {
   let timer;
@@ -66,7 +66,7 @@ async function appVoor(pg, begin) {
 }
 
 test('PG-backend kill vóór commit: geen 200, geen halve staat, multi-instance retry exact eenmaal',
-  { skip: OVERSLAAN, timeout: 60000 }, async (t) => {
+  { timeout: 60000 }, async (t) => {
     const nieuw = () => maakPg({ merge3, kluis, log: { warn() {} }, url: URL });
     const a = nieuw(), b = nieuw();
     const stap = async (naam, belofte, ms) => {

@@ -36,6 +36,12 @@
 const GEEN_METING = new Set([
   'package.json', 'package-lock.json',
   'NORM.json',              // de ratel zelf; die wordt door normverval.js bewaakt
+  /* 9PLUS-BASELINE.json is een bestuurlijk programma- en risicodossier. De
+     domeinscores zijn expliciet IN UITVOERING en worden niet als lineaire
+     kwaliteitsmeter gebruikt; de afzonderlijke CI- en bewijsratels houden de
+     genoemde gates vast. Het hier als meting tellen zou een planbestand aan
+     een willekeurige richting koppelen. */
+  '9PLUS-BASELINE.json',
   'LANDEN.json',            // landpakketten: welke munt, welke voertaal -- gegevens
   'KENNISINDEX.json',       // de documenten opgeknipt voor de registerblik -- tekst, geen getal
   /* TOETSDUUR.json draagt hoe lang elk toetsbestand duurde. Dat is een

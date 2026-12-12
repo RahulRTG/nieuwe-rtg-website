@@ -55,6 +55,7 @@
        tijdelijk de compacte leesstand kiezen. */
     function quiet(){rt.win.clearTimeout(quietTimer);}
     function wake(){rt.win.clearTimeout(quietTimer);
+      if(rt.quietDefault)return;
       if(rt.model&&rt.model.state==='peek')handlers.state('dock','wake');
     }
     rt.quiet=quiet;
@@ -111,12 +112,13 @@
         event.preventDefault(); handlers.rahul();
       } else if (!input && event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
         event.preventDefault(); handlers.deck(event.key === 'ArrowRight' ? 1 : -1);
-      } else if (event.key === 'Escape') handlers.escape();
+      } else if (event.key === 'Escape' && !(rt.quietDefault && (event.defaultPrevented || event.target.closest('dialog,[role="dialog"]')))) handlers.escape();
     });
     var e2=rt.win.RTGEdge2,gebaar=null;
     if (e2 && e2.gestureBind && e2.gestureFresh) { gebaar = { events: [] }; e2.gestureBind(gebaar, rt.win); }
     positions.set(rt.doc, rt.win.scrollY || 0);
     listen(rt.doc, 'focusin', function (event) {
+      if(rt.quietDefault)return;
       var target = event.target;
       if (rt.model.state === 'peek' && !rt.host.contains(target) &&
           (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
@@ -125,6 +127,7 @@
     });
     listen(rt.doc,'focusout',quiet);
     listen(rt.doc, 'scroll', function (event) {
+      if(rt.quietDefault)return;
       var target = event.target;
       if (target !== rt.doc && (!(target instanceof rt.win.Element) || rt.edge.root.contains(target))) return;
       var now = target === rt.doc ? rt.win.scrollY || 0 : target.scrollTop;

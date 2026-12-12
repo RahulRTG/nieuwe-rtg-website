@@ -43,6 +43,36 @@ try {
   await a.schema();
   assert.equal((await a.pool.query('SELECT key FROM kv')).rows.length, 0);
 
+  await t.test('duurzame optie overschrijft async sessiebeleid en herbevestigt bestaande ontvangsten', async () => {
+    const connect = a.pool.connect.bind(a.pool), data = {}, type = { duurzaamProef: 'kaart' };
+    let instellingen = [];
+    a.pool.connect = async () => {
+      const client = await connect();
+      await client.query('SET synchronous_commit = off');
+      const query = client.query.bind(client), release = client.release.bind(client);
+      client.query = async (...args) => {
+        const uit = await query(...args);
+        if (String(args[0]).startsWith('SELECT current_setting')) instellingen.push(uit.rows[0]);
+        return uit;
+      };
+      client.release = (...args) => { client.query = query; client.release = release; return release(...args); };
+      return client;
+    };
+    try {
+      const werk = s => { if (!s.duurzaamProef.id) s.duurzaamProef.id = 'ontvangst'; return s.duurzaamProef.id; };
+      assert.equal(await a.bewerkCollectie(type, data, werk, null, { duurzaam: true }), 'ontvangst');
+      const eerste = (await ruw(['duurzaamProef']))[0];
+      assert.equal(await a.bewerkCollectie(type, data, werk, null, { duurzaam: true }), 'ontvangst');
+      const tweede = (await ruw(['duurzaamProef']))[0];
+      assert.ok(Number(tweede.ver) > Number(eerste.ver), 'no-op bevestigt door een eigen WAL-schrijving');
+      assert.equal(tweede.val, eerste.val);
+      assert.deepEqual(instellingen, [{ commit: 'on', fsync: 'on', pages: 'on' }, { commit: 'on', fsync: 'on', pages: 'on' }]);
+      await assert.rejects(a.bewerkCollectie(type, data, s => { s.duurzaamProef.id = 'fout'; throw Error('callback'); }, null, { duurzaam: true }), /callback/);
+      assert.equal(data.duurzaamProef.id, 'ontvangst');
+      assert.equal((await lees('duurzaamProef')).id, 'ontvangst');
+    } finally { a.pool.connect = connect; }
+  });
+
   await t.test('race: lege containers, één creatie en ontvangst', async () => {
     const slot = await a.pool.connect(); let lopend, gewacht = false;
     try {
@@ -118,7 +148,7 @@ try {
     }
     const werk = id => w => { w.auditAanvragen.push({ id }); w.auditOntvangsten[id] = { id }; return id; };
     const goed = spoor('eerste');
-    assert.equal(await a.bewerkCollectie(vorm, data, werk('eerste'), goed), 'eerste');
+    assert.equal(await a.bewerkCollectie(vorm, data, werk('eerste'), goed, { duurzaam: true }), 'eerste');
     assert.equal(goed.geschreven, true);
     assert.equal((await lees('handelingLog')).length, 1);
     assert.equal(keten.verifieer(await lees('handelingLog')).ok, true);
@@ -129,13 +159,13 @@ try {
     await a.pool.query(`CREATE TRIGGER meervoudig_fout BEFORE INSERT OR UPDATE ON kv
       FOR EACH ROW WHEN (NEW.key='handelingLog') EXECUTE FUNCTION meervoudig_weiger()`);
     try {
-      await assert.rejects(a.bewerkCollectie(vorm, data, werk('tweede'), fout), /meervoudig audit geweigerd/);
+      await assert.rejects(a.bewerkCollectie(vorm, data, werk('tweede'), fout, { duurzaam: true }), /meervoudig audit geweigerd/);
       assert.equal(fout.geschreven, false);
       assert.deepEqual(await ruw(keys), dbVoor);
       assert.deepEqual(lokaal(a, data), voor);
     } finally { await wisTrigger(); }
     const herstel = spoor('tweede');
-    assert.equal(await a.bewerkCollectie(vorm, data, werk('tweede'), herstel), 'tweede');
+    assert.equal(await a.bewerkCollectie(vorm, data, werk('tweede'), herstel, { duurzaam: true }), 'tweede');
     assert.equal(herstel.geschreven, true);
     assert.equal((await lees('auditAanvragen')).length, 2);
     assert.equal(Object.keys(await lees('auditOntvangsten')).length, 2);

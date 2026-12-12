@@ -57,8 +57,8 @@ test.before(async () => {
   resto = await inlog('KIKUNOI', 'manager');
   assert.ok(creator && resto, 'de creator en het restaurant staan klaar');
 });
-test.after(() => {
-  stop(srv && srv.child);
+test.after(async () => {
+  await stop(srv && srv.child);
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
 });
 
@@ -96,7 +96,9 @@ test('2. vijf routes, een deur: de hele lus zit achter het management', async ()
     ['platform', { naam: 'instagram', volgers: 99999 }],
     ['tarief', { soort: 'post', bedrag: 1 }],
     ['portfolio', { titel: 'Gekaapt' }],
-    ['idee', { titel: 'Gekaapt' }]
+    ['idee', { titel: 'Gekaapt' }],
+    ['doel', { titel: 'Gekaapt' }],
+    ['proef', {}], ['waarneming', {}], ['evaluatie', {}], ['export', {}]
   ]) {
     assert.equal((await api('/api/supplier/creator/' + pad, body, creatorWerker)).status, 403,
       pad + ' hoort achter het management te zitten');
@@ -104,4 +106,35 @@ test('2. vijf routes, een deur: de hele lus zit achter het management', async ()
   // lezen mag het hele team wel: je moet weten wat er in de etalage staat
   assert.equal((await api('/api/supplier/creator/overzicht', {}, creatorWerker)).status, 200,
     'het overzicht lezen mag zonder managerrol');
+  assert.equal((await api('/api/supplier/creator/overzicht', {}, creatorWerker)).body.groei, undefined,
+    'het teamoverzicht bevat geen private proefgegevens');
+});
+
+
+test('de makersproef wordt via de echte managerroutes opgeslagen en privé geëxporteerd', async () => {
+  const idem = () => require('node:crypto').randomUUID();
+  const doel = await api('/api/supplier/creator/doel', { idem: idem(), titel: 'Een korte film',
+    uitgangssituatie: 'Eerste eigen productie.', meeteenheid: 'werken', richting: 'minstens',
+    streefwaarde: 1, capaciteitUren: 8 }, creator);
+  assert.equal(doel.status, 200, JSON.stringify(doel.body));
+  const d = doel.body.ontvangst, start = new Date(Date.now() - 1000).toISOString();
+  const proef = await api('/api/supplier/creator/proef', { idem: idem(), doelId: d.id, doelVersie: d.versie,
+    hypothese: 'Een vooraf besproken montage helpt.', aanpak: 'Eerst een korte versie maken.',
+    start, einde: new Date(Date.now() + 3600000).toISOString(), maxUren: 8,
+    minimumWaarnemingen: 2, stopregel: 'Stop bij overschrijding van de capaciteit.' }, creator);
+  assert.equal(proef.status, 200, JSON.stringify(proef.body));
+  const proefId = proef.body.ontvangst.id;
+  const waarneming = await api('/api/supplier/creator/waarneming', { idem: idem(), proefId, waarde: 1,
+    bestedeUren: 2, bronref: 'Eigen werklog', waargenomenOp: new Date().toISOString() }, creator);
+  assert.equal(waarneming.status, 200, JSON.stringify(waarneming.body));
+  const evaluatie = await api('/api/supplier/creator/evaluatie', { idem: idem(), proefId }, creator);
+  assert.equal(evaluatie.status, 200, JSON.stringify(evaluatie.body));
+  assert.equal(evaluatie.body.groei.evaluaties.at(-1).uitslag, 'onvoldoende_bewijs');
+  const eigen = await api('/api/supplier/creator/export', {}, creator);
+  assert.equal(eigen.status, 200); assert.equal(eigen.body.doelen.length, 1);
+  assert.equal(eigen.body.proeven[0].id, proefId); assert.equal(eigen.body.waarnemingen.length, 1);
+  assert.equal(eigen.body.evaluaties.length, 1);
+  assert.ok(creatorWerker, 'de aparte medewerker bestaat');
+  assert.equal((await api('/api/supplier/creator/export', {}, creatorWerker)).status, 403);
+  assert.equal((await api('/api/supplier/creator/export', {}, resto)).status, 409);
 });

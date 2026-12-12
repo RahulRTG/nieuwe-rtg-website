@@ -55,9 +55,10 @@ function fixture(t,name='hotels') {
     const batch={configurations,observations,checks:expected.map(cell=>cell.check)};
     if(change.batch)change.batch(batch);
     const count=batch.checks.length,failed=change.fail?1:0,skipped=change.skipped?1:0;
-    const named=batch.checks.map((name,i)=>(failed&&i===0?'not ok ':'ok ')+(i+1)+' - '+name+(skipped&&i===0?' # SKIP fixture':'')).join('\n');
-    const diagnostics=batch.configurations.map(c=>'# RTG_EXPERIENCE_CONFIGURATION '+JSON.stringify(c))
-      .concat(batch.observations.map(o=>'# RTG_EXPERIENCE_OBSERVATION '+JSON.stringify(o))).join('\n');
+    const indent=change.indent || '';
+    const named=batch.checks.map((name,i)=>indent+(failed&&i===0?'not ok ':'ok ')+(i+1)+' - '+name+(skipped&&i===0?' # SKIP fixture':'')).join('\n');
+    const diagnostics=batch.configurations.map(c=>indent+'# RTG_EXPERIENCE_CONFIGURATION '+JSON.stringify(c))
+      .concat(batch.observations.map(o=>indent+'# RTG_EXPERIENCE_OBSERVATION '+JSON.stringify(o))).join('\n');
     const stdout='TAP version 13\n'+named+'\n# tests '+count+'\n# pass '+(count-failed-skipped)+'\n# fail '+failed+
       '\n# cancelled 0\n# skipped '+skipped+'\n# todo 0\n'+diagnostics+'\n';
     phase='after';

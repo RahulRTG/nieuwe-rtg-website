@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, kantoorAlsPersoon, zaakMensOpNaam } = require('./helper');
+const { startServer, stop, kantoorAlsPersoon, zaakMensOpNaam, maakBetaaldRtgTestaccount } = require('./helper');
 const { MACHTIGINGEN } = require('../server/kern/appstore/machtigingen');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-appstore-'));
@@ -75,6 +75,7 @@ test.before(async () => {
   const reg = await api('/api/auth/register', { name: 'App Lid', email: 'appstore@x.nl', phone: '0612345699',
     password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
   lid = reg.body.token; assert.ok(lid, 'lid geregistreerd');
+  maakBetaaldRtgTestaccount(TMP, 'appstore@x.nl');
   office = (await api('/api/office/login', { code: 'RTG-OFFICE' })).body.token;
   /* DE TEKENAAR IS EEN MENS OP NAAM: de gedeelde code met een getypte naam
      tekent geen app meer af (kern/appstore/vierogen.js, 11 oktober 2026). */
@@ -318,6 +319,12 @@ test('10. GRENS 5: intrekken werkt onmiddellijk en overal', async () => {
   assert.equal(t.status, 200);
   assert.equal((await api('/api/appstore/catalogus', {}, lid)).body.totaal, 0, 'weg uit de winkel');
   assert.equal((await api('/api/appstore/mijn', {}, lid)).body.apps.length, 0, 'weg bij het lid dat hem al had');
+  const nazorg = (await api('/api/appstore/mijn', { key: 'een-ander' }, lid)).body.nazorg;
+  assert.equal(nazorg.length, 1, 'eigen nazorg komt uit de sessie, nooit uit het verzoek');
+  assert.equal(nazorg[0].sleutel, 'derden-teller');
+  assert.equal(nazorg[0].beschikbaar, false);
+  assert.equal(nazorg[0].waarden, 1);
+  assert.equal(nazorg[0].berichten, 1);
   assert.equal((await api('/api/appstore/open', { sleutel: 'derden-teller' }, lid)).status, 404, 'niet meer te openen');
   assert.equal((await haal('/appcel/derden-teller/' + hash + '/index.html')).status, 404, 'en de cel is dicht');
   assert.equal((await api('/api/appstore/brug', { sleutel: 'derden-teller', methode: 'opslag.lees', args: { sleutel: 'stand' } }, lid)).status, 404,

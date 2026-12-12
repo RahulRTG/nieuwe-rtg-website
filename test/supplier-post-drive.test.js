@@ -232,7 +232,7 @@ test('8. versies en terugzetten blijven binnen de eigen zaak', async () => {
   assert.equal((await api('/api/supplier/kantoorpakket/terug', { id, nr: 0 }, B.token)).status, 403,
     'en al helemaal niet terugzetten');
 
-  const terug = await api('/api/supplier/kantoorpakket/terug', { id, nr: 0 }, A.token);
+  const terug = await api('/api/supplier/kantoorpakket/terug', { id, nr: 0, herstelVersie: mijn.body.herstelVersie }, A.token);
   assert.equal(terug.status, 200, 'de eigenaar zet wel terug');
   assert.equal(terug.body.inhoud.tekst, 'eerste versie');
 });

@@ -4,11 +4,8 @@
 const { coord } = require('../../../kern/util');
 const { huurHerhaling } = require('../../../kern/huurherhaal');
 module.exports = (vctx) => {
-  const { app, auth, crypto, db, overheid,
-    express, findSupplier, geborenVan, leeftijdVan, liveCodename,
-    notifySupplier, save, schoon, sseToOffice, sseToSupplier,
-    salonZichtbaar, zorgMee, media,
-    boekingMetRef, boekingenVanZaak, boekingenVoegToe, openLijn, gegevensStop } = vctx;
+  const { app, auth, crypto, db, overheid, express, findSupplier, geborenVan, leeftijdVan, liveCodename, notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, zorgMee, media, openLijn, gegevensStop } = vctx;
+  const { boekingMetRef, boekingenVanZaak, boekingenVoegToe } = vctx.transactiesLid;
 /* ================== autoverhuur: eerlijk huren ==================
    Tegen de schimmige verhuurders in: vaste dagprijs vooraf betaald (geen
    verrassingen aan de balie), de staat van de auto met foto's vastgelegd

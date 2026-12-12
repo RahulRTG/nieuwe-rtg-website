@@ -102,7 +102,10 @@ test('de meter slaat uit op commentaar, op een lege toets en op een schending', 
       regel('X-004', { autoriteit: '', handhaver: [{ bestand: 'mot/a.js', citaat: 'function boek()' }],
         toets: [{ bestand: 't.test.js', naam: 'boekt in balans' }],
         schending: { bestanden: { map: 'mot', zonder: ['bord.js'] }, patroon: '\\bsaldo\\s*\\[[^\\]]+\\]\\s*[-+]?=(?!=)', wat: 'x' } }),
-      regel('X-005', { autoriteit: '', handhaver: 'NIEMAND', toets: 'NIEMAND' })
+      regel('X-005', { autoriteit: '', handhaver: 'NIEMAND', toets: 'NIEMAND' }),
+      regel('X-006', { autoriteit: '', handhaver: 'NIEMAND', toets: 'NIEMAND',
+        schending: { bestanden: ['mot/a.js', { map: 'mot', zonder: ['bord.js'] }],
+          patroon: '\\bsaldo\\s*\\[[^\\]]+\\]\\s*[-+]?=(?!=)', wat: 'x' } })
     ] };
     const m = meet({ wortel: tmp, wet });
     const stand = Object.fromEntries(m.perRegel.map(r => [r.id, r.stand]));
@@ -112,6 +115,10 @@ test('de meter slaat uit op commentaar, op een lege toets en op een schending', 
     assert.equal(stand['X-004'], 'VIOLATION', 'een schending wint van handhaver en toets');
     assert.equal(m.perRegel.find(r => r.id === 'X-004').schendingen, 1, 'het uitgesloten bestand telt niet mee');
     assert.equal(stand['X-005'], 'ABSENT', 'NIEMAND is ABSENT');
+    assert.equal(m.perRegel.find(r => r.id === 'X-006').schendingen, 1, 'overlappende bronpaden tellen eenmaal');
+    fs.writeFileSync(path.join(tmp, 'mot/nieuw.js'), 'saldo[h] -= 3;\n');
+    assert.equal(meet({ wortel: tmp, wet }).perRegel.find(r => r.id === 'X-006').schendingen, 2,
+      'een nieuw onderdeel blijft binnen de oorspronkelijke meetscope');
     assert.ok(m.perRegel.find(r => r.id === 'X-001').gedocumenteerd);
     assert.ok(!m.perRegel.find(r => r.id === 'X-002').gedocumenteerd, 'een id dat niet in het document staat');
   } finally {

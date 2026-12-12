@@ -27,7 +27,13 @@
 
   function weiger(stap, reden) { return { ok: false, stap: stap, reden: reden }; }
 
+  function modelMag() {
+    var b = root.RTGAIBeleid;
+    return !!(b && b.aiVrij !== true && b.browserToestelModellen === true);
+  }
+
   async function naarTekst(o) {
+    if (!modelMag()) return weiger('beleid', 'Lokale spraakmodelinference staat uit; gebruik de handmatige tekstinvoer.');
     var M = root.RTGToestelManifest, S = root.RTGToestelSpraak, R = root.RTGToestelRekenaar;
     if (!M || !S || !R) return weiger('grendel', 'de spraaklaag is niet volledig geladen; dan wordt niets uitgevoerd');
     var art = o.artefacten || {}, sleutels = o.sleutels || root.RTGToestelSleutels || [], json = {}, herkomst = [];

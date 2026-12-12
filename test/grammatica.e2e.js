@@ -60,7 +60,7 @@ async function metLid(fn) {
     const page = await ctx.newPage();
     letOpFouten(page, []);
     await page.goto(await pasAppAdres(base, reg.token), { waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('body[data-rtg-adaptive-ready="true"] .rtg-adaptive-bar', { timeout: 20000 });
+    await page.waitForSelector('body[data-rtg-adaptive-ready="true"] .ds-edge-command__dock', { timeout: 20000 });
     await page.waitForFunction(() => window.RTGCommand && window.RTGCommand.actief && window.RTGCommand.actief(),
       null, { timeout: 20000 });
     await page.waitForFunction(() => !!(window.RTGGrammatica && window.RTGGewicht && window.RTGRail),
@@ -119,7 +119,7 @@ async function trek(page, hoogte) {
   // De geopende actielaag vervangt de compacte Edge. Sluit die via de echte
   // bediening voordat het gebaar op de compacte balk begint.
   await page.keyboard.press('Escape');
-  await wachtOpStilVak(page, '.rtg-adaptive-bar');
+  await wachtOpStilVak(page, '.ds-edge-command__dock');
   /* Omhoog trekken OPENT een laag -- een lade bij een kleine trek, de taakmodus
      bij een grote. Wachten tot die laag er staat is de toestand waar elke
      aanroeper daarna over beweert; wachtOpRust keert terug voordat er iets is
@@ -128,7 +128,7 @@ async function trek(page, hoogte) {
      belaste browserrunner de eerste sleep niet aan de pagina bezorgt. */
   const selector = hoogte >= 150 ? '.rtg-laag-taak.open' : '.rtg-laag-lade.open';
   for (let poging = 0; poging < 2; poging++) {
-    const b = await page.locator('.rtg-adaptive-bar').boundingBox();
+    const b = await page.locator('.ds-edge-command__dock').boundingBox();
     await page.mouse.move(b.x + b.width * 0.62, b.y + b.height / 2);
     await page.mouse.down();
     await page.mouse.move(b.x + b.width * 0.62, b.y - hoogte, { steps: 12 });
@@ -188,7 +188,7 @@ test('de grammatica', { skip: geenBrowser(pw), concurrency: false }, async (t) =
         window.__railVorig = y; return false;
       }, null, { timeout: 8000, polling: 250 });
       const rail = await page.locator('#rtgCommand .cmd-rail').boundingBox();
-      const dock = await page.locator('.rtg-adaptive-bar').boundingBox();
+      const dock = await page.locator('.ds-edge-command__dock').boundingBox();
       assert.ok(rail && dock, 'rail en dock horen allebei te staan');
       assert.ok(Math.round(rail.y + rail.height) <= Math.round(dock.y) + 1,
         'de rail hoort boven het dock te staan (' + Math.round(rail.y) + ' vs ' + Math.round(dock.y) + ')');
@@ -340,7 +340,7 @@ test('de grammatica', { skip: geenBrowser(pw), concurrency: false }, async (t) =
     await metLid(async (page) => {
       await zetProef(page, 'dicht');
       await page.keyboard.press('Escape');
-      const selector = '.rtg-adaptive-bar [data-rtg-adaptive-action="ai"]';
+      const selector = '.ds-edge-command__lips';
       /* De orb staat in dezelfde inschuivende balk als de actieknoppen. Onder
          runnerbelasting kon hij tussen boundingBox() en pointerdown nog een
          paar pixels opschuiven, waardoor de lange druk naast de knop begon en
@@ -430,7 +430,7 @@ test('de grammatica', { skip: geenBrowser(pw), concurrency: false }, async (t) =
          eindmetingen komen uit hetzelfde frame. Geen enkele heenreis valt nog
          binnen het venster, en de toets meet weer wat hij beweert te meten. */
       const meting = await page.evaluate(async () => {
-        const balk = () => document.querySelector('.rtg-adaptive-bar');
+        const balk = () => document.querySelector('.ds-edge-command__dock');
         const rail = () => document.querySelector('#rtgCommand .cmd-rail');
         const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
         const ingezakt = (r) => !r || r.height < 6 || r.width === 0 ||
@@ -479,8 +479,8 @@ test('de grammatica', { skip: geenBrowser(pw), concurrency: false }, async (t) =
        DE MUTATIE: haal de adaptief-scripts uit apps/bestanden.html. */
     await metLid(async (page, base) => {
       await page.evaluate(() => window.RTGCommand.open('/apps/bestanden.html', 'Bestanden'));
-      await page.waitForSelector('#rtgCommand .cmd-pane.actief iframe', { timeout: 20000 });
-      const frame = page.frameLocator('#rtgCommand .cmd-pane.actief iframe');
+      await page.waitForSelector('#rtgCommand .ds-command-pane.actief iframe', { timeout: 20000 });
+      const frame = page.frameLocator('#rtgCommand .ds-command-pane.actief iframe');
       await frame.locator('body').waitFor({ timeout: 20000 });
       await frame.locator('body').evaluate(() => new Promise((resolve, reject) => {
         const einde = Date.now() + 20000;
@@ -492,7 +492,7 @@ test('de grammatica', { skip: geenBrowser(pw), concurrency: false }, async (t) =
         kijk();
       }));
       const heeft = await page.evaluate(() => {
-        const f = document.querySelector('#rtgCommand .cmd-pane.actief iframe');
+        const f = document.querySelector('#rtgCommand .ds-command-pane.actief iframe');
         const w = f && f.contentWindow;
         return w ? { leer: !!w.RTGAdaptiefLeer, gram: !!w.RTGGrammatica,
           register: !!w.RTGAdaptief, lagen: !!w.RTGLagen } : null;

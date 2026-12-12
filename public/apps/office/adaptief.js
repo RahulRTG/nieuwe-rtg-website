@@ -1,29 +1,7 @@
-/* RTG OFFICE OP EEN TELEFOON: dezelfde handelingen, opnieuw samengesteld.
-
-   DE KERNKEUZE, EN HIJ IS BELANGRIJKER DAN HIJ ERUITZIET. Deze laag bouwt GEEN
-   tweede knoppenset. Hij leest de werkbalk die er al staat -- #tekstTools,
-   #bladTools, de dia-kolom -- en maakt van elke knop daarin een capability. De
-   handeling zelf blijft precies één keer geïmplementeerd: in tekst.js, blad.js
-   en pres.js, waar hij hoort.
-
-   Waarom dat zo moet: een tweede implementatie voor "vet" is een tweede vet. Ze
-   zijn een week gelijk, en daarna niet meer -- en dan is de vraag welke van de
-   twee de echte is (LAT.md regel 4). Wat hier gebeurt is dat de knop op een
-   andere plek wordt AANGEBODEN, niet dat hij wordt nagebouwd.
-
-   Wie morgen een knop aan de werkbalk toevoegt,
-   heeft hem op een telefoon meteen ook. Er is niets bij te werken.
-
-   WAT ER OVER DE GRENS GAAT. Dit document draait in een werkblad-frame van RTG
-   Command; de balk staat in het bovendocument. shared/adaptief/brug.js brengt de
-   declaraties en de context omhoog en de handelingen terug omlaag. Deze laag
-   weet daar niets van -- hij praat alleen met het register.
-
-   DE SELECTIE MOET WORDEN VASTGEHOUDEN, en dat is hier duur geleerd. Tik je op
-   een knop in de balk van het BOVENdocument, dan verliest dit frame de focus, en
-   dan doet document.execCommand niets: er is geen actieve selectie meer om vet
-   te maken. De knop reageerde dus zichtbaar niet. Vandaar dat het bereik wordt
-   bewaard en vlak voor de handeling wordt teruggezet. */
+/* Office projecteert zijn bestaande werkbalk via het adaptieve register.
+   De domeinknoppen blijven de enige uitvoerders; de framebrug verplaatst alleen
+   context en opdrachten. Een bewaard bereik herstelt de selectie nadat een
+   klik in de bovenschil het werkblad de focus heeft ontnomen. */
 (function (w, d) {
   'use strict';
   var A = w.RTGAdaptief;
@@ -105,14 +83,22 @@
      een contextmenu erachter, en op een klein scherm in de selectiebalk met de
      lade als uitgebreide vorm. Wijkt een handeling daarvan af, dan declareert
      hij zichzelf apart -- zoals presenteren hieronder. */
+  var gedeclareerd = new WeakMap();
+  /* Een waarneming van dezelfde DOM-knop is geen nieuwe uitvoerder. Alleen
+     vervanging van de knop of zijn declaratie maakt een oude binding ongeldig. */
+  function declareer(spec, knop) {
+    var vorige = gedeclareerd.get(knop), sleutel = JSON.stringify(spec);
+    if (vorige && vorige.sleutel === sleutel && A.capability(spec.id) === vorige.cap) return;
+    gedeclareerd.set(knop, { sleutel: sleutel, cap: A.declareer(spec) });
+  }
   function declareerBalk(bron, host) {
     var uit = [];
     Array.prototype.forEach.call(host.querySelectorAll('.tb'), function (b) {
       var id = bron + '.' + sleutel(b);
-      A.declareer({ id: id, naam: naamVan(b), label: labelVan(b), groep: 'Opmaak',
+      declareer({ id: id, naam: naamVan(b), label: labelVan(b), groep: 'Opmaak',
         telefoon: ['selectiebalk', 'lade'], tablet: ['selectiepopover', 'werkbalk'],
         bureau: ['werkbalk', 'contextmenu'],
-        doe: function () { herstel(); tik(b); } });
+        doe: function () { herstel(); tik(b); } }, b);
       uit.push({ id: id, knop: b, sleutel: sleutel(b) });
     });
     return uit;
@@ -163,11 +149,11 @@
   /* De presentatie heeft geen werkbalk om uit te lezen: zijn bediening staat in
      de dia-kolom, en presenteren is een taakmodus. Eigen onderwerp, eigen
      bestand (office/adaptief-pres.js). */
-  var pres = w.RTGOfficeAdaptiefPres ? w.RTGOfficeAdaptiefPres({ tik: tik }) : null;
+  var pres = w.RTGOfficeAdaptiefPres ? w.RTGOfficeAdaptiefPres({ tik: tik, declareer: declareer }) : null;
   /* De toestand van het document zelf -- opslag, classificatie, meelezers -- en de
      twee handelingen die zwaarder wegen dan een werkbalkknop. Eigen bestand, want
      dat is een ander onderwerp dan een werkbalk uitlezen. */
-  var staat = w.RTGOfficeAdaptiefStaat ? w.RTGOfficeAdaptiefStaat({ tik: tik }) : null;
+  var staat = w.RTGOfficeAdaptiefStaat ? w.RTGOfficeAdaptiefStaat({ tik: tik, declareer: declareer }) : null;
 
   /* ------------------------------------------------------------- melden --
      Eén functie die kijkt wat er op het scherm staat en dat doorgeeft. Het
@@ -189,7 +175,11 @@
        en "Delen" tussen vet en cursief is een handeling uit een andere laag die
        precies op de verkeerde plek staat. */
     if (bron && staat && stand !== 'selectie') knoppen = knoppen.concat(staat.caps());
-    if (!bron || !knoppen.length) { A.wisContext(); return; }
+    if (!bron || !knoppen.length) {
+      var eigen = A.context().bron;
+      if (/^office\./.test(eigen)) A.wisContext(eigen);
+      return;
+    }
     A.context({ bron: bron, titel: titel(), acties: ordenen(bron, knoppen, stand),
       selectie: stand === 'selectie', staat: standen(knoppen),
       rail: staat ? staat.rail() : [], object: staat ? staat.object() : null });

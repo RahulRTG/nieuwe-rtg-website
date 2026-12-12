@@ -211,14 +211,21 @@
       return '<div class="vrow" data-id="'+a.id+'">' +
         '<div class="vi"><div class="nm">'+escHtml(a.naam)+' <span class="s-1caek87">· '+escHtml(a.pasNaam)+'</span>'+uitnod+'</div>' +
           '<div class="sub">'+escHtml(a.contact||'')+'</div>' +
-          '<div class="sub" style="color:var(--soft);">'+T('bo.aanmklaar','AI klaar')+': '+escHtml(gedaan)+'</div></div>' +
+          '<div class="sub" style="color:var(--soft);">'+T('bo.aanmklaar','AI klaar')+': '+escHtml(gedaan)+'</div>' +
+          (a.pas === 'business' ? '<p>Business geldt voor de hele organisatie, niet voor een persoonlijke pas. Controleer de vertegenwoordigingsbevoegdheid van deze aanvrager.</p>' +
+            '<p><label>Goedgekeurde bestaande organisatiecode <input data-organisatie type="text" maxlength="31" autocomplete="off"></label></p>' +
+            '<p><label>Afgesproken maandbedrag exclusief btw <input data-contract-euro type="number" min="0" step="0.01"></label></p>' +
+            '<p>De organisatie en haar bindingen moeten al door de bevoegde tenantbeheerder zijn vastgelegd. Dit besluit maakt geen organisatie of extra beheerdersrollen aan.</p>' : '') + '</div>' +
         '<button class="vbtn ok" data-ok>'+T('bo.accept','Accepteren')+'</button>' +
         '<button class="vbtn no" data-no>'+T('bo.reject','Afwijzen')+'</button>' +
       '</div>';
     }).join('') : '<div class="empty">'+T('bo.noaanm','Geen openstaande aanmeldingen.')+'</div>';
     el.querySelectorAll('.vrow').forEach(row => {
       const id = row.dataset.id;
-      row.querySelector('[data-ok]').addEventListener('click', () => beslisAanm(id, 'geaccepteerd'));
+      row.querySelector('[data-ok]').addEventListener('click', () => {
+        const org = row.querySelector('[data-organisatie]'), prijs = row.querySelector('[data-contract-euro]');
+        beslisAanm(id, 'geaccepteerd', org ? { organisatie: org.value, contractEuro: prijs.value } : {});
+      });
       row.querySelector('[data-no]').addEventListener('click', () => beslisAanm(id, 'afgewezen'));
     });
     // de lopende lidmaatschapsbetalingen: na een akkoord loopt de bijdrage 12
@@ -235,8 +242,8 @@
       }
     } catch(e){}
   }
-  async function beslisAanm(id, besluit){
-    try { await call('/aanmelding/beslis', { id, besluit }); } catch(e){ alert(e.message); return; }
+  async function beslisAanm(id, besluit, velden){
+    try { await call('/aanmelding/beslis', Object.assign({ id, besluit }, velden || {})); } catch(e){ alert(e.message); return; }
     loadAanmeldingen();
   }
 
@@ -486,14 +493,17 @@
       const pos = dt.deelnemers.filter(p => p.pos).map(p => escHtml(p.codenaam) + ': ' + p.pos.lat.toFixed(4) + ', ' + p.pos.lng.toFixed(4)).join(' · ') || T('bo.ontgeenpos','nog geen locatie');
       const status = dt.status === 'noodgeval' ? ''+T('bo.ontnood','NOODGEVAL') : dt.status === 'actief' ? ''+T('bo.ontactief','loopt') : ''+T('bo.onttekenen','wacht op tekenen');
       let sosBlok = '';
-      if (nood) sosBlok = dt.sos.map(s =>
-        '<div class="s-1d6sgl7">'+
-        '<b class="s-1l3c0pq">'+escHtml(s.door)+'</b> · '+escHtml(s.bericht)+
-        '<div class="s-15zpg3n">'+
-        '<button class="vbtn ok" data-live="'+dt.id+'" data-naam="'+escHtml(s.door)+'">'+T('bo.ontlive','Live meekijken')+'</button>'+
-        '<a class="vbtn s-16ipkp2" href="tel:112">'+T('bo.ont112','Bel 112')+'</a>'+
-        '<button class="vbtn" data-sosaf="'+dt.id+'" data-sosid="'+s.id+'">'+T('bo.ontsosaf','SOS afgehandeld')+'</button>'+
-        '</div></div>').join('');
+      if (nood) sosBlok = dt.sos.map(s => {
+        const teksten = (s.teksten || []).map(t =>
+          '<div class="sub"><b>'+escHtml(t.door)+'</b>: '+escHtml(t.tekst)+' <span class="geraden">('+T('bo.onthandmatig','handmatig getypt')+')</span></div>').join('');
+        return '<div class="s-1d6sgl7">'+
+          '<b class="s-1l3c0pq">'+escHtml(s.door)+'</b> · '+escHtml(s.bericht)+teksten+
+          '<div class="s-15zpg3n">'+
+          '<button class="vbtn ok" data-live="'+dt.id+'" data-naam="'+escHtml(s.door)+'">'+T('bo.ontlive','Live meekijken')+'</button>'+
+          '<a class="vbtn s-16ipkp2" href="tel:112">'+T('bo.ont112','Bel 112')+'</a>'+
+          '<button class="vbtn" data-sosaf="'+dt.id+'" data-sosid="'+s.id+'">'+T('bo.ontsosaf','SOS afgehandeld')+'</button>'+
+          '</div></div>';
+      }).join('');
       return '<div class="vrow ' + (nood ? 's-1o5v06e' : '') + '"><div class="vi s-186m9vs">'+
         '<div class="nm">'+RTGGlyf.tekst(dt.icon)+' '+escHtml(dt.activiteitLabel)+' <span class="s-1caek87">· '+namen+'</span></div>'+
         '<div class="sub">'+status+' · '+pos+'</div>'+ sosBlok +'</div></div>';
@@ -503,7 +513,6 @@
     }));
     el.querySelectorAll('[data-live]').forEach(b => b.addEventListener('click', () => ontLiveWacht(b.dataset.live, b.dataset.naam)));
   }
-
   /* Live meekijken bij een SOS: het lid stuurt een WebRTC-aanbod via de office-
      stream ('ontmoeting-signaal'); wij openen het beeld en antwoorden terug. */
   let ontPc = null, ontLiveDate = null, ontIce = null;
@@ -540,20 +549,26 @@
     } else if (d.payload.ice && ontPc){
       try { await ontPc.addIceCandidate(new RTCIceCandidate(d.payload.ice)); } catch(e){}
     } else if (d.payload.tekst){
-      /* LIVE TEKST VAN HET LID (TAKEN.md 4.31). Het toestel van het lid zet zijn
-         eigen stem om naar tekst en stuurt de regels langs ditzelfde
-         seinkanaal. Hier stond eerder dat een dove medewerker geen SOS-dienst
-         kon draaien; dit is wat daaraan doet. GEEN innerHTML -- dit is tekst van
-         buiten -- en het staat er als GERADEN tekst: een noodkamer is de laatste
-         plek waar "misschien" er als "zeker" uit mag zien. */
+      /* LIVE TEKST VAN HET LID. Een regel kan handmatig zijn getypt of lokaal
+         zijn omgezet uit spraak. Beide reizen langs hetzelfde afgeschermde
+         SOS-kanaal, maar de bron blijft zichtbaar: een noodkamer mag een
+         onzekere transcriptie nooit als eigen woorden presenteren. */
+      ontLiveDate = d.dateId;
+      if ($('#ontLiveScrim').classList.contains('h-weg')){
+        $('#ontLiveNaam').textContent = '' + (d.codenaam||'SOS');
+        $('#ontLiveStatus').textContent = d.payload.bron === 'handmatig'
+          ? T('bo.onttekstnu','Handmatig tekstbericht van het lid.')
+          : T('bo.onttekstauto','Automatisch omgezette tekst van het lid.');
+        $('#ontLiveScrim').classList.remove('h-weg');
+      }
       const baan = $('#ontLiveTekst');
       if (baan){
         baan.hidden = false;
         const r = document.createElement('p');
         r.textContent = String(d.payload.tekst).slice(0, 400);
         const merk = document.createElement('span');
-        merk.textContent = ' (automatisch omgezet)';
-        merk.className = 'geraden';
+        merk.textContent = d.payload.bron === 'handmatig' ? ' (handmatig getypt)' : ' (automatisch omgezet)';
+        merk.className = d.payload.bron === 'handmatig' ? '' : 'geraden';
         r.appendChild(merk);
         baan.appendChild(r);
         while (baan.children.length > 60) baan.removeChild(baan.firstChild);

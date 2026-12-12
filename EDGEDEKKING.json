@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-10-18T12:19:46.517Z",
-    "commit": "4f934f6e9",
+    "op": "2026-12-10T11:00:33.330Z",
+    "commit": "24d8e44b7",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/edgedekking.js",
-    "node": "v22.22.0"
+    "node": "v24.18.0"
   },
   "uitleg": "Per scherm onder public/apps: welke velden van het Edge-contract het scherm publiceert, gemeten in een echte browser via window.RTGEdgeBlikveld.lees(), als vers lid met een RTG Pass en getekende overeenkomst, op 390x844 (touch), elk scherm in een eigen lege browsercontext. 'ja' = er staat een waarde (lees herkomst erbij: context valt terug op de documenttitel); 'nvt' = de body verklaart met data-rtg-edge-nvt-<veld>=reden dat het veld hier niet bestaat; 'na-openen' = de body verklaart met data-rtg-edge-na-openen-<veld>=reden dat het pas na openen ontstaat (telt nooit als ja); een reden per veld, en zonder reden of met beide verklaringen 'nee'. De redenen staan per scherm in redenen. zelf telt alleen de herkomsten uit ZELF in scripts/edgedekking.js. De stand bij binnenkomst: er wordt niets aangeklikt. Waarden worden niet bewaard, alleen of er een is (de redenen zijn wat het scherm in zijn eigen HTML verklaart, geen sessiewaarden). geen-blikveld draagt de eerste ontbrekende schakel van de laadketen, in de pagina nagelezen. Wat in de volle ronde (vier tegelijk) geen blikveld had, niet tot rust kwam of een veld verloor, is daarna los herhaald en die uitslag telt; eersteRonde zegt wat de volle ronde zag als dat anders was. gebreken in de telling = op hoeveel schermen.",
   "sessie": "lid",
@@ -399,9 +399,7 @@
           "metGebreken": 0
         }
       },
-      "gebreken": [
-        "hoofdactie-dubbel"
-      ],
+      "gebreken": [],
       "stabiel": true
     },
     "/apps/app.html": {
@@ -415,18 +413,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "blad",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -781,7 +779,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -853,7 +851,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -919,7 +917,7 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
@@ -930,7 +928,7 @@
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -1394,18 +1392,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -1466,18 +1464,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -1754,7 +1752,7 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
@@ -1765,7 +1763,7 @@
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -1832,7 +1830,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -2038,7 +2036,9 @@
           "metGebreken": 0
         }
       },
-      "gebreken": [],
+      "gebreken": [
+        "hoofdactie-meervoudig"
+      ],
       "stabiel": true
     },
     "/apps/command.html": {
@@ -2500,7 +2500,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -2710,7 +2710,7 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
@@ -2721,7 +2721,7 @@
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -2932,7 +2932,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -2998,18 +2998,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -4444,7 +4444,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -4660,7 +4660,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -5086,18 +5086,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -5887,7 +5887,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -6241,18 +6241,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -6391,7 +6391,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -7121,7 +7121,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -8273,7 +8273,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -8345,7 +8345,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10011,7 +10011,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10155,7 +10155,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10227,7 +10227,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10351,7 +10351,9 @@
           "metGebreken": 0
         }
       },
-      "gebreken": [],
+      "gebreken": [
+        "hoofdactie-meervoudig"
+      ],
       "stabiel": true
     },
     "/apps/horeca-bar.html": {
@@ -10371,7 +10373,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10443,7 +10445,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10515,7 +10517,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10587,7 +10589,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10659,7 +10661,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10731,7 +10733,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10803,7 +10805,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -10875,7 +10877,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -11019,7 +11021,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -11157,18 +11159,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -11379,7 +11381,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -11451,7 +11453,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -11523,7 +11525,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -11595,7 +11597,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -12629,7 +12631,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -12845,7 +12847,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -13791,7 +13793,9 @@
           "metGebreken": 0
         }
       },
-      "gebreken": [],
+      "gebreken": [
+        "hoofdactie-meervoudig"
+      ],
       "stabiel": true
     },
     "/apps/maison.html": {
@@ -13935,7 +13939,9 @@
           "metGebreken": 0
         }
       },
-      "gebreken": [],
+      "gebreken": [
+        "hoofdactie-meervoudig"
+      ],
       "stabiel": true
     },
     "/apps/marechaussee.html": {
@@ -14175,7 +14181,7 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
@@ -14186,7 +14192,7 @@
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -14689,18 +14695,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -14747,7 +14753,9 @@
           "metGebreken": 0
         }
       },
-      "gebreken": [],
+      "gebreken": [
+        "hoofdactie-meervoudig"
+      ],
       "stabiel": true
     },
     "/apps/mijn-relaties.html": {
@@ -14983,7 +14991,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -15137,7 +15145,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -15203,18 +15211,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -15428,7 +15436,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -15716,7 +15724,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -15788,7 +15796,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -16004,7 +16012,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -16148,7 +16156,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -16706,7 +16714,9 @@
           "metGebreken": 0
         }
       },
-      "gebreken": [],
+      "gebreken": [
+        "hoofdactie-meervoudig"
+      ],
       "stabiel": true
     },
     "/apps/project-room.html": {
@@ -16736,7 +16746,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -17096,12 +17106,12 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "edge-padtabel",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -17162,13 +17172,85 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
         "context": "scherm",
+        "object": "geen",
+        "activiteit": "geen",
+        "presence": "geen",
+        "voortzetting": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
+        "trust": "geen"
+      },
+      "acties": {
+        "RTGAdaptief": {
+          "totaal": 0,
+          "perStaat": {
+            "AFWEZIG": 0,
+            "GEBLOKKEERD": 0,
+            "BESCHIKBAAR": 0,
+            "LOPEND": 0
+          },
+          "zonderStaat": 0,
+          "gezagBekend": 0,
+          "geblokkeerdZonderWaarom": 0,
+          "gevolg": {
+            "bekend": 0,
+            "onvolledig": 0,
+            "onbekend": 0,
+            "zonder": 0
+          },
+          "herstelBekend": 0,
+          "metGewicht": 0,
+          "metGebreken": 0
+        },
+        "edge-compat": {
+          "totaal": 0,
+          "perStaat": {
+            "AFWEZIG": 0,
+            "GEBLOKKEERD": 0,
+            "BESCHIKBAAR": 0,
+            "LOPEND": 0
+          },
+          "zonderStaat": 0,
+          "gezagBekend": 0,
+          "geblokkeerdZonderWaarom": 0,
+          "gevolg": {
+            "bekend": 0,
+            "onvolledig": 0,
+            "onbekend": 0,
+            "zonder": 0
+          },
+          "herstelBekend": 0,
+          "metGewicht": 0,
+          "metGebreken": 0
+        }
+      },
+      "gebreken": [],
+      "stabiel": true
+    },
+    "/apps/reisuitnodiging.html": {
+      "status": "gemeten",
+      "http": 200,
+      "velden": {
+        "identiteit": "nee",
+        "wereld": "ja",
+        "context": "ja",
+        "object": "nee",
+        "activiteit": "nee",
+        "presence": "nee",
+        "voortzetting": "nee",
+        "hoofdactie": "nee",
+        "trust": "nee"
+      },
+      "herkomst": {
+        "identiteit": "geen",
+        "wereld": "route",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -17222,17 +17304,6 @@
       },
       "gebreken": [],
       "stabiel": true
-    },
-    "/apps/reisuitnodiging.html": {
-      "status": "geen-blikveld",
-      "http": 200,
-      "velden": null,
-      "herkomst": null,
-      "acties": null,
-      "gebreken": [],
-      "redenCode": "geen-basis",
-      "reden": "het scherm laadt shared/basis.js noch shared/randen.js, dus niets start de Edge",
-      "herhaald": true
     },
     "/apps/reizen-veilig.html": {
       "status": "gemeten",
@@ -17323,12 +17394,12 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "edge-padtabel",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -17389,7 +17460,7 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
@@ -17400,7 +17471,7 @@
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -17467,7 +17538,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -17611,7 +17682,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -18005,18 +18076,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -18063,7 +18134,9 @@
           "metGebreken": 0
         }
       },
-      "gebreken": [],
+      "gebreken": [
+        "hoofdactie-meervoudig"
+      ],
       "stabiel": true
     },
     "/apps/salon.html": {
@@ -18077,18 +18150,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -18581,7 +18654,7 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
@@ -18592,7 +18665,7 @@
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -18653,7 +18726,7 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
@@ -18664,7 +18737,7 @@
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -18808,18 +18881,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -18958,7 +19031,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -19102,7 +19175,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -19630,18 +19703,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -20010,18 +20083,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -20160,7 +20233,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -20226,7 +20299,7 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
@@ -20237,7 +20310,7 @@
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -20678,18 +20751,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -20756,7 +20829,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -21038,18 +21111,18 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "ja",
         "trust": "nee"
       },
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "scherm",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
         "voortzetting": "geen",
-        "hoofdactie": "geen",
+        "hoofdactie": "scherm:data-hoofdactie",
         "trust": "geen"
       },
       "acties": {
@@ -21116,7 +21189,7 @@
       "herkomst": {
         "identiteit": "geen",
         "wereld": "route",
-        "context": "edge-casco",
+        "context": "document",
         "object": "geen",
         "activiteit": "geen",
         "presence": "geen",
@@ -21184,92 +21257,91 @@
   },
   "telling": {
     "schermen": 316,
-    "metBlikveld": 285,
+    "metBlikveld": 286,
     "perStatus": {
-      "gemeten": 285,
-      "geen-blikveld": 2,
+      "gemeten": 286,
+      "geen-blikveld": 1,
       "omgeleid": 29,
       "fout": 0
     },
     "geenBlikveld": {
-      "basis-in-head": 1,
-      "geen-basis": 1
+      "basis-in-head": 1
     },
     "onrustig": 0,
-    "herhaald": 2,
+    "herhaald": 1,
     "andersInEersteRonde": 0,
     "perVeld": {
       "identiteit": {
         "ja": 0,
         "zelf": 0,
-        "nee": 285,
+        "nee": 286,
         "nvt": 0,
         "na-openen": 0,
-        "zonderMeting": 31
+        "zonderMeting": 30
       },
       "wereld": {
-        "ja": 284,
+        "ja": 285,
         "zelf": 0,
         "nee": 1,
         "nvt": 0,
         "na-openen": 0,
-        "zonderMeting": 31
+        "zonderMeting": 30
       },
       "context": {
-        "ja": 285,
-        "zelf": 65,
+        "ja": 286,
+        "zelf": 83,
         "nee": 0,
         "nvt": 0,
         "na-openen": 0,
-        "zonderMeting": 31
+        "zonderMeting": 30
       },
       "object": {
         "ja": 0,
         "zelf": 0,
-        "nee": 283,
+        "nee": 284,
         "nvt": 0,
         "na-openen": 2,
-        "zonderMeting": 31
+        "zonderMeting": 30
       },
       "activiteit": {
         "ja": 0,
         "zelf": 0,
-        "nee": 285,
+        "nee": 286,
         "nvt": 0,
         "na-openen": 0,
-        "zonderMeting": 31
+        "zonderMeting": 30
       },
       "presence": {
         "ja": 0,
         "zelf": 0,
-        "nee": 285,
+        "nee": 286,
         "nvt": 0,
         "na-openen": 0,
-        "zonderMeting": 31
+        "zonderMeting": 30
       },
       "voortzetting": {
         "ja": 0,
         "zelf": 0,
-        "nee": 285,
+        "nee": 286,
         "nvt": 0,
         "na-openen": 0,
-        "zonderMeting": 31
+        "zonderMeting": 30
       },
       "hoofdactie": {
-        "ja": 62,
-        "zelf": 55,
-        "nee": 220,
+        "ja": 87,
+        "zelf": 82,
+        "nee": 196,
         "nvt": 3,
         "na-openen": 0,
-        "zonderMeting": 31
+        "zonderMeting": 30
       },
       "trust": {
         "ja": 0,
         "zelf": 0,
-        "nee": 285,
+        "nee": 286,
         "nvt": 0,
         "na-openen": 0,
-        "zonderMeting": 31
+        "zonderMeting": 30
       }
     },
     "acties": {
@@ -21317,8 +21389,7 @@
       }
     },
     "gebreken": {
-      "hoofdactie-dubbel": 1,
-      "hoofdactie-meervoudig": 1
+      "hoofdactie-meervoudig": 8
     }
   }
 }

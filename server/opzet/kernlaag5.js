@@ -109,8 +109,8 @@ Object.assign(kern, require('../kern/tiener')({ save, crypto }));
    kern (connecties) en geo, dus na Object.assign(kern, sociaal). */
 Object.assign(kern, maakOntmoeting({
   db, save, crypto, accounts, leeftijdVan, notify, sseToCustomer, sseToOffice,
-  connectieTussen: kern.connectieTussen, verbActief: kern.verbActief,
-  zijnVrienden: kern.zijnVrienden, codenaamVan: kern.codenaamVan, haversine
+  connectieTussen: kern.sociaalRelaties.connectieTussen, verbActief: kern.sociaalRelaties.verbActief,
+  zijnVrienden: kern.sociaalRelaties.zijnVrienden, codenaamVan: kern.codenaamVan, haversine
 }));
 /* RTG Podium (kern/podium.js): het eigen live-kanaal van De Salon. Strikt 18+
    achter dezelfde paspoortpoort als de ontmoetingen; een kanaal gaat pas open

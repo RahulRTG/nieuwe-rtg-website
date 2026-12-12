@@ -37,23 +37,15 @@ Object.assign(kern, require('../kern/ov').maakOv({
    alle vervoersvormen deelt, instelbare toewijzing, dispatch en bedrijfspendel.
    Vertrek en bestemming komen uit RTG zelf -- onze horeca, hotels en OV-haltes
    -- dus na ov gemount, dat de lijnen en haltes neerzet. */
-Object.assign(kern, require('../kern/mobiliteit').maakMobiliteit({
+Object.assign(kern, require('./mobiliteitsdiensten')({
   db, save, crypto, schoon, codenaamVan: kern.codenaamVan, haversine, etaMinutes,
   notify, findSupplier, logActivity, sseToOffice, sseToCustomer,
   // de kaartverkoop rekent af via dezelfde betaalkern en met dezelfde
   // OV-prijsformule als het uitchecken; geen tweede som, geen tweede grootboek
   pay: kern.pay, ovPrijsVan: kern.ovPrijsVan,
   // voor de dienstverbandcontrole bij zakelijke ritten; de kaartcode claimt atomair
-  accounts, bewerkCollectie: hulp.bewerkCollectie, afwezigOp
+  accounts, bewerkCollectie: hulp.bewerkCollectie, afwezigOp, zaakAbonnement: kern.zaakAbonnement
 }));
-/* DE APPBRUG: een app-rit wordt ook een vervoersOPDRACHT en komt zo op het
-   dispatchbord. HIER en niet in kern/lidacties, dat vóór mobiliteit staat en
-   opdrachtMaak dus niet kent. Zie MAATSTAF.md par. 7.5. */
-Object.assign(kern, {
-  appbrug: require('../kern/mobiliteit/appbrug')({
-    opdrachtMaak: kern.opdrachtMaak, opdrachtMet: kern.opdrachtMet, opdrachtNaar: kern.opdrachtNaar
-  })
-});
 
 /* RTG Navigatie (kern/navigatie.js): het huiseigen navigatiesysteem. Een eigen
    wegennet met A*-route, bocht-voor-bocht en ETA per vervoerwijze; bestemmingen
@@ -143,7 +135,7 @@ Object.assign(kern, require('../kern/webauthn').maakWebauthn({ db, save, account
    Na pay en sociaal gemount (gebruikt beide). */
 Object.assign(kern, require('../kern/wbw').maakWbw({
   db, save, crypto, schoon, codenaamVan: kern.codenaamVan,
-  connectieTussen: kern.connectieTussen, verbActief: kern.verbActief, pay: kern.pay, notify
+  connectieTussen: kern.sociaalRelaties.connectieTussen, verbActief: kern.sociaalRelaties.verbActief, pay: kern.pay, notify
 }));
 /* Het aanmeldgesprek (kern/aanmeldgesprek.js): Rahul vervangt het ouderwetse
    aanmeldformulier met een menselijk gesprek dat de velden voor de ene

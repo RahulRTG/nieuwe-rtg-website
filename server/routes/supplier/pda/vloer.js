@@ -4,7 +4,8 @@
    gedeelde context een keer bij het opstarten vanuit routes/supplier/pda.js. */
 const training = require('../../../training');
 module.exports = (kctx) => {
-  const { accounts, anthropic, app, crypto, db, findSupplier, logActivity, loginFails, managerOnly, noteFailedTry, notifySupplier, rememberSession, save, schoon, sseToSupplier, supplierAuth, supplierState, tooManyTries, orderMetRef, ordersVanZaak } = kctx;
+  const { accounts, anthropic, app, crypto, db, findSupplier, logActivity, loginFails, managerOnly, noteFailedTry, notifySupplier, rememberSession, save, schoon, sseToSupplier, supplierAuth, supplierState, tooManyTries } = kctx;
+  const { orderMetRef, ordersVanZaak } = kctx.transactiesZaak;
   require('./vloer-missies')(kctx);
 /* ============================================================================
    Service-uitmuntendheid: de zaak ziet welke gasten aandacht vragen en welke

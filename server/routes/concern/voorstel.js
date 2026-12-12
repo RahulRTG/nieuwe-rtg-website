@@ -10,8 +10,7 @@
    uitpakken van een pdf of een scan hoort in de bestandenlaag die daar al voor
    is, en deze route hoort niet de tweede plek te worden waar dat gebeurt. */
 module.exports = (kern, hulp) => {
-  const { app, auth, voorstelLees, voorstelBevestig, concernDiscovery,
-    concernDiscoveryNeem } = kern;
+  const { app, auth, concern } = kern;
   const { mijn, stuur, nietGevonden } = hulp;
 
   /* LEZEN. Legt niets vast; geeft kandidaten met hun vindplaats terug. */
@@ -19,7 +18,7 @@ module.exports = (kern, hulp) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
     const b = req.body || {};
-    stuur(res, voorstelLees(e, b.tekst, { bestand: b.bestand }));
+    stuur(res, concern.voorstelLees(e, b.tekst, { bestand: b.bestand }));
   });
 
   /* BEVESTIGEN. Alleen wat de mens heeft aangewezen wordt een feit, met bron
@@ -29,18 +28,18 @@ module.exports = (kern, hulp) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
     const b = req.body || {};
-    stuur(res, voorstelBevestig(e, String(b.voorstel || ''), b.kandidaten, req.session.key));
+    stuur(res, concern.voorstelBevestig(e, String(b.voorstel || ''), b.kandidaten, req.session.key));
   });
 
   /* DISCOVERY. Leest de bestaande onderneming van DEZE aanvrager -- de
      eigendomscontrole zit in de kern, op de onderneming, en niet hier op een
      id uit het lichaam. */
   app.post('/api/concern/discovery', auth, (req, res) => {
-    stuur(res, concernDiscovery(req.session.key, String((req.body || {}).onderneming || '')));
+    stuur(res, concern.concernDiscovery(req.session.key, String((req.body || {}).onderneming || '')));
   });
 
   app.post('/api/concern/discovery/neem', auth, (req, res) => {
     const b = req.body || {};
-    stuur(res, concernDiscoveryNeem(req.session.key, String(b.onderneming || ''), b));
+    stuur(res, concern.concernDiscoveryNeem(req.session.key, String(b.onderneming || ''), b));
   });
 };

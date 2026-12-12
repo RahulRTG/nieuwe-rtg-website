@@ -32,7 +32,13 @@
     link.href = '/ds/rtg-ds.css';
     doc.head.appendChild(link);
   }
-  const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+  /* Web Speech Recognition kan door de browserleverancier worden verwerkt.
+     In de harde AI-vrije stand leest elk scherm daarom het serverbesluit dat
+     vóór alle app-scripts is gezet, en raakt deze API niet eens aan. Ontbreekt
+     die serverpolicy, dan blijft de browserherkenning dicht: expliciet
+     toestaan is de enige open stand. */
+  const browserSpraakMag = !!(w.RTGAIBeleid && w.RTGAIBeleid.browserSpraakherkenning === true);
+  const SR = browserSpraakMag && (w.SpeechRecognition || w.webkitSpeechRecognition);
 
   /* De twee gezichten van de knop, een keer opgeschreven. Ze stonden drie keer
      uitgetypt, en dan gaat er ooit een van de drie afwijken. */

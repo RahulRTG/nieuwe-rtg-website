@@ -11,9 +11,11 @@ function maakLive({ db, bus, nextSseId, PERSONAS, sseToSupplier, sseToOffice, fi
   // van de afhankelijkheden; zonder (bijv. een unit-test met een eigen db-stub)
   // valt dit terug op de equivalente scan over de meegegeven db.
   const vanKlant = ordersVanKlant || (key => (db.data.orders || []).filter(o => (o.customerKey || o.customerTier) === key));
-  function sseToCustomer(key, event, data) {
-    // de live-laag stuurt waar een lid is en wat het besteld heeft
-    bus.publish('sse', { doel: 'key', match: key, event, data, id: nextSseId(),
+  function sseToCustomer(key, event, data, opties) {
+    // Gesprekstekst is vluchtig: dezelfde bus/ontvangerpoort, maar zonder id
+    // en dus zonder SSE-herhaalbuffer. Alle bestaande signalen houden hun id.
+    bus.publish('sse', { doel: 'key', match: key, event, data,
+      ...(opties && opties.vluchtig === true ? {} : { id: nextSseId() }),
       envelop: { classificatie: 'persoonsgegeven' } });
   }
 

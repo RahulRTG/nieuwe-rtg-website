@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer } = require('./helper');
+const { startServer, maakBetaaldRtgTestaccount } = require('./helper');
 
 let BASE, child;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-berichten-'));
@@ -28,7 +28,8 @@ test.after(() => {
 let teller = 0;
 async function lid() {
   const t = Date.now() + '' + (teller++);
-  const r = await json(await raw('/auth/register', { name: 'Lid ' + t, email: 'm' + t + '@v.test', phone: '06' + String(t).slice(-8), password: 'geheim123', geboortedatum: '1990-02-02', tier: 'rtg' }));
+  const r = await json(await raw('/auth/register', { name: 'Lid ' + t, email: 'm' + t + '@v.test', phone: '06' + String(t).slice(-8), password: 'geheim123', geboortedatum: '1990-02-02' }));
+  maakBetaaldRtgTestaccount(TMP, 'm' + t + '@v.test');
   return r.token;
 }
 
@@ -133,7 +134,7 @@ test('het gesprek zegt zelf welke bel van mij is (de client kent geen sessiesleu
   assert.equal(m.mij, true, 'mijn eigen bericht staat als van mij gemarkeerd');
 });
 
-test('zonder model: lokale samenvatting en afspraken, alleen creatief schrijven blijft dicht', async () => {
+test('zonder model: lokale samenvatting en afspraken, creatieve schrijfroute geeft een handmatige kaart', async () => {
   // de testserver draait zonder AI-sleutels, dus de uitwijkketen is leeg
   const { a, keyB, gelukt } = await tweeMetGesprek('zullen we morgen om drie uur?');
   assert.ok(gelukt);
@@ -154,10 +155,11 @@ test('zonder model: lokale samenvatting en afspraken, alleen creatief schrijven 
 
   const concept = await raw('/member/berichten/concept', { id: 'dm:' + keyB }, a);
   const cb = await json(concept);
-  assert.equal(concept.status, 503, 'nieuwe tekst verzinnen vraagt nog wel een model');
-  assert.equal(cb.ok, false);
-  assert.ok(/niet bereikbaar/i.test(cb.reden));
-  assert.equal(cb.concept, undefined);
+  assert.equal(concept.status, 200, 'zonder model blijft de antwoordroute bruikbaar als handmatige kaart');
+  assert.equal(cb.ok, true);
+  assert.equal(cb.handmatig, true);
+  assert.equal(cb.concept, '', 'de kaart is geen bericht dat per ongeluk verstuurd kan worden');
+  assert.equal(cb.werkkaart.uitvoering, 'handmatig');
 });
 
 test('de AI stelt op maar verstuurt nooit', async () => {

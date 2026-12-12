@@ -1,5 +1,6 @@
 'use strict';
 const SLEUTELS = { 'POST /api/experience/network': { leest: true },
+  'POST /api/bedrijf/overdracht/beeld': { leest: true }, 'POST /api/bedrijf/overdracht/wijzig': { velden: ['idem'] },
   'POST /api/bedrijf/ondernemen/financien': { leest: true }, 'POST /api/bedrijf/ondernemen/kassaldo': { velden: ['idem'] },
   'POST /api/bedrijf/ondernemen': { leest: true }, 'POST /api/bedrijf/ondernemen/scenario': { leest: true },
   'POST /api/werk-gast/beeld': { leest: true }, 'POST /api/werk-gast/besluit': { zelfdeVerzoek: true } };

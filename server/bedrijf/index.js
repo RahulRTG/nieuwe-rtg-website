@@ -121,6 +121,7 @@ module.exports = (kern) => {
   Object.assign(sctx, require('./ondernemen')(sctx));
   require('./ondernemen-factuurroutes')(sctx);
   require('./ondernemen-financien')(sctx);
+  require('./overdracht-routes')(sctx);
   sctx.hangProductieIdentiteit = productieIdentiteit.hang;
   sctx.leesExperienceWerkruimte = require('./experience')(sctx, productieIdentiteit);
   sctx.commandTransport = () => productieIdentiteit.productie ? 'experience' : 'legacy';

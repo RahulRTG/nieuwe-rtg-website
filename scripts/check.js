@@ -3544,6 +3544,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/bedrijf/ondernemen-factuurroutes.js', 'Canonieke factuur, opdrachtverwijzing en herhaalsleutel staan samen duurzaam vóór ontvangst; de verkopersbronnen worden op de commit bewaakt.'],
     ['server/bedrijf/ondernemen-financien.js', 'De eigen saldo-opgave en herhaalsleutel moeten samen bewaard zijn vóór ontvangst; dit is geen bankmutatie.'],
     ['server/bedrijf/taak-uren-routes.js', 'Uren, beoordeling, correctiehistorie en herhaalsleutel vormen één duurzame ontvangst.'],
+    ['server/bedrijf/overdracht-routes.js', 'Persoonlijk aanvaarde taakoverdracht, bronversie, historie en herhaalsleutel vormen één duurzame ontvangst.'],
     ['server/kern/facturatie/afwikkeling.js', 'Controleert vóór afwikkeling dat de aanroeper al in de verplichte duurzame bundel staat; opent zelf geen tweede bundel.'],
     ['server/bedrijf/praktijk-leverancier-routes.js', 'Leveranciersbeslissing en eenmalig gebruik moeten duurzaam staan vóór bevestiging.'],
     ['server/bedrijf/praktijk-betalen-routes.js', 'Betaalopdracht, ontvanger en hervatopties moeten duurzaam staan vóór extern netwerkverkeer.'],

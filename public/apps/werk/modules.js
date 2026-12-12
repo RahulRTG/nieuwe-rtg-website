@@ -180,8 +180,8 @@
   function laad() {
     C.begin();
     var id = $('mKeuze').value;
-    $('vModules').classList.toggle('ds-on-module', ['ondernemen', 'financien'].includes(id));
-    $('vModules').classList.toggle('wk-modules', !['ondernemen', 'financien'].includes(id));
+    $('vModules').classList.toggle('ds-on-module', ['ondernemen', 'financien', 'continuiteit'].includes(id));
+    $('vModules').classList.toggle('wk-modules', !['ondernemen', 'financien', 'continuiteit'].includes(id));
     var m = MODULES[id];
     if (!m) return;
     $('mTitel').textContent = m.titel;

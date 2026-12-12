@@ -33,6 +33,13 @@ for (const [pad,leest] of [['/api/werk-leverancier/beeld',true],['/api/werk-leve
   afgetekend:{door:'Codex: implementatie en geautomatiseerde controle, geen menselijke UX-goedkeuring',op:'2026-10-01'}
 };
 module.exports = { CONTRACTEN };
+for (const pad of ['beeld', 'wijzig']) CONTRACTEN['POST /api/bedrijf/overdracht/' + pad] = {
+  mutatieId: 'bedrijf.overdracht.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: pad === 'beeld' ? 'NOT_APPLICABLE' : 'PROTECTED',
+  nagekeken: 'Persoonlijke actuele projectrechten. Voorstellen vraagt mens en kennis; aanvaarden alleen door de vervanger. Canonieke taak, kennisversie, dagelijkse rolcontrole, bronafdruk en duurzame actorbon. Geen bevoegdheidstoekenning.',
+  bewijs: { op: '2026-12-12', gemeten: 'test/werk-overdracht.test.js en test/werk-overdracht-http.test.js: naamambiguiteit, rolvensters, bronwijziging, acceptatie, herhaling, herstart en intrekking.' },
+  afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
+};
 CONTRACTEN['POST /api/bedrijf/praktijk/stap'].nagekeken += ' Budget en meerwerk vragen persoonlijke financiële goedkeuring, huidige kostenbron en opdrachtversie; acceptatie behoudt de oorspronkelijke afspraak.';
 CONTRACTEN['POST /api/bedrijf/praktijk/stap'].bewijs = { op: '2026-12-12',
   gemeten: 'test/praktijk-aanpassing.test.js en test/praktijk-aanpassing-http.test.js: kosten zonder dubbeltelling, gewijzigde bron, oude schrijver, herhaling, herstart en ingetrokken financiële rechten; bestaande praktijkproeven blijven van toepassing.' };

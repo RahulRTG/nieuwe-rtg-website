@@ -90,7 +90,7 @@ module.exports = (sctx) => {
     if (p.praktijkRef && req.body.budget != null) return res.status(409).json({ error: 'Wijzig dit opdrachtbudget via Ondernemerssturing, met kostencontrole en bevestiging.' });
     const velden = {};
     if (req.body.budget != null) velden.budgetCenten = naarCenten(req.body.budget);
-    if (req.body.eigenaar != null) velden.eigenaar = schoon(req.body.eigenaar, 60);
+    if (req.body.eigenaar != null) sctx.zetWie(g.w, velden, 'eigenaar', schoon(req.body.eigenaar, 60));
     if (req.body.status != null) velden.status = schoon(req.body.status, 40);
     if (!Object.keys(velden).length)
       return res.status(400).json({ error: 'Er valt niets te wijzigen. Geef budget, eigenaar of status.' });

@@ -62,7 +62,7 @@
         knop('Open bron', 'data-on-module="' + link[r.blok] + '"') + '</li>').join('') + '</ul><p>' + d.gezondheid.gemeten.meetbaar + ' van ' +
         d.gezondheid.gemeten.van + ' signalen meetbaar.</p><ul>' + d.gezondheid.nietGemeten.map(r => '<li>' + e(r.id) + ': ' + e(r.reden) + '</li>').join('') + '</ul>' :
         '<p>Organisatiebrede cijfers vragen het recht voor cijferinzage.</p>') +
-      '<h3>Verder in uw organisatie</h3><div class="ds-on-acties">' + d.werkvelden.map(v => v.beschikbaar ? knop(v.naam, 'data-on-module="' + v.id + '"') :
+      '<h3>Verder in uw organisatie</h3><div class="ds-on-acties">' + knop('Afwezigheid en overdracht', 'data-on-module="continuiteit"') + d.werkvelden.map(v => v.beschikbaar ? knop(v.naam, 'data-on-module="' + v.id + '"') :
         '<span class="stil">' + e(v.naam) + ' · geen toegang</span>').join('') + '</div><h3>Wat dit overzicht nog niet kan vaststellen</h3><ul>' +
       d.grenzen.map(t => '<li>' + e(t) + '</li>').join('') + '</ul></section>';
   }

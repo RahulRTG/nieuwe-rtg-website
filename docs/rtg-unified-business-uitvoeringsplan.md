@@ -3294,3 +3294,77 @@ ongewijzigde oude afspraak en de mobiele bediening. De factuurketen blijft
 ook op desktop en mobiel getoetst. Bankreconciliatie, boekhoudkundige afsluiting,
 correctiefacturatie en de overige onderdelen van de 73-delige matrix blijven
 open waar hun eigen acceptatieketen nog niet bewezen is.
+
+## 106. Afwezigheid en persoonlijke taakoverdracht
+
+Deze uitbreiding werkt A06, X06 en X09 verder uit en sluit aan op G07 en H04/H05.
+De opdracht blijft alle 73 onderdelen daadwerkelijk bouwen. Dit is bewijs voor
+een werkende taakoverdracht, geen aftekening van de hele matrix of van een
+volledige vervanging van de ondernemer.
+
+### Vier weken afwezig: werk en ontbrekende verbindingen
+
+De bestaande WorkOS-module toont per persoon een gekozen periode, standaard
+vier weken. Zij leest de canonieke taken, inclusief achterstallig en ongedateerd
+werk, en volgt afhankelijke taken ook over meerdere stappen. Later werk,
+onzekere naamkoppelingen en werk zonder uitvoerder worden apart geteld. De
+tellingen betreffen de volledige selectie; taken en overdrachten hebben pagina's
+van 25. Voor onzekere koppelingen en afhankelijkheden staan de eerste 25 met
+het volledige aantal erbij. Er wordt geen volledig capaciteitsbeeld gesuggereerd.
+
+Dagelijks werk schrijft bij planning naast de naam een persoons-id als de naam
+precies één actief lid aanwijst. Een dubbele naam blijft onzeker. Een bevoegd
+persoon kan een oude taak zonder persoons-id expliciet verbinden; er vindt
+geen automatische naam-migratie plaats. Nieuwe praktijkprojecten houden de
+identiteit van hun eigenaar bij; de bestaande projectwijziging werkt naam en id
+samen bij. Planning en wijziging blijven via de bestaande gebeurtenissen lopen.
+
+### Voorstellen, zelf aannemen, controleren en teruggeven
+
+Een persoonlijk lid met personeels-, project- en kennisrechten stelt vervanging
+voor bij een open interne taak. Het voorstel verwijst naar één vervanger, een
+periode, een actuele versie uit de bestaande kennisbank en een werkinstructie.
+De kennis moet de hele periode geldig zijn. Alle benodigde rechten worden
+vandaag én voor iedere dag in het venster gecontroleerd; een gat tussen tijdelijke
+rollen, alleen-lezen of vertrek blokkeert de aanvaarding. Praktijktaken vragen
+ook klantrechten. Rollen worden door overdracht nooit toegekend.
+
+De vervanger aanvaardt vanuit zijn eigen account en legt vast welke proef hij
+deed. Hij bevestigt zelf zijn beschikbare inzet en controle van de instructie.
+Dat is een persoonlijke verklaring, geen onafhankelijke kwalificatie of
+automatische roosterreservering. Aanvaarden zet de bestaande taak direct op
+de vervanger, ook bij een later beginnend venster. Een toekomstige automatische
+wissel is niet ingebouwd. Andere personen kunnen niet namens hem accepteren.
+
+Een bronafdruk bindt het voorstel aan taak, planning, project, afhankelijkheden
+en kennisversie. Wijziging maakt het voorstel ongeldig. Na acceptatie verschijnt
+een nieuwe afwijking als controlepunt; de vervanger kan opnieuw bevestigen.
+Vervallen kennis en ingetrokken toegang blijven harde belemmeringen. Bewuste
+teruggave vraagt actuele toegang van de oorspronkelijke uitvoerder en
+overschrijft geen elders gewijzigde uitvoerder. Een gesloten taak kan zijn
+overdracht afsluiten zonder opnieuw te worden toegewezen.
+
+### Opslag, grenzen en proeven
+
+Voorstel en historie staan bij de bestaande taak. Iedere historieregel heeft
+een eigen rij-id en een verwijzing naar de overdracht: dezelfde rij-id voor
+alle stappen verloor oude stappen bij herladen uit de opslag. Een harde
+herstartproef heeft dit gevonden en bewaakt nu alle drie de stappen. Rechten
+en deelnemers worden ook vóór het teruggeven van een herhaalbon gecontroleerd.
+De mutatie en haar bon worden samen duurzaam bevestigd.
+
+Projecteigenaarschap, zichtbare kennis op naam en servicemeldingen blijven als
+afzonderlijke verantwoordelijkheden zichtbaar. Verlof, dienstverband,
+juridische volmachten, betaalbevoegdheid, vakbekwaamheid en externe accounts
+blijven bij hun eigen bronnen. De module trekt geen verlofsaldo af en beslist
+niet of iemand vrij mag. Een vertrek maakt een vervanger onbeschikbaar in het
+actuele beeld; het wist geen taak of historie. De volledige offboardingketen
+en overdracht van deze overige verantwoordelijkheden blijven vervolgwerk.
+
+De bediening staat in WorkOS als **Afwezigheid en overdracht**, bereikbaar vanuit
+Ondernemerssturing. `werk-overdracht.test.js`, `werk-overdracht-http.test.js`
+en `werk-overdracht.e2e.js` toetsen persoonsambiguïteit, tijdelijke rollen,
+bronwijziging, persoonlijke acceptatie, herhaling, herstart, intrekking en de
+bediening door twee accounts op 390 en 1440 pixels. Bestaande praktijk-, project-
+en gebeurtenisproeven bewaken de gewijzigde schrijvers. Dit vervangt geen
+PostgreSQL-productieproef of volledige releasekwalificatie in APPWERKT.

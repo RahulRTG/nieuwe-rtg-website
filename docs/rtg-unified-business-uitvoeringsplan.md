@@ -3230,3 +3230,27 @@ Dit herstelt de proefopstelling; productieprijzen, registratie, toegangsregels
 en prestatienormen veranderen niet. Een lokale betaalde-pasfixture bewijst
 geen echte betaling of lidmaatschapsuitgifte. De brede Beproeving en volledige
 CI moeten de geconsolideerde kandidaat opnieuw kwalificeren.
+
+## 113. Een botsend Service-zaaknummer overschaduwt geen bestaande hulpvraag
+
+De zaaknummerbron gebruikte slechts drie willekeurige bytes zonder controle
+tegen bestaande zaken. Een gecontroleerde herhaling van die bytes gaf twee
+verschillende melders hetzelfde nummer. De tweede zaak stond vooraan, waardoor
+opzoeken van het eerste nummer bij de tweede melder uitkwam. De ledenroute
+weigerde vervolgens terecht de inzage, maar de oorspronkelijke hulpvraag was
+langs zijn eigen nummer niet meer bereikbaar.
+
+Nieuwe nummers gebruiken 96 willekeurige bits en worden tegen de actuele
+Service-collectie gecontroleerd. Een botsing leidt tot een nieuwe poging; een
+vastgelopen bron wordt na een begrensd aantal pogingen geweigerd vóór opslag.
+De oude zaak en zijn tijdlijn blijven daarbij intact. Bestaande korte nummers
+worden niet hernummerd en blijven via dezelfde lezer bruikbaar. De routes
+behandelen nummers als verwijzingen; hun bestaande lengtebegrenzing laat de
+nieuwe vorm toe.
+
+De regressies injecteren dezelfde bytes, delen de actuele collectie tussen
+twee module-instanties en laten de nummerbron vastlopen. Ze controleren beide
+melders, behoud van de vorige zaak, het uitblijven van een opslagopdracht bij
+weigering en de leesbaarheid van oude verwijzingen. De bestaande Service-,
+meldings- en machtigingsproeven blijven onderdeel van de controle. Deze
+nummercontrole is geen nieuwe transactielaag of globale reserveringsdienst.

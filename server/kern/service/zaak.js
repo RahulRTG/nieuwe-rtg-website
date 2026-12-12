@@ -25,9 +25,9 @@
    veranderen, schrijft een regel in de tijdlijn; ./loop.js is de enige plek waar
    dat gebeurt.
 
-   HET NUMMER IS ZICHTBAAR EN ZEGT NIETS. SUP-4F2A81 is te noemen aan de
-   telefoon, komt in een mail te staan en verraadt niets over hoeveel zaken er
-   zijn of over wie de melder is. Het loopt daarom niet op.
+   HET NUMMER IS ZICHTBAAR EN ZEGT NIETS. Het verraadt niets over hoeveel
+   zaken er zijn of wie de melder is. Nieuwe nummers gebruiken 96 willekeurige
+   bits; oude korte verwijzingen zoals SUP-4F2A81 blijven leesbaar.
    ========================================================================== */
 'use strict';
 
@@ -46,7 +46,16 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
   const nu = () => klok.datum().toISOString();
   const schoon = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
   const inhoud = (s) => String(s || '').replace(/[^\p{L}\p{N}]/gu, '').length;
-  const nummer = () => 'SUP-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  function nummer() {
+    const bezet = new Set(lees().map(z => z.id));
+    // Ruime willekeur beperkt de kans op botsingen tussen afzonderlijke processen.
+    // Controleer ook de actuele collectie; blijf bij een defecte bron niet draaien.
+    for (let poging = 0; poging < 32; poging++) {
+      const id = 'SUP-' + crypto.randomBytes(12).toString('hex').toUpperCase();
+      if (!bezet.has(id)) return id;
+    }
+    return null;
+  }
 
   /* EEN VERWIJZING EN NOOIT GEGEVENS. Twee velden, allebei kort, allebei
      geschoond. Wie hier een derde veld bij wil, moet zich afvragen of hij niet
@@ -73,6 +82,8 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
     const titel = schoon(g.titel, 120);
     if (inhoud(titel) < 3) return { status: 400, error: 'Schrijf in een zin waar het over gaat.' };
     if (!g.melder) return { status: 400, error: 'Een zaak zonder melder kan niemand beantwoorden.' };
+    const id = nummer();
+    if (!id) return { status: 503, error: 'Er kon geen vrij zaaknummer worden gemaakt. Probeer het opnieuw.' };
 
     const p = prioriteit.bereken(g.termen || {});
     const triage = rahul.triage({ doelgroep, onderwerp: g.onderwerp, soort,
@@ -80,7 +91,7 @@ module.exports = function maakZaken({ db, save, crypto, rahul = require('./rahul
     const route = router.routeer({ doelgroep, onderwerp: triage.onderwerp, soort, prioriteit: p.prioriteit });
     const at = nu();
     const z = {
-      id: nummer(),
+      id,
       soort, doelgroep, kanaal,
       /* De melder is een SLEUTEL of een codenaam, nooit een naam. Deze laag
          kent geen mensen -- zie de kop van kern/ledenbalie.js, dezelfde regel. */

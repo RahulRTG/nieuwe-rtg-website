@@ -3092,3 +3092,6 @@ dienstverband en meldingen niet tot één transactie, kwalificeert geen externe
 loonbetaling en is geen productie-uitrol. De grenzen van §104–105 blijven
 gelden. De verplichte PostgreSQL-lijst wordt tegen alle aanwezige PG-proeven
 gecontroleerd, zodat een nieuw testbestand niet stil buiten CI kan vallen.
+De bestaande registervoorpoort selecteert nu ook de Experience-inventaris;
+haar bronafdruk liep eerder achter terwijl de lokale voorbereiding groen was.
+Een selectietegenproef bewaakt dat deze controle daadwerkelijk meedraait.

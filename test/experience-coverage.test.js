@@ -1,3 +1,4 @@
+// @rtg-registercontrole
 'use strict';
 
 const test = require('node:test');

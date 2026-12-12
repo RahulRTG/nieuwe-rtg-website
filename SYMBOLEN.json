@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-12",
-  "commit": "39f30c53c",
-  "seconden": 5,
+  "commit": "5fddfedf8",
+  "seconden": 4.8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -138989,10 +138989,10 @@
      "geexporteerd": false
     },
     {
-     "naam": "controle",
+     "naam": "controleReisbriefing",
      "soort": "functie",
      "lijn": 12,
-     "geexporteerd": true
+     "geexporteerd": false
     },
     {
      "naam": "beeld",
@@ -139237,7 +139237,7 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "snapshot",
+     "naam": "leesReisafrekenbron",
      "soort": "functie",
      "lijn": 34,
      "geexporteerd": "onbekend"
@@ -139314,7 +139314,7 @@
      "geexporteerd": "onbekend"
     },
     {
-     "naam": "controle",
+     "naam": "controleReisbronnen",
      "soort": "functie",
      "lijn": 41,
      "geexporteerd": "onbekend"
@@ -139615,10 +139615,10 @@
      "geexporteerd": false
     },
     {
-     "naam": "controle",
+     "naam": "controleAnnuleringsscenario",
      "soort": "functie",
      "lijn": 6,
-     "geexporteerd": true
+     "geexporteerd": false
     },
     {
      "naam": "publiek",
@@ -139867,10 +139867,10 @@
      "geexporteerd": false
     },
     {
-     "naam": "controle",
+     "naam": "controleReisprogramma",
      "soort": "functie",
      "lijn": 9,
-     "geexporteerd": true
+     "geexporteerd": false
     },
     {
      "naam": "start",
@@ -139897,10 +139897,10 @@
      "geexporteerd": false
     },
     {
-     "naam": "evaluatie",
+     "naam": "controleProgrammaEvaluatie",
      "soort": "functie",
      "lijn": 49,
-     "geexporteerd": true
+     "geexporteerd": false
     },
     {
      "naam": "hergebruik",

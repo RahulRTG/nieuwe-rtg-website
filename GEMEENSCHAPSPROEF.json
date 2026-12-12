@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T04:22:02.086Z",
-    "commit": "39f30c53c",
+    "op": "2026-12-12T04:29:58.400Z",
+    "commit": "5fddfedf8",
     "boomVuil": false,
-    "boomAnders": 25,
+    "boomAnders": 19,
     "instrument": "scripts/gemeenschapsproef.js",
     "node": "v26.15.0",
     "invoer": {
@@ -49,7 +49,7 @@
       "status": 200,
       "ziet": "alle vijf in de ledenlijst: true",
       "fout": null,
-      "ms": 7
+      "ms": 5
     },
     {
       "nr": 3,
@@ -73,7 +73,7 @@
       "status": 200,
       "ziet": "drager: {\"soort\":\"rtfpartner\",\"stand\":\"erkend\"}",
       "fout": null,
-      "ms": 5
+      "ms": 2
     },
     {
       "nr": 5,
@@ -85,7 +85,7 @@
       "status": 200,
       "ziet": "meldingen +1, stand: concept",
       "fout": null,
-      "ms": 8
+      "ms": 4
     },
     {
       "nr": 6,
@@ -97,7 +97,7 @@
       "status": 200,
       "ziet": "stand actief, verschilt: niets",
       "fout": null,
-      "ms": 4
+      "ms": 3
     },
     {
       "nr": 7,
@@ -109,7 +109,7 @@
       "status": 200,
       "ziet": "B ziet: actief, A ziet: actief, codenaam van de andere kant: false",
       "fout": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "nr": 8,
@@ -121,7 +121,7 @@
       "status": 200,
       "ziet": "in beraad/mijn: true",
       "fout": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "nr": 9,
@@ -182,7 +182,7 @@
       "status": 200,
       "ziet": "uitnodigingen per lid: 1,1,1,1,1, in de agenda: true",
       "fout": null,
-      "ms": 4
+      "ms": 5
     },
     {
       "nr": 14,
@@ -296,11 +296,11 @@
     "tweede": "een besloten genootschap met een eigen beheerder en een lid (geen drager)"
   },
   "ids": {
-    "genootschap": 1797049326011,
-    "tweede": 1797049326029,
-    "verbond": "vb0a5e960d5e780432",
-    "beraad": 1797049326046,
-    "bijeenkomst": 1797049326066
+    "genootschap": 1797049802009,
+    "tweede": 1797049802021,
+    "verbond": "vb201d974260588396",
+    "beraad": 1797049802033,
+    "bijeenkomst": 1797049802053
   },
   "telling": {
     "schakels": 15,

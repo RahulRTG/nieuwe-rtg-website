@@ -4,15 +4,10 @@
    ledensleutel in een URL. Elke bestandslezing toetst daarnaast de actuele
    toegang, installatie en versie; deze kaart kan die nooit vervangen. */
 const crypto = require('crypto');
-const fs = require('fs');
 const path = require('path');
+const { sleutel: sleutelbestand } = require('../../lib/sleutelbestand');
 function maakCelkaart(dir, nu) {
-  fs.mkdirSync(dir, { recursive: true });
-  const pad = path.join(dir, 'appstore-celkaart.key');
-  try { fs.writeFileSync(pad, crypto.randomBytes(32), { flag: 'wx', mode: 0o600 }); }
-  catch (e) { if (e.code !== 'EEXIST') throw e; }
-  const sleutel = fs.readFileSync(pad);
-  if (sleutel.length !== 32) throw new Error('De private celkaart heeft geen geldige sleutel.');
+  const sleutel = sleutelbestand(path.join(dir, 'appstore-celkaart.key'), 32);
   function geef(key, app, versie, verlening, toegang) {
     const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', sleutel, iv);
     const data = Buffer.from(JSON.stringify({ key, app, versie, verlening, toegang, tot: Date.parse(nu()) + 900000 }));

@@ -574,6 +574,9 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  // Deze HTTP-proef laadt haar scenario via test/lib. Haar onderwerp is het
+  // daadwerkelijke sollicitatiebesluit, met echte PostgreSQL voor de nulproef.
+  ['sollicitatie-aanname-http.pg.test.js', ['server/routes/supplier/werving/sollicitaties.js']],
   // Deze toetsen importeren via een doorgeefmodule of laden VM-bronnen uit
   // een namenlijst. Muteer het gedrag dat ze werkelijk uitvoeren.
   ['website-source-hash.test.js', ['scripts/lib/schermbron-hash.js']],

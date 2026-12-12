@@ -1,15 +1,15 @@
 {
  "stempel": {
-  "op": "2026-12-12T11:02:45.174Z",
-  "commit": "d722a50",
-  "boomVuil": false,
-  "boomAnders": 1,
+  "op": "2026-12-12T11:24:32.020Z",
+  "commit": "8d945d4",
+  "boomVuil": true,
+  "boomAnders": 7,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.18.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
+   "boomVuil": true,
    "ongecommitteInvoer": [],
    "bestanden": [
     "scripts/handlerwacht.js",
@@ -136,6 +136,10 @@
     "server/bedrijf/ondernemen-werk.js",
     "server/bedrijf/ondernemen.js",
     "server/bedrijf/oplosbaar.js",
+    "server/bedrijf/overdracht-beeld.js",
+    "server/bedrijf/overdracht-bron.js",
+    "server/bedrijf/overdracht-mutatie.js",
+    "server/bedrijf/overdracht-routes.js",
     "server/bedrijf/postbrug.js",
     "server/bedrijf/praktijk-aanpassing.js",
     "server/bedrijf/praktijk-betalen-routes.js",
@@ -6499,8 +6503,8 @@
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 666,
-  "bewaakt": 578,
+  "zonderBewakerslaag": 668,
+  "bewaakt": 580,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -6542,7 +6546,7 @@
   },
   {
    "naam": "poort",
-   "aantal": 100
+   "aantal": 102
   },
   {
    "naam": "familieVan",
@@ -7293,6 +7297,18 @@
   {
    "sleutel": "POST /api/bedrijf/ondernemen/scenario",
    "bestand": "server/bedrijf/ondernemen.js:101",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/overdracht/beeld",
+   "bestand": "server/bedrijf/overdracht-routes.js:13",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/overdracht/wijzig",
+   "bestand": "server/bedrijf/overdracht-routes.js:17",
    "staat": "bewaakt",
    "wacht": "poort"
   },

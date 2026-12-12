@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-12T11:29:19.788Z",
-   "commit": "e1fdc8c",
+   "op": "2026-12-12T12:35:13.370Z",
+   "commit": "d8ac7ca8",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1338,9 +1338,11 @@
      "server/kern/facturatie/afboeken.js",
      "server/kern/facturatie/afwikkeling.js",
      "server/kern/facturatie/btw.js",
+     "server/kern/facturatie/creditnota.js",
      "server/kern/facturatie/loket.js",
      "server/kern/facturatie/motor.js",
      "server/kern/factuur.js",
+     "server/kern/factuur/pdf.js",
      "server/kern/factuurcorrectie-gronden.js",
      "server/kern/factuurcorrectie.js",
      "server/kern/factuurcorrectie/afdracht.js",
@@ -1398,6 +1400,7 @@
      "server/kern/fiscaal/meegeleverd/index.js",
      "server/kern/fiscaal/preflight.js",
      "server/kern/fiscaal/rapporten.js",
+     "server/kern/fiscaal/regel-btw.js",
      "server/kern/fiscaal/regelbron.js",
      "server/kern/fiscaal/regelwacht-keuring.js",
      "server/kern/fiscaal/regelwacht.js",
@@ -2442,6 +2445,7 @@
      "server/kern/onderneming/debiteuren.js",
      "server/kern/onderneming/draaiend.js",
      "server/kern/onderneming/eersteklant.js",
+     "server/kern/onderneming/factuurposten.js",
      "server/kern/onderneming/fase.js",
      "server/kern/onderneming/index.js",
      "server/kern/onderneming/intake.js",
@@ -5193,6 +5197,7 @@
      "server/betaal/connect",
      "server/betaal/uitbetaalgate.json",
      "server/config",
+     "server/data",
      "server/db",
      "server/db/tx",
      "server/foundation",
@@ -5275,6 +5280,7 @@
      "server/kern/events",
      "server/kern/experience",
      "server/kern/facturatie",
+     "server/kern/factuur",
      "server/kern/factuurcorrectie",
      "server/kern/festival",
      "server/kern/fiscaal",
@@ -5780,6 +5786,9 @@
      },
      {
       "pad": "server/kern/facturatie"
+     },
+     {
+      "pad": "server/kern/factuur"
      },
      {
       "pad": "server/kern/factuurcorrectie"
@@ -6505,7 +6514,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "cb74d6ec263903d0",
+  "ROUTEBRON.json": "728b989864afe7d7",
   "IDEMPROEF.json": "a252ece47b856742",
   "IDEMBESLUIT.json": "c3f495b96c84074c",
   "HERSTEL.json": "50169a5e3712b535",
@@ -10275,7 +10284,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 42,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10314,7 +10323,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 60,
+    "regel": 65,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

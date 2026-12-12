@@ -3,10 +3,10 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-12T12:18:06.757Z",
-  "commit": "cc10deb6",
+  "op": "2026-12-12T12:35:25.744Z",
+  "commit": "d8ac7ca8",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 10,
   "instrument": "scripts/stillezing.js",
   "node": "v24.18.0",
   "invoer": {
@@ -2188,9 +2188,11 @@
     "server/kern/facturatie/afboeken.js",
     "server/kern/facturatie/afwikkeling.js",
     "server/kern/facturatie/btw.js",
+    "server/kern/facturatie/creditnota.js",
     "server/kern/facturatie/loket.js",
     "server/kern/facturatie/motor.js",
     "server/kern/factuur.js",
+    "server/kern/factuur/pdf.js",
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
     "server/kern/factuurcorrectie/afdracht.js",
@@ -2248,6 +2250,7 @@
     "server/kern/fiscaal/meegeleverd/index.js",
     "server/kern/fiscaal/preflight.js",
     "server/kern/fiscaal/rapporten.js",
+    "server/kern/fiscaal/regel-btw.js",
     "server/kern/fiscaal/regelbron.js",
     "server/kern/fiscaal/regelwacht-keuring.js",
     "server/kern/fiscaal/regelwacht.js",
@@ -3292,6 +3295,7 @@
     "server/kern/onderneming/debiteuren.js",
     "server/kern/onderneming/draaiend.js",
     "server/kern/onderneming/eersteklant.js",
+    "server/kern/onderneming/factuurposten.js",
     "server/kern/onderneming/fase.js",
     "server/kern/onderneming/index.js",
     "server/kern/onderneming/intake.js",
@@ -6329,6 +6333,9 @@
      "pad": "server/kern/facturatie"
     },
     {
+     "pad": "server/kern/factuur"
+    },
+    {
      "pad": "server/kern/factuurcorrectie"
     },
     {
@@ -7270,7 +7277,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4900,
+    "regel": 4901,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -7278,7 +7285,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5404,
+    "regel": 5405,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -7287,7 +7294,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5675,
+    "regel": 5676,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -7295,7 +7302,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5851,
+    "regel": 5852,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -7303,7 +7310,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5864,
+    "regel": 5865,
     "leest": [
      "NORM.json"
     ],
@@ -7311,7 +7318,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6079,
+    "regel": 6080,
     "leest": [
      "APPWERKT.json"
     ],

@@ -1,6 +1,6 @@
 # WorkOS — integratieplan voor de volledige ondernemerssuite
 
-Datum: 12 december 2026. Status: onderzoeks- en planningsbijlage. De uitvoeringsstand staat in het bestaande [uitvoeringsplan, paragrafen 103–104](rtg-unified-business-uitvoeringsplan.md#104-opdracht-uren-factuur-ontvangstopgave-en-liquiditeit). De gebruiker heeft expliciet gekozen voor het bouwen van alle 73 onderdelen; de gebouwde deelketens en resterende scope zijn daar onderscheiden. De matrix is de bredere opdracht en geen verklaring dat alle 73 functies zijn opgeleverd.
+Datum: 12 december 2026. Status: onderzoeks- en planningsbijlage. De uitvoeringsstand staat in het bestaande [uitvoeringsplan, paragrafen 103–105](rtg-unified-business-uitvoeringsplan.md#105-budgetbewaking-en-expliciet-akkoord-op-meerwerk). De gebruiker heeft expliciet gekozen voor het bouwen van alle 73 onderdelen; de gebouwde deelketens en resterende scope zijn daar onderscheiden. De matrix is de bredere opdracht en geen verklaring dat alle 73 functies zijn opgeleverd.
 
 ## 1. Doel, scope en gecontroleerde bron
 
@@ -12,7 +12,7 @@ Onderzochte GitHub-bron: [RahulRTG/nieuwe-rtg-website, main op 5503f2e80c1612eaf
 
 Dit plan sluit aan op het al aanwezige [RTG Next — Unified Business & Adaptive Intelligence-uitvoeringsplan](https://github.com/RahulRTG/nieuwe-rtg-website/blob/5503f2e80c1612eafea5bdb164fb34cae5af85b4/docs/rtg-unified-business-uitvoeringsplan.md), vooral §3, §8–10 en de vervolgincrementen tot §102. Het vervangt dat programma niet en begint de reeds gebouwde incrementen niet opnieuw. [AFBOUWPROGRAMMA.md](https://github.com/RahulRTG/nieuwe-rtg-website/blob/5503f2e80c1612eafea5bdb164fb34cae5af85b4/AFBOUWPROGRAMMA.md), [CONSOLIDATIE.md](https://github.com/RahulRTG/nieuwe-rtg-website/blob/5503f2e80c1612eafea5bdb164fb34cae5af85b4/CONSOLIDATIE.md) en de bestaande bronregisters blijven leidend.
 
-**Bewijsgrens:** de oorspronkelijke inventaris leest code, routes, documentatie en testinventaris. “Aanwezig” in de matrix betekent broncode aangetroffen; het betekent niet dat de complete productketen actueel operationeel is bewezen. De daaropvolgende implementatie en haar actuele unit-, HTTP- en browserproeven staan afzonderlijk in §103 van het uitvoeringsplan. Die deeloplevering kwalificeert niet automatisch de andere matrixrijen, PostgreSQL-productie of live providers.
+**Bewijsgrens:** de oorspronkelijke inventaris leest code, routes, documentatie en testinventaris. “Aanwezig” in de matrix betekent broncode aangetroffen; het betekent niet dat de complete productketen actueel operationeel is bewezen. De daaropvolgende implementatie en haar actuele unit-, HTTP- en browserproeven staan afzonderlijk in §103–105 van het uitvoeringsplan. Die deeloplevering kwalificeert niet automatisch de andere matrixrijen, PostgreSQL-productie of live providers.
 
 De dekking is expliciet: 63 functionele rijen uit de acht eerdere tabellen plus 10 overkoepelende voorzieningen, samen 73 verwijzingen naar de vorige productvisie. De tien voorzieningen overlappen bewust met de 63 functies; ze zijn geen tien extra backends. Dit is geen volledige inventaris van ieder Odoo-veld of iedere externe Odoo-app.
 

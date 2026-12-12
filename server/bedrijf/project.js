@@ -41,6 +41,10 @@ module.exports = (sctx) => {
      alleen afronden. Zie de kop van kern/geld/eenheid.js; de grens die hier
      stond blijft staan. */
   const naarCenten = (x) => Math.min(100000000, EENHEID.naarCenten(Math.max(0, Number(x) || 0)) || 0);
+  const projectZicht = (g, p) => {
+    if (g.rechten.includes('geld')) return p;
+    const uit = { ...p }; delete uit.budgetHistorie; delete uit.budgetVerwachting; return uit;
+  };
 
   /* ---------- projecten ---------- */
   app.post('/api/bedrijf/project/maak', (req, res) => {
@@ -65,7 +69,7 @@ module.exports = (sctx) => {
     werkBeginstand(g.w, 'project', p, ['status', 'eigenaar', 'werkvorm', 'budgetCenten']);
     log(g.w, g.l, 'project-gemaakt', p.id, naam);
     save();
-    res.json({ ok: true, project: p, eigenaarLet: eig.reden });
+    res.json({ ok: true, project: projectZicht(g, p), eigenaarLet: eig.reden });
   });
 
   /* DE WIJZIGROUTE, EN WAAROM ZIJ EEN REDEN EIST.
@@ -83,6 +87,7 @@ module.exports = (sctx) => {
     if (!p) return res.status(404).json({ error: 'Dat project kennen we niet.' });
 
     if (p.praktijkRef && req.body.status != null) return res.status(409).json({ error: 'Rond dit werk af via Dagelijks werk, met uitvoeringsbewijs.' });
+    if (p.praktijkRef && req.body.budget != null) return res.status(409).json({ error: 'Wijzig dit opdrachtbudget via Ondernemerssturing, met kostencontrole en bevestiging.' });
     const velden = {};
     if (req.body.budget != null) velden.budgetCenten = naarCenten(req.body.budget);
     if (req.body.eigenaar != null) velden.eigenaar = schoon(req.body.eigenaar, 60);
@@ -93,11 +98,11 @@ module.exports = (sctx) => {
     const r = werkVeld(g.w, 'project', p, velden,
       { actor: g.l.naam, reden: schoon(req.body.reden, 500), bron: 'werk/project' });
     if (!r.ok) return res.status(r.status).json(r);
-    if (!r.gewijzigd) return res.json({ ok: true, project: p, gewijzigd: 0, let: 'Er was niets veranderd.' });
+    if (!r.gewijzigd) return res.json({ ok: true, project: projectZicht(g, p), gewijzigd: 0, let: 'Er was niets veranderd.' });
 
     log(g.w, g.l, 'project-gewijzigd', p.id, Object.keys(velden).join(', '));
     save();
-    res.json({ ok: true, project: p, gewijzigd: r.gewijzigd,
+    res.json({ ok: true, project: projectZicht(g, p), gewijzigd: r.gewijzigd,
       gebeurtenissen: r.gebeurtenissen.map(x => ({ wat: x.eventType, van: x.van, naar: x.naar, reden: x.reden })) });
   });
 
@@ -135,7 +140,7 @@ module.exports = (sctx) => {
     if (id) {
       const p = eigenVeld(g.w.projecten || {}, id);
       if (!p) return res.status(404).json({ error: 'Dat project kennen we niet.' });
-      return res.json({ ok: true, project: p, voortgang: voortgang(g.w, p),
+      return res.json({ ok: true, project: projectZicht(g, p), voortgang: voortgang(g.w, p),
         taken: takenVan(g.w, p.id).sort((a, b) => String(a.deadline || '~').localeCompare(String(b.deadline || '~'))) });
     }
     res.json(lijst(g.w, req.body.werkvorm));

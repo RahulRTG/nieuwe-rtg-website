@@ -1,7 +1,9 @@
 'use strict';
 const V = require('./praktijk-vorm');
 const { werkFeit, werkBeginstand, werkVeld } = require('./gebeurtenis');
-module.exports = ({ rid, nu, dag, log, kern }) => {
+module.exports = sctx => {
+  const { rid, nu, dag, log, kern } = sctx;
+  const aanpassing = require('./praktijk-aanpassing')(sctx);
   const extern = require('./praktijk-extern')({ rid, nu, log });
   function vraag(w, actor, b) {
     const a = V.pak(w.praktijkAanbod, b.aanbodId);
@@ -43,6 +45,7 @@ module.exports = ({ rid, nu, dag, log, kern }) => {
     if (!p) return V.fout('Deze vraag is niet gevonden.', 404);
     const x = V.details(w, p);
     if (b.versie !== x.versie) return V.fout('Dit werk is gewijzigd. Vernieuw eerst het overzicht.', 409);
+    if (require('./praktijk-aanpassing').STAPPEN.includes(b.stap)) return aanpassing.pasAan(w, actor, p, x, b);
     if (b.stap === 'extern') return extern(w, actor, p, b);
     const reden = V.tekst(b.toelichting, 500);
     const van = x.stand;

@@ -33,6 +33,9 @@ for (const [pad,leest] of [['/api/werk-leverancier/beeld',true],['/api/werk-leve
   afgetekend:{door:'Codex: implementatie en geautomatiseerde controle, geen menselijke UX-goedkeuring',op:'2026-10-01'}
 };
 module.exports = { CONTRACTEN };
+CONTRACTEN['POST /api/bedrijf/praktijk/stap'].nagekeken += ' Budget en meerwerk vragen persoonlijke financiële goedkeuring, huidige kostenbron en opdrachtversie; acceptatie behoudt de oorspronkelijke afspraak.';
+CONTRACTEN['POST /api/bedrijf/praktijk/stap'].bewijs = { op: '2026-12-12',
+  gemeten: 'test/praktijk-aanpassing.test.js en test/praktijk-aanpassing-http.test.js: kosten zonder dubbeltelling, gewijzigde bron, oude schrijver, herhaling, herstart en ingetrokken financiële rechten; bestaande praktijkproeven blijven van toepassing.' };
 for (const pad of ['financien', 'kassaldo']) CONTRACTEN['POST /api/bedrijf/ondernemen/' + pad] = {
   mutatieId: 'bedrijf.ondernemen.' + pad, herkomst: 'mens', semantiek: { klasse: 'idempotent' },
   toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: pad === 'kassaldo' ? 'PROTECTED' : 'NOT_APPLICABLE',

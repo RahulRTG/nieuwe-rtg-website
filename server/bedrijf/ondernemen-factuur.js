@@ -31,6 +31,7 @@ module.exports = ({ kern, crypto, log }) => {
   function voorbereiding(g, b) {
     const d = bron(g, b); if (d.error) return d;
     if (d.x.factuurRef) return V.fout('Deze opdracht heeft al een factuur. Open de bestaande factuur.', 409);
+    if (d.x.wijzigingen?.some(r => r.stand === 'voorstel')) return V.fout('Handel het open wijzigingsvoorstel af vóór facturatie.', 409);
     if (!Number.isInteger(b.betaaltermijn) || b.betaaltermijn < 1 || b.betaaltermijn > 365)
       return V.fout('Kies een betaaltermijn van 1 tot 365 dagen.');
     if (!Array.isArray(b.regels) || !b.regels.length || b.regels.length > 60)

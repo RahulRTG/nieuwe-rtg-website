@@ -2,7 +2,7 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-12",
   "gemeten": {
-    "bestanden": 3392,
+    "bestanden": 3394,
     "domeinenTotaal": 817,
     "koopbareVormen": 640,
     "koopbareDomeinen": 137,
@@ -17,12 +17,12 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 128,
+    "optellingen": 129,
     "optelDomeinen": 64,
     "optelCenten": 70,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 53
+    "optelOnbekend": 54
   },
   "envelop": [
     "aantal",
@@ -3059,6 +3059,16 @@
       ]
     },
     {
+      "domein": "bedrijf",
+      "plekken": 4,
+      "waar": [
+        "server/bedrijf/beeld.js",
+        "server/bedrijf/klant-pijplijn.js",
+        "server/bedrijf/ondernemen-budget.js",
+        "server/bedrijf/ondernemen-geld.js"
+      ]
+    },
+    {
       "domein": "kern/commerce",
       "plekken": 3,
       "waar": [
@@ -3083,15 +3093,6 @@
         "server/kern/waarde/oormerk.js",
         "server/kern/waarde/reserve.js",
         "server/kern/waarde/samenstellen.js"
-      ]
-    },
-    {
-      "domein": "bedrijf",
-      "plekken": 3,
-      "waar": [
-        "server/bedrijf/beeld.js",
-        "server/bedrijf/klant-pijplijn.js",
-        "server/bedrijf/ondernemen-geld.js"
       ]
     },
     {

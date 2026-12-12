@@ -3228,3 +3228,69 @@ project-, debiteuren-, crediteuren-, kas-, uitgaven-, praktijk- en
 idempotentieproeven. De browserketen op 390 en 1440 pixels omvat schrijven en
 beoordelen van uren, factuur, PDF, deelontvangst, debiteur, saldo en sessiewissel.
 De scenario-browserproef bedient ook de optionele milieuvelden.
+
+## 105. Budgetbewaking en expliciet akkoord op meerwerk
+
+De uitvoeringsopdracht voor alle 73 onderdelen loopt door. Dit increment verdiept
+B04, E01, C03/C04 en H04/H05 op de bestaande project- en kansbronnen. Het is geen
+verklaring dat de gehele matrix klaar is.
+
+### Budget, verplichting en verwachting
+
+Het project blijft eigenaar van `budgetCenten`. Ondernemerssturing laat naast
+het budget goedgekeurde of betaald genoteerde uitgaven, wachtende uitgaven en
+nog niet door een uitgave gedekte leveranciersafspraken zien. Een exact
+gekoppelde leveranciersuitgave telt eenmaal in de kostenbasis. Een afwijkend
+bedrag of dubbelzinnige koppeling krijgt geen berekend totaal.
+
+Een persoonlijk bevoegd lid bevestigt budget, aanvullende kostenverwachting
+en reden via de bestaande duurzame praktijkmutatie. De verwachting betreft
+uitsluitend kosten bovenop de getoonde basis. De oorspronkelijke begroting en
+alle wijzigingen blijven bij het project bewaard. Een kostenwijziging,
+gewijzigde leveranciersafspraak of goedkeuringsstand maakt de verwachting
+verouderd; het verwachte totaal wordt dan niet meer als actueel getoond.
+Ontbrekende kosten blijven onbekend, ook bij een expliciet nulbudget.
+
+De oude algemene projectschrijver kan een praktijkbudget niet meer buiten
+deze controle aanpassen. De nieuwe begrotingsdetails zijn ook op de algemene
+projectleesroute afgeschermd voor rollen zonder financiële inzage. De bestaande
+projectvoortgang behoudt haar eerdere betekenis; geregistreerde kosten zijn
+hier geen complete boekhoudkundige werkelijke kostprijs.
+
+### Voorstel, klantbesluit en historie
+
+Meerwerk begint met een volledig nieuw voorstel en nieuw totaalbedrag bij de
+bestaande kans. Het oorspronkelijke akkoord en bedrag veranderen daarbij niet.
+Een bevoegd persoon legt daarna expliciet het klantakkoord of de afwijzing
+vast, met toelichting. Bij acceptatie blijft de volledige vorige afspraak in
+de historie staan. Een ander besluit of planning na het voorstel maakt dat
+voorstel verouderd: eerst intrekken, daarna opnieuw voorstellen.
+
+Een open wijzigingsvoorstel verhindert facturatie en het starten van een
+betaalverzoek. Een bestaande factuur, betaalopdracht of aangezet betaalverzoek
+wordt niet met een nieuw opdrachtbedrag overschreven. Voor die gevallen blijft
+een afzonderlijke correctie-/creditketen nodig. Bestaande gastlinks worden bij
+een wijziging ingetrokken; deze nieuwe meerwerkroute legt klantakkoord
+handmatig vast en verstuurt zelf niets. Kosteloos aanbod blijft kosteloos.
+
+### Bediening en verificatie
+
+Beide functies staan bij de opdracht in Ondernemerssturing, met bronversie,
+historie, verklaarde budgetoverschrijding en expliciete bevestiging. De
+herhaalsleutel hoort bij de persoon en dezelfde invoer. Rollen worden ook vóór
+het herhalen van een ontvangst opnieuw gecontroleerd. De browser bewaakt
+module- en sessiewisselingen.
+
+De bestaande universele reset in het zaakstijlblad is onder `rtg.reset`
+geplaatst: buiten een laag won hij ten onrechte van de
+componentruimte. De overige zaakstijlen blijven beschikbaar; dit is geen
+volledige DS-migratie van WorkOS.
+
+Proeven: `praktijk-aanpassing.test.js`, `praktijk-aanpassing-http.test.js` en
+`praktijk-aanpassing.e2e.js`, aangevuld met bestaande praktijk-, betaal-,
+ondernemers- en factuurproeven. Ze behandelen dubbele ontvangst, harde herstart,
+intrekking van rollen, bronwijziging, kostendeduplicatie, klantakkoord,
+ongewijzigde oude afspraak en de mobiele bediening. De factuurketen blijft
+ook op desktop en mobiel getoetst. Bankreconciliatie, boekhoudkundige afsluiting,
+correctiefacturatie en de overige onderdelen van de 73-delige matrix blijven
+open waar hun eigen acceptatieketen nog niet bewezen is.

@@ -26,3 +26,8 @@ test('bestaande factuur blijft leesbaar na annulering of verwijderde klant, met 
   assert.equal(a.f.vind(a.g, a.b).factuur.id, 'F1');
   a.o.supplierCode = 'ANDER'; assert.equal(a.f.vind(a.g, a.b).status, 404);
 });
+test('open meerwerk blokkeert facturatie van de oude afspraak tot het voorstel is afgehandeld', () => {
+  const a = wereld(); a.x.wijzigingen = [{ stand: 'voorstel' }];
+  assert.equal(a.f.voorbereiding(a.g, a.b).status, 409);
+  a.x.wijzigingen[0].stand = 'afgewezen'; assert.equal(a.f.voorbereiding(a.g, a.b).ok, true);
+});

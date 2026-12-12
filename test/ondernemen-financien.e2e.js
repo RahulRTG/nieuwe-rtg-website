@@ -7,6 +7,13 @@ for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en
   let f, browser;
   try {
     f = await fixture({ DEMO_SUPPLIER: 'KIKUNOI' }); await verkoper(f); const projectId = await f.maakWerk('Financiële klant');
+    if (width === 1440) {
+      assert.equal((await f.doe('stap', { projectId, versie: 3, stap: 'wijziging-voorstel', akkoord: true,
+        omschrijving: 'Workshop met rapport', bedragMinor: 18000, toelichting: 'Rapport gevraagd' })).status, 200);
+      const p = (await f.beeld()).body.opdrachten[0];
+      assert.equal((await f.doe('stap', { projectId, versie: p.versie, stap: 'wijziging-akkoord', akkoord: true,
+        wijzigingId: p.afspraak.wijzigingen[0].id, toelichting: 'Klant bevestigt 180 euro' })).status, 200);
+    }
     const taak = await f.api('/api/bedrijf/taak/maak', { ...f.eigenaar.context, projectId, titel: 'Advies uitvoeren', idem: crypto.randomUUID() });
     const controle = await f.lid('Urencontroleur', ['directie']);
     browser = await pw.chromium.launch(browserOpties(pw));
@@ -53,11 +60,11 @@ for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en
     await af.getByLabel('Toelichting').fill('Afschrift handmatig gecontroleerd');
     await af.getByRole('checkbox').check();
     await af.getByRole('button', { name: 'Opgave vastleggen' }).click();
-    await kaart.getByText('Openstaand: € 80,00', { exact: false }).waitFor();
+    await kaart.getByText('Openstaand: € ' + (width === 1440 ? '140' : '80') + ',00', { exact: false }).waitFor();
     await page.locator('#mKeuze').selectOption('financien');
     await page.getByRole('heading', { name: 'Kasvooruitblik · 13 weken', exact: true }).waitFor();
     assert.equal(await page.locator('#mLijst tbody tr').count(), 13);
-    assert.match(await page.locator('#mExtra').innerText(), /80,00/);
+    assert.ok((await page.locator('#mExtra').innerText()).includes((width === 1440 ? '140' : '80') + ',00'));
     await page.getByText('Eigen beginsaldo vastleggen', { exact: true }).click();
     const saldo = page.locator('[data-on-kassaldo]');
     await saldo.getByLabel('Door u gecontroleerd saldo in EUR').fill('500');

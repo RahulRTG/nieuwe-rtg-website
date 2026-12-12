@@ -74,6 +74,10 @@ module.exports = sctx => {
     await kern.bijeen(() => {
       const g = poort(req, res, ['inrichten', 'aanbod', 'delen'].includes(soort) ? 'werkruimte' : 'project');
       if (!g) return;
+      if (soort === 'stap' && require('./praktijk-aanpassing').STAPPEN.includes(req.body?.stap) &&
+          (g.directie || !g.l.id || !['geld', 'geld.goedkeuren'].every(recht => g.rechten.includes(recht)))) {
+        r = { ...V.fout('Budget en afspraakwijzigingen vragen een persoonlijk account met financiële goedkeuringsrechten.', 403), recht: 'geld.goedkeuren' }; return;
+      }
       if (['leverancier','betaalverzoek'].includes(soort) &&
           !['werkruimte','geld','geld.goedkeuren'].every(recht => g.rechten.includes(recht))) {
         r = V.fout('U heeft ook werkruimtebeheer en financiële goedkeuringsrechten nodig.',403); return;

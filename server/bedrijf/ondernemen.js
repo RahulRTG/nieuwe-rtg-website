@@ -43,6 +43,13 @@ module.exports = sctx => {
       const ts = taken.get(p.id) || [], x = V.details(w, p), r = werk.lees(w, p, ts, vandaag, index);
       if (financieel) {
         r.geld = geld(w, p, x, ts, uitgaven.get(p.id) || []);
+        r.budget = require('./ondernemen-budget')(p, r.geld);
+        r.afspraak = { voorstel: x.voorstel, wijzigingen: x.wijzigingen || [],
+          wijzigbaar: ['bevestigd', 'ingepland'].includes(x.stand) && !x.factuurRef && !x.betalingRef && !x.betaalVerzoek,
+          magWijzigen: !g.directie && !g.alleenLezen && g.rechten.includes('geld.goedkeuren') };
+        if (r.budget.ruimteMinor < 0) r.signalen.push({ code: 'budget', tekst: 'De ingevoerde kostenverwachting overschrijdt het budget.', rang: 0 });
+        if (r.budget.verwachting && !r.budget.verwachtingActueel) r.signalen.push({ code: 'begroting', tekst: 'Kostenbronnen zijn gewijzigd; herbeoordeel de aanvullende kostenverwachting.', rang: 1 });
+        if (x.wijzigingen?.some(a => a.stand === 'voorstel')) r.signalen.push({ code: 'meerwerk', tekst: 'Een wijzigingsvoorstel wacht op klantakkoord; de bestaande afspraak geldt.', rang: 0 });
         if (r.geld.afgesprokenMinor > 0 && r.geld.ontvangstMinor === null)
           r.signalen.push({ code: 'ontvangst', tekst: 'Ontvangst van het afgesproken bedrag is hier niet aangetoond.', rang: 2 });
         const wacht = r.geld.uitgaven.filter(u => u.stand === 'wacht op goedkeuring').length;

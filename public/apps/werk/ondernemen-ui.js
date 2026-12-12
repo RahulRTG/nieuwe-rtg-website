@@ -19,10 +19,11 @@
       '<h4>Gekoppelde uitgaven</h4>' + (g.uitgaven.length ? '<ul>' + g.uitgaven.map(u => '<li>' + e(u.omschrijving) + ' · ' + e(geld(u.bedragMinor, g)) +
         ' · ' + e(u.stand) + ' · kenmerk ' + e(u.id) + '</li>').join('') + '</ul>' : '<p>Geen uitgaven aan deze opdracht gekoppeld.</p>') +
       '<ul class="stil">' + g.onbekend.map(x => '<li>' + e(x.reden) + '</li>').join('') + '</ul>' +
+      window.RTGWorkAanpassing.budget(p) + window.RTGWorkAanpassing.afspraak(p) +
       window.RTGWorkOndernemenFormulieren.uitgave(p, mag) + window.RTGWorkOndernemenFormulieren.scenario(p) + window.RTGWorkFactuur.formulier(p);
   }
   function opdracht(p, d) {
-    return '<details class="ds-on-opdracht" data-on-project="' + e(p.id) + '"><summary><b>' + e(p.naam) + '</b> · ' + e(p.klant) +
+    return '<details class="ds-on-opdracht" data-on-project="' + e(p.id) + '" data-decimalen="' + e(p.geld?.decimalen ?? 2) + '"><summary><b>' + e(p.naam) + '</b> · ' + e(p.klant) +
       ' <span class="tag">' + e(p.stand) + '</span></summary><p>' + e(p.datum || 'Uitvoerdatum nog niet bepaald') +
       (p.locatie ? ' · ' + e(p.locatie) : '') + '</p>' +
       '<p>Voortgang: ' + p.taken.klaar + ' van ' + p.taken.totaal + ' taken klaar. ' + p.taken.geblokkeerd + ' geblokkeerd. ' +

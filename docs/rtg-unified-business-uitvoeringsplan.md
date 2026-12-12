@@ -3110,3 +3110,20 @@ De regressieproef controleert dezelfde betekenis voor het lid, het gezinsprofiel
 en de bestaande mailweg, zonder werkelijke berichten te versturen. De oude
 implementatie zakt op de uitnodiging en de ontbrekende besluitstatus. De
 ontvangers, bevoegdheden en kanaalvoorkeuren blijven bij hun bestaande eigenaren.
+
+## 108. De oorspronkelijke opslagweigering blijft leidend
+
+Twee productieprocessen kunnen dezelfde onderbroken activering hervatten. De
+eerste commit wint; de andere krijgt een databaseconflict. Een daaropvolgende
+opruimpoging probeerde in het al teruggedraaide verzoek een nieuwe accountstap
+te openen en overschreef daarmee de oorspronkelijke fout. De app kreeg zo een
+algemene 503 in plaats van de bestaande 409 voor gewijzigde gegevens.
+
+De accountgrens bewaart nu de eerste harde fout. De opruimpoging blijft geweigerd
+en kan geen accountwijziging bevestigen. Ook een gebroken auditspoor houdt zijn
+oorspronkelijke melding; een opgevangen fout kan geen succesvol antwoord worden.
+De productieproef pauzeert één worker vóór zijn activeringscommit, laat een
+tweede worker voorgaan en bewijst daarna conflict, veilige herhaling en precies
+één personeelsplek en arbeidsrelatie. De overige rollback-, herstart-, beëindigings-
+en intrekkingsproeven blijven groen. Dit is geen automatische clientretry en
+geen uitbreiding van de bevoegdheden of de juridische arbeidsrelatie.

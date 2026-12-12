@@ -27,8 +27,9 @@ function eisMutatie(onderdeel) {
     if (!e.onderdeel) e.onderdeel = String(onderdeel || 'accounts').slice(0, 80);
     const ctx = verzoekcontext.huidige();
     /* Ook als een oude route deze fout opvangt en een 2xx probeert te sturen,
-       houdt de centrale responsegrens het antwoord dicht. */
-    if (ctx && ctx.open) ctx.hardeFout = e;
+       houdt de centrale responsegrens het antwoord dicht. Een opruimpoging na
+       rollback mag het oorspronkelijke conflict of auditprobleem niet wissen. */
+    if (ctx && ctx.open && !ctx.hardeFout) ctx.hardeFout = e;
     throw e;
   }
 }

@@ -156,6 +156,32 @@ test('3. een conflict in PostgreSQL wordt 409 en draait de werkkopie terug', als
   } finally { await s.stop(); }
 }));
 
+test('een opruimfout na rollback bewaart het oorspronkelijke conflict of gebroken auditspoor', alsProductie(async () => {
+  process.env.NODE_ENV = 'test'; const u = await lidMet('opruimfout@proef.test'); process.env.NODE_ENV = 'production';
+  for (const [code, status] of [['PG_REQUEST_CONFLICT', 409], ['PG_AUDIT_KETEN_GEBROKEN', 503]]) {
+    const eerste = Object.assign(new Error('oorspronkelijke weigering'), { code, journaal: 'audit' });
+    const pool = nepPool();
+    const s = await server(app => app.post('/x', (_q, res) => {
+      S.zin('UPDATE users SET reset_hash = ? WHERE id = ?').run('voor-rollback', u.id);
+      const ctx = verzoekcontext.huidige();
+      require('../server/db/deelnemers').annuleer([...ctx.deelnemers.values()], false);
+      ctx.hardeFout = eerste;
+      // Een oude route probeert na rollback nog op te ruimen en slikt de fout.
+      assert.throws(() => S.zin('UPDATE users SET reset_hash = ? WHERE id = ?').run('opruimen', u.id),
+        { code: 'PG_ACCOUNTS_DEELNEMER_DUPLICAAT' });
+      res.json({ ok: true });
+    }), pool);
+    try {
+      const r = await fetch(s.basis + '/x', { method: 'POST' });
+      const body = await r.json();
+      assert.equal(r.status, status, 'de eerste fout bepaalt het antwoord');
+      if (code === 'PG_AUDIT_KETEN_GEBROKEN') assert.equal(body.reden, 'auditspoor-gebroken');
+      assert.equal(resetVan(u.id), null); assert.deepEqual(pool.zinnen, []);
+      assert.equal(transactie.bezet(), false);
+    } finally { await s.stop(); }
+  }
+}));
+
 test('4. een 4xx na de mutatie commit niets en draait terug', alsProductie(async () => {
   process.env.NODE_ENV = 'test'; const u = await lidMet('vier@proef.test'); process.env.NODE_ENV = 'production';
   let gevraagd = 0;

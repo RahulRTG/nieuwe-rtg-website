@@ -15,12 +15,27 @@ async function main() {
     accounts.createUserSync({ email, realName: 'Aanname PG', password: 'synthetische-proef-123', tier: 'guest' }));
   const lid = accounts.findByLogin(email), key = 'user-' + lid.id;
   const code = 'AANNAMEPG', sollicitatieId = 'aanname-accountcommit';
+  let pauzeerActivering = false, hervatActivering;
+  process.on('message', m => {
+    if (m?.soort === 'hervat-activering' && hervatActivering) hervatActivering();
+  });
+  const claimCommit = async (...args) => {
+    const ctx = require('../../server/db/verzoekcontext');
+    if (pauzeerActivering && ctx.deelnemersMetWerk(ctx.huidige()).length) {
+      pauzeerActivering = false;
+      await new Promise(resolve => {
+        hervatActivering = resolve; process.send({ soort: 'activering-klaar' });
+      });
+      hervatActivering = null;
+    }
+    return opslag.bewerkCollectie(...args);
+  };
   const findSupplier = c => (opslag.db.data.suppliers || []).find(s => s.code === c);
   const concern = require('../../server/kern/concern')({ db: opslag.db, save: opslag.save,
     bewerkCollectie: opslag.bewerkCollectie, crypto, findSupplier,
     schoon: (v, n) => String(v ?? '').trim().slice(0, n) });
   const werving = require('../../server/routes/supplier/werving/uitnodiging')({ kern: {
-    db: opslag.db, save: opslag.save, bewerkCollectie: opslag.bewerkCollectie, crypto, accounts,
+    db: opslag.db, save: opslag.save, bewerkCollectie: claimCommit, crypto, accounts,
     dienstverbandBronVoorAanname: concern.dienstverbandBronVoorAanname,
     dienstverbandUitAanname: concern.dienstverbandUitAanname,
     logActivity() {}, notifySupplier() {}
@@ -48,6 +63,7 @@ async function main() {
     if (inv.error && !inv.herhaald) return inv;
     return werving.neemAan(s, inv, key, sollicitatieId);
   });
+  route('/pauzeer-activering', () => { pauzeerActivering = true; return { ok: true }; });
   route('/beeindig', () => {
     const e = concern.employmentAlle().find(x => x.persoon === key);
     return concern.employmentBeeindig(e, new Date().toISOString().slice(0, 10));

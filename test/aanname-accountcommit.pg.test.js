@@ -34,9 +34,9 @@ test('aanname: productie-accountcommit, SQL-weigering, herstart en intrekking', 
     if (child.exitCode !== null || child.signalCode !== null) return;
     await new Promise(resolve => { child.once('exit', resolve); child.kill('SIGKILL'); });
   }
-  async function api(w, pad) {
+  async function api(w, pad, timeout = 20000) {
     const r = await fetch(w.base + pad, { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: '{}', signal: AbortSignal.timeout(20000) });
+      body: '{}', signal: AbortSignal.any([t.signal, AbortSignal.timeout(timeout)]) });
     return { status: r.status, body: await r.json() };
   }
   const inspectie = async w => {
@@ -76,7 +76,28 @@ test('aanname: productie-accountcommit, SQL-weigering, herstart en intrekking', 
     await t.test('herhaling herstelt dezelfde aanname en bevestigt account en dienstverband duurzaam', async () => {
       await stop(w.child); w = await start('na-schrijffout');
       assert.equal((await inspectie(w)).staff.length, 0, 'de koude cache volgt de geweigerde activering');
+      // Beide workers lezen dezelfde inactieve plek. De tweede commit eerst;
+      // de eerste moet een conflict melden, zonder een tweede plek of 503.
+      goed(await api(w, '/pauzeer-activering'));
+      const bereikt = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => { w.child.off('message', hoor); reject(Error('Activeringspauze niet bereikt')); }, 15000);
+        const hoor = m => { if (m?.soort === 'activering-klaar') {
+          clearTimeout(timer); w.child.off('message', hoor); resolve();
+        } };
+        w.child.on('message', hoor);
+      });
+      const lopend = api(w, '/aanname', 60000);
+      lopend.catch(() => {}); // hieronder afwachten, ook als het wachten op IPC faalt
+      let ander, tweede;
+      try {
+        await bereikt; ander = await start('tweede-schrijver');
+        tweede = goed(await api(ander, '/aanname'));
+      } finally { w.child.send({ soort: 'hervat-activering' }); }
+      const conflict = await lopend;
       const r = goed(await api(w, '/aanname')); staffId = r.staffId; employment = r.dienstverband.employment;
+      assert.equal(tweede.staffId, staffId); assert.equal(tweede.dienstverband.employment, employment);
+      await stop(ander.child);
+      assert.equal(conflict.status, 409, 'gelijktijdige activering blijft een conflict, geen opslagstoring');
       assert.ok(staffId); assert.ok(employment);
       const d = await lees();
       assert.equal(d.staff.length, 1, 'geen achtergelaten tweede personeelsplek');

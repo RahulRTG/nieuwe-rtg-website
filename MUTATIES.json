@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T23:42:51.036Z",
-    "commit": "789917509",
+    "op": "2026-12-12T00:02:29.961Z",
+    "commit": "edf2fa6c9",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 2,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -1305,11 +1305,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appmedia-integration-mutant-evidence/ronde-1/appstore-media.test.js.evidence.json",
-        "sha256": "bf1861d7e9fe16f1efea3620a4ee870a8edf4cc3c03959b5bc36ef6ac9d7cc65",
-        "commit": "4d8febc99d5d58106f85661594b1a9d4cf44c13a",
-        "sourceSha256": "3326aeee8b459c8be3d80498e5728a60ddbf31c6d0974fa40985abf6aeb525f6",
-        "testSha256": "b1231048b388f35d23076006f63721b1b20312e03f1ab3ef610e23b8991caad9"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/appmedia-delete-mutant-evidence/2/appstore-media.test.js.evidence.json",
+        "sha256": "f089c9af0686a983322bf0b1e03bf387f353e2c79947fe14dcd1409750e3dbf8",
+        "commit": "edf2fa6c9bd38188d39cb78ce8d2e64e8a62f1dd",
+        "sourceSha256": "a30cb90e7f411182157d12cf4a2bef113c1ef1310ee11b4e9f37f601ddcd04e5",
+        "testSha256": "0ebf56e2ad04a60ed81de9d3f0503d70835d122492e707e2a72823762a23e78a"
       }
     },
     "appstore-meting.test.js": {

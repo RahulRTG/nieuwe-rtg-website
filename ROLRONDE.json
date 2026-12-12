@@ -1,22 +1,22 @@
 {
   "stempel": {
-    "op": "2026-12-11T00:43:40.109Z",
-    "commit": "cdf194502",
+    "op": "2026-12-12T00:01:46.448Z",
+    "commit": "edf2fa6c9",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 0,
     "instrument": "scripts/rolronde.js",
-    "node": "v24.18.0"
+    "node": "v26.15.0"
   },
   "uitleg": "De rolronde: welke rol komt waar binnen, gevraagd aan een echte server in plaats van aan de brontekst. gaten MAG ALLEEN DALEN en gemeten mag ALLEEN STIJGEN -- zie scripts/rolronde.js. Dit is de VERTICALE scheiding; de horizontale (lid A tegen lid B) is de gluurder-trede van de ladder.",
-  "gedraaid": "2026-12-11T00:43:40.109Z",
+  "gedraaid": "2026-12-12T00:01:46.449Z",
   "meters": {
     "rolscheidingGaten": 0,
-    "rolscheidingGemeten": 2058
+    "rolscheidingGemeten": 2087
   },
-  "routesOnderzocht": 5208,
+  "routesOnderzocht": 5260,
   "sessieHersteld": 2,
   "publiekOfVroegGevalideerd": 182,
-  "andereRol": 2962,
+  "andereRol": 2985,
   "zonderAntwoord": [],
   "nietMeetbaar": [
     {
@@ -53,6 +53,11 @@
       "route": "POST /api/leerhuis/lees",
       "status": 503,
       "reden": "het leerhuis staat standaard uit; de rolronde zet geen organisatie- en Academy-bron op"
+    },
+    {
+      "route": "POST /api/ondertiteling/fragment",
+      "status": 503,
+      "reden": "automatische ondertiteling vereist het lokale spraakmodel"
     },
     {
       "route": "POST /api/site/domein",
@@ -633,6 +638,76 @@
       "na": 200
     },
     {
+      "route": "POST /api/appstore/eigen-inhoud",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/eigen-inhoud",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/feedback",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/feedback",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/feedback/hulp",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/feedback/hulp",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/feedback/meld",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/feedback/meld",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/feedback/terug",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/feedback/terug",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
       "route": "POST /api/appstore/installeer",
       "rol": "leverancier",
       "voor": 200,
@@ -683,6 +758,34 @@
     },
     {
       "route": "POST /api/appstore/landen",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/media/lees",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/media/lees",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/media/wis",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/media/wis",
       "rol": "kantoor",
       "voor": 200,
       "antwoord": 401,
@@ -773,6 +876,34 @@
       "na": 200
     },
     {
+      "route": "POST /api/appstore/persoon/feedback",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/feedback",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/feedback/antwoord",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/feedback/antwoord",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
       "route": "POST /api/appstore/persoon/intrekken",
       "rol": "leverancier",
       "voor": 200,
@@ -857,6 +988,202 @@
       "na": 200
     },
     {
+      "route": "POST /api/appstore/persoon/project/bewaar",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/project/bewaar",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/project/lees",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/project/lees",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/project/wis",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/project/wis",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/samen",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/samen",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/samen/besluit",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/samen/besluit",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/samen/media",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/samen/media",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/toegang",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/toegang",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/toegang/intrekken",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/toegang/intrekken",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/toegang/uitnodigen",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/persoon/toegang/uitnodigen",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/annuleer",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/annuleer",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/bezwaar",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/bezwaar",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/mijn",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/mijn",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/publiceer",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/publiceer",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/wis",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/samen/wis",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
       "route": "POST /api/appstore/tijdlijn",
       "rol": "leverancier",
       "voor": 200,
@@ -865,6 +1192,20 @@
     },
     {
       "route": "POST /api/appstore/tijdlijn",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/toegang/aanvaard",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/appstore/toegang/aanvaard",
       "rol": "kantoor",
       "voor": 200,
       "antwoord": 401,
@@ -4981,6 +5322,90 @@
     },
     {
       "route": "POST /api/contracten/mijn",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/doel",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/doel",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/evaluatie",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/evaluatie",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/export",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/export",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/overzicht",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/overzicht",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/proef",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/proef",
+      "rol": "kantoor",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/waarneming",
+      "rol": "leverancier",
+      "voor": 200,
+      "antwoord": 401,
+      "na": 200
+    },
+    {
+      "route": "POST /api/creator/waarneming",
       "rol": "kantoor",
       "voor": 200,
       "antwoord": 401,
@@ -20865,20 +21290,6 @@
       "na": 200
     },
     {
-      "route": "POST /api/ondertiteling/fragment",
-      "rol": "leverancier",
-      "voor": 200,
-      "antwoord": 401,
-      "na": 200
-    },
-    {
-      "route": "POST /api/ondertiteling/fragment",
-      "rol": "kantoor",
-      "voor": 200,
-      "antwoord": 401,
-      "na": 200
-    },
-    {
       "route": "POST /api/ondertiteling/stand",
       "rol": "leverancier",
       "voor": 200,
@@ -29969,23 +30380,47 @@
     "POST /api/appstore/context/klaarzet",
     "POST /api/appstore/context/lees",
     "POST /api/appstore/dossier",
+    "POST /api/appstore/eigen-inhoud",
+    "POST /api/appstore/feedback",
+    "POST /api/appstore/feedback/hulp",
+    "POST /api/appstore/feedback/meld",
+    "POST /api/appstore/feedback/terug",
     "POST /api/appstore/installeer",
     "POST /api/appstore/kanaal",
     "POST /api/appstore/koop",
     "POST /api/appstore/landen",
+    "POST /api/appstore/media/lees",
+    "POST /api/appstore/media/wis",
     "POST /api/appstore/mijn",
     "POST /api/appstore/open",
     "POST /api/appstore/persoon",
     "POST /api/appstore/persoon/aanvraag",
     "POST /api/appstore/persoon/cijfers",
     "POST /api/appstore/persoon/dossier",
+    "POST /api/appstore/persoon/feedback",
+    "POST /api/appstore/persoon/feedback/antwoord",
     "POST /api/appstore/persoon/intrekken",
     "POST /api/appstore/persoon/inzenden",
     "POST /api/appstore/persoon/journaal",
     "POST /api/appstore/persoon/naslag",
     "POST /api/appstore/persoon/omzet",
     "POST /api/appstore/persoon/proef",
+    "POST /api/appstore/persoon/project/bewaar",
+    "POST /api/appstore/persoon/project/lees",
+    "POST /api/appstore/persoon/project/wis",
+    "POST /api/appstore/persoon/samen",
+    "POST /api/appstore/persoon/samen/besluit",
+    "POST /api/appstore/persoon/samen/media",
+    "POST /api/appstore/persoon/toegang",
+    "POST /api/appstore/persoon/toegang/intrekken",
+    "POST /api/appstore/persoon/toegang/uitnodigen",
+    "POST /api/appstore/samen/annuleer",
+    "POST /api/appstore/samen/bezwaar",
+    "POST /api/appstore/samen/mijn",
+    "POST /api/appstore/samen/publiceer",
+    "POST /api/appstore/samen/wis",
     "POST /api/appstore/tijdlijn",
+    "POST /api/appstore/toegang/aanvaard",
     "POST /api/appstore/verleen",
     "POST /api/appstore/vernietig",
     "POST /api/appstore/weg",
@@ -30280,6 +30715,12 @@
     "POST /api/contract/teken",
     "POST /api/contract/weiger",
     "POST /api/contracten/mijn",
+    "POST /api/creator/doel",
+    "POST /api/creator/evaluatie",
+    "POST /api/creator/export",
+    "POST /api/creator/overzicht",
+    "POST /api/creator/proef",
+    "POST /api/creator/waarneming",
     "POST /api/cv/get",
     "POST /api/cv/save",
     "POST /api/dag",
@@ -31352,7 +31793,6 @@
     "POST /api/onderneming/voorraad",
     "POST /api/onderneming/werkruimte",
     "POST /api/onderneming/werving",
-    "POST /api/ondertiteling/fragment",
     "POST /api/ondertiteling/stand",
     "POST /api/onderwijs/advies",
     "POST /api/onderwijs/bewijs",

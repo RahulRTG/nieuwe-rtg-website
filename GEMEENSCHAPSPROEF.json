@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-11T23:43:45.523Z",
-    "commit": "789917509",
+    "op": "2026-12-12T00:03:26.424Z",
+    "commit": "edf2fa6c9",
     "boomVuil": false,
-    "boomAnders": 19,
+    "boomAnders": 23,
     "instrument": "scripts/gemeenschapsproef.js",
     "node": "v26.15.0",
     "invoer": {
@@ -49,7 +49,7 @@
       "status": 200,
       "ziet": "alle vijf in de ledenlijst: true",
       "fout": null,
-      "ms": 5
+      "ms": 4
     },
     {
       "nr": 3,
@@ -85,7 +85,7 @@
       "status": 200,
       "ziet": "meldingen +1, stand: concept",
       "fout": null,
-      "ms": 3
+      "ms": 4
     },
     {
       "nr": 6,
@@ -133,7 +133,7 @@
       "status": 200,
       "ziet": "2 inbreng zichtbaar",
       "fout": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "nr": 10,
@@ -145,7 +145,7 @@
       "status": 200,
       "ziet": "2 regels, elke inbreng gedekt: true",
       "fout": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "nr": 11,
@@ -157,7 +157,7 @@
       "status": 200,
       "ziet": "stand stemmen, eigen stem voor, tussenstand null",
       "fout": null,
-      "ms": 9
+      "ms": 8
     },
     {
       "nr": 12,
@@ -169,7 +169,7 @@
       "status": 200,
       "ziet": "eindstand aangenomen, 4 voor / 1 tegen / 1 onthouding",
       "fout": null,
-      "ms": 2
+      "ms": 3
     },
     {
       "nr": 13,
@@ -296,11 +296,11 @@
     "tweede": "een besloten genootschap met een eigen beheerder en een lid (geen drager)"
   },
   "ids": {
-    "genootschap": 1797032629127,
-    "tweede": 1797032629139,
-    "verbond": "vbd5dd524b6563398a",
-    "beraad": 1797032629150,
-    "bijeenkomst": 1797032629169
+    "genootschap": 1797033810076,
+    "tweede": 1797033810087,
+    "verbond": "vb58a79c9bf7aada9d",
+    "beraad": 1797033810098,
+    "bijeenkomst": 1797033810118
   },
   "telling": {
     "schakels": 15,

@@ -110,7 +110,11 @@ test('achtergrondkopie houdt een duurzame checkpoint niet vast tot haar Promise 
   } finally { await running; }
 });
 
-test('nieuwe app op teruggezette dag herstelt login en document zonder oorspronkelijke datamap', { timeout: 90000 }, async t => {
+// Twee volledige starts, vijf HTTP-verzoeken en twee nette stops hebben ieder
+// hun eigen begrensde helperbudget. Dit is een functionele herstelproef; de
+// afzonderlijke stagingproef bewaakt responstijd en beschikbaarheid.
+const herstelGeduld = 2 * require('./helper').opstartGeduld().ms + 5 * 15000 + 2 * 15000;
+test('nieuwe app op teruggezette dag herstelt login en document zonder oorspronkelijke datamap', { timeout: herstelGeduld }, async t => {
   const { startServer, stopNet } = require('./helper');
   const { randomBytes } = require('node:crypto');
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-backup-app-'));

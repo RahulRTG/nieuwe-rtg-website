@@ -22,7 +22,7 @@ test('twee gelijktijdige boekingen maken één canonieke open factuur en één o
   const r = await Promise.all([roep('boek'), roep('boek')]);
   r.forEach(x => assert.equal(x.status, 200, JSON.stringify(x.body)));
   geboekt = r[0].body.factuur; assert.equal(r[1].body.factuur.id, geboekt.id);
-  const beeld = await roep('beeld'); assert.equal(beeld.body.betaaldGenoteerd, false);
+  const beeld = await f.api('/api/bedrijf/ondernemen/factuur/beeld', body); assert.equal(beeld.body.betaaldGenoteerd, false);
   assert.ok(beeld.body.vervaldatum); assert.equal(beeld.body.factuur.id, geboekt.id);
   const canoniek = await f.api('/api/supplier/facturen/mijn', {}, v.supplier);
   assert.equal(canoniek.body.verkocht.filter(x => x.ref === geboekt.ref).length, 1);
@@ -59,7 +59,7 @@ let ontvangstBody;
 test('deelontvangst en geschil werken eenmaal door naar dezelfde factuur en kas', async () => {
   ontvangstBody = { ...f.eigenaar.context, projectId: id, soort: 'ontvangst', versie: 0, bedragMinor: 4000,
     datum: new Date().toISOString().slice(0, 10), referentie: 'AFSCHRIFT-1', reden: 'Ontvangst gecontroleerd', akkoord: true, idem: crypto.randomUUID() };
-  const dubbel = await Promise.all([roep('afwikkelen', ontvangstBody), roep('afwikkelen', ontvangstBody)]);
+  const dubbel = await Promise.all([f.api('/api/bedrijf/ondernemen/factuur/afwikkelen', ontvangstBody), roep('afwikkelen', ontvangstBody)]);
   dubbel.forEach(x => assert.equal(x.status, 200, JSON.stringify(x.body)));
   assert.equal(dubbel[0].body.afwikkeling.openMinor, 8000);
   assert.equal((await roep('afwikkelen', { ...ontvangstBody, idem: crypto.randomUUID(), versie: 1 })).status, 409);

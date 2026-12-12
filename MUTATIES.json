@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T12:46:11.810Z",
-    "commit": "7a77ba298",
+    "op": "2026-12-12T13:07:23.341Z",
+    "commit": "6e830d3df",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -21436,6 +21436,21 @@
         "commit": "7e71dac6590996898d8d388f714bec737a5f7835",
         "sourceSha256": "8f2c2d93b3268bf74c30fab88139ee6f13d444254a489da2a441c013fdfe4407",
         "testSha256": "b334086d44d42bd3eed6ecc39c55f1b47d2d8dbdc033d197b64c205e962e8df5"
+      }
+    },
+    "sqlite-fysieke-barriere.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/db/sqlite-barriere.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-sqlite-fysieke-barriere-mutatiebewijs/sqlite-fysieke-barriere.test.js.evidence.json",
+        "sha256": "5353b77ff31d7dacad60cdde87eb407d86f65a5efa5890070d1c5f1bcf6f11c7",
+        "commit": "6e830d3dfea75a2c5ba97631f94bc984e9db93a6",
+        "sourceSha256": "98dfc0ea38637ee05a44960b3f328b41730d8d4b7d91ba5841346dbca45d916c",
+        "testSha256": "08ac706e61b45eccf07d2784003ce326004155ce3b7735db2c27d65bf300f3c8"
       }
     },
     "sqlite-noop-barriere.test.js": {

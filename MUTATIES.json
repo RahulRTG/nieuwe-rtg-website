@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T11:38:52.359Z",
-    "commit": "30affc408",
+    "op": "2026-12-12T11:43:12.282Z",
+    "commit": "3e02b1b61",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -1930,17 +1930,17 @@
     },
     "backup-sqlite-snapshot.test.js": {
       "soort": "gericht",
-      "staat": "al rood",
+      "staat": "gezakt",
       "module": "server/opzet/backup-sqlite.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 0,
-      "geprobeerd": 0,
+      "gezakt": 4,
+      "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-backup-definitief-mutatiebewijs/backup-sqlite-snapshot.test.js.evidence.json",
-        "sha256": "eaa35572625511cd33e4c31ef4aabbbd94619b0de3cfbc8ed809e3dcc1c88fec",
-        "commit": "30affc4088757ecb3d54713ab55e2566ea442d7b",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-backup-herstelbudget-mutatiebewijs/backup-sqlite-snapshot.test.js.evidence.json",
+        "sha256": "c8d52086a8be90b78f9adceef80f36cf187df4083751129f6ea8261bc7ae308d",
+        "commit": "3e02b1b61611aa08200f6e4d625b042d210b2d30",
         "sourceSha256": "b96bd813dd786e24376da313e751e156b4da4f85e4435759d6008dd6ff0e13bc",
-        "testSha256": "799934401f543eb42d2519c06779df326da831ef3d2e7bc344bad863efbe8fcd"
+        "testSha256": "970aa6703851456cda7ca72d33f3a0bcd2b733cddec29817e3fe4023126609ef"
       }
     },
     "backupstand.test.js": {

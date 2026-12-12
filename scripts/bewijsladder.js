@@ -78,6 +78,7 @@ const LADDER = [
       /nieuweroutes\.js$/] },
   { id: 'geraakt', naam: 'Wat kan deze wijziging raken', wat: 'de affected-graaf: welk bewijs moet opnieuw',
     patronen: [/impactbereik\.js$/, /veranderbereik\.js$/, /attributie\.js$/, /toetsroutes\.js$/, /verstrengeling\.js$/, /activering\.js$/,
+      /pr-ready\.js$/,
       /* De Evidence Engine is dezelfde sport op bewijsniveau: basisbewijs
          vinden, impact classificeren, geselecteerd herbewijzen en fail-closed
          het eindoordeel vellen. Eén familiepatroon voorkomt een nieuwe restbak

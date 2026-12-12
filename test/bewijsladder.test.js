@@ -1,3 +1,4 @@
+// @rtg-registercontrole
 /* ============================================================================
    DE BEWIJSLADDER -- levert dit huis nog elk soort bewijs, en waar?
 

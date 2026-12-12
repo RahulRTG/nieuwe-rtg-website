@@ -2,20 +2,20 @@
   "uitleg": "Gemeten door scripts/handelingsklasse.js (npm run handelingsklasse) over de paden in EXECUTION_MAP.json. `risicoGemarkeerd` en `omkeerbaarGemeten` zijn de ratels en mogen alleen OMHOOG; ze tellen alleen routes waarover een bron werkelijk iets zegt.",
   "grens": "`ongemarkeerd` is geen laag risico maar de vaststelling dat geen grens in dit huis deze route aanwijst, en `onbekend` is geen onomkeerbaar maar een niet beproefde terugweg. Ze staan daarom apart en worden niet bij het gemarkeerde opgeteld.",
   "gemeten": {
-    "paden": 5476,
+    "paden": 5528,
     "risicoGemarkeerd": 283,
     "omkeerbaarGemeten": 56,
     "beproefdePaden": 56
   },
   "risicoVerdeling": {
     "geen": 64,
-    "ongemarkeerd": 5193,
+    "ongemarkeerd": 5245,
     "verhoogd": 112,
     "hoog": 107,
     "onbekend": 0
   },
   "omkeerbaarVerdeling": {
-    "onbekend": 5420,
+    "onbekend": 5472,
     "compensatie": 42,
     "exact": 14
   }

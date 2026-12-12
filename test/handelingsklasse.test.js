@@ -1,3 +1,4 @@
+// @rtg-registercontrole
 /* WAT VOOR HANDELING IS DIT? (server/kern/handelingsklasse.js, TAKEN.md 4.71)
 
    WAT HIER OP HET SPEL STAAT. `risicoklasse` en `omkeerbaarheid` waren twee van

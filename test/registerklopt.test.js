@@ -25,7 +25,8 @@ test('de afleiding vindt de toetsen die registers tegen een verse meting houden'
     'een poort die niets vindt, laat alles door. Is de melding hernoemd, pas dan MERK aan.');
   /* De twee die deze poort hebben opgeleverd horen er sowieso in te zitten:
      zij zakten in CI terwijl `npm run check` lokaal groen stond. */
-  for (const n of ['magnaatlab.test.js', 'capabilities.test.js', 'sprongindex.test.js', 'executionmap.test.js']) {
+  for (const n of ['magnaatlab.test.js', 'capabilities.test.js', 'sprongindex.test.js', 'executionmap.test.js',
+    'bewijsladder.test.js', 'handelingsklasse.test.js']) {
     assert.ok(namen.includes(n), n + ' zit niet in de afleiding, terwijl juist die toets deze poort opleverde');
   }
 });

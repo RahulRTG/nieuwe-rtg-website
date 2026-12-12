@@ -35,10 +35,18 @@ module.exports = ctx => {
     return null;
   }
 
-  function maakInvite(supplier, actor, { naam, role, func, idem }) {
+  function maakInvite(supplier, actor, { naam, role, func, idem, aanname }) {
+    // Alleen de sollicitatieroute levert deze bron uit haar opgeslagen rij.
+    // Zij is geen credential en komt niet in publiek(inv) of het verzoeklichaam.
+    if (aanname && (typeof aanname.sollicitatieId !== 'string' || !aanname.sollicitatieId ||
+        aanname.sollicitatieId.length > 128 || !Number.isSafeInteger(aanname.memberId) ||
+        aanname.memberId < 1 || idem !== 'sollicitatie:' + aanname.sollicitatieId))
+      return { status: 400, error: 'De sollicitatiebron is ongeldig.' };
+    const bronAanname = aanname ? { sollicitatieId: aanname.sollicitatieId, memberId: aanname.memberId } : null;
     const actorNaam = String(actor && actor.name || 'manager').slice(0, 100);
     const fingerprint = JSON.stringify({ naam: naam || null,
-      role: role === 'manager' ? 'manager' : 'staff', func: func || null });
+      role: role === 'manager' ? 'manager' : 'staff', func: func || null,
+      ...(bronAanname ? { aanname: bronAanname } : {}) });
     const nu = Date.now();
     return transactie(bron => {
       const lijst = lijstVan(bron, supplier.code), heel = hele(bron, supplier.code);
@@ -68,7 +76,8 @@ module.exports = ctx => {
       const inv = { id, supplierCode: supplier.code, naam: naam || null,
         role: role === 'manager' ? 'manager' : 'staff', func: func || null,
         door: actorNaam, uitgever_staff: plekVan(actor), toegang: gemaakt.toegang, claim: null, code_historie: [],
-        idem_hash: ih, idem_fingerprint: ih ? fingerprint : null, dubbel_hash: dubbelHash };
+        idem_hash: ih, idem_fingerprint: ih ? fingerprint : null, dubbel_hash: dubbelHash,
+        ...(bronAanname ? { aanname: bronAanname } : {}) };
       lijst.push(inv);
       return Object.assign({ ok: true, kassacode: gemaakt.code }, publiek(inv));
     });

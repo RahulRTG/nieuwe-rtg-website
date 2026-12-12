@@ -2857,7 +2857,7 @@ afgeronde hiringworkflow:
 
 | Schakel | Bestaande schrijver | Nog te verbinden bewijs |
 |---|---|---|
-| Sollicitatie → personeelsuitnodiging | `routes/supplier/werving/sollicitaties.js`, `maakInvite`/`neemAan` | De sollicitatieketen schrijft zaakpersoneel; een WorkOS-contract- of Concern-employmentkoppeling volgt niet uit deze route. |
+| Sollicitatie → personeelsuitnodiging | `routes/supplier/werving/sollicitaties.js`, `maakInvite`/`neemAan` | `uitnodiging-na.js` roept de bestaande Concern-brug aan wanneer de zaak aan een entiteit hangt. Een WorkOS-contractreferentie en duurzame afronding van alle vervolgstappen ontbreken nog; zie §103 voor aannameherstel. |
 | Concern-uitnodiging → dienstverband | `kern/concern/uitnodiging.js` → `employmentNieuw` | De acceptatie bewaart een employment-id, maar geeft geen WorkOS-contractreferentie mee. |
 | Arbeidscontract | `bedrijf/contract.js` + regelpoort | Voorwaarden en verklaringen zijn beschermd; een vrije wederpartijnaam is geen geverifieerde koppeling aan medewerker of employment. |
 | Instroomcontrole | `bedrijf/indienst.js` | Meet werkruimtelid, actuele rollen en apparatuur; drie stappen blijven expliciete menselijke verklaringen, geen Learning-/rooster-/payrollbewijzen. |
@@ -2959,3 +2959,34 @@ slagen. Zes PostgreSQL-resultaten, 21 requestcontexttests en twaalf bestaande
 contracttests slagen zonder skips. De nieuwe contexttest vangt bovendien een
 echte bronmutatie. Dit kwalificeert deze contractgrens op PostgreSQL; de overige
 proces- en productiegrenzen uit §101 blijven open.
+
+## 103. Een onderbroken aanname vanuit de app hervatten
+
+De sollicitatieroute gaf eerst een eenmalige uitnodiging uit en koppelde pas
+daarna het account. Na een onderbreking blokkeerde dezelfde aanname op de reeds
+uitgegeven code. Een nieuwe uitnodiging draagt nu de oorspronkelijke
+sollicitatie-id en het bijbehorende account. De route leest die bron uit de
+opgeslagen sollicitatie; een manager kan geen andere identiteit in het verzoek
+meegeven. De bestaande claimmotor hervat dezelfde personeelsplek zonder code
+of pincode opnieuw te tonen. De bronreferentie blijft buiten het publieke beeld.
+
+Een mislukte accountkoppeling wordt niet langer als aangenomen gemeld. Na een
+geslaagde aanname geeft herhaling dezelfde personeelsplek terug zonder opnieuw
+de aannameberichten te versturen. Intrekking, ontslag, een inactief account en
+een andere sollicitatie of zaak blijven weigeringen. Een onbekende opdracht
+wordt 400, geen impliciete afwijzing; een aangenomen sollicitatie terugzetten
+naar afgewezen of uitgenodigd wordt 409.
+
+De HTTP-proeven gebruiken echte accounts en afzonderlijke testopslag op SQLite
+en PostgreSQL. Zij onderbreken de personeelsactivatie na de duurzame claim,
+controleren de 503 en de ongewijzigde sollicitatiestatus, en hervatten in een
+nieuw serverproces. Herhaling, gelijktijdige herstelverzoeken en ontslag worden
+eveneens getoetst. De activatiefout wordt door een testfixture geïnjecteerd;
+dit is geen bewijs van iedere mogelijke SQL-fout of ieder crashmoment.
+
+Dit betreft nieuwe uitnodigingen met een expliciete sollicitatiebron. Oude
+uitnodigingen krijgen geen gegiste bronkoppeling. De Concern-brug bestond al;
+de eerdere tabel overschatte wat daar ontbrak. Deze wijziging rondt de volledige
+keten naar WorkOS-contract, opleiding, rooster en loon nog niet af en maakt
+de vervolgeffecten na personeelsactivatie niet tot één transactie. Geen
+schermen, frontendwijzigingen, productstatusverhoging of productie-uitrol.

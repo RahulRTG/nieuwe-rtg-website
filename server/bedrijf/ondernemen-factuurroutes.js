@@ -27,7 +27,7 @@ module.exports = sctx => {
       const v = factuur.verkoper(g); if (v.error) { r = v; return; }
       const p = V.project(g.w, b.projectId), x = V.details(g.w, p);
       if (x?.factuurRef) { const bestaand = factuur.vind(g, b); if (bestaand.error) { r = bestaand; return; } }
-      r = praktijk.wijzig(g, 'factuur', b, () => factuur.boek(g, b));
+      r = praktijk.wijzig(g, b.documentSoort === 'creditnota' ? 'creditnota' : 'factuur', b, () => factuur.boek(g, b));
     }, { duurzaam: true });
     if (r) stuur(res, r);
   });
@@ -37,6 +37,11 @@ module.exports = sctx => {
     stuur(res, r.error ? r : { ok: true, factuur: kern.facturatie.publiek(r.factuur),
       betaaldGenoteerd: r.factuur.betaald === true, vervaldatum: r.factuur.vervaldatum,
       afwikkeling: kern.facturatie.afwikkeling(r.factuur),
+      creditruimte: kern.facturatie.creditruimte(r.factuur),
+      creditnotas: (r.factuur.afwikkelingen || []).filter(x => x.soort === 'creditnota').map(x => {
+        const c = kern.facturatie.vind(x.creditnotaId);
+        return c?.creditVan?.id === r.factuur.id && c.verkoper.code === r.factuur.verkoper.code ? kern.facturatie.publiek(c) : { ontbreekt: true };
+      }),
       let: 'Een betaalnotitie is geen onafhankelijke bankreconciliatie.' });
   });
   app.post('/api/bedrijf/ondernemen/factuur/afwikkelen', async (req, res) => {
@@ -60,6 +65,12 @@ module.exports = sctx => {
   app.post('/api/bedrijf/ondernemen/factuur/pdf', (req, res) => {
     const g = poort(req, res); if (!g) return;
     const r = factuur.vind(g, req.body || {}); if (r.error) return stuur(res, r);
+    if (req.body?.creditnotaId) {
+      const c = kern.facturatie.vind(req.body.creditnotaId);
+      if (!c || c.documentSoort !== 'creditnota' || c.creditVan?.id !== r.factuur.id || c.verkoper.code !== r.factuur.verkoper.code ||
+          !r.factuur.afwikkelingen?.some(x => x.creditnotaId === c.id)) return stuur(res, V.fout('Geen passende creditnota gevonden.', 404));
+      r.factuur = c;
+    }
     res.set('Content-Type', 'application/pdf');
     res.set('Content-Disposition', 'attachment; filename="' + r.factuur.nummer.replace(/[^\w.-]/g, '') + '.pdf"');
     res.send(kern.facturatie.pdf(r.factuur));

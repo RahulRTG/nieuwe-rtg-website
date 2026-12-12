@@ -45,11 +45,12 @@
     const k = ev.target.closest('[data-on-factuur-pdf]'); if (!k || k.disabled) return;
     const geldig = C.binding(), uit = k.nextElementSibling; k.disabled = true;
     try {
-      const r = await K.api('/api/bedrijf/ondernemen/factuur/pdf', { projectId: k.dataset.onFactuurPdf });
+      const r = await K.api('/api/bedrijf/ondernemen/factuur/pdf', { projectId: k.dataset.onFactuurPdf,
+        ...(k.dataset.onCreditPdf ? { creditnotaId: k.dataset.onCreditPdf } : {}) });
       if (!geldig() || !r.isActueel() || !k.isConnected) return;
       if (r.status !== 200 || !(r.body instanceof Blob)) throw new Error(r.body.error || 'Download niet beschikbaar.');
       const url = URL.createObjectURL(r.body), a = document.createElement('a');
-      a.href = url; a.download = 'factuur.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      a.href = url; a.download = k.dataset.onCreditPdf ? 'creditnota.pdf' : 'factuur.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (err) { if (geldig() && k.isConnected) uit.textContent = err.message; }
     finally { k.disabled = false; }
   });

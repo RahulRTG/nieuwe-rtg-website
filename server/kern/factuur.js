@@ -1,7 +1,7 @@
 /* Facturen en overzichten als download, zonder externe pakketten
    (docs/de-lijn.md: zelf bouwen waar controle waarde schept). Twee dingen:
 
-   1. een kleine, correcte PDF 1.4-schrijver: een A4-pagina, Helvetica, tekst en
+   1. een kleine, correcte PDF 1.4-schrijver: A4-pagina’s, Helvetica, tekst en
       lijnen op vaste posities. Genoeg voor een nette, downloadbare factuur.
    2. composities: een RTG-ledenfactuur en een omzet-/boekhoudoverzicht, plus een
       CSV-hulp voor boekhoud-exports.
@@ -23,48 +23,7 @@ function euroTekst(n) {
   return 'EUR ' + v.toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-// Alleen tekens die veilig in een PDF-tekststring staan; escape (, ) en \.
-function escPdf(s) {
-  return String(s == null ? '' : s)
-    .replace(/[\r\n]+/g, ' ')
-    .replace(/[^\x20-\x7e]/g, ' ') // buiten ASCII: vervang door spatie (robuust)
-    .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
-}
-
-const A4 = { b: 595, h: 842 };
-
-/* Bouw een 1-pagina PDF uit regels ({x, y (van boven), size, font:'F1'|'F2',
-   text}) en lijnen ({x1, y1, x2, y2, w}). Geeft een Buffer terug. De xref-offsets
-   worden exact meegeteld, zodat het bestand geldig is. */
-function pdf({ regels = [], lijnen = [] }) {
-  let inhoud = '';
-  for (const l of lijnen) {
-    inhoud += (l.w || 0.6) + ' w ' + l.x1 + ' ' + (A4.h - l.y1) + ' m ' + l.x2 + ' ' + (A4.h - l.y2) + ' l S\n';
-  }
-  for (const r of regels) {
-    const font = r.font === 'F2' ? 'F2' : 'F1';
-    inhoud += 'BT /' + font + ' ' + (r.size || 10) + ' Tf ' + r.x + ' ' + (A4.h - r.y) + ' Td (' + escPdf(r.text) + ') Tj ET\n';
-  }
-  const objs = [
-    '<</Type/Catalog/Pages 2 0 R>>',
-    '<</Type/Pages/Kids[3 0 R]/Count 1>>',
-    '<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + A4.b + ' ' + A4.h + ']/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>/Contents 4 0 R>>',
-    '<</Length ' + Buffer.byteLength(inhoud, 'latin1') + '>>\nstream\n' + inhoud + '\nendstream',
-    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>',
-    '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'
-  ];
-  let doc = '%PDF-1.4\n';
-  const offsets = [];
-  for (let i = 0; i < objs.length; i++) {
-    offsets.push(Buffer.byteLength(doc, 'latin1'));
-    doc += (i + 1) + ' 0 obj\n' + objs[i] + '\nendobj\n';
-  }
-  const xref = Buffer.byteLength(doc, 'latin1');
-  doc += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
-  for (const off of offsets) doc += String(off).padStart(10, '0') + ' 00000 n \n';
-  doc += 'trailer\n<</Size ' + (objs.length + 1) + '/Root 1 0 R>>\nstartxref\n' + xref + '\n%%EOF';
-  return Buffer.from(doc, 'latin1');
-}
+const pdf = require('./factuur/pdf');
 
 function isContrib(desc) { return /lidmaatschap|jaarbijdrage|maandbijdrage/i.test(String(desc || '')); }
 
@@ -115,10 +74,16 @@ function ledenFactuur(inv, who) {
    de facturatielaag die maakt bij elke verkoop/dienst/verhuur. EGn nette bon die
    beide partijen downloaden. f is de opgeslagen factuur (zie kern/facturatie.js). */
 function transactieFactuur(f) {
+  const alle = f.regels || [], paginas = [];
+  for (let i = 0; i < Math.max(1, alle.length); i += 8)
+    paginas.push(transactiePagina(f, alle.slice(i, i + 8), i / 8 + 1, Math.max(1, Math.ceil(alle.length / 8))));
+  return pdf({ paginas });
+}
+function transactiePagina(f, posten, pagina, aantalPaginas) {
   const regels = [];
   const lijnen = [];
   const R = (x, y, text, size, font) => regels.push({ x, y, text, size, font });
-  const soortLabel = { verkoop: 'Verkoopfactuur', dienst: 'Dienstfactuur', huur: 'Huurfactuur' }[f.soort] || 'Factuur';
+  const soortLabel = f.documentSoort === 'creditnota' ? 'Creditnota' : ({ verkoop: 'Verkoopfactuur', dienst: 'Dienstfactuur', huur: 'Huurfactuur' }[f.soort] || 'Factuur');
   R(56, 64, RTG.naam.toUpperCase(), 18, 'F2');
   R(56, 82, soortLabel + ' via RTG', 11, 'F1');
   R(400, 64, 'Factuurnummer', 9, 'F1');
@@ -130,6 +95,7 @@ function transactieFactuur(f) {
   R(56, 164, f.verkoper.naam || '-', 12, 'F2');
   R(300, 150, 'Aan (koper)', 9, 'F1');
   R(300, 164, (f.koper.naam || '-') + (f.koper.codenaam ? '  .  ' + f.koper.codenaam : ''), 12, 'F2');
+  if (f.creditVan) R(56, 184, 'Correctie op ' + f.creditVan.nummer, 9, 'F1');
   // regels
   R(56, 210, 'Omschrijving', 9, 'F2');
   R(330, 210, 'Aantal', 9, 'F2');
@@ -137,23 +103,28 @@ function transactieFactuur(f) {
   R(470, 210, 'Bedrag', 9, 'F2');
   lijnen.push({ x1: 56, y1: 218, x2: 539, y2: 218, w: 0.5 });
   let y = 238;
-  for (const r of (f.regels || []).slice(0, 22)) {
-    R(56, y, String(r.omschrijving || '-').slice(0, 46), 10, 'F1');
+  for (const r of posten) {
+    const oms = String(r.omschrijving || '-').match(/.{1,46}/g) || ['-'];
+    oms.forEach((tekst, i) => R(56, y + i * 12, tekst, 10, 'F1'));
     R(330, y, String(r.aantal), 10, 'F1');
     R(390, y, euroTekst(r.stuk), 10, 'F1');
     R(470, y, euroTekst(r.incl != null ? r.incl : r.aantal * r.stuk), 10, 'F1');
-    y += 18;
+    y += Math.max(18, oms.length * 12 + 4);
   }
   lijnen.push({ x1: 56, y1: y - 2, x2: 539, y2: y - 2, w: 0.5 });
   y += 14;
   const spec = (l, v, bold) => { R(330, y, l, 10, bold ? 'F2' : 'F1'); R(470, y, v, 10, bold ? 'F2' : 'F1'); y += 20; };
-  spec('Subtotaal (excl. btw)', euroTekst(f.subtotaal));
-  spec('Btw', euroTekst(f.btwBedrag));
-  spec('Totaal', euroTekst(f.totaal), true);
+  if (pagina === aantalPaginas) {
+    spec('Subtotaal (excl. btw)', euroTekst(f.subtotaal));
+    spec('Btw', euroTekst(f.btwBedrag));
+    spec('Totaal', euroTekst(f.totaal), true);
+    for (const tekst of String(f.reden || '').match(/.{1,85}/g) || []) { R(56, y, tekst, 9, 'F1'); y += 12; }
+  }
+  R(470, 776, 'Pagina ' + pagina + '/' + aantalPaginas, 9, 'F1');
   lijnen.push({ x1: 56, y1: 792, x2: 539, y2: 792, w: 0.5 });
   R(56, 808, RTG.naam + '  .  bemiddelaar  .  ' + RTG.kvk + '  .  ' + RTG.btwnr, 8, 'F1');
   R(56, 820, 'Deze factuur is via het RTG-platform tot stand gekomen tussen de bovengenoemde partijen.', 8, 'F1');
-  return pdf({ regels, lijnen });
+  return { regels, lijnen };
 }
 
 /* Een omzet-/boekhoudoverzicht (bijv. voor een leverancier of de eigen zaak).

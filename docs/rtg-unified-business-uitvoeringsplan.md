@@ -3387,3 +3387,50 @@ factuurvoorbeeld, de dertiende kasweek, geaccepteerd meerwerk, zelfgoedkeuring
 van uren en het persoons-id bij taakoverdracht. `MUTATIES.json` bewaart de
 bron- en toetshashes. Dit bewijst gevoeligheid voor deze fouten, geen volledige
 functionele dekking of gereedheid van alle 73 onderdelen.
+
+## 107. Creditnota’s, resterende vordering en terugbetaalopgaven
+
+De bestaande WorkOS-factuurketen ondersteunt nu volledige en gedeeltelijke
+creditnota’s. Een financieel bevoegde entiteitseigenaar kiest per oorspronkelijke
+factuurregel een bedrag inclusief btw en legt de reden vast. Het voorbeeld
+toont de resterende vordering en een eventuele terugbetaling. De bevestiging
+is gebonden aan de actuele factuur, afwikkelingshistorie, persoon en invoer.
+Nieuwe of gewijzigde ontvangsten, geschillen en credits maken een oud
+voorbeeld ongeldig. Een actuele verkoperspoort gaat ook vóór een herhaalbon.
+
+De canonieke factuurmotor boekt een afzonderlijk negatief document met een
+uniek nummer, de oorspronkelijke partijen en een verwijzing naar het origineel.
+De oorspronkelijke factuurregels en bedragen blijven staan. Creditbedragen
+kunnen de resterende oorspronkelijke regel niet overschrijden. De btw wordt
+cumulatief in hele centen verdeeld: bij meerdere kleine deelcredits neemt een
+volledige correctie exact de oorspronkelijke btw terug. De fiscale teller en
+herkomst gebruiken de bewaarde verdeling. Niet-sluitende oude regelbronnen
+worden geweigerd voordat een nummer wordt uitgegeven.
+
+Een credit is geen uitgevoerde betaling. De oorspronkelijke afwikkeling bewaart
+ontvangsten, credits, terugbetaalopgaven en herstel afzonderlijk. Een terug te
+betalen saldo verschijnt bij de verkoper als uitgaande post en bij een gekoppelde
+zakelijke koper als inkomende post; de creditnota zelf telt niet dubbel mee.
+Een oude betaalnotitie blijft een expliciet benoemde beginstand, geen bankbewijs.
+Bij een terugbetaalverplichting geeft de ondernemer de afgesproken datum op.
+Een uitgevoerde terugbetaling kan daarna worden genoteerd met datum,
+afschriftreferentie en reden. Correctie bewaart de oude opgave. Een ontvangst
+ongedaan maken terwijl de daarvan afhankelijke terugbetaalopgave nog geldt,
+wordt geweigerd. Geen van deze stappen verstuurt een bericht of voert geld uit.
+
+De bediening staat bij **Factuurafwikkeling openen** in Ondernemerssturing.
+Creditnota’s zijn daar als PDF te downloaden. De gedeelde PDF-schrijver
+ondersteunt nu meerdere pagina’s, zodat alle maximaal zestig factuurregels en
+de correctiereden behouden blijven. De eerste en laatste pagina van een
+zestigregelig voorbeeld zijn gerenderd en visueel gecontroleerd.
+
+`factuur-creditnota.test.js` beproeft deelcredits, gemengde tarieven,
+afrondgrenzen, terugbetaalrichting, correcties, bronbinding en de volledige PDF.
+`ondernemen-factuur-http.test.js` beproeft gelijktijdige aanroepen, inhoudsconflict,
+herhaling na meerdere harde herstarts, actuele rechten en de kasprojectie.
+`ondernemen-financien.e2e.js` doorloopt op 390 en 1440 pixels facturatie,
+deelontvangst, creditnota, download en terugbetaalopgave; een laat antwoord uit
+een vorige werkruimte wordt geweigerd. Gerichte regressieproeven omvatten
+debiteuren, crediteuren, btw-aangifte en fiscale herkomst. Bankreconciliatie,
+grootboekafsluiting en productievalidatie blijven afzonderlijke vervolgstappen
+van B01; deze uitbreiding verklaart die niet voltooid.

@@ -24,7 +24,7 @@
 'use strict';
 
 const OUD = require('./ouderdom');
-const { saldo } = require('../facturatie/afwikkeling');
+const factuurposten = require('./factuurposten');
 
 /* Dezelfde grenzen als bij de debiteuren, andere raad. Te laat betalen is geen
    incasso-probleem maar een leveringsprobleem: uw leverancier stopt. */
@@ -47,10 +47,6 @@ module.exports = ({ db }) => {
   /* Wat deze zaak heeft ontvangen en nog niet is afgeboekt. Zelfde lezing van
      `betaald` als aan de debiteurenkant: alleen een uitdrukkelijke `false`
      telt, zodat de geschiedenis niet in een keer op de lijst springt. */
-  function openVan(code) {
-    return alle().filter(f => f && f.koper && f.koper.supplierCode === code && f.betaald === false);
-  }
-
   /* Wat er binnen `dagen` dagen vervalt, ongeacht of het al te laat is. Posten
      zonder vervaldatum tellen NIET mee: die weten we niet, en meetellen zou een
      bedrag suggereren dat op een datum rust die er niet is. */
@@ -66,11 +62,7 @@ module.exports = ({ db }) => {
     if (!s) return null;
     const nuT = Number.isFinite(nuMs) ? nuMs : Date.now();
 
-    const open = openVan(s.code).map(f => ({
-      id: f.id, nummer: f.nummer,
-      leverancier: f.verkoper.naam || f.verkoper.code || null,
-      totaal: saldo(f).openMinor / 100, origineel: f.totaal, datum: f.datum, vervaldatum: f.vervaldatum || null
-    }));
+    const open = factuurposten(alle(), s.code, 'uitgaand');
     const ing = OUD.deelIn(open, nuT, TEKSTEN);
 
     const som = (rij) => rond(rij.reduce((n, p) => n + (Number(p.totaal) || 0), 0));

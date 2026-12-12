@@ -68,10 +68,54 @@ test('deelontvangst en geschil werken eenmaal door naar dezelfde factuur en kas'
   assert.equal(geld.body.debiteuren.bedrag, 80); assert.equal(geld.body.kas.weken[1].inkomend, 50);
   assert.equal((await roep('beeld')).body.afwikkeling.historie.length, 2);
 });
+let creditBody, creditnota;
+test('deelcredit bewaart bron, unieke bon en btw na twee herstarts; credit overschrijden en vreemd document worden geweigerd', async () => {
+  const b = { ...f.eigenaar.context, projectId: id, documentSoort: 'creditnota',
+    creditregels: [{ bronRegel: 0, bedragMinor: 10000 }], reden: 'Afgesproken vermindering', terugbetaalDatum: new Date().toISOString().slice(0, 10) };
+  const p = await roep('voorbeeld', b); assert.equal(p.status, 200, JSON.stringify(p.body));
+  assert.equal(p.body.openNaCreditMinor, 0); assert.equal(p.body.terugTeBetalenMinor, 2000);
+  creditBody = { ...b, bronVersie: p.body.bronVersie, akkoord: true, idem: crypto.randomUUID() };
+  const dubbel = await Promise.all([roep('boek', creditBody), roep('boek', creditBody)]);
+  dubbel.forEach(r => assert.equal(r.status, 200, JSON.stringify(r.body)));
+  assert.deepEqual(dubbel[0].body, dubbel[1].body); creditnota = dubbel[0].body.factuur;
+  assert.equal(creditnota.documentSoort, 'creditnota'); assert.equal(creditnota.totaal, -100);
+  for (let i = 0; i < 2; i++) {
+    await f.herstart();
+    assert.deepEqual((await roep('boek', creditBody)).body, dubbel[0].body);
+    const beeld = await roep('beeld'); assert.equal(beeld.body.factuur.totaal, 120);
+    assert.equal(beeld.body.creditnotas.length, 1); assert.equal(beeld.body.creditnotas[0].id, creditnota.id);
+    assert.equal(beeld.body.creditruimte[0].resterendMinor, 2000);
+    assert.equal(beeld.body.afwikkeling.terugTeBetalenMinor, 2000);
+  }
+  assert.equal((await roep('boek', { ...creditBody, reden: 'Anders' })).status, 409);
+  assert.equal((await roep('boek', { ...creditBody, idem: crypto.randomUUID() })).status, 409);
+  const p2 = await roep('voorbeeld', { ...b, creditregels: [{ bronRegel: 0, bedragMinor: 2001 }] }); assert.equal(p2.status, 409);
+  const pdf = await fetch(f.base + '/api/bedrijf/ondernemen/factuur/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, creditnotaId: creditnota.id }) });
+  assert.equal(pdf.status, 200); const tekst = await pdf.text(); assert.equal(tekst.slice(0, 5), '%PDF-');
+  assert.ok(tekst.includes('Creditnota')); assert.ok(tekst.includes(geboekt.nummer));
+  assert.equal((await roep('pdf', { ...body, creditnotaId: geboekt.id })).status, 404);
+  const geld = (await f.api('/api/bedrijf/ondernemen/financien', f.eigenaar.context)).body;
+  assert.equal(geld.debiteuren.bedrag, 0); assert.equal(geld.crediteuren.bedrag, 20);
+  assert.equal(geld.kas.weken[0].uitgaand, 20);
+});
+test('terugbetaalopgave en correctie werken eenmaal en blijven na herstart zichtbaar', async () => {
+  const b = { ...f.eigenaar.context, projectId: id, soort: 'terugbetaling', versie: 3, bedragMinor: 2000,
+    datum: new Date().toISOString().slice(0, 10), referentie: 'BANK-TERUG-1', reden: 'Afschrift terugbetaling gecontroleerd', akkoord: true, idem: crypto.randomUUID() };
+  const dubbel = await Promise.all([roep('afwikkelen', b), roep('afwikkelen', b)]);
+  dubbel.forEach(r => assert.equal(r.status, 200, JSON.stringify(r.body))); assert.deepEqual(dubbel[0].body, dubbel[1].body);
+  assert.equal(dubbel[0].body.afwikkeling.terugTeBetalenMinor, 0);
+  await f.herstart(); assert.deepEqual((await roep('afwikkelen', b)).body, dubbel[0].body);
+  assert.equal((await f.api('/api/bedrijf/ondernemen/financien', f.eigenaar.context)).body.crediteuren.bedrag, 0);
+  const herstel = await roep('afwikkelen', { ...b, soort: 'herstel', versie: 4, correctieVan: dubbel[0].body.afwikkeling.historie.at(-1).id, idem: crypto.randomUUID() });
+  assert.equal(herstel.body.afwikkeling.terugTeBetalenMinor, 2000);
+  await f.herstart(); assert.equal((await roep('beeld')).body.afwikkeling.historie.length, 5);
+});
 test('ingetrokken financiële rol wordt vóór de idempotentiebon gecontroleerd', async () => {
   assert.equal((await f.api('/api/bedrijf/lid/rollen', { ...f.beheer, lidId: f.eigenaar.id, rollen: ['projectleider','verkoop'] })).status, 200);
   assert.equal((await roep('boek')).status, 403); assert.equal((await roep('beeld')).status, 403);
   assert.equal((await f.api('/api/bedrijf/ondernemen/financien', f.eigenaar.context)).status, 403);
   assert.equal((await f.api('/api/bedrijf/ondernemen/kassaldo', kasBody)).status, 403);
   assert.equal((await roep('afwikkelen', ontvangstBody)).status, 403);
+  assert.equal((await roep('boek', creditBody)).status, 403);
 });

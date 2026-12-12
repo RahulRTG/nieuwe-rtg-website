@@ -29,6 +29,10 @@ module.exports = ({ kern, crypto, log }) => {
     return { p, x, v, klant, ref: 'werk:' + g.w.code + ':' + p.id };
   }
   function voorbereiding(g, b) {
+    if (b.documentSoort === 'creditnota') {
+      const d = vind(g, b); if (d.error) return d;
+      return kern.facturatie.creditnotaVoorbeeld({ ...b, factuurId: d.factuur.id, verkoperCode: d.factuur.verkoper.code, actor: g.l.id });
+    }
     const d = bron(g, b); if (d.error) return d;
     if (d.x.factuurRef) return V.fout('Deze opdracht heeft al een factuur. Open de bestaande factuur.', 409);
     if (d.x.wijzigingen?.some(r => r.stand === 'voorstel')) return V.fout('Handel het open wijzigingsvoorstel af vóór facturatie.', 409);
@@ -54,6 +58,12 @@ module.exports = ({ kern, crypto, log }) => {
       let: 'Controleer verkoper, klant en uw btw-keuze. Boeken maakt een open factuur; het verstuurt en incasseert niets.' };
   }
   function boek(g, b) {
+    if (b.documentSoort === 'creditnota') {
+      const d = vind(g, b); if (d.error) return d;
+      const r = kern.facturatie.crediteerInBundel({ ...b, factuurId: d.factuur.id, verkoperCode: d.factuur.verkoper.code, actor: g.l.id });
+      if (!r.error) log(g.w, g.l, 'factuur-gecrediteerd', d.factuur.id, r.factuur.id);
+      return r;
+    }
     const p = voorbereiding(g, b); if (p.error) return p;
     if (b.akkoord !== true || b.bronVersie !== p.bronVersie)
       return V.fout('Controleer en bevestig eerst het actuele factuurvoorbeeld.', 409);

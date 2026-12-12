@@ -29,7 +29,7 @@
    dreigt de levering stil te vallen. De grenzen zijn rekenkunde en dus
    gedeeld; het advies is dat niet. */
 const OUD = require('./ouderdom');
-const { saldo } = require('../facturatie/afwikkeling');
+const factuurposten = require('./factuurposten');
 
 const TEKSTEN = {
   loopt: { label: 'Loopt nog', wat: 'Nog niet vervallen.' },
@@ -64,21 +64,12 @@ module.exports = ({ db }) => {
 
   /* Wat deze zaak heeft verstuurd en nog niet binnen is. Zie de kop voor de
      lezing van `betaald`. */
-  function openVan(code) {
-    return alle().filter(f => f && f.verkoper && f.verkoper.code === code && f.betaald === false);
-  }
-
   function debiteuren(o, nuMs) {
     const s = zaakVan(o);
     if (!s) return null;
     const nuT = Number.isFinite(nuMs) ? nuMs : Date.now();
 
-    const open = openVan(s.code).map(f => ({
-      id: f.id, nummer: f.nummer, klant: f.koper.codenaam || f.koper.naam || null,
-      totaal: saldo(f).openMinor / 100, betwist: saldo(f).betwistMinor / 100,
-      kasBedrag: saldo(f).verwachtMinor / 100, origineel: f.totaal,
-      datum: f.datum, vervaldatum: f.vervaldatum || null
-    }));
+    const open = factuurposten(alle(), s.code, 'inkomend');
     const ing = OUD.deelIn(open, nuT, TEKSTEN);
 
     return {
@@ -100,7 +91,7 @@ module.exports = ({ db }) => {
       posten: ing.rijen.slice(0, 50),
       alle: ing.rijen,
       zonderVervaldatum: ing.zonderVervaldatum,
-      voorbehoud: 'Alleen facturen die als onbetaald zijn aangemerkt tellen mee. Facturen van voor deze laag dragen geen betaalstatus en gelden als betaald.'
+      voorbehoud: 'Open facturen en terugbetalingen die u nog moet ontvangen. Creditnota’s zijn bij hun oorspronkelijke factuur verrekend. Oude facturen zonder betaalstatus gelden als betaald.'
     };
   }
 

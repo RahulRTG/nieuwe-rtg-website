@@ -146,6 +146,6 @@ module.exports = (ctx) => {
 
   // Voor een domeinhandeling die factuur EN bronverwijzing in dezelfde duurzame
   // bundel vastlegt. De aanroeper voert seinen uitsluitend na bevestiging uit.
-  return { store, nummer, standaardBtw, verwerkRegels, boek, boekInBundel: boekStil,
+  return { store, nummer, factuurSave, standaardBtw, verwerkRegels, boek, boekInBundel: boekStil,
     boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast };
 };

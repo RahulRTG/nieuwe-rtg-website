@@ -126,7 +126,7 @@ jobs:
   preflight:
     name: Bewijs-preflight
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
       reused: ${{ steps.plan.outputs.reused }}
@@ -155,12 +155,17 @@ jobs:
           RTG_EXPECTED_COMMIT: ${{ inputs.verwachte_commit }}
         run: node scripts/evidence-control.js bind-source
       - run: npm ci
-      - name: De goedkope harde poorten
-        run: |
-          npm run ci-keten
-          node scripts/document-fitness.js
-          npm run releaseketenwacht
-          npm run check
+      - name: Dezelfde kandidaatvoorbereiding als lokaal
+        run: npm run pr:ready:voorbereiding
+      - name: Voorbereidingsrapport en alle bevindingen bewaren
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pr-voorbereiding
+          path: .release/pr-voorbereiding/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 5
       - name: Vertrouwde content-addressed main-basis zoeken
         id: basis
         run: node scripts/evidence-base.js

@@ -21,6 +21,7 @@
    kennen, staat er als ONBEPAALD MET REDEN. Een kaart die risico, herstel en
    kosten invult omdat de kolom nu eenmaal bestaat, verzint ze. */
 'use strict';
+// @rtg-registercontrole: de kaart moet bytegelijk zijn aan de hercompilatie.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');

@@ -98,6 +98,17 @@ test('de echte werkstromen voldoen aan alle vier de regels', () => {
   assert.deepEqual(controleer(map), []);
 });
 
+test('de echte CI weigert een ontbrekende, vrijblijvende of omzeilde kandidaatvoorbereiding', () => {
+  const { kandidaatVoorbereiding } = require('../scripts/ci-keten');
+  const workflow = require('node:fs').readFileSync(path.join(__dirname, '../.github/workflows/ci.yml'), 'utf8');
+  assert.deepEqual(kandidaatVoorbereiding(workflow, 'ci.yml'), []);
+  for (const stuk of [
+    workflow.replace('run: npm run pr:ready:voorbereiding', 'run: echo overgeslagen'),
+    workflow.replace('run: npm run pr:ready:voorbereiding', 'continue-on-error: true\n        run: npm run pr:ready:voorbereiding'),
+    workflow.replace('    needs: preflight', '    needs: []')
+  ]) assert.ok(kandidaatVoorbereiding(stuk, 'ci.yml').length > 0);
+});
+
 test('handmatige full-run en beschermd eindoordeel zijn fail-closed bedraad', () => {
   const fs = require('node:fs');
   const workflow = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/ci.yml'), 'utf8');

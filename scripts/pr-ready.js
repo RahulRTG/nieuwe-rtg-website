@@ -13,6 +13,7 @@ const { spawnSync, execFileSync } = require('child_process');
 const path = require('path');
 const planner = require('./plan');
 const evidence = require('./evidence');
+const voorbereiding = require('./lib/pr-voorbereiding');
 
 const WORTEL = path.join(__dirname, '..');
 const LIMIET = Number(process.env.RTG_PR_READY_LIMIT || 80);
@@ -42,18 +43,35 @@ function draai(naam, script, args) {
   if (r.status !== 0) throw new Error(naam + ' zakte met exitcode ' + r.status);
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2);
   const droog = args.includes('--dry-run');
-  if (!trackedWerkboomSchoon() && !args.includes('--dirty-ok')) {
+  if (args.includes('--dirty-ok') && !droog) throw new Error('--dirty-ok mag alleen samen met --dry-run.');
+  if (!trackedWerkboomSchoon() && !(droog && args.includes('--dirty-ok'))) {
     throw new Error('de gevolgmeting leest commits; commit eerst alle gevolgde wijzigingen ' +
       '(of gebruik alleen voor ontwikkeling --dirty-ok)');
   }
 
   if (!droog) {
-    draai('CI-contract', 'scripts/ci-keten.js');
-    draai('documentfitness', 'scripts/document-fitness.js');
-    draai('codeafspraken en registers', 'scripts/check.js');
+    const controller = new AbortController();
+    const onderbreek = () => controller.abort();
+    process.once('SIGINT', onderbreek);
+    process.once('SIGTERM', onderbreek);
+    let uit;
+    try {
+      uit = await voorbereiding.uitvoeren(WORTEL, {
+        opnieuw: args.includes('--opnieuw'), signaal: controller.signal,
+        meld: naam => console.log('[pr:ready] ' + naam)
+      });
+    } finally {
+      process.removeListener('SIGINT', onderbreek);
+      process.removeListener('SIGTERM', onderbreek);
+    }
+    for (const stap of uit.stappen) console.log('[pr:ready] ' + stap.id + ': ' + stap.stand);
+    console.log('[pr:ready] ' + uit.stand + (uit.hergebruikt ? ' (dezelfde ongewijzigde kandidaat)' : '') +
+      ' · ' + uit.rapportPad);
+    if (uit.stand !== 'VOORBEREID') throw new Error(uit.fout || 'herstel eerst de bevindingen in het voorbereidingsrapport');
+    if (args.includes('--voorbereiding')) return;
   }
 
   const plan = planner.plan();
@@ -64,6 +82,11 @@ function main() {
   console.log('[pr:ready] geraakt: ' + selectie.unit.length + ' unit · ' +
     selectie.e2e.length + ' browser · limiet ' + LIMIET);
 
+  if (droog) {
+    console.log('[pr:ready] ALLEEN PLAN: er zijn geen controles uitgevoerd.');
+    return;
+  }
+
   if (teBreed) {
     console.log('[pr:ready] CI_FULL_REQUIRED: ' + (!plan.impact.volledig
       ? 'de impact is niet begrensd'
@@ -73,7 +96,6 @@ function main() {
     console.log('[pr:ready] de goedkope poorten zijn groen; alleen de schone CI mag dit mergebewijs afgeven');
     return;
   }
-  if (droog) return;
 
   if (selectie.unit.length) {
     draai('geraakte unittests', 'scripts/test-runner.js', ['--bestanden=' + selectie.unit.join(',')]);
@@ -86,8 +108,7 @@ function main() {
 }
 
 if (require.main === module) {
-  try { main(); }
-  catch (e) { console.error('[pr:ready] ' + e.message); process.exitCode = 1; }
+  main().catch(e => { console.error('[pr:ready] ' + e.message); process.exitCode = 1; });
 }
 
 module.exports = { geraakteSelectie, trackedWerkboomSchoon, LIMIET };

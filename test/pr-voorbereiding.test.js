@@ -1,0 +1,160 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { execFileSync, spawn } = require('node:child_process');
+const motor = require('../scripts/lib/pr-voorbereiding');
+
+function omgeving(t, bronnen) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-voorbereiding-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = args => execFileSync('git', args, { cwd: root, stdio: 'pipe' });
+  git(['init', '-q']);
+  git(['config', 'user.name', 'RTG test']);
+  git(['config', 'user.email', 'test@example.invalid']);
+  fs.writeFileSync(path.join(root, '.gitignore'), '.release/\n');
+  fs.writeFileSync(path.join(root, 'bron.txt'), 'oorspronkelijke bron\n');
+  const stappen = Object.entries(bronnen).map(([id, bron]) => {
+    fs.writeFileSync(path.join(root, id + '.js'), bron);
+    return { id, script: id + '.js', args: [] };
+  });
+  const commit = () => {
+    git(['add', '.']);
+    git(['-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'fixture']);
+  };
+  commit();
+  return { root, stappen, commit, map: path.join(root, '.release', 'pr-voorbereiding') };
+}
+
+test('dezelfde schone kandidaat hergebruikt alleen complete, ongewijzigde voorbereiding', async t => {
+  const f = omgeving(t, { een: 'console.log("controle uitgevoerd")', twee: 'console.log("tweede controle")' });
+  const uit = await motor.uitvoeren(f.root, { stappen: f.stappen });
+  assert.equal(uit.stand, 'VOORBEREID');
+  assert.equal(uit.hergebruikt, false);
+  assert.equal(motor.controleer(JSON.parse(fs.readFileSync(uit.rapportPad)), motor.kandidaat(f.root), f.stappen, f.map).stand, 'VOORBEREID');
+  const weer = await motor.uitvoeren(f.root, { stappen: f.stappen });
+  assert.equal(weer.hergebruikt, true);
+  assert.equal(weer.ronde, uit.ronde);
+  fs.appendFileSync(path.join(f.map, uit.ronde, 'een.log'), 'veranderd');
+  await assert.rejects(motor.uitvoeren(f.root, { stappen: f.stappen }), /Uitvoer ontbreekt of is gewijzigd/);
+});
+
+test('een gewijzigde of ongevolgde bron kan nooit een oude voorbereiding hergebruiken', async t => {
+  const f = omgeving(t, { een: 'console.log("goed")' });
+  const uit = await motor.uitvoeren(f.root, { stappen: f.stappen });
+  fs.writeFileSync(path.join(f.root, 'nieuw.js'), 'module.exports = 1;');
+  await assert.rejects(motor.uitvoeren(f.root, { stappen: f.stappen }), /niet schoon/);
+  f.commit();
+  assert.throws(() => motor.controleer(JSON.parse(fs.readFileSync(uit.rapportPad)), motor.kandidaat(f.root), f.stappen, f.map), /andere kandidaat/);
+  const nieuw = await motor.uitvoeren(f.root, { stappen: f.stappen });
+  assert.equal(nieuw.hergebruikt, false);
+  assert.notEqual(nieuw.kandidaat.commit, uit.kandidaat.commit);
+});
+
+test('één ronde verzamelt onafhankelijke fouten en start dezelfde mislukte kandidaat niet vanzelf opnieuw', async t => {
+  const f = omgeving(t, { een: 'process.exitCode = 1;', twee: 'process.exitCode = 2;' });
+  const uit = await motor.uitvoeren(f.root, { stappen: f.stappen });
+  assert.equal(uit.stand, 'GEZAKT');
+  assert.deepEqual(uit.stappen.map(s => s.exitcode), [1, 2]);
+  await assert.rejects(motor.uitvoeren(f.root, { stappen: f.stappen }), /al onderzocht/);
+  const herhaald = await motor.uitvoeren(f.root, { stappen: f.stappen, opnieuw: true });
+  assert.equal(herhaald.stand, 'GEZAKT');
+  assert.notEqual(herhaald.ronde, uit.ronde);
+});
+
+test('bronwijziging door een controle maakt de ronde ongeldig en stopt volgende controles', async t => {
+  const f = omgeving(t, {
+    een: 'require("node:fs").writeFileSync("bron.txt", "gewijzigd");',
+    twee: 'throw new Error("mag niet meer starten");'
+  });
+  const uit = await motor.uitvoeren(f.root, { stappen: f.stappen });
+  assert.equal(uit.stand, 'ONGELDIG');
+  assert.equal(uit.stappen.length, 1);
+  assert.match(uit.fout, /niet schoon/);
+});
+
+test('een lege, onvolledige, onderbroken of gemanipuleerde ronde is nooit groen', async t => {
+  const f = omgeving(t, { een: 'console.log("goed")' });
+  await assert.rejects(motor.uitvoeren(f.root, { stappen: [] }), /Leeg of ongeldig/);
+  const uit = await motor.uitvoeren(f.root, { stappen: f.stappen });
+  const rapport = JSON.parse(fs.readFileSync(uit.rapportPad));
+  const controleer = r => motor.controleer(r, motor.kandidaat(f.root), f.stappen, f.map);
+  assert.throws(() => controleer({ ...rapport, stand: 'BEZIG' }), /Geen voltooide/);
+  assert.throws(() => controleer({ ...rapport, stappen: [] }), /rapport is gewijzigd/);
+  const { rapportHash, ...leeg } = { ...rapport, stappen: [] };
+  assert.throws(() => controleer({ ...leeg, rapportHash: motor.hash(leeg) }), /mist verplichte controles/);
+  fs.unlinkSync(path.join(f.map, uit.ronde, 'een.log'));
+  assert.throws(() => controleer(rapport), /ENOENT/);
+});
+
+test('een andere controleset en runtime-omgeving mogen geen oud groen gebruiken', async t => {
+  const f = omgeving(t, { een: 'console.log("goed")' });
+  const uit = await motor.uitvoeren(f.root, { stappen: f.stappen });
+  const rapport = JSON.parse(fs.readFileSync(uit.rapportPad));
+  assert.throws(() => motor.controleer(rapport, { ...motor.kandidaat(f.root), node: 'andere-node' }, f.stappen, f.map), /andere kandidaat/);
+  assert.throws(() => motor.controleer(rapport, { ...motor.kandidaat(f.root), meetdag: '2000-01-01' }, f.stappen, f.map), /andere kandidaat/);
+  assert.throws(() => motor.controleer(rapport, { ...motor.kandidaat(f.root), basis: 'a'.repeat(40) }, f.stappen, f.map), /andere kandidaat/);
+  assert.throws(() => motor.controleer(rapport, motor.kandidaat(f.root), [...f.stappen, { id: 'extra', script: 'extra.js', args: [] }], f.map), /andere kandidaat/);
+});
+
+test('tijdoverschrijding en een niet-startbare controle blokkeren, zonder de volgende fout te verbergen', async t => {
+  const f = omgeving(t, { hang: 'setInterval(() => {}, 1000);', tweede: 'process.exitCode = 3;' });
+  const uit = await motor.uitvoeren(f.root, { stappen: f.stappen, timeoutMs: 200 });
+  assert.equal(uit.stand, 'GEZAKT');
+  assert.match(uit.stappen[0].fout, /tijdsgrens/);
+  assert.equal(uit.stappen[1].exitcode, 3);
+  const afwezig = await motor.uitvoeren(f.root, {
+    stappen: [{ id: 'ontbreekt', script: 'bestaat-niet.js', args: [] }]
+  });
+  assert.equal(afwezig.stand, 'GEZAKT');
+});
+
+test('een tweede proces krijgt geen parallelle voorbereiding op dezelfde repository', async t => {
+  const f = omgeving(t, { wacht: 'const fs=require("node:fs"); const klaar=()=>fs.existsSync(".release/klaar");' +
+    'if(!klaar()){const w=fs.watch(".release",()=>{if(klaar())w.close();});}' });
+  const code = 'const m=require(' + JSON.stringify(require.resolve('../scripts/lib/pr-voorbereiding')) + ');' +
+    'm.uitvoeren(' + JSON.stringify(f.root) + ',{stappen:' + JSON.stringify(f.stappen) +
+    ',meld:()=>console.log("begonnen"),timeoutMs:10000}).then(r=>console.log(r.stand)).catch(e=>{console.error(e);process.exitCode=1;});';
+  const kind = spawn(process.execPath, ['-e', code], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let uitvoer = '';
+  const einde = new Promise((resolve, reject) => {
+    kind.once('error', reject);
+    kind.once('close', resolve);
+  });
+  await new Promise((resolve, reject) => {
+    kind.stdout.on('data', b => { uitvoer += b; if (uitvoer.includes('begonnen')) resolve(); });
+    kind.once('error', reject);
+    kind.once('close', () => reject(new Error('controle startte niet')));
+  });
+  try { await assert.rejects(motor.uitvoeren(f.root, { stappen: f.stappen }), /al een voorbereiding actief/); }
+  finally { fs.writeFileSync(path.join(f.root, '.release', 'klaar'), 'klaar'); }
+  assert.equal(await einde, 0);
+  assert.match(uitvoer, /VOORBEREID/);
+});
+
+test('een achtergebleven slot wordt nooit op leeftijd gestolen', async t => {
+  const f = omgeving(t, { een: 'console.log("goed")' });
+  const slot = path.join(f.root, '.git', 'rtg-pr-voorbereiding.lock');
+  fs.mkdirSync(slot);
+  await assert.rejects(motor.uitvoeren(f.root, { stappen: f.stappen }), /onderbroken/);
+  assert.ok(fs.existsSync(slot));
+});
+
+test('een afgebroken ronde is geen geslaagde lege selectie', async t => {
+  const f = omgeving(t, { een: 'throw new Error("mag niet starten");' });
+  const controller = new AbortController();
+  controller.abort();
+  const uit = await motor.uitvoeren(f.root, { stappen: f.stappen, signaal: controller.signal });
+  assert.equal(uit.stand, 'ONDERBROKEN');
+  assert.equal(uit.stappen.length, 0);
+  assert.throws(() => motor.controleer(JSON.parse(fs.readFileSync(uit.rapportPad)),
+    motor.kandidaat(f.root), f.stappen, f.map), /Geen voltooide/);
+});
+
+test('de ontwikkeluitzondering mag de echte voorpoort niet passeren', () => {
+  assert.throws(() => execFileSync(process.execPath,
+    [path.join(__dirname, '../scripts/pr-ready.js'), '--dirty-ok', '--voorbereiding'], { stdio: 'pipe' }),
+  e => /alleen samen met --dry-run/.test(String(e.stderr)));
+});

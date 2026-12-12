@@ -44,14 +44,28 @@ function blokken(tekst) {
     if (/^\.\.\.\s*$/.test(kaal)) { uit.push(huidig); huidig = null; }
   }
   if (huidig) uit.push(huidig);
-  return uit.map(b => b.join('\n'));
+  if (uit.length) return uit.map(b => b.join('\n'));
+  // Node kan ook de spec-reporter gebruiken. Alleen het afsluitende foutenblok
+  // bevat naam EN reden; de eerdere voortgangsregels zijn geen tweede fout.
+  const begin = regels.findIndex(r => /^\s*✖ failing tests:\s*$/.test(r));
+  if (begin < 0) return [];
+  const spec = [];
+  let blok = null;
+  for (const regel of regels.slice(begin + 1)) {
+    if (/^test at /.test(regel)) {
+      if (blok) spec.push(blok.join('\n').trimEnd());
+      blok = [regel];
+    } else if (blok) blok.push(regel);
+  }
+  if (blok) spec.push(blok.join('\n').trimEnd());
+  return spec;
 }
 
 /* De tellingen onderaan de TAP-uitvoer. Zonder die regels weet je wel wat er
    zakte, maar niet of het er een van zesduizend was of een van drie. */
 function tellingen(tekst) {
   return String(tekst == null ? '' : tekst).split('\n')
-    .filter(r => /^# (tests|pass|fail|skipped|cancelled) /.test(r.replace(/^\s+/, '')));
+    .filter(r => /^(?:#|ℹ) (tests|pass|fail|skipped|cancelled) /.test(r.replace(/^\s+/, '')));
 }
 
 function rapport(tekst) {

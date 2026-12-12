@@ -2,7 +2,7 @@
    restitutierecht, creditfactuur of leverancierskwijting. Hele centen. */
 'use strict';
 const { berichtHash: hash } = require('../lib/zegel');
-const centen = (v, max) => Number.isSafeInteger(v) && v >= 0 && v <= max;
+const binnenCentengrens = (v, max) => Number.isSafeInteger(v) && v >= 0 && v <= max;
 function controleAnnuleringsscenario(data, vraag, offerte, antwoordSoort) {
   if (data === undefined) return { ok: true };
   const fout = { status: 400, error: 'Een annuleringsvoorstel vraagt precies de gevraagde onderdelen met gehele centbedragen binnen de oorspronkelijke verkoop- en leveranciersbedragen.' };
@@ -12,7 +12,7 @@ function controleAnnuleringsscenario(data, vraag, offerte, antwoordSoort) {
   for (const r of data.regels) {
     const p = r && offerte.onderdelen.find(x => x.id === r.id);
     if (!p || !vraag.onderdelen.includes(p.id) || ids.has(p.id) ||
-        !centen(r.terugAanReizigerCenten, p.centen) || !centen(r.verminderingLeverancierCenten, p.verschuldigdCenten)) return fout;
+        !binnenCentengrens(r.terugAanReizigerCenten, p.centen) || !binnenCentengrens(r.verminderingLeverancierCenten, p.verschuldigdCenten)) return fout;
     ids.add(p.id);
     regels.push({ id: p.id, terugAanReizigerCenten: r.terugAanReizigerCenten,
       verminderingLeverancierCenten: r.verminderingLeverancierCenten });

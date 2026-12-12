@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T03:30:14.979Z",
-    "commit": "897219879",
+    "op": "2026-12-12T03:35:04.015Z",
+    "commit": "3b3aea28a",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -1415,6 +1415,14 @@
       "module": "server/kern/appstore/toegankelijk.js",
       "operator": "===->!==#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "appstore-uitnodiging.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/appstore/distributie.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "appstore-uitnodiging.test.js": {
@@ -3805,6 +3813,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 8,
       "scherp": "gezakt"
+    },
+    "codearchitect-preflight-cli.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/codearchitect-preflight-cli.js",
+      "operator": "===->!==#0",
+      "gezakt": 4,
+      "geprobeerd": 13
     },
     "codearchitect-preflight.test.js": {
       "soort": "puur",
@@ -16333,6 +16349,14 @@
       "operator": "!==->===#0",
       "gezakt": 2,
       "geprobeerd": 3
+    },
+    "pr-voorbereiding.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/pr-voorbereiding.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "pragmavolgorde.test.js": {
       "soort": "puur",

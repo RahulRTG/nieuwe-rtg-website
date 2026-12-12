@@ -35,6 +35,8 @@ const antwoord = (r, merk, extra = {}) => ({ ref: r.ref, versie: r.versie, idem:
   bronRef: 'UITSLUITEND-FICTIEVE-BRON-' + merk, ...extra });
 async function start(merk, rtg = false) {
   return goed(await x.api(MP + '/start', { titel: 'Nazorgproef ' + merk, bestemming: 'Ibiza',
+    briefing: { reizigers: 2, dagen: 3, tempo: 'rustig', doelen: ['leren'], rollen: ['local'],
+      budgetCenten: 60000, delenMetVerkoper: true },
     ...(rtg ? {} : { supplierCode: x.bureau.code }), idem: 'start-nazorg-' + merk }, x.reiziger.token), 'aanvraag').reis;
 }
 async function bied(r, rtg = false) {
@@ -159,8 +161,41 @@ test('deelannuleringsvoorstel na betaling en deeluitvoering verandert geen contr
   const kas = goed(await x.api('/api/supplier/pay/overzicht', {}, x.bureau.token), 'verkoperskas voor nazorg');
   const b = vraag(r, 'betaalde-vraag', { onderdelen: ['transfer', 'fiets'] });
   r = goed(await x.api(MP + '/nazorg', b, x.reiziger.token), 'deelannulering gevraagd').reis;
-  const reactie = antwoord(r, 'betaald');
+  const berekening = { regels: [
+    { id: 'transfer', terugAanReizigerCenten: 6000, verminderingLeverancierCenten: 5000 },
+    { id: 'fiets', terugAanReizigerCenten: 12000, verminderingLeverancierCenten: 10000 }
+  ] };
+  const reactie = antwoord(r, 'betaald', { berekening });
+  const voorAntwoord = await verkoper(r.ref);
+  assert.equal((await x.api(SP + '/nazorg/antwoord', { ...reactie, berekening: { regels: [
+    { ...berekening.regels[0], terugAanReizigerCenten: -1 }, berekening.regels[1]
+  ] } }, x.bureau.token)).status, 400);
+  assert.deepEqual(await verkoper(r.ref), voorAntwoord);
   const na = goed(await x.api(SP + '/nazorg/antwoord', reactie, x.bureau.token), 'niet-uitvoerbaar voorstel').reis;
+  const scenario = na.nazorg[0].antwoord.berekening;
+  assert.equal(scenario.terugAanReizigerCenten, 18000);
+  assert.equal(scenario.verminderingLeverancierCenten, 15000);
+  assert.equal(scenario.status, 'voorstel-niet-uitgevoerd');
+  assert.ok(scenario.hash);
+  const klantScenario = (await lees(r.ref)).nazorg[0].antwoord.berekening;
+  assert.equal(klantScenario.terugAanReizigerCenten, 18000);
+  assert.equal(JSON.stringify(klantScenario).includes('verminderingLeverancier'), false);
+  assert.equal(Object.hasOwn(klantScenario, 'hash'), false);
+  assert.equal(goed(await x.api(SP + '/nazorg/antwoord', reactie, x.bureau.token), 'scenario replay').herhaald, true);
+  assert.equal((await x.api(SP + '/nazorg/antwoord', { ...reactie, berekening: { regels: [
+    { ...berekening.regels[0], terugAanReizigerCenten: 6001 }, berekening.regels[1]
+  ] } }, x.bureau.token)).status, 409);
+  const afrekenvraag = { ref: na.ref, versie: na.versie, offerteHash: na.offerte.hash };
+  const afrekening = goed(await x.api(SP + '/afrekening', afrekenvraag, x.bureau.token), 'verse afrekening').afrekening;
+  assert.equal(afrekening.betaling.status, 'bevestigd');
+  assert.equal(afrekening.betaling.ontvangenCenten, na.offerte.totaalCenten);
+  assert.equal(afrekening.terugbetaaldCenten, null);
+  assert.equal(afrekening.uitbetaaldCenten, null);
+  assert.equal((await x.api(SP + '/afrekening', afrekenvraag, x.anderBureau.token)).status, 404);
+  assert.equal((await x.api(OP + '/afrekening', afrekenvraag, x.office)).status, 404);
+  assert.equal((await x.api(SP + '/afrekening', { ...afrekenvraag, versie: na.versie - 1 }, x.bureau.token)).status, 409);
+  goed(await x.api(SP + '/afrekening', afrekenvraag, x.bureau.token), 'herhaalde verse lezing');
+  assert.deepEqual(await verkoper(r.ref), na, 'afrekenlezing en replay muteren geen reis');
   assert.deepEqual(stand(na), stand(voor), 'ook alle oorspronkelijke acceptatie- en leveringsbewijzen blijven gelijk');
   assert.deepEqual(goed(await x.api('/api/pay/overzicht', {}, x.reiziger.token), 'ledger na nazorg'), geld);
   assert.deepEqual(goed(await x.api('/api/supplier/pay/overzicht', {}, x.bureau.token), 'verkoperskas na nazorg'), kas);

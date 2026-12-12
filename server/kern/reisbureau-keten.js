@@ -5,8 +5,11 @@
 const { randomUUID } = require('node:crypto');
 const C = require('./reisbureau-ketencontract');
 const huisklok = require('../lib/klok');
-function maakReisketen({ bewerkCollectie, toegang, payVan, nu = () => huisklok.datum().toISOString() }) {
+function maakReisketen({ bewerkCollectie, toegang, payVan, commerceVan, nu = () => huisklok.datum().toISOString() }) {
   const O = require('./reisbureau-ketenopslag')({ bewerkCollectie, nu });
+  const bronnen = require('./reisbureau-ketenbronnen')({ commerceVan, toegang });
+  const leren = require('./reisbureau-ketenleren')({ O, nu });
+  const afrekening = require('./reisbureau-ketenafrekening')({ O, payVan, toegang, nu });
   const lidMag = (a, actor) => a.customerKey === actor.actorRef;
   const aanbiederMag = (a, actor) => a.keten.leveringen.some(p => p.org === actor.org && p.supplierCode === actor.supplierCode);
   function opdrachtenbeeld(a, actor) {
@@ -15,15 +18,19 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, nu = () => huisklok.d
       opdrachten: a.keten.leveringen.filter(p => p.org === actor.org && p.supplierCode === actor.supplierCode)
         .map(p => ({ id: p.id, wat: p.wat, productRef: p.productRef, status: p.status,
           bron: C.kopie(p.bron || null),
+          ...(p.catalogus ? { catalogus: C.kopie(p.catalogus) } : {}),
+          ...(p.moment ? { moment: C.kopie(p.moment) } : {}),
           verschuldigdCenten: p.verschuldigdCenten, valuta: 'EUR', bewijsRef: p.bewijsRef || null })) };
   }
   async function start(actor, codenaam, b) {
+    const briefing = require('./reisbureau-briefing').controle(b.briefing);
+    if (briefing.error) return briefing;
     const titel = C.tekst(b.titel, 160), bestemming = C.tekst(b.bestemming, 160);
     if (!titel || !bestemming || !C.IDEM.test(b.idem || '')) return C.fout(400, 'Vul reiswens, bestemming en een idempotentiesleutel in.');
     const verkoper = toegang.ontvanger(b.supplierCode);
     if (verkoper.error) return verkoper;
     const sleutel = C.hash([actor.actorRef, 'start', b.idem]);
-    const afdruk = C.hash({ titel, bestemming, verkoper });
+    const afdruk = C.hash({ titel, bestemming, verkoper, ...(briefing.briefing ? { briefing: briefing.briefing } : {}) });
     return O.schrijf(lijst => {
       const vorig = lijst.find(a => a.keten && a.keten.startsleutel === sleutel);
       if (vorig) return vorig.keten.startafdruk === afdruk ? { ok: true, herhaald: true, reis: C.lidbeeld(vorig) }
@@ -33,7 +40,7 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, nu = () => huisklok.d
       const a = { ref: 'RTG-R-' + randomUUID(), titel, bestemming,
         customerKey: actor.actorRef, codename: codenaam, status: 'aangevraagd', at: nu(),
         keten: { schemaVersion: 1, versie: 0, verkoper: { ...verkoper }, startsleutel: sleutel,
-          startafdruk: afdruk, offerte: null, akkoord: null, leveringen: [], betaling: null,
+          startafdruk: afdruk, ...(briefing.briefing ? { briefing: briefing.briefing } : {}), offerte: null, akkoord: null, leveringen: [], betaling: null,
           ontvangsten: [], gebeurtenissen: [] } };
       O.gebeurtenis(a, 'aangevraagd', actor.actorRef);
       lijst.unshift(a);
@@ -41,10 +48,12 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, nu = () => huisklok.d
     });
   }
   function biedAan(actor, b) {
-    return O.mutatie(actor, b, 'offerte', O.eigenaar, a => {
+    return O.mutatie(actor, b, 'offerte', O.eigenaar, (a, lijst) => {
       if (!['aangevraagd', 'aangeboden'].includes(a.status)) return C.fout(409, 'Een geaccepteerde offerte kan niet worden overschreven.');
       if ((a.keten.offerteVersies || []).length >= 100) return C.fout(409, 'Deze reis vraagt menselijke beoordeling vóór een volgende offerteversie.');
-      const r = C.offerte(b, a.keten.verkoper, a.keten.offerte ? a.keten.offerte.versie : 0, toegang.leverancier, nu());
+      const herkomst = leren.controleHerkomst(a, lijst, b, actor);
+      if (herkomst.error) return herkomst;
+      const r = C.offerte(b, a.keten.verkoper, a.keten.offerte ? a.keten.offerte.versie : 0, toegang.leverancier, nu(), bronnen);
       if (r.error) return r;
       if (!a.keten.offerteVersies) a.keten.offerteVersies = [];
       if (a.keten.offerte) a.keten.offerteVersies.push(C.kopie(a.keten.offerte));
@@ -57,6 +66,8 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, nu = () => huisklok.d
       const o = a.keten.offerte;
       if (a.status !== 'aangeboden' || !C.geldigeOfferte(o) || o.hash !== b.offerteHash || Date.parse(o.geldigTot) <= Date.parse(nu()))
         return C.fout(409, 'Deze offerte is gewijzigd, verlopen of al behandeld. Vraag de actuele offerte.');
+      const broncontrole = bronnen.controle(o);
+      if (broncontrole.error) return broncontrole;
       const verkoper = toegang.ontvanger(a.keten.verkoper.supplierCode);
       if (verkoper.error || verkoper.org !== a.keten.verkoper.org)
         return C.fout(409, 'De verkoper is gewijzigd of gesloten. Aanvaarden vraagt eerst menselijke beoordeling.');
@@ -71,6 +82,8 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, nu = () => huisklok.d
          bronenvelop krijgen geen achteraf verzonnen bronbewijs. */
       a.keten.leveringen = o.onderdelen.map(p => ({ id: p.id, wat: p.wat, productRef: p.productRef,
         bron: C.kopie(p.bron || null),
+        ...(p.catalogus ? { catalogus: C.kopie(p.catalogus) } : {}),
+        ...(o.programma ? { moment: C.kopie(o.programma.momenten.find(m => m.id === p.id)) } : {}),
         org: p.org, supplierCode: p.supplierCode, verschuldigdCenten: p.verschuldigdCenten, status: 'aangevraagd' }));
       a.status = 'geaccepteerd';
     }, C.lidbeeld);
@@ -109,12 +122,16 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, nu = () => huisklok.d
       return C.fout(409, 'Economische afsluiting is geblokkeerd tot settlement, eventuele teruggaven en financiële aansluiting via de bestaande geldketen zijn bewezen.');
     }, C.verkoperbeeld);
   }
-  const betaling = require('./reisbureau-ketenbetaling')({ O, payVan, toegang, nu });
+  const betaling = require('./reisbureau-ketenbetaling')({ O, payVan, toegang, nu, bronnen });
   const nazorg = require('./reisbureau-ketennazorg')({ O, nu });
   return { start, biedAan, akkoord: bevestigAkkoord, opdracht: verwerkOpdracht, afronden: rondReisketenAf,
-    betaal: betaling.betaal, ...nazorg,
+    afrekening: afrekening.lees,
+    betaal: betaling.betaal, evalueerProgramma: leren.evalueerProgramma, reizigersfeedback: leren.reizigersfeedback, ...nazorg,
     mijn: (actor, ref) => O.lees(a => lidMag(a, actor) && (!ref || a.ref === ref), C.lidbeeld),
-    zaken: (actor, ref) => O.lees(a => O.eigenaar(a, actor) && (!ref || a.ref === ref), C.verkoperbeeld),
+    zaken: async (actor, ref) => {
+      const r = await leren.zaken(actor, ref);
+      return { ...r, bedrijfsoverzicht: require('./reisbureau-bedrijfsbeeld')(r.reizen, nu()), aanbod: bronnen.lees() };
+    },
     opdrachten: actor => O.lees(a => aanbiederMag(a, actor), a => opdrachtenbeeld(a, actor)) };
 }
 module.exports = { maakReisketen };

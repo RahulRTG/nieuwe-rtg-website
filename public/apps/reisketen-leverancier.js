@@ -38,6 +38,8 @@
       const vak = n('section', null, 'ds-velden'); vak.dataset.reisopdracht = p.id; vak.dataset.reisref = reis.ref;
       vak.append(n('h4', p.wat, 'ds-titel'), n('p', 'Opdrachtgever: ' + reis.verkoper.naam + ' · bron: ' + p.productRef, 'ds-meta'));
       const stand = n('p', p.status, 'ds-meta'); stand.dataset.opdrachtStatus = ''; vak.appendChild(stand);
+      if (p.moment) vak.appendChild(n('p', 'Eigen programmamoment: dag ' + p.moment.dag + ' · ' + p.moment.tijd +
+        ' lokale bestemmingstijd · ' + p.moment.duurMinuten + ' minuten · daarna ' + p.moment.bufferMinuten + ' minuten overstaptijd.', 'ds-meta'));
       vak.appendChild(n('p', 'Verschuldigd bij levering: ' + new Intl.NumberFormat(document.documentElement.lang || 'nl', {
         style: 'currency', currency: p.valuta || 'EUR'
       }).format(p.verschuldigdCenten / 100), 'ds-meta'));

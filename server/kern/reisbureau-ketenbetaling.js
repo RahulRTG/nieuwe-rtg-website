@@ -5,12 +5,13 @@
 const { maakSleutel } = require('../db/economische-identiteit');
 const { fout, lidbeeld, IDEM, geldigeOfferte } = require('./reisbureau-ketencontract');
 const betaaltoestemming = require('./reisbureau-betaaltoestemming');
-module.exports = ({ O, payVan, toegang, nu }) => {
+module.exports = ({ O, payVan, toegang, nu, bronnen }) => {
   const zelfdeClaim = (a, b) => a && b && ['van', 'naar', 'centen', 'sleutel'].every(k => a[k] === b[k]);
   function nieuweInning(a, codenaam, pay, nieuweInningMag) {
     const k = a.keten, oud = k.betaling;
     if (!geldigeOfferte(k.offerte) || !k.akkoord || k.akkoord.offerteHash !== k.offerte.hash || a.status !== 'bevestigd')
       return fout(409, 'Betaling wacht op uw akkoord en acceptatie door iedere aanbieder.');
+    if (bronnen) { const r = bronnen.controle(k.offerte); if (r.error) return r; }
     const verkoper = toegang.ontvanger(k.verkoper.supplierCode);
     if (verkoper.error || verkoper.org !== k.verkoper.org) return fout(409, 'De verkoper is niet meer bevoegd voor deze inning. Herstel vraagt menselijke beoordeling.');
     for (const onderdeel of k.offerte.onderdelen) {

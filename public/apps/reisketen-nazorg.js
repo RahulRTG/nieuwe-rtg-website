@@ -46,10 +46,12 @@
         const soort = veld(form, 'soort', 'Soort antwoord', [['voorstel', 'Voorstel, nog niet uitgevoerd'], ['toelichting', 'Toelichting']]);
         const bron = veld(form, 'bronRef', 'Bronreferentie van uw verklaring'); bron.minLength = 1; bron.maxLength = 160; bron.rows = 1;
         const tekst = veld(form, 'toelichting', 'Antwoord aan de reiziger');
+        const scenario = w.RTGReisScenario.formulier(form, v, reis);
         verzenden(form, 'Verstuur antwoord, zonder reis of geld te wijzigen', () => ({ ref: reis.ref, versie: reis.versie,
-          nazorgId: v.id, soort: soort.value, bronRef: bron.value.trim(), toelichting: tekst.value.trim() }), 'keten/nazorg/antwoord', verstuur);
+          nazorgId: v.id, soort: soort.value, bronRef: bron.value.trim(), toelichting: tekst.value.trim(), ...scenario() }), 'keten/nazorg/antwoord', verstuur);
         rij.appendChild(form);
       }
+      w.RTGReisScenario.toon(rij, v.antwoord, rol);
       vak.appendChild(rij);
     });
     if (rol === 'lid') {

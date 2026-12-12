@@ -3173,3 +3173,30 @@ verwijderd: login, documentverwijzing en documentinhoud blijven bruikbaar.
 Versleutelde security-rijen behouden hun keten, ook met een geblokkeerd
 checkpoint. Dit bewijst geen atomaire snapshot over databases en bestanden
 heen, geen PostgreSQL-back-up en geen productie- of offsitevrijgave.
+
+## 111. Contractinvoer en lege contractlezingen vervuilen geen loonbron
+
+De werkgevers- en kantoorroute zetten contracturen met `Number()` om. Tekst
+werd daardoor `NaN`, maar de gedeelde contractkeuring liet die waarde door:
+vergelijkingen met nul en tachtig weigeren `NaN` niet. Ook toetste de datumgrens
+alleen de schrijfwijze, zodat bijvoorbeeld 30 februari als contractdatum werd
+opgeslagen. De echte HTTP-proef reproduceert beide fouten op beide routes.
+
+De bestaande contracteigenaar weigert nu niet-eindige uren en kalenderdatums
+die niet bestaan, vóórdat hij een versie of opslagopdracht maakt. Dezelfde
+datumcontrole geldt voor een peildag. Bestaande schrikkeldagen, deeluren en een
+optionele contractomvang blijven bruikbaar. Afgekeurde invoer laat de bestaande
+versiegeschiedenis intact. Tarieven, bevoegdheden en goedkeuringsregels wijzigen
+niet.
+
+Een lege geschiedenislezing maakte daarnaast zelf een lege contractversie aan;
+een volgende nummerlijst toonde daardoor contract 1 zonder vastgelegd contract.
+De bestaande opslagdeur van Payroll heeft nu ook een niet-aanmakende lezing.
+Contractgeschiedenis, nummers en geldigheid gebruiken die deur; uitsluitend
+het vastleggen van een geldige versie maakt de collectie en rij aan. De proef
+bewaakt zowel een geheel lege opslag als een bestaande collectie van een ander.
+
+De regressies toetsen de domeintoestand en echte werkgever- en kantoor-API's.
+De bestaande samenstel-, loonrun-, route- en dossierproeven blijven onderdeel
+van de controle. Dit kwalificeert geen loonbetaling, fiscale jaargang of externe
+aangifte en verhoogt geen algemene productstatus.

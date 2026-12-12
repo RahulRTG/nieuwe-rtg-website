@@ -105,7 +105,7 @@ module.exports = (deps) => {
 
   // de gedeelde context voor de deelbestanden
   const ctx = { db, save, bijeen, inBundel, crypto, schoon, betaal, pay, bankregie, keyVanCodenaam, findSupplier, accounts, anthropic,
-    nu, d, MIN_CENTEN, MAX_CENTEN, SOORTEN, saldi, grootboek, rekeningen, rekMeta, saldoVan, isExtern, id, boek, boekAsync, geldModus, bodem, seintje, opdrachten, metIdem,
+    nu, d, lezen, MIN_CENTEN, MAX_CENTEN, SOORTEN, saldi, grootboek, rekeningen, rekMeta, saldoVan, isExtern, id, boek, boekAsync, geldModus, bodem, seintje, opdrachten, metIdem,
     betaalWaarheid, economischeBoekingEenmaal }; // storten via de waarheid: ./stortwaarheid.js
 
   const rek = require('./rekeningen')(ctx);

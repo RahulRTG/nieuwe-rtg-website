@@ -4,7 +4,7 @@ function fixture() {
   let duurzaam = true, writes = 0;
   const rekening = { iban: 'E', codenaam: 'entiteit:bedrijf' }, boek = { id: 'B', van: 'K', naar: 'E', centen: 600, soort: 'overboeking', at: 1 };
   const db = { data: { bankRekeningen: { E: rekening }, bankBoekingen: [boek] } }, opdrachten = [];
-  const api = require('../server/kern/bank/entiteit-afstemming')({ db, save: () => writes++, inBundel: () => duurzaam,
+  const api = require('../server/kern/bank/entiteit-afstemming')({ lezen: require('../server/kern/bank/lezen')(() => db.data), save: () => writes++, inBundel: () => duurzaam,
     crypto, nu: () => 1, opdrachten: { lijst: ({ ledgerRef }) => ({ aantal: opdrachten.filter(o => o.ledgerRef === ledgerRef).length, opdrachten: opdrachten.filter(o => o.ledgerRef === ledgerRef) }) } });
   const body = { entiteitId: 'bedrijf', actor: 'persoon', soort: 'bank-koppel', boekingId: 'B', reden: 'Afschrift gecontroleerd',
     bron: { factuurId: 'F', opgaveId: 'O', richting: 'ontvangst', bedragMinor: 400, actueel: true, bronVersie: 'v1' } };

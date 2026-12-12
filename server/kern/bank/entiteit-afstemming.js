@@ -1,8 +1,7 @@
 'use strict';
 // De bank bezit de toewijzingen op haar rekening. Facturatie blijft eigenaar
 // van de betaalopgave; WorkOS geeft alleen die vers gelezen bron door.
-module.exports = ({ db, save, inBundel, crypto, nu, opdrachten }) => {
-  const lezen = require('./lezen')(() => db.data);
+module.exports = ({ lezen, save, inBundel, crypto, nu, opdrachten }) => {
   const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
   const bronbeeld = require('./afstembron')({ opdrachten, hash });
   const fout = (error, status = 400) => ({ error, status });

@@ -22,8 +22,13 @@ module.exports = ({ opslag, bewerkCollectie, vestigingVanUnit, tijdVandaag,
     if (b.reden) return nee(b.reden);
     if (!b.entiteit || !b.vestiging) return nee('De oorspronkelijke werkgever ontbreekt.');
     if (typeof bewerkCollectie !== 'function') return nee('Dienstverbandherstel vereist een duurzame collectietransactie.');
+    if (typeof aanname.controleer !== 'function') return nee('De actuele personeelsclaim kan niet worden gecontroleerd.');
     const bron = { zaak, persoon, rol: b.rol, van: b.van, entiteit: b.entiteit, vestiging: b.vestiging };
-    return bewerkCollectie('concern', w => opslag.onder(w, () => {
+    // Werving beoordeelt haar eigen bron onder hetzelfde slot als de nieuwe
+    // arbeidsrelatie. Intrekken kan niet tussen deze toets en de commit vallen.
+    return bewerkCollectie({ concern: 'kaart', staffInvites: 'kaart' }, w => opslag.onder(w.concern, () => {
+      if (aanname.controleer(w.staffInvites) !== true)
+        return nee('De personeelsclaim is gewijzigd of niet meer geldig. Er is geen dienstverband toegevoegd.');
       const oud = employmentAlle().find(e => (e.aannamebronnen || []).some(x => x.id === aanname.id));
       if (oud) {
         const bewijs = oud.aannamebronnen.find(x => x.id === aanname.id);

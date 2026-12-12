@@ -3024,3 +3024,38 @@ Teamactivatie, sollicitatiestatus en meldingen vormen nog geen gezamenlijke
 transactie; verloren meldingen zijn hiermee niet afgedekt. De resterende keten
 naar contract, opleiding, rooster en loon blijft afzonderlijk te kwalificeren.
 APPWERKT blijft het opleverregister: deze proeven verhogen geen productstatus.
+
+## 105. Intrekking tijdens dienstverbandherstel respecteren
+
+Tussen de laatste personeelsclaimcontrole en de Concern-commit zat nog een
+onderbreekbaar moment. Een andere worker kon de medewerker daar verwijderen
+en de uitnodiging intrekken, terwijl de lopende aanname daarna alsnog een
+dienstverband vastlegde. De aanname neemt nu `concern` en `staffInvites` samen
+onder het bestaande getypeerde collectieslot. Werving controleert haar eigen
+bron binnen die transactie; Concern blijft eigenaar van de arbeidsrelatie.
+Er komt geen tweede rechtenmodel of opslagverzameling bij.
+
+De toets vereist de oorspronkelijke persoon, personeelsplek, rol en
+werkgeverbron, een voltooide geactiveerde claim en een nog geldige toegang.
+Zonder broncontrole wordt geen arbeidsrelatie toegevoegd. Een intrekking is
+een definitieve weigering met reden, geen technische storing met automatisch
+hersteladvies. De bestaande herhaling na opslagfalen of verloren antwoord
+blijft werken zolang die bron nog geldig is.
+
+De HTTP-proef bewaart eerst de personeelsplek en pauzeert het aannameherstel
+vóór de Concern-commit. Zowel personeelsverwijdering als de route voor het
+intrekken van een uitnodiging worden getoetst; op PostgreSQL trekt een tweede
+serverproces de claim in. Daarna wordt de eerste aanname vrijgegeven en
+moet het arbeidsverleden leeg blijven. De proef controleert ook dat de
+personeelsplek uit blijft en een volgende aannamepoging wordt geweigerd.
+De testomgeving gebruikt de asynchrone accountspiegel en wacht expliciet tot
+beide workers de personeelswijziging zien. De Concern- en claimtransactie
+gebruikt echte PostgreSQL; de proef kwalificeert de productie-accountcommit
+niet opnieuw.
+
+De volgorde van de databasecommits bepaalt de grens. Een arbeidsrelatie die
+al vóór intrekking is vastgelegd, blijft een bestaand feit; teamverwijdering
+beëindigt die juridische relatie niet vanzelf. Dat besluit blijft bij de
+bestaande Concern-route. Dit bewijst de intrekkingsroute van werving, niet alle
+mogelijke accountuitschakelingen of de gehele offboardingketen. De grenzen
+van §104 en het opleverregister APPWERKT blijven gelden.

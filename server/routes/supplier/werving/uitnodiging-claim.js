@@ -71,7 +71,7 @@ module.exports = ctx => {
         bevestigd = await Promise.resolve(bevestigActief(inv.id, lid.id, exact.id));
         if (!bevestigd || bevestigd.error) { sluitStaff(exact); return bevestigd; }
       } catch (e) { sluitStaff(exact); throw e; }
-      const dienstverband = await neveneffecten(lid, s, exact.name, inv, claim.dienstverbandBron, bevestigd.eerste);
+      const dienstverband = await neveneffecten(lid, s, exact.name, inv, claim.dienstverbandBron, bevestigd.eerste, Number(exact.id));
       // De manager hervat dezelfde aanname. Geen nieuwe code, pin of melding.
       if (aanname) return { ok: true, herhaald: true, staff: exact, naam: exact.name,
         s, invite: inv, dienstverband };
@@ -113,7 +113,7 @@ module.exports = ctx => {
       bevestigd = await Promise.resolve(bevestigActief(inv.id, lid.id, staff.id));
       if (!bevestigd || bevestigd.error) { sluitStaff(staff); return bevestigd; }
     } catch (e) { sluitStaff(staff); throw e; }
-    const dienstverband = await neveneffecten(lid, s, naam, inv, claim.dienstverbandBron, bevestigd.eerste);
+    const dienstverband = await neveneffecten(lid, s, naam, inv, claim.dienstverbandBron, bevestigd.eerste, Number(staff.id));
     return { ok: true, staff, naam, ...(legacyPin ? { pin } : {}), s, invite: inv, dienstverband };
   }
 

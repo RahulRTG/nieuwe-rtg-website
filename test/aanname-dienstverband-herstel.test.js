@@ -1,3 +1,5 @@
+/* Een onderbroken aanname bewaart dienstverband en bronbewijs samen. Herhaling
+   maakt geen tweede relatie en opent een beëindigde relatie niet opnieuw. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const crypto = require('node:crypto');
@@ -8,11 +10,13 @@ function wereld() {
   const laad = () => require('../server/kern/concern')({ db, save() {}, crypto,
     schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n),
     findSupplier: code => ({ code, name: code }), vandaag: () => '2026-12-12',
-    bewerkCollectie: (naam, werk) => {
-      const kopie = structuredClone(db.data[naam]);
+    bewerkCollectie: (typen, werk, opties) => {
+      assert.deepEqual(typen, { concern: 'kaart', staffInvites: 'kaart' });
+      assert.equal(opties.duurzaam, true);
+      const kopie = structuredClone({ concern: db.data.concern, staffInvites: db.data.staffInvites || {} });
       const r = werk(kopie);
       if (s.fout) throw new Error('test: commit geweigerd');
-      db.data[naam] = kopie;
+      Object.assign(db.data, kopie);
       return r;
     } });
   const K = laad();
@@ -21,7 +25,7 @@ function wereld() {
   assert.ok(K.vestigingUnit(v, 'ZAAK', () => true).ok);
   const args = { zaak: 'ZAAK', persoon: 'user-7', rol: 'Kok' };
   const opdracht = () => ({ ...args, aanname: { id: 'sinv-1234567890abcdef',
-    bron: K.dienstverbandBronVoorAanname(args) } });
+    bron: K.dienstverbandBronVoorAanname(args), controleer: () => true } });
   return { s, db, K, e, v, laad, args, opdracht };
 }
 
@@ -34,6 +38,22 @@ test('een lege werkpleklezing en bronvoorbereiding schrijven niets', () => {
   assert.equal(K.werkOverzicht('user-7').werkplekken.length, 0);
   assert.ok(opdracht().aanname.bron.reden, 'zonder Concern geen gegiste werkgever');
   assert.equal(Object.hasOwn(db.data, 'concern'), false);
+});
+
+test('een gewijzigde of ontbrekende broncontrole kan geen arbeidsrelatie toevoegen', async () => {
+  for (const controleer of [undefined, () => false, () => Promise.resolve(true)]) {
+    const { K, opdracht } = wereld(), a = opdracht();
+    a.aanname.controleer = controleer;
+    const r = await K.dienstverbandUitAanname(a);
+    assert.equal(r.gemaakt, false);
+    assert.ok(r.reden);
+    assert.equal(K.employmentAlle().length, 0);
+  }
+  const { K, db, opdracht } = wereld(), a = opdracht();
+  db.data.staffInvites = { ingetrokken: true };
+  a.aanname.controleer = bron => !bron.ingetrokken;
+  assert.equal((await K.dienstverbandUitAanname(a)).gemaakt, false, 'de toets ontvangt de collectie uit de transactie');
+  assert.equal(K.employmentAlle().length, 0);
 });
 
 test('hervatten na herladen vindt hetzelfde dienstverband, ook na beëindiging', async () => {

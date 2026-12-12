@@ -126,6 +126,15 @@ module.exports = async (t, databaseUrl = '') => {
       assert.equal((await besluit(a.id, 'aannemen')).status, 403);
       assert.ok(!(await staat()).staff.some(x => x.id === eerste.direct.staffId));
     });
+    await t.test('verwijderen of intrekken tijdens aannameherstel verhindert een nieuw dienstverband', async () => {
+      let ander;
+      try {
+        if (databaseUrl) ander = await startServer({ env: { ...env, RTG_DATA_DIR: path.join(tmp, 'intrekking') } });
+        await require('./aanname-dienstverband-intrekking')({ post, ok, staat, besluit,
+          registreer: () => registreerGratis(srv.base), manager, vlag: brugStoring,
+          base: ander ? ander.base : srv.base });
+      } finally { if (ander) await stopNet(ander.child); }
+    });
     if (databaseUrl) await t.test('echte SQL-schrijffout rolt dienstverband en bewijs terug; andere worker herstelt',
       () => require('./aanname-dienstverband-schrijffout')({ databaseUrl, post, ok, staat, besluit,
         registreer: () => registreerGratis(srv.base), herlaad }));

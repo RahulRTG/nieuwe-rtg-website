@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T12:34:31.926Z",
-    "commit": "8cdbb959",
+    "op": "2026-12-12T12:56:20.535Z",
+    "commit": "cdefef3e",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -1935,6 +1935,21 @@
       "operator": "true->false#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "bank-entiteit-afstemming.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/bank/entiteit-afstemming.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs/bank-entiteit-afstemming.test.js.evidence.json",
+        "sha256": "5fe67a8e4bf95c22866afe7b3303d8b6c2a690d8715eaf5cb2b0e86e1bd27d87",
+        "commit": "cdefef3ec815066227fb5d37b22621ba8573b12c",
+        "sourceSha256": "d44c62e171b8d6aa0ff3bd3a68d9d9dad89e67cd6fceeeed7082173369cab2f4",
+        "testSha256": "6596e330a7669bffd0e620392a17e8eb2b3e06b3a670cd19c5bf84cdfd789088"
+      }
     },
     "bank-lezen.test.js": {
       "soort": "puur",
@@ -6538,11 +6553,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-creditnota-retentie-bewijs/facturatie-opslagvorm.test.js.evidence.json",
-        "sha256": "69496b094afafe56d98484367775e18376116d8041638bbefe42cc83e64213d2",
-        "commit": "8cdbb9593ca98d4de25f11a62ec4c033a848b11a",
-        "sourceSha256": "751962cc1fc0b212f67dbe028db5c7850af4e983fc4fe4fb6b8fe5cd2f72357f",
-        "testSha256": "04352fd2b3ea2c1b2586b8f8898e96a7537cff241abc59dce50b2bf8da2e182c"
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs/facturatie-opslagvorm.test.js.evidence.json",
+        "sha256": "9519edaf3a8d592c95bb26246efc5656b4600832b074034ac8efd543ebf8dca8",
+        "commit": "cdefef3ec815066227fb5d37b22621ba8573b12c",
+        "sourceSha256": "ed24d539239734755e474af41b400c83bf415be528ed695aa5c45fe01c6ac0e8",
+        "testSha256": "deb0dde632e7cc966117e17e3039dec85db04c6fb2d43741325903fbc50c86eb"
       }
     },
     "facturatie.test.js": {
@@ -14546,6 +14561,21 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "ondernemen-bank-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/bank/entiteit-afstemming.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs/ondernemen-bank-http.test.js.evidence.json",
+        "sha256": "9fb98403566766faf8a4d289b857b7f6de4715acb49cf8afc366da15eceb9a24",
+        "commit": "cdefef3ec815066227fb5d37b22621ba8573b12c",
+        "sourceSha256": "d44c62e171b8d6aa0ff3bd3a68d9d9dad89e67cd6fceeeed7082173369cab2f4",
+        "testSha256": "36373fa7ee70a50a7d38f7b4439c0d3c65e2204f16d732e9b58bf67c4d0f1568"
+      }
+    },
     "ondernemen-factuur-http.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -14579,16 +14609,16 @@
     "ondernemen-financien.e2e.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/facturatie/creditnota.js",
+      "module": "server/kern/bank/entiteit-afstemming.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-creditnota-mutation-evidence/ondernemen-financien.e2e.js.evidence.json",
-        "sha256": "9dc7f2545a1d3b875f6ac904d20c0ffc7ae25383a693acdebdd758680fe83ea7",
-        "commit": "f91161f118ceac5cc26bbab429b62081291c5dd5",
-        "sourceSha256": "7721e6dd96211bbad2bc92183c561892d397c77320e8568c43894607e89fecc7",
-        "testSha256": "c679fdf8bc55162e086825e0cc99919d5b2385ab227c335faa34d4e3e1498ed5"
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs/ondernemen-financien.e2e.js.evidence.json",
+        "sha256": "b189f1bab9b3cd4fb40ee2538aaaa521549bdd8f5d1efa76165771da0734c50d",
+        "commit": "cdefef3ec815066227fb5d37b22621ba8573b12c",
+        "sourceSha256": "d44c62e171b8d6aa0ff3bd3a68d9d9dad89e67cd6fceeeed7082173369cab2f4",
+        "testSha256": "1853ec3d1578d07cb78ed259dcc7b28fd6dcd8f868a288743f2be2002428c10e"
       }
     },
     "ondernemen-financien.test.js": {

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T00:02:29.961Z",
-    "commit": "edf2fa6c9",
+    "op": "2026-12-12T03:30:14.979Z",
+    "commit": "897219879",
     "boomVuil": false,
-    "boomAnders": 2,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -1415,6 +1415,14 @@
       "module": "server/kern/appstore/toegankelijk.js",
       "operator": "===->!==#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "appstore-uitnodiging.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/appstore/distributie.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
       "geprobeerd": 1
     },
     "appstore-vierogen.test.js": {

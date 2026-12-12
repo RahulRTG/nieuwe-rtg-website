@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T01:03:12.937Z",
-    "commit": "e5c39ae4e",
+    "op": "2026-12-12T03:31:24.265Z",
+    "commit": "897219879",
     "boomVuil": false,
-    "boomAnders": 26,
+    "boomAnders": 17,
     "instrument": "scripts/romeproef.js",
     "node": "v26.15.0",
     "invoer": {
@@ -39,7 +39,7 @@
       "status": 200,
       "ziet": "groep \"Weekend Rome\", rol beheerder",
       "fout": null,
-      "ms": 4
+      "ms": 13
     },
     {
       "nr": 2,
@@ -78,7 +78,7 @@
       "status": 200,
       "ziet": "in de agenda van de vriend: 2 bijeenkomst(en)",
       "fout": null,
-      "ms": 13
+      "ms": 3
     },
     {
       "nr": 5,
@@ -89,9 +89,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "bij de organisator: 1 ja op 2027-01-11, komen: Nachtorchidee 27FF",
+      "ziet": "bij de organisator: 1 ja op 2027-01-11, komen: Blauwe Fenix 9635",
       "fout": null,
-      "ms": 9
+      "ms": 7
     },
     {
       "nr": 6,
@@ -122,7 +122,7 @@
       "status": 200,
       "ziet": "de bijeenkomst bij de organisator draagt geen venster: velden id, wat, waar, datum, tijd, toelichting, gastheer, vanMij, plaatsen, ja, misschien, nee, vol, mijnAntwoord, komen, afgelast",
       "fout": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "nr": 8,
@@ -177,9 +177,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "pot \"Rome-27FF\", doel 45317 centen, stand 0",
+      "ziet": "pot \"Rome-9635\", doel 45317 centen, stand 0",
       "fout": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "nr": 12,
@@ -262,7 +262,7 @@
       "status": 200,
       "ziet": "gratis account: 2 kandidaat-weekenden in zijn agenda, de reis zichtbaar als reisgenoot: 200",
       "fout": null,
-      "ms": 67
+      "ms": 68
     },
     {
       "nr": 18,
@@ -278,9 +278,9 @@
       },
       "stand": "openBekend",
       "status": 200,
-      "ziet": "aanvraag RTG-R-E3853E voor 3 personen; de medereiziger ziet hem: false",
+      "ziet": "aanvraag RTG-R-CEB064 voor 3 personen; de medereiziger ziet hem: false",
       "fout": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "nr": 19,
@@ -298,7 +298,7 @@
       "status": 200,
       "ziet": "1 voorstel(len) bij de organisator: Laten weten of u komt - Weekend Rome",
       "fout": null,
-      "ms": 1
+      "ms": 2
     }
   ],
   "storingen": [
@@ -324,7 +324,7 @@
       "grens": "menselijke regie",
       "belofte": "Rahul plaatst niets en verandert geen antwoord: de agenda is na de vraag dezelfde",
       "stand": "gehouden",
-      "wat": "voor [[1797037395856,1,0,1],[1797037395858,2,1,0]], na [[1797037395856,1,0,1],[1797037395858,2,1,0]]"
+      "wat": "voor [[1797046287188,1,0,1],[1797046287190,2,1,0]], na [[1797046287188,1,0,1],[1797046287190,2,1,0]]"
     },
     {
       "nr": 4,
@@ -348,7 +348,7 @@
       "grens": "budget",
       "belofte": "zijn pot en zijn bedrag staan nergens bij de organisator, de groep of Rahul -- ook niet vergelijkend",
       "stand": "gehouden",
-      "wat": "gezocht naar \"Rome-27FF\" en 45317 centen: niets gevonden"
+      "wat": "gezocht naar \"Rome-9635\" en 45317 centen: niets gevonden"
     },
     {
       "nr": 7,
@@ -472,7 +472,7 @@
       "van": "organisator",
       "naar": "vriend",
       "wat": "vraagt de reis aan voor drie; elke medereiziger krijgt zijn eigen deel klaargezet om zelf te bevestigen en te betalen",
-      "gemeten": "aanvraag RTG-R-E3853E voor 3 personen; de medereiziger ziet hem: false",
+      "gemeten": "aanvraag RTG-R-CEB064 voor 3 personen; de medereiziger ziet hem: false",
       "soort": "besluit",
       "oorzaak": "Een aanvraag (kern/reisbureau.js boek) draagt `personen` als getal en `customerKey` van een lid: de medereizigers bestaan er niet in. De vriend ziet de aanvraag niet in /api/reisbureau/mijn, en betalen (kern/reisbureau-betaling.js) int de hele reissom op EEN boeking bij de aanvrager. Er is geen weg waarlangs ieder zijn eigen deel bevestigt.",
       "eigenaar": "TravelOS -- server/kern/reisbureau.js en server/kern/reisbureau-betaling.js; de verdeling raakt TRAVELCOMMERCE.md (wie betaalt wat) en GELD.md par. 3",

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-12",
-  "commit": "e5c39ae4e",
-  "seconden": 5.3,
+  "commit": "897219879",
+  "seconden": 5.6,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -8215,13 +8215,13 @@
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 29988,
+  "symbolen": 29991,
   "bestandenMetUitvoer": 5208,
   "uitvoerMetNamen": 2328,
   "uitvoerOnvolledig": 12,
   "uitvoerZonderNamen": 2868,
   "zonderUitvoer": 1044,
-  "requireKanten": 9149
+  "requireKanten": 9151
  },
  "nietGelezen": [
   {
@@ -33595,67 +33595,79 @@
     {
      "naam": "digest",
      "soort": "pijl",
-     "lijn": 7,
+     "lijn": 9,
      "geexporteerd": false
     },
     {
      "naam": "nee",
      "soort": "pijl",
-     "lijn": 8,
+     "lijn": 10,
      "geexporteerd": false
     },
     {
      "naam": "maakDistributie",
      "soort": "functie",
-     "lijn": 9,
+     "lijn": 11,
      "geexporteerd": true
+    },
+    {
+     "naam": "bewerk",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": false
+    },
+    {
+     "naam": "bevestigd",
+     "soort": "pijl",
+     "lijn": 27,
+     "geexporteerd": false
     },
     {
      "naam": "stand",
      "soort": "pijl",
-     "lijn": 10,
+     "lijn": 30,
      "geexporteerd": false
     },
     {
      "naam": "eigenaar",
      "soort": "pijl",
-     "lijn": 14,
+     "lijn": 34,
      "geexporteerd": false
     },
     {
      "naam": "bewijs",
      "soort": "functie",
-     "lijn": 15,
+     "lijn": 35,
      "geexporteerd": false
     },
     {
      "naam": "mag",
      "soort": "functie",
-     "lijn": 22,
+     "lijn": 42,
      "geexporteerd": false
     },
     {
      "naam": "overzicht",
      "soort": "functie",
-     "lijn": 30,
+     "lijn": 50,
      "geexporteerd": false
     },
     {
      "naam": "nodigUit",
      "soort": "functie",
-     "lijn": 37,
+     "lijn": 57,
      "geexporteerd": false
     },
     {
      "naam": "aanvaardUitnodiging",
      "soort": "functie",
-     "lijn": 51,
+     "lijn": 72,
      "geexporteerd": false
     },
     {
      "naam": "intrekken",
      "soort": "functie",
-     "lijn": 60,
+     "lijn": 82,
      "geexporteerd": false
     }
    ],
@@ -33665,7 +33677,10 @@
      "maakDistributie"
     ]
    },
-   "requires": [],
+   "requires": [
+    "server/kern/appstore/journaal.js",
+    "server/kern/bearercode.js"
+   ],
    "extern": [
     "crypto"
    ],
@@ -34158,21 +34173,27 @@
      "geexporteerd": false
     },
     {
+     "naam": "publiceer",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": false
+    },
+    {
      "naam": "journaal",
      "soort": "pijl",
-     "lijn": 62,
+     "lijn": 68,
      "geexporteerd": false
     },
     {
      "naam": "uitgeverApps",
      "soort": "pijl",
-     "lijn": 76,
+     "lijn": 82,
      "geexporteerd": false
     },
     {
      "naam": "journaalVan",
      "soort": "functie",
-     "lijn": 78,
+     "lijn": 84,
      "geexporteerd": false
     }
    ],
@@ -34185,6 +34206,7 @@
    "requires": [],
    "extern": [],
    "gebruiktDoor": [
+    "server/kern/appstore/distributie.js",
     "server/kern/appstore/index.js"
    ]
   },
@@ -40090,6 +40112,7 @@
     "server/foundation/gezinstoken.js",
     "server/foundation/onderwijs/toegang.js",
     "server/kern/afhaalcode-toegang.js",
+    "server/kern/appstore/distributie.js",
     "server/kern/arrivalpas.js",
     "server/kern/cadeaukaart-toegang.js",
     "server/kern/carriereledger/deel.js",
@@ -187716,7 +187739,7 @@
     {
      "naam": "isEenmalig",
      "soort": "pijl",
-     "lijn": 188,
+     "lijn": 191,
      "geexporteerd": true
     }
    ],

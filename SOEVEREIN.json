@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T01:02:42.406Z",
-    "commit": "e5c39ae4e",
+    "op": "2026-12-12T03:30:54.530Z",
+    "commit": "897219879",
     "boomVuil": false,
-    "boomAnders": 26,
+    "boomAnders": 8,
     "instrument": "scripts/soeverein.js",
     "node": "v26.15.0",
     "invoer": {

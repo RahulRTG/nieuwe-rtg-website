@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T12:07:28.276Z",
-    "commit": "6399b718e",
+    "op": "2026-12-12T12:22:21.199Z",
+    "commit": "8365ebe76",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -20397,6 +20397,21 @@
       "reden": "de asserties deden hun werk, maar het proces sloot niet af: deze toets LEKT een handle. Uitslag gemeten met --test-force-exit; het lek is een eigen gebrek en hoort gerepareerd.",
       "operator": "liegpoort /api/",
       "scherp": "gezakt"
+    },
+    "service-zaaknummer.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/service/zaak.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-service-zaaknummer-mutatiebewijs/service-zaaknummer.test.js.evidence.json",
+        "sha256": "b22845bd8d97a4c505410b5ec164c22e62b392052b5e23fa0e5693d350295a6e",
+        "commit": "8365ebe763b9030f67d11e39747581f5d4edf43b",
+        "sourceSha256": "960376a6a65084f1e4eede93fde806670a3db77ca3adac24316b66f6b4f384ea",
+        "testSha256": "9f2ad2e1f7420f040550dc82949460957e78ac04d3920bade7056779d72eec50"
+      }
     },
     "service.test.js": {
       "soort": "server",

@@ -3281,3 +3281,35 @@ schrijvend lezen toegevoegd aan de productiecode.
 
 Deze gerichte verbetering bewijst nog niet dat de storm de prestatielat haalt.
 Daarvoor blijft een nieuwe geïsoleerde meting zonder profiler verplicht.
+
+## 115. Een fysieke WAL-barrière voor een duurzame netto-noop
+
+De storm op `f15cbb880` blijft functioneel groen en meet geen geheugengroei,
+maar haalt de prestatielat niet: verzoek-p99 233 ms, serverlus-p99 167,2 ms.
+Het afzonderlijke stormprofiel toont lange SQLite-commits en FULL-checkpoints.
+Een experiment met achtergrondcheckpoints gaf bij volledige writes geen winst
+en is niet in de backend opgenomen.
+
+Een duurzame opdracht die netto niets verandert gebruikte een volledige
+checkpoint als opslagbarrière. Een actieve oudere leessnapshot kon die
+bevestiging blokkeren. De SQLite-eigenaar schrijft nu een echte metadata-tik
+onder dezelfde FULL-synchronisatie. Volgens het bestaande SQLite-WAL-contract
+synchroniseert die schrijvende commit ook de eerdere WAL-frames. De oude
+lezer mag zijn eigen snapshot houden. De normale checkpoint- en back-uppoorten
+blijven hun eigen werk doen; een gedeeltelijke checkpoint blijft een weigering.
+
+De tik wisselt tussen nul en één onder de eigen sleutel `_duurzaam` in de
+bestaande meta-tabel. Hij verhoogt geen collectieversie en vereist geen nieuw
+bestandsformaat. Reguliere saves houden hun bestaande beleid. Iedere expliciet
+duurzame save bevat de fysieke write in dezelfde transactie, ook wanneer een
+auditopdracht netto niets verandert. De collectiepoort bevestigt haar noop met
+dezelfde barrière. Een genegeerde of geweigerde tik mag geen duurzaamheid
+bevestigen; bij een fout rolt de bijbehorende domeinwrite terug.
+
+De regressies gebruiken echte SQLite-verbindingen met actieve oude snapshots,
+controleren werkelijk nieuwe WAL-frames, injecteren SQL-weigering en negeren
+van de tik, en doden een schrijver met SIGKILL ná bevestiging. De bestaande
+FULL-/rollback-/audit-/multiwriterproeven blijven staan. Ook de financiële
+crashscenario's, notities, vooraf betalen en back-ups worden opnieuw beproefd.
+Procescrash en gecontroleerde synchronisatie zijn geen fysieke stroomuitvalproef.
+Een nieuwe geïsoleerde storm blijft nodig voordat prestatiewinst kan gelden.

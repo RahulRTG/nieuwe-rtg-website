@@ -3375,6 +3375,15 @@ aanroepdekking zijn de echte route- en schermjournalen van geslaagde main-run
 met de nieuwe lokale HTTP-proeven voor ondernemen, facturatie, uren en
 overdracht. Die unie raakt 5658 van 5658 huidige routes. `DEKKING.json` bewaart
 de invoerhashes en meldt nadrukkelijk dat dit geen volledige actuele groene
-CI-ronde is. De normen zijn niet aangepast. De nieuwe routes zijn afzonderlijk
-in de credentialinventaris geclassificeerd: hun cache-uitzondering dient voor
+CI-ronde is. De normen zijn niet aangepast. De nieuwe routes zijn opgenomen
+bij de bestaande WorkOS-deur in de credentialinventaris: hun cache-uitzondering dient voor
 actuele bron- en rechtencontrole; zij geven geen nieuw toegangsgeheim uit.
+
+De 17 nieuwe testbestanden uit §103–106 zijn daarnaast met concrete
+bronmutaties beproefd: een groene nulproef, een werkelijk falende assertie
+op de aangebrachte fout en een groene herproef na bronherstel. De fouten raken
+onder meer het afgesproken bedrag, emissieberekening, openstaand saldo,
+factuurvoorbeeld, de dertiende kasweek, geaccepteerd meerwerk, zelfgoedkeuring
+van uren en het persoons-id bij taakoverdracht. `MUTATIES.json` bewaart de
+bron- en toetshashes. Dit bewijst gevoeligheid voor deze fouten, geen volledige
+functionele dekking of gereedheid van alle 73 onderdelen.

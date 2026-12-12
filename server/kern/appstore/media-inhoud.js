@@ -58,6 +58,7 @@ function maakAppMedia({ kern, media, antivirus, toegang, bewerkCollectie, store 
   }
   function beschrijf(sleutel, ids) { return (ids || []).map(id => vind(sleutel, id)).filter(Boolean).map(toon); }
   async function wis(key, sleutel, id) {
+    if (!key || !app(sleutel)) return nee();
     try {
       const r = await bewerk(sleutel, ({ a, rijen }) => { const m = rijen.find(m => m.id === id);
         if (!key || !m || m.key !== key) return nee(); markeer(m); samen.staat(a).volgnummer++; return null; });

@@ -131,8 +131,10 @@ test('ongeldige bytes, ontbrekende scanner, quota en andermans bijlage sluiten d
   assert.equal((await upload(invoer('foto-nr-zes'))).status, 429);
   assert.equal(a.samen.voorstel('bob', 'foto-proef', { tekst: 'Niet mijn foto', mediaIds: [id], verzoekId: 'andermans-foto' }).status, 404);
   assert.equal((await a.appMedia.wis('bob', 'foto-proef', id)).status, 404);
-  for (const sleutel of ['__proto__', 'constructor', 'toString']) {
-    assert.equal((await a.appMedia.wis('alice', sleutel, id)).status, 503);
+  for (const sleutel of [undefined, null, '', 'onbekende-app', '__proto__', 'constructor', 'toString']) {
+    const voor = JSON.stringify(a.S());
+    assert.equal((await a.appMedia.wis('alice', sleutel, id)).status, 404);
+    assert.equal(JSON.stringify(a.S()), voor, 'een onbekende app is geen opslagstoring en schrijft niets');
     assert.equal(Object.hasOwn(Object.prototype, 'samen'), false, 'een onbekende app mag geen prototype als opslag gebruiken');
     assert.equal(Object.hasOwn(Object, 'samen'), false);
   }

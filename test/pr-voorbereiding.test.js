@@ -158,3 +158,16 @@ test('de ontwikkeluitzondering mag de echte voorpoort niet passeren', () => {
     [path.join(__dirname, '../scripts/pr-ready.js'), '--dirty-ok', '--voorbereiding'], { stdio: 'pipe' }),
   e => /alleen samen met --dry-run/.test(String(e.stderr)));
 });
+
+test('de credentialinventaris blokkeert onbekende deuren zonder zelf control-testbewijs te claimen', () => {
+  const { spawnSync } = require('node:child_process');
+  const r = spawnSync(process.execPath,
+    [path.join(__dirname, '../scripts/codecredentials.js'), '--inventaris'],
+    { encoding: 'utf8', timeout: 30000, maxBuffer: 16 * 1024 * 1024 });
+  const uit = JSON.parse(r.stdout);
+  assert.notEqual(uit.status, 'READY', 'alleen de volledige bewijsroute mag READY afgeven');
+  assert.notEqual(uit.bewijs.uitgevoerd, true);
+  assert.match(uit.bereik, /uitsluitend broninventaris/);
+  assert.equal(r.status, uit.fouten.length || uit.blockers.length ? 1 : 0);
+  assert.ok(motor.STAPPEN.some(s => s.script === 'scripts/codecredentials.js' && s.args.includes('--inventaris')));
+});

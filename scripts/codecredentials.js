@@ -531,8 +531,9 @@ function voerUit() {
     process.exitCode = 1; return;
   }
   const uit = controleer(register);
+  const alleenInventaris = process.argv.includes('--inventaris');
   let status = uit.fouten.length ? 'INVALID' : (uit.blockers.length ? 'BLOCKED' : 'READY');
-  if (!uit.fouten.length && (status === 'READY' || process.argv.includes('--bewijs'))) {
+  if (!alleenInventaris && !uit.fouten.length && (status === 'READY' || process.argv.includes('--bewijs'))) {
     const cp = require('node:child_process');
     const pgSet = new Set(require('./lib/pg-toetslijst').TOETSEN);
     const pgTests = uit.bewijs.tests.filter(p => pgSet.has(p));
@@ -566,7 +567,9 @@ function voerUit() {
       if (status === 'READY') status = 'BLOCKED';
     }
   }
-  console.log(JSON.stringify({ status, register: path.basename(PAD), ...uit }, null, 2));
+  console.log(JSON.stringify({ status: alleenInventaris && status === 'READY' ? 'INVENTORY_CLEAR' : status,
+    ...(alleenInventaris ? { bereik: 'uitsluitend broninventaris; geen uitgevoerd control-testbewijs' } : {}),
+    register: path.basename(PAD), ...uit }, null, 2));
   if (status !== 'READY') process.exitCode = 1;
 }
 

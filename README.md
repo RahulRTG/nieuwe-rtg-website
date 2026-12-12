@@ -757,7 +757,7 @@ De kandidaatvoorbereiding is verplicht vóór de verdeelde CI-ronde. Lokaal
 draait precies dezelfde ingang met `npm run pr:ready:voorbereiding` (of als
 eerste stap van `npm run pr:ready`). De uitvoerder in
 `scripts/lib/pr-voorbereiding.js` bundelt het CI-contract, documentfitness,
-releaseketen, huisregels en de bestaande registercontrole. Hij verzamelt de
+releaseketen, credentialinventaris, huisregels en de bestaande registercontrole. Hij verzamelt de
 onafhankelijke fouten in één ronde, vóór de urenlange scherm- en toetsscherven.
 
 Bron én registers moeten gecommit zijn. De uitvoerder bindt het rapport aan de

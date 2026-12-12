@@ -11,9 +11,10 @@ const STAPPEN = Object.freeze([
   { id: 'ci-contract', script: 'scripts/ci-keten.js' },
   { id: 'documentfitness', script: 'scripts/document-fitness.js' },
   { id: 'releaseketen', script: 'scripts/releaseketenwacht.js' },
+  { id: 'credential-inventaris', script: 'scripts/codecredentials.js', args: ['--inventaris'] },
   { id: 'huisregels', script: 'scripts/check.js' },
   { id: 'registers', script: 'scripts/registerklopt.js' }
-].map(s => Object.freeze({ ...s, args: Object.freeze([]) })));
+].map(s => Object.freeze({ ...s, args: Object.freeze(s.args || []) })));
 const hash = waarde => crypto.createHash('sha256').update(
   Buffer.isBuffer(waarde) ? waarde : JSON.stringify(waarde)).digest('hex');
 const git = (root, args) => execFileSync('git', args, {

@@ -22,8 +22,10 @@ async function trigger(aan) {
   }
 }
 async function basis() {
-  const db = { data: {} }, antivirus = require('../../server/kern/antivirus')({ db, save() {} });
-  const a = maakAppstore({ db, save() {}, dir, antivirus }).appstore;
+  const db = { data: {}, writable: true }, antivirus = require('../../server/kern/antivirus')({ db, save() {} });
+  const args = { db, save() {}, dir, store: 'ontwikkeling',
+    bewerkCollectie: require('../../server/db/collectie-bewerken')({ store: 'ontwikkeling', db, save() {} }) };
+  const a = maakAppstore({ ...args, antivirus }).appstore;
   a.uitgeverAanvragen({ org: 'O-MEDIA', naam: 'Teststudio', contact: 'proef@example.test' });
   a.uitgeverBesluit({ org: 'O-MEDIA', besluit: 'toegelaten', door: 'Testbeoordelaar', doorKey: 'user-2' });
   const werk = require('../../server/kern/appstore/samen-voorbeeld').voorbeeld('foto-proef');
@@ -32,9 +34,11 @@ async function basis() {
   a.toegankelijk.noteer({ versieId: r.versie.id, stand: 'in-orde', fouten: 0, door: 'synthetische proef' });
   const p = a.besluit({ versieId: r.versie.id, besluit: 'gepubliceerd', door: 'Testbeoordelaar', doorKey: 'user-2' });
   if (p.error) throw new Error(p.error);
-  const w = maakAppstore({ db, save() {}, dir }).appstoreWinkel;
-  const uitnodiging = a.distributie.nodigUit('O-MEDIA', 'foto-proef', 'alice', 3);
-  a.distributie.aanvaard('alice', 'foto-proef', uitnodiging.code);
+  const w = maakAppstore(args).appstoreWinkel;
+  const uitnodiging = await a.distributie.nodigUit('O-MEDIA', 'foto-proef', 'alice', 3);
+  if (uitnodiging.status !== 200) throw new Error(JSON.stringify(uitnodiging));
+  const toegang = await a.distributie.aanvaard('alice', 'foto-proef', uitnodiging.code);
+  if (toegang.status !== 200) throw new Error(JSON.stringify(toegang));
   const i = w.installeer('alice', 'foto-proef', ['samen.deelnemen', 'media.eigen']);
   if (i.error) throw new Error(i.error);
   await d.bewerkCollectie({ appstore: 'kaart' }, v => { v.appstore = JSON.parse(JSON.stringify(db.data.appstore)); });

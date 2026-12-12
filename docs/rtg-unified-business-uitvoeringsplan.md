@@ -3368,3 +3368,13 @@ bronwijziging, persoonlijke acceptatie, herhaling, herstart, intrekking en de
 bediening door twee accounts op 390 en 1440 pixels. Bestaande praktijk-, project-
 en gebeurtenisproeven bewaken de gewijzigde schrijvers. Dit vervangt geen
 PostgreSQL-productieproef of volledige releasekwalificatie in APPWERKT.
+
+De route-inventaris en afgeleide registers zijn opnieuw gemeten. Voor
+aanroepdekking zijn de echte route- en schermjournalen van geslaagde main-run
+`48938826764` (bron `5503f2e80c1612eafea5bdb164fb34cae5af85b4`) gecombineerd
+met de nieuwe lokale HTTP-proeven voor ondernemen, facturatie, uren en
+overdracht. Die unie raakt 5658 van 5658 huidige routes. `DEKKING.json` bewaart
+de invoerhashes en meldt nadrukkelijk dat dit geen volledige actuele groene
+CI-ronde is. De normen zijn niet aangepast. De nieuwe routes zijn afzonderlijk
+in de credentialinventaris geclassificeerd: hun cache-uitzondering dient voor
+actuele bron- en rechtencontrole; zij geven geen nieuw toegangsgeheim uit.

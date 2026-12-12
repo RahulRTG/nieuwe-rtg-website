@@ -3,12 +3,12 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-12T05:04:50.075Z",
-  "commit": "fd0953d7a",
+  "op": "2026-12-12T11:28:20.689Z",
+  "commit": "e1fdc8c",
   "boomVuil": false,
-  "boomAnders": 10,
+  "boomAnders": 5,
   "instrument": "scripts/stillezing.js",
-  "node": "v26.15.0",
+  "node": "v24.18.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -975,8 +975,22 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-budget.js",
+    "server/bedrijf/ondernemen-factuur.js",
+    "server/bedrijf/ondernemen-factuurroutes.js",
+    "server/bedrijf/ondernemen-financien.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-milieu.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
     "server/bedrijf/oplosbaar.js",
+    "server/bedrijf/overdracht-beeld.js",
+    "server/bedrijf/overdracht-bron.js",
+    "server/bedrijf/overdracht-mutatie.js",
+    "server/bedrijf/overdracht-routes.js",
     "server/bedrijf/postbrug.js",
+    "server/bedrijf/praktijk-aanpassing.js",
     "server/bedrijf/praktijk-betalen-routes.js",
     "server/bedrijf/praktijk-betalen.js",
     "server/bedrijf/praktijk-delen.js",
@@ -1006,11 +1020,16 @@
     "server/bedrijf/start.js",
     "server/bedrijf/storing.js",
     "server/bedrijf/taak-idem.js",
+    "server/bedrijf/taak-uren-factuur.js",
+    "server/bedrijf/taak-uren-routes.js",
+    "server/bedrijf/taak-uren.js",
     "server/bedrijf/taak.js",
     "server/bedrijf/tekengrens.js",
     "server/bedrijf/toen.js",
     "server/bedrijf/uitdienst-gevolg.js",
     "server/bedrijf/uitdienst.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
     "server/bedrijf/uitgave.js",
     "server/bedrijf/uitgavebeeld.js",
     "server/bedrijf/uitval.js",
@@ -2167,6 +2186,7 @@
     "server/kern/experience/workos-runtime.js",
     "server/kern/facturatie.js",
     "server/kern/facturatie/afboeken.js",
+    "server/kern/facturatie/afwikkeling.js",
     "server/kern/facturatie/btw.js",
     "server/kern/facturatie/loket.js",
     "server/kern/facturatie/motor.js",
@@ -4524,6 +4544,7 @@
     "server/lib/ankertimer.js",
     "server/lib/ankerzegel.js",
     "server/lib/antwoord-einde.js",
+    "server/lib/antwoordcache-werk.js",
     "server/lib/antwoordspoor.js",
     "server/lib/asn1.js",
     "server/lib/auditwacht.js",
@@ -7022,7 +7043,7 @@
    "omgevingGekopieerd": false,
    "omgeving": [],
    "onwaarneembaar": [],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 24
   }
  },
  "gemeten": {
@@ -7249,7 +7270,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4894,
+    "regel": 4900,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -7257,7 +7278,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5398,
+    "regel": 5404,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -7266,7 +7287,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5669,
+    "regel": 5675,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -7274,7 +7295,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5845,
+    "regel": 5851,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -7282,7 +7303,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5858,
+    "regel": 5864,
     "leest": [
      "NORM.json"
     ],
@@ -7290,7 +7311,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6073,
+    "regel": 6079,
     "leest": [
      "APPWERKT.json"
     ],

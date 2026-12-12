@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5640,
-    "mutationContracts": 5511,
+    "routes": 5654,
+    "mutationContracts": 5525,
     "screens": 328
   },
   "classifications": [
@@ -1555,6 +1555,7 @@
       "server/kern/experience/werkobjecten.js",
       "server/kern/experience/workos-observatie.js",
       "server/kern/experience/workos-runtime.js",
+      "server/kern/facturatie.js",
       "server/kern/facturatie/afboeken.js",
       "server/kern/facturatie/loket.js",
       "server/kern/factuur.js",
@@ -4968,6 +4969,8 @@
       "server/kern/mobiliteit/appbruglijst.js",
       "server/kern/move/gevolg.js",
       "server/kern/namens/verklaring.js",
+      "server/kern/onderneming/debiteuren.js",
+      "server/kern/onderneming/kas.js",
       "server/kern/overheid/btwtoezicht.js",
       "server/kern/overheid/naheffing.js",
       "server/kern/pay/huis.js",
@@ -7748,6 +7751,7 @@
       "server/lib/idemsleutels-nooit-routes.js",
       "server/lib/idemsleutels-nooit-sessies.js",
       "server/lib/idemsleutels-ondernemerslus.js",
+      "server/lib/idemsleutels-praktijk.js",
       "server/lib/idemsleutels-proefronde.js",
       "server/lib/idemsleutels-recent.js",
       "server/lib/idemsleutels-rechterhand.js",
@@ -7821,6 +7825,7 @@
       "server/lib/mutatiecontracten-partnerkanaal.js",
       "server/lib/mutatiecontracten-personalos.js",
       "server/lib/mutatiecontracten-portaalrotatie.js",
+      "server/lib/mutatiecontracten-praktijk.js",
       "server/lib/mutatiecontracten-premium-opdrachten.js",
       "server/lib/mutatiecontracten-proefronde-bouw.js",
       "server/lib/mutatiecontracten-proefronde-lijst.js",
@@ -18352,11 +18357,11 @@
         "/api/werk-leverancier"
       ],
       "behaviourEvidence": {
-        "routeCount": 139,
-        "mutationRoutes": 139,
-        "declaredMutationSemantics": 71,
-        "sourceFileCount": 51,
-        "kernelDependencyCount": 150,
+        "routeCount": 153,
+        "mutationRoutes": 153,
+        "declaredMutationSemantics": 85,
+        "sourceFileCount": 56,
+        "kernelDependencyCount": 155,
         "screenCount": 1,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
@@ -18376,7 +18381,7 @@
           "server/bedrijf/handeling.js",
           "server/bedrijf/herkomst.js"
         ],
-        "sourceFilesOmitted": 35,
+        "sourceFilesOmitted": 40,
         "kernelDependencies": [
           "server/bedrijf/aansluiting.js",
           "server/bedrijf/bedrijfsprofiel.js",
@@ -18403,7 +18408,7 @@
           "server/bedrijf/handeling-afronding.js",
           "server/bedrijf/handeling-bevestiging.js"
         ],
-        "kernelDependenciesOmitted": 126,
+        "kernelDependenciesOmitted": 131,
         "screens": [
           "public/apps/werk.html"
         ],

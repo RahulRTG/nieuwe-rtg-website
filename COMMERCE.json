@@ -2,13 +2,13 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-12",
   "gemeten": {
-    "bestanden": 3402,
+    "bestanden": 3405,
     "domeinenTotaal": 817,
-    "koopbareVormen": 639,
+    "koopbareVormen": 640,
     "koopbareDomeinen": 137,
     "envelopDrempel": 9,
     "envelop": 40,
-    "veldenDomeineigen": 824,
+    "veldenDomeineigen": 822,
     "veldenNietEnvelop": 1106,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 3,
@@ -17,9 +17,9 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 130,
+    "optellingen": 131,
     "optelDomeinen": 64,
-    "optelCenten": 71,
+    "optelCenten": 72,
     "optelEuro": 5,
     "optelGemengd": 0,
     "optelOnbekend": 54
@@ -3070,6 +3070,15 @@
       ]
     },
     {
+      "domein": "kern/bank",
+      "plekken": 3,
+      "waar": [
+        "server/kern/bank/entiteit-afstemming.js",
+        "server/kern/bank/hart.js",
+        "server/kern/bank/incasso.js"
+      ]
+    },
+    {
       "domein": "kern/commerce",
       "plekken": 3,
       "waar": [
@@ -3111,14 +3120,6 @@
       "waar": [
         "server/kern/assets/aanvraag-betaal.js",
         "server/kern/assets/aanvraag.js"
-      ]
-    },
-    {
-      "domein": "kern/bank",
-      "plekken": 2,
-      "waar": [
-        "server/kern/bank/hart.js",
-        "server/kern/bank/incasso.js"
       ]
     },
     {

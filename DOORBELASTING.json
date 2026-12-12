@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T12:37:32.768Z",
-    "commit": "d8ac7ca8",
+    "op": "2026-12-12T13:02:19.953Z",
+    "commit": "83b9c659",
     "boomVuil": false,
-    "boomAnders": 15,
+    "boomAnders": 17,
     "instrument": "scripts/doorbelasting.js",
     "node": "v24.18.0",
     "invoer": {
@@ -70,6 +70,7 @@
         "server/bedrijf/loop-source.js",
         "server/bedrijf/mijn.js",
         "server/bedrijf/mijnwerk.js",
+        "server/bedrijf/ondernemen-bank.js",
         "server/bedrijf/ondernemen-budget.js",
         "server/bedrijf/ondernemen-factuur.js",
         "server/bedrijf/ondernemen-factuurroutes.js",
@@ -368,8 +369,10 @@
         "server/kern/baby.js",
         "server/kern/balans.js",
         "server/kern/bank/advies.js",
+        "server/kern/bank/afstembron.js",
         "server/kern/bank/bord.js",
         "server/kern/bank/eigendom.js",
+        "server/kern/bank/entiteit-afstemming.js",
         "server/kern/bank/entiteit.js",
         "server/kern/bank/grootboek.js",
         "server/kern/bank/hart.js",
@@ -4436,11 +4439,11 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1701,
-    "geldvormen": 220,
-    "volgbaar": 42,
+    "vormenTotaal": 1703,
+    "geldvormen": 221,
+    "volgbaar": 43,
     "perHerkomstveld": {
-      "bron": 22,
+      "bron": 23,
       "provider": 1,
       "herkomst": 4,
       "aanbieder": 8,
@@ -4450,6 +4453,7 @@
     "nietVolgbaar": 178,
     "volgbareModules": [
       "server/kern/appbieb.js",
+      "server/kern/bank/afstembron.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalregie-waarheid.js",
@@ -4518,8 +4522,8 @@
         "volgbaar": 0
       },
       "server/kern/bank": {
-        "geldvormen": 8,
-        "volgbaar": 0
+        "geldvormen": 9,
+        "volgbaar": 1
       },
       "server/kern/beroepenbieb": {
         "geldvormen": 1,

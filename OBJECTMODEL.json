@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-12",
   "gemeten": {
-    "bestanden": 3402,
-    "vormen": 1701,
-    "velden": 2368,
-    "modules": 1000,
+    "bestanden": 3405,
+    "vormen": 1703,
+    "velden": 2369,
+    "modules": 1001,
     "domeinen": 341,
     "envelopDrempel": 21,
-    "envelop": 29,
-    "veldenDomeineigen": 1642,
-    "veldenGedeeldVanafVier": 242,
+    "envelop": 30,
+    "veldenDomeineigen": 1640,
+    "veldenGedeeldVanafVier": 241,
     "gelijkendeVormparen": 65
   },
   "envelop": [
@@ -28,6 +28,7 @@
     "naam",
     "notitie",
     "ok",
+    "omschrijving",
     "prijs",
     "reden",
     "ref",
@@ -55,18 +56,6 @@
         "kern/ervaring",
         "kern/gemeente",
         "kern/instant-reality"
-      ]
-    },
-    {
-      "veld": "omschrijving",
-      "domeinen": 20,
-      "waar": [
-        "bedrijf",
-        "kern/commercie",
-        "kern/ervaring",
-        "kern/horeca",
-        "kern/kosten",
-        "kern/livinglab"
       ]
     },
     {
@@ -523,6 +512,18 @@
         "kern/gemeente",
         "kern/leverancier",
         "kern/mall"
+      ]
+    },
+    {
+      "veld": "wanneer",
+      "domeinen": 11,
+      "waar": [
+        "kern/checklijst",
+        "kern/defensie",
+        "kern/hulpdienst",
+        "kern/levenslijn",
+        "kern/mall",
+        "kern/onderneming"
       ]
     }
   ],
@@ -997,7 +998,7 @@
       ]
     },
     {
-      "gelijkenis": 0.82,
+      "gelijkenis": 0.8,
       "a": "server/kern/mall/demozaken.js",
       "b": "server/kern/retail/vloerbeeld.js",
       "domeinA": "kern/mall",
@@ -1007,7 +1008,6 @@
         "drop",
         "foto",
         "materiaal",
-        "omschrijving",
         "price",
         "publiekePrijs",
         "sku",

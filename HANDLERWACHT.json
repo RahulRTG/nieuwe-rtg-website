@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-12T12:35:04.200Z",
-  "commit": "d8ac7ca8",
+  "op": "2026-12-12T13:01:56.827Z",
+  "commit": "83b9c659",
   "boomVuil": false,
-  "boomAnders": 3,
+  "boomAnders": 17,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.18.0",
   "invoer": {
@@ -126,6 +126,7 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-bank.js",
     "server/bedrijf/ondernemen-budget.js",
     "server/bedrijf/ondernemen-factuur.js",
     "server/bedrijf/ondernemen-factuurroutes.js",
@@ -682,8 +683,10 @@
     "server/kern/baby.js",
     "server/kern/balans.js",
     "server/kern/bank/advies.js",
+    "server/kern/bank/afstembron.js",
     "server/kern/bank/bord.js",
     "server/kern/bank/eigendom.js",
+    "server/kern/bank/entiteit-afstemming.js",
     "server/kern/bank/entiteit.js",
     "server/kern/bank/grootboek.js",
     "server/kern/bank/hart.js",
@@ -7266,31 +7269,31 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:47",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:49",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/beeld",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:34",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:35",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/boek",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:19",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:20",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/pdf",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:65",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:70",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/voorbeeld",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:16",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:17",
    "staat": "bewaakt",
    "wacht": "poort"
   },

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-12T12:35:13.370Z",
-  "commit": "d8ac7ca8",
+  "op": "2026-12-12T13:02:04.570Z",
+  "commit": "83b9c659",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -123,6 +123,7 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-bank.js",
     "server/bedrijf/ondernemen-budget.js",
     "server/bedrijf/ondernemen-factuur.js",
     "server/bedrijf/ondernemen-factuurroutes.js",
@@ -679,8 +680,10 @@
     "server/kern/baby.js",
     "server/kern/balans.js",
     "server/kern/bank/advies.js",
+    "server/kern/bank/afstembron.js",
     "server/kern/bank/bord.js",
     "server/kern/bank/eigendom.js",
+    "server/kern/bank/entiteit-afstemming.js",
     "server/kern/bank/entiteit.js",
     "server/kern/bank/grootboek.js",
     "server/kern/bank/hart.js",
@@ -14083,31 +14086,31 @@
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 47,
+   "regel": 49,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/beeld",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 34,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/boek",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 19,
+   "regel": 20,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/pdf",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 65,
+   "regel": 70,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/voorbeeld",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 16,
+   "regel": 17,
    "samengesteld": false
   },
   {

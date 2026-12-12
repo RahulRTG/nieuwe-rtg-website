@@ -21,6 +21,14 @@ on:
   push:
     branches: [ main, master ]
   pull_request:
+  # De organisatie kan exact deze keten vanuit een onafhankelijk gepinde
+  # werkstroom aanroepen. Dit activeert op zichzelf geen organisatieregel.
+  workflow_call:
+    inputs:
+      organisatiepoort:
+        description: Verplichte organisatierondes mogen niet door concurrency worden geannuleerd
+        type: boolean
+        default: false
   # Dagelijks kalibreert de volledige werkelijkheid het selectieve model. Een
   # rode of onafgemaakte ijking degradeert oudere bewijsboeken automatisch;
   # de volgende PR schaalt dan op naar full.
@@ -78,7 +86,7 @@ permissions:
 # uitslag door de nieuwere commit al niet meer merge-bepalend kon zijn.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ inputs.organisatiepoort != true }}
 
 # ============================================================================
 # WAAROM DEZE KETEN ER ZO UITZIET (26 augustus 2026)
@@ -1585,12 +1593,6 @@ jobs:
     needs: [preflight, test-volledig, schermen-oordeel]
     if: needs.preflight.outputs.mode == 'full'
     timeout-minutes: 20
-    # De enige job in deze keten die iets mag wegschrijven, en alleen om een
-    # VOORSTEL te doen: een tak plus een pull request met het opnieuw gemeten
-    # gewichtregister. Naar main schrijft hij nooit.
-    permissions:
-      contents: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -1772,17 +1774,32 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # CI MEET, CI STELT VOOR, EEN MENS MERGET. De regel hierboven -- het
-      # register verandert alleen in een commit -- blijft staan; wat erbij komt
-      # is dat het voorstel er ook echt KOMT. Tot nu toe stond het artefact
-      # klaar en heeft niemand het ooit opgehaald, en daardoor stuurde een
-      # lokale meting maandenlang de verdeling op de runners.
-      #
-      # Alleen op main: op een PR zou dit voorstellen over een meting die over
-      # die PR gaat en niet over de hoofdlijn, en dat zijn twee verschillende
-      # vragen.
+  # Kandidaatcode meet met alleen leesrecht. Alleen een geslaagde main-meting
+  # krijgt in een ANDERE runner een token om een voorstel te publiceren.
+  gewichtvoorstel:
+    name: Gewichtregister voorstellen uit geslaagde hoofdlijnmeting
+    needs: dekking
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: '.nvmrc'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gewichtdrift
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: toetsduur
       - name: Een nieuw gewichtregister voorstellen bij materiele drift
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/gewichtvoorstel.js --oordeel gewichtdrift.json

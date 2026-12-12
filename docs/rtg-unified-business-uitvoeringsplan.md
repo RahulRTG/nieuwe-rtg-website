@@ -3313,3 +3313,26 @@ FULL-/rollback-/audit-/multiwriterproeven blijven staan. Ook de financiële
 crashscenario's, notities, vooraf betalen en back-ups worden opnieuw beproefd.
 Procescrash en gecontroleerde synchronisatie zijn geen fysieke stroomuitvalproef.
 Een nieuwe geïsoleerde storm blijft nodig voordat prestatiewinst kan gelden.
+
+## 116. Dezelfde opslagtekst voor onveranderlijk V2-bewijs hergebruiken
+
+De fysieke barrière verlaagt de gemeten serverlus-p99 van 167,2 naar 133,7 ms
+op `52c74d4e3`. De storm blijft functioneel groen en meet geheugenhelling nul,
+maar verzoek-p99 233 ms en serverlus-p99 halen de oorspronkelijke doelen van
+144 en 64,8 ms nog niet. Geen meetlat of duurzaamheidsbeleid is verruimd.
+
+De bestaande JSON-cache hergebruikte ledger- en V3-records, terwijl nieuw
+V2-blobbewijs al diep bevroren was maar niet voor hergebruik werd aangemeld.
+Een grotere gemengde bewijstoestand viel daardoor terug op volledige native
+serialisatie. De ledgereigenaar meldt nu ook dat nieuwe record bij de bestaande
+onveranderlijkheidscontrole aan. Alleen de opslagtekst wordt hergebruikt;
+bewijsinhoud, hashes, bronbetekenis, rechten en opslagformaat blijven gelijk.
+Geladen of veranderlijke records krijgen geen automatische cacheverklaring.
+
+De uitgebreide echte-schrijverproef faalt op de vorige bron: de volledige
+toestand wordt nogmaals geserialiseerd. Na herstel slagen 91 gerichte proeven
+voor cache, native JSON-semantiek, versleutelde SQLite-opslag, FULL-commit,
+rollback, herstart, V2/V3, migratie en export. Een synthetische proef met 2000
+records en 2000 bewijsverwijzingen maakt exact dezelfde 2,5 MB opslagtekst;
+hergebruik verlaagt de lokale mediane omzetting van circa 3 naar 1 ms.
+Dat is diagnostiek, geen vervanging van de geïsoleerde prestatietoets.

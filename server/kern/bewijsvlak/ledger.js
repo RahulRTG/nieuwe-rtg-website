@@ -4,6 +4,7 @@
 
 const klok = require('../../lib/klok');
 const { hash, id, kopie, bevries } = require('./canon');
+const { certifieer } = require('../../lib/immutable-json');
 const { verifieerLedger } = require('./ledger-verifier');
 const { weigerLegacyLedgerinhoud } = require('./ledger-legacy');
 
@@ -112,8 +113,10 @@ function maakLedger(opties) {
     const evidenceId = 'evidence_' + hash({ contentDigest: digest, ...binding.idBinding });
     if (!heeftBlob(evidenceId)) {
       if (blobAantal() >= limits.evidence) throw capaciteitFout('evidence', limits.evidence);
-      zetBlob(evidenceId, bevries({ schemaVersion: 2, evidenceId,
-        digest, contentDigest: digest, metadata: binding.publiek }));
+      const vast = bevries({ schemaVersion: 2, evidenceId,
+        digest, contentDigest: digest, metadata: binding.publiek });
+      certifieer(vast);
+      zetBlob(evidenceId, vast);
       save();
     }
     return bevries({ evidenceId, digest });
@@ -154,7 +157,7 @@ function maakLedger(opties) {
     };
     body.hash = hash(body);
     const vast = bevries(body);
-    require('../../lib/immutable-json').certifieer(vast);
+    certifieer(vast);
     if (transaction && transaction.active()) {
       transaction.stage({ type: 'ledger-append', key: 'ledger:' + vast.evidenceRecordId,
         record: vast,

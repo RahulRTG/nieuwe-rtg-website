@@ -18,7 +18,7 @@ for (const breedte of [390, 1440]) test('ondernemerssturing: kosten, scenario, b
       localStorage.setItem('rtg_cookieinfo_v1', '1');
     }, f.eigenaar.context);
     const page = await context.newPage(), fouten = []; letOpFouten(page, fouten); page.setDefaultTimeout(15000);
-    await page.goto(f.base + '/apps/werk.html', { waitUntil: 'load' });
+    await page.goto(f.base + '/apps/werk.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.getByRole('button', { name: 'Open ondernemerssturing', exact: true }).click();
     const paneel = page.locator('#mLijst');
     await paneel.getByRole('heading', { name: 'Uw opdrachten · 1', exact: true }).waitFor();

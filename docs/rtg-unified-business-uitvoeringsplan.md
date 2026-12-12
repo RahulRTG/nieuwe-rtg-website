@@ -3095,3 +3095,18 @@ gecontroleerd, zodat een nieuw testbestand niet stil buiten CI kan vallen.
 De bestaande registervoorpoort selecteert nu ook de Experience-inventaris;
 haar bronafdruk liep eerder achter terwijl de lokale voorbereiding groen was.
 Een selectietegenproef bewaakt dat deze controle daadwerkelijk meedraait.
+
+## 107. Een gespreksuitnodiging meldt geen afwijzing
+
+De bestaande route voor een kennismaking zette de sollicitatie correct op
+`uitgenodigd`, maar de bezorglaag kende alleen aangenomen of niet-aangenomen.
+Daardoor meldde zij een afwijzing via elk ingericht berichtkanaal. De bezorglaag
+onderscheidt nu uitnodiging, aanname en afwijzing vóór de kanaalkeuze. Een
+onbekende of nog nieuwe status verzint geen afwijzing; de bestaande uitkomst
+meldt dat er geen sollicitatiebesluit is bezorgd. Een welkomstvervolg hoort
+uitsluitend bij een aanname.
+
+De regressieproef controleert dezelfde betekenis voor het lid, het gezinsprofiel
+en de bestaande mailweg, zonder werkelijke berichten te versturen. De oude
+implementatie zakt op de uitnodiging en de ontbrekende besluitstatus. De
+ontvangers, bevoegdheden en kanaalvoorkeuren blijven bij hun bestaande eigenaren.

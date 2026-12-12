@@ -18,9 +18,9 @@
 /* `bankregie` wordt hier verklaard en tot onderaan dit deel gebruikt; daarom
    loopt de grens met deel 4a ervoor en niet erin. */
 module.exports = (kern, hulp) => {
-  const { LANDEN, accounts, anthropic, betaal, betaalOpdrachten, bewerkCollectie, bijeen, crypto, db, economischeBoekingEenmaal, findSupplier, keyVanCodenaam, save, schoon, sseToCustomer, sseToOffice, sseToSupplier } = hulp;
+  const { LANDEN, accounts, anthropic, betaal, betaalOpdrachten, bewerkCollectie, bijeen, inBundel, crypto, db, economischeBoekingEenmaal, findSupplier, keyVanCodenaam, save, schoon, sseToCustomer, sseToOffice, sseToSupplier } = hulp;
 
-const { bankregie } = require('./bank')(kern, { db, save, bijeen, economischeBoekingEenmaal,
+const { bankregie } = require('./bank')(kern, { db, save, bijeen, inBundel, economischeBoekingEenmaal,
   crypto, schoon, betaal, keyVanCodenaam, findSupplier, accounts, sseToCustomer, sseToOffice, anthropic, betaalOpdrachten });
 /* De Reiswijzer (kern/reis.js): alle reisregels van elk land -- visum,
    rijrichting, alarmnummer, water, fooi, let-op -- in place op de gedeelde

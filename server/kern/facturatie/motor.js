@@ -47,12 +47,12 @@ module.exports = (ctx) => {
        van de boekende laag en niet iets om te overrulen. */
     const v = verwerkRegels(regels, btwStd, data.btw != null ? null : verkoper);
     if (!(v.totaal > 0)) return { uit: { error: 'Geen bedrag om te factureren.' } };
-    // De bestaande retentie mag geen creditketen doorknippen. Ook een gewone
-    // factuur na een credit moet het oorspronkelijke stuk en zijn correctie
-    // laten staan; expliciet archiveren gaat vóór een volgende boeking.
+    // Retentie mag geen afwikkelings- of creditketen doorknippen. De opgaven
+    // kunnen naar een rekeningmutatie verwijzen en blijven herstelbaar;
+    // expliciet archiveren gaat vóór een volgende boeking.
     if (s.facturen.length >= 100000 && s.facturen.slice(99999).some(f =>
-      f.documentSoort === 'creditnota' || f.afwikkelingen?.some(r => r.soort === 'creditnota')))
-      return { uit: { status: 429, error: 'Het bewaarlimiet raakt een creditketen. Archiveer gecontroleerd voordat u verder factureert.' } };
+      f.documentSoort === 'creditnota' || f.afwikkelingen?.length))
+      return { uit: { status: 429, error: 'Het bewaarlimiet raakt een afwikkelings- of creditketen. Archiveer gecontroleerd voordat u verder factureert.' } };
     const koper = data.koper || {};
     const f = {
       id: 'f' + crypto.randomBytes(5).toString('hex'),

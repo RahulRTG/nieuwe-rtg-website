@@ -3434,3 +3434,56 @@ een vorige werkruimte wordt geweigerd. Gerichte regressieproeven omvatten
 debiteuren, crediteuren, btw-aangifte en fiscale herkomst. Bankreconciliatie,
 grootboekafsluiting en productievalidatie blijven afzonderlijke vervolgstappen
 van B01; deze uitbreiding verklaart die niet voltooid.
+
+## 108. Betaalopgaven afstemmen met de rekening van de entiteit
+
+WorkOS verbindt de canonieke betaalopgave nu met een bestaande mutatie op de
+RTG-rekening van dezelfde Concern-entiteit. De eigenaar wordt opnieuw bepaald
+via werkruimte, Concern, Onderneming en zaak; een door de browser opgegeven
+rekening, verkoper of actor geeft geen bevoegdheid. De huidige persoonlijke
+financiële rechten gelden ook vóór het teruggeven van een herhaalbon.
+Ontbreekt een zakelijke RTG-rekening, dan toont het scherm dat de bron ontbreekt.
+Deze functie opent geen rekening en zet geen bankproduct aan.
+
+De bank bewaart haar eigen toewijzingen en herstelhistorie op de rekening.
+Facturatie blijft eigenaar van factuur, ontvangsten en terugbetaalopgaven.
+Eén opgave wordt als geheel gekoppeld; meerdere opgaven mogen samen één
+rekeningmutatie verdelen zolang het totaal binnen het mutatiebedrag blijft.
+Een tweede actieve koppeling voor dezelfde opgave wordt geweigerd, ook vanuit
+een andere opdracht. Bedrag, richting, actuele opgave, rekeningbron, persoon,
+toelichting en bestaande reserveringen zijn aan het voorbeeld gebonden.
+Koppelen verplaatst geen geld en wijzigt geen factuur- of banksaldo.
+
+Interne overboekingen en incasso’s dragen de betekenis van het RTG-grootboek.
+Een uitgaande SEPA-mutatie telt alleen mee met precies één passende,
+afgewikkelde betaalopdracht, afgeronde interne afwikkeling en zonder
+terugboeking. Ingediend, onbekend, mislukt, teruggeboekt of een afwijkend bedrag
+is geen bevestiging. Stortingen, tarieven en andere niet ondersteunde soorten
+blijven zichtbaar en kunnen niet als klantbetaalbewijs worden geselecteerd.
+De ondernemer bevestigt zelf de relatie met tegenpartij en referentie.
+
+Herstel van een betaalopgave of wijziging/verlies van de rekeningbron maakt een
+koppeling zichtbaar ongeldig. Een expliciete ontkoppeling met reden bewaart de
+oude toewijzing en maakt het gereserveerde bedrag vrij. Ook bij een verdwenen
+rekeningmutatie blijft dat herstel mogelijk. De bestaande factuurretentie mag
+geen factuur met afwikkelingshistorie verwijderen; gecontroleerd archiveren is
+vereist voordat die limiet wordt overschreden. Rekeningtoewijzingen reserveren
+ruimte voor hun eigen herstelhistorie. Het afschrift heeft paginering met een
+zichtbaar totaal, zodat vijftig getoonde regels niet als volledige rekening
+worden voorgesteld.
+
+De bediening staat in dezelfde factuurafwikkeling als creditnota en ontvangst.
+`bank-entiteit-afstemming.test.js` beproeft verdeling, dubbele claims, bronbinding,
+SEPA-onzekerheid, herstel en paginering. `ondernemen-bank-http.test.js` gebruikt
+de bestaande bank- en concernpoorten en beproeft gelijktijdige aanroepen,
+herhaling, meerdere harde herstarts, verschillen na bronherstel en actuele
+persoonlijke rechten. `ondernemen-financien.e2e.js` bedient de koppeling op
+390 en 1440 pixels; een gewijzigd formulier vraagt opnieuw een voorbeeld.
+De regresstoetsen omvatten de bestaande bank, zuivere rekeninginzage,
+entiteitbetalingen, factuurketen en retentie.
+
+Dit is afstemming van WorkOS-betaalopgaven met de RTG-rekening. Externe
+bankafschriftimport, kosten- en loonreconciliatie, een volledig ondernemings-
+grootboek, periodeafsluiting en intercompany blijven afzonderlijke onderdelen
+van B01. Een afstemming sluit die administratie niet automatisch af en is geen
+liveproviderkwalificatie. De bouw van de volledige 73 onderdelen loopt door.

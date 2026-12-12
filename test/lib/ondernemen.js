@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
 const assert = require('node:assert/strict');
-const { startServer, stopHard } = require('../helper');
+const { startServer, stopHard, maakBetaaldRtgTestaccount } = require('../helper');
 module.exports = async (extraEnv = {}) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ondernemen-'));
   const env = { RTG_DATA_DIR: tmp, SMTP_URL: '', PAYMENT_ENABLED: 'false', ...extraEnv };
@@ -31,7 +31,8 @@ module.exports = async (extraEnv = {}) => {
     return id;
   }
   const beeld = (b = {}, context = eigenaar.context) => api('/api/bedrijf/ondernemen', { ...context, ...b });
-  return { api, beheer, eigenaar, doe, lid, maakWerk, beeld, maakRuimte, get base() { return server.base; },
+  return { api, beheer, eigenaar, doe, lid, maakWerk, beeld, maakRuimte,
+    betaaldTestaccount: email => maakBetaaldRtgTestaccount(tmp, email), get base() { return server.base; },
     herstart: async () => { await stopHard(server.child); server = await startServer({ env }); },
     sluit: async () => { await stopHard(server.child); fs.rmSync(tmp, { recursive: true, force: true }); } };
 };

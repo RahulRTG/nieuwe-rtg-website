@@ -20,5 +20,5 @@ module.exports = async f => {
   assert.equal((await f.api('/api/concern/entiteit/onderneming', { entiteit, onderneming }, token)).status, 200);
   assert.equal((await f.api('/api/bedrijf/lid/koppel', f.eigenaar.context, token)).status, 200);
   assert.equal((await f.api('/api/bedrijf/werkruimte/entiteit', { ...f.eigenaar.context, entiteitId: entiteit }, token)).status, 200);
-  return { token, supplier, entiteit, onderneming };
+  return { token, supplier, entiteit, onderneming, login };
 };

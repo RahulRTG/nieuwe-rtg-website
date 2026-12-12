@@ -3,6 +3,7 @@ const V = require('./praktijk-vorm');
 module.exports = sctx => {
   const { app, kern, werkPoort, praktijk } = sctx;
   const factuur = require('./ondernemen-factuur')(sctx);
+  const bank = require('./ondernemen-bank')(sctx, factuur);
   const stuur = (res, r) => res.status(r.status || 200).json(r);
   function poort(req, res, schrijf) {
     res.set('Cache-Control', 'private, no-store');
@@ -14,7 +15,7 @@ module.exports = sctx => {
     return g;
   }
   app.post('/api/bedrijf/ondernemen/factuur/voorbeeld', (req, res) => {
-    const g = poort(req, res); if (g) stuur(res, factuur.voorbereiding(g, req.body || {}));
+    const g = poort(req, res); if (g) stuur(res, req.body?.documentSoort === 'bankafstemming' ? bank.voorbeeld(g, req.body) : factuur.voorbereiding(g, req.body || {}));
   });
   app.post('/api/bedrijf/ondernemen/factuur/boek', async (req, res) => {
     let r;
@@ -38,6 +39,7 @@ module.exports = sctx => {
       betaaldGenoteerd: r.factuur.betaald === true, vervaldatum: r.factuur.vervaldatum,
       afwikkeling: kern.facturatie.afwikkeling(r.factuur),
       creditruimte: kern.facturatie.creditruimte(r.factuur),
+      bankafstemming: bank.beeld(g, r.factuur, req.body || {}),
       creditnotas: (r.factuur.afwikkelingen || []).filter(x => x.soort === 'creditnota').map(x => {
         const c = kern.facturatie.vind(x.creditnotaId);
         return c?.creditVan?.id === r.factuur.id && c.verkoper.code === r.factuur.verkoper.code ? kern.facturatie.publiek(c) : { ontbreekt: true };
@@ -53,6 +55,9 @@ module.exports = sctx => {
       const b = req.body || {}, gevonden = factuur.vind(g, b);
       if (gevonden.error) { r = gevonden; return; }
       const f = gevonden.factuur;
+      if (['bank-koppel', 'bank-ontkoppel'].includes(b.soort)) {
+        r = praktijk.wijzig(g, 'factuur-bankafstemming', { ...b, factuurId: f.id }, () => bank.wijzig(g, b)); return;
+      }
       r = praktijk.wijzig(g, 'factuur-afwikkelen', { ...b, factuurId: f.id }, () => {
         if (b.akkoord !== true) return V.fout('Controleer en bevestig deze opgave.');
         const uit = kern.facturatie.afwikkelInBundel({ ...b, factuurId: f.id, verkoperCode: f.verkoper.code, actor: g.l.id });

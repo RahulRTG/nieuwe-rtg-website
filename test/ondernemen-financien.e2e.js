@@ -2,11 +2,12 @@
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), crypto = require('node:crypto');
 const { laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const fixture = require('./lib/ondernemen'), verkoper = require('./lib/ondernemen-verkoper');
+const bankfixture = require('./lib/ondernemen-bank');
 const pw = laadPlaywright();
 for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en dertien weken op ' + width, { skip: geenBrowser(pw) }, async () => {
   let f, browser;
   try {
-    f = await fixture({ DEMO_SUPPLIER: 'KIKUNOI' }); await verkoper(f); const projectId = await f.maakWerk('Financiële klant');
+    f = await fixture({ DEMO_SUPPLIER: 'KIKUNOI' }); const v = await verkoper(f); const bank = await bankfixture(f, v); await bank.ontvangst(6000); const projectId = await f.maakWerk('Financiële klant');
     if (width === 1440) {
       assert.equal((await f.doe('stap', { projectId, versie: 3, stap: 'wijziging-voorstel', akkoord: true,
         omschrijving: 'Workshop met rapport', bedragMinor: 18000, toelichting: 'Rapport gevraagd' })).status, 200);
@@ -61,6 +62,22 @@ for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en
     await af.getByRole('checkbox').check();
     await af.getByRole('button', { name: 'Opgave vastleggen' }).click();
     await kaart.getByText('Openstaand: € ' + (width === 1440 ? '140' : '80') + ',00', { exact: false }).waitFor();
+    const bankformulier = kaart.locator('[data-on-bank][data-bank-soort="bank-koppel"]');
+    const bankbeeld = (await f.api('/api/bedrijf/ondernemen/factuur/beeld', { ...f.eigenaar.context, projectId })).body;
+    assert.equal(await bankformulier.count(), 1, await kaart.innerText());
+    await bankformulier.getByLabel('Betaalopgave', { exact: true }).selectOption(bankbeeld.afwikkeling.historie[0].id);
+    await bankformulier.getByLabel('Rekeningmutatie', { exact: true }).selectOption(bankbeeld.bankafstemming.regels[0].id);
+    await bankformulier.getByLabel('Toelichting afstemming').fill('Rekening en tegenpartij gecontroleerd');
+    await bankformulier.getByRole('button', { name: 'Afstemmingsvoorbeeld controleren' }).click();
+    await bankformulier.getByRole('button', { name: 'Bevestigen en afstemming vastleggen' }).waitFor();
+    await bankformulier.getByLabel('Toelichting afstemming').fill('Rekening, tegenpartij en referentie gecontroleerd');
+    assert.equal(await bankformulier.locator('[data-on-bank-bevestig]').count(), 0);
+    await bankformulier.getByRole('button', { name: 'Afstemmingsvoorbeeld controleren' }).click();
+    await bankformulier.getByRole('button', { name: 'Bevestigen en afstemming vastleggen' }).click();
+    await kaart.locator('[data-on-bank-blok] li').filter({ hasText: 'Afgestemd' }).waitFor();
+    const afgestemd = (await f.api('/api/bedrijf/ondernemen/factuur/beeld', { ...f.eigenaar.context, projectId })).body.bankafstemming;
+    assert.equal(afgestemd.historie[0].afgestemd, true); assert.equal(afgestemd.historie[0].bedragMinor, 4000);
+    assert.equal(afgestemd.regels[0].beschikbaarMinor, 2000);
     await page.locator('#mKeuze').selectOption('financien');
     await page.getByRole('heading', { name: 'Kasvooruitblik · 13 weken', exact: true }).waitFor();
     assert.equal(await page.locator('#mLijst tbody tr').count(), 13);

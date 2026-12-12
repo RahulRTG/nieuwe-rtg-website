@@ -6,7 +6,8 @@ test('Execution Matrix dekt iedere capability exact eenmaal en is reproduceerbaa
   const matrix=build(),disk=JSON.parse(fs.readFileSync(OUT,'utf8'));
   assert.deepEqual(disk,matrix,'LOOP-FABRIC-EXECUTION-MATRIX.json loopt achter op de code -- draai: npm run loopfabric:execution');
   const ids=matrix.batches.flatMap(batch=>batch.capabilities);
-  assert.equal(ids.length,228);assert.equal(new Set(ids).size,228);
+  const registered=require('../server/functies/register').FUNCTIES.map(row=>row.id).sort();
+  assert.deepEqual([...ids].sort(),registered);assert.equal(new Set(ids).size,registered.length);
   for(const batch of matrix.batches){assert.ok(['GO','PHASE','STOP'].includes(batch.status));
     assert.ok(Number.isInteger(batch.blastRadius.kernelModules));assert.ok(batch.blastRadius.dataSchema);
     assert.ok(batch.blastRadius.privacyImpact);assert.ok(batch.blastRadius.authorityImpact);}

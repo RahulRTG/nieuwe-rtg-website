@@ -160,11 +160,12 @@ test('rtg new --samen draait dezelfde bevestigingslus en de echte machtigingsgre
       window.fotoVraagB = RTGAppstoreMedia.kies().catch(e => e.message); window.laatFotoALezen();
     });
     await pagina.waitForFunction(() => window.fotoALaatGelezen === true);
-    const derde = await pagina.evaluate(async () => {
-      let uit = 'derde vraag bleef open';
-      RTGAppstoreMedia.kies().then(() => { uit = 'derde vraag uitgevoerd'; }, e => { uit = e.message; });
-      await new Promise(resolve => setTimeout(resolve, 0)); return uit;
+    await pagina.evaluate(() => {
+      window.derdeFotoVraag = null;
+      RTGAppstoreMedia.kies().then(() => { window.derdeFotoVraag = 'derde vraag uitgevoerd'; }, e => { window.derdeFotoVraag = e.message; });
     });
+    await pagina.waitForFunction(() => window.derdeFotoVraag !== null);
+    const derde = await pagina.evaluate(() => window.derdeFotoVraag);
     assert.match(derde, /Rond eerst de open RTG-vraag af/);
     assert.equal(await pagina.locator('dialog[open]').count(), 1);
     await pagina.getByRole('button', { name: 'Annuleren', exact: true }).click();

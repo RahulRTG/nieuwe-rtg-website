@@ -38,6 +38,7 @@ test('Personal naar organizational maakt een nieuw unlinked artifact',()=>{
 });
 
 test('verboden en gevoelige capabilities kunnen ook indirect geen eligibility uitgeven',()=>{
+  assert.throws(()=>base({capabilityId:'creator-prive'}),e=>e.code==='LEARNING_PROHIBITED');
   assert.throws(()=>base({capabilityId:'member-dm'}),e=>e.code==='LEARNING_PROHIBITED');
   assert.throws(()=>base({capabilityId:'kern-klok'}),e=>e.code==='NO_LEARNING_VALUE');
   assert.throws(()=>base({capabilityId:'dom-care'}),e=>e.code==='GENERIC_LEARNING_CLOSED');

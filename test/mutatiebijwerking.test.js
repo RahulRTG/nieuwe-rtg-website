@@ -145,3 +145,14 @@ test('8. een geneste fout telt alleen met zijn eigen afgeronde assertiediagnose'
     'een code binnen de fouttekst is geen assertiecode');
   assert.equal(gerichteAssertie(kind.replace('      ...\n', ''), claim), false, 'afgebroken diagnose is geen bewijs');
 });
+
+test('9. een bronmutatie krijgt minstens de gemeten nulproeftijd, binnen een harde bovengrens', () => {
+  const { wachtVoorMutatie } = require('../scripts/mutatie');
+  const nul = ms => ({ gestartOp: '2026-12-12T10:00:00.000Z',
+    klaarOp: new Date(Date.parse('2026-12-12T10:00:00.000Z') + ms).toISOString() });
+  assert.equal(wachtVoorMutatie(nul(1000)), 90000);
+  assert.equal(wachtVoorMutatie(nul(120000)), 185000);
+  assert.equal(wachtVoorMutatie(nul(230000)), 240000);
+  assert.equal(wachtVoorMutatie({}), 90000);
+  assert.equal(wachtVoorMutatie(nul(-1000)), 90000);
+});

@@ -2,5 +2,6 @@
    intrekking vóór de dienstverbandcommit. */
 'use strict';
 const test = require('node:test');
-test('sollicitatiebesluit op SQLite: herstel en herstart', { timeout: 90000 },
+const { geduld } = require('./helper');
+test('sollicitatiebesluit op SQLite: herstel en herstart', { timeout: geduld(90000) },
   t => require('./lib/sollicitatie-aanname-http-proef')(t));

@@ -21,11 +21,12 @@ module.exports = async (t, databaseUrl = '') => {
   const post = async (pad, body, token, base = srv.base) => {
     const r = await fetch(base + '/api/' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-      body: JSON.stringify(body || {}) });
+      body: JSON.stringify(body || {}), signal: AbortSignal.any([t.signal, AbortSignal.timeout(20000)]) });
     return { status: r.status, body: await r.json() };
   };
   const ok = r => { assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
   const begin = async () => {
+    t.signal.throwIfAborted();
     srv = await startServer({ env: { ...env, RTG_DATA_DIR: databaseUrl ? path.join(tmp, 'worker-' + herstart) : tmp },
       script: path.join(__dirname, '../fixtures/aanname-activatie-storing.cjs') });
     herstart++;

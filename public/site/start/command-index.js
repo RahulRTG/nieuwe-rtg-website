@@ -13,7 +13,7 @@
     ['pas', 'passen', 'lidmaatschap', 'abonnement', 'lid'],
     ['ondernemen', 'ondernemer', 'ondernemers', 'zakelijk', 'business'],
     ['interview', 'oprichter', 'initiatiefnemer'],
-    ['contact', 'spreken', 'bereiken', 'hulp'],
+    ['contact', 'spreken', 'bereiken', 'hulp', 'klantenlijn', 'klantenservice', 'medewerker'],
     ['kunst', 'atelier', 'schilderij', 'geschilderd'],
     ['ai', 'rahul', 'intelligentie'],
     ['boeking', 'boeken', 'geboekt', 'reserveren', 'reservering']
@@ -39,7 +39,8 @@
     ['techniek', 'De techniek achter RTG', 'techniek code software beveiliging security', 'Dossier'],
     ['foundation', 'FoundationOS', 'foundation gratis meedoen bijdrage', 'Dossier'],
     ['werelden', 'Vier werelden, één RTG', 'livingos travelos workos foundationos mogelijkheden', 'Dossier'],
-    ['begin', 'Begin met RTG', 'begin beginnen aanmelden contact spreken partner organisatie', 'Service']
+    ['mensen', 'RTG-klantenlijn · RTG Direct', 'contact klantenlijn klantenservice medewerker mens spreken hulp direct', 'Service'],
+    ['begin', 'Begin met RTG', 'begin beginnen aanmelden partner organisatie', 'Ingang']
   ];
   var fixed = [
     { name: 'Hoe RTG verbindt', group: 'Platform', copy: 'Volg een handeling van gebruiker naar partner en organisatie.', href: '#verbinding' },

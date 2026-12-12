@@ -382,7 +382,7 @@
     .ds-issue-track .ds-magazine-textlink { justify-content: space-between; gap: 48px; min-block-size: 48px; margin-block-start: 40px; border-block-end: 1px solid currentColor; font-size: .8125rem; line-height: 1.5; }
     .ds-issue-track .ds-issue-running { padding-inline: 48px; min-block-size: 32px; font-size: .5625rem; letter-spacing: .2em; }
 
-    .ds-magazine-page[data-magazine-view="cover"] .ds-issue-track > .ds-issue-cover:not(.ds-issue-condensed) { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1fr) auto auto; padding-block-start: 32px; background: var(--ds-oppervlak-sterk); }
+    .ds-magazine-page[data-magazine-view="cover"] .ds-issue-track > .ds-issue-cover:not(.ds-issue-condensed) { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto minmax(min-content, 1fr) auto auto; padding-block-start: clamp(16px, 2.5dvh, 32px); background: var(--ds-oppervlak-sterk); }
     .ds-issue-track .ds-cover-masthead { padding-inline: 48px; }
     .ds-issue-track .ds-cover-edition { font-size: .625rem; letter-spacing: .18em; }
     .ds-issue-track .ds-cover-masthead h1 { font-size: clamp(7rem, min(19cqi, 25dvh), 20rem); line-height: .85; letter-spacing: -.055em; margin-block-start: 24px; }

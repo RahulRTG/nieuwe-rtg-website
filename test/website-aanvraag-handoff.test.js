@@ -42,3 +42,19 @@ test('RTG Direct bevat alleen een onderwerp en opent na aanmelden de Service-lij
   assert.match(chat, /\/service\/open/);
   assert.match(chat, /\/service\/mens/);
 });
+
+
+test('de publieke contactingangen openen uitsluitend de interne lijn met een toegestaan onderwerp', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /href=["'](?:mailto:|https?:\/\/(?:wa\.me|api\.whatsapp\.com))/i);
+  assert.doesNotMatch(html, /roellie\.i@gmail\.com/i);
+  const links = [...html.matchAll(/href="([^"]*#rtg-direct=[^"]*)"/g)];
+  assert.ok(links.length >= 4, 'de vier onderwerpen en de contactknoppen blijven bereikbaar');
+  for (const [, href] of links) {
+    const url = new URL(href);
+    assert.equal(url.origin, 'https://app.rahultravelgroup.com');
+    assert.equal(url.pathname, '/apps/app.html');
+    assert.equal(url.search, '', 'geen vraag of persoonsgegevens in de server-URL');
+    assert.match(url.hash, /^#rtg-direct=(algemeen|passen|organisatie|techniek)$/);
+  }
+});

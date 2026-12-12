@@ -123,6 +123,6 @@ module.exports = (kern) => {
   app.post('/api/appstore/berichten/gelezen', auth, (req, res) => res.json(
     appstoreBrug.bakjeGelezen(req.session.key, String(req.body.sleutel || ''))));
   /* mutatie: idempotent -- dezelfde uitnodiging blijft aan dezelfde actor gebonden */
-  app.post('/api/appstore/toegang/aanvaard', auth, (req, res) => antwoord(res, appstore.distributie.aanvaard(req.session.key, req.body.sleutel, req.body.code)));
+  app.post('/api/appstore/toegang/aanvaard', auth, async (req, res) => antwoord(res, await appstore.distributie.aanvaard(req.session.key, req.body.sleutel, req.body.code)));
   require('./nazorg')({ app, auth, appstore });
 };

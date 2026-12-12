@@ -12,7 +12,8 @@ const { maakAppstore } = require('../server/kern/appstore');
 function omgeving(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-prive-lus-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const db = { data: {} }, args = { db, save() {}, dir,
+  const db = { data: {}, writable: true }, args = { db, save() {}, dir,
+    store: 'ontwikkeling', bewerkCollectie: require('../server/db/collectie-bewerken')({ store: 'ontwikkeling', db, save() {} }),
     antivirus: { scan: () => ({ verdict: 'schoon', redenen: [] }) } };
   const k = maakAppstore(args), a = k.appstore, w = k.appstoreWinkel;
   a.uitgeverAanvragen({ org: 'O-MAKER', naam: 'Mijn studio', contact: 'a@example.test' });

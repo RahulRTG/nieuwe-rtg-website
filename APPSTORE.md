@@ -3,6 +3,22 @@
 Eigen foto’s, de gecontroleerde verwijderketen en live volgen zijn uitgewerkt in
 [Appmedia en live inhoud](docs/appstore-media-en-live.md).
 
+## Uitnodigingen duurzaam aanvaarden — 12 december 2026
+
+Uitgifte, eerste claim en intrekking van privétoegang lopen door de bestaande
+collectietransactie. Een opslagfout bevestigt geen toegang en publiceert geen
+gebeurtenis. Het journaal commit samen met de claim; de bestaande bus publiceert
+pas daarna. De centrale tijdveilige hashzoeker controleert de 192-bit code.
+De eenmalige uitgifteroutes staan buiten de generieke antwoordcaches.
+
+De credentialinventaris onderscheidt de echte uitnodiging van de app-, project-,
+feedback- en bijdrage-identifiers. Alle 31 eerder ontbrekende routes zijn
+beoordeeld. Gerichte regressieproeven meten opslagweigering, eigenaar- en
+appbinding, verlopen toegang en intrekking. Twee onafhankelijke PostgreSQL-
+instances bewijzen dat precies één lid een uitnodiging claimt en dat intrekking
+ook een aanvaarding vanuit een eerder geladen staat weigert. Dit is technisch
+deelbewijs; de volledige CI en productie-vrijgave blijven afzonderlijk nodig.
+
 Dit bestand hoort bij `PLATFORM.md` zoals `GELD.md` en `TENANT.md` dat doen: daar
 staat waar het huis heen gaat, hier staat hoe er iets van BUITEN binnenkomt.
 `LAT.md` zegt hoe er geschreven wordt, `CLAUDE.md` wat het merk is.

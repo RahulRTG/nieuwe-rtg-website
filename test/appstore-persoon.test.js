@@ -267,11 +267,15 @@ test('eigen projectroutes gebruiken de geverifieerde sessie, nooit een opgegeven
   assert.equal((await api('/api/appstore/persoon/project/bewaar', werk, lid)).status, 409);
   const uitnodiging = await api('/api/appstore/persoon/toegang/uitnodigen', { sleutel: 'eigen-concept', label: 'Proeftester', dagen: 1 }, lid);
   assert.equal(uitnodiging.status, 200);
-  const gegevens = { sleutel: 'eigen-concept', id: uitnodiging.body.id };
+  assert.match(uitnodiging.body.code, /^[a-f0-9]{48}$/);
+  assert.equal((await api('/api/appstore/toegang/aanvaard', { sleutel: 'ander-project', code: uitnodiging.body.code }, lid)).status, 404);
+  assert.equal((await api('/api/appstore/toegang/aanvaard', { sleutel: 'eigen-concept', code: uitnodiging.body.code }, lid)).status, 200);
+  const gegevens = { sleutel: 'eigen-concept', id: uitnodiging.body.id, org: 'O-IEMAND-ANDERS' };
   assert.equal((await api('/api/appstore/persoon/toegang/intrekken', gegevens, lid)).status, 200);
   assert.equal((await api('/api/appstore/persoon/toegang/intrekken', gegevens, lid)).status, 200);
   const gelezen = await api('/api/appstore/persoon/toegang', { sleutel: 'eigen-concept' }, lid);
   assert.equal(gelezen.body.rechten[0].actief, false);
+  assert.equal((await api('/api/appstore/toegang/aanvaard', { sleutel: 'eigen-concept', code: uitnodiging.body.code }, lid)).status, 404);
   assert.deepEqual((await api('/api/appstore/persoon/feedback', { sleutel: 'eigen-concept' }, lid)).body.meldingen, []);
   assert.deepEqual((await api('/api/appstore/persoon/samen', { sleutel: 'eigen-concept' }, lid)).body.bijdragen, []);
   for (const route of ['/api/appstore/persoon/feedback/antwoord', '/api/appstore/persoon/samen/besluit']) {

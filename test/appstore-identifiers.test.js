@@ -8,6 +8,25 @@ const { maakContext } = require('../server/kern/appstore/context');
 
 const ROOT = path.join(__dirname, '..');
 const GROEPEN = Object.freeze({
+  'server/routes/appstore/nazorg.js': {
+    poort: 'auth', routes: ['/api/appstore/eigen-inhoud', '/api/appstore/feedback', '/api/appstore/feedback/hulp']
+  },
+  'server/routes/appstore/samen.js': {
+    poort: pad => pad.includes('/kantoor/') ? 'officeAuth' : 'auth',
+    routes: ['/api/appstore/samen/annuleer', '/api/appstore/samen/bezwaar', '/api/appstore/samen/mijn',
+      '/api/appstore/samen/publiceer', '/api/appstore/samen/wis', '/api/appstore/kantoor/samen/besluit']
+  },
+  'server/routes/appstore/media.js': {
+    poort: pad => pad.includes('/kantoor/') ? 'officeAuth' : 'auth',
+    routes: ['/api/appstore/media/lees', '/api/appstore/media/wis', '/api/appstore/kantoor/samen/media']
+  },
+  'server/routes/appstore/makers.js': {
+    poort: pad => pad.includes('/uitgever/') ? 'supplierAuth' : 'auth',
+    routes: ['/api/appstore/persoon/feedback', '/api/appstore/persoon/project/lees', '/api/appstore/persoon/project/wis',
+      '/api/appstore/persoon/samen', '/api/appstore/persoon/samen/besluit', '/api/appstore/persoon/samen/media',
+      '/api/appstore/uitgever/feedback', '/api/appstore/uitgever/project/lees', '/api/appstore/uitgever/project/wis',
+      '/api/appstore/uitgever/samen', '/api/appstore/uitgever/samen/besluit', '/api/appstore/uitgever/samen/media']
+  },
   'server/routes/appstore/lid.js': {
     poort:'auth', routes:[
       '/api/appstore/berichten', '/api/appstore/berichten/gelezen',
@@ -46,9 +65,25 @@ test('iedere gecategoriseerde App Store-route heeft zijn echte identiteitspoort'
   for (const [bestand, groep] of Object.entries(GROEPEN)) {
     const bron = fs.readFileSync(path.join(ROOT, bestand), 'utf8');
     for (const route of groep.routes) {
-      const patroon = new RegExp("app\\.post\\('" + escape(route) + "',\\s*" + groep.poort + "[,)]");
+      const poort = typeof groep.poort === 'function' ? groep.poort(route) : groep.poort;
+      const patroon = new RegExp("app\\.post\\('" + escape(route) + "',\\s*" + poort + "[,)]");
       assert.match(bron, patroon, bestand + ' ' + route);
     }
+  }
+});
+
+test('ook de nieuwe sessie-identifiers blijven achter hun echte rolpoort; uitnodigingen zijn aparte credentials', () => {
+  const register = require('../CODECREDENTIALS.json');
+  const ids = register.deuren.find(d => d.id === 'appstore.session_bound_identifiers');
+  const uitnodiging = register.deuren.find(d => d.id === 'appstore.private_app_invitation');
+  assert.equal(uitnodiging.classificatie, 'credential');
+  assert.ok(uitnodiging.routes.includes('POST /api/appstore/toegang/aanvaard'));
+  const bronnen = ids.bron.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+  for (const route of ids.routes) {
+    assert.ok(!uitnodiging.routes.includes(route), route + ' mag geen credential wegclassificeren');
+    const pad = route.slice(5);
+    const poort = pad.includes('/kantoor/') ? 'officeAuth' : pad.includes('/uitgever/') ? 'supplierAuth' : 'auth';
+    assert.match(bronnen, new RegExp("app\\.post\\('" + escape(pad) + "',\\s*" + poort + "[,)]"), route);
   }
 });
 

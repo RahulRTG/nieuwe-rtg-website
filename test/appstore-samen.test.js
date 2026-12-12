@@ -12,8 +12,10 @@ const { voorbeeld } = require('../server/kern/appstore/samen-voorbeeld');
 function omgeving(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-samen-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  let db = { data: {} };
-  const bouw = () => maakAppstore({ db, save: () => fs.writeFileSync(path.join(dir, 'staat.json'), JSON.stringify(db.data)), dir,
+  let db = { data: {}, writable: true };
+  const save = () => fs.writeFileSync(path.join(dir, 'staat.json'), JSON.stringify(db.data));
+  const bouw = () => maakAppstore({ db, save, dir, store: 'ontwikkeling',
+    bewerkCollectie: require('../server/db/collectie-bewerken')({ store: 'ontwikkeling', db, save }),
     antivirus: { scan: () => ({ verdict: 'schoon', redenen: [] }) } });
   const k = bouw(), a = k.appstore, w = k.appstoreWinkel;
   a.uitgeverAanvragen({ org: 'O-SAMEN', naam: 'Samenstudio', contact: 'studio@example.test' });

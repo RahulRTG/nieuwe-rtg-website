@@ -37,6 +37,23 @@ const { startServer, stop } = require('./helper');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-scheiding-'));
 const WORTEL = path.join(__dirname, '..');
 
+/* De App Store geeft de uit DEZE sessie afgeleide organisatie als tweede
+   callbackargument mee. Alleen gebruik van dat gebonden argument telt; alleen
+   een wrapper noemen of req.body.org doorgeven bewijst geen eigenaarsgebruik. */
+function gebruiktOrganisatiecontext(tekst) {
+  const m = /\bmet(Org|Persoon)\(\s*(?:true\s*,\s*)?\(req,\s*([A-Za-z_$][\w$]*)\)\s*=>\s*appstore\.[\w.]+\(\s*\2\.org\s*,/.exec(tekst);
+  return !!m;
+}
+
+test('de organisatiescan volgt het gebonden callbackargument en weigert body- of vreemde context', () => {
+  for (const wrapper of ['metOrg', 'metPersoon']) {
+    const kop = wrapper + '(' + (wrapper === 'metPersoon' ? 'true, ' : '') + '(req, p) => appstore.distributie.intrekken(';
+    assert.equal(gebruiktOrganisatiecontext(kop + 'p.org, req.body.sleutel, req.body.id)'), true);
+    for (const waarde of ['req.body.org', 'ander.org', "'VREEMD'", 'p.naam'])
+      assert.equal(gebruiktOrganisatiecontext(kop + waarde + ', req.body.id)'), false);
+  }
+});
+
 let srv, BASE, tokenA = null, tokenB = null, codenaamA = null;
 
 function post(pad, body, token) {
@@ -408,7 +425,7 @@ test('elke routehandler die een id uit het verzoek pakt, noemt ook de sessie', (
     if (!POORT.test(blok[0])) { verdacht.push(plek + ' (geen poortwachter)'); return; }
     // achter een kantoorpoort is er maar één eigenaar: niets te scheiden
     if (!VEELPARTIJ.test(blok[0])) return;
-    if (!GEBRUIKT.test(tekst)) verdacht.push(plek + ' (identiteit niet gebruikt)');
+    if (!GEBRUIKT.test(tekst) && !gebruiktOrganisatiecontext(tekst)) verdacht.push(plek + ' (identiteit niet gebruikt)');
   }
 
   assert.deepEqual(verdacht, [],

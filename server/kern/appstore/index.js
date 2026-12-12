@@ -82,7 +82,7 @@ function maakAppstore({ db, save, dir, antivirus, log, pay, findSupplier, bus, p
   /* De toegankelijkheidspoort. Hij wordt VOOR ./besluit.js opgebouwd omdat die
      hem meekrijgt: publiceren kan niet zonder een geslaagde keuring op deze
      bundelhash (besluit 27 augustus 2026, kern/appstore/toegankelijk.js). */
-  const distributie = require('./distributie').maakDistributie({ S, app, versie, uitgever, save, nu, boek, norm });
+  const distributie = require('./distributie').maakDistributie({ S, app, versie, uitgever, nu, norm, bewerkCollectie, store, bus, log });
   const celkaart = require('./celkaart').maakCelkaart(dir, nu);
   const toegankelijk = require('./toegankelijk').maakToegankelijk({ S, save, nu, versie, boek });
 

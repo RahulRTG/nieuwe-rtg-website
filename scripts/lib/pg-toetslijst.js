@@ -3,6 +3,7 @@ const crypto = require('crypto');
 
 const TOETSEN = Object.freeze([
   'test/pg.test.js',
+  'test/appstore-uitnodiging.pg.test.js',
   'test/experience-collectie.pg.test.js',
   'test/experience-crash.pg.test.js',
   'test/werkcontext-collectie.pg.test.js',

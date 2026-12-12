@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3549 bestanden en 23150 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3550 bestanden en 23152 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3549 |
-| losse beweringen (`test(...)`) | 23150 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 792 |
+| toetsbestanden | 3550 |
+| losse beweringen (`test(...)`) | 23152 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 791 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3220 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| niets van beide | 128 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3031 bestanden, 22150 beweringen.
+3032 bestanden, 22152 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -51,7 +51,8 @@ toets omvalt.
 | `aanmelding-workers.pg.test.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `aanmeldingen.test.js` | 10 | gezakt op `false->true` | Aanmeldingen (kern/aanmeldingen.js): de aanmelding per pas is geheel geautomatiseerd, behalve de menselijke ja/nee. De AI kent NOOIT zelf Lifestyle/Business toe. |
 | `aanmeldkanaal.test.js` | 3 | gezakt op `liegpoort /api/` | HET AANMELDKANAAL -- server/kern/aanmeldkanaal.js (besluit C6). Wat hier vastligt, en het kan allemaal zakken: 1. |
-| `aanname-dienstverband-herstel.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `aanname-broncontrole.test.js` | 1 | -- | Werving weigert een gewijzigde of ingetrokken personeelsclaim bij de dienstverbandcommit. De controle blijft bij de eigenaar van de bron. |
+| `aanname-dienstverband-herstel.test.js` | 6 | -- | Een onderbroken aanname bewaart dienstverband en bronbewijs samen. Herhaling maakt geen tweede relatie en opent een beëindigde relatie niet opnieuw. |
 | `aanname-dienstverband.test.js` | 13 | gezakt op `liegpoort /api/` | DE BRUG VAN AANNAME NAAR DIENSTVERBAND (ARBEID.md par. 7a, besluit 1). |
 | `aanvoer-ondernemen.test.js` | 7 | gezakt op `liegpoort /api/` | HET ZESDE TERREIN -- ondernemen, en vooral: wat er NIET is. server/kern/knelpunt/aanvoer-ondernemen.js sluit kern/onderneming/ aan op de knelpuntmotor. |
 | `aanvoer.test.js` | 28 | gezakt op `===->!==#0` | HET AANVOERCONTRACT -- en vooral: wat een bron NIET mag meeleveren. server/kern/knelpunt/aanvoer.js zegt wat een BRON minimaal moet leveren om een vondst te heten. |

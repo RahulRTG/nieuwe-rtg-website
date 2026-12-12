@@ -3560,6 +3560,7 @@
       "server/routes/supplier/werving/talentmatch.js",
       "server/routes/supplier/werving/uitnodiging-afnemers.js",
       "server/routes/supplier/werving/uitnodiging-claim.js",
+      "server/routes/supplier/werving/uitnodiging-na.js",
       "server/routes/supplier/werving/uitnodiging-uitgifte.js",
       "server/routes/supplier/werving/uitnodiging.js",
       "server/routes/supplier/zorgketen.js",

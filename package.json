@@ -560,7 +560,7 @@
     "bezorgproef": "node scripts/bezorgproef.js"
   },
   "devDependencies": {
-    "playwright": "^1.65.0"
+    "playwright": "^1.66.0"
   },
   "bin": {
     "rtg": "scripts/rtg.js"

@@ -9,7 +9,7 @@ function wereld(w = {}) {
     app: { post: (pad, fn) => routes.set(pad, fn) }, save: () => saves++,
     schoon: (v, n) => String(v ?? '').trim().slice(0, n), nu: () => '2026-12-08T12:00:00Z',
     dag: () => '2026-12-08', rid: () => 'nieuw', log: () => {}, kern: {},
-    werkPoort: () => ({ w, l: { id: 'mens', naam: 'Mens' } }),
+    werkPoort: () => ({ w, l: { id: 'mens', naam: 'Mens' }, rechten: ['project', 'geld'] }),
     eigenVeld: (obj, key) => Object.hasOwn(obj, key) ? obj[key] : null,
     startBron: (naam, recht, fn) => bronnen.set(naam, fn)
   };

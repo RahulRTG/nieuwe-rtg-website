@@ -1,0 +1,96 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
+const { maakFacturatie } = require('../server/kern/facturatie');
+function wereld(regels = [{ omschrijving: 'Dienst', aantal: 1, stuk: 121, btw: 21 }], betaald = false) {
+  const db = { data: { facturen: [] } }; let duurzaam = true;
+  const k = maakFacturatie({ db, save() {}, crypto, findSupplier: code => ({ code, name: code }), inBundel: () => duurzaam });
+  const id = k.boekInBundel({ soort: 'dienst', verkoperCode: 'S', koper: { supplierCode: 'K', naam: 'Koper' }, regels, betaald }).uit.factuur.id;
+  const f = k.vind(id), body = { factuurId: id, verkoperCode: 'S', actor: 'persoon', reden: 'Afgesproken correctie' };
+  const voorbeeld = b => k.creditnotaVoorbeeld({ ...body, ...b });
+  const credit = b => { const p = voorbeeld(b); return k.crediteerInBundel({ ...body, ...b, akkoord: true, bronVersie: p.bronVersie }); };
+  const opgave = b => k.afwikkelInBundel({ ...body, versie: k.afwikkeling(f).versie, datum: new Date().toISOString().slice(0, 10), referentie: crypto.randomUUID(), ...b });
+  return { db, k, f, body, voorbeeld, credit, opgave, duurzaam: b => { duurzaam = b; } };
+}
+test('deelcredits houden nummer, bronbedragen en cumulatieve btw exact; volledige correctie sluit op nul', () => {
+  const a = wereld([{ omschrijving: 'Kleine post', aantal: 1, stuk: .03, btw: 21 }, { omschrijving: 'Andere post', aantal: 1, stuk: 1.09, btw: 9 }]);
+  const bron = JSON.stringify({ regels: a.f.regels, totaal: a.f.totaal, btw: a.f.btwBedrag });
+  const ids = new Set([a.f.id]), nummers = new Set([a.f.nummer]);
+  for (let i = 0; i < 3; i++) {
+    const r = a.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 1 }] }); assert.equal(r.ok, true, JSON.stringify(r));
+    ids.add(r.factuur.id); nummers.add(r.factuur.nummer);
+    assert.equal(r.factuur.totaal, -.01); assert.equal(r.factuur.creditVan.id, a.f.id);
+  }
+  const rest = a.credit({ creditregels: [{ bronRegel: 1, bedragMinor: 109 }] }); assert.equal(rest.ok, true);
+  assert.equal(rest.afwikkeling.openMinor, 0); assert.equal(rest.afwikkeling.terugTeBetalenMinor, 0);
+  assert.equal(a.f.betaald, true); assert.equal(ids.size, 4); assert.equal(nummers.size, 4);
+  assert.equal(JSON.stringify({ regels: a.f.regels, totaal: a.f.totaal, btw: a.f.btwBedrag }), bron);
+  assert.equal(a.db.data.facturen.reduce((n, f) => n + Math.round(f.totaal * 100), 0), 0);
+  const telling = require('../server/kern/fiscaal/btwtelling').maakBtwTelling({ db: a.db });
+  const t = telling.telFacturen('S', { van: '0000-01-01', tot: '9999-12-31' });
+  assert.equal(t.verkoopSom, 0); assert.equal(t.verkoopKoppen, 0);
+  assert.equal(telling.telFacturen('K', { van: '0000-01-01', tot: '9999-12-31' }).voorbelasting, 0);
+  assert.equal(a.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 1 }] }).status, 409);
+});
+test('credit na deelontvangst wordt uitgaande terugbetaling; herstel behoudt de oorspronkelijke historie', () => {
+  const a = wereld(), datum = new Date().toISOString().slice(0, 10);
+  const ontvangen = a.opgave({ soort: 'ontvangst', bedragMinor: 4000 }); assert.equal(ontvangen.ok, true);
+  const r = a.credit({ creditregels: [{ bronRegel: 0, bedragMinor: 12100 }], terugbetaalDatum: datum });
+  assert.equal(r.afwikkeling.openMinor, 0); assert.equal(r.afwikkeling.terugTeBetalenMinor, 4000); assert.equal(a.f.betaald, false);
+  a.db.data.suppliers = [{ code: 'S' }, { code: 'K' }];
+  const deb = require('../server/kern/onderneming/debiteuren')({ db: a.db });
+  const cred = require('../server/kern/onderneming/crediteuren')({ db: a.db });
+  assert.equal(deb.debiteuren({ supplierCode: 'S' }).bedrag, 0);
+  assert.equal(cred.crediteuren({ supplierCode: 'S' }).bedrag, 40);
+  assert.equal(deb.debiteuren({ supplierCode: 'K' }).bedrag, 40);
+  assert.equal(cred.crediteuren({ supplierCode: 'K' }).bedrag, 0);
+  const kas = require('../server/kern/onderneming/kas')({ save() {} }).kas13Weken({}, deb.debiteuren({ supplierCode: 'S' }), cred.crediteuren({ supplierCode: 'S' }));
+  assert.equal(kas.weken[0].uitgaand, 40);
+  assert.equal(a.opgave({ soort: 'terugbetaling', bedragMinor: 4001 }).status, 400);
+  const terug = a.opgave({ soort: 'terugbetaling', bedragMinor: 4000, referentie: 'BANK-TERUG' });
+  assert.equal(terug.afwikkeling.terugTeBetalenMinor, 0); assert.equal(a.f.betaald, true);
+  assert.equal(a.opgave({ soort: 'herstel', correctieVan: ontvangen.afwikkeling.historie[0].id }).status, 409);
+  assert.equal(a.opgave({ soort: 'herstel', correctieVan: terug.afwikkeling.historie.at(-1).id }).afwikkeling.terugTeBetalenMinor, 4000);
+  assert.equal(a.opgave({ soort: 'herstel', correctieVan: ontvangen.afwikkeling.historie[0].id }).afwikkeling.saldoMinor, 0);
+  assert.equal(a.f.afwikkelingen.length, 5);
+});
+test('een eerder betaald genoteerde factuur bewaart de benoemde beginstand en vraagt terugbetaaldatum', () => {
+  const a = wereld(undefined, true), creditregels = [{ bronRegel: 0, bedragMinor: 2100 }];
+  assert.equal(a.voorbeeld({ creditregels }).status, 400);
+  const r = a.credit({ creditregels, terugbetaalDatum: '2027-01-01' });
+  assert.equal(r.afwikkeling.terugTeBetalenMinor, 2100);
+  assert.equal(r.afwikkeling.beginstand.ontvangenMinor, 12100);
+  assert.equal(r.afwikkeling.beginstand.bron, 'bestaande-betaalnotitie');
+  assert.equal(a.k.factuurBetaald(r.factuur.id, 'S', false).status, 409);
+  assert.equal(a.k.afwikkelInBundel({ ...a.body, factuurId: r.factuur.id }).status, 409);
+});
+test('gewijzigde bron, actor, reden, doublures en ontbrekende duurzame bundel maken geen credit', () => {
+  const a = wereld(), creditregels = [{ bronRegel: 0, bedragMinor: 100 }], b = { ...a.body, creditregels };
+  const p = a.voorbeeld({ creditregels }); assert.equal(p.ok, true);
+  for (const extra of [{ actor: 'ander' }, { reden: 'andere correctie' }, { verkoperCode: 'K' }, { bronVersie: 'oud' }, { akkoord: false }])
+    assert.ok(a.k.crediteerInBundel({ ...b, akkoord: true, bronVersie: p.bronVersie, ...extra }).error);
+  assert.equal(a.voorbeeld({ creditregels: [...creditregels, ...creditregels] }).status, 400);
+  assert.equal(a.voorbeeld({ creditregels: [{ bronRegel: 0, bedragMinor: 12101 }] }).status, 409);
+  a.duurzaam(false); assert.equal(a.credit({ creditregels }).status, 503); a.duurzaam(true);
+  a.opgave({ soort: 'betwisting', bedragMinor: 100 });
+  assert.equal(a.k.crediteerInBundel({ ...b, akkoord: true, bronVersie: p.bronVersie }).status, 409);
+  assert.equal(a.db.data.facturen.length, 1);
+});
+test('negatieve btw neemt ook op een afrondgrens exact de oorspronkelijke centen terug', () => {
+  const { btwCenten } = require('../server/kern/afgeleid');
+  for (const tarief of [0, 9, 20, 21, 100]) for (let c = 1; c < 500; c++)
+    assert.equal(btwCenten(c / 100, tarief) + btwCenten(-c / 100, tarief), 0);
+});
+test('een creditnota-PDF behoudt alle regels, de volledige reden en geldige pagina- en xrefverwijzingen', () => {
+  const { transactieFactuur } = require('../server/kern/factuur');
+  const f = { documentSoort: 'creditnota', nummer: 'RTG-C1', creditVan: { nummer: 'RTG-F1' }, datum: '2026-12-12',
+    verkoper: { naam: 'Verkoper' }, koper: { naam: 'Koper' }, reden: 'Afgesproken correctie. '.repeat(20) + 'Einde reden',
+    totaal: -60, subtotaal: -60, btwBedrag: 0,
+    regels: Array.from({ length: 60 }, (_, i) => ({ omschrijving: 'Regelnummer-' + i + ': ' + 'uitgebreide omschrijving '.repeat(4), aantal: 1, stuk: -1, incl: -1 })) };
+  const s = transactieFactuur(f).toString('latin1');
+  assert.ok(s.includes('/Count 8')); assert.ok(s.includes('Einde reden'));
+  for (let i = 0; i < 60; i++) assert.ok(s.includes('Regelnummer-' + i + ':'), 'factuurregel ' + i + ' ontbreekt');
+  const xref = Number(s.match(/startxref\n(\d+)/)[1]); assert.equal(s.slice(xref, xref + 4), 'xref');
+  const offsets = s.slice(xref).match(/\d{10} 00000 n/g);
+  offsets.forEach((v, i) => assert.ok(s.slice(Number(v.slice(0, 10))).startsWith((i + 1) + ' 0 obj')));
+  for (const [, y] of s.matchAll(/\d+ (\d+) Td/g)) assert.ok(Number(y) >= 20 && Number(y) <= 820);
+});

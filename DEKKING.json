@@ -1,55 +1,65 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-12T04:55:23.579Z",
-    "commit": "df77286c43b32b2f65eaa868842e72770e5f7d8b",
+    "op": "2026-12-16T19:35:47.125Z",
+    "commit": "abe1e300866e5cfc864fd417cf56da924343fa0f",
     "broncommit": null,
-    "routesToen": 5644
+    "routesToen": 5666
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 8,
+    "aantalBestanden": 10,
     "bestanden": [
       {
-        "pad": "makers-appstore-route-observations.log",
-        "bytes": 45966,
-        "sha256": "1ff76f4deeabb9e1b2d602301f919c02139af457ef2b846e8e1e7011754d288f"
+        "pad": "routejournaal.log",
+        "bytes": 3829147,
+        "sha256": "90a547dd12cb6a42ea398ef51712b8d8043ddb0760ec1132a4b325c5685660a4"
       },
       {
-        "pad": "appmedia-integration-route-observations.log",
-        "bytes": 271764,
-        "sha256": "69fb1e12f2c324396ba117eec6794cb9023418d125b4c1e48900b434861c2930"
+        "pad": ".schermjournaal",
+        "bytes": 2473369,
+        "sha256": "c5400c54ee6da9dca01dfab6305729fc2c63a6993a2536fabfae551d0831b0ba"
       },
       {
         "pad": "routejournaal.log",
-        "bytes": 632992,
-        "sha256": "ba1af7544edf796b805eaf67ddd47b8de3ffb0bc29dce0cacefa1db4d46b5055"
+        "bytes": 729403,
+        "sha256": "a0d533a0d77f2e92e13e03076e3276ca8f640d3869faa6707050fe6cc7e96f22"
       },
       {
-        "pad": "routejournaal.log",
-        "bytes": 1554018,
-        "sha256": "045a8145d39a6ed6347fce72e08b5a702c836d2d00045404125e8dc6185974aa"
+        "pad": "herinnering-routes.log",
+        "bytes": 24742,
+        "sha256": "00bb880cc920935c3322ebc7d3ee2c6afc5b7d9866451e9c68573fddae947996"
       },
       {
-        "pad": "routejournaal.log",
-        "bytes": 970150,
-        "sha256": "f67e470f95278c45b17b263db87ea93ff56406bfa75673798c02c5b4665b8b3f"
+        "pad": "financien-routes.log",
+        "bytes": 31291,
+        "sha256": "867c7a23b7a9d2268ec30a25defd33b81dbd8797a98977a189b297f371d31b44"
       },
       {
-        "pad": "routejournaal.log",
-        "bytes": 629806,
-        "sha256": "47ac68003dac54360f948954c7c087b156db0678e813eeab597cd7513fc7a034"
+        "pad": "overdracht-routes.log",
+        "bytes": 8896,
+        "sha256": "6f6bd21210509f0cde3a9244e844bcd6347f847cc9d03a278ddb874882f9838e"
       },
       {
-        "pad": "appmedia-pg-http-routes.log",
-        "bytes": 58734,
-        "sha256": "a5bf1a9b802ca7b0fd5318cda16dc86eeb6a8431e8df6c64c25e9ef70d36a1df"
+        "pad": "uitgave-routes.log",
+        "bytes": 18107,
+        "sha256": "e07d48d0c04114b7aa21a9d9cda906758b6f67360bac1eeff5cb08e04123a489"
       },
       {
-        "pad": "main-release-travel-route-observations.log",
-        "bytes": 23901,
-        "sha256": "5404587ecdded17a891aedf8c860579f35fc17a8c6e0aabad5dc0600419d9456"
+        "pad": "uitgave-browser-routes.log",
+        "bytes": 9088,
+        "sha256": "854fada80cd8c85b36e641f2051e913dc5dabe0a40ecf7eb9fc4a04faee0b633"
+      },
+      {
+        "pad": "contract-routes.log",
+        "bytes": 4870,
+        "sha256": "8b5c8f3609ee5cd173c724751ae7b8f7549c4e12c0ee427a50f2796b3efc4488"
+      },
+      {
+        "pad": "contract-browser-routes.log",
+        "bytes": 6720,
+        "sha256": "e458106d32047048d63b323090bfb575273cd812c75d7d163225b1d3b362f4f5"
       }
     ],
     "suiteStatus": null
@@ -272,6 +282,8 @@
     "POST /api/bedrijf/besluit/stemronde",
     "POST /api/bedrijf/besluiten",
     "POST /api/bedrijf/besluiten/zonder-koppeling",
+    "POST /api/bedrijf/contract/beheer/beeld",
+    "POST /api/bedrijf/contract/beheer/zet",
     "POST /api/bedrijf/contract/opzeggen",
     "POST /api/bedrijf/contract/teken",
     "POST /api/bedrijf/contract/zet",
@@ -302,6 +314,8 @@
     "POST /api/bedrijf/keur",
     "POST /api/bedrijf/keuring",
     "POST /api/bedrijf/klant",
+    "POST /api/bedrijf/klant/contacten/beeld",
+    "POST /api/bedrijf/klant/contacten/zet",
     "POST /api/bedrijf/klant/product",
     "POST /api/bedrijf/klant/zet",
     "POST /api/bedrijf/koppeling",
@@ -323,6 +337,19 @@
     "POST /api/bedrijf/mijn",
     "POST /api/bedrijf/mijn-rechten",
     "POST /api/bedrijf/mijnwerk",
+    "POST /api/bedrijf/ondernemen",
+    "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
+    "POST /api/bedrijf/ondernemen/factuur/beeld",
+    "POST /api/bedrijf/ondernemen/factuur/boek",
+    "POST /api/bedrijf/ondernemen/factuur/herinnering/verstuur",
+    "POST /api/bedrijf/ondernemen/factuur/herinnering/voorbeeld",
+    "POST /api/bedrijf/ondernemen/factuur/pdf",
+    "POST /api/bedrijf/ondernemen/factuur/voorbeeld",
+    "POST /api/bedrijf/ondernemen/financien",
+    "POST /api/bedrijf/ondernemen/kassaldo",
+    "POST /api/bedrijf/ondernemen/scenario",
+    "POST /api/bedrijf/overdracht/beeld",
+    "POST /api/bedrijf/overdracht/wijzig",
     "POST /api/bedrijf/pijplijn",
     "POST /api/bedrijf/post/context",
     "POST /api/bedrijf/post/herkomst",
@@ -371,11 +398,16 @@
     "POST /api/bedrijf/toen/object",
     "POST /api/bedrijf/uitdienst",
     "POST /api/bedrijf/uitdienst/stap",
+    "POST /api/bedrijf/uitgave/beoordeling",
     "POST /api/bedrijf/uitgave/betaal",
     "POST /api/bedrijf/uitgave/betaald",
+    "POST /api/bedrijf/uitgave/goedkeuring/intrekken",
     "POST /api/bedrijf/uitgave/maak",
     "POST /api/bedrijf/uitgaven",
     "POST /api/bedrijf/uitval",
+    "POST /api/bedrijf/uren/beeld",
+    "POST /api/bedrijf/uren/schrijf",
+    "POST /api/bedrijf/uren/wijzig",
     "POST /api/bedrijf/verloop",
     "POST /api/bedrijf/vlag/weg",
     "POST /api/bedrijf/vlag/zet",

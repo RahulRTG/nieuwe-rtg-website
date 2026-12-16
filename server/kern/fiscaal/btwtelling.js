@@ -16,7 +16,7 @@
    voor NL: een zaak in Belgie of Spanje heeft andere tarieven en een ander
    formulier, en daar een Nederlands rubrieknummer op plakken zou een bewering
    zijn die niet waar is. Daar blijft het bij het tarief zelf. */
-const { btwCenten } = require('../afgeleid');
+const regelBtwCenten = require('./regel-btw');
 const RUBRIEK_NL = { 21: '1a', 9: '1b', 0: '1e' };
 const KWARTAAL = /^(\d{4})K([1-4])$/;
 const MAAND = /^(\d{4})-(0[1-9]|1[0-2])$/;
@@ -61,22 +61,6 @@ function vorigeBtwPeriode(vandaag) {
 
 function maakBtwTelling({ db }) {
   const cent = (n) => Math.round((Number(n) || 0) * 100);
-
-  /* De btw op EEN regel, en met opzet de enige plek waar die som staat. Hij
-     wordt door twee lezers gebruikt -- de aangifte van de ondernemer
-     (telFacturen) en het toezicht van de inspecteur (telPerZaak) -- en juist
-     daar hoort geen tweede som te staan: een inspecteur die anders rekent dan
-     de aangever heeft altijd een verschil, en dan weet niemand meer of dat
-     verschil ergens over gaat. */
-  function regelBtwCenten(r) {
-    const inclC = cent(r.incl);
-    const tarief = Number(r.btw) || 0;
-    /* De afrondregel zelf staat in kern/afgeleid.js, want de maandboekhouding
-       telt dezelfde centen op. Stond hij hier, dan hadden de twee kanten weer
-       elk hun eigen afronding -- en dat was precies de cent die ze uit elkaar
-       liet lopen. */
-    return { inclC, btwC: btwCenten(r.incl, tarief), tarief };
-  }
 
   /* De optelling over het factuurregister. Per REGEL, want daar zit het tarief;
      een factuur als geheel heeft geen tarief zodra er 9% en 21% op staat.

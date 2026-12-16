@@ -5,7 +5,9 @@ const fs = require('node:fs'), vm = require('node:vm'), path = require('node:pat
 function omgeving() {
   let versie = 0;
   const listeners = [], wacht = [], elementen = {}, meldingen = [];
-  const document = { getElementById: id => elementen[id] ||= { value: '', textContent: '', innerHTML: '' } };
+  const document = { getElementById: id => elementen[id] ||= {
+    value: '', textContent: '', innerHTML: '', classList: { toggle() {} }
+  } };
   const K = { sessieVersie: () => versie, bijSessiewissel: fn => listeners.push(fn),
     api: pad => new Promise((resolve, reject) => wacht.push({ pad, resolve, reject })),
     esc: String, rij: (a, b) => a + b, meld: s => meldingen.push(s),

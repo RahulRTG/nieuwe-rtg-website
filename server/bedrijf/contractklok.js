@@ -27,6 +27,10 @@ function klok(c, vandaag) {
     return { stand: 'zonder einddatum',
       let: 'Een contract zonder einddatum loopt door tot iemand er iets van vindt.' };
   }
+  if (!require('./praktijk-vorm').datum(c.eindigt) || !require('./praktijk-vorm').datum(vandaag))
+    return { stand: 'contractdatum niet bruikbaar', let: 'De opgeslagen datum is ongeldig; er kan geen betrouwbare opzegdag worden berekend.' };
+  if (!Number.isInteger(Number(c.opzegtermijnDagen || 0)) || Number(c.opzegtermijnDagen || 0) < 0 || Number(c.opzegtermijnDagen || 0) > 730)
+    return { stand: 'opzegtermijn niet bruikbaar', let: 'Controleer de opgeslagen opzegtermijn voordat u op een deadline vertrouwt.' };
   const laatsteOpzegdag = c.opzegtermijnDagen ? minDagen(c.eindigt, c.opzegtermijnDagen) : c.eindigt;
   const dagenEinde = dagenTot(c.eindigt, vandaag);
   const dagenOpzeg = dagenTot(laatsteOpzegdag, vandaag);

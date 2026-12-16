@@ -217,7 +217,11 @@ const ASSEN = {
   idempotentie: {
     wat: 'een tweede identieke aanroep doet niet nog eens hetzelfde',
     bron: 'server/lib/idem-poort.js', graad: 'vermoed',
-    tokens: ['idem-poort', 'metIdem', 'idemSleutel', 'idempotentie', 'Idempotency-Key'],
+    // WorkOS gebruikt de bestaande actor- en inhoudsgebonden praktijkbonnen
+    // uit bedrijf/praktijk.js. Alleen de benoemde aanroep telt; geen algemeen
+    // woord als "wijzig". De bestandsas blijft een bovengrens: aanwezigheid
+    // bewijst niet dat iedere tak (zoals legacy uren zonder sleutel) haar gebruikt.
+    tokens: ['idem-poort', 'metIdem', 'idemSleutel', 'idempotentie', 'Idempotency-Key', 'praktijk.wijzig('],
   },
   atomair: {
     wat: 'het effect landt in een schrijflaan die heel of niet doorgaat',

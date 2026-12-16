@@ -97,10 +97,10 @@ const CONTRACTEN = {
   'POST /api/bedrijf/uitgave/maak': {
     mutatieId: 'bedrijf.uitgave.maak', herkomst: 'mens', semantiek: { klasse: 'nietHerhaalbaar' },
     toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
-    waarom: 'een tweede oproep is een tweede uitgave: twee facturen van hetzelfde bedrag bij dezelfde begunstigde zijn twee betalingen',
-    bewijs: { gemeten: 'test/bedrijfuitgave.test.js: elke oproep geeft een uitgave met een eigen id', op: '2026-09-23' },
-    nagekeken: 'met de hand, 2026-09-23: bedrijf/uitgave.js maakt elke keer een nieuw id met rid(5)',
-    afgetekend: AF
+    waarom: 'zonder sleutel is een tweede oproep een tweede uitgave. Met idem bewaart de domeinschrijver een actor- en inhoudsgebonden bon; opdrachtkoppelingen eisen die sleutel',
+    bewijs: { gemeten: 'test/bedrijfuitgave.test.js: bestaande uitgavenroute. test/ondernemen-http.test.js: gelijktijdige herhaling, rechtenintrekking, functiescheiding en harde herstart', op: '2026-12-12' },
+    nagekeken: 'bedrijf/uitgave-indienen.js bewaart de bon op de uitgave binnen de duurzame commit. Alle drie generieke antwoordcaches worden omzeild voor actuele rechtencontrole',
+    afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
   },
   'POST /api/bedrijf/uitgaven': {
     mutatieId: 'bedrijf.uitgaven', herkomst: 'mens', semantiek: { klasse: 'idempotent' },

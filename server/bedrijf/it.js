@@ -89,7 +89,9 @@ module.exports = (sctx) => {
     const product = schoon(req.body.product, 60);
     if (!product) return res.status(400).json({ error: 'Welk product?' });
     const l = eigenVeld(L(g.w), product) || { product, toegewezen: [], at: nu() };
-    l.aantal = Math.max(0, Math.min(100000, parseInt(req.body.aantal, 10) || l.aantal || 0));
+    const aantal = req.body.aantal == null ? (l.aantal || 0) : Number(req.body.aantal);
+    if (!Number.isInteger(aantal) || aantal < 0 || aantal > 100000) return res.status(400).json({ error: 'Het licentieaantal is een geheel getal van 0 tot 100000.' });
+    l.aantal = aantal;
     l.kostenPerJaarCenten = req.body.kostenPerJaar != null
       ? Math.round(Math.max(0, Number(req.body.kostenPerJaar) || 0) * 100) : (l.kostenPerJaarCenten || 0);
     l.verlooptOp = schoon(req.body.verlooptOp, 10) || l.verlooptOp || null;

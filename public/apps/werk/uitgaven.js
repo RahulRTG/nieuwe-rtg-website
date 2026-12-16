@@ -27,12 +27,16 @@
       if (r.body.error) { K.meld(r.body.error); return K.lijst($('mLijst'), [], 'Geen toegang tot uitgaven.'); }
       K.lijst($('mLijst'), (r.body.uitgaven || []).map(function (u) {
         var tag = u.stand === 'betaald' ? ' aan' : u.stand === 'goedgekeurd' ? '' : ' laat';
-        return K.rij('<b>' + esc(u.omschrijving) + '</b> <span class="stil">' + esc(u.begunstigde) + '</span> ' +
+        return '<div class="kaart">' + K.rij('<b>' + esc(u.omschrijving) + '</b> <span class="stil">' + esc(u.begunstigde) + '</span> ' +
           '<span class="tag' + tag + '">' + esc(u.stand) + '</span>',
           '&euro; ' + esc(u.bedrag) + ' · id ' + esc(u.id) + ' · ingediend door ' + esc(u.door) +
           (u.ontbreekt && u.ontbreekt.length && u.stand !== 'betaald' ? ' · nodig: ' + u.ontbreekt.map(esc).join(', ') : '') +
-          (u.betaald ? ' · betaald (' + esc(u.betaald.via || 'extern') + ', ' + esc(u.betaald.kenmerk) + ')' : ''));
+          (u.betaald ? ' · betaald (' + esc(u.betaald.via || 'extern') + ', ' + esc(u.betaald.kenmerk) + ')' : '') +
+          (u.betaalGestart && !u.betaald ? ' · betaling gestart; controleer de bankuitkomst' : '')) +
+          ((!u.factuur || (!u.iban && !u.contractId)) ? '<p>Factuurnummer of rekening- en contractverwijzing ontbreekt: geen controle op dubbele factuurnummers mogelijk.</p>' : '') +
+          window.RTGUitgaveBeoordeling.rij(u) + '</div>';
       }), 'Nog geen uitgaven.');
+      window.RTGUitgaveBeoordeling.bind($('mLijst'));
       var bw = r.body.betaalwijze || {};
       K.lijst($('mExtra'), [K.rij('<b>Betaalwijze</b> <span class="tag">' + esc(bw.wijze || 'extern') + '</span>',
         bw.wijze === 'entiteit'

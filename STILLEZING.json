@@ -3,12 +3,12 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-16T19:37:06.347Z",
-  "commit": "a60ca60ad",
+  "op": "2026-12-16T19:36:10.545Z",
+  "commit": "abe1e300",
   "boomVuil": false,
-  "boomAnders": 3,
+  "boomAnders": 25,
   "instrument": "scripts/stillezing.js",
-  "node": "v26.15.0",
+  "node": "v24.18.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -253,7 +253,6 @@
     "scripts/lib/belasting.js",
     "scripts/lib/bereik.js",
     "scripts/lib/bestemming.js",
-    "scripts/lib/betaalde-proefpas.js",
     "scripts/lib/bewakers.js",
     "scripts/lib/bewijsboek.js",
     "scripts/lib/bewijsbron.js",
@@ -458,7 +457,6 @@
     "scripts/lib/syntaxproef.js",
     "scripts/lib/taaldekking.js",
     "scripts/lib/takenlijst.js",
-    "scripts/lib/tap-assertie.js",
     "scripts/lib/tegenvoorbeeld.js",
     "scripts/lib/testbatches.js",
     "scripts/lib/toestelteken.js",
@@ -592,7 +590,6 @@
     "scripts/lib/voltooischerm.js",
     "scripts/lib/voltooiwereld.js",
     "scripts/lib/voltooizorggeld.js",
-    "scripts/lib/voorbereidingsslot.js",
     "scripts/lib/vrijenamen.js",
     "scripts/lib/vrijgave-baseline.js",
     "scripts/lib/waarom.js",
@@ -932,6 +929,8 @@
     "server/bedrijf/besluitlijst.js",
     "server/bedrijf/bouw.js",
     "server/bedrijf/context-beschrijving.js",
+    "server/bedrijf/contract-beheer-kern.js",
+    "server/bedrijf/contract-beheer.js",
     "server/bedrijf/contract-persoon.js",
     "server/bedrijf/contract-tekenen.js",
     "server/bedrijf/contract.js",
@@ -965,6 +964,7 @@
     "server/bedrijf/inzicht.js",
     "server/bedrijf/it.js",
     "server/bedrijf/kennis.js",
+    "server/bedrijf/klant-contacten.js",
     "server/bedrijf/klant-pijplijn.js",
     "server/bedrijf/klant.js",
     "server/bedrijf/leden.js",
@@ -978,8 +978,24 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-bank.js",
+    "server/bedrijf/ondernemen-budget.js",
+    "server/bedrijf/ondernemen-factuur.js",
+    "server/bedrijf/ondernemen-factuurroutes.js",
+    "server/bedrijf/ondernemen-financien.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-herinnering.js",
+    "server/bedrijf/ondernemen-milieu.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
     "server/bedrijf/oplosbaar.js",
+    "server/bedrijf/overdracht-beeld.js",
+    "server/bedrijf/overdracht-bron.js",
+    "server/bedrijf/overdracht-mutatie.js",
+    "server/bedrijf/overdracht-routes.js",
     "server/bedrijf/postbrug.js",
+    "server/bedrijf/praktijk-aanpassing.js",
     "server/bedrijf/praktijk-betalen-routes.js",
     "server/bedrijf/praktijk-betalen.js",
     "server/bedrijf/praktijk-delen.js",
@@ -1009,11 +1025,18 @@
     "server/bedrijf/start.js",
     "server/bedrijf/storing.js",
     "server/bedrijf/taak-idem.js",
+    "server/bedrijf/taak-uren-factuur.js",
+    "server/bedrijf/taak-uren-routes.js",
+    "server/bedrijf/taak-uren.js",
     "server/bedrijf/taak.js",
     "server/bedrijf/tekengrens.js",
     "server/bedrijf/toen.js",
     "server/bedrijf/uitdienst-gevolg.js",
     "server/bedrijf/uitdienst.js",
+    "server/bedrijf/uitgave-beoordeling.js",
+    "server/bedrijf/uitgave-bewaking.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
     "server/bedrijf/uitgave.js",
     "server/bedrijf/uitgavebeeld.js",
     "server/bedrijf/uitval.js",
@@ -1136,7 +1159,6 @@
     "server/db/redis.js",
     "server/db/resync.js",
     "server/db/snapshot.js",
-    "server/db/sqlite-barriere.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
     "server/db/sqlite-persistentie.js",
@@ -1516,8 +1538,10 @@
     "server/kern/baby.js",
     "server/kern/balans.js",
     "server/kern/bank/advies.js",
+    "server/kern/bank/afstembron.js",
     "server/kern/bank/bord.js",
     "server/kern/bank/eigendom.js",
+    "server/kern/bank/entiteit-afstemming.js",
     "server/kern/bank/entiteit.js",
     "server/kern/bank/grootboek.js",
     "server/kern/bank/hart.js",
@@ -1962,7 +1986,6 @@
     "server/kern/commercie/voorstel.js",
     "server/kern/commercie/voorstel/weging.js",
     "server/kern/commercie/zaakabonnement.js",
-    "server/kern/concern/aanname-herstel.js",
     "server/kern/concern/aanname.js",
     "server/kern/concern/bedrijfsprofiel.js",
     "server/kern/concern/bron.js",
@@ -2172,10 +2195,17 @@
     "server/kern/experience/workos-runtime.js",
     "server/kern/facturatie.js",
     "server/kern/facturatie/afboeken.js",
+    "server/kern/facturatie/afwikkeling.js",
+    "server/kern/facturatie/betaalregeling-beeld.js",
+    "server/kern/facturatie/betaalregeling.js",
     "server/kern/facturatie/btw.js",
+    "server/kern/facturatie/creditnota.js",
+    "server/kern/facturatie/herinnering.js",
     "server/kern/facturatie/loket.js",
     "server/kern/facturatie/motor.js",
+    "server/kern/facturatie/posten.js",
     "server/kern/factuur.js",
+    "server/kern/factuur/pdf.js",
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
     "server/kern/factuurcorrectie/afdracht.js",
@@ -2233,6 +2263,7 @@
     "server/kern/fiscaal/meegeleverd/index.js",
     "server/kern/fiscaal/preflight.js",
     "server/kern/fiscaal/rapporten.js",
+    "server/kern/fiscaal/regel-btw.js",
     "server/kern/fiscaal/regelbron.js",
     "server/kern/fiscaal/regelwacht-keuring.js",
     "server/kern/fiscaal/regelwacht.js",
@@ -3277,6 +3308,7 @@
     "server/kern/onderneming/debiteuren.js",
     "server/kern/onderneming/draaiend.js",
     "server/kern/onderneming/eersteklant.js",
+    "server/kern/onderneming/factuurposten.js",
     "server/kern/onderneming/fase.js",
     "server/kern/onderneming/index.js",
     "server/kern/onderneming/intake.js",
@@ -3799,6 +3831,7 @@
     "server/kern/rtmail-bewaar.js",
     "server/kern/rtmail-dossier.js",
     "server/kern/rtmail-draad.js",
+    "server/kern/rtmail-eenmaal.js",
     "server/kern/rtmail-inst.js",
     "server/kern/rtmail-leiding.js",
     "server/kern/rtmail-leidingdatum.js",
@@ -3887,7 +3920,6 @@
     "server/kern/service/teams.js",
     "server/kern/service/zaak-melder.js",
     "server/kern/service/zaak.js",
-    "server/kern/service/zaaknummer.js",
     "server/kern/servicekosten.js",
     "server/kern/ses-ontvangst.js",
     "server/kern/sessies.js",
@@ -4530,6 +4562,7 @@
     "server/lib/ankertimer.js",
     "server/lib/ankerzegel.js",
     "server/lib/antwoord-einde.js",
+    "server/lib/antwoordcache-werk.js",
     "server/lib/antwoordspoor.js",
     "server/lib/asn1.js",
     "server/lib/auditwacht.js",
@@ -4838,6 +4871,7 @@
     "server/lib/mutatiecontracten-tweedehand.js",
     "server/lib/mutatiecontracten-tweedehandeling-b.js",
     "server/lib/mutatiecontracten-tweedehandeling.js",
+    "server/lib/mutatiecontracten-uitgave.js",
     "server/lib/mutatiecontracten-uitvoer.js",
     "server/lib/mutatiecontracten-vakschema.js",
     "server/lib/mutatiecontracten-verbond.js",
@@ -4970,7 +5004,6 @@
     "server/opzet/auditmeting.js",
     "server/opzet/auditspoor.js",
     "server/opzet/backup-lijst.js",
-    "server/opzet/backup-sqlite.js",
     "server/opzet/backup.js",
     "server/opzet/bank.js",
     "server/opzet/begroting-inventaris.js",
@@ -5774,9 +5807,7 @@
     "server/routes/supplier/werving/sollrem.js",
     "server/routes/supplier/werving/talentmatch.js",
     "server/routes/supplier/werving/uitnodiging-afnemers.js",
-    "server/routes/supplier/werving/uitnodiging-beheer.js",
     "server/routes/supplier/werving/uitnodiging-claim.js",
-    "server/routes/supplier/werving/uitnodiging-claimopslag.js",
     "server/routes/supplier/werving/uitnodiging-na.js",
     "server/routes/supplier/werving/uitnodiging-uitgifte.js",
     "server/routes/supplier/werving/uitnodiging.js",
@@ -6315,6 +6346,9 @@
     },
     {
      "pad": "server/kern/facturatie"
+    },
+    {
+     "pad": "server/kern/factuur"
     },
     {
      "pad": "server/kern/factuurcorrectie"
@@ -7031,7 +7065,7 @@
    "omgevingGekopieerd": false,
    "omgeving": [],
    "onwaarneembaar": [],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 24
   }
  },
  "gemeten": {
@@ -7045,7 +7079,7 @@
    "anders": 1
   },
   "scripts": {
-   "bewijslezingen": 190,
+   "bewijslezingen": 189,
    "metVanger": 111,
    "smeltSamen": 1,
    "zegtHet": 18,
@@ -7258,7 +7292,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4897,
+    "regel": 4909,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -7266,7 +7300,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5401,
+    "regel": 5413,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -7275,7 +7309,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5672,
+    "regel": 5684,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -7283,7 +7317,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5848,
+    "regel": 5860,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -7291,7 +7325,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5861,
+    "regel": 5873,
     "leest": [
      "NORM.json"
     ],
@@ -7299,7 +7333,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6076,
+    "regel": 6088,
     "leest": [
      "APPWERKT.json"
     ],
@@ -7726,7 +7760,7 @@
    },
    {
     "bestand": "scripts/machinedekking.js",
-    "regel": 366,
+    "regel": 370,
     "leest": [
      "KERNHERKOMST.json"
     ],
@@ -7734,7 +7768,7 @@
    },
    {
     "bestand": "scripts/machinedekking.js",
-    "regel": 464,
+    "regel": 468,
     "leest": [
      "EXECUTION_MAP.json"
     ],
@@ -7742,7 +7776,7 @@
    },
    {
     "bestand": "scripts/machinedekking.js",
-    "regel": 719,
+    "regel": 723,
     "leest": [
      "DEKKING.json",
      "MACHINEDEKKING.json"

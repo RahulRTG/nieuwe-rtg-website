@@ -1,18 +1,13 @@
-/* De vormtaal van de ZAAKSCHERMEN: losse pagina's die op de zaak-inlog draaien.
-   Een keer, voor de acht horecaschermen (dienst, expeditie, bezorging, hotel,
-   events, club, HACCP, beheer) en voor de handelsketen, die genre-overstijgend
-   is. Stond onder apps/horeca/ toen alleen de horeca hem gebruikte; verhuisd
-   naar shared/ toen een pagina buiten dat domein hem ook nodig had -- kopieren
-   zou twee stijlbladen geven die uiteenlopen (LAT-regel 4).
-
-   Hij leunt volledig op de tokens van shared/rtg-ui.css -- geen eigen grijzen,
-   geen eigen rondingen. Het enige wat hier bij komt, is wat een horecascherm
-   nodig heeft en de rest van het huis niet: de bon, het allergielabel en de
-   tijdtag die met zijn urgentie meekleurt. */
+/* Bestaande vormtaal van zaakschermen, op de gedeelde RTG-tokens.
+   De universele reset staat onder de componentlaag zodat hij DS-ruimte
+   niet overschrijft. De overige zaakstijlen blijven hier behouden. */
+@layer rtg.reset {
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+}
 :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
   --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
   --burgundy:#C23A5E; --gold:#A98F1C; --goed:#69B891; --laat:#C2703A; }
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
 body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
 h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
 /* DE TWEEDE STOP VAN DIT VERLOOP WAS HARD BIJNA-ZWART, en dat is dezelfde fout

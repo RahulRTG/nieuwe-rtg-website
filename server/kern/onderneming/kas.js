@@ -73,15 +73,16 @@ module.exports = ({ save }) => {
        geen nul (het bestaat) en geen inkomen (het had er al moeten zijn). */
     const teLaat = (deb.alle || deb.posten || []).filter(p => p.dagenOver > 0);
 
-    const binnenkomt = som(inkomend);
+    const binnenkomt = rond(inkomend.reduce((n, p) => n + (p.kasBedrag ?? p.totaal ?? 0), 0));
     const eruit = som(uitgaand);
     const btw = bel && bel.btw ? Math.max(0, Number(bel.btw.afTeDragen) || 0) : 0;
     const beweging = rond(binnenkomt - eruit - btw);
 
     /* De stand, alleen als de ondernemer een saldo gaf. */
     let stand = null;
-    if (o.kasSaldo && Number.isFinite(o.kasSaldo.bedrag)) {
-      const oud = Math.floor((nuT - Date.parse(o.kasSaldo.at)) / DAG);
+    const saldoT = typeof o.kasSaldo?.at === 'string' ? Date.parse(o.kasSaldo.at) : NaN;
+    if (o.kasSaldo && Number.isFinite(o.kasSaldo.bedrag) && Number.isFinite(saldoT) && saldoT <= nuT) {
+      const oud = Math.floor((nuT - saldoT) / DAG);
       stand = {
         start: o.kasSaldo.bedrag, opgegeven: o.kasSaldo.at.slice(0, 10), dagenOud: oud,
         eind: rond(o.kasSaldo.bedrag + beweging),
@@ -100,6 +101,7 @@ module.exports = ({ save }) => {
         uitleg: 'Facturen die u moet betalen en die binnen ' + venster + ' dagen vervallen, plus wat al te laat is.' },
       btwOpzij: { bedrag: btw, uitleg: 'Btw die u in rekening bracht en nog moet afdragen. Dit is geen kostenpost maar geld dat nooit van u was.' },
       beweging,
+      betwist: rond((deb.alle || deb.posten || []).reduce((n, p) => n + (p.betwist || 0), 0)),
       /* Het getal dat het vaakst mist: wat er wel is maar waar u niet op moet
          rekenen. */
       onzeker: { bedrag: som(teLaat), aantal: teLaat.length,
@@ -112,7 +114,30 @@ module.exports = ({ save }) => {
     };
   }
 
-  return { KAS_SALDO_VERVALT_NA: SALDO_VERVALT_NA, kas, kasSaldoZet };
+  function kas13Weken(o, deb, cred, bel, nuMs) {
+    const t = Number.isFinite(nuMs) ? nuMs : Date.now();
+    const basis = kas(o, deb, cred, bel, t, 91); if (!basis) return null;
+    const saldoT = Date.parse(o.kasSaldo?.at);
+    const saldoActueel = !!basis.stand && !basis.stand.verouderd && Number.isFinite(saldoT) && saldoT <= t;
+    let vorige = { inkomend: { bedrag: 0 }, uitgaand: { bedrag: 0 }, beweging: 0 };
+    const weken = Array.from({ length: 13 }, (_, i) => {
+      const cumulatief = kas(o, deb, cred, bel, t, (i + 1) * 7);
+      const week = { week: i + 1, vanafDag: i * 7, totDag: (i + 1) * 7,
+        inkomend: rond(cumulatief.inkomend.bedrag - vorige.inkomend.bedrag),
+        uitgaand: rond(cumulatief.uitgaand.bedrag - vorige.uitgaand.bedrag),
+        btwReservering: i === 0 ? basis.btwOpzij.bedrag : 0,
+        beweging: rond(cumulatief.beweging - vorige.beweging),
+        eindSaldo: saldoActueel ? cumulatief.stand.eind : null };
+      vorige = cumulatief; return week;
+    });
+    return { ...basis, valuta: 'EUR', weken, saldoActueel,
+      stand: saldoActueel ? basis.stand : null,
+      saldoReden: saldoActueel ? null : 'Geen actueel geldig beginsaldo; alleen bekende kasbewegingen.',
+      belastingGemeten: !!bel?.btw,
+      belastingDekking: 'De btw-reservering volgt de jaarfacturen. Reeds afgedragen btw is niet in deze bron verwerkt; controleer de reservering met uw administratie.',
+      horizonUitleg: 'Dertien opeenvolgende perioden van zeven dagen vanaf het peilmoment. Achterstallige uitgaven en de btw-reservering staan in de eerste periode; achterstallige ontvangsten blijven onzeker.' };
+  }
+  return { KAS_SALDO_VERVALT_NA: SALDO_VERVALT_NA, kas, kas13Weken, kasSaldoZet };
 };
 
 /* De opvolgregel: alleen als de beweging negatief is. Een positieve maand is

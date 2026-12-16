@@ -107,3 +107,17 @@ test('de bestaande retentiegrens blijft 100000 met dezelfde rootvervanging boven
   assert.equal(db.data.facturen[99999].id, 'oud-99998');
   assert.equal(vervangingen, 1, 'de begrotingspoort blijft de retentievervanging zien');
 });
+test('een gewone nieuwe factuur kan geen oorspronkelijke factuur of creditnota uit de creditketen verwijderen', () => {
+  for (const laatste of [{ id: 'origineel', afwikkelingen: [{ soort: 'creditnota', creditnotaId: 'credit' }] },
+    { id: 'credit', documentSoort: 'creditnota', creditVan: { id: 'origineel' } },
+    { id: 'betaalbron', afwikkelingen: [{ id: 'O', soort: 'ontvangst', bedragMinor: 100 }] },
+    { id: 'afspraakbron', betaalregelingen: [{ id: 'A', soort: 'regeling-vastleggen' }] },
+    { id: 'herinnerbron', herinneringen: [{ id: 'M', berichtId: 'M' }] }]) {
+    const db = { data: { facturen: [...Array.from({ length: 99999 }, (_, i) => ({ id: 'f' + i })), laatste], factuurTeller: 100000 } };
+    let writes = 0;
+    const r = motor(db, () => { writes++; }).boek(invoer('NIEUW'));
+    assert.equal(r.status, 429); assert.equal(db.data.facturen.length, 100000);
+    assert.equal(db.data.facturen.at(-1), laatste); assert.equal(db.data.factuurTeller, 100000);
+    assert.equal(writes, 0);
+  }
+});

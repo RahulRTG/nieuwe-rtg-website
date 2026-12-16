@@ -3359,3 +3359,20 @@ een geldige opdracht behoudt niet genoemde tarieven, en instelling plus audit
 delen één FULL-commit. Echte HTTP-antwoorden voor instellingen, ledenbank en
 noodstop overleven daarna SIGKILL en herstart op JSON en SQLite. Alleen eigen
 tijdelijke testdata is gebruikt, zonder externe betaling of productiewijziging.
+
+## 118. Dossierproef volgt de bestaande privacygrens
+
+De volledige appmeting op 597c6ffcd meet 114 ingangen: 113 zijn bewezen en
+App-dossier blijft open door één verouderde tekstverwachting. De API geeft
+terecht een 404 met "Deze app is niet beschikbaar."; de proef verwacht nog de
+interne melding van vóór de distributiepoort. Die poort verbergt ook het bestaan
+van private apps. De voltooiproef toetst nu het bestaande openbare antwoord,
+inclusief status en de afwezigheid van dossierinhoud. De productiecode verandert
+hiervoor niet.
+
+Een aanvullende HTTP-proef publiceert een echte private app en leest eerst het
+dossier als eigenaar. Een ander lid ontvangt daarna exact hetzelfde gesloten
+antwoord als bij een onbekende app. Alle twintig dossier-, privacy- en
+uitnodigingsproeven slagen. De oorspronkelijke controle op beschadigde bundels
+blijft intact; de nieuwe fixture volgt pas na die bestaande controleronde.
+Een nieuwe volledige appmeting blijft nodig voor een nieuwe platformuitspraak.

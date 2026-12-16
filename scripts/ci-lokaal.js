@@ -43,6 +43,8 @@ const path = require('path');
 const net = require('net');
 const { spawnSync } = require('child_process');
 const W = require('./lib/werkstroom');
+const slots = require('./lib/voorbereidingsslot');
+const voorbereiding = require('./lib/pr-voorbereiding');
 
 const WORTEL = path.join(__dirname, '..');
 const REGISTER = path.join(WORTEL, '.cilokaal');
@@ -317,12 +319,12 @@ function duur(ms) {
 /* ==========================================================================
    DE RONDE
    ========================================================================== */
-function draai(rij) {
+async function draai(rij) {
   const w = woorden(rij.opdracht);
   const t0 = Date.now();
-  const r = spawnSync(w[0], w.slice(1), { cwd: WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000,
+  const r = await slots.proces(w[0], w.slice(1), { cwd: WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000,
     maxBuffer: 256 * 1024 * 1024, env: { ...process.env, ...rij.omgeving } });
-  return { ok: r.status === 0, code: r.status === null ? 'afgebroken' : r.status,
+  return { ok: r.status === 0 && !r.signal && !r.error, code: r.status === null ? 'afgebroken' : r.status,
     uit: String(r.stdout || '') + String(r.stderr || ''), ms: Date.now() - t0 };
 }
 
@@ -386,7 +388,7 @@ function jobsZonderLokaleVorm() {
   return uit;
 }
 
-function ronde() {
+async function ronde() {
   const rijen = plan();
   const extern = jobsZonderLokaleVorm();
 
@@ -410,11 +412,14 @@ function ronde() {
     return 0;
   }
 
+  const vroeg = await voorbereiding.bronpoort(WORTEL);
+  const bron = vroeg.kandidaat;
   const voor = boomstand();
   const boek = register();
   boek.poorten = boek.poorten || {};
   let gezakt = 0, gedraaid = 0;
   let werkstroom = null;
+  try {
   for (const rij of rijen) {
     if (rij.gat.werkstroom !== werkstroom) {
       werkstroom = rij.gat.werkstroom;
@@ -429,14 +434,24 @@ function ronde() {
       continue;
     }
     process.stdout.write('  ' + rij.naam.padEnd(26));
-    const r = draai(rij);
+    voorbereiding.zelfde(WORTEL, bron);
+    const opdracht = woorden(rij.opdracht);
+    const hergebruik = ['node', process.execPath].includes(opdracht[0]) &&
+      voorbereiding.alGecontroleerd(vroeg, opdracht[1], opdracht.slice(2), rij.omgeving);
+    const r = hergebruik ? { ok: true, code: 0, uit: '', ms: 0 } : await draai(rij);
     gedraaid++;
     boek.poorten[rij.sleutel] = { ms: r.ms, uitslag: r.ok ? 'staat' : 'gezakt', gemeten: new Date().toISOString(), opdracht: rij.opdracht };
     console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
     if (!r.ok) {
       gezakt++;
       console.log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
+      break;
     }
+    voorbereiding.zelfde(WORTEL, bron);
+  }
+
+  } catch (e) {
+    gezakt++; boek.fout = e.message; console.error('[ci-lokaal] ' + e.message);
   }
 
   boek.stempel = new Date().toISOString();
@@ -553,6 +568,10 @@ function controle() {
   return 0;
 }
 
-if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();
+if (require.main === module) {
+  const werk = async () => CONTROLE ? controle() : ronde();
+  const uit = CONTROLE || LIJST || JSONUIT ? werk() : slots.metHost(WORTEL, werk);
+  uit.then(code => { process.exitCode = code; }).catch(e => { console.error('[ci-lokaal] ' + e.message); process.exitCode = 1; });
+}
 
 module.exports = { plan, gewoneRonde, slotsuiteRoeptOns, woorden, argsVan, controle, oordeelVan, REGISTER };

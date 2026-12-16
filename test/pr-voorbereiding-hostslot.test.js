@@ -17,6 +17,7 @@ function omgeving(t) {
   const home = path.join(map, 'gebruiker');
   fs.mkdirSync(home);
   const env = { ...process.env, HOME: home, USERPROFILE: home };
+  delete env.RTG_VOORBEREIDING_LEASE;
   function repo(naam, bron) {
     const root = path.join(map, naam);
     fs.mkdirSync(root);

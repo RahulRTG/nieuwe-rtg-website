@@ -239,3 +239,25 @@ test('de credentialinventaris blokkeert onbekende deuren zonder zelf control-tes
   assert.equal(r.status, uit.fouten.length || uit.blockers.length ? 1 : 0);
   assert.ok(motor.STAPPEN.some(s => s.script === 'scripts/codecredentials.js' && s.args.includes('--inventaris')));
 });
+
+test('bronbewijs wordt eenmaal gemeten en hergebruikt in volledige en geneste voorbereiding', async t => {
+  const f = omgeving(t, { bron: 'require("node:fs").appendFileSync(".release/bron", "x");',
+    uitvoering: 'require("node:fs").appendFileSync(".release/uitvoering", "x");' });
+  f.stappen[1].fase = 'uitvoering';
+  const slots = require('../scripts/lib/voorbereidingsslot');
+  const buiten = motor.kandidaat(f.root);
+  await slots.metHost(f.root, async () => {
+    assert.deepEqual(motor.kandidaat(f.root), buiten, 'transport van de lease verandert het bewijs niet');
+    await motor.bronpoort(f.root, { stappen: f.stappen });
+    assert.equal((await draai(f, { stappen: f.stappen })).stand, 'VOORBEREID');
+    assert.equal((await motor.bronpoort(f.root, { stappen: f.stappen })).hergebruikt, true);
+  }, { hostslot: f.hostslot });
+  assert.equal(fs.readFileSync(path.join(f.root, '.release/bron'), 'utf8'), 'x');
+  assert.equal(fs.readFileSync(path.join(f.root, '.release/uitvoering'), 'utf8'), 'x');
+});
+
+test('rode bronpoort laat de volgende opdracht niet beginnen', async t => {
+  const f = omgeving(t, { bron: 'process.exitCode=1;' });
+  await assert.rejects(motor.bronpoort(f.root, { stappen: f.stappen, hostslot: f.hostslot }), /Bronpoort is niet geslaagd/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(f.map, 'rapport.json'))).stand, 'GEZAKT');
+});

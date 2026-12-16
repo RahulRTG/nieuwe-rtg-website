@@ -9,10 +9,10 @@
    te breed, dan zegt hij eerlijk CI_FULL_REQUIRED en laat hij de volledige,
    schone CI beslissen. Zo voorkomt hij herstelpushes zonder een laptop tot
    bewijsautoriteit te verheffen. */
-const { spawnSync, execFileSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const path = require('path');
 const planner = require('./plan');
-const evidence = require('./evidence');
+const slots = require('./lib/voorbereidingsslot');
 const voorbereiding = require('./lib/pr-voorbereiding');
 
 const WORTEL = path.join(__dirname, '..');
@@ -34,26 +34,30 @@ function trackedWerkboomSchoon() {
   } catch (e) { return false; }
 }
 
-function draai(naam, script, args) {
+async function draai(naam, script, args, bron) {
+  voorbereiding.zelfde(WORTEL, bron);
   process.stdout.write('\n[pr:ready] ' + naam + '\n');
-  const r = spawnSync(process.execPath, [path.join(WORTEL, script), ...(args || [])], {
+  const r = await slots.proces(process.execPath, [path.join(WORTEL, script), ...(args || [])], {
     cwd: WORTEL, stdio: 'inherit', env: process.env
   });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(naam + ' zakte met exitcode ' + r.status);
+  voorbereiding.zelfde(WORTEL, bron);
 }
 
-async function main() {
+async function main(onderSlot = false) {
   const args = process.argv.slice(2);
   const droog = args.includes('--dry-run');
   if (args.includes('--bron') && !args.includes('--voorbereiding'))
     throw new Error('--bron is uitsluitend een deelvoorbereiding, gebruik ook --voorbereiding.');
   if (args.includes('--dirty-ok') && !droog) throw new Error('--dirty-ok mag alleen samen met --dry-run.');
+  if (!droog && !args.includes('--voorbereiding') && !onderSlot) return slots.metHost(WORTEL, () => main(true));
   if (!trackedWerkboomSchoon() && !(droog && args.includes('--dirty-ok'))) {
     throw new Error('de gevolgmeting leest commits; commit eerst alle gevolgde wijzigingen ' +
       '(of gebruik alleen voor ontwikkeling --dirty-ok)');
   }
 
+  let bron;
   if (!droog) {
     const controller = new AbortController();
     const onderbreek = () => controller.abort();
@@ -75,6 +79,7 @@ async function main() {
       ' · ' + uit.rapportPad);
     if (args.includes('--bron')) console.log('[pr:ready] Alleen bronregels; uitvoerende voorbereiding en kwalificatie blijven vereist.');
     if (uit.stand !== 'VOORBEREID') throw new Error(uit.fout || 'herstel eerst de bevindingen in het voorbereidingsrapport');
+    bron = uit.kandidaat;
     if (args.includes('--voorbereiding')) return;
   }
 
@@ -102,11 +107,11 @@ async function main() {
   }
 
   if (selectie.unit.length) {
-    draai('geraakte unittests', 'scripts/test-runner.js', ['--bestanden=' + selectie.unit.join(',')]);
+    await draai('geraakte unittests', 'scripts/test-runner.js', ['--bestanden=' + selectie.unit.join(',')], bron);
   }
   if (selectie.e2e.length) {
-    draai('browser uit de lockfile', 'scripts/browserinstall.js');
-    draai('geraakte browsertests', 'scripts/e2e.js', ['--bestanden=' + selectie.e2e.join(',')]);
+    await draai('browser uit de lockfile', 'scripts/browserinstall.js', [], bron);
+    await draai('geraakte browsertests', 'scripts/e2e.js', ['--bestanden=' + selectie.e2e.join(',')], bron);
   }
   console.log('\n[pr:ready] LOKALE VOORPOORT GROEN: het mergebewijs blijft server-authoritair in CI');
 }

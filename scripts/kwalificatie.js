@@ -21,6 +21,8 @@ const path = require('path');
 const cp = require('child_process');
 const kw = require('./lib/kwalificatie');
 
+const slots = require('./lib/voorbereidingsslot');
+const voorbereiding = require('./lib/pr-voorbereiding');
 const ROOT = path.join(__dirname, '..');
 const ID = /^sha256:[a-f0-9]{64}$/;
 /* Alleen de expliciete, door stempelBouw herschreven shelloutputs. Andere
@@ -291,9 +293,32 @@ function eisen(status, info) {
   return null;
 }
 
-function lokaal() {
+async function ruimLokaalOp(boom, images) {
+  const fouten = [];
+  const draai = async (cmd, args) => {
+    try { return await slots.proces(cmd, args, { timeout: 30000, opruimen: true }); }
+    catch (error) { return { status: null, error }; }
+  };
+  const werkboom = await draai('git', ['-C', ROOT, 'worktree', 'remove', '--force', boom]);
+  if (werkboom.error || werkboom.status !== 0 || fs.existsSync(boom)) fouten.push('tijdelijke werkboom');
+  for (const tag of images) {
+    const inspectie = await draai('docker', ['image', 'inspect', tag]);
+    if (!inspectie.error && inspectie.status === 1 && /No such image|No such object/.test(inspectie.stderr)) continue;
+    if (inspectie.error || inspectie.status !== 0) { fouten.push(tag); continue; }
+    const weg = await draai('docker', ['image', 'rm', '-f', tag]);
+    if (weg.error || weg.status !== 0) fouten.push(tag);
+  }
+  if (fouten.length) {
+    const reden = 'Opruimen niet bewezen: ' + fouten.join(', ');
+    slots.behoud(reden);
+    throw new Error(reden);
+  }
+}
+
+async function lokaal() {
+  const bron = (await voorbereiding.bronpoort(ROOT)).kandidaat;
   const nee = eisen(git(['status', '--porcelain']),
-    cp.spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { encoding: 'utf8' }));
+    cp.spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { encoding: 'utf8', timeout: 20000 }));
   if (nee) throw new Error(nee);
   const commit = git(['rev-parse', 'HEAD']);
   const merk = commit.slice(0, 12) + '-' + process.pid;
@@ -305,11 +330,16 @@ function lokaal() {
   git(['worktree', 'add', '--detach', boom, commit]);
   try {
     for (const { stap, argv } of plan) {
+      voorbereiding.zelfde(ROOT, bron);
       console.log('\n[kwalificatie lokaal] ' + stap + '\n  ' + argv.join(' '));
       const [cmd, ...rest] = argv[0] === 'node' ? [process.execPath].concat(argv.slice(1)) : argv;
-      const r = cp.spawnSync(cmd, rest, { cwd: boom, stdio: 'inherit' });
-      if (r.error) throw r.error;
+      const r = await slots.proces(cmd, rest, { cwd: boom, stdio: 'inherit' });
+      if (r.error || r.signal) {
+        slots.behoud('Onderbroken imagekwalificatie: afloop van Docker-daemonwerk vereist inspectie.');
+        throw r.error || new Error('Imagekwalificatie onderbroken.');
+      }
       if (r.status !== 0) throw new Error('"' + argv.join(' ') + '" stopte met ' + r.status + '.');
+      voorbereiding.zelfde(ROOT, bron);
     }
     const rapport = path.join(tmp, 'rapport');
     fs.mkdirSync(rapport);
@@ -319,9 +349,7 @@ function lokaal() {
       ' zijn byte voor byte het image ' + voor.imageId + '.\n  Rapport: ' + rapport +
       '\n  Niet hier: de afbouw tussen voor en na (npm run afbouw:software) en het publiceren (--gepubliceerd).');
   } finally {
-    cp.spawnSync('git', ['-C', ROOT, 'worktree', 'remove', '--force', boom]);
-    cp.spawnSync('docker', ['image', 'rm', '-f', waarden.RTG_CANDIDATE_IMAGE, waarden.RTG_CANDIDATE_BACKUP_IMAGE]);
-    fs.rmSync(boom, { recursive: true, force: true });
+    await ruimLokaalOp(boom, [waarden.RTG_CANDIDATE_IMAGE, waarden.RTG_CANDIDATE_BACKUP_IMAGE]);
   }
 }
 
@@ -336,8 +364,10 @@ function hoofd() {
   throw new Error('Gebruik --uit-image, --controle --fase=voor|na, --gepubliceerd of --lokaal.');
 }
 
-module.exports = { lokaalPlan, lokaalGrens, woorden, eisen, uitImage };
+module.exports = { lokaalPlan, lokaalGrens, woorden, eisen, uitImage, ruimLokaalOp };
 
 if (require.main === module) {
-  try { hoofd(); } catch (e) { console.error('[kwalificatie] ' + e.message); process.exitCode = 1; }
+  const werk = async () => hoofd();
+  const uit = process.argv.includes('--lokaal') ? slots.metHost(ROOT, werk) : werk();
+  uit.catch(e => { console.error('[kwalificatie] ' + e.message); process.exitCode = 1; });
 }

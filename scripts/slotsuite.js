@@ -42,7 +42,8 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const slots = require('./lib/voorbereidingsslot');
+const voorbereiding = require('./lib/pr-voorbereiding');
 
 const WORTEL = path.join(__dirname, '..');
 const RAPPORT = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
@@ -130,12 +131,12 @@ const LAGEN = [
   { id: 'keuring', naam: 'DE KEURING', hard: false, intern: true }
 ];
 
-function draai(cmd, args, extraEnv) {
+async function draai(cmd, args, extraEnv) {
   const t0 = Date.now();
-  const r = spawnSync(cmd, args, { cwd: WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000, maxBuffer: 256 * 1024 * 1024,
+  const r = await slots.proces(cmd, args, { cwd: WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000, maxBuffer: 256 * 1024 * 1024,
     env: extraEnv ? { ...process.env, ...extraEnv } : process.env });
   const uit = String(r.stdout || '') + String(r.stderr || '');
-  return { ok: r.status === 0, code: r.status, uit, ms: Date.now() - t0 };
+  return { ok: r.status === 0 && !r.signal && !r.error, code: r.status, uit, ms: Date.now() - t0 };
 }
 
 /* Een vingerafdruk over alles wat de bouw schrijft: de samengeplakte bundels,
@@ -290,7 +291,9 @@ function schrijfRapport(uitslagen, keuring, gg, gezakt) {
    Alleen draaien als hij zelf wordt aangeroepen. Zonder dit slot start een
    require('./slotsuite') de hele suite, en dat is een valstrik die ik zelf al
    in ben gelopen. */
-function suite() {
+async function suite() {
+  const vroeg = await voorbereiding.bronpoort(WORTEL);
+  const bron = vroeg.kandidaat;
   const t0 = Date.now();
   console.log('\n' + K.vet + 'DE SLOTSUITE' + K.uit + K.dim + ' -- de laatste die spreekt' + K.uit);
   if (SNEL) console.log(K.geel + '  (snelle modus: de Beproeving wordt overgeslagen)' + K.uit);
@@ -298,21 +301,25 @@ function suite() {
   const uitslagen = [];
   let keuring = null, gezakt = 0;
 
+  try {
   for (const laag of LAGEN) {
     if (ALLEEN && !ALLEEN.includes(laag.id)) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'niet gevraagd' }); continue; }
     if (SNEL && laag.overslaanBijSnel) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'overgeslagen (--snel)' }); continue; }
+    voorbereiding.zelfde(WORTEL, bron);
     kop(laag.naam);
 
     if (laag.bouw) {
       const voor = bouwselAfdruk();
       process.stdout.write('  ' + 'bundels + hashes'.padEnd(22));
-      const r = draai(NODE, ['scripts/build.js']);
+      const r = await draai(NODE, ['scripts/build.js']);
       const vers = bouwselAfdruk() === voor;
       console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
       if (!r.ok) { gezakt++; console.log(K.dim + staart(r.uit, 12).split('\n').map(s => '    ' + s).join('\n') + K.uit); }
-      else if (!vers) console.log('  ' + K.geel + 'let op' + K.uit + '  het bouwsel liep achter op de bron en is nu bijgewerkt; commit het mee.');
-      uitslagen.push({ naam: laag.naam, ok: r.ok, ms: r.ms,
+      else if (!vers) { gezakt++; console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  bouwsel veranderde; leg de nieuwe kandidaat vast vóór verder testen.'); }
+      uitslagen.push({ naam: laag.naam, ok: r.ok && vers, ms: r.ms,
         toelichting: !r.ok ? 'de bouw zelf zakte' : vers ? 'het bouwsel stond al vers' : 'het bouwsel liep achter en is bijgewerkt' });
+      if (!r.ok || !vers) break;
+      voorbereiding.zelfde(WORTEL, bron);
       continue;
     }
 
@@ -338,18 +345,28 @@ function suite() {
     let laagOk = true, laagMs = 0;
     const toel = [];
     for (const [naam, [cmd, args, env]] of laag.stappen) {
+      voorbereiding.zelfde(WORTEL, bron);
       process.stdout.write('  ' + naam.padEnd(22));
-      const r = draai(cmd, args, env);
+      const hergebruik = cmd === NODE && voorbereiding.alGecontroleerd(vroeg, args[0], args.slice(1), env);
+      const r = hergebruik ? { ok: true, code: 0, uit: '', ms: 0 } : await draai(cmd, args, env);
       laagMs += r.ms;
       console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
       if (!r.ok) {
         laagOk = false;
         toel.push(naam + ' gezakt');
         console.log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
+        break;
       }
+      voorbereiding.zelfde(WORTEL, bron);
     }
     if (!laagOk && laag.hard) gezakt++;
     uitslagen.push({ naam: laag.naam, ok: laagOk, ms: laagMs, toelichting: toel.join(', ') || 'alle stappen staan' });
+    if (!laagOk && laag.hard) break;
+  }
+
+  } catch (e) {
+    gezakt++; uitslagen.push({ naam: 'Kandidaatcontrole', ok: false, toelichting: e.message });
+    console.error('[slotsuite] ' + e.message);
   }
 
   const vorig = vorigeRonde();
@@ -372,8 +389,9 @@ function suite() {
       console.log('    - [' + b.soort + '] ' + b.tekst.slice(0, 96) + (b.rondes > 1 ? K.geel + ' (' + b.rondes + 'e ronde open)' + K.uit : ''));
   }
   console.log('');
-  process.exit(gezakt === 0 ? 0 : 1);
+  return gezakt === 0 ? 0 : 1;
 }
 
-if (require.main === module) suite();
+if (require.main === module) slots.metHost(WORTEL, suite)
+  .then(code => { process.exitCode = code; }).catch(e => { console.error('[slotsuite] ' + e.message); process.exitCode = 1; });
 module.exports = { suite, LAGEN };

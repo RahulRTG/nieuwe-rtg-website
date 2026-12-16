@@ -27,8 +27,11 @@ opslaggedrag is geen belofte dat de privé-routes al bruikbaar zijn.
   binnen uitsluitend `foundation.gezinnen[code].profielen[id].steun`.
 - `server/routes/welzijn.js` verifieert de bestaande gezinssessie opnieuw
   binnen de duurzame foundation-collectietransactie. Een leesverzoek verifieert
-  op een kopie van uitsluitend dat gezin, zodat codenaam-, leeftijdsgroep- en
-  oude-tokenonderhoud van de bestaande verifier de bron niet muteren.
+  na `db.verversVerzoekCollectie('foundation', {bewaarLezing:true})` op een
+  JSON-kopie van uitsluitend dat gezin, zodat codenaam-, leeftijdsgroep- en
+  oude-tokenonderhoud van de bestaande verifier de bron niet muteren. De JSON
+  is dezelfde gegevensgrens als in de bestaande collectiebewerker; de echte
+  `db.data`-proxy ondersteunt geen `structuredClone`.
 
 Een ontbrekend gezin-id, profiel-id, aanmaakmoment of actuele profielrelatie
 opent niets. De geboortedatum moet een bestaande kalenderdag en een leeftijd
@@ -41,6 +44,11 @@ Nederlandse kalenderdag en de bestaande grens voor eigen toestemming.
 Alle routes zijn POST onder `/api/rtf/welzijn/steun/`, ontvangen `code` en
 `token` en antwoorden met `Cache-Control: no-store`. De parser accepteert
 alleen de hieronder genoemde opdrachtvelden naast die twee sessievelden.
+De zes exacte paden staan bovendien in de centrale
+`server/lib/eenmalig-geheim-routes.js`. Daardoor slaan de headerpoort,
+dubbeltikcache en bodycache ze over: ook met een expliciete `Idempotency-Key`
+bereikt iedere herhaling de actuele sessie-, rol- en toestemmingscontrole.
+De domeineigen ontvangstbewijzen hieronder blijven de enige herhaalbeslissing.
 Iedere mutatie noemt `doel: "steun-historie-v1"` en een nieuw `verzoekId`
 (16–80 letters/cijfers/underscore/koppelteken; een UUID is geldig).
 De vier privé-routes hebben eerst de P3B-identiteitsweigering; hun
@@ -141,6 +149,19 @@ oudertoestemmingsbeheer. De echte `gezinseigenaar.js::sessie` wordt bovendien
 gebruikt om te bewijzen dat zijn kindtoken geen bewaarde gevoelens ontsluit.
 `test/gezinstoken.test.js` bewaakt daarnaast de algemene tokenfuncties,
 ondertekende herkomst, legacygedrag en behoud bij rotatie/verlenging.
+
+P3R bouwt op `dcafc8c8438a9183a5d3742609b8b0988bdcb5d9` met afhankelijkheden
+P2 `ddae5f15c16ab9ef6f640dd2c1fa990c7e2bcbf7` en P2B
+`c082b8d09e97be43bdb34f6dff264752895026a4`. Acht aanvullende regressies
+gebruiken de echte `server/db/state.js`-proxy, de echte verzoekcontext en
+verzoekbron; alleen het binnenhalen van een nieuwe PostgreSQL-bron wordt in
+die beperkte proef vervangen. Ze meten geen draaiende PostgreSQL-server.
+De echte headerpoort en dubbeltikcache worden afzonderlijk vóór de routes
+gezet. Gelijke headers herhalen geen succes na tokenintrekking, ouderrolverlies
+of intrekking van toestemming. Een oude toekenning krijgt dan 409; een
+statuslezing toont de nieuwe intrekking zonder gevoelige inhoud. Alle zes
+paden passeren ook de bodycache zonder antwoordopslag. Een verversingsfout
+geeft 503 en kan opnieuw worden geprobeerd. De privé-ingangen blijven dicht.
 
 Uitvoeren met de gepinde Node 26.15.0:
 

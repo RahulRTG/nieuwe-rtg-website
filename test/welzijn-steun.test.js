@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const { EventEmitter } = require('node:events');
 const bewaardeSleutel = process.env.RTG_ENC_KEY;
 process.env.RTG_ENC_KEY = crypto.randomBytes(32).toString('hex');
 const kluis = require('../server/kluis');
@@ -26,7 +27,8 @@ function wereld(extra = {}) {
     gast: { id:'gast', rol:'gast', geboren:datum(30) }
   };
   const g = { id:'gezin-id', code:'GEZIN', eigenaar:{ userId:1 }, profielen };
-  const db = { writable:true, data:{ foundation:{ gezinnen:{ GEZIN:g } } } };
+  const db = extra.db || { writable:true };
+  db.data = { foundation:{ gezinnen:{ GEZIN:g } } };
   const tokens = Object.fromEntries(Object.values(profielen).map(p => [p.id, tokenbron.geef(g, p)]));
   const sessie = id => ({ g:db.data.foundation.gezinnen.GEZIN, p:db.data.foundation.gezinnen.GEZIN.profielen[id], gast:id === 'gast' });
   const steun = maakSteun({ kluis:extra.kluis || kluis });
@@ -154,7 +156,15 @@ test('import vereist expliciete eigen selectie, is eenmalig en idempotent', () =
   assert.equal(w.steun.historie(w.sessie('kind')).regels.length, 1);
 });
 
-function routewereld(extra) {
+function antwoordcache(naam) {
+  if (naam === 'header') return require('../server/lib/idem-poort')();
+  if (naam === 'body') return require('../server/middleware/idempotentie')();
+  return require('../server/lib/dubbeltik').maakDubbeltik({
+    overslaan:req => require('../server/opzet/geldwegen').slaOver(req.path)
+  }).middleware();
+}
+
+function routewereld(extra = {}) {
   const w = wereld(extra), routes = new Map(); let storing = false, tussen = null, opslagen = 0;
   const ctx = { db:w.db, crypto, save() { assert.fail('authenticatie mag geen opslag repareren'); },
     F:() => w.db.data.foundation, eigenVeld:(o, k) => Object.hasOwn(o || {}, k) ? o[k] : undefined,
@@ -169,16 +179,33 @@ function routewereld(extra) {
   require('../server/routes/welzijn')({ app:{ post(p, ...h) { routes.set(p, h); } }, rtf,
     welzijn:{ ...require('../server/kern/welzijn')({ save() {} }).welzijn, steun:w.steun } }, {
     leesFoundation:() => w.db.data.foundation,
+    verversFoundation:extra.verversFoundation || (async () => {}),
     bewerkCollectie(...args) { if (tussen) { tussen(); tussen = null; } return transactie(...args); }
   });
-  async function vraag(actie, wie = 'kind', body = {}) {
-    const req = { body:{ code:'GEZIN', token:w.tokens[wie], ...body } };
+  const caches = extra.cache ? [antwoordcache(extra.cache)] : [];
+  async function vraag(actie, wie = 'kind', body = {}, headers = {}) {
+    const pad = '/api/rtf/welzijn/steun/' + actie;
+    const req = { body:{ code:'GEZIN', token:w.tokens[wie], ...body }, method:'POST',
+      path:pad, url:pad, ip:'127.0.0.1', get:naam => headers[naam.toLowerCase()] };
     const uit = { status:200, headers:{} };
-    const res = { status(n) { uit.status = n; return this; }, setHeader(k,v) { uit.headers[k] = v; }, json(b) { uit.body = b; return this; } };
-    const hs = routes.get('/api/rtf/welzijn/steun/' + actie); assert.ok(hs, actie);
-    let index = 0, pending;
-    const next = () => { const h = hs[index++]; if (h) pending = h(req, res, next); return pending; };
-    await next(); await pending; return uit;
+    const res = new EventEmitter(); res.statusCode = 200;
+    res.status = n => { uit.status = res.statusCode = n; return res; };
+    res.set = res.setHeader = (k, v) => { uit.headers[k] = v; return res; };
+    res.get = res.getHeader = k => Object.entries(uit.headers).find(([n]) => n.toLowerCase() === k.toLowerCase())?.[1];
+    res.json = b => { uit.body = b; res.emit('finish'); return res; };
+    res.type = () => res;
+    res.send = b => res.json(typeof b === 'string' ? JSON.parse(b) : b);
+    assert.ok(routes.has(pad), actie);
+    const hs = [...caches, ...routes.get(pad)]; let index = 0;
+    await new Promise((resolve, reject) => {
+      res.once('finish', resolve);
+      const next = () => {
+        try { const r = hs[index++]?.(req, res, next); if (r?.then) r.catch(reject); return r; }
+        catch (e) { reject(e); }
+      };
+      next();
+    });
+    return uit;
   }
   return { ...w, vraag, storing(v) { storing = v; }, tussen(f) { tussen = f; }, opslagen:() => opslagen };
 }
@@ -422,4 +449,117 @@ test('beperkt oudertoestemmingsbeheer blijft werken terwijl privé-inhoud geslot
   assert.equal(wis.status, 200);
   assert.equal(wis.body.gewist, true);
   assert.equal(w.sessie('kind').p.steun.inhoud, undefined);
+});
+
+function echteProxy(t) {
+  const state = require('../server/db/state'), voor = state.getRuweData();
+  t.after(() => state.setRuweData(voor));
+  return state;
+}
+
+test('echte db.data-proxy laat ouderbeheer toe zonder leesmutatie of privétoegang', async t => {
+  const { db } = echteProxy(t), w = routewereld({ db });
+  assert.ok(require('node:util').types.isProxy(w.sessie('ouder').g));
+  assert.throws(() => structuredClone(w.sessie('ouder').g), { name:'DataCloneError' });
+  const voor = JSON.stringify(db.data);
+  assert.equal((await w.vraag('ouderstatus', 'ouder', { profielId:'kind' })).status, 200);
+  assert.equal((await w.vraag('historie')).status, 403);
+  assert.equal(JSON.stringify(db.data), voor);
+  const body = ouderGeeft(), eerste = await w.vraag('oudertoestemming', 'ouder', body);
+  assert.equal(eerste.status, 200);
+  const na = JSON.stringify(db.data);
+  assert.deepEqual((await w.vraag('oudertoestemming', 'ouder', body)).body, eerste.body);
+  assert.equal(JSON.stringify(db.data), na);
+  assert.equal(w.opslagen(), 2);
+});
+
+test('verzoekbron ververst en bewaart de actuele foundation voordat de proxy wordt geauthenticeerd', async t => {
+  const state = echteProxy(t), context = require('../server/db/verzoekcontext');
+  let nieuw, verversingen = 0;
+  const ververs = require('../server/db/verzoekbron')({ store:'postgres', db:state.db, context,
+    postgres:{ async verversPostgres() { verversingen++; state.setRuweData(nieuw); } } });
+  const w = routewereld({ db:state.db, verversFoundation:() => ververs('foundation', { bewaarLezing:true }) });
+  nieuw = JSON.parse(JSON.stringify(state.db.data));
+  nieuw.foundation.gezinnen.GEZIN.profielen.ouder.rol = 'gast';
+  const ctx = context.nieuw();
+  await context.voer(ctx, async () => {
+    const oud = state.db.data.foundation.gezinnen.GEZIN;
+    assert.equal(oud.profielen.ouder.rol, 'beheerder');
+    assert.equal((await w.vraag('ouderstatus', 'ouder', { profielId:'kind' })).status, 403);
+    assert.equal(verversingen, 1);
+    assert.deepEqual(require('../server/db/verzoeklezingen').lijst(ctx), [{ sleutel:'foundation',
+      basisBestaat:true, basisJson:JSON.stringify(nieuw.foundation) }]);
+    assert.deepEqual(context.onbevestigdeWijzigingen(ctx), []);
+  });
+  assert.equal(w.opslagen(), 0);
+});
+
+test('een falende bronverversing geeft 503 en kan met dezelfde header opnieuw worden geprobeerd', async () => {
+  let fout = true;
+  const w = routewereld({ cache:'header', verversFoundation:async () => { if (fout) throw Error('bron onbereikbaar'); } });
+  const body = { profielId:'kind' }, header = { 'idempotency-key':'zelfde-statusvraag' };
+  assert.equal((await w.vraag('ouderstatus', 'ouder', body, header)).status, 503);
+  assert.equal(w.opslagen(), 0);
+  fout = false;
+  assert.equal((await w.vraag('ouderstatus', 'ouder', body, header)).status, 200);
+});
+
+for (const cache of ['header', 'dubbeltik']) {
+  test(`${cache}: dezelfde Idempotency-Key omzeilt intrekking of gewijzigde ouderrol niet`, async t => {
+    const { db } = echteProxy(t);
+    for (const wijziging of ['token', 'rol']) {
+      const w = routewereld({ db, cache }), body = ouderGeeft();
+      const header = { 'idempotency-key':'steun-herhaling-' + wijziging };
+      assert.equal((await w.vraag('oudertoestemming', 'ander', body, header)).status, 200);
+      assert.equal((await w.vraag('ouderstatus', 'ander', { profielId:'kind' }, header)).status, 200);
+      if (wijziging === 'token') tokenbron.sluit(w.sessie('ander').p);
+      else w.sessie('ander').p.rol = 'gezinslid';
+      const voor = JSON.stringify(db.data);
+      for (const [actie, b] of [['oudertoestemming', body], ['ouderstatus', { profielId:'kind' }]]) {
+        const r = await w.vraag(actie, 'ander', b, header);
+        assert.equal(r.status, 403, wijziging + ': ' + actie);
+        assert.deepEqual(Object.keys(r.body), ['error']);
+        assert.equal(r.headers['Cache-Control'], 'no-store');
+      }
+      assert.equal(JSON.stringify(db.data), voor);
+    }
+  });
+
+  test(`${cache}: toestemmingsintrekking vervangt eerdere status en maakt oude toekenning ongeldig`, async t => {
+    const { db } = echteProxy(t), w = routewereld({ db, cache }), body = ouderGeeft();
+    const header = { 'idempotency-key':'steun-toestemming-geven' };
+    const eerste = await w.vraag('oudertoestemming', 'ouder', body, header);
+    assert.equal(eerste.status, 200);
+    const statusBody = { profielId:'kind' };
+    assert.equal((await w.vraag('ouderstatus', 'ouder', statusBody, header)).body.toestemming, true);
+    w.pas('kind', 'bewaar', w.schrijf()); w.geef('zus');
+    const zus = JSON.stringify(w.sessie('zus').p);
+    const wis = { doel:DOEL, profielId:'kind', aan:false, bevestig:'WIS',
+      consentRevisie:eerste.body.consentRevisie, verzoekId:verzoek() };
+    const gewist = await w.vraag('oudertoestemming', 'ouder', wis, { 'idempotency-key':'steun-toestemming-wissen' });
+    assert.equal(gewist.status, 200);
+    assert.equal(gewist.body.gewist, true);
+    assert.equal(w.sessie('kind').p.steun.inhoud, undefined);
+    assert.equal(JSON.stringify(w.sessie('zus').p), zus);
+    const status = await w.vraag('ouderstatus', 'ouder', statusBody, header);
+    assert.equal(status.body.toestemming, false);
+    assert.equal(status.body.consentRevisie, gewist.body.consentRevisie);
+    assert.equal(status.body.herhaald, undefined);
+    assert.equal((await w.vraag('oudertoestemming', 'ouder', body, header)).status, 409);
+  });
+}
+
+test('alle zes Steun-routes passeren de drie echte antwoordcaches zonder antwoordwikkel', () => {
+  for (const actie of ['historie', 'toestemming', 'bewaar', 'import', 'ouderstatus', 'oudertoestemming']) {
+    const pad = '/api/rtf/welzijn/steun/' + actie;
+    const req = { method:'POST', path:pad, url:pad, ip:'127.0.0.1',
+      body:{ idem:'zelfde-steun-verzoek' }, get:n => n === 'idempotency-key' ? 'zelfde-header' : undefined };
+    for (const naam of ['header', 'dubbeltik', 'body']) {
+      const res = new EventEmitter(), json = () => assert.fail('de cache mag niet antwoorden');
+      res.json = json; let door = 0;
+      antwoordcache(naam)(req, res, () => { door++; });
+      assert.equal(door, 1, naam + ': ' + actie);
+      assert.equal(res.json, json, naam + ' bewaart geen Steun-antwoord');
+    }
+  }
 });

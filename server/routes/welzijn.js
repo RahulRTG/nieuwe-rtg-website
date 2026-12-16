@@ -4,7 +4,8 @@
    gezinslid het dagboek van een kind kan lezen. */
 module.exports = (kern, {
   bewerkCollectie = (...a) => require('../db').bewerkCollectie(...a),
-  leesFoundation = () => require('../db').db.data.foundation
+  leesFoundation = () => require('../db').db.data.foundation,
+  verversFoundation = () => require('../db').db.verversVerzoekCollectie('foundation', { bewaarLezing:true })
 } = {}) => {
   const { app, rtf, welzijn } = kern;
   const { priveToegang } = require('../kern/welzijn-steun-gezag');
@@ -46,11 +47,17 @@ module.exports = (kern, {
     const code = String(b.code || '').toUpperCase();
     const g = Object.hasOwn(f?.gezinnen || {}, code) ? f.gezinnen[code] : null;
     if (!g) return null;
-    const s = rtf.verifieerProfiel(code, b.token, { gezinnen: { [code]: structuredClone(g) } });
+    const s = rtf.verifieerProfiel(code, b.token, { gezinnen: { [code]: JSON.parse(JSON.stringify(g)) } });
     const p = s && Object.hasOwn(g.profielen || {}, s.p?.id) ? g.profielen[s.p.id] : null;
     return p ? { g, p, gast: s.gast, authenticatie:s.authenticatie } : null;
   }
-  const prive = (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); req.steunLeesbron = true; next(); };
+  const prive = async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try { await verversFoundation(); }
+    catch (_) { return res.status(503).json({ error:'De actuele Steun-bron is niet beschikbaar.' }); }
+    req.steunLeesbron = true;
+    return next();
+  };
   const eigenSteunPoort = (req, res, next) => priveToegang(req.gezinslid) ? next() : stuur(res, priveFout());
   // Geen save/merge op een oude requestkopie. Binnen het foundation-slot opnieuw
   // authenticeren EN revisie controleren; slechts dat eigen p.steun publiceren.

@@ -172,6 +172,13 @@ const ROUTES = new Set([
   /* De sessiestroom (kern/sessiestroom.js): een kortlevend stroomticket voor een
      live-stroom of video, en het belticket van een klas. */
   'POST /api/stroom/ticket', 'POST /api/foundation/school/belkanaal/ticket',
+  // Steun herbeoordeelt bij elke retry de huidige sessie, ouderrol en toestemming.
+  'POST /api/rtf/welzijn/steun/historie',
+  'POST /api/rtf/welzijn/steun/toestemming',
+  'POST /api/rtf/welzijn/steun/bewaar',
+  'POST /api/rtf/welzijn/steun/import',
+  'POST /api/rtf/welzijn/steun/ouderstatus',
+  'POST /api/rtf/welzijn/steun/oudertoestemming',
   ...require('./antwoordcache-werk')
 ]);
 

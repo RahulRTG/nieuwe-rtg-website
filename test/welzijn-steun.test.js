@@ -13,6 +13,8 @@ const tokenbron = require('../server/foundation/gezinstoken').maak({ crypto });
 const jaar = new Date().getUTCFullYear();
 const datum = n => `${jaar - n}-01-01`;
 const verzoek = () => crypto.randomUUID();
+const ouderGeeft = (profielId = 'kind') => ({ doel:DOEL, profielId, aan:true,
+  bevestig:'TOESTEMMING', consentRevisie:'leeg', verzoekId:verzoek() });
 
 function wereld(extra = {}) {
   const profielen = {
@@ -184,32 +186,33 @@ function routewereld(extra) {
 test('routes gebruiken de echte profielverificatie zonder leesmutaties of vreemd profiel', async () => {
   const w = routewereld();
   const voor = structuredClone(w.db.data);
-  assert.equal((await w.vraag('historie')).status, 200);
+  assert.equal((await w.vraag('historie')).status, 403, 'een profieltoken bewijst geen eigen privésessie');
   assert.deepEqual(w.db.data, voor);
   assert.equal(w.opslagen(), 0);
   assert.equal((await w.vraag('historie', 'kind', { token:'verzonnen' })).status, 403);
   assert.equal((await w.vraag('historie', 'gast')).status, 403);
-  assert.equal((await w.vraag('historie', 'ouder', { profielId:'kind' })).status, 400);
+  assert.equal((await w.vraag('historie', 'ouder', { profielId:'kind' })).status, 403);
+  assert.equal((await w.vraag('ouderstatus', 'ouder', { profielId:'kind' })).status, 200);
 });
 
 test('duurzame route herauthenticeert onder het slot en rolt een opslagfout terug', async () => {
-  const w = routewereld(); w.geef();
-  const body = w.schrijf(), voor = structuredClone(w.db.data);
+  const w = routewereld();
+  const body = ouderGeeft(), voor = structuredClone(w.db.data);
   w.storing(true);
-  assert.equal((await w.vraag('bewaar', 'kind', body)).status, 503);
+  assert.equal((await w.vraag('oudertoestemming', 'ouder', body)).status, 503);
   assert.deepEqual(w.db.data, voor);
   w.storing(false);
-  w.tussen(() => tokenbron.sluit(w.sessie('kind').p));
-  assert.equal((await w.vraag('bewaar', 'kind', body)).status, 403);
+  w.tussen(() => tokenbron.sluit(w.sessie('ouder').p));
+  assert.equal((await w.vraag('oudertoestemming', 'ouder', body)).status, 403);
   assert.equal(w.steun.historie(w.sessie('kind')).regels.length, 0);
 });
 
 test('gelijktijdige revisie en ouderrolwijziging winnen van een verouderd schrijfverzoek', async () => {
-  const w = routewereld(); w.geef();
-  const oud = w.schrijf();
-  w.tussen(() => w.pas('kind', 'bewaar', w.schrijf('kind', { woord:'goed' })));
-  assert.equal((await w.vraag('bewaar', 'kind', oud)).status, 409);
-  assert.deepEqual(w.steun.historie(w.sessie('kind')).regels.map(r => r.woord), ['goed']);
+  const w = routewereld();
+  const oud = ouderGeeft(); let eerder;
+  w.tussen(() => { w.geef('kind', 'ander'); eerder = structuredClone(w.sessie('kind').p.steun); });
+  assert.equal((await w.vraag('oudertoestemming', 'ouder', oud)).status, 409);
+  assert.deepEqual(w.sessie('kind').p.steun, eerder);
   const b = { doel:DOEL, profielId:'zus', aan:true, bevestig:'TOESTEMMING', consentRevisie:'leeg', verzoekId:verzoek() };
   w.tussen(() => { w.sessie('ouder').p.rol = 'gast'; });
   assert.equal((await w.vraag('oudertoestemming', 'ouder', b)).status, 403);
@@ -315,31 +318,30 @@ test('migratie weigert toekomstige, ongeldige, te grote of verrijkte selectie zo
   }
 });
 
-test('ingetrokken toestemming wint van een al ontvangen bewaarverzoek', async () => {
+test('onbewezen privéverzoek stopt voordat een collectietransactie kan beginnen', async () => {
   const w = routewereld(); w.geef();
   const b = w.schrijf();
-  w.tussen(() => w.pas('ouder', 'oudertoestemming', { doel:DOEL, profielId:'kind', aan:false,
-    bevestig:'WIS', consentRevisie:w.sessie('kind').p.steun.consentRevisie, verzoekId:verzoek() }));
+  const voor = structuredClone(w.db.data);
+  w.tussen(() => assert.fail('onbewezen privéverzoek mag geen transactie openen'));
   const r = await w.vraag('bewaar', 'kind', b);
-  assert.equal(r.status, 409);
+  assert.equal(r.status, 403);
   assert.equal(r.headers['Cache-Control'], 'no-store');
-  assert.equal(w.sessie('kind').p.steun.ingetrokken, true);
-  assert.equal(w.sessie('kind').p.steun.inhoud, undefined);
+  assert.deepEqual(w.db.data, voor);
 });
 
-test('na zichtbare maar onbevestigde opslag bevestigt herhaling slechts één incheck', async () => {
-  const w = routewereld(); w.geef();
-  const body = w.schrijf(); w.storing('zichtbaar');
-  assert.equal((await w.vraag('bewaar', 'kind', body)).status, 503);
+test('na zichtbare maar onbevestigde opslag bevestigt herhaling dezelfde oudertoestemming', async () => {
+  const w = routewereld();
+  const body = ouderGeeft(); w.storing('zichtbaar');
+  assert.equal((await w.vraag('oudertoestemming', 'ouder', body)).status, 503);
   const zichtbaar = structuredClone(w.sessie('kind').p.steun);
-  assert.equal(w.steun.historie(w.sessie('kind')).regels.length, 1);
+  assert.equal(w.steun.ouderStatus(w.sessie('ouder'), { profielId:'kind' }).toestemming, true);
   w.storing(false);
-  const r = await w.vraag('bewaar', 'kind', body);
+  const r = await w.vraag('oudertoestemming', 'ouder', body);
   assert.equal(r.status, 200);
   assert.equal(r.body.ok, true);
   assert.equal(w.opslagen(), 1);
   assert.deepEqual(w.sessie('kind').p.steun, zichtbaar);
-  assert.equal(w.steun.historie(w.sessie('kind')).regels.length, 1);
+  assert.equal(w.steun.historie(w.sessie('kind')).regels.length, 0);
 });
 
 test('falende encryptie publiceert geen gevoel of half nieuw opslagvak', async () => {
@@ -347,9 +349,77 @@ test('falende encryptie publiceert geen gevoel of half nieuw opslagvak', async (
   const w = routewereld({ kluis:{ ...kluis,
     versleutelBestand(...args) { return schrijfbaar ? kluis.versleutelBestand(...args) : Buffer.from('plaintext'); }
   } });
-  w.geef(); const voor = structuredClone(w.db.data); schrijfbaar = false;
-  const r = await w.vraag('bewaar', 'kind', w.schrijf());
+  const voor = structuredClone(w.db.data); schrijfbaar = false;
+  const r = await w.vraag('oudertoestemming', 'ouder', ouderGeeft());
   assert.equal(r.status, 503);
   assert.deepEqual(w.db.data, voor);
+  assert.equal(w.opslagen(), 1, 'alleen de ongewijzigde collectie is duurzaam bevestigd');
+});
+
+test('alle privé-routes weigeren een geldig profieltoken vóór inhoud of gevoelige metadata', async () => {
+  const w = routewereld(); w.geef(); w.pas('kind', 'bewaar', w.schrijf());
+  const voor = structuredClone(w.db.data);
+  for (const actie of ['historie', 'toestemming', 'bewaar', 'import']) {
+    const r = await w.vraag(actie, 'kind', {
+      authenticatie:{ soort:'eigen', zelfstandig:true }, zelfstandig:true,
+      account:{ userId:1 }, herkomst:'eigen'
+    });
+    assert.equal(r.status, 403, actie);
+    assert.deepEqual(Object.keys(r.body), ['error']);
+    assert.equal(r.headers['Cache-Control'], 'no-store');
+  }
+  assert.deepEqual(w.db.data, voor);
   assert.equal(w.opslagen(), 0);
+  const status = await w.vraag('ouderstatus', 'ouder', { profielId:'kind' });
+  assert.equal(status.status, 200);
+  assert.deepEqual(Object.keys(status.body).sort(), ['beschikbaar','consentRevisie','doel','ok','profielId','toestemming']);
+});
+
+test('oude en gedelegeerde tokens krijgen ook na rotatie en verlenging geen privé-Steun', async () => {
+  for (const authenticatie of [undefined, { versie:1, soort:'gedelegeerd' }, { versie:1, soort:'eigen', zelfstandig:true }]) {
+    const w = routewereld(); w.geef(); w.pas('kind', 'bewaar', w.schrijf());
+    const bearer = require('../server/kern/bearercode')({ crypto, namespace:'foundation.gezinsprofiel' });
+    const m = bearer.maak({ prefix:'GZ', issuer:'rtg.foundation', doel:tokenbron.DOEL, scope:tokenbron.SCOPE,
+      onderwerp:{ gezin:'GEZIN', profiel:'kind', rol:'lid', epoch:0, ...(authenticatie ? { authenticatie } : {}) },
+      geldigheid:{ duurMs:tokenbron.GELDIG_MS }, gebruik:'sessie', afgeleid:'perAanroep' });
+    w.sessie('kind').p.sessies = [m.toegang]; w.tokens.kind = m.code;
+    for (const verleng of [false, true]) {
+      assert.equal(tokenbron.vind(w.sessie('kind').g, w.tokens.kind).id, 'kind');
+      assert.equal((await w.vraag('historie')).status, 403);
+      w.tokens.kind = tokenbron.roteer(w.sessie('kind').g, w.tokens.kind, { verleng });
+      assert.equal((await w.vraag('historie')).status, 403);
+    }
+  }
+});
+
+test('door het echte ouderaccountpad uitgegeven kindtoken kan bewaarde gevoelens niet openen', async () => {
+  const w = routewereld(); w.geef(); w.pas('kind', 'bewaar', w.schrijf());
+  // Zelfs als de aanroepende ouder terecht volwassen=true heeft, bewijst dit
+  // bestaande uitgiftepad niet dat het kind zelf de credential gebruikt.
+  const eigenaar = require('../server/foundation/gezinseigenaar')({
+    G:() => w.db.data.foundation.gezinnen, gezinstoken:tokenbron, save() {},
+    isBeschermd:p => p.rol === 'kind', pubProfiel:p => ({ id:p.id }), pubGezin:g => ({ code:g.code })
+  }, {}, {});
+  const r = eigenaar.eigenGezinSessie({ userId:1, profielId:'kind', volwassen:true });
+  assert.ok(r.token);
+  w.tokens.kind = r.token;
+  assert.equal((await w.vraag('historie')).status, 403);
+  // Dezelfde centrale nieuwe uitgifte volgt na PIN-herstel en epoch-intrekking.
+  tokenbron.sluit(w.sessie('kind').p);
+  w.tokens.kind = tokenbron.geef(w.sessie('kind').g, w.sessie('kind').p);
+  assert.equal((await w.vraag('historie')).status, 403);
+});
+
+test('beperkt oudertoestemmingsbeheer blijft werken terwijl privé-inhoud gesloten is', async () => {
+  const w = routewereld();
+  const geef = await w.vraag('oudertoestemming', 'ouder', ouderGeeft());
+  assert.equal(geef.status, 200);
+  const status = await w.vraag('ouderstatus', 'ouder', { profielId:'kind' });
+  assert.equal(status.body.toestemming, true);
+  assert.equal((await w.vraag('historie')).status, 403);
+  const wis = await w.vraag('oudertoestemming', 'ouder', { doel:DOEL, profielId:'kind', aan:false,
+    bevestig:'WIS', consentRevisie:status.body.consentRevisie, verzoekId:verzoek() });
+  assert.equal(wis.status, 200);
+  assert.equal(wis.body.gewist, true);
+  assert.equal(w.sessie('kind').p.steun.inhoud, undefined);
 });

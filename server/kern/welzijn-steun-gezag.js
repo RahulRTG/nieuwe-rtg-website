@@ -8,6 +8,9 @@ const rollen = ['kind', 'gezinslid', 'ouder', 'beheerder'];
 const tekst = v => typeof v === 'string' && v.length > 0;
 const eigen = s => !!(tekst(s?.g?.id) && tekst(s.g.code) && tekst(s.p?.id) && tekst(s.p.at) &&
   !s.gast && rollen.includes(s.p.rol) && Object.hasOwn(s.g.profielen || {}, s.p.id) && s.g.profielen[s.p.id] === s.p);
+// Alleen de bestaande serververifier levert authenticatie. Geen huidige
+// tokenuitgever kan zelfstandig=true afgeven; privé-Steun blijft dan dicht.
+const priveToegang = s => eigen(s) && s.authenticatie?.zelfstandig === true;
 const leeftijd = p => { const n = dag(p.geboren) ? leeftijdVan(p.geboren) : null; return n !== null && n >= 0 && n <= 120 ? n : null; };
 const zelf = s => eigen(s) && leeftijd(s.p) !== null && leeftijd(s.p) >= AVG_TOESTEMMING_LEEFTIJD;
 const ouder = s => eigen(s) && ['ouder', 'beheerder'].includes(s.p.rol) && leeftijd(s.p) !== null && leeftijd(s.p) >= 18;
@@ -24,4 +27,4 @@ function geldig(s, c) {
   const p = Object.hasOwn(s.g.profielen, c.door) ? s.g.profielen[c.door] : null;
   return ouder({ g:s.g, p }) && c.gever === binding(p);
 }
-module.exports = { eigen, leeftijd, zelf, ouder, kindVan, geldig, binding };
+module.exports = { eigen, priveToegang, leeftijd, zelf, ouder, kindVan, geldig, binding };

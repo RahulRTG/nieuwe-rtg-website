@@ -7,6 +7,8 @@ module.exports = (kern, {
   leesFoundation = () => require('../db').db.data.foundation
 } = {}) => {
   const { app, rtf, welzijn } = kern;
+  const { priveToegang } = require('../kern/welzijn-steun-gezag');
+  const priveFout = () => ({ status:403, error:'Privé-Steun is nog niet beschikbaar voor deze sessie.' });
 
   /* De poort als ECHTE MIDDLEWARE en niet als aanroep binnenin. Zo staat bij
      elke route zichtbaar WELKE deur hij heeft -- voor een lezer en voor
@@ -46,22 +48,24 @@ module.exports = (kern, {
     if (!g) return null;
     const s = rtf.verifieerProfiel(code, b.token, { gezinnen: { [code]: structuredClone(g) } });
     const p = s && Object.hasOwn(g.profielen || {}, s.p?.id) ? g.profielen[s.p.id] : null;
-    return p ? { g, p, gast: s.gast } : null;
+    return p ? { g, p, gast: s.gast, authenticatie:s.authenticatie } : null;
   }
   const prive = (req, res, next) => { res.setHeader('Cache-Control', 'no-store'); req.steunLeesbron = true; next(); };
+  const eigenSteunPoort = (req, res, next) => priveToegang(req.gezinslid) ? next() : stuur(res, priveFout());
   // Geen save/merge op een oude requestkopie. Binnen het foundation-slot opnieuw
   // authenticeren EN revisie controleren; slechts dat eigen p.steun publiceren.
   const steunSchrijf = actie => (req, res) => veilig(res, () => bewerkCollectie({ foundation: 'kaart' }, v => {
     const b = req.body || {}, s = steunSessie(v.foundation, b);
     if (!s || s.gast) return { status: 403, error: 'Open je eigen gezinsprofiel opnieuw.' };
+    if (actie !== 'oudertoestemming' && !priveToegang(s)) return priveFout();
     const r = welzijn.steun.bereid(s, actie, b);
     if (r.waarde !== undefined) s.g.profielen[r.profielId].steun = r.waarde;
     return r.antwoord;
   }, { duurzaam: true }), 503);
-  app.post('/api/rtf/welzijn/steun/historie', prive, gezinsPoort, doe((s, b) => welzijn.steun.historie(s, b)));
-  app.post('/api/rtf/welzijn/steun/toestemming', prive, gezinsPoort, steunSchrijf('toestemming'));
-  app.post('/api/rtf/welzijn/steun/bewaar', prive, gezinsPoort, steunSchrijf('bewaar'));
-  app.post('/api/rtf/welzijn/steun/import', prive, gezinsPoort, steunSchrijf('import'));
+  app.post('/api/rtf/welzijn/steun/historie', prive, gezinsPoort, eigenSteunPoort, doe((s, b) => welzijn.steun.historie(s, b)));
+  app.post('/api/rtf/welzijn/steun/toestemming', prive, gezinsPoort, eigenSteunPoort, steunSchrijf('toestemming'));
+  app.post('/api/rtf/welzijn/steun/bewaar', prive, gezinsPoort, eigenSteunPoort, steunSchrijf('bewaar'));
+  app.post('/api/rtf/welzijn/steun/import', prive, gezinsPoort, eigenSteunPoort, steunSchrijf('import'));
   app.post('/api/rtf/welzijn/steun/ouderstatus', prive, gezinsPoort, doe((s, b) => welzijn.steun.ouderStatus(s, b)));
   app.post('/api/rtf/welzijn/steun/oudertoestemming', prive, gezinsPoort, steunSchrijf('oudertoestemming'));
 };

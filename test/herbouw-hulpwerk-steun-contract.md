@@ -5,11 +5,14 @@ relevante welzijnshunks over uit
 `refs/rtg-overdracht/2026-12-16/schermen`. De schermlaag, gegenereerde registers
 en productiepoorten horen niet bij dit pakket.
 
-**Geen volledige privacyacceptatie.** De weigeringen hieronder gelden voor de
-actuele identiteit die de bestaande gezinssessie aanwijst. Het bestaande
-identiteitssysteem kan een ouder een sessie als kind geven. Daardoor bewijst
-P3 nog niet dat ouders nooit gevoelens kunnen lezen. Die blokkade staat
-onderaan concreet beschreven en blijft open vóór vrijgave van Steun.
+**P3B sluit de privé-ingangen; Steun is nog niet functioneel vrijgegeven.**
+Dit vervolg bouwt op P3-commit `2be7d6ed06bc7a1635b76ee2e9757e7b551b9c3a`.
+De bestaande tokenuitgevers bewijzen uitsluitend toegang tot een gekozen
+gezinsprofiel. Geen van hen geeft onafhankelijk eigen authenticatiebewijs af.
+Daarom weigeren historie, eigen toestemming, bewaren en import nu iedere
+huidige gezinssessie met 403, vóór inhoud of gevoelige metadata. Het beperkte
+oudertoestemmingsbeheer blijft beschikbaar. Het hieronder beschreven interne
+opslaggedrag is geen belofte dat de privé-routes al bruikbaar zijn.
 
 ## Eigenaar en gegevens
 
@@ -40,6 +43,9 @@ Alle routes zijn POST onder `/api/rtf/welzijn/steun/`, ontvangen `code` en
 alleen de hieronder genoemde opdrachtvelden naast die twee sessievelden.
 Iedere mutatie noemt `doel: "steun-historie-v1"` en een nieuw `verzoekId`
 (16–80 letters/cijfers/underscore/koppelteken; een UUID is geldig).
+De vier privé-routes hebben eerst de P3B-identiteitsweigering; hun
+opdrachtcontract geldt pas achter die poort. Een meegezonden `authenticatie`,
+`herkomst`, `zelfstandig` of account-id is nooit authenticatiebewijs.
 
 | Route | Extra invoer | Uitkomst |
 | --- | --- | --- |
@@ -128,11 +134,18 @@ een beperkte verzoekharnas en bootst geen HTTP-server, browser of databasecluste
 na. De toetsen dekken aparte toestemming, privacyprojectie, actuele identiteit,
 ouderwijziging, de zestiende verjaardag, intrekking, migratie, decryptiefouten,
 conflicten vóór de transactiemutatie en fouten vóór/na zichtbare opslag.
+Na P3B worden positieve privé-opslaggevallen uitsluitend als interne domeintoets
+uitgevoerd; er wordt geen gefingeerd positief identiteitsbewijs in een route
+geïnjecteerd. De routeproeven meten de harde privéweigering en het bereikbare
+oudertoestemmingsbeheer. De echte `gezinseigenaar.js::sessie` wordt bovendien
+gebruikt om te bewijzen dat zijn kindtoken geen bewaarde gevoelens ontsluit.
+`test/gezinstoken.test.js` bewaakt daarnaast de algemene tokenfuncties,
+ondertekende herkomst, legacygedrag en behoud bij rotatie/verlenging.
 
 Uitvoeren met de gepinde Node 26.15.0:
 
 ```sh
-node --test --test-reporter=tap --test-concurrency=1 test/welzijn-steun.test.js
+node --test --test-reporter=tap --test-concurrency=1 test/gezinstoken.test.js test/welzijn-steun.test.js
 ```
 
 De centrale integrator moet nog de gezamenlijke kandidaat, HTTP-/schermketen,
@@ -148,14 +161,43 @@ de gecontroleerde accountleeftijd moet in het vervolg betrouwbaar aan de
 profielbeslissing worden gebonden. Een gekeurd gezin maakt een ontbrekende
 profielgeboortedatum niet vanzelf bekend.
 
-## Open: scheiding tussen handelende persoon en gekozen gezinsprofiel
+## P3B: gesloten herkomst zonder automatische opwaardering
+
+`gezinstoken.geef` accepteert alleen de bestaande geldigheidsoptie. Iedere
+nieuwe uitgifte krijgt in het bestaande HMAC-gebonden onderwerp
+`authenticatie: {versie: 1, soort: "onbekend"}`. Losse issueropties of
+cliëntclaims kunnen dit niet veranderen. De bestaande identiteit, geldigheid,
+epoch, intrekking en scope blijven onderdeel van dezelfde tokencontrole.
+
+Pas na die volledige controle projecteert `gezinstoken.zoek` de herkomst.
+Een geldig v2-token met bekende gesloten markering `gedelegeerd` houdt die;
+een oud token, ontbrekende/onbekende markering of zelfs een los ondertekend
+`eigen`-label krijgt `onbekend`. Beide projecties hebben `zelfstandig: false`.
+Er bestaat geen positieve privé-uitgifte in P3B. Een `eigen`-tekst is geen
+vervanging voor nog aan te sluiten bewijs van een eigen credential.
+
+`sollicitaties.js::verifieerProfiel` neemt deze serverprojectie over van
+hetzelfde gevalideerde profiel. De Steun-route neemt haar over van die
+verifier, nooit uit het verzoek. De privépoort weigert vóór de inhoudslezer
+en vóór een schrijftransactie; de schrijfroute controleert ook binnen de
+transactie opnieuw. Ontbrekende authenticatie is eveneens dicht.
+
+Rotatie en verlenging behouden uitsluitend de door de tokenhouder
+geprojecteerde gesloten herkomst. Zij maken dus geen eigen-authenticatiebewijs
+van een oude sessie, een ouderlijke overdracht, een PIN-reset of een later
+gekoppelde passkey. Alle gewone gezinsfuncties behouden hun bestaande
+profieltokencontract. De oude dagboekroutes krijgen binnen P3B geen ander
+gedrag; de scheiding hier betreft het afzonderlijke Steun-vak.
+
+## Open: functionele eigen identiteit achter de gesloten poort
 
 Het actuele contract is concreet:
 
 1. `server/foundation/gezinstoken.js` geeft een willekeurig 128-bit `GZ`-token;
    bewaart alleen de hash en bindt het onderwerp aan gezin, profiel, rol
    (`beheerder` of `lid`) en sessie-epoch. Maximaal zeven dagen, acht sessies;
-   geen handelende persoon of bewijs van eigen authenticatie in dat onderwerp.
+   P3B voegt uitsluitend de gesloten authenticatieherkomst toe, geen bewezen
+   handelende persoon.
 2. `server/foundation/sollicitaties.js::verifieerProfiel` gebruikt
    `gezinshulp.js::profielVan`. De accountplicht in `accountplicht.js` controleert
    voor beschermde profielen de gekeurde volwassen **gezinseigenaar**, niet een
@@ -172,27 +214,68 @@ Het actuele contract is concreet:
    koppelt aan het aangewezen profiel. Alleen een passkey vragen zonder de
    subjectbinding te herstellen, sluit de bovenstaande omwegen dus niet.
 
-Daarom kunnen de huidige P3-weigeringen een ouder met een geldig kindtoken
-niet onderscheiden van dat kind. Dit blokkeert privacyacceptatie en
-productievrijgave van Steun; het wordt niet opgelost met alleen een extra
-rolcontrole, sessie-epoch of interfaceknop.
+P3B laat beide personen daarom niet binnen in privé-Steun. Voor functionele
+opening is meer nodig dan een extra rolcontrole, sessie-epoch of interfaceknop.
 
-De kleinste veilige **eerste vervolggrens** is een beperkte toevoeging aan
+Het kleinste functionele vervolg kan beginnen bij het **eigen beheerderprofiel
+van een bestaand RTG-account**, zonder kindprofielen al te openen:
+
+1. De accountpoort levert het werkelijk geauthenticeerde
+   `req.session.account`. Eis een actuele binding van dat account aan precies
+   `p.account.userId` én `g.eigenaar.userId`; haal deze niet uit een gekozen
+   profiel-id, oudertoken of alleen `p.passkey.userId`. Een onbekende of
+   conflicterende binding blijft dicht. Bestaande PIN-migraties worden niet
+   achteraf tot bewezen persoonskoppeling verklaard.
+2. Gebruik de bestaande `webauthn.stapOp`-implementatie in
+   `server/kern/webauthn-stapop.js`: `stapOpOpties` en `stapOpMaak` binden een
+   eenmalige challenge aan account en een serverbepaald doel, toetsen origin,
+   RP-ID en user verification, en leveren de werkelijk gebruikte
+   `credentialId`. Het doel moet ook gezin-id, profiel-id, profielversie en de
+   account-sessie binden. `zwaarbewijs.eis` bestaat eveneens, maar geeft alleen
+   `bewezen: true` terug; dat alleen is onvoldoende voor credentialintrekking.
+3. Behoud de bestaande accounttokencontrole (`accounts.verifyToken` en
+   `accounts.sessieVan`) en gebruik de vastgelegde bron waar beschikbaar:
+   `routes/auth/webauthn.js` schrijft via
+   `kern/identiteit/inlogherkomst.js::legInlogVast` een cryptografische
+   authenticatorclaim in `kern/identiteit/sessieregister.js`. De claim bevat een
+   authenticatorvingerafdruk; de registratie is geen zelfstandige
+   toegangsverlening. Ontbrekend bewijs wordt niet uit aanwezigheid van een
+   passkey of recent accounttoken gereconstrueerd.
+4. Pas ná de echte verificatie en hercontrole van profiel/account binnen de
+   mutatie mag de bestaande tokenhouder een apart doelgebonden eigen bewijs
+   uitgeven. Bind het aan de actuele credential, account- en profielversie;
+   herhaalverzoeken mogen de eenmalige ceremonie niet opnieuw verbreden.
+   Intrekken van account, credential of koppeling moet dit bewijs direct
+   ongeldig maken. PIN-herstel, account-herstel en profielwisseling geven
+   uitsluitend de gesloten standaarduitgifte; opnieuw openen vereist de
+   oorspronkelijke eigen bewijsketen, geen herstelrecht van een ouder.
+5. Gebruik voor de leeftijd de gecontroleerde accountbron uit de kluis:
+   `routes/office/verificaties.js` legt bij expliciete documentcontrole
+   `geborenBron: "paspoort"` vast. Alleen `verified` of alleen een opgegeven
+   geboortedatum bewijst die bron niet. Een lege profielgeboortedatum moet
+   aantoonbaar aan deze bron worden verbonden, niet gevuld op basis van de
+   rolnaam. Die controle hoort bij de bestaande account-/gezagseigenaar.
+
+Minimale productbestanden voor dit eigen-beheerdervervolg:
+`server/routes/member/gezin.js`, `server/foundation/gezinseigenaar.js`,
 `server/foundation/gezinstoken.js`, `server/foundation/sollicitaties.js`,
-`server/routes/welzijn.js` en `server/kern/welzijn-steun-gezag.js`, met
-`test/gezinstoken.test.js` en `test/welzijn-steun.test.js`: geverifieerde
-authenticatieherkomst doorgeven en voor privé-inhoud iedere onbekende of
-gedelegeerde herkomst weigeren. Bestaande tokens krijgen nooit achteraf
-automatisch eigen-authenticatiebewijs. Dit sluit de toegang veilig, maar
-maakt Steun voor kinderen nog niet functioneel.
+`server/kern/welzijn-steun-gezag.js` en `server/routes/welzijn.js`, met gerichte
+account-/token-/Steuntoetsen. De bestaande WebAuthn-, account- en
+sessieregistermodules zijn bronafhankelijkheden; er is geen reden een tweede
+ceremonie of identiteitsregister te bouwen.
 
-Het afhankelijke functionele vervolg moet de bestaande uitgevers en herstelweg
-meenemen: `server/foundation/gezinseigenaar.js`, `server/foundation/gezin.js`,
-`server/foundation/gezinstoegang.js`, `server/foundation/gezinsgezag.js`,
-`server/foundation/gezinsdeur.js` en `server/routes/member/gezin.js`, met hun
-gerichte gezins-/toegang-/passkeytoetsen. Ouderlijk openen, pincodeherstel,
-profielwisseling en passkeykoppeling mogen geen zelfstandig privé-leesbewijs
-voor het kind opleveren. Een afzonderlijk aantoonbaar eigen credential- en
-herstelcontract voor het kind ontbreekt nog; het mag niet als al bestaand
-worden aangenomen. Die afhankelijkheid moet worden opgelost zonder de eis
-"ouders lezen geen gevoelens of gevoelige metadata" te verzwakken.
+Voor een **kindprofiel** ontbreekt nog een onafhankelijke, aantoonbare binding
+van die persoon aan een eigen account/credential. Een ander account-id of
+dezelfde geboortedatum bewijst die binding niet. Ook
+`accounts/zelfdemens.js` kan alleen beperkt `zelfde`, `ander` of `onbekend`
+vaststellen; `ander` bewijst niet wie het kind bedient. Kinderen onder de
+bestaande accountleeftijd hebben bovendien nog geen eigen accountuitgever
+langs dit pad. Eerst moet een beoordeeld registratie- en herstelcontract die
+binding leveren. De ouder kan de aanmelding en toestemming ondersteunen,
+maar krijgt geen eigen-private-uitgifte voor het kind.
+
+Dat afhankelijke pakket moet ook `foundation/gezin.js`, `gezinstoegang.js`,
+`gezinsgezag.js` en `gezinsdeur.js` bewaken: ouderlijk openen, PIN-herstel,
+profielwisseling, passkeykoppeling en verlenging blijven gesloten tot
+daadwerkelijk eigen bewijs bestaat. P3B laat dit zichtbaar onvoltooid;
+"ouders lezen geen gevoelens of gevoelige metadata" wordt niet afgezwakt.

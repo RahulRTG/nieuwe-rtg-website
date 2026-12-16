@@ -1,5 +1,6 @@
 'use strict';
-const V = require('./grootboek-vorm'), { bronControle } = require('./grootboek-bronnen');
+const V = require('./grootboek-vorm');
+const { bronControle } = require('./grootboek-bronnen');
 function periodeControle(gb, bronnen, bank, periode, opgaven = []) {
   const balans = V.proefbalans(gb, periode), controle = bronControle(gb, bronnen, periode);
   const open = controle.open.map(s => ({ soort: s.stand, bronId: s.id, uitleg: s.naam }));

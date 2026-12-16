@@ -3,7 +3,8 @@
 // schrijvers; die worden pas met een eigen duurzaamheidscontract aangesloten.
 const T = require('../tijdzone'), V = require('./grootboek-vorm');
 const B = require('./grootboek-bronnen'), P = require('./grootboek-periode');
-module.exports = ({ db, bankAfschrift, nu = () => new Date() }) => {
+module.exports = opties => {
+  const { db, bankAfschrift, nu = () => new Date() } = opties;
   function grootboekBeeld(o, entiteitId, b = {}) {
     if (!o?.supplierCode || !entiteitId) return V.fout('Verbind eerst de onderneming, entiteit en zaak.', 409);
     const gb = V.boek(o, entiteitId);

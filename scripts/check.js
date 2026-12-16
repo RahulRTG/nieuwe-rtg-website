@@ -3517,6 +3517,10 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['server/foundation/gezinsidentiteit.js', 'eigen passkeybewijs, teller en gezinstoken worden binnen de bestaande getypeerde foundation- en WebAuthn-commit samen bevestigd'],
+    ['server/routes/welzijn.js', 'Steun-toestemming, intrekking en eigen versleutelde historie worden na herauthenticatie en revisiecontrole samen duurzaam bevestigd'],
+    ['test/gezin-eigen-authenticatie.test.js', 'bewijst de echte account-, passkey- en foundation-commit bij herhaling, intrekking en opslagfalen; geen productaanroeper'],
+    ['test/welzijn-steun.test.js', 'bewijst duurzame Steun-publicatie en weigering bij opslagfouten via getypeerde testfixtures; geen productaanroeper'],
     ['server/bedrijf/experience-commit.js', 'interne zakelijke werkkopie moet tenantquotum en werkruimtemutatie duurzaam samen bewaren voordat de aanroeper een uitkomst krijgt'],
     ['test/werkcontext-duurzaam.test.js', 'bewijst gezamenlijke zakelijke JSON- en SQLite-terugrol en herstel na harde processtop'],
     ['test/werkcontext-collectie.pg.test.js', 'bewijst zakelijke quota- en planserialisatie met twee echte processen op de PostgreSQL-collectiepoort'],

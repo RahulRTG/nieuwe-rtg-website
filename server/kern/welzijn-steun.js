@@ -5,6 +5,7 @@
 'use strict';
 const crypto = require('node:crypto'), klok = require('../lib/klok');
 const opslag = require('./welzijn-steun-opslag');
+const { datumIn } = require('./tijdzone');
 const { DOEL, MAX, WOORDEN, id, dag, rev, crev } = opslag.contract;
 const fout = (status, error) => ({ status, error });
 const weiger = (status, error) => ({ antwoord: fout(status, error) });
@@ -96,12 +97,12 @@ module.exports = ({ kluis = require('../kluis') } = {}) => {
     if (b.revisie !== rev(s)) return weiger(409, 'De Steun-bron is veranderd. Vernieuw eerst.');
     if (actie === 'bewaar') {
       if (b.bevestig !== 'BEWAAR' || !WOORDEN.includes(b.woord)) return weiger(400, 'Bevestig een van de vijf Steun-woorden.');
-      d.regels.push({ id: crypto.randomUUID(), dag: klok.datum().toISOString().slice(0, 10), woord: b.woord, bron: 'nieuw' });
+      d.regels.push({ id: crypto.randomUUID(), dag: datumIn(klok.datum()), woord: b.woord, bron: 'nieuw' });
       d.regels = d.regels.slice(-MAX);
     } else {
       if (b.bevestig !== 'IMPORT' || b.eigendom !== 'van-mij') return weiger(400, 'Bevestig apart dat de geselecteerde oude incheckjes van jou zijn en dat je ze wilt importeren.');
       if (d.import) return weiger(409, 'Binnen deze toestemming is al een import uitgevoerd.');
-      const vandaag = klok.datum().toISOString().slice(0, 10);
+      const vandaag = datumIn(klok.datum());
       if (!Array.isArray(b.regels) || !b.regels.length || b.regels.length > MAX || !b.regels.every(r => r && Object.keys(r).length === 2 &&
         dag(r.d) && r.d <= vandaag && Number.isInteger(r.m) && r.m >= 0 && r.m < WOORDEN.length)) return weiger(400, 'Oude incheckjes zijn ongeldig; er is niets geïmporteerd.');
       if (d.regels.length + b.regels.length > MAX) return weiger(409, 'Kies minder oude incheckjes: maximaal zestig samen, zonder bestaande regels weg te gooien.');

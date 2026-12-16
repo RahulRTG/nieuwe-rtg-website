@@ -50,7 +50,7 @@ dubbeltikcache en bodycache ze over: ook met een expliciete `Idempotency-Key`
 bereikt iedere herhaling de actuele sessie-, rol- en toestemmingscontrole.
 De domeineigen ontvangstbewijzen hieronder blijven de enige herhaalbeslissing.
 Iedere mutatie noemt `doel: "steun-historie-v1"` en een nieuw `verzoekId`
-(16–80 letters/cijfers/underscore/koppelteken; een UUID is geldig).
+(16-80 letters/cijfers/underscore/koppelteken; een UUID is geldig).
 De vier privé-routes hebben eerst de P3B-identiteitsweigering; hun
 opdrachtcontract geldt pas achter die poort. Een meegezonden `authenticatie`,
 `herkomst`, `zelfstandig` of account-id is nooit authenticatiebewijs.
@@ -125,7 +125,7 @@ hebben afzonderlijke herhaalbewijzen. Een oud intrekkingsverzoek kan na een
 nieuwe toestemming geen nieuwe historie wissen.
 
 Import leest niet automatisch een toestel of browseropslag. De eigenaar
-selecteert en bevestigt 1–60 regels `{d: "YYYY-MM-DD", m: 0..4}`. Ongeldige of
+selecteert en bevestigt 1-60 regels `{d: "YYYY-MM-DD", m: 0..4}`. Ongeldige of
 toekomstige datums, extra velden, andere indices en een totaal boven zestig
 worden volledig geweigerd. Eén toestemmingstraject houdt één importbewijs;
 dezelfde opdracht herhalen bevestigt dezelfde ontvangst. Deze import wordt
@@ -344,7 +344,7 @@ de zes Steun-paden staan in het centrale no-cache-register.
    De tokenhouder zelf projecteert eigen bewijs nog steeds als gesloten;
    uitsluitend de actuele broncontrole levert de tijdelijke privébevoegdheid.
 6. Volwassenheid komt uit de bestaande kluisbron: geldig kalenderdatum,
-   leeftijd 18–120, minimaal A3 en `geborenBron: "paspoort"`. De leeftijd gaat
+   leeftijd 18-120, minimaal A3 en `geborenBron: "paspoort"`. De leeftijd gaat
    alleen als tijdelijke beleidsinformatie naar de eigen Steun-beslissing.
    De profielgeboortedatum wordt niet gevuld. Rotatie/verlenging behoudt de
    oorspronkelijke bewijstermijn en binding; heropening na herstel of op een

@@ -563,3 +563,25 @@ test('alle zes Steun-routes passeren de drie echte antwoordcaches zonder antwoor
     }
   }
 });
+
+
+test('Steun bewaart en importeert de huisdatum rond zomer- en wintermiddernacht', t => {
+  const klok = require('../server/lib/klok');
+  for (const [tijd, vandaag, morgen] of [
+    ['2026-07-01T22:30:00Z', '2026-07-02', '2026-07-03'],
+    ['2026-12-16T23:30:00Z', '2026-12-17', '2026-12-18']
+  ]) {
+    const vervang = t.mock.method(klok, 'datum', () => new Date(tijd));
+    const w = wereld(); assert.equal(w.geef().ok, true);
+    assert.equal(w.pas('kind', 'bewaar', w.schrijf()).ok, true);
+    assert.equal(w.steun.historie(w.sessie('kind')).regels[0].dag, vandaag);
+    const invoer = { doel:DOEL, revisie:w.sessie('kind').p.steun.revisie,
+      verzoekId:verzoek(), bevestig:'IMPORT', eigendom:'van-mij' };
+    const voor = structuredClone(w.db.data);
+    assert.equal(w.pas('kind', 'import', { ...invoer, regels:[{d:morgen,m:1}] }).status, 400);
+    assert.deepEqual(w.db.data, voor);
+    assert.equal(w.pas('kind', 'import', { ...invoer, regels:[{d:vandaag,m:1}] }).ok, true);
+    assert.equal(w.steun.historie(w.sessie('kind')).regels.at(-1).dag, vandaag);
+    vervang.mock.restore();
+  }
+});

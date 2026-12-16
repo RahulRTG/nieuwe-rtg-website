@@ -1153,6 +1153,8 @@ async function zaakSaldo({ post, tokenVoor }) {
 }
 
 const VOORZIENINGEN = {
+  ...require('./idemwereld-agenda')(versSleutel),
+  ...require('./idemwereld-locatie')(versSleutel),
   /* Een VERSE pas, want de ijkoproep sluit de vorige. */
   '/api/bank/pas/sluit': async ({ post, tokenVoor, w }) => {
     if (!w.iban) return { fout: 'geen rekening in de wereld' };

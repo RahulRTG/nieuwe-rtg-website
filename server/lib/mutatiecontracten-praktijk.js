@@ -80,3 +80,5 @@ for (const pad of ['beeld', 'zet']) CONTRACTEN['POST /api/bedrijf/klant/contacte
   bewijs: { op: '2026-12-12', gemeten: 'test/klant-contacten-http.test.js: nieuwe bewerking, versieconflict, invoergrenzen, twee herstarts en ingetrokken klantrechten.' },
   afgetekend: { door: 'Codex: codecontrole en geautomatiseerde tests, geen productie-goedkeuring', op: '2026-12-12' }
 };
+
+Object.assign(CONTRACTEN, require('./mutatiecontracten-uitgave').CONTRACTEN);

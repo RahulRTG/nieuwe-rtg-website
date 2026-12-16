@@ -1,6 +1,13 @@
 'use strict';
-// WerkOS toetst iedere oproep opnieuw; de eigen domeinbon regelt herhaling.
+// WorkOS herleest actuele macht en bron. Domeinbonnen of eenmalige overgangen bewaken mutaties.
 module.exports = [
+  'POST /api/bedrijf/uitgave/beoordeling',
+  'POST /api/bedrijf/uitgave/goedkeuring/intrekken',
+  'POST /api/bedrijf/keur',
+  'POST /api/bedrijf/keuring',
+  'POST /api/bedrijf/uitgaven',
+  'POST /api/bedrijf/uitgave/betaald',
+  'POST /api/bedrijf/uitgave/betaal',
   'POST /api/bedrijf/klant/contacten/beeld',
   'POST /api/bedrijf/klant/contacten/zet',
   'POST /api/bedrijf/overdracht/beeld',

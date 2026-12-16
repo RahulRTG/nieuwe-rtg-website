@@ -3605,3 +3605,53 @@ betaalafspraak- en rekeningafstemmings-HTTP-ketens slagen in zestien proeven.
 De bredere 73-delige opdracht blijft open. Onder meer externe
 communicatiebezorging, afschriftimport, kostenreconciliatie en periodeafsluiting
 vragen verdere aansluiting en bewijs; dit increment verklaart die niet af.
+
+## 111. Dubbele facturen en intrekbare uitgavegoedkeuringen
+
+B07 en H04 zijn verder verbonden met de bestaande uitgavenadministratie.
+Een genormaliseerd factuurnummer met hetzelfde IBAN kan binnen een werkruimte
+niet opnieuw worden ingediend, ook niet met een nieuwe herhaalsleutel, een
+andere indiener, een anders gespelde begunstigde of een gewijzigd bedrag.
+De weigering verwijst naar de oorspronkelijke uitgave. Zonder IBAN of
+factuurnummer is die controle niet uitvoerbaar; de bediening vermeldt dat.
+Een rekening is geen zelfstandig geverifieerde leveranciersidentiteit en deze
+controle claimt geen herkenning van alle mogelijke dubbelen tussen bedrijven.
+
+De canonieke regelpoort toetst uitgavegoedkeuringen opnieuw aan actief
+lidmaatschap, huidige rollen, functiescheiding, het goedgekeurde bedrag en de
+tekengrens. Nieuwe goedkeuringen bewaren tevens een afdruk van roltoekenningen,
+tekengrens en entiteitskoppeling. Een nieuwe roltoekenning maakt een eerder
+ongeldig akkoord daardoor niet vanzelf geldig. Oude goedkeuringen zonder die
+afdruk behouden hun historie en worden aan de huidige rechten getoetst.
+Getekende contractvoorwaarden worden door deze uitgaveregel niet gewijzigd.
+
+Het uitgavendossier toont de afzonderlijke goedkeuringen en de reden waarom
+zij niet meer meetellen. De goedkeurder kan zijn eigen akkoord intrekken;
+een persoonlijk financieel beheerder kan ook herbeoordeling afdwingen.
+Versiecontrole, expliciete bevestiging, reden, actor en een duurzame herhaalbon
+bewaken de intrekking. De oorspronkelijke uitgave en haar kosten verdwijnen
+niet. Een nieuwe beoordeling krijgt een nieuwe historische regel. De
+bestaande betaalpaden vragen opnieuw de canonieke goedkeuringsstand.
+
+Een betaalstart vanaf een entiteit wordt duurzaam genoteerd vóór de bankaanroep.
+Vanaf dat moment mag intrekking niet suggereren dat de betaling wordt
+teruggedraaid. Een onbekende bankuitkomst laat de start staan en maakt geen
+nieuwe betaalnotitie. Herhaling blijft aan dezelfde uitgave en entiteit
+gebonden; een voltooide notitie krijgt een actor- en verzoekgebonden betaalbon.
+Actuele persoonlijke geldrechten worden vóór die bon opnieuw gecontroleerd.
+De bestaande SEPA-statussemantiek en afstemming van onbekende provideruitkomsten
+vragen nog verdere uitwerking binnen B01/B08; deze stap kwalificeert geen
+nieuwe externe betaalrail of PostgreSQL-transactie.
+
+Bewijs op 16 december: vijf kern-/leeszuiverheidsproeven, twee proeven voor de
+wachtende bankaanroep en actuele rechten vóór de betaalbon, en zeventien
+HTTP-proeven voor uitgaven, tekenlimieten, samen tekenen, entiteitbetalingen
+en de nieuwe intrekkingsketen slagen. De nieuwe keten omvat gelijktijdige
+herhaling, harde herstarts, vreemde werkruimtes, rolintrekking, ontbrekende
+bevestiging en verouderde versies. De bediening op 390 en 1440 pixels en de
+bestaande uitgavenbediening slagen. Een daaropvolgende layoutcorrectie haalt
+het controledossier uit de kleine metadata-typografie; de gerichte herproef
+moet die definitieve vorm nog bevestigen.
+
+De bouw van alle 73 onderdelen loopt door. De koppeling met contracteigenaren,
+licenties en hun opzegdeadlines volgt in het volgende bouwdeel.

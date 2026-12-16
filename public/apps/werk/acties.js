@@ -7,7 +7,6 @@
     return window.RTGId('werkos');
   }
 
-  // [naam, pad, velden] -- een veld is [sleutel, label, soort, breedte]
   var HANDELINGEN = {
     projecten: [
       ['Nieuw project', '/project/maak', [['naam', 'Naam', 'tekst'], ['werkvorm', 'Werkvorm', 'keuze:algemeen,software,stadsuitrol,horeca-implementatie,school-implementatie,juridisch,campagne,expansie'], ['budget', 'Budget', 'getal', '7rem'], ['uurtarief', 'Uurtarief', 'getal', '7rem']]],
@@ -104,7 +103,7 @@
       if (!actueel() || !b.isConnected) return;
       var h = lijst[Number(b.dataset.doe)];
       var body = lees('h' + b.dataset.doe, h[2]);
-      if (h[1] === '/api/bedrijf/taak/maak') body.idem = b.dataset.idem;
+      if (['/api/bedrijf/taak/maak', '/uitgave/maak'].includes(h[1])) body.idem = b.dataset.idem;
       var uitvoering = h[1] === '/contract/teken'
         ? bevestigContract(body, function () { return actueel() && b.isConnected; })
         : K.api(h[1], body);

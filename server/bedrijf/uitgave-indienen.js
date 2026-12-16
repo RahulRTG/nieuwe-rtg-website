@@ -24,6 +24,8 @@ module.exports = ({ schoon, nu, rid, log, crypto }, toon) => (g, b) => {
   if (oud) return oud.herhaal.vinger === vinger ? { ok: true, uitgave: toon(g.w, oud), herhaald: true }
     : fout('Deze herhaalsleutel hoort bij andere gegevens.', 409);
   const ref = projectRef(g, b, centen); if (ref.error) return ref;
+  const dubbel = require('./uitgave-bewaking').dubbel(g.w, inhoud);
+  if (dubbel) return { ...fout('Dit factuurnummer en IBAN staan al bij een uitgave. Controleer het oorspronkelijke dossier.', 409), uitgaveId: dubbel.id };
   const u = { id: rid(5), omschrijving, begunstigde, factuur: inhoud.factuur,
     waardeCenten: centen, afdeling: inhoud.afdeling, land: inhoud.land,
     iban: /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(inhoud.iban) ? inhoud.iban : null,

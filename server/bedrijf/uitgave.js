@@ -41,6 +41,7 @@ module.exports = (sctx) => {
     regelStand: (...args) => sctx.regelStand(...args),
     betaalwijze: w => sctx.betaalwijze(w), tekenwijze: w => sctx.tekenwijze(w) });
   const { standVan, toon } = beeld;
+  require('./uitgave-beoordeling')(sctx, toon);
 
   const indienen = require('./uitgave-indienen')(sctx, toon);
   app.post('/api/bedrijf/uitgave/maak', async (req, res) => {
@@ -64,7 +65,7 @@ module.exports = (sctx) => {
      in handen (scope.js, conflict inkoop-en-betalen). */
   app.post('/api/bedrijf/uitgave/betaald', (req, res) => {
     const g = werkPoort(req, res, 'geld'); if (!g) return;
-    if (g.directie || !g.l.id) return res.status(403).json({ error: 'Betaald noteert een lid met een eigen sleutel, niet het beheer-token.' });
+    if (g.directie || !g.l.id || g.alleenLezen || g.l.extern) return res.status(403).json({ error: 'Betaald noteert een persoonlijk lid met schrijfrechten.', recht: 'geld' });
     const u = eigenVeld(g.w.uitgaven || {}, String(req.body.id || ''));
     if (!u) return res.status(404).json({ error: 'Die uitgave kennen we niet.' });
     if (u.betaald) return res.status(409).json({ error: 'Deze uitgave staat al als betaald, sinds ' + u.betaald.at + '.' });
@@ -111,6 +112,8 @@ module.exports = (sctx) => {
   /* De grendels die ./regelpoort.js voor elke goedkeuring vraagt. Een object
      terug is een weigering, null is door. */
   function keurGrendel(g, soort, obj, recht) {
+    if (soort === 'uitgave' && (obj.betaald || obj.betaalGestart)) return { status: 409,
+      error: 'Deze uitgave is al betaald of aangeboden aan de bank. Beoordeel eerst de betaaluitkomst.' };
     if (soort === 'uitgave' && obj.door && obj.door.lidId === g.l.id) return { status: 409,
       error: 'U diende deze uitgave in, dus u keurt hem niet goed -- ook niet namens een ander recht. Functiescheiding: de indiener en de goedkeurder zijn twee mensen.' };
     /* De tekengrens: de strengste van werkruimte en concerngraaf (./tekengrens.js). */

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-16T20:16:26.372Z",
-    "commit": "c7c74c830",
+    "op": "2026-12-16T20:17:04.810Z",
+    "commit": "823b6e9e4",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/sabotage.js",
@@ -300,16 +300,16 @@
     "geld-simulatiebank-nooit-in-productie": {
       "stand": "raak",
       "afdruk": "fbe4d8e552470e9e",
-      "reden": "\u001b[33m2026-12-16T20:16:14.714Z WARN \u001b[0m [config] RTG_ENC_KEY niet gezet: versleuteling-at-rest is uit (prima voor lokaal, niet voor productie).",
+      "reden": "1. de drie grendels zitten dicht, en elke zegt WELKE",
       "wachter": "test:test/simulatiebank.test.js",
-      "duurMs": 2756
+      "duurMs": 2678
     },
     "toegang-actor-op-de-bus-is-een-codenaam": {
       "stand": "raak",
       "afdruk": "f3f9cf4415bbd8d0",
-      "reden": "✔ 1. een envelop draagt negen velden en geen tiende (1.45275ms)",
+      "reden": "3. de actor is een codenaam, geen contactgegeven",
       "wachter": "test:test/envelop.test.js",
-      "duurMs": 670
+      "duurMs": 873
     },
     "techniek-geen-gedeelde-laagnaam": {
       "stand": "raak",
@@ -335,9 +335,9 @@
     "beveiliging-ai-heft-beveiliging-niet-op": {
       "stand": "raak",
       "afdruk": "5ddf9dd0a665ffc8",
-      "reden": "✔ SEC-LOCK-001-a: elke overgang naar een zwakkere of niet te ordenen stand telt als verlaging (0.434291ms)",
+      "reden": "SEC-LOCK-002-b: geen enkele regex in de AI-allowlist raakt een beveiligingspad",
       "wachter": "test:test/seclock.test.js",
-      "duurMs": 2629
+      "duurMs": 2615
     },
     "beveiliging-lagere-drager-neutraliseert-niet": {
       "stand": "raak",
@@ -363,9 +363,9 @@
     "techniek-bewijsveld-een-relatie": {
       "stand": "raak",
       "afdruk": "ec4de042f9d242ff",
-      "reden": "✔ 1. elk register dat een gesplitst veld draagt, is verklaard (575.768459ms)",
+      "reden": "2. geen verklaring die verder reikt dan de meting",
       "wachter": "test:test/bewijsveld.test.js",
-      "duurMs": 943
+      "duurMs": 939
     },
     "leven-geen-capaciteitscijfer-op-een-mens": {
       "stand": "raak",

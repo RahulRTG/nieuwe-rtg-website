@@ -23,6 +23,7 @@
 'use strict';
 
 const klok = require('../lib/klok');
+const sqliteSnapshot = require('./backup-sqlite');
 
 module.exports = function maakBackup(deps) {
   const { fs, path, DATA_DIR, db, accounts, checkpointSqlite, checkpointGrootboek } = deps;
@@ -73,21 +74,26 @@ module.exports = function maakBackup(deps) {
     }
   }
 
-  function vulDagmap(dir, day) {
+  async function vulDagmap(dir, day) {
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
     let aantal = 0;
+    const sqliteSnapshots = [];
     for (const f of BACKUP_BESTANDEN) {
+      if (f.endsWith('.db-wal')) continue; // verwerkt door SQLite, nooit los kopiëren
       const from = path.join(DATA_DIR, f);
       if (fs.existsSync(from)) {
         const doel = path.join(dir, f);
-        fs.copyFileSync(from, doel);
+        if (f.endsWith('.db')) {
+          await sqliteSnapshot(from, doel);
+          sqliteSnapshots.push(f);
+        } else fs.copyFileSync(from, doel);
         try { fs.chmodSync(doel, 0o600); } catch (e) {}
         aantal++;
       }
     }
     for (const m of BACKUP_MAPPEN) aantal += kopieerMap(path.join(DATA_DIR, m), path.join(dir, m));
     if (!aantal) throw new Error('geen enkel databestand gevonden; lege back-up wordt geweigerd');
-    fs.writeFileSync(path.join(dir, '.complete'), JSON.stringify({ dag: day, klaar: klok.datum().toISOString(), bestanden: aantal }) + '\n', { mode: 0o600 });
+    fs.writeFileSync(path.join(dir, '.complete'), JSON.stringify({ dag: day, klaar: klok.datum().toISOString(), bestanden: aantal, sqliteSnapshots }) + '\n', { mode: 0o600 });
   }
 
   function kopieerVoltooideDag(bron, basis, day) {
@@ -106,18 +112,17 @@ module.exports = function maakBackup(deps) {
     }
   }
 
+  let lopend;
   function backupData() {
-    if (!db.leider) return; // alleen de leider maakt backups; standby en meelopende servers niet
+    if (lopend) return lopend;
+    if (!db.leider) return Promise.resolve(false);
+    lopend = maakDag().finally(() => { lopend = null; });
+    return lopend;
+  }
+  async function maakDag() {
     try {
-      /* EERST de WAL leegdrukken, dan pas kopieren.
-
-         SQLite draait hier in WAL-modus: verse gegevens staan NIET in rtg.db of
-         store.db maar in het bijbehorende -wal-bestand, tot een checkpoint ze
-         overhevelt. Zonder deze twee regels kopieerde de backup dus bestanden
-         zonder de recentste data -- en op een verse installatie letterlijk twee
-         lege bestanden van 4 KB, terwijl alles in een WAL van megabytes stond.
-         De backup zag er elke nacht keurig uit en was leeg. Gevonden met
-         test/herstelproef.test.js, die de hele ronde echt doorloopt. */
+      // Checkpoint blijft onderhoud, maar is geen voorwaarde voor een correcte
+      // kopie. Ook met een oude WAL-lezer maakt SQLite een consistente snapshot.
       try { accounts.checkpoint(); } catch (e) {}
       try { checkpointSqlite(); } catch (e) {}
       // en het transactiegrootboek, dat een EIGEN sqlite-bestand met eigen WAL is
@@ -128,11 +133,9 @@ module.exports = function maakBackup(deps) {
       const tijdelijk = path.join(BACKUP_DIR, '.' + day + '-' + process.pid + '-' + klok.nu());
       const dir = path.join(BACKUP_DIR, day);
       fs.rmSync(tijdelijk, { recursive: true, force: true });
-      /* De -wal-bestanden gaan mee als vangnet: lukt het checkpointen niet omdat
-         een ander proces nog leest, dan is de kopie samen met zijn WAL alsnog
-         compleet. SQLite leest een database met bijbehorende -wal gewoon uit. */
       try {
-        vulDagmap(tijdelijk, day);
+        await vulDagmap(tijdelijk, day);
+        if (!db.leider) throw new Error('leiderschap verloren tijdens de back-up');
         vervangAtomisch(tijdelijk, dir);
       } catch (e) {
         fs.rmSync(tijdelijk, { recursive: true, force: true });
@@ -164,7 +167,8 @@ module.exports = function maakBackup(deps) {
           throw new Error('RTG_BACKUP_DIR wijst naar de lokale backupmap; een tweede kopie moet elders staan');
         kopieerVoltooideDag(dir, offBasis, day);
       }
-    } catch (e) { console.warn('[backup] mislukt:', e.message); }
+      return true;
+    } catch (e) { console.warn('[backup] mislukt:', e.message); return false; }
   }
 
   return { backupData, BACKUP_DIR, BACKUP_BESTANDEN, BACKUP_MAPPEN };

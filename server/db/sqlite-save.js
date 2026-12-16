@@ -12,7 +12,7 @@ const { losVanVerzoek } = require('../lib/losvanverzoek');
 const { melder } = require('./botsing'); // C6: een botsing is hoorbaar
 
 module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck, merge3,
-  uitStore, naarStore, laatsteJson, toegepast, vouwWal }) => {
+  uitStore, naarStore, laatsteJson, toegepast, bevestigNoop }) => {
   const saveplan = maakSaveplan({ db, mutaties, voorcheck });
   /* Een periodieke volledige vangrail dekt toekomstige onbekende mutatievormen;
      geraakte collecties en geld gaan meteen. */
@@ -37,12 +37,12 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
         sleutels.some(k => typeof k !== 'string' || !Object.hasOwn(db.data, k))))
       throw new TypeError('Een gerichte save vereist bestaande collecties');
     if (duurzaam) return require('./sqlite-duurzaam')(verbinding(),
-      () => bewaar(true, sleutels, extraAudit, false), vouwWal);
+      () => bewaar(true, sleutels, extraAudit, false, true), bevestigNoop);
     return bewaar(force, sleutels, extraAudit, false);
   }
   saveSqlite.stopVangrail = () => { if (volledigTimer) { clearTimeout(volledigTimer); volledigTimer = null; } };
 
-  function bewaar(force, sleutels, extraAudit, vangrail) {
+  function bewaar(force, sleutels, extraAudit, vangrail, duurzaam = false) {
     const kvdb = verbinding();
     const audits = auditMotor(), doos = audits.doos();
     const auditOps = [...audits.vervangingen(db.data), ...(doos?.auditOps || []), ...extraAudit];
@@ -55,11 +55,12 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
     /* Niets te schrijven is iets anders dan niet geschreven; beide gaven hier
        `undefined`, en de duurzame bundel las dat als verlies -- zie duurzaam.js.
        Alleen zonder uitgesteld werk is elke collectie ook echt nagekeken. */
-    if (!gewijzigd.length && !verwijderd.length && !auditOps.length) {
+    const geenWerk = !gewijzigd.length && !verwijderd.length && !auditOps.length;
+    if (geenWerk && !duurzaam) {
       mutaties.bevestig(nagekeken);
       return { alGelijk: !uitgesteld, collecties: [] };
     }
-    const { bump, huidig, versie, lees, up, weg } = statements();
+    const { bump, huidig, versie, lees, up, weg, barriere } = statements();
     const vastgelegd = [], weggeschreven = [], overgenomenGrafstenen = [];
     const auditResultaten = [];
     let auditSnapshots;
@@ -105,6 +106,9 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
       }
       for (const op of auditOps) auditResultaten.push(audits.pasToe(op));
       auditSnapshots = audits.publicaties(auditResultaten);
+      // Ook een herhaalde auditopdracht kan netto niets schrijven. Een fysieke
+      // tik maakt FULL-COMMIT dan werkelijk een WAL-barrière, zonder checkpoint.
+      if (duurzaam) require('./sqlite-barriere').tikDuurzameBarriere(barriere);
       kvdb.exec('COMMIT');
     } catch (e) {
       try { kvdb.exec('ROLLBACK'); } catch (x) {}
@@ -124,7 +128,7 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
     mutaties.bevestig(nagekeken);
     /* `collecties`: wat deze commit werkelijk schreef. Het verraad richt er zijn
        dood na de commit op (server/lib/verraad.js, RTG_VERRAAD_DOEL). */
-    return { alGelijk: false, committed: true, collecties: [...new Set([...vastgelegd.map(([k]) => k),
+    return { alGelijk: geenWerk && !uitgesteld, committed: true, collecties: [...new Set([...vastgelegd.map(([k]) => k),
       ...weggeschreven.map(([k]) => k), ...auditOps.map(op => op.naam)])] };
   }
   return saveSqlite;

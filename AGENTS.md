@@ -10,7 +10,7 @@ Website + ledenportaal + app (PWA) voor Rahul Travel Group (RTG) — een members
 
 ## Documenten
 
-Samenvattingen staan woordelijk in `DOCUMENTENKAART.md`, dat niet vanzelf laadt. Lees vóór inhoudelijk werk de kaart en het document zelf.
+Samenvattingen staan woordelijk in `DOCUMENTENKAART.md`, dat niet vanzelf laadt. Zoek voor inhoudelijk werk het betreffende onderwerp op en lees het bijbehorende document; laad niet voor iedere wijziging de hele documentatie.
 
 - `PLATFORM.md` bevat de super-app-regel
 - `SCHERMEIGENAAR.json` zegt per zichtbare functie wie de eigenaar is
@@ -171,6 +171,15 @@ De eerdere **statische versie** (losse HTML-bestanden in de root + Vercel `api/c
 - Bij CSS-zoek-vervang: daarna clamp()/calc()-waarden en brace-balans controleren (eerder misgegaan)
 
 ## Workflow-voorkeur
+
+### Gericht en overdraagbaar werken
+
+- Noteer bij inhoudelijk werk in de bestaande taak of PR het resultaat, de basiscommit, het geraakte domein en wanneer het af is. Gebruik de bestaande afbouwregistratie; maak geen tweede voltooiingslijst. Controleer de actuele checkout en wijzigingen voordat je verdergaat op een overdracht.
+- Zoek gericht naar de bestaande eigenaar, ingang en toetsen. Lees afhankelijkheden wanneer de wijziging ze raakt. Hergebruik bestaande mechanismen voordat je een nieuw framework, register of regel toevoegt.
+- Eén schrijver per overlappend domein; de integrator lost overlap op vóór integratie. Parallel werk moet onafhankelijk en begrensd zijn en mag geen bron wijzigen tijdens een meting in dezelfde checkout. Extra agents krijgen alleen een afgebakende opdracht als agentdelegatie is gevraagd; meer agents is geen doel op zichzelf.
+- Begin met de relevante gedragstoetsen. Gebruik `npm run pr:ready:plan` voor de impactselectie en `npm run pr:ready` op een schone kandidaat. Onbekende impact vereist volledige CI. Hergebruik bewijs alleen via de bestaande controle op bron, omgeving en logs. Het voorbereidingsslot voorkomt gelijktijdige voorbereiding vanuit aparte checkouts op dezelfde host en onder hetzelfde gebruikersaccount; los gestarte test- en mutatierondes vallen daar niet onder en moeten apart worden afgestemd.
+- Onderzoek bij rood eerst de oorzaak: productgedrag, toetsopstelling of uitvoeromgeving. Bewaar de mislukte ronde. Herhaal na een gerichte reparatie of een expliciet beschreven experiment; versoepel geen norm en verleng geen timeout om groen te krijgen. Een meetfout is geen bewijs dat het product goed werkt.
+- Rond een werkpakket af met implementatie, passende verificatie en aansluiting op de integratietak. Draag pad, branch/commit, onverwerkte wijzigingen, bewijslinks, open punten en de eerstvolgende concrete stap over. Een incident levert een blijvende gerichte bescherming op wanneer de oorzaak dat rechtvaardigt. Lokale voorbereiding geeft nooit zelfstandig merge- of productiebevoegdheid.
 
 Bij twijfel over een designkeuze: klein en omkeerbaar voorstellen, niet meteen hele bestanden herschrijven. Laat zien wat er verandert voordat je doorpakt naar de volgende pagina.
 

@@ -1885,6 +1885,7 @@
       "dagen",
       "dagrapport",
       "defensie",
+      "dienstverbandBronVoorAanname",
       "dienstverbandUitAanname",
       "directpayZaak",
       "doel",
@@ -2397,6 +2398,7 @@
       "tafelwensen"
     ],
     "werving": [
+      "dienstverbandBronVoorAanname",
       "dienstverbandUitAanname",
       "loginFails",
       "noteFailedTry",

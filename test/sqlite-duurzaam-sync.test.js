@@ -140,25 +140,27 @@ test('een genegeerde FULL-omschakeling kan geen duurzaamheid bevestigen', t => {
   assert.equal(p.lees('ander').waarde, 1);
 });
 
-test('eerdere NORMAL-write plus netto-noop vereist een werkelijk uitgevoerde checkpoint', t => {
+test('eerdere NORMAL-write plus netto-noop krijgt een fysieke FULL-write zonder checkpoint', t => {
   const p = setup(t);
   p.db.data.ander.waarde = 2; p.save();
   const voor = p.persistentieStand(); p.sql.length = 0; p.checkpoints.length = 0;
   const uit = p.saveDuurzaam();
   assert.equal(uit.duurzaam, true); assert.equal(uit.stand, voor);
-  assert.equal(writes(p).length, 0);
-  assert.ok(p.checkpoints.length > 0);
+  assert.deepEqual(writes(p).map(r => r.mode), [2]);
+  assert.equal(p.checkpoints.length, 0);
+  assert.equal(p.conn.prepare("SELECT v FROM meta WHERE k='_duurzaam'").get().v, 1);
   assert.equal(p.mode(p.writer), 1);
   assert.equal(p.lees('ander').waarde, 2);
 });
 
-test('echte oude leessnapshot blokkeert noopbarrière; na vrijgave is dezelfde state bevestigbaar', t => {
+test('echte oude leessnapshot blijft stabiel tijdens een fysieke noopbarrière', t => {
   const p = setup(t);
   p.conn.exec('BEGIN'); p.conn.prepare('SELECT val FROM kv WHERE key=?').get('ander');
   p.exec.call(p.writer, 'PRAGMA busy_timeout=0');
   try {
     p.db.data.ander.waarde = 2; p.save();
-    assert.equal(p.saveDuurzaam().duurzaam, false, 'busy is geen duurzame bevestiging');
+    assert.equal(p.saveDuurzaam().duurzaam, true, 'FULL bevestigt WAL zonder de oude snapshot te verdringen');
+    assert.equal(p.lees('ander').waarde, 1);
     assert.equal(p.mode(p.writer), 1);
   } finally { p.conn.exec('ROLLBACK'); }
   assert.equal(p.saveDuurzaam().duurzaam, true);
@@ -171,15 +173,14 @@ for (const [naam, resultaat] of [
   ['geen WAL', { busy: 0, log: -1, checkpointed: -1 }],
   ['ontbrekende velden', {}], ['verkeerde typen', { busy: '0', log: 0, checkpointed: 0 }],
   ['leesfout', new Error('checkpoint-leesfout')]
-]) test('noop bevestigt geen ongeldige checkpoint: ' + naam, async t => {
+]) test('de checkpointpoort bevestigt geen ongeldige checkpoint: ' + naam, t => {
   const p = setup(t), prepare = proto.prepare;
   t.mock.method(proto, 'prepare', function(text) {
     const stmt = prepare.call(this, text);
     if (!/wal_checkpoint/i.test(text) || this !== p.writer) return stmt;
     return { get() { if (resultaat instanceof Error) throw resultaat; return resultaat; } };
   });
-  assert.equal(p.saveDuurzaam().duurzaam, false);
-  await assert.rejects(p.bijeen(() => p.save(), { duurzaam: true }), /niet vastgelegd/);
+  assert.equal(p.checkpointSqlite(), false);
   assert.equal(p.mode(p.writer), 1);
   assert.equal(p.lees('ander').waarde, 1);
 });

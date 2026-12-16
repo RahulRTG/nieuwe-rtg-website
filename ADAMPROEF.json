@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-10-11T22:28:49.870Z",
-    "commit": "4ac469c0",
+    "op": "2026-12-12T10:03:48.973Z",
+    "commit": "f534c6e09",
     "boomVuil": false,
-    "boomAnders": 6,
+    "boomAnders": 0,
     "instrument": "scripts/adamproef.js",
-    "node": "v22.22.0"
+    "node": "v26.15.0"
   },
   "uitleg": "Een keten rond een jongere van 17 zonder RTG-account: van een doel naar een mogelijkheid die hij zelf ziet. Gemeten per SCHAKEL (handelt actor A, en ziet actor B dat?) en per STORING (houdt de keten zijn belofte als het misgaat?). Vierde keten naast tafel-, rit- en toelatingsproef; met opzet geen gedeelde module -- zie MAATSTAF.md par. 7 en scripts/ketenvorm.js.",
   "grens": "Dit is de WERK-weg naar een mogelijkheid (vacature -> sollicitatie -> aangenomen -> team -> contract -> dienstverband -> loonrun). Vanaf schakel 14 loopt een volwassen lid door waar Adam niet verder kan; goedkeuren en uitbetalen van de loonrun zijn met opzet niet gelopen. De andere terreinen van kern/knelpunt/openingen-kaart.js (opleiding, opvang, vervoer, wonen) hebben eigen naden en zijn hier niet gelopen; van `ondernemen` meet schakel 19 alleen de weg en zijn twee deuren, niet het oprichten zelf. Er komt geen browser aan te pas en geen AI: wat Rahul van dit alles zou MAKEN is niet gemeten, alleen wat de routes eronder doen. Adam is een gezinsprofiel en geen echt kind; deze proef zegt niets over of de mens dit ook zo beleeft.",
@@ -18,7 +18,7 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "groep \"jong\" (17 jaar -> jong, 16 t/m 21), codenaam Oranje Havik A5FC",
+      "ziet": "groep \"jong\" (17 jaar -> jong, 16 t/m 21), codenaam Paarse Das 7EC8",
       "fout": null,
       "ms": 0
     },
@@ -32,7 +32,7 @@
       "status": 200,
       "ziet": "de motor antwoordt het gezin: 1 wegen beoordeeld",
       "fout": null,
-      "ms": 16
+      "ms": 6
     },
     {
       "nr": 3,
@@ -44,7 +44,7 @@
       "status": 200,
       "ziet": "3 wegen, volgorde ongewijzigd: true, geblokkeerde weg blijft staan met \"heb ik een startkwalificatie\"",
       "fout": null,
-      "ms": 19
+      "ms": 5
     },
     {
       "nr": 4,
@@ -56,7 +56,7 @@
       "status": 200,
       "ziet": "de motor gaf 4 wegen bij een kaal doel (via-werk, via-opleiding, via-opvang, via-ondernemen), samengesteld door het huis: true, geen ervan heet \"open\": true",
       "fout": null,
-      "ms": 6
+      "ms": 1
     },
     {
       "nr": 5,
@@ -66,9 +66,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "vacature 2935f98e, minimumleeftijd 16",
+      "ziet": "vacature 1ed73eb0, minimumleeftijd 16",
       "fout": null,
-      "ms": 6
+      "ms": 4
     },
     {
       "nr": 6,
@@ -80,7 +80,7 @@
       "status": 200,
       "ziet": "1 vacatures zichtbaar, magSolliciteren: true",
       "fout": null,
-      "ms": 3
+      "ms": 1
     },
     {
       "nr": 7,
@@ -92,7 +92,7 @@
       "status": 200,
       "ziet": "aangenomen door de route: true",
       "fout": null,
-      "ms": 7
+      "ms": 3
     },
     {
       "nr": 8,
@@ -102,7 +102,7 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "sollicitatie aa71caa8, status \"nieuw\", lekt herkomst: false, ziet viaRTG: true",
+      "ziet": "sollicitatie 7001e84d, status \"nieuw\", lekt herkomst: false, ziet viaRTG: true",
       "fout": null,
       "ms": 10
     },
@@ -116,7 +116,7 @@
       "status": 200,
       "ziet": "Adam ziet status \"uitgenodigd\" bij Cafe Brisa",
       "fout": null,
-      "ms": 14
+      "ms": 5
     },
     {
       "nr": 10,
@@ -128,7 +128,7 @@
       "status": 200,
       "ziet": "stand bij Adam: \"aangenomen\", bericht op zijn bord: \"Aangenomen bij Cafe Brisa -- Je plek staat klaar: open je so...\" van RTG, ongelezen: true",
       "fout": null,
-      "ms": 11
+      "ms": 5
     },
     {
       "nr": 11,
@@ -140,7 +140,7 @@
       "status": 200,
       "ziet": "blijft staan: Keukenhulp bij Cafe Brisa (aangenomen)",
       "fout": null,
-      "ms": 2
+      "ms": 0
     },
     {
       "nr": 12,
@@ -152,7 +152,7 @@
       "status": 200,
       "ziet": "opleiding + opvang + werk; 26 vondsten in 1 vorm; werk 1/1, opleiding 24/20000, opvang 1/1, ondernemen 0/null",
       "fout": null,
-      "ms": 11
+      "ms": 5
     },
     {
       "nr": 13,
@@ -164,7 +164,7 @@
       "status": 200,
       "ziet": "in het team (id 185), dienstverband bij Brisa SL als Keukenhulp",
       "fout": null,
-      "ms": 219
+      "ms": 149
     },
     {
       "nr": 14,
@@ -176,7 +176,7 @@
       "status": 200,
       "ziet": "direct in dienst, personeelsnummer 187",
       "fout": null,
-      "ms": 119
+      "ms": 102
     },
     {
       "nr": 15,
@@ -186,9 +186,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "1 contractversie(s), vanaf 2026-10-01",
+      "ziet": "1 contractversie(s), vanaf 2026-12-01",
       "fout": null,
-      "ms": 8
+      "ms": 4
     },
     {
       "nr": 16,
@@ -200,7 +200,7 @@
       "status": 200,
       "ziet": "1 werkplek(ken): Meridiaan BV als Receptie",
       "fout": null,
-      "ms": 3
+      "ms": 1
     },
     {
       "nr": 17,
@@ -210,9 +210,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "loonstrook voor personeelsnummer 187 in run run_33e9c3bca8, basissalaris 1508.00 euro; dienstverband getoetst en gevonden; de ondernemer zonder dienstverband is gemeld",
+      "ziet": "loonstrook voor personeelsnummer 187 in run run_2c816b5b8c, basissalaris 1508.00 euro; dienstverband getoetst en gevonden; de ondernemer zonder dienstverband is gemeld",
       "fout": null,
-      "ms": 33
+      "ms": 11
     },
     {
       "nr": 18,
@@ -224,7 +224,7 @@
       "status": 200,
       "ziet": "voorstel met 1 mens(en), de ondernemer erin; een vreemde kreeg 404; 1 dienstverband(en) voor de keuze, 2 erna, ook na een herhaalde keuze (door de idem-poort als herhaling herkend)",
       "fout": null,
-      "ms": 22
+      "ms": 7
     },
     {
       "nr": 19,
@@ -234,9 +234,9 @@
       "bekend": null,
       "stand": "gesloten",
       "status": 200,
-      "ziet": "4 wegen (via-werk, via-opleiding, via-opvang, via-ondernemen); voorlichting zonder account: 200; het plan met zijn gezinstoken: 401 (dicht, zoals de vondst zegt)",
+      "ziet": "4 wegen (via-werk, via-opleiding, via-opvang, via-ondernemen); voorlichting zonder account: 401, met gezinstoken: 401, met eigen gratis account: 200; het plan met zijn gezinstoken: 401 (dicht, zoals de vondst zegt)",
       "fout": null,
-      "ms": 8
+      "ms": 4
     }
   ],
   "storingen": [

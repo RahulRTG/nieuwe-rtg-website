@@ -312,3 +312,16 @@ test('9. een uitgever leest wat de klant leest -- en alleen over zijn eigen app'
      verschil is het punt van de poort -- hij zit op de UITGEVERSingang. */
   assert.equal((await api('/api/appstore/dossier', { sleutel: 'andermans-app' }, lid)).status, 200);
 });
+
+test('een onbekende en een private app geven hetzelfde gesloten dossierantwoord', async () => {
+  const sleutel = 'dossier-app-prive';
+  await publiceer({ sleutel, publicatie: 'prive' });
+  const eigen = await api('/api/appstore/uitgever/dossier', { sleutel }, sup);
+  assert.equal(eigen.status, 200, 'de private app bestaat en heeft een leesbaar dossier voor de uitgever');
+  assert.ok(eigen.body.watErDraait.hash);
+  const onbekend = await api('/api/appstore/dossier', { sleutel: 'dossier-bestaat-niet' }, lid);
+  const afgeschermd = await api('/api/appstore/dossier', { sleutel }, lid);
+  const verwacht = { status: 404, body: { status: 404, error: 'Deze app is niet beschikbaar.' } };
+  assert.deepEqual(afgeschermd, verwacht, 'private app lekt geen bestaan of dossierinhoud');
+  assert.deepEqual(onbekend, verwacht, 'onbekend geeft geen verzonnen dossier');
+});

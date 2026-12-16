@@ -794,9 +794,10 @@ async function loop(basis, uit) {
 
      VIER EISEN, en de laatste twee zijn de eigenlijke winst. Er is een
      ondernemersweg; er is niets weggelaten omdat het doel er niet naar klonk;
-     de ingang van de kaart (de voorlichting) gaat voor hem open zonder
-     account; en de zin die de PLAN-vondst over hem zegt -- "vanuit de
-     gezinsingang dicht" -- is WAAR: met zijn gezinstoken gaat die deur dicht.
+     de ingang van de kaart (de voorlichting) vraagt sinds het eigenaarsbesluit
+     van 19 oktober 2026 zijn eigen gratis account uit schakel 13; en de zin
+     "vanuit de gezinsingang dicht" is bij BEIDE ingangen WAAR. Zonder account
+     of met zijn gezinstoken krijgt hij de rechtsvormen niet te lezen.
      Een vondst die beweert dat een deur dicht zit, moet je kunnen natrekken.
 
      WAT DEZE SCHAKEL MET OPZET NIET MEET: of Adam als zeventienjarige een
@@ -811,13 +812,22 @@ async function loop(basis, uit) {
       const weg = m.find(x => x.id === 'via-ondernemen');
       const nietsWeg = ['via-werk', 'via-opleiding', 'via-opvang'].every(id => ids.includes(id));
       const geenValsOpen = m.length > 0 && m.every(x => x.stand !== 'open');
-      const voorlichting = await fetch(basis + '/api/onderneming/rechtsvormen').catch(() => null);
+      const rechtsvormen = async token => fetch(basis + '/api/onderneming/rechtsvormen',
+        { headers: token ? { Authorization: 'Bearer ' + token } : {} }).catch(() => null);
+      const zonderAccount = await rechtsvormen();
+      const gezin = await rechtsvormen(w.adam.token);
+      const voorlichting = await rechtsvormen(adamToken);
+      const lijst = voorlichting && await voorlichting.json().catch(() => ({}));
+      const voorlichtingDicht = zonderAccount?.status === 401 && gezin?.status === 401;
       const plan = await P('/api/onderneming/nieuw', { naam: 'Adams idee' }, w.adam.token);
       const planDicht = plan.status === 401 || plan.status === 403;
-      return { klopt: !!weg && nietsWeg && geenValsOpen && !!voorlichting && voorlichting.status === 200 && planDicht,
+      return { klopt: !!weg && nietsWeg && geenValsOpen && voorlichtingDicht &&
+          voorlichting?.status === 200 && lijst?.rechtsvormen?.length > 0 && planDicht,
         wat: m.length + ' wegen (' + ids.join(', ') + ')' + (weg ? '' : ', ZONDER ondernemersweg') +
           (nietsWeg ? '' : ', een weg weggelaten') + (geenValsOpen ? '' : ', een weg heet "open"') +
-          '; voorlichting zonder account: ' + (voorlichting ? voorlichting.status : 0) +
+          '; voorlichting zonder account: ' + (zonderAccount?.status || 0) +
+          ', met gezinstoken: ' + (gezin?.status || 0) +
+          ', met eigen gratis account: ' + (voorlichting?.status || 0) +
           '; het plan met zijn gezinstoken: ' + plan.status + (planDicht ? ' (dicht, zoals de vondst zegt)' : ' -- de vondst zegt dicht') };
     });
 

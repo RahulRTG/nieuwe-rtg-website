@@ -69,7 +69,7 @@ function opstelling(o = {}) {
   };
   const api = maakUitnodiging({ kern });
   const alle = () => Object.values(collecties.staffInvites).flat();
-  return { api, accounts, collecties, staff, logs, seinen, gesloten, toestanden, db, alle, haken,
+  return { api, accounts, collecties, staff, logs, seinen, gesloten, toestanden, db, alle, haken, kern,
     /* de volgende transacties tellen vanaf nu; haak n draait vlak voor transactie n */
     tel() { tx = 0; for (const k of Object.keys(haken)) delete haken[k]; } };
 }
@@ -432,4 +432,88 @@ test('neemAan: alleen voor een bestaand lid achter een geldige sleutel', async (
   assert.equal(r.staffId, 1);
   assert.equal(r.dienstverband.gemaakt, false);
   assert.equal(await s.api.neemAan({ code: 'ANDER' }, g, 'user-12'), null);
+});
+
+test('aanname hervat na uitgifte zonder kale code, ook met een nieuw module-exemplaar', async () => {
+  const s = opstelling({ leden: { 12: lid(12, 'Noor') } });
+  const spec = { naam: 'Noor', role: 'staff', func: 'Kok', idem: 'sollicitatie:a1',
+    aanname: { sollicitatieId: 'a1', memberId: 12 } };
+  const g = await s.api.maakInvite(ZAAK, MANAGER, spec);
+  const vers = maakUitnodiging({ kern: s.kern });
+  const heruitgifte = await vers.maakInvite(ZAAK, MANAGER, spec);
+  assert.equal(heruitgifte.status, 409, 'de credential blijft eenmalig');
+  const r = await vers.neemAan(ZAAK, heruitgifte, 'user-12', 'a1');
+  assert.equal(r.staffId, 1, JSON.stringify(r));
+  assert.equal(s.staff.filter(x => x.active).length, 1);
+  const voor = { logs: s.logs.length, seinen: s.seinen.length };
+  const nogmaals = await vers.neemAan(ZAAK, heruitgifte, 'user-12', 'a1');
+  assert.equal(nogmaals.staffId, r.staffId);
+  assert.equal(nogmaals.herhaald, true);
+  assert.equal(s.staff.length, 1);
+  assert.deepEqual({ logs: s.logs.length, seinen: s.seinen.length }, voor);
+  assert.equal(JSON.stringify(s.collecties).includes(g.kassacode), false);
+  assert.equal(JSON.stringify(nogmaals).includes(g.kassacode), false);
+});
+
+test('aanname herstelt een mislukte activatie, maar nooit ontslag of intrekking', async () => {
+  const opties = { leden: { 12: lid(12) }, activatieWeigert: true };
+  const s = opstelling(opties);
+  const g = await s.api.maakInvite(ZAAK, MANAGER, { idem: 'sollicitatie:a2',
+    aanname: { sollicitatieId: 'a2', memberId: 12 } });
+  await assert.rejects(() => s.api.neemAan(ZAAK, g, 'user-12', 'a2'));
+  assert.equal(s.staff.filter(x => x.active).length, 0);
+  opties.activatieWeigert = false;
+  const r = await s.api.neemAan(ZAAK, g, 'user-12', 'a2');
+  assert.equal(r.staffId, 1);
+  s.accounts.deactivateStaff(r.staffId);
+  assert.equal((await s.api.neemAan(ZAAK, g, 'user-12', 'a2')).status, 403);
+  assert.equal(s.staff[0].active, 0, 'een oude aanname herstelt geen ontslag');
+  await s.api.trekInviteIn(ZAAK.code, g.id, MANAGER.name);
+  assert.equal((await s.api.neemAan(ZAAK, g, 'user-12', 'a2')).status, 403);
+});
+
+test('aannamebron bindt sollicitatie, zaak en actief account; bron komt niet in publiek beeld', async () => {
+  const s = opstelling({ leden: { 12: lid(12), 13: lid(13) } });
+  const spec = { idem: 'sollicitatie:a3', aanname: { sollicitatieId: 'a3', memberId: 12 } };
+  const g = await s.api.maakInvite(ZAAK, MANAGER, spec);
+  const voor = JSON.stringify(s.collecties);
+  assert.equal((await s.api.verbindCode(lid(13), g.kassacode, {}, ZAAK.code)).status, 403,
+    'ook de credential van een brongebonden aanname kan niet door een ander worden geclaimd');
+  for (const [zaak, key, sollicitatie] of [[ZAAK, 'user-13', 'a3'],
+    [ZAAK, 'user-12', 'vreemd'], [{ code: 'ANDER' }, 'user-12', 'a3']]) {
+    const r = await s.api.neemAan(zaak, g, key, sollicitatie);
+    assert.equal(r.status, 403, JSON.stringify(r));
+  }
+  s.accounts.isActief = () => false;
+  assert.equal((await s.api.neemAan(ZAAK, g, 'user-12', 'a3')).status, 409);
+  assert.equal(s.staff.length, 0);
+  assert.equal(JSON.stringify(s.collecties), voor);
+  assert.equal('aanname' in g, false);
+  assert.equal('aanname' in (await s.api.lijstInvites(ZAAK.code)).invites[0], false);
+});
+
+test('een gewijzigde of ongeldige aannamebron maakt geen tweede uitnodiging', async () => {
+  const s = opstelling();
+  const spec = { idem: 'sollicitatie:a4', aanname: { sollicitatieId: 'a4', memberId: 12 } };
+  assert.equal((await s.api.maakInvite(ZAAK, MANAGER, spec)).ok, true);
+  const voor = JSON.stringify(s.collecties);
+  assert.equal((await s.api.maakInvite(ZAAK, MANAGER, { ...spec,
+    aanname: { sollicitatieId: 'a4', memberId: 13 } })).status, 409);
+  for (const aanname of [{ sollicitatieId: 'a4', memberId: 0 },
+    { sollicitatieId: 'anders', memberId: 12 }, { sollicitatieId: {}, memberId: 12 }])
+    assert.equal((await s.api.maakInvite(ZAAK, MANAGER, { ...spec, aanname })).status, 400);
+  assert.equal(JSON.stringify(s.collecties), voor);
+});
+
+test('gelijktijdige aannames eindigen bij dezelfde actieve personeelsplek', async () => {
+  const s = opstelling({ leden: { 12: lid(12) } });
+  const g = await s.api.maakInvite(ZAAK, MANAGER, { idem: 'sollicitatie:a5',
+    aanname: { sollicitatieId: 'a5', memberId: 12 } });
+  const resultaten = await Promise.all([s.api.neemAan(ZAAK, g, 'user-12', 'a5'),
+    s.api.neemAan(ZAAK, g, 'user-12', 'a5')]);
+  assert.ok(resultaten.some(r => r.staffId), JSON.stringify(resultaten));
+  assert.equal(s.staff.filter(x => x.active).length, 1);
+  const r = await s.api.neemAan(ZAAK, g, 'user-12', 'a5');
+  assert.equal(r.staffId, s.staff.find(x => x.active).id);
+  assert.equal(s.alle()[0].toegang.gebruik, 1);
 });

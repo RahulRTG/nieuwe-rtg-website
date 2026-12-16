@@ -16,6 +16,9 @@ async function dood(srv) {
   const [code,signal]=await weg;assert.equal(code,null);assert.equal(signal,'SIGKILL');
 }
 const gevallen=[
+  {naam:'instellingen',pad:'instellingen',body:{spaarrenteBp:175,walletPlafondEuro:6000,puntenPlafondEuro:1000},
+    waarde:r=>r.spaarrenteBp===175,
+    spoor:'RTG Bank-instellingen gewijzigd (spaarrente 1.75%, walletplafond EUR 6000, punten-tegoedplafond EUR 1000)'},
   {naam:'leden-bank',pad:'leden',body:{aan:true},waarde:r=>r.ledenAan===true,spoor:'RTG Bank voor leden LIVE gezet'},
   {naam:'noodstop',pad:'nood',body:{reden:'synthetische crashproef'},waarde:r=>r.nood?.actief===true,
     spoor:'RTG Bank NOODSTOP -- clearing valt terug op de kaart-rails'}

@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync, spawn } = require('node:child_process');
+const slots = require('./voorbereidingsslot');
 
 const STAPPEN = Object.freeze([
   { id: 'ci-contract', script: 'scripts/ci-keten.js' },
@@ -114,14 +115,9 @@ async function uitvoeren(root, opties = {}) {
     throw new Error('Leeg of ongeldig voorbereidingsplan.');
   const gemeenschappelijk = path.resolve(root, git(root, ['rev-parse', '--git-common-dir']));
   const slot = path.join(gemeenschappelijk, 'rtg-pr-voorbereiding.lock');
-  try { fs.mkdirSync(slot, { mode: 0o700 }); }
-  catch (e) {
-    if (e.code === 'EEXIST') throw new Error('Er is al een voorbereiding actief of onderbroken; inspecteer het bestaande slot: ' + slot);
-    throw e;
-  }
+  const vrijRepo = slots.neem(slot, root);
+  let vrijHost;
   try {
-    fs.writeFileSync(path.join(slot, 'eigenaar.json'), JSON.stringify({ pid: process.pid, root,
-      gestart: new Date().toISOString() }), { mode: 0o600 });
     const bron = kandidaat(root);
     const map = path.join(root, '.release', 'pr-voorbereiding');
     fs.mkdirSync(map, { recursive: true, mode: 0o700 });
@@ -134,6 +130,9 @@ async function uitvoeren(root, opties = {}) {
         return { ...oud, hergebruikt: true, rapportPad: pad };
       }
     }
+    // Alleen uitvoering kost het hostslot; geldig hergebruik blijft goedkoop.
+    // De expliciete padoptie is voor geïsoleerde fixtures; de CLI gebruikt hostpad().
+    vrijHost = slots.neem(opties.hostslot || slots.hostpad(), root);
     const rapport = { formaat: 'rtg-pr-voorbereiding-v1', ronde: crypto.randomUUID(),
       kandidaat: bron, planHash: hash(stappen), stand: 'BEZIG',
       gestart: new Date().toISOString(), stappen: [] };
@@ -167,7 +166,10 @@ async function uitvoeren(root, opties = {}) {
     rapport.afgerond = new Date().toISOString();
     bewaren();
     return { ...rapport, hergebruikt: false, rapportPad: pad };
-  } finally { fs.rmSync(slot, { recursive: true, force: true }); }
+  } finally {
+    try { if (vrijHost) vrijHost(); }
+    finally { vrijRepo(); }
+  }
 }
 
 module.exports = { STAPPEN, kandidaat, controleer, uitvoeren, hash };

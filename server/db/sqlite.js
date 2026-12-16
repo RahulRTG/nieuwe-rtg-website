@@ -12,6 +12,7 @@ const { DATA_DIR, STORE, besloten, beslotenMap } = require('./opslag');
 // hij veilig is en waarom geld er nooit door gaat.
 const voorcheck = require('./voorcheck');
 const mutaties = require('./mutatietracker');
+const barriere = require('./sqlite-barriere');
 const { snapshot, externeCollecties } = require('./sqlite-poll');
 const db = state.db;
 let auditMotorWaarde;
@@ -84,6 +85,7 @@ let stmt = null;
 function statements() {
   if (stmt) return stmt;
   stmt = {
+    barriere: kvdb.prepare(barriere.SQL),
     bump: kvdb.prepare("UPDATE meta SET v = v + 1 WHERE k = 'ver'"),
     huidig: kvdb.prepare("SELECT v FROM meta WHERE k = 'ver'"),
     versie: kvdb.prepare('SELECT ver, deleted FROM kv WHERE key = ?'),
@@ -97,7 +99,7 @@ function statements() {
 // Plan, transactie en publicatie na de commit: ./sqlite-save.js.
 const saveSqlite = require('./sqlite-save')({ db, verbinding: () => { sqliteInit(); return kvdb; },
   statements, auditMotor, mutaties, voorcheck, merge3, uitStore, naarStore, laatsteJson, toegepast,
-  vouwWal: () => bevestigWalSqlite() });
+  bevestigNoop: () => barriere.bevestigDuurzameBarriere(kvdb, statements().barriere) });
 
 // Haal de collecties op die een ANDER proces sinds onze laatste versie schreef,
 // en zet ze in db.data. Zo blijven losse domeinprocessen bij elkaar in de pas.
@@ -118,7 +120,7 @@ function startSqliteSync() {
    hun eigen volledige flush; de WAL-grens staat naast de transactielaag. Bij
    afsluiten vervalt de geplande vangrail: de laatste save is zelf volledig. */
 const wal = require('./sqlite-checkpoint')({ verbinding: () => kvdb, saveSqlite });
-const { checkpointSqlite, vouwWalSqlite, bevestigWalSqlite } = wal;
+const { checkpointSqlite, vouwWalSqlite } = wal;
 function afrondSqlite() { saveSqlite.stopVangrail(); wal.afrondSqlite(); }
 
 const persistentieStandSqlite = require('./sqlite-persistentie')({
@@ -128,7 +130,8 @@ const persistentieStandSqlite = require('./sqlite-persistentie')({
 
 const bewerkCollectieSqlite = require('./collectie-sqlite')({
   db, verbinding: () => { sqliteInit(); return kvdb; }, statements, uitStore, naarStore,
-  laatsteJson, toegepast, voorcheck, mutaties, bevestigWal: bevestigWalSqlite
+  laatsteJson, toegepast, voorcheck, mutaties,
+  bevestigWal: () => barriere.bevestigDuurzameBarriere(kvdb, statements().barriere)
 });
 const economischeBoekingSqlite = require('./economische-boeking-sqlite')({ db,
   verbinding: () => { sqliteInit(); return kvdb; }, statements, merge3, uitStore, naarStore, laatsteJson, toegepast, voorcheck });

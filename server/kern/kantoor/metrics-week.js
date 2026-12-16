@@ -19,12 +19,17 @@ module.exports = ({ invoices, fondsAfdrachten, muntOntvangsten }) => {
        bedrag en geen aantal, en geen nul. De lijst per zaak blijft (mens op naam). */
     const zaakVan = (x) => x.supplierCode || null;
     const dicht = (dag) => Object.assign(dag, { omzet: null, aantal: null, stand: TE_KLEINE_GROEP, grens: ZAKEN_GRENS });
+    const vandaag = tijdzone.datumIn(nu);
+    const dagen = new Map(Array.from({ length: 7 }, (_, i) =>
+      [tijdzone.plusDagen(vandaag, i - 6), { orders: [], ritten: [] }]));
+    // Deel iedere transactie eenmaal in. Zeven volledige scans zetten dezelfde
+    // tijd zeven keer om; boven de formattercachegrens draait ICU steeds opnieuw.
+    // Alleen deze zeven dagen bewaren, uitsluitend voor dit actuele overzicht.
+    for (const o of betaaldeOrders) dagen.get(dagVan(o.paidAt || o.at))?.orders.push(o);
+    for (const r of betaaldeRitten) dagen.get(dagVan(r.paidAt || r.at))?.ritten.push(r);
     const week = [];
     const zakenWeek = new Set();
-    for (let i = 6; i >= 0; i--) {
-      const d = tijdzone.plusDagen(tijdzone.datumIn(nu), -i);
-      const dagOrders = betaaldeOrders.filter(o => dagVan(o.paidAt || o.at) === d);
-      const dagRitten = betaaldeRitten.filter(r => dagVan(r.paidAt || r.at) === d);
+    for (const [d, { orders: dagOrders, ritten: dagRitten }] of dagen) {
       const zaken = new Set(dagOrders.concat(dagRitten).map(zaakVan).filter(Boolean));
       zaken.forEach(z => zakenWeek.add(z));
       const dag = {

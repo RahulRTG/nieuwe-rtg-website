@@ -3,10 +3,10 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-12T05:04:50.075Z",
-  "commit": "fd0953d7a",
+  "op": "2026-12-16T19:37:06.347Z",
+  "commit": "a60ca60ad",
   "boomVuil": false,
-  "boomAnders": 10,
+  "boomAnders": 3,
   "instrument": "scripts/stillezing.js",
   "node": "v26.15.0",
   "invoer": {
@@ -253,6 +253,7 @@
     "scripts/lib/belasting.js",
     "scripts/lib/bereik.js",
     "scripts/lib/bestemming.js",
+    "scripts/lib/betaalde-proefpas.js",
     "scripts/lib/bewakers.js",
     "scripts/lib/bewijsboek.js",
     "scripts/lib/bewijsbron.js",
@@ -457,6 +458,7 @@
     "scripts/lib/syntaxproef.js",
     "scripts/lib/taaldekking.js",
     "scripts/lib/takenlijst.js",
+    "scripts/lib/tap-assertie.js",
     "scripts/lib/tegenvoorbeeld.js",
     "scripts/lib/testbatches.js",
     "scripts/lib/toestelteken.js",
@@ -590,6 +592,7 @@
     "scripts/lib/voltooischerm.js",
     "scripts/lib/voltooiwereld.js",
     "scripts/lib/voltooizorggeld.js",
+    "scripts/lib/voorbereidingsslot.js",
     "scripts/lib/vrijenamen.js",
     "scripts/lib/vrijgave-baseline.js",
     "scripts/lib/waarom.js",
@@ -1133,6 +1136,7 @@
     "server/db/redis.js",
     "server/db/resync.js",
     "server/db/snapshot.js",
+    "server/db/sqlite-barriere.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
     "server/db/sqlite-persistentie.js",
@@ -1958,6 +1962,7 @@
     "server/kern/commercie/voorstel.js",
     "server/kern/commercie/voorstel/weging.js",
     "server/kern/commercie/zaakabonnement.js",
+    "server/kern/concern/aanname-herstel.js",
     "server/kern/concern/aanname.js",
     "server/kern/concern/bedrijfsprofiel.js",
     "server/kern/concern/bron.js",
@@ -3882,6 +3887,7 @@
     "server/kern/service/teams.js",
     "server/kern/service/zaak-melder.js",
     "server/kern/service/zaak.js",
+    "server/kern/service/zaaknummer.js",
     "server/kern/servicekosten.js",
     "server/kern/ses-ontvangst.js",
     "server/kern/sessies.js",
@@ -4964,6 +4970,7 @@
     "server/opzet/auditmeting.js",
     "server/opzet/auditspoor.js",
     "server/opzet/backup-lijst.js",
+    "server/opzet/backup-sqlite.js",
     "server/opzet/backup.js",
     "server/opzet/bank.js",
     "server/opzet/begroting-inventaris.js",
@@ -5767,7 +5774,9 @@
     "server/routes/supplier/werving/sollrem.js",
     "server/routes/supplier/werving/talentmatch.js",
     "server/routes/supplier/werving/uitnodiging-afnemers.js",
+    "server/routes/supplier/werving/uitnodiging-beheer.js",
     "server/routes/supplier/werving/uitnodiging-claim.js",
+    "server/routes/supplier/werving/uitnodiging-claimopslag.js",
     "server/routes/supplier/werving/uitnodiging-na.js",
     "server/routes/supplier/werving/uitnodiging-uitgifte.js",
     "server/routes/supplier/werving/uitnodiging.js",
@@ -7036,7 +7045,7 @@
    "anders": 1
   },
   "scripts": {
-   "bewijslezingen": 189,
+   "bewijslezingen": 190,
    "metVanger": 111,
    "smeltSamen": 1,
    "zegtHet": 18,
@@ -7249,7 +7258,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4894,
+    "regel": 4897,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -7257,7 +7266,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5398,
+    "regel": 5401,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -7266,7 +7275,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5669,
+    "regel": 5672,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -7274,7 +7283,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5845,
+    "regel": 5848,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -7282,7 +7291,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5858,
+    "regel": 5861,
     "leest": [
      "NORM.json"
     ],
@@ -7290,7 +7299,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6073,
+    "regel": 6076,
     "leest": [
      "APPWERKT.json"
     ],

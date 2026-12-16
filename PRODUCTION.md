@@ -218,9 +218,19 @@ Het sleutelmateriaal (self-signed cert, ACME-accountsleutel, opgehaalde certific
 
 De server maakt elke dag een backup in `<datamap>/backups/<datum>/`, en met
 `RTG_BACKUP_DIR` ook een kopie op een tweede schijf. Meegekopieerd worden
-`db.json`, `rtg.db`, `store.db` en hun `-wal`-bestanden. Vóór het kopiëren
-wordt de SQLite-WAL in het hoofdbestand gevouwen; zonder die stap kopieert hij
-bestanden waar de recentste gegevens niet in staan.
+`db.json`, `rtg.db`, `store.db`, `grootboek.db` en de overige bestanden uit
+`server/opzet/backup-lijst.js`. SQLite maakt per database een zelfstandige
+snapshot via zijn online backup-API, met een integriteitscontrole. Er staat
+geen eigen leestransactie open over de asynchrone kopie: die kon de normale
+duurzame checkpoint tegenhouden. De levende WAL wordt niet apart gekopieerd: een checkpoint
+tijdens twee losse bestandskopieën kon eerder stil gegevens verliezen. De
+`.complete`-marker benoemt de gemaakte SQLite-snapshots. Oude dagsets blijven
+hun meegekopieerde WAL nodig hebben.
+
+De back-up is afwachtbaar; gelijktijdige aanroepen in hetzelfde proces delen
+dezelfde ronde. Een defecte database of verloren leiderschap publiceert de
+nieuwe dag niet. Dit is consistentie per SQLite-database, geen gezamenlijke
+transactie over alle databases, PostgreSQL en bestandsopslag.
 
 **De sleutels zitten NIET in de backup, en dat hoort zo.** `vault.key` en
 `secret.key` staan er bewust buiten: zou de sleutel in dezelfde backup zitten,
@@ -243,21 +253,29 @@ De hostbestanden staan standaard in `./backups`. Zet
 voordat je Compose start; een back-up op dezelfde fysieke schijf beschermt
 niet tegen schijfverlies.
 
-Herstellen:
+Herstellen gebeurt naar een **lege, afzonderlijke datamap**. Kopieer nooit een
+nieuwe SQLite-snapshot over een oude database met achtergebleven `-wal`- of
+`-shm`-bestanden. Bewaar de oude datamap voor diagnose en stel het nieuwe pad als
+`RTG_DATA_DIR` in de serviceconfiguratie in voordat de service opnieuw start:
 
 ```bash
 systemctl stop rtg                      # of: docker compose down
-cp <datamap>/backups/<datum>/* <datamap>/
+install -d -m 700 <lege-herstelmap>
+cp -a <datamap>/backups/<datum>/. <lege-herstelmap>/
 export RTG_VAULT_KEY=...  RTG_SECRET_KEY=...   # uit de secrets manager
+# Configureer RTG_DATA_DIR=<lege-herstelmap> in de gestopte service.
 systemctl start rtg
 ```
 
 Controleer daarna dat een bestaand lid kan inloggen én dat zijn echte naam
 zichtbaar is -- dat tweede bewijst dat de kluis het weer doet.
 
-`test/herstelproef.test.js` loopt deze hele ronde automatisch door: aanmaken,
-backuppen, datamap wissen, terugzetten, opstarten, controleren. Draai hem als
-je iets aan de opslag verandert.
+`test/backup-sqlite-snapshot.test.js` doorloopt aanmaken, back-uppen, de
+oorspronkelijke datamap verwijderen, terugzetten, een nieuwe app starten en
+login plus documentinhoud controleren. Dezelfde proef lokt een gelijktijdig
+checkpoint uit op alle drie SQLite-databases. `test/securitylog-backup-herstel.test.js`
+controleert daarnaast de versleutelde auditrijen en keten na herstel, ook
+wanneer een oude lezer het checkpoint blokkeert.
 
 #### Hoe lang duurt het? (gemeten, niet aangenomen)
 

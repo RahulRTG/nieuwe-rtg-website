@@ -34,6 +34,7 @@ module.exports = (sctx) => {
   const KLOK = require('./contractklok');
   const klok = (c) => KLOK.klok(c, dag());
   const beeld = require('./contractbeeld')(klok);
+  require('./contract-beheer')(sctx);
 
   app.post('/api/bedrijf/contract/zet', require('./contract-persoon').metActueleBron(sctx, (req, res) => {
     const g = werkPoort(req, res, 'recht'); if (!g) return;
@@ -56,13 +57,17 @@ module.exports = (sctx) => {
     const c = bestaand || { id, status: 'concept', handtekeningen: [], at: nu() };
     const oudeInhoud = bestaand ? JSON.stringify(c) : null;
     const oudeWaarde = Number(c.waardeCenten || 0);
+    const begint = req.body.begint || c.begint || null, eindigt = req.body.eindigt || c.eindigt || null;
+    const datum = require('./praktijk-vorm').datum;
+    if ((begint && !datum(begint)) || (eindigt && (!datum(eindigt) || (begint && eindigt < begint))))
+      return res.status(400).json({ error: 'Gebruik geldige contractdata; de einddatum ligt niet vóór de begindatum.' });
     c.titel = titel; c.wederpartij = wederpartij; c.soort = soort;
     if (medewerkerId || Object.hasOwn(c, 'medewerkerId') || Object.hasOwn(req.body, 'medewerkerId'))
       c.medewerkerId = medewerkerId;
     if (employmentId || Object.hasOwn(c, 'employmentId') || Object.hasOwn(req.body, 'employmentId'))
       c.employmentId = employmentId;
     c.klantId = schoon(req.body.klantId, 20) || c.klantId || null;
-    c.begint = schoon(req.body.begint, 10) || c.begint || dag();
+    c.begint = begint;
     c.eindigt = schoon(req.body.eindigt, 10) || c.eindigt || null;
     c.opzegtermijnDagen = req.body.opzegtermijnDagen != null
       ? Math.max(0, Math.min(730, parseInt(req.body.opzegtermijnDagen, 10) || 0)) : (c.opzegtermijnDagen || 0);

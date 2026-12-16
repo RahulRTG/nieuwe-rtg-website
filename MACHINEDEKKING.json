@@ -3,17 +3,20 @@
  "uitleg": "Per handeling: hoeveel van de eigen machinerie raakt hij? Zestien motoren die ieder apart gemeten zijn, hier voor het eerst naast elkaar op DEZELFDE route.",
  "grens": "Twee assen die verschillende dingen missen, nooit opgeteld: `handler` is lexicaal binnen de tekst van de handler (mist een hulpfunctie en de kern-tas) en `bestand` rekent het routebestand plus zijn DIRECTE requires (vangt de hulpfunctie, markeert alle routes in een bestand, mist nog steeds de kern-tas). De tas zit met opzet niet in de route-as: een hub als server.js zette zo 4162 routes op \"idempotent\". Woont een route ZELF in een hub, dan vervalt de bestandsas (bestandsasOnbruikbaar) en is ook zijn handlerspan grof, want die loopt door de infrastructuur van dat bestand. Alleen `mensAanDeDeur` komt uit de ROUTER en is hard. Sinds 6 oktober 2026 een derde meetweg, `tas` (scripts/lib/kerntas.js): de module die een fabriek of toewijzing in de kern-tas legt, telt een as alleen als zij of een directe require de BRON van die as inlaadt (structureel, geen woord), plus de ingespoten collectietransactie als aanroep. Ook `tas` wordt nooit bij de andere twee opgeteld. De assen uit EXECUTION_MAP.json zijn gelezen en niet hier geteld.",
  "stempel": {
-  "op": "2026-12-12T05:04:45.758Z",
-  "commit": "fd0953d7a",
+  "op": "2026-12-16T19:36:16.361Z",
+  "commit": "abe1e300",
   "boomVuil": false,
-  "boomAnders": 8,
+  "boomAnders": 25,
   "instrument": "scripts/machinedekking.js",
-  "node": "v26.15.0",
+  "node": "v24.18.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
    "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "ongecommitteInvoer": [
+    "EXECUTION_MAP.json",
+    "MUTATIECONTRACT.json"
+   ],
    "bestanden": [
     "EXECUTION_MAP.json",
     "KERNHERKOMST.json",
@@ -92,6 +95,8 @@
     "server/bedrijf/besluitlijst.js",
     "server/bedrijf/bouw.js",
     "server/bedrijf/context-beschrijving.js",
+    "server/bedrijf/contract-beheer-kern.js",
+    "server/bedrijf/contract-beheer.js",
     "server/bedrijf/contract-persoon.js",
     "server/bedrijf/contract-tekenen.js",
     "server/bedrijf/contract.js",
@@ -125,6 +130,7 @@
     "server/bedrijf/inzicht.js",
     "server/bedrijf/it.js",
     "server/bedrijf/kennis.js",
+    "server/bedrijf/klant-contacten.js",
     "server/bedrijf/klant-pijplijn.js",
     "server/bedrijf/klant.js",
     "server/bedrijf/leden.js",
@@ -138,8 +144,24 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-bank.js",
+    "server/bedrijf/ondernemen-budget.js",
+    "server/bedrijf/ondernemen-factuur.js",
+    "server/bedrijf/ondernemen-factuurroutes.js",
+    "server/bedrijf/ondernemen-financien.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-herinnering.js",
+    "server/bedrijf/ondernemen-milieu.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
     "server/bedrijf/oplosbaar.js",
+    "server/bedrijf/overdracht-beeld.js",
+    "server/bedrijf/overdracht-bron.js",
+    "server/bedrijf/overdracht-mutatie.js",
+    "server/bedrijf/overdracht-routes.js",
     "server/bedrijf/postbrug.js",
+    "server/bedrijf/praktijk-aanpassing.js",
     "server/bedrijf/praktijk-betalen-routes.js",
     "server/bedrijf/praktijk-betalen.js",
     "server/bedrijf/praktijk-delen.js",
@@ -169,11 +191,18 @@
     "server/bedrijf/start.js",
     "server/bedrijf/storing.js",
     "server/bedrijf/taak-idem.js",
+    "server/bedrijf/taak-uren-factuur.js",
+    "server/bedrijf/taak-uren-routes.js",
+    "server/bedrijf/taak-uren.js",
     "server/bedrijf/taak.js",
     "server/bedrijf/tekengrens.js",
     "server/bedrijf/toen.js",
     "server/bedrijf/uitdienst-gevolg.js",
     "server/bedrijf/uitdienst.js",
+    "server/bedrijf/uitgave-beoordeling.js",
+    "server/bedrijf/uitgave-bewaking.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
     "server/bedrijf/uitgave.js",
     "server/bedrijf/uitgavebeeld.js",
     "server/bedrijf/uitval.js",
@@ -675,8 +704,10 @@
     "server/kern/baby.js",
     "server/kern/balans.js",
     "server/kern/bank/advies.js",
+    "server/kern/bank/afstembron.js",
     "server/kern/bank/bord.js",
     "server/kern/bank/eigendom.js",
+    "server/kern/bank/entiteit-afstemming.js",
     "server/kern/bank/entiteit.js",
     "server/kern/bank/grootboek.js",
     "server/kern/bank/hart.js",
@@ -1330,10 +1361,17 @@
     "server/kern/experience/workos-runtime.js",
     "server/kern/facturatie.js",
     "server/kern/facturatie/afboeken.js",
+    "server/kern/facturatie/afwikkeling.js",
+    "server/kern/facturatie/betaalregeling-beeld.js",
+    "server/kern/facturatie/betaalregeling.js",
     "server/kern/facturatie/btw.js",
+    "server/kern/facturatie/creditnota.js",
+    "server/kern/facturatie/herinnering.js",
     "server/kern/facturatie/loket.js",
     "server/kern/facturatie/motor.js",
+    "server/kern/facturatie/posten.js",
     "server/kern/factuur.js",
+    "server/kern/factuur/pdf.js",
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
     "server/kern/factuurcorrectie/afdracht.js",
@@ -1391,6 +1429,7 @@
     "server/kern/fiscaal/meegeleverd/index.js",
     "server/kern/fiscaal/preflight.js",
     "server/kern/fiscaal/rapporten.js",
+    "server/kern/fiscaal/regel-btw.js",
     "server/kern/fiscaal/regelbron.js",
     "server/kern/fiscaal/regelwacht-keuring.js",
     "server/kern/fiscaal/regelwacht.js",
@@ -2435,6 +2474,7 @@
     "server/kern/onderneming/debiteuren.js",
     "server/kern/onderneming/draaiend.js",
     "server/kern/onderneming/eersteklant.js",
+    "server/kern/onderneming/factuurposten.js",
     "server/kern/onderneming/fase.js",
     "server/kern/onderneming/index.js",
     "server/kern/onderneming/intake.js",
@@ -2957,6 +2997,7 @@
     "server/kern/rtmail-bewaar.js",
     "server/kern/rtmail-dossier.js",
     "server/kern/rtmail-draad.js",
+    "server/kern/rtmail-eenmaal.js",
     "server/kern/rtmail-inst.js",
     "server/kern/rtmail-leiding.js",
     "server/kern/rtmail-leidingdatum.js",
@@ -3687,6 +3728,7 @@
     "server/lib/ankertimer.js",
     "server/lib/ankerzegel.js",
     "server/lib/antwoord-einde.js",
+    "server/lib/antwoordcache-werk.js",
     "server/lib/antwoordspoor.js",
     "server/lib/asn1.js",
     "server/lib/auditwacht.js",
@@ -3995,6 +4037,7 @@
     "server/lib/mutatiecontracten-tweedehand.js",
     "server/lib/mutatiecontracten-tweedehandeling-b.js",
     "server/lib/mutatiecontracten-tweedehandeling.js",
+    "server/lib/mutatiecontracten-uitgave.js",
     "server/lib/mutatiecontracten-uitvoer.js",
     "server/lib/mutatiecontracten-vakschema.js",
     "server/lib/mutatiecontracten-verbond.js",
@@ -5267,6 +5310,7 @@
     "server/kern/events",
     "server/kern/experience",
     "server/kern/facturatie",
+    "server/kern/factuur",
     "server/kern/factuurcorrectie",
     "server/kern/festival",
     "server/kern/fiscaal",
@@ -5772,6 +5816,9 @@
     },
     {
      "pad": "server/kern/facturatie"
+    },
+    {
+     "pad": "server/kern/factuur"
     },
     {
      "pad": "server/kern/factuurcorrectie"
@@ -6490,13 +6537,13 @@
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 24
   }
  },
  "bronnen": {
-  "EXECUTION_MAP.json": "ee0b33a4b294fb2c",
+  "EXECUTION_MAP.json": "9f85043dc1d7af25",
   "KERNHERKOMST.json": "f78a14a2b756a50f",
-  "MUTATIECONTRACT.json": "7964149f65b809a2",
+  "MUTATIECONTRACT.json": "c9fba92941bfc9b5",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
   "kernherkomstStempel": {
    "op": "2026-10-14",
@@ -6630,7 +6677,8 @@
     "metIdem",
     "idemSleutel",
     "idempotentie",
-    "Idempotency-Key"
+    "Idempotency-Key",
+    "praktijk.wijzig("
    ],
    "uitRouter": false
   },
@@ -6697,9 +6745,9 @@
   }
  },
  "gemeten": {
-  "routes": 5644,
-  "muterend": 4204,
-  "leesroutesUitRegister": 1337,
+  "routes": 5666,
+  "muterend": 4214,
+  "leesroutesUitRegister": 1349,
   "assen": 19,
   "perAs": {
    "mensAanDeDeur": {
@@ -6758,8 +6806,8 @@
     "tas": 16
    },
    "idempotentie": {
-    "handler": 36,
-    "bestand": 627,
+    "handler": 45,
+    "bestand": 658,
     "tas": 0
    },
    "atomair": {
@@ -6962,9 +7010,9 @@
     "moduleLezers": 0,
     "zakLezers": 0,
     "lezers": [],
-    "routesHandler": 36,
-    "routesBestand": 627,
-    "tokens": 5,
+    "routesHandler": 45,
+    "routesBestand": 658,
+    "tokens": 6,
     "graad": "vermoed"
    },
    {
@@ -7155,7 +7203,7 @@
     }
    }
   ],
-  "mutatiesZonderEnigeAs": 2637,
+  "mutatiesZonderEnigeAs": 2630,
   "mutatiesAlleenViaTas": 107,
   "kerntas": {
    "namenGevolgd": 837,
@@ -7208,11 +7256,11 @@
   "assenPerMutatie": [
    {
     "assen": 0,
-    "routes": 3272
+    "routes": 3274
    },
    {
     "assen": 1,
-    "routes": 847
+    "routes": 855
    },
    {
     "assen": 2,
@@ -8638,10 +8686,24 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/bedrijf/contract/beheer/zet",
+   "bestand": "server/bedrijf/contract-beheer.js",
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/bedrijf/contract/opzeggen",
    "bestand": "server/bedrijf/contract.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -8657,7 +8719,9 @@
    "pad": "/api/bedrijf/contract/zet",
    "bestand": "server/bedrijf/contract.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -8757,7 +8821,9 @@
    "pad": "/api/bedrijf/kans/fase",
    "bestand": "server/bedrijf/klant.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -8765,7 +8831,9 @@
    "pad": "/api/bedrijf/kans/maak",
    "bestand": "server/bedrijf/klant.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -8810,10 +8878,24 @@
   },
   {
    "methode": "POST",
+   "pad": "/api/bedrijf/klant/contacten/zet",
+   "bestand": "server/bedrijf/klant-contacten.js",
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
    "pad": "/api/bedrijf/klant/product",
    "bestand": "server/bedrijf/klant.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -8824,6 +8906,7 @@
     "herhaling"
    ],
    "boven": [
+    "idempotentie",
     "herhaling"
    ],
    "tas": []
@@ -8957,6 +9040,66 @@
    "bestand": "server/bedrijf/mijnwerk.js",
    "onder": [],
    "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/bedrijf/ondernemen/factuur/afwikkelen",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/bedrijf/ondernemen/factuur/boek",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/bedrijf/ondernemen/factuur/herinnering/verstuur",
+   "bestand": "server/bedrijf/ondernemen-herinnering.js",
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/bedrijf/ondernemen/kassaldo",
+   "bestand": "server/bedrijf/ondernemen-financien.js",
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/bedrijf/overdracht/wijzig",
+   "bestand": "server/bedrijf/overdracht-routes.js",
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -9208,7 +9351,7 @@
   {
    "methode": "POST",
    "pad": "/api/bedrijf/taak/uren",
-   "bestand": "server/bedrijf/taak.js",
+   "bestand": "server/bedrijf/taak-uren-routes.js",
    "onder": [],
    "boven": [
     "idempotentie"
@@ -9296,7 +9439,21 @@
    "pad": "/api/bedrijf/uitgave/betaald",
    "bestand": "server/bedrijf/uitgave.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/bedrijf/uitgave/goedkeuring/intrekken",
+   "bestand": "server/bedrijf/uitgave-beoordeling.js",
+   "onder": [
+    "idempotentie"
+   ],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -9304,7 +9461,9 @@
    "pad": "/api/bedrijf/uitgave/maak",
    "bestand": "server/bedrijf/uitgave.js",
    "onder": [],
-   "boven": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {
@@ -9313,6 +9472,26 @@
    "bestand": "server/bedrijf/uitval.js",
    "onder": [],
    "boven": [],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/bedrijf/uren/schrijf",
+   "bestand": "server/bedrijf/taak-uren-routes.js",
+   "onder": [],
+   "boven": [
+    "idempotentie"
+   ],
+   "tas": []
+  },
+  {
+   "methode": "POST",
+   "pad": "/api/bedrijf/uren/wijzig",
+   "bestand": "server/bedrijf/taak-uren-routes.js",
+   "onder": [],
+   "boven": [
+    "idempotentie"
+   ],
    "tas": []
   },
   {

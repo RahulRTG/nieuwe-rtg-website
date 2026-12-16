@@ -30,6 +30,18 @@ const { KLASSEN, KETENS } = require('../server/kern/kantoor/geldketen');
 const WORTEL = path.join(__dirname, '..');
 const U = meet();
 
+test('WorkOS-praktijkbonnen zijn zichtbaar als idempotentie, niet als atomaire of volledige keten', () => {
+  assert.ok(ASSEN.idempotentie.tokens.includes('praktijk.wijzig('));
+  for (const pad of ['/api/bedrijf/ondernemen/factuur/boek', '/api/bedrijf/ondernemen/factuur/afwikkelen',
+    '/api/bedrijf/ondernemen/kassaldo', '/api/bedrijf/uren/schrijf', '/api/bedrijf/uren/wijzig',
+    '/api/bedrijf/taak/uren', '/api/bedrijf/overdracht/wijzig']) {
+    const rij = U.perRoute.find(r => r.pad === pad && r.methode === 'POST');
+    assert.ok(rij, pad);
+    assert.ok(rij.boven.includes('idempotentie'), pad);
+    assert.ok(!rij.boven.includes('atomair'), 'een ontvangstbon bewijst geen atomaire transactie: ' + pad);
+  }
+});
+
 test('1. elke as heeft een bron die bestaat', () => {
   for (const [naam, as] of Object.entries(ASSEN)) {
     assert.ok(as.bron, naam + ' heeft geen bron');

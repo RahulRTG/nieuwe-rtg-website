@@ -1,41 +1,12 @@
-/* RTG Werk OS (deellaag): de HANDHAVING van de bedrijfsregels.
-
-   ./regels.js draagt wat er is afgesproken; dit bestand is de plek waar het
-   iets tegenhoudt. Dat is geen indeling voor de netheid maar de kern van de
-   ontwerpregel van deze laag: een regel bestaat pas als er code is die hem
-   afdwingt, en die code is dit.
-
-   EEN GOEDKEURROUTE VOOR ALLE SOORTEN: twee routes die hetzelfde doen, lopen
-   uiteen zodra er een grendel bij komt (LAT-regel 4).
-
-   TWEE AANGRIJPINGSPUNTEN, DIE VERSCHILLEND TEGENHOUDEN:
-
-     contract -> `herzie` is de ENIGE plek in dit huis die de status van een
-                 contract op actief zet of terugzet. contract.js deed dat
-                 vroeger zelf, maar er is een tweede voorwaarde bij gekomen.
-     besluit  -> `magSluiten` weigert het sluiten van de stemronde. Er wordt
-                 hier niets aan de status van een besluit gedraaid: een besluit
-                 dat blijft staan waar het stond, is eerlijker dan een besluit
-                 dat een eigen wachtstand krijgt die de rest van de laag niet
-                 kent.
-
-   DRIE GRENDELS, en ze komen alle drie uit de vraag "hoe zou ik hier onderuit
-   komen?":
-
-   1. EEN MENS KEURT EEN KEER GOED PER OBJECT. Wie 'recht' en 'geld.goedkeuren'
-      allebei draagt, kan niet in zijn eentje een vier-ogen-regel afvinken.
-   2. HET BEHEER-TOKEN KEURT NIET -- dezelfde regel als bij het stemmen over een
-      besluit: anders staat er een goedkeuring zonder gezicht.
-   3. EEN GOEDKEURING GELDT VOOR HET BEDRAG WAAROP HIJ IS GEGEVEN. Gaat de
-      waarde van een contract omhoog, dan vervalt hij. Zonder die grendel is de
-      hele laag te omzeilen met een contract van een euro dat je achteraf
-      ophoogt, en dat is niet theoretisch maar de makkelijkste weg eromheen. */
+/* Canonieke regelhandhaving voor contracten, besluiten en uitgaven. Een mens
+   telt eenmaal; alleen actuele uitgavemacht telt mee vóór betaling. */
 'use strict';
 
 const WACHT = 'wacht op goedkeuring';
 
 module.exports = (sctx) => {
   const { app, save, nu, rid, werkPoort, log, eigenVeld } = sctx;
+  const uitgave = require('./uitgave-bewaking')(sctx);
 
   /* Waar een soort woont. Eén tabel, zodat de goedkeurroute niet per soort een
      eigen tak krijgt -- dezelfde reden waarom kern/command/register.js bestaat. */
@@ -53,7 +24,8 @@ module.exports = (sctx) => {
   function stand(w, soort, obj) {
     const regels = sctx.regelsVoor(w, soort, obj);
     const eist = [...new Set(sctx.basisEis(soort).concat(regels.flatMap(r => r.eist)))];
-    const geldig = (obj.goedkeuringen || []).filter(k => !k.vervallen);
+    const geldig = (obj.goedkeuringen || []).filter(k => !k.vervallen &&
+      (soort !== 'uitgave' || !uitgave.onbruikbaar(w, obj, k)));
     const gedekt = new Set(geldig.map(k => k.recht));
     /* Samen tekenen (./samentekenen.js) voegt toe wat het bestuur nog mist. */
     const ontbreekt = eist.filter(x => !gedekt.has(x)).concat(sctx.bestuurOntbreekt(w, soort, obj, geldig));
@@ -97,7 +69,7 @@ module.exports = (sctx) => {
     /* Geen recht in de poort: WELK recht u claimt is de vraag. Een weigering
        op een recht draagt `recht`, anders logt het scherm u uit (werk/kern.js). */
     const g = werkPoort(req, res); if (!g) return;
-    if (g.directie) return res.status(403).json({
+    if (g.directie || g.alleenLezen || g.l.extern) return res.status(403).json({
       error: 'Goedkeuren doet een lid met een eigen sleutel, niet het beheer-token. Anders staat er straks een goedkeuring zonder gezicht.' });
     const soort = String(req.body.soort || '');
     if (!Object.hasOwn(BAK, soort)) return res.status(400).json({ error: 'Goedkeuren kan bij: ' + Object.keys(BAK).join(', ') + '.' });
@@ -119,12 +91,14 @@ module.exports = (sctx) => {
     const grendel = sctx.keurGrendel(g, soort, obj, recht);
     if (grendel) return res.status(grendel.status).json({ error: grendel.error, recht });
     const gegeven = Array.isArray(obj.goedkeuringen) ? obj.goedkeuringen : [];
-    if (gegeven.some(k => k.lidId === g.l.id && !k.vervallen)) return res.status(409).json({
+    if ((soort === 'uitgave' ? s.goedkeuringen : gegeven.filter(k => !k.vervallen)).some(k => k.lidId === g.l.id)) return res.status(409).json({
       error: 'U heeft dit ' + soort + ' al goedgekeurd. Eén mens keurt één keer goed -- anders vinkt iemand met twee rechten een vier-ogen-regel in zijn eentje af.' });
 
+    if (gegeven.length >= 500) return res.status(429).json({ error: 'De goedkeuringshistorie heeft haar bewaarlimiet bereikt.' });
     if (!Array.isArray(obj.goedkeuringen)) obj.goedkeuringen = [];
     obj.goedkeuringen.push({ id: rid(3), lidId: g.l.id, naam: g.l.naam, recht,
-      bijWaardeCenten: Number(obj.waardeCenten || 0), at: nu(), vervallen: null });
+      bijWaardeCenten: Number(obj.waardeCenten || 0), at: nu(), vervallen: null,
+      ...(soort === 'uitgave' ? { bevoegdheid: uitgave.bevoegdheid(g.w, g.l) } : {}) });
     const na = soort === 'contract' ? herzie(g.w, obj) : stand(g.w, soort, obj);
     log(g.w, g.l, soort + '-goedgekeurd', obj.id, recht);
     save();

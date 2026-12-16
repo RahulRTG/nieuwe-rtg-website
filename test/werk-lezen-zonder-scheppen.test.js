@@ -75,7 +75,8 @@ test('uitgavestand gebruikt de echte regels zonder opslagaanmaak en bewaart func
   assert.deepEqual(u.ontbreekt, ['geld.goedkeuren']);
   assert.equal(w.start('uitgaven').wachtOpGoedkeuring, 1);
   assert.equal(JSON.stringify(w.w), voor); assert.equal(w.saves(), 0);
-  w.w.uitgaven.u.goedkeuringen.push({ recht: 'geld.goedkeuren', lidId: 'mens', naam: 'Mens' });
+  w.w.leden = { mens: { id: 'mens', naam: 'Mens', status: 'actief', rollen: [{ id: 'directie' }] } };
+  w.w.uitgaven.u.goedkeuringen.push({ recht: 'geld.goedkeuren', lidId: 'mens', naam: 'Mens', bijWaardeCenten: 1250 });
   assert.equal(w.roep('uitgaven').body.uitgaven[0].stand, 'goedgekeurd');
   assert.equal(w.ctx.keurGrendel({ w: w.w, l: { id: 'ander' } }, 'uitgave', w.w.uitgaven.u, 'geld.goedkeuren').status, 409);
 });

@@ -7,4 +7,7 @@ for (const p of ['beeld','besluit']) SLEUTELS['POST /api/werk-leverancier/'+p] =
 SLEUTELS['POST /api/werk-gast/betaling/start'] = { zelfdeVerzoek:true };
 SLEUTELS['POST /api/werk-gast/betaling/status'] = { zelfdeVerzoek:true };
 SLEUTELS['POST /api/bedrijf/ondernemen/grootboek/beeld'] = { leest: true };
+for (const pad of ['/api/bedrijf/ondernemen', '/api/bedrijf/ondernemen/scenario', '/api/bedrijf/uitgave/beoordeling'])
+  SLEUTELS['POST ' + pad] = { leest: true };
+SLEUTELS['POST /api/bedrijf/uitgave/goedkeuring/intrekken'] = { velden: ['idem'] };
 module.exports = { SLEUTELS };

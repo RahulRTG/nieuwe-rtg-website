@@ -1,11 +1,13 @@
 'use strict';
+const verzoek = require('../db/verzoekcontext');
+const { vakStand } = require('../db/verzoekvak');
 
 /* Interne zakelijke commit, geen HTTP-route of autorisatie uit clientvelden.
    De bestaande identiteit, WorkOS-poort en typed opslag blijven eigenaar.
    De callback gebruikt uitsluitend g.w en g.l uit deze werkkopie, is synchroon
-   en regelt zelf het domeinplan en de bevestiging. Niet gebruiken voor een
-   uitvoerder die andere collecties leest of externe effecten veroorzaakt. */
-module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag) => async (req, werk) => {
+   en regelt zelf het domeinplan en de bevestiging. De betaalstap bindt haar
+   Concern-beleid aan dezelfde transactie. Geen externe effecten in de callback. */
+module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag, concernBeleid) => async (req, werk) => {
   if (!identiteit.productie || typeof bewerkCollectie !== 'function')
     throw new Error('De autoritatieve zakelijke collectiecommit is niet beschikbaar.');
   const sessie = req.session;
@@ -18,8 +20,22 @@ module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag) => async 
   if (experienceOpslag && typeof experienceOpslag.metWortel !== 'function')
     throw new TypeError('De bestaande Experience-opslageigenaar is vereist.');
   const vorm = { tenants: 'kaart', werkruimtes: 'kaart',
-    ...(experienceOpslag ? { experiencePlatform: 'kaart' } : {}) };
+    ...(experienceOpslag ? { experiencePlatform: 'kaart' } : {}),
+    ...(concernBeleid ? { concern: 'kaart' } : {}) };
+  if (concernBeleid && typeof concernBeleid !== 'function')
+    throw new TypeError('De bestaande Concern-beleidsbinding is vereist.');
+  // Een vroege PG-commit werkt op de gedeelde basis en laat daarna haar
+  // requestvakken los. Zij mag dus nooit onbevestigd werk daarin overschrijven.
+  const context = verzoek.huidige();
+  const eisSchoneVakken = () => {
+    if (context?.open && Object.keys(vorm).some(k => vakStand(context, k, {}).gewijzigd))
+      throw Object.assign(new Error('Bevestig het lopende werk vóór deze afzonderlijke zakelijke stap.'),
+        { code: 'WERKCONTEXT_ONBEVESTIGD', status: 409 });
+  };
+  eisSchoneVakken();
   return bewerkCollectie(vorm, waarden => {
+    // Ook wijzigingen terwijl we op het bestaande opslag-/PG-slot wachtten.
+    eisSchoneVakken();
     const uitvoeren = () => {
       let status = 200, body;
       const antwoord = { set() {}, status(n) { status = n; return this; },
@@ -43,6 +59,7 @@ module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag) => async 
     };
     // Het bewijs blijft eigendom van Experience. Zijn bestaande geïsoleerde
     // wortel deelt nu dezelfde commit als het zakelijke effect en het quotum.
-    return experienceOpslag ? experienceOpslag.metWortel(waarden.experiencePlatform, uitvoeren) : uitvoeren();
+    const metConcern = () => concernBeleid ? concernBeleid(waarden.concern, uitvoeren) : uitvoeren();
+    return experienceOpslag ? experienceOpslag.metWortel(waarden.experiencePlatform, metConcern) : metConcern();
   }, { duurzaam: true });
 };

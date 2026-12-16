@@ -37,4 +37,12 @@ CONTRACTEN['POST /api/bedrijf/ondernemen/grootboek/beeld'] = {
     'Alle drie antwoordcaches gepasseerd. Gerichte routeproef; geen volledige HTTP/PG-keten.'},
   afgetekend:{door:'Codex: bronreview en gerichte proeven; geen menselijke vrijgave',op:'2026-12-16'}
 };
+for (const pad of ['/api/bedrijf/ondernemen', '/api/bedrijf/ondernemen/scenario']) CONTRACTEN['POST ' + pad] = {
+  mutatieId: pad.slice(5).replaceAll('/', '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: 'NOT_APPLICABLE',
+  nagekeken: 'Bestaande werkruimtepoort en klant/projectrechten. Geldvelden en scenario vereisen geldrecht; scenario controleert de bronversie. Alleen bronprojectie, geen opslag of externe betaling.',
+  bewijs: { op: '2026-12-16', gemeten: 'test/ondernemen.test.js en test/ondernemen-http.test.js: bronlezing, rechten, bedragen, scenario en herstart.' },
+  afgetekend: { door: 'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op: '2026-12-16' }
+};
+Object.assign(CONTRACTEN, require('./mutatiecontracten-uitgave').CONTRACTEN);
 module.exports = { CONTRACTEN };

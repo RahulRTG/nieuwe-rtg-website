@@ -90,7 +90,7 @@ const SLEUTELS = {
   /* De uitgave in het Werk OS: indienen is elke keer een nieuwe uitgave; betaald
      noteren en de tekengrens zetten zijn een toestand. */
   'POST /api/bedrijf/uitgave/maak': { nietIdempotent: true,
-    waarom: 'een tweede oproep is een tweede uitgave; een laag die hem opslikt laat een echte tweede factuur verdwijnen' },
+    waarom: 'zonder domeinsleutel is een tweede oproep een tweede uitgave; een optionele idem wordt actor- en inhoudgebonden gecontroleerd. Dezelfde factuur/rekening wordt geweigerd. Generieke antwoordcaches zijn uitgesloten.' },
   'POST /api/bedrijf/uitgaven': { leest: true },
   'POST /api/bedrijf/uitgave/betaald': { zelfdeVerzoek: true },
   'POST /api/bedrijf/lid/tekengrens': { zelfdeVerzoek: true },

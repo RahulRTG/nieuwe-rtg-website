@@ -97,9 +97,9 @@ const CONTRACTEN = {
   'POST /api/bedrijf/uitgave/maak': {
     mutatieId: 'bedrijf.uitgave.maak', herkomst: 'mens', semantiek: { klasse: 'nietHerhaalbaar' },
     toegang: { klasse: 'OBJECT_SCOPED', objectVeld: 'werkruimte' }, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
-    waarom: 'een tweede oproep is een tweede uitgave: twee facturen van hetzelfde bedrag bij dezelfde begunstigde zijn twee betalingen',
-    bewijs: { gemeten: 'test/bedrijfuitgave.test.js: elke oproep geeft een uitgave met een eigen id', op: '2026-09-23' },
-    nagekeken: 'met de hand, 2026-09-23: bedrijf/uitgave.js maakt elke keer een nieuw id met rid(5)',
+    waarom: 'Zonder domeinsleutel is een tweede oproep een tweede uitgave. De optionele idem wordt aan actor en inhoud gebonden; dezelfde factuur/rekening wordt geweigerd.',
+    bewijs: { gemeten: 'test/ondernemen-http.test.js en test/uitgave-beoordeling-http.test.js: actuele rechten voor herhaling, dubbele factuur, exacte projectkoppeling en herstart.', op: '2026-12-16' },
+    nagekeken: 'uitgave-indienen bindt de optionele sleutel aan actor en inhoud; de bestaande duurzame requestcommit bewaart uitgave en sleutel samen. Geen generieke antwoordcache.',
     afgetekend: AF
   },
   'POST /api/bedrijf/uitgaven': {

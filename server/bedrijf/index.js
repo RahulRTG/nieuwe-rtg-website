@@ -117,12 +117,16 @@ module.exports = (kern) => {
      save() in. */
   require('./gevolg')(sctx);
   Object.assign(sctx, require('./praktijk')(sctx));
+  Object.assign(sctx, require('./ondernemen')(sctx));
   require('./ondernemen-grootboek')(sctx);
   sctx.hangProductieIdentiteit = productieIdentiteit.hang;
   sctx.leesExperienceWerkruimte = require('./experience')(sctx, productieIdentiteit);
   sctx.commandTransport = () => productieIdentiteit.productie ? 'experience' : 'legacy';
   sctx.maakExperienceCommit = (bewerkCollectie, opslag) =>
     require('./experience-commit')(sctx, productieIdentiteit, bewerkCollectie, opslag);
+  if (productieIdentiteit.productie) sctx.uitgaveCommit = require('./experience-commit')(
+    sctx, productieIdentiteit, require('../db').bewerkCollectie, null,
+    (wortel, werk) => kern.concernWerk.metBetaalBeleid(wortel, werk));
   /* Bij de opslagstart (server.js): oude kale sleutels uit de werkruimtes.
      Productie houdt er geen enkele over; elders worden ze hash (legacy192). */
   sctx.migreerSleutels = bewerkCollectie => String(process.env.NODE_ENV || '') === 'production'

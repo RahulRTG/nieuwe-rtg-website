@@ -16,5 +16,15 @@ module.exports = Object.freeze([
   'POST /api/bedrijf/praktijk/stap',
   'POST /api/werk-gast/beeld',
   'POST /api/werk-gast/besluit',
+  'POST /api/bedrijf/ondernemen',
+  'POST /api/bedrijf/ondernemen/scenario',
+  'POST /api/bedrijf/uitgave/maak',
+  'POST /api/bedrijf/uitgave/beoordeling',
+  'POST /api/bedrijf/uitgave/goedkeuring/intrekken',
+  'POST /api/bedrijf/keur',
+  'POST /api/bedrijf/keuring',
+  'POST /api/bedrijf/uitgaven',
+  'POST /api/bedrijf/uitgave/betaald',
+  'POST /api/bedrijf/uitgave/betaal',
   'POST /api/bedrijf/ondernemen/grootboek/beeld'
 ]);

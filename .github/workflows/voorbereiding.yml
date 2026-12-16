@@ -42,7 +42,7 @@ jobs:
         run: |
           [[ "$POORT_SHA" =~ ^[0-9a-f]{40}$ ]]
           mkdir -p "$RUNNER_TEMP/rtg-bronpoort/scripts/lib"
-          for bestand in scripts/voorbereidingsbewijs.js scripts/lib/pr-voorbereiding.js scripts/lib/voorbereidingsslot.js; do
+          for bestand in scripts/voorbereidingsbewijs.js scripts/lib/pr-voorbereiding.js scripts/lib/voorbereidingsslot.js scripts/lib/voorbereidingsrapport.js; do
             git show "$POORT_SHA:$bestand" > "$RUNNER_TEMP/rtg-bronpoort/$bestand"
           done
           node "$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js" --protocol "$GITHUB_WORKSPACE"

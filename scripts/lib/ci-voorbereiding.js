@@ -87,7 +87,7 @@ function controleer(tekst, bestand) {
   if (naam === 'voorbereiding.yml') {
     const job = jobs.bron;
     if (Object.keys(jobs).join(',') !== 'bron') fout('alleen de bronjob is toegestaan in deze gedeelde poort');
-    const laden = "[[ \"$POORT_SHA\" =~ ^[0-9a-f]{40}$ ]]\nmkdir -p \"$RUNNER_TEMP/rtg-bronpoort/scripts/lib\"\nfor bestand in scripts/voorbereidingsbewijs.js scripts/lib/pr-voorbereiding.js scripts/lib/voorbereidingsslot.js; do\n  git show \"$POORT_SHA:$bestand\" > \"$RUNNER_TEMP/rtg-bronpoort/$bestand\"\ndone\nnode \"$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js\" --protocol \"$GITHUB_WORKSPACE\"";
+    const laden = "[[ \"$POORT_SHA\" =~ ^[0-9a-f]{40}$ ]]\nmkdir -p \"$RUNNER_TEMP/rtg-bronpoort/scripts/lib\"\nfor bestand in scripts/voorbereidingsbewijs.js scripts/lib/pr-voorbereiding.js scripts/lib/voorbereidingsslot.js scripts/lib/voorbereidingsrapport.js; do\n  git show \"$POORT_SHA:$bestand\" > \"$RUNNER_TEMP/rtg-bronpoort/$bestand\"\ndone\nnode \"$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js\" --protocol \"$GITHUB_WORKSPACE\"";
     const opdrachten = [
       s => s.run === '[[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]',
       s => s.uses?.startsWith('actions/checkout@'),

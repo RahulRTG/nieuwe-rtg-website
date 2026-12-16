@@ -9,7 +9,7 @@ const path = require('node:path');
 const P = require('./lib/pr-voorbereiding');
 const bronstappen = P.STAPPEN.filter(s => s.fase === 'bron');
 const protocolbestanden = ['voorbereidingsbewijs.js', 'lib/pr-voorbereiding.js',
-  'lib/voorbereidingsslot.js'];
+  'lib/voorbereidingsslot.js', 'lib/voorbereidingsrapport.js'];
 
 function protocol(root) {
   for (const bestand of protocolbestanden) {

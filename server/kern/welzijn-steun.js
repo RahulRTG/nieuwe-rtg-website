@@ -18,7 +18,7 @@ module.exports = ({ kluis = require('../kluis') } = {}) => {
     if (!eigen(s)) return fout(403, 'Open je eigen gezinsprofiel opnieuw.');
     if (!invoer(b)) return fout(400, 'Historie heeft geen doelprofiel of extra invoer.');
     const basis = { ok: true, doel: DOEL, profielId: s.p.id, limiet: MAX,
-      zelfToestemming: zelf(s), leeftijdBekend: leeftijd(s.p) !== null, versleuteling: kluis.AAN,
+      zelfToestemming: zelf(s), leeftijdBekend: leeftijd(s.p, s) !== null, versleuteling: kluis.AAN,
       revisie: rev(s) || null, consentRevisie: crev(s) || null };
     if (!basis.leeftijdBekend) return { ...basis, leesbaar: false, reden: 'leeftijd', toestemming: null, regels: null, importGedaan: null };
     try {
@@ -79,7 +79,7 @@ module.exports = ({ kluis = require('../kluis') } = {}) => {
     } catch (_) { return weiger(503, 'De Steun-bron is niet leesbaar. Er wordt niets overschreven.'); }
   }
   function bereid(s, actie, b = {}) {
-    if (!eigen(s) || leeftijd(s.p) === null) return weiger(403, 'Open je eigen profiel met bekende geboortedatum opnieuw.');
+    if (!eigen(s) || leeftijd(s.p, s) === null) return weiger(403, 'Open je eigen profiel met bekende geboortedatum opnieuw.');
     if (actie === 'toestemming' || actie === 'oudertoestemming') return toestemming(s, b, actie === 'oudertoestemming');
     const velden = { bewaar: ['woord'], import: ['regels', 'eigendom'] }[actie];
     if (!velden || !invoer(b, [...velden, 'doel', 'revisie', 'verzoekId', 'bevestig']) || b.doel !== DOEL || !id(b.verzoekId) || typeof b.revisie !== 'string')

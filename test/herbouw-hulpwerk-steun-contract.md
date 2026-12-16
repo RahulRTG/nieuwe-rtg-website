@@ -176,11 +176,10 @@ De relevante oude dagboekfunctie is hier wel gericht beproefd; de bestaande
 volledige dagboeksuites zijn binnen P3 niet opnieuw gestart.
 
 De bestaande `gezinseigenaar.js::maak` zet bij een nieuw beheerderprofiel wel
-`account.userId`, maar geen `geboren`. P3 weigert dat profiel zolang de
-profielleeftijd onbekend is. Dat is een zichtbare functionele afhankelijkheid:
-de gecontroleerde accountleeftijd moet in het vervolg betrouwbaar aan de
-profielbeslissing worden gebonden. Een gekeurd gezin maakt een ontbrekende
-profielgeboortedatum niet vanzelf bekend.
+`account.userId`, maar geen `geboren`. P3/P3B weigerden daardoor privétoegang.
+P3C bindt voor uitsluitend het eigen volwassen beheerderprofiel de gecontroleerde
+accountleeftijd tijdelijk aan de profielbeslissing (hieronder). Een gekeurd
+gezin maakt een ontbrekende profielgeboortedatum niet vanzelf bekend.
 
 ## P3B: gesloten herkomst zonder automatische opwaardering
 
@@ -210,7 +209,7 @@ gekoppelde passkey. Alle gewone gezinsfuncties behouden hun bestaande
 profieltokencontract. De oude dagboekroutes krijgen binnen P3B geen ander
 gedrag; de scheiding hier betreft het afzonderlijke Steun-vak.
 
-## Open: functionele eigen identiteit achter de gesloten poort
+## Uitgangspunt P3B: functionele eigen identiteit achter de gesloten poort
 
 Het actuele contract is concreet:
 
@@ -300,3 +299,73 @@ Dat afhankelijke pakket moet ook `foundation/gezin.js`, `gezinstoegang.js`,
 profielwisseling, passkeykoppeling en verlenging blijven gesloten tot
 daadwerkelijk eigen bewijs bestaat. P3B laat dit zichtbaar onvoltooid;
 "ouders lezen geen gevoelens of gevoelige metadata" wordt niet afgezwakt.
+
+## P3C: eigen volwassen beheerder, echte passkey en actuele bronbinding
+
+Basis: `a77df790e45fefc7e7891c2b564498d2fa25052e`. De bestaande route
+`POST /api/rtf/eigen-gezin/sessie` krijgt een optioneel doel
+`steun-historie-v1`. Zonder doel behoudt zij de gewone, voor privé-Steun
+gesloten gezinssessie. Er is geen nieuwe route of cache-eigenaar; dit pad en
+de zes Steun-paden staan in het centrale no-cache-register.
+
+1. Stuur de bestaande accountbearer in `Authorization` en
+   `{ "doel": "steun-historie-v1" }`, eventueel met het eigen `profielId`.
+   De server controleert `accounts.verifyToken` en `accounts.sessieVan` opnieuw.
+   Het enige toegelaten profiel is de oorspronkelijke beheerder van het unieke
+   gezin waarvan `g.eigenaar.userId == p.account.userId == account.id`.
+   `registratie.via` moet `account` zijn; een overname via PIN, vreemde eigenaar,
+   ontbrekende datum/identiteit of dubbelzinnige binding geeft geen bewijs.
+2. De bestaande WebAuthn-stapOp geeft HTTP 401 met `bevestigingNodig` en
+   `bevestiging: {ceremonie, opties}`. Het serverdoel bindt de actuele
+   accountsessie, accountversie, gezin, eigenaar, registratie en profielversie.
+   `APP_URL` via de bestaande `appUrl` bepaalt origin/RP-ID. Stuur vervolgens
+   hetzelfde doel plus `ceremonie` en het echte WebAuthn-`antwoord`.
+   User verification, signature, origin, RP-ID en challenge worden door de
+   bestaande verifier gecontroleerd; een challenge wordt één keer gebruikt.
+3. De optionele interne persistcallback in `webauthn-stapop.js` schrijft
+   vooraf niets. Binnen de bestaande duurzame `foundation`/`webauthn`-
+   collectietransactie worden account en profiel herbeoordeeld. WebAuthn zoekt
+   de gebruikte credential opnieuw, vergelijkt id, publieke sleutel,
+   aanmaaktijd, teller en laatst-gebruikt, en past uitsluitend de geverifieerde
+   teller/tijd toe. Pas daarna geeft de bestaande tokenhouder de gezinssessie
+   uit. Een conflict geeft 409; een onbevestigde opslag geeft 503 en geen token.
+   De normale WebAuthn-aanroep zonder callback behoudt haar eerdere gedrag.
+4. Een eenmalige interne objectontvangst verbindt verifier en tokenhouder.
+   Zij is geen clientveld, herstelrecht, register of tweede cryptolaag.
+   Het bestaande HMAC-gebonden tokenonderwerp bewaart het Steun-doel,
+   account-id, sessie-id, bron- en credentialvingerafdruk en oorspronkelijke
+   bewijstermijn. De bronvingerafdruk gebruikt de bestaande kluissleutelafleiding;
+   geen naam, kluisgeboortedatum of kale credential-id gaat naar het gezin.
+5. Iedere privé-Steun-aanroep moet zowel dit gezinstoken als dezelfde actuele
+   accountbearer meebrengen. De route ververst `foundation` en `webauthn`,
+   controleert profiel, account, sessie, credential en bewijstermijn opnieuw en
+   herhaalt dat onder het slot bij een mutatie. Intrekking, gewijzigde binding,
+   ontbrekende/vervangen credential of ingetrokken keuring sluit de toegang.
+   De tokenhouder zelf projecteert eigen bewijs nog steeds als gesloten;
+   uitsluitend de actuele broncontrole levert de tijdelijke privébevoegdheid.
+6. Volwassenheid komt uit de bestaande kluisbron: geldig kalenderdatum,
+   leeftijd 18–120, minimaal A3 en `geborenBron: "paspoort"`. De leeftijd gaat
+   alleen als tijdelijke beleidsinformatie naar de eigen Steun-beslissing.
+   De profielgeboortedatum wordt niet gevuld. Rotatie/verlenging behoudt de
+   oorspronkelijke bewijstermijn en binding; heropening na herstel of op een
+   nieuwe accountsessie vraagt een nieuwe echte passkeybevestiging.
+
+`test/gezin-eigen-authenticatie.test.js` gebruikt de echte accountgevel met
+een gemigreerde SQLite-geheugenkluis, de echte gezinsfabrieken en verifier,
+echte P-256-registratie/stapOp en de echte `db.data`-proxy/request-COW.
+De kleine routeset draait in een verzoekharnas met beide echte headercaches.
+De duurzame commitadapter bootst de opslaggrens en rollback na; dit is geen
+bewijs van een draaiend PostgreSQL-cluster. De aanvankelijk rode COW- en
+rollbackproeven vonden tellerverlies en een achtergebleven requestwrite.
+Zij blijven aanwezig naast concurrente ceremonies, credentialintrekking en
+vervanging vóór commit, actuele privéweigering, herstel, rotatie en gewone
+WebAuthn-aanroep. Geen fictief positief identiteitssignaal wordt geïnjecteerd.
+
+**Nog open:** zelfstandige kindidentiteit en haar registratie-/herstelcontract,
+en een herbeoordeelbare ouderleeftijd voor toestemmingsbeheer wanneer het
+ouderprofiel geen eigen geboortedatum heeft. De tijdelijke eigen kluisleeftijd
+mag geen oudertoestemming afgeven die een later kindverzoek niet kan
+herbeoordelen. Bestaand ouderbeheer met de bestaande profielbron blijft werken;
+nieuwe kindprivétoegang blijft dicht. Ook ontbreekt clusterbewijs voor actuele
+accountspiegel/credentialintrekking over meerdere processen. P3C is geen
+volledige privacyacceptatie, geen schermimplementatie en geen productiepoort.

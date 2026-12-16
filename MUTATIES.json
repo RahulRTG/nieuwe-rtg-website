@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T13:25:22.006Z",
-    "commit": "65287f9f",
+    "op": "2026-12-12T13:46:46.178Z",
+    "commit": "95575a03",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -6553,11 +6553,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/facturatie-opslagvorm.test.js.evidence.json",
-        "sha256": "b315bb800512d8acb3c65b9d3fabc211de40b69c9fec1b53b2e9a388cbb8f8d4",
-        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
-        "sourceSha256": "864a8ac35f0a88935c333b7cecf0c197aba58f62c0bb98a5efc06f3795dfe18d",
-        "testSha256": "12e5b1f0b8fe1fd410bf7afdcfcd9e78c864a541db4c9b6867e9d3a32e202b25"
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/facturatie-opslagvorm.test.js.evidence.json",
+        "sha256": "4a8fa1b09b66abceac967666329844be62cb71a63b0ffcf4a808335c949ced90",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "d97aeb19053383c0782547dbd49691291868754d5284b4cd014a2e402e03f8dc",
+        "testSha256": "ed7134206454952b41fa8c2b1f0cde395d88645ef9d7b1814e35d657d7aaf624"
       }
     },
     "facturatie.test.js": {
@@ -6610,6 +6610,21 @@
         "commit": "f91161f118ceac5cc26bbab429b62081291c5dd5",
         "sourceSha256": "7721e6dd96211bbad2bc92183c561892d397c77320e8568c43894607e89fecc7",
         "testSha256": "3b0cbbdcab6b06ada7b99cb24a88756355b8f4942e85d71830b282884c664d7b"
+      }
+    },
+    "factuur-herinnering.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/herinnering.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/factuur-herinnering.test.js.evidence.json",
+        "sha256": "d818d93301f07e2c04bb9844cb9d084fa1276a611d1d062c06d1f9f1b93daf04",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "2d1ad82d51cc810f78151deea54fcf420b531d41f2bf5636abd1de9143daf90b",
+        "testSha256": "fd08c81586ea6d932981ca47997a0c4c74363e11208ff89aec5e558b858a7601"
       }
     },
     "factuur.test.js": {
@@ -10500,6 +10515,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "klant-contacten-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/klant-contacten.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/klant-contacten-http.test.js.evidence.json",
+        "sha256": "122c33d11aba54d1f5d3f343e8fd9b8323fb099002d381f87fe0919976c5a14c",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "f60d35018dbb1f97dd4e909ce5fe218b480a1db5f3b979c33537d4733b8ede9a",
+        "testSha256": "9170dffc209182ffb60b297f69399a6717272a4865be3e83be925b2ad386aab4"
+      }
     },
     "klantnaad.test.js": {
       "soort": "puur",
@@ -14664,6 +14694,36 @@
         "commit": "d94590744938601749421f4c841fd2db109090fd",
         "sourceSha256": "b45d3045a881fcda7ee4801a460735d9d441446be5f6483e279c5d8ed42215a8",
         "testSha256": "3e4b4f17b2042fd162943e56ba81d39aa55d8999c34409f66114454857df133d"
+      }
+    },
+    "ondernemen-herinnering-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/herinnering.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/ondernemen-herinnering-http.test.js.evidence.json",
+        "sha256": "641f1b151c991994308c39de0c6b499c37e72058d1676d05d56e86a2f8663035",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "2d1ad82d51cc810f78151deea54fcf420b531d41f2bf5636abd1de9143daf90b",
+        "testSha256": "df60a1bfa275d665002e16bec957ca8edef367b59efc41abcce43c1444361c1e"
+      }
+    },
+    "ondernemen-herinnering.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/herinnering.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/ondernemen-herinnering.e2e.js.evidence.json",
+        "sha256": "b1b129bb121bf4580a628a0661eff3ef714ffe821563f8d39dacb6cb2dcfb0ca",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "2d1ad82d51cc810f78151deea54fcf420b531d41f2bf5636abd1de9143daf90b",
+        "testSha256": "583e58e552b3efed413d1733046cfeb256778598ef0c9f9da06831e8153bdee4"
       }
     },
     "ondernemen-http.test.js": {
@@ -19485,6 +19545,21 @@
       "operator": "===->!==#0",
       "gezakt": 4,
       "geprobeerd": 1
+    },
+    "rtmail-eenmaal.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/rtmail-eenmaal.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/rtmail-eenmaal.test.js.evidence.json",
+        "sha256": "c016ea1a83e5df68f0c692629e068503f2845c427f382d05e0916edc05fe0a6c",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "90e0b046edae4db350817ffa8eeef203af852f27fc951983081c33dda2d702b4",
+        "testSha256": "07905c588e3124c34ed8f768904e0c931a482dc5d73377c8dd1ddd0400c709de"
+      }
     },
     "rtmail-instellingen.e2e.js": {
       "soort": "server",

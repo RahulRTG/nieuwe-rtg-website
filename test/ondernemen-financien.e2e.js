@@ -4,6 +4,7 @@ const { laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./h
 const fixture = require('./lib/ondernemen'), verkoper = require('./lib/ondernemen-verkoper');
 const bankfixture = require('./lib/ondernemen-bank'), T = require('../server/kern/tijdzone');
 const pw = laadPlaywright();
+const bytes = require('./lib/download');
 for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en dertien weken op ' + width, { skip: geenBrowser(pw) }, async () => {
   let f, browser;
   try {
@@ -51,7 +52,7 @@ for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en
     if (!await kaart.evaluate(el => el.open)) await kaart.locator(':scope > summary').click();
     const download = page.waitForEvent('download'); await kaart.getByRole('button', { name: 'Factuur downloaden' }).click();
     const d = await download; assert.equal(await d.failure(), null);
-    assert.equal(fs.readFileSync(await d.path()).subarray(0, 5).toString(), '%PDF-');
+    assert.equal((await bytes(d)).subarray(0, 5).toString(), '%PDF-');
     await kaart.getByText('Ontvangsten en betwisting', { exact: true }).click();
     await kaart.getByRole('button', { name: 'Factuurafwikkeling openen' }).click();
     const af = kaart.locator('[data-on-afwikkeling]');
@@ -122,7 +123,7 @@ for (const width of [390, 1440]) test('opdracht naar factuur, PDF, debiteuren en
     await kaart.getByText('Alle factuurregels zijn volledig gecrediteerd.', { exact: true }).waitFor();
     const creditDownload = page.waitForEvent('download'); await kaart.getByRole('button', { name: 'Creditnota downloaden' }).click();
     const cd = await creditDownload; assert.equal(await cd.failure(), null);
-    assert.ok(fs.readFileSync(await cd.path()).toString('latin1').includes('Creditnota'));
+    assert.ok((await bytes(cd)).toString('latin1').includes('Creditnota'));
     const naCredit = await f.api('/api/bedrijf/ondernemen/factuur/beeld', { ...f.eigenaar.context, projectId });
     assert.equal(naCredit.body.creditnotas[0].totaal, width === 1440 ? -180 : -120);
     await af.locator('select[name="soort"]').selectOption('terugbetaling');

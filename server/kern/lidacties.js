@@ -8,7 +8,7 @@
    van de zaak. */
 // De transactie-index (O(1) opzoeken op ref/klant/zaak) komt rechtstreeks uit de
 // opslaglaag: db.js is een singleton en de index hoort bij de collecties zelf.
-const { orderMetRef, ordersVoegToe, ordersVanKlant, boekingMetRef, boekingenVoegToe } = require('../db');
+const { bewerkCollectie, STORE, orderMetRef, ordersVoegToe, ordersVanKlant, boekingMetRef, boekingenVoegToe } = require('../db');
 
 const subsidie = require('./commercie/subsidie');
 const tijdzone = require('./tijdzone');
@@ -114,7 +114,7 @@ function betaalBoekingVoor(session, body) {
   /* De submodules krijgen `factuurVoorLid` en NIET de facturatiemotor zelf:
      dan is er een plek die weet hoe een lidtransactie een factuur wordt, en
      kan geen van de vier er zijn eigen variant naast zetten. */
-  const ctx = { db, save: lidSave, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan, factuurVoorLid,
+  const ctx = { db, bewerkCollectie, store: STORE, save: lidSave, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan, factuurVoorLid,
     leeftijdVan, geborenVan, idGeverifieerd, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
     fooiUit, pasTegoedToe, herstelTegoed, verdienPunten, liveCodename, haversine, pushLive, pay,
     notifySupplier, sseToSupplier, sseToOffice, zorgVoor, zorgMee, zorgContact, keuken,

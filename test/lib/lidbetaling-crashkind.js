@@ -8,9 +8,12 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
-const [soort, fase, tegoedArg] = process.argv.slice(2);
+const [soort, fase, tegoedArg, grens = 'lokaal', gedrag = 'gewoon'] = process.argv.slice(2);
+let oudeHistorie;
 const tegoedCenten = Number(tegoedArg) || 0, zelfCenten = 2000 - tegoedCenten;
-assert.ok(['order', 'rit'].includes(soort));
+assert.ok(['order', 'rit', 'rekening'].includes(soort));
+assert.ok(['lokaal', 'geld'].includes(grens));
+const collectie = soort === 'rit' ? 'rides' : 'orders';
 assert.ok(['heen', 'terug'].includes(fase));
 const dbm = require('../../server/db');
 const { db } = dbm;
@@ -24,17 +27,27 @@ if (fase === 'heen') {
     ref, customerKey: 'k:ALFA', customerCodename: 'ALFA', customerTier: 'business',
     supplierCode: zaak.code, supplierName: zaak.name, status: 'wacht-op-betaling', paid: false,
     at: new Date().toISOString(), total: 20, quote: 20,
+    betaalMoment: soort === 'rekening' ? 'achteraf' : 'vooraf',
     type: 'taxi', from: 'A', to: 'B', passengers: 1,
     items: [{ name: 'Proef', price: 20, qty: 1 }]
   };
   db.data = {
-    suppliers: [zaak], orders: soort === 'order' ? [onderwerp] : [],
+    suppliers: [zaak], orders: soort !== 'rit' ? [onderwerp] : [],
     rides: soort === 'rit' ? [onderwerp] : [], boekingen: [],
     punten: { 'k:ALFA': { saldo: 0, tegoedCenten, historie: [] } },
     paySaldi: {}, payBoekingen: [], vreemd: { waarde: 1 }
   };
   dbm.save();
-} else dbm.load();
+} else {
+  dbm.load();
+  if (gedrag === 'conflict') db.data[collectie][0].total++;
+  if (gedrag === 'afdruk') db.data.payIdemAfdruk[zaakIdem] = 'ongeldig';
+  if (gedrag === 'partieel') db.data[collectie][0].paid = true;
+  if (gedrag === 'puntenfout') { oudeHistorie = db.data.punten['k:ALFA'].historie; db.data.punten['k:ALFA'].historie = {}; }
+  if (gedrag === 'verlopen') db.data[collectie][0].at = new Date(Date.now() - 31 * 60000).toISOString();
+  if (gedrag === 'nieuwebon') db.data.orders.push({ ...db.data.orders[0], ref: 'RTG-EXTRA', total: 30 });
+  if (['conflict', 'nieuwebon', 'verlopen', 'afdruk', 'partieel', 'puntenfout'].includes(gedrag)) dbm.save();
+}
 
 const lezer = new DatabaseSync(path.join(process.env.RTG_DATA_DIR, 'store.db'), { readOnly: true });
 const kluis = require('../../server/kluis');
@@ -63,13 +76,14 @@ function eigenaarSave(eigenaar) {
     const bijdrage = eigenaar === 'lid' && sleutels.length === 1 && sleutels[0] === 'punten';
     if (meet && bijdrage) assert.equal(dbm.inBundel({ duurzaam: true }), true,
       'puntentegoed wordt binnen de duurzame betaalbundel geregistreerd');
-    if (meet && fase === 'heen' && eigenaar === 'lid' && !bijdrage) {
+    if (meet && fase === 'heen' && grens === 'lokaal' && eigenaar === 'lid' && !bijdrage) {
       assert.equal(dbm.inBundel(), false, 'de lokale opslag is geen nog open betaalbundel');
     }
+    if (meet && bijdrage && gedrag === 'bijdragefout') throw new Error('proef: bijdrage-registratie faalt');
     const uit = dbm.save[methode](sleutels);
-    if (meet && fase === 'heen' && eigenaar === 'lid' && !bijdrage) {
+    if (meet && fase === 'heen' && grens === 'lokaal' && eigenaar === 'lid' && !bijdrage) {
       assert.equal(methode, 'bestaande');
-      assert.deepEqual(sleutels, [soort === 'order' ? 'orders' : 'rides', 'punten']);
+      assert.deepEqual(sleutels, [collectie, 'punten']);
       assert.equal(nevenwerk, 0, 'geen handler-nevenwerk voor de lokale betaalcommit');
       const resultaat = { grens: 'direct-na-lid-save', providerAanroepen, nevenwerk, vreemdeScans,
         saves, commits, vast: vast() };
@@ -116,6 +130,13 @@ const { pay } = require('../../server/kern/pay')({
     registreerTeruggang() {}, maak: () => ({ id: 'p' }), dienIn: async () => ({})
   }
 });
+if (fase === 'heen' && gedrag === 'historisch') {
+  const betaalZaak = pay.betaalZaak;
+  pay.betaalZaak = (args, opties) => {
+    const { afhandeling, ...oudeOpties } = opties;
+    return betaalZaak(args, oudeOpties);
+  };
+}
 const punten = require('../../server/kern/ervaring/leden/punten')({
   db, save: eigenaarSave('punten'), nu: () => new Date().toISOString()
 });
@@ -130,8 +151,8 @@ const lid = require('../../server/kern/lidacties')({
   notifySupplier() { nevenwerk++; }, sseToSupplier() { nevenwerk++; },
   sseToOffice() { nevenwerk++; }, pushLive() { nevenwerk++; }
 });
-const betaalLid = () => lid[soort === 'order' ? 'betaalOrderVoor' : 'betaalRitVoor'](
-  { key: 'k:ALFA', tier: 'business' }, { ref });
+const betaalLid = () => lid[{ order: 'betaalOrderVoor', rit: 'betaalRitVoor', rekening: 'betaalRekeningVoor' }[soort]](
+  { key: 'k:ALFA', tier: 'business' }, { ref, supplierCode: zaak.code });
 const waarheid = () => Object.values(lees('betaalWaarheid') || {})[0];
 const melding = () => {
   const w = waarheid();
@@ -173,15 +194,15 @@ function financieel() {
 }
 function vast() {
   const geld = financieel();
-  const onderwerp = lees(soort === 'order' ? 'orders' : 'rides').find(x => x.ref === ref);
+  const onderwerp = lees(collectie).find(x => x.ref === ref);
   const puntenstand = lees('punten')['k:ALFA'];
   assert.equal(onderwerp.paid, true);
   assert.ok(Number.isFinite(Date.parse(onderwerp.paidAt)));
-  assert.equal(onderwerp.status, soort === 'order' ? 'nieuw' : 'aangevraagd');
+  assert.equal(onderwerp.status, soort === 'rit' ? 'aangevraagd' : 'nieuw');
   assert.equal(onderwerp.payBetaaldCenten, zelfCenten);
   assert.equal(onderwerp.payBijgelegdCenten, tegoedCenten);
   assert.equal(onderwerp.puntenKorting || 0, tegoedCenten / 100);
-  if (soort === 'order') assert.equal(onderwerp.betaaldMet, 'app');
+  if (soort !== 'rit') assert.equal(onderwerp.betaaldMet, 'app');
   assert.equal(puntenstand.saldo, Math.floor(zelfCenten / 1000));
   assert.equal(puntenstand.historie.length, tegoedCenten ? 2 : 1);
   return { ...geld, onderwerp, puntenstand };
@@ -190,12 +211,24 @@ function vast() {
 const sqlite = require('../../server/db/sqlite'), echteSave = sqlite.saveSqlite;
 const proto = DatabaseSync.prototype;
 const echteExec = proto.exec, echtePrepare = proto.prepare;
-let fullCommits = 0;
+let fullCommits = 0, opslagGeweigerd = false;
 proto.exec = function(sql) {
   const mode = sql === 'COMMIT'
     ? echtePrepare.call(this, 'PRAGMA synchronous').get().synchronous : null;
+  if (mode === 2 && meet && fase === 'terug' && gedrag === 'opslagfout' && !opslagGeweigerd) {
+    opslagGeweigerd = true;
+    throw new Error('proef: lokale bevestiging kan niet committen');
+  }
   const uit = echteExec.call(this, sql);
   if (mode === 2 && this !== lezer) fullCommits++;
+  if (mode === 2 && meet && fase === 'heen' && grens === 'lokaal' &&
+      lees(collectie)?.find(x => x.ref === ref)?.paid) {
+    commits.push({ sleutels: [collectie, 'punten', 'payIdem', 'payIdemAfdruk'], fullCommits: 1, duurzaam: true });
+    const resultaat = { grens: 'direct-na-lid-save', providerAanroepen, nevenwerk, vreemdeScans,
+      saves, commits, vast: vast() };
+    fs.writeSync(1, JSON.stringify(resultaat) + '\n');
+    process.kill(process.pid, 'SIGKILL');
+  }
   return uit;
 };
 sqlite.saveSqlite = Object.assign(function(force, sleutels, audit, duurzaam) {
@@ -208,6 +241,13 @@ sqlite.saveSqlite = Object.assign(function(force, sleutels, audit, duurzaam) {
       sleutels: sleutels === undefined ? null : [...sleutels],
       fullCommits: fullCommits - fullVoor, duurzaam: uit.duurzaam
     });
+    if (fase === 'heen' && grens === 'geld') {
+      const vast = { ...financieel(), onderwerp: lees(collectie).find(x => x.ref === ref),
+        puntenstand: lees('punten')['k:ALFA'] };
+      fs.writeSync(1, JSON.stringify({ grens: 'direct-na-pay-commit', providerAanroepen,
+        nevenwerk, vreemdeScans, saves, commits, vast }) + '\n');
+      process.kill(process.pid, 'SIGKILL');
+    }
   }
   return uit;
 }, echteSave);
@@ -215,24 +255,63 @@ sqlite.saveSqlite = Object.assign(function(force, sleutels, audit, duurzaam) {
 (async () => {
   meet = true;
   if (fase === 'heen') {
+    if (gedrag === 'bijdragefout') {
+      await assert.rejects(betaalLid(), /proef: bijdrage-registratie faalt/);
+      const uit = { grens: 'bekend-open-bijdrage-exception', saldi: lees('paySaldi'),
+        ontvangst: lees('payIdem')?.[zaakIdem] || null, onderwerp: lees(collectie).find(x => x.ref === ref),
+        punten: lees('punten')['k:ALFA'] };
+      assert.equal(uit.saldi['partner:PROEF'], 2000);
+      assert.equal(uit.ontvangst, null);
+      assert.equal(uit.onderwerp.paid, false);
+      fs.writeSync(1, JSON.stringify(uit) + '\n'); lezer.close(); return;
+    }
     await betaalLid();
     throw new Error('de lokale betaalcommit heeft geen echte kill veroorzaakt');
   }
-  const voor = vast(), inboxVoor = lees('betaalWaarheidMeldingen') || {};
+  const voor = grens === 'lokaal' ? vast() : { ...financieel(),
+    onderwerp: lees(collectie).find(x => x.ref === ref), puntenstand: lees('punten')['k:ALFA'] }, inboxVoor = lees('betaalWaarheidMeldingen') || {};
+  if (gedrag === 'dubbel') {
+    fs.writeFileSync(path.join(process.env.RTG_DATA_DIR, 'ready-' + process.pid), 'klaar');
+    const tot = Date.now() + 10000;
+    while (fs.readdirSync(process.env.RTG_DATA_DIR).filter(x => x.startsWith('ready-')).length < 2) {
+      assert.ok(Date.now() < tot, 'de andere eigen proefworker bereikt de herstelgrens');
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+  }
+  let foutVoor = null;
+  if (gedrag === 'opslagfout' || gedrag === 'puntenfout') {
+    await assert.rejects(betaalLid(), gedrag === 'opslagfout' ? /proef: lokale bevestiging/ : /unshift/);
+    foutVoor = { ...financieel(), onderwerp: lees(collectie).find(x => x.ref === ref), puntenstand: lees('punten')['k:ALFA'] };
+    assert.deepEqual(foutVoor, voor, 'de mislukte transactie publiceert geen paid of punten');
+    if (gedrag === 'puntenfout') { db.data.punten['k:ALFA'].historie = oudeHistorie; dbm.save(['punten']); }
+  }
   const uit = await betaalLid();
+  if (['conflict', 'afdruk', 'partieel'].includes(gedrag) || (gedrag === 'historisch' && (tegoedCenten || soort === 'rekening'))) {
+    assert.equal(uit.status, 409);
+    const na = { ...financieel(), onderwerp: lees(collectie).find(x => x.ref === ref), puntenstand: lees('punten')['k:ALFA'] };
+    assert.deepEqual(na, voor);
+    fs.writeSync(1, JSON.stringify({ lidStatus: uit.status || 200, voor, na, providerAanroepen, nevenwerk }) + '\n');
+    lezer.close(); return;
+  }
   let herhaaldeBijdragen = 0;
   const herhaald = await pay.betaalZaak({
     codenaam: 'ALFA', supplierCode: zaak.code, centen: zelfCenten, bijlageCenten: tegoedCenten,
-    soort: soort === 'order' ? 'bestelling' : 'rit', ref, idem
+    soort: soort === 'order' ? 'bestelling' : soort, ref, idem
   }, { registreerBijdrage: () => { herhaaldeBijdragen++; } });
   const naHerhaling = vast();
+  assert.equal(pay.ontvangstZaak({ codenaam: 'ALFA', supplierCode: zaak.code, idem, ref }).ok, true,
+    'ook een gemigreerde historische ontvangst blijft intern leesbaar');
+  if (gedrag === 'dubbel') {
+    fs.writeSync(1, JSON.stringify({ lidStatus: uit.status || 200, providerAanroepen, naHerhaling }) + '\n');
+    lezer.close(); return;
+  }
   await melding(); await melding();
   await betaalWaarheid.ronde({ tot: Date.now() + 10 * 3600e3 });
   const inboxNa = lees('betaalWaarheidMeldingen');
   assert.equal(inboxNa[eventId].betalingId, waarheid().id);
   assert.ok(inboxNa[eventId].verwerktAt, 'de later ontvangen webhook is verwerkt');
-  const resultaat = { providerAanroepen, nevenwerk, vreemdeScans, saves, herhaaldeBijdragen, lidStatus: uit.status,
-    payHerhaald: herhaald.herhaald, voor, naHerhaling, naWebhooks: vast(), inboxVoor, inboxNa };
+  const resultaat = { providerAanroepen, nevenwerk, vreemdeScans, saves, herhaaldeBijdragen, lidStatus: uit.status || 200,
+    payHerhaald: herhaald.herhaald, foutVoor, extra: lees('orders').find(x => x.ref === 'RTG-EXTRA') || null, voor, naHerhaling, naWebhooks: vast(), inboxVoor, inboxNa };
   lezer.close();
   fs.writeSync(1, JSON.stringify(resultaat) + '\n');
 })().catch(e => { console.error(e.stack); process.exitCode = 1; });

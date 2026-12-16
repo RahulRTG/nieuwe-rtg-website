@@ -24,6 +24,9 @@
 module.exports = function maakIdemlaag({ d, save, bijeen, geldModus, vrijgave, betaal }) {
   const vrijgavePoort = require('./vrijgavepoort').maakPayVrijgave({ vrijgave, betaal });
   const metIdem = require('../../lib/idem')({ d, save, naam: 'payIdem', bijeen, duurzaam: true,
-    sleutelPlicht: () => geldModus === 'motor', poort: vrijgavePoort.intern });
+    sleutelPlicht: () => geldModus === 'motor', poort: vrijgavePoort.intern,
+    behoudSleutel: sleutel => sleutel.startsWith('zaakbetaling:'),
+    geldigeOntvangst: (_sleutel, r) => Number.isSafeInteger(r.betaaldCenten) && r.betaaldCenten >= 0 &&
+      Number.isSafeInteger(r.bijgelegdCenten) && r.bijgelegdCenten >= 0 });
   return { metIdem, vrijgavePoort };
 };

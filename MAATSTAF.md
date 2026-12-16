@@ -1549,7 +1549,7 @@ De vier routes uit de vraag zijn nagezocht voordat er iets bijkwam:
 | route | bron | stand |
 |---|---|---|
 | een ondernemingsplan voorbereiden | `kern/onderneming/` (verkenning, stress test, plan in acht hoofdstukken) | **er is**, achter een RTG-account |
-| rechtsvormen en verplichtingen | `kern/onderneming/rechtsvorm.js` (28 vormen in 7 landen) | **er is**, en open zonder inlog |
+| rechtsvormen en verplichtingen | `kern/onderneming/rechtsvorm.js` (28 vormen in 7 landen) | **er is**, met een eigen gratis RTG-account |
 | financiering | geen lening, krediet, subsidie of investeerder buiten het spel Magnaat | **er is niets** |
 | andere ondernemers, een eerste klant, een partner | `kern/rtfos/ondernemers.js` is wat een bedrijf de RTFoundation biedt; de pijplijn volgt offertes die al binnenkomen | **er is niets** |
 
@@ -1564,20 +1564,23 @@ toets 3 zakt zodra een vondst er toch een belooft.
 
 ### De ingang is de voorlichting, en dat is een keuze over wie erbij kan
 
-De kaart wijst `GET /api/onderneming/rechtsvormen` aan, omdat die zonder inlog
-opengaat en dus ook voor een gezin dat via `/api/rtf/knelpunt` vraagt. De
-plan-vondst wijst naar `/api/onderneming/nieuw` en zegt erbij dat die deur
-vanuit de gezinsingang dicht is. Die zin is niet beloofd maar **gemeten**:
-schakel 19 van de Adamproef stuurt Adams gezinstoken naar die route en krijgt
-401.
+De kaart wijst `GET /api/onderneming/rechtsvormen` aan. Sinds het
+eigenaarsbesluit van 19 oktober 2026 vraagt ook deze voorlichting een eigen
+RTG-account; een gratis account is genoeg. Beide vondsten zeggen daarom dat
+ze vanuit de gezinsingang dicht zijn. De hermeting van 12 december 2026
+bevestigt dat: schakel 19 van de Adamproef krijgt zonder account en met Adams
+gezinstoken 401 op de voorlichting, met zijn eigen gratis account 200 en een
+gevulde lijst, en met zijn gezinstoken 401 op het plan. De eerdere proef en
+de uitleg bij de voorlichting waren nog niet op dat toegangsbesluit aangepast.
 
 ### Schakel 19, en een meetfout in schakel 12
 
 De Adamproef staat op **19 schakels, alle 19 gesloten**, en 10 van 10 storingen
 gehouden. Schakel 19: Adam (17) noemt alleen een ondernemersdoel via de
 gezinsdeur; de ondernemersweg staat ertussen, er is niets weggelaten omdat het
-doel er niet naar klonk, geen weg heet `open`, de voorlichting gaat zonder account
-open en het plan niet. Wat hij **niet** meet: of een zeventienjarige een
+doel er niet naar klonk, geen weg heet `open`, de voorlichting gaat met zijn eigen
+gratis account open en beide ingangen blijven met zijn gezinstoken dicht.
+Wat hij **niet** meet: of een zeventienjarige een
 onderneming mag beginnen. Dat is een juridische vraag, en een vondst is geen
 recht.
 

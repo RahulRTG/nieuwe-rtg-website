@@ -96,7 +96,7 @@ module.exports = ({ save }) => {
       geschreven = Array.isArray(uit?.collecties) ? uit.collecties : null;
       /* Een procescrash na COMMIT was al door scripts/crashgrenzen.js bewezen.
          Dat bewijst geen stroomuitval: die garantie komt nu van FULL op deze
-         eigen transactie, of de gecontroleerde checkpoint bij een netto-noop. */
+         eigen transactie, inclusief een fysieke metadata-tik bij een netto-noop. */
     } else if (STORE === 'json') {
       snapshotBevestigd = schrijfSnapshotNu({ vereist: true })?.duurzaam === true;
     } else {

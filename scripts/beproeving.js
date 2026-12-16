@@ -846,7 +846,7 @@ if (require.main !== module) {
      weet je niet of je een regressie ziet of een kapotte test. */
   const verhaalDeur = verhalen.maakDeur({ host: '127.0.0.1', port: PORT });
   let podium = null, rustRapport = null, stormRapport = null, podiumFout = null;
-  try { podium = await verhalen.bouwPodium(verhaalDeur); }
+  try { podium = await verhalen.bouwPodium(verhaalDeur, { betaaldeTestDatamap: TMP }); }
   catch (e) { podiumFout = e.message; }
   if (podium) {
     rustRapport = verhalen.versRapport();
@@ -1004,6 +1004,10 @@ if (require.main !== module) {
      de ijking van de vingerafdruk het zelf (BLIND), niet deze regel. */
   const leeft = async (l) => !!(l.toestel && (await getekend(l.toestel)('/api/pay/overzicht', {}, l.token)).status === 200);
   if (!(await leeft(lidRol))) lidRol = await registreerAccount('rol2');
+  // De positieve websitecontrole vraagt een bestaande betaalde pas; alleen
+  // dit eigen controleaccount krijgt de fixture, nooit de aanvallers.
+  await require('./lib/betaalde-proefpas')({ post, dataDirectory: TMP,
+    email: lidRol.email, token: lidRol.token });
   rij('lid voor de rol-scheiding', lidRol.toestel ? 'eigen account met gebonden toestel' : '\x1b[31mGEEN -- ' + (lidRol.toestelReden || 'registratie gaf ' + lidRol.status) + '\x1b[0m');
   const rp = await draaiRolcontrole({
     /* post (= haal) en NIET verzoek: die laatste gooit het antwoordlijf weg en

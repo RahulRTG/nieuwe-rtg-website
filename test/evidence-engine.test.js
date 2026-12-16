@@ -184,6 +184,17 @@ test('een gewijzigde bewijsmachine geeft altijd de volledige route, ook als er b
     'impact-onvolledig', 'een onbegrensde impact blijft de eerste reden');
 });
 
+test('wijzigingen aan de PR-voorpoort en haar slots gelden als gewijzigde bewijsmachine', () => {
+  for (const pad of ['scripts/pr-ready.js', 'scripts/lib/pr-voorbereiding.js', 'scripts/lib/voorbereidingsslot.js']) {
+    const plan = planner.plan({ snapshot, toetsen: ['test/bewijsboek.test.js'],
+      boek: bb.nieuwBoek(), omgeving: bb.omgeving(),
+      wijziging: { basis: 'basis', bestanden: [{ pad, verwijderd: false, klasse: 'besturing' }] } });
+    assert.equal(plan.bewijsMachineGewijzigd, true, 'voorpoort vereist volledige herkwalificatie: ' + pad);
+    assert.equal(plan.mode, 'full');
+    assert.notEqual(plan.toetsen[0].status, 'REUSED');
+  }
+});
+
 test('een te brede incrementele selectie gebruikt de bestaande volledige scherven', () => {
   const boek = { bewijzen: { x: {} } };
   const capaciteit = {

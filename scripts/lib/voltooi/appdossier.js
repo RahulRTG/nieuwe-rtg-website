@@ -81,7 +81,11 @@ async function loop(w, stap) {
 
   await stap('voltooibaar', 'een app die niet bestaat krijgt geen verzonnen dossier maar een melding in woorden', async () => {
     const r = await w.post(DOSSIER, { sleutel: 'bestaat-niet-' + Date.now() }, T);
-    return { klopt: r.status === 404 && /bestaat niet/.test((r.data && r.data.error) || ''), ziet: r.status + ' -- ' + (r.data && r.data.error) };
+    // De distributiepoort verbergt ook het bestaan van niet-toegankelijke apps.
+    // Toets haar openbare antwoord, niet de interne dossiermelding van vroeger.
+    return { klopt: r.status === 404 && r.data && r.data.status === 404 &&
+      r.data.error === 'Deze app is niet beschikbaar.' && Object.keys(r.data).sort().join(',') === 'error,status',
+      ziet: r.status + ' -- ' + (r.data && r.data.error) };
   });
 
   await stap('voltooibaar', 'een zaakmens op naam zendt een app in; zolang geen mens hem publiceerde, zegt het dossier dat er niets te zeggen valt', async () => {

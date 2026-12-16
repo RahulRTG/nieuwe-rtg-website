@@ -2857,7 +2857,7 @@ afgeronde hiringworkflow:
 
 | Schakel | Bestaande schrijver | Nog te verbinden bewijs |
 |---|---|---|
-| Sollicitatie → personeelsuitnodiging | `routes/supplier/werving/sollicitaties.js`, `maakInvite`/`neemAan` | De sollicitatieketen schrijft zaakpersoneel; een WorkOS-contract- of Concern-employmentkoppeling volgt niet uit deze route. |
+| Sollicitatie → personeelsuitnodiging | `routes/supplier/werving/sollicitaties.js`, `maakInvite`/`neemAan` | `uitnodiging-na.js` roept de bestaande Concern-brug aan wanneer de zaak aan een entiteit hangt. Een WorkOS-contractreferentie en duurzame afronding van alle vervolgstappen ontbreken nog; zie §103 voor aannameherstel. |
 | Concern-uitnodiging → dienstverband | `kern/concern/uitnodiging.js` → `employmentNieuw` | De acceptatie bewaart een employment-id, maar geeft geen WorkOS-contractreferentie mee. |
 | Arbeidscontract | `bedrijf/contract.js` + regelpoort | Voorwaarden en verklaringen zijn beschermd; een vrije wederpartijnaam is geen geverifieerde koppeling aan medewerker of employment. |
 | Instroomcontrole | `bedrijf/indienst.js` | Meet werkruimtelid, actuele rollen en apparatuur; drie stappen blijven expliciete menselijke verklaringen, geen Learning-/rooster-/payrollbewijzen. |
@@ -2959,3 +2959,443 @@ slagen. Zes PostgreSQL-resultaten, 21 requestcontexttests en twaalf bestaande
 contracttests slagen zonder skips. De nieuwe contexttest vangt bovendien een
 echte bronmutatie. Dit kwalificeert deze contractgrens op PostgreSQL; de overige
 proces- en productiegrenzen uit §101 blijven open.
+
+## 103. Een onderbroken aanname vanuit de app hervatten
+
+De sollicitatieroute gaf eerst een eenmalige uitnodiging uit en koppelde pas
+daarna het account. Na een onderbreking blokkeerde dezelfde aanname op de reeds
+uitgegeven code. Een nieuwe uitnodiging draagt nu de oorspronkelijke
+sollicitatie-id en het bijbehorende account. De route leest die bron uit de
+opgeslagen sollicitatie; een manager kan geen andere identiteit in het verzoek
+meegeven. De bestaande claimmotor hervat dezelfde personeelsplek zonder code
+of pincode opnieuw te tonen. De bronreferentie blijft buiten het publieke beeld.
+
+Een mislukte accountkoppeling wordt niet langer als aangenomen gemeld. Na een
+geslaagde aanname geeft herhaling dezelfde personeelsplek terug zonder opnieuw
+de aannameberichten te versturen. Intrekking, ontslag, een inactief account en
+een andere sollicitatie of zaak blijven weigeringen. Een onbekende opdracht
+wordt 400, geen impliciete afwijzing; een aangenomen sollicitatie terugzetten
+naar afgewezen of uitgenodigd wordt 409.
+
+De HTTP-proeven gebruiken echte accounts en afzonderlijke testopslag op SQLite
+en PostgreSQL. Zij onderbreken de personeelsactivatie na de duurzame claim,
+controleren de 503 en de ongewijzigde sollicitatiestatus, en hervatten in een
+nieuw serverproces. Herhaling, gelijktijdige herstelverzoeken en ontslag worden
+eveneens getoetst. De activatiefout wordt door een testfixture geïnjecteerd;
+dit is geen bewijs van iedere mogelijke SQL-fout of ieder crashmoment.
+
+Dit betreft nieuwe uitnodigingen met een expliciete sollicitatiebron. Oude
+uitnodigingen krijgen geen gegiste bronkoppeling. De Concern-brug bestond al;
+de eerdere tabel overschatte wat daar ontbrak. Deze wijziging rondt de volledige
+keten naar WorkOS-contract, opleiding, rooster en loon nog niet af en maakt
+de vervolgeffecten na personeelsactivatie niet tot één transactie. Geen
+schermen, frontendwijzigingen, productstatusverhoging of productie-uitrol.
+
+## 104. Het dienstverband na een onderbroken app-aanname herstellen
+
+Voor nieuwe sollicitatiegebonden aannames bewaart de personeelsclaim vóór
+activatie de bron die Concern aanwijst: zaak, account, functie, begindatum,
+vestiging en werkgever. De werving bepaalt die werkgever niet zelf. Een bron
+zonder werkgever blijft een expliciete bevinding; een latere koppeling of
+verplaatsing van de zaak verleent geen toestemming voor een ander dienstverband.
+
+Na teamactivatie verwerkt Concern de bron in een duurzame collectietransactie.
+Het dienstverband en de verwijzing naar de personeelsuitnodiging landen samen.
+Herhaling zoekt deze verwijzing ook in beëindigde arbeidsrelaties: zij maakt
+geen tweede relatie en opent een beëindigde relatie nooit opnieuw. De bestaande
+uitkomst reist mee onder `direct.dienstverband`; een technische storing draagt
+`herstelbaar: true`, een voltooide herhaling hetzelfde `employment` en
+`herhaald: true`. `beeindigd: true` meldt een eerder beëindigde relatie.
+De interne bronbinding staat niet in publieke uitnodigings- of personeelsbeelden.
+
+De HTTP-proeven onderbreken de stap na activatie en verliezen een antwoord na
+de dienstverbandcommit. Nieuwe serverprocessen herstellen dezelfde aanname op
+SQLite en PostgreSQL. De PostgreSQL-proef gebruikt ook twee gelijktijdige
+workers en een echte SQL-trigger die de Concern-write weigert: dienstverband
+en bronbewijs rollen samen terug, waarna een andere worker de stap afmaakt.
+De bron- en bevoegdheidsgrenzen en beëindiging blijven onderdeel van de toets.
+De lege lezing van `Mijn werk` maakt daarbij geen employment-collectie meer aan;
+zij veranderde eerder gegevens zonder opslagbevestiging op PostgreSQL.
+
+Dit herstelt het dienstverband bij herhalen van de bestaande aannameopdracht;
+er is geen automatische achtergrondherstelwerker toegevoegd. Oude claims en
+los uitgegeven uitnodigingen worden niet achteraf van een werkgever voorzien.
+Teamactivatie, sollicitatiestatus en meldingen vormen nog geen gezamenlijke
+transactie; verloren meldingen zijn hiermee niet afgedekt. De resterende keten
+naar contract, opleiding, rooster en loon blijft afzonderlijk te kwalificeren.
+APPWERKT blijft het opleverregister: deze proeven verhogen geen productstatus.
+
+## 105. Intrekking tijdens dienstverbandherstel respecteren
+
+Tussen de laatste personeelsclaimcontrole en de Concern-commit zat nog een
+onderbreekbaar moment. Een andere worker kon de medewerker daar verwijderen
+en de uitnodiging intrekken, terwijl de lopende aanname daarna alsnog een
+dienstverband vastlegde. De aanname neemt nu `concern` en `staffInvites` samen
+onder het bestaande getypeerde collectieslot. Werving controleert haar eigen
+bron binnen die transactie; Concern blijft eigenaar van de arbeidsrelatie.
+Er komt geen tweede rechtenmodel of opslagverzameling bij.
+
+De toets vereist de oorspronkelijke persoon, personeelsplek, rol en
+werkgeverbron, een voltooide geactiveerde claim en een nog geldige toegang.
+Zonder broncontrole wordt geen arbeidsrelatie toegevoegd. Een intrekking is
+een definitieve weigering met reden, geen technische storing met automatisch
+hersteladvies. De bestaande herhaling na opslagfalen of verloren antwoord
+blijft werken zolang die bron nog geldig is.
+
+De HTTP-proef bewaart eerst de personeelsplek en pauzeert het aannameherstel
+vóór de Concern-commit. Zowel personeelsverwijdering als de route voor het
+intrekken van een uitnodiging worden getoetst; op PostgreSQL trekt een tweede
+serverproces de claim in. Daarna wordt de eerste aanname vrijgegeven en
+moet het arbeidsverleden leeg blijven. De proef controleert ook dat de
+personeelsplek uit blijft en een volgende aannamepoging wordt geweigerd.
+De testomgeving gebruikt de asynchrone accountspiegel en wacht expliciet tot
+beide workers de personeelswijziging zien. De Concern- en claimtransactie
+gebruikt echte PostgreSQL; de proef kwalificeert de productie-accountcommit
+niet opnieuw.
+
+De volgorde van de databasecommits bepaalt de grens. Een arbeidsrelatie die
+al vóór intrekking is vastgelegd, blijft een bestaand feit; teamverwijdering
+beëindigt die juridische relatie niet vanzelf. Dat besluit blijft bij de
+bestaande Concern-route. Dit bewijst de intrekkingsroute van werving, niet alle
+mogelijke accountuitschakelingen of de gehele offboardingketen. De grenzen
+van §104 en het opleverregister APPWERKT blijven gelden.
+
+## 106. Personeelsclaim en productie-accountcommit samen bevestigen
+
+De productie-accountlaag houdt wijzigingen eerst in een verzoekgebonden
+werkkopie. De eerdere aannameproeven gebruikten de asynchrone testspiegel en
+zagen daardoor een werkelijke fout niet: een personeelsclaim en dienstverband
+konden al in PostgreSQL staan terwijl de accountactivering pas bij het
+HTTP-antwoord werd geweigerd. Herhalen liep daarna vast op de claim.
+
+De uitnodigingsmotor vraagt nu expliciet om de open accountdeelnemers in haar
+duurzame collectiecommit mee te nemen. Het bestaande deelnemersprotocol
+schrijft de accounts na de collecties en vóór dezelfde COMMIT. Alleen daarna
+volgen de lokale caches. Een geweigerde accountwrite draait ook de claim terug;
+een onbekende commituitkomst plant accountherstel. Een bevestigde vroege commit
+mag binnen hetzelfde verzoek een volgende accountwerkkopie openen. Een open,
+lopende of geannuleerde deelnemer kan niet worden vervangen. Concern verwerkt
+de arbeidsrelatie pas na de bevestigde personeelsactivatie.
+
+De nieuwe verplichte PostgreSQL-proef draait met `NODE_ENV=production` en leest
+de database onafhankelijk van de servercache. Een echte SQL-trigger weigert
+activering: er mag geen actieve personeelsplek of arbeidsrelatie achterblijven.
+Een koud serverproces herstelt vervolgens dezelfde aanname. Een harde herstart,
+herhaling, beëindiging en intrekking behouden de identiteit en besluiten.
+Gerichte opslagproeven bewaken daarnaast rollback, publicatie na COMMIT en de
+onbekende commituitkomst. De drie oudere Concern-testfixtures gebruiken weer
+de werkelijke opslagpoort in plaats van een onvolledige vervanging daarvan.
+
+De proef vervangt authenticatie door een vaste testidentiteit; routerrechten
+blijven onderwerp van de bestaande HTTP-proeven. Dit maakt sollicitatiestatus,
+dienstverband en meldingen niet tot één transactie, kwalificeert geen externe
+loonbetaling en is geen productie-uitrol. De grenzen van §104–105 blijven
+gelden. De verplichte PostgreSQL-lijst wordt tegen alle aanwezige PG-proeven
+gecontroleerd, zodat een nieuw testbestand niet stil buiten CI kan vallen.
+De bestaande registervoorpoort selecteert nu ook de Experience-inventaris;
+haar bronafdruk liep eerder achter terwijl de lokale voorbereiding groen was.
+Een selectietegenproef bewaakt dat deze controle daadwerkelijk meedraait.
+
+## 107. Een gespreksuitnodiging meldt geen afwijzing
+
+De bestaande route voor een kennismaking zette de sollicitatie correct op
+`uitgenodigd`, maar de bezorglaag kende alleen aangenomen of niet-aangenomen.
+Daardoor meldde zij een afwijzing via elk ingericht berichtkanaal. De bezorglaag
+onderscheidt nu uitnodiging, aanname en afwijzing vóór de kanaalkeuze. Een
+onbekende of nog nieuwe status verzint geen afwijzing; de bestaande uitkomst
+meldt dat er geen sollicitatiebesluit is bezorgd. Een welkomstvervolg hoort
+uitsluitend bij een aanname.
+
+De regressieproef controleert dezelfde betekenis voor het lid, het gezinsprofiel
+en de bestaande mailweg, zonder werkelijke berichten te versturen. De oude
+implementatie zakt op de uitnodiging en de ontbrekende besluitstatus. De
+ontvangers, bevoegdheden en kanaalvoorkeuren blijven bij hun bestaande eigenaren.
+
+## 108. De oorspronkelijke opslagweigering blijft leidend
+
+Twee productieprocessen kunnen dezelfde onderbroken activering hervatten. De
+eerste commit wint; de andere krijgt een databaseconflict. Een daaropvolgende
+opruimpoging probeerde in het al teruggedraaide verzoek een nieuwe accountstap
+te openen en overschreef daarmee de oorspronkelijke fout. De app kreeg zo een
+algemene 503 in plaats van de bestaande 409 voor gewijzigde gegevens.
+
+De accountgrens bewaart nu de eerste harde fout. De opruimpoging blijft geweigerd
+en kan geen accountwijziging bevestigen. Ook een gebroken auditspoor houdt zijn
+oorspronkelijke melding; een opgevangen fout kan geen succesvol antwoord worden.
+De productieproef pauzeert één worker vóór zijn activeringscommit, laat een
+tweede worker voorgaan en bewijst daarna conflict, veilige herhaling en precies
+één personeelsplek en arbeidsrelatie. De overige rollback-, herstart-, beëindigings-
+en intrekkingsproeven blijven groen. Dit is geen automatische clientretry en
+geen uitbreiding van de bevoegdheden of de juridische arbeidsrelatie.
+
+## 109. Een ingetrokken claim bevestigt geen klaarstaande accountwrite
+
+De productieproef vond een tweede race: de accountactivering stond klaar toen
+een andere worker de uitnodiging introk. De claimcontrole retourneerde correct
+een weigering, maar die normale return liet de collectiecommit toch de pending
+accountwrite bevestigen. Het HTTP-antwoord was 409 terwijl de personeelsplek
+in PostgreSQL actief was. Alleen de antwoordstatus testen had dit gemist.
+
+Koppelen, voltooien en activering bevestigen eisen nu een geslaagde claimstap.
+Een weigering breekt de bestaande collectietransactie af en annuleert ook haar
+accountdeelnemer. De bestaande 409 blijft een verzoekconflict; er wordt geen
+algemene opslagstoring van gemaakt. De gewone uitnodigingslezingen houden hun
+bestaande uitkomsten. Er is geen nieuwe transactiemotor of toegangseigenaar.
+
+De PostgreSQL-proef laat een tweede productieproces intrekken terwijl de eerste
+precies vóór zijn activeringscommit wacht. Zij leest onafhankelijk de database:
+geen actieve personeelsplek en geen arbeidsrelatie. Een koude herstart houdt
+de toegang dicht en weigert de oude aanname. Gelijktijdig geldig herstel,
+SQL-weigering, herstart, beëindiging en de gerichte opslagproeven blijven groen.
+
+## 110. Een complete back-up bevat geen gemengde SQLite-generaties
+
+De herstelproef reproduceerde stil gegevensverlies: een oude lezer hield een
+commit in de WAL; tussen het kopiëren van de database en haar WAL deed een
+andere verbinding een checkpoint en een nieuwe write. De teruggezette database
+was technisch integer, maar bevatte een combinatie die nooit de actuele
+toestand was. De `.complete`-marker verhulde het verlies.
+
+De bestaande back-upvoorziening gebruikt nu SQLite's online backup-API.
+Accountdatabase, appdatabase en grootboek blijven apart
+bezit en worden elk zelfstandig herstelbaar gekopieerd; rowids blijven behouden.
+Een kapotte bron laat de vorige dag en tweede kopie intact. Overlappende lokale
+aanroepen delen één ronde en verloren leiderschap verhindert publicatie.
+Oudere dagsets blijven met hun bestaande WAL gecontroleerd. De integratieproef
+vond dat een extra leestransactie rond de asynchrone kopie een synchrone duurzame
+checkpoint kon blokkeren. Die extra grendel is verwijderd; SQLite bewaakt de
+consistente kopie zelf. Een afzonderlijke regressie bewaakt gelijktijdige
+duurzame checkpoint en back-up zonder dat de Promise eerst hoeft af te lopen.
+
+De regressie lokt de oude fout op alle drie databases uit. Een echte app wordt
+daarnaast teruggezet op een andere datamap nadat de oorspronkelijke map is
+verwijderd: login, documentverwijzing en documentinhoud blijven bruikbaar.
+Versleutelde security-rijen behouden hun keten, ook met een geblokkeerd
+checkpoint. Dit bewijst geen atomaire snapshot over databases en bestanden
+heen, geen PostgreSQL-back-up en geen productie- of offsitevrijgave.
+
+## 111. Contractinvoer en lege contractlezingen vervuilen geen loonbron
+
+De werkgevers- en kantoorroute zetten contracturen met `Number()` om. Tekst
+werd daardoor `NaN`, maar de gedeelde contractkeuring liet die waarde door:
+vergelijkingen met nul en tachtig weigeren `NaN` niet. Ook toetste de datumgrens
+alleen de schrijfwijze, zodat bijvoorbeeld 30 februari als contractdatum werd
+opgeslagen. De echte HTTP-proef reproduceert beide fouten op beide routes.
+
+De bestaande contracteigenaar weigert nu niet-eindige uren en kalenderdatums
+die niet bestaan, vóórdat hij een versie of opslagopdracht maakt. Dezelfde
+datumcontrole geldt voor een peildag. Bestaande schrikkeldagen, deeluren en een
+optionele contractomvang blijven bruikbaar. Afgekeurde invoer laat de bestaande
+versiegeschiedenis intact. Tarieven, bevoegdheden en goedkeuringsregels wijzigen
+niet.
+
+Een lege geschiedenislezing maakte daarnaast zelf een lege contractversie aan;
+een volgende nummerlijst toonde daardoor contract 1 zonder vastgelegd contract.
+De bestaande opslagdeur van Payroll heeft nu ook een niet-aanmakende lezing.
+Contractgeschiedenis, nummers en geldigheid gebruiken die deur; uitsluitend
+het vastleggen van een geldige versie maakt de collectie en rij aan. De proef
+bewaakt zowel een geheel lege opslag als een bestaande collectie van een ander.
+
+De regressies toetsen de domeintoestand en echte werkgever- en kantoor-API's.
+De bestaande samenstel-, loonrun-, route- en dossierproeven blijven onderdeel
+van de controle. Dit kwalificeert geen loonbetaling, fiscale jaargang of externe
+aangifte en verhoogt geen algemene productstatus.
+
+## 112. De brede backendproef gebruikt expliciete pasfixtures
+
+De Beproeving op `9d2cc949a` strandde op twee verhalen en twee positieve
+rolcontroles. De registratie vroeg een RTG-pas aan, maar verleent terecht geen
+betaalde pas: het nieuwe account bleef gratis. Daardoor rekende bestellen de
+bestaande gasttoeslag, weigerde de rittoegang en stopte het opbouwen van de
+websitefixture vóór de positieve controle. De financiële integriteitsproef
+slaagde; de rolproef vond geen ongeoorloofde toegang, maar bleef onbeslist voor
+die twee routes. Dat is geen volledig geslaagde backendkwalificatie.
+
+Het vaste verhaalaccount en het eigen positieve rolcontroleaccount krijgen nu
+uitsluitend in de expliciet aangewezen tijdelijke testdatamap de bestaande
+betaalde-pasfixture. De eigen API moet vervolgens de pas én hetzelfde account
+bevestigen. De helper weigert standaard- en productiedatamappen. De andere
+verhaalaccounts, stormregistraties en geldproefaccounts blijven gratis. De
+regressie draait alle zeven verhalen via de echte server, controleert de
+gasttoeslag en weigering van gratis rittoegang, en weigert een onbevestigde pas
+of bevestiging voor een ander account. De zelfstandige verhalendraaier krijgt
+dezelfde expliciete optie `--betaalde-testdatamap=...`.
+
+De workflow bewaart daarnaast de drie benoemde bewijsbestanden onder
+`.release/` in zijn runartefact. Voorheen sloeg de upload verborgen bestanden
+over, zodat herkomst, meting en oordeel ontbraken bij terughalen van de run.
+Een contracttoets bewaakt de export en de beperkte lijst bewijsbestanden.
+
+Dit herstelt de proefopstelling; productieprijzen, registratie, toegangsregels
+en prestatienormen veranderen niet. Een lokale betaalde-pasfixture bewijst
+geen echte betaling of lidmaatschapsuitgifte. De brede Beproeving en volledige
+CI moeten de geconsolideerde kandidaat opnieuw kwalificeren.
+
+## 113. Een botsend Service-zaaknummer overschaduwt geen bestaande hulpvraag
+
+De zaaknummerbron gebruikte slechts drie willekeurige bytes zonder controle
+tegen bestaande zaken. Een gecontroleerde herhaling van die bytes gaf twee
+verschillende melders hetzelfde nummer. De tweede zaak stond vooraan, waardoor
+opzoeken van het eerste nummer bij de tweede melder uitkwam. De ledenroute
+weigerde vervolgens terecht de inzage, maar de oorspronkelijke hulpvraag was
+langs zijn eigen nummer niet meer bereikbaar.
+
+Nieuwe nummers gebruiken 96 willekeurige bits en worden tegen de actuele
+Service-collectie gecontroleerd. Een botsing leidt tot een nieuwe poging; een
+vastgelopen bron wordt na een begrensd aantal pogingen geweigerd vóór opslag.
+De oude zaak en zijn tijdlijn blijven daarbij intact. Bestaande korte nummers
+worden niet hernummerd en blijven via dezelfde lezer bruikbaar. De routes
+behandelen nummers als verwijzingen; hun bestaande lengtebegrenzing laat de
+nieuwe vorm toe.
+
+De regressies injecteren dezelfde bytes, delen de actuele collectie tussen
+twee module-instanties en laten de nummerbron vastlopen. Ze controleren beide
+melders, behoud van de vorige zaak, het uitblijven van een opslagopdracht bij
+weigering en de leesbaarheid van oude verwijzingen. De bestaande Service-,
+meldings- en machtigingsproeven blijven onderdeel van de controle. Deze
+nummercontrole is geen nieuwe transactielaag of globale reserveringsdienst.
+Het nummerbeleid woont in `service/zaaknummer.js`, zonder eigen opslagdeur;
+de zaakeigenaar geeft de actuele collectie mee en blijft de enige schrijver.
+
+## 114. Kantoor rekent een transactiedag eenmaal per overzicht
+
+De geïsoleerde SQLite-storm op `597c6ffcd` verwerkt alle functionele verhalen,
+maar overschrijdt de bestaande grens voor de serverlus: 186,7 ms tegenover
+97,9 ms. De diagnostische profielrun toont onder andere herhaalde ICU-omzetting
+van dezelfde transactietijden in `kantoor/metrics-week.js`. Zeven volledige
+dagscans verdringen bij grotere lijsten telkens de begrensde formattercache.
+
+Het kantoor deelt elke order en rit nu eenmaal in de zeven gevraagde
+kalenderdagen in. Alleen de huidige aanroep bewaart deze indeling. Daggrenzen
+blijven bij de bestaande Amsterdamse tijdzonefunctie; de optelvolgorde en de
+groepspoort voor dag- en weekbedragen blijven gelijk. De regressie telt 600
+omzettingen voor 600 verschillende tijdstippen, tegenover 4200 vóór herstel,
+en controleert wintertijd, zomertijd, ongeldige invoer, voorrang van betaaldatum,
+kleine groepen, gewijzigde brondata en de overgang naar een volgende dag.
+
+De volledige CI vond tevens een verouderde opslagfixture in de verlofsaldoproef:
+de nagebouwde payroll-opslag kende de zuivere leesfunctie niet. Contracten en
+verzuim gebruiken in die proef nu de echte payroll-opslag; de eigen Vrijheid-
+collectie blijft bij haar afzonderlijke eigenaar. Er is geen terugval naar
+schrijvend lezen toegevoegd aan de productiecode.
+
+Deze gerichte verbetering bewijst nog niet dat de storm de prestatielat haalt.
+Daarvoor blijft een nieuwe geïsoleerde meting zonder profiler verplicht.
+
+## 115. Een fysieke WAL-barrière voor een duurzame netto-noop
+
+De storm op `f15cbb880` blijft functioneel groen en meet geen geheugengroei,
+maar haalt de prestatielat niet: verzoek-p99 233 ms, serverlus-p99 167,2 ms.
+Het afzonderlijke stormprofiel toont lange SQLite-commits en FULL-checkpoints.
+Een experiment met achtergrondcheckpoints gaf bij volledige writes geen winst
+en is niet in de backend opgenomen.
+
+Een duurzame opdracht die netto niets verandert gebruikte een volledige
+checkpoint als opslagbarrière. Een actieve oudere leessnapshot kon die
+bevestiging blokkeren. De SQLite-eigenaar schrijft nu een echte metadata-tik
+onder dezelfde FULL-synchronisatie. Volgens het bestaande SQLite-WAL-contract
+synchroniseert die schrijvende commit ook de eerdere WAL-frames. De oude
+lezer mag zijn eigen snapshot houden. De normale checkpoint- en back-uppoorten
+blijven hun eigen werk doen; een gedeeltelijke checkpoint blijft een weigering.
+
+De tik wisselt tussen nul en één onder de eigen sleutel `_duurzaam` in de
+bestaande meta-tabel. Hij verhoogt geen collectieversie en vereist geen nieuw
+bestandsformaat. Reguliere saves houden hun bestaande beleid. Iedere expliciet
+duurzame save bevat de fysieke write in dezelfde transactie, ook wanneer een
+auditopdracht netto niets verandert. De collectiepoort bevestigt haar noop met
+dezelfde barrière. Een genegeerde of geweigerde tik mag geen duurzaamheid
+bevestigen; bij een fout rolt de bijbehorende domeinwrite terug.
+
+De regressies gebruiken echte SQLite-verbindingen met actieve oude snapshots,
+controleren werkelijk nieuwe WAL-frames, injecteren SQL-weigering en negeren
+van de tik, en doden een schrijver met SIGKILL ná bevestiging. De bestaande
+FULL-/rollback-/audit-/multiwriterproeven blijven staan. Ook de financiële
+crashscenario's, notities, vooraf betalen en back-ups worden opnieuw beproefd.
+Procescrash en gecontroleerde synchronisatie zijn geen fysieke stroomuitvalproef.
+Een nieuwe geïsoleerde storm blijft nodig voordat prestatiewinst kan gelden.
+
+## 116. Dezelfde opslagtekst voor onveranderlijk V2-bewijs hergebruiken
+
+De fysieke barrière verlaagt de gemeten serverlus-p99 van 167,2 naar 133,7 ms
+op `52c74d4e3`. De storm blijft functioneel groen en meet geheugenhelling nul,
+maar verzoek-p99 233 ms en serverlus-p99 halen de oorspronkelijke doelen van
+144 en 64,8 ms nog niet. Geen meetlat of duurzaamheidsbeleid is verruimd.
+
+De bestaande JSON-cache hergebruikte ledger- en V3-records, terwijl nieuw
+V2-blobbewijs al diep bevroren was maar niet voor hergebruik werd aangemeld.
+Een grotere gemengde bewijstoestand viel daardoor terug op volledige native
+serialisatie. De ledgereigenaar meldt nu ook dat nieuwe record bij de bestaande
+onveranderlijkheidscontrole aan. Alleen de opslagtekst wordt hergebruikt;
+bewijsinhoud, hashes, bronbetekenis, rechten en opslagformaat blijven gelijk.
+Geladen of veranderlijke records krijgen geen automatische cacheverklaring.
+
+De uitgebreide echte-schrijverproef faalt op de vorige bron: de volledige
+toestand wordt nogmaals geserialiseerd. Na herstel slagen 91 gerichte proeven
+voor cache, native JSON-semantiek, versleutelde SQLite-opslag, FULL-commit,
+rollback, herstart, V2/V3, migratie en export. Een synthetische proef met 2000
+records en 2000 bewijsverwijzingen maakt exact dezelfde 2,5 MB opslagtekst;
+hergebruik verlaagt de lokale mediane omzetting van circa 3 naar 1 ms.
+Dat is diagnostiek, geen vervanging van de geïsoleerde prestatietoets.
+
+## 117. Bankinstellingen volledig keuren en hun audit afwachten
+
+Een opdracht met een geldige rente of tariefwaarde en een ongeldig later veld
+kon eerder al een deel van de bankregiestand wijzigen. Een latere save kon die
+afgewezen deelwijziging alsnog bewaren. De instellingseigenaar keurt nu eerst
+alle waarden in een afzonderlijk wijzigingsobject. Pas na volledige goedkeuring
+worden bestaande instellingen en de genoemde tarieven aangepast. Afgewezen
+invoer maakt ook geen ontbrekende standaardwaarden aan.
+
+De instellingenroute gebruikt nu dezelfde duurzame besluitfunctie als de
+andere bankregiehandelingen. Zij wacht op de uitvoeringsaudit en bevestigt pas
+na de gezamenlijke opslag; de schermmelding volgt daarna. Rente, walletplafond
+en puntenplafond blijven afzonderlijk in de bestaande audittekst staan. De
+bestaande autorisatie, bedragen en grenzen veranderen niet. Deze besluitfunctie
+belooft bij een auditstoring geen rollback; zij geeft dan geen succes terug.
+
+Vier nieuwe controles falen op de vorige bron. Na herstel slagen alle vijftien
+gerichte tests: drie gedeeltelijk ongeldige opdrachten laten niets achter,
+een geldige opdracht behoudt niet genoemde tarieven, en instelling plus audit
+delen één FULL-commit. Echte HTTP-antwoorden voor instellingen, ledenbank en
+noodstop overleven daarna SIGKILL en herstart op JSON en SQLite. Alleen eigen
+tijdelijke testdata is gebruikt, zonder externe betaling of productiewijziging.
+
+## 118. Dossierproef volgt de bestaande privacygrens
+
+De volledige appmeting op 597c6ffcd meet 114 ingangen: 113 zijn bewezen en
+App-dossier blijft open door één verouderde tekstverwachting. De API geeft
+terecht een 404 met "Deze app is niet beschikbaar."; de proef verwacht nog de
+interne melding van vóór de distributiepoort. Die poort verbergt ook het bestaan
+van private apps. De voltooiproef toetst nu het bestaande openbare antwoord,
+inclusief status en de afwezigheid van dossierinhoud. De productiecode verandert
+hiervoor niet.
+
+Een aanvullende HTTP-proef publiceert een echte private app en leest eerst het
+dossier als eigenaar. Een ander lid ontvangt daarna exact hetzelfde gesloten
+antwoord als bij een onbekende app. Alle twintig dossier-, privacy- en
+uitnodigingsproeven slagen. De oorspronkelijke controle op beschadigde bundels
+blijft intact; de nieuwe fixture volgt pas na die bestaande controleronde.
+Een nieuwe volledige appmeting blijft nodig voor een nieuwe platformuitspraak.
+
+## 119. Agentwerk begrenzen en voorbereidingen tussen checkouts coördineren
+
+De bestaande PR-voorbereiding bewaakte één gedeelde Git-map, terwijl meerdere
+RTG-taken ook in zelfstandige clones werken. Twee echte fixtureprocessen tonen
+dat beide daardoor gelijktijdig controles konden starten. Dezelfde uitvoerder
+pakt nu aanvullend een exclusief slot per host en gebruikersaccount. Een
+bezette host start geen controles en schrijft geen nieuw meetrapport. Bestaand
+groen bewijs wordt na verificatie wel hergebruikt, zonder hostslot.
+
+Het slot blijft staan bij onduidelijk eigenaarschap; leeftijd en een afwezige
+ouder bewijzen niet dat alle kindprocessen zijn gestopt. Normale afronding geeft
+alleen het eigen slot vrij. Het bestaande afbouwslot voor bronmuterende rondes
+blijft verantwoordelijk voor zijn eigen proceslijn; dit voorbereidingsslot
+vervangt die bronisolatie niet en omvat geen willekeurig gestarte tests.
+
+De bewijsplanner behandelt wijzigingen aan de PR-ingang, uitvoerder en
+slotmodule expliciet als wijzigingen aan de bewijsmachine: volledige CI blijft
+vereist. Een regressieproef toonde dat deze ingang eerder in de selectie ontbrak.
+De agentinstructies verwijzen gericht naar relevante context, bestaande
+eigenaars en bewijsselectie, met begrensd schrijfwerk, oorzaakanalyse vóór een
+herhaling en een concrete overdracht. Deze werkafspraken zijn geen technische
+afdwinging van ieder model, iedere menselijke handeling of productiebevoegdheid.

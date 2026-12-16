@@ -3,9 +3,9 @@
    hoort te landen.
 
    Het protocol, en het staat hier één keer zodat de requestcommit
-   (server/pg/verzoektransactie.js) en een accountmutatie buiten een HTTP-verzoek
-   (server/accounts/transactie.js, buitenVerzoek) het niet elk op hun eigen
-   manier doen:
+   (server/pg/verzoektransactie.js), een expliciete vroege collectiecommit en
+   een accountmutatie buiten een HTTP-verzoek (server/accounts/transactie.js,
+   buitenVerzoek) het niet elk op hun eigen manier doen:
 
      heeftWerk()        synchroon: raakte dit verzoek iets aan?
      pasToe(client)     binnen de open PostgreSQL-transactie, vóór COMMIT
@@ -27,6 +27,17 @@ function meld(wat, e) {
 
 function metWerk(lijst) {
   return (lijst || []).filter(d => d && d.fase === 'open' && d.heeftWerk());
+}
+
+function registreer(ctx, naam, d) {
+  if (!ctx || !ctx.open || !ctx.deelnemers) return false;
+  // Alleen een bevestigde vroege commit geeft de naam vrij voor een volgende
+  // werkkopie. Open, lopende of geannuleerde stappen zijn geen vrijgave.
+  const vorige = ctx.deelnemers.get(naam);
+  if (vorige && vorige.fase !== 'klaar') return false;
+  d.fase = 'open';
+  ctx.deelnemers.set(naam, d);
+  return true;
 }
 
 async function pasToe(lijst, client) {
@@ -57,4 +68,4 @@ function annuleer(lijst, commitVerstuurd) {
   }
 }
 
-module.exports = { metWerk, pasToe, publiceer, annuleer };
+module.exports = { metWerk, registreer, pasToe, publiceer, annuleer };

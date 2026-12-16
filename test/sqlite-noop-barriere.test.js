@@ -24,7 +24,7 @@ test('netto-noop bevestigt de laatste snapshot zonder de actieve lezer uit het W
     const voor = p.persistentieStand();
     assert.equal(p.saveDuurzaam().duurzaam, true, 'een actuele lezer blokkeert FULL niet');
     assert.equal(p.persistentieStand(), voor, 'geen extra economische write');
-    assert.deepEqual(p.checkpoints, ['PRAGMA wal_checkpoint(FULL)']);
+    assert.deepEqual(p.checkpoints, [], 'de fysieke FULL-write hoeft geen checkpoint te forceren');
     assert.equal(p.writer.prepare('PRAGMA synchronous').get().synchronous, 1);
     assert.equal(p.lees('ander').waarde, 2);
   } finally { p.conn.exec('ROLLBACK'); }
@@ -35,7 +35,7 @@ test('netto-noop bevestigt de laatste snapshot zonder de actieve lezer uit het W
 test('noop gebruikt FULL; backup blijft nieuwe RAM flushen en werkelijk TRUNCATE doen', t => {
   const p = setup(t);
   for (let i = 0; i < 3; i++) assert.equal(p.saveDuurzaam().duurzaam, true);
-  assert.deepEqual(p.checkpoints, Array(3).fill('PRAGMA wal_checkpoint(FULL)'));
+  assert.deepEqual(p.checkpoints, []);
   p.db.data.ander.waarde = 9; p.checkpoints.length = 0;
   assert.equal(p.checkpointSqlite(), true);
   assert.deepEqual(p.checkpoints, ['PRAGMA wal_checkpoint(TRUNCATE)']);

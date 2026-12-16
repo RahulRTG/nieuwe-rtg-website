@@ -3552,6 +3552,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['test/memberfactuur-basis.test.js', 'legt uitsluitend de historische contractfixture vast in een test-tempmap, voor de HTTP-proef van eigen factuurtoegang na contractafloop; geen nieuwe productaanroeper'],
     ['test/sqlite-duurzaam-sync.test.js', 'bewijst FULL vóór dezelfde atomaire commit, fouten zonder schijnsucces en duurzame herhaling zonder dubbel effect'],
     ['test/sqlite-noop-barriere.test.js', 'bewijst de echte FULL-noopbarrière met een actieve actuele lezer en behoud van de TRUNCATE-backupgrens'],
+    ['test/sqlite-fysieke-barriere.test.js', 'bewijst echte FULL-WAL-frames, stabiele oude lezers, SQL-weigering en SIGKILL bij duurzame herhaling; geen productaanroeper'],
     ['test/geldbeleid-opslagvlak.test.js', 'bewijst eigenaargerichte geldbeleidopslag binnen dezelfde duurzame buitenbundel, echte FULL-noopbarrières en fouten zonder vals succes; geen nieuwe productaanroeper'],
     ['test/trust-json-opslag.test.js', 'bewijst met echte SQLite dat gecertificeerde JSON-fragmenten FULL, rollback, encryptie en herstart niet veranderen; geen productaanroeper'],
     ['test/lib/lidbetaling-crashkind.js', 'geïsoleerd kindproces observeert de echte financiële FULL-commit en stopt op de lokale paid/punten-grens; geen productaanroeper'],
@@ -3650,6 +3651,8 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
        afgeschreven. Eenmaal betaald, tweemaal geboekt. */
     ['server/kern/assets.js', 'de servicefee: geind geld en het merkteken dat het geind is, horen als EEN duurzame commit te landen -- anders boekt de volgende ronde de kas nog een keer'],
     ['server/opzet/inzagespoor.js', 'het inzagejournaal: wie te horen krijgt dat een kluis is geopend, hoort dat spoor na een herstart terug te vinden -- en waar het spoor niet vaststaat, gaat de inzage niet door'],
+    ['server/kern/concern/aanname-herstel.js', 'brongebonden aanname: dienstverband en herstelbewijs delen dezelfde duurzame commit; een herhaling mag een beëindigde arbeidsrelatie nooit opnieuw maken'],
+    ['server/routes/supplier/werving/uitnodiging.js', 'personeelsclaim en productie-accountdeelnemer worden vóór het dienstverband samen bevestigd; test/aanname-accountcommit.pg.test.js bewijst rollback bij geweigerde accountactivering en herstel na een koude herstart'],
     ['test/idembundel.test.js', 'de toets die bewijst dat een genestelde bundel meedoet en dat een gewone bundel een geldcommit niet degradeert'],
     ['test/idem-beschermd.test.js', 'bewijst met een nagemaakte duurzame bundel dat beschermde ontvangst-migratie commit of rollback deelt; de test voert geen echte commit uit']
   ]);

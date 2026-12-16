@@ -152,7 +152,7 @@ function plan(opties) {
     verwijderd: new Set(wijziging.bestanden.filter((b) => b.verwijderd).map((b) => b.pad)) });
   const oordeel = risico.klasseVan(impact, ondergrens);
   const bewijsMachineGewijzigd = gewijzigd.some((pad) =>
-    /^(?:\.github\/workflows\/ci\.yml|\.nvmrc|package-lock\.json|scripts\/(?:plan|evidence|evidence-base|evidence-gate|browser-host|test-runner|e2e)\.js|scripts\/lib\/(?:bewijsboek|evidence-dag|repository-snapshot|werkelijkheid|risico|semdiff)\.js|test\/helper\.js)$/.test(pad));
+    /^(?:\.github\/workflows\/ci\.yml|\.nvmrc|package-lock\.json|scripts\/(?:plan|pr-ready|evidence|evidence-base|evidence-gate|browser-host|test-runner|e2e)\.js|scripts\/lib\/(?:bewijsboek|pr-voorbereiding|voorbereidingsslot|evidence-dag|repository-snapshot|werkelijkheid|risico|semdiff)\.js|test\/helper\.js)$/.test(pad));
 
   const toetsen = toetsenlijst.map((toets) => {
     const omgeving = bb.omgevingVoor(toets, volledigOmgeving);

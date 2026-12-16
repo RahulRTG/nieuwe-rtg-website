@@ -33,8 +33,9 @@ const leeg = maakBeleid({});
 function wereld() {
   const bak = {};
   const opslag = { bak: (n) => bak[n] || (bak[n] = {}) };
-  const contracten = maakContracten({ opslag, save: () => {}, nu: () => '2026-01-01T08:00:00.000Z' });
-  const verzuim = maakVerzuim({ opslag, save: () => {}, nu: () => '2026-01-01T08:00:00.000Z' });
+  const payrollOpslag = require('../server/kern/payroll/opslag')({ db: { data: {} } });
+  const contracten = maakContracten({ opslag: payrollOpslag, save: () => {}, nu: () => '2026-01-01T08:00:00.000Z' });
+  const verzuim = maakVerzuim({ opslag: payrollOpslag, save: () => {}, nu: () => '2026-01-01T08:00:00.000Z' });
   const bron = maakSaldobron({ bronnen: () => ({ payrollOS: { contracten, verzuim } }) });
   return { contracten, verzuim, bron, opslag };
 }

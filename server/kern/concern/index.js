@@ -53,11 +53,11 @@ module.exports = (ctx) => {
      ledensleutel ook als codenaam (zie `wie()` in ./employment.js). */
   koppelConcernDeel(require('./employment')(Object.assign({}, k, { codenaamVan: ctx.codenaamVan })));
   koppelConcernDeel(require('./scope')(k));
-  /* De collectietransactie gaat ALLEEN naar de uitnodiging, en niet in `k`:
+  /* De collectietransactie gaat naar uitnodiging en aanname, niet in `k`:
      `k` werd vroeger aan het eind op de kern gezet, en dan reikte elk ander domein er
      ongevraagd naar (de domeingrens ving dat bij werving). */
   koppelConcernDeel(require('./uitnodiging')(Object.assign({}, k, { bewerkCollectie: ctx.bewerkCollectie })));
-  koppelConcernDeel(require('./aanname')(k));
+  koppelConcernDeel(require('./aanname')(Object.assign({}, k, { bewerkCollectie: ctx.bewerkCollectie })));
   koppelConcernDeel(require('./readiness')(k));
   koppelConcernDeel(require('./verandering')(k));
   /* Document Intelligence en Discovery komen als LAATSTE: zij lezen alles wat

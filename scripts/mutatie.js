@@ -416,12 +416,22 @@ process.on('exit', zetTerug);
    in spawnSync -- ik dacht dat hij niets deed, maar hij stond te wachten.
 
    De NULMETING mag lang duren (vier minuten): een echte toets kan traag zijn en
-   die uitslag is de voorwaarde voor al het andere. Een MUTATIERONDE krijgt anderhalve
-   minuut: die toets is net zonder mutatie binnen de tijd groen geworden, dus als
-   hij nu niet afkomt, is dat de mutatie en geen traagheid. Zonder dat onderscheid
-   kost een enkel vastlopend bestand negen keer vier minuten. */
+   die uitslag is de voorwaarde voor al het andere. Een MUTATIERONDE begint bij
+   anderhalve minuut; bronmutaties nemen een langere gemeten nulproef mee in
+   hun begrensde budget. Zo krijgt een snelle toets geen vier minuten voor
+   elke vastloper en wordt een langzame groene keten niet bij voorbaat afgebroken. */
 const WACHT_NUL = 240000;
 const WACHT_MUTATIE = 90000;
+
+/* Een geldige nulproef kan langer dan 90 seconden duren. De mutant mag niet
+   al daardoor stranden: gebruik de gemeten duur met marge, maximaal dezelfde
+   vier minuten als de nulproef. Een time-out blijft onvolledig bewijs. */
+function wachtVoorMutatie(nul) {
+  const ms = Date.parse(nul.klaarOp) - Date.parse(nul.gestartOp);
+  return Number.isFinite(ms) && ms > 0
+    ? Math.min(WACHT_NUL, Math.max(WACHT_MUTATIE, Math.ceil(ms * 1.5) + 5000))
+    : WACHT_MUTATIE;
+}
 
 /* `forceer` zet --test-force-exit erbij: de draaier stopt zodra de toetsen klaar
    zijn, ook als er nog een handle openstaat. Alleen gebruikt om NA een time-out te
@@ -548,7 +558,8 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
   const overgeslagen = over ? Number(over[1]) : 0;
   return { gezakt, toetsen, overgeslagen, alGeslagen: toetsen > 0 && overgeslagen >= toetsen,
     tijdout: !!(r.error && r.error.code === 'ETIMEDOUT'), status: r.status, signal: r.signal,
-    error: r.error ? r.error.code || 'PROCESS_ERROR' : null, gestartOp, klaarOp: new Date().toISOString(),
+    error: r.error ? r.error.code || 'PROCESS_ERROR' : null,
+    tijdlimietMs: wacht || WACHT_NUL, gestartOp, klaarOp: new Date().toISOString(),
     stdoutSha256: require('crypto').createHash('sha256').update(uit).digest('hex'),
     stderrSha256: require('crypto').createHash('sha256').update(String(r.stderr || '')).digest('hex') };
 }
@@ -574,6 +585,12 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  // Deze HTTP-proef laadt haar scenario via test/lib. Haar onderwerp is het
+  // daadwerkelijke sollicitatiebesluit, met echte PostgreSQL voor de nulproef.
+  ['sollicitatie-aanname-http.pg.test.js', ['server/routes/supplier/werving/sollicitaties.js']],
+  // De productieproef start haar domein in een apart proces. De vroege
+  // collectiecommit moet daar de accountdeelnemer werkelijk meenemen.
+  ['aanname-accountcommit.pg.test.js', ['server/db/collectie-postgres.js']],
   // Deze toetsen importeren via een doorgeefmodule of laden VM-bronnen uit
   // een namenlijst. Muteer het gedrag dat ze werkelijk uitvoeren.
   ['website-source-hash.test.js', ['scripts/lib/schermbron-hash.js']],
@@ -1965,7 +1982,7 @@ function proefPuur(naam, posities, forceer) {
             : spawnSync('node', ['--check', p], { cwd: WORTEL, encoding: 'utf8' }).status === 0;
           if (!geldig) return null;    // mutatie brak de syntaxis: telt niet
           geprobeerd++;
-          const na = draaiToets(bestand, null, WACHT_MUTATIE, forceer);
+          const na = draaiToets(bestand, null, wachtVoorMutatie(nul), forceer);
           const schade = bijwerkingVan(voor, bronStand(p));
           if (schade.length) {
             herstelBron(voor, schade);
@@ -2199,10 +2216,7 @@ function laadGericht(bestand) {
     declarationSha256: sha256(fs.readFileSync(bestand)) };
   return { ...spec, evidenceDirectory: bewijs, binding };
 }
-function gerichteAssertie(tap, verwacht) {
-  return String(tap).split(/(?=^not ok |^ok |^# tests |^1\.\.)/m)
-    .some(blok => blok.startsWith('not ok ') && /code: ['\"]ERR_ASSERTION['\"]/.test(blok) && blok.includes(verwacht));
-}
+const gerichteAssertie = require('./lib/tap-assertie');
 function proefGericht(proef, spec) {
   const { bron, mutant } = gerichteBron(proef), absoluut = path.join(WORTEL, proef.module);
   const prefix = path.join(spec.evidenceDirectory, path.basename(proef.test));
@@ -2220,7 +2234,7 @@ function proefGericht(proef, spec) {
   if (groen(nul)) {
     const voor = bronStand(absoluut);
     mutantRun = metMutatie(absoluut, mutant, () => draaiToets(path.join(WORTEL, proef.test), null,
-      WACHT_MUTATIE, false, prefix + '.mutant'));
+      wachtVoorMutatie(nul), false, prefix + '.mutant'));
     const schade = bijwerkingVan(voor, bronStand(absoluut));
     if (schade.length) { herstelBron(voor, schade); staat = 'bijwerking'; evidence.bijwerking = schade; }
     else if (fs.readFileSync(absoluut, 'utf8') !== bron) throw Error('Mutatiebron niet hersteld: ' + proef.module);
@@ -2439,7 +2453,7 @@ if (require.main === module) {
   console.log('\n  Uitslag in MUTATIES.json; npm run bewijs zet hem in BEWIJS.md.\n');
 }
 
-module.exports = { gerichteAssertie, gerichteBron, laadGericht, proefGericht, OPERATOREN, muteer, codemasker, modulesVan, UITSLAG, VOORTGANG, NIET_MUTEREN,
+module.exports = { wachtVoorMutatie, gerichteAssertie, gerichteBron, laadGericht, proefGericht, OPERATOREN, muteer, codemasker, modulesVan, UITSLAG, VOORTGANG, NIET_MUTEREN,
   DUN_ONDER, dekkingVan, overleverTelling,
   SPOOR, ruimEerderOp, schrijfSpoor, metMutatie, DEUREN,
   /* draaiToets naar buiten, zodat scripts/outputproef.js hem kan gebruiken in

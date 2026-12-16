@@ -222,11 +222,9 @@ function annuleerAchtergrond() { achtergrondEffecten = null; }
    heeft geen commit meer voor zich, dus daar mag niemand zich nog aanmelden. */
 function registreerDeelnemer(naam, d) {
   const ctx = huidige();
-  if (!ctx || !ctx.open || !ctx.deelnemers || ctx.deelnemers.has(naam)) return false;
+  if (!ctx || !ctx.open) return false;
   eisMutatieOpen(ctx);
-  d.fase = 'open';
-  ctx.deelnemers.set(naam, d);
-  return true;
+  return deelnemers.registreer(ctx, naam, d);
 }
 function deelnemersMetWerk(ctx) {
   return ctx && ctx.deelnemers ? deelnemers.metWerk([...ctx.deelnemers.values()]) : [];

@@ -106,7 +106,7 @@ module.exports = function maakOpslag({ db }) {
      Dat is domeinkennis en hoort dus bij de aanroeper te blijven -- zou de
      basislijst hier staan, dan wist de opslaglaag ineens wat een looncomponent
      is, en dat is precies de vermenging die dit contract moet voorkomen. */
-  function bak(sleutel, zaai) {
+  function collectie(sleutel, zaai, schrijven) {
     const spec = REGISTER[sleutel];
     if (!spec) {
       throw new Error('payroll/opslag: "' + sleutel + '" staat niet in het register. ' +
@@ -117,11 +117,17 @@ module.exports = function maakOpslag({ db }) {
       ? Array.isArray(huidig)
       : (huidig && typeof huidig === 'object' && !Array.isArray(huidig));
     if (!goed) {
-      db.data[sleutel] = spec.soort === 'lijst' ? [] : {};
+      const leeg = spec.soort === 'lijst' ? [] : {};
+      if (!schrijven) return leeg;
+      db.data[sleutel] = leeg;
       if (typeof zaai === 'function') zaai(db.data[sleutel]);
     }
     return db.data[sleutel];
   }
+
+  const bak = (sleutel, zaai) => collectie(sleutel, zaai, true);
+  // Een ontbrekende collectie lezen zaait niets in de opgeslagen toestand.
+  const lees = sleutel => collectie(sleutel, null, false);
 
   /* ----------------------------------------------------------------------------
      WAT PAYROLL VAN ANDEREN LEEST, en nergens schrijft. Twee plekken, allebei
@@ -137,7 +143,7 @@ module.exports = function maakOpslag({ db }) {
     klokVan: (code) => (db.data.klok || {})[String(code).toUpperCase()]
   };
 
-  return { bak, vreemd, REGISTER, NIET_GEBOUWD };
+  return { bak, lees, vreemd, REGISTER, NIET_GEBOUWD };
 };
 
 module.exports.REGISTER = REGISTER;

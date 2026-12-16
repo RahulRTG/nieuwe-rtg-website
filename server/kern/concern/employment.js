@@ -46,7 +46,7 @@ module.exports = (ctx) => {
 
   const nu = () => new Date().toISOString();
 
-  const bak = () => opslag.tak('employments');
+  const bak = () => opslag.leesTak('employments');
 
   const vind = (id) => bak()[String(id || '')] || null;
 
@@ -109,7 +109,7 @@ module.exports = (ctx) => {
       scope: b.scope && typeof b.scope === 'object' ? b.scope : null,
       gemaakt: nu()
     };
-    bak()[e.id] = e;
+    opslag.tak('employments')[e.id] = e;
     save();
     return { ok: true, employment: beeld(e) };
   }

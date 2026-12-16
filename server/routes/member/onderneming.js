@@ -41,9 +41,9 @@ module.exports = (kern) => {
   }
   const nietGevonden = { status: 404, error: 'Deze onderneming staat niet op uw naam.' };
 
-  /* De rechtsvormen als keuzelijst -- zonder inlog, want het is voorlichting
-     en geen bedrijfsdata. Wat een B.V. van een stichting onderscheidt hoort
-     iemand te kunnen lezen vóórdat hij een account heeft. */
+  /* De rechtsvormen als keuzelijst: voorlichting, met een gratis RTG-account
+     toegankelijk volgens het eigenaarsbesluit van 19 oktober 2026. Een
+     gezinsprofiel is geen eigen account en opent deze route niet. */
   /* Nederland en het buitenland staan in EEN lijst, elk met hun land erbij.
      Met ?land=DE komt alleen dat land -- en voor een land dat wij niet kennen
      komt er geen halve Nederlandse lijst maar een eerlijk "wij weten het niet";

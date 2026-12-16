@@ -28,14 +28,17 @@ function fixture(t, bronnen = {}) {
   git(['-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'fixture']);
   fs.mkdirSync(path.join(root, '.release'));
   const hostslot = path.join(root, '.release/host.lock');
-  function start(opties = {}) {
+  function start(opties = {}, naHost = '') {
     const config = { root, hostslot, bronstappen: [{fase:'bron', id:'bron', script:'bron.js', args:[]}],
       stappen: [['Frontend bouwen', process.execPath, ['bouw.js']], ['Dure stap', process.execPath, ['duur.js']]],
       ...opties };
     const env = { ...process.env, RTG_AFBOUW_SLOT:path.join(root,'.release/afbouw.lock'),
       RTG_AFLOOP_PAD:path.join(root,'.release/afloop.json') };
     for (const k of ['RTG_VOORBEREIDING_LEASE','RTG_AFBOUW_RUN_ID','RTG_AFBOUW_SLOT_ACTIEF','NODE_TEST_CONTEXT']) delete env[k];
-    const code = `require(${JSON.stringify(gate)}).hoofd([],${JSON.stringify(config)})
+    const wikkel = naHost ? `const s=require(${JSON.stringify(require.resolve('../scripts/lib/voorbereidingsslot'))});
+      const origineel=s.metHost;s.metHost=async(r,w,o)=>{const uit=await origineel(r,w,o);
+        if(o?.hostslot===${JSON.stringify(config.hostslot)}){${naHost}}return uit;};` : '';
+    const code = wikkel + `require(${JSON.stringify(gate)}).hoofd([],${JSON.stringify(config)})
       .then(()=>console.log('KLAAR')).catch(e=>{console.error(e.message);process.exitCode=e.exitCode||1;});`;
     const proces = spawn(process.execPath, ['-e', code], { env, stdio:['ignore','pipe','pipe'] });
     let stdout = '', stderr = '';
@@ -97,6 +100,25 @@ test('een gewijzigde bouwstempel stopt vóór dure proeven en vóór groen bewij
   assert.equal(fs.existsSync(f.pad('duur')),false);
   assert.equal(fs.existsSync(f.pad('release-gate-bewijs.json')),false);
   assert.equal(lees(f.pad('afloop.json')).stand,'FAILED');
+});
+
+test('de bestaande afbouwgrendel blijft bezet tussen hostopruiming en bewijspublicatie', async t => {
+  const f = fixture(t);
+  const volgende = `require(${JSON.stringify(gate)}).hoofd([],{root:${JSON.stringify(f.root)},
+    hostslot:${JSON.stringify(f.hostslot)}}).catch(e=>{console.error(e.message);process.exitCode=1;});`;
+  const haak = `const fs=require('node:fs');
+    const bezet=fs.existsSync(process.env.RTG_AFBOUW_SLOT);
+    const tweede=require('node:child_process').spawnSync(process.execPath,['-e',${JSON.stringify(volgende)}],
+      {env:process.env,encoding:'utf8',timeout:5000});
+    fs.writeFileSync(${JSON.stringify(f.pad('publicatie.json'))},JSON.stringify({bezet,status:tweede.status,stderr:tweede.stderr}));`;
+  const r = await f.start({},haak).einde;
+  assert.equal(r.status,0,r.stderr);
+  const tussen = lees(f.pad('publicatie.json'));
+  assert.equal(tussen.bezet,true);
+  assert.equal(tussen.status,1);
+  assert.match(tussen.stderr,/vorige ronde loopt nog/);
+  assert.equal(lees(f.pad('release-gate-bewijs.json')).geslaagd,true);
+  assert.equal(fs.existsSync(f.pad('afbouw.lock')),false);
 });
 
 test('tijdoverschrijding blijft rood als het kind vrijwillig nul teruggeeft', async t => {

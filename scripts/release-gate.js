@@ -91,24 +91,24 @@ async function hoofd(args, opties = {}) {
     throw new Error('Gebruik release-gate.js [--productie].');
   const root = opties.root || ROOT, productie = args.includes('--productie');
   const rapport = path.join(root, '.release', 'release-gate-bewijs.json');
-  let begonnen = false;
+  let begonnen = false, vrij;
   try {
     const bewijs = await slots.metHost(root, async () => {
-      const vooraf = afloop.magStarten();
-      if (!vooraf.mag) throw new Error(afloop.diagnose(vooraf, afloop.lees()));
-      archiveer(root);
-      begonnen = true;
-      const gestart = new Date().toISOString();
-      const vroeg = await P.bronpoort(root, { release: true,
-        stappen: opties.bronstappen, signaal: opties.signaal });
-      const bron = vroeg.kandidaat;
-      P.zelfde(root, bron);
-      // De hostlease bezit signalen en wacht op de kindgroepen. De oudere
-      // afbouwgetuige mag die opruiming niet met process.exit onderbreken.
-      const vrij = pak(productie ? 'productiereleasepoort' : 'releasepoort', { signalen: false });
-      const kindBasis = { ...process.env, RTG_AFBOUW_RUN_ID: afloop.lees().runId };
-      const controles = [];
       try {
+        const vooraf = afloop.magStarten();
+        if (!vooraf.mag) throw new Error(afloop.diagnose(vooraf, afloop.lees()));
+        archiveer(root);
+        begonnen = true;
+        const gestart = new Date().toISOString();
+        const vroeg = await P.bronpoort(root, { release: true,
+          stappen: opties.bronstappen, signaal: opties.signaal });
+        const bron = vroeg.kandidaat;
+        P.zelfde(root, bron);
+        // De hostlease bezit signalen en wacht op de kindgroepen. De oudere
+        // afbouwgetuige mag die opruiming niet met process.exit onderbreken.
+        vrij = pak(productie ? 'productiereleasepoort' : 'releasepoort', { signalen: false });
+        const kindBasis = { ...process.env, RTG_AFBOUW_RUN_ID: afloop.lees().runId };
+        const controles = [];
         for (const [naam, commando, argv] of opties.stappen || stappenVoor(productie)) {
           P.zelfde(root, bron);
           console.log('\n=== ' + naam + ' ===');
@@ -130,7 +130,10 @@ async function hoofd(args, opties = {}) {
           voorbereiding: { ronde: vroeg.ronde, rapportHash: vroeg.rapportHash,
             pad: path.relative(root, vroeg.rapportPad) }, controles };
         return bewijs;
-      } finally { vrij(); }
+      } catch (e) {
+        if (begonnen) archiveer(root);
+        throw e;
+      }
     }, { hostslot: opties.hostslot, signaal: opties.signaal });
     // Publiceer pas wanneer ook de procesopruiming aantoonbaar klaar is.
     P.zelfde(root, bewijs.kandidaat);
@@ -139,8 +142,12 @@ async function hoofd(args, opties = {}) {
     return bewijs;
   } catch (e) {
     // Ook falende/onderbroken opruiming mag geen nieuw groen bewijs achterlaten.
-    if (begonnen) archiveer(root);
+    if (vrij) archiveer(root);
     throw e;
+  } finally {
+    // De bestaande afbouwgrendel blijft ook tijdens publicatie of archivering
+    // van ons bewijs bezet. Een opvolger mag onze bestanden niet overnemen.
+    if (vrij) vrij();
   }
 }
 

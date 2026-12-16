@@ -96,19 +96,34 @@ test('een ronde die niets draaide, is ook niet gemeten', () => {
 });
 
 test('een ronde met echte beweringen is groen, en telt ze', () => {
-  const uit = duidUitslag('# tests 20\n# pass 20\n# fail 0\n# skipped 0\n');
+  const uit = duidUitslag('# tests 20\n# pass 20\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n');
   assert.equal(uit.staat, 'GROEN');
   assert.equal(uit.beweringen, 20);
 });
 
-test('deels overgeslagen telt als groen zolang er echt iets is gedraaid', () => {
-  /* De schermtoets slaat zichzelf over zonder browser terwijl de pure toets
-     ernaast wel draait. Dat is een gemeten control met een gat, en het gat
-     staat erbij -- anders zou een control met een e2e ernaast nooit groen
-     kunnen worden op een machine zonder browser. */
+test('dubbele, afgebroken of ongeldige TAP-samenvattingen zijn geen groen bewijs', () => {
+  const groen = '# tests 1\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n';
+  for (const veld of ['tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo']) {
+    for (const extra of ['0', '1', '-1', 'ongeldig'])
+      assert.notEqual(duidUitslag(groen + '# ' + veld + ' ' + extra + '\n').staat, 'GROEN', veld + ' ' + extra);
+    assert.notEqual(duidUitslag(groen.replace(new RegExp('^# ' + veld + ' .*\\n', 'm'), '')).staat, 'GROEN', 'ontbreekt ' + veld);
+  }
+  assert.notEqual(duidUitslag(groen.replaceAll(' 1\n', ' 9007199254740992\n')).staat, 'GROEN');
+});
+
+test('T19: deels overgeslagen is geen groen volgens de verplichte RS-5-ondergrens', () => {
+  // De eerdere verwachting stond gedeeltelijk bewijs toe. RS-5 paragraaf 7E
+  // vereist alle verplichte controles; het gemeten deel blijft wel zichtbaar.
   const uit = duidUitslag('# pass 17\n# fail 0\n# skipped 1\n');
-  assert.equal(uit.staat, 'GROEN');
+  assert.equal(uit.staat, 'niet gemeten');
   assert.equal(uit.overgeslagen, 1);
+});
+
+test('T19: afgebroken, tegenstrijdige en mislukte uitslagen worden nooit groen', () => {
+  for (const tekst of ['# pass 17\n', '# tests 18\n# pass 17\n# fail 0\n# skipped 0\n',
+    '# tests 20\n# pass 20\n# fail 0\n# skipped 0\n# todo 1\n',
+    '# tests 20\n# pass 20\n# fail 1\n# skipped 0\n'])
+    assert.notEqual(duidUitslag(tekst).staat, 'GROEN');
 });
 
 /* ---------- de derde stand: ontworpen maar niet in bedrijf ---------- */

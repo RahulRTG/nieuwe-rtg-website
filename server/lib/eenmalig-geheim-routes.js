@@ -10,20 +10,6 @@ const ROUTES = new Set([
   // App-uitnodigingen tonen het 192-bit geheim eenmaal. Geen retrycache mag het bewaren.
   'POST /api/appstore/uitgever/toegang/uitnodigen',
   'POST /api/appstore/persoon/toegang/uitnodigen',
-  // De domeinbon controleert eerst de actuele rol; een antwoordcache mag die niet overslaan.
-  'POST /api/bedrijf/praktijk/delen',
-  'POST /api/bedrijf/praktijk/leverancier',
-  'POST /api/bedrijf/praktijk/betaalverzoek',
-  'POST /api/werk-leverancier/beeld',
-  'POST /api/werk-leverancier/besluit',
-  'POST /api/werk-gast/betaling/start',
-  'POST /api/werk-gast/betaling/status',
-  'POST /api/bedrijf/praktijk/inrichten',
-  'POST /api/bedrijf/praktijk/aanbod',
-  'POST /api/bedrijf/praktijk/vraag',
-  'POST /api/bedrijf/praktijk/stap',
-  'POST /api/werk-gast/beeld',
-  'POST /api/werk-gast/besluit',
   /* Account- en personeelsroutes geven een sessie/PIN eenmalig terug. Een
      generieke retrycache zou die na intrekking vóór de echte deur herhalen. */
   'POST /api/auth/register',
@@ -185,7 +171,8 @@ const ROUTES = new Set([
   'POST /api/foundation/gezin/sessie/verleng',
   /* De sessiestroom (kern/sessiestroom.js): een kortlevend stroomticket voor een
      live-stroom of video, en het belticket van een klas. */
-  'POST /api/stroom/ticket', 'POST /api/foundation/school/belkanaal/ticket'
+  'POST /api/stroom/ticket', 'POST /api/foundation/school/belkanaal/ticket',
+  ...require('./antwoordcache-werk')
 ]);
 
 const isEenmalig = (methode, pad) => ROUTES.has(

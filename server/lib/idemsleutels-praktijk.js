@@ -6,4 +6,5 @@ for (const p of ['beeld', 'inrichten', 'aanbod', 'vraag', 'stap', 'delen', 'leve
 for (const p of ['beeld','besluit']) SLEUTELS['POST /api/werk-leverancier/'+p] = p === 'beeld' ? { leest:true } : { zelfdeVerzoek:true };
 SLEUTELS['POST /api/werk-gast/betaling/start'] = { zelfdeVerzoek:true };
 SLEUTELS['POST /api/werk-gast/betaling/status'] = { zelfdeVerzoek:true };
+SLEUTELS['POST /api/bedrijf/ondernemen/grootboek/beeld'] = { leest: true };
 module.exports = { SLEUTELS };

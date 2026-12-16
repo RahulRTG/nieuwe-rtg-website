@@ -52,7 +52,7 @@ module.exports = (kern) => {
   });
 
   const sctx = { app, db, save, crypto, schoon, kern, W, nu, rid, dag, ruimteVan, beheerVan, lidVan, eigenVeld, sleutels,
-    workLoopSource:kern.workLoopSource,loopFabric:kern.loopFabric };
+    workLoopSource:kern.workLoopSource,loopFabric:kern.loopFabric, productieIdentiteit };
 
   // de deellagen; de volgorde is gedrag (rollen zet de poort die de rest
   // gebruikt, en start zet de blokkenregistratie waar de rest zich op meldt)
@@ -117,6 +117,7 @@ module.exports = (kern) => {
      save() in. */
   require('./gevolg')(sctx);
   Object.assign(sctx, require('./praktijk')(sctx));
+  require('./ondernemen-grootboek')(sctx);
   sctx.hangProductieIdentiteit = productieIdentiteit.hang;
   sctx.leesExperienceWerkruimte = require('./experience')(sctx, productieIdentiteit);
   sctx.commandTransport = () => productieIdentiteit.productie ? 'experience' : 'legacy';

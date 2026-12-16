@@ -142,6 +142,38 @@ for (const cow of [false, true]) test(`eigen volwassen beheerder: echte passkey,
   assert.deepEqual(new Set(w.verversingen.map(x => x[0])), new Set(['foundation', 'webauthn']));
 });
 
+test('eigen passkeysessie importeert en trekt in met stabiele ontvangsten en zonder hercreatie', async t => {
+  const w = await wereld(t, { cow:true }), token = await w.open();
+  const toestemming = { doel:DOEL, consentRevisie:'leeg', verzoekId:crypto.randomUUID(),
+    aan:true, bevestig:'TOESTEMMING' };
+  const c = await w.prive('toestemming', token, toestemming);
+  assert.equal(c.status, 200);
+  const naConsent = kopie(w.db.data);
+  assert.deepEqual(await w.prive('toestemming', token, toestemming), c);
+  assert.deepEqual(kopie(w.db.data), naConsent);
+  const invoer = { doel:DOEL, revisie:w.profiel().steun.revisie, verzoekId:crypto.randomUUID(),
+    bevestig:'IMPORT', eigendom:'van-mij', regels:[{ d:`${jaar}-01-01`, m:0 }] };
+  const r = await w.prive('import', token, invoer);
+  assert.equal(r.status, 200);
+  const naImport = kopie(w.db.data);
+  assert.deepEqual(await w.prive('import', token, invoer), r);
+  assert.deepEqual(kopie(w.db.data), naImport);
+  assert.equal((await w.prive('import', token, { ...invoer, regels:[{ d:`${jaar}-01-01`, m:1 }] })).status, 409);
+  assert.deepEqual(kopie(w.db.data), naImport);
+  assert.equal((await w.prive('historie', token)).body.regels.length, 1);
+  assert.deepEqual(kopie(w.db.data), naImport, 'historie lezen verandert geen bron');
+  const intrekken = { doel:DOEL, consentRevisie:c.body.consentRevisie,
+    verzoekId:crypto.randomUUID(), aan:false, bevestig:'WIS' };
+  const weg = await w.prive('toestemming', token, intrekken);
+  assert.equal(weg.status, 200);
+  const naIntrekken = kopie(w.db.data);
+  assert.deepEqual(await w.prive('toestemming', token, intrekken), weg);
+  assert.deepEqual(kopie(w.db.data), naIntrekken);
+  assert.equal((await w.prive('import', token, invoer)).status, 409);
+  assert.deepEqual((await w.prive('historie', token)).body.regels, []);
+  assert.deepEqual(kopie(w.db.data), naIntrekken, 'een oude import maakt ingetrokken inhoud niet opnieuw');
+});
+
 test('doel, sessie, profielversie, origin en user verification blijven aan de echte ceremonie gebonden', async t => {
   const w = await wereld(t);
   for (const wijzig of [

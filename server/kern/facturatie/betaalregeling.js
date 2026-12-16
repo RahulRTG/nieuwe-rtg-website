@@ -40,7 +40,7 @@ module.exports = ({ vind, save, crypto, nu, inBundel }) => {
     return { ok: true, plan, bronVersie: hash({ f, plan }),
       let: 'Dit legt uw opgave van het klantakkoord vast. De factuur blijft ongewijzigd. Een nieuwe afspraak vervangt de eerdere planning en bewaart de historie.' };
   }
-  function wijzig(b) {
+  function regelingBoek(b) {
     if (!inBundel?.({ duurzaam: true })) return fout('Een betaalafspraak vraagt duurzame opslag.', 503);
     const p = voorbereiding(b); if (p.error) return p;
     if (b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele voorbeeld van de betaalafspraak.', 409);
@@ -49,5 +49,5 @@ module.exports = ({ vind, save, crypto, nu, inBundel }) => {
     if (typeof save.sleutels === 'function') save.sleutels(['facturen']); else save();
     return { ok: true, factuurId: f.id, betaalregeling: beeld(f) };
   }
-  return { betaalregeling: beeld, regelingVoorbeeld: voorbereiding, regelingInBundel: wijzig };
+  return { betaalregeling: beeld, regelingVoorbeeld: voorbereiding, regelingInBundel: regelingBoek };
 };

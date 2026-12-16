@@ -28,7 +28,7 @@ module.exports = ({ lezen, save, inBundel, crypto, nu, opdrachten }) => {
         actief: koppelingen.some(x => x.id === k.id), bank: bankbron(k.boekingId, r) })),
       uitleg: 'Afstemming vergelijkt betaalopgaven met de RTG-rekening. Externe afschriftimport en een maandafsluiting staan hier los van.' };
   }
-  function voorbereiding(b) {
+  function afstemmingVoorbeeld(b) {
     const r = vind(b.entiteitId);
     if (!r) return fout('Deze entiteit heeft geen RTG-rekening.', 409);
     if (!b.actor || !b.bron?.factuurId) return fout('Een bevoegde persoon en actuele factuurbron zijn verplicht.', 403);
@@ -62,9 +62,9 @@ module.exports = ({ lezen, save, inBundel, crypto, nu, opdrachten }) => {
       let: b.soort === 'bank-koppel' ? 'Bevestig alleen als tegenpartij, referentie en bedrag bij deze opgave horen. Er wordt geen geld verplaatst.' :
         'Ontkoppelen bewaart de eerdere toewijzing en maakt het gereserveerde bedrag vrij. De betaalopgave blijft bestaan.' };
   }
-  function wijzig(b) {
+  function afstemmingBoek(b) {
     if (!inBundel?.({ duurzaam: true })) return fout('Afstemming vraagt duurzame opslag.', 503);
-    const p = voorbereiding(b); if (p.error) return p;
+    const p = afstemmingVoorbeeld(b); if (p.error) return p;
     if (b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele afstemmingsvoorbeeld.', 409);
     const r = vind(b.entiteitId);
     const regel = { ...p.plan, id: crypto.randomUUID(), soort: b.soort === 'bank-koppel' ? 'koppeling' : 'ontkoppeling', at: new Date(nu()).toISOString() };
@@ -72,5 +72,5 @@ module.exports = ({ lezen, save, inBundel, crypto, nu, opdrachten }) => {
     if (typeof save.sleutels === 'function') save.sleutels(['bankRekeningen']); else save();
     return { ok: true, afstemming: regel };
   }
-  return { entiteitAfstemmingBeeld: beeld, entiteitAfstemmingVoorbeeld: voorbereiding, entiteitAfstemmingInBundel: wijzig };
+  return { entiteitAfstemmingBeeld: beeld, entiteitAfstemmingVoorbeeld: afstemmingVoorbeeld, entiteitAfstemmingInBundel: afstemmingBoek };
 };

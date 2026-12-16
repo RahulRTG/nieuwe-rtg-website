@@ -20,7 +20,7 @@ module.exports = (sctx) => {
   };
 
   app.post('/api/bedrijf/uitgave/betaal', async (req, res) => {
-    let g, u, invoer;
+    let g, u, betaalInvoer;
     await kern.bijeen(() => {
     g = werkPoort(req, res, 'geld'); if (!g) return;
     if (g.directie || !g.l.id || g.alleenLezen || g.l.extern) return res.status(403).json({ error: 'Betalen vraagt een persoonlijk lid met schrijfrechten.', recht: 'geld' });
@@ -42,11 +42,11 @@ module.exports = (sctx) => {
       u.betaalGestart = { entiteitId: g.w.entiteitId, door: g.l.id, at: nu() };
       log(g.w, g.l, 'uitgave-betaalstart', u.id); save();
     }
-    invoer = { entiteitId: g.w.entiteitId, naarIban: u.iban, begunstigde: u.begunstigde,
+    betaalInvoer = { entiteitId: g.w.entiteitId, naarIban: u.iban, begunstigde: u.begunstigde,
       centen: Number(u.waardeCenten), oms: 'Uitgave ' + u.id + ': ' + u.omschrijving, sleutel: g.w.code + ':' + u.id };
     }, { duurzaam: true });
-    if (!invoer) return;
-    const r = await kern.entiteitBetaal(invoer);
+    if (!betaalInvoer) return;
+    const r = await kern.entiteitBetaal(betaalInvoer);
     if (!r || r.error) return res.status((r && r.status) || 502).json({ error: (r && r.error) || 'De bank gaf geen antwoord.' });
     /* Wie tegelijk drukte, kreeg van de bank hetzelfde antwoord (idempotent); de
        notitie staat er dan al, en die blijft zoals hij was. */

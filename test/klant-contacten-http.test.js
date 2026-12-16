@@ -9,7 +9,7 @@ test('contacten krijgen een versie en één duurzame actorbon; een nieuwe bewerk
   const d = await api(LEES); assert.equal(d.status, 200); assert.deepEqual(d.body.contacten, []);
   body = { versie: d.body.versie, contacten: [{ naam: 'Administratie', email: 'klant@rtmail' }], idem: crypto.randomUUID() };
   const r = await Promise.all([api(ZET, body), api(ZET, body)]); r.forEach(x => assert.equal(x.status, 200, JSON.stringify(x.body)));
-  assert.deepEqual(r[0].body, r[1].body); antwoord = r[0].body;
+  assert.deepEqual(r[0].body, r[1].body); antwoord = r[0].body; assert.equal(antwoord.contacten.length, 1);
   for (let n = 0; n < 2; n++) { await f.herstart(); assert.deepEqual((await api(ZET, body)).body, antwoord); assert.equal((await api(LEES)).body.contacten[0].email, 'klant@rtmail'); }
   for (const email of ['extern@example.test', 'klant@rtmail']) {
     const p = await api(LEES), w = await api(ZET, { versie: p.body.versie, contacten: [{ naam: 'Administratie', email }], idem: crypto.randomUUID() });

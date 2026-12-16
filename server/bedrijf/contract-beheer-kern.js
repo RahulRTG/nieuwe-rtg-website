@@ -1,5 +1,5 @@
 'use strict';
-const { createHash } = require('node:crypto'), { klok } = require('./contractklok'), { beeld: voorwaarden } = require('./contract-tekenen');
+const { createHash } = require('node:crypto'), { klok: contractTijd } = require('./contractklok'), { beeld: getekendeVoorwaarden } = require('./contract-tekenen');
 const V = require('./praktijk-vorm');
 const hash = x => createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const BESLUITEN = ['behouden', 'onderzoeken', 'opzegging-voorbereiden'];
@@ -11,8 +11,8 @@ function beeld(g, c, vandaag) {
     vrij: Math.max(0, l.aantal - (l.toegewezen || []).length), teVeel: Math.max(0, (l.toegewezen || []).length - l.aantal),
     vertrokkenToewijzingen: (l.toegewezen || []).filter(id => V.pak(g.w.leden, id)?.status !== 'actief').length,
     kostenPerJaarCenten: l.kostenPerJaarCenten, verlooptOp: l.verlooptOp || null } : null;
-  const contract = { id: c.id, titel: c.titel, wederpartij: c.wederpartij, status: c.status, ...voorwaarden(c) };
-  const stand = klok(c, vandaag);
+  const contract = { id: c.id, titel: c.titel, wederpartij: c.wederpartij, status: c.status, ...getekendeVoorwaarden(c) };
+  const stand = contractTijd(c, vandaag);
   return { ok: true, contract, klok: stand, beheer: b, historie: c.beheerHistorie || [],
     versie: hash({ c, vandaag, licentie }), eigenaar: eigenaar ? { id: eigenaar.id, naam: eigenaar.naam, actief: eigenaar.status === 'actief' && !eigenaar.extern } : null,
     voorwaardenGewijzigd: !!b.bronVersie && b.bronVersie !== contract.voorwaardenVersie,
@@ -47,7 +47,7 @@ function uitgaveRef(g, b) {
   const c = V.pak(g.w.contracten, b.contractId);
   if (!c) return V.fout('Dit contract staat niet in uw werkruimte.', 404);
   if (c.status !== 'actief') return V.fout('Deze koppeling vraagt een actief contract.', 409);
-  const versie = voorwaarden(c).voorwaardenVersie;
+  const versie = getekendeVoorwaarden(c).voorwaardenVersie;
   if (b.contractVersie !== versie) return V.fout('De contractvoorwaarden zijn gewijzigd. Controleer de uitgave opnieuw.', 409);
   return { contractId: c.id, contractBronVersie: versie };
 }

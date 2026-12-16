@@ -18,6 +18,7 @@ for (const width of [390, 1440]) test('goedkeuring intrekken via het uitgavendos
     await page.getByRole('button', { name: 'Goedkeuringen bekijken' }).click();
     const dossier = page.locator('[data-uitgave-dossier]');
     await dossier.getByText('goedgekeurd', { exact: true }).waitFor();
+    assert.match(await dossier.innerText(), /EUR 150\.00/);
     await dossier.getByLabel('Reden voor intrekking').fill('Levering is nog niet compleet');
     await dossier.getByLabel('Ik trek deze goedkeuring in', { exact: false }).check();
     await dossier.getByRole('button', { name: 'Goedkeuring intrekken', exact: true }).click();

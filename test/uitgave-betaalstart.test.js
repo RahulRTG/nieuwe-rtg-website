@@ -19,7 +19,8 @@ function omgeving() {
 test('een gestarte bankbetaling is vastgelegd vóór de externe wachttijd en kan niet als ingetrokken worden voorgesteld', async () => {
   const x = omgeving(), betaling = x.roep('uitgave/betaal'); await new Promise(resolve => setImmediate(resolve));
   assert.equal(x.calls(), 1); assert.equal(x.opgeslagen().betaalGestart.entiteitId, 'E'); assert.equal(x.u.betaald, undefined);
-  const intrek = await x.roep('uitgave/goedkeuring/intrekken', { id: 'u1', goedkeuringId: 'k1', reden: 'Te laat', akkoord: true });
+  const gezien = await x.roep('uitgave/beoordeling');
+  const intrek = await x.roep('uitgave/goedkeuring/intrekken', { id: 'u1', goedkeuringId: 'k1', versie: gezien.body.versie, reden: 'Te laat', akkoord: true });
   assert.equal(intrek.status, 409); assert.match(intrek.body.error, /al een betaling gestart/); assert.equal(x.u.goedkeuringen[0].vervallen, undefined);
   x.vrij({ ok: true, boeking: { id: 'bank-1' } }); const r = await betaling;
   assert.equal(r.status, 200); assert.equal(r.body.uitgave.betaald.kenmerk, 'bank-1');

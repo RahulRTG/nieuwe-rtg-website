@@ -766,8 +766,15 @@ npm-manifest en een hash van de relevante omgeving.
 Hij controleert de schone kandidaat vóór en na elke stap. Verandert de bron,
 dan wordt de ronde ongeldig en stopt hij. Een slot in de gedeelde Git-map
 voorkomt dat twee werkbomen tegelijk deze voorbereiding uitvoeren. Een
-achtergebleven slot wordt nooit automatisch gestolen: controleer het genoemde
-proces en de werkboom voordat het slot wordt verwijderd.
+tweede slot onder `~/.rtg/voorbereiding/`, gescheiden per host, omvat ook aparte
+clones onder hetzelfde gebruikersaccount. Bij bezetting stopt de nieuwe aanroep
+vóór de controles en schrijft hij geen nieuwe testronde; de fout noemt het slot
+met `eigenaar.json` (proces, checkout en starttijd). Geldig bestaand bewijs kan
+wel worden hergebruikt. Een achtergebleven slot wordt nooit automatisch gestolen:
+controleer de eigenaar én eventuele achtergebleven kindprocessen voordat het
+slot wordt verwijderd. Normale afronding, fouten en onderbreking geven alleen
+het eigen slot vrij. Dit coördineert de zes voorbereidingsstappen; zelfstandig
+gestarte tests, mutatiemetingen en andere gebruikersaccounts vallen erbuiten.
 
 Het rapport en de afzonderlijke logs staan onder
 `.release/pr-voorbereiding/`; CI bewaart ze ook als artefact, bij rood én groen.

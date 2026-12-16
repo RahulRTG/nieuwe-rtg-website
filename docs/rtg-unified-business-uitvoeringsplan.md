@@ -3376,3 +3376,26 @@ antwoord als bij een onbekende app. Alle twintig dossier-, privacy- en
 uitnodigingsproeven slagen. De oorspronkelijke controle op beschadigde bundels
 blijft intact; de nieuwe fixture volgt pas na die bestaande controleronde.
 Een nieuwe volledige appmeting blijft nodig voor een nieuwe platformuitspraak.
+
+## 119. Agentwerk begrenzen en voorbereidingen tussen checkouts coördineren
+
+De bestaande PR-voorbereiding bewaakte één gedeelde Git-map, terwijl meerdere
+RTG-taken ook in zelfstandige clones werken. Twee echte fixtureprocessen tonen
+dat beide daardoor gelijktijdig controles konden starten. Dezelfde uitvoerder
+pakt nu aanvullend een exclusief slot per host en gebruikersaccount. Een
+bezette host start geen controles en schrijft geen nieuw meetrapport. Bestaand
+groen bewijs wordt na verificatie wel hergebruikt, zonder hostslot.
+
+Het slot blijft staan bij onduidelijk eigenaarschap; leeftijd en een afwezige
+ouder bewijzen niet dat alle kindprocessen zijn gestopt. Normale afronding geeft
+alleen het eigen slot vrij. Het bestaande afbouwslot voor bronmuterende rondes
+blijft verantwoordelijk voor zijn eigen proceslijn; dit voorbereidingsslot
+vervangt die bronisolatie niet en omvat geen willekeurig gestarte tests.
+
+De bewijsplanner behandelt wijzigingen aan de PR-ingang, uitvoerder en
+slotmodule expliciet als wijzigingen aan de bewijsmachine: volledige CI blijft
+vereist. Een regressieproef toonde dat deze ingang eerder in de selectie ontbrak.
+De agentinstructies verwijzen gericht naar relevante context, bestaande
+eigenaars en bewijsselectie, met begrensd schrijfwerk, oorzaakanalyse vóór een
+herhaling en een concrete overdracht. Deze werkafspraken zijn geen technische
+afdwinging van ieder model, iedere menselijke handeling of productiebevoegdheid.

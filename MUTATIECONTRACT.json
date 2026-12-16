@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-12T05:04:59.334Z",
-  "commit": "fd0953d7a",
+  "op": "2026-12-16T20:29:08.358Z",
+  "commit": "34cb4c9bd",
   "boomVuil": false,
-  "boomAnders": 12,
+  "boomAnders": 7,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.0",
   "invoer": {
@@ -131,6 +131,12 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-eigenaar.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-grootboek.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
     "server/bedrijf/oplosbaar.js",
     "server/bedrijf/postbrug.js",
     "server/bedrijf/praktijk-betalen-routes.js",
@@ -167,6 +173,10 @@
     "server/bedrijf/toen.js",
     "server/bedrijf/uitdienst-gevolg.js",
     "server/bedrijf/uitdienst.js",
+    "server/bedrijf/uitgave-beoordeling.js",
+    "server/bedrijf/uitgave-bewaking.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
     "server/bedrijf/uitgave.js",
     "server/bedrijf/uitgavebeeld.js",
     "server/bedrijf/uitval.js",
@@ -289,6 +299,7 @@
     "server/db/redis.js",
     "server/db/resync.js",
     "server/db/snapshot.js",
+    "server/db/sqlite-barriere.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
     "server/db/sqlite-persistentie.js",
@@ -352,6 +363,7 @@
     "server/foundation/gezinseigenaar.js",
     "server/foundation/gezinsgezag.js",
     "server/foundation/gezinshulp.js",
+    "server/foundation/gezinsidentiteit.js",
     "server/foundation/gezinsleeftijd.js",
     "server/foundation/gezinspin.js",
     "server/foundation/gezinssessie.js",
@@ -670,6 +682,7 @@
     "server/kern/bank/advies.js",
     "server/kern/bank/bord.js",
     "server/kern/bank/eigendom.js",
+    "server/kern/bank/entiteit-afschrift.js",
     "server/kern/bank/entiteit.js",
     "server/kern/bank/grootboek.js",
     "server/kern/bank/hart.js",
@@ -1114,6 +1127,7 @@
     "server/kern/commercie/voorstel.js",
     "server/kern/commercie/voorstel/weging.js",
     "server/kern/commercie/zaakabonnement.js",
+    "server/kern/concern/aanname-herstel.js",
     "server/kern/concern/aanname.js",
     "server/kern/concern/bedrijfsprofiel.js",
     "server/kern/concern/bron.js",
@@ -1326,6 +1340,7 @@
     "server/kern/facturatie/btw.js",
     "server/kern/facturatie/loket.js",
     "server/kern/facturatie/motor.js",
+    "server/kern/facturatie/saldo-op-datum.js",
     "server/kern/factuur.js",
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
@@ -2429,6 +2444,10 @@
     "server/kern/onderneming/draaiend.js",
     "server/kern/onderneming/eersteklant.js",
     "server/kern/onderneming/fase.js",
+    "server/kern/onderneming/grootboek-bronnen.js",
+    "server/kern/onderneming/grootboek-periode.js",
+    "server/kern/onderneming/grootboek-vorm.js",
+    "server/kern/onderneming/grootboek.js",
     "server/kern/onderneming/index.js",
     "server/kern/onderneming/intake.js",
     "server/kern/onderneming/kans.js",
@@ -3005,6 +3024,9 @@
     "server/kern/schild.js",
     "server/kern/schooladvies.js",
     "server/kern/schoolbieb.js",
+    "server/kern/securityos/beoordeling.js",
+    "server/kern/securityos/eisen.js",
+    "server/kern/securityos/meetgrenzen.js",
     "server/kern/service/bevestiging-code.js",
     "server/kern/service/bevestiging-vorm.js",
     "server/kern/service/bevestiging.js",
@@ -3038,6 +3060,7 @@
     "server/kern/service/teams.js",
     "server/kern/service/zaak-melder.js",
     "server/kern/service/zaak.js",
+    "server/kern/service/zaaknummer.js",
     "server/kern/servicekosten.js",
     "server/kern/ses-ontvangst.js",
     "server/kern/sessies.js",
@@ -3578,6 +3601,9 @@
     "server/kern/webplatform-ontwerpen.js",
     "server/kern/webplatform-taal.js",
     "server/kern/webplatform.js",
+    "server/kern/welzijn-steun-gezag.js",
+    "server/kern/welzijn-steun-opslag.js",
+    "server/kern/welzijn-steun.js",
     "server/kern/welzijn.js",
     "server/kern/wereld/ai.js",
     "server/kern/wereld/bezoek.js",
@@ -3680,6 +3706,7 @@
     "server/lib/ankertimer.js",
     "server/lib/ankerzegel.js",
     "server/lib/antwoord-einde.js",
+    "server/lib/antwoordcache-werk.js",
     "server/lib/antwoordspoor.js",
     "server/lib/asn1.js",
     "server/lib/auditwacht.js",
@@ -3989,6 +4016,7 @@
     "server/lib/mutatiecontracten-tweedehand.js",
     "server/lib/mutatiecontracten-tweedehandeling-b.js",
     "server/lib/mutatiecontracten-tweedehandeling.js",
+    "server/lib/mutatiecontracten-uitgave.js",
     "server/lib/mutatiecontracten-uitvoer.js",
     "server/lib/mutatiecontracten-vakschema.js",
     "server/lib/mutatiecontracten-verbond.js",
@@ -4121,6 +4149,7 @@
     "server/opzet/auditmeting.js",
     "server/opzet/auditspoor.js",
     "server/opzet/backup-lijst.js",
+    "server/opzet/backup-sqlite.js",
     "server/opzet/backup.js",
     "server/opzet/bank.js",
     "server/opzet/begroting-inventaris.js",
@@ -4924,7 +4953,9 @@
     "server/routes/supplier/werving/sollrem.js",
     "server/routes/supplier/werving/talentmatch.js",
     "server/routes/supplier/werving/uitnodiging-afnemers.js",
+    "server/routes/supplier/werving/uitnodiging-beheer.js",
     "server/routes/supplier/werving/uitnodiging-claim.js",
+    "server/routes/supplier/werving/uitnodiging-claimopslag.js",
     "server/routes/supplier/werving/uitnodiging-na.js",
     "server/routes/supplier/werving/uitnodiging-uitgifte.js",
     "server/routes/supplier/werving/uitnodiging.js",
@@ -5387,6 +5418,7 @@
     "server/kern/rtfos",
     "server/kern/rugdekking",
     "server/kern/salon",
+    "server/kern/securityos",
     "server/kern/service",
     "server/kern/sociaal",
     "server/kern/sociaal/vrienden",
@@ -6133,6 +6165,9 @@
      "pad": "server/kern/salon"
     },
     {
+     "pad": "server/kern/securityos"
+    },
+    {
      "pad": "server/kern/service"
     },
     {
@@ -6489,21 +6524,21 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5511,
-  "geclassificeerd": 5511,
+  "totaal": 5522,
+  "geclassificeerd": 5522,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3163,
-   "NOT_APPLICABLE": 1337,
-   "PROTECTED": 771,
+   "NOT_APPLICABLE": 1343,
+   "PROTECTED": 776,
    "INTENTIONALLY_NON_IDEMPOTENT": 240
   },
-  "vastgesteldDoorMens": 2400,
+  "vastgesteldDoorMens": 2411,
   "afgeleidDoorScript": 3111,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4593,
    "PUBLIC": 85,
-   "OBJECT_SCOPED": 792,
-   "(niet af te leiden -- vraagt een verklaring)": 25,
+   "OBJECT_SCOPED": 802,
+   "(niet af te leiden -- vraagt een verklaring)": 26,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
   },
@@ -6511,7 +6546,7 @@
    "kale ronde: beschermd": 138,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 4881,
-   "niet gemeten": 364
+   "niet gemeten": 375
   },
   "voorstellen": {},
   "metingVan": "2026-09-29T18:39:11.935Z"
@@ -14184,6 +14219,63 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "bedrijf.ondernemen",
+   "route": "POST /api/bedrijf/ondernemen",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen.grootboek.beeld",
+   "route": "POST /api/bedrijf/ondernemen/grootboek/beeld",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: werkruimte",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.ondernemen.scenario",
+   "route": "POST /api/bedrijf/ondernemen/scenario",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "bedrijf.pijplijn",
    "route": "POST /api/bedrijf/pijplijn",
    "semantiek": {
@@ -15336,6 +15428,25 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "bedrijf.uitgave.beoordeling",
+   "route": "POST /api/bedrijf/uitgave/beoordeling",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "bedrijf.uitgave.betaal",
    "route": "POST /api/bedrijf/uitgave/betaal",
    "semantiek": {
@@ -15343,8 +15454,8 @@
    },
    "duplicaatregel": "zelfdeVerzoek",
    "toegang": {
-    "waargenomen": "OBJECT_SCOPED",
-    "uitHandler": "object: werkruimte",
+    "waargenomen": null,
+    "uitHandler": null,
     "bedoeld": "OBJECT_SCOPED",
     "bewakers": []
    },
@@ -15380,6 +15491,25 @@
     "grond": null,
     "hindernis": "Onbekende werkruimte of verkeerd beheer-token."
    },
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "bedrijf.uitgave.goedkeuring.intrekken",
+   "route": "POST /api/bedrijf/uitgave/goedkeuring/intrekken",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
    "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,
@@ -102320,6 +102450,142 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "welzijn.steun.bewaar",
+   "route": "POST /api/rtf/welzijn/steun/bewaar",
+   "semantiek": {
+    "klasse": "sleutelVereist"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "prive",
+     "gezinsPoort",
+     "eigenSteunPoort"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "welzijn.steun.historie",
+   "route": "POST /api/rtf/welzijn/steun/historie",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "prive",
+     "gezinsPoort",
+     "eigenSteunPoort"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "welzijn.steun.import",
+   "route": "POST /api/rtf/welzijn/steun/import",
+   "semantiek": {
+    "klasse": "sleutelVereist"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "prive",
+     "gezinsPoort",
+     "eigenSteunPoort"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "welzijn.steun.ouderstatus",
+   "route": "POST /api/rtf/welzijn/steun/ouderstatus",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "prive",
+     "gezinsPoort"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "welzijn.steun.oudertoestemming",
+   "route": "POST /api/rtf/welzijn/steun/oudertoestemming",
+   "semantiek": {
+    "klasse": "sleutelVereist"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "prive",
+     "gezinsPoort"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "welzijn.steun.toestemming",
+   "route": "POST /api/rtf/welzijn/steun/toestemming",
+   "semantiek": {
+    "klasse": "sleutelVereist"
+   },
+   "duplicaatregel": "velden",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "prive",
+     "gezinsPoort",
+     "eigenSteunPoort"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

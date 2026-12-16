@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-12T05:04:55.407Z",
-  "commit": "fd0953d7a",
+  "op": "2026-12-16T20:29:04.318Z",
+  "commit": "34cb4c9bd",
   "boomVuil": false,
-  "boomAnders": 11,
+  "boomAnders": 7,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0",
   "invoer": {
@@ -126,6 +126,12 @@
     "server/bedrijf/loop-source.js",
     "server/bedrijf/mijn.js",
     "server/bedrijf/mijnwerk.js",
+    "server/bedrijf/ondernemen-eigenaar.js",
+    "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-grootboek.js",
+    "server/bedrijf/ondernemen-scenario.js",
+    "server/bedrijf/ondernemen-werk.js",
+    "server/bedrijf/ondernemen.js",
     "server/bedrijf/oplosbaar.js",
     "server/bedrijf/postbrug.js",
     "server/bedrijf/praktijk-betalen-routes.js",
@@ -162,6 +168,10 @@
     "server/bedrijf/toen.js",
     "server/bedrijf/uitdienst-gevolg.js",
     "server/bedrijf/uitdienst.js",
+    "server/bedrijf/uitgave-beoordeling.js",
+    "server/bedrijf/uitgave-bewaking.js",
+    "server/bedrijf/uitgave-indienen.js",
+    "server/bedrijf/uitgave-project.js",
     "server/bedrijf/uitgave.js",
     "server/bedrijf/uitgavebeeld.js",
     "server/bedrijf/uitval.js",
@@ -284,6 +294,7 @@
     "server/db/redis.js",
     "server/db/resync.js",
     "server/db/snapshot.js",
+    "server/db/sqlite-barriere.js",
     "server/db/sqlite-checkpoint.js",
     "server/db/sqlite-duurzaam.js",
     "server/db/sqlite-persistentie.js",
@@ -347,6 +358,7 @@
     "server/foundation/gezinseigenaar.js",
     "server/foundation/gezinsgezag.js",
     "server/foundation/gezinshulp.js",
+    "server/foundation/gezinsidentiteit.js",
     "server/foundation/gezinsleeftijd.js",
     "server/foundation/gezinspin.js",
     "server/foundation/gezinssessie.js",
@@ -665,6 +677,7 @@
     "server/kern/bank/advies.js",
     "server/kern/bank/bord.js",
     "server/kern/bank/eigendom.js",
+    "server/kern/bank/entiteit-afschrift.js",
     "server/kern/bank/entiteit.js",
     "server/kern/bank/grootboek.js",
     "server/kern/bank/hart.js",
@@ -1109,6 +1122,7 @@
     "server/kern/commercie/voorstel.js",
     "server/kern/commercie/voorstel/weging.js",
     "server/kern/commercie/zaakabonnement.js",
+    "server/kern/concern/aanname-herstel.js",
     "server/kern/concern/aanname.js",
     "server/kern/concern/bedrijfsprofiel.js",
     "server/kern/concern/bron.js",
@@ -1321,6 +1335,7 @@
     "server/kern/facturatie/btw.js",
     "server/kern/facturatie/loket.js",
     "server/kern/facturatie/motor.js",
+    "server/kern/facturatie/saldo-op-datum.js",
     "server/kern/factuur.js",
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
@@ -2424,6 +2439,10 @@
     "server/kern/onderneming/draaiend.js",
     "server/kern/onderneming/eersteklant.js",
     "server/kern/onderneming/fase.js",
+    "server/kern/onderneming/grootboek-bronnen.js",
+    "server/kern/onderneming/grootboek-periode.js",
+    "server/kern/onderneming/grootboek-vorm.js",
+    "server/kern/onderneming/grootboek.js",
     "server/kern/onderneming/index.js",
     "server/kern/onderneming/intake.js",
     "server/kern/onderneming/kans.js",
@@ -3000,6 +3019,9 @@
     "server/kern/schild.js",
     "server/kern/schooladvies.js",
     "server/kern/schoolbieb.js",
+    "server/kern/securityos/beoordeling.js",
+    "server/kern/securityos/eisen.js",
+    "server/kern/securityos/meetgrenzen.js",
     "server/kern/service/bevestiging-code.js",
     "server/kern/service/bevestiging-vorm.js",
     "server/kern/service/bevestiging.js",
@@ -3033,6 +3055,7 @@
     "server/kern/service/teams.js",
     "server/kern/service/zaak-melder.js",
     "server/kern/service/zaak.js",
+    "server/kern/service/zaaknummer.js",
     "server/kern/servicekosten.js",
     "server/kern/ses-ontvangst.js",
     "server/kern/sessies.js",
@@ -3573,6 +3596,9 @@
     "server/kern/webplatform-ontwerpen.js",
     "server/kern/webplatform-taal.js",
     "server/kern/webplatform.js",
+    "server/kern/welzijn-steun-gezag.js",
+    "server/kern/welzijn-steun-opslag.js",
+    "server/kern/welzijn-steun.js",
     "server/kern/welzijn.js",
     "server/kern/wereld/ai.js",
     "server/kern/wereld/bezoek.js",
@@ -3675,6 +3701,7 @@
     "server/lib/ankertimer.js",
     "server/lib/ankerzegel.js",
     "server/lib/antwoord-einde.js",
+    "server/lib/antwoordcache-werk.js",
     "server/lib/antwoordspoor.js",
     "server/lib/asn1.js",
     "server/lib/auditwacht.js",
@@ -3983,6 +4010,7 @@
     "server/lib/mutatiecontracten-tweedehand.js",
     "server/lib/mutatiecontracten-tweedehandeling-b.js",
     "server/lib/mutatiecontracten-tweedehandeling.js",
+    "server/lib/mutatiecontracten-uitgave.js",
     "server/lib/mutatiecontracten-uitvoer.js",
     "server/lib/mutatiecontracten-vakschema.js",
     "server/lib/mutatiecontracten-verbond.js",
@@ -4115,6 +4143,7 @@
     "server/opzet/auditmeting.js",
     "server/opzet/auditspoor.js",
     "server/opzet/backup-lijst.js",
+    "server/opzet/backup-sqlite.js",
     "server/opzet/backup.js",
     "server/opzet/bank.js",
     "server/opzet/begroting-inventaris.js",
@@ -4918,7 +4947,9 @@
     "server/routes/supplier/werving/sollrem.js",
     "server/routes/supplier/werving/talentmatch.js",
     "server/routes/supplier/werving/uitnodiging-afnemers.js",
+    "server/routes/supplier/werving/uitnodiging-beheer.js",
     "server/routes/supplier/werving/uitnodiging-claim.js",
+    "server/routes/supplier/werving/uitnodiging-claimopslag.js",
     "server/routes/supplier/werving/uitnodiging-na.js",
     "server/routes/supplier/werving/uitnodiging-uitgifte.js",
     "server/routes/supplier/werving/uitnodiging.js",
@@ -5381,6 +5412,7 @@
     "server/kern/rtfos",
     "server/kern/rugdekking",
     "server/kern/salon",
+    "server/kern/securityos",
     "server/kern/service",
     "server/kern/sociaal",
     "server/kern/sociaal/vrienden",
@@ -5523,6 +5555,9 @@
     },
     {
      "pad": "server/data"
+    },
+    {
+     "pad": "server/data/motor"
     },
     {
      "pad": "server/db"
@@ -6131,6 +6166,9 @@
      "pad": "server/kern/salon"
     },
     {
+     "pad": "server/kern/securityos"
+    },
+    {
      "pad": "server/kern/service"
     },
     {
@@ -6486,14 +6524,14 @@
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 654,
-  "bewaakt": 566,
+  "zonderBewakerslaag": 659,
+  "bewaakt": 570,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
   "zonderWachtMetReden": 7,
   "laat": 0,
-  "onbewaakt": 0,
+  "onbewaakt": 1,
   "nietGelezen": 0,
   "gezagsfuncties": 26,
   "publiekeLijstenVerschillen": 18
@@ -6529,7 +6567,7 @@
   },
   {
    "naam": "poort",
-   "aantal": 87
+   "aantal": 91
   },
   {
    "naam": "familieVan",
@@ -7099,13 +7137,13 @@
   },
   {
    "sleutel": "POST /api/bedrijf/keur",
-   "bestand": "server/bedrijf/regelpoort.js:96",
+   "bestand": "server/bedrijf/regelpoort.js:68",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/keuring",
-   "bestand": "server/bedrijf/regelpoort.js:139",
+   "bestand": "server/bedrijf/regelpoort.js:113",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -7230,6 +7268,24 @@
    "wacht": "werkPoort"
   },
   {
+   "sleutel": "POST /api/bedrijf/ondernemen",
+   "bestand": "server/bedrijf/ondernemen.js:102",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/ondernemen/grootboek/beeld",
+   "bestand": "server/bedrijf/ondernemen-grootboek.js:10",
+   "staat": "bewaakt",
+   "wacht": "werkPoort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/ondernemen/scenario",
+   "bestand": "server/bedrijf/ondernemen.js:105",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/pijplijn",
    "bestand": "server/bedrijf/klant-pijplijn.js:6",
    "staat": "bewaakt",
@@ -7237,7 +7293,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/aanbod",
-   "bestand": "server/bedrijf/praktijk.js:86",
+   "bestand": "server/bedrijf/praktijk.js:87",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
@@ -7249,37 +7305,37 @@
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/betaalverzoek",
-   "bestand": "server/bedrijf/praktijk.js:91",
+   "bestand": "server/bedrijf/praktijk.js:92",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/delen",
-   "bestand": "server/bedrijf/praktijk.js:89",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/inrichten",
-   "bestand": "server/bedrijf/praktijk.js:85",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/leverancier",
    "bestand": "server/bedrijf/praktijk.js:90",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
+   "sleutel": "POST /api/bedrijf/praktijk/inrichten",
+   "bestand": "server/bedrijf/praktijk.js:86",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/praktijk/leverancier",
+   "bestand": "server/bedrijf/praktijk.js:91",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/praktijk/stap",
-   "bestand": "server/bedrijf/praktijk.js:88",
+   "bestand": "server/bedrijf/praktijk.js:89",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/vraag",
-   "bestand": "server/bedrijf/praktijk.js:87",
+   "bestand": "server/bedrijf/praktijk.js:88",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
@@ -7500,26 +7556,37 @@
    "wacht": "werkPoort"
   },
   {
-   "sleutel": "POST /api/bedrijf/uitgave/betaal",
-   "bestand": "server/bedrijf/entiteitbetaling.js:18",
+   "sleutel": "POST /api/bedrijf/uitgave/beoordeling",
+   "bestand": "server/bedrijf/uitgave-beoordeling.js:24",
    "staat": "bewaakt",
-   "wacht": "werkPoort"
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/uitgave/betaal",
+   "bestand": "server/bedrijf/entiteitbetaling.js:66",
+   "staat": "onbewaakt"
   },
   {
    "sleutel": "POST /api/bedrijf/uitgave/betaald",
-   "bestand": "server/bedrijf/uitgave.js:78",
+   "bestand": "server/bedrijf/uitgave.js:66",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
+   "sleutel": "POST /api/bedrijf/uitgave/goedkeuring/intrekken",
+   "bestand": "server/bedrijf/uitgave-beoordeling.js:27",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/uitgave/maak",
-   "bestand": "server/bedrijf/uitgave.js:48",
+   "bestand": "server/bedrijf/uitgave.js:47",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
   {
    "sleutel": "POST /api/bedrijf/uitgaven",
-   "bestand": "server/bedrijf/uitgave.js:69",
+   "bestand": "server/bedrijf/uitgave.js:57",
    "staat": "bewaakt",
    "wacht": "werkPoort"
   },
@@ -8015,7 +8082,7 @@
   },
   {
    "sleutel": "POST /api/foundation/gezin/sollicitaties",
-   "bestand": "server/foundation/sollicitaties.js:36",
+   "bestand": "server/foundation/sollicitaties.js:38",
    "staat": "bewaakt",
    "wacht": "familieVan"
   },

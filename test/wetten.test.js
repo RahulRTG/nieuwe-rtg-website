@@ -84,6 +84,24 @@ test('3. de sabotage wordt byte voor byte teruggezet', () => {
   assert.equal(fs.existsSync(sabotage.JOURNAAL), false, 'na een geslaagde proef ligt er geen journaal meer');
 });
 
+test('de echte Node-wachter noemt de mislukte proef, ook na een waarschuwing en geslaagde proef', () => {
+  const naam = 'server/data/zz-wettenproef.test.js';
+  const vol = path.join(WORTEL, naam);
+  assert.equal(fs.existsSync(vol), false);
+  fs.writeFileSync(vol, `const test = require('node:test');
+const assert = require('node:assert/strict');
+console.warn('voorbeeldwaarschuwing zonder bewijskracht');
+test('eerste proef slaagt', () => {});
+test('aangewezen bescherming', () => {
+  assert.ok(require('node:fs').readFileSync(${JSON.stringify(PROEFBESTAND)}, 'utf8').includes('AAP'));
+});\n`);
+  try {
+    const r = metProefbestand('AAP\n', () => sabotage.probeer(proefwet(['test:' + naam], 'AAP')));
+    assert.equal(r.stand, 'raak');
+    assert.equal(r.reden, 'aangewezen bescherming');
+  } finally { fs.unlinkSync(vol); }
+});
+
 test('4. een aanknopingspunt dat er twee keer staat, heet losgeraakt', () => {
   /* Een recept dat twee plekken raakt, weet niet wat het bewijst. Dat hoort een
      harde fout te zijn en geen geslaagde proef, want een geslaagde proef op de

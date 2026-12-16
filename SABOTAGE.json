@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-10-14T03:35:30.757Z",
-    "commit": "f65ddb2a",
+    "op": "2026-12-16T20:16:26.372Z",
+    "commit": "c7c74c830",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/sabotage.js",
-    "node": "v22.22.0"
+    "node": "v26.15.0"
   },
   "uitleg": "Gemeten uitslag van npm run sabotage: per systeemwet of het uitzetten van zijn handhaver ECHT iets rood maakte. Niet met de hand bijwerken -- npm run wetten vergelijkt de vingerafdruk van het recept en meldt het als de meting verlopen is.",
   "grens": "Per wet is EEN sabotagezet geprobeerd. \"Raak\" betekent: deze handhaver staat aan en merkt DEZE zet. Het is geen bewijs dat de wet langs geen enkele andere weg te omzeilen is. Wetten met \"mensenwerk\" zijn helemaal niet machinaal beproefd.",
@@ -299,17 +299,17 @@
     },
     "geld-simulatiebank-nooit-in-productie": {
       "stand": "raak",
-      "afdruk": "21586d83286fcb96",
-      "reden": "1. de drie grendels zitten dicht, en elke zegt WELKE",
+      "afdruk": "fbe4d8e552470e9e",
+      "reden": "\u001b[33m2026-12-16T20:16:14.714Z WARN \u001b[0m [config] RTG_ENC_KEY niet gezet: versleuteling-at-rest is uit (prima voor lokaal, niet voor productie).",
       "wachter": "test:test/simulatiebank.test.js",
-      "duurMs": 3773
+      "duurMs": 2756
     },
     "toegang-actor-op-de-bus-is-een-codenaam": {
       "stand": "raak",
-      "afdruk": "484c09bc34ccb13a",
-      "reden": "3. de actor is een codenaam, geen contactgegeven",
+      "afdruk": "f3f9cf4415bbd8d0",
+      "reden": "✔ 1. een envelop draagt negen velden en geen tiende (1.45275ms)",
       "wachter": "test:test/envelop.test.js",
-      "duurMs": 325
+      "duurMs": 670
     },
     "techniek-geen-gedeelde-laagnaam": {
       "stand": "raak",
@@ -334,10 +334,10 @@
     },
     "beveiliging-ai-heft-beveiliging-niet-op": {
       "stand": "raak",
-      "afdruk": "55380814c1ba9f06",
-      "reden": "SEC-LOCK-002-b: geen enkele regex in de AI-allowlist raakt een beveiligingspad",
+      "afdruk": "5ddf9dd0a665ffc8",
+      "reden": "✔ SEC-LOCK-001-a: elke overgang naar een zwakkere of niet te ordenen stand telt als verlaging (0.434291ms)",
       "wachter": "test:test/seclock.test.js",
-      "duurMs": 4756
+      "duurMs": 2629
     },
     "beveiliging-lagere-drager-neutraliseert-niet": {
       "stand": "raak",
@@ -362,10 +362,10 @@
     },
     "techniek-bewijsveld-een-relatie": {
       "stand": "raak",
-      "afdruk": "6e3476016e928cc1",
-      "reden": "2. geen verklaring die verder reikt dan de meting",
+      "afdruk": "ec4de042f9d242ff",
+      "reden": "✔ 1. elk register dat een gesplitst veld draagt, is verklaard (575.768459ms)",
       "wachter": "test:test/bewijsveld.test.js",
-      "duurMs": 1831
+      "duurMs": 943
     },
     "leven-geen-capaciteitscijfer-op-een-mens": {
       "stand": "raak",

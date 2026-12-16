@@ -45,18 +45,18 @@ const HERBRUIK = './.github/workflows/voorbereiding.yml';
 const UITZONDERINGEN = {
   "automerge.yml:*": "2184b58745b93034a570e34561f5df52a8f90714a8fb4caae4014d6a54020859",
   "herstel.yml:*": "e12d10a2f3aa0b7ee062e956f2b213aac8d5196542326754e4cd831d7d24a7f8",
-  "live-monitor.yml:*": "4d233b25d002cfff925a07c16b50f5f8c1d2b9df34fdbac780fc69cfe1738a25",
-  "pages.yml:*": "12dbd36cc396559885274ee0c5c34b9feed6707fa4ca097fdfa0205a40f92d31",
-  "takken.yml:*": "10198ba2d2a81dc272076355fe91614e1e2a1f8e67f71d869acb251ca78b773e",
+  "live-monitor.yml:*": "72ae90f8f84b05d9ad9fb954861cce1431dd9858848b9902defef701358bb48e",
+  "pages.yml:*": "091565b6b114c97c6727de1c8a681a2b75f5b07f59d258995db75f97f278ae31",
+  "takken.yml:*": "34e8e5562a7769bfa8b5f5ba3ebbecc67559a7ac5f75265f8a7f3d0004a730f5",
   "ci.yml:incremental": "79f0e05c85a757ae6c09980fc6500bf92ab6a1a1d67166a5453e8097eb3c08b8",
   "ci.yml:test": "ea708292c86415fc743359dfc4a30918690fda12f1a088c2246cd8c383155876",
-  "ci.yml:calibration": "d826b2f759c30ee70ff75a2419884dfe16bac345a3655fb1febdd7c0156b92b3",
-  "ci.yml:gewichtvoorstel": "3fa7360550711f141c76e615d2aefd1ccde972594cdb589b219dc97299a7ad0c",
-  "mutationproof.yml:aggregate": "1342ab0f582122bbcc3cd4e7198ea673707c0904a65db8c9ea9809e690e5afd4",
-  "ronde.yml:output-aggregate": "bc0c13f7bf919b2f6371deedd7e7749841779870ef64373a411ea5827244d4e7",
+  "ci.yml:calibration": "57244555fe00ced56fd52d7e0470a57cf53afe313dc75dafac5767cc04e0e764",
+  "ci.yml:gewichtvoorstel": "bc797ae873636d1fa682ea2260bb37940850e017a1cbb2081064ca47919c5d7d",
+  "mutationproof.yml:aggregate": "265e7154cf1777c05407de47de25e0d007f0abd0615cb37b7f3cb55ce3a302c5",
+  "ronde.yml:output-aggregate": "8961fa64e0f240b133cae84df24f3126e7adbf5987d058faaf3f5fa8588e4765",
   "ronde.yml:registers-pr": "7e9eb12ab5f46aa08983136ae70d4094096e33aa5be15bd80ad1e753b1f502f9",
-  "wacht.yml:runtime": "74f529f541a9dcb7b6f86d9037d3ad628451f85a83f78a8484458e6b5ac5ad3c",
-  "wacht.yml:wet": "25a760b05fa43719762d0f08246f9693928d0c6401de8d80d22c1ec7cb887e20"
+  "wacht.yml:runtime": "b937d0db32ba2729cf3631db86df008c4318fc38e8239485aa0f5822e07e9010",
+  "wacht.yml:wet": "51080b508ce7213b35d0a92786f80096a40a40cabdaa50085ba6d89e40d9b515"
 };
 function uitzondering(naam, id, waarde) {
   return UITZONDERINGEN[naam + ':' + id] === createHash('sha256')

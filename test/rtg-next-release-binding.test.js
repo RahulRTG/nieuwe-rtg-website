@@ -185,3 +185,19 @@ test('OCI gebruikt de versterkte vrijgave tweemaal vóór de echte wissel; rollb
   assert.match(rollback, /eis-rollback/);
   assert.match(source('scripts/native-activate.js'), /host\.select\(root, commit, 'rollback'\)/);
 });
+
+
+test('SecurityOS-inventaris staat vóór releasebouw en een rode inventaris stopt die bouw', () => {
+  const run = releaseFixture(false, 'scripts/securityos.js --controle');
+  assert.equal(run.exitCode, 71);
+  assert.equal(run.calls.includes('scripts/build.js'), false);
+  assert.equal(run.writes.length, 0);
+});
+
+test('ontbrekende SecurityOS-vrijgave stopt productiebouw vóór kostbare stappen', () => {
+  const run = releaseFixture(true, 'scripts/securityos.js --vrijgave');
+  assert.equal(run.exitCode, 71);
+  assert.equal(run.calls.includes('scripts/build.js'), false);
+  assert.equal(run.calls.includes(qualificationArgs.join(' ')), false);
+  assert.equal(run.writes.length, 0);
+});

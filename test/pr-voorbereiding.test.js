@@ -261,3 +261,11 @@ test('rode bronpoort laat de volgende opdracht niet beginnen', async t => {
   await assert.rejects(motor.bronpoort(f.root, { stappen: f.stappen, hostslot: f.hostslot }), /Bronpoort is niet geslaagd/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(f.map, 'rapport.json'))).stand, 'GEZAKT');
 });
+
+
+test('SecurityOS is in de bronfase uitsluitend een zuivere inventariscontrole', () => {
+  const stappen = motor.STAPPEN.filter(s => s.script === 'scripts/securityos.js');
+  assert.equal(stappen.length, 1);
+  assert.equal(stappen[0].fase, 'bron');
+  assert.deepEqual(stappen[0].args, ['--controle']);
+});

@@ -20,6 +20,7 @@ const begonnen = new Date().toISOString();
 try { fs.rmSync(RAPPORT, { force: true }); } catch (e) {}
 
 const stappen = [
+  ['SecurityOS-inventaris', process.execPath, ['scripts/securityos.js', '--controle']],
   ['Frontend bouwen', process.execPath, ['scripts/build.js']],
   ['Rust toetsen', 'cargo', ['test', '--release', '--manifest-path', 'motor/Cargo.toml', '--locked']],
   ['Rust bouwen', 'cargo', ['build', '--release', '--manifest-path', 'motor/Cargo.toml', '--locked']],
@@ -63,6 +64,8 @@ const stappen = [
    In de releaseconfiguratie (NODE_ENV=production): de lokale sandbox bestaat
    daar niet, en een stand die niemand zette is dicht. */
 if (process.argv.includes('--productie')) {
+  // Een broninventaris of lokale regressie is geen onafhankelijke RS-5-vrijgave.
+  stappen.unshift(['SecurityOS-vrijgave', process.execPath, ['scripts/securityos.js', '--vrijgave']]);
   stappen.splice(stappen.findIndex(([naam]) => naam === 'Mutatiecontracten'), 0,
     ['Vrijgavebaseline V1', process.execPath, ['scripts/vrijgave-stand.js', '--controle']],
     ['Productieconfiguratie en papierwerk', process.execPath, ['scripts/golive.js']]);

@@ -14,6 +14,7 @@ const STAPPEN = Object.freeze([
   { fase: 'bron', id: 'releaseketen', script: 'scripts/releaseketenwacht.js' },
   { fase: 'bron', id: 'credential-inventaris', script: 'scripts/codecredentials.js', args: ['--inventaris'] },
   { fase: 'bron', id: 'geheimen', script: 'scripts/geheimen.js' },
+  { fase: 'bron', id: 'securityos-inventaris', script: 'scripts/securityos.js', args: ['--controle'] },
   { fase: 'bron', id: 'normbasis', script: 'scripts/normbasis.js', args: ['--tegen', 'origin/main'] },
   { fase: 'bron', id: 'normverval', script: 'scripts/normverval.js' },
   { fase: 'bron', id: 'delta', script: 'scripts/deltapoort.js', args: ['--toon'] },

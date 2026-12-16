@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T13:38:08.283Z",
-    "commit": "f597cb917",
+    "op": "2026-12-16T19:10:37.071Z",
+    "commit": "1efc7e26e",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -1268,11 +1268,19 @@
       "scherp": "gezakt"
     },
     "appstore-dossier.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 9,
-      "scherp": "gezakt"
+      "module": "server/routes/appstore/lid.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-appdossier-mutatiebewijs-2026-12-16/appstore-dossier.test.js.evidence.json",
+        "sha256": "08795b9d2313c5a8cfac1f89fa66a12e8ca71504b1dbbc57b132669cd6163b3c",
+        "commit": "1efc7e26eaef9bf51d593833ecf80aba8ce3e9df",
+        "sourceSha256": "d01b33312290607226ca1b379c8eb62d3da84b44e958c2617ce146e2e8e8755f",
+        "testSha256": "24978ec80d7902cceb4b94787bba061ca3151d02e7765aefa733fe35447da0cf"
+      }
     },
     "appstore-eersteapps.test.js": {
       "soort": "puur",

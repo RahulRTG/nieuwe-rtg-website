@@ -22,7 +22,9 @@ module.exports = function maakTrustBewijs({ db, save, betaal, vindReservering })
   }
 
   const trustPlane = require('../kern/bewijsvlak/runtime').configure({
-    save, mode: 'shadow', issuer: 'rtg:platform',
+    // De runtime bezit uitsluitend dit vak; behoud de bestaande duurzame bundel.
+    save: () => typeof save.bestaande === 'function' ? save.bestaande(['trustEvidence']) : save(),
+    mode: 'shadow', issuer: 'rtg:platform',
     stateFor: maakTrustEvidenceStateFor(db),
     verifyProviderProof: verifieerProviderBewijs,
     verifyExternalOwnerProof: domain.verify

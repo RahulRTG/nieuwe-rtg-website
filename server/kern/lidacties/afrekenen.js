@@ -46,7 +46,11 @@ module.exports = (ctx) => {
       centen: zelf, bijlageCenten: bij, soort,
       oms: (soort === 'rit' ? 'Rit met ' : soort === 'rekening' ? 'Rekening bij ' : 'Bestelling bij ') + (supplierNaam || supplierCode),
       ref, idem
-    });
+    }, eur(korting) > 0 ? {
+      // De punten zijn al berekend; registreer hun opslag in dezelfde geslaagde
+      // geldcommit. Een afwijzing of replay mag deze bijdrage niet vastleggen.
+      registreerBijdrage: () => ctx.save(['punten'])
+    } : undefined);
     if (r.error) { herstelTegoed(session.key, korting); return r; }
     if (r.herhaald) herstelTegoed(session.key, korting);
     return r;

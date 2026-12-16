@@ -45,7 +45,7 @@ const lees = key => {
 const saves = [], commits = [];
 let meet = false, vreemdeScans = 0, providerAanroepen = 0, nevenwerk = 0;
 Object.defineProperty(db.data.vreemd, 'toJSON', {
-  value() { vreemdeScans++; return { waarde: this.waarde }; }
+  value() { if (meet) vreemdeScans++; return { waarde: this.waarde }; }
 });
 function eigenaarSave(eigenaar) {
   const noteer = (methode, sleutels) => {
@@ -60,15 +60,18 @@ function eigenaarSave(eigenaar) {
   }, dbm.save);
   for (const methode of ['sleutels', 'bestaande']) save[methode] = sleutels => {
     noteer(methode, sleutels);
-    if (meet && fase === 'heen' && eigenaar === 'lid') {
+    const bijdrage = eigenaar === 'lid' && sleutels.length === 1 && sleutels[0] === 'punten';
+    if (meet && bijdrage) assert.equal(dbm.inBundel({ duurzaam: true }), true,
+      'puntentegoed wordt binnen de duurzame betaalbundel geregistreerd');
+    if (meet && fase === 'heen' && eigenaar === 'lid' && !bijdrage) {
       assert.equal(dbm.inBundel(), false, 'de lokale opslag is geen nog open betaalbundel');
     }
     const uit = dbm.save[methode](sleutels);
-    if (meet && fase === 'heen' && eigenaar === 'lid') {
+    if (meet && fase === 'heen' && eigenaar === 'lid' && !bijdrage) {
       assert.equal(methode, 'bestaande');
       assert.deepEqual(sleutels, [soort === 'order' ? 'orders' : 'rides', 'punten']);
       assert.equal(nevenwerk, 0, 'geen handler-nevenwerk voor de lokale betaalcommit');
-      const resultaat = { grens: 'direct-na-lid-save', providerAanroepen, nevenwerk,
+      const resultaat = { grens: 'direct-na-lid-save', providerAanroepen, nevenwerk, vreemdeScans,
         saves, commits, vast: vast() };
       // Synchroon schrijven: een stdout-callback zou de handler laten doorgaan.
       fs.writeSync(1, JSON.stringify(resultaat) + '\n');
@@ -217,19 +220,19 @@ sqlite.saveSqlite = Object.assign(function(force, sleutels, audit, duurzaam) {
   }
   const voor = vast(), inboxVoor = lees('betaalWaarheidMeldingen') || {};
   const uit = await betaalLid();
+  let herhaaldeBijdragen = 0;
   const herhaald = await pay.betaalZaak({
     codenaam: 'ALFA', supplierCode: zaak.code, centen: zelfCenten, bijlageCenten: tegoedCenten,
     soort: soort === 'order' ? 'bestelling' : 'rit', ref, idem
-  });
+  }, { registreerBijdrage: () => { herhaaldeBijdragen++; } });
   const naHerhaling = vast();
   await melding(); await melding();
   await betaalWaarheid.ronde({ tot: Date.now() + 10 * 3600e3 });
   const inboxNa = lees('betaalWaarheidMeldingen');
   assert.equal(inboxNa[eventId].betalingId, waarheid().id);
   assert.ok(inboxNa[eventId].verwerktAt, 'de later ontvangen webhook is verwerkt');
-  const resultaat = { providerAanroepen, nevenwerk, lidStatus: uit.status,
+  const resultaat = { providerAanroepen, nevenwerk, vreemdeScans, saves, herhaaldeBijdragen, lidStatus: uit.status,
     payHerhaald: herhaald.herhaald, voor, naHerhaling, naWebhooks: vast(), inboxVoor, inboxNa };
   lezer.close();
   fs.writeSync(1, JSON.stringify(resultaat) + '\n');
 })().catch(e => { console.error(e.stack); process.exitCode = 1; });
-

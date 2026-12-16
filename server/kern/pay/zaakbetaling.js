@@ -40,7 +40,11 @@ module.exports = (ctx) => {
   /* `centen` is wat het LID betaalt, `bijlageCenten` wat RTG erbovenop legt.
      Allebei in centen, want de aanroepers rekenen in euro's en dat omrekenen
      hoort aan de rand te gebeuren -- niet hier, en niet twee keer. */
-  async function betaalZaak({ codenaam, supplierCode, centen, bijlageCenten, soort, oms, ref, idem }) {
+  async function betaalZaak({ codenaam, supplierCode, centen, bijlageCenten, soort, oms, ref, idem }, { registreerBijdrage } = {}) {
+    // Interne synchrone opslagregistratie van de aanroepende eigenaar, nooit
+    // een veld uit het verzoek. De bestaande metIdem-bundel commit het geheel.
+    if (registreerBijdrage !== undefined && typeof registreerBijdrage !== 'function')
+      throw new TypeError('De bijdrage vereist een interne opslagregistratie.');
     const lid = schoon(codenaam, 40);
     const zaak = schoon(supplierCode, 40);
     if (!lid) return { status: 400, error: 'Van wie komt de betaling?' };
@@ -87,6 +91,7 @@ module.exports = (ctx) => {
             return tweede;
           }
         }
+        if (registreerBijdrage) registreerBijdrage();
         seintje(lid);
         return { ok: true, betaaldCenten: c, bijgelegdCenten: bij, bijgeladen,
           boeking: eerste && eerste.boeking ? eerste.boeking.id : null, saldo: saldoVan(rekLid(lid)) };

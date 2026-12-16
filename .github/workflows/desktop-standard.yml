@@ -10,7 +10,13 @@ concurrency:
   group: desktop-standard-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  voorbereiding:
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ github.sha }}
+      label: desktop-standard
   all-screens:
+    needs: voorbereiding
     name: Alle schermen op ${{ matrix.width }} px
     strategy:
       fail-fast: false
@@ -75,6 +81,7 @@ jobs:
             artifacts/experience/
           if-no-files-found: error
   webkit-kernroutes:
+    needs: voorbereiding
     # DE KERNROUTES IN WEBKIT, de motor van Safari en van elke browser op iOS.
     # De kantoordeur liep op de iPhone van de eigenaar vast terwijl alle
     # schermtoetsen in Chromium groen waren (CONSOLIDATIE.md, fase 2). Deze job

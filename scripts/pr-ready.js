@@ -46,6 +46,8 @@ function draai(naam, script, args) {
 async function main() {
   const args = process.argv.slice(2);
   const droog = args.includes('--dry-run');
+  if (args.includes('--bron') && !args.includes('--voorbereiding'))
+    throw new Error('--bron is uitsluitend een deelvoorbereiding, gebruik ook --voorbereiding.');
   if (args.includes('--dirty-ok') && !droog) throw new Error('--dirty-ok mag alleen samen met --dry-run.');
   if (!trackedWerkboomSchoon() && !(droog && args.includes('--dirty-ok'))) {
     throw new Error('de gevolgmeting leest commits; commit eerst alle gevolgde wijzigingen ' +
@@ -60,6 +62,7 @@ async function main() {
     let uit;
     try {
       uit = await voorbereiding.uitvoeren(WORTEL, {
+        stappen: args.includes('--bron') ? voorbereiding.STAPPEN.filter(s => s.fase === 'bron') : voorbereiding.STAPPEN,
         opnieuw: args.includes('--opnieuw'), signaal: controller.signal,
         meld: naam => console.log('[pr:ready] ' + naam)
       });
@@ -70,6 +73,7 @@ async function main() {
     for (const stap of uit.stappen) console.log('[pr:ready] ' + stap.id + ': ' + stap.stand);
     console.log('[pr:ready] ' + uit.stand + (uit.hergebruikt ? ' (dezelfde ongewijzigde kandidaat)' : '') +
       ' · ' + uit.rapportPad);
+    if (args.includes('--bron')) console.log('[pr:ready] Alleen bronregels; uitvoerende voorbereiding en kwalificatie blijven vereist.');
     if (uit.stand !== 'VOORBEREID') throw new Error(uit.fout || 'herstel eerst de bevindingen in het voorbereidingsrapport');
     if (args.includes('--voorbereiding')) return;
   }

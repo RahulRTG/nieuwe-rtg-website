@@ -23,7 +23,13 @@ env:
   CANDIDATE_SHA: ${{ inputs.candidate }}
 
 jobs:
+  voorbereiding:
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ inputs.candidate }}
+      label: mutationproof
   plan:
+    needs: voorbereiding
     name: Alle ontbrekende mutatiemetingen inventariseren
     runs-on: ubuntu-24.04
     timeout-minutes: 15

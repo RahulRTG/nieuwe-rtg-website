@@ -9,12 +9,24 @@ const { execFileSync, spawn } = require('node:child_process');
 const slots = require('./voorbereidingsslot');
 
 const STAPPEN = Object.freeze([
-  { id: 'ci-contract', script: 'scripts/ci-keten.js' },
-  { id: 'documentfitness', script: 'scripts/document-fitness.js' },
-  { id: 'releaseketen', script: 'scripts/releaseketenwacht.js' },
-  { id: 'credential-inventaris', script: 'scripts/codecredentials.js', args: ['--inventaris'] },
-  { id: 'huisregels', script: 'scripts/check.js' },
-  { id: 'registers', script: 'scripts/registerklopt.js' }
+  { fase: 'bron', id: 'ci-contract', script: 'scripts/ci-keten.js' },
+  { fase: 'bron', id: 'documentfitness', script: 'scripts/document-fitness.js' },
+  { fase: 'bron', id: 'releaseketen', script: 'scripts/releaseketenwacht.js' },
+  { fase: 'bron', id: 'credential-inventaris', script: 'scripts/codecredentials.js', args: ['--inventaris'] },
+  { fase: 'bron', id: 'geheimen', script: 'scripts/geheimen.js' },
+  { fase: 'bron', id: 'normbasis', script: 'scripts/normbasis.js', args: ['--tegen', 'origin/main'] },
+  { fase: 'bron', id: 'normverval', script: 'scripts/normverval.js' },
+  { fase: 'bron', id: 'delta', script: 'scripts/deltapoort.js', args: ['--toon'] },
+  { fase: 'bron', id: 'ast', script: 'scripts/ast-scan.js' },
+  { fase: 'bron', id: 'wetten-bron', script: 'scripts/wetten.js', args: ['--broncontrole'] },
+  { fase: 'bron', id: 'gezag', script: 'scripts/gezag.js' },
+  { fase: 'bron', id: 'envelopvelden', script: 'scripts/envelopvelden.js' },
+  { fase: 'bron', id: 'overleving-ijking', script: 'scripts/overleving.js', args: ['--zelfijking'] },
+  { fase: 'bron', id: 'overleving', script: 'scripts/overleving.js', args: ['--controle'] },
+  { fase: 'bron', id: 'schermfunctie', script: 'scripts/schermfunctie.js', args: ['--controle'] },
+  { fase: 'bron', id: 'ontwerpsysteem', script: 'scripts/ontwerpsysteem.js', args: ['--controle'] },
+  { fase: 'bron', id: 'huisregels', script: 'scripts/check.js' },
+  { id: 'registers', script: 'scripts/registerklopt.js', fase: 'uitvoering' }
 ].map(s => Object.freeze({ ...s, args: Object.freeze(s.args || []) })));
 const hash = waarde => crypto.createHash('sha256').update(
   Buffer.isBuffer(waarde) ? waarde : JSON.stringify(waarde)).digest('hex');
@@ -111,7 +123,10 @@ function proces(root, stap, log, timeoutMs, signaal) {
 async function uitvoeren(root, opties = {}) {
   const stappen = opties.stappen || STAPPEN;
   if (!stappen.length || new Set(stappen.map(s => s.id)).size !== stappen.length ||
-      stappen.some(s => !/^[a-z0-9-]+$/.test(s.id) || !Array.isArray(s.args)))
+      stappen.some(s => !/^[a-z0-9-]+$/.test(s.id) || !Array.isArray(s.args) ||
+        !['bron', 'uitvoering'].includes(s.fase)) ||
+      stappen.some((s, i) => s.fase === 'bron' &&
+        stappen.slice(0, i).some(v => v.fase === 'uitvoering')))
     throw new Error('Leeg of ongeldig voorbereidingsplan.');
   const gemeenschappelijk = path.resolve(root, git(root, ['rev-parse', '--git-common-dir']));
   const slot = path.join(gemeenschappelijk, 'rtg-pr-voorbereiding.lock');
@@ -146,6 +161,13 @@ async function uitvoeren(root, opties = {}) {
     bewaren();
     for (const stap of stappen) {
       if (opties.signaal?.aborted) { rapport.stand = 'ONDERBROKEN'; break; }
+      // Verzamel alle onafhankelijke bronfouten, maar start nooit uitvoerende
+      // proeven op een bron waarvan een vooraf controleerbare regel al faalt.
+      if (stap.fase === 'uitvoering' && rapport.stappen.some(s => s.stand !== 'GESLAAGD')) {
+        rapport.stand = 'GEZAKT';
+        rapport.geblokkeerdVanaf = stap.id;
+        break;
+      }
       try { zelfde(root, bron); }
       catch (e) { rapport.stand = 'ONGELDIG'; rapport.fout = e.message; break; }
       if (opties.meld) opties.meld(stap.id);

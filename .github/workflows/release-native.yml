@@ -33,7 +33,20 @@ permissions:
   contents: read
 
 jobs:
+  rollback-voorbereiding:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'rollback'
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ inputs.candidate_commit }}
+      label: native-rollback
+  voorbereiding:
+    if: inputs.mode != 'rollback'
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ github.sha }}
+      label: release-native
   native:
+    needs: voorbereiding
     if: inputs.mode != 'rollback'
     runs-on: macos-15
     timeout-minutes: 90
@@ -71,6 +84,7 @@ jobs:
           if-no-files-found: error
 
   rollback:
+    needs: rollback-voorbereiding
     name: Geïsoleerde rollback tussen exact twee native pakketten
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'rollback'
     runs-on: macos-15

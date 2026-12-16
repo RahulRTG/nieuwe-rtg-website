@@ -93,7 +93,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  voorbereiding:
+    if: inputs.scope != 'mutationproof'
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ inputs.scope != 'full' && inputs.candidate || github.sha }}
+      label: ronde
   staging:
+    needs: voorbereiding
     name: Geïsoleerde stagingrepetitie op een afzonderlijke kandidaat
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'staging'
     runs-on: ubuntu-24.04
@@ -143,6 +150,7 @@ jobs:
           include-hidden-files: true
 
   appbewijs:
+    needs: voorbereiding
     name: Volledige appmeting op een afzonderlijke kandidaat
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'appbewijs'
     runs-on: ubuntu-24.04
@@ -226,6 +234,7 @@ jobs:
       candidate: ${{ inputs.candidate }}
 
   output-plan:
+    needs: voorbereiding
     name: Outputproef — bron en volledige journals verifiëren
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'outputproof'
     runs-on: ubuntu-24.04
@@ -371,6 +380,7 @@ jobs:
           retention-days: 30
 
   performance-debt:
+    needs: voorbereiding
     name: Prestatieschuld (geïsoleerde SQLite-storm)
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'performance'
     runs-on: ubuntu-24.04
@@ -426,6 +436,7 @@ jobs:
           retention-days: 30
 
   beproeving:
+    needs: voorbereiding
     if: github.event_name != 'workflow_dispatch' || inputs.scope == 'full'
     name: De Beproeving (storm, geld, misbruik, herstel)
     runs-on: ubuntu-latest
@@ -550,6 +561,7 @@ jobs:
           retention-days: 30
 
   tot-crash:
+    needs: voorbereiding
     name: Tot crash (escalerende druk tot iets breekt)
     if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest
@@ -589,6 +601,7 @@ jobs:
           retention-days: 30
 
   heapproef:
+    needs: voorbereiding
     name: Heapproef (houdt de server geheugen vast?)
     if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest
@@ -629,6 +642,7 @@ jobs:
           retention-days: 30
 
   dekking:
+    needs: voorbereiding
     name: Waargenomen endpoint-dekking en de samenhang
     if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest

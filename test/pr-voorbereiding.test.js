@@ -18,7 +18,7 @@ function omgeving(t, bronnen) {
   fs.writeFileSync(path.join(root, 'bron.txt'), 'oorspronkelijke bron\n');
   const stappen = Object.entries(bronnen).map(([id, bron]) => {
     fs.writeFileSync(path.join(root, id + '.js'), bron);
-    return { id, script: id + '.js', args: [] };
+    return { fase: 'bron', id, script: id + '.js', args: [] };
   });
   const commit = () => {
     git(['add', '.']);
@@ -80,6 +80,37 @@ test('bronwijziging door een controle maakt de ronde ongeldig en stopt volgende 
   assert.match(uit.fout, /niet schoon/);
 });
 
+test('bronfouten worden samen gemeld zonder een uitvoerende proef te starten', async t => {
+  const f = omgeving(t, { een: 'process.exitCode = 1;', twee: 'process.exitCode = 2;',
+    uitvoering: 'require("node:fs").writeFileSync(".release/gestart", "ja");' });
+  f.stappen[2].fase = 'uitvoering';
+  const uit = await draai(f, { stappen: f.stappen });
+  assert.equal(uit.stand, 'GEZAKT');
+  assert.equal(uit.geblokkeerdVanaf, 'uitvoering');
+  assert.deepEqual(uit.stappen.map(s => s.exitcode), [1, 2]);
+  assert.equal(fs.existsSync(path.join(f.root, '.release/gestart')), false);
+});
+
+test('een groene bronpoort laat de uitvoerende proef eenmaal door en hergebruikt compleet bewijs', async t => {
+  const f = omgeving(t, { bron: 'console.log("bron gecontroleerd");',
+    uitvoering: 'require("node:fs").appendFileSync(".release/gestart", "eenmaal");' });
+  f.stappen[1].fase = 'uitvoering';
+  const uit = await draai(f, { stappen: f.stappen });
+  assert.equal(uit.stand, 'VOORBEREID');
+  assert.equal((await draai(f, { stappen: f.stappen })).hergebruikt, true);
+  assert.equal(fs.readFileSync(path.join(f.root, '.release/gestart'), 'utf8'), 'eenmaal');
+});
+
+test('een onbekende fase of broncontrole na uitvoering wordt voor de start geweigerd', async t => {
+  const f = omgeving(t, { een: 'throw new Error("mag niet starten");', twee: '' });
+  for (const stappen of [
+    [{ ...f.stappen[0], fase: 'onbekend' }],
+    [{ ...f.stappen[0], fase: undefined }],
+    [{ ...f.stappen[0], fase: 'uitvoering' }, f.stappen[1]]
+  ]) await assert.rejects(draai(f, { stappen }), /ongeldig voorbereidingsplan/);
+  assert.equal(fs.existsSync(path.join(f.map, 'rapport.json')), false);
+});
+
 test('een lege, onvolledige, onderbroken of gemanipuleerde ronde is nooit groen', async t => {
   const f = omgeving(t, { een: 'console.log("goed")' });
   await assert.rejects(draai(f, { stappen: [] }), /Leeg of ongeldig/);
@@ -101,7 +132,7 @@ test('een andere controleset en runtime-omgeving mogen geen oud groen gebruiken'
   assert.throws(() => motor.controleer(rapport, { ...motor.kandidaat(f.root), node: 'andere-node' }, f.stappen, f.map), /andere kandidaat/);
   assert.throws(() => motor.controleer(rapport, { ...motor.kandidaat(f.root), meetdag: '2000-01-01' }, f.stappen, f.map), /andere kandidaat/);
   assert.throws(() => motor.controleer(rapport, { ...motor.kandidaat(f.root), basis: 'a'.repeat(40) }, f.stappen, f.map), /andere kandidaat/);
-  assert.throws(() => motor.controleer(rapport, motor.kandidaat(f.root), [...f.stappen, { id: 'extra', script: 'extra.js', args: [] }], f.map), /andere kandidaat/);
+  assert.throws(() => motor.controleer(rapport, motor.kandidaat(f.root), [...f.stappen, { fase: 'bron', id: 'extra', script: 'extra.js', args: [] }], f.map), /andere kandidaat/);
 });
 
 test('tijdoverschrijding en een niet-startbare controle blokkeren, zonder de volgende fout te verbergen', async t => {
@@ -111,7 +142,7 @@ test('tijdoverschrijding en een niet-startbare controle blokkeren, zonder de vol
   assert.match(uit.stappen[0].fout, /tijdsgrens/);
   assert.equal(uit.stappen[1].exitcode, 3);
   const afwezig = await draai(f, {
-    stappen: [{ id: 'ontbreekt', script: 'bestaat-niet.js', args: [] }]
+    stappen: [{ fase: 'bron', id: 'ontbreekt', script: 'bestaat-niet.js', args: [] }]
   });
   assert.equal(afwezig.stand, 'GEZAKT');
 });

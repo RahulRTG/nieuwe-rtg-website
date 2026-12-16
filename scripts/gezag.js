@@ -423,7 +423,11 @@ function main() {
     return 0;
   }
 
-  if (!oud) { console.log('\n  Nog geen GEZAG.json. Leg de stand vast met --vastleggen.'); return 0; }
+  if (!oud || !['vocabulaires', 'losseNiveaunamen'].every(k =>
+    Number.isSafeInteger(oud.gemeten?.[k]) && oud.gemeten[k] >= 0)) {
+    console.log('\n  GEZAG.json mist een geldige basis om de stand te controleren.');
+    return 2;
+  }
 
   const slechter = [];
   if (nu.vocabulaires > oud.gemeten.vocabulaires)

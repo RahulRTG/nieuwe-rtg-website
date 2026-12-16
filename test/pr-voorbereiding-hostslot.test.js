@@ -31,7 +31,7 @@ function omgeving(t) {
     return root;
   }
   const code = root => `const m=require(${JSON.stringify(motor)});
-    m.uitvoeren(${JSON.stringify(root)}, {stappen:[{id:'controle',script:'controle.js',args:[]}],
+    m.uitvoeren(${JSON.stringify(root)}, {stappen:[{fase:'bron',id:'controle',script:'controle.js',args:[]}],
       timeoutMs:10000, meld:()=>{if(process.send)process.send({begonnen:true});}})
     .then(r=>console.log(JSON.stringify({stand:r.stand,hergebruikt:r.hergebruikt})))
     .catch(e=>{console.error(e.message);process.exitCode=2;})

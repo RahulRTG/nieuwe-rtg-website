@@ -149,17 +149,7 @@ function plakBundelBij(relPad) {
   return null;
 }
 
-function keurRecept(wet) {
-  const rel = wet.sabotage.bestand;
-  const vol = path.join(WORTEL, rel);
-  let origineel;
-  try { origineel = fs.readFileSync(vol, 'utf8'); }
-  catch (e) { return { fout: 'het bestand ' + rel + ' bestaat niet (meer)' }; }
-  const stukken = origineel.split(wet.sabotage.zoek);
-  if (stukken.length === 1) return { fout: 'het aanknopingspunt staat niet in ' + rel };
-  if (stukken.length > 2) return { fout: 'het aanknopingspunt staat ' + (stukken.length - 1) + 'x in ' + rel + ' -- te vaag om iets te bewijzen' };
-  return { origineel, vol, stukken };
-}
+const keurRecept = W.keurRecept;
 
 function breng(gekeurd, wet) {
   journaalSchrijf([{ bestand: wet.sabotage.bestand, origineel: gekeurd.origineel }]);

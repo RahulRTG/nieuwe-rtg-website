@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-16T19:10:37.071Z",
-    "commit": "1efc7e26e",
+    "op": "2026-12-16T19:36:42.696Z",
+    "commit": "1a17a798b",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -6190,12 +6190,19 @@
       "reden": "ijkt zichzelf met een echte blokkade van 200 ms, met onder- en bovengrens en de eis dat de mediaan niet meebeweegt. Nagetrokken: lusVertraging() nul laten melden laat drie van de vier toetsen zakken"
     },
     "evidence-engine.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/lib/evidence-dag.js",
-      "operator": "voorwaarde-omkeren#0",
+      "module": "scripts/plan.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-agent-mutatiebewijs-2026-12-16/evidence-engine.test.js.evidence.json",
+        "sha256": "482229a423506e974cff006297c8cbb131911366d11b666756e8cdadb70a4844",
+        "commit": "1a17a798b382b10b7f2f662cc935d62f05b423d8",
+        "sourceSha256": "0acaf71a6accf40d23fb7fcc9ac9dbb8212c254f395f5756ac40fe38ef26def4",
+        "testSha256": "752ed5c58fc53a27d780bc235704994d80d2e40656ff33570d7ca584b0b97d20"
+      }
     },
     "excursie.test.js": {
       "soort": "server",
@@ -16455,13 +16462,35 @@
       "gezakt": 2,
       "geprobeerd": 3
     },
-    "pr-voorbereiding.test.js": {
-      "soort": "puur",
+    "pr-voorbereiding-hostslot.test.js": {
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/pr-voorbereiding.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-agent-mutatiebewijs-2026-12-16/pr-voorbereiding-hostslot.test.js.evidence.json",
+        "sha256": "8cc24c830d196f5060a8b8729a927a72294469dc65c64fa7b4a0aa23f4de0273",
+        "commit": "1a17a798b382b10b7f2f662cc935d62f05b423d8",
+        "sourceSha256": "7106bff4ade793f2486c293ebf3a6d5b9d8d4154fe142b6214d37888a8bf4099",
+        "testSha256": "e9a2c1fc3a0a0d083f22a4f311327b6bbe91a7056f459552bff6d9692bbef76a"
+      }
+    },
+    "pr-voorbereiding.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/voorbereidingsslot.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-agent-mutatiebewijs-2026-12-16/pr-voorbereiding.test.js.evidence.json",
+        "sha256": "6e8bf64ad46c7c831a9a64dd90fa564da6ead9aab6ffed51e0d5bc0de9a7bdf5",
+        "commit": "1a17a798b382b10b7f2f662cc935d62f05b423d8",
+        "sourceSha256": "5642933cc4ebfe5b5ab936947e6acabfb18036917e3c8e552802909d1dd01cc3",
+        "testSha256": "62dfea99d2a465ae8f0d3ddf0c27d6457f3a7759117f86d7d198fb0fbd86c510"
+      }
     },
     "pragmavolgorde.test.js": {
       "soort": "puur",

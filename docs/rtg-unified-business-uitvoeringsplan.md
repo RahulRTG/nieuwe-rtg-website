@@ -3649,9 +3649,11 @@ HTTP-proeven voor uitgaven, tekenlimieten, samen tekenen, entiteitbetalingen
 en de nieuwe intrekkingsketen slagen. De nieuwe keten omvat gelijktijdige
 herhaling, harde herstarts, vreemde werkruimtes, rolintrekking, ontbrekende
 bevestiging en verouderde versies. De bediening op 390 en 1440 pixels en de
-bestaande uitgavenbediening slagen. Een daaropvolgende layoutcorrectie haalt
-het controledossier uit de kleine metadata-typografie; de gerichte herproef
-moet die definitieve vorm nog bevestigen.
+bestaande uitgavenbediening slagen. Het controledossier gebruikt de gewone bedieningstypografie. Vier gerichte
+foutproeven zijn onderschept: gewijzigde bevoegdheid, ontbrekende stop na
+betaalstart, dubbele factuur en een cent verschil in het getoonde bedrag.
+Elke proef heeft een geslaagde uitgangs- en herstelronde; beide schermformaten
+zijn daarin opnieuw bediend en de mobiele uitsnede is bekeken.
 
 De bouw van alle 73 onderdelen loopt door. De koppeling met contracteigenaren,
 licenties en hun opzegdeadlines volgt in het volgende bouwdeel.

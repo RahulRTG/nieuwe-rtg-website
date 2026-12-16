@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-12T13:27:57.459Z",
-    "commit": "b2a5d449",
+    "op": "2026-12-16T19:36:17.639Z",
+    "commit": "abe1e300",
     "boomVuil": false,
-    "boomAnders": 12,
+    "boomAnders": 25,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.18.0",
     "invoer": {
@@ -27,6 +27,8 @@
         "server/bedrijf/besluitlijst.js",
         "server/bedrijf/bouw.js",
         "server/bedrijf/context-beschrijving.js",
+        "server/bedrijf/contract-beheer-kern.js",
+        "server/bedrijf/contract-beheer.js",
         "server/bedrijf/contract-persoon.js",
         "server/bedrijf/contract-tekenen.js",
         "server/bedrijf/contract.js",
@@ -60,6 +62,7 @@
         "server/bedrijf/inzicht.js",
         "server/bedrijf/it.js",
         "server/bedrijf/kennis.js",
+        "server/bedrijf/klant-contacten.js",
         "server/bedrijf/klant-pijplijn.js",
         "server/bedrijf/klant.js",
         "server/bedrijf/leden.js",
@@ -79,6 +82,7 @@
         "server/bedrijf/ondernemen-factuurroutes.js",
         "server/bedrijf/ondernemen-financien.js",
         "server/bedrijf/ondernemen-geld.js",
+        "server/bedrijf/ondernemen-herinnering.js",
         "server/bedrijf/ondernemen-milieu.js",
         "server/bedrijf/ondernemen-scenario.js",
         "server/bedrijf/ondernemen-werk.js",
@@ -127,6 +131,8 @@
         "server/bedrijf/toen.js",
         "server/bedrijf/uitdienst-gevolg.js",
         "server/bedrijf/uitdienst.js",
+        "server/bedrijf/uitgave-beoordeling.js",
+        "server/bedrijf/uitgave-bewaking.js",
         "server/bedrijf/uitgave-indienen.js",
         "server/bedrijf/uitgave-project.js",
         "server/bedrijf/uitgave.js",
@@ -1049,8 +1055,10 @@
         "server/kern/facturatie/betaalregeling.js",
         "server/kern/facturatie/btw.js",
         "server/kern/facturatie/creditnota.js",
+        "server/kern/facturatie/herinnering.js",
         "server/kern/facturatie/loket.js",
         "server/kern/facturatie/motor.js",
+        "server/kern/facturatie/posten.js",
         "server/kern/factuur.js",
         "server/kern/factuur/pdf.js",
         "server/kern/factuurcorrectie-gronden.js",
@@ -2659,6 +2667,7 @@
         "server/kern/rtmail-bewaar.js",
         "server/kern/rtmail-dossier.js",
         "server/kern/rtmail-draad.js",
+        "server/kern/rtmail-eenmaal.js",
         "server/kern/rtmail-inst.js",
         "server/kern/rtmail-leiding.js",
         "server/kern/rtmail-leidingdatum.js",
@@ -4549,7 +4558,7 @@
       }
     ],
     "vormen": 150,
-    "velden": 268,
+    "velden": 267,
     "perModel": {
       "genootschap": {
         "velden": 9,
@@ -4632,7 +4641,7 @@
         ]
       },
       "gezin": {
-        "velden": 31,
+        "velden": 30,
         "modules": [
           "server/foundation/gezin.js",
           "server/foundation/gezinsclaim.js",
@@ -5009,7 +5018,7 @@
       }
     ],
     "vormen": 42,
-    "velden": 87,
+    "velden": 86,
     "perModel": {
       "genootschap": {
         "velden": 4,
@@ -5062,7 +5071,7 @@
         ]
       },
       "gezin": {
-        "velden": 12,
+        "velden": 11,
         "modules": [
           "server/foundation/gezin.js"
         ]
@@ -5088,7 +5097,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 89.7,
+    "inEenModelPct": 89.5,
     "breedGedeeld": [
       {
         "veld": "code",
@@ -5244,6 +5253,17 @@
       },
       {
         "paar": [
+          "reisgezelschap",
+          "gezin"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.059,
+        "velden": [
+          "rol"
+        ]
+      },
+      {
+        "paar": [
           "rtfclubs",
           "livinglab"
         ],
@@ -5251,17 +5271,6 @@
         "overlap": 0.056,
         "velden": [
           "code"
-        ]
-      },
-      {
-        "paar": [
-          "reisgezelschap",
-          "gezin"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.056,
-        "velden": [
-          "rol"
         ]
       },
       {

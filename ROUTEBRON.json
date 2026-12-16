@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-12T13:27:18.840Z",
-  "commit": "b2a5d449",
+  "op": "2026-12-16T19:36:01.528Z",
+  "commit": "abe1e300",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -77,6 +77,8 @@
     "server/bedrijf/besluitlijst.js",
     "server/bedrijf/bouw.js",
     "server/bedrijf/context-beschrijving.js",
+    "server/bedrijf/contract-beheer-kern.js",
+    "server/bedrijf/contract-beheer.js",
     "server/bedrijf/contract-persoon.js",
     "server/bedrijf/contract-tekenen.js",
     "server/bedrijf/contract.js",
@@ -110,6 +112,7 @@
     "server/bedrijf/inzicht.js",
     "server/bedrijf/it.js",
     "server/bedrijf/kennis.js",
+    "server/bedrijf/klant-contacten.js",
     "server/bedrijf/klant-pijplijn.js",
     "server/bedrijf/klant.js",
     "server/bedrijf/leden.js",
@@ -129,6 +132,7 @@
     "server/bedrijf/ondernemen-factuurroutes.js",
     "server/bedrijf/ondernemen-financien.js",
     "server/bedrijf/ondernemen-geld.js",
+    "server/bedrijf/ondernemen-herinnering.js",
     "server/bedrijf/ondernemen-milieu.js",
     "server/bedrijf/ondernemen-scenario.js",
     "server/bedrijf/ondernemen-werk.js",
@@ -177,6 +181,8 @@
     "server/bedrijf/toen.js",
     "server/bedrijf/uitdienst-gevolg.js",
     "server/bedrijf/uitdienst.js",
+    "server/bedrijf/uitgave-beoordeling.js",
+    "server/bedrijf/uitgave-bewaking.js",
     "server/bedrijf/uitgave-indienen.js",
     "server/bedrijf/uitgave-project.js",
     "server/bedrijf/uitgave.js",
@@ -1342,8 +1348,10 @@
     "server/kern/facturatie/betaalregeling.js",
     "server/kern/facturatie/btw.js",
     "server/kern/facturatie/creditnota.js",
+    "server/kern/facturatie/herinnering.js",
     "server/kern/facturatie/loket.js",
     "server/kern/facturatie/motor.js",
+    "server/kern/facturatie/posten.js",
     "server/kern/factuur.js",
     "server/kern/factuur/pdf.js",
     "server/kern/factuurcorrectie-gronden.js",
@@ -2971,6 +2979,7 @@
     "server/kern/rtmail-bewaar.js",
     "server/kern/rtmail-dossier.js",
     "server/kern/rtmail-draad.js",
+    "server/kern/rtmail-eenmaal.js",
     "server/kern/rtmail-inst.js",
     "server/kern/rtmail-leiding.js",
     "server/kern/rtmail-leidingdatum.js",
@@ -4010,6 +4019,7 @@
     "server/lib/mutatiecontracten-tweedehand.js",
     "server/lib/mutatiecontracten-tweedehandeling-b.js",
     "server/lib/mutatiecontracten-tweedehandeling.js",
+    "server/lib/mutatiecontracten-uitgave.js",
     "server/lib/mutatiecontracten-uitvoer.js",
     "server/lib/mutatiecontracten-vakschema.js",
     "server/lib/mutatiecontracten-verbond.js",
@@ -6527,9 +6537,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5658,
+  "routerRoutes": 5666,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5654,
+  "routerRoutesMetBestand": 5662,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6537,9 +6547,9 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 739,
+  "alleenRouter": 747,
   "alleenBron": 335,
-  "toetsbaarPct": 86.9
+  "toetsbaarPct": 86.8
  },
  "verschillen": [
   {
@@ -7156,6 +7166,8 @@
   "POST /api/bedrijf/besluit/stemronde",
   "POST /api/bedrijf/besluiten",
   "POST /api/bedrijf/besluiten/zonder-koppeling",
+  "POST /api/bedrijf/contract/beheer/beeld",
+  "POST /api/bedrijf/contract/beheer/zet",
   "POST /api/bedrijf/contract/opzeggen",
   "POST /api/bedrijf/contract/teken",
   "POST /api/bedrijf/contract/zet",
@@ -7186,6 +7198,8 @@
   "POST /api/bedrijf/keur",
   "POST /api/bedrijf/keuring",
   "POST /api/bedrijf/klant",
+  "POST /api/bedrijf/klant/contacten/beeld",
+  "POST /api/bedrijf/klant/contacten/zet",
   "POST /api/bedrijf/klant/product",
   "POST /api/bedrijf/klant/zet",
   "POST /api/bedrijf/koppeling",
@@ -7211,6 +7225,8 @@
   "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
   "POST /api/bedrijf/ondernemen/factuur/beeld",
   "POST /api/bedrijf/ondernemen/factuur/boek",
+  "POST /api/bedrijf/ondernemen/factuur/herinnering/verstuur",
+  "POST /api/bedrijf/ondernemen/factuur/herinnering/voorbeeld",
   "POST /api/bedrijf/ondernemen/factuur/pdf",
   "POST /api/bedrijf/ondernemen/factuur/voorbeeld",
   "POST /api/bedrijf/ondernemen/financien",
@@ -7266,8 +7282,10 @@
   "POST /api/bedrijf/toen/object",
   "POST /api/bedrijf/uitdienst",
   "POST /api/bedrijf/uitdienst/stap",
+  "POST /api/bedrijf/uitgave/beoordeling",
   "POST /api/bedrijf/uitgave/betaal",
   "POST /api/bedrijf/uitgave/betaald",
+  "POST /api/bedrijf/uitgave/goedkeuring/intrekken",
   "POST /api/bedrijf/uitgave/maak",
   "POST /api/bedrijf/uitgaven",
   "POST /api/bedrijf/uitval",
@@ -13774,9 +13792,21 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/bedrijf/contract/beheer/beeld",
+   "bestand": "server/bedrijf/contract-beheer.js",
+   "regel": 17,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bedrijf/contract/beheer/zet",
+   "bestand": "server/bedrijf/contract-beheer.js",
+   "regel": 20,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/bedrijf/contract/opzeggen",
    "bestand": "server/bedrijf/contract.js",
-   "regel": 104,
+   "regel": 109,
    "samengesteld": false
   },
   {
@@ -13788,13 +13818,13 @@
   {
    "route": "POST /api/bedrijf/contract/zet",
    "bestand": "server/bedrijf/contract.js",
-   "regel": 38,
+   "regel": 39,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/contracten",
    "bestand": "server/bedrijf/contract.js",
-   "regel": 124,
+   "regel": 129,
    "samengesteld": false
   },
   {
@@ -13938,19 +13968,31 @@
   {
    "route": "POST /api/bedrijf/keur",
    "bestand": "server/bedrijf/regelpoort.js",
-   "regel": 96,
+   "regel": 68,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/keuring",
    "bestand": "server/bedrijf/regelpoort.js",
-   "regel": 139,
+   "regel": 113,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/klant",
    "bestand": "server/bedrijf/klant.js",
    "regel": 87,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bedrijf/klant/contacten/beeld",
+   "bestand": "server/bedrijf/klant-contacten.js",
+   "regel": 18,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bedrijf/klant/contacten/zet",
+   "bestand": "server/bedrijf/klant-contacten.js",
+   "regel": 21,
    "samengesteld": false
   },
   {
@@ -13980,7 +14022,7 @@
   {
    "route": "POST /api/bedrijf/licentie/toewijzen",
    "bestand": "server/bedrijf/it.js",
-   "regel": 101,
+   "regel": 103,
    "samengesteld": false
   },
   {
@@ -13992,7 +14034,7 @@
   {
    "route": "POST /api/bedrijf/licenties",
    "bestand": "server/bedrijf/it.js",
-   "regel": 119,
+   "regel": 121,
    "samengesteld": false
   },
   {
@@ -14088,31 +14130,43 @@
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 50,
+   "regel": 53,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/beeld",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 35,
+   "regel": 36,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/boek",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 20,
+   "regel": 21,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bedrijf/ondernemen/factuur/herinnering/verstuur",
+   "bestand": "server/bedrijf/ondernemen-herinnering.js",
+   "regel": 35,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bedrijf/ondernemen/factuur/herinnering/voorbeeld",
+   "bestand": "server/bedrijf/ondernemen-herinnering.js",
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/pdf",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 78,
+   "regel": 81,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/ondernemen/factuur/voorbeeld",
    "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-   "regel": 17,
+   "regel": 18,
    "samengesteld": false
   },
   {
@@ -14434,27 +14488,39 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/bedrijf/uitgave/beoordeling",
+   "bestand": "server/bedrijf/uitgave-beoordeling.js",
+   "regel": 24,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/bedrijf/uitgave/betaal",
    "bestand": "server/bedrijf/entiteitbetaling.js",
-   "regel": 18,
+   "regel": 22,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/uitgave/betaald",
    "bestand": "server/bedrijf/uitgave.js",
-   "regel": 65,
+   "regel": 66,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bedrijf/uitgave/goedkeuring/intrekken",
+   "bestand": "server/bedrijf/uitgave-beoordeling.js",
+   "regel": 27,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/uitgave/maak",
    "bestand": "server/bedrijf/uitgave.js",
-   "regel": 46,
+   "regel": 47,
    "samengesteld": false
   },
   {
    "route": "POST /api/bedrijf/uitgaven",
    "bestand": "server/bedrijf/uitgave.js",
-   "regel": 56,
+   "regel": 57,
    "samengesteld": false
   },
   {

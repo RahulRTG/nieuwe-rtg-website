@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5654,
-    "mutationContracts": 5525,
+    "routes": 5662,
+    "mutationContracts": 5533,
     "screens": 328
   },
   "classifications": [
@@ -18357,11 +18357,11 @@
         "/api/werk-leverancier"
       ],
       "behaviourEvidence": {
-        "routeCount": 153,
-        "mutationRoutes": 153,
-        "declaredMutationSemantics": 85,
-        "sourceFileCount": 56,
-        "kernelDependencyCount": 155,
+        "routeCount": 161,
+        "mutationRoutes": 161,
+        "declaredMutationSemantics": 93,
+        "sourceFileCount": 60,
+        "kernelDependencyCount": 159,
         "screenCount": 1,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
@@ -18371,6 +18371,7 @@
           "server/bedrijf/besluit.js",
           "server/bedrijf/besluitlijst.js",
           "server/bedrijf/bouw.js",
+          "server/bedrijf/contract-beheer.js",
           "server/bedrijf/contract-tekenen.js",
           "server/bedrijf/contract.js",
           "server/bedrijf/entiteitbetaling.js",
@@ -18378,10 +18379,9 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js",
           "server/bedrijf/gezondheid.js",
-          "server/bedrijf/handeling.js",
-          "server/bedrijf/herkomst.js"
+          "server/bedrijf/handeling.js"
         ],
-        "sourceFilesOmitted": 40,
+        "sourceFilesOmitted": 44,
         "kernelDependencies": [
           "server/bedrijf/aansluiting.js",
           "server/bedrijf/bedrijfsprofiel.js",
@@ -18392,6 +18392,7 @@
           "server/bedrijf/besluitlijst.js",
           "server/bedrijf/bouw.js",
           "server/bedrijf/context-beschrijving.js",
+          "server/bedrijf/contract-beheer.js",
           "server/bedrijf/contract-persoon.js",
           "server/bedrijf/contract-tekenen.js",
           "server/bedrijf/contract.js",
@@ -18405,10 +18406,9 @@
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js",
           "server/bedrijf/gezondheid.js",
-          "server/bedrijf/handeling-afronding.js",
-          "server/bedrijf/handeling-bevestiging.js"
+          "server/bedrijf/handeling-afronding.js"
         ],
-        "kernelDependenciesOmitted": 131,
+        "kernelDependenciesOmitted": 135,
         "screens": [
           "public/apps/werk.html"
         ],

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-12T13:27:18.840Z",
-   "commit": "b2a5d449",
+   "op": "2026-12-16T19:36:01.528Z",
+   "commit": "abe1e300",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -79,6 +79,8 @@
      "server/bedrijf/besluitlijst.js",
      "server/bedrijf/bouw.js",
      "server/bedrijf/context-beschrijving.js",
+     "server/bedrijf/contract-beheer-kern.js",
+     "server/bedrijf/contract-beheer.js",
      "server/bedrijf/contract-persoon.js",
      "server/bedrijf/contract-tekenen.js",
      "server/bedrijf/contract.js",
@@ -112,6 +114,7 @@
      "server/bedrijf/inzicht.js",
      "server/bedrijf/it.js",
      "server/bedrijf/kennis.js",
+     "server/bedrijf/klant-contacten.js",
      "server/bedrijf/klant-pijplijn.js",
      "server/bedrijf/klant.js",
      "server/bedrijf/leden.js",
@@ -131,6 +134,7 @@
      "server/bedrijf/ondernemen-factuurroutes.js",
      "server/bedrijf/ondernemen-financien.js",
      "server/bedrijf/ondernemen-geld.js",
+     "server/bedrijf/ondernemen-herinnering.js",
      "server/bedrijf/ondernemen-milieu.js",
      "server/bedrijf/ondernemen-scenario.js",
      "server/bedrijf/ondernemen-werk.js",
@@ -179,6 +183,8 @@
      "server/bedrijf/toen.js",
      "server/bedrijf/uitdienst-gevolg.js",
      "server/bedrijf/uitdienst.js",
+     "server/bedrijf/uitgave-beoordeling.js",
+     "server/bedrijf/uitgave-bewaking.js",
      "server/bedrijf/uitgave-indienen.js",
      "server/bedrijf/uitgave-project.js",
      "server/bedrijf/uitgave.js",
@@ -1344,8 +1350,10 @@
      "server/kern/facturatie/betaalregeling.js",
      "server/kern/facturatie/btw.js",
      "server/kern/facturatie/creditnota.js",
+     "server/kern/facturatie/herinnering.js",
      "server/kern/facturatie/loket.js",
      "server/kern/facturatie/motor.js",
+     "server/kern/facturatie/posten.js",
      "server/kern/factuur.js",
      "server/kern/factuur/pdf.js",
      "server/kern/factuurcorrectie-gronden.js",
@@ -2973,6 +2981,7 @@
      "server/kern/rtmail-bewaar.js",
      "server/kern/rtmail-dossier.js",
      "server/kern/rtmail-draad.js",
+     "server/kern/rtmail-eenmaal.js",
      "server/kern/rtmail-inst.js",
      "server/kern/rtmail-leiding.js",
      "server/kern/rtmail-leidingdatum.js",
@@ -4012,6 +4021,7 @@
      "server/lib/mutatiecontracten-tweedehand.js",
      "server/lib/mutatiecontracten-tweedehandeling-b.js",
      "server/lib/mutatiecontracten-tweedehandeling.js",
+     "server/lib/mutatiecontracten-uitgave.js",
      "server/lib/mutatiecontracten-uitvoer.js",
      "server/lib/mutatiecontracten-vakschema.js",
      "server/lib/mutatiecontracten-verbond.js",
@@ -6519,7 +6529,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "7cba82b2d7921d76",
+  "ROUTEBRON.json": "a7263ee1b4843ccb",
   "IDEMPROEF.json": "a252ece47b856742",
   "IDEMBESLUIT.json": "c3f495b96c84074c",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6601,10 +6611,10 @@
   }
  },
  "telling": {
-  "capabilities": 5547,
+  "capabilities": 5555,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 400,
+  "zonderHerhaalproef": 408,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 1,
   "metBesluit": 168,
@@ -9607,11 +9617,37 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/bedrijf/contract/beheer/beeld",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/contract-beheer.js",
+    "regel": 17,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/bedrijf/contract/beheer/zet",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/contract-beheer.js",
+    "regel": 20,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/bedrijf/contract/opzeggen",
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/contract.js",
-    "regel": 104,
+    "regel": 109,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -9637,7 +9673,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/contract.js",
-    "regel": 38,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -9650,7 +9686,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/contract.js",
-    "regel": 124,
+    "regel": 129,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -9962,7 +9998,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/regelpoort.js",
-    "regel": 96,
+    "regel": 68,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -9975,7 +10011,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/regelpoort.js",
-    "regel": 139,
+    "regel": 113,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -9994,6 +10030,32 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 8 schakel(s) nooit gemeten (ACL, INPUT, STATE, SIDE_EFFECT, AUDIT, FAILURE, ROLLBACK, PRIVACY)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/bedrijf/klant/contacten/beeld",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/klant-contacten.js",
+    "regel": 18,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/bedrijf/klant/contacten/zet",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/klant-contacten.js",
+    "regel": 21,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
@@ -10053,7 +10115,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/it.js",
-    "regel": 101,
+    "regel": 103,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10079,7 +10141,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/it.js",
-    "regel": 119,
+    "regel": 121,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -10289,7 +10351,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 50,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10302,7 +10364,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 35,
+    "regel": 36,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10315,7 +10377,33 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 20,
+    "regel": 21,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/bedrijf/ondernemen/factuur/herinnering/verstuur",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/ondernemen-herinnering.js",
+    "regel": 35,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/bedrijf/ondernemen/factuur/herinnering/voorbeeld",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/ondernemen-herinnering.js",
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10328,7 +10416,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 78,
+    "regel": 81,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10341,7 +10429,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/ondernemen-factuurroutes.js",
-    "regel": 17,
+    "regel": 18,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11039,11 +11127,24 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/bedrijf/uitgave/beoordeling",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/uitgave-beoordeling.js",
+    "regel": 24,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/bedrijf/uitgave/betaal",
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/entiteitbetaling.js",
-    "regel": 18,
+    "regel": 22,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11056,7 +11157,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/uitgave.js",
-    "regel": 65,
+    "regel": 66,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11065,11 +11166,24 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/bedrijf/uitgave/goedkeuring/intrekken",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/uitgave-beoordeling.js",
+    "regel": 27,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/bedrijf/uitgave/maak",
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/uitgave.js",
-    "regel": 46,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -11082,7 +11196,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/uitgave.js",
-    "regel": 56,
+    "regel": 57,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

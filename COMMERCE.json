@@ -1,15 +1,15 @@
 {
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
-  "vastgelegd": "2026-12-12",
+  "vastgelegd": "2026-12-16",
   "gemeten": {
-    "bestanden": 3407,
-    "domeinenTotaal": 817,
+    "bestanden": 3416,
+    "domeinenTotaal": 818,
     "koopbareVormen": 642,
     "koopbareDomeinen": 137,
     "envelopDrempel": 9,
-    "envelop": 40,
+    "envelop": 38,
     "veldenDomeineigen": 825,
-    "veldenNietEnvelop": 1109,
+    "veldenNietEnvelop": 1111,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
@@ -17,12 +17,12 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 132,
+    "optellingen": 133,
     "optelDomeinen": 64,
     "optelCenten": 72,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 55
+    "optelOnbekend": 56
   },
   "envelop": [
     "aantal",
@@ -33,7 +33,6 @@
     "bron",
     "centen",
     "codenaam",
-    "datum",
     "door",
     "economischeSleutel",
     "id",
@@ -43,7 +42,6 @@
     "label",
     "naam",
     "naar",
-    "nummer",
     "ok",
     "oms",
     "omschrijving",
@@ -72,7 +70,7 @@
     "beschikbaarheid": 57,
     "reserveer": 37,
     "bevestig": 64,
-    "lever": 26,
+    "lever": 27,
     "annuleer": 39,
     "retour": 10
   },
@@ -841,6 +839,26 @@
       "telt": 4
     },
     {
+      "domein": "kern/facturatie",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": false,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "bevestig": "boek",
+        "lever": "verstuur",
+        "retour": "crediteerInBundel"
+      },
+      "telt": 4
+    },
+    {
       "domein": "kern/fonds",
       "heeft": {
         "toon": true,
@@ -1172,9 +1190,9 @@
         "retour": false
       },
       "bewijs": {
-        "toon": "beeld",
+        "toon": "afstemmingVoorbeeld",
         "beschikbaarheid": "bankOpdrachtenOpen",
-        "bevestig": "akkoordStore"
+        "bevestig": "afstemmingBoek"
       },
       "telt": 3
     },
@@ -1251,25 +1269,6 @@
         "toon": "betaalVerzoek",
         "bevestig": "boekDirectpayOntvangst",
         "annuleer": "verzoekIntrek"
-      },
-      "telt": 3
-    },
-    {
-      "domein": "kern/facturatie",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": false,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "bevestig": "boek",
-        "retour": "crediteerInBundel"
       },
       "telt": 3
     },
@@ -3010,6 +3009,16 @@
       ]
     },
     {
+      "domein": "kern/facturatie",
+      "plekken": 5,
+      "waar": [
+        "server/kern/facturatie/afwikkeling.js",
+        "server/kern/facturatie/betaalregeling.js",
+        "server/kern/facturatie/creditnota.js",
+        "server/kern/facturatie/herinnering.js"
+      ]
+    },
+    {
       "domein": "kern/pay",
       "plekken": 5,
       "waar": [
@@ -3027,16 +3036,6 @@
         "server/kern/commercie/fee.js",
         "server/kern/commercie/verrekening.js",
         "server/kern/commercie/voornemen/plan.js"
-      ]
-    },
-    {
-      "domein": "kern/facturatie",
-      "plekken": 4,
-      "waar": [
-        "server/kern/facturatie/afwikkeling.js",
-        "server/kern/facturatie/betaalregeling.js",
-        "server/kern/facturatie/creditnota.js",
-        "server/kern/facturatie/loket.js"
       ]
     },
     {

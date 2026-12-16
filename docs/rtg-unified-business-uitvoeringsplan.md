@@ -3704,7 +3704,13 @@ foutproeven zijn onderschept: gewijzigde goedkeuringsmacht, omzeilde
 duplicaatcontrole, een onjuist bedrag, een genegeerde opzegtermijn, een
 genegeerde bronversie en een onjuist vrij licentieaantal. Iedere proef slaagde
 vooraf en na bronherstel en faalde op de bedoelde bewering na de bronmutatie.
-De gezamenlijke registercontrole volgt op deze kandidaat.
+De gezamenlijke registercontrole slaagt na vernieuwing van de mutatie-inventaris,
+handelingsklassen en mutatiesemantiek. Alle 78 statische huisregels en de
+normcontrole slagen; de normen zijn ongewijzigd. De echte routejournalen raken
+5666/5666 routes. Dit is een gemengde waarnemingsunie, geen bewijs van een
+volledige groene CI-ronde of productiegeschiktheid. De eerdere CI-fout in het
+downloaden van financiële PDF's is hersteld met de stream-ingang die ook bij
+een op afstand gestarte browser werkt; beide financiële schermproeven slagen.
 
 Nog niet aangesloten: werkelijke gebruikstelemetrie van softwareleveranciers,
 externe opzegbezorging, automatische abonnementsincasso en de brede B01-

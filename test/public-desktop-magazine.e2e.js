@@ -207,3 +207,20 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1440, height: 900
     } finally { await state.context.close(); }
   });
 }
+
+
+test('de magazinecover blijft volledig leesbaar op een laptop van 1280×720', async () => {
+  const viewport = { width: 1280, height: 720 };
+  const state = await visit(base, viewport), { page } = state;
+  try {
+    await leaf(page, 'editie');
+    await viewportLeaf(page, 'editie', viewport);
+    const art = await rect(page.locator('#editie .ds-cover-art'));
+    assert.ok(art.width > 400 && art.height > 200, 'het oorspronkelijke coverbeeld blijft zichtbaar');
+    separate(art, await rect(page.locator('#editie .ds-cover-story')), 'coverbeeld en titel');
+    separate(await rect(page.locator('#editie .ds-cover-story')), await rect(page.locator('#editie .ds-cover-lines')), 'titel en leesingangen');
+    await page.locator('#editie .ds-cover-art').click();
+    await page.waitForFunction(() => document.querySelector('[data-carousel-status]').textContent.trim() === '2 / 18');
+    clean(state);
+  } finally { await state.context.close(); }
+});

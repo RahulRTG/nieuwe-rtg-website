@@ -13,8 +13,17 @@ const git = (root, args) => execFileSync('git', args, {
   cwd: root, encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe']
 }).trim();
 
-function kandidaat(root) {
-  if (git(root, ['status', '--porcelain', '--untracked-files=all'])) {
+function kandidaat(root, opties = {}) {
+  let releaseBewijs;
+  if (opties.release === true) {
+    // De productie-eigenaar kent precies één getrackte bewijsuitzondering.
+    // Ook die bytes blijven tijdens deze ronde onveranderlijk gebonden.
+    require('./productie-vrijgave').eisSchoneReleasebron(root);
+    const suite = path.join(root, 'SUITE.json');
+    if (!fs.existsSync(suite) || !fs.lstatSync(suite).isFile())
+      throw new Error('Releasevoorbereiding vereist een gewoon SUITE.json-bestand.');
+    releaseBewijs = { 'SUITE.json': hash(fs.readFileSync(suite)) };
+  } else if (git(root, ['status', '--porcelain', '--untracked-files=all'])) {
     throw new Error('Kandidaat is niet schoon; leg bron en registers eerst vast.');
   }
   let basis = null;
@@ -22,6 +31,7 @@ function kandidaat(root) {
   catch (e) { /* Een lokale fixture kan zonder remote bestaan; null is expliciet. */ }
   const installatie = path.join(root, 'node_modules', '.package-lock.json');
   return { commit: git(root, ['rev-parse', 'HEAD']), boom: git(root, ['rev-parse', 'HEAD^{tree}']), basis,
+    ...(releaseBewijs ? { releaseBewijs } : {}),
     node: process.version, platform: process.platform, arch: process.arch,
     meetdag: new Date().toISOString().slice(0, 10), tijdzone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     installatie: fs.existsSync(installatie) ? hash(fs.readFileSync(installatie)) : null,
@@ -31,7 +41,8 @@ function kandidaat(root) {
 }
 
 function zelfde(root, verwacht) {
-  if (hash(kandidaat(root)) !== hash(verwacht)) throw new Error('Kandidaat veranderde tijdens de voorbereiding.');
+  if (hash(kandidaat(root, { release: !!verwacht.releaseBewijs })) !== hash(verwacht))
+    throw new Error('Kandidaat veranderde tijdens de voorbereiding.');
 }
 
 function schrijf(pad, rapport) {

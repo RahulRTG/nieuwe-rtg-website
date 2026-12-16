@@ -33,6 +33,32 @@ function draai(f, opties = {}) {
   return motor.uitvoeren(f.root, { hostslot: f.hostslot, ...opties });
 }
 
+test('releasevoorbereiding bindt uitsluitend de bestaande SUITE-bewijsuitzondering op bytes', async t => {
+  const f = omgeving(t, { een: 'console.log("goed")' });
+  const suite = path.join(f.root, 'SUITE.json');
+  fs.writeFileSync(suite, '{"ronde":1}'); f.commit();
+  fs.writeFileSync(suite, '{"ronde":2}');
+  assert.throws(() => motor.kandidaat(f.root), /niet schoon/);
+  const bron = motor.kandidaat(f.root, { release: true });
+  const uit = await draai(f, { stappen: f.stappen, release: true });
+  assert.equal(uit.stand, 'VOORBEREID');
+  assert.deepEqual(uit.kandidaat, bron);
+  assert.equal((await draai(f, { stappen: f.stappen, release: true })).hergebruikt, true);
+  fs.writeFileSync(suite, '{"ronde":3}');
+  assert.throws(() => motor.zelfde(f.root, bron), /veranderde/);
+  assert.equal((await draai(f, { stappen: f.stappen, release: true })).hergebruikt, false);
+  fs.writeFileSync(path.join(f.root, 'bron.txt'), 'andere bron');
+  assert.throws(() => motor.kandidaat(f.root, { release: true }), /wijzigingen buiten/);
+});
+
+test('releasevoorbereiding weigert verdwenen of symbolische bewijsuitvoer', t => {
+  const f = omgeving(t, { een: '' }), suite = path.join(f.root, 'SUITE.json');
+  fs.writeFileSync(suite, '{}'); f.commit(); fs.unlinkSync(suite);
+  assert.throws(() => motor.kandidaat(f.root, { release: true }), /SUITE/);
+  fs.symlinkSync('bron.txt', suite);
+  assert.throws(() => motor.kandidaat(f.root, { release: true }), /SUITE/);
+});
+
 test('dezelfde schone kandidaat hergebruikt alleen complete, ongewijzigde voorbereiding', async t => {
   const f = omgeving(t, { een: 'console.log("controle uitgevoerd")', twee: 'console.log("tweede controle")' });
   const uit = await draai(f, { stappen: f.stappen });

@@ -60,7 +60,7 @@ async function uitvoeren(root, opties = {}) {
       stappen.some((s, i) => s.fase === 'bron' &&
         stappen.slice(0, i).some(v => v.fase === 'uitvoering')))
     throw new Error('Leeg of ongeldig voorbereidingsplan.');
-  const bron = kandidaat(root);
+  const bron = kandidaat(root, { release: opties.release === true });
   const klaar = bewaard(root, stappen, bron, opties.opnieuw);
   if (klaar) return klaar; // bewijs lezen vraagt geen uitvoeringsslot
   return slots.metHost(root, async () => {

@@ -3543,6 +3543,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/bedrijf/uitgave.js', 'Opdrachtkoppeling en uitgave met herhaalsleutel worden samen bevestigd; pas na de duurzame commit mag een indiener ontvangst zien.'],
     ['server/bedrijf/ondernemen-factuurroutes.js', 'Canonieke factuur, opdrachtverwijzing en herhaalsleutel staan samen duurzaam vóór ontvangst; de verkopersbronnen worden op de commit bewaakt.'],
     ['server/bedrijf/ondernemen-herinnering.js', 'Interne RTMail-ontvangst, factuurverwijzing en herhaalbon worden samen duurzaam vastgelegd; identiteit en financiële rechten staan vóór herhaling.'],
+    ['server/bedrijf/contract-beheer.js', 'Contractbeheer en actorbon staan duurzaam samen op het bestaande contract; getekende voorwaarden blijven ongewijzigd.'],
     ['server/bedrijf/uitgave-beoordeling.js', 'Intrekking, reden en actorbon staan duurzaam samen; huidige bevoegdheid staat vóór herhaling.'],
     ['server/bedrijf/entiteitbetaling.js', 'Een betaalstart wordt duurzaam vastgelegd vóór de bankaanroep; intrekking mag een lopende betaling niet als teruggedraaid voorstellen.'],
     ['server/bedrijf/klant-contacten.js', 'Actuele klantrechten, bronversie en actorbon staan samen met de bestaande contactlijst duurzaam vast; geen tweede relatiebron.'],

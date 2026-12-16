@@ -3657,3 +3657,51 @@ zijn daarin opnieuw bediend en de mobiele uitsnede is bekeken.
 
 De bouw van alle 73 onderdelen loopt door. De koppeling met contracteigenaren,
 licenties en hun opzegdeadlines volgt in het volgende bouwdeel.
+
+## 112. Contracteigenaar, licentiegebruik en gekoppelde uitgaven
+
+B07 gebruikt nu de bestaande contractbibliotheek als ingang voor operationeel
+beheer. Een persoonlijk bevoegd lid kiest een actieve interne eigenaar,
+koppelt met IT-rechten een bestaande licentie en legt een onderbouwd
+beheerbesluit vast. De beheerhistorie bewaart afzonderlijke gebeurtenissen op
+het contract; voorwaarden, ondertekeningen en contractstatus blijven intact.
+Een gewijzigde contractbron, kalenderdag of zichtbare licentiestand maakt een
+oud beheervoorstel ongeldig. Wijziging en beperkte actorbon worden duurzaam
+samen bewaard; actuele rechten staan vóór herhaling. De bon bevat geen
+licentieprijs of personeelslijst die na rechtenintrekking kan uitlekken.
+
+De bestaande contractklok berekent de opzegdag. Bij een verstreken termijn
+vraagt **Opzegging voorbereiden** een expliciete erkenning dat tijdigheid niet
+is aangetoond. Het besluit verstuurt geen bericht en sluit geen contract.
+Ongeldige historische datums of termijnen leveren geen deadline of crash op;
+nieuwe contractinvoer controleert de kalenderdatums en hun volgorde. Een niet
+ingevulde begindatum blijft onbekend, in plaats van automatisch vandaag te
+worden. De bediening biedt daarvoor ook het beginveld.
+
+Het dossier leest aantallen uit de canonieke IT-licentie: gekocht, toegewezen,
+vrij, te veel en toewijzingen aan niet-actieve leden. Dit is administratieve
+toewijzing, geen gemeten softwaregebruik. De jaarprijs blijft een opgave en
+wordt niet naast bestaande facturen nogmaals als kosten geboekt. Het bestaande
+licentieformulier kan voortaan ook nul aangekochte licenties vastleggen en
+weigert negatieve of gebroken aantallen. Een vertrokken contracteigenaar blijft
+zichtbaar met de melding dat het lid niet meer actief is.
+
+Vanuit een actief contract kan een mens een leveranciersfactuur indienen via
+de bestaande uitgavenroute. Actuele contractrechten en de voorwaardenversie
+bewaken de verwijzing; bedrag, factuurnummer en IBAN komen expliciet van de
+factuurinvoer. De contractprijs wordt niet als factuurbedrag aangenomen. Het
+contract krijgt geen tweede uitgavenboek. Hetzelfde factuurnummer bij hetzelfde
+contract wordt ook bij een veranderd IBAN tegengehouden. Goedkeuring en betaling
+blijven afzonderlijke handelingen met de bestaande functiescheiding.
+
+De vier contractketenproeven slagen voor gelijktijdigheid, herstarts,
+ongewijzigde voorwaarden, gewijzigde licenties, nul aantallen, verstreken
+opzegtermijn, uitdiensttreding, dubbele facturen, werkruimte-isolatie en
+intrekking van IT- en contractrechten. Het gehele pad is op 390 en 1440 pixels
+bediend. De gerichte kern- en bestaande contractregressies slagen; de laatste
+formulierindeling gebruikt de bestaande centrale veldgroep. Gerichte
+foutproeven en de gezamenlijke registercontrole volgen op deze kandidaat.
+
+Nog niet aangesloten: werkelijke gebruikstelemetrie van softwareleveranciers,
+externe opzegbezorging, automatische abonnementsincasso en de brede B01-
+periodeafsluiting. De volledige 73-delige bouwopdracht blijft open.

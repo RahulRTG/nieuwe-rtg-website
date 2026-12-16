@@ -20,3 +20,6 @@ for (const p of ['beeld', 'zet']) SLEUTELS['POST /api/bedrijf/klant/contacten/' 
 
 SLEUTELS['POST /api/bedrijf/uitgave/beoordeling'] = { leest: true };
 SLEUTELS['POST /api/bedrijf/uitgave/goedkeuring/intrekken'] = { velden: ['idem'] };
+
+SLEUTELS['POST /api/bedrijf/contract/beheer/beeld'] = { leest: true };
+SLEUTELS['POST /api/bedrijf/contract/beheer/zet'] = { velden: ['idem'] };

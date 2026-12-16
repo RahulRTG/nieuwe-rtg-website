@@ -4,7 +4,7 @@
   if (!K || !C) return;
   var esc = K.esc;
   function rij(u) {
-    return '<p>Factuur: ' + esc(u.factuur || 'niet ingevuld') + ' · IBAN: ' + esc(u.iban || 'niet ingevuld') + '</p>' +
+    return (u.contractId ? '<p>Contract: ' + esc(u.contractId) + '</p>' : '') + '<p>Factuur: ' + esc(u.factuur || 'niet ingevuld') + ' · IBAN: ' + esc(u.iban || 'niet ingevuld') + '</p>' +
       '<button class="knop" type="button" data-uitgave-beoordeling="' + esc(u.id) + '">Goedkeuringen bekijken</button><div data-uitgave-dossier></div>';
   }
   function bind(root) {
@@ -27,11 +27,11 @@
     vak.innerHTML = '<p><b>' + esc(u.stand) + '</b> · EUR ' + esc(u.bedrag) + '</p>' +
       '<ul>' + d.goedkeuringen.map(function (k) { return '<li>' + esc(k.naam) + ' · ' + esc(k.recht) + ' · ' +
         esc(k.onbruikbaar || 'Telt mee') + (k.ingetrokken ? ' · ingetrokken door ' + esc(k.ingetrokken.naam) + ' op ' + esc(k.ingetrokken.at) : '') + '</li>'; }).join('') + '</ul>' +
-      (keuzes.length ? '<form data-uitgave-intrekken><label>Goedkeuring<select class="veld" name="goedkeuringId">' +
+      (keuzes.length ? '<form data-uitgave-intrekken><div class="ds-on-velden"><label>Goedkeuring<select class="veld" name="goedkeuringId">' +
         keuzes.map(function (k) { return '<option value="' + esc(k.id) + '">' + esc(k.naam + ' · ' + k.recht) + '</option>'; }).join('') +
         '</select></label><label>Reden voor intrekking<textarea class="veld" name="reden" required maxlength="500"></textarea></label>' +
         '<label><input type="checkbox" name="akkoord" required> Ik trek deze goedkeuring in; de uitgave moet opnieuw worden beoordeeld.</label>' +
-        '<button class="knop" type="submit">Goedkeuring intrekken</button><p role="status" data-uitgave-melding></p></form>' :
+        '</div><button class="knop" type="submit">Goedkeuring intrekken</button><p role="status" data-uitgave-melding></p></form>' :
         '<p>Geen goedkeuring die u hier kunt intrekken.</p>') +
       '<p>Intrekken verwijdert de uitgave niet en draait geen betaling terug. Vernieuw het dossier als gegevens gewijzigd zijn.</p>';
     var form = vak.querySelector('form'); if (!form) return;

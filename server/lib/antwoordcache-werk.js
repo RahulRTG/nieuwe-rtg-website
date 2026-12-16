@@ -1,6 +1,8 @@
 'use strict';
 // WorkOS herleest actuele macht en bron. Domeinbonnen of eenmalige overgangen bewaken mutaties.
 module.exports = [
+  'POST /api/bedrijf/contract/beheer/beeld',
+  'POST /api/bedrijf/contract/beheer/zet',
   'POST /api/bedrijf/uitgave/beoordeling',
   'POST /api/bedrijf/uitgave/goedkeuring/intrekken',
   'POST /api/bedrijf/keur',

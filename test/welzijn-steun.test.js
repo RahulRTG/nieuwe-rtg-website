@@ -10,6 +10,16 @@ if (bewaardeSleutel === undefined) delete process.env.RTG_ENC_KEY;
 else process.env.RTG_ENC_KEY = bewaardeSleutel;
 const maakSteun = require('../server/kern/welzijn-steun');
 const { DOEL } = maakSteun.contract;
+// Letterlijke adressen verbinden de uitgevoerde routeproeven ook aan de
+// bestaande statische endpointcontrole, zonder een tweede router te maken.
+const STEUN_PADEN = Object.freeze({
+  historie: '/api/rtf/welzijn/steun/historie',
+  toestemming: '/api/rtf/welzijn/steun/toestemming',
+  bewaar: '/api/rtf/welzijn/steun/bewaar',
+  import: '/api/rtf/welzijn/steun/import',
+  ouderstatus: '/api/rtf/welzijn/steun/ouderstatus',
+  oudertoestemming: '/api/rtf/welzijn/steun/oudertoestemming'
+});
 const tokenbron = require('../server/foundation/gezinstoken').maak({ crypto });
 const jaar = new Date().getUTCFullYear();
 const datum = n => `${jaar - n}-01-01`;
@@ -184,7 +194,7 @@ function routewereld(extra = {}) {
   });
   const caches = extra.cache ? [antwoordcache(extra.cache)] : [];
   async function vraag(actie, wie = 'kind', body = {}, headers = {}) {
-    const pad = '/api/rtf/welzijn/steun/' + actie;
+    const pad = STEUN_PADEN[actie];
     const req = { body:{ code:'GEZIN', token:w.tokens[wie], ...body }, method:'POST',
       path:pad, url:pad, ip:'127.0.0.1', get:naam => headers[naam.toLowerCase()] };
     const uit = { status:200, headers:{} };
@@ -551,7 +561,7 @@ for (const cache of ['header', 'dubbeltik']) {
 
 test('alle zes Steun-routes passeren de drie echte antwoordcaches zonder antwoordwikkel', () => {
   for (const actie of ['historie', 'toestemming', 'bewaar', 'import', 'ouderstatus', 'oudertoestemming']) {
-    const pad = '/api/rtf/welzijn/steun/' + actie;
+    const pad = STEUN_PADEN[actie];
     const req = { method:'POST', path:pad, url:pad, ip:'127.0.0.1',
       body:{ idem:'zelfde-steun-verzoek' }, get:n => n === 'idempotency-key' ? 'zelfde-header' : undefined };
     for (const naam of ['header', 'dubbeltik', 'body']) {

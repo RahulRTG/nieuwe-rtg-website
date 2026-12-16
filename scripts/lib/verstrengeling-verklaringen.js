@@ -344,6 +344,8 @@ module.exports = [
     reden: 'onboarding/meebouwen.js r.32 gebruikt heeftPas: of iets een pas vereist is beleid en staat op een plek' },
   { van: 'domein:onderneming', naar: 'domein:agendatijd', soort: 'DOMEINRELATIE',
     reden: 'onderneming/capaciteit.js r.29: rekenen met tijd in een agenda staat op een plek en niet in elke capaciteitsmotor opnieuw' },
+  { van: 'domein:onderneming', naar: 'domein:facturatie', soort: 'DOMEINRELATIE',
+    reden: 'grootboek-bronnen.js leest saldoOpDatum en registratiedag: facturatie blijft eigenaar van het historische factuursaldo; de onderneming bouwt uitsluitend een leesprojectie en boekt geen betaling' },
   { van: 'domein:onderneming', naar: 'domein:aanmeldingen', soort: 'DOMEINRELATIE',
     reden: 'onderneming/intake.js r.23 leest GENRES: welke soorten zaak zich kunnen aanmelden staat bij de aanmeldingen, met hun vergunningseisen (CLAUDE.md: acht genres houden de zaak tegen)' },
   { van: 'domein:onderneming', naar: 'domein:klantenboek', soort: 'DOMEINRELATIE',

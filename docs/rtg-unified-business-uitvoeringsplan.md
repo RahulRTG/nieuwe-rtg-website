@@ -3699,8 +3699,12 @@ ongewijzigde voorwaarden, gewijzigde licenties, nul aantallen, verstreken
 opzegtermijn, uitdiensttreding, dubbele facturen, werkruimte-isolatie en
 intrekking van IT- en contractrechten. Het gehele pad is op 390 en 1440 pixels
 bediend. De gerichte kern- en bestaande contractregressies slagen; de laatste
-formulierindeling gebruikt de bestaande centrale veldgroep. Gerichte
-foutproeven en de gezamenlijke registercontrole volgen op deze kandidaat.
+formulierindeling gebruikt de bestaande centrale veldgroep. Zes gerichte
+foutproeven zijn onderschept: gewijzigde goedkeuringsmacht, omzeilde
+duplicaatcontrole, een onjuist bedrag, een genegeerde opzegtermijn, een
+genegeerde bronversie en een onjuist vrij licentieaantal. Iedere proef slaagde
+vooraf en na bronherstel en faalde op de bedoelde bewering na de bronmutatie.
+De gezamenlijke registercontrole volgt op deze kandidaat.
 
 Nog niet aangesloten: werkelijke gebruikstelemetrie van softwareleveranciers,
 externe opzegbezorging, automatische abonnementsincasso en de brede B01-

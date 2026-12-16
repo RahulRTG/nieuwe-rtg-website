@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-16T19:22:16.150Z",
-    "commit": "309e844b",
+    "op": "2026-12-16T19:29:07.786Z",
+    "commit": "1cdfd923",
     "boomVuil": false,
     "boomAnders": 5,
     "instrument": "scripts/mutatie.js",
@@ -4717,6 +4717,51 @@
     "contextspoor.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
+    },
+    "contract-beheer-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/contract-beheer-kern.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/contract-beheer-http.test.js.evidence.json",
+        "sha256": "717c5ce89c5b43ca6b156586458b6660c2c8661717781572f01875a286b35c96",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "a309fe1e1ab841920fe608ebbdf554a068c0f7e61d32689b7728ae1e288b58b6",
+        "testSha256": "88bda16501f8f4c012573b041812aa1de107b772d07ced3feb04f6be7247a805"
+      }
+    },
+    "contract-beheer.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/contract-beheer-kern.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/contract-beheer.e2e.js.evidence.json",
+        "sha256": "ec13cfff5f5de67d81f82883bbf01d5cd9a4f439bc01afb1f34e86691d100bef",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "a309fe1e1ab841920fe608ebbdf554a068c0f7e61d32689b7728ae1e288b58b6",
+        "testSha256": "28a39115a7b0cf0421bb707cfce25b19d22216451b93188f1f65df1139f849d9"
+      }
+    },
+    "contract-beheer.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/contract-beheer-kern.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/contract-beheer.test.js.evidence.json",
+        "sha256": "424f3d0364a531f26660c159e05b5e6cc2c7a8d5f15ee3b46babe9e41b674ebb",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "a309fe1e1ab841920fe608ebbdf554a068c0f7e61d32689b7728ae1e288b58b6",
+        "testSha256": "7d304f562e49dc4134d67dbd65945da28ea09ae5d615be2600fd88bb1ec33285"
+      }
     },
     "contract.test.js": {
       "soort": "server",
@@ -23720,10 +23765,10 @@
       "gezakt": 4,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/uitgave-mutatiebewijs/uitgave-beoordeling-http.test.js.evidence.json",
-        "sha256": "a8908aaf11ed4e6a2972631309e026153cd5b4d2af737a6bcab4b85c7d7c02ae",
-        "commit": "309e844bdc88827a3c88b228ae5b0bcc2d80d597",
-        "sourceSha256": "58df160de2cb9535c5808260f847d63b5fc2a7b3efbcf5e4e3a06baa879ff0ad",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/uitgave-beoordeling-http.test.js.evidence.json",
+        "sha256": "a24da49cdce5fdfe3671646746823e033f360ae6c30e14c1860ffb2d7f1c415a",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "e3a6976ec1006b3a439ad00f436f3d76ca62e34608ae5d6b6201765804595ba7",
         "testSha256": "7b5b5ad9454def582d8a60b10f5c704f957c6b60ab74ff1bddedf74495656112"
       }
     },
@@ -23735,10 +23780,10 @@
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/uitgave-mutatiebewijs/uitgave-beoordeling.e2e.js.evidence.json",
-        "sha256": "f4f45d95578dda218156ce767c8a9499235c04b20a34e445fbd8730f5a2036bd",
-        "commit": "309e844bdc88827a3c88b228ae5b0bcc2d80d597",
-        "sourceSha256": "ecb6a4c3ec78c3332bfc367f509c005756ed650be96d8f5fd29965882ed8a4e2",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/uitgave-beoordeling.e2e.js.evidence.json",
+        "sha256": "0cb6cb67246dba092d66828fd60357363216842814b63649104074d6aba0c2d9",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "b36215da1d4424a27dcb6adfbdddb39fc31a38a16a96e09d5ef87d1cc6df5463",
         "testSha256": "6d3223d7293774b684591a0619320759e2829232e9891aa9113c7a34276e7711"
       }
     },
@@ -23765,10 +23810,10 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/uitgave-mutatiebewijs/uitgave-bewaking.test.js.evidence.json",
-        "sha256": "64987f10d44d836a54f75550c8f512948fb7113c4b54d66eaaf378c784c55eb8",
-        "commit": "309e844bdc88827a3c88b228ae5b0bcc2d80d597",
-        "sourceSha256": "58df160de2cb9535c5808260f847d63b5fc2a7b3efbcf5e4e3a06baa879ff0ad",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/uitgave-bewaking.test.js.evidence.json",
+        "sha256": "34285b80b50762e378773c0eb70406ef547862e805828f119427fccdede6fa0c",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "e3a6976ec1006b3a439ad00f436f3d76ca62e34608ae5d6b6201765804595ba7",
         "testSha256": "f6982596a3b57ae756be07adb5727da324818efc22037188d049e1e83b5ed045"
       }
     },

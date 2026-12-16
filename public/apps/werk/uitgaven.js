@@ -33,7 +33,7 @@
           (u.ontbreekt && u.ontbreekt.length && u.stand !== 'betaald' ? ' · nodig: ' + u.ontbreekt.map(esc).join(', ') : '') +
           (u.betaald ? ' · betaald (' + esc(u.betaald.via || 'extern') + ', ' + esc(u.betaald.kenmerk) + ')' : '') +
           (u.betaalGestart && !u.betaald ? ' · betaling gestart; controleer de bankuitkomst' : '')) +
-          ((!u.iban || !u.factuur) ? '<p>IBAN of factuurnummer ontbreekt: geen controle op dubbele factuurnummers mogelijk.</p>' : '') +
+          ((!u.factuur || (!u.iban && !u.contractId)) ? '<p>Factuurnummer of rekening- en contractverwijzing ontbreekt: geen controle op dubbele factuurnummers mogelijk.</p>' : '') +
           window.RTGUitgaveBeoordeling.rij(u) + '</div>';
       }), 'Nog geen uitgaven.');
       window.RTGUitgaveBeoordeling.bind($('mLijst'));

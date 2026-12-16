@@ -1,19 +1,23 @@
 #!/usr/bin/env node
 'use strict';
 
-// In de gedeelde workflow komt dit bestand, met zijn twee hulpmodulebestanden,
-// uit de workflowrevisie. De kandidaat bepaalt nooit zelf de verwachte bronset.
+// Deze kopie komt uit de workflowrevisie. De bronvergelijking laadt geen code
+// uit de kandidaat. Dit is een compatibiliteitscontrole binnen dezelfde job;
+// een onafhankelijke beveiligingsgrens vereist een aparte uitvoeromgeving.
 const fs = require('node:fs');
 const path = require('node:path');
 const P = require('./lib/pr-voorbereiding');
 const bronstappen = P.STAPPEN.filter(s => s.fase === 'bron');
+const protocolbestanden = ['voorbereidingsbewijs.js', 'lib/pr-voorbereiding.js',
+  'lib/voorbereidingsslot.js'];
 
-function protocol(root, verwacht = bronstappen) {
-  const kandidaat = require(path.join(root, 'scripts/lib/pr-voorbereiding.js'));
-  const stappen = kandidaat.STAPPEN;
-  if (!Array.isArray(stappen) || stappen.some(s => !['bron', 'uitvoering'].includes(s.fase)) ||
-      P.hash(stappen.filter(s => s.fase === 'bron')) !== P.hash(verwacht))
-    throw new Error('Kandidaat ondersteunt niet de verplichte bronset van deze workflowrevisie.');
+function protocol(root) {
+  for (const bestand of protocolbestanden) {
+    const verwacht = fs.readFileSync(path.join(__dirname, bestand));
+    const kandidaat = fs.readFileSync(path.join(root, 'scripts', bestand));
+    if (!verwacht.equals(kandidaat))
+      throw new Error('Kandidaat ondersteunt niet het verplichte bronprotocol van deze workflowrevisie: ' + bestand);
+  }
 }
 
 function bewijs(root, verwacht = bronstappen) {
@@ -31,4 +35,4 @@ if (require.main === module) {
     console.log('Bronvoorbereiding: ' + mode.slice(2) + ' gecontroleerd vanuit de workflowrevisie.');
   } catch (e) { console.error(e.message); process.exitCode = 1; }
 }
-module.exports = { protocol, bewijs };
+module.exports = { protocol, bewijs, protocolbestanden };

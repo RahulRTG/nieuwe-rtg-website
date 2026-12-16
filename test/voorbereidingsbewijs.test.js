@@ -8,12 +8,13 @@ const { execFileSync } = require('node:child_process');
 const P = require('../scripts/lib/pr-voorbereiding');
 const B = require('../scripts/voorbereidingsbewijs');
 
-function omgeving(t, stappen) {
+function omgeving(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bronbewijs-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'scripts/lib'), { recursive: true });
   fs.writeFileSync(path.join(root, '.gitignore'), '.release/\n');
-  fs.writeFileSync(path.join(root, 'scripts/lib/pr-voorbereiding.js'), 'exports.STAPPEN = ' + JSON.stringify(stappen));
+  for (const bestand of B.protocolbestanden)
+    fs.copyFileSync(path.join(__dirname, '../scripts', bestand), path.join(root, 'scripts', bestand));
   fs.writeFileSync(path.join(root, 'controle.js'), 'console.log("gemeten");');
   const git = args => execFileSync('git', args, { cwd: root, stdio: 'pipe' });
   git(['init', '-q']);
@@ -23,17 +24,21 @@ function omgeving(t, stappen) {
 }
 const stappen = [{ fase: 'bron', id: 'controle', script: 'controle.js', args: [] }];
 
-test('de workflow weigert een oud of beperkter kandidaatprotocol vóór uitvoering', t => {
-  for (const plan of [stappen.map(({ fase, ...rest }) => rest), [], [{ ...stappen[0], args: ['--overslaan'] }]]) {
-    const root = omgeving(t, plan);
-    assert.throws(() => B.protocol(root, stappen), /verplichte bronset/);
+test('de workflow weigert gewijzigd protocol zonder kandidaatcode uit te voeren', t => {
+  for (const bestand of B.protocolbestanden) {
+    const root = omgeving(t);
+    const marker = path.join(root, 'uitgevoerd');
+    fs.appendFileSync(path.join(root, 'scripts', bestand),
+      '\nrequire("node:fs").writeFileSync(' + JSON.stringify(marker) + ', "fout");');
+    assert.throws(() => B.protocol(root), /verplichte bronprotocol/);
+    assert.equal(fs.existsSync(marker), false);
     assert.equal(fs.existsSync(path.join(root, '.release')), false);
   }
 });
 
 test('de workflow accepteert uitsluitend compleet bronbewijs op haar verwachte plan en bron', async t => {
-  const root = omgeving(t, stappen);
-  B.protocol(root, stappen);
+  const root = omgeving(t);
+  B.protocol(root);
   await P.uitvoeren(root, { stappen, hostslot: path.join(root, '.release/hostslot') });
   const rapport = B.bewijs(root, stappen);
   assert.equal(rapport.stand, 'VOORBEREID');

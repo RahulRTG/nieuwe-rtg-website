@@ -25,4 +25,16 @@ for (const [pad,leest] of [['/api/werk-leverancier/beeld',true],['/api/werk-leve
   bewijs:{op:'2026-10-01',gemeten:'test/praktijk-transacties-http.test.js: echte routes, scope, dubbele beslissing, harde herstart, betaalstatus uitsluitend uit lokale providerfixture.'},
   afgetekend:{door:'Codex: implementatie en geautomatiseerde controle, geen menselijke UX-goedkeuring',op:'2026-10-01'}
 };
+CONTRACTEN['POST /api/bedrijf/ondernemen/grootboek/beeld'] = {
+  mutatieId:'bedrijf.ondernemen.grootboek.beeld', herkomst:'mens',
+  semantiek:{klasse:'idempotent'}, toegang:{klasse:'OBJECT_SCOPED',objectVeld:'werkruimte'},
+  stand:'NOT_APPLICABLE',
+  nagekeken:'Codex las ondernemen-grootboek, ondernemen-eigenaar en de grootboeklezers: ' +
+    'acht broncollecties worden ververst, actuele persoonlijke geldrechten en de entiteitsketen gecontroleerd. ' +
+    'Alleen projectie; geen financiele writer gemonteerd of externe dienst aangeroepen.',
+  bewijs:{op:'2026-12-16',gemeten:'test/ondernemen-grootboek-lezen.test.js: werkelijke domeinmontage ' +
+    'met bevroren brondata en verboden save slaagt; herhaalde lezingen tonen gewijzigde bronnen en rechten. ' +
+    'Alle drie antwoordcaches gepasseerd. Gerichte routeproef; geen volledige HTTP/PG-keten.'},
+  afgetekend:{door:'Codex: bronreview en gerichte proeven; geen menselijke vrijgave',op:'2026-12-16'}
+};
 module.exports = { CONTRACTEN };

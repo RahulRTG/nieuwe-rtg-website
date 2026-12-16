@@ -42,4 +42,40 @@ const CONTRACTEN = {
   }
 };
 
+// Eigen Steun-inhoud is nog gesloten voor de bestaande gezinssessies. De
+// domeinproeven bewijzen de revisie- en ontvangstregels; een positieve echte
+// account/passkeyketen blijft apart vereist en wordt hier niet vooruitgelopen.
+for (const actie of ['historie', 'toestemming', 'bewaar', 'import']) {
+  CONTRACTEN['POST /api/rtf/welzijn/steun/' + actie] = {
+    mutatieId: 'welzijn.steun.' + actie, herkomst: 'mens',
+    semantiek: { klasse: actie === 'historie' ? 'idempotent' : 'sleutelVereist' },
+    toegang: gezin, stand: 'BLOCKED_BY_TEST_FIXTURE',
+    watErMoetKomen: 'P3C: een echte eigen account/passkeysessie met gecontroleerde volwassen leeftijd, ' +
+      'actuele profielbinding en duurzame tokenuitgifte; daarna de positieve routeketen en intrekking beproeven.',
+    bewijs: { op: '2026-12-16', gemeten: 'test/welzijn-steun.test.js: domeinontvangsten, ' +
+      'inhoudsconflict, intrekking en alle antwoordcaches; bestaande gedelegeerde tokens krijgen 403. ' +
+      'Geen bewijs van positieve eigen authenticatie of volledige HTTP/PG-keten.' },
+    afgetekend: { door: 'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op: '2026-12-16' }
+  };
+}
+CONTRACTEN['POST /api/rtf/welzijn/steun/ouderstatus'] = {
+  mutatieId: 'welzijn.steun.ouderstatus', herkomst: 'mens',
+  semantiek: { klasse: 'idempotent' }, toegang: gezin, stand: 'NOT_APPLICABLE',
+  nagekeken: 'Codex las routes/welzijn.js, welzijn-steun.js en welzijn-steun-opslag.js: ' +
+    'uitsluitend actuele bron lezen en toestemming projecteren, geen historie of externe schrijver. ' +
+    'De echte db.data-proxyproef controleert dat de lezing niets muteert.',
+  bewijs: { op: '2026-12-16', gemeten: 'test/welzijn-steun.test.js: ouders zien alleen toestemming; ' +
+    'beschadigde historie wordt niet gelezen; echte db.data-proxy blijft gelijk. ' +
+    'Alle drie antwoordcaches worden gepasseerd.' },
+  afgetekend: { door: 'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op: '2026-12-16' }
+};
+CONTRACTEN['POST /api/rtf/welzijn/steun/oudertoestemming'] = {
+  mutatieId: 'welzijn.steun.oudertoestemming', herkomst: 'mens',
+  semantiek: { klasse: 'sleutelVereist' }, toegang: gezin, stand: 'PROTECTED',
+  bewijs: { op: '2026-12-16', gemeten: 'test/welzijn-steun.test.js: herhaling na onbevestigde opslag ' +
+    'geeft dezelfde ontvangst, gewijzigde inhoud conflicteert, oude intrekking wist geen nieuwe historie. ' +
+    'Actuele gezinsrol en revisie worden opnieuw gecontroleerd onder het collectieslot; opslagfout rolt terug. ' +
+    'Gerichte routeproeven, geen volledige HTTP/PG-kwalificatie.' },
+  afgetekend: { door: 'Codex: bronreview en gerichte proeven; geen menselijke vrijgave', op: '2026-12-16' }
+};
 module.exports = { CONTRACTEN };

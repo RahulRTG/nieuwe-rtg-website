@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-17T01:07:11.448Z",
-    "commit": "c07a3c44",
+    "op": "2026-12-17T03:37:21.390Z",
+    "commit": "89a3b91d",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -25502,6 +25502,14 @@
       "operator": "!==->===#3",
       "gezakt": 3,
       "geprobeerd": 47
+    },
+    "webmaker-meting.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/webmaker-meting.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "webplatform.test.js": {
       "soort": "server",

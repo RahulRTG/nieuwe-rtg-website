@@ -193,6 +193,8 @@ module.exports = [
     reden: 'de wacht leest de termijnen; hetzelfde onderwerp (AVG-bewaartermijnen) over meerdere bestanden' },
   { van: 'motor:bewaartermijnen', naar: 'motor:bewaarbeleid-eigenregie', soort: 'DOMEINRELATIE',
     reden: 'r.44 leest EIGEN_REGIE: de termijnen die een lid zelf mag kiezen, naast het gewone beleid uit ./bewaarbeleid' },
+  { van: 'motor:bewaartermijnen', naar: 'motor:bewaarjournaal', soort: 'DOMEINRELATIE',
+    reden: 'de veeg laat de verlopen oudste staart van de levende auditjournalen (securityLog, handelingLog) snoeien via ./bewaarjournaal, dat die rewrite door de journaalpoort doet; hetzelfde onderwerp (AVG-bewaartermijnen) over twee bestanden, en het journaal kent de veeg niet' },
 
   /* ---- DOMEINEN DIE ELKAAR ECHT NODIG HEBBEN ---- */
   { van: 'domein:bedrijf', naar: 'domein:werkcommand', soort: 'DOMEINRELATIE',

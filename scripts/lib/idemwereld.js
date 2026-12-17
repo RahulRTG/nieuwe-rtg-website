@@ -1122,6 +1122,14 @@ function geldLijf(w) {
        kern/betaalregie.js. Dit koppelt niets en zet niets aan: de route toetst
        of de vereiste sleutels aanwezig zijn en meldt wat er ontbreekt. */
     '/api/boardroom/betalingen/proef': { provider: 'stripe' },
+    /* EEN EIGEN ALIASNAAM VOOR DE ZAAK. Het plausibele lijf draagt overal
+       `naam: 'Proefwaarde'`, en tegen de tijd dat deze route aan de beurt is,
+       bestaat er een team op dat adres: de route gaf drie keer 400 ("Dit is het
+       adres van een team") en mat dus een toestand van de wereld in plaats van
+       zijn eigen herhaalgedrag (ronde van 17 december 2026; in september stond
+       hij nog op beschermd). Een naam die niemand anders vraagt, en verder niets:
+       het postvak van de zaak bestaat al. */
+    '/api/supplier/rtmail/alias': { naam: 'proefzaakalias' },
 
     /* ---- DE WEBSITEMAKER, lid en zaak (stap 11j van de opbouw) ----
 
@@ -1251,6 +1259,18 @@ const siteOnline = (basis, rol, sleutel) => async ({ post, tokenVoor, w }) => {
 };
 
 const VOORZIENINGEN = {
+  /* EEN VERS SJABLOON, want verwijderen vraagt er sinds 18 oktober 2026 een dat
+     bestaat: een onbekend id gaf tot dan `ok: true`, en dat las de herstelproef
+     als een geslaagde verwijdering (kern/atelierweb.js). De proef stuurde geen
+     id en kreeg daarna drie keer 404 -- de route viel terug van beschermd naar
+     ongemeten. Het sjabloon wordt langs de gewone bewaarroute gemaakt en heeft
+     geen blokken; de meting gooit het zelf weer weg. */
+  '/api/office/atelierweb/verwijder': async ({ post, tokenVoor }) => {
+    const r = await post('/api/office/atelierweb/bewaar',
+      { design: { titel: 'Proefsjabloon om te verwijderen', blokken: [] }, idem: versSleutel('sjabloon') }, tokenVoor('office'));
+    const id = r && r.data && r.data.design && r.data.design.id;
+    return id ? { id } : { fout: 'atelierweb/bewaar gaf ' + (r && r.status) };
+  },
   '/api/site/live': siteOnline('/api/site/', 'member', 'site'),
   '/api/site/plan': siteOnline('/api/site/', 'member', 'site'),
   '/api/supplier/site/live': siteOnline('/api/supplier/site/', 'supplier', 'zaakSite'),

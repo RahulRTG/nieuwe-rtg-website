@@ -9,6 +9,7 @@
    van het hele project zijn voor iets van dertig regels. */
 'use strict';
 const { lusVertraging } = require('./meting-lus');
+const { beurtStand } = require('./lib/beurt');
 /* De tijd komt uit lib/klok.js en niet rechtstreeks van het besturingssysteem:
    dan kan een toets hem verzetten, en telt deze module niet mee in de klokschuld
    (scripts/klok.js ratelt daarop). */
@@ -49,6 +50,23 @@ function plan(staat, EMMERS) {
     for (const [naam, waarde] of [['gemiddeld', lv.gemiddeld], ['p50', lv.p50], ['p99', lv.p99], ['max', lv.max]])
       regel('rtg_eventloop_vertraging_seconden{soort="' + naam + '"} ' + (waarde / 1000).toFixed(6));
   }
+
+  /* De beurt (lib/beurt.js): wat er op zijn start wacht en hoe lang. Apart,
+     want de duur hieronder begint pas NA de beurt en ziet die wacht niet. */
+  const b = beurtStand();
+  regel('# HELP rtg_beurt_wachtrij Verzoeken die binnen zijn en nog niet begonnen: nu, en het meeste ooit.');
+  regel('# TYPE rtg_beurt_wachtrij gauge');
+  regel('rtg_beurt_wachtrij{soort="nu"} ' + b.wachtend);
+  regel('rtg_beurt_wachtrij{soort="max"} ' + b.maxWachtend);
+  regel('# HELP rtg_beurt_totaal Verzoeken per uitkomst van hun beurt; doorgestart is ook gestart of overgeslagen.');
+  regel('# TYPE rtg_beurt_totaal counter');
+  for (const k of ['gestart', 'overgeslagen', 'doorgestart']) regel('rtg_beurt_totaal{soort="' + k + '"} ' + b[k]);
+  regel('# HELP rtg_beurt_wacht_seconden_totaal Opgetelde wacht van binnenkomst tot start of overslaan.');
+  regel('# TYPE rtg_beurt_wacht_seconden_totaal counter');
+  regel('rtg_beurt_wacht_seconden_totaal ' + (b.wachtSomMs / 1000).toFixed(6));
+  regel('# HELP rtg_beurt_wacht_langste_seconden De langste wacht van binnenkomst tot start of overslaan.');
+  regel('# TYPE rtg_beurt_wacht_langste_seconden gauge');
+  regel('rtg_beurt_wacht_langste_seconden ' + (b.wachtMaxMs / 1000).toFixed(6));
 
   regel('# HELP rtg_verzoeken_totaal Afgehandelde verzoeken per route en statusklasse.');
   regel('# TYPE rtg_verzoeken_totaal counter');

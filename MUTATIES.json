@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-17T03:37:21.390Z",
-    "commit": "89a3b91d",
+    "op": "2026-12-17T11:20:54.900Z",
+    "commit": "f24c0cbf",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -4027,6 +4027,14 @@
       "module": "server/db/collectie-bewerken.js",
       "operator": "===->!==#0",
       "gezakt": 4,
+      "geprobeerd": 2
+    },
+    "collectie-snelpad.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/index.js",
+      "operator": "===->!==#0",
+      "gezakt": 6,
       "geprobeerd": 2
     },
     "collectie-transactie-sqlite.test.js": {
@@ -8398,6 +8406,14 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
+    "ghost-druk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/ghost.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 7,
+      "geprobeerd": 1
+    },
     "ghost-ds.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -8640,6 +8656,14 @@
       "operator": "true->false#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "handelingselectie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/keten.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 2
     },
     "handelingsklasse.test.js": {
       "soort": "puur",
@@ -10548,6 +10572,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "keten-stukken.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/keten.js",
+      "operator": "===->!==#0",
+      "gezakt": 15,
+      "geprobeerd": 2
     },
     "keten.test.js": {
       "soort": "puur",

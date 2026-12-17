@@ -14,6 +14,7 @@ const net = require('net');
 const { EventEmitter } = require('events');
 // de uitgaande kant (res-klasse + statusteksten) staat apart, in ./http1-res.js
 const { Res } = require('./http1-res');
+const { losVanVerzoek } = require('./losvanverzoek');
 
 const MAX_KOP = 64 * 1024;        // headerblok mag nooit onbegrensd groeien
 const CRLF = '\r\n';
@@ -84,10 +85,13 @@ function maakServer(handler) {
 
       // Ga pas door naar het volgende verzoek als ZOWEL de body helemaal
       // gelezen is ALS het antwoord klaar is; anders raakt keep-alive uit de pas.
+      // Het volgende verzoek van een pijplijn start in de nulcontext en niet in
+      // die van wie het vorige antwoord afsloot: een timer erft de context van
+      // de plek waar hij gezet wordt (I4, ./losvanverzoek.js).
       function ganaarVolgende() {
         if (!verzoekKeepAlive || dicht) { socket.end(); return; }
         bezig = null;
-        if (buf.length) setImmediate(verwerk);
+        if (buf.length) losVanVerzoek(setImmediate, verwerk);
       }
       const res = new Res(socket, { keepAlive: verzoekKeepAlive, method: kop.method,
         onKlaar: () => { if (bezig) { bezig.resKlaar = true; if (bezig.bodyKlaar) ganaarVolgende(); } else ganaarVolgende(); } });

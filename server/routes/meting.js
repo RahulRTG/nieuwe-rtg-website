@@ -30,12 +30,33 @@ const { magMeten } = require('../meetpoort');
 module.exports = (kern) => {
   const { app } = kern;
 
-  app.get('/api/metrics', rem({ windowMs: 60000, limit: 120 }), (req, res) => {
+  app.get('/api/metrics', rem({ windowMs: 60000, limit: 120 }), (req, res, next) => {
     if (!magMeten(req)) {
       /* 404 en niet 403: een 403 bevestigt dat het endpoint bestaat. */
       return res.status(404).json({ error: 'Onbekend eindpunt.' });
     }
-    res.set('content-type', 'text/plain; version=0.0.4; charset=utf-8').send(meting.tekst());
+    /* ALS BUFFER, EN EEN GROTE STAND IN PLAKKEN (server/meting-lijf.js). De
+       tellers worden gelezen op het moment van dit verzoek; alleen het
+       uitschrijven is verdeeld over lusrondes. Het antwoord blijft EEN
+       res.end met het hele lijf, dus de koppen (Content-Length incluis) en
+       elke laag die aan res.end hangt zien hetzelfde als voorheen. De
+       terugroep gooit niet: in een latere lusronde staat de foutwikkel van
+       de router er niet meer omheen.
+
+       IS DE VRAGER WEG, DAN STOPT HET WERK (het tweede argument; een lijf
+       van null). Het antwoord wordt dan nog wel afgesloten, zonder lijf: aan
+       res.end hangen lagen die per verzoek iets afronden (de effectbon, de
+       eindstatus), en die hebben tot nu toe van elk verzoek een einde
+       gezien. Een antwoord dat al door een ander is afgesloten krijgt geen
+       tweede einde: een lijf achter een einde aan is een fout op de stroom
+       waar in die lusronde niemand meer op luistert. */
+    meting.lijf((fout, lijf) => {
+      if (fout) return next(fout);
+      try {
+        if (lijf === null) { if (!res.writableEnded) res.end(); return; }
+        res.set('content-type', 'text/plain; version=0.0.4; charset=utf-8').send(lijf);
+      } catch (e) { next(e); }
+    }, () => !res.destroyed && !res.writableEnded);
   });
 
   /* De korte versie in JSON, voor het techniekbord van de eigenaar. Zelfde

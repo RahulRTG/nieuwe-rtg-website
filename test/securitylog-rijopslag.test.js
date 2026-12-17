@@ -122,7 +122,7 @@ test('retentierapport verandert geen inhoud; echte retentie bewaart ketenkop en 
   const v=()=>p.conn.prepare("SELECT versie FROM audit_meta WHERE naam='securityLog'").get().versie;
   const versie=v();bewaring.rapport(p.db);bewaring.veeg(p.db);p.save();
   assert.deepEqual(p.lees('securityLog'),voor);assert.equal(v(),versie);
-  bewaring.veeg(p.db,{echt:true});p.save();
+  bewaring.veeg(p.db,{echt:true,audit:p.save.audit});p.save();
   const na=p.lees('securityLog');assert.equal(na.length,2);assert.equal(keten.verifieer(na).ok,true);
   assert.equal(anker.verifieerTegenAnker(na,punt,{max:5000}).ok,true);
   const kind=p.kind("console.log(JSON.stringify(require('./server/db/sqlite').loadSqlite().securityLog));");

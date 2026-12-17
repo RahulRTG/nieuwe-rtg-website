@@ -72,13 +72,30 @@ module.exports = (tctx) => {
         'De echte veegronde van de bewaartermijnen');
       if (bewijs.error) return zwaar.stuur(res, bewijs);
     }
-    const r = bewaartermijnen.veeg(db, { echt });
-    if (echt && r.totaal) {
-      save();
-      log.warn('bewaartermijnen-geveegd', { totaal: r.totaal, door: req.techUser && req.techUser.id });
-      if (beveilig) beveilig.meld('bewaartermijnen-geveegd', 'waarschuwing',
-        r.totaal + ' item(s) verwijderd omdat ze over hun bewaartermijn waren.',
-        { bron: 'user:' + (req.techUser && req.techUser.id) });
+    /* De auditjournalen snoeit veeg() via hun journaalpoort, in een eigen
+       transactie, en telt wat die vastlegde in `vastgelegd`
+       (server/bewaarjournaal.js). Daarom staan veeg en save samen in de try:
+       de melding komt na de save, en ook als de save gooit (dan met r.totaal)
+       of als veeg() zelf gooit. Dan meldt de route wat de poort al
+       vastlegde, als dat er is, en dat er mogelijk meer uit andere takken
+       ging: wat veeg() daar voor de fout al uit het geheugen haalde, telt
+       `vastgelegd` niet, en de echte beveiliging (server/beveiliging.js)
+       legt het met de save in haar meld() meteen vast. De fout gaat daarna
+       door. */
+    const vastgelegd = { aantal: 0 };
+    let r;
+    try {
+      r = bewaartermijnen.veeg(db, { echt, audit: save.audit, vastgelegd });
+      if (echt && r.totaal) save();
+    } finally {
+      const totaal = r ? r.totaal : vastgelegd.aantal;
+      if (echt && totaal) {
+        log.warn('bewaartermijnen-geveegd', { totaal, door: req.techUser && req.techUser.id });
+        if (beveilig) beveilig.meld('bewaartermijnen-geveegd', 'waarschuwing',
+          totaal + ' item(s) verwijderd omdat ze over hun bewaartermijn waren.'
+            + (r ? '' : ' De veeg brak af; mogelijk ging er meer weg uit andere takken.'),
+          { bron: 'user:' + (req.techUser && req.techUser.id) });
+      }
     }
     res.json({
       ...r,

@@ -9,8 +9,8 @@
    Dit pad bewijst per record wat die samenvoeging zou opleveren, en wordt
    alleen genomen als de uitkomst letterlijk de levende tekst is. Bij elke
    twijfel geeft beslis() null terug en loopt het gewone pad in dezelfde
-   transactie; dat gooit dan zelf de fout die erbij hoort. Het snelpad gooit
-   dus nooit een eigen contractfout.
+   transactie; dat gooit dan zelf de fout die erbij hoort, of slaagt (zie
+   hieronder). Het snelpad gooit dus nooit een eigen contractfout.
 
    Wat gelijk blijft: de rij wordt gelezen onder hetzelfde BEGIN IMMEDIATE, de
    schrijfregel en de versieophoging zijn die van het gewone pad, en de
@@ -19,11 +19,27 @@
    mutatietracker wordt nergens gevraagd of iets ongewijzigd is, en er is geen
    blijvende staat buiten de teller onderaan.
 
-   Twee grenzen aan "exact". Een levende waarde waarvan de serialisatie zelf
-   iets DOET (een lijst met een tellende toJSON op haar prototype, die de
-   keuring doorlaat) wordt hier een keer geserialiseerd en in het gewone pad
-   twee keer; de toets pint dat getal vast. En een aanroeper die zelf al tegen
-   de stapelgrens zit, kan hier slagen waar merge3 in het gewone pad overloopt. */
+   Twee grenzen aan "exact". De eerste geldt een levende waarde waarvan
+   keuring of serialisatie zelf iets DOET: een lijst met een tellende toJSON
+   op haar prototype, of een Proxy met tellende vallen; de keuring laat beide
+   door. Genomen wordt zo'n waarde hier een keer geserialiseerd en in het
+   gewone pad twee keer. Valt het snelpad door NA de keuring en serialisatie
+   van de levende waarde, ook bij een serialisatie zonder tekst, dan neemt
+   het gewone pad oordeel en uitkomst over uit `doorval`: de levende waarde
+   wordt dan even vaak en in dezelfde volgorde aangeraakt als zonder
+   snelpad, en rij en versie komen uit dezelfde eerste serialisatie. Gooit
+   keuring of serialisatie van de levende waarde hier zelf
+   (fout-live-contract), dan keurt en serialiseert het gewone pad haar zelf,
+   en telt de uitkomst van die tweede keer: gooit de waarde alleen de
+   eerste keer, dan slaagt de verversing waar ze zonder snelpad gooide.
+   Uitzondering op beide: haalt de basis de keuring niet, dan gooit het
+   gewone pad op de basis voor het de levende waarde aanraakt, maar het
+   snelpad raakte haar al: een keer gekeurd en geserialiseerd (fout-basis,
+   basisvorm, fout-uitkomst-contract), of tot waar haar keuring of
+   serialisatie gooide (fout-live-contract). Fout en staat zijn dan gelijk.
+   De toets pint genomen, doorgevallen, de eenmalige fout en elk van deze
+   uitzonderingen vast. De tweede grens: een aanroeper die zelf al tegen de
+   stapelgrens zit, kan hier slagen waar merge3 overloopt. */
 'use strict';
 const { merge3 } = require('./merge');
 const { mergeVast, deelrij } = require('./collectie-snelpad-bewijs');
@@ -49,7 +65,7 @@ const ZELFDE = Symbol('zelfde record');
 
 /* Beslist VOOR de eerste schrijfactie. Geeft een stand terug als het snelpad
    bewezen dezelfde uitkomst heeft als het gewone pad, anders null. */
-function beslis({ werk, contract, db, lees, uitStore, laatsteJson }) {
+function beslis({ werk, contract, db, lees, uitStore, laatsteJson, doorval = new Map() }) {
   if (werk !== ALLEEN_VERVERSEN) return null;
   if (!contract.getypeerd || contract.sleutels.length !== 1) return weiger('contract');
   const k = contract.sleutels[0];
@@ -71,11 +87,14 @@ function beslis({ werk, contract, db, lees, uitStore, laatsteJson }) {
     fase = 'live-contract';
     contract.controleer(k, db.data[k]);
     const liveJson = serialiseerVoorOpslag(db.data[k]);
-    const live = JSON.parse(liveJson);
+    /* Gekeurd en geserialiseerd: weigert het snelpad hierna, dan neemt het
+       gewone pad dit over (zie de kop). */
+    doorval.set(k, liveJson);
     /* Wordt het snelpad genomen, dan is de samengevoegde waarde tekstgelijk
        aan `live`. De keuring die het gewone pad daarop twee keer doet, loopt
        hier dus een keer op dezelfde structuur. */
     fase = 'uitkomst-contract';
+    const live = JSON.parse(liveJson);
     contract.controleer(k, live);
 
     fase = 'basis';

@@ -36,24 +36,20 @@
    (zie kern/zelfzorg/opruimen.js voor de 24-uursregels). */
 
 /* Het beleid komt uit TWEE bestanden en wordt hier samengevoegd, niet in de
-   tabel zelf: ./bewaarbeleid.js zat al op 98% van de 10 kB-grens, en de takken
-   met eigen regie zijn bovendien een ander soort regel (een termijn waarvan de
-   klok elders loopt en waar veeg() van afblijft). Ze bij elkaar zetten in de
-   MOTOR is de goede plek -- die kent het verschil al. */
+   tabel zelf: de takken met eigen regie zijn een ander soort regel (een
+   termijn waarvan de klok elders loopt en waar veeg() van afblijft), en de
+   MOTOR kent dat verschil al. */
 const { BELEID: GEWONE_TERMIJNEN, DAG } = require('./bewaarbeleid');
 const { EIGEN_REGIE } = require('./bewaarbeleid-eigenregie');
 const BELEID = GEWONE_TERMIJNEN.concat(EIGEN_REGIE);
-
-const msVan = (v) => {
-  if (v == null) return NaN;
-  if (typeof v === 'number') return v;
-  const t = Date.parse(v);
-  return Number.isNaN(t) ? NaN : t;
-};
+// msVan: een datum als milliseconden, of NaN; gedeeld met de journaalveeg
+const { journalen, msVan } = require('./bewaarjournaal');
 
 /* Loop over de items van een tak, ongeacht de vorm. De terugroep krijgt het
    item plus een manier om het te verwijderen, zodat rapport en veeg dezelfde
-   code delen -- anders rapporteer je het een en wis je het ander. */
+   code delen -- anders rapporteer je het een en wis je het ander.
+   Alleen een lijst waar iets UIT ging, gaat terug: een kopie van een levende
+   auditprojectie liet een latere save gooien (./bewaarjournaal.js). */
 function perItem(data, regel, doe) {
   const bron = data[regel.tak];
   if (!bron) return;
@@ -61,7 +57,7 @@ function perItem(data, regel, doe) {
     if (!Array.isArray(bron)) return;
     const houd = [];
     for (const item of bron) if (!doe(item)) houd.push(item);
-    data[regel.tak] = houd;
+    if (houd.length !== bron.length) data[regel.tak] = houd;
     return;
   }
   /* EIGEN REGIE: een map van OBJECTEN (niet van lijsten) waarvan de klok ergens
@@ -76,13 +72,14 @@ function perItem(data, regel, doe) {
   if (regel.vorm === 'mapVanLijsten') {
     if (typeof bron !== 'object') return;
     for (const sleutel of Object.keys(bron)) {
-      if (!Array.isArray(bron[sleutel])) continue;
+      const lijst = bron[sleutel];
+      if (!Array.isArray(lijst)) continue;
       const houd = [];
-      for (const item of bron[sleutel]) if (!doe(item)) houd.push(item);
+      for (const item of lijst) if (!doe(item)) houd.push(item);
+      if (houd.length === lijst.length) continue;
       /* `leegWeg`: bij een tak die op CODENAAM is gesleuteld is de sleutel zelf
-         een gegeven; een lege lijst eronder zou de codenaam laten staan. Alleen
-         als er iets UIT ging: rapport() loopt hier ook langs en wijzigt niets. */
-      if (regel.leegWeg && !houd.length && bron[sleutel].length) delete bron[sleutel];
+         een gegeven; een lege lijst eronder zou de codenaam laten staan. */
+      if (regel.leegWeg && !houd.length) delete bron[sleutel];
       else bron[sleutel] = houd;
     }
   }
@@ -122,13 +119,18 @@ function veeg(db, opties) {
   const echt = !!(opties && opties.echt);
   const data = (db && db.data) || {};
   const nu = Date.now();
-  const gedaan = [];
+  const gedaan = [], overgeslagen = [];
+  // levende auditjournalen: via de journaalpoort `audit` (./bewaarjournaal.js)
+  const journaal = journalen({ data, beleid: BELEID, nu, echt,
+    audit: opties && opties.audit, vastgelegd: opties && opties.vastgelegd });
   for (const r of BELEID) {
     /* De veger komt niet aan een tak met eigen regie. Die klok loopt elders en
        op een ander veld; hier meekijken zou betekenen dat twee motoren dezelfde
        gegevens mogen wissen, en de generieke van de twee kent de uitzonderingen
        niet (een bewaringsplicht, een lopende opzegging). */
     if (r.vorm === 'eigenRegie') continue;
+    const j = journaal.get(r.tak);
+    if (j) { if (j.aantal) (j.reden ? overgeslagen : gedaan).push(j); continue; }
     const grens = nu - r.dagen * DAG;
     let n = 0;
     perItem(data, r, (item) => {
@@ -139,7 +141,7 @@ function veeg(db, opties) {
     });
     if (n) gedaan.push({ tak: r.tak, label: r.label, aantal: n, grond: r.grond });
   }
-  return { echt, gedaan, totaal: gedaan.reduce((s, g) => s + g.aantal, 0) };
+  return { echt, gedaan, overgeslagen, totaal: gedaan.reduce((s, g) => s + g.aantal, 0) };
 }
 
 /* De eerlijke gatenlijst: welke takken met data hebben nergens een termijn?
@@ -165,10 +167,9 @@ function zonderBeleid(db) {
      veeg() raakt er niets. Voor de seed-persona's ziet alles er dus keurig uit,
      terwijl juist de echte leden buiten het beleid vallen.
 
-     Dat botst met de belofte bovenaan dit bestand: "een bewaarbeleid dat doet
-     alsof het compleet is terwijl het dertig categorieen overslaat, is
-     misleidender dan geen beleid." Daarom staat de kluis nu ALS GAT in de lijst,
-     ook al kunnen we hem hier nog niet vegen -- zichtbaar is beter dan stil.
+     Dat botst met regel 3 bovenaan dit bestand. Daarom staat de kluis nu ALS
+     GAT in de lijst, ook al kunnen we hem hier nog niet vegen -- zichtbaar is
+     beter dan stil.
 
      Waarom nog niet gerepareerd en niet alleen gemeld: vegen in de kluis vraagt
      eerst een BESLUIT dat RTG moet nemen (hoe lang bewaren we facturen, een reis,

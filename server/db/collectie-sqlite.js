@@ -34,9 +34,18 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   const waarden = Object.create(null), standen = [];
   let antwoord;
   let snel = null;
+  /* Weigert het snelpad nadat het de levende waarde al keurde en
+     serialiseerde, dan staat die uitkomst hier (ook een zonder tekst; zie
+     de regel na liveJson) en doet het gewone pad keuring en serialisatie
+     niet opnieuw: een doorgevallen verversing raakt de levende
+     waarde zo even vaak en in dezelfde volgorde als zonder snelpad. Behalve
+     als de basis zelf de keuring niet haalt: dan gooit het gewone pad
+     hieronder al op de basis en raakte alleen het snelpad de levende waarde,
+     een keer; fout en staat zijn gelijk (zie de kop van ./collectie-snelpad.js). */
+  const doorval = new Map();
   kv.exec('BEGIN IMMEDIATE');
   try {
-    snel = snelpad.beslis({ werk, contract, db, lees: leesCollectie, uitStore, laatsteJson });
+    snel = snelpad.beslis({ werk, contract, db, lees: leesCollectie, uitStore, laatsteJson, doorval });
     if (snel) {
       snelpad.schrijf(snel, { bump, huidig, up, naarStore });
       kv.exec('COMMIT');
@@ -55,7 +64,7 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       // De merge neemt hem mee als delta die deze transactie moet vastleggen.
       const dbBasis = JSON.parse(jsonVoor);
       contract.controleer(k, dbBasis);
-      if (contract.getypeerd && Object.hasOwn(db.data, k)) contract.controleer(k, db.data[k]);
+      if (contract.getypeerd && Object.hasOwn(db.data, k) && !doorval.has(k)) contract.controleer(k, db.data[k]);
       /* DE LEVENDE WAARDE WORDT EEN KEER GELEZEN, als tekst, en daarna alleen
          nog als losse kopie gebruikt. De samenvoeging en de publicatiebasis
          lazen hier db.data[k] zelf: dat is de trackerproxy, en zowel
@@ -66,8 +75,17 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
          gewone save schrijft (mutatietracker.serialiseerVoorOpslag), dus de
          uitkomst van de samenvoeging en de basis voor de publicatie blijven
          letterlijk gelijk; alleen de weg ernaartoe is korter. De
-         contracttoets hierboven blijft de levende waarde zelf keuren. */
-      const liveJson = db.data[k] == null ? null : serialiseerVoorOpslag(db.data[k]);
+         contracttoets hierboven (bij een doorval die van het snelpad) blijft
+         de levende waarde zelf keuren. */
+      const liveJson = db.data[k] == null ? null
+        : doorval.has(k) ? doorval.get(k) : serialiseerVoorOpslag(db.data[k]);
+      /* Een levende collectie die de keuring haalt maar geen tekst oplevert
+         (een toJSON die undefined geeft, ook een die ERBIJ hangt aan
+         Object.prototype), werd hieronder een lege liveVoor, en de
+         verversing schreef de rij leeg. Nu gooit dit pad, ook met de
+         uitkomst uit `doorval`, en blijft de rij staan. */
+      if (db.data[k] != null && typeof liveJson !== 'string')
+        throw Object.assign(new Error('De collectie ' + k + ' is niet als tekst te bewaren.'), { code: 'COLLECTIE_TYPE' });
       const liveVoor = liveJson == null ? (Array.isArray(dbBasis) ? [] : {}) : JSON.parse(liveJson);
       /* Staat in de database nog precies wat dit proces het laatst schreef of
          las, dan zijn cachebasis en databasebasis dezelfde tekst. Een tweede

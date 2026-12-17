@@ -20,8 +20,13 @@
    92 ms op de lus, en het groeide met elke rit die werd aangevraagd; op de
    demowereld met 200 ritten kostte het kantoorbeeld ruim een seconde. Nu
    lezen we de ritten, de tickets en de knooppunten een keer per beeld en
-   rekenen daarna op gewone getallen. De uitkomst is dezelfde: dezelfde
+   rekenen daarna op gewone getallen. De uitkomst is dezelfde voor elke
+   wereld die tijdens een aanroep niet verandert, en elke klok die tijdens
+   een aanroep geen uurgrens (of middernacht) passeert: dezelfde
    vergelijkingen en optellingen in dezelfde volgorde, alleen niet herhaald.
+   Passeert de klok die wel, dan verschillen ze: de oude code las hem per
+   zaak (en per weging van een onleesbare rit), deze een keer per beeld;
+   test 3 in test/ghost-druk.test.js pint dat vast.
    Van de DATA van het huis blijft niets tussen verzoeken staan: het beeld
    hangt aan zaken, tickets, ritten en de klok, en een voorspelling van
    gisteren is geen voorspelling. Een ding blijft per motor WEL staan: het uur

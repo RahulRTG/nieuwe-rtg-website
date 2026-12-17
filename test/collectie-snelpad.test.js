@@ -24,7 +24,10 @@
       pad lopen; een COMMIT die faalt, de identiteit van de levende collectie
       en een kill -9 op de COMMIT van het snelpad laten dezelfde staat achter
       als het gewone pad; en de ene grens van de belofte (een serialisatie die
-      zelf iets doet) staat er met haar getallen.
+      zelf iets doet) staat er met haar getallen, genomen en doorgevallen,
+      met de benoemde uitzondering waar de basis zelf de keuring niet haalt,
+      met een waarde die alleen de eerste keer gooit, en met een levende
+      collectie zonder tekstserialisatie, die in beide paden gooit.
 
    De reeksen komen uit een generator met een vast zaad: geen Math.random.
 
@@ -1135,6 +1138,180 @@ test('grens van de belofte: een zuivere toJSON blijft gelijk, een tellende toont
   assert.deepEqual(JSON.parse(uit.snel.rij.tekst).raar, { id: 'raar', lijst: [1] }, 'de rij draagt de EERSTE serialisatie, in beide paden');
   assert.deepEqual([uit.traag.aanroepen, uit.snel.aanroepen], [2, 1], 'het gewone pad serialiseert twee keer, het snelpad een keer');
   tw.sluit();
+});
+
+/* DOORGEVALLEN NA DE SERIALISATIE. Weigert het snelpad pas nadat het de
+   levende waarde keurde en serialiseerde, dan neemt het gewone pad oordeel en
+   tekst over (`doorval`). Een tellende toJSON en een Proxy met een tellende
+   ownKeys-val zien dan letterlijk wat ze zonder snelpad zien: dezelfde
+   aanroepen in dezelfde volgorde, en de rij uit de eerste serialisatie. Zonder
+   die overname serialiseerde en keurde een doorgevallen verversing een keer
+   meer en droeg de rij de tweede serialisatie. Twee weigeringen die pas
+   na de serialisatie vallen: een uitkomst in een andere volgorde, en een
+   ongewijzigd record dat merge3 zou inklappen. En twee die daar gooien, bij
+   een basis die deugt: een toJSON die een verboden sleutel teruggeeft
+   (fout-uitkomst-contract), en een id zonder aanroepbare toString in een
+   ongewijzigd record (fout-samenvoegen). Ook dan neemt het gewone pad
+   keuring en tekst over, en gooit het dezelfde fout na dezelfde aanroepen;
+   de rij blijft staan. */
+test('grens van de belofte, doorgevallen: het gewone pad neemt keuring en tekst over, de aanroepen zijn gelijk', t => {
+  const dubbel = { lijst: [{ id: 'x', n: 1 }, { id: 'x', n: 2 }] };
+  const gek = { lijst: [{ id: { toString: 1, valueOf: 2 } }, { id: 'z' }] }, verboden = () => ({ constructor: 'uit toJSON' });
+  for (const [reden, rijen, vooraan, uitvoer, fout] of [['andere-uitkomst', begin(), true], ['niet-vast', begin({ dubbel }), false],
+    ['fout-uitkomst-contract', begin(), false, verboden, { naam: 'Error', code: 'COLLECTIE_TYPE' }],
+    ['fout-samenvoegen', begin({ gek }), false, undefined, { naam: 'TypeError', code: undefined }]]) {
+    const tw = tweeling(t, {}, rijen), spoor = { traag: [], snel: [] }, uit = {};
+    for (const [w, rol] of [[tw.traag, 'traag'], [tw.snel, 'snel']]) {
+      let n = 0;
+      class Lijst extends Array { toJSON() { spoor[rol].push('toJSON'); return uitvoer ? uitvoer() : [++n]; } }
+      const p = new Proxy({ a: 1 }, { ownKeys(doel) { spoor[rol].push('ownKeys'); return Reflect.ownKeys(doel); } });
+      const raar = { id: 'raar', lijst: Lijst.from([0]), p };
+      if (vooraan) w.db.db.data.proef = { raar, ...kloon(w.db.db.data.proef) };
+      else w.db.db.data.proef.raar = raar;
+      spoor[rol].length = 0; n = 0;
+      const antwoord = doe(() => ververs('proef')(w, rol));
+      uit[rol] = { antwoord, spoor: spoor[rol].join(' '), ...schijf(w, 'proef') };
+    }
+    assert.deepEqual(tw.snel.snelpad.meting(), { genomen: 0, geweigerd: { [reden]: 1 } }, reden);
+    assert.equal(tw.traag.snelpad.meting().genomen, 0);
+    assert.deepEqual(uit.snel, uit.traag, reden + ': antwoord, rij, versie, cache en de volgorde van de aanroepen zijn gelijk');
+    if (fout) {
+      const { naam, code } = uit.traag.antwoord.fout || {};
+      assert.deepEqual({ naam, code }, fout, reden + ': het gewone pad gooit');
+      assert.equal(uit.traag.spoor, 'ownKeys toJSON ownKeys', reden + ': een keer gekeurd en geserialiseerd, in beide paden');
+      assert.equal(uit.snel.rij.tekst, rijen.proef, reden + ': de rij blijft staan');
+      tw.sluit();
+      continue;
+    }
+    assert.deepEqual(JSON.parse(uit.snel.rij.tekst).raar, { id: 'raar', lijst: [1], p: { a: 1 } }, reden + ': de rij draagt de EERSTE serialisatie');
+    // de waarneming zelf is niet leeg: het gewone pad keurt (ownKeys) en serialiseert (toJSON, ownKeys) eerst
+    assert.ok(uit.traag.spoor.startsWith('ownKeys toJSON ownKeys'), reden + ': ' + uit.traag.spoor);
+    t.diagnostic(reden + ': ' + uit.traag.spoor);
+    tw.sluit();
+  }
+});
+
+/* GEEN TEKST. De keuring laat een levende collectie door waarvan de
+   serialisatie undefined geeft: een Proxy over een gewone kaart met een
+   get-val die alleen 'toJSON' zelf teruggeeft (eigen sleutels en
+   descriptors zijn die van het doel), of een toJSON die ERBIJ hangt aan
+   Object.prototype en alleen voor deze collectie undefined geeft. Het gewone
+   pad maakte daar een lege liveVoor van, en de verversing schreef de rij
+   leeg ('{}', een nieuwe versie), met en zonder snelpad. Nu gooien beide
+   paden COLLECTIE_TYPE en blijft de rij staan. Het snelpad valt door op de
+   uitkomst (fout-uitkomst-contract) en het gewone pad neemt die over uit
+   `doorval`: de collectie is in beide paden een keer gekeurd en een keer
+   geserialiseerd. */
+test('grens van de belofte, geen tekst: een levende collectie zonder tekstserialisatie gooit in beide paden, en de rij blijft staan', t => {
+  for (const vorm of ['proxy-get', 'object-prototype']) {
+    const tw = tweeling(t, {}, begin()), spoor = { traag: [], snel: [] }, uit = {};
+    for (const [w, rol] of [[tw.traag, 'traag'], [tw.snel, 'snel']]) {
+      const doel = kloon(w.db.db.data.proef), voor = schijf(w, 'proef');
+      w.db.db.data.proef = vorm === 'object-prototype' ? doel : new Proxy(doel, {
+        ownKeys(d) { spoor[rol].push('ownKeys'); return Reflect.ownKeys(d); },
+        get(d, s, r) { if (s !== 'toJSON') return Reflect.get(d, s, r); spoor[rol].push('toJSON'); return () => undefined; } });
+      spoor[rol].length = 0;
+      if (vorm === 'object-prototype') Object.defineProperty(Object.prototype, 'toJSON', { configurable: true, writable: true,
+        value: function () { if (this !== doel) return this; spoor[rol].push('toJSON'); return undefined; } });
+      let antwoord;
+      try { antwoord = doe(() => ververs('proef')(w, rol)); } finally { delete Object.prototype.toJSON; }
+      uit[rol] = { antwoord, spoor: spoor[rol].join(' '), ...schijf(w, 'proef') };
+      assert.deepEqual(schijf(w, 'proef'), voor, vorm + ', ' + rol + ': rij, versie en cache blijven staan');
+    }
+    assert.deepEqual(tw.snel.snelpad.meting(), { genomen: 0, geweigerd: { 'fout-uitkomst-contract': 1 } }, vorm);
+    assert.equal(tw.traag.snelpad.meting().genomen, 0);
+    assert.deepEqual(uit.traag.antwoord.fout, { naam: 'Error', code: 'COLLECTIE_TYPE', bericht: 'De collectie proef is niet als tekst te bewaren.' }, vorm);
+    assert.equal(uit.traag.spoor, vorm === 'proxy-get' ? 'ownKeys toJSON' : 'toJSON', vorm + ': een keer gekeurd en geserialiseerd');
+    assert.deepEqual(uit.snel, uit.traag, vorm + ': fout, spoor, rij, versie en cache zijn gelijk');
+    assert.deepEqual(stand(tw.snel, 'proef'), stand(tw.traag, 'proef'), vorm + ': en de rest van de staat ook');
+    tw.sluit();
+  }
+});
+
+/* DE BENOEMDE UITZONDERING: DE BASIS ZELF ZAKT. Het gewone pad ontleedt en
+   keurt de databaserij voor het de levende waarde aanraakt, en gooit daar.
+   Het snelpad heeft de levende waarde dan al aangeraakt voor het bij de basis
+   kwam. Dat is het enige verschil: fout, rij, versie, cache en de rest van de
+   staat zijn gelijk. Vier weigeringen komen hier uit. Bij drie is de levende
+   waarde een keer gekeurd (ownKeys) en geserialiseerd (toJSON, ownKeys): een
+   basis met verboden inhoud (fout-basis), een basis die geen kaart is
+   (basisvorm), en dezelfde verboden basis terwijl ook de uitkomst al zakte,
+   omdat de toJSON een verboden sleutel teruggeeft (fout-uitkomst-contract).
+   De vierde, fout-live-contract, raakt haar tot waar het snelpad zelf gooit:
+   staat het verboden record ook live, na `raar`, dan keurde het alleen raar
+   (ownKeys); gooit de toJSON, dan keurde het (ownKeys) en kwam de
+   serialisatie tot die toJSON.
+   EN DE EENMALIGE FOUT, de laatste twee rijen, bij een basis die wel deugt.
+   Gooit de toJSON of de ownKeys-val alleen de eerste keer, dan gooit hij in
+   het snelpad (fout-live-contract), en het gewone pad keurt en serialiseert
+   haar zelf: de uitkomst van die tweede keer telt. Zonder snelpad gooit de
+   verversing en blijft de rij staan; met snelpad slaagt ze en draagt een
+   nieuwe versie de tekst van die tweede keer. Het snelpad raakte de waarde
+   tot waar ze gooide, net als het gewone pad zonder snelpad; daarna keurt
+   het gewone pad haar en serialiseert het haar twee keer (ownKeys, toJSON
+   ownKeys, toJSON ownKeys). */
+test('grens van de belofte, de uitzondering: haalt de basis de keuring niet, dan raakte alleen het snelpad de levende waarde; gooit die alleen de eerste keer, dan telt de tweede keer', t => {
+  const verboden = ookLive => () => {
+    const tw = tweeling(t, {}, begin());
+    beide(tw, 'verboden record in live', w => { w.db.db.data.proef.vb = { constructor: 1 }; });
+    beide(tw, 'save', w => w.db.save());
+    if (!ookLive) beide(tw, 'het record weer weg', w => { delete w.db.db.data.proef.vb; });
+    assert.ok(rijVan(tw).tekst.includes('"vb":{"constructor":1}'), 'de basis draagt het verboden record');
+    return tw;
+  };
+  const geenKaart = () => {
+    const tw = tweeling(t, {}, begin());
+    beide(tw, 'extern schrijft een lijst', w => extern(w, 'proef', { tekst: '[]' }));
+    beide(tw, 'poll', w => w.poll());
+    beide(tw, 'live wordt weer een kaart', w => { w.db.db.data.proef = { a: { x: 1 } }; });
+    return tw;
+  };
+  const vers = () => tweeling(t, {}, begin());
+  const GOOI = Symbol('toJSON gooit'), heel = 'ownKeys toJSON ownKeys';
+  for (const [reden, maak, uitvoer, snelSpoor, vooraan, eenmalig] of [['fout-basis', verboden(false), [0], heel],
+    ['basisvorm', geenKaart, [0], heel], ['fout-uitkomst-contract', verboden(false), { constructor: 'uit toJSON' }, heel],
+    ['fout-live-contract', verboden(true), [0], 'ownKeys', true], ['fout-live-contract', verboden(false), GOOI, 'ownKeys toJSON'],
+    ['fout-live-contract', vers, [0], 'ownKeys toJSON', false, 'toJSON'], ['fout-live-contract', vers, [0], 'ownKeys', false, 'ownKeys']]) {
+    const tw = maak(), spoor = { traag: [], snel: [] }, uit = {};
+    for (const [w, rol] of [[tw.traag, 'traag'], [tw.snel, 'snel']]) {
+      let eenmaal = false;
+      const val = naam => {
+        spoor[rol].push(naam);
+        if (naam === eenmalig && eenmaal) { eenmaal = false; throw new Error(naam + ' gooit de eerste keer'); }
+      };
+      class Lijst extends Array {
+        toJSON() { val('toJSON'); if (uitvoer === GOOI) throw new Error('toJSON gooit'); return uitvoer; }
+      }
+      const p = new Proxy({ a: 1 }, { ownKeys(doel) { val('ownKeys'); return Reflect.ownKeys(doel); } });
+      const raar = { id: 'raar', lijst: Lijst.from([0]), p };
+      if (vooraan) w.db.db.data.proef = { raar, ...kloon(w.db.db.data.proef) };
+      else w.db.db.data.proef.raar = raar;
+      spoor[rol].length = 0; eenmaal = true;
+      const antwoord = doe(() => ververs('proef')(w, rol));
+      uit[rol] = { antwoord, spoor: spoor[rol].join(' '), ...schijf(w, 'proef') };
+    }
+    const geval = reden + ' (' + snelSpoor + (eenmalig ? ', ' + eenmalig + ' gooit alleen de eerste keer' : '') + ')';
+    assert.deepEqual(tw.snel.snelpad.meting(), { genomen: 0, geweigerd: { [reden]: 1 } }, geval);
+    assert.equal(tw.traag.snelpad.meting().genomen, 0);
+    if (eenmalig) {
+      assert.deepEqual([uit.traag.antwoord.fout, uit.snel.antwoord.fout], [{ naam: 'Error', code: undefined, bericht: eenmalig + ' gooit de eerste keer' }, undefined],
+        geval + ': zonder snelpad gooit de verversing, met snelpad slaagt ze');
+      assert.deepEqual([uit.traag.spoor, uit.snel.spoor], [snelSpoor, snelSpoor + ' ownKeys toJSON ownKeys toJSON ownKeys'],
+        geval + ': het snelpad raakte haar tot waar ze gooide, daarna keurde en serialiseerde het gewone pad haar zelf');
+      assert.equal(uit.traag.rij.tekst, begin().proef, geval + ': zonder snelpad blijft de rij staan');
+      assert.deepEqual([uit.snel.rij.ver, JSON.parse(uit.snel.rij.tekst).raar], [uit.traag.rij.ver + 1, { id: 'raar', lijst: [0], p: { a: 1 } }],
+        geval + ': met snelpad draagt een nieuwe versie de tekst van de tweede keer');
+      tw.sluit();
+      continue;
+    }
+    assert.equal(uit.traag.antwoord.fout.code, 'COLLECTIE_TYPE', geval);
+    assert.deepEqual([uit.traag.spoor, uit.snel.spoor], ['', snelSpoor],
+      geval + ': het gewone pad gooit op de basis voor het de levende waarde aanraakt, alleen het snelpad raakte haar');
+    assert.deepEqual({ ...uit.snel, spoor: '' }, { ...uit.traag, spoor: '' }, geval + ': fout, rij, versie en cache zijn gelijk');
+    const sa = stand(tw.traag, 'proef'), sb = stand(tw.snel, 'proef');
+    assert.deepEqual(sb, sa, geval + ': en de rest van de staat ook');
+    tw.sluit();
+  }
 });
 
 /* EEN COMMIT DIE FAALT. De snelle tak heeft een eigen COMMIT en een eigen

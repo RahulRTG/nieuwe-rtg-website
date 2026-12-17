@@ -1389,6 +1389,12 @@ const EIGEN_MODULE = new Map([
   /* Deze toets start twee kindprocessen en raakt daardoor geen module via een
      gewone require. De atomaire revisie en rollback zitten in dit SQLite-slot. */
   ['collectie-transactie-sqlite.test.js', ['server/db/collectie-sqlite.js']],
+  /* De toets requiret eerst de mutatietracker (hij vult er een echte data-boom
+     mee) en pas daarna de code die hij bewaakt. Zonder deze regel muteerde de
+     motor de tracker en zakte de toets daarop -- waar, maar het bewijs hoort te
+     gaan over het BEREIK van een duurzame bundel en niet over het hulpmiddel.
+     Bevestigd door de motor: met deze regel muteert hij bundelbereik.js. */
+  ['bundelbereik.test.js', ['server/db/bundelbereik.js', 'server/db/bijeen.js']],
   /* De facade componeert de Partnerstudio; het gedrag zit bewust in deze
      deelmodules. Muteren van alleen de dunne facade meet dus niet de workflow. */
   ['magnaat-partnerstudio.test.js', [

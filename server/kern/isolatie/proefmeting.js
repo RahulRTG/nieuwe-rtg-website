@@ -97,7 +97,17 @@ function lees() {
     geslaagd++;
     const e = z.effect || {};
     const bewoog = Object.keys(e).filter(k => k !== 'nietGemeten').some(k => e[k] !== 'geen');
-    if (!bewoog) lezers.add(rij.pad);
+    /* EN IN GEEN ENKELE GESLAAGDE OPROEP BEWOOG ER EEN COLLECTIE (17 december
+       2026). De schrijfteller alleen is te weinig, om twee gemeten redenen: een
+       handler die een collectie bijwerkt en het bewaren aan een latere commit
+       laat, telt nul schrijfacties (/api/pay/kascode: +1 in payKasToegang,
+       effect `geen`); en de kale ronde van een route met een herhaalverklaring
+       wordt door de idem-poort afgevangen, zodat hij niets meer doet
+       (/api/bank/pas/uitgeven: twee passen in de ronde met sleutel, daarna
+       stil). 217 paden stonden zo als lezer terwijl de proef ze had zien
+       schrijven. Een tikker in dat verschil sluit nu een echte lezer: de
+       veilige kant, en de prijs staat in ISOLATIEPROEF.json. */
+    if (!bewoog && !raakte.size) lezers.add(rij.pad);
   }
 
   ingelezen = { lezers, collectiesVan, gevonden: totaal, geslaagd, ontbreekt: null };

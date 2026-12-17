@@ -6565,6 +6565,7 @@
       "server/config/turn.js",
       "server/db/bijeen.js",
       "server/db/collectie-postgres.js",
+      "server/db/collectie-sqlite.js",
       "server/db/index.js",
       "server/db/ledengids-zoek.js",
       "server/db/ledengids.js",

@@ -8270,6 +8270,7 @@
       "server/routes/supplier/werving/vacature.js",
       "server/routes/techniek.js",
       "server/routes/techniek/beheer.js",
+      "server/routes/techniek/bewaren.js",
       "server/routes/techniek/controle.js",
       "server/routes/techniek/diagnose.js",
       "server/routes/techniek/inlog.js",

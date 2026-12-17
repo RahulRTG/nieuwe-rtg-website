@@ -394,7 +394,11 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     voorstel: { id: 'vs1' },
     /* `id` en `items` sinds het documentcontract een voorziening is (6 oktober 2026):
        zij uploadt een vers bestand en leest zijn versie uit /api/bestanden/mijn. */
-    token: 'vers-gezinstoken', id: 'b1', items: [{ id: 'b1', documentVersion: 'a'.repeat(64) }] } });
+    token: 'vers-gezinstoken', id: 'b1', items: [{ id: 'b1', documentVersion: 'a'.repeat(64) }],
+    /* `design` sinds het sjabloon een voorziening is (17 december 2026):
+       atelierweb/verwijder krijgt een VERS sjabloon van atelierweb/bewaar, want
+       een onbekend id geeft sinds 18 oktober een 404 en dan meet de proef niets. */
+    design: { id: 'd1' } } });
   const tokenVoor = () => 'token';
   /* `anderToken` hoort hier sinds de tik een voorziening is (14 september 2026): die
      haalt een verse tikcode bij het TWEEDE lid, want kern/pay/tik.js weigert je eigen

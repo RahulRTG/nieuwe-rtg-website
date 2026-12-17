@@ -6,7 +6,8 @@ function omgeving() {
   let versie = 0;
   const listeners = [], wacht = [], elementen = {}, meldingen = [];
   const document = { getElementById: id => elementen[id] ||= {
-    value: '', textContent: '', innerHTML: '', classList: { toggle() {} }
+    value: '', textContent: '', innerHTML: '', classList: { toggle() {} },
+    querySelectorAll: () => []
   } };
   const K = { sessieVersie: () => versie, bijSessiewissel: fn => listeners.push(fn),
     api: pad => new Promise((resolve, reject) => wacht.push({ pad, resolve, reject })),
@@ -14,7 +15,10 @@ function omgeving() {
     lijst: (el, rows, leeg) => { el.textContent = rows.join('|') || leeg; } };
   const window = { RTGWerk: K };
   const context = vm.createContext({ window, document });
-  for (const naam of ['module-context', 'modules'])
+  /* In de volgorde van public/apps/werk.html. Het contractenpaneel woont sinds
+     de koppeling met contractbeheer in een eigen bestand; zonder dat bestand
+     bestaat window.RTGContractBeheer niet en valt `recht` om voor hij iets laadt. */
+  for (const naam of ['module-context', 'contract-beheer', 'modules'])
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/apps/werk/' + naam + '.js'), 'utf8'), context);
   return { window, elementen, wacht, meldingen, context, document,
     laad: module => { document.getElementById('mKeuze').value = module; window.RTGWerkModules.laad(); },

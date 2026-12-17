@@ -60,16 +60,6 @@ const BAK = ' Een opslag zonder `ledenSites` krijgt van store() eenmalig de lege
 const POT = ' De lezer loopt via pot(), die op een opslag zonder deze bak eenmalig een lege aanlegt in het ' +
   'geheugen; de route bewaart hem niet en een herhaling vindt hem en doet niets.';
 
-/* De proef meldt zelf drie tikkers die tijdens een ronde nog lopen (ledenSites,
-   veilig, rtgai). Valt er een in de meting van een route, dan staat hij in de
-   regel van die route en hoort de bewijszin dat te zeggen. In deze ronde is dat
-   een keer gebeurd. */
-const TIKKER = {
-  gemeten: BEWIJS.gemeten + '. In oproep b van deze route staat `rtgai`: dat is de AI-budgettikker die de ' +
-    'proef zelf als nog tikkend meldt, niet deze route',
-  op: BEWIJS.op
-};
-
 const leest = (route, mutatieId, nagekeken, bewijs) => [route, {
   mutatieId, herkomst: 'mens',
   semantiek: { klasse: 'idempotent' },
@@ -95,7 +85,7 @@ const CONTRACTEN = Object.fromEntries([
     'lezer in kern/webmaker-meting.js, die geen rij meer aanlegt (test/webmaker-meting.test.js).'),
   leest('POST /api/site/versies', 'site.versies',
     'routes/webmaker.js roept webmaker.versies() aan: eerst haal(), daarna lijst() in ' +
-    'kern/webmaker-versies.js, die per bewaarde stand alleen op, reden en blokken teruggeeft.' + POT, TIKKER),
+    'kern/webmaker-versies.js, die per bewaarde stand alleen op, reden en blokken teruggeeft.' + POT),
   leest('POST /api/supplier/site/versies', 'supplier.site.versies',
     'routes/zaakweb.js roept webmaker.versies() aan met de sleutel van de zaak: eerst haal(), daarna ' +
     'lijst() in kern/webmaker-versies.js, die per bewaarde stand alleen op, reden en blokken teruggeeft.' + POT),

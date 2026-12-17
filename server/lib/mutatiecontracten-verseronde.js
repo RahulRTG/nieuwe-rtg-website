@@ -42,19 +42,26 @@ const AFGETEKEND = {
 const auth = { klasse: 'AUTHENTICATED' };
 const RONDE = 'volle idempotentieronde (IDEMPROEF.json)';
 
-const gemerkt = (bestand) => ({
+// Een tikker die in de meting van een route viel, staat in haar bewijszin.
+const TIKKER = {
+  rtgai: 'de AI-budgettikker die de proef zelf als nog tikkend meldt',
+  schaduwregels: 'de schaduwteller van de contractpoort (opzet/contractstand.js), eens per venster per betalend lid'
+};
+const gemerkt = (bestand, tikker) => ({
   gemeten: RONDE + ', kale ronde zonder sleutel: de server merkte de herhaling zelf (herhaald: true), en dat ' +
-    'kan alleen de idem-poort zijn, op grond van de verklaring in lib/' + bestand + '; geen van de vijf ' +
-    'oproepen liet iets achter in de gemeten collecties',
+    'kan alleen de idem-poort zijn, op grond van de verklaring in lib/' + bestand + '; ' + (tikker
+    ? 'vier van de vijf oproepen lieten niets achter in de gemeten collecties. In oproep a van deze route staat `' +
+      tikker + '`: dat is ' + TIKKER[tikker] + ', niet deze route'
+    : 'geen van de vijf oproepen liet iets achter in de gemeten collecties'),
   op: OP
 });
 
-const dicht = (route, mutatieId, bestand, nagekeken) => [route, {
+const dicht = (route, mutatieId, bestand, nagekeken, tikker) => [route, {
   mutatieId, herkomst: 'mens',
   semantiek: { klasse: 'idempotent' },
   toegang: auth,
   stand: 'PROTECTED',
-  bewijs: gemerkt(bestand),
+  bewijs: gemerkt(bestand, tikker),
   nagekeken: 'Claude, ' + OP + ': ' + nagekeken,
   afgetekend: AFGETEKEND
 }];
@@ -78,12 +85,12 @@ const WEG = [
   ['hangar/vlucht/weg', 'hangar.js', 'hgVluchtWeg'],
   ['entourage/persoon/weg', 'entourage.js', 'enPersoonWeg'],
   ['attenties/relatie/weg', 'attenties.js', 'atRelatieWeg', 'en haalt de giften van die relatie mee weg'],
-  ['attenties/gift/weg', 'attenties.js', 'atGiftWeg']
-].map(([pad, bestand, functie, mee]) => dicht(
+  ['attenties/gift/weg', 'attenties.js', 'atGiftWeg', '', 'rtgai']
+].map(([pad, bestand, functie, mee, tikker]) => dicht(
   'POST /api/member/rechterhand/' + pad, 'member.rechterhand.' + pad.replace(/\//g, '.'),
   'idemsleutels-rechterhand.js',
   functie + '() in kern/rechterhand/' + bestand + ' filtert de lijst op id' + (mee ? ' ' + mee : '') +
-  ' en bewaart. Wat al weg is, valt er niet nog een keer uit: de filter laat dezelfde verzameling achter.'));
+  ' en bewaart. Wat al weg is, valt er niet nog een keer uit: de filter laat dezelfde verzameling achter.', tikker));
 
 const CONTRACTEN = Object.fromEntries([
   ...WEG,
@@ -93,7 +100,7 @@ const CONTRACTEN = Object.fromEntries([
   dicht('POST /api/onboarding/inricht', 'onboarding.inricht', 'idemsleutels-werelden.js',
     'inrichtOp() in kern/onboarding/inrichten.js zet de bekende velden uit het lijf in het dossier en ' +
     'bewaart; herhalen zet dezelfde velden. Een telefoonnummer loopt via accounts.setPhone, dat een ' +
-    'bestaand nummer niet vervangt zonder her-authenticatie.'),
+    'bestaand nummer niet vervangt zonder her-authenticatie.', 'schaduwregels'),
 
   ['POST /api/bedrijf/indienst', {
     mutatieId: 'bedrijf.indienst', herkomst: 'mens',

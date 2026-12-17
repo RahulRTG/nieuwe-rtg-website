@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-17T04:58:48.709Z",
-  "commit": "8c4e0e25",
+  "op": "2026-12-17T08:40:48.644Z",
+  "commit": "b77fdf2a",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/idemproef-route.js",
@@ -65,10 +65,10 @@
   "routesAangeroepen": 5523,
   "routesMetRol": 4666,
   "routesZonderRol": 857,
-  "beoordeeld": 1787,
-  "beschermd": 1779,
+  "beoordeeld": 1790,
+  "beschermd": 1782,
   "onbeschermd": 8,
-  "ongemeten": 3736,
+  "ongemeten": 3733,
   "oproepen": 30435,
   "tokensHernieuwd": 60,
   "uitOpslag": 7,
@@ -77,10 +77,10 @@
    "handelingLog",
    "apiSpoor",
    "bezitsbewijzen",
+   "wacht",
    "kantoorMensdeur",
    "beleidsmotor",
-   "zetelGebruik",
-   "wacht"
+   "zetelGebruik"
   ],
   "vastlegging": [
    {
@@ -135,7 +135,7 @@
    "naarCodenaam",
    "code"
   ],
-  "geldroutesMetEigenLijf": 56,
+  "geldroutesMetEigenLijf": 57,
   "onbeschermdMetBesluit": 8,
   "werelden": [
    {
@@ -221,9 +221,9 @@
    "gekeurd": true
   },
   "zonderSleutel": {
-   "beschermd": 165,
+   "beschermd": 163,
    "onbeschermd": 124,
-   "ongemeten": 5234
+   "ongemeten": 5236
   },
   "pasGewisseld": 190
  },
@@ -232,7 +232,7 @@
   "POST /api/office/kantoor/uitnodiging"
  ],
  "vastleggingVerdacht": [],
- "vermoedensVerworpen": 3,
+ "vermoedensVerworpen": 2,
  "perRoute": [
   {
    "methode": "POST",
@@ -254,6 +254,7 @@
      "sessions": 28,
      "memberDir": 1,
      "pasOvergangen": 1,
+     "veilig": 1,
      "rtmail": 1,
      "techniek": "gewijzigd",
      "sessiecontext": 2,
@@ -508,9 +509,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "veilig": 1
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -581,7 +580,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "appstore": 7
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -1155,9 +1156,7 @@
    ],
    "hindernis": "Afspraak niet gevonden.",
    "opslag": {
-    "a": {
-     "appstore": 7
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -5573,8 +5572,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6104,11 +6103,13 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": 9
+     }
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6142,8 +6143,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6207,8 +6208,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     },
     "laag": "idem-poort (verklaring in idemsleutels.js)"
@@ -6280,8 +6281,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6315,8 +6316,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6350,8 +6351,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6494,8 +6495,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6530,8 +6531,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6565,8 +6566,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6612,8 +6613,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    },
@@ -6656,8 +6657,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6694,8 +6695,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6731,8 +6732,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    },
@@ -6816,8 +6817,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6851,8 +6852,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6898,8 +6899,8 @@
      }
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6933,8 +6934,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -6978,8 +6979,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    },
@@ -7033,8 +7034,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -7071,8 +7072,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -7116,8 +7117,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -7151,8 +7152,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -7189,8 +7190,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -7216,8 +7217,7 @@
     "c": {
      "bankIdem": 1,
      "bankIdemAfdruk": 1,
-     "bankTerugkerend": 1,
-     "rtgai": 9
+     "bankTerugkerend": 1
     }
    },
    "zonderSleutel": {
@@ -7233,8 +7233,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -7269,8 +7269,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -7304,8 +7304,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -7339,8 +7339,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -9146,8 +9146,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -9181,8 +9181,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -9217,8 +9217,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -9252,8 +9252,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -13406,7 +13406,7 @@
     404,
     404
    ],
-   "hindernis": "Die regel bestaat niet: proef-9517f6",
+   "hindernis": "Die regel bestaat niet: proef-6he85x",
    "opslag": {
     "a": {
      "commandBeleid": 9
@@ -13444,7 +13444,7 @@
     404,
     404
    ],
-   "hindernis": "Die regel bestaat niet: proef-9ndsa5",
+   "hindernis": "Die regel bestaat niet: proef-g9w28y",
    "opslag": {
     "a": {},
     "b": {},
@@ -13909,7 +13909,7 @@
     404,
     404
    ],
-   "hindernis": "Onbekende functie: proef-9p0c47",
+   "hindernis": "Onbekende functie: proef-yt5ko5",
    "opslag": {
     "a": {},
     "b": {},
@@ -15229,7 +15229,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -15511,7 +15513,7 @@
     404,
     404
    ],
-   "hindernis": "Dat runbook bestaat niet: proef-0zncsp",
+   "hindernis": "Dat runbook bestaat niet: proef-ujme8p",
    "opslag": {
     "a": {},
     "b": {},
@@ -16232,7 +16234,6 @@
     ],
     "opslag": {
      "d": {
-      "rtgai": "gewijzigd",
       "commandAlarmen": "gewijzigd"
      },
      "e": {
@@ -21811,7 +21812,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -23372,9 +23375,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -26370,8 +26371,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -26406,8 +26407,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -27437,15 +27438,14 @@
    "methode": "POST",
    "pad": "/api/gemeente/regie",
    "rol": "supplier",
-   "idempotentie": "ongemeten",
-   "reden": "de eerste oproep deed geen werk (status 500)",
+   "idempotentie": "beschermd",
+   "reden": "de server merkte de herhaling zelf (herhaald: true)",
    "statussen": [
-    500,
-    500,
-    500
+    200,
+    200,
+    200
    ],
    "viaPas": "gemeente",
-   "hindernis": "Er ging iets mis. Probeer het opnieuw.",
    "opslag": {
     "a": {},
     "b": {},
@@ -27454,10 +27454,10 @@
    "zonderSleutel": {
     "stand": "ongemeten",
     "grond": null,
-    "reden": "de eerste kale oproep deed geen werk (status 500)",
+    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
     "statussen": [
-     500,
-     500
+     200,
+     200
     ],
     "opslag": {
      "d": {},
@@ -27951,7 +27951,9 @@
    "hindernis": "Je bent hier geen lid van.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -29937,9 +29939,7 @@
    "hindernis": "Huur niet gevonden.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -32799,7 +32799,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -37872,7 +37874,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -41385,9 +41389,7 @@
    ],
    "hindernis": "Lijst niet gevonden.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -41955,7 +41957,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -45359,9 +45363,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -45653,7 +45655,9 @@
    ],
    "viaPas": "lid-lifestyle",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -48853,7 +48857,9 @@
    "hindernis": "Deze uitnodiging is er niet meer.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -49141,9 +49147,7 @@
    ],
    "viaPas": "lid-lifestyle",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -52152,7 +52156,9 @@
    ],
    "viaPas": "lid-lifestyle",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -52707,9 +52713,7 @@
    "hindernis": "Niet gevonden.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -54922,7 +54926,9 @@
    ],
    "hindernis": "Rendez-vous is voor Signature-members met een Lifestyle Pass of Business Pass.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -55898,9 +55904,7 @@
    "hindernis": "Een juridische bewaring zetten of opheffen kan niet zonder reden.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -57724,7 +57728,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -59707,9 +59713,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -60492,7 +60496,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -62201,8 +62207,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -62236,8 +62242,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -62308,8 +62314,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -62651,7 +62657,9 @@
    "hindernis": "Onbekende OV-vervoerder.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -62971,9 +62979,7 @@
     200
    ],
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -65052,7 +65058,9 @@
     200
    ],
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -66361,7 +66369,6 @@
     },
     "b": {},
     "c": {
-     "rtgai": "gewijzigd",
      "architect": "gewijzigd"
     }
    },
@@ -67267,16 +67274,17 @@
    "methode": "POST",
    "pad": "/api/office/atelierweb/verwijder",
    "rol": "office",
-   "idempotentie": "ongemeten",
-   "reden": "de eerste oproep deed geen werk (status 404)",
+   "idempotentie": "beschermd",
+   "reden": "de server merkte de herhaling zelf (herhaald: true)",
    "statussen": [
-    404,
-    404,
+    200,
+    200,
     404
    ],
-   "hindernis": "Sjabloon niet gevonden.",
    "opslag": {
-    "a": {},
+    "a": {
+     "atelierSites": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -67297,6 +67305,12 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
+   },
+   "voorziening": {
+    "stand": "gelukt",
+    "velden": [
+     "id"
+    ]
    }
   },
   {
@@ -67657,8 +67671,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -67678,7 +67692,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -67693,8 +67709,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -67730,7 +67746,7 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
+     "d": "opslag=2",
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     },
@@ -67767,8 +67783,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -67802,8 +67818,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -67847,8 +67863,8 @@
      }
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=2",
+     "e": "opslag=2",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -67882,8 +67898,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -67928,8 +67944,8 @@
      }
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -67963,8 +67979,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -67999,8 +68015,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68035,8 +68051,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68070,8 +68086,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68106,8 +68122,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68145,8 +68161,8 @@
      }
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=2",
+     "e": "opslag=2",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68206,8 +68222,8 @@
      }
     },
     "effect": {
-     "d": "opslag=5",
-     "e": "opslag=5",
+     "d": "opslag=3",
+     "e": "opslag=3",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68241,8 +68257,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68277,8 +68293,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68313,8 +68329,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68349,8 +68365,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68386,7 +68402,7 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
+     "d": "opslag=2",
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     },
@@ -68422,8 +68438,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68458,8 +68474,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68497,7 +68513,7 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
+     "d": "opslag=2",
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     },
@@ -68542,8 +68558,8 @@
      }
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=3",
+     "d": "opslag=2",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68578,8 +68594,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68623,8 +68639,8 @@
      }
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=2",
+     "e": "opslag=2",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68658,8 +68674,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68694,8 +68710,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68730,8 +68746,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68779,8 +68795,8 @@
      }
     },
     "effect": {
-     "d": "opslag=6",
-     "e": "opslag=6",
+     "d": "opslag=4",
+     "e": "opslag=4",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68816,7 +68832,7 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
+     "d": "opslag=2",
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     },
@@ -68853,8 +68869,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68888,8 +68904,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68931,8 +68947,8 @@
      }
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -68969,8 +68985,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69004,8 +69020,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69039,8 +69055,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69074,8 +69090,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69109,8 +69125,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69146,7 +69162,7 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
+     "d": "opslag=2",
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     },
@@ -69190,8 +69206,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69233,8 +69249,8 @@
      }
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69268,8 +69284,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69304,8 +69320,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69340,8 +69356,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -69376,8 +69392,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -70131,9 +70147,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -70170,7 +70184,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -72571,7 +72587,9 @@
      404
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -73630,9 +73648,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -75080,7 +75096,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -76578,9 +76596,7 @@
    "hindernis": "Deze collectie beheert u niet.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -77264,7 +77280,9 @@
    "hindernis": "Niet gevonden.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -79670,8 +79688,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -79706,8 +79724,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -79742,8 +79760,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -79778,8 +79796,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -79813,8 +79831,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -79832,9 +79850,7 @@
    ],
    "hindernis": "Zaak niet gevonden.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -79848,11 +79864,13 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -79887,8 +79905,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -79922,8 +79940,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -82445,7 +82463,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -82831,9 +82851,7 @@
    ],
    "hindernis": "Kies een maand als 2026-09.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -83645,13 +83663,13 @@
    "pad": "/api/office/service/bevestiging/code",
    "rol": "kantoor-op-naam",
    "idempotentie": "ongemeten",
-   "reden": "de eerste oproep deed geen werk (status 404)",
+   "reden": "de eerste oproep deed geen werk (status 400)",
    "statussen": [
-    404,
-    404,
-    404
+    400,
+    400,
+    400
    ],
-   "hindernis": "Deze code hoort niet bij een openstaand verzoek van u voor deze zaak. Codes gelden 5 minuten, een keer, en na 3 foute pogingen niet meer.",
+   "hindernis": "Een bevestigingscode is zes cijfers.",
    "opslag": {
     "a": {},
     "b": {},
@@ -83660,10 +83678,10 @@
    "zonderSleutel": {
     "stand": "ongemeten",
     "grond": null,
-    "reden": "de eerste kale oproep deed geen werk (status 404)",
+    "reden": "de eerste kale oproep deed geen werk (status 400)",
     "statussen": [
-     404,
-     404
+     400,
+     400
     ],
     "opslag": {
      "d": {},
@@ -84618,7 +84636,9 @@
    "hindernis": "Het fonds is niet gemount.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -85810,9 +85830,7 @@
    ],
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -85832,8 +85850,7 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   },
-   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
+   }
   },
   {
    "methode": "POST",
@@ -86938,7 +86955,9 @@
      404
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -88638,9 +88657,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -88963,7 +88980,9 @@
    ],
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -88983,7 +89002,8 @@
      "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   }
+   },
+   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
   },
   {
    "methode": "POST",
@@ -90639,7 +90659,9 @@
     200
    ],
    "opslag": {
-    "a": {},
+    "a": {
+     "schaduwregels": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -90692,8 +90714,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -90934,7 +90956,8 @@
    "hindernis": "Dit belang staat niet in uw register.",
    "opslag": {
     "a": {
-     "ondernemingen": "gewijzigd"
+     "ondernemingen": "gewijzigd",
+     "rtgai": "gewijzigd"
     },
     "b": {},
     "c": {}
@@ -91183,9 +91206,7 @@
    ],
    "hindernis": "Deze bestuurder staat niet in uw register.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -92555,7 +92576,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -93166,9 +93189,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -94101,7 +94122,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -95376,9 +95399,7 @@
    "hindernis": "Kies een geldige locatie.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -96249,7 +96270,9 @@
      400
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -97755,9 +97778,7 @@
    ],
    "hindernis": "Factuur niet gevonden.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -97784,18 +97805,15 @@
    "methode": "POST",
    "pad": "/api/pay/graaf",
    "rol": "member",
-   "idempotentie": "beschermd",
-   "reden": "het antwoord reageert niet op een nieuwe oproep, maar de OPSLAG wel: de eerste oproep gaf een wijziging in schaduwregels en de herhaling niets",
+   "idempotentie": "ongemeten",
+   "reden": "het antwoord verandert niet per oproep, en de eerste oproep veranderde de opslag niet: een leesroute, of een die alleen op zijn plaats bijwerkt -- dat verschil ziet dit meetpunt niet",
    "statussen": [
     200,
     200,
     200
    ],
-   "bron": "opslag",
    "opslag": {
-    "a": {
-     "schaduwregels": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -97812,8 +97830,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -97855,8 +97873,8 @@
      }
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -97946,8 +97964,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -97981,8 +97999,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98000,7 +98018,9 @@
    ],
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "fluister": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -98016,8 +98036,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98051,8 +98071,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98087,8 +98107,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98129,11 +98149,13 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98167,8 +98189,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98214,8 +98236,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98250,8 +98272,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98286,8 +98308,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98322,8 +98344,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98358,8 +98380,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98393,8 +98415,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98440,8 +98462,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    },
@@ -98491,8 +98513,8 @@
      }
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98565,8 +98587,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98650,8 +98672,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -98688,8 +98710,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    },
@@ -99612,10 +99634,10 @@
    "hindernis": "Kanaal niet gevonden.",
    "opslag": {
     "a": {},
-    "b": {},
-    "c": {
+    "b": {
      "rtgai": "gewijzigd"
-    }
+    },
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -99916,8 +99938,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -99951,8 +99973,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -100977,7 +100999,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -101552,9 +101576,7 @@
    "hindernis": "Deze uitnodiging staat niet op uw naam.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -102606,6 +102628,7 @@
    ],
    "opslag": {
     "a": {
+     "rtgai": "gewijzigd",
      "residentie": "gewijzigd"
     },
     "b": {},
@@ -103530,9 +103553,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -104130,7 +104151,9 @@
    ],
    "hindernis": "Vul eerst de geboortedatum in; zonder leeftijdspas blijft het leerpaspoort dicht.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -105247,9 +105270,7 @@
    "hindernis": "Deze club staat niet in het register.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -105606,7 +105627,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -107304,9 +107327,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -107461,7 +107482,9 @@
      404
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -109158,7 +109181,9 @@
    "hindernis": "Dit meldcode-dossier bestaat niet.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -109271,9 +109296,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "fluister": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -109356,9 +109379,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -111001,7 +111022,9 @@
     200
    ],
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -111431,9 +111454,7 @@
    ],
    "hindernis": "Dit aanbod bestaat niet (meer).",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -112982,7 +113003,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -113225,13 +113248,13 @@
    "pad": "/api/rtfos/winkel/koop",
    "rol": "member",
    "idempotentie": "ongemeten",
-   "reden": "de eerste oproep deed geen werk (status 429)",
+   "reden": "de eerste oproep deed geen werk (status 404)",
    "statussen": [
-    429,
-    429,
-    429
+    404,
+    404,
+    404
    ],
-   "hindernis": "Even rustig aan: te veel verzoeken. Probeer het over een minuut opnieuw.",
+   "hindernis": "Dit artikel staat niet te koop.",
    "opslag": {
     "a": {},
     "b": {},
@@ -113240,10 +113263,10 @@
    "zonderSleutel": {
     "stand": "ongemeten",
     "grond": null,
-    "reden": "de eerste kale oproep deed geen werk (status 429)",
+    "reden": "de eerste kale oproep deed geen werk (status 404)",
     "statussen": [
-     429,
-     429
+     404,
+     404
     ],
     "opslag": {
      "d": {},
@@ -113522,9 +113545,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -113630,7 +113651,9 @@
    ],
    "hindernis": "Voor welke dienst geldt de machtiging?",
    "opslag": {
-    "a": {},
+    "a": {
+     "schaduwregels": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -113647,8 +113670,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -113683,8 +113706,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -114680,7 +114703,9 @@
    ],
    "hindernis": "Deze post bestaat niet.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -115381,9 +115406,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -116539,7 +116562,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -117249,9 +117274,7 @@
    ],
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -117271,8 +117294,7 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   },
-   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
+   }
   },
   {
    "methode": "POST",
@@ -118106,7 +118128,9 @@
    "hindernis": "Alleen voor de sportclub.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -119292,9 +119316,7 @@
    ],
    "hindernis": "Deze personeelscode kennen we niet.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -119847,7 +119869,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -121618,9 +121642,7 @@
      400
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -121789,7 +121811,8 @@
    ],
    "opslag": {
     "a": {
-     "suppliers": "gewijzigd"
+     "suppliers": "gewijzigd",
+     "rtgai": "gewijzigd"
     },
     "b": {},
     "c": {}
@@ -123568,7 +123591,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -123867,9 +123892,7 @@
      409
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -125477,7 +125500,9 @@
    "hindernis": "Geef een periode als 2026K3 (kwartaal) of 2026-07 (maand).",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -125993,9 +126018,7 @@
      409
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -126445,7 +126468,7 @@
     404,
     404
    ],
-   "hindernis": "Die regel bestaat niet: proef-hbrkek",
+   "hindernis": "Die regel bestaat niet: proef-puvev6",
    "opslag": {
     "a": {
      "zaakCommand": 1
@@ -126483,7 +126506,7 @@
     404,
     404
    ],
-   "hindernis": "Die regel bestaat niet: proef-cuq83q",
+   "hindernis": "Die regel bestaat niet: proef-0au58s",
    "opslag": {
     "a": {},
     "b": {},
@@ -126886,7 +126909,7 @@
     404,
     404
    ],
-   "hindernis": "Dat runbook bestaat niet: proef-jtfiv6",
+   "hindernis": "Dat runbook bestaat niet: proef-79ugdr",
    "opslag": {
     "a": {},
     "b": {},
@@ -127601,7 +127624,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -127780,9 +127805,7 @@
    "hindernis": "Dit is geen content-creator-account.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -129685,15 +129708,18 @@
    "methode": "POST",
    "pad": "/api/supplier/finance/export",
    "rol": "supplier",
-   "idempotentie": "ongemeten",
-   "reden": "het antwoord verandert niet per oproep, en de eerste oproep veranderde de opslag niet: een leesroute, of een die alleen op zijn plaats bijwerkt -- dat verschil ziet dit meetpunt niet",
+   "idempotentie": "beschermd",
+   "reden": "het antwoord reageert niet op een nieuwe oproep, maar de OPSLAG wel: de eerste oproep gaf een wijziging in rtgai en de herhaling niets",
    "statussen": [
     200,
     200,
     200
    ],
+   "bron": "opslag",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -129803,9 +129829,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -131659,7 +131683,9 @@
    "hindernis": "Deze zaak is geen golfclub.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -131984,9 +132010,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -133433,7 +133457,9 @@
      "horeca": "gewijzigd"
     },
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -134153,9 +134179,7 @@
    ],
    "hindernis": "Voor welke tafel?",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -135169,7 +135193,9 @@
      404
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -136163,9 +136189,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -136956,7 +136980,9 @@
    "hindernis": "Alleen vanaf een persoonlijke inlog.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -138193,17 +138219,15 @@
     "c": {}
    },
    "zonderSleutel": {
-    "stand": "beschermd",
-    "grond": "opslag",
-    "reden": "de eerste kale oproep veranderde de opslag en de woordelijk gelijke herhaling niet",
+    "stand": "ongemeten",
+    "grond": null,
+    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
     "statussen": [
      200,
      200
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -138857,7 +138881,9 @@
     200
    ],
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -140065,9 +140091,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -140495,7 +140519,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -141925,9 +141951,7 @@
    ],
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -141947,8 +141971,7 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   },
-   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
+   }
   },
   {
    "methode": "POST",
@@ -142305,7 +142328,8 @@
     "opslag": {
      "d": {
       "suppliers": "gewijzigd",
-      "supplierActivity": "gewijzigd"
+      "supplierActivity": "gewijzigd",
+      "rtgai": "gewijzigd"
      },
      "e": {
       "suppliers": "gewijzigd",
@@ -143936,9 +143960,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -144107,15 +144129,17 @@
     "c": {}
    },
    "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
+    "stand": "beschermd",
+    "grond": "opslag",
+    "reden": "de eerste kale oproep veranderde de opslag en de woordelijk gelijke herhaling niet",
     "statussen": [
      200,
      200
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -145278,8 +145302,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=2",
+     "e": "opslag=2",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145313,8 +145337,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145348,8 +145372,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145384,8 +145408,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145419,8 +145443,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145462,8 +145486,8 @@
      }
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145497,8 +145521,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145532,8 +145556,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145568,8 +145592,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145604,8 +145628,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145640,8 +145664,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145675,8 +145699,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145716,7 +145740,7 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
+     "d": "opslag=1",
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     },
@@ -145761,8 +145785,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145798,7 +145822,7 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
+     "d": "opslag=1",
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     },
@@ -145835,8 +145859,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    },
@@ -145875,8 +145899,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145894,7 +145918,9 @@
    ],
    "hindernis": "Vul een maximum in.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -145911,8 +145937,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145946,8 +145972,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -145965,9 +145991,7 @@
    ],
    "hindernis": "Deze reservering staat niet op uw naam.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -145984,8 +146008,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -147479,7 +147503,9 @@
     200
    ],
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -148057,9 +148083,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -149028,7 +149052,9 @@
    ],
    "hindernis": "Dit is geen mode-/retailpartner.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -149810,14 +149836,13 @@
    "methode": "POST",
    "pad": "/api/supplier/rtmail/alias",
    "rol": "supplier",
-   "idempotentie": "ongemeten",
-   "reden": "de eerste oproep deed geen werk (status 400)",
+   "idempotentie": "beschermd",
+   "reden": "de server merkte de herhaling zelf (herhaald: true)",
    "statussen": [
-    400,
-    400,
-    400
+    200,
+    200,
+    200
    ],
-   "hindernis": "Dit is het adres van een team.",
    "opslag": {
     "a": {
      "rtmailSchrijf": "gewijzigd"
@@ -149828,18 +149853,18 @@
    "zonderSleutel": {
     "stand": "ongemeten",
     "grond": null,
-    "reden": "de eerste kale oproep deed geen werk (status 400)",
+    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
     "statussen": [
-     400,
-     400
+     200,
+     200
     ],
     "opslag": {
      "d": {},
      "e": {}
     },
     "effect": {
-     "d": "geen",
-     "e": "geen",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -150078,9 +150103,7 @@
    ],
    "hindernis": "Dat bericht bestaat niet.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -150442,6 +150465,7 @@
     },
     "b": {},
     "c": {
+     "sessions": "gewijzigd",
      "rtmailRecht": "gewijzigd"
     }
    },
@@ -150591,7 +150615,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -152103,9 +152129,7 @@
    ],
    "hindernis": "Oproep niet gevonden.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -152179,7 +152203,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -153883,7 +153909,9 @@
    ],
    "hindernis": "Een deal heeft minstens twee deelnemers.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -154207,9 +154235,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -154604,7 +154630,10 @@
    ],
    "hindernis": "Dit huis beheert u niet.",
    "opslag": {
-    "a": {},
+    "a": {
+     "sessions": "gewijzigd",
+     "sessiecontext": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -155718,7 +155747,9 @@
    "hindernis": "Alleen voor dienstverlenende zaken.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -156126,9 +156157,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -157445,7 +157474,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -158067,9 +158098,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -158958,7 +158987,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -158993,6 +159024,7 @@
    "hindernis": "Onbekende check.",
    "opslag": {
     "a": {
+     "sessiecontext": "gewijzigd",
      "weefsel": "gewijzigd",
      "stadNodes": "gewijzigd",
      "stadMetingen": 35
@@ -160142,9 +160174,7 @@
    ],
    "hindernis": "Onbekende koppeling.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -160717,7 +160747,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -160787,7 +160819,9 @@
    ],
    "hindernis": "Alleen de leiding van de zaak zet de huisstijl.",
    "opslag": {
-    "a": {},
+    "a": {
+     "sessions": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -161805,9 +161839,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -162257,7 +162289,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -163452,9 +163486,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -163869,7 +163901,9 @@
    "hindernis": "Er is nog geen codewoord ingesteld.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -165056,9 +165090,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -165484,7 +165516,9 @@
    ],
    "hindernis": "Deze machtiging staat niet in uw dossier.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -166612,9 +166646,7 @@
      403
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -166815,7 +166847,8 @@
    "hindernis": "Bij welke zaak of welk feest horen de munten?",
    "opslag": {
     "a": {
-     "schaduwregels": "gewijzigd"
+     "schaduwregels": "gewijzigd",
+     "sessiecontext": "gewijzigd"
     },
     "b": {},
     "c": {}
@@ -166833,8 +166866,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -166869,8 +166902,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -166888,6 +166921,7 @@
    ],
    "opslag": {
     "a": {
+     "rtgai": "gewijzigd",
      "wallet": 1
     },
     "b": {},
@@ -166912,8 +166946,8 @@
      }
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -166948,8 +166982,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -167127,8 +167161,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -167342,8 +167376,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -167378,8 +167412,8 @@
      "e": {}
     },
     "effect": {
-     "d": "opslag=3",
-     "e": "opslag=3",
+     "d": "geen",
+     "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -167424,8 +167458,8 @@
      }
     },
     "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
+     "d": "opslag=1",
+     "e": "opslag=1",
      "nietGemeten": "bestand,externe-aanroep"
     }
    }
@@ -167587,7 +167621,7 @@
     403,
     403
    ],
-   "hindernis": "Je bent nog niet verbonden met Saffieren Ooievaar C0F6.",
+   "hindernis": "Je bent nog niet verbonden met Gouden Ibis 76A7.",
    "opslag": {
     "a": {},
     "b": {},
@@ -168209,8 +168243,6 @@
    "viaPas": "boardroom",
    "opslag": {
     "a": {
-     "sessions": "gewijzigd",
-     "sessiecontext": "gewijzigd",
      "werkplekToegang": 1
     },
     "b": {},
@@ -168299,9 +168331,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -168324,9 +168354,7 @@
    ],
    "hindernis": "Deze tafel staat niet op de lijst.",
    "opslag": {
-    "a": {
-     "sessions": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -168375,7 +168403,9 @@
      400
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -168972,9 +169002,7 @@
    ],
    "hindernis": "Meld u eerst aan met uw eigen actieve RTG-account.",
    "opslag": {
-    "a": {
-     "sessions": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -170092,7 +170120,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -170165,9 +170195,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -171869,7 +171897,9 @@
      404
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -172298,9 +172328,7 @@
    "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
    "hindernis": "Factureren vraagt een persoonlijk bevoegd account en actuele financiële rechten.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -172742,10 +172770,7 @@
    "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
    "hindernis": "Kies hoe u werkt.",
    "opslag": {
-    "a": {
-     "sessions": "gewijzigd",
-     "sessiecontext": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -173717,7 +173742,9 @@
    "hindernis": "Onbekende werkruimte of verkeerd beheer-token.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -174384,9 +174411,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -175441,7 +175466,8 @@
     },
     "b": {},
     "c": {
-     "agendas": "gewijzigd"
+     "agendas": "gewijzigd",
+     "rtgai": "gewijzigd"
     }
    },
    "zonderSleutel": {
@@ -176571,9 +176597,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -177333,7 +177357,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "opslag=1",
@@ -178632,9 +178658,7 @@
    "hindernis": "Te veel pogingen. Wacht een paar minuten en probeer het opnieuw.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -179086,7 +179110,9 @@
      404
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -180676,17 +180702,15 @@
     "c": {}
    },
    "zonderSleutel": {
-    "stand": "beschermd",
-    "grond": "opslag",
-    "reden": "de eerste kale oproep veranderde de opslag en de woordelijk gelijke herhaling niet",
+    "stand": "ongemeten",
+    "grond": null,
+    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
     "statussen": [
      200,
      200
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -180767,7 +180791,9 @@
      "d": {
       "foundation": "gewijzigd"
      },
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "opslag=2",
@@ -182350,7 +182376,9 @@
      403
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -182709,9 +182737,7 @@
      "foundation": "gewijzigd"
     },
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -183982,7 +184008,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -184740,9 +184768,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -185729,7 +185755,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -186688,9 +186716,7 @@
    "hindernis": "Kies de leerdoelen die u wilt meten.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -187137,7 +187163,9 @@
      "foundation": "gewijzigd"
     },
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -188709,9 +188737,7 @@
      401
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -188735,7 +188761,9 @@
    "zonderRol": "geenBewaker: mw -- geen autorisatielaag -- alleen een rem of cache",
    "hindernis": "Even rustig aan: te veel verzoeken. Probeer het over een minuut opnieuw.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -190251,7 +190279,9 @@
    "zonderRol": "lichaamssleutel: gezinsPoort -- de sleutel staat in het lichaam en niet in de kop, dus rollen kruisen meet niets",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -190271,7 +190301,8 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   }
+   },
+   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
   },
   {
    "methode": "POST",
@@ -190659,17 +190690,15 @@
     "c": {}
    },
    "zonderSleutel": {
-    "stand": "beschermd",
-    "grond": "opslag",
-    "reden": "de eerste kale oproep veranderde de opslag en de woordelijk gelijke herhaling niet",
+    "stand": "ongemeten",
+    "grond": null,
+    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
     "statussen": [
      200,
      200
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -191730,7 +191759,9 @@
    "zonderRol": "lichaamssleutel: rtfPoort -- de sleutel staat in het lichaam en niet in de kop, dus rollen kruisen meet niets",
    "hindernis": "Document niet gevonden.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -192524,9 +192555,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -193335,7 +193364,9 @@
    "hindernis": "Dit verzoek bestaat niet.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -194455,9 +194486,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -194813,7 +194842,9 @@
    "hindernis": "Dit is geen kind van jouw gezin.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -196278,17 +196309,15 @@
     "c": {}
    },
    "zonderSleutel": {
-    "stand": "beschermd",
-    "grond": "opslag",
-    "reden": "de eerste kale oproep veranderde de opslag en de woordelijk gelijke herhaling niet",
+    "stand": "ongemeten",
+    "grond": null,
+    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
     "statussen": [
      200,
      200
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -196313,7 +196342,9 @@
    "hindernis": "Dit potje bestaat niet (meer).",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -197985,7 +198016,9 @@
    "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
    "hindernis": "Deze leverancierscode kennen we niet.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -198061,9 +198094,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -199829,7 +199860,9 @@
    "hindernis": "Idee niet gevonden.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -200017,9 +200050,7 @@
    "hindernis": "Artikel niet gevonden.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -201592,15 +201623,17 @@
     "c": {}
    },
    "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
+    "stand": "beschermd",
+    "grond": "opslag",
+    "reden": "de eerste kale oproep veranderde de opslag en de woordelijk gelijke herhaling niet",
     "statussen": [
      200,
      200
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {

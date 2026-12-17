@@ -153,7 +153,8 @@ const CONTRACTEN = Object.assign({},
   /* Wat de proefronde van 17 december 2026 uit de afgeleide lijst haalde. */
   require('./mutatiecontracten-weblezen').CONTRACTEN,
   require('./mutatiecontracten-webdaden').CONTRACTEN,
-  require('./mutatiecontracten-verseronde').CONTRACTEN);
+  require('./mutatiecontracten-verseronde').CONTRACTEN,
+  require('./mutatiecontracten-ronde6').CONTRACTEN);
 
 
 require('./mutatiecontracten-effectguard');

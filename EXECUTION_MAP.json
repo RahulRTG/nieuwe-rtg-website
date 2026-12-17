@@ -6531,7 +6531,7 @@
  "bronnen": {
   "ROUTEBRON.json": "a7263ee1b4843ccb",
   "IDEMPROEF.json": "a252ece47b856742",
-  "IDEMBESLUIT.json": "c3f495b96c84074c",
+  "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
   "VERTROUWEN.json": "a029397fcef72f91",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
@@ -6617,7 +6617,7 @@
   "zonderHerhaalproef": 408,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 1,
-  "metBesluit": 168,
+  "metBesluit": 171,
   "metVermoedeTerugweg": 49,
   "bevestigdeTerugweg": 51
  },
@@ -10344,6 +10344,7 @@
    "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
+   "herhalingBesluit": "berekening",
    "bereik": "verboden"
   },
   {
@@ -26697,6 +26698,7 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 4 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, FAILURE)",
+   "herhalingBesluit": "instelling",
    "bereik": "verboden"
   },
   {
@@ -41433,6 +41435,7 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 2 schakel(s) nooit gemeten (AUDIT, ROLLBACK)",
+   "herhalingBesluit": "instelling",
    "bereik": "verboden"
   },
   {

@@ -3534,6 +3534,8 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/db/collectie-bewerken.js', 'voert uitsluitend de expliciete duurzaamheidsvraag van een collectieaanroeper uit via de bestaande JSON-schrijver; rollback bij ontbrekende bevestiging'],
     ['test/collectie-meervoudig-sqlite.test.js', 'bewijst expliciete FULL-collectiecommit, rollback en noopbarrière; geen productaanroeper'],
     ['test/collectie-meervoudig.test.js', 'bewijst dat een expliciete duurzame collectie-eis niet stil naar write-behind wordt gedegradeerd; geen productaanroeper'],
+    ['test/collectie-snelpad.test.js', 'tweelingproef: bewijst dat het snelpad van de lege verversing dezelfde vlag aan de duurzame wikkel geeft en dezelfde saveDuurzaam achterlaat als het gewone pad; geen productaanroeper'],
+    ['test/lib/collectie-snelpad-killkind.js', 'geïsoleerd kindproces meet PRAGMA synchronous=FULL op de duurzame COMMIT van het snelpad en stopt zichzelf met SIGKILL voor of na die COMMIT; geen productaanroeper'],
     ['test/experience-duurzaam.test.js', 'bewijst duurzame Experience-previews, geneste bundels en herbevestiging na opslagverlies met de bestaande bundelaar; geen productaanroeper'],
     ['server/bedrijf/handeling-commit.js', 'bevestigd commandoplan, domeinmutatie en actiebon moeten samen een harde herstart overleven; gemeten met JSON/SQLite en opslagfoutinjectie'],
     ['server/kern/samenwerking.js', 'Deelnemersakkoord, oplevering, intrekking, factuur en herhaalsleutel moeten dezelfde duurzame bevestiging krijgen.'],

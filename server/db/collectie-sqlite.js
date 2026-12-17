@@ -10,6 +10,9 @@ const { melder } = require('./botsing');
    toetsen een vanger met alleen vergeet(), en de serialisatie is geen
    boekhouding van deze poort maar een zuivere functie van de waarde. */
 const { serialiseerVoorOpslag } = require('./mutatietracker');
+/* De lege verversing van een kaartcollectie heeft een exact snelpad; alles
+   wat het niet kan bewijzen, loopt het gewone pad hieronder ongewijzigd. */
+const snelpad = require('./collectie-snelpad');
 
 module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   laatsteJson, toegepast, voorcheck, mutaties, bevestigWal }) => function collectieSlotSqlite(sleutel, werk, opties) {
@@ -30,8 +33,15 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   const { bump, huidig, lees: leesCollectie, up } = statements();
   const waarden = Object.create(null), standen = [];
   let antwoord;
+  let snel = null;
   kv.exec('BEGIN IMMEDIATE');
   try {
+    snel = snelpad.beslis({ werk, contract, db, lees: leesCollectie, uitStore, laatsteJson });
+    if (snel) {
+      snelpad.schrijf(snel, { bump, huidig, up, naarStore });
+      kv.exec('COMMIT');
+      geschreven = snel.geschreven;
+    } else {
     for (const k of contract.sleutels) {
       const gevonden = leesCollectie.get(k), grafsteen = !!(gevonden && gevonden.deleted);
       if (grafsteen) contract.verwijderd(k);
@@ -89,10 +99,12 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
     }
     kv.exec('COMMIT');
     geschreven = standen.some(s => s.jsonNa !== s.jsonVoor);
+    }
   } catch (e) {
     try { kv.exec('ROLLBACK'); } catch (x) {}
     throw e;
   }
+  if (snel) { snelpad.publiceer(snel, { db, toegepast, laatsteJson, voorcheck }); return antwoord; }
   for (const s of standen) {
     if (s.grafsteen && s.jsonNa === s.jsonVoor && s.versieNa != null) {
       // Een string-no-op boven een grafsteen schept niets opnieuw.

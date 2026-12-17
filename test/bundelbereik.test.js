@@ -157,7 +157,13 @@ test('een collectie die in de bundel verdwijnt, gaat via de volledige ronde en i
 
 test('na de gerichte commit komt de volledige naronde alsnog', () => {
   const uit = inProces({ RTG_DATA_DIR: verseMap(), RTG_SQLITE_VOLLEDIG_MS: '60' },
-    proef('d.proefNotities.n=1;o.save();', 'await new Promise(r=>setTimeout(r,400));'));
+    /* Peilen tot de naronde de rustige collectie heeft bekeken, niet een vaste
+       tijd slapen: een slaapje is op een trage machine te kort en op een snelle
+       te lang (KLOKWACHT.json). Loopt de grens af, dan zegt de bewering
+       hieronder wat er wel voorbijkwam. */
+    proef('d.proefNotities.n=1;o.save();',
+      "await require('./test/helper').wachtOpWaarde(()=>gezien.slice(inCommit.length).includes('rustigeBak')," +
+      "{ms:10000,wat:'de volledige naronde'}).catch(()=>{});"));
   assert.ok(!uit.inCommit.includes('rustigeBak'));
   assert.ok(uit.daarna.includes('rustigeBak'),
     'de naronde hoort ook te bekijken wat de tracker niet aanwees: ' + uit.daarna.join(','));

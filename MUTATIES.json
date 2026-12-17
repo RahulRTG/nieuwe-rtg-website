@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-16T19:36:42.696Z",
-    "commit": "1a17a798b",
+    "op": "2026-12-17T00:46:50.025Z",
+    "commit": "d06cbb87",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.0"
   },
@@ -3474,6 +3474,14 @@
     "build-volgorde.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
+    },
+    "bundelbereik.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/bundelbereik.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 7,
+      "geprobeerd": 1
     },
     "bundeldelen.test.js": {
       "soort": "puur",

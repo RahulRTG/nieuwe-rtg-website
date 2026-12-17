@@ -6579,6 +6579,7 @@
       "server/db/tx/ledger.js",
       "server/db/tx/namen.js",
       "server/db/tx/pgachter.js",
+      "server/effectmeter.js",
       "server/eigenaar.js",
       "server/foundation.js",
       "server/foundation/accountplicht.js",
@@ -7028,6 +7029,7 @@
       "server/kern/isolatie/index.js",
       "server/kern/isolatie/openpaden-lijst.js",
       "server/kern/isolatie/opslag.js",
+      "server/kern/isolatie/proefmeting.js",
       "server/kern/isolatie/sessiedragers.js",
       "server/kern/isolatie/verhalen-gezin.js",
       "server/kern/isolatie/verhalen-lid.js",
@@ -16688,7 +16690,7 @@
       "behaviourEvidence": {
         "routeCount": 1045,
         "mutationRoutes": 1044,
-        "declaredMutationSemantics": 354,
+        "declaredMutationSemantics": 355,
         "sourceFileCount": 209,
         "kernelDependencyCount": 180,
         "screenCount": 40,
@@ -17721,7 +17723,7 @@
       "behaviourEvidence": {
         "routeCount": 701,
         "mutationRoutes": 681,
-        "declaredMutationSemantics": 413,
+        "declaredMutationSemantics": 414,
         "sourceFileCount": 115,
         "kernelDependencyCount": 196,
         "screenCount": 21,
@@ -17981,7 +17983,7 @@
       "behaviourEvidence": {
         "routeCount": 370,
         "mutationRoutes": 342,
-        "declaredMutationSemantics": 142,
+        "declaredMutationSemantics": 143,
         "sourceFileCount": 85,
         "kernelDependencyCount": 121,
         "screenCount": 26,
@@ -18514,7 +18516,7 @@
       "behaviourEvidence": {
         "routeCount": 33,
         "mutationRoutes": 32,
-        "declaredMutationSemantics": 23,
+        "declaredMutationSemantics": 24,
         "sourceFileCount": 8,
         "kernelDependencyCount": 51,
         "screenCount": 4,
@@ -27106,7 +27108,7 @@
       "behaviourEvidence": {
         "routeCount": 2,
         "mutationRoutes": 2,
-        "declaredMutationSemantics": 0,
+        "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,

@@ -6530,7 +6530,7 @@
  },
  "bronnen": {
   "ROUTEBRON.json": "a7263ee1b4843ccb",
-  "IDEMPROEF.json": "95605beea06af03e",
+  "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
   "VERTROUWEN.json": "a029397fcef72f91",
@@ -23211,7 +23211,7 @@
     "regel": 20,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (INPUT, STATE, SIDE_EFFECT, AUDIT, FAILURE)",
    "bereik": "verboden"
@@ -38037,7 +38037,7 @@
     "regel": 60,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 1 schakel(s) nooit gemeten (ROLLBACK)",
    "herstel": "vermoed",
@@ -49286,7 +49286,7 @@
     "regel": 33,
     "samengesteld": false
    },
-   "herhaling": "beschermd",
+   "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 6 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, IDEMPOTENCY, FAILURE, ROLLBACK)",
    "bereik": "verboden"
@@ -63985,7 +63985,7 @@
     "regel": 14,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, IDEMPOTENCY, FAILURE, ROLLBACK)",
    "bereik": "verboden"
@@ -71259,7 +71259,7 @@
     "regel": 85,
     "samengesteld": true
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 2 schakel(s) nooit gemeten (FAILURE, ROLLBACK)",
    "bereik": "verboden"

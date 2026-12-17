@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-17T05:00:14.318Z",
-  "commit": "c9603b7b",
+  "op": "2026-12-17T09:07:20.497Z",
+  "commit": "e042cfdf",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 17,
   "instrument": "scripts/gevolgdekking.js",
   "node": "v26.15.0"
  },
@@ -12,8 +12,8 @@
  "tellers": {
   "bereikbaarPerRol": 182,
   "onbekendeEffectpaden": 76,
-  "effectGemeten": 43,
-  "effectGeenEffectGemeten": 63,
+  "effectGemeten": 42,
+  "effectGeenEffectGemeten": 64,
   "contractVolledig": 8,
   "contractGedeeltelijk": 0,
   "contractOnbekend": 174,
@@ -79,7 +79,7 @@
    "meting": {
     "graad": "onbekend",
     "collecties": [],
-    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling -- er bewoog wel appstore, maar dat is werk van een andere oproep tegen dezelfde server en niet van deze handeling"
+    "reden": "de proef kwam niet bij de muterende code (geen geldige invoer of geen rechten), dus dat er niets veranderde zegt niets over deze handeling"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -1102,8 +1102,7 @@
     "collecties": [
      "bankIdem",
      "bankIdemAfdruk",
-     "bankTerugkerend",
-     "rtgai"
+     "bankTerugkerend"
     ],
     "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
    },
@@ -1118,8 +1117,7 @@
     "nietVerklaard": [
      "bankIdem",
      "bankIdemAfdruk",
-     "bankTerugkerend",
-     "rtgai"
+     "bankTerugkerend"
     ]
    }
   },
@@ -3147,11 +3145,9 @@
    ],
    "niveau": "lezen",
    "meting": {
-    "graad": "gemeten",
-    "collecties": [
-     "rtgai"
-    ],
-    "reden": "de proef zag deze collectie(s) veranderen, met de invoer van de proef"
+    "graad": "geen-effect-gemeten",
+    "collecties": [],
+    "reden": "de proef draaide en zag geen enkele collectie veranderen"
    },
    "verklaring": {
     "stand": "ONBEKEND",
@@ -3161,9 +3157,7 @@
      "buiten",
      "mislukking"
     ],
-    "nietVerklaard": [
-     "rtgai"
-    ]
+    "nietVerklaard": []
    }
   },
   {

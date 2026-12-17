@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-17T05:00:37.325Z",
-  "commit": "c9603b7b",
+  "op": "2026-12-17T09:07:53.666Z",
+  "commit": "e042cfdf",
   "boomVuil": false,
-  "boomAnders": 13,
+  "boomAnders": 19,
   "instrument": "scripts/bewijsschuld.js",
   "node": "v26.15.0"
  },
@@ -11,14 +11,14 @@
  "grens": "Dit is een lijst van wat we WETEN dat we niet hebben gemeten. Wat niemand heeft bedacht staat er per definitie niet in, en dat is de gevaarlijkste categorie -- een schuldenlijst is geen dekkingsbewijs. De aantallen komen uit de registers en zijn dus zo vers als de laatste ronde; zie scripts/versheid.js.",
  "telling": {
   "posten": 18,
-  "meetwerk": 298,
+  "meetwerk": 297,
   "instrument": 466,
   "grens": 723
  },
  "aflossing": {
   "doel": 0,
   "wat": "de achterstand (meetwerk + instrument) gaat naar nul. `grens` telt niet mee en sluit nooit -- dat is de rand van de methode en geen werk.",
-  "staat": 764,
+  "staat": 763,
   "regels": [
    "de achterstand mag nooit groeien zonder een reden IN dit register (--groei=...)",
    "een post mag niet van soort veranderen om onder de poort uit te komen: naar `grens` verplaatsen laat de achterstand dalen zonder dat er iets gemeten is",
@@ -28,7 +28,7 @@
  },
  "gemeten": {
   "postenTotaal": 18,
-  "achterstand": 764,
+  "achterstand": 763,
   "randVanDeMethode": 723,
   "auth-onbeslist": 1,
   "capability-in-handler": 588,
@@ -46,7 +46,7 @@
   "gevolg-onbekend": 76,
   "droogloop-onbeoordeeld": 2,
   "herstel-onbevestigd": 49,
-  "idem-ongeclassificeerd": 113,
+  "idem-ongeclassificeerd": 112,
   "wegwerpserver-kopieen": 0
  },
  "posten": [
@@ -182,7 +182,7 @@
    "id": "idem-ongeclassificeerd",
    "soort": "meetwerk",
    "wat": "muterende routes zonder uitspraak over herhalen: wat gebeurt er bij een tweede keer",
-   "aantal": 113,
+   "aantal": 112,
    "waarom": "autonomie zonder herhaalsemantiek is niet te doen: een keten die halverwege afbreekt moet weten of opnieuw beginnen veilig is. Het doel is niet dat alles idempotent IS -- het is dat van elke route vastligt wat een tweede keer betekent.",
    "sluit": "per route beslissen en vastleggen in de canonieke server/lib/mutatiecontracten (gevalideerd met dezelfde contractkeuring), of het oudere IDEMBESLUIT.json. Een fixtureblokkade, tebeslissen of onbekende semantiek blijft open. Dit telt uitsluitend het bestaan van een geldig besluit; runtimebewijs blijft afzonderlijk in IDEMPROEF.json en de bewijsmatrix staan."
   },
@@ -431,7 +431,7 @@
    },
    {
     "op": "2026-12-17",
-    "aantal": 113
+    "aantal": 112
    }
   ],
   "wegwerpserver-kopieen": [

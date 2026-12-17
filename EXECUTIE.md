@@ -228,10 +228,10 @@ bestaat. Daarom: eerst schaduw, dan tanden.
 | | aantal |
 |---|---|
 | routes met een rol | <!--getal:idem.routesMetRol-->4666<!--/getal--> |
-| beoordeeld | <!--getal:idem.beoordeeld-->1787<!--/getal--> |
-| beschermd | <!--getal:idem.beschermd-->1779<!--/getal--> |
+| beoordeeld | <!--getal:idem.beoordeeld-->1790<!--/getal--> |
+| beschermd | <!--getal:idem.beschermd-->1782<!--/getal--> |
 | onbeschermd | **<!--getal:idem.onbeschermd-->8<!--/getal-->** |
-| ongemeten | <!--getal:idem.ongemeten-->3736<!--/getal--> |
+| ongemeten | <!--getal:idem.ongemeten-->3733<!--/getal--> |
 
 Dit staat er beter voor dan `CLAUDE.md` beweert (dat noemt nog 115 gemeten; dat
 cijfer is verouderd). Van alles wat beoordeeld is, is niets onbeschermd. De
@@ -677,8 +677,8 @@ paden die de AI mag bedienen:
 
 | graad | aantal | wat het zegt |
 |---|---|---|
-| `gemeten` | <!--getal:gevolg.gemeten-->43<!--/getal--> | de proef raakte deze collecties aan |
-| `geen-effect-gemeten` | <!--getal:gevolg.geenEffect-->63<!--/getal--> | de proef draaide en raakte niets aan |
+| `gemeten` | <!--getal:gevolg.gemeten-->42<!--/getal--> | de proef raakte deze collecties aan |
+| `geen-effect-gemeten` | <!--getal:gevolg.geenEffect-->64<!--/getal--> | de proef draaide en raakte niets aan |
 | **`onbekend`** | **<!--getal:gevolg.onbekend-->76<!--/getal-->** | de proef kwam er niet bij (404, 403, geen geldige invoer) |
 
 Die getallen stonden hier tot 13 september OVERGETYPT, en waren verouderd: er stond
@@ -700,7 +700,7 @@ zij is een momentopname van de laatste proefronde, niet van deze commit.
 #### Het gevolgcontract: de VERKLARING naast de meting (13 september 2026)
 
 De meting hierboven is hard en smal: zij zegt wélke collecties veranderen, van
-<!--getal:gevolg.gemeten-->43<!--/getal--> van de <!--getal:gevolg.bereikbaar-->182<!--/getal-->
+<!--getal:gevolg.gemeten-->42<!--/getal--> van de <!--getal:gevolg.bereikbaar-->182<!--/getal-->
 bereikbare handelingen. Over <!--getal:gevolg.onbekend-->76<!--/getal--> weet zij niets, en
 over de buitenwereld weet zij per definitie niets — mail, een provider, de bank van
 de ontvanger staan in geen enkele collectie. Een planner die daarop zou leunen, plant

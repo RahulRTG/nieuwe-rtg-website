@@ -471,7 +471,7 @@ in plaats van als lege waarde.
 > (`kern/initdata/isolatiesleutels.js`).
 
 `organisatie` en `workload` hebben nog steeds geen sleutel, en dat staat er met de
-maat bij in plaats van als belofte: **<!--getal:isolatie.achtergrondsites-->45<!--/getal--> achtergrondsites in 41 bestanden, 1
+maat bij in plaats van als belofte: **<!--getal:isolatie.achtergrondsites-->46<!--/getal--> achtergrondsites in 41 bestanden, 1
 binnen een async-context**. De context die er wél is (`kern/kosten/haak.js`) wordt
 op drie plekken betreden en alle drie zijn HTTP-poorten; een achtergrondtaak krijgt
 daar `huis`, en dat woord betekent op die plek tegelijk "achtergrondtaak",
@@ -618,7 +618,7 @@ allebei "werken" en na een jaar iets anders zeggen.
 en houdt hij niets tegen, en de prijs staat op de kaart die de eigenaar leest
 (`herkomstSchaduw`). `CONTROLPLANE.md`: je kunt niet afdwingen wat nooit in de
 schaduw heeft gelopen — en de prijs is echt en gemeten: na de eerste geslaagde
-`doe` houdt een lid **<!--getal:isolatie.herkomstprijsLid-->38<!--/getal--> van
+`doe` houdt een lid **<!--getal:isolatie.herkomstprijsLid-->42<!--/getal--> van
 de 120** AI-paden over, en een zaak 9 van de 53. Dat getal staat in
 `ISOLATIEPROEF.json` (`noemers.herkomst.prijsPerRol`) en niet in een zin, want
 een zin veroudert stil — wat hier al een keer is gebeurd: er stond 43, gemeten

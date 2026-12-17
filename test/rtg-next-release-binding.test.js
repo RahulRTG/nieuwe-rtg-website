@@ -175,7 +175,7 @@ test('native G4 bindt kandidaat exact en behoudt oorspronkelijke authorisatiegre
 
 test('OCI gebruikt de versterkte vrijgave tweemaal vóór de echte wissel; rollback blijft eigen pad', () => {
   const live = source('scripts/docker/live.sh');
-  const deploy = live.slice(live.indexOf('  deploy)'), live.indexOf('  status)'));
+  const deploy = live.slice(live.indexOf('  deploy|pg-migratie)'), live.indexOf('  status)'));
   const first = deploy.indexOf('node scripts/live-vrijgave.js');
   const second = deploy.indexOf('node scripts/live-vrijgave.js', first + 1);
   assert.ok(first > 0 && second > first);

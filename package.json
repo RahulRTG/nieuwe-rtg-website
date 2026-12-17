@@ -21,6 +21,7 @@
     "live:init": "node scripts/sleutels.js --docker --schrijf --zonder-ai --zonder-betalen --zonder-sms --native-tls --stil",
     "live:check": "sh scripts/docker/live.sh check",
     "live:deploy": "sh scripts/docker/live.sh deploy",
+    "live:pg-migratie": "sh scripts/docker/live.sh pg-migratie",
     "live:owner": "sh scripts/docker/live.sh owner",
     "live:golive": "sh scripts/docker/live.sh golive",
     "live:status": "sh scripts/docker/live.sh status",

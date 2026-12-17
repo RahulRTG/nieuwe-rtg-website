@@ -243,7 +243,7 @@ jobs:
         scherf: [1, 2, 3, 4]
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:19-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -582,7 +582,7 @@ jobs:
     timeout-minutes: 20
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:19-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -778,7 +778,7 @@ jobs:
     timeout-minutes: 75
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:19-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -862,7 +862,7 @@ jobs:
     timeout-minutes: 45
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:19-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -1300,6 +1300,11 @@ jobs:
         run: node scripts/containerproef.js
       - name: Het back-upimage herstelt versleutelde gegevens naar de Compose-database
         run: node scripts/backupcontainerproef.js
+      # De overgang van PostgreSQL 16 naar 19, door de echte Compose heen: een
+      # bestaande installatie start niet leeg, het overzetten vergelijkt de inhoud
+      # per tabel, en een afgebroken poging is veilig te herhalen.
+      - name: De database gaat van PostgreSQL 16 naar 19 zonder een rij te verliezen
+        run: node scripts/pgmigratieproef.js
 
   a11y:
     # OPGEDEELD METEN, EEN KEER OORDELEN. Deze scan was met ruim een kwartier de

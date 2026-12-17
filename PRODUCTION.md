@@ -312,6 +312,93 @@ om te herstellen -- meestal het langste deel van de keten. Zie `SLO.md`.
 meting: bij een dagelijkse back-up is dat tot 24 uur. Wil je daaronder, dan is
 er vaker back-uppen nodig, of Postgres met point-in-time recovery.
 
+### Van PostgreSQL 16 naar 19
+
+De database draait sinds december 2026 op PostgreSQL 19. Een nieuwe
+installatie merkt daar niets van. Een installatie met gegevens van 16 moet één
+keer worden overgezet, en dat gaat niet vanzelf: PostgreSQL 19 kan de
+gegevensmap van 16 niet lezen, en het image bewaart zijn gegevens sinds 18 op
+een andere plek. De database staat daarom op een nieuw volume (`rtg-pgdata`);
+het oude (`rtg-pg`) wordt alleen nog gelezen en blijft liggen als terugweg.
+
+Zonder verdere maatregel zou `docker compose up` na de upgrade een **lege**
+database starten naast de volle oude, en de app zou daar gewoon op opkomen.
+Daarom draait vóór de database de overgangswacht (`pg-overgang`). Liggen er nog
+gegevens van 16 en is het overzetten niet afgerond, dan weigert hij en start
+PostgreSQL 19 niet. Hij leest alleen.
+
+**Met de live-route** (`scripts/docker/live.sh`):
+
+1. `npm run live:backup`, en controleer dat de back-up op de externe schijf
+   staat. Deze is nog met 16 gemaakt; `pg_restore` 19 kan hem lezen.
+2. `npm run live:pg-migratie` in plaats van `npm run live:deploy`. Het is
+   dezelfde uitrol, met alle controles ervoor, en één stap ertussen. Een gewone
+   `live:deploy` weigert op zo'n installatie vóór er iets stilligt en wijst
+   hierheen.
+
+Wat `live:pg-migratie` doet, in deze volgorde: alle controles van een uitrol,
+dan app, motor, sentinel, back-up en de oude database stoppen, de inhoud in één
+stroom van 16 naar 19 brengen, beide kanten vergelijken (per tabel het aantal
+rijen en een controlesom over de inhoud, en verder reeksen, kolommen, indexen
+en beperkingen), en pas bij gelijkheid de markering schrijven waar de wacht op
+let. Daarna komt de nieuwe release op, op PostgreSQL 19. **De site ligt stil
+vanaf het stoppen tot de nieuwe release klaar is.** Hoe lang dat duurt hangt
+af van de omvang van de database en is niet op productievolume gemeten: oefen
+het eerst op een kopie.
+
+Loopt het anders:
+
+- **Het overzetten mislukt of weigert.** Het oude volume is niet aangeraakt en
+  er is niets gewisseld. Het script zet precies de gestopte containers weer
+  aan; de vorige release draait dan weer op 16. Opnieuw proberen mag altijd:
+  wat een afgebroken poging in het nieuwe volume achterliet, wordt overschreven.
+- **Het overzetten slaagt, maar de nieuwe release wordt niet klaar.** Het
+  script zet de vorige app terug, maar de database is dan al 19. De vorige app
+  werkt daarop; het vorige back-upimage niet, want `pg_dump` 16 weigert een
+  nieuwere server. Er komen dan **geen nieuwe back-ups** tot een release met
+  het nieuwe back-upimage live staat. Het script zegt dit erbij. Hetzelfde
+  geldt voor `npm run live:rollback` naar een release van vóór de overgang.
+
+Weigeringen, en wat ze vragen:
+
+| Melding | Wat te doen |
+| --- | --- |
+| `nog iemand met de oude database verbonden` | Er schrijft nog iets. Stop app, motor en back-up en begin opnieuw. |
+| `extra rollen` of `instelling(en) per database of rol` | Die gaan met dit pad niet mee. Zet ze met de hand over of haal ze weg; verzwijgen doet het script niet. |
+| `in het oude volume ligt een postmaster.pid` | De oude PostgreSQL 16 draait nog, of is niet netjes gestopt. Twee servers op één gegevensmap beschadigen haar, en in containers zien ze elkaar niet. Stop de oude database. Geeft `docker ps --filter volume=rtg_rtg-pg` daarna niets terug, dan is het slot een overblijfsel en mag het opnieuw met `RTG_PG16_SLOT_IS_VERLATEN=ja`. |
+| `de inhoud verschilt tussen 16 en 19` | Er is tijdens het overzetten geschreven. Er is niets gemarkeerd; begin opnieuw. |
+| `al gemigreerd` | PostgreSQL 19 is nu de bron. Opnieuw overzetten zou nieuwere gegevens overschrijven en gebeurt daarom niet. |
+
+**Zonder de live-route** (de lokale Docker-installatie uit paragraaf 1):
+
+```bash
+docker compose stop app motor backup postgres
+docker compose --profile pg-migratie run --rm pg-migratie
+docker compose --profile pg-migratie rm --stop --force postgres16
+docker compose up -d --build
+```
+
+**Terug naar 16** kan zolang het oude volume er ligt, en kost alles wat sinds
+de overgang is geschreven. Het is een noodgreep: stop alles, zet de checkout
+op de laatste release van vóór de overgang en start daar. Die Compose kent het
+nieuwe volume niet en start 16 op het oude. Wie daarna opnieuw wil overzetten,
+haalt eerst het nieuwe volume weg (`docker volume rm rtg_rtg-pgdata`); anders
+weigert het overzetten met `al gemigreerd`.
+
+**Opruimen.** Haal het oude volume pas weg (`docker volume rm rtg_rtg-pg`) als
+er op 19 een back-up is gemaakt én teruggezet. Tot dan is het de enige kopie
+van de toestand van vóór de overgang.
+
+Wat hiervan is bewezen, en wat niet. `scripts/pgmigratieproef.js` draait de
+overgang in CI door de echte Compose heen, met de echte images: een draaiende
+installatie, de weigeringen hierboven, een afgebroken poging, een verse
+installatie, en het terugzetten van een back-up van 16 op 19.
+`test/release-hardening.test.js` voert het uitrolscript uit tegen opnemers en
+controleert welke opdrachten het geeft en in welke volgorde. **Niet** bewezen:
+het uitrolscript op een echte host met een echte release, en de duur op
+productievolume. De mutatieproef (`scripts/mutationproof.Dockerfile`) draait
+bewust nog op 16; dat is een meetomgeving en geen productie.
+
 ### Laat de log door een PIJP lopen, niet naar een bestand
 
 Node kiest zijn stdout-stroom op wat eraan hangt, en dat bepaalt of het loggen de
@@ -640,7 +727,9 @@ dev-lekken, registratie/eigenaar/backoffice werken.
 5. Laat een afzonderlijke release-authority `npm run promotie:teken` uitvoeren
    met de bij deze commit horende bevestiging en besluitreferentie. Controleer
    met `npm run promotie:controle`.
-6. Pas nu mag `npm run live:deploy` draaien. Deze opdracht bouwt niets, gebruikt
+6. Pas nu mag `npm run live:deploy` draaien (op een installatie die nog
+   gegevens van PostgreSQL 16 heeft: `npm run live:pg-migratie`, zie "Van
+   PostgreSQL 16 naar 19"). Deze opdracht bouwt niets, gebruikt
    alleen de bewezen digestrefs en zet bij mislukte readiness de volledige
    vorige immutable app- en backupset terug. Readiness accepteert geen
    self-signed certificaat: ook bij de lokale loopbackproef blijven APP_URL,

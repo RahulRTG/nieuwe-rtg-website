@@ -65,7 +65,8 @@ test('de volledige afbouw eindigt met een aparte READY-uitspraak', () => {
 
 test('live:deploy eist READY en wisselt uitsluitend naar het bewezen immutable image', () => {
   const live = lees('scripts/docker/live.sh');
-  const deploy = live.slice(live.indexOf('  deploy)'), live.indexOf('  status)'));
+  const deploy = live.slice(live.indexOf('  deploy|pg-migratie)'), live.indexOf('  status)'));
+  assert.ok(deploy.length > 1000, 'het uitrolblok is niet gevonden');
   const eerstePoort = deploy.indexOf('node scripts/live-vrijgave.js');
   const eersteDocker = deploy.indexOf('docker/controle.js --publiek');
   const wissel = deploy.indexOf('compose up -d --no-build');
@@ -121,7 +122,7 @@ test('de kandidaat gebruikt een eigen project en uitsluitend vluchtige keurinfra
   for (const naam of ['keurmotor', 'keurapp', 'keurredis', 'keurpostgres', 'keurclamav']) {
     const service = blok(naam);
     assert.doesNotMatch(service, /\brtg_env\b/, naam + ' leest nog productieconfiguratie');
-    assert.doesNotMatch(service, /\brtg-(?:data|pg|redis|motor|clamav|sentinel):/, naam + ' koppelt een live volume');
+    assert.doesNotMatch(service, /\brtg-(?:data|pg|pgdata|redis|motor|clamav|sentinel):/, naam + ' koppelt een live volume');
     assert.doesNotMatch(service, /^\s+- (?:data|edge)$/m, naam + ' hangt aan een live netwerk');
   }
   const app = blok('keurapp');
@@ -198,7 +199,7 @@ test('de imageworkflow publiceert alleen een getekende kandidaat en geen offici�
   assert.ok(afbouw >= 0 && afbouw < kandidaat, 'de volledige software-afbouw staat niet v처처r het kandidaatimage');
   assert.ok(bootstrap >= 0 && bootstrap < afbouw,
     'de drie signingrollen worden niet v처처r de bouw gecontroleerd');
-  assert.ok(pg > afbouw && pg < kandidaat && /postgres:16-alpine/.test(bron) && /redis:7-alpine/.test(bron),
+  assert.ok(pg > afbouw && pg < kandidaat && /postgres:19-alpine/.test(bron) && /redis:7-alpine/.test(bron),
     'het kandidaatimage kan ontstaan zonder PostgreSQL/Redis-duurzaamheidsbewijs');
   assert.doesNotMatch(bron, /run: node scripts\/pgtoetsen\.js/,
     'een tweede PG-run vervangt de door de volledige suite gepinde bewijsbytes');
@@ -257,4 +258,171 @@ test('live deploy vereist een aparte handmatig ondertekende productiepromotie', 
   assert.match(promotie, /live-kandidaat.*controleer/);
   assert.doesNotMatch(lees('package.json').match(/"afbouw:alles"[^\n]*/)[0], /promotie:teken/,
     'de appcode mag zichzelf na afbouw automatisch autoriseren');
+});
+
+/* ---- PostgreSQL 16 -> 19 -------------------------------------------------- */
+
+const dienst = (bron, naam) => {
+  const begin = bron.indexOf('\n  ' + naam + ':\n');
+  assert.ok(begin >= 0, 'dienst ' + naam + ' ontbreekt');
+  const rest = bron.slice(begin + 1);
+  const eind = rest.slice(1).search(/\n  (?:#[^\n]*\n  )*[a-z0-9-]+:\n/);
+  return eind < 0 ? rest : rest.slice(0, eind + 1);
+};
+
+test('database, back-up en CI staan op dezelfde PostgreSQL-major, en de overgang is bedraad', () => {
+  const basis = lees('docker-compose.yml');
+  const pg = dienst(basis, 'postgres'), wacht = dienst(basis, 'pg-overgang'),
+    oud = dienst(basis, 'postgres16'), over = dienst(basis, 'pg-migratie');
+  const image = b => b.match(/\n    image: (\S+)\n/)[1];
+  assert.match(image(pg), /^postgres:19-alpine@sha256:[a-f0-9]{64}$/);
+  // De back-up dumpt en herstelt met de major van de server: een oudere pg_dump
+  // weigert een nieuwere server, een nieuwere pg_restore stuurt wat een oudere
+  // niet kent. De digest mag verschillen (een patchrelease), de major niet.
+  const tag = ref => ref.split('@')[0];
+  const backupBasis = lees('Dockerfile').match(/^FROM (\S+) AS backup-runtime$/m);
+  assert.ok(backupBasis, 'de back-upbasis is niet gevonden');
+  assert.equal(tag(backupBasis[1]), tag(image(pg)), 'het back-upimage volgt de PostgreSQL-major van de database in Compose niet meer');
+  assert.equal(image(dienst(basis, 'keurpostgres')), image(pg), 'de keurdatabase test een andere versie dan er live draait');
+  for (const rel of ['.github/workflows/ci.yml', '.github/workflows/release-image.yml'])
+    assert.doesNotMatch(lees(rel), /image: postgres:(?!19-alpine)/, rel + ' toetst nog tegen een andere PostgreSQL');
+
+  // De database start pas na de wacht, en staat op het nieuwe volume.
+  assert.match(pg, /depends_on:\n      pg-overgang:\n        condition: service_completed_successfully/);
+  assert.match(pg, /- rtg-pgdata:\/var\/lib\/postgresql\n/);
+  assert.doesNotMatch(pg, /rtg-pg:|PGDATA/, 'PostgreSQL 19 mag het volume van 16 niet beschrijven');
+  // De wacht leest alleen, en hangt niet aan het app- of back-upimage: een
+  // rollback van die images mag de database niet onstartbaar maken.
+  assert.equal(image(wacht), image(pg));
+  assert.match(wacht, /- rtg-pg:\/oud:ro\n/); assert.match(wacht, /- rtg-pgdata:\/var\/lib\/postgresql:ro\n/);
+  assert.match(wacht, /- \.\/scripts\/docker\/pg-overgang\.sh:\/usr\/local\/bin\/rtg-pg-overgang:ro\n/);
+  assert.match(wacht, /read_only: true/); assert.match(wacht, /network_mode: none/); assert.match(wacht, /cap_drop:\n      - ALL/);
+  // De oude server en het overzetten bestaan alleen in het migratieprofiel.
+  assert.match(image(oud), /^postgres:16-alpine@sha256:[a-f0-9]{64}$/);
+  for (const b of [oud, over]) assert.match(b, /profiles: \["pg-migratie"\]/);
+  assert.match(oud, /- rtg-pg:\/var\/lib\/postgresql\/data\n/);
+  assert.match(oud, /entrypoint: \["\/bin\/sh", "\/usr\/local\/bin\/rtg-pg16-start"\]/);
+  assert.match(oud, /- \.\/scripts\/docker\/pg16-start\.sh:\/usr\/local\/bin\/rtg-pg16-start:ro\n/);
+  assert.match(lees('scripts/docker/pg16-start.sh'),
+    /if \[ -e "\$PGDATA\/postmaster\.pid" \] && \[ "\$\{RTG_PG16_SLOT_IS_VERLATEN:-\}" != "ja" \]; then\n[\s\S]*exit 78\nfi\nexec docker-entrypoint\.sh postgres\n$/,
+    'een tweede PostgreSQL 16 kan weer opkomen naast een draaiende');
+  assert.equal(image(over), image(pg));
+  assert.match(over, /- \.\/scripts\/docker\/pg-migratie\.sh:\/usr\/local\/bin\/rtg-pg-migratie:ro\n/);
+  assert.match(over, /- rtg-pgdata:\/var\/lib\/postgresql\n/);
+  assert.doesNotMatch(over, /rtg-pg:/, 'het overzetten mag het oude volume niet koppelen: het leest de oude server over het netwerk');
+  assert.match(over, /depends_on:\n      postgres16:\n        condition: service_healthy/);
+  const volumes = basis.slice(basis.indexOf('\nvolumes:\n'));
+  for (const v of ['rtg-pg', 'rtg-pgdata']) assert.match(volumes, new RegExp('\\n  ' + v + ':\\n'), v + ': het oude volume hoort als terugweg te blijven staan naast het nieuwe');
+  assert.doesNotMatch(lees('docker-compose.live.yml'), /pg-overgang|pg-migratie|postgres16|rtg-pgdata/,
+    'de live-overlay hoort de overgang niet te kunnen verbuigen');
+  // De wacht schrijft nergens; het overzetten markeert pas na de vergelijking.
+  const wachtcode = lees('scripts/docker/pg-overgang.sh').split('\n').filter(r => !/^\s*#/.test(r)).join('\n')
+    .replace(/>&2|2>\/dev\/null/g, '');
+  assert.doesNotMatch(wachtcode, /(?:^|[\s;&|])(?:rm|mv|cp|touch|mkdir|chmod|chown|tee|dd|ln)\s|>/m, 'de wacht hoort nergens te schrijven');
+  const script = lees('scripts/docker/pg-migratie.sh');
+  assert.ok(script.indexOf('diff "$werk/inhoud.oud" "$werk/inhoud.nieuw"') > 0 &&
+    script.indexOf('diff "$werk/inhoud.oud" "$werk/inhoud.nieuw"') < script.indexOf('mv "$merk.tmp" "$merk"'));
+  assert.match(lees('.github/workflows/ci.yml'), /run: node scripts\/pgmigratieproef\.js\n/, 'de echte overgangsproef draait niet meer in CI');
+});
+
+/* Het uitrolscript zelf, uitgevoerd. docker en node zijn hier opnemers die
+   antwoorden wat een host zou antwoorden; zo is te zien WELKE opdrachten het
+   script geeft en in welke volgorde, zonder dat er iets draait. */
+function draaiLive(opdracht, { wacht, migratie = 0 }) {
+  const { spawnSync } = require('node:child_process');
+  const os = require('node:os');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-live-'));
+  try {
+    const bin = path.join(map, 'bin'), log = path.join(map, 'opdrachten.log');
+    fs.mkdirSync(bin); fs.mkdirSync(path.join(map, 'scripts/docker'), { recursive: true }); fs.mkdirSync(path.join(map, 'deploy'));
+    fs.copyFileSync(path.join(ROOT, 'scripts/docker/live.sh'), path.join(map, 'scripts/docker/live.sh'));
+    fs.writeFileSync(path.join(map, 'deploy/live.env'), 'RTG_DOMEIN=voorbeeld.test\n');
+    fs.writeFileSync(path.join(map, '.env.productie'), 'APP_URL=https://voorbeeld.test\n');
+    const A = 'sha256:' + 'a'.repeat(64), B = 'sha256:' + 'b'.repeat(64), K = 'sha256:' + 'c'.repeat(64), L = 'sha256:' + 'd'.repeat(64), PIN = 'e'.repeat(64);
+    fs.writeFileSync(path.join(bin, 'node'), `#!/bin/sh
+echo "node $*" >> "${log}"
+case "$1" in
+  -e) exec "${process.execPath}" "$@" ;;
+  scripts/live-vrijgave.js) printf '%s\\n' releasecommit kandidaat-app ${K} kandidaat-backup ${L} ${PIN} ;;
+esac
+exit 0
+`, { mode: 0o755 });
+    fs.writeFileSync(path.join(bin, 'docker'), `#!/bin/sh
+echo "docker $*" >> "${log}"
+case "$*" in
+  *"run --rm --no-deps pg-overgang"*) echo "[pg-overgang] antwoord van de opnemer"; exit ${wacht} ;;
+  *"--profile pg-migratie run --rm pg-migratie"*) exit ${migratie} ;;
+  *"ps -q postgres"*) echo dbid ;;
+  *"ps -q motor app sentinel backup"*) printf '%s\\n' motorid appid sentinelid backupid ;;
+  *"ps -q app"*) echo appid ;;
+  *"ps -q backup"*) echo backupid ;;
+  "inspect --format={{.Image}} appid") echo ${A} ;;
+  "inspect --format={{.Image}} backupid") echo ${B} ;;
+  "inspect --format={{.State.Health.Status}} dbid") echo healthy ;;
+  "image inspect --format={{.Id}} kandidaat-app") echo ${K} ;;
+  "image inspect --format={{.Id}} kandidaat-backup") echo ${L} ;;
+  *"--entrypoint sha256sum"*) echo "${PIN}  /app/release-bewijs.json" ;;
+esac
+exit 0
+`, { mode: 0o755 });
+    const r = spawnSync('sh', [path.join(map, 'scripts/docker/live.sh'), opdracht], {
+      encoding: 'utf8', timeout: 60000,
+      env: { PATH: bin + path.delimiter + process.env.PATH, HOME: map }
+    });
+    const opdrachten = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
+    return { code: r.status, fout: r.stderr + (r.error ? String(r.error) : ''), uit: r.stdout, opdrachten,
+      plek: stuk => opdrachten.findIndex(o => o.includes(stuk)),
+      gewisseld: fs.existsSync(path.join(map, '.rtg-live-release')) };
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+}
+const STIL = 'stop app motor sentinel backup postgres', OVER = '--profile pg-migratie run --rm pg-migratie',
+  WISSEL = 'up -d --no-build postgres redis motor app sentinel backup';
+
+test('een gewone uitrol op een installatie met PostgreSQL 16-gegevens weigert voordat er iets stilligt', () => {
+  const r = draaiLive('deploy', { wacht: 78 });
+  assert.equal(r.code, 78, r.fout);
+  assert.match(r.fout, /npm run live:backup[\s\S]*npm run live:pg-migratie/);
+  assert.equal(JSON.parse(lees('package.json')).scripts['live:pg-migratie'], 'sh scripts/docker/live.sh pg-migratie');
+  for (const stuk of [' stop ', ' up -d', OVER, 'docker start', 'promotieboek.js --archiveer'])
+    assert.equal(r.plek(stuk), -1, 'er is al iets gedaan v처처r de weigering: ' + stuk);
+  assert.equal(r.gewisseld, false);
+  // Kon de wacht zelf niet draaien, dan is dat geen "niets over te zetten".
+  const stuk = draaiLive('deploy', { wacht: 125 });
+  assert.equal(stuk.code, 70, stuk.fout);
+  assert.match(stuk.fout, /antwoord van de opnemer/, 'wat de wacht zei gaat verloren');
+  assert.equal(stuk.plek(' up -d'), -1);
+});
+
+test('een gewone uitrol op een overgezette of verse installatie loopt zoals voorheen', () => {
+  const r = draaiLive('deploy', { wacht: 0 });
+  assert.equal(r.code, 0, r.fout);
+  assert.ok(r.plek('run --rm --no-deps pg-overgang') >= 0 && r.plek('run --rm --no-deps pg-overgang') < r.plek(WISSEL));
+  for (const stuk of [' stop ', OVER, 'docker start']) assert.equal(r.plek(stuk), -1, stuk);
+  assert.equal(r.gewisseld, true);
+  // En pg-migratie waar niets over te zetten valt, doet niets.
+  const niets = draaiLive('pg-migratie', { wacht: 0 });
+  assert.equal(niets.code, 64, niets.fout);
+  for (const stuk of [' stop ', ' up -d', OVER]) assert.equal(niets.plek(stuk), -1, stuk);
+});
+
+test('pg-migratie legt eerst stil, zet dan over en wisselt pas daarna naar de nieuwe release', () => {
+  const r = draaiLive('pg-migratie', { wacht: 78 });
+  assert.equal(r.code, 0, r.fout);
+  const volgorde = ['promotieboek.js --rollback', 'promotieboek.js --archiveer', STIL, OVER, 'rm --stop --force postgres16', WISSEL].map(r.plek);
+  assert.ok(volgorde.every(i => i >= 0), JSON.stringify(volgorde));
+  assert.deepEqual(volgorde, [...volgorde].sort((a, b) => a - b), 'de volgorde klopt niet: ' + JSON.stringify(volgorde));
+  assert.equal(r.plek('docker start'), -1);
+  assert.equal(r.gewisseld, true);
+});
+
+test('mislukt het overzetten, dan gaan precies de oude containers weer aan en wordt er niets gewisseld', () => {
+  const r = draaiLive('pg-migratie', { wacht: 78, migratie: 65 });
+  assert.equal(r.code, 1, r.fout);
+  assert.match(r.fout, /NIET overgezet \(code 65\)[\s\S]*draait weer op PostgreSQL 16/);
+  const db = r.plek('docker start dbid'), rest = r.plek('docker start motorid appid sentinelid backupid');
+  assert.ok(r.plek(OVER) < r.plek('rm --stop --force postgres16') && r.plek('rm --stop --force postgres16') < db && db < rest,
+    'eerst de oude 16 uit het migratieprofiel weg, dan de database, dan de rest: ' + r.opdrachten.join(' | '));
+  assert.equal(r.plek(' up -d'), -1, 'na een mislukte migratie mag de nieuwe release niet opkomen');
+  assert.equal(r.plek('compose start'), -1);
+  assert.equal(r.gewisseld, false);
 });

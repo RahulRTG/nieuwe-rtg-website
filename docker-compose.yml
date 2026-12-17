@@ -340,7 +340,7 @@ services:
       retries: 15
 
   keurpostgres:
-    image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
+    image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
     profiles: ["release"]
     security_opt: ["no-new-privileges:true"]
     environment:
@@ -402,23 +402,29 @@ services:
         max-size: 5m
         max-file: "3"
 
+  # PostgreSQL 19 bewaart zijn gegevens onder /var/lib/postgresql/19/docker en
+  # kan de map van 16 niet lezen. De database staat daarom op een nieuw volume
+  # (rtg-pgdata); het oude (rtg-pg) blijft onaangeroerd liggen als terugweg.
+  # Zie PRODUCTION.md, "Van PostgreSQL 16 naar 19".
   postgres:
-    image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
+    image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    environment:
+    environment: &pg-omgeving
       POSTGRES_USER: rtg
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
       POSTGRES_DB: rtg
-      PGDATA: /var/lib/postgresql/data/pgdata
     secrets:
       - postgres_password
     volumes:
-      - rtg-pg:/var/lib/postgresql/data
+      - rtg-pgdata:/var/lib/postgresql
     networks:
       - data
     shm_size: 256m
+    depends_on:
+      pg-overgang:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rtg -d rtg"]
       interval: 10s
@@ -455,6 +461,96 @@ services:
       options:
         max-size: 10m
         max-file: "3"
+
+  # De overgangswacht draait voor de database en weigert als er nog PostgreSQL
+  # 16-gegevens liggen terwijl de migratie niet is afgerond. Zo start 19 nooit
+  # leeg naast een volle oude database. Hij leest alleen; op een verse
+  # installatie laat hij de database gewoon door.
+  #
+  # Bewust op het databaseimage zelf, met het script uit de checkout: de wacht
+  # mag niet afhangen van het app- of back-upimage. Een rollback naar een
+  # release van voor deze overgang zet die images terug, en met een wacht die
+  # daarin had moeten zitten zou de database dan niet meer starten.
+  pg-overgang:
+    image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+    restart: "no"
+    user: "70:70"
+    read_only: true
+    network_mode: none
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    entrypoint: ["/bin/sh", "/usr/local/bin/rtg-pg-overgang"]
+    volumes:
+      - ./scripts/docker/pg-overgang.sh:/usr/local/bin/rtg-pg-overgang:ro
+      - rtg-pg:/oud:ro
+      - rtg-pgdata:/var/lib/postgresql:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: 1m
+        max-file: "2"
+
+  # Alleen voor het eenmalige overzetten (profiel pg-migratie): de oude server
+  # op het oude volume, en de container die zijn inhoud naar 19 brengt.
+  #
+  # De oude server start via scripts/docker/pg16-start.sh, dat weigert zolang er
+  # nog een PostgreSQL op dezelfde gegevensmap draait: twee servers op een map
+  # beschadigen haar, en in containers zien ze elkaar niet.
+  postgres16:
+    image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
+    profiles: ["pg-migratie"]
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/bin/sh", "/usr/local/bin/rtg-pg16-start"]
+    environment:
+      <<: *pg-omgeving
+      PGDATA: /var/lib/postgresql/data/pgdata
+      RTG_PG16_SLOT_IS_VERLATEN: ${RTG_PG16_SLOT_IS_VERLATEN:-}
+    secrets:
+      - postgres_password
+    volumes:
+      - ./scripts/docker/pg16-start.sh:/usr/local/bin/rtg-pg16-start:ro
+      - rtg-pg:/var/lib/postgresql/data
+    networks:
+      - data
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rtg -d rtg"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Draait als root en zonder cap_drop omdat de entrypoint van het
+  # databaseimage de gegevensmap aanmaakt en daarna zelf naar de gebruiker
+  # postgres overstapt, precies zoals de gewone databasedienst dat doet.
+  pg-migratie:
+    image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+    profiles: ["pg-migratie"]
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/bin/bash", "/usr/local/bin/rtg-pg-migratie"]
+    environment:
+      <<: *pg-omgeving
+      RTG_PG_OUD_HOST: postgres16
+      PGUSER: rtg
+      PGDATABASE: rtg
+      PGPASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      - ./scripts/docker/pg-migratie.sh:/usr/local/bin/rtg-pg-migratie:ro
+      - rtg-pgdata:/var/lib/postgresql
+    networks:
+      - data
+    shm_size: 256m
+    depends_on:
+      postgres16:
+        condition: service_healthy
 
   backup:
     image: ${RTG_BACKUP_IMAGE:-rtg-backup:local}
@@ -527,7 +623,10 @@ networks:
 volumes:
   rtg-data:
   rtg-redis:
+  # rtg-pg is het volume van PostgreSQL 16. Het wordt niet meer beschreven en
+  # blijft staan als terugweg tot je het zelf weghaalt (PRODUCTION.md).
   rtg-pg:
+  rtg-pgdata:
   rtg-motor:
   keur-motor-data:
   rtg-clamav:

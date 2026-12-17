@@ -121,7 +121,10 @@ const LADDER = [
          toegankelijkheids-, prestatie- en menselijke kwalificatie. */
       /experience-coverage\.js$/] },
   { id: 'gegevens', naam: 'Migratie en gegevensintegriteit', wat: 'schemamigraties, bewaartermijnen, de container die opkomt',
-    patronen: [/rust-migraties\.js$/, /containerproef\.js$/, /kvwis\.js$/, /normbasis\.js$/, /norm\.js$/] },
+    /* De sprong van PostgreSQL 16 naar 19 hoort hier en niet onder storing: hij
+       toetst dat de gegevens een versiewissel van de database rij voor rij
+       overleven, en dat een lege 19 nooit naast een gevulde 16 opkomt. */
+    patronen: [/rust-migraties\.js$/, /containerproef\.js$/, /pgmigratieproef\.js$/, /kvwis\.js$/, /normbasis\.js$/, /norm\.js$/] },
   { id: 'releasebewijs', naam: 'Releasebewijs', wat: 'de bronboom gehasht, de stuklijst, de herkomst, de poort ervoor',
     patronen: [/release-bewijs\.js$/, /bron-release-bewijs\.js$/, /imageherkomst\.js$/, /release-gate\.js$/, /ci-pg-bewijs\.js$/,
       /build\.js$/, /zekerheid\.js$/, /bewijsmatrix\.js$/, /vertrouwen\.js$/, /versheid\.js$/, /appwerkt-vers\.js$/, /(?:appbewijs|staging)-ci-bewijs\.js$/, /meetronde\.js$/,

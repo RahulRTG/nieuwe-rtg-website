@@ -84,11 +84,20 @@ function maakStore(opties) {
     const record = gepland ? gepland.record : state()[collection][id];
     return record ? kopie(record) : null;
   };
-  const list = collection => {
+  /* `kies` is een leesfilter VOOR de kopie. Zonder kies is dit de oude lijst:
+     elk record als eigen kopie. Met kies worden alleen de records gekopieerd
+     die de vraag haalt. De lijst groeit met elke betaling en wordt nooit
+     kleiner; wie er een claimlijn van vijf records uit zoekt, kopieerde eerst
+     alle andere (De Beproeving, 17 december 2026: 7 ms per betaling bij een
+     paar honderd claims, en dat loopt mee met de bak). Het filter ziet het
+     opgeslagen record zelf en mag het alleen LEZEN: de opslag blijft
+     onveranderlijk, en wat de aanroeper terugkrijgt is nog steeds een kopie. */
+  const list = (collection, kies) => {
     const records = new Map(Object.entries(state()[collection]));
     if (transaction) for (const op of transaction.pending(x => x.type === 'v3-store' && x.collection === collection))
       records.set(op.key.slice(('v3-store:' + collection + ':').length), op.record);
-    return [...records.values()].map(kopie);
+    const alle = [...records.values()];
+    return (typeof kies === 'function' ? alle.filter(r => kies(r) === true) : alle).map(kopie);
   };
   const counts = () => Object.fromEntries(COLLECTIONS.map(k => [k, list(k).length]));
   return Object.freeze({ put, get, list, counts, capacity: () => Object.fromEntries(

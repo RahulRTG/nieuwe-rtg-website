@@ -658,6 +658,58 @@ async function zetWereldKlaar({ post, tokens, datamap, geldlid, tweedeLid }) {
     w.stad = veld(stad, 'stad', 'id');
   }
 
+  /* 11j. TWEE WEBSITES -- een van het lid en een van de zaak, samen negentien routes.
+
+          De websitemaker stond bijna in zijn geheel op "Website niet gevonden":
+          negen ledenroutes en negen zaakroutes vragen het `id` van een site die
+          van de aanvrager is, en het plausibele lijf kent er geen; de
+          negentiende (`team/zet`) vraagt een medewerker van de zaak. Dat zijn
+          precies de handelingen die het stuur mag klaarzetten (publiceren,
+          plannen, uit de lucht halen, een oudere versie terugzetten), en
+          scripts/gevolgdekking.js noemde hun gevolg daarom `onbekend`. Gemeten
+          op 17 december 2026: van de 97 onbekende paden waren er 23 van de
+          websitemaker. Vier blijven staan en horen dat ook: `domein` aan beide
+          kanten (503, de functie staat uit), `foto` (vraagt een afbeelding) en
+          `sjabloon` (vraagt een sjabloon dat het Atelier heeft vrijgegeven).
+
+          WAT ER GEBOUWD WORDT, per kant, langs de gewone routes: een site
+          (bewaar), een tweede stand (nog een bewaar op hetzelfde id, zodat er
+          een versie is om terug te zetten) en een adres (publiceer). De
+          herhaalsleutel staat IN het ontwerp en niet ernaast: dat is de sleutel
+          die de maker zelf meestuurt (kern/webmaker.js, bewaar).
+
+          WAAROM `id` HIER PER ROUTE GAAT EN NIET PER VOORVOEGSEL. Onder
+          /api/site/ woont ook `verwijder`, en een lid heeft een pasladder: de
+          ijkoproep stuurt het lijf van de route een keer extra. Met een
+          voorvoegsel zou die ijkoproep de gedeelde site weggooien voordat de
+          andere negen routes aan de beurt zijn. De routes die een site NODIG
+          hebben staan daarom met naam in geldLijf(); `verwijder` en `bewaar`
+          houden het lijf dat ze hadden.
+
+          Een zaak heeft geen verwijderroute en mag twaalf sites hebben
+          (PER_LID); daarom bouwt deze stap er per kant EEN en maken de
+          voorzieningen er geen bij. */
+  for (const [sleutel, basis, tok, naam] of [
+    ['site', '/api/site/', tokens.member, 'lid'],
+    ['zaakSite', '/api/supplier/site/', tokens.supplier, 'zaak']]) {
+    if (!tok) continue;
+    const ontwerp = (tekst) => ({ titel: 'Proefsite ' + naam, thema: 'licht', blokken: [{ type: 'tekst', tekst }] });
+    const eerste = await stil(basis + 'bewaar',
+      { design: { ...ontwerp('De eerste stand.'), idem: 'wereld-site-' + naam } }, tok);
+    w[sleutel] = veld(eerste, 'design', 'id');
+    if (!w[sleutel]) continue;
+    await stil(basis + 'bewaar', { design: { ...ontwerp('De tweede stand.'), id: w[sleutel] } }, tok,
+      basis + 'bewaar (tweede stand)');
+    const pub = await stil(basis + 'publiceer',
+      { id: w[sleutel], adres: 'proefsite-' + naam + '-' + String(w[sleutel]).slice(-6) }, tok);
+    w[sleutel + 'Adres'] = veld(pub, 'adres');
+  }
+  /* Wie er op de site van de zaak mag staan is een keuze per MEDEWERKER, en
+     `team/zet` weigert een id dat er niet werkt (404). De lijst komt van de
+     zaak zelf; staat er niemand op, dan blijft de route eerlijk ongemeten. */
+  if (tokens.supplier)
+    w.zaakSiteMedewerker = veld(await stil('/api/supplier/site/team', {}, tokens.supplier), 'lijst', 0, 'id');
+
   return { wereld: w, extra: gedeeldLijf(w), perRoute: geldLijf(w), perVoorvoegsel: voorvoegselLijf(w),
     gemist: gemist(w, logboek) };
 }
@@ -750,7 +802,9 @@ const VERWACHT = [
   { sleutel: 'entiteit', wat: 'een entiteit', via: '/api/concern/entiteit/nieuw' },
   { sleutel: 'onderneming', wat: 'een onderneming', via: '/api/onderneming/nieuw' },
   { sleutel: 'studie', wat: 'een onderzoek', via: '/api/lab2/studie/maak' },
-  { sleutel: 'stad', wat: 'een stadsafdeling', via: '/api/rtfos/stad/maak' }
+  { sleutel: 'stad', wat: 'een stadsafdeling', via: '/api/rtfos/stad/maak' },
+  { sleutel: 'site', wat: 'een website van het lid', via: '/api/site/bewaar' },
+  { sleutel: 'zaakSite', wat: 'een website van de zaak', via: '/api/supplier/site/bewaar' }
 ];
 
 function gemist(w, logboek) {
@@ -923,6 +977,18 @@ function gedeeldLijf(w) {
    in staat, krijgt gewoon het plausibele lijf. */
 function geldLijf(w) {
   const post = (naar) => [{ naarIban: naar, centen: 100, oms: 'proefpost' }];
+  /* De negen siteroutes die een bestaande site vragen, voor een van de twee
+     kanten. Een functie en geen twee lijsten: de ledenmaker en de zaakmaker
+     delen dezelfde kern, en twee overgetypte lijsten lopen uiteen. */
+  const sitelijven = (basis, id, adres) => {
+    const moment = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
+    const uit = {};
+    for (const route of ['haal', 'cijfers', 'versies', 'spoor', 'live', 'offline']) uit[basis + route] = { id };
+    uit[basis + 'herstel'] = { id, i: 0 };
+    uit[basis + 'publiceer'] = { id, adres };
+    uit[basis + 'plan'] = { id, moment };
+    return uit;
+  };
   const kaart = {
     '/api/bank/overboek': { vanIban: w.iban, naarIban: w.iban2, centen: 100, oms: 'proefboeking' },
     '/api/bank/bulk': { vanIban: w.iban, posten: post(w.iban2), oms: 'proefbatch' },
@@ -1055,7 +1121,20 @@ function geldLijf(w) {
        betaalprovider". `stripe` staat in de gesloten lijst van
        kern/betaalregie.js. Dit koppelt niets en zet niets aan: de route toetst
        of de vereiste sleutels aanwezig zijn en meldt wat er ontbreekt. */
-    '/api/boardroom/betalingen/proef': { provider: 'stripe' }
+    '/api/boardroom/betalingen/proef': { provider: 'stripe' },
+
+    /* ---- DE WEBSITEMAKER, lid en zaak (stap 11j van de opbouw) ----
+
+       Elke route krijgt het id van de site van DIE kant, en verder alleen wat
+       hij zelf vraagt: `i` is de plek in de versielijst (0 = de stand van voor
+       de laatste bewaring; de opbouw bewaart twee keer, dus die is er),
+       `adres` is het adres waar de site al op staat (publiceren op je eigen
+       adres mag, kern/webmaker-publiceren.js) en `moment` ligt een maand
+       vooruit, zodat de veger het tijdens de ronde niet uitvoert. `live` en
+       `plan` vragen een site die ONLINE staat; dat regelt hun voorziening. */
+    ...sitelijven('/api/site/', w.site, w.siteAdres),
+    ...sitelijven('/api/supplier/site/', w.zaakSite, w.zaakSiteAdres),
+    '/api/supplier/site/team/zet': { id: w.zaakSiteMedewerker, aan: true }
   };
   /* Een route waarvan de wereld het benodigde stuk NIET heeft opgeleverd, krijgt
      hier niets. Anders zou hij een lijf met `id: null` krijgen en op een andere
@@ -1152,7 +1231,30 @@ async function zaakSaldo({ post, tokenVoor }) {
   return null;
 }
 
+/* DE SITE WEER ONLINE, voor de twee routes die dat als voorwaarde hebben.
+
+   `live` (wijzigingen naar buiten brengen) en `plan` (een moment kiezen)
+   weigeren een site die niet online staat, en `offline` -- die in dezelfde
+   ronde wordt gemeten, en bij een lid door de pasladder-ijkoproep nog een keer
+   extra wordt aangeroepen -- haalt hem uit de lucht. Zonder dit hangt het van
+   de VOLGORDE van de routes af of `plan` een 400 geeft. De voorziening zet de
+   site daarom vlak voor de meting online langs de gewone publiceerroute, op het
+   adres dat hij al had. Zij maakt geen site bij: een zaak kan er geen
+   verwijderen, en twaalf is het plafond. */
+const siteOnline = (basis, rol, sleutel) => async ({ post, tokenVoor, w }) => {
+  if (!w[sleutel] || !w[sleutel + 'Adres']) return { fout: 'geen website met een adres in de wereld' };
+  const r = await post(basis + 'publiceer',
+    { id: w[sleutel], adres: w[sleutel + 'Adres'], idem: versSleutel('site-online') }, tokenVoor(rol));
+  if (!(r.status >= 200 && r.status < 300))
+    return { fout: basis + 'publiceer gaf ' + r.status + ' ' + ((r.data && r.data.error) || '') };
+  return {};
+};
+
 const VOORZIENINGEN = {
+  '/api/site/live': siteOnline('/api/site/', 'member', 'site'),
+  '/api/site/plan': siteOnline('/api/site/', 'member', 'site'),
+  '/api/supplier/site/live': siteOnline('/api/supplier/site/', 'supplier', 'zaakSite'),
+  '/api/supplier/site/plan': siteOnline('/api/supplier/site/', 'supplier', 'zaakSite'),
   /* Een VERSE pas, want de ijkoproep sluit de vorige. */
   '/api/bank/pas/sluit': async ({ post, tokenVoor, w }) => {
     if (!w.iban) return { fout: 'geen rekening in de wereld' };

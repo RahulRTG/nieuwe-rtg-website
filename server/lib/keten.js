@@ -100,8 +100,10 @@ function hangAan(regels, regel) {
   return schakel(regel, nieuwste ? nieuwste.hash : null, nieuwste ? (Number(nieuwste.nr) || 0) + 1 : 1);
 }
 
-/* Een keten nalopen: ./keten-verifieer.js. */
-const verifieer = require('./keten-verifieer')(hashVan);
+/* Een keten nalopen: ./keten-verifieer.js. Een journaal uit de rijopslag loopt
+   per onveranderlijk stuk (./keten-stukken.js): hetzelfde oordeel, zonder bij
+   elke vraag de hele geschiedenis opnieuw te hashen. */
+const verifieer = require('./keten-stukken')(hashVan, require('./keten-verifieer')(hashVan));
 
 /* EEN REGEL BIJSCHRIJVEN IN EEN BEGRENSD JOURNAAL, in één handeling.
 

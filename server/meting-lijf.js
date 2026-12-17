@@ -31,6 +31,8 @@
    voordat lijf() terugkeert. Een grens op de klok zou hetzelfde verzoek op een
    trage machine anders laten lopen dan op een snelle. */
 'use strict';
+const { AsyncLocalStorage } = require('async_hooks');
+const { losVanVerzoek } = require('./lib/losvanverzoek');
 
 /* Hoeveel werk in een lusronde, in eenheden: een stuk doorgeven is er een, een
    stuk bouwen (negentien regels samenstellen) weegt als BOUWEN, en schrijven
@@ -52,7 +54,17 @@ const PER_BYTES = 512;
    lopende lijven staan daarom in EEN rij met EEN geplande ronde: de oudste
    eerst, en wat hij van de plak overlaat is voor de volgende. Per lusronde is
    het dus hooguit een plak, hoeveel scrapes er ook lopen; alleen het plan van
-   een scrape die net binnenkomt staat daar nog naast, in zijn eigen verzoek. */
+   een scrape die net binnenkomt staat daar nog naast, in zijn eigen verzoek.
+
+   ELK LIJF IN ZIJN EIGEN VERZOEK, DE RONDE IN GEEN ENKEL. Een timer erft de
+   context van de plek waar hij gezet wordt, en de gedeelde ronde werd gezet
+   door het verzoek dat de rij leeg aantrof. Elk later lijf bouwde dan, vroeg
+   `nog` en kreeg zijn `klaar` (dus res.send en elke laag aan res.end) in de
+   context van dat EERSTE verzoek, ook als dat al was afgelopen: het gebrek I4
+   uit ./lib/losvanverzoek.js, bij overlappende scrapes 24 keer geteld in de
+   herkeuring. Nu legt een lijf bij het in de rij gaan zijn eigen context vast
+   (AsyncLocalStorage.snapshot, alle winkels tegelijk), loopt zijn werk en zijn
+   `klaar` daarin, en wordt de ronde zelf in de nulcontext gepland. */
 const rij = [];
 let gepland = false;
 
@@ -104,15 +116,14 @@ function ronde() {
       const t = rij[0];
       let fout = null, weg = false;
       try {
-        if (t.nog !== null && !t.nog()) weg = true;
-        else ruimte = plak(t, ruimte);
+        t.ctx(() => { if (t.nog !== null && !t.nog()) weg = true; else ruimte = plak(t, ruimte); });
       } catch (e) { fout = e; }
-      if (fout !== null) { rij.shift(); t.klaar(fout); }
-      else if (weg) { rij.shift(); t.klaar(null, null); }
-      else if (t.af) { rij.shift(); t.klaar(null, t.uit); }
+      if (fout !== null) { rij.shift(); t.ctx(t.klaar, fout); }
+      else if (weg) { rij.shift(); t.ctx(t.klaar, null, null); }
+      else if (t.af) { rij.shift(); t.ctx(t.klaar, null, t.uit); }
     }
   } finally {
-    if (rij.length > 0 && !gepland) { gepland = true; setImmediate(ronde); }
+    if (rij.length > 0 && !gepland) { gepland = true; losVanVerzoek(setImmediate, ronde); }
   }
 }
 
@@ -129,11 +140,14 @@ function ronde() {
    megabyte, juist op het moment dat de lus het drukst is. */
 function lijf(stukken, maakAf, klaar, nog) {
   const t = { stukken, maakAf, klaar, nog: typeof nog === 'function' ? nog : null,
-    i: 0, totaal: 0, uit: null, pos: 0, af: false };
+    i: 0, totaal: 0, uit: null, pos: 0, af: false, ctx: null };
   try { plak(t, PLAK - stukken.length); } catch (e) { return klaar(e); }
   if (t.af) return klaar(null, t.uit);
+  /* Pas hier, en nog in de adem van de aanroep: wat af is gaat zonder rij en
+     zonder vastgelegde context terug. */
+  t.ctx = AsyncLocalStorage.snapshot();
   rij.push(t);
-  if (!gepland) { gepland = true; setImmediate(ronde); }
+  if (!gepland) { gepland = true; losVanVerzoek(setImmediate, ronde); }
 }
 
 module.exports = { lijf, PLAK, BOUWEN, PER_BYTES };

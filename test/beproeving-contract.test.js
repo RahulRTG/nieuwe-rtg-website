@@ -174,3 +174,139 @@ test('het onderweg-verhaal maakt van een positie alleen een voorstel en bevestig
   ]);
   assert.equal(aanroepen.at(-1).token, 'lid-token');
 });
+
+/* Zakt als: een monster dat null geeft of faalt niet als gemist telt, de rij
+   monsters iets anders bevat dan wat er kwam (dan rekenen eventLoopP99Ms en
+   eventLoopMaxMs over iets anders dan voorheen), of een ontbrekend LAATSTE
+   monster niet te zien is. lusVanServer geeft een time-out als null; dat
+   laatste monster is het einde van de storm, en dat haalt niemand meer in.
+
+   En in de bron van de storm, zonder commentaar gelezen, zakt hij als een van
+   deze regels ontbreekt of alleen nog in een string staat: de regel die `lus`
+   met lusBemonstering en lusVanServer maakt, `const lusMonsters =
+   lus.monsters;`, de lezing lusNaStorm, `const lusBijCijfers = lus.stand();`
+   en de drie velden die de meting daaruit vult. Verder zakt hij als de rij
+   (lusMonsters, of lus.monsters of lus[...], ook met ?. of spaties) ergens
+   anders staat dan in die tweede regel en in de bekende lezingen:
+   `if (lusMonsters.length) {`, hetzelfde na `lusNaStorm && `,
+   `+ lusMonsters.length + ` (niet direct na nog een +, want dan staat er
+   ++), `: lusMonsters.length ? ` en Math.max over lusMonsters.map met max of
+   p99. Zo zakt schrijven buiten de telling om zodra het een van die namen
+   letterlijk noemt: push, unshift, splice, fill, copyWithin, pop, shift of
+   delete; een toewijzing aan een index of aan length, ook samengesteld, met
+   ++ of --, destructurerend of als doel van for-of; de rij als argument van
+   bijvoorbeeld Array.prototype.push.call, Object.assign, Reflect.set of
+   Object.defineProperty; en een kopie onder een andere naam. De prijs: een
+   nieuwe, onschuldige lezing zakt ook, tot hij op deze lijst staat. Ook zakt
+   hij als de naam lusVanServer niet precies twee keer staat (op die regel en
+   bij lusNaStorm), of als `lus.vraag();` in de setInterval van de storm niet
+   als losse opdracht op het bovenste niveau van die functie staat (dus achter
+   een if, else, && of pijl, in een eigen blok, of alleen in een string).
+
+   Strings en regex-literals zijn daarbij een eenheid: de `//` van 'http://'
+   of van /^https?:\/\// is geen commentaar, en een haakje, accolade of
+   puntkomma erin telt niet mee voor de bemonsteraar. De rij en de naam
+   lusVanServer leest hij met de strings erin, zodat ook de `${}` van een
+   template-string meetelt. Een regex-literal herkent hij aan wat ervoor
+   staat: een van ( , = : [ ! & | ? { } ; < > of het woord return. Dat lezen
+   is een veeg en geen parser, en het kan uit de pas raken, bijvoorbeeld bij
+   een backtick in de `${}` van een template-string (in een string of in een
+   geneste template-string), bij een deling direct na een } (die hij als
+   regex-literal leest) en bij een // in een regex-literal na een ). Daarom
+   eist hij dat beide uitkomsten van de veeg, met en zonder de strings, nog
+   JavaScript zijn; is een van de twee dat niet meer, dan zakt hij.
+
+   Wat hij niet ziet: een return of throw voor `lus.vraag();`, een
+   clearInterval(mon) voor het einde van de storm, en een omweg langs een
+   andere naam: `lus.vraag` overschrijven, `lus` in de bemonsteraar
+   overschaduwen, de rij uit `lus` halen zonder . of [ (zoals met `const {
+   monsters } = lus`), een naam met een unicode-escape (lusMonst\u0065rs), of
+   lusVanServer met een berekende naam aanroepen. Een regex-literal na iets
+   anders, zoals na de ) in `if (x) /}/`, leest hij als deling; een accolade
+   erin telt dan mee voor de diepte. En een bron die bewust zo gebouwd is dat
+   de veeg uit de pas raakt terwijl beide uitkomsten JavaScript blijven: zo
+   kan een `/*` in een geneste template-string een push als commentaar laten
+   wegvallen, een deling na {} de accolade van een if verbergen, of een regel
+   die alleen in een geneste template-string staat als code tellen. */
+test('de lusmonsters tellen wat er kwam, wat er wegviel en hoe het laatste afliep', async () => {
+  const { lusBemonstering } = require('../scripts/lib/lusmonsters');
+  const open = [];
+  const lus = lusBemonstering(() => new Promise((ja, nee) => open.push({ ja, nee })));
+  assert.deepEqual(lus.stand(), { gevraagd: 0, ontvangen: 0, gemist: 0, onderweg: 0, laatste: null });
+  const vragen = [lus.vraag(), lus.vraag(), lus.vraag(), lus.vraag()];
+  assert.equal(open.length, 4, 'elke vraag gaat meteen de deur uit');
+  open[1].ja({ p99: 5, max: 12 });          // de tweede komt het eerst terug
+  open[0].ja(null);                          // de eerste: vier seconden stilte
+  open[2].nee(new Error('verbinding weg'));  // de derde: een fout is ook gemist
+  await Promise.all(vragen.slice(0, 3));
+  assert.deepEqual(lus.monsters, [{ p99: 5, max: 12 }], 'alleen wat er kwam, in de volgorde van aankomst');
+  assert.deepEqual(lus.stand(), { gevraagd: 4, ontvangen: 1, gemist: 2, onderweg: 1, laatste: 'onderweg' });
+  open[3].ja(null);
+  await vragen[3];
+  assert.deepEqual(lus.stand(), { gevraagd: 4, ontvangen: 1, gemist: 3, onderweg: 0, laatste: 'gemist' },
+    'het laatste monster ontbreekt, en dat staat er');
+  const nog = lus.vraag();
+  open[4].ja({ p99: 7, max: 20 });
+  await nog;
+  assert.equal(lus.stand().laatste, 'ontvangen');
+  assert.deepEqual(lus.monsters.map(m => m.max), [12, 20]);
+  const gooit = lusBemonstering(() => { throw new Error('stuk voor de aanroep'); });
+  await gooit.vraag();
+  assert.deepEqual(gooit.stand(), { gevraagd: 1, ontvangen: 0, gemist: 1, onderweg: 0, laatste: 'gemist' });
+  /* En de echte storm gebruikt precies deze rij, vraagt zijn monsters via de
+     telling en zet die in zijn meters. Haalt hij er een buiten de telling om,
+     of vraagt hij er een die nooit de deur uit gaat, dan staat een gemist of
+     ontbrekend laatste monster nergens, ook al klopt de rekenkunde hierboven.
+     Gelezen zonder commentaar, zodat een regel die alleen nog in een
+     commentaar staat niet meetelt. Strings, regex-literals en commentaar gaan
+     in een veeg, van links naar rechts: wat eerst begint wint, dus de `//` in
+     'http://' blijft string en die in /^https?:\/\// regex. `kaal` maakt
+     strings en regex-literals leeg; daarop lezen de verplichte regels en de
+     bemonsteraar, zodat een regel, haakje of `lus.vraag();` in een string
+     niet als code telt. `code` houdt ze; daarop lezen de rij en de telling
+     van lusVanServer, zodat een aanroep in de `${}` van een template-string
+     meetelt. */
+  const bron = require('node:fs').readFileSync(require.resolve('../scripts/beproeving'), 'utf8');
+  const veeg = /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`)|((?<=(?:[(,=:[!&|?{};<>]|\breturn)\s*)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*)|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
+  const code = bron.replace(veeg, (m, str, re) => str || re || '');
+  const kaal = bron.replace(veeg, (m, str, re) => (str ? str[0] + str[0] : re ? '/ /' : ''));
+  /* De veeg bleef in de pas als beide uitkomsten nog JavaScript zijn. Raakt
+     hij uit de pas en is een van de twee daardoor geen JavaScript meer, dan
+     zakt hij hier; blijven ze het toch, dan niet (zie de kop). Alleen
+     compileren, niets uitvoeren. */
+  const { compileFunction } = require('node:vm');
+  for (const [naam, tekst] of [['code', code], ['kaal', kaal]]) {
+    assert.doesNotThrow(() => compileFunction(tekst, ['exports', 'require', 'module', '__filename', '__dirname']),
+      'de veeg raakte uit de pas: ' + naam + ' is geen JavaScript meer');
+  }
+  assert.match(kaal, /\n  const lus = lusBemonstering\(\(\) => belasting\.lusVanServer\('', PORT\)\);\n/,
+    'de storm telt met deze bemonstering');
+  assert.match(kaal, /\n  const lusMonsters = lus\.monsters;\n/, 'eventLoopP99Ms rekent over de rij van de telling');
+  /* Een witte lijst en geen zwarte: haal de regel van de rij en de bekende
+     lezingen weg, en dan mag de rij nergens meer staan. Een + direct voor
+     `+ lusMonsters.length + ` maakt er ++ van, en dat is schrijven. */
+  const rijRest = code.replace('\n  const lusMonsters = lus.monsters;\n', '\n').replace(
+    /\bif \((?:lusNaStorm && )?lusMonsters\.length\) \{|(?<!\+)\+ lusMonsters\.length \+ |: lusMonsters\.length \? |Math\.max\(\.\.\.lusMonsters\.map\(([vx]) => \1\.(?:max|p99) \|\| 0\)\)/g, '');
+  assert.doesNotMatch(rijRest, /\blusMonsters\b|\blus\s*\??\.\s*monsters\b|\blus\s*(?:\?\.)?\s*\[/,
+    'de rij staat alleen in de bekende lezingen: niemand schrijft buiten de telling om in de rij');
+  assert.match(kaal, /\n  const lusNaStorm = await belasting\.lusVanServer\(/, 'de lezing na de storm staat er');
+  assert.equal((code.match(/\blusVanServer\b/g) || []).length, 2,
+    'lusVanServer staat alleen in de bemonstering en bij lusNaStorm: elke andere lezing gaat buiten de telling om');
+  const bemonsteraar = (kaal.match(/\n  const mon = setInterval\(\(\) => \{\n[\s\S]*?\n  \}, \d+\);\n/) || [''])[0];
+  assert.ok(bemonsteraar, 'de bemonsteraar van de storm is gevonden');
+  /* Een losse opdracht op het bovenste niveau van de functie: de haakjesdiepte
+     is daar nul, en wat ervoor staat is leeg of eindigt op ; of }. */
+  const losBovenaan = (blok, opdracht) => {
+    const begin = blok.indexOf('{') + 1;
+    for (let i = begin, diepte = 0; i < blok.length; i++) {
+      if (diepte === 0 && blok.startsWith(opdracht, i) && /(^|[;}])\s*$/.test(blok.slice(begin, i))) return true;
+      if ('{(['.includes(blok[i])) diepte++;
+      else if ('})]'.includes(blok[i])) diepte--;
+    }
+    return false;
+  };
+  assert.ok(losBovenaan(bemonsteraar, 'lus.vraag();'), 'de bemonsteraar vraagt elk lusmonster via de telling, bij elke tik');
+  assert.match(kaal, /\n  const lusBijCijfers = lus\.stand\(\);/, 'de meting leest de telling zelf');
+  assert.match(kaal, /eventLoopMonsters: lusBijCijfers\.ontvangen,\s*eventLoopMonstersGemist: lusBijCijfers\.gemist,\s*eventLoopLaatsteMonster: lusBijCijfers\.laatste,/,
+    'het aantal ontvangen en gemiste monsters en het laatste staan in de meting');
+});

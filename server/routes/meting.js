@@ -27,6 +27,22 @@ const meting = require('../meting');
 const rem = require('../rem');
 const { magMeten } = require('../meetpoort');
 
+/* IS HET ANTWOORD NOG VAN IEMAND? Drie motoren (server/web/index.js kiest er
+   een), drie vormen van "af" en "weg". node:http zet `writableEnded` en
+   `destroyed`; de eigen HTTP/1-motor (lib/http1-res.js) kent geen van beide,
+   wel `finished` en zijn socket; een HTTP/2-antwoord heeft geen `destroyed` en
+   na een afgebroken stroom ook geen socket meer, maar zijn stroom staat dan op
+   closed. Alleen de vorm van node:http lezen liet een verlaten scrape op de
+   andere twee helemaal bouwen en naar een dichte verbinding schrijven.
+
+   Waar `destroyed` bestaat blijft hij de maat, zoals tot nu toe: node:http
+   zet hem bij de 'close' van de verbinding, en zo sluit de route daar niet
+   eerder af dan voorheen. */
+const afgesloten = (res) => !!(res.writableEnded || res.finished);
+const verbindingWeg = (res) => (typeof res.destroyed === 'boolean' ? res.destroyed
+  : !!((res.socket && res.socket.destroyed) || (res.stream && (res.stream.closed || res.stream.destroyed))));
+const weg = (res) => afgesloten(res) || verbindingWeg(res);
+
 module.exports = (kern) => {
   const { app } = kern;
 
@@ -53,10 +69,10 @@ module.exports = (kern) => {
     meting.lijf((fout, lijf) => {
       if (fout) return next(fout);
       try {
-        if (lijf === null) { if (!res.writableEnded) res.end(); return; }
+        if (lijf === null) { if (!afgesloten(res)) res.end(); return; }
         res.set('content-type', 'text/plain; version=0.0.4; charset=utf-8').send(lijf);
       } catch (e) { next(e); }
-    }, () => !res.destroyed && !res.writableEnded);
+    }, () => !weg(res));
   });
 
   /* De korte versie in JSON, voor het techniekbord van de eigenaar. Zelfde

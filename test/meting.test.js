@@ -118,7 +118,7 @@ test('10. het geheugen groeit niet mee met het verkeer', () => {
 });
 
 /* ---------------------------------------------------------------------------
-   11-25. HET LIJF: DEZELFDE SCRAPE ALS BYTES, EEN GROTE STAND IN PLAKKEN.
+   11-28. HET LIJF: DEZELFDE SCRAPE ALS BYTES, EEN GROTE STAND IN PLAKKEN.
 
    De scrape van /api/metrics was aan het eind van De Beproeving 10,6 MB en
    hield de lus 45 tot 62 ms vast: de meter was zelf de grootste post in de
@@ -133,6 +133,12 @@ test('10. het geheugen groeit niet mee met het verkeer', () => {
    niet van de scrape (twee scrapes door elkaar doen samen een plak), een
    vrager die ophangt kost geen plakken meer, en een stuk dat korter is dan het
    zegt wordt een fout in plaats van een lijf met ongeschreven geheugen erin.
+
+   26-28 kwamen uit de herkeuring: een vrager die ophangt wordt ook op de eigen
+   HTTP/1-motor en op HTTP/2 gezien, en scrapes door elkaar draaien elk in hun
+   eigen verzoek terwijl de gedeelde ronde geen verzoek erft (invariant I4), ook
+   als er een ophangt of mislukt. Om dezelfde reden loopt 25 ook op de eigen
+   HTTP/1-motor.
 
    Elke toets noemt de mutatie waarop hij zakt; ze zijn alle geprobeerd.
    --------------------------------------------------------------------------- */
@@ -466,7 +472,10 @@ function metEinden(kop, straks) {
     const echt = res.end;
     ziet.res = res;
     res.end = function (...a) {
-      einden.push({ lijf: beschrijf(a[0]), dicht: res.destroyed, gebouwd });
+      /* `weg` is de verbinding zelf, voor de motoren zonder `destroyed` (26):
+         de socket van de eigen HTTP/1-motor, de stroom van HTTP/2. */
+      const weg = !!((res.socket && res.socket.destroyed) || (res.stream && res.stream.destroyed));
+      einden.push({ lijf: beschrijf(a[0]), dicht: res.destroyed, weg, gebouwd });
       return einden.length > 1 ? this : echt.apply(this, a);
     };
     setImmediate(() => straks(req, res));
@@ -514,30 +523,313 @@ test('24. een antwoord dat een andere laag al afsloot krijgt geen lijf en geen t
   } finally { m.herstel(); }
 });
 
-/* Zakt als: `nog` alleen naar de verbinding kijkt (`!res.destroyed`). Zolang het
-   lijf van de andere laag nog onderweg is, is het antwoord al afgesloten en de
-   verbinding nog niet weg; een lijf daar achteraan is een fout op de stroom, in
-   een lusronde waar niemand op luistert. De vrager hier leest niet, zodat dat
-   venster open blijft staan. */
+/* Zakt als: `nog` alleen naar de verbinding kijkt (`!res.destroyed`), of
+   voor "afgesloten" alleen `writableEnded` leest en niet `finished`. Zolang
+   het lijf van de andere laag nog onderweg is, is het antwoord al afgesloten
+   en de verbinding nog niet weg; een lijf daar achteraan is een fout op de
+   stroom, in een lusronde waar niemand op luistert. De vrager hier leest niet,
+   zodat dat venster open blijft staan. Dezelfde proef loopt ook op de eigen
+   HTTP/1-motor (RTG_EIGEN_HTTP=1, lib/http1-res.js): die zet bij het einde
+   alleen `finished`, en daar zakt hij op die tweede mutatie. */
 test('25. ook als het einde van de andere laag nog onderweg is, komt er geen lijf achteraan', async () => {
   const groot = Buffer.alloc(24 * 1024 * 1024, 46);
-  const m = metEinden('x-traag', (req, res) => res.end(groot));
-  try {
-    await metDeRoute(async (haal, poort) => {
-      vul(150);
-      const klant = net.connect(poort, '127.0.0.1');
-      try {
-        await new Promise((ja, nee) => { klant.once('connect', ja); klant.once('error', nee); });
-        klant.on('error', () => {});
-        klant.write('GET /api/metrics HTTP/1.1\r\nHost: x\r\nx-traag: 1\r\n\r\n');
+  for (const motor of ['node:http', 'RTG_EIGEN_HTTP']) {
+    const eigen = motor === 'RTG_EIGEN_HTTP', was = process.env.RTG_EIGEN_HTTP;
+    if (eigen) process.env.RTG_EIGEN_HTTP = '1'; else delete process.env.RTG_EIGEN_HTTP;
+    const m = metEinden('x-traag', (req, res) => res.end(groot));
+    try {
+      await metDeRoute(async (haal, poort) => {
+        vul(150);
+        const klant = net.connect(poort, '127.0.0.1');
+        try {
+          await new Promise((ja, nee) => { klant.once('connect', ja); klant.once('error', nee); });
+          klant.on('error', () => {});
+          klant.write('GET /api/metrics HTTP/1.1\r\nHost: x\r\nx-traag: 1\r\n\r\n');
+          await tot(() => m.einden.length > 0);
+          const bijEinde = m.einden[0].gebouwd;
+          for (let i = 0; i < 40; i++) await new Promise(k => setImmediate(k));
+          const res = m.ziet.res;
+          assert.deepEqual(eigen ? [res.finished, res.socket.destroyed] : [res.writableEnded, res.destroyed], [true, false],
+            motor + ': de proef staat in het venster: afgesloten, en de verbinding is er nog');
+          assert.deepEqual(m.einden.map(e => e.lijf), ['buffer van ' + groot.length], motor + ': een einde, dat van de andere laag');
+          assert.equal(m.gebouwd(), bijEinde, motor + ': en na dat einde is er niets meer gebouwd');
+        } finally { klant.destroy(); }
+      }, m.laag);
+    } finally {
+      m.herstel();
+      if (was === undefined) delete process.env.RTG_EIGEN_HTTP; else process.env.RTG_EIGEN_HTTP = was;
+    }
+  }
+});
+
+/* Een HTTP/2-vraag op de route, met een eigen sessie per vraag: zo kan de
+   server sluiten zodra de vraag af is. Komt ook terug als de stroom zonder
+   antwoord wordt afgebroken, dan met status 0. */
+const http2 = require('node:http2');
+function h2haal(poort, kopjes) {
+  return new Promise((ja) => {
+    const sessie = http2.connect('http://127.0.0.1:' + poort);
+    sessie.on('error', () => {});
+    const q = sessie.request(Object.assign({ ':path': '/api/metrics' }, kopjes || {}));
+    let status = 0;
+    const delen = [];
+    q.on('response', (k) => { status = k[':status']; });
+    q.on('data', (c) => delen.push(c));
+    q.on('error', () => {});
+    q.on('close', () => { sessie.close(); ja({ status, lijf: Buffer.concat(delen) }); });
+    q.end();
+  });
+}
+
+/* Zakt als: `nog` alleen de vormen van node:http leest (`destroyed`,
+   `writableEnded`). De eigen HTTP/1-motor (RTG_EIGEN_HTTP=1, lib/http1-res.js)
+   kent die geen van beide en een HTTP/2-antwoord (RTG_EIGEN_HTTP2=1) heeft geen
+   `destroyed`: daar werd een verlaten scrape helemaal gebouwd en naar een dichte
+   verbinding geschreven. Dezelfde proef als 23, op die twee motoren. De vrager
+   hangt op doordat de server zijn verbinding of stroom vernietigt; er hoeft
+   niets op het netwerk te stokken. */
+test('26. ook op de eigen HTTP/1-motor en op HTTP/2 bouwt de route niet door voor een vrager die ophing', async () => {
+  for (const motor of ['RTG_EIGEN_HTTP', 'RTG_EIGEN_HTTP2']) {
+    const was = process.env[motor];
+    process.env[motor] = '1';
+    const m = metEinden('x-weg', (req) => req.socket.destroy());
+    try {
+      await metDeRoute(async (haal, poort) => {
+        /* Connection: close, zodat de eigen motor de verbinding na het antwoord
+           sluit en de server daarna niet op een stille verbinding wacht. */
+        const vraag = motor === 'RTG_EIGEN_HTTP2' ? (k) => h2haal(poort, k)
+          : (k) => haal(Object.assign({ connection: 'close' }, k));
+        vul(3000);
+        const reeksen = meting.reeksen().duur.length;
+        const weg = await vraag({ 'x-weg': '1' }).catch(() => null);
+        assert.ok(weg === null || !weg.status, motor + ': de verbinding hoort weg te zijn');
         await tot(() => m.einden.length > 0);
-        const bijEinde = m.einden[0].gebouwd;
-        for (let i = 0; i < 40; i++) await new Promise(k => setImmediate(k));
-        assert.deepEqual([m.ziet.res.writableEnded, m.ziet.res.destroyed], [true, false],
-          'de proef staat in het venster: afgesloten, en de verbinding is er nog');
-        assert.deepEqual(m.einden.map(e => e.lijf), ['buffer van ' + groot.length], 'een einde, dat van de andere laag');
-        assert.equal(m.gebouwd(), bijEinde, 'en na dat einde is er niets meer gebouwd');
-      } finally { klant.destroy(); }
-    }, m.laag);
-  } finally { m.herstel(); }
+        assert.deepEqual(m.einden.map(e => e.lijf), ['geen'], motor + ': het antwoord is een keer afgesloten, zonder lijf');
+        assert.equal(m.einden[0].weg, true, motor + ': en pas toen de verbinding weg was');
+        assert.ok(m.gebouwd() < reeksen / 4, motor + ': er is niet doorgebouwd voor niemand: ' + m.gebouwd() + ' van ' + reeksen + ' reeksen');
+        meting.wis(); vul(2);
+        assert.equal((await vraag()).status, 200, motor + ': en de volgende scrape werkt gewoon');
+      }, m.laag);
+    } finally {
+      m.herstel();
+      if (was === undefined) delete process.env[motor]; else process.env[motor] = was;
+    }
+  }
+});
+
+/* Zakt als: de ronde een lijf dat hij uit de rij haalt omdat de vrager weg is,
+   of omdat het bouwen gooide, zijn `klaar` buiten de eigen vastgelegde context
+   geeft (`t.klaar(null, null)` of `t.klaar(fout)` zonder `t.ctx`). De ronde
+   loopt in de nulcontext, dus dan sluit res.end van een vrager die ophing, of
+   loopt de foutafhandeling van een mislukte scrape tot en met de 500, zonder
+   verzoek. In 28 komt elk lijf af, en die twee takken ziet hij niet.
+
+   Drie scrapes staan samen in de rij, op dezelfde manier als in 28: de eerste
+   komt gewoon af, van de tweede wordt de verbinding verbroken terwijl hij
+   wacht (zoals in 23), en bij de derde gooit het bouwen. Dat is in een latere
+   ronde: de stand is groter dan de eerste plak, dus in de adem van het verzoek
+   wordt er niets gebouwd. */
+test('27. ook een scrape die ophangt of mislukt terwijl andere lopen, krijgt zijn klaar en zijn einde in zijn eigen verzoek', async () => {
+  const { AsyncLocalStorage } = require('node:async_hooks');
+  const handeling = require('../server/opzet/handeling');
+  const { losVanVerzoek } = require('../server/lib/losvanverzoek');
+  const nrVan = new Map(), wacht = [], klaar = [], einde = {};
+  let bouwfouten = 0, verwacht = null;
+  /* Het nummer van het open verzoek waarin dit nu loopt, of null. */
+  const eigenNr = () => { const h = handeling.huidige(); return h && !h.gesloten ? nrVan.get(h) || null : null; };
+  const echtLijf = meting.lijf, echtAf = metingTekst.maakAf;
+  meting.lijf = (k, nog) => {
+    const nr = eigenNr();
+    let terug = false;
+    const r = echtLijf((fout, lijf) => {
+      klaar.push({ nr, inEigen: eigenNr() === nr, laat: terug, uitkomst: fout ? 'fout' : lijf === null ? 'weg' : 'lijf' });
+      return k(fout, lijf);
+    }, nog);
+    terug = true;
+    return r;
+  };
+  metingTekst.maakAf = (s) => {
+    if (eigenNr() === '3') { bouwfouten++; throw new Error('bouwfout in scrape 3'); }
+    return echtAf(s);
+  };
+  const hmw = handeling.middleware({ data: () => null, log: () => {} });
+  const poort = (req, res, next) => {
+    const nr = req.headers['x-nr'];
+    if (!nr) return next();
+    nrVan.set(req.handeling, nr);
+    const echtEind = res.end;
+    res.end = function (...a) {
+      (einde[nr] = einde[nr] || []).push(handeling.huidige() === req.handeling);
+      return echtEind.apply(this, a);
+    };
+    wacht.push({ nr, req, verder: AsyncLocalStorage.snapshot(), next });
+    if (wacht.length < 3) return;
+    losVanVerzoek(() => {
+      verwacht = verwachteReeksen();
+      for (const w of wacht.sort((a, b) => a.nr.localeCompare(b.nr))) {
+        w.verder(w.next);
+        if (w.nr === '2') w.req.socket.destroy();
+      }
+    });
+  };
+  try {
+    await metDeRoute(async (haal) => {
+      meting.wis(); vul(3000);
+      const [een, twee, drie] = await Promise.all(['1', '2', '3'].map(nr => haal({ 'x-nr': nr }).catch(() => null)));
+      assert.equal(een && een.status, 200);
+      assert.deepEqual(reeksregels(een.lijf.toString('utf8')), verwacht, 'de eerste kreeg zijn hele lijf');
+      assert.equal(twee, null, 'van de tweede is de verbinding weg');
+      assert.equal(drie && drie.status, 500, 'de fout van de derde werd een 500');
+      await tot(() => klaar.length === 3 && (einde['2'] || []).length > 0);
+    }, (req, res, next) => hmw(req, res, () => poort(req, res, next)));
+  } finally { meting.lijf = echtLijf; metingTekst.maakAf = echtAf; meting.wis(); }
+
+  assert.equal(bouwfouten, 1, 'het bouwen van de derde gooide, en daarna is er voor hem niet meer gebouwd');
+  assert.deepEqual(klaar.map(x => [x.nr, x.uitkomst, x.laat]), [['1', 'lijf', true], ['2', 'weg', true], ['3', 'fout', true]],
+    'alle drie stonden samen in de rij en kwamen in een latere ronde af: een lijf, een vertrokken vrager, een bouwfout');
+  assert.deepEqual(klaar.map(x => x.inEigen), [true, true, true], 'elk lijf kreeg zijn klaar in zijn eigen, open verzoek');
+  assert.deepEqual(einde, { 1: [true], 2: [true], 3: [true] }, 'elk antwoord eindigde een keer, in zijn eigen verzoek');
+});
+
+/* Zakt als: lijf() de gedeelde ronde met een kale setImmediate, setTimeout of
+   setInterval plant, de globale of die van node:timers (met ronde zelf, een
+   pijl, een bind of een forEach), en dus in het verzoek dat de rij leeg
+   aantrof, of een lijf zijn werk of zijn `klaar` niet meer in zijn eigen
+   vastgelegde context doet maar in die van de ronde. In de oude stand (op
+   beide plekken een kale setImmediate, geen eigen context) liep zo elk later
+   lijf, tot en met res.send en elke laag aan res.end, in het verzoek dat de
+   ronde startte, ook nadat dat al was afgelopen (invariant I4,
+   server/lib/losvanverzoek.js).
+
+   De drie vragen wachten op elkaar en gaan dan in hun EIGEN context verder, in
+   een adem: zo staan ze gegarandeerd samen in de rij, hoe het netwerk ze ook
+   aanlevert. De tweede en derde zien een grotere stand dan de eerste, zodat hun
+   werk doorloopt als het antwoord van de eerste al af is: dat venster is waar
+   het om gaat, en de toets eist dat hij erin heeft gestaan.
+
+   Drie meters: de eigen waarneming per lijf (`nog`, bouwen, `klaar`, res.end);
+   de peiling van het huis (scripts/lib/contextdoorgifte-peil.js, dezelfde die
+   scripts/contextdoorgifte.js voor de server laadt) voor timers die in een
+   verzoek zijn gezet en na afloop vuren; en wie de ronde plant, door de
+   timers zelf te omhullen: setImmediate, setTimeout en setInterval, de
+   globale en die van node:timers. Die derde is nodig omdat de peiling een
+   kale timer in lijf() alleen niet ziet: de eerste ronde vuurt terwijl het
+   plantende verzoek nog open is, want dat wacht op zijn eigen `klaar`. De
+   peiling omhult de globale timers en blijft dat doen; daarom staat deze
+   toets als laatste.
+
+   Wat hij niet ziet: een kale setImmediate alleen in de finally van ronde():
+   die finally loopt in de ronde zelf, en die is dan al buiten elk verzoek
+   gepland. Een plan via process.nextTick, queueMicrotask of een belofte (ook
+   die van node:timers/promises): alleen die zes timers zijn omhuld. En een
+   timer waarvan meting-lijf.js bij het laden een eigen verwijzing vastlegde:
+   die gaat om de omhulling heen, want die komt pas in deze toets. */
+test('28. scrapes door elkaar: elk lijf werkt en eindigt in zijn eigen verzoek, en de ronde erft geen verzoek', async () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { AsyncLocalStorage } = require('node:async_hooks');
+  const handeling = require('../server/opzet/handeling');
+  const { losVanVerzoek } = require('../server/lib/losvanverzoek');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-meting-i4-'));
+  const uitPad = path.join(map, 'peil.json');
+  const eerderUit = process.env.CONTEXTDOORGIFTE_UIT;
+  process.env.CONTEXTDOORGIFTE_UIT = uitPad;
+  try { require('../scripts/lib/contextdoorgifte-peil'); }
+  finally { if (eerderUit === undefined) delete process.env.CONTEXTDOORGIFTE_UIT; else process.env.CONTEXTDOORGIFTE_UIT = eerderUit; }
+  /* Na de laatste schrijfbeurt van de peiling bij afsluiten: die luisteraar
+     staat eerder in de rij dan deze. */
+  process.on('exit', () => { try { fs.rmSync(map, { recursive: true, force: true }); } catch (e) { /* tijdelijke map */ } });
+  /* Pas na de ijking telt de peiling als meting; tot dan gaat alles naar de
+     ijking. Hij schrijft elke seconde, dus de vlag staat er vanaf de eerste
+     schrijfbeurt na de ijking in. Gooide de ijking zelf, dan komt die vlag
+     nooit en staat er ijkFout: dan stopt het wachten, met die reden. */
+  const { wachtOpWaarde } = require('./helper');
+  const leesPeil = () => JSON.parse(fs.readFileSync(uitPad, 'utf8'));
+  const ijk = await wachtOpWaarde(() => { const p = leesPeil(); return p.ijkKlaar || p.ijkFout ? p : null; },
+    { wat: 'de ijking van de peiling' });
+  assert.equal(ijk.ijkFout, undefined, 'de ijking van de peiling mislukte: ' + ijk.ijkFout);
+
+  const z = { nog: [], bouw: [], klaar: [], einde: [] }, wacht = [], verwacht = {};
+  let afgerond = 0, eerste = null;
+  const echtLijf = meting.lijf, echtAf = metingTekst.maakAf;
+  meting.lijf = (klaar, nog) => {
+    const eigen = handeling.huidige();
+    const inEigen = () => { const h = handeling.huidige(); return !!h && h === eigen && !h.gesloten; };
+    return echtLijf((fout, lijf) => { z.klaar.push(inEigen()); return klaar(fout, lijf); },
+      () => { z.nog.push({ eigen: inEigen(), naEinde: afgerond > 0 }); return nog(); });
+  };
+  metingTekst.maakAf = (s) => { const h = handeling.huidige(); z.bouw.push(!!h && !h.gesloten); return echtAf(s); };
+  const hmw = handeling.middleware({ data: () => null, log: () => {} });
+  const poort = (req, res, next) => {
+    const nr = req.headers['x-nr'];
+    if (!nr) return next();
+    const echtEind = res.end;
+    res.end = function (...a) { z.einde.push(handeling.huidige() === req.handeling); return echtEind.apply(this, a); };
+    res.on('finish', () => { afgerond++; });   // na de handeling, die zich eerder aanmeldde en dan sluit
+    wacht.push({ nr, verder: AsyncLocalStorage.snapshot(), next });
+    if (wacht.length < 3) return;
+    losVanVerzoek(() => {
+      const [a, ...rest] = wacht;
+      eerste = a.nr; verwacht.eerste = verwachteReeksen();
+      a.verder(a.next);
+      vul(1400);
+      verwacht.later = verwachteReeksen();
+      for (const w of rest) w.verder(w.next);
+    });
+  };
+  /* Wie de ronde plant: per setImmediate, setTimeout of setInterval die
+     server/meting-lijf.js zelf zet, het verzoek waarin dat gebeurde
+     (handeling.huidige() is null buiten elk verzoek). Omhuld zijn de globale
+     drie en die van node:timers, en zo gelezen op het moment van aanroepen.
+     Wie de timer zet staat op de stapel: de eerste regel onder de omhulling
+     die niet van node, van losvanverzoek.js of van een ingebouwde functie
+     (`<anonymous>`, zoals forEach) is. Zo telt ook een pijl, een bind of een
+     forEach om ronde heen. Na de peiling omhuld, dus hier eerst. */
+  const plannen = [], terug = [], timers = require('node:timers');
+  const doorHetLijf = (stapel) => /[\\/]meting-lijf\.js:/.test(stapel.split('\n').slice(2).find(r => !/\bnode:|losvanverzoek\.js:|\(<anonymous>\)/.test(r)) || '');
+  for (const doel of [global, timers]) {
+    for (const naam of ['setImmediate', 'setTimeout', 'setInterval']) {
+      const echt = doel[naam];
+      terug.push([doel, naam, echt]);
+      doel[naam] = function (...a) {
+        if (doorHetLijf(new Error().stack)) plannen.push(handeling.huidige());
+        return echt.apply(this, a);
+      };
+    }
+  }
+  let sinds = 0;
+  try {
+    await metDeRoute(async (haal) => {
+      vul(700);
+      const antwoorden = await Promise.all(['1', '2', '3'].map(nr => haal({ 'x-nr': nr }).then(r => [nr, r])));
+      sinds = Date.now();
+      for (const [nr, r] of antwoorden) {
+        assert.equal(r.status, 200);
+        assert.deepEqual(reeksregels(r.lijf.toString('utf8')), nr === eerste ? verwacht.eerste : verwacht.later,
+          'vraag ' + nr + ' kreeg de stand van zijn eigen moment');
+      }
+    }, (req, res, next) => hmw(req, res, () => poort(req, res, next)));
+  } finally { meting.lijf = echtLijf; metingTekst.maakAf = echtAf; for (const [doel, naam, echt] of terug) doel[naam] = echt; }
+
+  const naEinde = z.nog.filter(x => x.naEinde).length;
+  assert.ok(naEinde >= 2, 'de proef staat in het venster: er werd nog gevraagd en gebouwd nadat een ander antwoord af was (' + naEinde + ' keer)');
+  assert.equal(z.nog.filter(x => !x.eigen).length, 0, 'elke latere plak liep in het eigen, open verzoek (' + z.nog.length + ' plakken)');
+  assert.ok(z.bouw.length > 0, 'er is gebouwd');
+  assert.equal(z.bouw.filter(x => !x).length, 0, 'geen stuk is gebouwd buiten een open verzoek');
+  assert.deepEqual(z.klaar, [true, true, true], 'elk lijf kreeg zijn klaar in zijn eigen verzoek');
+  assert.deepEqual(z.einde, [true, true, true], 'elk antwoord eindigde in zijn eigen verzoek');
+
+  /* De peiling schrijft elke seconde; wacht op een schrijfbeurt die zeker na
+     de laatste scrape kwam (de bestandsklok loopt grof). */
+  const peil = await wachtOpWaarde(() => fs.statSync(uitPad).mtimeMs > sinds + 20 && leesPeil(),
+    { ms: 3000, wat: 'een schrijfbeurt van de peiling na de scrapes' });
+  assert.ok(peil.ijkKlaar && peil.ijk.timers.gevuurdNaAfloop >= 1,
+    'de peiling ziet een timer die na afloop van zijn verzoek vuurt: het instrument werkt');
+  assert.deepEqual(peil.meting.timers.plekken, {}, 'geen timer uit een verzoek vuurde na afloop daarvan');
+  assert.equal(peil.meting.timers.gevuurdNaAfloop, 0);
+
+  /* Als laatste, zodat een timer die lijf() zelf zet hier zakt en niet
+     eerder: de peiling hierboven ziet hem niet. */
+  assert.ok(plannen.length >= 2, 'de omhulling zag de rondes van deze scrapes (' + plannen.length + ')');
+  assert.equal(plannen.filter(h => h !== null).length, 0,
+    'elke ronde werd buiten elk verzoek gepland (' + plannen.length + ' rondes)');
 });

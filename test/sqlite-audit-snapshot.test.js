@@ -185,3 +185,186 @@ test('staarttrim laat oude snapshots en reeds uitgedeelde rij-identiteit intact'
   assert.deepEqual([...oudeLijst].map(r => r.nr), [1, 2, 3]);
   assert.equal(nieuw.staart.refs.size, 3);
 });
+
+/* DE AFLEIDING PER RIJ (lijst[AFGELEID], server/db/audit-projectie.js). Een
+   eigenaar rekent per rij iets uit -- de ketencontrole van het API-spoor een
+   sha256 -- en de projectie onthoudt de uitkomst naast de pagina waar zij uit
+   komt. Dat mag alleen omdat de tekst van een pagina nooit verandert EN een
+   uitgedeelde rij uit de tekst van haar eigen pagina komt. De toetsen hieronder
+   leggen vast wat daarvoor waar moet blijven: de afleiding volgt de lijst rij
+   voor rij, iedere pagina wordt een keer uitgerekend, een andere inhoud is een
+   ander pagina-object, `bereken` krijgt een verse rij, een worp onthoudt niets,
+   `hoogstens` begrenst het werk per aanroep, de lijst deelt nooit de rij van
+   een ander beeld uit, de afleiding geeft niets van de projectie uit handen,
+   en een onthouden uitkomst telt alleen zolang de pagina dezelfde inhoud heeft. */
+const { AFGELEID } = require('../server/db/audit-projectie');
+const rijTekst = nr => ({ nr, tekst: JSON.stringify({ nr, pad: '/p/' + nr, diep: { n: nr } }) });
+const reeks = (van, tot) => Array.from({ length: tot - van + 1 }, (_, i) => rijTekst(van + i));
+
+test('afleiding volgt de lijst rij voor rij: na een toevoeging, na retentie midden in een pagina, en nieuwste-eerst', () => {
+  const p = require('../server/db/audit-projectie')(), f = r => 'r' + r.nr;
+  const zelfde = (snap, omgekeerd) => assert.deepEqual(p.lijst(snap, omgekeerd)[AFGELEID](f),
+    [...p.lijst(snap, omgekeerd)].map(f));
+  let s = p.volgende(null, reeks(1, 300), 1);
+  zelfde(s, false); zelfde(s, true);
+  s = p.volgende(s, reeks(301, 310), 1); zelfde(s, false);
+  s = p.volgende(s, reeks(311, 400), 200); zelfde(s, false); zelfde(s, true);
+  const na = p.lijst(s, false)[AFGELEID](f);
+  assert.equal(na[0], 'r200', 'de rijen voor de retentiegrens tellen niet mee, ook al staan ze nog in de pagina');
+  assert.equal(na.length, 201);
+  assert.deepEqual(p.lijst(p.volgende(s, [], null), false)[AFGELEID](f), []);
+});
+
+test('iedere pagina wordt een keer uitgerekend; een toevoeging kost alleen de nieuwe staart, een andere functie alles', () => {
+  const p = require('../server/db/audit-projectie')();
+  let n = 0; const f = r => { n++; return r.nr; };
+  let s = p.volgende(null, reeks(1, 300), 1);
+  p.lijst(s, false)[AFGELEID](f); assert.equal(n, 300);
+  p.lijst(s, false)[AFGELEID](f); p.lijst(s, true)[AFGELEID](f);
+  assert.equal(n, 300, 'hetzelfde beeld kost geen rekenwerk meer, in welke richting ook');
+  s = p.volgende(s, reeks(301, 301), 1); n = 0;
+  assert.equal(p.lijst(s, false)[AFGELEID](f).at(-1), 301);
+  assert.equal(n, 45, 'alleen de staart (44 oude rijen en de nieuwe) is een nieuw pagina-object');
+  /* Het geheugen hangt aan de functie zelf: een andere functie rekent alles
+     uit en krijgt haar EIGEN uitkomsten, nooit die van de eerste. */
+  n = 0;
+  assert.deepEqual(p.lijst(s, false)[AFGELEID](r => { n++; return 'g' + r.nr; }).slice(0, 2), ['g1', 'g2']);
+  assert.equal(n, 301, 'een andere eigenaar deelt niets');
+  n = 0; assert.deepEqual(p.lijst(s, false)[AFGELEID](f).slice(0, 2), [1, 2]);
+  assert.equal(n, 0, 'en de eerste heeft het zijne nog');
+});
+
+test('een andere inhoud is een ander pagina-object: herbouwen en een voorlopig beeld erven geen afleiding van andere bytes', () => {
+  const p = require('../server/db/audit-projectie')(), f = r => r.pad;
+  const oud = p.volgende(null, reeks(1, 200), 1);
+  assert.equal(p.lijst(oud, false)[AFGELEID](f)[4], '/p/5');
+  const anders = reeks(1, 200); anders[4] = { nr: 5, tekst: JSON.stringify({ nr: 5, pad: '/vervalst' }) };
+  const herbouwd = p.volgende(null, anders, 1); // zoals na een herschrijving: nieuw epoch, vanaf null
+  assert.equal(p.lijst(herbouwd, false)[AFGELEID](f)[4], '/vervalst');
+  assert.equal(p.lijst(oud, false)[AFGELEID](f)[4], '/p/5', 'het oude beeld houdt zijn eigen afleiding');
+  /* Een voorlopige regel die wordt teruggedraaid, en daarna een ANDERE regel
+     met hetzelfde nummer: beide bouwen op hetzelfde vastgelegde beeld. */
+  const basis = p.volgende(null, reeks(1, 10), 1);
+  p.lijst(basis, false)[AFGELEID](f);
+  const voorlopig = p.volgende(basis, [{ nr: 11, tekst: '{"nr":11,"pad":"/teruggedraaid"}' }], 1);
+  assert.equal(p.lijst(voorlopig, false)[AFGELEID](f).at(-1), '/teruggedraaid');
+  const vast = p.volgende(basis, [{ nr: 11, tekst: '{"nr":11,"pad":"/vastgelegd"}' }], 1);
+  assert.equal(p.lijst(vast, false)[AFGELEID](f).at(-1), '/vastgelegd');
+});
+
+test('bereken krijgt een verse rij: wat hij ermee doet raakt de leesprojectie niet', () => {
+  const p = require('../server/db/audit-projectie')();
+  const lijst = p.lijst(p.volgende(null, reeks(1, 130), 1), false);
+  const eerste = lijst[0], laatste = lijst[129]; // de gesloten pagina en de staart staan nu in de leeskopie
+  lijst[AFGELEID](r => { r.pad = '/bedorven'; r.diep.n = -1; delete r.nr; return 1; });
+  assert.deepEqual(eerste, { nr: 1, pad: '/p/1', diep: { n: 1 } });
+  assert.deepEqual(laatste, { nr: 130, pad: '/p/130', diep: { n: 130 } });
+  assert.deepEqual([...lijst].map(r => r.pad), reeks(1, 130).map(r => '/p/' + r.nr));
+});
+
+test('gooit bereken, dan is er van die pagina niets onthouden', () => {
+  const p = require('../server/db/audit-projectie')();
+  const lijst = p.lijst(p.volgende(null, reeks(1, 140), 1), false);
+  let n = 0, stuk = true;
+  const f = r => { n++; if (stuk && r.nr === 135) throw new Error('stuk'); return r.nr; };
+  assert.throws(() => lijst[AFGELEID](f), /stuk/);
+  stuk = false; n = 0;
+  assert.deepEqual(lijst[AFGELEID](f), reeks(1, 140).map(r => r.nr));
+  assert.equal(n, 12, 'de gesloten pagina was af; de staart (129 tot en met 140) is helemaal opnieuw gedaan');
+});
+
+test('hoogstens begrenst het rekenwerk per aanroep en onthoudt wat gedaan is', () => {
+  const p = require('../server/db/audit-projectie')();
+  const lijst = p.lijst(p.volgende(null, reeks(1, 600), 1), false); // vier gesloten pagina's en een staart van 88
+  let n = 0; const f = r => { n++; return r.nr; };
+  assert.equal(lijst[AFGELEID](f, 2), null); assert.equal(n, 256);
+  assert.equal(lijst[AFGELEID](f, 2), null); assert.equal(n, 512);
+  assert.deepEqual(lijst[AFGELEID](f, 2), reeks(1, 600).map(r => r.nr)); assert.equal(n, 600);
+  assert.equal(lijst[AFGELEID](f, 0).length, 600, 'wat al klaar is, kost geen budget');
+});
+
+/* INVARIANT 2. Twee beelden die op hetzelfde vastgelegde beeld bouwen, kunnen
+   onder hetzelfde rijnummer een andere regel dragen: de voorlopige regel van
+   een bundel, en de regel die daarna werkelijk is vastgelegd. De
+   identiteitskaart op rijnummer werd langs de hele staartlijn gedeeld, dus wie
+   de voorlopige regel nog vasthield, kreeg hem ook uit het andere beeld. De
+   rijen blijven hier bewust in handen: zo leeft de WeakRef die het lek droeg. */
+test('de lijst deelt de rij van haar eigen pagina uit, ook als een ander beeld onder dat nummer iets anders droeg', () => {
+  const p = require('../server/db/audit-projectie')(), f = r => r.pad;
+  const regel = (nr, pad) => ({ nr, tekst: JSON.stringify({ nr, pad }) });
+  const tien = letter => Array.from({ length: 10 }, (_, i) => regel(121 + i, '/' + letter + '/' + i));
+  const paden = snap => [...p.lijst(snap, false)].map(f);
+  const basis = p.volgende(null, reeks(1, 10), 1);
+  const vooraf = p.lijst(basis, false)[3];
+  const voorlopig = p.volgende(basis, [regel(11, '/teruggedraaid')], 1);
+  const spook = p.lijst(voorlopig, false)[10];
+  assert.equal(spook.pad, '/teruggedraaid');
+  const vast = p.volgende(basis, [regel(11, '/vastgelegd')], 1);
+  assert.equal(p.lijst(vast, false)[10].pad, '/vastgelegd', 'niet de regel die alleen in het andere beeld stond');
+  assert.equal(p.lijst(voorlopig, false)[10], spook, 'het voorlopige beeld houdt zijn eigen rij');
+  assert.equal(p.lijst(vast, false)[3], vooraf, 'wat voor de toevoeging is uitgedeeld, blijft dezelfde rij');
+  assert.equal(p.lijst(voorlopig, false)[3], vooraf);
+  /* Hetzelfde over de paginagrens: beide beelden sluiten een pagina van 128
+     rijen waarvan de laatste acht verschillen, en houden twee rijen staart. */
+  const kort = p.volgende(null, reeks(1, 120), 1);
+  const a = p.volgende(kort, tien('a'), 1), vanA = [...p.lijst(a, false)];
+  const b = p.volgende(kort, tien('b'), 1);
+  assert.deepEqual(paden(b).slice(120), tien('b').map(r => JSON.parse(r.tekst).pad));
+  assert.deepEqual(paden(a).slice(120), tien('a').map(r => JSON.parse(r.tekst).pad));
+  const verder = p.volgende(b, [regel(131, '/b/10')], 1);
+  assert.deepEqual(paden(verder).slice(120, 131).map(x => x.slice(0, 3)), Array(11).fill('/b/'));
+  /* En daarmee zegt de afleiding (uit de tekst) hetzelfde als de lijst (wat de lezer krijgt). */
+  for (const snap of [voorlopig, vast, a, b, verder]) assert.deepEqual(p.lijst(snap, false)[AFGELEID](f), paden(snap));
+  assert.equal(vanA.length, 130); assert.equal(spook.nr, 11);
+});
+
+/* De eerste vorm gaf de aanroeper een eigen kaart mee en zette daar de
+   pagina-objecten in: wie de lijst had, kon zo de bytes van een pagina
+   vervangen zonder dat de onthouden controle het zag. Nu gaat er niets van de
+   projectie mee naar buiten. */
+test('de afleiding geeft niets van de projectie uit handen: geen pagina, geen leeskopie, geen geheugen van een ander', () => {
+  const p = require('../server/db/audit-projectie')();
+  const lijst = p.lijst(p.volgende(null, reeks(1, 300), 1), false), uitgedeeld = new Set([...lijst]);
+  const gekregen = [];
+  const f = function (...args) { gekregen.push({ args, dit: this }); return args[0].nr; };
+  lijst[AFGELEID](f);
+  assert.equal(gekregen.length, 300);
+  for (const g of gekregen) {
+    assert.equal(g.args.length, 1, 'bereken krijgt de rij en verder niets');
+    assert.equal(g.dit, undefined);
+    assert.ok(!uitgedeeld.has(g.args[0]), 'en niet de rij die een lezer in handen heeft');
+  }
+  const gezien = [];
+  const namaak = { get: (...a) => { gezien.push(a); }, set: (...a) => { gezien.push(a); }, has: (...a) => { gezien.push(a); return false; } };
+  assert.throws(() => lijst[AFGELEID](namaak, r => r), /functie per rij/);
+  assert.throws(() => p.lijst(p.volgende(null, [], 1), false)[AFGELEID](namaak), /functie per rij/, 'ook als er niets te rekenen valt');
+  assert.deepEqual(gezien, [], 'een meegegeven kaart krijgt geen pagina-object aangereikt');
+  /* Wat terugkomt is iedere keer een eigen rij, ook bij een beeld van een pagina. */
+  const klein = p.lijst(p.volgende(null, reeks(1, 5), 1), false), g = r => r.nr;
+  const uit = klein[AFGELEID](g); uit.length = 0; uit.push('bedorven');
+  assert.deepEqual(klein[AFGELEID](g), [1, 2, 3, 4, 5]);
+});
+
+/* INVARIANT 1 WORDT NAGEREKEND, NIET GELOOFD. De oude ketencontrole las de
+   bytes van iedere pagina bij iedere vraag; een pagina die in het geheugen was
+   vervangen of beschadigd viel dus meteen op. Onthouden per pagina-object
+   alleen zou dat kwijtraken. Naast iedere uitkomst staat daarom de sha256 van
+   de inhoud; de toets grijpt hier zelf in de pagina's, wat product-code niet
+   kan (een pagina-object gaat de module niet uit). */
+test('een onthouden uitkomst telt alleen zolang de inhoud van de pagina dezelfde afdruk geeft', () => {
+  const zlib = require('node:zlib'), p = require('../server/db/audit-projectie')();
+  const s = p.volgende(null, reeks(1, 300), 1), lijst = p.lijst(s, false);
+  let n = 0; const f = r => { n++; return r.pad; };
+  assert.equal(lijst[AFGELEID](f)[4], '/p/5'); assert.equal(n, 300);
+  n = 0; lijst[AFGELEID](f); assert.equal(n, 0, 'dezelfde inhoud: niets opnieuw gerekend');
+  const anders = reeks(1, 128).map(r => r.tekst); anders[4] = JSON.stringify({ nr: 5, pad: '/in-ram-vervangen' });
+  s.paginas[0].bytes = zlib.deflateRawSync('[' + anders.join(',') + ']');
+  assert.equal(lijst[AFGELEID](f)[4], '/in-ram-vervangen', 'de vervangen pagina is opnieuw gelezen');
+  assert.equal(n, 128, 'en alleen die pagina');
+  s.paginas[1].bytes.fill(0);
+  assert.throws(() => lijst[AFGELEID](f), 'een beschadigde pagina laat de afleiding struikelen zoals de lijst zelf, in plaats van het oude antwoord te geven');
+  const kort = p.volgende(null, reeks(1, 10), 1), korteLijst = p.lijst(kort, false);
+  assert.equal(korteLijst[AFGELEID](f)[2], '/p/3');
+  kort.staart.tekst[2] = JSON.stringify({ nr: 3, pad: '/in-ram-vervangen' });
+  assert.equal(korteLijst[AFGELEID](f)[2], '/in-ram-vervangen', 'ook de staart telt mee in de afdruk');
+});

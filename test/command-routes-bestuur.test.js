@@ -310,3 +310,34 @@ test('11. het API-spoor: eigen keten, begrensde lijst met een eerlijke teller, e
   const ids = new Set(besluiten.regels.map(r => r.id));
   assert.ok(spoor.regels.every(r => !ids.has(r.id)), 'de twee vakken delen geen enkele regel');
 });
+
+/* DE VOLGORDE IN DE SPOORROUTE, zonder server: de route rekent een koud venster
+   eerst in stappen voor (rekenVoor) en bouwt DAARNA het antwoord in een ruk.
+   Dat tweede is de bewering die telt: lijst, teller, venster en ketenoordeel
+   horen over hetzelfde moment te gaan, dus tussen die vier mag de lus niet
+   vrijkomen. Een nagemaakt spoor legt vast in welke volgorde het gevraagd is. */
+test('12. de spoorroute rekent eerst voor en bouwt daarna lijst, teller, venster en keten zonder de lus vrij te geven', async () => {
+  const routes = new Map(), volgorde = [];
+  const app = { post: (pad, ...handlers) => routes.set(pad, handlers.at(-1)) };
+  const veilig = async (res, werk) => { res.body = await werk(); };
+  const spoor = {
+    rekenVoor: async () => { await new Promise(r => setImmediate(r)); volgorde.push('voorgerekend'); },
+    recent: (n, f) => { volgorde.push('recent'); queueMicrotask(() => volgorde.push('lus vrij')); return [{ n, f }]; },
+    aantal: () => { volgorde.push('aantal'); return 7; },
+    venster: () => { volgorde.push('venster'); return 5; },
+    controleer: () => { volgorde.push('controleer'); return { heel: true, regels: 5 }; }
+  };
+  const deps = { app, officeAuth: () => {}, veilig, wie: () => 'toets', command: {} };
+  require('../server/routes/command/bestuur')({ ...deps, apiSpoor: spoor });
+  const res = {};
+  await routes.get('/api/command/apispoor')({ body: { n: 3, actor: 'a' } }, res);
+  assert.deepEqual(volgorde, ['voorgerekend', 'recent', 'aantal', 'venster', 'controleer', 'lus vrij']);
+  assert.deepEqual(res.body, { regels: [{ n: 3, f: { actor: 'a', actie: undefined } }], aantal: 7, venster: 5,
+    keten: { heel: true, regels: 5 } });
+
+  routes.clear();
+  require('../server/routes/command/bestuur')({ ...deps, apiSpoor: undefined });
+  const zonder = {};
+  await routes.get('/api/command/apispoor')({ body: {} }, zonder);
+  assert.equal(zonder.body.status, 503, 'zonder spoor in dit proces blijft het een 503 en geen leeg oordeel');
+});

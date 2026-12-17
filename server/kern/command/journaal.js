@@ -150,24 +150,11 @@ function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
     return { geraakt, kopVoor };
   }
 
-  /* De keten nalopen. Geeft de eerste breuk terug, of null als hij heel is.
-     Let op wat dit WEL en NIET bewijst: het bewijst dat de regels in het
-     geheugen onderling kloppen. Het bewijst niet dat er niets vóór het venster
-     is verdwenen -- daarvoor is `aantal` er, en die telt onafhankelijk. */
-  function controleer() {
-    const rij = lijst();
-    let vorig = rij.length ? rij[0].vorig : null;
-    for (const r of rij) {
-      const { zegel, ...zonder } = r;
-      if (zonder.vorig !== vorig) return { heel: false, bij: r.id, waarom: 'de verwijzing naar de vorige regel klopt niet' };
-      if (hash(zonder) !== zegel) return { heel: false, bij: r.id, waarom: 'de regel is gewijzigd na het noteren' };
-      vorig = zegel;
-    }
-    return { heel: true, regels: rij.length };
-  }
-
-  const lezing = require('./journaal-lezing')(lijst, NIVEAUS);
-  return { noteer, controleer, ...lezing, wisActor,
+  /* controleer() -- de keten nalopen -- staat bij de andere lezingen in
+     ./journaal-lezing.js: hij leest alleen, en krijgt hier dezelfde hash mee
+     waarmee noteer() en wisActor() zegelen, zodat er een rekenwijze is. */
+  const lezing = require('./journaal-lezing')(lijst, NIVEAUS, hash);
+  return { noteer, ...lezing, wisActor,
     aantal: () => tellerLees(), venster: () => lijst().length, MAX };
 }
 

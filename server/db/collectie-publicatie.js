@@ -32,7 +32,12 @@
 const { itemSleutel, soort } = require('./merge');
 
 const MIST = Symbol('mist');
-const gelijk = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* `live` is de trackerproxy van db.data; JSON.stringify valt daarop in het
+   trage generieke pad. serialiseerVoorOpslag leest dezelfde waarde langs de
+   ruwe target en geeft letterlijk dezelfde tekst (zie ./mutatietracker.js);
+   voor een gewone waarde is het gewoon JSON.stringify. */
+const { serialiseerVoorOpslag: tekst } = require('./mutatietracker');
+const gelijk = (a, b) => tekst(a) === tekst(b);
 const heeft = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
 /* De gewone merge3 laat bij `ours verwijdert / theirs wijzigt` de wijziging

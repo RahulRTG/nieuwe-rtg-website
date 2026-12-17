@@ -41,6 +41,10 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
     return bewaar(force, sleutels, extraAudit, false);
   }
   saveSqlite.stopVangrail = () => { if (volledigTimer) { clearTimeout(volledigTimer); volledigTimer = null; } };
+  /* Een duurzame commit plant zelf geen vangrail (hij loopt met force). Wie hem
+     gericht maakt op wat de tracker aanwees, plant de volledige naronde hier
+     alsnog: zie ./bundelbereik.js. */
+  saveSqlite.planVangrail = planVolledig;
 
   function bewaar(force, sleutels, extraAudit, vangrail, duurzaam = false) {
     const kvdb = verbinding();

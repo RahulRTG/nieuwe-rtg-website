@@ -3669,6 +3669,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/kern/concern/aanname-herstel.js', 'brongebonden aanname: dienstverband en herstelbewijs delen dezelfde duurzame commit; een herhaling mag een beëindigde arbeidsrelatie nooit opnieuw maken'],
     ['server/routes/supplier/werving/uitnodiging.js', 'personeelsclaim en productie-accountdeelnemer worden vóór het dienstverband samen bevestigd; test/aanname-accountcommit.pg.test.js bewijst rollback bij geweigerde accountactivering en herstel na een koude herstart'],
     ['test/idembundel.test.js', 'de toets die bewijst dat een genestelde bundel meedoet en dat een gewone bundel een geldcommit niet degradeert'],
+    ['test/bundelbereik.test.js', 'de toets die bewijst dat een duurzame bundel met een kale save gericht nakijkt (aangeraakt plus al het geld), bij twijfel de volledige ronde houdt en de naronde alsnog plant; geen nieuwe productieaanroeper'],
     ['test/idem-beschermd.test.js', 'bewijst met een nagemaakte duurzame bundel dat beschermde ontvangst-migratie commit of rollback deelt; de test voert geen echte commit uit']
   ]);
   /* Het BEREIK van de primitive: de naam zelf, de vlag waarmee een bundel

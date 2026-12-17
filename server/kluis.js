@@ -20,21 +20,35 @@ const AAN = !!KEY;
 const MAGIC = Buffer.from('RTGENC1');
 const MAGIC_TXT = 'RTGENC1:';
 
-// tekst -> "RTGENC1:<base64(iv|tag|ciphertext)>", of ongewijzigd zonder sleutel
-function versleutel(tekst) {
-  if (!KEY) return tekst;
+// merk + base64(iv|tag|ciphertext), zo nodig met aad
+function sluit(tekst, merk, aad) {
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
+  if (aad !== undefined) c.setAAD(Buffer.from(aad));
   const enc = Buffer.concat([c.update(String(tekst), 'utf8'), c.final()]);
-  return MAGIC_TXT + Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64');
+  return merk + Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64');
 }
-function ontsleutel(waarde) {
-  if (typeof waarde !== 'string' || !waarde.startsWith(MAGIC_TXT)) return waarde; // plaintext of niet-versleuteld
+function open(waarde, merk, aad) {
   if (!KEY) throw new Error('Data is versleuteld maar RTG_ENC_KEY ontbreekt.');
-  const buf = Buffer.from(waarde.slice(MAGIC_TXT.length), 'base64');
+  const buf = Buffer.from(waarde.slice(merk.length), 'base64');
   const d = crypto.createDecipheriv('aes-256-gcm', KEY, buf.subarray(0, 12));
+  if (aad !== undefined) d.setAAD(Buffer.from(aad));
   d.setAuthTag(buf.subarray(12, 28));
   return Buffer.concat([d.update(buf.subarray(28)), d.final()]).toString('utf8');
+}
+// "RTGENC1:..." of ongewijzigd zonder sleutel; platte tekst gaat door
+const versleutel = tekst => KEY ? sluit(tekst, MAGIC_TXT) : tekst;
+const ontsleutel = w => typeof w === 'string' && w.startsWith(MAGIC_TXT) ? open(w, MAGIC_TXT) : w;
+
+/* Met de plek als aad (zie ./accounts/gebonden.js): een verplaatste rij van
+   ./db/deelrijen.js gaat niet open. Zonder sleutel platte tekst; RTGENC1 is
+   ongebonden en zou de binding omzeilen. */
+const GEB = 'RTGENC3:';
+const versleutelGebonden = (tekst, aad) => KEY ? sluit(tekst, GEB, aad) : tekst;
+function ontsleutelGebonden(w, aad) {
+  if (w.startsWith(GEB)) return open(w, GEB, aad);
+  if (w.startsWith(MAGIC_TXT)) throw new Error('Ongebonden waarde.');
+  return w;
 }
 
 // binaire varianten voor bestanden (KYC-documenten): magic|iv|tag|ciphertext
@@ -98,5 +112,5 @@ function ontsleutelBestand(buf, naam) {
 
 module.exports = {
   AAN, versleutel, ontsleutel, versleutelBuf, ontsleutelBuf,
-  versleutelBestand, ontsleutelBestand
+  versleutelBestand, ontsleutelBestand, versleutelGebonden, ontsleutelGebonden
 };

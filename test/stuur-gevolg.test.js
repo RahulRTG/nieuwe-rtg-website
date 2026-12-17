@@ -58,6 +58,28 @@ function eenGemetenRoute() {
   return null;
 }
 
+/* EEN ROUTE WAAR DE PROEF NIET BIJ KWAM, ook uit het register en niet ingetypt.
+
+   Tot 17 december 2026 stond hier `/api/site/publiceer` met de hand. Dat pad was
+   sinds september het schoolvoorbeeld van "niet gemeten", tot de proef de websitemaker
+   een wereld gaf en het zag bewegen: toen zakte deze suite op een verbetering. De
+   eis die hier bewaakt wordt gaat niet over dat ene pad maar over de regel, dus de
+   keuze volgt nu het register -- dezelfde les als bij eenGemetenRoute hierboven.
+
+   Twee voorwaarden, en beide komen uit de bron zelf: het register noemt de route
+   "deed geen werk" (dezelfde zin waar de laag op leest), en een lid mag haar in
+   een plan zetten, anders valt de stap uit toets 5 voor hij geteld wordt. */
+function eenOnbereikteRoute() {
+  const rijen = require('../IDEMPROEF.json').perRoute || [];
+  const beleid = require('../server/kern/stuur/beleid');
+  for (const r of rijen) {
+    if (r.methode !== 'POST' || !/deed geen werk/.test(String(r.reden || ''))) continue;
+    const b = beleid.beleidVoor(r.pad, 'member');
+    if (b && b.niveau !== beleid.NIVEAUS.verboden) return r.pad;
+  }
+  return null;
+}
+
 test('2. een gemeten route noemt zijn collecties, en die komen uit het register', () => {
   const pad = eenGemetenRoute();
   assert.ok(pad, 'geen enkele route in IDEMPROEF.json heeft een gemeten effect -- dan is het ' +
@@ -72,8 +94,11 @@ test('2. een gemeten route noemt zijn collecties, en die komen uit het register'
 });
 
 test('3. NIET GEMETEN IS GEEN "GEEN EFFECT": de graden worden niet door elkaar gehaald', () => {
-  const onbekend = gevolgVan('/api/site/publiceer');
-  assert.equal(onbekend.graad, 'onbekend', 'een route waar de proef niet bij kwam heet geen "geen effect"');
+  const pad = eenOnbereikteRoute();
+  assert.ok(pad, 'het register kent geen enkele route meer waar de proef niet bij kwam en die een ' +
+    'lid mag bedienen -- dan is deze eis niet meer te toetsen op echte gegevens, en dat is zelf de bevinding');
+  const onbekend = gevolgVan(pad);
+  assert.equal(onbekend.graad, 'onbekend', pad + ': een route waar de proef niet bij kwam heet geen "geen effect"');
   assert.match(onbekend.reden, /niet bij|nooit gemeten/i);
   const verzonnen = gevolgVan('/api/bestaat/niet');
   assert.equal(verzonnen.graad, 'onbekend');
@@ -81,7 +106,7 @@ test('3. NIET GEMETEN IS GEEN "GEEN EFFECT": de graden worden niet door elkaar g
 });
 
 test('4. elke uitslag draagt een graad EN een reden', () => {
-  for (const pad of [eenGemetenRoute(), '/api/site/publiceer', '/api/pay/saldo', '/api/zomaar/iets']) {
+  for (const pad of [eenGemetenRoute(), eenOnbereikteRoute(), '/api/pay/saldo', '/api/zomaar/iets']) {
     const g = gevolgVan(pad);
     assert.ok(['gemeten', 'geen-effect-gemeten', 'onbekend'].includes(g.graad), pad + ': onbekende graad ' + g.graad);
     assert.ok(g.reden && g.reden.length > 20, pad + ': graad zonder reden');
@@ -96,7 +121,7 @@ test('5. de voorspelling over een plan telt het onbekende MEE en noemt het', () 
   const plan = compileer({ doel: 'gemengd', stappen: [
     { id: 'a', capability: gemeten },
     { id: 'b', capability: '/api/agenda/toevoegen' },
-    { id: 'c', capability: '/api/site/publiceer' }] }, 'member');
+    { id: 'c', capability: eenOnbereikteRoute() }] }, 'member');
   const g = voorspel(plan);
   assert.equal(g.telling.gemeten + g.telling['geen-effect-gemeten'] + g.telling.onbekend, 3);
   assert.ok(g.telling.onbekend >= 1, 'geen enkele onbekende stap -- verdacht');

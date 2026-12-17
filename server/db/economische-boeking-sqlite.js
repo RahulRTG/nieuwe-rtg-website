@@ -7,6 +7,12 @@ const { SLEUTEL, vind: heeftRegel, vindBeweging, bewegingGelijk, saldoSamen,
   boekingenSamen } = require('./economische-identiteit');
 const publiceerCollectie = require('./collectie-publicatie');
 const { melder } = require('./botsing'); // C6: een botsing op het geldpad is hoorbaar
+/* De levende collectie is de trackerproxy van db.data, en JSON.stringify valt
+   op een Proxy in het trage generieke pad. Deze serializer leest dezelfde
+   waarde langs de ruwe target en geeft letterlijk dezelfde tekst; voor een
+   gewone waarde is het gewoon JSON.stringify (zie ./mutatietracker.js en de
+   meting in ./collectie-sqlite.js). */
+const { serialiseerVoorOpslag: tekstVan } = require('./mutatietracker');
 
 module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
   laatsteJson, toegepast, voorcheck }) => {
@@ -25,12 +31,14 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
     return econ;
   }
 
-  function verenig(k, lokaal, rij) {
+  /* `lokaalJson` is de tekst waaruit `lokaal` zojuist is ontleed. Hem opnieuw
+     maken uit de kopie geeft dezelfde tekst en kost alleen tijd. */
+  function verenig(k, lokaal, lokaalJson, rij) {
     if (!rij) return kopie(lokaal == null ? {} : lokaal);
     const hunJson = uitStore(rij.val), hun = JSON.parse(hunJson);
     if (!laatsteJson.has(k)) return hun;
     const basisJson = laatsteJson.get(k);
-    return JSON.stringify(lokaal) === basisJson ? hun : merge3(JSON.parse(basisJson), lokaal, hun, melder(k));
+    return lokaalJson === basisJson ? hun : merge3(JSON.parse(basisJson), lokaal, hun, melder(k));
   }
 
   return function boekEenmaal(invoer, werk) {
@@ -62,9 +70,10 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
             error: 'Een economische projectie is verwijderd; reconciliatie is vereist.' };
         }
         const rij = gevonden && !gevonden.deleted ? gevonden : null;
-        const liveKopie = kopie(db.data[k] == null ? {} : db.data[k]);
+        const liveJson = db.data[k] == null ? '{}' : tekstVan(db.data[k]);
+        const liveKopie = JSON.parse(liveJson);
         rijen.set(k, rij); begin.set(k, liveKopie);
-        concept[k] = verenig(k, liveKopie, rij);
+        concept[k] = verenig(k, liveKopie, liveJson, rij);
       }
       if (eerder) {
         antwoord = JSON.parse(uitStore(eerder.antwoord));
@@ -110,7 +119,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
             error: 'De economische bewerker leverde geen overeenkomende grootboekregel.' };
         }
         for (const k of collecties) {
-          const waarde = concept[k], json = JSON.stringify(waarde);
+          const waarde = concept[k], json = tekstVan(waarde);
           s.bump.run();
           const ver = Number(s.huidig.get().v);
           s.up.run(k, naarStore(json), ver);

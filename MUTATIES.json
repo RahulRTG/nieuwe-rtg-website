@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-17T11:20:54.900Z",
-    "commit": "f24c0cbf",
+    "op": "2026-12-17T20:58:11.867Z",
+    "commit": "88358e3a",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -2817,6 +2817,14 @@
       "operator": "true->false#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "beurt.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/beurt.js",
+      "operator": "true->false#0",
+      "gezakt": 3,
+      "geprobeerd": 2
     },
     "beveiliging-weerbaar.test.js": {
       "soort": "puur",

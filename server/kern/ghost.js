@@ -10,32 +10,42 @@
    Eerlijkheid voorop: het weerbeeld is in deze demo een eigen, deterministisch
    model (zelfde dag = zelfde weer) en heet daarom overal 'weerbeeld (demo)';
    in productie schuift hier een echte weerfeed in via dezelfde functie.
-   maakGhost(state) volgt het vaste kern-patroon. */
+   maakGhost(state) volgt het vaste kern-patroon.
+
+   ELKE BRON EEN KEER PER BEELD. De simulatie vroeg de rittenhistorie en de
+   uitloop per knooppunt per uur opnieuw op, en dat twee keer (een gang voor
+   het uurbeeld, een voor de waarschuwingen). Elke vraag liep over alle ritten
+   van het huis: 24 x 50 knooppunten is 1.200 gangen per vervoerszaak en 7.224
+   voor het kantoorbeeld over zeven zaken. In De Beproeving stond dat 45 tot
+   92 ms op de lus, en het groeide met elke rit die werd aangevraagd; op de
+   demowereld met 200 ritten kostte het kantoorbeeld ruim een seconde. Nu
+   lezen we de ritten, de tickets en de knooppunten een keer per beeld en
+   rekenen daarna op gewone getallen. De uitkomst is dezelfde: dezelfde
+   vergelijkingen en optellingen in dezelfde volgorde, alleen niet herhaald.
+   Van de DATA van het huis blijft niets tussen verzoeken staan: het beeld
+   hangt aan zaken, tickets, ritten en de klok, en een voorspelling van
+   gisteren is geen voorspelling. Een ding blijft per motor WEL staan: het uur
+   van een vast tijdstip (`uurVan`, ./ghost-ritme.js). Dat veroudert niet,
+   want de sleutel is het tijdstip zelf: een verzette rit is een andere
+   sleutel. test/ghost-druk.test.js legt de uitkomst naast de trage telling,
+   telt de gangen en vraagt een motor opnieuw na elke soort wijziging.
+   WAT BLIJFT: een gang is recht evenredig met ALLE ritten, die nooit worden
+   opgeruimd (15 ms ergens tussen 5.000 en 10.000 ritten), en met de
+   boekingen van een activiteitenzaak, de tickets van vandaag per tijdslot
+   opnieuw. Een index van ritten per zaak hoort bij de opslag. */
 const tijdzone = require('./tijdzone');
+const { weerVoor, dagritme, ritDruk, maakUurVan } = require('./ghost-ritme');
+const { maakUitloop } = require('./ghost-uitloop');
 
 const UREN_VOORUIT = 12;
 const DREMPEL = 60;          // vanaf deze kans (%) komt er een advies
 const REROUTE_WINST = 0.6;   // een omleiding scheelt ~60% van de verwachte vertraging
+const klokuur = uur => String(uur).padStart(2, '0') + ':00';
 
 function maakGhost({ db, findSupplier, boekingenVanZaak, haversine }) {
-
-  /* ---- het weerbeeld (demo): deterministisch per dag en uur ---- */
-  function weerVoor(datum, uur) {
-    let h = 0; const s = datum + ':' + uur;
-    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-    const regenkans = h % 100;                       // 0-99
-    const wind = 2 + (h >> 7) % 6;                   // 2-7 Bft
-    return { regenkans, wind, bron: 'weerbeeld (demo)' };
-  }
-
-  // het vaste dagritme van wegverkeer: ochtend- en avondspits, strandtijden
-  function dagritme(uur) {
-    if (uur >= 8 && uur <= 10) return 30;
-    if (uur >= 16 && uur <= 19) return 38;           // strand- en avondverkeer
-    if (uur >= 11 && uur <= 15) return 18;
-    if (uur >= 20 && uur <= 23) return 22;
-    return 6;
-  }
+  const uurVan = maakUurVan();
+  // de uitloop van evenementen per knooppunt: ./ghost-uitloop.js
+  const uitloopPerUur = maakUitloop({ boekingenVanZaak });
 
   /* ---- de knooppunten: de echte plekken van de partnerstad ---- */
   function knooppunten(stad) {
@@ -51,101 +61,110 @@ function maakGhost({ db, findSupplier, boekingenVanZaak, haversine }) {
     return [...uit.values()];
   }
 
-  // uitloop van echte evenementen: verkochte tickets per tijdslot; publiek
-  // vertrekt rond het einde van het slot (+1 uur) en drukt dan op het knooppunt
-  function evenementUitloop(punt, datum, uur) {
-    let druk = 0; const bronnen = [];
-    for (const s of punt.zaken) {
-      if (!Array.isArray(s.activiteiten) || !s.activiteiten.length) continue;
-      const kaartjes = (boekingenVanZaak(s.code) || []).filter(b => b.kind === 'ticket' && b.paid && (!b.datum || b.datum === datum));
-      for (const a of s.activiteiten) for (const tijd of (a.tijden || [])) {
-        const slotUur = Number(String(tijd).slice(0, 2));
-        if (!Number.isFinite(slotUur) || slotUur + 1 !== uur) continue;
-        const verkocht = kaartjes.filter(t => t.activiteitId === a.id && (!t.tijd || t.tijd === tijd))
-          .reduce((n, t) => n + (t.personen || 1), 0);
-        if (verkocht > 0) { druk += Math.min(40, verkocht * 2); bronnen.push(a.name + ' (' + verkocht + ' gasten, uitloop ' + tijd + ')'); }
-      }
+  /* de eigen rittenhistorie: per gevraagde zaak hoe vaak zij op elk uur van de
+     dag reed. Een gang over de ritten, hoeveel zaken er ook gevraagd worden. */
+  function ritUren(codes) {
+    const per = new Map(codes.map(c => [c, new Array(24).fill(0)]));
+    for (const r of db.data.rides || []) {
+      const rij = per.get(r.supplierCode);
+      if (!rij) continue;
+      const t = r.plannedFor || r.at; if (!t) continue;
+      rij[uurVan(t)]++;
     }
-    return { druk, bronnen };
+    return per;
   }
 
-  // de eigen rittenhistorie: hoe vaak reed deze zaak op dit uur van de dag
-  function ritDruk(code, uur) {
-    let n = 0;
-    for (const r of db.data.rides || []) {
-      if (r.supplierCode !== code) continue;
-      const t = r.plannedFor || r.at; if (!t) continue;
-      if (tijdzone.uurIn(t) === uur) n++;
+  /* ---- het moment: wat voor elke zaak in hetzelfde beeld gelijk is ----
+     De twaalf uren met hun weer, en per stad de knooppunten met hun uitloop.
+     Een stad wordt pas uitgerekend als een zaak erom vraagt, en dan een keer. */
+  function momentVan() {
+    const nu = new Date();
+    const datum = tijdzone.datumIn(nu);
+    const stappen = [];
+    for (let stap = 1; stap <= UREN_VOORUIT; stap++) {
+      const uur = tijdzone.uurIn(new Date(nu.getTime() + stap * 3600 * 1000));
+      const weer = weerVoor(datum, uur);
+      stappen.push({ uur, weer, weerDruk: weer.regenkans >= 60 ? 14 : 0 });   // regen = iedereen de weg op
     }
-    return Math.min(15, n * 3);
+    const uren = new Set(stappen.map(x => x.uur));
+    const steden = new Map();
+    const stad = naam => {
+      if (!steden.has(naam)) steden.set(naam, knooppunten(naam).map(p => ({ naam: p.naam, uitloop: uitloopPerUur(p, datum, uren) })));
+      return steden.get(naam);
+    };
+    return { stappen, stad };
   }
 
   /* ---- de simulatie zelf ---- */
-  function simuleer(s) {
-    const nu = new Date();
-    const datum = tijdzone.datumIn(nu);
+  function simuleer(s, moment, ritten) {
+    const m = moment || momentVan();
     const stad = s.city || null;
-    const punten = knooppunten(stad);
+    const punten = m.stad(stad);
     const vloot = (s.fleet || []).filter(v => v.active !== false);
-    const uitkomst = [];
+    // zonder knooppunten valt er niets te wegen: dan worden de ritten ook niet gelezen
+    const eigen = punten.length ? (ritten ? ritten() : ritUren([s.code])).get(s.code) : null;
+    const inzet = vloot.slice(0, 2).map(v => v.name).join(' en ') || 'de beschikbare wagens';
+    const boven = [];      // [kans, stap, punt]: alles op of boven de drempel
     const uurbeeld = [];   // altijd een beeld, ook als geen enkel uur de drempel haalt
-    for (let stap = 1; stap <= UREN_VOORUIT; stap++) {
-      const wanneer = new Date(nu.getTime() + stap * 3600 * 1000);
-      const uur = tijdzone.uurIn(wanneer);
-      const w = weerVoor(datum, uur);
-      const weerDruk = w.regenkans >= 60 ? 14 : 0;   // regen = iedereen de weg op
+    for (const stap of m.stappen) {
+      const rit = ritDruk(eigen, stap.uur);
       let piek = 0, piekPunt = null;
       for (const punt of punten) {
-        const ev0 = evenementUitloop(punt, datum, uur);
-        const k0 = Math.min(97, dagritme(uur) + ev0.druk + ritDruk(s.code, uur) + weerDruk);
-        if (k0 > piek) { piek = k0; piekPunt = punt.naam; }
+        const ev = punt.uitloop.get(stap.uur);
+        const kans = Math.min(97, dagritme(stap.uur) + (ev ? ev.druk : 0) + rit + stap.weerDruk);
+        if (kans > piek) { piek = kans; piekPunt = punt.naam; }
+        if (!(kans < DREMPEL)) boven.push([kans, stap, punt]);
       }
-      uurbeeld.push({ tijd: String(uur).padStart(2, '0') + ':00', kans: piek, drukPunt: piekPunt, regen: w.regenkans >= 60 });
-      for (const punt of punten) {
-        const ev = evenementUitloop(punt, datum, uur);
-        const kans = Math.min(97, dagritme(uur) + ev.druk + ritDruk(s.code, uur) + weerDruk);
-        if (kans < DREMPEL) continue;
-        const vertraging = Math.round(8 + kans / 4);           // verwachte minuten zonder ingrijpen
-        const met = Math.round(vertraging * (1 - REROUTE_WINST));
-        const inzet = vloot.slice(0, 2).map(v => v.name).join(' en ') || 'de beschikbare wagens';
-        uitkomst.push({
-          tijd: String(uur).padStart(2, '0') + ':00', uur, knooppunt: punt.naam, kans,
-          oorzaken: [
-            ...ev.bronnen,
-            dagritme(uur) >= 30 ? 'het vaste dagritme (spits/stranduitloop)' : null,
-            weerDruk ? 'regen in het weerbeeld (demo): meer wegverkeer' : null
-          ].filter(Boolean),
-          weer: w,
-          advies: 'Stuur ' + inzet + ' ruim voor ' + String(uur).padStart(2, '0') + ':00 en rijd om ' + punt.naam + ' heen via de binnenroute (route B).',
-          simulatie: { zonderAdvies: vertraging + ' min vertraging per rit', metAdvies: met + ' min', winst: (vertraging - met) + ' min per rit' }
-        });
-      }
+      uurbeeld.push({ tijd: klokuur(stap.uur), kans: piek, drukPunt: piekPunt, regen: stap.weer.regenkans >= 60 });
     }
-    uitkomst.sort((a, b) => b.kans - a.kans);
+    boven.sort((a, b) => b[0] - a[0]);
+    /* Alleen de twaalf die het antwoord haalt worden uitgeschreven: op een
+       natte spitsdag staan er zeshonderd boven de drempel, per zaak. */
+    const waarschuwingen = boven.slice(0, 12).map(([kans, { uur, weer, weerDruk }, punt]) => {
+      const ev = punt.uitloop.get(uur);
+      const vertraging = Math.round(8 + kans / 4);           // verwachte minuten zonder ingrijpen
+      const met = Math.round(vertraging * (1 - REROUTE_WINST));
+      return {
+        tijd: klokuur(uur), uur, knooppunt: punt.naam, kans,
+        oorzaken: [
+          ...(ev ? ev.bronnen : []),
+          dagritme(uur) >= 30 ? 'het vaste dagritme (spits/stranduitloop)' : null,
+          weerDruk ? 'regen in het weerbeeld (demo): meer wegverkeer' : null
+        ].filter(Boolean),
+        weer,
+        advies: 'Stuur ' + inzet + ' ruim voor ' + klokuur(uur) + ' en rijd om ' + punt.naam + ' heen via de binnenroute (route B).',
+        simulatie: { zonderAdvies: vertraging + ' min vertraging per rit', metAdvies: met + ' min', winst: (vertraging - met) + ' min per rit' }
+      };
+    });
     return {
       stad: stad || 'alle steden', horizonUren: UREN_VOORUIT, drempel: DREMPEL,
       vloot: vloot.map(v => ({ id: v.id, naam: v.name })),
       knooppunten: punten.map(p => p.naam),
       uurbeeld,
-      waarschuwingen: uitkomst.slice(0, 12),
-      rustig: uitkomst.length === 0,
+      waarschuwingen,
+      rustig: boven.length === 0,
       toelichting: 'Voorspelling uit het vaste dagritme, de uitloop van echte evenementen (verkochte tickets), de eigen rittenhistorie en het weerbeeld (demo). De simulatie vergelijkt de verwachte vertraging zonder en met het advies.'
     };
   }
 
-  // de verkeersleider (kantoor): dezelfde blik, over alle vervoerszaken heen
+  /* de verkeersleider (kantoor): dezelfde blik, over alle vervoerszaken heen.
+     Een moment voor het hele beeld, zodat twee zaken in dezelfde stad naar
+     dezelfde twaalf uur kijken en de stad een keer wordt uitgerekend. */
   function kantoorBeeld() {
+    const zaken = (db.data.suppliers || []).filter(s => db.capsVan(s).includes('rides'));
+    const moment = momentVan();
+    let ritten = null;   // een gang voor alle zaken samen, zodra de eerste erom vraagt
+    const rittenVan = () => ritten || (ritten = ritUren(zaken.map(s => s.code)));
     const uit = [];
-    for (const s of db.data.suppliers || []) {
-      const caps = db.capsVan(s);
-      if (!caps.includes('rides')) continue;
-      const r = simuleer(s);
+    for (const s of zaken) {
+      const r = simuleer(s, moment, rittenVan);
       if (r.waarschuwingen.length) uit.push({ code: s.code, zaak: s.name, stad: s.city, waarschuwingen: r.waarschuwingen.slice(0, 3) });
     }
     return { zaken: uit };
   }
 
-  return { ghostSimuleer: simuleer, ghostKantoor: kantoorBeeld };
+  // de buitenkant neemt alleen de zaak aan: het gedeelde moment blijft binnen
+  return { ghostSimuleer: s => simuleer(s), ghostKantoor: kantoorBeeld };
 }
 
 module.exports = { maakGhost };

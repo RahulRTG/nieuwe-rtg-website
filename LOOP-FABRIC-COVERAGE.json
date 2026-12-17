@@ -4453,6 +4453,7 @@
       "server/kern/stuur/classificatie.js",
       "server/kern/stuur/frictieschaduw-telling.js",
       "server/kern/stuur/gevolgcontract/register-bank.js",
+      "server/kern/stuur/gevolgcontract/register-pay-oplaad.js",
       "server/kern/stuur/gevolgcontract/voorspelling.js",
       "server/kern/stuur/goedkeuring.js",
       "server/kern/stuur/isolatiefilter.js",
@@ -7569,6 +7570,7 @@
       "server/kern/stuur/gevolgcontract/keuring.js",
       "server/kern/stuur/gevolgcontract/nameting.js",
       "server/kern/stuur/gevolgcontract/register-pay-factuur.js",
+      "server/kern/stuur/gevolgcontract/register-pay-oplaad.js",
       "server/kern/stuur/gevolgcontract/vergelijk.js",
       "server/kern/stuur/gevolgcontract/voorspelling.js",
       "server/kern/stuur/handmatig.js",
@@ -8707,7 +8709,7 @@
       "behaviourEvidence": {
         "routeCount": 472,
         "mutationRoutes": 471,
-        "declaredMutationSemantics": 173,
+        "declaredMutationSemantics": 193,
         "sourceFileCount": 43,
         "kernelDependencyCount": 203,
         "screenCount": 27,
@@ -9274,7 +9276,7 @@
       "behaviourEvidence": {
         "routeCount": 98,
         "mutationRoutes": 97,
-        "declaredMutationSemantics": 25,
+        "declaredMutationSemantics": 44,
         "sourceFileCount": 3,
         "kernelDependencyCount": 50,
         "screenCount": 11,
@@ -16686,7 +16688,7 @@
       "behaviourEvidence": {
         "routeCount": 1045,
         "mutationRoutes": 1044,
-        "declaredMutationSemantics": 343,
+        "declaredMutationSemantics": 354,
         "sourceFileCount": 209,
         "kernelDependencyCount": 180,
         "screenCount": 40,
@@ -17719,7 +17721,7 @@
       "behaviourEvidence": {
         "routeCount": 701,
         "mutationRoutes": 681,
-        "declaredMutationSemantics": 412,
+        "declaredMutationSemantics": 413,
         "sourceFileCount": 115,
         "kernelDependencyCount": 196,
         "screenCount": 21,
@@ -18363,7 +18365,7 @@
       "behaviourEvidence": {
         "routeCount": 161,
         "mutationRoutes": 161,
-        "declaredMutationSemantics": 93,
+        "declaredMutationSemantics": 94,
         "sourceFileCount": 60,
         "kernelDependencyCount": 159,
         "screenCount": 1,
@@ -18950,7 +18952,7 @@
       "behaviourEvidence": {
         "routeCount": 7,
         "mutationRoutes": 7,
-        "declaredMutationSemantics": 2,
+        "declaredMutationSemantics": 3,
         "sourceFileCount": 2,
         "kernelDependencyCount": 2,
         "screenCount": 0,
@@ -22669,7 +22671,7 @@
       "behaviourEvidence": {
         "routeCount": 19,
         "mutationRoutes": 19,
-        "declaredMutationSemantics": 6,
+        "declaredMutationSemantics": 7,
         "sourceFileCount": 1,
         "kernelDependencyCount": 1,
         "screenCount": 1,
@@ -24734,7 +24736,7 @@
       "behaviourEvidence": {
         "routeCount": 20,
         "mutationRoutes": 20,
-        "declaredMutationSemantics": 6,
+        "declaredMutationSemantics": 15,
         "sourceFileCount": 2,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -25468,7 +25470,7 @@
       "behaviourEvidence": {
         "routeCount": 12,
         "mutationRoutes": 12,
-        "declaredMutationSemantics": 6,
+        "declaredMutationSemantics": 7,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 0,

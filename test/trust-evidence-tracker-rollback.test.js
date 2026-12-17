@@ -36,3 +36,46 @@ test('rollback verwijdert geen vervangend store-record of nieuwere ledgerregel',
   assert.deepEqual(data.trustEvidence.ledger.at(-1), nieuw);
   assert.equal(data.trustEvidence.ledger.length, 2);
 });
+
+/* LEZEN IS GEEN SCHRIJVEN. De wortel van het bewijsvlak en de meter vulden bij
+   elke aanroep hun velden opnieuw in met dezelfde waarde. De aanwijzer meldt elke
+   toewijzing, dus elke lezer maakte de hele bewijsbak kandidaat voor de volgende
+   opslag: een betaling serialiseerde hem 2,65 keer voor een keer schrijven.
+   Mutaties waarmee dit is nagetrokken: zet in plane.js een van de zeven regels
+   terug naar `state.x = state.x || ...`, of in metrics.js `s.version = 1`. */
+test('lezen uit het bewijsvlak meldt de bewijsbak niet als gewijzigd', () => {
+  const { maakPlane } = require('../server/kern/bewijsvlak');
+  const data = tracker.bewaak({ trustEvidence: {} });
+  const plane = maakPlane({ stateFor: () => data.trustEvidence, save() {} });
+  const meting = { capability: 'reservation.request', outcome: 'SUCCEEDED', domainOutcome: 'RESERVATION_REQUESTED', durationMs: 5 };
+  plane.measure({ ...meting, measurementKey: 'reservation:R1' });
+  tracker.bevestig(tracker.snapshot());
+  assert.deepEqual(tracker.snapshot(), [], 'het uitgangspunt is schoon');
+
+  const beeld = plane.snapshot();
+  assert.equal(typeof beeld.ledgerRecords, 'number');
+  plane.ledger.lijst({ limit: 5 });
+  plane.ledger.capacity();
+  plane.slo('reservation.request');
+  plane.metrics.snapshot();
+  plane.transport.stand();
+  plane.v3.snapshot();
+  assert.deepEqual(tracker.snapshot(), [], 'geen enkele lezing staat bij de aanwijzer als wijziging');
+
+  plane.measure({ ...meting, measurementKey: 'reservation:R2' });
+  assert.deepEqual(tracker.snapshot().map(r => r.collectie), ['trustEvidence'], 'een echte wijziging meldt hij nog wel');
+});
+
+test('een lege of beschadigde wortel wordt nog steeds aangevuld', () => {
+  const { maakPlane } = require('../server/kern/bewijsvlak');
+  const raw = { trustEvidence: { metrics: { sequence: '4', version: 0 } } };
+  const plane = maakPlane({ stateFor: () => raw.trustEvidence, save() {} });
+  plane.metrics.snapshot();
+  const t = raw.trustEvidence;
+  assert.deepEqual([Array.isArray(t.ledger), typeof t.blobs, Array.isArray(t.outbox), Array.isArray(t.inbox), typeof t.v3],
+    [true, 'object', true, true, 'object']);
+  assert.deepEqual(t.provenance, { nodes: [], edges: [] });
+  assert.equal(t.metrics.version, 1);
+  assert.equal(t.metrics.sequence, 4, 'een reeksnummer als tekst wordt een getal');
+  assert.equal(typeof t.metrics.startedAt, 'string');
+});

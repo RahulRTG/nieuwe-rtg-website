@@ -798,6 +798,11 @@ const EIGEN_MODULE = new Map([
      server/db/sqlite.js gebruikt. Die expliciete koppeling laat de motor de
      delete-winsgrens in de werkelijk uitgevoerde bron muteren. */
   ['sqlite-tombstone-restart.test.js', ['server/db/sqlite.js']],
+  /* De deelrijentoets laadt zijn motor vers per sleutelstand (kluis leest
+     RTG_ENC_KEY bij het laden) en noemt deelrijen-plan.js nergens zelf. De
+     requirezoeker zou het plan dus nooit muteren; hier staan alle drie de
+     bronnen van de codec, het hart eerst. */
+  ['deelrijen-opslag.test.js', ['server/db/deelrijen.js', 'server/db/deelrijen-plan.js', 'server/db/kv-lezer.js']],
   // This test executes the browser language loader in a VM, not through require.
   ['i18n-dictionary.test.js', ['public/shared/i18n.js']],
   // De spraakpresentatie gebruikt een browserfixture, geen API-antwoord.

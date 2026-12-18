@@ -1,8 +1,9 @@
 # RTG Marketingteam — één marketingafdeling per zaak, in WorkOS
 
-Status: richtingsdocument, 18 december 2026. Er staat nog geen regel code voor
-deze laag; dit document meet wat er al is en legt vast wat er gebouwd en
-besloten moet worden. Net als `CONCIERGE.md` krijgt elk onderdeel een van vier
+Status: richtingsdocument, 18 december 2026. De eigenaar nam dezelfde dag de
+vier besluiten uit par. 3 en gaf opdracht om te bouwen (par. 3.0); de bouw
+volgt de volgorde van par. 4. Dit document meet wat er al is en legt vast wat
+er gebouwd wordt. Net als `CONCIERGE.md` krijgt elk onderdeel een van vier
 standen: **staat**, **een stap weg**, **vraagt een besluit** of **jaren weg**.
 
 > Een ondernemer zonder marketingafdeling krijgt er een. Hij vertelt één keer
@@ -224,6 +225,18 @@ grens, vervalt de agent of krijgt hij een smallere vorm. De grens schuift niet.
 Vier vragen waar het schema vanuit een ander huis is getekend. Per vraag de
 opties, de aanbeveling eerst.
 
+### 3.0 De besluiten van de eigenaar (18 december 2026)
+
+| vraag | besluit |
+|---|---|
+| 3.1 publiceren buiten RTG | **a, concept klaarzetten.** De eigenaar liet de keuze aan het advies; het past bij "alles intern": geen koppeling en geen sleutel van een extern platform in het huis |
+| 3.2 segmenten | **a, regels en geen profielen.** Geen score per persoon; win-back mag als regel |
+| 3.3 mailstatistieken | **a, alleen kliks, per mail.** Geen opens, niets per ontvanger |
+| 3.4 SEO | **intern.** De eigenaar wil alles intern en de RTG-browser veel meer en beter gebruiken. Er komt dus geen SEO voor het open web; de Search-afdeling werkt aan vindbaarheid in de RTG-browser (par. 3.5) |
+
+Met de keuze voor bouwen is ook het besluit genomen dat `CONSOLIDATIE.md`
+vraagt voor een nieuwe laag in WorkOS.
+
 ### 3.1 Publiceren buiten RTG
 
 Het schema post naar TikTok, YouTube, Instagram en LinkedIn. Hier gaat
@@ -273,13 +286,31 @@ SEO heeft alleen zin als een site buiten het huis te lezen is.
   titels en beschrijvingen voorstelt is klein; een rank tracker vraagt een
   externe zoekdienst en dus netwerktoegang.
 
+### 3.5 Vindbaarheid in de RTG-browser
+
+De RTG-browser (`kern/webmaker-blader.js`) zoekt vandaag alleen op titel en
+adres, geeft hooguit twaalf resultaten en sorteert niet op relevantie. Wat de
+Search-afdeling daardoor wordt:
+
+| agent uit het schema | hier |
+|---|---|
+| SEO Writer | stelt per site een korte beschrijving en trefwoorden voor, uit het merkdossier (offer, audience) en de pagina's. De ondernemer keurt goed; pas dan staan ze op de site |
+| Keyword Finder | leest welke zoekwoorden in de RTG-browser zonder resultaat bleven, als telling over het hele huis (geen zoeker, geen sessie), en stelt trefwoorden voor die een zaak echt dekt |
+| Rank Tracker | telt per site hoe vaak hij in zoekresultaten verscheen en werd geopend, per dag, zonder bezoekers (zoals `webmaker-meting.js`) |
+
+En de browser zelf: zoeken over titel, adres, beschrijving en trefwoorden, met
+een eenvoudige en uitlegbare relevantie (exacte titel boven trefwoord boven
+beschrijving). Geen betaalde plaatsing: een zaak koopt zich niet omhoog in de
+zoekresultaten van het huis.
+
 ---
 
 ## 4. Volgorde
 
-Pas na het besluit over par. 3, en binnen `CONSOLIDATIE.md`: dit is een nieuwe
-laag in WorkOS en dus geen consolidatiewerk. Bouwen vraagt daarom een expliciet
-besluit van de eigenaar of een plek in het afbouwprogramma.
+De besluiten van par. 3 zijn genomen (par. 3.0), en daarmee ook het besluit
+dat `CONSOLIDATIE.md` vraagt voor een nieuwe laag. De rest van dat besluit
+blijft gelden: elke stap heeft eigen groene toetsen, en naar `main` gaat het
+pas na een expliciet integratiebesluit.
 
 1. **Merkdossier** met versie en de vaste huisregels; scherm in de bestaande
    zaakomgeving, geen nieuwe app.
@@ -290,8 +321,10 @@ besluit van de eigenaar of een plek in het afbouwprogramma.
 4. **Marketingochtend** als lezing.
 5. **Draaiboeken voor nurture en win-back** in `automatisering.js`, als
    segmentregels volgens par. 3.2.
-6. **Repurposer**: één goedgekeurd stuk wordt voorstellen voor andere kanalen.
-7. Daarna de rest, afdeling voor afdeling, elk met een eigen toets.
+6. **Repurposer**: één goedgekeurd stuk wordt voorstellen voor andere kanalen,
+   ook als concept voor externe platforms (par. 3.1).
+7. **Vindbaarheid in de RTG-browser** (par. 3.5).
+8. Daarna de rest, afdeling voor afdeling, elk met een eigen toets.
 
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die
 een agent een voorstel laat doen en controleert dat er daarna *niets* buiten de

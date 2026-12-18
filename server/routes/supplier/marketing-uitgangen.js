@@ -49,13 +49,13 @@ module.exports = (kern, deuren) => {
     return blokken;
   }
 
-  const salon = (code, v, ctx) => {
-    const zaak = ctx && ctx.supplier;
+  const salon = (code, v, aanroep) => {
+    const zaak = aanroep && aanroep.supplier;
     if (!zaak || zaak.code !== code) return { error: 'de zaak van dit voorstel is niet bekend' };
     if (!salonPost) return { error: 'De Salon is niet aangereikt aan de balie' };
     const nee = salonPost.klaar(zaak);
     if (nee) return { error: nee.error };
-    const r = salonPost.plaats(zaak, ctx.actor, { text: v.concept });
+    const r = salonPost.plaats(zaak, aanroep.actor, { text: v.concept });
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'geplaatst op De Salon' };
   };
 
@@ -65,8 +65,8 @@ module.exports = (kern, deuren) => {
       : { ok: true, uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };
   };
 
-  const website = (code, v, ctx) => {
-    const r = zaakKanalen.siteConcept(code, paginaBlokken(v.concept), (ctx && ctx.actor && ctx.actor.name) || null);
+  const website = (code, v, aanroep) => {
+    const r = zaakKanalen.siteConcept(code, paginaBlokken(v.concept), (aanroep && aanroep.actor && aanroep.actor.name) || null);
     return r.error ? { error: r.error }
       : { ok: true, uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
   };

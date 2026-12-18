@@ -28,7 +28,7 @@
     "gluurOnbewaakt": 0,
     "inlineStijlAttributen": 1222,
     "kernBreedsteBestand": 44,
-    "kernBreedte": 1317,
+    "kernBreedte": 1318,
     "kernGedeeld": 193,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
@@ -4924,6 +4924,15 @@
       "meter": "stilLezingBereik 726 -> 214",
       "reden": "Eigenaarsbesluit van 18 oktober 2026: de lat gaat NIET naar 721, de meter wordt preciezer. Dit is het akkoord van de eigenaar voor deze verlaging van een omhoog-meter. scripts/stillezing.js telt een bewijslezing alleen nog als de registernaam in de ARGUMENTLIJST van de require(/readFileSync(-aanroep staat, letterlijk of via een const die als argument wordt doorgegeven, en niet meer binnen 200 tekens erna. Dat venster telde elke require('path'), require('fs') en require('./lib/stempel') mee waar twee regels lager een registernaam stond; daardoor daalde de meter van 726 naar 720 toen de stempelgrendels (50e9e9d5) een importregel langer maakten, zonder dat er een lezing verdween (zeven stdlib-requires vielen buiten het venster en een stempel-require kwam erin). Met de argumentlijst vallen 506 valse treffers weg (server 93 -> 35, scripts 627 -> 179; bij 720 gemeten). De schuldtellingen van de meter (smeltSamen 5 en 1, 115 vangers) bewegen niet.",
       "waarheen": "test/stillezing.test.js toets 7 (een echte registerlezing telt nog: doorgegeven const, require('../X.json') en path.join(WORTEL, 'X.json'); een stdlib-require vlak boven een registernaam telt niet; met de oude 200-tekenregel zakt de toets) en STILLEZING.json (gemeten op 482de8c6, commit 319e425e)"
+    },
+    {
+      "datum": "2026-12-18",
+      "soort": "structureel",
+      "sleutel": "kernBreedte",
+      "van": 1317,
+      "meter": "kernBreedte 1317 -> 1318",
+      "reden": "De marketingbalie (MARKETING.md, PR #764) levert een goedgekeurd voorstel namens de zaak af bij RTMAIL en de website. Dat is een nieuwe koppeling en geen verruiming van de meter. Besluit van de eigenaar op 18 december 2026 (optie c): in plaats van supplier de hele schrijfkant van RTMAIL (rtmailSchrijf) en de website-maker (webZaak) te geven -- +2 op kernBreedte en +2 op kernGedeeld -- krijgt supplier een smalle ingang, kern.zaakKanalen (server/opzet/kanalentoegang.js), die alleen een concept in het postvak zet en een kop en tekst aan het concept van de site toevoegt. Niet verzenden, niet publiceren. kernGedeeld blijft 193.",
+      "waarheen": "Geen: een tweede afnemer die namens een zaak een concept in een kanaal wil zetten, hoort dezelfde ingang te gebruiken in plaats van een eigen."
     }
   ],
   "prestatie": {
@@ -4975,7 +4984,7 @@
     "wekkersZonderTrede": "2026-09-02",
     "wekkersOnverklaard": "2026-09-02",
     "meetleerBlind": "2026-10-18",
-    "kernBreedte": "2026-10-23",
+    "kernBreedte": "2026-12-18",
     "kernGedeeld": "2026-10-12",
     "registersUitVuileBoom": "2026-10-18",
     "laatSpoorVerdacht": "2026-10-18",

@@ -1412,6 +1412,10 @@ const EIGEN_MODULE = new Map([
      die vorm ziet de scanner niet. Eerst de afleiding zelf (zetVerschil en
      wegVerschil met hun wachten), dan meldNa in de tracker. */
   ['mutatietracker-lengte.test.js', ['server/db/mutatietracker-slag.js', 'server/db/mutatietracker.js']],
+  /* Het voorvoegsel van het snelpad. De toets laadt naast het bewijs ook de
+     keuring, de opslag, de tracker en de betaalketen, elk als hulpmiddel. Het
+     onderwerp zijn de voorwaarden in het bewijs en de aanroep in beslis(). */
+  ['collectie-voorvoegsel.test.js', ['server/db/collectie-snelpad-bewijs.js', 'server/db/collectie-snelpad.js']],
   /* De facade componeert de Partnerstudio; het gedrag zit bewust in deze
      deelmodules. Muteren van alleen de dunne facade meet dus niet de workflow. */
   ['magnaat-partnerstudio.test.js', [

@@ -1,12 +1,19 @@
-/* De twee bewijzen onder het snelpad van ./collectie-snelpad.js: wanneer de
-   samenvoeging van een ongewijzigd record zijn tekst behoudt (mergeVast), en
-   wanneer een basistekst letterlijk een deelrij van de levende records is
-   (deelrij). Zuivere functies zonder staat; apart omdat bewijzen en beslissen
-   twee zaken zijn, en omdat het snelpad anders tegen de omvangsgrens van de
-   keuring aan groeit. test/collectie-snelpad.test.js toetst beide met een
-   fuzzer tegen de echte merge3 en de echte JSON.parse. */
+/* De bewijzen onder ./collectie-snelpad.js, met zijn lege bewerker en
+   tellers (apart vanwege de omvangsgrens): mergeVast, deelrij en voorvoegsel.
+   Getoetst tegen de echte merge3 en JSON.parse in test/collectie-snelpad.test.js
+   en test/collectie-voorvoegsel.test.js. */
 'use strict';
+const { isProxy } = require('node:util').types;
 const { itemSleutel } = require('./merge');
+const { gewonePrototypes } = require('../lib/immutable-json');
+
+/* De ene lege bewerker; de SQLite-poort herkent hem op identiteit, elders is
+   hij gewoon leeg. Een eigen `() => {}` neemt het gewone pad. */
+const ALLEEN_VERVERSEN = Object.freeze(function alleenVerversen() {});
+const nul = () => ({ genomen: 0, geweigerd: Object.create(null) }), teller = nul(), vv = nul();
+const tel = (t, r) => { t.geweigerd[r] = (t.geweigerd[r] || 0) + 1; };
+const weiger = r => (tel(teller, r), null), nee = r => (tel(vv, r), false);
+const lees = t => () => ({ genomen: t.genomen, geweigerd: { ...t.geweigerd } });
 
 /* merge3(r, r, r) is niet altijd r. Een keybare lijst (elk item heeft een id,
    of a en b) met twee items onder dezelfde itemsleutel klapt in tot een item,
@@ -54,4 +61,32 @@ function deelrij(basisTekst, sleutels, tekst) {
   return basisTekst.length === pos + 1 && basisTekst[pos] === '}' ? zelfde : null;
 }
 
-module.exports = { mergeVast, deelrij, DIEP };
+/* Is liveJson letterlijk de basis zonder slot-'}' plus de tekst van de
+   laatste m levende leden en '}' (m tot MAX_NIEUW; 0 bij gelijke tekst)? Dan
+   is de basis '{', de eerste leden en '}', canoniek, en geeft merge3(B, L, B)
+   bij leden die mergeVast halen L terug. Zonder staartbewijs ging
+   '{"a":{"x":1}]' erdoor. Vooraf: liveJson is de tekst van `live` (ruw,
+   gekeurd met `vlag`). Gooit iets: nee. */
+const MAX_NIEUW = 8;
+function voorvoegsel(jsonVoor, liveJson, live, vlag) {
+  try {
+    if (vlag.vreemd) return nee('vreemd');
+    if (jsonVoor[0] !== '{' || jsonVoor.at(-1) !== '}') return nee('vorm');
+    if (!gewonePrototypes() || isProxy(live)) return nee('prototype');
+    const P = jsonVoor.slice(0, -1), rest = liveJson.length - P.length;
+    if (!liveJson.startsWith(P)) return nee('begin');
+    const ks = Object.keys(live), n = ks.length, lid = s => Object.getOwnPropertyDescriptor(live, s).value;
+    let S = '}', m = 0;
+    while (S.length < rest && m < MAX_NIEUW && m < n) {
+      const s = ks[n - ++m];
+      S = (m === n ? '' : ',') + JSON.stringify(s) + ':' + JSON.stringify(lid(s)) + S;
+    }
+    if (S.length !== rest || !liveJson.endsWith(S)) return nee('staart');
+    if ((m === n) !== (P === '{')) return nee('leden');
+    for (const s of ks) if (!mergeVast(lid(s))) return nee('niet-vast');
+  } catch (e) { return nee('fout'); }
+  vv.genomen++;
+  return true;
+}
+module.exports = { ALLEEN_VERVERSEN, teller, weiger, meting: lees(teller), voorvoegselTelling: lees(vv),
+  mergeVast, deelrij, DIEP, MAX_NIEUW, voorvoegsel };

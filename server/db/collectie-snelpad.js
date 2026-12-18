@@ -17,7 +17,7 @@
    publicatie laat tracker, cache en voorcheck achter zoals
    ./collectie-publicatie.js bij een commit die gelijk is aan de basis. De
    mutatietracker wordt nergens gevraagd of iets ongewijzigd is, en er is geen
-   blijvende staat buiten de teller onderaan.
+   blijvende staat buiten de tellers in het bewijs.
 
    Twee grenzen aan "exact". De eerste geldt een levende waarde waarvan
    keuring of serialisatie zelf iets DOET: een lijst met een tellende toJSON
@@ -42,21 +42,10 @@
    stapelgrens zit, kan hier slagen waar merge3 overloopt. */
 'use strict';
 const { merge3 } = require('./merge');
-const { mergeVast, deelrij } = require('./collectie-snelpad-bewijs');
+const bewijs = require('./collectie-snelpad-bewijs');
+const { ALLEEN_VERVERSEN, teller, weiger, mergeVast, deelrij, voorvoegsel } = bewijs;
 const { melder } = require('./botsing');
 const { serialiseerVoorOpslag } = require('./mutatietracker');
-
-/* De ene bewerker die niets doet. De SQLite-poort herkent hem op identiteit en
-   roept hem niet aan; voor PostgreSQL en JSON is het een gewone lege bewerker.
-   Een eigen `() => {}` neemt altijd het gewone pad: dat die niets doet is
-   zonder hem aan te roepen niet te bewijzen. */
-const ALLEEN_VERVERSEN = Object.freeze(function alleenVerversen() {});
-
-const teller = { genomen: 0, geweigerd: Object.create(null) };
-function weiger(reden) {
-  teller.geweigerd[reden] = (teller.geweigerd[reden] || 0) + 1;
-  return null;
-}
 
 /* De plaatshouder voor een record dat in basis en live dezelfde tekst heeft.
    Voor merge3 is een symbool een scalar die aan alle kanten gelijk is: hij
@@ -85,8 +74,16 @@ function beslis({ werk, contract, db, lees, uitStore, laatsteJson, doorval = new
        levende object zelf: undefined, functies, getters en gaten staan niet in
        de tekst en zijn alleen hier te zien. */
     fase = 'live-contract';
-    contract.controleer(k, db.data[k]);
+    const vlag = {};
+    contract.controleer(k, db.data[k], vlag);
     const liveJson = serialiseerVoorOpslag(db.data[k]);
+    /* Live is de basis plus hooguit MAX_NIEUW records achteraan? Dan is de
+       uitkomst hieronder bewezen liveJson (./collectie-snelpad-bewijs.js). De
+       ruwe waarde, langs de aanwijzer: een Proxy daarin weigert het bewijs. */
+    if (voorvoegsel(jsonVoor, liveJson, Object.getOwnPropertyDescriptor(db.data, k).value, vlag)) {
+      teller.genomen++;
+      return { k, gevonden, jsonVoor, jsonNa: liveJson, versieNa: null, geschreven: false };
+    }
     /* Gekeurd en geserialiseerd: weigert het snelpad hierna, dan neemt het
        gewone pad dit over (zie de kop). */
     doorval.set(k, liveJson);
@@ -166,8 +163,5 @@ function publiceer(stand, { db, toegepast, laatsteJson, voorcheck }) {
   voorcheck.vergeet(stand.k);
 }
 
-/* Alleen lezen: een toets moet kunnen zien DAT het pad genomen of geweigerd
-   is. De telling stuurt niets. */
-const meting = () => ({ genomen: teller.genomen, geweigerd: { ...teller.geweigerd } });
-
-module.exports = { ALLEEN_VERVERSEN, beslis, schrijf, publiceer, mergeVast, deelrij, meting };
+module.exports = { ALLEEN_VERVERSEN, beslis, schrijf, publiceer, mergeVast, deelrij,
+  meting: bewijs.meting, voorvoegselTelling: bewijs.voorvoegselTelling };

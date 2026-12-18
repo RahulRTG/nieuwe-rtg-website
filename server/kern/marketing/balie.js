@@ -1,0 +1,121 @@
+/* ============================================================================
+   DE MARKETINGBALIE VAN EEN ZAAK (MARKETING.md par. 1.2).
+
+   Een wachtrij van voorstellen. Een voorstel is een concept met een soort, een
+   uitgang, een bron (welke agent, op welke dossierversie) en een gewenst
+   moment. De manager keurt goed, past aan of wijst af. NIETS GAAT VANZELF DE
+   DEUR UIT (MARKETING.md par. 2, grens 1).
+
+   GEMETEN TEGEN WAT ER AL STOND (LAT.md regel 4). Er zijn twee voorgangers met
+   dezelfde vorm: de inkoopvoorstellen van kern/agent.js en de grendel op
+   publieke berichten in kern/rtfos/berichten.js. Geen van beide kan de motor
+   zijn: agent.js zit vast aan `s.agent` en de groothandel, berichten.js aan een
+   stad en een verzoek. Twee regels zijn van berichten.js overgenomen:
+     - goedkeuren gaat over DEZE tekst: een aanpassing na goedkeuring zet het
+       voorstel terug op `wacht`;
+     - een besluit is een eindpunt: een afgehandeld voorstel opnieuw beslissen
+       geeft 409, zoals in agent.js.
+
+   DE UITGANG IS NOG NIET AANGESLOTEN, en dat staat in het antwoord in plaats van
+   dat het verzwegen wordt. Goedkeuren zet het voorstel op `goedgekeurd`; de
+   overdracht aan De Salon, RTMAIL of de website-maker komt als die eigenaar een
+   functie aanreikt (`uitgangen` hieronder, door injectie, nooit door require:
+   dan zou dit domein een onverklaarde rand naar een ander krijgen). Tot dan is
+   `uitgevoerd` false met de reden erbij. Een `extern`-voorstel is per besluit
+   een concept dat de ondernemer zelf plaatst (MARKETING.md par. 3.1).
+
+   De huisregels houden goedkeuren tegen (./vorm.js toets). Opslaan als voorstel
+   mag wel, met de treffers erbij: anders kan een agent een fout niet tonen en
+   kan de ondernemer hem niet verbeteren. */
+'use strict';
+
+const crypto = require('crypto');
+const { datum } = require('../../lib/klok');
+const V = require('./vorm');
+
+module.exports = ({ db, save, schoon, dossier, uitgangen }) => {
+  const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/balie', bezit: { marketingbalie: 'kaart' } });
+  const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
+  const uit = uitgangen || {};
+
+  const openVan = (rij) => rij.filter((v) => v.status === 'wacht').length;
+
+  function lijst(code) {
+    const rij = eigen.kijk('marketingbalie')[code] || [];
+    return { ok: true, voorstellen: rij.slice().reverse(), open: openVan(rij), soorten: V.BALIE_SOORTEN, uitgangen: V.MERK_UITGANGEN };
+  }
+
+  function voorstel(code, body, door) {
+    const b = body || {};
+    const d = dossier.huidig(code);
+    if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
+    if (!V.BALIE_SOORTEN.includes(b.soort)) return { error: 'Onbekende soort voorstel.', status: 400 };
+    if (!d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };
+    const concept = scho(b.concept, V.GRENZEN.concept);
+    if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
+    const moment = b.moment && !Number.isNaN(Date.parse(b.moment)) ? new Date(b.moment).toISOString() : null;
+    const alles = eigen.bak('marketingbalie');
+    const rij = (alles[code] = alles[code] || []);
+    if (openVan(rij) >= V.GRENZEN.open) {
+      return { error: 'De balie is vol: handel eerst open voorstellen af.', status: 409 };
+    }
+    const v = {
+      id: crypto.randomBytes(6).toString('hex'),
+      soort: b.soort, uitgang: b.uitgang, concept, moment,
+      bron: { agent: scho(b.agent, 40) || 'handmatig', dossierversie: d.versie },
+      status: 'wacht', op: datum().toISOString(), door: scho(door, 80) || 'manager',
+      treffers: V.toets(concept, d), uitgevoerd: false
+    };
+    rij.push(v);
+    save();
+    return { ok: true, voorstel: v };
+  }
+
+  function beslis(code, body, door) {
+    const b = body || {};
+    const rij = eigen.kijk('marketingbalie')[code] || [];
+    const v = rij.find((x) => x.id === String(b.id || ''));
+    if (!v) return { error: 'Voorstel niet gevonden.', status: 404 };
+    if (v.status !== 'wacht') return { error: 'Dit voorstel is al behandeld.', status: 409 };
+    const actie = b.actie;
+    const wie = scho(door, 80) || 'manager';
+    if (actie === 'aanpassen') {
+      const concept = scho(b.concept, V.GRENZEN.concept);
+      if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
+      v.concept = concept;
+      v.treffers = V.toets(concept, dossier.huidig(code));
+      v.aangepast = { door: wie, op: datum().toISOString() };
+      save();
+      return { ok: true, voorstel: v };
+    }
+    if (actie === 'afwijzen') {
+      v.status = 'afgewezen';
+      v.besluit = { door: wie, op: datum().toISOString() };
+      save();
+      return { ok: true, voorstel: v };
+    }
+    if (actie !== 'goedkeuren') return { error: 'Kies goedkeuren, aanpassen of afwijzen.', status: 400 };
+    /* De huisregels opnieuw tegen het concept van NU, met het dossier van nu. */
+    const treffers = V.toets(v.concept, dossier.huidig(code));
+    if (treffers.length) {
+      return { error: 'Dit concept gaat tegen een regel in. Pas het aan.', status: 422, treffers };
+    }
+    v.status = 'goedgekeurd';
+    v.besluit = { door: wie, op: datum().toISOString() };
+    const overdracht = typeof uit[v.uitgang] === 'function' ? uit[v.uitgang] : null;
+    if (overdracht) {
+      const r = overdracht(code, v) || {};
+      v.uitgevoerd = !!r.ok;
+      v.uitgangReden = r.ok ? null : scho(r.error || 'de uitgang weigerde', 200);
+    } else {
+      v.uitgevoerd = false;
+      v.uitgangReden = v.uitgang === 'extern'
+        ? 'concept om zelf te plaatsen; RTG koppelt geen extern platform'
+        : 'deze uitgang is nog niet aangesloten op de balie';
+    }
+    save();
+    return { ok: true, voorstel: v };
+  }
+
+  return { lijst, voorstel, beslis };
+};

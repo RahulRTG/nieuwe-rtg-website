@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-12T05:04:25.793Z",
-    "commit": "fd0953d7a",
-    "boomVuil": false,
-    "boomAnders": 1,
+    "op": "2026-12-18T15:18:23.811Z",
+    "commit": "300b969fb",
+    "boomVuil": true,
+    "boomAnders": 4,
     "instrument": "scripts/mutatie.js",
-    "node": "v26.15.0"
+    "node": "v22.23.5"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -12708,6 +12708,21 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 7,
+      "scherp": "gezakt"
+    },
+    "marketing-kern.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/vorm.js",
+      "operator": "false->true#0",
+      "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "marketing-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "markt-waarheid-saveherstel.test.js": {

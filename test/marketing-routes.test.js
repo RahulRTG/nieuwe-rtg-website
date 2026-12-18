@@ -1,0 +1,82 @@
+/* Het marketingteam van een zaak, de deuren (server/routes/supplier/marketing.js,
+   MARKETING.md). Tegen een echte server: alleen de manager komt erin, de zaak
+   komt uit het token, en een voorstel laat de post en de sites van de zaak
+   ongemoeid tot het is goedgekeurd -- en ook daarna, zolang de uitgang niet is
+   aangesloten.
+   Draai: node --test test/marketing-routes.test.js */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { startServer } = require('./helper');
+
+let BASE, child, manager, kok;
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-marketing-'));
+
+async function api(pad, body, token) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(BASE + pad, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+  return { status: r.status, body: await r.json() };
+}
+
+test.before(async () => {
+  ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '' } }));
+  const roster = (await api('/api/supplier/roster', { code: 'KIKUNOI' })).body;
+  const man = roster.staff.find((x) => x.role === 'manager');
+  const mw = roster.staff.find((x) => x.role !== 'manager');
+  manager = (await api('/api/supplier/login', { code: 'KIKUNOI', staffId: man.id, pin: '1234' })).body.token;
+  kok = (await api('/api/supplier/login', { code: 'KIKUNOI', staffId: mw.id, pin: '5678' })).body.token;
+});
+test.after(() => {
+  if (child) try { child.kill('SIGKILL'); } catch (e) {}
+  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+});
+
+const DOSSIER = {
+  versie: 0, voice: { aanspreekvorm: 'u', nietWoorden: ['goedkoop'] },
+  publiek: 'Gasten die rust zoeken.', uitgangen: ['website', 'rtmail', 'extern']
+};
+
+test('1. zonder token geen toegang, en een medewerker zonder managerrecht krijgt 403', async () => {
+  assert.equal((await api('/api/supplier/marketing/dossier', {})).status, 401);
+  for (const pad of ['/api/supplier/marketing/dossier', '/api/supplier/marketing/dossier/zet',
+    '/api/supplier/marketing/balie', '/api/supplier/marketing/balie/voorstel', '/api/supplier/marketing/balie/beslis']) {
+    assert.equal((await api(pad, DOSSIER, kok)).status, 403, pad);
+  }
+});
+
+test('2. de manager legt het dossier vast; een verouderde versie geeft 409', async () => {
+  const leeg = await api('/api/supplier/marketing/dossier', {}, manager);
+  assert.equal(leeg.status, 200);
+  assert.equal(leeg.body.versie, 0);
+  const z = await api('/api/supplier/marketing/dossier/zet', DOSSIER, manager);
+  assert.equal(z.status, 200);
+  assert.equal(z.body.versie, 1);
+  assert.equal((await api('/api/supplier/marketing/dossier/zet', DOSSIER, manager)).status, 409);
+});
+
+test('3. een zaakcode in het lijf verandert niet welke zaak wordt gelezen', async () => {
+  const r = await api('/api/supplier/marketing/dossier', { code: 'ANDERE' }, manager);
+  assert.equal(r.body.versie, 1);
+});
+
+test('4. voorstel, huisregel, aanpassen en goedkeuren; de uitgang is nog niet aangesloten', async () => {
+  const v = await api('/api/supplier/marketing/balie/voorstel',
+    { soort: 'mail', uitgang: 'rtmail', concept: 'Alleen vandaag: een avond bij ons.' }, manager);
+  assert.equal(v.status, 200);
+  assert.equal(v.body.voorstel.treffers[0].id, 'geen-urgentie');
+  const id = v.body.voorstel.id;
+  assert.equal((await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren' }, manager)).status, 422);
+  await api('/api/supplier/marketing/balie/beslis', { id, actie: 'aanpassen', concept: 'Een rustige avond bij ons.' }, manager);
+  const g = await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren' }, manager);
+  assert.equal(g.status, 200);
+  assert.equal(g.body.voorstel.status, 'goedgekeurd');
+  assert.equal(g.body.voorstel.uitgevoerd, false);
+  assert.equal((await api('/api/supplier/marketing/balie/beslis', { id, actie: 'afwijzen' }, manager)).status, 409);
+  const lijst = await api('/api/supplier/marketing/balie', {}, manager);
+  assert.equal(lijst.body.voorstellen.length, 1);
+  assert.equal(lijst.body.open, 0);
+});

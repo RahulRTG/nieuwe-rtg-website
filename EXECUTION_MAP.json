@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-18T22:37:24.770Z",
-   "commit": "16c68fe0a",
+   "op": "2026-12-18T23:39:28.251Z",
+   "commit": "52af0e804",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4159,6 +4159,7 @@
      "server/opzet/inzagespoor.js",
      "server/opzet/kaartpayout.js",
      "server/opzet/kaartwebhooks.js",
+     "server/opzet/kanalentoegang.js",
      "server/opzet/kantoordeur.js",
      "server/opzet/kern-geldbeleid.js",
      "server/opzet/kern-geldketen.js",
@@ -4892,7 +4893,6 @@
      "server/routes/supplier/retour.js",
      "server/routes/supplier/salon.js",
      "server/routes/supplier/salon/claims.js",
-     "server/routes/supplier/salon/plaats.js",
      "server/routes/supplier/salon/profiel.js",
      "server/routes/supplier/salon/publiceren.js",
      "server/routes/supplier/samenwerking.js",
@@ -6501,7 +6501,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "eadf49db51f172e8",
+  "ROUTEBRON.json": "3a709f61505ebc4b",
   "IDEMPROEF.json": "a252ece47b856742",
   "IDEMBESLUIT.json": "c3f495b96c84074c",
   "HERSTEL.json": "50169a5e3712b535",
@@ -71676,7 +71676,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/salon/publiceren.js",
-    "regel": 59,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -71715,7 +71715,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/salon/publiceren.js",
-    "regel": 61,
+    "regel": 90,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -71728,7 +71728,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/salon/publiceren.js",
-    "regel": 8,
+    "regel": 37,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

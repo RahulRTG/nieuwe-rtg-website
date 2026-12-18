@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-18T22:37:24.770Z",
-  "commit": "16c68fe0a",
+  "op": "2026-12-18T23:39:28.251Z",
+  "commit": "52af0e804",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4157,6 +4157,7 @@
     "server/opzet/inzagespoor.js",
     "server/opzet/kaartpayout.js",
     "server/opzet/kaartwebhooks.js",
+    "server/opzet/kanalentoegang.js",
     "server/opzet/kantoordeur.js",
     "server/opzet/kern-geldbeleid.js",
     "server/opzet/kern-geldketen.js",
@@ -4890,7 +4891,6 @@
     "server/routes/supplier/retour.js",
     "server/routes/supplier/salon.js",
     "server/routes/supplier/salon/claims.js",
-    "server/routes/supplier/salon/plaats.js",
     "server/routes/supplier/salon/profiel.js",
     "server/routes/supplier/salon/publiceren.js",
     "server/routes/supplier/samenwerking.js",
@@ -42513,7 +42513,7 @@
   {
    "route": "POST /api/supplier/salon/deal",
    "bestand": "server/routes/supplier/salon/publiceren.js",
-   "regel": 59,
+   "regel": 88,
    "samengesteld": false
   },
   {
@@ -42531,13 +42531,13 @@
   {
    "route": "POST /api/supplier/salon/poll",
    "bestand": "server/routes/supplier/salon/publiceren.js",
-   "regel": 61,
+   "regel": 90,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/salon/post",
    "bestand": "server/routes/supplier/salon/publiceren.js",
-   "regel": 8,
+   "regel": 37,
    "samengesteld": false
   },
   {

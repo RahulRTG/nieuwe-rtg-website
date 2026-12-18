@@ -166,7 +166,7 @@ function publiceer(stand, { db, toegepast, laatsteJson, voorcheck }) {
   voorcheck.vergeet(stand.k);
 }
 
-/* Alleen lezen: een toets moet kunnen zien DAT het pad genomen of geweigerd
+/* Alleen lezen: een toets ziet zo DAT het pad genomen of geweigerd
    is. De telling stuurt niets. */
 const meting = () => ({ genomen: teller.genomen, geweigerd: { ...teller.geweigerd } });
 

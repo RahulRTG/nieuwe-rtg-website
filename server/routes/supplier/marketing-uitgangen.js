@@ -22,12 +22,10 @@
    De uitkomst zegt welke van die drie er gebeurde, in woorden die kloppen. */
 'use strict';
 
-/* Een zuivere adresmodule, geen stand: het postvak van de zaak is af te leiden. */
-const { adresVoor } = require('../../kern/rtmail-adres');
-
 module.exports = (kern, deuren) => {
-  const { rtmailSchrijf } = kern;
-  const { webmaker } = kern.webZaak;
+  /* De smalle ingang uit server/opzet/kanalentoegang.js: alleen een concept,
+     nooit verzenden of publiceren. */
+  const { zaakKanalen } = kern;
   const salonPost = (deuren && deuren.salon) || null;
 
   /* "Onderwerp: ..." op de eerste regel (zoals de Email Writer het zet) wordt
@@ -62,20 +60,13 @@ module.exports = (kern, deuren) => {
   };
 
   const mail = (code, v) => {
-    const r = rtmailSchrijf.bewaar(adresVoor('zaak', code), mailDelen(v.concept));
+    const r = zaakKanalen.mailConcept(code, mailDelen(v.concept));
     return r.error ? { error: r.error }
       : { ok: true, uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };
   };
 
   const website = (code, v, ctx) => {
-    const key = 'zaak:' + code;
-    const sites = webmaker.mijn(key);
-    if (!sites.length) return { error: 'deze zaak heeft nog geen website; maak die eerst in de website-maker' };
-    const d = webmaker.haal(key, sites[0].id);
-    const nieuw = paginaBlokken(v.concept);
-    if (!nieuw.length) return { error: 'dit concept levert geen tekst voor de site op' };
-    const r = webmaker.bewaar(key, { ...d, blokken: [...(d.blokken || []), ...nieuw] },
-      { zaakCode: code, reden: 'marketingbalie', wie: (ctx && ctx.actor && ctx.actor.name) || null });
+    const r = zaakKanalen.siteConcept(code, paginaBlokken(v.concept), (ctx && ctx.actor && ctx.actor.name) || null);
     return r.error ? { error: r.error }
       : { ok: true, uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
   };

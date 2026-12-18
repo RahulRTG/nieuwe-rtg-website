@@ -16,6 +16,20 @@
    keer per val en kant B twee keer. Zonder die eis zou een afleiding die
    nooit iets afleidt hier ook slagen.
 
+   De reeksen maken geen TypedArray, geen wortel die bij een lezing de
+   collectie verandert en geen wortel in haar eigen collectie. Die drie
+   staan alleen als vast geval in de derde toets.
+
+   Twee mutanten op meldNa in de tracker, gedraaid tegen deze toets. De
+   mutant zonder de tweede lezing (n = w) sterft op het vaste geval met een
+   getter op de wortel. De mutant zonder de vergelijking n === w sterft
+   alleen op het vaste geval met de globale van een vm-context als kind
+   (het gastheerobject van de open grens): een setter van de zandbak
+   vervangt de collectie, en kant A gaf met die mutant kaart:2>2 tegen
+   kaart:2>3, op Node 22.23.5 en 26.15.0. Sinds de wacht 'de target is
+   niet de wortel' leidt de val bij een wortel in haar eigen collectie niet
+   meer af, en zonder dat geval overleeft de mutant deze toets.
+
    Draai: node --test test/mutatietracker-lengte.test.js */
 'use strict';
 const test = require('node:test');
@@ -197,11 +211,12 @@ function waarde(rec, s) {
     case 'proxy': return pad(s.p.kaart, 'sub');
     case 'ander': return s.wereld.ander;
     case 'valueOf': return { valueOf() { log('valueOf'); wortelWerk(); return rec.n % 4; } };
+    case 'fnValueOf': return Object.assign(function () {}, { valueOf() { log('valueOf'); wortelWerk(); return rec.n % 4; } });
     case 'symbool': return SYML;
   }
 }
 const WAARDEN = ['getal', 'getal', 'tekst', 'leeg', 'object', 'object', 'array', 'proxy', 'ander', 'valueOf', 'symbool'];
-const LENGTES = [0, 1, 2, 3, 5, 7, -1, 1.5, '2', 'valueOf', 'valueOf'];
+const LENGTES = [0, 1, 2, 3, 5, 7, -1, 1.5, '2', 'valueOf', 'valueOf', 'fnValueOf'];
 
 function recept(r) {
   const x = r();
@@ -228,7 +243,7 @@ function voerUit(rec, s) {
     case 'push': if (!Array.isArray(doel)) return 'geen array'; return doel.push(v(), v());
     case 'lengte': {
       if (!object) return 'geen doel';
-      doel.length = rec.lengte === 'valueOf' ? waarde({ soort: 'valueOf', n: rec.n }, s) : rec.lengte;
+      doel.length = rec.lengte === 'valueOf' || rec.lengte === 'fnValueOf' ? waarde({ soort: rec.lengte, n: rec.n }, s) : rec.lengte;
       return doel.length;
     }
     case 'houder': {
@@ -313,7 +328,7 @@ const staat = s => beeld({ wereld: s.wereld, X: s.X, Y: s.Y, orig: s.origKaart, 
 function uitkomst(fn) {
   try {
     const w = fn();
-    return { w: w !== null && typeof w === 'object' ? 'object' : typeof w === 'symbol' ? 'symbool' : w };
+    return { w: w !== null && typeof w === 'object' ? 'object' : typeof w === 'symbol' ? 'symbool' : typeof w === 'function' ? 'functie' : w };
   } catch (e) { return { fout: e.constructor.name }; }
 }
 
@@ -350,7 +365,12 @@ test('de afgeleide lengte geeft dezelfde feiten als vers tellen, over 10 zaden v
 });
 
 /* Deterministische gevallen: per wacht een geval waarin afleiden zonder die
-   wacht een ander feit gaf, met het feit van vandaag letterlijk erbij. */
+   wacht een ander feit gaf, met het feit van vandaag letterlijk erbij.
+   Twee voorwaarden in zuiver() hebben geen geval: w !== null en
+   typeof w === 'object'. Weglaten verandert daar geen feit, want lengte()
+   geeft voor alles wat geen object is 0 en de target is dan nooit de
+   collectie. De prototypeklassen (null, Object.prototype, Array.prototype)
+   zijn geen wacht maar de breedte van de afleiding; die pint de route. */
 function tweeling(bouw, stappen) {
   const uit = {};
   for (const k of ['A', 'B']) {
@@ -380,6 +400,8 @@ test('een ruwe houder tussen twee writes: de feiten van vandaag (lengte-houder)'
 
 test('elke wacht heeft een geval waarin afleiden zonder hem een ander feit gaf', () => {
   const basis = () => ({ kaart: { a: 1, b: { c: 1 }, l: [1, 2] }, ander: { x: 1 } });
+  /* Een array als collectie: haar lengte is length, niet het aantal sleutels. */
+  assert.equal(tweeling(() => ({ lijst: [1, 2] }), d => { d.lijst[5] = 1; }), 'lijst:2>6');
   /* Een setter op Object.prototype die de collectie een sleutel geeft. */
   assert.equal(tweeling(basis, d => {
     Object.defineProperty(Object.prototype, 'pz', { set: maakSetter('wortelData', 'pz'), configurable: true });
@@ -412,6 +434,20 @@ test('elke wacht heeft een geval waarin afleiden zonder hem een ander feit gaf',
   assert.equal(tweeling(basis, d => {
     d.kaart.l.length = { valueOf() { wortelWerk(); return 1; } };
   }), 'kaart:3>5');
+  /* ... en met een functie: ook daar roept ToNumber valueOf aan. */
+  assert.equal(tweeling(basis, d => {
+    d.kaart.l.length = Object.assign(function () {}, { valueOf() { wortelWerk(); return 1; } });
+  }), 'kaart:3>5');
+  /* Een TypedArray die door volg() komt (prototype verwisseld): zijn [[Set]]
+     roept valueOf van de waarde aan, ... */
+  assert.equal(tweeling(() => ({ kaart: { a: 1, ta: Object.setPrototypeOf(new Float64Array(2), Object.prototype) } }), (d, ruw) => {
+    d.kaart.ta[0] = { valueOf() { ruw.kaart.z = 1; return 3; } };
+  }), 'kaart:2>3');
+  /* ... en een index buiten bereik slaagt zonder dat er een sleutel bijkomt. */
+  assert.equal(tweeling(() => ({ kaart: Object.setPrototypeOf(new Uint8Array(2), null) }), d => {
+    d.kaart[7] = 1;
+    d.kaart.x = 1;
+  }), 'kaart:2>2 kaart:2>3');
   /* Symbolen tellen niet mee in Object.keys, ook niet bij weghalen. */
   assert.equal(tweeling(basis, d => {
     d.kaart[SYMG] = 1;
@@ -455,6 +491,95 @@ test('elke wacht heeft een geval waarin afleiden zonder hem een ander feit gaf',
     d.vreemd.b.c = 2;
     d.vreemd.n = 1;
   }), 'vreemd:2>2 vreemd:2>3');
+  /* De lezing van de wortel NA de write draait eigen code die de collectie
+     een sleutel geeft en hetzelfde object teruggeeft. In de stap hieronder
+     is d.kaart de eerste lezing; de set-val en de delete-val lezen elk voor
+     en na. De lezer muteert bij de derde en de vijfde: ... */
+  const naWrite = () => {
+    const K = { a: 1, b: { c: 1, x: 2 } };
+    let tel = 0;
+    return { K, lees() { if (++tel > 2 && tel % 2) K['e' + tel] = 1; return K; } };
+  };
+  const stap = d => { const b = d.kaart.b; b.y = 1; delete b.x; };
+  const viaVal = lees => ({ get: (t, k, o) => k === 'kaart' ? lees() : Reflect.get(t, k, o),
+    has(t, k) { log('has', k); return k === 'kaart' || Reflect.has(t, k); },
+    getOwnPropertyDescriptor(t, k) { log('gopd', k); return Reflect.getOwnPropertyDescriptor(t, k); } });
+  /* ... als getter op de wortel, ... */
+  assert.equal(tweeling(() => Object.defineProperty({}, 'kaart', { enumerable: true, get: naWrite().lees }), stap),
+    'kaart:2>3 kaart:3>4');
+  /* ... als get-val van een vreemde Proxy die zelf de wortel is, ... */
+  assert.equal(tweeling(() => { const { K, lees } = naWrite(); return new Proxy({ kaart: K }, viaVal(lees)); }, stap),
+    'kaart:2>3 kaart:3>4');
+  /* ... en geerfd van een Proxy als prototype van de wortel (een array komt
+     met elk prototype door volg()): daar is de collectie geen eigen
+     eigenschap, en __lookupGetter__ vindt in die keten geen getter. De
+     has-val zegt dat 'kaart' er is: een wacht met `in` in plaats van een
+     eigen eigenschap leidt hier af en zakt. */
+  assert.equal(tweeling(() => Object.setPrototypeOf([], new Proxy({}, viaVal(naWrite().lees))), stap),
+    'kaart:2>3 kaart:3>4');
+  /* De wortel als kind van zijn eigen collectie: een geneste write vervangt
+     de collectie en een geneste delete haalt haar weg. De target is dan de
+     wortel zelf, en dan telt de val vers. */
+  const kring = () => { const R = { kaart: { a: 1 } }; R.kaart.wortel = R; return R; };
+  assert.equal(tweeling(kring, d => { d.kaart.wortel.kaart = { x: 1, y: 2, z: 3 }; }), 'kaart:2>3');
+  assert.equal(tweeling(kring, d => { delete d.kaart.wortel.kaart; }), 'kaart:2>0');
+  /* Dezelfde delete met een getter op het prototype van de wortel erachter,
+     die de collectie een sleutel geeft en dezelfde collectie teruggeeft.
+     Zonder de wacht 'de target is niet de wortel' leidde kant A af tot
+     kaart:2>2, want de collectie is na afloop hetzelfde object. */
+  assert.equal(tweeling(() => {
+    const K = { a: 1 };
+    const R = Object.setPrototypeOf([], Object.create(Array.prototype, {
+      kaart: { configurable: true, get() { K.extra = 1; return K; } } }));
+    Object.defineProperty(R, 'kaart', { value: K, writable: true, enumerable: true, configurable: true });
+    K.wortel = R;
+    return R;
+  }, d => { delete d.kaart.wortel.kaart; }), 'kaart:2>3');
+  /* ... en via een set: de wortel is een array met de collectie op index 0,
+     en length = 0 haalt haar weg. De getter staat nu op Array.prototype;
+     de setter erbij laat de push van de waarnemer in dat venster slagen.
+     Zonder de wacht bij een set was het feit van kant A 0:2>2. */
+  let K0;
+  assert.equal(tweeling(() => { K0 = { a: 1 }; const R = [K0]; K0.wortel = R; return R; }, d => {
+    const kind = d[0].wortel;
+    Object.defineProperty(Array.prototype, '0', { configurable: true, get() { K0.extra = 1; return K0; },
+      set(v) { Object.defineProperty(this, '0', { value: v, writable: true, enumerable: true, configurable: true }); } });
+    try { kind.length = 0; } finally { delete Array.prototype[0]; }
+  }), '0:2>3');
+  /* Dezelfde delete met een gewone wortel: de getter staat op Object.prototype. */
+  assert.equal(tweeling(() => {
+    const K = { a: 1 }, R = { kaartO: K };
+    K.wortel = R;
+    Object.defineProperty(Object.prototype, 'kaartO', { configurable: true, get() { K.extra = 1; return K; } });
+    return R;
+  }, d => { try { delete d.kaartO.wortel.kaartO; } finally { delete Object.prototype.kaartO; } }), 'kaartO:2>3');
+  /* ... en met een Proxy als prototype van een array-wortel, zonder has-val:
+     `in` zegt nee, de lezing geeft de collectie. */
+  assert.equal(tweeling(() => {
+    const K = { a: 1 };
+    const R = Object.setPrototypeOf([], new Proxy({}, { get: (t, k, o) => k === 'kaart' ? Object.assign(K, { extra: 1 }) : Reflect.get(t, k, o) }));
+    Object.defineProperty(R, 'kaart', { value: K, writable: true, enumerable: true, configurable: true });
+    K.wortel = R;
+    return R;
+  }, d => { delete d.kaart.wortel.kaart; }), 'kaart:2>3');
+  /* ... en met een array-wortel waarvan de getter twee lagen hoger staat,
+     op Object.prototype: het directe prototype heeft hem niet. */
+  assert.equal(tweeling(() => {
+    const K = { a: 1 }, R = [];
+    Object.defineProperty(R, 'kaartA', { value: K, writable: true, enumerable: true, configurable: true });
+    K.wortel = R;
+    Object.defineProperty(Object.prototype, 'kaartA', { configurable: true, get() { K.extra = 1; return K; } });
+    return R;
+  }, d => { try { delete d.kaartA.wortel.kaartA; } finally { delete Object.prototype.kaartA; } }), 'kaartA:2>3');
+  /* De globale van een vm-context als kind (open grens): de setter van de
+     zandbak vervangt de collectie, dus na de write is zij een ander object.
+     Zonder de vergelijking n === w in meldNa gaf kant A kaart:2>2. */
+  assert.equal(tweeling(() => {
+    const ruw = { kaart: { a: 1 } }, zandbak = {};
+    Object.defineProperty(zandbak, 'x', { configurable: true, enumerable: true, set() { ruw.kaart = { p: 1, q: 2, r: 3 }; } });
+    ruw.kaart.g = Object.setPrototypeOf(require('node:vm').runInContext('this', require('node:vm').createContext(zandbak)), null);
+    return ruw;
+  }, d => { d.kaart.g.x = 1; }), 'kaart:2>3');
   /* Een collectie achter een getter: na de write een ander object. */
   assert.equal(tweeling(() => {
     const X = { a: 1, o: {} }, Y = { a: 1, b: 2, c: 3 };
@@ -466,9 +591,9 @@ test('elke wacht heeft een geval waarin afleiden zonder hem een ander feit gaf',
   }), 'w:3>2');
 });
 
-test('de route: een kaart wordt een keer per val geteld, en een idem-registratie meldt hetzelfde', () => {
-  const tellen = (k, fn) => {
-    const ruw = { payIdem: { _keys: [], sub: { a: 1 } } };
+test('de route: een kaart met Object.prototype of null als prototype wordt een keer per val geteld, en een idem-registratie meldt hetzelfde', () => {
+  const tellen = (k, fn, proto) => {
+    const ruw = { payIdem: Object.assign(Object.create(proto), { _keys: [], sub: { a: 1 } }) };
     for (let i = 0; i < 40; i++) { ruw.payIdem['s' + i] = { ok: true }; ruw.payIdem._keys.push('s' + i); }
     const p = (k === 'A' ? nieuw : oud).bewaak(ruw);
     const echt = Object.keys;
@@ -483,18 +608,22 @@ test('de route: een kaart wordt een keer per val geteld, en een idem-registratie
     s.nieuw = { ok: true };
     s.nieuw = { ok: true, herhaald: true };
     s.sub.a = 2;
+    s.sub.length = 'lang';
     for (const weg of s._keys.splice(0, 2)) delete s[weg];
   };
-  const a = tellen('A', idem), b = tellen('B', idem);
-  assert.equal(a.feiten, b.feiten);
-  assert.equal(a.feiten.split(' ').length, b.feiten.split(' ').length);
-  /* push: index en length (2 vallen); twee writes op de collectie; een
-     geneste write; splice(0, 2) op 41: 39 verschuivingen, 2 deletes en
-     length; twee deletes op de collectie. */
-  const vallen = 2 + 2 + 1 + 39 + 2 + 1 + 2;
-  assert.equal(b.n, 2 * vallen, 'de oude weg telt twee keer per val');
-  assert.equal(a.n, vallen, 'de nieuwe weg telt een keer per val');
-  assert.equal(a.feiten.split(' ')[0], 'payIdem:42>42');
-  assert.match(a.feiten, /payIdem:42>43 payIdem:43>43 payIdem:43>43 /);
-  assert.match(a.feiten, /payIdem:43>42 payIdem:42>41$/);
+  for (const proto of [Object.prototype, null]) {
+    const a = tellen('A', idem, proto), b = tellen('B', idem, proto);
+    assert.equal(a.feiten, b.feiten);
+    assert.equal(a.feiten.split(' ').length, b.feiten.split(' ').length);
+    /* push: index en length (2 vallen); twee writes op de collectie; twee
+       geneste writes, waarvan een 'length' met tekst op een gewoon object;
+       splice(0, 2) op 41: 39 verschuivingen, 2 deletes en length; twee
+       deletes op de collectie. */
+    const vallen = 2 + 2 + 2 + 39 + 2 + 1 + 2;
+    assert.equal(b.n, 2 * vallen, 'de oude weg telt twee keer per val');
+    assert.equal(a.n, vallen, 'de nieuwe weg telt een keer per val');
+    assert.equal(a.feiten.split(' ')[0], 'payIdem:42>42');
+    assert.match(a.feiten, /payIdem:42>43 payIdem:43>43 payIdem:43>43 /);
+    assert.match(a.feiten, /payIdem:43>42 payIdem:42>41$/);
+  }
 });

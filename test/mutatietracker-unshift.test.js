@@ -15,6 +15,14 @@
    en anders even vaak als kant B. Zonder die tweede eis zou een slag die nooit
    snel loopt hier ook slagen.
 
+   Daarnaast vaste gevallen die de reeksen niet maken. Drie staan tegen
+   dezelfde oude weg: een index-setter die zelf in de collectie schrijft, en
+   een vreemde en een ingetrokken Proxy als element. Een pint dat een proxy
+   van een eerdere bewaak() niets meldt bij de wereld van nu. En twee pinnen
+   een open grens uit de kop van mutatietracker-slag.js: een spreiding van
+   50.000 argumenten slaagt (waar de grens ligt, is hier niet getoetst), en
+   de opgehaalde functie heeft length 0.
+
    Draai: node --test test/mutatietracker-unshift.test.js */
 'use strict';
 const test = require('node:test');
@@ -289,7 +297,95 @@ test('de slag liep echt: een gewone lijst meldt een keer en bewaart ruwe rijen',
   assert.equal(tracker.serialiseerVoorOpslag(p.lijst), '[{"id":"x"},{"id":"b"},{"id":0},{"id":1},{"id":2},3]');
   assert.equal(p.lijst.unshift, p.lijst.unshift, 'een vervanger per proxy');
   assert.notEqual(p.lijst.unshift, ORIG);
+  assert.deepEqual([p.lijst.unshift.length, ORIG.length], [0, 1], 'open grens (d): length 0, het origineel heeft 1');
   assert.equal(p.lijst.push, Array.prototype.push, 'andere methoden blijven wat ze waren');
+});
+
+/* Vaste tweeling: unshift('n') op ruw.n langs de nieuwe weg (kant A) en op
+   ruw.o langs de oude weg (kant B, via oudeGet), in een wortel. Geeft per
+   kant de uitkomst, het logboek en de feiten (aantal, eerste voorLengte,
+   laatste naLengte), en de vuile collecties. */
+function vast(ruw, opzet) {
+  const p = tracker.bewaak(ruw);
+  if (opzet) for (const c of ['n', 'o']) opzet(p, c);
+  tracker.bevestig(tracker.snapshot());
+  feiten.length = 0; logboek.A.length = 0; logboek.B.length = 0;
+  const uit = {};
+  for (const [k, c] of [['A', 'n'], ['B', 'o']]) {
+    kant = k;
+    try { uit[k] = uitkomst(() => k === 'A' ? p[c].unshift('n') : Reflect.apply(oudeGet(ruw[c], p[c]), p[c], ['n'])); }
+    finally { kant = null; }
+  }
+  return { A: { uit: uit.A, log: logboek.A.slice(), feiten: feitenVan('n')[''] },
+    B: { uit: uit.B, log: logboek.B.slice(), feiten: feitenVan('o')[''] },
+    vuil: tracker.snapshot().map(x => x.collectie).sort() };
+}
+
+test('een index-setter die zelf in de collectie schrijft, loopt de oude weg: evenveel feiten, eerste voorLengte 3, laatste naLengte 4', () => {
+  const ruw = { n: ['a', 'b', 'c'], o: ['a', 'b', 'c'] };
+  const r = vast(ruw, (p, c) => {
+    let eens = false;
+    Object.defineProperty(p[c], '1', { configurable: true, enumerable: true,
+      set(v) {
+        Object.defineProperty(this, '1', { value: v, writable: true, enumerable: true, configurable: true });
+        if (!eens) { eens = true; p[c].push('z'); }
+      } });
+  });
+  assert.deepEqual(r.A, r.B);
+  /* Zonder de markering liep kant A in een slag en meldde de push van de
+     setter eerst: drie feiten, eerste voorLengte 4. */
+  assert.deepEqual(r.A, { uit: { w: 4 }, log: [], feiten: { n: 7, van: 3, naar: 4 } });
+  assert.deepEqual(r.vuil, ['n', 'o']);
+  assert.deepStrictEqual(ruw.n, ruw.o);
+  assert.deepStrictEqual(ruw.n, ['n', 'a', undefined, 'c']);
+});
+
+test('een vreemde of een ingetrokken Proxy als element loopt de oude weg: dezelfde vallen, dezelfde fout', () => {
+  const vreemdElement = () => new Proxy({ id: 7 }, {
+    get(t, k, o) { log('element-get', String(k)); return Reflect.get(t, k, o); },
+    getPrototypeOf(t) { log('element-proto'); return Reflect.getPrototypeOf(t); } });
+  const ruw = { n: [vreemdElement()], o: [vreemdElement()] }, eerst = [ruw.n[0], ruw.o[0]];
+  const r = vast(ruw);
+  assert.deepEqual(r.A, r.B);
+  /* De get-val van de tracker vraagt het prototype twee keer en leest het
+     merk NIET_VOLGEN; in een slag liep er geen val en was er een feit. */
+  assert.deepEqual(r.A, { uit: { w: 2 }, feiten: { n: 3, van: 1, naar: 2 },
+    log: ['element-proto', 'element-proto', 'element-get Symbol(rtg.db.nietVolgen)'] });
+  assert.deepEqual([ruw.n[0], ruw.o[0], ruw.n[1] === eerst[0], ruw.o[1] === eerst[1]], ['n', 'n', true, true]);
+
+  const dood = () => { const { proxy, revoke } = Proxy.revocable({ id: 9 }, {}); revoke(); return proxy; };
+  const ruw2 = { n: [dood()], o: [dood()] };
+  const r2 = vast(ruw2);
+  assert.deepEqual(r2.A, r2.B);
+  /* De get-val gooit bij het eerste element; in een slag slaagde de unshift. */
+  assert.deepEqual(r2.A, { uit: { fout: 'TypeError' }, log: [], feiten: undefined });
+  assert.deepEqual(r2.vuil, []);
+  assert.deepEqual([ruw2.n.length, ruw2.o.length], [1, 1]);
+});
+
+test('een proxy van een eerdere bewaak() die pas daarna unshift leest, meldt niets en maakt niets vuil', () => {
+  const r1 = { c: [1, 2] }, oud = tracker.bewaak(r1).c;
+  tracker.bewaak({ c: [3] });
+  feiten.length = 0;
+  assert.equal(oud.unshift(0), 3);
+  assert.deepEqual(r1.c, [0, 1, 2], 'de oude wereld zelf verandert wel');
+  assert.deepEqual(feiten, []);
+  assert.deepEqual(tracker.snapshot(), []);
+});
+
+test('een spreiding van 50.000 argumenten slaagt op de snelle weg en op de terugval', () => {
+  const args = Array.from({ length: 50000 }, (_, i) => i);
+  const ruw = { snel: [{ id: 1 }], terug: [{ id: 1 }] };
+  const p = tracker.bewaak(ruw);
+  ruw.terug.push(p.terug[0]);   // een trackerproxy als element: de terugval
+  tracker.bevestig(tracker.snapshot());
+  feiten.length = 0;
+  assert.equal(p.snel.unshift(...args), 50001);
+  assert.deepEqual(feiten, [{ collectie: 'snel', voorLengte: 1, naLengte: 50001 }]);
+  feiten.length = 0;
+  assert.equal(p.terug.unshift(...args), 50002);
+  assert.equal(feiten.length, 50003, 'de terugval meldt per stap');
+  assert.deepEqual([ruw.snel[0], ruw.snel[49999], ruw.terug[0], ruw.terug[49999]], [0, 49999, 0, 49999]);
 });
 
 test('txVoegToe houdt in byRef, byKlant en byZaak dezelfde proxy als db.data.orders[0]', () => {

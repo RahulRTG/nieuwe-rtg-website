@@ -110,14 +110,14 @@ function bewaak(data) {
       },
       set(doel, sleutel, waardeNieuw) {
         const w = data[naam], voor = lengte(w), v = ruw(waardeNieuw);
-        const d = slag.zetVerschil(w, doel, sleutel, v);
+        const d = slag.zetVerschil(w, doel, sleutel, v, data, naam);
         const ok = Reflect.set(doel, sleutel, v, doel);
         if (ok) meldNa(naam, voor, w, d);
         return ok;
       },
       deleteProperty(doel, sleutel) {
         const bestond = Object.prototype.hasOwnProperty.call(doel, sleutel);
-        const w = data[naam], voor = lengte(w), d = slag.wegVerschil(w, doel, sleutel);
+        const w = data[naam], voor = lengte(w), d = slag.wegVerschil(w, doel, sleutel, data, naam);
         const ok = Reflect.deleteProperty(doel, sleutel);
         if (ok && bestond) meldNa(naam, voor, w, d);
         return ok;

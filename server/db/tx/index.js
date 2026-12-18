@@ -78,9 +78,12 @@ function txVoegToe(naam, t, opties) {
   if (!Array.isArray(db.data[naam])) db.data[naam] = [];
   const achteraan = !!(opties && opties.achteraan), arr = db.data[naam];
   /* LUI (alleen payBoekingen, ./namen.js): een al verouderde index bouwen we
-     niet op voor een rij. De volgende lezer bouwt via txZorg dezelfde (txBouw
-     houdt per sleutel de eerste, nieuwste rij). De null onderaan moet: anders
-     lijkt een oude index met toevallig de goede lengte weer geldig. */
+     niet op voor een rij. De volgende lezer bouwt hem via txZorg (txBouw
+     houdt per sleutel de eerste, nieuwste rij). Gooit die herbouw (een rij
+     met een getter die gooit; JSON.parse maakt geen getters), dan nu bij die
+     lezer en niet bij de schrijver: de nieuwe rij staat er dan al in. De null
+     onderaan moet: anders lijkt een oude index met toevallig de goede lengte
+     weer geldig. */
   const lui = !!(opties && opties.lui) && !achteraan && verouderd(txStaat[naam], arr);
   const st = lui ? null : txZorg(naam);
   if (lui) { arr.unshift(t); t = arr[0]; } else {

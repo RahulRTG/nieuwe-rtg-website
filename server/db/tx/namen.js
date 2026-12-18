@@ -66,10 +66,10 @@ module.exports = ({ txMetRef, txVanKlant, txVanZaak, txVoegToe }) => {
      tussen twee leden verwijst nergens naar). Zie ./collecties.js. */
   const PAYBOEK_CAP = Math.max(1, Number(process.env.TX_PAYBOEKINGEN_CAP || 50000));
   const payBoekingMetId = id => txMetRef('payBoekingen', id);
-  /* LUI: een verouderde index pas bij een lezing herbouwen (./index.js). Elke
-     betaling vervangt deze lijst, dus anders bouwde elke betaling hem voor
-     niemand. Alleen hier: elders kan een rij op dezelfde lengte op haar plek
-     vervangen worden, en dat ziet een luie herbouw wel en de gretige index niet. */
+  /* LUI: een verouderde index pas bij een lezing herbouwen (./index.js). Ook
+     hier ziet een luie herbouw een rij die op haar plek is vervangen of een
+     andere sleutel kreeg, en de gretige index niet. Dat mag alleen omdat
+     payBoekingMetId geen aanroeper heeft. Wie hem gaat lezen, weegt dit opnieuw. */
   const payBoekingenVoegToe = b => txVoegToe('payBoekingen', b, { cap: PAYBOEK_CAP, lui: true });
 
   return {

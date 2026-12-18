@@ -53,8 +53,12 @@ console.warn = () => {};   // elke kap meldt zich; de uitvoer is alleen de JSON-
 
   /* Aanloop: een rij met een spion op `id`, dan tien keer de lijst vervangen
      (zoals de publicatie na elke betaling doet) en een boeking toevoegen. De
-     gretige weg herbouwt dan elke keer en leest de spion; de luie niet. Zo
-     bewijst de uitvoer dat de tweeling echt de andere weg nam. */
+     gretige weg herbouwt bij elke toevoeging en leest dan de spion; de luie
+     weg herbouwt niet. In stand 'kap' valt de spion bij de zevende toevoeging
+     buiten de grens: het wegschrijven van de staart leest hem dan op beide
+     wegen een keer, en daarna staat hij niet meer in de lijst. Gemeten: lui 1
+     en gretig 8 in stand 'kap', lui 0 en gretig 10 in stand 'grootboek'. Aan
+     dat verschil ziet de toets dat de tweeling echt de andere weg nam. */
   let spion = 0;
   db.data.payBoekingen = [{ get id() { spion++; return 'PB-SPION'; }, soort: 'overdracht', van: 'lid:s',
     naar: 'lid:s', centen: 1, ref: null, at: new Date(BASIS - 1000).toISOString() }];

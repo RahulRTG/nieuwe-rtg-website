@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-18T22:16:03.354Z",
-  "commit": "42fc8c18a",
+  "op": "2026-12-18T22:37:24.770Z",
+  "commit": "16c68fe0a",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4865,6 +4865,7 @@
     "server/routes/supplier/kassa/verkoop.js",
     "server/routes/supplier/ketenchat.js",
     "server/routes/supplier/keuken.js",
+    "server/routes/supplier/marketing-uitgangen.js",
     "server/routes/supplier/marketing.js",
     "server/routes/supplier/menukaart.js",
     "server/routes/supplier/modebezorg.js",
@@ -4889,6 +4890,7 @@
     "server/routes/supplier/retour.js",
     "server/routes/supplier/salon.js",
     "server/routes/supplier/salon/claims.js",
+    "server/routes/supplier/salon/plaats.js",
     "server/routes/supplier/salon/profiel.js",
     "server/routes/supplier/salon/publiceren.js",
     "server/routes/supplier/samenwerking.js",
@@ -40837,37 +40839,37 @@
   {
    "route": "POST /api/supplier/marketing/agent",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 48,
+   "regel": 50,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/balie",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 32,
+   "regel": 34,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/balie/beslis",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 42,
+   "regel": 44,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/balie/voorstel",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 37,
+   "regel": 39,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/dossier",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 22,
+   "regel": 24,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/dossier/zet",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 27,
+   "regel": 29,
    "samengesteld": false
   },
   {
@@ -42511,7 +42513,7 @@
   {
    "route": "POST /api/supplier/salon/deal",
    "bestand": "server/routes/supplier/salon/publiceren.js",
-   "regel": 72,
+   "regel": 59,
    "samengesteld": false
   },
   {
@@ -42529,13 +42531,13 @@
   {
    "route": "POST /api/supplier/salon/poll",
    "bestand": "server/routes/supplier/salon/publiceren.js",
-   "regel": 74,
+   "regel": 61,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/salon/post",
    "bestand": "server/routes/supplier/salon/publiceren.js",
-   "regel": 7,
+   "regel": 8,
    "samengesteld": false
   },
   {

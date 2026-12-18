@@ -565,8 +565,10 @@ test('gooit de save van de veegroute, dan komt de melding toch, en maakt een ver
    al vast. De route meldt dan wat de poort vastlegde (`vastgelegd`, de kop
    van server/bewaarjournaal.js), zegt dat er mogelijk meer uit andere takken
    ging, en geeft de fout door. Hier gooit een item in notifications waarvan
-   de datum bij het lezen gooit: een `at` zonder prototype, of een getter die
-   iets ERBIJ hangt aan Object.prototype, alleen tijdens de route. De verlopen
+   de datum bij het lezen gooit: een `at` zonder prototype, of een `at` die
+   zelf een object is, met een getter voor Symbol.toPrimitive die ERBIJ hangt
+   aan Object.prototype, alleen tijdens de route. (Een `at` die daar ERBIJ
+   hangt, leest de veeg niet: zie de toets daarvoor hieronder.) De verlopen
    sollicitatie ging er in het geheugen al uit en telt niet mee. Met een
    beveiliging die zelf niet bewaart, staat hij nog in SQL tot de volgende
    volle save; met de echte beveiliging (server/beveiliging.js) legt de save
@@ -579,12 +581,13 @@ test('gooit de save van de veegroute, dan komt de melding toch, en maakt een ver
 test('gooit veeg() na de journaalbatch, dan meldt de route wat de poort vastlegde en geeft hij de fout door', async t => {
   const keten = require('../server/lib/keten');
   const oud = keten.schakel({ at: geleden(400), wie: 'oud' }, null, 1), sol = { at: geleden(400) };
-  const getter = () => Object.defineProperty(Object.prototype, 'at', { configurable: true, get() { throw new Error('getter op Object.prototype.at'); } });
+  const getter = () => Object.defineProperty(Object.prototype, Symbol.toPrimitive, { configurable: true,
+    get() { if (Object.hasOwn(this, 'als')) throw new Error('getter op Object.prototype[Symbol.toPrimitive]'); } });
   const melding = n => ['bewaartermijnen-geveegd', 'waarschuwing',
     n + ' item(s) verwijderd omdat ze over hun bewaartermijn waren. De veeg brak af; mogelijk ging er meer weg uit andere takken.'];
   for (const [geval, journaal, item, fout, gemeld] of [
     ['een datum zonder prototype', [oud], { at: Object.create(null) }, /primitive/, 1],
-    ['een getter op Object.prototype', [oud], { title: 'zonder datum' }, /getter op Object\.prototype\.at/, 1],
+    ['een getter op Object.prototype', [oud], { at: { als: 'object' } }, /getter op Object\.prototype\[Symbol\.toPrimitive\]/, 1],
     ['geen verlopen journaalstaart', [], { at: Object.create(null) }, /primitive/, 0],
     ['de batch zakt', [oud], { at: Object.create(null) }, /batch zakt/, 0],
     ['de echte beveiliging', [oud], { at: Object.create(null) }, /primitive/, 1],
@@ -612,7 +615,7 @@ test('gooit veeg() na de journaalbatch, dan meldt de route wat de poort vastlegd
       const veeg = veegroute(p, { save: Object.assign(() => p.save(), { audit }), beveilig });
       if (geval === 'een getter op Object.prototype') getter();
       try { await assert.rejects(veeg({ bevestig: 'WIS' }), fout, 'de route geeft de fout door'); }
-      finally { delete Object.prototype.at; }
+      finally { delete Object.prototype[Symbol.toPrimitive]; }
       if (echt) {
         const sql = (p.lees('techniek').beveiliging || []).map(m => [m.type, m.ernst, m.tekst]);
         assert.deepEqual(sql, [melding(1)], 'de echte beveiliging bewaarde de melding');
@@ -672,4 +675,193 @@ test('de journaalveeg rekent in de transactie met dezelfde grens, en een regel p
     'alleen de regel voor de grens gaat weg, met de grens van `nu`');
   assert.deepEqual(veeg(undefined), { gedaan: [['handelingLog', 0, undefined]], vastgelegd: 0, na: undefined }, 'zonder lijst snoeit en telt de rewrite niets');
   assert.equal(lijst.length, 3, 'de lijst zelf is niet aangeraakt');
+});
+
+/* WAT ERBIJ HANGT AAN OBJECT.PROTOTYPE, tijdens de veegroute (de kop van
+   server/bewaarjournaal.js). Met een accessor `reden` daar (een getter, en
+   een setter die niets doet) telt een geslaagde journaalsnoei niet als
+   overgeslagen: de regels van journalen() hebben geen prototype. De route
+   meldt de snoei, schrijft log.warn en doet zijn save, precies zoals
+   zonder accessor. */
+test('een reden die ERBIJ hangt aan Object.prototype verbergt geen journaalsnoei', async t => {
+  for (const geval of ['een accessor op Object.prototype.reden', 'zonder accessor']) {
+    await t.test(geval, async st => {
+      const keten = require('../server/lib/keten');
+      const p = require('./lib/audit-rijen-fixture')(st, { handelingLog: [keten.schakel({ at: geleden(400), wie: 'oud' }, null, 1)] });
+      p.handeling().noteer({ wie: 'a', methode: 'POST', pad: '/p', status: 200 });
+      const meldingen = [], { log } = require('../server/log'), warn = st.mock.method(log, 'warn', () => {});
+      let saves = 0;
+      const veeg = veegroute(p, { save: Object.assign(() => { saves++; p.save(); }, { audit: p.save.audit }),
+        beveilig: { meld: (soort, ernst, tekst) => meldingen.push(tekst) } });
+      if (geval !== 'zonder accessor') Object.defineProperty(Object.prototype, 'reden', { configurable: true, get: () => 'x', set() {} });
+      let r;
+      try { r = await veeg({ bevestig: 'WIS' }); } finally { delete Object.prototype.reden; }
+      assert.deepEqual([r.totaal, tellingen(r.gedaan), r.overgeslagen], [1, { handelingLog: 1 }, []]);
+      assert.deepEqual(meldingen, ['1 item(s) verwijderd omdat ze over hun bewaartermijn waren.']);
+      assert.deepEqual([warn.mock.calls.length, saves], [1, 1], 'een log.warn en de save van de route');
+      assert.deepEqual(p.lees('handelingLog').map(x => x.wie), ['a'], 'de snoei staat vast');
+    });
+  }
+});
+
+/* Een datum telt alleen als eigen veld van het item (datumVan in
+   server/bewaarjournaal.js). Een getter `at` die ERBIJ hangt aan
+   Object.prototype en een oude datum geeft, maakt een item zonder datum
+   niet verlopen: niet in het rapport, niet in een levend journaal (daar
+   stopt de regel zonder datum de telling nog steeds) en niet in een andere
+   tak. Een item met een eigen oude datum gaat wel weg. */
+test('een datum die ERBIJ hangt aan Object.prototype maakt een item zonder datum niet verlopen', async t => {
+  const p = require('./lib/audit-rijen-fixture')(t, { notifications: { x: [{ title: 'zonder datum' }] }, applications: { v: [{ at: geleden(400) }] } });
+  const sec = p.save.audit.open('securityLog');
+  for (const rij of [{ wie: 'zonder' }, { at: geleden(1), wie: 'vers' }]) sec.append(() => rij);
+  const meldingen = [], { log } = require('../server/log');
+  t.mock.method(log, 'warn', () => {});
+  const veeg = veegroute(p, { save: Object.assign(() => p.save(), { audit: p.save.audit }),
+    beveilig: { meld: (soort, ernst, tekst) => meldingen.push(tekst) } });
+  Object.defineProperty(Object.prototype, 'at', { configurable: true, get: () => geleden(400) });
+  let rapport, r;
+  try { rapport = bt.rapport(p.db); r = await veeg({ bevestig: 'WIS' }); } finally { delete Object.prototype.at; }
+  assert.deepEqual(Object.fromEntries(rapport.regels.filter(x => x.verlopen).map(x => [x.tak, x.verlopen])), { applications: 1 },
+    'het rapport telt alleen het item met een eigen oude datum');
+  assert.deepEqual([tellingen(r.gedaan), r.overgeslagen], [{ applications: 1 }, []]);
+  assert.deepEqual(p.lees('securityLog').map(x => x.wie), ['vers', 'zonder'], 'de journaalregel zonder datum blijft staan');
+  assert.deepEqual(p.lees('notifications'), { x: [{ title: 'zonder datum' }] }, 'het item zonder datum blijft staan');
+  assert.deepEqual(p.lees('applications'), { v: [] }, 'het item met een eigen oude datum is weg');
+  assert.deepEqual(meldingen, ['1 item(s) verwijderd omdat ze over hun bewaartermijn waren.']);
+});
+
+/* `bevestig` telt alleen als eigen veld van de body (server/routes/techniek/
+   bewaren.js). Een 'WIS' die ERBIJ hangt aan Object.prototype, als gewoon
+   veld of als getter, maakt bij een eigen body {} van een proef geen echte
+   ronde: de bewaarveeg wist niets, vraagt geen passkey en meldt niets, en
+   de gezinnenveeg krijgt echt: false. Met een eigen 'WIS' is het wel de
+   echte ronde. */
+test('een bevestiging die ERBIJ hangt aan Object.prototype maakt van een proef geen echte ronde', async t => {
+  const sol = { at: geleden(400) }, p = require('./lib/audit-rijen-fixture')(t, { applications: { v: [sol] } });
+  const routes = {}, door = (req, res, next) => next(), meldingen = [], eisen = [], gezinnen = [];
+  require('../server/routes/techniek/bewaren')({ app: { post: (pad, ...h) => { routes[pad] = h.at(-1); } }, db: p.db,
+    save: p.save, techAuth: door, eigenaarAlleen: door, sessieSleutel: () => 's',
+    zwaar: { eis: async (u, actie) => { eisen.push(actie); return {}; } },
+    beveilig: { meld: (soort) => meldingen.push(soort) },
+    kern: { rtf: { gezinBewaren: { veeg: ({ echt }) => { gezinnen.push(echt); return { echt, gewist: 0 }; } } } } });
+  const roep = async (pad, body) => { let uit; await routes[pad]({ body, techUser: { id: 'eigenaar' } }, { json: x => { uit = x; } }); return uit; };
+  for (const [vorm, d] of [['getter', { get: () => 'WIS' }], ['gewoon veld', { value: 'WIS', writable: true }]]) {
+    Object.defineProperty(Object.prototype, 'bevestig', { configurable: true, ...d });
+    let proef;
+    try { proef = await roep('/api/techniek/bewaren/veeg', {}); await roep('/api/techniek/bewaren/gezinnen', {}); }
+    finally { delete Object.prototype.bevestig; }
+    assert.equal(proef.echt, false, vorm);
+    assert.match(proef.uitleg, /PROEF/);
+    assert.deepEqual([eisen, meldingen, gezinnen.splice(0)], [[], [], [false]], vorm + ': geen passkey, geen melding, en de gezinnen als proef');
+    assert.deepEqual([p.lees('applications'), p.db.data.applications], [{ v: [sol] }, { v: [sol] }], vorm + ': niets gewist');
+  }
+  assert.equal((await roep('/api/techniek/bewaren/veeg', { bevestig: 'WIS' })).echt, true, 'een eigen WIS is de echte ronde');
+  assert.deepEqual([eisen, meldingen, p.lees('applications')], [['eigenaar-bewaarveeg'], ['bewaartermijnen-geveegd'], { v: [] }]);
+});
+
+/* Ook `body` telt alleen als eigen veld van het verzoek (server/routes/
+   techniek/bewaren.js), en de bytes van het lichaam alleen als eigen veld
+   van het verzoek (leesBody in server/web/body.js). Elk geval gaat door
+   web.json(), over HTTP/1. Een POST zonder lichaam laat req.body ongezet;
+   dat is een proef, ook met een body die als gewoon veld ERBIJ hangt aan
+   Object.prototype, zoals een vervuiling met
+   {"__proto__":{"body":{"bevestig":"WIS"}}}. Een body null is een proef,
+   zonder TypeError. Een proef met lichaam {} blijft een proef als er bytes
+   met 'WIS' als gewoon veld ERBIJ hangen op
+   Object.prototype._rtgProxyBody. Een proef met lichaam {} blijft ook een
+   proef als er een accessor op body ERBIJ hangt die een body met 'WIS'
+   teruggeeft, met een setter die slikt of zonder setter: web.json() zet
+   het lichaam als eigen veld, zonder te gooien. Telkens: geen passkey,
+   geen melding, de gezinnen als proef, niets gewist.
+   Een eigen lichaam met 'WIS' is de echte ronde. */
+test('een verzoek zonder eigen body, of met lichaamsbytes die ERBIJ hangen, blijft een proef', async t => {
+  const { EventEmitter } = require('node:events'), web = require('../server/web/body');
+  const verzoek = lichaam => Object.assign(new EventEmitter(), { method: 'POST', httpVersionMajor: 1, techUser: { id: 'eigenaar' },
+    headers: lichaam == null ? {} : { 'content-type': 'application/json', 'content-length': String(Buffer.byteLength(lichaam)) } });
+  const proefWIS = Buffer.from('{"bevestig":"WIS"}');
+  for (const [geval, lichaam, erbij] of [
+    ['zonder lichaam', null, null],
+    ['body null', null, null],
+    ['een body ERBIJ', null, ['body', { bevestig: 'WIS' }]],
+    ['lichaamsbytes ERBIJ', '{}', ['_rtgProxyBody', proefWIS]],
+    ['een body-accessor ERBIJ die de toewijzing slikt', '{}', ['body', { bevestig: 'WIS' }, { set() {} }]],
+    ['een body-getter ERBIJ zonder setter', '{}', ['body', { bevestig: 'WIS' }, {}]],
+    ['een eigen WIS', '{"bevestig":"WIS"}', null]]) {
+    await t.test(geval, async st => {
+      const sol = { at: geleden(400) }, p = require('./lib/audit-rijen-fixture')(st, { applications: { v: [sol] } });
+      const routes = {}, door = (req, res, next) => next(), meldingen = [], eisen = [], gezinnen = [];
+      require('../server/routes/techniek/bewaren')({ app: { post: (pad, ...h) => { routes[pad] = h.at(-1); } }, db: p.db,
+        save: p.save, techAuth: door, eigenaarAlleen: door, sessieSleutel: () => 's',
+        zwaar: { eis: async (u, actie) => { eisen.push(actie); return {}; } },
+        beveilig: { meld: (soort) => meldingen.push(soort) },
+        kern: { rtf: { gezinBewaren: { veeg: ({ echt }) => { gezinnen.push(echt); return { echt, gewist: 0 }; } } } } });
+      const roep = async pad => {
+        const req = verzoek(lichaam);
+        await new Promise((ok, nee) => {
+          web.json({ limit: '8mb' })(req, {}, e => (e ? nee(e) : ok()));
+          if (lichaam != null) setImmediate(() => { req.emit('data', Buffer.from(lichaam)); req.emit('end'); });
+        });
+        if (geval === 'body null') req.body = null;
+        let uit;
+        await routes[pad](req, { json: x => { uit = x; } });
+        return uit;
+      };
+      if (erbij && erbij[2]) Object.defineProperty(Object.prototype, erbij[0], { configurable: true, get: () => erbij[1], ...erbij[2] });
+      else if (erbij) Object.prototype[erbij[0]] = erbij[1];   // een gewoon veld, zoals een vervuiling het neerzet
+      let veeg;
+      try { veeg = await roep('/api/techniek/bewaren/veeg'); await roep('/api/techniek/bewaren/gezinnen'); }
+      finally { if (erbij) delete Object.prototype[erbij[0]]; }
+      if (geval === 'een eigen WIS') {
+        assert.equal(veeg.echt, true);
+        assert.deepEqual([eisen, meldingen, gezinnen], [['eigenaar-bewaarveeg', 'eigenaar-bewaarveeg'], ['bewaartermijnen-geveegd'], [true]]);
+        assert.deepEqual([p.lees('applications'), p.db.data.applications], [{ v: [] }, { v: [] }]);
+        return;
+      }
+      assert.equal(veeg.echt, false);
+      assert.match(veeg.uitleg, /PROEF/);
+      assert.deepEqual([eisen, meldingen, gezinnen], [[], [], [false]], 'geen passkey, geen melding, en de gezinnen als proef');
+      assert.deepEqual([p.lees('applications'), p.db.data.applications], [{ v: [sol] }, { v: [sol] }], 'niets gewist');
+    });
+  }
+});
+
+/* Een null-item in een tak (datumVan in server/bewaarjournaal.js): het
+   heeft geen datum, dus het blijft staan, en rapport en veeg gooien niet. */
+test('een null-item in een tak blijft staan, en rapport en veeg gooien niet', () => {
+  const db = { data: { securityLog: [null, { at: geleden(730) }], notifications: { x: [null, { at: geleden(400) }] } } };
+  const rapport = bt.rapport(db);
+  assert.deepEqual(Object.fromEntries(rapport.regels.filter(x => x.verlopen).map(x => [x.tak, [x.totaal, x.verlopen]])),
+    { securityLog: [2, 1], notifications: [2, 1] });
+  assert.deepEqual(tellingen(bt.veeg(db, { echt: true }).gedaan), { securityLog: 1, notifications: 1 });
+  assert.deepEqual(db.data, { securityLog: [null], notifications: { x: [null] } }, 'het null-item blijft staan');
+});
+
+/* Een EIGEN datum die zelf een object is, zet Date.parse om, en dat leest
+   een getter voor Symbol.toPrimitive die ERBIJ hangt aan Object.prototype
+   (de kop van server/bewaarjournaal.js). Geeft die een datum over de
+   termijn, dan geldt het item als verlopen: het rapport telt het en een
+   echte veeg wist het, in een lijst, in een kaart van lijsten en als
+   oudste regel van een levend journaal (via de journaalpoort). Zonder die
+   haak heeft zo'n item geen bruikbare datum en blijft het staan. */
+test('een eigen datum die een object is, geldt als verlopen als een Symbol.toPrimitive die ERBIJ hangt een oude datum geeft', t => {
+  const object = () => ({ at: { als: 'object' } }), vers = { at: geleden(1) };
+  const db = () => ({ data: { securityLog: [vers, object()], notifications: { x: [object(), vers] } } });
+  const zonder = db();
+  assert.deepEqual(bt.veeg(zonder, { echt: true }).gedaan, [], 'zonder haak blijft het staan');
+  const met = db();
+  Object.defineProperty(Object.prototype, Symbol.toPrimitive, { configurable: true,
+    get() { if (Object.hasOwn(this, 'als')) return () => geleden(400); } });
+  let rapport, r;
+  try { rapport = bt.rapport(met); r = bt.veeg(met, { echt: true }); } finally { delete Object.prototype[Symbol.toPrimitive]; }
+  assert.deepEqual(Object.fromEntries(rapport.regels.filter(x => x.verlopen).map(x => [x.tak, x.verlopen])), { securityLog: 1, notifications: 1 });
+  assert.deepEqual(tellingen(r.gedaan), { securityLog: 1, notifications: 1 });
+  assert.deepEqual(met.data, { securityLog: [vers], notifications: { x: [vers] } }, 'de veeg wiste het');
+
+  const p = require('./lib/audit-rijen-fixture')(t, {}), sec = p.save.audit.open('securityLog');
+  for (const rij of [{ at: { als: 'object' }, wie: 'object' }, { at: geleden(1), wie: 'vers' }]) sec.append(() => rij);
+  Object.defineProperty(Object.prototype, Symbol.toPrimitive, { configurable: true,
+    get() { if (Object.hasOwn(this, 'als')) return () => geleden(400); } });
+  try { r = bt.veeg(p.db, { echt: true, audit: p.save.audit }); } finally { delete Object.prototype[Symbol.toPrimitive]; }
+  assert.deepEqual([tellingen(r.gedaan), r.overgeslagen], [{ securityLog: 1 }, []]);
+  assert.deepEqual(p.lees('securityLog').map(x => x.wie), ['vers'], 'de poort snoeide de regel in SQL');
 });

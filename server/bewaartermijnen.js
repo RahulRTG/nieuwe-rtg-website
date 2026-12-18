@@ -42,8 +42,8 @@
 const { BELEID: GEWONE_TERMIJNEN, DAG } = require('./bewaarbeleid');
 const { EIGEN_REGIE } = require('./bewaarbeleid-eigenregie');
 const BELEID = GEWONE_TERMIJNEN.concat(EIGEN_REGIE);
-// msVan: een datum als milliseconden, of NaN; gedeeld met de journaalveeg
-const { journalen, msVan } = require('./bewaarjournaal');
+// datumVan: de datum uit een eigen veld, in ms of NaN; gedeeld met de journaalveeg
+const { journalen, datumVan } = require('./bewaarjournaal');
 
 /* Loop over de items van een tak, ongeacht de vorm. De terugroep krijgt het
    item plus een manier om het te verwijderen, zodat rapport en veeg dezelfde
@@ -96,7 +96,7 @@ function rapport(db) {
     const eigen = r.vorm === 'eigenRegie';
     perItem(data, r, (item) => {
       totaal++;
-      const t = msVan(item && item[r.datum]);
+      const t = datumVan(item, r.datum);
       /* Bij eigen regie NIET tegen de grens leggen: die datum is een
          aanmaakmoment en geen verloopmoment, en "verlopen: 12" zou hier lezen
          als twaalf klanten die weg hadden gemoeten. */
@@ -134,7 +134,7 @@ function veeg(db, opties) {
     const grens = nu - r.dagen * DAG;
     let n = 0;
     perItem(data, r, (item) => {
-      const t = msVan(item && item[r.datum]);
+      const t = datumVan(item, r.datum);
       if (Number.isNaN(t) || t >= grens) return false;   // geen datum of nog binnen termijn: blijft
       n++;
       return echt;                                        // alleen echt verwijderen als het mag

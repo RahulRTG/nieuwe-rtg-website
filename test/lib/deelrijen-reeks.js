@@ -296,7 +296,7 @@ function ontsmet(r, d, naam) {
 /* Een stap van de differentiele toets op de levende collectie d[naam]. Een
    bevroren JSON.rawJSON of een lijst met een toJSON laat een gewone mutatie
    soms gooien; dat is dan in elke wereld dezelfde halve stap. `merk`: een nog
-   niet gebruikte naam, voor een lid dat er gegarandeerd bij komt. */
+   niet gebruikte naam, voor een lid dat erbij komt en in de tekst staat (zetMerk). */
 function vreemdeStap(r, d, naam, merk) {
   const x = r();
   let wat = x < 0.3 ? 'gewoon' : x < 0.58 ? 'besmet' : x < 0.82 ? 'herverpak' : 'ontsmet';
@@ -309,13 +309,32 @@ function vreemdeStap(r, d, naam, merk) {
     if (!(e instanceof TypeError)) throw e;
     wat += ' (gooide)';
   }
-  if (merk !== undefined) zetMerk(d, naam, merk);
+  if (merk !== undefined && zetMerk(d, naam, merk)) wat += ' (merk verlegd)';
   return wat;
 }
-// Een lid dat er gegarandeerd bij komt: in de kaart van een nest als die er is, anders in de wortel.
+/* Een lid dat erbij komt EN in de tekst staat: in de kaart van een nest als die er is, anders in de
+   wortel. Houdt iets het uit de tekst, dan volgt de volgende plek, tot het er staat:
+   - de kaart is zelf een vreemde vorm met een toJSON: het merk komt ook in de wortel;
+   - de wortel draagt een eigen toJSON: die gaat weg;
+   - de wortel erft een toJSON (merge3 zet een eigen sleutel '__proto__' als prototype neer, zie
+     server/db/merge.js): de collectie wordt een verse met alleen het merk.
+   Geeft true als de eerste plek niet genoeg was. De differentiele toets rekent op een save die schrijft.
+   Is de tekst niet te maken (JSON.stringify gooit een TypeError, en de save dan ook), dan blijft het
+   bij de eerste plek. */
 function zetMerk(d, naam, merk) {
   const c = d[naam], k = open(c) && !Array.isArray(c) && open(c.kaart) && !Array.isArray(c.kaart) ? c.kaart : c;
-  if (Array.isArray(k)) k.push({ merk }); else zet(k, merk, { merk });
+  const zetIn = h => { if (Array.isArray(h)) h.push({ merk }); else zet(h, merk, { merk }); };
+  const staatErin = () => {
+    try { return String(JSON.stringify(d[naam])).includes('"merk":' + JSON.stringify(merk)); }
+    catch (e) { if (e instanceof TypeError) return null; throw e; }
+  };
+  zetIn(k);
+  if (staatErin() !== false) return false;
+  if (k !== c) zetIn(c);
+  if (staatErin() === false) delete c.toJSON;
+  if (staatErin() === false) d[naam] = Array.isArray(c) ? [{ merk }] : { [merk]: { merk } };
+  if (staatErin() === false) throw new Error('zetMerk: ' + merk + ' komt niet in de tekst van ' + naam);
+  return true;
 }
 
 module.exports = { DELEN, zaad, kies, zet, waarde, collectie, muteer, leden, telGewijzigd, aantalLeden, isIndex, oudeLader,

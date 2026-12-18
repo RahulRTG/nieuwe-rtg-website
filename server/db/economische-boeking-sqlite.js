@@ -13,6 +13,11 @@ const { melder } = require('./botsing'); // C6: een botsing op het geldpad is ho
    gewone waarde is het gewoon JSON.stringify (zie ./mutatietracker.js en de
    meting in ./collectie-sqlite.js). */
 const { serialiseerVoorOpslag: tekstVan } = require('./mutatietracker');
+/* Dit pad leest en schrijft hele blobs. Een geregistreerde of omgezette
+   collectie (./deelrijen.js) gooit daarom hier, in de transactie, en luid:
+   geen geldcollectie is geregistreerd, en wie dat ooit doet, moet dit pad
+   eerst door de codec leiden. */
+const deelrijen = require('./deelrijen');
 
 module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
   laatsteJson, toegepast, voorcheck }) => {
@@ -64,6 +69,8 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
       }
       for (const k of collecties) {
         const gevonden = s.lees.get(k) || null;
+        if (deelrijen.geregistreerd(k) || deelrijen.isKop(gevonden && gevonden.val))
+          throw Object.assign(new Error('De economische boeking kent geen deelrijen: ' + k + '.'), { code: 'ECONOMISCHE_DEELRIJEN' });
         if (gevonden && gevonden.deleted) {
           kv.exec('ROLLBACK');
           return { status: 503, code: 'ECONOMISCHE_COLLECTIE_VERWIJDERD',

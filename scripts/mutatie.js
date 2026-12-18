@@ -808,6 +808,11 @@ const EIGEN_MODULE = new Map([
      bedrading. Hier staat wat zij werkelijk beproeft, de nieuwe bron eerst. */
   ['deelrijen-sqlite.test.js', ['server/db/sqlite-deelrijen.js', 'server/db/deelrijen-migratie.js', 'scripts/deelrijen-terug.js',
     'server/db/sqlite-save.js', 'server/db/sqlite-saveplan.js', 'server/db/sqlite-poll.js', 'server/db/sqlite.js']],
+  /* Het derde deel beproeft de collectiepoort en de randen via server/db en
+     een veegkind; de requirezoeker zou daar alleen de wereldhulp vinden. De
+     poort eerst, dan haar deelrijenkant en de economische weigering. */
+  ['deelrijen-poort.test.js', ['server/db/collectie-sqlite.js', 'server/db/sqlite-deelrijen.js',
+    'server/db/economische-boeking-sqlite.js', 'server/db/collectie-snelpad.js']],
   // This test executes the browser language loader in a VM, not through require.
   ['i18n-dictionary.test.js', ['public/shared/i18n.js']],
   // De spraakpresentatie gebruikt een browserfixture, geen API-antwoord.

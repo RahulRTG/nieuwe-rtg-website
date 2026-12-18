@@ -1,6 +1,8 @@
 /* De bestaande SQLite-collectiepoort: een string bewerkt één collectie,
    een typed descriptor bewerkt meerdere collecties onder één BEGIN IMMEDIATE.
-   Het stringcontract, inclusief expliciete grafsteen-herschepping, blijft staan. */
+   Het stringcontract, inclusief expliciete grafsteen-herschepping, blijft staan.
+   Een geregistreerde collectie (./deelrijen.js) leest en schrijft hier door de
+   codec, via ./sqlite-deelrijen.js; het snelpad weigert haar. */
 'use strict';
 const publiceerCollectie = require('./collectie-publicatie');
 const contractVan = require('./collectie-contract');
@@ -13,9 +15,10 @@ const { serialiseerVoorOpslag } = require('./mutatietracker');
 /* De lege verversing van een kaartcollectie heeft een exact snelpad; alles
    wat het niet kan bewijzen, loopt het gewone pad hieronder ongewijzigd. */
 const snelpad = require('./collectie-snelpad');
+const zijkant = require('./sqlite-deelrijen');
 
 module.exports = ({ db, verbinding, statements, uitStore, naarStore,
-  laatsteJson, toegepast, voorcheck, mutaties, bevestigWal }) => function collectieSlotSqlite(sleutel, werk, opties) {
+  laatsteJson, toegepast, voorcheck, mutaties, deelMemo, bevestigWal }) => function collectieSlotSqlite(sleutel, werk, opties) {
   const contract = contractVan(sleutel, werk);
   if (!db.writable) throw new Error('De SQLite-opslag is niet schrijfbaar.');
   const kv = verbinding();
@@ -45,7 +48,8 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   const doorval = new Map();
   kv.exec('BEGIN IMMEDIATE');
   try {
-    snel = snelpad.beslis({ werk, contract, db, lees: leesCollectie, uitStore, laatsteJson, doorval });
+    snel = werk === snelpad.ALLEEN_VERVERSEN && zijkant.omgezet(contract.sleutels, laatsteJson) ? snelpad.weiger('deelrijen')
+      : snelpad.beslis({ werk, contract, db, lees: leesCollectie, uitStore, laatsteJson, doorval });
     if (snel) {
       snelpad.schrijf(snel, { bump, huidig, up, naarStore });
       kv.exec('COMMIT');
@@ -58,7 +62,9 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       // De oude stringpoort mag een grafsteen opnieuw vullen, uitsluitend
       // vanaf leeg. Getypeerde ontvangsten weigeren de grafsteen hierboven.
       const leeg = Array.isArray(db.data[k]) ? [] : contract.leeg(k);
-      const jsonVoor = rij ? uitStore(rij.val)
+      // omgezet: de tekst uit memo of rijen, nooit de kopregel zelf
+      const deel = zijkant.poortLees(kv, k, rij, laatsteJson, deelMemo);
+      const jsonVoor = deel ? deel.tekst : rij ? uitStore(rij.val)
         : JSON.stringify(grafsteen ? leeg : (contract.getypeerd || db.data[k] == null ? contract.leeg(k) : db.data[k]));
       // Typed: een lokale beginstand zonder KV-rij is nog niet duurzaam.
       // De merge neemt hem mee als delta die deze transactie moet vastleggen.
@@ -90,16 +96,17 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       /* Staat in de database nog precies wat dit proces het laatst schreef of
          las, dan zijn cachebasis en databasebasis dezelfde tekst. Een tweede
          keer ontleden en keuren levert dezelfde waarde en hetzelfde oordeel. */
-      const zelfdeBasis = !!rij && laatsteJson.get(k) === jsonVoor;
-      const cacheBasis = zelfdeBasis ? dbBasis : laatsteJson.has(k)
-        ? JSON.parse(laatsteJson.get(k)) : (Array.isArray(liveVoor) ? [] : {});
+      const zelfdeBasis = !!rij && laatsteJson.get(k) === (deel ? deel.kop : jsonVoor);
+      const basisJson = zijkant.basis(k, laatsteJson, deelMemo);
+      const cacheBasis = zelfdeBasis ? dbBasis : basisJson !== undefined
+        ? JSON.parse(basisJson) : (Array.isArray(liveVoor) ? [] : {});
       if (!zelfdeBasis) contract.controleer(k, cacheBasis);
       // Een nooit ingelezen bak is geen lokale verwijdering van verse DB-data.
       const liveMerge = db.data[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
       waarden[k] = grafsteen ? JSON.parse(jsonVoor)
         : JSON.parse(JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis, melder(k))));
       contract.controleer(k, waarden[k]);
-      standen.push({ k, gevonden, grafsteen, jsonVoor,
+      standen.push({ k, gevonden, grafsteen, jsonVoor, deel, kop: deel && deel.kop,
         publicatieBasisJson: liveJson == null ? JSON.stringify(liveVoor) : liveJson, versieNa: null });
     }
     antwoord = contract.getypeerd
@@ -112,7 +119,8 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       s.waardeNa = contract.getypeerd ? JSON.parse(s.jsonNa) : waarden[s.k];
       if (s.jsonNa !== s.jsonVoor) {
         bump.run(); s.versieNa = huidig.get().v;
-        up.run(s.k, naarStore(s.jsonNa), s.versieNa);
+        s.kop = zijkant.poortSchrijf(kv, s, s.versieNa); // eerst de rijen, dan de kopregel
+        up.run(s.k, s.kop || naarStore(s.jsonNa), s.versieNa);
       } else if (s.gevonden) s.versieNa = s.gevonden.ver;
     }
     kv.exec('COMMIT');
@@ -130,8 +138,9 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       mutaties.vergeet(s.k); voorcheck.vergeet(s.k);
       continue;
     }
-    publiceerCollectie({ dataNu: db.data, sleutel: s.k, basisJson: s.publicatieBasisJson,
-      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson });
+    const uit = publiceerCollectie({ dataNu: db.data, sleutel: s.k, basisJson: s.publicatieBasisJson,
+      commitWaarde: s.waardeNa, commitJson: s.kop || s.jsonNa, versie: s.versieNa, toegepast, laatsteJson });
+    zijkant.poortBevestig(kv, s, deelMemo, uit.cacheBijgewerkt);
     voorcheck.vergeet(s.k);
   }
   return antwoord;

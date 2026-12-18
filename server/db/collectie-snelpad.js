@@ -170,4 +170,4 @@ function publiceer(stand, { db, toegepast, laatsteJson, voorcheck }) {
    is. De telling stuurt niets. */
 const meting = () => ({ genomen: teller.genomen, geweigerd: { ...teller.geweigerd } });
 
-module.exports = { ALLEEN_VERVERSEN, beslis, schrijf, publiceer, mergeVast, deelrij, meting };
+module.exports = { ALLEEN_VERVERSEN, beslis, weiger, schrijf, publiceer, mergeVast, deelrij, meting };

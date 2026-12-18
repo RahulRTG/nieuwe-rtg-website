@@ -3540,6 +3540,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['scripts/deelrijen-terug.js', 'de offline terugrol van deelrijen naar hele blobs is een formaatwissel in een transactie onder FULL via server/db/sqlite-duurzaam.js; een commando van de beheerder, geen productaanroeper'],
     ['test/deelrijen-sqlite.test.js', 'bewijst gewone, gerichte en duurzame saves van een synthetische geregistreerde collectie en kill -9 op zes punten van migratie, save, poll en terugrol; geen productaanroeper'],
     ['test/lib/deelrijen-crashkind.js', 'geïsoleerd kindproces meet PRAGMA synchronous op de COMMIT van migratie, duurzame save en terugrol en stopt zichzelf met SIGKILL voor of na die COMMIT; geen productaanroeper'],
+    ['test/deelrijen-poort.test.js', 'bewijst de duurzame collectiepoort op een synthetische omgezette collectie tegen het pad van de hele tekst; geen productaanroeper'],
     ['test/experience-duurzaam.test.js', 'bewijst duurzame Experience-previews, geneste bundels en herbevestiging na opslagverlies met de bestaande bundelaar; geen productaanroeper'],
     ['server/bedrijf/handeling-commit.js', 'bevestigd commandoplan, domeinmutatie en actiebon moeten samen een harde herstart overleven; gemeten met JSON/SQLite en opslagfoutinjectie'],
     ['server/kern/samenwerking.js', 'Deelnemersakkoord, oplevering, intrekking, factuur en herhaalsleutel moeten dezelfde duurzame bevestiging krijgen.'],

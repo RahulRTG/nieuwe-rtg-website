@@ -18,7 +18,24 @@
 
    NA DE COMMIT krijgt het memo het plan, in ./sqlite-save.js meteen naast
    laatsteJson (een ROLLBACK komt daar nooit). Als laatste kijkt het
-   toetsorakel of de schijf de bedoelde tekst samenstelt. */
+   toetsorakel of de schijf de bedoelde tekst samenstelt.
+
+   DE COLLECTIEPOORT (./collectie-sqlite.js) leest en schrijft zo'n collectie
+   door dezelfde codec, onder haar eigen BEGIN IMMEDIATE, en nooit JSON.parse
+   op een kopregel (de tx-veegronde liep daar op stuk):
+   - poortLees: de tekst op schijf met het memo dat erbij hoort. Is de kopregel
+     die van laatsteJson, dan is dat het memo van dit proces (de versie in de
+     kopregel maakt hem uniek); anders komen beide uit de rijen. null bij een
+     blob of zonder rij: dan leest de poort zoals altijd.
+   - basis: wat dit proces het laatst op schijf wist, als tekst (zoals de poll).
+   - poortSchrijf: een geregistreerde collectie die op schijf geen blob is
+     (omgezet, zonder rij of een grafsteen) wordt rijen plus de kopregel die de
+     poort in de kv-rij zet. Het plan rekent tegen het memo van wat er nu op
+     schijf staat, of zonder memo alles opnieuw, merk inbegrepen. Een blob
+     blijft een blob (null): een omzetting halverwege doet alleen de migratie.
+   - poortBevestig: na de COMMIT volgt het memo de schijf, maar alleen als de
+     publicatie ook laatsteJson bijwerkte. Daarna het orakel: de schijf stelt
+     de committekst samen. */
 const deelrijen = require('./deelrijen');
 const { melder } = require('./botsing'); // C6: een botsing is hoorbaar
 
@@ -42,4 +59,34 @@ function orakel(vastgelegd, kvdb, db, mutaties) {
   for (const [k, , , p] of vastgelegd) if (p) deelrijen.orakel(kvdb, k, () => mutaties.serialiseerVoorOpslag(db.data[k], k), p.lengte);
 }
 
-module.exports = { samenvoeg, orakel };
+/* Zonder deelMemo (een poort die in een toets los is opgebouwd) kent dit proces
+   niets uit het geheugen en leest de codec de rijen uit de DB. */
+function poortLees(kvdb, k, rij, laatsteJson, deelMemo) {
+  if (!rij || !deelrijen.isKop(rij.val)) return null;
+  const m = laatsteJson.get(k) === rij.val && deelMemo?.get(k);
+  return { kop: rij.val, ...(m ? { tekst: deelrijen.memoTekst(k, m), memo: m } : deelrijen.lees(kvdb, k)) };
+}
+function basis(k, laatsteJson, deelMemo) {
+  const lj = laatsteJson.get(k), m = deelMemo?.get(k);
+  return deelrijen.isKop(lj) ? m && deelrijen.memoTekst(k, m) : lj;
+}
+// s: de stand van de poort (k, gevonden, grafsteen, deel, jsonNa); v: de verse versie
+function poortSchrijf(kvdb, s, v) {
+  if (!deelrijen.geregistreerd(s.k) || (s.gevonden && !s.grafsteen && !s.deel)) return null;
+  // het plan op de ontlede committekst: elk lid is dan letterlijk zijn stuk van die tekst
+  s.plan = deelrijen.plan(s.k, JSON.parse(s.jsonNa), s.deel?.memo);
+  deelrijen.schrijf(kvdb, s.plan);
+  return deelrijen.maakKop(v, s.plan.delen);
+}
+function poortBevestig(kvdb, s, deelMemo, bijgewerkt) {
+  if (bijgewerkt && deelMemo) {
+    if (s.plan) deelMemo.set(s.k, deelrijen.bevestig(s.deel?.memo, s.plan));
+    else if (s.deel) deelMemo.set(s.k, s.deel.memo);
+    else deelMemo.delete(s.k);
+  }
+  if (s.plan) deelrijen.orakel(kvdb, s.k, () => s.jsonNa, s.plan.lengte);
+}
+// Kent dit proces een van deze sleutels als omgezet? Dan weigert het snelpad.
+const omgezet = (sleutels, laatsteJson) => sleutels.some(k => deelrijen.isKop(laatsteJson.get(k)));
+
+module.exports = { samenvoeg, orakel, poortLees, basis, poortSchrijf, poortBevestig, omgezet };

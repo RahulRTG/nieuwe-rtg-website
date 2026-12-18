@@ -34,7 +34,7 @@ module.exports = (ctx) => {
 
   const nu = () => new Date().toISOString();
 
-  const bak = () => opslag.tak('vestigingen');
+  const bak = () => opslag.leesTak('vestigingen');
 
   const vind = (id) => bak()[String(id || '')] || null;
   const vanEntiteit = (entiteitId) => Object.values(bak()).filter(v => v.entiteit === entiteitId && !v.gesloten);
@@ -58,7 +58,7 @@ module.exports = (ctx) => {
       gesloten: null,
       gemaakt: nu()
     };
-    bak()[v.id] = v;
+    opslag.tak('vestigingen')[v.id] = v;
     save();
     return { ok: true, vestiging: vestigingBeeld(v) };
   }

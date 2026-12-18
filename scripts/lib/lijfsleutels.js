@@ -231,8 +231,13 @@ const FAMILIES = [
         bevoegdGezin: true, privacyAkkoord: true
       }, null);
       const d = r && r.data;
-      if (!d || !d.lesId || !d.token) return null;
-      return { code: d.lesId, token: d.token };
+      /* DE GEZINSCODE HEET `code`. Hier stond `lesId`, het veld van de lesbouwer
+         verderop: de route gaf netjes een gezin terug en de bouwer gooide het
+         weg, omdat hij naar een veld keek dat dit antwoord niet heeft. In de
+         volle ronde van 17 december 2026 stond het gezin daardoor als mislukt,
+         waar het op 29 september nog gebouwd werd. */
+      if (!d || !d.code || !d.token) return null;
+      return { code: d.code, token: d.token };
     }
   },
   {
@@ -443,8 +448,13 @@ const FAMILIES = [
       const deel = () => crypto.randomBytes(12).toString('hex');
       const requestToken = deel() + '.' + deel();
       const morgen = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      /* ALS LID, want de aanvraag staat sinds het eigenaarsbesluit van
+         19 oktober 2026 (gebruiken vraagt een account) achter de ledeninlog.
+         Zonder token is het antwoord 401 en bestaat er geen pass; dat liet in
+         de volle ronde van 17 december 2026 deze sleutel als mislukt staan. */
+      if (!tokens.member) return null;
       const r = await post('/api/arrival/request', { requestToken, supplierCode: code,
-        datum: morgen, tijd: '19:00', personen: 2, naam: 'Proefgast' }, null);
+        datum: morgen, tijd: '19:00', personen: 2, naam: 'Proefgast' }, tokens.member);
       const pass = r && r.data && r.data.pass && r.data.pass.accessToken;
       if (!pass) return null;
       return { pass };

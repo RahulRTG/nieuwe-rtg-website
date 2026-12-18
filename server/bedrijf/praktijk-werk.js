@@ -1,7 +1,10 @@
 'use strict';
 const V = require('./praktijk-vorm');
 const { werkFeit, werkBeginstand, werkVeld } = require('./gebeurtenis');
-module.exports = ({ rid, nu, dag, log, kern }) => {
+module.exports = sctx => {
+  const { rid, nu, dag, log, kern } = sctx;
+  const { zetWie } = require('./wieis')(sctx);
+  const aanpassing = require('./praktijk-aanpassing')(sctx);
   const extern = require('./praktijk-extern')({ rid, nu, log });
   function vraag(w, actor, b) {
     const a = V.pak(w.praktijkAanbod, b.aanbodId);
@@ -19,7 +22,7 @@ module.exports = ({ rid, nu, dag, log, kern }) => {
     }
     const p = { id: rid(8), naam: V.tekst(b.vraag, 80), omschrijving: V.tekst(b.vraag, 500),
       werkvorm: 'algemeen', status: 'loopt', start: dag(), eind: null, budgetCenten: 0,
-      uurtariefCenten: 0, eigenaar: actor.naam, mijlpalen: [], risicos: [], door: actor.naam, at: nu(),
+      uurtariefCenten: 0, eigenaar: actor.naam, eigenaarId: actor.id || null, mijlpalen: [], risicos: [], door: actor.naam, at: nu(),
       herkomst: { werkruimte: w.code, aanbodId: a.id, aanbodVersie: a.versie },
       praktijk: { klantId: k.id, aanbodId: a.id, aanbodVersie: a.versie, stand: 'vraag', versie: 1,
         omschrijving: V.tekst(b.vraag, 500), datum: b.datum || null, locatie: a.locatie,
@@ -43,6 +46,7 @@ module.exports = ({ rid, nu, dag, log, kern }) => {
     if (!p) return V.fout('Deze vraag is niet gevonden.', 404);
     const x = V.details(w, p);
     if (b.versie !== x.versie) return V.fout('Dit werk is gewijzigd. Vernieuw eerst het overzicht.', 409);
+    if (require('./praktijk-aanpassing').STAPPEN.includes(b.stap)) return aanpassing.pasAan(w, actor, p, x, b);
     if (b.stap === 'extern') return extern(w, actor, p, b);
     const reden = V.tekst(b.toelichting, 500);
     const van = x.stand;
@@ -64,7 +68,9 @@ module.exports = ({ rid, nu, dag, log, kern }) => {
       x.datum = b.datum; x.locatie = V.tekst(b.locatie, 120); x.stand = 'ingepland';
       const t = oudeTaak || { id: rid(8), projectId: p.id, ouderId: null, titel: p.naam,
         kolom: 'te doen', prioriteit: 'normaal', wachtOp: [], uren: 0, urenlijst: [], at: nu() };
-      t.deadline = b.datum; t.wie = V.tekst(b.wie, 80);
+      const uitvoerder = {}; zetWie(w, uitvoerder, 'wie', V.tekst(b.wie, 80));
+      werkVeld(w, 'taak', t, { deadline: b.datum, ...uitvoerder },
+        { actor: actor.id || actor.naam, reden: reden || 'Planning vastgesteld', bron: 'werk/praktijk' });
       (w.taken || (w.taken = {}))[t.id] = t; x.taakId = t.id;
     } else if (b.stap === 'uitvoeren' && van === 'ingepland') {
       if (!reden) return V.fout('Beschrijf wat er daadwerkelijk is uitgevoerd.');

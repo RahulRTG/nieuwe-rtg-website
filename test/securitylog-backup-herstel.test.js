@@ -8,7 +8,7 @@ const { DatabaseSync } = require('node:sqlite');
 const proef = require('./lib/audit-rijen-fixture');
 const keten = require('../server/lib/keten');
 for (const metLezer of [false, true]) test('versleutelde security-rijen: backup/herstel' +
-    (metLezer ? ' met oude WAL-lezer' : ' na checkpoint'), t => {
+    (metLezer ? ' met oude WAL-lezer' : ' na checkpoint'), async t => {
   const p = proef(t, { securityLog: [] }, randomBytes(32).toString('hex'));
   const spoor = require('../server/kern/identiteit/inlogherkomst').maakInlogspoor({
     db: p.db, save: p.save, schoon: v => v });
@@ -28,15 +28,13 @@ for (const metLezer of [false, true]) test('versleutelde security-rijen: backup/
     assert.equal(voor.length, 3); assert.equal(keten.verifieer(voor).ok, true);
     const backup = require('../server/opzet/backup')({ fs, path, DATA_DIR: p.dir, db: p.db,
       accounts: { checkpoint() {} }, checkpointSqlite: p.checkpointSqlite, checkpointGrootboek() {} });
-    backup.backupData();
+    await backup.backupData();
     const dagen = fs.readdirSync(backup.BACKUP_DIR).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x));
     assert.equal(dagen.length, 1);
     const dag = path.join(backup.BACKUP_DIR, dagen[0]);
     assert.equal(JSON.parse(fs.readFileSync(path.join(dag, '.complete'))).dag, dagen[0]);
-    if (metLezer) assert.ok(fs.statSync(path.join(dag, 'store.db-wal')).size > 0,
-      'de werkelijk geblokkeerde checkpoint bewaart gegevens via de gekopieerde WAL');
-    else assert.equal(fs.statSync(path.join(dag, 'store.db-wal')).size, 0,
-      'normaal is het echte TRUNCATE-checkpoint uitgevoerd');
+    assert.ok(!fs.existsSync(path.join(dag, 'store.db-wal')),
+      'de herstelde database is zelfstandig, ook met een geblokkeerd checkpoint');
     fs.cpSync(dag, terug, { recursive: true });
     // De levende database loopt door; herstel mag niet heimelijk die lezen.
     spoor.logInlog('account', true, 'alleen-na-backup', {});

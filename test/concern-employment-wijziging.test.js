@@ -2,12 +2,13 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const maak = require('../server/kern/concern/employment');
 function omgeving() {
-  const rows = {}, vestigingen = { a: { id: 'a', entiteit: 'e' }, b: { id: 'b', entiteit: 'e' },
+  const db = { data: {} }, vestigingen = { a: { id: 'a', entiteit: 'e' }, b: { id: 'b', entiteit: 'e' },
     vreemd: { id: 'vreemd', entiteit: 'ander' }, dicht: { id: 'dicht', entiteit: 'e', gesloten: '2026-01-01' } };
   let saves = 0;
-  const K = maak({ db: { data: {} }, save: () => { ++saves; }, crypto: require('node:crypto'),
+  const K = maak({ db, save: () => { ++saves; }, crypto: require('node:crypto'),
     schoon: (v, n) => String(v || '').trim().slice(0, n), entiteitVind: id => ({ id, naam: id }),
-    vestigingVind: id => vestigingen[id], tijdVandaag: () => '2026-12-08', opslag: { tak: () => rows } });
+    vestigingVind: id => vestigingen[id], tijdVandaag: () => '2026-12-08',
+    opslag: require('../server/kern/concern/opslag')({ db }) });
   const r = K.employmentNieuw({ persoon: 'user-1', entiteit: 'e', vestiging: 'a', rol: 'projectleider', afdeling: 'werk' });
   return { K, e: K.employmentVind(r.employment.id), saves: () => saves };
 }

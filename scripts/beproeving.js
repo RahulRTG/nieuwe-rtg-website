@@ -76,6 +76,8 @@ const verhalen = require('./verhalen');
 /* CPU, event-loop, database en het herstel na de storm. Eigen module: dit
    harnas stond al op 58 kB en die meters hebben elk hun eigen uitleg nodig. */
 const belasting = require('./lib/belasting');
+/* Wat er van de lusmonsters terugkwam en wat niet (zie de kop daar). */
+const { lusBemonstering } = require('./lib/lusmonsters');
 /* De hardere rol-scheidingsproef: lekkende weigeringen en half uitgevoerde
    schrijfacties. Zie de kop daar waarom "geen 2xx" niet genoeg is. */
 const rolproef = require('./lib/rolproef');
@@ -803,7 +805,10 @@ if (require.main !== module) {
      laag 2xx-percentage niet te duiden en blijf je gissen. */
   const rolTel = (naam) => { let r = perRol.get(naam); if (!r) perRol.set(naam, r = { n: 0, ok: 0, c4xx: 0, c5xx: 0, r429: 0, r503: 0, stuk: 0, codes: new Map() }); return r; };
   const cpu = belasting.cpuMeter(child.pid);
-  const lusMonsters = [];
+  /* De lusmonsters, en wat er van de vragen NIET terugkwam (./lib/lusmonsters.js).
+     `lusMonsters` is dezelfde rij als voorheen. */
+  const lus = lusBemonstering(() => belasting.lusVanServer('127.0.0.1', PORT));
+  const lusMonsters = lus.monsters;
   let totaal = 0; const rssReeks = [];
   let stormEind = Date.now() + SOAK_MS;
   async function raak(r, magKruisen) {
@@ -846,7 +851,7 @@ if (require.main !== module) {
      weet je niet of je een regressie ziet of een kapotte test. */
   const verhaalDeur = verhalen.maakDeur({ host: '127.0.0.1', port: PORT });
   let podium = null, rustRapport = null, stormRapport = null, podiumFout = null;
-  try { podium = await verhalen.bouwPodium(verhaalDeur); }
+  try { podium = await verhalen.bouwPodium(verhaalDeur, { betaaldeTestDatamap: TMP }); }
   catch (e) { podiumFout = e.message; }
   if (podium) {
     rustRapport = verhalen.versRapport();
@@ -863,7 +868,7 @@ if (require.main !== module) {
        zeggen onze eigen latenties niets over of de lus vaststaat: een verzoek
        dat 90 ms duurt omdat de lus 80 ms bezet was, ziet er van hier precies zo
        uit als een verzoek dat zelf 90 ms werk deed. */
-    belasting.lusVanServer('127.0.0.1', PORT).then(v => { if (v) lusMonsters.push(v); }).catch(() => {});
+    lus.vraag();
   }, 3000);
   const stormStart = Date.now();
   stormEind = Date.now() + SOAK_MS;
@@ -1004,6 +1009,10 @@ if (require.main !== module) {
      de ijking van de vingerafdruk het zelf (BLIND), niet deze regel. */
   const leeft = async (l) => !!(l.toestel && (await getekend(l.toestel)('/api/pay/overzicht', {}, l.token)).status === 200);
   if (!(await leeft(lidRol))) lidRol = await registreerAccount('rol2');
+  // De positieve websitecontrole vraagt een bestaande betaalde pas; alleen
+  // dit eigen controleaccount krijgt de fixture, nooit de aanvallers.
+  await require('./lib/betaalde-proefpas')({ post, dataDirectory: TMP,
+    email: lidRol.email, token: lidRol.token });
   rij('lid voor de rol-scheiding', lidRol.toestel ? 'eigen account met gebonden toestel' : '\x1b[31mGEEN -- ' + (lidRol.toestelReden || 'registratie gaf ' + lidRol.status) + '\x1b[0m');
   const rp = await draaiRolcontrole({
     /* post (= haal) en NIET verzoek: die laatste gooit het antwoordlijf weg en
@@ -1160,6 +1169,21 @@ if (require.main !== module) {
     const p99Lus = Math.max(...lusMonsters.map(v => v.p99 || 0));
     rij('event-loop-vertraging tijdens de storm', 'p99 ' + p99Lus.toFixed(1) + ' ms, max ' + maxLus.toFixed(1) + ' ms  \x1b[2m(' + lusMonsters.length + ' monsters)\x1b[0m');
   } else rij('event-loop-vertraging tijdens de storm', 'niet gelezen (metrics-deur dicht?)');
+  /* WAT ER NIET KWAM. Een monster dat na vier seconden stilte of met een ander
+     antwoord dan 200 terugkomt valt uit de rij hierboven, en tot nu toe zei de
+     uitvoer dat niet. Midden in de storm haalt het volgende monster het voor de
+     max in; het LAATSTE haalt niemand in, en dan missen de twee lusmeters het
+     einde van de storm (zie ./lib/lusmonsters.js). */
+  const lusStand = lus.stand();
+  rij('  lusmonsters', lusStand.gevraagd + ' gevraagd: ' + lusStand.ontvangen + ' ontvangen, ' + lusStand.gemist + ' gemist' +
+    (lusStand.onderweg ? ', ' + lusStand.onderweg + ' nog onderweg' : ''));
+  if (lusStand.laatste !== null && lusStand.laatste !== 'ontvangen') {
+    rij('  \x1b[31mLET OP\x1b[0m', '\x1b[31mhet laatste lusmonster van de storm is ' + lusStand.laatste + '\x1b[0m: eventLoopP99Ms en ' +
+      'eventLoopMaxMs missen het einde van de storm, waar de lus het drukst is');
+  } else if (lusStand.gemist) {
+    rij('  \x1b[33mlet op\x1b[0m', lusStand.gemist + ' monster(s) midden in de storm gemist; het laatste kwam binnen, ' +
+      'en de max haalt een gemist monster in (de lusmeter is cumulatief)');
+  }
   /* NA DE STORM: ALLEEN DE VRAAG DIE DEZE METER KAN BEANTWOORDEN.
      Hier stond 'p99 X ms, max Y ms' en dat las als een herstelcijfer. Dat kan
      het niet zijn: de histogram in server/meting-lus.js is CUMULATIEF sinds de
@@ -1309,6 +1333,7 @@ if (require.main !== module) {
      Ook de MODUS staat erin. Een sqlite-ronde en een Postgres-ronde meten niet
      hetzelfde platform; die naast elkaar leggen zou de lat laten dansen op de
      vraag welke stand er toevallig draaide. */
+  const lusBijCijfers = lus.stand();   // hetzelfde moment als de lusmeters hieronder
   const cijfers = {
     gedraaid: new Date().toISOString(),
     /* Productie- en releasebewijs bindt aan de VOLLEDIGE Git-identiteit. Een
@@ -1355,6 +1380,13 @@ if (require.main !== module) {
       serverfouten5xxPaden: [...vijfxx.entries()].sort((a, b) => b[1] - a[1]).map(([pad, n]) => pad + ' (' + n + 'x)'),
       eventLoopP99Ms: lusMonsters.length ? Number(Math.max(...lusMonsters.map(x => x.p99 || 0)).toFixed(1)) : null,
       eventLoopMaxMs: lusMonsters.length ? Number(Math.max(...lusMonsters.map(x => x.max || 0)).toFixed(1)) : null,
+      /* Waar de twee hierboven op rusten: hoeveel lusmonsters er kwamen, hoeveel
+         er wegvielen (null: time-out, geen 200 of geen lusregels) en hoe het
+         laatste afliep. Is dat niet 'ontvangen', dan zagen ze het einde van de
+         storm niet. Alleen verslag: geen ratel of drempel leest deze drie. */
+      eventLoopMonsters: lusBijCijfers.ontvangen,
+      eventLoopMonstersGemist: lusBijCijfers.gemist,
+      eventLoopLaatsteMonster: lusBijCijfers.laatste,
       cpuGemiddeldPct: cpuUit ? cpuUit.gemiddeld : null,
       cpuPiekPct: cpuUit ? cpuUit.piek : null,
       ramPiekMB: piek,

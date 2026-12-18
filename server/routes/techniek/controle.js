@@ -73,7 +73,11 @@ module.exports = function mountControle(c) {
   });
 
   app.post('/api/techniek/controle/incident', techAuth, eigenaarAlleen, (req, res) => {
-    const body = req.body || {};
+    /* De bevestigingszin telt alleen als eigen veld van een eigen body: een
+       body of een zin die ERBIJ hangt aan Object.prototype, als gewoon veld
+       of als accessor die alleen een waarde teruggeeft, isoleert en herstelt
+       niets. */
+    const body = (Object.hasOwn(req, 'body') && req.body) || {};
     try {
       let uit;
       if (body.actie === 'waakzaam') uit = incident.waakzaam(body.reden, req.techUser);
@@ -85,11 +89,11 @@ module.exports = function mountControle(c) {
          onveilige duwt (grens 6.10). */
       else if (body.actie === 'bescherm') uit = incident.bescherm(body.reden, req.techUser);
       else if (body.actie === 'isoleer') {
-        if (body.bevestiging !== 'ISOLEER RTG')
+        if (!Object.hasOwn(body, 'bevestiging') || body.bevestiging !== 'ISOLEER RTG')
           return res.status(400).json({ error: 'Typ exact ISOLEER RTG om de hele app veilig af te sluiten.' });
         uit = incident.isoleer(body.reden, req.techUser);
       } else if (body.actie === 'herstel') {
-        if (body.bevestiging !== 'HERSTEL RTG')
+        if (!Object.hasOwn(body, 'bevestiging') || body.bevestiging !== 'HERSTEL RTG')
           return res.status(400).json({ error: 'Typ exact HERSTEL RTG om de bewaarde standen terug te zetten.' });
         /* DE GETYPTE ZIN IS NIET MEER DE GRENS, alleen nog de rem tegen een
            misklik. De grens is de ceremonie: `body.ceremonie` is het nummer van

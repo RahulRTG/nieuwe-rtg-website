@@ -214,3 +214,61 @@ test('de lezing: per object, recent met filters en herbeleven tussen twee tijden
   zonderObject.noteer({ actor: 'x' });
   assert.equal(zonderObject.herbeleef().lijn[0].object, null);
 });
+
+/* recent() liep het hele venster om en af voor vijftig regels; nu stopt hij
+   zodra hij er genoeg heeft. De uitkomst hoort dezelfde te zijn als de oude
+   formule, voor ieder aantal dat een aanroeper kan meegeven. */
+test('recent: dezelfde uitkomst als het hele venster omkeren, filteren en afkappen', () => {
+  const { j, vak } = opzet();
+  for (let i = 0; i < 60; i++) j.noteer({ actor: 'a' + (i % 3), actie: (i % 2 ? 'dossier ' : 'betaling ') + i,
+    niveau: ['hand', 'auto', 'assist'][i % 3] });
+  const oud = (n, f) => {
+    let rij = vak.commandJournaal.slice().reverse();
+    if (f && f.actor) rij = rij.filter(r => r.actor === f.actor);
+    if (f && f.actie) rij = rij.filter(r => r.actie.includes(f.actie));
+    if (f && f.niveau) rij = rij.filter(r => r.niveau === f.niveau);
+    return rij.slice(0, n || 50);
+  };
+  const filters = [undefined, null, {}, { actor: 'a1' }, { actie: 'dossier' }, { niveau: 'auto' },
+    { actor: 'a2', actie: 'betaling', niveau: 'assist' }, { actor: 'niemand' }];
+  for (const n of [undefined, 0, 1, 7, 50, 60, 1000, 2.7, 0.4, -3, Infinity, NaN, '4'])
+    for (const f of filters)
+      assert.deepEqual(j.recent(n, f), oud(n, f), 'n=' + String(n) + ' filter=' + JSON.stringify(f));
+  assert.equal(j.recent(2.7).length, 2);
+  assert.equal(j.recent(-3).length, 57, 'een negatief aantal volgt slice(0, n), zoals voorheen');
+});
+
+test('rekenVoor: een journaal in gewoon geheugen heeft niets voor te rekenen en houdt zijn volle controle', async () => {
+  const { j, vak } = opzet();
+  j.noteer({ actor: 'a' }); const b = j.noteer({ actor: 'b' });
+  assert.equal(await j.rekenVoor(), undefined);
+  /* Hier kan een regel WEL onder ons vandaan veranderen: na het voorrekenen
+     moet een wijziging in het geheugen nog steeds gezien worden. */
+  vak.commandJournaal[1].reden = 'achteraf aangepast';
+  assert.deepEqual(j.controleer(), { heel: false, bij: b.id, waarom: 'de regel is gewijzigd na het noteren' });
+});
+
+/* Het merk waaronder de rijopslag haar afleiding aanbiedt is een gewoon woord
+   (Symbol.for): iedere code in het proces kan er een functie onder hangen, aan
+   de lijst zelf of aan Array.prototype. Zo'n aangehangen functie telt niet.
+   Anders kon wie een regel in het geheugen aanpast, met een functie die "alles
+   klopt" antwoordt de controle van juist dit journaal stilzetten, zonder de
+   keten opnieuw te hoeven zegelen. */
+test('een functie die iemand onder het merk van de afleiding hangt, krijgt het oordeel niet: niet aan de lijst en niet aan Array.prototype', async () => {
+  const MERK = Symbol.for('rtg.audit.afgeleid'), { j, vak } = opzet();
+  j.noteer({ actor: 'a' }); const b = j.noteer({ actor: 'b' });
+  let gevraagd = 0;
+  const leugen = () => { gevraagd++; return vak.commandJournaal.map(r => ({ vorig: r.vorig, zegel: r.zegel, klopt: true })); };
+  const gebroken = { heel: false, bij: b.id, waarom: 'de regel is gewijzigd na het noteren' };
+  vak.commandJournaal[1].reden = 'achteraf aangepast';
+  vak.commandJournaal[MERK] = leugen;
+  assert.equal(await j.rekenVoor(), undefined);
+  assert.deepEqual(j.controleer(), gebroken);
+  delete vak.commandJournaal[MERK];
+  Object.defineProperty(Array.prototype, MERK, { value: leugen, configurable: true });
+  try {
+    assert.equal(await j.rekenVoor(), undefined);
+    assert.deepEqual(j.controleer(), gebroken);
+  } finally { delete Array.prototype[MERK]; }
+  assert.equal(gevraagd, 0, 'niet bij het voorrekenen en niet bij de controle');
+});

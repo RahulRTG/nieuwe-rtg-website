@@ -125,6 +125,46 @@ test('8. met `basis` is het paspoort gekeurd en vraagt RTG Pay het niet meer', a
   assert.notEqual(met.status, 403, JSON.stringify(met.data).slice(0, 160));
 });
 
+/* REGISTREREN GEEFT ALTIJD EEN GRATIS ACCOUNT (AFSPRAAK 17), en de bank is er voor
+   leden. Een proef die haar proeflid niet de betaalde testfixture meegeeft, krijgt
+   dus een GAST met een gebonden toestel: het lid komt klaar, het paspoort wordt
+   gekeurd, en /api/bank/akkoord zegt "RTG Bank is voor leden." Dat is op 17
+   december 2026 gezien in de idempotentieproef -- de rolproef had de fixture al, deze
+   niet, en de hele geldwereld kwam daardoor niet klaar zonder dat iets klaagde
+   behalve een regel in de kop van de ronde. */
+test('9. zonder de betaalde testfixture is het proeflid een gast; met de fixture is het lid van de bank', async () => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-proeftoestel-'));
+  const eigen = await startServer({ env: { RTG_BEZITSBEWIJS: 'verplicht', SMTP_URL: '', RTG_DATA_DIR: map } });
+  try {
+    const p = async (pad, lijf, tok, koppen) => {
+      const r = await fetch(eigen.base + pad, { method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: 'Bearer ' + tok } : {}), ...(koppen || {}) },
+        body: JSON.stringify(lijf || {}) });
+      return { status: r.status, data: await r.json().catch(() => ({})) };
+    };
+    const gast = await maakProeflid({ post: p, naam: 'Toets Gast' });
+    const lid = await maakProeflid({ post: p, naam: 'Toets Lid', betaaldeTestDatamap: map });
+    assert.ok(gast.klaar && lid.klaar, 'proefleden: ' + (gast.reden || lid.reden));
+    const pt = metToestellen(p, { toestellen: [gast.klaar, lid.klaar] });
+    const geweigerd = await pt('/api/bank/akkoord', {}, gast.klaar.token);
+    assert.equal(geweigerd.status, 403);
+    assert.equal(geweigerd.data.error, 'RTG Bank is voor leden.');
+    const binnen = await pt('/api/bank/akkoord', {}, lid.klaar.token);
+    assert.notEqual(binnen.data.error, 'RTG Bank is voor leden.',
+      'met de fixture is het proeflid geen gast meer: ' + JSON.stringify(binnen.data).slice(0, 160));
+  } finally {
+    stop(eigen);
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+  /* En de proeven die een geldwereld bouwen, geven hem ook werkelijk mee. */
+  for (const [bestand, aantal] of [['idemproef-route.js', 2], ['rolproef-route.js', 1]]) {
+    const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', bestand), 'utf8');
+    const met = bron.match(/maakProeflid\(\{[^}]*betaaldeTestDatamap: server\.datamap/g) || [];
+    assert.equal(met.length, aantal, bestand + ' hoort zijn proefleden de betaalde testfixture mee te geven');
+  }
+});
+
 test('7. een toestel dat niet aan DEZE sessie vastzit, levert geen proeflid op', async () => {
   const { bindToestel } = require('../scripts/lib/proeftoestel');
   /* Een server die het toestel wel kent maar de sessie niet kon binden: dan is

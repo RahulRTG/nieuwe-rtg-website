@@ -55,7 +55,7 @@
       (x.uitvoering ? '<p><b>Uitgevoerd:</b> ' + e(x.uitvoering.toelichting) + '</p>' : '') +
       (x.administratie ? '<p><b>Administratie:</b> ' + e(x.administratie.verwijzing) + '</p>' : '') + f + '<div class="pr-uit" role="status"></div></details>';
   }
-  window.RTGPraktijkUI = { veld, knop, teken: d => '<h2>Uw dagelijkse werk</h2><p>Van een eerste vraag tot afgerond werk. Alles met de hand te gebruiken, ook zonder andere software.</p>' +
+  window.RTGPraktijkUI = { veld, knop, teken: d => '<h2>Uw dagelijkse werk</h2><p>Van een eerste vraag tot afgerond werk. Alles met de hand te gebruiken, ook zonder andere software.</p><button class="knop" type="button" data-on-open>Open ondernemerssturing</button>' +
     inrichten(d) + (d.profiel ? aanbod(d) + (d.aanbod.length ? vraag(d) : '<p>Voeg uw eerste product, dienst of activiteit toe.</p>') : '') +
     '<details data-pr-open="team"><summary>Team en tijdelijke rechten</summary><button class="knop" type="button" data-pr-team>Team laden</button><div id="prTeam"></div></details>' +
     '<h3>Uw werk · ' + d.pagina.totaal + '</h3>' + (d.werk.length ? d.werk.map(x => werk(x, d.rechten)).join('') : '<p>Nog geen vragen. Uw eigen werk verschijnt hier zodra u begint.</p>') +

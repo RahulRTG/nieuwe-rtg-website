@@ -31,7 +31,10 @@ module.exports = (kern) => {
   });
   app.post('/api/supplier/samenwerking/uitvoering', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    const r = await samenwerking.dossierActieVast(req.supplier, req.body || {});
+    /* Alleen een eigen body: een body die als gewoon veld ERBIJ hangt aan
+       Object.prototype, bij een verzoek zonder eigen body, komt niet als
+       invoer bij de samenwerking (ook niet als bevestiging). */
+    const r = await samenwerking.dossierActieVast(req.supplier, (Object.hasOwn(req, 'body') && req.body) || {});
     if (!r.error && typeof r.naCommit === 'function') {
       try { r.naCommit(); } catch (e) {
         console.warn('[samenwerking] factuur vastgelegd, kennisgeving mislukt:', e.message);

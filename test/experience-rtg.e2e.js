@@ -232,7 +232,7 @@ test('omhoog vegen op de landing en een sitepagina opent het paneel van de host'
   assert.deepEqual(site.kern,
     site.kern.length ? ['Nu','Rahul','Connect','Media','Account'] : [],
     'ook een sitepagina toont uitsluitend de vijf functionele Edge-schermen');
-  assert.ok(site.rijen.includes('Stel uw vraag over RTG'),'de rijen van de pagina: '+site.rijen.join(', '));
+  for(const label of ['RTG-klantenlijn','Veelgestelde vragen'])assert.ok(site.rijen.includes(label),'de rijen van de pagina: '+site.rijen.join(', '));
   assert.deepEqual(errors,[]);
   await context.close();
  }finally{if(browser)await browser.close();await stop(srv.child);}

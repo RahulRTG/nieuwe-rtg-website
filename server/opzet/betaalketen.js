@@ -13,9 +13,12 @@ const betaalWaarheid = require('../kern/betaalwaarheid')({
   // zou haar vak wissen. Daar blijft de bestaande voorbereiding/requestcommit
   // eigenaar; deze haak ververst uitsluitend buiten zo'n open context.
   // Geen provider-I/O onder het slot en geen tweede opslag naast deze waarheid.
+  // De lege bewerker komt van de opslagingang zelf: alleen die ene functie
+  // opent het exacte snelpad. Een ingang zonder (een toetsdubbel) krijgt een
+  // gewone lege bewerker en loopt dan het gewone pad.
   ververs: bewerkCollectie ? () => {
     if (require('../db/verzoekcontext').huidige()?.open) return;
-    return bewerkCollectie({ betaalWaarheid: 'kaart' }, () => {});
+    return bewerkCollectie({ betaalWaarheid: 'kaart' }, bewerkCollectie.alleenVerversen || (() => {}));
   } : undefined
 });
 const betaalRegie = require('../kern/betaalregie')({

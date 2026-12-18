@@ -99,7 +99,13 @@ function middleware() {
 /* Het Prometheus-tekstformaat staat in ./meting-tekst.js: tellen en uitschrijven
    zijn twee zaken, en deze module telt. */
 const metingTekst = require('./meting-tekst');
+const metingLijf = require('./meting-lijf');
 const tekst = () => metingTekst.tekst(staat, EMMERS, statusKlasse);
+/* Dezelfde scrape als bytes voor de route: het plan wordt HIER gelezen, in een
+   adem, en ./meting-lijf.js schrijft het uit -- een grote stand in plakken,
+   zodat de scrape de lus niet ophoudt die hij meet. `klaar(fout, buffer)`;
+   `nog()` zegt of de vrager er nog is (zie daar). */
+const lijf = (klaar, nog) => metingLijf.lijf(metingTekst.plan(staat, EMMERS), metingTekst.maakAf, klaar, nog);
 
 function samenvatting() {
   let totaal = 0, fout5xx = 0, som = 0, aantal = 0;
@@ -150,5 +156,5 @@ function wis() {
   staat.open = 0; staat.gestart = rtgKlok.nu();
 }
 
-module.exports = { middleware, telVerzoek, telFout, tekst, samenvatting, reeksen, wis, EMMERS, statusKlasse,
+module.exports = { middleware, telVerzoek, telFout, tekst, lijf, samenvatting, reeksen, wis, EMMERS, statusKlasse,
   lusVertraging, lusWis };

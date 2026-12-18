@@ -464,7 +464,7 @@ Drie klassen:
 | onbekend | `onbekend` | "Wat dit verandert is niet gemeten." |
 
 **Een onbekend gevolg blokkeert vandaag niets.** Van de handelingen die het
-AI-stuur mag bedienen is van <!--getal:gevolg.onbekend-->95<!--/getal--> niet
+AI-stuur mag bedienen is van <!--getal:gevolg.onbekend-->76<!--/getal--> niet
 gemeten wat ze veroorzaken; blokkeren op onbekend zou het huis stilzetten. Het
 wordt getoond, hardop, en de teller moet dalen.
 

@@ -22,7 +22,7 @@
 const postgres = require('./postgres');
 const verraad = require('../lib/verraad');
 
-module.exports = ({ save, saveDuurzaam }) => {
+module.exports = ({ save, saveDuurzaam, bereik }) => {
   /* EEN COMMIT VOOR WAT BIJ ELKAAR HOORT (bijeen). Gevonden met kill -9 onder
      schrijflast: in de sqlite-stand flusht save() synchroon, en een overdracht
      flusht TWEE keer -- eerst het geld (pasToe), dan pas de idem-sleutel
@@ -133,9 +133,15 @@ module.exports = ({ save, saveDuurzaam }) => {
         doos.committen = true;
         try {
           if (doos.nodig) {
-            const sleutels = doos.volledig ? undefined : [...doos.sleutels];
+            /* Een kale save() in de bundel vroeg om "alles". Voor een duurzame
+               commit is dat: wat de tracker aanwees plus al het geld, niet de
+               hele wereld opnieuw serialiseren (./bundelbereik.js). Geen
+               antwoord betekent de volledige ronde, zoals het was. */
+            const gericht = duurzaam && doos.volledig && bereik ? bereik([...doos.sleutels]) : null;
+            const sleutels = doos.volledig ? (gericht ? gericht.sleutels : undefined) : [...doos.sleutels];
             if (duurzaam) {
               const uit = saveDuurzaam(sleutels);
+              if (gericht) gericht.naCommit();
               /* Geen 200 na een afwijzing of onbevestigde meetbare commit.
                  Een bekende verloren write faalt ook zonder transactieteller.
                  Alleen het ontbreken van zo'n teller is geen afwijzing: PG

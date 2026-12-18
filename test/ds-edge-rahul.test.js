@@ -122,7 +122,7 @@ test('anonieme of lege vragen starten geen transport', async () => {
 // Geen vriendelijker hookstub: voer ook de bestaande Rahul-tab zelf uit,
 // inclusief de echte accountgebonden sessieopslag. DOM/transport blijven
 // testgrenzen; serverautorisatie en browsergeometrie vragen aparte bewijzen.
-function echteRahul({ soort = 'supplier' } = {}) {
+function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcrypto } = {}) {
   const verzoeken = [], wachtenden = [], beslissingen = [];
   let gewist = 0;
   function node() {
@@ -147,7 +147,7 @@ function echteRahul({ soort = 'supplier' } = {}) {
   const context = { app: 'Werkblad', deel: 'Aanvraag', verwijzingen: [{ soort: 'aanvraag', id: '123' }] };
   const env = {
     document, localStorage: opslag(tokenData), sessionStorage: opslag(),
-    crypto: require('node:crypto').webcrypto, TextEncoder,
+    crypto, TextEncoder,
     addEventListener() {}, setTimeout: fn => fn(),
     RTGRahulSession: require('../public/shared/rahul-tab/session'),
     RTGRahulTabHelpers: { tekst: x => String(x), context: () => context, suggesties: () => [],
@@ -221,6 +221,37 @@ test('echte Rahul-hook neemt bij gelijktijdige ingangen slechts één vraag over
   (await r.wachtOpVraag(2)).resolve({ antwoord: 'Tweede antwoord' });
   assert.equal(await retry, true);
   assert.equal(r.verzoeken.length, 2);
+});
+
+/* WIE EERST KOMT, WINT -- ook als haar sessiecontrole later klaar is.
+
+   Elke ingang leest eerst de sessie, en die lezing hasht met crypto.subtle: werk
+   dat buiten de hoofddraad gebeurt en dus niet gegarandeerd in volgorde
+   terugkomt. De hook keek pas NA die lezing of er al een vraag liep, zodat bij
+   twee gelijktijdige ingangen de tweede kon winnen. De toets hierboven nam dan
+   de verkeerde vraag waar en wachtte tot zijn tijdgrens (gezien in CI op
+   16 december 2026, lokaal niet te herhalen). Hier is de volgorde van de twee
+   lezingen met opzet omgedraaid. */
+test('echte Rahul-hook: de eerste ingang wint, ook als haar sessielezing later terugkomt', { timeout: 5000 }, async () => {
+  const echt = require('node:crypto').webcrypto;
+  let lezingen = 0, laat = null;
+  const traag = { subtle: { digest: (alg, data) => {
+    const uitkomst = echt.subtle.digest(alg, data);
+    if (++lezingen !== 1) return uitkomst;
+    /* De eerste lezing blijft liggen tot de toets hem vrijgeeft. */
+    return new Promise(resolve => { laat = () => uitkomst.then(resolve); });
+  } } };
+  const r = echteRahul({ soort: 'member', crypto: traag });
+  const eerste = r.window.RTGMetgezel.rahul('Eerste vraag');
+  const tweede = r.window.RTGMetgezel.rahul('Tweede vraag');
+  assert.equal(await tweede, false, 'de tweede ingang wordt geweigerd terwijl de eerste nog opent');
+  assert.equal(r.verzoeken.length, 0, 'en zij heeft niets verzonden');
+  laat();
+  const req = await r.wachtOpVraag();
+  assert.equal(JSON.parse(req.opties.body).q, 'Eerste vraag');
+  req.resolve({ antwoord: 'Eerste antwoord' });
+  assert.equal(await eerste, true);
+  assert.equal(r.verzoeken.length, 1);
 });
 
 test('echte Rahul-hook geeft async openfouten terug zonder te verzenden', { timeout: 5000 }, async () => {

@@ -23,7 +23,7 @@ module.exports = ({ db, kv, decode, encode, bump }) => {
   };
   const cache = new Map();
   const { publicaties, naCommit, resultaat: publiceerResultaat } = require('./audit-publicatie')({ db, cache, leesBinnen });
-  const projectie = require('./audit-projectie')();
+  const projectie = require('./audit-stukken')(require('./audit-projectie')()); // dezelfde projectie, met de lijst in stukken
   let context = () => null;
   function metaZet(m) { q.zetMeta.run(m.naam, m.versie, m.epoch, m.kop, m.totaal, m.extra); }
   function transaction(werk) {

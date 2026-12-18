@@ -1,7 +1,7 @@
 'use strict';
 
 module.exports = ctx => {
-  const { accounts, crypto, transactie, vindIn,
+  const { accounts, transactie, vindIn,
     publiek, geldig, herstelGeldig, supplierVanCode } = ctx;
   const CODE_FOUT = 'Deze kassacode is ongeldig of niet meer bruikbaar.';
   const zoekInvite = kassacode => transactie(bron => {
@@ -10,9 +10,10 @@ module.exports = ctx => {
     const s = supplierVanCode(inv.supplierCode);
     return s ? { s, inv: publiek(inv) } : null;
   });
-  const zoekInviteVoorLid = (kassacode, lid) => transactie(bron => {
-    const inv = vindIn(bron, kassacode);
+  const zoekInviteVoorLid = (kassacode, lid, vind = vindIn) => transactie(bron => {
+    const inv = vind(bron, kassacode);
     if (!inv) return null;
+    if (inv.aanname && inv.aanname.memberId !== Number(lid && lid.id)) return null;
     let hervat = false;
     if (inv.claim) {
       hervat = (inv.claim.status === 'bezig' || inv.claim.status === 'voltooid') &&
@@ -26,63 +27,8 @@ module.exports = ctx => {
         ? Number(inv.claim.staffId) : null } : null;
   });
 
-  const beginClaim = (kassacode, lid, verwachtSupplier) => transactie(bron => {
-    const inv = vindIn(bron, kassacode);
-    if (!inv || (verwachtSupplier && inv.supplierCode !== verwachtSupplier))
-      return { status: 403, error: CODE_FOUT };
-    if (inv.claim) {
-      if (Number(inv.claim.memberId) !== Number(lid.id) ||
-          !['bezig', 'voltooid'].includes(inv.claim.status) || herstelGeldig(inv))
-        return { status: 403, error: CODE_FOUT };
-      return { ok: true, hervat: true, invite: publiek(inv),
-        claimStatus: inv.claim.status, ooitActief: !!inv.claim.geactiveerd_at,
-        claimStaffId: inv.claim.staffId != null ? Number(inv.claim.staffId) : null };
-    }
-    if (geldig(inv))
-      return { status: 403, error: CODE_FOUT };
-    ctx.bearer.gebruik(inv.toegang);
-    inv.claim = { id: 'claim-' + crypto.randomBytes(8).toString('hex'),
-      memberId: Number(lid.id), status: 'bezig', at: new Date().toISOString(), staffId: null };
-    return { ok: true, invite: publiek(inv), claimStatus: 'bezig', claimStaffId: null };
-  });
-
-  const koppelStaff = (invId, memberId, staffId) => transactie(bron => {
-    const inv = Object.values(bron).flatMap(x => Array.isArray(x) ? x : [])
-      .find(x => x.id === invId);
-    if (!inv || !inv.claim || Number(inv.claim.memberId) !== Number(memberId) ||
-        inv.claim.status !== 'bezig' || herstelGeldig(inv))
-      return { status: 409, error: 'De personeelsuitnodiging kon niet veilig worden gekoppeld.' };
-    if (inv.claim.staffId != null && Number(inv.claim.staffId) !== Number(staffId))
-      return { status: 409, error: 'Deze uitnodiging is al aan een andere personeelsplek gekoppeld.' };
-    inv.claim.staffId = Number(staffId);
-    inv.claim.gekoppeld_at = inv.claim.gekoppeld_at || new Date().toISOString();
-    return { ok: true };
-  });
-
-  const zetStaff = (invId, memberId, staffId) => transactie(bron => {
-    const inv = Object.values(bron).flatMap(x => Array.isArray(x) ? x : [])
-      .find(x => x.id === invId);
-    if (!inv || !inv.claim || Number(inv.claim.memberId) !== Number(memberId) ||
-        inv.claim.status !== 'bezig' || Number(inv.claim.staffId) !== Number(staffId))
-      return { status: 409, error: 'De personeelsuitnodiging kon niet veilig worden voltooid.' };
-    if (herstelGeldig(inv))
-      return { status: 409, error: 'De personeelsuitnodiging is intussen ingetrokken.' };
-    inv.claim.status = 'voltooid';
-    inv.claim.voltooid_at = new Date().toISOString();
-    return { ok: true };
-  });
-
-  const bevestigActief = (invId, memberId, staffId) => transactie(bron => {
-    const inv = Object.values(bron).flatMap(x => Array.isArray(x) ? x : [])
-      .find(x => x.id === invId);
-    if (!inv || !inv.claim || inv.claim.status !== 'voltooid' ||
-        Number(inv.claim.memberId) !== Number(memberId) ||
-        Number(inv.claim.staffId) !== Number(staffId) || herstelGeldig(inv))
-      return { status: 409, error: 'De personeelsuitnodiging is niet meer geldig.' };
-    const eerste = !inv.claim.geactiveerd_at;
-    inv.claim.geactiveerd_at = inv.claim.geactiveerd_at || new Date().toISOString();
-    return { ok: true, eerste };
-  });
+  const { beginClaim, koppelStaff, zetStaff, bevestigActief } =
+    require('./uitnodiging-claimopslag')(ctx, CODE_FOUT);
 
   const pastBijInvite = (staff, s, lid, inv) => !!staff &&
     String(staff.supplier_code || '').toUpperCase() === String(s.code || '').toUpperCase() &&
@@ -95,17 +41,17 @@ module.exports = ctx => {
 
   const { neveneffecten } = require('./uitnodiging-na')(ctx);
 
-  async function verbindCode(lid, kassacode, opties, verwachtSupplier) {
+  async function verbind(lid, kassacode, opties, verwachtSupplier, vind, aanname = false) {
     if (!lid || !kassacode)
       return { status: 400, error: 'Een account en personeelsuitnodiging zijn vereist.' };
-    const vooraf = await Promise.resolve(zoekInviteVoorLid(kassacode, lid));
+    const vooraf = await Promise.resolve(zoekInviteVoorLid(kassacode, lid, vind));
     const supplierCode = verwachtSupplier || (vooraf && vooraf.s && vooraf.s.code);
     if (!supplierCode || !vooraf || vooraf.s.code !== supplierCode)
       return { status: 403, error: CODE_FOUT };
     const bestaandVoor = accounts.staffByMember(supplierCode, lid.id);
     if (bestaandVoor && !vooraf.hervat)
       return { status: 409, error: 'U bent al aangemeld bij dit bedrijf.', code: supplierCode };
-    const claim = await Promise.resolve(beginClaim(kassacode, lid, supplierCode));
+    const claim = await Promise.resolve(beginClaim(kassacode, lid, supplierCode, vind));
     if (!claim || claim.error) return claim;
     const inv = claim.invite;
     const s = supplierVanCode(inv.supplierCode);
@@ -125,7 +71,10 @@ module.exports = ctx => {
         bevestigd = await Promise.resolve(bevestigActief(inv.id, lid.id, exact.id));
         if (!bevestigd || bevestigd.error) { sluitStaff(exact); return bevestigd; }
       } catch (e) { sluitStaff(exact); throw e; }
-      if (bevestigd.eerste) neveneffecten(lid, s, exact.name, inv);
+      const dienstverband = await neveneffecten(lid, s, exact.name, inv, claim.dienstverbandBron, bevestigd.eerste, Number(exact.id));
+      // De manager hervat dezelfde aanname. Geen nieuwe code, pin of melding.
+      if (aanname) return { ok: true, herhaald: true, staff: exact, naam: exact.name,
+        s, invite: inv, dienstverband };
       return { status: 409, hersteld: true,
         error: accounts.legacyStaffPinToegestaan && accounts.legacyStaffPinToegestaan()
           ? 'De personeelsplek is veilig hersteld. Een pincode wordt nooit opnieuw getoond; laat een manager haar zo nodig resetten.'
@@ -137,6 +86,7 @@ module.exports = ctx => {
     const naam = inv.naam || accounts.realNameOf(lid) || 'Medewerker';
     let staff = claim.claimStaffId != null && accounts.getStaffByIdAny
       ? accounts.getStaffByIdAny(claim.claimStaffId) : null;
+    let bevestigd;
     try {
       if (!staff && bestaandVoor && claim.hervat) {
         sluitStaff(bestaandVoor);
@@ -160,13 +110,14 @@ module.exports = ctx => {
       const actief = accounts.activateStaff(staff.id);
       if (!actief) throw new Error('personeelsactivatie geweigerd');
       staff = actief;
-      const bevestigd = await Promise.resolve(bevestigActief(inv.id, lid.id, staff.id));
+      bevestigd = await Promise.resolve(bevestigActief(inv.id, lid.id, staff.id));
       if (!bevestigd || bevestigd.error) { sluitStaff(staff); return bevestigd; }
     } catch (e) { sluitStaff(staff); throw e; }
-    const dienstverband = neveneffecten(lid, s, naam, inv);
+    const dienstverband = await neveneffecten(lid, s, naam, inv, claim.dienstverbandBron, bevestigd.eerste, Number(staff.id));
     return { ok: true, staff, naam, ...(legacyPin ? { pin } : {}), s, invite: inv, dienstverband };
   }
 
-  const { wisselCodeIn, neemAan } = require('./uitnodiging-afnemers')(ctx, verbindCode);
+  const verbindCode = (lid, code, opties, supplier) => verbind(lid, code, opties, supplier, vindIn);
+  const { wisselCodeIn, neemAan } = require('./uitnodiging-afnemers')(ctx, verbindCode, verbind);
   return { zoekInvite, verbindCode, wisselCodeIn, neemAan };
 };

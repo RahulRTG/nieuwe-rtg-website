@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-12T05:04:25.793Z",
-    "commit": "fd0953d7a",
+    "op": "2026-12-18T06:41:15.467Z",
+    "commit": "14c58452",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -113,6 +113,44 @@
       "operator": "liegpoort /api/",
       "gezakt": 3,
       "scherp": "gezakt"
+    },
+    "aanname-accountcommit.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/collectie-postgres.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "aanname-broncontrole.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/routes/supplier/werving/uitnodiging-na.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-aanname-mutatiebewijs/aanname-broncontrole.test.js.evidence.json",
+        "sha256": "7224a2c015d4d223584d47c3e156c5d200ee7cfee4ecf12d6b5cc72ca8920b31",
+        "commit": "0bbbf55a575d9f0f1706040a9db2491af8724275",
+        "sourceSha256": "08832ff7c355c15a64a5bad7bd79b110a97ee52ac205ee76e6ab526c92ddc595",
+        "testSha256": "9e472204e7067996c687da5b6dbbd3f835bd9054eb0cbd177b31ea2b2672a64b"
+      }
+    },
+    "aanname-dienstverband-herstel.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/concern/aanname-herstel.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-aanname-mutatiebewijs/aanname-dienstverband-herstel.test.js.evidence.json",
+        "sha256": "2900381ecd400746fbe6553f77bec05878356eddd6115a048a7241a240f29857",
+        "commit": "0bbbf55a575d9f0f1706040a9db2491af8724275",
+        "sourceSha256": "59a85757e573f30f2e7817f11518b25e1178e8c54faf2099cb6a2024fa87ad69",
+        "testSha256": "d73cec4b9419b09e95751344eaec5a726f2e56f45df568eb8a6a7a7d5a106889"
+      }
     },
     "aanname-dienstverband.test.js": {
       "soort": "server",
@@ -458,12 +496,19 @@
       "geprobeerd": 13
     },
     "accounts-transactie.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/accounts/state.js",
-      "operator": "return-weg#0",
-      "gezakt": 8,
-      "geprobeerd": 6
+      "module": "server/accounts/duurzaamheid.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-opruimfout-mutatiebewijs/accounts-transactie.test.js.evidence.json",
+        "sha256": "a328fa1e5a4d6e63e98d6da902b131e2cae7580e4a6c3c6f4fac645345c84451",
+        "commit": "dbb0ebc6c68251e07e1ac93aeb0f3b5a797b501d",
+        "sourceSha256": "21fc08612371c41a0afae35ce3bad95bfd93940aceac621dbb09573ff5a77437",
+        "testSha256": "52221d09e2bc0d8f04ded38547ea4bbd6a0179e6d3f4083edd37c19d42c01434"
+      }
     },
     "accounts.test.js": {
       "soort": "puur",
@@ -1223,11 +1268,19 @@
       "scherp": "gezakt"
     },
     "appstore-dossier.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 9,
-      "scherp": "gezakt"
+      "module": "server/routes/appstore/lid.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-appdossier-mutatiebewijs-2026-12-16/appstore-dossier.test.js.evidence.json",
+        "sha256": "08795b9d2313c5a8cfac1f89fa66a12e8ca71504b1dbbc57b132669cd6163b3c",
+        "commit": "1efc7e26eaef9bf51d593833ecf80aba8ce3e9df",
+        "sourceSha256": "d01b33312290607226ca1b379c8eb62d3da84b44e958c2617ce146e2e8e8755f",
+        "testSha256": "24978ec80d7902cceb4b94787bba061ca3151d02e7765aefa733fe35447da0cf"
+      }
     },
     "appstore-eersteapps.test.js": {
       "soort": "puur",
@@ -1883,6 +1936,21 @@
       "gezakt": 5,
       "scherp": "gezakt"
     },
+    "backup-sqlite-snapshot.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/opzet/backup-sqlite.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-backup-herstelbudget-mutatiebewijs/backup-sqlite-snapshot.test.js.evidence.json",
+        "sha256": "c8d52086a8be90b78f9adceef80f36cf187df4083751129f6ea8261bc7ae308d",
+        "commit": "3e02b1b61611aa08200f6e4d625b042d210b2d30",
+        "sourceSha256": "b96bd813dd786e24376da313e751e156b4da4f85e4435759d6008dd6ff0e13bc",
+        "testSha256": "970aa6703851456cda7ca72d33f3a0bcd2b733cddec29817e3fe4023126609ef"
+      }
+    },
     "backupstand.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -1935,6 +2003,21 @@
       "operator": "true->false#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "bank-entiteit-afstemming.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/bank/entiteit-afstemming.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs-eind/bank-entiteit-afstemming.test.js.evidence.json",
+        "sha256": "2448479e821c2e50ac3b764bea7938f7037f095076b580b303061326986c027e",
+        "commit": "bdf7c038f911711d2193adf5e2cba81cc18d285e",
+        "sourceSha256": "c5737f7f34048de331830ffea1236c46c03b32891591ead1fbff838517129e56",
+        "testSha256": "4eb9d3317e60fbe61689d5fd9bd1667ad26aaa51c453efa1d17c32ceb810be05"
+      }
     },
     "bank-lezen.test.js": {
       "soort": "puur",
@@ -2027,31 +2110,31 @@
     "bankregie-audit.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/bankregie/index.js",
+      "module": "server/kern/bankregie/instellingen.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 3,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-11-11/kan-je-alle-agenten-die-vast/validation/mutations-b24dfb/bankregie-audit.test.js.evidence.json",
-        "sha256": "33d16a287aed1809b3414b325eac7ba198b85ceb217cd9c591e8447987ce76d0",
-        "commit": "b24dfbf813d31149b327dcc927819f9ddd1f2591",
-        "sourceSha256": "80e0be799b8759b11aa0748fbfa8c9fd2c5dd245dbd8cb84907638267c0b5fc5",
-        "testSha256": "4f1e176c953a2db4191fb1f141266619f55ed34ee4ceae4f4b5be6786124a9b2"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-bankinstellingen-mutatiebewijs/bankregie-audit.test.js.evidence.json",
+        "sha256": "1ea32e3b957c0413fc28a7deb39072ddd8c1ecbb84cc2a5fc953f31317540343",
+        "commit": "f597cb917a2a53a067e641efa0943b7e5e6ee556",
+        "sourceSha256": "5ad0a30bfdfc0d06296a24c6efb9e083172576c5776016c57a3e8c76240f973b",
+        "testSha256": "ee282be5da9fd1d9b8812c62f69b35a51e036f013c8db9e3dc5501811fbcc564"
       }
     },
     "bankregie-http-crash.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/bankregie/index.js",
+      "module": "server/routes/kantoren/bank.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-11-11/kan-je-alle-agenten-die-vast/validation/mutations-b24dfb/bankregie-http-crash.test.js.evidence.json",
-        "sha256": "d028759355ed9c768ac72d7070c290f0ac74c1f2b1aba3050523348d62cd2618",
-        "commit": "b24dfbf813d31149b327dcc927819f9ddd1f2591",
-        "sourceSha256": "80e0be799b8759b11aa0748fbfa8c9fd2c5dd245dbd8cb84907638267c0b5fc5",
-        "testSha256": "5a0f70f073b515fa64aeba881ecdbd02aa28fe04d409e88d09616e2a22c5f27b"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-bankinstellingen-mutatiebewijs/bankregie-http-crash.test.js.evidence.json",
+        "sha256": "694756cb87650bf1387e051ab46a09c14b06136e94e831350a3451ea834d2877",
+        "commit": "f597cb917a2a53a067e641efa0943b7e5e6ee556",
+        "sourceSha256": "f9708f5458cec4fd30a85449c4714bbf2ffc7c5f43e016744c6914d4eddc6ba1",
+        "testSha256": "075055a8d1eeccf67ad59c2610d27b16014ee3683d481685040d572574a448ff"
       }
     },
     "bankscherm.e2e.js": {
@@ -2735,6 +2818,14 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "beurt.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/beurt.js",
+      "operator": "true->false#0",
+      "gezakt": 3,
+      "geprobeerd": 2
+    },
     "beveiliging-weerbaar.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -3392,6 +3483,14 @@
       "soort": "puur",
       "staat": "geen module gevonden"
     },
+    "bundelbereik.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/bundelbereik.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 7,
+      "geprobeerd": 1
+    },
     "bundeldelen.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -3938,12 +4037,28 @@
       "gezakt": 4,
       "geprobeerd": 2
     },
+    "collectie-snelpad.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/index.js",
+      "operator": "===->!==#0",
+      "gezakt": 6,
+      "geprobeerd": 2
+    },
     "collectie-transactie-sqlite.test.js": {
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/db/collectie-sqlite.js",
       "operator": "===->!==#0",
       "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "collectie-voorvoegsel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/collectie-snelpad-bewijs.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
       "geprobeerd": 1
     },
     "collega-namen.test.js": {
@@ -4702,6 +4817,51 @@
     "contextspoor.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
+    },
+    "contract-beheer-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/contract-beheer-kern.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/contract-beheer-http.test.js.evidence.json",
+        "sha256": "717c5ce89c5b43ca6b156586458b6660c2c8661717781572f01875a286b35c96",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "a309fe1e1ab841920fe608ebbdf554a068c0f7e61d32689b7728ae1e288b58b6",
+        "testSha256": "88bda16501f8f4c012573b041812aa1de107b772d07ced3feb04f6be7247a805"
+      }
+    },
+    "contract-beheer.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/contract-beheer-kern.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/contract-beheer.e2e.js.evidence.json",
+        "sha256": "ec13cfff5f5de67d81f82883bbf01d5cd9a4f439bc01afb1f34e86691d100bef",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "a309fe1e1ab841920fe608ebbdf554a068c0f7e61d32689b7728ae1e288b58b6",
+        "testSha256": "28a39115a7b0cf0421bb707cfce25b19d22216451b93188f1f65df1139f849d9"
+      }
+    },
+    "contract-beheer.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/contract-beheer-kern.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/contract-beheer.test.js.evidence.json",
+        "sha256": "424f3d0364a531f26660c159e05b5e6cc2c7a8d5f15ee3b46babe9e41b674ebb",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "a309fe1e1ab841920fe608ebbdf554a068c0f7e61d32689b7728ae1e288b58b6",
+        "testSha256": "7d304f562e49dc4134d67dbd65945da28ea09ae5d615be2600fd88bb1ec33285"
+      }
     },
     "contract.test.js": {
       "soort": "server",
@@ -5698,6 +5858,14 @@
       "gezakt": 1,
       "geprobeerd": 2
     },
+    "economische-boeking-tekst.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/economische-boeking-sqlite.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
+    },
     "edge-action-binding.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -6122,12 +6290,19 @@
       "reden": "ijkt zichzelf met een echte blokkade van 200 ms, met onder- en bovengrens en de eis dat de mediaan niet meebeweegt. Nagetrokken: lusVertraging() nul laten melden laat drie van de vier toetsen zakken"
     },
     "evidence-engine.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/lib/evidence-dag.js",
-      "operator": "voorwaarde-omkeren#0",
+      "module": "scripts/plan.js",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-agent-mutatiebewijs-2026-12-16/evidence-engine.test.js.evidence.json",
+        "sha256": "482229a423506e974cff006297c8cbb131911366d11b666756e8cdadb70a4844",
+        "commit": "1a17a798b382b10b7f2f662cc935d62f05b423d8",
+        "sourceSha256": "0acaf71a6accf40d23fb7fcc9ac9dbb8212c254f395f5756ac40fe38ef26def4",
+        "testSha256": "752ed5c58fc53a27d780bc235704994d80d2e40656ff33570d7ca584b0b97d20"
+      }
     },
     "excursie.test.js": {
       "soort": "server",
@@ -6538,11 +6713,11 @@
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-11-11/kan-je-alle-agenten-die-vast/validation/securitylog-84989f/mutations/facturatie-opslagvorm.test.js.evidence.json",
-        "sha256": "79c7da02e54148d123812ff3749d114196bfbb2dcef208da226f8d8ebb189b57",
-        "commit": "84989f4e3faecb9f85689dbcceac0c8ebef792b0",
-        "sourceSha256": "acdbf0913e259cadef25e9c998a56ba143101f98ce076f473e41782fadba1114",
-        "testSha256": "29905bea753a3d4be4c67c4a8a33f4ffbaf0ebc043e724116446c9fca5ce02da"
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/facturatie-opslagvorm.test.js.evidence.json",
+        "sha256": "4a8fa1b09b66abceac967666329844be62cb71a63b0ffcf4a808335c949ced90",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "d97aeb19053383c0782547dbd49691291868754d5284b4cd014a2e402e03f8dc",
+        "testSha256": "ed7134206454952b41fa8c2b1f0cde395d88645ef9d7b1814e35d657d7aaf624"
       }
     },
     "facturatie.test.js": {
@@ -6551,6 +6726,66 @@
       "operator": "liegpoort /api/",
       "gezakt": 5,
       "scherp": "gezakt"
+    },
+    "factuur-afwikkeling.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/afwikkeling.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-creditnota-mutation-evidence/factuur-afwikkeling.test.js.evidence.json",
+        "sha256": "291629708547fcfd8411130928feebe812d64fb2642ff7353d03e3b5d4054ab7",
+        "commit": "f91161f118ceac5cc26bbab429b62081291c5dd5",
+        "sourceSha256": "c670370f0a14cb02f8e5c917b286a8c320d8bf7ab20d96c0ae88335e0c12eb45",
+        "testSha256": "6a210b3dee941802de378584710a3e1e37f663444144675c8182ee138b37e036"
+      }
+    },
+    "factuur-betaalregeling.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/betaalregeling-beeld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/factuur-betaalregeling.test.js.evidence.json",
+        "sha256": "f60746e551608e9505c2daf24119910991ba9881be828cb23cb48edd60a86173",
+        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
+        "sourceSha256": "56df8c9a91574b69f1441b6694f59f02303085111fad5ba0ce0267459a0d4369",
+        "testSha256": "9479574b4d43bb27049caf33f015ac921270b944286ee90bc31b7fef6089a55c"
+      }
+    },
+    "factuur-creditnota.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/creditnota.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-creditnota-mutation-evidence/factuur-creditnota.test.js.evidence.json",
+        "sha256": "e738d6493a521a62d0a5e0fab86ace1b2ca453ed5c032e2ca93d68255fef8ab3",
+        "commit": "f91161f118ceac5cc26bbab429b62081291c5dd5",
+        "sourceSha256": "7721e6dd96211bbad2bc92183c561892d397c77320e8568c43894607e89fecc7",
+        "testSha256": "3b0cbbdcab6b06ada7b99cb24a88756355b8f4942e85d71830b282884c664d7b"
+      }
+    },
+    "factuur-herinnering.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/herinnering.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/factuur-herinnering.test.js.evidence.json",
+        "sha256": "d818d93301f07e2c04bb9844cb9d084fa1276a611d1d062c06d1f9f1b93daf04",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "2d1ad82d51cc810f78151deea54fcf420b531d41f2bf5636abd1de9143daf90b",
+        "testSha256": "fd08c81586ea6d932981ca47997a0c4c74363e11208ff89aec5e558b858a7601"
+      }
     },
     "factuur.test.js": {
       "soort": "server",
@@ -8195,6 +8430,14 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
+    "ghost-druk.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/ghost.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 7,
+      "geprobeerd": 1
+    },
     "ghost-ds.e2e.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -8437,6 +8680,14 @@
       "operator": "true->false#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "handelingselectie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/keten.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 2
     },
     "handelingsklasse.test.js": {
       "soort": "puur",
@@ -10018,6 +10269,21 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "kantoor-weekberekening.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/kantoor/metrics-week.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-kantoor-week-mutatiebewijs/kantoor-weekberekening.test.js.evidence.json",
+        "sha256": "a975bfde62704aadbe710e39d2805b6a7efdb03230cf4a3e8878134332e527e2",
+        "commit": "7a77ba2980cf97848a10372f7e2e08c572b795e5",
+        "sourceSha256": "3a143471b354e4309f15cd8bd1dca505e14b3fa016bf1613c73a6654450a3620",
+        "testSha256": "c2559bc9c533a9cd5d4833c29741e6ddbce2b9e5a62a0d024858bc83c2081cbf"
+      }
+    },
     "kantoor.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -10331,6 +10597,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "keten-stukken.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/keten.js",
+      "operator": "===->!==#0",
+      "gezakt": 15,
+      "geprobeerd": 2
+    },
     "keten.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -10440,6 +10714,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "klant-contacten-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/klant-contacten.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/klant-contacten-http.test.js.evidence.json",
+        "sha256": "122c33d11aba54d1f5d3f343e8fd9b8323fb099002d381f87fe0919976c5a14c",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "f60d35018dbb1f97dd4e909ce5fe218b480a1db5f3b979c33537d4733b8ede9a",
+        "testSha256": "9170dffc209182ffb60b297f69399a6717272a4865be3e83be925b2ad386aab4"
+      }
     },
     "klantnaad.test.js": {
       "soort": "puur",
@@ -12082,12 +12371,19 @@
       "geprobeerd": 1
     },
     "machinedekking.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/machinedekking.js",
-      "operator": "true->false#0",
+      "operator": "expliciete bronmutatie",
       "gezakt": 2,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence-ci/machinedekking.test.js.evidence.json",
+        "sha256": "fb55e63fd608b46a04e98817687aa445cf4a14dbc71f0db1bb6fc4c0172d5b60",
+        "commit": "96507b9ed54e6a0c06a3e2908c05b244d57e978c",
+        "sourceSha256": "ef8d0285c8194882e0c9ca6b7f5d595a20883c50bcbc02706812f0bb1ff095c6",
+        "testSha256": "acc16076427fc10963c40143bff28e59a1aa72e79bd23cea261bf4e08708b1ec"
+      }
     },
     "magnaat-besluit-herstel.test.js": {
       "soort": "gericht",
@@ -13672,6 +13968,22 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "mutatietracker-lengte.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/mutatietracker-slag.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
+    "mutatietracker-unshift.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/mutatietracker-slag.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "mutatietracker.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -14509,6 +14821,186 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "ondernemen-bank-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/bank/entiteit-afstemming.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-bankafstemming-mutatiebewijs-eind/ondernemen-bank-http.test.js.evidence.json",
+        "sha256": "8bc5b8968150edee4db12fb703dbbb8c2e4c703b8d5c4916a212c01708101a42",
+        "commit": "bdf7c038f911711d2193adf5e2cba81cc18d285e",
+        "sourceSha256": "c5737f7f34048de331830ffea1236c46c03b32891591ead1fbff838517129e56",
+        "testSha256": "36373fa7ee70a50a7d38f7b4439c0d3c65e2204f16d732e9b58bf67c4d0f1568"
+      }
+    },
+    "ondernemen-betaalregeling-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/betaalregeling-beeld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/ondernemen-betaalregeling-http.test.js.evidence.json",
+        "sha256": "78aac22ea901f71c540e161d9d37cd229666e7eac4f33d604d18b224c94d40d6",
+        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
+        "sourceSha256": "56df8c9a91574b69f1441b6694f59f02303085111fad5ba0ce0267459a0d4369",
+        "testSha256": "de288b9fde2d8b27dd428bf63189fc0b9a645eeaa3d28683a1022aeca778f480"
+      }
+    },
+    "ondernemen-factuur-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/creditnota.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-creditnota-mutation-evidence/ondernemen-factuur-http.test.js.evidence.json",
+        "sha256": "a2889804a5882cd97fe66c01489cab038114c9a34ec085e545917a28b8e353cd",
+        "commit": "f91161f118ceac5cc26bbab429b62081291c5dd5",
+        "sourceSha256": "7721e6dd96211bbad2bc92183c561892d397c77320e8568c43894607e89fecc7",
+        "testSha256": "7675f608ece22b45866e0322edf4cbce0e9dc8af02c859d38d056e82ac56476c"
+      }
+    },
+    "ondernemen-factuur.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/ondernemen-factuur.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/ondernemen-factuur.test.js.evidence.json",
+        "sha256": "c90306a4255372b38acd3834774304a41bab4f03a1d1b902f74342ce8b643b4b",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "6a7563b88751e6284139af879b03ef370f882564be1099f712d40119efc3129f",
+        "testSha256": "cce9fcdf7e29a38f072efb2ec931d24d75adc2e24af6a50376556b73999f500e"
+      }
+    },
+    "ondernemen-financien.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/betaalregeling-beeld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-betaalregeling-mutatiebewijs/ondernemen-financien.e2e.js.evidence.json",
+        "sha256": "8fc5c38de30ad99b75571262d893964dde6f035fdfe75b8ccf55aa23036b5a0d",
+        "commit": "65287f9f41a0e463a58eab400a5f58363ccc13d0",
+        "sourceSha256": "56df8c9a91574b69f1441b6694f59f02303085111fad5ba0ce0267459a0d4369",
+        "testSha256": "32c9f61223cd14af1d22356bd253b90706076869d4daf20d3004326d14953ab9"
+      }
+    },
+    "ondernemen-financien.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/kas.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/ondernemen-financien.test.js.evidence.json",
+        "sha256": "9902e99c5ab413caea9b1ba88698f0871350676a4ed81919289a88bd884a91d5",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "b45d3045a881fcda7ee4801a460735d9d441446be5f6483e279c5d8ed42215a8",
+        "testSha256": "3e4b4f17b2042fd162943e56ba81d39aa55d8999c34409f66114454857df133d"
+      }
+    },
+    "ondernemen-herinnering-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/herinnering.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/ondernemen-herinnering-http.test.js.evidence.json",
+        "sha256": "641f1b151c991994308c39de0c6b499c37e72058d1676d05d56e86a2f8663035",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "2d1ad82d51cc810f78151deea54fcf420b531d41f2bf5636abd1de9143daf90b",
+        "testSha256": "df60a1bfa275d665002e16bec957ca8edef367b59efc41abcce43c1444361c1e"
+      }
+    },
+    "ondernemen-herinnering.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/herinnering.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/ondernemen-herinnering.e2e.js.evidence.json",
+        "sha256": "b1b129bb121bf4580a628a0661eff3ef714ffe821563f8d39dacb6cb2dcfb0ca",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "2d1ad82d51cc810f78151deea54fcf420b531d41f2bf5636abd1de9143daf90b",
+        "testSha256": "583e58e552b3efed413d1733046cfeb256778598ef0c9f9da06831e8153bdee4"
+      }
+    },
+    "ondernemen-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/ondernemen-geld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/ondernemen-http.test.js.evidence.json",
+        "sha256": "7e6168d029373bafc6b208e5f01d6f69892d1c31e91c4c8bd3f88ebef73b127c",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "940587ce50eae2f6bb85b2af8fb7c1c263cc13cb4df346c0f9c1da02dbace6b7",
+        "testSha256": "287d7569ecd10728100a684855cfbe9a220b6a699b15088ab1636bedba5bb9d7"
+      }
+    },
+    "ondernemen-milieu.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/ondernemen-milieu.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/ondernemen-milieu.test.js.evidence.json",
+        "sha256": "0f48331adf0efdee52888fbf0294c77758fcac3262964ff4dc7b421caa391761",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "bb7571846b166719f373b9f9e10e156cb1854de32bb22daa9c4a8beeb9c07b77",
+        "testSha256": "d315e1dca614f054864439de19beb00ee33c1eacda46486b7c1de334031d8f4d"
+      }
+    },
+    "ondernemen.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/ondernemen-milieu.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence-ci/ondernemen.e2e.js.evidence.json",
+        "sha256": "71f8cb3b98468e87e2d3eeed3277e47f0105c06e00e4445f2ac681f4cdf6cc34",
+        "commit": "96507b9ed54e6a0c06a3e2908c05b244d57e978c",
+        "sourceSha256": "bb7571846b166719f373b9f9e10e156cb1854de32bb22daa9c4a8beeb9c07b77",
+        "testSha256": "52dd6fa63009805b25c9376af64220f00b326f0b65a2aaf41c47b877aaf7572f"
+      }
+    },
+    "ondernemen.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/ondernemen-geld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence-final/ondernemen.test.js.evidence.json",
+        "sha256": "2cad2716cd32b6c731894c3929ad8ca00a730c0a24688e14633ec64d8d8dfe1f",
+        "commit": "ec22b05571abab220b6a1dd799c1ab5e7840a965",
+        "sourceSha256": "940587ce50eae2f6bb85b2af8fb7c1c263cc13cb4df346c0f9c1da02dbace6b7",
+        "testSha256": "16cfb64dae599cad45f390bd2c93a313ab47bcadb72028fbe45ba6ae753835ac"
+      }
+    },
     "ondernemerbewijs.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
@@ -14832,12 +15324,19 @@
       "scherp": "gezakt"
     },
     "ontvanger.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/ontvanger.js",
-      "operator": "===->!==#0",
-      "gezakt": 6,
-      "geprobeerd": 1
+      "module": "server/kern/werk-bezorging.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-wervingbericht-bewijs/ontvanger.test.js.evidence.json",
+        "sha256": "1afc1d7733cb43443acd45144063049b1fc8f9c3ec27d2288e791be7fe6576dc",
+        "commit": "6273416f27a9aa48f61f307911e70424e8ed5afd",
+        "sourceSha256": "1d11e58244e2a483b2e27970d4272c17e5e0622f71d211651a6e484836019266",
+        "testSha256": "02e9e70d4f678847159dd71371982d27f49061efaf25733bcf1caa4901e23cec"
+      }
     },
     "ontwerp.test.js": {
       "soort": "puur",
@@ -15677,6 +16176,21 @@
       "gezakt": 10,
       "geprobeerd": 2
     },
+    "payroll-contract-invoer.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/payroll/contracten.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 9,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-payroll-invoer-mutatiebewijs/payroll-contract-invoer.test.js.evidence.json",
+        "sha256": "4b57cd96b313bdfa435d2d0ce8393770bd1c9cfc2ada26f4f7d412d5da406472",
+        "commit": "75d6a6c4300af9233fea0b50f3ca77150135a329",
+        "sourceSha256": "8fdb5969499fac986b6238fd9cf3855dc6b1c9b8cebac7ec0986b6bff4f1c24b",
+        "testSha256": "0fd80005de3b6886f26d62d77a0c30661c2f3072d84067c69623734445eeef2f"
+      }
+    },
     "payroll-dekking.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -16350,13 +16864,35 @@
       "gezakt": 2,
       "geprobeerd": 3
     },
-    "pr-voorbereiding.test.js": {
-      "soort": "puur",
+    "pr-voorbereiding-hostslot.test.js": {
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/pr-voorbereiding.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-agent-mutatiebewijs-2026-12-16/pr-voorbereiding-hostslot.test.js.evidence.json",
+        "sha256": "8cc24c830d196f5060a8b8729a927a72294469dc65c64fa7b4a0aa23f4de0273",
+        "commit": "1a17a798b382b10b7f2f662cc935d62f05b423d8",
+        "sourceSha256": "7106bff4ade793f2486c293ebf3a6d5b9d8d4154fe142b6214d37888a8bf4099",
+        "testSha256": "e9a2c1fc3a0a0d083f22a4f311327b6bbe91a7056f459552bff6d9692bbef76a"
+      }
+    },
+    "pr-voorbereiding.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/voorbereidingsslot.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-agent-mutatiebewijs-2026-12-16/pr-voorbereiding.test.js.evidence.json",
+        "sha256": "6e8bf64ad46c7c831a9a64dd90fa564da6ead9aab6ffed51e0d5bc0de9a7bdf5",
+        "commit": "1a17a798b382b10b7f2f662cc935d62f05b423d8",
+        "sourceSha256": "5642933cc4ebfe5b5ab936947e6acabfb18036917e3c8e552802909d1dd01cc3",
+        "testSha256": "62dfea99d2a465ae8f0d3ddf0c27d6457f3a7759117f86d7d198fb0fbd86c510"
+      }
     },
     "pragmavolgorde.test.js": {
       "soort": "puur",
@@ -16365,6 +16901,51 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "praktijk-aanpassing-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/praktijk-aanpassing.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/praktijk-aanpassing-http.test.js.evidence.json",
+        "sha256": "4722215da03156ef6c1083290f5007ec5d06072084eb399cf8b83801c93f564f",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "6cec91c5122e1029b886d4b7eceffa5e39ffc560debecdbe2d3f3a9f8453e3ff",
+        "testSha256": "b73df69e11e181f6937264eeb5750bb8cd39a7981f462fc22417cb782e5c5414"
+      }
+    },
+    "praktijk-aanpassing.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/praktijk-aanpassing.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/praktijk-aanpassing.e2e.js.evidence.json",
+        "sha256": "4c6b01349bcc49f9bef6e0b35b0459486cac12d7e5850694a9f0b85d3cbcce19",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "6cec91c5122e1029b886d4b7eceffa5e39ffc560debecdbe2d3f3a9f8453e3ff",
+        "testSha256": "1d7ce5479c51d13ca1d8552e2d2fb54d90a4dceb759c6abaa63f4db1d37081f4"
+      }
+    },
+    "praktijk-aanpassing.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/praktijk-aanpassing.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/praktijk-aanpassing.test.js.evidence.json",
+        "sha256": "352162071507b0f7c8218e4cda82536374904bc4762c9455ce2c9bf1d5e12ceb",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "6cec91c5122e1029b886d4b7eceffa5e39ffc560debecdbe2d3f3a9f8453e3ff",
+        "testSha256": "786dd70281b159a5618fe7e9e0d3cb31eaca7d78f79462646c91040588fbe1e2"
+      }
     },
     "praktijk-betalen.e2e.js": {
       "soort": "puur",
@@ -19224,6 +19805,21 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "rtmail-eenmaal.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/rtmail-eenmaal.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-herinnering-mutatiebewijs/rtmail-eenmaal.test.js.evidence.json",
+        "sha256": "c016ea1a83e5df68f0c692629e068503f2845c427f382d05e0916edc05fe0a6c",
+        "commit": "95575a03a212d3a8fda6c78ab09dad4fcd50d026",
+        "sourceSha256": "90e0b046edae4db350817ffa8eeef203af852f27fc951983081c33dda2d702b4",
+        "testSha256": "07905c588e3124c34ed8f768904e0c931a482dc5d73377c8dd1ddd0400c709de"
+      }
+    },
     "rtmail-instellingen.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -20316,6 +20912,21 @@
       "operator": "liegpoort /api/",
       "scherp": "gezakt"
     },
+    "service-zaaknummer.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/service/zaaknummer.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-service-zaaknummer-module-mutatiebewijs/service-zaaknummer.test.js.evidence.json",
+        "sha256": "d10af6adb658e22bd43b2028f77b77f91560bb92b78b2e1f673c2a51847322c0",
+        "commit": "e4f74eb34eed5f1f7213ea9012ecba3cc29ad42e",
+        "sourceSha256": "41e65915a16346c182705ef37f05c53a74f01dabf9f3ab4a1910ae946a59f399",
+        "testSha256": "9f2ad2e1f7420f040550dc82949460957e78ac04d3920bade7056779d72eec50"
+      }
+    },
     "service.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -20794,6 +21405,29 @@
       "operator": "&&->||#1",
       "gezakt": 1,
       "geprobeerd": 9
+    },
+    "sollicitatie-aanname-http.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/routes/supplier/werving/sollicitaties.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "sollicitatie-aanname-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/concern/aanname-herstel.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-mutatiebewijs-4a2/sollicitatie-aanname-http.test.js.evidence.json",
+        "sha256": "f7ae9fc826cf1f40816eec39237059b80ea57e6191544bcbf96eea327d79ac00",
+        "commit": "4a2bc3725c8589b134596d85d035b6a290a64fd9",
+        "sourceSha256": "59a85757e573f30f2e7817f11518b25e1178e8c54faf2099cb6a2024fa87ad69",
+        "testSha256": "9459bb80d000862a4a6a3e096e24aa10e2e3767c12a817f4c7d2d2098bfe02ef"
+      }
     },
     "sonde-bewaking.test.js": {
       "soort": "server",
@@ -21303,6 +21937,21 @@
         "testSha256": "b334086d44d42bd3eed6ecc39c55f1b47d2d8dbdc033d197b64c205e962e8df5"
       }
     },
+    "sqlite-fysieke-barriere.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/db/sqlite-barriere.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-sqlite-fysieke-barriere-mutatiebewijs/sqlite-fysieke-barriere.test.js.evidence.json",
+        "sha256": "5353b77ff31d7dacad60cdde87eb407d86f65a5efa5890070d1c5f1bcf6f11c7",
+        "commit": "6e830d3dfea75a2c5ba97631f94bc984e9db93a6",
+        "sourceSha256": "98dfc0ea38637ee05a44960b3f328b41730d8d4b7d91ba5841346dbca45d916c",
+        "testSha256": "08ac706e61b45eccf07d2784003ce326004155ce3b7735db2c27d65bf300f3c8"
+      }
+    },
     "sqlite-noop-barriere.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -21317,6 +21966,14 @@
         "sourceSha256": "60d46f3a363c1ed71a7d52e857c1d96aabc5b94c0102c327dc4591aba6cba04b",
         "testSha256": "e4cc7555dba4ad29e06d97d7b74e4f87e840e3639979cd4e7a8d37307eeb2ee5"
       }
+    },
+    "sqlite-paginacache.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/sqlite.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "sqlite-poll-selectief.test.js": {
       "soort": "gericht",
@@ -22165,6 +22822,36 @@
       "operator": "+->-#0",
       "gezakt": 4,
       "geprobeerd": 2
+    },
+    "taak-uren-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/taak-uren.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/taak-uren-http.test.js.evidence.json",
+        "sha256": "910387330766647e07c70feba6b6fd91489344aeb5b18ef2685ab942ab01f60d",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "4fa48bf538c08840afdd3be85d2c2ffcc0378286acabef64a6716784ecc2a7e8",
+        "testSha256": "a27191324cb2dfc1c6be94249a063202ea11c1b21398ad704940905ffc38f229"
+      }
+    },
+    "taak-uren.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/taak-uren.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/taak-uren.test.js.evidence.json",
+        "sha256": "5bf6b4d6e6ac4cdc6be0541c30de0516e0e38bf20dc34f2b0c0ccdc586d214a3",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "4fa48bf538c08840afdd3be85d2c2ffcc0378286acabef64a6716784ecc2a7e8",
+        "testSha256": "880b45cda3ad372d8ce5c27acb31014c4fa57488614c76e9037d87c0b9eab6cb"
+      }
     },
     "taakbeeld-lezen.test.js": {
       "soort": "puur",
@@ -23212,16 +23899,16 @@
     "trust-json-cache.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/db/mutatietracker.js",
+      "module": "server/kern/bewijsvlak/ledger.js",
       "operator": "expliciete bronmutatie",
       "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-11-11/kan-je-alle-agenten-die-vast/validation/securitylog-84989f/mutations/trust-json-cache.test.js.evidence.json",
-        "sha256": "7e31549d0bd29241f500b499eeb7003d30fd205993b70cfa106719dc7b51a802",
-        "commit": "84989f4e3faecb9f85689dbcceac0c8ebef792b0",
-        "sourceSha256": "8436cae6c5ae8037ac8be713a286854983640efcb4721bfcbd4902e27de267d4",
-        "testSha256": "914240d7025089702e6dddae5f174761867bc812e4aff137517e5f577e0174a6"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-trust-blob-cache-mutatiebewijs/trust-json-cache.test.js.evidence.json",
+        "sha256": "98b538499bc753023c355ca32e057e68caecabc3813eaca8ca03987562fcef53",
+        "commit": "e662585f9edd84e754f677709d32d414c307056a",
+        "sourceSha256": "bf54aa0e94ea1af9b0bee48ef64daa979d70df635f1fd58e0e43fb9841d262e4",
+        "testSha256": "c7921ecb7092500f34ed7f9638fc5be042c0f009ff57ca703739be852d3ca374"
       }
     },
     "trust-json-opslag.test.js": {
@@ -23309,6 +23996,14 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
+    "txindex-lui.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/tx/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
     "txindex.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -23344,6 +24039,66 @@
       "operator": "&&->||#0",
       "gezakt": 4,
       "geprobeerd": 3
+    },
+    "uitgave-beoordeling-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/uitgave-bewaking.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/uitgave-beoordeling-http.test.js.evidence.json",
+        "sha256": "a24da49cdce5fdfe3671646746823e033f360ae6c30e14c1860ffb2d7f1c415a",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "e3a6976ec1006b3a439ad00f436f3d76ca62e34608ae5d6b6201765804595ba7",
+        "testSha256": "7b5b5ad9454def582d8a60b10f5c704f957c6b60ab74ff1bddedf74495656112"
+      }
+    },
+    "uitgave-beoordeling.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/uitgavebeeld.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/uitgave-beoordeling.e2e.js.evidence.json",
+        "sha256": "0cb6cb67246dba092d66828fd60357363216842814b63649104074d6aba0c2d9",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "b36215da1d4424a27dcb6adfbdddb39fc31a38a16a96e09d5ef87d1cc6df5463",
+        "testSha256": "6d3223d7293774b684591a0619320759e2829232e9891aa9113c7a34276e7711"
+      }
+    },
+    "uitgave-betaalstart.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/uitgave-beoordeling.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/uitgave-mutatiebewijs/uitgave-betaalstart.test.js.evidence.json",
+        "sha256": "983d586b0feb3ec65a75835ba3c53b2d56c1fd0d007cb27f5453082b83960209",
+        "commit": "309e844bdc88827a3c88b228ae5b0bcc2d80d597",
+        "sourceSha256": "056c36746537deccd9b911a0c29401aeee329bc28d4f3f187346c3eac4b2af97",
+        "testSha256": "4ded941d5e8f6279646213d7bffaaf21ecb8b170024e327536a927e9ae044229"
+      }
+    },
+    "uitgave-bewaking.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/uitgave-bewaking.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-12/welke-functionaliteiten-kan-odoo-allemaal/workos-bewijs/contract-mutatiebewijs/uitgave-bewaking.test.js.evidence.json",
+        "sha256": "34285b80b50762e378773c0eb70406ef547862e805828f119427fccdede6fa0c",
+        "commit": "1cdfd923949de7959aabc2565584480247c06e47",
+        "sourceSha256": "e3a6976ec1006b3a439ad00f436f3d76ca62e34608ae5d6b6201765804595ba7",
+        "testSha256": "f6982596a3b57ae756be07adb5727da324818efc22037188d049e1e83b5ed045"
+      }
     },
     "uitgeven-inwisselen.test.js": {
       "soort": "server",
@@ -23736,6 +24491,21 @@
       "operator": "&&->||#14",
       "gezakt": 1,
       "geprobeerd": 85
+    },
+    "verhalen-podium.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/betaalde-proefpas.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-08/rtg-megataak/work/backend-beproeving-fixtures-mutatiebewijs/verhalen-podium.test.js.evidence.json",
+        "sha256": "ee91365833801c4735e9dc56286660a5ed65d2b409af44af34b37cd2f471a962",
+        "commit": "6399b718e4c3089d57c730eaea2c48efcba079dd",
+        "sourceSha256": "99effc1c820747fb6f5143fa0f9a774a8c8f19d194fc52c2dd91b43cad5bb1d9",
+        "testSha256": "b1ff8318e4d269988d35d17c1b3c39b6b48196d698c9fce6237c2ace9460d243"
+      }
     },
     "verhuur.test.js": {
       "soort": "server",
@@ -24821,6 +25591,14 @@
       "gezakt": 3,
       "geprobeerd": 47
     },
+    "webmaker-meting.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/webmaker-meting.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "webplatform.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -25089,6 +25867,51 @@
         "commit": "2260c077ee2af20012eb12e3ea56f79d1f5474c0",
         "sourceSha256": "e713b3cae00393b18af52f922f969182985c6f7edfba6fb24912ea59932a246a",
         "testSha256": "0d4d989a0121219c611ea458628c40c40b57f572bfdea73251db42a1c54f50ed"
+      }
+    },
+    "werk-overdracht-http.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/overdracht-mutatie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/werk-overdracht-http.test.js.evidence.json",
+        "sha256": "dcb11229a3594192e98ea7da9b61070764b54709e19600acc16fc058e5877060",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "4e1140eb71bc8cc96f08c9bfdf5590cdbfcaf8f1ec51ac96ee04556b3e952bc2",
+        "testSha256": "a3e1121ba3d54233e63de123efaeab3f148ea40f3b2a919ada33389ca0b0e538"
+      }
+    },
+    "werk-overdracht.e2e.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/overdracht-mutatie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/werk-overdracht.e2e.js.evidence.json",
+        "sha256": "41d35bf08002c2545bdfc2c8c74e1bd3833229cf8cb00902d2ca2029a630e1ed",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "4e1140eb71bc8cc96f08c9bfdf5590cdbfcaf8f1ec51ac96ee04556b3e952bc2",
+        "testSha256": "41c5eecb42c0b1b5c6a801fbd845a0a05042350069b3ef458d69cbc004033f1c"
+      }
+    },
+    "werk-overdracht.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/bedrijf/overdracht-mutatie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/private/tmp/rtg-workos-mutation-evidence/werk-overdracht.test.js.evidence.json",
+        "sha256": "afe9387feeca7f6945f3dbdc3f84320663938286903a371ea8e14b669fd560aa",
+        "commit": "d94590744938601749421f4c841fd2db109090fd",
+        "sourceSha256": "4e1140eb71bc8cc96f08c9bfdf5590cdbfcaf8f1ec51ac96ee04556b3e952bc2",
+        "testSha256": "dd55fa2c58c481c14c67e0267bb67dbd12792ff6b5afee5b420725680ef56807"
       }
     },
     "werk-spatial-handoff.test.js": {

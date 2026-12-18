@@ -4,6 +4,15 @@
    zodat er maar een definitie van een regelhash bestaat. */
 'use strict';
 
+/* De vier redenen staan op EEN plek: ./keten-stukken.js loopt dezelfde keten
+   per stuk na en hoort woord voor woord hetzelfde te melden. */
+const WAAROM = Object.freeze({
+  hashloos: 'regel zonder hash BINNEN de keten -- een geketende regel eronder bewijst dat hij er een hoorde te dragen',
+  inhoud: 'de inhoud van deze regel klopt niet met zijn hash',
+  kwijt: 'verwijst naar een voorganger die zijn hash kwijt is',
+  tussenuit: 'verwijst niet naar de regel eronder -- er is iets tussenuit of veranderd'
+});
+
 module.exports = function maakVerifieer(hashVan) {
   /* De hele keten nalopen. `regels` staat NIEUWSTE EERST -- dat is hoe het
      inzagejournaal hem bewaart (unshift), en een verifieerder die stilletijk een
@@ -37,14 +46,14 @@ module.exports = function maakVerifieer(hashVan) {
       const r = l[i];
       if (!r || !r.hash) {
         if (i < oudsteGeketend) {
-          gebroken.push({ index: i, waarom: 'regel zonder hash BINNEN de keten -- een geketende regel eronder bewijst dat hij er een hoorde te dragen' });
+          gebroken.push({ index: i, waarom: WAAROM.hashloos });
         } else zonderKeten++;
         continue;
       }
 
       /* 1. Klopt de regel met zijn eigen hash? Zo niet, dan is de INHOUD veranderd. */
       if (hashVan(r) !== r.hash) {
-        gebroken.push({ index: i, waarom: 'de inhoud van deze regel klopt niet met zijn hash' });
+        gebroken.push({ index: i, waarom: WAAROM.inhoud });
         continue;
       }
 
@@ -61,11 +70,11 @@ module.exports = function maakVerifieer(hashVan) {
          begin van een keten verwijst naar niets. Verwijst hij wel ergens naar, dan
          is de hash van zijn voorganger weggehaald. */
       if (!ouder.hash) {
-        if (r.vorige) gebroken.push({ index: i, waarom: 'verwijst naar een voorganger die zijn hash kwijt is' });
+        if (r.vorige) gebroken.push({ index: i, waarom: WAAROM.kwijt });
         continue;
       }
       if (r.vorige !== ouder.hash) {
-        gebroken.push({ index: i, waarom: 'verwijst niet naar de regel eronder -- er is iets tussenuit of veranderd' });
+        gebroken.push({ index: i, waarom: WAAROM.tussenuit });
       }
     }
 
@@ -74,3 +83,4 @@ module.exports = function maakVerifieer(hashVan) {
 
   return verifieer;
 };
+module.exports.WAAROM = WAAROM;

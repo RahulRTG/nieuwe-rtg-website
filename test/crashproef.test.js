@@ -394,7 +394,11 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     voorstel: { id: 'vs1' },
     /* `id` en `items` sinds het documentcontract een voorziening is (6 oktober 2026):
        zij uploadt een vers bestand en leest zijn versie uit /api/bestanden/mijn. */
-    token: 'vers-gezinstoken', id: 'b1', items: [{ id: 'b1', documentVersion: 'a'.repeat(64) }] } });
+    token: 'vers-gezinstoken', id: 'b1', items: [{ id: 'b1', documentVersion: 'a'.repeat(64) }],
+    /* `design` sinds het sjabloon een voorziening is (17 december 2026):
+       atelierweb/verwijder krijgt een VERS sjabloon van atelierweb/bewaar, want
+       een onbekend id geeft sinds 18 oktober een 404 en dan meet de proef niets. */
+    design: { id: 'd1' } } });
   const tokenVoor = () => 'token';
   /* `anderToken` hoort hier sinds de tik een voorziening is (14 september 2026): die
      haalt een verse tikcode bij het TWEEDE lid, want kern/pay/tik.js weigert je eigen
@@ -404,9 +408,15 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
      labfondsvoorzieningen weigeren met zoveel woorden op een wereld zonder
      locatie, en die voor de GEZINSdeur maakt zijn voorstel langs die deur --
      `beslis` eist dat de aanroeper de indiener is. */
+  /* De websites horen er sinds de websitemaker een wereld heeft (17 december
+     2026): `live` en `plan` krijgen een site die online staat op zijn eigen
+     adres, en hun voorziening weigert met zoveel woorden als de wereld geen
+     site met een adres kent. Voor het lid en voor de zaak apart, want het zijn
+     twee deuren. */
   const w = { iban: 'NL00RTG0000000001', iban2: 'NL00RTG0000000002', cn2: 'CN-2',
     anderToken: 'token-van-het-tweede-lid', labLocId: 'LOC-1',
-    gezinCode: 'GEZIN-1', gezinToken: 'token-van-het-gezin' };
+    gezinCode: 'GEZIN-1', gezinToken: 'token-van-het-gezin',
+    site: 'S-1', siteAdres: 'proef-van-het-lid', zaakSite: 'S-2', zaakSiteAdres: 'proef-van-de-zaak' };
   for (const [pad, maak] of Object.entries(VOORZIENINGEN)) {
     const v = await maak({ post, tokenVoor, rol: 'member', w });
     assert.ok(v && typeof v === 'object', pad + ': een voorziening geeft altijd een object terug');

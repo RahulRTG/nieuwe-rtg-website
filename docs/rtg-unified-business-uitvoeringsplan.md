@@ -2857,7 +2857,7 @@ afgeronde hiringworkflow:
 
 | Schakel | Bestaande schrijver | Nog te verbinden bewijs |
 |---|---|---|
-| Sollicitatie → personeelsuitnodiging | `routes/supplier/werving/sollicitaties.js`, `maakInvite`/`neemAan` | De sollicitatieketen schrijft zaakpersoneel; een WorkOS-contract- of Concern-employmentkoppeling volgt niet uit deze route. |
+| Sollicitatie → personeelsuitnodiging | `routes/supplier/werving/sollicitaties.js`, `maakInvite`/`neemAan` | `uitnodiging-na.js` roept de bestaande Concern-brug aan wanneer de zaak aan een entiteit hangt. Een WorkOS-contractreferentie en duurzame afronding van alle vervolgstappen ontbreken nog; zie §103 voor aannameherstel. |
 | Concern-uitnodiging → dienstverband | `kern/concern/uitnodiging.js` → `employmentNieuw` | De acceptatie bewaart een employment-id, maar geeft geen WorkOS-contractreferentie mee. |
 | Arbeidscontract | `bedrijf/contract.js` + regelpoort | Voorwaarden en verklaringen zijn beschermd; een vrije wederpartijnaam is geen geverifieerde koppeling aan medewerker of employment. |
 | Instroomcontrole | `bedrijf/indienst.js` | Meet werkruimtelid, actuele rollen en apparatuur; drie stappen blijven expliciete menselijke verklaringen, geen Learning-/rooster-/payrollbewijzen. |
@@ -2959,3 +2959,1199 @@ slagen. Zes PostgreSQL-resultaten, 21 requestcontexttests en twaalf bestaande
 contracttests slagen zonder skips. De nieuwe contexttest vangt bovendien een
 echte bronmutatie. Dit kwalificeert deze contractgrens op PostgreSQL; de overige
 proces- en productiegrenzen uit §101 blijven open.
+
+## 103. Een onderbroken aanname vanuit de app hervatten
+
+De sollicitatieroute gaf eerst een eenmalige uitnodiging uit en koppelde pas
+daarna het account. Na een onderbreking blokkeerde dezelfde aanname op de reeds
+uitgegeven code. Een nieuwe uitnodiging draagt nu de oorspronkelijke
+sollicitatie-id en het bijbehorende account. De route leest die bron uit de
+opgeslagen sollicitatie; een manager kan geen andere identiteit in het verzoek
+meegeven. De bestaande claimmotor hervat dezelfde personeelsplek zonder code
+of pincode opnieuw te tonen. De bronreferentie blijft buiten het publieke beeld.
+
+Een mislukte accountkoppeling wordt niet langer als aangenomen gemeld. Na een
+geslaagde aanname geeft herhaling dezelfde personeelsplek terug zonder opnieuw
+de aannameberichten te versturen. Intrekking, ontslag, een inactief account en
+een andere sollicitatie of zaak blijven weigeringen. Een onbekende opdracht
+wordt 400, geen impliciete afwijzing; een aangenomen sollicitatie terugzetten
+naar afgewezen of uitgenodigd wordt 409.
+
+De HTTP-proeven gebruiken echte accounts en afzonderlijke testopslag op SQLite
+en PostgreSQL. Zij onderbreken de personeelsactivatie na de duurzame claim,
+controleren de 503 en de ongewijzigde sollicitatiestatus, en hervatten in een
+nieuw serverproces. Herhaling, gelijktijdige herstelverzoeken en ontslag worden
+eveneens getoetst. De activatiefout wordt door een testfixture geïnjecteerd;
+dit is geen bewijs van iedere mogelijke SQL-fout of ieder crashmoment.
+
+Dit betreft nieuwe uitnodigingen met een expliciete sollicitatiebron. Oude
+uitnodigingen krijgen geen gegiste bronkoppeling. De Concern-brug bestond al;
+de eerdere tabel overschatte wat daar ontbrak. Deze wijziging rondt de volledige
+keten naar WorkOS-contract, opleiding, rooster en loon nog niet af en maakt
+de vervolgeffecten na personeelsactivatie niet tot één transactie. Geen
+schermen, frontendwijzigingen, productstatusverhoging of productie-uitrol.
+
+## 104. Het dienstverband na een onderbroken app-aanname herstellen
+
+Voor nieuwe sollicitatiegebonden aannames bewaart de personeelsclaim vóór
+activatie de bron die Concern aanwijst: zaak, account, functie, begindatum,
+vestiging en werkgever. De werving bepaalt die werkgever niet zelf. Een bron
+zonder werkgever blijft een expliciete bevinding; een latere koppeling of
+verplaatsing van de zaak verleent geen toestemming voor een ander dienstverband.
+
+Na teamactivatie verwerkt Concern de bron in een duurzame collectietransactie.
+Het dienstverband en de verwijzing naar de personeelsuitnodiging landen samen.
+Herhaling zoekt deze verwijzing ook in beëindigde arbeidsrelaties: zij maakt
+geen tweede relatie en opent een beëindigde relatie nooit opnieuw. De bestaande
+uitkomst reist mee onder `direct.dienstverband`; een technische storing draagt
+`herstelbaar: true`, een voltooide herhaling hetzelfde `employment` en
+`herhaald: true`. `beeindigd: true` meldt een eerder beëindigde relatie.
+De interne bronbinding staat niet in publieke uitnodigings- of personeelsbeelden.
+
+De HTTP-proeven onderbreken de stap na activatie en verliezen een antwoord na
+de dienstverbandcommit. Nieuwe serverprocessen herstellen dezelfde aanname op
+SQLite en PostgreSQL. De PostgreSQL-proef gebruikt ook twee gelijktijdige
+workers en een echte SQL-trigger die de Concern-write weigert: dienstverband
+en bronbewijs rollen samen terug, waarna een andere worker de stap afmaakt.
+De bron- en bevoegdheidsgrenzen en beëindiging blijven onderdeel van de toets.
+De lege lezing van `Mijn werk` maakt daarbij geen employment-collectie meer aan;
+zij veranderde eerder gegevens zonder opslagbevestiging op PostgreSQL.
+
+Dit herstelt het dienstverband bij herhalen van de bestaande aannameopdracht;
+er is geen automatische achtergrondherstelwerker toegevoegd. Oude claims en
+los uitgegeven uitnodigingen worden niet achteraf van een werkgever voorzien.
+Teamactivatie, sollicitatiestatus en meldingen vormen nog geen gezamenlijke
+transactie; verloren meldingen zijn hiermee niet afgedekt. De resterende keten
+naar contract, opleiding, rooster en loon blijft afzonderlijk te kwalificeren.
+APPWERKT blijft het opleverregister: deze proeven verhogen geen productstatus.
+
+## 105. Intrekking tijdens dienstverbandherstel respecteren
+
+Tussen de laatste personeelsclaimcontrole en de Concern-commit zat nog een
+onderbreekbaar moment. Een andere worker kon de medewerker daar verwijderen
+en de uitnodiging intrekken, terwijl de lopende aanname daarna alsnog een
+dienstverband vastlegde. De aanname neemt nu `concern` en `staffInvites` samen
+onder het bestaande getypeerde collectieslot. Werving controleert haar eigen
+bron binnen die transactie; Concern blijft eigenaar van de arbeidsrelatie.
+Er komt geen tweede rechtenmodel of opslagverzameling bij.
+
+De toets vereist de oorspronkelijke persoon, personeelsplek, rol en
+werkgeverbron, een voltooide geactiveerde claim en een nog geldige toegang.
+Zonder broncontrole wordt geen arbeidsrelatie toegevoegd. Een intrekking is
+een definitieve weigering met reden, geen technische storing met automatisch
+hersteladvies. De bestaande herhaling na opslagfalen of verloren antwoord
+blijft werken zolang die bron nog geldig is.
+
+De HTTP-proef bewaart eerst de personeelsplek en pauzeert het aannameherstel
+vóór de Concern-commit. Zowel personeelsverwijdering als de route voor het
+intrekken van een uitnodiging worden getoetst; op PostgreSQL trekt een tweede
+serverproces de claim in. Daarna wordt de eerste aanname vrijgegeven en
+moet het arbeidsverleden leeg blijven. De proef controleert ook dat de
+personeelsplek uit blijft en een volgende aannamepoging wordt geweigerd.
+De testomgeving gebruikt de asynchrone accountspiegel en wacht expliciet tot
+beide workers de personeelswijziging zien. De Concern- en claimtransactie
+gebruikt echte PostgreSQL; de proef kwalificeert de productie-accountcommit
+niet opnieuw.
+
+De volgorde van de databasecommits bepaalt de grens. Een arbeidsrelatie die
+al vóór intrekking is vastgelegd, blijft een bestaand feit; teamverwijdering
+beëindigt die juridische relatie niet vanzelf. Dat besluit blijft bij de
+bestaande Concern-route. Dit bewijst de intrekkingsroute van werving, niet alle
+mogelijke accountuitschakelingen of de gehele offboardingketen. De grenzen
+van §104 en het opleverregister APPWERKT blijven gelden.
+
+## 106. Personeelsclaim en productie-accountcommit samen bevestigen
+
+De productie-accountlaag houdt wijzigingen eerst in een verzoekgebonden
+werkkopie. De eerdere aannameproeven gebruikten de asynchrone testspiegel en
+zagen daardoor een werkelijke fout niet: een personeelsclaim en dienstverband
+konden al in PostgreSQL staan terwijl de accountactivering pas bij het
+HTTP-antwoord werd geweigerd. Herhalen liep daarna vast op de claim.
+
+De uitnodigingsmotor vraagt nu expliciet om de open accountdeelnemers in haar
+duurzame collectiecommit mee te nemen. Het bestaande deelnemersprotocol
+schrijft de accounts na de collecties en vóór dezelfde COMMIT. Alleen daarna
+volgen de lokale caches. Een geweigerde accountwrite draait ook de claim terug;
+een onbekende commituitkomst plant accountherstel. Een bevestigde vroege commit
+mag binnen hetzelfde verzoek een volgende accountwerkkopie openen. Een open,
+lopende of geannuleerde deelnemer kan niet worden vervangen. Concern verwerkt
+de arbeidsrelatie pas na de bevestigde personeelsactivatie.
+
+De nieuwe verplichte PostgreSQL-proef draait met `NODE_ENV=production` en leest
+de database onafhankelijk van de servercache. Een echte SQL-trigger weigert
+activering: er mag geen actieve personeelsplek of arbeidsrelatie achterblijven.
+Een koud serverproces herstelt vervolgens dezelfde aanname. Een harde herstart,
+herhaling, beëindiging en intrekking behouden de identiteit en besluiten.
+Gerichte opslagproeven bewaken daarnaast rollback, publicatie na COMMIT en de
+onbekende commituitkomst. De drie oudere Concern-testfixtures gebruiken weer
+de werkelijke opslagpoort in plaats van een onvolledige vervanging daarvan.
+
+De proef vervangt authenticatie door een vaste testidentiteit; routerrechten
+blijven onderwerp van de bestaande HTTP-proeven. Dit maakt sollicitatiestatus,
+dienstverband en meldingen niet tot één transactie, kwalificeert geen externe
+loonbetaling en is geen productie-uitrol. De grenzen van §104–105 blijven
+gelden. De verplichte PostgreSQL-lijst wordt tegen alle aanwezige PG-proeven
+gecontroleerd, zodat een nieuw testbestand niet stil buiten CI kan vallen.
+De bestaande registervoorpoort selecteert nu ook de Experience-inventaris;
+haar bronafdruk liep eerder achter terwijl de lokale voorbereiding groen was.
+Een selectietegenproef bewaakt dat deze controle daadwerkelijk meedraait.
+
+## 107. Een gespreksuitnodiging meldt geen afwijzing
+
+De bestaande route voor een kennismaking zette de sollicitatie correct op
+`uitgenodigd`, maar de bezorglaag kende alleen aangenomen of niet-aangenomen.
+Daardoor meldde zij een afwijzing via elk ingericht berichtkanaal. De bezorglaag
+onderscheidt nu uitnodiging, aanname en afwijzing vóór de kanaalkeuze. Een
+onbekende of nog nieuwe status verzint geen afwijzing; de bestaande uitkomst
+meldt dat er geen sollicitatiebesluit is bezorgd. Een welkomstvervolg hoort
+uitsluitend bij een aanname.
+
+De regressieproef controleert dezelfde betekenis voor het lid, het gezinsprofiel
+en de bestaande mailweg, zonder werkelijke berichten te versturen. De oude
+implementatie zakt op de uitnodiging en de ontbrekende besluitstatus. De
+ontvangers, bevoegdheden en kanaalvoorkeuren blijven bij hun bestaande eigenaren.
+
+## 108. De oorspronkelijke opslagweigering blijft leidend
+
+Twee productieprocessen kunnen dezelfde onderbroken activering hervatten. De
+eerste commit wint; de andere krijgt een databaseconflict. Een daaropvolgende
+opruimpoging probeerde in het al teruggedraaide verzoek een nieuwe accountstap
+te openen en overschreef daarmee de oorspronkelijke fout. De app kreeg zo een
+algemene 503 in plaats van de bestaande 409 voor gewijzigde gegevens.
+
+De accountgrens bewaart nu de eerste harde fout. De opruimpoging blijft geweigerd
+en kan geen accountwijziging bevestigen. Ook een gebroken auditspoor houdt zijn
+oorspronkelijke melding; een opgevangen fout kan geen succesvol antwoord worden.
+De productieproef pauzeert één worker vóór zijn activeringscommit, laat een
+tweede worker voorgaan en bewijst daarna conflict, veilige herhaling en precies
+één personeelsplek en arbeidsrelatie. De overige rollback-, herstart-, beëindigings-
+en intrekkingsproeven blijven groen. Dit is geen automatische clientretry en
+geen uitbreiding van de bevoegdheden of de juridische arbeidsrelatie.
+
+## 109. Een ingetrokken claim bevestigt geen klaarstaande accountwrite
+
+De productieproef vond een tweede race: de accountactivering stond klaar toen
+een andere worker de uitnodiging introk. De claimcontrole retourneerde correct
+een weigering, maar die normale return liet de collectiecommit toch de pending
+accountwrite bevestigen. Het HTTP-antwoord was 409 terwijl de personeelsplek
+in PostgreSQL actief was. Alleen de antwoordstatus testen had dit gemist.
+
+Koppelen, voltooien en activering bevestigen eisen nu een geslaagde claimstap.
+Een weigering breekt de bestaande collectietransactie af en annuleert ook haar
+accountdeelnemer. De bestaande 409 blijft een verzoekconflict; er wordt geen
+algemene opslagstoring van gemaakt. De gewone uitnodigingslezingen houden hun
+bestaande uitkomsten. Er is geen nieuwe transactiemotor of toegangseigenaar.
+
+De PostgreSQL-proef laat een tweede productieproces intrekken terwijl de eerste
+precies vóór zijn activeringscommit wacht. Zij leest onafhankelijk de database:
+geen actieve personeelsplek en geen arbeidsrelatie. Een koude herstart houdt
+de toegang dicht en weigert de oude aanname. Gelijktijdig geldig herstel,
+SQL-weigering, herstart, beëindiging en de gerichte opslagproeven blijven groen.
+
+## 110. Een complete back-up bevat geen gemengde SQLite-generaties
+
+De herstelproef reproduceerde stil gegevensverlies: een oude lezer hield een
+commit in de WAL; tussen het kopiëren van de database en haar WAL deed een
+andere verbinding een checkpoint en een nieuwe write. De teruggezette database
+was technisch integer, maar bevatte een combinatie die nooit de actuele
+toestand was. De `.complete`-marker verhulde het verlies.
+
+De bestaande back-upvoorziening gebruikt nu SQLite's online backup-API.
+Accountdatabase, appdatabase en grootboek blijven apart
+bezit en worden elk zelfstandig herstelbaar gekopieerd; rowids blijven behouden.
+Een kapotte bron laat de vorige dag en tweede kopie intact. Overlappende lokale
+aanroepen delen één ronde en verloren leiderschap verhindert publicatie.
+Oudere dagsets blijven met hun bestaande WAL gecontroleerd. De integratieproef
+vond dat een extra leestransactie rond de asynchrone kopie een synchrone duurzame
+checkpoint kon blokkeren. Die extra grendel is verwijderd; SQLite bewaakt de
+consistente kopie zelf. Een afzonderlijke regressie bewaakt gelijktijdige
+duurzame checkpoint en back-up zonder dat de Promise eerst hoeft af te lopen.
+
+De regressie lokt de oude fout op alle drie databases uit. Een echte app wordt
+daarnaast teruggezet op een andere datamap nadat de oorspronkelijke map is
+verwijderd: login, documentverwijzing en documentinhoud blijven bruikbaar.
+Versleutelde security-rijen behouden hun keten, ook met een geblokkeerd
+checkpoint. Dit bewijst geen atomaire snapshot over databases en bestanden
+heen, geen PostgreSQL-back-up en geen productie- of offsitevrijgave.
+
+## 111. Contractinvoer en lege contractlezingen vervuilen geen loonbron
+
+De werkgevers- en kantoorroute zetten contracturen met `Number()` om. Tekst
+werd daardoor `NaN`, maar de gedeelde contractkeuring liet die waarde door:
+vergelijkingen met nul en tachtig weigeren `NaN` niet. Ook toetste de datumgrens
+alleen de schrijfwijze, zodat bijvoorbeeld 30 februari als contractdatum werd
+opgeslagen. De echte HTTP-proef reproduceert beide fouten op beide routes.
+
+De bestaande contracteigenaar weigert nu niet-eindige uren en kalenderdatums
+die niet bestaan, vóórdat hij een versie of opslagopdracht maakt. Dezelfde
+datumcontrole geldt voor een peildag. Bestaande schrikkeldagen, deeluren en een
+optionele contractomvang blijven bruikbaar. Afgekeurde invoer laat de bestaande
+versiegeschiedenis intact. Tarieven, bevoegdheden en goedkeuringsregels wijzigen
+niet.
+
+Een lege geschiedenislezing maakte daarnaast zelf een lege contractversie aan;
+een volgende nummerlijst toonde daardoor contract 1 zonder vastgelegd contract.
+De bestaande opslagdeur van Payroll heeft nu ook een niet-aanmakende lezing.
+Contractgeschiedenis, nummers en geldigheid gebruiken die deur; uitsluitend
+het vastleggen van een geldige versie maakt de collectie en rij aan. De proef
+bewaakt zowel een geheel lege opslag als een bestaande collectie van een ander.
+
+De regressies toetsen de domeintoestand en echte werkgever- en kantoor-API's.
+De bestaande samenstel-, loonrun-, route- en dossierproeven blijven onderdeel
+van de controle. Dit kwalificeert geen loonbetaling, fiscale jaargang of externe
+aangifte en verhoogt geen algemene productstatus.
+
+## 112. De brede backendproef gebruikt expliciete pasfixtures
+
+De Beproeving op `9d2cc949a` strandde op twee verhalen en twee positieve
+rolcontroles. De registratie vroeg een RTG-pas aan, maar verleent terecht geen
+betaalde pas: het nieuwe account bleef gratis. Daardoor rekende bestellen de
+bestaande gasttoeslag, weigerde de rittoegang en stopte het opbouwen van de
+websitefixture vóór de positieve controle. De financiële integriteitsproef
+slaagde; de rolproef vond geen ongeoorloofde toegang, maar bleef onbeslist voor
+die twee routes. Dat is geen volledig geslaagde backendkwalificatie.
+
+Het vaste verhaalaccount en het eigen positieve rolcontroleaccount krijgen nu
+uitsluitend in de expliciet aangewezen tijdelijke testdatamap de bestaande
+betaalde-pasfixture. De eigen API moet vervolgens de pas én hetzelfde account
+bevestigen. De helper weigert standaard- en productiedatamappen. De andere
+verhaalaccounts, stormregistraties en geldproefaccounts blijven gratis. De
+regressie draait alle zeven verhalen via de echte server, controleert de
+gasttoeslag en weigering van gratis rittoegang, en weigert een onbevestigde pas
+of bevestiging voor een ander account. De zelfstandige verhalendraaier krijgt
+dezelfde expliciete optie `--betaalde-testdatamap=...`.
+
+De workflow bewaart daarnaast de drie benoemde bewijsbestanden onder
+`.release/` in zijn runartefact. Voorheen sloeg de upload verborgen bestanden
+over, zodat herkomst, meting en oordeel ontbraken bij terughalen van de run.
+Een contracttoets bewaakt de export en de beperkte lijst bewijsbestanden.
+
+Dit herstelt de proefopstelling; productieprijzen, registratie, toegangsregels
+en prestatienormen veranderen niet. Een lokale betaalde-pasfixture bewijst
+geen echte betaling of lidmaatschapsuitgifte. De brede Beproeving en volledige
+CI moeten de geconsolideerde kandidaat opnieuw kwalificeren.
+
+## 113. Een botsend Service-zaaknummer overschaduwt geen bestaande hulpvraag
+
+De zaaknummerbron gebruikte slechts drie willekeurige bytes zonder controle
+tegen bestaande zaken. Een gecontroleerde herhaling van die bytes gaf twee
+verschillende melders hetzelfde nummer. De tweede zaak stond vooraan, waardoor
+opzoeken van het eerste nummer bij de tweede melder uitkwam. De ledenroute
+weigerde vervolgens terecht de inzage, maar de oorspronkelijke hulpvraag was
+langs zijn eigen nummer niet meer bereikbaar.
+
+Nieuwe nummers gebruiken 96 willekeurige bits en worden tegen de actuele
+Service-collectie gecontroleerd. Een botsing leidt tot een nieuwe poging; een
+vastgelopen bron wordt na een begrensd aantal pogingen geweigerd vóór opslag.
+De oude zaak en zijn tijdlijn blijven daarbij intact. Bestaande korte nummers
+worden niet hernummerd en blijven via dezelfde lezer bruikbaar. De routes
+behandelen nummers als verwijzingen; hun bestaande lengtebegrenzing laat de
+nieuwe vorm toe.
+
+De regressies injecteren dezelfde bytes, delen de actuele collectie tussen
+twee module-instanties en laten de nummerbron vastlopen. Ze controleren beide
+melders, behoud van de vorige zaak, het uitblijven van een opslagopdracht bij
+weigering en de leesbaarheid van oude verwijzingen. De bestaande Service-,
+meldings- en machtigingsproeven blijven onderdeel van de controle. Deze
+nummercontrole is geen nieuwe transactielaag of globale reserveringsdienst.
+Het nummerbeleid woont in `service/zaaknummer.js`, zonder eigen opslagdeur;
+de zaakeigenaar geeft de actuele collectie mee en blijft de enige schrijver.
+
+## 114. Kantoor rekent een transactiedag eenmaal per overzicht
+
+De geïsoleerde SQLite-storm op `597c6ffcd` verwerkt alle functionele verhalen,
+maar overschrijdt de bestaande grens voor de serverlus: 186,7 ms tegenover
+97,9 ms. De diagnostische profielrun toont onder andere herhaalde ICU-omzetting
+van dezelfde transactietijden in `kantoor/metrics-week.js`. Zeven volledige
+dagscans verdringen bij grotere lijsten telkens de begrensde formattercache.
+
+Het kantoor deelt elke order en rit nu eenmaal in de zeven gevraagde
+kalenderdagen in. Alleen de huidige aanroep bewaart deze indeling. Daggrenzen
+blijven bij de bestaande Amsterdamse tijdzonefunctie; de optelvolgorde en de
+groepspoort voor dag- en weekbedragen blijven gelijk. De regressie telt 600
+omzettingen voor 600 verschillende tijdstippen, tegenover 4200 vóór herstel,
+en controleert wintertijd, zomertijd, ongeldige invoer, voorrang van betaaldatum,
+kleine groepen, gewijzigde brondata en de overgang naar een volgende dag.
+
+De volledige CI vond tevens een verouderde opslagfixture in de verlofsaldoproef:
+de nagebouwde payroll-opslag kende de zuivere leesfunctie niet. Contracten en
+verzuim gebruiken in die proef nu de echte payroll-opslag; de eigen Vrijheid-
+collectie blijft bij haar afzonderlijke eigenaar. Er is geen terugval naar
+schrijvend lezen toegevoegd aan de productiecode.
+
+Deze gerichte verbetering bewijst nog niet dat de storm de prestatielat haalt.
+Daarvoor blijft een nieuwe geïsoleerde meting zonder profiler verplicht.
+
+## 115. Een fysieke WAL-barrière voor een duurzame netto-noop
+
+De storm op `f15cbb880` blijft functioneel groen en meet geen geheugengroei,
+maar haalt de prestatielat niet: verzoek-p99 233 ms, serverlus-p99 167,2 ms.
+Het afzonderlijke stormprofiel toont lange SQLite-commits en FULL-checkpoints.
+Een experiment met achtergrondcheckpoints gaf bij volledige writes geen winst
+en is niet in de backend opgenomen.
+
+Een duurzame opdracht die netto niets verandert gebruikte een volledige
+checkpoint als opslagbarrière. Een actieve oudere leessnapshot kon die
+bevestiging blokkeren. De SQLite-eigenaar schrijft nu een echte metadata-tik
+onder dezelfde FULL-synchronisatie. Volgens het bestaande SQLite-WAL-contract
+synchroniseert die schrijvende commit ook de eerdere WAL-frames. De oude
+lezer mag zijn eigen snapshot houden. De normale checkpoint- en back-uppoorten
+blijven hun eigen werk doen; een gedeeltelijke checkpoint blijft een weigering.
+
+De tik wisselt tussen nul en één onder de eigen sleutel `_duurzaam` in de
+bestaande meta-tabel. Hij verhoogt geen collectieversie en vereist geen nieuw
+bestandsformaat. Reguliere saves houden hun bestaande beleid. Iedere expliciet
+duurzame save bevat de fysieke write in dezelfde transactie, ook wanneer een
+auditopdracht netto niets verandert. De collectiepoort bevestigt haar noop met
+dezelfde barrière. Een genegeerde of geweigerde tik mag geen duurzaamheid
+bevestigen; bij een fout rolt de bijbehorende domeinwrite terug.
+
+De regressies gebruiken echte SQLite-verbindingen met actieve oude snapshots,
+controleren werkelijk nieuwe WAL-frames, injecteren SQL-weigering en negeren
+van de tik, en doden een schrijver met SIGKILL ná bevestiging. De bestaande
+FULL-/rollback-/audit-/multiwriterproeven blijven staan. Ook de financiële
+crashscenario's, notities, vooraf betalen en back-ups worden opnieuw beproefd.
+Procescrash en gecontroleerde synchronisatie zijn geen fysieke stroomuitvalproef.
+Een nieuwe geïsoleerde storm blijft nodig voordat prestatiewinst kan gelden.
+
+## 116. Dezelfde opslagtekst voor onveranderlijk V2-bewijs hergebruiken
+
+De fysieke barrière verlaagt de gemeten serverlus-p99 van 167,2 naar 133,7 ms
+op `52c74d4e3`. De storm blijft functioneel groen en meet geheugenhelling nul,
+maar verzoek-p99 233 ms en serverlus-p99 halen de oorspronkelijke doelen van
+144 en 64,8 ms nog niet. Geen meetlat of duurzaamheidsbeleid is verruimd.
+
+De bestaande JSON-cache hergebruikte ledger- en V3-records, terwijl nieuw
+V2-blobbewijs al diep bevroren was maar niet voor hergebruik werd aangemeld.
+Een grotere gemengde bewijstoestand viel daardoor terug op volledige native
+serialisatie. De ledgereigenaar meldt nu ook dat nieuwe record bij de bestaande
+onveranderlijkheidscontrole aan. Alleen de opslagtekst wordt hergebruikt;
+bewijsinhoud, hashes, bronbetekenis, rechten en opslagformaat blijven gelijk.
+Geladen of veranderlijke records krijgen geen automatische cacheverklaring.
+
+De uitgebreide echte-schrijverproef faalt op de vorige bron: de volledige
+toestand wordt nogmaals geserialiseerd. Na herstel slagen 91 gerichte proeven
+voor cache, native JSON-semantiek, versleutelde SQLite-opslag, FULL-commit,
+rollback, herstart, V2/V3, migratie en export. Een synthetische proef met 2000
+records en 2000 bewijsverwijzingen maakt exact dezelfde 2,5 MB opslagtekst;
+hergebruik verlaagt de lokale mediane omzetting van circa 3 naar 1 ms.
+Dat is diagnostiek, geen vervanging van de geïsoleerde prestatietoets.
+
+## 117. Bankinstellingen volledig keuren en hun audit afwachten
+
+Een opdracht met een geldige rente of tariefwaarde en een ongeldig later veld
+kon eerder al een deel van de bankregiestand wijzigen. Een latere save kon die
+afgewezen deelwijziging alsnog bewaren. De instellingseigenaar keurt nu eerst
+alle waarden in een afzonderlijk wijzigingsobject. Pas na volledige goedkeuring
+worden bestaande instellingen en de genoemde tarieven aangepast. Afgewezen
+invoer maakt ook geen ontbrekende standaardwaarden aan.
+
+De instellingenroute gebruikt nu dezelfde duurzame besluitfunctie als de
+andere bankregiehandelingen. Zij wacht op de uitvoeringsaudit en bevestigt pas
+na de gezamenlijke opslag; de schermmelding volgt daarna. Rente, walletplafond
+en puntenplafond blijven afzonderlijk in de bestaande audittekst staan. De
+bestaande autorisatie, bedragen en grenzen veranderen niet. Deze besluitfunctie
+belooft bij een auditstoring geen rollback; zij geeft dan geen succes terug.
+
+Vier nieuwe controles falen op de vorige bron. Na herstel slagen alle vijftien
+gerichte tests: drie gedeeltelijk ongeldige opdrachten laten niets achter,
+een geldige opdracht behoudt niet genoemde tarieven, en instelling plus audit
+delen één FULL-commit. Echte HTTP-antwoorden voor instellingen, ledenbank en
+noodstop overleven daarna SIGKILL en herstart op JSON en SQLite. Alleen eigen
+tijdelijke testdata is gebruikt, zonder externe betaling of productiewijziging.
+
+## 118. Dossierproef volgt de bestaande privacygrens
+
+De volledige appmeting op 597c6ffcd meet 114 ingangen: 113 zijn bewezen en
+App-dossier blijft open door één verouderde tekstverwachting. De API geeft
+terecht een 404 met "Deze app is niet beschikbaar."; de proef verwacht nog de
+interne melding van vóór de distributiepoort. Die poort verbergt ook het bestaan
+van private apps. De voltooiproef toetst nu het bestaande openbare antwoord,
+inclusief status en de afwezigheid van dossierinhoud. De productiecode verandert
+hiervoor niet.
+
+Een aanvullende HTTP-proef publiceert een echte private app en leest eerst het
+dossier als eigenaar. Een ander lid ontvangt daarna exact hetzelfde gesloten
+antwoord als bij een onbekende app. Alle twintig dossier-, privacy- en
+uitnodigingsproeven slagen. De oorspronkelijke controle op beschadigde bundels
+blijft intact; de nieuwe fixture volgt pas na die bestaande controleronde.
+Een nieuwe volledige appmeting blijft nodig voor een nieuwe platformuitspraak.
+
+## 119. Agentwerk begrenzen en voorbereidingen tussen checkouts coördineren
+
+De bestaande PR-voorbereiding bewaakte één gedeelde Git-map, terwijl meerdere
+RTG-taken ook in zelfstandige clones werken. Twee echte fixtureprocessen tonen
+dat beide daardoor gelijktijdig controles konden starten. Dezelfde uitvoerder
+pakt nu aanvullend een exclusief slot per host en gebruikersaccount. Een
+bezette host start geen controles en schrijft geen nieuw meetrapport. Bestaand
+groen bewijs wordt na verificatie wel hergebruikt, zonder hostslot.
+
+Het slot blijft staan bij onduidelijk eigenaarschap; leeftijd en een afwezige
+ouder bewijzen niet dat alle kindprocessen zijn gestopt. Normale afronding geeft
+alleen het eigen slot vrij. Het bestaande afbouwslot voor bronmuterende rondes
+blijft verantwoordelijk voor zijn eigen proceslijn; dit voorbereidingsslot
+vervangt die bronisolatie niet en omvat geen willekeurig gestarte tests.
+
+De bewijsplanner behandelt wijzigingen aan de PR-ingang, uitvoerder en
+slotmodule expliciet als wijzigingen aan de bewijsmachine: volledige CI blijft
+vereist. Een regressieproef toonde dat deze ingang eerder in de selectie ontbrak.
+De agentinstructies verwijzen gericht naar relevante context, bestaande
+eigenaars en bewijsselectie, met begrensd schrijfwerk, oorzaakanalyse vóór een
+herhaling en een concrete overdracht. Deze werkafspraken zijn geen technische
+afdwinging van ieder model, iedere menselijke handeling of productiebevoegdheid.
+
+## 120. Ondernemerssturing op dagelijks werk en uitgaven
+
+Uitwerking van de opdracht van 12 december 2026: de breedte en diepte van een
+ondernemerssuite in WorkOS bouwen. De volledige functiematrix staat in
+[de onderzoeksbijlage](workos-ondernemersfuncties-integratieplan.md). Deze
+paragraaf is de uitvoeringsstand; de bijlage begint geen tweede programma.
+Basis is main `5503f2e80c1612eafea5bdb164fb34cae5af85b4`.
+
+### Wat de ondernemer kan doen
+
+Via **Uw dagelijkse werk → Open ondernemerssturing**, of via de modulekeuze,
+opent de ondernemer een overzicht van de opdrachten in de gekozen werkruimte.
+Zoeken en filteren werken over alle opdrachten. Totalen volgen dezelfde
+selectie, over alle pagina's, en worden afzonderlijk per valuta berekend.
+
+De ondernemer ziet de keten vraag, voorstel, akkoord, planning, uitvoering en
+administratieve afronding naast de geregistreerde taken en uren. De briefing
+benoemt ontbrekende voorstellen, klantbesluiten, planning, administratieve
+afronding, geblokkeerde taken, overschreden deadlines, leveranciersbevestiging
+en financiële goedkeuring. De volgorde is naar keuze op belemmering of datum;
+de gekozen regel staat erbij. Een bronknop opent de juiste opdracht, ook op
+een volgende pagina van het dagelijkse werk.
+
+Negen bestaande werkgebieden zijn vanuit dezelfde omgeving bereikbaar:
+projecten en uren, klanten en verkoop, uitgaven, service, contracten, besluiten,
+kennis, IT en ontwikkeling. De bestaande organisatiegezondheid levert haar
+signalen aan dezelfde briefing. Deze navigatie bouwt geen tweede domeinmotor
+en maakt de volledige keten van ieder gebied niet automatisch gekwalificeerd.
+
+### De financiële verbinding
+
+De bestaande uitgavenadministratie kan een uitgave verbinden aan een opdracht
+en optioneel aan één bevestigde leveranciersopdracht. De schrijver controleert
+werkruimte, klant- en projectrechten, valuta, status, prijs en bronrelatie.
+Een leverancierskoppeling dekt in dit increment één volledige prijs in EUR.
+Een gedeeltelijke of afwijkende factuur wordt geweigerd met een verklaring;
+een andere of ontbrekende taak kan niet via een getypt id worden gekoppeld.
+
+Het kostenbeeld telt dezelfde leveranciersafspraak en gekoppelde uitgave
+precies eenmaal. Ingediend, goedgekeurd en betaald genoteerd blijven aparte
+standen. De functiescheiding en tekengrenzen blijven in de bestaande
+goedkeurings- en betaalroutes. Een uitgave indienen betaalt niets.
+
+Het opdrachtbedrag blijft een afspraak. Ontvangst wordt alleen getoond als de
+bestaande betaalwaarheid dezelfde werkruimte, opdracht, valuta en prijs draagt,
+bevestigd is en is afgehandeld. Een terugbetaling of controlegeval toont geen
+oude bruto-ontvangst. De bestaande providerfixture bewijst de verbinding met
+het echte callbackpad; dit is geen bewijs van een betaling bij een live provider.
+
+De ruimte na bekende kosten is uitdrukkelijk geen winst. Niet gekoppelde kosten,
+eigen arbeid, overhead en btw-afwikkeling kunnen ontbreken. Een lege kostenbron
+is onbekend. Een expliciete nulprijs kan wel nul zijn. Geen EUR-centen bij JPY,
+geen omrekening zonder wisselkoersbron en geen bankstand uit een offertelijst.
+
+### Scenario zonder bijwerking
+
+Een ondernemer kan prijs, arbeidsminuten, interne uurkosten, overige kosten
+en een inkoopwijziging doorrekenen. De basis zijn de bekende kosten, of een
+expliciet ingevulde eigen inkoopaanname. Ook de aanname nul moet worden ingevuld;
+de berekening vult geen ontbrekende bron op. De prijs van een geaccepteerde
+opdracht blijft behouden.
+
+Een inhoudsvingerafdruk bindt het scenario aan de getoonde gegevens. Nieuwe
+uitgaven, gewijzigde leveranciersafspraken, goedkeuringen en betaalstatus
+maken die bronversie oud; de ondernemer moet vernieuwen. De berekening schrijft
+geen offerte, taak, bedrag of betaalopdracht. Kasdata, personeelsbeschikbaarheid,
+fiscale winst en niet ingevoerde kosten staan als niet berekend vermeld.
+
+### Code- en toegangscontract
+
+| Onderdeel | Bestaande eigenaar / nieuwe aansluiting |
+|---|---|
+| Werk en klanten | `werkruimtes[code].projecten`, `kansen[].praktijk`, `klanten` en `taken` blijven canoniek |
+| Uitgaven | `uitgave-indienen.js` schrijft in de bestaande `uitgaven`; `uitgave-project.js` valideert de bronkoppeling |
+| Leesbeeld | `ondernemen.js`, `ondernemen-werk.js`, `ondernemen-geld.js`; geen nieuwe collectie |
+| Scenario | `ondernemen-scenario.js`; pure berekening, bedrag in kleinste valuta-eenheid |
+| HTTP | `POST /api/bedrijf/ondernemen` en `POST /api/bedrijf/ondernemen/scenario` |
+| Browser | Bestaande modulehouder in `werk.html`, met sessiegebonden levensduur en centrale ontwerpcomponent |
+
+Lezen vraagt project- en klantrechten. Kosten en betaalgegevens worden alleen
+opgehaald met geldrecht; het scenario vraagt dat recht opnieuw. Een externe
+mag niet via deze brede lezer binnenkomen. Voor indienen is een persoonlijk
+bevoegd account nodig; het gedeelde beheer-token dient geen uitgave in.
+
+Een opdrachtuitgave eist een herhaalsleutel. De actor en genormaliseerde inhoud
+worden samen met de uitgave duurzaam vastgelegd. Dezelfde sleutel met dezelfde
+inhoud herhaalt dezelfde uitgave, andere inhoud geeft een conflict. Zonder
+sleutel blijft de bestaande algemene uitgavenroute een nieuwe indiening.
+De ontvangst gaat pas na de duurzame commit terug naar de browser.
+
+De regressieproef vond dat een generieke antwoordcache een oud uitgaveantwoord
+na rechtenintrekking kon teruggeven. De drie generieke caches laten deze
+domeinroute en de twee lezers nu door naar de actuele toegangscontrole, volgens
+het bestaande uitsluitingsregister. De eigen domeinbon blijft verantwoordelijk
+voor herhaling. De test bewaakt dit, ook met een expliciete sleutel op een lezing.
+
+Het browserpaneel wist data en concepten bij sessiewissel. Een laat antwoord
+uit een vorige werkruimte of module mag geen gegevens terugplaatsen. Een
+onbevestigde indiening houdt binnen dezelfde sessie haar sleutel voor een retry.
+
+### Aantoonbare deeloplevering en resterend werk
+
+| Matrix | Wat dit increment toevoegt | Wat nog open is |
+|---|---|---|
+| A01, A02, X01 | Brongebonden opdrachtbriefing, filters en verklaarde prioritering | Kas, volledige capaciteit en overige domeinbeloften in dezelfde lijst |
+| A05, C02, C04 | Prijs-/kosten-/arbeidscenario op bronversie en expliciete aannames | Volledige bedrijfs-, kas- en capaciteitssimulatie |
+| B05, B07 | Bekende opdrachtkosten, uitgavenstatus en voorkomen van dubbeltelling | Volledige marge, boekhoudkundige periode, correcties, creditnota en bankreconciliatie |
+| E01, E02, E07 | Taken, geschreven uren, blokkades, uitvoerdatum en afspraak naast elkaar | Gekwalificeerde urenfacturatie, meerwerk en echte capaciteitsreservering |
+| F01 | Bevestigde leveranciersopdracht naar gecontroleerde uitgave | Deellevering, prijsverschil, retour en volledige inkoopadministratie |
+| H04, H05, H06 | Bestaande goedkeuring, duidelijke herkomst, actuele rechten en duurzame retry | Productieproef met meerdere PostgreSQL-workers en opslagfout tijdens gekoppelde indiening |
+
+De eerste volgende financiële aansluiting blijft de canonieke zakelijke
+factuurroute, inclusief juiste verkoper/entiteit, belastingbasis, correctie en
+debiteur. Het huidige `extern-vastgelegd` blijft een verwijzing en maakt nog
+steeds geen factuur. Daarna kunnen vervaldata en een geautoriseerde saldo-
+bron de kasvooruitblik voeden. Voor personeelscapaciteit moet eerst de expliciete
+relatie tussen werkruimtelid, dienstverband en planner beschikbaar zijn; een
+vrije naam op een taak is daarvoor geen identiteitsbewijs.
+
+De overige rijen uit de 73-delige matrix blijven de vervolgscope. Deze
+deeloplevering verklaart geen volledige voorraad-, MRP-, payroll-, marketing-,
+Odoo-connector- of autonome agentketen gereed. De nieuwe schrijver is nog geen
+nieuw Experience-commando en verleent Rahul geen extra uitvoeringsrecht.
+
+Gerichte controle: `ondernemen.test.js`, `ondernemen-http.test.js` en
+`ondernemen.e2e.js`, aangevuld met de bestaande uitgaven-, praktijk-, sessie-,
+leveranciers-, betaal- en idempotentieproeven. De browserproef gebruikt echte
+HTTP-routes op 390 en 1440 pixels. De HTTP-proef controleert gelijktijdige
+herhaling, functiescheiding, rechtenintrekking en een harde herstart. Deze lokale
+proeven vervangen geen PostgreSQL-productiecutover of expliciet releasebesluit.
+
+## 121. Opdracht, uren, factuur, ontvangstopgave en liquiditeit
+
+De gebruiker heeft op 12 december expliciet gekozen voor **alle 73 onderdelen
+bouwen**, niet alleen de bouwopdrachten uitschrijven. Dat blijft de scope van
+[de functiematrix](workos-ondernemersfuncties-integratieplan.md). Dit increment
+levert de hieronder beschreven werkende ketens; het verklaart de volledige
+73-delige opdracht niet voltooid. APPWERKT blijft het enige kwalificatieregister.
+
+### Bedienbare keten in dezelfde werkruimte
+
+Een persoonlijk bevoegd account kan bij een geaccepteerde EUR-opdracht een
+factuurvoorbeeld maken, de btw-keuze en betaaltermijn controleren en de
+factuur boeken. De verkoper volgt uitsluitend de koppeling werkruimte →
+Concern-entiteit → Onderneming → zaak. De entiteits- en ondernemingseigenaar
+moeten overeenkomen met het gekoppelde account. Deze eerste aansluiting is
+bewust beperkt tot die eigenaar; een financiële rol alleen verleent geen
+vertegenwoordiging van een andere juridische entiteit.
+
+Het factuurbedrag moet exact gelijk zijn aan het geaccepteerde opdrachtbedrag.
+De gedeelde regelsom levert exclusief-bedrag, btw en inclusief-bedrag. Het
+voorbeeld draagt een vingerafdruk van opdracht, klant, verkoper, factuurinvoer
+en eventueel gekozen uren. Wijzigt één van die bronnen, dan wordt de bevestiging
+geweigerd. De canonieke factuurmotor maakt een open factuur, met een duurzame
+verwijzing vanuit de opdracht. Het kiezen van een betaalmethode maakt de
+factuur hier niet betaald. Er wordt niets automatisch verstuurd of geïncasseerd.
+De PDF is vanuit dezelfde opdracht te downloaden.
+
+### Uren met persoon, beoordeling en correctie
+
+Uren blijven in de bestaande `taak.urenlijst`. De nieuwe bediening registreert
+hele minuten, een geldige werkdatum, de ingelogde schrijver, uitgevoerd werk
+en expliciete factureerbaarheid. Het maximum van 24 uur geldt over de taken
+van dezelfde persoon en dag. Bestaande uren zonder bewezen identiteit blijven
+historisch zichtbaar en worden niet automatisch goedgekeurd of toegeschreven.
+Een volle lijst wordt geweigerd; oudere uren worden niet meer weggesneden.
+
+Een andere persoon met financieel goedkeuringsrecht beoordeelt de regel.
+De schrijver kan corrigeren met een reden; de vorige versie blijft in de
+historie en de nieuwe versie moet opnieuw beoordeeld worden. Een afgewezen
+regel telt niet mee in de actuele taakuren. De bestaande projectmodule gebruikt
+via `/taak/uren` dezelfde schrijver en behoudt haar budgetwaarschuwing.
+
+De ondernemer kan goedgekeurde factureerbare uren bij het factuurvoorbeeld
+selecteren. Die regels moeten bij deze opdracht horen, nog vrij zijn en door
+een tweede persoon zijn beoordeeld. De factuurboeking en urenverwijzingen gaan
+samen in de duurzame commit. Daarna zijn hergebruik en gewone urencorrectie
+geblokkeerd. Het afgesproken opdrachtbedrag blijft leidend: deze aansluiting
+verandert een vaste prijs niet stilzwijgend in een factuur op nacalculatie.
+Correcties van reeds gefactureerde uren vragen nog de creditnota-keten.
+
+### Deelontvangsten en betwisting in de factuurbron
+
+De verkoper kan een handmatig gecontroleerde ontvangstopgave vastleggen met
+bedrag, datum, afschriftreferentie en toelichting. Deelontvangsten verminderen
+het openstaande bedrag; een betaling boven het restbedrag wordt geweigerd.
+Een afschriftreferentie kan op dezelfde factuur niet tweemaal worden gebruikt.
+Een herstel voegt een tegenregel toe, zodat de oorspronkelijke opgave leesbaar
+blijft. Een betwist bedrag is apart zichtbaar en telt niet mee als verwachte
+kasontvangst. Het blijft wel deel van de openstaande vordering.
+
+Deze gegevens worden door `kern/facturatie/afwikkeling.js` op dezelfde factuur
+bewaard. Debiteuren en crediteuren lezen hetzelfde restbedrag. De oude binaire
+betaald-knop kan een factuur met afwikkelingshistorie niet overschrijven.
+Een handmatige opgave wordt nergens gepresenteerd als onafhankelijk bankbewijs
+of als bevestiging van de bestaande betaalprovider. Beide herkomsten blijven
+onderscheiden. Herinneringen, betaalregelingen, creditnota's en bankreconciliatie
+zijn hiermee nog niet gebouwd.
+
+### Dertien weken liquiditeit
+
+De module **Financiën en liquiditeit** leest de bestaande Onderneming-bronnen
+voor de gehele gekoppelde zaak; die scope staat expliciet bij de cijfers.
+Dertien weken worden uit de volledige postenlijst berekend, ook voorbij de
+vijftig schermregels. Achterstallige ontvangsten blijven onzeker. Achterstallige
+uitgaven en de bestaande btw-reservering komen éénmaal in de eerste week.
+Vervaldatums gebruiken kalenderdagen, zodat een factuur vóór en na de middag
+in dezelfde week valt.
+
+Zonder opgegeven beginsaldo verschijnen alleen bewegingen. Een ontbrekend,
+verouderd, ongeldig of toekomstig saldo geeft geen actuele kaspositie. Een
+persoonlijk bevoegde eigenaar kan een eigen saldo-opgave bevestigen. De
+schrijver blijft `ondernemingKasSaldo`; dit is geen bankkoppeling. Een herhaling
+is gebonden aan persoon, inhoud, werkruimte en onderneming. De kasweergave
+benoemt de niet aangesloten kosten en ontbrekende belastingbron.
+
+### Milieu als afzonderlijke scenariomaat
+
+De bestaande pure prijs-/kostensimulatie kan optioneel een milieuberekening
+meenemen. Hoeveelheid, eenheid, meetwijze, meetdatum, bewijsreferentie, factorbron,
+factorversie en bereik moeten expliciet zijn. De factor moet in `kg CO2e` per
+dezelfde hoeveelheidseenheid staan. Ontbrekende informatie geeft geen nul.
+Het resultaat blijft een berekening op de bronopgave van de ondernemer;
+RTG kwalificeert de factor daarmee niet. Er komt geen gecombineerde
+winst-/duurzaamheidsscore en geen automatische inkoop- of investeringsactie.
+
+### Transactie, rechten en herstel
+
+- Factuur, opdrachtverwijzing, gekoppelde uren en ontvangstbon worden gezamenlijk
+  duurzaam opgeslagen. Saldo en uren hebben dezelfde afspraak voor hun eigen bron.
+- Alle nieuwe routes vallen buiten de generieke antwoordcaches. Actuele rollen,
+  persoon en verkopersbinding worden vóór het teruggeven van een bon getoetst.
+- Concern, Onderneming en zaak worden bij financiële mutaties herlezen met een
+  bewaakte leesbasis. De lokale HTTP-proef is geen multiworker-PostgreSQL-bewijs.
+- De gedeelde praktijkbon bewaart een kopie van het antwoord; latere wijzigingen
+  aan een urenregel mogen de oude ontvangst niet achteraf veranderen.
+- Het browserpaneel bewaakt sessie en module. Een laat antwoord uit een andere
+  werkruimte wordt weggegooid. Downloads volgen dezelfde poort als de factuur.
+- De noodzakelijke kernverbindingen staan expliciet in `GRENZEN.json`.
+  De cache-uitzonderingen van WerkOS zijn samengebracht in
+  `server/lib/antwoordcache-werk.js`, zonder de eerdere uitzonderingen te verliezen.
+
+### Wat dit aan de 73-delige scope toevoegt
+
+| Matrix | Gebouwd in dit increment | Resterende diepte |
+|---|---|---|
+| B01, C03, E01 | Geaccepteerde opdracht → canonieke open factuur → PDF | Grootboek per entiteit, creditnota, bankverschil en maandafsluiting; volledige canonieke offerte- en meerwerkketen |
+| B02 | Dertien weken uit echte open posten, recente saldo-opgave en expliciete onzekerheid | Bankkoppeling, overige verplichtingen en bredere liquiditeitsscenario's |
+| B03 | Deelontvangst, tegenboeking, betwist bedrag en één restsaldo voor beide partijen | Betaalregeling, toestemminggebonden herinnering en bankreconciliatie |
+| E02, H04 | Persoonlijke uren, tweede beoordelaar, versiecorrectie en één factuurverwijzing | Correctie na facturatie via creditnota en overige facturatievormen |
+| H03, H05, H06 | Actuele broncontrole, duurzame herhaling, zichtbare herkomst en herstelhistorie | PostgreSQL-concurrentie en live providerkwalificatie voor deze nieuwe verbindingen |
+| X10, A05 | Afzonderlijke milieuberekening met bron, eenheid, factorversie en bereik | Gekwalificeerde factorbronnen en opname in inkoop-/investeringsbesluiten |
+
+A03–A04/A06, B04/B06/B08, C05–C08, D01–D08, E03–E06, F02–F09,
+G01–G09 en de overige H/X-verdiepingen zijn niet door dit increment afgebouwd.
+Hun bestaande bronmodules en alle nog open acceptatie-uitkomsten in de matrix
+blijven vervolgwerk. Ook een route of scherm dat al bestond is geen bewijs dat
+zo'n complete keten aan de gevraagde diepte voldoet. Er is geen nieuwe bevoegdheid
+voor een agent toegevoegd en er heeft geen productie-uitrol plaatsgevonden.
+
+Gerichte proeven: `ondernemen-factuur.test.js`, `ondernemen-factuur-http.test.js`,
+`factuur-afwikkeling.test.js`, `ondernemen-financien.test.js`,
+`taak-uren.test.js`, `taak-uren-http.test.js`, `ondernemen-milieu.test.js` en
+`ondernemen-financien.e2e.js`, aangevuld met de bestaande ondernemers-,
+project-, debiteuren-, crediteuren-, kas-, uitgaven-, praktijk- en
+idempotentieproeven. De browserketen op 390 en 1440 pixels omvat schrijven en
+beoordelen van uren, factuur, PDF, deelontvangst, debiteur, saldo en sessiewissel.
+De scenario-browserproef bedient ook de optionele milieuvelden.
+
+## 122. Budgetbewaking en expliciet akkoord op meerwerk
+
+De uitvoeringsopdracht voor alle 73 onderdelen loopt door. Dit increment verdiept
+B04, E01, C03/C04 en H04/H05 op de bestaande project- en kansbronnen. Het is geen
+verklaring dat de gehele matrix klaar is.
+
+### Budget, verplichting en verwachting
+
+Het project blijft eigenaar van `budgetCenten`. Ondernemerssturing laat naast
+het budget goedgekeurde of betaald genoteerde uitgaven, wachtende uitgaven en
+nog niet door een uitgave gedekte leveranciersafspraken zien. Een exact
+gekoppelde leveranciersuitgave telt eenmaal in de kostenbasis. Een afwijkend
+bedrag of dubbelzinnige koppeling krijgt geen berekend totaal.
+
+Een persoonlijk bevoegd lid bevestigt budget, aanvullende kostenverwachting
+en reden via de bestaande duurzame praktijkmutatie. De verwachting betreft
+uitsluitend kosten bovenop de getoonde basis. De oorspronkelijke begroting en
+alle wijzigingen blijven bij het project bewaard. Een kostenwijziging,
+gewijzigde leveranciersafspraak of goedkeuringsstand maakt de verwachting
+verouderd; het verwachte totaal wordt dan niet meer als actueel getoond.
+Ontbrekende kosten blijven onbekend, ook bij een expliciet nulbudget.
+
+De oude algemene projectschrijver kan een praktijkbudget niet meer buiten
+deze controle aanpassen. De nieuwe begrotingsdetails zijn ook op de algemene
+projectleesroute afgeschermd voor rollen zonder financiële inzage. De bestaande
+projectvoortgang behoudt haar eerdere betekenis; geregistreerde kosten zijn
+hier geen complete boekhoudkundige werkelijke kostprijs.
+
+### Voorstel, klantbesluit en historie
+
+Meerwerk begint met een volledig nieuw voorstel en nieuw totaalbedrag bij de
+bestaande kans. Het oorspronkelijke akkoord en bedrag veranderen daarbij niet.
+Een bevoegd persoon legt daarna expliciet het klantakkoord of de afwijzing
+vast, met toelichting. Bij acceptatie blijft de volledige vorige afspraak in
+de historie staan. Een ander besluit of planning na het voorstel maakt dat
+voorstel verouderd: eerst intrekken, daarna opnieuw voorstellen.
+
+Een open wijzigingsvoorstel verhindert facturatie en het starten van een
+betaalverzoek. Een bestaande factuur, betaalopdracht of aangezet betaalverzoek
+wordt niet met een nieuw opdrachtbedrag overschreven. Voor die gevallen blijft
+een afzonderlijke correctie-/creditketen nodig. Bestaande gastlinks worden bij
+een wijziging ingetrokken; deze nieuwe meerwerkroute legt klantakkoord
+handmatig vast en verstuurt zelf niets. Kosteloos aanbod blijft kosteloos.
+
+### Bediening en verificatie
+
+Beide functies staan bij de opdracht in Ondernemerssturing, met bronversie,
+historie, verklaarde budgetoverschrijding en expliciete bevestiging. De
+herhaalsleutel hoort bij de persoon en dezelfde invoer. Rollen worden ook vóór
+het herhalen van een ontvangst opnieuw gecontroleerd. De browser bewaakt
+module- en sessiewisselingen.
+
+De bestaande universele reset in het zaakstijlblad is onder `rtg.reset`
+geplaatst: buiten een laag won hij ten onrechte van de
+componentruimte. De overige zaakstijlen blijven beschikbaar; dit is geen
+volledige DS-migratie van WorkOS.
+
+Proeven: `praktijk-aanpassing.test.js`, `praktijk-aanpassing-http.test.js` en
+`praktijk-aanpassing.e2e.js`, aangevuld met bestaande praktijk-, betaal-,
+ondernemers- en factuurproeven. Ze behandelen dubbele ontvangst, harde herstart,
+intrekking van rollen, bronwijziging, kostendeduplicatie, klantakkoord,
+ongewijzigde oude afspraak en de mobiele bediening. De factuurketen blijft
+ook op desktop en mobiel getoetst. Bankreconciliatie, boekhoudkundige afsluiting,
+correctiefacturatie en de overige onderdelen van de 73-delige matrix blijven
+open waar hun eigen acceptatieketen nog niet bewezen is.
+
+## 123. Afwezigheid en persoonlijke taakoverdracht
+
+Deze uitbreiding werkt A06, X06 en X09 verder uit en sluit aan op G07 en H04/H05.
+De opdracht blijft alle 73 onderdelen daadwerkelijk bouwen. Dit is bewijs voor
+een werkende taakoverdracht, geen aftekening van de hele matrix of van een
+volledige vervanging van de ondernemer.
+
+### Vier weken afwezig: werk en ontbrekende verbindingen
+
+De bestaande WorkOS-module toont per persoon een gekozen periode, standaard
+vier weken. Zij leest de canonieke taken, inclusief achterstallig en ongedateerd
+werk, en volgt afhankelijke taken ook over meerdere stappen. Later werk,
+onzekere naamkoppelingen en werk zonder uitvoerder worden apart geteld. De
+tellingen betreffen de volledige selectie; taken en overdrachten hebben pagina's
+van 25. Voor onzekere koppelingen en afhankelijkheden staan de eerste 25 met
+het volledige aantal erbij. Er wordt geen volledig capaciteitsbeeld gesuggereerd.
+
+Dagelijks werk schrijft bij planning naast de naam een persoons-id als de naam
+precies één actief lid aanwijst. Een dubbele naam blijft onzeker. Een bevoegd
+persoon kan een oude taak zonder persoons-id expliciet verbinden; er vindt
+geen automatische naam-migratie plaats. Nieuwe praktijkprojecten houden de
+identiteit van hun eigenaar bij; de bestaande projectwijziging werkt naam en id
+samen bij. Planning en wijziging blijven via de bestaande gebeurtenissen lopen.
+
+### Voorstellen, zelf aannemen, controleren en teruggeven
+
+Een persoonlijk lid met personeels-, project- en kennisrechten stelt vervanging
+voor bij een open interne taak. Het voorstel verwijst naar één vervanger, een
+periode, een actuele versie uit de bestaande kennisbank en een werkinstructie.
+De kennis moet de hele periode geldig zijn. Alle benodigde rechten worden
+vandaag én voor iedere dag in het venster gecontroleerd; een gat tussen tijdelijke
+rollen, alleen-lezen of vertrek blokkeert de aanvaarding. Praktijktaken vragen
+ook klantrechten. Rollen worden door overdracht nooit toegekend.
+
+De vervanger aanvaardt vanuit zijn eigen account en legt vast welke proef hij
+deed. Hij bevestigt zelf zijn beschikbare inzet en controle van de instructie.
+Dat is een persoonlijke verklaring, geen onafhankelijke kwalificatie of
+automatische roosterreservering. Aanvaarden zet de bestaande taak direct op
+de vervanger, ook bij een later beginnend venster. Een toekomstige automatische
+wissel is niet ingebouwd. Andere personen kunnen niet namens hem accepteren.
+
+Een bronafdruk bindt het voorstel aan taak, planning, project, afhankelijkheden
+en kennisversie. Wijziging maakt het voorstel ongeldig. Na acceptatie verschijnt
+een nieuwe afwijking als controlepunt; de vervanger kan opnieuw bevestigen.
+Vervallen kennis en ingetrokken toegang blijven harde belemmeringen. Bewuste
+teruggave vraagt actuele toegang van de oorspronkelijke uitvoerder en
+overschrijft geen elders gewijzigde uitvoerder. Een gesloten taak kan zijn
+overdracht afsluiten zonder opnieuw te worden toegewezen.
+
+### Opslag, grenzen en proeven
+
+Voorstel en historie staan bij de bestaande taak. Iedere historieregel heeft
+een eigen rij-id en een verwijzing naar de overdracht: dezelfde rij-id voor
+alle stappen verloor oude stappen bij herladen uit de opslag. Een harde
+herstartproef heeft dit gevonden en bewaakt nu alle drie de stappen. Rechten
+en deelnemers worden ook vóór het teruggeven van een herhaalbon gecontroleerd.
+De mutatie en haar bon worden samen duurzaam bevestigd.
+
+Projecteigenaarschap, zichtbare kennis op naam en servicemeldingen blijven als
+afzonderlijke verantwoordelijkheden zichtbaar. Verlof, dienstverband,
+juridische volmachten, betaalbevoegdheid, vakbekwaamheid en externe accounts
+blijven bij hun eigen bronnen. De module trekt geen verlofsaldo af en beslist
+niet of iemand vrij mag. Een vertrek maakt een vervanger onbeschikbaar in het
+actuele beeld; het wist geen taak of historie. De volledige offboardingketen
+en overdracht van deze overige verantwoordelijkheden blijven vervolgwerk.
+
+De bediening staat in WorkOS als **Afwezigheid en overdracht**, bereikbaar vanuit
+Ondernemerssturing. `werk-overdracht.test.js`, `werk-overdracht-http.test.js`
+en `werk-overdracht.e2e.js` toetsen persoonsambiguïteit, tijdelijke rollen,
+bronwijziging, persoonlijke acceptatie, herhaling, herstart, intrekking en de
+bediening door twee accounts op 390 en 1440 pixels. Bestaande praktijk-, project-
+en gebeurtenisproeven bewaken de gewijzigde schrijvers. Dit vervangt geen
+PostgreSQL-productieproef of volledige releasekwalificatie in APPWERKT.
+
+De route-inventaris en afgeleide registers zijn opnieuw gemeten. Voor
+aanroepdekking zijn de echte route- en schermjournalen van geslaagde main-run
+`48938826764` (bron `5503f2e80c1612eafea5bdb164fb34cae5af85b4`) gecombineerd
+met de nieuwe lokale HTTP-proeven voor ondernemen, facturatie, uren en
+overdracht. Die unie raakt 5658 van 5658 huidige routes. `DEKKING.json` bewaart
+de invoerhashes en meldt nadrukkelijk dat dit geen volledige actuele groene
+CI-ronde is. De normen zijn niet aangepast. De nieuwe routes zijn opgenomen
+bij de bestaande WorkOS-deur in de credentialinventaris: hun cache-uitzondering dient voor
+actuele bron- en rechtencontrole; zij geven geen nieuw toegangsgeheim uit.
+
+De 17 nieuwe testbestanden uit §120–123 zijn daarnaast met concrete
+bronmutaties beproefd: een groene nulproef, een werkelijk falende assertie
+op de aangebrachte fout en een groene herproef na bronherstel. De fouten raken
+onder meer het afgesproken bedrag, emissieberekening, openstaand saldo,
+factuurvoorbeeld, de dertiende kasweek, geaccepteerd meerwerk, zelfgoedkeuring
+van uren en het persoons-id bij taakoverdracht. `MUTATIES.json` bewaart de
+bron- en toetshashes. Dit bewijst gevoeligheid voor deze fouten, geen volledige
+functionele dekking of gereedheid van alle 73 onderdelen.
+
+## 124. Creditnota’s, resterende vordering en terugbetaalopgaven
+
+De bestaande WorkOS-factuurketen ondersteunt nu volledige en gedeeltelijke
+creditnota’s. Een financieel bevoegde entiteitseigenaar kiest per oorspronkelijke
+factuurregel een bedrag inclusief btw en legt de reden vast. Het voorbeeld
+toont de resterende vordering en een eventuele terugbetaling. De bevestiging
+is gebonden aan de actuele factuur, afwikkelingshistorie, persoon en invoer.
+Nieuwe of gewijzigde ontvangsten, geschillen en credits maken een oud
+voorbeeld ongeldig. Een actuele verkoperspoort gaat ook vóór een herhaalbon.
+
+De canonieke factuurmotor boekt een afzonderlijk negatief document met een
+uniek nummer, de oorspronkelijke partijen en een verwijzing naar het origineel.
+De oorspronkelijke factuurregels en bedragen blijven staan. Creditbedragen
+kunnen de resterende oorspronkelijke regel niet overschrijden. De btw wordt
+cumulatief in hele centen verdeeld: bij meerdere kleine deelcredits neemt een
+volledige correctie exact de oorspronkelijke btw terug. De fiscale teller en
+herkomst gebruiken de bewaarde verdeling. Niet-sluitende oude regelbronnen
+worden geweigerd voordat een nummer wordt uitgegeven.
+
+Een credit is geen uitgevoerde betaling. De oorspronkelijke afwikkeling bewaart
+ontvangsten, credits, terugbetaalopgaven en herstel afzonderlijk. Een terug te
+betalen saldo verschijnt bij de verkoper als uitgaande post en bij een gekoppelde
+zakelijke koper als inkomende post; de creditnota zelf telt niet dubbel mee.
+Een oude betaalnotitie blijft een expliciet benoemde beginstand, geen bankbewijs.
+Bij een terugbetaalverplichting geeft de ondernemer de afgesproken datum op.
+Een uitgevoerde terugbetaling kan daarna worden genoteerd met datum,
+afschriftreferentie en reden. Correctie bewaart de oude opgave. Een ontvangst
+ongedaan maken terwijl de daarvan afhankelijke terugbetaalopgave nog geldt,
+wordt geweigerd. Geen van deze stappen verstuurt een bericht of voert geld uit.
+
+De bediening staat bij **Factuurafwikkeling openen** in Ondernemerssturing.
+Creditnota’s zijn daar als PDF te downloaden. De gedeelde PDF-schrijver
+ondersteunt nu meerdere pagina’s, zodat alle maximaal zestig factuurregels en
+de correctiereden behouden blijven. De eerste en laatste pagina van een
+zestigregelig voorbeeld zijn gerenderd en visueel gecontroleerd.
+
+`factuur-creditnota.test.js` beproeft deelcredits, gemengde tarieven,
+afrondgrenzen, terugbetaalrichting, correcties, bronbinding en de volledige PDF.
+`ondernemen-factuur-http.test.js` beproeft gelijktijdige aanroepen, inhoudsconflict,
+herhaling na meerdere harde herstarts, actuele rechten en de kasprojectie.
+`ondernemen-financien.e2e.js` doorloopt op 390 en 1440 pixels facturatie,
+deelontvangst, creditnota, download en terugbetaalopgave; een laat antwoord uit
+een vorige werkruimte wordt geweigerd. Gerichte regressieproeven omvatten
+debiteuren, crediteuren, btw-aangifte en fiscale herkomst. Bankreconciliatie,
+grootboekafsluiting en productievalidatie blijven afzonderlijke vervolgstappen
+van B01; deze uitbreiding verklaart die niet voltooid.
+
+## 125. Betaalopgaven afstemmen met de rekening van de entiteit
+
+WorkOS verbindt de canonieke betaalopgave nu met een bestaande mutatie op de
+RTG-rekening van dezelfde Concern-entiteit. De eigenaar wordt opnieuw bepaald
+via werkruimte, Concern, Onderneming en zaak; een door de browser opgegeven
+rekening, verkoper of actor geeft geen bevoegdheid. De huidige persoonlijke
+financiële rechten gelden ook vóór het teruggeven van een herhaalbon.
+Ontbreekt een zakelijke RTG-rekening, dan toont het scherm dat de bron ontbreekt.
+Deze functie opent geen rekening en zet geen bankproduct aan.
+
+De bank bewaart haar eigen toewijzingen en herstelhistorie op de rekening.
+Facturatie blijft eigenaar van factuur, ontvangsten en terugbetaalopgaven.
+Eén opgave wordt als geheel gekoppeld; meerdere opgaven mogen samen één
+rekeningmutatie verdelen zolang het totaal binnen het mutatiebedrag blijft.
+Een tweede actieve koppeling voor dezelfde opgave wordt geweigerd, ook vanuit
+een andere opdracht. Bedrag, richting, actuele opgave, rekeningbron, persoon,
+toelichting en bestaande reserveringen zijn aan het voorbeeld gebonden.
+Koppelen verplaatst geen geld en wijzigt geen factuur- of banksaldo.
+
+Interne overboekingen en incasso’s dragen de betekenis van het RTG-grootboek.
+Een uitgaande SEPA-mutatie telt alleen mee met precies één passende,
+afgewikkelde betaalopdracht, afgeronde interne afwikkeling en zonder
+terugboeking. Ingediend, onbekend, mislukt, teruggeboekt of een afwijkend bedrag
+is geen bevestiging. Stortingen, tarieven en andere niet ondersteunde soorten
+blijven zichtbaar en kunnen niet als klantbetaalbewijs worden geselecteerd.
+De ondernemer bevestigt zelf de relatie met tegenpartij en referentie.
+
+Herstel van een betaalopgave of wijziging/verlies van de rekeningbron maakt een
+koppeling zichtbaar ongeldig. Een expliciete ontkoppeling met reden bewaart de
+oude toewijzing en maakt het gereserveerde bedrag vrij. Ook bij een verdwenen
+rekeningmutatie blijft dat herstel mogelijk. De bestaande factuurretentie mag
+geen factuur met afwikkelingshistorie verwijderen; gecontroleerd archiveren is
+vereist voordat die limiet wordt overschreden. Rekeningtoewijzingen reserveren
+ruimte voor hun eigen herstelhistorie. Het afschrift heeft paginering met een
+zichtbaar totaal, zodat vijftig getoonde regels niet als volledige rekening
+worden voorgesteld.
+
+De bediening staat in dezelfde factuurafwikkeling als creditnota en ontvangst.
+`bank-entiteit-afstemming.test.js` beproeft verdeling, dubbele claims, bronbinding,
+SEPA-onzekerheid, herstel en paginering. `ondernemen-bank-http.test.js` gebruikt
+de bestaande bank- en concernpoorten en beproeft gelijktijdige aanroepen,
+herhaling, meerdere harde herstarts, verschillen na bronherstel en actuele
+persoonlijke rechten. `ondernemen-financien.e2e.js` bedient de koppeling op
+390 en 1440 pixels; een gewijzigd formulier vraagt opnieuw een voorbeeld.
+De regresstoetsen omvatten de bestaande bank, zuivere rekeninginzage,
+entiteitbetalingen, factuurketen en retentie.
+
+Dit is afstemming van WorkOS-betaalopgaven met de RTG-rekening. Externe
+bankafschriftimport, kosten- en loonreconciliatie, een volledig ondernemings-
+grootboek, periodeafsluiting en intercompany blijven afzonderlijke onderdelen
+van B01. Een afstemming sluit die administratie niet automatisch af en is geen
+liveproviderkwalificatie. De bouw van de volledige 73 onderdelen loopt door.
+
+## 126. Betaalafspraken, termijnen en dezelfde kasbron
+
+Bij de oorspronkelijke WorkOS-factuur kan de financieel bevoegde ondernemer
+nu een betaalafspraak vastleggen, wijzigen en stoppen. De klantbevestiging,
+afsprakendatum, reden, persoon en termijnen blijven als afzonderlijke versie
+bewaard. Dit is de opgave van de ondernemer over het klantakkoord, geen
+gekwalificeerde handtekening of bewijs van ontvangst. Het voorbeeld is gebonden
+aan de actuele factuur, haar afwikkeling en de eerdere afspraken; bevestigen
+vraagt opnieuw de actuele verkoper, persoonlijke rechten en duurzame bundel.
+Een herhaling maakt geen tweede versie, ook niet na een harde herstart.
+
+De termijnen verdelen precies het onbetwiste openstaande bedrag in hele centen.
+Datums moeten geldig en oplopend zijn en op of na het vastgelegde klantakkoord
+liggen. De oorspronkelijke factuur en vervaldatum veranderen niet. Ontvangsten
+na de afspraak verminderen eerst de oudste open termijn; credits verminderen
+eerst de laatste. Deze verdeling staat ook in het scherm. Terugbetaalopgaven
+bij een credit heropenen geen ontvangtermijn. Als niets onbetwist resteert,
+meldt het scherm dat er geen onbetwiste termijnen meer openstaan; het maakt daar
+geen zelfstandige bankbevestiging van.
+
+Een herstelde ontvangst, nieuwe betwisting of gewijzigde oorspronkelijke bron
+maakt het schema ongeldig tot de ondernemer het opnieuw beoordeelt. Het oude
+akkoord blijft leesbaar. De financiële projectie valt dan zichtbaar terug op
+de oorspronkelijke factuurdatum en het actuele saldo; er blijven geen
+onbevestigde termijndata in de kas staan. Stoppen bewaart de eerdere versie en
+wist geen vordering. De oude betaaldknop weigert facturen met betaalafspraken:
+ontvangst en herstel volgen de bestaande afwikkeling. Retentie bewaart ook een
+factuur die al afspraken maar nog geen betaalopgaven heeft.
+
+Debiteuren en crediteuren lezen dezelfde projectie: elke resterende termijn
+is een herkenbare post, met de oorspronkelijke factuur als bron. Een betwist
+restbedrag staat afzonderlijk op de oorspronkelijke vervaldatum en telt niet
+als verwachte ontvangst. De bestaande dertienwekenberekening gebruikt deze
+posten zonder een tweede kasberekening. Ook een termijnschema dat een eerdere
+vervaldatum vervangt, blijft daardoor zichtbaar in de juiste week.
+
+De bediening staat in **Factuurafwikkeling openen**, onder **Betaalafspraken**.
+Er zijn maximaal zestig termijnen per afspraak en een begrensde versiehistorie,
+met ruimte gereserveerd om de laatste afspraak te kunnen stoppen. Er worden
+geen berichten verstuurd. De herinnerings- en communicatieketen blijft een
+vervolgonderdeel van B03; automatische incasso, juridische inning en externe
+akkoordverificatie zijn hier niet toegevoegd.
+
+`factuur-betaalregeling.test.js` beproeft de exacte verdeling, ontvangst/credit,
+geschillen, bronwijziging, historie, invoergrenzen, duurzame opslag en de oude
+betaaldknop. De gerichte financiële regressiebatch slaagt met 60 proeven.
+`ondernemen-betaalregeling-http.test.js` slaagt met vier ketenproeven, waaronder
+gelijktijdige aanroepen, meerdere harde herstarts, kasdoorwerking en ingetrokken
+rechten. De bestaande factuur- en afstemmingsroutes slagen in twaalf
+regressieproeven. `ondernemen-financien.e2e.js` bedient het schema op 390 en
+1440 pixels en doorloopt daarna credit en terugbetaalopgave.
+
+Vier gerichte bronmutaties bevestigen deze proeven: een extra cent in de
+termijnprojectie wordt door unit-, HTTP- en browserproeven gevonden; het
+wegnemen van retentiebescherming voor betaalafspraken door de opslagproef.
+Elke nulproef en herstelproef slaagt. Build, norm en deltapoort slagen; de
+acht betrokken registerbestanden slagen in 78 controles.
+
+## 127. Debiteurenopvolging via RTMail en beheerbare klantcontacten
+
+B03 verbindt nu factuurafwikkeling, geschil, betaalafspraak en herinnering.
+Het herinneringsvoorbeeld gebruikt dezelfde canonieke openpostprojectie als
+Onderneming. Alleen onbetwiste bedragen met een verstreken vervaldatum komen
+in de tekst; toekomstige termijnen en betwistingen blijven erbuiten. Een
+betaalafspraak die herbeoordeling vraagt, blokkeert verzending. Het voorbeeld
+bindt de volledige factuurbron, kalenderdag, contactpersoon, afzender en tekst.
+Een gewijzigde ontvangst, credit, afspraak of klantcontact vraagt een nieuw
+voorbeeld en expliciete bevestiging.
+
+De nieuwe financiële poort controleert zowel het persoonlijke RTG-account als
+hetzelfde gekoppelde WorkOS-lid, de huidige financiële rechten en de bestaande
+entiteitseigenaar. De afzender volgt de bestaande RTMail-identiteitslaag. De
+ondernemer verzendt vanuit zijn persoonlijke postvak, niet impliciet vanuit
+het zaakpostvak. De ontvanger is een geselecteerd, opgeslagen klantcontact met
+een intern RTMail-adres. Vrije ontvangers, externe e-mail, automatische
+verzending en incassomaatregelen zijn hier niet aangesloten.
+
+RTMail blijft eigenaar van bericht, integriteitszegel en ontvangst. Een nieuwe
+begrensde verzendontvangst binnen die bron voorkomt dubbele post, ook bij
+herhaling nadat het bericht is verwijderd. De ontvangst wordt vóór save en de
+bestaande na-bezorgingsregels geregistreerd. De factuur bewaart uitsluitend de
+berichtverwijzing en relevante ontvangstmetadata; er ontstaat geen tweede
+mailbox. Bericht, factuurverwijzing en persoonlijke WorkOS-herhaalbon gaan
+samen door de duurzame bundel. Een factuur krijgt maximaal één herinnering per
+UTC-kalenderdag; de historie blijft behouden bij retentie. De oude betaaldknop
+mag een factuur met herinneringen niet buiten de afwikkelingshistorie sluiten.
+De ontvangst bevestigt interne vastlegging, geen lezing, betaling of externe
+bezorging. PostgreSQL- en live-providerkwalificatie volgen niet uit deze proef.
+
+In **Klanten en verkoop** zijn nu maximaal twintig contactpersonen per klant
+te beheren. De bestaande klantlijst blijft de bron. Een bronafdruk voorkomt
+het overschrijven van een intussen veranderde contactlijst; een nieuwe
+bewerkingssleutel onderscheidt een bewuste wijziging van een retry. Daardoor
+kan de ondernemer een adres ook direct terugzetten naar een eerder gebruikt
+adres. De nieuwe contactingang controleert huidige klantrechten vóór een
+herhaalantwoord, en bewaart wijziging en actorbon duurzaam samen. Oude
+contactbewerkingen veranderen dezelfde bron en maken het nieuwe formulier
+ongeldig wanneer diens bronafdruk niet meer klopt.
+
+De factuurbediening toont **Betalingsherinnering**, het huidige bedrag, de
+ontvanger, het complete berichtvoorbeeld en de eerdere RTMail-verwijzingen.
+Wijziging van de invoer trekt de bevestigingsknop in. Het klantformulier en
+de herinnering bewaken tevens sessie- en modulewissels.
+
+Bewijs: zes factuurherinneringsproeven en drie RTMail-herhaalproeven; de
+financiële/postregressiebatch slaagt met 73 proeven (dit aantal is geen
+verklaring over de 73 productonderdelen). De herinnerings-HTTP-keten slaagt
+met drie proeven voor bronnen, gelijktijdigheid, meerdere harde herstarts,
+postvakisolatie en intrekking. Drie contactketenproeven bewaken bronversies,
+invoergrenzen, twee herstarts en huidige rechten. Het volledige contact- en
+herinneringspad wordt bediend op 390 en 1440 pixels; de bestaande financiële
+schermketen slaagt daarnaast op beide formaten. De bestaande factuur-,
+betaalafspraak- en rekeningafstemmings-HTTP-ketens slagen in zestien proeven.
+
+De bredere 73-delige opdracht blijft open. Onder meer externe
+communicatiebezorging, afschriftimport, kostenreconciliatie en periodeafsluiting
+vragen verdere aansluiting en bewijs; dit increment verklaart die niet af.
+
+## 128. Dubbele facturen en intrekbare uitgavegoedkeuringen
+
+B07 en H04 zijn verder verbonden met de bestaande uitgavenadministratie.
+Een genormaliseerd factuurnummer met hetzelfde IBAN kan binnen een werkruimte
+niet opnieuw worden ingediend, ook niet met een nieuwe herhaalsleutel, een
+andere indiener, een anders gespelde begunstigde of een gewijzigd bedrag.
+De weigering verwijst naar de oorspronkelijke uitgave. Zonder IBAN of
+factuurnummer is die controle niet uitvoerbaar; de bediening vermeldt dat.
+Een rekening is geen zelfstandig geverifieerde leveranciersidentiteit en deze
+controle claimt geen herkenning van alle mogelijke dubbelen tussen bedrijven.
+
+De canonieke regelpoort toetst uitgavegoedkeuringen opnieuw aan actief
+lidmaatschap, huidige rollen, functiescheiding, het goedgekeurde bedrag en de
+tekengrens. Nieuwe goedkeuringen bewaren tevens een afdruk van roltoekenningen,
+tekengrens en entiteitskoppeling. Een nieuwe roltoekenning maakt een eerder
+ongeldig akkoord daardoor niet vanzelf geldig. Oude goedkeuringen zonder die
+afdruk behouden hun historie en worden aan de huidige rechten getoetst.
+Getekende contractvoorwaarden worden door deze uitgaveregel niet gewijzigd.
+
+Het uitgavendossier toont de afzonderlijke goedkeuringen en de reden waarom
+zij niet meer meetellen. De goedkeurder kan zijn eigen akkoord intrekken;
+een persoonlijk financieel beheerder kan ook herbeoordeling afdwingen.
+Versiecontrole, expliciete bevestiging, reden, actor en een duurzame herhaalbon
+bewaken de intrekking. De oorspronkelijke uitgave en haar kosten verdwijnen
+niet. Een nieuwe beoordeling krijgt een nieuwe historische regel. De
+bestaande betaalpaden vragen opnieuw de canonieke goedkeuringsstand.
+
+Een betaalstart vanaf een entiteit wordt duurzaam genoteerd vóór de bankaanroep.
+Vanaf dat moment mag intrekking niet suggereren dat de betaling wordt
+teruggedraaid. Een onbekende bankuitkomst laat de start staan en maakt geen
+nieuwe betaalnotitie. Herhaling blijft aan dezelfde uitgave en entiteit
+gebonden; een voltooide notitie krijgt een actor- en verzoekgebonden betaalbon.
+Actuele persoonlijke geldrechten worden vóór die bon opnieuw gecontroleerd.
+De bestaande SEPA-statussemantiek en afstemming van onbekende provideruitkomsten
+vragen nog verdere uitwerking binnen B01/B08; deze stap kwalificeert geen
+nieuwe externe betaalrail of PostgreSQL-transactie.
+
+Bewijs op 16 december: vijf kern-/leeszuiverheidsproeven, twee proeven voor de
+wachtende bankaanroep en actuele rechten vóór de betaalbon, en zeventien
+HTTP-proeven voor uitgaven, tekenlimieten, samen tekenen, entiteitbetalingen
+en de nieuwe intrekkingsketen slagen. De nieuwe keten omvat gelijktijdige
+herhaling, harde herstarts, vreemde werkruimtes, rolintrekking, ontbrekende
+bevestiging en verouderde versies. De bediening op 390 en 1440 pixels en de
+bestaande uitgavenbediening slagen. Het controledossier gebruikt de gewone bedieningstypografie. Vier gerichte
+foutproeven zijn onderschept: gewijzigde bevoegdheid, ontbrekende stop na
+betaalstart, dubbele factuur en een cent verschil in het getoonde bedrag.
+Elke proef heeft een geslaagde uitgangs- en herstelronde; beide schermformaten
+zijn daarin opnieuw bediend en de mobiele uitsnede is bekeken.
+
+De bouw van alle 73 onderdelen loopt door. De koppeling met contracteigenaren,
+licenties en hun opzegdeadlines volgt in het volgende bouwdeel.
+
+## 129. Contracteigenaar, licentiegebruik en gekoppelde uitgaven
+
+B07 gebruikt nu de bestaande contractbibliotheek als ingang voor operationeel
+beheer. Een persoonlijk bevoegd lid kiest een actieve interne eigenaar,
+koppelt met IT-rechten een bestaande licentie en legt een onderbouwd
+beheerbesluit vast. De beheerhistorie bewaart afzonderlijke gebeurtenissen op
+het contract; voorwaarden, ondertekeningen en contractstatus blijven intact.
+Een gewijzigde contractbron, kalenderdag of zichtbare licentiestand maakt een
+oud beheervoorstel ongeldig. Wijziging en beperkte actorbon worden duurzaam
+samen bewaard; actuele rechten staan vóór herhaling. De bon bevat geen
+licentieprijs of personeelslijst die na rechtenintrekking kan uitlekken.
+
+De bestaande contractklok berekent de opzegdag. Bij een verstreken termijn
+vraagt **Opzegging voorbereiden** een expliciete erkenning dat tijdigheid niet
+is aangetoond. Het besluit verstuurt geen bericht en sluit geen contract.
+Ongeldige historische datums of termijnen leveren geen deadline of crash op;
+nieuwe contractinvoer controleert de kalenderdatums en hun volgorde. Een niet
+ingevulde begindatum blijft onbekend, in plaats van automatisch vandaag te
+worden. De bediening biedt daarvoor ook het beginveld.
+
+Het dossier leest aantallen uit de canonieke IT-licentie: gekocht, toegewezen,
+vrij, te veel en toewijzingen aan niet-actieve leden. Dit is administratieve
+toewijzing, geen gemeten softwaregebruik. De jaarprijs blijft een opgave en
+wordt niet naast bestaande facturen nogmaals als kosten geboekt. Het bestaande
+licentieformulier kan voortaan ook nul aangekochte licenties vastleggen en
+weigert negatieve of gebroken aantallen. Een vertrokken contracteigenaar blijft
+zichtbaar met de melding dat het lid niet meer actief is.
+
+Vanuit een actief contract kan een mens een leveranciersfactuur indienen via
+de bestaande uitgavenroute. Actuele contractrechten en de voorwaardenversie
+bewaken de verwijzing; bedrag, factuurnummer en IBAN komen expliciet van de
+factuurinvoer. De contractprijs wordt niet als factuurbedrag aangenomen. Het
+contract krijgt geen tweede uitgavenboek. Hetzelfde factuurnummer bij hetzelfde
+contract wordt ook bij een veranderd IBAN tegengehouden. Goedkeuring en betaling
+blijven afzonderlijke handelingen met de bestaande functiescheiding.
+
+De vier contractketenproeven slagen voor gelijktijdigheid, herstarts,
+ongewijzigde voorwaarden, gewijzigde licenties, nul aantallen, verstreken
+opzegtermijn, uitdiensttreding, dubbele facturen, werkruimte-isolatie en
+intrekking van IT- en contractrechten. Het gehele pad is op 390 en 1440 pixels
+bediend. De gerichte kern- en bestaande contractregressies slagen; de laatste
+formulierindeling gebruikt de bestaande centrale veldgroep. Zes gerichte
+foutproeven zijn onderschept: gewijzigde goedkeuringsmacht, omzeilde
+duplicaatcontrole, een onjuist bedrag, een genegeerde opzegtermijn, een
+genegeerde bronversie en een onjuist vrij licentieaantal. Iedere proef slaagde
+vooraf en na bronherstel en faalde op de bedoelde bewering na de bronmutatie.
+De gezamenlijke registercontrole slaagt na vernieuwing van de mutatie-inventaris,
+handelingsklassen en mutatiesemantiek. Alle 78 statische huisregels en de
+normcontrole slagen; de normen zijn ongewijzigd. De echte routejournalen raken
+5666/5666 routes. Dit is een gemengde waarnemingsunie, geen bewijs van een
+volledige groene CI-ronde of productiegeschiktheid. De eerdere CI-fout in het
+downloaden van financiële PDF's is hersteld met de stream-ingang die ook bij
+een op afstand gestarte browser werkt; beide financiële schermproeven slagen.
+
+Nog niet aangesloten: werkelijke gebruikstelemetrie van softwareleveranciers,
+externe opzegbezorging, automatische abonnementsincasso en de brede B01-
+periodeafsluiting. De volledige 73-delige bouwopdracht blijft open.

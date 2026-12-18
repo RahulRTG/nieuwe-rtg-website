@@ -179,3 +179,42 @@ test('de schooljaarovergang is een voorstel dat een mens uitvoert, en maar een k
   const weer = await api('/api/foundation/school/schooljaar/voer-uit', Object.assign({ voorstelId: voorstel.voorstelId, bevestig: 'OVERGANG' }, D));
   assert.equal(weer.status, 409, 'een voorstel wordt hooguit een keer uitgevoerd');
 });
+
+/* `bevestig` telt alleen als eigen veld van een eigen body (school/
+   schooljaar.js). Een 'OVERGANG' die ERBIJ hangt aan Object.prototype, als
+   gewoon veld of als getter, of een hele body ERBIJ (ook als gewoon veld of
+   als getter) bij een verzoek zonder eigen body: 400, niemand verplaatst,
+   het voorstel staat nog open. Een
+   eigen 'OVERGANG' voert het uit. Zonder server, met de echte module. */
+test('een OVERGANG of body die ERBIJ hangt aan Object.prototype verplaatst niemand', async t => {
+  const { eigenVeld } = require('../server/kern/util');
+  const maak = () => {
+    const routes = {}, klassen = { '3B': { code: '3B', leerlingen: [{ sleutel: 'L:1' }] }, '4B': { code: '4B', leerlingen: [] } };
+    const sch = { leerlingen: { 1: { id: '1', naam: 'Olaf', status: 'ingeschreven', klasCode: '3B', sleutel: 'L:1' } } };
+    require('../server/school/schooljaar')({ router: { post: (pad, fn) => { routes[pad] = fn; } }, save() {}, rid: () => 'V1', nu: () => 'nu',
+      K: () => klassen, eigenVeld, poort: () => ({ directie: true, sch, p: {} }), log() {}, leerlingLijst: s => s.leerlingen });
+    const roep = (pad, req) => { const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.uit = b; return this; } };
+      routes[pad](req, res); return res; };
+    assert.equal(roep('/school/schooljaar/voorstel', { body: { paden: [{ van: '3B', naar: '4B' }] } }).uit.aantal, 1);
+    return { sch, klassen, voer: req => roep('/school/schooljaar/voer-uit', req) };
+  };
+  for (const [geval, erbij, req] of [
+    ['bevestig als gewoon veld', { bevestig: { value: 'OVERGANG', writable: true } }, { body: { voorstelId: 'V1' } }],
+    ['bevestig als getter', { bevestig: { get: () => 'OVERGANG' } }, { body: { voorstelId: 'V1' } }],
+    ['een body bij een verzoek zonder eigen body', { body: { value: { voorstelId: 'V1', bevestig: 'OVERGANG' }, writable: true } }, {}],
+    ['een body als getter bij een verzoek zonder eigen body', { body: { get: () => ({ voorstelId: 'V1', bevestig: 'OVERGANG' }) } }, {}]]) {
+    await t.test(geval, () => {
+      const { sch, klassen, voer } = maak();
+      for (const [k, d] of Object.entries(erbij)) Object.defineProperty(Object.prototype, k, { configurable: true, ...d });
+      let r;
+      try { r = voer(req); } finally { for (const k of Object.keys(erbij)) delete Object.prototype[k]; }
+      assert.equal(r.code, 400, JSON.stringify(r.uit));
+      assert.deepEqual([sch.leerlingen[1].klasCode, klassen['4B'].leerlingen.length, sch.overgangen[0].uitgevoerd], ['3B', 0, false], 'niemand verplaatst');
+    });
+  }
+  await t.test('een eigen OVERGANG voert het uit', () => {
+    const { sch, voer } = maak();
+    const r = voer({ body: { voorstelId: 'V1', bevestig: 'OVERGANG' } });
+    assert.deepEqual([r.code, r.uit.verplaatst, sch.leerlingen[1].klasCode], [200, 1, '4B']);
+  });
+});

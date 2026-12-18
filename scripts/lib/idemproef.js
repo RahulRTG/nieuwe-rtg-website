@@ -583,6 +583,52 @@ async function draaiIdemproef({ post, routes, tokenVoor, lijfVoor, rolVoor, hern
         verworpen++;
       }
     }
+    /* HETZELFDE VOOR EEN OORDEEL DAT ALLEEN OP DE OPSLAG RUST (17 december 2026).
+
+       "Onbeschermd, gezien aan de opslag" leunt op dezelfde aanname: wat er
+       tussen het antwoord van A en dat van B bewoog, is van B. Gemeten in de
+       ronde van 17 december: /api/pay/kascode/intrek kreeg dat oordeel omdat er
+       tijdens de herhaling iets in `rtgai` bewoog, een van de drie tikkers die
+       deze proef niet stil krijgt (`tikkersNogAan`), terwijl de route zelf alleen
+       payKasToegang raakt en de ronde ervoor hem beschermd vond. Een valse
+       melding vraagt hier een BESLUIT in IDEMBESLUIT.json over iets wat niet
+       gebeurd is, en dat is erger dan een regel te veel in een lijst.
+
+       Dus wordt ook dit vermoeden nagetrokken, en met opzet NAUWER dan hierboven:
+       daar vervalt een kanttekening, hier een bevinding. Het vervalt alleen als
+       alle drie waar zijn:
+         - wat er bij B bewoog raakt GEEN collectie die A zelf bewoog (een route
+           die zijn eigen werk herhaalt, wordt nooit weggestreept);
+         - de vierde oproep, met dezelfde sleutel, kreeg hetzelfde antwoord als B
+           (een geweigerde herhaling die niets doet, bewijst niets);
+         - en die vierde oproep liet in de opslag NIETS achter, de vastlegging
+           niet meegerekend.
+       Dan staat de herhaling zoals hij opnieuw gemeten is in `opslag.b`, en wat
+       er de eerste keer bewoog blijft leesbaar in `bVerworpen`. Beweegt er bij
+       de vierde oproep wel iets, dan blijft het oordeel staan en zegt
+       `nagetrokken` dat het twee keer gezien is. */
+    if (staat && o.stand === 'onbeschermd' && o.bron === 'opslag') {
+      const vast = new Set(Object.keys(vastlegging || {}));
+      const werk = (d) => Object.keys(d || {}).filter(k => !vast.has(k));
+      const vanA = new Set(Object.keys(dA));
+      const werkB = werk(dB);
+      if (werkB.length && !werkB.some(k => vanA.has(k))) {
+        const nog = await doe(k1);
+        const dD = zuiver(staatVan(nog));
+        const zelfdeAntwoord = nog.status === b.status && gelijk(nog.data, b.data);
+        if (zelfdeAntwoord && dD && !werk(dD).length) {
+          const weg = {}; for (const k of werkB) weg[k] = dB[k];
+          rij.vermoedenVerworpen = 'bij B bewoog ' + beschrijfDelta(weg) +
+            ', maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route';
+          rij.bVerworpen = dB;
+          rij.opslag = { a: dA, b: dD, c: dC };
+          const o2 = staatOordeel(rij.opslag);
+          tel[o.stand]--; tel[o2.stand]++;
+          rij.idempotentie = o2.stand; rij.reden = o2.reden;
+          verworpen++;
+        } else rij.nagetrokken = true;
+      }
+    }
     /* DE VOORZIENING KOMT MEE IN HET REGISTER, ook als hij lukte. Een route die
        alleen meetbaar is doordat de proef er een vers onderwerp voor maakte, is
        een ander feit dan een die het uit zichzelf was -- en wie dat verschil niet

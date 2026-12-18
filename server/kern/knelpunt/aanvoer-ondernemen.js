@@ -84,7 +84,8 @@ function maakOndernemenbron(registerVan = echtRegister, hoofdstukkenVan = echteH
         wat: vormen.length + ' rechtsvormen in ' + landen.size + ' landen, elk met de aansprakelijkheid, ' +
           'de verplichtingen en de oprichtingsstappen' + (nl.length ? ' (in Nederland: ' + nl.join(', ') + ')' : ''),
         ingang: kaart.ingang,
-        dektNiet: 'Dit is voorlichting en geen advies welke vorm bij u past: een rechtsvorm wordt hier ' +
+        dektNiet: 'Deze ingang vraagt een RTG-account; een gratis account is genoeg. Vanuit de gezinsingang ' +
+          'van de RTFoundation is hij vandaag dicht. Dit is voorlichting en geen advies welke vorm bij u past: een rechtsvorm wordt hier ' +
           'opgegeven en nooit afgeleid. Inschrijven bij de KvK, de notaris en de belastingdienst doet u ' +
           'zelf; RTG dient niets namens u in. Voor een land dat niet in deze lijst staat zegt RTG dat het ' +
           'de vormen niet kent, en zet het er geen Nederlandse lijst voor in de plaats.',

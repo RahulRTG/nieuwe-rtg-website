@@ -6,6 +6,14 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const { plan, telling }=require('../scripts/lib/suite-pg');
 const { TOETSEN, toetslijstSha256 }=require('../scripts/lib/pg-toetslijst');
 const bestanden=['auth.test.js',...TOETSEN.map(n=>n.slice(5))];
+test('elk PostgreSQL-testbestand is verplicht ingedeeld bij de geïsoleerde databasejob',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const aangetroffen=fs.readdirSync(__dirname).filter(n=>n.endsWith('.pg.test.js')).map(n=>'test/'+n);
+ assert.deepEqual(aangetroffen.filter(n=>!TOETSEN.includes(n)),[],
+  'een nieuwe PG-proef mag niet als overgeslagen lokale test buiten de databasejob vallen');
+ assert.equal(new Set(TOETSEN).size,TOETSEN.length,'geen dubbele proef in de databasejob');
+ for(const naam of TOETSEN)assert.ok(fs.existsSync(path.join(__dirname,'..',naam)),naam);
+});
 test('volledige release houdt gewone stores gescheiden en verliest geen PG-bestand',()=>{
  const env={DATABASE_URL:'postgres://example.invalid/test',PG_URL:'postgres://example.invalid/other',REDIS_URL:'redis://example.invalid',RTG_STORE:'postgres',RTG_SECRET_KEY:'synthetic'};
  const p=plan(bestanden,env,true);

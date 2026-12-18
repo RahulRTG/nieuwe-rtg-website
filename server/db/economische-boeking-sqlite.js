@@ -7,6 +7,12 @@ const { SLEUTEL, vind: heeftRegel, vindBeweging, bewegingGelijk, saldoSamen,
   boekingenSamen } = require('./economische-identiteit');
 const publiceerCollectie = require('./collectie-publicatie');
 const { melder } = require('./botsing'); // C6: een botsing op het geldpad is hoorbaar
+/* De levende collectie is de trackerproxy van db.data, en JSON.stringify valt
+   op een Proxy in het trage generieke pad. Deze serializer leest dezelfde
+   waarde langs de ruwe target en geeft letterlijk dezelfde tekst; voor een
+   gewone waarde is het gewoon JSON.stringify (zie ./mutatietracker.js en de
+   meting in ./collectie-sqlite.js). */
+const { serialiseerVoorOpslag: tekstVan } = require('./mutatietracker');
 
 module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
   laatsteJson, toegepast, voorcheck }) => {
@@ -25,12 +31,20 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
     return econ;
   }
 
-  function verenig(k, lokaal, rij) {
+  /* `lokaalJson` is de tekst waaruit `lokaal` (begin) zojuist is ontleed; hem
+     hier opnieuw maken kost alleen tijd. Zonder merge3 is hij, uit `tekst`, de
+     publicatiebasis, en geeft een rij met die tekst `lokaal` zelf: begin is
+     dan het concept en de bewerker schrijft erin. Niet bij Saldi (saldoSamen
+     leest begin); merge3(B,X,X) ordent keybare rijen anders. Na merge3 is de
+     basis JSON.stringify(begin); zie de open grens in de kop van
+     test/economische-boeking-tekst.test.js. */
+  function verenig(k, lokaal, lokaalJson, rij, tekst) {
     if (!rij) return kopie(lokaal == null ? {} : lokaal);
-    const hunJson = uitStore(rij.val), hun = JSON.parse(hunJson);
-    if (!laatsteJson.has(k)) return hun;
-    const basisJson = laatsteJson.get(k);
-    return JSON.stringify(lokaal) === basisJson ? hun : merge3(JSON.parse(basisJson), lokaal, hun, melder(k));
+    const hunJson = uitStore(rij.val), basisJson = laatsteJson.get(k);
+    if (!laatsteJson.has(k) || lokaalJson === basisJson)
+      return hunJson === lokaalJson && !/Saldi$/.test(k) ? lokaal : JSON.parse(hunJson);
+    const hun = JSON.parse(hunJson); tekst.delete(k);
+    return merge3(JSON.parse(basisJson), lokaal, hun, melder(k));
   }
 
   return function boekEenmaal(invoer, werk) {
@@ -46,7 +60,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
 
     const kv = verbinding(), s = statements(), es = economischeStatements(kv);
     let antwoord, bestaand = false, standen = [];
-    const concept = {}, begin = new Map(), rijen = new Map();
+    const concept = {}, begin = new Map(), rijen = new Map(), tekst = new Map();
     kv.exec('BEGIN IMMEDIATE');
     try {
       const eerder = es.lees.get(sleutel);
@@ -62,9 +76,10 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
             error: 'Een economische projectie is verwijderd; reconciliatie is vereist.' };
         }
         const rij = gevonden && !gevonden.deleted ? gevonden : null;
-        const liveKopie = kopie(db.data[k] == null ? {} : db.data[k]);
-        rijen.set(k, rij); begin.set(k, liveKopie);
-        concept[k] = verenig(k, liveKopie, rij);
+        const liveJson = db.data[k] == null ? '{}' : tekstVan(db.data[k]);
+        const liveKopie = JSON.parse(liveJson);
+        rijen.set(k, rij); begin.set(k, liveKopie); tekst.set(k, liveJson);
+        concept[k] = verenig(k, liveKopie, liveJson, rij, tekst);
       }
       if (eerder) {
         antwoord = JSON.parse(uitStore(eerder.antwoord));
@@ -110,7 +125,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
             error: 'De economische bewerker leverde geen overeenkomende grootboekregel.' };
         }
         for (const k of collecties) {
-          const waarde = concept[k], json = JSON.stringify(waarde);
+          const waarde = concept[k], json = tekstVan(waarde);
           s.bump.run();
           const ver = Number(s.huidig.get().v);
           s.up.run(k, naarStore(json), ver);
@@ -131,9 +146,9 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
     for (const x of standen) {
       const combineer = /Saldi$/.test(x.k) ? saldoSamen(begin.get(x.k)) :
         (/Boekingen$/.test(x.k) ? boekingenSamen : undefined);
-      publiceerCollectie({ dataNu: db.data, sleutel: x.k,
-        basisJson: JSON.stringify(begin.get(x.k)), commitWaarde: x.waarde,
-        commitJson: x.json, versie: x.ver, toegepast, laatsteJson, combineer });
+      publiceerCollectie({ dataNu: db.data, sleutel: x.k, basisJson: tekst.get(x.k) ??
+        JSON.stringify(begin.get(x.k)), commitWaarde: x.waarde, commitJson: x.json,
+        versie: x.ver, toegepast, laatsteJson, combineer, basisOngebruikt: true });
       voorcheck.vergeet(x.k);
     }
     return bestaand ? Object.assign({}, antwoord, { herhaald: true }) : antwoord;

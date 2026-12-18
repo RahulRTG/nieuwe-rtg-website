@@ -175,11 +175,12 @@ test('het onderweg-verhaal maakt van een positie alleen een voorstel en bevestig
   assert.equal(aanroepen.at(-1).token, 'lid-token');
 });
 
-/* Zakt als: een monster dat null geeft of faalt niet als gemist telt, de rij
-   monsters iets anders bevat dan wat er kwam (dan rekenen eventLoopP99Ms en
-   eventLoopMaxMs over iets anders dan voorheen), of een ontbrekend LAATSTE
-   monster niet te zien is. lusVanServer geeft een time-out als null; dat
-   laatste monster is het einde van de storm, en dat haalt niemand meer in.
+/* Zakt als, in de telling zelf (lusBemonstering, hier los gedraaid): een
+   monster dat null geeft of faalt niet als gemist telt, de rij monsters iets
+   anders bevat dan wat er kwam (dan rekenen eventLoopP99Ms en eventLoopMaxMs
+   over iets anders dan voorheen), of een ontbrekend LAATSTE monster niet te
+   zien is. lusVanServer geeft een time-out als null; dat laatste monster is
+   het einde van de storm, en dat haalt niemand meer in.
 
    En in de bron van de storm, zonder commentaar gelezen, zakt hij als een van
    deze regels ontbreekt of alleen nog in een string staat: de regel die `lus`
@@ -204,58 +205,115 @@ test('het onderweg-verhaal maakt van een positie alleen een voorstel en bevestig
    een if, else, && of pijl, in een eigen blok, of alleen in een string).
 
    Hij eist ook de importregel `const { lusBemonstering } =
-   require('./lib/lusmonsters');` letterlijk, lusBemonstering precies twee
-   keer (daar en in de regel van `lus`) en lusBijCijfers precies vier keer (de
-   lezing en de drie velden); ook een naam in een string telt daarbij mee.
-   En voor `lus` zelf geldt een witte lijst: haal de regel die hem maakt, die
-   van de rij, `lus.vraag();` op een eigen regel en de twee lezingen
-   `= lus.stand();` elk een keer weg, en dan mag het woord lus nergens meer
-   staan, ook niet in een template-string. Zo zakt ook lus.vraag of
+   require('./lib/lusmonsters');` letterlijk en als code (staat hij alleen in
+   een template-string, dan zakt hij), lusBemonstering precies twee keer
+   (daar en in de regel van `lus`), lusBijCijfers precies vier keer (de
+   lezing en de drie velden) en de veldnamen eventLoopMonsters,
+   eventLoopMonstersGemist en eventLoopLaatsteMonster elk precies een keer;
+   ook een naam in een string telt daarbij mee, behalve direct na een escape
+   die op een letter of cijfer eindigt ('{\neventLoopLaatsteMonster: ...}':
+   de n plakt dan voor hem aan de naam). Zo zakt ook een tweede
+   sleutel met precies zo'n naam in de meting, en de meting achteraf
+   bijwerken als die naam er letterlijk staat
+   (cijfers.meters.eventLoopLaatsteMonster = ...). En voor `lus` zelf geldt
+   een witte lijst: haal de regel die hem maakt, die van de rij,
+   `lus.vraag();` op een eigen regel en de twee lezingen `= lus.stand();`
+   elk een keer weg, en dan mag het woord lus nergens meer staan, ook niet
+   in een template-string of een regex-literal; hij zoekt lus als los woord,
+   dus direct na zo'n escape ("\nlus...") ziet hij het niet. Zo zakt ook
+   lus.vraag of
    lus.stand overschrijven, lus overschaduwen, lus onder een andere naam,
    (lus).monsters, with (lus), de rij uit lus destructureren, en een tweede
    kopie van een bekende regel, ook als die nooit loopt. De prijs is dezelfde
-   als bij de rij.
+   als bij de rij. Daarnaast mag er buiten commentaar geen toewijzing staan
+   in de vorm lus.vraag = ... of lus.stand = ..., ook niet samengesteld (&&=
+   en dergelijke); die leest hij met de strings en regex-literals erin. Dat
+   is een tekstpatroon: hij ziet alleen lus, een punt, vraag of stand en de =
+   (met of zonder operator ervoor), met hooguit witruimte ertussen, en alleen
+   als lus los staat: een escape direct ervoor die op een letter of cijfer
+   eindigt (eval("\nlus.stand = ...")) plakt voor hem aan het woord. Alleen =
+   en &&= kunnen een functie stil door een andere vervangen (||= en ??=
+   wijzen dan niet toe, de rest gooit of maakt er iets van dat geen functie
+   is); de andere operatoren staan er voor de volledigheid. Zo zakt die
+   tekst, buiten wat de veeg voor commentaar houdt, ook letterlijk en aaneen
+   in een gewone string (eval("lus.stand = ...")) en in wat de veeg voor een
+   string houdt omdat hij een deling of regex-literal verkeerd leest
+   ({} / 2, '/', lus.stand = ..., /'/; zie hieronder). Een andere vorm ziet
+   hij in een string met ' of " niet, ook niet in wat de veeg daarvoor houdt,
+   en de witte lijst leest daar niet: (lus).stand = ..., commentaar tussen
+   lus, de punt, de naam en de =, een escape (lus.st\u0061nd = ...), een
+   gesplitste string (eval("lus.stand" + " = ...")), lus.stand als doel van
+   for-of of van een destructurering ([lus.stand] = [...]) en
+   Object.assign(lus, ...). Staat zo'n vorm er als code of in een
+   template-string, dan vangt de witte lijst hem, tenzij lus daar direct na
+   zo'n escape staat.
 
    Strings en regex-literals zijn daarbij een eenheid: de `//` van 'http://'
    of van /^https?:\/\// is geen commentaar, en een haakje, accolade of
    puntkomma erin telt niet mee voor de bemonsteraar. Een backslash voor een
    regeleinde in een string leest hij zoals V8: de string loopt door.
-   Commentaar wordt een spatie, of een regeleinde als het er een bevat. De
-   rij, de import en de drie tellingen leest hij met de strings erin, zodat
-   ook de `${}` van een template-string meetelt; `lus` met alleen de
-   template-strings erin. Een regex-literal herkent hij aan wat ervoor staat:
-   een van ( , = : [ ! & | ? { } ; < > of het woord return. Dat lezen is een
-   veeg en geen parser, en het kan uit de pas raken, bijvoorbeeld bij een
-   backtick in de `${}` van een template-string (in een string of in een
-   geneste template-string), bij een deling direct na een } (die hij als
-   regex-literal leest) en bij een // in een regex-literal na een ). Daarom
-   eist hij dat beide uitkomsten van de veeg, met en zonder de strings, nog
-   JavaScript zijn; is een van de twee dat niet meer, dan zakt hij. Twee
-   dingen die V8 anders leest dan de veeg, terwijl beide uitkomsten
-   JavaScript blijven, mogen er daarom niet staan: <!-- en --> (V8 leest in
-   CommonJS <!-- als begin van commentaar, en --> aan het begin van een regel
-   ook) nergens buiten commentaar, ook niet in een string, en een ander
-   regeleinde dan \n (\r, U+2028, U+2029) nergens in de bron.
+   Commentaar wordt een spatie, of een regeleinde als het er een bevat, zodat
+   er geen tokens aan elkaar plakken en geen regeleinde wegvalt. De rij, de
+   import, de tellingen, de veldnamen en de toewijzingen aan lus.vraag en
+   lus.stand leest hij met de strings erin, zodat ook de `${}` van een
+   template-string meetelt; `lus` met de template-strings en de regex-literals
+   erin. Een regex-literal herkent hij aan wat ervoor staat: een van ( , = : [
+   ! & | ? { } ; < > * % ~ ^, een + of - die niet bij een ++ of -- hoort (in
+   x+++/re/ hoort de laatste + er niet bij), of een van de woorden return,
+   typeof, void, delete, in, of, instanceof, new, throw, case, do, else, yield
+   en await. Dat lezen is een veeg en geen parser, en het kan uit de pas
+   raken, bijvoorbeeld bij een backtick in de `${}` van een template-string
+   (in een string of in een geneste template-string), bij een deling direct na
+   een } of na zo'n woord als naam (o.in / 2), die hij als regex-literal
+   leest, en bij een // in een regex-literal na een ). Daarom eist hij dat
+   beide uitkomsten van de veeg, met en zonder de strings, nog JavaScript
+   zijn; is een van de twee dat niet meer, dan zakt hij. Twee dingen die V8
+   anders leest dan de veeg, terwijl beide uitkomsten JavaScript blijven,
+   mogen er daarom niet staan: <!-- en --> (V8 leest in CommonJS <!-- als
+   begin van commentaar, en --> aan het begin van een regel ook) nergens
+   buiten commentaar, ook niet in een string, en een ander regeleinde dan \n
+   (\r, U+2028, U+2029) nergens in de bron.
 
    Wat hij niet ziet: code die er staat maar niet loopt (een kopie van de
    bemonsteraar achter if (0) of in een functie die niemand aanroept),
    terwijl wat wel loopt iets anders doet en lus niet noemt; een return of
    throw voor `lus.vraag();`; een clearInterval(mon) voor het einde van de
-   storm; een naam met een unicode-escape (lusMonst\u0065rs, lu\u0073); een
-   naam die alleen berekend wordt (belasting['lusVan' + 'Server'], of
-   lusBemonstering in ./lib/lusmonsters vervangen langs ['lusBemon' +
-   'stering'] voor de import); lus als gewone string (een nep onder
-   globalThis['lus'], terwijl de echte regel van lus in een functie staat die
-   niemand aanroept); de meting achteraf bijwerken (zoals
-   cijfers.meters.eventLoopLaatsteMonster overschrijven); en de uitvoer: of
+   storm; een naam met een escape (lusMonst\u0065rs, lu\u0073, of een tweede
+   sleutel 'eventLoopM\x6fnstersGemist' in de meting); een naam direct na
+   een escape die op een letter of cijfer eindigt, in een string of
+   template-string ("\nlus.stand = ...", "\nlusMonsters.push(...)",
+   '{\neventLoopLaatsteMonster: ...}'); een naam die alleen
+   berekend wordt (belasting['lusVan' + 'Server'], of lusBemonstering in
+   ./lib/lusmonsters vervangen langs ['lusBemon' + 'stering'] voor de import);
+   de meting achteraf bijwerken zonder zo'n naam letterlijk te noemen (langs
+   een berekende naam, cijfers.meters['eventLoop' + 'LaatsteMonster'] = ...,
+   met een lus over de sleutels of in de JSON-tekst); lus als gewone string
+   (een nep onder globalThis['lus'], terwijl de echte regel van lus in een
+   functie staat die niemand aanroept); een ingebouwde of de require van het
+   script vervangen, of er iets bij hangen, waar de telling, de bemonsteraar
+   of de import doorheen loopt (Array.prototype.push, Promise.prototype.catch,
+   setInterval of require vervangen, een index-setter op Array.prototype): dan
+   kan de meting liegen zonder dat een van deze namen valt; en de uitvoer: of
    lusStand en de LET OP-regel er staan, leest hij niet. Een regex-literal na
-   iets anders, zoals na de ) in `if (x) /}/`, leest hij als deling; een
-   accolade erin telt dan mee voor de diepte. En een bron die bewust zo
-   gebouwd is dat de veeg uit de pas raakt terwijl beide uitkomsten
-   JavaScript blijven: zo kan een `/*` in een geneste template-string een
-   push als commentaar laten wegvallen, een deling na {} een accolade van een
-   if of een toewijzing aan lus.vraag verbergen, of een regel die alleen in
-   een geneste template-string staat als code tellen. */
+   iets anders, zoals na de ) in `if (x) /}/`, na een deling (1 / /'/), direct
+   na commentaar (een blokcommentaar en dan /'/) of na ... (.../'/), leest hij
+   als deling: hij kijkt naar wat er in de bron zelf voor staat, en daar is
+   commentaar niet weg. Een accolade erin telt dan mee voor de diepte, en een
+   aanhalingsteken erin opent voor hem een string die code verbergt, ook een
+   toewijzing aan lus.stand als Object.assign(lus, ...) of [lus.stand] =
+   [...]. Een /* erin (if (1) /[/*]/; of .../[/*]/) opent voor hem een
+   blokcommentaar tot de eerstvolgende ster met een schuine streep erachter,
+   bijvoorbeeld in een tweede regex-literal. Wat daartussen staat is voor hem
+   commentaar en valt weg: ook lus.stand = ... of lus.vraag = ..., een push in
+   de rij, een extra lusVanServer en de meting bijwerken langs de letterlijke
+   naam. En een bron die bewust zo gebouwd is dat de veeg uit de pas raakt
+   terwijl beide uitkomsten JavaScript blijven: zo kan een `/*` in een geneste
+   template-string een push of een toewijzing aan lus.stand, ook in de vorm
+   lus.stand = ..., als commentaar laten wegvallen; kan een deling na {} of na
+   zo'n woord als naam een accolade van een if verbergen of, met een
+   aanhalingsteken erachter ({} / 2, '/', ...), een toewijzing aan lus.vraag
+   of lus.stand als Object.assign(lus, ...) of [lus.stand] = [...]; en kan een
+   regel die alleen in een geneste template-string staat als code tellen. */
 test('de lusmonsters tellen wat er kwam, wat er wegviel en hoe het laatste afliep', async () => {
   const { lusBemonstering } = require('../scripts/lib/lusmonsters');
   const open = [];
@@ -290,21 +348,24 @@ test('de lusmonsters tellen wat er kwam, wat er wegviel en hoe het laatste aflie
      in een veeg, van links naar rechts: wat eerst begint wint, dus de `//` in
      'http://' blijft string en die in /^https?:\/\// regex. Commentaar wordt
      een spatie, of een regeleinde als het er een bevat, zodat er geen tokens
-     aan elkaar plakken. `kaal` maakt strings en regex-literals leeg; daarop
-     lezen de verplichte regels en de bemonsteraar, zodat een regel, haakje of
-     `lus.vraag();` in een string niet als code telt. `code` houdt ze; daarop
-     lezen de rij, de import en de tellingen van lusVanServer,
-     lusBemonstering en lusBijCijfers, zodat een naam in een string of in de
-     `${}` van een template-string meetelt. `half` maakt alleen de strings
-     met ' en " leeg; daarop leest de witte lijst van `lus`, zodat het woord
-     in een gewone string niet telt en in een template-string wel. */
+     aan elkaar plakken en geen regeleinde wegvalt. `kaal` maakt strings en
+     regex-literals leeg; daarop lezen de verplichte regels, de importregel
+     als code en de bemonsteraar, zodat een regel, haakje of `lus.vraag();`
+     in een string niet als code telt. `code` houdt ze; daarop lezen de rij,
+     de import, de tellingen van lusVanServer, lusBemonstering,
+     lusBijCijfers en de drie veldnamen, en de toewijzingen aan lus.vraag en
+     lus.stand, zodat een naam in een string of in de `${}` van een
+     template-string meetelt. `half` maakt alleen de strings
+     met ' en " leeg en houdt template-strings en regex-literals; daarop
+     leest de witte lijst van `lus`, zodat het woord in een gewone string
+     niet telt en in een template-string of regex-literal wel. */
   const bron = require('node:fs').readFileSync(require.resolve('../scripts/beproeving'), 'utf8');
   assert.doesNotMatch(bron, /[\r\u2028\u2029]/, 'alleen \\n als regeleinde: V8 leest ook \\r, U+2028 en U+2029 als regeleinde, de veeg niet');
-  const veeg = /('(?:\\[\s\S]|[^'\\\n])*'|"(?:\\[\s\S]|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`)|((?<=(?:[(,=:[!&|?{};<>]|\breturn)\s*)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*)|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
+  const veeg = /('(?:\\[\s\S]|[^'\\\n])*'|"(?:\\[\s\S]|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`)|((?<=(?:[(,=:[!&|?{};<>*%~^]|(?<!\+)(?:\+\+)*\+|(?<!-)(?:--)*-|\b(?:return|typeof|void|delete|in|of|instanceof|new|throw|case|do|else|yield|await))\s*)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*)|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
   const weg = (m) => (m.includes('\n') ? '\n' : ' ');
   const code = bron.replace(veeg, (m, str, re) => str || re || weg(m));
   const kaal = bron.replace(veeg, (m, str, re) => (str ? str[0] + str[0] : re ? '/ /' : weg(m)));
-  const half = bron.replace(veeg, (m, str, re) => (str ? (str[0] === '`' ? str : str[0] + str[0]) : re ? '/ /' : weg(m)));
+  const half = bron.replace(veeg, (m, str, re) => (str ? (str[0] === '`' ? str : str[0] + str[0]) : re || weg(m)));
   for (const [naam, tekst] of [['code', code], ['kaal', kaal]]) {
     assert.doesNotMatch(tekst, /<!--|-->/, 'geen HTML-commentaar in ' + naam + ': V8 leest <!-- en --> als commentaar, de veeg niet');
   }
@@ -344,17 +405,30 @@ test('de lusmonsters tellen wat er kwam, wat er wegviel en hoe het laatste aflie
   };
   assert.ok(losBovenaan(bemonsteraar, 'lus.vraag();'), 'de bemonsteraar vraagt elk lusmonster via de telling, bij elke tik');
   assert.match(kaal, /\n  const lusBijCijfers = lus\.stand\(\);/, 'de meting leest de telling zelf');
-  /* De import letterlijk, lusBemonstering en lusBijCijfers alleen op hun
-     plekken, en voor `lus` zelf een witte lijst: elke bekende plek gaat er
-     een keer uit, en dan mag het woord nergens meer staan. Zo zakt ook een
-     tweede kopie van een bekende regel, ook als die nooit loopt. */
+  /* De import letterlijk en als code, lusBemonstering, lusBijCijfers en de
+     drie veldnamen alleen op hun plekken, en voor `lus` zelf een witte lijst:
+     elke bekende plek gaat er een keer uit, en dan mag het woord nergens meer
+     staan. Zo zakt ook een tweede kopie van een bekende regel, ook als die
+     nooit loopt. Daarna op `code` geen lus.vraag = ... of lus.stand = ...,
+     ook niet samengesteld: zo'n toewijzing in een string met ' of " ziet de
+     witte lijst niet, ook niet als de veeg zo'n string verkeerd afbakent.
+     Het patroon ziet alleen lus, een punt, vraag of stand en de =, met
+     hooguit witruimte ertussen; een andere vorm ziet het in een string niet
+     (zie de kop). */
   assert.match(code, /\nconst \{ lusBemonstering \} = require\('\.\/lib\/lusmonsters'\);\n/, 'de bemonstering komt uit ./lib/lusmonsters');
+  assert.match(kaal, /\nconst \{ lusBemonstering \} = require\(''\);\n/, 'de importregel is code en staat niet alleen in een template-string');
   assert.equal((code.match(/\blusBemonstering\b/g) || []).length, 2, 'lusBemonstering staat alleen bij de import en bij lus');
   assert.equal((code.match(/\blusBijCijfers\b/g) || []).length, 4, 'lusBijCijfers staat alleen bij de lezing en in de drie velden');
+  for (const veld of ['eventLoopMonsters', 'eventLoopMonstersGemist', 'eventLoopLaatsteMonster']) {
+    assert.equal((code.match(new RegExp('\\b' + veld + '\\b', 'g')) || []).length, 1,
+      veld + ' staat er een keer: geen tweede sleutel en geen latere toewijzing langs deze naam');
+  }
   let lusRest = half;
   for (const bekend of ['\n  const lus = lusBemonstering(', '\n  const lusMonsters = lus.monsters;\n', '\n    lus.vraag();\n',
     '\n  const lusStand = lus.stand();\n', '\n  const lusBijCijfers = lus.stand();']) lusRest = lusRest.replace(bekend, '\n');
   assert.doesNotMatch(lusRest, /\blus\b/, 'lus staat alleen op zijn vijf bekende plekken');
+  assert.doesNotMatch(code, /\blus\s*\.\s*(?:vraag|stand)\s*(?:\*\*|<<|>>>?|&&|\|\||\?\?|[-+*\/%&|^])?=(?!=)/,
+    'niemand wijst lus.vraag of lus.stand toe, ook niet in een string of in wat de veeg voor een string houdt');
   assert.match(kaal, /eventLoopMonsters: lusBijCijfers\.ontvangen,\s*eventLoopMonstersGemist: lusBijCijfers\.gemist,\s*eventLoopLaatsteMonster: lusBijCijfers\.laatste,/,
     'het aantal ontvangen en gemiste monsters en het laatste staan in de meting');
 });

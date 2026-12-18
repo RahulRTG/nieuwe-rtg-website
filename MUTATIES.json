@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-17T20:58:11.867Z",
-    "commit": "88358e3a",
+    "op": "2026-12-18T06:41:15.467Z",
+    "commit": "14c58452",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -4053,6 +4053,14 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
+    "collectie-voorvoegsel.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/collectie-snelpad-bewijs.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
+    },
     "collega-namen.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -5849,6 +5857,14 @@
       "operator": "!==->===#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "economische-boeking-tekst.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/economische-boeking-sqlite.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
     },
     "edge-action-binding.test.js": {
       "soort": "puur",
@@ -13952,6 +13968,22 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "mutatietracker-lengte.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/mutatietracker-slag.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
+    "mutatietracker-unshift.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/mutatietracker-slag.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "mutatietracker.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -21935,6 +21967,14 @@
         "testSha256": "e4cc7555dba4ad29e06d97d7b74e4f87e840e3639979cd4e7a8d37307eeb2ee5"
       }
     },
+    "sqlite-paginacache.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/sqlite.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "sqlite-poll-selectief.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -23954,6 +23994,14 @@
       "module": "server/db/tx/index.js",
       "operator": "true->false#0",
       "gezakt": 2,
+      "geprobeerd": 1
+    },
+    "txindex-lui.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/tx/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
       "geprobeerd": 1
     },
     "txindex.test.js": {

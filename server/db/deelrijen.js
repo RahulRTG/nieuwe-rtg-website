@@ -77,6 +77,10 @@ const SCHEMA = [
   'CREATE TRIGGER IF NOT EXISTS kv_deel_kop_bij BEFORE UPDATE OF val' + WEIGER
 ];
 
+// Kop en rijen in EEN statement, dus uit een momentopname: nooit de kop van
+// de ene commit met de rijen van een andere. De kv-rij draagt deleted in volg.
+const LEES = 'SELECT NULL AS deel, NULL AS id, deleted AS volg, val FROM kv WHERE key=?1 ' +
+  'UNION ALL SELECT deel, id, volg, val FROM kv_deel WHERE sleutel=?1';
 const vast = new WeakMap(); // verbinding -> voorbereide statements
 function st(db) {
   let s = vast.get(db);
@@ -88,10 +92,7 @@ function st(db) {
     wisAlles: db.prepare('DELETE FROM kv_deel WHERE sleutel=?'),
     merk: db.prepare('INSERT INTO kv_deel_merk(sleutel) VALUES(?) ON CONFLICT DO NOTHING'),
     rijen: db.prepare('SELECT deel, id, volg, val FROM kv_deel WHERE sleutel=?'),
-    // Kop en rijen in EEN statement, dus uit een momentopname: nooit de kop van
-    // de ene commit met de rijen van een andere. De kv-rij draagt deleted in volg.
-    lees: db.prepare('SELECT NULL AS deel, NULL AS id, deleted AS volg, val FROM kv WHERE key=?1 ' +
-      'UNION ALL SELECT deel, id, volg, val FROM kv_deel WHERE sleutel=?1')
+    lees: db.prepare(LEES)
   });
   return s;
 }
@@ -143,7 +144,7 @@ function lees(db, sleutel) {
 }
 
 module.exports = {
-  KOP, SKELET, SCHEMA, registreer, geregistreerd: naam => register.has(naam), namen: () => [...register.keys()],
+  KOP, SKELET, SCHEMA, LEES, registreer, geregistreerd: naam => register.has(naam), namen: () => [...register.keys()],
   isKop, maakKop, leesKop, aad, schrijf, samenstel, lees, memoTekst, orakel, bevestig: P.bevestig,
   // alle rijen van een sleutel: voor de terugleescontrole van de migratie, en weg bij een grafsteen
   rijen: (db, sleutel) => st(db).rijen.all(sleutel), wis: (db, sleutel) => { st(db).wisAlles.run(sleutel); },

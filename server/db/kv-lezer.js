@@ -1,31 +1,38 @@
 'use strict';
-/* De ene lezer van een kv-sleutel buiten de opslagmotor.
-
-   Een omgezette collectie (./deelrijen.js) heeft als val een kopregel en haar
-   inhoud in kv_deel. Wie 'SELECT val FROM kv' rechtstreeks leest en
-   ontsleutelt, krijgt dan geen JSON maar een kopregel. Elk script en elke toets
-   die zo een registreerbare sleutel leest, gaat daarom hierdoorheen: een
-   kopregel wordt samengesteld, elke andere val alleen ontsleuteld.
-
-   dbOrPad is een open DatabaseSync of het pad van store.db; een pad wordt
-   alleen-lezen geopend en weer gesloten. null bij geen rij of een grafsteen. */
+/* De lezer van kv buiten de opslagmotor. Bij een omgezette collectie
+   (./deelrijen.js) is de val een kopregel en staat de inhoud in kv_deel. Wie
+   een registreerbare of willekeurige sleutel leest, doet dat hier (de poort:
+   test/deelrijen-opslag.test.js). De soort van een deel komt uit het skelet,
+   dus ook zonder registratie. dbOrPad: een DatabaseSync of het pad van
+   store.db (alleen-lezen, een leestransactie). k: de kluis. null: geen rij of
+   een grafsteen. */
 const kluis = require('../kluis');
-const deelrijen = require('./deelrijen');
+const { LEES, aad, isKop, leesKop } = require('./deelrijen');
+const { samenstel } = require('./deelrijen-plan');
 
-// Een al gelezen kv-val van `sleutel` als leesbare tekst.
-function kvTekst(db, sleutel, val) {
-  if (val == null) return null;
-  // De rijen komen samen met de kop uit een momentopname, dus opnieuw gelezen.
-  return deelrijen.isKop(val) ? deelrijen.lees(db, sleutel)?.tekst ?? null : kluis.ontsleutel(val);
+// Een gelezen val als tekst; een kopregel opnieuw, met de rijen in een statement.
+function kvTekst(db, sleutel, val, k = kluis) {
+  if (!isKop(val)) return k.ontsleutel(val);
+  const rijen = db.prepare(LEES).all(sleutel), i = rijen.findIndex(r => r.deel === null);
+  if (i < 0 || rijen[i].volg) return null;
+  const [kv] = rijen.splice(i, 1);
+  return !isKop(kv.val) ? k.ontsleutel(kv.val) : samenstel(sleutel, leesKop(kv.val), null, rijen,
+    (d, id, v) => k.ontsleutelGebonden(v, aad(sleutel, d, id))).tekst;
 }
 
-function leesKvTekst(dbOrPad, sleutel) {
-  const eigen = typeof dbOrPad === 'string';
-  const db = eigen ? new (require('node:sqlite').DatabaseSync)(dbOrPad, { readOnly: true }) : dbOrPad;
-  try {
-    const r = db.prepare('SELECT val, deleted FROM kv WHERE key = ?').get(sleutel);
-    return !r || r.deleted ? null : kvTekst(db, sleutel, r.val);
-  } finally { if (eigen) db.close(); }
+function metDb(dbOrPad, werk) {
+  if (typeof dbOrPad !== 'string') return werk(dbOrPad);
+  const db = new (require('node:sqlite').DatabaseSync)(dbOrPad, { readOnly: true });
+  try { db.exec('BEGIN'); return werk(db); } finally { db.close(); }
 }
 
-module.exports = { leesKvTekst, kvTekst };
+const leesKvTekst = (dbOrPad, sleutel, k) => metDb(dbOrPad, db => {
+  const r = db.prepare('SELECT val, deleted FROM kv WHERE key = ?').get(sleutel);
+  return !r || r.deleted ? null : kvTekst(db, sleutel, r.val, k);
+});
+
+// Alle rijen, op sleutel: { key, ver, deleted, tekst }.
+const kvTeksten = (dbOrPad, k) => metDb(dbOrPad, db => db.prepare('SELECT key, ver, deleted, val FROM kv ORDER BY key')
+  .all().map(({ val, ...r }) => ({ ...r, tekst: r.deleted ? null : kvTekst(db, r.key, val, k) })));
+
+module.exports = { leesKvTekst, kvTekst, kvTeksten };

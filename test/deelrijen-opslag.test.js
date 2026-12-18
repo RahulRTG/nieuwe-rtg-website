@@ -26,6 +26,10 @@
       opslag (hij parseert de kopregel zonder vangnet).
    5. De trigger uit het geexporteerde schema weigert een hele blob op een
       omgezette sleutel, rechtstreeks met node:sqlite.
+   6. kv-lezer zonder registratie (een los script, de terugrol): de soort van
+      een deel komt uit het skelet, de kluis gaat mee als argument, een skelet
+      dat niet past faalt gesloten. Via een pad leest hij uit een momentopname,
+      ook als er tussendoor een commit landt (WAL).
    En de gesloten kant van het samenstellen: elk ontbrekend of los stuk gooit.
 
    De reeksen komen uit een generator met een vast zaad: geen Math.random.
@@ -45,14 +49,14 @@ const VERS = ['../server/kluis', '../server/db/deelrijen-plan', '../server/db/de
 const { DELEN, zaad, zet, collectie, muteer, telGewijzigd, aantalLeden, oudeLader } = require('./lib/deelrijen-reeks');
 
 // De motor vers geladen, met of zonder sleutel: kluis leest RTG_ENC_KEY bij het laden.
-function motor(sleutel) {
+function motor(sleutel, registreren = true) {
   const oud = process.env.RTG_ENC_KEY;
   if (sleutel) process.env.RTG_ENC_KEY = sleutel; else delete process.env.RTG_ENC_KEY;
   for (const p of VERS) delete require.cache[p];
   try {
     const m = { kluis: require('../server/kluis'), deelrijen: require('../server/db/deelrijen'),
       lezer: require('../server/db/kv-lezer'), codec: require('../server/db/deelrijen-plan') };
-    for (const [naam, delen] of Object.entries(DELEN)) m.deelrijen.registreer(naam, delen);
+    if (registreren) for (const [naam, delen] of Object.entries(DELEN)) m.deelrijen.registreer(naam, delen);
     return m;
   } finally {
     if (oud === undefined) delete process.env.RTG_ENC_KEY; else process.env.RTG_ENC_KEY = oud;
@@ -450,6 +454,84 @@ test('kv-lezer: via een pad alleen-lezen, grafsteen en ontbrekende sleutel geven
       assert.equal(m.lezer.kvTekst(db, 'blob', m.kluis.versleutel('[2]')), '[2]');
       assert.equal(m.lezer.kvTekst(db, 'proefNest', null), null);
     } finally { db.close(); }
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+test('kv-lezer zonder registratie: de soort komt uit het skelet, de kluis gaat mee als argument', () => {
+  const m = motor(SLEUTEL), o = opslag(m), kaal = motor(null, false);
+  const kaart = { z: [1], '': 'leeg' };
+  zet(kaart, '__proto__', { eigen: true });
+  const x = {
+    proefNest: { kaart: { b: 1, a: [2] }, lijst: ['x', { y: 1 }], diep: { kaart: { c: { d: 4 } }, lijst: [null, 'n'] } },
+    proefKaart: kaart, proefLijst: [[1], 'twee', 3]
+  };
+  const delen = Object.fromEntries(Object.entries(x).map(([naam, w]) => [naam, bewaar(m, o, naam, w).delen.length]));
+  assert.deepEqual(delen, { proefNest: 4, proefKaart: 1, proefLijst: 1 });
+  assert.equal(kaal.deelrijen.geregistreerd('proefNest'), false);
+  for (const [naam, w] of Object.entries(x)) assert.equal(kaal.lezer.leesKvTekst(o.db, naam, m.kluis), JSON.stringify(w), naam);
+  assert.ok(Object.hasOwn(JSON.parse(kaal.lezer.leesKvTekst(o.db, 'proefKaart', m.kluis)), '__proto__'));
+  // zonder de sleutel gaat een gebonden rij niet open: de eigen kluis van kaal heeft er geen
+  assert.throws(() => kaal.lezer.leesKvTekst(o.db, 'proefLijst'), /RTG_ENC_KEY ontbreekt/);
+  // alle rijen: grafsteen en een gewiste rij met een val geven null, de val zelf gaat nooit mee
+  o.up.run('blob', m.kluis.versleutel('{"b":1}'), ++o.ver);
+  o.up.run('weg', m.kluis.versleutel('{}'), ++o.ver);
+  o.weg.run('weg', ++o.ver);
+  o.db.prepare('INSERT INTO kv(key,val,ver,deleted) VALUES(?,?,?,1)').run('half', m.kluis.versleutel('[1]'), ++o.ver);
+  const alles = kaal.lezer.kvTeksten(o.db, m.kluis);
+  const ver = Object.fromEntries(o.db.prepare('SELECT key, ver FROM kv').all().map(r => [r.key, r.ver]));
+  assert.deepEqual(alles.map(r => Object.keys(r).join()), alles.map(() => 'key,ver,deleted,tekst'));
+  assert.deepEqual(alles.map(r => [r.key, r.ver, r.deleted, r.tekst]), [
+    ['blob', ver.blob, 0, '{"b":1}'], ['half', ver.half, 1, null],
+    ...['proefKaart', 'proefLijst', 'proefNest'].map(n => [n, ver[n], 0, JSON.stringify(x[n])]), ['weg', ver.weg, 1, null]]);
+  // kvTekst met een kopregel leest de rij opnieuw: weg, een grafsteen of intussen een blob
+  const kop = o.db.prepare("SELECT val FROM kv WHERE key='proefLijst'").get().val;
+  assert.equal(kaal.lezer.kvTekst(o.db, 'nergens', kop, m.kluis), null);
+  assert.equal(kaal.lezer.kvTekst(o.db, 'blob', kop, m.kluis), '{"b":1}');
+  o.weg.run('proefLijst', ++o.ver);
+  assert.equal(kaal.lezer.kvTekst(o.db, 'proefLijst', kop, m.kluis), null);
+  assert.equal(kaal.lezer.leesKvTekst(o.db, 'proefLijst', m.kluis), null);
+});
+
+test('kv-lezer zonder registratie faalt gesloten op een skelet dat niet past', () => {
+  const m = motor(null), kaal = motor(null, false);
+  const met = (naam, w, skelet) => {
+    const o = opslag(m);
+    bewaar(m, o, naam, w);
+    if (skelet === undefined) o.db.prepare("DELETE FROM kv_deel WHERE deel = '#'").run();
+    else o.db.prepare("UPDATE kv_deel SET val = ? WHERE deel = '#'").run(skelet);
+    return () => kaal.lezer.leesKvTekst(o.db, naam);
+  };
+  const nest = { kaart: { a: 1 }, lijst: [1], diep: { kaart: { b: 2 }, lijst: [3] } };
+  const gevallen = [
+    ['een getal op de plek van een deel', met('proefNest', nest, '{"kaart":5,"lijst":[],"diep":{"kaart":{},"lijst":[]}}'), /past niet/],
+    ['null op de plek van een deel', met('proefNest', nest, '{"kaart":null,"lijst":[],"diep":{"kaart":{},"lijst":[]}}'), /past niet/],
+    ['het pad ontbreekt', met('proefNest', nest, '{"lijst":[],"diep":{"kaart":{},"lijst":[]}}'), /past niet/],
+    ['het pad loopt door een getal', met('proefNest', nest, '{"kaart":{},"lijst":[],"diep":7}'), /past niet/],
+    ['een tekst als hele collectie', met('proefKaart', { a: 1 }, '"ab"'), /past niet/],
+    ['een lijst waar de kaart stond', met('proefKaart', { a: 1, b: 2 }, '[]'), /kloppen niet/],
+    ['geen skelet', met('proefKaart', { a: 1 }), /geen skelet/]
+  ];
+  for (const [wat, lees, fout] of gevallen) assert.throws(lees, fout, wat);
+  // een gave omgezette collectie leest dezelfde lezer gewoon
+  assert.equal(met('proefNest', nest, '{"kaart":{},"lijst":[],"diep":{"kaart":{},"lijst":[]}}')(), JSON.stringify(nest));
+});
+
+test('kv-lezer via een pad leest kop en rijen uit een momentopname, ook als er tussendoor een commit landt', () => {
+  const m = motor(null), map = fs.mkdtempSync(path.join(os.tmpdir(), 'deelrijen-'));
+  try {
+    const bestand = path.join(map, 'store.db'), o = opslag(m, bestand);
+    o.db.exec('PRAGMA journal_mode=WAL');
+    const oud = { a: 1, b: [2] }, nieuw = { a: 9, c: 3 };
+    bewaar(m, o, 'proefKaart', oud);
+    o.up.run('a-blob', '{"x":1}', ++o.ver);
+    // de eerste rij (op sleutel) is de blob: tijdens het openen ervan landt een nieuwe commit
+    let tussendoor = 0;
+    const k = { ...m.kluis, ontsleutel: v => { if (!tussendoor++) bewaar(m, o, 'proefKaart', nieuw); return m.kluis.ontsleutel(v); } };
+    const alles = m.lezer.kvTeksten(bestand, k);
+    assert.equal(tussendoor > 0, true);
+    assert.deepEqual(alles.map(r => [r.key, r.tekst]), [['a-blob', '{"x":1}'], ['proefKaart', JSON.stringify(oud)]]);
+    assert.equal(m.lezer.leesKvTekst(bestand, 'proefKaart'), JSON.stringify(nieuw));
+    o.db.close();
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 

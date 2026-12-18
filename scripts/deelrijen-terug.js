@@ -9,10 +9,10 @@
 
    In EEN transactie onder FULL (server/db/sqlite-duurzaam.js), per omgezette
    collectie:
-   1. kopregel en rijen samenstellen. De soort van elk deel komt uit het
-      skelet zelf (daar staat het als lege container), niet uit een
-      registratie in code: de terugrol werkt dus ook als die registratie er
-      niet meer is;
+   1. kopregel en rijen samenstellen via server/db/kv-lezer.js. De soort van
+      elk deel komt uit het skelet zelf (daar staat het als lege container),
+      niet uit een registratie in code: de terugrol werkt dus ook als die
+      registratie er niet meer is;
    2. eisen dat JSON.stringify(JSON.parse(t)) letterlijk t is;
    3. haar uit kv_deel_merk halen (anders weigert de trigger de blob), haar
       rijen wissen en de tekst als hele blob terugzetten met kluis.versleutel,
@@ -32,29 +32,8 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const kluis = require('../server/kluis');
 const deelrijen = require('../server/db/deelrijen');
-const P = require('../server/db/deelrijen-plan');
+const { kvTekst } = require('../server/db/kv-lezer');
 const duurzaam = require('../server/db/sqlite-duurzaam');
-
-const { SKELET, aad } = deelrijen;
-
-// Elk deel uit de kopregel staat in het skelet als lege container van zijn soort.
-function delenUitSkelet(sleutel, kop, rijen) {
-  const sk = rijen.find(r => r.deel === SKELET && r.id === SKELET);
-  if (!sk) throw new Error(sleutel + ': geen skelet');
-  const w = Object.create(null);
-  w[''] = JSON.parse(kluis.ontsleutelGebonden(sk.val, aad(sleutel, SKELET, SKELET)));
-  return kop.delen.map(naam => {
-    const pad = naam === '' ? [] : naam.split('.');
-    return { naam, pad, soort: P.vormVan(P.plek(w, pad)?.c) };
-  });
-}
-
-function samenstel(db, sleutel, kopTekst) {
-  const kop = deelrijen.leesKop(kopTekst);
-  const rijen = db.prepare('SELECT deel, id, volg, val FROM kv_deel WHERE sleutel = ?').all(sleutel);
-  return P.samenstel(sleutel, kop, delenUitSkelet(sleutel, kop, rijen), rijen,
-    (deel, id, val) => kluis.ontsleutelGebonden(val, aad(sleutel, deel, id))).tekst;
-}
 
 function terugInTransactie(db, namen) {
   const uit = { teruggezet: [], opgeruimd: [] };
@@ -64,7 +43,7 @@ function terugInTransactie(db, namen) {
       const rij = db.prepare('SELECT val, deleted FROM kv WHERE key = ?').get(k);
       let blob = null;
       if (rij && !rij.deleted && deelrijen.isKop(rij.val)) {
-        const t = samenstel(db, k, rij.val);
+        const t = kvTekst(db, k, rij.val);
         if (JSON.stringify(JSON.parse(t)) !== t) throw new Error(k + ': de samengestelde tekst is niet exact');
         blob = kluis.versleutel(t);
       }

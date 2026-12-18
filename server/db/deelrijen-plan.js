@@ -149,7 +149,12 @@ const fout = (sleutel, wat) => new Error('deelrijen: ' + sleutel + ': ' + wat);
    skelet, een deel dat niet leeg op zijn plek staat, rijen die niet in
    volgorde of buiten de kopregel staan. De container wordt als tekst gebouwd
    en een keer geparsed; nooit id voor id toegewezen, zodat ook '__proto__'
-   een eigen sleutel blijft. */
+   een eigen sleutel blijft. `defs` null (zonder registratie: kv-lezer, de
+   terugrol): de soort is de lege container die het skelet op het pad draagt. */
+function uitSkelet(w, naam) {
+  const pad = naam === '' ? [] : naam.split('.');
+  return { naam, pad, soort: vormVan(plek(w, pad)?.c) };
+}
 function samenstel(sleutel, kop, defs, rijen, open) {
   const groep = new Map();
   for (const r of rijen) {
@@ -163,9 +168,9 @@ function samenstel(sleutel, kop, defs, rijen, open) {
   const memo = { skelet, delen: new Map() }, w = Object.create(null);
   if (kop.delen.length) w[''] = JSON.parse(skelet);
   for (const naam of kop.delen) {
-    const def = defs.find(d => d.naam === naam), p = def && plek(w, def.pad);
+    const def = defs ? defs.find(d => d.naam === naam) : uitSkelet(w, naam), p = def && plek(w, def.pad);
     const lijst = def?.soort === 'lijst';
-    if (!p || vormVan(p.c) !== def.soort || (lijst ? p.c : Object.keys(p.c)).length) throw fout(sleutel, 'deel ' + JSON.stringify(naam) + ' past niet');
+    if (!p || !def.soort || vormVan(p.c) !== def.soort || (lijst ? p.c : Object.keys(p.c)).length) throw fout(sleutel, 'deel ' + JSON.stringify(naam) + ' past niet');
     const g = (groep.get(naam) || []).sort((a, b) => a.volg - b.volg), rij = new Map();
     groep.delete(naam);
     let max = -1;

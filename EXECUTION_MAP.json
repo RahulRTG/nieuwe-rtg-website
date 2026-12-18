@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-18T15:26:55.428Z",
-   "commit": "f3ee7f9c7",
+   "op": "2026-12-18T15:35:14.243Z",
+   "commit": "e8a718fc8",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2190,6 +2190,7 @@
      "server/kern/marechaussee-ai.js",
      "server/kern/marechaussee.js",
      "server/kern/marina.js",
+     "server/kern/marketing/agents.js",
      "server/kern/marketing/balie.js",
      "server/kern/marketing/dossier.js",
      "server/kern/marketing/index.js",
@@ -6497,7 +6498,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "df0a7b2d622b3541",
+  "ROUTEBRON.json": "684eab61a04e2461",
   "IDEMPROEF.json": "a252ece47b856742",
   "IDEMBESLUIT.json": "c3f495b96c84074c",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6579,10 +6580,10 @@
   }
  },
  "telling": {
-  "capabilities": 5538,
+  "capabilities": 5539,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 391,
+  "zonderHerhaalproef": 392,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 1,
   "metBesluit": 168,
@@ -67975,6 +67976,19 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/agent",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 48,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {

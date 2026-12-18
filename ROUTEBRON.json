@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-18T15:26:55.428Z",
-  "commit": "f3ee7f9c7",
+  "op": "2026-12-18T15:35:14.243Z",
+  "commit": "e8a718fc8",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2188,6 +2188,7 @@
     "server/kern/marechaussee-ai.js",
     "server/kern/marechaussee.js",
     "server/kern/marina.js",
+    "server/kern/marketing/agents.js",
     "server/kern/marketing/balie.js",
     "server/kern/marketing/dossier.js",
     "server/kern/marketing/index.js",
@@ -6505,9 +6506,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5649,
+  "routerRoutes": 5650,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5645,
+  "routerRoutesMetBestand": 5646,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4897,
@@ -6515,7 +6516,7 @@
   "waarvanVerouderd": 18,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 730,
+  "alleenRouter": 731,
   "alleenBron": 335,
   "toetsbaarPct": 87.1
  },
@@ -11559,6 +11560,7 @@
   "POST /api/supplier/marina/service",
   "POST /api/supplier/marina/service/status",
   "POST /api/supplier/marina/vertrek",
+  "POST /api/supplier/marketing/agent",
   "POST /api/supplier/marketing/balie",
   "POST /api/supplier/marketing/balie/beslis",
   "POST /api/supplier/marketing/balie/voorstel",
@@ -40829,6 +40831,12 @@
    "route": "POST /api/supplier/marina/vertrek",
    "bestand": "server/routes/marina.js",
    "regel": 18,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/agent",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 48,
    "samengesteld": false
   },
   {

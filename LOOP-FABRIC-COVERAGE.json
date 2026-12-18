@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5645,
-    "mutationContracts": 5516,
+    "routes": 5646,
+    "mutationContracts": 5517,
     "screens": 328
   },
   "classifications": [
@@ -16675,9 +16675,9 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1050,
-        "mutationRoutes": 1049,
-        "declaredMutationSemantics": 348,
+        "routeCount": 1051,
+        "mutationRoutes": 1050,
+        "declaredMutationSemantics": 349,
         "sourceFileCount": 210,
         "kernelDependencyCount": 180,
         "screenCount": 40,

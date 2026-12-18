@@ -43,7 +43,8 @@ const DOSSIER = {
 test('1. zonder token geen toegang, en een medewerker zonder managerrecht krijgt 403', async () => {
   assert.equal((await api('/api/supplier/marketing/dossier', {})).status, 401);
   for (const pad of ['/api/supplier/marketing/dossier', '/api/supplier/marketing/dossier/zet',
-    '/api/supplier/marketing/balie', '/api/supplier/marketing/balie/voorstel', '/api/supplier/marketing/balie/beslis']) {
+    '/api/supplier/marketing/balie', '/api/supplier/marketing/balie/voorstel', '/api/supplier/marketing/balie/beslis',
+    '/api/supplier/marketing/agent']) {
     assert.equal((await api(pad, DOSSIER, kok)).status, 403, pad);
   }
 });
@@ -79,4 +80,18 @@ test('4. voorstel, huisregel, aanpassen en goedkeuren; de uitgang is nog niet aa
   const lijst = await api('/api/supplier/marketing/balie', {}, manager);
   assert.equal(lijst.body.voorstellen.length, 1);
   assert.equal(lijst.body.open, 0);
+});
+
+test('5. een agent legt een opzet op de balie, met de werkwijze erbij', async () => {
+  const fout = await api('/api/supplier/marketing/agent', { agent: 'mail', uitgang: 'website', onderwerp: 'x', kern: 'y' }, manager);
+  assert.equal(fout.status, 400);
+  const r = await api('/api/supplier/marketing/agent',
+    { agent: 'pagina', onderwerp: 'Het wintermenu', kern: 'Vanaf januari koken wij met wat de winter brengt.' }, manager);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.werkwijze, 'opzet');
+  assert.equal(r.body.voorstel.uitgang, 'website');
+  assert.equal(r.body.voorstel.bron.agent, 'Page Updater');
+  assert.equal(r.body.voorstel.concept.split('\n')[0], '# Het wintermenu');
+  const lijst = await api('/api/supplier/marketing/balie', {}, manager);
+  assert.equal(lijst.body.open, 1);
 });

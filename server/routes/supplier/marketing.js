@@ -43,4 +43,10 @@ module.exports = (kern) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.balie.beslis(req.supplier.code, req.body, wie(req)));
   });
+
+  /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
+  app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.agents.schrijf(req.supplier.code, req.body, wie(req)));
+  });
 };

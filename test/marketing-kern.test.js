@@ -152,3 +152,39 @@ test('14. twee zaken zien elkaars balie niet', () => {
   assert.equal(m.balie.lijst('ANDER').voorstellen.length, 0);
   assert.equal(m.balie.beslis('ANDER', { id: v.id, actie: 'goedkeuren' }).status, 404);
 });
+
+test('15. de agents schrijven een opzet in de aanspreekvorm van het dossier', () => {
+  const { m } = wereld();
+  m.dossier.zet('ZAAK', DOSSIER, 'mgr');
+  const u = m.agents.schrijf('ZAAK', { agent: 'mail', onderwerp: 'Het wintermenu', kern: 'Wij koken met de winter.', oproep: 'Reserveer via de site.' }, 'mgr');
+  assert.equal(u.werkwijze, 'opzet');
+  assert.equal(u.voorstel.soort, 'mail');
+  assert.equal(u.voorstel.uitgang, 'rtmail');
+  assert.equal(u.voorstel.bron.agent, 'Email Writer');
+  assert.equal(u.voorstel.concept,
+    'Onderwerp: Het wintermenu\n\nBeste gast,\n\nWij koken met de winter.\n\nReserveer via de site.\n\nMet vriendelijke groet,');
+  m.dossier.zet('ZAAK', { ...DOSSIER, versie: 1, voice: { aanspreekvorm: 'je' } }, 'mgr');
+  const je = m.agents.schrijf('ZAAK', { agent: 'mail', onderwerp: 'O', kern: 'K' }, 'mgr');
+  assert.equal(je.voorstel.concept, 'Onderwerp: O\n\nHoi,\n\nK\n\nTot snel,');
+  assert.equal(je.voorstel.bron.dossierversie, 2);
+  const p = m.agents.schrijf('ZAAK', { agent: 'post', uitgang: 'extern', onderwerp: 'O', kern: 'K', oproep: 'Kom langs.' }, 'mgr');
+  assert.equal(p.voorstel.concept, 'O\n\nK\n\nKom langs.');
+  assert.equal(p.voorstel.soort, 'post');
+});
+
+test('16. een agent blijft bij zijn uitgang en heeft onderwerp, kern en dossier nodig', () => {
+  const { db, m } = wereld();
+  assert.equal(m.agents.schrijf('ZAAK', { agent: 'post', onderwerp: 'O', kern: 'K' }, 'mgr').status, 409);
+  m.dossier.zet('ZAAK', DOSSIER, 'mgr');
+  assert.equal(m.agents.schrijf('ZAAK', { agent: 'onbekend', onderwerp: 'O', kern: 'K' }, 'mgr').status, 400);
+  assert.equal(m.agents.schrijf('ZAAK', { agent: 'toString', onderwerp: 'O', kern: 'K' }, 'mgr').status, 400);
+  assert.equal(m.agents.schrijf('ZAAK', { agent: 'mail', uitgang: 'website', onderwerp: 'O', kern: 'K' }, 'mgr').status, 400);
+  assert.equal(m.agents.schrijf('ZAAK', { agent: 'mail', onderwerp: 'O' }, 'mgr').status, 400);
+  assert.equal(m.agents.schrijf('ZAAK', { agent: 'mail', kern: 'K' }, 'mgr').status, 400);
+  /* De post-agent kiest standaard De Salon, en die staat niet in dit dossier: de balie weigert. */
+  assert.equal(m.agents.schrijf('ZAAK', { agent: 'post', onderwerp: 'O', kern: 'K' }, 'mgr').status, 400);
+  assert.equal('marketingbalie' in db.data, false);
+  const ok = m.agents.schrijf('ZAAK', { agent: 'pagina', onderwerp: 'O', kern: 'K' }, 'mgr');
+  assert.equal(ok.voorstel.concept, '# O\n\nK');
+  assert.deepEqual(Object.keys(m.agents.AGENTS), ['post', 'mail', 'pagina']);
+});

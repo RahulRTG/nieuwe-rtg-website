@@ -35,17 +35,26 @@
    7. DE POORT (toets 8 van tranche 7): in server/, scripts/ en test/ leest
       niemand val uit kv voor trustEvidence, een bij deelrijen geregistreerde
       naam of een sleutel uit een variabele, behalve kv-lezer en de lijst
-      UITZONDERINGEN met reden. Herkend: SELECT ... FROM kv op een regel, over
-      regels of letterlijken heen ('...' +, een sjabloon), met main.kv, "kv",
-      een alias.*, een kolom uit een variabele, FROM meta, kv en JOIN kv op
-      een regel. Een registratie telt ook met dubbele aanhalingstekens of als
-      gedestructureerde registreer. PostgreSQL valt erbuiten: SQL met $1 of
-      :: (buiten SQL-commentaar), of een .query( of psql( op de regel of aan
-      het eind van de regel ervoor. BLINDE VLEKKEN, met opzet genoemd: een
-      SQLite-lezer via een eigen .query(-helper of met $1 als parameter (die
-      lijkt op PG), een JOIN kv over meerdere regels, een tabelnaam uit een
-      variabele en SQL van meer dan 300 tekens. Een nieuwe lezer laat deze
-      toets zakken; een uitzondering die geen of twee regels dekt ook.
+      UITZONDERINGEN met reden. Herkend zijn precies de vormen die de toets
+      als geval draagt (de lijst `vangt`): SELECT ... FROM kv op een regel;
+      de SELECT-lijst en FROM kv in twee letterlijken of op twee regels, of
+      in een sjabloon over regels; FROM en kv zelf in twee letterlijken
+      ('... FROM ' + 'kv ...', op een regel of over twee); main.kv, "kv",
+      'kv'; een alias.*; een kolom uit een variabele; FROM meta, kv en
+      JOIN kv op een regel. Een registratie telt ook met dubbele
+      aanhalingstekens of als gedestructureerde registreer. PostgreSQL valt
+      erbuiten: SQL met $1 of :: (buiten SQL-commentaar, en op een regel ook
+      buiten een SQL-tekstletterlijk), of een .query( of psql( op de regel
+      of aan het eind van de regel ervoor. BLINDE VLEKKEN, met opzet genoemd
+      en als geval vastgelegd (de lijst `blind`): de naam kv zelf over twee
+      letterlijken ('FROM k' + 'v'), $1 of :: in een SQL-tekstletterlijk
+      als de SQL over regels loopt, een JOIN met kv op de volgende regel,
+      een SQLite-lezer achter psql( of .query( (ook een eigen helper, ook op
+      de regel ervoor) of met $1 als parameter, en een tabelnaam uit een
+      variabele. SQL met meer dan 300 tekens tussen SELECT en FROM ziet de
+      herkenning over regels ook niet; daar staat geen geval van. Een nieuwe
+      lezer in een herkende vorm laat deze toets zakken; een uitzondering die
+      geen of twee regels dekt ook.
    En de gesloten kant van het samenstellen: elk ontbrekend of los stuk gooit.
 
    De reeksen komen uit een generator met een vast zaad: geen Math.random.
@@ -729,12 +738,15 @@ const UITZONDERINGEN = [
   ['test/lib/deelrijen-veegkind.js', 'const r = kv.prepare(', 'kijkt of orders en payBoekingen een kopregel dragen'],
   ['test/lib/deelrijen-wereld.js', 'const rij = kv.prepare(', 'de ruwe rij van de proefwereld']
 ];
-// FROM kv, ook als main.kv, "kv", `kv` of [kv], achter een komma (FROM meta, kv) of als JOIN kv;
-// nooit kv_deel of kv_deel_merk.
-const VAN_KV = String.raw`\b(?:FROM\s+(?:[^\s,;()'"\`]+(?:\s+(?:AS\s+)?\w+)?\s*,\s*)*|JOIN\s+)(?:main\s*\.\s*)?(?:\\?["\`\[])?kv\b`;
+// FROM kv, ook als main.kv, "kv", 'kv', `kv` of [kv], achter een komma (FROM meta, kv), als JOIN kv,
+// of met de naad van twee letterlijken tussen FROM en kv ('... FROM ' + 'kv ...'); nooit kv_deel
+// of kv_deel_merk.
+const VAN_KV = String.raw`\b(?:FROM(?:\s+|\s*['"\`]\s*\+\s*['"\`]\s*)(?:[^\s,;()'"\`]+(?:\s+(?:AS\s+)?\w+)?\s*,\s*)*|JOIN\s+)(?:main\s*\.\s*)?(?:\\?["'\`\[])?kv\b`;
 const IN_KV = new RegExp(VAN_KV, 'i');
 // PostgreSQL ($1, ::cast) herkennen we aan de SQL zonder commentaar; een kolom die weg heet is gewoon SQL.
 const PG = sql => /\$\d|::/.test(sql.replace(/\/\*[\s\S]*?\*\/|--[^\n]*/g, ''));
+// Op een regel telt $1 of :: binnen een SQL-tekstletterlijk (LIKE '%::%') niet mee.
+const zonderTekst = sql => sql.replace(/\\?'[^'\n]*?\\?'/g, "''");
 const LETTERLIJK = new RegExp(String.raw`(['"\`])((?:(?!\1)[^\\]|\\.)*?\bSELECT\b(?:(?!\1)[^\\]|\\.)*?` + VAN_KV +
   String.raw`(?:(?!\1)[^\\]|\\.)*)\1`, 'gi');
 const LOS = new RegExp(String.raw`(?:^|[^/^])\bSELECT\b[^'"\`]*` + VAN_KV, 'i');
@@ -760,7 +772,7 @@ function kvLezingen(regel, voor = '') {
   if (/^\s*(\/\/|\*|\/\*)/.test(regel) || !IN_KV.test(regel)) return [];
   const uit = [];
   for (const { sql, na } of lezingen(regel)) {
-    if (PG(sql) || /\.query\(\s*$|psql\(\s*$/.test(voor) || /\.query\(|psql\(/.test(regel) || !LEEST_VAL.test(sql)) continue;
+    if (PG(zonderTekst(sql)) || /\.query\(\s*$|psql\(\s*$/.test(voor) || /\.query\(|psql\(/.test(regel) || !LEEST_VAL.test(sql)) continue;
     const lit = /\bkey\s*=\s*'([^']*)'/i.exec(sql), lijst = /\bkey\s+IN\s*\(\s*('[^']*'(?:\s*,\s*'[^']*')*)\s*\)/i.exec(sql);
     const arg = /\bkey\s*=\s*\?/i.test(sql) && /^\s*\)?\s*(?:\.(?:get|all|iterate)\(\s*|,\s*)(['"])([^'"]*)\1\s*[,)]/.exec(na);
     uit.push(vast(lit ? [lit[1]] : lijst ? lijst[1].split(',').map(s => s.trim().slice(1, -1)) : arg ? [arg[2]] : ['*']));
@@ -776,7 +788,8 @@ function gesplitst(src) {
   for (const m of src.matchAll(OVER)) {
     const voor = src.slice(0, m.index), eind = m.index + m[0].length;
     const inSjabloon = (voor.match(/`/g) || []).length % 2 === 1, eenRegel = !m[0].includes('\n');
-    if (!/['"`]/.test(m[1]) && (eenRegel || !inSjabloon)) continue;
+    const naad = m[0].slice(6 + m[1].length).includes('+');
+    if (!/['"`]/.test(m[1]) && !naad && (eenRegel || !inSjabloon)) continue;
     const van = voor.lastIndexOf('\n') + 1, tot = src.indexOf('\n', eind), regel = src.slice(van, tot < 0 ? src.length : tot);
     const ervoor = src.slice(voor.lastIndexOf('\n', van - 2) + 1, van), na = src.slice(eind, eind + 300).replace(/(['"`])\s*\+\s*(['"`])/g, '');
     if (eenRegel && kvLezingen(regel).length) continue;
@@ -848,9 +861,10 @@ test('de poort: geen directe kv-lezing van een registreerbare of willekeurige sl
   const reg = met('server/db/nieuw.js', "deelrijen.registreer('orders', { lijst: 'lijst' });\nx.prepare('SELECT val $ WHERE key = ?').get('orders');");
   assert.equal(poort(reg).reg.has('orders'), true);
   assert.deepEqual(poort(reg).onverklaard, ['server/db/nieuw.js:3 [orders]']);
-  // over regels en letterlijken heen, en elke schrijfwijze van de tabel (@KV, @MAIN, @Q, @JOIN, @KOMMA)
-  const plaats = tekst => tekst.replace(/@(KV|MAIN|Q|JOIN|KOMMA)/g, (x, v) =>
-    ({ KV: 'FROM kv', MAIN: 'FROM main.kv', Q: 'FROM "kv"', JOIN: 'JOIN kv', KOMMA: 'FROM meta m, kv' })[v]);
+  // over regels en letterlijken heen, en elke schrijfwijze van de tabel (@KV, @MAIN, @Q, @JOIN, @KOMMA, @NAAD1-3, @ENKEL)
+  const plaats = tekst => tekst.replace(/@(KV|MAIN|Q|JOIN|KOMMA|NAAD1|NAAD2|NAAD3|ENKEL)/g, (x, v) =>
+    ({ KV: 'FROM kv', MAIN: 'FROM main.kv', Q: 'FROM "kv"', JOIN: 'JOIN kv', KOMMA: 'FROM meta m, kv',
+      NAAD1: "FROM ' + 'k" + 'v', NAAD2: "FROM' + ' k" + 'v', NAAD3: "FROM ' +\n  'k" + 'v', ENKEL: "FROM 'k" + "v'" })[v]);
   const nieuw = (tekst, rel = 'scripts/nieuw.js') => poort(new Map([...echt, [rel, plaats(tekst)]])).onverklaard;
   const vangt = [
     ["const rijen = db.prepare('SELECT key, val ' +\n  '@KV WHERE deleted = 0').all();", 1],
@@ -867,13 +881,28 @@ test('de poort: geen directe kv-lezing van een registreerbare of willekeurige sl
     ["db.prepare('SELECT val, deleted AS weg @KV WHERE key = ?').get(k);", 1],
     ["db.prepare('SELECT kv.val FROM kv_deel_merk m @JOIN ON kv.key = m.sleutel').all();", 1],
     ["db.prepare('SELECT val @KOMMA WHERE kv.key = ?').get(k);", 1],
-    ["db.prepare('SELECT val @KV WHERE key = ? /* a::b */').get(k);", 1]
+    ["db.prepare('SELECT val @KV WHERE key = ? /* a::b */').get(k);", 1],
+    // de gaten van ronde 3: FROM en kv in twee letterlijken (op een regel en over twee), 'kv' tussen
+    // enkele aanhalingstekens, en :: of $1 binnen een SQL-tekstletterlijk op een regel
+    ["db.prepare('SELECT val @NAAD1 WHERE key = ?').get(k);", 1],
+    ["db.prepare('SELECT val @NAAD2 WHERE key = ?').get(k);", 1],
+    ["db.prepare('SELECT val @NAAD3 WHERE key = ?').get(k);", 1],
+    ["db.prepare(\"SELECT val @ENKEL WHERE key = ?\").get(k);", 1],
+    ["db.prepare(\"SELECT val @KV WHERE key = ? AND val LIKE '%::%'\").get(k);", 1],
+    ["db.prepare(\"SELECT val @KV WHERE key = ? AND val NOT LIKE '%$1%'\").get(k);", 1]
   ];
   for (const [tekst, nr] of vangt) assert.deepEqual(nieuw(tekst), ['scripts/nieuw.js:' + nr + ' [*]'].map(x => tekst.includes('trustEvidence') ? x.replace('*', 'trustEvidence') : x), tekst);
   const laat = ["db.prepare('SELECT key ' +\n  '@KV').all();", "db.prepare('SELECT val @KV_deel WHERE sleutel = ?').get(k);", '// SELECT key, val\n// @KV',
     'await pool.query(`SELECT val\n  @KV WHERE key = $1`, [k]);', "db.prepare('SELECT val ' +\n '@KV WHERE key = ?').get('gewoon');",
     'const ruw = async keys => (await a.pool.query(\n  `SELECT key,val,ver,weg @KV WHERE key IN (${keys})`, keys)).rows;'];
   for (const tekst of laat) assert.deepEqual(nieuw(tekst), [], tekst);
+  // de blinde vlekken uit de kop, vastgelegd zoals ze nu zijn: deze lezers ziet de poort NIET
+  const blind = ["db.prepare('SELECT val FROM k' + 'v WHERE key = ?').get(k);",
+    "db.prepare(\"SELECT val \" +\n  \"@KV WHERE key = ? AND val LIKE '%::%'\").get(k);",
+    "db.prepare('SELECT a.val FROM kv_deel_merk m CROSS JOIN\n  kv a').all();",
+    "const rij = psql(\n  'SELECT val @KV WHERE key = ?', k);",
+    "const tabel = 'kv';\ndb.prepare('SELECT val FROM ' + tabel + ' WHERE key = ?').get(k);"];
+  for (const tekst of blind) assert.deepEqual(nieuw(tekst), [], 'blinde vlek: ' + tekst);
   // een registratie met dubbele aanhalingstekens of via een gedestructureerde registreer
   for (const r of ["deelrijen.registreer(\"orders\", { lijst: 'lijst' });", "const { registreer } = require('./deelrijen');\nregistreer('orders', {});"]) {
     const uit = poort(new Map([...echt, ['server/db/nieuw.js', plaats(r + "\nx.prepare('SELECT val @KV WHERE key = ?').get('orders');")]]));

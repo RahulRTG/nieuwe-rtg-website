@@ -80,7 +80,7 @@ function skelet(waarde, defs, ser) {
    zonder die te bouwen. Zonder memo wist `alles` eerst elke rij. */
 function plan(sleutel, defs, waarde, memo, ser = JSON.stringify) {
   const sk = skelet(waarde, defs, ser), nieuw = !memo || memo.skelet !== sk.tekst;
-  if (sk.actief.length && nieuw && !kanon(sk.tekst)) return plan(sleutel, [], waarde, memo, ser);
+  if (sk.actief.length && !kanon(sk.tekst)) return plan(sleutel, [], waarde, memo, ser);
   const oud = memo ? memo.delen : new Map();
   const delen = sk.actief.map(a => a.d.naam);
   const uit = { sleutel, skelet: sk.tekst, skeletNieuw: nieuw,

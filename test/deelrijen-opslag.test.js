@@ -333,9 +333,16 @@ test('plan: vreemde vormen blijven bytegelijk en worden niet gesplitst', () => {
   assert.deepEqual([rauw.delen, rauw.wegDelen, rauw.zet.length, rauw.skelet], [[], [''], 0, '{"a":1,"b":2.0}']);
   commit(m, o, 'proefKaart', rauw);
   assert.equal(m.lezer.leesKvTekst(o.db, 'proefKaart'), '{"a":1,"b":2.0}');
-  // het skelet uit het memo is dan niet canoniek, maar ongewijzigd telt het niet: een nieuw skelet wel
+  // het skelet in het memo is dan niet canoniek; de volgende save rekent zijn eigen skelet uit ('{}') en splitst weer
   const weer = m.deelrijen.plan('proefKaart', { a: 1, b: 3 }, memo());
-  assert.deepEqual([weer.delen, weer.skeletNieuw, weer.zet.length], [[''], true, 2]);
+  assert.deepEqual([weer.delen, weer.skelet, weer.skeletNieuw, weer.zet.length], [[''], '{}', true, 2]);
+  /* Het skelet wordt bij elk plan dat splitst getoetst, ook als het letterlijk dat uit het memo
+     is: de commit zonder gesplitst deel hieronder schreef de hele tekst ongetoetst als skelet. */
+  bewaar(m, o, 'proefNest', { kaart: {}, z: R('1.0') });
+  const nestMemo = m.deelrijen.lees(o.db, 'proefNest').memo;
+  assert.equal(nestMemo.skelet, '{"kaart":{},"z":1.0}');
+  const zelfde = m.deelrijen.plan('proefNest', { kaart: { a: 1 }, z: R('1.0') }, nestMemo);
+  assert.deepEqual([zelfde.delen, zelfde.skelet, zelfde.zet.length], [[], '{"kaart":{"a":1},"z":1.0}', 0]);
 });
 
 /* ---------- 3. de gebonden kluis ---------- */

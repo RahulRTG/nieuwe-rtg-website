@@ -75,11 +75,13 @@ async function leesData() {
     const bestand = path.join(DATA_DIR, 'store.db');
     if (!fs.existsSync(bestand)) return { store: s, data, reden: 'geen store.db op ' + bestand };
     const { DatabaseSync } = require('node:sqlite');
+    // via kv-lezer: van een omgezette collectie (server/db/deelrijen.js) is de val alleen een kopregel
+    const { leesKvTekst } = require('../server/db/kv-lezer');
     const db = new DatabaseSync(bestand, { readOnly: true });
     try {
       for (const k of COLLECTIES) {
-        const r = db.prepare('SELECT val, deleted FROM kv WHERE key = ?').get(k);
-        if (r && !r.deleted && r.val != null) data[k] = JSON.parse(kluis.ontsleutel(r.val));
+        const tekst = leesKvTekst(db, k, kluis);
+        if (tekst != null) data[k] = JSON.parse(tekst);
       }
     } finally { db.close(); }
   } else if (s === 'postgres') {

@@ -170,7 +170,7 @@ async function loop(w, stap) {
 
   await stap('persistent', 'een read-only lezer vindt de boeking in de opslag; de doktersafspraak staat er nergens leesbaar in en komt toch terug', async () => {
     const r = w.vindInOpslag(boeking && boeking.ref);
-    const kaal = w.opslag('store.db', "SELECT key FROM kv WHERE deleted = 0 AND val LIKE ?", '%' + DOKTER + '%');
+    const kaal = w.kaalInOpslag(DOKTER);
     const ontsleuteld = w.vindInOpslag(DOKTER);
     const terug = JSON.stringify(((await kaart()).data) || {}).includes(DOKTER);
     return { klopt: r.length > 0 && kaal.length === 0 && ontsleuteld.length === 0 && terug,

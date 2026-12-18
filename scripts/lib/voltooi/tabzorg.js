@@ -151,7 +151,7 @@ async function loop(w, stap) {
      gebonden aan de rij (kern/care/intakesleutel.js) -- ook zonder RTG_ENC_KEY. */
   await stap('persistent', 'een read-only lezer vindt de boeking in de opslag, en de medische context nergens leesbaar', async () => {
     const r = w.vindInOpslag(eerste);
-    const kaal = w.opslag('store.db', 'SELECT key FROM kv WHERE deleted = 0 AND val LIKE ?', '%Nieuwe deling ' + merk + '%');
+    const kaal = w.kaalInOpslag('Nieuwe deling ' + merk);
     const ontsleuteld = w.vindInOpslag('Nieuwe deling ' + merk);
     return { klopt: r.length > 0 && kaal.length === 0 && ontsleuteld.length === 0,
       ziet: 'boeking in ' + r.length + ' vindplaats(en); medische context leesbaar: ' + kaal.length + ' (ook met de opslagsleutel: ' + ontsleuteld.length + ')' };

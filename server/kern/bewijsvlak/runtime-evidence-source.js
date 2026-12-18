@@ -2,7 +2,8 @@
 
    Deze module laadt bewust NIET server/db: die opstartlaag initialiseert schema's,
    seed-data en synchronisatie. Een export mag geen productie-evidence wijzigen
-   en opent daarom JSON/SQLite/PostgreSQL via een smalle read-only ingang. */
+   en opent daarom JSON/SQLite/PostgreSQL via een smalle read-only ingang. Van
+   server/db komt alleen de pure lezer kv-lezer.js mee (kluis en codec). */
 'use strict';
 
 const fs = require('node:fs');
@@ -10,6 +11,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const rtgjson = require('../../lib/rtgjson');
 const { kiesStore } = require('../../db/keuze');
+const { leesKvTekst } = require('../../db/kv-lezer');
 
 function fout(code, melding) { return Object.assign(new Error(melding), { code }); }
 function evidenceSourceSha256(bytes) { return crypto.createHash('sha256').update(bytes).digest('hex'); }
@@ -45,9 +47,10 @@ function parseRoot(tekst, fullDatabase) {
   return root;
 }
 
-function ontsleutelTekst(waarde, kluis) {
+// lees() geeft de ontsleutelde tekst; elke fout daarin is een ontsleutelfout.
+function ontsleutelTekst(lees) {
   let tekst;
-  try { tekst = kluis.ontsleutel(waarde); }
+  try { tekst = lees(); }
   catch (error) { throw fout('EVIDENCE_SOURCE_DECRYPT_FAILED', 'Trust-evidence kon niet ontsleuteld worden.'); }
   if (typeof tekst !== 'string')
     throw fout('EVIDENCE_SOURCE_INVALID', 'Trust-evidence heeft geen tekstuele opslagvorm.');
@@ -62,7 +65,7 @@ function leesJson(dataDirectory, kluis) {
   finally { fs.closeSync(fd); }
   if (geopend.dev !== voor.dev || geopend.ino !== voor.ino || geopend.nlink !== 1)
     throw fout('EVIDENCE_SOURCE_FILE_UNSAFE', 'db.json wisselde tijdens het lezen.');
-  const document = parseRoot(ontsleutelTekst(bytes.toString('utf8'), kluis), true);
+  const document = parseRoot(ontsleutelTekst(() => kluis.ontsleutel(bytes.toString('utf8'))), true);
   return { store: 'json', sourceRevision: evidenceSourceSha256(bytes), trustEvidence: document };
 }
 
@@ -77,13 +80,17 @@ function leesSqlite(dataDirectory, kluis) {
     if (!kolommen.includes('val') || !kolommen.includes('ver') || !kolommen.includes('deleted'))
       throw fout('EVIDENCE_SOURCE_SCHEMA_MISSING', 'SQLite mist het verwachte read-only kv-schema.');
     db.exec('BEGIN');
-    let rij;
+    let rij, tekst;
     try {
-      rij = db.prepare('SELECT val, ver, deleted FROM kv WHERE key = ?').get('trustEvidence');
+      /* Versie en tekst uit dezelfde leestransactie. De tekst via kv-lezer: is
+         trustEvidence omgezet (server/db/deelrijen.js), dan is de val alleen een
+         kopregel en staan de leden in kv_deel. */
+      rij = db.prepare('SELECT ver, deleted FROM kv WHERE key = ?').get('trustEvidence');
+      if (rij && !rij.deleted) tekst = ontsleutelTekst(() => leesKvTekst(db, 'trustEvidence', kluis));
       db.exec('COMMIT');
     } catch (error) { try { db.exec('ROLLBACK'); } catch (rollbackError) {} throw error; }
     if (!rij || rij.deleted) return { store: 'sqlite', sourceRevision: null, trustEvidence: {} };
-    const root = parseRoot(ontsleutelTekst(rij.val, kluis), false);
+    const root = parseRoot(tekst, false);
     return { store: 'sqlite', sourceRevision: Number(rij.ver), trustEvidence: root };
   } catch (error) {
     if (error && error.code && String(error.code).startsWith('EVIDENCE_')) throw error;
@@ -104,7 +111,7 @@ async function leesPostgres(env, kluis, opties) {
     const resultaat = await pool.query('SELECT val, ver, weg FROM kv WHERE key = $1 LIMIT 1', ['trustEvidence']);
     const rij = resultaat && resultaat.rows && resultaat.rows[0];
     if (!rij || rij.weg) return { store: 'postgres', sourceRevision: null, trustEvidence: {} };
-    const root = parseRoot(ontsleutelTekst(rij.val, kluis), false);
+    const root = parseRoot(ontsleutelTekst(() => kluis.ontsleutel(rij.val)), false);
     return { store: 'postgres', sourceRevision: Number(rij.ver), trustEvidence: root };
   } catch (error) {
     if (error && error.code && String(error.code).startsWith('EVIDENCE_')) throw error;

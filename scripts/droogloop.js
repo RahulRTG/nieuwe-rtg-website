@@ -140,8 +140,12 @@ function inhoudsBeeld(datamap) {
       db = new DatabaseSync(bestand, { readOnly: true });
       const heeftKv = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='kv'").get();
       if (!heeftKv) continue;
-      for (const r of db.prepare('SELECT key, val FROM kv').all())
-        uit[boek + ':' + r.key] = crypto.createHash('sha256').update(String(r.val || '')).digest('hex').slice(0, 16);
+      /* De tekst via server/db/kv-lezer.js: van een omgezette collectie
+         (server/db/deelrijen.js) draagt kv alleen een kopregel met haar versie,
+         en die zou na een heen- en terugstap nooit meer gelijk zijn. Lui
+         geladen: de kluis leest RTG_ENC_KEY bij het laden. */
+      for (const r of require('../server/db/kv-lezer').kvTeksten(db))
+        uit[boek + ':' + r.key] = crypto.createHash('sha256').update(String(r.tekst || '')).digest('hex').slice(0, 16);
     } catch (e) { /* niet te lezen: die collectie doet niet mee */ }
     finally { try { db && db.close(); } catch (e) {} }
   }

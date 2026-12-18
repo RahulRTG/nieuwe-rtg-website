@@ -89,15 +89,17 @@ function zoekMerken(waarde, pad, uit) {
 
 /* De opslag van de wegwerpserver lezen. Zonder RTG_ENC_KEY staat hij als leesbare
    JSON in de kv-tabel (server/db/sqlite.js); is hij toch versleuteld, dan zegt
-   de proef dat en telt hij die collectie niet als leeg. */
+   de proef dat en telt hij die collectie niet als leeg. De tekst via
+   server/db/kv-lezer.js: van een omgezette collectie (server/db/deelrijen.js)
+   staat in kv alleen een kopregel. */
 function leesOpslag(datamap) {
   const bestand = path.join(datamap, 'store.db');
   if (!fs.existsSync(bestand)) return { fout: 'geen store.db in de datamap' };
   const db = new DatabaseSync(bestand, { readOnly: true });
   try {
     const uit = {}, onleesbaar = [];
-    for (const r of db.prepare('SELECT key, val FROM kv').all()) {
-      try { uit[r.key] = JSON.parse(String(r.val)); } catch (e) { onleesbaar.push(r.key); }
+    for (const r of require('../server/db/kv-lezer').kvTeksten(db)) {
+      try { uit[r.key] = JSON.parse(String(r.tekst)); } catch (e) { onleesbaar.push(r.key); }
     }
     return { collecties: uit, onleesbaar };
   } finally { db.close(); }

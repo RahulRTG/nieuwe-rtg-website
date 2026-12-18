@@ -234,10 +234,8 @@ function euros() {
   }
   let kv;
   try {
-    const { DatabaseSync } = require('node:sqlite');
-    const db = new DatabaseSync(bron, { readOnly: true });
-    kv = db.prepare('select key, val from kv').all();
-    db.close();
+    // via kv-lezer: van een omgezette collectie (server/db/deelrijen.js) staat in kv alleen een kopregel
+    kv = require(path.join(WORTEL, 'server/db/kv-lezer.js')).kvTeksten(bron);
   } catch (e) {
     return { noemerCenten: 0, rijen: 0, perKlasse: null,
       waaromGeen: 'de opslag was niet te lezen: ' + e.message };
@@ -269,7 +267,7 @@ function euros() {
 
   for (const rij of kv) {
     let v;
-    try { v = JSON.parse(rij.val); } catch (_) { continue; }
+    try { v = JSON.parse(rij.tekst); } catch (_) { continue; }
     loop(v, rij.key);
   }
 

@@ -32,6 +32,8 @@ const os = require('os');
 const path = require('path');
 const { start, gereedschapsomgeving } = require('./wegwerpserver');
 const postvanger = require('./postvanger');
+// lui, zoals de kluis in vindInOpslag: die leest RTG_ENC_KEY bij het laden
+const kvLezer = () => require('../../server/db/kv-lezer');
 
 const WACHT_STOP_MS = 30000;
 
@@ -155,11 +157,20 @@ async function maakWereld(naam, eigenEnv, opties = {}) {
   }
 
   /* Een collectie uit de kv-opslag (server/db/sqlite.js), ontsleuteld met
-     dezelfde kluis als de server. null als hij er niet staat. */
+     dezelfde kluis als de server, via server/db/kv-lezer.js: van een omgezette
+     collectie (server/db/deelrijen.js) staat in kv alleen een kopregel. null
+     als hij er niet staat. */
   function collectie(naamCollectie) {
-    const rij = opslag('store.db', 'SELECT val FROM kv WHERE key = ? AND deleted = 0', naamCollectie)[0];
-    if (!rij) return null;
-    return JSON.parse(require('../../server/kluis').ontsleutel(rij.val));
+    const tekst = kvLezer().leesKvTekst(path.join(datamap, 'store.db'), naamCollectie);
+    return tekst == null ? null : JSON.parse(tekst);
+  }
+
+  /* De sleutels waarvan de KALE bytes, zonder opslagsleutel, het merk dragen:
+     de val in kv en, bij een omgezette collectie, haar rijen in kv_deel. Een
+     kale zoektocht in kv alleen zou die rijen nooit zien. */
+  function kaalInOpslag(merk) {
+    return opslag('store.db', 'SELECT key FROM kv WHERE deleted = 0 AND val LIKE ?1 ' +
+      'UNION SELECT sleutel FROM kv_deel WHERE val LIKE ?1', '%' + merk + '%');
   }
 
   /* WAAR STAAT DIT MERKTEKEN OP SCHIJF? Een scenario dat zijn uitkomst met een
@@ -169,7 +180,8 @@ async function maakWereld(naam, eigenEnv, opties = {}) {
      staat. Gelezen uit de bestanden zelf, readOnly, met dezelfde kluis als de
      server (zonder RTG_ENC_KEY is dat een doorgeefluik). Elke rij van elke
      tabel in elk .db-bestand van de datamap; bij de kv-opslag de sleutel erbij,
-     zodat de uitslag zegt WELKE collectie het draagt. Een kluis- of
+     zodat de uitslag zegt WELKE collectie het draagt (samengesteld via
+     server/db/kv-lezer.js, dus ook de leden die in kv_deel staan). Een kluis- of
      auditspoor telt mee als vindplaats: dat het daar staat is waar, en een
      scenario dat "weg" bewijst, moet zelf zeggen welke vindplaats het bedoelt. */
   function vindInOpslag(merk) {
@@ -181,14 +193,13 @@ async function maakWereld(naam, eigenEnv, opties = {}) {
       try {
         const tabellen = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((t) => t.name);
         for (const tabel of tabellen) {
+          if (bestand === 'store.db' && tabel === 'kv') {
+            for (const r of kvLezer().kvTeksten(db)) if (r.tekst != null && r.tekst.includes(merk)) uit.push({ bestand, tabel, sleutel: r.key });
+            continue;
+          }
+          // de leden van een omgezette collectie tellen hierboven mee, onder haar sleutel
+          if (bestand === 'store.db' && tabel === 'kv_deel') continue;
           for (const rij of db.prepare('SELECT * FROM "' + tabel.replace(/"/g, '') + '"').all()) {
-            if (bestand === 'store.db' && tabel === 'kv') {
-              if (rij.deleted) continue;
-              let val = rij.val;
-              try { val = kluis.ontsleutel(val); } catch (e) { /* onleesbaar is niet gevonden */ }
-              if (String(val).includes(merk)) uit.push({ bestand, tabel, sleutel: rij.key });
-              continue;
-            }
             const tekst = Object.values(rij).map((v) => {
               if (typeof v !== 'string') return String(v);
               try { return kluis.ontsleutel(v); } catch (e) { return v; }
@@ -210,7 +221,7 @@ async function maakWereld(naam, eigenEnv, opties = {}) {
   }
   process.on('exit', klaar);
 
-  return { post, dubbel, afgebroken, herstart, crash, opslag, collectie, vindInOpslag, klaar, datamap, herstarts,
+  return { post, dubbel, afgebroken, herstart, crash, opslag, collectie, vindInOpslag, kaalInOpslag, klaar, datamap, herstarts,
     antwoorden: () => antwoorden.slice(),
     berichten: () => postvanger.berichten(datamap),
     get basis() { return srv.basis; } };

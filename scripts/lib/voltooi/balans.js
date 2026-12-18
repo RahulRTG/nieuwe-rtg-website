@@ -19,6 +19,7 @@
    hier dus niet te meten; dat is bewijs 2 (het scherm), niet deze proef.
    ========================================================================== */
 'use strict';
+const path = require('path');
 const { nieuwLid, inloggen } = require('../voltooiwereld');
 
 const BALANS = '/api/balans';
@@ -37,8 +38,12 @@ async function loop(w, stap) {
   const balans = async (tok) => w.post(BALANS, {}, tok || A.token);
   const beeld = async (tok) => (((await balans(tok)).data) || {}).beeld || {};
   /* Wat de stand in de opslag zou kunnen raken: alle kv-rijen behalve de
-     sessies en toestellen, die elke ingelogde aanroep bijwerkt. */
-  const stilte = () => JSON.stringify(w.opslag('store.db', "SELECT key, val FROM kv WHERE deleted = 0 AND key NOT LIKE '%essie%' AND key NOT LIKE '%sessions%' ORDER BY key"));
+     sessies en toestellen, die elke ingelogde aanroep bijwerkt. De tekst via
+     server/db/kv-lezer.js, zodat ook de leden van een omgezette collectie
+     (server/db/deelrijen.js) meetellen; lui geladen, zoals de kluis in
+     ../voltooiwereld.js. NOT LIKE in SQLite negeert hoofdletters. */
+  const stilte = () => JSON.stringify(require('../../../server/db/kv-lezer').kvTeksten(path.join(w.datamap, 'store.db'))
+    .filter((r) => !r.deleted && !/essie|sessions/i.test(r.key)).map((r) => [r.key, r.tekst]));
   let eerste = null;
 
   /* ---------------- voltooibaar ---------------- */

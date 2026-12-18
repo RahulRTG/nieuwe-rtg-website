@@ -235,3 +235,44 @@ test('CLI leest SQLite byte-ongewijzigd, archiveert veilig en lekt geen identifi
   assert.equal(run.status, 1); assert.match(run.stderr, /EVIDENCE_EXPORT_VERIFY_FAILED/);
   assert.equal((run.stdout + run.stderr).includes(archief), false);
 });
+
+test('SQLite-bron leest een omgezette trustEvidence via kv-lezer: kopregel plus rijen, versie uit dezelfde leestransactie', t => {
+  const { data } = mappen(t), sleutel = '7'.repeat(64), root = veiligeState();
+  // de codec vers geladen met de sleutel, zodat de rijen gebonden versleuteld op schijf staan
+  const oud = process.env.RTG_ENC_KEY;
+  const vers = ['../server/kluis', '../server/db/deelrijen-plan', '../server/db/deelrijen'].map(p => require.resolve(p));
+  process.env.RTG_ENC_KEY = sleutel;
+  for (const p of vers) delete require.cache[p];
+  let kluis, deelrijen;
+  try { kluis = require('../server/kluis'); deelrijen = require('../server/db/deelrijen'); } finally {
+    for (const p of vers) delete require.cache[p];
+    if (oud == null) delete process.env.RTG_ENC_KEY; else process.env.RTG_ENC_KEY = oud;
+  }
+  deelrijen.registreer('trustEvidence', { blobs: 'kaart', ledger: 'lijst', outbox: 'lijst', 'v3.evidence': 'kaart' });
+  const db = new DatabaseSync(path.join(data, 'store.db'));
+  db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0)');
+  for (const s of deelrijen.SCHEMA) db.exec(s);
+  const plan = deelrijen.plan('trustEvidence', root, null);
+  assert.deepEqual([...plan.delen].sort(), ['blobs', 'ledger', 'outbox', 'v3.evidence']);
+  db.exec('BEGIN IMMEDIATE');
+  deelrijen.schrijf(db, plan);
+  db.prepare('INSERT INTO kv(key,val,ver,deleted) VALUES(?,?,?,0)').run('trustEvidence', deelrijen.maakKop(73, plan.delen), 73);
+  db.exec('COMMIT');
+  const rauw = JSON.stringify(db.prepare('SELECT val FROM kv_deel').all());
+  db.close();
+  assert.equal(rauw.includes(GEHEIM) || rauw.includes(RAW_ID), false, 'de leden staan versleuteld in kv_deel');
+  const uit = sourceReader.leesSqlite(data, kluis);
+  assert.equal(uit.store, 'sqlite'); assert.equal(uit.sourceRevision, 73);
+  assert.deepEqual(uit.trustEvidence, root);
+  // met een andere sleutel: een ontsleutelfout en geen lege of halve bron
+  assert.throws(() => sourceReader.leesSqlite(data, laadKluis('8'.repeat(64))),
+    e => e.code === 'EVIDENCE_SOURCE_DECRYPT_FAILED');
+  // geen rij of een grafsteen: een lege bron zonder versie, geen fout
+  for (const grafsteen of [false, true]) {
+    const leeg = mappen(t).data, d = new DatabaseSync(path.join(leeg, 'store.db'));
+    d.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0)');
+    if (grafsteen) d.prepare('INSERT INTO kv(key,val,ver,deleted) VALUES(?,NULL,?,1)').run('trustEvidence', 9);
+    d.close();
+    assert.deepEqual(sourceReader.leesSqlite(leeg, kluis), { store: 'sqlite', sourceRevision: null, trustEvidence: {} });
+  }
+});

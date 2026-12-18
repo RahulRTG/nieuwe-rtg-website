@@ -23,6 +23,7 @@ const BEWAAKT = Symbol.for('rtg.db.mutatietracker.bewaakt');
    alleen-leesbare auditprojectie); haar opnieuw wikkelen zou haar identiteit
    breken waarop de auditmotor bezit vaststelt. */
 const NIET_VOLGEN = Symbol.for('rtg.db.nietVolgen');
+const slag = require('./mutatietracker-slag'), UNSHIFT = slag.ORIGINEEL;
 const ontdoe = new WeakMap();
 const waarnemers = new Set();
 const vuil = new Map();
@@ -77,9 +78,12 @@ function bewaak(data) {
     let kaart = perCollectie.get(naam);
     if (!kaart) { kaart = new WeakMap(); perCollectie.set(naam, kaart); }
     if (kaart.has(waarde)) return kaart.get(waarde);
+    let eenSlag;
     const handler = {
       get(doel, sleutel, ontvanger) {
         const v = Reflect.get(doel, sleutel, ontvanger);
+        if (v === UNSHIFT && slag.past(doel, sleutel))
+          return eenSlag || (eenSlag = slag.maak(doel, proxy, ontdoe, () => lengte(data[naam]), meld.bind(null, wortel, naam)));
         /* Een primitieve waarde (of een functie, Date, Map ...) wordt nooit
            gewikkeld: diep() geeft haar ongewijzigd terug. De descriptor hieronder
            is dan overbodig, en hij was niet gratis: Reflect.getOwnPropertyDescriptor
@@ -115,6 +119,7 @@ function bewaak(data) {
         const voor = lengte(data[naam]);
         const d = Object.assign({}, omschrijving);
         if (Object.prototype.hasOwnProperty.call(d, 'value')) d.value = ruw(d.value);
+        slag.markeer(doel, d);
         const ok = Reflect.defineProperty(doel, sleutel, d);
         if (ok) meld(wortel, naam, voor, lengte(data[naam]));
         return ok;

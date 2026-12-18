@@ -1395,6 +1395,10 @@ const EIGEN_MODULE = new Map([
      gaan over het BEREIK van een duurzame bundel en niet over het hulpmiddel.
      Bevestigd door de motor: met deze regel muteert hij bundelbereik.js. */
   ['bundelbereik.test.js', ['server/db/bundelbereik.js', 'server/db/bijeen.js']],
+  /* De slag-unshift. De toets requiret alleen de tracker, die de slag laadt;
+     de scanner zag de nieuwe module dus niet. Eerst de slag zelf (zijn
+     wachten en de finally), dan de twee haken in de tracker. */
+  ['mutatietracker-unshift.test.js', ['server/db/mutatietracker-slag.js', 'server/db/mutatietracker.js']],
   /* De facade componeert de Partnerstudio; het gedrag zit bewust in deze
      deelmodules. Muteren van alleen de dunne facade meet dus niet de workflow. */
   ['magnaat-partnerstudio.test.js', [

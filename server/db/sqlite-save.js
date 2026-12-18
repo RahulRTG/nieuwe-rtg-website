@@ -6,14 +6,17 @@
    mutatievormen. Collecties, tombstones en de auditrijen van ./audit-sqlite.js
    gaan samen in dezelfde `BEGIN IMMEDIATE ... COMMIT`; laatsteJson, versies en
    trackergeneraties worden pas bevestigd als die commit werkelijk geslaagd is.
-   Met `duurzaam` loopt dezelfde save onder FULL-sync (./sqlite-duurzaam.js). */
+   Met `duurzaam` loopt dezelfde save onder FULL-sync (./sqlite-duurzaam.js).
+   Deelrijen: eerst rijen, dan de kopregel (./sqlite-deelrijen.js). */
 const maakSaveplan = require('./sqlite-saveplan');
+const deelrijen = require('./deelrijen');
+const zijkant = require('./sqlite-deelrijen');
 const { losVanVerzoek } = require('../lib/losvanverzoek');
 const { melder } = require('./botsing'); // C6: een botsing is hoorbaar
 
 module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck, merge3,
-  uitStore, naarStore, laatsteJson, toegepast, bevestigNoop }) => {
-  const saveplan = maakSaveplan({ db, mutaties, voorcheck });
+  uitStore, naarStore, laatsteJson, toegepast, deelMemo, bevestigNoop }) => {
+  const saveplan = maakSaveplan({ db, mutaties, voorcheck, deelMemo });
   /* Een periodieke volledige vangrail dekt toekomstige onbekende mutatievormen;
      geraakte collecties en geld gaan meteen. */
   const VOLLEDIG_MS = Number(process.env.RTG_SQLITE_VOLLEDIG_MS || 2000);
@@ -70,12 +73,15 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
     let auditSnapshots;
     kvdb.exec('BEGIN IMMEDIATE'); // pak meteen de schrijflock, zodat de versie en de merge kloppen
     try {
-      for (const [k, jOns] of gewijzigd) {
-        let j = jOns;
+      for (let [k, j, p] of gewijzigd) {
+        let m = deelMemo.get(k);
+        const ser = lid => mutaties.serialiseerVoorOpslag(lid, k);
         /* De oude inhoud is alleen nodig bij een externe wijziging. Haal voor
            eigen versies geen grote JSON/ciphertext naar JS om die weg te gooien.
            Beide lezingen vallen onder hetzelfde BEGIN IMMEDIATE-schrijfslot. */
         const rij = versie.get(k);
+        // zonder kv-rij is onbekend wat kv_deel nog heeft: dan alles opnieuw
+        if (p && !rij && m) p = deelrijen.plan(k, db.data[k], m = undefined, ser);
         if (rij && rij.deleted) {
           /* Delete-wins ook wanneer DIT proces de grafsteen bij load() al heeft
              toegepast. Na een herstart zetten de vormdefaults ontbrekende
@@ -88,7 +94,9 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
         }
         // Schreef een ander proces deze collectie ondertussen? Voeg per item samen
         // in plaats van hun wijzigingen te overschrijven.
-        if (rij && rij.ver > (toegepast.get(k) || 0)) {
+        if (rij && rij.ver > (toegepast.get(k) || 0) && deelrijen.geregistreerd(k)) {
+          ({ j, p, m } = zijkant.samenvoeg({ kvdb, db, k, p, m, laatsteJson, merge3, ser, voorcheck }));
+        } else if (rij && rij.ver > (toegepast.get(k) || 0)) {
           const base = laatsteJson.has(k) ? JSON.parse(laatsteJson.get(k)) : undefined;
           const samen = merge3(base, db.data[k], JSON.parse(uitStore(lees.get(k).val)), melder(k));
           db.data[k] = samen;
@@ -99,12 +107,14 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
         }
         bump.run();
         const v = huidig.get().v;
-        up.run(k, naarStore(j), v);
-        vastgelegd.push([k, j, v]);
+        if (p) { deelrijen.schrijf(kvdb, p); j = deelrijen.maakKop(v, p.delen); up.run(k, j, v); }
+        else up.run(k, naarStore(j), v);
+        vastgelegd.push([k, j, v, p, m]);
       }
       for (const k of verwijderd) {
         bump.run();
         const v = huidig.get().v;
+        if (deelrijen.geregistreerd(k)) deelrijen.wis(kvdb, k);
         weg.run(k, v);
         weggeschreven.push([k, v]);
       }
@@ -119,17 +129,18 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
       for (const [k] of gewijzigd) voorcheck.vergeet(k);
       throw e;
     }
-    for (const [k, j, v] of vastgelegd) { laatsteJson.set(k, j); toegepast.set(k, v); }
-    for (const [k, v] of weggeschreven) { laatsteJson.delete(k); toegepast.set(k, v); voorcheck.vergeet(k); }
+    for (const [k, j, v, p, m] of vastgelegd) { laatsteJson.set(k, j); toegepast.set(k, v); if (p) deelMemo.set(k, deelrijen.bevestig(m, p)); }
+    for (const [k, v] of weggeschreven) { laatsteJson.delete(k); deelMemo.delete(k); toegepast.set(k, v); voorcheck.vergeet(k); }
     for (const x of overgenomenGrafstenen) {
       delete db.data[x.k];
-      laatsteJson.delete(x.k);
+      laatsteJson.delete(x.k); deelMemo.delete(x.k);
       toegepast.set(x.k, x.ver);
       voorcheck.vergeet(x.k);
       mutaties.vergeet(x.k);
     }
     audits.naCommit(auditResultaten, doos, auditSnapshots);
     mutaties.bevestig(nagekeken);
+    zijkant.orakel(vastgelegd, kvdb, db, mutaties);
     /* `collecties`: wat deze commit werkelijk schreef. Het verraad richt er zijn
        dood na de commit op (server/lib/verraad.js, RTG_VERRAAD_DOEL). */
     return { alGelijk: geenWerk && !uitgesteld, committed: true, collecties: [...new Set([...vastgelegd.map(([k]) => k),

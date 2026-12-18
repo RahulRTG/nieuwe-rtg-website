@@ -86,6 +86,8 @@ function st(db) {
     wis: db.prepare('DELETE FROM kv_deel WHERE sleutel=? AND deel=? AND id=?'),
     wisDeel: db.prepare('DELETE FROM kv_deel WHERE sleutel=? AND deel=?'),
     wisAlles: db.prepare('DELETE FROM kv_deel WHERE sleutel=?'),
+    merk: db.prepare('INSERT INTO kv_deel_merk(sleutel) VALUES(?) ON CONFLICT DO NOTHING'),
+    rijen: db.prepare('SELECT deel, id, volg, val FROM kv_deel WHERE sleutel=?'),
     // Kop en rijen in EEN statement, dus uit een momentopname: nooit de kop van
     // de ene commit met de rijen van een andere. De kv-rij draagt deleted in volg.
     lees: db.prepare('SELECT NULL AS deel, NULL AS id, deleted AS volg, val FROM kv WHERE key=?1 ' +
@@ -94,10 +96,13 @@ function st(db) {
   return s;
 }
 
-// De rijen van een plan; de kopregel schrijft de aanroeper daarna zelf.
+/* De rijen van een plan; de kopregel schrijft de aanroeper daarna zelf, in
+   dezelfde transactie. Een plan zonder memo (`alles`) zet de collectie om:
+   eerst elke oude rij weg, en de sleutel in kv_deel_merk, zodat vanaf deze
+   commit de triggers elke hele blob op haar weigeren. */
 function schrijf(db, p) {
   const s = st(db), k = p.sleutel;
-  if (p.alles) s.wisAlles.run(k);
+  if (p.alles) { s.wisAlles.run(k); s.merk.run(k); }
   for (const d of p.wegDelen) s.wisDeel.run(k, d);
   for (const [d, id] of p.weg) s.wis.run(k, d, id);
   if (p.skeletNieuw) s.zet.run(k, SKELET, SKELET, 0, kluis.versleutelGebonden(p.skelet, aad(k, SKELET, SKELET)));
@@ -108,6 +113,25 @@ function schrijf(db, p) {
 // Kopregel + rijen -> { tekst, memo }; zie ./deelrijen-plan.js.
 const samenstel = (sleutel, kopTekst, rijen) => P.samenstel(sleutel, leesKop(kopTekst), delenVan(sleutel), rijen,
   (deel, id, val) => kluis.ontsleutelGebonden(val, aad(sleutel, deel, id)));
+
+// De tekst van een memo: de basis van een samenvoeging na een externe wijziging.
+function memoTekst(sleutel, m) {
+  const rijen = [{ deel: SKELET, id: SKELET, val: m.skelet }];
+  for (const [deel, { rij }] of m.delen) for (const [id, { t, v }] of rij) rijen.push({ deel, id, volg: v, val: t });
+  return P.samenstel(sleutel, { delen: [...m.delen.keys()] }, delenVan(sleutel), rijen, (d, i, t) => t).tekst;
+}
+
+/* Het toetsorakel, alleen met RTG_DEELRIJEN_ORAKEL=1 (nooit op NODE_ENV): de
+   lengte uit het plan is die van de bedoelde tekst, en na een commit stelt
+   de schijf die tekst samen. `bedoeld` is lui: zonder orakel geen hele tekst. */
+function orakel(db, sleutel, bedoeld, lengte) {
+  if (process.env.RTG_DEELRIJEN_ORAKEL !== '1') return;
+  const t = bedoeld();
+  if (lengte !== t.length || (db && lees(db, sleutel)?.tekst !== t)) throw new Error('deelrijen-orakel: ' + sleutel + ' wijkt af');
+}
+
+// Moet dit plan schrijven? Ook een nieuw deel zonder leden telt.
+const nodig = (p, m) => p.skeletNieuw || p.zet.length > 0 || p.weg.length > 0 || p.wegDelen.length > 0 || p.delen.some(d => !m.delen.has(d));
 
 /* De leesbare tekst van een kv-sleutel uit een momentopname: samengesteld bij
    een kopregel, anders de ontsleutelde val. null bij geen rij of een grafsteen. */
@@ -120,6 +144,12 @@ function lees(db, sleutel) {
 
 module.exports = {
   KOP, SKELET, SCHEMA, registreer, geregistreerd: naam => register.has(naam), namen: () => [...register.keys()],
-  isKop, maakKop, leesKop, aad, schrijf, samenstel, lees, bevestig: P.bevestig,
-  plan: (sleutel, waarde, memo, ser) => P.plan(sleutel, delenVan(sleutel), waarde, memo, ser)
+  isKop, maakKop, leesKop, aad, schrijf, samenstel, lees, memoTekst, orakel, bevestig: P.bevestig,
+  // alle rijen van een sleutel: voor de terugleescontrole van de migratie, en weg bij een grafsteen
+  rijen: (db, sleutel) => st(db).rijen.all(sleutel), wis: (db, sleutel) => { st(db).wisAlles.run(sleutel); },
+  plan(sleutel, waarde, memo, ser) {
+    const p = P.plan(sleutel, delenVan(sleutel), waarde, memo, ser);
+    p.nodig = nodig(p, memo);
+    return p;
+  }
 };

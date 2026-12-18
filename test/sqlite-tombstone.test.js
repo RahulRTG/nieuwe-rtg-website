@@ -13,6 +13,7 @@ test('SQLite-poll laat een vuile lokale kopie nooit over een nieuwere tombstone 
     publiceerAudit: () => {},
     toegepast,
     laatsteJson,
+    deelMemo: new Map(), // het memo van de deelrijen (server/db/deelrijen.js); hier leeg
     db,
     uitStore: String,
     merge3: () => { throw new Error('een tombstone mag niet worden gemerged'); },

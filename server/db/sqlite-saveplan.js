@@ -6,12 +6,17 @@
    een generatie pas nadat de transactie werkelijk is gecommit. Een expliciete
    sleutellijst (save.sleutels) bekijkt precies die collecties; wat de
    auditmotor in eigen rijen bewaart, slaat `overslaan` over en geldt als
-   nagekeken, want die eigenaar schrijft het zelf weg. */
+   nagekeken, want die eigenaar schrijft het zelf weg.
+
+   Een omgezette collectie (./deelrijen.js: geregistreerd en niet als blob
+   bekend; dan lukte haar migratie niet) krijgt een plan per lid tegen het
+   memo in plaats van de tekstvergelijking. */
 'use strict';
 // Sleutels van het doel onder de begrotingswikkel, zonder val per collectie.
 const { collectieSleutels } = require('../opzet/begroting');
+const deelrijen = require('./deelrijen');
 
-module.exports = function maakSaveplan({ db, mutaties, voorcheck }) {
+module.exports = function maakSaveplan({ db, mutaties, voorcheck, deelMemo }) {
   return function saveplan(force, vangrail, laatsteJson, { sleutels, overslaan = () => false } = {}) {
     const nu = Date.now();
     const aanwijzingen = mutaties.snapshot();
@@ -44,9 +49,16 @@ module.exports = function maakSaveplan({ db, mutaties, voorcheck }) {
       /* De trackerproxy is de schrijfgrens, niet het opslagformaat. Via zijn
          begrensde serializer lezen we exact dezelfde target zonder miljoenen
          proxy-getvallen tijdens een volledige veiligheidsronde. */
+      if (generaties.has(k)) nagekeken.push(generaties.get(k));
+      if (deelrijen.geregistreerd(k) && !(laatsteJson.has(k) && !deelrijen.isKop(laatsteJson.get(k)))) {
+        const ser = lid => mutaties.serialiseerVoorOpslag(lid, k), p = deelrijen.plan(k, db.data[k], deelMemo.get(k), ser);
+        voorcheck.onthoud(k, p.lengte, db.data[k], nu);
+        deelrijen.orakel(null, k, () => ser(db.data[k]), p.lengte);
+        if (p.nodig) gewijzigd.push([k, null, p]);
+        continue;
+      }
       const json = mutaties.serialiseerVoorOpslag(db.data[k], k);
       voorcheck.onthoud(k, json.length, db.data[k], nu);
-      if (generaties.has(k)) nagekeken.push(generaties.get(k));
       if (laatsteJson.get(k) !== json) gewijzigd.push([k, json]);
     }
     for (const k of verwijderd) if (generaties.has(k)) nagekeken.push(generaties.get(k));

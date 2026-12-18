@@ -1,5 +1,6 @@
 'use strict';
 const { melder } = require('./botsing');
+const deelrijen = require('./deelrijen');
 
 /* Neemt nieuwere collectieversies van andere SQLite-processen over.
 
@@ -12,7 +13,9 @@ const { melder } = require('./botsing');
    Een lokale, nog niet gecommitte mutatie wint niet stil van een externe
    versie: gewone versies worden samengevoegd. Een nieuwere verwijdering wint
    altijd van een oudere werkkopie; anders kan een tweede instance een
-   intrekking of AVG-verwijdering laten herrijzen. */
+   intrekking of AVG-verwijdering laten herrijzen.
+   Deelrijen (./deelrijen.js): samengesteld in dezelfde momentopname, de basis
+   uit het memo; daarna het memo uit de rijen, want het zegt wat op schijf staat. */
 function snapshot(kvdb, werk) {
   kvdb.exec('BEGIN');
   try {
@@ -31,7 +34,8 @@ function externeCollecties(kvdb, statements, toegepast, leesAudit) {
       if (versie.ver <= (toegepast.get(versie.key) || 0)) continue;
       const rij = statements.lees.get(versie.key);
       if (rij && rij.ver > (toegepast.get(versie.key) || 0))
-        rows.push({ key: versie.key, val: rij.val, ver: rij.ver, deleted: rij.deleted });
+        rows.push(Object.assign({ key: versie.key, val: rij.val, ver: rij.ver, deleted: rij.deleted },
+          !rij.deleted && deelrijen.isKop(rij.val) && { kop: rij.val, ...deelrijen.lees(kvdb, versie.key) }));
     }
     return { rows, audit: leesAudit() };
   });
@@ -40,7 +44,7 @@ function externeCollecties(kvdb, statements, toegepast, leesAudit) {
 /* `lees` geeft { rows, audit } uit één snapshot (of null zonder verbinding);
    `publiceerAudit` zet de auditprojecties pas om nadat alles voorbereid is. */
 function maakPoll(deps) {
-  const { lees, publiceerAudit, toegepast, laatsteJson, db, uitStore, merge3,
+  const { lees, publiceerAudit, toegepast, laatsteJson, deelMemo, db, uitStore, merge3,
     voorcheck, mutaties, externCb } = deps;
 
   return function pollSqlite() {
@@ -52,15 +56,16 @@ function maakPoll(deps) {
       for (const r of gelezen.rows) {
         const sleutel = r.key;
         if (Number(r.deleted) === 1) { voorbereid.push({ sleutel, weg: true, ver: r.ver }); continue; }
-        const basis = laatsteJson.get(sleutel);
-        const hunJson = uitStore(r.val);
+        const lj = laatsteJson.get(sleutel);
+        const m = deelMemo.get(sleutel), basis = deelrijen.isKop(lj) ? m && deelrijen.memoTekst(sleutel, m) : lj;
+        const hunJson = r.kop ? r.tekst : uitStore(r.val);
         const lokaalOpenstaand = vuil.has(sleutel) ||
           (basis !== undefined && JSON.stringify(db.data[sleutel]) !== basis);
         const waarde = lokaalOpenstaand
           ? merge3(basis === undefined ? undefined : JSON.parse(basis), db.data[sleutel], JSON.parse(hunJson),
             db.writable ? melder(sleutel) : undefined)   // C6: alleen de schrijver meldt een botsing
           : JSON.parse(hunJson);
-        voorbereid.push({ sleutel, waarde, hunJson, lokaalOpenstaand, ver: r.ver });
+        voorbereid.push({ sleutel, waarde, hunJson, lokaalOpenstaand, ver: r.ver, kop: r.kop, memo: r.memo });
       }
       publiceerAudit(gelezen.audit || []);
       let sessieGewijzigd = false;
@@ -70,13 +75,14 @@ function maakPoll(deps) {
              verouderde lokale werkkopie mag haar nooit stil terugschrijven.
              Expliciet herscheppen kan alleen via de autoritatieve
              collectiepoort, die onder een SQLite-slot vanaf een lege basis werkt. */
-          laatsteJson.delete(v.sleutel);
+          laatsteJson.delete(v.sleutel); deelMemo.delete(v.sleutel);
           if (Object.prototype.hasOwnProperty.call(db.data, v.sleutel)) delete db.data[v.sleutel];
           mutaties.vergeet(v.sleutel);
         } else {
           db.data[v.sleutel] = v.waarde;
+          if (v.kop) { laatsteJson.set(v.sleutel, v.kop); deelMemo.set(v.sleutel, v.memo); } else deelMemo.delete(v.sleutel);
           // Openstaand lokaal werk blijft vuil, zodat de volgende save het wegschrijft.
-          if (!v.lokaalOpenstaand) { laatsteJson.set(v.sleutel, v.hunJson); mutaties.vergeet(v.sleutel); }
+          if (!v.lokaalOpenstaand) { if (!v.kop) laatsteJson.set(v.sleutel, v.hunJson); mutaties.vergeet(v.sleutel); }
         }
         toegepast.set(v.sleutel, v.ver);
         // De inhoud komt van BUITEN: wat de voorcheck van deze collectie meende te

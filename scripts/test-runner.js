@@ -156,8 +156,12 @@ const duurpad = process.env.RTG_TOETSDUUR || path.join(WORTEL, '.toetsduur');
 /* De herkomst van de meting; een plek, en die is scripts/lib/meetbron.js. */
 const BRON = require('./lib/meetbron').bron();
 
+/* RTG_DEELRIJEN_ORAKEL: na elke commit van een omgezette collectie kijkt
+   server/db/deelrijen.js of de rijen op schijf de bedoelde tekst samenstellen.
+   Alleen hier en in de deelrijentoetsen; de beproeving en het meettuig nooit,
+   en het hangt bewust niet aan NODE_ENV=test (dat zetten die ook). */
 const env = { ...process.env, RTG_ROUTELOG: journaal, RTG_AFBOUW_SLOT_ACTIEF: '1',
-  NODE_OPTIONS: nodeOpties, RTG_TOETSDUUR: duurpad, RTG_TOETSBRON: BRON };
+  NODE_OPTIONS: nodeOpties, RTG_TOETSDUUR: duurpad, RTG_TOETSBRON: BRON, RTG_DEELRIJEN_ORAKEL: '1' };
 const pgSuite = require('./lib/suite-pg');
 /* De incrementele bewijsronde (scripts/evidence.js) geeft een SELECTIE mee, maar
    draait net als een scherf zonder database; de verplichte PostgreSQL-job in

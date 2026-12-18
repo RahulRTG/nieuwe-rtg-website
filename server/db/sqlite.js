@@ -14,6 +14,8 @@ const voorcheck = require('./voorcheck');
 const mutaties = require('./mutatietracker');
 const barriere = require('./sqlite-barriere');
 const { snapshot, externeCollecties } = require('./sqlite-poll');
+// Een geregistreerde collectie als kopregel plus rijen; zonder registratie slapend.
+const deelrijen = require('./deelrijen');
 const db = state.db;
 let auditMotorWaarde;
 function auditMotor() {
@@ -25,6 +27,10 @@ function auditMotor() {
 let kvdb = null;
 const toegepast = new Map();   // collectie -> versienummer dat dit proces al toegepast heeft
 const laatsteJson = new Map(); // collectie -> laatst weggeschreven JSON (om ongewijzigde over te slaan)
+/* Bij een omgezette collectie houdt laatsteJson de kopregel, nooit de hele
+   tekst; wat er per lid op schijf staat (tekst en volg) houdt dit memo. Beide
+   veranderen pas na een COMMIT. */
+const deelMemo = new Map();
 
 // Alleen op schijf is de JSON versleuteld; laatsteJson blijft leesbaar.
 const uitStore = v => kluis.ontsleutel(v);       // ruwe kolomwaarde -> leesbare JSON
@@ -59,6 +65,7 @@ function sqliteInit() {
     kvdb.exec('CREATE INDEX IF NOT EXISTS idx_kv_ver ON kv(ver)');
     kvdb.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER)');
     kvdb.exec("INSERT INTO meta(k,v) VALUES('ver',0) ON CONFLICT(k) DO NOTHING");
+    for (const sql of deelrijen.SCHEMA) kvdb.exec(sql);
     kvdb.exec('COMMIT');
   } catch (e) {
     try { kvdb.exec('ROLLBACK'); } catch (e2) { /* de transactie was al weg */ }
@@ -68,15 +75,21 @@ function sqliteInit() {
 function loadSqlite() {
   sqliteInit();
   const audits = auditMotor();
-  const { rows, audit } = snapshot(kvdb, () => ({
-    rows: kvdb.prepare('SELECT key, val, ver, deleted FROM kv').all(), audit: audits.snapshots()
-  }));
+  // Wat nog als blob staat maar geregistreerd is, zet een schrijver eerst om.
+  if (db.writable) require('./deelrijen-migratie').migreer(kvdb, statements());
+  const { rows, audit } = snapshot(kvdb, () => {
+    const rows = kvdb.prepare('SELECT key, val, ver, deleted FROM kv').all();
+    // kopregel en rijen uit dezelfde momentopname
+    for (const r of rows) if (!r.deleted && deelrijen.isKop(r.val)) r.deel = deelrijen.lees(kvdb, r.key);
+    return { rows, audit: audits.snapshots() };
+  });
   if (!rows.length && !audit.length) return null;
   const data = {};
   for (const r of rows) {
     toegepast.set(r.key, r.ver);
     if (r.deleted) continue;
-    const j = uitStore(r.val); data[r.key] = JSON.parse(j); laatsteJson.set(r.key, j);
+    const j = r.deel ? r.deel.tekst : uitStore(r.val); data[r.key] = JSON.parse(j); laatsteJson.set(r.key, r.deel ? r.val : j);
+    if (r.deel) deelMemo.set(r.key, r.deel.memo);
   }
   return audits.laad(data, audit);
 }
@@ -98,7 +111,7 @@ function statements() {
 }
 // Plan, transactie en publicatie na de commit: ./sqlite-save.js.
 const saveSqlite = require('./sqlite-save')({ db, verbinding: () => { sqliteInit(); return kvdb; },
-  statements, auditMotor, mutaties, voorcheck, merge3, uitStore, naarStore, laatsteJson, toegepast,
+  statements, auditMotor, mutaties, voorcheck, merge3, uitStore, naarStore, laatsteJson, toegepast, deelMemo,
   bevestigNoop: () => barriere.bevestigDuurzameBarriere(kvdb, statements().barriere) });
 
 // Haal de collecties op die een ANDER proces sinds onze laatste versie schreef,
@@ -106,7 +119,7 @@ const saveSqlite = require('./sqlite-save')({ db, verbinding: () => { sqliteInit
 const pollSqlite = require('./sqlite-poll')({
   lees: () => kvdb && externeCollecties(kvdb, statements(), toegepast, auditMotor().snapshots),
   publiceerAudit: lijst => auditMotor().publiceerSnapshots(lijst),
-  toegepast, laatsteJson, db, uitStore, merge3, voorcheck, mutaties, externCb: state.getExternCb });
+  toegepast, laatsteJson, deelMemo, db, uitStore, merge3, voorcheck, mutaties, externCb: state.getExternCb });
 let pollTimer = null;
 // Start de kruisproces-synchronisatie (alleen bij de SQLite-opslag).
 function startSqliteSync() {

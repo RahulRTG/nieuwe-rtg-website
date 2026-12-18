@@ -8,8 +8,9 @@
    ELKE UITGANG DOET WAT HIJ ZEGT EN NIET MEER:
 
      salon    plaatst de post, via dezelfde functie als /api/supplier/salon/post
-              (./salon/plaats.js): zelfde voorwaarden, zelfde lengte, zelfde
-              melding aan de volgers. Staat de Salon uit of is het profiel niet
+              (plaats() in ./salon/publiceren.js, klaar() in ./salon.js, beide
+              aangereikt door ../supplier-deel2.js): zelfde voorwaarden, zelfde
+              lengte, zelfde melding aan de volgers. Staat de Salon uit of is het profiel niet
               compleet, dan weigert hij met die reden.
      rtmail   zet een CONCEPT in het postvak van de zaak. Het verstuurt niets:
               er zijn nog geen ontvangers (segmenten volgen, MARKETING.md par.
@@ -21,10 +22,13 @@
    De uitkomst zegt welke van die drie er gebeurde, in woorden die kloppen. */
 'use strict';
 
-module.exports = (kern) => {
-  const { rtmail, rtmailSchrijf } = kern;
+/* Een zuivere adresmodule, geen stand: het postvak van de zaak is af te leiden. */
+const { adresVoor } = require('../../kern/rtmail-adres');
+
+module.exports = (kern, deuren) => {
+  const { rtmailSchrijf } = kern;
   const { webmaker } = kern.webZaak;
-  const salonPost = require('./salon/plaats')(kern);
+  const salonPost = (deuren && deuren.salon) || null;
 
   /* "Onderwerp: ..." op de eerste regel (zoals de Email Writer het zet) wordt
      het onderwerp; anders is de eerste regel het onderwerp. */
@@ -50,6 +54,7 @@ module.exports = (kern) => {
   const salon = (code, v, ctx) => {
     const zaak = ctx && ctx.supplier;
     if (!zaak || zaak.code !== code) return { error: 'de zaak van dit voorstel is niet bekend' };
+    if (!salonPost) return { error: 'De Salon is niet aangereikt aan de balie' };
     const nee = salonPost.klaar(zaak);
     if (nee) return { error: nee.error };
     const r = salonPost.plaats(zaak, ctx.actor, { text: v.concept });
@@ -57,7 +62,7 @@ module.exports = (kern) => {
   };
 
   const mail = (code, v) => {
-    const r = rtmailSchrijf.bewaar(rtmail.adresVoor('zaak', code), mailDelen(v.concept));
+    const r = rtmailSchrijf.bewaar(adresVoor('zaak', code), mailDelen(v.concept));
     return r.error ? { error: r.error }
       : { ok: true, uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };
   };

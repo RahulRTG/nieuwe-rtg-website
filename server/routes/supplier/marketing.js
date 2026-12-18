@@ -12,10 +12,10 @@
    inkoopvoorstellen van ./agent.js. Een medewerker zonder dat recht krijgt 403. */
 'use strict';
 
-module.exports = (kern) => {
+module.exports = (kern, deuren) => {
   const { app, db, save, schoon, supplierAuth, managerOnly } = kern;
   /* De uitgangen (De Salon, RTMAIL, de website) worden hier aangereikt; zie ./marketing-uitgangen.js. */
-  const uitgangen = require('./marketing-uitgangen')(kern);
+  const uitgangen = require('./marketing-uitgangen')(kern, deuren);
   const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);

@@ -32,13 +32,16 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
   }
 
   /* `lokaalJson` is de tekst waaruit `lokaal` zojuist is ontleed. Hem opnieuw
-     maken uit de kopie geeft dezelfde tekst en kost alleen tijd. */
-  function verenig(k, lokaal, lokaalJson, rij) {
+     maken uit de kopie geeft dezelfde tekst en kost alleen tijd. Zonder merge3
+     blijft begin die tekst en is een rij met die tekst `lokaal` zelf, niet bij
+     Saldi (saldoSamen leest begin); merge3(B,X,X) ordent keybare rijen anders. */
+  function verenig(k, lokaal, lokaalJson, rij, tekst) {
     if (!rij) return kopie(lokaal == null ? {} : lokaal);
-    const hunJson = uitStore(rij.val), hun = JSON.parse(hunJson);
-    if (!laatsteJson.has(k)) return hun;
-    const basisJson = laatsteJson.get(k);
-    return lokaalJson === basisJson ? hun : merge3(JSON.parse(basisJson), lokaal, hun, melder(k));
+    const hunJson = uitStore(rij.val), basisJson = laatsteJson.get(k);
+    if (!laatsteJson.has(k) || lokaalJson === basisJson)
+      return hunJson === lokaalJson && !/Saldi$/.test(k) ? lokaal : JSON.parse(hunJson);
+    const hun = JSON.parse(hunJson); tekst.delete(k);
+    return merge3(JSON.parse(basisJson), lokaal, hun, melder(k));
   }
 
   return function boekEenmaal(invoer, werk) {
@@ -54,7 +57,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
 
     const kv = verbinding(), s = statements(), es = economischeStatements(kv);
     let antwoord, bestaand = false, standen = [];
-    const concept = {}, begin = new Map(), rijen = new Map();
+    const concept = {}, begin = new Map(), rijen = new Map(), tekst = new Map();
     kv.exec('BEGIN IMMEDIATE');
     try {
       const eerder = es.lees.get(sleutel);
@@ -72,8 +75,8 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
         const rij = gevonden && !gevonden.deleted ? gevonden : null;
         const liveJson = db.data[k] == null ? '{}' : tekstVan(db.data[k]);
         const liveKopie = JSON.parse(liveJson);
-        rijen.set(k, rij); begin.set(k, liveKopie);
-        concept[k] = verenig(k, liveKopie, liveJson, rij);
+        rijen.set(k, rij); begin.set(k, liveKopie); tekst.set(k, liveJson);
+        concept[k] = verenig(k, liveKopie, liveJson, rij, tekst);
       }
       if (eerder) {
         antwoord = JSON.parse(uitStore(eerder.antwoord));
@@ -140,9 +143,9 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
     for (const x of standen) {
       const combineer = /Saldi$/.test(x.k) ? saldoSamen(begin.get(x.k)) :
         (/Boekingen$/.test(x.k) ? boekingenSamen : undefined);
-      publiceerCollectie({ dataNu: db.data, sleutel: x.k,
-        basisJson: JSON.stringify(begin.get(x.k)), commitWaarde: x.waarde,
-        commitJson: x.json, versie: x.ver, toegepast, laatsteJson, combineer });
+      publiceerCollectie({ dataNu: db.data, sleutel: x.k, basisJson: tekst.get(x.k) ??
+        JSON.stringify(begin.get(x.k)), commitWaarde: x.waarde, commitJson: x.json,
+        versie: x.ver, toegepast, laatsteJson, combineer, basisOngebruikt: true });
       voorcheck.vergeet(x.k);
     }
     return bestaand ? Object.assign({}, antwoord, { herhaald: true }) : antwoord;

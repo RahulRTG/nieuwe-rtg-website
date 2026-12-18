@@ -78,16 +78,17 @@ function commitWint(basis, commit, live, hb = true, hc = true, hl = true) {
 }
 
 module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
-  commitWaarde, commitJson, versie, toegepast, laatsteJson, combineer }) {
+  commitWaarde, commitJson, versie, toegepast, laatsteJson, combineer, basisOngebruikt }) {
   if (!dataNu || !sleutel || typeof basisJson !== 'string' ||
       typeof commitJson !== 'string' || !toegepast || !laatsteJson) {
     throw new Error('Collectiepublicatie mist data, sleutel, basis of cachekaarten.');
   }
-  const basis = JSON.parse(basisJson);
+  const lui = basisOngebruikt && typeof combineer === 'function';
+  let basis = lui ? null : JSON.parse(basisJson);
   const liveBestaat = heeft(dataNu, sleutel);
   const live = dataNu[sleutel];
-  const samen = typeof combineer === 'function'
-    ? combineer({ basis, live, commit: commitWaarde })
+  const samen = typeof combineer === 'function' ? combineer(lui ? { get basis() {
+    return basis ??= JSON.parse(basisJson); }, live, commit: commitWaarde } : { basis, live, commit: commitWaarde })
     : commitWint(basis, commitWaarde, live, true, true, liveBestaat);
   /* Een ongewijzigde transactie op een nog afwezige live collectie hoort die
      key niet als `undefined`/sentinel aan te maken. saveSqlite serialiseert

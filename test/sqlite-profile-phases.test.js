@@ -27,7 +27,11 @@ test('fasemeting houdt this, parameters, antwoorden en oorspronkelijke fouten in
     assert.throws(() => q.run('fout', 'niet geschreven', 17), e => e === fout);
     assert.equal(db.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get('extra'), antwoord);
     assert.equal(db.prepare('SELECT geheim FROM geheim').get(), antwoord);
+    // de ledenrijen van een omgezette collectie: per collectie, met de lengte van val
+    const deel = db.prepare('INSERT INTO kv_deel(sleutel,deel,id,volg,val) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING');
+    deel.run('trustEvidence', 'blobs', 'a', 0, 'geheim-lid'); deel.run('trustEvidence', 'blobs', 'b', 1, 'xy');
     const uit = meter.drain(), rijen = new Map(uit.rows.map(r => [r.phase, r]));
+    assert.deepEqual([rijen.get('kv_deel.write.trustEvidence').count, rijen.get('kv_deel.write.trustEvidence').storedChars], [2, 12]);
     assert.equal(rijen.get('exec.begin').count, 1);
     assert.equal(rijen.get('exec.begin').connection, rijen.get('kv.write.trustEvidence').connection);
     assert.equal(rijen.get('exec.rollback').failures, 1);

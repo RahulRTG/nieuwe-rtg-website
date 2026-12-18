@@ -1,7 +1,9 @@
 'use strict';
 /* Uitsluitend door de optionele testprofiler te monteren. Geen SQL-tekst,
    parameters, routegegevens of payloads in de meting. Splits native SQLite-
-   tijd in commit, begin, checkpoint en de bekende grote KV-schrijvers. */
+   tijd in commit, begin, checkpoint en de bekende grote KV-schrijvers; van een
+   omgezette collectie (server/db/deelrijen.js) ook haar ledenrijen in kv_deel,
+   als kv_deel.write.<collectie>, want in kv staat dan alleen de kopregel. */
 module.exports = function meetSqlite(sqlite, nu = () => performance.now(), observeer) {
   const db = sqlite.DatabaseSync.prototype, stmt = sqlite.StatementSync.prototype;
   const origineel = { exec: db.exec, prepare: db.prepare, run: stmt.run, get: stmt.get };
@@ -42,16 +44,18 @@ module.exports = function meetSqlite(sqlite, nu = () => performance.now(), obser
     const uit = origineel.prepare.apply(this, args);
     const tekst = typeof args[0] === 'string' ? args[0].trim().toUpperCase() : '';
     const checkpoint = /^PRAGMA WAL_CHECKPOINT\((PASSIVE|FULL|RESTART|TRUNCATE)\);?$/.exec(tekst);
+    const schrijver = /^INSERT INTO (KV|KV_DEEL)\s*\(/.exec(tekst);
     if (checkpoint) statements.set(uit, { phase: 'checkpoint.' + checkpoint[1], connection: verbinding(this) });
-    else if (/^INSERT INTO KV\s*\(/.test(tekst)) statements.set(uit, { phase: 'kv.write', connection: verbinding(this) });
+    else if (schrijver) statements.set(uit, { phase: schrijver[1].toLowerCase() + '.write', connection: verbinding(this) });
     return uit;
   }
   function run(...args) {
     const meting = statements.get(this);
-    if (meting?.phase !== 'kv.write') return origineel.run.apply(this, args);
+    if (meting?.phase !== 'kv.write' && meting?.phase !== 'kv_deel.write') return origineel.run.apply(this, args);
     const naam = collecties.has(args[0]) ? args[0] : 'other';
-    const chars = typeof args[1] === 'string' ? args[1].length : 0;
-    return meet('kv.write.' + naam, meting.connection, origineel.run, this, args, chars);
+    // kv(key,val,...) of kv_deel(sleutel,deel,id,volg,val)
+    const val = args[meting.phase === 'kv.write' ? 1 : 4], chars = typeof val === 'string' ? val.length : 0;
+    return meet(meting.phase + '.' + naam, meting.connection, origineel.run, this, args, chars);
   }
   function get(...args) {
     const meting = statements.get(this);

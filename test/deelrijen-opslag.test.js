@@ -35,8 +35,13 @@
    7. DE POORT (toets 8 van tranche 7): in server/, scripts/ en test/ leest
       niemand val uit kv voor trustEvidence, een bij deelrijen geregistreerde
       naam of een sleutel uit een variabele, behalve kv-lezer en de lijst
-      UITZONDERINGEN met reden. Een nieuwe lezer laat deze toets zakken; een
-      uitzondering die geen of twee regels dekt ook.
+      UITZONDERINGEN met reden. Herkend: SELECT ... FROM kv op een regel, over
+      regels of letterlijken heen ('...' +, een sjabloon), met main.kv, "kv",
+      een alias.* of een kolom uit een variabele. Een registratie telt ook met
+      dubbele aanhalingstekens of als gedestructureerde registreer. Een
+      lezer die zijn SQL anders opbouwt (een tabelnaam uit een variabele,
+      verder dan 300 tekens) ziet de poort niet. Een nieuwe lezer laat deze
+      toets zakken; een uitzondering die geen of twee regels dekt ook.
    En de gesloten kant van het samenstellen: elk ontbrekend of los stuk gooit.
 
    De reeksen komen uit een generator met een vast zaad: geen Math.random.
@@ -609,7 +614,7 @@ const UITZONDERINGEN = [
   ['server/db/audit-sqlite.js', "bron: kv.prepare('SELECT val", 'keten, niet te wijzigen: vorm.eis laat alleen handelingLog, securityLog en apiSpoor door'],
   ['server/db/deelrijen.js', 'const LEES =', 'de motor zelf: kop en rijen in een statement'],
   ['server/db/sqlite.js', 'const rows = kvdb.prepare(', 'de lader van de opslag; stelt samen via deelrijen'],
-  ['server/db/sqlite.js', 'lees: kvdb.prepare(', 'de leesvraag van de opslag; stelt samen via deelrijen'],
+  ['server/db/sqlite.js', 'lees: kvdb.prepare(', 'de leesvraag van de opslag; stelt samen via deelrijen of faalt luid op een kopregel (JSON.parse in de niet-geregistreerde tak)'],
   ['scripts/deelrijen-terug.js', 'const rij = db.prepare(', 'de terugrol: geeft de kopregel aan kvTekst'],
   ['scripts/deelrijen-terug.js', 'substr(val, 1, ?)', 'zoekt de kopregels, leest geen inhoud'],
   ['scripts/droogloop.js', 'length(val)', 'activiteitsbeeld: alleen versie en lengte'],
@@ -631,7 +636,13 @@ const UITZONDERINGEN = [
   ['test/lib/deelrijen-veegkind.js', 'const r = kv.prepare(', 'kijkt of orders en payBoekingen een kopregel dragen'],
   ['test/lib/deelrijen-wereld.js', 'const rij = kv.prepare(', 'de ruwe rij van de proefwereld']
 ];
-const LETTERLIJK = /(['"`])((?:(?!\1)[^\\]|\\.)*?\bSELECT\b(?:(?!\1)[^\\]|\\.)*?\bFROM\s+kv\b(?:(?!\1)[^\\]|\\.)*)\1/gi;
+// FROM kv, ook als main.kv, "kv", `kv` of [kv]; nooit kv_deel of kv_deel_merk.
+const VAN_KV = String.raw`\bFROM\s+(?:main\s*\.\s*)?(?:\\?["\`\[])?kv\b`, IN_KV = new RegExp(VAN_KV, 'i');
+const LETTERLIJK = new RegExp(String.raw`(['"\`])((?:(?!\1)[^\\]|\\.)*?\bSELECT\b(?:(?!\1)[^\\]|\\.)*?` + VAN_KV +
+  String.raw`(?:(?!\1)[^\\]|\\.)*)\1`, 'gi');
+const LOS = new RegExp(String.raw`(?:^|[^/^])\bSELECT\b[^'"\`]*` + VAN_KV, 'i');
+// Leest deze SELECT val? Ook via *, een alias.* of een kolom uit een variabele (${...} of ' + x).
+const LEEST_VAL = /\bval\b|(?:\bSELECT|,|\.)\s*\*|\$\{|['"`]\s*\+\s*[\w$(]/i;
 // De SQL-letterlijken met SELECT ... FROM kv op een regel; een letterlijk in een letterlijk
 // (een kindscript als tekst) wordt uitgepakt. `na`: wat erachter staat, voor de sleutel.
 function lezingen(tekst) {
@@ -640,32 +651,58 @@ function lezingen(tekst) {
     if (/['"`]/.test(m[2].slice(0, m[2].search(/\bSELECT\b/i)))) uit.push(...lezingen(m[2]));
     else uit.push({ sql: m[2], na: tekst.slice(m.index + m[0].length) });
   }
-  const los = /(?:^|[^/^])\bSELECT\b[^'"`]*\bFROM\s+kv\b/i.exec(tekst);
+  const los = LOS.exec(tekst);
   if (!uit.length && los) uit.push({ sql: tekst.slice(los.index), na: '' });
   return uit;
 }
+// Een sleutel uit een sjabloon (${...}) ligt niet vast.
+const vast = ks => ks.map(k => k.includes('${') ? '*' : k);
 // Per lezing van val: de sleutels, of '*' als ze niet letterlijk vastliggen.
 function kvLezingen(regel) {
-  if (/^\s*(\/\/|\*|\/\*)/.test(regel) || !/\bFROM\s+kv\b/i.test(regel)) return [];
+  if (/^\s*(\/\/|\*|\/\*)/.test(regel) || !IN_KV.test(regel)) return [];
   const uit = [];
   for (const { sql, na } of lezingen(regel)) {
-    if (/\$\d|::|\bweg\b/.test(sql) || /\.query\(|psql\(/.test(regel) || !/\bval\b|\bSELECT\s+\*|,\s*\*/i.test(sql)) continue;
+    if (/\$\d|::|\bweg\b/.test(sql) || /\.query\(|psql\(/.test(regel) || !LEEST_VAL.test(sql)) continue;
     const lit = /\bkey\s*=\s*'([^']*)'/i.exec(sql), lijst = /\bkey\s+IN\s*\(\s*('[^']*'(?:\s*,\s*'[^']*')*)\s*\)/i.exec(sql);
     const arg = /\bkey\s*=\s*\?/i.test(sql) && /^\s*\)?\s*(?:\.(?:get|all|iterate)\(\s*|,\s*)(['"])([^'"]*)\1\s*[,)]/.exec(na);
-    uit.push(lit ? [lit[1]] : lijst ? lijst[1].split(',').map(s => s.trim().slice(1, -1)) : arg ? [arg[2]] : ['*']);
+    uit.push(vast(lit ? [lit[1]] : lijst ? lijst[1].split(',').map(s => s.trim().slice(1, -1)) : arg ? [arg[2]] : ['*']));
   }
   return uit;
 }
+/* Een SELECT ... FROM kv die de regel-voor-regelherkenning niet ziet: over regels
+   heen ('...' +, een sjabloon over meerdere regels) of over letterlijken heen op een
+   regel. Zonder letterlijke sleutel direct erachter is de sleutel '*'. */
+const OVER = new RegExp(String.raw`\bSELECT\b((?:(?!\b(?:SELECT|FROM)\b)[\s\S]){0,300}?)` + VAN_KV, 'gi');
+function gesplitst(src) {
+  const uit = [];
+  for (const m of src.matchAll(OVER)) {
+    const voor = src.slice(0, m.index), eind = m.index + m[0].length;
+    const inSjabloon = (voor.match(/`/g) || []).length % 2 === 1, eenRegel = !m[0].includes('\n');
+    if (!/['"`]/.test(m[1]) && (eenRegel || !inSjabloon)) continue;
+    const van = voor.lastIndexOf('\n') + 1, tot = src.indexOf('\n', eind), regel = src.slice(van, tot < 0 ? src.length : tot);
+    const ervoor = src.slice(voor.lastIndexOf('\n', van - 2) + 1, van), na = src.slice(eind, eind + 300).replace(/(['"`])\s*\+\s*(['"`])/g, '');
+    if (eenRegel && kvLezingen(regel).length) continue;
+    // proza: een commentaarteken voor SELECT of voor FROM kv op zijn regel
+    const opmerking = i => /^\s*(\*|\/\*)|\/\//.test(src.slice(src.lastIndexOf('\n', i - 1) + 1, i));
+    if (opmerking(m.index) || opmerking(m.index + m[0].search(/\bFROM\b/i)) || /\.query\(|psql\(/.test(ervoor + regel) || /^[^;]*?(\$\d|::)/.test(na) || !LEEST_VAL.test('SELECT' + m[1])) continue;
+    const lit = /^\s*(?:\w+\s+)?WHERE\s+(?:\w+\.)?key\s*=\s*'([^']*)'/i.exec(na);
+    const arg = /^\s*(?:\w+\s+)?WHERE\s+(?:\w+\.)?key\s*=\s*\?\s*['"`]\s*\)\s*\.(?:get|all|iterate)\(\s*(['"])([^'"]*)\1\s*[,)]/i.exec(na);
+    uit.push({ nr: voor.split('\n').length, regel, sleutels: vast(lit ? [lit[1]] : arg ? [arg[2]] : ['*']) });
+  }
+  return uit;
+}
+// Registreerbaar: trustEvidence plus elke registreer('naam') in een bestand onder server/ dat deelrijen kent.
+const REGISTREER = /\bregistreer\(\s*(['"`])((?:(?!\1)[^\\$])+)\1/g;
 function poort(bronnen) {
   const reg = new Set(['trustEvidence']);
-  for (const [rel, src] of bronnen) if (rel.startsWith('server/')) for (const m of src.matchAll(/deelrijen\w*\.registreer\(\s*'([^']+)'/g)) reg.add(m[1]);
+  for (const [rel, src] of bronnen)
+    if (rel.startsWith('server/') && /\bdeelrijen\w*\.registreer\(|require\([^)]*\bdeelrijen['"`]\s*\)/.test(src)) for (const m of src.matchAll(REGISTREER)) reg.add(m[2]);
   const direct = [];
   for (const [rel, src] of bronnen) {
-    if (rel === 'server/db/kv-lezer.js' || !/\bFROM\s+kv\b/i.test(src)) continue;
-    src.split('\n').forEach((regel, i) => {
-      for (const sleutels of kvLezingen(regel))
-        if (sleutels.some(k => k === '*' || reg.has(k))) direct.push({ plek: rel + ':' + (i + 1), rel, regel, sleutels });
-    });
+    if (rel === 'server/db/kv-lezer.js' || !IN_KV.test(src)) continue;
+    const zet = (nr, regel, sleutels) => { if (sleutels.some(k => k === '*' || reg.has(k))) direct.push({ plek: rel + ':' + nr, rel, regel, sleutels }); };
+    src.split('\n').forEach((regel, i) => { for (const sleutels of kvLezingen(regel)) zet(i + 1, regel, sleutels); });
+    for (const g of gesplitst(src)) zet(g.nr, g.regel, g.sleutels);
   }
   const telling = UITZONDERINGEN.map(([rel, stuk]) => direct.filter(d => d.rel === rel && d.regel.includes(stuk)).length);
   return {
@@ -713,4 +750,28 @@ test('de poort: geen directe kv-lezing van een registreerbare of willekeurige sl
   const reg = met('server/db/nieuw.js', "deelrijen.registreer('orders', { lijst: 'lijst' });\nx.prepare('SELECT val $ WHERE key = ?').get('orders');");
   assert.equal(poort(reg).reg.has('orders'), true);
   assert.deepEqual(poort(reg).onverklaard, ['server/db/nieuw.js:3 [orders]']);
+  // over regels en letterlijken heen, en elke schrijfwijze van de tabel (@KV, @MAIN, @Q)
+  const plaats = tekst => tekst.replace(/@(KV|MAIN|Q)/g, (x, v) => 'FROM ' + { KV: 'kv', MAIN: 'main.kv', Q: '"kv"' }[v]);
+  const nieuw = (tekst, rel = 'scripts/nieuw.js') => poort(new Map([...echt, [rel, plaats(tekst)]])).onverklaard;
+  const vangt = [
+    ["const rijen = db.prepare('SELECT key, val ' +\n  '@KV WHERE deleted = 0').all();", 1],
+    ["db.prepare('SELECT key, val ' + '@KV').all();", 1],
+    ['const rijen = db.prepare(`\n  SELECT key, val\n  @KV\n  WHERE deleted = 0`).all();', 2],
+    ['db.prepare(`SELECT ${kol} @KV WHERE key = ?`).get(naam);', 1],
+    ["db.prepare('SELECT ' + kol + ' @KV WHERE key = ?').get(naam);", 1],
+    ["db.prepare(`SELECT val @KV WHERE key = '${naam}'`).get();", 1],
+    ["db.prepare('SELECT val @MAIN WHERE key = ?').get(k);", 1],
+    ["db.prepare('SELECT val @Q WHERE key = ?').get(k);", 1],
+    ["db.prepare('SELECT k.* @KV k WHERE k.key = ?').get(k);", 1],
+    ["db.prepare('SELECT val ' +\n  \"@KV WHERE key = 'trustEvidence'\").get();", 1]
+  ];
+  for (const [tekst, nr] of vangt) assert.deepEqual(nieuw(tekst), ['scripts/nieuw.js:' + nr + ' [*]'].map(x => tekst.includes('trustEvidence') ? x.replace('*', 'trustEvidence') : x), tekst);
+  const laat = ["db.prepare('SELECT key ' +\n  '@KV').all();", "db.prepare('SELECT val @KV_deel WHERE sleutel = ?').get(k);", '// SELECT key, val\n// @KV',
+    'await pool.query(`SELECT val\n  @KV WHERE key = $1`, [k]);', "db.prepare('SELECT val ' +\n '@KV WHERE key = ?').get('gewoon');"];
+  for (const tekst of laat) assert.deepEqual(nieuw(tekst), [], tekst);
+  // een registratie met dubbele aanhalingstekens of via een gedestructureerde registreer
+  for (const r of ["deelrijen.registreer(\"orders\", { lijst: 'lijst' });", "const { registreer } = require('./deelrijen');\nregistreer('orders', {});"]) {
+    const uit = poort(new Map([...echt, ['server/db/nieuw.js', plaats(r + "\nx.prepare('SELECT val @KV WHERE key = ?').get('orders');")]]));
+    assert.deepEqual([uit.reg.has('orders'), uit.onverklaard], [true, ['server/db/nieuw.js:' + (r.split('\n').length + 1) + ' [orders]']], r);
+  }
 });

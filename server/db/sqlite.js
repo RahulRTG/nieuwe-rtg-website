@@ -43,6 +43,9 @@ function sqliteInit() {
   // deze grens in plaats van op zijn hoogste stand te blijven staan. Zonder dit
   // groeide store.db-wal tot een paar MB en werd elke start onnodig traag.
   kvdb.exec('PRAGMA journal_size_limit=' + Number(process.env.RTG_SQLITE_WAL_MAX || 8 * 1024 * 1024));
+  // 16 MiB paginacache: de duurzame bundel van een N150-betaling (8,5 MB) liep
+  // met 2 MiB over; replay 36,4-42,2 -> 29,4-34,9 ms CPU.
+  kvdb.exec('PRAGMA cache_size=-16384');
   /* HET SCHEMA IN EEN SCHRIJFTRANSACTIE. De kolom `deleted` wordt toegevoegd
      als PRAGMA table_info hem nog niet ziet -- kijken en dan doen. Twee servers
      die tegelijk opkomen op een gedeelde database zagen allebei "nog niet", en

@@ -13,7 +13,11 @@
       commit stellen de rijen de levende tekst samen, is het aantal geschreven
       ledenrijen het aantal gewijzigde leden (orakel uit de tekst van de vorige
       commit), houdt laatsteJson alleen de kopregel en is het memo wat de rijen
-      zeggen. Het orakel in de motor (RTG_DEELRIJEN_ORAKEL=1) kijkt mee.
+      zeggen. Het orakel in de motor (RTG_DEELRIJEN_ORAKEL=1) kijkt mee. Dat het
+      meldt, is getoetst in drie vormen: voor de commit een verkeerde
+      planlengte, na een gewone save een plan dat een rij vergeet, en na een
+      samengevoegde save een ledenrij met een andere tekst van dezelfde lengte
+      (een geval met de hand en 51 uit de generator).
    2. DE OPSTARTMIGRATIE: een blob wordt kopregel plus rijen met een verse
       versie; een blob die de codec niet letterlijk terugkrijgt blijft staan,
       met een waarschuwing en een tel, en blijft in dat proces een blob; een
@@ -163,6 +167,83 @@ test('het orakel in de motor slaat aan als de schijf niet de bedoelde tekst same
   try { assert.throws(() => w.db.save(['proefNest']), /deelrijen-orakel: proefNest wijkt af/); }
   finally { w.deelrijen.plan = echtPlan; }
   assert.deepEqual(opSchijf(w, 'proefNest'), voor, 'niets gecommit');
+});
+
+/* Het orakel na een SAMENGEVOEGDE save (server/db/sqlite-deelrijen.js, samenvoeg en orakel). De twee
+   toetsen hierboven en bij deel 9 lopen door de gewone save; de slotkeuring liet zien dat het orakel in
+   deze route uit kon zonder dat een toets zakte. De route: A bewaart, B neemt over, zet een lid en
+   bewaart; A zet een lid en bewaart ZONDER poll, dus A's save voegt samen en legt de schijf naast
+   JSON.stringify van die samenvoeging. Met `kies` krijgt in de transactie van A's save een ledenrij een
+   andere geldige tekst van DEZELFDE lengte (een wikkel om deelrijen.schrijf, zonder sleutel is de rij de
+   tekst zelf): de lengtecontrole ziet dat niet, alleen de vergelijking van de tekst. Het orakel meldt na
+   de COMMIT; de vervalste rij staat er dan. */
+const evenLang = t => {
+  const n = t.length, keus = n === 1 ? ['8', '9'] : n === 2 ? ['[]', '{}'] : ['x', 'y'].map(c => '"' + c.repeat(n - 2) + '"');
+  return keus[0] === t ? keus[1] : keus[0];
+};
+function samengevoegdeSave(t, naam, begin, kies) {
+  const map = nieuweMap(t), A = laadWereld(map), B = laadWereld(map), warn = console.warn;
+  console.warn = () => {}; // de melder van merge3 (twee lijsten zonder id botsen)
+  try {
+    A.d()[naam] = begin;
+    A.db.save([naam]); B.poll();
+    zetMerk(B.d(), naam, 'vanB'); B.db.save([naam]);
+    zetMerk(A.d(), naam, 'vanA');
+    let vervalst = null;
+    if (kies) {
+      const echt = A.deelrijen.schrijf, S = A.deelrijen.SKELET;
+      A.deelrijen.schrijf = (kv, p) => {
+        const n = echt(kv, p);
+        const rijen = kv.prepare('SELECT deel, id, val FROM kv_deel WHERE sleutel = ? ORDER BY deel, id').all(naam).filter(x => !(x.deel === S && x.id === S));
+        if (!rijen.length) return n;
+        const rij = kies(rijen), nep = evenLang(rij.val);
+        assert.equal(kv.prepare('UPDATE kv_deel SET val = ? WHERE sleutel = ? AND deel = ? AND id = ?').run(nep, naam, rij.deel, rij.id).changes, 1);
+        vervalst = { deel: rij.deel, id: rij.id, was: rij.val, nep };
+        return n;
+      };
+    }
+    let fout = null;
+    try { A.db.save([naam]); } catch (e) { fout = e; }
+    const s = opSchijf(A, naam);
+    return { fout, vervalst, vorm: s.vorm, schijf: s.tekst, samen: JSON.stringify(A.d()[naam]), delen: s.kop ? A.deelrijen.leesKop(s.kop).delen : [] };
+  } finally { console.warn = warn; sluit(A); sluit(B); }
+}
+test('het orakel na een samengevoegde save: een ledenrij met een andere tekst van dezelfde lengte meldt het, zonder vervalsing zwijgt het', t => {
+  const schoon = samengevoegdeSave(t, 'proefKaart', { a: { n: 1 } }, null);
+  assert.deepEqual([schoon.fout, schoon.vorm, schoon.schijf, schoon.samen], [null, 'rijen', '{"a":{"n":1},"vanA":{"merk":"vanA"},"vanB":{"merk":"vanB"}}', schoon.schijf]);
+  const uit = samengevoegdeSave(t, 'proefKaart', { a: { n: 1 } }, rijen => rijen.find(x => x.id === 'a'));
+  assert.deepEqual(uit.vervalst, { deel: '', id: 'a', was: '{"n":1}', nep: '"xxxxx"' });
+  assert.match(String(uit.fout && uit.fout.message), /^deelrijen-orakel: proefKaart wijkt af$/);
+  // de commit staat er: op schijf de vervalste rij, in het geheugen de samenvoeging; even lang, andere tekst
+  assert.deepEqual([uit.schijf, uit.samen], ['{"a":"xxxxx","vanA":{"merk":"vanA"},"vanB":{"merk":"vanB"}}', schoon.schijf]);
+  // zonder orakel is dezelfde vervalste save stil (de beproeving zet de vlag nooit)
+  process.env.RTG_DEELRIJEN_ORAKEL = '';
+  try { assert.equal(samengevoegdeSave(t, 'proefKaart', { a: { n: 1 } }, rijen => rijen.find(x => x.id === 'a')).fout, null); }
+  finally { process.env.RTG_DEELRIJEN_ORAKEL = '1'; }
+});
+/* Dezelfde route uit de generator: 60 collecties uit collectie() (een nest, een kaart, een lijst, met
+   delen die ontbreken of het verkeerde type hebben), en per collectie een geseede ledenrij die vervalst
+   wordt. Zonder ledenrij (niets gesplitst) valt er niets te vervalsen; die gevallen tellen apart. */
+test('het orakel na een samengevoegde save, geseed: in elke van de 60 collecties uit de generator die een ledenrij heeft, meldt het een vervalste ledenrij van dezelfde lengte', t => {
+  const tel = { gemeld: 0, zonderLeden: 0, proefNest: 0, proefKaart: 0, proefLijst: 0, wortel: 0, genest: 0, eigenLid: 0 };
+  for (let n = 0; n < 60; n++) {
+    const maak = () => { zetTeller(0); return collectie(zaad(7100 + n)); };
+    const [naam, begin] = maak(), plek = 'zaad ' + (7100 + n) + ' ' + naam;
+    const schoon = samengevoegdeSave(t, naam, begin, null);
+    assert.deepEqual([schoon.fout, schoon.vorm, schoon.schijf], [null, 'rijen', schoon.samen], plek + ': zonder vervalsing zwijgt het orakel');
+    const kr = zaad(9100 + n), uit = samengevoegdeSave(t, naam, maak()[1], rijen => rijen[Math.floor(kr() * rijen.length)]);
+    if (!uit.vervalst) {
+      assert.deepEqual([uit.fout, uit.delen, uit.schijf], [null, [], schoon.schijf], plek + ': niets gesplitst, niets vervalst');
+      tel.zonderLeden++;
+      continue;
+    }
+    assert.match(String(uit.fout && uit.fout.message), new RegExp('^deelrijen-orakel: ' + naam + ' wijkt af$'), plek + ' ' + JSON.stringify(uit.vervalst));
+    assert.deepEqual([uit.samen, uit.schijf.length, uit.schijf === uit.samen], [schoon.samen, uit.samen.length, false], plek + ': even lang, andere tekst');
+    tel.gemeld++; tel[naam]++;
+    tel[uit.vervalst.deel === '' ? 'wortel' : uit.vervalst.deel.includes('.') ? 'genest' : 'eigenLid']++;
+  }
+  t.diagnostic(JSON.stringify(tel));
+  for (const [k, n] of Object.entries(tel)) assert.ok(n > 0, k + ' kwam niet voor: ' + JSON.stringify(tel));
 });
 
 /* JSON.rawJSON in een omgezette collectie (de aanval van ronde 2, p15 en p16). Het blobpad

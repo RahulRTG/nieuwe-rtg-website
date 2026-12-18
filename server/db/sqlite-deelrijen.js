@@ -17,8 +17,11 @@
    een blob blijft.
 
    NA DE COMMIT krijgt het memo het plan, in ./sqlite-save.js meteen naast
-   laatsteJson (een ROLLBACK komt daar nooit). Als laatste kijkt het
-   toetsorakel of de schijf de bedoelde tekst samenstelt.
+   laatsteJson (een ROLLBACK komt daar nooit). Als laatste legt het
+   toetsorakel de schijf naast de bedoelde tekst: na een gewone save de tekst
+   van de levende collectie, na een samenvoeging JSON.stringify van de
+   samenvoeging. Getoetst met een vergeten rij (gewone save) en met een rij
+   van dezelfde lengte (samenvoeging), in test/deelrijen-sqlite.test.js.
 
    DE COLLECTIEPOORT (./collectie-sqlite.js) leest en schrijft zo'n collectie
    door dezelfde codec, onder haar eigen BEGIN IMMEDIATE, en nooit JSON.parse

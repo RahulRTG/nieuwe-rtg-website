@@ -50,13 +50,16 @@ function samenvoeg({ kvdb, db, k, p, m, laatsteJson, merge3, ser, voorcheck }) {
     return { j };
   }
   const uit = { m: hun.memo, p: deelrijen.plan(k, samen, hun.memo, ser) };
+  // de bedoelde tekst is hier die van de samenvoeging zelf, zoals bij een blob
+  uit.p.bedoeld = () => JSON.stringify(samen);
   voorcheck.onthoud(k, uit.p.lengte, samen);
   return uit;
 }
 
 // vastgelegd: [k, kopregel of json, versie, plan, memo] uit de save
 function orakel(vastgelegd, kvdb, db, mutaties) {
-  for (const [k, , , p] of vastgelegd) if (p) deelrijen.orakel(kvdb, k, () => mutaties.serialiseerVoorOpslag(db.data[k], k), p.lengte);
+  for (const [k, , , p] of vastgelegd)
+    if (p) deelrijen.orakel(kvdb, k, p.bedoeld || (() => mutaties.serialiseerVoorOpslag(db.data[k], k)), p.lengte);
 }
 
 /* Zonder deelMemo (een poort die in een toets los is opgebouwd) kent dit proces

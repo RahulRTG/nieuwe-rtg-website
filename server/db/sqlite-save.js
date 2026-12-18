@@ -75,7 +75,7 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
     try {
       for (let [k, j, p] of gewijzigd) {
         let m = deelMemo.get(k);
-        const ser = lid => mutaties.serialiseerVoorOpslag(lid, k);
+        const ser = lid => mutaties.serialiseerLid(lid, k);
         /* De oude inhoud is alleen nodig bij een externe wijziging. Haal voor
            eigen versies geen grote JSON/ciphertext naar JS om die weg te gooien.
            Beide lezingen vallen onder hetzelfde BEGIN IMMEDIATE-schrijfslot. */

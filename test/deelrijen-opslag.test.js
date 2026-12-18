@@ -345,6 +345,27 @@ test('plan: vreemde vormen blijven bytegelijk en worden niet gesplitst', () => {
   assert.deepEqual([zelfde.delen, zelfde.skelet, zelfde.zet.length], [[], '{"kaart":{"a":1},"z":1.0}', 0]);
 });
 
+/* De save geeft het plan per lid serialiseerLid mee (server/db/mutatietracker.js). Die moet voor
+   elk lid de tekst geven die JSON.stringify er in de hele tekst voor neerzet; de hele tekst
+   pelt alleen de wortel, een lid blijft dus zoals het in de container staat. */
+test('serialiseerLid geeft de tekst van JSON.stringify: voor een ruw lid, een bevroren fragment, een lid dat een trackerproxy is en een proxy dieper in een lid, ook onder de naam trustEvidence', () => {
+  const tracker = require('../server/db/mutatietracker'), { certifieer } = require('../server/lib/immutable-json');
+  const { isProxy } = require('node:util').types;
+  const vast = Object.freeze({ id: 'f', in: Object.freeze([1, 'a', null]) });
+  assert.equal(certifieer(vast), true);
+  const data = tracker.bewaak({ c: { a: { x: JSON.rawJSON('1.0') }, b: vast, d: { t: new Date(0) } } });
+  const ref = data.c.a;   // een gelezen verwijzing
+  assert.equal(isProxy(ref), true);
+  const leden = [{ x: JSON.rawJSON('1.0') }, ref, { in: ref }, [ref, 1], vast, data.c.b, { v: vast, w: [vast] }, data.c.d,
+    [1, undefined, () => 1], 'tekst', -0, null, undefined];
+  for (const naam of ['trustEvidence', 'andere']) for (const lid of leden) assert.equal(tracker.serialiseerLid(lid, naam), JSON.stringify(lid), naam);
+  // waar het om gaat: achter de proxy is de JSON.rawJSON een gewoon object, en zo staat hij ook in de hele tekst
+  for (const naam of ['trustEvidence', 'andere'])
+    assert.deepEqual([{ x: JSON.rawJSON('1.0') }, ref, { in: ref }].map(lid => tracker.serialiseerLid(lid, naam)),
+      ['{"x":1.0}', '{"x":{"rawJSON":"1.0"}}', '{"in":{"x":{"rawJSON":"1.0"}}}']);
+  assert.equal(tracker.serialiseerVoorOpslag(data.c, 'andere'), '{"a":{"x":1.0},"b":' + JSON.stringify(vast) + ',"d":{"t":"1970-01-01T00:00:00.000Z"}}');
+});
+
 /* ---------- 3. de gebonden kluis ---------- */
 test('kluis: gebonden versleuteling opent alleen op dezelfde plek; zonder sleutel platte tekst', () => {
   const met = motor(SLEUTEL), zonder = motor(null), D = met.deelrijen;

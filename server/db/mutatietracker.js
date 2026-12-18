@@ -53,6 +53,13 @@ function serialiseerVoorOpslag(waarde, collectie) {
    JSON.rawJSON een gewoon object ({"rawJSON":"1.0"} in plaats van 1.0). Het
    plan leest alleen; geschreven wordt er altijd via de proxy. */
 const ruwVoorOpslag = waarde => ruw(waarde);
+/* Een LID van die target, voor hetzelfde plan: de tekst die JSON.stringify er
+   in de hele tekst voor neerzet, dus NIET gepeld. Een lid kan zelf een
+   trackerproxy zijn (een gelezen verwijzing in een nieuw objectletterlijk,
+   de uitkomst van filter of spread, wat merge3 van onze kant teruggeeft); de
+   hele tekst gaat er dan ook door de proxy heen. */
+const serialiseerLid = (lid, collectie) => collectie === 'trustEvidence'
+  ? require('../lib/immutable-json').serialiseer(lid) : JSON.stringify(lid);
 
 function meld(wortel, naam, voor, na) {
   if (wortel !== actieveWortel || typeof naam !== 'string') return;
@@ -175,4 +182,4 @@ function vergeet(naam) { vuil.delete(String(naam)); }
 function isBewaakt(data) { try { return !!(data && data[BEWAAKT]); } catch (e) { return false; } }
 
 module.exports = { bewaak, snapshot, bevestig, vergeet, isBewaakt, voegWaarnemerToe,
-  serialiseerVoorOpslag, ruwVoorOpslag, BEWAAKT, NIET_VOLGEN, lengte };
+  serialiseerVoorOpslag, ruwVoorOpslag, serialiseerLid, BEWAAKT, NIET_VOLGEN, lengte };

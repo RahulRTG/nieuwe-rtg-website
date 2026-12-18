@@ -9,8 +9,8 @@
    nagekeken, want die eigenaar schrijft het zelf weg.
 
    Een omgezette collectie (./deelrijen.js: geregistreerd en niet als blob
-   bekend; dan lukte haar migratie niet) krijgt een plan per lid tegen het
-   memo in plaats van de tekstvergelijking. */
+   bekend; dan mislukte haar migratie) krijgt een plan per lid tegen het
+   memo, geen tekstvergelijking. */
 'use strict';
 // Sleutels van het doel onder de begrotingswikkel, zonder val per collectie.
 const { collectieSleutels } = require('../opzet/begroting');
@@ -51,9 +51,9 @@ module.exports = function maakSaveplan({ db, mutaties, voorcheck, deelMemo }) {
          proxy-getvallen tijdens een volledige veiligheidsronde. */
       if (generaties.has(k)) nagekeken.push(generaties.get(k));
       if (deelrijen.geregistreerd(k) && !(laatsteJson.has(k) && !deelrijen.isKop(laatsteJson.get(k)))) {
-        const ser = lid => mutaties.serialiseerVoorOpslag(lid, k), p = deelrijen.plan(k, mutaties.ruwVoorOpslag(db.data[k]), deelMemo.get(k), ser);
+        const p = deelrijen.plan(k, mutaties.ruwVoorOpslag(db.data[k]), deelMemo.get(k), lid => mutaties.serialiseerLid(lid, k));
         voorcheck.onthoud(k, p.lengte, db.data[k], nu);
-        deelrijen.orakel(null, k, () => ser(db.data[k]), p.lengte);
+        deelrijen.orakel(null, k, () => mutaties.serialiseerVoorOpslag(db.data[k], k), p.lengte);
         if (p.nodig) gewijzigd.push([k, null, p]);
         continue;
       }

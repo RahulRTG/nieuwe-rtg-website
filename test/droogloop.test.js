@@ -95,3 +95,55 @@ test('9 het beeld ziet een schrijfronde die de lengte niet verandert', () => {
   assert.deepStrictEqual(verschil(voor, na), ['store.db:agendas'],
     'gelijke lengte, andere inhoud: zonder het versienummer is dit onzichtbaar');
 });
+
+/* MUTATIE (december 2026). Het inhoudsbeeld las alle rijen in een keer via kvTeksten van
+   server/db/kv-lezer.js; een enkele rij die niet te ontsleutelen was, of een kv zonder de
+   kolom deleted, liet zo de hele boek stil wegvallen. De herstelproef zakte erop (null) en de
+   crashproef zag dan "geen verschil". Nu telt elke rij apart, een onleesbare met haar ruwe val. */
+test('10 het inhoudsbeeld telt per rij: een onleesbare rij laat de rest staan', () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const os = require('os');
+  const { inhoudsBeeld } = require('../scripts/droogloop');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-droogloop-toets-'));
+  try {
+    const db = new DatabaseSync(path.join(map, 'store.db'));
+    // zonder deleted, zoals een oude toetsopslag; en een rij die zonder sleutel niet opengaat
+    db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0)');
+    db.exec("INSERT INTO kv VALUES ('agendas','[1,2]',4), ('geheim','RTGENC1:onleesbaar',5)");
+    const voor = inhoudsBeeld(map);
+    assert.deepStrictEqual(Object.keys(voor || {}).sort(), ['store.db:agendas', 'store.db:geheim']);
+    db.exec("UPDATE kv SET val='RTGENC1:ook onleesbaar' WHERE key='geheim'");
+    db.exec("UPDATE kv SET ver=6 WHERE key='agendas'");   // alleen de versie: de inhoud bleef
+    const na = inhoudsBeeld(map);
+    db.close();
+    assert.deepStrictEqual(verschil(voor, na), ['store.db:geheim']);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* Een omgezette collectie (server/db/deelrijen.js) draagt in kv een kopregel met haar versie.
+   Het inhoudsbeeld telt de samengestelde tekst: heen en terug is dan weer gelijk. */
+test('11 het inhoudsbeeld van een omgezette collectie is haar tekst, niet de kopregel', () => {
+  const { DatabaseSync } = require('node:sqlite');
+  const os = require('os');
+  const { inhoudsBeeld } = require('../scripts/droogloop');
+  const D = require('../server/db/deelrijen');
+  D.registreer('droogKaart', { '': 'kaart' });
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-droogloop-toets-'));
+  try {
+    const db = new DatabaseSync(path.join(map, 'store.db'));
+    db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0)');
+    D.schema(db);
+    const zet = (v, x) => {
+      db.exec('BEGIN');
+      const p = D.plan('droogKaart', x, null);
+      D.schrijf(db, p);
+      db.prepare('INSERT INTO kv VALUES(?,?,?,0) ON CONFLICT(key) DO UPDATE SET val=excluded.val, ver=excluded.ver').run('droogKaart', D.maakKop(v, p.delen), v);
+      db.exec('COMMIT');
+    };
+    zet(1, { a: 1 }); const heen = inhoudsBeeld(map);
+    zet(2, { a: 2 }); const anders = inhoudsBeeld(map);
+    zet(3, { a: 1 }); const terug = inhoudsBeeld(map);
+    db.close();
+    assert.deepStrictEqual([verschil(heen, anders), verschil(heen, terug)], [['store.db:droogKaart'], []]);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});

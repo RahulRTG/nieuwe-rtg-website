@@ -618,6 +618,7 @@ const UITZONDERINGEN = [
   ['scripts/deelrijen-terug.js', 'const rij = db.prepare(', 'de terugrol: geeft de kopregel aan kvTekst'],
   ['scripts/deelrijen-terug.js', 'substr(val, 1, ?)', 'zoekt de kopregels, leest geen inhoud'],
   ['scripts/droogloop.js', 'length(val)', 'activiteitsbeeld: alleen versie en lengte'],
+  ['scripts/droogloop.js', "for (const r of db.prepare('SELECT key, val", 'inhoudsbeeld: elke val gaat door kvTekst van kv-lezer; alleen een onleesbare rij telt ruw'],
   ['scripts/lib/voltooiwereld.js', 'val LIKE ?1', 'zoekt bewust in de ruwe bytes van kv en kv_deel'],
   ['test/audit-sqlite-weerbaar.test.js', 'p.codec.decode(', 'handelingLog door de auditcodec'],
   ['test/collectie-meervoudig-sqlite.test.js', 'lees: kv.prepare(', 'tweeling van de opslag op een eigen kv zonder kv_deel'],

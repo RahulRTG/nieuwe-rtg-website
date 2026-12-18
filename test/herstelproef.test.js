@@ -42,7 +42,7 @@ function nepwereld(gedrag) {
   const { DatabaseSync } = require('node:sqlite');
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herstelproef-toets-'));
   const db = new DatabaseSync(path.join(map, 'store.db'));
-  db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0)');
+  db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0)');
   let inhoud = [];
   const schrijf = () => {
     db.exec("INSERT INTO kv (key,val,ver) VALUES ('dingen','" + JSON.stringify(inhoud) +
@@ -198,7 +198,7 @@ test('13. een terugweg die niets doet op een GERADEN sleutel is geen beschuldigi
   const { DatabaseSync } = require('node:sqlite');
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herstelproef-gok-'));
   const db = new DatabaseSync(path.join(map, 'store.db'));
-  db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0)');
+  db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0)');
   let items = [];
   const echt = global.fetch;
   global.fetch = async (url, opties) => {

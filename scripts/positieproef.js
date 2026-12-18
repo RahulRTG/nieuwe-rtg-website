@@ -88,10 +88,14 @@ function zoekMerken(waarde, pad, uit) {
 }
 
 /* De opslag van de wegwerpserver lezen. Zonder RTG_ENC_KEY staat hij als leesbare
-   JSON in de kv-tabel (server/db/sqlite.js); is hij toch versleuteld, dan zegt
-   de proef dat en telt hij die collectie niet als leeg. De tekst via
+   JSON in de kv-tabel (server/db/sqlite.js). De tekst komt via
    server/db/kv-lezer.js: van een omgezette collectie (server/db/deelrijen.js)
-   staat in kv alleen een kopregel. */
+   staat in kv alleen een kopregel, en haar leden tellen mee onder haar sleutel.
+   kvTeksten leest alles of niets: een rij die niet opent (versleuteld terwijl
+   de sleutel hier ontbreekt) of een omgezette collectie die niet samen te
+   stellen is, laat leesOpslag gooien, en de proef stopt daar. Op `onleesbaar`
+   komt alleen een rij die wel opent maar geen JSON is; die telt niet als leeg.
+   (test/deelrijen-opslag.test.js legt beide vast.) */
 function leesOpslag(datamap) {
   const bestand = path.join(datamap, 'store.db');
   if (!fs.existsSync(bestand)) return { fout: 'geen store.db in de datamap' };
@@ -275,4 +279,4 @@ if (require.main === module) {
   }).catch(e => { console.error(e && e.stack || e); process.exit(2); });
 }
 
-module.exports = { meet, tel, zoekMerken, isMerk, MERK };
+module.exports = { meet, tel, zoekMerken, isMerk, MERK, leesOpslag };

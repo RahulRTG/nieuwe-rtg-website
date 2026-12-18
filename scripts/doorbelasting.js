@@ -226,8 +226,13 @@ function norm() {
 }
 
 /* ---------- B2. de werkelijkheid ---------- */
-function euros() {
-  const bron = path.join(WORTEL, 'server/data/store.db');
+/* `bron`: het pad van de opslag (een toets geeft een eigen bestand). kvTeksten
+   leest alles of niets. Een omgezette collectie (server/db/deelrijen.js) telt
+   mee zoals dezelfde tekst als blob. Is een rij niet te openen of een omgezette
+   collectie niet samen te stellen, dan meldt deze meter GEEN ENKEL bedrag, ook
+   niet uit de rijen die wel leesbaar zijn, en zegt hij waarom
+   (test/deelrijen-opslag.test.js). */
+function euros(bron = path.join(WORTEL, 'server/data/store.db')) {
   if (!fs.existsSync(bron)) {
     return { noemerCenten: 0, rijen: 0, perKlasse: null,
       waaromGeen: 'er is geen server/data/store.db -- deze meter verzint geen bedragen' };
@@ -475,7 +480,7 @@ function druk(u) {
   }
 }
 
-module.exports = { meet, deelIn, KLASSEN, BEDRAG, HERKOMST, DOEL };
+module.exports = { meet, deelIn, euros, KLASSEN, BEDRAG, HERKOMST, DOEL };
 
 if (require.main === module) {
   const u = meet();

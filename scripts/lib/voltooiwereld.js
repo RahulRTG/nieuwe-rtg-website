@@ -181,7 +181,10 @@ async function maakWereld(naam, eigenEnv, opties = {}) {
      server (zonder RTG_ENC_KEY is dat een doorgeefluik). Elke rij van elke
      tabel in elk .db-bestand van de datamap; bij de kv-opslag de sleutel erbij,
      zodat de uitslag zegt WELKE collectie het draagt (samengesteld via
-     server/db/kv-lezer.js, dus ook de leden die in kv_deel staan). Een kluis- of
+     server/db/kv-lezer.js, dus ook de leden die in kv_deel staan). kvTeksten
+     leest alles of niets: een kv-rij die niet opent of een omgezette collectie
+     die niet samen te stellen is, laat vindInOpslag gooien, en het scenario
+     stopt daar; er is dan geen uitslag "niet gevonden". Een kluis- of
      auditspoor telt mee als vindplaats: dat het daar staat is waar, en een
      scenario dat "weg" bewijst, moet zelf zeggen welke vindplaats het bedoelt. */
   function vindInOpslag(merk) {

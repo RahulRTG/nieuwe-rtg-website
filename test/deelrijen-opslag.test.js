@@ -691,6 +691,52 @@ test('kv-lezer leest kop en rijen uit een momentopname (via een pad of een open 
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* kvTeksten leest alles of niets. Twee gereedschappen die er de hele opslag mee lezen, op een
+   omgezette collectie: scripts/positieproef.js (leesOpslag) en scripts/doorbelasting.js (euros).
+   Ze laden kv-lezer zelf: dat is hier de sleutelloze van de laatste motor(null). */
+test('kvTeksten is alles of niets: positieproef en de doorbelastingsmeter lezen een omgezette collectie zoals dezelfde tekst als blob, en niets zodra een rij niet opent of niet samen te stellen is', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'deelrijen-'));
+  try {
+    const KAART = { a: { prijs: 100 }, b: { prijs: 250, in: { totaal: 7 } } };
+    const maak = (naam, sleutel, omgezet) => {
+      const m = motor(sleutel), dir = path.join(map, naam), bestand = path.join(dir, 'store.db');
+      fs.mkdirSync(dir);
+      const o = opslag(m, bestand);
+      if (omgezet) bewaar(m, o, 'proefKaart', KAART); else o.up.run('proefKaart', m.kluis.versleutel(JSON.stringify(KAART)), ++o.ver);
+      o.up.run('gewoon', m.kluis.versleutel('{"totaal":300}'), ++o.ver);
+      o.up.run('kapot', m.kluis.versleutel('geen json'), ++o.ver);
+      return { o, dir, bestand };
+    };
+    const rijen = maak('rijen', null, true), blob = maak('blob', null, false), dicht = maak('dicht', SLEUTEL, true);
+    for (const x of [rijen, blob, dicht]) x.o.db.close();
+    const m = motor(null);
+    const { leesOpslag } = require('../scripts/positieproef'), { euros } = require('../scripts/doorbelasting');
+    // de omgezette collectie staat er, onder haar sleutel, zoals de blob
+    assert.equal(m.lezer.kvTeksten(rijen.bestand).find(r => r.key === 'proefKaart').tekst, JSON.stringify(KAART));
+    const uit = leesOpslag(rijen.dir);
+    assert.deepEqual([uit.collecties.proefKaart, uit.collecties.gewoon, uit.onleesbaar], [KAART, { totaal: 300 }, ['kapot']]);
+    assert.deepEqual(leesOpslag(blob.dir), uit);
+    const geld = euros(rijen.bestand);
+    assert.deepEqual([geld.rijen, geld.noemerCenten, geld.waaromGeen], [4, 657, null]);
+    assert.deepEqual(euros(blob.bestand), geld);
+    // versleuteld en hier geen sleutel: geen enkele rij, ook niet een deel van de lijst
+    assert.throws(() => m.lezer.kvTeksten(dicht.bestand), /RTG_ENC_KEY ontbreekt/);
+    assert.throws(() => leesOpslag(dicht.dir), /RTG_ENC_KEY ontbreekt/);
+    const zonder = euros(dicht.bestand);
+    assert.deepEqual([zonder.rijen, zonder.noemerCenten, zonder.perKlasse], [0, 0, null]);
+    assert.match(zonder.waaromGeen, /de opslag was niet te lezen: .*RTG_ENC_KEY ontbreekt/);
+    // een omgezette collectie zonder skelet: ook de gave blob ernaast telt dan niet meer
+    const kv = new DatabaseSync(rijen.bestand);
+    kv.prepare("DELETE FROM kv_deel WHERE sleutel = 'proefKaart' AND deel = '#'").run();
+    kv.close();
+    assert.throws(() => m.lezer.kvTeksten(rijen.bestand), /deelrijen: proefKaart: geen skelet/);
+    assert.throws(() => leesOpslag(rijen.dir), /geen skelet/);
+    const stuk = euros(rijen.bestand);
+    assert.deepEqual([stuk.rijen, stuk.noemerCenten], [0, 0]);
+    assert.match(stuk.waaromGeen, /de opslag was niet te lezen: deelrijen: proefKaart: geen skelet/);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 test('registreer: alleen een geldige, niet geneste indeling; dezelfde nog eens mag, een andere niet', () => {
   const D = motor(null).deelrijen;
   const fout = [

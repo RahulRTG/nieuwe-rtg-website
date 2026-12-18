@@ -1128,8 +1128,8 @@ const EIGEN_MODULE = new Map([
      Eenendertig schoten op de grote module raakten telkens code die deze toetsen
      niet aanroepen -- dezelfde misser als hierboven, alleen subtieler omdat het
      getal hoog is. */
-  ['txkap.test.js', ['server/db/tx/index.js']],
-  ['txindex.test.js', ['server/db/tx/index.js']],
+  ['txkap.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
+  ['txindex.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
   ['txgeld.test.js', ['server/db/tx/index.js', 'server/db/tx/collecties.js']],
   ['merge3.property.test.js', ['server/db/merge.js']],
   /* Elke app als eigen proces achter de poortwachter. */
@@ -1156,8 +1156,8 @@ const EIGEN_MODULE = new Map([
 
      Nagemeten na deze verhuizing: alle vier zakken op een echte bronmutatie in
      hun eigen module. */
-  ['txkap.test.js', ['server/db/tx/index.js']],
-  ['txindex.test.js', ['server/db/tx/index.js']],
+  ['txkap.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
+  ['txindex.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
   ['txgeld.test.js', ['server/db/tx/index.js', 'server/db/tx/collecties.js']],
   ['merge3.property.test.js', ['server/db/merge.js']],
   /* Zelfde soort misgreep: server/db/gidsen.js is een samenvoeglaag van
@@ -1389,6 +1389,11 @@ const EIGEN_MODULE = new Map([
   /* Het grootboek op sqlite. De toets draait een rit-bestand als kindproces,
      en dat requiret server/db -- vandaar dat de scanner niets zag. */
   ['txledger-sqlite.test.js', ['server/db/tx/index.js', 'server/db/index.js']],
+  /* De luie payBoekingen-index: het differentieel draait in kindprocessen
+     (test/txindex-lui-rit.js). Het onderwerp is het luie pad in
+     server/db/tx/index.js en de vlag in server/db/tx/namen.js, niet de
+     orkestrator server/db/index.js die de toets ook laadt. */
+  ['txindex-lui.test.js', ['server/db/tx/index.js', 'server/db/tx/namen.js']],
   /* Deze toets start twee kindprocessen en raakt daardoor geen module via een
      gewone require. De atomaire revisie en rollback zitten in dit SQLite-slot. */
   ['collectie-transactie-sqlite.test.js', ['server/db/collectie-sqlite.js']],

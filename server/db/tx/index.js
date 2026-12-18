@@ -17,12 +17,11 @@
    ging met de vijfde collectie over de 10 kB-grens van de keuring, en dat is de
    naad waarop het rustig kan. Hier staat HOE de index werkt, daar WELKE namen
    dit huis erdoorheen stuurt. */
-const fs = require('fs');
-const path = require('path');
 const state = require('../state');
 const ledger = require('./ledger');
 const verzoekcontext = require('../verzoekcontext');
-const opslag = require('../opslag');
+// Wat buiten een grens valt, eerst naar het archief: ./staart.
+const { bewaarStaart } = require('./staart');
 const db = state.db;
 
 // Index levert het RAM-venster en de enige autoritatieve collectiepoort aan de
@@ -52,10 +51,10 @@ function txBouw(naam) {
   txStaat[naam] = st;
   return st;
 }
+const verouderd = (st, arr) => !st || st.arr !== arr || st.len !== (arr ? arr.length : 0);
 function txZorg(naam) {
-  const st = txStaat[naam], arr = db.data[naam];
-  if (!st || st.arr !== arr || st.len !== (arr ? arr.length : 0)) return txBouw(naam);
-  return st;
+  const st = txStaat[naam];
+  return verouderd(st, db.data[naam]) ? txBouw(naam) : st;
 }
 // Nieuw ticket vooraan (nieuwste eerst), incrementeel in de index. Met
 // achteraan:true blijft de oude push-volgorde van die ene kassaroute intact.
@@ -77,15 +76,22 @@ function txVoegToe(naam, t, opties) {
      heeft dat toeval niet, en de fout maakt geen enkel geluid. Repareer de
      oorzaak, niet het symptoom (LAT.md regel 1). */
   if (!Array.isArray(db.data[naam])) db.data[naam] = [];
-  const st = txZorg(naam);
-  const achteraan = !!(opties && opties.achteraan);
-  if (achteraan) st.arr.push(t); else st.arr.unshift(t);
-  st.len++;
-  t = achteraan ? st.arr[st.arr.length - 1] : st.arr[0]; // index de trackerproxy, niet het ruwe object
-  const sl = txSleutelVan(naam, t);
-  if (sl != null && (achteraan ? !st.byRef.has(sl) : true)) st.byRef.set(sl, t);
-  const k = txKlantVan(naam, t); if (k != null) { let l = st.byKlant.get(k); if (!l) st.byKlant.set(k, l = []); if (achteraan) l.push(t); else l.unshift(t); }
-  const z = t.supplierCode; if (z != null) { let l = st.byZaak.get(z); if (!l) st.byZaak.set(z, l = []); if (achteraan) l.push(t); else l.unshift(t); }
+  const achteraan = !!(opties && opties.achteraan), arr = db.data[naam];
+  /* LUI (alleen payBoekingen, ./namen.js): een al verouderde index bouwen we
+     niet op voor een rij. De volgende lezer bouwt via txZorg dezelfde (txBouw
+     houdt per sleutel de eerste, nieuwste rij). De null onderaan moet: anders
+     lijkt een oude index met toevallig de goede lengte weer geldig. */
+  const lui = !!(opties && opties.lui) && !achteraan && verouderd(txStaat[naam], arr);
+  const st = lui ? null : txZorg(naam);
+  if (lui) { arr.unshift(t); t = arr[0]; } else {
+    if (achteraan) st.arr.push(t); else st.arr.unshift(t);
+    st.len++;
+    t = achteraan ? st.arr[st.arr.length - 1] : st.arr[0]; // index de trackerproxy, niet het ruwe object
+    const sl = txSleutelVan(naam, t);
+    if (sl != null && (achteraan ? !st.byRef.has(sl) : true)) st.byRef.set(sl, t);
+    const k = txKlantVan(naam, t); if (k != null) { let l = st.byKlant.get(k); if (!l) st.byKlant.set(k, l = []); if (achteraan) l.push(t); else l.unshift(t); }
+    const z = t.supplierCode; if (z != null) { let l = st.byZaak.get(z); if (!l) st.byZaak.set(z, l = []); if (achteraan) l.push(t); else l.unshift(t); }
+  }
   /* Grootboek-upsert (best-effort), binnen een verzoek PAS NA DE REQUESTCOMMIT:
      de rij raakt een andere tabel en stond anders ook na een mislukte commit --
      de sloophamer telde zo een 503-bestelling mee. Zonder context: direct. */
@@ -95,40 +101,11 @@ function txVoegToe(naam, t, opties) {
   // Met een actief grootboek kapt de veegronde (die de staart eerst veilig
   // wegschrijft) -- dan verdwijnt er niets meer stilletjes.
   const cap = opties && opties.cap;
-  if (cap && !ledger.actief() && st.arr.length > cap) {
-    const weg = st.arr.slice(cap);
-    if (bewaarStaart(naam, weg)) { st.arr.length = cap; txBouw(naam); }
+  if (cap && !ledger.actief() && arr.length > cap) {
+    const weg = arr.slice(cap);
+    if (bewaarStaart(naam, weg)) { arr.length = cap; if (!lui) txBouw(naam); }
   }
-}
-/* HIER VERDWEEN BOEKING 50.001. Zonder grootboek (de json- en geheugen-standen)
-   was dit de enige plek waar de staart uit het RAM ging: `st.arr.length = cap`,
-   geen regel in de log, geen kopie ergens. De grens zelf is terecht -- een
-   ongebonden collectie loopt in die standen op den duur tegen de maximale
-   stringlengte aan -- maar een bevestigde boeking hoort niet weg te vallen
-   omdat er een nieuwere bij kwam.
-   De staart gaat daarom eerst duurzaam (fsync) naar dezelfde archiefmap die
-   archief.js gebruikt en die de backup al meeneemt. Lukt dat schrijven niet,
-   dan kappen we NIET: liever een te grote collectie dan een boeking die
-   nergens meer staat. Faalt het bij volle schijf, dan zou elke volgende
-   boeking het opnieuw proberen, dus geldt er een minuut rust tussen pogingen. */
-let kapPauzeTot = 0;
-function bewaarStaart(naam, weg) {
-  if (Date.now() < kapPauzeTot) return false;
-  try {
-    const map = path.join(opslag.DATA_DIR, 'archief');
-    fs.mkdirSync(map, { recursive: true, mode: 0o700 });
-    const fd = fs.openSync(path.join(map, naam + '-afgekapt.jsonl'), 'a', 0o600);
-    try { fs.writeSync(fd, weg.map(t => JSON.stringify(t)).join('\n') + '\n'); fs.fsyncSync(fd); }
-    finally { fs.closeSync(fd); }
-    console.warn('[tx] ' + naam + ': ' + weg.length + ' item(s) buiten de grens weggeschreven naar archief/' +
-      naam + '-afgekapt.jsonl en uit het werkgeheugen gehaald.');
-    return true;
-  } catch (e) {
-    kapPauzeTot = Date.now() + 60000;
-    console.error('[tx] ' + naam + ': de af te kappen staart kon niet weggeschreven worden (' +
-      e.message + '); niets gekapt, de collectie blijft groter dan de grens.');
-    return false;
-  }
+  if (lui) txStaat[naam] = null;
 }
 // De staart voorbij `max` (voor het RAM-venster van Fase B: eerst veilig naar
 // het grootboek, daarna pas verwijderen). Verwijderen gaat op identiteit, zodat

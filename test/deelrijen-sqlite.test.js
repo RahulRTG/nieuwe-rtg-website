@@ -24,7 +24,10 @@
       volgende opstart zet hem alsnog om. Een standby migreert niet.
    3. De trigger weigert een hele blob via de echte schrijfregel, een grafsteen
       wist rijen en merk (daarna mag oudere software haar weer als blob
-      scheppen), en de lader van 00471984 weigert de omgezette opslag.
+      scheppen), en de lader van 00471984 weigert de omgezette opslag. Een
+      grafsteen die de save van een ander proces overneemt, wist daar ook het
+      memo: na een herschepping via de poort voegt de save samen met een lege
+      basis (een route met de hand, naast dezelfde route in het blobpad).
    4. TWEE INSTANTIES OP EEN BESTAND: in het draaiboek hieronder (verschillende
       leden, hetzelfde lid, wissen, de samenvoeging in save en poll) geven de
       deelrijen letterlijk wat het pad van de hele tekst geeft. Niet in elke
@@ -414,6 +417,36 @@ test('zonder kv-rij is kv_deel onbekend: de save schrijft dan alles opnieuw', t 
   w.db.save(['proefNest']);
   assert.equal(opSchijf(w, 'proefNest').tekst, '{"kaart":{"a":{"n":1}},"z":1.0}');
 });
+
+/* Een grafsteen die de SAVE overneemt (niet de poll), haalt bij dat proces ook het memo weg
+   (server/db/sqlite-save.js, overgenomenGrafstenen). De slotkeuring liet zien dat de regel die het memo
+   wist kon verdwijnen zonder dat een toets zakte, en wat dat kost: schept het andere proces de collectie
+   daarna opnieuw via de poort en bewaart dit proces zonder poll nieuw werk, dan was de basis van de
+   samenvoeging de inhoud van VOOR de grafsteen, en golden de leden a en b van het andere proces als
+   hier gewist. De route, voor de geregistreerde naam en voor dezelfde naam in een kale opslag (het
+   blobpad, dat laatsteJson wist): A wist, B bewaart open werk zonder poll, A schept opnieuw via de
+   poort met a, b en z, B zet een verse collectie met q en bewaart zonder poll. */
+for (const kaal of [false, true])
+  test('een grafsteen die de save overneemt, wist ook het memo: na een herschepping via de poort voegt de save samen met een lege basis' + (kaal ? ' (blobpad)' : ''), t => {
+    const map = nieuweMap(t);
+    oudeOpslag(map, { proefKaart: '{"a":{"n":1},"b":{"n":2}}' });
+    const A = laadWereld(map, { kaal }), B = laadWereld(map, { kaal }), warn = console.warn;
+    t.after(() => { sluit(A); sluit(B); });
+    console.warn = () => {};
+    try {
+      assert.equal(opSchijf(A, 'proefKaart').vorm, kaal ? 'blob' : 'rijen');
+      delete A.d().proefKaart; A.db.save();
+      B.d().proefKaart.b.n = 8; B.db.save(['proefKaart']);              // geen poll: de save neemt de grafsteen over
+      assert.deepEqual([opSchijf(B, 'proefKaart').vorm, B.d().proefKaart, B.deps.laatsteJson.has('proefKaart'), B.deps.deelMemo.has('proefKaart')],
+        ['grafsteen', undefined, false, false]);
+      A.db.bewerkCollectie('proefKaart', c => { c.a = { n: 1 }; c.b = { n: 2 }; c.z = { n: 9 }; });
+      B.d().proefKaart = { q: { n: 7 } };
+      B.db.save(['proefKaart']);                                        // geen poll: samenvoegen in de save
+      const s = opSchijf(B, 'proefKaart');
+      assert.deepEqual([s.vorm, s.tekst], [kaal ? 'blob' : 'rijen', '{"q":{"n":7},"a":{"n":1},"b":{"n":2},"z":{"n":9}}']);
+      assert.equal(JSON.stringify(B.d().proefKaart), s.tekst);
+    } finally { console.warn = warn; }
+  });
 
 /* ---------- 4. twee instanties op een bestand ---------- */
 /* Hetzelfde draaiboek tegen een geregistreerde sleutel (proefKaart) en een

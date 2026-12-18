@@ -50,6 +50,10 @@
       een lid dat een trackerproxy is, en ruwe leden, proxyleden, een proxy
       dieper, filter en spread en merge3 in poll en save naast het blobpad.
       En een JSON.rawJSON met een losse surrogaat (U+FFFD op schijf in beide).
+   9. Drie verdedigende takken: de migratie die de kopregel pas in haar eigen
+      transactie ziet (nagebootst met een oude eerste lezing), de samenvoeging
+      in de save als er bij de ander een blob staat, en de poll van een
+      draaiend proces na een grafsteen plus een nieuwe blob.
 
    De reeksen komen uit een generator met een vast zaad: geen Math.random.
    Deze toets start geen server en laadt test/helper.js niet.
@@ -1085,4 +1089,92 @@ test('een JSON.rawJSON met een losse surrogaat: dezelfde bytes als het blobpad (
   kaal.db.save(['proefNest']);
   assert.throws(() => w.db.save(['proefNest']), /deelrijen-orakel: proefNest wijkt af/);
   assert.deepEqual([opSchijf(w, 'proefNest').tekst, opSchijf(kaal, 'proefNest').tekst], [SCHIJF, SCHIJF]);
+});
+
+/* ---------- 9. drie verdedigende takken (hun mutanten overleefden de derde ronde) ---------- */
+/* De opslag zoals oudere software hem na een grafsteen weer vult: een hele blob met een verse
+   versie. Dat mag, want de grafsteen nam de rijen, het merk en daarmee de trigger mee. */
+function herschepAlsBlob(map, naam, tekst) {
+  const kv = new DatabaseSync(path.join(map, 'store.db'));
+  try {
+    assert.equal(kv.prepare('SELECT deleted FROM kv WHERE key = ?').get(naam).deleted, 1, 'er staat een grafsteen');
+    kv.exec('BEGIN IMMEDIATE');
+    kv.prepare("UPDATE meta SET v = v + 1 WHERE k = 'ver'").run();
+    kv.prepare("UPDATE kv SET val = ?, deleted = 0, ver = (SELECT v FROM meta WHERE k = 'ver') WHERE key = ?").run(tekst, naam);
+    kv.exec('COMMIT');
+  } finally { kv.close(); }
+}
+const stil = werk => { const warn = console.warn; console.warn = () => {}; try { return werk(); } finally { console.warn = warn; } };
+// A en B kennen proefKaart als omgezet; A wist haar, oudere software schept haar opnieuw als blob
+function naGrafsteenEenBlob(t) {
+  const map = nieuweMap(t);
+  oudeOpslag(map, { proefKaart: '{"a":{"n":1},"b":{"n":2}}' });
+  const A = laadWereld(map), B = laadWereld(map);
+  t.after(() => { sluit(A); sluit(B); });
+  assert.deepEqual([A.teller.omgezet, opSchijf(B, 'proefKaart').vorm, B.deelrijen.isKop(B.deps.laatsteJson.get('proefKaart'))], [1, 'rijen', true]);
+  delete A.d().proefKaart;
+  A.db.save();
+  assert.deepEqual([opSchijf(A, 'proefKaart').vorm, opSchijf(A, 'proefKaart').rijen, opSchijf(A, 'proefKaart').merk], ['grafsteen', 0, 0]);
+  herschepAlsBlob(map, 'proefKaart', '{"a":{"n":1},"c":{"n":3}}');
+  return B;
+}
+const SAMEN = '{"a":{"n":1},"b":{"n":8},"c":{"n":3}}';
+
+test('migratie: stond de kopregel er al toen de transactie begon (de goedkope blik zag nog een blob), dan gebeurt er niets: geen tel, geen waarschuwing, de schijf ongewijzigd', t => {
+  const map = nieuweMap(t), BLOB = '{"a":1,"b":2}';
+  oudeOpslag(map, { proefKaart: BLOB });
+  const A = laadWereld(map);
+  t.after(() => sluit(A));
+  const migratie = require(path.join(WORTEL, 'server', 'db', 'deelrijen-migratie'));
+  assert.equal(migratie.teller, A.teller, 'de migratie van deze wereld');
+  assert.deepEqual(A.teller, { omgezet: 1, mislukt: 0 });
+  const voor = opSchijf(A, 'proefKaart'), echt = A.deps.statements();
+  /* De wedloop van twee processen die tegelijk opstarten, nagebootst: de eerste lezing van
+     proefKaart (de goedkope blik buiten de transactie) geeft nog de blob van voor de omzetting
+     door het andere proces; de lezing in de eigen transactie ziet de kopregel. */
+  let blikken = 0;
+  const lees = { get: k => (k === 'proefKaart' && !blikken++ ? { val: BLOB, ver: 1, deleted: 0 } : echt.lees.get(k)) };
+  const gewaarschuwd = [], warn = console.warn;
+  console.warn = (...a) => gewaarschuwd.push(a.join(' '));
+  try { migratie.migreer(A.kv(), { bump: echt.bump, huidig: echt.huidig, up: echt.up, lees }); } finally { console.warn = warn; }
+  assert.equal(blikken, 2, 'een keer buiten en een keer in de transactie');
+  assert.deepEqual([A.teller, gewaarschuwd], [{ omgezet: 1, mislukt: 0 }, []]);
+  assert.deepEqual(opSchijf(A, 'proefKaart'), voor);
+});
+
+test('samenvoegen in de save: kennen wij de collectie als omgezet en staat er bij hen een blob (na een grafsteen opnieuw geschapen), dan schrijft het plan zonder memo alles opnieuw', t => {
+  const B = naGrafsteenEenBlob(t);
+  B.d().proefKaart.b.n = 8;   // open werk, geen poll: de save ziet hun nieuwere versie
+  B.geschreven.length = 0;
+  stil(() => B.db.save(['proefKaart']));
+  const s = opSchijf(B, 'proefKaart');
+  assert.deepEqual([s.vorm, s.tekst, s.rijen, s.merk], ['rijen', SAMEN, 4, 1]);
+  assert.deepEqual(B.geschreven, [{ sleutel: 'proefKaart', n: 3 }], 'alle drie de leden, ook het ongewijzigde');
+  assert.deepEqual(zonderMax(B.deps.deelMemo.get('proefKaart')), zonderMax(B.deelrijen.lees(B.kv(), 'proefKaart').memo));
+  // en daarna weer alleen wat verandert
+  B.d().proefKaart.c.n = 4;
+  B.geschreven.length = 0;
+  B.db.save(['proefKaart']);
+  assert.deepEqual([B.geschreven, opSchijf(B, 'proefKaart').tekst], [[{ sleutel: 'proefKaart', n: 1 }], SAMEN.replace('"n":3', '"n":4')]);
+});
+
+test('poll van een draaiend proces: staat er na een grafsteen weer een blob, dan is het memo weg; met open werk schrijft de volgende save alles opnieuw, zonder open werk blijft het een blob', t => {
+  // met open werk: laatsteJson houdt de kopregel, het memo is weg, de save plant zonder memo
+  const B = naGrafsteenEenBlob(t);
+  B.d().proefKaart.b.n = 8;
+  stil(() => B.poll());
+  assert.deepEqual([B.deps.deelMemo.has('proefKaart'), JSON.stringify(B.d().proefKaart)], [false, SAMEN]);
+  B.geschreven.length = 0;
+  B.db.save(['proefKaart']);
+  const s = opSchijf(B, 'proefKaart');
+  assert.deepEqual([s.vorm, s.tekst, s.rijen, s.merk], ['rijen', SAMEN, 4, 1]);
+  assert.deepEqual(B.geschreven, [{ sleutel: 'proefKaart', n: 3 }], 'alle drie de leden, ook het ongewijzigde');
+  // zonder open werk: dit proces kent haar nu als blob en bewaart haar zo, zonder memo
+  const C = naGrafsteenEenBlob(t);
+  C.poll();
+  assert.deepEqual([C.deps.deelMemo.has('proefKaart'), C.deps.laatsteJson.get('proefKaart')], [false, '{"a":{"n":1},"c":{"n":3}}']);
+  C.d().proefKaart.c.n = 5;
+  C.geschreven.length = 0;
+  C.db.save(['proefKaart']);
+  assert.deepEqual([opSchijf(C, 'proefKaart').vorm, opSchijf(C, 'proefKaart').tekst, C.geschreven], ['blob', '{"a":{"n":1},"c":{"n":5}}', []]);
 });

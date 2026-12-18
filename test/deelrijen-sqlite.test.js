@@ -37,6 +37,19 @@
       de terugrol (voor en na zijn COMMIT). Na de herstart staat er de oude blob
       of de volledige rijenset, nooit een mengsel, en bytegelijk aan de laatste
       commit.
+   7. DE DIFFERENTIELE TOETS: dezelfde geseede reeks door een opslag met de
+      registratie en door een kale opslag (dezelfde namen als hele blob). Na
+      elke commit dezelfde tekst op schijf, na elke herstart dezelfde waarde
+      (Object.is per blad), met het orakel aan en uit. In de reeksen:
+      JSON.rawJSON (canoniek en niet), trackerproxy's als lid en dieper, een
+      toJSON (eigen en geerfd), delen die wisselen tussen gesplitst en niet,
+      de save, de samenvoeging in save en poll, en de collectiepoort. Wat het
+      protocol buiten de reeksen houdt, staat bij deel 7 zelf.
+   8. De vormen uit de derde aanvalsronde met de hand, met het orakel aan en
+      uit: een niet-canoniek skelet uit het memo (1.0, een escape, 1e400, -0),
+      een lid dat een trackerproxy is, en ruwe leden, proxyleden, een proxy
+      dieper, filter en spread en merge3 in poll en save naast het blobpad.
+      En een JSON.rawJSON met een losse surrogaat (U+FFFD op schijf in beide).
 
    De reeksen komen uit een generator met een vast zaad: geen Math.random.
    Deze toets start geen server en laadt test/helper.js niet.
@@ -724,3 +737,352 @@ for (const sleutel of [null, SLEUTEL]) {
     assert.equal(w.teller.omgezet, 1, 'deze software zet het bij de herstart weer om');
   });
 }
+
+/* ---------- 7. de differentiele toets: dezelfde reeks door de deelrijen en door het blobpad ---------- */
+/* Twee opslagen lopen dezelfde geseede reeks: een met de registratie (kopregel plus rijen) en
+   een kale, waar dezelfde namen als hele blob staan. Na ELKE commit is de tekst op schijf
+   (via kv-lezer) in beide dezelfde, en na elke herstart is de geladen waarde blad voor blad
+   dezelfde (Object.is: -0 naast 0, Infinity uit 1e400). De reeksen dragen wat drie aanvalsrondes
+   telkens in een nieuwe vorm vonden (test/lib/deelrijen-reeks.js, onderaan):
+   - JSON.rawJSON, canoniek en niet ('1.0', 1e400, -0, een escape, een groot geheel getal), als
+     veld van het skelet, als deel, als lid en dieper;
+   - leden en geneste waarden die een trackerproxy zijn: een gelezen verwijzing in een vers
+     objectletterlijk, filter, map en spread, en met twee instanties wat merge3 teruggeeft in de
+     poll en in de save;
+   - een toJSON, eigen en geerfd, op een lid, dieper en op een houder;
+   - commits na elkaar waarin een deel wisselt tussen gesplitst en niet gesplitst, met het memo
+     van de vorige commit of (na een herstart) dat uit de rijen ertussen.
+   De collectiepoort doet mee: in ongeveer een op de zeven stappen legt haar bewerker zelf een
+   vreemde vorm vast, voor de save van die stap.
+   WAT HET PROTOCOL BUITEN DE REEKSEN HOUDT, met twee instanties. Het blobpad houdt na een poll
+   die werk van de ander binnenhaalt terwijl er open werk is (of terwijl een JSON.rawJSON in
+   het geheugen de vergelijking met de basis laat verschillen) zijn oude basis; de deelrijen
+   schuiven de basis mee met het memo. Daarop lopen de paden uiteen, niet op de tekst van een
+   commit (de bekende fout van het blobpad, zie hierboven bij 4). Daarom: (a) na zo'n poll zet
+   dezelfde instantie een nieuw lid en bewaart ze, voordat de ander weer schrijft (anders: de
+   toets 'draait A terug wat B met open werk al samenvoegde' bij deel 4); (b) de poort loopt
+   niet in de stap waarin die instantie net werk van de ander binnenhaalde (anders: de toets
+   'na een poll met open werk en dan de poort' bij deel 8, dezelfde inhoud in een andere
+   volgorde); (c) elke reeks begint met twee vers geladen instanties, zodat er geen open werk
+   of oude basis van een andere collectie uit een vorige reeks meeloopt. */
+const { vreemdeStap, besmet, zetMerk, zetTeller } = require('./lib/deelrijen-reeks');
+const { isProxy } = require('node:util').types;
+const canoniek = t => JSON.stringify(JSON.parse(t)) === t;
+
+// elk blad met zijn pad, zo dat de vergelijking Object.is is (-0 naast 0, Infinity)
+function bladen(v, pad = '', uit = []) {
+  if (v !== null && typeof v === 'object') {
+    const ks = Object.keys(v);
+    if (!ks.length) uit.push(pad + (Array.isArray(v) ? ' []' : ' {}'));
+    for (const k of ks) bladen(v[k], pad + '/' + JSON.stringify(k), uit);
+  } else uit.push(pad + ' ' + typeof v + ' ' + (Object.is(v, -0) ? '-0' : String(v)));
+  return uit;
+}
+
+/* Wat er bij deze commit werkelijk in de ruwe target stond, geteld per soort: alleen zo is te
+   zien dat de reeksen een vreemde vorm ook raken terwijl het deel GESPLITST is. */
+function telVormen(X, naam, delen, tel) {
+  const ruw = v => X.deps.mutaties.ruwVoorOpslag(v), wortel = ruw(X.d()[naam]);
+  const gesplitst = new Map();
+  for (const deel of delen) {
+    let c = wortel;
+    for (const s of deel === '' ? [] : deel.split('.')) c = c[s];
+    gesplitst.set(ruw(c), c);
+  }
+  const loop = (v, inLid, achterProxy) => {
+    if (v === null || typeof v !== 'object') return;
+    if (isProxy(v)) { if (inLid) tel.proxyOnderLid++; achterProxy = true; v = ruw(v); }
+    if (JSON.isRawJSON(v)) {
+      const soort = achterProxy ? 'AchterProxy' : canoniek(v.rawJSON) ? 'Canoniek' : 'Anders';
+      tel['rauw' + soort + (inLid ? 'InLid' : delen.length ? 'InSkelet' : 'Ongesplitst')]++;
+      return;
+    }
+    if (typeof v.toJSON === 'function') tel['toJSON' + (inLid ? 'OnderLid' : delen.length ? 'InSkelet' : 'Ongesplitst')]++;
+    if (!inLid && gesplitst.has(v)) {
+      const c = gesplitst.get(v);
+      for (const id of Object.keys(c)) {
+        const lid = c[id];
+        if (isProxy(lid)) tel.proxyLid++;
+        loop(lid, true, achterProxy);
+      }
+      return;
+    }
+    if (Array.isArray(v) || [Object.prototype, null].includes(Object.getPrototypeOf(v))) for (const k of Object.keys(v)) loop(v[k], inLid, achterProxy);
+  };
+  loop(wortel, false, false);
+}
+
+function differentieel(t, { zaadNr, kaal, sleutel = null, twee = false, reeksen, stappen }) {
+  const map = nieuweMap(t), opties = { sleutel, kaal };
+  const w = [laadWereld(map, opties)];
+  if (twee) w.push(laadWereld(map, opties));
+  t.after(() => w.forEach(sluit));
+  const r = zaad(zaadNr), log = [];
+  const tel = { commits: 0, herstarts: 0, afgebroken: 0, gooide: 0, poort: 0, pollVoor: 0, pollMetWerk: 0, samenInSave: 0, zonderDelen: 0, metDelen: 0,
+    werdGesplitst: 0, werdOngesplitst: 0, proxyLid: 0, proxyOnderLid: 0, rauwCanoniekInLid: 0, rauwAchterProxyInLid: 0, rauwAndersInLid: 0,
+    rauwCanoniekInSkelet: 0, rauwAndersInSkelet: 0, rauwAchterProxyInSkelet: 0, rauwCanoniekOngesplitst: 0, rauwAndersOngesplitst: 0,
+    rauwAchterProxyOngesplitst: 0, toJSONOnderLid: 0, toJSONInSkelet: 0, toJSONOngesplitst: 0 };
+  zetTeller(0);
+  let merk = 0;
+  const achter = [false, false];
+  let vorigeDelen = null;
+  // een commit van instantie i: wat staat er nu op schijf, en wat hoort er te staan
+  const leg = (i, naam, plek) => {
+    const X = w[i], schijf = X.lezer.leesKvTekst(X.kv(), naam);
+    log.push([plek, 'schijf', schijf], [plek, 'levend', X.deps.mutaties.serialiseerVoorOpslag(X.d()[naam], naam)]);
+    tel.commits++;
+    achter[i] = false; achter[1 - i] = true;
+    const s = opSchijf(X, naam);
+    assert.equal(s.vorm, kaal ? 'blob' : 'rijen', plek);
+    if (kaal) return;
+    const kop = s.kop, delen = X.deelrijen.leesKop(kop).delen;
+    assert.equal(X.deps.laatsteJson.get(naam), kop, plek + ': laatsteJson houdt de kopregel');
+    assert.equal(X.deelrijen.lees(X.kv(), naam).tekst, schijf, plek + ': de motor en kv-lezer stellen hetzelfde samen');
+    assert.deepEqual(zonderMax(X.deps.deelMemo.get(naam)), zonderMax(X.deelrijen.lees(X.kv(), naam).memo), plek + ': memo');
+    tel[delen.length ? 'metDelen' : 'zonderDelen']++;
+    if (vorigeDelen) {
+      tel.werdGesplitst += delen.filter(d => !vorigeDelen.includes(d)).length;
+      tel.werdOngesplitst += vorigeDelen.filter(d => !delen.includes(d)).length;
+    }
+    vorigeDelen = delen;
+    // alleen als de schijf de levende waarde draagt (niet na een samenvoeging van een andere tekst)
+    if (schijf === log.at(-1)[2]) telVormen(X, naam, delen, tel);
+  };
+  const bewaar = (i, naam, x) => { if (x < 0.25) w[i].db.saveDuurzaam([naam]); else if (x < 0.65) w[i].db.save([naam]); else w[i].db.save(); };
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    for (let reeks = 0; reeks < reeksen; reeks++) {
+      const [naam, begin] = collectie(r);
+      vorigeDelen = null;
+      // met twee instanties begint elke reeks schoon: geen open werk en geen oude basis uit een vorige reeks
+      if (twee) for (const i of [0, 1]) { sluit(w[i]); w[i] = laadWereld(map, opties); }
+      w[0].d()[naam] = begin;
+      w[0].db.save([naam]);
+      leg(0, naam, naam + ' reeks ' + reeks + ' begin');
+      if (twee) {
+        // de tweede instantie neemt haar over en zet er meteen een eigen lid bij
+        w[1].poll();
+        zetMerk(w[1].d(), naam, 'm' + merk++);
+        w[1].db.save([naam]);
+        leg(1, naam, naam + ' reeks ' + reeks + ' begin, tweede');
+      }
+      for (let stap = 0; stap < stappen; stap++) {
+        const i = twee && r() < 0.45 ? 1 : 0, plek = naam + ' reeks ' + reeks + ' stap ' + stap + (twee ? ' instantie ' + i : '');
+        // de poll: voor het werk, met open werk, of niet (dan voegt de save zelf samen)
+        const poll = twee ? r() : 1;
+        if (poll < 0.25) { w[i].poll(); tel.pollVoor++; }
+        let wat = vreemdeStap(r, w[i].d(), naam, twee ? 'm' + merk++ : undefined);
+        if (wat.endsWith('(gooide)')) tel.gooide++;
+        if (poll >= 0.25 && poll < 0.5) { w[i].poll(); if (achter[i]) tel.pollMetWerk++; }
+        else if (poll >= 0.5 && twee && achter[i]) tel.samenInSave++;
+        const breek = r() < 0.08, x = r(), z = Math.floor(r() * 2 ** 31);
+        if (r() < 0.15 && !(poll < 0.5 && achter[i])) {
+          /* Via de collectiepoort: die voegt het open werk samen met de schijf en legt vast wat
+             haar bewerker ervan maakt; de bewerker zet er zelf een vreemde vorm bij. Niet in
+             een stap waarin deze instantie net het werk van de ander binnenhaalde (zie de kop). */
+          w[i].db.bewerkCollectie(naam, c => {
+            try { besmet(zaad(z), c); } catch (e) { if (!(e instanceof TypeError)) throw e; }
+          }, x < 0.3 ? { duurzaam: true } : undefined);
+          leg(i, naam, plek + ' (' + wat + ', dan de poort)');
+          tel.poort++;
+          wat += ', poort';
+        }
+        if (breek && !kaal && !twee) {
+          // een save die tussen de rijen en de kopregel afbreekt, laat schijf en memo staan
+          const voor = w[i].lezer.leesKvTekst(w[i].kv(), naam);
+          w[i].breekAf = true;
+          try { w[i].db.save([naam]); } catch (e) { assert.match(e.message, /afgebroken na de rijen/, plek); tel.afgebroken++; }
+          w[i].breekAf = false;
+          assert.equal(w[i].lezer.leesKvTekst(w[i].kv(), naam), voor, plek + ': teruggedraaid');
+        }
+        try { bewaar(i, naam, x); } catch (e) { e.message = plek + ' (' + wat + '): ' + e.message; throw e; }
+        leg(i, naam, plek + ' (' + wat + ')');
+        if (r() < 0.06) {
+          sluit(w[i]);
+          w[i] = laadWereld(map, opties);
+          if (!kaal) assert.deepEqual(w[i].teller, { omgezet: 0, mislukt: 0 }, plek + ': niets om te zetten');
+          log.push([plek, 'na herstart', bladen(w[i].d()[naam]).join('\n')]);
+          tel.herstarts++;
+          vorigeDelen = null;
+        }
+      }
+    }
+  } finally { console.warn = warn; }
+  return { log, tel };
+}
+// De twee logboeken regel voor regel: de eerste afwijking met haar plek.
+function zelfdeLog(deel, heel, wat) {
+  for (let n = 0; n < Math.max(deel.log.length, heel.log.length); n++) {
+    const a = deel.log[n] || [], b = heel.log[n] || [];
+    assert.deepEqual([a[0], a[1]], [b[0], b[1]], wat + ': dezelfde stap op regel ' + n);
+    assert.equal(a[2], b[2], wat + ' ' + a[0] + ': ' + a[1]);
+  }
+}
+
+const DIFF = [
+  { naam: 'een instantie', zaden: [101, 202, 303, 404], reeksen: 30, stappen: 10 },
+  { naam: 'een instantie met sleutel', zaden: [505], reeksen: 30, stappen: 10, sleutel: SLEUTEL },
+  { naam: 'twee instanties', zaden: [606, 707, 808], reeksen: 20, stappen: 10, twee: true },
+  { naam: 'twee instanties met sleutel', zaden: [909], reeksen: 20, stappen: 10, twee: true, sleutel: SLEUTEL }
+];
+for (const orakel of ['1', '']) for (const { naam, zaden, ...opties } of DIFF) {
+  test('differentieel, ' + naam + ', orakel ' + (orakel ? 'aan' : 'uit') + ': na elke commit dezelfde tekst op schijf als het blobpad, na elke herstart dezelfde waarde', t => {
+    process.env.RTG_DEELRIJEN_ORAKEL = orakel;
+    const som = {};
+    try {
+      for (const zaadNr of zaden) {
+        const deel = differentieel(t, { zaadNr, kaal: false, ...opties }), heel = differentieel(t, { zaadNr, kaal: true, ...opties });
+        zelfdeLog(deel, heel, 'zaad ' + zaadNr);
+        for (const [k, n] of Object.entries(deel.tel)) som[k] = (som[k] || 0) + n;
+      }
+    } finally { process.env.RTG_DEELRIJEN_ORAKEL = '1'; }
+    t.diagnostic(JSON.stringify(som));
+    // de reeksen raakten elke weg en elke vorm werkelijk, ook terwijl het deel gesplitst was
+    const moet = ['herstarts', 'poort', 'zonderDelen', 'metDelen', 'werdGesplitst', 'werdOngesplitst', 'proxyLid', 'proxyOnderLid',
+      'rauwCanoniekInLid', 'rauwAchterProxyInLid', 'rauwCanoniekInSkelet', 'rauwAchterProxyInSkelet', 'rauwCanoniekOngesplitst',
+      'rauwAndersOngesplitst', 'rauwAchterProxyOngesplitst', 'toJSONOnderLid', 'toJSONInSkelet', 'toJSONOngesplitst',
+      ...(opties.twee ? ['pollVoor', 'pollMetWerk', 'samenInSave'] : ['afgebroken'])];
+    for (const k of moet) assert.ok(som[k] > 0, k + ' kwam niet voor');
+    // een niet-canonieke JSON.rawJSON die het plan ziet, staat nooit in een gesplitst deel
+    assert.deepEqual([som.rauwAndersInLid, som.rauwAndersInSkelet], [0, 0]);
+  });
+}
+
+/* ---------- 8. de vormen uit de derde aanvalsronde, met de hand ---------- */
+/* Hetzelfde draaiboek op een geregistreerde naam en op dezelfde naam in een kale opslag (het
+   blobpad). Een stap is [instantie, werk]; het werk doet zijn eigen save of poll. Na elke stap
+   de tekst op schijf en (geregistreerd) de delen van de kopregel en de rijen; aan het eind een
+   herstart en de bladen van de geladen waarde. */
+function tweeling(t, naam, stappen, instanties = 1) {
+  const uit = {};
+  for (const kaal of [false, true]) {
+    const map = nieuweMap(t), w = [];
+    for (let i = 0; i < instanties; i++) w.push(laadWereld(map, { kaal }));
+    const schijf = [], delen = [], rijen = [];
+    for (const [i, werk] of stappen) {
+      werk(w[i]);
+      schijf.push(w[0].lezer.leesKvTekst(w[0].kv(), naam));
+      if (kaal) continue;
+      delen.push(w[0].deelrijen.leesKop(opSchijf(w[0], naam).kop).delen);
+      rijen.push(Object.fromEntries(w[0].kv().prepare("SELECT id, val FROM kv_deel WHERE sleutel = ? AND deel <> '#'").all(naam).map(x => [x.id, x.val])));
+    }
+    w.forEach(sluit);
+    const na = laadWereld(map, { kaal });
+    uit[kaal ? 'heel' : 'deel'] = { schijf, delen, rijen, bladen: bladen(na.d()[naam]) };
+    sluit(na);
+  }
+  assert.deepEqual(uit.deel.schijf, uit.heel.schijf, 'na elke stap dezelfde tekst op schijf als het blobpad');
+  assert.deepEqual(uit.deel.bladen, uit.heel.bladen, 'na de herstart dezelfde waarde als het blobpad');
+  return uit.deel;
+}
+const metOrakel = (naam, werk) => {
+  for (const orakel of ['1', '']) test(naam + ', orakel ' + (orakel ? 'aan' : 'uit'), t => {
+    process.env.RTG_DEELRIJEN_ORAKEL = orakel;
+    try { werk(t); } finally { process.env.RTG_DEELRIJEN_ORAKEL = '1'; }
+  });
+};
+const bewaarNest = w => w.db.save(['proefNest']), bewaarKaart = w => w.db.save(['proefKaart']);
+
+metOrakel('een skelet uit het memo dat niet canoniek is (1.0 en een escape): de commit die het deel zou splitsen laat het heel, en de schijf is de tekst van het blobpad', t => {
+  for (const [maak, vul, deel, tekst] of [
+    [() => ({ kaart: {}, z: JSON.rawJSON('1.0') }), d => { d.kaart.a = { n: 1 }; }, 'kaart', '{"kaart":{"a":{"n":1}},"z":1.0}'],
+    [() => ({ lijst: [], z: JSON.rawJSON('"\\u0041"') }), d => { d.lijst.push({ id: 'p', n: 5 }); }, 'lijst', '{"lijst":[{"id":"p","n":5}],"z":"\\u0041"}']
+  ]) {
+    const u = tweeling(t, 'proefNest', [
+      [0, w => { w.d().proefNest = maak(); bewaarNest(w); }],  // niets te splitsen: de hele tekst is het skelet
+      [0, w => { vul(w.d().proefNest); bewaarNest(w); }],      // het deel heeft een lid, het skelet is dat uit het memo
+      [0, w => { w.d().proefNest.z = 1; bewaarNest(w); }]      // canoniek: nu splitst het wel
+    ]);
+    assert.equal(u.schijf[1], tekst);
+    assert.deepEqual(u.delen, [[], [], [deel]]);
+  }
+});
+
+metOrakel('hetzelfde met 1e400 en -0: na de herstart de waarde van het blobpad (Infinity en -0, niet null en 0)', t => {
+  for (const [rauw, blad] of [['1e400', '/"z" number Infinity'], ['-0', '/"z" number -0']]) {
+    const u = tweeling(t, 'proefNest', [
+      [0, w => { w.d().proefNest = { kaart: {}, z: JSON.rawJSON(rauw) }; bewaarNest(w); }],
+      [0, w => { w.d().proefNest.kaart.a = 1; bewaarNest(w); }]
+    ]);
+    assert.equal(u.schijf[1], '{"kaart":{"a":1},"z":' + rauw + '}');
+    assert.deepEqual(u.delen, [[], []]);
+    assert.ok(u.bladen.includes(blad), rauw + ': ' + u.bladen.join(' | '));
+  }
+});
+
+metOrakel('een lid dat een trackerproxy is (een gelezen verwijzing in een nieuw objectletterlijk) met een JSON.rawJSON erin: de rij draagt de tekst van het blobpad, en het deel blijft gesplitst', t => {
+  const u = tweeling(t, 'proefKaart', [
+    [0, w => { w.d().proefKaart = { a: { x: JSON.rawJSON('1') } }; bewaarKaart(w); }],
+    [0, w => { const ref = w.d().proefKaart.a; w.d().proefKaart = { a: ref, b: 2 }; bewaarKaart(w); }]
+  ]);
+  assert.deepEqual(u.schijf, ['{"a":{"x":1}}', '{"a":{"x":{"rawJSON":"1"}},"b":2}']);
+  assert.deepEqual(u.delen, [[''], ['']]);
+  assert.deepEqual(u.rijen[1], { a: '{"x":{"rawJSON":"1"}}', b: '2' });
+});
+
+metOrakel('ruwe leden, proxyleden, een proxy dieper in een lid, filter en spread, en wat merge3 teruggeeft in de poll en in de save: telkens de tekst en de waarde van het blobpad', t => {
+  const k = w => w.d().proefKaart;
+  const u = tweeling(t, 'proefKaart', [
+    [0, w => { w.d().proefKaart = { a: { x: JSON.rawJSON('1') }, b: { y: JSON.rawJSON('2') }, c: { n: 3 } }; bewaarKaart(w); }],
+    // a en c als gelezen verwijzing, b een nieuw lid met de verwijzing dieper, d ruw
+    [0, w => { w.d().proefKaart = { a: k(w).a, b: { in: k(w).b }, c: k(w).c, d: { z: JSON.rawJSON('4') } }; bewaarKaart(w); }],
+    // filter en spread over de gelezen kaart
+    [0, w => { w.d().proefKaart = { ...Object.fromEntries(Object.entries(k(w)).filter(([id]) => id !== 'c')), e0: [k(w).d].map(x => x)[0] }; bewaarKaart(w); }],
+    // de tweede instantie heeft open werk, de eerste schrijft, de tweede pollt (merge3) en bewaart
+    [1, w => { w.poll(); k(w).e = { v: JSON.rawJSON('5') }; }],
+    [0, w => { k(w).f = { w: JSON.rawJSON('6') }; bewaarKaart(w); }],
+    [1, w => { w.poll(); bewaarKaart(w); }],
+    // de eerste heeft open werk en bewaart zonder poll: de save voegt zelf samen (merge3)
+    [0, w => { k(w).g = { u: JSON.rawJSON('7') }; }],
+    [1, w => { k(w).h = { t: JSON.rawJSON('8') }; bewaarKaart(w); }],
+    [0, bewaarKaart]
+  ], 2);
+  const AB = '{"a":{"x":{"rawJSON":"1"}},"b":{"in":{"y":{"rawJSON":"2"}}},', D = '"d":{"z":{"rawJSON":"4"}},"e0":{"z":{"rawJSON":"4"}},';
+  assert.equal(u.schijf[1], AB + '"c":{"n":3},"d":{"z":4}}', 'het objectletterlijk');
+  assert.equal(u.schijf[5], AB + D + '"e":{"v":{"rawJSON":"5"}},"f":{"w":6}}', 'na de poll met open werk');
+  assert.equal(u.schijf[8], AB + D + '"f":{"w":{"rawJSON":"6"}},"g":{"u":{"rawJSON":"7"}},"e":{"v":{"rawJSON":"5"}},"h":{"t":8}}', 'na de samenvoeging in de save');
+  assert.ok(u.delen.every(d => d.length === 1 && d[0] === ''), 'na elke stap gesplitst: ' + JSON.stringify(u.delen));
+});
+
+/* Waar de deelrijen NIET de bytes van het blobpad geven, en waarom de differentiele toets die
+   stap overslaat: na een poll die met open werk het werk van de ander binnenhaalt, houdt het
+   blobpad zijn oude basis en schuiven de deelrijen de basis mee. Komt daarna de poort voor de
+   save, dan voegt zij tegen een andere basis samen: dezelfde leden, in een andere volgorde. */
+test('bekende afwijking van het blobpad: na een poll met open werk en dan de poort staat dezelfde inhoud in een andere ledenvolgorde op schijf', t => {
+  const draai = kaal => {
+    const map = nieuweMap(t), A = laadWereld(map, { kaal }), B = laadWereld(map, { kaal });
+    t.after(() => { sluit(A); sluit(B); });
+    A.d().proefKaart = { a: { n: 1 } };
+    A.db.save(['proefKaart']); B.poll();
+    B.d().proefKaart.x = { n: 9 };                      // open werk in B
+    A.d().proefKaart.b = { n: 2 }; A.db.save(['proefKaart']);
+    B.poll();                                           // B haalt b binnen, met x nog open
+    B.db.bewerkCollectie('proefKaart', c => { c.p = { n: 5 }; });
+    return opSchijf(B, 'proefKaart').tekst;
+  };
+  const deel = draai(false), heel = draai(true);
+  assert.deepEqual([deel, heel], ['{"a":{"n":1},"b":{"n":2},"x":{"n":9},"p":{"n":5}}', '{"a":{"n":1},"x":{"n":9},"b":{"n":2},"p":{"n":5}}']);
+  assert.deepEqual(Object.entries(JSON.parse(deel)).sort(), Object.entries(JSON.parse(heel)).sort(), 'dezelfde leden met dezelfde waarde');
+});
+
+/* Een JSON.rawJSON met een rauwe losse surrogaat erin. node:sqlite schrijft UTF-8, dus op schijf
+   staat U+FFFD, bij een blob en bij een geregistreerde collectie (die hem niet splitst) precies
+   zo: de tekst die de save bedoelde komt in geen van beide terug. Het orakel ziet dat bij de
+   geregistreerde collectie en gooit na de COMMIT; de schijf is dan nog steeds die van het blobpad.
+   De generator van deel 7 houdt deze vorm daarom buiten de reeksen. */
+test('een JSON.rawJSON met een losse surrogaat: dezelfde bytes als het blobpad (U+FFFD op schijf), en het orakel meldt het na de commit', t => {
+  const rauw = () => ({ kaart: { a: 1 }, z: JSON.rawJSON('"\ud800"') }), SCHIJF = '{"kaart":{"a":1},"z":"\ufffd"}';
+  process.env.RTG_DEELRIJEN_ORAKEL = '';
+  try {
+    const u = tweeling(t, 'proefNest', [[0, w => { w.d().proefNest = rauw(); bewaarNest(w); }]]);
+    assert.deepEqual([u.schijf, u.delen], [[SCHIJF], [[]]]);
+  } finally { process.env.RTG_DEELRIJEN_ORAKEL = '1'; }
+  const map = nieuweMap(t), w = laadWereld(map), kaal = laadWereld(nieuweMap(t), { kaal: true });
+  t.after(() => { sluit(w); sluit(kaal); });
+  w.d().proefNest = rauw();
+  kaal.d().proefNest = rauw();
+  kaal.db.save(['proefNest']);
+  assert.throws(() => w.db.save(['proefNest']), /deelrijen-orakel: proefNest wijkt af/);
+  assert.deepEqual([opSchijf(w, 'proefNest').tekst, opSchijf(kaal, 'proefNest').tekst], [SCHIJF, SCHIJF]);
+});

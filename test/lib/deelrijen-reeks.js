@@ -6,7 +6,16 @@
    DELEN is de synthetische registratie; de leden en het aantal gewijzigde
    leden komen uit de tekst en niet uit het memo van de motor. Geen
    Math.random: alles volgt uit het zaad. oudeLader is de lader van
-   00471984, die een omgezette opslag moet weigeren. */
+   00471984, die een omgezette opslag moet weigeren.
+
+   VREEMDE VORMEN (onderaan), voor de differentiele toets in
+   test/deelrijen-sqlite.test.js: JSON.rawJSON (canoniek en niet), een toJSON
+   (eigen en geerfd), en waarden die als trackerproxy in de ruwe target komen
+   te staan. Die stappen werken op de levende collectie van een wereld en
+   trekken uit hetzelfde zaad, zodat twee werelden met hetzelfde zaad dezelfde
+   reeks lopen; zetTeller zet daarvoor de naamteller van de generator vast.
+   Niet in de reeksen: een JSON.rawJSON met een rauwe losse surrogaat (zie
+   de eigen toets daarvoor in test/deelrijen-sqlite.test.js). */
 'use strict';
 
 const DELEN = {
@@ -194,4 +203,120 @@ function oudeLader(db, kluis) {
   return data;
 }
 
-module.exports = { DELEN, zaad, kies, zet, waarde, collectie, muteer, leden, telGewijzigd, aantalLeden, isIndex, oudeLader };
+/* ---------- vreemde vormen ---------- */
+/* JSON.rawJSON zet zijn tekst letterlijk in de uitvoer. CANONIEK: de tekst komt
+   na ontleden en opnieuw serialiseren letterlijk terug. ANDERS niet: '1.0'
+   wordt 1, 1e400 wordt null (en na ontleden Infinity), -0 wordt 0, een escape
+   wordt het teken, een groot geheel getal verliest cijfers. */
+const RAUW_CANONIEK = ['1', '0', '-1', 'true', 'null', '"x"', '""', '"é"', '0.1', '1e+21', '123456789', '"\ud83d\ude00"'];
+const RAUW_ANDERS = ['1.0', '1e400', '-1e400', '-0', '"\\u0041"', '1E2', '2.50', '1e21', '12345678901234567890',
+  '9007199254740993', '-0.0', '"\\ud83d\\ude00"', '"\\/"', '100e-2'];
+const rauw = (r, anders = r() < 0.6) => JSON.rawJSON(kies(r, anders ? RAUW_ANDERS : RAUW_CANONIEK));
+// geerfd: van een klasse, en van een los prototype; beide lezen de sleutel die JSON.stringify meegeeft
+class Stempel { constructor(n) { this.n = n; } toJSON(k) { return { n: this.n, onder: k }; } }
+const ERF = { toJSON(k) { return { erf: k, n: this.n }; } };
+// een eigen toJSON op een houder (kaart of lijst): de inhoud zonder de toJSON zelf
+function houderToJSON() {
+  if (Array.isArray(this)) return [...this];
+  const { toJSON, ...rest } = this;
+  return rest;
+}
+function vreemd(r) {
+  const x = r(), n = Math.floor(r() * 9);
+  if (x < 0.20) return rauw(r, true);
+  if (x < 0.34) return rauw(r, false);
+  if (x < 0.44) return { n, diep: [rauw(r)] };                                  // een rauwe tekst onder een lid
+  if (x < 0.52) return new Stempel(n);
+  if (x < 0.60) return { n, toJSON(k) { return { eigen: k, n: this.n }; } };     // eigen
+  if (x < 0.66) return Object.assign(Object.create(ERF), { n });
+  if (x < 0.71) return { toJSON() { return JSON.rawJSON('1.0'); } };             // een toJSON die een rauwe tekst geeft
+  if (x < 0.75) return { toJSON() {} };                                          // valt weg in een kaart, null in een lijst
+  if (x < 0.79) return { d: { r: rauw(r, false) }, toJSON() { return this.d; } }; // geeft een eigen deelobject terug
+  if (x < 0.84) return new Date(n * 864e5);
+  if (x < 0.89) return { in: { n, t: new Stempel(n), r: rauw(r) } };             // een toJSON en een rauwe tekst dieper
+  return waarde(r, 2);                                                           // gewoon: zo verdwijnt een vreemde vorm weer
+}
+// Een kaart of lijst waar we in mogen schrijven: geen JSON.rawJSON (bevroren), geen klasse.
+function open(v) {
+  if (v === null || typeof v !== 'object' || Object.isFrozen(v)) return false;
+  const p = Object.getPrototypeOf(v);
+  return Array.isArray(v) || p === Object.prototype || p === null;
+}
+// Een willekeurige plek onder de wortel: [houder, sleutel]; sleutel null is "een nieuwe".
+function plekIn(r, wortel) {
+  let h = wortel;
+  for (let d = 0; d < 4; d++) {
+    const ks = Object.keys(h), dieper = ks.filter(k => open(h[k]));
+    if (!dieper.length || r() < 0.4) return [h, ks.length && r() < 0.6 ? kies(r, ks) : null];
+    h = h[kies(r, dieper)];
+  }
+  return [h, null];
+}
+function zetOp(r, h, k, v) {
+  if (Array.isArray(h)) { if (k === null) h.push(v); else h[k] = v; }
+  else zet(h, k === null ? kies(r, SLEUTELS) : k, v);
+}
+// Een vreemde vorm op een willekeurige diepte: als veld van het skelet, als deel, als lid of dieper.
+function besmet(r, wortel) {
+  const [h, k] = plekIn(r, wortel);
+  if (r() < 0.12) zet(h, 'toJSON', houderToJSON);
+  else zetOp(r, h, k, vreemd(r));
+}
+/* Gelezen verwijzingen opnieuw neergezet: via de tracker gelezen is een kaart of
+   lijst een proxy, en in een vers objectletterlijk of een verse rij (filter,
+   map, spread) blijft die proxy in de ruwe target staan. `d` is de bewaakte
+   wortel van de wereld; de plek is de collectie zelf of een houder eronder. */
+function herverpak(r, d, naam) {
+  let h = d, k = naam;
+  if (r() < 0.65 && open(d[naam])) {
+    const [h2, k2] = plekIn(r, d[naam]);
+    if (k2 !== null) { h = h2; k = k2; }
+  }
+  const v = h[k], x = r();
+  if (Array.isArray(v)) {
+    h[k] = x < 0.25 ? v.filter((_, i) => i % 3 !== 2) : x < 0.45 ? v.map(e => e) : x < 0.65 ? [...v, { in: v[0] }]
+      : x < 0.8 ? v.slice().reverse() : x < 0.9 ? v.concat([{ n: 1 }]) : [v];
+  } else if (v !== null && typeof v === 'object' && open(v)) {
+    const ks = Object.keys(v);
+    h[k] = x < 0.35 ? { ...v } : x < 0.55 ? Object.fromEntries(Object.entries(v)) : x < 0.75 ? { ...v, in: { diep: v[ks[0]] } }
+      : x < 0.9 ? Object.fromEntries(ks.slice(0, 2).map(s => [s, v[s]])) : { a: v, b: 2 };
+  } else if (open(h) && h !== d) zetOp(r, h, k, { was: v });
+}
+// Vreemde vormen weg: de hele collectie als gewone JSON, of een sleutel gewist.
+function ontsmet(r, d, naam) {
+  if (r() < 0.5) {
+    const t = JSON.stringify(d[naam]), na = typeof t === 'string' ? JSON.parse(t) : null;
+    if (na !== null && typeof na === 'object') d[naam] = na;
+    return;
+  }
+  const [h, k] = plekIn(r, d[naam]);
+  if (Array.isArray(h)) { if (h.length) h.pop(); } else if (k !== null) delete h[k];
+  else delete h.toJSON;
+}
+/* Een stap van de differentiele toets op de levende collectie d[naam]. Een
+   bevroren JSON.rawJSON of een lijst met een toJSON laat een gewone mutatie
+   soms gooien; dat is dan in elke wereld dezelfde halve stap. `merk`: een nog
+   niet gebruikte naam, voor een lid dat er gegarandeerd bij komt. */
+function vreemdeStap(r, d, naam, merk) {
+  const x = r();
+  let wat = x < 0.3 ? 'gewoon' : x < 0.58 ? 'besmet' : x < 0.82 ? 'herverpak' : 'ontsmet';
+  try {
+    if (wat === 'gewoon') { const nu = d[naam], na = muteer(r, naam, nu); if (na !== nu) d[naam] = na; }
+    else if (wat === 'besmet') besmet(r, d[naam]);
+    else if (wat === 'herverpak') herverpak(r, d, naam);
+    else ontsmet(r, d, naam);
+  } catch (e) {
+    if (!(e instanceof TypeError)) throw e;
+    wat += ' (gooide)';
+  }
+  if (merk !== undefined) zetMerk(d, naam, merk);
+  return wat;
+}
+// Een lid dat er gegarandeerd bij komt: in de kaart van een nest als die er is, anders in de wortel.
+function zetMerk(d, naam, merk) {
+  const c = d[naam], k = open(c) && !Array.isArray(c) && open(c.kaart) && !Array.isArray(c.kaart) ? c.kaart : c;
+  if (Array.isArray(k)) k.push({ merk }); else zet(k, merk, { merk });
+}
+
+module.exports = { DELEN, zaad, kies, zet, waarde, collectie, muteer, leden, telGewijzigd, aantalLeden, isIndex, oudeLader,
+  vreemd, besmet, herverpak, ontsmet, vreemdeStap, zetMerk, zetTeller: n => { teller = n; }, RAUW_CANONIEK, RAUW_ANDERS };

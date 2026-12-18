@@ -78,7 +78,7 @@ function oudeOpslag(map, rijen, versleutel = t => t) {
 }
 
 /* Wat er op schijf staat, gelezen zonder de wereld: de vorm (blob of rijen,
-   nooit een mengsel) en de leesbare tekst. */
+   nooit een mengsel), de ruwe kopregel (bij rijen) en de leesbare tekst. */
 function opSchijf(w, naam) {
   const kv = new DatabaseSync(path.join(w.map, 'store.db'), { readOnly: true });
   try {
@@ -88,7 +88,7 @@ function opSchijf(w, naam) {
     const vorm = !rij ? 'geen' : rij.deleted ? 'grafsteen' : w.deelrijen.isKop(rij.val) ? 'rijen' : 'blob';
     if (vorm === 'blob') assert.deepEqual([rijen, merk], [0, 0], naam + ': een blob zonder rijen en zonder merk');
     if (vorm === 'rijen') assert.ok(rijen >= 1 && merk === 1, naam + ': een kopregel met skelet en merk');
-    return { vorm, ver: rij && rij.ver, rijen, merk, tekst: w.lezer.leesKvTekst(kv, naam),
+    return { vorm, ver: rij && rij.ver, rijen, merk, kop: vorm === 'rijen' ? rij.val : null, tekst: w.lezer.leesKvTekst(kv, naam),
       meta: kv.prepare("SELECT v FROM meta WHERE k='ver'").get().v };
   } finally { kv.close(); }
 }

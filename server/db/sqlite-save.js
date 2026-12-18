@@ -80,8 +80,8 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
            eigen versies geen grote JSON/ciphertext naar JS om die weg te gooien.
            Beide lezingen vallen onder hetzelfde BEGIN IMMEDIATE-schrijfslot. */
         const rij = versie.get(k);
-        // zonder kv-rij is onbekend wat kv_deel nog heeft: dan alles opnieuw
-        if (p && !rij && m) p = deelrijen.plan(k, db.data[k], m = undefined, ser);
+        // zonder kv-rij is kv_deel onbekend: alles opnieuw
+        if (p && !rij && m) p = deelrijen.plan(k, mutaties.ruwVoorOpslag(db.data[k]), m = undefined, ser);
         if (rij && rij.deleted) {
           /* Delete-wins ook wanneer DIT proces de grafsteen bij load() al heeft
              toegepast. Na een herstart zetten de vormdefaults ontbrekende

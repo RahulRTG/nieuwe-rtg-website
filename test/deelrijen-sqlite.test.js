@@ -19,7 +19,8 @@
       met een waarschuwing en een tel, en blijft in dat proces een blob; een
       volgende opstart zet hem alsnog om. Een standby migreert niet.
    3. De trigger weigert een hele blob via de echte schrijfregel, een grafsteen
-      wist de rijen, en de lader van 00471984 weigert de omgezette opslag.
+      wist rijen en merk (daarna mag oudere software haar weer als blob
+      scheppen), en de lader van 00471984 weigert de omgezette opslag.
    4. TWEE INSTANTIES OP EEN BESTAND: in het draaiboek hieronder (verschillende
       leden, hetzelfde lid, wissen, de samenvoeging in save en poll) geven de
       deelrijen letterlijk wat het pad van de hele tekst geeft. Niet in elke
@@ -135,6 +136,52 @@ test('het orakel in de motor slaat aan als de schijf niet de bedoelde tekst same
   try { assert.doesNotThrow(() => w.deelrijen.orakel(w.kv(), 'proefNest', () => 'iets anders', 1)); }
   finally { process.env.RTG_DEELRIJEN_ORAKEL = '1'; }
   assert.throws(() => w.deelrijen.orakel(null, 'proefNest', () => '{}', 3), /wijkt af/, 'de lengte alleen');
+  // een plan met een verkeerde lengte: het orakel in sqlite-saveplan.js houdt de save VOOR de commit tegen
+  const voor = opSchijf(w, 'proefNest');
+  w.deelrijen.plan = (...a) => { const p = echtPlan(...a); p.lengte++; return p; };
+  w.d().proefNest.kaart.d = 4;
+  try { assert.throws(() => w.db.save(['proefNest']), /deelrijen-orakel: proefNest wijkt af/); }
+  finally { w.deelrijen.plan = echtPlan; }
+  assert.deepEqual(opSchijf(w, 'proefNest'), voor, 'niets gecommit');
+});
+
+/* JSON.rawJSON in een omgezette collectie (de aanval van ronde 2, p15 en p16). Het blobpad
+   bewaart de ruwe tekst letterlijk (serialiseerVoorOpslag leest de target achter de proxy);
+   de deelrijen moeten dezelfde bytes op schijf zetten en na een herstart dezelfde waarde
+   geven, met het orakel aan en uit. Voorheen zette het skelet de proxy van een rawJSON als
+   {"rawJSON":"1.0"} neer (na een herstart een object in plaats van een getal) en normaliseerde
+   het samenstellen '1.0' tot 1, '\u0041' tot "A" en 1e400 tot null. */
+test('JSON.rawJSON door de echte save en een herstart: dezelfde bytes en waarde als het blobpad, met en zonder orakel', t => {
+  const R = JSON.rawJSON;
+  const gevallen = [
+    ['proefKaart', () => ({ a: R('1.0'), b: 2 }), '{"a":1.0,"b":2}'],
+    ['proefKaart', () => ({ a: { x: R('"\\u0041"') }, b: 2 }), '{"a":{"x":"\\u0041"},"b":2}'],
+    ['proefKaart', () => ({ a: R('1e400') }), '{"a":1e400}'],
+    ['proefNest', () => ({ kaart: { a: { n: 1 } }, z: R('1.0') }), '{"kaart":{"a":{"n":1}},"z":1.0}'],
+    ['proefKaart', () => ({ a: R('1'), b: [R('2')] }), '{"a":1,"b":[2]}']
+  ];
+  const warn = console.warn;
+  try {
+    for (const orakel of ['', '1']) {
+      process.env.RTG_DEELRIJEN_ORAKEL = orakel;
+      for (const [k, maak, tekst] of gevallen) {
+        const uit = [], vormen = [];
+        for (const naam of [k, 'proefBlob']) {
+          const map = nieuweMap(t), A = laadWereld(map);
+          A.d()[naam] = maak();
+          try { A.db.save([naam]); } finally { sluit(A); }
+          const B = laadWereld(map);
+          try {
+            uit.push([opSchijf(B, naam).tekst, JSON.stringify(B.d()[naam]), typeof B.d()[naam].z]);
+            vormen.push(opSchijf(B, naam).vorm);
+          } finally { sluit(B); }
+        }
+        const plek = k + ' ' + tekst + ' orakel ' + (orakel || 'uit');
+        assert.deepEqual([uit[1][0], vormen], [tekst, ['rijen', 'blob']], plek + ': het blobpad');
+        assert.deepEqual(uit[0], uit[1], plek);
+      }
+    }
+  } finally { process.env.RTG_DEELRIJEN_ORAKEL = '1'; console.warn = warn; }
 });
 
 /* ---------- 2. de opstartmigratie ---------- */
@@ -203,7 +250,7 @@ test('migratie: een standby zet niets om, en een grafsteen of ontbrekende collec
 });
 
 /* ---------- 3. trigger, grafsteen en de oudere lader ---------- */
-test('de trigger weigert een hele blob via de echte schrijfregel; een grafsteen wist de rijen in dezelfde commit', t => {
+test('de trigger weigert een hele blob via de echte schrijfregel; een grafsteen wist rijen en merk in dezelfde commit', t => {
   const map = nieuweMap(t), w = laadWereld(map, { sleutel: SLEUTEL });
   t.after(() => sluit(w));
   w.d().proefNest = { kaart: { a: 1, b: 2 }, lijst: [1, 2, 3], z: 'skelet' };
@@ -214,14 +261,14 @@ test('de trigger weigert een hele blob via de echte schrijfregel; een grafsteen 
   assert.throws(() => up.run('proefNest', w.kluis.versleutel('{}'), 999), /hele blob op een omgezette collectie/);
   assert.throws(() => up.run('proefNest', '{"kaart":{}}', 999), /hele blob/);
   assert.equal(opSchijf(w, 'proefNest').tekst, '{"kaart":{"a":1,"b":2},"lijst":[1,2,3],"z":"skelet"}');
-  // de grafsteen: kv-rij weg, alle rijen weg, het merk blijft (een blob blijft geweigerd)
+  // de grafsteen: kv-rij weg, alle rijen en het merk weg, en zonder ander merk ook de triggers
   delete w.d().proefNest;
   w.db.save();
   const g = opSchijf(w, 'proefNest');
-  assert.deepEqual([g.vorm, g.rijen, g.merk, g.tekst], ['grafsteen', 0, 1, null]);
+  assert.deepEqual([g.vorm, g.rijen, g.merk, g.tekst], ['grafsteen', 0, 0, null]);
+  assert.deepEqual(w.kv().prepare("SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'kv_deel%'").all(), []);
   assert.equal(w.deps.deelMemo.has('proefNest'), false);
   assert.equal(w.deps.laatsteJson.has('proefNest'), false);
-  assert.throws(() => up.run('proefNest', '{}', 1000), /hele blob/);
   // delete-wins: een gewone save herschept haar niet
   w.d().proefNest = { kaart: {} };
   w.db.save(['proefNest']);
@@ -232,6 +279,18 @@ test('de trigger weigert een hele blob via de echte schrijfregel; een grafsteen 
   t.after(() => sluit(w2));
   assert.equal(Object.hasOwn(w2.d(), 'proefNest'), false);
   assert.deepEqual(w2.d().proefBlob, { gewoon: true });
+  // oudere software kent geen deelrijen en herschept haar als hele blob: geen trigger houdt
+  // dat nu nog tegen (voorheen alleen na de terugrol), en de volgende opstart zet haar om
+  const k2 = w2.kv();
+  k2.exec('BEGIN IMMEDIATE');
+  w2.deps.statements().bump.run();
+  w2.deps.statements().up.run('proefNest', w2.kluis.versleutel('{"kaart":{"a":5}}'), w2.deps.statements().huidig.get().v);
+  k2.exec('COMMIT');
+  assert.equal(opSchijf(w2, 'proefNest').vorm, 'blob');
+  sluit(w2);
+  const w3 = laadWereld(map, { sleutel: SLEUTEL });
+  t.after(() => sluit(w3));
+  assert.deepEqual([w3.teller.omgezet, opSchijf(w3, 'proefNest').vorm, opSchijf(w3, 'proefNest').tekst], [1, 'rijen', '{"kaart":{"a":5}}']);
 });
 
 test('zonder kv-rij is kv_deel onbekend: de save schrijft dan alles opnieuw', t => {
@@ -246,6 +305,13 @@ test('zonder kv-rij is kv_deel onbekend: de save schrijft dan alles opnieuw', t 
   w.db.save(['proefKaart']);
   assert.deepEqual(w.geschreven, [{ sleutel: 'proefKaart', n: 4 }]);
   assert.equal(opSchijf(w, 'proefKaart').tekst, '{"a":1,"b":2,"c":3,"d":4}');
+  // ook dit herplan krijgt de ruwe waarde: een JSON.rawJSON in het skelet blijft letterlijk, geen {"rawJSON":...}
+  w.d().proefNest = { kaart: { a: { n: 1 } } };
+  w.db.save(['proefNest']);
+  w.kv().exec("DELETE FROM kv WHERE key='proefNest'; DELETE FROM kv_deel WHERE sleutel='proefNest'");
+  w.d().proefNest.z = JSON.rawJSON('1.0');
+  w.db.save(['proefNest']);
+  assert.equal(opSchijf(w, 'proefNest').tekst, '{"kaart":{"a":{"n":1}},"z":1.0}');
 });
 
 /* ---------- 4. twee instanties op een bestand ---------- */
@@ -319,6 +385,55 @@ test('twee instanties: draait A terug wat B met open werk al samenvoegde, dan ho
   // het blobpad (proefBlob) zou hier a=2 terugzetten: zijn basis bleef van voor de poll
   const want = '{"a":{"n":1},"b":{"n":5}}';
   assert.deepEqual([opSchijf(A, 'proefKaart').tekst, JSON.stringify(A.d().proefKaart), JSON.stringify(B.d().proefKaart)], [want, want, want]);
+});
+
+/* De voorcheck (server/db/voorcheck.js) slaat een grote collectie met een gelijk aantal leden
+   even over, op de lengte die de save hem gaf. Bij een omgezette collectie komt die uit het
+   plan, ook na een samenvoeging; bij een geregistreerde collectie die als blob bleef staan,
+   uit de samengevoegde tekst. De grens staat hier op 40 bytes: een tekst van 41 mag overslaan,
+   een van 40 niet. */
+function grootWereld(map) {
+  // een ruim tijdvenster: ook op een drukke machine valt slaatOver hieronder er niet buiten
+  const env = { RTG_SQLITE_GROOT_BYTES: '40', RTG_SQLITE_GROOT_MS: '600000' }, oud = {};
+  for (const [n, v] of Object.entries(env)) { oud[n] = process.env[n]; process.env[n] = v; }
+  try { return laadWereld(map); } finally {
+    for (const n of Object.keys(env)) if (oud[n] === undefined) delete process.env[n]; else process.env[n] = oud[n];
+  }
+}
+const slaatOver = (w, k) => w.deps.voorcheck.magOverslaan(k, w.d()[k], false, Date.now());
+test('voorcheck: een save van een omgezette collectie geeft hem de lengte van de hele tekst, ook na een samenvoeging', t => {
+  const map = nieuweMap(t), A = grootWereld(map), B = grootWereld(map);
+  t.after(() => { sluit(A); sluit(B); });
+  assert.deepEqual([A.deps.voorcheck.GROOT_BYTES, A.deps.voorcheck.GROOT_MS], [40, 600000]);
+  A.d().proefKaart = { a: { n: 1 }, b: { n: 2 }, cccc: { n: 33 } };   // 41 tekens
+  A.d().proefLijst = [{ n: 1 }, { n: 2 }, { n: 3 }, { nnn: 44 }, 555];   // 40 tekens
+  A.db.save(['proefKaart', 'proefLijst']);
+  assert.deepEqual([JSON.stringify(A.d().proefKaart).length, JSON.stringify(A.d().proefLijst).length], [41, 40]);
+  assert.deepEqual([opSchijf(A, 'proefKaart').vorm, slaatOver(A, 'proefKaart'), slaatOver(A, 'proefLijst')], ['rijen', true, false]);
+  // B voegt in zijn save samen met wat A ondertussen schreef: de maten van de samengevoegde inhoud
+  B.poll();
+  A.d().proefKaart.a.n = 7; A.db.save(['proefKaart']);
+  B.d().proefKaart.b.n = 8;
+  const warn = console.warn;
+  console.warn = () => {};
+  try { B.db.save(['proefKaart']); } finally { console.warn = warn; }
+  assert.equal(opSchijf(B, 'proefKaart').tekst, '{"a":{"n":7},"b":{"n":8},"cccc":{"n":33}}');
+  assert.equal(slaatOver(B, 'proefKaart'), true);
+});
+
+test('voorcheck: een geregistreerde collectie die als blob bleef staan, krijgt na een samenvoeging de lengte van de samengevoegde tekst', t => {
+  const map = nieuweMap(t);
+  oudeOpslag(map, { proefKaart: '{"a":{"n":1}, "b":{"n":2}, "cccc":{"n":33}}' });   // niet exact: blijft een blob
+  const A = grootWereld(map), B = grootWereld(map);
+  t.after(() => { sluit(A); sluit(B); });
+  assert.deepEqual([A.teller.mislukt, B.teller.mislukt], [1, 1]);
+  A.d().proefKaart.a.n = 7; A.db.save(['proefKaart']);
+  B.d().proefKaart.b.n = 8;
+  const warn = console.warn;
+  console.warn = () => {};
+  try { B.db.save(['proefKaart']); } finally { console.warn = warn; }
+  assert.deepEqual([opSchijf(B, 'proefKaart').vorm, opSchijf(B, 'proefKaart').tekst], ['blob', '{"a":{"n":7},"b":{"n":8},"cccc":{"n":33}}']);
+  assert.equal(slaatOver(B, 'proefKaart'), true);
 });
 
 test('poll zonder open werk: laatsteJson houdt de kopregel, en een eigen save daarna slaagt zonder dat een ander tussendoor schrijft', t => {
@@ -455,7 +570,8 @@ for (const sleutel of [null, SLEUTEL]) {
     let uit, kluis;
     try { uit = require('../scripts/deelrijen-terug').terug(map); kluis = require('../server/kluis'); }
     finally { if (env === undefined) delete process.env.RTG_ENC_KEY; else process.env.RTG_ENC_KEY = env; }
-    assert.deepEqual([uit.teruggezet.sort(), uit.opgeruimd.sort()], [['proefKaart', 'proefNest'], ['proefBlob', 'proefLijst']]);
+    // proefLijst kreeg een grafsteen: die nam haar merk al mee, er valt niets op te ruimen
+    assert.deepEqual([uit.teruggezet.sort(), uit.opgeruimd.sort()], [['proefKaart', 'proefNest'], ['proefBlob']]);
     const kv = new DatabaseSync(path.join(map, 'store.db'));
     try {
       const data = oudeLader(kv, kluis);
@@ -476,6 +592,24 @@ for (const sleutel of [null, SLEUTEL]) {
     assert.equal(JSON.stringify(w2.d().proefNest), nest);
   });
 }
+
+test('terugrol: een ongesplitste niet-canonieke tekst (JSON.rawJSON) haalt de exactheidseis niet; na een opstart en een save wel', t => {
+  const map = nieuweMap(t), w = laadWereld(map);
+  w.d().proefKaart = { a: JSON.rawJSON('1.0'), b: 2 };
+  w.d().proefLijst = [1];
+  w.db.save();
+  sluit(w);
+  assert.equal(opSchijf(w, 'proefKaart').tekst, '{"a":1.0,"b":2}');
+  assert.throws(() => terug(map), /proefKaart: de samengestelde tekst is niet exact/);
+  assert.deepEqual([opSchijf(w, 'proefKaart').vorm, opSchijf(w, 'proefLijst').vorm], ['rijen', 'rijen'], 'niets teruggezet');
+  // na de opstart is de waarde in RAM gewoon 1; de eerstvolgende save zet het skelet canoniek neer
+  const w2 = laadWereld(map);
+  w2.d().proefKaart.b = 3;
+  w2.db.save(['proefKaart']);
+  sluit(w2);
+  assert.equal(opSchijf(w2, 'proefKaart').tekst, '{"a":1,"b":3}');
+  assert.deepEqual(terug(map).teruggezet.sort(), ['proefKaart', 'proefLijst']);
+});
 
 test('terugrol: een fout laat alles staan, en het commando meldt zich', t => {
   const map = nieuweMap(t), w = laadWereld(map, { sleutel: SLEUTEL });

@@ -70,11 +70,15 @@ function basis(k, laatsteJson, deelMemo) {
   const lj = laatsteJson.get(k), m = deelMemo?.get(k);
   return deelrijen.isKop(lj) ? m && deelrijen.memoTekst(k, m) : lj;
 }
-// s: de stand van de poort (k, gevonden, grafsteen, deel, jsonNa); v: de verse versie
-function poortSchrijf(kvdb, s, v) {
+/* s: de stand van de poort (k, gevonden, grafsteen, deel, jsonNa); v: de verse
+   versie; waarde: die na de bewerker, waar jsonNa JSON.stringify van is. Het
+   plan rekent op die waarde en niet op de ontlede jsonNa: een JSON.rawJSON
+   ('1.0') bleef daar niet letterlijk, en dan zou de schijf iets anders
+   samenstellen dan de committekst. Zo ziet het plan zo'n tekst en splitst het
+   hem niet (./deelrijen-plan.js). */
+function poortSchrijf(kvdb, s, v, waarde) {
   if (!deelrijen.geregistreerd(s.k) || (s.gevonden && !s.grafsteen && !s.deel)) return null;
-  // het plan op de ontlede committekst: elk lid is dan letterlijk zijn stuk van die tekst
-  s.plan = deelrijen.plan(s.k, JSON.parse(s.jsonNa), s.deel?.memo);
+  s.plan = deelrijen.plan(s.k, waarde, s.deel?.memo);
   deelrijen.schrijf(kvdb, s.plan);
   return deelrijen.maakKop(v, s.plan.delen);
 }

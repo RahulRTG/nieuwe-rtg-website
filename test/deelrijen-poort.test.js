@@ -20,11 +20,17 @@
       ledenrijen is het aantal gewijzigde leden. Het orakel in de motor
       (RTG_DEELRIJEN_ORAKEL=1) eist na elke poortcommit dat de schijf de
       committekst samenstelt.
-   2. TWEE INSTANTIES OP EEN BESTAND via de poort: verschillende leden,
-      hetzelfde lid (met een botsing), wissen, de poll met open werk, een
-      gewone save, de lege verversing en herstart geven letterlijk wat het pad
-      van de hele tekst geeft; een poort zonder poll leest de rijen van de
-      ander en schrijft alleen het verschil.
+   2. TWEE INSTANTIES OP EEN BESTAND via de poort: in het draaiboek hieronder
+      (verschillende leden, hetzelfde lid met een botsing, wissen, de poll met
+      open werk, een gewone save, de lege verversing en herstart) geeft de
+      poort letterlijk wat het pad van de hele tekst geeft; een poort zonder
+      poll leest de rijen van de ander en schrijft alleen het verschil. Niet
+      in elke volgorde: draait A via de poort terug wat B met open werk al
+      samenvoegde, dan houden de deelrijen de teruggedraaide waarde, waar het
+      blobpad de oude terugzet (zijn bekende fout, zie de kop van
+      test/deelrijen-sqlite.test.js).
+   Ook: een JSON.rawJSON die de bewerker neerzet, staat letterlijk op schijf,
+      zoals bij het pad van de hele tekst.
    3. De randen van de poort: een grafsteen herscheppen, een eerste schrijf
       zonder rij, een collectie die als blob bleef staan, een omzetting door
       een ander proces, het orakel, en de weigering van het snelpad.
@@ -195,7 +201,7 @@ function draaiboek(t, k, sleutel) {
   } finally { console.warn = warn; }
 }
 for (const sleutel of [null, SLEUTEL]) {
-  test('twee instanties ' + (sleutel ? 'met' : 'zonder') + ' sleutel: de poort voegt samen zoals het pad van de hele tekst', t => {
+  test('twee instanties ' + (sleutel ? 'met' : 'zonder') + ' sleutel: in het draaiboek voegt de poort samen zoals het pad van de hele tekst', t => {
     const deel = draaiboek(t, 'proefKaart', sleutel), heel = draaiboek(t, 'proefBlob', sleutel);
     assert.deepEqual(deel.log, heel.log);
     assert.deepEqual(deel.botsingen, heel.botsingen);
@@ -210,15 +216,56 @@ for (const sleutel of [null, SLEUTEL]) {
   });
 }
 
+test('twee instanties via de poort: draait A terug wat B met open werk al samenvoegde, dan houden de deelrijen de teruggedraaide waarde', t => {
+  const map = nieuweMap(t), A = laadWereld(map), B = laadWereld(map);
+  t.after(() => { sluit(A); sluit(B); });
+  const poort = (w, f) => w.db.bewerkCollectie('proefKaart', f);
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    poort(A, c => { Object.assign(c, { a: { n: 1 }, b: { n: 1 } }); }); B.poll();
+    poort(A, c => { c.a.n = 2; });
+    B.d().proefKaart.b.n = 5;        // open werk in B
+    B.poll();                        // B voegt samen: a=2, b=5
+    poort(A, c => { c.a.n = 1; });   // A draait a terug
+    poort(B, c => { c.c = { n: 7 }; });   // B schrijft via de poort, tegen de rijen van A
+    A.poll();
+  } finally { console.warn = warn; }
+  // het blobpad (proefBlob) zou hier a=2 terugzetten: zijn basis bleef van voor de poll
+  const want = '{"a":{"n":1},"b":{"n":5},"c":{"n":7}}';
+  assert.deepEqual([omgezetKlopt(A, 'proefKaart', 'eind').tekst, JSON.stringify(A.d().proefKaart), JSON.stringify(B.d().proefKaart)], [want, want, want]);
+});
+
 /* ---------- 3. de randen van de poort ---------- */
-test('poort: een grafsteen herscheppen en een eerste schrijf zonder rij gaan als rijen, met merk', t => {
+test('poort: een JSON.rawJSON van de bewerker staat letterlijk op schijf, zoals bij het pad van de hele tekst', t => {
+  const R = JSON.rawJSON, uit = {};
+  for (const k of ['proefKaart', 'proefBlob']) {
+    const map = nieuweMap(t), w = laadWereld(map);
+    t.after(() => sluit(w));
+    w.db.bewerkCollectie(k, c => { c.a = { n: 1 }; c.b = 2; });
+    // het orakel (RTG_DEELRIJEN_ORAKEL=1) eist na elke poortcommit dat de schijf de committekst samenstelt
+    w.db.bewerkCollectie(k, c => { c.a.x = R('1.0'); c.c = R('"\\u0041"'); c.d = R('5'); });
+    const eerst = opSchijf(w, k).tekst;
+    // de volgende bewerking voegt de levende waarde samen met merge3, en die maakt van een rawJSON
+    // in RAM een gewoon object: in beide paden gelijk, en niet van deze motor
+    w.db.bewerkCollectie({ [k]: 'kaart' }, m => { m[k].e = R('1E2'); });
+    uit[k] = [opSchijf(w, k).vorm, eerst, opSchijf(w, k).tekst];
+  }
+  assert.equal(uit.proefKaart[1], '{"a":{"n":1,"x":1.0},"b":2,"c":"\\u0041","d":5}');
+  assert.deepEqual([uit.proefKaart[0], uit.proefBlob[0]], ['rijen', 'blob']);
+  assert.deepEqual(uit.proefKaart.slice(1), uit.proefBlob.slice(1));
+  assert.match(uit.proefKaart[2], /"e":1E2}$/);
+});
+
+test('poort: een grafsteen (zonder merk) herscheppen en een eerste schrijf zonder rij gaan als rijen, met merk', t => {
   const map = nieuweMap(t), w = laadWereld(map, { sleutel: SLEUTEL });
   t.after(() => sluit(w));
   w.d().proefKaart = { a: 1 };
   w.db.save(['proefKaart']);
   delete w.d().proefKaart;
   w.db.save();
-  assert.deepEqual([opSchijf(w, 'proefKaart').vorm, opSchijf(w, 'proefKaart').merk], ['grafsteen', 1]);
+  // de grafsteen nam het merk mee
+  assert.deepEqual([opSchijf(w, 'proefKaart').vorm, opSchijf(w, 'proefKaart').merk], ['grafsteen', 0]);
   // de getypeerde poort weigert de grafsteen; de stringpoort mag vanaf leeg herscheppen
   assert.throws(() => w.db.bewerkCollectie({ proefKaart: 'kaart' }, m => { m.proefKaart.b = 2; }));
   w.geschreven.length = 0;
@@ -238,8 +285,8 @@ test('poort: een grafsteen herscheppen en een eerste schrijf zonder rij gaan als
   });
   assert.equal(omgezetKlopt(w, 'proefLijst', 'eerste').tekst, '[1,{"a":2}]');
   assert.equal(telRijen(w, 'proefLijst'), 2);
-  const zonderRijen = w.kv().prepare('SELECT count(*) AS n FROM kv_deel_merk WHERE sleutel IN (?, ?)').get('proefKaart', 'proefLijst').n;
-  assert.equal(zonderRijen, 2);
+  // proefKaart staat weer als grafsteen, zonder merk
+  assert.deepEqual(['proefKaart', 'proefLijst'].map(k => opSchijf(w, k).merk), [0, 1]);
   // een no-op op een omgezette collectie schrijft niets en houdt versie en kopregel
   const voor = rauw(w, 'proefLijst');
   w.db.bewerkCollectie('proefLijst', () => 'niets');

@@ -219,6 +219,14 @@ test('het formaat op schijf ligt vast: kopregel, het skelet met volg 0, leden me
     ['lijst', '0', 0, '"a"'], ['lijst', '1', 1, 'null']
   ]);
   assert.equal(m.lezer.leesKvTekst(o.db, 'proefNest'), JSON.stringify(x));
+  // het schema: kv_deel zonder rowid op (sleutel, deel, id), de index op (sleutel, deel, volg) die de opdracht
+  // vraagt, en het merk; de triggers alleen nu er een merk is
+  const schema = o.db.prepare("SELECT type, name, tbl_name FROM sqlite_master WHERE name LIKE '%kv_deel%' ORDER BY name").all().map(r => [r.type, r.name, r.tbl_name]);
+  assert.deepEqual(schema, [['index', 'idx_kv_deel_volg', 'kv_deel'], ['table', 'kv_deel', 'kv_deel'], ['trigger', 'kv_deel_kop_bij', 'kv'],
+    ['trigger', 'kv_deel_kop_in', 'kv'], ['table', 'kv_deel_merk', 'kv_deel_merk'], ['index', 'sqlite_autoindex_kv_deel_merk_1', 'kv_deel_merk']]);
+  assert.deepEqual(o.db.prepare("SELECT name FROM pragma_index_info('idx_kv_deel_volg') ORDER BY seqno").all().map(r => r.name), ['sleutel', 'deel', 'volg']);
+  assert.deepEqual(o.db.prepare("SELECT name, pk FROM pragma_table_info('kv_deel') WHERE pk > 0 ORDER BY pk").all().map(r => r.name), ['sleutel', 'deel', 'id']);
+  assert.match(o.db.prepare("SELECT sql FROM sqlite_master WHERE name='kv_deel'").get().sql, /WITHOUT ROWID/);
   // lees zelf: null zonder rij en bij een grafsteen, en een blob alleen ontsleuteld
   assert.equal(m.deelrijen.lees(o.db, 'nergens'), null);
   o.up.run('blob', '[1]', ++o.ver);
@@ -300,6 +308,30 @@ test('plan: vreemde vormen blijven bytegelijk en worden niet gesplitst', () => {
     proef('proefNest', { kaart: { a: 1, b: 2 }, lijst: [1] }, []);
     proef('proefKaart', { a: 1 }, []);
   } finally { delete Object.prototype.toJSON; }
+  /* JSON.rawJSON: JSON.stringify zet de ruwe tekst letterlijk neer, en samenstellen ontleedt
+     en serialiseert opnieuw. Een tekst die dan niet letterlijk terugkomt ('1.0', een escape,
+     1e400) splitst het plan niet: een lid gaat met zijn deel terug in het skelet, en een skelet
+     dat zo niet canoniek is, houdt de hele collectie. Een canonieke ('1') mag gewoon. Een
+     rawJSON is geen container. */
+  const R = JSON.rawJSON;
+  proef('proefKaart', { a: R('1.0'), b: 2 }, []);
+  proef('proefKaart', { a: { x: R('"\\u0041"') }, b: 2 }, []);
+  proef('proefKaart', { a: R('1e400') }, []);
+  proef('proefKaart', { a: R('1'), b: [R('true')] }, ['']);
+  proef('proefLijst', [1, R('1E2')], []);
+  proef('proefNest', { kaart: { a: { n: 1 } }, z: R('1.0') }, []);
+  proef('proefNest', { kaart: { a: 1 }, lijst: [R('2.50')] }, []);
+  proef('proefNest', { kaart: R('1'), lijst: [1] }, ['lijst']);
+  // met een memo: alleen een nieuwe of gewijzigde tekst telt, en dan gaat het deel terug in het skelet
+  bewaar(m, o, 'proefKaart', { a: 1, b: 2 });
+  const memo = () => m.deelrijen.lees(o.db, 'proefKaart').memo;
+  const rauw = m.deelrijen.plan('proefKaart', { a: 1, b: R('2.0') }, memo());
+  assert.deepEqual([rauw.delen, rauw.wegDelen, rauw.zet.length, rauw.skelet], [[], [''], 0, '{"a":1,"b":2.0}']);
+  commit(m, o, 'proefKaart', rauw);
+  assert.equal(m.lezer.leesKvTekst(o.db, 'proefKaart'), '{"a":1,"b":2.0}');
+  // het skelet uit het memo is dan niet canoniek, maar ongewijzigd telt het niet: een nieuw skelet wel
+  const weer = m.deelrijen.plan('proefKaart', { a: 1, b: 3 }, memo());
+  assert.deepEqual([weer.delen, weer.skeletNieuw, weer.zet.length], [[''], true, 2]);
 });
 
 /* ---------- 3. de gebonden kluis ---------- */
@@ -467,6 +499,24 @@ test('samenstellen faalt gesloten op elk ontbrekend of los stuk', () => {
   assert.throws(() => D.plan('nietGeregistreerd', {}, null), /niet geregistreerd/);
   // de volgorde van binnenkomst doet er niet toe; de volg wel
   assert.equal(D.samenstel('proefNest', kop, basis.map(r => ({ ...r })).reverse()).tekst, goed.tekst);
+  /* Een toJSON die NA de commit op een prototype komt: het blobpad geeft de opgeslagen bytes
+     terug, samenstellen serialiseert opnieuw en zou hem toepassen. Dan gooit het. Een kaart met
+     lijsten als leden (Array.prototype) en een met gewone objecten (Object.prototype). */
+  bewaar(m, o, 'proefKaart', { x: [1, 2], y: { z: [3] } });
+  const tekst = '{"x":[1,2],"y":{"z":[3]}}', lees = () => D.lees(o.db, 'proefKaart').tekst;
+  assert.equal(lees(), tekst);
+  for (const proto of [Array.prototype, Object.prototype]) {
+    Object.defineProperty(proto, 'toJSON', { value() { return 'ANDERS'; }, configurable: true, writable: true });
+    try {
+      assert.throws(lees, proto === Array.prototype ? /toJSON op een prototype/ : /toJSON op een prototype|past niet/);
+      assert.throws(() => m.lezer.leesKvTekst(o.db, 'proefKaart'), /deelrijen: proefKaart/);
+    } finally { delete proto.toJSON; }
+  }
+  // een skelet zonder delen geeft zijn eigen bytes terug: daar is niets opnieuw geserialiseerd
+  const heel = D.plan('proefKaart', { a: new Date(0) }, null);
+  commit(m, o, 'proefKaart', heel);
+  Object.defineProperty(Array.prototype, 'toJSON', { value() { return 'ANDERS'; }, configurable: true, writable: true });
+  try { assert.equal(lees(), '{"a":"1970-01-01T00:00:00.000Z"}'); } finally { delete Array.prototype.toJSON; }
 });
 
 test('kv-lezer: via een pad alleen-lezen, grafsteen en ontbrekende sleutel geven null, een blob wordt ontsleuteld', () => {

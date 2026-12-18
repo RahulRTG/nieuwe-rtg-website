@@ -51,7 +51,7 @@ module.exports = function maakSaveplan({ db, mutaties, voorcheck, deelMemo }) {
          proxy-getvallen tijdens een volledige veiligheidsronde. */
       if (generaties.has(k)) nagekeken.push(generaties.get(k));
       if (deelrijen.geregistreerd(k) && !(laatsteJson.has(k) && !deelrijen.isKop(laatsteJson.get(k)))) {
-        const ser = lid => mutaties.serialiseerVoorOpslag(lid, k), p = deelrijen.plan(k, db.data[k], deelMemo.get(k), ser);
+        const ser = lid => mutaties.serialiseerVoorOpslag(lid, k), p = deelrijen.plan(k, mutaties.ruwVoorOpslag(db.data[k]), deelMemo.get(k), ser);
         voorcheck.onthoud(k, p.lengte, db.data[k], nu);
         deelrijen.orakel(null, k, () => ser(db.data[k]), p.lengte);
         if (p.nodig) gewijzigd.push([k, null, p]);

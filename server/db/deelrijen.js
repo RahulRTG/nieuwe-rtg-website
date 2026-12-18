@@ -13,20 +13,21 @@
    - kv_deel_merk noemt de omgezette collecties. Twee triggers weigeren daar
      elke val die geen kopregel is, ook bij een hernoeming: een vergeten
      schrijver van een hele blob valt hard om. Ze staan er alleen zolang er
-     een merk is, want hun WHEN kopieert NEW.val bij elke kv-schrijf.
+     een merk is, want hun WHEN kopieert NEW.val bij elke kv-schrijf. Een
+     grafsteen wist rijen en merk; daarna mag er weer een blob staan.
 
-   Samenstellen geeft bytegelijk JSON.stringify van de waarde bij de laatste
-   commit; een deel met een lid dat toJSON heeft, splitst het plan niet. De
-   codec staat in ./deelrijen-plan.js, de delen in code (registreer). Wie ze
-   wijzigt (een deel weg, een andere soort), draait eerst
-   scripts/deelrijen-terug.js; anders weigert het samenstellen bij de opstart.
-   Zonder registratie weigert de motor bewust luid; kv-lezer leest de soort
-   dan uit het skelet. */
+   Het formaat (kopregel, aad, met de grens van die aad) en het samenstellen
+   staan in ./deelrijen-samenstel.js: dat geeft bytegelijk de tekst van de
+   laatste commit, en wat dat zou breken, splitst het plan
+   (./deelrijen-plan.js) niet. De delen staan in code (registreer). Wie ze wijzigt (een deel weg,
+   een andere soort), draait eerst scripts/deelrijen-terug.js; anders weigert
+   het samenstellen bij de opstart. Zonder registratie weigert de motor luid;
+   kv-lezer leest de soort dan uit het skelet. */
 const kluis = require('../kluis');
 const P = require('./deelrijen-plan');
+// het formaat: kopregel en aad, met het samenstellen
+const { KOP, SKELET, aad, isKop, maakKop, leesKop } = require('./deelrijen-samenstel');
 
-const KOP = 'RTGDEEL1:';
-const { SKELET } = P;
 const register = new Map();
 
 /* delen: { pad: 'lijst' | 'kaart' }, het pad als 'a.b' of '' (de collectie).
@@ -54,17 +55,6 @@ function delenVan(naam) {
   return defs;
 }
 
-const aad = (sleutel, deel, id) => 'kv_deel\0' + sleutel + '\0' + deel + '\0' + id;
-const isKop = v => typeof v === 'string' && v.startsWith(KOP);
-// = KOP + JSON.stringify({ v, delen }), ook als iemand Object.prototype.toJSON zet
-const maakKop = (v, delen) => KOP + '{"v":' + v + ',"delen":[' + delen.map(d => JSON.stringify(d)).join(',') + ']}';
-function leesKop(t) {
-  const k = isKop(t) ? JSON.parse(t.slice(KOP.length)) : null;
-  if (!k || !Number.isSafeInteger(k.v) || !Array.isArray(k.delen) ||
-      k.delen.some(d => typeof d !== 'string') || new Set(k.delen).size !== k.delen.length) throw new Error('deelrijen: ongeldige kopregel');
-  return k;
-}
-
 // Het schema, in het BEGIN IMMEDIATE-schemablok van sqlite.js; de triggers alleen bij een merk.
 const WEIGER = ` ON kv FOR EACH ROW WHEN NEW.val IS NOT NULL AND substr(NEW.val, 1, ${KOP.length}) <> '${KOP}'` +
   " AND EXISTS (SELECT 1 FROM kv_deel_merk WHERE sleutel = NEW.key) BEGIN SELECT RAISE(ABORT, 'deelrijen: hele blob op een omgezette collectie'); END";
@@ -72,12 +62,13 @@ const TRIGGERS = { kv_deel_kop_in: 'INSERT', kv_deel_kop_bij: 'UPDATE OF val, ke
 function triggers(db, aan) {
   for (const [naam, op] of Object.entries(TRIGGERS)) db.exec(aan ? 'CREATE TRIGGER IF NOT EXISTS ' + naam + ' BEFORE ' + op + WEIGER : 'DROP TRIGGER IF EXISTS ' + naam);
 }
+const gemerkt = db => !!db.prepare('SELECT 1 FROM kv_deel_merk LIMIT 1').get();
 function schema(db) {
   db.exec('CREATE TABLE IF NOT EXISTS kv_deel (sleutel TEXT NOT NULL, deel TEXT NOT NULL, id TEXT NOT NULL, volg INTEGER NOT NULL, ' +
     'val TEXT NOT NULL, PRIMARY KEY(sleutel, deel, id)) WITHOUT ROWID;' +
     'CREATE INDEX IF NOT EXISTS idx_kv_deel_volg ON kv_deel(sleutel, deel, volg);' +
     'CREATE TABLE IF NOT EXISTS kv_deel_merk (sleutel TEXT PRIMARY KEY)');
-  triggers(db, !!db.prepare('SELECT 1 FROM kv_deel_merk LIMIT 1').get());
+  triggers(db, gemerkt(db));
 }
 
 // Kop en rijen in EEN statement, uit een momentopname; de kv-rij draagt deleted in volg.
@@ -93,6 +84,7 @@ function st(db) {
     wisDeel: db.prepare('DELETE FROM kv_deel WHERE sleutel=? AND deel=?'),
     wisAlles: db.prepare('DELETE FROM kv_deel WHERE sleutel=?'),
     merk: db.prepare('INSERT INTO kv_deel_merk(sleutel) VALUES(?) ON CONFLICT DO NOTHING'),
+    geenMerk: db.prepare('DELETE FROM kv_deel_merk WHERE sleutel=?'),
     rijen: db.prepare('SELECT deel, id, volg, val FROM kv_deel WHERE sleutel=?'),
     lees: db.prepare(LEES)
   });
@@ -147,8 +139,9 @@ function lees(db, sleutel) {
 module.exports = {
   KOP, SKELET, schema, LEES, registreer, geregistreerd: naam => register.has(naam), namen: () => [...register.keys()],
   isKop, maakKop, leesKop, aad, schrijf, samenstel, lees, memoTekst, orakel, bevestig: P.bevestig,
-  // alle rijen: de terugleescontrole van de migratie; weg bij een grafsteen
-  rijen: (db, sleutel) => st(db).rijen.all(sleutel), wis: (db, sleutel) => { st(db).wisAlles.run(sleutel); },
+  rijen: (db, sleutel) => st(db).rijen.all(sleutel), // alle rijen: de terugleescontrole van de migratie
+  // een grafsteen, in de transactie van de save: rijen en merk weg, en zonder merk ook de triggers
+  wis(db, sleutel) { const s = st(db); s.wisAlles.run(sleutel); s.geenMerk.run(sleutel); triggers(db, gemerkt(db)); },
   plan(sleutel, waarde, memo, ser) {
     const p = P.plan(sleutel, delenVan(sleutel), waarde, memo, ser);
     p.nodig = nodig(p, memo);

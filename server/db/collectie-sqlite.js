@@ -119,7 +119,7 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       s.waardeNa = contract.getypeerd ? JSON.parse(s.jsonNa) : waarden[s.k];
       if (s.jsonNa !== s.jsonVoor) {
         bump.run(); s.versieNa = huidig.get().v;
-        s.kop = zijkant.poortSchrijf(kv, s, s.versieNa); // eerst de rijen, dan de kopregel
+        s.kop = zijkant.poortSchrijf(kv, s, s.versieNa, waarden[s.k]); // eerst de rijen, dan de kopregel
         up.run(s.k, s.kop || naarStore(s.jsonNa), s.versieNa);
       } else if (s.gevonden) s.versieNa = s.gevonden.ver;
     }

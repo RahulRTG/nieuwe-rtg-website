@@ -13,7 +13,11 @@
       elk deel komt uit het skelet zelf (daar staat het als lege container),
       niet uit een registratie in code: de terugrol werkt dus ook als die
       registratie er niet meer is;
-   2. eisen dat JSON.stringify(JSON.parse(t)) letterlijk t is;
+   2. eisen dat JSON.stringify(JSON.parse(t)) letterlijk t is. Een collectie
+      die ongesplitst een niet-canonieke tekst draagt (een JSON.rawJSON als
+      1.0, zie server/db/deelrijen-plan.js) haalt dat niet: dan stopt de
+      terugrol. Na een opstart van de nieuwe software en een save van die
+      collectie staat ze weer canoniek, en lukt hij wel;
    3. haar uit kv_deel_merk halen (anders weigert de trigger de blob), haar
       rijen wissen en de tekst als hele blob terugzetten met kluis.versleutel,
       met een verse versie.

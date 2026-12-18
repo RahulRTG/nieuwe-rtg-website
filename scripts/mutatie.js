@@ -799,10 +799,11 @@ const EIGEN_MODULE = new Map([
      delete-winsgrens in de werkelijk uitgevoerde bron muteren. */
   ['sqlite-tombstone-restart.test.js', ['server/db/sqlite.js']],
   /* De deelrijentoets laadt zijn motor vers per sleutelstand (kluis leest
-     RTG_ENC_KEY bij het laden) en noemt deelrijen-plan.js nergens zelf. De
-     requirezoeker zou het plan dus nooit muteren; hier staan alle drie de
-     bronnen van de codec, het hart eerst. */
-  ['deelrijen-opslag.test.js', ['server/db/deelrijen.js', 'server/db/deelrijen-plan.js', 'server/db/kv-lezer.js']],
+     RTG_ENC_KEY bij het laden) en noemt deelrijen-plan.js en
+     deelrijen-samenstel.js nergens zelf. De requirezoeker zou plan en
+     samenstellen dus nooit muteren; hier staan alle vier de bronnen van de
+     codec, het hart eerst. */
+  ['deelrijen-opslag.test.js', ['server/db/deelrijen.js', 'server/db/deelrijen-plan.js', 'server/db/deelrijen-samenstel.js', 'server/db/kv-lezer.js']],
   /* Haar tweede deel laadt de opslag via server/db en de kill-kinderen; de
      requirezoeker vond dan de botsingsteller en de kluis in plaats van de
      bedrading. Hier staat wat zij werkelijk beproeft, de nieuwe bron eerst. */

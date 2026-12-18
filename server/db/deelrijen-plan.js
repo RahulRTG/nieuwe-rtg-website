@@ -1,8 +1,8 @@
 'use strict';
 /* De codec van ./deelrijen.js, zonder database: het plan (welke rijen een save
-   van een omgezette collectie schrijft, tegen het memo) en het samenstellen
-   (rijen terug naar de tekst). ./deelrijen.js doet het formaat, het register
-   en de rijen op schijf.
+   van een omgezette collectie schrijft, tegen het memo). ./deelrijen.js doet
+   het formaat, het register en de rijen op schijf; het samenstellen (rijen
+   terug naar de tekst) staat in ./deelrijen-samenstel.js.
 
    HET SKELET is JSON.stringify van de collectie waarin elke gesplitste
    container is vervangen door een lege van zijn soort. De replacer herkent de
@@ -20,32 +20,20 @@
    dan krijgt hij een nieuwe volg, en alles wat daarna komt ook: dat is dan
    eveneens na die wissel gezet.
 
+   CANONIEK: wat we schrijven moet na ontleden en opnieuw serialiseren
+   letterlijk terugkomen (zie de kop van ./deelrijen-samenstel.js). Een nieuw
+   skelet of een nieuwe of gewijzigde ledentekst die dat niet doet (een
+   JSON.rawJSON), splitsen we in die save niet: een lid gaat met zijn deel
+   terug in het skelet, en een skelet dat zo niet canoniek is, houdt de hele
+   collectie letterlijk. Een ongewijzigd lid is de tekst uit het memo en was
+   al canoniek.
+
    Het memo verandert alleen in bevestig(), dus na de COMMIT. Een ROLLBACK laat
    het staan, net als laatsteJson in ./sqlite-save.js. */
-
-// deel en id van het skelet; geen geregistreerd deel mag zo heten
-const SKELET = '#';
+const { SKELET, vormVan, plek, samenstel } = require('./deelrijen-samenstel');
 
 // Een eigen sleutel die JSON vooraan zet: een array-index onder 2^32 - 1.
 const isIndex = k => k === String(k >>> 0) && k !== '4294967295';
-
-// 'lijst', 'kaart' of null. Een eigen toJSON maakt de tekst onvoorspelbaar.
-function vormVan(v) {
-  if (v === null || typeof v !== 'object' || typeof v.toJSON === 'function') return null;
-  const p = Object.getPrototypeOf(v);
-  if (Array.isArray(v)) return p === Array.prototype ? 'lijst' : null;
-  return p === Object.prototype || p === null ? 'kaart' : null;
-}
-
-// Loop een vast pad af vanaf de wikkel { '': waarde }: { h: houder, k, c }.
-function plek(w, pad) {
-  let h = w, k = '';
-  for (const s of pad) {
-    if (!Object.hasOwn(h, k) || vormVan(h[k]) !== 'kaart') return null;
-    h = h[k]; k = s;
-  }
-  return Object.hasOwn(h, k) ? { h, k, c: h[k] } : null;
-}
 
 /* De id-kolom is TEXT en node:sqlite schrijft UTF-8: een losse surrogaat in
    een sleutel wordt daar U+FFFD, en twee zulke ids vallen samen (ook in de
@@ -55,6 +43,8 @@ const gaafKaart = c => Object.keys(c).every(k => k.isWellFormed());
 /* Een toJSON (eigen of geerfd, ook Date) krijgt van JSON.stringify de sleutel
    van het lid, los alleen ''. Zo'n deel splitsen we in die save niet. */
 const metToJSON = v => (Object(v) === v || typeof v === 'bigint') && typeof v.toJSON === 'function';
+// Komt deze tekst na ontleden en opnieuw serialiseren letterlijk terug?
+const kanon = t => JSON.stringify(JSON.parse(t)) === t;
 
 function skelet(waarde, defs, ser) {
   const w = Object.create(null);
@@ -89,21 +79,22 @@ function skelet(waarde, defs, ser) {
    gelijkwaardig). `lengte`: die van de hele tekst, voor voorcheck.onthoud,
    zonder die te bouwen. Zonder memo wist `alles` eerst elke rij. */
 function plan(sleutel, defs, waarde, memo, ser = JSON.stringify) {
-  const sk = skelet(waarde, defs, ser);
+  const sk = skelet(waarde, defs, ser), nieuw = !memo || memo.skelet !== sk.tekst;
+  if (sk.actief.length && nieuw && !kanon(sk.tekst)) return plan(sleutel, [], waarde, memo, ser);
   const oud = memo ? memo.delen : new Map();
   const delen = sk.actief.map(a => a.d.naam);
-  const uit = { sleutel, skelet: sk.tekst, skeletNieuw: !memo || memo.skelet !== sk.tekst,
+  const uit = { sleutel, skelet: sk.tekst, skeletNieuw: nieuw,
     delen, zet: [], weg: [], wegDelen: [...oud.keys()].filter(n => !delen.includes(n)),
     alles: !memo, lengte: sk.tekst.length };
   for (const { d, p: { c } } of sk.actief) {
-    const m = oud.get(d.naam), rij = m ? m.rij : new Map();
+    const m = oud.get(d.naam), rij = m ? m.rij : new Map(), zonder = () => plan(sleutel, defs.filter(x => x !== d), waarde, memo, ser);
     let n = 0, len = 0;
     if (d.soort === 'lijst') {
       for (let i = 0; i < c.length; i++, n++) {
         const lid = c[i];
-        if (metToJSON(lid)) return plan(sleutel, defs.filter(x => x !== d), waarde, memo, ser);
+        if (metToJSON(lid)) return zonder();
         const id = String(i), t = ser(lid) ?? 'null';
-        if (rij.get(id)?.t !== t) uit.zet.push([d.naam, id, i, t]);
+        if (rij.get(id)?.t !== t) { if (!kanon(t)) return zonder(); uit.zet.push([d.naam, id, i, t]); }
         len += t.length;
       }
       for (let i = c.length; i < rij.size; i++) uit.weg.push([d.naam, String(i)]);
@@ -112,13 +103,14 @@ function plan(sleutel, defs, waarde, memo, ser = JSON.stringify) {
       let max = m ? m.max : -1, vorige = -1, bekend = 0;
       for (const id of Object.keys(c)) {
         const lid = c[id];
-        if (metToJSON(lid)) return plan(sleutel, defs.filter(x => x !== d), waarde, memo, ser);
+        if (metToJSON(lid)) return zonder();
         const t = ser(lid);
         if (t === undefined) continue;
         const e = rij.get(id), idx = isIndex(id);
         const v = e && (idx || e.v > vorige) ? e.v : ++max;
         if (!idx) vorige = v;
         if (e) bekend++;
+        if (e?.t !== t && !kanon(t)) return zonder();
         if (!e || e.t !== t || e.v !== v) uit.zet.push([d.naam, id, v, t]);
         gezien.add(id);
         len += JSON.stringify(id).length + 1 + t.length;
@@ -145,55 +137,6 @@ function bevestig(memo, p) {
     if (v > d.max) d.max = v;
   }
   return m;
-}
-
-const fout = (sleutel, wat) => new Error('deelrijen: ' + sleutel + ': ' + wat);
-
-/* Kopregel + rijen -> { tekst, memo }. `open(deel, id, val)` ontsleutelt een
-   rij gebonden aan zijn plek. Elke controle faalt gesloten: een ontbrekend
-   skelet, een deel dat niet leeg op zijn plek staat, rijen die niet in
-   volgorde of buiten de kopregel staan. De container wordt als tekst gebouwd
-   en een keer geparsed; nooit id voor id toegewezen, zodat ook '__proto__'
-   een eigen sleutel blijft. `defs` null (zonder registratie: kv-lezer, de
-   terugrol): de soort is de lege container die het skelet op het pad draagt. */
-function uitSkelet(w, naam) {
-  const pad = naam === '' ? [] : naam.split('.');
-  return { naam, pad, soort: vormVan(plek(w, pad)?.c) };
-}
-function samenstel(sleutel, kop, defs, rijen, open) {
-  const groep = new Map();
-  for (const r of rijen) {
-    if (!groep.has(r.deel)) groep.set(r.deel, []);
-    groep.get(r.deel).push(r);
-  }
-  const sk = groep.get(SKELET) || [];
-  groep.delete(SKELET);
-  if (sk.length !== 1 || sk[0].id !== SKELET) throw fout(sleutel, 'geen skelet');
-  const skelet = open(SKELET, SKELET, sk[0].val);
-  const memo = { skelet, delen: new Map() }, w = Object.create(null);
-  if (kop.delen.length) w[''] = JSON.parse(skelet);
-  for (const naam of kop.delen) {
-    const def = defs ? defs.find(d => d.naam === naam) : uitSkelet(w, naam), p = def && plek(w, def.pad);
-    const lijst = def?.soort === 'lijst';
-    if (!p || !def.soort || vormVan(p.c) !== def.soort || (lijst ? p.c : Object.keys(p.c)).length) throw fout(sleutel, 'deel ' + JSON.stringify(naam) + ' past niet');
-    const g = (groep.get(naam) || []).sort((a, b) => a.volg - b.volg), rij = new Map();
-    groep.delete(naam);
-    let max = -1;
-    const stukken = g.map((r, i) => {
-      if (!Number.isSafeInteger(r.volg) || r.volg <= max || rij.has(r.id) || (lijst && (r.id !== String(i) || r.volg !== i)))
-        throw fout(sleutel, 'rijen van ' + JSON.stringify(naam) + ' kloppen niet');
-      const t = open(naam, r.id, r.val);
-      rij.set(r.id, { t, v: r.volg });
-      max = r.volg;
-      return lijst ? t : JSON.stringify(r.id) + ':' + t;
-    });
-    const c = JSON.parse(lijst ? '[' + stukken.join(',') + ']' : '{' + stukken.join(',') + '}');
-    if ((lijst ? c : Object.keys(c)).length !== g.length) throw fout(sleutel, 'een rij van ' + JSON.stringify(naam) + ' is geen lid');
-    p.h[p.k] = c;
-    memo.delen.set(naam, { rij, max });
-  }
-  if (groep.size) throw fout(sleutel, 'rijen buiten de kopregel');
-  return { tekst: kop.delen.length ? JSON.stringify(w['']) : skelet, memo };
 }
 
 module.exports = { SKELET, isIndex, vormVan, plek, plan, bevestig, samenstel };

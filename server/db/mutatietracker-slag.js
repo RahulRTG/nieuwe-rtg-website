@@ -52,4 +52,44 @@ function maak(doel, proxy, ontdoe, lengteNu, meldNu) {
   }.unshift;
 }
 
-module.exports = { ORIGINEEL, past, markeer, maak };
+/* Collectiegrootte een keer per schrijfactie, alleen bij een kaart.
+
+   Bij een kaartcollectie is lengte() Object.keys over de hele collectie, en
+   de geneste set- en delete-val telden die twee keer: voor en na. payIdem
+   heeft bij N150 zo'n 1.900 sleutels en idem.js schrijft er per betaling
+   meer dan eens in. voor blijft vers geteld: een bijgehouden teller drijft
+   weg zodra een ruwe houder schrijft. na volgt uit voor, maar alleen als de
+   write aantoonbaar geen eigen code draait, want alleen eigen code kan de
+   collectie anders veranderen dan in deze ene sleutel:
+   - de collectie is een gewoon object, geen array of Proxy (Object.keys op
+     een Proxy draait vallen), en de sleutel is tekst (Object.keys telt geen
+     symbool);
+   - de target is geen Proxy, en zijn prototype is null, Object.prototype of
+     Array.prototype met Object.prototype erboven;
+   - de eerste eigenschap met deze sleutel in die keten heeft geen setter
+     (__lookupSetter__ zoekt zoals [[Set]] en alloceert niets);
+   - geen 'length' van een array met iets anders dan een getal (ToNumber
+     roept valueOf aan).
+   Een delete draait op een target die geen Proxy is nooit eigen code.
+   Een geneste write geeft dan 0, op de collectie zelf (ook via een
+   zelfverwijzing) een nieuwe sleutel +1 en een bestaande 0, een delete -1
+   bij een opsombare sleutel. null: de val telt vers, zoals voorheen. */
+const zetterVan = Object.prototype.__lookupSetter__;
+const zuiver = (w, doel, sleutel) => typeof sleutel === 'string' && w !== null && typeof w === 'object' &&
+  !Array.isArray(w) && !isProxy(w) && !isProxy(doel);
+
+function zetVerschil(w, doel, sleutel, v) {
+  if (!zuiver(w, doel, sleutel)) return null;
+  const p = Object.getPrototypeOf(doel);
+  if (p !== null && p !== Object.prototype &&
+    (p !== Array.prototype || Object.getPrototypeOf(p) !== Object.prototype)) return null;
+  if (zetterVan.call(doel, sleutel) !== undefined ||
+    (sleutel === 'length' && typeof v !== 'number' && Array.isArray(doel))) return null;
+  return doel === w && !Object.hasOwn(doel, sleutel) ? 1 : 0;
+}
+function wegVerschil(w, doel, sleutel) {
+  if (!zuiver(w, doel, sleutel)) return null;
+  return doel === w && Object.prototype.propertyIsEnumerable.call(doel, sleutel) ? -1 : 0;
+}
+
+module.exports = { ORIGINEEL, past, markeer, maak, zetVerschil, wegVerschil };

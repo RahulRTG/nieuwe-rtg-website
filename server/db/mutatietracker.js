@@ -71,6 +71,12 @@ function bewaak(data) {
   actieveWortel = wortel;
   vuil.clear();
   const perCollectie = new Map();
+  /* na afgeleid uit voor (mutatietracker-slag.js) als de collectie hetzelfde
+     object bleef; anders, of bij d === null, vers geteld. */
+  const meldNa = (naam, voor, w, d) => {
+    const n = data[naam];
+    meld(wortel, naam, voor, d !== null && n === w ? voor + d : lengte(n));
+  };
 
   function diep(waarde, naam) {
     waarde = ruw(waarde);
@@ -103,16 +109,17 @@ function bewaak(data) {
         return diep(v, naam);
       },
       set(doel, sleutel, waardeNieuw) {
-        const voor = lengte(data[naam]);
-        const ok = Reflect.set(doel, sleutel, ruw(waardeNieuw), doel);
-        if (ok) meld(wortel, naam, voor, lengte(data[naam]));
+        const w = data[naam], voor = lengte(w), v = ruw(waardeNieuw);
+        const d = slag.zetVerschil(w, doel, sleutel, v);
+        const ok = Reflect.set(doel, sleutel, v, doel);
+        if (ok) meldNa(naam, voor, w, d);
         return ok;
       },
       deleteProperty(doel, sleutel) {
         const bestond = Object.prototype.hasOwnProperty.call(doel, sleutel);
-        const voor = lengte(data[naam]);
+        const w = data[naam], voor = lengte(w), d = slag.wegVerschil(w, doel, sleutel);
         const ok = Reflect.deleteProperty(doel, sleutel);
-        if (ok && bestond) meld(wortel, naam, voor, lengte(data[naam]));
+        if (ok && bestond) meldNa(naam, voor, w, d);
         return ok;
       },
       defineProperty(doel, sleutel, omschrijving) {

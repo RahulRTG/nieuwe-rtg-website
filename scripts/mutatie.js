@@ -1407,6 +1407,11 @@ const EIGEN_MODULE = new Map([
      de scanner zag de nieuwe module dus niet. Eerst de slag zelf (zijn
      wachten en de finally), dan de twee haken in de tracker. */
   ['mutatietracker-unshift.test.js', ['server/db/mutatietracker-slag.js', 'server/db/mutatietracker.js']],
+  /* De afgeleide collectiegrootte. De toets laadt beide modules met
+     require.resolve (hij maakt er een tweede exemplaar van als tweeling), en
+     die vorm ziet de scanner niet. Eerst de afleiding zelf (zetVerschil en
+     wegVerschil met hun wachten), dan meldNa in de tracker. */
+  ['mutatietracker-lengte.test.js', ['server/db/mutatietracker-slag.js', 'server/db/mutatietracker.js']],
   /* De facade componeert de Partnerstudio; het gedrag zit bewust in deze
      deelmodules. Muteren van alleen de dunne facade meet dus niet de workflow. */
   ['magnaat-partnerstudio.test.js', [

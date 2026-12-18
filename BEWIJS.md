@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3605 bestanden en 23578 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3605 bestanden en 23591 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3605 |
-| losse beweringen (`test(...)`) | 23578 |
+| losse beweringen (`test(...)`) | 23591 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 832 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3080 bestanden, 22567 beweringen.
+3080 bestanden, 22580 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -514,7 +514,7 @@ toets omvalt.
 | `collectie-meervoudig.test.js` | 15 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `collectie-snelpad.test.js` | 35 | gezakt op `===->!==#0` | HET EXACTE SNELPAD VAN DE COLLECTIEPOORT (server/db/collectie-snelpad.js) De betaalketen ververst betaalWaarheid met een bewerker die niets doet. Voor precies die aanroep heeft de SQLite-poort een snelpad. |
 | `collectie-transactie-sqlite.test.js` | 1 | gezakt op `===->!==#0` | De collectie-transactie tegen twee ECHTE processen op dezelfde SQLite-WAL. Eén verwachte revisie mag precies één keer winnen; een gooiende callback mag geen gewijzigde RAM- of schijfstaat achterlaten. |
-| `collectie-voorvoegsel.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | HET VOORVOEGSEL VAN HET SNELPAD (server/db/collectie-snelpad-bewijs.js) De betaalketen ververst betaalWaarheid na elke nieuwe betaling. Vaak is de levende collectie dan letterlijk de laatst vastgelegde tekst plus een... |
+| `collectie-voorvoegsel.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | HET VOORVOEGSEL VAN HET SNELPAD (server/db/collectie-snelpad-bewijs.js) De betaalketen ververst betaalWaarheid na elke nieuwe betaling. Vaak is de levende collectie dan letterlijk de laatst vastgelegde tekst plus een... |
 | `collega-namen.test.js` | 4 | gezakt op `liegpoort /api/` | De namenregel op de werkvloer: COLLEGA'S zien elkaar overal met de echte naam: het eigen rooster en team, het personeelsnetwerk tussen zaken van elk genre, en de ketenchat van de hulpdiensten. KLANTEN blijven op... |
 | `collegachat-presentatie.test.js` | 3 | gezakt op `===->!==#3` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `collegachat.test.js` | 2 | gezakt op `liegpoort /api/` | De interne lijn tussen collega's: het directe chatbericht (1-op-1, met ongelezen-tellers) en de interne call (signalering; alleen ingeklokte collega's zijn belbaar). Draai los: node --test test/collegachat.test.js |
@@ -714,7 +714,7 @@ toets omvalt.
 | `economic-runtime.test.js` | 6 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `economie.test.js` | 10 | gezakt op `liegpoort /api/` | RTG ECONOMIC CONTROL PLANE: vier werelden, en een firewall ertussen die standaard weigert. Deze toetsen gaan over de GRENS en niet over de rekensom -- die staat in test/kosten.test.js. |
 | `economische-boeking-isolatie.test.js` | 1 | gezakt op `!==->===#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `economische-boeking-tekst.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `economische-boeking-tekst.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-action-binding.test.js` | 8 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-call-presentation.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `edge-directory.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -1652,7 +1652,7 @@ toets omvalt.
 | `mutatiedekking.test.js` | 7 | muteert zelf | DUN EN BEPROEFD ZIJN NIET HETZELFDE SOORT OVERLEVER (TAKEN.md 4.53). WAAROM DEZE TOETS ER IS. |
 | `mutatiesemantiek.test.js` | 10 | gezakt op `===->!==#0` | DE MUTATIESEMANTIEK OVER DE ROUTES -- en of de meter werkelijk uitslaat. Het besluit staat in CREATE.md par. |
 | `mutatietracker-lengte.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | Collectiegrootte een keer per schrijfactie (zetVerschil en wegVerschil in server/db/mutatietracker-slag.js), differentieel. Twee exemplaren van de tracker in een proces, elk met een eigen wereld uit hetzelfde zaad. |
-| `mutatietracker-unshift.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | Unshift in een slag (server/db/mutatietracker-slag.js), differentieel. Twee tweelingen uit hetzelfde zaad in EEN bewaakte wortel (de tracker kent er maar een actieve). |
+| `mutatietracker-unshift.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | Unshift in een slag (server/db/mutatietracker-slag.js), differentieel. Twee tweelingen uit hetzelfde zaad in EEN bewaakte wortel (de tracker kent er maar een actieve). |
 | `mutatietracker.test.js` | 6 | gezakt op `false->true#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `mutatiewacht.test.js` | 12 | muteert zelf | DE OPRUIMWACHT VAN DE MUTATIEMOTOR: zet hij de bron ook terug bij een KILL? WAAR DIT UIT KOMT. |
 | `mutationproof-aggregate.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -1818,7 +1818,7 @@ toets omvalt.
 | `opnieuwbeginnen.test.js` | 6 | gezakt op `liegpoort /api/` | OPNIEUW BEGINNEN -- het zevende werkwoord van de bodem, op een echte server. SAMENLEVING.md par. |
 | `opslag-voorcheck.test.js` | 18 | gezakt op `voorwaarde-omkeren#0` | De goedkope voorcheck van de SQLite-opslag (server/db/sqlite.js). Verandering opsporen kostte een JSON.stringify van ELKE collectie bij ELKE save; op de echte store (164 collecties, 1,0 MB, waarvan `sessions` 780 KB)... |
 | `opslagblokkade.test.js` | 6 | gezakt op `true->false#0` | DE OPSLAGBLOKKADE: START DEZE PRODUCTIESTAND WEL OP EEN GROOTBOEK? WAAROM DEZE TOETS ER IS TAKEN 4.7 zegt dat de json- en geheugenstand geen transactiegrootboek hebben, en dat dat "klaar" is zodra die standen in... |
-| `opslagpoort.test.js` | 7 | gezakt op `true->false#0` | GEEN GROOTBOEK, GEEN PRODUCTIE. Zonder rij-voor-rij grootboek is er maar een vangnet voor een collectie die haar grens raakt: db/tx/index.js schrijft de staart naar archief/ en kapt pas als dat gelukt is. |
+| `opslagpoort.test.js` | 7 | gezakt op `true->false#0` | GEEN GROOTBOEK, GEEN PRODUCTIE. Zonder rij-voor-rij grootboek is er maar een vangnet voor een collectie die haar grens raakt: db/tx/staart.js, aangeroepen vanuit db/tx/index.js, schrijft de staart naar archief/, en... |
 | `opslagstart-volgorde.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `opstartopslag.test.js` | 1 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `opvangleden.test.js` | 7 | gezakt op `getal+1#0` | DE OUDERKANT VAN DE KINDEROPVANG: DE PROJECTIE IS HET ONTWERP HDI.md par. 7.10. |
@@ -2762,7 +2762,7 @@ toets omvalt.
 | `tweefactor-weerbaar.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | DE TWEEDE FACTOR, DE RANDEN (server/kern/identiteit/tweefactor.js en tweefactor-codes.js). test/tweefactor.test.js toetst de hoofdlijn (twee stappen aanzetten, een herstelcode is eenmalig, TOTP is geen passkey). |
 | `tweefactor.test.js` | 18 | gezakt op `===->!==#0` | DE TWEEDE FACTOR VOOR LEDEN. DE BEWERING DIE ERTOE DOET staat in toets 6: TOTP is GEEN passkey. |
 | `txgeld.test.js` | 7 | gezakt op `true->false#0` | DE TWEE GELDCOLLECTIES IN HET GROOTBOEK. directBetalingen en betaalVerzoeken werden bijgehouden met db.data.X.unshift(item); db.data.X = db.data.X.slice(0, N); Dat is precies waar boeking 50.001 aan verdween (zie... |
-| `txindex-lui.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | DE LUIE ZOEKINDEX VAN payBoekingen: WAT HIJ OVERSLAAT, EN WAT HIJ NIET MAG VERANDEREN. Elke betaling vervangt db.data.payBoekingen twee keer: de geboekte sleutel zet een concept neer (economische-boeking-sqlite.js)... |
+| `txindex-lui.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | DE LUIE ZOEKINDEX VAN payBoekingen: WAT HIJ OVERSLAAT, EN WAT HIJ NIET MAG VERANDEREN. Elke betaling vervangt db.data.payBoekingen twee keer: de geboekte sleutel zet een concept neer (economische-boeking-sqlite.js)... |
 | `txindex.test.js` | 5 | gezakt op `return-weg#0` | Transactie-index: bewijs dat de O(1)-helpers exact hetzelfde antwoorden als de naieve scans die ze vervangen, ook na mutaties, vervanging van de array (archief/venster/pg-sync) en schrijven BUITEN de helpers om... |
 | `txkap.test.js` | 4 | gezakt op `true->false#0` | DE GRENS OP DE BOEKINGEN: WAT ERBUITEN VALT, VALT NIET WEG. De levende boekingen-collectie heeft een plafond (50000). |
 | `txledger-sqlite.test.js` | 2 | gezakt op `return-weg#0` | Het transactie-grootboek op de SQLITE-opslag -- de standaardopslag. Het grootboek bestond al, maar alleen voor Postgres ("zonder Postgres is dit inert"). |

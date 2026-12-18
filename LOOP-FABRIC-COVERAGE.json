@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5640,
+    "routes": 5645,
     "mutationContracts": 5516,
     "screens": 328
   },
@@ -16675,10 +16675,10 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1045,
+        "routeCount": 1050,
         "mutationRoutes": 1049,
         "declaredMutationSemantics": 348,
-        "sourceFileCount": 209,
+        "sourceFileCount": 210,
         "kernelDependencyCount": 180,
         "screenCount": 40,
         "sourceFiles": [
@@ -16699,7 +16699,7 @@
           "server/routes/journalistiek.js",
           "server/routes/kantoorpakket-formaten.js"
         ],
-        "sourceFilesOmitted": 193,
+        "sourceFilesOmitted": 194,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",

@@ -42,7 +42,7 @@ module.exports = ({ vind, save, nu, inBundel }) => {
   function verstuur(b, bezorg) {
     if (typeof inBundel !== 'function' || !inBundel({ duurzaam: true })) return fout('Verzending vereist een duurzame opslagbundel.', 503);
     const p = voorbereiding(b); if (p.error) return p;
-    if (b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele herinneringsvoorbeeld.', 409);
+    if (!Object.hasOwn(b, 'akkoord') || b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele herinneringsvoorbeeld.', 409);
     if (typeof bezorg !== 'function') return fout('RTMail is niet beschikbaar.', 503);
     const sleutel = 'factuurherinnering:' + hash({ id: p.plan.factuurId, dag: p.plan.datum });
     const m = bezorg({ van: p.plan.van, naar: p.plan.naar, onderwerp: p.plan.onderwerp, tekst: p.plan.tekst,

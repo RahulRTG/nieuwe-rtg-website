@@ -25,7 +25,7 @@ module.exports = sctx => {
     let r;
     await kern.bijeen(() => {
       const g = poort(req, res, true); if (!g) return;
-      const b = req.body || {};
+      const b = (Object.hasOwn(req, 'body') && req.body) || {};
       const invoer = legacy ? { ...b, minuten: Math.round(Number(b.uren) * 60), datum: b.datum || dag(),
         factureerbaar: false, omschrijving: b.omschrijving || 'Urenregistratie via projectmodule' } : b;
       const doe = () => soort === 'schrijf' ? uren.schrijf(g, invoer) : uren.wijzig(g, invoer);

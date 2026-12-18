@@ -22,7 +22,7 @@ module.exports = sctx => {
     let r;
     await kern.bijeen(() => {
       const p = poort(req, res, true); if (!p) return;
-      const b = req.body || {};
+      const b = (Object.hasOwn(req, 'body') && req.body) || {};
       r = sctx.praktijk.wijzig(p.g, 'klant-contacten', b, () => {
         if (b.versie !== versie(p.klant)) return V.fout('De klantcontacten zijn gewijzigd. Vernieuw eerst.', 409);
         if (!Array.isArray(b.contacten) || b.contacten.length > 20) return V.fout('Maximaal twintig contactpersonen per klant.');

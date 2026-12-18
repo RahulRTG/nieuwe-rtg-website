@@ -2,6 +2,9 @@
 const V = require('./praktijk-vorm');
 const B = require('./overdracht-bron');
 const { werkVeld, werkFeit } = require('./gebeurtenis');
+/* Een ja telt alleen als eigen veld van de invoer: een akkoord, capaciteit of getest die als gewoon veld of
+   als getter ERBIJ hangt aan Object.prototype, is geen bevestiging (getoetst bij voorstellen en bij aannemen). */
+const zegtJa = (b, k) => Object.hasOwn(b, k) && b[k] === true;
 module.exports = ({ rid, nu, dag }) => {
   function bevoegd(g, b) {
     const t = V.pak(g.w.taken, b.taakId);
@@ -23,7 +26,7 @@ module.exports = ({ rid, nu, dag }) => {
   function wijzig(g, b) {
     const geweigerd = bevoegd(g, b); if (geweigerd) return geweigerd;
     const w = g.w, t = V.pak(w.taken, b.taakId), vandaag = dag(), reden = V.tekst(b.toelichting, 500);
-    if (!reden || b.akkoord !== true) return V.fout('Noteer de werkafspraak of proef en bevestig uw handeling.');
+    if (!reden || !zegtJa(b, 'akkoord')) return V.fout('Noteer de werkafspraak of proef en bevestig uw handeling.');
     if (b.versie !== (t.overdrachtVersie || 0) || b.bron !== B.bron(w, t)) return V.fout('Het werk is gewijzigd. Vernieuw eerst.', 409);
     if ((t.overdrachtHistorie || []).length >= 100) return V.fout('De bewaarlimiet voor overdrachten van deze taak is bereikt.', 429);
     let o = t.overdracht, afsluiten = false;
@@ -57,7 +60,7 @@ module.exports = ({ rid, nu, dag }) => {
         if (o.stand !== (b.handeling === 'aannemen' ? 'voorgesteld' : 'actief')) return V.fout('Deze stap past niet bij de overdracht.', 409);
         const fouten = B.controle(w, t, o, vandaag).filter(s => b.handeling !== 'herbevestigen' || !s.startsWith('De bron is na acceptatie'));
         if (fouten.length) return V.fout(fouten.join(' '), 409);
-        if (b.capaciteit !== true || b.getest !== true) return V.fout('Bevestig uw beschikbare inzet en de uitgevoerde proef met de werkinstructie.');
+        if (!zegtJa(b, 'capaciteit') || !zegtJa(b, 'getest')) return V.fout('Bevestig uw beschikbare inzet en de uitgevoerde proef met de werkinstructie.');
         werkVeld(w, 'taak', t, { wie: g.l.naam, wieId: g.l.id }, ctx);
         o.stand = 'actief'; o.aanvaard = { door: g.l.id, at: nu(), proef: reden, capaciteit: true, getest: true };
         o.aanvaardBron = B.bron(w, t, V.pak(w.kennis, o.artikelId));

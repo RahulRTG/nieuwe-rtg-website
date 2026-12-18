@@ -21,7 +21,7 @@ module.exports = sctx => {
     let r;
     await kern.bijeen(() => {
       const p = poort(req, res, true); if (!p) return;
-      const { g, c } = p, b = req.body || {};
+      const { g, c } = p, b = (Object.hasOwn(req, 'body') && req.body) || {};
       if (b.licentieProduct !== undefined && !g.rechten.includes('it')) {
         r = { ...V.fout('Een licentiekoppeling wijzigen vraagt IT-rechten.', 403), recht: 'it' }; return;
       }

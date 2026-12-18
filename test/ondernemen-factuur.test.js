@@ -31,3 +31,71 @@ test('open meerwerk blokkeert facturatie van de oude afspraak tot het voorstel i
   assert.equal(a.f.voorbereiding(a.g, a.b).status, 409);
   a.x.wijzigingen[0].stand = 'afgewezen'; assert.equal(a.f.voorbereiding(a.g, a.b).ok, true);
 });
+/* akkoord telt alleen als eigen veld van de invoer, bij het boeken van een
+   factuur (bedrijf/ondernemen-factuur.js), bij een betaalopgave (de route
+   factuur/afwikkelen in bedrijf/ondernemen-factuurroutes.js) en bij het
+   kassaldo (bedrijf/ondernemen-financien.js). Een akkoord die ERBIJ hangt aan
+   Object.prototype, als gewoon veld of als getter, bevestigt geen van de drie:
+   409, 400 en 400, en de factuurmotor en de kas worden niet geroepen. Een
+   eigen 'ja' geeft hetzelfde; een eigen true doet het wel. Zonder server: de
+   echte modules met een nagebootste app, poort en motor. */
+test('een akkoord die ERBIJ hangt aan Object.prototype boekt geen factuur, geen betaalopgave en geen kassaldo', async () => {
+  for (const vorm of [{ value: true, writable: true, enumerable: true }, { get: () => true }]) {
+    const a = wereld(), paden = new Map(), geroepen = [];
+    Object.assign(a.g, { rechten: ['project', 'klant', 'geld', 'geld.goedkeuren'], l: { id: 'lid', rtgKey: 'account' } });
+    Object.assign(a.kern, { bijeen: async fn => fn(), ondernemingKasSaldo: () => { geroepen.push('kas'); return { ok: true }; },
+      facturatie: { vind: () => ({ id: 'F1', ref: 'werk:WA:p', verkoper: { code: 'ZAAK' } }),
+        boekInBundel: () => { geroepen.push('boek'); return { uit: { factuur: { id: 'F1' } } }; },
+        afwikkelInBundel: () => { geroepen.push('opgave'); return { ok: true }; } } });
+    const sctx = { app: { post: (pad, ...h) => paden.set(pad, h.at(-1)) }, kern: a.kern, crypto, log() {}, werkPoort: () => a.g,
+      praktijk: { wijzig: (_g, _soort, _b, doe) => doe() }, db: { verversVerzoekCollectie: async () => {} } };
+    require('../server/bedrijf/ondernemen-factuurroutes')(sctx); require('../server/bedrijf/ondernemen-financien')(sctx);
+    const roep = async (pad, body) => { let status = 200; const res = { set() {}, status(n) { status = n; return this; }, json() { return this; } };
+      await paden.get('/api/bedrijf/ondernemen/' + pad)({ body }, res); return status; };
+    const factuur = { ...a.b, bronVersie: a.f.voorbereiding(a.g, a.b).bronVersie };
+    const doe = async extra => { const boek = a.f.boek(a.g, { ...factuur, ...extra }).status || 200; a.x.factuurRef = 'F1';
+      const uit = [boek, await roep('factuur/afwikkelen', { projectId: 'p', soort: 'ontvangst', ...extra }), await roep('kassaldo', { bedragMinor: 500, ...extra })];
+      delete a.x.factuurRef; return uit; };
+    Object.defineProperty(Object.prototype, 'akkoord', { configurable: true, ...vorm });
+    let r;
+    try { r = await doe({}); } finally { delete Object.prototype.akkoord; }
+    assert.deepEqual([r, await doe({ akkoord: 'ja' }), geroepen], [[409, 400, 400], [409, 400, 400], []]);
+    assert.deepEqual([await doe({ akkoord: true }), geroepen], [[200, 200, 200], ['boek', 'opgave', 'kas']]);
+  }
+});
+/* Een body die ERBIJ hangt aan Object.prototype, als gewoon veld of als
+   getter, met een eigen akkoord: true, bij een verzoek zonder eigen body: de
+   routes factuur/boek en factuur/afwikkelen (bedrijf/ondernemen-
+   factuurroutes.js; afwikkelen met soort ontvangst, regeling-vastleggen en
+   bank-koppel), kassaldo (bedrijf/ondernemen-financien.js) en
+   factuur/herinnering/verstuur (bedrijf/ondernemen-herinnering.js) roepen
+   geen van de motoren: 404, en 400 bij het kassaldo. Dezelfde body als eigen
+   veld roept ze wel. Zonder server: de echte routes met een nagebootste app,
+   poort en motoren (die zelf geen akkoord toetsen). */
+test('een body die ERBIJ hangt aan Object.prototype boekt, wikkelt af, zet en herinnert via de routes niets', async () => {
+  for (const vorm of [v => ({ value: v, writable: true, enumerable: true }), v => ({ get: () => v })]) {
+    const a = wereld(), paden = new Map(), geroepen = [];
+    const motor = naam => () => { geroepen.push(naam); return { ok: true, uit: { factuur: { id: 'F1' } }, afstemming: {}, herinnering: {} }; };
+    a.g.w.klanten.k.contacten = [{ naam: 'Contact', email: 'klant@rtmail' }];
+    Object.assign(a.g, { rechten: ['project', 'klant', 'geld', 'geld.goedkeuren'], l: { id: 'lid', rtgKey: 'account' } });
+    Object.assign(a.kern, { bijeen: async fn => fn(), ondernemingKasSaldo: motor('kas'), entiteitAfstemmingInBundel: motor('bank'),
+      rtmail: { soortVoor: () => 'lid', adresVoor: () => 'gever@rtmail', normAdres: s => s, ontleed: () => ({ binnenshuis: true }) },
+      facturatie: { vind: () => ({ id: 'F1', ref: 'werk:WA:p', verkoper: { code: 'ZAAK' } }), boekInBundel: motor('boek'),
+        afwikkelInBundel: motor('opgave'), regelingInBundel: motor('regeling'), herinneringInBundel: motor('herinnering') } });
+    const sctx = { app: { post: (pad, ...h) => paden.set(pad, h.at(-1)) }, kern: a.kern, crypto, log() {}, werkPoort: () => a.g,
+      praktijk: { wijzig: (_g, _soort, _b, doe) => doe() }, db: { verversVerzoekCollectie: async () => {} } };
+    require('../server/bedrijf/ondernemen-factuurroutes')(sctx); require('../server/bedrijf/ondernemen-financien')(sctx);
+    const roep = async (pad, body, eigen) => { let status = 200; const res = { set() {}, status(n) { status = n; return this; }, json() { return this; } };
+      const req = { session: { key: 'account', account: { codename: 'Gever' } }, ...(eigen ? { body } : {}) };
+      if (!eigen) Object.defineProperty(Object.prototype, 'body', { configurable: true, ...vorm(body) });
+      try { await paden.get('/api/bedrijf/ondernemen/' + pad)(req, res); } finally { delete Object.prototype.body; }
+      return status; };
+    const factuur = { ...a.b, bronVersie: a.f.voorbereiding(a.g, a.b).bronVersie, akkoord: true };
+    const alles = async eigen => { delete a.x.factuurRef; const uit = [await roep('factuur/boek', factuur, eigen), await roep('kassaldo', { bedragMinor: 500, akkoord: true }, eigen)];
+      a.x.factuurRef = 'F1';
+      for (const soort of ['ontvangst', 'regeling-vastleggen', 'bank-koppel']) uit.push(await roep('factuur/afwikkelen', { projectId: 'p', soort, akkoord: true }, eigen));
+      return uit.concat(await roep('factuur/herinnering/verstuur', { projectId: 'p', contactIndex: 0, akkoord: true }, eigen)); };
+    assert.deepEqual([await alles(false), geroepen], [[404, 400, 404, 404, 404, 404], []]);
+    assert.deepEqual([await alles(true), geroepen], [[200, 200, 200, 200, 200, 200], ['boek', 'kas', 'opgave', 'regeling', 'bank', 'herinnering']]);
+  }
+});

@@ -12,8 +12,8 @@ function omgeving() {
     save: () => { opgeslagen = structuredClone(u); }, praktijk: { wijzig: (_g, _soort, _b, doe) => doe() },
     kern: { bijeen: async (fn, o) => { assert.equal(o.duurzaam, true); return fn(); }, entiteitBetaal: async () => { calls++; return bank; } } };
   require('../server/bedrijf/entiteitbetaling')(s); require('../server/bedrijf/uitgave-beoordeling')(s, () => ({}));
-  async function roep(pad, b = { id: 'u1' }) { let status = 200, body; const res = { set() {}, status(n) { status = n; return this; }, json(b) { body = b; return this; } };
-    await routes.get('/api/bedrijf/' + pad)({ body: b }, res); return { status, body }; }
+  async function roep(pad, b = { id: 'u1' }, req = { body: b }) { let status = 200, body; const res = { set() {}, status(n) { status = n; return this; }, json(b) { body = b; return this; } };
+    await routes.get('/api/bedrijf/' + pad)(req, res); return { status, body }; }
   return { roep, u, g, vrij, calls: () => calls, opgeslagen: () => opgeslagen, sluit: () => { gesloten = true; } };
 }
 test('een gestarte bankbetaling is vastgelegd vóór de externe wachttijd en kan niet als ingetrokken worden voorgesteld', async () => {
@@ -33,4 +33,38 @@ test('een onbekende bankuitkomst laat de betaalstart staan en geen betaalnotitie
   x.vrij({ error: 'Uitkomst onbekend', status: 502 }); assert.equal((await betaling).status, 502);
   assert.ok(x.u.betaalGestart); assert.equal(x.u.betaald, undefined);
   x.g.w.entiteitId = 'ANDER'; assert.equal((await x.roep('uitgave/betaal')).status, 409); assert.equal(x.calls(), 1);
+});
+/* akkoord telt alleen als eigen veld van de invoer bij het intrekken van een
+   goedkeuring (bedrijf/uitgave-beoordeling.js). Een akkoord die ERBIJ hangt
+   aan Object.prototype, als gewoon veld of als getter, trekt niets in: 400 en
+   de goedkeuring staat er nog. Een eigen 'ja' geeft hetzelfde; een eigen true
+   trekt haar wel in. */
+test('een akkoord die ERBIJ hangt aan Object.prototype trekt geen goedkeuring in', async () => {
+  for (const vorm of [{ value: true, writable: true, enumerable: true }, { get: () => true }]) {
+    const x = omgeving(), b = { id: 'u1', goedkeuringId: 'k1', versie: (await x.roep('uitgave/beoordeling')).body.versie, reden: 'Te laat' };
+    Object.defineProperty(Object.prototype, 'akkoord', { configurable: true, ...vorm });
+    let r;
+    try { r = await x.roep('uitgave/goedkeuring/intrekken', b); } finally { delete Object.prototype.akkoord; }
+    const ja = await x.roep('uitgave/goedkeuring/intrekken', { ...b, akkoord: 'ja' });
+    assert.deepEqual([r.status, ja.status, x.u.goedkeuringen[0].vervallen], [400, 400, undefined]);
+    assert.equal((await x.roep('uitgave/goedkeuring/intrekken', { ...b, akkoord: true })).status, 200);
+    assert.equal(x.u.goedkeuringen[0].vervallen.reden, 'Te laat');
+  }
+});
+/* Een body die ERBIJ hangt aan Object.prototype, als gewoon veld of als
+   getter, met een eigen akkoord: true, bij een verzoek zonder eigen body: de
+   route uitgave/goedkeuring/intrekken (bedrijf/uitgave-beoordeling.js) trekt
+   niets in (404) en de goedkeuring staat er nog. De poort vindt de uitgave
+   dan nog wel via die body (req.body?.id); de invoer van de intrekking komt
+   alleen uit een eigen body. Dezelfde body als eigen veld trekt haar wel in. */
+test('een body die ERBIJ hangt aan Object.prototype trekt via de route geen goedkeuring in', async () => {
+  for (const vorm of [v => ({ value: v, writable: true, enumerable: true }), v => ({ get: () => v })]) {
+    const x = omgeving(), b = { id: 'u1', goedkeuringId: 'k1', versie: (await x.roep('uitgave/beoordeling')).body.versie, reden: 'Te laat', akkoord: true };
+    Object.defineProperty(Object.prototype, 'body', { configurable: true, ...vorm(b) });
+    let r;
+    try { r = await x.roep('uitgave/goedkeuring/intrekken', undefined, {}); } finally { delete Object.prototype.body; }
+    assert.deepEqual([r.status, x.u.goedkeuringen[0].vervallen], [404, undefined]);
+    assert.equal((await x.roep('uitgave/goedkeuring/intrekken', b)).status, 200);
+    assert.equal(x.u.goedkeuringen[0].vervallen.reden, 'Te laat');
+  }
 });

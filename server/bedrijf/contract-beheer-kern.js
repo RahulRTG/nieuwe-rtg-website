@@ -34,7 +34,7 @@ function voorstel(g, c, b, vandaag, nu, schoon) {
   const product = b.licentieProduct === undefined ? c.beheer?.licentieProduct || null : b.licentieProduct || null;
   if (product !== (c.beheer?.licentieProduct || null) && !g.rechten.includes('it')) return { ...V.fout('Een licentiekoppeling wijzigen vraagt IT-rechten.', 403), recht: 'it' };
   if (product && !V.pak(g.w.licenties, product)) return V.fout('Deze licentie staat niet in uw werkruimte.', 404);
-  if (b.besluit === 'opzegging-voorbereiden' && d.klok.dagenTotOpzegdag < 0 && b.termijnOverschredenAkkoord !== true)
+  if (b.besluit === 'opzegging-voorbereiden' && d.klok.dagenTotOpzegdag < 0 && !(Object.hasOwn(b, 'termijnOverschredenAkkoord') && b.termijnOverschredenAkkoord === true))
     return V.fout('De berekende opzegdag is verstreken. Bevestig dat tijdige opzegging niet is aangetoond.', 409);
   return { eigenaarId: eigenaar.id, licentieProduct: product, besluit: b.besluit, notitie: schoon(b.notitie, 1000),
     gecontroleerdOp: vandaag, bronVersie: d.contract.voorwaardenVersie, door: g.l.id, at: nu,

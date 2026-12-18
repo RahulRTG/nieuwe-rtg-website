@@ -33,3 +33,28 @@ test('ingetrokken klantrechten blokkeren ook een al bestaande contactbon', async
   assert.equal((await f.api('/api/bedrijf/lid/rollen', { ...f.beheer, lidId: f.eigenaar.id, rollen: ['projectleider'] })).status, 200);
   assert.equal((await api(LEES)).status, 403); assert.equal((await api(ZET, body)).status, 403);
 });
+/* Een body die ERBIJ hangt aan Object.prototype, als gewoon veld of als
+   getter, met de inhoud (klantId, versie, contacten: [] en idem) als eigen
+   veld erin, bij een verzoek zonder eigen body: de route klant/contacten/zet
+   (bedrijf/klant-contacten.js) antwoordt 400 en de contactpersonen blijven
+   staan. Dezelfde body als eigen veld vervangt ze wel. De poort vindt de
+   klant nog via zo'n body (400 en geen 404). Zonder server: de echte route
+   en de echte praktijk.wijzig, met een nagebootste app en poort. */
+test('een body die ERBIJ hangt aan Object.prototype vervangt via klant/contacten/zet de contactpersonen niet', async () => {
+  for (const vorm of [v => ({ value: v, writable: true, enumerable: true }), v => ({ get: () => v })]) {
+    const echt = { naam: 'Echte Contact', rol: null, email: 'echt@rtmail', telefoon: null }, klant = { id: 'k', naam: 'Klant', contacten: [echt] };
+    const g = { w: { code: 'W', klanten: { k: klant } }, l: { id: 'a', naam: 'Lid' }, rechten: ['klant', 'project', 'werkruimte'] }, paden = new Map();
+    const basis = { app: { post: (pad, ...fn) => paden.set(pad, fn.at(-1)) }, kern: { auth() {}, bijeen: async fn => fn() }, werkPoort: () => g, crypto,
+      db: { data: { werkruimtes: {} } }, save() {}, log() {}, schoon: (s, n) => (typeof s === 'string' ? s.slice(0, n) : ''), rechtenVan: () => g.rechten,
+      W: () => ({}), regelStand: () => ({ mag: false, ontbreekt: [] }), rid: () => 'r', nu: () => '2026-12-12T12:00:00Z', dag: () => '2026-12-12' };
+    require('../server/bedrijf/klant-contacten')({ ...basis, praktijk: require('../server/bedrijf/praktijk')(basis).praktijk });
+    const roep = async req => { let status = 200; const res = { set() {}, status(n) { status = n; return this; }, json() { return this; } };
+      await paden.get(ZET)(req, res); return status; };
+    const zet = { klantId: 'k', versie: crypto.createHash('sha256').update(JSON.stringify(klant.contacten)).digest('hex'), contacten: [], idem: crypto.randomUUID() };
+    Object.defineProperty(Object.prototype, 'body', { configurable: true, ...vorm(zet) });
+    let status;
+    try { status = await roep({}); } finally { delete Object.prototype.body; }
+    assert.deepEqual([status, klant.contacten], [400, [echt]], 'de contactpersonen staan er nog');
+    assert.deepEqual([await roep({ body: zet }), klant.contacten], [200, []]);
+  }
+});

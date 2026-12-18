@@ -38,8 +38,8 @@ module.exports = (sctx, factuur, poort) => {
     await kern.bijeen(() => {
       // Controleer beide identiteiten en huidige rechten vóór een oude bon.
       const p = persoon(req, res, true); if (!p) return;
-      const b = invoer(p.g, p.van, req.body || {}); if (b.error) { r = b; return; }
-      r = praktijk.wijzig(p.g, 'factuur-herinnering', req.body || {}, () => {
+      const eigen = (Object.hasOwn(req, 'body') && req.body) || {}, b = invoer(p.g, p.van, eigen); if (b.error) { r = b; return; }
+      r = praktijk.wijzig(p.g, 'factuur-herinnering', eigen, () => {
         const uit = kern.facturatie.herinneringInBundel(b, kern.rtmail.stuurEenmaal);
         if (!uit.error) sctx.log(p.g.w, p.g.l, 'factuur-herinnering', b.factuurId, uit.herinnering.berichtId);
         return uit;

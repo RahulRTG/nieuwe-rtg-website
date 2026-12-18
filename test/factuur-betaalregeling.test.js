@@ -84,3 +84,19 @@ test('een betaalafspraak kan niet langs de oude betaaldknop worden omzeild; teru
   assert.equal(f.k.betaalregeling(f.f).stand, 'afgewikkeld');
   assert.equal(f.k.betaalregeling(f.f).resterendMinor, 0);
 });
+/* akkoord telt alleen als eigen veld van de invoer (kern/facturatie/
+   betaalregeling.js). Een akkoord die ERBIJ hangt aan Object.prototype, als
+   gewoon veld of als getter, legt geen betaalafspraak vast: 409, geen regel op
+   de factuur en geen save. Een eigen 'ja' geeft hetzelfde; een eigen true legt
+   hem wel vast. */
+test('een akkoord die ERBIJ hangt aan Object.prototype legt geen betaalafspraak vast', () => {
+  for (const vorm of [{ value: true, writable: true, enumerable: true }, { get: () => true }]) {
+    const f = fixture(), invoer = { ...f.b, bronVersie: f.k.regelingVoorbeeld(f.b).bronVersie };
+    Object.defineProperty(Object.prototype, 'akkoord', { configurable: true, ...vorm });
+    let r;
+    try { r = f.k.regelingInBundel(invoer); } finally { delete Object.prototype.akkoord; }
+    assert.deepEqual([r.status, f.k.regelingInBundel({ ...invoer, akkoord: 'ja' }).status, f.f.betaalregelingen, f.writes()], [409, 409, undefined, 0]);
+    assert.equal(f.k.regelingInBundel({ ...invoer, akkoord: true }).ok, true);
+    assert.equal(f.f.betaalregelingen.length, 1);
+  }
+});

@@ -27,8 +27,8 @@ module.exports = sctx => {
     let r;
     await kern.bijeen(() => {
       const g = poort(req, res, true); if (!g) return;
-      const b = req.body || {};
-      if (!Number.isSafeInteger(b.bedragMinor) || Math.abs(b.bedragMinor) > 1000000000 || b.akkoord !== true) {
+      const b = (Object.hasOwn(req, 'body') && req.body) || {};
+      if (!Number.isSafeInteger(b.bedragMinor) || Math.abs(b.bedragMinor) > 1000000000 || !Object.hasOwn(b, 'akkoord') || b.akkoord !== true) {
         r = { status: 400, error: 'Bevestig een geldig zelf opgegeven saldo in EUR.' }; return;
       }
       r = praktijk.wijzig(g, 'kassaldo', { ...b, ondernemingId: g.o.id, entiteitId: g.verkoper.entiteitId },

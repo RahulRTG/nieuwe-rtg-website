@@ -63,7 +63,7 @@ module.exports = ({ vind, store, nummer, publiek, factuurSave, crypto, nu, inBun
   function crediteerInBundel(b) {
     if (!inBundel?.({ duurzaam: true })) return fout('Crediteren vraagt duurzame opslag.', 503);
     const p = creditnotaVoorbeeld(b); if (p.error) return p;
-    if (b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele creditnotavoorbeeld.', 409);
+    if (!Object.hasOwn(b, 'akkoord') || b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele creditnotavoorbeeld.', 409);
     const f = vind(b.factuurId), at = nu();
     const c = { id: 'f' + crypto.randomBytes(5).toString('hex'), nummer: nummer(), documentSoort: 'creditnota', soort: f.soort,
       creditVan: { id: f.id, nummer: f.nummer }, reden: p.reden, actor: b.actor,

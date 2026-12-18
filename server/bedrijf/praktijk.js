@@ -83,7 +83,7 @@ module.exports = sctx => {
         r = V.fout('U heeft ook werkruimtebeheer en financiële goedkeuringsrechten nodig.',403); return;
       }
       // Rechten, versie, idempotentie en mutatie staan samen in de requestcommit.
-      r = wijzig(g, soort, req.body || {}, () => functies[soort](g, req.body || {}));
+      const b = (Object.hasOwn(req, 'body') && req.body) || {}; r = wijzig(g, soort, b, () => functies[soort](g, b));
     }, { duurzaam: true });
     if (r) stuur(res, r);
   }

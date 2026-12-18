@@ -94,3 +94,19 @@ test('een creditnota-PDF behoudt alle regels, de volledige reden en geldige pagi
   offsets.forEach((v, i) => assert.ok(s.slice(Number(v.slice(0, 10))).startsWith((i + 1) + ' 0 obj')));
   for (const [, y] of s.matchAll(/\d+ (\d+) Td/g)) assert.ok(Number(y) >= 20 && Number(y) <= 820);
 });
+/* akkoord telt alleen als eigen veld van de invoer (kern/facturatie/
+   creditnota.js). Een akkoord die ERBIJ hangt aan Object.prototype, als gewoon
+   veld of als getter, boekt geen creditnota: 409, geen tweede factuur en geen
+   afwikkeling. Een eigen 'ja' geeft hetzelfde; een eigen true boekt wel. */
+test('een akkoord die ERBIJ hangt aan Object.prototype boekt geen creditnota', () => {
+  for (const vorm of [{ value: true, writable: true, enumerable: true }, { get: () => true }]) {
+    const a = wereld(), b = { ...a.body, creditregels: [{ bronRegel: 0, bedragMinor: 100 }] };
+    const invoer = { ...b, bronVersie: a.k.creditnotaVoorbeeld(b).bronVersie };
+    Object.defineProperty(Object.prototype, 'akkoord', { configurable: true, ...vorm });
+    let r;
+    try { r = a.k.crediteerInBundel(invoer); } finally { delete Object.prototype.akkoord; }
+    assert.deepEqual([r.status, a.k.crediteerInBundel({ ...invoer, akkoord: 'ja' }).status, a.db.data.facturen.length, (a.f.afwikkelingen || []).length], [409, 409, 1, 0]);
+    assert.equal(a.k.crediteerInBundel({ ...invoer, akkoord: true }).ok, true);
+    assert.equal(a.db.data.facturen.length, 2);
+  }
+});

@@ -65,7 +65,7 @@ module.exports = ({ lezen, save, inBundel, crypto, nu, opdrachten }) => {
   function afstemmingBoek(b) {
     if (!inBundel?.({ duurzaam: true })) return fout('Afstemming vraagt duurzame opslag.', 503);
     const p = afstemmingVoorbeeld(b); if (p.error) return p;
-    if (b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele afstemmingsvoorbeeld.', 409);
+    if (!Object.hasOwn(b, 'akkoord') || b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele afstemmingsvoorbeeld.', 409);
     const r = vind(b.entiteitId);
     const regel = { ...p.plan, id: crypto.randomUUID(), soort: b.soort === 'bank-koppel' ? 'koppeling' : 'ontkoppeling', at: new Date(nu()).toISOString() };
     r.afstemmingen = [...historie(r), regel];

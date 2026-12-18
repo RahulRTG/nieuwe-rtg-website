@@ -23,8 +23,10 @@ module.exports = ({ kern, crypto, log }, factuur) => {
   }
   function invoer(g, b) {
     const d = factuur.vind(g, b); if (d.error) return d;
-    return { entiteitId: g.w.entiteitId, actor: g.l.id, bron: bron(d.factuur, b.opgaveId),
-      soort: b.soort, boekingId: b.boekingId, koppelingId: b.koppelingId, reden: b.reden, akkoord: b.akkoord, bronVersie: b.bronVersie };
+    /* akkoord gaat alleen als eigen veld van de invoer mee: een akkoord dat ERBIJ hangt aan Object.prototype,
+       als gewoon veld of als getter, wordt hier geen eigen akkoord van de afstemming. */
+    return { entiteitId: g.w.entiteitId, actor: g.l.id, bron: bron(d.factuur, b.opgaveId), soort: b.soort, boekingId: b.boekingId,
+      koppelingId: b.koppelingId, reden: b.reden, akkoord: Object.hasOwn(b, 'akkoord') ? b.akkoord : undefined, bronVersie: b.bronVersie };
   }
   function voorbeeld(g, b) {
     const d = invoer(g, b); return d.error ? d : kern.entiteitAfstemmingVoorbeeld(d);

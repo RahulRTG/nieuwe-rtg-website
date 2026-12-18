@@ -46,3 +46,43 @@ test('een ongeldige historische contractdatum produceert geen verzonnen deadline
   for (const opzegtermijnDagen of ['onbekend', -1, 9000000])
     assert.equal(klok({ eindigt: '2027-01-05', opzegtermijnDagen }, '2026-12-16').laatsteOpzegdag, undefined);
 });
+/* termijnOverschredenAkkoord telt alleen als eigen veld van de invoer
+   (bedrijf/contract-beheer-kern.js). Een die ERBIJ hangt aan Object.prototype,
+   als gewoon veld of als getter, bevestigt de gemiste opzegdag niet: 409. Een
+   eigen 'ja' ook niet; een eigen true geeft het voorstel. */
+test('een termijnOverschredenAkkoord die ERBIJ hangt aan Object.prototype bevestigt geen gemiste opzegdag', () => {
+  const { c, g } = fixture(), dag = '2026-12-16', d = B.beeld(g, c, dag);
+  const b = { versie: d.versie, eigenaarId: 'A', licentieProduct: 'Product', besluit: 'opzegging-voorbereiden', notitie: 'Gebruik herbeoordelen' };
+  for (const vorm of [{ value: true, writable: true, enumerable: true }, { get: () => true }]) {
+    Object.defineProperty(Object.prototype, 'termijnOverschredenAkkoord', { configurable: true, ...vorm });
+    let r;
+    try { r = B.voorstel(g, c, b, dag, dag, s => s); } finally { delete Object.prototype.termijnOverschredenAkkoord; }
+    assert.equal(r.status, 409, JSON.stringify(r).slice(0, 160));
+  }
+  assert.equal(B.voorstel(g, c, { ...b, termijnOverschredenAkkoord: 'ja' }, dag, dag, s => s).status, 409);
+  assert.equal(B.voorstel(g, c, { ...b, termijnOverschredenAkkoord: true }, dag, dag, s => s).termijnOverschreden, true);
+});
+/* Een body die ERBIJ hangt aan Object.prototype, als gewoon veld of als
+   getter, met een eigen termijnOverschredenAkkoord: true, bij een verzoek
+   zonder eigen body: de route contract/beheer/zet (bedrijf/contract-beheer.js)
+   legt geen beheerbesluit vast en antwoordt 409. De poort vindt het contract
+   dan nog wel via die body (req.body?.contractId); de invoer van het besluit
+   komt alleen uit een eigen body. Dezelfde body als eigen veld legt het
+   besluit vast. Zonder server: de echte route met een nagebootste app en
+   poort. */
+test('een body die ERBIJ hangt aan Object.prototype legt via de route geen beheerbesluit vast', async () => {
+  for (const vorm of [v => ({ value: v, writable: true, enumerable: true }), v => ({ get: () => v })]) {
+    const { c, g } = fixture(), dag = '2026-12-16', paden = new Map();
+    require('../server/bedrijf/contract-beheer')({ app: { post: (pad, fn) => paden.set(pad, fn) }, kern: { bijeen: async fn => fn() }, werkPoort: () => g,
+      save() {}, log() {}, nu: () => dag, dag: () => dag, schoon: s => s, rid: () => 'id', praktijk: { wijzig: (_g, _soort, _b, doe) => doe() } });
+    const roep = async req => { let status = 200; const res = { set() {}, status(n) { status = n; return this; }, json() { return this; } };
+      await paden.get('/api/bedrijf/contract/beheer/zet')(req, res); return status; };
+    const body = { contractId: 'C', versie: B.beeld(g, c, dag).versie, eigenaarId: 'A', licentieProduct: 'Product', besluit: 'opzegging-voorbereiden',
+      notitie: 'Gebruik herbeoordelen', termijnOverschredenAkkoord: true };
+    Object.defineProperty(Object.prototype, 'body', { configurable: true, ...vorm(body) });
+    let status;
+    try { status = await roep({}); } finally { delete Object.prototype.body; }
+    assert.deepEqual([status, c.beheer], [409, undefined]);
+    assert.deepEqual([await roep({ body }), c.beheer.besluit], [200, 'opzegging-voorbereiden']);
+  }
+});

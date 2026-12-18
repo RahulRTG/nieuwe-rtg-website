@@ -8,7 +8,7 @@ module.exports = sctx => {
     betalen: { beeld: () => ({ beschikbaar: false, stand: null }) } });
   function pasAan(w, actor, p, x, b) {
     const reden = V.tekst(b.toelichting, 500);
-    if (!reden || b.akkoord !== true) return V.fout('Geef de reden en bevestig de gecontroleerde gegevens.');
+    if (!reden || !Object.hasOwn(b, 'akkoord') || b.akkoord !== true) return V.fout('Geef de reden en bevestig de gecontroleerde gegevens.');
     if (b.stap === 'budget') {
       if (x.valuta !== 'EUR' || x.decimalen !== 2) return V.fout('Projectbudgetten zijn hier op EUR aangesloten.', 409);
       if (!V.prijs(b.budgetMinor) || !V.prijs(b.resterendMinor)) return V.fout('Geef een budget en aanvullende kostenverwachting, ook als die nul is.');

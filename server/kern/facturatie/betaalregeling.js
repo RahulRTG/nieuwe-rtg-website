@@ -43,7 +43,7 @@ module.exports = ({ vind, save, crypto, nu, inBundel }) => {
   function regelingBoek(b) {
     if (!inBundel?.({ duurzaam: true })) return fout('Een betaalafspraak vraagt duurzame opslag.', 503);
     const p = voorbereiding(b); if (p.error) return p;
-    if (b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele voorbeeld van de betaalafspraak.', 409);
+    if (!Object.hasOwn(b, 'akkoord') || b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele voorbeeld van de betaalafspraak.', 409);
     const f = vind(b.factuurId), regel = { ...p.plan, id: crypto.randomUUID(), at: nu() };
     f.betaalregelingen = [...(f.betaalregelingen || []), regel];
     if (typeof save.sleutels === 'function') save.sleutels(['facturen']); else save();

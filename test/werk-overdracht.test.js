@@ -90,3 +90,74 @@ test('paginering laat tellingen op de volledige selectie staan', () => {
   assert.deepEqual(B.toegang(f.w.leden.b, ['project'], { van: '9999-12-31', tot: '9999-12-31' }, vandaag), []);
   assert.match(B.toegang(f.w.leden.b, ['project'], { van: 'onbekend', tot: vandaag }, vandaag)[0], /niet geldig/);
 });
+/* akkoord, capaciteit en getest tellen alleen als eigen veld van de invoer
+   (bedrijf/overdracht-mutatie.js). Hangt een ervan ERBIJ aan Object.prototype,
+   als gewoon veld of als getter, dan is dat geen bevestiging: 400, er komt geen
+   overdracht en de taak houdt haar uitvoerder. Een eigen 'ja' geeft hetzelfde;
+   eigen bevestigingen met true nemen de overdracht daarna wel aan. */
+test('een akkoord, capaciteit of getest die ERBIJ hangt aan Object.prototype bevestigt geen overdracht', () => {
+  const zonder = (b, veld) => { const k = { ...b }; delete k[veld]; return k; };
+  for (const vorm of [{ value: true, writable: true, enumerable: true }, { get: () => true }]) {
+    const f = fixture();
+    const erbij = (veld, doe) => { Object.defineProperty(Object.prototype, veld, { configurable: true, ...vorm });
+      try { return doe(); } finally { delete Object.prototype[veld]; } };
+    assert.equal(erbij('akkoord', () => f.m.wijzig(f.g('a'), zonder(f.b('voorstellen'), 'akkoord'))).status, 400);
+    assert.equal(f.m.wijzig(f.g('a'), { ...f.b('voorstellen'), akkoord: 'ja' }).status, 400);
+    assert.equal(f.w.taken.t.overdracht, undefined, 'geen overdracht voorgesteld');
+    assert.equal(f.stel().ok, true);
+    for (const veld of ['capaciteit', 'getest']) {
+      assert.equal(erbij(veld, () => f.m.wijzig(f.g('b'), zonder(f.b('aannemen'), veld))).status, 400, veld);
+      assert.equal(f.m.wijzig(f.g('b'), { ...f.b('aannemen'), [veld]: 'ja' }).status, 400, veld);
+      assert.deepEqual([f.w.taken.t.wieId, f.w.taken.t.overdracht.stand], ['a', 'voorgesteld'], veld + ': niet aangenomen');
+    }
+    assert.equal(f.neem().ok, true);
+  }
+});
+/* Een body die ERBIJ hangt aan Object.prototype, als gewoon veld of als
+   getter, met eigen bevestigingen (akkoord, capaciteit en getest: true), bij
+   een verzoek zonder eigen body: de route overdracht/wijzig
+   (bedrijf/overdracht-routes.js) stelt geen overdracht voor en neemt er geen
+   aan (404), en de taak houdt haar uitvoerder. Dezelfde body als eigen veld
+   doet beide wel. Zonder server: de echte route met een nagebootste app en
+   poort. */
+test('een body die ERBIJ hangt aan Object.prototype stelt via de route geen overdracht voor en neemt er geen aan', async () => {
+  for (const vorm of [v => ({ value: v, writable: true, enumerable: true }), v => ({ get: () => v })]) {
+    const f = fixture(), paden = new Map(); let wie = 'a', nummer = 0;
+    require('../server/bedrijf/overdracht-routes')({ app: { post: (pad, fn) => paden.set(pad, fn) }, kern: { bijeen: async fn => fn() }, werkPoort: () => f.g(wie),
+      praktijk: { wijzig: (_g, _soort, _b, doe) => doe() }, rid: () => 'r' + ++nummer, nu: () => vandaag + 'T12:00:00Z', dag: () => vandaag });
+    const roep = async req => { let status = 200; const res = { set() {}, status(n) { status = n; return this; }, json() { return this; } };
+      await paden.get('/api/bedrijf/overdracht/wijzig')(req, res); return status; };
+    const erbij = async body => { Object.defineProperty(Object.prototype, 'body', { configurable: true, ...vorm(body) });
+      try { return await roep({}); } finally { delete Object.prototype.body; } };
+    assert.deepEqual([await erbij(f.b('voorstellen')), f.w.taken.t.overdracht], [404, undefined], 'geen overdracht voorgesteld');
+    assert.deepEqual([await roep({ body: f.b('voorstellen') }), f.w.taken.t.overdracht.stand], [200, 'voorgesteld']);
+    wie = 'b';
+    assert.deepEqual([await erbij(f.b('aannemen')), f.w.taken.t.wieId, f.w.taken.t.overdracht.stand], [404, 'a', 'voorgesteld'], 'niet aangenomen');
+    assert.deepEqual([await roep({ body: f.b('aannemen') }), f.w.taken.t.wieId, f.w.taken.t.overdracht.stand], [200, 'b', 'actief']);
+  }
+});
+/* Tweede geval, de samengestelde vorm: een hele body ERBIJ (met eigen
+   akkoord, capaciteit en getest: true) plus de losse velden taakId, handeling
+   en idem ERBIJ, alle vier als gewoon veld of alle vier als getter, bij een
+   verzoek zonder eigen body. De route overdracht/wijzig stelt geen overdracht
+   voor (400) en de taak houdt haar uitvoerder; dezelfde body als eigen veld
+   stelt haar wel voor. Zonder server: de echte route en de echte
+   praktijk.wijzig (bedrijf/praktijk.js), met een nagebootste app en poort. */
+test('een body die ERBIJ hangt plus taakId, handeling en idem die ERBIJ hangen stellen via de route geen overdracht voor', async () => {
+  const crypto = require('node:crypto');
+  for (const vorm of [v => ({ value: v, writable: true, enumerable: true }), v => ({ get: () => v })]) {
+    const f = fixture(), paden = new Map(); let nummer = 0;
+    const basis = { app: { post: (pad, ...fn) => paden.set(pad, fn.at(-1)) }, kern: { auth() {}, bijeen: async fn => fn() }, werkPoort: () => f.g('a'), crypto,
+      db: { data: { werkruimtes: {} } }, save() {}, log() {}, rechtenVan: () => f.g('a').rechten, W: () => ({}), regelStand: () => ({ mag: false, ontbreekt: [] }),
+      rid: () => 'r' + ++nummer, nu: () => vandaag + 'T12:00:00Z', dag: () => vandaag };
+    require('../server/bedrijf/overdracht-routes')({ ...basis, praktijk: require('../server/bedrijf/praktijk')(basis).praktijk });
+    const roep = async req => { let status = 200; const res = { set() {}, status(n) { status = n; return this; }, json() { return this; } };
+      await paden.get('/api/bedrijf/overdracht/wijzig')(req, res); return status; };
+    const body = { ...f.b('voorstellen'), idem: crypto.randomUUID() }, erbij = { body, taakId: 't', handeling: 'voorstellen', idem: body.idem };
+    for (const [k, v] of Object.entries(erbij)) Object.defineProperty(Object.prototype, k, { configurable: true, ...vorm(v) });
+    let status;
+    try { status = await roep({}); } finally { for (const k of Object.keys(erbij)) delete Object.prototype[k]; }
+    assert.deepEqual([status, f.w.taken.t.overdracht, f.w.taken.t.wieId], [400, undefined, 'a'], 'geen overdracht voorgesteld');
+    assert.deepEqual([await roep({ body: { ...body, idem: crypto.randomUUID() } }), f.w.taken.t.overdracht.stand], [200, 'voorgesteld']);
+  }
+});

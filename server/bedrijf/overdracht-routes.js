@@ -21,8 +21,9 @@ module.exports = sctx => {
       const g = poort(req, res, true); if (!g) return;
       // Ook vóór het teruggeven van een bon: een andere persoon of ingetrokken
       // rol mag geen eerder toegestane ontvangst via de cache teruglezen.
-      r = mutatie.bevoegd(g, req.body || {});
-      if (!r) r = praktijk.wijzig(g, 'overdracht', req.body || {}, () => mutatie.wijzig(g, req.body || {}));
+      const b = (Object.hasOwn(req, 'body') && req.body) || {};
+      r = mutatie.bevoegd(g, b);
+      if (!r) r = praktijk.wijzig(g, 'overdracht', b, () => mutatie.wijzig(g, b));
     }, { duurzaam: true });
     if (r) res.status(r.status || 200).json(r);
   });

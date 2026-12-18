@@ -69,7 +69,7 @@ module.exports = ({ kern, crypto, log }) => {
       return r;
     }
     const p = voorbereiding(g, b); if (p.error) return p;
-    if (b.akkoord !== true || b.bronVersie !== p.bronVersie)
+    if (!Object.hasOwn(b, 'akkoord') || b.akkoord !== true || b.bronVersie !== p.bronVersie)
       return V.fout('Controleer en bevestig eerst het actuele factuurvoorbeeld.', 409);
     const d = bron(g, b);
     const r = kern.facturatie.boekInBundel({ soort: 'dienst', verkoperCode: d.v.code, verkoperNaam: d.v.naam,

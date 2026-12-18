@@ -57,3 +57,19 @@ test('bevoegdheid, bevestiging, bewaarlimiet, transport en duurzame grens bewake
   assert.equal(f.f.herinneringen, undefined); assert.equal(f.berichten.length, 0); assert.equal(f.writes(), 0);
   f.f.herinneringen = Array.from({ length: 200 }, (_, i) => ({ id: 'M' + i, datum: '2025-01-01' })); assert.equal(f.stuur().status, 409);
 });
+/* akkoord telt alleen als eigen veld van de invoer (kern/facturatie/
+   herinnering.js). Een akkoord die ERBIJ hangt aan Object.prototype, als gewoon
+   veld of als getter, verstuurt geen herinnering: 409, geen bericht en geen
+   regel op de factuur. Een eigen 'ja' geeft hetzelfde; een eigen true
+   verstuurt wel. */
+test('een akkoord die ERBIJ hangt aan Object.prototype verstuurt geen herinnering', () => {
+  for (const vorm of [{ value: true, writable: true, enumerable: true }, { get: () => true }]) {
+    const f = fixture(), invoer = { ...f.b, bronVersie: f.k.herinneringVoorbeeld(f.b).bronVersie };
+    Object.defineProperty(Object.prototype, 'akkoord', { configurable: true, ...vorm });
+    let r;
+    try { r = f.k.herinneringInBundel(invoer, f.bezorg); } finally { delete Object.prototype.akkoord; }
+    assert.deepEqual([r.status, f.k.herinneringInBundel({ ...invoer, akkoord: 'ja' }, f.bezorg).status, f.berichten.length, f.f.herinneringen], [409, 409, 0, undefined]);
+    assert.equal(f.k.herinneringInBundel({ ...invoer, akkoord: true }, f.bezorg).ok, true);
+    assert.equal(f.berichten.length, 1);
+  }
+});

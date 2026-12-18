@@ -24,7 +24,7 @@ module.exports = sctx => {
       await sctx.db.verversVerzoekCollectie(bron, { bewaarLezing: true });
     await kern.bijeen(() => {
       const g = poort(req, res, true); if (!g) return;
-      const b = req.body || {};
+      const b = (Object.hasOwn(req, 'body') && req.body) || {};
       // Ook vóór het herhalen van een ontvangst wordt de verkopersbinding herlezen.
       const v = factuur.verkoper(g); if (v.error) { r = v; return; }
       const p = V.project(g.w, b.projectId), x = V.details(g.w, p);
@@ -56,7 +56,7 @@ module.exports = sctx => {
     let r;
     await kern.bijeen(() => {
       const g = poort(req, res, true); if (!g) return;
-      const b = req.body || {}, gevonden = factuur.vind(g, b);
+      const b = (Object.hasOwn(req, 'body') && req.body) || {}, gevonden = factuur.vind(g, b);
       if (gevonden.error) { r = gevonden; return; }
       const f = gevonden.factuur;
       if (['bank-koppel', 'bank-ontkoppel'].includes(b.soort)) {
@@ -70,7 +70,7 @@ module.exports = sctx => {
         }); return;
       }
       r = praktijk.wijzig(g, 'factuur-afwikkelen', { ...b, factuurId: f.id }, () => {
-        if (b.akkoord !== true) return V.fout('Controleer en bevestig deze opgave.');
+        if (!Object.hasOwn(b, 'akkoord') || b.akkoord !== true) return V.fout('Controleer en bevestig deze opgave.');
         const uit = kern.facturatie.afwikkelInBundel({ ...b, factuurId: f.id, verkoperCode: f.verkoper.code, actor: g.l.id });
         if (!uit.error) sctx.log(g.w, g.l, 'factuur-afwikkeling', f.id, b.soort);
         return uit;

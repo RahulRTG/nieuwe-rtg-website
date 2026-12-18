@@ -30,6 +30,11 @@
       een deel komt uit het skelet, de kluis gaat mee als argument, een skelet
       dat niet past faalt gesloten. Via een pad leest hij uit een momentopname,
       ook als er tussendoor een commit landt (WAL).
+   7. DE POORT (toets 8 van tranche 7): in server/, scripts/ en test/ leest
+      niemand val uit kv voor trustEvidence, een bij deelrijen geregistreerde
+      naam of een sleutel uit een variabele, behalve kv-lezer en de lijst
+      UITZONDERINGEN met reden. Een nieuwe lezer laat deze toets zakken; een
+      uitzondering die geen of twee regels dekt ook.
    En de gesloten kant van het samenstellen: elk ontbrekend of los stuk gooit.
 
    De reeksen komen uit een generator met een vast zaad: geen Math.random.
@@ -549,4 +554,118 @@ test('registreer: alleen een geldige, niet geneste indeling; dezelfde nog eens m
   D.registreer('ab', { a: 'kaart', 'b.a': 'lijst', 'ab.c': 'kaart' });
   assert.equal(D.geregistreerd('ab'), true);
   assert.deepEqual(D.namen(), ['proefNest', 'proefKaart', 'proefLijst', 'ab']);
+});
+
+/* ---------- 7. de poort (toets 8): wie kv leest, leest via kv-lezer ---------- */
+// Elke SELECT ... FROM kv in server/, scripts/ en test/ die val leest. Registreerbaar is
+// trustEvidence plus elke naam die server/ bij deelrijen registreert; een sleutel uit een
+// variabele (of alle sleutels) is willekeurig. Beide horen in kv-lezer. PG valt erbuiten.
+const UITZONDERINGEN = [
+  ['server/db/audit-sqlite.js', "bron: kv.prepare('SELECT val", 'keten, niet te wijzigen: vorm.eis laat alleen handelingLog, securityLog en apiSpoor door'],
+  ['server/db/deelrijen.js', 'const LEES =', 'de motor zelf: kop en rijen in een statement'],
+  ['server/db/sqlite.js', 'const rows = kvdb.prepare(', 'de lader van de opslag; stelt samen via deelrijen'],
+  ['server/db/sqlite.js', 'lees: kvdb.prepare(', 'de leesvraag van de opslag; stelt samen via deelrijen'],
+  ['scripts/deelrijen-terug.js', 'const rij = db.prepare(', 'de terugrol: geeft de kopregel aan kvTekst'],
+  ['scripts/deelrijen-terug.js', 'substr(val, 1, ?)', 'zoekt de kopregels, leest geen inhoud'],
+  ['scripts/droogloop.js', 'length(val)', 'activiteitsbeeld: alleen versie en lengte'],
+  ['scripts/lib/voltooiwereld.js', 'val LIKE ?1', 'zoekt bewust in de ruwe bytes van kv en kv_deel'],
+  ['test/audit-sqlite-weerbaar.test.js', 'p.codec.decode(', 'handelingLog door de auditcodec'],
+  ['test/collectie-meervoudig-sqlite.test.js', 'lees: kv.prepare(', 'tweeling van de opslag op een eigen kv zonder kv_deel'],
+  ['test/collectie-meervoudig-sqlite.test.js', 'rows: () =>', 'tweeling van de opslag: de ruwe rijen'],
+  ['test/collectie-snelpad.test.js', '.map(r => ({ key: r.key, ver: r.ver,', 'het snelpad weigert een omgezette sleutel: de ruwe rij'],
+  ['test/collectie-snelpad.test.js', 'const r = w.deps.verbinding()', 'idem, via uitStore van de wereld'],
+  ['test/collectie-snelpad.test.js', 'lees: kv.prepare(', 'tweeling van de opslag op een eigen kv zonder kv_deel'],
+  ['test/collectie-snelpad.test.js', 'zie: () => ({ rijen: kv.prepare(', 'tweeling van de opslag: de ruwe rijen'],
+  ['test/collectie-snelpad.test.js', 'r = kv.prepare(', 'de ruwe rij op schijf naast de meta'],
+  ['test/deelrijen-poort.test.js', 'const rauw =', 'bewust de ruwe kopregel'],
+  ['test/deelrijen-sqlite.test.js', 'assert.equal(lj, w.kv()', 'bewust de ruwe kopregel'],
+  ['test/sqlite-profile-phases.test.js', "get('trustEvidence')", 'een eigen :memory:-kv zonder kv_deel; meet de schrijfmeter'],
+  ['test/sqlite-save-versie.test.js', 'const lees = key =>', 'de eigen sleutels groot, gedeeld en nieuw'],
+  ['test/txledger-sqlite-rit.js', 'r ? r.val', 'de ruwe omvang van orders'],
+  ['test/lib/deelrijen-reeks.js', 'const rows = db.prepare(', 'de lader van 00471984 zoals hij was'],
+  ['test/lib/deelrijen-veegkind.js', 'const r = kv.prepare(', 'kijkt of orders en payBoekingen een kopregel dragen'],
+  ['test/lib/deelrijen-wereld.js', 'const rij = kv.prepare(', 'de ruwe rij van de proefwereld']
+];
+const LETTERLIJK = /(['"`])((?:(?!\1)[^\\]|\\.)*?\bSELECT\b(?:(?!\1)[^\\]|\\.)*?\bFROM\s+kv\b(?:(?!\1)[^\\]|\\.)*)\1/gi;
+// De SQL-letterlijken met SELECT ... FROM kv op een regel; een letterlijk in een letterlijk
+// (een kindscript als tekst) wordt uitgepakt. `na`: wat erachter staat, voor de sleutel.
+function lezingen(tekst) {
+  const uit = [];
+  for (const m of tekst.matchAll(LETTERLIJK)) {
+    if (/['"`]/.test(m[2].slice(0, m[2].search(/\bSELECT\b/i)))) uit.push(...lezingen(m[2]));
+    else uit.push({ sql: m[2], na: tekst.slice(m.index + m[0].length) });
+  }
+  const los = /(?:^|[^/^])\bSELECT\b[^'"`]*\bFROM\s+kv\b/i.exec(tekst);
+  if (!uit.length && los) uit.push({ sql: tekst.slice(los.index), na: '' });
+  return uit;
+}
+// Per lezing van val: de sleutels, of '*' als ze niet letterlijk vastliggen.
+function kvLezingen(regel) {
+  if (/^\s*(\/\/|\*|\/\*)/.test(regel) || !/\bFROM\s+kv\b/i.test(regel)) return [];
+  const uit = [];
+  for (const { sql, na } of lezingen(regel)) {
+    if (/\$\d|::|\bweg\b/.test(sql) || /\.query\(|psql\(/.test(regel) || !/\bval\b|\bSELECT\s+\*|,\s*\*/i.test(sql)) continue;
+    const lit = /\bkey\s*=\s*'([^']*)'/i.exec(sql), lijst = /\bkey\s+IN\s*\(\s*('[^']*'(?:\s*,\s*'[^']*')*)\s*\)/i.exec(sql);
+    const arg = /\bkey\s*=\s*\?/i.test(sql) && /^\s*\)?\s*(?:\.(?:get|all|iterate)\(\s*|,\s*)(['"])([^'"]*)\1\s*[,)]/.exec(na);
+    uit.push(lit ? [lit[1]] : lijst ? lijst[1].split(',').map(s => s.trim().slice(1, -1)) : arg ? [arg[2]] : ['*']);
+  }
+  return uit;
+}
+function poort(bronnen) {
+  const reg = new Set(['trustEvidence']);
+  for (const [rel, src] of bronnen) if (rel.startsWith('server/')) for (const m of src.matchAll(/deelrijen\w*\.registreer\(\s*'([^']+)'/g)) reg.add(m[1]);
+  const direct = [];
+  for (const [rel, src] of bronnen) {
+    if (rel === 'server/db/kv-lezer.js' || !/\bFROM\s+kv\b/i.test(src)) continue;
+    src.split('\n').forEach((regel, i) => {
+      for (const sleutels of kvLezingen(regel))
+        if (sleutels.some(k => k === '*' || reg.has(k))) direct.push({ plek: rel + ':' + (i + 1), rel, regel, sleutels });
+    });
+  }
+  const telling = UITZONDERINGEN.map(([rel, stuk]) => direct.filter(d => d.rel === rel && d.regel.includes(stuk)).length);
+  return {
+    onverklaard: direct.filter(d => !UITZONDERINGEN.some(([rel, stuk]) => d.rel === rel && d.regel.includes(stuk))).map(d => d.plek + ' [' + d.sleutels + ']'),
+    // een uitzondering dekt precies een regel: verdwenen of verdubbeld valt op
+    scheef: UITZONDERINGEN.filter((u, i) => telling[i] !== 1).map(([rel, stuk]) => rel + ' ' + stuk),
+    reg
+  };
+}
+function bronnen() {
+  const uit = new Map(), wortel = path.join(__dirname, '..');
+  for (const map of ['server', 'scripts', 'test'])
+    for (const f of fs.readdirSync(path.join(wortel, map), { recursive: true })) {
+      const rel = path.join(map, f).split(path.sep).join('/');
+      if (/\.[cm]?js$/.test(rel) && !rel.split('/').includes('node_modules')) uit.set(rel, fs.readFileSync(path.join(wortel, rel), 'utf8'));
+    }
+  return uit;
+}
+
+test('de poort: geen directe kv-lezing van een registreerbare of willekeurige sleutel buiten kv-lezer', () => {
+  const echt = bronnen(), uitslag = poort(echt);
+  assert.deepEqual(uitslag.onverklaard, []);
+  assert.deepEqual(uitslag.scheef, []);
+  assert.ok(uitslag.reg.has('trustEvidence'));
+  for (const [rel, , reden] of UITZONDERINGEN) assert.ok(echt.has(rel) && reden.length > 10, rel);
+  // de herkenning zelf, op regels die hier niet als echte lezer in de bron staan ($ = FROM kv)
+  const kv = r => kvLezingen(r.replace('$', 'FROM kv'));
+  assert.deepEqual(kv("db.prepare('SELECT val $ WHERE key = ?').get(naam)"), [['*']]);
+  assert.deepEqual(kv("db.prepare('SELECT val $ WHERE key = ?').get('orders')"), [['orders']]);
+  assert.deepEqual(kv("db.prepare(\"SELECT val $ WHERE key='trustEvidence'\").get()"), [['trustEvidence']]);
+  assert.deepEqual(kv("db.prepare(\"SELECT * $ WHERE key IN ('a', 'trustEvidence')\").all()"), [['a', 'trustEvidence']]);
+  assert.deepEqual(kv('const rijen = db.prepare(`SELECT key, val $`).all();'), [['*']]);
+  assert.deepEqual(kv("const s = \"x(d.prepare('SELECT val $ WHERE key=?').get(k))\";"), [['*']]);
+  assert.deepEqual(kv('    SELECT val $ WHERE key = ?'), [['*']]);
+  assert.deepEqual(kv("db.prepare('SELECT key $').all()"), []);
+  assert.deepEqual(kv("await pool.query('SELECT val $ WHERE key = $1', [k])"), []);
+  assert.deepEqual(kv("// SELECT val $ WHERE key = ?"), []);
+  // een nieuwe lezer valt op: in een nieuw bestand, als tweede regel in een uitgezonderd
+  // bestand, en een uitgezonderde regel die verdubbelt; een registratie maakt een naam registreerbaar
+  const met = (rel, regel) => new Map([...echt, [rel, (echt.get(rel) || '') + '\n' + regel.replace('$', 'FROM kv')]]);
+  assert.deepEqual(poort(met('scripts/nieuw.js', "x.prepare('SELECT val $ WHERE key = ?').get(k);")).onverklaard, ['scripts/nieuw.js:2 [*]']);
+  assert.equal(poort(met('server/db/sqlite.js', "const t = kvdb.prepare('SELECT val $ WHERE key = ?').get(k);")).onverklaard.length, 1);
+  const dubbel = 'test/deelrijen-poort.test.js', regel = echt.get(dubbel).split('\n').find(r => r.includes('const rauw ='));
+  assert.deepEqual(poort(new Map([...echt, [dubbel, echt.get(dubbel) + '\n' + regel]])).scheef, [dubbel + ' const rauw =']);
+  const reg = met('server/db/nieuw.js', "deelrijen.registreer('orders', { lijst: 'lijst' });\nx.prepare('SELECT val $ WHERE key = ?').get('orders');");
+  assert.equal(poort(reg).reg.has('orders'), true);
+  assert.deepEqual(poort(reg).onverklaard, ['server/db/nieuw.js:3 [orders]']);
 });

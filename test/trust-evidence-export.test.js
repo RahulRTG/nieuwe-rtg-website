@@ -251,7 +251,7 @@ test('SQLite-bron leest een omgezette trustEvidence via kv-lezer: kopregel plus 
   deelrijen.registreer('trustEvidence', { blobs: 'kaart', ledger: 'lijst', outbox: 'lijst', 'v3.evidence': 'kaart' });
   const db = new DatabaseSync(path.join(data, 'store.db'));
   db.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0)');
-  for (const s of deelrijen.SCHEMA) db.exec(s);
+  deelrijen.schema(db);
   const plan = deelrijen.plan('trustEvidence', root, null);
   assert.deepEqual([...plan.delen].sort(), ['blobs', 'ledger', 'outbox', 'v3.evidence']);
   db.exec('BEGIN IMMEDIATE');

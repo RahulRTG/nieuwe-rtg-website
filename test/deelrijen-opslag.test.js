@@ -1,6 +1,6 @@
 /* ============================================================================
    DE DEELRIJENMOTOR (server/db/deelrijen.js, deelrijen-plan.js, kv-lezer.js
-   en de gebonden kluis), DEEL 1: HET HART, NOG ZONDER BEDRADING
+   en de gebonden kluis), DEEL 1: HET HART
 
    Een geregistreerde collectie staat op schijf als een kopregel in kv plus een
    rij per lid in kv_deel. Wat hier bewezen wordt:
@@ -24,12 +24,14 @@
       een verwisselde rij gaat niet open.
    4. De lader van server/db/sqlite.js:68-82 op 00471984 weigert een omgezette
       opslag (hij parseert de kopregel zonder vangnet).
-   5. De trigger uit het geexporteerde schema weigert een hele blob op een
-      omgezette sleutel, rechtstreeks met node:sqlite.
+   5. De trigger weigert een hele blob op een omgezette sleutel, ook via een
+      hernoeming, rechtstreeks met node:sqlite. Hij bestaat alleen zolang er
+      een merk is: zonder omgezette collectie kost een kv-schrijf niets extra.
    6. kv-lezer zonder registratie (een los script, de terugrol): de soort van
       een deel komt uit het skelet, de kluis gaat mee als argument, een skelet
       dat niet past faalt gesloten. Via een pad leest hij uit een momentopname,
-      ook als er tussendoor een commit landt (WAL).
+      ook als er tussendoor een commit landt (WAL); met een open verbinding
+      buiten een transactie opent hij er zelf een.
    7. DE POORT (toets 8 van tranche 7): in server/, scripts/ en test/ leest
       niemand val uit kv voor trustEvidence, een bij deelrijen geregistreerde
       naam of een sleutel uit een variabele, behalve kv-lezer en de lijst
@@ -75,7 +77,7 @@ const WEG = 'INSERT INTO kv(key,val,ver,deleted) VALUES(?,NULL,?,1) ON CONFLICT(
 function opslag(m, bestand = ':memory:') {
   const db = new DatabaseSync(bestand);
   db.exec(KV);
-  for (const s of m.deelrijen.SCHEMA) db.exec(s);
+  m.deelrijen.schema(db);
   return { db, up: db.prepare(UP), weg: db.prepare(WEG), ver: 0 };
 }
 // Rijen eerst, dan de kopregel met een verse versie, in een transactie.
@@ -272,6 +274,21 @@ test('plan: vreemde vormen blijven bytegelijk en worden niet gesplitst', () => {
   proef('proefNest', { kaart: new Date(0), lijst: Object.create({ erf: 1 }) }, []);
   proef('proefKaart', Object.assign(Object.create(null), { a: 1, b: [2] }), ['']);
   proef('proefLijst', [1, , 3], ['']);
+  // een lid met toJSON: JSON.stringify geeft hem zijn eigen sleutel, los zou het '' zijn
+  class Stempel { constructor(n) { this.n = n; } toJSON(k) { return { n: this.n, onder: k }; } }
+  proef('proefKaart', { a: new Stempel(1), b: { gewoon: true } }, []);
+  proef('proefLijst', [1, new Stempel(2)], []);
+  proef('proefNest', { kaart: { a: 1, b: new Stempel(3) }, lijst: [1], diep: { kaart: { c: new Date(0) }, lijst: [Object.create({ toJSON: k => k })] } }, ['lijst']);
+  assert.deepEqual(bewaar(m, o, 'proefKaart', { a: 1 }).delen, ['']);
+  // daarna toch een toJSON: het deel gaat terug in het skelet en zijn rijen weg
+  const terug = m.deelrijen.plan('proefKaart', { a: new Stempel(4), b: 2 }, m.deelrijen.lees(o.db, 'proefKaart').memo);
+  assert.deepEqual([terug.delen, terug.wegDelen, terug.zet.length], [[], [''], 0]);
+  commit(m, o, 'proefKaart', terug);
+  assert.equal(m.lezer.leesKvTekst(o.db, 'proefKaart'), '{"a":{"n":4,"onder":"a"},"b":2}');
+  assert.equal(rijen(o, 'proefKaart').length, 1);
+  // een BigInt met toJSON ook
+  Object.defineProperty(BigInt.prototype, 'toJSON', { value(k) { return 'b' + k; }, configurable: true, writable: true });
+  try { proef('proefLijst', [1, 2n], []); proef('proefKaart', { a: 1n }, []); } finally { delete BigInt.prototype.toJSON; }
   // een toJSON op Object.prototype: geen enkel deel gesplitst, de tekst blijft exact
   Object.defineProperty(Object.prototype, 'toJSON', { value() { return { omgezet: Object.keys(this).length }; }, configurable: true, writable: true });
   try {
@@ -356,9 +373,18 @@ test('de lader van 00471984 weigert een omgezette opslag, met en zonder sleutel'
 test('de trigger weigert een hele blob op een omgezette sleutel', () => {
   const m = motor(null), o = opslag(m), D = m.deelrijen;
   const gemerkt = () => o.db.prepare('SELECT sleutel FROM kv_deel_merk ORDER BY sleutel').all().map(r => r.sleutel);
-  // een plan zonder memo zet om, en merkt de sleutel zelf in dezelfde transactie
+  const triggers = () => o.db.prepare("SELECT name FROM sqlite_master WHERE type='trigger' ORDER BY name").all().map(t => t.name);
+  // zonder merk geen trigger: hun WHEN kopieert NEW.val, ook als er niets omgezet is
+  assert.deepEqual(triggers(), []);
+  o.up.run('proefNest', '{"x":1}', ++o.ver);
+  // een plan zonder memo zet om, en merkt de sleutel en zet de triggers aan in dezelfde transactie
+  o.db.exec('BEGIN IMMEDIATE');
+  D.schrijf(o.db, D.plan('proefNest', { kaart: {}, lijst: [] }, null));
+  o.db.exec('ROLLBACK');
+  assert.deepEqual([triggers(), gemerkt()], [[], []], 'een ROLLBACK neemt merk en triggers mee terug');
   bewaar(m, o, 'proefNest', { kaart: { a: 1 }, lijst: [2] });
   assert.deepEqual(gemerkt(), ['proefNest']);
+  assert.deepEqual(triggers(), ['kv_deel_kop_bij', 'kv_deel_kop_in']);
   // een plan met memo merkt niet opnieuw (en hoeft dat niet)
   const p = D.plan('proefNest', { kaart: { a: 1 }, lijst: [2, 3] }, D.lees(o.db, 'proefNest').memo);
   assert.equal(p.alles, false);
@@ -384,11 +410,18 @@ test('de trigger weigert een hele blob op een omgezette sleutel', () => {
   o.db.prepare('UPDATE kv SET ver=? WHERE key=?').run(102, 'proefNest');
   assert.equal(m.lezer.leesKvTekst(o.db, 'proefNest'), goed);
   o.up.run('proefKaart', '{"b":2}', 103);
+  // een hernoeming naar een omgezette sleutel is ook een hele blob op die sleutel
+  assert.throws(() => o.db.prepare("UPDATE kv SET key='proefLijst' WHERE key='proefKaart'").run(), /hele blob/);
+  o.db.prepare("UPDATE kv SET key='proefAnders' WHERE key='proefKaart'").run();
   o.weg.run('proefNest', 104);
   assert.equal(m.lezer.leesKvTekst(o.db, 'proefNest'), null);
-  // de twee triggers staan in het schema, met precies deze namen
-  const triggers = o.db.prepare("SELECT name FROM sqlite_master WHERE type='trigger' ORDER BY name").all().map(t => t.name);
-  assert.deepEqual(triggers, ['kv_deel_kop_bij', 'kv_deel_kop_in']);
+  // het schema opnieuw: met een merk blijven de triggers, zonder merk gaan ze weg
+  D.schema(o.db);
+  assert.deepEqual(triggers(), ['kv_deel_kop_bij', 'kv_deel_kop_in']);
+  o.db.exec('DELETE FROM kv_deel_merk');
+  D.schema(o.db);
+  assert.deepEqual(triggers(), []);
+  o.up.run('proefNest', '{"x":2}', 105);
 });
 
 /* ---------- samenstellen faalt gesloten ---------- */
@@ -521,7 +554,7 @@ test('kv-lezer zonder registratie faalt gesloten op een skelet dat niet past', (
   assert.equal(met('proefNest', nest, '{"kaart":{},"lijst":[],"diep":{"kaart":{},"lijst":[]}}')(), JSON.stringify(nest));
 });
 
-test('kv-lezer via een pad leest kop en rijen uit een momentopname, ook als er tussendoor een commit landt', () => {
+test('kv-lezer leest kop en rijen uit een momentopname (via een pad of een open verbinding), ook als er tussendoor een commit landt', () => {
   const m = motor(null), map = fs.mkdtempSync(path.join(os.tmpdir(), 'deelrijen-'));
   try {
     const bestand = path.join(map, 'store.db'), o = opslag(m, bestand);
@@ -536,6 +569,18 @@ test('kv-lezer via een pad leest kop en rijen uit een momentopname, ook als er t
     assert.equal(tussendoor > 0, true);
     assert.deepEqual(alles.map(r => [r.key, r.tekst]), [['a-blob', '{"x":1}'], ['proefKaart', JSON.stringify(oud)]]);
     assert.equal(m.lezer.leesKvTekst(bestand, 'proefKaart'), JSON.stringify(nieuw));
+    // met een open verbinding buiten een transactie net zo: kvTeksten opent er zelf een
+    const lezer = new DatabaseSync(bestand), terug = { a: 5 };
+    tussendoor = 0;
+    const k2 = { ...m.kluis, ontsleutel: v => { if (!tussendoor++) bewaar(m, o, 'proefKaart', terug); return m.kluis.ontsleutel(v); } };
+    assert.deepEqual(m.lezer.kvTeksten(lezer, k2).map(r => [r.key, r.tekst]), [['a-blob', '{"x":1}'], ['proefKaart', JSON.stringify(nieuw)]]);
+    assert.equal(lezer.isTransaction, false);
+    // en in een transactie van de aanroeper geen tweede BEGIN; die blijft van hem
+    lezer.exec('BEGIN');
+    assert.equal(m.lezer.leesKvTekst(lezer, 'proefKaart'), JSON.stringify(terug));
+    assert.equal(lezer.isTransaction, true);
+    lezer.exec('COMMIT');
+    lezer.close();
     o.db.close();
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });

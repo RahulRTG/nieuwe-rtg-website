@@ -1,16 +1,15 @@
 'use strict';
-/* De lezer van kv buiten de opslagmotor. Bij een omgezette collectie
-   (./deelrijen.js) is de val een kopregel en staat de inhoud in kv_deel. Wie
-   een registreerbare of willekeurige sleutel leest, doet dat hier (de poort:
-   test/deelrijen-opslag.test.js). De soort van een deel komt uit het skelet,
-   dus ook zonder registratie. dbOrPad: een DatabaseSync of het pad van
-   store.db (alleen-lezen, een leestransactie). k: de kluis. null: geen rij of
-   een grafsteen. */
+/* De lezer van kv buiten de opslagmotor. Omgezet (./deelrijen.js): de val is
+   een kopregel en de inhoud staat in kv_deel. Wie een registreerbare of
+   willekeurige sleutel leest, doet dat hier (de poort:
+   test/deelrijen-opslag.test.js). De soort van een deel komt uit het skelet.
+   dbOrPad: een DatabaseSync of het pad van store.db. k: de kluis. null: geen
+   rij of een grafsteen. */
 const kluis = require('../kluis');
 const { LEES, aad, isKop, leesKop } = require('./deelrijen');
 const { samenstel } = require('./deelrijen-plan');
 
-// Een gelezen val als tekst; een kopregel opnieuw, met de rijen in een statement.
+// Een val als tekst; een kopregel opnieuw, met de rijen.
 function kvTekst(db, sleutel, val, k = kluis) {
   if (!isKop(val)) return k.ontsleutel(val);
   const rijen = db.prepare(LEES).all(sleutel), i = rijen.findIndex(r => r.deel === null);
@@ -20,10 +19,10 @@ function kvTekst(db, sleutel, val, k = kluis) {
     (d, id, v) => k.ontsleutelGebonden(v, aad(sleutel, d, id))).tekst;
 }
 
+// Een eigen leestransactie (een lezer commit niets), tenzij er al een loopt.
 function metDb(dbOrPad, werk) {
-  if (typeof dbOrPad !== 'string') return werk(dbOrPad);
-  const db = new (require('node:sqlite').DatabaseSync)(dbOrPad, { readOnly: true });
-  try { db.exec('BEGIN'); return werk(db); } finally { db.close(); }
+  const pad = typeof dbOrPad == 'string', db = pad ? new (require('node:sqlite').DatabaseSync)(dbOrPad, { readOnly: true }) : dbOrPad, eigen = !db.isTransaction;
+  try { if (eigen) db.exec('BEGIN'); return werk(db); } finally { if (pad) db.close(); else if (eigen) db.exec('ROLLBACK'); }
 }
 
 const leesKvTekst = (dbOrPad, sleutel, k) => metDb(dbOrPad, db => {

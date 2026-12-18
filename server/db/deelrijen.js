@@ -3,25 +3,25 @@
    rij per lid, zodat een save alleen de leden schrijft die veranderden.
 
    Opslag (alleen SQLite):
-   - De kv-rij houdt key, ver en deleted. Haar val wordt de platte kopregel
-     'RTGDEEL1:' + JSON.stringify({ v, delen }): de versie van de commit en de
-     delen die die commit splitste. Dat is nooit geldige JSON, dus elke oudere
-     lader (de lus in sqlite.js die zonder vangnet JSON.parse doet) gooit, in
-     plaats van stil een lege collectie te zien. kluis.ontsleutel laat de
-     kopregel ongemoeid door, ook met een sleutel.
-   - kv_deel(sleutel, deel, id, volg, val) draagt het skelet (deel en id '#')
-     en een rij per lid, versleuteld en gebonden aan precies die plek.
-   - kv_deel_merk noemt de omgezette collecties. Twee triggers weigeren op
-     zo'n sleutel elke val die geen kopregel is: een vergeten schrijver van een
-     hele blob valt dan hard om in zijn eigen transactie, in plaats van rijen en
-     kop stil uit elkaar te laten lopen.
+   - De kv-rij houdt key, ver en deleted; haar val wordt de platte kopregel
+     'RTGDEEL1:' + JSON.stringify({ v, delen }) (versie en gesplitste delen).
+     Nooit geldige JSON, dus elke oudere lader (JSON.parse zonder vangnet)
+     gooit in plaats van stil een lege collectie te zien. kluis.ontsleutel
+     laat hem ongemoeid door.
+   - kv_deel(sleutel, deel, id, volg, val): het skelet (deel en id '#') en een
+     rij per lid, versleuteld en gebonden aan precies die plek.
+   - kv_deel_merk noemt de omgezette collecties. Twee triggers weigeren daar
+     elke val die geen kopregel is, ook bij een hernoeming: een vergeten
+     schrijver van een hele blob valt hard om. Ze staan er alleen zolang er
+     een merk is, want hun WHEN kopieert NEW.val bij elke kv-schrijf.
 
    Samenstellen geeft bytegelijk JSON.stringify van de waarde bij de laatste
-   commit. Welke delen er zijn staat in code (registreer), nooit in
-   configuratie. De codec zelf (plan, memo, samenstellen) staat in
-   ./deelrijen-plan.js; hier het formaat, het register en de rijen op schijf.
-   Zonder registratie slaapt deze motor; samenstellen van een omgezette maar
-   niet geregistreerde collectie weigert, want zonder soort is er geen tekst. */
+   commit; een deel met een lid dat toJSON heeft, splitst het plan niet. De
+   codec staat in ./deelrijen-plan.js, de delen in code (registreer). Wie ze
+   wijzigt (een deel weg, een andere soort), draait eerst
+   scripts/deelrijen-terug.js; anders weigert het samenstellen bij de opstart.
+   Zonder registratie weigert de motor bewust luid; kv-lezer leest de soort
+   dan uit het skelet. */
 const kluis = require('../kluis');
 const P = require('./deelrijen-plan');
 
@@ -29,9 +29,9 @@ const KOP = 'RTGDEEL1:';
 const { SKELET } = P;
 const register = new Map();
 
-/* delen: { pad: 'lijst' | 'kaart' }, met het pad als 'a.b' of '' voor de
-   collectie zelf. Geen deel binnen een ander: dan droegen twee rijen dezelfde
-   bytes. Een nul-teken mag nergens in een naam, zodat de aad eenduidig is. */
+/* delen: { pad: 'lijst' | 'kaart' }, het pad als 'a.b' of '' (de collectie).
+   Geen deel binnen een ander (twee rijen met dezelfde bytes) en nergens een
+   nul-teken, zodat de aad eenduidig is. */
 function registreer(naam, delen) {
   if (typeof naam !== 'string' || !naam || naam.includes('\0') || !naam.isWellFormed()) throw new TypeError('deelrijen: ongeldige naam');
   const namen = Object.keys(Object(delen));
@@ -65,20 +65,22 @@ function leesKop(t) {
   return k;
 }
 
-// Het schema; sqlite.js voert het uit in zijn BEGIN IMMEDIATE-schemablok.
+// Het schema, in het BEGIN IMMEDIATE-schemablok van sqlite.js; de triggers alleen bij een merk.
 const WEIGER = ` ON kv FOR EACH ROW WHEN NEW.val IS NOT NULL AND substr(NEW.val, 1, ${KOP.length}) <> '${KOP}'` +
   " AND EXISTS (SELECT 1 FROM kv_deel_merk WHERE sleutel = NEW.key) BEGIN SELECT RAISE(ABORT, 'deelrijen: hele blob op een omgezette collectie'); END";
-const SCHEMA = [
-  'CREATE TABLE IF NOT EXISTS kv_deel (sleutel TEXT NOT NULL, deel TEXT NOT NULL, id TEXT NOT NULL, volg INTEGER NOT NULL, ' +
-    'val TEXT NOT NULL, PRIMARY KEY(sleutel, deel, id)) WITHOUT ROWID',
-  'CREATE INDEX IF NOT EXISTS idx_kv_deel_volg ON kv_deel(sleutel, deel, volg)',
-  'CREATE TABLE IF NOT EXISTS kv_deel_merk (sleutel TEXT PRIMARY KEY)',
-  'CREATE TRIGGER IF NOT EXISTS kv_deel_kop_in BEFORE INSERT' + WEIGER,
-  'CREATE TRIGGER IF NOT EXISTS kv_deel_kop_bij BEFORE UPDATE OF val' + WEIGER
-];
+const TRIGGERS = { kv_deel_kop_in: 'INSERT', kv_deel_kop_bij: 'UPDATE OF val, key' };
+function triggers(db, aan) {
+  for (const [naam, op] of Object.entries(TRIGGERS)) db.exec(aan ? 'CREATE TRIGGER IF NOT EXISTS ' + naam + ' BEFORE ' + op + WEIGER : 'DROP TRIGGER IF EXISTS ' + naam);
+}
+function schema(db) {
+  db.exec('CREATE TABLE IF NOT EXISTS kv_deel (sleutel TEXT NOT NULL, deel TEXT NOT NULL, id TEXT NOT NULL, volg INTEGER NOT NULL, ' +
+    'val TEXT NOT NULL, PRIMARY KEY(sleutel, deel, id)) WITHOUT ROWID;' +
+    'CREATE INDEX IF NOT EXISTS idx_kv_deel_volg ON kv_deel(sleutel, deel, volg);' +
+    'CREATE TABLE IF NOT EXISTS kv_deel_merk (sleutel TEXT PRIMARY KEY)');
+  triggers(db, !!db.prepare('SELECT 1 FROM kv_deel_merk LIMIT 1').get());
+}
 
-// Kop en rijen in EEN statement, dus uit een momentopname: nooit de kop van
-// de ene commit met de rijen van een andere. De kv-rij draagt deleted in volg.
+// Kop en rijen in EEN statement, uit een momentopname; de kv-rij draagt deleted in volg.
 const LEES = 'SELECT NULL AS deel, NULL AS id, deleted AS volg, val FROM kv WHERE key=?1 ' +
   'UNION ALL SELECT deel, id, volg, val FROM kv_deel WHERE sleutel=?1';
 const vast = new WeakMap(); // verbinding -> voorbereide statements
@@ -97,13 +99,13 @@ function st(db) {
   return s;
 }
 
-/* De rijen van een plan; de kopregel schrijft de aanroeper daarna zelf, in
-   dezelfde transactie. Een plan zonder memo (`alles`) zet de collectie om:
-   eerst elke oude rij weg, en de sleutel in kv_deel_merk, zodat vanaf deze
-   commit de triggers elke hele blob op haar weigeren. */
+/* De rijen van een plan; de kopregel schrijft de aanroeper daarna in dezelfde
+   transactie. Een plan zonder memo (`alles`) zet om: elke oude rij weg, de
+   sleutel in kv_deel_merk en de triggers aan, die vanaf deze commit elke
+   hele blob op haar weigeren. */
 function schrijf(db, p) {
   const s = st(db), k = p.sleutel;
-  if (p.alles) { s.wisAlles.run(k); s.merk.run(k); }
+  if (p.alles) { s.wisAlles.run(k); s.merk.run(k); triggers(db, true); }
   for (const d of p.wegDelen) s.wisDeel.run(k, d);
   for (const [d, id] of p.weg) s.wis.run(k, d, id);
   if (p.skeletNieuw) s.zet.run(k, SKELET, SKELET, 0, kluis.versleutelGebonden(p.skelet, aad(k, SKELET, SKELET)));
@@ -123,8 +125,8 @@ function memoTekst(sleutel, m) {
 }
 
 /* Het toetsorakel, alleen met RTG_DEELRIJEN_ORAKEL=1 (nooit op NODE_ENV): de
-   lengte uit het plan is die van de bedoelde tekst, en na een commit stelt
-   de schijf die tekst samen. `bedoeld` is lui: zonder orakel geen hele tekst. */
+   planlengte is die van de bedoelde tekst, en na een commit stelt de schijf
+   die samen. `bedoeld` is lui: zonder orakel geen hele tekst. */
 function orakel(db, sleutel, bedoeld, lengte) {
   if (process.env.RTG_DEELRIJEN_ORAKEL !== '1') return;
   const t = bedoeld();
@@ -134,8 +136,7 @@ function orakel(db, sleutel, bedoeld, lengte) {
 // Moet dit plan schrijven? Ook een nieuw deel zonder leden telt.
 const nodig = (p, m) => p.skeletNieuw || p.zet.length > 0 || p.weg.length > 0 || p.wegDelen.length > 0 || p.delen.some(d => !m.delen.has(d));
 
-/* De leesbare tekst van een kv-sleutel uit een momentopname: samengesteld bij
-   een kopregel, anders de ontsleutelde val. null bij geen rij of een grafsteen. */
+// De tekst van een kv-sleutel: samengesteld of ontsleuteld; null zonder rij of bij een grafsteen.
 function lees(db, sleutel) {
   const rijen = st(db).lees.all(sleutel), i = rijen.findIndex(r => r.deel === null);
   if (i < 0 || rijen[i].volg || rijen[i].val == null) return null;
@@ -144,9 +145,9 @@ function lees(db, sleutel) {
 }
 
 module.exports = {
-  KOP, SKELET, SCHEMA, LEES, registreer, geregistreerd: naam => register.has(naam), namen: () => [...register.keys()],
+  KOP, SKELET, schema, LEES, registreer, geregistreerd: naam => register.has(naam), namen: () => [...register.keys()],
   isKop, maakKop, leesKop, aad, schrijf, samenstel, lees, memoTekst, orakel, bevestig: P.bevestig,
-  // alle rijen van een sleutel: voor de terugleescontrole van de migratie, en weg bij een grafsteen
+  // alle rijen: de terugleescontrole van de migratie; weg bij een grafsteen
   rijen: (db, sleutel) => st(db).rijen.all(sleutel), wis: (db, sleutel) => { st(db).wisAlles.run(sleutel); },
   plan(sleutel, waarde, memo, ser) {
     const p = P.plan(sleutel, delenVan(sleutel), waarde, memo, ser);

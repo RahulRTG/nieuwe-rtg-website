@@ -19,7 +19,9 @@
       met een verse versie.
    Een grafsteen verliest alleen zijn merk. Faalt er iets, dan ROLLBACK: dan
    staat alles nog zoals het stond, nooit half terug. De tabellen kv_deel en
-   kv_deel_merk en de triggers blijven staan; leeg doen ze niets.
+   kv_deel_merk blijven staan (leeg doen ze niets); de triggers gaan in
+   dezelfde transactie weg met het laatste merk, want ook zonder merk
+   kopieert hun WHEN de val van elke kv-schrijf.
 
    OFFLINE: geen server mag tegelijk op deze datamap draaien. Draai met
    dezelfde RTG_ENC_KEY als de server.
@@ -55,6 +57,7 @@ function terugInTransactie(db, namen) {
       db.prepare('UPDATE kv SET val = ?, ver = ? WHERE key = ?').run(blob, v, k);
       uit.teruggezet.push(k);
     }
+    deelrijen.schema(db);
     db.exec('COMMIT');
     return { ...uit, committed: true };
   } catch (e) {

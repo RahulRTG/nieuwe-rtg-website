@@ -20,9 +20,14 @@
       volgende opstart zet hem alsnog om. Een standby migreert niet.
    3. De trigger weigert een hele blob via de echte schrijfregel, een grafsteen
       wist de rijen, en de lader van 00471984 weigert de omgezette opslag.
-   4. TWEE INSTANTIES OP EEN BESTAND: wijzigingen in verschillende leden, in
-      hetzelfde lid en wissen, met de samenvoeging in de save en in de poll,
-      geven letterlijk wat het pad van de hele tekst geeft.
+   4. TWEE INSTANTIES OP EEN BESTAND: in het draaiboek hieronder (verschillende
+      leden, hetzelfde lid, wissen, de samenvoeging in save en poll) geven de
+      deelrijen letterlijk wat het pad van de hele tekst geeft. Niet in elke
+      volgorde: draait een instantie terug wat de ander al met open werk
+      samenvoegde, dan houden de deelrijen de teruggedraaide waarde en zet het
+      blobpad de oude terug (dat is een bekende fout van het blobpad). Een poll
+      zonder open werk houdt de kopregel in laatsteJson, ook als er daarna
+      niemand anders meer schrijft.
    5. DE TERUGROL (scripts/deelrijen-terug.js): daarna laadt de oudere lader,
       en bij een fout is er niets veranderd.
    6. KILL -9 op zes punten (test/lib/deelrijen-crashkind.js): voor en na de
@@ -245,8 +250,8 @@ test('zonder kv-rij is kv_deel onbekend: de save schrijft dan alles opnieuw', t 
 
 /* ---------- 4. twee instanties op een bestand ---------- */
 /* Hetzelfde draaiboek tegen een geregistreerde sleutel (proefKaart) en een
-   gewone (proefBlob): de samenvoeging in save en poll moet bytegelijk
-   uitkomen, met dezelfde botsingen. */
+   gewone (proefBlob): in deze volgordes moet de samenvoeging in save en poll
+   bytegelijk uitkomen, met dezelfde botsingen. */
 function draaiboek(t, k, sleutel) {
   const map = nieuweMap(t);
   const A = laadWereld(map, { sleutel }), B = laadWereld(map, { sleutel });
@@ -281,7 +286,7 @@ function draaiboek(t, k, sleutel) {
   } finally { console.warn = warn; }
 }
 for (const sleutel of [null, SLEUTEL]) {
-  test('twee instanties ' + (sleutel ? 'met' : 'zonder') + ' sleutel: samenvoegen in save en poll is gelijk aan het pad van de hele tekst', t => {
+  test('twee instanties ' + (sleutel ? 'met' : 'zonder') + ' sleutel: in het draaiboek is samenvoegen in save en poll gelijk aan het pad van de hele tekst', t => {
     const deel = draaiboek(t, 'proefKaart', sleutel), heel = draaiboek(t, 'proefBlob', sleutel);
     assert.deepEqual(deel.log, heel.log);
     assert.deepEqual(deel.botsingen, heel.botsingen);
@@ -295,6 +300,83 @@ for (const sleutel of [null, SLEUTEL]) {
     assert.equal(eind.b.x, 1);
   });
 }
+
+test('twee instanties: draait A terug wat B met open werk al samenvoegde, dan houden de deelrijen de teruggedraaide waarde', t => {
+  const map = nieuweMap(t), A = laadWereld(map), B = laadWereld(map);
+  t.after(() => { sluit(A); sluit(B); });
+  const warn = console.warn;
+  console.warn = () => {};
+  try {
+    A.d().proefKaart = { a: { n: 1 }, b: { n: 1 } };
+    A.db.save(['proefKaart']); B.poll();
+    A.d().proefKaart.a.n = 2; A.db.save(['proefKaart']);
+    B.d().proefKaart.b.n = 5;   // open werk in B
+    B.poll();                   // B voegt samen: a=2, b=5
+    A.d().proefKaart.a.n = 1; A.db.save(['proefKaart']);   // A draait a terug
+    B.db.save(['proefKaart']);  // B ziet dat in zijn save en voegt samen tegen de rijen
+    A.poll();
+  } finally { console.warn = warn; }
+  // het blobpad (proefBlob) zou hier a=2 terugzetten: zijn basis bleef van voor de poll
+  const want = '{"a":{"n":1},"b":{"n":5}}';
+  assert.deepEqual([opSchijf(A, 'proefKaart').tekst, JSON.stringify(A.d().proefKaart), JSON.stringify(B.d().proefKaart)], [want, want, want]);
+});
+
+test('poll zonder open werk: laatsteJson houdt de kopregel, en een eigen save daarna slaagt zonder dat een ander tussendoor schrijft', t => {
+  const map = nieuweMap(t), A = laadWereld(map), B = laadWereld(map);
+  t.after(() => { sluit(A); sluit(B); });
+  A.d().proefKaart = { a: { n: 1 }, b: { n: 2 } };
+  A.db.save(['proefKaart']); B.poll();
+  A.d().proefKaart.a.n = 10; A.db.save(['proefKaart']);
+  B.poll();
+  assert.ok(B.deelrijen.isKop(B.deps.laatsteJson.get('proefKaart')), 'laatsteJson houdt de kopregel');
+  B.geschreven.length = 0;
+  B.d().proefKaart.c = { n: 3 };
+  B.db.save(['proefKaart']);
+  // alleen het nieuwe lid: het memo kwam na de poll uit de rijen
+  assert.deepEqual(B.geschreven, [{ sleutel: 'proefKaart', n: 1 }]);
+  assert.equal(opSchijf(A, 'proefKaart').tekst, '{"a":{"n":10},"b":{"n":2},"c":{"n":3}}');
+  assert.ok(B.deelrijen.isKop(B.deps.laatsteJson.get('proefKaart')));
+});
+
+test('een lid met een toJSON op zijn sleutel: dat deel wordt niet gesplitst, de schijf is de levende tekst', t => {
+  const map = nieuweMap(t), w = laadWereld(map);
+  t.after(() => sluit(w));
+  class Stempel { constructor(n) { this.n = n; } toJSON(k) { return { n: this.n, onder: k }; } }
+  // het orakel (RTG_DEELRIJEN_ORAKEL=1) gooit als de schijf iets anders samenstelt
+  w.d().proefKaart = { a: new Stempel(1), b: { gewoon: true } };
+  w.db.save(['proefKaart']);
+  const kop = () => w.deelrijen.leesKop(w.kv().prepare("SELECT val FROM kv WHERE key='proefKaart'").get().val).delen;
+  assert.equal(opSchijf(w, 'proefKaart').tekst, '{"a":{"n":1,"onder":"a"},"b":{"gewoon":true}}');
+  assert.deepEqual([kop(), opSchijf(w, 'proefKaart').rijen], [[], 1]);
+  // zonder toJSON wordt het weer gesplitst, en terug
+  w.d().proefKaart.a = { n: 2 };
+  w.db.save(['proefKaart']);
+  assert.deepEqual([kop(), opSchijf(w, 'proefKaart').rijen], [[''], 3]);
+  w.d().proefKaart.b = new Stempel(3);
+  w.db.save(['proefKaart']);
+  assert.deepEqual([kop(), opSchijf(w, 'proefKaart').tekst], [[], '{"a":{"n":2},"b":{"n":3,"onder":"b"}}']);
+});
+
+test('de triggers bestaan alleen zolang er iets omgezet is: zonder registratie kost een kv-schrijf niets extra', t => {
+  const map = nieuweMap(t), triggers = w => w.kv().prepare("SELECT name FROM sqlite_master WHERE type='trigger' AND name LIKE 'kv_deel%' ORDER BY name").all().map(r => r.name);
+  const w = laadWereld(map);
+  w.d().proefBlob = { gewoon: true };
+  w.db.save(['proefBlob']);
+  assert.deepEqual(triggers(w), []);
+  w.d().proefKaart = { a: 1 };
+  w.db.save(['proefKaart']);
+  assert.deepEqual(triggers(w), ['kv_deel_kop_bij', 'kv_deel_kop_in']);
+  sluit(w);
+  // de terugrol haalt ze in zijn eigen transactie weg, en een opstart zonder merk maakt ze niet aan
+  require('../scripts/deelrijen-terug').terug(map);
+  const kv = new DatabaseSync(path.join(map, 'store.db'));
+  assert.deepEqual(triggers({ kv: () => kv }), []);
+  kv.close();
+  const w2 = laadWereld(map, { kaal: true });
+  t.after(() => sluit(w2));
+  assert.deepEqual([triggers(w2), w2.kv().prepare('SELECT count(*) AS n FROM kv_deel_merk').get().n], [[], 0]);
+  assert.deepEqual(JSON.parse(w2.lezer.leesKvTekst(w2.kv(), 'proefKaart')), { a: 1 });
+});
 
 test('poll: een omzetting door een ander proces wordt gevolgd, ook als wij de collectie als blob kenden', t => {
   const map = nieuweMap(t);

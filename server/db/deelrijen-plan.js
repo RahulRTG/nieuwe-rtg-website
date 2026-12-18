@@ -13,9 +13,8 @@
    het skelet en zijn rijen gaan weg.
 
    PER LID vergelijken we de tekst met het memo: alleen nieuwe en gewijzigde
-   leden worden geschreven, verdwenen leden gewist. 'volg' houdt de volgorde
-   vast. Bij een lijst is dat de index. Bij een kaart blijft hij bij bestaande
-   ids staan en krijgt een nieuw id max+1. JSON zet sleutels die een
+   leden worden geschreven, verdwenen leden gewist. 'volg' is bij een lijst de
+   index; bij een kaart houdt een bestaand id hem en krijgt een nieuw max+1. JSON zet sleutels die een
    array-index zijn altijd vooraan, oplopend; de rest houdt de invoegvolgorde.
    Staat zo'n sleutel niet meer na zijn voorganger (gewist en opnieuw gezet),
    dan krijgt hij een nieuwe volg, en alles wat daarna komt ook: dat is dan
@@ -53,6 +52,9 @@ function plek(w, pad) {
    aad). Zo'n kaart splitsen we in die commit dus niet; in het skelet staat
    hij als JSON-escape en blijft hij exact. */
 const gaafKaart = c => Object.keys(c).every(k => k.isWellFormed());
+/* Een toJSON (eigen of geerfd, ook Date) krijgt van JSON.stringify de sleutel
+   van het lid, los alleen ''. Zo'n deel splitsen we in die save niet. */
+const metToJSON = v => (Object(v) === v || typeof v === 'bigint') && typeof v.toJSON === 'function';
 
 function skelet(waarde, defs, ser) {
   const w = Object.create(null);
@@ -83,10 +85,9 @@ function skelet(waarde, defs, ser) {
   }
 }
 
-/* Het plan voor een save. `ser` is de serializer per lid (JSON.stringify of
-   een gelijkwaardige). `lengte` is de exacte lengte van de hele tekst, voor
-   voorcheck.onthoud, zonder die tekst te bouwen. Zonder memo is de toestand op
-   schijf onbekend: dan wist `alles` eerst elke rij van deze sleutel. */
+/* Het plan voor een save. `ser`: de serializer per lid (JSON.stringify of
+   gelijkwaardig). `lengte`: die van de hele tekst, voor voorcheck.onthoud,
+   zonder die te bouwen. Zonder memo wist `alles` eerst elke rij. */
 function plan(sleutel, defs, waarde, memo, ser = JSON.stringify) {
   const sk = skelet(waarde, defs, ser);
   const oud = memo ? memo.delen : new Map();
@@ -99,7 +100,9 @@ function plan(sleutel, defs, waarde, memo, ser = JSON.stringify) {
     let n = 0, len = 0;
     if (d.soort === 'lijst') {
       for (let i = 0; i < c.length; i++, n++) {
-        const id = String(i), t = ser(c[i]) ?? 'null';
+        const lid = c[i];
+        if (metToJSON(lid)) return plan(sleutel, defs.filter(x => x !== d), waarde, memo, ser);
+        const id = String(i), t = ser(lid) ?? 'null';
         if (rij.get(id)?.t !== t) uit.zet.push([d.naam, id, i, t]);
         len += t.length;
       }
@@ -108,7 +111,9 @@ function plan(sleutel, defs, waarde, memo, ser = JSON.stringify) {
       const gezien = new Set();
       let max = m ? m.max : -1, vorige = -1, bekend = 0;
       for (const id of Object.keys(c)) {
-        const t = ser(c[id]);
+        const lid = c[id];
+        if (metToJSON(lid)) return plan(sleutel, defs.filter(x => x !== d), waarde, memo, ser);
+        const t = ser(lid);
         if (t === undefined) continue;
         const e = rij.get(id), idx = isIndex(id);
         const v = e && (idx || e.v > vorige) ? e.v : ++max;

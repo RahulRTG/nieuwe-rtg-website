@@ -14,7 +14,7 @@ const voorcheck = require('./voorcheck');
 const mutaties = require('./mutatietracker');
 const barriere = require('./sqlite-barriere');
 const { snapshot, externeCollecties } = require('./sqlite-poll');
-// Een geregistreerde collectie als kopregel plus rijen; zonder registratie slapend.
+// Een geregistreerde collectie als kopregel plus rijen.
 const deelrijen = require('./deelrijen');
 const db = state.db;
 let auditMotorWaarde;
@@ -27,9 +27,8 @@ function auditMotor() {
 let kvdb = null;
 const toegepast = new Map();   // collectie -> versienummer dat dit proces al toegepast heeft
 const laatsteJson = new Map(); // collectie -> laatst weggeschreven JSON (om ongewijzigde over te slaan)
-/* Bij een omgezette collectie houdt laatsteJson de kopregel, nooit de hele
-   tekst; wat er per lid op schijf staat (tekst en volg) houdt dit memo. Beide
-   veranderen pas na een COMMIT. */
+/* Omgezet: laatsteJson houdt de kopregel, nooit de hele tekst, en dit memo
+   tekst en volg per lid. Beide veranderen pas na een COMMIT. */
 const deelMemo = new Map();
 
 // Alleen op schijf is de JSON versleuteld; laatsteJson blijft leesbaar.
@@ -65,7 +64,7 @@ function sqliteInit() {
     kvdb.exec('CREATE INDEX IF NOT EXISTS idx_kv_ver ON kv(ver)');
     kvdb.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER)');
     kvdb.exec("INSERT INTO meta(k,v) VALUES('ver',0) ON CONFLICT(k) DO NOTHING");
-    for (const sql of deelrijen.SCHEMA) kvdb.exec(sql);
+    deelrijen.schema(kvdb);
     kvdb.exec('COMMIT');
   } catch (e) {
     try { kvdb.exec('ROLLBACK'); } catch (e2) { /* de transactie was al weg */ }

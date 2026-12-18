@@ -18,7 +18,7 @@ const CONTRACTEN = {
     mutatieId: 'supplier.marketing.dossier.lezen', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
     bewijs: bewijs('test/marketing-kern.test.js 2: lezen schept merkdossiers noch marketingbalie'),
-    nagekeken: 'Claude, 2026-12-18: de handler roept alleen lees() of lijst() aan; die lezen met kijk() uit merkdossiers en marketingbalie, roepen geen save() aan en raken geen bestand, bericht of externe dienst. supplierAuth zet de zaak uit het token.',
+    nagekeken: 'Claude, 2026-12-18: de handler roept alleen lees() of lijst() aan; die lezen met kijk() uit merkdossiers, marketingbalie en marketingjournaal, roepen geen save() aan en raken geen bestand, bericht of externe dienst. supplierAuth zet de zaak uit het token.',
     afgetekend: AF
   },
   'POST /api/supplier/marketing/dossier/zet': {
@@ -31,7 +31,7 @@ const CONTRACTEN = {
     mutatieId: 'supplier.marketing.balie.lezen', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
     bewijs: bewijs('test/marketing-kern.test.js 2: lezen schept merkdossiers noch marketingbalie'),
-    nagekeken: 'Claude, 2026-12-18: de handler roept alleen lees() of lijst() aan; die lezen met kijk() uit merkdossiers en marketingbalie, roepen geen save() aan en raken geen bestand, bericht of externe dienst. supplierAuth zet de zaak uit het token.',
+    nagekeken: 'Claude, 2026-12-18: de handler roept alleen lees() of lijst() aan; die lezen met kijk() uit merkdossiers, marketingbalie en marketingjournaal, roepen geen save() aan en raken geen bestand, bericht of externe dienst. supplierAuth zet de zaak uit het token.',
     afgetekend: AF
   },
   'POST /api/supplier/marketing/balie/voorstel': {

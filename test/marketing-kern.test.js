@@ -78,14 +78,14 @@ test('6. zonder dossier geen voorstel, en alleen langs een uitgang uit het dossi
   assert.equal(r.voorstel.status, 'wacht');
 });
 
-test('7. een voorstel verandert niets buiten de balie', () => {
+test('7. een voorstel verandert niets buiten de balie en zijn journaal', () => {
   const { db, m } = wereld();
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
   const voor = JSON.parse(JSON.stringify(db.data));
   m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Een rustige avond.' });
   const na = db.data;
   const veranderd = Object.keys({ ...voor, ...na }).filter((k) => JSON.stringify(voor[k]) !== JSON.stringify(na[k]));
-  assert.deepEqual(veranderd, ['marketingbalie']);
+  assert.deepEqual(veranderd.sort(), ['marketingbalie', 'marketingjournaal']);
 });
 
 test('8. de huisregels houden goedkeuren tegen; aanpassen haalt de treffer weg', () => {
@@ -187,4 +187,29 @@ test('16. een agent blijft bij zijn uitgang en heeft onderwerp, kern en dossier 
   const ok = m.agents.schrijf('ZAAK', { agent: 'pagina', onderwerp: 'O', kern: 'K' }, 'mgr');
   assert.equal(ok.voorstel.concept, '# O\n\nK');
   assert.deepEqual(Object.keys(m.agents.AGENTS), ['post', 'mail', 'pagina']);
+});
+
+test('17. elke stap staat in een geketend journaal, en een stille wijziging breekt het', () => {
+  const keten = require('../server/lib/keten');
+  const { db, m } = wereld();
+  m.dossier.zet('ZAAK', DOSSIER, 'mgr');
+  const v = m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'Een rustige avond.' }, 'mgr').voorstel;
+  m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Een stille avond.' }, 'mgr');
+  m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr');
+  const rij = db.data.marketingjournaal.ZAAK;
+  assert.deepEqual(rij.map((r) => r.stap || r.soort), ['goedgekeurd', 'aangepast', 'voorstel', 'dossier']);
+  assert.equal(rij[0].concept, rij[1].concept, 'goedgekeurd draagt de afdruk van het aangepaste concept');
+  assert.notEqual(rij[1].concept, rij[2].concept);
+  assert.ok(!JSON.stringify(rij).includes('stille avond'), 'het journaal bewaart geen concepttekst');
+  const stand = m.balie.lijst('ZAAK').journaal;
+  assert.deepEqual(stand, { regels: 4, top: rij[0].hash, klopt: true });
+  rij[2].door = 'iemand anders';
+  assert.equal(keten.verifieer(rij).ok, false);
+  assert.equal(m.balie.lijst('ZAAK').journaal.klopt, false);
+  const w = wereld();
+  w.m.dossier.zet('ZAAK', DOSSIER, 'mgr');
+  const a = w.m.balie.voorstel('ZAAK', { soort: 'mail', uitgang: 'rtmail', concept: 'x y' }, 'mgr').voorstel;
+  w.m.balie.beslis('ZAAK', { id: a.id, actie: 'afwijzen' }, 'mgr');
+  assert.equal(w.db.data.marketingjournaal.ZAAK[0].stap, 'afgewezen');
+  assert.equal(w.m.balie.lijst('ANDERE').journaal.regels, 0);
 });

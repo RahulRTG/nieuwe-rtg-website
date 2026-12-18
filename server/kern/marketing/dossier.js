@@ -24,7 +24,7 @@
 const { datum } = require('../../lib/klok');
 const V = require('./vorm');
 
-module.exports = ({ db, save, schoon }) => {
+module.exports = ({ db, save, schoon, journaal }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/dossier', bezit: { merkdossiers: 'kaart' } });
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
 
@@ -84,6 +84,7 @@ module.exports = ({ db, save, schoon }) => {
     const d = (alles[code] = alles[code] || { versies: [] });
     d.versies.push(nieuw);
     if (d.versies.length > G.versies) d.versies.splice(0, d.versies.length - G.versies);
+    if (journaal) journaal.noteer(code, { soort: 'dossier', versie: nieuw.versie, door: nieuw.door });
     save();
     return { ok: true, versie: nieuw.versie, dossier: nieuw };
   }

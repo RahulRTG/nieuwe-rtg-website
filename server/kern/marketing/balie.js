@@ -33,16 +33,20 @@ const crypto = require('crypto');
 const { datum } = require('../../lib/klok');
 const V = require('./vorm');
 
-module.exports = ({ db, save, schoon, dossier, uitgangen }) => {
+module.exports = ({ db, save, schoon, dossier, uitgangen, journaal }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/balie', bezit: { marketingbalie: 'kaart' } });
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
   const uit = uitgangen || {};
 
   const openVan = (rij) => rij.filter((v) => v.status === 'wacht').length;
+  /* Elke stap op de balie een regel in het geketende journaal (./journaal.js). */
+  const noteer = (code, v, stap, wie) => journaal && journaal.noteer(code,
+    { soort: 'balie', stap, voorstel: v.id, uitgang: v.uitgang, status: v.status, concept: journaal.afdruk(v.concept), door: wie });
 
   function lijst(code) {
     const rij = eigen.kijk('marketingbalie')[code] || [];
-    return { ok: true, voorstellen: rij.slice().reverse(), open: openVan(rij), soorten: V.BALIE_SOORTEN, uitgangen: V.MERK_UITGANGEN };
+    return { ok: true, voorstellen: rij.slice().reverse(), open: openVan(rij), soorten: V.BALIE_SOORTEN, uitgangen: V.MERK_UITGANGEN,
+      journaal: journaal ? journaal.stand(code) : null };
   }
 
   function voorstel(code, body, door) {
@@ -67,6 +71,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen }) => {
       treffers: V.toets(concept, d), uitgevoerd: false
     };
     rij.push(v);
+    noteer(code, v, 'voorstel', v.door);
     save();
     return { ok: true, voorstel: v };
   }
@@ -85,12 +90,14 @@ module.exports = ({ db, save, schoon, dossier, uitgangen }) => {
       v.concept = concept;
       v.treffers = V.toets(concept, dossier.huidig(code));
       v.aangepast = { door: wie, op: datum().toISOString() };
+      noteer(code, v, 'aangepast', wie);
       save();
       return { ok: true, voorstel: v };
     }
     if (actie === 'afwijzen') {
       v.status = 'afgewezen';
       v.besluit = { door: wie, op: datum().toISOString() };
+      noteer(code, v, 'afgewezen', wie);
       save();
       return { ok: true, voorstel: v };
     }
@@ -113,6 +120,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen }) => {
         ? 'concept om zelf te plaatsen; RTG koppelt geen extern platform'
         : 'deze uitgang is nog niet aangesloten op de balie';
     }
+    noteer(code, v, 'goedgekeurd', wie);
     save();
     return { ok: true, voorstel: v };
   }

@@ -9,9 +9,13 @@
    aangereikt (`uitgangen`), niet opgehaald -- zie de kop van ./balie.js. */
 'use strict';
 
+/* De hashketen van het huis wordt hier aangereikt aan het journaal (./journaal.js). */
+const keten = require('../../lib/keten');
+
 module.exports = ({ db, save, schoon, uitgangen }) => {
-  const dossier = require('./dossier')({ db, save, schoon });
-  const balie = require('./balie')({ db, save, schoon, dossier, uitgangen });
+  const journaal = require('./journaal')({ db, keten });
+  const dossier = require('./dossier')({ db, save, schoon, journaal });
+  const balie = require('./balie')({ db, save, schoon, dossier, uitgangen, journaal });
   const agents = require('./agents')({ schoon, dossier, balie });
   return { dossier, balie, agents };
 };

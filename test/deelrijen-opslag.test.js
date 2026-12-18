@@ -322,10 +322,10 @@ test('plan: vreemde vormen blijven bytegelijk en worden niet gesplitst', () => {
     proef('proefKaart', { a: 1 }, []);
   } finally { delete Object.prototype.toJSON; }
   /* JSON.rawJSON: JSON.stringify zet de ruwe tekst letterlijk neer, en samenstellen ontleedt
-     en serialiseert opnieuw. Een tekst die dan niet letterlijk terugkomt ('1.0', een escape,
-     1e400) splitst het plan niet: een lid gaat met zijn deel terug in het skelet, en een skelet
-     dat zo niet canoniek is, houdt de hele collectie. Een canonieke ('1') mag gewoon. Een
-     rawJSON is geen container. */
+     en serialiseert opnieuw. In de gevallen hieronder ('1.0', een escape, 1e400, 1E2, 2.50)
+     komt die tekst dan niet letterlijk terug en splitst het plan niet: een lid gaat met zijn
+     deel terug in het skelet, en een skelet dat zo niet canoniek is, houdt de hele collectie.
+     Een canonieke ('1', 'true') mag gewoon. Een rawJSON is geen container. */
   const R = JSON.rawJSON;
   proef('proefKaart', { a: R('1.0'), b: 2 }, []);
   proef('proefKaart', { a: { x: R('"\\u0041"') }, b: 2 }, []);
@@ -947,6 +947,8 @@ test('de poort: geen directe kv-lezing van een registreerbare of willekeurige sl
     "db.prepare(\"SELECT val \" +\n  \"@KV WHERE key = ? AND val LIKE '%::%'\").get(k);",
     "db.prepare('SELECT a.val FROM kv_deel_merk m CROSS JOIN\n  kv a').all();",
     "const rij = psql(\n  'SELECT val @KV WHERE key = ?', k);",
+    "const rij = helper.query('SELECT val @KV WHERE key = ?', k);",
+    "db.prepare('SELECT val @KV WHERE key = $1').get(k);",
     "const tabel = 'kv';\ndb.prepare('SELECT val FROM ' + tabel + ' WHERE key = ?').get(k);"];
   for (const tekst of blind) assert.deepEqual(nieuw(tekst), [], 'blinde vlek: ' + tekst);
   // een registratie met dubbele aanhalingstekens of via een gedestructureerde registreer

@@ -4,14 +4,17 @@
    de tekst. De lader, de poll, de collectiepoort en kv-lezer lezen hierlangs;
    het plan van een save staat in ./deelrijen-plan.js.
 
-   EXACT. Samenstellen ontleedt het skelet en elke container en serialiseert
-   het geheel opnieuw. Dat geeft letterlijk de tekst van de commit zolang elke
-   geschreven tekst canoniek is (JSON.stringify(JSON.parse(t)) === t) en
-   JSON.stringify nu werkt zoals toen. Het eerste bewaakt het plan: een
-   niet-canonieke tekst (een JSON.rawJSON als '1.0' of '1e400') splitst het
-   niet, dan blijft die letterlijk in het skelet. Het tweede bewaken we hier:
+   EXACT, VOOR WAT GETOETST IS. Samenstellen ontleedt het skelet en elke rij
+   en serialiseert het geheel opnieuw. Dat geeft de tekst van de commit als
+   elke geschreven tekst canoniek is (JSON.stringify(JSON.parse(t)) === t) en
+   JSON.stringify bij het lezen werkt zoals bij het schrijven. Voor het eerste
+   toetst het plan het skelet bij elke save die splitst en elke nieuwe of
+   gewijzigde ledentekst (./deelrijen-plan.js); wat het zo als niet-canoniek
+   herkent (een JSON.rawJSON als '1.0', '1e400', '-0' of een escape) blijft
+   letterlijk in het skelet. Voor het tweede kijken we hier naar een geval:
    draagt Object- of Array.prototype bij het lezen een toJSON, dan gooit het
-   samenstellen in plaats van een andere tekst te geven.
+   samenstellen. Een bewijs voor elke waarde is dit niet; de getoetste vormen
+   staan in test/deelrijen-sqlite.test.js (deel 7, de differentiele toets).
 
    GRENS: de aad bindt een rij aan zijn plek (sleutel, deel, id), niet aan
    volg of versie. Wie bij de opslag kan, ook zonder RTG_ENC_KEY, zet dus stil

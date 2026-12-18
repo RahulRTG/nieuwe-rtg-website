@@ -20,13 +20,20 @@
    dan krijgt hij een nieuwe volg, en alles wat daarna komt ook: dat is dan
    eveneens na die wissel gezet.
 
-   CANONIEK: wat we schrijven moet na ontleden en opnieuw serialiseren
-   letterlijk terugkomen (zie de kop van ./deelrijen-samenstel.js). Een nieuw
-   skelet of een nieuwe of gewijzigde ledentekst die dat niet doet (een
-   JSON.rawJSON), splitsen we in die save niet: een lid gaat met zijn deel
-   terug in het skelet, en een skelet dat zo niet canoniek is, houdt de hele
-   collectie letterlijk. Een ongewijzigd lid is de tekst uit het memo en was
-   al canoniek.
+   CANONIEK heet een tekst die na ontleden en opnieuw serialiseren letterlijk
+   terugkomt (zie de kop van ./deelrijen-samenstel.js). Het skelet toetsen we
+   bij ELK plan dat splitst, ook als het de tekst uit het memo is: een commit
+   zonder gesplitst deel schrijft de hele tekst ongetoetst als skelet. Een
+   ledentekst toetsen we als hij nieuw is of afwijkt van het memo; een
+   ongewijzigde is in een eerder plan getoetst of stond zo in de rijen. Is het
+   skelet niet canoniek, dan splitst die save niets en staat de hele tekst
+   letterlijk in het skelet; is een ledentekst het niet, dan gaat zijn deel
+   terug in het skelet. `ser` krijgt het lid zoals het in de container staat
+   (./mutatietracker.js, serialiseerLid). Dit is geen bewijs voor elke waarde.
+   Getoetst zijn JSON.rawJSON als '1.0', '1e400', '-0', een escape en een
+   groot geheel getal, als veld van het skelet, als lid en dieper, ook achter
+   een trackerproxy (test/deelrijen-sqlite.test.js deel 7 en 8,
+   test/deelrijen-opslag.test.js).
 
    Het memo verandert alleen in bevestig(), dus na de COMMIT. Een ROLLBACK laat
    het staan, net als laatsteJson in ./sqlite-save.js. */

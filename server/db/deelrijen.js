@@ -17,9 +17,11 @@
      grafsteen wist rijen en merk; daarna mag er weer een blob staan.
 
    Het formaat (kopregel, aad, met de grens van die aad) en het samenstellen
-   staan in ./deelrijen-samenstel.js: dat geeft bytegelijk de tekst van de
-   laatste commit, en wat dat zou breken, splitst het plan
-   (./deelrijen-plan.js) niet. De delen staan in code (registreer). Wie ze wijzigt (een deel weg,
+   staan in ./deelrijen-samenstel.js. Dat de schijf de tekst van de laatste
+   commit samenstelt, is getoetst voor de vormen in
+   test/deelrijen-sqlite.test.js (deel 7), niet bewezen voor elke waarde; het
+   plan (./deelrijen-plan.js) splitst niet wat het als niet-canoniek herkent.
+   De delen staan in code (registreer). Wie ze wijzigt (een deel weg,
    een andere soort), draait eerst scripts/deelrijen-terug.js; anders weigert
    het samenstellen bij de opstart. Zonder registratie weigert de motor luid;
    kv-lezer leest de soort dan uit het skelet. */

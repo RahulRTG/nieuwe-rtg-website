@@ -738,6 +738,21 @@ test('kvTeksten is alles of niets: positieproef en de doorbelastingsmeter lezen 
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* Het pad dat de meter ZELF leest (meet() roept euros() zonder argument aan). De toets hierboven geeft
+   altijd een eigen bestand mee; hier krijgt fs.existsSync de vraag en antwoordt "bestaat niet", zodat de
+   echte opslag ongelezen blijft. Dat het bestand daarna ook met dat pad wordt geopend, volgt uit de code
+   (dezelfde `bron`), niet uit deze toets. */
+test('de doorbelastingsmeter zonder argument: euros() vraagt precies naar server/data/store.db van deze repository, en zegt dat die er niet is', () => {
+  const { euros } = require('../scripts/doorbelasting');
+  const gevraagd = [], echt = fs.existsSync;
+  fs.existsSync = p => { gevraagd.push(p); return false; };
+  let leeg;
+  try { leeg = euros(); } finally { fs.existsSync = echt; }
+  assert.deepEqual(gevraagd, [path.join(__dirname, '..', 'server', 'data', 'store.db')]);
+  assert.deepEqual([leeg.rijen, leeg.noemerCenten, leeg.perKlasse], [0, 0, null]);
+  assert.match(leeg.waaromGeen, /^er is geen server\/data\/store\.db/);
+});
+
 test('registreer: alleen een geldige, niet geneste indeling; dezelfde nog eens mag, een andere niet', () => {
   const D = motor(null).deelrijen;
   const fout = [

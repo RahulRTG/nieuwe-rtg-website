@@ -40,8 +40,9 @@
       de SELECT-lijst en FROM kv in twee letterlijken of op twee regels, of
       in een sjabloon over regels; FROM en kv zelf in twee letterlijken
       ('... FROM ' + 'kv ...', op een regel of over twee); main.kv, "kv",
-      'kv'; een alias.*; een kolom uit een variabele; FROM meta, kv en
-      JOIN kv op een regel. Een registratie telt ook met dubbele
+      'kv', `kv` en [kv] (die laatste twee in een letterlijk met enkele
+      aanhalingstekens); een alias.*; een kolom uit een variabele;
+      FROM meta, kv en JOIN kv op een regel. Een registratie telt ook met dubbele
       aanhalingstekens of als gedestructureerde registreer. PostgreSQL valt
       erbuiten: SQL met $1 of :: (buiten SQL-commentaar, en op een regel ook
       buiten een SQL-tekstletterlijk), of een .query( of psql( op de regel
@@ -907,10 +908,11 @@ test('de poort: geen directe kv-lezing van een registreerbare of willekeurige sl
   const reg = met('server/db/nieuw.js', "deelrijen.registreer('orders', { lijst: 'lijst' });\nx.prepare('SELECT val $ WHERE key = ?').get('orders');");
   assert.equal(poort(reg).reg.has('orders'), true);
   assert.deepEqual(poort(reg).onverklaard, ['server/db/nieuw.js:3 [orders]']);
-  // over regels en letterlijken heen, en elke schrijfwijze van de tabel (@KV, @MAIN, @Q, @JOIN, @KOMMA, @NAAD1-3, @ENKEL)
-  const plaats = tekst => tekst.replace(/@(KV|MAIN|Q|JOIN|KOMMA|NAAD1|NAAD2|NAAD3|ENKEL)/g, (x, v) =>
+  // over regels en letterlijken heen, en elke schrijfwijze van de tabel (@KV, @MAIN, @Q, @JOIN, @KOMMA, @NAAD1-3, @ENKEL, @BLOK, @TIK)
+  const plaats = tekst => tekst.replace(/@(KV|MAIN|Q|JOIN|KOMMA|NAAD1|NAAD2|NAAD3|ENKEL|BLOK|TIK)/g, (x, v) =>
     ({ KV: 'FROM kv', MAIN: 'FROM main.kv', Q: 'FROM "kv"', JOIN: 'JOIN kv', KOMMA: 'FROM meta m, kv',
-      NAAD1: "FROM ' + 'k" + 'v', NAAD2: "FROM' + ' k" + 'v', NAAD3: "FROM ' +\n  'k" + 'v', ENKEL: "FROM 'k" + "v'" })[v]);
+      NAAD1: "FROM ' + 'k" + 'v', NAAD2: "FROM' + ' k" + 'v', NAAD3: "FROM ' +\n  'k" + 'v', ENKEL: "FROM 'k" + "v'",
+      BLOK: 'FROM [k' + 'v]', TIK: 'FROM `k' + 'v`' })[v]);
   const nieuw = (tekst, rel = 'scripts/nieuw.js') => poort(new Map([...echt, [rel, plaats(tekst)]])).onverklaard;
   const vangt = [
     ["const rijen = db.prepare('SELECT key, val ' +\n  '@KV WHERE deleted = 0').all();", 1],
@@ -934,6 +936,9 @@ test('de poort: geen directe kv-lezing van een registreerbare of willekeurige sl
     ["db.prepare('SELECT val @NAAD2 WHERE key = ?').get(k);", 1],
     ["db.prepare('SELECT val @NAAD3 WHERE key = ?').get(k);", 1],
     ["db.prepare(\"SELECT val @ENKEL WHERE key = ?\").get(k);", 1],
+    // slotkeuring: de twee schrijfwijzen die het commentaar bij VAN_KV ook noemt, [kv] en kv tussen backticks
+    ["db.prepare('SELECT val @BLOK WHERE key = ?').get(k);", 1],
+    ["db.prepare('SELECT val @TIK WHERE key = ?').get(k);", 1],
     ["db.prepare(\"SELECT val @KV WHERE key = ? AND val LIKE '%::%'\").get(k);", 1],
     ["db.prepare(\"SELECT val @KV WHERE key = ? AND val NOT LIKE '%$1%'\").get(k);", 1]
   ];

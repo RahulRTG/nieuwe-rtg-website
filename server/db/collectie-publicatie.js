@@ -83,6 +83,9 @@ module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
       typeof commitJson !== 'string' || !toegepast || !laatsteJson) {
     throw new Error('Collectiepublicatie mist data, sleutel, basis of cachekaarten.');
   }
+  /* basisOngebruikt (alleen de SQLite-sleutelboeking geeft die vlag): saldoSamen
+     en boekingenSamen lezen basis niet. Met de vlag en een combinator wordt de
+     basis pas ontleed als de combinator erom vraagt; anders meteen. */
   const lui = basisOngebruikt && typeof combineer === 'function';
   let basis = lui ? null : JSON.parse(basisJson);
   const liveBestaat = heeft(dataNu, sleutel);

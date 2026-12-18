@@ -38,10 +38,12 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
      serialiseerde, dan staat die uitkomst hier (ook een zonder tekst; zie
      de regel na liveJson) en doet het gewone pad keuring en serialisatie
      niet opnieuw: een doorgevallen verversing raakt de levende
-     waarde zo even vaak en in dezelfde volgorde als zonder snelpad. Behalve
-     als de basis zelf de keuring niet haalt: dan gooit het gewone pad
-     hieronder al op de basis en raakte alleen het snelpad de levende waarde,
-     een keer; fout en staat zijn gelijk (zie de kop van ./collectie-snelpad.js). */
+     waarde zo even vaak en in dezelfde volgorde als zonder snelpad, zolang
+     geen ingebouwd prototype vervuild is (derde grens in de kop van
+     ./collectie-snelpad.js). Behalve als de basis zelf de keuring niet
+     haalt: dan gooit het gewone pad hieronder al op de basis en raakte
+     alleen het snelpad de levende waarde, een keer; fout en staat zijn
+     gelijk (zie de kop van ./collectie-snelpad.js). */
   const doorval = new Map();
   kv.exec('BEGIN IMMEDIATE');
   try {

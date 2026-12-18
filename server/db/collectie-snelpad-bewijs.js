@@ -1,7 +1,29 @@
 /* De bewijzen onder ./collectie-snelpad.js, met zijn lege bewerker en
    tellers (apart vanwege de omvangsgrens): mergeVast, deelrij en voorvoegsel.
    Getoetst tegen de echte merge3 en JSON.parse in test/collectie-snelpad.test.js
-   en test/collectie-voorvoegsel.test.js. */
+   en test/collectie-voorvoegsel.test.js.
+
+   VERVUILDE INGEBOUWDE PROTOTYPES. De bewijzen lezen velden en roepen
+   ingebouwde methoden aan, voorvoegsel() ook op de levende waarde zelf. Ze
+   gelden zolang dat lezen niets DOET. Gedekt door
+   test/collectie-voorvoegsel.test.js:
+   - `id`, `a` of `b` bereikbaar via Array.prototype of Object.prototype, als
+     waarde of accessor: erft() weigert in voorvoegsel() voor een item gelezen
+     is. De oude route van beslis() weigert op dezelfde vraag voor haar eerste
+     mergeVast; getoetst met een tellende accessor `id` op Object.prototype:
+     beslis() leest hem niet, het gewone pad even vaak als zonder snelpad;
+   - een accessor `vreemd` op Object.prototype: de vlag van beslis() is een
+     eigen eigenschap, dus de keuring zet haar en voorvoegsel() leest haar;
+   - toJSON op Array.prototype: voorvoegsel() weigert (gewonePrototypes). De
+     oude route staat in de kop van ./collectie-snelpad.js.
+   OPEN GRENS, niet gedicht: een vervangen ingebouwde methode die het bewijs
+   zelf aanroept. Gemeten op 18 december 2026 met een tellende
+   Object.prototype.toString (een id die een object is) en een tellende
+   Array.prototype.join (a en b). voorvoegsel() roept mergeVast aan op alle
+   levende leden, de oude route alleen op de gelijke: het voorvoegsel zei nee
+   nadat het de teller verbruikte, en de oude route kwam anders uit dan
+   zonder voorvoegsel. Met toString nam het snelpad in beide routes een lijst
+   aan die het gewone pad inklapt. Andere methoden zijn niet onderzocht. */
 'use strict';
 const { isProxy } = require('node:util').types;
 const { itemSleutel } = require('./merge');
@@ -66,13 +88,16 @@ function deelrij(basisTekst, sleutels, tekst) {
    is de basis '{', de eerste leden en '}', canoniek, en geeft merge3(B, L, B)
    bij leden die mergeVast halen L terug. Zonder staartbewijs ging
    '{"a":{"x":1}]' erdoor. Vooraf: liveJson is de tekst van `live` (ruw,
-   gekeurd met `vlag`). Gooit iets: nee. */
-const MAX_NIEUW = 8;
+   gekeurd met `vlag`). Gooit iets: nee. Een nee laat de levende waarde
+   alleen ongemoeid als het lezen tot dan toe niets deed (zie de kop).
+   erft(): is id, a of b bereikbaar via Array.prototype, en zo ook via
+   Object.prototype? Dan las itemSleutel hem op een item zonder eigen veld. */
+const MAX_NIEUW = 8, erft = () => ['id', 'a', 'b'].some(n => n in Array.prototype);
 function voorvoegsel(jsonVoor, liveJson, live, vlag) {
   try {
     if (vlag.vreemd) return nee('vreemd');
     if (jsonVoor[0] !== '{' || jsonVoor.at(-1) !== '}') return nee('vorm');
-    if (!gewonePrototypes() || isProxy(live)) return nee('prototype');
+    if (!gewonePrototypes() || isProxy(live) || erft()) return nee('prototype');
     const P = jsonVoor.slice(0, -1), rest = liveJson.length - P.length;
     if (!liveJson.startsWith(P)) return nee('begin');
     const ks = Object.keys(live), n = ks.length, lid = s => Object.getOwnPropertyDescriptor(live, s).value;
@@ -89,4 +114,4 @@ function voorvoegsel(jsonVoor, liveJson, live, vlag) {
   return true;
 }
 module.exports = { ALLEEN_VERVERSEN, teller, weiger, meting: lees(teller), voorvoegselTelling: lees(vv),
-  mergeVast, deelrij, DIEP, MAX_NIEUW, voorvoegsel };
+  mergeVast, deelrij, DIEP, MAX_NIEUW, erft, voorvoegsel };

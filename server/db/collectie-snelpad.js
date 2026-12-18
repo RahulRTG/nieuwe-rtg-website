@@ -19,31 +19,31 @@
    mutatietracker wordt nergens gevraagd of iets ongewijzigd is, en er is geen
    blijvende staat buiten de tellers in het bewijs.
 
-   Twee grenzen aan "exact". De eerste geldt een levende waarde waarvan
+   Drie grenzen aan "exact". De eerste geldt een levende waarde waarvan
    keuring of serialisatie zelf iets DOET: een lijst met een tellende toJSON
    op haar prototype, of een Proxy met tellende vallen; de keuring laat beide
    door. Genomen wordt zo'n waarde hier een keer geserialiseerd en in het
-   gewone pad twee keer. Valt het snelpad door NA de keuring en serialisatie
-   van de levende waarde, ook bij een serialisatie zonder tekst, dan neemt
-   het gewone pad oordeel en uitkomst over uit `doorval`: de levende waarde
-   wordt dan even vaak en in dezelfde volgorde aangeraakt als zonder
-   snelpad, en rij en versie komen uit dezelfde eerste serialisatie. Gooit
-   keuring of serialisatie van de levende waarde hier zelf
-   (fout-live-contract), dan keurt en serialiseert het gewone pad haar zelf,
-   en telt de uitkomst van die tweede keer: gooit de waarde alleen de
-   eerste keer, dan slaagt de verversing waar ze zonder snelpad gooide.
+   gewone pad twee keer. Valt het snelpad door NA haar keuring en
+   serialisatie, ook bij een serialisatie zonder tekst, dan neemt het gewone
+   pad oordeel en uitkomst over uit `doorval`: zo'n waarde wordt even vaak en
+   in dezelfde volgorde aangeraakt als zonder snelpad, en rij en versie komen
+   uit dezelfde eerste serialisatie. Gooit haar keuring of serialisatie hier
+   zelf (fout-live-contract), dan keurt en serialiseert het gewone pad haar
+   zelf, en telt die tweede uitkomst: gooit ze alleen de eerste keer, dan
+   slaagt de verversing waar ze zonder snelpad gooide.
    Uitzondering op beide: haalt de basis de keuring niet, dan gooit het
    gewone pad op de basis voor het de levende waarde aanraakt, maar het
    snelpad raakte haar al: een keer gekeurd en geserialiseerd (fout-basis,
    basisvorm, fout-uitkomst-contract), of tot waar haar keuring of
    serialisatie gooide (fout-live-contract). Fout en staat zijn dan gelijk.
    De toets pint genomen, doorgevallen, de eenmalige fout en elk van deze
-   uitzonderingen vast. De tweede grens: een aanroeper die zelf al tegen de
-   stapelgrens zit, kan hier slagen waar merge3 overloopt. */
+   uitzonderingen vast. De tweede: een aanroeper die zelf al tegen de
+   stapelgrens zit, kan hier slagen waar merge3 overloopt. De derde:
+   vervuilde ingebouwde prototypes, zie ./collectie-snelpad-bewijs.js. */
 'use strict';
 const { merge3 } = require('./merge');
 const bewijs = require('./collectie-snelpad-bewijs');
-const { ALLEEN_VERVERSEN, teller, weiger, mergeVast, deelrij, voorvoegsel } = bewijs;
+const { ALLEEN_VERVERSEN, teller, weiger, mergeVast, deelrij, voorvoegsel, erft } = bewijs;
 const { melder } = require('./botsing');
 const { serialiseerVoorOpslag } = require('./mutatietracker');
 
@@ -74,7 +74,7 @@ function beslis({ werk, contract, db, lees, uitStore, laatsteJson, doorval = new
        levende object zelf: undefined, functies, getters en gaten staan niet in
        de tekst en zijn alleen hier te zien. */
     fase = 'live-contract';
-    const vlag = {};
+    const vlag = { vreemd: false };
     contract.controleer(k, db.data[k], vlag);
     const liveJson = serialiseerVoorOpslag(db.data[k]);
     /* Live is de basis plus hooguit MAX_NIEUW records achteraan? Dan is de
@@ -115,6 +115,7 @@ function beslis({ werk, contract, db, lees, uitStore, laatsteJson, doorval = new
     }
 
     fase = 'samenvoegen';
+    if (erft()) return weiger('prototype');
     for (const s of zelfde) if (!mergeVast(live[s])) return weiger('niet-vast');
     /* De ECHTE merge3 doet de kaart zelf, met de basis ook als `theirs` zoals
        in het gewone pad: gewijzigde, nieuwe en verwijderde records volgen zijn

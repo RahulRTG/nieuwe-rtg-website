@@ -31,10 +31,13 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
     return econ;
   }
 
-  /* `lokaalJson` is de tekst waaruit `lokaal` zojuist is ontleed. Hem opnieuw
-     maken uit de kopie geeft dezelfde tekst en kost alleen tijd. Zonder merge3
-     blijft begin die tekst en is een rij met die tekst `lokaal` zelf, niet bij
-     Saldi (saldoSamen leest begin); merge3(B,X,X) ordent keybare rijen anders. */
+  /* `lokaalJson` is de tekst waaruit `lokaal` (begin) zojuist is ontleed; hem
+     hier opnieuw maken kost alleen tijd. Zonder merge3 is hij, uit `tekst`, de
+     publicatiebasis, en geeft een rij met die tekst `lokaal` zelf: begin is
+     dan het concept en de bewerker schrijft erin. Niet bij Saldi (saldoSamen
+     leest begin); merge3(B,X,X) ordent keybare rijen anders. Na merge3 is de
+     basis JSON.stringify(begin); zie de open grens in de kop van
+     test/economische-boeking-tekst.test.js. */
   function verenig(k, lokaal, lokaalJson, rij, tekst) {
     if (!rij) return kopie(lokaal == null ? {} : lokaal);
     const hunJson = uitStore(rij.val), basisJson = laatsteJson.get(k);

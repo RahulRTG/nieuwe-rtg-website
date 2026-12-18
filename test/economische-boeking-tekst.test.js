@@ -1,27 +1,53 @@
 'use strict';
-/* DE GEBOEKTE SLEUTEL HERGEBRUIKT ZIJN EIGEN TEKST, en levert precies wat de
-   oude formule leverde.
+/* DE GEBOEKTE SLEUTEL HERGEBRUIKT ZIJN EIGEN TEKST, en levert in de gevallen
+   van deze toets precies wat de oude formule leverde.
 
    server/db/economische-boeking-sqlite.js maakte per collectie de levende tekst
    (liveJson), ontleedde de rij, en publiceerde daarna met
    JSON.stringify(begin) als basis, die collectie-publicatie.js weer ontleedde
    terwijl saldoSamen en boekingenSamen hem niet lezen. Bij N150 is
    payBoekingen 330 kB. Nu:
-   (a) zonder merge3 is de basis liveJson zelf; na merge3 blijft het de oude
-       JSON.stringify(begin), want merge3 kan delen van `lokaal` in het concept
-       zetten en de bewerker kan die wijzigen;
+   (a) zonder merge3 is de publicatiebasis liveJson zelf, bewaard in de kaart
+       `tekst`; na merge3 blijft het de oude JSON.stringify(begin), want merge3
+       kan delen van `lokaal` in het concept zetten en de bewerker kan die
+       wijzigen;
    (b) is de rij letterlijk liveJson en draaide merge3 niet, dan is de levende
-       kopie het concept (niet voor Saldi: saldoSamen leest begin; niet na
-       merge3: merge3(B,X,X) ordent keybare rijen anders dan X);
-   (c) de publicatie ontleedt de basis alleen als iemand hem vraagt, en alleen
-       met de vlag die uitsluitend de SQLite-boeking geeft.
+       kopie (begin) zelf het concept en schrijft de bewerker erin. Daarom komt
+       de basis onder (a) uit `tekst` en niet uit begin. Niet voor Saldi:
+       saldoSamen leest begin. Niet na merge3: merge3(B,X,X) ordent keybare
+       rijen anders dan X;
+   (c) met de vlag die uitsluitend de SQLite-boeking geeft en een combinator
+       ontleedt de publicatie de basis pas als de combinator erom vraagt;
+       zonder vlag of zonder combinator meteen, zoals voorheen.
 
    DE MAATSTAF IS DE OUDE FORMULE, hier in de toets uitgeschreven (oud()) en
    losgelaten op de invoer die vlak voor elke boeking is vastgelegd: de rijen,
    de versie, laatsteJson, toegepast en de levende tekst. Na elke boeking moeten
    kv-tekst en versie, laatsteJson en toegepast, db.data en het antwoord
-   gelijk zijn. Elk geval hieronder is zo gekozen dat een van de drie
-   verkeerde verkortingen er zichtbaar op zakt (zie de toets per geval). */
+   gelijk zijn.
+
+   WELKE VERKEERDE VERKORTING OP WELK GEVAL ZAKT. Elk is met de hand in de bron
+   gezet en tegen dit bestand gedraaid (18 december 2026):
+   - liveJson als basis ook na merge3: 'een gelijktijdige schrijver', op
+     payStand;
+   - de basis weer uit begin, of `tekst` ook zonder merge3 vergeten: 'geen rij,
+     daarna de gewone stand', op payStand in de gewone stand;
+   - (b) ook voor Saldi: onder meer 'geen rij, daarna de gewone stand';
+   - (b) in plaats van merge3: 'r1 geval B'; de rij als `lokaal` zelf aan
+     merge3 geven: 'r1 geval B zonder combinator';
+   - altijd merge3 zodra er een cache is: 'cache gelijk aan live, een ander
+     proces schreef'.
+
+   OPEN GRENS, VASTGELEGD EN NIET HERSTELD. Een collectie zonder combinator na
+   merge3: merge3 zet delen van de levende kopie (begin) in het concept, de
+   bewerker schrijft erin, en de basis JSON.stringify(begin) bevat zijn werk
+   dan al. De publicatie laat dat werk uit db.data weg, terwijl rij en cache
+   het hebben. De oude formule deed dat ook. Het geval 'een gelijktijdige
+   schrijver' legt die uitkomst op payStand vast en herstelt haar niet. De
+   enige aanroeper die collecties meegeeft
+   (server/kern/betaalopdracht/terugboeking.js) geeft alleen Saldi en
+   Boekingen mee, en die hebben elk een combinator; dat staat in die bron en
+   wordt hier niet getoetst. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -203,10 +229,19 @@ const w1 = { id: 'PB-w1', van: 'X', naar: 'Y', centen: 9, soort: 'boeking', ref:
 
 test('geen rij, daarna de gewone stand, een herhaling en een saldo dat op nul uitkomt', t => {
   const w = wereld(t);
-  doe(w, boeking(1, 300, 'A', 'B'), 'eerste boeking ooit (geen rij, geen cache, geen live)');
-  doe(w, boeking(2, 200, 'B', 'C'), 'gewone stand: rij, cache en live zijn dezelfde tekst');
+  /* payStand heeft geen combinator. In de gewone stand is zijn rij letterlijk
+     de levende tekst: de levende kopie (begin) is dan het concept en de
+     bewerker schrijft erin. */
+  const alle = ['paySaldi', 'payBoekingen', 'payStand'];
+  const log = d => (d.payStand.log ||= []).push('werk');
+  doe(w, boeking(1, 300, 'A', 'B', alle, log), 'eerste boeking ooit (geen rij, geen cache, geen live)');
+  const r = doe(w, boeking(2, 200, 'B', 'C', alle, log), 'gewone stand: rij, cache en live zijn dezelfde tekst');
+  for (const k of alle) assert.deepEqual([uit(r.voor.rijen.get(k).val), r.voor.laatste.get(k)],
+    [r.voor.live.get(k), r.voor.live.get(k)], k + ': rij, cache en live waren dezelfde tekst');
+  assert.deepEqual(r.gemengd, [], 'merge3 draaide niet');
+  assert.deepEqual([...w.db.data.payStand.log], ['werk', 'werk'], 'het werk van de bewerker staat in db.data');
   const voor = vang(w);
-  const her = doe(w, boeking(2, 200, 'B', 'C'), 'herhaling met dezelfde sleutel');
+  const her = doe(w, boeking(2, 200, 'B', 'C', alle, log), 'herhaling met dezelfde sleutel');
   assert.equal(her.antwoord.herhaald, true);
   assert.deepEqual(vlak(vang(w)), vlak(voor), 'een herhaling schrijft niets: dezelfde rijen en versies');
   doe(w, boeking(3, 100, 'B', 'A'), 'B komt op precies nul');
@@ -233,6 +268,20 @@ test('lege laatsteJson: de rij geldt, gelijk aan live of niet', t => {
   assert.equal(ids(anders), 'PB-1,PB-b1,PB-l1', 'de lokale rij blijft via boekingenSamen staan');
 });
 
+test('cache gelijk aan live, een ander proces schreef: geboekt op de rij, in haar volgorde en niet in die van merge3', t => {
+  const stand = { paySaldi: { A: 1000, B: 0 }, payBoekingen: [b1] };
+  const w = wereld(t, { rijen: stand, cache: stand, live: stand });
+  // Geen lokaal werk. Intussen een ander proces.
+  w.schrijf('payBoekingen', [w1, b1]);
+  w.schrijf('paySaldi', { D: 25, A: 1000, B: 0 });
+  const r = doe(w, boeking(1, 100, 'A', 'B'), 'de rij is nieuwer dan cache en live');
+  assert.deepEqual(r.gemengd, [], 'de oude formule nam de rij zonder merge3');
+  /* merge3(X, X, rij) zet de rij in de volgorde van X: [b1, w1] en { A, B, D }.
+     Op schijf staat de volgorde van de rij. */
+  assert.equal(opSchijf(w, 'payBoekingen').map(x => x.id).join(','), 'PB-1,PB-w1,PB-b1');
+  assert.equal(JSON.stringify(opSchijf(w, 'paySaldi')), '{"D":25,"A":900,"B":100}');
+});
+
 test('r1 geval A: een nog niet bewaarde lokale rij vooraan in payBoekingen', t => {
   const stand = { paySaldi: { A: 1000, B: 0 }, payBoekingen: [b1] };
   const w = wereld(t, { rijen: stand, cache: stand, live: { paySaldi: stand.paySaldi, payBoekingen: [l1, b1] } });
@@ -251,6 +300,22 @@ test('r1 geval B: een tweede schrijver legde precies de levende tekst vast', t =
   /* merge3([b1], X, X) geeft [b1, l1]: de levende kopie als concept nemen
      zou [l1, b1] committen en is dus niet bytegelijk. */
   assert.equal(opSchijf(w, 'payBoekingen').map(x => x.id).join(','), 'PB-1,PB-b1,PB-l1');
+});
+
+test('r1 geval B zonder combinator: het werk van de bewerker in een deel dat merge3 van de rij nam, staat in db.data', t => {
+  const stand = { paySaldi: { A: 1000, B: 0 }, payBoekingen: [b1], payStand: { log: ['a'], n: 1 } };
+  const nu = { log: ['a'], n: 2 };
+  const w = wereld(t, { rijen: stand, cache: stand, live: { ...stand, payStand: nu } });
+  w.schrijf('payStand', nu);
+  const alle = ['paySaldi', 'payBoekingen', 'payStand'];
+  const r = doe(w, boeking(1, 100, 'A', 'B', alle, d => d.payStand.log.push('werk')),
+    'rij is letterlijk live, maar de cache is ouder: merge3');
+  assert.deepEqual(r.gemengd, ['payStand']);
+  /* `log` is in cache, live en rij gelijk; merge3 geeft dan de kant van de rij
+     terug en de bewerker schrijft daarin. Was die kant de levende kopie zelf,
+     dan stond zijn werk al in de basis en viel het uit db.data. */
+  assert.deepEqual(r.basisAnders, [], 'de oude basis is hier de levende tekst');
+  assert.deepEqual([...w.db.data.payStand.log], ['a', 'werk']);
 });
 
 test('een gelijktijdige schrijver via een tweede verbinding: merge3 op alle drie', t => {
@@ -274,6 +339,11 @@ test('een gelijktijdige schrijver via een tweede verbinding: merge3 op alle drie
   const geboekt = opSchijf(w, 'payBoekingen').map(x => x.id);
   assert.ok(geboekt.includes('PB-w1') && geboekt.includes('PB-l1'), 'beide schrijvers staan erin');
   assert.equal(opSchijf(w, 'paySaldi').D, 25);
+  /* OPEN GRENS (zie de kop), vastgelegd en niet hersteld: rij en cache hebben
+     het werk van de bewerker in payStand, db.data heeft het niet. */
+  assert.deepEqual(opSchijf(w, 'payStand'), { log: ['a', 'lokaal', 'werk'], extra: 1 });
+  assert.equal(w.laatsteJson.get('payStand'), '{"log":["a","lokaal","werk"],"extra":1}');
+  assert.equal(mut.serialiseerVoorOpslag(w.db.data.payStand), '{"log":["a","lokaal"],"extra":1}');
   // Weer lokaal werk, dan dezelfde sleutel opnieuw: herhaling na merge3.
   w.db.data.payBoekingen.unshift({ ...l1, id: 'PB-l2', ref: 'Rl2' });
   const her = doe(w, boeking(1, 100, 'A', 'B', alle, d => d.payStand.log.push('werk')), 'herhaling met merge3');

@@ -13,7 +13,10 @@
       oordeel is met en zonder vlag hetzelfde.
    2. De voorwaarden van voorvoegsel() stuk voor stuk, ook op invoer die de
       beslisser nooit geeft: elke voorwaarde houdt een geval tegen dat zonder
-      haar zou slagen. Nagemaakte basisteksten worden nooit genomen.
+      haar zou slagen. Twee uitzonderingen, waar alleen de reden vastligt: de
+      lusgrens m < n (zonder haar zegt de vangst 'fout' in plaats van
+      'staart') en de vangst zelf (zonder haar gooit de aanroep). Nagemaakte
+      basisteksten worden nooit genomen.
    3. DE DRIELING. Drie echte SQLite-opslagen krijgen per geval dezelfde rij,
       dezelfde cache en een levende waarde uit hetzelfde zaad. De ene ververst
       langs het snelpad ZONDER voorvoegsel (de oude route), de tweede met, de
@@ -21,11 +24,27 @@
       gelijk zijn: jsonNa, rij, versie, cache, levende tekst, antwoord of fout,
       waarschuwingen en de telling van het snelpad. Neemt het nieuwe pad het
       voorvoegsel, dan laat ook het gewone pad dezelfde rij, cache en levende
-      tekst achter. Ruim 20.000 gevallen met een vast zaad, met niet-canonieke
+      tekst achter. 20.000 gevallen met een vast zaad, met niet-canonieke
       getallen, dubbele sleutels, cijfersleutels, verwijderingen, nieuwe
       volgordes, nagemaakte teksten en geneste Proxy's, rawJSON, lijsten met
       een eigen prototype en kaarten zonder prototype.
    4. De echte betaalketen neemt het voorvoegsel bij begin().
+   5. Vervuilde prototypes, in de drieling. Een accessor `vreemd` op
+      Object.prototype zet de vlag van de keuring niet uit. Met `id`, `a` of
+      `b` op Object.prototype of Array.prototype, als tellende accessor of als
+      waarde, weigeren het voorvoegsel en de oude route bij vier soorten
+      basis: een basis die een deelrij is, een ontlede basis, een basis gelijk
+      aan de levende tekst en een basis waarin elk lid anders is. Dat zijn 48
+      gevallen, steeds een naam op een prototype. Oud, nieuw en het gewone
+      pad laten dezelfde rij, cache en levende tekst achter. Een accessor is
+      nog niet gelezen als beslis() terugkomt, en de drie werelden lezen hem
+      even vaak.
+
+   WAT HIER NIET BEWEZEN WORDT
+   Een vervangen ingebouwde methode die het bewijs zelf aanroept, zoals
+   Object.prototype.toString of Array.prototype.join: de open grens in de kop
+   van server/db/collectie-snelpad-bewijs.js. De 20.000 gevallen van deel 3
+   vervuilen geen ingebouwd prototype en zeggen daar niets over.
 
    Draai los: node --test test/collectie-voorvoegsel.test.js
    ========================================================================== */
@@ -131,7 +150,7 @@ test('nagemaakte basisteksten worden nooit genomen', () => {
   assert.equal(bewijs.voorvoegsel('{}', '{"a":1,"b":2}', { a: 1, b: 2 }, {}), true);
 });
 
-test('elke voorwaarde houdt een geval tegen dat zonder haar zou slagen', () => {
+test('elke voorwaarde houdt een geval tegen dat zonder haar zou slagen; bij de lusgrens m < n en bij wat gooit ligt alleen de reden vast', () => {
   const nee = (reden, ...a) => assert.deepEqual(vv(() => bewijs.voorvoegsel(...a)), { ja: false, telling: { [reden]: 1 } }, reden);
   const ja = (...a) => assert.deepEqual(vv(() => bewijs.voorvoegsel(...a)), { ja: true, telling: { genomen: 1 } });
   const ab = { a: 1, b: 2 };
@@ -147,6 +166,20 @@ test('elke voorwaarde houdt een geval tegen dat zonder haar zou slagen', () => {
   nee('prototype', '{"a":1}', '{"a":1,"b":2}', new Proxy(ab, {}), {});
   Object.defineProperty(Array.prototype, 'toJSON', { configurable: true, writable: true, value() { return this; } });
   try { nee('prototype', '{"a":1}', '{"a":1,"b":2}', ab, {}); } finally { delete Array.prototype.toJSON; }
+  /* id, a of b bereikbaar via Array.prototype of Object.prototype, als waarde
+     of als accessor: nee, en de accessor is dan nog niet gelezen. Zonder deze
+     weigering leest mergeVast hem op het lijstje en de kaart hieronder, en
+     wordt het geval genomen. */
+  const kaal = () => ({ n: [], l: [[{}]] });
+  for (const doel of [Object.prototype, Array.prototype]) for (const naam of ['id', 'a', 'b']) {
+    let gelezen = 0;
+    for (const d of [{ writable: true, value: 1 }, { get() { gelezen++; return 1; } }]) {
+      Object.defineProperty(doel, naam, { configurable: true, ...d });
+      try { nee('prototype', '{"n":[]}', '{"n":[],"l":[[{}]]}', kaal(), {}); } finally { delete doel[naam]; }
+    }
+    assert.equal(gelezen, 0, 'de accessor ' + naam + ' is niet gelezen');
+  }
+  ja('{"n":[]}', '{"n":[],"l":[[{}]]}', kaal(), {});               // de tegenproef: zonder vervuiling genomen
   // het begin
   nee('begin', '{"a":2}', '{"a":1,"b":2}', ab, {});
   // de staart: lengte, tekst, en het aantal nieuwe leden
@@ -157,6 +190,10 @@ test('elke voorwaarde houdt een geval tegen dat zonder haar zou slagen', () => {
   ja(tot(4), JSON.stringify(veel), veel, {});                       // acht nieuwe: precies de grens
   nee('staart', tot(3), JSON.stringify(veel), veel, {});            // negen nieuwe: een te veel
   assert.equal(bewijs.MAX_NIEUW, 8);
+  /* De lusgrens m < n. Dit geval slaagt ook zonder haar niet: de staart loopt
+     dan voorbij het eerste lid en de vangst zegt 'fout'. Alleen de reden ligt
+     hier vast. */
+  nee('staart', '{}', '{' + 'x'.repeat(30), ab, {});
   // P === '{' precies als alle leden nieuw zijn
   nee('leden', '{}', '{,"b":2}', ab, {});                          // P is '{' terwijl a niet nieuw is
   nee('leden', '{"x":0}', '{"x":0"a":1,"b":2}', ab, {});            // alle leden nieuw terwijl P meer is
@@ -408,9 +445,9 @@ test('de drieling: oud en nieuw laten na elk geval dezelfde staat achter, en gen
 
 function eenGeval(w, jsonVoor, maak, opties = {}) {
   for (const rol of ['oud', 'nieuw', 'gewoon']) zet(w[rol], K, jsonVoor, maak(rol));
-  const vvVoor = w.nieuw.bewijs.voorvoegselTelling(), uit = {};
+  const vvVoor = w.nieuw.bewijs.voorvoegselTelling(), uit = {}, rond = opties.rond || ((rol, fn) => fn());
   if (opties.voor) opties.voor();
-  try { for (const rol of ['oud', 'nieuw', 'gewoon']) uit[rol] = ververs(w[rol], K); } finally { if (opties.na) opties.na(); }
+  try { for (const rol of ['oud', 'nieuw', 'gewoon']) uit[rol] = rond(rol, () => ververs(w[rol], K)); } finally { if (opties.na) opties.na(); }
   return { ...uit, zei: telVerschil(vvVoor, w.nieuw.bewijs.voorvoegselTelling()) };
 }
 const gelijk = (uit, naam) => assert.deepEqual(uit.nieuw, uit.oud, naam + ': oud en nieuw');
@@ -467,6 +504,73 @@ test('randen: acht nieuwe genomen, negen niet; een vervuild prototype; een lijst
   // en daarna loopt het voorvoegsel gewoon weer
   uit = eenGeval(w, '{"a":1}', () => ({ a: 1, b: 2 }));
   assert.deepEqual(uit.zei, { genomen: 1 }); gelijk(uit, 'gewoon');
+});
+
+test('randen onder een vervuild prototype: een accessor vreemd op Object.prototype zet de vlag niet uit; met id, a of b op Object.prototype of Array.prototype weigert beslis() voor het een accessor leest, en de staat is die van het gewone pad', t => {
+  const w = drieling(t);
+  /* Een accessor `vreemd` op Object.prototype slikte de toewijzing van de
+     keuring in zolang de vlag een lege kaart was: het voorvoegsel nam de
+     tellende Proxy uit de vorige toets dan aan. De vlag is een eigen
+     eigenschap. */
+  let uit = eenGeval(w, '{"a":1,"b":{"l":[{"id":1},{"id":1}]}}', () => {
+    let n = 0;
+    return { a: 1, b: new Proxy({ l: [] }, { get: (d, s, o) => s === 'l' ? (n++ ? [{ id: 1 }, { id: 2 }] : [{ id: 1 }, { id: 1 }]) : Reflect.get(d, s, o) }), c: 2 };
+  }, { voor: () => Object.defineProperty(Object.prototype, 'vreemd', { configurable: true, set() {}, get() { return undefined; } }),
+    na: () => { delete Object.prototype.vreemd; } });
+  assert.deepEqual(uit.zei, { vreemd: 1 }); gelijk(uit, 'een accessor Object.prototype.vreemd');
+  assert.equal(uit.oud.rij.tekst, '{"a":1,"b":{"l":[{"id":1}]},"c":2}', 'het gewone pad klapte de dubbele id in');
+  /* `id`, `a` of `b` op Object.prototype of Array.prototype, als accessor of
+     als waarde, per wereld opnieuw gezet. De accessor geeft de eerste twee
+     lezingen een unieke waarde en daarna steeds dezelfde. De items hebben
+     het veld niet zelf: onder Object.prototype zijn het kaarten (bij `a` of
+     `b` met de andere helft als eigen veld), onder Array.prototype lijsten,
+     en die dragen onder de keuring geen eigen `a` of `b`. Elke vorm met vier
+     soorten basis: een deelrij van de levende leden; een basis waarin lid `c`
+     anders is en die de oude route dus ontleedt; een basis gelijk aan de
+     levende tekst; en een basis waarin elk lid anders is. Dat zijn 48
+     gevallen. Het voorvoegsel en de oude route weigeren, en als beslis()
+     terugkomt is de accessor nog niet gelezen. Daarna loopt in alle drie de
+     werelden het gewone pad, dat de accessor even vaak leest. Alleen `b` op
+     Array.prototype leest niemand: itemSleutel vraagt `b` pas na `a`, en `a`
+     heeft een lijst hier niet. */
+  const staat = x => ({ uit: x.uit, tekst: x.rij.tekst, geschreven: x.geschreven, laatsteJson: x.laatsteJson, live: x.live });
+  let gevallen = 0;
+  for (const doel of [Object.prototype, Array.prototype]) for (const naam of ['id', 'a', 'b']) {
+    const item = (veld, i) => doel === Array.prototype ? [i] : naam === 'id' ? { [veld]: i } : { [naam === 'a' ? 'b' : 'a']: 1, [veld]: i };
+    const oud = () => ({ l: [item('n', 1), item('n', 2)] }), nieuw = () => [item('m', 1), item('m', 2)];
+    for (const [soort, basis, maak] of [
+      ['een deelrij', JSON.stringify({ a: oud() }), () => ({ a: oud(), b: nieuw() })],
+      ['een ontlede basis', JSON.stringify({ a: oud(), c: 5 }), () => ({ a: oud(), c: 6, b: nieuw() })],
+      ['de levende tekst zelf', JSON.stringify({ a: oud() }), () => ({ a: oud() })],
+      ['een basis waarin elk lid anders is', JSON.stringify({ a: oud(), c: 5 }), () => ({ a: { ...oud(), x: 1 }, c: 6 })]]) for (const vorm of ['accessor', 'waarde']) {
+      const geval = (doel === Array.prototype ? 'Array' : 'Object') + '.prototype.' + naam + ' als ' + vorm + ', ' + soort;
+      // de vraag van de oude route zelf: is deze basis een deelrij van de levende leden?
+      const leden = Object.entries(maak()).map(([s, v]) => [s, JSON.stringify(v)]);
+      assert.equal(bewijs.deelrij(basis, leden.map(([s]) => s), new Map(leden)) !== null, soort === 'een deelrij' || soort === 'de levende tekst zelf', geval);
+      const gelezen = {}, naBeslis = {};
+      uit = eenGeval(w, basis, maak, {
+        rond(rol, fn) {
+          let n = 0;
+          const snelpad = w[rol].snelpad, beslis = snelpad.beslis;
+          snelpad.beslis = a => { const stand = beslis(a); naBeslis[rol] = n; return stand; };
+          Object.defineProperty(doel, naam, vorm === 'accessor' ? { configurable: true, get() { n++; return n <= 2 ? 'u' + n : 'zelfde'; } }
+            : { configurable: true, writable: true, value: 'p' });
+          try { return fn(); } finally { delete doel[naam]; snelpad.beslis = beslis; gelezen[rol] = n; }
+        } });
+      gevallen++;
+      assert.deepEqual(uit.zei, { prototype: 1 }, geval + ': het voorvoegsel weigerde'); gelijk(uit, geval);
+      assert.deepEqual(uit.oud.telling, { prototype: 1 }, geval + ': de oude route weigerde');
+      assert.deepEqual(staat(uit.gewoon), staat(uit.nieuw), geval + ': het gewone pad laat dezelfde rij, cache en levende tekst achter');
+      if (vorm !== 'accessor') continue;
+      assert.deepEqual(naBeslis, { oud: 0, nieuw: 0, gewoon: 0 }, geval + ': beslis() las de accessor niet');
+      assert.equal(gelezen.gewoon > 0, !(doel === Array.prototype && naam === 'b'), geval + ': het gewone pad las de accessor ' + gelezen.gewoon + ' keer');
+      assert.deepEqual(gelezen, { oud: gelezen.gewoon, nieuw: gelezen.gewoon, gewoon: gelezen.gewoon }, geval + ': evenveel lezingen als zonder snelpad');
+      // het geval waar deze toets mee begon: hier ligt ook de tekst vast
+      if (doel === Object.prototype && naam === 'id' && soort === 'een deelrij')
+        assert.equal(uit.gewoon.rij.tekst, '{"a":{"l":[{"n":2}]},"b":[{"m":1},{"m":2}]}', 'het gewone pad klapte de lijst in');
+    }
+  }
+  assert.equal(gevallen, 48);
 });
 
 /* ====================== 4. de echte betaalketen ====================== */

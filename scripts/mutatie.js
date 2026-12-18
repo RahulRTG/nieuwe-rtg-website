@@ -803,6 +803,11 @@ const EIGEN_MODULE = new Map([
      requirezoeker zou het plan dus nooit muteren; hier staan alle drie de
      bronnen van de codec, het hart eerst. */
   ['deelrijen-opslag.test.js', ['server/db/deelrijen.js', 'server/db/deelrijen-plan.js', 'server/db/kv-lezer.js']],
+  /* Haar tweede deel laadt de opslag via server/db en de kill-kinderen; de
+     requirezoeker vond dan de botsingsteller en de kluis in plaats van de
+     bedrading. Hier staat wat zij werkelijk beproeft, de nieuwe bron eerst. */
+  ['deelrijen-sqlite.test.js', ['server/db/sqlite-deelrijen.js', 'server/db/deelrijen-migratie.js', 'scripts/deelrijen-terug.js',
+    'server/db/sqlite-save.js', 'server/db/sqlite-saveplan.js', 'server/db/sqlite-poll.js', 'server/db/sqlite.js']],
   // This test executes the browser language loader in a VM, not through require.
   ['i18n-dictionary.test.js', ['public/shared/i18n.js']],
   // De spraakpresentatie gebruikt een browserfixture, geen API-antwoord.

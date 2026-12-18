@@ -16,13 +16,14 @@
      - een besluit is een eindpunt: een afgehandeld voorstel opnieuw beslissen
        geeft 409, zoals in agent.js.
 
-   DE UITGANG IS NOG NIET AANGESLOTEN, en dat staat in het antwoord in plaats van
-   dat het verzwegen wordt. Goedkeuren zet het voorstel op `goedgekeurd`; de
-   overdracht aan De Salon, RTMAIL of de website-maker komt als die eigenaar een
-   functie aanreikt (`uitgangen` hieronder, door injectie, nooit door require:
-   dan zou dit domein een onverklaarde rand naar een ander krijgen). Tot dan is
-   `uitgevoerd` false met de reden erbij. Een `extern`-voorstel is per besluit
-   een concept dat de ondernemer zelf plaatst (MARKETING.md par. 3.1).
+   DE UITGANG. Goedkeuren zet het voorstel op `goedgekeurd` en geeft het aan de
+   eigenaar van zijn uitgang. Die eigenaren worden aangereikt (`uitgangen`
+   hieronder, door injectie, nooit door require: dan zou dit domein een
+   onverklaarde rand naar een ander krijgen); de routelaag doet dat in
+   routes/supplier/marketing-uitgangen.js. Zegt de uitgang wat hij deed, dan
+   staat dat in `uitkomst`; weigert hij, of is er geen, dan is `uitgevoerd`
+   false met de reden erbij -- nooit verzwegen. Een `extern`-voorstel is per
+   besluit een concept dat de ondernemer zelf plaatst (MARKETING.md par. 3.1).
 
    De huisregels houden goedkeuren tegen (./vorm.js toets). Opslaan als voorstel
    mag wel, met de treffers erbij: anders kan een agent een fout niet tonen en
@@ -41,7 +42,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal }) => {
   const openVan = (rij) => rij.filter((v) => v.status === 'wacht').length;
   /* Elke stap op de balie een regel in het geketende journaal (./journaal.js). */
   const noteer = (code, v, stap, wie) => journaal && journaal.noteer(code,
-    { soort: 'balie', stap, voorstel: v.id, uitgang: v.uitgang, status: v.status, concept: journaal.afdruk(v.concept), door: wie });
+    { soort: 'balie', stap, voorstel: v.id, uitgang: v.uitgang, status: v.status, uitgevoerd: !!v.uitgevoerd, concept: journaal.afdruk(v.concept), door: wie });
 
   function lijst(code) {
     const rij = eigen.kijk('marketingbalie')[code] || [];
@@ -76,7 +77,9 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal }) => {
     return { ok: true, voorstel: v };
   }
 
-  function beslis(code, body, door) {
+  /* `ctx` gaat ongezien door naar de uitgang (de route geeft de zaak en de
+     manager mee); de balie zelf leest er niets uit. */
+  function beslis(code, body, door, ctx) {
     const b = body || {};
     const rij = eigen.kijk('marketingbalie')[code] || [];
     const v = rij.find((x) => x.id === String(b.id || ''));
@@ -111,8 +114,9 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal }) => {
     v.besluit = { door: wie, op: datum().toISOString() };
     const overdracht = typeof uit[v.uitgang] === 'function' ? uit[v.uitgang] : null;
     if (overdracht) {
-      const r = overdracht(code, v) || {};
+      const r = overdracht(code, v, ctx) || {};
       v.uitgevoerd = !!r.ok;
+      v.uitkomst = r.ok ? (scho(r.uitkomst, 200) || null) : null;
       v.uitgangReden = r.ok ? null : scho(r.error || 'de uitgang weigerde', 200);
     } else {
       v.uitgevoerd = false;

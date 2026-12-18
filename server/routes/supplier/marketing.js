@@ -14,7 +14,9 @@
 
 module.exports = (kern) => {
   const { app, db, save, schoon, supplierAuth, managerOnly } = kern;
-  const marketing = require('../../kern/marketing')({ db, save, schoon });
+  /* De uitgangen (De Salon, RTMAIL, de website) worden hier aangereikt; zie ./marketing-uitgangen.js. */
+  const uitgangen = require('./marketing-uitgangen')(kern);
+  const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
@@ -41,7 +43,7 @@ module.exports = (kern) => {
 
   app.post('/api/supplier/marketing/balie/beslis', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    antwoord(res, marketing.balie.beslis(req.supplier.code, req.body, wie(req)));
+    antwoord(res, marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor }));
   });
 
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */

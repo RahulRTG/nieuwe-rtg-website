@@ -77,7 +77,8 @@ test('actorwissing herschrijft atomair, behoudt metadata en teller, en laat geen
   const v = p.lees('apiSpoor'); assert.equal(v.eigenMeta, 'blijft'); assert.equal(v.commandJournaalTotaal, 3);
   assert.equal(v.commandJournaal[0].actor, 'gewist'); assert.equal(v.commandJournaal.at(-1).actie, 'wissing in het spoor');
   assert.ok(!JSON.stringify(p.conn.prepare('SELECT * FROM audit_rij').all()).includes('te-wissen'));
-  assert.ok(!JSON.stringify(p.conn.prepare('SELECT * FROM kv').all()).includes('te-wissen'));
+  // elke collectie samengesteld (server/db/kv-lezer.js), ook de leden die in kv_deel staan
+  assert.ok(!JSON.stringify(require('../server/db/kv-lezer').kvTeksten(p.conn, p.kluis)).includes('te-wissen'));
 });
 
 test('losse schrijvers bouwen op dezelfde SQL-kop; een lopende bundel verliest de externe regel niet', async t => {

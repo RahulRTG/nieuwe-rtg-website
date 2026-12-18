@@ -41,8 +41,8 @@ function verseOpslag(env) {
   const opSchijf = (naam) => {
     const d = new DatabaseSync(path.join(TMP, 'store.db'));
     try {
-      const rij = d.prepare('SELECT val, deleted FROM kv WHERE key = ?').get(naam);
-      return rij && !rij.deleted ? JSON.parse(kluis.ontsleutel(rij.val)) : null;
+      const tekst = require(path.join(WORTEL, 'server/db/kv-lezer')).leesKvTekst(d, naam, kluis);
+      return tekst == null ? null : JSON.parse(tekst);
     } finally { d.close(); }
   };
   const externeTombstone = (naam) => {

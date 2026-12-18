@@ -23,7 +23,7 @@ function proef(t) {
   sqlite.saveSqlite(true);
   sqlite.startSqliteSync();
   const ander = new DatabaseSync(path.join(map, 'store.db'));
-  const lees = naam => JSON.parse(ander.prepare('SELECT val FROM kv WHERE key=?').get(naam).val);
+  const lees = naam => JSON.parse(require('../server/db/kv-lezer').leesKvTekst(ander, naam));
   const schrijfSamen = wijzigingen => {
     ander.exec('BEGIN IMMEDIATE');
     try {

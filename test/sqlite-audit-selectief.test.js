@@ -21,7 +21,7 @@ function proef(t) {
   const conn = new DatabaseSync(path.join(dir, 'store.db'));
   const lees = key => {
     const meta = conn.prepare('SELECT * FROM audit_meta WHERE naam=?').get(key);
-    if (!meta) return JSON.parse(conn.prepare('SELECT val FROM kv WHERE key=?').get(key).val);
+    if (!meta) return JSON.parse(require('../server/db/kv-lezer').leesKvTekst(conn, key));
     const lijst = conn.prepare('SELECT waarde FROM audit_rij WHERE naam=? ORDER BY nr').all(key).map(r => JSON.parse(r.waarde));
     if (key === 'handelingLog') return lijst.reverse();
     return { ...JSON.parse(meta.extra), commandJournaal: lijst, commandJournaalTotaal: meta.totaal };

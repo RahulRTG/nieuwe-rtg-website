@@ -20,7 +20,8 @@ function setup(t, enc = '') {
     store.put('evidence', id, { id, value: { tekst: 'bewijs '.repeat(200), n: 1 } });
     ledger.append({ boundary: 'trust:opslag', evidenceRecordId: id, inputHash: 'hash-' + id });
   };
-  const leesTekst = () => p.kluis.ontsleutel(p.conn.prepare('SELECT val FROM kv WHERE key=?').get('trustEvidence').val);
+  // via kv-lezer: is trustEvidence omgezet (server/db/deelrijen.js), dan is de val alleen een kopregel
+  const leesTekst = () => require('../server/db/kv-lezer').leesKvTekst(p.conn, 'trustEvidence', p.kluis);
   const tracker = require('../server/db/mutatietracker');
   const verwacht = () => tracker.serialiseerVoorOpslag(p.db.data.trustEvidence);
   const exec = DatabaseSync.prototype.exec, prepare = DatabaseSync.prototype.prepare, sql = [];

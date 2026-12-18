@@ -518,7 +518,7 @@ test('N2: een oude bevroren kopie in commBerichten komt via /api/comm/gesprek ni
     d.close();
   }
   assert.ok(kv, 'de opslag van de communicatiekern is gevonden');
-  const lees = k => JSON.parse(kluis.ontsleutel(kv.prepare('SELECT val FROM kv WHERE key = ?').get(k).val));
+  const lees = k => JSON.parse(require('../server/db/kv-lezer').leesKvTekst(kv, k, kluis));
   const gesprek = lees('commGesprekken').find(g => (g.deelnemers || []).includes(kB) && (g.deelnemers || []).includes(kC));
   assert.ok(gesprek, 'het gesprek tussen B en C staat in de opslag');
   const berichten = lees('commBerichten');

@@ -29,7 +29,7 @@ test('koude doosstart weigert de actuele reisketen zonder dossier, mutatie of jo
   let srv, dodeCloud;
   function opgeslagen(naam) {
     const db = new DatabaseSync(path.join(map, 'store.db'), { readOnly: true });
-    try { return db.prepare('SELECT val FROM kv WHERE key = ?').get(naam)?.val || null; }
+    try { return require('../server/db/kv-lezer').leesKvTekst(db, naam) || null; }
     finally { db.close(); }
   }
   try {

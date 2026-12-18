@@ -39,7 +39,7 @@ for(const store of ['json','sqlite']) for(const geval of gevallen)
     else {
       const conn=new(require('node:sqlite').DatabaseSync)(path.join(map,'store.db'),{readOnly:true});
       try {vast=Object.fromEntries(['bankregie','kantoorAudit'].map(k=>[
-        k,JSON.parse(conn.prepare('SELECT val FROM kv WHERE key=? AND deleted=0').get(k)?.val||'null')]));}
+        k,JSON.parse(require('../server/db/kv-lezer').leesKvTekst(conn,k)||'null')]));}
       finally{conn.close();}
     }
     const duurzaam={besluit:geval.waarde(vast.bankregie||{}),

@@ -65,7 +65,6 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { DatabaseSync } = require('node:sqlite');
 const { startServer, stop, wachtOpWaarde } = require('./helper');
 
 const NORA = 'nora@rtg.example', NORA_WW = 'werk';   // zaaiset: twee werkplekken
@@ -230,8 +229,8 @@ test('5. een geslaagde inlog op de ene deur begint de telling van adres plus acc
 function kvRijen(dir) {
   const bestand = path.join(dir, 'store.db');
   if (!fs.existsSync(bestand)) return [];
-  const kv = new DatabaseSync(bestand, { readOnly: true });
-  try { return kv.prepare('SELECT key, val FROM kv').all(); } finally { kv.close(); }
+  // samengesteld (server/db/kv-lezer.js): ook de leden van een omgezette collectie, die in kv_deel staan
+  return require('../server/db/kv-lezer').kvTeksten(bestand).map(r => ({ key: r.key, val: r.tekst }));
 }
 function bruteForceVan(dir, ip) {
   const rij = kvRijen(dir).find(r => r.key === 'techniek');

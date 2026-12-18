@@ -11,9 +11,10 @@ module.exports = (t, data = {}, enc = '') => {
   const p = require('../../server/db');
   p.db.data = { handelingLog: [], apiSpoor: {}, ander: { waarde: 1 }, ...data }; p.save();
   const conn = new DatabaseSync(path.join(dir, 'store.db')), kluis = require('../../server/kluis');
+  const { leesKvTekst } = require('../../server/db/kv-lezer'); // een omgezette collectie is in kv alleen een kopregel
   const lees = naam => {
     const m = conn.prepare('SELECT * FROM audit_meta WHERE naam=?').get(naam);
-    if (!m) return JSON.parse(kluis.ontsleutel(conn.prepare('SELECT val FROM kv WHERE key=?').get(naam).val));
+    if (!m) return JSON.parse(leesKvTekst(conn, naam, kluis));
     const l = conn.prepare('SELECT waarde FROM audit_rij WHERE naam=? ORDER BY nr').all(naam).map(r => JSON.parse(kluis.ontsleutel(r.waarde)));
     return ['handelingLog', 'securityLog'].includes(naam) ? l.reverse() : { ...JSON.parse(kluis.ontsleutel(m.extra)), commandJournaal: l, commandJournaalTotaal: m.totaal };
   };

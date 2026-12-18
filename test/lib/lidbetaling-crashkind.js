@@ -38,9 +38,10 @@ if (fase === 'heen') {
 
 const lezer = new DatabaseSync(path.join(process.env.RTG_DATA_DIR, 'store.db'), { readOnly: true });
 const kluis = require('../../server/kluis');
+const { leesKvTekst } = require('../../server/db/kv-lezer'); // ook trustEvidence, ook als die omgezet is
 const lees = key => {
-  const rij = lezer.prepare('SELECT val FROM kv WHERE key=? AND deleted=0').get(key);
-  return rij ? JSON.parse(kluis.ontsleutel(rij.val)) : null;
+  const tekst = leesKvTekst(lezer, key, kluis);
+  return tekst == null ? null : JSON.parse(tekst);
 };
 const saves = [], commits = [];
 let meet = false, vreemdeScans = 0, providerAanroepen = 0, nevenwerk = 0;

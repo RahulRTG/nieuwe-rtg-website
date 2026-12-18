@@ -518,6 +518,11 @@ test('samenstellen faalt gesloten op elk ontbrekend of los stuk', () => {
     ['dubbel id', kop, met(rs => rs.push({ ...r('kaart', 'a')(rs), volg: 9 })), /kloppen niet/],
     ['een rij die twee leden smokkelt', kop, met(rs => { r('kaart', 'a')(rs).val = '1,"x":3'; }), /geen lid/],
     ['een lijstrij die twee leden smokkelt', kop, met(rs => { r('lijst', '0')(rs).val = '1,7'; }), /geen lid/],
+    // evenveel leden als rijen: de rij van a zet b nog eens, met een andere waarde
+    ['een kaartrij die een ander bestaand lid overschrijft', kop, met(rs => { r('kaart', 'a')(rs).val = '1,"b":9'; }), /geen lid/],
+    ['een lijstrij die de lijst sluit en heropent', kop, met(rs => { r('lijst', '0')(rs).val = '1],"kaart":[2'; }), /geen lid/],
+    ['een rij die geen JSON is', kop, met(rs => { r('kaart', 'b')(rs).val = '{'; }), /geen lid/],
+    ['een lege rij', kop, met(rs => { r('lijst', '1')(rs).val = ''; }), /geen lid/],
     ['kop noemt een onbekend deel', D.maakKop(1, ['kaart', 'lijst', 'diep.kaart', 'nergens']), basis, /past niet/],
     ['skeletcontainer niet leeg', kop, met(rs => { r('#', '#')(rs).val = '{"kaart":{"a":0},"lijst":[],"diep":{"kaart":{}}}'; }), /past niet/],
     ['skeletcontainer van het verkeerde type', kop, met(rs => { r('#', '#')(rs).val = '{"kaart":[],"lijst":[],"diep":{"kaart":{}}}'; }), /past niet/],
@@ -639,6 +644,11 @@ test('kv-lezer zonder registratie faalt gesloten op een skelet dat niet past', (
   for (const [wat, lees, fout] of gevallen) assert.throws(lees, fout, wat);
   // een gave omgezette collectie leest dezelfde lezer gewoon
   assert.equal(met('proefNest', nest, '{"kaart":{},"lijst":[],"diep":{"kaart":{},"lijst":[]}}')(), JSON.stringify(nest));
+  // ook zonder registratie is een rij precies een lid: de rij van a kan b niet overschrijven
+  const o = opslag(m);
+  bewaar(m, o, 'proefKaart', { a: 1, b: 2 });
+  o.db.prepare("UPDATE kv_deel SET val = ? WHERE sleutel = 'proefKaart' AND id = 'a'").run('1,"b":9');
+  assert.throws(() => kaal.lezer.leesKvTekst(o.db, 'proefKaart'), /geen lid/);
 });
 
 test('kv-lezer leest kop en rijen uit een momentopname (via een pad of een open verbinding), ook als er tussendoor een commit landt', () => {

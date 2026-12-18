@@ -59,9 +59,10 @@ const fout = (sleutel, wat) => new Error('deelrijen: ' + sleutel + ': ' + wat);
 /* Kopregel + rijen -> { tekst, memo }. `open(deel, id, val)` ontsleutelt een
    rij gebonden aan zijn plek. Elke controle faalt gesloten: een ontbrekend
    skelet, een deel dat niet leeg op zijn plek staat, rijen die niet in
-   volgorde of buiten de kopregel staan. De container wordt als tekst gebouwd
-   en een keer geparsed; nooit id voor id toegewezen, zodat ook '__proto__'
-   een eigen sleutel blijft. `defs` null (zonder registratie: kv-lezer, de
+   volgorde of buiten de kopregel staan, een rij die niet precies een
+   JSON-waarde is. Elke rij wordt los ontleed en de kaart komt uit
+   Object.fromEntries: zo kan een rij geen tweede lid meedragen en blijft ook
+   '__proto__' een eigen sleutel. `defs` null (zonder registratie: kv-lezer, de
    terugrol): de soort is de lege container die het skelet op het pad draagt. */
 function uitSkelet(w, naam) {
   const pad = naam === '' ? [] : naam.split('.');
@@ -86,17 +87,15 @@ function samenstel(sleutel, kop, defs, rijen, open) {
     const g = (groep.get(naam) || []).sort((a, b) => a.volg - b.volg), rij = new Map();
     groep.delete(naam);
     let max = -1;
-    const stukken = g.map((r, i) => {
+    const leden = g.map((r, i) => {
       if (!Number.isSafeInteger(r.volg) || r.volg <= max || rij.has(r.id) || (lijst && (r.id !== String(i) || r.volg !== i)))
         throw fout(sleutel, 'rijen van ' + JSON.stringify(naam) + ' kloppen niet');
       const t = open(naam, r.id, r.val);
       rij.set(r.id, { t, v: r.volg });
       max = r.volg;
-      return lijst ? t : JSON.stringify(r.id) + ':' + t;
+      try { return lijst ? JSON.parse(t) : [r.id, JSON.parse(t)]; } catch (e) { throw fout(sleutel, 'een rij van ' + JSON.stringify(naam) + ' is geen lid'); }
     });
-    const c = JSON.parse(lijst ? '[' + stukken.join(',') + ']' : '{' + stukken.join(',') + '}');
-    if ((lijst ? c : Object.keys(c)).length !== g.length) throw fout(sleutel, 'een rij van ' + JSON.stringify(naam) + ' is geen lid');
-    p.h[p.k] = c;
+    p.h[p.k] = lijst ? leden : Object.fromEntries(leden);
     memo.delen.set(naam, { rij, max });
   }
   if (groep.size) throw fout(sleutel, 'rijen buiten de kopregel');

@@ -26,7 +26,7 @@ test('iedere handenvrijcontroller gebruikt uitsluitend de centrale presentatie',
 
 test('iedere directe Metgezel-host declareert de centrale Samen- en Handenvrijbronnen', () => {
   const hosts=[];(function loop(map){for(const e of fs.readdirSync(map,{withFileTypes:true})){const p=path.join(map,e.name);if(e.isDirectory())loop(p);else if(e.name.endsWith('.html')){const s=fs.readFileSync(p,'utf8');if(s.includes('/shared/metgezel.js')||s.includes('../shared/metgezel.js'))hosts.push([p,s]);}}})(path.join(root,'public'));
-  assert.equal(hosts.length,261);
+  assert.equal(hosts.length,262);
   for(const [pad,s] of hosts){const volledig=s.includes('/ds/rtg-ds.css')||s.includes('/ds/bediening.css');const minimaal=s.includes('/ds/tokens.css')&&s.includes('/ds/componenten/samen.css')&&s.includes('/ds/componenten/handenvrij.css');assert.ok(volledig||minimaal,pad);}
 });
 

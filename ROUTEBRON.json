@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-12T05:04:30.130Z",
-  "commit": "fd0953d7a",
+  "op": "2026-12-19T01:14:30.910Z",
+  "commit": "51fbc0dbc",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2188,6 +2188,12 @@
     "server/kern/marechaussee-ai.js",
     "server/kern/marechaussee.js",
     "server/kern/marina.js",
+    "server/kern/marketing/agents.js",
+    "server/kern/marketing/balie.js",
+    "server/kern/marketing/dossier.js",
+    "server/kern/marketing/index.js",
+    "server/kern/marketing/journaal.js",
+    "server/kern/marketing/vorm.js",
     "server/kern/markt.js",
     "server/kern/markt/handel.js",
     "server/kern/markt/handel/chat.js",
@@ -3752,6 +3758,7 @@
     "server/lib/idemsleutels-loop-fabric.js",
     "server/lib/idemsleutels-magnaatleven.js",
     "server/lib/idemsleutels-mall-living.js",
+    "server/lib/idemsleutels-marketing.js",
     "server/lib/idemsleutels-media.js",
     "server/lib/idemsleutels-move.js",
     "server/lib/idemsleutels-neiging.js",
@@ -3916,6 +3923,7 @@
     "server/lib/mutatiecontracten-makerslus.js",
     "server/lib/mutatiecontracten-mall-aanvraag.js",
     "server/lib/mutatiecontracten-mall-living.js",
+    "server/lib/mutatiecontracten-marketing.js",
     "server/lib/mutatiecontracten-move.js",
     "server/lib/mutatiecontracten-muziekfeed.js",
     "server/lib/mutatiecontracten-naargast.js",
@@ -4149,6 +4157,7 @@
     "server/opzet/inzagespoor.js",
     "server/opzet/kaartpayout.js",
     "server/opzet/kaartwebhooks.js",
+    "server/opzet/kanalentoegang.js",
     "server/opzet/kantoordeur.js",
     "server/opzet/kern-geldbeleid.js",
     "server/opzet/kern-geldketen.js",
@@ -4857,6 +4866,8 @@
     "server/routes/supplier/kassa/verkoop.js",
     "server/routes/supplier/ketenchat.js",
     "server/routes/supplier/keuken.js",
+    "server/routes/supplier/marketing-uitgangen.js",
+    "server/routes/supplier/marketing.js",
     "server/routes/supplier/menukaart.js",
     "server/routes/supplier/modebezorg.js",
     "server/routes/supplier/moedertaal.js",
@@ -5326,6 +5337,7 @@
     "server/kern/magnaat-leven",
     "server/kern/magnaatwereld",
     "server/kern/mall",
+    "server/kern/marketing",
     "server/kern/markt",
     "server/kern/markt/handel",
     "server/kern/mediaos",
@@ -5430,6 +5442,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -5976,6 +5989,9 @@
      "pad": "server/kern/mall"
     },
     {
+     "pad": "server/kern/marketing"
+    },
+    {
      "pad": "server/kern/markt"
     },
     {
@@ -6477,7 +6493,7 @@
     "git log -1 --format=%cI",
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 22
   }
  },
  "vergelekenMet": {
@@ -6493,9 +6509,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5644,
+  "routerRoutes": 5650,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5640,
+  "routerRoutesMetBestand": 5646,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4897,
@@ -6503,7 +6519,7 @@
   "waarvanVerouderd": 18,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 725,
+  "alleenRouter": 731,
   "alleenBron": 335,
   "toetsbaarPct": 87.1
  },
@@ -11547,6 +11563,12 @@
   "POST /api/supplier/marina/service",
   "POST /api/supplier/marina/service/status",
   "POST /api/supplier/marina/vertrek",
+  "POST /api/supplier/marketing/agent",
+  "POST /api/supplier/marketing/balie",
+  "POST /api/supplier/marketing/balie/beslis",
+  "POST /api/supplier/marketing/balie/voorstel",
+  "POST /api/supplier/marketing/dossier",
+  "POST /api/supplier/marketing/dossier/zet",
   "POST /api/supplier/markt/ai",
   "POST /api/supplier/markt/antwoord",
   "POST /api/supplier/markt/chat",
@@ -40815,6 +40837,42 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/supplier/marketing/agent",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 50,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/balie",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 34,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/balie/beslis",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 44,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/balie/voorstel",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 39,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/dossier",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 24,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/dossier/zet",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 29,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/supplier/markt/ai",
    "bestand": "server/routes/markt.js",
    "regel": 61,
@@ -42455,7 +42513,7 @@
   {
    "route": "POST /api/supplier/salon/deal",
    "bestand": "server/routes/supplier/salon/publiceren.js",
-   "regel": 72,
+   "regel": 88,
    "samengesteld": false
   },
   {
@@ -42473,13 +42531,13 @@
   {
    "route": "POST /api/supplier/salon/poll",
    "bestand": "server/routes/supplier/salon/publiceren.js",
-   "regel": 74,
+   "regel": 90,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/salon/post",
    "bestand": "server/routes/supplier/salon/publiceren.js",
-   "regel": 7,
+   "regel": 37,
    "samengesteld": false
   },
   {

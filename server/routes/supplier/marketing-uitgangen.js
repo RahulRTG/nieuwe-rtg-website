@@ -1,0 +1,75 @@
+/* DE UITGANGEN VAN DE MARKETINGBALIE (MARKETING.md par. 1.2 en 4).
+
+   Een goedgekeurd voorstel gaat naar de bestaande eigenaar van zijn uitgang.
+   Die eigenaren worden hier, in de routelaag, aan de motor aangereikt -- de
+   motor in kern/marketing/ requiret ze niet, zodat het marketingdomein geen
+   onverklaarde rand naar De Salon, RTMAIL of de website-maker krijgt.
+
+   ELKE UITGANG DOET WAT HIJ ZEGT EN NIET MEER:
+
+     salon    plaatst de post, via dezelfde functie als /api/supplier/salon/post
+              (plaats() in ./salon/publiceren.js, klaar() in ./salon.js, beide
+              aangereikt door ../supplier-deel2.js): zelfde voorwaarden, zelfde
+              lengte, zelfde melding aan de volgers. Staat de Salon uit of is het profiel niet
+              compleet, dan weigert hij met die reden.
+     rtmail   zet een CONCEPT in het postvak van de zaak. Het verstuurt niets:
+              er zijn nog geen ontvangers (segmenten volgen, MARKETING.md par.
+              3.2), en wie het verstuurt is de manager in RTMAIL.
+     website  zet een kop en een tekst onder aan het concept van de eerste site
+              van de zaak. Het publiceert niets: naar buiten brengen blijft de
+              knop van de leiding in de website-maker (routes/zaakweb.js).
+
+   De uitkomst zegt welke van die drie er gebeurde, in woorden die kloppen. */
+'use strict';
+
+module.exports = (kern, deuren) => {
+  /* De smalle ingang uit server/opzet/kanalentoegang.js: alleen een concept,
+     nooit verzenden of publiceren. */
+  const { zaakKanalen } = kern;
+  const salonPost = (deuren && deuren.salon) || null;
+
+  /* "Onderwerp: ..." op de eerste regel (zoals de Email Writer het zet) wordt
+     het onderwerp; anders is de eerste regel het onderwerp. */
+  function mailDelen(concept) {
+    const regels = String(concept || '').split('\n');
+    const eerste = regels[0] || '';
+    const m = /^onderwerp:\s*(.*)$/i.exec(eerste);
+    if (m) return { onderwerp: m[1].trim(), tekst: regels.slice(1).join('\n').trim() };
+    return { onderwerp: eerste.trim().slice(0, 160), tekst: String(concept || '').trim() };
+  }
+
+  /* "# Kop" op de eerste regel (zoals de Page Updater het zet) wordt een kopblok. */
+  function paginaBlokken(concept) {
+    const regels = String(concept || '').split('\n');
+    const m = /^#\s+(.*)$/.exec(regels[0] || '');
+    const tekst = (m ? regels.slice(1) : regels).join('\n').trim();
+    const blokken = [];
+    if (m) blokken.push({ type: 'kop', tekst: m[1].trim() });
+    if (tekst) blokken.push({ type: 'tekst', tekst });
+    return blokken;
+  }
+
+  const salon = (code, v, aanroep) => {
+    const zaak = aanroep && aanroep.supplier;
+    if (!zaak || zaak.code !== code) return { error: 'de zaak van dit voorstel is niet bekend' };
+    if (!salonPost) return { error: 'De Salon is niet aangereikt aan de balie' };
+    const nee = salonPost.klaar(zaak);
+    if (nee) return { error: nee.error };
+    const r = salonPost.plaats(zaak, aanroep.actor, { text: v.concept });
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'geplaatst op De Salon' };
+  };
+
+  const mail = (code, v) => {
+    const r = zaakKanalen.mailConcept(code, mailDelen(v.concept));
+    return r.error ? { error: r.error }
+      : { ok: true, uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };
+  };
+
+  const website = (code, v, aanroep) => {
+    const r = zaakKanalen.siteConcept(code, paginaBlokken(v.concept), (aanroep && aanroep.actor && aanroep.actor.name) || null);
+    return r.error ? { error: r.error }
+      : { ok: true, uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
+  };
+
+  return { salon, rtmail: mail, website, mailDelen, paginaBlokken };
+};

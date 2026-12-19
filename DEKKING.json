@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-12T04:55:23.579Z",
-    "commit": "df77286c43b32b2f65eaa868842e72770e5f7d8b",
+    "op": "2026-12-18T21:28:54.466Z",
+    "commit": "fcd776267b6eefad5de09e22e5cf2e4b2d6723b0",
     "broncommit": null,
-    "routesToen": 5644
+    "routesToen": 5650
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,44 +12,44 @@
     "aantalBestanden": 8,
     "bestanden": [
       {
-        "pad": "makers-appstore-route-observations.log",
-        "bytes": 45966,
-        "sha256": "1ff76f4deeabb9e1b2d602301f919c02139af457ef2b846e8e1e7011754d288f"
-      },
-      {
-        "pad": "appmedia-integration-route-observations.log",
-        "bytes": 271764,
-        "sha256": "69fb1e12f2c324396ba117eec6794cb9023418d125b4c1e48900b434861c2930"
+        "pad": "routejournaal.log",
+        "bytes": 223,
+        "sha256": "8b0d5d298ccf046cd918ed9a7cb4b26bd2d95066fac5626c35d3e10f59fb28ee"
       },
       {
         "pad": "routejournaal.log",
-        "bytes": 632992,
-        "sha256": "ba1af7544edf796b805eaf67ddd47b8de3ffb0bc29dce0cacefa1db4d46b5055"
+        "bytes": 4407,
+        "sha256": "81b047317ea9e777be99c0309b4c3c23d68212838eb8fd5034924cf276245af3"
       },
       {
         "pad": "routejournaal.log",
-        "bytes": 1554018,
-        "sha256": "045a8145d39a6ed6347fce72e08b5a702c836d2d00045404125e8dc6185974aa"
+        "bytes": 732338,
+        "sha256": "ad86bc1f10ad9d7416bf9fd0c97d83f317506bab19ca6a8e87e868adadac6054"
       },
       {
         "pad": "routejournaal.log",
-        "bytes": 970150,
-        "sha256": "f67e470f95278c45b17b263db87ea93ff56406bfa75673798c02c5b4665b8b3f"
+        "bytes": 605184,
+        "sha256": "025df39abe54599a6db4e0736661b9a4a98ea55e52319ff878f41a39457a3c72"
       },
       {
         "pad": "routejournaal.log",
-        "bytes": 629806,
-        "sha256": "47ac68003dac54360f948954c7c087b156db0678e813eeab597cd7513fc7a034"
+        "bytes": 987284,
+        "sha256": "040188507d65c51fb70ab7ad2ffdb8ce68cd5f713dbd8b1f04c86f8f2a4dbb3e"
       },
       {
-        "pad": "appmedia-pg-http-routes.log",
-        "bytes": 58734,
-        "sha256": "a5bf1a9b802ca7b0fd5318cda16dc86eeb6a8431e8df6c64c25e9ef70d36a1df"
+        "pad": "routejournaal.log",
+        "bytes": 1499830,
+        "sha256": "2eb6e6b403d3b926d6336ee3c65fbce3d9ec1e2931159f1c36b17f2663310a67"
       },
       {
-        "pad": "main-release-travel-route-observations.log",
-        "bytes": 23901,
-        "sha256": "5404587ecdded17a891aedf8c860579f35fc17a8c6e0aabad5dc0600419d9456"
+        "pad": "routejournaal.log",
+        "bytes": 3829266,
+        "sha256": "db9861383fc09150153332abeb0fcfc1973ea572fae948648ce669d72bb1f0bc"
+      },
+      {
+        "pad": "marketing-route-observations.log",
+        "bytes": 1739,
+        "sha256": "af739177d0daa5a8c6ba6103242d785f1eba0b2888648478d00a39c7880e250f"
       }
     ],
     "suiteStatus": null
@@ -4789,6 +4789,12 @@
     "POST /api/supplier/marina/service",
     "POST /api/supplier/marina/service/status",
     "POST /api/supplier/marina/vertrek",
+    "POST /api/supplier/marketing/agent",
+    "POST /api/supplier/marketing/balie",
+    "POST /api/supplier/marketing/balie/beslis",
+    "POST /api/supplier/marketing/balie/voorstel",
+    "POST /api/supplier/marketing/dossier",
+    "POST /api/supplier/marketing/dossier/zet",
     "POST /api/supplier/markt/ai",
     "POST /api/supplier/markt/antwoord",
     "POST /api/supplier/markt/chat",

@@ -16718,6 +16718,27 @@
         "Gebruik Verkoopwegen en retouren op mobiel en desktop met toetsenbord, schermlezer, 200% tekst en reduced motion. Beoordeel vindbaarheid, rust, begrijpelijkheid, touchdoelen, focusherstel en het onderscheid tussen wachten, leegte, succes en fout."
       ]
     },
+    "/apps/leverancier-marketing.html": {
+      "identity": "WorkOS · Marketing. Een herkenbaar RTG-scherm voor werk en professionele uitvoering, met Heritage als centrale visuele basis en status die niet uitsluitend van kleur, beeld of beweging afhangt.",
+      "purpose": "De manager van een zaak legt het merkdossier vast, laat agents voorstellen schrijven en keurt elk voorstel goed voordat het naar buiten gaat.",
+      "composition": "Marketing gebruikt een rustige taakcompositie met één herkenbaar inhoudelijk zwaartepunt. Heritage en de centrale RTG-componenten beheren typografie, ruimte, status en bediening; werk en professionele uitvoering bepaalt de inhoudelijke hiërarchie. Laden, leegte, fout, onzekerheid en herstel blijven afzonderlijk leesbaar zonder lokale parallelle stijllaag.",
+      "motion": "Marketing gebruikt de bestaande centrale motion- en overgangscontracten. Openen, sluiten, terugkeren, fout en herstel behouden focus en context; reduced motion houdt dezelfde informatie en bediening zonder decoratieve beweging. Navigatie of herladen mag geen mutatie herhalen en geen invoer stilzwijgend verliezen.",
+      "interactionDensity": "balanced",
+      "interactions": [
+        {
+          "id": "screen-001",
+          "label": "← Zaak"
+        },
+        {
+          "id": "screen-002",
+          "label": "Uw zaak"
+        }
+      ],
+      "humanTasks": [
+        "Voer zonder Rahul de hoofdtaak van Marketing uit: De manager van een zaak legt het merkdossier vast, laat agents voorstellen schrijven en keurt elk voorstel goed voordat het naar buiten gaat. Controleer beginstand, bewuste handeling, serverbevestiging en herstel na een fout of onderbreking.",
+        "Gebruik Marketing op mobiel en desktop met toetsenbord, schermlezer, 200% tekst en reduced motion. Beoordeel vindbaarheid, rust, begrijpelijkheid, touchdoelen, focusherstel en het onderscheid tussen wachten, leegte, succes en fout."
+      ]
+    },
     "/apps/leverancier-rtmail.html": {
       "identity": "WorkOS · RTMAIL. Een herkenbaar RTG-scherm voor werk en professionele uitvoering, met Heritage als centrale visuele basis en status die niet uitsluitend van kleur, beeld of beweging afhangt.",
       "purpose": "Personeel van een zaak leest en verstuurt zakelijke e-mail via het RTMAIL-functieadres.",

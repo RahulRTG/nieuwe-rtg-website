@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-11T01:55:05.035Z. Branch: ``. Commit: `6f261603303f78bb334f473aa106a877a2cb1dd9`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-19T03:44:56.694Z. Branch: `claude/eloquent-ritchie-i32thw`. Commit: `1216515fed3ef8c43df5158cc526187d9ec8e1ba`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -13,24 +13,24 @@ Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live p
 - Routes zijn vers geregistreerd in een geïsoleerde server; niet alle routes zijn aangeroepen.
 - Geen productwijzigingen, consolidatiebesluiten, verwijderingen of deployment in deze ronde.
 
-Publieke fysieke schermbronnen: 330, uit `scripts/lib/schermbronnen.js`. Daarnaast 34 HTML-bronnen buiten dat bereik, afzonderlijk ingedeeld als apppakket, ontwerpbron, historische foutopname of nog te onderzoeken bron. Apppakketten blijven productscope onder hun eigen sandbox en toelatingspoort. Iedere bron heeft een expliciete reden in de JSON-bijlage. Explore behoudt zijn canonieke route `/explore/`.
+Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaast 34 HTML-bronnen buiten dat bereik, afzonderlijk ingedeeld als apppakket, ontwerpbron, historische foutopname of nog te onderzoeken bron. Apppakketten blijven productscope onder hun eigen sandbox en toelatingspoort. Iedere bron heeft een expliciete reden in de JSON-bijlage. Explore behoudt zijn canonieke route `/explore/`.
 
 | Doorsnede | Aantal |
 |---|---|
-| bestanden | 12323 |
-| html | 364 |
-| publiekeHtml | 330 |
-| appsHtml | 316 |
-| dsGemigreerd | 88 |
-| dsPaginas | 330 |
+| bestanden | 12717 |
+| html | 365 |
+| publiekeHtml | 331 |
+| appsHtml | 317 |
+| dsGemigreerd | 89 |
+| dsPaginas | 331 |
 | stijlblokken | 217 |
 | stijlbladen | 281 |
 | injecterendeScripts | 76 |
 | catalogus | 148 |
 | uniekeCatalogusPaden | 122 |
-| capabilities | 304 |
+| capabilities | 305 |
 | openOordelen | 8 |
-| routerPaden | 5565 |
+| routerPaden | 5628 |
 | zonderEigenaarApps | 0 |
 
 ## Codebasis
@@ -38,31 +38,31 @@ Publieke fysieke schermbronnen: 330, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 422 | 103547555 |
+| (root) | 423 | 105818661 |
 | .evidence | 1 | 1176851 |
-| .github | 18 | 201596 |
+| .github | 18 | 212792 |
 | .ontwerp | 5 | 38214 |
 | artifacts | 30 | 4049302 |
 | bin | 1 | 2618 |
-| deploy | 10 | 26621 |
+| deploy | 10 | 27926 |
 | design | 26 | 48430423 |
-| docs | 55 | 17225347 |
-| experience-architecture | 2 | 1534037 |
+| docs | 59 | 17277674 |
+| experience-architecture | 2 | 1535991 |
 | experience | 7 | 32726 |
 | explore | 1 | 5959 |
 | infra | 2 | 14729 |
-| motor | 24 | 365085 |
+| motor | 24 | 365927 |
 | ontwerp | 36 | 330374 |
-| public | 2310 | 58420025 |
+| public | 2332 | 58554642 |
 | screenshots | 3 | 114378 |
-| scripts | 860 | 11735028 |
-| server | 4864 | 28834988 |
+| scripts | 875 | 11806695 |
+| server | 5167 | 29189927 |
 | storeapps | 16 | 57175 |
-| test | 3627 | 33835947 |
+| test | 3676 | 34291160 |
 
 ## Wat de migratie moet oplossen
 
-- 88 pagina’s voldoen aan de bestaande statische DS-migratiemeting; dat bewijst nog geen overeenkomst met de goedgekeurde concepten.
+- 89 pagina’s voldoen aan de bestaande statische DS-migratiemeting; dat bewijst nog geen overeenkomst met de goedgekeurde concepten.
 - 217 HTML-bronnen bevatten stijlblokken. 76 scripts hebben gemeten stijlinjecties. Niet blind verwijderen: eerst de werkelijke laadweg en taak bewijzen.
 - 0 HTML-bronnen onder apps hebben geen rij in SCHERMEIGENAAR. Dat kan een hulpscherm of pakket zijn; het is geen automatische opdracht tot verwijderen.
 - Edge-signalen zijn geen bewijs dat alle schermacties via Edge werken. Per capability blijven actie, rol/tenant, bevestiging, resultaat, fout en hervatten te kwalificeren.
@@ -234,6 +234,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 | public/apps/leven.html | RTG Leven | eigenaar: leven.werkblad | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
 | public/apps/leverancier-aanvragen.html | Aanvragen uit de Mall | eigenaar: handel.aanvragen | taak | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/leverancier-commerce.html | Verkoopwegen en retouren | eigenaar: handel.verkoopwegen | Niet verklaard | Nee | RTGEdgePreferences, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
+| public/apps/leverancier-marketing.html | Marketing van uw zaak | eigenaar: zaak.marketing | taak | Ja | RTGAdaptief, RTGEdgeBrand, RTGEdgePreferences, RTGGewicht, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/leverancier-rtmail.html | RTMAIL zaak · RTG | eigenaar: zaak.rtmail | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Open consolidatieoordeel eerst behandelen |
 | public/apps/leverancier-service.html | Hulp van RTG | eigenaar: service.hulp | taak | Ja | RTGEdgeBrand, RTGEdgePreferences, RTGMetgezel, RTGSprong | DS verfijnen; functionele en visuele acceptatie uitvoeren |
 | public/apps/leverancier.html | RTG Partners, leverancier-app | eigenaar: zaak.beheer | Niet verklaard | Nee | RTGEdge, RTGEdgeIcons, RTGEdgeLibrary, RTGEdgePreferences, RTGEdgeWorlds, RTGMetgezel | Migreren naar bestaande DS-compositie; taak en rechten behouden |
@@ -624,7 +625,7 @@ DS = de bestaande statische migratiemeting. Edge = letterlijke integratiesignale
 
 ## Bewijsstand en vervolg
 
-Geen scherm is in deze inventaris opnieuw visueel of interactief geaccepteerd. De historische APPWERKT-stand is {"stempel":{"op":"2026-12-10T22:22:34.461Z","commit":"1e0ae3ee4","boomVuil":false,"boomAnders":2,"instrument":"scripts/appwerkt.js","node":"v24.18.0"},"telling":{"NIET_GETEST":112,"GEBLOKKEERD_DOOR_DEFECT":2}}. Experience meldt "NOT_TESTED". Deze verschillende meetlatten mogen niet als één kwaliteitsscore worden gepresenteerd.
+Geen scherm is in deze inventaris opnieuw visueel of interactief geaccepteerd. De historische APPWERKT-stand is {"stempel":{"op":"2026-12-11T02:48:53.918Z","commit":"2fc8e4b39","boomVuil":false,"boomAnders":0,"instrument":"scripts/appwerkt.js","node":"v26.14.0"},"telling":{"NIET_GETEST":114}}. Experience meldt "NOT_TESTED". Deze verschillende meetlatten mogen niet als één kwaliteitsscore worden gepresenteerd.
 
 Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; dan gedeelde DS/Edge-referenties; vervolgens alle schermrijen per familie migreren. Per rij: rol/tenant, taaklus, Edge-pariteit, mobiel/desktop, lege/laad/fout/offline/verlopen/hersteltoestand, toegankelijkheid en prestaties bewijzen. Historische URL’s blijven behouden of krijgen een getoetste doorverwijzing. Schermen met zorg, minderjarigen, identiteit en geld behouden hun domeingrenzen.
 
@@ -632,4 +633,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `9fa550b6350d3e85bf372ad0d15fd6a0f639a4a4356eba9d55d55d9f808faf7c`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `3bc2b4457d751dc0cdc617f1a0a8c259ca866cc7fc3f4673097cb131706d9c61`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

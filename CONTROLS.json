@@ -35,9 +35,9 @@
       },
       "laatstGroen": {
         "staat": "GROEN",
-        "beweringen": 15,
+        "beweringen": 19,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:12:24.056Z",
+        "at": "2026-12-19T01:14:43.180Z",
         "bestanden": [
           "test/saveduurzaam.test.js",
           "test/persistentiestand.test.js"
@@ -53,12 +53,13 @@
         "test/keten.test.js",
         "test/securitylog-keten.test.js",
         "test/boardlog-keten.test.js",
-        "test/democratie.test.js"
+        "test/democratie.test.js",
+        "test/marketing-kern.test.js"
       ],
       "bewijsstuk": "de ketenhash van het journaal (inzagelog.ketenTop(), securityLogKeten().top)",
       "dekking": {
-        "beproefd": 6,
-        "totaal": 6,
+        "beproefd": 7,
+        "totaal": 7,
         "eenheid": "auditjournalen aan de keten",
         "tellers": {},
         "pct": 100
@@ -66,14 +67,15 @@
       "grens": "ziet uitsluitend wat er BINNEN het overgebleven journaal niet klopt. Wie de NIEUWSTE regels weggooit, houdt een perfect kloppende keten over -- sporen wissen van wat je zojuist deed valt hier dus niet op. Daarvoor is AUDIT-KETEN-VERANKERD nodig, en die is nog niet in bedrijf.",
       "laatstGroen": {
         "staat": "GROEN",
-        "beweringen": 58,
+        "beweringen": 76,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:12:36.002Z",
+        "at": "2026-12-19T01:14:56.080Z",
         "bestanden": [
           "test/keten.test.js",
           "test/securitylog-keten.test.js",
           "test/boardlog-keten.test.js",
-          "test/democratie.test.js"
+          "test/democratie.test.js",
+          "test/marketing-kern.test.js"
         ]
       }
     },
@@ -85,27 +87,37 @@
       "bewijs": [
         "test/keten.test.js",
         "test/ankerdienst.test.js",
-        "test/ankerdienst-echt.test.js"
+        "test/ankerdienst-echt.test.js",
+        "test/ankerketen.test.js",
+        "test/ankertimer.test.js",
+        "test/auditspoor-atomair.pg.test.js",
+        "test/ankerherzegel.test.js",
+        "test/ankerherzegel-echt.test.js"
       ],
-      "bewijsstuk": "POST /api/office/anker -- het blok met de kop van elk journaal, plus de tegenproef",
+      "bewijsstuk": "POST /api/office/anker -- het GETEKENDE blok met de kop van elk journaal, plus de tegenproef",
       "dekking": {
         "beproefd": 0,
-        "totaal": 5,
+        "totaal": 7,
         "eenheid": "auditjournalen met een anker dat BUITEN staat",
         "tellers": {},
         "pct": 0
       },
-      "grens": "DE DIENST DRAAIT, MAAR DE CONTROL IS NIET IN BEDRIJF: het anker staat nergens buiten. server/lib/ankerdienst.js verzamelt de kop van elk journaal in een blok en rekent ermee af zodra dat blok wordt teruggevoerd; de tegenproef is beproefd (vier weggeknipte regels worden betrapt terwijl de overgebleven keten perfect klopt). Wat ontbreekt is de BESTEMMING: zolang niemand het blok op een gescheiden plek wegzet, beschermt dit niets tegen kopafknipping. Die bestemming is met opzet geen taak van deze software -- een anker in dezelfde database is geen anker maar een tweede regel om te wijzigen. De dienst meldt daarom NIET IN BEDRIJF tot er een blok wordt teruggevoerd, in plaats van groen omdat de code bestaat.",
+      "grens": "DE KETEN IS GEBOUWD, MAAR DE CONTROL IS NIET IN BEDRIJF zolang er geen echte tweede machine staat. Wat er wel is (audit P1-3): het blok wordt getekend met een Ed25519-sleutel die niet in de database staat (server/lib/ankerzegel.js), de ankertimer haalt elke ronde eerst het vorige blok terug en rekent ermee af -- een afwijking laat het alarm afgaan en er gaat dan geen nieuw blok weg, tenzij een GETEKENDE herzegeling van een AVG-wissing de herschrijving precies verklaart (server/lib/ankerherzegel.js) -- en publieke productie start niet zonder RTG_ANKERPOST_URL (server/config/productie-anker.js). scripts/ankerontvanger.js is een REFERENTIE-ontvanger (alleen bijschrijven, geen teruggang); de echte bestemming op een andere machine met onveranderlijke opslag is een besluit over de infrastructuur en staat buiten deze software. Een tweede machine BINNEN RTG ziet vervalsing door een hand; wie beide machines bestuurt, kan beide koppen afknippen (ankerpost.js punt 5).",
       "inBedrijf": false,
       "laatstGroen": {
         "staat": "NIET IN BEDRIJF",
-        "beweringen": 44,
-        "overgeslagen": 0,
-        "at": "2026-09-25T11:12:40.162Z",
+        "beweringen": 67,
+        "overgeslagen": 2,
+        "at": "2026-12-19T01:15:00.617Z",
         "bestanden": [
           "test/keten.test.js",
           "test/ankerdienst.test.js",
-          "test/ankerdienst-echt.test.js"
+          "test/ankerdienst-echt.test.js",
+          "test/ankerketen.test.js",
+          "test/ankertimer.test.js",
+          "test/auditspoor-atomair.pg.test.js",
+          "test/ankerherzegel.test.js",
+          "test/ankerherzegel-echt.test.js"
         ],
         "mechanismeBewezen": true,
         "reden": "ontworpen en bewezen, maar niet in gebruik -- zie grens"
@@ -139,7 +151,7 @@
         "staat": "GROEN",
         "beweringen": 39,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:12:40.938Z",
+        "at": "2026-12-19T01:15:01.213Z",
         "bestanden": [
           "test/verraad.test.js",
           "test/verraadtelling.test.js"
@@ -175,7 +187,7 @@
         "staat": "GROEN",
         "beweringen": 33,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:12:41.116Z",
+        "at": "2026-12-19T01:15:01.318Z",
         "bestanden": [
           "test/ketenproef.test.js"
         ]
@@ -204,7 +216,7 @@
         "staat": "GROEN",
         "beweringen": 18,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:12:42.873Z",
+        "at": "2026-12-19T01:15:03.090Z",
         "bestanden": [
           "test/klok.test.js"
         ]
@@ -235,7 +247,7 @@
         "staat": "GROEN",
         "beweringen": 18,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:13:05.971Z",
+        "at": "2026-12-19T01:15:26.587Z",
         "bestanden": [
           "test/schermleugen.test.js",
           "test/liegend-scherm.e2e.js"
@@ -252,8 +264,8 @@
       ],
       "bewijsstuk": "ROLPROEF.json -- per route welke verkeerde rollen zijn geprobeerd",
       "dekking": {
-        "beproefd": 3884,
-        "totaal": 4259,
+        "beproefd": 4553,
+        "totaal": 4647,
         "eenheid": "schrijfroutes met een rol",
         "tellers": {
           "doorbraken": 0,
@@ -261,14 +273,14 @@
           "zijeffecten": 0,
           "blindeRondes": 0
         },
-        "pct": 91.2
+        "pct": 98
       },
       "grens": "meet twee foutklassen op SCHRIJFroutes: binnenkomen met de verkeerde rol, en een weigering die gegevens meegeeft. Twee leden met DEZELFDE rol die bij elkaars dossier kunnen (een IDOR) valt hier niet onder; leesroutes worden niet geprobeerd.",
       "laatstGroen": {
         "staat": "GROEN",
-        "beweringen": 15,
+        "beweringen": 32,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:13:06.128Z",
+        "at": "2026-12-19T01:15:26.742Z",
         "bestanden": [
           "test/rolproef.test.js"
         ]
@@ -284,24 +296,24 @@
       ],
       "bewijsstuk": "INVOERPROEF.json -- per route hoeveel rommel erheen ging en wat eruit kwam",
       "dekking": {
-        "beproefd": 3486,
-        "totaal": 4219,
+        "beproefd": 3783,
+        "totaal": 4376,
         "eenheid": "routes waar rommel voorbij de poort kwam",
         "tellers": {
           "breuken": 0,
           "sporen": 0,
-          "achterEenPoort": 509,
+          "achterEenPoort": 593,
           "blindeRondes": 0,
-          "tokensHernieuwd": 11
+          "tokensHernieuwd": 13
         },
-        "pct": 82.6
+        "pct": 86.4
       },
       "grens": "meet twee foutklassen op routes met een herkenbare rol: omvallen op rommel (5xx of geen antwoord) en een antwoord dat interne details meegeeft. Hij zegt NIETS over of de validatie het juiste heeft geweigerd -- een route die alles slikt en 200 teruggeeft telt hier als dicht. Routes achter een tweede grendel (KYC, onboarding) staan als ongemeten met reden.",
       "laatstGroen": {
         "staat": "GROEN",
         "beweringen": 11,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:13:06.273Z",
+        "at": "2026-12-19T01:15:26.878Z",
         "bestanden": [
           "test/invoerproef.test.js"
         ]
@@ -317,24 +329,24 @@
       ],
       "bewijsstuk": "IDEMPROEF.json -- per route de drie oproepen en wat eruit kwam",
       "dekking": {
-        "beproefd": 1715,
-        "totaal": 1716,
+        "beproefd": 1734,
+        "totaal": 1739,
         "eenheid": "routes waar een tweede effect zichtbaar zou zijn",
         "tellers": {
-          "onbeschermd": 1,
-          "ongemeten": 3256,
-          "uitOpslag": 4,
+          "onbeschermd": 5,
+          "ongemeten": 3409,
+          "uitOpslag": 6,
           "blindeRondes": 0,
           "tokensHernieuwd": 21
         },
-        "pct": 99.9
+        "pct": 99.7
       },
       "grens": "kijkt van BUITEN, op twee meetpunten: het ANTWOORD, en met RTG_STAATLOG=1 ook de LENGTE per collectie in de opslag (server/staatlog.js). Dat tweede meetpunt ziet een stille toevoeging aan een lijst wel -- daarop hield deze proef eerder op -- maar een WIJZIGING OP ZIJN PLAATS niet: een status van open naar betaald zetten verandert geen enkele lengte. Een route die alleen bijwerkt telt hier dus nog altijd als ongemeten en niet als beschermd. En \"onbeschermd\" is geen defect-oordeel: twee keer op bewaren drukken hoort twee notities op te leveren. Het is een TELLING van waar de belofte uit deze kolom niet geldt, zodat je weet welke routes hem wel nodig hebben.",
       "laatstGroen": {
         "staat": "GROEN",
         "beweringen": 36,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:13:06.489Z",
+        "at": "2026-12-19T01:15:27.071Z",
         "bestanden": [
           "test/idemproef.test.js"
         ]
@@ -350,12 +362,12 @@
       ],
       "bewijsstuk": "AUDITPROEF.json -- per route of er een spoor achterbleef, plus de ketencontrole",
       "dekking": {
-        "beproefd": 1058,
-        "totaal": 1058,
+        "beproefd": 1111,
+        "totaal": 1111,
         "eenheid": "schrijfroutes die werkelijk werk deden",
         "tellers": {
           "gezakt": 0,
-          "ongemeten": 2672,
+          "ongemeten": 2888,
           "blindeRondes": 0,
           "ketenHeel": null
         },
@@ -366,7 +378,7 @@
         "staat": "GROEN",
         "beweringen": 13,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:13:06.786Z",
+        "at": "2026-12-19T01:15:27.304Z",
         "bestanden": [
           "test/auditspoor.test.js"
         ]
@@ -383,26 +395,26 @@
       ],
       "bewijsstuk": "STAATPROEF.json -- per route welke collecties bewogen, en wat de herhaling deed",
       "dekking": {
-        "beproefd": 3317,
-        "totaal": 4217,
+        "beproefd": 3409,
+        "totaal": 4374,
         "eenheid": "routes waar de toestand is gemeten",
         "tellers": {
-          "state": 442,
-          "sideEffect": 442,
-          "rollback": 2875,
-          "rollbackGezakt": 0,
-          "idemBewezen": 440,
+          "state": 412,
+          "sideEffect": 412,
+          "rollback": 2996,
+          "rollbackGezakt": 1,
+          "idemBewezen": 410,
           "idemGezakt": 2,
           "blindeRondes": 0
         },
-        "pct": 78.7
+        "pct": 77.9
       },
       "grens": "ziet de DATABASE en niets daarbuiten: een mail, een push of een betaling bij een derde valt er niet onder, dus SIDE_EFFECT betekent hier \"buiten de eigen collectie\" en niet \"buiten het huis\". Ziet ook geen wijziging die zichzelf binnen één verzoek opheft. Een route waar de eerste oproep niets bewoog, blijft ONGEMETEN -- daar zou een tweede effect ook niet te zien zijn.",
       "laatstGroen": {
         "staat": "GROEN",
-        "beweringen": 44,
+        "beweringen": 47,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:13:07.200Z",
+        "at": "2026-12-19T01:15:27.688Z",
         "bestanden": [
           "test/staatproef.test.js",
           "test/vingerafdruk.test.js"
@@ -419,21 +431,21 @@
       ],
       "bewijsstuk": "BEWIJSMATRIX.json -- elf schakels per route, met bron per bewezen cel",
       "dekking": {
-        "beproefd": 26449,
-        "totaal": 54681,
+        "beproefd": 28249,
+        "totaal": 58003,
         "eenheid": "cellen",
         "tellers": {
-          "ongemeten": 27512,
-          "gezakt": 25
+          "ongemeten": 29135,
+          "gezakt": 0
         },
-        "pct": 48.4
+        "pct": 48.7
       },
       "grens": "het register MEET niets zelf; het verzamelt wat andere instrumenten meten. Vier van de elf kolommen hebben vandaag een instrument, zeven staan leeg.",
       "laatstGroen": {
         "staat": "GROEN",
-        "beweringen": 26,
+        "beweringen": 31,
         "overgeslagen": 0,
-        "at": "2026-09-25T11:13:08.653Z",
+        "at": "2026-12-19T01:15:31.229Z",
         "bestanden": [
           "test/bewijsmatrix.test.js"
         ]

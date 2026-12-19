@@ -22,8 +22,8 @@ het?**
 | Genre-caps (waar de apps op sturen) | **40** |
 | API-routes (uit de router) | **4738** |
 | Kernmodules (`server/kern/**`) | **3245** |
-| App-pagina's (`public/apps/**.html`) | **316** |
-| Testbestanden | **3548** |
+| App-pagina's (`public/apps/**.html`) | **317** |
+| Testbestanden | **3549** |
 
 ## De vier werelden
 

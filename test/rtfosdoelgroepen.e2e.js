@@ -80,8 +80,12 @@ async function decor(base) {
     toestemming: 'naam en telefoon mogen naar de voedselbank voor een pakket' });
   const dcode = (await api('casus/code', { id: c.id })).code;
 
+  /* De activiteit ligt altijd twee weken VOORUIT. Hier stond een vaste datum
+     (2026-12-12), en zodra die voorbij was stond de activiteit niet meer open
+     en zakte de buurt-app-toets zonder dat er iets aan de app veranderd was. */
+  const overTweeWeken = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
   const act = (await api('activiteit/maak', { stad: stad.id, naam: 'Buurtmaaltijd Almere',
-    soort: 'buurtmaaltijd', capaciteit: 30, wanneer: '2026-12-12', tijd: '18:00', locatie: 'buurthuis' })).activiteit;
+    soort: 'buurtmaaltijd', capaciteit: 30, wanneer: overTweeWeken, tijd: '18:00', locatie: 'buurthuis' })).activiteit;
   await api('activiteit/open', { id: act.id });
 
   /* Vier uur die de vrijwilliger zelf doorgeeft. Ze staan hier in het decor

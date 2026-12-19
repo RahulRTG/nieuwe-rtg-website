@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-19T01:53:15.760Z",
-    "commit": "041066be1",
+    "op": "2026-12-19T02:10:22.074Z",
+    "commit": "7cd2cc4b9",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 3,
     "instrument": "scripts/edgedekking.js",
     "node": "v22.23.5"
   },

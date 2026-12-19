@@ -63,6 +63,10 @@ module.exports = {
   '/apps/leverancier-rtmail.html': G('RTMAIL voor uw zaak: het postvak op uw zaakcode, waar de draaiboeken (sollicitatie, inkoop, factuur, overheid) hun seintjes bezorgen.',
     ['Lees ontvangen en verzonden post op codenaam', 'Stuur zelf een bericht naar een andere zaak of groothandel', 'Alles op codenamen; echte namen blijven in de kluis'],
     'Kijk hier na een drukke dag even langs; de seintjes staan gebundeld klaar zonder dat u een externe mailbox hoeft te openen.'),
+  '/apps/leverancier-marketing.html': G('Marketing voor uw zaak: het merkdossier, de agents die voorstellen schrijven en de balie waar u elk voorstel goedkeurt.',
+    ['Leg uw stem, uw regels en uw uitgangen vast in het merkdossier', 'Laat een agent een post, mail of pagina-opzet schrijven',
+     'Keur goed, pas aan of wijs af; pas na uw akkoord gaat iets naar De Salon, RTMAIL of uw website'],
+    'Niets gaat vanzelf de deur uit: de agents schrijven alleen voorstellen.'),
   /* Uit de tak die de Mall-aanvragen bracht; ze horen bij deel2 en die zit aan
      zijn omvanggrens, dus staan ze hier bij de rest van het vervolg. */
   '/apps/mijnmall.html': G('Mijn Mall: wat u bewaarde, de reizen die u bouwt en de vragen die u uitzette.',

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="nl" data-ds="1">
+<head>
+<script src="/shared/id.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marketing van uw zaak</title>
+<link rel="icon" href="/icon.svg">
+<meta name="theme-color" content="#0C0C0B">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
+<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+</head>
+<body class="ds-scherm" data-rtg-world="work" data-ds-schermtype="taak">
+<header class="ds-kop"><a class="ds-knop ds-knop--stil" href="/apps/leverancier.html">← Zaak</a><a class="ds-kop__merk" href="/apps/leverancier.html" aria-label="Uw zaak">RTG</a></header>
+<main class="ds-taak" id="main">
+  <div class="ds-taak__kop"><p class="ds-label">Uw marketingteam</p><h1 class="ds-titel ds-titel--scherm">Marketing</h1></div>
+  <p class="ds-meta oms lees">De agents schrijven voorstellen op de balie. Niets gaat naar buiten zonder dat u het goedkeurt.</p>
+
+  <section class="ds-sectie" id="balieSectie" aria-labelledby="balieKop">
+    <h2 class="ds-label" id="balieKop">De balie</h2>
+    <p class="ds-meta" id="balieStand">Laden…</p>
+    <div id="balie"></div>
+  </section>
+
+  <section class="ds-sectie" id="agentSectie" aria-labelledby="agentKop">
+    <h2 class="ds-label" id="agentKop">Laat een agent schrijven</h2>
+    <p class="ds-meta">De agent bouwt een opzet uit uw merkdossier en wat u hier invult. Hij publiceert niets.</p>
+    <div class="ds-velden">
+      <div class="ds-veldgroep">
+        <label class="ds-veldlabel">Agent
+          <select class="ds-invoer" id="agentId">
+            <option value="post">Post Writer</option>
+            <option value="mail">Email Writer</option>
+            <option value="pagina">Page Updater</option>
+          </select></label>
+        <label class="ds-veldlabel">Uitgang
+          <select class="ds-invoer" id="agentUitgang"></select></label>
+      </div>
+      <label class="ds-veldlabel">Onderwerp
+        <input class="ds-invoer" id="agentOnderwerp" type="text" maxlength="120"></label>
+      <label class="ds-veldlabel">Kern van de boodschap
+        <textarea class="ds-invoer ds-invoer--tekst" id="agentKern" rows="4" maxlength="1500"></textarea></label>
+      <label class="ds-veldlabel">Oproep (niet verplicht)
+        <input class="ds-invoer" id="agentOproep" type="text" maxlength="200"></label>
+      <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="agentSchrijf" type="button" data-ds-actie="Opzet op de balie leggen">Opzet op de balie leggen</button></div>
+    </div>
+  </section>
+
+  <section class="ds-sectie" id="dossierSectie" aria-labelledby="dossierKop">
+    <h2 class="ds-label" id="dossierKop">Merkdossier</h2>
+    <p class="ds-meta" id="dossierStand">Laden…</p>
+    <div class="ds-velden">
+      <div class="ds-veldgroep">
+        <label class="ds-veldlabel">Aanspreekvorm
+          <select class="ds-invoer" id="dosVorm"><option value="u">u</option><option value="je">je</option></select></label>
+      </div>
+      <div class="ds-velden" role="group" aria-labelledby="dosUitgangenKop"><p class="ds-veldlabel" id="dosUitgangenKop">Uitgangen</p>
+        <div class="ds-veldgroep" id="dosUitgangen"></div></div>
+      <label class="ds-veldlabel">Woorden die bij ons passen (één per regel)
+        <textarea class="ds-invoer ds-invoer--tekst" id="dosWel" rows="3"></textarea></label>
+      <label class="ds-veldlabel">Woorden die wij nooit gebruiken (één per regel)
+        <textarea class="ds-invoer ds-invoer--tekst" id="dosNiet" rows="3"></textarea></label>
+      <label class="ds-veldlabel">Eigen regels (één per regel)
+        <textarea class="ds-invoer ds-invoer--tekst" id="dosRegels" rows="3"></textarea></label>
+      <label class="ds-veldlabel">Voor wie wij schrijven
+        <textarea class="ds-invoer ds-invoer--tekst" id="dosPubliek" rows="3" maxlength="1000"></textarea></label>
+      <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="dosBewaar" type="button" data-ds-actie="Merkdossier bewaren">Merkdossier bewaren</button></div>
+      <div class="ds-meta" id="huisregels"></div>
+    </div>
+  </section>
+</main>
+<div class="ds-melding" id="melding" role="status"></div>
+<script src="/shared/adaptief.js"></script>
+<script src="/shared/objectverwijzing.js"></script>
+<script src="/shared/adaptief/grammatica.js"></script>
+<script src="/shared/adaptief/vorm.js"></script>
+<script src="/shared/adaptief/register.js"></script>
+<script src="/shared/adaptief/gewicht.js"></script>
+<script src="/shared/adaptief/balkknop.js"></script>
+<script src="/apps/leverancier-marketing.js"></script>
+<script src="/shared/schermbeeld.js" defer></script>
+<script src="/shared/metgezel.js" defer></script>
+<script src="/shared/basis.js" defer></script>
+<script src="/shared/cookie.js" defer></script>
+</body>
+</html>

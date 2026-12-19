@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-18T23:39:14.166Z",
-    "commit": "1d4e9b3e1",
+    "op": "2026-12-19T01:29:43.962Z",
+    "commit": "02718404e",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 2,
     "instrument": "scripts/mutatie.js",
     "node": "v22.23.5"
   },
@@ -11239,6 +11239,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "leverancier-marketing-ds.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
       "scherp": "gezakt"
     },
     "leverancier-overlays-presentatie.test.js": {

@@ -318,8 +318,9 @@ pas na een expliciet integratiebesluit.
 3. **Eerste drie agents op wat al staat:** Post Writer (creator-content),
    Page Updater (webmaker-ai), Email Writer (RTMAIL). Elk levert alleen een
    voorstel.
-   *Stand op 18 december 2026: stap 1 tot en met 3 staan, als API voor de
-   manager en nog zonder scherm, en de balie is aangesloten op drie uitgangen.
+   *Stand op 19 december 2026: stap 1 tot en met 3 staan, met een eigen scherm
+   voor de manager (`public/apps/leverancier-marketing.html`, onder Meer in de
+   zaak-app), en de balie is aangesloten op drie uitgangen.
    De Salon plaatst de post; RTMAIL krijgt een concept zonder ontvanger en
    verstuurt niets; de website krijgt een kop en tekst in het concept van de
    site, en publiceren blijft de knop van de leiding. Elke stap staat in een

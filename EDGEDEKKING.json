@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-19T01:29:28.773Z",
-    "commit": "02718404e",
+    "op": "2026-12-19T01:53:15.760Z",
+    "commit": "041066be1",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/edgedekking.js",
@@ -12769,7 +12769,7 @@
         "activiteit": "nee",
         "presence": "nee",
         "voortzetting": "nee",
-        "hoofdactie": "nee",
+        "hoofdactie": "nvt",
         "trust": "nee"
       },
       "herkomst": {
@@ -12828,7 +12828,10 @@
         }
       },
       "gebreken": [],
-      "stabiel": true
+      "stabiel": true,
+      "redenen": {
+        "hoofdactie": "een werkscherm met een handeling per voorstel: elk voorstel op de balie heeft zijn eigen goedkeuren, aanpassen en afwijzen, en dossier en agent zijn aparte taken; er is geen handeling voor het hele scherm"
+      }
     },
     "/apps/leverancier-rtmail.html": {
       "status": "gemeten",
@@ -21402,8 +21405,8 @@
       "hoofdactie": {
         "ja": 87,
         "zelf": 82,
-        "nee": 197,
-        "nvt": 3,
+        "nee": 196,
+        "nvt": 4,
         "na-openen": 0,
         "zonderMeting": 30
       },

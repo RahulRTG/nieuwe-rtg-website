@@ -2947,7 +2947,7 @@
       "capability": "werk.organisatie",
       "rol": "eigenaar",
       "doelgroep": "business-lid",
-      "doel": "Als organisatie-eigenaar of manager de eigen WorkOS openen: briefing, aandacht, personeel/onboarding en besluiten in één overzicht."
+      "doel": "Als organisatie-eigenaar of manager de eigen WorkOS openen: briefing, aandacht, ondernemerssturing op opdrachten, kosten en scenario’s, personeel/onboarding en besluiten in één overzicht."
     },
     "apps/werkplek.html": {
       "afbouw": {"workPackages":["P0","P1","P4","P5","P6","P7"],"workFunctions":[],"sceneFamily":"Command","riskClass":"critical","scenarioFamilies":["orientation","identity"],"rationale":"Kantoorhuis kiezen is contextnavigatie; nieuwe rol of bevoegdheid kan alleen uit bestaande Authority komen."},

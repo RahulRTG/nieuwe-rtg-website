@@ -276,3 +276,30 @@ test('10. twee keer hetzelfde verzoek: wat idempotent is en wat een toestandscon
     assert.equal(t2.status, 409, 'een gestopte actie stopt niet nog eens');
   } finally { stop(child); }
 });
+
+/* `zichtbaar` telt alleen als eigen veld van de invoer (kern/democratie/
+   doe.js). Een zichtbaar die ERBIJ hangt aan Object.prototype, als gewoon
+   veld of als getter, is geen akkoord: 400, er ontstaat geen actie en de
+   kwestie krijgt geen regel op haar tijdlijn. Een eigen zichtbaar: false of
+   'ja' geeft ook 400 en geen actie; een eigen zichtbaar: true begint de
+   actie wel. */
+test('11. een zichtbaar die ERBIJ hangt aan Object.prototype maakt het onderwerp niet zichtbaar', async (t) => {
+  for (const [vorm, d] of [['gewoon veld', { value: true, writable: true }], ['getter', { get: () => true }]]) {
+    await t.test(vorm, async () => {
+      const { db, d: dem } = wereld();
+      const k = (await dem.inbreng('user-1', { onderwerp: 'De oversteek bij de school is onveilig' })).kwestie;
+      Object.defineProperty(Object.prototype, 'zichtbaar', { configurable: true, ...d });
+      let r;
+      try { r = await dem.doe.start('user-1', { kwestie: k.id, wat: 'Samen iets doen hieraan' }); }
+      finally { delete Object.prototype.zichtbaar; }
+      assert.equal(r.status, 400, JSON.stringify(r).slice(0, 200));
+      assert.equal(Object.keys(db.data.democratieActies || {}).length, 0, 'er is geen actie');
+      assert.ok(!dem.mijn('user-1').kwesties[0].tijdlijn.some(x => x.wat === 'actie'), 'de kwestie weet van geen actie');
+      for (const zichtbaar of [false, 'ja'])   // een eigen zichtbaar die niet true is, is ook geen akkoord
+        assert.equal((await dem.doe.start('user-1', { kwestie: k.id, wat: 'Samen iets doen hieraan', zichtbaar })).status, 400);
+      assert.equal(Object.keys(db.data.democratieActies || {}).length, 0, 'nog steeds geen actie');
+      assert.equal((await dem.doe.start('user-1', { kwestie: k.id, wat: 'Samen iets doen hieraan', zichtbaar: true })).ok, true,
+        'een eigen akkoord begint de actie wel');
+    });
+  }
+});

@@ -369,3 +369,43 @@ test('een gezin met een enkele volwassene wist wel meteen, want er is niemand om
   assert.notEqual((await haal('/gezin/' + f.code + '/locaties', f.moeder.token)).status, 200,
     'en het gezin is weg');
 });
+
+/* ============================================================================
+   5 -- EEN WISVERZOEK DAT ERBIJ HANGT, IS GEEN VERZOEK
+   Alleen een eigen wisVerzoek van het gezin telt (foundation/zorg.js). Een
+   die ERBIJ hangt aan Object.prototype, als gewoon veld of als getter, met
+   als aanvrager iemand anders dan de tweede volwassene: zijn bevestiging is
+   een 400 en het gezin blijft. Een eigen verzoek van de eerste, bevestigd
+   door de tweede, wist wel. Zonder server, met de echte module.
+   ========================================================================== */
+test('een wisverzoek dat ERBIJ hangt aan Object.prototype laat de tweede volwassene niets wissen', async t => {
+  const maak = () => {
+    const routes = {}, weg = [];
+    const G = { F1: { code: 'F1', profielen: { a: { id: 'a', naam: 'A', rol: 'ouder' }, b: { id: 'b', naam: 'B', rol: 'ouder' } } } };
+    require('../server/foundation/zorg')({ router: { post: (p, fn) => { routes[p] = fn; }, get() {} }, G: () => G, save() {},
+      nu: () => 'nu', schoon: x => x, gezinVan: () => G.F1, profielVan: (g, token) => g.profielen[token], checkPin: async () => true,
+      wisGezinsagenda: code => weg.push(code) });
+    const roep = async (pad, body) => {
+      const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.uit = b; return this; } };
+      await routes[pad]({ body }, res); return res;
+    };
+    return { G, weg, roep };
+  };
+  const vreemd = { door: 'iemand', doorNaam: 'Iemand', at: 'nu' };
+  for (const [vorm, d] of [['gewoon veld', { value: vreemd, writable: true }], ['getter', { get: () => vreemd }]]) {
+    await t.test(vorm, async () => {
+      const { G, weg, roep } = maak();
+      Object.defineProperty(Object.prototype, 'wisVerzoek', { configurable: true, ...d });
+      let r;
+      try { r = await roep('/gezin/wissen/bevestig', { token: 'b' }); } finally { delete Object.prototype.wisVerzoek; }
+      assert.equal(r.code, 400, JSON.stringify(r.uit));
+      assert.deepEqual([Object.keys(G), weg], [['F1'], []], 'het gezin staat er nog');
+    });
+  }
+  await t.test('een eigen verzoek, bevestigd door de tweede, wist wel', async () => {
+    const { G, weg, roep } = maak();
+    assert.equal((await roep('/gezin/wissen', { token: 'a' })).uit.wachtOpToestemming, true);
+    const r = await roep('/gezin/wissen/bevestig', { token: 'b' });
+    assert.deepEqual([r.code, r.uit.verwijderd, Object.keys(G), weg], [200, true, [], ['F1']]);
+  });
+});

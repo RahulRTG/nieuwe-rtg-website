@@ -16,6 +16,7 @@
     if(o.shell.current())action('Terug naar de editie',o.shell.back);
     action('Inhoud van deze editie',function(){o.shell.page('inhoudsopgave');});
     action('Zoek in RTG',function(){w.RTGCommand.open();});
+    action('RTG-klantenlijn',function(){o.open('mensen');});
     action('Service, informatie en colofon',function(){o.shell.page('blad:publicatie');});
     action(P.copy('proposalOpen'),o.proposal);
     action(P.copy('why'),function(){o.open('uw-rtg');});

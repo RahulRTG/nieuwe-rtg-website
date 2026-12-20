@@ -31,10 +31,14 @@ const fs = require('fs');
 const path = require('path');
 const routedekking = require('../../kern/routedekking');
 
-const BEWIJSPAD = path.join(__dirname, '../../..', 'DEKKING.json');
+const STANDAARDPAD = path.join(__dirname, '../../..', 'DEKKING.json');
 
-module.exports = (octx) => {
+/* `opties.bewijspad` is er alleen voor de toets: het echte bewijsstuk is een
+   register, en een toets die wil zien dat een NIEUW bewijsstuk doorkomt mag
+   daar niet aan zitten. */
+module.exports = (octx, opties) => {
   const { app, officeAuth } = octx.kern;
+  const BEWIJSPAD = (opties && opties.bewijspad) || STANDAARDPAD;
 
   /* De routekaart van deze server verandert na het opstarten niet meer, dus
      eenmalig. Het bewijsstuk WEL: wie `npm run dekking:vast` draait hoort dit
@@ -67,7 +71,7 @@ module.exports = (octx) => {
      weggehaald. */
   function stand(vraag) {
     const b = bewijs();
-    const m = routedekking.meet(kaart(), b ? b.aangeraakt : []);
+    const r = reken(b), m = r.m;
     return {
       stand: !b ? 'niet gemeten' : (m.gaten || m.vreemd.length ? 'achterhaald' : 'in orde'),
       eis: 100,
@@ -82,33 +86,80 @@ module.exports = (octx) => {
       gedekt: m.geraakt,
       ongedekt: m.nooitAangeraakt + m.onmeetbaar.length,
       pct: m.pct,
-      verdwenenSindsMeting: m.vreemd.slice(0, 50),
-      onmeetbaar: m.onmeetbaar.map(r => r.methode + ' ' + r.pad),
-      perDomein: m.perDomein.map(d => ({ domein: d.domein, totaal: d.totaal, gedekt: d.geraakt,
-        ongedekt: d.ongeraakt.slice(0, 10) })),
-      lijst: pagina(m, vraag || {})
+      verdwenenSindsMeting: r.verdwenen,
+      onmeetbaar: r.onmeetbaar,
+      perDomein: r.perDomein,
+      lijst: pagina(r, vraag || {})
     };
   }
 
-  /* Doorbladeren en zoeken, zodat "uitzien" ook echt kan: alle routes van het
-     huis, met per route of hij beproefd is. */
-  function pagina(m, vraag) {
-    const ongedekt = new Set(m.ongeraakt.map(r => r.methode + ' ' + r.pad));
-    const zoek = String(vraag.zoek || '').trim().toLowerCase().slice(0, 120);
-    const domein = String(vraag.domein || '').trim().slice(0, 40);
-    const alleenGaten = !!vraag.alleenGaten;
+  /* HET REKENWERK GEBEURT EEN KEER PER BEWIJSSTUK, NIET PER VERZOEK.
+
+     De uitkomst hangt van twee dingen af: de routekaart (die staat na het
+     opstarten vast, zie hierboven) en het bewijsstuk. Toch werd bij elk verzoek
+     de hele kaart opnieuw geinventariseerd en gesorteerd, en in pagina() nog
+     een tweede keer: ruim vijfduizend routes maal hun lagen, gemeten 40 tot 58
+     ms in een adem op de lus (De Beproeving, 17 december 2026). De vraag van de
+     lezer -- zoeken, domein, pagina -- verandert daar niets aan; die kiest
+     alleen uit wat al vaststaat.
+
+     DE INVENTARIS HOORT BIJ DE KAART, DUS EEN KEER PER PROCES. Hij is het dure
+     deel (elke laag van elke route langs) en het bewijsstuk verandert er niets
+     aan. meet() krijgt daarna de inventaris zelf als kaart: de kern slikt die
+     vorm al (een regel per methode, de bewakers erbij) en maakt er dezelfde
+     inventaris van, dus het is nog steeds dezelfde functie als de poort en
+     geen tweede optelling. test/routedekking.test.js houdt beide vast: de
+     inventaris van een inventaris is dezelfde inventaris, en het antwoord hier
+     is dat van opnieuw rekenen over de rauwe kaart. */
+  let basisCache = null;
+  function basis() {
+    if (basisCache !== null) return basisCache;
+    const inv = routedekking.inventaris(kaart());
     /* DE BEWAKER STAAT ERBIJ. Sinds de foutwikkel zijn naam doorgeeft
        (lib/foutisolatie.js) kan de router zeggen welke middleware voor een route
        hangt, en dan hoeft het kantoor niet meer te vertrouwen dat "beproefd" ook
        "bewaakt" betekent -- dat zijn twee dingen. Een leeg lijstje betekent hier
        aantoonbaar geen bewakerslaag; ruim vijfhonderd routes controleren een
        capability-token IN de handler en dat is geen leemte maar een andere vorm. */
-    const rijen = routedekking.inventaris(kaart()).routes
-      .map(r => ({ methode: r.methode, pad: r.pad, domein: r.domein,
-        bewakers: Array.isArray(r.bewakers) ? r.bewakers : null,
-        gedekt: !ongedekt.has(r.methode + ' ' + r.pad) }))
-      .filter(r => (!domein || r.domein === domein) && (!alleenGaten || !r.gedekt) &&
-        (!zoek || (r.methode + ' ' + r.pad).toLowerCase().includes(zoek)));
+    const rijen = inv.routes.map(r => ({ methode: r.methode, pad: r.pad, domein: r.domein,
+      bewakers: Array.isArray(r.bewakers) ? Object.freeze(r.bewakers) : null }));
+    const sleutels = rijen.map(r => r.methode + ' ' + r.pad);
+    return (basisCache = { kaart: inv.routes.concat(inv.onmeetbaar), rijen, sleutels,
+      klein: sleutels.map(x => x.toLowerCase()) });
+  }
+
+  /* DE SLEUTEL IS HET BEWIJS-OBJECT ZELF. bewijs() geeft hetzelfde object terug
+     zolang de tijdstempel van het bestand gelijk is, een nieuw zodra hij
+     verandert en null als er niets leesbaars staat. Een andere uitkomst dan
+     de vorige is dus altijd een andere sleutel, en er is geen tweede regel
+     over "wanneer verversen" die uit de eerste kan lopen.
+
+     Wat hier bewaard wordt gaat in elk antwoord mee en is daarom bevroren: wie
+     er een rij van aanpast zou hem voor iedere volgende lezer aanpassen. */
+  let rekenCache = null;
+  function reken(b) {
+    if (rekenCache !== null && rekenCache.b === b) return rekenCache;
+    const s = basis();
+    const m = routedekking.meet(s.kaart, b ? b.aangeraakt : []);
+    const ongedekt = new Set(m.ongeraakt.map(r => r.methode + ' ' + r.pad));
+    const rijen = s.rijen.map((r, i) => Object.freeze({ methode: r.methode, pad: r.pad, domein: r.domein,
+      bewakers: r.bewakers, gedekt: !ongedekt.has(s.sleutels[i]) }));
+    return (rekenCache = { b, m, rijen, klein: s.klein,
+      verdwenen: Object.freeze(m.vreemd.slice(0, 50)),
+      onmeetbaar: Object.freeze(m.onmeetbaar.map(r => r.methode + ' ' + r.pad)),
+      perDomein: Object.freeze(m.perDomein.map(d => Object.freeze({ domein: d.domein, totaal: d.totaal,
+        gedekt: d.geraakt, ongedekt: Object.freeze(d.ongeraakt.slice(0, 10)) }))) });
+  }
+
+  /* Doorbladeren en zoeken, zodat "uitzien" ook echt kan: alle routes van het
+     huis, met per route of hij beproefd is. */
+  function pagina(stuk, vraag) {
+    const zoek = String(vraag.zoek || '').trim().toLowerCase().slice(0, 120);
+    const domein = String(vraag.domein || '').trim().slice(0, 40);
+    const alleenGaten = !!vraag.alleenGaten;
+    const klein = stuk.klein;
+    const rijen = stuk.rijen.filter((r, i) => (!domein || r.domein === domein) &&
+      (!alleenGaten || !r.gedekt) && (!zoek || klein[i].includes(zoek)));
     const limiet = Math.max(1, Math.min(250, Number(vraag.limiet) || 50));
     const nr = Math.max(1, Number(vraag.pagina) || 1);
     return { zoek, domein, alleenGaten, pagina: nr, limiet, totaal: rijen.length,

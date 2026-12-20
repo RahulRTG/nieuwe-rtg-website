@@ -14,7 +14,14 @@ const sessieregister = require('../kern/identiteit/sessieregister').maakSessiere
 const toestellen = require('../kern/identiteit/toestellen').maakToestellen({ db, save });
 /* Het bezitsbewijs leunt op het toestelregister (daar ligt de publieke sleutel)
    en wordt door auth gebruikt; daarom hier, naast de andere twee. */
-const bezitsbewijs = require('../kern/identiteit/bezitsbewijs').maakBezitsbewijs({ db, save, toestellen });
+/* ZIJN ENIGE SCHRIJFACTIE IS BOEKHOUDING VAN DE DEUR: de jti van elk bewijs gaat
+   de database in tegen herhaling, bij elk getekend verzoek en wat de route
+   daarna ook doet. De effectmeter telt dat in het vak `huisspoor` en niet als
+   opslag van de route (zie alsHuisspoor() in ../effectmeter.js); anders meet
+   elke getekende leesroute als schrijver. Aan het bewijs zelf verandert niets. */
+const effectmeter = require('../effectmeter');
+const bezitsbewijs = require('../kern/identiteit/bezitsbewijs').maakBezitsbewijs({ db, toestellen,
+  save: (sleutels) => effectmeter.alsHuisspoor(() => save(sleutels)) });
 /* De tweede factor woont bij accounts en niet bij db.data: het geheim gaat het
    versleutelde ledendossier in (zie de kop van kern/identiteit/tweefactor.js). */
 const tweefactor = require('../kern/identiteit/tweefactor').maakTweefactor({ accounts });

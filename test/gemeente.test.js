@@ -225,3 +225,24 @@ test('mijn afspraken: eigen afspraken met hun status, van niemand anders', async
   assert.ok(!vanAnder.body.afspraken.some(x => x.ref === a.body.afspraak.ref), 'een andere inwoner ziet deze afspraken niet');
   assert.equal((await api(base, '/api/gemeente/afspraken/mijn', {}, null)).status, 401);
 });
+
+/* DE REGIEKAMER GAF ALTIJD EEN 500, en geen toets zag het: hierboven stond
+   alleen dat een gewoon lid er NIET in mag. De oorzaak was een naam: binnen
+   `regie()` heette de lijst met vergunningen `G`, net als de opslag van de
+   module, en dan bestaat de opslag in die functie nog niet op het moment dat
+   de eerste lijst wordt opgehaald. De herhaalproef van 17 december 2026 vond
+   het (status 500 op alle vijf de oproepen); deze toets houdt het vast.
+
+   MUTATIE die is gedraaid: de lokale naam terug naar `G` -> deze toets ZAKT op
+   de 500. */
+test('de regiekamer telt voor een gemeentemedewerker wat er open staat', async () => {
+  const m = await api(base, '/api/gemeente/meld', { categorie: 'verlichting', tekst: 'Lantaarn voor de regietelling', locatie: 'Kade' }, lid);
+  assert.equal(m.status, 200);
+  const r = await api(base, '/api/gemeente/regie', {}, gem);
+  assert.equal(r.status, 200, 'de regiekamer hoort te antwoorden: ' + JSON.stringify(r.body));
+  assert.equal(r.body.ok, true);
+  assert.ok(r.body.meldingenOpen >= 1, 'de zojuist gedane melding telt mee als open');
+  assert.ok(r.body.meldingenPerPloeg['openbare werken'] >= 1, 'en hij staat bij de ploeg waar hij heen ging');
+  for (const veld of ['afsprakenVandaag', 'vergunningenOpen', 'bekendmakingen'])
+    assert.equal(typeof r.body[veld], 'number', veld + ' hoort een getal te zijn');
+});

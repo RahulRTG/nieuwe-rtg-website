@@ -36,11 +36,14 @@ function maakMeter(opties) {
   function state() {
     const s = stateFor();
     if (!s || typeof s !== 'object') throw new Error('capabilitymeting: state ontbreekt');
-    s.version = 1;
-    s.startedAt = s.startedAt || iso(tijdMs(nu()));
-    s.buckets = s.buckets || {};
-    s.keys = s.keys || {};
-    s.sequence = Number(s.sequence) || 0;
+    /* Alleen schrijven wat afwijkt: een lezing meldt anders de hele bewijsbak
+       als gewijzigd (zie root() in plane.js). */
+    const reeks = Number(s.sequence) || 0;
+    if (s.version !== 1) s.version = 1;
+    if (!s.startedAt) s.startedAt = iso(tijdMs(nu()));
+    if (!s.buckets) s.buckets = {};
+    if (!s.keys) s.keys = {};
+    if (!Object.is(s.sequence, reeks)) s.sequence = reeks;
     return s;
   }
   state();

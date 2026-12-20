@@ -1,6 +1,6 @@
 {
   "uitleg": "De veiligheidsboekhouding van de beschermstand. Per noemer geteld, nooit samengesteld: een percentage tussen twee verschillende noemers is fictie.",
-  "gemetenOp": "2026-12-09",
+  "gemetenOp": "2026-12-17",
   "uitslagen": [
     "BEWEZEN_GEBLOKKEERD",
     "BEWEZEN_TOEGESTAAN",
@@ -82,7 +82,7 @@
     {
       "punt": "procesisolatie van parsers",
       "stand": "ONBEPAALD_INFRA",
-      "waarom": "99 verwerkers draaien in het hoofdproces."
+      "waarom": "124 verwerkers draaien in het hoofdproces."
     },
     {
       "punt": "bruikbaarheid onder isolatie",
@@ -135,9 +135,9 @@
         "server/functies",
         "server/kern/bestuursroutes.js"
       ],
-      "gevonden": 5476,
-      "BEWEZEN_GEBLOKKEERD": 1219,
-      "BEWEZEN_TOEGESTAAN": 4257,
+      "gevonden": 5555,
+      "BEWEZEN_GEBLOKKEERD": 1229,
+      "BEWEZEN_TOEGESTAAN": 4326,
       "ONBESLIST": 0,
       "ONBEPAALD_INFRA": 0,
       "noemerachterstand": {
@@ -230,10 +230,10 @@
         "server/functies",
         "server/kern/beschermstand-lijst.js"
       ],
-      "gevonden": 228,
+      "gevonden": 229,
       "categorieën": 17,
       "BEWEZEN_GEBLOKKEERD": 57,
-      "BEWEZEN_TOEGESTAAN": 171,
+      "BEWEZEN_TOEGESTAAN": 172,
       "ONBESLIST": 0,
       "ONBEPAALD_INFRA": 0,
       "bevrorenCategorieën": 6,
@@ -275,77 +275,77 @@
       ],
       "perRol": {
         "member": {
-          "gevonden": 1878,
-          "verboden": 1753,
+          "gevonden": 2093,
+          "verboden": 1968,
           "bereikbaar": 125,
           "perNiveau": {
-            "verboden": 1753,
+            "verboden": 1968,
             "[object Object]": 125
           }
         },
         "openbaar": {
-          "gevonden": 125,
-          "verboden": 125,
+          "gevonden": 83,
+          "verboden": 83,
           "bereikbaar": 0,
           "perNiveau": {
-            "verboden": 125
+            "verboden": 83
           }
         },
         "eigen-poort": {
-          "gevonden": 10,
-          "verboden": 10,
+          "gevonden": 9,
+          "verboden": 9,
           "bereikbaar": 0,
           "perNiveau": {
-            "verboden": 10
+            "verboden": 9
           }
         },
         "office": {
-          "gevonden": 835,
-          "verboden": 835,
+          "gevonden": 872,
+          "verboden": 872,
           "bereikbaar": 0,
           "perNiveau": {
-            "verboden": 835
+            "verboden": 872
+          }
+        },
+        "kantoor-op-naam": {
+          "gevonden": 98,
+          "verboden": 98,
+          "bereikbaar": 0,
+          "perNiveau": {
+            "verboden": 98
           }
         },
         "supplier": {
-          "gevonden": 1258,
-          "verboden": 1205,
+          "gevonden": 1301,
+          "verboden": 1248,
           "bereikbaar": 53,
           "perNiveau": {
-            "verboden": 1205,
+            "verboden": 1248,
             "[object Object]": 53
           }
         },
         "zonder-rol": {
-          "gevonden": 1101,
-          "verboden": 1101,
+          "gevonden": 889,
+          "verboden": 889,
           "bereikbaar": 0,
           "perNiveau": {
-            "verboden": 1101
+            "verboden": 889
           }
         },
         "techniek": {
-          "gevonden": 58,
-          "verboden": 58,
+          "gevonden": 61,
+          "verboden": 61,
           "bereikbaar": 0,
           "perNiveau": {
-            "verboden": 58
-          }
-        },
-        "kantoor-op-naam": {
-          "gevonden": 81,
-          "verboden": 81,
-          "bereikbaar": 0,
-          "perNiveau": {
-            "verboden": 81
+            "verboden": 61
           }
         },
         "boardroom": {
-          "gevonden": 124,
-          "verboden": 124,
+          "gevonden": 143,
+          "verboden": 143,
           "bereikbaar": 0,
           "perNiveau": {
-            "verboden": 124
+            "verboden": 143
           }
         },
         "scim": {
@@ -377,8 +377,8 @@
         "beschermd": {
           "member": {
             "bereikbaar": 125,
-            "naFilter": 102,
-            "weggevallen": 23,
+            "naFilter": 99,
+            "weggevallen": 26,
             "regels": [
               "Betalen & verificatie",
               "Geld"
@@ -402,6 +402,12 @@
             "weggevallen": 0,
             "regels": []
           },
+          "kantoor-op-naam": {
+            "bereikbaar": 0,
+            "naFilter": 0,
+            "weggevallen": 0,
+            "regels": []
+          },
           "supplier": {
             "bereikbaar": 53,
             "naFilter": 34,
@@ -419,12 +425,6 @@
             "regels": []
           },
           "techniek": {
-            "bereikbaar": 0,
-            "naFilter": 0,
-            "weggevallen": 0,
-            "regels": []
-          },
-          "kantoor-op-naam": {
             "bereikbaar": 0,
             "naFilter": 0,
             "weggevallen": 0,
@@ -458,8 +458,8 @@
         "isolatie": {
           "member": {
             "bereikbaar": 125,
-            "naFilter": 55,
-            "weggevallen": 70,
+            "naFilter": 49,
+            "weggevallen": 76,
             "regels": [
               "Betalen & verificatie",
               "Geld",
@@ -484,6 +484,12 @@
             "weggevallen": 0,
             "regels": []
           },
+          "kantoor-op-naam": {
+            "bereikbaar": 0,
+            "naFilter": 0,
+            "weggevallen": 0,
+            "regels": []
+          },
           "supplier": {
             "bereikbaar": 53,
             "naFilter": 15,
@@ -502,12 +508,6 @@
             "regels": []
           },
           "techniek": {
-            "bereikbaar": 0,
-            "naFilter": 0,
-            "weggevallen": 0,
-            "regels": []
-          },
-          "kantoor-op-naam": {
             "bereikbaar": 0,
             "naFilter": 0,
             "weggevallen": 0,
@@ -549,17 +549,17 @@
       ],
       "handhaaft": false,
       "waarom": "CONTROLPLANE.md: een nieuwe handhavingsregel loopt eerst mee zonder te blokkeren. Deze getallen zijn de voorwaarde om hem ooit aan te zetten, niet het bewijs dat het al werkt.",
-      "gevonden": 5476,
+      "gevonden": 5555,
       "effectgraad": {
-        "verklaard": 490,
-        "vermoed": 1916,
-        "onbekend": 2967,
-        "afgeleid": 103
+        "verklaard": 500,
+        "vermoed": 1944,
+        "onbekend": 3014,
+        "afgeleid": 97
       },
-      "eens": 1090,
-      "onbekend": 2967,
-      "strenger": 1376,
-      "losser": 43,
+      "eens": 1137,
+      "onbekend": 3014,
+      "strenger": 1358,
+      "losser": 46,
       "geenSom": "strenger, losser en onbekend vragen om drie verschillende dingen en worden nooit opgeteld",
       "blindEnVerzwakkend": {
         "aantal": 62,
@@ -661,17 +661,6 @@
           ]
         },
         {
-          "pad": "/api/appstore/bon",
-          "regel": null,
-          "effecten": [
-            "IDENTITEIT_WIJZIGEN"
-          ],
-          "graad": "afgeleid",
-          "geraakt": [
-            "IDENTITEIT_WIJZIGEN"
-          ]
-        },
-        {
           "pad": "/api/auth/aanmeldkanaal",
           "regel": null,
           "effecten": [
@@ -709,6 +698,19 @@
             "RECHT_VERLENEN",
             "IDENTITEIT_WIJZIGEN"
           ]
+        },
+        {
+          "pad": "/api/auth/me",
+          "regel": null,
+          "effecten": [
+            "RECHT_VERLENEN",
+            "IDENTITEIT_WIJZIGEN"
+          ],
+          "graad": "vermoed",
+          "geraakt": [
+            "RECHT_VERLENEN",
+            "IDENTITEIT_WIJZIGEN"
+          ]
         }
       ],
       "voorbeeldLosser": [
@@ -732,6 +734,15 @@
         },
         {
           "pad": "/api/member/ai/bundels",
+          "regel": "Geld",
+          "effecten": [
+            "UITGAANDE_AANROEP"
+          ],
+          "graad": "verklaard",
+          "geraakt": []
+        },
+        {
+          "pad": "/api/member/ai/tegoed",
           "regel": "Geld",
           "effecten": [
             "UITGAANDE_AANROEP"
@@ -792,15 +803,6 @@
           ],
           "graad": "verklaard",
           "geraakt": []
-        },
-        {
-          "pad": "/api/supplier/agenda/ai",
-          "regel": "Partners (leveranciers)",
-          "effecten": [
-            "UITGAANDE_AANROEP"
-          ],
-          "graad": "verklaard",
-          "geraakt": []
         }
       ]
     },
@@ -811,40 +813,31 @@
         "server/kern/isolatie/effectcollecties.js",
         "IDEMPROEF.json"
       ],
-      "gevonden": 5476,
+      "gevonden": 5555,
       "graden": {
-        "onbekend": 2967,
-        "vermoed": 1916,
-        "afgeleid": 103,
-        "verklaard": 490
+        "onbekend": 3014,
+        "vermoed": 1944,
+        "verklaard": 500,
+        "afgeleid": 97
       },
       "bronnen": {
-        "geen": 2967,
-        "vermoed": 1916,
-        "afgeleid": 103,
-        "verklaard": 455,
-        "verklaard+afgeleid": 35
+        "geen": 3014,
+        "vermoed": 1944,
+        "verklaard": 466,
+        "afgeleid": 97,
+        "verklaard+afgeleid": 34
       },
       "collectiesIngedeeld": 84,
       "collectiesGemeten": 236,
       "plafond": {
-        "alsElkeCollectieIsIngedeeld": 512,
-        "danNogOnbekend": 2766,
+        "alsElkeCollectieIsIngedeeld": 516,
+        "danNogOnbekend": 2805,
         "waarom": "de grens ligt bij de PROEF en niet bij de lijst: een pad waar IDEMPROEF.json nooit met succes langskwam, raakt geen enkele collectie. Meer dekking komt van een betere proef, niet van meer namen in het register."
       },
       "ijking": {
-        "paren": 29,
+        "paren": 28,
         "overlappend": 26,
         "aanvullend": [
-          {
-            "pad": "/api/member/ai/tegoed",
-            "verklaard": [
-              "UITGAANDE_AANROEP"
-            ],
-            "afgeleid": [
-              "GELD_BEWEGEN"
-            ]
-          },
           {
             "pad": "/api/member/rtmail/export",
             "verklaard": [
@@ -860,11 +853,12 @@
               "BULK_UITVOER"
             ],
             "afgeleid": [
-              "RECHT_VERLENEN"
+              "RECHT_VERLENEN",
+              "IDENTITEIT_WIJZIGEN"
             ]
           }
         ],
-        "zonderOverlap": 3,
+        "zonderOverlap": 2,
         "uitslag": "de twee bronnen spreken elkaar niet tegen maar vullen elkaar aan: waar ze niet overlappen, ziet de een iets wat de ander principieel niet kan zien (de proef kijkt in de opslag en niet naar uitgaande aanroepen; de verklaring leest de naam en kent geen collecties). Daarom worden ze OPGETELD en niet gerangschikt."
       },
       "spreiding": {
@@ -887,8 +881,8 @@
             "collectie": "onboarding",
             "families": 4,
             "voorbeelden": [
-              "/api/appstore",
               "/api/onboarding",
+              "/api/pay",
               "/api/supplier",
               "/api/rtf"
             ]
@@ -908,7 +902,7 @@
         }
       },
       "magHandhaven": false,
-      "waarom": "met 2967 van de 5476 paden zonder profiel kan dit model niet de laag zijn die beslist: het zou over meer dan de helft van het huis moeten raden, en raden in de gesloten richting legt het platform plat terwijl raden in de open richting niets beschermt. De blokkade is GEMETEN en heeft een naam -- de proef, niet het register -- en dat is iets anders dan \"er is nog werk\"."
+      "waarom": "met 3014 van de 5555 paden zonder profiel kan dit model niet de laag zijn die beslist: het zou over meer dan de helft van het huis moeten raden, en raden in de gesloten richting legt het platform plat terwijl raden in de open richting niets beschermt. De blokkade is GEMETEN en heeft een naam -- de proef, niet het register -- en dat is iets anders dan \"er is nog werk\"."
     },
     "leesset": {
       "wat": "wat er onder `isolatie` overblijft, en op welke grond",
@@ -917,36 +911,36 @@
         "IDEMPROEF.json",
         "server/kern/isolatie/effecten.js"
       ],
-      "gevonden": 5476,
-      "BEWEZEN_GEBLOKKEERD": 4097,
-      "BEWEZEN_TOEGESTAAN": 1379,
+      "gevonden": 5555,
+      "BEWEZEN_GEBLOKKEERD": 4302,
+      "BEWEZEN_TOEGESTAAN": 1253,
       "ONBESLIST": 0,
       "ONBEPAALD_INFRA": 0,
       "gronden": {
-        "NIET_BEWEZEN_LEZER": 3093,
+        "NIET_BEWEZEN_LEZER": 3268,
         "Toegang en identiteit": 39,
-        "EFFECT_GESLOTEN": 56,
-        "Geld": 58,
-        "Betalen & verificatie": 25,
+        "EFFECT_GESLOTEN": 45,
+        "Geld": 64,
+        "Betalen & verificatie": 26,
         "Personeel & integraties": 35,
-        "Identiteit en veiligheid": 22,
-        "Partners (leveranciers)": 769
+        "Identiteit en veiligheid": 23,
+        "Partners (leveranciers)": 802
       },
       "meting": {
-        "routesInDeProef": 5148,
-        "metSuccesGemeten": 1735,
-        "bewezenLezers": 1389,
-        "nooitMetSuccesGemeten": 3413,
+        "routesInDeProef": 5523,
+        "metSuccesGemeten": 1784,
+        "bewezenLezers": 1247,
+        "nooitMetSuccesGemeten": 3739,
         "ontbreekt": null,
         "kost": "wat nooit met succes is gemeten, gaat onder isolatie dicht. Een deel daarvan zijn onschuldige lezers, dus isolatie is botter dan hij hoeft te zijn. Dat wordt minder naarmate IDEMPROEF.json verder komt, niet naarmate deze module slimmer wordt.",
         "verouderingsrichting": "strenger: een pad dat nog niet in de meting staat, is niet bewezen en gaat dicht"
       },
       "tegenoverBeschermd": {
-        "beschermdLaatDoor": 4257,
-        "isolatieLaatDoor": 1379,
+        "beschermdLaatDoor": 4326,
+        "isolatieLaatDoor": 1253,
         "waarom": "isolatie draagt de eigenschap `beschermd` ook, en sluit daarbovenop alles waarvan het lezerschap niet is bewezen"
       },
-      "prijs": "de meting kwam bij 3413 van de 5148 rol-paden nooit met succes langs. Die gaan onder isolatie dicht, en een deel ervan zijn onschuldige lezers. Isolatie is dus botter dan hij hoeft te zijn; dat wordt minder naarmate IDEMPROEF.json verder komt."
+      "prijs": "de meting kwam bij 3739 van de 5523 rol-paden nooit met succes langs. Die gaan onder isolatie dicht, en een deel ervan zijn onschuldige lezers. Isolatie is dus botter dan hij hoeft te zijn; dat wordt minder naarmate IDEMPROEF.json verder komt."
     },
     "dragers": {
       "wat": "de zes dragers waarop een stand kan staan",
@@ -984,8 +978,8 @@
         "server/opzet/handeling.js",
         "scripts/lib/achtergrond.js"
       ],
-      "gevonden": 45,
-      "bestanden": 41,
+      "gevonden": 46,
+      "bestanden": 42,
       "binnenEenContext": 0,
       "contextpunten": [],
       "ondergrens": "alleen setInterval wordt herkend; een taak die anders wordt gestart telt hier niet mee",
@@ -1274,11 +1268,11 @@
       "prijsPerRol": {
         "member": {
           "voor": 125,
-          "na": 38
+          "na": 42
         },
         "supplier": {
           "voor": 53,
-          "na": 9
+          "na": 13
         }
       },
       "waar": "kern/stuur/herkomstpoort.js (het oordeel), kern/stuur/isolatiefilter.js (de lijst) en kern/stuur/lusstap.js (de poort voor de uitvoering) -- een oordeel, drie lezers",
@@ -1363,19 +1357,44 @@
       "bron": [
         "server/kern/**/*.js"
       ],
-      "gevonden": 99,
+      "gevonden": 124,
       "BEWEZEN_GEBLOKKEERD": 0,
       "BEWEZEN_TOEGESTAAN": 0,
       "ONBESLIST": 0,
-      "ONBEPAALD_INFRA": 99,
+      "ONBEPAALD_INFRA": 124,
       "procesGeisoleerd": 0,
-      "appBewijs": "99 van de 99 importeren geen HTTP-client",
+      "appBewijs": "124 van de 124 importeren geen HTTP-client",
       "infraBewijs": "ONTBREEKT: geen van deze modules draait in een eigen proces met eigen geheugen-, CPU- en tijdgrens. Ze draaien in het hoofdproces van de server",
       "eindoordeel": "ONBEPAALD_INFRA",
       "waarschuwing": "\"importeert geen HTTP-client\" is GEEN bewijs dat een parser geen internet heeft -- alleen dat de code er niet om vraagt. Een geheugenfout in een parser vraagt niets.",
       "modules": [
         {
           "module": "server/kern/aanmeldingen/lidabonnement-beeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/appstore/beoordelingsbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/appstore/media-upload.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/appstore/samen-voorbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/appstore/versiebeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/autoverkoop/dealbeeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1545,12 +1564,32 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/facturatie/betaalregeling-beeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/factuur/pdf.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/fiscaal/shiftbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/gast/order-beeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },
         {
           "module": "server/kern/groothandel/orderbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/incidentcontrole-beeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1575,6 +1614,36 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/livinglab/doorbraakbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/livinglab/terugtrekbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/magnaat-controle/beelden.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/magnaatwereld/taakbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/magnaatwereld/wereldbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/mall/aanvraagbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/mall/vraagbeeld.js",
           "eigenProces": false,
           "netwerkclient": false
@@ -1585,7 +1654,32 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/mediaos/audiobestand.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/mediaos/kamerbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/mediaos/stukbeelden.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/metingen-beeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/mobiliteit/kaartje-beeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/mobiliteit/opdrachtbeeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1670,6 +1764,11 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/office/inhoud.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/office/ooxml.js",
           "eigenProces": false,
           "netwerkclient": false
@@ -1681,6 +1780,11 @@
         },
         {
           "module": "server/kern/office/samen.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/office/schrijfhulp.js",
           "eigenProces": false,
           "netwerkclient": false
         },
@@ -1755,6 +1859,11 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/overheid/rechtbankbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/pay/verzoeken-beeld.js",
           "eigenProces": false,
           "netwerkclient": false
@@ -1810,7 +1919,17 @@
           "netwerkclient": false
         },
         {
+          "module": "server/kern/reisbureau-bedrijfsbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
           "module": "server/kern/reisbureau-nazorgbeeld.js",
+          "eigenProces": false,
+          "netwerkclient": false
+        },
+        {
+          "module": "server/kern/retail/vloerbeeld.js",
           "eigenProces": false,
           "netwerkclient": false
         },

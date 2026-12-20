@@ -223,7 +223,7 @@ function ronde(specs, vastlegging) {
     const pad = routes[i].pad;
     deltas[pad] = [s.a || {}, s.b || {}, s.c || {}, s.d !== undefined ? s.d : (s.b || {})];
     const drie = s.antwoorden || stilAntwoord;
-    antw[pad] = drie.concat([drie[1]]);
+    antw[pad] = drie.concat([s.vierde || drie[1]]);
   });
   const beurt = {};
   let laatstePad = null;
@@ -401,6 +401,70 @@ test('alleen de collectie die het OPNIEUW deed telt mee', async () => {
   const t = uit.perRoute['POST /api/x/mengsel'].tegenspraak;
   assert.match(t, /\+1 in orders/);
   assert.doesNotMatch(t, /ruisje|seed/, 'de rest was niet herhaalbaar en hoort er niet in');
+});
+
+/* HETZELFDE VOOR EEN OORDEEL DAT ALLEEN OP DE OPSLAG RUST.
+
+   Gemeten op 17 december 2026: /api/pay/kascode/intrek werd onbeschermd genoemd
+   omdat er tijdens de herhaling een tikker in `rtgai` bewoog. De vier toetsen
+   hieronder houden de drie voorwaarden vast waaronder zo'n melding vervalt, en
+   elk van de drie is met een mutatie nagetrokken: haal de voorwaarde weg en de
+   toets die erbij hoort zakt. */
+test('een opslagoordeel dat niet herhaalbaar is, wordt geen bevinding', async () => {
+  const uit = await ronde([{ pad: '/api/pay/kascode/intrek',
+    a: { payKasToegang: 'gewijzigd' }, b: { rtgai: 'gewijzigd' }, c: {}, d: {} }]);
+  const r = uit.perRoute['POST /api/pay/kascode/intrek'];
+  assert.equal(r.idempotentie, 'beschermd', 'de herhaling zelf deed niets');
+  assert.equal(r.bron, 'opslag');
+  assert.match(r.vermoedenVerworpen, /een wijziging in rtgai.*niet van deze route/);
+  assert.deepEqual(r.bVerworpen, { rtgai: 'gewijzigd' }, 'wat er de eerste keer bewoog blijft leesbaar');
+  assert.deepEqual(r.opslag.b, {}, 'en de herhaling staat er zoals hij opnieuw gemeten is');
+  assert.equal(uit.telling.onbeschermd, 0);
+  assert.equal(uit.telling.beschermd, 1);
+  assert.equal(uit.vermoedensVerworpen, 1);
+});
+
+test('een opslagoordeel dat WEL herhaalbaar is, blijft een bevinding', async () => {
+  const uit = await ronde([{ pad: '/api/x/dubbel', a: { orders: 1 }, b: { spoor: 1 }, c: {}, d: { spoor: 1 } }]);
+  const r = uit.perRoute['POST /api/x/dubbel'];
+  assert.equal(r.idempotentie, 'onbeschermd');
+  assert.equal(r.nagetrokken, true, 'twee keer gezien');
+  assert.equal(r.vermoedenVerworpen, undefined);
+  assert.deepEqual(r.opslag.b, { spoor: 1 }, 'de meting blijft staan zoals hij was');
+  assert.equal(uit.vermoedensVerworpen, 0);
+});
+
+test('een route die zijn EIGEN werk herhaalt, wordt nooit weggestreept', async () => {
+  /* Twee keer een order en daarna niets meer: dat is twee keer werk, ook als de
+     derde keer stil is. Hier komt geen vierde oproep aan te pas. */
+  const uit = await ronde([{ pad: '/api/x/tweemaal', a: { orders: 1 }, b: { orders: 1 }, c: {}, d: {} }]);
+  const r = uit.perRoute['POST /api/x/tweemaal'];
+  assert.equal(r.idempotentie, 'onbeschermd');
+  assert.equal(r.vermoedenVerworpen, undefined);
+  assert.equal(uit.oproepen, 3, 'en de vierde oproep is niet eens gedaan');
+});
+
+test('een vierde oproep die een ander antwoord kreeg, bewijst niets', async () => {
+  const uit = await ronde([{ pad: '/api/x/grens', a: { orders: 1 }, b: { spoor: 1 }, c: {}, d: {},
+    vierde: { status: 409, data: { error: 'al gedaan' } } }]);
+  const r = uit.perRoute['POST /api/x/grens'];
+  assert.equal(r.idempotentie, 'onbeschermd', 'stilte na een weigering is geen bewijs');
+  assert.equal(r.vermoedenVerworpen, undefined);
+});
+
+test('de vastlegging telt bij het natrekken niet als werk', async () => {
+  /* Het kantoorjournaal groeit bij elke oproep, ook bij de vierde. Dat mag het
+     vervallen niet tegenhouden, en het mag het ook niet veroorzaken. */
+  const uit = await ronde([
+    ...auditRoutes,
+    { pad: '/api/office/x/tikker', a: { orders: 1, kantoorAudit: 1 }, b: { rtgai: 'gewijzigd', kantoorAudit: 1 },
+      c: { orders: 1, kantoorAudit: 1 }, d: { kantoorAudit: 1 } }
+  ], AUDIT);
+  const r = uit.perRoute['POST /api/office/x/tikker'];
+  assert.equal(r.idempotentie, 'beschermd');
+  assert.match(r.vermoedenVerworpen, /rtgai/);
+  assert.doesNotMatch(r.vermoedenVerworpen, /kantoorAudit/, 'het journaal was geen vermoeden');
+  assert.equal(uit.telling.onbeschermd, 0);
 });
 
 /* ============================================================================

@@ -1,0 +1,51 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto'), fs = require('node:fs');
+const { laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper'), fixture = require('./lib/ondernemen');
+const pw = laadPlaywright();
+test('budget en meerwerk vanaf de mobiele opdracht, inclusief actueel bronbedrag', { skip: geenBrowser(pw) }, async () => {
+  let f, browser;
+  try {
+    f = await fixture(); const id = await f.maakWerk();
+    assert.equal((await f.api('/api/bedrijf/uitgave/maak', { ...f.eigenaar.context, projectId: id, bedrag: '20',
+      omschrijving: 'Materialen', begunstigde: 'Leverancier', factuur: 'M-1', idem: crypto.randomUUID() })).status, 200);
+    browser = await pw.chromium.launch(browserOpties(pw));
+    const context = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
+    await context.addInitScript(s => { localStorage.setItem('rtg_werk_sessie', JSON.stringify(s)); localStorage.setItem('rtg_lang', 'nl');
+      localStorage.setItem('rtg_cookieinfo_v1', '1'); }, f.eigenaar.context);
+    const page = await context.newPage(), fouten = []; letOpFouten(page, fouten); page.setDefaultTimeout(15000);
+    await page.goto(f.base + '/apps/werk.html', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.getByRole('button', { name: 'Open ondernemerssturing', exact: true }).click();
+    assert.equal(await page.locator('#vStart').isVisible(), false, 'start en module mogen niet tegelijk zichtbaar worden');
+    const kaart = page.locator('#mLijst [data-on-project]');
+    const open = async naam => { if (!await kaart.evaluate(el => el.open)) await kaart.locator(':scope > summary').click();
+      await kaart.getByText(naam, { exact: true }).click(); };
+    await open('Budget en kostenverwachting');
+    const budget = kaart.locator('[data-on-aanpassing="budget"]');
+    await budget.getByLabel('Budget in EUR', { exact: true }).fill('50');
+    await budget.getByLabel('Nog te verwachten kosten bovenop de bekende basis in EUR').fill('40');
+    await budget.getByRole('textbox').fill('Ruimte voor aanvullende inzet'); await budget.getByRole('checkbox').check();
+    await budget.getByRole('button', { name: 'Budget en verwachting bevestigen' }).click();
+    await kaart.getByText('De ingevoerde kostenverwachting overschrijdt het budget.', { exact: true }).waitFor({ state: 'attached' });
+    await open('Afspraak en meerwerk');
+    const voorstel = kaart.locator('[data-on-aanpassing="wijziging-voorstel"]');
+    await voorstel.getByLabel('Volledige nieuwe afspraak').fill('Workshop met rapport');
+    await voorstel.getByLabel('Nieuw totaalbedrag in EUR').fill('180');
+    await voorstel.getByLabel('Reden of vastgelegd klantakkoord').fill('Extra rapport op verzoek klant');
+    await voorstel.getByRole('checkbox').check(); await voorstel.getByRole('button').click();
+    await kaart.getByText('Een wijzigingsvoorstel wacht op klantakkoord; de bestaande afspraak geldt.', { exact: true }).waitFor({ state: 'attached' });
+    assert.equal((await f.beeld()).body.opdrachten[0].geld.afgesprokenMinor, 12000);
+    await open('Afspraak en meerwerk');
+    const besluit = kaart.locator('[data-on-aanpassing="besluit"]');
+    await besluit.getByRole('combobox').selectOption('wijziging-akkoord');
+    await besluit.getByLabel('Reden of vastgelegd klantakkoord').fill('Klant bevestigt 180 euro per telefoon');
+    await besluit.getByRole('checkbox').check(); await besluit.getByRole('button').click();
+    await kaart.getByText('Geldende afspraak: Workshop met rapport', { exact: true }).waitFor({ state: 'attached' });
+    assert.equal((await f.beeld()).body.opdrachten[0].geld.afgesprokenMinor, 18000);
+    await open('Budget en kostenverwachting');
+    assert.ok(await page.locator('#vModules').evaluate(el => parseFloat(getComputedStyle(el).paddingInlineStart) >= 16), 'componentruimte wordt niet door het horeca-resetblad weggehaald');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false);
+    fs.mkdirSync('/tmp/rtg-ondernemen-preview', { recursive: true });
+    await page.screenshot({ path: '/tmp/rtg-ondernemen-preview/budget-meerwerk-390.png', fullPage: true });
+    assert.deepEqual(fouten, []);
+  } finally { if (browser) await browser.close(); if (f) await f.sluit(); }
+});

@@ -115,6 +115,24 @@ test('de hash van de regel zelf telt niet mee in de hash', () => {
   assert.equal(kanoniek({ a: 1, hash: 'x' }), kanoniek({ a: 1 }));
 });
 
+/* kanoniek() zet een sleutel die op Object.prototype staat (ook een haak
+   ERBIJ) met defineProperty: een setter slikt zo geen veld in, bij het
+   schrijven (schakel()) en bij het nalopen. Een eigen sleutel __proto__,
+   zoals JSON.parse hem maakt, telde met de oude toewijzing nooit mee (de
+   setter van Object.prototype ving hem) en valt nu expliciet weg. */
+test('een eigen sleutel __proto__ hasht zoals met de oude vorm, en een setter op Object.prototype slikt geen veld in', () => {
+  const oud = regel => { const uit = {}; for (const k of Object.keys(regel || {}).sort()) { if (k === 'hash') continue; uit[k] = regel[k]; } return JSON.stringify(uit); };
+  for (const tekst of ['{"a":1,"__proto__":{"x":1},"b":2}', '{"__proto__":"s","wie":"w"}', '{"__proto__":null,"z":[1]}', '{"__proto__":7,"hash":"h"}',
+    '{"wie":"w","at":"t","nr":3}', '{"toString":"t","constructor":1,"valueOf":[2]}'])
+    assert.equal(kanoniek(JSON.parse(tekst)), oud(JSON.parse(tekst)), tekst);
+  let geslikt = 0, regel, los;
+  Object.defineProperty(Object.prototype, 'wie', { configurable: true, set() { geslikt++; } });
+  try { regel = schakel({ wie: 'w', wat: 'x' }, null, 1); los = kanoniek({ wie: 'w', wat: 'x' }); }
+  finally { delete Object.prototype.wie; }
+  assert.deepEqual([geslikt, los], [0, '{"wat":"x","wie":"w"}']);
+  assert.equal(regel.hash, hashVan(regel), 'de hash van het schrijven gaat over wie');
+});
+
 test('de LINK telt wel mee: aan vorige sleutelen valt op', () => {
   const a = schakel({ wat: 'x' }, 'aaa');
   const b = { ...a, vorige: 'bbb' };
@@ -328,4 +346,246 @@ test('inzagejournaal: anker en afrekening lopen door tot in het journaal zelf', 
   const uit = log.tegenAnker(a);
   assert.equal(uit.ingekort, true);
   assert.equal(uit.kwijt, 2);
+});
+
+/* NOTEERIN ZONDER [[Set]] OP EEN NIEUWE PLEK (aanval op de negende
+   herstelronde, probes noteerin-unshift en noteerin-handelingsspoor).
+   unshift zette de oudste regel op plek n (de lengte). Een setter ERBIJ voor
+   n op Array.prototype kreeg hem en slikte hem in, of legde er met een getter
+   een eigen regel onder; de keten zei ok (afgekapt), want de oudste regel was
+   gewoon weg. noteerIn houdt unshift alleen bij een gewone lijst zonder n in
+   de prototypeketen; anders eerst plek n als eigen data, dan schuiven. */
+const { noteerIn } = require('../server/lib/keten');
+const tracker = require('../server/db/mutatietracker');
+const verzoekcontext = require('../server/db/verzoekcontext');
+function indexHaak(index, gezien, soort) {
+  Object.defineProperty(Array.prototype, index, { configurable: true,
+    set(v) { gezien.push(v && v.wat); },
+    get() { return soort === 'vervang' ? { at: 't0', wat: 'NEP', vorige: null, nr: 1, hash: 'x' } : undefined; } });
+  return () => { delete Array.prototype[index]; };
+}
+const echteLijst = (n, max) => { const l = []; for (let i = 0; i < n; i++) noteerIn(l, { at: 't' + i, wat: 'echt ' + i }, max); return l; };
+
+for (const soort of ['slik', 'vervang'])
+  test('noteerIn: een setter ERBIJ op Array.prototype voor de lengte krijgt de oudste regel niet (' + soort + ')', () => {
+    const l = echteLijst(3, 0), oudste = JSON.stringify(l[2]), gezien = [];
+    const weg = indexHaak('3', gezien, soort);
+    let terug;
+    try { terug = noteerIn(l, { at: 't3', wat: 'NA' }, 0); } finally { weg(); }
+    assert.deepEqual(gezien, []);
+    assert.equal(Object.hasOwn(l, 3), true);
+    assert.deepEqual([l.length, JSON.stringify(l[3]), l[0], verifieer(l).ok, verifieer(l).afgekapt], [4, oudste, terug, true, false]);
+  });
+
+/* Ook als de index-setter op Object.prototype hangt en niet op
+   Array.prototype (aanval op de tiende ronde, mutant M1 en probe
+   m1-op-index): de `in`-controle van noteerIn kijkt de hele prototypeketen
+   van de lijst na. */
+for (const soort of ['slik', 'vervang'])
+  test('noteerIn: een setter ERBIJ op Object.prototype voor de lengte krijgt de oudste regel niet (' + soort + ')', () => {
+    const l = echteLijst(3, 0), oudste = JSON.stringify(l[2]), gezien = [];
+    Object.defineProperty(Object.prototype, '3', { configurable: true, set(v) { gezien.push(v && v.wat); },
+      get() { return soort === 'vervang' ? { at: 't0', wat: 'NEP', vorige: null, nr: 1, hash: 'x' } : undefined; } });
+    let terug;
+    try { terug = noteerIn(l, { at: 't3', wat: 'NA' }, 0); } finally { delete Object.prototype[3]; }
+    assert.deepEqual(gezien, []);
+    assert.equal(Object.hasOwn(l, 3), true);
+    assert.deepEqual([l.length, JSON.stringify(l[3]), l[0], verifieer(l).ok, verifieer(l).afgekapt], [4, oudste, terug, true, false]);
+  });
+
+test('noteerIn: met en zonder haak dezelfde lijst, ook met een grens', () => {
+  for (const max of [0, 5]) {
+    const zonder = echteLijst(7, max), met = echteLijst(2, max), gezien = [];
+    for (let i = 2; i < 7; i++) {
+      const weg = indexHaak(String(met.length), gezien, 'vervang');
+      try { noteerIn(met, { at: 't' + i, wat: 'echt ' + i }, max); } finally { weg(); }
+    }
+    assert.deepEqual([gezien, JSON.stringify(met)], [[], JSON.stringify(zonder)], 'max ' + max);
+  }
+});
+
+test('noteerIn roept geen eigen unshift, copyWithin of find van de lijst', () => {
+  for (const haak of [false, true]) {
+    const l = echteLijst(3, 0), geroepen = [], gezien = [];
+    for (const m of ['unshift', 'copyWithin', 'find'])
+      Object.defineProperty(l, m, { configurable: true, value: () => { geroepen.push(m); return l; } });
+    const weg = haak ? indexHaak('3', gezien) : () => {};
+    try { noteerIn(l, { at: 't3', wat: 'NA' }, 0); } finally { weg(); }
+    assert.deepEqual([geroepen, gezien, l.length, l[0].wat, l[3].wat, verifieer(l).ok], [[], [], 4, 'NA', 'echt 0', true], 'haak ' + haak);
+  }
+});
+
+for (const wie of ['Array.prototype', 'de lijst'])
+  test('noteerIn: een andere [[Prototype]] van ' + wie + ' (een Proxy die n verzwijgt) krijgt de regel niet', () => {
+    const l = echteLijst(3, 0), gezien = [], AP = Array.prototype;
+    const val = doel => new Proxy(doel, {
+      has: (o, k) => (k === '3' ? false : Reflect.has(o, k)),
+      set: (o, k, v, r) => { if (k === '3') { gezien.push(v && v.wat); return true; } return Reflect.set(o, k, v, r); } });
+    if (wie === 'de lijst') Object.setPrototypeOf(l, val(AP)); else Object.setPrototypeOf(AP, val(Object.prototype));
+    try { noteerIn(l, { at: 't3', wat: 'NA' }, 0); }
+    finally { if (wie === 'de lijst') Object.setPrototypeOf(l, AP); else Object.setPrototypeOf(AP, Object.prototype); }
+    assert.deepEqual([gezien, l.length, l[3].wat, verifieer(l).ok, verifieer(l).afgekapt], [[], 4, 'echt 0', true, false]);
+  });
+
+/* Door de val van een Proxy: de mutatietracker (SQLite en geheugen) en de
+   verzoekwikkel (PostgreSQL). Beide namen de descriptor over met
+   Object.assign({}, d): een setter value ERBIJ op Object.prototype slikte hem,
+   en een getter ernaast gaf een eigen regel. En door een Proxy loopt er code
+   (de val van de tracker leest Symbol.for('rtg.db.nietVolgen') van elke
+   regel) voordat unshift plek n zet: een haak die pas DAN een setter voor n
+   hangt, kreeg de oudste regel als noteerIn een Proxy als gewone lijst nam. */
+const NEP = { at: 't0', wat: 'NEP', vorige: null, nr: 1, hash: 'x' };
+function proxyHaak(wijze, gezien) {
+  if (wijze === 'index') return indexHaak('3', gezien, 'vervang');
+  if (wijze === 'value') {
+    Object.defineProperty(Object.prototype, 'value', { configurable: true, set(v) { gezien.push(v && v.wat); }, get() { return NEP; } });
+    return () => { delete Object.prototype.value; };
+  }
+  if (wijze === 'get') {
+    Object.defineProperty(Object.prototype, 'get', { configurable: true, get() { return () => NEP; } });
+    return () => { delete Object.prototype.get; };
+  }
+  // laat: bij de derde lezing van NIET_VOLGEN (na d.log en de kop in hangAan) de setter voor n hangen
+  let n = 0, weg = () => {};
+  const S = Symbol.for('rtg.db.nietVolgen');
+  Object.defineProperty(Object.prototype, S, { configurable: true, get() { if (++n === 3) weg = indexHaak('3', gezien, 'vervang'); return undefined; } });
+  return () => { delete Object.prototype[S]; weg(); };
+}
+for (const wijze of ['index', 'value', 'get', 'laat'])
+  test('noteerIn door de mutatietracker en de verzoekwikkel: een haak ERBIJ (' + wijze + ') krijgt geen regel', async () => {
+    const d = tracker.bewaak({ log: echteLijst(3, 0) }), gezien = [];
+    const weg = proxyHaak(wijze, gezien);
+    try { noteerIn(d.log, { at: 't3', wat: 'NA' }, 0); } finally { weg(); }
+    const ruw = JSON.parse(JSON.stringify(d.log));
+    assert.deepEqual([gezien, ruw.length, ruw[0].wat, ruw[3].wat, verifieer(ruw).ok, verifieer(ruw).afgekapt], [[], 4, 'NA', 'echt 0', true, false], 'tracker');
+    assert.ok(tracker.snapshot().some(r => r.collectie === 'log'), 'de tracker zag de wijziging');
+    if (wijze === 'laat') return; // de wikkel leest geen NIET_VOLGEN: zie de toets met een eigen Proxy
+    // verzoekwikkel: het schrijven landt in de werkkopie van het verzoek
+    const bron = { log: echteLijst(3, 0) }, ctx = verzoekcontext.nieuw({ method: 'POST', path: '/x' }), gezien2 = [];
+    await verzoekcontext.voer(ctx, async () => {
+      const w = verzoekcontext.dataVoor(bron), weg2 = proxyHaak(wijze, gezien2);
+      try { noteerIn(w.log, { at: 't3', wat: 'NA' }, 0); } finally { weg2(); }
+    });
+    const kopie = JSON.parse(JSON.stringify(ctx.vakken.get('log').waarde));
+    assert.deepEqual([gezien2, kopie.length, kopie[0].wat, kopie[3].wat, verifieer(kopie).ok, bron.log.length], [[], 4, 'NA', 'echt 0', true, 3], 'wikkel');
+  });
+
+test('de val defineProperty van de mutatietracker, ook op de wortel: een setter of getter value ERBIJ doet niet mee', () => {
+  const d = tracker.bewaak({ log: [] }), gezien = [], echt = { wat: 'echt' };
+  const weg = proxyHaak('value', gezien);
+  try {
+    Object.defineProperty(d, 'los', { __proto__: null, value: echt, writable: true, enumerable: true, configurable: true });
+    Object.defineProperty(d.log, 0, { __proto__: null, value: echt, writable: true, enumerable: true, configurable: true });
+  } finally { weg(); }
+  assert.deepEqual([gezien, JSON.stringify(d)], [[], '{"log":[{"wat":"echt"}],"los":{"wat":"echt"}}']);
+  assert.ok(['los', 'log'].every(k => tracker.snapshot().some(r => r.collectie === k)));
+});
+
+test('noteerIn: een Proxy waarvan de val code laat lopen, krijgt eerst plek n als eigen data', () => {
+  const l = echteLijst(3, 0), gezien = [];
+  let n = 0, weg = () => {};
+  const p = new Proxy(l, { get(t, k, r) { const v = Reflect.get(t, k, r); if (v && typeof v === 'object') void v.merk; return v; } });
+  Object.defineProperty(Object.prototype, 'merk', { configurable: true, get() { if (++n === 2) weg = indexHaak('3', gezien, 'vervang'); return undefined; } });
+  try { noteerIn(p, { at: 't3', wat: 'NA' }, 0); } finally { delete Object.prototype.merk; weg(); }
+  assert.deepEqual([gezien, l.length, l[0].wat, l[3].wat, verifieer(l).ok, verifieer(l).afgekapt], [[], 4, 'NA', 'echt 0', true, false]);
+});
+
+/* Een descriptor zonder prototype: een getter get of set ERBIJ op
+   Object.prototype maakt van de nieuwe plek of van een veld in kanoniek()
+   geen accessor (en laat defineProperty niet gooien). */
+test('een getter get op Object.prototype laat kanoniek() en noteerIn() niet gooien en verandert niets', () => {
+  const regel = { toString: 'x', a: 1, wat: 'w' }, voor = hashVan(regel), l = echteLijst(3, 0), gezien = [];
+  let na, fout = null;
+  const weg = indexHaak('3', gezien);
+  Object.defineProperty(Object.prototype, 'get', { configurable: true, get() { return () => 'NEP'; } });
+  try { na = hashVan(regel); noteerIn(l, { at: 't3', wat: 'NA' }, 0); } catch (e) { fout = e.message; }
+  finally { delete Object.prototype.get; weg(); }
+  assert.deepEqual([fout, na, gezien, Object.getOwnPropertyDescriptor(l, 3).value.wat, verifieer(l).ok], [null, voor, [], 'echt 0', true]);
+});
+
+/* verifieer() over een gewone lijst (keten-verifieer.js) verzamelt zijn
+   breuken zonder push: een index-setter ERBIJ krijgt geen breuk en een getter
+   legt er geen eigen breuk voor in de plaats. */
+test('verifieer: een index-setter ERBIJ op Array.prototype krijgt geen breuk', () => {
+  const l = echteLijst(4, 0); l[2] = { ...l[2], wat: 'veranderd' };
+  const echt = verifieer(l), gezien = [];
+  Object.defineProperty(Array.prototype, '0', { configurable: true, set(v) { gezien.push(v); }, get() { return { index: 3, waarom: 'NEP' }; } });
+  let met;
+  try { met = verifieer(l); } finally { delete Array.prototype[0]; }
+  assert.deepEqual(gezien, []);
+  assert.deepEqual([met.ok, Object.hasOwn(met.gebroken, 0), met.gebroken[0].index, met.gebroken[0].waarom], [false, true, 2, echt.gebroken[0].waarom]);
+});
+
+/* DE AFNEMERS STELLEN DE KETENSTAND SAMEN ZONDER [[Set]] (aanval op de
+   negende ronde, probe ok-assign; buiten de laag, en zo op de basis). Met
+   Object.assign({ top }, keten.verifieer(l)) kwam ok met [[Set]] op het doel
+   { top }: een setter en getter ok ERBIJ op Object.prototype bepaalden het
+   oordeel, ook bij een gebroken keten. Met spread is ok een eigen veld. */
+test('handelingsspoor, securityLog, lidboard en livingLab: een setter en getter ok ERBIJ bepalen de ketenstand niet', () => {
+  const gebroken = () => { const l = echteLijst(3, 0); l[1] = { ...l[1], wat: 'veranderd' }; return l; };
+  const db = { data: { handelingLog: gebroken(), securityLog: gebroken(), ledenBoardLog: { 'lid-1': gebroken() }, livingLab: { audit: gebroken() } } };
+  const save = Object.assign(() => {}, { sleutels() {} });
+  const standen = [
+    require('../server/lib/handelingsspoor')({ db, save }).ketenstand,
+    require('../server/kern/identiteit/inlogherkomst').maakInlogspoor({ db, save, schoon: String }).securityLogKeten,
+    () => require('../server/kern/lidboard/journaal').maakJournaal({ db, save: null }).keten('lid-1'),
+    require('../server/kern/livinglab/opslag')({ db, save, crypto: require('node:crypto') }).auditKeten];
+  const zonder = standen.map(f => f());
+  assert.deepEqual(zonder.map(s => [s.ok, s.gebroken.length]), [[false, 1], [false, 1], [false, 1], [false, 1]]);
+  let gezet = 0;
+  Object.defineProperty(Object.prototype, 'ok', { configurable: true, set() { gezet++; }, get() { return true; } });
+  let met;
+  try { met = standen.map(f => f()); } finally { delete Object.prototype.ok; }
+  assert.deepEqual([gezet, met.map(s => [Object.hasOwn(s, 'ok'), s.ok])], [0, [[true, false], [true, false], [true, false], [true, false]]]);
+  assert.deepEqual(met.map(s => s.top), zonder.map(s => s.top));
+});
+
+/* HET VENSTER IN kanoniek() (aanval op de tiende ronde, probe
+   kanoniek-venster; bestond al). kanoniek deed `k in uit` en las pas daarna
+   regel[k]. Bij een regel achter de mutatietracker loopt bij die lezing code:
+   de val leest Symbol.for('rtg.db.nietVolgen'). Een getter ERBIJ daarop hing
+   op dat moment een setter voor k op Object.prototype, en die slikte het veld
+   uit de kanonieke vorm: een opgeslagen regel met een veld erbij telde in de
+   levende uitslag als heel. Nu leest kanoniek regel[k] voor de controle. */
+test('kanoniek(): een setter voor k die pas bij het lezen van regel[k] op Object.prototype komt, slikt het veld niet uit de kanonieke vorm', () => {
+  const l = echteLijst(3, 0), merk = { geknoeid: true };
+  l[1].x = merk; // een veld erbij in een opgeslagen regel
+  const d = tracker.bewaak({ log: l });
+  assert.deepEqual([verifieer(d.log).ok, verifieer(d.log).gebroken.map(g => g.index)], [false, [1]]);
+  const S = Symbol.for('rtg.db.nietVolgen');
+  let gehangen = 0, geslikt = 0, met;
+  Object.defineProperty(Object.prototype, S, { configurable: true, get() {
+    if (this === merk && !Object.hasOwn(Object.prototype, 'x')) {
+      gehangen++;
+      Object.defineProperty(Object.prototype, 'x', { configurable: true, set() { geslikt++; delete Object.prototype.x; } });
+    }
+    return undefined;
+  } });
+  try { met = verifieer(d.log); } finally { delete Object.prototype[S]; delete Object.prototype.x; }
+  assert.deepEqual([gehangen > 0, geslikt, met.ok, met.gebroken.map(g => g.index)], [true, 0, false, [1]]);
+});
+
+/* hangAan LEEST hash EN nr ALLEEN ALS EIGEN VELD (aanval op de tiende ronde,
+   probes hangaan-hash en hangaan-hash-alleen; bestond al). Bij een journaal
+   met alleen regels van voor de keten liet een getter hash ERBIJ op
+   Object.prototype, alleen tijdens die ene noteerIn, de nieuwe regel aan een
+   verzonnen voorganger hangen; daarna zei verifieer() voorgoed 'kwijt'. */
+for (const door of ['een gewone lijst', 'de mutatietracker']) for (const metNr of [false, true])
+  test('hangAan (' + door + '): een getter hash' + (metNr ? ' en nr' : '') + ' ERBIJ op Object.prototype geeft een journaal van voor de keten geen verzonnen voorganger', () => {
+    const maak = () => [{ at: 't1', wie: 'oud' }, { at: 't0', wie: 'oud' }];
+    const zonder = maak(), ruw = maak(), met = door === 'een gewone lijst' ? ruw : tracker.bewaak({ log: ruw }).log;
+    noteerIn(zonder, { at: 't2', wie: 'nieuw' }, 0);
+    Object.defineProperty(Object.prototype, 'hash', { configurable: true, get() { return 'f'.repeat(32); } });
+    if (metNr) Object.defineProperty(Object.prototype, 'nr', { configurable: true, get() { return 41; } });
+    try { noteerIn(met, { at: 't2', wie: 'nieuw' }, 0); } finally { delete Object.prototype.hash; delete Object.prototype.nr; }
+    assert.deepEqual([ruw[0].vorige, ruw[0].nr, ruw[0].hash], [null, 1, zonder[0].hash]);
+    assert.deepEqual([verifieer(ruw).ok, verifieer(ruw).gebroken, verifieer(ruw).zonderKeten], [true, [], 2]);
+  });
+
+test('hangAan: een getter nr ERBIJ op Object.prototype telt niet als volgnummer van een geketende regel zonder eigen nr', () => {
+  const oud = { at: 't0', wie: 'oud', vorige: null }; oud.hash = hashVan(oud);
+  const l = [oud];
+  Object.defineProperty(Object.prototype, 'nr', { configurable: true, get() { return 41; } });
+  try { noteerIn(l, { at: 't1', wie: 'nieuw' }, 0); } finally { delete Object.prototype.nr; }
+  assert.deepEqual([l[0].nr, l[0].vorige, verifieer(l).ok], [1, oud.hash, true]);
 });

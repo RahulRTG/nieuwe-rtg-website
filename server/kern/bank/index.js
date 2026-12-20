@@ -19,7 +19,7 @@
    rente in ./sparen. */
 
 module.exports = (deps) => {
-  const { db, save, bijeen, economischeBoekingEenmaal, crypto, schoon, betaal, pay, bankregie, keyVanCodenaam, findSupplier, accounts, sseToCustomer, sseToOffice, anthropic, betaalOpdrachten, betaalWaarheid } = deps;
+  const { db, save, bijeen, inBundel, economischeBoekingEenmaal, crypto, schoon, betaal, pay, bankregie, keyVanCodenaam, findSupplier, accounts, sseToCustomer, sseToOffice, anthropic, betaalOpdrachten, betaalWaarheid } = deps;
   const nu = () => Date.now();
   const d = () => db.data;
 
@@ -104,8 +104,8 @@ module.exports = (deps) => {
     } });
 
   // de gedeelde context voor de deelbestanden
-  const ctx = { db, save, bijeen, crypto, schoon, betaal, pay, bankregie, keyVanCodenaam, findSupplier, accounts, anthropic,
-    nu, d, MIN_CENTEN, MAX_CENTEN, SOORTEN, saldi, grootboek, rekeningen, rekMeta, saldoVan, isExtern, id, boek, boekAsync, geldModus, bodem, seintje, opdrachten, metIdem,
+  const ctx = { db, save, bijeen, inBundel, crypto, schoon, betaal, pay, bankregie, keyVanCodenaam, findSupplier, accounts, anthropic,
+    nu, d, lezen, MIN_CENTEN, MAX_CENTEN, SOORTEN, saldi, grootboek, rekeningen, rekMeta, saldoVan, isExtern, id, boek, boekAsync, geldModus, bodem, seintje, opdrachten, metIdem,
     betaalWaarheid, economischeBoekingEenmaal }; // storten via de waarheid: ./stortwaarheid.js
 
   const rek = require('./rekeningen')(ctx);
@@ -120,6 +120,7 @@ module.exports = (deps) => {
   // het financiele hart leunt op de rekening-opening (auto-spaarpot bij de veeg)
   ctx.rekeningOpen = rek.rekeningOpen;
   const hart = require('./hart')(ctx);
+  const afstemming = require('./entiteit-afstemming')(ctx);
   const entiteit = require('./entiteit')(Object.assign({}, ctx, over)); // betaalt langs overboeken
 
   /* Het afschrift, de gezondheid en het boardroom-overzicht: alleen lezen,
@@ -139,7 +140,7 @@ module.exports = (deps) => {
     bankOpdrachtBevestig: (a) => opdrachten.bevestig(a || {}),
     bankOpdrachtVind: (id) => opdrachten.vind(id), bankOpdrachtStemAf: (a) => opdrachten.stemAf(a || {}), bankAfstemBlik: (a) => opdrachten.afstemBlik(a) };
   const boekhoudAfschrift = require('./entiteit-afschrift')({ lezen, saldoVan: iban => lezen.saldi()[iban] });
-  Object.assign(api, rek, over, brug, spaar, pas, krediet, incasso, zakelijk, advies, hart, entiteit, boekhoudAfschrift);
+  Object.assign(api, rek, over, brug, spaar, pas, krediet, incasso, zakelijk, advies, hart, entiteit, boekhoudAfschrift, afstemming);
 
   // Periodieke uitvoering heeft eigen overlapbewaking; boekhouding blijft in haar bestaande eigenaars.
   require('./rondes')({ rente: () => api.bankRenteRonde({}),

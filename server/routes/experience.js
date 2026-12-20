@@ -81,8 +81,13 @@ module.exports = (app, auth, experience, bedrijfVoor) => {
   });
 
   app.post('/api/experience/intent/execute', auth, werkOfLid, async (req, res) => {
-    if (heeftWerkruimte(req)) return zakelijk(req, res, 'executeWerkruimte');
-    try { stuur(res, await experience.execute(req.session.key, req.body || {}, req.routeBeleid)); }
+    /* Alleen een eigen body: een body die als gewoon veld ERBIJ hangt aan
+       Object.prototype, bij een verzoek zonder eigen body, is hier geen
+       invoer: experience.execute krijgt dan {} en de zakelijke runtime wordt
+       niet geroepen. De poort werkOfLid leest req.body nog via het prototype. */
+    const body = (Object.hasOwn(req, 'body') && req.body) || {};
+    if (Object.hasOwn(body, 'werkruimte')) return zakelijk(req, res, 'executeWerkruimte');
+    try { stuur(res, await experience.execute(req.session.key, body, req.routeBeleid)); }
     catch (e) { res.status(500).json({ error: 'De actie kon niet betrouwbaar worden afgerond.' }); }
   });
 

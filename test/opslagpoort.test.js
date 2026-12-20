@@ -2,10 +2,11 @@
    GEEN GROOTBOEK, GEEN PRODUCTIE.
 
    Zonder rij-voor-rij grootboek is er maar een vangnet voor een collectie die
-   haar grens raakt: db/tx/index.js schrijft de staart naar archief/ en kapt pas
-   als dat gelukt is. Beter dan verlies, maar er is geen index, geen paginering,
-   en herstel is handwerk met een jsonl-bestand. Voor betalingen en boekingen is
-   dat te mager, dus de productiekeuring blokkeert zo'n stand.
+   haar grens raakt: db/tx/staart.js, aangeroepen vanuit db/tx/index.js, schrijft
+   de staart naar archief/, en db/tx/index.js kapt pas als dat gelukt is. Beter
+   dan verlies, maar er is geen index, geen paginering, en herstel is handwerk
+   met een jsonl-bestand. Voor betalingen en boekingen is dat te mager, dus de
+   productiekeuring blokkeert zo'n stand.
 
    WAT HIER MIS WAS, EN WAAROM HET STIL WAS. Er stond alleen een waarschuwing, op
    de voorwaarde `!DATABASE_URL && RTG_STORE !== 'sqlite'`. Die voorwaarde is

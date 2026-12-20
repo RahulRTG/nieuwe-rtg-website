@@ -82,13 +82,13 @@ module.exports = (sctx) => {
   /* ---------- vaststellen ----------
      De enige weg naar het gezin. Met naam, moment en de bevestiging dat de
      teksten zijn gelezen -- want dat is precies de belofte die hier wordt
-     gedaan. */
+     gedaan. `gelezen` telt alleen als eigen veld van een eigen body. */
   router.post('/school/rapport/stel-vast', (req, res) => {
     const g = poort(req, res, 'leerling'); if (!g) return;
     const rap = R(g.sch).find(r => r.id === String(req.body.rapportId || ''));
     if (!rap) return res.status(404).json({ error: 'Dat rapport kennen we niet.' });
     if (rap.vastgesteld) return res.status(409).json({ error: 'Dit rapport is al vastgesteld.' });
-    if (req.body.gelezen !== true) return res.status(400).json({ error: 'Bevestig dat u de teksten hebt gelezen (gelezen: true). Een rapport dat niemand heeft nagekeken, gaat hier niet de deur uit.' });
+    if (eigenVeld(Object.hasOwn(req, 'body') ? req.body : null, 'gelezen') !== true) return res.status(400).json({ error: 'Bevestig dat u de teksten hebt gelezen (gelezen: true). Een rapport dat niemand heeft nagekeken, gaat hier niet de deur uit.' });
     rap.vastgesteld = true; rap.vastgesteldAt = nu(); rap.vastgesteldDoor = g.p.naam;
     for (const rij of rap.leerlingen) rij.tekstConcept = false;
     log(g.sch, g.p, 'rapport-vastgesteld', rap.id, rap.klas + ' ' + rap.periode);

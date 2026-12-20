@@ -132,3 +132,49 @@ test('dossier en afschrift lezen herhaald zonder domeinmutatie', () => {
   assert.deepEqual(w.api.afschrift(w.a, w.id), w.api.afschrift(w.a, w.id));
   assert.equal(JSON.stringify(w.db.data.samenwerkingen), voor);
 });
+
+/* `bevestig` telt alleen als eigen veld van de invoer (kern/samenwerking-
+   afspraak.js en kern/samenwerking-oplevering.js). Een `bevestig: true` die
+   ERBIJ hangt aan Object.prototype, als gewoon veld of als getter, is geen
+   instemming met de afspraak, meldt geen plaatsing en maakt geen factuur.
+   Een eigen `bevestig: true` doet dat wel. */
+test('een bevestig die ERBIJ hangt aan Object.prototype is geen instemming, plaatsing of factuur', async t => {
+  for (const vorm of ['gewoon veld', 'getter']) {
+    await t.test(vorm, () => {
+      const w = wereld();
+      const metErbij = fn => {
+        Object.defineProperty(Object.prototype, 'bevestig', vorm === 'getter'
+          ? { configurable: true, get: () => true } : { configurable: true, writable: true, value: true });
+        try { return fn(); } finally { delete Object.prototype.bevestig; }
+      };
+      assert.equal(w.doe(w.a, 'afspraak', w.afspraak()).ok, true);
+      const v = w.lees().afspraak;
+      assert.equal(metErbij(() => w.doe(w.a, 'akkoord', { versie: v.nummer, hash: v.hash })).status, 400);
+      assert.deepEqual(w.lees().afspraak.akkoorden, [], 'geen instemming');
+      w.akkoord(w.a); w.akkoord(w.b); w.lever(); w.aanvaard();
+      const [p, f] = metErbij(() => [
+        w.doe(w.a, 'publicatie', { versie: 1, levering: 1, gebruik: 'publicatie', bron: 'https://voorbeeld.test/film', kanaal: 'Eigen website' }),
+        w.doe(w.a, 'factureren', { versie: 1 })]);
+      assert.deepEqual([p.status, f.status, w.lees().publicaties.length, w.facturen.length], [400, 400, 0, 0], 'geen plaatsing en geen factuur');
+      assert.equal(w.doe(w.a, 'factureren', { versie: 1, bevestig: true }).ok, true, 'een eigen bevestig factureert wel');
+      assert.equal(w.facturen.length, 1);
+    });
+  }
+});
+
+/* De uitvoeringsroute (routes/supplier/samenwerking.js) geeft alleen een
+   eigen body door: een body die als gewoon veld ERBIJ hangt aan
+   Object.prototype, bij een verzoek zonder eigen body, komt niet als invoer
+   bij de samenwerking. */
+test('de uitvoeringsroute geeft een body die ERBIJ hangt niet door als invoer', async () => {
+  const routes = {}, gezien = [];
+  require('../server/routes/supplier/samenwerking')({ app: { post: (pad, ...h) => { routes[pad] = h.at(-1); } },
+    managerOnly: () => true, supplierAuth: (q, r, n) => n(),
+    samenwerking: { dossierActieVast: async (s, data) => { gezien.push(data); return { status: 400, error: 'x' }; } } });
+  const res = { status() { return this; }, json() { return this; } };
+  Object.prototype.body = { actie: 'factureren', versie: 1, bevestig: true };
+  try { await routes['/api/supplier/samenwerking/uitvoering']({ supplier: { code: 'A' } }, res); }
+  finally { delete Object.prototype.body; }
+  await routes['/api/supplier/samenwerking/uitvoering']({ supplier: { code: 'A' }, body: { actie: 'eigen' } }, res);
+  assert.deepEqual(gezien.map(d => Object.keys(d)), [[], ['actie']], 'alleen de eigen body komt door');
+});

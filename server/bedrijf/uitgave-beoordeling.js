@@ -28,7 +28,7 @@ module.exports = (sctx, toon) => {
     let r;
     await kern.bijeen(() => {
       const p = poort(req, res, true); if (!p) return;
-      const { g, u } = p, b = req.body || {}, k = (u.goedkeuringen || []).find(k => k.id === b.goedkeuringId);
+      const { g, u } = p, b = (Object.hasOwn(req, 'body') && req.body) || {}, k = (u.goedkeuringen || []).find(k => k.id === b.goedkeuringId);
       if (!k) { r = V.fout('Deze goedkeuring hoort niet bij deze uitgave.', 404); return; }
       if (k.lidId !== g.l.id && !['werkruimte', 'geld.goedkeuren'].every(r => g.rechten.includes(r))) {
         r = { ...V.fout('U kunt alleen uw eigen goedkeuring intrekken. Een financieel beheerder kan herbeoordeling vragen.', 403), recht: 'geld.goedkeuren' }; return;
@@ -37,7 +37,7 @@ module.exports = (sctx, toon) => {
         if (u.betaald || u.betaalGestart) return V.fout('Er is al een betaling gestart of genoteerd. Intrekken kan die betaling niet terugdraaien.', 409);
         if (b.versie !== baken.versie(g.w, u)) return V.fout('De uitgave of haar goedkeuringen zijn gewijzigd. Vernieuw eerst.', 409);
         if (k.vervallen) return V.fout('Deze goedkeuring is al ingetrokken.', 409);
-        if (b.akkoord !== true || typeof b.reden !== 'string' || !b.reden.trim() || b.reden.length > 500)
+        if (!Object.hasOwn(b, 'akkoord') || b.akkoord !== true || typeof b.reden !== 'string' || !b.reden.trim() || b.reden.length > 500)
           return V.fout('Bevestig de intrekking en geef een reden van maximaal 500 tekens.');
         k.vervallen = { reden: schoon(b.reden, 500), at: nu(), door: g.l.id, naam: g.l.naam };
         log(g.w, g.l, 'uitgave-goedkeuring-ingetrokken', u.id, k.vervallen.reden); save();

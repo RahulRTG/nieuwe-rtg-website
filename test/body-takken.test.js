@@ -193,6 +193,35 @@ test('leesBody: een Zaakdoos-buffer wordt gebruikt en daarna van het verzoek geh
   assert.equal(req.listenerCount('data'), 0, 'met een buffer wordt de stream niet aangesproken');
 });
 
+/* Alleen een EIGEN Zaakdoos-buffer telt (de kop van leesBody). Bytes die
+   als gewoon veld ERBIJ hangen aan Object.prototype vervangen het lichaam
+   niet: de stream wordt gelezen. Onderschept een setter die daar ERBIJ hangt de toewijzing
+   van de proxy (hier: de setter bewaart de buffer, de getter geeft andere
+   bytes), dan is er geen eigen veld en wacht de lezer op de stream, die al
+   op is: hij roept niet terug en leest geen ander lichaam. */
+test('leesBody: een Zaakdoos-buffer die ERBIJ hangt aan Object.prototype vervangt het lichaam niet', async () => {
+  const anders = Buffer.from('{"bevestig":"WIS"}');
+  const req = nepReq();
+  Object.defineProperty(Object.prototype, '_rtgProxyBody', { configurable: true, writable: true, value: anders });
+  let uit;
+  try {
+    uit = await new Promise((resolve) => { leesBody(req, 100, (err, buf) => resolve({ err, buf })); stuur(req, ['{}']); });
+  } finally { delete Object.prototype._rtgProxyBody; }
+  assert.equal(uit.err, null);
+  assert.equal(uit.buf.toString(), '{}', 'de stream, niet de bytes van het prototype');
+
+  const onderschept = nepReq(), roepen = [];
+  let bewaard = null;
+  Object.defineProperty(Object.prototype, '_rtgProxyBody', { configurable: true, set(v) { bewaard = v; }, get: () => anders });
+  try {
+    onderschept._rtgProxyBody = Buffer.from('{}');   // zoals de proxy hem zet
+    leesBody(onderschept, 100, (err, buf) => roepen.push({ err, buf }));
+  } finally { delete Object.prototype._rtgProxyBody; }
+  await new Promise((r) => setImmediate(r));
+  assert.equal(bewaard.toString(), '{}', 'de setter onderschepte de toewijzing');
+  assert.deepEqual([roepen, onderschept.listenerCount('data')], [[], 1], 'de lezer wacht op de stream en roept niet terug');
+});
+
 /* ---------- json ---------- */
 
 test('json: een verzoek dat al gelezen is, wordt niet nog eens gelezen', async () => {
@@ -202,6 +231,92 @@ test('json: een verzoek dat al gelezen is, wordt niet nog eens gelezen', async (
   assert.equal(err, undefined);
   assert.deepEqual(req.body, { al: 'gelezen' });
   assert.equal(req.listenerCount('data'), 0);
+});
+
+/* `_body` telt alleen als eigen veld van het verzoek (gelezen() in
+   server/web/body.js): een _body die ERBIJ hangt aan Object.prototype, als
+   gewoon veld of als accessor die true geeft en de toewijzing slikt, slaat
+   het lezen niet over, in json en in raw. */
+test('json en raw: een _body die ERBIJ hangt aan Object.prototype slaat het lezen niet over', async () => {
+  for (const vorm of ['gewoon veld', 'accessor']) {
+    Object.defineProperty(Object.prototype, '_body', vorm === 'accessor'
+      ? { configurable: true, get: () => true, set() {} } : { configurable: true, writable: true, value: true });
+    let j, r;
+    try {
+      j = nepReq({ headers: JSONKOP });
+      const pj = draai(json(), j); stuur(j, ['{"a":1}']);
+      assert.equal(await pj, undefined);
+      r = nepReq({ headers: { 'content-type': 'application/octet-stream' } });
+      const pr = draai(raw(), r); stuur(r, ['xyz']);
+      assert.equal(await pr, undefined);
+    } finally { delete Object.prototype._body; }
+    assert.deepEqual(j.body, { a: 1 }, vorm + ': json las het lichaam');
+    assert.equal(Buffer.isBuffer(r.body) && r.body.toString(), 'xyz', vorm + ': raw las het lichaam');
+  }
+});
+
+/* Na het lezen zet zet() `_body` en `body` als eigen veld van het verzoek,
+   langs een accessor die ERBIJ hangt aan Object.prototype heen (zet() in
+   server/web/body.js): een getter zonder setter laat het zetten niet
+   gooien, ook niet bij een leeg JSON-lichaam of in raw; een setter wordt
+   niet aangeroepen; het verzoek houdt zijn eigen lichaam; en een tweede
+   lezer wacht niet op de lege stream. De events gaan hier synchroon, zodat
+   een gooiende toewijzing in deze toets landt en niet als losse fout. */
+test('json en raw: een accessor op _body of body die ERBIJ hangt, laat het zetten niet gooien en ziet het niet', () => {
+  const nep = { _body: true, body: { bevestig: 'WIS' } };
+  for (const naam of ['_body', 'body']) {
+    for (const vorm of ['alleen een getter', 'met een setter']) {
+      let gezet = 0;
+      Object.defineProperty(Object.prototype, naam, { configurable: true, get: () => nep[naam],
+        ...(vorm === 'met een setter' ? { set() { gezet++; } } : {}) });
+      try {
+        for (const [mw, kop, lijf, verwacht] of [[json, JSONKOP, '{"a":1}', { a: 1 }], [json, JSONKOP, ' ', {}],
+          [raw, { 'content-type': 'application/octet-stream' }, 'xyz', Buffer.from('xyz')]]) {
+          const req = nepReq({ headers: kop }), fouten = [];
+          let door = 0;
+          mw()(req, {}, (e) => { if (e) fouten.push(e.message); door++; });
+          req.emit('data', Buffer.from(lijf));
+          assert.doesNotThrow(() => req.emit('end'), naam + ', ' + vorm + ': het zetten gooit niet');
+          mw()(req, {}, () => { door++; });   // een tweede lezer, zoals die van de foundation
+          const wat = naam + ', ' + vorm + ', ' + JSON.stringify(lijf);
+          assert.deepEqual([fouten, door, Object.hasOwn(req, '_body'), Object.hasOwn(req, 'body'), gezet, req.listenerCount('data')],
+            [[], 2, true, true, 0, 1], wat + ': eigen velden, geen setter, en de tweede lezer gaat meteen door');
+          assert.deepEqual(req.body, verwacht, wat + ': het eigen lichaam');
+        }
+      } finally { delete Object.prototype[naam]; }
+    }
+  }
+});
+
+/* De descriptor van zet() heeft geen prototype (server/web/body.js). Een
+   gewoon veld `get` of `set` dat ERBIJ hangt aan Object.prototype, hier
+   get = 1 en set als functie, laat het zetten niet gooien: json (met lichaam
+   en leeg) en raw zetten hun eigen velden en gaan door. Erft de descriptor
+   van Object.prototype, dan leest defineProperty dat veld mee en gooit het
+   ('Getter must be a function', of accessor en waarde tegelijk). De events
+   gaan synchroon, zodat zo'n worp in deze toets landt; de asserts lopen pas
+   als het veld weer weg is. */
+test('json en raw: een gewoon veld get of set dat ERBIJ hangt aan Object.prototype laat het zetten niet gooien', () => {
+  for (const [naam, waarde] of [['get', 1], ['set', function () {}]]) {
+    const uit = [];
+    Object.prototype[naam] = waarde;
+    try {
+      for (const [mw, kop, lijf, verwacht] of [[json, JSONKOP, '{"a":1}', { a: 1 }], [json, JSONKOP, ' ', {}],
+        [raw, { 'content-type': 'application/octet-stream' }, 'xyz', Buffer.from('xyz')]]) {
+        const req = nepReq({ headers: kop }), fouten = [];
+        let door = 0, worp = null;
+        mw()(req, {}, (e) => { if (e) fouten.push(e.message); door++; });
+        req.emit('data', Buffer.from(lijf));
+        try { req.emit('end'); } catch (e) { worp = e.message; }
+        uit.push({ wat: naam + ', ' + JSON.stringify(lijf), req, verwacht, stand: [worp, fouten, door] });
+      }
+    } finally { delete Object.prototype[naam]; }
+    for (const u of uit) {
+      assert.deepEqual([...u.stand, Object.hasOwn(u.req, '_body'), Object.hasOwn(u.req, 'body')], [null, [], 1, true, true],
+        u.wat + ': geen worp, geen fout, een keer door, eigen velden');
+      assert.deepEqual(u.req.body, u.verwacht, u.wat + ': het eigen lichaam');
+    }
+  }
 });
 
 test('json: geen lichaam of geen JSON-type laat het verzoek ongelezen door', async () => {

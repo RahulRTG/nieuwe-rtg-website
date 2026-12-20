@@ -1,0 +1,60 @@
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
+let x;
+test.before(async () => { x = await require('./lib/contract-beheer')(); });
+test.after(async () => { if (x) await x.f.sluit(); });
+const paden = { beeld: '/api/bedrijf/contract/beheer/beeld', zet: '/api/bedrijf/contract/beheer/zet' };
+const vraag = (pad, b, wie = x.f.eigenaar.context) => x.f.api(paden[pad], { ...wie, ...b });
+const invoer = d => ({ contractId: x.id, versie: d.versie, eigenaarId: x.f.eigenaar.id, licentieProduct: 'Software', besluit: 'onderzoeken', notitie: 'Gebruik met de eigenaar besproken', idem: crypto.randomUUID() });
+test('contractbeheer bewaart eigenaar en historie na gelijktijdige inzending en herstart zonder voorwaarden te veranderen', async () => {
+  const d = (await x.lezen()).body, b = invoer(d), voor = d.contract;
+  const [a, retry] = await Promise.all([vraag('zet', b), vraag('zet', b)]);
+  assert.equal(a.status, 200, JSON.stringify(a.body)); assert.deepEqual(retry.body, a.body);
+  await x.f.herstart(); assert.deepEqual((await vraag('zet', b)).body, a.body);
+  const na = (await x.lezen()).body;
+  assert.deepEqual(na.contract, voor); assert.equal(na.historie.length, 1); assert.equal(na.eigenaar.id, x.f.eigenaar.id);
+  assert.equal(na.licentie.toegewezen, 1); assert.equal(na.licentie.kostenPerJaarCenten, 12000);
+  assert.equal((await vraag('zet', { ...b, notitie: 'Andere inhoud' })).status, 409);
+});
+test('licentiegebruik, nul aangekocht en gemiste opzegdag vragen een actuele expliciete beoordeling', async () => {
+  let d = (await x.lezen()).body;
+  assert.equal((await x.roep('licentie/zet', { product: 'Software', aantal: 0 })).status, 200);
+  assert.equal((await vraag('zet', invoer(d))).status, 409, 'licentiewijziging maakt het beheervoorstel oud');
+  d = (await x.lezen()).body; assert.equal(d.licentie.gekocht, 0); assert.equal(d.licentie.teVeel, 1);
+  const b = { ...invoer(d), besluit: 'opzegging-voorbereiden' };
+  const laat = await vraag('zet', b); assert.equal(laat.status, 409); assert.match(laat.body.error, /opzegdag is verstreken/);
+  const goed = await vraag('zet', { ...b, termijnOverschredenAkkoord: true }); assert.equal(goed.status, 200, JSON.stringify(goed.body));
+  assert.equal(goed.body.beheer.termijnOverschreden, true); assert.equal((await x.lezen()).body.contract.status, 'actief', 'geen opzegging verzonden of contract gesloten');
+  assert.equal((await x.roep('licentie/zet', { product: 'Software', aantal: -1 })).status, 400);
+  assert.equal((await x.roep('contract/zet', { titel: 'Ongeldige datum', wederpartij: 'Test', eindigt: '2026-02-31' })).status, 400);
+  const collega = await x.f.lid('Contracteigenaar', ['jurist']); d = (await x.lezen()).body;
+  assert.equal((await vraag('zet', { ...invoer(d), eigenaarId: collega.id })).status, 200);
+  await x.f.api('/api/bedrijf/lid/uit-dienst', { ...x.f.beheer, lidId: collega.id, reden: 'Einde proefdienstverband' });
+  assert.equal((await x.lezen()).body.eigenaar.actief, false);
+});
+test('contractgebonden factuur blijft één uitgave, ook na nieuw IBAN, en vraagt actuele contractrechten', async () => {
+  const d = (await x.lezen()).body, b = { contractId: x.id, contractVersie: d.contract.voorwaardenVersie, omschrijving: 'Decemberfactuur',
+    begunstigde: 'Proefleverancier', factuur: 'DEC-1', bedrag: 10, iban: 'NL91ABNA0417164300', idem: crypto.randomUUID() };
+  const a = await x.roep('uitgave/maak', b); assert.equal(a.status, 200, JSON.stringify(a.body)); assert.equal(a.body.uitgave.contractId, x.id);
+  assert.equal((await x.roep('uitgave/maak', { ...b, iban: 'DE89370400440532013000', idem: crypto.randomUUID() })).status, 409);
+  assert.equal((await x.roep('uitgave/maak', { ...b, contractVersie: 'oud', factuur: 'DEC-2', idem: crypto.randomUUID() })).status, 409);
+  const financieel = await x.f.lid('Administratie', ['financieel']);
+  assert.equal((await x.roep('uitgave/maak', b, financieel.context)).status, 403);
+  await x.f.herstart(); assert.equal((await x.roep('uitgave/maak', b)).body.uitgave.id, a.body.uitgave.id);
+  assert.equal((await x.roep('uitgaven')).body.uitgaven.filter(u => u.contractId === x.id).length, 1);
+});
+test('IT- en contractrechten staan vóór oude bonnen; beperkte lezers ontvangen geen licentieprijs', async () => {
+  const d = (await x.lezen()).body, b = invoer(d);
+  assert.equal((await vraag('zet', b)).status, 200);
+  const zonderLicentie = invoer((await x.lezen()).body); delete zonderLicentie.licentieProduct;
+  const ack = await vraag('zet', zonderLicentie); assert.equal(ack.status, 200);
+  const rollen = async lijst => x.f.api('/api/bedrijf/lid/rollen', { ...x.f.beheer, lidId: x.f.eigenaar.id, rollen: lijst, idem: crypto.randomUUID() });
+  assert.equal((await rollen(['jurist'])).status, 200);
+  assert.equal((await vraag('zet', b)).status, 403);
+  const beperkt = (await x.lezen()).body; assert.equal(beperkt.licentie, null); assert.deepEqual(beperkt.licenties, []);
+  assert.deepEqual((await vraag('zet', zonderLicentie)).body, ack.body); assert.doesNotMatch(JSON.stringify(ack.body), /kostenPerJaar|toegewezen/);
+  await rollen(['projectleider']); assert.equal((await vraag('zet', zonderLicentie)).status, 403); assert.equal((await x.lezen()).status, 403);
+  await rollen(['directie']);
+  const elders = await x.f.maakRuimte('Ander contractbedrijf');
+  assert.equal((await vraag('beeld', { contractId: x.id }, { werkruimte: elders.werkruimte, beheerToken: elders.beheerToken })).status, 404);
+});

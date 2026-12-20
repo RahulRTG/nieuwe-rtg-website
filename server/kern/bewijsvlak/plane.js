@@ -24,13 +24,17 @@ function maakPlane(opties) {
   function root() {
     const state = stateFor();
     if (!state || typeof state !== 'object') throw new Error('bewijsvlak: state-root ontbreekt');
-    state.ledger = state.ledger || [];
-    state.blobs = state.blobs || {};
-    state.outbox = state.outbox || [];
-    state.inbox = state.inbox || [];
-    state.metrics = state.metrics || {};
-    state.provenance = state.provenance || { nodes: [], edges: [] };
-    state.v3 = state.v3 || {};
+    /* Alleen aanvullen wat ontbreekt. Een toewijzing van dezelfde waarde meldt
+       de hele bak bij de aanwijzer als gewijzigd, en elke lezer komt hierlangs:
+       een betaling liet de bewijsbak zo 2,65 keer serialiseren voor een keer
+       schrijven (gemeten op 17 december 2026). */
+    if (!state.ledger) state.ledger = [];
+    if (!state.blobs) state.blobs = {};
+    if (!state.outbox) state.outbox = [];
+    if (!state.inbox) state.inbox = [];
+    if (!state.metrics) state.metrics = {};
+    if (!state.provenance) state.provenance = { nodes: [], edges: [] };
+    if (!state.v3) state.v3 = {};
     return state;
   }
   const state = root();

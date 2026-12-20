@@ -50,7 +50,7 @@ function maakInlogspoor({ db, save, schoon }) {
   function securityLogKeten() {
     const vast = opslag.kijk('securityLog');
     const lijst = audit?.voorlopig() || vast;
-    return Object.assign({ top: keten.top(lijst) }, keten.verifieer(lijst));
+    return { top: keten.top(lijst), ...keten.verifieer(lijst) };
   }
   return { logInlog, securityLogKeten };
 }

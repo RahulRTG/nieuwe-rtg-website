@@ -87,10 +87,11 @@ const SLEUTELS = {
   'POST /api/bedrijf/uitgave/betaal': { zelfdeVerzoek: true },
   'POST /api/office/bank/entiteitrekening': { leest: true },
   'POST /api/office/bank/entiteitrekening/zet': { zelfdeVerzoek: true },
-  /* De uitgave in het Werk OS: indienen is elke keer een nieuwe uitgave; betaald
-     noteren en de tekengrens zetten zijn een toestand. */
+  /* Zonder sleutel blijft indienen een nieuwe uitgave. Met idem controleert
+     uitgave-indienen.js actuele rechten en de duurzame inhoudsafdruk op het object;
+     generieke antwoordcaches blijven weg via eenmalig-geheim-routes.js. */
   'POST /api/bedrijf/uitgave/maak': { nietIdempotent: true,
-    waarom: 'zonder domeinsleutel is een tweede oproep een tweede uitgave; een optionele idem wordt actor- en inhoudgebonden gecontroleerd. Dezelfde factuur/rekening wordt geweigerd. Generieke antwoordcaches zijn uitgesloten.' },
+    waarom: 'zonder domeinsleutel is een tweede oproep een tweede uitgave; met idem controleert de domeinschrijver eerst actuele rechten en de actor- en inhoudsgebonden bon. Dezelfde factuur/rekening wordt geweigerd. Generieke antwoordcaches zijn uitgesloten.' },
   'POST /api/bedrijf/uitgaven': { leest: true },
   'POST /api/bedrijf/uitgave/betaald': { zelfdeVerzoek: true },
   'POST /api/bedrijf/lid/tekengrens': { zelfdeVerzoek: true },

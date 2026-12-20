@@ -11,7 +11,9 @@
       van de huisregels niet -- die toestand is langs de API niet te maken,
       want elke nieuwe allergie vraagt de toestemming al;
    5. intrekken vraagt WIS en wist wat erop rust -- ook het dagboek van een
-      kind onder 16, en NIET dat van wie zelf toestemming gaf.
+      kind onder 16, en NIET dat van wie zelf toestemming gaf;
+   7. (zonder server) een WIS, aan of body die ERBIJ hangt aan
+      Object.prototype geeft en wist niets.
 
    Draai los: node --test test/gezondheidstoestemming.test.js */
 'use strict';
@@ -136,4 +138,53 @@ test('6. een oude allergie, van voor het besluit, blokkeert het bijwerken van de
   assert.equal(antwoord({ allergie: 'pinda', huisregels: 'Schoenen uit' }).code, 200, 'ongewijzigd: geen toestemming nodig');
   assert.equal(g.oppasinfo.huisregels, 'Schoenen uit');
   assert.equal(antwoord({ allergie: 'pinda en noten', huisregels: 'Schoenen uit' }).code, 409, 'gewijzigd: wel');
+});
+
+/* 7. `aan` en `bevestig` tellen alleen als eigen veld van een eigen body
+   (foundation/gezondheidstoestemming.js). Wat ERBIJ hangt aan
+   Object.prototype, als gewoon veld of als getter, geeft geen toestemming,
+   trekt haar niet in en wist niets: een 'WIS', een `aan`, of een hele body
+   bij een verzoek zonder eigen body. Een eigen { aan: false, bevestig: 'WIS' }
+   wist wel. Zonder server, met de echte module. */
+test('7. een WIS, aan of body die ERBIJ hangt aan Object.prototype wist niets en geeft niets', async t => {
+  const maak = () => {
+    const routes = {}, g = { gezondheid: { medicijnen: ['x'] }, toestemmingGezondheid: { at: 'eerder' }, profielen: {} };
+    require('../server/foundation/gezondheidstoestemming')({ router: { post: (pad, fn) => { routes[pad] = fn; } }, save() {}, nu: () => 'nu',
+      familieVan: () => ({ g, p: { id: 'p', rol: 'ouder' } }) });
+    const roep = (req) => { const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.uit = b; return this; } };
+      routes['/gezin/toestemming/gezondheid'](req, res); return res; };
+    return { g, roep };
+  };
+  const gevallen = [
+    ['bevestig als gewoon veld', { bevestig: { value: 'WIS' } }, { body: { aan: false } }],
+    ['bevestig als getter', { bevestig: { get: () => 'WIS' } }, { body: { aan: false } }],
+    ['aan als gewoon veld', { aan: { value: false } }, { body: { bevestig: 'WIS' } }],
+    ['aan als getter', { aan: { get: () => false } }, { body: { bevestig: 'WIS' } }],
+    ['een body bij een verzoek zonder eigen body', { body: { value: { aan: false, bevestig: 'WIS' } } }, {}],
+    ['een body als getter', { body: { get: () => ({ aan: false, bevestig: 'WIS' }) } }, {}]];
+  for (const [geval, erbij, req] of gevallen) {
+    await t.test(geval, () => {
+      const { g, roep } = maak();
+      for (const [k, d] of Object.entries(erbij)) Object.defineProperty(Object.prototype, k, { configurable: true, ...('value' in d ? { writable: true } : {}), ...d });
+      let r;
+      try { r = roep(req); } finally { for (const k of Object.keys(erbij)) delete Object.prototype[k]; }
+      assert.equal(r.code, 400, JSON.stringify(r.uit));
+      assert.deepEqual([g.gezondheid, g.toestemmingGezondheid], [{ medicijnen: ['x'] }, { at: 'eerder' }], 'er is niets gewist');
+    });
+  }
+  for (const [vorm, d] of [['gewoon veld', { value: true, writable: true }], ['getter', { get: () => true }]]) {
+    await t.test('aan: true die ERBIJ hangt (' + vorm + ') geeft geen toestemming', () => {
+      const { g, roep } = maak();
+      delete g.toestemmingGezondheid;
+      Object.defineProperty(Object.prototype, 'aan', { configurable: true, ...d });
+      let r;
+      try { r = roep({ body: {} }); } finally { delete Object.prototype.aan; }
+      assert.deepEqual([r.code, g.toestemmingGezondheid], [400, undefined]);
+    });
+  }
+  await t.test('een eigen aan: false met een eigen WIS wist wel', () => {
+    const { g, roep } = maak();
+    const r = roep({ body: { aan: false, bevestig: 'WIS' } });
+    assert.deepEqual([r.code, g.gezondheid, g.toestemmingGezondheid], [200, undefined, undefined]);
+  });
 });

@@ -52,13 +52,19 @@ module.exports = (ctx) => {
   router.post('/gezin/toestemming/gezondheid', (req, res) => {
     const s = familieVan(req, res); if (!s) return;
     if (!VOLWASSEN.includes(s.p.rol)) return res.status(403).json({ error: 'Alleen een ouder of de beheerder geeft deze toestemming.' });
-    if (req.body.aan === true) {
+    /* `aan` en `bevestig` tellen alleen als eigen veld van een eigen body: een
+       body, `aan` of 'WIS' die ERBIJ hangt aan Object.prototype, als gewoon
+       veld of als accessor die alleen een waarde teruggeeft, geeft of trekt
+       niets in en wist niets. */
+    const veld = k => (Object.hasOwn(req, 'body') && req.body && Object.hasOwn(req.body, k) ? req.body[k] : undefined);
+    const aan = veld('aan');
+    if (aan === true) {
       if (!heeft(s.g)) s.g.toestemmingGezondheid = { door: s.p.id, at: nu(), versie: 1 };
       save();
       return res.json({ ok: true, toestemming: true });
     }
-    if (req.body.aan === false) {
-      if (req.body.bevestig !== 'WIS')
+    if (aan === false) {
+      if (veld('bevestig') !== 'WIS')
         return res.status(400).json({ error: 'Intrekken wist alle gezondheidsgegevens van het gezin. Bevestig met WIS.' });
       wis(s.g);
       delete s.g.toestemmingGezondheid;

@@ -153,3 +153,30 @@ test('productieroute herleest bronnen en bindt de gewijzigde bevoegdheid vóór 
   await assert.rejects(routes.get('/api/bedrijf/ondernemen')({ body: {} }, res), /bron onbereikbaar/);
   assert.equal(body, undefined, 'een mislukte bronlezing mag geen oud financieel antwoord tonen');
 });
+
+test('een bestaande contractloze uitgavebon blijft herhaalbaar zonder contract of inhoud toe te voegen', () => {
+  const hash = s => crypto.createHash('sha256').update(s).digest('hex');
+  const b = { omschrijving: 'Drukwerk', begunstigde: 'Drukker', bedrag: 12, factuur: 'OUD-1',
+    idem: 'bewaarde-uitgavebon-20261216' };
+  const oudeInhoud = { omschrijving: b.omschrijving, begunstigde: b.begunstigde, centen: 1200,
+    factuur: b.factuur, afdeling: null, land: null, iban: '', projectId: null, leveranciersTaakId: null };
+  const u = { id: 'bewaard', herhaal: { sleutel: hash('lid|' + b.idem), vinger: hash(JSON.stringify(oudeInhoud)) } };
+  const g = { w: { uitgaven: { bewaard: u } }, l: { id: 'lid' }, rechten: ['geld', 'recht'] };
+  const geenNieuweUitgave = () => { throw Error('Een bestaande bon mag geen nieuwe uitgave maken'); };
+  const indienen = require('../server/bedrijf/uitgave-indienen')({ crypto,
+    schoon: (s, n) => String(s || '').trim().slice(0, n), nu: geenNieuweUitgave,
+    rid: geenNieuweUitgave, log: geenNieuweUitgave }, (_w, x) => ({ id: x.id }));
+  const voor = JSON.stringify(g.w);
+  assert.deepEqual(indienen(g, b), { ok: true, uitgave: { id: 'bewaard' }, herhaald: true });
+  for (const anders of [{ bedrag: 13 }, { factuur: 'OUD-2' }, { omschrijving: 'Anders' },
+    { contractId: 'C', contractVersie: 'v1' }, { contractVersie: 'v1' }])
+    assert.equal(indienen(g, { ...b, ...anders }).status, 409);
+  assert.equal(JSON.stringify(g.w), voor, 'compatibiliteit herschrijft de eerdere ontvangst niet');
+  assert.throws(() => indienen({ ...g, l: { id: 'ander' } }, b), /Een bestaande bon mag geen nieuwe uitgave maken/,
+    'een andere actor bereikt zijn eigen nieuwe aanvraag, nooit de oude ontvangst als herhaald');
+  assert.equal(JSON.stringify(g.w), voor, 'de testgrendel weigert de nieuwe aanvraag vóór de eerste mutatie');
+  u.contractId = 'C';
+  assert.equal(indienen(g, b).status, 409, 'een gekoppelde uitgave gebruikt geen contractloze oude bon');
+  delete u.contractId; u.contractBronVersie = 'v1';
+  assert.equal(indienen(g, b).status, 409, 'ook alleen een opgeslagen contractversie sluit de oude bon uit');
+});

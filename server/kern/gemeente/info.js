@@ -122,7 +122,11 @@ module.exports = (ctx) => {
   }
   function regie() {
     seed();
-    const M = G.lijst('gemeenteMeldingen'), A = G.lijst('gemeenteAfspraken'), G = G.lijst('gemeenteVergunningen');
+    /* De vergunningen heten hier V en niet G: G is de opslag van deze module, en
+       een lokale `const G` op deze regel maakt de opslag binnen de hele functie
+       onbereikbaar tot hij is gevuld -- de eerste `G.lijst` gooide daarop, en de
+       regiekamer gaf elke keer een 500 (gevonden door de herhaalproef). */
+    const M = G.lijst('gemeenteMeldingen'), A = G.lijst('gemeenteAfspraken'), V = G.lijst('gemeenteVergunningen');
     const open = M.filter(m => !['opgelost', 'afgewezen'].includes(m.status));
     const perPloeg = {};
     for (const m of open) perPloeg[m.ploeg] = (perPloeg[m.ploeg] || 0) + 1;
@@ -131,7 +135,7 @@ module.exports = (ctx) => {
       meldingenOpen: open.length,
       meldingenPerPloeg: perPloeg,
       afsprakenVandaag: A.filter(a => a.datum === vandaag() && a.status === 'gepland').length,
-      vergunningenOpen: G.filter(v => ['ingediend', 'in behandeling'].includes(v.status)).length,
+      vergunningenOpen: V.filter(v => ['ingediend', 'in behandeling'].includes(v.status)).length,
       bekendmakingen: G.lijst('gemeenteBekend').length
     };
   }

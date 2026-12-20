@@ -56,8 +56,25 @@ module.exports = ({ store, save }) => {
   }
   function formulier(id) { if (id) { rij(id).formulieren = (rij(id).formulieren || 0) + 1; save(); } }
 
+  /* LEZEN LEGT GEEN RIJ AAN. cijfers() haalde hier rij(d.id), en rij() maakt
+     de rij als hij er niet is: wie de cijfers opvroeg van een site die nog
+     nooit was bezocht, liet een lege telling achter in de opslag. Het beleid
+     (kern/stuur/beleid.js) noemt /api/site/cijfers een lezing, en de
+     idempotentieproef van 17 december 2026 zag hem schrijven; MENSGROND telde
+     dat terecht als overtreding. Dezelfde les als bij wis() hieronder: wat
+     alleen kijkt, maakt niets aan. Een beschadigde rij wordt hier evenmin
+     hersteld; dat doet rij() bij het eerstvolgende echte bezoek. */
+  function lees(id) {
+    const p = store().meting;
+    const r = p && typeof p === 'object' && Object.prototype.hasOwnProperty.call(p, id) ? p[id] : null;
+    const heel = r && typeof r === 'object' ? r : {};
+    return { paginas: heel.paginas && typeof heel.paginas === 'object' ? heel.paginas : {},
+      dagen: heel.dagen && typeof heel.dagen === 'object' ? heel.dagen : {},
+      formulieren: heel.formulieren || 0 };
+  }
+
   function cijfers(d) {
-    const r = rij(d.id);
+    const r = lees(d.id);
     const dagen = Object.keys(r.dagen).sort().slice(-30).map(dag => ({ dag, aantal: r.dagen[dag] }));
     const paginas = Object.keys(r.paginas).map(slug => ({ slug, aantal: r.paginas[slug] }))
       .sort((a, b) => b.aantal - a.aantal);

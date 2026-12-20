@@ -101,7 +101,7 @@ module.exports = (sctx) => {
     const k = klasVan(req, res); if (!k) return;
     const sch = schoolVanKlas(k);
     if (!sch) return res.status(404).json({ error: 'Deze klas hoort niet bij een school.' });
-    if (req.body.bevestigd !== true)
+    if (eigenVeld(Object.hasOwn(req, 'body') ? req.body : null, 'bevestigd') !== true)   // eigen veld: een ERBIJ rondt niets af
       return res.status(400).json({ error: 'Een les wordt afgerond door een mens die bevestigt, niet vanzelf.' });
     if (!schoon(req.body.door, 60)) return res.status(400).json({ error: 'Zet uw naam erbij; een lesverslag zonder eigenaar is van niemand.' });
     const les = verslagVan(k, req.body || {}, rid(6), nu(), schoon);

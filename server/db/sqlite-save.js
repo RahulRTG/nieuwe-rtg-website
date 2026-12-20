@@ -41,6 +41,10 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
     return bewaar(force, sleutels, extraAudit, false);
   }
   saveSqlite.stopVangrail = () => { if (volledigTimer) { clearTimeout(volledigTimer); volledigTimer = null; } };
+  /* Een duurzame commit plant zelf geen vangrail (hij loopt met force). Wie hem
+     gericht maakt op wat de tracker aanwees, plant de volledige naronde hier
+     alsnog: zie ./bundelbereik.js. */
+  saveSqlite.planVangrail = planVolledig;
 
   function bewaar(force, sleutels, extraAudit, vangrail, duurzaam = false) {
     const kvdb = verbinding();
@@ -62,8 +66,7 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
     }
     const { bump, huidig, versie, lees, up, weg, barriere } = statements();
     const vastgelegd = [], weggeschreven = [], overgenomenGrafstenen = [];
-    const auditResultaten = [];
-    let auditSnapshots;
+    let auditResultaten = [], auditSnapshots;
     kvdb.exec('BEGIN IMMEDIATE'); // pak meteen de schrijflock, zodat de versie en de merge kloppen
     try {
       for (const [k, jOns] of gewijzigd) {
@@ -104,7 +107,8 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
         weg.run(k, v);
         weggeschreven.push([k, v]);
       }
-      for (const op of auditOps) auditResultaten.push(audits.pasToe(op));
+      // map en geen push: een index-setter ERBIJ krijgt geen resultaat.
+      auditResultaten = auditOps.map(op => audits.pasToe(op));
       auditSnapshots = audits.publicaties(auditResultaten);
       // Ook een herhaalde auditopdracht kan netto niets schrijven. Een fysieke
       // tik maakt FULL-COMMIT dan werkelijk een WAL-barrière, zonder checkpoint.

@@ -63,7 +63,7 @@ module.exports = ({ db, save, crypto }) => {
   /* De ketenstand van dit spoor, voor wie wil weten of het nog klopt. */
   function auditKeten() {
     const rij = S().audit;
-    return Object.assign({ top: ketenTop(rij) }, ketenVerifieer(rij));
+    return { top: ketenTop(rij), ...ketenVerifieer(rij) };
   }
 
   const vindLab = id => S().labs.find(l => l.id === String(id || '')) || null;

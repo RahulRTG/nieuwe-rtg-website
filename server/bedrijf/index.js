@@ -117,8 +117,12 @@ module.exports = (kern) => {
      save() in. */
   require('./gevolg')(sctx);
   Object.assign(sctx, require('./praktijk')(sctx));
+  require('./taak-uren-routes')(sctx);
   Object.assign(sctx, require('./ondernemen')(sctx));
   require('./ondernemen-grootboek')(sctx);
+  require('./ondernemen-factuurroutes')(sctx);
+  require('./ondernemen-financien')(sctx);
+  require('./overdracht-routes')(sctx);
   sctx.hangProductieIdentiteit = productieIdentiteit.hang;
   sctx.leesExperienceWerkruimte = require('./experience')(sctx, productieIdentiteit);
   sctx.commandTransport = () => productieIdentiteit.productie ? 'experience' : 'legacy';

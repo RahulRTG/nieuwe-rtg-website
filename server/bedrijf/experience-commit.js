@@ -7,7 +7,7 @@ const { vakStand } = require('../db/verzoekvak');
    De callback gebruikt uitsluitend g.w en g.l uit deze werkkopie, is synchroon
    en regelt zelf het domeinplan en de bevestiging. De betaalstap bindt haar
    Concern-beleid aan dezelfde transactie. Geen externe effecten in de callback. */
-module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag, concernBeleid) => async (req, werk) => {
+module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag, concernBeleid, extraCollecties = {}) => async (req, werk) => {
   if (!identiteit.productie || typeof bewerkCollectie !== 'function')
     throw new Error('De autoritatieve zakelijke collectiecommit is niet beschikbaar.');
   const sessie = req.session;
@@ -19,7 +19,11 @@ module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag, concernBe
     return { status: 401, body: { error: 'Een actueel persoonlijk RTG-account is vereist.' } };
   if (experienceOpslag && typeof experienceOpslag.metWortel !== 'function')
     throw new TypeError('De bestaande Experience-opslageigenaar is vereist.');
-  const vorm = { tenants: 'kaart', werkruimtes: 'kaart',
+  // Alleen interne domeinmontage mag bronnen toevoegen. De vaste gezags- en
+  // bewijsvormen zijn geen uitbreidingspunt, ook niet met hetzelfde type.
+  if (['tenants', 'werkruimtes', 'concern', 'experiencePlatform'].some(k => Object.hasOwn(extraCollecties, k)))
+    throw new TypeError('Extra collecties mogen de vaste zakelijke commitvorm niet vervangen.');
+  const vorm = { ...extraCollecties, tenants: 'kaart', werkruimtes: 'kaart',
     ...(experienceOpslag ? { experiencePlatform: 'kaart' } : {}),
     ...(concernBeleid ? { concern: 'kaart' } : {}) };
   if (concernBeleid && typeof concernBeleid !== 'function')
@@ -47,7 +51,7 @@ module.exports = (sctx, identiteit, bewerkCollectie, experienceOpslag, concernBe
         const g = sctx.werkPoort(gebonden, antwoord); if (!g) return;
         if (g.directie || g.l.rtgKey !== sessie.key)
           return antwoord.status(403).json({ error: 'Deze werkruimtecontext hoort niet bij uw account.' });
-        const uit = werk(g, gebonden);
+        const uit = werk(g, gebonden, waarden);
         if (uit === undefined || (uit && typeof uit.then === 'function')) {
           if (uit && typeof uit.catch === 'function') uit.catch(() => {});
           throw new TypeError('De zakelijke commit vereist een synchrone uitkomst.');

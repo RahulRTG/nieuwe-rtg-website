@@ -122,7 +122,7 @@ test('retentierapport verandert geen inhoud; echte retentie bewaart ketenkop en 
   const v=()=>p.conn.prepare("SELECT versie FROM audit_meta WHERE naam='securityLog'").get().versie;
   const versie=v();bewaring.rapport(p.db);bewaring.veeg(p.db);p.save();
   assert.deepEqual(p.lees('securityLog'),voor);assert.equal(v(),versie);
-  bewaring.veeg(p.db,{echt:true});p.save();
+  bewaring.veeg(p.db,{echt:true,audit:p.save.audit});p.save();
   const na=p.lees('securityLog');assert.equal(na.length,2);assert.equal(keten.verifieer(na).ok,true);
   assert.equal(anker.verifieerTegenAnker(na,punt,{max:5000}).ok,true);
   const kind=p.kind("console.log(JSON.stringify(require('./server/db/sqlite').loadSqlite().securityLog));");
@@ -163,5 +163,16 @@ test('eerste security-migratie herstelt geen lokaal verwijderde collectie uit ou
   assert.throws(()=>s.logInlog('nieuw',true,'a',{}),/openstaand lokaal werk/);
   assert.equal(Object.hasOwn(p.db.data,'securityLog'),false);
   assert.equal(p.lees('securityLog')[0].wie,'oud');
+  assert.equal(p.conn.prepare("SELECT COUNT(*) n FROM audit_meta WHERE naam='securityLog'").get().n,0);
+});
+
+test('een getter securityLog ERBIJ op Object.prototype telt bij de migratie niet als lokaal beeld', t => {
+  const oud=[{at:'2026-01-01',wie:'oud'}];
+  const p=proef(t,{securityLog:oud}),s=maak(p);delete p.db.data.securityLog;
+  Object.defineProperty(Object.prototype,'securityLog',{configurable:true,get:()=>structuredClone(oud)});
+  try { assert.throws(()=>s.logInlog('nieuw',true,'a',{}),/openstaand lokaal werk/); }
+  finally { delete Object.prototype.securityLog; }
+  assert.equal(Object.hasOwn(p.db.data,'securityLog'),false);
+  assert.deepEqual(p.lees('securityLog'),oud);
   assert.equal(p.conn.prepare("SELECT COUNT(*) n FROM audit_meta WHERE naam='securityLog'").get().n,0);
 });

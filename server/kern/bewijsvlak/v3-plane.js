@@ -87,7 +87,9 @@ function maakV3(opties) {
     verifyMoneyOwnerProof: o.verifyMoneyOwnerProof,
     verifyAuthorityOwnerProof: o.verifyAuthorityOwnerProof,
     verifyExternalOwnerProof: o.verifyExternalOwnerProof });
-  const publicStore = Object.freeze({ get: store.get, list: store.list,
+  /* Naar buiten alleen de lijst zonder leesfilter: dat filter ziet het
+     opgeslagen record zelf en blijft daarom binnen het bewijsvlak. */
+  const publicStore = Object.freeze({ get: store.get, list: collection => store.list(collection),
     counts: store.counts, capacity: store.capacity });
   return Object.freeze({ version: 3, mode: o.mode || 'shadow', record: recordUntrusted,
     derive: deriveClaim, decide, reconcile: reconcileClaim,

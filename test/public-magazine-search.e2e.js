@@ -35,7 +35,7 @@ async function search(page, query) {
   await page.locator('#commandSearch').fill(query);
 }
 
-for (const [query, expected] of [['wat kost RTG?', '#prijsbeleid'], ['wie zit achter RTG?', '#artikel-interview'], ['hoe werkt privacy?', '#regie']]) {
+for (const [query, expected] of [['wat kost RTG?', '#prijsbeleid'], ['wie zit achter RTG?', '#artikel-interview'], ['hoe werkt privacy?', '#regie'], ['klantenlijn', '#mensen'], ['contact', '#mensen'], ['RTG Direct', '#mensen']]) {
   test('een gewone vraag geeft relevante bronnen, geen gegenereerd antwoord: ' + query, async () => {
     const { page, context, errors } = await fixture();
     try {
@@ -128,6 +128,71 @@ test('leeg resultaat, onbetrouwbare invoer en zoeken sturen geen zoekvraag naar 
     await page.getByRole('button', { name: 'Zoeken sluiten', exact: true }).click();
     await page.locator('#commandDialog').waitFor({ state: 'hidden' });
     assert.deepEqual(requests, [], 'geen fetch, externe AI of zoeklog');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('de klantenlijn bewaart het gekozen onderwerp bij de echte navigatie naar aanmelden', async () => {
+  const { page, context, errors } = await fixture();
+  const handoffs = [], writes = []; let contactActive = false;
+  try {
+    page.on('request', request => { if (contactActive && !['GET', 'HEAD'].includes(request.method())) writes.push(request.method() + ' ' + request.url()); });
+    await context.route('https://app.rahultravelgroup.com/apps/app.html*', route => {
+      handoffs.push(route.request().url());
+      return route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="nl"><title>Overdrachtsgrens</title><p>App-aanmelding buiten deze publieke proef.</p></html>' });
+    });
+    for (const topic of ['algemeen', 'passen', 'organisatie', 'techniek']) {
+      await page.goto(base + '/#mensen', { waitUntil: 'networkidle' });
+      const service = page.locator('#magazineDetailContent > #mensen');
+      await service.waitFor({ state: 'visible' });
+      assert.match(await service.innerText(), /Log in of meld u aan/);
+      const link = service.locator('a[href$="#rtg-direct=' + topic + '"]');
+      contactActive = true;
+      await link.click();
+      await page.waitForURL('https://app.rahultravelgroup.com/apps/app.html#rtg-direct=' + topic);
+      contactActive = false;
+      assert.equal(new URL(page.url()).hash, '#rtg-direct=' + topic);
+    }
+    assert.equal(handoffs.length, 4);
+    assert.deepEqual([...new Set(handoffs)], ['https://app.rahultravelgroup.com/apps/app.html'], 'het fragment blijft buiten de HTTP-aanvraag');
+    assert.deepEqual(writes, [], 'de contactklik maakt geen zaak en verstuurt geen bericht');
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('de klantenlijn is rechtstreeks via het bestaande magazine-menu bereikbaar', async () => {
+  const { page, context, errors } = await fixture();
+  const edge = require('./public-edge-interactions');
+  try {
+    const menu = await edge.menu(page);
+    const contact = menu.locator('a[data-go="mensen"]');
+    assert.equal(await edge.hit(contact), true, 'de klantenlijn staat op het eerste menublad, vóór het sfeerbeeld');
+    await edge.seek(page, contact);
+    await contact.press('Enter');
+    await page.locator('#magazineDetailContent > #mensen').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#mensen a[href$="#rtg-direct=algemeen"]').isVisible(), true);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('wereld- en paspagina’s openen de klantenlijn vanuit menu en pagina-acties', async () => {
+  const { page, context, errors } = await fixture();
+  const edge = require('./public-edge-interactions');
+  try {
+    await context.route(base + '/apps/app.html*', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Appgrens</title>' }));
+    for (const route of ['/public/site/werelden/travelos.html', '/public/site/passen/rtg-pass.html']) {
+      for (const action of ['menu', 'context']) {
+        await page.goto(base + route, { waitUntil: 'networkidle' });
+        await edge.action(page, action);
+        const sheet = page.locator(edge.sheetSelector);
+        const contact = action === 'menu'
+          ? sheet.getByRole('link', { name: 'Neem contact op via RTG Direct', exact: true })
+          : sheet.getByRole('button', { name: 'RTG-klantenlijn', exact: true });
+        await edge.seek(page, contact);
+        await contact.press('Enter');
+        await page.waitForURL(base + '/apps/app.html#rtg-direct=algemeen');
+      }
+    }
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

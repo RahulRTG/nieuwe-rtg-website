@@ -23,7 +23,9 @@ async function lid(base) {
 }
 let eerlijk, leugen;
 test.before(async () => {
-  eerlijk = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: verseMap() } });
+  /* RTG_STAATLOG=1 zet alleen de diagnosekoppen aan (toets 5 leest X-RTG-Effect);
+     aan de poort zelf verandert het niets. */
+  eerlijk = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: verseMap(), RTG_STAATLOG: '1' } });
   leugen = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: verseMap(), RTG_VERRAAD: 'schrijf-verloren' } });
 });
 test.after(() => { stop(eerlijk); stop(leugen); for (const m of mappen) { try { fs.rmSync(m, { recursive: true, force: true }); } catch (e) {} } });
@@ -60,4 +62,38 @@ test('4. de lijst met kritieke paden bevat geld, privacy en de geldrails van kan
     assert.ok(kritiek(p), p);
   }
   assert.equal(kritiek('/api/notities/mijn'), null);
+});
+
+/* DE REGEL VOORAF IS SPOOR VAN HET HUIS EN GEEN WERK VAN DE ROUTE (17 december 2026).
+
+   Deze poort schrijft twee keer naar de opslag voordat de handler draait. De
+   effectmeter telde dat bij de route, en dan is elk kritiek pad een schrijver --
+   ook het pad dat alleen een dossier of een afschrift opvraagt. De herhaalproef
+   mat zo 61 leesroutes als schrijver, en kern/isolatie/leesset.js sluit onder de
+   beschermstand alles wat zijn lezerschap niet heeft bewezen: een lid had zijn
+   eigen geld niet meer kunnen inzien.
+
+   Wat hier vaststaat, en allebei tegelijk: de regel `toegestaan` komt er nog
+   steeds (de poort is niet lichter geworden), en het antwoord meldt `geen` voor
+   wat de route zelf schreef.
+
+   MUTATIE die is gedraaid: in kritiekspoor.js de schil `effectmeter.alsHuisspoor`
+   weghalen -> deze toets ZAKT op `opslag=2`. */
+test('5. een kritiek pad dat alleen leest, meet als lezer, en de regel vooraf staat er toch', async () => {
+  const kantoor = await helper.kantoorAlsPersoon(eerlijk.base, 'RTG-OFFICE');
+  assert.ok(kantoor, 'kantoor-inlog (RTG_DEMO) nodig');
+  const vooraf = async () => ((await api(eerlijk.base, '/api/office/handelingen', { max: 1000 }, kantoor)).body.regels || [])
+    .filter(x => x.pad === '/api/privacy/inzage' && x.stand === 'toegestaan').length;
+  const l = await lid(eerlijk.base);
+  /* Eerst een gewone oproep: het allereerste verzoek van een nieuw lid zet zijn
+     plek in de gids (kern/gids.js, eenmalig), en dat is een schrijfactie die bij
+     de inlogpoort hoort en niet bij het pad dat hier wordt gemeten. */
+  assert.equal((await api(eerlijk.base, '/api/notities/mijn', {}, l.token)).status, 200);
+  const eerst = await vooraf();
+  const r = await fetch(eerlijk.base + '/api/privacy/inzage', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + l.token }, body: '{}' });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('x-rtg-effect'), 'geen',
+    'een inzage schrijft zelf niets; wat de poort vooraf noteert is het spoor van het huis');
+  assert.equal(await vooraf(), eerst + 1, 'en de regel `toegestaan` is er gewoon bijgekomen');
 });

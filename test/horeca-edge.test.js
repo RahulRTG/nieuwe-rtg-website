@@ -26,6 +26,8 @@
       dat een toestel denkt te hebben opgenomen wat er niet staat.
    6. DE OUDE SOORT VERANDERT NIET. Een verkochte bardoos gedraagt zich precies
       zoals hij zich altijd gedroeg.
+   7. EEN OFFLINE RONDE BIJ EEN OPEN TAFEL BLIJFT OP DIE REKENING. Herhalen
+      verdubbelt niets; de bar en keuken wachten op expliciete vrijgave.
 
    Draai: node --experimental-sqlite --test test/horeca-edge.test.js */
 const test = require('node:test');
@@ -136,4 +138,80 @@ test('6. een verkochte bardoos gedraagt zich precies zoals altijd', async () => 
   assert.equal(vol.regels[0].gang, 0, 'gang, station en allergie horen niet op een bon die niemand meer leest');
   assert.equal(vol.regels[0].station, null);
   assert.equal(vol.regels[0].allergie, null);
+});
+
+test('7. twee offline drankjes blijven eenmaal op de bestaande tafelrekening tot vrijgave', async () => {
+  const doe = async (pad, body) => {
+    const r = await H(pad, body);
+    assert.equal(r.status, 200, pad + ': ' + JSON.stringify(r.body));
+    return r.body;
+  };
+  const tafel = 'EDGE-BESTAAND';
+  const geopend = await doe('/api/supplier/horeca/rekening/open', { kanaal: 'tafel', tafel, gasten: 6 });
+  const rekeningId = geopend.rekening.id;
+  const bestaand = await doe('/api/supplier/horeca/rekening/regel', {
+    rekeningId, naam: 'Voorgerecht', centen: 1000, aantal: 1, gang: 2, station: 'koud'
+  });
+  const ronde = {
+    clientId: 'edge-bestaand-ronde-1', rekeningId, soort: 'opgenomen', kanaal: 'tafel', tafel, gasten: 6,
+    regels: [
+      { naam: 'Tonic', centen: 400, aantal: 1, gang: 1, station: 'bar' },
+      { naam: 'Espresso', centen: 300, aantal: 1, gang: 1, station: 'koffie' }
+    ]
+  };
+
+  const ontvangen = await doe('/api/supplier/horeca/offline/sync', { bonnen: [ronde] });
+  assert.equal(ontvangen.nieuw, 1);
+  assert.equal(ontvangen.dubbel, 0);
+  assert.equal(ontvangen.overgeslagen, 0);
+  const lijst = await doe('/api/supplier/horeca/rekeningen', { status: 'open' });
+  assert.deepEqual(lijst.rekeningen.filter(r => r.tafel === tafel).map(r => r.id), [rekeningId],
+    'de offline ronde opent geen tweede rekening voor dezelfde tafel');
+  assert.equal(ontvangen.bonnen.length, 1);
+  assert.equal(ontvangen.bonnen[0].id, rekeningId, 'de ontvangst verwijst naar de bestaande rekening');
+
+  const rekening = (await doe('/api/supplier/horeca/rekening', { rekeningId })).rekening;
+  assert.equal(rekening.gasten, 6);
+  assert.equal(rekening.status, 'open');
+  assert.equal(rekening.betalingen.length, 0);
+  assert.equal(rekening.regels.length, 3, 'het voorgerecht en beide drankjes blijven bewaard');
+  assert.deepEqual(rekening.regels.find(r => r.id === bestaand.regel.id), bestaand.regel);
+  const drankjes = rekening.regels.filter(r => r.id !== bestaand.regel.id);
+  assert.deepEqual(drankjes.map(({ naam, centen, aantal, gang, station }) =>
+    ({ naam, centen, aantal, gang, station })), ronde.regels);
+  const drankIds = drankjes.map(r => r.id).sort();
+  assert.equal(new Set(drankIds).size, 2, 'de drankjes zijn twee afzonderlijke regels');
+  for (const regel of drankjes) {
+    assert.equal(regel.stand, 'besteld');
+    assert.ok(!regel.vrijAt, 'een offline opname geeft niets vrij');
+  }
+
+  const herhaald = await doe('/api/supplier/horeca/offline/sync', { bonnen: [ronde] });
+  assert.equal(herhaald.nieuw, 0);
+  assert.equal(herhaald.dubbel, 1);
+  assert.equal(herhaald.overgeslagen, 0);
+  const naHerhaling = (await doe('/api/supplier/horeca/rekening', { rekeningId })).rekening;
+  assert.deepEqual(naHerhaling.regels, rekening.regels, 'herhaling behoudt regelidentiteit, aantallen en toestand');
+  const naLijst = await doe('/api/supplier/horeca/rekeningen', { status: 'open' });
+  assert.deepEqual(naLijst.rekeningen.filter(r => r.tafel === tafel).map(r => r.id), [rekeningId]);
+  const barVoor = await doe('/api/supplier/horeca/bar', {});
+  const keukenVoor = await doe('/api/supplier/horeca/keuken/bord', {});
+  assert.deepEqual(barVoor.golven.filter(g => g.tafel === tafel), [], 'de bar wacht op de zaal');
+  assert.deepEqual(keukenVoor.bonnen.filter(b => b.tafel === tafel), [], 'de keuken wacht op de zaal');
+
+  const vrijgave = await doe('/api/supplier/horeca/gang/vrij', { rekeningId, gang: 1 });
+  assert.equal(vrijgave.vrijgegeven, 2, 'alleen de twee drankjes worden vrijgegeven');
+  assert.ok(!vrijgave.rekening.regels.find(r => r.id === bestaand.regel.id).vrijAt,
+    'de andere gang blijft wachten');
+  const barNa = (await doe('/api/supplier/horeca/bar', {})).golven.filter(g => g.tafel === tafel);
+  assert.equal(barNa.length, 1, 'beide drankjes vormen precies één ronde');
+  assert.equal(barNa[0].rekeningId, rekeningId);
+  assert.deepEqual(barNa[0].regels.map(r => r.regelId).sort(), drankIds);
+  assert.equal(barNa[0].regels.reduce((n, r) => n + r.aantal, 0), 2);
+  const keukenNa = (await doe('/api/supplier/horeca/keuken/bord', {})).bonnen.filter(b => b.tafel === tafel);
+  assert.deepEqual(keukenNa.map(b => b.regelId).sort(), drankIds);
+  for (const bon of keukenNa) {
+    assert.equal(bon.rekeningId, rekeningId);
+    assert.ok(bon.vrijAt, 'het keukenbord toont dezelfde expliciet vrijgegeven regels');
+  }
 });

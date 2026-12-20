@@ -63,7 +63,10 @@ module.exports = (sctx) => {
     const v = (g.sch.overgangen || []).find(x => x.id === String(req.body.voorstelId || ''));
     if (!v) return res.status(404).json({ error: 'Dat voorstel bestaat niet (meer). Maak eerst een nieuw voorstel.' });
     if (v.uitgevoerd) return res.status(409).json({ error: 'Dit voorstel is al uitgevoerd op ' + v.uitgevoerdAt + '.' });
-    if (req.body.bevestig !== 'OVERGANG') return res.status(400).json({ error: 'Bevestig met het woord OVERGANG. Dit verplaatst ' + v.regels.length + ' leerling(en) naar een andere klas.' });
+    /* `bevestig` telt alleen als eigen veld van een eigen body: een body of een
+       'OVERGANG' die ERBIJ hangt aan Object.prototype, als gewoon veld of als
+       accessor die alleen een waarde teruggeeft, verplaatst niemand. */
+    if (eigenVeld(Object.hasOwn(req, 'body') ? req.body : null, 'bevestig') !== 'OVERGANG') return res.status(400).json({ error: 'Bevestig met het woord OVERGANG. Dit verplaatst ' + v.regels.length + ' leerling(en) naar een andere klas.' });
     let verplaatst = 0, verlaten = 0;
     for (const r of v.regels) {
       const l = eigenVeld(leerlingLijst(g.sch), r.leerlingId);

@@ -57,6 +57,42 @@ test('korte samenvatting leest een begrensde actuele stand, ook bij duizenden pu
   assert.equal(alles.totaal, 10000); assert.equal(alles.takenOpen, 2);
 });
 
+/* Het spelersoverzicht (POST /api/member/magnaat/overzicht) vraagt bij elk
+   openen deze samenvatting. Om te weten welke punten van het eigen kantoor
+   zijn, werd ELK punt van het huis volledig gekopieerd, met zijn kantoor erin:
+   ruim achtduizend kopieen om er een veld van te lezen, 20 ms in een adem op de
+   lus (De Beproeving, 17 december 2026). Het kantoor wordt nu gelezen zonder
+   kopie; alleen de eigen punten worden nog een keer gekopieerd, voor hun stand.
+
+   Zakt als: de selectie weer per punt puntMetOverride() roept (dan telt de
+   proef alle achtduizend punten erbij), een herindeling niet meer meetelt, of een
+   override zonder bestaand kantoor het punt uit zijn eigen kantoor haalt. */
+test('de korte samenvatting van een kantoor kopieert alleen de punten van dat kantoor', () => {
+  const kantoren = [{ id: 'klantenservice', naam: 'Klantenservice' }, { id: 'intern', naam: 'Intern' }];
+  let gekopieerd = 0;
+  const graph = { kantoren, controlepunten: Array.from({ length: 8000 }, (_, i) => new Proxy({
+    id: 'punt-' + i, soort: 'api', sleutel: 'route-' + i, kantoor: kantoren[i % 4 ? 1 : 0],
+    rol: 'Klantenservice-medewerker', risico: 'groen', functieIds: []
+  }, { ownKeys(doel) { gekopieerd++; return Reflect.ownKeys(doel); } })) };
+  const wereld = {};
+  const controle = maakControle({ wereldState: () => wereld, getGraph: () => graph, crypto });
+  const s = controle._state();
+  s.overrides['punt-1'] = { kantoorId: 'klantenservice', status: 'aandacht' };   // heringedeeld: erbij
+  s.overrides['punt-2'] = { kantoorId: 'klantenservice' };                       // heringedeeld: erbij
+  s.overrides['punt-4'] = { kantoorId: 'intern' };                               // heringedeeld: eraf
+  s.overrides['punt-8'] = { kantoorId: 'bestaat-niet' };                         // onbekend kantoor: blijft waar de scan hem zette
+  s.overrides['punt-12'] = { status: 'onderhoud' };                              // override zonder kantoor: blijft
+  gekopieerd = 0;
+  const r = controle.korteSamenvatting(serviceMedewerker);
+  assert.deepEqual([r.totaal, r.aandacht, r.onderhoud, r.operationeel], [2001, 1, 1, 1999],
+    'tweeduizend eigen punten, twee erbij en een eraf; de standen van de overrides tellen mee');
+  assert.equal(gekopieerd, 2001, 'elk eigen punt een keer gekopieerd en geen enkel punt van een ander kantoor');
+  /* De boardroom ziet alles en kopieert dus alles; dat is het werk zelf. */
+  gekopieerd = 0;
+  assert.equal(controle.korteSamenvatting(boardroom).totaal, 8000);
+  assert.equal(gekopieerd, 8000);
+});
+
 test('meerdere dekkingsgaten leveren taken op met hun actuele punt en kantoor', () => {
   const { controle, graph } = omgeving();
   let r;

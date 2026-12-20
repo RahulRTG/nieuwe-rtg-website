@@ -6,6 +6,7 @@ const { datumIn, zoneVan } = require('../kern/tijdzone');
 const werk = require('./ondernemen-werk');
 const scenario = require('./ondernemen-scenario');
 const VELDEN = [
+  ['financien', 'Financiën en liquiditeit', 'geld'],
   ['projecten', 'Uitvoering en uren', 'project'], ['klanten', 'Klanten en verkoop', 'klant'],
   ['uitgaven', 'Uitgaven en goedkeuring', 'geld'], ['service', 'Service en herstel', 'service'],
   ['recht', 'Contracten en verplichtingen', 'recht'], ['besluit', 'Besluiten en evaluatie', 'besluit'],
@@ -42,6 +43,13 @@ module.exports = sctx => {
       const ts = taken.get(p.id) || [], x = V.details(w, p), r = werk.lees(w, p, ts, vandaag, index);
       if (financieel) {
         r.geld = geld(w, p, x, ts, uitgaven.get(p.id) || []);
+        r.budget = require('./ondernemen-budget')(p, r.geld);
+        r.afspraak = { voorstel: x.voorstel, wijzigingen: x.wijzigingen || [],
+          wijzigbaar: ['bevestigd', 'ingepland'].includes(x.stand) && !x.factuurRef && !x.betalingRef && !x.betaalVerzoek,
+          magWijzigen: !g.directie && !g.alleenLezen && g.rechten.includes('geld.goedkeuren') };
+        if (r.budget.ruimteMinor < 0) r.signalen.push({ code: 'budget', tekst: 'De ingevoerde kostenverwachting overschrijdt het budget.', rang: 0 });
+        if (r.budget.verwachting && !r.budget.verwachtingActueel) r.signalen.push({ code: 'begroting', tekst: 'Kostenbronnen zijn gewijzigd; herbeoordeel de aanvullende kostenverwachting.', rang: 1 });
+        if (x.wijzigingen?.some(a => a.stand === 'voorstel')) r.signalen.push({ code: 'meerwerk', tekst: 'Een wijzigingsvoorstel wacht op klantakkoord; de bestaande afspraak geldt.', rang: 0 });
         if (r.geld.afgesprokenMinor > 0 && r.geld.ontvangstMinor === null)
           r.signalen.push({ code: 'ontvangst', tekst: 'Ontvangst van het afgesproken bedrag is hier niet aangetoond.', rang: 2 });
         const wacht = r.geld.uitgaven.filter(u => u.stand === 'wacht op goedkeuring').length;
@@ -82,7 +90,7 @@ module.exports = sctx => {
       financieel: d.financieel, magIndienen: d.financieel && !g.alleenLezen && !g.directie && !!g.l.id,
       totalen, gezondheid: g.rechten.includes('cijfer') ? gezondheidVan(g.w) : null,
       werkvelden: VELDEN.map(([id, naam, recht]) => ({ id, naam, beschikbaar: g.rechten.includes(recht), recht })),
-      grenzen: ['Geen kasstand: bankkoppeling en vervaldata zijn niet aan deze opdrachten verbonden.',
+      grenzen: ['Dit opdrachtoverzicht toont geen kasstand. Financiën en liquiditeit leest de facturen van de gehele gekoppelde zaak; een bankkoppeling ontbreekt.',
         'Geen bezettingspercentage: beschikbaarheid, verlof en contracturen ontbreken in deze werkbron.',
         'Administratief afgerond is geen factuur- of betaalbewijs.',
         'Voorraad, productie, payroll en publicatie blijven bij hun specialistische eigenaar.'] };

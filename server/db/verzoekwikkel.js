@@ -78,7 +78,7 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
        wortel van het vak. vakVoor() zet het vak zelf al in ctx.vakken. */
     const doel = (t) => { const f = vakVoor(ctx, sleutel); return f.heen.get(t) || f.waarde; };
 
-    const handler = {
+    const handler = { __proto__: null, // erft geen val van Object.prototype
       get(t, p, r) {
         if (p === ACTUEEL) return actueel(t);
         return pak(Reflect.get(actueel(t), p, r));
@@ -87,7 +87,8 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
       deleteProperty(t, p) { eisMutatieOpen(ctx); return Reflect.deleteProperty(doel(t), p); },
       defineProperty(t, p, d) {
         eisMutatieOpen(ctx);
-        const x = Object.assign({}, d);
+        // Zonder prototype: een setter of getter value ERBIJ op Object.prototype doet niet mee.
+        const x = { __proto__: null, ...d };
         if ('value' in x) x.value = losWaarde(x.value);
         return Reflect.defineProperty(doel(t), p, x);
       },

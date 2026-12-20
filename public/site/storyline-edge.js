@@ -21,7 +21,10 @@
     var names = { living: 'LivingOS', travel: 'TravelOS', work: 'WorkOS', foundation: 'FoundationOS, altijd 100% gratis' };
     link(names[key], new URL('site/werelden/' + key + 'os.html', assetBase).href);
   });
-  link('Ontdek het hele verhaal', home); link('Vergelijk alle passen', home + '#passen'); link('Bekijk alle vragen', home + '#vragen');
+  link('Lees het RTG Journal', home); link('Over RTG', home + '#verhaal'); link('Vergelijk alle passen', home + '#passen'); link('RTG-klantenlijn', home + '#mensen'); link('Veelgestelde vragen', home + '#vragen');
+  var direct = w.RTGPublicPlatform ? w.RTGPublicPlatform.appLink('', 'contact') : d.createElement('a');
+  if (!w.RTGPublicPlatform) direct.href = 'https://app.rahultravelgroup.com/apps/app.html';
+  direct.hash = 'rtg-direct=algemeen'; direct.textContent = 'Neem contact op via RTG Direct'; nav.appendChild(direct);
   var original = d.querySelector('[data-public-page-actions]');
   if (original) { original.hidden = false; panel.appendChild(original); }
   else d.querySelectorAll('.ds-public-site-header nav a').forEach(function(a){nav.append(a);});
@@ -39,7 +42,8 @@
     }
     var open = d.querySelector('.world-actions a');
     if (open) rows.push({ label: open.textContent, run: function () { w.location.assign(open.href); } });
-    rows.push({ label: 'Stel uw vraag over RTG', run: function () { w.location.assign(home + '#vragen'); } });
+    rows.push({ label: 'RTG-klantenlijn', run: function () { w.location.assign(direct.href); } });
+    rows.push({ label: 'Veelgestelde vragen', run: function () { w.location.assign(home + '#vragen'); } });
     var list = d.createElement('nav');
     rows.forEach(function (r) { var b = d.createElement('button'); b.type = 'button'; b.textContent = r.label;
       b.onclick = function () { edge.setState('dock'); r.run(); }; list.appendChild(b); });

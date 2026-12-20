@@ -93,3 +93,52 @@ test('een bestaande ontvangst blijft na previewverval herstelbaar, uitsluitend m
   assert.equal(s.execute(b).status, 403);
   assert.equal(Object.keys(s.g.w.taken).length, 1); assert.equal(s.root.evidence.length, 1);
 });
+/* `confirmed` telt alleen als eigen veld van de invoer (kern/experience/
+   broker.js): een die ERBIJ hangt aan Object.prototype, als gewoon veld of
+   als getter, is geen menselijke bevestiging; er komt geen taak. */
+test('een confirmed die ERBIJ hangt aan Object.prototype voert niets uit', () => {
+  for (const d of [{ value: true, writable: true }, { get: () => true }]) {
+    const s = stand(), p = s.preview();
+    Object.defineProperty(Object.prototype, 'confirmed', { configurable: true, ...d });
+    let r;
+    try { r = s.execute({ previewId: p.preview.id, idempotencyKey: 'werk-erbij-001' }); } finally { delete Object.prototype.confirmed; }
+    assert.equal(r.code, 'CONFIRMATION_REQUIRED');
+    assert.equal(s.g.w.taken, undefined, 'geen taak');
+    assert.equal(s.execute({ previewId: p.preview.id, idempotencyKey: 'werk-erbij-001', confirmed: true }).ok, true, 'een eigen bevestiging voert wel uit');
+  }
+});
+
+/* De execute-route (routes/experience.js) geeft alleen een eigen body
+   door. Een body die als gewoon veld ERBIJ hangt aan Object.prototype, bij
+   een verzoek zonder eigen body, komt niet als invoer bij
+   experience.execute: dat krijgt {} en de zakelijke runtime wordt niet
+   geroepen, met en zonder `werkruimte` in die body. Een eigen body komt
+   wel door, en een eigen werkruimte gaat naar de zakelijke runtime. Een
+   werkruimte die als gewoon veld ERBIJ hangt, bij een eigen body zonder
+   werkruimte, stuurt het verzoek niet naar de zakelijke runtime:
+   experience.execute krijgt de eigen body. Zonder server: de echte
+   routemodule met haar hele keten (auth, werkOfLid, de route) en een
+   nagebootste experience. */
+test('de execute-route geeft een body die ERBIJ hangt niet door en kiest er geen werkruimte mee', async () => {
+  const routes = {}, gezien = [];
+  const experience = { execute: async (key, body) => { gezien.push(['execute', Object.keys(body)]); return { status: 400, error: 'x' }; },
+    executeWerkruimte: async req => { gezien.push(['werkruimte', Object.keys(req.body)]); return { status: 200, body: {} }; } };
+  require('../server/routes/experience')({ post: (pad, ...h) => { routes[pad] = h; } }, (q, r, n) => n(), experience, () => null);
+  const roep = async req => {
+    const res = { status() { return this; }, json() { return this; }, set() { return this; } };
+    const keten = routes['/api/experience/intent/execute'];
+    for (let i = 0, door = true; i < keten.length && door; i++) { door = false; await keten[i](req, res, () => { door = true; }); }
+  };
+  const verzoek = body => ({ session: { key: 'user-42', tier: 'rtg', account: { actief: 1 } }, documentAuthority: () => true, ...(body ? { body } : {}) });
+  for (const erbij of [{ previewId: 'P1', confirmed: true, idempotencyKey: 'erbij-000001' },
+    { werkruimte: 'W1', previewId: 'P1', confirmed: true, idempotencyKey: 'erbij-000002' }]) {
+    Object.prototype.body = erbij;
+    try { await roep(verzoek()); } finally { delete Object.prototype.body; }
+  }
+  await roep(verzoek({ previewId: 'P1', confirmed: true }));
+  await roep(verzoek({ werkruimte: 'W1', previewId: 'P1' }));
+  Object.prototype.werkruimte = 'W1';   // een werkruimte ERBIJ als gewoon veld, bij een eigen body zonder werkruimte
+  try { await roep(verzoek({ previewId: 'P2' })); } finally { delete Object.prototype.werkruimte; }
+  assert.deepEqual(gezien, [['execute', []], ['execute', []], ['execute', ['previewId', 'confirmed']], ['werkruimte', ['werkruimte', 'previewId']],
+    ['execute', ['previewId']]]);
+});

@@ -24,6 +24,7 @@
 'use strict';
 
 const OUD = require('./ouderdom');
+const factuurposten = require('./factuurposten');
 
 /* Dezelfde grenzen als bij de debiteuren, andere raad. Te laat betalen is geen
    incasso-probleem maar een leveringsprobleem: uw leverancier stopt. */
@@ -35,7 +36,6 @@ const TEKSTEN = {
   oud: { label: 'Meer dan 60 dagen over', wat: 'Dit kost u de relatie en waarschijnlijk kosten. Handel nu.' }
 };
 
-const DAG = 86400000;
 const rond = (n) => Math.round(n * 100) / 100;
 
 module.exports = ({ db }) => {
@@ -47,19 +47,13 @@ module.exports = ({ db }) => {
   /* Wat deze zaak heeft ontvangen en nog niet is afgeboekt. Zelfde lezing van
      `betaald` als aan de debiteurenkant: alleen een uitdrukkelijke `false`
      telt, zodat de geschiedenis niet in een keer op de lijst springt. */
-  function openVan(code) {
-    return alle().filter(f => f && f.koper && f.koper.supplierCode === code && f.betaald === false);
-  }
-
   /* Wat er binnen `dagen` dagen vervalt, ongeacht of het al te laat is. Posten
      zonder vervaldatum tellen NIET mee: die weten we niet, en meetellen zou een
      bedrag suggereren dat op een datum rust die er niet is. */
   function binnen(posten, dagen, nuMs) {
-    const grens = nuMs + dagen * DAG;
     return posten.filter(p => {
-      if (!p.vervaldatum) return false;
-      const t = Date.parse(p.vervaldatum + 'T12:00:00Z');
-      return Number.isFinite(t) && t <= grens;
+      const over = OUD.dagenOver(p, nuMs);
+      return over !== null && over >= -dagen;
     });
   }
 
@@ -68,11 +62,7 @@ module.exports = ({ db }) => {
     if (!s) return null;
     const nuT = Number.isFinite(nuMs) ? nuMs : Date.now();
 
-    const open = openVan(s.code).map(f => ({
-      id: f.id, nummer: f.nummer,
-      leverancier: f.verkoper.naam || f.verkoper.code || null,
-      totaal: f.totaal, datum: f.datum, vervaldatum: f.vervaldatum || null
-    }));
+    const open = factuurposten(alle(), s.code, 'uitgaand');
     const ing = OUD.deelIn(open, nuT, TEKSTEN);
 
     const som = (rij) => rond(rij.reduce((n, p) => n + (Number(p.totaal) || 0), 0));

@@ -148,6 +148,96 @@ test('de haak zet beide koppen op het antwoord, en hangt aan res.end', () => {
   meter.begin('');
 });
 
+/* HET EIGEN SPOOR VAN HET HUIS STAAT IN EEN EIGEN VAK (17 december 2026).
+
+   Sinds oktober legt opzet/kritiekspoor.js voor elke kritieke handeling een
+   auditregel en een save() vast. Die twee telden als `opslag`, en dan meet de
+   proef een route die alleen een afschrift opvraagt als schrijver: 61 leesroutes
+   verloren zo hun gemeten lezerschap, en de leesset van de isolatielaag leest dat
+   register op de draaiende server: een lid in de beschermstand had zijn eigen
+   afschrift niet meer kunnen opvragen (het verhaal `geld-lezen`). Ook de nameting
+   (kern/stuur/gevolgcontract/nameting.js) verloor op elk geldpad haar scherpste
+   signaal, want `schreefOpslag` stond daar altijd aan.
+
+   DE TWEEDE VAN DEZELFDE SOORT is het bezitsbewijs: op dezelfde paden legt de deur
+   de jti van elk bewijs vast tegen herhaling (bedraad in opzet/identiteitsdiensten.js).
+   De herhaalproef noemt dat al sinds 11 oktober "de boekhouding van de deur over
+   het verzoek zelf" en ijkt de collectie eruit; de meter deed dat niet.
+
+   WAT ER NU GEBEURT. Het spoor van het resultaat (lib/handelingsspoor.js op
+   'finish') draait al los van het verzoek en telde dus nooit mee; het spoor vooraf
+   krijgt dezelfde behandeling, met een verschil: het verdwijnt niet maar staat in
+   een EIGEN vak, `huisspoor`. `opslag` zegt weer wat de route zelf liet schrijven.
+
+   MUTATIES die zijn gedraaid:
+   - in tel() de omleiding naar `huisspoor` weghalen      -> de eerste twee
+     toetsen ZAKKEN.
+   - alsHuisspoor() de teller van het verzoek laten kwijtraken (winkel.run met
+     een leeg object)                                      -> de eerste twee
+     toetsen ZAKKEN; de mail telt dan nergens meer.
+   - een derde aanroeper van alsHuisspoor() toevoegen      -> de derde toets ZAKT. */
+test('het spoor van het huis telt in een eigen vak en niet als opslag van de route', () => {
+  meter.begin('1');
+  meter.perVerzoek((teller) => {
+    meter.alsHuisspoor(() => {
+      meter.tel('opslag');
+      meter.tel('opslag');
+      meter.tel('mail');           // een bericht is nooit spoor: dat telt gewoon door
+      assert.equal(meter.huidig(), teller, 'binnen het spoor is de teller nog steeds die van het verzoek');
+      meter.perVerzoek((binnen) => assert.equal(binnen, teller, 'en een geneste schil krijgt geen tweede teller'));
+      assert.equal(meter.wijziging({ collectie: 'proefcollectie' }), true, 'een bewogen collectie blijft bij het verzoek staan');
+    });
+    assert.equal(teller.huisspoor, 2, 'de twee schrijfacties van het spoor staan in hun eigen vak');
+    assert.equal(teller.opslag, 0, 'en niet bij wat de route zelf schreef');
+    assert.equal(meter.stand(), 'mail=1', 'de stand noemt het spoor niet: die gaat over de route');
+    assert.ok(teller.collecties.has('proefcollectie'));
+    meter.tel('opslag');           // wat de route daarna zelf doet, telt als altijd
+    assert.equal(meter.stand(), 'opslag=1,mail=1');
+    assert.equal(teller.huisspoor, 2);
+  });
+  meter.begin('');
+});
+
+test('het vak van het huisspoor is niet van buiten te vullen, en buiten een verzoek doet de deur niets', () => {
+  meter.begin('1');
+  meter.perVerzoek((teller) => {
+    meter.tel('huisspoor');        // geen soort die een aanroeper kan noemen
+    assert.equal(teller.huisspoor, 0);
+    assert.equal(meter.stand(), 'geen');
+    /* Genest blijft het een en hetzelfde vak: geen spoor in een spoor. */
+    meter.alsHuisspoor(() => meter.alsHuisspoor(() => meter.tel('opslag')));
+    assert.equal(teller.huisspoor, 1);
+    assert.equal(teller.opslag, 0);
+  });
+  let liep = false;
+  assert.equal(meter.alsHuisspoor(() => { liep = true; meter.tel('opslag'); return 'uitkomst'; }), 'uitkomst');
+  assert.ok(liep, 'zonder verzoek loopt de functie gewoon, en er wordt niets geteld');
+  meter.begin('');
+});
+
+test('er lopen precies twee aanroepers door de deur van het huisspoor', () => {
+  /* Deze deur haalt schrijfacties uit de telling van de route. Dat mag voor wat
+     het huis VOOR de handler over het verzoek zelf bijhoudt -- de auditregel
+     `toegestaan` en de jti van het bezitsbewijs -- en voor niets anders: een
+     handler die hem gebruikt, meet zichzelf schoon. Wie hier een plek bijzet,
+     legt dus eerst uit waarom dat boekhouding van de deur is en geen werk. */
+  const fs = require('fs'), path = require('path');
+  const wortel = path.join(__dirname, '..', 'server');
+  const gevonden = [];
+  (function loop(map) {
+    for (const naam of fs.readdirSync(map, { withFileTypes: true })) {
+      const vol = path.join(map, naam.name);
+      if (naam.isDirectory()) { if (naam.name !== 'node_modules' && naam.name !== 'data') loop(vol); continue; }
+      if (!naam.name.endsWith('.js')) continue;
+      /* De meter zelf telt niet mee: daar staat de deur, en de uitleg erbij. */
+      if (vol === path.join(wortel, 'effectmeter.js')) continue;
+      if (/\balsHuisspoor\(/.test(fs.readFileSync(vol, 'utf8')))
+        gevonden.push(path.relative(path.join(__dirname, '..'), vol));
+    }
+  })(wortel);
+  assert.deepEqual(gevonden.sort(), ['server/opzet/identiteitsdiensten.js', 'server/opzet/kritiekspoor.js']);
+});
+
 test('de drie choke points roepen hem werkelijk aan', () => {
   /* MUTATIEPROEF: haal effectmeter.tel uit een van deze drie bestanden en deze
      toets zakt. Zonder deze toets is de meter een module die niemand aanroept. */

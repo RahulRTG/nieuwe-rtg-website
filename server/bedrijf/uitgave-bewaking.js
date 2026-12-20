@@ -4,12 +4,13 @@ const rollen = require('./rollen-beleid');
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const iban = x => String(x || '').replace(/\s/g, '').toUpperCase();
 const nummer = x => String(x || '').trim().normalize('NFKC').toUpperCase();
-// Een rekening en factuurnummer vormen een exacte controle binnen de werkruimte.
+// Een rekening of expliciet contract met factuurnummer vormt een exacte controle binnen de werkruimte.
 // Een vrije leveranciersnaam identificeert geen rechtspersoon.
 function dubbel(w, invoer) {
   const rekening = iban(invoer.iban), factuur = nummer(invoer.factuur);
-  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(rekening) || !factuur) return null;
-  return Object.values(w.uitgaven || {}).find(u => iban(u.iban) === rekening && nummer(u.factuur) === factuur) || null;
+  if (!factuur) return null;
+  const rekeningGeldig = /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(rekening);
+  return Object.values(w.uitgaven || {}).find(u => ((rekeningGeldig && iban(u.iban) === rekening) || (invoer.contractId && u.contractId === invoer.contractId)) && nummer(u.factuur) === factuur) || null;
 }
 module.exports = sctx => {
   const bevoegdheid = (w, l) => hash({ rollen: l.rollen || [], tekengrens: l.tekengrensCenten ?? null, entiteitId: w.entiteitId || null });

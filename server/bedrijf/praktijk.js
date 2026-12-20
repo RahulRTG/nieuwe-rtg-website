@@ -18,7 +18,7 @@ module.exports = sctx => {
     return g;
   }
   function wijzig(g, soort, b, doe) {
-    if (!/^[\w-]{16,100}$/.test(b.idem || '')) return V.fout('Een herhaalsleutel is nodig. Vernieuw het formulier.');
+    if (typeof b.idem !== 'string' || !/^[\w-]{16,100}$/.test(b.idem)) return V.fout('Een herhaalsleutel is nodig. Vernieuw het formulier.');
     const sleutel = hash((g.l.id || 'beheer') + '|' + soort + '|' + b.idem);
     const inhoud = { ...b }; delete inhoud.idem; delete inhoud.lidToken; delete inhoud.beheerToken;
     const vinger = hash(JSON.stringify(inhoud));
@@ -31,7 +31,7 @@ module.exports = sctx => {
     const r = doe();
     if (!r.error) {
       (g.w.praktijkBonnen || (g.w.praktijkBonnen = {}))[sleutel] = { vinger,
-        antwoord: ['delen', 'leverancier'].includes(soort) ? { ok: true } : r };
+        antwoord: ['delen', 'leverancier'].includes(soort) ? { ok: true } : JSON.parse(JSON.stringify(r)) };
       save();
     }
     return r;
@@ -74,12 +74,16 @@ module.exports = sctx => {
     await kern.bijeen(() => {
       const g = poort(req, res, ['inrichten', 'aanbod', 'delen'].includes(soort) ? 'werkruimte' : 'project');
       if (!g) return;
+      if (soort === 'stap' && require('./praktijk-aanpassing').STAPPEN.includes(req.body?.stap) &&
+          (g.directie || !g.l.id || !['geld', 'geld.goedkeuren'].every(recht => g.rechten.includes(recht)))) {
+        r = { ...V.fout('Budget en afspraakwijzigingen vragen een persoonlijk account met financiële goedkeuringsrechten.', 403), recht: 'geld.goedkeuren' }; return;
+      }
       if (['leverancier','betaalverzoek'].includes(soort) &&
           !['werkruimte','geld','geld.goedkeuren'].every(recht => g.rechten.includes(recht))) {
         r = V.fout('U heeft ook werkruimtebeheer en financiële goedkeuringsrechten nodig.',403); return;
       }
       // Rechten, versie, idempotentie en mutatie staan samen in de requestcommit.
-      r = wijzig(g, soort, req.body || {}, () => functies[soort](g, req.body || {}));
+      const b = (Object.hasOwn(req, 'body') && req.body) || {}; r = wijzig(g, soort, b, () => functies[soort](g, b));
     }, { duurzaam: true });
     if (r) stuur(res, r);
   }

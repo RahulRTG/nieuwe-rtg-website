@@ -409,7 +409,11 @@
   .ds-public-edge .ds-discover .ds-discover-routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 12px; }
   .ds-public-edge .ds-discover-routes a { display: flex; flex-direction: row; align-items: center; justify-content: start; gap: 16px; min-inline-size: 0; min-block-size: 52px; padding: 12px 4px; border: 0; border-block-end: 1px solid var(--ds-edge-rule); border-radius: 0; background: transparent; box-shadow: none; color: var(--ds-inkt); text-decoration: none; transition: background var(--ds-duur-kort), border-color var(--ds-duur-kort); }
   .ds-discover-routes a > span { color: var(--ds-accent); font: 400 .625rem/1.5 var(--ds-letter-tekst); font-variant-numeric: tabular-nums; }
-  .ds-public-edge .ds-discover-routes strong { font: italic 400 1.75rem/1.2 var(--ds-letter-display); overflow-wrap: anywhere; }
+  /* Het langste woord in een routenaam, 'klantenlijn', is 4,64em breed. Bij 200% tekst op
+     320 px is de kolom daar te smal voor: de naam brak dan over drie regels en paste niet meer
+     op een menublad. De maat loopt daarom mee met de breedte: bij 200% tekst onder ongeveer
+     450 px. Bij 100% tekst verandert er niets, want 1.75rem blijft daar de kleinste van de twee. */
+  .ds-public-edge .ds-discover-routes strong { font: italic 400 1.75rem/1.2 var(--ds-letter-display); font-size: min(1.75rem, 12.5cqi); overflow-wrap: anywhere; }
   .ds-public-edge .ds-discover .ds-discover-service { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-block-start: 24px; padding-block-start: 24px; border-block-start: 1px solid var(--ds-edge-rule); }
   .ds-public-edge .ds-discover-service :where(a, button, summary) { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-block-size: 48px; padding: 12px 4px; border: 0; border-block-end: 1px solid var(--ds-edge-rule); border-radius: 0; background: transparent; color: var(--ds-inkt); font: 400 .8125rem/1.6 var(--ds-letter-tekst); text-align: start; text-decoration: none; cursor: pointer; }
   .ds-discover-service summary::after { content: '+'; color: var(--ds-accent); }

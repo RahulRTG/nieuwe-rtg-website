@@ -23,8 +23,8 @@
  "telling": {
   "creatie": 45,
   "beschermd": 17,
-  "berekening": 70,
-  "instelling": 27,
+  "berekening": 71,
+  "instelling": 29,
   "code-maker": 8,
   "teller": 1
  },
@@ -610,6 +610,18 @@
   "/api/foundation/gezin/code/roteer": {
    "klasse": "beschermd",
    "reden": "De volle idemronde van 7 oktober 2026 vond dat een herhaling met dezelfde sleutel de gezinscode een TWEEDE keer roteerde, waardoor de code die de beheerder net had gedeeld meteen niets meer opende. Sinds 11 oktober bindt foundation/gezinscode.js de sleutel als hash aan de rotatie, in dezelfde collectietransactie: dezelfde sleutel geeft 409 met herhaald en geen tweede code (de kale code wordt nooit heronthuld), een verse sleutel roteert wel."
+  },
+  "/api/labfonds/scheidsrechter": {
+   "klasse": "instelling",
+   "reden": "Gemeten op 17 december 2026 (IDEMPROEF op ff770ab7): de herhaling deed het opnieuw. De route laat de scheidsrechter het voorstel opnieuw wegen en zet dat oordeel op het voorstel (server/kern/labfonds/voorstellen.js, scheidsrechter). Het oordeel volgt uit het voorstel en de pot, dus twee keer wegen geeft hetzelfde oordeel; wat verschilt is het tijdstip `at`. Er komt niets bij en er beweegt geen geld. Op 29 september stond deze route als beschermd; de code is sindsdien niet veranderd, de meting wel."
+  },
+  "/api/office/magnaat/scan": {
+   "klasse": "instelling",
+   "reden": "Gemeten op 17 december 2026 (IDEMPROEF op ff770ab7): de herhaling deed het opnieuw. De boardroom dwingt hier bewust een verse scan af (server/kern/magnaatwereld/voorstellen.js, scan met geforceerd). Een kans wordt alleen een voorstel als er nog geen voorstel met dezelfde sleutel bestaat, dus een tweede scan maakt geen tweede voorstel; wat verschilt is `laatsteScan`."
+  },
+  "/api/bedrijf/ondernemen": {
+   "klasse": "berekening",
+   "reden": "Gemeten op 17 december 2026 (IDEMPROEF op ff770ab7): het antwoord verschilde per oproep en de proef zag geen enkele wijziging in de opslag. Leest en rekent het ondernemersbeeld van de werkruimte (server/bedrijf/ondernemen.js, beeld); `gemetenOp` is het moment van lezen."
   }
  }
 }

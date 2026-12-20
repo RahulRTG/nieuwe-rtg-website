@@ -153,3 +153,54 @@ test('SQLite: twee echte processen op dezelfde opslag creëren samen één effec
   const stand = await kind(load + "console.log(JSON.stringify(d.bewerkCollectie({multiLijst:'lijst',multiBewijs:'kaart'},s=>({n:s.multiLijst.length,m:Object.keys(s.multiBewijs).length}))));", env);
   assert.deepEqual(stand, { n: 1, m: 1 });
 });
+
+const kloon = x => JSON.parse(JSON.stringify(x));
+/* DE TEKSTREGEL VAN HET GEWONE PAD (server/db/collectie-sqlite.js, de regel
+   na liveJson), met een gewone bewerker en dus buiten het snelpad. Een
+   levende collectie die geen tekst oplevert, hier door een toJSON die ERBIJ
+   hangt aan Object.prototype en voor de collectie undefined geeft, gooit
+   COLLECTIE_TYPE in de string- en in de getypeerde poort. In de stringpoort
+   ook als db.data de collectie niet zelf draagt en haar waarde ERBIJ hangt
+   aan Object.prototype; de getypeerde poort weigert zo'n naam al in haar
+   contract (COLLECTIE_CONTRACT). Rij en versie blijven staan; zonder de
+   regel werd de levende waarde een lege kaart en wiste de samenvoeging
+   record a. Een levende null gooit niet: de stringpoort leest hem zoals een
+   verdwenen collectie. */
+test('SQLite: een levende collectie zonder tekst gooit COLLECTIE_TYPE in de string- en de getypeerde poort, een levende null niet', async t => {
+  const zonderTekst = function () { return Object.hasOwn(this, 'a') && this.a && this.a.id === 'a' && !Object.hasOwn(this, 'id') ? undefined : this; };
+  const begin = { proef: { a: { id: 'a', n: 1 } } };
+  for (const [vorm, sleutel, werk] of [
+    ['stringpoort', 'proef', v => { v.b = { id: 'b' }; }],
+    ['getypeerde poort', { proef: 'kaart' }, w => { w.proef.b = { id: 'b' }; }]]) {
+    for (const waar of ['eigen sleutel', 'geerfde waarde']) {
+      await t.test(vorm + ', ' + waar, st => {
+        const p = require('./lib/audit-rijen-fixture')(st, kloon(begin));
+        const stand = () => ({ rij: p.lees('proef'), ver: p.conn.prepare("SELECT ver FROM kv WHERE key='proef'").get().ver });
+        const voor = stand();
+        if (waar === 'geerfde waarde') {
+          delete p.db.data.proef;
+          Object.defineProperty(Object.prototype, 'proef', { configurable: true, writable: true, value: kloon(begin.proef) });
+        }
+        Object.defineProperty(Object.prototype, 'toJSON', { configurable: true, writable: true, value: zonderTekst });
+        let fout = null;
+        try { p.bewerkCollectie(sleutel, werk); } catch (e) { fout = { code: e.code, bericht: e.message }; }
+        finally { delete Object.prototype.toJSON; delete Object.prototype.proef; }
+        assert.deepEqual(fout, vorm === 'getypeerde poort' && waar === 'geerfde waarde'
+          ? { code: 'COLLECTIE_CONTRACT', bericht: 'Ongeldige collectienaam of type; gebruik lijst of kaart.' }
+          : { code: 'COLLECTIE_TYPE', bericht: 'De collectie proef is niet als tekst te bewaren.' });
+        assert.deepEqual(stand(), voor, 'rij en versie blijven staan');
+      });
+    }
+  }
+  const na = {};
+  for (const live of ['null', 'verdwenen']) {
+    await t.test('stringpoort, levende collectie ' + live, st => {
+      const p = require('./lib/audit-rijen-fixture')(st, kloon(begin));
+      if (live === 'null') p.db.data.proef = null; else delete p.db.data.proef;
+      assert.doesNotThrow(() => p.bewerkCollectie('proef', v => { v.b = { id: 'b' }; }));
+      na[live] = { rij: p.lees('proef'), live: kloon(p.db.data.proef) };
+    });
+  }
+  assert.deepEqual(na.null, na.verdwenen, 'een levende null leest de stringpoort als een verdwenen collectie');
+  assert.deepEqual(na.null.rij, { b: { id: 'b' } }, 'en de bewerker landt');
+});

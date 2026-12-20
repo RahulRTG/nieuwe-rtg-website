@@ -7,7 +7,6 @@
     return window.RTGId('werkos');
   }
 
-  // [naam, pad, velden] -- een veld is [sleutel, label, soort, breedte]
   var HANDELINGEN = {
     projecten: [
       ['Nieuw project', '/project/maak', [['naam', 'Naam', 'tekst'], ['werkvorm', 'Werkvorm', 'keuze:algemeen,software,stadsuitrol,horeca-implementatie,school-implementatie,juridisch,campagne,expansie'], ['budget', 'Budget', 'getal', '7rem'], ['uurtarief', 'Uurtarief', 'getal', '7rem']]],
@@ -42,7 +41,7 @@
       ['Uitdienststap', '/uitdienst/stap', [['lidId', 'Lid-id', 'tekst', '9rem'], ['stap', 'Stap', 'keuze:accounts geblokkeerd,sessies beeindigd,sleutels ingetrokken,apparaten terug,bestanden overgedragen,toegang bij klanten verwijderd']]]
     ],
     recht: [
-      ['Contract vastleggen', '/contract/zet', [['titel', 'Titel', 'tekst'], ['wederpartij', 'Wederpartij', 'tekst', '10rem'], ['soort', 'Soort', 'keuze:klant,leverancier,arbeid,huur,licentie,verwerkers,geheimhouding,verzekering,vergunning,overig', '9rem'], ['medewerkerId', 'Medewerker-id (arbeid, optioneel)', 'tekst'], ['employmentId', 'Dienstverband-id (optioneel)', 'tekst'], ['eindigt', 'Eindigt', 'tekst', '8rem'], ['opzegtermijnDagen', 'Opzegtermijn (dagen)', 'getal', '8rem']]],
+      ['Contract vastleggen', '/contract/zet', [['titel', 'Titel', 'tekst'], ['wederpartij', 'Wederpartij', 'tekst', '10rem'], ['soort', 'Soort', 'keuze:klant,leverancier,arbeid,huur,licentie,verwerkers,geheimhouding,verzekering,vergunning,overig', '9rem'], ['medewerkerId', 'Medewerker-id (arbeid, optioneel)', 'tekst'], ['employmentId', 'Dienstverband-id (optioneel)', 'tekst'], ['begint', 'Begint', 'tekst'], ['eindigt', 'Eindigt', 'tekst', '8rem'], ['opzegtermijnDagen', 'Opzegtermijn (dagen)', 'getal', '8rem']]],
       ['Tekenen', '/contract/teken', [['contractId', 'Contract-id', 'tekst', '9rem'], ['partij', 'Namens', 'keuze:wij,wederpartij', '8rem'], ['naam', 'Naam', 'tekst', '9rem']]],
       ['Opzeggen', '/contract/opzeggen', [['contractId', 'Contract-id', 'tekst', '9rem'], ['reden', 'Reden', 'tekst']]]
     ],
@@ -104,7 +103,7 @@
       if (!actueel() || !b.isConnected) return;
       var h = lijst[Number(b.dataset.doe)];
       var body = lees('h' + b.dataset.doe, h[2]);
-      if (h[1] === '/api/bedrijf/taak/maak') body.idem = b.dataset.idem;
+      if (['/api/bedrijf/taak/maak', '/uitgave/maak'].includes(h[1])) body.idem = b.dataset.idem;
       var uitvoering = h[1] === '/contract/teken'
         ? bevestigContract(body, function () { return actueel() && b.isConnected; })
         : K.api(h[1], body);

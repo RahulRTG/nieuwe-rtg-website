@@ -60,7 +60,10 @@ test('synchrone schrijvers, maandreservering en verstreken geldgrens bewaren all
   assert.equal(p.lees('ander').waarde, 1);
 });
 
-test('een bestaande idempotente pot blijft een echte FULL-barriere zonder extra COMMIT', async t => {
+/* Sinds de fysieke FULL-WAL-write (server/db/sqlite-barriere.js, uitvoeringsplan
+   par. 115) bevestigt een netto-noop met een eigen COMMIT op de meta-rij in plaats
+   van met een checkpoint. Dezelfde omzetting als in sqlite-duurzaam-sync. */
+test('een bestaande idempotente pot krijgt een fysieke FULL-write zonder checkpoint', async t => {
   const p = setup(t); await zet(p);
   const proto = DatabaseSync.prototype, exec = proto.exec, prepare = proto.prepare;
   let commits = 0; const checkpoints = [];
@@ -70,21 +73,19 @@ test('een bestaande idempotente pot blijft een echte FULL-barriere zonder extra 
     return prepare.call(this, sql);
   });
   assert.equal((await zet(p)).herhaald, true);
-  assert.equal(commits, 0); assert.deepEqual(checkpoints, ['PRAGMA wal_checkpoint(FULL)']);
-  assert.equal(p.scans(), 0);
+  assert.equal(commits, 1, 'de herhaling schrijft alleen de fysieke barriere');
+  assert.deepEqual(checkpoints, [], 'de fysieke FULL-write hoeft geen checkpoint te forceren');
+  assert.equal(p.scans(), 0); assert.equal(herlees(p).potten.length, 1);
 });
 
-for (const fase of ['COMMIT', 'checkpoint']) test('geen vals succes bij mislukte ' + fase, async t => {
+for (const fase of ['COMMIT', 'barriere']) test('geen vals succes bij mislukte ' + fase, async t => {
   const p = setup(t); await zet(p);
-  const proto = DatabaseSync.prototype, exec = proto.exec, prepare = proto.prepare;
+  const proto = DatabaseSync.prototype, exec = proto.exec;
   let geraakt = 0;
-  if (fase === 'COMMIT') t.mock.method(proto, 'exec', function(sql) {
-    if (sql === 'COMMIT' && !geraakt++) throw new Error('beleidscommit mislukt');
+  /* Bij 'barriere' faalt de COMMIT van de fysieke tik onder een idempotente herhaling. */
+  t.mock.method(proto, 'exec', function(sql) {
+    if (sql === 'COMMIT' && !geraakt++) throw new Error('beleids' + fase + ' mislukt');
     return exec.call(this, sql);
-  });
-  else t.mock.method(proto, 'prepare', function(sql) {
-    if (/wal_checkpoint\(FULL\)/i.test(sql) && !geraakt++) throw new Error('beleidscheckpoint mislukt');
-    return prepare.call(this, sql);
   });
   const werk = fase === 'COMMIT' ? () => p.g.potZet('lid', { naam: 'Buffer', doelCenten: 1000 }, 'pot-2')
     : () => p.g.potZet('lid', { naam: 'Reis', doelCenten: 10000 }, 'pot-1');
@@ -129,7 +130,7 @@ test('oude save-interface zonder bestaande behoudt de brede opslagweg', async t 
   assert.equal(p.lees('ander').waarde, 6); assert.equal(herlees(p).potten.length, 1);
 });
 
-test('een echte oude lezer houdt FULL tegen; vrijgave maakt dezelfde pot-herhaling bevestigbaar', async t => {
+test('een echte oude lezer blijft stabiel tijdens een fysieke pot-herhaling', async t => {
   const p = setup(t), proto = DatabaseSync.prototype, exec = proto.exec; let writer;
   t.mock.method(proto, 'exec', function(sql) {
     if (this !== p.conn) writer ||= this;
@@ -139,7 +140,8 @@ test('een echte oude lezer houdt FULL tegen; vrijgave maakt dezelfde pot-herhali
   p.conn.exec('BEGIN'); assert.equal(p.lees('geldbeleid').perLid.lid.potten[0].standCenten, 0);
   try {
     assert.equal(p.g.potReserveer('lid', a.pot.id, 500, null, 'res-1').ok, true);
-    assert.equal((await zet(p)).status, 503, 'NORMAL-write is niet automatisch een FULL-bevestiging');
+    assert.equal((await zet(p)).herhaald, true, 'FULL bevestigt ook de eerdere NORMAL-frames zonder de oude snapshot te verdringen');
+    assert.equal(p.lees('geldbeleid').perLid.lid.potten[0].standCenten, 0, 'de oude lezer houdt zijn snapshot');
   } finally { p.conn.exec('ROLLBACK'); }
   assert.equal((await zet(p)).herhaald, true); assert.equal(herlees(p).potten[0].standCenten, 500);
   assert.equal(p.scans(), 0);

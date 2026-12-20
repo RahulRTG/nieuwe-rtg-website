@@ -162,3 +162,40 @@ test('wat een les opschrijft, komt terug bij hetzelfde leerdoel', async () => {
   assert.equal(leeg.eerder.length, 0);
   assert.match(leeg.uitleg, /nog niets opgeschreven/i);
 });
+
+/* `bevestigd` telt alleen als eigen veld van een eigen body (school/les.js).
+   Een die ERBIJ hangt aan Object.prototype, als gewoon veld of als getter, of
+   een hele body ERBIJ (ook als gewoon veld of als getter) bij een verzoek
+   zonder eigen body: de les wordt niet afgerond. Een eigen bevestiging rondt hem af. Zonder server, met de echte
+   module. */
+test('een bevestiging die ERBIJ hangt aan Object.prototype rondt geen les af', async t => {
+  const { eigenVeld, schoon } = require('../server/kern/util');
+  const maak = () => {
+    const routes = {}, sch = {}, k = { code: 'K1', naam: '5A', schoolCode: 'S1' };
+    require('../server/school/les')({ router: { post: (p, fn) => { routes[p] = fn; } }, save() {}, rid: () => 'L1', nu: () => 'nu',
+      schoon, S: () => ({ S1: sch }), eigenVeld, klasVan: () => k, presentieLijst: () => [] });
+    const roep = req => { const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.uit = b; return this; } };
+      routes['/school/les/rond-af'](req, res); return res; };
+    return { sch, roep };
+  };
+  const lijf = { door: 'Juf Wilma', doelen: ['rekenen.g7.procenten'] };
+  for (const [geval, erbij, req] of [
+    ['bevestigd als gewoon veld', { bevestigd: { value: true, writable: true } }, { body: { ...lijf } }],
+    ['bevestigd als getter', { bevestigd: { get: () => true } }, { body: { ...lijf } }],
+    ['een body bij een verzoek zonder eigen body', { body: { value: { ...lijf, bevestigd: true }, writable: true } }, {}],
+    ['een body als getter bij een verzoek zonder eigen body', { body: { get: () => ({ ...lijf, bevestigd: true }) } }, {}]]) {
+    await t.test(geval, () => {
+      const { sch, roep } = maak();
+      for (const [n, d] of Object.entries(erbij)) Object.defineProperty(Object.prototype, n, { configurable: true, ...d });
+      let r;
+      try { r = roep(req); } finally { for (const n of Object.keys(erbij)) delete Object.prototype[n]; }
+      assert.equal(r.code, 400, JSON.stringify(r.uit));
+      assert.equal(sch.lessen, undefined, 'er is niets vastgelegd');
+    });
+  }
+  await t.test('een eigen bevestiging rondt hem af', () => {
+    const { sch, roep } = maak();
+    const r = roep({ body: { ...lijf, bevestigd: true } });
+    assert.deepEqual([r.code, sch.lessen.length], [200, 1]);
+  });
+});

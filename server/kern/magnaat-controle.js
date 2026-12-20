@@ -170,7 +170,16 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
     // Eén actuele stand per synchrone projectie. Defaultargumenten herlazen
     // anders de wereld voor elk van de duizenden punten en iedere taak.
     const stand = state(), ix = indexVoor(g);
-    const bronnen = ctx.boardroom ? g.controlepunten : g.controlepunten.filter(p => puntMetOverride(p, stand, ix).kantoor.id === ctx.kantoorId);
+    /* ALLEEN HET KANTOOR VAN EEN PUNT, NIET HET HELE PUNT. Hier stond
+       puntMetOverride(p).kantoor.id: voor ELK controlepunt van het huis een
+       volledige kopie, met een kopie van zijn kantoor erin, om er een veld van
+       te lezen. Dat zijn ruim achtduizend punten per geopend spelersoverzicht,
+       en het was daar de grootste post (De Beproeving, 17 december 2026: 20 ms
+       in een adem). De regel is dezelfde als in puntMetOverride: een herindeling
+       naar een bestaand kantoor gaat voor, anders het kantoor uit de scan. */
+    const ov = stand.overrides;
+    const kantoorId = (p) => { const o = ov[p.id], k = (o && ix.kantoorOpId.get(o.kantoorId)) || p.kantoor; return k ? k.id : undefined; };
+    const bronnen = ctx.boardroom ? g.controlepunten : g.controlepunten.filter(p => kantoorId(p) === ctx.kantoorId);
     const aantallen = taakAantallen(stand);
     const punten = bronnen.map(p => publiekPunt(ctx, p, aantallen, stand, ix));
     return Object.assign({ takenOpen: zichtbareTaken(ctx, null, stand, ix).filter(t => t.status !== 'klaar').length }, samenvatting(punten));

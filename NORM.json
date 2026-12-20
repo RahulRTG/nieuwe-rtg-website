@@ -1,5 +1,5 @@
 {
-  "vastgelegd": "2026-12-11",
+  "vastgelegd": "2026-12-17",
   "meters": {
     "activeringOnbepaald": 3,
     "activeringOndergrens": 39,
@@ -90,7 +90,7 @@
     "bevestigGebreken": 0,
     "verwijzingGebreken": 0,
     "mensmutatieZonderWacht": 1,
-    "gevolgPadenOnbekend": 95,
+    "gevolgPadenOnbekend": 76,
     "gevolgContractVolledig": 8,
     "gevolgContractenGezakt": 0,
     "crashasOnbekend": 63,
@@ -5003,7 +5003,7 @@
     "bevestigGebreken": "2026-09-12",
     "verwijzingGebreken": "2026-09-12",
     "mensmutatieZonderWacht": "2026-09-12",
-    "gevolgPadenOnbekend": "2026-09-14",
+    "gevolgPadenOnbekend": "2026-12-17",
     "gevolgContractVolledig": "2026-09-14",
     "gevolgContractenGezakt": "2026-09-13",
     "crashasOnbekend": "2026-09-14",

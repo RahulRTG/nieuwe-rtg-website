@@ -44,7 +44,7 @@ module.exports = ({ kern = {}, W, save, log, rechtenVan }, env = process.env) =>
     const beschikbaar = !!(o && basis() && Number.isSafeInteger(x.bedragMinor) && x.bedragMinor > 0);
     return { beschikbaar, aangezet: !!x.betaalVerzoek, ontvanger: r?.context?.ontvanger?.naam || o?.naam || null,
       stand: r ? bw.publiek(r) : null,
-      magStarten: beschikbaar && bevoegd(w, x) && ['bevestigd', 'ingepland', 'uitgevoerd', 'afgerond'].includes(x.stand) &&
+      magStarten: beschikbaar && !x.wijzigingen?.some(r => r.stand === 'voorstel') && bevoegd(w, x) && ['bevestigd', 'ingepland', 'uitgevoerd', 'afgerond'].includes(x.stand) &&
         (!r || ['AANGEMAAKT', 'WACHT_OP_KLANT', 'IN_BEHANDELING'].includes(r.status)),
       uitleg: beschikbaar ? 'U bevestigt bij de betaalprovider. RTG verwerkt de terugmelding automatisch.' :
         'Online betalen is voor deze werkplek en valuta nog niet ingericht.' };
@@ -56,6 +56,7 @@ module.exports = ({ kern = {}, W, save, log, rechtenVan }, env = process.env) =>
     if (!p) return V.fout('Deze opdracht is niet gevonden.', 404);
     if (b.versie !== x.versie) return V.fout('De opdracht is gewijzigd. Vernieuw eerst.', 409);
     if (x.betalingRef) return V.fout('Er is al een betaling gestart. Stem deze eerst af in de betaaladministratie.', 409);
+    if (b.aan && x.wijzigingen?.some(r => r.stand === 'voorstel')) return V.fout('Handel het open wijzigingsvoorstel eerst af.', 409);
     if (typeof b.aan !== 'boolean') return V.fout('Kies aan of uit.');
     if (b.aan && (!['bevestigd', 'ingepland', 'uitgevoerd'].includes(x.stand) || !beeld(g.w,p,x).beschikbaar))
       return V.fout('Bevestig eerst de opdracht en richt de betaalontvanger in.', 409);

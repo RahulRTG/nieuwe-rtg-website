@@ -35,6 +35,21 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
   let melder = null;
   const setMelder = fn => { melder = typeof fn === 'function' ? fn : null; };
   const ms = v => { const t = Date.parse(v); return Number.isFinite(t) ? t : 0; };
+  /* De stempel telt alleen als eigen veld van het gezin: een `bewaren` die
+     ERBIJ hangt aan Object.prototype, als gewoon veld, als getter of als
+     accessor die de toewijzing slikt, maakt geen gezin rijp en telt in het
+     rapport niet als aangekondigd. Als gewoon veld of als accessor die
+     slikt, telt hij bij de aankondiging niet als vervallen. Hangt hij er als
+     gewoon veld, dan krijgt een kandidaat bij de aankondiging toch zijn
+     eigen stempel. Slikt de accessor de toewijzing hieronder, dan krijgt
+     geen gezin een stempel, maar gaat het bericht aan een account wel weg;
+     als getter zonder setter gooit de aankondiging, en dan staat er ook
+     geen stempel. Buiten deze belofte valt een setter of getter die zelf
+     een eigen stempel op een gezin zet, zoals een setter op bewaren die de
+     toewijzing hieronder onderschept, of een getter op eigenaar: dan kan
+     een gezin dat vandaag is aangekondigd al rijp zijn. Zie de kop van
+     server/bewaarjournaal.js. */
+  const stempel = g => Object.hasOwn(g, 'bewaren') ? g.bewaren : null;
 
   function laatstGebruikt(g) {
     let t = Math.max(ms(g.at), ms(g.eigenaar && g.eigenaar.at));
@@ -50,7 +65,8 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
     return null;
   }
   function rijp(g, t) {
-    return !!(g.bewaren && g.bewaren.soort === soort(g, t) && ms(g.bewaren.aangekondigd) + AANKONDIGING_DAGEN * DAG <= t);
+    const b = stempel(g);
+    return !!(b && b.soort === soort(g, t) && ms(b.aangekondigd) + AANKONDIGING_DAGEN * DAG <= t);
   }
 
   /* Alleen tellingen: een lijst gezinsadressen op het bord is meer dan een mens
@@ -64,7 +80,7 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
       if (!s) continue;
       uit.kandidaten++;
       uit[s === 'zonder-gezinscode' ? 'zonderGezinscode' : 'ongebruikt']++;
-      if (g.bewaren && g.bewaren.soort === s) uit.aangekondigd++;
+      if (stempel(g) && stempel(g).soort === s) uit.aangekondigd++;
       if (rijp(g, t)) uit.rijp++;
     }
     return uit;
@@ -77,8 +93,8 @@ module.exports = ({ G, save, nu, heeftGezinscode, wisGezin }) => {
     let aangekondigd = 0, vervallen = 0, bericht = 0;
     for (const g of Object.values(G())) {
       const s = soort(g, t);
-      if (!s) { if (g.bewaren) { delete g.bewaren; vervallen++; } continue; }
-      if (g.bewaren && g.bewaren.soort === s) continue;
+      if (!s) { if (stempel(g)) { delete g.bewaren; vervallen++; } continue; }
+      if (stempel(g) && stempel(g).soort === s) continue;
       g.bewaren = { soort: s, aangekondigd: stamp };
       aangekondigd++;
       if (g.eigenaar && g.eigenaar.userId != null && typeof meldLid === 'function') {

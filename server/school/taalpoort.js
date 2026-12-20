@@ -86,11 +86,16 @@ module.exports = (sctx) => {
 
   router.post('/school/bericht/verstuur', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
+    /* `bevestigd` en `verschillenGezien` tellen alleen als eigen veld van een
+       eigen body: een die ERBIJ hangt aan Object.prototype, als gewoon veld of
+       als accessor die alleen een waarde teruggeeft, bevestigt niets (400, of
+       409 bij een verschuiving) en komt niet als `gezien` in de bon. */
+    const eigen = n => eigenVeld(Object.hasOwn(req, 'body') ? req.body : null, n);
     const door = schoon(req.body.door, 60);
     if (!door) return res.status(400).json({ error: 'Zet uw naam erbij; een bericht aan een gezin gaat op naam de deur uit.' });
-    if (req.body.bevestigd !== true) return res.status(400).json({ error: 'Een vertaald bericht gaat pas weg als u de terugvertaling hebt gezien en bevestigt.' });
+    if (eigen('bevestigd') !== true) return res.status(400).json({ error: 'Een vertaald bericht gaat pas weg als u de terugvertaling hebt gezien en bevestigt.' });
     const verschillen = Array.isArray(req.body.verschillen) ? req.body.verschillen : [];
-    if (moetGezienWorden(verschillen) && req.body.verschillenGezien !== true)
+    if (moetGezienWorden(verschillen) && eigen('verschillenGezien') !== true)
       return res.status(409).json({ error: 'Er is iets verschoven in een ontkenning, verplichting, getal of datum. Bevestig apart dat u dat hebt gezien.' });
     const tekst = schoon(req.body.tekst, 1200), vertaling = schoon(req.body.vertaling, 1600);
     if (!tekst || !vertaling) return res.status(400).json({ error: 'Er is geen gecontroleerd bericht om te versturen.' });
@@ -99,7 +104,7 @@ module.exports = (sctx) => {
     const bon = { model: schoon(req.body.model, 40) || 'onbekend', door, op: nu(),
       gebruikt: ['de tekst van dit bericht'],
       nietGebruikt: ['de naam van het kind', 'het leerlingdossier', 'de klas', 'de gezinssituatie'],
-      verschillen: verschillen.map(v => v.soort), gezien: !!req.body.verschillenGezien };
+      verschillen: verschillen.map(v => v.soort), gezien: !!eigen('verschillenGezien') };
     const m = { id: 'B' + Math.random().toString(36).slice(2, 7).toUpperCase(), tekst, at: nu(), door,
       vertaling: { taal: schoon(req.body.taal, 8), tekst: vertaling }, bon };
     k.mededelingen.unshift(m); k.mededelingen = k.mededelingen.slice(0, 200);

@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:onderneming', naar: 'domein:facturatie', soort: 'DOMEINRELATIE',
+    reden: 'Debiteuren en crediteuren lezen het canonieke openstaande, betwiste en verwachte saldo uit facturatie/afwikkeling. Facturatie blijft eigenaar van ontvangsten en tegenboekingen; Onderneming gebruikt die uitkomst voor ouderdom en kas, zonder een tweede saldoformule of schrijfbevoegdheid. Grootboek-bronnen leest voor historische projecties saldoOpDatum en registratiedag van dezelfde eigenaar; het grootboek boekt geen betaling.' },
   { van: 'domein:appstore', naar: 'domein:uploadquarantaine', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'De appfoto-upload gebruikt de bestaande pure decodeerfunctie voor dezelfde strikte data-URL en bytegrens als de quarantaine. De scanner blijft via de bestaande antiviruspoort aangesloten; app-eigendom en bevestigde mediaontvangsten blijven bij App Store.' },
   { van: 'ingang:member', naar: 'ingang:creator', soort: 'ORKESTRATIE',
@@ -191,6 +193,8 @@ module.exports = [
     reden: 'de wacht leest de termijnen; hetzelfde onderwerp (AVG-bewaartermijnen) over meerdere bestanden' },
   { van: 'motor:bewaartermijnen', naar: 'motor:bewaarbeleid-eigenregie', soort: 'DOMEINRELATIE',
     reden: 'r.44 leest EIGEN_REGIE: de termijnen die een lid zelf mag kiezen, naast het gewone beleid uit ./bewaarbeleid' },
+  { van: 'motor:bewaartermijnen', naar: 'motor:bewaarjournaal', soort: 'DOMEINRELATIE',
+    reden: 'de veeg laat de verlopen oudste staart van de levende auditjournalen (securityLog, handelingLog) snoeien via ./bewaarjournaal, dat die rewrite door de journaalpoort doet; hetzelfde onderwerp (AVG-bewaartermijnen) over twee bestanden, en het journaal kent de veeg niet' },
 
   /* ---- DOMEINEN DIE ELKAAR ECHT NODIG HEBBEN ---- */
   { van: 'domein:bedrijf', naar: 'domein:werkcommand', soort: 'DOMEINRELATIE',
@@ -344,8 +348,6 @@ module.exports = [
     reden: 'onboarding/meebouwen.js r.32 gebruikt heeftPas: of iets een pas vereist is beleid en staat op een plek' },
   { van: 'domein:onderneming', naar: 'domein:agendatijd', soort: 'DOMEINRELATIE',
     reden: 'onderneming/capaciteit.js r.29: rekenen met tijd in een agenda staat op een plek en niet in elke capaciteitsmotor opnieuw' },
-  { van: 'domein:onderneming', naar: 'domein:facturatie', soort: 'DOMEINRELATIE',
-    reden: 'grootboek-bronnen.js leest saldoOpDatum en registratiedag: facturatie blijft eigenaar van het historische factuursaldo; de onderneming bouwt uitsluitend een leesprojectie en boekt geen betaling' },
   { van: 'domein:onderneming', naar: 'domein:aanmeldingen', soort: 'DOMEINRELATIE',
     reden: 'onderneming/intake.js r.23 leest GENRES: welke soorten zaak zich kunnen aanmelden staat bij de aanmeldingen, met hun vergunningseisen (CLAUDE.md: acht genres houden de zaak tegen)' },
   { van: 'domein:onderneming', naar: 'domein:klantenboek', soort: 'DOMEINRELATIE',

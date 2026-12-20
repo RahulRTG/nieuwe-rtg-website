@@ -53,9 +53,16 @@ function leesBody(req, limiet, cb0) {
      gelezen. De proxy bewaart die bytes daarom op het verzoek. Lees ze hier
      opnieuw door DEZELFDE parser en pas ook hier de routespecifieke limiet toe;
      zo blijft een lokale terugval veilig, zonder een tweede bron voor JSON- of
-     webhookontleding te maken. */
-  if (Buffer.isBuffer(req._rtgProxyBody)) {
-    const buf = req._rtgProxyBody;
+     webhookontleding te maken. Alleen een eigen veld van het verzoek telt:
+     bytes die als gewoon veld ERBIJ hangen aan Object.prototype vervangen
+     het lichaam niet, dan wordt de stream gelezen. Onderschept een setter
+     die daar ERBIJ hangt de toewijzing van de proxy en slikt hij haar, dan
+     is er geen eigen veld en wacht het verzoek op een stream die al op is:
+     het blokkeert, en leest geen ander lichaam. Zet die setter zelf een
+     eigen veld op het verzoek, dan valt dat buiten deze belofte; zie de kop
+     van server/bewaarjournaal.js. */
+  const buf = Object.hasOwn(req, '_rtgProxyBody') ? req._rtgProxyBody : undefined;
+  if (Buffer.isBuffer(buf)) {
     delete req._rtgProxyBody;
     if (buf.length > limiet) {
       const e = new Error('request entity too large');
@@ -74,18 +81,33 @@ function leesBody(req, limiet, cb0) {
   req.on('end', () => { if (klaar) return; klaar = true; cb(null, Buffer.concat(brokken)); });
   req.on('error', (e) => { if (klaar) return; klaar = true; cb(e); });
 }
+/* `_body` (al gelezen) telt alleen als eigen veld van het verzoek: een _body
+   die ERBIJ hangt aan Object.prototype, als gewoon veld of als accessor die
+   true geeft en de toewijzing slikt, slaat het lezen niet over. Na het
+   lezen zet zet() `_body` en het lichaam (`body`) als eigen veld van het
+   verzoek, zonder toewijzing en dus langs een accessor die daar ERBIJ hangt
+   heen: een getter zonder setter laat het zetten niet gooien, een setter
+   wordt niet aangeroepen, en een tweede lezer (de foundation heeft er een)
+   wacht niet op een stream die al op is. De descriptor van zet() heeft geen
+   prototype: een gewoon veld `get` of `set` dat ERBIJ hangt aan
+   Object.prototype (getoetst met get = 1 en met set als functie) laat het
+   zetten niet gooien. Andere lezingen en toewijzingen op het verzoek of
+   het lichaam, zoals in server/lib/rtgjson.js en de Zaakdoos-proxy, gaan wel
+   langs zo'n accessor; zie de kop van server/bewaarjournaal.js. */
+const gelezen = req => Object.hasOwn(req, '_body') && !!req._body;
+const zet = (req, k, v) => Object.defineProperty(req, k, { __proto__: null, value: v, writable: true, enumerable: true, configurable: true });
 function json(opts) {
   opts = opts || {};
   const limiet = limietBytes(opts.limit != null ? opts.limit : '100kb');
   const type = opts.type || 'application/json';
   return function (req, res, next) {
-    if (req._body || !heeftBody(req) || !typeMatcht(req, type)) return next();
+    if (gelezen(req) || !heeftBody(req) || !typeMatcht(req, type)) return next();
     leesBody(req, limiet, (err, buf) => {
       if (err) return next(err);
-      req._body = true;
+      zet(req, '_body', true);
       const s = buf.toString('utf8').trim();
-      if (!s) { req.body = {}; return next(); }
-      try { req.body = rtgjson.parse(s); } catch (e) { e.status = 400; e.type = 'entity.parse.failed'; return next(e); }
+      if (!s) { zet(req, 'body', {}); return next(); }
+      try { zet(req, 'body', rtgjson.parse(s)); } catch (e) { e.status = 400; e.type = 'entity.parse.failed'; return next(e); }
       /* HET LICHAAM `null` IS GEEN LICHAAM.
 
          JSON.parse('null') geeft null, en dan laat `req.body.iets` elke route
@@ -98,7 +120,7 @@ function json(opts) {
          informatie, dus het is dezelfde beslissing en niet een nieuwe. Alleen
          null wordt rechtgezet: een array of een getal blijft staan, want er zijn
          routes die die vorm met opzet aannemen. */
-      if (req.body === null) req.body = {};
+      if (req.body === null) zet(req, 'body', {});
       next();
     });
   };
@@ -108,8 +130,8 @@ function raw(opts) {
   const limiet = limietBytes(opts.limit != null ? opts.limit : '100kb');
   const type = opts.type || 'application/octet-stream';
   return function (req, res, next) {
-    if (req._body || !typeMatcht(req, type)) return next();
-    leesBody(req, limiet, (err, buf) => { if (err) return next(err); req._body = true; req.body = buf; next(); });
+    if (gelezen(req) || !typeMatcht(req, type)) return next();
+    leesBody(req, limiet, (err, buf) => { if (err) return next(err); zet(req, '_body', true); zet(req, 'body', buf); next(); });
   };
 }
 

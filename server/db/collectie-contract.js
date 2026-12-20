@@ -2,6 +2,7 @@
    opslaguitwerkingen. Een getypeerde map is expliciet: geen coercie naar een
    KV-naam en geen herstel van corrupte of verwijderde ontvangsten als leeg. */
 'use strict';
+const { isProxy } = require('node:util').types;
 const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
 const kaart = x => x && typeof x === 'object' &&
   [Object.prototype, null].includes(Object.getPrototypeOf(x));
@@ -26,7 +27,9 @@ module.exports = function collectieContract(invoer, werk) {
     typen[k] = d.value;
   }
   sleutels.sort();
-  function controleer(k, waarde) {
+  /* `vlag.vreemd`: een geneste Proxy, of een prototype dat JSON.parse niet
+     geeft (ook rawJSON: prototype null). Het oordeel verandert niet. */
+  function controleer(k, waarde, vlag) {
     if (typen[k] === 'lijst' ? !Array.isArray(waarde) : !kaart(waarde))
       throw fout('COLLECTIE_TYPE', 'De collectie ' + k + ' heeft niet de afgesproken containervorm.');
     // Controleer ook inhoud: JSON laat undefined/functies/arraymetadata weg.
@@ -40,6 +43,8 @@ module.exports = function collectieContract(invoer, werk) {
       if ((!lijst && !kaart(x)) || gezien.has(x))
         throw fout('COLLECTIE_TYPE', 'De collectie ' + k + ' bevat niet-opslagbare inhoud.');
       gezien.add(x);
+      if (vlag && x !== waarde && (isProxy(x) || Object.getPrototypeOf(x) !== (lijst ? Array.prototype : Object.prototype)))
+        vlag.vreemd = true;
       const namen = Reflect.ownKeys(x);
       if (lijst && namen.length !== x.length + 1)
         throw fout('COLLECTIE_TYPE', 'De collectie ' + k + ' bevat lijstgaten of metadata.');

@@ -288,8 +288,15 @@ function wachtOpSchoneBoom() {
      alles zoals het was. Lukt een proeflid niet, dan zegt de ronde dat en meet hij
      zoals vroeger -- eerlijk ongemeten, nooit stil. */
   const { maakProeflid, metToestellen } = require('./lib/proeftoestel');
-  const proeflid = await maakProeflid({ post, naam: 'Proeflid Geld', basis });
-  const proefander = await maakProeflid({ post, naam: 'Proeflid Ontvanger', basis });
+  /* REGISTREREN GEEFT SINDS AFSPRAAK 17 ALTIJD EEN GRATIS ACCOUNT, en de bank is
+     er voor leden. De rolproef kreeg de betaalde testfixture toen mee
+     (`betaaldeTestDatamap`), deze proef niet: het proeflid bleef gast, kreeg op
+     /api/bank/akkoord een 403 ("RTG Bank is voor leden.") en de hele geldwereld
+     kwam niet klaar -- gezien in de ronde van 17 december 2026. De fixture zet
+     de pas alleen in DEZE wegwerpdatabase (test/helper.js); er gaat geen poort
+     open en er komt geen productieroute bij. */
+  const proeflid = await maakProeflid({ post, naam: 'Proeflid Geld', basis, betaaldeTestDatamap: server.datamap });
+  const proefander = await maakProeflid({ post, naam: 'Proeflid Ontvanger', basis, betaaldeTestDatamap: server.datamap });
   console.log('  proefleden met een gebonden toestel  : ' +
     [['eerste', proeflid], ['tweede', proefander]].map(([n, p]) => n + ' ' +
       (p.klaar ? 'klaar (' + (p.klaar.codenaam || '?') + (p.klaar.gekeurd ? ', paspoort gekeurd' : ', NIET gekeurd: ' + p.klaar.keurReden) + ')'

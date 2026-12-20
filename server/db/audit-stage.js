@@ -30,19 +30,30 @@ const vorm = require('./audit-vorm');
 
    WAAROM DE BUNDEL HIER WOONT EN NIET IN audit-sqlite.js: de rijopslag kent
    alleen gecommitte rijen (open, leesBinnen, pasToe). Het voorlopige beeld
-   binnen een doos -- auditOps, auditViews, auditBeelden, de snelle toevoeging
-   en de volledige kopie als terugval -- is een eigen begrip dat pas na de
-   commit (naCommit) met de opslag samenkomt. stage() staat daarom hier, naast
-   zijn snelle pad. */
-module.exports = ({ cache, projectie, view, publiceerResultaat }) => {
+   binnen een doos -- auditOps, auditViews, de snelle toevoeging en de
+   volledige kopie als terugval -- is een eigen begrip dat pas na de commit
+   (naCommit) met de opslag samenkomt. stage() staat daarom hier, naast zijn
+   snelle pad.
+
+   OP WELK BEELD DE SNELLE TOEVOEGING BOUWT: dat van de lezing die de bundel
+   ziet (basis), uit de herkomst van ./audit-stukken.js, en niet uit de doos
+   of de cache. Heeft die lezing geen herkomst (een volledige kopie, of een
+   lezing van elders), dan de volledige kopie. */
+/* ZONDER push OF unshift. Een index-setter ERBIJ op Array.prototype kreeg met
+   push de op of de nieuwe rij, en met unshift de oudste rij: hij kon er een
+   andere voor in de plaats leggen. De op komt er nu met defineProperty bij;
+   het voorlopige beeld van de volledige kopie is een nieuwe lijst. */
+const erbij = (l, v) => { Object.defineProperty(l, l.length, { __proto__: null, value: v, writable: true, enumerable: true, configurable: true }); };
+module.exports = ({ projectie, view, publiceerResultaat }) => {
+  // Het nummer op plek i, oudste eerst. Waar het beeld in zijn eerste pagina
+  // begint, zegt de projectie; een beeld van elders weigert zij.
   function nrOpIndex(beeld, i) {
-    for (const deel of beeld.delen) if (i < deel.einde) return deel.pagina.nummers[deel.begin + (i - deel.vanaf)];
-    return null;
+    i += projectie.beginVan(beeld);
+    for (const p of beeld.paginas) { if (i < p.nummers.length) return p.nummers[i]; i -= p.nummers.length; }
+    return beeld.staart && i < beeld.staart.nummers.length ? beeld.staart.nummers[i] : null;
   }
   function stageAppend(doos, op, basis) {
-    const gecacht = cache.get(op.naam);
-    const beeld = doos.auditViews.has(op.naam) ? doos.auditBeelden.get(op.naam)
-      : (gecacht && gecacht.waarde === basis ? gecacht.beeld : null);
+    const beeld = projectie.van(basis)?.beeld;
     if (!beeld) return null;
     const spec = vorm.eis(op.naam), rijenBasis = vorm.rijen(op.naam, basis), n = rijenBasis.length;
     let top = null;
@@ -64,34 +75,35 @@ module.exports = ({ cache, projectie, view, publiceerResultaat }) => {
     const waarde = vorm.pak(op.naam, projectie.lijst(beeldNieuw, spec.omgekeerd), totaalBasis + 1, vorm.extra(op.naam, basis));
     return { waarde, resultaat, beeld: beeldNieuw };
   }
+  /* LOS GEWIKKELD. De snelle toevoeging hieronder (licht) en leesBinnen in
+     ./audit-sqlite.js wikkelen het journaalobject van een lezing, lijst in
+     ./audit-stukken.js haar lijst, met vorm.alleenLezen(x, 1): dezelfde vallen,
+     maar zonder ingang in gezien. Zo'n ingang (doel naar wikkel naar doel) is
+     een kring die alleen een grote GC opruimt: elke lezing bleef tot de
+     volgende grote GC staan en ging naar de oude generatie. De volledige kopie
+     onderaan gaat nog via gezien. Wat dat scheelt, is gemeten (GC per noteer)
+     en niet getoetst. */
   function stage(doos, op) {
-    if (!doos.auditOps) { doos.auditOps = []; doos.auditViews = new Map(); doos.auditBeelden = new Map(); }
-    if (!doos.auditBeelden) doos.auditBeelden = new Map();
+    if (!doos.auditOps) { doos.auditOps = []; doos.auditViews = new Map(); }
     const basis = doos.auditViews.get(op.naam) || view(op.naam);
     const licht = op.type === 'append' ? stageAppend(doos, op, basis) : null;
     if (licht) {
       publiceerResultaat(op.resultaat, licht.resultaat);
-      doos.auditOps.push(op); doos.auditViews.set(op.naam, vorm.alleenLezen(licht.waarde));
-      doos.auditBeelden.set(op.naam, licht.beeld);
+      erbij(doos.auditOps, op); doos.auditViews.set(op.naam, projectie.merk(vorm.alleenLezen(licht.waarde, 1), licht.beeld));
       return op.resultaat;
     }
-    const waarde = op.type === 'append'
-      ? vorm.pak(op.naam, [...vorm.rijen(op.naam, basis)], vorm.totaal(op.naam, basis), vorm.extra(op.naam, basis))
-      : vorm.kopie(basis);
-    let resultaat;
+    let waarde, resultaat;
     if (op.type === 'append') {
-      const lijst = vorm.rijen(op.naam, waarde), spec = vorm.eis(op.naam);
-      const volgorde = spec.omgekeerd ? lijst : [...lijst].reverse();
-      const top = volgorde.find(r => !op.kopTest || op.kopTest(r));
-      resultaat = op.maak(top || null, vorm.totaal(op.naam, waarde));
-      if (spec.omgekeerd) { lijst.unshift(resultaat); lijst.splice(spec.max); }
-      else { lijst.push(resultaat); if (lijst.length > spec.max) lijst.splice(0, lijst.length - spec.max); waarde.commandJournaalTotaal = vorm.totaal(op.naam, basis) + 1; }
-    } else resultaat = op.werk(waarde);
+      const rijen = [...vorm.rijen(op.naam, basis)], spec = vorm.eis(op.naam), n = vorm.totaal(op.naam, basis);
+      const top = (spec.omgekeerd ? rijen : [...rijen].reverse()).find(r => !op.kopTest || op.kopTest(r));
+      resultaat = op.maak(top || null, n);
+      const lijst = spec.omgekeerd ? [resultaat, ...rijen].slice(0, spec.max) : [...rijen, resultaat].slice(-spec.max);
+      waarde = vorm.pak(op.naam, lijst, spec.omgekeerd ? n : n + 1, vorm.extra(op.naam, basis));
+    } else { waarde = vorm.kopie(basis); resultaat = op.werk(waarde); }
     if (resultaat && typeof resultaat.then === 'function') throw new Error('Auditbewerker moet synchroon zijn.');
     publiceerResultaat(op.resultaat, resultaat);
-    doos.auditOps.push(op); doos.auditViews.set(op.naam, vorm.alleenLezen(waarde));
-    // een volledige kopie heeft geen snapshot naast zich: een volgende append in deze bundel kopieert ook
-    doos.auditBeelden.delete(op.naam);
+    // een volledige kopie heeft geen herkomst: een volgende append in deze bundel kopieert ook
+    erbij(doos.auditOps, op); doos.auditViews.set(op.naam, vorm.alleenLezen(waarde));
     return op.resultaat;
   }
   return (doos, op) => {

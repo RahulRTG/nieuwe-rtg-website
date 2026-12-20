@@ -1,24 +1,24 @@
 {
  "stempel": {
-  "op": "2026-12-10T23:25:19.255Z",
-  "commit": "b227294ca",
+  "op": "2026-12-17T09:07:53.666Z",
+  "commit": "e042cfdf",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 19,
   "instrument": "scripts/bewijsschuld.js",
-  "node": "v24.18.0"
+  "node": "v26.15.0"
  },
  "uitleg": "Wat er nog niet gemeten is, en waarom niet. MAG ALLEEN KRIMPEN -- zie test/bewijsschuld.test.js. Een post van soort \"grens\" sluit nooit; die telt niet als achterstand maar als de rand van de methode.",
  "grens": "Dit is een lijst van wat we WETEN dat we niet hebben gemeten. Wat niemand heeft bedacht staat er per definitie niet in, en dat is de gevaarlijkste categorie -- een schuldenlijst is geen dekkingsbewijs. De aantallen komen uit de registers en zijn dus zo vers als de laatste ronde; zie scripts/versheid.js.",
  "telling": {
   "posten": 18,
-  "meetwerk": 338,
+  "meetwerk": 297,
   "instrument": 466,
   "grens": 723
  },
  "aflossing": {
   "doel": 0,
   "wat": "de achterstand (meetwerk + instrument) gaat naar nul. `grens` telt niet mee en sluit nooit -- dat is de rand van de methode en geen werk.",
-  "staat": 804,
+  "staat": 763,
   "regels": [
    "de achterstand mag nooit groeien zonder een reden IN dit register (--groei=...)",
    "een post mag niet van soort veranderen om onder de poort uit te komen: naar `grens` verplaatsen laat de achterstand dalen zonder dat er iets gemeten is",
@@ -28,7 +28,7 @@
  },
  "gemeten": {
   "postenTotaal": 18,
-  "achterstand": 804,
+  "achterstand": 763,
   "randVanDeMethode": 723,
   "auth-onbeslist": 1,
   "capability-in-handler": 588,
@@ -43,10 +43,10 @@
   "rollback-gezakt": 1,
   "object-vooraf": 466,
   "proefruis": 1,
-  "gevolg-onbekend": 97,
+  "gevolg-onbekend": 76,
   "droogloop-onbeoordeeld": 2,
   "herstel-onbevestigd": 49,
-  "idem-ongeclassificeerd": 132,
+  "idem-ongeclassificeerd": 112,
   "wegwerpserver-kopieen": 0
  },
  "posten": [
@@ -158,7 +158,7 @@
    "id": "gevolg-onbekend",
    "soort": "meetwerk",
    "wat": "bereikbare capabilities waarvan niemand heeft gemeten WAT ze veranderen",
-   "aantal": 97,
+   "aantal": 76,
    "waarom": "server/kern/stuur/gevolg.js projecteert een EERDERE proefronde op de stappen van een plan. Staat een pad niet in die ronde, dan is de eerlijke uitslag `onbekend` -- en een plan dat voor het merendeel uit onbekende gevolgen bestaat, is geen voorspelling.",
    "sluit": "de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
   },
@@ -182,7 +182,7 @@
    "id": "idem-ongeclassificeerd",
    "soort": "meetwerk",
    "wat": "muterende routes zonder uitspraak over herhalen: wat gebeurt er bij een tweede keer",
-   "aantal": 132,
+   "aantal": 112,
    "waarom": "autonomie zonder herhaalsemantiek is niet te doen: een keten die halverwege afbreekt moet weten of opnieuw beginnen veilig is. Het doel is niet dat alles idempotent IS -- het is dat van elke route vastligt wat een tweede keer betekent.",
    "sluit": "per route beslissen en vastleggen in de canonieke server/lib/mutatiecontracten (gevalideerd met dezelfde contractkeuring), of het oudere IDEMBESLUIT.json. Een fixtureblokkade, tebeslissen of onbekende semantiek blijft open. Dit telt uitsluitend het bestaan van een geldig besluit; runtimebewijs blijft afzonderlijk in IDEMPROEF.json en de bewijsmatrix staan."
   },
@@ -198,23 +198,19 @@
  "historie": {
   "auth-onbeslist": [
    {
-    "op": "2026-10-22",
-    "aantal": 1
-   },
-   {
     "op": "2026-11-10",
     "aantal": 1
    },
    {
     "op": "2026-12-10",
     "aantal": 1
+   },
+   {
+    "op": "2026-12-17",
+    "aantal": 1
    }
   ],
   "capability-in-handler": [
-   {
-    "op": "2026-10-22",
-    "aantal": 587
-   },
    {
     "op": "2026-11-10",
     "aantal": 587
@@ -222,229 +218,233 @@
    {
     "op": "2026-12-10",
     "aantal": 588
+   },
+   {
+    "op": "2026-12-17",
+    "aantal": 588
    }
   ],
   "objectpoort": [
-   {
-    "op": "2026-10-22",
-    "aantal": 55
-   },
    {
     "op": "2026-11-10",
     "aantal": 55
    },
    {
     "op": "2026-12-10",
+    "aantal": 55
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 55
    }
   ],
   "output-deuren": [
    {
-    "op": "2026-10-22",
-    "aantal": 21
-   },
-   {
     "op": "2026-11-10",
     "aantal": 21
    },
    {
     "op": "2026-12-10",
+    "aantal": 21
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 21
    }
   ],
   "lichaamssleutel": [
    {
-    "op": "2026-10-22",
-    "aantal": 110
-   },
-   {
     "op": "2026-11-10",
     "aantal": 110
    },
    {
     "op": "2026-12-10",
+    "aantal": 110
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 110
    }
   ],
   "output-niet-toerekenbaar": [
    {
-    "op": "2026-10-22",
-    "aantal": 0
-   },
-   {
     "op": "2026-11-10",
     "aantal": 0
    },
    {
     "op": "2026-12-10",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 0
    }
   ],
   "output-blind": [
    {
-    "op": "2026-10-22",
-    "aantal": 0
-   },
-   {
     "op": "2026-11-10",
     "aantal": 0
    },
    {
     "op": "2026-12-10",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 0
    }
   ],
   "output-onwaarneembaar": [
    {
-    "op": "2026-10-22",
-    "aantal": 4
-   },
-   {
     "op": "2026-11-10",
     "aantal": 4
    },
    {
     "op": "2026-12-10",
+    "aantal": 4
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 4
    }
   ],
   "audit-wisselend": [
    {
-    "op": "2026-10-22",
-    "aantal": null
-   },
-   {
     "op": "2026-11-10",
     "aantal": null
    },
    {
     "op": "2026-12-10",
+    "aantal": null
+   },
+   {
+    "op": "2026-12-17",
     "aantal": null
    }
   ],
   "audit-verklaard": [
    {
-    "op": "2026-10-22",
-    "aantal": null
-   },
-   {
     "op": "2026-11-10",
     "aantal": null
    },
    {
     "op": "2026-12-10",
+    "aantal": null
+   },
+   {
+    "op": "2026-12-17",
     "aantal": null
    }
   ],
   "rollback-gezakt": [
    {
-    "op": "2026-10-22",
-    "aantal": 1
-   },
-   {
     "op": "2026-11-10",
     "aantal": 1
    },
    {
     "op": "2026-12-10",
+    "aantal": 1
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 1
    }
   ],
   "object-vooraf": [
    {
-    "op": "2026-10-22",
-    "aantal": 466
-   },
-   {
     "op": "2026-11-10",
     "aantal": 466
    },
    {
     "op": "2026-12-10",
+    "aantal": 466
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 466
    }
   ],
   "proefruis": [
    {
-    "op": "2026-10-22",
-    "aantal": 1
-   },
-   {
     "op": "2026-11-10",
     "aantal": 1
    },
    {
     "op": "2026-12-10",
+    "aantal": 1
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 1
    }
   ],
   "gevolg-onbekend": [
    {
-    "op": "2026-10-22",
-    "aantal": 97
-   },
-   {
     "op": "2026-11-10",
     "aantal": 97
    },
    {
     "op": "2026-12-10",
     "aantal": 97
+   },
+   {
+    "op": "2026-12-17",
+    "aantal": 76
    }
   ],
   "droogloop-onbeoordeeld": [
    {
-    "op": "2026-10-22",
-    "aantal": 2
-   },
-   {
     "op": "2026-11-10",
     "aantal": 2
    },
    {
     "op": "2026-12-10",
+    "aantal": 2
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 2
    }
   ],
   "herstel-onbevestigd": [
    {
-    "op": "2026-10-22",
-    "aantal": 49
-   },
-   {
     "op": "2026-11-10",
     "aantal": 49
    },
    {
     "op": "2026-12-10",
+    "aantal": 49
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 49
    }
   ],
   "idem-ongeclassificeerd": [
    {
-    "op": "2026-10-22",
-    "aantal": 133
-   },
-   {
     "op": "2026-11-10",
     "aantal": 132
    },
    {
     "op": "2026-12-10",
     "aantal": 132
+   },
+   {
+    "op": "2026-12-17",
+    "aantal": 112
    }
   ],
   "wegwerpserver-kopieen": [
    {
-    "op": "2026-10-22",
-    "aantal": 0
-   },
-   {
     "op": "2026-11-10",
     "aantal": 0
    },
    {
     "op": "2026-12-10",
+    "aantal": 0
+   },
+   {
+    "op": "2026-12-17",
     "aantal": 0
    }
   ]
@@ -479,12 +479,6 @@
    "aantal": 1,
    "meetdagen": 3,
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de ruis meten: tien rondes op dezelfde commit, en per as de spreiding vastleggen. Dan weet de ratel wat een echte verslechtering is en wat niet."
-  },
-  {
-   "id": "gevolg-onbekend",
-   "aantal": 97,
-   "meetdagen": 3,
-   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
   },
   {
    "id": "droogloop-onbeoordeeld",

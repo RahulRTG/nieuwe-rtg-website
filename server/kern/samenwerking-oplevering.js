@@ -2,9 +2,14 @@
 
 /* Leveringen en gebruiksverklaringen horen bij een concrete afspraakversie.
    De factuur blijft in facturatie. Hier geen tweede saldo, betaalstatus of
-   providerbewijs: de huidige bron wordt bij elke lezing opnieuw geraadpleegd. */
+   providerbewijs: de huidige bron wordt bij elke lezing opnieuw geraadpleegd.
+   `bevestig` telt alleen als eigen veld van de invoer (zegtJa): een
+   `bevestig: true` die ERBIJ hangt aan Object.prototype, als gewoon veld of
+   als accessor die alleen een waarde teruggeeft, meldt geen plaatsing en
+   maakt geen factuur. */
 module.exports = ({ scho, nu, fout, leden, facturatie, findSupplier }) => {
   const facturen = () => typeof facturatie === 'function' ? facturatie() : facturatie;
+  const zegtJa = d => Object.hasOwn(d, 'bevestig') && d.bevestig === true;
   function geldig(sw) {
     const u = sw.uitvoering, v = u.versies.at(-1);
     if (!v || !leden(sw).every(p => v.akkoorden.some(a => a.code === p))) return fout('Iedere deelnemer moet deze afspraakversie aanvaarden.');
@@ -53,7 +58,7 @@ module.exports = ({ scho, nu, fout, leden, facturatie, findSupplier }) => {
     if (d.versie !== v.nummer || d.levering !== l.nr) return fout('Kies de actuele aanvaarde oplevering.');
     if (!v.gebruik.includes(d.gebruik)) return fout('Dit gebruik staat niet in de afspraak.', 403);
     const bron = veiligAdres(d.bron), kanaal = scho(d.kanaal, 100);
-    if (!bron || !kanaal || d.bevestig !== true) return fout('Bevestig de externe plaatsing met kanaal en HTTPS-verwijzing.', 400);
+    if (!bron || !kanaal || !zegtJa(d)) return fout('Bevestig de externe plaatsing met kanaal en HTTPS-verwijzing.', 400);
     if (u.publicaties.length >= 100) return fout('De publicatiegrens is bereikt.');
     // Een mens meldt wat hij geplaatst heeft. Dit verstuurt of verifieert niets.
     if (!u.publicaties.some(p => p.versie === v.nummer && p.bron === bron && p.door === s.code))
@@ -93,7 +98,7 @@ module.exports = ({ scho, nu, fout, leden, facturatie, findSupplier }) => {
     const r = geldig(sw); if (r.error) return r;
     const { u, v } = r;
     if (s.code !== v.uitvoerder) return fout('Alleen de uitvoerder maakt de factuur.', 403);
-    if (d.bevestig !== true || d.versie !== v.nummer) return fout('Bevestig het factureren van deze afspraakversie.', 400);
+    if (!zegtJa(d) || d.versie !== v.nummer) return fout('Bevestig het factureren van deze afspraakversie.', 400);
     if (laatsteOplevering(u, v)?.besluit?.actie !== 'aanvaarden') return fout('Laat eerst de oplevering aanvaarden.');
     if (u.factuurId) return { ok: true };
     if (!v.bedragCenten) return fout('Deze afspraak heeft geen vergoeding.');

@@ -3,6 +3,16 @@
    noteerIn), dit over het NALOPEN ervan. `hashVan` komt van ./keten.js zelf,
    zodat er maar een definitie van een regelhash bestaat. */
 'use strict';
+const { stapel } = require('../db/audit-vorm');
+
+/* De vier redenen staan op EEN plek: ./keten-stukken.js loopt dezelfde keten
+   per stuk na en hoort woord voor woord hetzelfde te melden. */
+const WAAROM = Object.freeze({
+  hashloos: 'regel zonder hash BINNEN de keten -- een geketende regel eronder bewijst dat hij er een hoorde te dragen',
+  inhoud: 'de inhoud van deze regel klopt niet met zijn hash',
+  kwijt: 'verwijst naar een voorganger die zijn hash kwijt is',
+  tussenuit: 'verwijst niet naar de regel eronder -- er is iets tussenuit of veranderd'
+});
 
 module.exports = function maakVerifieer(hashVan) {
   /* De hele keten nalopen. `regels` staat NIEUWSTE EERST -- dat is hoe het
@@ -28,7 +38,8 @@ module.exports = function maakVerifieer(hashVan) {
      precies dezelfde aanval een plek lager. */
   function verifieer(regels) {
     const l = Array.isArray(regels) ? regels : [];
-    const gebroken = [];
+    // Zonder push (stapel van ../db/audit-vorm.js): een index-setter ERBIJ krijgt geen breuk.
+    const gebroken = stapel();
     let zonderKeten = 0, afgekapt = false;
     let oudsteGeketend = -1;
     for (let i = l.length - 1; i >= 0; i--) if (l[i] && l[i].hash) { oudsteGeketend = i; break; }
@@ -37,14 +48,14 @@ module.exports = function maakVerifieer(hashVan) {
       const r = l[i];
       if (!r || !r.hash) {
         if (i < oudsteGeketend) {
-          gebroken.push({ index: i, waarom: 'regel zonder hash BINNEN de keten -- een geketende regel eronder bewijst dat hij er een hoorde te dragen' });
+          gebroken.leg({ index: i, waarom: WAAROM.hashloos });
         } else zonderKeten++;
         continue;
       }
 
       /* 1. Klopt de regel met zijn eigen hash? Zo niet, dan is de INHOUD veranderd. */
       if (hashVan(r) !== r.hash) {
-        gebroken.push({ index: i, waarom: 'de inhoud van deze regel klopt niet met zijn hash' });
+        gebroken.leg({ index: i, waarom: WAAROM.inhoud });
         continue;
       }
 
@@ -61,16 +72,19 @@ module.exports = function maakVerifieer(hashVan) {
          begin van een keten verwijst naar niets. Verwijst hij wel ergens naar, dan
          is de hash van zijn voorganger weggehaald. */
       if (!ouder.hash) {
-        if (r.vorige) gebroken.push({ index: i, waarom: 'verwijst naar een voorganger die zijn hash kwijt is' });
+        if (r.vorige) gebroken.leg({ index: i, waarom: WAAROM.kwijt });
         continue;
       }
       if (r.vorige !== ouder.hash) {
-        gebroken.push({ index: i, waarom: 'verwijst niet naar de regel eronder -- er is iets tussenuit of veranderd' });
+        gebroken.leg({ index: i, waarom: WAAROM.tussenuit });
       }
     }
 
-    return { ok: gebroken.length === 0, gebroken, afgekapt, zonderKeten, geteld: l.length };
+    return { ok: gebroken.aantal() === 0, gebroken: gebroken.af(), afgekapt, zonderKeten, geteld: l.length };
   }
 
   return verifieer;
 };
+/* Zonder [[Set]]: een setter WAAROM op Function.prototype, ook een van voor
+   het laden, gaf ./keten-stukken.js anders een eigen WAAROM. */
+Object.defineProperty(module.exports, 'WAAROM', { __proto__: null, value: WAAROM, enumerable: true });

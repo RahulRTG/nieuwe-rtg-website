@@ -13,6 +13,19 @@ const { log } = require('../../log');
 module.exports = (tctx) => {
   const { app, db, save, beveilig, techAuth, eigenaarAlleen, zwaar, sessieSleutel, kern } = tctx;
   const gezinBewaren = () => (kern && kern.rtf && kern.rtf.gezinBewaren) || null;
+  /* `body` en `bevestig` tellen alleen als eigen veld, van het verzoek en
+     van de body. Getoetst, telkens met een proef als uitkomst: een 'WIS'
+     die ERBIJ hangt aan Object.prototype, als gewoon veld en als getter,
+     bij een eigen body {}; een body met 'WIS' die er als gewoon veld hangt,
+     bij een verzoek zonder lichaam (over HTTP/1 laat web.json() req.body
+     dan ongezet, server/web/body.js); een accessor op body die zo'n body
+     teruggeeft, met een setter die slikt en zonder setter, bij lichaam {};
+     en een verzoek met body null. Buiten deze belofte valt een setter of
+     getter die het verzoek of zijn body in handen krijgt en daar zelf een
+     eigen body of bevestig op zet, zoals een setter op een veld dat
+     server/lib/rtgjson.js in het lichaam zet: dan kan de proef een echte
+     ronde worden. De grens staat in de kop van server/bewaarjournaal.js. */
+  const wis = req => Object.hasOwn(req, 'body') && !!req.body && Object.hasOwn(req.body, 'bevestig') && req.body.bevestig === 'WIS';
 
   /* Het overzicht dat op het techniekbord komt. Twee getallen tellen echt:
      hoeveel er over zijn termijn is, en hoeveel takken er GEEN termijn hebben.
@@ -63,7 +76,7 @@ module.exports = (tctx) => {
      die je niet eerst hebt gelezen voer je niet uit -- zo raak je per ongeluk
      zeven jaar administratie kwijt. */
   app.post('/api/techniek/bewaren/veeg', techAuth, eigenaarAlleen, async (req, res) => {
-    const echt = req.body && req.body.bevestig === 'WIS';
+    const echt = wis(req);
     /* De PROEF blijft vrij: zien wat er zou verdwijnen verandert niets, en wie
        daarvoor een vinger moet geven kijkt niet meer. Alleen de echte ronde is
        onomkeerbaar, en die vraagt dus de passkey. */
@@ -72,13 +85,30 @@ module.exports = (tctx) => {
         'De echte veegronde van de bewaartermijnen');
       if (bewijs.error) return zwaar.stuur(res, bewijs);
     }
-    const r = bewaartermijnen.veeg(db, { echt });
-    if (echt && r.totaal) {
-      save();
-      log.warn('bewaartermijnen-geveegd', { totaal: r.totaal, door: req.techUser && req.techUser.id });
-      if (beveilig) beveilig.meld('bewaartermijnen-geveegd', 'waarschuwing',
-        r.totaal + ' item(s) verwijderd omdat ze over hun bewaartermijn waren.',
-        { bron: 'user:' + (req.techUser && req.techUser.id) });
+    /* De auditjournalen snoeit veeg() via hun journaalpoort, in een eigen
+       transactie, en telt wat die vastlegde in `vastgelegd`
+       (server/bewaarjournaal.js). Daarom staan veeg en save samen in de try:
+       de melding komt na de save, en ook als de save gooit (dan met r.totaal)
+       of als veeg() zelf gooit. Dan meldt de route wat de poort al
+       vastlegde, als dat er is, en dat er mogelijk meer uit andere takken
+       ging: wat veeg() daar voor de fout al uit het geheugen haalde, telt
+       `vastgelegd` niet. Is er een melding, dan legt de echte beveiliging
+       (server/beveiliging.js) dat met de save in haar meld() meteen vast.
+       De fout gaat daarna door. */
+    const vastgelegd = { aantal: 0 };
+    let r;
+    try {
+      r = bewaartermijnen.veeg(db, { echt, audit: save.audit, vastgelegd });
+      if (echt && r.totaal) save();
+    } finally {
+      const totaal = r ? r.totaal : vastgelegd.aantal;
+      if (echt && totaal) {
+        log.warn('bewaartermijnen-geveegd', { totaal, door: req.techUser && req.techUser.id });
+        if (beveilig) beveilig.meld('bewaartermijnen-geveegd', 'waarschuwing',
+          totaal + ' item(s) verwijderd omdat ze over hun bewaartermijn waren.'
+            + (r ? '' : ' De veeg brak af; mogelijk ging er meer weg uit andere takken.'),
+          { bron: 'user:' + (req.techUser && req.techUser.id) });
+      }
     }
     res.json({
       ...r,
@@ -94,7 +124,7 @@ module.exports = (tctx) => {
   app.post('/api/techniek/bewaren/gezinnen', techAuth, eigenaarAlleen, async (req, res) => {
     const gb = gezinBewaren();
     if (!gb) return res.status(503).json({ error: 'De gezinslaag is niet geladen; er is niets gewist.' });
-    const echt = req.body && req.body.bevestig === 'WIS';
+    const echt = wis(req);
     if (echt) {
       const bewijs = await zwaar.eis(req.techUser, 'eigenaar-bewaarveeg', sessieSleutel(req), req,
         'De echte veegronde van de gezinnen in FoundationOS');

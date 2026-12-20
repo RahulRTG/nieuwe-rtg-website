@@ -257,7 +257,7 @@ for (const [width, height, largeText] of sizes) {
   test('Ontdek en alle servicetabs zijn volledig horizontaal bereikbaar op ' + label, async () => {
     const { context, page, errors, missing } = await fixture(width, height, largeText);
     try {
-      assert.deepEqual(await page.locator('#explorePanel .ds-discover-routes a').evaluateAll(nodes => nodes.map(node => node.dataset.go)), ['reisverhaal', 'goedeleven', 'journal', 'ondernemen', 'passen', 'rahul']);
+      assert.deepEqual(await page.locator('#explorePanel .ds-discover-routes a').evaluateAll(nodes => nodes.map(node => node.dataset.go)), ['reisverhaal', 'goedeleven', 'journal', 'ondernemen', 'passen', 'mensen']);
       if (width === 320 && largeText) {
         const skip = page.locator('.ds-magazine-skip'), menu = page.locator(doorSelector);
         assert.ok(await skip.evaluate(node => node.getBoundingClientRect().bottom <= 0), 'de hogere 200%-skiplink blijft in rust volledig buiten beeld');

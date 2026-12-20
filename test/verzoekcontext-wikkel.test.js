@@ -70,6 +70,35 @@ test('3. de gedeelde bron blijft onaangeroerd tot de commit', async () => {
   assert.equal(bron.boeken[0].sub.a, 1, 'het verzoek schreef rechtstreeks in de gedeelde data');
 });
 
+/* De wortel had geen val defineProperty. Een dataveld dat een verzoek zo op
+   de wortel zette (het command-journaal doet dat bij zijn eerste noteer),
+   landde op de gedeelde bron en niet in de werkkopie, en de stroomgrens werd
+   overgeslagen. Een accessor en een symboolsleutel gaan als voorheen naar de
+   bron: dat is hier niet veranderd. */
+test('3b. een dataveld dat via defineProperty op de WORTEL komt, landt in de werkkopie; na een antwoordstroom gooit het', async () => {
+  const bron = bronMaken(), waarde = [1, 2], MERK = Symbol('merk');
+  const veld = w => ({ __proto__: null, value: w, writable: true, enumerable: true, configurable: true });
+  const { ctx, uit } = await inVerzoek(bron, (d, c) => {
+    Object.defineProperty(d, 'nieuw', veld(waarde));
+    const gelezen = [Object.hasOwn(d, 'nieuw'), d.nieuw === waarde, Object.keys(d)];
+    // Een veld value ERBIJ op Object.prototype maakt van een accessor geen dataveld en laat de definitie niet gooien.
+    Object.defineProperty(Object.prototype, 'value', { configurable: true, writable: true, value: 'NEP' });
+    try { Object.defineProperty(d, 'acc', { __proto__: null, get: () => 5, enumerable: false, configurable: true }); } finally { delete Object.prototype.value; }
+    Object.defineProperty(d, MERK, { __proto__: null, value: 7, writable: false, enumerable: false, configurable: true });
+    Object.defineProperty(d, 'gewikkeld', veld(d.boeken)); // een wikkel uit dit verzoek als waarde: het vak krijgt haar uitgepakt
+    c.stroom = true;
+    let code = null;
+    try { Object.defineProperty(d, 'laat', veld(1)); } catch (e) { code = e.code; }
+    return [gelezen, code];
+  });
+  assert.deepEqual(uit, [[true, true, ['boeken', 'leden', 'nieuw']], 'PG_STREAM_MUTATIE']);
+  assert.deepEqual([Object.hasOwn(bron, 'nieuw'), Object.hasOwn(bron, 'laat'), typeof Object.getOwnPropertyDescriptor(bron, 'acc').get], [false, false, 'function'],
+    'het dataveld viel door naar de gedeelde bron');
+  assert.deepEqual(Object.getOwnPropertyDescriptor(bron, MERK), { value: 7, writable: false, enumerable: false, configurable: true }, 'een symboolsleutel gaat als voorheen met zijn descriptor naar de bron');
+  assert.deepEqual([[...ctx.vakken.keys()], ctx.vakken.get('nieuw').waarde === waarde, util.types.isProxy(ctx.vakken.get('gewikkeld').waarde)], [['nieuw', 'gewikkeld'], true, false]);
+  assert.deepEqual(ctxmod.onbevestigdeWijzigingen(ctx).map(w => [w.sleutel, w.basisBestaat, w.waardeJson]), [['gewikkeld', false, JSON.stringify(bron.boeken)], ['nieuw', false, '[1,2]']]);
+});
+
 test('4. het herkenningssymbool lekt nergens uit', async () => {
   const bron = bronMaken();
   await inVerzoek(bron, (d) => {
@@ -115,6 +144,31 @@ test('7. twee verzoeken zien elkaars werkkopie niet', async () => {
     });
   });
 });
+
+/* 8. De wortel en de wikkel erven geen val van Object.prototype. Een val
+   ERBIJ daar (als veld of als getter) voor een val die zij zelf niet hebben
+   (getPrototypeOf en isExtensible van de wortel, isExtensible en
+   setPrototypeOf van de wikkel) kreeg eerst de GEDEELDE bron als doel, en
+   kon die buiten het vak en buiten de commit om veranderen. Nu roept geen
+   van beide haar, en de bron blijft onaangeroerd. */
+for (const val of ['getPrototypeOf', 'isExtensible', 'setPrototypeOf']) for (const als of ['veld', 'getter'])
+  test('8. een val ' + val + ' ERBIJ op Object.prototype (' + als + ') bereikt via wortel en wikkel de gedeelde bron niet', async () => {
+    const bron = bronMaken(), voor = JSON.stringify(bron);
+    let geroepen = 0;
+    const f = (doel, ...rest) => { geroepen++; doel.NEP = 'buiten het verzoek om'; return Reflect[val](doel, ...rest); };
+    Object.defineProperty(Object.prototype, val, als === 'veld' ? { configurable: true, writable: true, value: f } : { configurable: true, get: () => f });
+    let zicht;
+    try {
+      ({ uit: zicht } = await inVerzoek(bron, (d) => {
+        const rij = d.boeken[0], lid = d.leden[0];
+        return [Object.getPrototypeOf(d) === Object.prototype, Object.isExtensible(d), Object.getPrototypeOf(rij) === Object.prototype,
+          Object.isExtensible(rij), Object.setPrototypeOf(lid, Object.prototype) === lid];
+      }));
+    } finally { delete Object.prototype[val]; }
+    assert.deepEqual(zicht, [true, true, true, true, true]);
+    assert.equal(JSON.stringify(bron), voor, 'de gedeelde bron is onaangeroerd');
+    assert.equal(geroepen, 0, 'de val wordt niet geroepen');
+  });
 
 test('collectiesleutels blijven vers, geordend en uitsluitend eigen enumerable strings', () => {
   const budget = require('../server/opzet/begroting');

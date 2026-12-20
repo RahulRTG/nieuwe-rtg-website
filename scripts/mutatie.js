@@ -1116,6 +1116,9 @@ const EIGEN_MODULE = new Map([
   /* storeschema-wedloop.test.js start kindprocessen die server/db/sqlite.js
      laden; de module staat daarom niet als require in de toets zelf. */
   ['storeschema-wedloop.test.js', ['server/db/sqlite.js']],
+  /* Ook de paginacachetoets laadt de opslag alleen in kindprocessen; zijn
+     onderwerp is de pragma in sqliteInit van server/db/sqlite.js. */
+  ['sqlite-paginacache.test.js', ['server/db/sqlite.js']],
   ['genreregister.test.js', ['server/seed/genres.js']],
   ['genretoegang.test.js', ['server/kern/aanmeldingen/bedrijf.js', 'server/seed/genres.js']],
   /* VIER TOETSEN DIE OP server/db/index.js MIKTEN, en dat is 23,9 kB met de hele
@@ -1125,8 +1128,8 @@ const EIGEN_MODULE = new Map([
      Eenendertig schoten op de grote module raakten telkens code die deze toetsen
      niet aanroepen -- dezelfde misser als hierboven, alleen subtieler omdat het
      getal hoog is. */
-  ['txkap.test.js', ['server/db/tx/index.js']],
-  ['txindex.test.js', ['server/db/tx/index.js']],
+  ['txkap.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
+  ['txindex.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
   ['txgeld.test.js', ['server/db/tx/index.js', 'server/db/tx/collecties.js']],
   ['merge3.property.test.js', ['server/db/merge.js']],
   /* Elke app als eigen proces achter de poortwachter. */
@@ -1153,8 +1156,8 @@ const EIGEN_MODULE = new Map([
 
      Nagemeten na deze verhuizing: alle vier zakken op een echte bronmutatie in
      hun eigen module. */
-  ['txkap.test.js', ['server/db/tx/index.js']],
-  ['txindex.test.js', ['server/db/tx/index.js']],
+  ['txkap.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
+  ['txindex.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
   ['txgeld.test.js', ['server/db/tx/index.js', 'server/db/tx/collecties.js']],
   ['merge3.property.test.js', ['server/db/merge.js']],
   /* Zelfde soort misgreep: server/db/gidsen.js is een samenvoeglaag van
@@ -1386,9 +1389,33 @@ const EIGEN_MODULE = new Map([
   /* Het grootboek op sqlite. De toets draait een rit-bestand als kindproces,
      en dat requiret server/db -- vandaar dat de scanner niets zag. */
   ['txledger-sqlite.test.js', ['server/db/tx/index.js', 'server/db/index.js']],
+  /* De luie payBoekingen-index: het differentieel draait in kindprocessen
+     (test/txindex-lui-rit.js). Het onderwerp is het luie pad in
+     server/db/tx/index.js en de vlag in server/db/tx/namen.js, niet de
+     orkestrator server/db/index.js die de toets ook laadt. */
+  ['txindex-lui.test.js', ['server/db/tx/index.js', 'server/db/tx/namen.js']],
   /* Deze toets start twee kindprocessen en raakt daardoor geen module via een
      gewone require. De atomaire revisie en rollback zitten in dit SQLite-slot. */
   ['collectie-transactie-sqlite.test.js', ['server/db/collectie-sqlite.js']],
+  /* De toets requiret eerst de mutatietracker (hij vult er een echte data-boom
+     mee) en pas daarna de code die hij bewaakt. Zonder deze regel muteerde de
+     motor de tracker en zakte de toets daarop -- waar, maar het bewijs hoort te
+     gaan over het BEREIK van een duurzame bundel en niet over het hulpmiddel.
+     Bevestigd door de motor: met deze regel muteert hij bundelbereik.js. */
+  ['bundelbereik.test.js', ['server/db/bundelbereik.js', 'server/db/bijeen.js']],
+  /* De slag-unshift. De toets requiret alleen de tracker, die de slag laadt;
+     de scanner zag de nieuwe module dus niet. Eerst de slag zelf (zijn
+     wachten en de finally), dan de twee haken in de tracker. */
+  ['mutatietracker-unshift.test.js', ['server/db/mutatietracker-slag.js', 'server/db/mutatietracker.js']],
+  /* De afgeleide collectiegrootte. De toets laadt beide modules met
+     require.resolve (hij maakt er een tweede exemplaar van als tweeling), en
+     die vorm ziet de scanner niet. Eerst de afleiding zelf (zetVerschil en
+     wegVerschil met hun wachten), dan meldNa in de tracker. */
+  ['mutatietracker-lengte.test.js', ['server/db/mutatietracker-slag.js', 'server/db/mutatietracker.js']],
+  /* Het voorvoegsel van het snelpad. De toets laadt naast het bewijs ook de
+     keuring, de opslag, de tracker en de betaalketen, elk als hulpmiddel. Het
+     onderwerp zijn de voorwaarden in het bewijs en de aanroep in beslis(). */
+  ['collectie-voorvoegsel.test.js', ['server/db/collectie-snelpad-bewijs.js', 'server/db/collectie-snelpad.js']],
   /* De facade componeert de Partnerstudio; het gedrag zit bewust in deze
      deelmodules. Muteren van alleen de dunne facade meet dus niet de workflow. */
   ['magnaat-partnerstudio.test.js', [

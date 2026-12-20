@@ -54,13 +54,35 @@ const OPLAAD = Object.freeze({
         reden: 'gemeten in dezelfde ronde' },
       /* DE BETAALWAARHEID (MONEY-012). Opladen legt de betaling sinds 24 september
          2026 vast in kern/betaalwaarheid VOOR de aanroep; kaartWachtend krijgt geen
-         nieuwe rij meer. `vermoed` en niet `gemeten`: de idempotentieproef heeft deze
-         collectie nog niet opnieuw gemeten, en de keuring weigert terecht een
-         `gemeten` claim die de proef nooit zag. */
-      { soort: 'direct', graad: 'vermoed', collectie: 'betaalWaarheid',
+         nieuwe rij meer. Tot 17 december 2026 stond dit op `vermoed`, omdat de
+         idempotentieproef de collectie nog niet opnieuw had gemeten; de ronde van
+         die dag zag haar veranderen, en pas daarmee mag hier `gemeten` staan. */
+      { soort: 'direct', graad: 'gemeten', collectie: 'betaalWaarheid',
         wat: 'de betaling staat vast VOOR de aanroep bij de aanbieder, met een vaste sleutel, ' +
           'zodat een verloren antwoord of een wachtende betaling niet zoekraakt',
-        reden: 'kern/pay/opladen.js roept betaalWaarheid.maak en .begin aan; nog niet opnieuw gemeten' },
+        reden: 'kern/pay/opladen.js roept betaalWaarheid.maak en .begin aan; gemeten in de ronde ' +
+          'van 17 december 2026' },
+      /* HET BEWIJSVLAK. Sinds de duurzame betaalketen (PR #752) legt een definitief
+         bevestigde betaling ook een onveranderlijk bewijs vast: dat de betaalwaarheid
+         de boeking heeft gedaan en wat de aanbieder meldde, met de claim en het
+         besluit die daaruit volgen. De proef zag deze collectie pas in de ronde van
+         17 december 2026; daarvoor bestond het gevolg niet. */
+      { soort: 'direct', graad: 'gemeten', collectie: 'trustEvidence',
+        wat: 'bij een definitief bevestigde oplading komt er onveranderlijk bewijs bij: de ' +
+          'boeking van de betaalwaarheid en de melding van de aanbieder; loopt de aanroep ' +
+          'stuk zonder uitsluitsel, dan komt er een bewijs "uitkomst onbekend" bij',
+        reden: 'kern/betaalwaarheid/bewijs.js roept kern/bewijsvlak/v3-money-hook.js aan; gemeten ' +
+          'in de ronde van 17 december 2026' },
+      /* DE EERSTE KEER, EN ALLEEN DIE. De paspoortpoort zet bij het allereerste
+         gebruik van RTG Pay door een lid zonder Lifestyle of Business Pass een
+         merkje in zijn eigen onboardingprofiel (`payGebruikt`). De proef ziet dat
+         op het eerste walletpad dat hij langs die poort aanroept, en dat is dit
+         pad; bij een tweede oplading verandert hier niets meer. */
+      { soort: 'direct', graad: 'gemeten', collectie: 'onboarding',
+        wat: 'bij het allereerste gebruik van RTG Pay wordt in het eigen onboardingprofiel ' +
+          'vastgelegd dat het lid Pay heeft gebruikt; daarna verandert deze collectie niet meer',
+        reden: 'kern/onboarding/paypoort.js, aangeroepen als `kyc` in routes/pay.js; gemeten in ' +
+          'de ronde van 17 december 2026' },
       { soort: 'buiten', graad: 'vermoed',
         wat: 'de aanbieder belast de kaart, weigert, of laat de betaling openstaan',
         uitkomsten: ['betaald', 'geweigerd', 'wacht-op-bevestiging'],
@@ -85,7 +107,9 @@ const OPLAAD = Object.freeze({
       reden: 'niet verklaard maar gemeten; een oplading heeft geen `exact` terugweg -- wat bestaat ' +
         'is de terugstorting (kern/pay/terug.js) en die is een eigen handeling' },
     nagekeken: 'Claude (Opus 5), 2026-09-13: vijf gemeten collecties uit kern/stuur/gevolg.js, de ' +
-      'aflooplijst en de wachtrij-tak uit kern/pay/opladen.js; niet door een mens nagelezen'
+      'aflooplijst en de wachtrij-tak uit kern/pay/opladen.js. Claude, 2026-12-17: betaalWaarheid, ' +
+      'trustEvidence en onboarding tegen de verse ronde en de genoemde bronbestanden. Geen van ' +
+      'beide keren door een mens nagelezen'
   },
 
   /* ------------------------------------------------------------------------

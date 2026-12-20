@@ -145,6 +145,7 @@ module.exports = (sctx) => {
   });
 
   require('./klant-pijplijn')(sctx, { KA, FASEN, faseVan });
+  require('./klant-contacten')(sctx);
 
   return { FASEN, PRODUCTEN, KLANTEN: K, KANSEN: KA };
 };

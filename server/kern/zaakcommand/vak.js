@@ -30,11 +30,17 @@ module.exports = function maakVak(eigen) {
       get: (_d, k) => { const v = echt(); return v ? v[k] : undefined; },
       has: (_d, k) => { const v = echt(); return v ? k in v : false; },
       set: (_d, k, w) => { schrijf()[k] = w; return true; },
+      /* Een veld definieren is ook schrijven: ../command/journaal.js zet zijn
+         lijst en teller zo neer. Zonder deze val landde dat op de schil zelf.
+         De descriptors hier en in getOwnPropertyDescriptor hebben geen
+         prototype: met een veld of getter get of set ERBIJ op Object.prototype
+         gooit de eerste noteer niet (test/commandjournaal-takken). */
+      defineProperty: (_d, k, d) => Reflect.defineProperty(schrijf(), k, { __proto__: null, ...d }),
       deleteProperty: (_d, k) => { const v = echt(); if (v) delete v[k]; return true; },
       ownKeys: () => Reflect.ownKeys(echt() || {}),
       getOwnPropertyDescriptor: (_d, k) => {
         const b = Object.getOwnPropertyDescriptor(echt() || {}, k);
-        return b ? Object.assign({}, b, { configurable: true }) : undefined;
+        return b ? { __proto__: null, ...b, configurable: true } : undefined;
       }
     });
   };

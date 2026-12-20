@@ -3,7 +3,9 @@
    headers, samenvoegen, set-cookie, afwijzen van rommel); (2) een draaiende
    server die een echte client bedient -- GET, POST met Content-Length, POST
    met chunked transfer-encoding, keep-alive met twee verzoeken op een
-   verbinding, en een streaming (SSE-achtig) antwoord met losse writes.
+   verbinding, een streaming (SSE-achtig) antwoord met losse writes, en een
+   volgend verzoek in een pijplijn, dat niet in de async-context van het
+   vorige mag starten.
    Draai los: node --test test/http1.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -106,6 +108,43 @@ test('2. een draaiende server: GET, POST (Content-Length), chunked, keep-alive e
     assert.match(s, /Transfer-Encoding: chunked/i, 'streaming wordt chunked verstuurd');
     const inhoud = ontChunked(s.slice(s.indexOf('\r\n\r\n') + 4));
     assert.equal(inhoud, 'deel1;deel2;deel3', 'alle streaming-delen kwamen door');
+  } finally {
+    await new Promise(r => server.close(r));
+  }
+});
+
+/* Zakt als: het volgende verzoek van een pijplijn (keep-alive, twee verzoeken
+   in een keer op de verbinding) met een kale setImmediate start, en dus in de
+   async-context van wie het vorige antwoord afsloot. Een winkel die de eerste
+   handler met AsyncLocalStorage.run opende (zoals server/opzet/handeling.js
+   doet) stond dan al open bij de start van de tweede: de invariant I4 uit
+   server/lib/losvanverzoek.js. Dit is de motor die RTG_EIGEN_HTTP=1 kiest
+   (server/web/index.js).
+
+   Het eerste antwoord sluit in een latere lusronde af, binnen zijn eigen
+   winkel, zoals een handler die eerst iets opzoekt. Dat de tweede vraag dan al
+   gelezen was, staat erbij: anders kwam hij via een eigen data-gebeurtenis
+   binnen en zag deze toets niets. */
+test('3. het volgende verzoek van een pijplijn start buiten de context van het vorige', async () => {
+  const { AsyncLocalStorage } = require('node:async_hooks');
+  const winkel = new AsyncLocalStorage();
+  const bijStart = [], gelezenBijEinde = [];
+  const server = maakServer((req, res) => {
+    bijStart.push([req.url, winkel.getStore() || null]);
+    winkel.run({ verzoek: req.url }, () => setImmediate(() => {
+      gelezenBijEinde.push(req.socket.bytesRead);
+      res.end('hoi ' + req.url);
+    }));
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const ruw = 'GET /een HTTP/1.1\r\nHost: t\r\n\r\nGET /twee HTTP/1.1\r\nHost: t\r\nConnection: close\r\n\r\n';
+  try {
+    const stukken = knipAntwoorden(await ruweClient(server.address().port, ruw));
+    assert.equal(stukken.length, 2, 'twee antwoorden op een verbinding');
+    assert.match(stukken[0], /hoi \/een$/);
+    assert.match(stukken[1], /hoi \/twee$/);
+    assert.equal(gelezenBijEinde[0], Buffer.byteLength(ruw), 'de proef staat in de pijplijn: de tweede vraag was al gelezen toen de eerste afsloot');
+    assert.deepEqual(bijStart, [['/een', null], ['/twee', null]], 'de tweede handler start zonder de winkel van de eerste');
   } finally {
     await new Promise(r => server.close(r));
   }

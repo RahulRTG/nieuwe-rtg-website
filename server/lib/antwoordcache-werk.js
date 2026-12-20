@@ -1,8 +1,29 @@
 'use strict';
-// Werkantwoorden controleren bij elke aanvraag de actuele bevoegdheid.
-// De bestaande domeinbon blijft buiten antwoordcaches; de grootboeklezing ook.
+// WorkOS herleest actuele bevoegdheid en bron bij elke aanvraag, ook bij herhaling.
+// Domeinbonnen of eenmalige overgangen bewaken mutaties; grootboeklezingen blijven actueel.
 module.exports = Object.freeze([
-  // De domeinbon controleert eerst de actuele rol; een antwoordcache mag die niet overslaan.
+  'POST /api/bedrijf/contract/beheer/beeld',
+  'POST /api/bedrijf/contract/beheer/zet',
+  'POST /api/bedrijf/uitgave/beoordeling',
+  'POST /api/bedrijf/uitgave/goedkeuring/intrekken',
+  'POST /api/bedrijf/keur',
+  'POST /api/bedrijf/keuring',
+  'POST /api/bedrijf/uitgaven',
+  'POST /api/bedrijf/uitgave/betaald',
+  'POST /api/bedrijf/uitgave/betaal',
+  'POST /api/bedrijf/klant/contacten/beeld',
+  'POST /api/bedrijf/klant/contacten/zet',
+  'POST /api/bedrijf/overdracht/beeld',
+  'POST /api/bedrijf/overdracht/wijzig',
+  'POST /api/bedrijf/uren/beeld',
+  'POST /api/bedrijf/uren/schrijf',
+  'POST /api/bedrijf/uren/wijzig',
+  'POST /api/bedrijf/taak/uren',
+  'POST /api/bedrijf/ondernemen/financien',
+  'POST /api/bedrijf/ondernemen/kassaldo',
+  'POST /api/bedrijf/uitgave/maak',
+  'POST /api/bedrijf/ondernemen',
+  'POST /api/bedrijf/ondernemen/scenario',
   'POST /api/bedrijf/praktijk/delen',
   'POST /api/bedrijf/praktijk/leverancier',
   'POST /api/bedrijf/praktijk/betaalverzoek',
@@ -16,15 +37,12 @@ module.exports = Object.freeze([
   'POST /api/bedrijf/praktijk/stap',
   'POST /api/werk-gast/beeld',
   'POST /api/werk-gast/besluit',
-  'POST /api/bedrijf/ondernemen',
-  'POST /api/bedrijf/ondernemen/scenario',
-  'POST /api/bedrijf/uitgave/maak',
-  'POST /api/bedrijf/uitgave/beoordeling',
-  'POST /api/bedrijf/uitgave/goedkeuring/intrekken',
-  'POST /api/bedrijf/keur',
-  'POST /api/bedrijf/keuring',
-  'POST /api/bedrijf/uitgaven',
-  'POST /api/bedrijf/uitgave/betaald',
-  'POST /api/bedrijf/uitgave/betaal',
+  'POST /api/bedrijf/ondernemen/factuur/voorbeeld',
+  'POST /api/bedrijf/ondernemen/factuur/boek',
+  'POST /api/bedrijf/ondernemen/factuur/afwikkelen',
+  'POST /api/bedrijf/ondernemen/factuur/beeld',
+  'POST /api/bedrijf/ondernemen/factuur/pdf',
+  'POST /api/bedrijf/ondernemen/factuur/herinnering/voorbeeld',
+  'POST /api/bedrijf/ondernemen/factuur/herinnering/verstuur',
   'POST /api/bedrijf/ondernemen/grootboek/beeld'
 ]);

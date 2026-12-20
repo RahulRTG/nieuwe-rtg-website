@@ -80,8 +80,11 @@ async function decor(base) {
     toestemming: 'naam en telefoon mogen naar de voedselbank voor een pakket' });
   const dcode = (await api('casus/code', { id: c.id })).code;
 
+  /* De publieke app toont alleen activiteiten vanaf vandaag (kern/rtfos/publiek.js).
+     Een vaste datum hier zakte op 13 december 2026 vanzelf; daarom relatief. */
+  const komend = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
   const act = (await api('activiteit/maak', { stad: stad.id, naam: 'Buurtmaaltijd Almere',
-    soort: 'buurtmaaltijd', capaciteit: 30, wanneer: '2026-12-12', tijd: '18:00', locatie: 'buurthuis' })).activiteit;
+    soort: 'buurtmaaltijd', capaciteit: 30, wanneer: komend, tijd: '18:00', locatie: 'buurthuis' })).activiteit;
   await api('activiteit/open', { id: act.id });
 
   /* Vier uur die de vrijwilliger zelf doorgeeft. Ze staan hier in het decor

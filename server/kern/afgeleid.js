@@ -41,7 +41,7 @@ function cvReady(cv) {
 function btwCenten(bedrag, tariefPct) {
   const t = Number(tariefPct) || 0;
   const inclC = Math.round((Number(bedrag) || 0) * 100);
-  return inclC - Math.round(inclC / (1 + t / 100));
+  return Math.sign(inclC) * (Math.abs(inclC) - Math.round(Math.abs(inclC) / (1 + t / 100)));
 }
 
 // Splits een bruto (inclusief btw) bedrag in grondslag en btw bij een tarief in

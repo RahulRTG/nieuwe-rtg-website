@@ -125,3 +125,35 @@ test('volledige isolatie laat health en de herstelkamer bereikbaar', async () =>
   assert.equal(terug.status, 200);
   assert.equal(terug.body.incident.modus, 'normaal');
 });
+
+/* De bevestigingszin telt alleen als eigen veld van een eigen body
+   (routes/techniek/controle.js). Een 'ISOLEER RTG' of 'HERSTEL RTG' die
+   ERBIJ hangt aan Object.prototype, als gewoon veld of als getter, of een
+   hele body ERBIJ (als gewoon veld of als getter) bij een verzoek zonder
+   eigen body: 400, en er wordt niets geisoleerd of hersteld. In dit proces,
+   met de echte module. */
+test('een bevestigingszin of body die ERBIJ hangt aan Object.prototype isoleert en herstelt niets', async t => {
+  const routes = {}, door = (q, r, n) => n();
+  require('../server/routes/techniek/controle')({ app: { get() {}, post: (p, ...h) => { routes[p] = h.at(-1); } }, db: { data: {} },
+    save() {}, beveilig: { meld() {} }, av: null, techAuth: door, eigenaarAlleen: door, journaal: () => null, ontsluitpoort: null });
+  const reden = 'Een concrete reden voor deze proef';
+  for (const [geval, erbij, req, fout] of [
+    ['isoleer, zin als gewoon veld', { bevestiging: { value: 'ISOLEER RTG', writable: true } }, { body: { actie: 'isoleer', reden } }, /Typ exact ISOLEER RTG/],
+    ['isoleer, zin als getter', { bevestiging: { get: () => 'ISOLEER RTG' } }, { body: { actie: 'isoleer', reden } }, /Typ exact ISOLEER RTG/],
+    ['isoleer, een body bij een verzoek zonder eigen body', { body: { value: { actie: 'isoleer', reden, bevestiging: 'ISOLEER RTG' }, writable: true } }, {}, /^Actie moet/],
+    ['isoleer, een body als getter bij een verzoek zonder eigen body', { body: { get: () => ({ actie: 'isoleer', reden, bevestiging: 'ISOLEER RTG' }) } }, {}, /^Actie moet/],
+    ['herstel, zin als gewoon veld', { bevestiging: { value: 'HERSTEL RTG', writable: true } }, { body: { actie: 'herstel', reden } }, /Typ exact HERSTEL RTG/],
+    ['herstel, zin als getter', { bevestiging: { get: () => 'HERSTEL RTG' } }, { body: { actie: 'herstel', reden } }, /Typ exact HERSTEL RTG/],
+    ['herstel, een body bij een verzoek zonder eigen body', { body: { value: { actie: 'herstel', reden, bevestiging: 'HERSTEL RTG' }, writable: true } }, {}, /^Actie moet/],
+    ['herstel, een body als getter bij een verzoek zonder eigen body', { body: { get: () => ({ actie: 'herstel', reden, bevestiging: 'HERSTEL RTG' }) } }, {}, /^Actie moet/]]) {
+    await t.test(geval, () => {
+      const uit = { code: 200 };
+      const res = { status(c) { uit.code = c; return this; }, json(b) { uit.b = b; return this; } };
+      for (const [k, d] of Object.entries(erbij)) Object.defineProperty(Object.prototype, k, { configurable: true, ...d });
+      try { routes['/api/techniek/controle/incident']({ techUser: { id: 'e' }, ...req }, res); }
+      finally { for (const k of Object.keys(erbij)) delete Object.prototype[k]; }
+      assert.equal(uit.code, 400, JSON.stringify(uit.b).slice(0, 200));
+      assert.match(uit.b.error, fout);
+    });
+  }
+});

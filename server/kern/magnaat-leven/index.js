@@ -111,7 +111,10 @@ function maakLeven({ db, save = () => {}, nu = () => Date.now() } = {}) {
     } else if (body.actie === 'doorspoelen') {
       r = speelronde.doorspoelen(st, nu());
     } else if (body.actie === 'opnieuw') {
-      if (body.zeker !== true) return { status: 400, error: 'Opnieuw beginnen gooit dit leven weg. Bevestig het met "zeker".' };
+      /* alleen een eigen `zeker`: een die ERBIJ hangt aan Object.prototype, als gewoon veld of als getter,
+         gooit niets weg. Een hele body ERBIJ valt hier buiten: routes/magnaatwereld.js geeft
+         req.body || {} door. */
+      if (!Object.hasOwn(body, 'zeker') || body.zeker !== true) return { status: 400, error: 'Opnieuw beginnen gooit dit leven weg. Bevestig het met "zeker".' };
       if (body.moeilijkheid != null && !R.MOEILIJKHEID[body.moeilijkheid]) return { status: 400, error: 'Kies licht, normaal of zwaar.' };
       if (body.begin != null && !Object.prototype.hasOwnProperty.call(R.STARTPOSITIES, body.begin)) return { status: 400, error: KIES_START };
       return Object.assign(bewaarEnToon(haal(key, true, body.moeilijkheid, body.begin)), { nieuw: true });

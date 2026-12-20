@@ -124,11 +124,11 @@ router.post('/gezin/wissen', async (req, res) => {
 });
 router.post('/gezin/wissen/bevestig', async (req, res) => {
   const g = gezinVan(req, res); if (!g) return;
-  if (!g.wisVerzoek) return res.status(400).json({ error: 'Er is geen verzoek om te verwijderen.' });
+  const verzoek = Object.hasOwn(g, 'wisVerzoek') ? g.wisVerzoek : null; // alleen een eigen verzoek (zie onder)
+  if (!verzoek) return res.status(400).json({ error: 'Er is geen verzoek om te verwijderen.' });
   const p = await adultCheck(g, req, res); if (!p) return;
-  if (g.wisVerzoek.door === p.id) return res.status(403).json({ error: 'De tweede volwassene moet toestemming geven, niet degene die het verzoek deed.' });
-  wisGezin(g);
-  res.json({ ok: true, verwijderd: true });
+  if (verzoek.door === p.id) return res.status(403).json({ error: 'De tweede volwassene moet toestemming geven, niet degene die het verzoek deed.' });
+  wisGezin(g); res.json({ ok: true, verwijderd: true });
 });
 router.post('/gezin/wissen/intrekken', async (req, res) => {
   const g = gezinVan(req, res); if (!g) return;
@@ -136,6 +136,10 @@ router.post('/gezin/wissen/intrekken', async (req, res) => {
   delete g.wisVerzoek; save();
   res.json({ ok: true });
 });
+/* Bij het bevestigen telt alleen een eigen wisVerzoek van het gezin: een die
+   ERBIJ hangt aan Object.prototype, als gewoon veld of als accessor die
+   alleen een waarde teruggeeft, is geen verzoek van de eerste volwassene, en
+   dan wist de tweede niets. */
 
   // het gastoverzicht (gasten.js) leest locaties en oppasinfo via de context
   ctx.locatiePubliek = locatiePubliek;

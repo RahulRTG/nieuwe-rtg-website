@@ -101,32 +101,53 @@ const winkel = new AsyncLocalStorage();
    geen mail uitging. */
 function perVerzoek(fn) {
   const bestaand = winkel.getStore();
-  if (bestaand) return fn(bestaand);
-  const teller = { opslag: 0, mail: 0, sms: 0, collecties: new Set(), collectieDekking: 'proxy-v1' };
+  if (bestaand) return fn(bestaand.huisspoorVan || bestaand);
+  const teller = { opslag: 0, mail: 0, sms: 0, huisspoor: 0, collecties: new Set(), collectieDekking: 'proxy-v1' };
   return winkel.run(teller, () => fn(teller));
+}
+/* HET EIGEN SPOOR VAN HET HUIS IS GEEN EFFECT VAN DE ROUTE (17 december 2026).
+   Voor elke kritieke handeling legt opzet/kritiekspoor.js een auditregel en een
+   save() vast, en de deur bewaart de jti van elk bezitsbewijs. Dat is boekhouding
+   over het VERZOEK, wat de route daarna ook doet. Als `opslag` geteld mat de
+   herhaalproef 61 leesroutes onder geld en privacy als schrijver, en de leesset
+   van de isolatielaag leest dat register: een lid in de beschermstand had zijn
+   afschrift niet meer kunnen opvragen. Het telt daarom in een EIGEN vak,
+   `huisspoor`; `opslag` zegt weer wat de route zelf liet schrijven. Er zijn
+   precies twee aanroepers, beide VOOR de handler; test/effectmeter.test.js
+   houdt dat vast en draagt de hele redenering. */
+function alsHuisspoor(fn) {
+  const t = winkel.getStore();
+  if (!t) return fn();
+  if (t.huisspoorVan) return fn();
+  return winkel.run({ huisspoorVan: t }, fn);
 }
 
 /* Tellen. Buiten een verzoek (een achtergrondlus, het opstarten) is er geen
    context en gebeurt er niets -- die schrijfacties horen ook bij niemand. */
 function tel(soort, hoeveel) {
-  const t = winkel.getStore();
-  if (!t || !Object.prototype.hasOwnProperty.call(t, soort)) return;
+  let t = winkel.getStore();
+  /* Binnen het huisspoor gaat `opslag` naar het eigen vak; mail en sms tellen door. */
+  let vak = soort;
+  if (t && t.huisspoorVan) { t = t.huisspoorVan; if (soort === 'opslag') vak = 'huisspoor'; }
+  /* `huisspoor` is geen soort die een aanroeper kan noemen. */
+  if (!t || soort === 'huisspoor' || !Object.prototype.hasOwnProperty.call(t, soort)) return;
   /* Na afloop is de kop al weg: tellen zou een teller ophogen die niemand meer
      leest. Dat wordt zichtbaar geteld in opzet/handeling.js (I5). */
   if (handeling.afgelopen()) { handeling.naAfloopMeld('effectmeter', soort); return false; }
-  t[soort] += (hoeveel == null ? 1 : Number(hoeveel)) || 0;
+  t[vak] += (hoeveel == null ? 1 : Number(hoeveel)) || 0;
   return true;
 }
 
 /* De teller van DIT verzoek, of null. Voor wie de stand niet als tekst wil maar als
    getallen -- ./effectbon.js leest hem zo, en bouwt er geen tweede naast. */
-function huidig() { return winkel.getStore() || null; }
+function huidig() { const t = winkel.getStore(); return (t && t.huisspoorVan) || t || null; }
 
 /* De opslagtracker meldt uitsluitend de top-level collectienaam. Geen rij,
    sleutel of waarde komt hier binnen. Daardoor kan de effectbon exact zeggen
    WELKE soort toestand bewoog zonder twee volledige wereldscans per verzoek. */
 function wijziging(feit) {
-  const t = winkel.getStore();
+  let t = winkel.getStore();
+  if (t && t.huisspoorVan) t = t.huisspoorVan;
   if (!t || !t.collecties || !feit || typeof feit.collectie !== 'string') return false;
   t.collecties.add(feit.collectie); return true;
 }
@@ -161,5 +182,5 @@ begin(process.env.RTG_STAATLOG);
    tijdens het opstarten van db/state. */
 try { require('./db/mutatietracker').voegWaarnemerToe(wijziging); } catch (e) {}
 
-module.exports = { haak, tel, stand, begin, perVerzoek, huidig, wijziging, SOORTEN, NIET_GEMETEN,
+module.exports = { haak, tel, stand, begin, perVerzoek, alsHuisspoor, huidig, wijziging, SOORTEN, NIET_GEMETEN,
   get aan() { return aan; } };

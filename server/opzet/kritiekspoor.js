@@ -33,6 +33,7 @@
 'use strict';
 
 const { PADEN } = require('../kern/identiteit/bezitspaden');
+const effectmeter = require('../effectmeter');
 
 const SCHRIJFT = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const EXTRA = [
@@ -75,9 +76,14 @@ function poort(req, res, wie, volgende) {
   const pad = String(req.path || req.url || '');
   if (!kritiek(pad)) return volgende();
   const { handelingsspoor, vastleggen } = actief;
-  Promise.resolve().then(() => vastleggen(() => {
+  /* De regel vooraf is het spoor van het HUIS over dit verzoek en geen effect van
+     de route: de effectmeter telt hem in een eigen vak (`huisspoor`), zodat een
+     pad dat alleen leest niet als schrijver wordt gemeten. De deur gaat er niet
+     anders door open of dicht: `vastleggen` en het boek doen precies wat ze deden,
+     en de keten hieronder loopt verder in de context van het verzoek zelf. */
+  Promise.resolve().then(() => effectmeter.alsHuisspoor(() => Promise.resolve(vastleggen(() => {
     handelingsspoor.noteer({ wie: String(wie || 'anoniem'), methode: req.method, pad, status: 0, stand: 'toegestaan', verzoek: req.id });
-  })).then(uit => uit ? uit : Promise.resolve(boekRegel(req.method, pad, String(wie || 'anoniem'))).then(() => null)).catch(() => ({ status: 503 })).then(uit => {
+  })).then(uit => uit ? uit : Promise.resolve(boekRegel(req.method, pad, String(wie || 'anoniem'))).then(() => null)))).catch(() => ({ status: 503 })).then(uit => {
     if (uit) {
       return res.status(uit.status || 503).json({ error: 'Er is niets uitgevoerd: de handeling kon niet aantoonbaar worden vastgelegd. Probeer het zo opnieuw.',
         spoor: 'niet-vastgelegd' });

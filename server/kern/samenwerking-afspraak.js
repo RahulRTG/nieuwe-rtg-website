@@ -1,7 +1,10 @@
 'use strict';
 
 /* De afspraak is van de samenwerking. Elke wijziging vraagt nieuwe instemming
-   van iedere deelnemer; een hash is versie-identiteit, geen handtekening. */
+   van iedere deelnemer; een hash is versie-identiteit, geen handtekening.
+   `bevestig` telt alleen als eigen veld van de invoer: een `bevestig: true`
+   die ERBIJ hangt aan Object.prototype, als gewoon veld of als accessor die
+   alleen een waarde teruggeeft, is geen instemming. */
 module.exports = ({ scho, nu, fout, leden, hash }) => {
   function afspraak(sw, s, d) {
     const u = sw.uitvoering;
@@ -38,7 +41,7 @@ module.exports = ({ scho, nu, fout, leden, hash }) => {
     const u = sw.uitvoering, v = u.versies.at(-1);
     if (!v || d.versie !== v.nummer || d.hash !== v.hash) return fout('Aanvaard de huidige versie en haar inhoud.');
     if (u.intrekkingen.some(x => x.versie === v.nummer) || (v.tot && v.tot <= nu())) return fout('Deze uitvoering is geblokkeerd of verlopen.');
-    if (d.bevestig !== true) return fout('Bevestig de afspraak en uw verklaring over de benodigde rechten.', 400);
+    if (!Object.hasOwn(d, 'bevestig') || d.bevestig !== true) return fout('Bevestig de afspraak en uw verklaring over de benodigde rechten.', 400);
     if (!v.akkoorden.some(a => a.code === s.code)) v.akkoorden.push({ code: s.code, at: nu(), hash: v.hash,
       bron: 'deelnemer-verklaart', zegtNiet: 'Geen juridische toets of onafhankelijke controle van bronrechten.' });
     return { ok: true };

@@ -104,7 +104,12 @@ test('de keten levert alle stukken op die de geldroutes nodig hebben', async () 
      leesroute die op de LEZEN-lijst van het stuur kwam: zonder doel weigert hij
      met 400 en heette hij `ongemeten`, en dan zou kern/stuur/gevolg.js zeggen dat
      niemand weet wat hij aanraakt. Er ging er geen af. */
-  assert.equal(Object.keys(perRoute).length, 38, 'achtendertig routes krijgen een eigen lijf');
+  /* NEGENENDERTIG SINDS DE ALIASNAAM (17 december 2026). /api/supplier/rtmail/alias
+     kreeg een eigen naam, omdat het plausibele lijf een adres vroeg dat al van
+     een team was: drie keer 400, en dan meet de proef de wereld en niet de
+     route. Er ging er geen af; de lijst in de toets over de lege wereld
+     hieronder noemt hem bij naam. */
+  assert.equal(Object.keys(perRoute).length, 39, 'negenendertig routes krijgen een eigen lijf');
   for (const pad of ['/api/office/bank/rekening/open', '/api/office/bank/rekening/rood']) {
     assert.ok(perRoute[pad], 'de zware kantoorroute ' + pad + ' hoort een eigen lijf te krijgen');
   }
@@ -250,6 +255,8 @@ test('een wereld die niets oplevert laat de proef meten als vanouds', async () =
     '/api/pay/oplaad',
     '/api/rtf/labfonds/stem',
     '/api/supplier/giftcard/sell',
+    /* Een constante naam en verder niets: hij overleeft een lege wereld. */
+    '/api/supplier/rtmail/alias',
     '/api/wallet/voeg'
   ]);
 });

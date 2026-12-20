@@ -12,9 +12,9 @@
 const _j = x => JSON.stringify(x);
 const { sleutelVan } = require('./tx/collecties');
 
-/* Alleen de SQLite-aanroepers geven de top-level collectienaam mee. Het
-   diagnostische pad is GEEN collectie-identiteit: een geneste lijst met de
-   naam boekingen, PostgreSQL en de algemene id/a+b-merge blijven gelijk.
+/* SQLite en de PG-collectiepoort vóór haar callback geven de top-level naam
+   mee. Het diagnostische pad is GEEN collectie-identiteit: geneste boekingen,
+   andere PG-paden en de algemene id/a+b-merge blijven gelijk.
    Een afspraak is één toestand; status en betaling uit twee concurrerende
    versies samenstellen zou een derde, nooit gecontroleerde afspraak maken. */
 function boekingenSamen(base, ours, theirs) {

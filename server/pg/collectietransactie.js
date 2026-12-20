@@ -93,7 +93,9 @@ module.exports = (ctx, schrijver) => {
         // Neem de DB als merge-invoer, maar onthoud de echte live-basis voor
         // publicatie; anders wist een nieuwe worker de vorige commit.
         const liveMerge = dataNu[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
-        waarden[k] = JSON.parse(JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis)));
+        // De top-level identiteit houdt iedere boeking heel en weigert een
+        // tegenstrijdige lokale afspraak vóór de callback en haar bijwerkingen.
+        waarden[k] = JSON.parse(JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis, undefined, undefined, k)));
         contract.controleer(k, waarden[k]);
         standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versie: null });
       }

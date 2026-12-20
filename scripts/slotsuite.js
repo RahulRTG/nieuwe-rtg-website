@@ -24,33 +24,38 @@
      3  TESTS        de testsuite in de vorm van ci.yml: elke scherf, elke
                      ijking en de zware toets als eigen been, de routejournalen
                      samengevoegd, en de toets-routekaart. Zonder de
-                     PostgreSQL-toetsen: die hebben in de keten een eigen job.
-     4  KETEN        de poorten die GitHub straks draait, hier gedraaid. De lijst
+                     PostgreSQL-toetsen: die hebben in de keten een eigen job,
+                     en hier een eigen laag.
+     4  POSTGRES     de PostgreSQL-toetsen in de vorm van ci.yml, met de
+                     diensten van hun job (PostgreSQL en Redis) via docker:
+                     gestart, gezond afgewacht, en na de stap weer weg.
+     5  KETEN        de poorten die GitHub straks draait, hier gedraaid. De lijst
                      komt uit .github/workflows zelf (scripts/ci-lokaal.js), dus
                      een poort die er in de keten bij komt, staat hier vanzelf.
-     5  TOEGANKELIJK de a11y-scan over alle schermen, in de vorm van ci.yml: elk
+     6  TOEGANKELIJK de a11y-scan over alle schermen, in de vorm van ci.yml: elk
                      deel meet, daarna een oordeel over alle delen samen.
-     6  SCHERMEN     de schermtoetsen in de vorm van ci.yml: elk deel in de
+     7  SCHERMEN     de schermtoetsen in de vorm van ci.yml: elk deel in de
                      browser, de journalen samengevoegd, en dan de schermdekking.
-     7  DEKKING      de waargenomen endpointdekking en de attributie op het
+     8  DEKKING      de waargenomen endpointdekking en de attributie op het
                      routejournaal en het schermjournaal van deze ronde.
-     8  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
+     9  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
                      herstart, elke route in elke rol, geheugenlek-vloer.
-     9  KWALIFICATIE het releaseimage bouwen en bewijzen dat zijn runtimebytes
+    10  KWALIFICATIE het releaseimage bouwen en bewijzen dat zijn runtimebytes
                      die van HEAD zijn (scripts/kwalificatie.js --lokaal).
-    10  KEURING      het logica-oordeel over het geheel.
-    11  RAPPORT      RAPPORT-SLOTSUITE.md: uitslag, wat is opgelost sinds de
+    11  KEURING      het logica-oordeel over het geheel.
+    12  RAPPORT      RAPPORT-SLOTSUITE.md: uitslag, wat is opgelost sinds de
                      vorige ronde, wat is nieuw, en de backlog op volgorde.
    Een laag met `eist` zakt als die voorziening hier ontbreekt: de keten zonder
    origin/main, de toegankelijkheid en de schermtoetsen zonder browser, de
-   kwalificatie zonder docker of op een vuile boom (WAT EEN LAAG EIST,
-   hieronder). Een laag met `vers` zakt als zijn map er al is. Wat een laag
-   leest, schrijft een laag ervoor in dezelfde ronde: zonder die laag (--snel,
-   --alleen) zakt hij op zijn invoer.
+   PostgreSQL-toetsen zonder docker, de kwalificatie zonder docker of op een
+   vuile boom (WAT EEN LAAG EIST, hieronder). Een laag met `vers` zakt als zijn
+   map er al is, een laag met `diensten` als er een niet gezond start. Wat een
+   laag leest, schrijft een laag ervoor in dezelfde ronde: zonder die laag
+   (--snel, --alleen) zakt hij op zijn invoer.
 
    DRAAIEN:
      node scripts/slotsuite.js            de hele suite (duurt lang; dat hoort)
-     node scripts/slotsuite.js --snel     zonder de keten, de schermtoetsen, de dekking, de Beproeving en de kwalificatie
+     node scripts/slotsuite.js --snel     zonder de PostgreSQL-toetsen, de keten, de schermtoetsen, de dekking, de Beproeving en de kwalificatie
      node scripts/slotsuite.js --alleen=poorten,keuring
    Exitcode 0 = alles staat. 1 = er is iets gezakt of STUK. 2 = zij zelf viel om. */
 'use strict';
@@ -442,10 +447,92 @@ function toetsenVanKeten(tekst, ronde) {
     ...(m.schrijf ? ['--schrijf', '--naar', attributie] : [])], W.stapOmgeving(m.g)]]);
   return { vers: [...vers], stappen, duren, journaal: samengevoegd, meters: { vers: [attributie], stappen: metingen } };
 }
+/* DE POSTGRESQL-TOETSEN IN DE VORM VAN DE KETEN (eigenaarsbesluit D6, 20
+   december 2026). In ci.yml draait de job `keuringen` scripts/pgtoetsen.js met
+   twee diensten, PostgreSQL en Redis, die de runner voor de eerste stap start
+   en gezond afwacht. Hier draaiden die toetsen nergens: de testlaag laat ze
+   bewust weg, en de lokale keten kan de stap niet draaien (een ketenwaarde in
+   de omgeving, en geen database).
+
+   Nu dezelfde stap met dezelfde diensten. De diensten leest
+   scripts/lib/werkstroom.js (dienstenVan) uit de job, met image, omgeving,
+   poorten en gezondheid, en scripts/lib/diensten.js start ze, wacht tot docker
+   ze gezond noemt en ruimt ze na de stap op, ook als die zakt (suite()
+   hieronder). Er staat hier dus geen image: de PG19-overgang in ci.yml is
+   vanzelf de overgang hier. Het run-blok draait letterlijk met `bash -e`: de
+   export van RTG_TOETSBRON, en dan de toetsen, met `exec` op de node van de
+   Slotsuite (en dezelfde node vooraan in PATH, zodat de export hem ook
+   gebruikt). De omgeving is die van de stap, met `${{ github.workspace }}`
+   ingevuld als de wortel van deze werkboom (metWerkruimte), en de duurmeting
+   (RTG_TOETSDUUR) in een nieuw bestand van deze ronde: in de keten begint de
+   checkout zonder .toetsduur, en hier groeit dat bestand over elke ronde
+   heen.
+
+   PostgreSQL en Redis zijn daarmee GEEN voorziening van het referentieprofiel
+   (scripts/bewijsladder.js). De laag eist docker; de diensten start zij zelf,
+   alleen voor haar eigen stap, en daarna zijn ze weg. Een rij van de lokale
+   keten die een database vraagt, heeft er in geen enkele ronde een, en mag
+   dus niet tellen alsof hij er een had. Een laag die PostgreSQL zou `eisen`,
+   zakte bovendien altijd: laagMist peilt voor de laag begint.
+
+   Wat zo niet af te leiden is, weigert, en dan laadt de Slotsuite niet: niet
+   precies een stap scripts/pgtoetsen.js; diensten die werkstroom.js geen
+   dienst noemt; een voorwaarde op de stap; een run-blok dat iets anders doet
+   dan een export van een `node -p` en daarna precies die stap, of met een
+   eigen shell; een duurmeting die niet in de werkruimte staat; een naam die de
+   stap zelf zet en het blok ook exporteert; een stap die hier niet kan draaien
+   (een andere ketenwaarde, een geheim); --mag-overslaan; een andere
+   voorziening dan PostgreSQL en Redis; en een DATABASE_URL of REDIS_URL die
+   een dienst bereikt die de job niet start. */
+const PGTOETSEN = 'scripts/pgtoetsen.js';
+const EXPORT_BRON = /^export ([A-Z][A-Z0-9_]*)="\$\(node -p '[^'$`\\]*'\)"$/;
+function postgresVanKeten(tekst, ronde) {
+  const W = require('./lib/werkstroom');
+  const weiger = t => { throw new Error('de PostgreSQL-laag van de Slotsuite volgt niet uit ci.yml: ' + t); };
+  const doc = W.ontleed(tekst);
+  const gaten = W.poortenVan('ci.yml', tekst).filter(g => g.doel === PGTOETSEN);
+  if (gaten.length !== 1) weiger(gaten.length + ' stappen ' + PGTOETSEN + ' in plaats van een');
+  const g = gaten[0];
+  const job = (doc.jobs || {})[g.job];
+  const { diensten, fout } = W.dienstenVan(job);
+  if (fout || !diensten.length) weiger('de diensten van de job ' + g.job + ': ' + (fout || 'de job start er geen'));
+  const stappen = (job.steps || []).filter(s => s && typeof s.run === 'string' && W.opdrachtenUit(s.run).some(x => x.opdracht === g.opdracht));
+  if (stappen.length !== 1) weiger('de stap met ' + g.opdracht + ' staat niet precies een keer in de job');
+  const stap = stappen[0];
+  if (stap.if !== undefined) weiger('de stap heeft een voorwaarde (' + stap.if + ')');
+  const regels = stap.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
+  const exports = regels.slice(0, -1).map(r => EXPORT_BRON.exec(r));
+  if (regels[regels.length - 1] !== g.opdracht || exports.some(m => !m) || stap.shell !== undefined || job.defaults || doc.defaults || g.werkmap)
+    weiger('het run-blok is niet een export van een node -p en daarna precies ' + g.opdracht + ', zonder eigen shell of werkmap');
+  const namen = exports.map(m => m[1]);
+  for (const naam of namen) if (naam in (g.env || {}) || naam === 'PATH') weiger('de stap zet ' + naam + ' zelf, en het blok exporteert hem ook');
+  if (!/^\$\{\{\s*github\.workspace\s*\}\}\/[\w.-]+$/.test((g.env || {}).RTG_TOETSDUUR || ''))
+    weiger('de stap zet zijn duurmeting (RTG_TOETSDUUR) niet als een bestand in de werkruimte');
+  const gat = W.metWerkruimte(Object.assign({}, g, { env: Object.fromEntries(Object.entries(g.env).filter(([k]) => k !== 'RTG_TOETSDUUR')) }), WORTEL);
+  const { args, env } = kaleAanroep(W, W.pakketScripts(), gat, ['RTG_TOETSDUUR', 'PATH'], weiger);
+  if (args.includes('--mag-overslaan')) weiger('--mag-overslaan: een harde laag die zonder database slaagt, kan niet zakken');
+  const anders = (gat.voorzieningen || []).filter(v => v !== 'postgres' && v !== 'redis');
+  if (anders.length) weiger('de stap vraagt ook ' + anders.join(', ') + ', een voorziening die deze laag niet start');
+  const poorten = new Set(diensten.flatMap(d => d.poorten.map(p => p.host)));
+  for (const [naam, sleutel, standaard] of [['postgres', 'DATABASE_URL', 5432], ['redis', 'REDIS_URL', 6379]]) {
+    if (!(gat.voorzieningen || []).includes(naam)) continue;
+    let u = null;
+    try { u = new URL(env[sleutel]); } catch (e) { /* geen adres: hieronder */ }
+    if (!u || !['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || !poorten.has(Number(u.port) || standaard))
+      weiger(sleutel + ' bereikt een ' + naam + ' die de job niet start: ' + env[sleutel]);
+  }
+  const duur = path.join(ronde, 'pg.toetsduur');
+  const blok = [...regels.slice(0, -1), 'exec "$0" "$@"'].join('\n');
+  return { diensten, vers: [duur], duur, grens: (Number(job['timeout-minutes']) || 360) * 60000,
+    stappen: [['PostgreSQL-toetsen', ['bash', ['-e', '-c', blok, NODE, PGTOETSEN, ...args],
+      Object.assign({}, env, { RTG_TOETSDUUR: duur, PATH: path.dirname(NODE) + path.delimiter + (process.env.PATH || '') })]]] };
+}
+
 const CI_YML = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8');
 const A11Y = a11yVanKeten(CI_YML, RONDE);
 const SCHERMEN = schermenVanKeten(CI_YML, RONDE);
 const TOETSEN = toetsenVanKeten(CI_YML, RONDE);
+const PG = postgresVanKeten(CI_YML, RONDE);
 
 const LAGEN = [
   { id: 'bouw', naam: 'DE BOUW', hard: true, bouw: true },
@@ -473,6 +560,13 @@ const LAGEN = [
     ['toets-routekaart', [NODE, ['scripts/toetsroutes.js', '--lees', TOETSEN.journaal, ...TOETSEN.duren.flatMap(d => ['--ronde', d]),
       '--vorige', 'TOETSROUTES.json', '--naar', RONDE_KAART]]]
   ]) },
+  /* DE POSTGRESQL-TOETSEN, in de vorm van ci.yml en met de diensten van hun
+     job (postgresVanKeten hierboven). Hard, met docker als eis: zonder daemon
+     zakt de laag, en een dienst die niet gezond wordt, een bezette poort of een
+     mislukte pull ook. Met --snel overgeslagen, net als de kwalificatie, de
+     andere laag met docker. */
+  { id: 'postgres', naam: 'DE POSTGRESQL-TOETSEN (met de diensten van de keten)', hard: true, overslaanBijSnel: true,
+    eist: ['docker'], vers: PG.vers, diensten: PG.diensten, grens: PG.grens, stappen: PG.stappen },
   /* DE KETEN. Wat GitHub straks over deze wijziging zegt, hoort hier al gezegd
      te zijn -- en dat waren vierentwintig poorten die in geen enkele lokale
      ronde stonden (de deltapoort, het verval, het wettenregister, de overleving,
@@ -545,7 +639,9 @@ const LAGEN = [
    liet de ladder een voorziening tellen die de ronde niet had. Dat
    kwalificatie.js --lokaal en A11Y_STRICT=1 zelf ook zakken, blijft zo; dit is
    de grendel die niet afhangt van wat een script vandaag nog controleert.
-   PostgreSQL en Redis eist geen laag, en die tellen daar dus niet.
+   PostgreSQL en Redis eist geen laag, en die tellen daar dus niet: de
+   PostgreSQL-laag eist docker en start ze zelf, alleen voor haar eigen stap
+   (postgresVanKeten, hierboven).
 
    `vers` is de andere eis: een map die er bij het begin van de laag nog niet
    mag zijn, omdat wat er al in staat anders als meting van deze ronde meetelt.
@@ -785,17 +881,50 @@ function suite(opties) {
       continue;
     }
 
+    /* DE DIENSTEN VAN DE LAAG (de PostgreSQL-laag): gestart en gezond voor de
+       eerste stap, en na de laatste weer weg, ook als een stap zakt of de ronde
+       wordt onderbroken. Start er een niet, dan zakt de laag en draait er
+       niets. `o.diensten` is er voor de toetsen (een nagemaakte docker). */
+    let diensten = null;
+    const opruimen = () => { const weg = diensten.stop(); diensten = null; return weg; };
+    const onderbroken = sig => { if (diensten) opruimen(); process.exit(sig === 'SIGINT' ? 130 : 143); };
     let laagOk = true, laagMs = 0;
     const toel = [];
-    for (const [naam, [cmd, args, env, werkmap]] of laag.stappen) {
-      process.stdout.write('  ' + naam.padEnd(22));
-      const r = draai(cmd, args, env, werkmap);
-      laagMs += r.ms;
-      console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
-      if (!r.ok) {
-        laagOk = false;
-        toel.push(naam + ' gezakt');
-        console.log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
+    if (laag.diensten) {
+      process.stdout.write('  ' + 'diensten'.padEnd(22));
+      const t1 = Date.now();
+      diensten = require('./lib/diensten').start(laag.diensten, Object.assign({ ronde: path.basename(RONDE), grens: laag.grens }, o.diensten));
+      laagMs += Date.now() - t1;
+      if (!diensten.ok) {
+        const fout = diensten.fout;
+        const weg = opruimen();
+        if (laag.hard) gezakt++;
+        console.log(K.rood + 'GEZAKT' + K.uit + K.dim + '  ' + duur(laagMs) + K.uit + '\n    ' + K.dim + fout + (weg.ok ? '' : '\n    ' + weg.fout) + K.uit);
+        uitslagen.push({ naam: laag.naam, ok: false, ms: laagMs, toelichting: 'de diensten: ' + fout + (weg.ok ? '' : '; ' + weg.fout) });
+        continue;
+      }
+      console.log(K.groen + 'staat' + K.uit + K.dim + '  ' + duur(laagMs) + '  ' + diensten.regels.join(', ') + K.uit);
+      process.once('SIGINT', onderbroken);
+      process.once('SIGTERM', onderbroken);
+    }
+    try {
+      for (const [naam, [cmd, args, env, werkmap]] of laag.stappen) {
+        process.stdout.write('  ' + naam.padEnd(22));
+        const r = draai(cmd, args, env, werkmap);
+        laagMs += r.ms;
+        console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
+        if (!r.ok) {
+          laagOk = false;
+          toel.push(naam + ' gezakt');
+          console.log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
+        }
+      }
+    } finally {
+      if (diensten) {
+        process.removeListener('SIGINT', onderbroken);
+        process.removeListener('SIGTERM', onderbroken);
+        const weg = opruimen();
+        if (!weg.ok) { laagOk = false; toel.push('opruimen: ' + weg.fout); console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  ' + weg.fout); }
       }
     }
     if (!laagOk && laag.hard) gezakt++;
@@ -826,4 +955,4 @@ function suite(opties) {
 }
 
 if (require.main === module) process.exit(suite());
-module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten };
+module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, postgresVanKeten };

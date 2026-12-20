@@ -1150,14 +1150,13 @@ const WERKRUIMTE = /^\$\{\{\s*github\.workspace\s*\}\}$/;
 function metWerkruimte(gat, wortel) {
   if (typeof wortel !== 'string' || !path.isAbsolute(wortel) || /["'\\$`\n]/.test(wortel)) return gat;
   const herleid = new Set((gat.herleiding || []).map(h => h.naam));
-  let ingevuld = false;
   const env = {};
   for (const [k, v] of Object.entries(gat.env || {})) {
     const expressies = typeof v === 'string' && !herleid.has(k) ? v.match(/\$\{\{[\s\S]*?\}\}/g) || [] : [];
-    if (expressies.length && expressies.every(e => WERKRUIMTE.test(e))) { env[k] = v.replace(/\$\{\{[\s\S]*?\}\}/g, () => wortel); ingevuld = true; }
-    else env[k] = v;
+    env[k] = expressies.length && expressies.every(e => WERKRUIMTE.test(e)) ? v.replace(/\$\{\{[\s\S]*?\}\}/g, () => wortel) : v;
   }
-  if (!ingevuld) return gat;
+  /* De vlaggen opnieuw, ook als er niets in te vullen viel: wie een gat met een
+     waarde minder meegeeft, krijgt het oordeel over dat gat. */
   const nieuw = Object.assign({}, gat, { env });
   nieuw.ketenwaarde = KETENWAARDE.test(nieuw.opdracht) ||
     Object.entries(env).some(([k, v]) => !herleid.has(k) && typeof v === 'string' && /\$\{\{/.test(v));

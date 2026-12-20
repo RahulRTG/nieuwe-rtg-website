@@ -159,8 +159,8 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal draait', () =
 test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die de keten vraagt', () => {
   const lagen = lagenVanEenProces();
   const eist = Object.fromEntries(lagen.filter(l => l.eist).map(l => [l.id, l.eist]));
-  assert.deepEqual(eist, { keten: ['gitref:origin/main'], a11y: ['browser'], schermen: ['browser'],
-    kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom'] }, 'PostgreSQL en Redis eist nog geen laag');
+  assert.deepEqual(eist, { postgres: ['docker'], keten: ['gitref:origin/main'], a11y: ['browser'], schermen: ['browser'],
+    kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom'] }, 'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag start ze zelf');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
   const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
   for (const naam of Object.values(eist).flat()) assert.ok(gevraagd.has(naam), naam + ' vraagt geen enkele poort van de keten');
@@ -172,7 +172,7 @@ test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van d
   const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
   assert.equal(peil.mock.calls.length, slot.LAGEN.flatMap(l => l.eist || []).length);
-  assert.equal(peil.mock.calls.length, 6);
+  assert.equal(peil.mock.calls.length, 7);
   assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
   peil.mock.mockImplementation(() => ({ er: true }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);
@@ -981,7 +981,7 @@ function nepDocker(gedrag) {
   const docker = path.join(map, 'docker');
   fs.writeFileSync(docker, '#!/bin/sh\nexec ' + JSON.stringify(process.execPath) + ' ' + JSON.stringify(js) + ' "$@"\n', { mode: 0o755 });
   const aanroepen = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map(r => JSON.parse(r)) : [];
-  return { docker, map, aanroepen, staat: () => JSON.parse(fs.readFileSync(staat, 'utf8')) };
+  return { docker, map, aanroepen, staatPad: staat, staat: () => JSON.parse(fs.readFileSync(staat, 'utf8')) };
 }
 /* Ruim: een nagemaakte aanroep kost een node-start, en de grens moet dan niet
    voor de derde peiling al verstreken zijn. Krap: de grens is weg voor docker
@@ -1081,4 +1081,156 @@ test('de diensten: een poort is bezet als er op IPv4 of IPv6 iets luistert', asy
   assert.equal(D.bezet(poort), true, 'iets luistert');
   await new Promise(klaar => server.close(klaar));
   assert.equal(D.bezet(poort), false, 'en daarna niet meer');
+});
+
+/* ============================================================================
+   DE POSTGRESQL-TOETSEN IN DE VORM VAN DE KETEN (eigenaarsbesluit D6)
+
+   In ci.yml draait de job `keuringen` scripts/pgtoetsen.js met een
+   PostgreSQL- en een Redis-dienst. De Slotsuite draait nu dezelfde stap met
+   dezelfde diensten: image, omgeving, poorten en gezondheid uit ci.yml, het
+   run-blok letterlijk (de export van RTG_TOETSBRON, dan de toetsen), de
+   omgeving van de stap met de werkruimte als de wortel van deze werkboom, en
+   een duurmeting in een verse map van haar ronde. Deze toets leest ci.yml als
+   tekst en niet via scripts/lib/werkstroom.js.
+   ========================================================================== */
+test('de Slotsuite: de PostgreSQL-toetsen zijn de stap uit ci.yml, met de diensten van zijn job', () => {
+  const lagen = lagenVanEenProces();
+  const laag = lagen.find(l => l.id === 'postgres');
+  assert.ok(laag, 'de Slotsuite heeft een PostgreSQL-laag');
+  assert.equal(laag.hard, true);
+  assert.deepEqual(laag.eist, ['docker'], 'docker, en niet PostgreSQL of Redis: die start de laag zelf');
+  assert.equal(laag.overslaanBijSnel, true, 'met --snel geen docker, net als de kwalificatie');
+  const ids = lagen.map(l => l.id);
+  assert.ok(ids.indexOf('tests') < ids.indexOf('postgres') && ids.indexOf('postgres') < ids.indexOf('keten'), ids.join(', '));
+
+  const job = ciJob('keuringen');
+  const diensten = job.slice(job.indexOf('    services:\n'), job.indexOf('    steps:\n'));
+  assert.deepEqual(laag.diensten.map(d => d.image), [...diensten.matchAll(/\n {8}image: (\S+)\n/g)].map(m => m[1]), 'de images van de job');
+  assert.deepEqual(laag.diensten.map(d => d.poorten.map(p => p.host + ':' + p.container)),
+    diensten.split(/\n {6}(?=[\w-]+:\n)/).slice(1).map(d => [...d.matchAll(/\n {10}- (\d+:\d+)\n/g)].map(m => m[1])), 'de poorten van elke dienst');
+  assert.deepEqual(laag.diensten[0].env, Object.fromEntries([...diensten.matchAll(/\n {10}(POSTGRES_\w+): (\S+)/g)].map(m => [m[1], m[2]])));
+  for (const d of laag.diensten) {
+    const blok = diensten.slice(diensten.indexOf('\n      ' + d.naam + ':\n'));
+    const opties = /\n {8}options: >-\n((?: {10}[^\n]*\n)+)/.exec(blok)[1].trim().replace(/\s+/g, ' ');
+    assert.equal(d.opties.map(w => w.includes(' ') ? '"' + w + '"' : w).join(' '), opties, d.naam + ': de opties van de gezondheidscontrole');
+  }
+
+  const run = /\n {8}run: \|\n {10}(export RTG_TOETSBRON=[^\n]+)\n {10}(node scripts\/pgtoetsen\.js)\n {8}env:\n/.exec(job);
+  assert.ok(run, 'ci.yml heeft nog de vorm die deze toets leest');
+  assert.equal(laag.stappen.length, 1);
+  const [, [cmd, args, env, werkmap]] = laag.stappen[0];
+  assert.equal(cmd, 'bash');
+  assert.deepEqual(args, ['-e', '-c', run[1] + '\nexec "$0" "$@"', process.execPath, 'scripts/pgtoetsen.js'],
+    'het run-blok letterlijk met bash -e, en de toetsen met de node van de Slotsuite');
+  assert.equal(werkmap, undefined, 'in de repository, zoals in de keten in de checkout');
+  const { RTG_TOETSDUUR: ciDuur, ...ciEnv } = stapOmgevingUit(job, run[2]);
+  assert.equal(ciDuur, '${{ github.workspace }}/.toetsduur');
+  const { RTG_TOETSDUUR: duur, PATH: pad, ...rest } = env;
+  assert.deepEqual(rest, Object.fromEntries(Object.entries(ciEnv).map(([k, v]) => [k, v.split('${{ github.workspace }}').join(WORTEL)])),
+    'de omgeving van de stap, met alleen de werkruimte ingevuld');
+  assert.equal(rest.RTG_EIS_INFRA, 'pg,redis', 'een ontbrekende database laat een toets zakken in plaats van overslaan');
+  assert.equal(rest.NODE_OPTIONS, '--require "' + WORTEL + '/test/toetsnaam.js"');
+  assert.ok(pad.startsWith(path.dirname(process.execPath) + path.delimiter), 'node in het blok is de node van de Slotsuite');
+  assert.ok(path.isAbsolute(duur) && !duur.startsWith(WORTEL + path.sep) && !fs.existsSync(duur), 'een nieuwe duurmeting buiten de repository');
+  assert.deepEqual(laag.vers, [duur], 'in een verse map: het register groeit door (O_APPEND)');
+  assert.equal(path.basename(duur), 'pg.toetsduur');
+  assert.ok(!JSON.stringify(laag).includes('--mag-overslaan'), 'nergens overslaan');
+});
+
+test('de PostgreSQL-laag volgt ci.yml en weigert wat hij niet als de keten kan draaien', () => {
+  const slot = require('../scripts/slotsuite');
+  assert.equal(typeof slot.postgresVanKeten, 'function', 'de Slotsuite leidt haar PostgreSQL-laag niet af uit ci.yml');
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8');
+  const ronde = path.join(os.tmpdir(), 'rtg-pg-proef');
+  const vervang = (van, naar, tekst) => {
+    const t = tekst || bron;
+    assert.equal(t.split(van).length, 2, 'precies een keer in ci.yml: ' + van);
+    return t.replace(van, () => naar);
+  };
+  const pg = slot.postgresVanKeten(bron, ronde);
+  assert.deepEqual(pg.vers, [path.join(ronde, 'pg.toetsduur')]);
+  const keuringen = '    timeout-minutes: 20\n    services:\n      postgres:\n        image: postgres:16-alpine\n';
+  assert.equal(slot.postgresVanKeten(vervang(keuringen, keuringen.replace('16-alpine', '19-alpine')), ronde).diensten[0].image, 'postgres:19-alpine',
+    'een ander image in ci.yml is hier een ander image, zonder dat iemand iets overtypt');
+  const stap = '          node scripts/pgtoetsen.js\n';
+  const env = '          RTG_EIS_INFRA: pg,redis\n';
+  for (const [naam, tekst, fout] of [
+    ['twee stappen', vervang('      - name: De duurmeting van PostgreSQL bewaren\n',
+      '      - run: node scripts/pgtoetsen.js\n      - name: De duurmeting van PostgreSQL bewaren\n'), /2 stappen/],
+    ['een dienst met credentials', vervang(keuringen, keuringen + '        credentials:\n          username: x\n'), /diensten/],
+    ['een database die de job niet start', vervang('@localhost:5432/rtgtest', '@localhost:5433/rtgtest'), /niet start/],
+    ['een database op een andere machine', vervang('@localhost:5432/rtgtest', '@db.voorbeeld:5432/rtgtest'), /niet start/],
+    ['een andere expressie in de omgeving', vervang('--require "${{ github.workspace }}/test/toetsnaam.js"', '--require "${{ runner.temp }}/x.js"'), /kan hier niet draaien/],
+    ['een duurmeting buiten de werkruimte', vervang('RTG_TOETSDUUR: ${{ github.workspace }}/.toetsduur', 'RTG_TOETSDUUR: /tmp/pg.toetsduur'), /duurmeting/],
+    ['een extra regel in het blok', vervang(stap, '          echo tussendoor\n' + stap), /run-blok/],
+    ['een export uit iets anders', vervang('export RTG_TOETSBRON="$(node -p \'require("./scripts/lib/meetbron").bron()\')"', 'export RTG_TOETSBRON="$HOME"'), /run-blok/],
+    ['overslaan zonder database', vervang(stap, '          node scripts/pgtoetsen.js --mag-overslaan\n'), /mag-overslaan/],
+    ['een eigen werkmap', vervang(env, env + '        working-directory: server\n'), /0 stappen/],
+    ['een eigen shell', vervang(env, env + '        shell: sh\n'), /run-blok/],
+    ['een voorwaarde op de stap', vervang('      - name: PostgreSQL-integratietests (elk in een eigen database)\n',
+      '      - name: PostgreSQL-integratietests (elk in een eigen database)\n        if: failure()\n'), /voorwaarde/],
+    ['de naam van de export ook in de omgeving', vervang(env, env + '          RTG_TOETSBRON: vast\n'), /zelf/],
+    ['een browser in de job', vervang('      - name: Codeafspraken (check.js)\n', '      - run: node scripts/browserinstall.js\n      - name: Codeafspraken (check.js)\n'), /voorziening/],
+    ['een job zonder diensten', vervang(keuringen, keuringen.replace('services', 'servicez')), /dienst/]
+  ]) assert.throws(() => slot.postgresVanKeten(tekst, ronde), fout, naam);
+});
+
+/* DE DIENSTEN STAAN ER VOOR DE STAP EN ZIJN ER NA DE STAP NIET MEER, ook als
+   de stap zakt. Start er een niet, dan zakt de laag en draait de stap niet. */
+test('de Slotsuite start de diensten van een laag voor zijn stappen, en ruimt ze op, ook als een stap zakt', () => {
+  const slot = require('../scripts/slotsuite');
+  const rapport = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
+  const voor = fs.readFileSync(rapport, 'utf8');
+  const proef = (exit, opties) => {
+    const nep = nepDocker({});
+    const merk = path.join(nep.map, 'gedraaid.json');
+    try {
+      const laag = { id: 'proef', naam: 'PROEF', hard: true, diensten: PROEFDIENSTEN(), stappen: [['stap', [process.execPath, ['-e',
+        'const fs = require("fs"); const s = JSON.parse(fs.readFileSync(' + JSON.stringify(nep.staatPad) + ', "utf8"));' +
+        'fs.writeFileSync(' + JSON.stringify(merk) + ', JSON.stringify({ gemaakt: s.gemaakt.length, weg: s.weg.length })); process.exit(' + exit + ')']]]] };
+      const code = slot.suite({ lagen: [laag], rapport: false, diensten: Object.assign({ docker: nep.docker, bezet: () => false }, opties) });
+      return { code, tijdens: fs.existsSync(merk) ? JSON.parse(fs.readFileSync(merk, 'utf8')) : null, na: nep.staat() };
+    } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
+  };
+  let p = proef(0);
+  assert.equal(p.code, 0);
+  assert.deepEqual(p.tijdens, { gemaakt: 2, weg: 0 }, 'tijdens de stap staan beide diensten er');
+  assert.deepEqual(p.na.weg.sort(), p.na.gemaakt.map(c => c.id).sort(), 'en daarna zijn ze weg');
+  p = proef(1);
+  assert.equal(p.code, 1, 'een gezakte stap laat de laag zakken');
+  assert.deepEqual(p.na.weg.sort(), p.na.gemaakt.map(c => c.id).sort(), 'en de diensten gaan toch weg');
+  p = proef(0, { bezet: () => true });
+  assert.equal(p.code, 1, 'een dienst die niet start, laat de laag zakken');
+  assert.equal(p.tijdens, null, 'en de stap draait niet');
+  assert.deepEqual(p.na.gemaakt, []);
+  assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
+});
+
+/* De ladder: pgtoetsen draait nu in de Slotsuite en telt lokaal. PostgreSQL en
+   Redis komen daarmee NIET in het referentieprofiel: de laag start ze zelf en
+   alleen voor haar eigen stap. Een rij van de lokale keten die ze vraagt
+   (`npm run afbouw:software` in release-image.yml) krijgt ze in geen enkele
+   ronde, en telde anders als lokaal op een database die er dan niet is. De
+   rij van ci.yml blijft in de lokale keten een rij van de keten (ketenwaarde):
+   die draait hem niet zelf, net als de benen van de testlaag. */
+test('de lokale keten en de ladder: pgtoetsen telt lokaal, en PostgreSQL en Redis komen niet in het profiel', () => {
+  const ci = require('../scripts/ci-lokaal');
+  const ladder = require('../scripts/bewijsladder');
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const laag = LAGEN.find(l => l.id === 'postgres');
+  assert.ok(laag, 'de Slotsuite heeft een PostgreSQL-laag');
+  const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  assert.deepEqual(rijen.filter(r => r.doel === 'scripts/pgtoetsen.js').map(r => [r.gat.werkstroom, r.stand, r.oordeel.soortReden]),
+    [['ci.yml', 'niet-lokaal', 'ketenwaarde']], 'de lokale keten draait hem niet zelf');
+  const uit = ladder.meet();
+  const m = (u, doel) => u.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
+  assert.equal(m(uit, 'scripts/pgtoetsen.js').lokaal, true, 'de PostgreSQL-toetsen draaien in de Slotsuite');
+  assert.ok(!uit.profiel.aanwezig.includes('postgres') && !uit.profiel.aanwezig.includes('redis'), uit.profiel.aanwezig.join(', '));
+  assert.equal(m(uit, 'npm run afbouw:software').lokaal, false, 'de afbouw krijgt geen database van de laag');
+  const zonder = ladder.meet({ lagen: LAGEN.filter(l => l !== laag) });
+  assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
+  assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), ['scripts/pgtoetsen.js']);
+  assert.deepEqual(zonder.profiel, uit.profiel, 'de laag eist docker, en dat stond er al');
 });

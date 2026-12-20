@@ -2079,6 +2079,22 @@ test('de lokale kwalificatie mag alleen op een schone, volle clone, met een dock
   assert.match(kwal.lokaalMag({ ...goed, ondiep: '' }), /ondiep/, 'wie het niet weet, telt niet als vol');
 });
 
+/* En in de keten zelf: lokaal() weigert een ondiepe clone (lokaalMag), dus een
+   job die de lokale route draait, checkt de hele geschiedenis uit. Sinds
+   141904f9 weigerde kwalificatie-lokaal.yml zo elke run: zijn checkout had geen
+   fetch-depth, en dan is de clone ondiep. */
+test('een job die de lokale kwalificatie draait, checkt de hele geschiedenis uit, anders weigert de route', () => {
+  const W = require('../scripts/lib/werkstroom');
+  const jobs = [];
+  for (const w of W.werkstromen()) for (const [id, job] of Object.entries((w.doc && w.doc.jobs) || {})) {
+    if (!(job.steps || []).some(s => /scripts\/kwalificatie\.js\b[^\n]*--lokaal/.test(String(s.run || '')))) continue;
+    const co = (job.steps || []).find(s => /^actions\/checkout@/.test(String(s.uses || '')));
+    jobs.push([w.bestand + '#' + id, co && String((co.with || {})['fetch-depth'])]);
+  }
+  assert.ok(jobs.some(([j]) => j === 'kwalificatie-lokaal.yml#lokaal'), JSON.stringify(jobs));
+  for (const [j, diepte] of jobs) assert.equal(diepte, '0', j + ' checkt ondiep uit, en dan weigert kwalificatie.js --lokaal');
+});
+
 test('de lokale keten en de ladder: pgtoetsen telt lokaal, en PostgreSQL en Redis komen niet in het profiel', () => {
   const ci = require('../scripts/ci-lokaal');
   const ladder = require('../scripts/bewijsladder');

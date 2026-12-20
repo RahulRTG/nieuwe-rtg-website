@@ -268,7 +268,11 @@ test('geen rij telt als lokaal op een voorziening buiten het profiel, ook niet w
   for (const r of rijen) if (['draait', 'gedekt', 'dubbel'].includes(r.stand))
     for (const v of r.gat.voorzieningen || [])
       assert.ok(profiel.has(v), r.gat.werkstroom + ':' + r.gat.regel + ' telt als lokaal op ' + v + ', buiten het profiel');
-  /* De afbouw vraagt PostgreSQL en Redis, en die eist geen laag. */
+  /* De afbouw vraagt PostgreSQL en Redis, en die eist geen laag: het plan
+     telt zijn rij dus niet. Lokaal is hij alleen via de lange route van de
+     kwalificatie, die de diensten van zijn job zelf start
+     (scripts/kwalificatie.js, speel); zonder --afbouw in die laag is hij van
+     de keten, ook op een machine met PostgreSQL en Redis. */
   const afbouw = rijen.filter(r => r.doel === 'npm run afbouw:software');
   assert.ok(afbouw.length, 'de afbouw staat in de keten');
   for (const r of afbouw) {
@@ -276,8 +280,21 @@ test('geen rij telt als lokaal op een voorziening buiten het profiel, ook niet w
     assert.match(r.waarom, /postgres valt buiten het referentieprofiel/);
     assert.match(r.waarom, /redis valt buiten het referentieprofiel/);
   }
-  assert.equal(uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'npm run afbouw:software').lokaal, false);
+  const mech = u => u.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'npm run afbouw:software');
+  assert.equal(mech(uit).lokaal, true);
+  const LAGEN = require('../scripts/slotsuite.js').LAGEN;
+  assert.deepEqual(require('../scripts/bewijsladder').kwalificatieRoute(LAGEN).doelen.has('npm run afbouw:software'), true);
+  assert.deepEqual(require('../scripts/kwalificatie').lokaalRoute(require('path').join(__dirname, '..'),
+    { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }).diensten.map(d => d.naam).sort(),
+  ['postgres', 'redis'], 'de route start de diensten zelf');
+  assert.equal(mech(meet({ lagen: zonderAfbouw(LAGEN) })).lokaal, false, 'zonder de lange route telt het profiel de afbouw niet');
 });
+
+/* De Slotsuite zonder de lange route van de kwalificatie (geen --afbouw). */
+function zonderAfbouw(lagen) {
+  return lagen.map(l => l.id !== 'kwalificatie' ? l : Object.assign({}, l, {
+    stappen: l.stappen.map(s => [s[0], [s[1][0], s[1][1].filter(a => a !== '--afbouw')].concat(s[1].slice(2))].concat(s.slice(2))) }));
+}
 
 /* HET PROFIEL KOMT UIT DE SLOTSUITE, en alleen uit haar harde lagen: zonder een
    laag die niet hard is, slaagt de ronde toch. PostgreSQL en Redis tellen pas
@@ -292,10 +309,15 @@ test('het profiel is wat de harde lagen van de Slotsuite eisen, en het staat in 
   const zacht = { id: 'pg', naam: 'PG', hard: false, eist: ['postgres', 'redis'] };
   const afbouw = u => u.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'npm run afbouw:software').lokaal;
   assert.deepEqual(meet({ lagen: LAGEN.concat([zacht]) }).profiel, uit.profiel, 'een laag die niet hard is, telt niet');
-  const hard = meet({ lagen: LAGEN.concat([{ ...zacht, hard: true }]) });
+  /* Zonder de lange kwalificatie, die de afbouw al met haar eigen diensten
+     speelt: dan is het profiel de enige weg. */
+  const kort = meet({ lagen: zonderAfbouw(LAGEN) });
+  assert.equal(afbouw(kort), false);
+  assert.equal(afbouw(meet({ lagen: zonderAfbouw(LAGEN).concat([zacht]) })), false, 'ook niet met een laag die niet hard is');
+  const hard = meet({ lagen: zonderAfbouw(LAGEN).concat([{ ...zacht, hard: true }]) });
   assert.deepEqual(hard.profiel.aanwezig, verwacht.concat(['postgres', 'redis']).sort());
   assert.equal(afbouw(hard), true, 'met een harde laag die PostgreSQL en Redis eist, telt de afbouw wel');
-  assert.equal(hard.telling.alleenKeten, uit.telling.alleenKeten - 1);
+  assert.equal(hard.telling.alleenKeten, kort.telling.alleenKeten - 1);
   const inhoud = require('../scripts/bewijsladder').registerInhoud(uit, { commit: 'abc1234', op: '2026-12-20T00:00:00.000Z' });
   assert.deepEqual(inhoud.stempel, { commit: 'abc1234', op: '2026-12-20T00:00:00.000Z', profiel: uit.profiel });
   assert.equal(inhoud.profiel, undefined, 'een keer, in het stempel');

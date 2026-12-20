@@ -392,6 +392,8 @@ function standVan(mechanismen) {
        doet (DEELS_LOKAAL), de rijen van die job: daar zegt zijn eigen grens
        wat ontbreekt, ook een rij die het plan `gedekt` noemt omdat de
        Slotsuite hetzelfde script draait.
+     - een rij die de route van de kwalificatie in dezelfde vorm speelt
+       (kwalificatieRoute, hieronder), ook bij een ander doel.
    Een rij `informatief` telt niet: de keten zakt er zelf niet op (`|| true`),
    er valt lokaal dus geen oordeel te missen. `overgeslagen` evenmin: dat is
    --alleen of --zonder, een keuze en geen grens.
@@ -407,8 +409,31 @@ function standVan(mechanismen) {
    per job ook een keer, soort `standaard`, met elke invoer en zijn waarde. */
 const NIET_HIER = ['niet-lokaal', 'voorziening'];
 const DEELS_LOKAAL = {
-  'scripts/kwalificatie.js': () => ({ werkstroom: 'release-image.yml', job: 'image', grens: require('./kwalificatie').lokaalGrens(WORTEL) })
+  'scripts/kwalificatie.js': route => ({ werkstroom: 'release-image.yml', job: 'image',
+    grens: require('./kwalificatie').lokaalGrens(WORTEL, { afbouw: !!(route && route.afbouw) }) })
 };
+
+/* DE ROUTE VAN DE KWALIFICATIE (stap 17). Een laag die scripts/kwalificatie.js
+   --lokaal draait, speelt de stappen van zijn route (lokaalRoute) zoals de job
+   `image` van release-image.yml ze draait: dezelfde opdracht met alleen de
+   ketenwaarden ingevuld, de omgeving van de stap, en met --afbouw de diensten
+   van de job. Die rijen draaien hier dus in dezelfde vorm, ook als hun doel
+   een ander script is (het herstel met het back-upimage, de afbouw). Wat de
+   route niet speelt (een geheim, een script dat de runner leest, de
+   publicatie), blijft van de keten; dat weigert de route zelf, en een route
+   die niet af te leiden is, laat deze meter zakken. Welke route, staat in de
+   argumenten van de laag: zonder --afbouw de korte. De rijen komen uit
+   dezelfde lezer als het plan (werkstroom.js, poortenVan); dat ze daar ook zo
+   staan, rekent test/ketenlokaal.test.js na. */
+const ROUTEWAARDEN = { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' };
+function kwalificatieRoute(lagen) {
+  const args = (lagen || []).flatMap(l => l.stappen || []).map(s => (s && s[1] && s[1][1]) || [])
+    .find(a => a[0] === 'scripts/kwalificatie.js' && a.includes('--lokaal'));
+  if (!args) return null;
+  const afbouw = args.includes('--afbouw');
+  const stappen = require('./kwalificatie').lokaalRoute(WORTEL, ROUTEWAARDEN, { afbouw }).stappen.filter(s => s.doel);
+  return { afbouw, doelen: new Set(stappen.map(s => s.doel)), gelijk: stappen.map(s => 'release-image.yml:' + s.regel + ' ' + s.doel) };
+}
 function gelijkvormVan(lagen) {
   const uit = new Set();
   for (const laag of lagen || []) for (const stap of laag.stappen || []) {
@@ -417,9 +442,9 @@ function gelijkvormVan(lagen) {
   }
   return uit;
 }
-function lokaalNietVan(doel, lokaal, rijen, gelijk) {
+function lokaalNietVan(doel, lokaal, rijen, gelijk, route) {
   if (!lokaal) return [];
-  const eigen = DEELS_LOKAAL[doel] ? DEELS_LOKAAL[doel]() : null;
+  const eigen = DEELS_LOKAAL[doel] ? DEELS_LOKAAL[doel](route) : null;
   const plek = r => r.gat.werkstroom + ':' + r.gat.regel;
   const vanEigen = r => !!eigen && r.gat.werkstroom === eigen.werkstroom && r.gat.job === eigen.job;
   const uit = rijen.filter(r => r.doel === doel && NIET_HIER.includes(r.stand) && !gelijk.has(plek(r) + ' ' + doel) && !vanEigen(r))
@@ -504,9 +529,12 @@ function meet(opties) {
     for (const x of h) lijst.push({ rij: rij.gat.werkstroom + ':' + rij.gat.regel, naam: x.naam, atoom: x.atoom, waarde: x.waarde, vorm: x.vorm });
     herleidingen.set(rij.doel, lijst);
   }
+  const gelijk = gelijkvormVan(lagen);
+  const route = kwalificatieRoute(lagen);
+  for (const d of route ? route.doelen : []) { lokaalBereikbaar.add(d); onherleid.add(d); }
+  for (const g of route ? route.gelijk : []) gelijk.add(g);
   for (const r of keten.values()) if (lokaalBereikbaar.has(r.doel)) r.lokaal = true;
   const alleenHerleid = new Set([...herleidingen.keys()].filter(d => !onherleid.has(d)));
-  const gelijk = gelijkvormVan(lagen);
 
   const gebruikt = new Set();
   const sporten = LADDER.map(sport => {
@@ -518,7 +546,7 @@ function meet(opties) {
       const m = { doel: r.doel, lokaal: !!r.lokaal, keten: [...r.keten].sort(),
         aanleiding: [...r.aanleiding].sort(), register: bewijs.register, stempel: bewijs.stempel, grond: bewijs.grond };
       if ((bewijs.verouderdTegen || []).length) m.verouderdTegen = bewijs.verouderdTegen;
-      const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk);
+      const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk, route);
       if (niet.length) m.lokaalNiet = niet;
       if (r.lokaal && herleidingen.has(r.doel)) {
         m.herleiding = herleidingen.get(r.doel);
@@ -568,7 +596,9 @@ function meet(opties) {
       'in zijn geheel herspeelt (scripts/lib/jobreplay.js), draait op HEAD: de kandidaat is daar de workflowrevisie, en dat staat per mechanisme ' +
       'in `lokaalNiet` (soort `kandidaat`); een invoer heeft er zijn standaardwaarde, en ook dat staat in `lokaalNiet` (soort `standaard`). Het getal hangt niet af van de machine: ' +
       'een voorziening telt als aanwezig als een harde laag van de Slotsuite haar eist (`profiel`, uit `eist` in scripts/slotsuite.js), ' +
-      'ook waar ze hier ontbreekt; PostgreSQL en Redis eist geen laag en tellen dus niet. `npm run ci:lokaal` peilt de machine wel echt. ' +
+      'ook waar ze hier ontbreekt; PostgreSQL en Redis eist geen laag en tellen dus niet in het profiel. De lange route van de kwalificatie ' +
+      '(scripts/kwalificatie.js --lokaal --afbouw in de Slotsuite) speelt de rijen van de job `image` tot de na-controle in dezelfde vorm en ' +
+      'start daarvoor zelf de diensten van die job; die rijen tellen zo, ook de afbouw. `npm run ci:lokaal` peilt de machine wel echt. ' +
       'Een gestempeld register dat ouder is ' +
       'dan een register dat zijn meter leest (`verouderdTegen`), draagt een sport niet. En er staat met opzet geen samengesteld eindoordeel ' +
       'onder deze tabel (KEURING.md par. 5).',
@@ -613,7 +643,7 @@ function registerInhoud(uitslag, stempel) {
   return Object.assign({ stempel: Object.assign({}, stempel, { profiel }) }, rest);
 }
 
-module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, registerInhoud };
+module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, registerInhoud, kwalificatieRoute };
 
 /* ==========================================================================
    DE UITVOER

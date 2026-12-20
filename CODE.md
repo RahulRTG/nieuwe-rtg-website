@@ -135,7 +135,7 @@ bronboom aflopen (dat doet `SCHRIJFANALYSE.json`) maar het de **router** vragen 
 wat de server werkelijk aanbiedt — en daar de plek in de bron bij zoeken.
 
 <!--getal:routebron.vergeleken-->4915<!--/getal--> routes kennen beide wegen (was 32), <!--getal:routebron.gelijk-->4896<!--/getal--> geven hetzelfde bestand,
-**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->18<!--/getal--> verschil dat er geen is.
+**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->19<!--/getal--> verschil dat er geen is.
 
 Dat ene verschil is de opbrengst van de hele oefening. `POST /api/auth/me` staat
 volgens de router in `inlog-pas.js` en volgens `SCHRIJFANALYSE.json` in

@@ -440,18 +440,8 @@ function plan(opties) {
     }
     /* De invoer van een eerdere stap in deze job die hier niet in de reeks
        draait (zie schrijvers() hierboven). */
-    const producent = uit.concat(weggevallen).filter(p => jobVan(p.gat) === jobVan(gat) && p.stand !== 'draait')
-      .map(p => ({ p, registers: schrijftRegisters(p.gat).filter(r => leestRegister(rij.doel, r)) }))
-      .filter(x => x.registers.length);
-    if (producent.length) {
-      rij.stand = 'voorziening';
-      rij.producent = producent.map(x => ({ rij: x.p.gat.werkstroom + ':' + x.p.gat.regel, doel: x.p.gat.doel,
-        stand: x.p.stand, registers: x.registers }));
-      rij.waarom = 'producent niet in deze reeks: ' + producent.map(x => x.p.gat.werkstroom + ':' + x.p.gat.regel + ' (' +
-        x.p.naam + ', ' + x.p.stand + ') schrijft in de keten ' + x.registers.join(', ') + ' vlak voor deze stap').join('; ') +
-        '; hier zou hij de vorige stand lezen';
-      uit.push(rij); continue;
-    }
+    const producent = producentenVan(rij, uit.concat(weggevallen).filter(p => jobVan(p.gat) === jobVan(gat)));
+    if (producent.length) { zonderProducent(rij, producent); uit.push(rij); continue; }
     /* EEN PRODUCENT DIE HIER WEL DRAAIT, MAAR OP EEN VUILE CODEBOOM. Dan stempelt
        hij zijn register met boomVuil: true (scripts/lib/stempel.js), en in de
        keten, op een schone checkout, met false. De lezer leest hier dus een ander
@@ -485,9 +475,13 @@ function plan(opties) {
        haar eigen stand uit haar eigen voorzieningen. */
     const vorm = lv.vorm;
     if (vormen.has(vorm)) {
-      rij.stand = 'dubbel'; rij.waarom = 'zelfde vorm als ' + vormen.get(vorm); uit.push(rij); continue;
+      const tweeling = vormen.get(vorm);
+      rij.stand = 'dubbel'; rij.waarom = 'zelfde vorm als ' + tweeling.gat.werkstroom + ':' + tweeling.gat.regel;
+      // Niet opsombaar: een uitvoer van het plan neemt de tweeling niet in zijn geheel mee.
+      Object.defineProperty(rij, 'tweeling', { value: tweeling });
+      uit.push(rij); continue;
     }
-    vormen.set(vorm, gat.werkstroom + ':' + gat.regel);
+    vormen.set(vorm, rij);
     rij.stand = 'draait';
     uit.push(rij);
   }
@@ -551,21 +545,67 @@ function plan(opties) {
     return (a.gat.regel - b.gat.regel) || (plek.get(a) - plek.get(b));
   });
   ordenen();
-  /* Alleen bij een kring: een lezer na een job die zijn register al schreef. */
-  let kring = false;
-  for (const [i, r] of uit.entries()) {
-    if (r.stand !== 'draait') continue;
-    const eerder = uit.slice(0, i).filter(w => w.stand === 'draait' && groep(w) !== groep(r));
-    const vers = eerder.map(w => ({ w, regs: schrijftRegisters(w.gat).filter(reg => leestRegister(r.doel, reg)) })).filter(x => x.regs.length);
-    if (!vers.length) continue;
-    r.stand = 'voorziening';
-    r.producent = vers.map(x => ({ rij: x.w.gat.werkstroom + ':' + x.w.gat.regel, doel: x.w.gat.doel, stand: 'draait', registers: x.regs }));
-    r.waarom = 'een andere job schrijft ' + [...new Set(vers.flatMap(x => x.regs))].join(', ') + ' eerder in deze ronde (' +
-      vers.map(x => x.w.gat.werkstroom + ':' + x.w.gat.regel).join(', ') + '); de keten leest hier de ingecheckte versie';
-    kring = true;
-  }
-  if (kring) ordenen();
+  if (herzie(uit)) ordenen();
   return uit;
+}
+
+/* Wat een rij in deze job eerder schrijft en hij leest, terwijl die eerdere rij
+   hier niet in de reeks draait. */
+function producentenVan(rij, eerder) {
+  return eerder.filter(p => p.stand !== 'draait')
+    .map(p => ({ p, registers: schrijftRegisters(p.gat).filter(r => leestRegister(rij.doel, r)) }))
+    .filter(x => x.registers.length);
+}
+function zonderProducent(rij, producent) {
+  rij.stand = 'voorziening';
+  rij.producent = producent.map(x => ({ rij: x.p.gat.werkstroom + ':' + x.p.gat.regel, doel: x.p.gat.doel,
+    stand: x.p.stand, registers: x.registers }));
+  rij.waarom = 'producent niet in deze reeks: ' + producent.map(x => x.p.gat.werkstroom + ':' + x.p.gat.regel + ' (' +
+    x.p.naam + ', ' + x.p.stand + ') schrijft in de keten ' + x.registers.join(', ') + ' vlak voor deze stap').join('; ') +
+    '; hier zou hij de vorige stand lezen';
+}
+
+/* DE REGELS DIE OP EEN ANDERE RIJ LEUNEN, TOT ER NIETS MEER VERANDERT.
+
+   De kringregel zette achteraf een draaiende lezer op `voorziening`, en wat in
+   het plan op die rij leunde, bleef staan: een `dubbel` naast deze tweeling
+   bleef dubbel (en de bewijsladder telde die vorm als lokaal, terwijl hij
+   nergens draaide), en een latere stap in dezelfde job die zijn register las,
+   bleef draaien en las hier de ingecheckte versie. Hetzelfde na de hercontrole
+   in voerUit(). Daarom drie regels in een lus tot een vast punt:
+     dubbel     een dubbel waarvan de tweeling niet draait, draait ook niet;
+     producent  een rij na een stap in zijn job die hier niet draait en
+                schrijft wat hij leest (dezelfde regel als in het plan);
+     kring      een lezer na een andere job die zijn register al schreef.
+   Een rij gaat alleen van draaien of dubbel naar `voorziening`, nooit terug,
+   dus de lus stopt. `vast` zijn de rijen die al gedraaid hebben. */
+function herzie(uit, vast) {
+  const groep = r => r.gat.werkstroom + ' / ' + r.gat.job;
+  let ooit = false;
+  for (let veranderd = true; veranderd;) {
+    veranderd = false;
+    for (const [i, r] of uit.entries()) {
+      if ((vast && vast.has(r)) || (r.stand !== 'draait' && r.stand !== 'dubbel')) continue;
+      if (r.stand === 'dubbel' && r.tweeling && r.tweeling.stand !== 'draait') {
+        r.stand = 'voorziening';
+        r.waarom = 'de tweeling ' + r.tweeling.gat.werkstroom + ':' + r.tweeling.gat.regel + ' draait hier niet: ' + r.tweeling.waarom;
+        veranderd = true; continue;
+      }
+      const producent = producentenVan(r, uit.filter(p => groep(p) === groep(r) && p.gat.regel < r.gat.regel));
+      if (producent.length) { zonderProducent(r, producent); veranderd = true; continue; }
+      if (r.stand !== 'draait') continue;
+      const vers = uit.slice(0, i).filter(w => w.stand === 'draait' && groep(w) !== groep(r))
+        .map(w => ({ w, regs: schrijftRegisters(w.gat).filter(reg => leestRegister(r.doel, reg)) })).filter(x => x.regs.length);
+      if (!vers.length) continue;
+      r.stand = 'voorziening';
+      r.producent = vers.map(x => ({ rij: x.w.gat.werkstroom + ':' + x.w.gat.regel, doel: x.w.gat.doel, stand: 'draait', registers: x.regs }));
+      r.waarom = 'een andere job schrijft ' + [...new Set(vers.flatMap(x => x.regs))].join(', ') + ' eerder in deze ronde (' +
+        vers.map(x => x.w.gat.werkstroom + ':' + x.w.gat.regel).join(', ') + '); de keten leest hier de ingecheckte versie';
+      veranderd = true;
+    }
+    ooit = ooit || veranderd;
+  }
+  return ooit;
 }
 
 function duur(ms) {
@@ -714,6 +754,7 @@ function voerUit(rijen, opties) {
   const log = o.log || (t => console.log(t));
   const schrijf = o.log || (t => process.stdout.write(t));
   const boek = o.boek || { poorten: {} };
+  const vast = new Set();
   let gezakt = 0, gedraaid = 0;
   let werkstroom = null;
   for (const rij of rijen) {
@@ -738,9 +779,12 @@ function voerUit(rijen, opties) {
       rij.stand = 'voorziening';
       rij.waarom = 'deze ronde maakte de boom vuil: ' + nuVuil.map(s => s.hoe).join('; ');
       log('  ' + rij.naam.padEnd(26) + K.geel + 'NIET GEDRAAID' + K.uit + K.dim + '  ' + rij.waarom + K.uit);
+      // Wat op deze rij leunde (een tweeling, een lezer later in de job), draait nu ook niet.
+      herzie(rijen, vast);
       continue;
     }
     schrijf('  ' + rij.naam.padEnd(26));
+    vast.add(rij);
     const r = doe(rij, o.wortel);
     gedraaid++;
     boek.poorten[rij.sleutel] = { ms: r.ms, uitslag: r.ok ? 'staat' : 'gezakt', gemeten: new Date().toISOString(), opdracht: rij.opdracht };

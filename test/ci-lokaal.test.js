@@ -1366,6 +1366,75 @@ test('een job die een register schrijft, draait na de lezers van dat register in
   } finally { fs.rmSync(kring, { recursive: true, force: true }); }
 });
 
+/* NA DE KRING OPNIEUW: DE TWEELING EN DE LEZER IN DEZELFDE JOB. De kringregel
+   zette een draaiende lezer achteraf op `voorziening`, en wat op die rij leunde
+   bleef staan. Twee fixtures van de derde tegenkeuring: een `dubbel` naast de
+   gedegradeerde rij bleef dubbel (en meetronde telde op de ladder als lokaal,
+   terwijl hij nergens draaide), en een latere stap in dezelfde job die
+   POORTWACHT.json leest, bleef draaien. */
+test('na de kring draait ook de tweeling niet, en ook de lezer na de gedegradeerde stap niet', t => {
+  t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
+  const kop = naam => ['name: ' + naam, 'on:', '  pull_request:', 'jobs:'];
+  const x = [...kop('x'), '  matrix:', '    steps:', '      - run: npm run bewijsmatrix:vast'];
+  const y = [...kop('y'), '  ronde:', '    steps:', '      - run: npm run meetronde -- --alleen=poortwacht'];
+  const z = [...kop('z'), '  tweeling:', '    steps:', '      - run: npm run meetronde -- --alleen=poortwacht'];
+  const een = fixtureMap({ 'x.yml': x, 'y.yml': y, 'z.yml': z });
+  const twee = fixtureMap({ 'x.yml': x, 'y.yml': [...y, '      - run: node scripts/vertrouwen.js'] });
+  const stand = rijen => Object.fromEntries(rijen.map(r => [r.gat.werkstroom + ':' + r.gat.regel, r.stand]));
+  const lokaalTelt = rijen => [...new Set(rijen.filter(r => TELT_LOKAAL.includes(r.stand)).map(r => r.doel))];
+  try {
+    let rijen = lokaal.plan({ map: een, gedekt: new Set() });
+    assert.deepEqual(stand(rijen), { 'x.yml:7': 'draait', 'y.yml:7': 'voorziening', 'z.yml:7': 'voorziening' });
+    assert.match(rijen.find(r => r.gat.werkstroom === 'y.yml').waarom, /een andere job schrijft BEWIJSMATRIX\.json eerder in deze ronde \(x\.yml:7\)/);
+    assert.match(rijen.find(r => r.gat.werkstroom === 'z.yml').waarom, /^de tweeling y\.yml:7 draait hier niet: een andere job schrijft/);
+    assert.deepEqual(lokaalTelt(rijen), ['scripts/bewijsmatrix.js'], 'meetronde draait nergens, dus telt hij nergens');
+
+    rijen = lokaal.plan({ map: twee, gedekt: new Set() });
+    assert.deepEqual(stand(rijen), { 'x.yml:7': 'draait', 'y.yml:7': 'voorziening', 'y.yml:8': 'voorziening' });
+    const lezer = rijen.find(r => r.gat.regel === 8);
+    assert.match(lezer.waarom, /^producent niet in deze reeks: y\.yml:7 \(meetronde, voorziening\) schrijft in de keten POORTWACHT\.json/);
+    assert.deepEqual(lezer.producent.map(p => [p.rij, p.registers]), [['y.yml:7', ['POORTWACHT.json']]]);
+    assert.deepEqual(lokaalTelt(rijen), ['scripts/bewijsmatrix.js']);
+  } finally { for (const m of [een, twee]) fs.rmSync(m, { recursive: true, force: true }); }
+});
+
+/* Hetzelfde tijdens de ronde: de hercontrole zet een herleide schrijver op
+   `voorziening` omdat een eerdere poort de boom vuil maakte. Zijn tweeling in
+   een andere werkstroom en de lezer na hem in zijn job draaien dan ook niet. */
+test('na de hercontrole in de ronde draaien de tweeling en de lezer van de gedegradeerde stap ook niet', t => {
+  t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
+  const { repo, weg } = wegwerpRepo();
+  const herleid = ['        env:', '          RTG_BASIS: ' + BASIS_SHA];
+  const map = fixtureMap({
+    'reeks.yml': ['on:', '  push:', 'jobs:',
+      '  los:', '    steps:', '      - run: node scripts/ci-keten.js',
+      '  keur:', '    steps:', '      - run: npm run activering:vast', ...herleid, '      - run: npm run wekkers:vast'],
+    'tweeling.yml': ['on:', '  push:', 'jobs:', '  tweeling:', '    steps:', '      - run: npm run activering:vast', ...herleid] });
+  try {
+    const register = path.join(map, 'nep.cilokaal');
+    const poorten = {};
+    for (const r of lokaal.plan({ map, alle: true, gedekt: new Set(), wortel: repo }))
+      poorten[r.sleutel] = { ms: r.gat.job === 'los' ? 1 : 400000 };
+    fs.writeFileSync(register, JSON.stringify({ poorten }));
+    const rijen = lokaal.plan({ map, alle: true, gedekt: new Set(), register, wortel: repo });
+    const stand = () => rijen.map(r => r.gat.job + ':' + r.naam + ':' + r.stand);
+    assert.deepEqual(stand(), ['los:ci-keten:draait', 'keur:activering:draait', 'keur:wekkers:draait', 'tweeling:activering:dubbel']);
+    const gedraaid = [];
+    lokaal.voerUit(rijen, { wortel: repo, log: () => {}, draai: rij => {
+      gedraaid.push(rij.gat.job + ':' + rij.naam);
+      fs.writeFileSync(path.join(repo, 'los.txt'), 'x\n');
+      return { ok: true, code: 0, uit: '', ms: 1 };
+    } });
+    assert.deepEqual(gedraaid, ['los:ci-keten']);
+    assert.deepEqual(stand(), ['los:ci-keten:draait', 'keur:activering:voorziening', 'keur:wekkers:voorziening', 'tweeling:activering:voorziening']);
+    assert.match(rijen[2].waarom, /^producent niet in deze reeks: reeks\.yml:\d+ \(activering, voorziening\) schrijft in de keten ACTIVERING\.json/);
+    assert.match(rijen[3].waarom, /^de tweeling reeks\.yml:\d+ draait hier niet: deze ronde maakte de boom vuil/);
+  } finally {
+    weg();
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+});
+
 /* EEN JOB MET EEN SCHONE CHECKOUT GAAT VOOR EEN JOB DIE SCHRIJFT. De herleide
    deltapoort keurt de commit alleen op een boom zonder nieuw werk; een goedkopere
    job die eerst een register schrijft, maakt die boom vuil. De toets daarvoor

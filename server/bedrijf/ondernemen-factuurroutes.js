@@ -6,9 +6,11 @@ module.exports = sctx => {
   const bank = require('./ondernemen-bank')(sctx, factuur);
   const herinnering = require('./ondernemen-herinnering')(sctx, factuur, poort);
   const stuur = (res, r) => res.status(r.status || 200).json(r);
-  function poort(req, res, schrijf) {
+  function poort(req, res, schrijf, { geenQuotum = false } = {}) {
     res.set('Cache-Control', 'private, no-store');
-    const g = werkPoort(req, res); if (!g) return null;
+    // Interne voorcontrole: dezelfde rechten, zonder het verzoek of quotum te wijzigen.
+    const verzoek = geenQuotum ? Object.assign(Object.create(Object.getPrototypeOf(req)), req, { geenQuotum: true }) : req;
+    const g = werkPoort(verzoek, res); if (!g) return null;
     const rechten = ['project', 'klant', 'geld', ...(schrijf ? ['geld.goedkeuren'] : [])];
     if (g.directie || g.l.extern || (schrijf && g.alleenLezen) || !rechten.every(r => g.rechten.includes(r))) {
       stuur(res, { ...V.fout('Factureren vraagt een persoonlijk bevoegd account en actuele financiële rechten.', 403), recht: rechten.join('+') }); return null;
@@ -21,7 +23,7 @@ module.exports = sctx => {
   app.post('/api/bedrijf/ondernemen/factuur/boek', async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
     const vooraf = Object.assign(Object.create(Object.getPrototypeOf(req)), req, { geenQuotum: true });
-    if (!poort(vooraf, res, true)) return;
+    if (!poort(req, res, true, { geenQuotum: true })) return;
     const b = (Object.hasOwn(req, 'body') && req.body) || {};
     const productie = sctx.productieIdentiteit?.productie || process.env.NODE_ENV === 'production';
     const keuze = req.werkosContext && JSON.stringify([req.werkosContext.werkruimte?.code,

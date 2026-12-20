@@ -636,3 +636,148 @@ test('Agenda: ticket huur en charter behouden hun eigen betaalactivatie bij een 
     assert.equal(p.boeking.status, 'aangevraagd'); assert.equal(p.boeking.paid, true);
   }
 });
+
+/* Betaalrail-tegenproeven: echte HTTP-routes, lokale testwallet en zaakgrootboek.
+   De bestaande accountfixture verleent alleen de testpas; keuring en opladen
+   lopen door hun bestaande routes. Dit bewijst geen externe providerbetaling,
+   crashherstel of capaciteit tussen verschillende serverprocessen. */
+let boekRailLidNummer = 0;
+async function boekRailLid() {
+  const naam = 'boekrail-' + (++boekRailLidNummer), email = naam + '@toets.example';
+  const reg = await api('/api/auth/register', { name: naam, email, phone: '0612345699',
+    password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  assert.equal(reg.status, 200, JSON.stringify(reg.body));
+  assert.equal(reg.body.state.user.tier, 'guest');
+  maakBetaaldRtgTestaccount(TMP, email);
+  const token = reg.body.token;
+  await require('./helper').keurLidGoed(base, token, reg.body.state.user.codename, '1990-01-01');
+  const voor = await api('/api/pay/overzicht', {}, token);
+  assert.equal(voor.status, 200); assert.equal(voor.body.saldo, 0, 'een eigen verse wallet');
+  const op = await api('/api/pay/oplaad', { centen: 20000, idem: naam + '-oplaad' }, token);
+  assert.equal(op.status, 200, JSON.stringify(op.body));
+  const na = await api('/api/pay/overzicht', {}, token);
+  assert.equal(na.status, 200); assert.equal(na.body.saldo, 20000, 'vulling staat werkelijk in het lokale grootboek');
+  return token;
+}
+async function boekRailVraag(token, serviceId = 'w1') {
+  const datum = agendaDatum();
+  await agendaUren({ tot: '10:00' });
+  const zet = await api('/api/supplier/settings', { ordersOpen: true, opties: { betaalVooraf: true } }, tok.SERENA);
+  assert.equal(zet.status, 200); assert.equal(zet.body.settings.opties.betaalVooraf, true);
+  const dienst = (await agendaBord()).aanbod.find(x => x.id === serviceId);
+  assert.ok(dienst && dienst.price > 0, 'de gekozen dienst staat in het echte aanbod van de zaak');
+  const slots = await api('/api/booking/slots', { supplierCode: 'SERENA', serviceId, date: datum }, token);
+  assert.equal(slots.status, 200); assert.deepEqual(slots.body.tijden, ['09:00']);
+  const r = await api('/api/booking/request', { supplierCode: 'SERENA', serviceId, date: datum,
+    time: '09:00', note: 'Eigen betaalrailaanvraag ' + datum }, token);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.boeking.price, dienst.price);
+  assert.equal(r.body.boeking.status, 'wacht-op-betaling'); assert.equal(r.body.boeking.paid, false);
+  return r.body.boeking;
+}
+async function boekRailStand(token, b) {
+  const [lidPay, zaakPay, punten, facturen, meldingen, mijn] = await Promise.all([
+    api('/api/pay/overzicht', {}, token), api('/api/supplier/pay/overzicht', {}, tok.SERENA),
+    api('/api/punten', {}, token), api('/api/supplier/facturen/mijn', {}, tok.SERENA),
+    api('/api/supplier/notifications', {}, tok.SERENA), api('/api/bookings/mine', {}, token)
+  ]);
+  for (const r of [lidPay, zaakPay, punten, facturen, meldingen, mijn])
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.ok(Number.isSafeInteger(lidPay.body.saldo) && Number.isSafeInteger(zaakPay.body.saldo));
+  assert.ok(Array.isArray(facturen.body.verkocht) && Array.isArray(meldingen.body.notifications));
+  return {
+    lidCenten: lidPay.body.saldo, zaakCenten: zaakPay.body.saldo,
+    lidGeld: lidPay.body.geschiedenis, zaakGeld: zaakPay.body.boekingen, punten: punten.body,
+    facturen: facturen.body.verkocht.filter(x => x.ref === b.ref),
+    meldingen: meldingen.body.notifications.filter(x => String(x.body || '').includes(b.wanneer)),
+    boeking: mijn.body.boekingen.find(x => x.ref === b.ref) || null
+  };
+}
+async function boekRailFactuur(token, b) {
+  const eind = Date.now() + 15000;
+  for (;;) {
+    const stand = await boekRailStand(token, b);
+    if (stand.facturen.length) return stand;
+    assert.ok(Date.now() < eind, 'de betaalde boeking krijgt een factuur op haar eigen referentie');
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+}
+function boekRailEenBetaling(voor, na, b) {
+  const centen = Math.round(b.price * 100);
+  assert.ok(centen > 0);
+  assert.equal(b.puntenKorting || 0, 0, 'de verse fixture heeft geen verzilverd tegoed');
+  assert.equal(b.regieKorting || 0, 0, 'deze zaak heeft in deze fixture geen ingestelde ledenkorting');
+  assert.equal(na.lidCenten, voor.lidCenten - centen, 'de wallet daalt exact met de gekozen dienstprijs');
+  assert.equal(na.zaakCenten, voor.zaakCenten + centen, 'de zaak ontvangt exact dezelfde dienstprijs');
+  const regels = na.zaakGeld.filter(x => x.ref === b.ref && x.naar === 'partner:SERENA');
+  assert.equal(regels.length, 1, 'precies één echte ontvangst op deze boekingsreferentie');
+  assert.equal(regels[0].centen, centen);
+}
+
+test('Agenda: betaalrail verplaatst de dienstprijs van de eigen wallet naar de zaak', async () => {
+  const token = await boekRailLid(), b = await boekRailVraag(token), voor = await boekRailStand(token, b);
+  assert.deepEqual(voor.facturen, []); assert.equal(voor.punten.saldo, 0);
+  const r = await api('/api/booking/pay', { ref: b.ref }, token);
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.boeking.paid, true);
+  assert.equal(r.body.boeking.status, 'aangevraagd', 'betaald is nog geen bevestiging door de professional');
+  const na = await boekRailStand(token, b);
+  boekRailEenBetaling(voor, na, r.body.boeking);
+  assert.equal(na.boeking.ref, b.ref); assert.equal(na.boeking.paid, true);
+  assert.equal(na.punten.saldo, Math.floor(b.price / 10));
+  assert.equal((await boekRailFactuur(token, b)).facturen.length, 1);
+});
+
+test('Agenda: betaalrail herhaling en een vreemde eigenaar voegen geen afschrijving of afhandeling toe', async () => {
+  const token = await boekRailLid(), ander = await boekRailLid(), b = await boekRailVraag(token);
+  const voor = await boekRailStand(token, b), vreemdVoor = await boekRailStand(ander, b);
+  assert.equal(vreemdVoor.boeking, null);
+  const fout = await api('/api/booking/pay', { ref: b.ref }, ander);
+  assert.equal(fout.status, 404); assert.equal(JSON.stringify(fout.body).includes(b.ref), false);
+  assert.deepEqual(await boekRailStand(token, b), voor, 'de vreemde sessie verandert ook een onbetaalde aanvraag niet');
+  assert.deepEqual(await boekRailStand(ander, b), vreemdVoor);
+  const betaald = await api('/api/booking/pay', { ref: b.ref }, token);
+  assert.equal(betaald.status, 200, JSON.stringify(betaald.body)); assert.equal(betaald.body.boeking.paid, true);
+  const eenmaal = await boekRailFactuur(token, b), vreemdEenmaal = await boekRailStand(ander, b);
+  assert.equal(eenmaal.facturen.length, 1);
+  const antwoorden = await Promise.all([
+    api('/api/booking/pay', { ref: b.ref }, token), api('/api/booking/pay', { ref: b.ref }, token),
+    api('/api/booking/pay', { ref: b.ref }, ander)
+  ]);
+  for (const r of antwoorden.slice(0, 2)) {
+    assert.ok(r.status === 200 || r.status === 409, 'eigen herhaling geeft de ontvangst of de bestaande al-betaaldweigering');
+    if (r.status === 200) { assert.equal(r.body.boeking.ref, b.ref); assert.equal(r.body.boeking.paid, true); }
+  }
+  assert.equal(antwoorden[2].status, 404);
+  assert.equal(JSON.stringify(antwoorden[2].body).includes(b.ref), false);
+  const na = await boekRailStand(token, b), vreemdNa = await boekRailStand(ander, b);
+  assert.deepEqual(na, eenmaal, 'geld, punten, eigen boeking, factuur en melding blijven exact gelijk');
+  assert.deepEqual(vreemdNa, vreemdEenmaal, 'de vreemde eigenaar krijgt geen boeking of mutatie');
+  boekRailEenBetaling(voor, na, betaald.body.boeking);
+});
+
+test('Agenda: betaalrail weigert geldig aanbod boven het Pay-plafond zonder betaalgevolgen', async () => {
+  const token = await boekRailLid(), naam = 'Betaalrail plafondproef';
+  // Pay/stand begrenst per betaling op 500000 cent; zelfs 50% ledenvoordeel
+  // zou deze prijs nog boven dat plafond laten. Het aanbod zelf staat dit toe.
+  const voeg = await api('/api/supplier/service', { action: 'add', name: naam, price: 10001,
+    duurMin: 60, soort: 'dienst' }, tok.SERENA);
+  assert.equal(voeg.status, 200, JSON.stringify(voeg.body));
+  const dienst = voeg.body.services.find(x => x.name === naam);
+  assert.ok(dienst); assert.equal(dienst.price, 10001);
+  try {
+    const b = await boekRailVraag(token, dienst.id), voor = await boekRailStand(token, b);
+    assert.equal(b.price, 10001); assert.deepEqual(voor.facturen, []);
+    const r = await api('/api/booking/pay', { ref: b.ref }, token);
+    assert.equal(r.status, 400, 'de echte Pay-bedraggrens weigert: ' + JSON.stringify(r.body));
+    assert.match(r.body.error, /te groot voor RTG Pay/i, 'geen middleware-betaalstop of ontbrekend slot als vervanger');
+    const na = await boekRailStand(token, b);
+    assert.deepEqual(na, voor, 'geen debit, zaakcredit, punten, factuur, betaalmelding of statuswijziging');
+    assert.equal(na.boeking.paid, false); assert.equal(na.boeking.status, 'wacht-op-betaling');
+    const vrij = await api('/api/booking/slots', { supplierCode: 'SERENA', serviceId: dienst.id,
+      date: b.wanneer.slice(0, 10) }, token);
+    assert.equal(vrij.status, 200); assert.deepEqual(vrij.body.tijden, ['09:00']);
+  } finally {
+    const weg = await api('/api/supplier/service', { action: 'remove', id: dienst.id }, tok.SERENA);
+    assert.equal(weg.status, 200);
+  }
+});

@@ -359,6 +359,11 @@ function standVan(mechanismen) {
   if (!mechanismen.length) return { stand: 'jaren', waarom: 'geen enkel mechanisme draait hiervoor' };
   if (metBewijs.length) return { stand: 'staat',
     waarom: metBewijs.length + ' mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter' };
+  /* Deels lokaal draait wel aan beide kanten, maar draagt geen `staat`: dan
+     hoort de reden dat te zeggen, en niet "maar aan een kant". */
+  const deels = mechanismen.filter(m => m.lokaal && m.keten.length && (m.lokaalNiet || []).length);
+  if (!beide.length && deels.length) return { stand: 'stap', waarom: 'draait aan beide kanten, maar lokaal maar deels: ' +
+    deels.map(m => m.doel + ' (' + m.lokaalNiet.length + ' stap(pen) alleen in de keten)').join('; ') };
   if (!beide.length) return { stand: 'stap',
     waarom: 'draait maar aan een kant: ' + (mechanismen.some(m => m.lokaal) ? 'alleen lokaal' : 'alleen in de keten') };
   if (gestempeld.length) return { stand: 'stap', waarom: 'draait aan beide kanten, maar het gestempelde register is ouder ' +
@@ -369,15 +374,52 @@ function standVan(mechanismen) {
 /* LOKAAL, MAAR NIET VOLLEDIG. Een mechanisme dat lokaal een route heeft die
    minder doet dan de keten, telt als lokaal bereikbaar -- en dan hoort erbij
    te staan WAT lokaal ontbreekt, anders leest "beide" als "gelijkwaardig".
-   De lijst komt van het mechanisme zelf (afgeleid uit de werkstroom, niet hier
-   overgetypt). Zo'n mechanisme haalt nooit de graad `bewezen`: dat vraagt dat
-   de uitslag hier na te spelen is, en dat is hij maar voor een deel. */
+   Zo'n mechanisme haalt nooit de graad `bewezen`: dat vraagt dat de uitslag
+   hier na te spelen is, en dat is hij maar voor een deel.
+
+   WAT ONTBREEKT, KOMT UIT HET PLAN (eigenaarsbesluit D2, 20 december 2026), en
+   niet uit een lijst hier. Eerst stond hier alleen de kwalificatie, met de
+   hand; de toets-routekaart, de dekking en de hele suite van ronde.yml en de
+   rest bleven onzichtbaar. Nu is het bij een lokaal doel elke rij van de
+   lokale keten die hier niet draait: `niet-lokaal` (een artefact, een geheim,
+   een ketenwaarde) of `voorziening` (buiten het referentieprofiel). Daar gaan
+   twee soorten rijen af, en geen andere:
+     - een rij die een laag van de Slotsuite in dezelfde vorm draait. Zo'n stap
+       noemt het gat (`keten`, gezet door een afleiding *VanKeten in
+       scripts/slotsuite.js, die weigert waar de vorm niet te volgen is) en
+       draait het doel zelf. Een stap met de hand draagt dat merk niet.
+     - bij een doel dat zelf afleidt wat zijn lokale route van een job NIET
+       doet (DEELS_LOKAAL), de rijen van die job: daar zegt zijn eigen grens
+       wat ontbreekt, ook een rij die het plan `gedekt` noemt omdat de
+       Slotsuite hetzelfde script draait.
+   Een rij `informatief` telt niet: de keten zakt er zelf niet op (`|| true`),
+   er valt lokaal dus geen oordeel te missen. `overgeslagen` evenmin: dat is
+   --alleen of --zonder, een keuze en geen grens. */
+const NIET_HIER = ['niet-lokaal', 'voorziening'];
 const DEELS_LOKAAL = {
-  'scripts/kwalificatie.js': () => require('./kwalificatie').lokaalGrens(WORTEL)
+  'scripts/kwalificatie.js': () => ({ werkstroom: 'release-image.yml', job: 'image', grens: require('./kwalificatie').lokaalGrens(WORTEL) })
 };
-function lokaalNietVan(doel, lokaal) {
-  if (!lokaal || !DEELS_LOKAAL[doel]) return [];
-  return DEELS_LOKAAL[doel]();
+function gelijkvormVan(lagen) {
+  const uit = new Set();
+  for (const laag of lagen || []) for (const stap of laag.stappen || []) {
+    const k = stap && stap[2] && stap[2].keten;
+    if (k && ((stap[1] && stap[1][1]) || []).includes(k.doel)) uit.add(k.werkstroom + ':' + k.regel + ' ' + k.doel);
+  }
+  return uit;
+}
+function lokaalNietVan(doel, lokaal, rijen, gelijk) {
+  if (!lokaal) return [];
+  const eigen = DEELS_LOKAAL[doel] ? DEELS_LOKAAL[doel]() : null;
+  const plek = r => r.gat.werkstroom + ':' + r.gat.regel;
+  const vanEigen = r => !!eigen && r.gat.werkstroom === eigen.werkstroom && r.gat.job === eigen.job;
+  const uit = rijen.filter(r => r.doel === doel && NIET_HIER.includes(r.stand) && !gelijk.has(plek(r) + ' ' + doel) && !vanEigen(r))
+    .map(r => ({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht,
+      soortReden: r.stand === 'voorziening' ? 'voorziening' : (r.oordeel || {}).soortReden, waarom: r.waarom }));
+  for (const g of eigen ? eigen.grens : []) {
+    const r = rijen.find(x => x.doel === doel && vanEigen(x) && x.gat.opdracht === g.opdracht);
+    uit.push(Object.assign({ rij: r ? plek(r) : eigen.werkstroom }, g));
+  }
+  return uit;
 }
 
 /* `lagen` is er voor de toetsen: een andere Slotsuite, en dus een ander profiel. */
@@ -433,6 +475,7 @@ function meet(opties) {
   }
   for (const r of keten.values()) if (lokaalBereikbaar.has(r.doel)) r.lokaal = true;
   const alleenHerleid = new Set([...herleidingen.keys()].filter(d => !onherleid.has(d)));
+  const gelijk = gelijkvormVan(lagen);
 
   const gebruikt = new Set();
   const sporten = LADDER.map(sport => {
@@ -444,7 +487,7 @@ function meet(opties) {
       const m = { doel: r.doel, lokaal: !!r.lokaal, keten: [...r.keten].sort(),
         aanleiding: [...r.aanleiding].sort(), register: bewijs.register, stempel: bewijs.stempel, grond: bewijs.grond };
       if ((bewijs.verouderdTegen || []).length) m.verouderdTegen = bewijs.verouderdTegen;
-      const niet = lokaalNietVan(r.doel, !!r.lokaal);
+      const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk);
       if (niet.length) m.lokaalNiet = niet;
       if (r.lokaal && herleidingen.has(r.doel)) {
         m.herleiding = herleidingen.get(r.doel);
@@ -486,7 +529,9 @@ function meet(opties) {
       'of het bewijs dat ze leveren goed is, en niet of het genoeg is. `alleenKeten` telt en ' +
       'oordeelt niet: zeven van die mechanismen lezen een artefact uit een andere job en kunnen ' +
       'lokaal per definitie niet draaien. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
-      'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`. `herleid` telt de mechanismen die ' +
+      'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`, afgeleid uit het plan van de lokale keten: ' +
+      'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait. `deelsLokaalRijen` telt die rijen; ' +
+      'dat een rij er niet staat, zegt alleen dat het plan en de Slotsuite hem hier draaien, niet dat de uitslag gelijk is. `herleid` telt de mechanismen die ' +
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
       'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Het getal hangt niet af van de machine: ' +
       'een voorziening telt als aanwezig als een harde laag van de Slotsuite haar eist (`profiel`, uit `eist` in scripts/slotsuite.js), ' +
@@ -513,6 +558,10 @@ function meet(opties) {
          bij het mechanisme). Geen norm: een zichtbaar getal, zodat de daling
          van alleenKeten niet leest als volledige gelijkwaardigheid. */
       deelsLokaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => (m.lokaalNiet || []).length).map(m => m.doel))).size,
+      /* Hoeveel rijen van de keten die mechanismen samen lokaal missen, per
+         doel een keer. */
+      deelsLokaalRijen: [...new Map(sporten.flatMap(s => s.mechanismen).map(m => [m.doel, (m.lokaalNiet || []).length])).values()]
+        .reduce((a, b) => a + b, 0),
       /* Telt als lokaal, maar alleen in een herleide vorm (`herleiding` bij het
          mechanisme). Ook geen norm: zichtbaar, zodat een daling die uit een
          herleiding komt niet leest als een daling uit dezelfde handeling. */
@@ -590,7 +639,8 @@ if (require.main === module) {
   }
   const t = uitslag.telling;
   console.log('  ' + t.staat + ' staat, ' + t.stap + ' een stap weg, ' + t.jaren + ' bestaat niet; ' +
-    t.alleenKeten + ' mechanisme(n) draaien alleen in de keten, ' + t.deelsLokaal + ' lokaal maar niet volledig, ' +
+    t.alleenKeten + ' mechanisme(n) draaien alleen in de keten, ' + t.deelsLokaal + ' lokaal maar niet volledig (' +
+    t.deelsLokaalRijen + ' stap(pen) alleen in de keten), ' +
     t.herleid + ' lokaal alleen in een herleide vorm, ' + t.zonderTrede + ' zonder sport.');
   console.log('  ' + K.dim + 'Er staat met opzet geen samengesteld oordeel onder deze tabel (KEURING.md par. 5).' + K.uit + '\n');
 

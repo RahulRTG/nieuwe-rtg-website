@@ -185,6 +185,46 @@ test('een doel van de Slotsuite met ook een herleide rij, is niet alleen herleid
   assert.equal(uit.telling.herleid, 0);
 });
 
+/* WAT LOKAAL ONTBREEKT, KOMT UIT HET PLAN (eigenaarsbesluit D2, 20 december
+   2026). Een lokaal doel draagt elke rij van de keten die hier niet draait:
+   `niet-lokaal` of `voorziening`. Niet een rij `informatief` (de keten zakt er
+   zelf niet op), en niet een rij die een laag van de Slotsuite in dezelfde vorm
+   draait: die stap noemt het gat (`keten`) en draait het doel zelf. Een merk op
+   een stap die een ander doel draait, telt niet. Een doel dat hier nergens
+   draait, heeft geen lokaalNiet: het is keten, en niet deels lokaal. */
+test('lokaalNiet: elke rij die hier niet draait bij een lokaal doel, min wat een laag in dezelfde vorm draait', t => {
+  const gat = regel => ({ werkstroom: 'x.yml', regel, stap: 'stap ' + regel, opdracht: 'node scripts/check.js --' + regel });
+  const rij = (doel, stand, regel, soortReden, waarom) => ({ doel, stand, gat: gat(regel), oordeel: { soortReden }, waarom });
+  t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [
+    rij('scripts/check.js', 'draait', 1),
+    rij('scripts/check.js', 'niet-lokaal', 2, 'artefact', 'deze stap volgt op het ophalen van een artefact'),
+    rij('scripts/check.js', 'voorziening', 3, null, 'postgres valt buiten het referentieprofiel'),
+    rij('scripts/check.js', 'informatief', 4, null, 'de keten zakt hier zelf niet op'),
+    rij('scripts/check.js', 'niet-lokaal', 5, 'artefact', 'deze stap volgt op het ophalen van een artefact'),
+    rij('scripts/sonde.js', 'niet-lokaal', 6, 'geheim', 'de stap krijgt een geheim uit de keten mee')
+  ]);
+  const merk = (regel, doel) => ({ keten: { werkstroom: 'x.yml', regel, doel } });
+  const lagen = [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [
+    ['dezelfde vorm', [process.execPath, ['scripts/check.js', '--5']], merk(5, 'scripts/check.js')],
+    ['een ander doel', [process.execPath, ['scripts/geheimen.js']], merk(2, 'scripts/check.js')]] }];
+  const uit = meet({ lagen });
+  const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
+  assert.deepEqual(m('scripts/check.js').lokaalNiet, [
+    { rij: 'x.yml:2', stap: 'stap 2', opdracht: 'node scripts/check.js --2', soortReden: 'artefact', waarom: 'deze stap volgt op het ophalen van een artefact' },
+    { rij: 'x.yml:3', stap: 'stap 3', opdracht: 'node scripts/check.js --3', soortReden: 'voorziening', waarom: 'postgres valt buiten het referentieprofiel' }]);
+  assert.equal(m('scripts/sonde.js').lokaal, false);
+  assert.equal(m('scripts/sonde.js').lokaalNiet, undefined, 'alleen keten is geen deels lokaal');
+  assert.equal(uit.telling.deelsLokaal, 1);
+  assert.equal(uit.telling.deelsLokaalRijen, 2);
+  assert.match(uit.grens, /deelsLokaalRijen/);
+  /* Zonder het merk staat de rij er weer bij: hij verlaat lokaalNiet alleen
+     met een lokale rij of met een stap in dezelfde vorm. */
+  const zonder = meet({ lagen: [{ ...lagen[0], stappen: lagen[0].stappen.map(s => s.slice(0, 2)) }] });
+  assert.deepEqual(zonder.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js').lokaalNiet.map(x => x.rij),
+    ['x.yml:2', 'x.yml:3', 'x.yml:5']);
+  assert.equal(zonder.telling.deelsLokaalRijen, 3);
+});
+
 /* HET REFERENTIEPROFIEL (eigenaarsbesluit D1, 20 december 2026). Dezelfde commit
    gaf alles tussen 35 en 53, naar gelang er docker, PostgreSQL, Redis, een
    browser, een schone boom en origin/main stonden. Nu telt een voorziening als

@@ -798,8 +798,8 @@ test('de testlaag weigert wat hij niet als de keten kan draaien', () => {
 /* De ladder: de meters draaien nu in de Slotsuite. De vorm van ronde.yml
    (dekking.js op het journaal van een ronde zonder delen, zonder schermjournaal)
    draait hier niet, en blijft in de lokale keten een rij van de keten; dat
-   scripts/dekking.js daardoor maar deels lokaal is, hoort de afleiding van
-   lokaalNiet te laten zien (plan, stap 10), en deze toets zegt het alvast. */
+   scripts/dekking.js daardoor maar deels lokaal is, laat de afleiding van
+   lokaalNiet zien (stap 10): de rij van ronde.yml, en niet die van ci.yml. */
 test('de lokale keten en de ladder: dekking en attributie tellen als lokaal, en de vorm van ronde.yml blijft van de keten', () => {
   const ci = require('../scripts/ci-lokaal');
   const ladder = require('../scripts/bewijsladder');
@@ -816,6 +816,8 @@ test('de lokale keten en de ladder: dekking en attributie tellen als lokaal, en 
   assert.equal(m('scripts/dekking.js').lokaal, true, 'de dekking draait in de Slotsuite');
   assert.equal(m('scripts/attributie.js').lokaal, true, 'de attributie ook');
   assert.equal(m('scripts/attributie.js').lokaalNiet, undefined, 'en die mist daar niets van de keten');
+  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.map(x => [x.rij.split(':')[0], x.soortReden]), [['ronde.yml', 'ketenwaarde']],
+    'de dekking mist lokaal de vorm van ronde.yml, en niet die van ci.yml');
   const zonder = ladder.meet({ lagen: LAGEN.map(l => l !== laag ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] === 'veranderbereik') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 2);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
@@ -1080,20 +1082,90 @@ test('de lokale grens van de kwalificatie: precies de na-controle en de publicat
   assert.ok(grens.every(g => g.waarom.length > 30), 'elke uitzondering draagt een reden');
 });
 
+/* De kwalificatie zegt zelf wat haar lokale route van de job `image` niet doet
+   (lokaalGrens): de na-controle, die het plan `gedekt` noemt omdat de Slotsuite
+   hetzelfde script draait, en de publicatie. De rest van die job doet
+   --lokaal wel, in dezelfde vorm (lokaalPlan, uit de werkstroom gelezen). */
 test('de bewijsladder: kwalificatie telt als lokaal, staat als DEELS lokaal en haalt nooit `bewezen`', () => {
   const ladder = require('../scripts/bewijsladder');
   const uit = ladder.meet();
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/kwalificatie.js');
   assert.equal(m.lokaal, true);
-  assert.equal(m.lokaalNiet.length, 2);
-  assert.equal(uit.telling.deelsLokaal, 1, 'zichtbaar geteld naast alleenKeten');
-  const t = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/toetsroutes.js');
-  assert.equal(t.lokaal, true);
-  assert.equal(t.lokaalNiet, undefined, 'de routekaart doet lokaal wat de keten doet');
+  assert.deepEqual(m.lokaalNiet.map(x => x.rij + ' ' + x.opdracht), kwal.lokaalGrens(WORTEL).map(g =>
+    require('../scripts/lib/werkstroom').poorten().filter(p => p.werkstroom === 'release-image.yml' && p.job === 'image' && p.opdracht === g.opdracht)
+      .map(p => p.werkstroom + ':' + p.regel + ' ' + g.opdracht).join()));
+  const vorm = new Set(kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }).map(s => s.argv.slice(0, 3).join(' ')));
+  const rijen = require('../scripts/ci-lokaal').plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  for (const r of rijen.filter(x => x.doel === 'scripts/kwalificatie.js' && x.gat.werkstroom === 'release-image.yml' && x.gat.job === 'image'))
+    assert.ok(vorm.has(r.gat.opdracht.split(' ').slice(0, 3).join(' ')) || m.lokaalNiet.some(x => x.opdracht === r.gat.opdracht),
+      r.gat.regel + ' ' + r.gat.opdracht + ': niet in het lokale plan en niet in lokaalNiet');
   const vol = { lokaal: true, keten: ['x.yml'], register: 'X.json', stempel: true };
   assert.equal(ladder.graadVan(vol), 'bewezen');
   assert.equal(ladder.graadVan({ ...vol, lokaalNiet: [{ opdracht: 'x', waarom: 'y' }] }), 'gemeten');
   assert.equal(ladder.standVan([{ ...vol, lokaalNiet: [{}] }]).stand, 'stap', 'deels lokaal draagt geen `staat`');
+  assert.match(ladder.standVan([{ ...vol, doel: 'x.js', lokaalNiet: [{}] }]).waarom, /beide kanten, maar lokaal maar deels: x\.js \(1 stap/,
+    'en de reden zegt dat, en niet "maar aan een kant"');
+});
+
+/* DEELS LOKAAL IS AFGELEID, EN NIET OPGETELD (eigenaarsbesluit D2, 20 december
+   2026). Hier stond `deelsLokaal === 1`: alleen de kwalificatie, met de hand
+   in de ladder gezet, terwijl de routekaart, de dekking van ronde.yml en de
+   hele suite van ronde.yml lokaal net zo goed een deel van de keten missen.
+   Nu rekent deze toets lokaalNiet zelf na uit het plan op het
+   referentieprofiel: bij elk lokaal doel elke rij die hier niet draait
+   (`niet-lokaal` of `voorziening`), min een rij die een laag in dezelfde vorm
+   draait (het merk van een afleiding in scripts/slotsuite.js), en bij de
+   kwalificatie de job `image` volgens haar eigen grens. De tellingen volgen
+   daaruit, en niet uit een getal in deze toets. */
+test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaal doel, min wat een laag in dezelfde vorm draait', () => {
+  const ci = require('../scripts/ci-lokaal');
+  const ladder = require('../scripts/bewijsladder');
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const profiel = new Set(ladder.referentieprofiel(LAGEN));
+  const rijen = ci.plan({ alle: true, register: false, gedekt: ci.gewoneRonde(LAGEN),
+    voorziening: n => profiel.has(n) ? { er: true } : { er: false, hoe: n + ' buiten het profiel' } });
+  const gelijk = new Set(LAGEN.flatMap(l => (l.stappen || []).filter(s => s[2]).map(s => s[2].keten)
+    .map(k => k.werkstroom + ':' + k.regel + ' ' + k.doel)));
+  const uit = ladder.meet();
+  const mech = new Map(uit.sporten.flatMap(s => s.mechanismen).map(m => [m.doel, m]));
+  const image = r => r.doel === 'scripts/kwalificatie.js' && r.gat.werkstroom === 'release-image.yml' && r.gat.job === 'image';
+  const verwacht = new Map();
+  const zet = (doel, x) => verwacht.set(doel, (verwacht.get(doel) || []).concat([x]));
+  for (const r of rijen) {
+    const plek = r.gat.werkstroom + ':' + r.gat.regel;
+    if (!(mech.get(r.doel) || {}).lokaal || !['niet-lokaal', 'voorziening'].includes(r.stand) || gelijk.has(plek + ' ' + r.doel) || image(r)) continue;
+    zet(r.doel, plek + ' ' + r.gat.opdracht);
+  }
+  for (const g of kwal.lokaalGrens(WORTEL))
+    zet('scripts/kwalificatie.js', rijen.filter(r => image(r) && r.gat.opdracht === g.opdracht).map(r => r.gat.werkstroom + ':' + r.gat.regel)[0] + ' ' + g.opdracht);
+  const gemeten = new Map([...mech.values()].filter(m => m.lokaalNiet).map(m => [m.doel, m.lokaalNiet.map(x => x.rij + ' ' + x.opdracht)]));
+  assert.deepEqual(new Map([...gemeten].sort()), new Map([...verwacht].sort()));
+  assert.equal(uit.telling.deelsLokaal, verwacht.size, 'zichtbaar geteld naast alleenKeten');
+  assert.equal(uit.telling.deelsLokaalRijen, [...verwacht.values()].flat().length);
+  assert.ok([...gemeten.values()].flat().every(x => !/undefined/.test(x)), 'elke rij met zijn plek in de keten');
+  /* Wat dat hier betekent, met naam. De routekaart van de Slotsuite staat er
+     met de hand en is niet de stap van ci.yml (die leest ook de duurmeting van
+     PostgreSQL en de schermen, en stempelt de commit van de run). ronde.yml
+     draait de hele suite en de dekking in een andere vorm, en de Slotsuite
+     niet. De meters en oordelen die een laag in de vorm van ci.yml draait,
+     missen niets. */
+  const rij = doel => (mech.get(doel).lokaalNiet || []).map(x => x.rij.replace(/:\d+$/, '') + ' ' + x.soortReden);
+  assert.deepEqual(rij('scripts/toetsroutes.js'), ['ci.yml artefact']);
+  assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde']);
+  assert.deepEqual(rij('scripts/test-runner.js'), ['ronde.yml ketenwaarde']);
+  for (const doel of ['scripts/a11y-oordeel.js', 'scripts/schermen.js', 'scripts/attributie.js', 'scripts/veranderbereik.js', 'scripts/pgtoetsen.js'])
+    assert.deepEqual(rij(doel), [], doel);
+  /* En zonder de merken van de Slotsuite staan hun rijen er weer bij: een rij
+     verlaat lokaalNiet alleen met een lokale rij of een stap in dezelfde vorm. */
+  const kaal = ladder.meet({ lagen: LAGEN.map(l => Object.assign({}, l, l.stappen ? { stappen: l.stappen.map(s => s.slice(0, 2)) } : {})) });
+  const kaalNiet = doel => kaal.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel).lokaalNiet.map(x => x.rij);
+  for (const k of gelijk) {
+    const [plek, doel] = k.split(' ');
+    if (rijen.some(r => r.doel === doel && r.gat.werkstroom + ':' + r.gat.regel === plek && r.stand === 'niet-lokaal'))
+      assert.ok(kaalNiet(doel).includes(plek), doel + ': zonder merk ontbreekt ' + plek + ' lokaal');
+  }
+  assert.ok(kaal.telling.deelsLokaalRijen > uit.telling.deelsLokaalRijen);
+  assert.equal(kaal.telling.alleenKeten, uit.telling.alleenKeten, 'het merk telt niets als lokaal; het zegt alleen wat er ontbreekt');
 });
 
 /* HET PADFILTER VAN kwalificatie-lokaal.yml DEKT WAT DE ROUTE EN DE BOUW

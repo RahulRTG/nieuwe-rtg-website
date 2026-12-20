@@ -335,12 +335,19 @@ function meet() {
 
   /* Een poort die de keten draait en die scripts/ci-lokaal.js hier ook kan
      draaien, telt als lokaal bereikbaar -- dat is sinds de ketenlaag in de
-     Slotsuite precies wat er gebeurt. */
-  let lokaalBereikbaar = new Set();
-  try {
-    for (const rij of require('./ci-lokaal.js').plan({ alle: true }))
-      if (['draait', 'gedekt', 'dubbel'].includes(rij.stand) && rij.doel) lokaalBereikbaar.add(rij.doel);
-  } catch (e) { /* dan blijft alleen de Slotsuite over, en dat is strenger */ }
+     Slotsuite precies wat er gebeurt.
+
+     GOOIT HET PLAN, DAN ZAKT DEZE METER MEE. Hier stond eerst een catch die dan
+     alleen de Slotsuite liet tellen: "strenger", maar stil, en dan springt
+     alleenKeten omhoog zonder dat er aan de keten iets veranderde. Een meter
+     die zijn invoer niet kan lezen, meet niet streng maar niets
+     (BEWIJSMACHINE.md, BM-B: onleesbaar is niet afwezig). */
+  let rijen;
+  try { rijen = require('./ci-lokaal.js').plan({ alle: true }); }
+  catch (e) { throw new Error('de bewijsladder kan het lokale plan niet afleiden (scripts/ci-lokaal.js): ' + e.message, { cause: e }); }
+  const lokaalBereikbaar = new Set();
+  for (const rij of rijen)
+    if (['draait', 'gedekt', 'dubbel'].includes(rij.stand) && rij.doel) lokaalBereikbaar.add(rij.doel);
   for (const r of keten.values()) if (lokaalBereikbaar.has(r.doel)) r.lokaal = true;
 
   const gebruikt = new Set();

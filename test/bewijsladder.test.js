@@ -84,6 +84,15 @@ test('de ladder meet de keten, niet zichzelf', () => {
   }
 });
 
+/* ONLEESBAAR IS NIET AFWEZIG (BEWIJSMACHINE.md, BM-B). Gooide het lokale plan
+   een fout, dan ving de ladder die op en telde alleen de Slotsuite: "strenger",
+   maar stil, en alleenKeten sprong omhoog zonder dat er aan de keten iets
+   veranderde. Een meter die zijn invoer niet kan lezen, hoort te zakken. */
+test('een lokaal plan dat niet af te leiden is, laat de ladder zakken', t => {
+  t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => { throw new Error('werkstroom onleesbaar'); });
+  assert.throws(() => meet(), /werkstroom onleesbaar/);
+});
+
 /* DE PARITEIT IS DE HELE REDEN DAT DEZE METER BESTAAT. Zolang dit getal boven
    nul staat, zijn lokaal en keten twee kwaliteitswerelden -- en dat hoort
    zichtbaar te zijn in plaats van weggerekend. */

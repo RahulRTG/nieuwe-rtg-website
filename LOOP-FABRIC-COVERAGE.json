@@ -13,7 +13,7 @@
   "measured": {
     "capabilities": 229,
     "routes": 5692,
-    "mutationContracts": 5561,
+    "mutationContracts": 5563,
     "screens": 329
   },
   "classifications": [
@@ -8712,8 +8712,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 475,
-        "mutationRoutes": 473,
-        "declaredMutationSemantics": 195,
+        "mutationRoutes": 474,
+        "declaredMutationSemantics": 196,
         "sourceFileCount": 44,
         "kernelDependencyCount": 203,
         "screenCount": 27,
@@ -16691,8 +16691,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 1072,
-        "mutationRoutes": 1070,
-        "declaredMutationSemantics": 381,
+        "mutationRoutes": 1071,
+        "declaredMutationSemantics": 382,
         "sourceFileCount": 210,
         "kernelDependencyCount": 180,
         "screenCount": 40,

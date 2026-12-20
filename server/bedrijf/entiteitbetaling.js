@@ -25,7 +25,7 @@ module.exports = sctx => {
 
   // Productie gebruikt de bestaande autoritatieve collectiepoort. Buiten
   // productie behoudt de bestaande bundel haar rollback en lokale testbediening.
-  async function stap(req, werk) {
+  async function metUitgavePoort(req, werk) {
     if (productie) {
       if (typeof sctx.uitgaveCommit !== 'function')
         throw new Error('De autoritatieve uitgavecommit is niet beschikbaar.');
@@ -65,7 +65,7 @@ module.exports = sctx => {
   }
   app.post('/api/bedrijf/uitgave/betaal', async (req, res) => {
     const stuur = r => res.status(r.status || 200).json(r);
-    const start = await stap(req, g => {
+    const start = await metUitgavePoort(req, g => {
       const p = plan(g, req.body); if (p.error || p.antwoord) return p.antwoord || p;
       if (!p.u.betaalGestart) {
         p.u.betaalGestart = { entiteitId: g.w.entiteitId, binding: p.binding, door: g.l.id, at: nu() };
@@ -81,7 +81,7 @@ module.exports = sctx => {
     // Geen u/g uit de eerste stap vasthouden: iedere controle én mutatie ziet
     // de huidige werkruimte, ook na een vervangende commit tijdens bankawait.
     const afrondVerzoek = Object.assign(Object.create(req), { geenQuotum: true });
-    const eind = await stap(afrondVerzoek, g => {
+    const eind = await metUitgavePoort(afrondVerzoek, g => {
       const p = plan(g, req.body); if (p.error || p.antwoord) return p.antwoord || p;
       if (!p.u.betaalGestart || p.binding !== start.binding)
         return fout('De betaalbron is gewijzigd. Stem eerst de bankuitkomst af.');

@@ -43,11 +43,12 @@ const OB = require('./onderbreekbaar');
 const kort = t => String(t || '').trim().split('\n').filter(Boolean).slice(-3).join(' | ').slice(0, 300);
 
 /* Luistert er op deze machine al iets op deze poort, op IPv4 of IPv6? Een
-   TCP-klop op beide adressen. */
-function bezet(poort) {
-  const net = require('net');
+   TCP-klop op beide adressen. `o.verbind` is er voor de toets: niet elke
+   machine heeft IPv6. */
+function bezet(poort, o) {
+  const verbind = (o && o.verbind) || ((p, host) => require('net').connect(p, host));
   const klop = host => new Promise(klaar => {
-    const s = net.connect(Number(poort), host);
+    const s = verbind(Number(poort), host);
     const uit = ja => { s.destroy(); klaar(ja); };
     s.setTimeout(600);
     s.on('connect', () => uit(true));

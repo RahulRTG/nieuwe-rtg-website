@@ -1738,7 +1738,7 @@ test('de diensten: een bezette poort, een mislukte pull, een vreemde poort of ee
   assert.throws(() => D.start(PROEFDIENSTEN(), { ronde: '../x' }), /naam/);
 });
 
-test('de diensten: een poort is bezet als er op IPv4 of IPv6 iets luistert', async () => {
+test('de diensten: een poort is bezet als er op 127.0.0.1 iets luistert, en daarna niet meer', async () => {
   const D = require('../scripts/lib/diensten');
   const net = require('node:net');
   const server = net.createServer();
@@ -1747,6 +1747,32 @@ test('de diensten: een poort is bezet als er op IPv4 of IPv6 iets luistert', asy
   assert.equal(await D.bezet(poort), true, 'iets luistert');
   await new Promise(klaar => server.close(klaar));
   assert.equal(await D.bezet(poort), false, 'en daarna niet meer');
+});
+
+/* IPv6 ZONDER IPv6. Een container van de dienstenlaag publiceert ook op ::1,
+   en een proces dat alleen daar luistert, houdt de poort net zo goed bezet.
+   Niet elke machine heeft IPv6 (hier geeft listen op ::1 EAFNOSUPPORT); de
+   klop krijgt daarom een eigen verbinder mee, en dan is na te gaan dat hij op
+   beide adressen klopt en dat een antwoord op ::1 alleen genoeg is. */
+test('de diensten: bezet klopt op 127.0.0.1 en op ::1, en een antwoord op ::1 alleen is bezet', async () => {
+  const D = require('../scripts/lib/diensten');
+  const { EventEmitter } = require('node:events');
+  const nep = open => {
+    const gevraagd = [];
+    const verbind = (poort, host) => {
+      gevraagd.push(host + ':' + poort);
+      const s = new EventEmitter();
+      s.setTimeout = () => {}; s.destroy = () => {};
+      setImmediate(() => s.emit(open.includes(host) ? 'connect' : 'error', new Error('ECONNREFUSED')));
+      return s;
+    };
+    return { gevraagd, verbind };
+  };
+  for (const [open, verwacht] of [[['::1'], true], [['127.0.0.1'], true], [[], false]]) {
+    const n = nep(open);
+    assert.equal(await D.bezet(4321, { verbind: n.verbind }), verwacht, 'open op ' + (open.join(', ') || 'niets'));
+    assert.deepEqual(n.gevraagd.sort(), ['127.0.0.1:4321', '::1:4321']);
+  }
 });
 
 /* Een stap die PostgreSQL of Redis vraagt, raakt precies de diensten van zijn

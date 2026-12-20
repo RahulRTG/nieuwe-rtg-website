@@ -683,6 +683,22 @@ test('upload-artifact laat een verborgen pad weg tenzij include-hidden-files', (
 /* voerUit SPEELT EEN JOB EEN KEER en leest per rij de uitkomst van zijn stap.
    Wat niet liep, is NIET GEDRAAID en telt niet als gemeten; een stap zonder
    poort die zakt (de checkout, npm ci), laat de ronde zakken. */
+/* if-no-files-found: error. ronde.yml#appbewijs en #staging uploaden zo hun
+   bewijs: vindt de action niets, dan zakt de stap, en daarmee de job. Een
+   replay die dan `success` zegt, laat een job slagen die in de keten zakt. */
+test('upload-artifact zonder bestanden zakt alleen met if-no-files-found: error', () => {
+  const { repo, weg } = wegwerpRepo();
+  const upload = wat => ['      - id: ' + (wat || 'standaard'), '        if: always()', '        uses: ' + UPLOAD, '        with:',
+    '          name: ' + (wat || 'standaard'), '          path: .release/bestaat-niet.json', ...(wat ? ['          if-no-files-found: ' + wat] : [])];
+  try {
+    const { uit } = speel(jobTekst([...upload('error'), ...upload('warn'), ...upload('ignore'), ...upload()]), repo);
+    const per = Object.fromEntries(uit.stappen.filter(s => s.id).map(s => [s.id, s.outcome]));
+    assert.deepEqual(per, { error: 'failure', warn: 'success', ignore: 'success', standaard: 'success' });
+    assert.match(uit.stappen.find(s => s.id === 'error').melding, /geen bestand gevonden/);
+    assert.equal(uit.conclusie, 'failure', 'de job zakt, zoals in de keten');
+  } finally { weg(); }
+});
+
 test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid', () => {
   const tekst = jobTekst(['      - run: npm ci', '      - run: node scripts/check.js', '      - run: node scripts/check.js --twee',
     '      - run: node scripts/check.js --drie']);

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T08:58:11.932Z",
-   "commit": "04b4b68e7",
+   "op": "2026-12-20T09:59:27.768Z",
+   "commit": "499c2b08c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2196,6 +2196,7 @@
      "server/kern/marketing/balie.js",
      "server/kern/marketing/dossier.js",
      "server/kern/marketing/draaiboeken.js",
+     "server/kern/marketing/finance.js",
      "server/kern/marketing/hergebruik.js",
      "server/kern/marketing/index.js",
      "server/kern/marketing/journaal.js",
@@ -3889,6 +3890,7 @@
      "server/lib/mutatiecontracten-effectguard.js",
      "server/lib/mutatiecontracten-effectmeter.js",
      "server/lib/mutatiecontracten-eigengezin.js",
+     "server/lib/mutatiecontracten-finance.js",
      "server/lib/mutatiecontracten-geld-b.js",
      "server/lib/mutatiecontracten-geld-lees.js",
      "server/lib/mutatiecontracten-geld-tegenboeking.js",
@@ -6509,7 +6511,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "ecf33c7af6526fff",
+  "ROUTEBRON.json": "176c7a158c4d4f25",
   "IDEMPROEF.json": "a252ece47b856742",
   "IDEMBESLUIT.json": "c3f495b96c84074c",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6591,10 +6593,10 @@
   }
  },
  "telling": {
-  "capabilities": 5547,
+  "capabilities": 5549,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 400,
+  "zonderHerhaalproef": 402,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 1,
   "metBesluit": 168,
@@ -68020,7 +68022,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 97,
+    "regel": 109,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68033,7 +68035,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 91,
+    "regel": 93,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68046,7 +68048,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 40,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68059,7 +68061,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 52,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68072,7 +68074,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 47,
+    "regel": 49,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68085,7 +68087,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 30,
+    "regel": 32,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68098,7 +68100,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 35,
+    "regel": 37,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68111,7 +68113,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 60,
+    "regel": 62,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68124,7 +68126,33 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 66,
+    "regel": 68,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/finance/herinneringen",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 99,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/finance/koppelen",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 103,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68137,7 +68165,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 73,
+    "regel": 75,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68150,7 +68178,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 80,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68163,7 +68191,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 85,
+    "regel": 87,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

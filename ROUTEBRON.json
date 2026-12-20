@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-20T08:58:11.932Z",
-  "commit": "04b4b68e7",
+  "op": "2026-12-20T09:59:27.768Z",
+  "commit": "499c2b08c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2194,6 +2194,7 @@
     "server/kern/marketing/balie.js",
     "server/kern/marketing/dossier.js",
     "server/kern/marketing/draaiboeken.js",
+    "server/kern/marketing/finance.js",
     "server/kern/marketing/hergebruik.js",
     "server/kern/marketing/index.js",
     "server/kern/marketing/journaal.js",
@@ -3887,6 +3888,7 @@
     "server/lib/mutatiecontracten-effectguard.js",
     "server/lib/mutatiecontracten-effectmeter.js",
     "server/lib/mutatiecontracten-eigengezin.js",
+    "server/lib/mutatiecontracten-finance.js",
     "server/lib/mutatiecontracten-geld-b.js",
     "server/lib/mutatiecontracten-geld-lees.js",
     "server/lib/mutatiecontracten-geld-tegenboeking.js",
@@ -6517,9 +6519,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5658,
+  "routerRoutes": 5660,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5654,
+  "routerRoutesMetBestand": 5656,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4897,
@@ -6527,7 +6529,7 @@
   "waarvanVerouderd": 18,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 739,
+  "alleenRouter": 741,
   "alleenBron": 335,
   "toetsbaarPct": 86.9
  },
@@ -11582,6 +11584,8 @@
   "POST /api/supplier/marketing/dossier/zet",
   "POST /api/supplier/marketing/draaiboek",
   "POST /api/supplier/marketing/draaiboek/start",
+  "POST /api/supplier/marketing/finance/herinneringen",
+  "POST /api/supplier/marketing/finance/koppelen",
   "POST /api/supplier/marketing/hergebruik",
   "POST /api/supplier/marketing/vindbaarheid",
   "POST /api/supplier/marketing/vindbaarheid/voorstel",
@@ -40867,73 +40871,85 @@
   {
    "route": "POST /api/supplier/marketing/agent",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 97,
+   "regel": 109,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/analyse",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 91,
+   "regel": 93,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/balie",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 40,
+   "regel": 42,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/balie/beslis",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 52,
+   "regel": 54,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/balie/voorstel",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 47,
+   "regel": 49,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/dossier",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 30,
+   "regel": 32,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/dossier/zet",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 35,
+   "regel": 37,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/draaiboek",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 60,
+   "regel": 62,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/draaiboek/start",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 66,
+   "regel": 68,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/finance/herinneringen",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 99,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/finance/koppelen",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 103,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/hergebruik",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 73,
+   "regel": 75,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/vindbaarheid",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 80,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/vindbaarheid/voorstel",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 85,
+   "regel": 87,
    "samengesteld": false
   },
   {

@@ -36,8 +36,8 @@ function jobTekst(stappen, o) {
   return ['on:', '  ' + (x.aanleiding || 'workflow_dispatch') + ':', 'jobs:', '  ' + (x.voor || ''),
     '  j:', '    runs-on: ' + (x.runsOn || 'ubuntu-latest'), ...(x.job || []),
     '    env:', '      CANDIDATE_SHA: ${{ inputs.candidate }}', ...(x.env || []),
-    '    steps:', '      - uses: ' + (x.checkout || CHECKOUT), '        with:', '          ref: ${{ inputs.candidate }}',
-    '          fetch-depth: ' + (x.diepte === undefined ? '0' : x.diepte), '          persist-credentials: false',
+    '    steps:', '      - uses: ' + (x.checkout || CHECKOUT), '        with:', '          ref: ' + (x.ref || '${{ inputs.candidate }}'),
+    x.diepte === null ? '' : '          fetch-depth: ' + (x.diepte === undefined ? '0' : x.diepte), '          persist-credentials: false',
     ...stappen].filter(r => r.trim() !== '').join('\n');
 }
 const ws = tekst => ({ bestand: 'f.yml', doc: W.ontleed(tekst) });
@@ -159,7 +159,9 @@ const VARIANTEN = {
   'een artefact': [{ stap: ['      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16'] }, 'actie'],
   'een matrix': [{ job: ['    strategy:', '      matrix:', '        deel: [1, 2]'] }, 'replay'],
   'macOS': [{ runsOn: 'macos-15' }, 'platform'],
-  'een ondiepe checkout': [{ diepte: '1' }, 'checkout'],
+  'een diepte die geen getal is': [{ diepte: 'alles' }, 'checkout'],
+  'een tak in plaats van HEAD': [{ ref: 'main' }, 'checkout'],
+  'een andere commit dan HEAD': [{ ref: "'0123456789abcdef0123456789abcdef01234567'" }, 'checkout'],
   'een checkout zonder pin': [{ checkout: 'actions/checkout@v4' }, 'actie'],
   'een andere action': [{ stap: ['      - uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772'] }, 'actie'],
   'inrichting': [{ stap: ['      - run: sudo apt-get install -y jq'] }, 'inrichting'],
@@ -314,6 +316,34 @@ test('de replay draait op HEAD zonder vuil werk en lekt niets naar de repo', () 
     assert.equal(fs.existsSync(path.join(repo, 'nieuw.txt')), false);
     assert.deepEqual(fs.readdirSync(path.join(repo, '.release')), ['oud.json']);
     assert.equal(fs.existsSync(path.join(map, 'werkruimte')), false, 'de wegwerpwerkboom is weg');
+  } finally { weg(); }
+});
+
+/* ONDIEP ZOALS IN DE KETEN. Zonder fetch-depth haalt actions/checkout een
+   commit op, zonder tags, en met een getal zoveel. Een werkboom van deze repo
+   geeft de hele geschiedenis: een script dat die leest, slaagt dan hier en zakt
+   in de keten. Alleen fetch-depth 0 is hier een werkboom, met alles erbij. */
+test('een checkout zonder fetch-depth 0 is ondiep, zoals in de keten', () => {
+  const { repo, git, toestand, weg } = wegwerpRepo();
+  fs.writeFileSync(path.join(repo, 'a.txt'), 'tweede\n'); git('commit', '-qam', 'tweede'); git('tag', 'v1');
+  fs.writeFileSync(path.join(repo, 'a.txt'), 'derde\n'); git('commit', '-qam', 'derde');
+  const stappen = ['      - run: |', '          git rev-list --count HEAD > g.txt', '          git rev-parse --is-shallow-repository >> g.txt',
+    '          git tag -l | wc -l | tr -d " " >> g.txt', '          git remote | wc -l | tr -d " " >> g.txt',
+    '          if test -d .git; then echo map; else echo bestand; fi >> g.txt', '          git rev-parse HEAD >> g.txt', '          cat a.txt >> g.txt',
+    '      - uses: ' + UPLOAD, '        with:', '          name: g', '          path: g.txt'];
+  try {
+    const voor = toestand();
+    const sha = git('rev-parse', 'HEAD');
+    for (const [diepte, verwacht] of [[null, ['1', 'true', '0', '0', 'map']], ['1', ['1', 'true', '0', '0', 'map']],
+      ['2', ['2', 'true', '0', '0', 'map']], ['0', ['3', 'false', '1', '0', 'bestand']]]) {
+      const { m, map, uit } = speel(jobTekst(stappen, { diepte }), repo);
+      assert.equal(m.stappen[0].diepte, diepte === null ? 1 : Number(diepte), 'diepte ' + diepte);
+      assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success'], 'diepte ' + diepte);
+      const regels = lees(map, 2, 'g.txt').trim().split('\n');
+      assert.deepEqual(regels, verwacht.concat([sha, 'derde']), 'diepte ' + diepte);
+      assert.equal(fs.existsSync(path.join(map, 'werkruimte')), false, 'de werkruimte is weg (diepte ' + diepte + ')');
+    }
+    assert.equal(toestand(), voor, 'status, werkbomen en refs van de repo zijn onveranderd');
   } finally { weg(); }
 });
 

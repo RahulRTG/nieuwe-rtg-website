@@ -12,15 +12,24 @@
    (BEWIJSMACHINE.md par. 6a). scripts/ci-lokaal.js draait daarom, alleen met
    --alle, zo'n job hier in zijn geheel: elk run-blok onder de shell van de job,
    in zijn werkmap, met zijn voorwaarde en continue-on-error, op een verse
-   werkboom van HEAD (`git worktree add --detach`). Niet-vastgelegd werk doet
-   dus niet mee, en een oude .release uit deze werkboom ook niet.
+   checkout van HEAD. Niet-vastgelegd werk doet dus niet mee, en een oude
+   .release uit deze werkboom ook niet.
+
+   DE CHECKOUT ZOALS DE KETEN HEM MAAKT. Met fetch-depth 0 haalt de keten de
+   hele geschiedenis op; dan is het een werkboom van deze repo (`git worktree
+   add --detach`). Zonder fetch-depth, of met een getal, haalt actions/checkout
+   precies zoveel commits op, zonder tags; dan is het hier ook zo: een lege repo
+   die HEAD ophaalt tot die diepte (`git fetch --no-tags --depth=N`). Een
+   werkboom met de hele geschiedenis zou daar meer geven dan de keten: een
+   script dat `git log` leest, slaagt dan hier en zakt daar.
 
    WAT HERSPEELBAAR IS (herspeelbaar() hieronder, fail-closed). Een job op
    ubuntu, zonder matrix, needs, services of container; elke `uses:` een
    vastgepinde actions/checkout, setup-node, upload-artifact of cache (geen
    download-artifact: dat is een andere job); een checkout van deze repo in de
-   wortel met de volle geschiedenis (fetch-depth 0) en zonder bewaarde
-   credentials; elke voorwaarde een van de statusfuncties; geen stap die de
+   wortel, van de commit van de run of de kandidaat (allebei HEAD), met een
+   diepte die een getal is en zonder bewaarde credentials; elke voorwaarde een
+   van de statusfuncties; geen stap die de
    machine inricht (apt-get, sudo), behalve de Chromium-installatie, die de
    voorziening `browser` vervangt zoals overal in de lokale keten; geen naam van
    de runner in de YAML; en geen script in de job dat zelf een waarde van de
@@ -217,8 +226,15 @@ function herspeelbaar(ws, jobId, gaten) {
       model.met = Object.assign({}, metWaarden);
       if (m[1] === 'checkout') {
         if (checkout) return nee(waar + ' is een tweede checkout');
-        if (String(metWaarden['fetch-depth']) !== '0')
-          return nee(waar + ' haalt maar een deel van de geschiedenis op (fetch-depth ' + (metWaarden['fetch-depth'] || 1) + '); een werkboom van deze repo heeft er meer', 'checkout');
+        /* Zonder ref de commit van de run, en die is hier HEAD; een ref moet
+           de kandidaat of die commit zijn. Een tak, tag of andere commit is
+           een andere boom dan HEAD, en die bouwt de replay niet. */
+        const ref = metWaarden.ref === undefined ? null : String(metWaarden.ref).trim();
+        if (ref !== null && !/^\$\{\{\s*(?:github\.sha|inputs\.candidate)\s*\}\}$/.test(ref))
+          return nee(waar + ' checkt ' + JSON.stringify(ref) + ' uit, en de replay checkt alleen HEAD uit', 'checkout');
+        const diepte = metWaarden['fetch-depth'] === undefined ? '1' : String(metWaarden['fetch-depth']).trim();
+        if (!/^\d+$/.test(diepte)) return nee(waar + ' haalt de geschiedenis op tot ' + JSON.stringify(metWaarden['fetch-depth']) + ', en die diepte valt hier niet te lezen', 'checkout');
+        model.diepte = Number(diepte);
         if (String(metWaarden['persist-credentials']) !== 'false') return nee(waar + ' bewaart de credentials van de run in de checkout', 'geheim');
         checkout = model;
       } else if (!checkout && m[1] !== 'cache/save') return nee(waar + ' komt voor de checkout');
@@ -365,11 +381,24 @@ function voer(stap, c) {
   try {
     if (stap.soort === 'checkout') {
       if (fs.readdirSync(c.werkruimte).length) return { outcome: 'failure', melding: 'de werkruimte is voor de checkout niet leeg' };
-      const r = gitIn(c.wortel, ['worktree', 'add', '--detach', c.werkruimte, c.sha]);
-      schrijf(String(r.stdout) + String(r.stderr));
-      if (r.status !== 0) return { outcome: 'failure', melding: 'git worktree add zakte' };
-      c.boomGemaakt();
-      return { outcome: 'success', melding: 'werkboom op ' + c.sha };
+      if (stap.diepte === 0) {
+        const r = gitIn(c.wortel, ['worktree', 'add', '--detach', c.werkruimte, c.sha]);
+        schrijf(String(r.stdout) + String(r.stderr));
+        if (r.status !== 0) return { outcome: 'failure', melding: 'git worktree add zakte' };
+        c.boomGemaakt();
+        return { outcome: 'success', melding: 'werkboom op ' + c.sha };
+      }
+      /* Ondiep, zoals actions/checkout met fetch-depth N: alleen HEAD en N-1
+         voorouders, geen tags, geen andere tak en geen remote. */
+      for (const args of [['init', '--quiet', c.werkruimte], ['-C', c.werkruimte, 'fetch', '--quiet', '--no-tags', '--depth=' + stap.diepte, c.wortel, c.sha],
+        ['-C', c.werkruimte, 'checkout', '--quiet', '--detach', c.sha]]) {
+        const r = gitIn(c.wortel, args);
+        schrijf('git ' + args.join(' ') + '\n' + String(r.stdout) + String(r.stderr));
+        if (r.status !== 0) return { outcome: 'failure', melding: 'git ' + args[args[0] === '-C' ? 2 : 0] + ' zakte' };
+      }
+      const kop = gitIn(c.werkruimte, ['rev-parse', '--verify', 'HEAD^{commit}']);
+      if (String(kop.stdout).trim() !== c.sha) return { outcome: 'failure', melding: 'de ondiepe checkout staat niet op ' + c.sha };
+      return { outcome: 'success', melding: 'ondiepe checkout (diepte ' + stap.diepte + ') op ' + c.sha };
     }
     if (stap.soort === 'setup-node') {
       const wil = versieVan(c.werkruimte, stap.met);

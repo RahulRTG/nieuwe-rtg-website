@@ -3,16 +3,16 @@
  "uitleg": "Per wortelartefact: is het BRON, AFGELEID, FRAGMENTEN, MOMENTOPNAME of ONBESLIST, en wie is de enige generator die het opnieuw mag afleiden. Afgeleid uit de drie verklaringen die al bestonden (EIGENAAR en detecteer() in scripts/lib/registereigenaar.js, en de opdrachtenlijst in scripts/versheid.js) plus het artefact zelf. Geen vierde lijst.",
  "grens": "De detectie is een ONDERGRENS: een generator die zijn pad over meerdere regels opbouwt of via een helper schrijft, valt erbuiten. Daarom is de VERKLARING leidend en de meting de controle erop. `afgeleidZonderEigenaar` hoort nul te zijn en `onbeslist` hoort te dalen doordat er verklaringen bijkomen -- nooit doordat het bereik krimpt.",
  "stempel": {
-  "op": "2026-12-10T07:45:40.611Z",
-  "commit": "8ab01254e",
+  "op": "2026-12-18T13:44:29.811Z",
+  "commit": "0fef54662",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/afgeleid.js",
-  "node": "v24.18.0"
+  "node": "v22.23.5"
  },
  "gemeten": {
-  "artefacten": 403,
-  "bron": 63,
+  "artefacten": 404,
+  "bron": 64,
   "afgeleid": 209,
   "fragmenten": 28,
   "momentopname": 1,
@@ -2720,6 +2720,18 @@
    "stempelAnders": false,
    "versheidOpdracht": "npm run mandaatproef:vast",
    "grendelt": false,
+   "botsingVerklaard": null
+  },
+  {
+   "naam": "MARKETING.md",
+   "soort": "BRON",
+   "eigenaar": null,
+   "graad": null,
+   "schrijvers": [],
+   "stempelInstrument": null,
+   "stempelAnders": false,
+   "versheidOpdracht": null,
+   "grendelt": null,
    "botsingVerklaard": null
   },
   {

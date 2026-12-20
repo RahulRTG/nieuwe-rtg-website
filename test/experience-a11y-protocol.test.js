@@ -62,8 +62,8 @@ test('de echte geneste producer-TAP bindt alle schermcellen zonder duplicaten of
   let cells;
   assert.doesNotThrow(() => { cells = prepare(run.stdout); },
     'de volledige echte Node-TAP moet als geldige protocolinvoer worden aanvaard');
-  assert.equal(cells.length, 1540);
-  assert.equal(new Set(cells.map(cell => cell.scope.id)).size, 1540);
+  assert.equal(cells.length, 1545);
+  assert.equal(new Set(cells.map(cell => cell.scope.id)).size, 1545);
   const observation = run.stdout.split('\n').find(line => line.includes('# RTG_EXPERIENCE_OBSERVATION '));
   assert.throws(() => prepare(run.stdout.replace(observation, '')), /EXACT_OBSERVATION_MISSING/);
   assert.throws(() => prepare(run.stdout + '\n' + observation), /EXACT_OBSERVATION_MISSING/);

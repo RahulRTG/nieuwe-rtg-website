@@ -63,7 +63,7 @@ test('groene planning en groen opgeslagen register bewijzen geen Experience-kwal
   harness(t, model => {
     model.program.completed = true;
     model.experienceEvidence.status = 'PROVEN';
-    model.experienceEvidence.summary = {logicalApps:{proven:114,total:114},screens:{proven:316,total:316}};
+    model.experienceEvidence.summary = {logicalApps:{proven:114,total:114},screens:{proven:317,total:317}};
   });
   const result = gates.assess(root, {gate:'G1'});
   assert.equal(find(result, 'P0').status, 'PROVEN', 'uitsluitend de gemockte planningsvoorwaarde is groen');
@@ -141,7 +141,7 @@ test('portfolio kan niet alleen referenties of een schermsubset kwalificeren', t
   assert.equal(find(result, 'scope').status, 'BLOCKED');
   assert.equal(result.dependencies[0].checks.find(item => item.id === 'inventory').status, 'BLOCKED');
   assert.equal(result.scope.functions.length, 114);
-  assert.equal(result.scope.screens.length, 315);
+  assert.equal(result.scope.screens.length, 316);
 });
 
 test('onafhankelijke kwalificatie herbeoordeelt alle voorlopers en vereist twee volledige runs', t => {

@@ -12,6 +12,8 @@ module.exports = (kern) => {
 require('./winkel-bieb')(kern);
 // de vindlaag van de Mall: zoeken, plekken, lijsten en de vraagkant
 require('./mall-vindlaag')(kern);
+/* Post van zaken: de aanmelding waar de draaiboeken van een zaak aan hangen. */
+require('./zaakpost')(kern);
 
 /* ---- de losse verblijf-pagina: hotels, appartementen en villa's ---- */
 // het overzicht van de overnachters met hun vrije kamers; boeken gaat via /api/verblijf

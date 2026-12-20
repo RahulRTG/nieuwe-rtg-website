@@ -52,6 +52,7 @@ module.exports = [
   '/apps/lesmaker.html',
   '/apps/leverancier-aanvragen.html',
   '/apps/leverancier-commerce.html',
+  '/apps/leverancier-marketing.html',
   '/apps/leverancier-rtmail.html',
   '/apps/leverancier-service.html',
   '/apps/leverancier.html',

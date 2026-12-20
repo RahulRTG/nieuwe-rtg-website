@@ -29,7 +29,7 @@ const path = require('path');
 const WORTEL = path.join(__dirname, '..');
 const SCHERMEN = ['office', 'app', 'bestanden', 'reizen-veilig', 'reizen',
   'sociaal', 'comm', 'meet', 'vonk', 'rendezvous', 'entourage', 'attenties', 'cercle', 'sociaal-prive', 'magnaat',
-  'leverancier-aanvragen', 'mijnmall', 'wereld', 'living-world', 'library', 'agenda', 'notities', 'reisbureau',
+  'leverancier-aanvragen', 'leverancier-marketing', 'mijnmall', 'wereld', 'living-world', 'library', 'agenda', 'notities', 'reisbureau',
   /* De schuldlijst van besluit 11 (CONTEXT_SCHULD, scripts/edgedekking.js), afgelost
      met apps/schermcontext.js: elk van deze schermen laadt het register
      om zijn eigen context te kunnen zeggen. De tien RTFoundation-schermen van die

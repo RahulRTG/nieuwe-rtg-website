@@ -37,6 +37,8 @@ const SLEUTELS = Object.assign({},
   /* WorkOS-zaakregie projecteert een bestaande eigen zaak en schrijft niet. */
   require('./idemsleutels-zaakregie').SLEUTELS,
   /* De expliciet bewuste tweede handelingen uit Deep Green ronde 3. */
-  require('./idemsleutels-deepgreen-r3').SLEUTELS);
+  require('./idemsleutels-deepgreen-r3').SLEUTELS,
+  /* Het marketingteam van een zaak (MARKETING.md). */
+  require('./idemsleutels-marketing').SLEUTELS);
 
 module.exports = { SLEUTELS };

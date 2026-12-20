@@ -139,7 +139,7 @@ test('werkboek toont iedere ingang, actuele declaraties en opgeslagen bewijs afz
   assert.ok(output.includes('App-signature declaratief aanwezig.'));
   assert.ok(output.includes('geen uitgevoerde') || output.includes('geen uitgevoerd bewijs'));
   for (const screen of baseline.screens) assert.ok(output.includes('`' + screen.route + '`'));
-  assert.ok(output.includes('Alle 316 ontdekte schermen hebben een bouw- en bewijsroute'));
+  assert.ok(output.includes('Alle 317 ontdekte schermen hebben een bouw- en bewijsroute'));
   assert.ok(output.includes('Menselijke producer ontbreekt'));
   assert.equal(report(baseline).counts.screensAwaitingP0Assignment, 0);
 });

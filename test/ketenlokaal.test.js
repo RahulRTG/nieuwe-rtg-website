@@ -928,3 +928,157 @@ test('het padfilter van kwalificatie-lokaal.yml vangt elke afhankelijkheid van d
   const mist = [...nodig].filter(rel => !gedekt(rel, paden)).sort();
   assert.deepEqual(mist, [], 'deze afhankelijkheden laten de lokale route veranderen zonder dat de job draait');
 });
+
+/* ============================================================================
+   DE DIENSTEN VAN EEN JOB, HIER GESTART (scripts/lib/diensten.js)
+
+   Zonder docker-daemon, met een nagemaakte docker die elke aanroep opschrijft
+   en antwoordt zoals de staat zegt. Zo is te zien wat er in welke volgorde
+   gevraagd wordt, en wat er gebeurt als een stap van docker misgaat: de
+   daemon zelf beproeft de laag in de Slotsuite.
+   ========================================================================== */
+function nepDocker(gedrag) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-nepdocker-'));
+  const log = path.join(map, 'aanroepen.jsonl');
+  const staat = path.join(map, 'staat.json');
+  fs.writeFileSync(staat, JSON.stringify(Object.assign({ pull: 0, start: 0, rm: 0, port: {}, inspect: {}, logboek: '', gemaakt: [], weg: [] }, gedrag)));
+  const js = path.join(map, 'docker.js');
+  fs.writeFileSync(js, `
+    const fs = require('fs');
+    const crypto = require('crypto');
+    const [log, staat] = ${JSON.stringify([log, staat])};
+    const a = process.argv.slice(2);
+    fs.appendFileSync(log, JSON.stringify(a) + '\\n');
+    const s = JSON.parse(fs.readFileSync(staat, 'utf8'));
+    const klaar = (uit, code) => { fs.writeFileSync(staat, JSON.stringify(s)); process.stdout.write(uit || ''); process.exit(code || 0); };
+    const van = id => s.gemaakt.find(c => c.id === id) || {};
+    if (a[0] === 'pull') klaar('', s.pull);
+    if (a[0] === 'create') {
+      const naam = a[a.indexOf('--name') + 1];
+      const id = crypto.createHash('sha256').update(naam).digest('hex');
+      const poorten = a.flatMap((x, i) => x === '-p' ? [a[i + 1]] : []);
+      s.gemaakt.push({ id, naam, dienst: naam.split('-').pop(), poorten, label: a[a.indexOf('--label') + 1] });
+      klaar(id + '\\n');
+    }
+    if (a[0] === 'start') klaar('', s.start);
+    if (a[0] === 'port') {
+      const c = van(a[1]);
+      const p = (c.poorten || []).find(x => x.split(':')[1] + '/tcp' === a[2]);
+      klaar(s.port[c.dienst] !== undefined ? s.port[c.dienst] : p ? '0.0.0.0:' + p.split(':')[0] + '\\n[::]:' + p.split(':')[0] + '\\n' : '', p ? 0 : 1);
+    }
+    if (a[0] === 'inspect') {
+      if (a[2].includes('Health.Log')) klaar(s.logboek);
+      const reeks = s.inspect[van(a[3]).dienst] || ['running healthy'];
+      klaar(reeks.length > 1 ? reeks.shift() : reeks[0]);
+    }
+    if (a[0] === 'rm') { if (!s.blijft) s.weg.push(...a.slice(3)); klaar('', s.rm); }
+    if (a[0] === 'ps') {
+      const label = a[a.indexOf('--filter') + 1].slice(6);
+      klaar(s.gemaakt.filter(c => c.label === label && !s.weg.includes(c.id)).map(c => c.id.slice(0, 12) + '\\n').join(''));
+    }
+    klaar('onbekend: ' + a.join(' '), 125);
+  `);
+  const docker = path.join(map, 'docker');
+  fs.writeFileSync(docker, '#!/bin/sh\nexec ' + JSON.stringify(process.execPath) + ' ' + JSON.stringify(js) + ' "$@"\n', { mode: 0o755 });
+  const aanroepen = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map(r => JSON.parse(r)) : [];
+  return { docker, map, aanroepen, staat: () => JSON.parse(fs.readFileSync(staat, 'utf8')) };
+}
+/* Ruim: een nagemaakte aanroep kost een node-start, en de grens moet dan niet
+   voor de derde peiling al verstreken zijn. Krap: de grens is weg voor docker
+   iets zegt. */
+const RUIM = Object.freeze({ cmd: 'klaar', interval: 20, timeout: 2000, retries: 2, start: 0 });
+const KRAP = Object.freeze({ cmd: 'klaar', interval: 5, timeout: 5, retries: 1, start: 0 });
+const PROEFDIENSTEN = gezondheid => [
+  { naam: 'postgres', image: 'postgres:16-alpine', env: { POSTGRES_DB: 'rtgtest' }, poorten: [{ host: 5432, container: 5432 }],
+    opties: ['--health-cmd', 'klaar', '--health-interval', '5ms'], gezondheid: gezondheid || RUIM },
+  { naam: 'redis', image: 'redis:7-alpine', env: {}, poorten: [{ host: 6379, container: 6379 }],
+    opties: ['--health-cmd', 'klaar'], gezondheid: gezondheid || RUIM }
+];
+
+test('de diensten: opgehaald, gemaakt zoals de YAML zegt, gezond afgewacht, en daarna weg', () => {
+  const D = require('../scripts/lib/diensten');
+  const nep = nepDocker({ inspect: { postgres: ['running starting', 'running starting', 'running healthy'] } });
+  try {
+    const r = D.start(PROEFDIENSTEN(), { docker: nep.docker, ronde: 'rtg-proef-1', bezet: () => false });
+    assert.equal(r.ok, true, r.fout);
+    const [pg, redis] = nep.staat().gemaakt;
+    assert.deepEqual(r.ids, [pg.id, redis.id]);
+    const label = 'rtg.slotsuite.ronde=rtg-proef-1';
+    assert.deepEqual(nep.aanroepen().filter(a => a[0] !== 'inspect'), [
+      ['pull', 'postgres:16-alpine'], ['pull', 'redis:7-alpine'],
+      ['create', '--name', 'rtg-proef-1-postgres', '--label', label, '-p', '5432:5432', '-e', 'POSTGRES_DB=rtgtest',
+        '--health-cmd', 'klaar', '--health-interval', '5ms', 'postgres:16-alpine'],
+      ['start', pg.id], ['port', pg.id, '5432/tcp'],
+      ['create', '--name', 'rtg-proef-1-redis', '--label', label, '-p', '6379:6379', '--health-cmd', 'klaar', 'redis:7-alpine'],
+      ['start', redis.id], ['port', redis.id, '6379/tcp']
+    ], 'eerst alles ophalen, dan per dienst maken, starten en de poort aan zijn id koppelen');
+    assert.equal(nep.aanroepen().filter(a => a[0] === 'inspect' && a[3] === pg.id).length, 3, 'gewacht tot docker hem gezond noemde');
+    assert.equal(r.regels.length, 2);
+    const weg = r.stop();
+    assert.equal(weg.ok, true, weg.fout);
+    assert.deepEqual(nep.aanroepen().slice(-2), [['rm', '-f', '-v', pg.id, redis.id], ['ps', '-aq', '--filter', 'label=' + label]],
+      'weg met hun volumes, en nagegaan dat er niets van deze ronde staat');
+  } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
+});
+
+test('de diensten: een bezette poort, een mislukte pull, een vreemde poort of een zieke dienst laat de laag zakken', () => {
+  const D = require('../scripts/lib/diensten');
+  const ronde = { ronde: 'rtg-proef-2' };
+  const geval = (gedrag, opties, gezondheid) => {
+    const nep = nepDocker(gedrag);
+    try {
+      const r = D.start(PROEFDIENSTEN(gezondheid), Object.assign({ docker: nep.docker, bezet: () => false }, ronde, opties));
+      const voorStop = nep.aanroepen();
+      const weg = r.stop();
+      return { r, voorStop, weg, na: nep.aanroepen().slice(voorStop.length), gemaakt: nep.staat().gemaakt };
+    } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
+  };
+  let g = geval({}, { bezet: p => p === 6379 });
+  assert.equal(g.r.ok, false);
+  assert.match(g.r.fout, /poort 6379 \(redis\) is hier al bezet/);
+  assert.deepEqual(g.voorStop, [], 'niets opgehaald en niets gemaakt');
+  assert.equal(g.weg.ok, true);
+
+  g = geval({ pull: 1 });
+  assert.match(g.r.fout, /docker pull postgres:16-alpine mislukte/);
+  assert.deepEqual(g.gemaakt, [], 'zonder het image van de keten wordt er niets gemaakt');
+
+  g = geval({ port: { postgres: '0.0.0.0:5433\n' } });
+  assert.match(g.r.fout, /poort 5432 hoort niet bij de container van postgres/);
+  assert.deepEqual(g.na[0], ['rm', '-f', '-v', g.gemaakt[0].id], 'wat wel gemaakt is, gaat weer weg');
+  assert.equal(g.weg.ok, true, g.weg.fout);
+
+  g = geval({ inspect: { redis: ['running starting', 'running unhealthy'] }, logboek: 'Could not connect' });
+  assert.match(g.r.fout, /redis is ongezond: Could not connect/);
+  assert.equal(g.gemaakt.length, 2);
+  assert.deepEqual(g.na[0], ['rm', '-f', '-v', ...g.gemaakt.map(c => c.id)]);
+
+  g = geval({ inspect: { postgres: ['exited '] } });
+  assert.match(g.r.fout, /postgres is exited/);
+
+  g = geval({ inspect: { postgres: ['running starting'] } }, {}, KRAP);
+  assert.match(g.r.fout, /postgres is na 0 s nog niet gezond, en dan had docker hem al ongezond moeten noemen/);
+
+  g = geval({ start: 1 });
+  assert.match(g.r.fout, /de container van postgres start niet/);
+  assert.deepEqual(g.na[0], ['rm', '-f', '-v', g.gemaakt[0].id], 'ook een container die niet startte, gaat weg');
+
+  g = geval({ rm: 1 });
+  assert.equal(g.r.ok, true);
+  assert.equal(g.weg.ok, false, 'opruimen dat niet lukt, zegt dat');
+  assert.match(g.weg.fout, /niet weg \(rtg\.slotsuite\.ronde=rtg-proef-2\)/);
+  g = geval({ blijft: true });
+  assert.equal(g.weg.ok, false, 'docker zegt ja, maar de container staat er nog: dat telt niet als opgeruimd');
+  assert.throws(() => D.start(PROEFDIENSTEN(), { ronde: '../x' }), /naam/);
+});
+
+test('de diensten: een poort is bezet als er op IPv4 of IPv6 iets luistert', async () => {
+  const D = require('../scripts/lib/diensten');
+  const net = require('node:net');
+  const server = net.createServer();
+  await new Promise(klaar => server.listen(0, '127.0.0.1', klaar));
+  const poort = server.address().port;
+  assert.equal(D.bezet(poort), true, 'iets luistert');
+  await new Promise(klaar => server.close(klaar));
+  assert.equal(D.bezet(poort), false, 'en daarna niet meer');
+});

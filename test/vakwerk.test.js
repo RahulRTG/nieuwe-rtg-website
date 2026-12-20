@@ -129,3 +129,123 @@ test('7. de grens: een niet-dienstverlenend genre krijgt geen vakwerk-bord', asy
   const b = await api('/api/supplier/vak/bord', {}, kik.body.token);
   assert.equal(b.status, 403, 'een restaurant hoort niet bij de dienstverleners');
 });
+
+/* AG-SLOT: dezelfde bestaande aanvraagroute als het boekscherm. Deze proeven
+   gebruiken volwassen leden en de bestaande optie achteraf betalen: 200 is
+   dan `aangevraagd`, paid:false, en beslist nog niet `bevestigd`. Vooruitbetaling,
+   holds en hun verval krijgen hier geen nieuw contract of betaaladministratie. */
+let agendaTweedeLid, agendaDag = 30;
+const agendaDatum = () => new Date(Date.parse(VANDAAG + 'T12:00:00Z') + (++agendaDag) * 86400000)
+  .toISOString().slice(0, 10);
+async function agendaUren(extra = {}) {
+  const instellingen = await api('/api/supplier/settings', { ordersOpen: true, opties: { betaalVooraf: false } }, tok.SERENA);
+  assert.equal(instellingen.status, 200);
+  assert.equal(instellingen.body.settings.opties.betaalVooraf, false);
+  const uren = await api('/api/supplier/vak/uren-zet', {
+    dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '11:00', capaciteit: 1, ...extra
+  }, tok.SERENA);
+  assert.equal(uren.status, 200);
+  assert.equal(uren.body.uren.capaciteit, 1);
+}
+async function agendaLidTwee() {
+  if (!agendaTweedeLid) {
+    const reg = await api('/api/auth/register', { name: 'Agenda Tweede', email: 'agenda-twee@x.nl',
+      phone: '0612345688', password: 'geheim123', geboortedatum: '1990-02-01', tier: 'rtg', pasApp: 'rtg' });
+    assert.equal(reg.status, 200);
+    assert.equal(reg.body.state.user.tier, 'guest', 'een registratie verleent zelf geen betaalde pas');
+    maakBetaaldRtgTestaccount(TMP, 'agenda-twee@x.nl');
+    agendaTweedeLid = reg.body.token;
+  }
+  assert.ok(agendaTweedeLid && agendaTweedeLid !== lid, 'twee eigen lidaccounts en sessies');
+  return agendaTweedeLid;
+}
+const agendaSlots = (date, token = lid) => api('/api/booking/slots', { supplierCode: 'SERENA', serviceId: 'w1', date }, token);
+const agendaVraag = (date, time, token = lid, note = '') => api('/api/booking/request', {
+  supplierCode: 'SERENA', serviceId: 'w1', date, time, note
+}, token);
+async function agendaMijn(token = lid) {
+  const uit = await api('/api/bookings/mine', {}, token);
+  assert.equal(uit.status, 200);
+  assert.ok(Array.isArray(uit.body.boekingen));
+  return uit.body;
+}
+async function agendaBord() {
+  const uit = await api('/api/supplier/vak/bord', {}, tok.SERENA);
+  assert.equal(uit.status, 200);
+  return uit.body;
+}
+
+test('Agenda: twee klanten op de laatst vrije diensttijd krijgen hoogstens één actieve aanvraag', async () => {
+  const tweede = await agendaLidTwee(), datum = agendaDatum();
+  await agendaUren({ tot: '10:00' });
+  const gelezen = await Promise.all([agendaSlots(datum, lid), agendaSlots(datum, tweede)]);
+  for (const uit of gelezen) {
+    assert.equal(uit.status, 200); assert.equal(uit.body.duurMin, 60);
+    assert.deepEqual(uit.body.tijden, ['09:00'], 'beide klanten zagen werkelijk dezelfde laatste vrije tijd');
+  }
+  const antwoorden = await Promise.all([
+    agendaVraag(datum, '09:00', lid, 'Agenda-prive-klant-A'),
+    agendaVraag(datum, '09:00', tweede, 'Agenda-prive-klant-B')
+  ]);
+  const [mijnA, mijnB, bord, na, alternatief] = await Promise.all([
+    agendaMijn(lid), agendaMijn(tweede), agendaBord(), agendaSlots(datum), agendaSlots(agendaDatum(), tweede)
+  ]);
+  for (const [i, antwoord] of antwoorden.entries()) {
+    if (antwoord.status === 200) {
+      assert.equal(antwoord.body.boeking.betaalMoment, 'achteraf');
+      assert.equal(antwoord.body.boeking.status, 'aangevraagd', 'een geaccepteerde aanvraag is nog geen bevestiging');
+      assert.equal(antwoord.body.boeking.paid, false);
+    }
+    assert.equal(JSON.stringify(antwoord.body).includes(i ? 'Agenda-prive-klant-A' : 'Agenda-prive-klant-B'), false);
+  }
+  assert.equal(JSON.stringify(mijnA).includes('Agenda-prive-klant-B'), false);
+  assert.equal(JSON.stringify(mijnB).includes('Agenda-prive-klant-A'), false);
+  const actief = bord.teBevestigen.filter(b => b.datum === datum && b.tijd === '09:00');
+  assert.equal(actief.length, 1, 'capaciteit 1 laat maar één actieve aanvraag toe; HTTP-uitkomsten: ' +
+    JSON.stringify(antwoorden.map(x => ({ status: x.status, boekstatus: x.body.boeking?.status }))));
+  assert.deepEqual(antwoorden.map(x => x.status).sort(), [200, 409]);
+  assert.equal([mijnA, mijnB].flatMap(x => x.boekingen).filter(b => b.wanneer === datum + ' 09:00').length, 1);
+  assert.equal(na.status, 200); assert.deepEqual(na.body.tijden, []);
+  assert.equal(alternatief.status, 200); assert.deepEqual(alternatief.body.tijden, ['09:00']);
+});
+
+/* Iedere grens heeft een eigen proef, zodat één rode aanvraag de overige
+   grensgevallen niet verbergt. Een weigering mag ook geen ongedateerde of
+   onbetaalde aanvraag in de eigen lijst of bij de professional achterlaten. */
+const agendaGrensgevallen = [
+  { naam: 'een gesloten werkdag', uren: { dagen: [false, false, false, false, false, false, false] }, leeg: true, status: 409 },
+  { naam: 'een expliciet geblokkeerde datum', blokkeer: true, leeg: true, status: 409 },
+  { naam: 'een verstreken datum', verleden: true, leeg: true, status: 409 },
+  { naam: 'een start vóór opening', tijd: '08:30', status: 409 },
+  { naam: 'een dienst die na sluiting zou eindigen', tijd: '10:30', status: 409 },
+  { naam: 'een start tussen de aangeboden tijdvakken', tijd: '09:30', status: 409 },
+  { naam: 'een ongeldige kloktijd', tijd: '25:00', status: 400, ongeldig: true },
+  { naam: 'een verkeerd gevormde datum', datum: 'geen-datum', status: 400, ongeldig: true },
+  { naam: 'een onmogelijke kalenderdatum', datum: (new Date().getUTCFullYear() + 1) + '-02-30', status: 400, ongeldig: true }
+];
+for (const geval of agendaGrensgevallen) test('Agenda: aanvraag weigert ' + geval.naam + ' zonder boekingsspoor', async () => {
+  const datum = geval.verleden
+    ? new Date(Date.parse(VANDAAG + 'T12:00:00Z') - 7 * 86400000).toISOString().slice(0, 10)
+    : geval.datum || agendaDatum();
+  const tijd = geval.tijd || '09:00';
+  await agendaUren({ ...(geval.uren || {}), ...(geval.blokkeer ? { blokkeer: datum } : {}) });
+  if (!geval.ongeldig) {
+    const vrij = await agendaSlots(datum);
+    assert.equal(vrij.status, 200);
+    if (geval.leeg) assert.deepEqual(vrij.body.tijden, []);
+    else {
+      assert.deepEqual(vrij.body.tijden, ['09:00', '10:00']);
+      assert.equal(vrij.body.tijden.includes(tijd), false, 'de gevraagde start is werkelijk niet aangeboden');
+    }
+  }
+  const [voor, bordVoor] = await Promise.all([agendaMijn(), agendaBord()]);
+  const aanvraag = await agendaVraag(datum, tijd);
+  const [na, bordNa] = await Promise.all([agendaMijn(), agendaBord()]);
+  assert.equal(aanvraag.status, geval.status,
+    geval.naam + ': geen aanvraag accepteren; ontvangen boekstatus ' + (aanvraag.body.boeking?.status || 'geen'));
+  assert.ok(aanvraag.body.error);
+  assert.equal(aanvraag.body.boeking, undefined);
+  assert.deepEqual(na, voor, 'de geweigerde aanvraag staat niet in de eigen boekingslijst');
+  assert.deepEqual(bordNa.teBevestigen, bordVoor.teBevestigen, 'geen extra aanvraag op het zaakbord');
+  assert.deepEqual(bordNa.zonderDatum, bordVoor.zonderDatum, 'een ongeldige datum wordt geen ongedateerde aanvraag');
+});

@@ -100,6 +100,7 @@ module.exports = ({ horeca, schoon }) => {
         r = { id: rekeningId, clientId, kanaal: v.kanaal, tafel: v.tafel,
           naam: v.soort === 'opgenomen' ? 'Offline opgenomen' : 'Offline bon', gasten: v.gasten,
           status: 'open', regels: [], kortingen: [], betalingen: [], fooiCenten: v.fooiCenten,
+          gastherhaling: require('./gastherhaling').nieuw(),
           offline: true, offlineSoort: v.soort, geopendAt: v.at || nu(), door: wie, offlineOntvangsten: [] };
       }
       const regelIds = new Set(r.regels.map(x => x.id)), toegevoegd = [];

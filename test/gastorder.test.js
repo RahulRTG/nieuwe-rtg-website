@@ -529,6 +529,8 @@ test('Diner: bestellen en betalen met dezelfde idem blijven afzonderlijke handel
   assert.equal(betaal.body.betaald, 100, 'betalen geeft een werkelijk geboekte betaling, geen bestelantwoord');
   assert.notEqual(betaal.body.herhaald, true);
   assert.equal(betaal.body.toegevoegd, undefined);
+  assert.equal(herhaalBetaling.status, 200);
+  assert.equal(herhaalBestelling.status, 200);
   assert.equal(herhaalBetaling.body.herhaald, true);
   assert.equal(herhaalBetaling.body.betaald, 100);
   assert.equal(herhaalBestelling.body.herhaald, true);
@@ -539,4 +541,268 @@ test('Diner: bestellen en betalen met dezelfde idem blijven afzonderlijke handel
   assert.equal(rek.openstaand, 1000 + gast.item.centen - 100);
   assert.equal(saldo.saldo, 1900);
   assert.deepEqual(saldo.mutaties.map(x => x.centen), [-100]);
+});
+
+test('Diner: nieuwe bediening- en offlinerekeningen blijven na QR-overname bestelbaar en betaalbaar', async () => {
+  for (const bron of ['bediening', 'offline']) {
+    const plek = await opstelling();
+    let rekeningId;
+    if (bron === 'bediening') {
+      const open = await post('/api/supplier/horeca/rekening/open', { kanaal: 'tafel', tafel: plek.tafel }, plek.zaak);
+      assert.equal(open.status, 200);
+      rekeningId = open.body.rekening.id;
+      await dinerRegel({ plek, rekeningId });
+    } else {
+      const sync = await post('/api/supplier/horeca/offline/sync', { bonnen: [{
+        clientId: 'diner-offline-' + tafelTeller, soort: 'opgenomen', kanaal: 'tafel', tafel: plek.tafel,
+        regels: [{ naam: 'Diner-tafelwater', centen: 1000, aantal: 1 }]
+      }] }, plek.zaak);
+      assert.equal(sync.status, 200);
+      assert.equal(sync.body.nieuw, 1);
+      rekeningId = sync.body.bonnen[0].id;
+    }
+    const gast = await dinerGast(false, plek);
+    assert.equal(gast.rekeningId, rekeningId, 'de gast neemt dezelfde bestaande bedieningsrekening over');
+    const bestelbody = { idem: 'diner-overname-' + bron, items: [{ itemId: gast.item.id, aantal: 1 }] };
+    assert.equal((await dinerPost(gast, 'bestel', bestelbody)).status, 200);
+    const bon = await dinerBon(gast);
+    const betaalbody = { wijze: 'bon', centen: 100, idem: 'diner-overname-' + bron };
+    assert.equal((await dinerPost(gast, 'betaal', betaalbody)).status, 200);
+    for (const [route, body] of [['bestel', bestelbody], ['betaal', betaalbody]]) {
+      const nog = await dinerPost(gast, route, body);
+      assert.equal(nog.status, 200); assert.equal(nog.body.herhaald, true);
+    }
+    const rek = await dinerRekening(gast), saldo = await dinerBonbeeld(gast, bon);
+    assert.equal(rek.regels.length, 2);
+    assert.equal(rek.openstaand, 1000 + gast.item.centen - 100);
+    assert.deepEqual(rek.betaald.map(x => x.centen), [100]);
+    assert.equal(saldo.saldo, 1900);
+  }
+});
+
+test('Diner: een bewezen nieuwe samenvoeging en splitsrekening blijft via QR door de gast betaalbaar', async () => {
+  const plek = await opstelling();
+  const open = await post('/api/supplier/horeca/rekening/open', { kanaal: 'tafel', tafel: plek.tafel }, plek.zaak);
+  assert.equal(open.status, 200);
+  const rekeningId = open.body.rekening.id;
+  await dinerRegel({ plek, rekeningId });
+  const buur = await opstelling();
+  const tweede = await post('/api/supplier/horeca/rekening/open', { kanaal: 'tafel', tafel: buur.tafel }, plek.zaak);
+  assert.equal(tweede.status, 200);
+  await dinerRegel({ plek, rekeningId: tweede.body.rekening.id });
+  const samen = await post('/api/supplier/horeca/rekening/voeg-samen', {
+    rekeningId, metId: tweede.body.rekening.id
+  }, plek.zaak);
+  assert.equal(samen.status, 200);
+  const splits = await post('/api/supplier/horeca/rekening/splits', { rekeningId, perPersoon: 2 }, plek.zaak);
+  assert.equal(splits.status, 200);
+  const nieuwPlek = await opstelling(), deel = splits.body.delen[0];
+  assert.equal((await post('/api/supplier/horeca/rekening/verplaats', {
+    rekeningId: deel.id, naarTafel: nieuwPlek.tafel
+  }, plek.zaak)).status, 200);
+  const gast = await dinerGast(false, nieuwPlek);
+  assert.equal(gast.rekeningId, deel.id);
+  const bon = await dinerBon(gast);
+  const betaald = await dinerPost(gast, 'betaal', { wijze: 'bon', centen: 100, idem: 'diner-nieuw-splits' });
+  assert.equal(betaald.status, 200);
+  assert.equal(betaald.body.openstaand, 900);
+  assert.equal((await dinerBonbeeld(gast, bon)).saldo, 1900);
+});
+
+test('Diner: een bonwissel maakt een voltooide gastintentie niet tot een tweede afboeking', async () => {
+  const gast = await dinerGast();
+  await dinerRegel(gast);
+  const bonA = await dinerBon(gast);
+  const body = { wijze: 'bon', centen: 100, idem: 'diner-bonwissel' };
+  const eerste = await dinerPost(gast, 'betaal', body);
+  assert.equal(eerste.status, 200);
+  const bonB = await dinerBon(gast);
+  assert.notEqual(bonA.id, bonB.id);
+  const nog = await dinerPost(gast, 'betaal', body);
+  assert.equal(nog.status, 200);
+  assert.deepEqual(nog.body, { ...eerste.body, herhaald: true });
+  const a = await dinerBonbeeld(gast, bonA), b = await dinerBonbeeld(gast, bonB);
+  assert.equal(a.saldo, 1900); assert.equal(b.saldo, 2000);
+  assert.deepEqual(a.mutaties.map(x => x.centen), [-100]);
+  assert.deepEqual(b.mutaties, []);
+  assert.deepEqual((await dinerRekening(gast)).betaald.map(x => x.centen), [100]);
+});
+
+test('Diner: de publieke bedieningsrekening toont geen interne gastontvangsten na een betaling', async () => {
+  const gast = await dinerGast();
+  await dinerRegel(gast);
+  const bon = await dinerBon(gast);
+  const body = { wijze: 'bon', centen: 100, idem: 'diner-prive-ontvangst' };
+  const betaald = await dinerPost(gast, 'betaal', body);
+  assert.equal(betaald.status, 200);
+  const lees = await post('/api/supplier/horeca/rekening', { rekeningId: gast.rekeningId }, gast.plek.zaak);
+  const regel = await post('/api/supplier/horeca/rekening/regel', {
+    rekeningId: gast.rekeningId, naam: 'Diner-nazorg', centen: 100, aantal: 1
+  }, gast.plek.zaak);
+  for (const uit of [lees, regel]) {
+    assert.equal(uit.status, 200);
+    assert.equal(uit.body.rekening.id, gast.rekeningId);
+    assert.equal(uit.body.rekening.betalingen.length, 1);
+    assert.equal(Object.hasOwn(uit.body.rekening, 'gastherhaling'), false);
+    assert.equal(JSON.stringify(uit.body).includes(body.idem), false, 'de interne opdrachtsleutel blijft intern');
+  }
+  const nog = await dinerPost(gast, 'betaal', body);
+  assert.equal(nog.status, 200);
+  assert.deepEqual(nog.body, { ...betaald.body, herhaald: true }, 'projectie wist de interne ontvangst niet');
+  assert.equal((await dinerBonbeeld(gast, bon)).saldo, 1900);
+});
+
+/* Historische tussenstanden worden alleen in deze lokale fixture aangebracht.
+   De echte bon-eigenaar en collectiepoort voeren de afboekingen uit; geen
+   nieuwe HTTP-route kan een bestaande rekening een startmarkering geven. */
+function dinerHistorie(data) {
+  let klok = Date.parse('2026-12-20T12:00:00.000Z'), saves = 0;
+  const db = { data: data || {}, writable: true }, save = () => { saves++; };
+  const schoon = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const crypto = require('node:crypto');
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save });
+  const bonlaag = require('../server/kern/horeca/bon')({ db, bewerkCollectie, crypto,
+    nu: () => new Date(klok).toISOString() });
+  const horeca = require('../server/kern/horeca')({ db, crypto, horecaBonlaag: bonlaag });
+  const beleid = require('../server/kern/gast/beleid')({ horeca });
+  const regelbouw = require('../server/kern/horeca/regel')({ horeca, schoon });
+  const orderlaag = require('../server/kern/gast/order')({ horeca, schoon, save, beleid, regelbouw });
+  const verdeling = require('../server/kern/gast/verdeling')({ horeca, save, orderlaag });
+  const betalen = require('../server/kern/gast/betalen')({ horeca, schoon, save, beleid, orderlaag, verdeling });
+  const h = horeca.H('DINER');
+  if (!h.rekeningen.R) h.rekeningen.R = { id: 'R', kanaal: 'tafel', tafel: 'Historie', status: 'open',
+    regels: [{ id: 'water', naam: 'Tafelwater', centen: 1000, aantal: 1 }], kortingen: [], betalingen: [],
+    deelnemers: [{ nr: 1, account: 'Gast-A', handle: 'Gast-A', hash: 'sessie-A' }],
+    gastherhaling: require('../server/kern/horeca/gastherhaling').nieuw() };
+  const rek = h.rekeningen.R, deelnemer = rek.deelnemers[0];
+  const betaal = body => betalen.betaal('DINER', rek, deelnemer, { wijze: 'bon', centen: 100, ...body });
+  async function bon() {
+    const uit = await bonlaag.maak({ zaak: 'DINER', centen: 2000, geldigTot: '2026-12-20' });
+    assert.equal(uit.ok, true);
+    const aan = await bonlaag.koppel({ zaak: 'DINER', code: uit.code, rekeningId: rek.id,
+      deelnemer: deelnemer.hash, leeft: () => true });
+    assert.equal(aan.ok, true);
+    return uit.bon.id;
+  }
+  return { db, h, rek, deelnemer, bonlaag, betaal, bon, orderlaag, horeca, save, schoon,
+    schuif: ms => { klok += ms; }, saves: () => saves };
+}
+
+test('Diner: een opgeslagen ontvangst overleeft herladen en een verlopen bon zonder tweede debit', async () => {
+  const w = dinerHistorie(), bon = await w.bon();
+  const eerste = await w.betaal({ idem: 'bewaarde-intentie' });
+  assert.equal(eerste.ok, true); assert.equal(eerste.betaald, 100);
+  const ontvangst = Object.values(w.rek.gastherhaling.intenties)[0];
+  ontvangst.at = '2026-12-19T00:00:00.000Z';
+  const herladen = dinerHistorie(JSON.parse(JSON.stringify(w.db.data)));
+  herladen.schuif(2 * 86400000);
+  const voor = JSON.stringify(herladen.db.data), saves = herladen.saves();
+  const nog = await herladen.betaal({ idem: 'bewaarde-intentie' });
+  assert.deepEqual(nog, JSON.parse(JSON.stringify({ ...eerste, herhaald: true })));
+  assert.equal(JSON.stringify(herladen.db.data), voor);
+  assert.equal(herladen.saves(), saves);
+  assert.equal(herladen.db.data.horecaBonnen[bon].saldo, 1900);
+  assert.equal(herladen.rek.betalingen.length, 1);
+});
+
+test('Diner: oude ongebonde of verdwenen ontvangst blijft herstelwerk ondanks bonwissel en ontbrekende historie', async () => {
+  for (const stand of ['oude-ontvangst', 'zonder-ontvangst', 'zonder-historie']) {
+    const w = dinerHistorie(), bonA = await w.bon();
+    delete w.rek.gastherhaling;
+    const oud = await w.bonlaag.boek({ zaak: 'DINER', centen: 100, idem: 'gast:R:oude-intentie',
+      bron: 'gast R', vind: w.bonlaag.opSessie('DINER', 'R', w.deelnemer.hash) });
+    assert.equal(oud.ok, true);
+    w.h.idem = stand === 'oude-ontvangst' ? { 'oude-intentie': { at: '2026-12-19T00:00:00.000Z',
+      uit: { ok: true, rekening: { rekeningId: 'rekening-van-andere-gast', ik: 'andere-gast' } } } } : {};
+    if (stand !== 'zonder-historie') w.rek.betalingen.push({ id: 'oud', wijze: 'bon', centen: 100,
+      gastNr: 1, door: 'Gast-A', bonId: bonA, bonRef: oud.ref });
+    else w.db.data.horecaBonnen[bonA].mutaties = [];
+    const bonB = await w.bon();
+    w.schuif(2 * 86400000);
+    const voor = JSON.stringify(w.db.data), saves = w.saves();
+    const uit = await w.betaal({ idem: 'oude-intentie' });
+    assert.equal(uit.status, 409); assert.equal(uit.code, 'gast-herstel-nodig');
+    assert.equal(uit.rekening, undefined, 'een oude ongebonde ontvangst geeft geen gastbeeld terug');
+    assert.equal(JSON.stringify(w.db.data), voor, 'geen nieuwe versie, ontvangst, regel of debit');
+    assert.equal(w.saves(), saves);
+    assert.equal(w.db.data.horecaBonnen[bonA].saldo, 1900);
+    assert.equal(w.db.data.horecaBonnen[bonB].saldo, 2000);
+  }
+});
+
+test('Diner: onbesliste afboeking blijft geblokkeerd na bonwissel en opslagherladen', async () => {
+  const w = dinerHistorie(), bonA = await w.bon();
+  const intentie = w.orderlaag.herhaling.zoek('DINER', w.rek, w.deelnemer, 'betaal', 'onderweg',
+    { wijze: 'bon', centen: 100, kamer: null, apparaat: null });
+  assert.match(intentie.railIdem, /^gast-v2:[a-f0-9]{64}$/);
+  assert.ok(intentie.railIdem.length <= 128);
+  w.orderlaag.herhaling.begin(intentie);
+  const geboekt = await w.bonlaag.boek({ zaak: 'DINER', centen: 100, idem: intentie.railIdem,
+    bron: 'gast R', vind: w.bonlaag.opSessie('DINER', 'R', w.deelnemer.hash) });
+  assert.equal(geboekt.ok, true);
+  const bonB = await w.bon();
+  const herladen = dinerHistorie(JSON.parse(JSON.stringify(w.db.data)));
+  const voor = JSON.stringify(herladen.db.data);
+  for (const idem of ['onderweg', 'andere-intentie']) {
+    const uit = await herladen.betaal({ idem });
+    assert.equal(uit.status, 409); assert.equal(uit.code, 'gast-herstel-nodig');
+    assert.equal(uit.rekening, undefined);
+  }
+  assert.equal(JSON.stringify(herladen.db.data), voor);
+  assert.equal(herladen.db.data.horecaBonnen[bonA].saldo, 1900);
+  assert.equal(herladen.db.data.horecaBonnen[bonB].saldo, 2000);
+  assert.deepEqual(herladen.rek.betalingen, []);
+});
+
+test('Diner: splitsen en samenvoegen maken een onzekere oude bron niet tot een bewezen nieuwe rekening', () => {
+  const w = dinerHistorie();
+  delete w.rek.gastherhaling;
+  const routes = new Map();
+  require('../server/routes/supplier/horeca/schuif')({ horeca: w.horeca, schoon: w.schoon, save: w.save,
+    app: { post: (pad, ...handlers) => routes.set(pad, handlers.at(-1)) }, supplierAuth() {},
+    logActivity() {}, sseToSupplier() {}, horecaRekVan: () => w.rek, horecaPubliek: r => r });
+  let antwoord;
+  routes.get('/api/supplier/horeca/rekening/splits')({ supplier: { code: 'DINER' }, actor: { name: 'Bediening' },
+    body: { perPersoon: 2 } }, { json: x => { antwoord = x; }, status: n => { assert.fail('Splitsen faalde: ' + n); } });
+  assert.equal(antwoord.ok, true);
+  assert.equal(antwoord.delen.length, 2);
+  const herhaling = require('../server/kern/horeca/gastherhaling');
+  for (const deel of antwoord.delen) {
+    const rek = w.h.rekeningen[deel.id];
+    assert.equal(rek.gastherhaling, undefined, 'een oud deel krijgt geen ongefundeerde nieuwe markering');
+    const uit = w.orderlaag.herhaling.zoek('DINER', rek, w.deelnemer, 'bestel', 'nieuw-mandje', {});
+    assert.equal(uit.fout.code, 'gast-herstel-nodig');
+  }
+  const samen = { id: 'samen', gastherhaling: herhaling.nieuw(), samengevoegdUit: [{ id: w.rek.id }] };
+  w.h.rekeningen.samen = samen;
+  const voor = JSON.stringify(w.db.data);
+  assert.equal(herhaling.bewezen(samen, w.h.rekeningen), false);
+  assert.equal(w.orderlaag.herhaling.zoek('DINER', samen, w.deelnemer, 'betaal', 'nieuwe-intentie', {}).fout.code,
+    'gast-herstel-nodig');
+  assert.equal(JSON.stringify(w.db.data), voor);
+});
+
+test('Diner: ontbrekende, cyclische en te lange rekeningafstamming weigert begrensd zonder opslagwijziging', () => {
+  const herhaling = require('../server/kern/horeca/gastherhaling');
+  for (const soort of ['ontbrekend', 'cyclus', 'verkeerde-vorm', 'te-lang']) {
+    const w = dinerHistorie();
+    if (soort === 'ontbrekend') w.rek.gesplitstUit = 'onbekend';
+    if (soort === 'cyclus') {
+      w.rek.gesplitstUit = 'bron';
+      w.h.rekeningen.bron = { id: 'bron', gastherhaling: herhaling.nieuw(), samengevoegdUit: [{ id: 'R' }] };
+    }
+    if (soort === 'verkeerde-vorm') w.rek.samengevoegdUit = { id: 'R' };
+    if (soort === 'te-lang') {
+      let r = w.rek;
+      for (let i = 0; i < 301; i++) {
+        const id = 'bron-' + i;
+        r.gesplitstUit = id;
+        r = w.h.rekeningen[id] = { id, gastherhaling: herhaling.nieuw() };
+      }
+    }
+    const voor = JSON.stringify(w.db.data);
+    const uit = w.orderlaag.herhaling.zoek('DINER', w.rek, w.deelnemer, 'bestel', 'afstamming', {});
+    assert.equal(uit.fout.code, 'gast-herstel-nodig', soort);
+    assert.equal(JSON.stringify(w.db.data), voor);
+  }
 });

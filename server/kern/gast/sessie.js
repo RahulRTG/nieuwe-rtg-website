@@ -87,6 +87,7 @@ module.exports = ({ db, save, crypto, schoon, horeca }) => {
     const r = { id: id(5), kanaal, tafel: soort === 'kamer' ? null : naam, naam: null, gasten: 1,
       status: 'open', regels: [], kortingen: [], betalingen: [], fooiCenten: 0,
       gastId: null, kamer: soort === 'kamer' ? naam : null, deelnemers: [], audit: [],
+      gastherhaling: require('../horeca/gastherhaling').nieuw(),
       geopendAt: nu(), door: 'gast', at: nu(), viaGast: true };
     h.rekeningen[r.id] = r;
     save();

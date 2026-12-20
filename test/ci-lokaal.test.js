@@ -333,6 +333,49 @@ test('een opdracht wordt uitgevoerd zonder de shell-omleidingen als argument', (
 });
 
 /* ============================================================================
+   WAT HIER TELT, IN WELKE VOLGORDE, EN MET WELKE OMGEVING
+
+   scripts/bewijsladder.js telt een doel als lokaal zodra een rij van dit plan
+   `draait`, `gedekt` of `dubbel` is. Elke fout in die drie standen wordt dus
+   een fout in BEWIJSLADDER.json, en elke fout in de uitvoering een poort die
+   hier iets anders doet dan in de keten (BEWIJSMACHINE.md par. 6a).
+   ========================================================================== */
+/* `${{ github.token }}` is het token van de run zelf en dus net zo goed een
+   geheim als `${{ secrets.GITHUB_TOKEN }}`. Het heette `ketenwaarde`, en een
+   herleiding van ketenwaarden zou dan ooit een token mogen invullen. */
+test('het token van de keten is een geheim, ook zonder `secrets.`', () => {
+  for (const [waarde, verwacht] of [
+    ['${{ github.token }}', 'geheim'], ['${{github.token}}', 'geheim'],
+    ['${{ secrets.GITHUB_TOKEN }}', 'geheim'], ["${{ inputs.token || secrets.RESERVE }}", 'geheim'],
+    ['${{ github.sha }}', 'ketenwaarde'], ['${{ github.token_naam }}', 'ketenwaarde']
+  ]) {
+    const [gat] = W.poortenVan('fixture.yml', [
+      'on:', '  pull_request:', 'jobs:', '  bewijs:', '    steps:',
+      '      - run: node scripts/check.js', '        env:', '          TOKEN: ' + waarde
+    ].join('\n'));
+    assert.equal(W.oordeel(gat).soortReden, verwacht, waarde);
+    assert.ok(W.oordeel(gat).reden, waarde);
+  }
+});
+
+/* `DATABASE_URL: ''` (ronde.yml, performance-debt) zet de database juist UIT.
+   Dat las als "deze poort vraagt PostgreSQL", en dan peilde het plan de
+   DATABASE_URL uit de shell voor een stap die er nooit een gebruikt. */
+test('een lege DATABASE_URL of REDIS_URL vraagt geen voorziening', () => {
+  for (const [regel, verwacht] of [
+    ["DATABASE_URL: ''", []], ['DATABASE_URL: ""', []], ["REDIS_URL: ''", []],
+    ['DATABASE_URL: postgresql://localhost:5432/x', ['postgres']], ['REDIS_URL: redis://localhost:6379', ['redis']]
+  ]) {
+    const [gat] = W.poortenVan('fixture.yml', [
+      'on:', '  push:', 'jobs:', '  bewijs:', '    env:', '      ' + regel,
+      '    steps:', '      - run: node scripts/check.js'
+    ].join('\n'));
+    assert.deepEqual(gat.voorzieningen, verwacht, regel);
+    assert.equal(Object.keys(W.stapOmgeving(gat)).length, 1, regel + ': de stap geeft de waarde nog steeds mee');
+  }
+});
+
+/* ============================================================================
    DE ECHTE WERKSTROMEN
    ========================================================================== */
 test('elke opdracht in de echte keten is herkend, en elk doel bestaat', () => {

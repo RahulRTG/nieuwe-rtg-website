@@ -356,10 +356,15 @@ function doelVan(opdracht, scripts) {
    stap zet DATABASE_URL of REDIS_URL, of de job installeert een browser); de
    derde komt uit de BRON van de poort: een script dat `docker` start, heeft
    docker nodig. Dat is geen lijstje namen maar een meting, en hij blijft dus
-   kloppen als er morgen een tweede dockerproef bij komt. */
+   kloppen als er morgen een tweede dockerproef bij komt.
+
+   Een LEGE waarde vraagt niets: `DATABASE_URL: ''` (ronde.yml, de
+   prestatieschuld) zet de database juist uit. Die las hier eerst als "deze
+   poort vraagt PostgreSQL". */
 function voorzieningen(gat, jobBrowser) {
   const uit = new Set();
-  for (const sleutel of Object.keys(gat.env || {})) {
+  for (const [sleutel, waarde] of Object.entries(gat.env || {})) {
+    if (waarde === '') continue;
     if (/^DATABASE_URL$/.test(sleutel)) uit.add('postgres');
     if (/^REDIS_URL$/.test(sleutel)) uit.add('redis');
   }
@@ -382,6 +387,11 @@ function voorzieningen(gat, jobBrowser) {
 }
 
 const KETENWAARDE = /\$\{\{|\$GITHUB_|\$\{?GITHUB/;
+/* EEN GEHEIM IS OOK HET TOKEN VAN DE RUN ZELF. `${{ github.token }}` is
+   hetzelfde token als `${{ secrets.GITHUB_TOKEN }}`, maar las hier eerst als
+   gewone ketenwaarde, omdat alleen `secrets.` aan het begin van de expressie
+   telde. Nu telt elke expressie die een van de twee ergens noemt. */
+const GEHEIM = /\$\{\{(?:(?!\}\})[\s\S])*?(?:\bsecrets\.|\bgithub\.token\b)/;
 
 /* IS DE KETENWAARDE ALLEEN EEN VERDELING? Een `${{ matrix.… }}` betekent per
    definitie dat dezelfde poort over meer machines wordt uitgesmeerd; het hele
@@ -479,7 +489,7 @@ function poortenVanDoc(ws) {
         gat.actieUitvoer = [...actieUitvoer].find(pad => actiepadGebruikt(gat, pad)) || null;
         const envWaarden = Object.values(gat.env);
         const onopgelosteOmgeving = envWaarden.some(v => typeof v === 'string' && /\$\{\{/.test(v));
-        gat.geheim = envWaarden.some(v => typeof v === 'string' && /\$\{\{\s*secrets\./.test(v));
+        gat.geheim = envWaarden.some(v => typeof v === 'string' && GEHEIM.test(v));
         /* De lokale ronde meet juist ook poorten die GitHub conditioneel
            kiest. Alleen hun ONOPGELOSTE invoer maakt de handeling anders; de
            `if`-expressie zelf is geen reden om een zelfstandig draaibare poort

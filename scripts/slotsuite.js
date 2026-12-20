@@ -98,6 +98,16 @@ const RONDE_KAART = RONDE + '-toetsroutes.json';
    een laag daar schrijft, blijft in de map van haar ronde. */
 const acties = (job, soort) => ((job && job.steps) || []).filter(s => s && typeof s.uses === 'string' && s.uses.startsWith('actions/' + soort + '@'));
 const padVan = s => String((s.with || {}).path || '').replace(/\/+$/, '');
+/* WELK GAT VAN DE KETEN EEN STAP HIER IS. Een stap die een functie *VanKeten
+   hieronder uit een stap van ci.yml afleidt, draagt dat gat als derde element
+   mee. scripts/bewijsladder.js leest het (eigenaarsbesluit D2, 20 december
+   2026): de lokale keten kan zo'n rij zelf niet draaien (een artefact, een
+   ketenwaarde), maar deze laag draait hem in dezelfde vorm, en de afleiding
+   weigert, en dan laadt de Slotsuite niet, waar die vorm niet te volgen is.
+   Dus ontbreekt hij lokaal niet. Een stap die hier met de hand staat, draagt
+   het niet, ook niet als hij hetzelfde script draait; test/ketenlokaal.test.js
+   houdt bij welke stappen het merk hebben. */
+const gelijkAan = g => ({ keten: { werkstroom: g.werkstroom, regel: g.regel, doel: g.doel } });
 function oordeelUitKeten(W, poorten, jobs, doel, weiger) {
   const oordelen = poorten.filter(g => g.doel === doel);
   if (oordelen.length !== 1) weiger(oordelen.length + ' oordeelstappen in plaats van een');
@@ -213,13 +223,13 @@ function a11yVanKeten(tekst, ronde) {
   const stappen = benen.map((g, i) => {
     const [script, ...woorden] = g.opdracht.split(' ').slice(1);
     return ['a11y-scan been ' + (i + 1) + '/' + benen.length,
-      [NODE, [script, ...verplaats(woorden, padVan(up), path.join(ronde, d.path, namen[i]))], W.stapOmgeving(g)]];
+      [NODE, [script, ...verplaats(woorden, padVan(up), path.join(ronde, d.path, namen[i]))], W.stapOmgeving(g)], gelijkAan(g)];
   });
   geenAndereUpload(jobs, up, d, patroon, weiger);
   const [script, ...leest] = oordeel.opdracht.split(' ').slice(1);
   if (!leest.includes('--delen=' + benen.length)) weiger('--delen van het oordeel is niet het aantal benen (' + benen.length + ')');
   if (!leest.includes(d.path)) weiger('het oordeel leest de map van de download niet');
-  stappen.push(['a11y-oordeel', [NODE, [script, ...verplaats(leest, d.path, path.join(ronde, d.path))], W.stapOmgeving(oordeel)]]);
+  stappen.push(['a11y-oordeel', [NODE, [script, ...verplaats(leest, d.path, path.join(ronde, d.path))], W.stapOmgeving(oordeel)], gelijkAan(oordeel)]);
   return { vers: [path.join(ronde, d.path)], stappen };
 }
 
@@ -283,12 +293,12 @@ function schermenVanKeten(tekst, ronde) {
   const duurmetingen = benen.map((g, i) => ({ job: wacht, been: g.been || null, pad: path.join(ronde, 'schermduur', 'been-' + (i + 1) + '.toetsduur'), bestand: STANDAARDDUUR }));
   const stappen = draaien.map(({ args, env }, i) => ['schermtoetsen been ' + (i + 1) + '/' + benen.length,
     [NODE, ['scripts/e2e.js', ...args], Object.assign({}, env, {
-      RTG_SCHERMJOURNAAL: path.join(ronde, d.path, namen[i], JOURNAAL), RTG_TOETSDUUR: duurmetingen[i].pad })]]);
+      RTG_SCHERMJOURNAAL: path.join(ronde, d.path, namen[i], JOURNAAL), RTG_TOETSDUUR: duurmetingen[i].pad })], gelijkAan(benen[i])]);
   /* De samenvoeging: precies de stap tussen de download en het oordeel. */
   const tot = (jobs[oordeel.job].steps || []).findIndex(s => s && typeof s.run === 'string' && s.run.trim() === oordeel.opdracht);
   const blok = samenvoegingTussen(doc, jobs[oordeel.job], dl, tot, d, JOURNAAL, 'het oordeel', weiger);
   stappen.push(['schermjournaal samenvoegen', ['bash', ['-e', '-c', blok], {}, ronde]]);
-  stappen.push(['schermdekking', [NODE, [oordeel.doel, '--lees', path.join(ronde, JOURNAAL)], W.stapOmgeving(oordeel)]]);
+  stappen.push(['schermdekking', [NODE, [oordeel.doel, '--lees', path.join(ronde, JOURNAAL)], W.stapOmgeving(oordeel)], gelijkAan(oordeel)]);
   return { vers: [path.join(ronde, d.path), path.join(ronde, JOURNAAL), path.join(ronde, 'schermduur')], stappen, duurmetingen };
 }
 
@@ -443,7 +453,7 @@ function toetsenVanKeten(tekst, ronde) {
       if (!maker) vers.add(path.join(ronde, 'losse-journalen'));
       duren.push(duur);
       duurmetingen.push({ job, been: b.been || null, pad: duur, bestand: STANDAARDDUUR });
-      stappen.push(['toetsen ' + id, [NODE, [TESTDRAAIER, ...woorden], Object.assign({}, env, { RTG_ROUTELOG: journaal, RTG_TOETSDUUR: duur })]]);
+      stappen.push(['toetsen ' + id, [NODE, [TESTDRAAIER, ...woorden], Object.assign({}, env, { RTG_ROUTELOG: journaal, RTG_TOETSDUUR: duur })], gelijkAan(b)]);
       for (const r of aanraken) stappen.push(['journaal aanraken ' + id, ['bash', ['-e', '-c', r], {}, path.dirname(journaal)]]);
     });
   }
@@ -454,7 +464,7 @@ function toetsenVanKeten(tekst, ronde) {
   const attributie = path.join(ronde, 'ATTRIBUTIE.json');
   const metingen = meters.sort((a, b) => a.g.regel - b.g.regel).map(m => [path.basename(m.g.doel, '.js'), [NODE, [m.g.doel,
     ...m.lees.flatMap(p => ['--lees', lokaalVan(p)]),
-    ...(m.schrijf ? ['--schrijf', '--naar', attributie] : [])], W.stapOmgeving(m.g)]]);
+    ...(m.schrijf ? ['--schrijf', '--naar', attributie] : [])], W.stapOmgeving(m.g)], gelijkAan(m.g)]);
   return { vers: [...vers], stappen, duren, duurmetingen, journaal: samengevoegd,
     meters: { vers: [attributie], stappen: metingen, job: J, journalen: Object.fromEntries([...bronnen.keys()].map(p => [p, lokaalVan(p)])) } };
 }
@@ -537,7 +547,7 @@ function postgresVanKeten(tekst, ronde) {
   return { diensten, vers: [duur], duur, duurmetingen: [{ job: g.job, been: null, pad: duur, bestand: inWerkruimte[1] }],
     grens: (Number(job['timeout-minutes']) || 360) * 60000,
     stappen: [['PostgreSQL-toetsen', ['bash', ['-e', '-c', blok, NODE, PGTOETSEN, ...args],
-      Object.assign({}, env, { RTG_TOETSDUUR: duur, PATH: path.dirname(NODE) + path.delimiter + (process.env.PATH || '') })]]] };
+      Object.assign({}, env, { RTG_TOETSDUUR: duur, PATH: path.dirname(NODE) + path.delimiter + (process.env.PATH || '') })], gelijkAan(g)]] };
 }
 
 /* HET VERANDERBEREIK IN DE VORM VAN DE KETEN. In ci.yml legt de job `dekking`,
@@ -649,7 +659,7 @@ function veranderbereikVanKeten(tekst, ronde, lagen) {
   }
   if (woorden.filter(w => w === '$' + naam).length !== 1 || !args.includes('--lees')) weiger('de meter leest niet de journalen en een keer de duurmetingen');
   const uit = path.join(ronde, 'veranderbereik');
-  return { vers: [uit], stappen: [['veranderbereik', [NODE, [VERANDERBEREIK, ...args], Object.assign({}, env, { RTG_VERANDERBEREIK_MAP: uit })]]] };
+  return { vers: [uit], stappen: [['veranderbereik', [NODE, [VERANDERBEREIK, ...args], Object.assign({}, env, { RTG_VERANDERBEREIK_MAP: uit })], gelijkAan(g)]] };
 }
 
 const CI_YML = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8');

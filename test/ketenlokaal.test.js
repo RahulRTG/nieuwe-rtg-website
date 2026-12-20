@@ -147,6 +147,46 @@ test('de Slotsuite: de routekaart leest het samengevoegde journaal en de duurmet
   assert.notDeepEqual(lagenVanEenProces().find(l => l.id === 'tests').vers, tests.vers, 'elke ronde een eigen map');
 });
 
+/* WELKE STAP VAN DE KETEN EEN STAP HIER IS (eigenaarsbesluit D2, 20 december
+   2026). scripts/bewijsladder.js telt een rij van de keten die de lokale keten
+   zelf niet kan draaien (een artefact, een ketenwaarde), niet als lokaal
+   ontbrekend als een laag hier precies die stap draait. Dat mag alleen voor een
+   stap die een functie *VanKeten uit ci.yml afleidt: die weigert waar de vorm
+   niet te volgen is, en dan laadt de Slotsuite niet. Drie dingen. Elke gemerkte
+   stap draait het doel van zijn gat, en dat gat staat in de keten. De gemerkte
+   gaten zijn precies de stappen van ci.yml met een doel van een afgeleide laag,
+   elk in die laag. En een stap die hier met de hand staat, draagt geen merk. */
+test('de Slotsuite: een stap die uit ci.yml is afgeleid, noemt het gat van de keten, en een stap met de hand geen', () => {
+  const W = require('../scripts/lib/werkstroom');
+  const lagen = lagenVanEenProces();
+  const gaten = new Set(W.poorten().map(g => g.werkstroom + ':' + g.regel + ' ' + g.doel));
+  const gemerkt = new Map();
+  for (const l of lagen) for (const [naam, [, args], merk] of l.stappen || []) {
+    const k = merk && merk.keten;
+    if (!k) continue;
+    const sleutel = k.werkstroom + ':' + k.regel + ' ' + k.doel;
+    assert.ok(gaten.has(sleutel), naam + ': ' + sleutel + ' is geen stap van de keten');
+    assert.ok(args.includes(k.doel), naam + ' draait ' + k.doel + ' niet');
+    gemerkt.set(sleutel, (gemerkt.get(sleutel) || new Set()).add(l.id));
+  }
+  /* Per doel de laag die hem afleidt; de toets die zijn vorm bewaakt, heet
+     "de <laag> weigert wat hij niet als de keten kan draaien" of zo. */
+  const LAAG = { 'scripts/a11y.js': 'a11y', 'scripts/a11y-oordeel.js': 'a11y', 'scripts/e2e.js': 'schermen',
+    'scripts/schermen.js': 'schermen', 'scripts/test-runner.js': 'tests', 'scripts/pgtoetsen.js': 'postgres',
+    'scripts/dekking.js': 'dekking', 'scripts/attributie.js': 'dekking', 'scripts/veranderbereik.js': 'dekking' };
+  const verwacht = W.poortenVan('ci.yml', fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8'))
+    .filter(g => LAAG[g.doel]).map(g => [g.werkstroom + ':' + g.regel + ' ' + g.doel, LAAG[g.doel]]);
+  assert.deepEqual([...gemerkt].map(([s, l]) => [s, [...l].join()]).sort(), [...new Map(verwacht)].sort());
+  assert.equal(new Set(verwacht.map(([, l]) => l)).size, 5, 'vijf afgeleide lagen');
+  /* De routekaart staat hier met de hand, en is niet de stap van ci.yml: die
+     leest de duurmeting van elk been onder toetsduur-* (ook PostgreSQL en de
+     schermen) en stempelt de commit van de run (--commit). */
+  const kaart = lagen.find(l => l.id === 'tests').stappen.find(s => s[0] === 'toets-routekaart');
+  assert.equal(kaart[2], undefined);
+  for (const id of ['poorten', 'keten', 'beproeving', 'kwalificatie'])
+    assert.ok(lagen.find(l => l.id === id).stappen.every(s => s[2] === undefined), id + ' staat met de hand');
+});
+
 test('de Slotsuite: de kwalificatie is een harde laag die --lokaal draait', () => {
   const laag = lagenVanEenProces().find(l => l.id === 'kwalificatie');
   assert.ok(laag, 'de laag bestaat');

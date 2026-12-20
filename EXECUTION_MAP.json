@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T19:11:23.286Z",
-   "commit": "374a9b2a3",
+   "op": "2026-12-20T19:32:21.420Z",
+   "commit": "52418cb9c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6602,7 +6602,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "b33e5869399913dd",
+  "ROUTEBRON.json": "1e46e899b7336539",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -16656,7 +16656,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/terplaatse.js",
-    "regel": 104,
+    "regel": 106,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -49278,7 +49278,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/terplaatse.js",
-    "regel": 93,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

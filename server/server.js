@@ -492,7 +492,7 @@ function demoLidInhoud() {
 
 require('./opzet/beschikbaarheidsroutes')({ app, testomgeving, anthropic, betaal, dataBeschikbaar: opstartOpslag.beschikbaar, clusterStand: opstartOpslag.cluster, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand });
 
-const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, backupData: () => backupData() });
+const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, startSqliteSync, backupData: () => backupData() });
 
 /* ---------- echte accounts (registreren / inloggen) ---------- */
 

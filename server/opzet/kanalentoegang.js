@@ -47,19 +47,19 @@ module.exports = bronnen => Object.freeze({
       if (!z || !z.d) return { site: null };
       const c = web.cijfers(z.key, z.d.id);
       return { site: { titel: z.d.titel || '', adres: z.d.adres || '', online: !!z.d.online },
-        tekst: siteTekst(z.d), vindbaar: web.vindbaarVan(z.d.id), verschenen: web.verschenen(z.d.id),
+        tekst: siteTekst(z.d), vindbaar: web.vindbaar.van(z.d.id), verschenen: web.vindbaar.verschenen(z.d.id),
         geopend: (c && c.cijfers && c.cijfers.dagen) || [] };
     },
     leegZoekwoorden() {
       const web = bronnen.webmaker();
-      return web ? web.leegZoekwoorden() : [];
+      return web ? web.vindbaar.leeg() : [];
     },
     vindbaarZet(code, data, wie) {
       const web = bronnen.webmaker();
       if (!web) return { error: 'de website-maker is niet beschikbaar' };
       const z = zaakSite(web, code);
       if (!z || !z.d) return { error: 'deze zaak heeft nog geen website; maak die eerst in de website-maker' };
-      return web.vindbaarZet(z.d.id, data, wie);
+      return web.vindbaar.zet(z.d.id, data, wie);
     },
     mailConcept(code, { onderwerp, tekst } = {}) {
       const schrijf = bronnen.rtmailSchrijf();

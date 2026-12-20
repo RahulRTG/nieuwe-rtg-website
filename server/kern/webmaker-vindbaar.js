@@ -36,8 +36,12 @@ function schoonTerm(q) {
   return t;
 }
 
+const tijdzone = require('./tijdzone');
+
 module.exports = ({ store }) => {
-  const vandaag = () => new Date().toISOString().slice(0, 10);
+  /* De dag in de huistijdzone, niet in UTC: anders telt een zoekopdracht om
+     00:30 Amsterdamse tijd nog bij gisteren. */
+  const vandaag = () => tijdzone.datumIn(new Date());
   function bak() {
     const s = store();
     if (!s.vindbaar || typeof s.vindbaar !== 'object') s.vindbaar = { sites: {}, leeg: {} };

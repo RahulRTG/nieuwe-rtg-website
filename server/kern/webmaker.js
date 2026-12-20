@@ -140,7 +140,7 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
 
   /* De browser-kant (gids, openen, zoeken) staat in ./webmaker-blader.js:
      bekijken is ander werk dan bouwen. */
-  /* Beschrijving, trefwoorden en zoektellingen: ./webmaker-vindbaar.js (MARKETING.md par. 3.5). */
+  // beschrijving, trefwoorden, zoektellingen (MARKETING.md par. 3.5)
   const vindbaar = require('./webmaker-vindbaar')({ store });
   const blader = require('./webmaker-blader')({ store, save, slug, publiek, rijp: d => pub.rijp(d), meting, vindbaar });
 
@@ -151,6 +151,6 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
   return { mijn, haal, bewaar, verwijder, slug, versies, herstel, wacht, cijfers, domein, publiekeStand: publiek, siteVoorHost: domeinlaag.siteVoorHost, siteVanZaak: domeinlaag.siteVanZaak, webOverzicht: meting.overzicht, telFormulier: meting.formulier,
            publiceer: pub.publiceer, zetLive: pub.zetLive, offline: pub.offline, plan: pub.plan, spoorVan: pub.spoorVan, planVeeg: pub.veeg,
            gids: blader.gids, open: blader.open, zoek: blader.zoek, adresVanZaak: blader.adresVanZaak, zaakVanAdres: blader.zaakVanAdres, eigenaarVanAdres: blader.eigenaarVanAdres, idVanAdres: blader.idVanAdres,
-           vindbaarVan: vindbaar.van, vindbaarZet: vindbaar.zet, verschenen: vindbaar.verschenen, leegZoekwoorden: vindbaar.leeg,
+           vindbaar,
            fotos, fotoBewaar, fotoWeg, fotoHerhaling, TYPES };
 };

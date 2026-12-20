@@ -57,7 +57,7 @@ test('4. zoeken telt verschenen sites per dag, en een lege zoekopdracht huisbree
   const { s, blader, vindbaar, saves } = wereld();
   blader.zoek('wijn');
   blader.zoek('wijn');
-  const dag = new Date().toISOString().slice(0, 10);
+  const dag = require('../server/kern/tijdzone').datumIn(new Date());
   assert.deepEqual(vindbaar.verschenen('a'), [{ dag, aantal: 2 }]);
   assert.deepEqual(vindbaar.verschenen('b'), []);
   blader.zoek('oesterbar');

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3625 bestanden en 23881 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3626 bestanden en 23888 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3625 |
-| losse beweringen (`test(...)`) | 23881 |
+| toetsbestanden | 3626 |
+| losse beweringen (`test(...)`) | 23888 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 832 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3299 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 124 |
+| niets van beide | 125 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3098 bestanden, 22866 beweringen.
+3099 bestanden, 22873 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1549,11 +1549,12 @@ toets omvalt.
 | `marina.test.js` | 7 | gezakt op `liegpoort /api/` | RTG Marina: het jachthaven-systeem (demo Marina Portell). Bewaakt de toewijzing van ligplaatsen aan passanten (eerste passende plaats, vol is vol), de bescherming van vaste liggers, de brandstofsteiger, service met... |
 | `marketing-analyse.test.js` | 7 | gezakt op `===->!==#0` | De Analytics Loop van het marketingteam (server/kern/marketing/analyse.js en de cijferregels van ./ochtend.js, MARKETING.md par. 0.7). |
 | `marketing-delivery.test.js` | 6 | gezakt op `false->true#0` | De Delivery-afdeling van een zaak (server/kern/marketing/delivery.js, MARKETING.md par. 6.6) en haar stuk van de smalle ingang (server/opzet/kanalentoegang.js `klussen`): een kickoff per lopende klus, een wekelijkse... |
-| `marketing-draaiboeken-routes.test.js` | 5 | gezakt op `liegpoort /api/` | De draaiboeken en de aanmelding tegen een echte server (MARKETING.md par. 3.2 en par. |
+| `marketing-draaiboeken-routes.test.js` | 6 | gezakt op `liegpoort /api/` | De draaiboeken en de aanmelding tegen een echte server (MARKETING.md par. 3.2 en par. |
 | `marketing-draaiboeken.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | De draaiboeken voor nurture en win-back (server/kern/marketing/draaiboeken.js en ./aanmelding.js, MARKETING.md par. 3.2 en par. |
 | `marketing-finance-ochtend.test.js` | 4 | gezakt op `voorwaarde-omkeren#0` | De finance-regels van de marketingochtend (server/kern/marketing/finance-ochtend.js, MARKETING.md par. 6.5): Month-End Close en Spend Tracking als lezing. |
 | `marketing-finance.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | De Finance-afdeling van een zaak (server/kern/marketing/finance.js, MARKETING.md par. 6.5): de Invoice Chaser en de Payment Matcher leggen alleen voorstellen op de balie, een herinnering dreigt nooit met kosten, en... |
 | `marketing-kern.test.js` | 17 | gezakt op `false->true#0` | Het marketingteam van een zaak, de motor (server/kern/marketing/, MARKETING.md par. 1 en 2). |
+| `marketing-kliks.test.js` | 6 | -- | De Email Analyst (server/kern/marketing/kliks.js, MARKETING.md par. 6.6a): kliks per mail en per link, nooit wie. |
 | `marketing-ochtend.test.js` | 6 | gezakt op `-->+#0` | De marketingochtend (server/kern/marketing/ochtend.js, MARKETING.md par. 1.3). |
 | `marketing-outreach.test.js` | 4 | gezakt op `===->!==#0` | Outreach en Research van het marketingteam per zaak (MARKETING.md par. 6.1, 6.3 en 6.6a), zonder server: de motor met een nagebootste bron. |
 | `marketing-pipeline.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | De Pipeline-afdeling van een zaak (server/kern/marketing/pipeline.js, MARKETING.md par. 6.2) en haar stuk van de smalle ingang (server/opzet/kanalentoegang-afdelingen.js `offertes`): de Follow-up Writer legt per... |

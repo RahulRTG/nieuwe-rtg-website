@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T17:48:51.774Z",
-   "commit": "bdbc98553",
+   "op": "2026-12-20T18:10:41.435Z",
+   "commit": "336a09f30",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2252,6 +2252,7 @@
      "server/kern/marketing/hergebruik.js",
      "server/kern/marketing/index.js",
      "server/kern/marketing/journaal.js",
+     "server/kern/marketing/kliks.js",
      "server/kern/marketing/ochtend.js",
      "server/kern/marketing/outreach.js",
      "server/kern/marketing/pipeline.js",
@@ -4246,6 +4247,7 @@
      "server/opzet/kaartwebhooks.js",
      "server/opzet/kanalentoegang-afdelingen.js",
      "server/opzet/kanalentoegang-buiten.js",
+     "server/opzet/kanalentoegang-kliks.js",
      "server/opzet/kanalentoegang-post.js",
      "server/opzet/kanalentoegang.js",
      "server/opzet/kantoordeur.js",
@@ -6598,7 +6600,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "851326f787fd8fd2",
+  "ROUTEBRON.json": "2bd65353476dd4ac",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6680,10 +6682,10 @@
   }
  },
  "telling": {
-  "capabilities": 5583,
+  "capabilities": 5585,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 60,
+  "zonderHerhaalproef": 62,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -34279,6 +34281,19 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/member/rtmail/klik",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/member/zaakpost.js",
+    "regel": 28,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/member/rtmail/lees",
    "rol": "member",
    "bronregistratie": {
@@ -35682,7 +35697,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/zaakpost.js",
-    "regel": 24,
+    "regel": 37,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -35695,7 +35710,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/zaakpost.js",
-    "regel": 30,
+    "regel": 43,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68396,7 +68411,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 159,
+    "regel": 160,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68410,6 +68425,19 @@
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
     "regel": 104,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/analyse/mailkliks",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 158,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70675,7 +70703,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 131,
+    "regel": 133,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70688,7 +70716,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 80,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -70701,7 +70729,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 98,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -70714,7 +70742,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/prplus.js",
-    "regel": 121,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

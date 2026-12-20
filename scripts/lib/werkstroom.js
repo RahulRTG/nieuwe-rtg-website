@@ -520,12 +520,19 @@ function alleenVerdeeld(opdracht) {
    Lokaal is dit de push- en dispatchvorm, NIET de PR-vorm: de keten vergelijkt
    bij een PR met base.sha en de merge-commit, hier met het aftakpunt van de tak.
    Een verouderde origin/main geeft een ander aftakpunt. Daarom draagt de rij de
-   vorm in `herleiding`, en noemt scripts/bewijsladder.js hem bij het mechanisme. */
+   vorm in `herleiding`, en noemt scripts/bewijsladder.js hem bij het mechanisme.
+
+   EN DIE VORM DRAAIT OP EEN CHECKOUT VAN DE COMMIT. Het doel zoekt de basis zelf
+   en keurt het verschil tot wat er in de boom staat, ook niet-vastgelegde en
+   ongetrackte bestanden (scripts/deltapoort.js). Op een vuile werkboom keurt het
+   dan iets wat de keten nooit ziet: een herstel dat alleen in de werkboom staat,
+   gaf hier groen op een HEAD die in de keten zakt. Daarom eist de regel ook een
+   schone checkout (scripts/ci-lokaal.js: `git status --porcelain` leeg). */
 const HERLEIDING = Object.freeze([Object.freeze({
   atoom: '${{ github.event.pull_request.base.sha }}',
   waarde: '',
   vormen: Object.freeze(['push', 'workflow_dispatch']),
-  eist: Object.freeze(['gitref:origin/main'])
+  eist: Object.freeze(['gitref:origin/main', 'schone-checkout'])
 })]);
 
 /* Draait deze stap onder elke gebeurtenis van de werkstroom? Alleen als er in de

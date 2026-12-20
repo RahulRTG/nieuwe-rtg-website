@@ -16,6 +16,10 @@ const path = require('node:path');
 
 const W = require('../scripts/lib/werkstroom');
 const lokaal = require('../scripts/ci-lokaal');
+/* Een codeboom zonder niet-vastgelegd werk, voor toetsen die de stand van deze
+   werkboom niet mogen meten (zie 'een lezer na een producent op een vuile
+   codeboom'). */
+const SCHONE_CODEBOOM = () => ({ code: [], anders: [] });
 
 test('artifact dependency starts after download and never leaks into another job', () => {
   const gates = W.poortenVan('fixture.yml', [
@@ -463,7 +467,9 @@ test('--snel slaat een tweeling over als dezelfde vorm vorige ronde traag was', 
    norm las hier de ingecheckte meting en heette toch "draait". Wie welk
    register schrijft, komt uit de tabel van scripts/versheid.js; een stap
    schrijft alleen als hij de argumenten van die opdracht meekrijgt. */
-test('een lezer waarvan de producent in dezelfde job hier niet draait, draait niet', () => {
+test('een lezer waarvan de producent in dezelfde job hier niet draait, draait niet', t => {
+  /* Op een schone codeboom; wat een vuile boom doet, staat in een eigen toets. */
+  t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
   /* De job `ander` staat na `reeks` in hetzelfde bestand, met een eigen
      omgeving zodat hij geen dubbele sleutel of vorm is. */
   const job = stappen => fixtureMap({ 'reeks.yml': ['on:', '  pull_request:', 'jobs:',
@@ -498,6 +504,24 @@ test('een lezer waarvan de producent in dezelfde job hier niet draait, draait ni
   assert.equal(vind(vast, 'scripts/versheid.js').stand, 'voorziening');
   assert.deepEqual(vind(vast, 'scripts/versheid.js').producent.map(p => p.registers), [['DEKKING.json']]);
   assert.equal(vind(vast, 'scripts/versheid.js', 'ander').stand, 'draait', 'de versheid in een andere job wacht niet op deze producent');
+});
+
+/* EEN PRODUCENT DIE ALS DUBBELE SLEUTEL WEGVALT, draait in de reeks van zijn
+   eigen job ook niet: zijn tweeling draait in een andere job. De lezer erna in
+   die job leest hier dus niet wat de keten hem vlak ervoor geeft. */
+test('een producent die als dubbele sleutel wegvalt, telt in zijn eigen job als producent die niet draait', t => {
+  t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
+  const map = fixtureMap({ 'reeks.yml': ['on:', '  pull_request:', 'jobs:',
+    '  a:', '    steps:', '      - run: npm run beproeving',
+    '  b:', '    steps:', '      - run: npm run beproeving', '      - run: npm run norm'] });
+  try {
+    const rijen = lokaal.plan({ map, gedekt: new Set() });
+    assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.naam + ':' + r.stand).sort(),
+      ['a:beproeving:draait', 'b:norm:voorziening']);
+    const norm = rijen.find(r => r.naam === 'norm');
+    assert.deepEqual(norm.producent, [{ rij: 'reeks.yml:9', doel: 'scripts/beproeving.js', stand: 'weggevallen',
+      registers: ['LAATSTE_METING.json', 'BEPROEVING.json'] }]);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
 /* En op de echte keten: de norm van de beproeving-job draait hier niet meer,
@@ -777,7 +801,7 @@ function basisGat(env, opties) {
 
 test('de herleidingstabel is gesloten: een regel, en zijn waarde is leeg en nooit een sha', () => {
   assert.deepEqual(W.HERLEIDING.map(h => [h.atoom, h.waarde, [...h.vormen], [...h.eist]]),
-    [[BASIS_SHA, '', ['push', 'workflow_dispatch'], ['gitref:origin/main']]]);
+    [[BASIS_SHA, '', ['push', 'workflow_dispatch'], ['gitref:origin/main', 'schone-checkout']]]);
   assert.ok(Object.isFrozen(W.HERLEIDING) && W.HERLEIDING.every(h => Object.isFrozen(h)));
   assert.throws(() => W.HERLEIDING.push({ atoom: '${{ github.sha }}', waarde: 'HEAD' }), TypeError);
 });
@@ -925,17 +949,19 @@ test('een run-blok met meer dan de ene opdracht wordt niet herleid', () => {
   }
 });
 
-test('een herleide rij eist origin/main, en geeft de lege waarde door over die van de shell heen', t => {
+test('een herleide rij eist origin/main en een schone checkout, en geeft de lege waarde door over die van de shell heen', t => {
   const gat = basisGat({ RTG_BASIS: BASIS_SHA });
-  assert.deepEqual(gat.voorzieningen, ['gitref:origin/main']);
+  assert.deepEqual(gat.voorzieningen, ['gitref:origin/main', 'schone-checkout']);
   const stub = t.mock.method(W, 'poorten', () => [gat]);
   const was = process.env.RTG_BASIS;
   try {
     const [rij] = lokaal.plan({ gedekt: new Set(), alle: true });
     const heeft = require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
       { cwd: path.join(__dirname, '..') }).status === 0;
-    assert.equal(rij.stand, heeft ? 'draait' : 'voorziening');
+    const schoon = lokaal.schoneCheckout(path.join(__dirname, '..')).schoon === true;
+    assert.equal(rij.stand, heeft && schoon ? 'draait' : 'voorziening');
     if (!heeft) assert.match(rij.waarom, /origin\/main/);
+    if (!schoon) assert.match(rij.waarom, /niet-vastgelegd of ongetrackt werk/);
     assert.equal(rij.herleid, false, 'geen matrixvertaling: de opdracht blijft wat er staat');
     assert.equal(rij.opdracht, 'node scripts/check.js');
     process.env.RTG_BASIS = 'abc1234';
@@ -944,6 +970,114 @@ test('een herleide rij eist origin/main, en geeft de lege waarde door over die v
     stub.mock.restore();
     if (was === undefined) delete process.env.RTG_BASIS; else process.env.RTG_BASIS = was;
   }
+});
+
+/* DE HERLEIDE VORM KEURT DE COMMIT, NIET DE WERKBOOM. De deltapoort keurt het
+   verschil tot wat er in de boom staat, ook niet-vastgelegd en ongetrackt werk.
+   Een herstel dat alleen in de werkboom stond, gaf hier groen op een HEAD die
+   in de keten zakt. Daarom vraagt de herleiding een schone checkout; een
+   genegeerd bestand telt niet, want dat keurt de deltapoort ook niet. */
+test('een schone checkout: geen niet-vastgelegd en geen ongetrackt werk, een genegeerd bestand mag', () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-checkout-'));
+  const git = (...a) => require('node:child_process').execFileSync('git', a, { cwd: repo, encoding: 'utf8' });
+  try {
+    git('init', '-q'); git('config', 'user.email', 'proef@rtg.invalid'); git('config', 'user.name', 'proef');
+    fs.writeFileSync(path.join(repo, '.gitignore'), 'genegeerd.txt\n');
+    fs.writeFileSync(path.join(repo, 'a.txt'), 'a\n');
+    git('add', '.'); git('commit', '-q', '-m', 'basis');
+    assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: true, bestanden: [] });
+    fs.writeFileSync(path.join(repo, 'genegeerd.txt'), 'x\n');
+    assert.equal(lokaal.schoneCheckout(repo).schoon, true, 'een genegeerd bestand keurt de deltapoort ook niet');
+    fs.writeFileSync(path.join(repo, 'nieuw.txt'), 'x\n');
+    assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: false, bestanden: ['nieuw.txt'] });
+    fs.rmSync(path.join(repo, 'nieuw.txt'));
+    fs.writeFileSync(path.join(repo, 'a.txt'), 'b\n');
+    assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: false, bestanden: ['a.txt'] });
+    assert.equal(lokaal.schoneCheckout(path.join(repo, 'bestaat-niet')).schoon, null, 'onleesbaar is niet schoon');
+  } finally { fs.rmSync(repo, { recursive: true, force: true }); }
+});
+
+/* EEN PRODUCENT DIE HIER DRAAIT, OP EEN VUILE CODEBOOM. `activering:vast` stempelt
+   ACTIVERING.json dan met boomVuil: true, en `wekkers:vast` weigert daarop met
+   exit 1; de keten schrijft op een schone checkout en slaagt. De lezer draait
+   dan niet. Op een schone codeboom wel. */
+test('een lezer na een producent op een vuile codeboom draait niet; op een schone wel', t => {
+  const stempel = require('../scripts/lib/stempel');
+  const map = fixtureMap({ 'reeks.yml': ['on:', '  pull_request:', 'jobs:', '  reeks:', '    steps:',
+    '      - run: npm run activering:vast', '      - run: npm run wekkers:vast', '      - run: node scripts/check.js'] });
+  try {
+    const vuil = t.mock.method(stempel, 'vuileBoom', () => ({ code: ['M scripts/zaakwig.js'], anders: [] }));
+    let rijen = lokaal.plan({ map, gedekt: new Set() });
+    const stand = r => Object.fromEntries(r.map(x => [x.naam, x.stand]));
+    assert.deepEqual(stand(rijen), { activering: 'draait', wekkers: 'voorziening', check: 'draait' });
+    const wekkers = rijen.find(r => r.naam === 'wekkers');
+    assert.match(wekkers.waarom, /reeks\.yml:6 \(activering\) schrijft ACTIVERING\.json hier op een vuile codeboom \(scripts\/zaakwig\.js\)/);
+    assert.deepEqual(wekkers.producent.map(p => [p.rij, p.registers]), [['reeks.yml:6', ['ACTIVERING.json']]]);
+    vuil.mock.mockImplementation(() => null);
+    assert.equal(lokaal.plan({ map, gedekt: new Set() }).find(r => r.naam === 'wekkers').stand, 'voorziening',
+      'een codeboom waarvan de stand niet te lezen is, telt niet als schoon');
+    vuil.mock.mockImplementation(SCHONE_CODEBOOM);
+    rijen = lokaal.plan({ map, gedekt: new Set() });
+    assert.deepEqual(stand(rijen), { activering: 'draait', wekkers: 'draait', check: 'draait' });
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* IN DE KETEN HEEFT ELKE JOB ZIJN EIGEN CHECKOUT; HIER DELEN ZE EEN WERKBOOM.
+   Een job die een gevolgd register schrijft, ging voor een lezer in een andere
+   job zodra hij goedkoper was, en dan las `npm run norm` (ci.yml) de net
+   geschreven ACTIVERING.json in plaats van de ingecheckte. */
+test('een job die een register schrijft, draait na de lezers van dat register in een andere job', t => {
+  t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
+  const map = fixtureMap({ 'reeks.yml': ['on:', '  pull_request:', 'jobs:',
+    '  schrijft:', '    steps:', '      - run: npm run activering:vast',
+    '  leest:', '    steps:', '      - run: npm run norm',
+    '  los:', '    steps:', '      - run: node scripts/check.js'] });
+  try {
+    const register = path.join(map, 'nep.cilokaal');
+    const sleutel = opdracht => 'reeks.yml ' + opdracht + ' {}';
+    fs.writeFileSync(register, JSON.stringify({ poorten: {
+      [sleutel('npm run activering:vast')]: { ms: 1 }, [sleutel('npm run norm')]: { ms: 400000 },
+      [sleutel('node scripts/check.js')]: { ms: 5 } } }));
+    const rijen = lokaal.plan({ map, gedekt: new Set(), register });
+    assert.deepEqual(rijen.map(r => r.naam + ':' + r.stand), ['check:draait', 'norm:draait', 'activering:draait'],
+      'de goedkoopste eerst, maar de lezer voor de schrijver');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  /* Twee jobs die elkaars register lezen: een van de twee leest hier altijd de
+     verse versie, en die draait dan niet. */
+  const kring = fixtureMap({ 'kring.yml': ['on:', '  pull_request:', 'jobs:',
+    '  a:', '    steps:', '      - run: npm run activering:vast', '      - run: npm run norm',
+    '  b:', '    steps:', '      - run: npm run wekkers:vast'] });
+  try {
+    const rijen = lokaal.plan({ map: kring, gedekt: new Set() });
+    const draait = rijen.filter(r => r.stand === 'draait').map(r => r.gat.job + ':' + r.naam);
+    const tweede = rijen.find(r => r.stand === 'voorziening');
+    assert.ok(tweede, JSON.stringify(rijen.map(r => r.naam + ':' + r.stand)));
+    assert.match(tweede.waarom, /een andere job schrijft .* eerder in deze ronde/);
+    assert.equal(draait.length, 2, JSON.stringify(draait));
+  } finally { fs.rmSync(kring, { recursive: true, force: true }); }
+});
+
+test('de echte keten: de norm van ci.yml leest de ingecheckte registers, ook als de beproeving-job goedkoper is', t => {
+  t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-kruis-'));
+  try {
+    const register = path.join(map, 'nep.cilokaal');
+    const poorten = {};
+    for (const r of lokaal.plan({ alle: true }).filter(r => r.stand === 'draait')) {
+      const g = r.gat.werkstroom + ' / ' + r.gat.job;
+      poorten[r.sleutel] = { ms: g === 'ci.yml / norm' ? 400000 : g === 'ronde.yml / beproeving' ? 30000 : 1000 };
+    }
+    fs.writeFileSync(register, JSON.stringify({ poorten }));
+    const rijen = lokaal.plan({ alle: true, register }).filter(r => r.stand === 'draait');
+    const plek = (w, regel) => rijen.findIndex(r => r.gat.werkstroom === w && r.gat.regel === regel);
+    const norm = rijen.findIndex(r => r.gat.werkstroom === 'ci.yml' && r.doel === 'scripts/norm.js');
+    assert.ok(norm >= 0, 'de norm van ci.yml draait');
+    for (const doel of ['scripts/activering.js', 'scripts/wekkers.js', 'scripts/zaakwig.js']) {
+      const i = rijen.findIndex(r => r.gat.werkstroom === 'ronde.yml' && r.doel === doel);
+      assert.ok(i > norm, doel + ' (plek ' + i + ') hoort na de norm van ci.yml (plek ' + norm + ')');
+    }
+    assert.ok(plek('ronde.yml', 502) < plek('ronde.yml', 505), 'binnen de job blijft de YAML-volgorde');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
 /* ============================================================================
@@ -963,9 +1097,11 @@ test('elke opdracht in de echte keten is herkend, en elk doel bestaat', () => {
    de omgeving die de stap zet en zonder iets uit de keten. De twee stappen die
    de commit WEL lezen, blijven keten: zonder het event-SHA is die binding hier
    een andere handeling, en daar hoort geen herleiding bij. */
-test('de beproeving-job: zes poorten draaien hier, de commitbinding blijft in de keten', () => {
-  const rijen = lokaal.plan({ alle: true, gedekt: new Set() })
+test('de beproeving-job: zes poorten draaien hier, de commitbinding blijft in de keten', t => {
+  const vuil = t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', SCHONE_CODEBOOM);
+  const job = () => lokaal.plan({ alle: true, gedekt: new Set() })
     .filter(r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'beproeving');
+  const rijen = job();
   const stand = doel => rijen.filter(r => r.doel === doel).map(r => r.stand);
   for (const doel of ['scripts/normverval.js', 'scripts/verstrengeling.js', 'scripts/activering.js',
     'scripts/wekkers.js', 'scripts/tredeproef.js', 'scripts/zaakwig.js']) {
@@ -985,6 +1121,15 @@ test('de beproeving-job: zes poorten draaien hier, de commitbinding blijft in de
      lezen, dus hij staat ervoor. */
   const plek = doel => rijen.findIndex(r => r.doel === doel);
   assert.ok(plek('scripts/activering.js') < plek('scripts/wekkers.js'));
+  /* Op een vuile codeboom stempelt de activering ACTIVERING.json met boomVuil:
+     true, en dan weigeren de wekkers met exit 1 waar de keten op een schone
+     checkout slaagt. De wekkers draaien dan niet; de activering zelf wel. */
+  vuil.mock.mockImplementation(() => ({ code: ['M scripts/zaakwig.js'], anders: [] }));
+  const vuileRijen = job();
+  const wekkers = vuileRijen.find(r => r.doel === 'scripts/wekkers.js');
+  assert.equal(wekkers.stand, 'voorziening');
+  assert.match(wekkers.waarom, /ACTIVERING\.json hier op een vuile codeboom/);
+  assert.equal(vuileRijen.find(r => r.doel === 'scripts/activering.js').stand, 'draait');
 });
 
 /* T4, ZELFDE HANDELING. Een herleide rij in de echte keten draait de opdracht

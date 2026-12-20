@@ -133,10 +133,13 @@ function bereikbaar(url, standaardpoort) {
 }
 
 const voorzieningCache = new Map();
-function voorzieningStaat(naam, gat) {
+/* `vers` slaat het geheugen over: de stand van de boom kan tijdens een ronde
+   veranderen (een eerdere poort schrijft een register), en vlak voor een poort
+   die een schone boom vraagt, kijken we opnieuw. */
+function voorzieningStaat(naam, gat, vers) {
   const sleutel = naam === 'schone-werkboom' ? naam + '|' + gat.opdracht
     : naam + (naam === 'postgres' || naam === 'redis' ? '|' + (W.stapOmgeving(gat)[naam === 'postgres' ? 'DATABASE_URL' : 'REDIS_URL'] || '') : '');
-  if (voorzieningCache.has(sleutel)) return voorzieningCache.get(sleutel);
+  if (!vers && voorzieningCache.has(sleutel)) return voorzieningCache.get(sleutel);
   let uit;
   /* Alleen de URL die de STAP zet. De shell van de ontwikkelaar gaat niet
      mee naar de poort (kindOmgeving), dus peilen we hem ook niet: dan zou een
@@ -161,6 +164,14 @@ function voorzieningStaat(naam, gat) {
     uit = r.status === 0 ? { er: true }
       : { er: false, hoe: 'de werkboom heeft nog niet-vastgelegde wijzigingen in ' + (paden.join(', ') || 'de boom') +
           ' -- de keten meet dit op een schone checkout' };
+  } else if (naam === 'schone-checkout') {
+    /* De herleide vorm (scripts/lib/werkstroom.js, HERLEIDING) keurt het verschil
+       tot de boom, met ongetrackte bestanden erbij. Alleen op een boom zonder
+       niet-vastgelegd en ongetrackt werk is dat de commit die de keten keurt. */
+    const s = schoneCheckout(WORTEL);
+    uit = s.schoon ? { er: true } : { er: false, hoe: s.schoon === null ? 'de stand van de werkboom is hier niet te lezen (git status)'
+      : 'de werkboom heeft niet-vastgelegd of ongetrackt werk (' + s.bestanden.slice(0, 3).join(', ') +
+        (s.bestanden.length > 3 ? ', ...' : '') + ') -- deze vorm keurt de commit, en hier zou hij de werkboom keuren' };
   } else if (naam.startsWith('gitref:')) {
     const ref = naam.slice(7);
     const r = spawnSync('git', ['rev-parse', '--verify', '--quiet', ref], { cwd: WORTEL, timeout: 30000 });
@@ -172,6 +183,13 @@ function voorzieningStaat(naam, gat) {
   } else uit = { er: true };
   voorzieningCache.set(sleutel, uit);
   return uit;
+}
+
+function schoneCheckout(wortel) {
+  const r = spawnSync('git', ['status', '--porcelain'], { cwd: wortel, encoding: 'utf8', timeout: 60000 });
+  if (r.status !== 0) return { schoon: null, bestanden: [] };
+  const bestanden = String(r.stdout || '').split('\n').filter(x => x.trim()).map(x => x.slice(3));
+  return { schoon: bestanden.length === 0, bestanden };
 }
 
 /* ==========================================================================
@@ -350,6 +368,17 @@ function plan(opties) {
   const uit = [];
   const gezien = new Set();
   const vormen = new Map();
+  /* De codeboom (stempel: server, scripts, public, test, motor, de pakketlijst)
+     een keer per plan, en alleen als een rij ernaar vraagt. Faalt git, dan is
+     de stand onbekend, en dat telt als niet schoon. */
+  let codeboom;
+  const codeboomVan = () => {
+    if (codeboom === undefined) {
+      const v = require('./lib/stempel').vuileBoom(WORTEL);
+      codeboom = v ? { schoon: v.code.length === 0, code: v.code.map(r => r.replace(/^\S+\s+/, '')) } : { schoon: null, code: [] };
+    }
+    return codeboom;
+  };
   /* Een stap die als dubbele sleutel uit het plan valt, draait in de reeks van
      zijn eigen job evenmin; hij telt daar als eerdere stap die niet draait. */
   const weggevallen = [];
@@ -403,6 +432,26 @@ function plan(opties) {
         '; hier zou hij de vorige stand lezen';
       uit.push(rij); continue;
     }
+    /* EEN PRODUCENT DIE HIER WEL DRAAIT, MAAR OP EEN VUILE CODEBOOM. Dan stempelt
+       hij zijn register met boomVuil: true (scripts/lib/stempel.js), en in de
+       keten, op een schone checkout, met false. De lezer leest hier dus een ander
+       register dan in de keten: `wekkers:vast` weigerde zo met exit 1 na een
+       `activering:vast` op een vuile boom, terwijl de keten slaagt. */
+    const meelezer = uit.filter(p => jobVan(p.gat) === jobVan(gat) && p.stand === 'draait')
+      .map(p => ({ p, registers: schrijftRegisters(p.gat).filter(r => leestRegister(rij.doel, r)) }))
+      .filter(x => x.registers.length);
+    const codeboom = meelezer.length ? codeboomVan() : null;
+    if (codeboom && !codeboom.schoon) {
+      rij.stand = 'voorziening';
+      rij.producent = meelezer.map(x => ({ rij: x.p.gat.werkstroom + ':' + x.p.gat.regel, doel: x.p.gat.doel,
+        stand: x.p.stand, registers: x.registers }));
+      rij.waarom = 'producent ' + meelezer.map(x => x.p.gat.werkstroom + ':' + x.p.gat.regel + ' (' + x.p.naam + ')').join(', ') +
+        ' schrijft ' + [...new Set(meelezer.flatMap(x => x.registers))].join(', ') + ' hier op ' +
+        (codeboom.schoon === null ? 'een codeboom waarvan de stand niet te lezen is'
+          : 'een vuile codeboom (' + codeboom.code.slice(0, 3).join(', ') + (codeboom.code.length > 3 ? ', ...' : '') + ')') +
+        ', dus met boomVuil: true; de keten schrijft hem op een schone checkout';
+      uit.push(rij); continue;
+    }
 
     /* Drie scherven, een doel: na de herleiding staat er drie keer dezelfde
        opdracht. Hem drie keer draaien meet niets extra en leest als drie
@@ -431,25 +480,71 @@ function plan(opties) {
      duur van de vorige ronde gesorteerd, en dan draait de snelle lezer voor
      zijn producent en meet hij de stand van vorige week.
 
-     Tussen de jobs blijft de oude regel: eerst de goedkoopste, en een job met
-     een poort die hier nog nooit draaide gaat achteraan -- onbekende kosten
-     laten we niet voor het goedkope werk staan. */
+     Tussen de jobs eerst de goedkoopste, en een job met een poort die hier nog
+     nooit draaide achteraan -- onbekende kosten laten we niet voor het goedkope
+     werk staan. MET EEN UITZONDERING: in de keten heeft elke job zijn eigen
+     checkout, hier delen ze een werkboom. Schrijft een job een gevolgd register
+     dat een poort in een andere job leest (ronde.yml/beproeving schrijft
+     ACTIVERING.json, WEKKERS.json en ZAAKWIG.json; `npm run norm` in ci.yml
+     leest ze), dan las die poort hier de net geschreven versie zodra de
+     schrijvende job goedkoper was. In de keten leest hij de ingecheckte. Dus:
+     zo'n lezer, en elke poort die een schone checkout vraagt, gaat voor de job
+     die schrijft. Kan dat niet (twee jobs die elkaars register lezen), dan
+     draait de lezer die als tweede zou komen niet. */
   const groep = r => r.gat.werkstroom + ' / ' + r.gat.job;
   const kosten = new Map();
   for (const r of uit) if (r.stand === 'draait')
     kosten.set(groep(r), (kosten.get(groep(r)) || 0) + (r.meting ? r.meting.ms : Infinity));
+  const draaiend = uit.filter(r => r.stand === 'draait');
+  const schrijft = new Map();
+  for (const r of draaiend) for (const reg of schrijftRegisters(r.gat))
+    schrijft.set(groep(r), (schrijft.get(groep(r)) || new Set()).add(reg));
+  const geschreven = new Set([...schrijft.values()].flatMap(x => [...x]));
+  const leestVan = r => [...geschreven].filter(reg => leestRegister(r.doel, reg));
+  const leest = new Map();
+  const schoon = new Set();
+  for (const r of draaiend) {
+    for (const reg of leestVan(r)) leest.set(groep(r), (leest.get(groep(r)) || new Set()).add(reg));
+    if ((r.gat.voorzieningen || []).includes('schone-checkout')) schoon.add(groep(r));
+  }
+  const moetVoor = (b, a) => b !== a && schrijft.has(a) &&
+    (schoon.has(b) || [...(leest.get(b) || [])].some(reg => schrijft.get(a).has(reg)));
+  const goedkoper = (ga, gb) => {
+    const ka = kosten.get(ga) || 0, kb = kosten.get(gb) || 0;
+    return ka !== kb ? (ka < kb ? -1 : 1) : (ga < gb ? -1 : ga > gb ? 1 : 0);
+  };
+  const rest = new Set(draaiend.map(groep));
+  const volgorde = [];
+  while (rest.size) {
+    const vrij = [...rest].filter(g => ![...rest].some(h => moetVoor(h, g)));
+    const kies = (vrij.length ? vrij : [...rest]).sort(goedkoper)[0];
+    volgorde.push(kies);
+    rest.delete(kies);
+  }
+  const groepPlek = new Map(volgorde.map((g, i) => [g, i]));
   const plek = new Map(uit.map((r, i) => [r, i]));
-  uit.sort((a, b) => {
+  const ordenen = () => uit.sort((a, b) => {
     if (a.stand === 'draait' && b.stand !== 'draait') return -1;
     if (b.stand === 'draait' && a.stand !== 'draait') return 1;
     const ga = groep(a), gb = groep(b);
-    if (ga !== gb) {
-      const ka = kosten.get(ga) || 0, kb = kosten.get(gb) || 0;
-      if (ka !== kb) return ka < kb ? -1 : 1;
-      return ga < gb ? -1 : 1;
-    }
+    if (ga !== gb) return a.stand === 'draait' ? groepPlek.get(ga) - groepPlek.get(gb) : goedkoper(ga, gb);
     return (a.gat.regel - b.gat.regel) || (plek.get(a) - plek.get(b));
   });
+  ordenen();
+  /* Alleen bij een kring: een lezer na een job die zijn register al schreef. */
+  let kring = false;
+  for (const [i, r] of uit.entries()) {
+    if (r.stand !== 'draait') continue;
+    const eerder = uit.slice(0, i).filter(w => w.stand === 'draait' && groep(w) !== groep(r));
+    const vers = eerder.map(w => ({ w, regs: schrijftRegisters(w.gat).filter(reg => leestRegister(r.doel, reg)) })).filter(x => x.regs.length);
+    if (!vers.length) continue;
+    r.stand = 'voorziening';
+    r.producent = vers.map(x => ({ rij: x.w.gat.werkstroom + ':' + x.w.gat.regel, doel: x.w.gat.doel, stand: 'draait', registers: x.regs }));
+    r.waarom = 'een andere job schrijft ' + [...new Set(vers.flatMap(x => x.regs))].join(', ') + ' eerder in deze ronde (' +
+      vers.map(x => x.w.gat.werkstroom + ':' + x.w.gat.regel).join(', ') + '); de keten leest hier de ingecheckte versie';
+    kring = true;
+  }
+  if (kring) ordenen();
   return uit;
 }
 
@@ -657,6 +752,17 @@ function ronde() {
         K.dim + '  ' + (rij.waarom || '') + K.uit);
       continue;
     }
+    /* De boom kan in deze ronde zelf vuil zijn geworden: een eerdere poort schreef
+       een register. Een poort die een schone boom vraagt, kijkt daarom vlak
+       voor hij draait opnieuw. */
+    const nuVuil = (rij.gat.voorzieningen || []).filter(v => v === 'schone-checkout' || v === 'schone-werkboom')
+      .map(v => voorzieningStaat(v, rij.gat, true)).filter(s => !s.er);
+    if (nuVuil.length) {
+      rij.stand = 'voorziening';
+      rij.waarom = 'deze ronde maakte de boom vuil: ' + nuVuil.map(s => s.hoe).join('; ');
+      console.log('  ' + rij.naam.padEnd(26) + K.geel + 'NIET GEDRAAID' + K.uit + K.dim + '  ' + rij.waarom + K.uit);
+      continue;
+    }
     process.stdout.write('  ' + rij.naam.padEnd(26));
     const r = draai(rij);
     gedraaid++;
@@ -784,4 +890,4 @@ function controle() {
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();
 
-module.exports = { plan, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns, woorden, argsVan, controle, oordeelVan, REGISTER };
+module.exports = { schoneCheckout, plan, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns, woorden, argsVan, controle, oordeelVan, REGISTER };

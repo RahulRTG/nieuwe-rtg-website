@@ -166,16 +166,20 @@ test('een herleide rij telt als lokaal, en het mechanisme noemt de vorm', t => {
 /* Hier stond eerst een vroege terugkeer als de deltapoort niet lokaal was.
    Daarmee slaagde de toets ook op een werkstroom.js zonder herleiding en op een
    machine zonder origin/main, en bewaakte hij in die gevallen niets. Nu: staat
-   origin/main hier, dan MOET de deltapoort lokaal zijn; alleen zonder die ref
-   (de voorziening gitref:origin/main) mag hij ontbreken. */
+   origin/main hier en is de checkout schoon, dan MOET de deltapoort lokaal
+   zijn; zonder die ref (gitref:origin/main) of met niet-vastgelegd of
+   ongetrackt werk (schone-checkout: dan keurt de herleide vorm de werkboom en
+   niet de commit) mag hij ontbreken. */
 test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbij', () => {
   const uit = meet();
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/deltapoort.js');
   assert.ok(m, 'de deltapoort staat op de ladder');
+  const wortel = require('node:path').join(__dirname, '..');
   const heeftMain = require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
-    { cwd: require('node:path').join(__dirname, '..') }).status === 0;
-  if (heeftMain) assert.equal(m.lokaal, true, 'origin/main staat hier, dus de herleide deltapoort hoort lokaal te zijn');
-  else return assert.equal(m.lokaal, false, 'zonder origin/main ontbreekt de voorziening, en dan ook de vorm');
+    { cwd: wortel }).status === 0;
+  const schoon = require('../scripts/ci-lokaal').schoneCheckout(wortel).schoon === true;
+  if (heeftMain && schoon) assert.equal(m.lokaal, true, 'origin/main staat hier op een schone checkout, dus de herleide deltapoort hoort lokaal te zijn');
+  else return assert.equal(m.lokaal, false, 'zonder origin/main of zonder schone checkout ontbreekt de voorziening, en dan ook de vorm');
   assert.ok((m.herleiding || []).length, 'lokaal zonder dat het register de vorm noemt');
   for (const x of m.herleiding) {
     assert.equal(x.waarde, '', 'de herleiding vult nooit een sha in');

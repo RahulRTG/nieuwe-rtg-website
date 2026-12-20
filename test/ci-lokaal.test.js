@@ -554,6 +554,66 @@ test('de herleiding vraagt een gebeurtenis waarin de keten de waarde zelf leeg g
   assert.equal(W.oordeel(zonder).lokaal, true, 'een needs zonder if verandert niets');
 });
 
+/* HET RUN-BLOK, NIET ALLEEN DE OPDRACHT. De lokale ronde voert de losse
+   opdracht uit, de keten het hele blok. Een `export` of `unset` een regel eerder
+   gaf de opdracht in de keten een andere waarde dan de lege die hier wordt
+   ingevuld, en toch heette de rij herleid. Elk geval hieronder was herleid
+   voordat alleenDezeOpdracht() er stond. */
+function blokGat(run, opties) {
+  const o = opties || {};
+  return W.poortenVan('fixture.yml', [
+    'on:', '  push:', '  workflow_dispatch:', ...(o.wsRegels || []), 'jobs:', '  keur:', ...(o.jobRegels || []), '    steps:',
+    ...(o.voor || []),
+    '      - run: |', ...run.map(r => '          ' + r),
+    ...(o.stapRegels || []),
+    '        env:', '          RTG_BASIS: ' + BASIS_SHA, ...(o.env || []).map(r => '          ' + r)
+  ].join('\n')).find(g => g.job === 'keur' && /scripts\/check\.js/.test(g.opdracht));
+}
+
+test('een run-blok met meer dan de ene opdracht wordt niet herleid', () => {
+  const geweigerd = [
+    [['export RTG_BASIS=HEAD~1', 'node scripts/check.js']],
+    [['export RTG_BASIS="${{ github.event.before }}"', 'node scripts/check.js']],
+    [['unset RTG_BASIS', 'node scripts/check.js']],
+    [['echo voorbereiden', 'node scripts/check.js'], {}, 'ook een onschuldige regel: het blok is meer dan de opdracht'],
+    [['node scripts/check.js', 'echo klaar'], {}, 'ook erna'],
+    [['RTG_BASIS=HEAD~1 node scripts/check.js'], {}, 'de opdracht zet de naam zelf'],
+    [['env RTG_BASIS=HEAD~1 node scripts/check.js']],
+    [["bash -c 'RTG_BASIS=HEAD~1 node scripts/check.js'"], {}, 'een poort die de naam zelf noemt'],
+    [['node scripts/check.js'], { env: ['BASH_ENV: ./zet-basis.sh'] }, 'bash leest eerst een opstartbestand'],
+    [['node scripts/check.js'], { stapRegels: ['        shell: pwsh'] }],
+    [['node scripts/check.js'], { jobRegels: ['    defaults:', '      run:', '        shell: python {0}'] }],
+    [['node scripts/check.js'], { voor: ['      - run: echo "RTG_BASIS=HEAD~1" >> "$GITHUB_ENV"'] }, 'een eerdere stap schrijft de omgeving van de job']
+  ];
+  for (const [run, opties, waarom] of geweigerd) {
+    const gat = blokGat(run, opties);
+    const wie = JSON.stringify([run, opties || {}]) + (waarom ? ' (' + waarom + ')' : '');
+    assert.ok(gat, wie + ': de poort hoort gevonden te worden');
+    assert.deepEqual(gat.herleiding, [], wie);
+    assert.equal(W.oordeel(gat).lokaal, false, wie);
+    /* Een opdracht met een toewijzing ervoor is voor deze meter geen poort; de
+       rest is een poort met een waarde uit de keten. */
+    if (gat.soort === 'toets') assert.equal(W.oordeel(gat).soortReden, 'ketenwaarde', wie);
+    assert.equal(W.stapOmgeving(gat).RTG_BASIS, undefined, wie + ': geen lege RTG_BASIS die de keten zo niet geeft');
+  }
+  assert.ok(geweigerd.filter(([run, o]) => blokGat(run, o).soort === 'toets').length >= 9,
+    'de weigering hoort over poorten te gaan, niet over wat de meter toch al geen poort noemt');
+  /* En wat het niet raakt: commentaar draait niet, `shell: bash` is de shell
+     die de keten al gebruikt, en een eerdere stap zonder $GITHUB_ENV verandert
+     de omgeving van deze stap niet. */
+  for (const [run, opties] of [
+    [['# de deltapoort', 'node scripts/check.js']],
+    [['node scripts/check.js'], { wsRegels: ['defaults:', '  run:', '    shell: bash'] }],
+    [['node scripts/check.js'], { stapRegels: ['        shell: bash'] }],
+    [['node scripts/check.js'], { voor: ['      - run: npm ci'] }]
+  ]) {
+    const gat = blokGat(run, opties);
+    const wie = JSON.stringify([run, opties || {}]);
+    assert.deepEqual(gat.herleiding.map(h => h.naam), ['RTG_BASIS'], wie);
+    assert.equal(W.oordeel(gat).lokaal, true, wie);
+  }
+});
+
 test('een herleide rij eist origin/main, en geeft de lege waarde door over die van de shell heen', t => {
   const gat = basisGat({ RTG_BASIS: BASIS_SHA });
   assert.deepEqual(gat.voorzieningen, ['gitref:origin/main']);
@@ -631,6 +691,9 @@ test('een herleide rij in de echte keten: zelfde argv, zelfde sleutels, alleen h
     const job = doc.jobs[rij.gat.job];
     const stap = job.steps.find(s => s.__regel === rij.gat.regel);
     assert.ok(stap && stap.run.includes(rij.opdracht), plek + ': de opdracht staat zo in de YAML');
+    /* Het hele blok is deze ene opdracht: anders draait de keten er iets omheen
+       dat de lokale ronde niet draait (een `export` of `unset` ervoor). */
+    assert.equal(stap.run.trim(), rij.gat.opdracht, plek + ': het run-blok is precies deze opdracht');
     assert.deepEqual(lokaal.woorden(rij.opdracht), lokaal.woorden(rij.gat.opdracht), plek);
     assert.equal(rij.herleid, false, plek + ': geen matrixvertaling');
     const yaml = Object.assign({}, doc.env || {}, job.env || {}, stap.env || {});

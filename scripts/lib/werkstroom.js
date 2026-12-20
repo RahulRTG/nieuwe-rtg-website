@@ -428,7 +428,8 @@ function alleenVerdeeld(opdracht) {
    opdracht, een werkstroom zonder push of workflow_dispatch in `on:`, en een
    stap die achter een `if:` staat, in de stap, de job of een job waar hij op
    wacht. Hier staat geen evaluator voor GitHub-expressies, dus of die `if:`
-   onder push waar is, valt hier niet te zeggen; dan weigeren we.
+   onder push waar is, valt hier niet te zeggen; dan weigeren we. En een
+   run-blok met meer dan deze ene opdracht erin (alleenDezeOpdracht hieronder).
 
    Lokaal is dit de push- en dispatchvorm, NIET de PR-vorm: de keten vergelijkt
    bij een PR met base.sha en de merge-commit, hier met het aftakpunt van de tak.
@@ -459,6 +460,28 @@ function zonderVoorwaarde(jobs, jobId, stap) {
   return true;
 }
 
+/* IS HET RUN-BLOK PRECIES DEZE ENE OPDRACHT? De lokale ronde voert alleen de
+   losse opdracht uit, de keten het hele blok. Een eerdere regel in hetzelfde
+   blok (`export RTG_BASIS=HEAD~1`, `unset RTG_BASIS`) geeft de opdracht in de
+   keten een andere waarde dan de lege die we hier invullen, en dat las hier
+   eerst gewoon als herleid. Dus alleen als er niets anders in het blok draait,
+   de opdracht de naam zelf niet zet, de shell geen eigen opstartbestand leest
+   (BASH_ENV, ENV of een eigen `shell:`) en geen eerdere stap in de job naar
+   $GITHUB_ENV schrijft. Welke waarde in dat laatste geval wint, rekenen we hier
+   niet uit; dan weigeren we, net als bij een `if:`. */
+function alleenDezeOpdracht(ws, job, stap, env, opdracht, namen) {
+  const blok = opdrachtenUit(stap.run);
+  if (blok.length !== 1 || blok[0].opdracht !== opdracht) return false;
+  const noemt = n => new RegExp('(?:^|[^A-Za-z0-9_])' + n.replace(/[^A-Za-z0-9_]/g, '\\$&') + '(?![A-Za-z0-9_])');
+  if (namen.some(n => noemt(n).test(opdracht))) return false;
+  if (['BASH_ENV', 'ENV'].some(n => Object.prototype.hasOwnProperty.call(env, n))) return false;
+  const standaard = d => d && d.defaults && d.defaults.run && d.defaults.run.shell;
+  const shell = [stap.shell, standaard(job), standaard(ws.doc)].find(s => s !== undefined);
+  if (shell !== undefined && !['bash', 'sh'].includes(shell)) return false;
+  const stappen = Array.isArray(job.steps) ? job.steps : [];
+  return !stappen.slice(0, stappen.indexOf(stap)).some(s => s && typeof s.run === 'string' && /GITHUB_ENV/.test(s.run));
+}
+
 /* Welke omgevingswaarden van dit gat de tabel herleidt. Leeg als er iets is dat
    hem uitsluit; dan blijft elke `${{` gewoon ketenwaarde. */
 function herleidingVan(ws, jobs, jobId, stap, env, opdracht) {
@@ -469,6 +492,7 @@ function herleidingVan(ws, jobs, jobId, stap, env, opdracht) {
     const vorm = regel ? regel.vormen.filter(v => (ws.aanleiding || []).includes(v)) : [];
     if (vorm.length) uit.push({ naam, atoom: regel.atoom, waarde: regel.waarde, vorm: vorm.join('/'), eist: [...regel.eist] });
   }
+  if (uit.length && !alleenDezeOpdracht(ws, jobs[jobId], stap, env, opdracht, uit.map(h => h.naam))) return [];
   return uit;
 }
 

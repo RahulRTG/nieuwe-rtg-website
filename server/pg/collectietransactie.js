@@ -84,9 +84,9 @@ module.exports = (ctx, schrijver) => {
         const dbBasis = JSON.parse(jsonVoor);
         contract.controleer(k, dbBasis);
         if (contract.getypeerd && Object.hasOwn(dataNu, k)) contract.controleer(k, dataNu[k]);
-        const liveVoor = dataNu[k] == null ? (Array.isArray(dbBasis) ? [] : {}) : dataNu[k];
+        const liveVoor = dataNu[k] == null ? (Array.isArray(dbBasis) ? [] : contract.leeg(k)) : dataNu[k];
         const cacheBasis = laatsteJson.has(k)
-          ? JSON.parse(laatsteJson.get(k)) : (Array.isArray(liveVoor) ? [] : {});
+          ? JSON.parse(laatsteJson.get(k)) : (Array.isArray(liveVoor) ? [] : contract.leeg(k));
         contract.controleer(k, cacheBasis);
         const publicatieBasisJson = JSON.stringify(liveVoor);
         // Geen cache EN geen lokale waarde is geen lokale verwijdering.
@@ -95,7 +95,8 @@ module.exports = (ctx, schrijver) => {
         const liveMerge = dataNu[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
         // De top-level identiteit houdt iedere boeking heel en weigert een
         // tegenstrijdige lokale afspraak vóór de callback en haar bijwerkingen.
-        waarden[k] = JSON.parse(JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis, undefined, undefined, k)));
+        waarden[k] = JSON.parse(JSON.stringify((contract.isTeller?.(k) ? contract.tellerSamen(k, cacheBasis, liveMerge, dbBasis)
+          : merge3(cacheBasis, liveMerge, dbBasis, undefined, undefined, k))));
         contract.controleer(k, waarden[k]);
         standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versie: null });
       }
@@ -141,9 +142,13 @@ module.exports = (ctx, schrijver) => {
     // de afzonderlijke cachebasis blijft de werkelijk gecommitte JSON.
     if (spoorPublicaties.length) schrijver.publiceer(dataNu, spoorPublicaties);
     for (const s of standen) {
+      // Twee COMMIT-antwoorden mogen omgekeerd terugkomen. Een teller heeft
+      // geen lokale delta; publiceer uitsluitend zijn nieuwste fysieke stand.
+      if (contract.isTeller?.(s.k) && s.versie != null && Number(s.versie) < Number(toegepast.get(s.k) || 0)) continue;
       const gepubliceerd = publiceerCollectie({ dataNu, sleutel: s.k,
         basisJson: s.publicatieBasisJson, commitWaarde: s.waarde, commitJson: s.jsonNa,
-        versie: s.versie, toegepast, laatsteJson });
+        versie: s.versie, toegepast, laatsteJson,
+        combineer: contract.isTeller?.(s.k) ? ({ commit }) => commit : undefined });
       if (gepubliceerd.cacheBijgewerkt) {
         laatsteGrootte.set(s.k, s.jsonNa.length);
         laatsteLengte.set(s.k, Array.isArray(s.waarde) ? s.waarde.length :

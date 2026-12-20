@@ -19,6 +19,11 @@ module.exports = ctx => {
       const b = claim.boeking;
       if (b.betaalClaim.codenaam !== codenaam) return { status: 409, error: 'De betaalidentiteit van deze boeking vereist controle.' };
       if (claim.ontvangst?.error) return claim.ontvangst;
+      if (claim.reedsBetaald) {
+        const factuur = await ctx.boekingFactuur.afronden(session, b, opties);
+        if (opties.actueel() !== true) return { status: 403, error: 'Uw bevoegdheid voor deze betaling is veranderd.' };
+        return { ok: true, herhaald: true, boeking: b, ...factuur };
+      }
       // Een tweede worker weet zonder ontvangst niet of de eerste Pay al
       // bereikte. Geen nieuwe poging, sleutel of tijdgestuurde vrijgave.
       if (!claim.nieuw && !claim.ontvangst) return onzeker();
@@ -42,16 +47,15 @@ module.exports = ctx => {
       if (opties.actueel() !== true) return { status: 403, error: 'Uw bevoegdheid voor deze betaling is veranderd.' };
       const betaald = ctx.boekingMetRef(ref);
       if (!betaald?.paid) return onzeker();
-      ctx.factuurVoorLid({ soort: 'dienst', supplierCode: betaald.supplierCode, supplierNaam: betaald.supplierName,
-        codenaam: betaald.customerCodename, ref, methode: 'rtg',
-        regels: [{ omschrijving: betaald.service?.name || 'Dienst', aantal: 1, stuk: betaald.price || 0 }] });
+      const factuur = await ctx.boekingFactuur.afronden(session, betaald, opties, geld.naRequestCommit === true);
+      if (opties.actueel() !== true) return { status: 403, error: 'Uw bevoegdheid voor deze betaling is veranderd.' };
       ctx.openLijnVoor(ctx.findSupplier(betaald.supplierCode), session);
       (ctx.notifySupplier.naOpslag || ctx.notifySupplier)(betaald.supplierCode, { icon: 'agenda', title: 'Nieuwe boeking (betaald)',
         body: betaald.customerCodename + ': ' + (betaald.service?.name || 'Dienst') +
           (betaald.wanneer ? ' · ' + betaald.wanneer : '') + ' · € ' + betaald.price });
       ctx.sseToSupplier(betaald.supplierCode, 'sync', { scope: 'orders' });
       ctx.sseToOffice('sync', { scope: 'orders' });
-      return { ok: true, boeking: betaald, bijgeladen: geld.bijgeladen || 0 };
+      return { ok: true, boeking: betaald, bijgeladen: geld.bijgeladen || 0, ...factuur };
     });
   }
   return { betaalBoekingVoor };

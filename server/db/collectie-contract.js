@@ -22,14 +22,19 @@ module.exports = function collectieContract(invoer, werk) {
     const d = Object.getOwnPropertyDescriptor(invoer, k);
     if (typeof k !== 'string' || !/^[A-Za-z_$][A-Za-z0-9_$-]{0,119}$/.test(k) ||
         (Object.hasOwn(Object.prototype, k) || k === 'prototype') || !d.enumerable ||
-        !Object.hasOwn(d, 'value') || !['lijst', 'kaart'].includes(d.value))
-      throw fout('COLLECTIE_CONTRACT', 'Ongeldige collectienaam of type; gebruik lijst of kaart.');
+        !Object.hasOwn(d, 'value') || !['lijst', 'kaart', 'teller'].includes(d.value))
+      throw fout('COLLECTIE_CONTRACT', 'Ongeldige collectienaam of type; gebruik lijst, kaart of teller.');
     typen[k] = d.value;
   }
   sleutels.sort();
   /* `vlag.vreemd`: een geneste Proxy, of een prototype dat JSON.parse niet
      geeft (ook rawJSON: prototype null). Het oordeel verandert niet. */
   function controleer(k, waarde, vlag) {
+    if (typen[k] === 'teller') {
+      if (!Number.isSafeInteger(waarde) || waarde < 0)
+        throw fout('COLLECTIE_TYPE', 'De teller ' + k + ' vereist een niet-negatief veilig geheel getal.');
+      return;
+    }
     if (typen[k] === 'lijst' ? !Array.isArray(waarde) : !kaart(waarde))
       throw fout('COLLECTIE_TYPE', 'De collectie ' + k + ' heeft niet de afgesproken containervorm.');
     // Controleer ook inhoud: JSON laat undefined/functies/arraymetadata weg.
@@ -63,7 +68,15 @@ module.exports = function collectieContract(invoer, werk) {
   }
   return { getypeerd: true, sleutels,
     context: paren => Object.freeze({ bestaat: Object.freeze(Object.fromEntries(paren)) }),
-    leeg: k => typen[k] === 'lijst' ? [] : {}, controleer,
+    leeg: k => typen[k] === 'lijst' ? [] : typen[k] === 'teller' ? 0 : {}, controleer,
+    isTeller: k => typen[k] === 'teller',
+    tellerSamen(k, basis, live, opgeslagen) {
+      // Alleen de fysieke teller telt. Onbevestigde lokale nummering mag
+      // niet stil een nieuwe allocatie of een lager nummer overschrijven.
+      if (live !== basis && live !== opgeslagen)
+        throw fout('COLLECTIE_TELLER_CONFLICT', 'De teller ' + k + ' bevat onbevestigd lokaal werk.');
+      return opgeslagen;
+    },
     verwijderd: k => { throw fout('COLLECTIE_VERWIJDERD', 'De collectie ' + k + ' is verwijderd; herstel is vereist.'); },
     controleerMap(waarden) {
       if (Reflect.ownKeys(waarden).length !== sleutels.length)

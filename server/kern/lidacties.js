@@ -84,6 +84,7 @@ function koopTicketVoor(session, body) {
     fooiUit, pasTegoedToe, herstelTegoed, verdienPunten, liveCodename, haversine, pushLive, pay, vakwerk,
     notifySupplier, sseToSupplier, sseToOffice, zorgVoor, zorgMee, zorgContact, keuken,
     orderMetRef, ordersVoegToe, ordersVanKlant, boekingMetRef, boekingenVoegToe, openLijnVoor, ledenvoordeelVoor };
+  ctx.boekingFactuur = require('./lidacties/factuur').maakBoekingFactuur(facturatie, ctx);
   const { betaalBoekingVoor } = require('./lidacties/boekingen')(ctx);
   const { plaatsOrderVoor, betaalOrderVoor } = require('./lidacties/bestellen')(ctx);
   const { rekeningVoor, betaalRekeningVoor } = require('./lidacties/rekening')(ctx);

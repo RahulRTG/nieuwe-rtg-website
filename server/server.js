@@ -586,10 +586,9 @@ const creator = require('./kern/creator').maakCreator({ db, save, bijeen, inBund
 // leveranciers, plus oproepen voor content creators.
 const samenwerking = require('./kern/samenwerking').maakSamenwerking({ db, save, bijeen, inBundel, crypto, findSupplier, notifySupplier, sseToSupplier, schoon,
   facturatie: () => facturatie });
-// De centrale facturatielaag (kern/facturatie.js): bij elke verkoop/dienst/verhuur
-// automatisch EGn tweezijdige factuur die beide partijen in de app zien, plus een
-// AI-factuurtool. Alle apps haken hierop in.
-const facturatie = require('./kern/facturatie').maakFacturatie({ db, save, bijeen, inBundel, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon, automatisering });
+// Alle apps gebruiken kern/facturatie.js: één tweezijdige factuur per
+// verkoop/dienst/verhuur, zichtbaar voor beide partijen, plus de AI-factuurtool.
+const facturatie = require('./kern/facturatie').maakFacturatie({ db, save, bewerkCollectie, bijeen, inBundel, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon, automatisering });
 // De handelsketen (kern/handelsketen.js): een weg waarlangs ELKE zaak met elke
 // andere zaak zaken doet -- aanvraag, offerte, gunning, planning, levering,
 // factuur, betaling. Vervangt op termijn de veertien losse aanvraagcollecties.

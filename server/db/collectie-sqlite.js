@@ -88,18 +88,19 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
          uitkomst uit `doorval`, en blijft de rij staan. */
       if (db.data[k] != null && typeof liveJson !== 'string')
         throw Object.assign(new Error('De collectie ' + k + ' is niet als tekst te bewaren.'), { code: 'COLLECTIE_TYPE' });
-      const liveVoor = liveJson == null ? (Array.isArray(dbBasis) ? [] : {}) : JSON.parse(liveJson);
+      const liveVoor = liveJson == null ? (Array.isArray(dbBasis) ? [] : contract.leeg(k)) : JSON.parse(liveJson);
       /* Staat in de database nog precies wat dit proces het laatst schreef of
          las, dan zijn cachebasis en databasebasis dezelfde tekst. Een tweede
          keer ontleden en keuren levert dezelfde waarde en hetzelfde oordeel. */
       const zelfdeBasis = !!rij && laatsteJson.get(k) === jsonVoor;
       const cacheBasis = zelfdeBasis ? dbBasis : laatsteJson.has(k)
-        ? JSON.parse(laatsteJson.get(k)) : (Array.isArray(liveVoor) ? [] : {});
+        ? JSON.parse(laatsteJson.get(k)) : (Array.isArray(liveVoor) ? [] : contract.leeg(k));
       if (!zelfdeBasis) contract.controleer(k, cacheBasis);
       // Een nooit ingelezen bak is geen lokale verwijdering van verse DB-data.
       const liveMerge = db.data[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
       waarden[k] = grafsteen ? JSON.parse(jsonVoor)
-        : JSON.parse(JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis, melder(k), undefined, k)));
+        : JSON.parse(JSON.stringify((contract.isTeller?.(k) ? contract.tellerSamen(k, cacheBasis, liveMerge, dbBasis)
+          : merge3(cacheBasis, liveMerge, dbBasis, melder(k), undefined, k))));
       contract.controleer(k, waarden[k]);
       standen.push({ k, gevonden, grafsteen, jsonVoor,
         publicatieBasisJson: liveJson == null ? JSON.stringify(liveVoor) : liveJson, versieNa: null });
@@ -126,6 +127,9 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   }
   if (snel) { snelpad.publiceer(snel, { db, toegepast, laatsteJson, voorcheck }); return antwoord; }
   for (const s of standen) {
+    // De teller kent geen gewone lokale delta. Alleen de nieuwste fysieke
+    // stand mag zijn RAM-projectie vervangen, ook bij latere publicatie.
+    if (contract.isTeller?.(s.k) && s.versieNa != null && Number(s.versieNa) < Number(toegepast.get(s.k) || 0)) continue;
     if (s.grafsteen && s.jsonNa === s.jsonVoor && s.versieNa != null) {
       // Een string-no-op boven een grafsteen schept niets opnieuw.
       delete db.data[s.k]; toegepast.set(s.k, Number(s.versieNa));
@@ -133,7 +137,8 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       continue;
     }
     publiceerCollectie({ dataNu: db.data, sleutel: s.k, basisJson: s.publicatieBasisJson,
-      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson });
+      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson,
+      combineer: contract.isTeller?.(s.k) ? ({ commit }) => commit : undefined });
     voorcheck.vergeet(s.k);
   }
   return antwoord;

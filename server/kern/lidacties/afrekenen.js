@@ -38,6 +38,8 @@ module.exports = ctx => {
   }
   function maakPlan(a, historisch = false) {
     const { session, onderwerpen, soort, fooi = 0 } = a;
+    const factuurOpdracht = soort === 'boeking' ? ctx.boekingFactuur.opdracht(a) : null;
+    if (factuurOpdracht?.error) return factuurOpdracht;
     const at = new Date().toISOString();
     let korting = 0, voordeel = 0;
     const regels = onderwerpen.map((o, i) => {
@@ -56,7 +58,8 @@ module.exports = ctx => {
         reden: o.supplierName, gewicht: cent(totaal + (i === 0 ? fooi : 0)) };
     });
     return { versie: 1, klant: session.key, codenaam: a.codenaam, soort, collectie: a.collectie,
-      supplierCode: a.supplierCode, idem: a.idem, at, fooi, korting, voordeel, regels };
+      supplierCode: a.supplierCode, idem: a.idem, at, fooi, korting, voordeel, regels,
+      ...(factuurOpdracht ? { factuurOpdracht } : {}) };
   }
   function pasPlanToe(waarden, a, ontvangen, plan) {
     if (a.soort === 'boeking' && a.actueel() !== true)
@@ -112,7 +115,7 @@ module.exports = ctx => {
       if (uit.error) return uit;
       for (const k of [a.collectie, 'punten', 'payIdem']) db.data[k] = waarden[k];
       ctx.save([a.collectie, 'punten', 'payIdem']);
-      return uit;
+      return { ...uit, naRequestCommit: true };
     }
     return bewerkCollectie(descriptor, waarden => pasPlanToe(waarden, a, geld, plan), { duurzaam: true });
   }
@@ -128,7 +131,7 @@ module.exports = ctx => {
     }
     let plan;
     if (a.onderwerpen) {
-      plan = maakPlan(a); a.korting = plan.korting; a.voordeel = plan.voordeel;
+      plan = maakPlan(a); if (plan.error) return plan; a.korting = plan.korting; a.voordeel = plan.voordeel;
       if (!plan.klant || !plan.codenaam || !plan.supplierCode ||
           !plan.regels.length || new Set(plan.regels.map(r => r.ref)).size !== plan.regels.length ||
           ![plan.korting, plan.voordeel, plan.fooi].every(n => Number.isFinite(n) && n >= 0) ||

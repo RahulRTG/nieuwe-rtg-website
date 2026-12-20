@@ -116,7 +116,7 @@ module.exports = (ctx) => {
       const codenaam = codenaamUit(opdracht);
       let oms = opdracht.replace(/.*factuur\s+(voor\s+[A-Z][a-z]+(\s+[A-Z][a-z]+)*)?,?\s*/i, '').replace(/\b\d+[.,]?\d*\s*(euro|eur|€)\b/gi, '').replace(/\ba\b/gi, '').replace(/\b\d+\s*(x|stuks?|uur|uren|keer|dagen?)\b/gi, '').trim() || 'Dienst';
       const stuk = aantal > 1 ? rond(bedrag) : rond(bedrag);
-      const r = await boekMetCodenaam({ soort: 'dienst', verkoperCode: ctx.supplierCode, verkoperNaam: ctx.supplierNaam, regels: [{ omschrijving: oms, aantal, stuk }], methode: 'factuur' }, codenaam);
+      const r = await boekMetCodenaam({ soort: 'dienst', verkoperCode: ctx.supplierCode, verkoperNaam: ctx.supplierNaam, regels: [{ omschrijving: oms, aantal, stuk }], methode: 'factuur' }, codenaam, { actueel: ctx.actueel });
       if (r.error) return { antwoord: r.error };
       return { antwoord: 'Factuur ' + r.factuur.nummer + ' gemaakt voor ' + r.factuur.koper + ': EUR ' + r.factuur.totaal.toFixed(2) + '. Beide partijen zien hem in de app.', gedaan: true };
     }

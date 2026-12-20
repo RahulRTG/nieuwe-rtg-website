@@ -25,7 +25,8 @@
      4  KETEN        de poorten die GitHub straks draait, hier gedraaid. De lijst
                      komt uit .github/workflows zelf (scripts/ci-lokaal.js), dus
                      een poort die er in de keten bij komt, staat hier vanzelf.
-     5  TOEGANKELIJK de a11y-scan over alle schermen.
+     5  TOEGANKELIJK de a11y-scan over alle schermen, in de vorm van ci.yml: elk
+                     deel meet, daarna een oordeel over alle delen samen.
      6  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
                      herstart, elke route in elke rol, geheugenlek-vloer.
      7  KWALIFICATIE het releaseimage bouwen en bewijzen dat zijn runtimebytes
@@ -69,8 +70,95 @@ const NODE = process.execPath;
    niets" tellen. In CI begint elke scherf met een leeg register; hier krijgt
    elke Slotsuite-ronde een eigen, nieuw pad. Het routejournaal hoeft dat niet:
    de draaier gooit het zelf leeg voor hij begint (scripts/test-runner.js). */
-const RONDE_DUUR = path.join(require('os').tmpdir(), 'rtg-slotsuite-' + process.pid + '-' + Date.now() + '.toetsduur');
-const RONDE_KAART = RONDE_DUUR.replace(/\.toetsduur$/, '-toetsroutes.json');
+/* RONDE is de naam van deze ronde buiten de repository; er staat nog niets,
+   en wat een laag daar schrijft, is van deze ronde en van geen andere. */
+const RONDE = path.join(require('os').tmpdir(), 'rtg-slotsuite-' + process.pid + '-' + Date.now());
+const RONDE_DUUR = RONDE + '.toetsduur';
+const RONDE_KAART = RONDE + '-toetsroutes.json';
+
+/* DE TOEGANKELIJKHEID IN DE VORM VAN DE KETEN, gelezen uit ci.yml en niet
+   overgetypt. Daar meet elk been van de job `a11y` zijn deel van de schermen
+   (scripts/a11y.js --deel=k/4 --meting=..., met A11Y_STRICT=1) en velt de job
+   `a11y-oordeel` daarna een keer het oordeel over alle delen samen
+   (scripts/a11y-oordeel.js <map> --delen=4). Hier draaide eerst de hele scan in
+   een proces dat zelf oordeelde: een andere handeling, zonder de deeltelling en
+   zonder de controle dat de delen samen elk scherm zagen. Nu dezelfde benen en
+   hetzelfde oordeel, met dezelfde argumenten en omgeving.
+
+   Alleen WAAR de metingen liggen verschilt. De keten uploadt de map van elk
+   been als artefact, en de download legt elk artefact in <map>/<naam>/; hier
+   schrijft elk been meteen naar die plek, onder RONDE, en leest het oordeel
+   dezelfde map als in de keten. Die map staat in `vers`: een oude meting in een
+   hergebruikte map kon een verdwenen scherm verbergen.
+
+   Wat hier niet zo is af te leiden, weigert, en dan laadt de Slotsuite niet:
+   niet precies een oordeelstap, een oordeel dat meer vraagt dan de metingen
+   (een geheim, een ketenwaarde), een been dat hier niet kan draaien, een
+   download die geen patroon uit deze run zonder samenvoegen is, een been dat
+   niet in het artefact van zijn job schrijft, een artefact dat het patroon mist of dat een
+   ander been of een andere upload ook levert, en --delen dat niet het aantal
+   benen is. */
+function a11yVanKeten(tekst, ronde) {
+  const W = require('./lib/werkstroom');
+  const weiger = t => { throw new Error('de a11y-laag van de Slotsuite volgt niet uit ci.yml: ' + t); };
+  const jobs = W.ontleed(tekst).jobs || {};
+  const poorten = W.poortenVan('ci.yml', tekst);
+  const oordelen = poorten.filter(g => g.doel === 'scripts/a11y-oordeel.js');
+  if (oordelen.length !== 1) weiger(oordelen.length + ' oordeelstappen in plaats van een');
+  const oordeel = oordelen[0];
+  const keten = W.oordeel(oordeel);
+  if (keten.soortReden !== 'artefact') weiger('het oordeel draait in de keten niet op een artefact uit een andere job: ' + (keten.reden || 'het haalt er voor zijn stap geen op'));
+  const zonder = W.oordeel(Object.assign({}, oordeel, { artefact: false }));
+  if (!zonder.lokaal) weiger('het oordeel vraagt meer dan de metingen: ' + zonder.reden);
+  const wacht = [].concat(jobs[oordeel.job].needs || []);
+  if (wacht.length !== 1) weiger('het oordeel wacht niet op precies een job');
+  const benen = poorten.filter(g => g.job === wacht[0] && g.doel === 'scripts/a11y.js').flatMap(W.benen);
+  if (!benen.length) weiger('de job ' + wacht[0] + ' meet niets met scripts/a11y.js');
+  for (const g of [...benen, oordeel]) {
+    if (g !== oordeel && !W.oordeel(g).lokaal) weiger(g.opdracht + ' kan hier niet draaien: ' + W.oordeel(g).reden);
+    if (!/^node( [\w./=-]+)+$/.test(g.opdracht)) weiger(g.opdracht + ' is geen kale aanroep van node');
+  }
+  const acties = (job, soort) => (job.steps || []).filter(s => s && typeof s.uses === 'string' && s.uses.startsWith('actions/' + soort + '@'));
+  const [dl, ...meer] = acties(jobs[oordeel.job], 'download-artifact');
+  const d = (dl && dl.with) || {};
+  if (!dl || meer.length || dl.if || d.name || d['merge-multiple'] || d['run-id'] || d['github-token'] ||
+      !/^[\w.-]+\*?[\w.-]*$/.test(d.pattern || '') || !/^[\w.-]+$/.test(d.path || ''))
+    weiger('de download is niet een patroon uit deze run, zonder samenvoegen, naar een eigen map');
+  const patroon = new RegExp('^' + d.pattern.replace(/\./g, '\\.').replace('*', '.*') + '$');
+  const onder = (woord, map) => { const m = /^(--[\w-]+=)?(.*)$/.exec(woord); return m[2] === map || m[2].startsWith(map + '/') ? m : null; };
+  const wortel = s => String((s.with || {}).path || '').replace(/\/+$/, '');
+  const ups = acties(jobs[wacht[0]], 'upload-artifact').filter(s => benen.every(g => g.opdracht.split(' ').slice(2).some(w => onder(w, wortel(s)))));
+  if (ups.length !== 1 || ups[0].if || !/^[\w.-]+$/.test(wortel(ups[0]))) weiger('de metingen van elk been gaan niet in precies een artefact van hun job');
+  const up = ups[0];
+  const verplaats = (woorden, map, naar) => woorden.map(w => { const m = onder(w, map); return m ? (m[1] || '') + naar + m[2].slice(map.length) : w; });
+  const namen = new Set();
+  const stappen = benen.map((g, i) => {
+    const naam = String(up.with.name || 'artifact').replace(/\$\{\{\s*matrix\.([A-Za-z_][\w-]*)\s*\}\}/g, (x, n) => (g.been || {})[n] || x);
+    if (/\$\{\{/.test(naam) || !patroon.test(naam)) weiger('het artefact ' + naam + ' valt niet onder het patroon ' + d.pattern);
+    if (namen.has(naam)) weiger('twee benen uploaden dezelfde naam ' + naam);
+    namen.add(naam);
+    const [script, ...woorden] = g.opdracht.split(' ').slice(1);
+    return ['a11y-scan been ' + (i + 1) + '/' + benen.length,
+      [NODE, [script, ...verplaats(woorden, wortel(up), path.join(ronde, d.path, naam))], W.stapOmgeving(g)]];
+  });
+  /* Een andere upload met een naam onder hetzelfde patroon haalt de keten ook
+     binnen. Wat voor de eerste expressie staat, moet dan al botsen met wat voor
+     de ster staat; anders kan hij het niet zijn. */
+  const voor = d.pattern.split('*')[0];
+  for (const s of Object.values(jobs).flatMap(j => acties(j, 'upload-artifact'))) {
+    const n = String((s.with || {}).name || 'artifact');
+    const kaal = n.split('${{')[0];
+    if (s !== up && (n.includes('${{') ? kaal.startsWith(voor) || voor.startsWith(kaal) : patroon.test(n)))
+      weiger('een andere upload (' + n + ') kan ook onder het patroon ' + d.pattern + ' vallen');
+  }
+  const [script, ...leest] = oordeel.opdracht.split(' ').slice(1);
+  if (!leest.includes('--delen=' + benen.length)) weiger('--delen van het oordeel is niet het aantal benen (' + benen.length + ')');
+  if (!leest.includes(d.path)) weiger('het oordeel leest de map van de download niet');
+  stappen.push(['a11y-oordeel', [NODE, [script, ...verplaats(leest, d.path, path.join(ronde, d.path))], W.stapOmgeving(oordeel)]]);
+  return { vers: [path.join(ronde, d.path)], stappen };
+}
+const A11Y = a11yVanKeten(fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8'), RONDE);
+
 const LAGEN = [
   { id: 'bouw', naam: 'DE BOUW', hard: true, bouw: true },
   { id: 'poorten', naam: 'DE POORTEN', hard: true, stappen: [
@@ -119,10 +207,11 @@ const LAGEN = [
      zonder browser stilletjes "staat" meldt, is een laag die niet kan zakken, en
      dan zegt een groene slotsuite iets wat niet gemeten is. Ontbreekt de
      browser hier, dan hoort dat een gezakte poort te zijn en geen voetnoot.
-     (LAT.md regel 3: een meter zakt als zijn invoer ontbreekt.) */
-  { id: 'a11y', naam: 'DE TOEGANKELIJKHEID', hard: true, eist: ['browser'], stappen: [
-    ['a11y-scan', [NODE, ['scripts/a11y.js'], { A11Y_STRICT: '1' }]]
-  ] },
+     (LAT.md regel 3: een meter zakt als zijn invoer ontbreekt.) De benen nemen
+     A11Y_STRICT nu uit ci.yml (a11yVanKeten), waar hij ook zo staat; dat hij er
+     blijft, bewaakt test/ketenlokaal.test.js, en `eist` zakt de laag zonder
+     browser hoe dan ook. */
+  { id: 'a11y', naam: 'DE TOEGANKELIJKHEID', hard: true, eist: ['browser'], vers: A11Y.vers, stappen: A11Y.stappen },
   { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, stappen: [
     ['de storm', [NODE, ['scripts/beproeving.js']]]
   ] },
@@ -432,4 +521,4 @@ function suite(opties) {
 }
 
 if (require.main === module) process.exit(suite());
-module.exports = { suite, LAGEN, draai, laagMist };
+module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten };

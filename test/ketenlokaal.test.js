@@ -1,4 +1,4 @@
-/* TWEE KETENSTAPPEN DIE OOK LOKAAL DRAAIEN (BEWIJSLADDER.json, `alleenKeten`).
+/* KETENSTAPPEN DIE OOK LOKAAL DRAAIEN (BEWIJSLADDER.json, `alleenKeten`).
 
    scripts/toetsroutes.js en scripts/kwalificatie.js stonden alleen in de keten:
    de een leest artefacten van vier scherven, de ander een image dat de
@@ -8,6 +8,10 @@
    kwalificatie UIT de werkstroom komt (en dus niet kan afdrijven), dat de
    routekaart de duurmeting van precies deze ronde leest, en dat geen van
    beide iets overslaat of in de repository schrijft.
+
+   scripts/a11y-oordeel.js kwam erbij: de Slotsuite draait de toegankelijkheid
+   nu zoals ci.yml, in delen die elk meten en een oordeel over alle delen samen,
+   en het oordeel leest de metingen van die delen uit een verse map van de ronde.
 
    Draai los: node --test test/ketenlokaal.test.js */
 'use strict';
@@ -198,6 +202,111 @@ test('de Slotsuite: een laag die een verse map eist, zakt als die er al is, en d
     assert.equal(fs.existsSync(merk), true, 'met een verse map draait de laag gewoon');
     assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* DE TOEGANKELIJKHEID IN DE VORM VAN DE KETEN. In ci.yml meten vier benen van
+   de job `a11y` elk hun kwart en velt de job `a11y-oordeel` daarna een keer het
+   oordeel over alle delen samen. De Slotsuite draait nu precies dat, en niet
+   meer de hele scan die zelf oordeelt. Deze toets leest ci.yml als tekst en
+   niet via scripts/lib/werkstroom.js, waar de Slotsuite haar laag mee afleidt:
+   een fout in die afleiding mag hier niet meeliften. */
+function ciJob(naam) {
+  const ci = fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8');
+  const begin = ci.indexOf('\n  ' + naam + ':\n') + 1;
+  assert.ok(begin > 0, 'de job ' + naam + ' staat in ci.yml');
+  const eind = ci.slice(begin).search(/\n  [\w-]+:\n/);
+  return ci.slice(begin, eind < 0 ? ci.length : begin + eind + 1);
+}
+
+test('de Slotsuite: de toegankelijkheid is de vorm van ci.yml, met de metingen in een verse map van deze ronde', () => {
+  const meten = ciJob('a11y');
+  const oordelen = ciJob('a11y-oordeel');
+  const run = /\n\s+run: (node scripts\/a11y\.js [^\n]+)\n\s+env:\n\s+A11Y_STRICT: '1'\n/.exec(meten);
+  const delen = /\n\s+deel: \[([\d, ]+)\]\n/.exec(meten);
+  const upload = /\n\s+name: a11ymeting-deel-\$\{\{ matrix\.deel \}\}\n\s+path: a11ymeting\/\n/.test(meten);
+  const download = /\n\s+pattern: a11ymeting-deel-\*\n\s+path: a11ymeting\n/.test(oordelen);
+  const oordeel = /\n\s+run: (node scripts\/a11y-oordeel\.js [^\n]+)\n/.exec(oordelen);
+  assert.ok(run && delen && upload && download && oordeel, 'ci.yml heeft nog de vorm die deze toets leest');
+  const benen = delen[1].split(', ');
+
+  const laag = lagenVanEenProces().find(l => l.id === 'a11y');
+  assert.equal(laag.hard, true);
+  assert.equal((laag.vers || []).length, 1, 'de laag eist een verse map voor de metingen');
+  const [map] = laag.vers;
+  assert.ok(path.isAbsolute(map) && !map.startsWith(WORTEL + path.sep), 'de metingen staan buiten de repository');
+  assert.equal(fs.existsSync(map), false, 'een nieuwe map: er staat nog niets van een eerdere ronde');
+  assert.notEqual(lagenVanEenProces().find(l => l.id === 'a11y').vers[0], map, 'elke ronde een eigen map');
+  assert.equal(laag.stappen.length, benen.length + 1, 'elk been, en daarna een oordeel');
+
+  /* Terug naar de keten. Een been schrijft in de keten naar a11ymeting/, en de
+     download legt elk artefact in a11ymeting/<naam>/; hier schrijft het been
+     meteen naar die plek. Het oordeel leest de map van de download. */
+  benen.forEach((k, i) => {
+    const [, [cmd, args, env]] = laag.stappen[i];
+    assert.equal(cmd, process.execPath);
+    const plek = path.join(map, 'a11ymeting-deel-' + k) + '/';
+    const terug = args.map(a => a.replace(plek, 'a11ymeting/'));
+    assert.notDeepEqual(terug, args, 'het been schrijft in de map van zijn eigen artefact');
+    assert.equal(['node', ...terug].join(' '), run[1].replace(/\$\{\{ matrix\.deel \}\}/g, k), 'been ' + k);
+    assert.deepEqual(env, { A11Y_STRICT: '1' }, 'strikt zoals in ci.yml');
+  });
+  const [naam, [cmd, args, env]] = laag.stappen[benen.length];
+  assert.equal(naam, 'a11y-oordeel');
+  assert.equal(cmd, process.execPath);
+  assert.ok(args.includes(map), 'het oordeel leest de map waar de benen in schreven');
+  assert.equal(['node', ...args.map(a => a === map ? 'a11ymeting' : a)].join(' '), oordeel[1]);
+  assert.ok(args.includes('--delen=' + benen.length), '--delen is het aantal benen');
+  assert.deepEqual(env, {});
+  assert.ok(laag.stappen.every(([, [, a]]) => a[0] !== 'scripts/a11y.js' || a.some(x => x.startsWith('--deel='))),
+    'geen scan meer die zelf het oordeel velt');
+});
+
+test('de a11y-laag weigert wat hij niet als de keten kan draaien', () => {
+  const slot = require('../scripts/slotsuite');
+  assert.equal(typeof slot.a11yVanKeten, 'function', 'de Slotsuite leidt haar a11y-laag niet af uit ci.yml');
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8');
+  const ronde = path.join(os.tmpdir(), 'rtg-a11y-proef');
+  assert.deepEqual(slot.a11yVanKeten(bron, ronde).vers, [path.join(ronde, 'a11ymeting')]);
+  const vervang = (van, naar) => {
+    assert.equal(bron.split(van).length, 2, 'precies een keer in ci.yml: ' + van);
+    return bron.replace(van, () => naar);
+  };
+  const strikt = "        env:\n          A11Y_STRICT: '1'";
+  for (const [van, naar, fout] of [
+    ['a11y-oordeel.js a11ymeting --delen=4', 'a11y-oordeel.js a11ymeting --delen=3', /--delen/],
+    ['a11y-oordeel.js a11ymeting --delen=4', 'a11y-oordeel.js elders --delen=4', /leest de map van de download niet/],
+    ['a11y-oordeel.js a11ymeting --delen=4', 'a11y-oordeel.js a11ymeting --delen=4\n        env:\n          RTG_X: ${{ secrets.X }}', /meer dan de metingen/],
+    [strikt, strikt + '\n          RTG_SHA: ${{ github.sha }}', /kan hier niet draaien/],
+    ['pattern: a11ymeting-deel-*', 'pattern: a11ymeting-deel-1', /patroon/],
+    ['pattern: a11ymeting-deel-*', 'pattern: a11ymeting-deel-*\n          merge-multiple: true', /download/],
+    ['name: a11ymeting-deel-${{ matrix.deel }}\n          path: a11ymeting/', 'name: a11ymeting-deel-${{ matrix.deel }}\n          path: elders/', /niet in precies een artefact/],
+    [strikt, strikt + '\n      - run: node scripts/a11y.js --deel=${{ matrix.deel }}/4 --meting=elders/deel-${{ matrix.deel }}.json', /niet in precies een artefact/],
+    ['name: a11ymeting-deel-${{ matrix.deel }}', 'name: a11ymeting-deel-alle', /dezelfde naam/],
+    ['name: browsermeting-${{ github.job }}-${{ matrix.deel }}\n          path: browsermeting/\n          if-no-files-found: error\n          retention-days: 5\n\n  a11y-oordeel:',
+      'name: a11ymeting-deel-x${{ matrix.deel }}\n          path: browsermeting/\n          if-no-files-found: error\n          retention-days: 5\n\n  a11y-oordeel:', /andere upload/]
+  ]) assert.throws(() => slot.a11yVanKeten(vervang(van, naar), ronde), fout, naar);
+  // Een download na de oordeelstap levert die stap niets: dan oordeelt hij in de keten over niets.
+  const download = /      - name: De metingen van de vier delen ophalen\n[\s\S]*?          path: a11ymeting\n/.exec(bron)[0];
+  const laat = vervang('a11y-oordeel.js a11ymeting --delen=4\n', 'a11y-oordeel.js a11ymeting --delen=4\n' + download);
+  assert.throws(() => slot.a11yVanKeten(laat.replace(download, ''), ronde), /niet op een artefact uit een andere job/);
+});
+
+test('de lokale keten en de ladder: de a11y-benen blijven gedekt, en het oordeel telt als lokaal', () => {
+  const ci = require('../scripts/ci-lokaal');
+  const a11y = require('../scripts/slotsuite').LAGEN.find(l => l.id === 'a11y');
+  const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  const benen = rijen.filter(r => r.gat.werkstroom === 'ci.yml' && r.doel === 'scripts/a11y.js');
+  assert.equal(benen.length, a11y.stappen.length - 1);
+  assert.ok(benen.every(r => r.stand === 'gedekt'), 'de Slotsuite draait deze benen al');
+  const oordeel = rijen.filter(r => r.doel === 'scripts/a11y-oordeel.js');
+  assert.deepEqual(oordeel.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'artefact']],
+    'de lokale keten kan het oordeel zelf niet draaien: zijn metingen komen uit de Slotsuite');
+  for (const r of benen.concat(oordeel)) for (const v of r.gat.voorzieningen || [])
+    assert.ok(a11y.eist.includes(v), v + ' vraagt de keten hier, en de laag eist het niet');
+  const m = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen)
+    .find(x => x.doel === 'scripts/a11y-oordeel.js');
+  assert.equal(m.lokaal, true, 'het oordeel draait in de Slotsuite');
+  assert.equal(m.lokaalNiet, undefined, 'en het mist daar niets van de keten');
 });
 
 /* DE GRENS STAAT IN HET REGISTER, NIET ALLEEN IN DEZE TOETS. Dat kwalificatie

@@ -37,7 +37,7 @@
         "staat": "GROEN",
         "beweringen": 19,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:48:29.825Z",
+        "at": "2026-12-20T17:21:08.424Z",
         "bestanden": [
           "test/saveduurzaam.test.js",
           "test/persistentiestand.test.js"
@@ -69,7 +69,7 @@
         "staat": "GROEN",
         "beweringen": 100,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:48:41.352Z",
+        "at": "2026-12-20T17:21:19.309Z",
         "bestanden": [
           "test/keten.test.js",
           "test/securitylog-keten.test.js",
@@ -108,7 +108,7 @@
         "staat": "NIET IN BEDRIJF",
         "beweringen": 91,
         "overgeslagen": 2,
-        "at": "2026-12-20T16:48:45.564Z",
+        "at": "2026-12-20T17:21:23.585Z",
         "bestanden": [
           "test/keten.test.js",
           "test/ankerdienst.test.js",
@@ -151,7 +151,7 @@
         "staat": "GROEN",
         "beweringen": 39,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:48:46.100Z",
+        "at": "2026-12-20T17:21:24.171Z",
         "bestanden": [
           "test/verraad.test.js",
           "test/verraadtelling.test.js"
@@ -187,7 +187,7 @@
         "staat": "GROEN",
         "beweringen": 33,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:48:46.201Z",
+        "at": "2026-12-20T17:21:24.280Z",
         "bestanden": [
           "test/ketenproef.test.js"
         ]
@@ -216,7 +216,7 @@
         "staat": "GROEN",
         "beweringen": 18,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:48:47.956Z",
+        "at": "2026-12-20T17:21:25.860Z",
         "bestanden": [
           "test/klok.test.js"
         ]
@@ -247,7 +247,7 @@
         "staat": "GROEN",
         "beweringen": 18,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:49:11.275Z",
+        "at": "2026-12-20T17:21:49.197Z",
         "bestanden": [
           "test/schermleugen.test.js",
           "test/liegend-scherm.e2e.js"
@@ -280,7 +280,7 @@
         "staat": "GROEN",
         "beweringen": 32,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:49:11.435Z",
+        "at": "2026-12-20T17:21:49.321Z",
         "bestanden": [
           "test/rolproef.test.js"
         ]
@@ -313,7 +313,7 @@
         "staat": "GROEN",
         "beweringen": 11,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:49:11.534Z",
+        "at": "2026-12-20T17:21:49.405Z",
         "bestanden": [
           "test/invoerproef.test.js"
         ]
@@ -346,7 +346,7 @@
         "staat": "GROEN",
         "beweringen": 41,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:49:11.694Z",
+        "at": "2026-12-20T17:21:49.544Z",
         "bestanden": [
           "test/idemproef.test.js"
         ]
@@ -378,7 +378,7 @@
         "staat": "GROEN",
         "beweringen": 13,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:49:11.930Z",
+        "at": "2026-12-20T17:21:49.721Z",
         "bestanden": [
           "test/auditspoor.test.js"
         ]
@@ -414,7 +414,7 @@
         "staat": "GROEN",
         "beweringen": 47,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:49:12.293Z",
+        "at": "2026-12-20T17:21:50.070Z",
         "bestanden": [
           "test/staatproef.test.js",
           "test/vingerafdruk.test.js"
@@ -445,7 +445,7 @@
         "staat": "GROEN",
         "beweringen": 31,
         "overgeslagen": 0,
-        "at": "2026-12-20T16:49:15.700Z",
+        "at": "2026-12-20T17:21:52.806Z",
         "bestanden": [
           "test/bewijsmatrix.test.js"
         ]

@@ -102,7 +102,7 @@ jobs:
       contents: read
     env:
       CANDIDATE_SHA: ${{ inputs.candidate }}
-      RUNNER_SHA: ${{ github.sha }}
+      WORKFLOW_SHA: ${{ github.sha }} # geen RUNNER_*: die naam geeft scripts/ci-lokaal.js nooit door
       RTG_AI_UIT: '1'
       RTG_EXTERNE_AI_UIT: '1'
     steps:
@@ -125,7 +125,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           mkdir -p .release
-          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.RUNNER_SHA,startedAt:new Date().toISOString(),node:process.version}))'
+          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,startedAt:new Date().toISOString(),node:process.version}))'
       - name: Trio, belasting, failover en Sentinel in wegwerpdata
         run: node scripts/lokale-toetsomgeving.js node scripts/staging-repetitie.js 2>&1 | tee .release/staging-run.log
       - name: Bewijs aan de exacte kandidaat binden
@@ -151,7 +151,7 @@ jobs:
       contents: read
     env:
       CANDIDATE_SHA: ${{ inputs.candidate }}
-      RUNNER_SHA: ${{ github.sha }}
+      WORKFLOW_SHA: ${{ github.sha }} # geen RUNNER_*: die naam geeft scripts/ci-lokaal.js nooit door
       RTG_AI_UIT: '1'
       RTG_EXTERNE_AI_UIT: '1'
     steps:
@@ -172,7 +172,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           mkdir -p .release/appbewijs
-          node -e 'require("fs").writeFileSync(".release/appbewijs/start.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.RUNNER_SHA,startedAt:new Date().toISOString(),node:process.version}))'
+          node -e 'require("fs").writeFileSync(".release/appbewijs/start.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,startedAt:new Date().toISOString(),node:process.version}))'
       # Iedere proef heeft eigen wegwerpdata. Continue-on-error bewaart ook
       # de andere bevindingen; het gezamenlijke oordeel hieronder blijft rood
       # zodra een proef faalt, bewijs oud is of een app nog niet bewezen is.

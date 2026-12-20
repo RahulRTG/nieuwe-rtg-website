@@ -390,7 +390,8 @@ function eigenScripts(gat) {
    Niet in de lijst: GITHUB_TOKEN (zet de runner niet vanzelf; staat hij in de
    YAML, dan is het een geheim) en RUNNER_DEBUG (alleen bij debuglogging). Een
    eigen naam als RUNNER_SHA hoort er ook niet bij: die zet de werkstroom, en
-   dan staat hij in de stapomgeving. Ook CI telt, als de YAML hem zet: CI,
+   dan staat hij in de stapomgeving (ronde.yml noemde hem zo tot 20 december
+   2026; nu WORKFLOW_SHA, zodat scripts/lib/jobreplay.js de job kan spelen). Ook CI telt, als de YAML hem zet: CI,
    GITHUB_* en RUNNER_* gaan hier nooit mee naar een poort (RUNNERNAAM
    hieronder), en een stap die er zelf een zet, draait hier dus niet. */
 const RUNNER_STANDAARD = new Set(['CI', 'GITHUB_ACTION', 'GITHUB_ACTION_PATH',

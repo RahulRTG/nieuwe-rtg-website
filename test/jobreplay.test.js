@@ -415,3 +415,47 @@ test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid'
     assert.ok(r.kopie.every(x => x.stand === 'niet-gedraaid'));
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
+
+/* ------------------------------------------------------------ de echte jobs */
+
+/* staging en appbewijs zijn herspeelbaar sinds ronde.yml de revisie van de
+   werkstroom WORKFLOW_SHA noemt en niet RUNNER_SHA (een naam van de runner,
+   die de replay nooit zet). beproeving blijft staan zolang hij naar
+   $GITHUB_STEP_SUMMARY schrijft: dat is een besluit, geen gat in de tabel. */
+const ronde = () => W.werkstromen().find(w => w.bestand === 'ronde.yml');
+const echt = j => JR.herspeelbaar(ronde(), j, W.poorten().filter(g => g.werkstroom === 'ronde.yml' && g.job === j && g.soort === 'toets'));
+test('ronde.yml: staging en appbewijs zijn herspeelbaar, beproeving niet', () => {
+  const staging = echt('staging'), app = echt('appbewijs'), beproeving = echt('beproeving');
+  assert.equal(staging.ja, true, staging.waarom);
+  assert.deepEqual(staging.voorzieningen, ['cargo']);
+  assert.equal(app.ja, true, app.waarom);
+  assert.deepEqual(app.voorzieningen, ['browser']);
+  assert.equal(beproeving.ja, false);
+  assert.equal(beproeving.soortReden, 'runnerwaarde');
+  assert.match(beproeving.waarom, /GITHUB_STEP_SUMMARY/);
+  for (const m of [staging, app]) for (const s of m.stappen)
+    assert.deepEqual(s.kandidaat, ['github.sha', 'inputs.candidate'], m.reeks + ':' + s.regel + ' meet de kandidaat, en die is hier HEAD');
+  /* De ids die scripts/appbewijs-ci-bewijs.js uit STEP_OUTCOMES leest, zijn
+     precies de stappen met een id die in ronde.yml voor hem aan de beurt
+     komen; hij draait ook na een zakker (always). */
+  const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'appbewijs-ci-bewijs.js'), 'utf8');
+  const namen = bron.match(/for\(const name of \[([^\]]+)\]\)report\.steps/)[1].split(',').map(n => n.trim().replace(/'/g, ''));
+  const i = app.stappen.findIndex(s => s.soort === 'run' && /appbewijs-ci-bewijs\.js/.test(s.run));
+  assert.deepEqual(app.stappen.slice(0, i).map(s => s.id).filter(Boolean), namen);
+  assert.equal(app.stappen[i].als, 'always');
+  assert.ok(app.stappen.slice(0, i).filter(s => s.id).every(s => s.doorgaan), 'elke proef met continue-on-error');
+});
+
+test('de bewijsladder: lokaal via een replay, met de kandidaat in lokaalNiet', () => {
+  const uit = require('../scripts/bewijsladder').meet();
+  const mech = new Map(uit.sporten.flatMap(s => s.mechanismen).map(m => [m.doel, m]));
+  for (const doel of ['scripts/appbewijs-ci-bewijs.js', 'scripts/appwerkt-vers.js', 'scripts/lokale-toetsomgeving.js']) {
+    const m = mech.get(doel);
+    assert.equal(m.lokaal, true, doel);
+    const k = (m.lokaalNiet || []).filter(x => x.soortReden === 'kandidaat');
+    assert.equal(k.length, 1, doel + ': een keer per job');
+    assert.match(k[0].waarom, /^kandidaat = workflowrevisie; binding lokaal een tautologie \(github\.sha en inputs\.candidate is in de replay van ronde\.yml#appbewijs HEAD van een wegwerpwerkboom\)$/);
+  }
+  assert.equal(mech.get('scripts/staging-ci-bewijs.js').lokaal, false, 'cargo staat niet in het referentieprofiel (D1): staging draait in de meting niet');
+  assert.equal(mech.get('scripts/beproeving-ci-bewijs.js').lokaal, false);
+});

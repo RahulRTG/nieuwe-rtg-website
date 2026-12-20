@@ -1204,6 +1204,255 @@ for (const lokaal of [false, true])
     assert.deepEqual(acties(poort.view()), acties(p.lees('apiSpoor')), 'de lezer ziet SQLite');
   });
 
+/* LOKAAL WERK EN EEN SCHRIJVER VAN BUITEN VOOR DE view() (slotkeurder van
+   pas 11, stap-reeks VT:levs). Een accessor op de versie van de metarij van
+   de ingang die eerst een vooruit en daarna de echte geeft. Op main en de
+   basis leest leesBinnen die versie bij elke view(): de vooruit (gelijk aan
+   SQLite na de schrijver; de lezer toont daar dan nog de oude regels) en
+   daarna, voor de pending van het lokale werk, de echte, en de save gooit
+   'verouderd'. vast() las haar alleen als de versie uit de herkomst gelijk
+   was aan SQLite; na de schrijver dus niet, zodat de pending de vooruit
+   kreeg, de save de controle oversloeg en de externe regel verdween. vast()
+   leest de versie op de metarij nu eerst en precies een keer, zoals
+   leesBinnen op main en de basis; de lezer ziet hier wel SQLite. */
+test('een accessor op de versie die eerst vooruit en dan de echte geeft, met lokaal werk en een schrijver van buiten voor de view(): de save gooit en SQLite houdt de externe regel', t => {
+  const ingang = () => new Map(require('../server/db/sqlite').auditMotor().snapshots()).get('apiSpoor');
+  const p = proef(t), j = journaal(p), poort = p.save.audit.open('apiSpoor');
+  for (let i = 0; i < 30; i++) j.noteer({ actor: 'lid', actie: 'r' + i });
+  poort.view();
+  const ing = ingang(), echt = ing.meta.versie;
+  let n = 0;
+  ing.meta = { ...ing.meta, get versie() { return n++ ? echt : echt + 1; } };
+  const lokaal = JSON.parse(JSON.stringify(p.db.data.apiSpoor));
+  lokaal.commandJournaal.shift();
+  p.db.data.apiSpoor = lokaal;
+  const m = p.conn.prepare('SELECT * FROM audit_meta WHERE naam=?').get('apiSpoor');
+  const laatste = p.conn.prepare('SELECT waarde FROM audit_rij WHERE naam=? AND nr=?').get('apiSpoor', m.kop);
+  p.conn.exec('BEGIN IMMEDIATE'); // een schrijver van buiten: een regel en een versie erbij
+  p.conn.prepare('INSERT INTO audit_rij VALUES(?,?,?)').run('apiSpoor', m.kop + 1, laatste.waarde);
+  p.conn.prepare('UPDATE audit_meta SET versie=versie+1, kop=kop+1, totaal=totaal+1 WHERE naam=?').run('apiSpoor');
+  p.conn.exec('COMMIT');
+  assert.equal(poort.view().commandJournaal.length, 31, 'de lezer ziet de externe regel');
+  assert.throws(() => p.save(), /verouderd/, 'de save gooit');
+  assert.equal(p.lees('apiSpoor').commandJournaal.length, 31, 'SQLite houdt de externe regel');
+});
+
+/* DE VERSIE EEN KEER EN ALS EERSTE (hersteller van pas 12). Mutanten op
+   vast() die de versie op de metarij van de ingang twee keer lezen (P03:
+   twee keer voor de herkomst; P13: eerst en na de herkomst nog eens)
+   overleefden de toets hierboven en alle twaalf toetsbestanden, en
+   verloren op pas 12 de externe regel waar main en de basis houden. Hier
+   geeft een accessor op die versie per lezing een letter uit een patroon
+   (T de echte versie van bij het zetten, V een vooruit; de laatste letter
+   herhaalt), als veld op de ingang of als getter meta ERBIJ op
+   Object.prototype, en dan volgen stappen: l lokaal werk op db.data (de
+   oudste regel eraf), e een schrijver van buiten (een regel en een versie
+   erbij), v poort.view(), p auditMotor().poll() en s de save. Elke rij
+   komt uit de stap-reeks van de slotkeurder van pas 11, waar main, de
+   basis en pas 3 er de externe regel houden. Met de vast() van pas 11 (de
+   versie pas na de herkomst) verloren op pas 12 alle rijen behalve TTV de
+   externe regel; met P03 VTV, VTVT en TTV; met P13 TTV. Sinds pas 13 komt
+   wat de save verwacht uit de herkomst (de toets hieronder) en zakken deze
+   rijen met die drie niet meer. */
+const VOLGORDE = [['VT', 'leps'], ['VTV', 'levs'], ['VTVT', 'leps'], ['TTV', 'vels'], ['TVT', 'velvs'],
+  ['VT', 'levs', 'getter meta ERBIJ']];
+for (const [patroon, stappen, erbij] of VOLGORDE)
+  test('de versie op de metarij een keer en als eerste gelezen (' + [patroon, stappen, erbij].filter(Boolean).join(', ') + '): de save gooit, SQLite houdt de externe regel en elke view() toont SQLite', t => {
+    const motor = () => require('../server/db/sqlite').auditMotor();
+    const p = proef(t), j = journaal(p), poort = p.save.audit.open('apiSpoor');
+    for (let i = 0; i < 30; i++) j.noteer({ actor: 'lid', actie: 'r' + i });
+    poort.view();
+    const ing = new Map(motor().snapshots()).get('apiSpoor'), echt = ing.meta.versie;
+    let n = 0;
+    const meta = Object.defineProperty({ ...ing.meta }, 'versie', { enumerable: true,
+      get: () => patroon[Math.min(n++, patroon.length - 1)] === 'T' ? echt : echt + 1 });
+    if (!erbij) ing.meta = meta;
+    else {
+      assert.ok(delete ing.meta, 'de metarij is van de ingang af');
+      Object.defineProperty(Object.prototype, 'meta', { configurable: true, get() { return this === ing ? meta : undefined; },
+        set(v) { Object.defineProperty(this, 'meta', { value: v, writable: true, enumerable: true, configurable: true }); } });
+      t.after(() => { delete Object.prototype.meta; });
+    }
+    const acties = w => Array.from(w.commandJournaal, r => r.actie);
+    for (const s of stappen) {
+      if (s === 'l') { const l = JSON.parse(JSON.stringify(p.db.data.apiSpoor)); l.commandJournaal.shift(); p.db.data.apiSpoor = l; }
+      else if (s === 'e') {
+        const m = p.conn.prepare('SELECT * FROM audit_meta WHERE naam=?').get('apiSpoor');
+        const laatste = p.conn.prepare('SELECT waarde FROM audit_rij WHERE naam=? AND nr=?').get('apiSpoor', m.kop);
+        p.conn.exec('BEGIN IMMEDIATE');
+        p.conn.prepare('INSERT INTO audit_rij VALUES(?,?,?)').run('apiSpoor', m.kop + 1, laatste.waarde);
+        p.conn.prepare('UPDATE audit_meta SET versie=versie+1, kop=kop+1, totaal=totaal+1 WHERE naam=?').run('apiSpoor');
+        p.conn.exec('COMMIT');
+      } else if (s === 'v') assert.deepEqual(acties(poort.view()), acties(p.lees('apiSpoor')), 'view() toont SQLite');
+      else if (s === 'p') motor().poll();
+      else assert.throws(() => p.save(), /verouderd/, 'de save gooit');
+    }
+    assert.equal(p.lees('apiSpoor').commandJournaal.length, 31, 'SQLite houdt de externe regel');
+  });
+
+/* DE VERSIE DIE DE SAVE VERWACHT KOMT NIET VAN DE METARIJ (slotkeurder van
+   pas 12). Hier geeft een accessor op de metarij zelf per lezing een NIEUWE
+   metarij met een letter uit een patroon als versie (T de echte versie van
+   bij het zetten, V een vooruit; de laatste letter herhaalt), als eigen
+   accessor op de ingang of als getter meta ERBIJ op Object.prototype, en
+   dan volgen de stappen van de toets hierboven. Op pas 12 las vast() de
+   metarij een keer en publiceer voor de pending van het lokale werk nog
+   eens; main en de basis lezen haar bij een verschil in leesBinnen drie
+   keer (versie, epoch en kop) en dan in publiceer. Zo gaf TVT en VVT de
+   pending op pas 12 de vooruit, sloeg de save de verouderd-controle over
+   en verdween de externe regel, waar main, de basis en pas 3 'verouderd'
+   gooiden; met TTV en VTV verloren juist main, de basis en pas 3 hem. Met
+   V en lokaal werk na de schrijver, zonder view() ertussen (les, els),
+   nam vervangingen() de versie zonder pending van de metarij en verloren
+   pas 12, main, de basis en pas 3 de regel alle vier. Sinds het herstel
+   komen de versie van een nieuwe pending en wat de save verwacht uit de
+   herkomst van de vaste lezing (verwacht in
+   ../server/db/audit-publicatie.js): alle rijen houden. */
+const METARIJ = [['TVT', 'elps'], ['TVT', 'levs'], ['VVT', 'lpes'], ['VVT', 'lves'], ['TTV', 'elps'], ['VTV', 'lpes'],
+  ['V', 'les'], ['V', 'els'], ['TVT', 'levs', 'ERBIJ'], ['VVT', 'lves', 'ERBIJ'], ['V', 'les', 'ERBIJ']];
+for (const [patroon, stappen, erbij] of METARIJ)
+  test('de versie die de save verwacht komt niet van de metarij (' + [patroon, stappen, erbij && 'getter meta ERBIJ'].filter(Boolean).join(', ') + '): de save gooit, SQLite houdt de externe regel en elke view() toont SQLite', t => {
+    const motor = () => require('../server/db/sqlite').auditMotor();
+    const p = proef(t), j = journaal(p), poort = p.save.audit.open('apiSpoor');
+    for (let i = 0; i < 30; i++) j.noteer({ actor: 'lid', actie: 'r' + i });
+    poort.view();
+    const ing = new Map(motor().snapshots()).get('apiSpoor'), { versie: echt, ...rest } = ing.meta;
+    let n = 0;
+    const meta = () => ({ ...rest, versie: patroon[Math.min(n++, patroon.length - 1)] === 'T' ? echt : echt + 1 });
+    const zet = (doel, v) => Object.defineProperty(doel, 'meta', { value: v, writable: true, enumerable: true, configurable: true });
+    assert.ok(delete ing.meta, 'de metarij is van de ingang af');
+    if (!erbij) Object.defineProperty(ing, 'meta', { configurable: true, enumerable: true, get: meta, set(v) { zet(ing, v); } });
+    else {
+      Object.defineProperty(Object.prototype, 'meta', { configurable: true, get() { return this === ing ? meta() : undefined; }, set(v) { zet(this, v); } });
+      t.after(() => { delete Object.prototype.meta; });
+    }
+    assert.notEqual(ing.meta, ing.meta, 'elke lezing een nieuwe metarij');
+    n = 0;
+    const acties = w => Array.from(w.commandJournaal, r => r.actie);
+    for (const s of stappen) {
+      if (s === 'l') { const l = JSON.parse(JSON.stringify(p.db.data.apiSpoor)); l.commandJournaal.shift(); p.db.data.apiSpoor = l; }
+      else if (s === 'e') {
+        const m = p.conn.prepare('SELECT * FROM audit_meta WHERE naam=?').get('apiSpoor');
+        const laatste = p.conn.prepare('SELECT waarde FROM audit_rij WHERE naam=? AND nr=?').get('apiSpoor', m.kop);
+        p.conn.exec('BEGIN IMMEDIATE');
+        p.conn.prepare('INSERT INTO audit_rij VALUES(?,?,?)').run('apiSpoor', m.kop + 1, laatste.waarde);
+        p.conn.prepare('UPDATE audit_meta SET versie=versie+1, kop=kop+1, totaal=totaal+1 WHERE naam=?').run('apiSpoor');
+        p.conn.exec('COMMIT');
+      } else if (s === 'v') assert.deepEqual(acties(poort.view()), acties(p.lees('apiSpoor')), 'view() toont SQLite');
+      else if (s === 'p') motor().poll();
+      else assert.throws(() => p.save(), /verouderd/, 'de save gooit');
+    }
+    assert.equal(p.lees('apiSpoor').commandJournaal.length, 31, 'SQLite houdt de externe regel');
+  });
+
+/* EEN ACCESSOR OP DE VERSIE DIE EERST DE ECHTE GEEFT (meta-wissel van de
+   slotkeurder van pas 9; hersteller van pas 13). Een accessor op de versie
+   van de metarij van de ingang, als veld of in de metarij die een getter
+   meta ERBIJ op Object.prototype voor deze ingang geeft, met per lezing een
+   letter uit een patroon (T de echte versie, V een vooruit; de laatste
+   letter herhaalt). Dan zo vaak view() als de rij zegt (minstens een: uit
+   die lezing komt het lokale werk), lokaal werk op db.data (de oudste regel
+   eraf), een schrijver van buiten en de save. Tot en met pas 12, en op main
+   en de basis, kwam wat de save verwacht of de versie van de pending van
+   die metarij: in deze twaalf varianten sloeg de save daar de
+   verouderd-controle over en verdween de externe regel. Sinds pas 13 komen
+   beide uit de herkomst van de vaste lezing (de toets hierboven). */
+const WISSEL = [['TV', 0], ['TV', 1], ['TVV', 0], ['TVV', 1], ['TVTV', 0], ['TVTV', 1], ['TTV', 2],
+  ['TV', 0, 'ERBIJ'], ['TV', 1, 'ERBIJ'], ['TVTV', 0, 'ERBIJ'], ['TVTV', 1, 'ERBIJ'], ['TTV', 2, 'ERBIJ']];
+for (const [patroon, views, erbij] of WISSEL)
+  test('een accessor op de versie die eerst de echte geeft (' + [patroon, views + ' view()', erbij && 'getter meta ERBIJ'].filter(Boolean).join(', ') + '): de save gooit en SQLite houdt de externe regel', t => {
+    const p = proef(t), j = journaal(p), poort = p.save.audit.open('apiSpoor');
+    for (let i = 0; i < 30; i++) j.noteer({ actor: 'lid', actie: 'r' + i });
+    poort.view();
+    const ing = new Map(require('../server/db/sqlite').auditMotor().snapshots()).get('apiSpoor'), echt = ing.meta.versie;
+    let n = 0;
+    const meta = Object.defineProperty({ ...ing.meta }, 'versie', { enumerable: true,
+      get: () => patroon[Math.min(n++, patroon.length - 1)] === 'T' ? echt : echt + 1 });
+    if (!erbij) ing.meta = meta;
+    else {
+      assert.ok(delete ing.meta, 'de metarij is van de ingang af');
+      Object.defineProperty(Object.prototype, 'meta', { configurable: true, get() { return this === ing ? meta : undefined; },
+        set(v) { Object.defineProperty(this, 'meta', { value: v, writable: true, enumerable: true, configurable: true }); } });
+      t.after(() => { delete Object.prototype.meta; });
+    }
+    let lezing;
+    for (let i = 0; i < Math.max(views, 1); i++) lezing = poort.view();
+    const lokaal = JSON.parse(JSON.stringify(lezing));
+    lokaal.commandJournaal.shift();
+    p.db.data.apiSpoor = lokaal;
+    const m = p.conn.prepare('SELECT * FROM audit_meta WHERE naam=?').get('apiSpoor');
+    const laatste = p.conn.prepare('SELECT waarde FROM audit_rij WHERE naam=? AND nr=?').get('apiSpoor', m.kop);
+    p.conn.exec('BEGIN IMMEDIATE'); // een schrijver van buiten: een regel en een versie erbij
+    p.conn.prepare('INSERT INTO audit_rij VALUES(?,?,?)').run('apiSpoor', m.kop + 1, laatste.waarde);
+    p.conn.prepare('UPDATE audit_meta SET versie=versie+1, kop=kop+1, totaal=totaal+1 WHERE naam=?').run('apiSpoor');
+    p.conn.exec('COMMIT');
+    assert.throws(() => p.save(), /verouderd/, 'de save gooit');
+    assert.equal(p.lees('apiSpoor').commandJournaal.length, 31, 'SQLite houdt de externe regel');
+  });
+
+/* GEEN TWEEDE VAST() NA EEN MISSER (slotkeurder van pas 13, mutant R17,
+   dezelfde als N01 van pas 10). Mist vast() in vernieuw, dan leest
+   leesBinnen(naam, 1) zonder vast() opnieuw te vragen. Sinds wat de save
+   verwacht uit de herkomst komt, houdt de toets 'vooruit, dan de echte'
+   ook met een tweede vast(); hier telt een accessor op de versie van de
+   metarij van de ingang haar lezingen. */
+test('na een misser in vernieuw leest view() de versie op de metarij een keer: leesBinnen vraagt vast() niet opnieuw', t => {
+  const p = proef(t), j = journaal(p), poort = p.save.audit.open('apiSpoor');
+  for (let i = 0; i < 30; i++) j.noteer({ actor: 'lid', actie: 'r' + i });
+  poort.view();
+  const ing = new Map(require('../server/db/sqlite').auditMotor().snapshots()).get('apiSpoor'), echt = ing.meta.versie;
+  let n = 0;
+  ing.meta = Object.defineProperty({ ...ing.meta }, 'versie', { enumerable: true, get: () => (n++, echt + 1) });
+  const acties = w => Array.from(w.commandJournaal, r => r.actie);
+  assert.deepEqual(acties(poort.view()), acties(p.lees('apiSpoor')), 'view() toont SQLite');
+  assert.equal(n, 1, 'de versie een keer gelezen');
+});
+
+/* DE PENDING BLIJFT BIJ HETZELFDE LOKALE WERK (slotkeurder van pas 13,
+   mutant R10). Na lokaal werk en een schrijver van buiten krijgt de
+   pending bij de eerste view() de versie van de lezing waar het werk uit
+   kwam; een tweede view(), nu bij een gelijke versie, laat die pending
+   staan. Gaf publiceer daar een nieuwe pending met de versie van de nieuwe
+   lezing, dan sloeg de save de verouderd-controle over en verdween de
+   externe regel. Op main, de basis en pas 3 gooit de save hier ook. */
+for (const stappen of ['levvs', 'elvvs'])
+  test('lokaal werk, een schrijver van buiten en twee view() (' + stappen + '): de save gooit en SQLite houdt de externe regel', t => {
+    const p = proef(t), j = journaal(p), poort = p.save.audit.open('apiSpoor');
+    for (let i = 0; i < 30; i++) j.noteer({ actor: 'lid', actie: 'r' + i });
+    poort.view();
+    const acties = w => Array.from(w.commandJournaal, r => r.actie);
+    for (const s of stappen) {
+      if (s === 'l') { const l = JSON.parse(JSON.stringify(p.db.data.apiSpoor)); l.commandJournaal.shift(); p.db.data.apiSpoor = l; }
+      else if (s === 'e') {
+        const m = p.conn.prepare('SELECT * FROM audit_meta WHERE naam=?').get('apiSpoor');
+        const laatste = p.conn.prepare('SELECT waarde FROM audit_rij WHERE naam=? AND nr=?').get('apiSpoor', m.kop);
+        p.conn.exec('BEGIN IMMEDIATE');
+        p.conn.prepare('INSERT INTO audit_rij VALUES(?,?,?)').run('apiSpoor', m.kop + 1, laatste.waarde);
+        p.conn.prepare('UPDATE audit_meta SET versie=versie+1, kop=kop+1, totaal=totaal+1 WHERE naam=?').run('apiSpoor');
+        p.conn.exec('COMMIT');
+      } else if (s === 'v') assert.deepEqual(acties(poort.view()), acties(p.lees('apiSpoor')), 'view() toont SQLite');
+      else assert.throws(() => p.save(), /verouderd/, 'de save gooit');
+    }
+    assert.equal(p.lees('apiSpoor').commandJournaal.length, 31, 'SQLite houdt de externe regel');
+  });
+
+/* EEN NAAM ERBIJ IS GEEN AUDITJOURNAAL (slotkeurder van pas 12, mutant
+   Q17: eis met `naam in vormen` in plaats van hasOwn). eis() in
+   ../server/db/audit-vorm.js kent alleen de eigen namen van vormen: een
+   naam ERBIJ op Object.prototype, of een die daar al stond, gooit
+   'Onbekend auditjournaal.', in de poort en in de opslag, en SQLite krijgt
+   er geen metarij van. Dezelfde wacht staat op main en de basis. */
+test('een naam ERBIJ op Object.prototype is geen auditjournaal: eis en open gooien en SQLite krijgt geen metarij', t => {
+  const p = proef(t), vorm = require('../server/db/audit-vorm');
+  Object.defineProperty(Object.prototype, 'nepSpoor', { configurable: true, writable: true, value: { omgekeerd: false, max: 5 } });
+  t.after(() => { delete Object.prototype.nepSpoor; });
+  for (const naam of ['nepSpoor', 'toString', 'constructor', '__proto__'])
+    assert.throws(() => vorm.eis(naam), /Onbekend auditjournaal/, naam);
+  assert.throws(() => p.save.audit.open('nepSpoor'), /Onbekend auditjournaal/, 'de poort');
+  assert.throws(() => require('../server/db/sqlite').auditMotor().open('nepSpoor'), /Onbekend auditjournaal/, 'de opslag');
+  assert.equal(p.conn.prepare('SELECT COUNT(*) AS n FROM audit_meta WHERE naam=?').get('nepSpoor').n, 0, 'geen metarij');
+});
+
 /* DE WARME view() LEEST ALLEEN DE VERSIE (slotkeurder van pas 9, mutant
    K15: de snelle weg met een extra leesBinnen). Bij een gelijke versie leest
    view() uit SQLite precies een ding: de versie van de metarij (q.versie),

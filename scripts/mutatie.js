@@ -1482,7 +1482,15 @@ const EIGEN_MODULE = new Map([
      routing.js bepaalt welk bestand een URL oplevert, en dat is het dichtste
      bij een module die deze toets echt nodig heeft. Blijft hij overleven, dan
      is dat de uitslag en hoort er een reden te komen in plaats van een gok. */
-  ['blindevlek.test.js', ['server/web/routing.js']]
+  ['blindevlek.test.js', ['server/web/routing.js']],
+  /* De haakpunten van de auditlaag start EEN keer een server, alleen om te
+     zien dat het laden van de hele laag met haken ERBIJ niets raakt; daarvoor
+     haalt hij ./helper, en daarmee gaf de serverheuristiek hem de liegpoort.
+     Hij leest geen /api/-antwoord, dus die "overleefde" zei niets (CI op
+     672c2f28, mutatiedekking.test.js). Zijn bewering woont in ongemoeid() van
+     audit-vorm, en daarna in afgeleid() van audit-projectie en het
+     stukgeheugen dat erop leunt. */
+  ['audit-haakpunten.test.js', ['server/db/audit-vorm.js', 'server/db/audit-projectie.js', 'server/lib/stukgeheugen.js']]
 ]);
 
 /* TOETSEN WAAR EEN BRONMUTATIE NIETS OVER ZEGT, met de reden en het aantal

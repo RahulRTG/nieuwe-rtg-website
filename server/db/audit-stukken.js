@@ -146,10 +146,10 @@ module.exports = projectie => {
     if (!(tweede >= minimum)) mis();
     return beeld;
   }
-  // De lezing op ingang c als leesBinnen haar van dit journaal maakte bij de
-  // versie m in SQL, en c.meta die versie draagt; anders null.
-  const vast = (c, naam, m) => { const w = c && m ? c.waarde : null, h = herkomst.get(w);
-    return h && h.versie === m.versie && h.naam === naam && c.meta.versie === m.versie ? w : null; };
+  // De lezing op ingang c als c.meta de versie m in SQL draagt en leesBinnen
+  // haar zo van dit journaal maakte; anders null.
+  const vast = (c, naam, m) => { const w = c && m && c.meta.versie === m.versie ? c.waarde : null, h = herkomst.get(w);
+    return h && h.versie === m.versie && h.naam === naam ? w : null; };
   return { volgende, lijst, beginVan: projectie.beginVan, merk: lezing, van, vast };
 };
 vorm.zet(module.exports, 'stukkenVan', lijst => { const haal = bekend.get(lijst); return haal ? haal() : null; });

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3558 bestanden en 23215 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3558 bestanden en 23216 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,13 +13,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3558 |
-| losse beweringen (`test(...)`) | 23215 |
+| losse beweringen (`test(...)`) | 23216 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 789 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3231 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3232 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 125 |
+| niets van beide | 124 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3038 bestanden, 22211 beweringen.
+3038 bestanden, 22212 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1524,7 +1524,7 @@ toets omvalt.
 | `margeperlid.test.js` | 6 | gezakt op `===->!==#0` | DE MARGE PER LID -- server/kern/bedrijfsmaat/stand-marge.js (besluit C15). Zes beweringen, en alle zes kunnen ze zakken: 1. |
 | `margeschaal.test.js` | 10 | gezakt op `!==->===#0` | DE RUIMTESCHAAL (ONTWERP.md 2b, TAKEN.md 4.51). Zeventien willekeurige margestappen zijn er vijf geworden, en drie daarvan stonden al in ONTWERP.md als de basisruimte van World, Pro en Command. |
 | `marina.test.js` | 7 | gezakt op `liegpoort /api/` | RTG Marina: het jachthaven-systeem (demo Marina Portell). Bewaakt de toewijzing van ligplaatsen aan passanten (eerste passende plaats, vol is vol), de bescherming van vaste liggers, de brandstofsteiger, service met... |
-| `marketing-analyse.test.js` | 6 | -- | De Analytics Loop van het marketingteam (server/kern/marketing/analyse.js en de cijferregels van ./ochtend.js, MARKETING.md par. 0.7). |
+| `marketing-analyse.test.js` | 7 | gezakt op `===->!==#0` | De Analytics Loop van het marketingteam (server/kern/marketing/analyse.js en de cijferregels van ./ochtend.js, MARKETING.md par. 0.7). |
 | `marketing-draaiboeken-routes.test.js` | 4 | gezakt op `liegpoort /api/` | De draaiboeken en de aanmelding tegen een echte server (MARKETING.md par. 3.2 en par. |
 | `marketing-draaiboeken.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | De draaiboeken voor nurture en win-back (server/kern/marketing/draaiboeken.js en ./aanmelding.js, MARKETING.md par. 3.2 en par. |
 | `marketing-kern.test.js` | 17 | gezakt op `false->true#0` | Het marketingteam van een zaak, de motor (server/kern/marketing/, MARKETING.md par. 1 en 2). |

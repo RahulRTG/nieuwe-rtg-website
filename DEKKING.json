@@ -4,7 +4,7 @@
     "op": "2026-12-20T18:43:25.282Z",
     "commit": "d5c5db0723740e47c587e00c81efd30589d6a4a3",
     "broncommit": null,
-    "routesToen": 5698
+    "routesToen": 5704
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -5871,6 +5871,12 @@
     "GET /toestel/cel",
     "GET /toestel/cel.js",
     "GET /toestel/manifest.json",
-    "GET /werken/:code"
+    "GET /werken/:code",
+    "POST /api/supplier/marketing/planning",
+    "POST /api/supplier/marketing/salon/reacties",
+    "POST /api/supplier/marketing/research/trends",
+    "POST /api/supplier/marketing/research/publiek",
+    "POST /api/supplier/marketing/beeld",
+    "POST /api/supplier/marketing/leadmagnet"
   ]
 }

@@ -3,7 +3,7 @@ const test = require('node:test'), assert = require('node:assert/strict'), crypt
 const context = require('../server/db/verzoekcontext');
 const antwoord = () => ({ code: 200, set() {}, status(n) { this.code = n; return this; },
   json(b) { this.body = b; return this; } });
-function fixture() {
+function fixture(werkelijkePoort = false) {
   const opslag = { writable: true, data: {
     tenants: { T: { org: 'T', actief: true, werkruimtes: ['W'] } },
     werkruimtes: { W: { code: 'W', entiteitId: 'E', leden: {
@@ -41,14 +41,27 @@ function fixture() {
     nu: () => new Date().toISOString(), dag: () => new Date().toISOString().slice(0, 10),
     rid: n => crypto.randomBytes(n).toString('hex'), schoon: (v, n) => String(v || '').trim().slice(0, n),
     // De productie-identiteit levert de echte werkkopie; rollen/rechten komen
-    // uit de gewone WerkOS-poort. De HTTP- en quotummontage is hier geen proef.
+    // uit de gewone WerkOS-poort. De standaardfixture isoleert de lidpoort;
+    // twee aparte gevallen monteren ook de echte quotumdeur. HTTP blijft open.
     lidVan: req => ({ w: req.werkosContext.werkruimte, l: req.werkosContext.lid }),
     productieIdentiteit: identiteit,
     async bewerkCollectie(vorm, werk, opties) {
       await wachten(); binnen = true;
       try { return bewerk(vorm, werk, opties); } finally { binnen = false; }
     } };
-  Object.assign(sctx, require('../server/bedrijf/rollen')(sctx));
+  if (werkelijkePoort) {
+    kern.tenant = { register: { vanWerkruimte() { assert.fail('geen quotum buiten de werkkopie'); } },
+      contract: require('../server/kern/tenant/contract')({ db, save }) };
+    const oud = process.env.NODE_ENV;
+    try {
+      process.env.NODE_ENV = 'production';
+      Object.assign(sctx, require('../server/bedrijf/deuren')({ kern,
+        W() { assert.fail('geen legacy werkruimte'); } }));
+      Object.assign(sctx, require('../server/bedrijf/rollen')(sctx));
+    } finally {
+      if (oud === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = oud;
+    }
+  } else Object.assign(sctx, require('../server/bedrijf/rollen')(sctx));
   Object.assign(sctx, require('../server/bedrijf/praktijk')(sctx));
   require('../server/bedrijf/ondernemen-financien')(sctx);
   function verzoek(b = {}) {
@@ -118,6 +131,31 @@ test('extra collecties kunnen geen vaste zakelijke commitvorm vervangen', async 
       () => assert.fail('geen opslag bij ongeldige montage'), null, null, { [k]: 'lijst' });
     await assert.rejects(commit(h.verzoek(), () => assert.fail('geen uitvoering')), /vaste zakelijke commitvorm/);
   }
+});
+test('werkelijke productiepoort telt vóór de grendel niets en bewaart daarna één quotum met het saldo', async () => {
+  const h = fixture(true), req = h.verzoek(), slot = grendel(); h.wacht(slot.wacht);
+  const voor = structuredClone(h.opslag.data), cacheVoor = structuredClone(h.cache);
+  const klaar = h.roep(req); await slot.aangekomen;
+  assert.deepEqual(h.opslag.data, voor, 'voorcontrole schrijft geen tenantteller, saldo of bon');
+  assert.deepEqual(h.cache, cacheVoor, 'voorcontrole verandert ook de requestbron niet');
+  assert.equal(Object.hasOwn(req, 'geenQuotum'), false, 'originele uitvoering behoudt haar quotum');
+  slot.vrij(); const res = await klaar;
+  assert.equal(res.code, 200, JSON.stringify(res.body));
+  assert.equal(h.opslag.data.ondernemingen[0].kasSaldo.bedrag, 125.5);
+  assert.equal(Object.keys(h.opslag.data.werkruimtes.W.praktijkBonnen).length, 1);
+  assert.equal(h.opslag.data.tenants.T.contract.teller.n, 1,
+    'de bevestigde aanvraag telt precies eenmaal binnen dezelfde commit');
+});
+test('een tijdens de grendel bereikt tenantquotum weigert kassaldo en ontvangst', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-20T12:15:00Z') });
+  const h = fixture(true), req = h.verzoek(), slot = grendel(); h.wacht(slot.wacht);
+  const klaar = h.roep(req); await slot.aangekomen;
+  h.opslag.data.tenants.T.contract = { pakket: 'proef', apiPerUur: 1 };
+  assert.equal(h.sctx.kern.tenant.contract.telInWerkkopie(h.opslag.data.tenants.T).ok, true);
+  slot.vrij(); const res = await klaar;
+  assert.equal(res.code, 429, JSON.stringify(res.body));
+  assert.equal(h.opslag.data.ondernemingen[0].kasSaldo, undefined);
+  assert.equal(h.opslag.data.werkruimtes.W.praktijkBonnen, undefined);
 });
 test('financiën leest verse facturen en saldo vóór het antwoord, zonder domeinmutatie', async () => {
   const h = fixture(), req = h.verzoek();

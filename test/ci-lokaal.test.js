@@ -430,6 +430,45 @@ test('de shell van de ontwikkelaar lekt geen opslag of poort in een poort; de st
   }
 });
 
+/* NIET ALLEEN DE OPSLAG. Ook de haken van dit huis kwamen uit de shell mee:
+   RTG_VERVAL_VANDAAG liet normverval (ronde.yml, job beproeving) hier zakken op
+   een schuld die in de keten niet verlopen is, RTG_VERVAL_WORTEL las een andere
+   NORM.json, RTG_METEN_OP_VUILE_BOOM opende een grendel. Wat eruit gaat, is
+   elke naam die de code van dit huis leest plus de naamruimten RTG_, GITHUB_,
+   RUNNER_ en NODE_; de machine en de proceslijn van het afbouwslot blijven. */
+const staart = uit => String(uit).replace(/\x1b\[[0-9;]*m/g, '').trim().split('\n').slice(-6).join('\n');
+test('geen haak uit de shell bereikt een poort die hier telt: normverval in de beproeving-job', () => {
+  const rij = lokaal.plan({ alle: true, gedekt: new Set() })
+    .find(r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'beproeving' && r.doel === 'scripts/normverval.js');
+  assert.ok(rij, 'de vervalstap van de beproeving-job staat in het plan');
+  assert.equal(rij.stand, 'draait');
+  assert.equal(rij.omgeving.RTG_BASIS, undefined, 'deze stap zet zelf geen RTG_BASIS');
+  const haken = {
+    RTG_VERVAL_VANDAAG: '2099-12-31', RTG_VERVAL_WORTEL: os.tmpdir(), RTG_BASIS: 'abc1234',
+    RTG_DELTA_WORTEL: os.tmpdir(), RTG_METEN_OP_VUILE_BOOM: '1', RTG_TREDEPROEF_N: '1',
+    DEMO_PASS: 'uit-de-shell', NODE_OPTIONS: '--max-old-space-size=64', LOCAL_AI_URL: 'http://127.0.0.1:9',
+    GITHUB_TOKEN: 'uit-de-shell', GITHUB_SHA: 'abc1234', RUNNER_TEMP: os.tmpdir()
+  };
+  const blijft = { RTG_AFBOUW_SLOT_ACTIEF: '1', HTTPS_PROXY: 'http://127.0.0.1:9', NODE_EXTRA_CA_CERTS: '/dev/null' };
+  const was = Object.fromEntries([...Object.keys(haken), ...Object.keys(blijft)].map(n => [n, process.env[n]]));
+  const zonder = lokaal.draai(rij);
+  try {
+    Object.assign(process.env, haken, blijft);
+    const env = lokaal.kindOmgeving(rij);
+    for (const n of Object.keys(haken)) assert.equal(env[n], undefined, n + ' komt uit de shell en niet uit de stap');
+    for (const [n, v] of Object.entries(blijft)) assert.equal(env[n], v, n + ' is de machine of de proceslijn, geen haak');
+    assert.equal(env.RTG_BEPROEVING_NODE_MAJOR, rij.omgeving.RTG_BEPROEVING_NODE_MAJOR, 'wat de stap zet, gaat mee');
+    assert.equal(env.PATH, process.env.PATH);
+    /* En de uitslag zelf: met de haken in de shell dezelfde als zonder. Op de
+       oude kindOmgeving gaf RTG_VERVAL_VANDAAG hier exit 1. */
+    const met = lokaal.draai(rij);
+    assert.equal(met.code, zonder.code, met.uit);
+    assert.equal(staart(met.uit), staart(zonder.uit));
+  } finally {
+    for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
+  }
+});
+
 /* `${{ github.token }}` is het token van de run zelf en dus net zo goed een
    geheim als `${{ secrets.GITHUB_TOKEN }}`. Het heette `ketenwaarde`, en een
    herleiding van ketenwaarden zou dan ooit een token mogen invullen. */

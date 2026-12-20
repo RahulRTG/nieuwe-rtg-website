@@ -347,16 +347,57 @@ function duur(ms) {
    DE RONDE
    ========================================================================== */
 /* WAT DE POORT VAN DEZE MACHINE MEEKRIJGT. In de keten heeft de runner geen
-   database, geen opslagkeuze, geen datamap en geen poort, tenzij de werkstroom
-   ze zet. Hier erfde elke poort de shell van de ontwikkelaar, en een
-   DATABASE_URL daarin liet een poort die de keten op SQLite draait hier op
-   PostgreSQL draaien: een geldige uitslag van een ander experiment
-   (BEWIJSMACHINE.md par. 6a). Die zes namen gaan dus niet mee, behalve als de
-   stap ze zelf zet -- ook leeg, want leeg is in de keten iets anders dan
-   afwezig. De rest van de omgeving (PATH, HOME, de taal) blijft staan. */
+   enkele naam van dit huis, tenzij de werkstroom hem zet. Hier erfde elke poort
+   de shell van de ontwikkelaar, en een DATABASE_URL daarin liet een poort die
+   de keten op SQLite draait hier op PostgreSQL draaien: een geldige uitslag van
+   een ander experiment (BEWIJSMACHINE.md par. 6a).
+
+   EERST GINGEN ER ZES NAMEN UIT, en dat was te weinig. RTG_VERVAL_VANDAAG in
+   de shell liet normverval hier zakken op een schuld die in de keten niet
+   verlopen is, RTG_METEN_OP_VUILE_BOOM zette de grendel van zaakwig en de
+   tredeproef open, NODE_OPTIONS gaf elke poort een andere heap, en een
+   GITHUB_TOKEN of een sleutel van een AI-dienst in de shell opent paden die de
+   keten zonder die sleutel draait.
+
+   Wat eruit gaat, is daarom een meting en geen lijst: elke naam die de code
+   van dit huis uit process.env leest (scripts/, server/, motor/, test/), plus
+   de naamruimten RTG_, GITHUB_, RUNNER_ en NODE_. Een haak die morgen bijkomt,
+   gaat morgen vanzelf niet mee. Wat blijft, is de machine (MACHINE: het pad,
+   de thuismap, taal en tijdzone, de tijdelijke map, git, de browsermap, cargo
+   en de CA-bundel) en de proceslijn van het afbouwslot: zonder die drie namen
+   ziet een kind het slot van zijn eigen ouder als een vreemde afbouw
+   (scripts/afbouw-slot.js). Namen die de code niet leest, zoals een proxy,
+   blijven ook staan; die sturen geen uitslag van dit huis. Wat de stap zelf
+   zet, gaat altijd mee, ook leeg, want leeg is in de keten iets anders dan
+   afwezig. */
+const MACHINE = /^(?:PATH|HOME|LANG|LC_[A-Z]+|TZ|TMPDIR|TMP|TEMP|GIT_[A-Z_]+|PLAYWRIGHT_BROWSERS_PATH|CARGO|NODE_EXTRA_CA_CERTS)$/;
+const PROCESLIJN = new Set(['RTG_AFBOUW_SLOT', 'RTG_AFBOUW_SLOT_ACTIEF', 'RTG_AFBOUW_RUN_ID']);
+const NAAMRUIMTE = /^(?:RTG_|GITHUB_|RUNNER_|NODE_)/;
+const LEEST = /process\.env(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\])/g;
+let hakenGemeten = null;
+function haken() {
+  if (hakenGemeten) return hakenGemeten;
+  const uit = new Set(['PORT', 'DEMO_PASS']);
+  const lees = map => {
+    let items;
+    try { items = fs.readdirSync(map, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of items) {
+      if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
+      const pad = path.join(map, e.name);
+      if (e.isDirectory()) lees(pad);
+      else if (/\.[cm]?js$/.test(e.name))
+        for (const m of fs.readFileSync(pad, 'utf8').matchAll(LEEST)) uit.add(m[1] || m[2]);
+    }
+  };
+  for (const map of ['scripts', 'server', 'motor', 'test']) lees(path.join(WORTEL, map));
+  return (hakenGemeten = uit);
+}
+
 function kindOmgeving(rij, basis) {
   const env = lokaleOmgeving(basis || process.env);
-  for (const naam of ['RTG_DATA_DIR', 'PORT']) delete env[naam];
+  const haak = haken();
+  for (const naam of Object.keys(env))
+    if (!PROCESLIJN.has(naam) && !MACHINE.test(naam) && (NAAMRUIMTE.test(naam) || haak.has(naam))) delete env[naam];
   return { ...env, ...rij.omgeving };
 }
 

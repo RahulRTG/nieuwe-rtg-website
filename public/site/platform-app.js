@@ -33,7 +33,7 @@
  momentbeeld();w.addEventListener('rtg-website-truth',momentbeeld);
  w.RTGPublicApp={shell:shell,open:open};
  var sections=P.node('nav',null,'pp-section-index');sections.setAttribute('aria-label','Meer over RTG');
- var hoofdsecties=['platform','verhaal','regie','techniek','passen','vragen'],overig=d.createElement('details'),overigLijst=P.node('div',null,'pp-section-index');
+ var hoofdsecties=['platform','verhaal','regie','techniek','passen','vragen','mensen'],overig=d.createElement('details'),overigLijst=P.node('div',null,'pp-section-index');
  overig.dataset.publicSectionsMore='';overig.append(P.node('summary','allSections','pp-button'),overigLijst);
  source.querySelectorAll('[data-scene]').forEach(function(el){var b=P.button(titles[el.id],function(){open(el.id);},'pp-button');(hoofdsecties.includes(el.id)?sections:overigLijst).append(b);});
  sections.append(overig);

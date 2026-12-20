@@ -54,8 +54,12 @@
   window.RTGMetgezel=window.RTGMetgezel||{};
   window.RTGMetgezel.rahul=async function(q){
     if(!window.RTGRahulTabHelpers||!window.RTGRahulSession||!window.RTGRahulApproval)return false;
-    if(q&&bezig)return false;
-    try{await open(true);return q?await vraag(q):true}catch(e){return false}
+    /* Wie eerst komt, wint. open() leest de sessie (crypto.subtle) en die
+       lezingen komen niet gegarandeerd in volgorde terug; zonder deze claim
+       kon een tweede gelijktijdige ingang de eerste inhalen. */
+    if(q&&(bezig||ingang))return false;
+    if(q)ingang=true;
+    try{await open(true);return q?await vraag(q):true}catch(e){return false}finally{if(q)ingang=false}
   };
   window.__rahulTabCommand={page:page,context:context,voeg:voeg,stel:function(q){input.value=q;vraag()}};
   window.addEventListener('storage',function(e){if(/^rtg_(member|sup|pda|office)_token$/.test(e.key||''))synchroniseer()});

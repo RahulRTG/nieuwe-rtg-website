@@ -5,6 +5,17 @@ const fs = require('fs');
 const path = require('path');
 const bewijs = require('../scripts/beproeving-ci-bewijs');
 
+test('beproeving exporteert ook de verborgen herkomst en oordelen als bewijs', () => {
+  const { ontleed } = require('../scripts/lib/werkstroom');
+  const workflow = ontleed(fs.readFileSync(path.join(__dirname, '..', '.github/workflows/ronde.yml'), 'utf8'));
+  const upload = workflow.jobs.beproeving.steps.find(step => step.uses?.startsWith('actions/upload-artifact@'));
+  assert.equal(String(upload.with['include-hidden-files']), 'true', 'verborgen meetbewijzen worden werkelijk geupload');
+  const bestanden = upload.with.path.trim().split(/\s+/);
+  for (const naam of ['start', 'meting', 'oordeel'])
+    assert.ok(bestanden.includes('.release/beproeving-ci-' + naam + '.json'));
+  assert.ok(bestanden.every(naam => !naam.includes('*') && !naam.endsWith('/')), 'alleen benoemde bewijsbestanden');
+});
+
 const COMMIT = 'a'.repeat(40);
 const norm = {
   prestatieBron: '4k/17g/linux/sqlite', prestatieKalibratie: 13.3,

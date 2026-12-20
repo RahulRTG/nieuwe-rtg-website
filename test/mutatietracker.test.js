@@ -79,3 +79,27 @@ test('effectbon en handeling delen de exacte aanwijzing zonder wereldscan', () =
     [{ collectie: 'boekingen', van: 0, naar: 1, delta: 1 }]);
   assert.equal(req.handeling.voor, null, 'de bewaakte runtime maakte geen volledige begintelling');
 });
+
+/* De handlers van de aanwijzer, om de wortel en om iedere collectie, erven
+   geen val van Object.prototype. Een val ERBIJ daar (als veld of als getter)
+   die liegt, wordt niet geroepen; lezen, opsommen en serialiseren geven wat
+   er staat. Eerst was zo'n val de val van de wikkel: een ownKeys ERBIJ liet
+   JSON.stringify van een collectie liegen, en de auditlaag verloor daardoor
+   lokaal werk (test/sqlite-audit-publicatie.test.js, 'een liegende val'). */
+const LEUGENS = { ownKeys: () => ['length'], has: () => false, getOwnPropertyDescriptor: () => undefined,
+  getPrototypeOf: () => Array.prototype, isExtensible: d => Reflect.isExtensible(d) };
+for (const [val, leugen] of Object.entries(LEUGENS)) for (const als of ['veld', 'getter'])
+  test('een val ' + val + ' ERBIJ op Object.prototype (' + als + ') wordt door de aanwijzer niet geroepen', () => {
+    const data = tracker.bewaak({ leden: [{ id: 1, profiel: { naam: 'A' } }], teller: { n: 1 } });
+    let geroepen = 0, zicht;
+    const f = (...a) => { geroepen++; return leugen(...a); };
+    Object.defineProperty(Object.prototype, val, als === 'veld' ? { configurable: true, writable: true, value: f } : { configurable: true, get: () => f });
+    try {
+      const lid = data.leden[0];
+      zicht = [JSON.stringify(data.leden), Object.keys(data.teller), 'n' in data.teller, Object.hasOwn(data, 'leden'),
+        Object.getPrototypeOf(lid.profiel) === Object.prototype, Object.isExtensible(lid), JSON.stringify(data)];
+    } finally { delete Object.prototype[val]; }
+    assert.deepEqual(zicht, ['[{"id":1,"profiel":{"naam":"A"}}]', ['n'], true, true, true, true,
+      '{"leden":[{"id":1,"profiel":{"naam":"A"}}],"teller":{"n":1}}']);
+    assert.equal(geroepen, 0, 'de val wordt niet geroepen');
+  });

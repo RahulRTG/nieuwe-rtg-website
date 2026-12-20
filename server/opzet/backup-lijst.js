@@ -22,6 +22,9 @@
 
    Twee lijsten van hetzelfde lopen uiteen zodra iemand er een aanraakt; dat is
    precies hoe grootboek.db erbuiten kon vallen. Vandaar een. */
+// WAL-namen blijven nodig voor de controle van oudere dagsets. De schrijver
+// maakt nieuwe .db-bestanden met SQLite zelf en registreert die snapshots;
+// hun levende WAL wordt niet afzonderlijk gekopieerd.
 const BACKUP_BESTANDEN = ['db.json', 'rtg.db', 'rtg.db-wal', 'store.db', 'store.db-wal',
     'grootboek.db', 'grootboek.db-wal', 'papieren.json'];
   /* DE BESTANDSOPSLAG HOORT ER OOK BIJ.

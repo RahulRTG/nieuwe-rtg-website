@@ -142,3 +142,59 @@ test('een vertaald bericht gaat niet weg zonder mens, en draagt een bon', async 
   assert.ok(weg.body.bon.op);
   assert.deepEqual(weg.body.bon.verschillen, ['verplichting']);
 });
+
+/* `bevestigd` en `verschillenGezien` tellen alleen als eigen veld van een
+   eigen body (school/taalpoort.js). Een die ERBIJ hangt aan Object.prototype,
+   als gewoon veld of als getter, of een hele body ERBIJ (ook als gewoon
+   veld of als getter) bij een verzoek zonder eigen body: er gaat niets
+   naar een gezin. Met eigen bevestigingen
+   wel. Gaat het bericht met een eigen `bevestigd` weg, dan staat een
+   verschillenGezien die ERBIJ hangt niet als gezien in de bon. Zonder
+   server, met de echte module. */
+test('een bevestiging die ERBIJ hangt aan Object.prototype stuurt geen vertaald bericht weg', async t => {
+  const { eigenVeld, schoon } = require('../server/kern/util');
+  const maak = () => {
+    const routes = {}, k = { code: 'K1' };
+    require('../server/school/taalpoort')({ router: { post: (p, fn) => { routes[p] = fn; } }, save() {}, nu: () => 'nu',
+      schoon, S: () => ({}), eigenVeld, klasVan: () => k, schoolVan: () => null });
+    const roep = req => { const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.uit = b; return this; } };
+      routes['/school/bericht/verstuur'](req, res); return res; };
+    return { k, roep };
+  };
+  const verschillen = [{ soort: 'verplichting', ernst: 'hoog', wat: 'afgezwakt' }];
+  const lijf = { door: 'Meester Ilias', tekst: 'Uw kind moet er zijn.', vertaling: 'Your child must be there.', taal: 'en', verschillen };
+  for (const [geval, erbij, req, code] of [
+    ['bevestigd als gewoon veld', { bevestigd: { value: true, writable: true } }, { body: { ...lijf } }, 400],
+    ['bevestigd als getter', { bevestigd: { get: () => true } }, { body: { ...lijf } }, 400],
+    ['verschillenGezien als gewoon veld', { verschillenGezien: { value: true, writable: true } }, { body: { ...lijf, bevestigd: true } }, 409],
+    ['verschillenGezien als getter', { verschillenGezien: { get: () => true } }, { body: { ...lijf, bevestigd: true } }, 409],
+    ['een body bij een verzoek zonder eigen body', { body: { value: { ...lijf, bevestigd: true, verschillenGezien: true }, writable: true } }, {}, 400],
+    ['een body als getter bij een verzoek zonder eigen body', { body: { get: () => ({ ...lijf, bevestigd: true, verschillenGezien: true }) } }, {}, 400]]) {
+    await t.test(geval, () => {
+      const { k, roep } = maak();
+      for (const [n, d] of Object.entries(erbij)) Object.defineProperty(Object.prototype, n, { configurable: true, ...d });
+      let r;
+      try { r = roep(req); } finally { for (const n of Object.keys(erbij)) delete Object.prototype[n]; }
+      assert.equal(r.code, code, JSON.stringify(r.uit));
+      assert.equal(k.mededelingen, undefined, 'er is niets verstuurd');
+    });
+  }
+  await t.test('met eigen bevestigingen gaat het weg', () => {
+    const { k, roep } = maak();
+    const r = roep({ body: { ...lijf, bevestigd: true, verschillenGezien: true } });
+    assert.deepEqual([r.code, k.mededelingen.length, r.uit.bon.gezien], [200, 1, true]);
+  });
+  /* Zonder verschuiving is er niets apart te bevestigen en gaat het bericht
+     met de eigen `bevestigd` weg. Een verschillenGezien die ERBIJ hangt, als
+     gewoon veld of als getter, komt dan niet als `gezien` in de bon: de
+     leraar bevestigde dat niet. */
+  for (const [vorm, d] of [['gewoon veld', { value: true, writable: true }], ['getter', { get: () => true }]]) {
+    await t.test('verschillenGezien ERBIJ (' + vorm + ') zonder verschuiving: de bon zegt niet gezien', () => {
+      const { k, roep } = maak();
+      Object.defineProperty(Object.prototype, 'verschillenGezien', { configurable: true, ...d });
+      let r;
+      try { r = roep({ body: { ...lijf, bevestigd: true, verschillen: [] } }); } finally { delete Object.prototype.verschillenGezien; }
+      assert.deepEqual([r.code, k.mededelingen.length, r.uit.bon.gezien, k.mededelingen[0].bon.gezien], [200, 1, false, false]);
+    });
+  }
+});

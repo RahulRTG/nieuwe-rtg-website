@@ -45,4 +45,5 @@ module.exports = function bindConcern(kern, hulp) {
   // Deze bestaande enkelvoudige bruggen houden hun eigen beperkte domeintoelating.
   kern.dienstverbandToets = concern.dienstverbandToets;
   kern.dienstverbandUitAanname = concern.dienstverbandUitAanname;
+  kern.dienstverbandBronVoorAanname = concern.dienstverbandBronVoorAanname;
 };

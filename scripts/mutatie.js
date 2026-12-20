@@ -416,12 +416,22 @@ process.on('exit', zetTerug);
    in spawnSync -- ik dacht dat hij niets deed, maar hij stond te wachten.
 
    De NULMETING mag lang duren (vier minuten): een echte toets kan traag zijn en
-   die uitslag is de voorwaarde voor al het andere. Een MUTATIERONDE krijgt anderhalve
-   minuut: die toets is net zonder mutatie binnen de tijd groen geworden, dus als
-   hij nu niet afkomt, is dat de mutatie en geen traagheid. Zonder dat onderscheid
-   kost een enkel vastlopend bestand negen keer vier minuten. */
+   die uitslag is de voorwaarde voor al het andere. Een MUTATIERONDE begint bij
+   anderhalve minuut; bronmutaties nemen een langere gemeten nulproef mee in
+   hun begrensde budget. Zo krijgt een snelle toets geen vier minuten voor
+   elke vastloper en wordt een langzame groene keten niet bij voorbaat afgebroken. */
 const WACHT_NUL = 240000;
 const WACHT_MUTATIE = 90000;
+
+/* Een geldige nulproef kan langer dan 90 seconden duren. De mutant mag niet
+   al daardoor stranden: gebruik de gemeten duur met marge, maximaal dezelfde
+   vier minuten als de nulproef. Een time-out blijft onvolledig bewijs. */
+function wachtVoorMutatie(nul) {
+  const ms = Date.parse(nul.klaarOp) - Date.parse(nul.gestartOp);
+  return Number.isFinite(ms) && ms > 0
+    ? Math.min(WACHT_NUL, Math.max(WACHT_MUTATIE, Math.ceil(ms * 1.5) + 5000))
+    : WACHT_MUTATIE;
+}
 
 /* `forceer` zet --test-force-exit erbij: de draaier stopt zodra de toetsen klaar
    zijn, ook als er nog een handle openstaat. Alleen gebruikt om NA een time-out te
@@ -548,7 +558,8 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
   const overgeslagen = over ? Number(over[1]) : 0;
   return { gezakt, toetsen, overgeslagen, alGeslagen: toetsen > 0 && overgeslagen >= toetsen,
     tijdout: !!(r.error && r.error.code === 'ETIMEDOUT'), status: r.status, signal: r.signal,
-    error: r.error ? r.error.code || 'PROCESS_ERROR' : null, gestartOp, klaarOp: new Date().toISOString(),
+    error: r.error ? r.error.code || 'PROCESS_ERROR' : null,
+    tijdlimietMs: wacht || WACHT_NUL, gestartOp, klaarOp: new Date().toISOString(),
     stdoutSha256: require('crypto').createHash('sha256').update(uit).digest('hex'),
     stderrSha256: require('crypto').createHash('sha256').update(String(r.stderr || '')).digest('hex') };
 }
@@ -574,6 +585,12 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  // Deze HTTP-proef laadt haar scenario via test/lib. Haar onderwerp is het
+  // daadwerkelijke sollicitatiebesluit, met echte PostgreSQL voor de nulproef.
+  ['sollicitatie-aanname-http.pg.test.js', ['server/routes/supplier/werving/sollicitaties.js']],
+  // De productieproef start haar domein in een apart proces. De vroege
+  // collectiecommit moet daar de accountdeelnemer werkelijk meenemen.
+  ['aanname-accountcommit.pg.test.js', ['server/db/collectie-postgres.js']],
   // Deze toetsen importeren via een doorgeefmodule of laden VM-bronnen uit
   // een namenlijst. Muteer het gedrag dat ze werkelijk uitvoeren.
   ['website-source-hash.test.js', ['scripts/lib/schermbron-hash.js']],
@@ -1099,6 +1116,9 @@ const EIGEN_MODULE = new Map([
   /* storeschema-wedloop.test.js start kindprocessen die server/db/sqlite.js
      laden; de module staat daarom niet als require in de toets zelf. */
   ['storeschema-wedloop.test.js', ['server/db/sqlite.js']],
+  /* Ook de paginacachetoets laadt de opslag alleen in kindprocessen; zijn
+     onderwerp is de pragma in sqliteInit van server/db/sqlite.js. */
+  ['sqlite-paginacache.test.js', ['server/db/sqlite.js']],
   ['genreregister.test.js', ['server/seed/genres.js']],
   ['genretoegang.test.js', ['server/kern/aanmeldingen/bedrijf.js', 'server/seed/genres.js']],
   /* VIER TOETSEN DIE OP server/db/index.js MIKTEN, en dat is 23,9 kB met de hele
@@ -1108,8 +1128,8 @@ const EIGEN_MODULE = new Map([
      Eenendertig schoten op de grote module raakten telkens code die deze toetsen
      niet aanroepen -- dezelfde misser als hierboven, alleen subtieler omdat het
      getal hoog is. */
-  ['txkap.test.js', ['server/db/tx/index.js']],
-  ['txindex.test.js', ['server/db/tx/index.js']],
+  ['txkap.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
+  ['txindex.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
   ['txgeld.test.js', ['server/db/tx/index.js', 'server/db/tx/collecties.js']],
   ['merge3.property.test.js', ['server/db/merge.js']],
   /* Elke app als eigen proces achter de poortwachter. */
@@ -1136,8 +1156,8 @@ const EIGEN_MODULE = new Map([
 
      Nagemeten na deze verhuizing: alle vier zakken op een echte bronmutatie in
      hun eigen module. */
-  ['txkap.test.js', ['server/db/tx/index.js']],
-  ['txindex.test.js', ['server/db/tx/index.js']],
+  ['txkap.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
+  ['txindex.test.js', ['server/db/tx/index.js', 'server/db/tx/staart.js']],
   ['txgeld.test.js', ['server/db/tx/index.js', 'server/db/tx/collecties.js']],
   ['merge3.property.test.js', ['server/db/merge.js']],
   /* Zelfde soort misgreep: server/db/gidsen.js is een samenvoeglaag van
@@ -1369,9 +1389,33 @@ const EIGEN_MODULE = new Map([
   /* Het grootboek op sqlite. De toets draait een rit-bestand als kindproces,
      en dat requiret server/db -- vandaar dat de scanner niets zag. */
   ['txledger-sqlite.test.js', ['server/db/tx/index.js', 'server/db/index.js']],
+  /* De luie payBoekingen-index: het differentieel draait in kindprocessen
+     (test/txindex-lui-rit.js). Het onderwerp is het luie pad in
+     server/db/tx/index.js en de vlag in server/db/tx/namen.js, niet de
+     orkestrator server/db/index.js die de toets ook laadt. */
+  ['txindex-lui.test.js', ['server/db/tx/index.js', 'server/db/tx/namen.js']],
   /* Deze toets start twee kindprocessen en raakt daardoor geen module via een
      gewone require. De atomaire revisie en rollback zitten in dit SQLite-slot. */
   ['collectie-transactie-sqlite.test.js', ['server/db/collectie-sqlite.js']],
+  /* De toets requiret eerst de mutatietracker (hij vult er een echte data-boom
+     mee) en pas daarna de code die hij bewaakt. Zonder deze regel muteerde de
+     motor de tracker en zakte de toets daarop -- waar, maar het bewijs hoort te
+     gaan over het BEREIK van een duurzame bundel en niet over het hulpmiddel.
+     Bevestigd door de motor: met deze regel muteert hij bundelbereik.js. */
+  ['bundelbereik.test.js', ['server/db/bundelbereik.js', 'server/db/bijeen.js']],
+  /* De slag-unshift. De toets requiret alleen de tracker, die de slag laadt;
+     de scanner zag de nieuwe module dus niet. Eerst de slag zelf (zijn
+     wachten en de finally), dan de twee haken in de tracker. */
+  ['mutatietracker-unshift.test.js', ['server/db/mutatietracker-slag.js', 'server/db/mutatietracker.js']],
+  /* De afgeleide collectiegrootte. De toets laadt beide modules met
+     require.resolve (hij maakt er een tweede exemplaar van als tweeling), en
+     die vorm ziet de scanner niet. Eerst de afleiding zelf (zetVerschil en
+     wegVerschil met hun wachten), dan meldNa in de tracker. */
+  ['mutatietracker-lengte.test.js', ['server/db/mutatietracker-slag.js', 'server/db/mutatietracker.js']],
+  /* Het voorvoegsel van het snelpad. De toets laadt naast het bewijs ook de
+     keuring, de opslag, de tracker en de betaalketen, elk als hulpmiddel. Het
+     onderwerp zijn de voorwaarden in het bewijs en de aanroep in beslis(). */
+  ['collectie-voorvoegsel.test.js', ['server/db/collectie-snelpad-bewijs.js', 'server/db/collectie-snelpad.js']],
   /* De facade componeert de Partnerstudio; het gedrag zit bewust in deze
      deelmodules. Muteren van alleen de dunne facade meet dus niet de workflow. */
   ['magnaat-partnerstudio.test.js', [
@@ -1438,7 +1482,15 @@ const EIGEN_MODULE = new Map([
      routing.js bepaalt welk bestand een URL oplevert, en dat is het dichtste
      bij een module die deze toets echt nodig heeft. Blijft hij overleven, dan
      is dat de uitslag en hoort er een reden te komen in plaats van een gok. */
-  ['blindevlek.test.js', ['server/web/routing.js']]
+  ['blindevlek.test.js', ['server/web/routing.js']],
+  /* De haakpunten van de auditlaag start EEN keer een server, alleen om te
+     zien dat het laden van de hele laag met haken ERBIJ niets raakt; daarvoor
+     haalt hij ./helper, en daarmee gaf de serverheuristiek hem de liegpoort.
+     Hij leest geen /api/-antwoord, dus die "overleefde" zei niets (CI op
+     672c2f28, mutatiedekking.test.js). Zijn bewering woont in ongemoeid() van
+     audit-vorm, en daarna in afgeleid() van audit-projectie en het
+     stukgeheugen dat erop leunt. */
+  ['audit-haakpunten.test.js', ['server/db/audit-vorm.js', 'server/db/audit-projectie.js', 'server/lib/stukgeheugen.js']]
 ]);
 
 /* TOETSEN WAAR EEN BRONMUTATIE NIETS OVER ZEGT, met de reden en het aantal
@@ -1965,7 +2017,7 @@ function proefPuur(naam, posities, forceer) {
             : spawnSync('node', ['--check', p], { cwd: WORTEL, encoding: 'utf8' }).status === 0;
           if (!geldig) return null;    // mutatie brak de syntaxis: telt niet
           geprobeerd++;
-          const na = draaiToets(bestand, null, WACHT_MUTATIE, forceer);
+          const na = draaiToets(bestand, null, wachtVoorMutatie(nul), forceer);
           const schade = bijwerkingVan(voor, bronStand(p));
           if (schade.length) {
             herstelBron(voor, schade);
@@ -2199,10 +2251,7 @@ function laadGericht(bestand) {
     declarationSha256: sha256(fs.readFileSync(bestand)) };
   return { ...spec, evidenceDirectory: bewijs, binding };
 }
-function gerichteAssertie(tap, verwacht) {
-  return String(tap).split(/(?=^not ok |^ok |^# tests |^1\.\.)/m)
-    .some(blok => blok.startsWith('not ok ') && /code: ['\"]ERR_ASSERTION['\"]/.test(blok) && blok.includes(verwacht));
-}
+const gerichteAssertie = require('./lib/tap-assertie');
 function proefGericht(proef, spec) {
   const { bron, mutant } = gerichteBron(proef), absoluut = path.join(WORTEL, proef.module);
   const prefix = path.join(spec.evidenceDirectory, path.basename(proef.test));
@@ -2220,7 +2269,7 @@ function proefGericht(proef, spec) {
   if (groen(nul)) {
     const voor = bronStand(absoluut);
     mutantRun = metMutatie(absoluut, mutant, () => draaiToets(path.join(WORTEL, proef.test), null,
-      WACHT_MUTATIE, false, prefix + '.mutant'));
+      wachtVoorMutatie(nul), false, prefix + '.mutant'));
     const schade = bijwerkingVan(voor, bronStand(absoluut));
     if (schade.length) { herstelBron(voor, schade); staat = 'bijwerking'; evidence.bijwerking = schade; }
     else if (fs.readFileSync(absoluut, 'utf8') !== bron) throw Error('Mutatiebron niet hersteld: ' + proef.module);
@@ -2439,7 +2488,7 @@ if (require.main === module) {
   console.log('\n  Uitslag in MUTATIES.json; npm run bewijs zet hem in BEWIJS.md.\n');
 }
 
-module.exports = { gerichteAssertie, gerichteBron, laadGericht, proefGericht, OPERATOREN, muteer, codemasker, modulesVan, UITSLAG, VOORTGANG, NIET_MUTEREN,
+module.exports = { wachtVoorMutatie, gerichteAssertie, gerichteBron, laadGericht, proefGericht, OPERATOREN, muteer, codemasker, modulesVan, UITSLAG, VOORTGANG, NIET_MUTEREN,
   DUN_ONDER, dekkingVan, overleverTelling,
   SPOOR, ruimEerderOp, schrijfSpoor, metMutatie, DEUREN,
   /* draaiToets naar buiten, zodat scripts/outputproef.js hem kan gebruiken in

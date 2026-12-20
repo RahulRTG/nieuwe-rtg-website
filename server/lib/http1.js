@@ -12,8 +12,12 @@
 'use strict';
 const net = require('net');
 const { EventEmitter } = require('events');
+const { AsyncResource } = require('async_hooks');
+const { losVanVerzoek } = require('./losvanverzoek');
 // de uitgaande kant (res-klasse + statusteksten) staat apart, in ./http1-res.js
 const { Res } = require('./http1-res');
+// LATER: de handler is een beurt (./beurt.js) en de app begint pas later
+const { LATER } = require('./beurt');
 
 const MAX_KOP = 64 * 1024;        // headerblok mag nooit onbegrensd groeien
 const CRLF = '\r\n';
@@ -64,7 +68,17 @@ function maakServer(handler) {
     let bezig = null;           // { req, restLengte, chunkStaat } tijdens het lezen van een body
     let dicht = false;
 
-    socket.on('data', (stuk) => { buf = buf.length ? Buffer.concat([buf, stuk]) : stuk; verwerk(); });
+    /* Het volgende verzoek op deze verbinding begint in dezelfde context als
+       het eerste: die van de socket. ganaarVolgende loopt vanuit res.end of de
+       body van het vorige verzoek, en een kale setImmediate daar gaf het
+       volgende verzoek diens winkels mee: drie gepijplijnde verzoeken deelden
+       een effectteller (test/beurt.test.js, toets 8). De binding komt bij het
+       eerste stuk data, want pas daar draait de socket in zijn eigen context. */
+    let verder = null;
+    socket.on('data', (stuk) => {
+      if (verder === null) verder = AsyncResource.bind(verwerk);
+      buf = buf.length ? Buffer.concat([buf, stuk]) : stuk; verwerk();
+    });
     socket.on('error', () => { if (bezig && bezig.req) { bezig.req.aborted = true; bezig.req.emit('aborted'); bezig.req.emit('close'); } });
     socket.on('close', () => { dicht = true; if (bezig && bezig.req && !bezig.req.complete) { bezig.req.aborted = true; bezig.req.emit('aborted'); bezig.req.emit('close'); } });
     socket.setTimeout(120000, () => socket.destroy());
@@ -84,10 +98,13 @@ function maakServer(handler) {
 
       // Ga pas door naar het volgende verzoek als ZOWEL de body helemaal
       // gelezen is ALS het antwoord klaar is; anders raakt keep-alive uit de pas.
+      // Het volgende verzoek van een pijplijn start in de nulcontext en niet in
+      // die van wie het vorige antwoord afsloot: een timer erft de context van
+      // de plek waar hij gezet wordt (I4, ./losvanverzoek.js).
       function ganaarVolgende() {
         if (!verzoekKeepAlive || dicht) { socket.end(); return; }
         bezig = null;
-        if (buf.length) setImmediate(verwerk);
+        if (buf.length) losVanVerzoek(setImmediate, verder);
       }
       const res = new Res(socket, { keepAlive: verzoekKeepAlive, method: kop.method,
         onKlaar: () => { if (bezig) { bezig.resKlaar = true; if (bezig.bodyKlaar) ganaarVolgende(); } else ganaarVolgende(); } });
@@ -99,8 +116,12 @@ function maakServer(handler) {
         const len = parseInt(kop.headers['content-length'], 10);
         bezig = { req, res, restLengte: Number.isFinite(len) ? len : 0, bodyKlaar: false, resKlaar: false, ganaarVolgende };
       }
-      handler(req, res);          // de app krijgt req/res; de body volgt via events
-      leesBody();
+      // De app krijgt req/res; de body volgt via events, maar pas als de app
+      // begint. Zegt de handler LATER, dan roept hij `begin` zelf aan; tot dan
+      // blijft wat er binnenkomt in buf staan.
+      const b = bezig;
+      const begin = () => { b.gestart = true; leesBody(); };
+      if (handler(req, res, begin) !== LATER) begin();
     }
 
     function rondBody() {
@@ -112,7 +133,7 @@ function maakServer(handler) {
     }
 
     function leesBody() {
-      const b = bezig; if (!b) return;
+      const b = bezig; if (!b || !b.gestart) return;
       if (b.chunk) { // chunked
         for (;;) {
           if (b.chunk.staat === 'grootte') {

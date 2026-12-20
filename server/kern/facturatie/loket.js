@@ -9,6 +9,7 @@ module.exports = (ctx) => {
   function publiek(f) {
     return {
       id: f.id, nummer: f.nummer, soort: f.soort, datum: f.datum, at: f.at,
+      documentSoort: f.documentSoort || 'factuur', creditVan: f.creditVan || null, reden: f.reden || null,
       verkoper: f.verkoper.naam, verkoperCode: f.verkoper.code,
       koper: f.koper.naam, koperCodenaam: f.koper.codenaam, koperCode: f.koper.supplierCode || null,
       /* ref is de herkomst: de bon, de rit of -- sinds de handelsketen -- de

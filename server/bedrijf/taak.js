@@ -109,21 +109,6 @@ module.exports = (sctx) => {
     res.json({ ok: true, taak: { id: t.id, titel: t.titel, kolom: t.kolom, klaarAt: t.klaarAt || null } });
   });
 
-  app.post('/api/bedrijf/taak/uren', (req, res) => {
-    const g = werkPoort(req, res, 'project'); if (!g) return;
-    const t = eigenVeld(T(g.w), String(req.body.taakId || ''));
-    if (!t) return res.status(404).json({ error: 'Die taak kennen we niet.' });
-    const uren = Math.max(0, Math.min(24, Number(req.body.uren) || 0));
-    if (!uren) return res.status(400).json({ error: 'Hoeveel uur is eraan gewerkt?' });
-    t.urenlijst = (t.urenlijst || []).concat([{ uren, wie: g.l.naam, datum: schoon(req.body.datum, 10) || dag(), at: nu() }]).slice(-500);
-    t.uren = Math.round(t.urenlijst.reduce((n, x) => n + x.uren, 0) * 10) / 10;
-    save();
-    const p = t.projectId ? eigenVeld(P(g.w), t.projectId) : null;
-    const v = p ? voortgang(g.w, p) : null;
-    res.json({ ok: true, taak: { id: t.id, uren: t.uren }, project: v,
-      let: v && v.overBudget ? 'Let op: dit project staat ' + (v.overBudget / 100).toFixed(2) + ' boven budget. Er wordt niets geblokkeerd; het werk stilzetten kost meer dan het bespaart, maar niemand kan zeggen dat hij het niet wist.' : null });
-  });
-
   app.post('/api/bedrijf/taken', (req, res) => {
     const g = werkPoort(req, res, 'project'); if (!g) return;
     const rijen = Object.values(g.w.taken || {}).filter(t => !t.geannuleerd)

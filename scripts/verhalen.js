@@ -163,7 +163,7 @@ async function nieuwLid(wb, tier) {
   const token = reg.data.token;
   const st = await wb.tot('sessie lost op', () => wb.stap('sessie', 'POST', '/api/state', token, {}),
     r => r.data && r.data.state && r.data.state.user);
-  return { token, codenaam: st.data.state.user.codename, key: st.data.state.user.key || null };
+  return { token, email: 'v' + u + '@verhalen.test', codenaam: st.data.state.user.codename, key: st.data.state.user.key || null };
 }
 
 /* Het ene gerecht waar de bestelverhalen op rekenen. Op een plek, want de kaart
@@ -194,7 +194,7 @@ const GEVERIFIEERD = ['pending', 'approved', 'geverifieerd', 'verified'];
    naar binnen loopt. De twee verhalen die echt een nieuw mens nodig hebben
    (lid worden, en twee vreemden die elkaar vinden) blijven vers registreren en
    melden zich netjes als afgewezen zodra de zekering eruit ligt. */
-async function bouwPodium(vraag) {
+async function bouwPodium(vraag, opties = {}) {
   const wb = werkbank(vraag);
   const inlog = await wb.stap('partner inloggen', 'POST', '/api/supplier/login', null, { username: 'rahul', password: 'Imran' });
   wb.eis('partner inloggen', inlog.data.token, 'de demo-partner gaf geen token');
@@ -208,8 +208,14 @@ async function bouwPodium(vraag) {
 
   // de vaste ploeg: vier leden die al binnen zijn, met hun paspoort getoond
   const ploeg = {};
+  const post = (pad, lijf, token, koppen) => vraag('POST', pad, token, lijf, koppen);
   for (const naam of ['klant', 'gast', 'beursA', 'beursB']) {
     ploeg[naam] = await nieuwLid(wb);
+    // Alleen de klant van het ledenprijs- en ritverhaal krijgt een bestaande
+    // betaalde pas. Registratie en de overige proeven blijven gratis.
+    if (naam === 'klant' && opties.betaaldeTestDatamap)
+      await require('./lib/betaalde-proefpas')({ post, dataDirectory: opties.betaaldeTestDatamap,
+        email: ploeg[naam].email, token: ploeg[naam].token });
     await wb.stap('paspoort tonen', 'POST', '/api/verify/upload', ploeg[naam].token, { image: KYC_PNG });
     /* En meteen nakijken of het ook AANKWAM. Een upload die 200 teruggeeft maar
        niet blijft staan, laat het geld-verhaal even verderop stuklopen op een
@@ -227,7 +233,6 @@ async function bouwPodium(vraag) {
      gefaald -- terwijl de portemonnee in orde was en alleen de client achterliep.
      De poort blijft zoals in productie; de beurzen doen wat de browser doet
      (scripts/lib/proeftoestel.js). De andere twee leden komen op geen zwaar pad. */
-  const post = (pad, lijf, token, koppen) => vraag('POST', pad, token, lijf, koppen);
   for (const naam of ['beursA', 'beursB']) {
     const t = await bindToestel({ post, token: ploeg[naam].token, naam: 'Toestel ' + naam });
     wb.eis('toestel binden', !!t.klaar, 'het toestel van ' + naam + ' is niet gebonden: ' + t.reden);
@@ -546,7 +551,8 @@ async function main() {
 
   console.log('\n\x1b[1mGOEDE VERHALEN\x1b[0m ' + K.grijs + url + ' - ' + rondes + ' ronde(n)' + K.reset);
   let podium;
-  try { podium = await bouwPodium(vraag); } catch (e) {
+  const betaaldeTestDatamap = (process.argv.find(a => a.startsWith('--betaalde-testdatamap=')) || '').slice('--betaalde-testdatamap='.length) || undefined;
+  try { podium = await bouwPodium(vraag, { betaaldeTestDatamap }); } catch (e) {
     console.log('\n  ' + K.rood + 'het podium kwam niet klaar: ' + e.message + K.reset);
     console.log('  ' + K.grijs + 'draait de server op ' + url + '?' + K.reset + '\n');
     return 1;

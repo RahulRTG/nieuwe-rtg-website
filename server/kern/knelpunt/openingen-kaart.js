@@ -113,23 +113,24 @@ const KAART = {
       'helpen", leest iets wat er niet staat.',
     bron: 'routes/member/handel/vastgoed.js'
   },
-  /* HET ZESDE TERREIN (11 oktober 2026). De ingang is de VOORLICHTING, omdat
-     die zonder inlog opengaat -- ook voor een gezin via /api/rtf/knelpunt. Wat
+  /* HET ZESDE TERREIN (11 oktober 2026). De ingang is de VOORLICHTING. Sinds
+     19 oktober vraagt ook die een eigen, eventueel gratis RTG-account. Wat
      er niet is (financiering, andere ondernemers vinden), is nagezocht en staat
      in `dektNiet`; zie ./aanvoer-ondernemen.js en MAATSTAF.md par. 7j. */
   ondernemen: {
     stand: 'bron', ingang: '/api/onderneming/rechtsvormen',
     wat: 'De rechtsvormen met wat er per vorm bij hoort: aansprakelijkheid, verplichtingen en de ' +
-      'oprichtingsstappen. Met een RTG-account daarbij een verkenning met stress test en een ' +
+      'oprichtingsstappen. Met een RTG-account ook een verkenning met stress test en een ' +
       'ondernemingsplan dat u zelf vastlegt.',
-    dektNiet: 'Dit is voorlichting en uw eigen rekenwerk, geen advies welke vorm bij u past: een ' +
+    dektNiet: 'Beide ingangen vragen een RTG-account; een gratis account is genoeg. Vanuit de gezinsingang ' +
+      'van de RTFoundation zijn ze vandaag dicht. Dit is voorlichting en uw eigen rekenwerk, geen advies welke vorm bij u past: een ' +
       'rechtsvorm wordt hier opgegeven en nooit afgeleid. Inschrijven bij de KvK, de notaris en de ' +
       'belastingdienst doet u zelf; RTG dient niets namens u in. Financiering (een lening, krediet, ' +
       'subsidie of investeerder) bestaat in deze code niet, en ook geen plek waar u andere ' +
       'ondernemers, een eerste klant of een samenwerkingspartner vindt: de eerste-klantstap meet hoe ' +
       'klaar uw zaak staat en de pijplijn volgt offertes die al binnenkomen, maar geen van beide ' +
       'zoekt klanten voor u.',
-    bron: 'kern/onderneming/rechtsvorm.js (voorlichting, zonder inlog); de verkenning en het plan in ' +
+    bron: 'kern/onderneming/rechtsvorm.js (voorlichting met een RTG-account); de verkenning en het plan in ' +
       'kern/onderneming/ achter een RTG-account.'
   }
 };

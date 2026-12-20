@@ -69,13 +69,7 @@
   }
 
   function klanten() {
-    C.api('/klant', {}).then(function (r) {
-      if (fout(r)) return toon([], 'Geen toegang tot klanten.');
-      toon((r.body.klanten || []).map(function (k) {
-        return K.rij('<b>' + esc(k.naam) + '</b> <span class="stil">' + esc(k.branche || '') + '</span>',
-          (k.producten || []).map(esc).join(', ') || 'nog geen producten');
-      }), 'Nog geen klanten.');
-    });
+    window.RTGWorkKlantContacten.laad();
     C.api('/pijplijn', {}).then(function (r) {
       if (r.body.error) return;
       var d = r.body;
@@ -148,19 +142,7 @@
     });
   }
 
-  function recht() {
-    C.api('/contracten', {}).then(function (r) {
-      if (fout(r)) return toon([], 'Geen toegang tot contracten.');
-      toon((r.body.contracten || []).map(function (c) {
-        return K.rij('<b>' + esc(c.titel) + '</b> <span class="stil">' + esc(c.wederpartij) + '</span> <span class="tag">' + esc(c.status) + '</span>',
-          esc(c.stand) + (c.laatsteOpzegdag ? ' · opzeggen voor ' + esc(c.laatsteOpzegdag) : ''));
-      }), 'Nog geen contracten.');
-      K.lijst($('mExtra'), (r.body.opzegdagVoorbij || []).map(function (c) {
-        return K.rij('<span class="tag laat">opzegdag voorbij</span> ' + esc(c.titel), esc(c.laatsteOpzegdag));
-      }), 'Geen contract waarvan de opzegdag voorbij is.');
-      $('mLet').textContent = r.body.let || '';
-    });
-  }
+  function recht() { window.RTGContractBeheer.laad(); }
 
   function besluiten() {
     C.api('/besluiten', {}).then(function (r) {
@@ -180,6 +162,8 @@
   function laad() {
     C.begin();
     var id = $('mKeuze').value;
+    $('vModules').classList.toggle('ds-on-module', ['ondernemen', 'financien', 'continuiteit'].includes(id));
+    $('vModules').classList.toggle('wk-modules', !['ondernemen', 'financien', 'continuiteit'].includes(id));
     var m = MODULES[id];
     if (!m) return;
     $('mTitel').textContent = m.titel;

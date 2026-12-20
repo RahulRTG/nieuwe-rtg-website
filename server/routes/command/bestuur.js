@@ -63,9 +63,13 @@ module.exports = ({ app, officeAuth, veilig, wie, command, apiSpoor }) => {
      de heelheid niet kunt nakijken, is een lijst die je op je woord moet
      geloven. Dit is de route waarmee scripts/auditproef-route.js meet of een
      schrijfroute werkelijk een spoor nalaat. */
-  app.post('/api/command/apispoor', officeAuth, (req, res) => veilig(res, () => {
+  app.post('/api/command/apispoor', officeAuth, (req, res) => veilig(res, async () => {
     const spoor = apiSpoor;
     if (!spoor) return { status: 503, error: 'Het API-spoor is niet opgezet in dit proces.' };
+    /* Een koud venster eerst in stappen voorrekenen, met de lus ertussen vrij;
+       het oordeel hieronder blijft de synchrone controle over het venster van
+       dat moment (kern/command/journaal-lezing.js, rekenVoor). */
+    await spoor.rekenVoor();
     return {
       regels: spoor.recent(Math.min(Number(req.body.n || 50) || 50, 500), {
         actor: req.body.actor, actie: req.body.actie }),

@@ -21,7 +21,11 @@ module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPo
   /* Het auditspoor van het verzoek gaat mee in DEZE transactie (audit P0-1,
      ./verzoekspoor.js): geen vastgelegde mutatie zonder haar spoor. */
   const spoor = verzoekspoor.voorVroegeCommit(contract.sleutels, state.getRuweData());
-  const uit = await pg.bewerkCollectie(sleutel, state.getRuweData(), werk, spoor, opties);
+  // Een expliciete domeinstap kan al geopende accountwerkkopieën samen met
+  // haar claim bevestigen. Zonder deze keuze blijft de responsecommit eigenaar.
+  const deelnemers = opties && opties.verzoekdeelnemers === true
+    ? context.deelnemersMetWerk(context.huidige()) : [];
+  const uit = await pg.bewerkCollectie(sleutel, state.getRuweData(), werk, spoor, opties, deelnemers);
   context.eigenCommit(contract.sleutels);
   verzoekspoor.naVroegeCommit(spoor);
   return uit;

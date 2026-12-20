@@ -6,11 +6,13 @@ const { maakStore } = require('../server/kern/bewijsvlak/v3-store');
 const { maakLedger } = require('../server/kern/bewijsvlak/ledger');
 
 function opzet() {
-  const root = { ledger: [], v3: {}, metrics: {} };
+  const root = { ledger: [], blobs: {}, v3: {}, metrics: {} };
   const data = tracker.bewaak({ trustEvidence: root });
   const store = maakStore({ stateFor: () => data.trustEvidence.v3 });
-  const ledger = maakLedger({ regelsFor: () => data.trustEvidence.ledger, nu: () => '2026-11-12T00:00:00.000Z' });
+  const ledger = maakLedger({ regelsFor: () => data.trustEvidence.ledger,
+    blobsFor: () => data.trustEvidence.blobs, nu: () => '2026-11-12T00:00:00.000Z' });
   const voegToe = i => {
+    ledger.bewijs({ i }, { kind: 'cache-proef', subjectRef: 'proef-' + i });
     store.put('evidence', 'e' + i, { id: 'e' + i, nested: { tekst: 'bewijs '.repeat(80), n: i } });
     ledger.append({ boundary: 'trust:proef', evidenceRecordId: 'r' + i, inputHash: 'hash' + i });
   };

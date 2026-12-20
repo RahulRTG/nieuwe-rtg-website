@@ -126,6 +126,49 @@ test('een rapport bereikt het gezin pas als een mens het vaststelt', async () =>
   assert.equal((await api('/api/foundation/school/rapport/tekst/zet', Object.assign({ rapportId: rap.id, sleutel, tekst: 'anders' }, D))).status, 409);
 });
 
+/* `gelezen` telt alleen als eigen veld van een eigen body (school/
+   rapport-tekst.js). Een gelezen die ERBIJ hangt aan Object.prototype, als
+   gewoon veld of als getter, of een hele body ERBIJ (ook als gewoon veld of
+   als getter) bij een verzoek zonder eigen body: 400, het rapport is niet
+   vastgesteld, de teksten blijven
+   concept en er gaat geen melding uit. Een eigen gelezen: 'ja' geeft
+   hetzelfde; een eigen gelezen: true stelt het vast. Zonder server, met de
+   echte module. */
+test('een gelezen of body die ERBIJ hangt aan Object.prototype stelt geen rapport vast', async (t) => {
+  const { eigenVeld, schoon } = require('../server/kern/util');
+  const maak = () => {
+    const routes = {}, gemeld = [];
+    const rap = { id: 'R1', klas: '3B', periode: 'P1', klasCode: 'K1', vastgesteld: false, leerlingen: [{ sleutel: 'L:1', tekstConcept: true }] };
+    const sch = { rapporten: [rap] };
+    require('../server/school/rapport-tekst')({ router: { post: (pad, fn) => { routes[pad] = fn; } }, save() {}, nu: () => 'nu', schoon,
+      K: () => ({}), S: () => ({}), eigenVeld, poort: () => ({ sch, p: { naam: 'Juf Nadia' } }), log() {}, gezinSessie: () => null,
+      rapporten: x => x.rapporten, perVak() {}, gemiddelde() {}, leerlingLijst: () => ({}), meld: (x, soort) => gemeld.push(soort) });
+    const stelVast = req => { const res = { code: 200, status(c) { this.code = c; return this; }, json(b) { this.uit = b; return this; } };
+      routes['/school/rapport/stel-vast'](req, res); return res; };
+    return { rap, gemeld, stelVast };
+  };
+  for (const [geval, erbij, req] of [
+    ['gelezen als gewoon veld', { gelezen: { value: true, writable: true } }, { body: { rapportId: 'R1' } }],
+    ['gelezen als getter', { gelezen: { get: () => true } }, { body: { rapportId: 'R1' } }],
+    ['een body bij een verzoek zonder eigen body', { body: { value: { rapportId: 'R1', gelezen: true }, writable: true } }, {}],
+    ['een body als getter bij een verzoek zonder eigen body', { body: { get: () => ({ rapportId: 'R1', gelezen: true }) } }, {}],
+    ["een eigen gelezen: 'ja', zonder iets ERBIJ", {}, { body: { rapportId: 'R1', gelezen: 'ja' } }]]) {
+    await t.test(geval, () => {
+      const { rap, gemeld, stelVast } = maak();
+      for (const [k, d] of Object.entries(erbij)) Object.defineProperty(Object.prototype, k, { configurable: true, ...d });
+      let r;
+      try { r = stelVast(req); } finally { for (const k of Object.keys(erbij)) delete Object.prototype[k]; }
+      assert.equal(r.code, 400, JSON.stringify(r.uit));
+      assert.deepEqual([rap.vastgesteld, rap.leerlingen[0].tekstConcept, gemeld], [false, true, []], 'niet vastgesteld, niets gemeld');
+    });
+  }
+  await t.test('een eigen gelezen stelt het vast', () => {
+    const { rap, gemeld, stelVast } = maak();
+    const r = stelVast({ body: { rapportId: 'R1', gelezen: true } });
+    assert.deepEqual([r.code, rap.vastgesteld, rap.leerlingen[0].tekstConcept, gemeld], [200, true, false, ['rapport.vastgesteld']]);
+  });
+});
+
 test('studievoortgang komt uit dezelfde bron als het rapport', async () => {
   const v = (await api('/api/foundation/school/voortgang', Object.assign({ klasCode: klas.code, sleutel }, D))).body;
   assert.equal(v.gemiddelde, 7.5);

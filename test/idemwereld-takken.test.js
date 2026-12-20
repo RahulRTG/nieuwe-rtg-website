@@ -66,7 +66,14 @@ const RIJK = {
   '/api/onderneming/nieuw': { onderneming: { id: 'OND1' } },
   '/api/lab2/labs': { lijst: [{ id: 'LAB1' }] },
   '/api/lab2/studie/maak': { studie: { id: 'STU1' } },
-  '/api/rtfos/stad/maak': { stad: { id: 'STAD1' } }
+  '/api/rtfos/stad/maak': { stad: { id: 'STAD1' } },
+  /* De websitemaker: de site van het lid en die van de zaak. `publiceer` geeft
+     het adres terug waarop hij staat, zoals de echte route. */
+  '/api/site/bewaar': { design: { id: 'wsite01' } },
+  '/api/site/publiceer': (l) => ({ ok: true, adres: l.adres, online: true }),
+  '/api/supplier/site/bewaar': { design: { id: 'wzaak02' } },
+  '/api/supplier/site/publiceer': (l) => ({ ok: true, adres: l.adres, online: true }),
+  '/api/supplier/site/team': { lijst: [{ id: 7, naam: 'Proefmedewerker' }] }
 };
 
 function postbus(berichten) {
@@ -107,6 +114,20 @@ test('een volledige wereld: school uit de postbus, instellingen met hun rol, en 
     assert.equal(w.luchthavenToken, undefined);
     assert.deepEqual([w.festival, w.concern, w.entiteit, w.onderneming, w.studie, w.stad],
       ['FES1', 'CON1', 'ENT1', 'OND1', 'STU1', 'STAD1']);
+    /* Twee websites, elk met een tweede stand (zodat er een versie is om terug te
+       zetten) en een adres. De tweede bewaring noemt het id van de eerste; zou
+       zij dat niet doen, dan stond er een tweede site in plaats van een versie. */
+    assert.deepEqual([w.site, w.siteAdres], ['wsite01', 'proefsite-lid-site01']);
+    assert.deepEqual([w.zaakSite, w.zaakSiteAdres], ['wzaak02', 'proefsite-zaak-zaak02']);
+    assert.equal(w.zaakSiteMedewerker, 7);
+    for (const [pad, id, tok] of [['/api/site/bewaar', 'wsite01', 'lid'], ['/api/supplier/site/bewaar', 'wzaak02', 'zaak']]) {
+      const bewaringen = journaal.filter(x => x.pad === pad);
+      assert.equal(bewaringen.length, 2, pad + ' hoort twee keer te zijn aangeroepen');
+      assert.equal(bewaringen[0].lijf.design.id, undefined, 'de eerste bewaring maakt de site en draagt een herhaalsleutel');
+      assert.ok(bewaringen[0].lijf.design.idem);
+      assert.equal(bewaringen[1].lijf.design.id, id, 'de tweede bewaring schrijft in dezelfde site');
+      assert.ok(bewaringen.every(x => x.tok === tok), 'elke kant bouwt met zijn eigen token');
+    }
     /* De controles van de registratie worden elk afgevinkt, en daarna het besluit. */
     const controles = journaal.filter(x => x.pad === '/api/office/foundation/registratie/controle');
     assert.deepEqual(controles.map(c => c.lijf.onderdeel), ['kvk', 'brin']);
@@ -168,8 +189,14 @@ test('een server die omvalt of halve antwoorden geeft, levert een eerlijke lijst
     assert.equal(per['een school'], undefined, 'de school kwam wel, zonder beheertoken');
     assert.match(per['een leraar'].melding, /nooit aangeroepen/);
     assert.equal(per['een luchthaven'].melding, 'het rooster gaf geen personeelslid terug');
+    /* Zonder zaaktoken wordt de site van de zaak niet eens geprobeerd; die van
+       het lid komt gewoon. */
+    assert.equal(w.site, 'wsite01');
+    assert.equal(w.zaakSite, undefined);
+    assert.match(per['een website van de zaak'].melding, /nooit aangeroepen/);
     assert.deepEqual(gemist.map(g => g.wat), ['een bankrekening', 'een leraar', 'een klas', 'een leerling in die klas',
-      'een document van het lid', 'een Rijksoverheid-zaak', 'een OV-zaak', 'een gemeente', 'een luchthaven', 'een onderzoek']);
+      'een document van het lid', 'een Rijksoverheid-zaak', 'een OV-zaak', 'een gemeente', 'een luchthaven', 'een onderzoek',
+      'een website van de zaak']);
     const vv = perVoorvoegsel.map(v => v.voorvoegsel);
     assert.ok(vv.includes('/api/foundation/school/'));
     assert.equal(perVoorvoegsel.find(v => v.voorvoegsel === '/api/foundation/school/').lijf.beheerToken, undefined);

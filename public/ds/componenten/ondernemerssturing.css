@@ -1,0 +1,31 @@
+@layer rtg.component {
+  .ds-on-tabel { max-width: 100%; overflow-x: auto; margin-block: 1rem; }
+  .ds-on-tabel:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .ds-on-tabel td, .ds-on-tabel th { padding: .5rem; text-align: start; white-space: nowrap; }
+/* Ondernemerssturing gebruikt de bestaande WorkOS-kleuren en veldcomponenten. */
+.ds-on-module { display: grid; align-content: start; gap: 1.5rem; padding-inline: clamp(1rem, 3vw, 2rem); grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); }
+.ds-on-module > .kaart:first-child { grid-column: 1 / -1; min-height: 0; }
+.ds-on-module > #mActie { display: none; }
+.ds-ondernemen { max-width: 100%; overflow-wrap: anywhere; }
+.ds-ondernemen h3 { margin-block: 1.8rem .7rem; }
+.ds-ondernemen h4 { margin-block: 1.2rem .5rem; }
+.ds-on-cijfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: 1rem; margin-block: 1.5rem; }
+.ds-on-cijfers > div { border-block-start: 1px solid var(--ds-lijnkleur); padding-block-start: .8rem; }
+.ds-on-cijfers dt, .ds-on-cijfers small { font-size: .82rem; }
+.ds-on-cijfers dd { margin: .3rem 0; font-size: 1.2rem; font-weight: 600; }
+.ds-on-velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; align-items: end; margin-block: 1rem; }
+.ds-on-velden label { display: grid; gap: .4rem; min-width: 0; }
+.ds-on-velden .veld { width: 100%; min-width: 0; box-sizing: border-box; }
+.ds-on-opdracht { border-block-start: 1px solid var(--ds-lijnkleur); padding-block: 1rem; }
+.ds-ondernemen summary { cursor: pointer; padding-block: .6rem; }
+.ds-ondernemen details details { margin-block: 1rem; }
+.ds-ondernemen form { margin-block: 1rem; }
+.ds-ondernemen form > label { display: block; margin-block: .8rem; }
+.ds-ondernemen form > label > .veld { display: block; width: 100%; box-sizing: border-box; }
+.ds-ondernemen li { margin-block: .6rem; }
+.ds-on-acties { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+@media (max-width: 900px) {
+  .ds-on-module { display: grid; align-content: start; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+}
+
+}

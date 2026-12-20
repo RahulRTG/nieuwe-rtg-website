@@ -73,6 +73,7 @@ const SCHRIJFT = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 /* De afdruk van een body en WIE er handelt: ./handelingwie.js (geknipt op de
    10 kB van keuringsregel 13 toen de regel een verzoek-id en release kreeg). */
 const { afdrukVan, wieVan, maakRegel } = require('./handelingwie');
+const { selectie } = require('./handelingselectie');
 
 function maakHandelingsspoor({ db, save, nu, max }) {
   const tijd = nu || klok.nu;
@@ -95,22 +96,20 @@ function maakHandelingsspoor({ db, save, nu, max }) {
      andere journalen, zodat een scherm ze naast elkaar kan tonen. */
   function ketenstand() {
     const l = rij();
-    return Object.assign({ top: keten.top(l), regels: l.length }, keten.verifieer(l));
+    return { top: keten.top(l), regels: l.length, ...keten.verifieer(l) };
   }
 
   /* Lezen, nieuwste eerst. `over` filtert op een sleutel -- zodat een
      betrokkene zijn EIGEN handelingen kan opvragen zonder die van een ander te
      zien. De ketenstand gaat over het HELE spoor en niet over de selectie: een
      filter mag nooit bepalen of het bewijs klopt. Zelfde regel als bij het
-     auditspoor van het onderzoekslab. */
+     auditspoor van het onderzoekslab. De selectie zelf leest niet het hele
+     spoor: ./handelingselectie.js. */
   function lijst({ over, max: hoeveel } = {}) {
     const l = rij();
-    const gefilterd = over ? l.filter(r => r.wie === String(over)) : l;
-    return {
-      totaal: gefilterd.length,
-      regels: gefilterd.slice(0, Math.min(Number(hoeveel) || 200, 1000)),
-      keten: ketenstand()
-    };
+    const grens = Math.min(Number(hoeveel) || 200, 1000);
+    const { totaal, regels } = over ? selectie(l, over, grens) : { totaal: l.length, regels: l.slice(0, grens) };
+    return { totaal, regels, keten: ketenstand() };
   }
 
   /* De middleware, en hij hangt aan 'finish' EN NIET AAN res.json.

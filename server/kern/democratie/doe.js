@@ -74,7 +74,10 @@ function maakDoe({ kaart, kijk, zoek, schrijver, koppeling, vastleggen, ontvange
     const k = zoek(b.kwestie);
     const refs = k ? mijnRefs(sleutel).filter(r => ontvangersVan(k).includes(r)) : [];
     if (!k || !refs.length) return { status: 404, error: 'Die kwestie staat niet op uw naam.' };
-    if (b.zichtbaar !== true) return { status: 400, error: 'Een actie maakt het onderwerp van uw kwestie zichtbaar voor andere leden, zonder uw naam. Bevestig dat eerst.' };
+    /* alleen een eigen `zichtbaar`: een die ERBIJ hangt aan Object.prototype, als gewoon veld of als
+       getter die alleen een waarde geeft, is geen akkoord. Een hele body ERBIJ valt hier buiten:
+       routes/democratie/index.js geeft req.body || {} door. */
+    if (!Object.hasOwn(b, 'zichtbaar') || b.zichtbaar !== true) return { status: 400, error: 'Een actie maakt het onderwerp van uw kwestie zichtbaar voor andere leden, zonder uw naam. Bevestig dat eerst.' };
     if (!schrijver.loopt(k)) return { status: 409, error: 'Over deze kwestie is al besloten. Heropenen gaat via het kantoor.' };
     const open = Object.values(kijk()).find(a => a.kwestie === k.id && a.stand === 'open');
     if (open) return { status: 409, error: 'Er loopt al een actie bij deze kwestie: ' + open.id + '.', actie: open.id };

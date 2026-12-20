@@ -279,6 +279,14 @@ test('opnieuw beginnen vraagt een bevestiging, en het oude journaal blijft staan
   const oud = v.st().wereld;
   assert.match(v.doe({ actie: 'opnieuw' }).error, /Bevestig/);
   assert.equal(v.st().dag, 4);
+  // een `zeker` die ERBIJ hangt aan Object.prototype, als gewoon veld of als getter, gooit niets weg
+  for (const d of [{ value: true, writable: true }, { get: () => true }]) {
+    Object.defineProperty(Object.prototype, 'zeker', { configurable: true, ...d });
+    let r;
+    try { r = v.doe({ actie: 'opnieuw' }); } finally { delete Object.prototype.zeker; }
+    assert.match(r.error || '', /Bevestig/);
+    assert.deepEqual([v.st().dag, v.st().wereld], [4, oud], 'dit leven staat er nog');
+  }
   v.doe({ actie: 'opnieuw', zeker: true });
   assert.equal(v.s.dag, 1);
   assert.equal(v.s.geld.bank, R.START_KAS);

@@ -94,6 +94,11 @@ function inhoud(datadir, dir) {
   for (const naam of lijst.bestanden) {
     const bron = path.join(datadir, naam);
     if (!fs.existsSync(bron)) continue;                 // bestaat hier niet, dus geen verwijt
+    // Nieuwe dagsets bevatten een door SQLite gemaakte zelfstandige snapshot.
+    // Oudere sets blijven hun afzonderlijke WAL nodig hebben.
+    if (naam.endsWith('.db-wal') && Array.isArray(klaar.sqliteSnapshots) &&
+        klaar.sqliteSnapshots.includes(naam.slice(0, -4)) &&
+        fs.existsSync(path.join(dir, naam.slice(0, -4)))) continue;
     gezien++;
     const kopie = path.join(dir, naam);
     if (!fs.existsSync(kopie)) { mist.push(naam); continue; }

@@ -60,7 +60,9 @@ module.exports = function maakBroker({ crypto, opslag, projecteer, contexten, ke
       return fout('Deze preview is al uitgevoerd. Gebruik dezelfde idempotencyKey.', 409, 'PREVIEW_USED');
     if (verlopen(p))
       return fout('Deze preview is verlopen; bekijk de actie opnieuw.', 409, 'PREVIEW_EXPIRED');
-    if (p.confirmation && p.confirmation.required && b.confirmed !== true)
+    /* alleen een eigen `confirmed`: een die ERBIJ hangt aan Object.prototype, als gewoon veld of als
+       getter, bevestigt niets. De execute-route (routes/experience.js) geeft alleen een eigen body door. */
+    if (p.confirmation && p.confirmation.required && !(Object.hasOwn(b, 'confirmed') && b.confirmed === true))
       return fout('Menselijke bevestiging ontbreekt.', 409, 'CONFIRMATION_REQUIRED');
     const definition = registry.haal(p.intent, p.version);
     const handler = definition && handlers[definition.id];

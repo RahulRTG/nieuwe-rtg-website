@@ -183,8 +183,7 @@ function bewaak(data, deps) {
         id: h.correlatie, p: h.pad, collectie: String(sleutel), rijen: uit.krimp, grens: uit.grens });
       return inventaris.vervang(doel, sleutel, waarde);
     },
-    deleteProperty: inventaris.verwijder,
-    defineProperty: inventaris.definieer
+    __proto__: inventaris.VALLEN // deleteProperty en defineProperty
   });
   wikkels.set(data, wikkel);
   wikkels.set(wikkel, wikkel);   // bewaak(bewaakt) geeft dezelfde wikkel terug

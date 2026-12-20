@@ -209,3 +209,235 @@ test('het kantoor ziet de volle stand, en kan er doorheen zoeken', async () => {
   assert.ok(domein.lijst.resultaten.every(r => r.pad.startsWith('/api/office/') || r.pad === '/api/office'),
     'en levert alleen office-routes');
 });
+
+/* ---------------------------------------------------------------------------
+   9-14. HET SCHERM REKENT EEN KEER PER BEWIJSSTUK, NIET PER VERZOEK.
+
+   De stand hangt af van de routekaart (vast na het opstarten) en van het
+   bewijsstuk; de vraag van de lezer kiest daar alleen uit. Toch werd bij elk
+   verzoek de hele kaart opnieuw geinventariseerd, twee keer: 40 tot 58 ms in
+   een adem op de lus bij ruim vijfduizend routes. Dat rekenwerk blijft nu staan
+   tot er een ander bewijsstuk ligt. Vier beweringen houden dat eerlijk: het
+   antwoord is teken voor teken hetzelfde, een nieuw bewijsstuk komt door zonder
+   herstart, er wordt echt maar een keer gerekend, en wat bewaard blijft kan
+   door geen lezer voor de volgende worden aangepast.
+
+   De mutaties (alle vier geprobeerd, en de genoemde toets zakte):
+     - zoeken in de verkeerde rij (klein[0] in plaats van klein[i])   -> toets 9
+     - de sleutel van het bewaarde rekenwerk weglaten                  -> toets 10
+     - het bewaren uitzetten (altijd opnieuw rekenen)                  -> toets 11
+     - de rijen niet bevriezen                                         -> toets 12
+
+   NA DE TEGENLEZING (13 en 14, en toets 11 aangescherpt). De inventaris van de
+   kaart hoort bij de kaart en gebeurt nu een keer per proces; meet() krijgt de
+   inventaris zelf als kaart. Dat mag alleen zolang de kern van zijn eigen
+   uitvoer dezelfde inventaris maakt, en dat staat in toets 13. Toets 14 legt
+   de twee afkappingen vast die niemand vasthield: vijftig verdwenen routes en
+   tien ongedekte per domein.
+     - de inventaris weer per bewijsstuk maken                         -> toets 11
+     - meet() weer de rauwe kaart geven (elke laag van elke route)     -> toets 11
+     - de kern slikt zijn eigen inventaris niet meer                   -> toets 13 (en 9)
+     - vijftig wordt vijf, tien wordt drie                             -> toets 14
+   --------------------------------------------------------------------------- */
+const maakDekking = require('../server/routes/office/dekking');
+
+/* Een kleine kaart in de vorm van app._routes(): een regel per laag. */
+const NEPKAART = [];
+const nepRoute = (methode, pad, ...lagen) => { for (const laagNaam of lagen) NEPKAART.push({ pad, methode, laagNaam }); };
+nepRoute('GET', '/api/office/een', 'officeAuth', 'afhandelaar');
+nepRoute('POST', '/api/office/een', 'officeAuth', 'rem', 'afhandelaar');
+nepRoute('GET', '/api/office/twee/:id', 'afhandelaar');
+nepRoute('GET', '/api/leden', 'auth', '', 'afhandelaar');
+nepRoute('DELETE', '/api/leden/:id', 'auth', 'afhandelaar');
+nepRoute('GET', '/', 'voordeur');
+nepRoute('ALL', '/api/alles', 'afhandelaar');
+nepRoute('GET', '/api/test/storing', 'afhandelaar');   // valt buiten de meting
+const NEPALLES = ['GET /api/office/een', 'POST /api/office/een', 'GET /api/office/twee/:id', 'GET /api/leden',
+  'DELETE /api/leden/:id', 'GET /'];
+const NEPDEELS = { gemeten: { op: 'deels' }, aangeraakt: ['GET /api/office/een', 'GET /api/leden', 'GET /', 'GET /api/opgeruimd'] };
+const NEPHEEL = { gemeten: { op: 'heel' }, aangeraakt: NEPALLES };
+
+/* Het scherm op de nepkaart, met een EIGEN bewijsstuk: het echte is een register
+   en daar blijft een toets af. */
+function nepScherm(kaart) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-dekkingscherm-'));
+  const bewijspad = path.join(map, 'DEKKING.json');
+  let klok = Date.now();
+  return {
+    stand: maakDekking({ kern: { app: { _routes: () => kaart || NEPKAART, post() {} }, officeAuth() {} } }, { bewijspad }).stand,
+    /* Elke versie krijgt een eigen tijdstempel: twee keer schrijven binnen
+       dezelfde milliseconde is voor het scherm anders hetzelfde bestand. */
+    leg(bewijs) {
+      fs.writeFileSync(bewijspad, JSON.stringify(bewijs));
+      klok += 5000; fs.utimesSync(bewijspad, new Date(klok), new Date(klok));
+    },
+    weg: () => fs.rmSync(bewijspad, { force: true }),
+    ruim: () => fs.rmSync(map, { recursive: true, force: true })
+  };
+}
+
+/* Het antwoord zoals het werd uitgerekend toen dat nog bij elk verzoek
+   gebeurde: rechtstreeks uit de kernfuncties, zonder iets te bewaren. */
+function naslag(b, vraag) {
+  const m = rd.meet(NEPKAART, b ? b.aangeraakt : []);
+  const ongedekt = new Set(m.ongeraakt.map(r => r.methode + ' ' + r.pad));
+  const zoek = String(vraag.zoek || '').trim().toLowerCase().slice(0, 120);
+  const domein = String(vraag.domein || '').trim().slice(0, 40);
+  const alleenGaten = !!vraag.alleenGaten;
+  const rijen = rd.inventaris(NEPKAART).routes
+    .map(r => ({ methode: r.methode, pad: r.pad, domein: r.domein,
+      bewakers: Array.isArray(r.bewakers) ? r.bewakers : null, gedekt: !ongedekt.has(r.methode + ' ' + r.pad) }))
+    .filter(r => (!domein || r.domein === domein) && (!alleenGaten || !r.gedekt) &&
+      (!zoek || (r.methode + ' ' + r.pad).toLowerCase().includes(zoek)));
+  const limiet = Math.max(1, Math.min(250, Number(vraag.limiet) || 50));
+  const nr = Math.max(1, Number(vraag.pagina) || 1);
+  return {
+    stand: !b ? 'niet gemeten' : (m.gaten || m.vreemd.length ? 'achterhaald' : 'in orde'),
+    eis: 100, gemeten: b ? b.gemeten : null,
+    totaal: m.totaal + m.onmeetbaar.length, gedekt: m.geraakt, ongedekt: m.nooitAangeraakt + m.onmeetbaar.length, pct: m.pct,
+    verdwenenSindsMeting: m.vreemd.slice(0, 50), onmeetbaar: m.onmeetbaar.map(r => r.methode + ' ' + r.pad),
+    perDomein: m.perDomein.map(d => ({ domein: d.domein, totaal: d.totaal, gedekt: d.geraakt, ongedekt: d.ongeraakt.slice(0, 10) })),
+    lijst: { zoek, domein, alleenGaten, pagina: nr, limiet, totaal: rijen.length,
+      paginas: Math.max(1, Math.ceil(rijen.length / limiet)),
+      resultaten: rijen.slice((nr - 1) * limiet, (nr - 1) * limiet + limiet) }
+  };
+}
+const NEPVRAGEN = [undefined, {}, { limiet: 2 }, { limiet: 2, pagina: 2 }, { limiet: 2, pagina: 99 }, { zoek: '  OFFICE ' },
+  { zoek: 'delete' }, { zoek: 'bestaat-niet' }, { domein: 'office' }, { domein: 'pagina' }, { alleenGaten: true },
+  { alleenGaten: 1, domein: 'leden', zoek: ':id' }, { limiet: 0, pagina: -4 }, { limiet: 9999 }];
+
+test('9. het bewaarde antwoord is teken voor teken het antwoord van opnieuw rekenen', () => {
+  const s = nepScherm();
+  try {
+    for (const b of [NEPDEELS, NEPHEEL, null, NEPDEELS]) {
+      if (b) s.leg(b); else s.weg();
+      for (const vraag of NEPVRAGEN)
+        assert.equal(JSON.stringify(s.stand(vraag)), JSON.stringify(naslag(b, vraag || {})),
+          'bewijsstuk ' + (b ? b.gemeten.op : 'geen') + ', vraag ' + JSON.stringify(vraag));
+    }
+    // en de proef is geen lege: de drie standen komen alle drie voor, met een bewaker en een niet-meetbare route
+    s.leg(NEPDEELS);
+    const d = s.stand({});
+    assert.equal(d.stand, 'achterhaald');
+    assert.deepEqual(d.verdwenenSindsMeting, ['GET /api/opgeruimd']);
+    assert.deepEqual(d.onmeetbaar, ['ALL /api/alles']);
+    assert.deepEqual(d.lijst.resultaten.find(r => r.methode === 'POST').bewakers, ['officeAuth', 'rem']);
+    assert.equal(d.lijst.totaal, 6, 'de teststoring staat er niet tussen');
+  } finally { s.ruim(); }
+});
+
+test('10. een nieuw bewijsstuk komt door zonder herstart, en een verdwenen bewijsstuk ook', () => {
+  const s = nepScherm();
+  try {
+    s.leg(NEPDEELS);
+    let d = s.stand({});
+    assert.deepEqual([d.stand, d.gedekt, d.ongedekt], ['achterhaald', 3, 4]);
+    s.leg(NEPHEEL);
+    d = s.stand({});
+    assert.deepEqual([d.stand, d.gedekt, d.gemeten.op], ['achterhaald', 6, 'heel'],
+      'het nieuwe bewijsstuk telt meteen; alleen de niet-meetbare route houdt de stand nog tegen');
+    assert.equal(d.lijst.resultaten.every(r => r.gedekt), true, 'en de rijen zijn die van het NIEUWE bewijsstuk');
+    s.weg();
+    d = s.stand({});
+    assert.deepEqual([d.stand, d.gedekt, d.gemeten], ['niet gemeten', 0, null], 'zonder bewijsstuk blijft er geen oud cijfer staan');
+    s.leg(NEPDEELS);
+    assert.equal(s.stand({}).gedekt, 3, 'en terug naar een ouder bewijsstuk is ook een ander bewijsstuk');
+  } finally { s.ruim(); }
+});
+
+test('11. er wordt een keer gerekend per bewijsstuk, en de kaart wordt een keer per proces geinventariseerd', () => {
+  const s = nepScherm();
+  const echt = { meet: rd.meet, inventaris: rd.inventaris };
+  const geteld = { meet: 0, inventaris: 0, regelsNaarMeet: [] };
+  rd.meet = (...a) => { geteld.meet++; geteld.regelsNaarMeet.push(a[0].length); return echt.meet(...a); };
+  rd.inventaris = (...a) => { geteld.inventaris++; return echt.inventaris(...a); };
+  try {
+    s.leg(NEPDEELS);
+    for (let i = 0; i < 40; i++) s.stand(NEPVRAGEN[i % NEPVRAGEN.length]);
+    assert.equal(geteld.meet, 1, 'veertig verzoeken, een meting');
+    assert.equal(geteld.inventaris, 1, 'en een inventaris van de kaart');
+    s.leg(NEPHEEL);
+    for (let i = 0; i < 40; i++) s.stand(NEPVRAGEN[i % NEPVRAGEN.length]);
+    assert.equal(geteld.meet, 2, 'een ander bewijsstuk, een tweede meting');
+    s.weg();
+    s.stand({});
+    assert.equal(geteld.meet, 3, 'geen bewijsstuk is ook een andere stand');
+    assert.equal(geteld.inventaris, 1, 'de kaart is dezelfde gebleven: drie bewijsstanden, nog steeds een inventaris');
+    /* Zes routes en een niet-meetbare: dat is wat meet() te lezen krijgt, niet
+       de zestien lagen van de kaart. Op het echte huis is dat een op drie. */
+    assert.deepEqual(geteld.regelsNaarMeet, [7, 7, 7], 'meet() leest de inventaris en niet elke laag opnieuw');
+    assert.ok(NEPKAART.length > 7);
+  } finally { rd.meet = echt.meet; rd.inventaris = echt.inventaris; s.ruim(); }
+});
+
+test('12. wat bewaard blijft is bevroren: een lezer past het niet aan voor de volgende', () => {
+  const s = nepScherm();
+  try {
+    s.leg(NEPDEELS);
+    const a = s.stand({});
+    const post = a.lijst.resultaten.find(r => r.methode === 'POST');
+    for (const [naam, ding] of [['een rij', a.lijst.resultaten[0]], ['de bewakers van een rij', post.bewakers],
+      ['de domeinen', a.perDomein], ['een domein', a.perDomein[0]], ['de gaten van een domein', a.perDomein[0].ongedekt],
+      ['de niet-meetbare routes', a.onmeetbaar], ['de verdwenen routes', a.verdwenenSindsMeting]])
+      assert.ok(Object.isFrozen(ding), naam + ' gaat in elk antwoord mee en is bevroren');
+    assert.equal(Reflect.set(a.lijst.resultaten[0], 'gedekt', !a.lijst.resultaten[0].gedekt), false);
+    assert.throws(() => a.perDomein[0].ongedekt.push('GET /verzonnen'), TypeError);
+    /* Het antwoord zelf en de pagina zijn van de lezer: die mag hij aanpassen,
+       en de volgende merkt er niets van. */
+    a.stand = 'aangepast'; a.lijst.resultaten.length = 0; a.lijst.totaal = -1;
+    assert.equal(JSON.stringify(s.stand({})), JSON.stringify(naslag(NEPDEELS, {})));
+  } finally { s.ruim(); }
+});
+
+/* Een kaart per laag zoals de router hem geeft, groot en rommelig genoeg om de
+   regels van de inventaris alle te raken: dezelfde route op twee plekken
+   geregistreerd, een naamloze laag, app.all() met meer dan een laag, een
+   pagina-route en een teststoring. */
+function rommelKaart() {
+  const uit = [], laag = (methode, pad, ...namen) => { for (const laagNaam of namen) uit.push({ pad, methode, laagNaam }); };
+  for (let i = 0; i < 120; i++) {
+    const pad = '/api/' + ['office', 'leden', 'pay', 'salon'][i % 4] + '/ding' + (i % 37) + (i % 3 ? '/:id' : '');
+    laag(['GET', 'POST', 'DELETE', 'HEAD', 'get'][i % 5], pad, ...['auth', '', 'rem', 'afhandelaar'].slice(i % 4));
+  }
+  laag('ALL', '/api/alles', 'auth', 'afhandelaar');
+  laag('ALL', '/api/alles/twee', 'afhandelaar');
+  laag('GET', '/', 'voordeur');
+  laag('GET', '/api/test/storing', 'afhandelaar');
+  return uit;
+}
+
+/* Hier rust het scherm op: het geeft meet() de inventaris als kaart. Zakt als
+   de kern die vorm niet meer slikt -- bijvoorbeeld als de inventaris alleen nog
+   regels met een laagnaam of een methodenlijst meetelt. Toets 9 zakt dan ook,
+   want het scherm zegt dan iets anders dan opnieuw rekenen over de rauwe kaart. */
+test('13. de inventaris van een inventaris is dezelfde inventaris, en meet() meet er hetzelfde op', () => {
+  for (const kaart of [NEPKAART, rommelKaart()]) {
+    const inv = rd.inventaris(kaart);
+    const terug = inv.routes.concat(inv.onmeetbaar);
+    assert.ok(inv.routes.length > 5 && inv.onmeetbaar.length > 0 && terug.length < kaart.length, 'de proef heeft lagen, routes en een niet-meetbare');
+    assert.deepEqual(rd.inventaris(terug), inv, 'dezelfde routes, dezelfde bewakers, dezelfde niet-meetbare, in dezelfde volgorde');
+    const geraakt = inv.routes.filter((r, i) => i % 3).map(r => r.methode + ' ' + r.pad).concat(['GET /api/opgeruimd', 'HEAD /']);
+    for (const regels of [[], geraakt, inv.routes.map(r => r.methode + ' ' + r.pad)])
+      assert.deepEqual(rd.meet(terug, regels), rd.meet(kaart, regels), 'bij ' + regels.length + ' geraakte regels');
+  }
+});
+
+/* Zakt als: vijftig vijf wordt of tien drie, of een van de twee afkappingen
+   wegvalt. De TELLINGEN kappen niet af: die blijven het hele huis. */
+test('14. het scherm toont hooguit vijftig verdwenen routes en tien ongedekte per domein, en telt ze alle', () => {
+  const kaart = [];
+  for (let i = 0; i < 14; i++) kaart.push({ pad: '/api/veel/' + String(i).padStart(2, '0'), methode: 'GET', laagNaam: 'afhandelaar' });
+  kaart.push({ pad: '/api/een', methode: 'GET', laagNaam: 'afhandelaar' });
+  const weg = Array.from({ length: 60 }, (x, i) => 'GET /api/weg/' + String(59 - i).padStart(2, '0'));
+  const s = nepScherm(kaart);
+  try {
+    s.leg({ gemeten: { op: 'afkap' }, aangeraakt: ['GET /api/een'].concat(weg) });
+    const d = s.stand({ limiet: 250 });
+    assert.deepEqual(d.verdwenenSindsMeting, weg.slice().sort().slice(0, 50), 'de eerste vijftig, op naam');
+    const veel = d.perDomein.find(x => x.domein === 'veel');
+    assert.deepEqual([veel.totaal, veel.gedekt], [14, 0]);
+    assert.deepEqual(veel.ongedekt, kaart.slice(0, 10).map(r => 'GET ' + r.pad), 'de eerste tien van de veertien');
+    assert.deepEqual([d.totaal, d.gedekt, d.ongedekt, d.stand], [15, 1, 14, 'achterhaald'], 'de tellingen zijn van het hele huis');
+    assert.equal(d.lijst.resultaten.filter(r => !r.gedekt).length, 14, 'en in de lijst staan ze alle veertien');
+  } finally { s.ruim(); }
+});

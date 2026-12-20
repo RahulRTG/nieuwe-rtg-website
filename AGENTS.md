@@ -10,7 +10,7 @@ Website + ledenportaal + app (PWA) voor Rahul Travel Group (RTG) — een members
 
 ## Documenten
 
-Samenvattingen staan woordelijk in `DOCUMENTENKAART.md`, dat niet vanzelf laadt. Lees vóór inhoudelijk werk de kaart en het document zelf.
+Samenvattingen en agentwerkregels staan in `DOCUMENTENKAART.md`, dat niet vanzelf laadt. Lees alleen het document van je onderwerp, niet alles.
 
 - `PLATFORM.md` bevat de super-app-regel
 - `SCHERMEIGENAAR.json` zegt per zichtbare functie wie de eigenaar is

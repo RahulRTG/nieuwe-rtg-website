@@ -39,7 +39,8 @@ const { STORE } = opslag;
    De volgorde is gedrag: duurzaam krijgt save; bijeen krijgt beide. Geen
    tweede schrijfweg die het gedeelde injectiepunt voor opslagfouten omzeilt. */
 const { saveDuurzaam, CONTROL_DUURZAAM, persistentieStand } = require('./duurzaam')({ save });
-const { bijeen, inBundel, bundelDoos } = require('./bijeen')({ save, saveDuurzaam });
+const { bijeen, inBundel, bundelDoos } = require('./bijeen')({ save, saveDuurzaam,
+  bereik: require('./bundelbereik')({ db, store: STORE, planNaronde: () => sqlite.planVangrail() }) });
 const economischeBoekingEenmaal = require('./economische-boeking')({
   db, store: STORE, postgres, sqlite, bijeen, save
 });

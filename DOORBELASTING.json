@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-12T05:05:05.100Z",
-    "commit": "fd0953d7a",
+    "op": "2026-12-16T19:36:16.996Z",
+    "commit": "abe1e300",
     "boomVuil": false,
-    "boomAnders": 15,
+    "boomAnders": 25,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v26.15.0",
+    "node": "v24.18.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
@@ -24,6 +24,8 @@
         "server/bedrijf/besluitlijst.js",
         "server/bedrijf/bouw.js",
         "server/bedrijf/context-beschrijving.js",
+        "server/bedrijf/contract-beheer-kern.js",
+        "server/bedrijf/contract-beheer.js",
         "server/bedrijf/contract-persoon.js",
         "server/bedrijf/contract-tekenen.js",
         "server/bedrijf/contract.js",
@@ -57,6 +59,7 @@
         "server/bedrijf/inzicht.js",
         "server/bedrijf/it.js",
         "server/bedrijf/kennis.js",
+        "server/bedrijf/klant-contacten.js",
         "server/bedrijf/klant-pijplijn.js",
         "server/bedrijf/klant.js",
         "server/bedrijf/leden.js",
@@ -70,8 +73,24 @@
         "server/bedrijf/loop-source.js",
         "server/bedrijf/mijn.js",
         "server/bedrijf/mijnwerk.js",
+        "server/bedrijf/ondernemen-bank.js",
+        "server/bedrijf/ondernemen-budget.js",
+        "server/bedrijf/ondernemen-factuur.js",
+        "server/bedrijf/ondernemen-factuurroutes.js",
+        "server/bedrijf/ondernemen-financien.js",
+        "server/bedrijf/ondernemen-geld.js",
+        "server/bedrijf/ondernemen-herinnering.js",
+        "server/bedrijf/ondernemen-milieu.js",
+        "server/bedrijf/ondernemen-scenario.js",
+        "server/bedrijf/ondernemen-werk.js",
+        "server/bedrijf/ondernemen.js",
         "server/bedrijf/oplosbaar.js",
+        "server/bedrijf/overdracht-beeld.js",
+        "server/bedrijf/overdracht-bron.js",
+        "server/bedrijf/overdracht-mutatie.js",
+        "server/bedrijf/overdracht-routes.js",
         "server/bedrijf/postbrug.js",
+        "server/bedrijf/praktijk-aanpassing.js",
         "server/bedrijf/praktijk-betalen-routes.js",
         "server/bedrijf/praktijk-betalen.js",
         "server/bedrijf/praktijk-delen.js",
@@ -101,11 +120,18 @@
         "server/bedrijf/start.js",
         "server/bedrijf/storing.js",
         "server/bedrijf/taak-idem.js",
+        "server/bedrijf/taak-uren-factuur.js",
+        "server/bedrijf/taak-uren-routes.js",
+        "server/bedrijf/taak-uren.js",
         "server/bedrijf/taak.js",
         "server/bedrijf/tekengrens.js",
         "server/bedrijf/toen.js",
         "server/bedrijf/uitdienst-gevolg.js",
         "server/bedrijf/uitdienst.js",
+        "server/bedrijf/uitgave-beoordeling.js",
+        "server/bedrijf/uitgave-bewaking.js",
+        "server/bedrijf/uitgave-indienen.js",
+        "server/bedrijf/uitgave-project.js",
         "server/bedrijf/uitgave.js",
         "server/bedrijf/uitgavebeeld.js",
         "server/bedrijf/uitval.js",
@@ -349,8 +375,10 @@
         "server/kern/baby.js",
         "server/kern/balans.js",
         "server/kern/bank/advies.js",
+        "server/kern/bank/afstembron.js",
         "server/kern/bank/bord.js",
         "server/kern/bank/eigendom.js",
+        "server/kern/bank/entiteit-afstemming.js",
         "server/kern/bank/entiteit.js",
         "server/kern/bank/grootboek.js",
         "server/kern/bank/hart.js",
@@ -1003,10 +1031,17 @@
         "server/kern/experience/workos-runtime.js",
         "server/kern/facturatie.js",
         "server/kern/facturatie/afboeken.js",
+        "server/kern/facturatie/afwikkeling.js",
+        "server/kern/facturatie/betaalregeling-beeld.js",
+        "server/kern/facturatie/betaalregeling.js",
         "server/kern/facturatie/btw.js",
+        "server/kern/facturatie/creditnota.js",
+        "server/kern/facturatie/herinnering.js",
         "server/kern/facturatie/loket.js",
         "server/kern/facturatie/motor.js",
+        "server/kern/facturatie/posten.js",
         "server/kern/factuur.js",
+        "server/kern/factuur/pdf.js",
         "server/kern/factuurcorrectie-gronden.js",
         "server/kern/factuurcorrectie.js",
         "server/kern/factuurcorrectie/afdracht.js",
@@ -1064,6 +1099,7 @@
         "server/kern/fiscaal/meegeleverd/index.js",
         "server/kern/fiscaal/preflight.js",
         "server/kern/fiscaal/rapporten.js",
+        "server/kern/fiscaal/regel-btw.js",
         "server/kern/fiscaal/regelbron.js",
         "server/kern/fiscaal/regelwacht-keuring.js",
         "server/kern/fiscaal/regelwacht.js",
@@ -2092,6 +2128,7 @@
         "server/kern/onderneming/debiteuren.js",
         "server/kern/onderneming/draaiend.js",
         "server/kern/onderneming/eersteklant.js",
+        "server/kern/onderneming/factuurposten.js",
         "server/kern/onderneming/fase.js",
         "server/kern/onderneming/index.js",
         "server/kern/onderneming/intake.js",
@@ -2611,6 +2648,7 @@
         "server/kern/rtmail-bewaar.js",
         "server/kern/rtmail-dossier.js",
         "server/kern/rtmail-draad.js",
+        "server/kern/rtmail-eenmaal.js",
         "server/kern/rtmail-inst.js",
         "server/kern/rtmail-leiding.js",
         "server/kern/rtmail-leidingdatum.js",
@@ -3475,6 +3513,7 @@
         "server/kern/events",
         "server/kern/experience",
         "server/kern/facturatie",
+        "server/kern/factuur",
         "server/kern/factuurcorrectie",
         "server/kern/festival",
         "server/kern/fiscaal",
@@ -3882,6 +3921,9 @@
         },
         {
           "pad": "server/kern/facturatie"
+        },
+        {
+          "pad": "server/kern/factuur"
         },
         {
           "pad": "server/kern/factuurcorrectie"
@@ -4391,7 +4433,7 @@
       "omgevingGekopieerd": false,
       "omgeving": [],
       "onwaarneembaar": [],
-      "nodeHoofdversie": 26
+      "nodeHoofdversie": 24
     }
   },
   "graad": "gemeten",
@@ -4408,20 +4450,21 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1689,
-    "geldvormen": 221,
-    "volgbaar": 42,
+    "vormenTotaal": 1709,
+    "geldvormen": 223,
+    "volgbaar": 43,
     "perHerkomstveld": {
-      "bron": 22,
+      "bron": 23,
       "provider": 1,
       "herkomst": 4,
       "aanbieder": 8,
       "leverancier": 8,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 179,
+    "nietVolgbaar": 180,
     "volgbareModules": [
       "server/kern/appbieb.js",
+      "server/kern/bank/afstembron.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalregie-waarheid.js",
@@ -4430,6 +4473,7 @@
       "server/kern/boerderij/erf.js",
       "server/kern/cadeaukaart.js",
       "server/kern/commerce/koopbaar.js",
+      "server/kern/facturatie/posten.js",
       "server/kern/groothandel/assortiment.js",
       "server/kern/horeca/bon-maak.js",
       "server/kern/horeca/foliolaag.js",
@@ -4451,7 +4495,6 @@
       "server/kern/mall/demozaken.js",
       "server/kern/mall/kaart.js",
       "server/kern/munten.js",
-      "server/kern/onderneming/crediteuren.js",
       "server/kern/ov/operatie.js",
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-betalingsrijen.js",
@@ -4490,8 +4533,8 @@
         "volgbaar": 0
       },
       "server/kern/bank": {
-        "geldvormen": 8,
-        "volgbaar": 0
+        "geldvormen": 9,
+        "volgbaar": 1
       },
       "server/kern/beroepenbieb": {
         "geldvormen": 1,
@@ -4550,8 +4593,8 @@
         "volgbaar": 0
       },
       "server/kern/facturatie": {
-        "geldvormen": 1,
-        "volgbaar": 0
+        "geldvormen": 4,
+        "volgbaar": 1
       },
       "server/kern/festival": {
         "geldvormen": 1,
@@ -4662,8 +4705,8 @@
         "volgbaar": 1
       },
       "server/kern/onderneming": {
-        "geldvormen": 5,
-        "volgbaar": 1
+        "geldvormen": 3,
+        "volgbaar": 0
       },
       "server/kern/ov": {
         "geldvormen": 2,

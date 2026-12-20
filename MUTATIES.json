@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T04:39:30.735Z",
-    "commit": "2efdc3585",
+    "op": "2026-12-20T08:25:02.849Z",
+    "commit": "d614a8ac5",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -12763,6 +12763,21 @@
       "gezakt": 4,
       "scherp": "gezakt"
     },
+    "marketing-vindbaar-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "marketing-vindbaar.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/vindbaar.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "markt-waarheid-saveherstel.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -24940,6 +24955,14 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "webvindbaar.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/webmaker-vindbaar.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
     },
     "wegwerpserver-takken.test.js": {
       "soort": "puur",

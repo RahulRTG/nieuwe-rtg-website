@@ -39,7 +39,7 @@ function wereld({ site = true, tekst = 'Wild uit de streek. Wijn uit eigen kelde
 test('1. de SEO Writer legt een voorstel uit de eigen site op de balie en zet nog niets', () => {
   const { m, gezet } = wereld();
   m.dossier.zet('ZAAK', DOSSIER, 'mgr');
-  const r = m.vindbaar.stelVoor('ZAAK', 'mgr');
+  const r = m.vindbaar.seoVoorstel('ZAAK', 'mgr');
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.equal(r.werkwijze, 'opzet');
   assert.equal(r.voorstel.status, 'wacht');
@@ -77,15 +77,15 @@ test('3. de Rank Tracker telt en zegt wat hij niet meet', () => {
 
 test('4. zonder dossier, site of tekst geen voorstel, en lezen zonder site zegt waarom', () => {
   const zonderDossier = wereld();
-  assert.equal(zonderDossier.m.vindbaar.stelVoor('ZAAK', 'mgr').status, 409);
+  assert.equal(zonderDossier.m.vindbaar.seoVoorstel('ZAAK', 'mgr').status, 409);
   const zonderSite = wereld({ site: false });
   zonderSite.m.dossier.zet('ZAAK', DOSSIER, 'mgr');
-  assert.equal(zonderSite.m.vindbaar.stelVoor('ZAAK', 'mgr').status, 409);
+  assert.equal(zonderSite.m.vindbaar.seoVoorstel('ZAAK', 'mgr').status, 409);
   assert.equal(zonderSite.m.vindbaar.lees('ZAAK').site, null);
   assert.match(zonderSite.m.vindbaar.lees('ZAAK').uitleg, /nog geen website/);
   const zonderWebsiteUitgang = wereld();
   zonderWebsiteUitgang.m.dossier.zet('ZAAK', { ...DOSSIER, uitgangen: ['salon'] }, 'mgr');
-  assert.equal(zonderWebsiteUitgang.m.vindbaar.stelVoor('ZAAK', 'mgr').status, 400);
+  assert.equal(zonderWebsiteUitgang.m.vindbaar.seoVoorstel('ZAAK', 'mgr').status, 400);
 });
 
 test('5. beschrijving en trefwoorden ontleden, en een lange tekst afbreken op een zin', () => {

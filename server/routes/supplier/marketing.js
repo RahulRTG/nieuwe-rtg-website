@@ -81,7 +81,7 @@ module.exports = (kern, deuren) => {
 
   app.post('/api/supplier/marketing/vindbaarheid/voorstel', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    antwoord(res, marketing.vindbaar.stelVoor(req.supplier.code, wie(req)));
+    antwoord(res, marketing.vindbaar.seoVoorstel(req.supplier.code, wie(req)));
   });
 
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */

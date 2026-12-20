@@ -80,7 +80,7 @@ module.exports = ({ dossier, balie, web }) => {
     };
   }
 
-  function stelVoor(code, door) {
+  function seoVoorstel(code, door) {
     const { s, d, tekst } = bron(code);
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
     if (!s || !s.site) return { error: 'Deze zaak heeft nog geen website op het RTG-web.', status: 409 };
@@ -95,7 +95,7 @@ module.exports = ({ dossier, balie, web }) => {
       uitleg: 'Opgebouwd uit de tekst van uw site en uw merkdossier, zonder model. Trefwoorden waar leden vergeefs op zochten staan vooraan. Vul aan op de balie voordat u goedkeurt.' };
   }
 
-  return { lees, stelVoor };
+  return { lees, seoVoorstel };
 };
 
 /* Leest "Beschrijving: ..." en "Trefwoorden: a, b" uit een goedgekeurd concept. */

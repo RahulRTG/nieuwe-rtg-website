@@ -497,6 +497,24 @@ op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
 - **Spend Tracking — werkt.** `server/bedrijf/uitgave.js` (functiescheiding,
   tekenlimiet, een mens drukt op betalen) en `/api/onderneming/crediteuren`.
 
+**Stand op 20 december 2026: de eerste twee financeagents zijn gebouwd**
+(`server/kern/marketing/finance.js`, op dezelfde balie als marketing). De
+**Invoice Chaser** (`POST /api/supplier/marketing/finance/herinneringen`) legt
+per vervallen factuur een herinneringsconcept op de balie, in de
+aanspreekvorm van het merkdossier (zonder dossier de u-vorm). Een herinnering
+met boete, incassokosten of rente wordt niet goedgekeurd (`HERINNERINGSREGEL`
+in `vorm.js`); dezelfde factuur krijgt pas na veertien dagen weer een
+voorstel. Na goedkeuren staat het concept in het RTMAIL-postvak van de zaak;
+versturen doet een mens. De **Payment Matcher**
+(`POST /api/supplier/marketing/finance/koppelen`) stelt alleen eenduidige
+koppelingen voor tussen een inkomende boeking op de RTG-rekening van de zaak
+en een open factuur: kenmerk en bedrag, of alleen het bedrag als er precies
+een factuur en een boeking met dat bedrag zijn. Na goedkeuren staat de factuur
+op betaald via de bestaande afboeking, die terug te draaien is. Beide uitgangen
+kijken bij goedkeuren opnieuw of de factuur nog open staat. Een
+financevoorstel komt alleen uit de motor, nooit uit een verzoek. Nog niet
+gebouwd: een plek op het scherm, Month-End Close en Spend Tracking als agent.
+
 ### 6.6 Delivery
 - **Kickoff Running — basis er.** `kern/onderneming/klussen.js` volgt een klus
   van offerte tot factuur; `server/bedrijf/project.js` heeft mijlpalen en

@@ -93,6 +93,45 @@ test('een lokaal plan dat niet af te leiden is, laat de ladder zakken', t => {
   assert.throws(() => meet(), /werkstroom onleesbaar/);
 });
 
+/* EEN HERLEIDE RIJ TELT, MAAR HET REGISTER ZEGT IN WELKE VORM. De deltapoort
+   draait hier met de lege base.sha van push en workflow_dispatch, en dat is niet
+   de PR-vorm. Zonder `herleiding` bij het mechanisme leest "lokaal" als "de
+   PR-vergelijking is nagespeeld". `herleid` telt alleen de doelen die UITSLUITEND
+   zo lokaal zijn: een doel dat ook onherleid draait, hoort daar niet bij, en een
+   gedekte rij draait niet zelf en draagt dus geen vorm. */
+test('een herleide rij telt als lokaal, en het mechanisme noemt de vorm', t => {
+  const h = { naam: 'RTG_BASIS', atoom: '${{ github.event.pull_request.base.sha }}', waarde: '', vorm: 'push/workflow_dispatch' };
+  const rij = (doel, stand, regel, herleiding) => ({ doel, stand, gat: { werkstroom: 'ci.yml', regel, herleiding } });
+  t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [
+    rij('scripts/deltapoort.js', 'draait', 639, [h]),
+    rij('scripts/normverval.js', 'draait', 648, [h]),
+    rij('scripts/normverval.js', 'draait', 477, []),
+    rij('scripts/attributie.js', 'gedekt', 700, [h])
+  ]);
+  const uit = meet();
+  const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
+  assert.equal(m('scripts/deltapoort.js').lokaal, true);
+  assert.deepEqual(m('scripts/deltapoort.js').herleiding, [{ rij: 'ci.yml:639', ...h }]);
+  assert.equal(m('scripts/normverval.js').lokaal, true);
+  assert.equal(m('scripts/normverval.js').herleiding.length, 1, 'de herleide rij staat erbij, de onherleide niet');
+  assert.equal(m('scripts/attributie.js').herleiding, undefined, 'een gedekte rij draait niet zelf');
+  assert.equal(uit.telling.herleid, 1, 'alleen de deltapoort is hier uitsluitend in een herleide vorm lokaal');
+  assert.match(uit.grens, /herleiding/);
+});
+
+test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbij', () => {
+  const uit = meet();
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/deltapoort.js');
+  assert.ok(m, 'de deltapoort staat op de ladder');
+  if (!m.lokaal) return assert.equal(m.herleiding, undefined, 'niet lokaal, dan ook geen vorm');
+  assert.ok((m.herleiding || []).length, 'lokaal zonder dat het register de vorm noemt');
+  for (const x of m.herleiding) {
+    assert.equal(x.waarde, '', 'de herleiding vult nooit een sha in');
+    assert.match(x.vorm, /^(?:push|workflow_dispatch)(?:\/(?:push|workflow_dispatch))?$/);
+  }
+  assert.ok(uit.telling.herleid >= 1);
+});
+
 /* DE PARITEIT IS DE HELE REDEN DAT DEZE METER BESTAAT. Zolang dit getal boven
    nul staat, zijn lokaal en keten twee kwaliteitswerelden -- en dat hoort
    zichtbaar te zijn in plaats van weggerekend. */

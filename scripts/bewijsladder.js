@@ -345,10 +345,27 @@ function meet() {
   let rijen;
   try { rijen = require('./ci-lokaal.js').plan({ alle: true }); }
   catch (e) { throw new Error('de bewijsladder kan het lokale plan niet afleiden (scripts/ci-lokaal.js): ' + e.message, { cause: e }); }
+  /* EEN HERLEIDE RIJ TELT, MAAR ZEGT IN WELKE VORM. Waar scripts/lib/werkstroom.js
+     een ketenwaarde herleidt (de lege base.sha van push en workflow_dispatch),
+     draait hier de vorm die de keten bij die gebeurtenissen draait, en niet de
+     PR-vorm. Dat hoort in het register bij het mechanisme te staan; anders leest
+     "lokaal" als "de PR-vergelijking is nagespeeld". `alleenHerleid` houdt bij
+     welke doelen hier UITSLUITEND via zo'n rij lokaal zijn. */
   const lokaalBereikbaar = new Set();
-  for (const rij of rijen)
-    if (['draait', 'gedekt', 'dubbel'].includes(rij.stand) && rij.doel) lokaalBereikbaar.add(rij.doel);
+  const onherleid = new Set(lokaal);
+  const herleidingen = new Map();
+  for (const rij of rijen) {
+    if (!['draait', 'gedekt', 'dubbel'].includes(rij.stand) || !rij.doel) continue;
+    lokaalBereikbaar.add(rij.doel);
+    // Een gedekte rij draait niet zelf: de Slotsuite draait dat doel, zonder herleiding.
+    const h = rij.stand === 'gedekt' ? [] : (rij.gat && rij.gat.herleiding) || [];
+    if (!h.length) { onherleid.add(rij.doel); continue; }
+    const lijst = herleidingen.get(rij.doel) || [];
+    for (const x of h) lijst.push({ rij: rij.gat.werkstroom + ':' + rij.gat.regel, naam: x.naam, atoom: x.atoom, waarde: x.waarde, vorm: x.vorm });
+    herleidingen.set(rij.doel, lijst);
+  }
   for (const r of keten.values()) if (lokaalBereikbaar.has(r.doel)) r.lokaal = true;
+  const alleenHerleid = new Set([...herleidingen.keys()].filter(d => !onherleid.has(d)));
 
   const gebruikt = new Set();
   const sporten = LADDER.map(sport => {
@@ -361,6 +378,7 @@ function meet() {
         aanleiding: [...r.aanleiding].sort(), register: bewijs.register, stempel: bewijs.stempel, grond: bewijs.grond };
       const niet = lokaalNietVan(r.doel, !!r.lokaal);
       if (niet.length) m.lokaalNiet = niet;
+      if (r.lokaal && herleidingen.has(r.doel)) m.herleiding = herleidingen.get(r.doel);
       mechanismen.push(m);
     }
     const { stand, waarom } = standVan(mechanismen);
@@ -392,7 +410,9 @@ function meet() {
       'of het bewijs dat ze leveren goed is, en niet of het genoeg is. `alleenKeten` telt en ' +
       'oordeelt niet: zeven van die mechanismen lezen een artefact uit een andere job en kunnen ' +
       'lokaal per definitie niet draaien. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
-      'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`. En er staat met opzet geen samengesteld eindoordeel ' +
+      'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`. `herleid` telt de mechanismen die ' +
+      'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
+      'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. En er staat met opzet geen samengesteld eindoordeel ' +
       'onder deze tabel (KEURING.md par. 5).',
     telling: {
       mechanismen: gebruikt.size,
@@ -412,7 +432,11 @@ function meet() {
       /* Telt als lokaal, maar mist lokaal een deel van de keten (`lokaalNiet`
          bij het mechanisme). Geen norm: een zichtbaar getal, zodat de daling
          van alleenKeten niet leest als volledige gelijkwaardigheid. */
-      deelsLokaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => (m.lokaalNiet || []).length).map(m => m.doel))).size
+      deelsLokaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => (m.lokaalNiet || []).length).map(m => m.doel))).size,
+      /* Telt als lokaal, maar alleen in een herleide vorm (`herleiding` bij het
+         mechanisme). Ook geen norm: zichtbaar, zodat een daling die uit een
+         herleiding komt niet leest als een daling uit dezelfde handeling. */
+      herleid: new Set(sporten.flatMap(s => s.mechanismen.filter(m => m.lokaal && alleenHerleid.has(m.doel)).map(m => m.doel))).size
     } };
 }
 
@@ -463,7 +487,8 @@ if (require.main === module) {
     console.log('         ' + K.dim + s.waarom + K.uit);
     for (const m of s.mechanismen)
       console.log('         ' + (m.lokaal ? '  ' : K.geel + '! ' + K.uit) + m.doel.replace(/^scripts\//, '').padEnd(30) +
-        K.dim + (m.lokaal && m.keten.length ? ((m.lokaalNiet || []).length ? 'beide, lokaal DEELS (' + m.lokaalNiet.length + ' stap(pen) alleen in de keten)' : 'beide')
+        K.dim + (m.lokaal && m.keten.length ? ((m.lokaalNiet || []).length ? 'beide, lokaal DEELS (' + m.lokaalNiet.length + ' stap(pen) alleen in de keten)'
+          : (m.herleiding || []).length ? 'beide, lokaal in de ' + [...new Set(m.herleiding.map(h => h.vorm))].join(', ') + '-vorm' : 'beide')
           : m.keten.length ? 'ALLEEN DE KETEN' : 'alleen lokaal') +
         (m.register ? '  -> ' + m.register + (m.stempel === true ? ' (gestempeld)' : m.stempel === false ? ' (zonder stempel)' : ' (STAAT HIER NIET)') : '  -> geen register') + K.uit);
     console.log('');
@@ -476,7 +501,7 @@ if (require.main === module) {
   const t = uitslag.telling;
   console.log('  ' + t.staat + ' staat, ' + t.stap + ' een stap weg, ' + t.jaren + ' bestaat niet; ' +
     t.alleenKeten + ' mechanisme(n) draaien alleen in de keten, ' + t.deelsLokaal + ' lokaal maar niet volledig, ' +
-    t.zonderTrede + ' zonder sport.');
+    t.herleid + ' lokaal alleen in een herleide vorm, ' + t.zonderTrede + ' zonder sport.');
   console.log('  ' + K.dim + 'Er staat met opzet geen samengesteld oordeel onder deze tabel (KEURING.md par. 5).' + K.uit + '\n');
 
   if (argv.includes('--vastleggen')) {

@@ -108,7 +108,7 @@ app.post('/api/supplier/bod/beslis', supplierAuth, async (req, res) => {
       });
   } else { r = uitvoeren(origineel, db.data.biedingen); if (!r.error) save(); }
   if (r.error) return res.status(r.status || 400).json(r);
-  const { s, b, p } = r;
+  const s = r.s, b = r.b, p = r.p;
   notify(b.customerKey || b.key, { icon: '\u{1F3E1}', title: s.name,
     body: b.status === 'geaccepteerd' ? 'Uw bod op ' + p.titel + ' is geaccepteerd! We stellen een contract op.'
       : b.status === 'tegenbod' ? 'Tegenbod op ' + p.titel + ': \u20AC ' + b.tegenbod.toLocaleString('nl-NL')

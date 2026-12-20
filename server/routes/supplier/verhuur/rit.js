@@ -94,7 +94,7 @@ app.post('/api/supplier/huur/status', supplierAuth, async (req, res) => {
     if (!r.error) save();
   }
   if (r.error) return res.status(r.status || 400).json(r);
-  const { s, h, f } = r;
+  const s = r.s, h = r.h, f = r.f;
   logActivity(s.code, req.actor, (status === 'lopend' ? 'gaf ' : status === 'afgerond' ? 'nam in: ' : 'annuleerde ') + (h.autoNaam || h.ref) + ' (' + h.customerCodename + ')');
   notify(h.customerKey, { icon: '\u{1F697}', title: s.name,
     body: status === 'lopend' ? 'Goede reis! De staat is vastgelegd met ' + f.voor.length + ' foto(\u2019s) en ' + h.uitgifte.kmStart + ' km op de teller.'

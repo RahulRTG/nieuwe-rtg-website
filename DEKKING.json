@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-20T12:44:14.062Z",
-    "commit": "3eda701d3b983f2aeebba3bcf2abd8b384e86d7d",
+    "op": "2026-12-20T14:26:00.348Z",
+    "commit": "bfdf72cac424a80e1ace0215402a6158b2751389",
     "broncommit": null,
-    "routesToen": 5683
+    "routesToen": 5685
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 19,
+    "aantalBestanden": 21,
     "bestanden": [
       {
         "pad": "draaiboek-route-observations.log",
@@ -25,6 +25,16 @@
         "pad": "routejournaal.log",
         "bytes": 0,
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "pad": "pipeline-e2e.log",
+        "bytes": 3653,
+        "sha256": "def4865b1c526171df1a7c28de117b0b8cdfdf1008e0ba8b5c20b0ea5f081e29"
+      },
+      {
+        "pad": "pipeline-routes.log",
+        "bytes": 4755,
+        "sha256": "6d227b109823c0011b8c1aee066414ca669e48c3de31b11fad2c0e283c6f70e5"
       },
       {
         "pad": "routejournaal.log",
@@ -4880,6 +4890,8 @@
     "POST /api/supplier/marketing/finance/herinneringen",
     "POST /api/supplier/marketing/finance/koppelen",
     "POST /api/supplier/marketing/hergebruik",
+    "POST /api/supplier/marketing/pipeline/opvolgen",
+    "POST /api/supplier/marketing/pipeline/voorbereiding",
     "POST /api/supplier/marketing/support/antwoorden",
     "POST /api/supplier/marketing/vindbaarheid",
     "POST /api/supplier/marketing/vindbaarheid/voorstel",

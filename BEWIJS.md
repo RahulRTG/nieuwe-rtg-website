@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3620 bestanden en 23843 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3620 bestanden en 23849 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3620 |
-| losse beweringen (`test(...)`) | 23843 |
+| losse beweringen (`test(...)`) | 23849 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 832 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3294 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3093 bestanden, 22828 beweringen.
+3093 bestanden, 22834 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1553,8 +1553,8 @@ toets omvalt.
 | `marketing-kern.test.js` | 17 | gezakt op `false->true#0` | Het marketingteam van een zaak, de motor (server/kern/marketing/, MARKETING.md par. 1 en 2). |
 | `marketing-ochtend.test.js` | 6 | gezakt op `-->+#0` | De marketingochtend (server/kern/marketing/ochtend.js, MARKETING.md par. 1.3). |
 | `marketing-repurposer.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | De Repurposer van het marketingteam (server/kern/marketing/hergebruik.js, MARKETING.md par. 4 stap 6). |
-| `marketing-routes.test.js` | 11 | gezakt op `liegpoort /api/` | Het marketingteam van een zaak, de deuren (server/routes/supplier/marketing.js, MARKETING.md). Tegen een echte server: alleen de manager komt erin, de zaak komt uit het token, en een voorstel laat de post en de sites... |
-| `marketing-support.test.js` | 6 | gezakt op `===->!==#0` | De Support-afdeling van een zaak (server/kern/marketing/support.js, MARKETING.md par. 6.4) en haar stuk van de smalle ingang (server/opzet/kanalentoegang-afdelingen.js): een antwoordconcept per gastchat waarin de... |
+| `marketing-routes.test.js` | 12 | gezakt op `liegpoort /api/` | Het marketingteam van een zaak, de deuren (server/routes/supplier/marketing.js, MARKETING.md). Tegen een echte server: alleen de manager komt erin, de zaak komt uit het token, en een voorstel laat de post en de sites... |
+| `marketing-support.test.js` | 11 | gezakt op `===->!==#0` | De Support-afdeling van een zaak (server/kern/marketing/support.js, MARKETING.md par. 6.4) en haar stuk van de smalle ingang (server/opzet/kanalentoegang-afdelingen.js): een antwoordconcept per gastchat waarin de... |
 | `marketing-vindbaar-routes.test.js` | 3 | gezakt op `liegpoort /api/` | Vindbaarheid in de RTG-browser tegen een echte server (MARKETING.md par. 3.5, stap 7). |
 | `marketing-vindbaar.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | De Search-afdeling van het marketingteam (server/kern/marketing/vindbaar.js, MARKETING.md par. 3.5). |
 | `markt-waarheid-saveherstel.test.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

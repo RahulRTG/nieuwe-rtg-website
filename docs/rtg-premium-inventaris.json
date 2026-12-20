@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-20T11:31:54.874Z",
+  "gemetenOp": "2026-12-20T12:07:00.282Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "eef8b499e167faf0c02e54cb2fdbfd6f53d91cd7",
+  "commit": "ec03fb54d5f9c8cd9fcc688e610e272106bcc1ea",
   "branch": "claude/eloquent-ritchie-i32thw",
-  "werkboom": "M  .github/workflows/ci.yml\nM  .github/workflows/codeql.yml\nM  .github/workflows/desktop-standard.yml\nM  .github/workflows/kwalificatie-lokaal.yml\nM  .github/workflows/live-monitor.yml\nM  .github/workflows/mutationproof.yml\nM  .github/workflows/pages.yml\nM  .github/workflows/release-image.yml\nM  .github/workflows/release-native.yml\nM  .github/workflows/ronde.yml\nM  .github/workflows/takken.yml\nM  .github/workflows/wacht.yml\nM  ADAMPROEF.json\nM  AGENTS.md\nMM ARCHITECTUUR.md\nM  BEPROEVING.json\nMM BEWIJS.md\nM  BEWIJSSCHULD.json\nM  BUNDELS.md\nMM CAPABILITEIT.json\nMM CODE.md\nM  CODECREDENTIALS.json\nMM COMMERCE.json\nM  CREATE.md\nM  DEKKING.json\nMM DOCUMENTENKAART.md\nM  DOORBELASTING.json\nM  EDGE.md\nM  EXECUTIE.md\nMM EXECUTION_MAP.json\nM  EXPERIENCEWERKT.json\nM  FRANCHISE.md\nMM FUNCTIES.md\nM  GEVOLGDEKKING.json\nM  GRENZEN.json\nM  GROEPVORM.json\nMM HANDELINGSKLASSE.json\nM  HANDLERWACHT.json\nM  IDEMBESLUIT.json\nM  IDEMPROEF.json\nM  ISOLATIE.md\nM  ISOLATIEPROEF.json\nM  LAATSTE_METING.json\nM  LANGUAGECAPABILITY.json\nM  LANGUAGEFAILOVER.json\nMM LOOP-FABRIC-COVERAGE.json\nM  LOOP-FABRIC-EXECUTION-MATRIX.json\nM  MAATSTAF.md\nMM MACHINE.md\nM  MACHINEDEKKING.json\nMM MAGNAATLAB.json\nM  MEANINGPARITY.json\nM  MODULAIR.md\nM  MUTATIECONTRACT-AFGELEID.json\nMM MUTATIECONTRACT.json\nMM MUTATIEINVENTARIS.json\nM  MUTATIES.json\nMM MUTATIESEMANTIEK.json\nM  NORM.json\nMM OBJECTMODEL.json\nM  PLAATSVORM.json\nM  PRODUCTION.md\nM  README.md\nM  REFUNDMIGRATIE.json\nMM ROUTEBRON.json\nM  SCHERMEIGENAAR.json\nMM SCHERMFUNCTIE.json\nMM SEMANTIEK.json\nM  STILLEZING.json\nM  TRUST_EVIDENCE_PLANE.json\nM  VERSTRENGELING.json\nM  WACHTWIJZE.json\nM  WEBSITE-STORYLINE.md\nM  artifacts/praktijk/werk-1440.png\nM  artifacts/praktijk/werk-390.png\nM  docs/rtg-unified-business-uitvoeringsplan.md\nA  docs/workos-ondernemersfuncties-integratieplan.md\nM  index.html\nM  package-lock.json\nM  package.json\nM  public/apps/werk.html\nM  public/apps/werk/acties.js\nA  public/apps/werk/contract-beheer.js\nM  public/apps/werk/kern.js\nA  public/apps/werk/klant-contacten.js\nM  public/apps/werk/modules.js\nA  public/apps/werk/ondernemen-aanpassing.js\nA  public/apps/werk/ondernemen-bank.js\nA  public/apps/werk/ondernemen-betaalregeling.js\nA  public/apps/werk/ondernemen-creditnota.js\nA  public/apps/werk/ondernemen-debiteuren.js\nA  public/apps/werk/ondernemen-factuur.js\nA  public/apps/werk/ondernemen-financien.js\nA  public/apps/werk/ondernemen-formulieren.js\nA  public/apps/werk/ondernemen-herinnering.js\nA  public/apps/werk/ondernemen-milieu.js\nA  public/apps/werk/ondernemen-ui.js\nA  public/apps/werk/ondernemen-uren.js\nA  public/apps/werk/ondernemen.js\nA  public/apps/werk/overdracht-ui.js\nA  public/apps/werk/overdracht.js\nA  public/apps/werk/praktijk-begin.js\nM  public/apps/werk/praktijk-ui.js\nM  public/apps/werk/praktijk.js\nA  public/apps/werk/uitgave-beoordeling.js\nM  public/apps/werk/uitgaven.js\nM  public/ds/componenten/magazine.css\nA  public/ds/componenten/ondernemerssturing.css\nM  public/ds/componenten/publiek-detail.css\nM  public/ds/rtg-ds.css\nM  public/images/start/app-schermen/HERKOMST.json\nM  public/images/start/app-schermen/organisatie.png\nM  public/shared/rahul-tab-entry/00.js\nM  public/shared/rahul-tab-entry/01.js\nM  public/shared/rahul-tab.js\nM  public/shared/zaakscherm.css\nM  public/site/platform-app.js\nM  public/site/platform-edge.js\nM  public/site/start/command-index.js\nM  public/site/storyline-edge.js\nM  public/site/website-truth.json\nM  scripts/adamproef.js\nM  scripts/beproeving.js\nM  scripts/check.js\nM  scripts/idemproef-route.js\nA  scripts/lib/betaalde-proefpas.js\nM  scripts/lib/idemproef.js\nM  scripts/lib/idemwereld.js\nM  scripts/lib/lijfsleutels.js\nA  scripts/lib/lusmonsters.js\nM  scripts/lib/pg-toetslijst.js\nM  scripts/lib/pr-voorbereiding.js\nA  scripts/lib/tap-assertie.js\nM  scripts/lib/verstrengeling-verklaringen.js\nM  scripts/lib/voltooi/appdossier.js\nA  scripts/lib/voorbereidingsslot.js\nM  scripts/machinedekking.js\nM  scripts/mutatie.js\nM  scripts/plan.js\nM  scripts/refundmigratie.js\nM  scripts/verhalen.js\nM  server/accounts/duurzaamheid.js\nM  server/backupstand.js\nA  server/bedrijf/contract-beheer-kern.js\nA  server/bedrijf/contract-beheer.js\nM  server/bedrijf/contract.js\nM  server/bedrijf/contractklok.js\nM  server/bedrijf/entiteitbetaling.js\nM  server/bedrijf/index.js\nM  server/bedrijf/it.js\nA  server/bedrijf/klant-contacten.js\nM  server/bedrijf/klant.js\nA  server/bedrijf/ondernemen-bank.js\nA  server/bedrijf/ondernemen-budget.js\nA  server/bedrijf/ondernemen-factuur.js\nA  server/bedrijf/ondernemen-factuurroutes.js\nA  server/bedrijf/ondernemen-financien.js\nA  server/bedrijf/ondernemen-geld.js\nA  server/bedrijf/ondernemen-herinnering.js\nA  server/bedrijf/ondernemen-milieu.js\nA  server/bedrijf/ondernemen-scenario.js\nA  server/bedrijf/ondernemen-werk.js\nA  server/bedrijf/ondernemen.js\nA  server/bedrijf/overdracht-beeld.js\nA  server/bedrijf/overdracht-bron.js\nA  server/bedrijf/overdracht-mutatie.js\nA  server/bedrijf/overdracht-routes.js\nA  server/bedrijf/praktijk-aanpassing.js\nM  server/bedrijf/praktijk-betalen.js\nM  server/bedrijf/praktijk-vorm.js\nM  server/bedrijf/praktijk-werk.js\nM  server/bedrijf/praktijk.js\nM  server/bedrijf/project.js\nM  server/bedrijf/regelpoort.js\nA  server/bedrijf/taak-uren-factuur.js\nA  server/bedrijf/taak-uren-routes.js\nA  server/bedrijf/taak-uren.js\nM  server/bedrijf/taak.js\nA  server/bedrijf/uitgave-beoordeling.js\nA  server/bedrijf/uitgave-bewaking.js\nA  server/bedrijf/uitgave-indienen.js\nA  server/bedrijf/uitgave-project.js\nM  server/bedrijf/uitgave.js\nM  server/bedrijf/uitgavebeeld.js\nA  server/bewaarjournaal.js\nM  server/bewaartermijnen.js\nA  server/db/audit-ingang.js\nM  server/db/audit-poort.js\nM  server/db/audit-projectie.js\nM  server/db/audit-publicatie.js\nM  server/db/audit-sqlite.js\nM  server/db/audit-stage.js\nA  server/db/audit-stukken.js\nA  server/db/audit-vallen.js\nM  server/db/audit-vorm.js\nM  server/db/bijeen.js\nA  server/db/bundelbereik.js\nM  server/db/collectie-bewerken.js\nM  server/db/collectie-contract.js\nM  server/db/collectie-postgres.js\nM  server/db/collectie-publicatie.js\nA  server/db/collectie-snelpad-bewijs.js\nA  server/db/collectie-snelpad.js\nM  server/db/collectie-sqlite.js\nM  server/db/deelnemers.js\nM  server/db/duurzaam.js\nM  server/db/economische-boeking-sqlite.js\nM  server/db/index.js\nA  server/db/mutatietracker-slag.js\nM  server/db/mutatietracker.js\nA  server/db/sqlite-barriere.js\nM  server/db/sqlite-duurzaam.js\nM  server/db/sqlite-save.js\nM  server/db/sqlite.js\nM  server/db/tx/index.js\nM  server/db/tx/namen.js\nA  server/db/tx/staart.js\nM  server/db/verzoekcontext.js\nM  server/db/verzoekwikkel.js\nM  server/effectmeter.js\nM  server/foundation/gezinbewaren.js\nM  server/foundation/gezondheidstoestemming.js\nM  server/foundation/zorg.js\nM  server/kern/afgeleid.js\nA  server/kern/bank/afstembron.js\nA  server/kern/bank/entiteit-afstemming.js\nM  server/kern/bank/index.js\nM  server/kern/bankregie/index.js\nM  server/kern/bankregie/instellingen.js\nM  server/kern/bewijsvlak/ledger.js\nM  server/kern/bewijsvlak/metrics.js\nM  server/kern/bewijsvlak/plane.js\nM  server/kern/bewijsvlak/v3-plane.js\nM  server/kern/bewijsvlak/v3-resolver.js\nM  server/kern/bewijsvlak/v3-store.js\nM  server/kern/command/journaal-lezing.js\nM  server/kern/command/journaal.js\nA  server/kern/concern/aanname-herstel.js\nM  server/kern/concern/aanname.js\nM  server/kern/concern/employment.js\nM  server/kern/concern/index.js\nM  server/kern/concern/opslag.js\nM  server/kern/concern/vestiging.js\nM  server/kern/democratie/doe.js\nM  server/kern/experience/broker.js\nM  server/kern/facturatie.js\nM  server/kern/facturatie/afboeken.js\nA  server/kern/facturatie/afwikkeling.js\nA  server/kern/facturatie/betaalregeling-beeld.js\nA  server/kern/facturatie/betaalregeling.js\nA  server/kern/facturatie/creditnota.js\nA  server/kern/facturatie/herinnering.js\nM  server/kern/facturatie/loket.js\nM  server/kern/facturatie/motor.js\nA  server/kern/facturatie/posten.js\nM  server/kern/factuur.js\nA  server/kern/factuur/pdf.js\nM  server/kern/fiscaal/btwtelling.js\nA  server/kern/fiscaal/regel-btw.js\nM  server/kern/gemeente/info.js\nA  server/kern/ghost-ritme.js\nA  server/kern/ghost-uitloop.js\nM  server/kern/ghost.js\nM  server/kern/identiteit/inlogherkomst.js\nM  server/kern/isolatie/proefmeting.js\nM  server/kern/kantoor/metrics-week.js\nM  server/kern/knelpunt/aanvoer-ondernemen.js\nM  server/kern/knelpunt/openingen-kaart.js\nM  server/kern/lidboard/journaal.js\nM  server/kern/livinglab/opslag.js\nM  server/kern/magnaat-controle.js\nM  server/kern/magnaat-leven/index.js\nM  server/kern/onderneming/crediteuren.js\nM  server/kern/onderneming/debiteuren.js\nM  server/kern/onderneming/draaiend.js\nA  server/kern/onderneming/factuurposten.js\nM  server/kern/onderneming/kas.js\nM  server/kern/onderneming/ouderdom.js\nM  server/kern/payroll/contracten.js\nM  server/kern/payroll/opslag.js\nA  server/kern/rtmail-eenmaal.js\nM  server/kern/rtmail.js\nM  server/kern/samenwerking-afspraak.js\nM  server/kern/samenwerking-oplevering.js\nM  server/kern/service/zaak.js\nA  server/kern/service/zaaknummer.js\nM  server/kern/stuur/gevolgcontract/register-pay-oplaad.js\nM  server/kern/webmaker-meting.js\nM  server/kern/werk-bezorging.js\nM  server/kern/zaakcommand/vak.js\nA  server/lib/antwoordcache-werk.js\nA  server/lib/beurt.js\nM  server/lib/eenmalig-geheim-routes.js\nA  server/lib/handelingselectie.js\nM  server/lib/handelingsspoor.js\nM  server/lib/http1.js\nM  server/lib/idemsleutels-eigenaar.js\nM  server/lib/idemsleutels-praktijk.js\nM  server/lib/immutable-json.js\nA  server/lib/keten-stukken.js\nM  server/lib/keten-verifieer.js\nM  server/lib/keten.js\nM  server/lib/mutatiecontracten-beleidsmotor.js\nM  server/lib/mutatiecontracten-praktijk.js\nA  server/lib/mutatiecontracten-ronde6.js\nA  server/lib/mutatiecontracten-uitgave.js\nA  server/lib/mutatiecontracten-verseronde-b.js\nA  server/lib/mutatiecontracten-verseronde.js\nA  server/lib/mutatiecontracten-webdaden.js\nA  server/lib/mutatiecontracten-weblezen.js\nM  server/lib/mutatiecontracten.js\nA  server/lib/stukgeheugen.js\nA  server/meting-lijf.js\nA  server/meting-stukken.js\nM  server/meting-tekst.js\nM  server/meting.js\nM  server/opzet/backup-lijst.js\nA  server/opzet/backup-sqlite.js\nM  server/opzet/backup.js\nM  server/opzet/bank.js\nM  server/opzet/begroting-inventaris.js\nM  server/opzet/begroting.js\nM  server/opzet/betaalketen.js\nM  server/opzet/identiteitsdiensten.js\nM  server/opzet/kernlaag4b-concern.js\nM  server/opzet/kernlaag4b.js\nM  server/opzet/kernlaag4c.js\nM  server/opzet/kritiekspoor.js\nM  server/pg/collectietransactie.js\nM  server/routes/command/bestuur.js\nM  server/routes/experience.js\nM  server/routes/kantoren/bank.js\nM  server/routes/member/onderneming.js\nM  server/routes/meting.js\nM  server/routes/office/dekking.js\nM  server/routes/supplier/samenwerking.js\nM  server/routes/supplier/werving/sollicitaties.js\nM  server/routes/supplier/werving/uitnodiging-afnemers.js\nA  server/routes/supplier/werving/uitnodiging-beheer.js\nM  server/routes/supplier/werving/uitnodiging-claim.js\nA  server/routes/supplier/werving/uitnodiging-claimopslag.js\nM  server/routes/supplier/werving/uitnodiging-na.js\nM  server/routes/supplier/werving/uitnodiging-uitgifte.js\nM  server/routes/supplier/werving/uitnodiging.js\nM  server/routes/techniek/bewaren.js\nM  server/routes/techniek/controle.js\nM  server/school/les.js\nM  server/school/rapport-tekst.js\nM  server/school/schooljaar.js\nM  server/school/taalpoort.js\nM  server/web/body.js\nM  server/web/index.js\nA  test/aanname-accountcommit.pg.test.js\nA  test/aanname-broncontrole.test.js\nA  test/aanname-dienstverband-herstel.test.js\nM  test/aanvoer-ondernemen.test.js\nM  test/accounts-transactie.test.js\nM  test/appstore-dossier.test.js\nA  test/audit-haakpunten.test.js\nA  test/backup-sqlite-snapshot.test.js\nA  test/bank-entiteit-afstemming.test.js\nM  test/bankregie-audit.test.js\nM  test/bankregie-http-crash.test.js\nM  test/begroting.test.js\nM  test/beproeving-ci-bewijs.test.js\nM  test/beproeving-contract.test.js\nA  test/beurt.test.js\nM  test/bewaartermijnen.test.js\nM  test/body-takken.test.js\nA  test/bundelbereik.test.js\nM  test/collectie-meervoudig-sqlite.test.js\nM  test/collectie-meervoudig.test.js\nA  test/collectie-snelpad.test.js\nA  test/collectie-voorvoegsel.test.js\nM  test/command-routes-bestuur.test.js\nM  test/commandjournaal-takken.test.js\nM  test/concern-bedrijfsprofiel.test.js\nM  test/concern-employment-wijziging.test.js\nM  test/concern.test.js\nA  test/contract-beheer-http.test.js\nA  test/contract-beheer.e2e.js\nA  test/contract-beheer.test.js\nM  test/crashproef.test.js\nM  test/democratie-doe.test.js\nM  test/dienstverband-sleutel.test.js\nM  test/ds-edge-rahul.test.js\nA  test/economische-boeking-tekst.test.js\nM  test/effectmeter.test.js\nM  test/evidence-engine.test.js\nM  test/experience-coverage.test.js\nM  test/experience-rtg.e2e.js\nM  test/experience-workos-broker.test.js\nM  test/facturatie-opslagvorm.test.js\nA  test/factuur-afwikkeling.test.js\nA  test/factuur-betaalregeling.test.js\nA  test/factuur-creditnota.test.js\nA  test/factuur-herinnering.test.js\nA  test/fixtures/aanname-accountcommit-pg.cjs\nA  test/fixtures/aanname-activatie-storing.cjs\nM  test/geldbeleid-opslagvlak.test.js\nM  test/gemeente.test.js\nM  test/gezinbewaren.test.js\nM  test/gezinzorg.test.js\nM  test/gezondheidstoestemming.test.js\nA  test/ghost-druk.test.js\nA  test/handelingselectie.test.js\nM  test/http1.test.js\nM  test/idemproef.test.js\nM  test/idemvoorziening.test.js\nM  test/idemwereld-takken.test.js\nM  test/idemwereld.test.js\nM  test/incidentcontrole-route.test.js\nA  test/kantoor-weekberekening.test.js\nA  test/keten-stukken.test.js\nM  test/keten.test.js\nA  test/klant-contacten-http.test.js\nM  test/kritiekspoor.test.js\nM  test/leesset-weerbaar.test.js\nA  test/lib/aanname-dienstverband-intrekking.js\nA  test/lib/aanname-dienstverband-schrijffout.js\nA  test/lib/collectie-snelpad-killkind.js\nA  test/lib/contract-beheer.js\nA  test/lib/download.js\nA  test/lib/ondernemen-bank.js\nA  test/lib/ondernemen-herinnering.js\nA  test/lib/ondernemen-verkoper.js\nA  test/lib/ondernemen.js\nA  test/lib/projectie-deur.js\nA  test/lib/sollicitatie-aanname-http-proef.js\nA  test/lib/werk-overdracht.js\nM  test/machinedekking.test.js\nM  test/magnaat-controle.test.js\nM  test/magnaatleven.test.js\nM  test/meting.test.js\nM  test/mutatiebijwerking.test.js\nA  test/mutatietracker-lengte.test.js\nA  test/mutatietracker-unshift.test.js\nM  test/mutatietracker.test.js\nA  test/ondernemen-bank-http.test.js\nA  test/ondernemen-betaalregeling-http.test.js\nA  test/ondernemen-factuur-http.test.js\nA  test/ondernemen-factuur.test.js\nA  test/ondernemen-financien.e2e.js\nA  test/ondernemen-financien.test.js\nA  test/ondernemen-herinnering-http.test.js\nA  test/ondernemen-herinnering.e2e.js\nA  test/ondernemen-http.test.js\nA  test/ondernemen-milieu.test.js\nA  test/ondernemen.e2e.js\nA  test/ondernemen.test.js\nM  test/ontvanger.test.js\nM  test/opslagpoort.test.js\nA  test/payroll-contract-invoer.test.js\nM  test/personeelsuitnodiging-takken.test.js\nA  test/pr-voorbereiding-hostslot.test.js\nM  test/pr-voorbereiding.test.js\nA  test/praktijk-aanpassing-http.test.js\nA  test/praktijk-aanpassing.e2e.js\nA  test/praktijk-aanpassing.test.js\nM  test/praktijk-transacties-http.test.js\nM  test/proeftoestel.test.js\nM  test/public-desktop-magazine.e2e.js\nM  test/public-discover-menu.e2e.js\nM  test/public-fixed-magazine.e2e.js\nM  test/public-magazine-search.e2e.js\nM  test/registerklopt.test.js\nM  test/routedekking.test.js\nM  test/rtfosdoelgroepen.e2e.js\nA  test/rtmail-eenmaal.test.js\nM  test/samenwerking-uitvoering.test.js\nM  test/schoolbeeld.test.js\nM  test/schoolenterprise.test.js\nM  test/securitylog-backup-herstel.test.js\nM  test/securitylog-rijopslag.test.js\nA  test/service-zaaknummer.test.js\nA  test/sollicitatie-aanname-http.pg.test.js\nA  test/sollicitatie-aanname-http.test.js\nM  test/sqlite-audit-publicatie.test.js\nM  test/sqlite-audit-rijen.test.js\nM  test/sqlite-audit-snapshot.test.js\nM  test/sqlite-duurzaam-sync.test.js\nA  test/sqlite-fysieke-barriere.test.js\nM  test/sqlite-noop-barriere.test.js\nA  test/sqlite-paginacache.test.js\nM  test/stuur-gevolg.test.js\nM  test/suite-pg.test.js\nA  test/taak-uren-http.test.js\nA  test/taak-uren.test.js\nM  test/taallaag.test.js\nM  test/teacherflow.test.js\nM  test/trust-evidence-tracker-rollback.test.js\nM  test/trust-json-cache.test.js\nM  test/trust-json-opslag.test.js\nA  test/txindex-lui-rit.js\nA  test/txindex-lui.test.js\nA  test/uitgave-beoordeling-http.test.js\nA  test/uitgave-beoordeling.e2e.js\nA  test/uitgave-betaalstart.test.js\nA  test/uitgave-bewaking.test.js\nA  test/verhalen-podium.test.js\nM  test/verzoekcontext-wikkel.test.js\nM  test/vrijheid-saldo.test.js\nA  test/webmaker-meting.test.js\nM  test/website-aanvraag-handoff.test.js\nM  test/werk-lezen-zonder-scheppen.test.js\nA  test/werk-overdracht-http.test.js\nA  test/werk-overdracht.e2e.js\nA  test/werk-overdracht.test.js\nM  test/werkmodule-context.test.js\n",
+  "werkboom": " M BEWIJS.md\n M CAPABILITEIT.json\n M EXECUTION_MAP.json\n M OBJECTMODEL.json\n M ROUTEBRON.json\n M SCHERMFUNCTIE.json\n M SEMANTIEK.json\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "323a24470692119c923bcf78abddc0e8f6be6eaa815ffad4c9afe4abde6f70b0",
+  "manifestHash": "a7e81dfc9de4d2d9a56f9c1963044030029b68b03be116b719656cf566160e16",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -736,8 +736,8 @@
     },
     {
       "bestand": "BEWIJS.md",
-      "bytes": 753985,
-      "sha256": "e3ebd58b4a96724d9d8e1035af8d9ac45b4b2aa8584734ea5263bafb436ccb32",
+      "bytes": 753986,
+      "sha256": "0edb41e039183ee53ad8bd4253e5c937c7f0876d69b687400de2581db07d1e68",
       "groep": "(root)"
     },
     {
@@ -797,7 +797,7 @@
     {
       "bestand": "CAPABILITEIT.json",
       "bytes": 7875,
-      "sha256": "c485a7211e31f8f7d8bc6671eead7a7051454997a9f37b3790343c9ac24419af",
+      "sha256": "7ddb3b2126fad34856ed4ca7243724c3f2243549c5076529e1a18743b9d34af7",
       "groep": "(root)"
     },
     {
@@ -839,7 +839,7 @@
     {
       "bestand": "CODE.md",
       "bytes": 54763,
-      "sha256": "02f5fd1e2a24ef00371d5e4343ced83251f0dec394ab12828f5dcfeb5327658b",
+      "sha256": "11529fedf98672f87ff3581ba2fbaaed98f0dc617bd925115c76ccf00838483d",
       "groep": "(root)"
     },
     {
@@ -952,8 +952,8 @@
     },
     {
       "bestand": "CONTROLS.json",
-      "bytes": 18103,
-      "sha256": "4cf0606ca9662463d151d58a093eb544ab511a6791a33b0fe23103cd24da6703",
+      "bytes": 18104,
+      "sha256": "b4e665a326e4d10754023947b5579e3534ad4013e9d5c50eb45cef99b0f92b51",
       "groep": "(root)"
     },
     {
@@ -1030,8 +1030,8 @@
     },
     {
       "bestand": "DOORBELASTING.json",
-      "bytes": 197682,
-      "sha256": "c2ef131f65114a5216a4ec1043c4e6c1ec285a974a567149de1362a5f8ace9a5",
+      "bytes": 19487,
+      "sha256": "3afdae180c98fd9798dd1b9e6820b31119b9b491590880fa047010295688c379",
       "groep": "(root)"
     },
     {
@@ -1126,8 +1126,8 @@
     },
     {
       "bestand": "EXECUTION_MAP.json",
-      "bytes": 2550760,
-      "sha256": "0568aaf855ede208f59450c4396354d18de1b4a14898097e9f678042aa74d861",
+      "bytes": 2533755,
+      "sha256": "8c4087b31ad9fd83212a550e55eba248489443183daa3273b6745ad368be9e44",
       "groep": "(root)"
     },
     {
@@ -1138,8 +1138,8 @@
     },
     {
       "bestand": "EXPERIENCEWERKT.json",
-      "bytes": 2701246,
-      "sha256": "13f16319c26e04a75023c36b169e8d1a05687ca115d2cefa520f013da61e0d39",
+      "bytes": 2706735,
+      "sha256": "b4d727fecc49670db6f19e24a8340dcff73de9914d4be1c8ba7b7b74a0b0c831",
       "groep": "(root)"
     },
     {
@@ -1181,7 +1181,7 @@
     {
       "bestand": "FRANCHISE.md",
       "bytes": 28884,
-      "sha256": "73ee376d7dcb33637f15b34e6d5295d09b414bc8b772312853518008daa6c4c0",
+      "sha256": "943d2f137f0ce42ae3db04d8eb496984de3e09fa3d3dc5421dc71e64f2e2b3fb",
       "groep": "(root)"
     },
     {
@@ -1199,7 +1199,7 @@
     {
       "bestand": "GASTSPLITSING.json",
       "bytes": 18355,
-      "sha256": "1f9808239349a312eccf0d7ef5ea32a6dcf70f3ea68187a640e9ef65cb7b0936",
+      "sha256": "0678c115c5799fa981dbc1f6b682d111f09ece4a591834ceb6d811556e330674",
       "groep": "(root)"
     },
     {
@@ -1685,7 +1685,7 @@
     {
       "bestand": "LOOP-FABRIC-COVERAGE.json",
       "bytes": 1127529,
-      "sha256": "a96975b96f61226330222107965ae9e6b0af960d7cf43de86c6028592dc03921",
+      "sha256": "fa571bc65f936551757bd182d6473e5b1e9712ac55e005bf8a4719f8d85cb36e",
       "groep": "(root)"
     },
     {
@@ -1780,8 +1780,8 @@
     },
     {
       "bestand": "MARKETING.md",
-      "bytes": 32885,
-      "sha256": "8de3ccf7fc0ac8874fcf6212f072e792faf3c454d6015bac21bb9af6316689ba",
+      "bytes": 34345,
+      "sha256": "204cbf544e61bc71561603104a2341363b94489e71902c032d863b38a9d3bb0c",
       "groep": "(root)"
     },
     {
@@ -1901,7 +1901,7 @@
     {
       "bestand": "MUTATIECONTRACT.json",
       "bytes": 3518716,
-      "sha256": "50b1d6fda14ed519727b4c0f4a6651288500cc584ff7541e9a7bd25f115cb155",
+      "sha256": "c655914a7687729fc230851645d77e5fe494c9d23729fecdcf125f0c128dce57",
       "groep": "(root)"
     },
     {
@@ -1913,13 +1913,13 @@
     {
       "bestand": "MUTATIEINVENTARIS.json",
       "bytes": 1252,
-      "sha256": "7a1d36e7e5b0de3e571ee589af3e6f609458f277146a173f3f22c8fa5a47e6e4",
+      "sha256": "498cdb621a78513372f86d33138426c59541fde5550e85d9f7bfe786d67625bb",
       "groep": "(root)"
     },
     {
       "bestand": "MUTATIES.json",
-      "bytes": 778557,
-      "sha256": "c40c2dca9fa776250fce6c87eab68be9b8dfb58763ff058c94f58119c9b6cba7",
+      "bytes": 778558,
+      "sha256": "1bfd262be9dc17154247a383e779614a0bcdb808edad62920acdc9d385a8e78c",
       "groep": "(root)"
     },
     {
@@ -1979,7 +1979,7 @@
     {
       "bestand": "OBJECTMODEL.json",
       "bytes": 24097,
-      "sha256": "a4d7f5be051e97f9992beeb1a538d9b4751cf218fba6607e49b64c25e5835ab6",
+      "sha256": "14ac220f3ea7ed62da74ad8879d7802c425f0e3bffdefe8d6bdf2b45c1ef1413",
       "groep": "(root)"
     },
     {
@@ -2308,8 +2308,8 @@
     },
     {
       "bestand": "ROUTEBRON.json",
-      "bytes": 1308619,
-      "sha256": "57808589b1fbcbb80e6f7cc4043a36cc0213bd07a0e4c20c04dd17254ba6cc9e",
+      "bytes": 1292074,
+      "sha256": "b47fdf5db7d7ce217ec1b193ac70bf716b5f93164b4884df60267f20f45e1189",
       "groep": "(root)"
     },
     {
@@ -2441,7 +2441,7 @@
     {
       "bestand": "SCHERMFUNCTIE.json",
       "bytes": 478741,
-      "sha256": "996aad0d3f77d64eaead8cfa38c8ae5b955dbb74c6f3f76a734dbbe3f91b2434",
+      "sha256": "f02e20848c96dea52f8e181af439e94b62abdc42152e6d8611bfeb52ce1c724e",
       "groep": "(root)"
     },
     {
@@ -2501,7 +2501,7 @@
     {
       "bestand": "SEMANTIEK.json",
       "bytes": 82180,
-      "sha256": "692c0dbe8f32f13271bc05af738657eaec8e3246b6847366e67ae5bd205881ca",
+      "sha256": "5cd1f27eb4c00be2aeb45bc9665467ac6693a5434507a65dd9cefe400dc8b5ed",
       "groep": "(root)"
     },
     {
@@ -7720,20 +7720,20 @@
     },
     {
       "bestand": "public/apps/leverancier-marketing-deel2.js",
-      "bytes": 8455,
-      "sha256": "9878634f6ecaabcd571021e25f1fd0a2f10cfc19a947359930821ee1503da0be",
+      "bytes": 8475,
+      "sha256": "594bec86e580803ac9acdea02d73ea61369fcf8a369237890a0750ae5859f465",
       "groep": "public"
     },
     {
       "bestand": "public/apps/leverancier-marketing.html",
-      "bytes": 9612,
-      "sha256": "3027c43bda9fddeac4d3a9138fea872441aea200f021a9e9bcbcf9ce35a026ba",
+      "bytes": 9751,
+      "sha256": "af7857dbbc4956174c8aff78aee33ad100598e97605933fee457e0cd237cc250",
       "groep": "public"
     },
     {
       "bestand": "public/apps/leverancier-marketing.js",
-      "bytes": 9983,
-      "sha256": "6df0c1dee62bd9527df55b6bda60b9448b4d296c5cdc7c9cf5e85019a9aab6d4",
+      "bytes": 10023,
+      "sha256": "a7216eaaf13138fbb27564d850882326ff9b6bc67b732475250f567331e14dba",
       "groep": "public"
     },
     {
@@ -18245,7 +18245,7 @@
     {
       "bestand": "public/site/website-truth.json",
       "bytes": 88962,
-      "sha256": "49cc0e53a76395a27fc00d792a2ca1ff827958561c1dfc59c54169321f983466",
+      "sha256": "2eea44f59fcc0b54c28b7b99d50f73462c64a373707abcb5888f6c94308d6802",
       "groep": "public"
     },
     {
@@ -24526,8 +24526,8 @@
     },
     {
       "bestand": "server/bedrijf/service.js",
-      "bytes": 6501,
-      "sha256": "9b3e8a47f9b19474baa06d967f0643173ad27c27d0874c2632aa353452262a72",
+      "bytes": 7926,
+      "sha256": "56983eccc3a691b1305419c8c5d6ed9792ccb20531dc362791ada4cdfaaeaa2a",
       "groep": "server"
     },
     {
@@ -36982,8 +36982,8 @@
     },
     {
       "bestand": "server/kern/marketing/balie.js",
-      "bytes": 8966,
-      "sha256": "215082c9c489f482566ef6a57c5771db9e7cc98eecd7af5d15e75e31e2388a97",
+      "bytes": 8986,
+      "sha256": "20f17f1c5bc2acedaded25eeb31fb7f6f5bc38e62e46ca20fd0e1fd008eb3d99",
       "groep": "server"
     },
     {
@@ -37012,8 +37012,8 @@
     },
     {
       "bestand": "server/kern/marketing/index.js",
-      "bytes": 2769,
-      "sha256": "75bbe499434e1ce2b6345f162cf86e1eb9fd2ac878da5a891f41fb278a0ded98",
+      "bytes": 2826,
+      "sha256": "1508a7cb988aab1ba429ac27f35c3e0f9f93e35f31b961a5a60e7b7ba0a48b6a",
       "groep": "server"
     },
     {
@@ -37030,8 +37030,8 @@
     },
     {
       "bestand": "server/kern/marketing/support.js",
-      "bytes": 3191,
-      "sha256": "d063769bf946f791e07726f8b7363b89a9a469fc27da6e319e10e1233a65bcac",
+      "bytes": 4017,
+      "sha256": "fd20a430bd7da579bf0fae3a9463632f90c9077139727dfd1d1c1d431403f81e",
       "groep": "server"
     },
     {
@@ -37042,8 +37042,8 @@
     },
     {
       "bestand": "server/kern/marketing/vorm.js",
-      "bytes": 5925,
-      "sha256": "c28a45f1e79de5d8597a243f0ad5095f31cf197f9d37ad375b91bf3d17b64644",
+      "bytes": 6048,
+      "sha256": "3d8f8822c9e5edff240645e2b7f1b7079f811976f709dbf64b98fb3eb5364b22",
       "groep": "server"
     },
     {
@@ -46894,8 +46894,8 @@
     },
     {
       "bestand": "server/lib/keten.js",
-      "bytes": 9493,
-      "sha256": "b645e27b6c9251fdd58fe55b6f1ed32ad14a0272bbf46ef9e97d97fbc7f70160",
+      "bytes": 9398,
+      "sha256": "657eb0af507566dbc303abffdac7a565c515b340725c6c01cb337c0cbd836847",
       "groep": "server"
     },
     {
@@ -47242,8 +47242,8 @@
     },
     {
       "bestand": "server/lib/mutatiecontracten-finance.js",
-      "bytes": 3090,
-      "sha256": "ff488acd9800e9820af1114e81e07a851c3efeff885ca85d0c818341ae2943c8",
+      "bytes": 3402,
+      "sha256": "db6742c21c7a3f87b2c83bceeda9c08083b5cb40f1de435deedcec8b556e3ac7",
       "groep": "server"
     },
     {
@@ -48034,8 +48034,8 @@
     },
     {
       "bestand": "server/lib/mutatiecontracten.js",
-      "bytes": 9508,
-      "sha256": "65aade22151b1f6a2807694b34a7dcafa406c7b71c1b973e2e317928c4f39b8c",
+      "bytes": 9391,
+      "sha256": "a580b7151e7ae93a100292870cf71c3f9a99e44e2c1cc6e15fe183534a24e8db",
       "groep": "server"
     },
     {
@@ -48970,8 +48970,8 @@
     },
     {
       "bestand": "server/opzet/kanalentoegang-afdelingen.js",
-      "bytes": 3428,
-      "sha256": "3442ea2ecfad72ecee78779a9b8dc6d07ca1aab00b2b9b70c359053c73929079",
+      "bytes": 6570,
+      "sha256": "1f36ac2a2ebae47ff93ba80b3b2edb5755c8f7daf3c7c8d1ae2ec5d72120a036",
       "groep": "server"
     },
     {
@@ -49420,8 +49420,8 @@
     },
     {
       "bestand": "server/opzet/routetoegang.js",
-      "bytes": 3687,
-      "sha256": "44c6c068ebe3f1529c1332d2ea06a60db559a5f2e3e20e5c4ecddd0505772d1f",
+      "bytes": 3720,
+      "sha256": "1affd84643555ba2dc62f17b8554c189f13aadd93858b0a8f83040d12960bfd8",
       "groep": "server"
     },
     {
@@ -53236,14 +53236,14 @@
     },
     {
       "bestand": "server/routes/supplier/marketing-uitgangen.js",
-      "bytes": 7226,
-      "sha256": "ebc9b146bb6cf4560a5c1c891789a57fcae817ad2870371f04e262ad9c876c2b",
+      "bytes": 8055,
+      "sha256": "833397787f1445847f2416d7f37c64ee75edba52468efc2ae1f02edd8173b3c7",
       "groep": "server"
     },
     {
       "bestand": "server/routes/supplier/marketing.js",
-      "bytes": 6351,
-      "sha256": "f0343f64d2e8104745a06dc6dacc5a8d6dd58711e5211f18d67c85e82b2fa289",
+      "bytes": 6507,
+      "sha256": "e145dd2fa43e2a49c28bfbeb471cfd0aeb86e7ad4058e5838c2382206f13e0d5",
       "groep": "server"
     },
     {
@@ -66364,14 +66364,14 @@
     },
     {
       "bestand": "test/marketing-routes.test.js",
-      "bytes": 15159,
-      "sha256": "96e79d27c7ab09dc0c836400ec6bdd7f1d26675c2dfef509d41c92da2cfa5a92",
+      "bytes": 17870,
+      "sha256": "dfdd0a911b1ef9d9bf84049ed6a35f36dd716c2125e484708d23a8f3385af251",
       "groep": "test"
     },
     {
       "bestand": "test/marketing-support.test.js",
-      "bytes": 6179,
-      "sha256": "87fedcb74d15d6d1ac4c8a178208e3aebbcdf144137c597ee6b1402e3d64b8ce",
+      "bytes": 13333,
+      "sha256": "d9dfbc22906c363b535b8e457c0369121c4c9e92d617aa12384ba0dfb58e297b",
       "groep": "test"
     },
     {
@@ -77788,7 +77788,7 @@
     },
     "(root)": {
       "bestanden": 423,
-      "bytes": 113708321
+      "bytes": 113503528
     },
     ".evidence": {
       "bestanden": 1,
@@ -77848,7 +77848,7 @@
     },
     "public": {
       "bestanden": 2353,
-      "bytes": 58671828
+      "bytes": 58672027
     },
     "screenshots": {
       "bestanden": 3,
@@ -77860,7 +77860,7 @@
     },
     "server": {
       "bestanden": 5247,
-      "bytes": 29628614
+      "bytes": 29635325
     },
     "storeapps": {
       "bestanden": 16,
@@ -77868,7 +77868,7 @@
     },
     "test": {
       "bestanden": 3762,
-      "bytes": 35629900
+      "bytes": 35639765
     }
   },
   "paginas": [
@@ -190792,7 +190792,211 @@
       "bewijs": {
         "dsBrowsercontract": "test/leverancier-marketing-ds.e2e.js",
         "appwerkt": [],
-        "experience": [],
+        "experience": [
+          {
+            "acceptanceRequirements": [
+              "acceptance:link:rtmail:8380a54c223ba9db317e92538d7ccd792a71c1402539db8056ee6351005a0998",
+              "acceptance:link:rtmail:b6db559437d8d9eac9aca0bd89fd4f9ed6a23f2e2c8976ea982e81d1a677533d",
+              "acceptance:link:sitemaker:393cb6efde611d8d996afab9086f5469432910d90aa25f29bd29ee980f9021a7",
+              "acceptance:link:sitemaker:9493af3abea1635b9ef7c6001f8a3a6da03db26b86b4fe5f3f7d989b178f0e5e"
+            ],
+            "dimensions": {
+              "accessibility": {
+                "proven": 0,
+                "required": 42,
+                "status": "NOT_TESTED"
+              },
+              "adaptability": {
+                "proven": 0,
+                "required": 20,
+                "status": "NOT_TESTED"
+              },
+              "composition": {
+                "proven": 0,
+                "required": 40,
+                "status": "NOT_TESTED"
+              },
+              "continuity": {
+                "configurationCoverage": [
+                  {
+                    "blockers": [],
+                    "mappedCellCount": 0,
+                    "missingCellCount": 96,
+                    "reason": "CONFIGURATION_CELLS_MISSING",
+                    "requiredCellCount": 96,
+                    "requirement": "destination",
+                    "status": "NOT_TESTED",
+                    "version": 1
+                  }
+                ],
+                "proven": 0,
+                "required": 35,
+                "status": "NOT_TESTED"
+              },
+              "fluidity": {
+                "proven": 0,
+                "required": 26,
+                "status": "NOT_TESTED"
+              },
+              "human-quality": {
+                "proven": 0,
+                "required": 19,
+                "status": "NOT_TESTED"
+              },
+              "identity": {
+                "proven": 0,
+                "required": 7,
+                "status": "NOT_TESTED"
+              },
+              "restraint": {
+                "proven": 0,
+                "required": 45,
+                "status": "NOT_TESTED"
+              }
+            },
+            "id": "screen:/apps/leverancier-marketing.html",
+            "logicalAppIds": [],
+            "owner": {
+              "afbouw": {
+                "rationale": "Marketingbalie van de zaak: niets gaat naar buiten zonder akkoord van de manager; uitvoering loopt via De Salon, RTMAIL en de website-maker, zonder tweede publicatieweg.",
+                "riskClass": "sensitive",
+                "scenarioFamilies": [
+                  "communication",
+                  "content"
+                ],
+                "sceneFamily": "Command",
+                "workFunctions": [
+                  "link:rtmail",
+                  "link:sitemaker"
+                ],
+                "workPackages": [
+                  "P0",
+                  "P1",
+                  "P2",
+                  "P4",
+                  "P5",
+                  "P6",
+                  "P7"
+                ]
+              },
+              "capability": "zaak.marketing",
+              "doel": "De manager van een zaak legt het merkdossier vast, laat agents voorstellen schrijven en keurt elk voorstel goed voordat het naar buiten gaat.",
+              "doelgroep": "zaak",
+              "rol": "eigenaar"
+            },
+            "profile": "interface",
+            "qualificationPlan": {
+              "acceptanceRequirements": [
+                "acceptance:link:rtmail:8380a54c223ba9db317e92538d7ccd792a71c1402539db8056ee6351005a0998",
+                "acceptance:link:rtmail:b6db559437d8d9eac9aca0bd89fd4f9ed6a23f2e2c8976ea982e81d1a677533d",
+                "acceptance:link:sitemaker:393cb6efde611d8d996afab9086f5469432910d90aa25f29bd29ee980f9021a7",
+                "acceptance:link:sitemaker:9493af3abea1635b9ef7c6001f8a3a6da03db26b86b4fe5f3f7d989b178f0e5e"
+              ],
+              "budgets": [
+                "sensitive:mobile-small",
+                "sensitive:mobile-large",
+                "sensitive:tablet",
+                "sensitive:desktop"
+              ],
+              "criteria": [
+                "purpose",
+                "task-lifecycle",
+                "truth",
+                "authorization",
+                "data-minimization",
+                "persistence-recovery",
+                "interaction",
+                "visual-identity",
+                "accessibility",
+                "performance",
+                "human-comprehension",
+                "evidence-integrity"
+              ],
+              "evidenceContracts": [
+                "browser-state-trace",
+                "scope-and-impact",
+                "human-observation",
+                "domain-state-readback",
+                "recovery-trace",
+                "provider-confirmation",
+                "authorization-negative",
+                "privacy-storage-audit",
+                "visual-review",
+                "accessibility-observation",
+                "performance-samples",
+                "execution-integrity"
+              ],
+              "missingAcceptanceFunctions": [],
+              "premiumExperienceChecks": [
+                "novice-task",
+                "expert-efficiency",
+                "informed-decision",
+                "safe-resumption",
+                "coherent-trust"
+              ],
+              "proofRoute": "scripts/experience-coverage.js --gate",
+              "qualification": "NOT_TESTED",
+              "riskClass": "sensitive",
+              "scenarios": [
+                "communication-execute",
+                "communication-negative",
+                "communication-recover",
+                "communication-understand",
+                "content-execute",
+                "content-negative",
+                "content-recover",
+                "content-understand"
+              ],
+              "sceneFamily": "Command",
+              "status": "CONTRACT_DEFINED",
+              "workFunctions": [
+                "link:rtmail",
+                "link:sitemaker"
+              ],
+              "workPackages": [
+                "P0",
+                "P1",
+                "P2",
+                "P4",
+                "P5",
+                "P6",
+                "P7"
+              ]
+            },
+            "route": "/apps/leverancier-marketing.html",
+            "scope": {
+              "devices": "coverage-contract#devices + signature.additionalDevices",
+              "profile": "interface",
+              "states": "coverage-contract#states + signature.additionalStates"
+            },
+            "signature": {
+              "source": "experience-architecture/signatures.json",
+              "status": "DECLARED",
+              "value": {
+                "composition": "Marketing gebruikt een rustige taakcompositie met één herkenbaar inhoudelijk zwaartepunt. Heritage en de centrale RTG-componenten beheren typografie, ruimte, status en bediening; werk en professionele uitvoering bepaalt de inhoudelijke hiërarchie. Laden, leegte, fout, onzekerheid en herstel blijven afzonderlijk leesbaar zonder lokale parallelle stijllaag.",
+                "humanTasks": [
+                  "Voer zonder Rahul de hoofdtaak van Marketing uit: De manager van een zaak legt het merkdossier vast, laat agents voorstellen schrijven en keurt elk voorstel goed voordat het naar buiten gaat. Controleer beginstand, bewuste handeling, serverbevestiging en herstel na een fout of onderbreking.",
+                  "Gebruik Marketing op mobiel en desktop met toetsenbord, schermlezer, 200% tekst en reduced motion. Beoordeel vindbaarheid, rust, begrijpelijkheid, touchdoelen, focusherstel en het onderscheid tussen wachten, leegte, succes en fout."
+                ],
+                "identity": "WorkOS · Marketing. Een herkenbaar RTG-scherm voor werk en professionele uitvoering, met Heritage als centrale visuele basis en status die niet uitsluitend van kleur, beeld of beweging afhangt.",
+                "interactionDensity": "balanced",
+                "interactions": [
+                  {
+                    "id": "screen-001",
+                    "label": "← Zaak"
+                  },
+                  {
+                    "id": "screen-002",
+                    "label": "Uw zaak"
+                  }
+                ],
+                "motion": "Marketing gebruikt de bestaande centrale motion- en overgangscontracten. Openen, sluiten, terugkeren, fout en herstel behouden focus en context; reduced motion houdt dezelfde informatie en bediening zonder decoratieve beweging. Navigatie of herladen mag geen mutatie herhalen en geen invoer stilzwijgend verliezen.",
+                "purpose": "De manager van een zaak legt het merkdossier vast, laat agents voorstellen schrijven en keurt elk voorstel goed voordat het naar buiten gaat."
+              }
+            },
+            "world": "work"
+          }
+        ],
         "actueelDoorlopen": false
       },
       "behandeling": "DS verfijnen; functionele en visuele acceptatie uitvoeren"
@@ -406906,7 +407110,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-20",
-      "commit": "eef8b499e"
+      "commit": "ec03fb54d"
     },
     "bronnen": {
       "schermroutes": {
@@ -484201,11 +484405,11 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "e93eba84d31ca1c551177efa33f53d07eabc6ca77bffff7379807edcacf47a57",
+      "sourceHash": "01d388e4c0a4cb12e641c5508829da274c7200759b46c4dfaa5acc6db40148e8",
       "summary": {
         "dimensions": {
           "proven": 0,
-          "total": 3360
+          "total": 3368
         },
         "logicalApps": {
           "proven": 0,
@@ -484213,7 +484417,7 @@
         },
         "screens": {
           "proven": 0,
-          "total": 316
+          "total": 317
         }
       },
       "status": "NOT_TESTED"

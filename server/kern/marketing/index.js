@@ -1,0 +1,42 @@
+/* ============================================================================
+   HET MARKETINGTEAM VAN EEN ZAAK -- een laag in WorkOS (MARKETING.md).
+
+   Drie dingen zijn nieuw: het merkdossier (./dossier.js), de marketingbalie
+   (./balie.js) de marketingochtend
+   (./ochtend.js), een lezing zonder eigen opslag, en de draaiboeken voor nurture
+   en win-back (./draaiboeken.js) met de aanmeldingen (./aanmelding.js). De eerste agents staan in
+   ./agents.js, de Repurposer in ./hergebruik.js, de Search-afdeling in ./vindbaar.js,
+   en de Analytics Loop in ./analyse.js. De Finance-afdeling (./finance.js)
+   legt haar voorstellen op dezelfde balie, net als Support (./support.js). De agents van het team zijn geen
+   apps maar voorstelmakers: zij leggen een voorstel op de balie, en wie het
+   uitvoert is de bestaande eigenaar van de uitgang. Die eigenaar wordt
+   aangereikt (`uitgangen`), niet opgehaald -- zie de kop van ./balie.js. */
+'use strict';
+
+/* De hashketen van het huis wordt hier aangereikt aan het journaal (./journaal.js). */
+const keten = require('../../lib/keten');
+
+module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron }) => {
+  const journaal = require('./journaal')({ db, keten });
+  const dossier = require('./dossier')({ db, save, schoon, journaal });
+  const aanmelding = require('./aanmelding')({ db, save });
+  /* De balie vraagt de ontvangers pas bij goedkeuren; de draaiboeken staan daarom
+     na de balie en worden hier laat gebonden. */
+  let draaiboeken = null;
+  const balie = require('./balie')({ db, save, schoon, dossier, uitgangen, journaal,
+    ontvangers: (code, regel) => (draaiboeken ? draaiboeken.ontvangers(code, regel) : []) });
+  const agents = require('./agents')({ schoon, dossier, balie });
+  const ochtend = require('./ochtend')({ balie, cijfers });
+  draaiboeken = require('./draaiboeken')({ schoon, dossier, balie, aanmelding, klanten });
+  const repurposer = require('./hergebruik')({ dossier, balie, agents });
+  /* De Search-afdeling leest de site en de zoektellingen door `web` (MARKETING.md par. 3.5). */
+  const vindbaar = require('./vindbaar')({ dossier, balie, web });
+  /* De Analytics Loop (MARKETING.md par. 0.7): wat een goedgekeurd voorstel opleverde. */
+  const analyse = require('./analyse')({ balie, salon });
+  /* De Finance-afdeling (MARKETING.md par. 6.5) op dezelfde balie. */
+  const finance = require('./finance')({ dossier, balie, bron: financeBron });
+  /* De Support-afdeling (MARKETING.md par. 6.4): antwoorden op gastchats,
+     het zaakpostvak en Werk OS-tickets. */
+  const support = require('./support')({ dossier, balie, bronnen: supportBron });
+  return { dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance, support };
+};

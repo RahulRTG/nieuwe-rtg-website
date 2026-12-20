@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-10T11:00:33.330Z",
-    "commit": "24d8e44b7",
+    "op": "2026-12-19T02:10:22.074Z",
+    "commit": "7cd2cc4b9",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 3,
     "instrument": "scripts/edgedekking.js",
-    "node": "v24.18.0"
+    "node": "v22.23.5"
   },
   "uitleg": "Per scherm onder public/apps: welke velden van het Edge-contract het scherm publiceert, gemeten in een echte browser via window.RTGEdgeBlikveld.lees(), als vers lid met een RTG Pass en getekende overeenkomst, op 390x844 (touch), elk scherm in een eigen lege browsercontext. 'ja' = er staat een waarde (lees herkomst erbij: context valt terug op de documenttitel); 'nvt' = de body verklaart met data-rtg-edge-nvt-<veld>=reden dat het veld hier niet bestaat; 'na-openen' = de body verklaart met data-rtg-edge-na-openen-<veld>=reden dat het pas na openen ontstaat (telt nooit als ja); een reden per veld, en zonder reden of met beide verklaringen 'nee'. De redenen staan per scherm in redenen. zelf telt alleen de herkomsten uit ZELF in scripts/edgedekking.js. De stand bij binnenkomst: er wordt niets aangeklikt. Waarden worden niet bewaard, alleen of er een is (de redenen zijn wat het scherm in zijn eigen HTML verklaart, geen sessiewaarden). geen-blikveld draagt de eerste ontbrekende schakel van de laadketen, in de pagina nagelezen. Wat in de volle ronde (vier tegelijk) geen blikveld had, niet tot rust kwam of een veld verloor, is daarna los herhaald en die uitslag telt; eersteRonde zegt wat de volle ronde zag als dat anders was. gebreken in de telling = op hoeveel schermen.",
   "sessie": "lid",
@@ -12758,6 +12758,81 @@
       "gebreken": [],
       "stabiel": true
     },
+    "/apps/leverancier-marketing.html": {
+      "status": "gemeten",
+      "http": 200,
+      "velden": {
+        "identiteit": "nee",
+        "wereld": "ja",
+        "context": "ja",
+        "object": "nee",
+        "activiteit": "nee",
+        "presence": "nee",
+        "voortzetting": "nee",
+        "hoofdactie": "nvt",
+        "trust": "nee"
+      },
+      "herkomst": {
+        "identiteit": "geen",
+        "wereld": "route",
+        "context": "document",
+        "object": "geen",
+        "activiteit": "geen",
+        "presence": "geen",
+        "voortzetting": "geen",
+        "hoofdactie": "geen",
+        "trust": "geen"
+      },
+      "acties": {
+        "RTGAdaptief": {
+          "totaal": 0,
+          "perStaat": {
+            "AFWEZIG": 0,
+            "GEBLOKKEERD": 0,
+            "BESCHIKBAAR": 0,
+            "LOPEND": 0
+          },
+          "zonderStaat": 0,
+          "gezagBekend": 0,
+          "geblokkeerdZonderWaarom": 0,
+          "gevolg": {
+            "bekend": 0,
+            "onvolledig": 0,
+            "onbekend": 0,
+            "zonder": 0
+          },
+          "herstelBekend": 0,
+          "metGewicht": 0,
+          "metGebreken": 0
+        },
+        "edge-compat": {
+          "totaal": 0,
+          "perStaat": {
+            "AFWEZIG": 0,
+            "GEBLOKKEERD": 0,
+            "BESCHIKBAAR": 0,
+            "LOPEND": 0
+          },
+          "zonderStaat": 0,
+          "gezagBekend": 0,
+          "geblokkeerdZonderWaarom": 0,
+          "gevolg": {
+            "bekend": 0,
+            "onvolledig": 0,
+            "onbekend": 0,
+            "zonder": 0
+          },
+          "herstelBekend": 0,
+          "metGewicht": 0,
+          "metGebreken": 0
+        }
+      },
+      "gebreken": [],
+      "stabiel": true,
+      "redenen": {
+        "hoofdactie": "een werkscherm met een handeling per voorstel: elk voorstel op de balie heeft zijn eigen goedkeuren, aanpassen en afwijzen, en dossier en agent zijn aparte taken; er is geen handeling voor het hele scherm"
+      }
+    },
     "/apps/leverancier-rtmail.html": {
       "status": "gemeten",
       "http": 200,
@@ -21256,10 +21331,10 @@
     }
   },
   "telling": {
-    "schermen": 316,
-    "metBlikveld": 286,
+    "schermen": 317,
+    "metBlikveld": 287,
     "perStatus": {
-      "gemeten": 286,
+      "gemeten": 287,
       "geen-blikveld": 1,
       "omgeleid": 29,
       "fout": 0
@@ -21274,13 +21349,13 @@
       "identiteit": {
         "ja": 0,
         "zelf": 0,
-        "nee": 286,
+        "nee": 287,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30
       },
       "wereld": {
-        "ja": 285,
+        "ja": 286,
         "zelf": 0,
         "nee": 1,
         "nvt": 0,
@@ -21288,7 +21363,7 @@
         "zonderMeting": 30
       },
       "context": {
-        "ja": 286,
+        "ja": 287,
         "zelf": 83,
         "nee": 0,
         "nvt": 0,
@@ -21298,7 +21373,7 @@
       "object": {
         "ja": 0,
         "zelf": 0,
-        "nee": 284,
+        "nee": 285,
         "nvt": 0,
         "na-openen": 2,
         "zonderMeting": 30
@@ -21306,7 +21381,7 @@
       "activiteit": {
         "ja": 0,
         "zelf": 0,
-        "nee": 286,
+        "nee": 287,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30
@@ -21314,7 +21389,7 @@
       "presence": {
         "ja": 0,
         "zelf": 0,
-        "nee": 286,
+        "nee": 287,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30
@@ -21322,7 +21397,7 @@
       "voortzetting": {
         "ja": 0,
         "zelf": 0,
-        "nee": 286,
+        "nee": 287,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30
@@ -21331,14 +21406,14 @@
         "ja": 87,
         "zelf": 82,
         "nee": 196,
-        "nvt": 3,
+        "nvt": 4,
         "na-openen": 0,
         "zonderMeting": 30
       },
       "trust": {
         "ja": 0,
         "zelf": 0,
-        "nee": 286,
+        "nee": 287,
         "nvt": 0,
         "na-openen": 0,
         "zonderMeting": 30

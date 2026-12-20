@@ -1,0 +1,158 @@
+/* Het marketingscherm van een zaak (MARKETING.md par. 4), door een echte
+   browser tegen een echte server; geen API-stubs.
+
+   Wat hier vast moet staan: een manager kan zonder de API het merkdossier
+   vastleggen, een agent laten schrijven en een voorstel goedkeuren, en pas dan
+   staat er iets op De Salon. Een medewerker zonder managerrecht ziet de uitleg
+   van de server en geen formulier. Het scherm draagt alleen het ontwerpsysteem. */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
+const { decodeer, PAD } = require('../server/middleware/stijlbundel-rij');
+const pw = laadPlaywright(), skip = geenBrowser(pw);
+const ROUTE = '/apps/leverancier-marketing.html';
+let srv, browser, manager, kok, dataDir;
+
+async function post(pad, body, auth) {
+  const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json',
+    ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(body || {}) });
+  return { status: r.status, body: await r.json() };
+}
+async function open(auth, width = 390) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await ctx.addInitScript(t => { if (t) localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, auth);
+  const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  await page.goto(srv.base + ROUTE, { waitUntil: 'domcontentloaded' });
+  return { ctx, page, fouten };
+}
+async function alleenOntwerpsysteem(page) {
+  const hrefs = await page.evaluate(() => [...document.styleSheets].map(s => s.href).filter(Boolean));
+  for (const h of hrefs) {
+    const u = new URL(h), paden = u.pathname === PAD ? decodeer(u.searchParams.get('f')) : [u.pathname];
+    for (const p of paden) assert.match(p, /^\/(ds|fonts)\//, 'geen erfenisblad: ' + p);
+  }
+  assert.equal(await page.locator('html').getAttribute('data-ds'), '1');
+  for (const width of [390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const m = await page.evaluate(() => ({ breed: innerWidth, inhoud: document.documentElement.scrollWidth }));
+    assert.ok(m.inhoud <= m.breed, 'geen overloop op ' + width + ': ' + JSON.stringify(m));
+  }
+  await page.setViewportSize({ width: 390, height: 900 });
+}
+
+test.before(async () => {
+  if (skip) return;
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-leverancier-marketing-ds-'));
+  srv = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_AI_UIT: '1', SMTP_URL: '', RTG_DATA_DIR: dataDir } });
+  browser = await pw.chromium.launch(browserOpties(pw));
+  const roster = (await post('/api/supplier/roster', { code: 'KIKUNOI' })).body;
+  const man = roster.staff.find(s => s.role === 'manager');
+  const mw = roster.staff.find(s => s.role !== 'manager');
+  manager = (await post('/api/supplier/login', { code: 'KIKUNOI', staffId: man.id, pin: '1234' })).body.token;
+  kok = (await post('/api/supplier/login', { code: 'KIKUNOI', staffId: mw.id, pin: '5678' })).body.token;
+  assert.ok(manager && kok);
+});
+test.after(async () => {
+  try { if (browser) await browser.close(); }
+  finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
+
+test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Salon', { skip }, async () => {
+  const { ctx, page, fouten } = await open(manager);
+  try {
+    await page.waitForFunction(() => /Nog geen merkdossier/.test(document.querySelector('#dossierStand').textContent));
+    await alleenOntwerpsysteem(page);
+    /* de ochtend staat bovenaan; bereik, boekingen en omzet zijn gemeten en zeggen wat ze niet tellen */
+    await page.waitForFunction(() => /Alles loopt/.test(document.querySelector('#ochtendTitel').textContent));
+    assert.match(await page.locator('[data-regel="omzet"]').textContent(), /betaald, zonder wat werd terugbetaald/);
+    assert.match(await page.locator('[data-regel="bereik"]').textContent(), /De Salon wordt niet per dag geteld/);
+    assert.doesNotMatch(await page.locator('[data-regel="omzet"]').textContent(), /Niet na te kijken/);
+    /* het draaiboek telt, en noemt geen namen: nog niemand meldde zich aan */
+    await page.waitForFunction(() => /van de 0 aangemelde klanten/.test(document.querySelector('#dbTelling').textContent));
+    /* vindbaarheid: deze zaak heeft nog geen site, dus de SEO Writer staat uit en het scherm zegt waarom */
+    await page.waitForFunction(() => /nog geen website/.test(document.querySelector('#vbStand').textContent));
+    assert.equal(await page.locator('#vbVoorstel').isDisabled(), true);
+    /* zonder dossier kan geen agent schrijven: de knop staat uit */
+    assert.equal(await page.locator('#agentSchrijf').isDisabled(), true);
+
+    await page.locator('#dosVorm').selectOption('u');
+    await page.locator('#dosUitgangen [data-uitgang="salon"]').click();
+    assert.equal(await page.locator('#dosUitgangen [data-uitgang="salon"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('#dosUitgangen [data-uitgang="extern"]').click();
+    assert.equal(await page.locator('#dosUitgangen [data-uitgang="extern"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('#dosNiet').fill('goedkoop');
+    await page.locator('#dosBewaar').click();
+    await page.waitForFunction(() => /Versie 1/.test(document.querySelector('#dossierStand').textContent));
+
+    const voor = (await post('/api/supplier/salon/stats', {}, manager)).body;
+    await page.locator('#agentId').selectOption('post');
+    assert.equal(await page.locator('#agentUitgang').inputValue(), 'salon');
+    await page.locator('#agentOnderwerp').fill('Nieuw wintermenu');
+    await page.locator('#agentKern').fill('Vanaf vrijdag serveren wij zeven gangen rond de winterbiet.');
+    await page.locator('#agentSchrijf').click();
+    await page.waitForSelector('[data-voorstel] textarea.concept');
+    assert.match(await page.locator('#balieStand').textContent(), /1 voorstel wacht/);
+
+    /* een concept dat een eigen niet-woord raakt, gaat niet langs de balie */
+    const concept = page.locator('[data-voorstel] textarea.concept').first();
+    await concept.fill('Nieuw wintermenu, en goedkoop ook.');
+    await page.getByRole('button', { name: 'Goedkeuren' }).click();
+    await page.waitForFunction(() => /tegen een regel/.test(document.querySelector('#melding').textContent));
+    assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), voor.posts || 0);
+
+    await page.locator('[data-voorstel] textarea.concept').first().fill('Nieuw wintermenu: zeven gangen rond de winterbiet.');
+    await page.getByRole('button', { name: 'Goedkeuren' }).click();
+    await page.waitForFunction(() => /Goedgekeurd/.test(document.querySelector('#balie').textContent));
+    assert.match(await page.locator('#balie').textContent(), /geplaatst op De Salon/);
+    assert.match(await page.locator('#balieStand').textContent(), /keten klopt/);
+    assert.match(await page.locator('[data-regel="wacht"]').textContent(), /Er wacht niets/);
+    const na = (await post('/api/supplier/salon/stats', {}, manager)).body;
+    assert.equal((na.posts || 0), (voor.posts || 0) + 1);
+    /* wat het opleverde: de geplaatste post wordt geteld, zonder namen */
+    await page.waitForFunction(() => /0 likes, 0 reacties op De Salon/.test(document.querySelector('#analyse').textContent));
+
+    /* de Repurposer maakt er twee externe varianten van, en verstuurt niets */
+    await page.getByRole('button', { name: 'Hergebruik voor andere uitgangen' }).click();
+    await page.waitForFunction(() => /2 nieuwe voorstellen liggen op de balie/.test(document.querySelector('#melding').textContent));
+    assert.match(await page.locator('#balieStand').textContent(), /2 voorstellen wachten/);
+    assert.match(await page.locator('#balie').textContent(), /Formaat: kort bericht \(tot 280 tekens\)/);
+
+    /* Finance: beide agents antwoorden in woorden en voeren niets uit */
+    await page.getByRole('button', { name: 'Herinneringen voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen nieuwe herinneringen/.test(document.querySelector('#finStand').textContent));
+    await page.getByRole('button', { name: 'Betalingen koppelen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen nieuwe koppelingen/.test(document.querySelector('#finStand').textContent));
+    const fin = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'facturen');
+    assert.ok(fin.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'finance voert niets uit zonder goedkeuring');
+    if (fin.length) assert.match(await page.locator('#balie').textContent(), /Finance/);
+
+    /* Support: de agent antwoordt in woorden en verstuurt niets */
+    await page.getByRole('button', { name: 'Antwoorden voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie|Niemand wacht op een antwoord/.test(document.querySelector('#supStand').textContent));
+    const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => ['gastchat', 'postvak', 'tickets'].includes(v.uitgang));
+    assert.ok(sup.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'support verstuurt niets zonder goedkeuring');
+    assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+test('medewerker zonder managerrecht ziet de uitleg van de server en geen formulier', { skip }, async () => {
+  const { ctx, page, fouten } = await open(kok);
+  try {
+    await page.waitForSelector('#main .ds-status');
+    assert.equal(await page.locator('#dosBewaar').count(), 0);
+    assert.equal(await page.locator('#agentSchrijf').count(), 0);
+    assert.deepEqual(fouten.filter(f => !/403/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+test('zonder zaaksessie blijft de inloggrens zichtbaar', { skip }, async () => {
+  const { ctx, page, fouten } = await open(null);
+  try {
+    await page.waitForSelector('.ds-status.inlog');
+    await alleenOntwerpsysteem(page);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});

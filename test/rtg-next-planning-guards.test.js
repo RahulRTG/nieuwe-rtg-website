@@ -19,8 +19,8 @@ function reject(change,match) {
   return errors;
 }
 
-test('de huidige 316 schermen en 114 functies hebben planningdekking zonder bewijsclaim',()=>{
-  assert.equal(baseline.screens.length,316);
+test('de huidige 317 schermen en 114 functies hebben planningdekking zonder bewijsclaim',()=>{
+  assert.equal(baseline.screens.length,317);
   assert.equal(baseline.inventory.length,114);
   assert.deepEqual(planning.validate(baseline),[]);
   const linked=new Set();
@@ -123,14 +123,14 @@ test('een aliascyclus of verdwenen aliasbestemming blokkeert',()=>{
   },/OWNER_MISSING/);
 });
 
-test('bestaande publieke en DS-eigenaars buiten de 316 blijven geldig en ongewijzigd',()=>{
+test('bestaande publieke en DS-eigenaars buiten de 317 blijven geldig en ongewijzigd',()=>{
   const model=fixture(),publicRows=Object.entries(model.owners.schermen).filter(([route])=>!route.startsWith('apps/'));
   assert.ok(publicRows.length>0);
   const before=JSON.stringify(publicRows);
   const errors=planning.validate(model);
   assert.equal(errors.some(error=>/ORPHAN_SCREEN_RECORD|CANONICAL_OWNER_MISMATCH/.test(error)),false);
   assert.equal(JSON.stringify(Object.entries(model.owners.schermen).filter(([route])=>!route.startsWith('apps/'))),before);
-  assert.equal(model.screens.length,316,'publieke eigenaarrecords voegen geen apps toe aan deze inventaris');
+  assert.equal(model.screens.length,317,'publieke eigenaarrecords voegen geen apps toe aan deze inventaris');
 });
 
 for(const [name,change] of [

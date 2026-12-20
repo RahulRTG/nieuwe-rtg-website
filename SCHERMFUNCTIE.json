@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-20",
-    "commit": "c3459fbe"
+    "commit": "a8ce346b7"
   },
   "bronnen": {
     "schermroutes": {
@@ -2198,7 +2198,7 @@
     },
     {
       "script": "public/ds/shell.js",
-      "schermen": 67
+      "schermen": 68
     },
     {
       "script": "public/shared/adaptief/grammatica.js",
@@ -2308,6 +2308,7 @@
   "indexBestanden": [
     "public/apps/app-main.js",
     "public/apps/foundation/sw.js",
+    "public/apps/kantoor.html",
     "public/ds/contract.json",
     "public/shared/handelingindex.json",
     "public/shared/interface/workspace-world-catalog.js",
@@ -2320,9 +2321,9 @@
     "server/kern/wereldroutes/work.js"
   ],
   "totaal": {
-    "schermen": 328,
+    "schermen": 329,
     "aliassen": 20,
-    "zonderServer": 51,
+    "zonderServer": 52,
     "zonderInkomend": 3,
     "overlapParen": 23,
     "titelbotsingen": 1,
@@ -2647,8 +2648,8 @@
         "/api/meet"
       ],
       "zonderServer": false,
-      "inkomend": 32,
-      "inIndex": 5,
+      "inkomend": 31,
+      "inIndex": 6,
       "inkomendVan": [
         "public/apps/attenties.html",
         "public/apps/command.js",
@@ -2878,8 +2879,8 @@
         "/api/zorgprofiel"
       ],
       "zonderServer": false,
-      "inkomend": 216,
-      "inIndex": 3,
+      "inkomend": 215,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/agenda.html",
         "public/apps/appstore-dossier.html",
@@ -3323,10 +3324,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 6,
-      "inIndex": 2,
+      "inkomend": 5,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/overheid-loketten.js",
         "server/kern/bureau/plattegrond.js",
@@ -3378,12 +3378,11 @@
         "/api/bestanden"
       ],
       "zonderServer": false,
-      "inkomend": 14,
-      "inIndex": 5,
+      "inkomend": 13,
+      "inIndex": 6,
       "inkomendVan": [
         "public/apps/command.js",
         "public/apps/command/command-02.js",
-        "public/apps/kantoor.html",
         "public/apps/werkruimte.html",
         "public/apps/wonen.js",
         "public/shared/randen.js",
@@ -3392,7 +3391,8 @@
         "server/kern/appcatalogus-rijen/deel1b.js",
         "server/kern/appgids-data/deel6.js",
         "server/kern/kantoorwereld.js",
-        "server/kern/objectlaag/caps.js"
+        "server/kern/objectlaag/caps.js",
+        "server/kern/werkplek-kantoren-bovenbouw.js"
       ]
     },
     {
@@ -3621,11 +3621,10 @@
         "/api/browser"
       ],
       "zonderServer": false,
-      "inkomend": 9,
-      "inIndex": 8,
+      "inkomend": 8,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
-        "public/apps/kantoor.html",
         "public/apps/sitemaker.html",
         "public/apps/zaakweb.html",
         "public/shared/randen.js",
@@ -4039,10 +4038,9 @@
         "/api/onderneming"
       ],
       "zonderServer": false,
-      "inkomend": 6,
-      "inIndex": 2,
+      "inkomend": 5,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "public/apps/onderneming.html",
         "public/apps/werk/bedrijfsprofiel.js",
         "server/kern/appgids-data/deel7.js",
@@ -4170,13 +4168,12 @@
         "/api/rtgone"
       ],
       "zonderServer": false,
-      "inkomend": 11,
-      "inIndex": 8,
+      "inkomend": 10,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/command.js",
         "public/apps/command/command-02.js",
-        "public/apps/kantoor.html",
         "public/apps/office/voorzijde.js",
         "public/apps/project-room-dossier.js",
         "public/apps/rtgone-voorzijde.js",
@@ -4207,10 +4204,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
-      "inIndex": 2,
+      "inkomend": 2,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel3.js",
         "server/kern/defensie/index.js"
       ]
@@ -4302,10 +4298,9 @@
         "/api/doos"
       ],
       "zonderServer": false,
-      "inkomend": 2,
-      "inIndex": 2,
+      "inkomend": 1,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel2.js"
       ]
     },
@@ -8156,10 +8151,9 @@
         "/api/gemeente"
       ],
       "zonderServer": false,
-      "inkomend": 2,
-      "inIndex": 2,
+      "inkomend": 1,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/overheid-loketten.js"
       ]
     },
@@ -8197,10 +8191,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 2,
-      "inIndex": 2,
+      "inkomend": 1,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/overheid-loketten.js"
       ]
     },
@@ -8232,10 +8225,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 2,
-      "inIndex": 2,
+      "inkomend": 1,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/overheid-loketten.js"
       ]
     },
@@ -8294,10 +8286,9 @@
         "/api/stream"
       ],
       "zonderServer": false,
-      "inkomend": 3,
-      "inIndex": 2,
+      "inkomend": 2,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appcatalogus-rijen/deel1b.js",
         "server/kern/appgids-data/deel6.js"
       ]
@@ -8528,11 +8519,10 @@
       ],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 4,
-      "inIndex": 3,
+      "inkomend": 3,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/horeca.html",
-        "public/apps/kantoor.html",
         "public/shared/horeca-enterprise.js",
         "server/kern/appgids-data/deel10.js"
       ]
@@ -8562,11 +8552,10 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 4,
-      "inIndex": 3,
+      "inkomend": 3,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/horeca.html",
-        "public/apps/kantoor.html",
         "public/shared/horeca-enterprise.js",
         "server/kern/appgids-data/deel10.js"
       ]
@@ -8592,11 +8581,10 @@
       ],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 4,
-      "inIndex": 3,
+      "inkomend": 3,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/horeca.html",
-        "public/apps/kantoor.html",
         "public/shared/horeca-enterprise.js",
         "server/kern/appgids-data/deel10.js"
       ]
@@ -8622,11 +8610,10 @@
       ],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 4,
-      "inIndex": 3,
+      "inkomend": 3,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/horeca.html",
-        "public/apps/kantoor.html",
         "public/shared/horeca-enterprise.js",
         "server/kern/appgids-data/deel10.js"
       ]
@@ -8652,11 +8639,10 @@
       ],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 4,
-      "inIndex": 3,
+      "inkomend": 3,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/horeca.html",
-        "public/apps/kantoor.html",
         "public/shared/horeca-enterprise.js",
         "server/kern/appgids-data/deel10.js"
       ]
@@ -8682,11 +8668,10 @@
       ],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 4,
-      "inIndex": 3,
+      "inkomend": 3,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/horeca.html",
-        "public/apps/kantoor.html",
         "public/shared/horeca-enterprise.js",
         "server/kern/appgids-data/deel10.js"
       ]
@@ -8712,11 +8697,10 @@
       ],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 4,
-      "inIndex": 3,
+      "inkomend": 3,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/horeca.html",
-        "public/apps/kantoor.html",
         "public/shared/horeca-enterprise.js",
         "server/kern/appgids-data/deel10.js"
       ]
@@ -8814,8 +8798,8 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 15,
-      "inIndex": 7,
+      "inkomend": 14,
+      "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-23a.js",
         "public/apps/horeca-bar.html",
@@ -8828,7 +8812,7 @@
         "public/apps/horeca-hotel.html",
         "public/apps/horeca-pda.html",
         "public/apps/horeca-vloer.html",
-        "public/apps/kantoor.html"
+        "public/shared/horeca-enterprise.js"
       ]
     },
     {
@@ -9241,10 +9225,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 2,
-      "inIndex": 2,
+      "inkomend": 1,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel8.js"
       ]
     },
@@ -9295,10 +9278,9 @@
         "/api/muziek"
       ],
       "zonderServer": false,
-      "inkomend": 6,
-      "inIndex": 2,
+      "inkomend": 5,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "public/apps/muziek.html",
         "public/apps/zaal.html",
         "server/kern/appcatalogus-rijen/deel1b.js",
@@ -9564,11 +9546,10 @@
         "/api/les"
       ],
       "zonderServer": false,
-      "inkomend": 4,
-      "inIndex": 2,
+      "inkomend": 3,
+      "inIndex": 3,
       "inkomendVan": [
         "public/apps/foundation/school.html",
-        "public/apps/kantoor.html",
         "public/apps/schoolpartner.html",
         "server/kern/appgids-data/deel3.js"
       ]
@@ -9641,10 +9622,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
-      "inIndex": 3,
+      "inkomend": 2,
+      "inIndex": 4,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel2b.js",
         "server/kern/werkplek-kantoren-bovenbouw.js"
       ]
@@ -9682,6 +9662,31 @@
         "public/apps/leverancier.js",
         "public/apps/leverancier/leverancier-57.js",
         "server/kern/appgids-data/deel1c.js"
+      ]
+    },
+    {
+      "bestand": "public/apps/leverancier-marketing.html",
+      "url": "/apps/leverancier-marketing.html",
+      "titel": "Marketing van uw zaak",
+      "h1": "Marketing",
+      "soort": "scherm",
+      "aliasNaar": null,
+      "wereld": [],
+      "rollen": [],
+      "schrijft": "nee",
+      "schil": [
+        "public/ds/shell.js"
+      ],
+      "paden": [],
+      "schilPaden": [],
+      "domeinen": [],
+      "zonderServer": true,
+      "inkomend": 3,
+      "inIndex": 4,
+      "inkomendVan": [
+        "public/apps/leverancier.js",
+        "public/apps/leverancier/leverancier-57.js",
+        "server/kern/appgids-data/deel2b.js"
       ]
     },
     {
@@ -9742,10 +9747,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 2,
-      "inIndex": 3,
+      "inkomend": 1,
+      "inIndex": 4,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel2b.js"
       ]
     },
@@ -9779,8 +9783,8 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 30,
-      "inIndex": 4,
+      "inkomend": 31,
+      "inIndex": 5,
       "inkomendVan": [
         "public/apps/app-main/app-main-24b.js",
         "public/apps/appstore-uitgever.html",
@@ -9791,9 +9795,9 @@
         "public/apps/ghost.html",
         "public/apps/handel.html",
         "public/apps/hardware-pda.html",
-        "public/apps/kantoor.html",
         "public/apps/leverancier-aanvragen.html",
-        "public/apps/leverancier-aanvragen.js"
+        "public/apps/leverancier-aanvragen.js",
+        "public/apps/leverancier-commerce.html"
       ]
     },
     {
@@ -10191,11 +10195,10 @@
         "/api/member"
       ],
       "zonderServer": false,
-      "inkomend": 3,
-      "inIndex": 7,
+      "inkomend": 2,
+      "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel1b.js"
       ]
     },
@@ -10234,11 +10237,10 @@
         "/api/concern"
       ],
       "zonderServer": false,
-      "inkomend": 3,
-      "inIndex": 7,
+      "inkomend": 2,
+      "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel12b.js"
       ]
     },
@@ -10410,11 +10412,10 @@
         "/api/member"
       ],
       "zonderServer": false,
-      "inkomend": 10,
-      "inIndex": 8,
+      "inkomend": 9,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
-        "public/apps/kantoor.html",
         "public/apps/magnaat-kantoor.html",
         "public/shared/randen.js",
         "public/shared/randen/01-laden.js",
@@ -10619,10 +10620,9 @@
         "/api/kmar"
       ],
       "zonderServer": false,
-      "inkomend": 4,
-      "inIndex": 3,
+      "inkomend": 3,
+      "inIndex": 4,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "public/apps/luchthaven.html",
         "server/kern/appgids-data/deel3.js",
         "server/kern/marechaussee-ai.js"
@@ -10881,10 +10881,9 @@
         "/api/office"
       ],
       "zonderServer": false,
-      "inkomend": 3,
-      "inIndex": 2,
+      "inkomend": 2,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/zaken-en-web.js",
         "server/kern/werkplek-kantoren-onderbouw.js"
       ]
@@ -11429,12 +11428,11 @@
         "/api/notities"
       ],
       "zonderServer": false,
-      "inkomend": 10,
-      "inIndex": 3,
+      "inkomend": 9,
+      "inIndex": 4,
       "inkomendVan": [
         "public/apps/command.js",
         "public/apps/command/command-02.js",
-        "public/apps/kantoor.html",
         "public/apps/werkruimte.html",
         "public/shared/interface/world-desktop-frame.js",
         "public/shared/interface/world-desktop-frame/01.js",
@@ -11477,8 +11475,8 @@
         "/api/werkplek"
       ],
       "zonderServer": false,
-      "inkomend": 25,
-      "inIndex": 8,
+      "inkomend": 24,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/bestanden/app.js",
@@ -11488,10 +11486,10 @@
         "public/apps/foundation/index.html",
         "public/apps/foundation/os-bestuur.html",
         "public/apps/foundation/os-veld.html",
-        "public/apps/kantoor.html",
         "public/apps/kantoren.html",
         "public/apps/leverancier.js",
-        "public/apps/leverancier/leverancier-57.js"
+        "public/apps/leverancier/leverancier-57.js",
+        "public/apps/personeel-office.js"
       ]
     },
     {
@@ -11572,12 +11570,11 @@
         "/api/onderneming"
       ],
       "zonderServer": false,
-      "inkomend": 8,
-      "inIndex": 8,
+      "inkomend": 7,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/concern.html",
-        "public/apps/kantoor.html",
         "public/apps/saloon/acties.js",
         "public/shared/randen.js",
         "public/shared/randen/01-laden.js",
@@ -11838,10 +11835,9 @@
         "/api/rtgid"
       ],
       "zonderServer": false,
-      "inkomend": 5,
-      "inIndex": 2,
+      "inkomend": 4,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/overheid-loketten.js",
         "server/kern/berichten/index.js",
         "server/kern/comm/bronnen.js",
@@ -11887,11 +11883,10 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 6,
-      "inIndex": 2,
+      "inkomend": 5,
+      "inIndex": 3,
       "inkomendVan": [
         "public/apps/belastingkantoor.html",
-        "public/apps/kantoor.html",
         "public/apps/rechtbank.html",
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/overheid-loketten.js",
@@ -11962,10 +11957,9 @@
         "/api/pakket"
       ],
       "zonderServer": false,
-      "inkomend": 2,
-      "inIndex": 2,
+      "inkomend": 1,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel5.js"
       ]
     },
@@ -11997,11 +11991,10 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 5,
-      "inIndex": 8,
+      "inkomend": 4,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-23a.js",
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel12.js",
         "server/kern/werkplek-kantoren-bovenbouw.js",
         "server/kern/werkplek-kantoren-onderbouw.js"
@@ -12024,10 +12017,9 @@
       "schilPaden": [],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 4,
-      "inIndex": 2,
+      "inkomend": 3,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "public/apps/kantoren.html",
         "server/kern/appgids-data/deel1b.js",
         "server/kern/appgids-data/deel1c.js"
@@ -12219,8 +12211,8 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 52,
-      "inIndex": 5,
+      "inkomend": 51,
+      "inIndex": 6,
       "inkomendVan": [
         "public/apps/app-main/app-main-24b.js",
         "public/apps/backoffice.js",
@@ -12357,14 +12349,13 @@
         "/api/rtgone"
       ],
       "zonderServer": false,
-      "inkomend": 9,
-      "inIndex": 8,
+      "inkomend": 8,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/command.js",
         "public/apps/command/command-02.js",
         "public/apps/decision-room-besluit.js",
-        "public/apps/kantoor.html",
         "public/apps/rtgone.html",
         "public/apps/werkruimte.html",
         "server/kern/appcatalogus-rijen/deel1b.js",
@@ -12450,10 +12441,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 4,
-      "inIndex": 2,
+      "inkomend": 3,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/overheid-loketten.js",
         "server/kern/overheid/rechtbank-ai.js"
@@ -12478,10 +12468,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 2,
-      "inIndex": 2,
+      "inkomend": 1,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel7.js"
       ]
     },
@@ -12504,10 +12493,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 5,
-      "inIndex": 2,
+      "inkomend": 4,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "public/apps/redactie-pda.html",
         "public/apps/saloon/acties.js",
         "server/kern/appgids-data/deel7.js",
@@ -13013,11 +13001,10 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 4,
-      "inIndex": 2,
+      "inkomend": 3,
+      "inIndex": 3,
       "inkomendVan": [
         "public/apps/belastingkantoor.html",
-        "public/apps/kantoor.html",
         "public/apps/rechtbank.html",
         "server/kern/appgids-data/overheid-loketten.js"
       ]
@@ -13051,12 +13038,11 @@
         "/api/verblijf"
       ],
       "zonderServer": false,
-      "inkomend": 9,
-      "inIndex": 5,
+      "inkomend": 8,
+      "inIndex": 6,
       "inkomendVan": [
         "public/apps/hotels-momenten.js",
         "public/apps/hotels.html",
-        "public/apps/kantoor.html",
         "public/apps/reizen-performance-taxi.js",
         "public/apps/vluchten.html",
         "public/shared/travel-os-config.js",
@@ -13086,10 +13072,9 @@
         "/api/office"
       ],
       "zonderServer": false,
-      "inkomend": 4,
-      "inIndex": 3,
+      "inkomend": 3,
+      "inIndex": 4,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "public/apps/routedossier.html",
         "server/kern/appgids-data/besturing-en-verantwoording.js",
         "server/kern/werkplek-kantoren-onderbouw.js"
@@ -13341,12 +13326,11 @@
         "/api/rtgone"
       ],
       "zonderServer": false,
-      "inkomend": 11,
-      "inIndex": 8,
+      "inkomend": 10,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/decision-room.html",
-        "public/apps/kantoor.html",
         "public/apps/project-room-dossier.js",
         "public/apps/project-room.html",
         "public/apps/rtmail-voorzijde-werk.js",
@@ -13402,11 +13386,10 @@
         "/api/onderwijs"
       ],
       "zonderServer": false,
-      "inkomend": 12,
-      "inIndex": 8,
+      "inkomend": 11,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
-        "public/apps/kantoor.html",
         "public/apps/living-world/render.js",
         "public/shared/randen.js",
         "public/shared/randen/01-laden.js",
@@ -13448,13 +13431,12 @@
         "/api/rtgone"
       ],
       "zonderServer": false,
-      "inkomend": 13,
-      "inIndex": 8,
+      "inkomend": 12,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/command.js",
         "public/apps/command/command-02.js",
-        "public/apps/kantoor.html",
         "public/apps/project-room-dossier.js",
         "public/apps/project-room-uitvoering.js",
         "public/apps/project-room.html",
@@ -13462,7 +13444,8 @@
         "public/shared/randen/01-laden.js",
         "server/kern/appgids-data/contact-en-netwerk.js",
         "server/kern/berichten/index.js",
-        "server/kern/werkplek-kantoren-bovenbouw.js"
+        "server/kern/werkplek-kantoren-bovenbouw.js",
+        "server/routes/member/berichten.js"
       ]
     },
     {
@@ -13548,10 +13531,9 @@
         "/api/bestanden"
       ],
       "zonderServer": false,
-      "inkomend": 4,
-      "inIndex": 2,
+      "inkomend": 3,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "public/shared/rtg-heritage-registry.js",
         "server/kern/appcatalogus-rijen/deel1b.js",
         "server/kern/appgids-data/deel9.js"
@@ -13614,11 +13596,10 @@
         "/api/foundation"
       ],
       "zonderServer": false,
-      "inkomend": 5,
-      "inIndex": 2,
+      "inkomend": 4,
+      "inIndex": 3,
       "inkomendVan": [
         "public/apps/foundation/school.html",
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel7b.js",
         "server/school/personeel-inlog.js",
         "server/school/personeelstoegang.js"
@@ -13729,11 +13710,10 @@
         "/api/site"
       ],
       "zonderServer": false,
-      "inkomend": 6,
-      "inIndex": 8,
+      "inkomend": 5,
+      "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
-        "public/apps/kantoor.html",
         "public/shared/randen.js",
         "public/shared/randen/01-laden.js",
         "server/kern/appcatalogus-rijen/deel1b.js",
@@ -14744,11 +14724,10 @@
         "/api/vertegenwoordiging"
       ],
       "zonderServer": false,
-      "inkomend": 4,
-      "inIndex": 7,
+      "inkomend": 3,
+      "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
-        "public/apps/kantoor.html",
         "public/apps/loopbaan.html",
         "server/kern/appgids-data/deel12b.js"
       ]
@@ -14877,10 +14856,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
-      "inIndex": 3,
+      "inkomend": 2,
+      "inIndex": 4,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel1b.js",
         "server/kern/wereld/koppel.js"
       ]
@@ -15119,8 +15097,8 @@
         "/api/werk-leverancier"
       ],
       "zonderServer": false,
-      "inkomend": 25,
-      "inIndex": 7,
+      "inkomend": 24,
+      "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/app-main/app-main-24b.js",
@@ -15130,10 +15108,10 @@
         "public/apps/foundation/index.html",
         "public/apps/geld.html",
         "public/apps/hardware-pda.html",
-        "public/apps/kantoor.html",
         "public/apps/kosten.html",
         "public/apps/studio-pda.html",
-        "public/apps/zaakkosten.html"
+        "public/apps/zaakkosten.html",
+        "public/images/start/app-schermen/HERKOMST.json"
       ]
     },
     {
@@ -15183,12 +15161,11 @@
       "schilPaden": [],
       "domeinen": [],
       "zonderServer": true,
-      "inkomend": 10,
-      "inIndex": 4,
+      "inkomend": 9,
+      "inIndex": 5,
       "inkomendVan": [
         "public/apps/architect-pda.html",
         "public/apps/hardware-pda.html",
-        "public/apps/kantoor.html",
         "public/apps/kantoren.html",
         "public/apps/studio-pda.html",
         "public/shared/interface/world-presentation.js",
@@ -15330,10 +15307,9 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 2,
-      "inIndex": 2,
+      "inkomend": 1,
+      "inIndex": 3,
       "inkomendVan": [
-        "public/apps/kantoor.html",
         "server/kern/appgids-data/deel8.js"
       ]
     },

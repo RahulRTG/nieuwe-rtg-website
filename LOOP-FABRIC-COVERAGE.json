@@ -12,9 +12,9 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5662,
-    "mutationContracts": 5533,
-    "screens": 328
+    "routes": 5679,
+    "mutationContracts": 5550,
+    "screens": 329
   },
   "classifications": [
     "LOOP_CAPABLE",
@@ -8710,10 +8710,10 @@
         "/api/member"
       ],
       "behaviourEvidence": {
-        "routeCount": 472,
-        "mutationRoutes": 471,
-        "declaredMutationSemantics": 193,
-        "sourceFileCount": 43,
+        "routeCount": 474,
+        "mutationRoutes": 473,
+        "declaredMutationSemantics": 195,
+        "sourceFileCount": 44,
         "kernelDependencyCount": 203,
         "screenCount": 27,
         "sourceFiles": [
@@ -8734,7 +8734,7 @@
           "server/routes/member/bureau.js",
           "server/routes/member/lifestyle.js"
         ],
-        "sourceFilesOmitted": 27,
+        "sourceFilesOmitted": 28,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -16689,10 +16689,10 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1045,
-        "mutationRoutes": 1044,
-        "declaredMutationSemantics": 355,
-        "sourceFileCount": 209,
+        "routeCount": 1060,
+        "mutationRoutes": 1059,
+        "declaredMutationSemantics": 370,
+        "sourceFileCount": 210,
         "kernelDependencyCount": 180,
         "screenCount": 40,
         "sourceFiles": [
@@ -16713,7 +16713,7 @@
           "server/routes/journalistiek.js",
           "server/routes/kantoorpakket-formaten.js"
         ],
-        "sourceFilesOmitted": 193,
+        "sourceFilesOmitted": 194,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",

@@ -182,6 +182,46 @@ function samenvoegingTussen(doc, job, dl, tot, d, bestand, wat, weiger) {
   return blok;
 }
 
+/* WAT EEN JOB OP ZIJN MACHINE ZET (herstelronde 4). De keten installeert in
+   toetsscherf en schermen met apt coturn en espeak-ng (en in toetsscherf ook
+   libxml2-utils en redis-server). test/lib/coturn.js zakt in CI als turnserver
+   ontbreekt, en slaat zijn toetsen lokaal over: een been dat hier zonder dat
+   programma draait, is een andere handeling (zes rtc-relaytoetsen overgeslagen
+   waar de keten ze afdwingt), terwijl het hier gelijkAan heette. Nu eist de
+   laag die de benen van zo'n job draait, elk programma dat die job installeert
+   (`programma:<naam>`, gepeild door voorzieningStaat in scripts/ci-lokaal.js):
+   zonder zakt de laag en draait er niets van, zoals in de keten de job zakt.
+   Welk programma een pakket levert, staat in PROGRAMMA. Een pakket dat daar
+   niet staat, een inrichting onder een voorwaarde, of een andere regel met
+   sudo of apt weigert, en dan laadt de Slotsuite niet. Alleen de
+   Microsoft-bron van apt uitzetten (een bron, geen programma) en de
+   systeemdienst van een net geinstalleerd pakket uitzetten mogen erbij. */
+const PROGRAMMA = Object.freeze({ 'libxml2-utils': 'xmllint', 'redis-server': 'redis-server', coturn: 'turnserver', 'espeak-ng': 'espeak-ng' });
+const APT_BRON = ['for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do',
+  'if [ -f "$source" ]; then', 'sudo mv "$source" "${source}.disabled"', 'fi', 'done'].join('\n');
+const PAKKET = '[a-z0-9][a-z0-9.+-]*';
+function inrichtingVan(jobs, weiger) {
+  const eist = new Set();
+  for (const job of jobs) for (const s of (job && job.steps) || []) {
+    if (!s || typeof s.run !== 'string' || !/(?:^|[\s;&|(])(?:sudo|apt-get|apt|dpkg)(?:\s|$)/m.test(s.run)) continue;
+    const regels = s.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
+    if (regels.join('\n') === APT_BRON) continue;
+    if (s.if !== undefined || s['continue-on-error'] !== undefined) weiger('de inrichting ' + JSON.stringify(s.name || regels[0]) + ' staat onder een voorwaarde');
+    const pakketten = [];
+    for (const r of regels) {
+      const m = new RegExp('^sudo apt-get update -qq && sudo apt-get install -y -qq (' + PAKKET + '(?: ' + PAKKET + ')*)$').exec(r);
+      const dienst = new RegExp('^sudo systemctl disable --now (' + PAKKET + ') \\|\\| true$').exec(r);
+      if (m) pakketten.push(...m[1].split(' '));
+      else if (!dienst || !pakketten.includes(dienst[1])) weiger('de job richt zijn machine in met een regel die de Slotsuite niet volgt: ' + r);
+    }
+    for (const p of pakketten) {
+      if (!Object.prototype.hasOwnProperty.call(PROGRAMMA, p)) weiger('de job installeert het pakket ' + p + ', en de Slotsuite weet niet welk programma het levert');
+      eist.add('programma:' + PROGRAMMA[p]);
+    }
+  }
+  return [...eist].sort();
+}
+
 /* DE TOEGANKELIJKHEID IN DE VORM VAN DE KETEN, gelezen uit ci.yml en niet
    overgetypt. Daar meet elk been van de job `a11y` zijn deel van de schermen
    (scripts/a11y.js --deel=k/4 --meting=..., met A11Y_STRICT=1) en velt de job
@@ -233,7 +273,7 @@ function a11yVanKeten(tekst, ronde) {
   if (!leest.includes('--delen=' + benen.length)) weiger('--delen van het oordeel is niet het aantal benen (' + benen.length + ')');
   if (!leest.includes(d.path)) weiger('het oordeel leest de map van de download niet');
   stappen.push(['a11y-oordeel', [NODE, [script, ...verplaats(leest, d.path, path.join(ronde, d.path))], W.stapOmgeving(oordeel)], gelijkAan(oordeel)]);
-  return { vers: [path.join(ronde, d.path)], stappen };
+  return { vers: [path.join(ronde, d.path)], stappen, eist: inrichtingVan([jobs[wacht], jobs[oordeel.job]], weiger) };
 }
 
 /* DE SCHERMTOETSEN EN HUN OORDEEL IN DE VORM VAN DE KETEN, net zo gelezen. In
@@ -302,7 +342,8 @@ function schermenVanKeten(tekst, ronde) {
   const blok = samenvoegingTussen(doc, jobs[oordeel.job], dl, tot, d, JOURNAAL, 'het oordeel', weiger);
   stappen.push(['schermjournaal samenvoegen', ['bash', ['-e', '-c', blok], {}, ronde]]);
   stappen.push(['schermdekking', [NODE, [oordeel.doel, '--lees', path.join(ronde, JOURNAAL)], W.stapOmgeving(oordeel)], gelijkAan(oordeel)]);
-  return { vers: [path.join(ronde, d.path), path.join(ronde, JOURNAAL), path.join(ronde, 'schermduur')], stappen, duurmetingen };
+  return { vers: [path.join(ronde, d.path), path.join(ronde, JOURNAAL), path.join(ronde, 'schermduur')], stappen, duurmetingen,
+    eist: inrichtingVan([jobs[wacht], jobs[oordeel.job]], weiger) };
 }
 
 /* DE TESTSUITE IN DE VORM VAN DE KETEN, en de twee meters die haar journaal
@@ -475,7 +516,9 @@ function toetsenVanKeten(tekst, ronde) {
     ...m.lees.flatMap(p => ['--lees', lokaalVan(p)]),
     ...(m.schrijf ? ['--schrijf', '--naar', attributie] : [])], W.stapOmgeving(m.g)], gelijkAan(m.g)]);
   return { vers: [...vers], stappen, duren, duurmetingen, benen: benenUit, journaal: samengevoegd,
-    meters: { vers: [attributie], stappen: metingen, job: J, journalen: Object.fromEntries([...bronnen.keys()].map(p => [p, lokaalVan(p)])) } };
+    eist: inrichtingVan([...new Set(benenUit.map(b => b.job))].map(j => jobs[j]).concat([V]), weiger),
+    meters: { vers: [attributie], stappen: metingen, job: J, journalen: Object.fromEntries([...bronnen.keys()].map(p => [p, lokaalVan(p)])),
+      eist: inrichtingVan([jobs[J]], weiger) } };
 }
 /* DE DEKKINGSVLOER IN DE VORM VAN DE KETEN (stap 15). In ci.yml draait de job
    `test-volledig` scripts/dekkingsvloer.js --scherven 4 op de map waar een
@@ -627,7 +670,7 @@ function vloerVanKeten(tekst, ronde, toetsen) {
   const spec = { ronde, doel, samen: m.download.samen, artefacten };
   stappen.push(['dekking ophalen', [NODE, ['-e', `require(${JSON.stringify(JOBGRAAF)}).opdracht(process.argv[1])`, JSON.stringify(spec)], {}]]);
   stappen.push(['dekkingsvloer', [NODE, [VLOER, ...args, '--map', doel], W.stapOmgeving(g)], gelijkAan(g)]);
-  return { vers: [doel], stappen };
+  return { vers: [doel], stappen, eist: inrichtingVan([job], weiger) };
 }
 
 /* DE POSTGRESQL-TOETSEN IN DE VORM VAN DE KETEN (eigenaarsbesluit D6, 20
@@ -700,7 +743,7 @@ function postgresVanKeten(tekst, ronde) {
   if (buiten) weiger(buiten);
   const duur = path.join(ronde, 'pg.toetsduur');
   const blok = [...regels.slice(0, -1), 'exec "$0" "$@"'].join('\n');
-  return { diensten, vers: [duur], duur, duurmetingen: [{ job: g.job, been: null, pad: duur, bestand: inWerkruimte[1] }],
+  return { diensten, vers: [duur], duur, duurmetingen: [{ job: g.job, been: null, pad: duur, bestand: inWerkruimte[1] }], eist: inrichtingVan([job], weiger),
     grens: (Number(job['timeout-minutes']) || 360) * 60000,
     stappen: [['PostgreSQL-toetsen', ['bash', ['-e', '-c', blok, NODE, PGTOETSEN, ...args],
       Object.assign({}, env, { RTG_TOETSDUUR: duur, PATH: path.dirname(NODE) + path.delimiter + (process.env.PATH || '') })], gelijkAan(g)]] };
@@ -815,7 +858,8 @@ function veranderbereikVanKeten(tekst, ronde, lagen) {
   }
   if (woorden.filter(w => w === '$' + naam).length !== 1 || !args.includes('--lees')) weiger('de meter leest niet de journalen en een keer de duurmetingen');
   const uit = path.join(ronde, 'veranderbereik');
-  return { vers: [uit], stappen: [['veranderbereik', [NODE, [VERANDERBEREIK, ...args], Object.assign({}, env, { RTG_VERANDERBEREIK_MAP: uit })], gelijkAan(g)]] };
+  return { vers: [uit], eist: inrichtingVan([job], weiger),
+    stappen: [['veranderbereik', [NODE, [VERANDERBEREIK, ...args], Object.assign({}, env, { RTG_VERANDERBEREIK_MAP: uit })], gelijkAan(g)]] };
 }
 
 const CI_YML = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8');
@@ -830,6 +874,12 @@ const VB = veranderbereikVanKeten(CI_YML, RONDE, { toetsen: TOETSEN, pg: PG, sch
 const KWALIFICATIE = require('./kwalificatie').lokaalRoute(WORTEL,
   { GITHUB_SHA: 'HEAD', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true });
 
+/* `eist` van een laag: wat zij zelf vraagt, en daarna wat de jobs van haar
+   benen met apt installeren (inrichtingVan). Leeg is geen eis. */
+function eisVan(...lijsten) {
+  const eist = [...new Set(lijsten.flat())];
+  return eist.length ? { eist } : {};
+}
 const LAGEN = [
   { id: 'bouw', naam: 'DE BOUW', hard: true, bouw: true },
   { id: 'poorten', naam: 'DE POORTEN', hard: true, stappen: [
@@ -848,7 +898,7 @@ const LAGEN = [
      een eigen runner geeft. Daarna de dekkingsvloer over hun lcov
      (vloerVanKeten), en, net als in test-volledig erna, de samenvoeging van de
      journalen; die is de laatste stap van toetsenVanKeten. */
-  { id: 'tests', naam: 'DE TESTSUITE', hard: true, vers: TOETSEN.vers.concat(DEKKINGSVLOER.vers),
+  { id: 'tests', naam: 'DE TESTSUITE', hard: true, ...eisVan(TOETSEN.eist, DEKKINGSVLOER.eist), vers: TOETSEN.vers.concat(DEKKINGSVLOER.vers),
     stappen: TOETSEN.stappen.slice(0, -1).concat(DEKKINGSVLOER.stappen, TOETSEN.stappen.slice(-1), [
     /* DE TOETS-ROUTEKAART, met de invoer van de ronde hierboven: het
        samengevoegde journaal en de duurmeting van elk been, zoals ci.yml
@@ -865,7 +915,7 @@ const LAGEN = [
      mislukte pull ook. Met --snel overgeslagen, net als de kwalificatie, de
      andere laag met docker. */
   { id: 'postgres', naam: 'DE POSTGRESQL-TOETSEN (met de diensten van de keten)', hard: true, overslaanBijSnel: true,
-    eist: ['docker'], vers: PG.vers, diensten: PG.diensten, grens: PG.grens, stappen: PG.stappen },
+    ...eisVan(['docker'], PG.eist), vers: PG.vers, diensten: PG.diensten, grens: PG.grens, stappen: PG.stappen },
   /* DE KETEN. Wat GitHub straks over deze wijziging zegt, hoort hier al gezegd
      te zijn -- en dat waren vierentwintig poorten die in geen enkele lokale
      ronde stonden (de deltapoort, het verval, het wettenregister, de overleving,
@@ -892,14 +942,14 @@ const LAGEN = [
      A11Y_STRICT nu uit ci.yml (a11yVanKeten), waar hij ook zo staat; dat hij er
      blijft, bewaakt test/ketenlokaal.test.js, en `eist` zakt de laag zonder
      browser hoe dan ook. */
-  { id: 'a11y', naam: 'DE TOEGANKELIJKHEID', hard: true, eist: ['browser'], vers: A11Y.vers, stappen: A11Y.stappen },
+  { id: 'a11y', naam: 'DE TOEGANKELIJKHEID', hard: true, ...eisVan(['browser'], A11Y.eist), vers: A11Y.vers, stappen: A11Y.stappen },
   /* DE SCHERMTOETSEN EN HUN OORDEEL, in de vorm van ci.yml (schermenVanKeten
      hierboven). Hard, met de browser als eis: RTG_E2E_STRICT=1 en
      RTG_EIS_INFRA=browser laten een been zonder browser al zakken, en `eist`
      zakt de laag hoe dan ook. Met --snel overgeslagen, want vijf benen
      schermtoetsen duren uren. De lokale keten draaide ze eerst zelf, als een
      samengevoegde ronde; nu heten ze daar gedekt. */
-  { id: 'schermen', naam: 'DE SCHERMTOETSEN (en hun oordeel)', hard: true, overslaanBijSnel: true, eist: ['browser'],
+  { id: 'schermen', naam: 'DE SCHERMTOETSEN (en hun oordeel)', hard: true, overslaanBijSnel: true, ...eisVan(['browser'], SCHERMEN.eist),
     vers: SCHERMEN.vers, stappen: SCHERMEN.stappen },
   /* DE WAARGENOMEN DEKKING, DE ATTRIBUTIE EN HET VERANDERBEREIK, de job
      `dekking` van ci.yml (toetsenVanKeten en veranderbereikVanKeten hierboven):
@@ -911,6 +961,7 @@ const LAGEN = [
      Met --snel overgeslagen, want zonder de schermlaag is er geen
      schermjournaal, en dan zakt hij op zijn invoer. */
   { id: 'dekking', naam: 'DE WAARGENOMEN DEKKING (de attributie en het veranderbereik)', hard: true, overslaanBijSnel: true,
+    ...eisVan(TOETSEN.meters.eist, VB.eist),
     vers: TOETSEN.meters.vers.concat(VB.vers), stappen: TOETSEN.meters.stappen.concat(VB.stappen) },
   { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, stappen: [
     ['de storm', [NODE, ['scripts/beproeving.js']]]

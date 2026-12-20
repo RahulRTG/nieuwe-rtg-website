@@ -208,6 +208,15 @@ function voorzieningStaat(naam, gat, vers, wortel) {
     /* Een herspeelde job die zelf Rust bouwt (scripts/lib/jobreplay.js). */
     const r = spawnSync('cargo', ['--version'], { encoding: 'utf8', timeout: 20000 });
     uit = r.status === 0 ? { er: true } : { er: false, hoe: 'geen cargo (de Rust-toolchain van motor/)' };
+  } else if (naam.startsWith('programma:')) {
+    /* Een programma dat de keten in de job van een been met apt installeert
+       (scripts/slotsuite.js, inrichtingVan). Gepeild zoals de toetsen het
+       zoeken: op het PATH dat een stap hier meekrijgt, met --version. */
+    const bin = naam.slice(10);
+    const r = /^[A-Za-z0-9][\w.+-]*$/.test(bin)
+      ? spawnSync(bin, ['--version'], { stdio: 'ignore', timeout: 20000, env: require('./lib/kindomgeving').kindOmgeving({ omgeving: {} }) })
+      : { status: null };
+    uit = r.status === 0 ? { er: true } : { er: false, hoe: 'geen ' + bin + ' (de keten installeert het met apt in de job van dit been)' };
   } else if (naam === 'browser') {
     let herkomst = 'geen';
     try { herkomst = require('./lib/scherm').herkomst(); } catch (e) {}

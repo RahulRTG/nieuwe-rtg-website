@@ -166,7 +166,8 @@ const voorzieningCache = new Map();
 const BOOM = naam => naam === 'schone-werkboom' || naam === 'schone-checkout' || naam.startsWith('gitref:');
 function voorzieningStaat(naam, gat, vers, wortel) {
   const w = wortel || WORTEL;
-  const sleutel = naam + (naam === 'postgres' || naam === 'redis' ? '|' + (W.stapOmgeving(gat)[naam === 'postgres' ? 'DATABASE_URL' : 'REDIS_URL'] || '') : '');
+  const sleutel = naam + (naam === 'postgres' || naam === 'redis' ? '|' + (W.stapOmgeving(gat)[naam === 'postgres' ? 'DATABASE_URL' : 'REDIS_URL'] || '') : '') +
+    (naam === 'browser' ? '|' + w : '');
   if (!vers && !BOOM(naam) && voorzieningCache.has(sleutel)) return voorzieningCache.get(sleutel);
   let uit;
   /* Alleen de URL die de STAP zet. De shell van de ontwikkelaar gaat niet
@@ -230,12 +231,34 @@ function voorzieningStaat(naam, gat, vers, wortel) {
       ', en de keten zet ' + wil : 'er staat geen node op het PATH van een stap');
     uit = anders ? { er: false, hoe: anders } : { er: true };
   } else if (naam === 'browser') {
-    let herkomst = 'geen';
-    try { herkomst = require('./lib/scherm').herkomst(); } catch (e) {}
-    uit = herkomst !== 'geen' ? { er: true } : { er: false, hoe: 'geen Chromium (node scripts/browserinstall.js)' };
+    uit = module.exports.vastgelegdeBrowser(w);
   } else uit = { er: true };
   if (!BOOM(naam)) voorzieningCache.set(sleutel, uit);
   return uit;
+}
+
+/* DE BROWSER VAN DE KETEN. De keten zet met npm ci de playwright uit de
+   lockfile neer en haalt daarna de Chromium van die playwright op
+   (scripts/browserinstall.js). Hier telde elke Chromium: een globale
+   playwright met een andere build (op deze machine chromium-1243 naast een
+   gepinde 1259), of de eigen CDP-driver. Een schermtoets of a11y-scan in een
+   andere build is een ander experiment. Nu is de voorziening er alleen als de
+   playwright in node_modules die van de lockfile is en zijn eigen Chromium er
+   staat; dan kiest scripts/lib/scherm.js die ook als eerste. */
+function vastgelegdeBrowser(wortel) {
+  const w = wortel || WORTEL;
+  const lees = (...p) => { try { return JSON.parse(fs.readFileSync(path.join(w, ...p), 'utf8')); } catch (e) { return null; } };
+  const lock = (((lees('package-lock.json') || {}).packages || {})['node_modules/playwright'] || {}).version;
+  const heeft = (lees('node_modules', 'playwright', 'package.json') || {}).version;
+  if (!lock) return { er: false, hoe: 'de lockfile pint geen playwright' };
+  if (heeft !== lock) return { er: false, hoe: 'de playwright in node_modules is ' + (heeft || '(geen)') + ', en de lockfile pint ' + lock + ' (npm ci)' };
+  let pad = null;
+  try { pad = require(require.resolve('playwright', { paths: [w] })).chromium.executablePath(); } catch (e) { /* geen pad */ }
+  if (pad && fs.existsSync(pad)) return { er: true };
+  let elders = 'geen';
+  try { elders = require('./lib/scherm').herkomst(); } catch (e) { /* geen browser */ }
+  return { er: false, hoe: 'de Chromium van playwright ' + lock + ' staat hier niet (' + (pad || 'geen pad') + '; node scripts/browserinstall.js)' +
+    (elders !== 'geen' ? '; wat er wel staat (' + elders + ') is een andere build dan de keten installeert' : '') };
 }
 
 /* De commit waar een ref hier naar wijst, of null. Zonder GIT_-namen uit de
@@ -1103,7 +1126,7 @@ function controle() {
 
 /* De exports EERST: plan() en voerUit() roepen voorzieningStaat, schoneCheckout
    en gitRef via module.exports aan, zodat een toets ze kan vervangen. */
-module.exports = { schoneCheckout, voorzieningStaat, gitRef, plan, voerUit, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
+module.exports = { schoneCheckout, voorzieningStaat, vastgelegdeBrowser, gitRef, plan, voerUit, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns,
   woorden, argsVan, controle, oordeelVan, REGISTER };
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();

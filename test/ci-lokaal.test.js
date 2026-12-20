@@ -1983,3 +1983,35 @@ test('de werkruimte van de runner wordt de wortel, alleen in een waarde waarin e
   const db = W.metWerkruimte(gat({ DATABASE_URL: 'postgresql://x@localhost:5432/x', W: '${{ github.workspace }}' }), '/w/boom');
   assert.deepEqual(db.voorzieningen, ['postgres'], 'de voorzieningen blijven die van de stap');
 });
+
+/* DE BROWSER VAN DE KETEN (herstelronde 4). De keten installeert de Chromium
+   van de playwright die de lockfile pint (npm ci, dan scripts/browserinstall.js).
+   De voorziening `browser` nam hier elke Chromium aan: een globale playwright
+   met een andere build, of de eigen CDP-driver. Een schermtoets of een a11y-scan
+   in een andere build is een ander experiment, ook waar de laag gelijkAan heet.
+   Nu telt alleen de build van de vastgelegde playwright. */
+test('de voorziening browser is de Chromium van de playwright uit de lockfile, en geen andere', () => {
+  const basis = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-browserwortel-'));
+  const wortel = (naam, o) => {
+    const w = path.join(basis, naam);
+    fs.mkdirSync(path.join(w, 'node_modules', 'playwright'), { recursive: true });
+    fs.writeFileSync(path.join(w, 'package-lock.json'), JSON.stringify({ packages: { 'node_modules/playwright': { version: o.lock } } }));
+    if (o.heeft) fs.writeFileSync(path.join(w, 'node_modules', 'playwright', 'package.json'), JSON.stringify({ name: 'playwright', version: o.heeft, main: 'index.js' }));
+    const chrome = path.join(w, 'chromium-' + o.lock, 'chrome');
+    if (o.binary) { fs.mkdirSync(path.dirname(chrome), { recursive: true }); fs.writeFileSync(chrome, ''); }
+    fs.writeFileSync(path.join(w, 'node_modules', 'playwright', 'index.js'),
+      'module.exports = { chromium: { executablePath: () => ' + JSON.stringify(chrome) + ' } };\n');
+    return w;
+  };
+  const staat = w => lokaal.voorzieningStaat('browser', { opdracht: '' }, true, w);
+  try {
+    assert.equal(staat(wortel('goed', { lock: '1.66.0', heeft: '1.66.0', binary: true })).er, true);
+    const anders = staat(wortel('anders', { lock: '1.66.0', heeft: '1.65.0', binary: true }));
+    assert.equal(anders.er, false, 'een playwright buiten de lockfile om');
+    assert.match(anders.hoe, /1\.65\.0.*1\.66\.0/);
+    const zonder = staat(wortel('zonder', { lock: '1.66.0', heeft: '1.66.0', binary: false }));
+    assert.equal(zonder.er, false, 'de gepinde build staat er niet, wat er verder ook staat');
+    assert.match(zonder.hoe, /browserinstall/);
+    assert.equal(staat(wortel('leeg', { lock: '1.66.0', heeft: null, binary: false })).er, false, 'geen playwright in node_modules');
+  } finally { fs.rmSync(basis, { recursive: true, force: true }); }
+});

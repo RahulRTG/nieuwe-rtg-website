@@ -785,3 +785,42 @@ test('10. een cadeaukaart verkopen met dezelfde sleutel geeft EEN kaart, geen tw
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 });
+
+/* De bestelbron levert de levende order vóór save/JSON. Een serialisatie mag
+   ontbrekende inhoud niet stil wegpoetsen voordat de betaaltransactie haar
+   strenge collectiecontract leest. De geldrail zelf wordt hier niet nagebouwd. */
+for (const geval of ['gewone bestelling', 'bevestigde volwassen baliebestelling', 'ongeverifieerde baliewens']) {
+  test('Bestelbron: opslagcontract bij ' + geval, () => {
+    const bevestigd = geval === 'bevestigde volwassen baliebestelling';
+    const ongeverifieerd = geval === 'ongeverifieerde baliewens';
+    const zaak = { code: 'BRON', name: 'Bronzaak', type: 'restaurant', settings: { ordersOpen: true },
+      menu: [{ id: 'm1', name: bevestigd ? 'Drank' : 'Maaltijd', price: 12, publiekePrijs: 12,
+        station: bevestigd ? 'bar' : 'keuken', alcohol: bevestigd, allergens: bevestigd ? ['noten'] : [] }] };
+    const orders = [];
+    const ctx = { db: { data: { orders } }, save() {}, crypto: require('node:crypto'),
+      schoon: (v, n) => String(v || '').slice(0, n), findSupplier: code => code === zaak.code ? zaak : null,
+      ledenPrijs: (publiek, lid) => Math.min(publiek, lid), optieAan: () => false,
+      leeftijdVan: () => 36, geborenVan: () => '1990-01-01', idGeverifieerd: () => !ongeverifieerd,
+      alcoholGrensVan: () => ({ grens: 18, land: 'NL' }), pickupCode: () => 'BRON01',
+      zorgVoor: () => bevestigd ? { allergenen: ['noten'] } : null,
+      ordersVoegToe: order => orders.push(order), openLijnVoor() {}, notifySupplier() {},
+      sseToSupplier() {}, sseToOffice() {} };
+    const { plaatsOrderVoor } = require('../server/kern/lidacties/bestellen')(ctx);
+    const uit = plaatsOrderVoor({ key: 'lid:bron', tier: 'rtg', account: { codename: 'BRONLID' } },
+      { supplierCode: zaak.code, items: [{ id: 'm1', qty: 1 }],
+        naarKassa: bevestigd || ongeverifieerd, allergieAkkoord: bevestigd });
+    assert.equal(uit.ok, true);
+    assert.equal(orders.length, 1);
+    assert.strictEqual(orders[0], uit.order, 'controleer de echte levende produceruitkomst');
+    const contract = require('../server/db/collectie-contract')({ orders: 'lijst' }, () => {});
+    assert.doesNotThrow(() => contract.controleer('orders', orders), 'de nieuwe order is direct opslagbaar');
+    assert.equal(uit.order.total, 12);
+    assert.equal(uit.order.customerKey, 'lid:bron');
+    assert.equal(uit.order.paid, false);
+    assert.equal(uit.order.status, ongeverifieerd ? 'wacht-op-betaling' : 'nieuw');
+    for (const vlag of ['allergieAkkoord', 'aanBalie', 'leeftijdOk']) {
+      if (bevestigd) assert.equal(uit.order[vlag], true, vlag + ': positieve bevestiging blijft behouden');
+      else assert.equal(Object.hasOwn(uit.order, vlag), false, vlag + ': geen onbewezen of ongedefinieerde vlag');
+    }
+  });
+}

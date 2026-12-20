@@ -137,3 +137,72 @@ test('6. de website krijgt het voorstel in zijn concept, De Salon plaatst het', 
   assert.equal(s.uitkomst, 'geplaatst op De Salon');
   assert.equal((await api('/api/supplier/salon/stats', {}, manager)).body.posts, postsVoor + 1, 'een post erbij op De Salon');
 });
+
+async function marketingDossier(uitgangen) {
+  const huidig = await api('/api/supplier/marketing/dossier', {}, manager);
+  assert.equal(huidig.status, 200);
+  const r = await api('/api/supplier/marketing/dossier/zet',
+    { ...DOSSIER, versie: huidig.body.versie, uitgangen }, manager);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+}
+
+test('Marketing: een tweede manager kan geen andere tekst onder een oud akkoord klaarzetten', async () => {
+  await marketingDossier(['rtmail']);
+  const extra = await api('/api/supplier/staff/add', { name: 'Tweede marketingmanager', role: 'manager' }, manager);
+  assert.equal(extra.status, 200, JSON.stringify(extra.body));
+  const login = await api('/api/supplier/login', { code: 'KIKUNOI', staffId: extra.body.staff.id, pin: extra.body.pin });
+  assert.equal(login.status, 200);
+  const tweede = login.body.token;
+  assert.ok(tweede);
+  const v = await api('/api/supplier/marketing/balie/voorstel',
+    { soort: 'mail', uitgang: 'rtmail', concept: 'Het menu voor januari.' }, manager);
+  assert.equal(v.status, 200);
+  const id = v.body.voorstel.id;
+  const lees = async token => (await api('/api/supplier/marketing/balie', {}, token)).body.voorstellen.find(x => x.id === id);
+  const a = await lees(manager), b = await lees(tweede);
+  const aangepast = await api('/api/supplier/marketing/balie/beslis',
+    { id, actie: 'aanpassen', gezienConcept: b.concept, concept: 'Het menu voor februari.' }, tweede);
+  assert.equal(aangepast.status, 200);
+  const postvak = async () => (await api('/api/supplier/rtmail/concepten', {}, manager)).body.concepten;
+  const voor = await postvak();
+  const oud = await api('/api/supplier/marketing/balie/beslis',
+    { id, actie: 'goedkeuren', gezienConcept: a.concept }, manager);
+  assert.deepEqual(await postvak(), voor, 'een akkoord vanuit het oude scherm zet geen ongelezen tekst klaar');
+  assert.equal(oud.status, 409);
+  const actueel = await lees(manager);
+  assert.equal(actueel.status, 'wacht');
+  assert.equal(actueel.concept, 'Het menu voor februari.');
+  const goed = await api('/api/supplier/marketing/balie/beslis',
+    { id, actie: 'goedkeuren', gezienConcept: actueel.concept }, manager);
+  assert.equal(goed.status, 200);
+  const erbij = (await postvak()).filter(x => !voor.some(p => p.id === x.id));
+  assert.deepEqual(erbij.map(x => [x.tekst, x.naar]), [['Het menu voor februari.', '']]);
+});
+
+test('Marketing: een Salon-concept boven 600 tekens wordt niet stil ingekort gepubliceerd', async () => {
+  await marketingDossier(['salon']);
+  const concept = 'Onze keuken werkt met seizoensgroenten. '.repeat(20) + 'Vraag onze bediening naar allergenen.';
+  assert.ok(concept.length > 600 && concept.length < 4000);
+  const v = await api('/api/supplier/marketing/balie/voorstel', { soort: 'post', uitgang: 'salon', concept }, manager);
+  assert.equal(v.status, 200);
+  assert.equal(v.body.voorstel.concept, concept, 'de manager ziet de volledige tekst');
+  const id = v.body.voorstel.id;
+  const posts = async () => (await api('/api/supplier/salon/stats', {}, manager)).body.posts;
+  const voor = await posts();
+  const goed = await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren', gezienConcept: concept }, manager);
+  assert.equal(await posts(), voor, 'er verschijnt geen afgekapt deel van het goedgekeurde concept');
+  assert.equal(goed.status, 422);
+  const bewaard = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find(x => x.id === id);
+  assert.equal(bewaard.status, 'wacht');
+  assert.equal(bewaard.concept, concept);
+  const passend = 'Ons wintermenu is er. Vraag onze bediening naar allergenen.';
+  const kort = await api('/api/supplier/marketing/balie/beslis',
+    { id, actie: 'aanpassen', gezienConcept: bewaard.concept, concept: passend }, manager);
+  assert.equal(kort.status, 200);
+  const gelezen = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find(x => x.id === id);
+  const plaats = await api('/api/supplier/marketing/balie/beslis',
+    { id, actie: 'goedkeuren', gezienConcept: gelezen.concept }, manager);
+  assert.equal(plaats.status, 200);
+  assert.equal(plaats.body.voorstel.uitgevoerd, true);
+  assert.equal(await posts(), voor + 1);
+});

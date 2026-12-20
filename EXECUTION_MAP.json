@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T17:00:32.231Z",
-   "commit": "b6d180294",
+   "op": "2026-12-20T17:19:10.927Z",
+   "commit": "e6936d3c0",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2255,6 +2255,7 @@
      "server/kern/marketing/ochtend.js",
      "server/kern/marketing/pipeline.js",
      "server/kern/marketing/support.js",
+     "server/kern/marketing/teampost.js",
      "server/kern/marketing/uitkomst.js",
      "server/kern/marketing/vindbaar.js",
      "server/kern/marketing/vorm.js",
@@ -4952,6 +4953,7 @@
      "server/routes/supplier/kassa/verkoop.js",
      "server/routes/supplier/ketenchat.js",
      "server/routes/supplier/keuken.js",
+     "server/routes/supplier/marketing-teampost.js",
      "server/routes/supplier/marketing-uitgangen.js",
      "server/routes/supplier/marketing.js",
      "server/routes/supplier/menukaart.js",
@@ -6591,7 +6593,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "64bc88e04666bd8d",
+  "ROUTEBRON.json": "cff7c23cf8d12b97",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6673,10 +6675,10 @@
   }
  },
  "telling": {
-  "capabilities": 5577,
+  "capabilities": 5580,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 54,
+  "zonderHerhaalproef": 57,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -68389,7 +68391,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 150,
+    "regel": 152,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68611,6 +68613,45 @@
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
     "regel": 144,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/support/helpdocs",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing-teampost.js",
+    "regel": 24,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/teampost",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing-teampost.js",
+    "regel": 29,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/teampost/zet",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing-teampost.js",
+    "regel": 35,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

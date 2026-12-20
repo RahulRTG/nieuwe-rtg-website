@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-20T17:00:32.231Z",
-  "commit": "b6d180294",
+  "op": "2026-12-20T17:19:10.927Z",
+  "commit": "e6936d3c0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2253,6 +2253,7 @@
     "server/kern/marketing/ochtend.js",
     "server/kern/marketing/pipeline.js",
     "server/kern/marketing/support.js",
+    "server/kern/marketing/teampost.js",
     "server/kern/marketing/uitkomst.js",
     "server/kern/marketing/vindbaar.js",
     "server/kern/marketing/vorm.js",
@@ -4950,6 +4951,7 @@
     "server/routes/supplier/kassa/verkoop.js",
     "server/routes/supplier/ketenchat.js",
     "server/routes/supplier/keuken.js",
+    "server/routes/supplier/marketing-teampost.js",
     "server/routes/supplier/marketing-uitgangen.js",
     "server/routes/supplier/marketing.js",
     "server/routes/supplier/menukaart.js",
@@ -6599,9 +6601,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5688,
+  "routerRoutes": 5691,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5684,
+  "routerRoutesMetBestand": 5687,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6609,9 +6611,9 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 769,
+  "alleenRouter": 772,
   "alleenBron": 335,
-  "toetsbaarPct": 86.5
+  "toetsbaarPct": 86.4
  },
  "verschillen": [
   {
@@ -11708,6 +11710,9 @@
   "POST /api/supplier/marketing/pipeline/opvolgen",
   "POST /api/supplier/marketing/pipeline/voorbereiding",
   "POST /api/supplier/marketing/support/antwoorden",
+  "POST /api/supplier/marketing/support/helpdocs",
+  "POST /api/supplier/marketing/teampost",
+  "POST /api/supplier/marketing/teampost/zet",
   "POST /api/supplier/marketing/vindbaarheid",
   "POST /api/supplier/marketing/vindbaarheid/voorstel",
   "POST /api/supplier/markt/ai",
@@ -41124,7 +41129,7 @@
   {
    "route": "POST /api/supplier/marketing/agent",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 150,
+   "regel": 152,
    "samengesteld": false
   },
   {
@@ -41227,6 +41232,24 @@
    "route": "POST /api/supplier/marketing/support/antwoorden",
    "bestand": "server/routes/supplier/marketing.js",
    "regel": 144,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/support/helpdocs",
+   "bestand": "server/routes/supplier/marketing-teampost.js",
+   "regel": 24,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/teampost",
+   "bestand": "server/routes/supplier/marketing-teampost.js",
+   "regel": 29,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/teampost/zet",
+   "bestand": "server/routes/supplier/marketing-teampost.js",
+   "regel": 35,
    "samengesteld": false
   },
   {

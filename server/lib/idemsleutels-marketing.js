@@ -18,6 +18,12 @@ const SLEUTELS = {
   'POST /api/supplier/marketing/balie/beslis': { nietIdempotent: true, waarom: STAND },
   'POST /api/supplier/marketing/agent': { nietIdempotent: true,
     waarom: 'elk verzoek is een nieuw voorstel op de balie; een dubbel gaat nergens heen zonder goedkeuring van de manager' },
+  'POST /api/supplier/marketing/draaiboek': { leest: true },
+  'POST /api/member/zaakpost': { leest: true },
+  'POST /api/supplier/marketing/draaiboek/start': { nietIdempotent: true,
+    waarom: 'starten dient een nieuw voorstel in op de balie; een dubbel gaat nergens heen zonder goedkeuring van de manager' },
+  'POST /api/member/zaakpost/zet': { nietIdempotent: true,
+    waarom: 'aan- of afmelden is een eindstand die de motor zelf zet; een teruggespeeld antwoord zou een stand melden die het lid intussen veranderd kan hebben' },
 };
 
 module.exports = { SLEUTELS };

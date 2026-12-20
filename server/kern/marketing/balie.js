@@ -34,7 +34,7 @@ const crypto = require('crypto');
 const { datum } = require('../../lib/klok');
 const V = require('./vorm');
 
-module.exports = ({ db, save, schoon, dossier, uitgangen, journaal }) => {
+module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/balie', bezit: { marketingbalie: 'kaart' } });
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
   const uit = uitgangen || {};
@@ -50,7 +50,9 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal }) => {
       journaal: journaal ? journaal.stand(code) : null };
   }
 
-  function voorstel(code, body, door) {
+  /* `intern` komt alleen van een draaiboek (./draaiboeken.js), nooit uit een
+     verzoek: daarop staat de regel die bij het verzenden wordt geteld. */
+  function voorstel(code, body, door, intern) {
     const b = body || {};
     const d = dossier.huidig(code);
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
@@ -71,6 +73,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal }) => {
       status: 'wacht', op: datum().toISOString(), door: scho(door, 80) || 'manager',
       treffers: V.toets(concept, d), uitgevoerd: false
     };
+    if (intern && intern.regel) v.regel = intern.regel;
     rij.push(v);
     noteer(code, v, 'voorstel', v.door);
     save();
@@ -114,7 +117,9 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal }) => {
     v.besluit = { door: wie, op: datum().toISOString() };
     const overdracht = typeof uit[v.uitgang] === 'function' ? uit[v.uitgang] : null;
     if (overdracht) {
-      const r = overdracht(code, v, ctx) || {};
+      /* Een draaiboek telt zijn ontvangers NU, op het moment van goedkeuren:
+         wie zich intussen afmeldde, valt eruit (MARKETING.md par. 3.2). */
+      const r = overdracht(code, v, v.regel ? { ...(ctx || {}), ontvangers: ontvangers ? ontvangers(code, v.regel) : [] } : ctx) || {};
       v.uitgevoerd = !!r.ok;
       v.uitkomst = r.ok ? (scho(r.uitkomst, 200) || null) : null;
       v.uitgangReden = r.ok ? null : scho(r.error || 'de uitgang weigerde', 200);

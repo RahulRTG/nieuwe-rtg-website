@@ -55,6 +55,28 @@
     </div>
   </section>
 
+  <section class="ds-sectie" id="draaiboekSectie" aria-labelledby="draaiboekKop">
+    <h2 class="ds-label" id="draaiboekKop">Draaiboeken</h2>
+    <p class="ds-meta">Een draaiboek is een regel, geen lijst: wie erin valt wordt geteld op het moment dat u goedkeurt. Alleen klanten die zich zelf voor uw post aanmeldden, tellen mee. U ziet een aantal, nooit namen.</p>
+    <div class="ds-velden">
+      <div class="ds-veldgroep">
+        <label class="ds-veldlabel">Draaiboek
+          <select class="ds-invoer" id="dbId">
+            <option value="winback">Win-back</option>
+            <option value="nurture">Nurture</option>
+          </select></label>
+        <label class="ds-veldlabel" id="dbDagenVeld">Niets gekocht sinds
+          <select class="ds-invoer" id="dbDagen"></select></label>
+      </div>
+      <p class="ds-meta" id="dbTelling" role="status">Laden…</p>
+      <label class="ds-veldlabel">Onderwerp
+        <input class="ds-invoer" id="dbOnderwerp" type="text" maxlength="120"></label>
+      <label class="ds-veldlabel">Kern van de boodschap
+        <textarea class="ds-invoer ds-invoer--tekst" id="dbKern" rows="4" maxlength="1500"></textarea></label>
+      <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="dbStart" type="button" data-ds-actie="Draaiboek op de balie leggen">Draaiboek op de balie leggen</button></div>
+    </div>
+  </section>
+
   <section class="ds-sectie" id="dossierSectie" aria-labelledby="dossierKop">
     <h2 class="ds-label" id="dossierKop">Merkdossier</h2>
     <p class="ds-meta" id="dossierStand">Laden…</p>
@@ -86,6 +108,7 @@
 <script src="/shared/adaptief/register.js"></script>
 <script src="/shared/adaptief/gewicht.js"></script>
 <script src="/shared/adaptief/balkknop.js"></script>
+<script src="/apps/leverancier-marketing-deel2.js"></script>
 <script src="/apps/leverancier-marketing.js"></script>
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>

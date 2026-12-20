@@ -12,6 +12,8 @@
 const AUTH = { klasse: 'AUTHENTICATED' };
 const AF = { door: 'Claude, motor en routes gelezen en beproefd', op: '2026-12-18' };
 const bewijs = (wat) => ({ gemeten: wat, op: '2026-12-18' });
+const AF2 = { door: 'Claude, draaiboeken en aanmelding gelezen en beproefd', op: '2026-12-20' };
+const bewijs2 = (wat) => ({ gemeten: wat, op: '2026-12-20' });
 
 const CONTRACTEN = {
   'POST /api/supplier/marketing/dossier': {
@@ -53,6 +55,33 @@ const CONTRACTEN = {
     waarom: 'Een agent dient alleen een voorstel in op de balie; elk verzoek is een nieuw voorstel. Een dubbel voorstel gaat nergens heen: niets verlaat de balie zonder goedkeuring van de manager, die het tweede afwijst.',
     bewijs: bewijs('test/marketing-kern.test.js 16: een geweigerde agent schept geen marketingbalie; test/marketing-routes.test.js 5'),
     afgetekend: AF
+  },
+  'POST /api/supplier/marketing/draaiboek': {
+    mutatieId: 'supplier.marketing.draaiboek.tellen', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs2('test/marketing-draaiboeken-routes.test.js 2: de zaak ziet een aantal en nooit namen'),
+    nagekeken: 'Claude, 2026-12-20: de handler roept lijst() of tel() aan; die lezen met kijk() uit zaakpost en het klantenboek (alleen codenaam, aantal, laatste), roepen geen save() aan en raken geen bericht of externe dienst. supplierAuth zet de zaak uit het token.',
+    afgetekend: AF2
+  },
+  'POST /api/supplier/marketing/draaiboek/start': {
+    mutatieId: 'supplier.marketing.draaiboek.starten', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'Starten dient alleen een voorstel in op de balie; elk verzoek is een nieuw voorstel. Een dubbel gaat nergens heen: niets verlaat de balie zonder goedkeuring van de manager, die het tweede afwijst.',
+    bewijs: bewijs2('test/marketing-draaiboeken.test.js 5 en test/marketing-draaiboeken-routes.test.js 3: starten verstuurt niets'),
+    afgetekend: AF2
+  },
+  'POST /api/member/zaakpost': {
+    mutatieId: 'member.zaakpost.lezen', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs2('test/marketing-draaiboeken-routes.test.js 1: het lid leest de eigen aanmeldingen'),
+    nagekeken: 'Claude, 2026-12-20: de handler roept alleen vanLid() aan; die leest met kijk() uit zaakpost en roept geen save() aan. De codenaam komt uit de sessie, nooit uit het lijf.',
+    afgetekend: AF2
+  },
+  'POST /api/member/zaakpost/zet': {
+    mutatieId: 'member.zaakpost.zetten', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'PROTECTED',
+    bewijs: bewijs2('test/marketing-draaiboeken.test.js 1: aan of uit zetten is een eindstand; tweemaal dezelfde keuze laat dezelfde stand achter'),
+    afgetekend: AF2
   }
 };
 module.exports = { CONTRACTEN };

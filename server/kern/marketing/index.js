@@ -2,8 +2,9 @@
    HET MARKETINGTEAM VAN EEN ZAAK -- een laag in WorkOS (MARKETING.md).
 
    Drie dingen zijn nieuw: het merkdossier (./dossier.js), de marketingbalie
-   (./balie.js) en de marketingochtend
-   (./ochtend.js), een lezing zonder eigen opslag. De eerste agents staan in
+   (./balie.js) de marketingochtend
+   (./ochtend.js), een lezing zonder eigen opslag, en de draaiboeken voor nurture
+   en win-back (./draaiboeken.js) met de aanmeldingen (./aanmelding.js). De eerste agents staan in
    ./agents.js. De agents van het team zijn geen
    apps maar voorstelmakers: zij leggen een voorstel op de balie, en wie het
    uitvoert is de bestaande eigenaar van de uitgang. Die eigenaar wordt
@@ -13,11 +14,17 @@
 /* De hashketen van het huis wordt hier aangereikt aan het journaal (./journaal.js). */
 const keten = require('../../lib/keten');
 
-module.exports = ({ db, save, schoon, uitgangen }) => {
+module.exports = ({ db, save, schoon, uitgangen, klanten }) => {
   const journaal = require('./journaal')({ db, keten });
   const dossier = require('./dossier')({ db, save, schoon, journaal });
-  const balie = require('./balie')({ db, save, schoon, dossier, uitgangen, journaal });
+  const aanmelding = require('./aanmelding')({ db, save });
+  /* De balie vraagt de ontvangers pas bij goedkeuren; de draaiboeken staan daarom
+     na de balie en worden hier laat gebonden. */
+  let draaiboeken = null;
+  const balie = require('./balie')({ db, save, schoon, dossier, uitgangen, journaal,
+    ontvangers: (code, regel) => (draaiboeken ? draaiboeken.ontvangers(code, regel) : []) });
   const agents = require('./agents')({ schoon, dossier, balie });
   const ochtend = require('./ochtend')({ balie });
-  return { dossier, balie, agents, ochtend };
+  draaiboeken = require('./draaiboeken')({ schoon, dossier, balie, aanmelding, klanten });
+  return { dossier, balie, agents, ochtend, aanmelding, draaiboeken };
 };

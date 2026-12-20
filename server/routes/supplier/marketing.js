@@ -16,7 +16,8 @@ module.exports = (kern, deuren) => {
   const { app, db, save, schoon, supplierAuth, managerOnly } = kern;
   /* De uitgangen (De Salon, RTMAIL, de website) worden hier aangereikt; zie ./marketing-uitgangen.js. */
   const uitgangen = require('./marketing-uitgangen')(kern, deuren);
-  const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen });
+  /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
+  const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code) });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
@@ -46,6 +47,20 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/balie/beslis', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor }));
+  });
+
+  /* De draaiboeken (kern/marketing/draaiboeken.js): de zaak ziet hoeveel leden in
+     een regel vallen, nooit wie. Starten legt een voorstel op de balie; pas de
+     goedkeuring daar verstuurt. */
+  app.post('/api/supplier/marketing/draaiboek', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const b = req.body || {};
+    antwoord(res, b.draaiboek ? marketing.draaiboeken.tel(req.supplier.code, b) : marketing.draaiboeken.lijst(req.supplier.code));
+  });
+
+  app.post('/api/supplier/marketing/draaiboek/start', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.draaiboeken.start(req.supplier.code, req.body, wie(req)));
   });
 
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */

@@ -67,6 +67,8 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     /* de ochtend staat bovenaan en zegt eerlijk dat niet alles na te kijken is */
     await page.waitForFunction(() => /nog niet na te kijken/.test(document.querySelector('#ochtendTitel').textContent));
     assert.match(await page.locator('[data-regel="omzet"]').textContent(), /Niet na te kijken/);
+    /* het draaiboek telt, en noemt geen namen: nog niemand meldde zich aan */
+    await page.waitForFunction(() => /van de 0 aangemelde klanten/.test(document.querySelector('#dbTelling').textContent));
     /* zonder dossier kan geen agent schrijven: de knop staat uit */
     assert.equal(await page.locator('#agentSchrijf').isDisabled(), true);
 

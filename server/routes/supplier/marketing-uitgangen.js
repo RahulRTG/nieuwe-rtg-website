@@ -13,14 +13,19 @@
               lengte, zelfde melding aan de volgers. Staat de Salon uit of is het profiel niet
               compleet, dan weigert hij met die reden.
      rtmail   zet een CONCEPT in het postvak van de zaak. Het verstuurt niets:
-              er zijn nog geen ontvangers (segmenten volgen, MARKETING.md par.
-              3.2), en wie het verstuurt is de manager in RTMAIL.
+              wie het verstuurt is de manager in RTMAIL. ANDERS bij een voorstel
+              van een draaiboek (kern/marketing/draaiboeken.js): de goedkeuring
+              van de manager IS dan het verzenden, aan precies de aangemelde
+              leden die de balie op dat moment telde (`aanroep.ontvangers`), met
+              de vaste afmeldregel eronder. Niemand in de regel: niets verstuurd.
      website  zet een kop en een tekst onder aan het concept van de eerste site
               van de zaak. Het publiceert niets: naar buiten brengen blijft de
               knop van de leiding in de website-maker (routes/zaakweb.js).
 
    De uitkomst zegt welke van die drie er gebeurde, in woorden die kloppen. */
 'use strict';
+
+const { AFMELDREGEL } = require('../../kern/marketing/draaiboeken');
 
 module.exports = (kern, deuren) => {
   /* De smalle ingang uit server/opzet/kanalentoegang.js: alleen een concept,
@@ -59,7 +64,16 @@ module.exports = (kern, deuren) => {
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'geplaatst op De Salon' };
   };
 
-  const mail = (code, v) => {
+  const mail = (code, v, aanroep) => {
+    if (v.regel) {
+      const codenamen = (aanroep && Array.isArray(aanroep.ontvangers)) ? aanroep.ontvangers : [];
+      if (!codenamen.length) return { error: 'niemand valt op dit moment in deze regel; er is niets verstuurd' };
+      const delen = mailDelen(v.concept);
+      const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen });
+      if (r.error) return { error: r.error };
+      if (!r.bezorgd) return { error: 'geen enkel bericht kon worden bezorgd' };
+      return { ok: true, uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten') };
+    }
     const r = zaakKanalen.mailConcept(code, mailDelen(v.concept));
     return r.error ? { error: r.error }
       : { ok: true, uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };

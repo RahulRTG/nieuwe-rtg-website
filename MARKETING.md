@@ -237,6 +237,22 @@ opties, de aanbeveling eerst.
 Met de keuze voor bouwen is ook het besluit genomen dat `CONSOLIDATIE.md`
 vraagt voor een nieuwe laag in WorkOS.
 
+**Aanvulling op 3.2 (20 december 2026).** Bij het bouwen van de draaiboeken
+besliste de eigenaar twee dingen:
+
+- **Alleen na aanmelding.** Een mail van een draaiboek gaat alleen naar een lid
+  dat zich zelf aanmeldde voor post van die zaak, in Mijn Mall onder "Post van
+  zaken". Kopen is geen aanmelding en volgen op De Salon ook niet. Afmelden kan
+  daar altijd, en elke mail zegt dat.
+- **Op verzoek van de manager.** Er is geen planner. De manager start een
+  draaiboek en er komt één voorstel op de balie. Pas bij goedkeuren wordt de
+  regel opnieuw geteld en verstuurd.
+
+Bevinding die hier niet onder valt: de bestaande PR Plus-nieuwsbrief
+(`server/routes/supplier/prplus.js`) mailt de volgers van een zaak op De
+Salon, en ziet volgen dus wél als toestemming. Die is niet aangeraakt; of hij
+dezelfde regel moet volgen, is een apart besluit.
+
 ### 3.1 Publiceren buiten RTG
 
 Het schema post naar TikTok, YouTube, Instagram en LinkedIn. Hier gaat
@@ -332,8 +348,17 @@ pas na een expliciet integratiebesluit.
    Salon, nieuwe aanvragen en de omzet staan er als "niet na te kijken" tot ze
    zijn aangesloten; daarom zegt hij nog nooit "alles loopt". Hij rijdt mee op
    de balie-route en bovenaan het marketingscherm, zonder eigen opslag.*
-5. **Draaiboeken voor nurture en win-back** in `automatisering.js`, als
-   segmentregels volgens par. 3.2.
+5. **Draaiboeken voor nurture en win-back** als segmentregels volgens par. 3.2.
+   *Stand op 20 december 2026: de draaiboeken staan
+   (`server/kern/marketing/draaiboeken.js`), en niet in `automatisering.js`,
+   zoals hier eerst stond. Dat is met opzet: `automatisering.js` doet zijn
+   werk zonder mens, en een draaiboek legt alleen een voorstel op de balie.
+   Win-back is "aangemeld en langer dan 60, 90 of 180 dagen niets gekocht";
+   nurture is "aangemeld en nog nooit of één keer gekocht". De zaak ziet een
+   aantal en nooit wie. Bij goedkeuren gaat de mail via RTMAIL naar wie er DAN
+   in valt, met een afmeldregel erbij. De aanmelding zelf
+   (`server/kern/marketing/aanmelding.js`) bewaart per zaak en per codenaam
+   alleen aan of uit en wanneer.*
 6. **Repurposer**: één goedgekeurd stuk wordt voorstellen voor andere kanalen,
    ook als concept voor externe platforms (par. 3.1).
 7. **Vindbaarheid in de RTG-browser** (par. 3.5).

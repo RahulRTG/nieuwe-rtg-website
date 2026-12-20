@@ -1,0 +1,97 @@
+/* De draaiboeken en de aanmelding tegen een echte server (MARKETING.md par. 3.2
+   en par. 4 stap 5). Twee leden, een zaak:
+     - een lid meldt zich zelf aan en af, alleen voor een bestaande zaak;
+     - de zaak ziet alleen een aantal, de codenamen nooit;
+     - starten verstuurt niets; goedkeuren bezorgt de mail via RTMAIL alleen aan
+       wie aangemeld is, met de afmeldregel eronder;
+     - na afmelden valt niemand meer in de regel en wordt er niets verstuurd;
+     - een medewerker zonder managerrecht krijgt 403.
+   Draai: node --test test/marketing-draaiboeken-routes.test.js */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
+
+let BASE, child, manager, kok, lidA, lidB;
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-draaiboeken-'));
+
+async function api(pad, body, token) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(BASE + pad, { method: 'POST', headers, body: JSON.stringify(body || {}) });
+  return { status: r.status, body: await r.json() };
+}
+async function lid(naam, email, tel) {
+  const r = await api('/api/auth/register', { name: naam, email, phone: tel, password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  assert.ok(r.body.token, JSON.stringify(r.body));
+  maakBetaaldRtgTestaccount(TMP, email);
+  return r.body.token;
+}
+const zaakpost = async (token) => (await api('/api/member/rtmail/inbox', {}, token)).body.berichten.filter((m) => m.soort === 'zaakpost');
+
+test.before(async () => {
+  ({ child, base: BASE } = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_DATA_DIR: TMP, SMTP_URL: '' } }));
+  const roster = (await api('/api/supplier/roster', { code: 'KIKUNOI' })).body;
+  const man = roster.staff.find((x) => x.role === 'manager');
+  const mw = roster.staff.find((x) => x.role !== 'manager');
+  manager = (await api('/api/supplier/login', { code: 'KIKUNOI', staffId: man.id, pin: '1234' })).body.token;
+  kok = (await api('/api/supplier/login', { code: 'KIKUNOI', staffId: mw.id, pin: '5678' })).body.token;
+  lidA = await lid('Draaiboek Een', 'draaiboek-een@example.test', '0612345601');
+  lidB = await lid('Draaiboek Twee', 'draaiboek-twee@example.test', '0612345602');
+  const d = await api('/api/supplier/marketing/dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['rtmail'] }, manager);
+  assert.equal(d.status, 200, JSON.stringify(d.body));
+});
+test.after(async () => { if (child) await stop(child); fs.rmSync(TMP, { recursive: true, force: true }); });
+
+test('1. een lid meldt zich zelf aan en af; een onbekende zaak of een vage keuze weigert', async () => {
+  assert.equal((await api('/api/member/zaakpost/zet', { zaak: 'BESTAATNIET', aan: true }, lidA)).status, 404);
+  assert.equal((await api('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: 'ja' }, lidA)).status, 400);
+  const r = await api('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, lidA);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.aan, true);
+  const mijn = (await api('/api/member/zaakpost', {}, lidA)).body.zaken;
+  assert.deepEqual(mijn.map((z) => z.zaak), ['KIKUNOI']);
+  assert.ok(mijn[0].naam);
+  assert.deepEqual((await api('/api/member/zaakpost', {}, lidB)).body.zaken, []);
+});
+
+test('2. de zaak ziet een aantal, nooit namen; een medewerker komt er niet in', async () => {
+  assert.equal((await api('/api/supplier/marketing/draaiboek', {}, kok)).status, 403);
+  assert.equal((await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'x', kern: 'y' }, kok)).status, 403);
+  const lijst = (await api('/api/supplier/marketing/draaiboek', {}, manager)).body;
+  assert.equal(lijst.aangemeld, 1);
+  assert.deepEqual(lijst.draaiboeken.map((d) => d.id), ['winback', 'nurture']);
+  const t = await api('/api/supplier/marketing/draaiboek', { draaiboek: 'nurture' }, manager);
+  assert.equal(t.body.aantal, 1);
+  const codenaamA = (await api('/api/member/rtmail/inbox', {}, lidA)).body.adres;
+  assert.equal(JSON.stringify(t.body).includes(String(codenaamA).split('@')[0]), false);
+});
+
+test('3. starten verstuurt niets; goedkeuren bezorgt alleen bij wie aangemeld is, met afmeldregel', async () => {
+  const s = await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'Welkom aan tafel', kern: 'Onze winterkaart staat klaar.' }, manager);
+  assert.equal(s.status, 200, JSON.stringify(s.body));
+  assert.equal(s.body.aantal, 1);
+  assert.equal((await zaakpost(lidA)).length, 0, 'starten verstuurt niets');
+  const b = await api('/api/supplier/marketing/balie/beslis', { id: s.body.voorstel.id, actie: 'goedkeuren' }, manager);
+  assert.equal(b.status, 200, JSON.stringify(b.body));
+  assert.equal(b.body.voorstel.uitgevoerd, true);
+  assert.match(b.body.voorstel.uitkomst, /aan 1 aangemelde klant/);
+  const post = await zaakpost(lidA);
+  assert.equal(post.length, 1);
+  assert.equal(post[0].onderwerp, 'Welkom aan tafel');
+  assert.match(post[0].tekst, /Afmelden kan altijd in Mijn Mall/);
+  assert.equal((await zaakpost(lidB)).length, 0, 'wie zich niet aanmeldde krijgt niets');
+});
+
+test('4. na afmelden valt niemand in de regel en gaat er niets de deur uit', async () => {
+  await api('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: false }, lidA);
+  const s = await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'Nog eens', kern: 'Tweede ronde.' }, manager);
+  assert.equal(s.body.aantal, 0);
+  const b = await api('/api/supplier/marketing/balie/beslis', { id: s.body.voorstel.id, actie: 'goedkeuren' }, manager);
+  assert.equal(b.body.voorstel.uitgevoerd, false);
+  assert.match(b.body.voorstel.uitgangReden, /niemand valt/);
+  assert.equal((await zaakpost(lidA)).length, 1, 'geen tweede bericht');
+});

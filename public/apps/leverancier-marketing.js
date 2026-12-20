@@ -104,6 +104,7 @@ function kaart(v) {
     (wacht
       ? '<label class="ds-veldlabel">Concept<textarea class="ds-invoer ds-invoer--tekst concept" rows="6" maxlength="4000">' + esc(v.concept) + '</textarea></label>'
       : '<p class="lees">' + esc(v.concept).replace(/\n/g, '<br>') + '</p>') +
+    (v.regel && wacht ? '<p class="ds-meta">Draaiboek: goedkeuren verstuurt via RTMAIL aan de aangemelde klanten die op dat moment in de regel vallen.</p>' : '') +
     treffers + na +
     (wacht ? '<div class="ds-handelingen">' +
       '<button class="ds-knop ds-knop--primair" type="button" data-actie="goedkeuren" data-ds-actie="Goedkeuren">Goedkeuren</button>' +
@@ -114,16 +115,6 @@ function kaart(v) {
 
 /* De marketingochtend (server/kern/marketing/ochtend.js): een lezing, hier alleen getoond.
    Een regel die niet gemeten is, zegt dat met woorden; status hangt nooit aan kleur alleen. */
-function toonOchtend(o) {
-  if (!o) { $('#ochtendTitel').textContent = 'De ochtend is niet te lezen.'; $('#ochtend').innerHTML = ''; return; }
-  $('#ochtendTitel').textContent = o.kop;
-  $('#ochtend').innerHTML = o.regels.map((r) =>
-    '<p class="ds-meta" data-regel="' + esc(r.id) + '">' +
-      (r.aandacht ? 'Aandacht: ' : r.graad !== 'gemeten' ? 'Niet na te kijken: ' : '') + esc(r.tekst) +
-      (r.items || []).filter((i) => i.reden).map((i) => ' (' + esc(UITGANG[i.uitgang] || i.uitgang) + ': ' + esc(i.reden) + ')').join('') +
-    '</p>').join('');
-}
-
 async function laadBalie() {
   const d = await api('/api/supplier/marketing/balie', {});
   toonOchtend(d.ochtend);
@@ -160,7 +151,7 @@ async function beslis(knop) {
 }
 
 async function start() {
-  try { await laadDossier(); await laadBalie(); }
+  try { await laadDossier(); await laadBalie(); await laadDraaiboeken(); }
   catch (e) { $('#main').innerHTML = '<div class="ds-status leeg">' + esc(e.message) + '</div>'; return; }
   $('#dosBewaar').addEventListener('click', bewaarDossier);
   $('#dosUitgangen').addEventListener('click', (ev) => {
@@ -169,6 +160,9 @@ async function start() {
   });
   $('#agentId').addEventListener('change', vulAgentUitgangen);
   $('#agentSchrijf').addEventListener('click', laatSchrijven);
+  $('#dbId').addEventListener('change', telDraaiboek);
+  $('#dbDagen').addEventListener('change', telDraaiboek);
+  $('#dbStart').addEventListener('click', startDraaiboek);
   $('#balie').addEventListener('click', (ev) => { const k = ev.target.closest('button[data-actie]'); if (k) beslis(k); });
 }
 

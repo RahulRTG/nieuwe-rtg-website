@@ -15,8 +15,10 @@
 
 /* De hashketen van het huis wordt hier aangereikt aan het journaal (./journaal.js). */
 const keten = require('../../lib/keten');
+const { isAiVrij } = require('../../lib/ai-vrij');
+const { toets } = require('./vorm');
 
-module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron, pipeline: pipelineBron, delivery: deliveryBron, financeOchtend }) => {
+module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron, pipeline: pipelineBron, delivery: deliveryBron, financeOchtend }) => {
   const journaal = require('./journaal')({ db, keten });
   const dossier = require('./dossier')({ db, save, schoon, journaal });
   const aanmelding = require('./aanmelding')({ db, save });
@@ -25,7 +27,9 @@ module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, f
   let draaiboeken = null;
   const balie = require('./balie')({ db, save, schoon, dossier, uitgangen, journaal,
     ontvangers: (code, regel) => (draaiboeken ? draaiboeken.ontvangers(code, regel) : []) });
-  const agents = require('./agents')({ schoon, dossier, balie });
+  /* Een lokaal model mag de opzet van de agents herschrijven (./schrijver.js). */
+  const schrijver = require('./schrijver')({ model, toets, aiVrij: () => isAiVrij() });
+  const agents = require('./agents')({ schoon, dossier, balie, schrijver });
   const fo = financeOchtend ? require('./finance-ochtend')({ bron: financeOchtend }) : null;
   const ochtend = require('./ochtend')({ balie, cijfers, extra: fo ? (code) => fo.regels(code) : null });
   draaiboeken = require('./draaiboeken')({ schoon, dossier, balie, aanmelding, klanten });

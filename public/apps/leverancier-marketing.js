@@ -1,8 +1,6 @@
 /* Het marketingteam van een zaak, voor de manager (MARKETING.md par. 4).
 
-   Drie delen op een scherm, in de volgorde waarin een manager ze gebruikt: de
-   balie (wat wacht op uw besluit), een agent laten schrijven, en het
-   merkdossier waar elke opzet op gebouwd wordt. Het scherm beslist niets zelf:
+   De balie, een agent laten schrijven en het merkdossier, in die volgorde. Het scherm beslist niets zelf:
    de huisregels, de uitgangen en wat er na goedkeuren gebeurt komen allemaal
    van de server (server/kern/marketing/). Alleen de manager komt hier binnen;
    een medewerker krijgt de 403 van de server als uitleg te zien. */
@@ -85,7 +83,7 @@ async function laatSchrijven() {
       agent: $('#agentId').value, uitgang: $('#agentUitgang').value,
       onderwerp: $('#agentOnderwerp').value.trim(), kern: $('#agentKern').value.trim(), oproep: $('#agentOproep').value.trim()
     });
-    meld('De opzet ligt op de balie. ' + (r.uitleg || ''));
+    meld((r.werkwijze === 'lokaal model' ? 'Het voorstel ligt op de balie. ' : 'De opzet ligt op de balie. ') + (r.uitleg || ''));
     $('#agentOnderwerp').value = ''; $('#agentKern').value = ''; $('#agentOproep').value = '';
     await laadBalie();
   } catch (e) { meld(e.message); } finally { vulAgentUitgangen(); }

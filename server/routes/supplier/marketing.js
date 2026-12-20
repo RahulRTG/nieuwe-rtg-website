@@ -9,7 +9,7 @@ module.exports = (kern, deuren) => {
   /* De uitgangen staan in ./marketing-uitgangen.js. */
   const uitgangen = require('./marketing-uitgangen')(kern, deuren);
   /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
-  const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
+  const marketing = require('../../kern/marketing')({ db, save, schoon, model: kern.anthropic, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
     web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() },
     cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
     salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
@@ -152,6 +152,6 @@ module.exports = (kern, deuren) => {
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
   app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    antwoord(res, marketing.agents.schrijf(req.supplier.code, req.body, wie(req)));
+    marketing.agents.schrijf(req.supplier.code, req.body, wie(req)).then((r) => antwoord(res, r), () => res.status(500).json({ error: 'De agent kon niet schrijven.' }));
   });
 };

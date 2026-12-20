@@ -454,6 +454,26 @@ pas na een expliciet integratiebesluit.
      Contact Finding (besluiten 3.2 en 6.6a), en posten op externe platforms
      (besluit 3.1: concept klaarzetten).*
 
+   *Stand op 20 december 2026, een lokaal model:* Post Writer, Email Writer en
+   Page Updater bouwen eerst hun vaste opzet; is er een eigen modelserver
+   (`LOCAL_AI_URL`), dan herschrijft `server/kern/marketing/schrijver.js` die
+   opzet in de stem van het dossier. Drie regels:
+   - *Alleen lokaal. Een merkdossier is bedrijfsinformatie van een zaak; de
+     aanroep draagt `alleenLokaal` en `server/ai.js` slaat dan elke externe
+     aanbieder over. Geen eigen modelserver, of `RTG_AI_UIT=1`: de opzet blijft.*
+   - *Nakijken voor de balie. De modeltekst vervangt de opzet alleen als hij de
+     vorm heeft (mail met "Onderwerp:", pagina met "# "), geen huisregel of
+     niet-woord raakt die de opzet niet raakte, en GEEN GETAL noemt dat de
+     manager niet gaf: zo kan het model geen prijs, datum of korting bedenken.
+     Namen en feiten zonder cijfers vangt dit niet; daarvoor kijkt de manager
+     op de balie, en dat zegt de uitleg.*
+   - *Het antwoord zegt welke het werd (`werkwijze: 'opzet'` of
+     `'lokaal model'`) en bij een opzet waarom.*
+
+   *Niet gedaan: de andere agents (Finance, Support, Pipeline, Delivery,
+   Outreach) schrijven nog uit hun opzet. Hun teksten dragen gegevens van
+   klanten; of die naar een lokaal model mogen, is een apart besluit.*
+
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die
 een agent een voorstel laat doen en controleert dat er daarna *niets* buiten de
 balie veranderd is: geen Salon-post, geen mail in een postvak, geen

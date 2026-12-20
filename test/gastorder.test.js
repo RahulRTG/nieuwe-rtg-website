@@ -1034,3 +1034,61 @@ test('Diner: gesloten betaalbewijs verleent geen nieuwe opdracht of toegang aan 
     assert.equal(uit.body.betaald, undefined, geval + ': geen betaalbewijs van een ander');
   }
 });
+
+/* Een nieuwe echte inlog heeft een andere Authorization-kop. Daardoor kan de
+   generieke dubbeltikcache van het eerste token deze ontvangst niet leveren.
+   Registratie, inlog, accountcontrole en betaling lopen via HTTP; geen token-
+   of opslagmock. Dit bewijst geen procesherstart of PostgreSQL-commit. */
+test('Diner: nieuwe echte sessie van dezelfde gast herhaalt het gesloten betaalbewijs zonder tweede debit', async t => {
+  const uniek = require('node:crypto').randomUUID().replace(/-/g, '').slice(0, 12);
+  const username = 'dinerherinlog' + uniek, email = username + '@voorbeeld.test';
+  const password = 'DinerFixture2026!';
+  const registratie = await postKaal('/api/auth/register', { name: 'Diner Herinlog',
+    username, email, password, geboortedatum: '1985-05-05', tier: 'guest' });
+  assert.equal(registratie.status, 200, 'de eigen fixture registreert via de echte accountingang');
+  assert.equal(registratie.body.state.user.tier, 'guest');
+  const lid = { token: registratie.body.token, codenaam: registratie.body.state.user.codename };
+  assert.ok(lid.token && lid.codenaam);
+  const plek = await opstelling();
+  const aan = await post('/api/gast/aanschuiven', { token: plek.token }, lid.token);
+  assert.equal(aan.status, 200);
+  assert.equal(aan.body.ik.handle, lid.codenaam);
+  assert.ok(aan.body.sleutel);
+  const gast = { plek, lid, sleutel: aan.body.sleutel, ik: aan.body.ik,
+    rekeningId: aan.body.rekening.rekeningId };
+  await dinerRegel(gast);
+  const bon = await dinerBon(gast);
+  const opdracht = { wijze: 'bon', centen: 1000, idem: 'diner-gesloten-nieuwe-sessie-1' };
+  const eerste = await dinerPost(gast, 'betaal', opdracht);
+  assert.equal(eerste.status, 200);
+  assert.equal(eerste.body.gesloten, true);
+  assert.equal(eerste.body.rekening.openstaand, 0);
+  const voor = await post('/api/supplier/horeca/rekening', { rekeningId: gast.rekeningId }, plek.zaak);
+  assert.equal(voor.status, 200);
+
+  const inlog = await postKaal('/api/auth/login', { login: email, password });
+  assert.equal(inlog.status, 200, 'opnieuw inloggen met het bekende fixture-adres, niet met de codenaam');
+  assert.ok(inlog.body.token);
+  assert.notEqual(inlog.body.token, lid.token, 'een nieuwe echte sessie passeert de oude tokengebonden antwoordcache');
+  assert.equal(inlog.body.state.user.codename, lid.codenaam);
+  assert.equal(inlog.body.state.user.tier, 'guest');
+  const me = await postKaal('/api/auth/me', {}, inlog.body.token);
+  assert.equal(me.status, 200, 'het nieuwe token is een geldige accountsession');
+  assert.equal(me.body.user.codename, lid.codenaam);
+  assert.equal(me.body.user.tier, 'guest');
+  const heringelogd = { ...gast, lid: { ...lid, token: inlog.body.token } };
+  assert.equal((await dinerPost(heringelogd, 'rekening')).status, 401,
+    'een nieuwe accountsession opent de gesloten tafel niet opnieuw');
+
+  const herhaald = await dinerPost(heringelogd, 'betaal', opdracht);
+  const saldo = await dinerBonbeeld(gast, bon);
+  const na = await post('/api/supplier/horeca/rekening', { rekeningId: gast.rekeningId }, plek.zaak);
+  t.diagnostic(JSON.stringify({ nieuweSessieGeldig: me.status, herhaling: herhaald.status,
+    code: herhaald.body.code, saldo: saldo.saldo, mutaties: saldo.mutaties.map(x => x.centen) }));
+  assert.equal(saldo.saldo, 1000);
+  assert.deepEqual(saldo.mutaties.map(x => x.centen), [-1000], 'ook met het nieuwe token precies één debit');
+  assert.equal(na.status, 200);
+  assert.deepEqual(na.body, voor.body, 'de gesloten rekening is niet opnieuw gewijzigd');
+  assert.equal(herhaald.status, 200, 'de domeinontvangst blijft voor hetzelfde account beschikbaar');
+  assert.deepEqual(herhaald.body, { ...eerste.body, herhaald: true }, 'exact het oorspronkelijke eigen betaalbewijs');
+});

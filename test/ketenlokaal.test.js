@@ -823,6 +823,34 @@ test('test-runner.js maakt de map van zijn journaal en van zijn duurmeting, en s
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* EN DE POSTGRESQL-TOETSEN. De Slotsuite geeft scripts/pgtoetsen.js een
+   duurmeting in een verse map van haar ronde, en die is er nog niet als de
+   laag alleen draait (--alleen=postgres). De toetsen schrijven hun duur via
+   test/toetsnaam.js, dat een schrijffout slikt: zonder de map geen duurmeting
+   en geen melding. Hier zonder database en met --mag-overslaan, zodat hij
+   daarna niets draait; het bewijsbestand dat hij bij het begin weghaalt, komt
+   terug zoals het was. */
+test('pgtoetsen.js maakt de map van zijn duurmeting, voor hij iets draait', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-pg-map-'));
+  const bewijs = path.join(WORTEL, '.release', 'pg-bewijs.json');
+  const was = fs.existsSync(bewijs) ? fs.readFileSync(bewijs) : null;
+  const stand = () => spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: WORTEL, encoding: 'utf8' }).stdout;
+  const voor = stand();
+  try {
+    const duur = path.join(map, 'a', 'b', 'pg.toetsduur');
+    const env = require('../scripts/ci-lokaal').kindOmgeving({ omgeving: { RTG_TOETSDUUR: duur } });
+    const r = spawnSync(process.execPath, [path.join(WORTEL, 'scripts/pgtoetsen.js'), '--mag-overslaan'], { cwd: WORTEL, encoding: 'utf8', env });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /NIET gedraaid/, 'zonder database draait er niets');
+    assert.ok(fs.statSync(path.dirname(duur)).isDirectory(), 'de map van de duurmeting');
+    assert.equal(fs.existsSync(duur), false, 'de duurmeting zelf schrijven pas de toetsen');
+    assert.equal(stand(), voor, 'de repository bleef zoals hij was');
+  } finally {
+    fs.rmSync(map, { recursive: true, force: true });
+    if (was !== null) { fs.mkdirSync(path.dirname(bewijs), { recursive: true }); fs.writeFileSync(bewijs, was); }
+  }
+});
+
 /* DE GRENS STAAT IN HET REGISTER, NIET ALLEEN IN DEZE TOETS. Dat kwalificatie
    lokaal draait, mag niet lezen als "lokaal gelijkwaardig": de bewijsladder
    zet bij het mechanisme wat lokaal ontbreekt, telt het apart, en geeft het

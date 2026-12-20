@@ -26,7 +26,10 @@ module.exports = (kern, deuren) => {
     cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
     salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
     /* Finance leest open facturen en inkomende boekingen door dezelfde ingang. */
-    finance: (code) => kern.zaakKanalen.financeStand(code) });
+    finance: (code) => kern.zaakKanalen.financeStand(code),
+    /* Support leest de gastchats waarin de gast het laatste woord heeft. */
+    gastchats: (code) => kern.zaakKanalen.gastchats(code),
+    gastToegang: (code, bron) => kern.zaakKanalen.gastToegang(code, bron) });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
@@ -105,6 +108,12 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/finance/koppelen', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.finance.koppelen(req.supplier.code));
+  });
+
+  /* De Support-afdeling (kern/marketing/support.js): antwoorden op de balie, niets verstuurd. */
+  app.post('/api/supplier/marketing/support/antwoorden', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.support.antwoordVoorstellen(req.supplier.code));
   });
 
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */

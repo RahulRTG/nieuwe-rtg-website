@@ -46,7 +46,9 @@ module.exports = function koppelRoutetoegang(kern) {
   }));
   Object.assign(kern, require('./kanalentoegang')({
     rtmailSchrijf: () => kern.rtmailSchrijf, webmaker: () => kern.webmaker,
-    rtmail: () => kern.rtmail, db: () => kern.db, facturatie: () => kern.facturatie
+    rtmail: () => kern.rtmail, db: () => kern.db, facturatie: () => kern.facturatie,
+    // De interne kanaaladapter bindt aan de eigenaar; routes houden hun beperkte vensters.
+    commGast: () => kern.commGast, comm: () => kern.comm, notify: () => kern.notify
   }));
   Object.assign(kern, require('./servicetoegang')({
     serviceBevestiging: () => kern.serviceBevestiging,

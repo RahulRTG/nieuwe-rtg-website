@@ -6,7 +6,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_sup_token'); } catch (e) {}
 
-const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)', facturen: 'Finance' };
+const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)', facturen: 'Finance', gastchat: 'Support' };
 const STATUS = { wacht: 'Wacht op u', goedgekeurd: 'Goedgekeurd', afgewezen: 'Afgewezen' };
 const AGENT_UITGANGEN = { post: ['salon', 'extern'], mail: ['rtmail'], pagina: ['website'] };
 let dossierVersie = 0;
@@ -81,7 +81,7 @@ async function laatSchrijven() {
 
 /* ---- balie ---- */
 function kaart(v) {
-  const wacht = v.status === 'wacht';
+  const wacht = v.status === 'wacht' && !v.geblokkeerd;
   const treffers = (v.treffers || []).map((t) => '<p class="ds-meta">Raakt een regel: ' + esc(t.regel || t.id || '') +
     (t.gevonden ? ' (&ldquo;' + [].concat(t.gevonden).map(esc).join('&rdquo;, &ldquo;') + '&rdquo;)' : '') + '</p>').join('');
   const na = v.status === 'goedgekeurd'
@@ -90,10 +90,10 @@ function kaart(v) {
     '<p class="ds-meta">' + esc(STATUS[v.status] || v.status) + ' &middot; ' + esc(UITGANG[v.uitgang] || v.uitgang) +
       (v.bron && v.bron.agent ? ' &middot; ' + esc(v.bron.agent) : '') + '</p>' +
     (wacht
-      ? '<label class="ds-veldlabel">Concept<textarea class="ds-invoer ds-invoer--tekst concept" rows="6" maxlength="4000">' + esc(v.concept) + '</textarea></label>'
+      ? '<label class="ds-veldlabel">Concept<textarea class="ds-invoer ds-invoer--tekst concept" rows="6" maxlength="' + (v.uitgang === 'gastchat' ? 500 : 4000) + '">' + esc(v.concept) + '</textarea></label>'
       : '<p class="lees">' + esc(v.concept).replace(/\n/g, '<br>') + '</p>') +
     (v.regel && wacht ? '<p class="ds-meta">Draaiboek: goedkeuren verstuurt via RTMAIL aan de aangemelde klanten die op dat moment in de regel vallen.</p>' : '') +
-    treffers + na + hergebruikKnop(v) +
+    gastVraag(v) + treffers + na + hergebruikKnop(v) +
     (wacht ? '<div class="ds-handelingen">' +
       '<button class="ds-knop ds-knop--primair" type="button" data-actie="goedkeuren" data-ds-actie="Goedkeuren">Goedkeuren</button>' +
       '<button class="ds-knop ds-knop--stil" type="button" data-actie="aanpassen" data-ds-actie="Aanpassing bewaren">Aanpassing bewaren</button>' +

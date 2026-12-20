@@ -120,5 +120,17 @@ module.exports = (kern, deuren, controleerFinance) => {
     ? controleerFinance(code, v)
     : { status: 409, error: 'De broncontrole voor dit financevoorstel is niet beschikbaar.' };
 
-  return { salon, rtmail: mail, website, facturen, mailDelen, paginaBlokken };
+  /* Support (MARKETING.md par. 6.4): het goedgekeurde antwoord in precies die
+     gastchat, namens de zaak, door de manager. Een chatbericht is hooguit 500
+     tekens; langer wordt geweigerd en niet stil afgeknipt. */
+  const gastchat = (code, v, aanroep) => {
+    const r = zaakKanalen.gastAntwoord(code, v.gastlijn, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null);
+    return r && r.ok ? { ok: true, afhandeling: 'bezorgd', uitkomst: 'verstuurd in de chat met de gast' }
+      : r || { status: 503, onzeker: true, error: 'De verzending is niet bevestigd.' };
+  };
+  gastchat.controleer = (code, v) => typeof zaakKanalen.gastControle === 'function'
+    ? zaakKanalen.gastControle(code, v.gastlijn, v.concept)
+    : { status: 409, error: 'De actuele gesprekcontrole is niet beschikbaar.' };
+
+  return { salon, rtmail: mail, website, facturen, gastchat, mailDelen, paginaBlokken };
 };

@@ -30,6 +30,8 @@ const SLEUTELS = {
   'POST /api/supplier/marketing/analyse': { leest: true },
   'POST /api/supplier/marketing/finance/herinneringen': { nietIdempotent: true,
     waarom: 'de Invoice Chaser slaat zelf over wat al op de balie staat; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
+  'POST /api/supplier/marketing/support/antwoorden': { nietIdempotent: true,
+    waarom: 'de Ticket Answerer slaat zelf over waarvoor al een antwoord wacht; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
   'POST /api/supplier/marketing/finance/koppelen': { nietIdempotent: true,
     waarom: 'de Payment Matcher slaat zelf over wat al in een voorstel staat; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
   'POST /api/member/zaakpost/zet': { nietIdempotent: true,

@@ -139,6 +139,12 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     const fin = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'facturen');
     assert.ok(fin.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'finance voert niets uit zonder goedkeuring');
     if (fin.length) assert.match(await page.locator('#balie').textContent(), /Finance/);
+
+    /* Support: de agent antwoordt in woorden en verstuurt niets */
+    await page.getByRole('button', { name: 'Antwoorden voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie|Geen nieuwe antwoordconcepten/.test(document.querySelector('#supStand').textContent));
+    const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'gastchat');
+    assert.ok(sup.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'support verstuurt niets zonder goedkeuring');
     assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
@@ -193,5 +199,47 @@ test('Marketing: een oud scherm weigert akkoord en laat de actuele tekst opnieuw
     const erbij = (await post('/api/supplier/rtmail/concepten', {}, manager)).body.concepten.filter(c => !voor.some(p => p.id === c.id));
     assert.deepEqual(erbij.map(c => c.tekst), ['Een later gewijzigde tekst.']);
     assert.deepEqual(fouten.filter(f => !/\b409\b/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+test('Support: het scherm bewaart en verstuurt exact het gelezen antwoord met de kanaalgrens', { skip }, async () => {
+  const lid = (await post('/api/login', { tier: 'rtg', pasApp: 'rtg' })).body.token;
+  assert.ok(lid);
+  assert.equal((await post('/api/partner/chat/send', { supplierCode: 'KIKUNOI', dept: 'Team',
+    text: 'Supportscherm: kan ik later inchecken?' }, lid)).status, 200);
+  const { ctx, page, fouten } = await open(manager);
+  try {
+    await page.getByRole('button', { name: 'Antwoorden voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie/.test(document.querySelector('#supStand').textContent));
+    const v = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen
+      .find(x => x.gastlijn?.vraag.includes('Supportscherm:'));
+    assert.ok(v);
+    const kaart = page.locator('[data-voorstel="' + v.id + '"]');
+    await kaart.locator('textarea').waitFor();
+    assert.equal(await kaart.locator('textarea').getAttribute('maxlength'), '500');
+    const tekst = 'Laat inchecken kan tot 22.00 uur.';
+    await kaart.locator('textarea').fill(tekst);
+    const wijziging = page.waitForResponse(r => r.url().endsWith('/api/supplier/marketing/balie/beslis') &&
+      r.request().postDataJSON().actie === 'aanpassen');
+    await kaart.getByRole('button', { name: 'Aanpassing bewaren', exact: true }).click();
+    const aangepast = await wijziging;
+    assert.equal(aangepast.status(), 200);
+    assert.equal(aangepast.request().postDataJSON().gezienConcept, v.concept);
+    const antwoord = await aangepast.json();
+    assert.equal(antwoord.voorstel.concept, tekst);
+    await page.waitForFunction(id => document.querySelector('[data-voorstel="' + id + '"] textarea')?.defaultValue ===
+      'Laat inchecken kan tot 22.00 uur.', v.id);
+    const akkoord = page.waitForResponse(r => r.url().endsWith('/api/supplier/marketing/balie/beslis') &&
+      r.request().postDataJSON().actie === 'goedkeuren');
+    await kaart.getByRole('button', { name: 'Goedkeuren', exact: true }).click();
+    const verzonden = await akkoord;
+    assert.equal(verzonden.status(), 200);
+    assert.equal(verzonden.request().postDataJSON().gezienConcept, tekst);
+    assert.equal((await verzonden.json()).voorstel.afhandeling, 'bezorgd');
+    const hist = (await post('/api/partner/chat/history', { supplierCode: 'KIKUNOI', dept: 'Team' }, lid)).body.messages;
+    assert.equal(hist.at(-1).from, 'partner');
+    assert.equal(hist.at(-1).text, tekst);
+    assert.equal(hist.filter(x => x.from === 'partner' && x.text === tekst).length, 1);
+    assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
 });

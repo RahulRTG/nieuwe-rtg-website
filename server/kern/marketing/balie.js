@@ -1,43 +1,29 @@
-/* ============================================================================
-   DE MARKETINGBALIE VAN EEN ZAAK (MARKETING.md par. 1.2).
-
-   Een wachtrij van voorstellen. Een voorstel is een concept met een soort, een
-   uitgang, een bron (welke agent, op welke dossierversie) en een gewenst
-   moment. De manager keurt goed, past aan of wijst af. NIETS GAAT VANZELF DE
-   DEUR UIT (MARKETING.md par. 2, grens 1).
-
-   GEMETEN TEGEN WAT ER AL STOND (LAT.md regel 4). Er zijn twee voorgangers met
-   dezelfde vorm: de inkoopvoorstellen van kern/agent.js en de grendel op
-   publieke berichten in kern/rtfos/berichten.js. Geen van beide kan de motor
-   zijn: agent.js zit vast aan `s.agent` en de groothandel, berichten.js aan een
-   stad en een verzoek. Twee regels zijn van berichten.js overgenomen:
-     - aanpassen en goedkeuren vragen de exact gelezen tekst; een verouderde
-       lezing blijft zonder effect en vraagt opnieuw lezen;
-     - een besluit is een eindpunt: een afgehandeld voorstel opnieuw beslissen
-       geeft 409, zoals in agent.js.
-
-   DE UITGANG. Goedkeuren zet het voorstel op `goedgekeurd` en geeft het aan de
-   eigenaar van zijn uitgang. Die eigenaren worden aangereikt (`uitgangen`
-   hieronder, door injectie, nooit door require: dan zou dit domein een
-   onverklaarde rand naar een ander krijgen); de routelaag doet dat in
-   routes/supplier/marketing-uitgangen.js. Zegt de uitgang wat hij deed, dan
-   staat dat in `uitkomst`; weigert hij, of is er geen, dan is `uitgevoerd`
-   false met de reden erbij -- nooit verzwegen. Een `extern`-voorstel is per
-   besluit een concept dat de ondernemer zelf plaatst (MARKETING.md par. 3.1).
-
-   De huisregels houden goedkeuren tegen (./vorm.js toets). Opslaan als voorstel
-   mag wel, met de treffers erbij: anders kan een agent een fout niet tonen en
-   kan de ondernemer hem niet verbeteren. */
+/* MARKETINGBALIE (MARKETING.md par. 1.2). Alleen een mens beslist over een
+   voorstel. Aanpassen en goedkeuren binden aan de exact gelezen tekst; een
+   behandeld voorstel is een eindpunt. Huisregels toetsen het antwoord.
+   Kanaaleigenaren controleren hun actuele bron voor het besluit. Support
+   bevestigt bovendien de echte verzending voor status en journaal wijzigen.
+   Finance behoudt zijn eigen broncontrole; externe uitgangen blijven concept.
+   Het journaal bevat afdrukken, geen kopie van gastinhoud. */
 'use strict';
 
 const crypto = require('crypto');
 const { datum } = require('../../lib/klok');
 const V = require('./vorm');
 
-module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }) => {
+module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers, support }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/balie', bezit: { marketingbalie: 'kaart' } });
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
   const uit = uitgangen || {};
+  const isSupport = v => !!v.gastlijn || v.uitgang === V.SUPPORT_UITGANG;
+  const projecteer = (code, v) => {
+    if (!isSupport(v)) return v;
+    const s = support && support();
+    return s ? s.projecteer(code, v) : { id: v.id, uitgang: V.SUPPORT_UITGANG, status: v.status, op: v.op, concept: '', geblokkeerd: true };
+  };
+  const controleerSupport = (code, v, ctx) => typeof uit.gastchat === 'function' && typeof uit.gastchat.controleer === 'function'
+    ? uit.gastchat.controleer(code, v, ctx)
+    : { status: 409, error: 'De actuele gesprekcontrole is niet beschikbaar.' };
 
   const openVan = (rij) => rij.filter((v) => v.status === 'wacht').length;
   /* Elke stap op de balie een regel in het geketende journaal (./journaal.js). */
@@ -47,27 +33,35 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
 
   function lijst(code) {
     const rij = eigen.kijk('marketingbalie')[code] || [];
-    return { ok: true, voorstellen: rij.slice().reverse(), open: openVan(rij), soorten: V.BALIE_SOORTEN, uitgangen: V.MERK_UITGANGEN,
+    return { ok: true, voorstellen: rij.slice().reverse().map(v => projecteer(code, v)), open: openVan(rij), soorten: V.BALIE_SOORTEN, uitgangen: V.MERK_UITGANGEN,
       journaal: journaal ? journaal.stand(code) : null };
   }
 
-  /* `intern` komt alleen uit de motor, nooit uit een verzoek: van een draaiboek
-     (./draaiboeken.js) de regel die bij het verzenden wordt geteld, van de
-     Repurposer (./hergebruik.js) het stuk waarvan dit voorstel is afgeleid. */
+  /* `intern` komt uitsluitend van de afdelingsmotor, nooit uit een verzoek. */
   function voorstel(code, body, door, intern) {
     const b = body || {};
     const d = dossier.huidig(code);
-    /* Finance (./finance.js) heeft geen merkdossier nodig en gaat altijd langs
-       `facturen`; uit een verzoek kan niemand een financevoorstel maken. */
+    /* Finance (./finance.js) en Support (./support.js) hebben geen merkdossier
+       nodig en gaan langs hun eigen uitgang; uit een verzoek kan niemand zo'n
+       voorstel maken, en zij geen merkvoorstel. */
     const fin = !!(intern && intern.factuur);
+    const sup = !!(intern && intern.gastlijn);
     if (!V.BALIE_SOORTEN.includes(b.soort)) return { error: 'Onbekende soort voorstel.', status: 400 };
     if (fin !== V.FINANCE_SOORTEN.includes(b.soort) || fin !== (b.uitgang === V.FINANCE_UITGANG)) {
       return { error: 'Dit soort voorstel maakt alleen de Finance-afdeling.', status: 400 };
     }
-    if (!fin && !d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
-    if (!fin && !d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };
+    if (sup !== (b.uitgang === V.SUPPORT_UITGANG) || (sup && (b.soort !== 'antwoord' || !intern.supportBron))) {
+      return { error: 'Een antwoord op een gastchat maakt alleen de Support-afdeling.', status: 400 };
+    }
+    const eigenAfdeling = fin || sup;
+    if (!eigenAfdeling && !d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
+    if (!eigenAfdeling && !d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };
     const concept = scho(b.concept, V.GRENZEN.concept);
     if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
+    if (sup) {
+      const nee = controleerSupport(code, { concept, gastlijn: { bron: intern.supportBron } });
+      if (nee) return nee;
+    }
     const moment = b.moment && !Number.isNaN(Date.parse(b.moment)) ? new Date(b.moment).toISOString() : null;
     const alles = eigen.bak('marketingbalie');
     const rij = (alles[code] = alles[code] || []);
@@ -82,16 +76,16 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
       treffers: V.toets(concept, d, b.soort), uitgevoerd: false
     };
     if (fin) v.factuur = { id: String(intern.factuur), nummer: scho(intern.nummer, 40), boeking: intern.boeking ? String(intern.boeking) : null, bron: intern.financeBron || null };
+    if (sup) v.gastlijn = { key: scho(intern.gastlijn, 200), gast: scho(intern.gast, 60), afdeling: scho(intern.afdeling, 60), vraag: String(intern.vraag || ''), spoed: (intern.spoed || []).slice(0, 5), bron: structuredClone(intern.supportBron) };
     if (intern && intern.regel) v.regel = intern.regel;
     if (intern && intern.afgeleidVan) v.afgeleidVan = String(intern.afgeleidVan);
     rij.push(v);
     noteer(code, v, 'voorstel', v.door);
     save();
-    return { ok: true, voorstel: v };
+    return { ok: true, voorstel: projecteer(code, v) };
   }
 
-  /* `ctx` gaat ongezien door naar de uitgang (de route geeft de zaak en de
-     manager mee); de balie zelf leest er niets uit. */
+  /* De route levert het actuele zaak- en managergezag in `ctx`. */
   function beslis(code, body, door, ctx) {
     const b = body || {};
     const rij = eigen.kijk('marketingbalie')[code] || [];
@@ -105,6 +99,10 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
       return { error: 'Dit besluit hoort niet bij de huidige tekst. Lees het voorstel opnieuw.', status: 409 };
     }
     if (actie === 'aanpassen') {
+      if (isSupport(v)) {
+        const nee = controleerSupport(code, { ...v, concept: b.concept }, ctx);
+        if (nee) return nee;
+      }
       const concept = scho(b.concept, V.GRENZEN.concept);
       if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
       v.concept = concept;
@@ -112,22 +110,28 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
       v.aangepast = { door: wie, op: datum().toISOString() };
       noteer(code, v, 'aangepast', wie);
       save();
-      return { ok: true, voorstel: v };
+      return { ok: true, voorstel: projecteer(code, v) };
     }
     if (actie === 'afwijzen') {
       v.status = 'afgewezen';
       v.besluit = { door: wie, op: datum().toISOString() };
       noteer(code, v, 'afgewezen', wie);
       save();
-      return { ok: true, voorstel: v };
+      return { ok: true, voorstel: projecteer(code, v) };
     }
     if (actie !== 'goedkeuren') return { error: 'Kies goedkeuren, aanpassen of afwijzen.', status: 400 };
-    /* Marketing gebruikt de actuele kanaalkeuze; Finance heeft een eigen,
-       uitsluitend intern aangemaakt factuurvoorstel. Huisregels gelden voor beide. */
+    /* Afdelingen hebben een eigen broncontrole; huisregels blijven gelden. */
     const d = dossier.huidig(code);
     const fin = V.FINANCE_SOORTEN.includes(v.soort) && v.uitgang === V.FINANCE_UITGANG && v.factuur;
-    if (!fin && (!d || !d.uitgangen.includes(v.uitgang)))
+    const sup = isSupport(v);
+    if (sup && (v.soort !== 'antwoord' || v.uitgang !== V.SUPPORT_UITGANG || !v.gastlijn?.bron))
+      return { status: 409, error: 'Dit voorstel mist een geldige gesprekbron. Bereid opnieuw voor.' };
+    if (!fin && !sup && (!d || !d.uitgangen.includes(v.uitgang)))
       return { error: 'Deze uitgang staat niet meer in het merkdossier. Bekijk de kanaalkeuze opnieuw.', status: 409 };
+    if (sup) {
+      const nee = controleerSupport(code, v, ctx);
+      if (nee) return nee;
+    }
     const treffers = V.toets(v.concept, d, v.soort);
     if (treffers.length) {
       return { error: 'Dit concept gaat tegen een regel in. Pas het aan.', status: 422, treffers };
@@ -135,21 +139,23 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     const overdracht = typeof uit[v.uitgang] === 'function' ? uit[v.uitgang] : null;
     /* Een kanaal mag zijn eigen invoer vooraf puur controleren. Afwijzing
        behandelt het voorstel niet en voert de overdracht niet uit. */
-    if (overdracht && typeof overdracht.controleer === 'function') {
+    if (!sup && overdracht && typeof overdracht.controleer === 'function') {
       const nee = overdracht.controleer(code, v, ctx);
       if (nee && nee.error) return { error: nee.error, status: nee.status || 422 };
     }
+    /* De kanaaleigenaar herleest ook direct voor de schrijfhandeling. Een
+       weigering of onbevestigde uitkomst wordt geen goedgekeurd baliebesluit. */
+    const verzonden = sup ? overdracht(code, v, ctx) : null;
+    if (sup && !verzonden?.ok) return verzonden || { status: 503, onzeker: true, error: 'De verzending is niet bevestigd.' };
     v.status = 'goedgekeurd';
     v.besluit = { door: wie, op: datum().toISOString() };
     if (overdracht) {
-      /* Een draaiboek telt zijn ontvangers NU, op het moment van goedkeuren:
-         wie zich intussen afmeldde, valt eruit (MARKETING.md par. 3.2). */
-      const r = overdracht(code, v, v.regel ? { ...(ctx || {}), ontvangers: ontvangers ? ontvangers(code, v.regel) : [] } : ctx) || {};
+      /* Draaiboeken bepalen hun actuele ontvangers bij uitvoering. */
+      const r = verzonden || overdracht(code, v, v.regel ? { ...(ctx || {}), ontvangers: ontvangers ? ontvangers(code, v.regel) : [] } : ctx) || {};
       v.uitgevoerd = !!r.ok;
       v.afhandeling = r.ok ? (['concept', 'bezorgd', 'geplaatst'].includes(r.afhandeling) ? r.afhandeling : 'onbekend') : null;
       v.uitkomst = r.ok ? (scho(r.uitkomst, 200) || null) : null;
-      /* Waar het resultaat te vinden is, voor de Post Analyst (./analyse.js): een
-         Salon-post of het aantal bezorgde mails. Nooit een ontvanger. */
+      /* Analyse krijgt een Salon-id of aantallen, nooit ontvangers. */
       const w = r.ok && r.verwijzing;
       if (w && w.soort === 'salon' && w.id) v.verwijzing = { soort: 'salon', id: scho(String(w.id), 40) };
       if (w && w.soort === 'zaakpost') v.verwijzing = { soort: 'zaakpost', bezorgd: Math.max(0, Number(w.bezorgd) || 0) };
@@ -163,7 +169,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     }
     noteer(code, v, 'goedgekeurd', wie);
     save();
-    return { ok: true, voorstel: v };
+    return { ok: true, voorstel: projecteer(code, v) };
   }
 
   return { lijst, voorstel, beslis };

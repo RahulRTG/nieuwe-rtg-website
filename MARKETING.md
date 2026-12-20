@@ -518,6 +518,41 @@ op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
 - **Help Docs — werkt.** `server/bedrijf/kennis.js` (eigenaar, vervaldatum,
   versies).
 
+**Bronstand op 20 december 2026: Ticket Answering en Urgent Flagging zijn
+uitgewerkt** (`server/kern/marketing/support.js`), op dezelfde balie voor de
+bestaande gastchat. De integratie en runtimekwalificatie op de gezamenlijke
+kandidaat blijven afzonderlijk bewijs.
+`POST /api/supplier/marketing/support/antwoorden` legt per onbeantwoorde lijn
+van de eigen zaak een antwoordconcept neer, zonder model of autonome verzending.
+De vraag staat er volledig naast; huisregels toetsen alleen het antwoord. Een
+vaste woordenlijst markeert mogelijke spoed en noemt haar beperkte dekking.
+
+Aanpassen en goedkeuren vereisen exact de werkelijk gelezen concepttekst.
+De interne bronbinding bevat het gesprek-id, zaak, lid, afdeling, deelnemers en
+een afdruk van de volledige gelezen berichtinhoud en laatste berichtgrens.
+De bestaande kanaalingang controleert deze bron puur voor het baliebesluit en
+opnieuw direct voor `commGast.stuurZaak`. Een nieuwe, gewijzigde, verwijderde of
+al beantwoorde vraag vraagt een nieuw voorstel; een verdwenen of vervangen
+chat wordt niet geopend of hersteld. Alleen voorbereiden mag de bestaande
+historische gastchatimport gebruiken, ook bij een al zichtbare kernlijn. Pas
+na het geldige importmerk `oudBinnen` wordt context gebonden. Ontbreekt dit
+merk later, dan weigeren controles en projectie zonder import of herstel. De balielezing toont bij ingetrokken
+zaak- of gastdeelname een neutrale kaart, zonder vraag, sleutel, codenaam,
+spoedwoorden of mogelijk citerend concept; de opgeslagen historie blijft staan.
+
+De kanaaleigenaar weigert lege antwoorden, meer dan 500 tekens en randwitruimte
+voor een effect; niets wordt afgeknipt. Een eigen intern Supportvoorstel vraagt
+geen marketingkanaal in het merkdossier, maar blijft onder actueel managergezag.
+Pas een bevestigd bericht krijgt een uitgevoerd baliebesluit en de getypeerde
+uitkomst `bezorgd` (in de chat geplaatst, geen leesbevestiging van de gast).
+Een bekende weigering verandert het baliebesluit niet. Een uitzondering of
+onbevestigde verzenduitkomst meldt onzekerheid en vraagt controle in de chat;
+RAM-invoeging bij een savefout is geen duurzaam verzendbewijs.
+
+Nog open: atomair crashherstel tussen chat en baliebesluit, multiworkerbewijs,
+het teampostvak van RTMAIL, tickets van Werk OS en Help Docs als agent. Er is
+geen tweede ontvangstregister of algemene afdelingstoegang toegevoegd.
+
 ### 6.5 Finance
 - **Payment Matching — basis er, met de hand.** De verkoper zet een factuur
   op betaald (`kern/facturatie/afboeken.js`); bankregels aan facturen koppelen

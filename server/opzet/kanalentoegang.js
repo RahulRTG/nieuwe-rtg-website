@@ -27,10 +27,8 @@
    Salon-post van de zaak hoeveel likes en reacties hij kreeg. Alleen
    aantallen: geen codenaam, geen bedrag per klant, niet wie er reageerde.
 
-   SINDS FINANCE (MARKETING.md par. 6.5): de open facturen van de zaak (op
-   codenaam, nooit de naam die er soms naast staat) en de boekingen van de
-   laatste 90 dagen OP haar eigen RTG-rekeningen LEZEN, en een door de manager
-   goedgekeurde koppeling AFBOEKEN via de bestaande afboeking van de verkoper. */
+   Finance blijft hieronder bij zijn bestaande bronbinding; Support
+   (MARKETING.md par. 6.4) staat in ./kanalentoegang-afdelingen.js. */
 'use strict';
 const { adresVoor } = require('../kern/rtmail-adres');
 const crypto = require('node:crypto');
@@ -56,6 +54,7 @@ const dagVan = (t) => (t ? tijdzone.datumIn(new Date(t)) : null);
 
 module.exports = bronnen => Object.freeze({
   zaakKanalen: Object.freeze({
+    ...require('./kanalentoegang-afdelingen')(bronnen),
     /* De cijfers van een dag (YYYY-MM-DD, huiszone) voor de marketingochtend. */
     dagcijfers(code, dag) {
       const z = String(code || '');

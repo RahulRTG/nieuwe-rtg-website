@@ -145,7 +145,7 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal draait', () =
 test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die de keten vraagt', () => {
   const lagen = lagenVanEenProces();
   const eist = Object.fromEntries(lagen.filter(l => l.eist).map(l => [l.id, l.eist]));
-  assert.deepEqual(eist, { keten: ['gitref:origin/main'], a11y: ['browser'],
+  assert.deepEqual(eist, { keten: ['gitref:origin/main'], a11y: ['browser'], schermen: ['browser'],
     kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom'] }, 'PostgreSQL en Redis eist nog geen laag');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
   const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
@@ -157,7 +157,8 @@ test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van d
   assert.equal(typeof slot.laagMist, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
   const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
-  assert.equal(peil.mock.calls.length, 5);
+  assert.equal(peil.mock.calls.length, slot.LAGEN.flatMap(l => l.eist || []).length);
+  assert.equal(peil.mock.calls.length, 6);
   assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
   peil.mock.mockImplementation(() => ({ er: true }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);
@@ -307,6 +308,193 @@ test('de lokale keten en de ladder: de a11y-benen blijven gedekt, en het oordeel
     .find(x => x.doel === 'scripts/a11y-oordeel.js');
   assert.equal(m.lokaal, true, 'het oordeel draait in de Slotsuite');
   assert.equal(m.lokaalNiet, undefined, 'en het mist daar niets van de keten');
+});
+
+/* DE SCHERMTOETSEN EN HUN OORDEEL IN DE VORM VAN DE KETEN (stap 6). In ci.yml
+   draait elk been van de job `schermen` zijn deel en uploadt zijn journaal; de
+   job `schermen-oordeel` haalt de journalen op, voegt ze samen en laat
+   scripts/schermen.js er een keer over oordelen. De Slotsuite draait nu
+   precies dat. Ook hier wordt ci.yml als tekst gelezen en niet via
+   scripts/lib/werkstroom.js. Alleen waar de journalen liggen verschilt, en de
+   standaardpaden van e2e.js en schermen.js bewijzen dat een ander pad daar
+   niets anders doet dan een ander pad kiezen. */
+function stapOmgevingUit(jobtekst, regel) {
+  const stap = jobtekst.slice(jobtekst.indexOf(regel));
+  const blok = /\n {8}env:\n((?: {10}[^\n]*\n)+)/.exec(stap.slice(0, stap.indexOf('\n      - ') + 1 || undefined));
+  if (!blok) return {};
+  return Object.fromEntries(blok[1].split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'))
+    .map(r => /^([A-Z0-9_]+): '?([^'\n]*?)'?$/.exec(r)).map(m => [m[1], m[2]]));
+}
+
+test('de Slotsuite: de schermtoetsen en hun oordeel zijn de vorm van ci.yml, met de journalen in een verse map', () => {
+  const meten = ciJob('schermen');
+  const oordelen = ciJob('schermen-oordeel');
+  const run = /\n\s+(npm run e2e -- --deel=\$\{\{ matrix\.deel \}\}\/\d+) 2>&1 \| tee [^\n]+\n/.exec(meten);
+  const delen = /\n\s+deel: \[([\d, ]+)\]\n/.exec(meten);
+  const upload = /\n\s+name: schermjournaal-deel-\$\{\{ matrix\.deel \}\}\n\s+path: \.schermjournaal\n/.test(meten);
+  const download = /\n\s+pattern: schermjournaal-deel-\*\n\s+path: journalen\/scherm\n/.test(oordelen);
+  const samen = /\n {8}run: \|\n((?: {10}[^\n]*\n)+)/.exec(oordelen);
+  const meter = /\n\s+run: (node scripts\/schermen\.js)\n/.exec(oordelen);
+  assert.ok(run && delen && upload && download && samen && meter, 'ci.yml heeft nog de vorm die deze toets leest');
+  const benen = delen[1].split(', ');
+  const ciEnv = stapOmgevingUit(meten, run[1]);
+  assert.deepEqual(ciEnv, { RTG_E2E_STRICT: '1', RTG_EIS_INFRA: 'browser' }, 'de omgeving van de stap in ci.yml');
+  const blok = samen[1].split('\n').map(r => r.slice(10)).join('\n').replace(/\n+$/, '');
+  assert.match(blok, /test -s/, 'de samenvoeging in ci.yml zakt op een leeg been');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8')).scripts.e2e, 'node scripts/e2e.js');
+
+  /* Een ander pad is niets anders dan een ander pad: zonder RTG_SCHERMJOURNAAL
+     en RTG_TOETSDUUR schrijft e2e.js in de werkmap, en dat uploadt de keten;
+     zonder --lees leest schermen.js het journaal in de werkmap. */
+  const e2eBron = fs.readFileSync(path.join(WORTEL, 'scripts/e2e.js'), 'utf8');
+  assert.ok(e2eBron.includes("process.env.RTG_SCHERMJOURNAAL || path.join(WORTEL, '.schermjournaal')"));
+  assert.ok(e2eBron.includes("process.env.RTG_TOETSDUUR || path.join(WORTEL, '.toetsduur')"));
+  const meterBron = fs.readFileSync(path.join(WORTEL, 'scripts/schermen.js'), 'utf8');
+  assert.ok(meterBron.includes("const JOURNAAL = path.join(WORTEL, '.schermjournaal');"));
+  assert.ok(meterBron.includes('const pad = leesIdx !== -1 ? process.argv[leesIdx + 1] : JOURNAAL;'));
+
+  const laag = lagenVanEenProces().find(l => l.id === 'schermen');
+  assert.ok(laag, 'de Slotsuite heeft een schermlaag');
+  assert.equal(laag.hard, true);
+  assert.equal(laag.overslaanBijSnel, true, '--snel slaat hem over, net als de keten en de Beproeving');
+  assert.deepEqual(laag.eist, ['browser']);
+  assert.equal(laag.stappen.length, benen.length + 2, 'elk been, de samenvoeging en het oordeel');
+  for (const p of laag.vers) {
+    assert.ok(path.isAbsolute(p) && !p.startsWith(WORTEL + path.sep), p + ' staat buiten de repository');
+    assert.equal(fs.existsSync(p), false, p + ' is nieuw');
+  }
+  assert.notDeepEqual(lagenVanEenProces().find(l => l.id === 'schermen').vers, laag.vers, 'elke ronde een eigen map');
+
+  const [naamSamen, [bash, bArgs, bEnv, ronde]] = laag.stappen[benen.length];
+  assert.equal(naamSamen, 'schermjournaal samenvoegen');
+  assert.deepEqual([bash, bArgs, bEnv], ['bash', ['-e', '-c', blok], {}], 'letterlijk de stap uit ci.yml, met bash -e zoals de runner hem draait');
+  assert.ok(path.isAbsolute(ronde) && !ronde.startsWith(WORTEL + path.sep), 'de samenvoeging draait buiten de repository');
+  const map = path.join(ronde, 'journalen', 'scherm');
+  const samengevoegd = path.join(ronde, '.schermjournaal');
+  assert.ok(laag.vers.includes(map) && laag.vers.includes(samengevoegd), 'de download en het samengevoegde journaal zijn vers');
+
+  const duren = new Set();
+  benen.forEach((k, i) => {
+    const [, [cmd, args, env]] = laag.stappen[i];
+    assert.equal(cmd, process.execPath);
+    assert.equal(args[0], 'scripts/e2e.js');
+    assert.equal(['npm', 'run', 'e2e', '--', ...args.slice(1)].join(' '), run[1].replace('${{ matrix.deel }}', k), 'been ' + k);
+    const { RTG_SCHERMJOURNAAL: journaal, RTG_TOETSDUUR: duur, ...rest } = env;
+    assert.deepEqual(rest, ciEnv, 'been ' + k + ': de omgeving van ci.yml');
+    assert.equal(journaal, path.join(map, 'schermjournaal-deel-' + k, '.schermjournaal'), 'waar de download het journaal neerlegt');
+    assert.ok(laag.vers.some(v => duur.startsWith(v + path.sep)) && !duren.has(duur), 'been ' + k + ': een eigen, nieuwe duurmeting');
+    duren.add(duur);
+  });
+  const [naamMeter, [cmd, args, env]] = laag.stappen[benen.length + 1];
+  assert.equal(naamMeter, 'schermdekking');
+  assert.equal(cmd, process.execPath);
+  assert.deepEqual(args, ['scripts/schermen.js', '--lees', samengevoegd], 'het samengevoegde journaal van deze ronde');
+  assert.equal(['node', args[0]].join(' '), meter[1]);
+  assert.deepEqual(env, {});
+  assert.ok(laag.stappen.every(([, [, a]]) => a[0] !== 'scripts/e2e.js' || /^--deel=[1-9]\d*\/[1-9]\d*$/.test(a[1]) && a[1] !== '--deel=1/1'),
+    'geen samengevoegde ronde en geen ronde zonder deel');
+});
+
+/* DE BEDRADING ZELF, zonder een enkele schermtoets: de samenvoeging leest wat de
+   benen schreven, in hun volgorde, en zakt op een been dat leeg bleef; het
+   oordeel leest het samengevoegde journaal van de ronde en niet dat in de
+   repository. */
+test('de Slotsuite: de samenvoeging leest de journalen van de benen, zakt op een leeg been, en het oordeel leest de ronde', () => {
+  const slot = require('../scripts/slotsuite');
+  const laag = lagenVanEenProces().find(l => l.id === 'schermen');
+  const benen = laag.stappen.filter(([, [, a]]) => a[0] === 'scripts/e2e.js');
+  const [, [bash, bArgs, bEnv, ronde]] = laag.stappen[benen.length];
+  const [, [node, mArgs, mEnv]] = laag.stappen[benen.length + 1];
+  assert.ok(ronde.startsWith(os.tmpdir() + path.sep) && !fs.existsSync(ronde), 'een nieuwe map in de tijdelijke map');
+  const regel = i => 'SCHERM /apps/been-' + (i + 1) + '.html been.e2e.js navigatie\n';
+  try {
+    benen.forEach(([, [, , env]], i) => {
+      fs.mkdirSync(path.dirname(env.RTG_SCHERMJOURNAAL), { recursive: true });
+      fs.writeFileSync(env.RTG_SCHERMJOURNAAL, regel(i));
+    });
+    let r = slot.draai(bash, bArgs, bEnv, ronde);
+    assert.equal(r.ok, true, r.uit);
+    assert.equal(fs.readFileSync(path.join(ronde, '.schermjournaal'), 'utf8'), benen.map((b, i) => regel(i)).join(''),
+      'elk been, in zijn volgorde');
+    fs.writeFileSync(benen[benen.length - 1][1][2].RTG_SCHERMJOURNAAL, '');
+    r = slot.draai(bash, bArgs, bEnv, ronde);
+    assert.equal(r.ok, false, 'een been dat leeg bleef, laat de samenvoeging zakken, net als in de keten');
+    fs.rmSync(path.join(ronde, '.schermjournaal'));
+    r = slot.draai(node, mArgs, mEnv);
+    assert.equal(r.code, 2, r.uit);
+    assert.ok(r.uit.includes(path.join(ronde, '.schermjournaal')), 'het oordeel leest het journaal van de ronde: ' + r.uit);
+  } finally { fs.rmSync(ronde, { recursive: true, force: true }); }
+});
+
+test('de schermlaag weigert wat hij niet als de keten kan draaien', () => {
+  const slot = require('../scripts/slotsuite');
+  assert.equal(typeof slot.schermenVanKeten, 'function', 'de Slotsuite leidt haar schermlaag niet af uit ci.yml');
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8');
+  const ronde = path.join(os.tmpdir(), 'rtg-schermen-proef');
+  assert.deepEqual(slot.schermenVanKeten(bron, ronde).vers,
+    [path.join(ronde, 'journalen', 'scherm'), path.join(ronde, '.schermjournaal'), path.join(ronde, 'schermduur')]);
+  const vervang = (van, naar, tekst) => {
+    const t = tekst || bron;
+    assert.equal(t.split(van).length, 2, 'precies een keer in ci.yml: ' + van);
+    return t.replace(van, () => naar);
+  };
+  const meter = '        run: node scripts/schermen.js\n';
+  const omgeving = '          RTG_EIS_INFRA: browser\n';
+  const ophalen = /      - name: De journalen van de vijf delen ophalen\n[\s\S]*?          path: journalen\/scherm\n/.exec(bron)[0];
+  for (const [naam, tekst, fout] of [
+    ['een oordeel met argumenten', vervang(meter, '        run: node scripts/schermen.js --json\n'), /kale meter/],
+    ['twee oordelen', vervang(meter, meter + '      - run: node scripts/schermen.js\n'), /2 oordeelstappen/],
+    ['een geheim bij het oordeel', vervang(meter, meter + '        env:\n          RTG_X: ${{ secrets.X }}\n'), /meer dan de metingen/],
+    ['een ketenwaarde in een been', vervang(omgeving, omgeving + '          RTG_SHA: ${{ github.sha }}\n'), /kan hier niet draaien/],
+    ['een been met een eigen journaal', vervang(omgeving, omgeving + '          RTG_SCHERMJOURNAAL: elders\n'), /kiest zelf/],
+    ['een argument dat geen kaal woord is', vervang('npm run e2e -- --deel=${{ matrix.deel }}/5', 'npm run e2e -- --deel=${{ matrix.deel }}/5 --x=a,b'), /geen kale aanroep/],
+    ['een ander npm-script', vervang('npm run e2e -- --deel=${{ matrix.deel }}/5', 'npm run e2e:nergens -- --deel=${{ matrix.deel }}/5'), /niet in precies een stap/],
+    ['een npm-script met eigen argumenten', vervang('npm run e2e -- --deel=${{ matrix.deel }}/5', 'npm run schermsuite:bewijs -- --deel=${{ matrix.deel }}/5'), /geen kale aanroep/],
+    ['een journaal dat alleen na een fout wordt geupload', vervang('      - name: Schermjournaal van dit deel bewaren\n', '      - name: Schermjournaal van dit deel bewaren\n        if: failure()\n'), /uploaden hun \.schermjournaal niet/],
+    ['een download buiten de map', vervang('bestand="journalen/scherm/', 'bestand="../scherm/', vervang('pattern: schermjournaal-deel-*\n          path: journalen/scherm\n', 'pattern: schermjournaal-deel-*\n          path: ../scherm\n')), /download/],
+    ['een samenvoeging die de download niet leest', vervang('bestand="journalen/scherm/', 'bestand="elders/'), /samenvoeging/],
+    ['een eigen shell bij de samenvoeging', vervang('      - name: De vijf delen samenvoegen\n', '      - name: De vijf delen samenvoegen\n        shell: sh\n'), /samenvoeging/],
+    ['een vast patroon', vervang('pattern: schermjournaal-deel-*\n', 'pattern: schermjournaal-deel-1\n'), /patroon/],
+    ['samenvoegen bij de download', vervang('pattern: schermjournaal-deel-*\n', 'pattern: schermjournaal-deel-*\n          merge-multiple: true\n'), /download/],
+    ['een vaste artefactnaam', vervang('name: schermjournaal-deel-${{ matrix.deel }}', 'name: schermjournaal-deel-alle'), /dezelfde naam/],
+    ['het journaal elders geupload', vervang('name: schermjournaal-deel-${{ matrix.deel }}\n          path: .schermjournaal', 'name: schermjournaal-deel-${{ matrix.deel }}\n          path: elders/.schermjournaal'), /uploaden hun \.schermjournaal niet/],
+    ['een andere upload onder het patroon', vervang('name: toetsduur-schermen-${{ matrix.deel }}', 'name: schermjournaal-deel-x${{ matrix.deel }}'), /andere upload/],
+    ['een ketenwaarde in de samenvoeging', vervang('for deel in 1 2 3 4 5; do', 'for deel in ${{ needs.x.outputs.delen }}; do'), /samenvoeging/],
+    ['een samenvoeging die het journaal niet schrijft', vervang('cat "$bestand" >> .schermjournaal', 'cat "$bestand" >> elders',
+      vervang(': > .schermjournaal\n', ': > elders\n')), /samenvoeging/],
+    ['een stap tussen samenvoegen en oordeel', vervang('      - name: Schermdekking (welke apps heeft een toets echt geopend)\n',
+      '      - run: echo tussendoor\n      - name: Schermdekking (welke apps heeft een toets echt geopend)\n'), /samenvoeging/],
+    ['een eigen shell in de job', vervang('    needs: schermen\n    steps:', '    needs: schermen\n    defaults:\n      run:\n        shell: sh\n    steps:'), /samenvoeging/],
+    ['een eigen werkmap in de job', vervang('    needs: schermen\n    steps:', '    needs: schermen\n    defaults:\n      run:\n        working-directory: journalen\n    steps:'), /oordeelstappen|werkmap/],
+    ['het ophalen na het oordeel', vervang(meter, meter + ophalen, vervang(ophalen, '')), /niet op een artefact uit een andere job/]
+  ]) assert.throws(() => slot.schermenVanKeten(tekst, ronde), fout, naam);
+});
+
+test('de lokale keten en de ladder: de schermtoetsen gedekt, en hun oordeel telt als lokaal', () => {
+  const ci = require('../scripts/ci-lokaal');
+  const ladder = require('../scripts/bewijsladder');
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const laag = LAGEN.find(l => l.id === 'schermen');
+  const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  const e2e = rijen.filter(r => r.doel === 'scripts/e2e.js');
+  assert.deepEqual([...new Set(e2e.map(r => r.gat.werkstroom))].sort(), ['ci.yml', 'wacht.yml']);
+  assert.ok(e2e.every(r => r.stand === 'gedekt'), 'de Slotsuite draait de schermtoetsen al, en de keten niet nog eens: ' +
+    e2e.map(r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.stand).join(', '));
+  const oordeel = rijen.filter(r => r.doel === 'scripts/schermen.js');
+  assert.deepEqual(oordeel.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'artefact']],
+    'de lokale keten kan het oordeel zelf niet draaien: zijn journalen komen uit de Slotsuite');
+  for (const r of e2e.concat(oordeel)) for (const v of r.gat.voorzieningen || [])
+    assert.ok(laag.eist.includes(v), v + ' vraagt de keten hier, en de laag eist het niet');
+  const uit = ladder.meet();
+  const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
+  assert.equal(m('scripts/schermen.js').lokaal, true, 'het oordeel draait in de Slotsuite');
+  assert.equal(m('scripts/schermen.js').lokaalNiet, undefined, 'en het mist daar niets van de keten');
+  /* Zonder de schermlaag draait de lokale keten de schermtoetsen weer zelf, en
+     telt alleen het oordeel weer als keten: de daling komt van precies dat. */
+  const zonder = ladder.meet({ lagen: LAGEN.filter(l => l !== laag) });
+  assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
+  assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), ['scripts/schermen.js']);
 });
 
 /* EEN JOURNAAL IN EEN MAP DIE ER NOG NIET IS. De server en de duurmeting slikken

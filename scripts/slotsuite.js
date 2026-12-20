@@ -27,21 +27,23 @@
                      een poort die er in de keten bij komt, staat hier vanzelf.
      5  TOEGANKELIJK de a11y-scan over alle schermen, in de vorm van ci.yml: elk
                      deel meet, daarna een oordeel over alle delen samen.
-     6  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
+     6  SCHERMEN     de schermtoetsen in de vorm van ci.yml: elk deel in de
+                     browser, de journalen samengevoegd, en dan de schermdekking.
+     7  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
                      herstart, elke route in elke rol, geheugenlek-vloer.
-     7  KWALIFICATIE het releaseimage bouwen en bewijzen dat zijn runtimebytes
+     8  KWALIFICATIE het releaseimage bouwen en bewijzen dat zijn runtimebytes
                      die van HEAD zijn (scripts/kwalificatie.js --lokaal).
-     8  KEURING      het logica-oordeel over het geheel.
-     9  RAPPORT      RAPPORT-SLOTSUITE.md: uitslag, wat is opgelost sinds de
+     9  KEURING      het logica-oordeel over het geheel.
+    10  RAPPORT      RAPPORT-SLOTSUITE.md: uitslag, wat is opgelost sinds de
                      vorige ronde, wat is nieuw, en de backlog op volgorde.
    Een laag met `eist` zakt als die voorziening hier ontbreekt: de keten zonder
-   origin/main, de toegankelijkheid zonder browser, de kwalificatie zonder
-   docker of op een vuile boom (WAT EEN LAAG EIST, hieronder). Een laag met
-   `vers` zakt als zijn map er al is.
+   origin/main, de toegankelijkheid en de schermtoetsen zonder browser, de
+   kwalificatie zonder docker of op een vuile boom (WAT EEN LAAG EIST,
+   hieronder). Een laag met `vers` zakt als zijn map er al is.
 
    DRAAIEN:
      node scripts/slotsuite.js            de hele suite (duurt lang; dat hoort)
-     node scripts/slotsuite.js --snel     zonder de keten, de Beproeving en de kwalificatie
+     node scripts/slotsuite.js --snel     zonder de keten, de schermtoetsen, de Beproeving en de kwalificatie
      node scripts/slotsuite.js --alleen=poorten,keuring
    Exitcode 0 = alles staat. 1 = er is iets gezakt of STUK. 2 = zij zelf viel om. */
 'use strict';
@@ -76,6 +78,57 @@ const RONDE = path.join(require('os').tmpdir(), 'rtg-slotsuite-' + process.pid +
 const RONDE_DUUR = RONDE + '.toetsduur';
 const RONDE_KAART = RONDE + '-toetsroutes.json';
 
+/* WAT DE TOEGANKELIJKHEID EN DE SCHERMTOETSEN ALLEBEI UIT ci.yml LEZEN: de
+   acties van een job, het ene oordeel en de job waar het op wacht, de ene
+   download waar dat oordeel op draait, de naam van het artefact van elk been,
+   en geen andere upload die onder hetzelfde patroon kan vallen. `weiger` zegt
+   van welke laag het is. Een map van de download mag geen . of .. zijn: wat
+   een laag daar schrijft, blijft in de map van haar ronde. */
+const acties = (job, soort) => ((job && job.steps) || []).filter(s => s && typeof s.uses === 'string' && s.uses.startsWith('actions/' + soort + '@'));
+const padVan = s => String((s.with || {}).path || '').replace(/\/+$/, '');
+function oordeelUitKeten(W, poorten, jobs, doel, weiger) {
+  const oordelen = poorten.filter(g => g.doel === doel);
+  if (oordelen.length !== 1) weiger(oordelen.length + ' oordeelstappen in plaats van een');
+  const oordeel = oordelen[0];
+  const keten = W.oordeel(oordeel);
+  if (keten.soortReden !== 'artefact') weiger('het oordeel draait in de keten niet op een artefact uit een andere job: ' + (keten.reden || 'het haalt er voor zijn stap geen op'));
+  const zonder = W.oordeel(Object.assign({}, oordeel, { artefact: false }));
+  if (!zonder.lokaal) weiger('het oordeel vraagt meer dan de metingen: ' + zonder.reden);
+  const wacht = [].concat(jobs[oordeel.job].needs || []);
+  if (wacht.length !== 1) weiger('het oordeel wacht niet op precies een job');
+  return { oordeel, wacht: wacht[0] };
+}
+function downloadVan(job, weiger) {
+  const [dl, ...meer] = acties(job, 'download-artifact');
+  const d = (dl && dl.with) || {};
+  if (!dl || meer.length || dl.if || d.name || d['merge-multiple'] || d['run-id'] || d['github-token'] ||
+      !/^[\w.-]+\*?[\w.-]*$/.test(d.pattern || '') || !/^[\w-][\w.-]*(?:\/[\w-][\w.-]*)*$/.test(d.path || ''))
+    weiger('de download is niet een patroon uit deze run, zonder samenvoegen, naar een eigen map');
+  return { dl, d, patroon: new RegExp('^' + d.pattern.replace(/\./g, '\\.').replace('*', '.*') + '$') };
+}
+function namenPerBeen(up, benen, d, patroon, weiger) {
+  const namen = new Set();
+  return benen.map(g => {
+    const naam = String(up.with.name || 'artifact').replace(/\$\{\{\s*matrix\.([A-Za-z_][\w-]*)\s*\}\}/g, (x, n) => (g.been || {})[n] || x);
+    if (/\$\{\{/.test(naam) || !patroon.test(naam)) weiger('het artefact ' + naam + ' valt niet onder het patroon ' + d.pattern);
+    if (namen.has(naam)) weiger('twee benen uploaden dezelfde naam ' + naam);
+    namen.add(naam);
+    return naam;
+  });
+}
+/* Een andere upload met een naam onder hetzelfde patroon haalt de keten ook
+   binnen. Wat voor de eerste expressie staat, moet dan al botsen met wat voor
+   de ster staat; anders kan hij het niet zijn. */
+function geenAndereUpload(jobs, up, d, patroon, weiger) {
+  const voor = d.pattern.split('*')[0];
+  for (const s of Object.values(jobs).flatMap(j => acties(j, 'upload-artifact'))) {
+    const n = String((s.with || {}).name || 'artifact');
+    const kaal = n.split('${{')[0];
+    if (s !== up && (n.includes('${{') ? kaal.startsWith(voor) || voor.startsWith(kaal) : patroon.test(n)))
+      weiger('een andere upload (' + n + ') kan ook onder het patroon ' + d.pattern + ' vallen');
+  }
+}
+
 /* DE TOEGANKELIJKHEID IN DE VORM VAN DE KETEN, gelezen uit ci.yml en niet
    overgetypt. Daar meet elk been van de job `a11y` zijn deel van de schermen
    (scripts/a11y.js --deel=k/4 --meting=..., met A11Y_STRICT=1) en velt de job
@@ -103,61 +156,115 @@ function a11yVanKeten(tekst, ronde) {
   const weiger = t => { throw new Error('de a11y-laag van de Slotsuite volgt niet uit ci.yml: ' + t); };
   const jobs = W.ontleed(tekst).jobs || {};
   const poorten = W.poortenVan('ci.yml', tekst);
-  const oordelen = poorten.filter(g => g.doel === 'scripts/a11y-oordeel.js');
-  if (oordelen.length !== 1) weiger(oordelen.length + ' oordeelstappen in plaats van een');
-  const oordeel = oordelen[0];
-  const keten = W.oordeel(oordeel);
-  if (keten.soortReden !== 'artefact') weiger('het oordeel draait in de keten niet op een artefact uit een andere job: ' + (keten.reden || 'het haalt er voor zijn stap geen op'));
-  const zonder = W.oordeel(Object.assign({}, oordeel, { artefact: false }));
-  if (!zonder.lokaal) weiger('het oordeel vraagt meer dan de metingen: ' + zonder.reden);
-  const wacht = [].concat(jobs[oordeel.job].needs || []);
-  if (wacht.length !== 1) weiger('het oordeel wacht niet op precies een job');
-  const benen = poorten.filter(g => g.job === wacht[0] && g.doel === 'scripts/a11y.js').flatMap(W.benen);
-  if (!benen.length) weiger('de job ' + wacht[0] + ' meet niets met scripts/a11y.js');
+  const { oordeel, wacht } = oordeelUitKeten(W, poorten, jobs, 'scripts/a11y-oordeel.js', weiger);
+  const benen = poorten.filter(g => g.job === wacht && g.doel === 'scripts/a11y.js').flatMap(g => W.benen(g));
+  if (!benen.length) weiger('de job ' + wacht + ' meet niets met scripts/a11y.js');
   for (const g of [...benen, oordeel]) {
     if (g !== oordeel && !W.oordeel(g).lokaal) weiger(g.opdracht + ' kan hier niet draaien: ' + W.oordeel(g).reden);
     if (!/^node( [\w./=-]+)+$/.test(g.opdracht)) weiger(g.opdracht + ' is geen kale aanroep van node');
   }
-  const acties = (job, soort) => (job.steps || []).filter(s => s && typeof s.uses === 'string' && s.uses.startsWith('actions/' + soort + '@'));
-  const [dl, ...meer] = acties(jobs[oordeel.job], 'download-artifact');
-  const d = (dl && dl.with) || {};
-  if (!dl || meer.length || dl.if || d.name || d['merge-multiple'] || d['run-id'] || d['github-token'] ||
-      !/^[\w.-]+\*?[\w.-]*$/.test(d.pattern || '') || !/^[\w.-]+$/.test(d.path || ''))
-    weiger('de download is niet een patroon uit deze run, zonder samenvoegen, naar een eigen map');
-  const patroon = new RegExp('^' + d.pattern.replace(/\./g, '\\.').replace('*', '.*') + '$');
+  const { d, patroon } = downloadVan(jobs[oordeel.job], weiger);
   const onder = (woord, map) => { const m = /^(--[\w-]+=)?(.*)$/.exec(woord); return m[2] === map || m[2].startsWith(map + '/') ? m : null; };
-  const wortel = s => String((s.with || {}).path || '').replace(/\/+$/, '');
-  const ups = acties(jobs[wacht[0]], 'upload-artifact').filter(s => benen.every(g => g.opdracht.split(' ').slice(2).some(w => onder(w, wortel(s)))));
-  if (ups.length !== 1 || ups[0].if || !/^[\w.-]+$/.test(wortel(ups[0]))) weiger('de metingen van elk been gaan niet in precies een artefact van hun job');
+  const ups = acties(jobs[wacht], 'upload-artifact').filter(s => benen.every(g => g.opdracht.split(' ').slice(2).some(w => onder(w, padVan(s)))));
+  if (ups.length !== 1 || ups[0].if || !/^[\w.-]+$/.test(padVan(ups[0]))) weiger('de metingen van elk been gaan niet in precies een artefact van hun job');
   const up = ups[0];
   const verplaats = (woorden, map, naar) => woorden.map(w => { const m = onder(w, map); return m ? (m[1] || '') + naar + m[2].slice(map.length) : w; });
-  const namen = new Set();
+  const namen = namenPerBeen(up, benen, d, patroon, weiger);
   const stappen = benen.map((g, i) => {
-    const naam = String(up.with.name || 'artifact').replace(/\$\{\{\s*matrix\.([A-Za-z_][\w-]*)\s*\}\}/g, (x, n) => (g.been || {})[n] || x);
-    if (/\$\{\{/.test(naam) || !patroon.test(naam)) weiger('het artefact ' + naam + ' valt niet onder het patroon ' + d.pattern);
-    if (namen.has(naam)) weiger('twee benen uploaden dezelfde naam ' + naam);
-    namen.add(naam);
     const [script, ...woorden] = g.opdracht.split(' ').slice(1);
     return ['a11y-scan been ' + (i + 1) + '/' + benen.length,
-      [NODE, [script, ...verplaats(woorden, wortel(up), path.join(ronde, d.path, naam))], W.stapOmgeving(g)]];
+      [NODE, [script, ...verplaats(woorden, padVan(up), path.join(ronde, d.path, namen[i]))], W.stapOmgeving(g)]];
   });
-  /* Een andere upload met een naam onder hetzelfde patroon haalt de keten ook
-     binnen. Wat voor de eerste expressie staat, moet dan al botsen met wat voor
-     de ster staat; anders kan hij het niet zijn. */
-  const voor = d.pattern.split('*')[0];
-  for (const s of Object.values(jobs).flatMap(j => acties(j, 'upload-artifact'))) {
-    const n = String((s.with || {}).name || 'artifact');
-    const kaal = n.split('${{')[0];
-    if (s !== up && (n.includes('${{') ? kaal.startsWith(voor) || voor.startsWith(kaal) : patroon.test(n)))
-      weiger('een andere upload (' + n + ') kan ook onder het patroon ' + d.pattern + ' vallen');
-  }
+  geenAndereUpload(jobs, up, d, patroon, weiger);
   const [script, ...leest] = oordeel.opdracht.split(' ').slice(1);
   if (!leest.includes('--delen=' + benen.length)) weiger('--delen van het oordeel is niet het aantal benen (' + benen.length + ')');
   if (!leest.includes(d.path)) weiger('het oordeel leest de map van de download niet');
   stappen.push(['a11y-oordeel', [NODE, [script, ...verplaats(leest, d.path, path.join(ronde, d.path))], W.stapOmgeving(oordeel)]]);
   return { vers: [path.join(ronde, d.path)], stappen };
 }
-const A11Y = a11yVanKeten(fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8'), RONDE);
+
+/* DE SCHERMTOETSEN EN HUN OORDEEL IN DE VORM VAN DE KETEN, net zo gelezen. In
+   ci.yml draait elk been van de job `schermen` zijn deel van de schermtoetsen
+   (npm run e2e -- --deel=k/5, met RTG_E2E_STRICT=1 en RTG_EIS_INFRA=browser) en
+   uploadt zijn .schermjournaal. De job `schermen-oordeel` haalt die journalen
+   op, voegt ze samen (en zakt op een been dat leeg bleef) en laat
+   scripts/schermen.js er een keer over oordelen. Dat oordeel draaide hier
+   nergens: de lokale keten kan het niet (het leest een artefact), en de
+   schermtoetsen draaide zij samengevoegd, als een ronde met --deel=1/1.
+
+   Nu dezelfde benen met dezelfde argumenten en omgeving (benen() met perBeen,
+   scripts/lib/werkstroom.js), dezelfde samenvoeging, letterlijk de stap uit
+   ci.yml met `bash -e` zoals de runner een stap zonder `shell:` draait, en
+   hetzelfde oordeel. Alleen WAAR de journalen liggen verschilt. Zonder
+   RTG_SCHERMJOURNAAL schrijft scripts/e2e.js .schermjournaal in de werkmap, en
+   dat uploadt de keten; hier schrijft elk been meteen naar de plek waar de
+   download het neerlegt. De samenvoeging draait met RONDE als werkmap, en het
+   oordeel leest wat zij daar schreef (--lees), waar schermen.js zonder --lees
+   .schermjournaal in de repository leest. Elk been krijgt ook een eigen, nieuwe
+   duurmeting (RTG_TOETSDUUR): in de keten begint elk been op een schone
+   checkout, en .toetsduur staat daar niet in.
+
+   Wat zo niet af te leiden is, weigert, en dan laadt de Slotsuite niet: een
+   oordeel met argumenten of dat meer vraagt dan de journalen, niet precies een
+   stap schermtoetsen, een been dat hier niet kan draaien, geen kale aanroep
+   van scripts/e2e.js is of zelf kiest waar zijn journaal staat, een werkmap,
+   het journaal dat niet in precies een artefact van zijn job gaat, de
+   download- en naamcontroles van de a11y-laag, en tussen de download en het
+   oordeel iets anders dan precies een samenvoeging die zonder ketenwaarde en
+   zonder eigen shell of werkmap uit de download leest en .schermjournaal
+   schrijft. */
+const JOURNAAL = '.schermjournaal';
+function schermenVanKeten(tekst, ronde) {
+  const W = require('./lib/werkstroom');
+  const weiger = t => { throw new Error('de schermlaag van de Slotsuite volgt niet uit ci.yml: ' + t); };
+  const doc = W.ontleed(tekst);
+  const jobs = doc.jobs || {};
+  const poorten = W.poortenVan('ci.yml', tekst);
+  const { oordeel, wacht } = oordeelUitKeten(W, poorten, jobs, 'scripts/schermen.js', weiger);
+  if (oordeel.opdracht !== 'node ' + oordeel.doel) weiger('het oordeel is niet de kale meter op het samengevoegde journaal: ' + oordeel.opdracht);
+  const gaten = poorten.filter(g => g.job === wacht && g.doel === 'scripts/e2e.js');
+  if (gaten.length !== 1) weiger('de job ' + wacht + ' draait de schermtoetsen niet in precies een stap');
+  const benen = W.benen(gaten[0], { perBeen: true });
+  const scripts = W.pakketScripts();
+  const draaien = benen.map(g => {
+    const o = W.oordeel(g);
+    if (!o.lokaal) weiger(g.opdracht + ' kan hier niet draaien: ' + o.reden);
+    const w = g.opdracht.split(' ').filter(x => x !== '2>&1');
+    const npm = w[0] === 'npm' && w[1] === 'run' && scripts[w[2]] === 'node ' + g.doel && (w.length === 3 || w[3] === '--');
+    const args = npm ? w.slice(4) : w[0] === 'node' && w[1] === g.doel ? w.slice(2) : null;
+    if (!args || !args.every(a => /^[\w./=-]+$/.test(a))) weiger(g.opdracht + ' is geen kale aanroep van ' + g.doel);
+    const env = W.stapOmgeving(g);
+    if ('RTG_SCHERMJOURNAAL' in env || 'RTG_TOETSDUUR' in env) weiger(g.opdracht + ' kiest zelf waar zijn journaal of duurmeting staat');
+    return { args, env };
+  });
+  if ([oordeel, ...benen].some(g => g.werkmap)) weiger('een stap draait in de keten in een eigen werkmap');
+  const ups = acties(jobs[wacht], 'upload-artifact').filter(s => padVan(s) === JOURNAAL);
+  if (ups.length !== 1 || ups[0].if) weiger('de benen uploaden hun ' + JOURNAAL + ' niet in precies een artefact van hun job');
+  const up = ups[0];
+  const { dl, d, patroon } = downloadVan(jobs[oordeel.job], weiger);
+  const namen = namenPerBeen(up, benen, d, patroon, weiger);
+  geenAndereUpload(jobs, up, d, patroon, weiger);
+  const stappen = draaien.map(({ args, env }, i) => ['schermtoetsen been ' + (i + 1) + '/' + benen.length,
+    [NODE, ['scripts/e2e.js', ...args], Object.assign({}, env, {
+      RTG_SCHERMJOURNAAL: path.join(ronde, d.path, namen[i], JOURNAAL),
+      RTG_TOETSDUUR: path.join(ronde, 'schermduur', 'been-' + (i + 1) + '.toetsduur') })]]);
+  /* De samenvoeging: precies de stap tussen de download en het oordeel. */
+  const reeks = jobs[oordeel.job].steps || [];
+  const van = reeks.indexOf(dl);
+  const tot = reeks.findIndex(s => s && typeof s.run === 'string' && s.run.trim() === oordeel.opdracht);
+  const tussen = van >= 0 && tot > van ? reeks.slice(van + 1, tot) : [];
+  const blok = tussen.length === 1 && typeof tussen[0].run === 'string' ? tussen[0].run : '';
+  const schrijft = new RegExp('>>?\\s*' + JOURNAAL.replace(/\./g, '\\.') + '(?![\\w./-])');
+  if (!blok || Object.keys(tussen[0]).some(k => k !== 'name' && k !== 'run') || doc.defaults || jobs[oordeel.job].defaults ||
+      /\$\{\{|\$\{?GITHUB_|\$\{?RUNNER_/.test(blok) || !blok.includes(d.path + '/') || !schrijft.test(blok))
+    weiger('tussen de download en het oordeel staat niet precies een samenvoeging die de journalen uit ' + d.path + ' in ' + JOURNAAL + ' zet');
+  stappen.push(['schermjournaal samenvoegen', ['bash', ['-e', '-c', blok], {}, ronde]]);
+  stappen.push(['schermdekking', [NODE, [oordeel.doel, '--lees', path.join(ronde, JOURNAAL)], W.stapOmgeving(oordeel)]]);
+  return { vers: [path.join(ronde, d.path), path.join(ronde, JOURNAAL), path.join(ronde, 'schermduur')], stappen };
+}
+const CI_YML = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8');
+const A11Y = a11yVanKeten(CI_YML, RONDE);
+const SCHERMEN = schermenVanKeten(CI_YML, RONDE);
 
 const LAGEN = [
   { id: 'bouw', naam: 'DE BOUW', hard: true, bouw: true },
@@ -212,6 +319,14 @@ const LAGEN = [
      blijft, bewaakt test/ketenlokaal.test.js, en `eist` zakt de laag zonder
      browser hoe dan ook. */
   { id: 'a11y', naam: 'DE TOEGANKELIJKHEID', hard: true, eist: ['browser'], vers: A11Y.vers, stappen: A11Y.stappen },
+  /* DE SCHERMTOETSEN EN HUN OORDEEL, in de vorm van ci.yml (schermenVanKeten
+     hierboven). Hard, met de browser als eis: RTG_E2E_STRICT=1 en
+     RTG_EIS_INFRA=browser laten een been zonder browser al zakken, en `eist`
+     zakt de laag hoe dan ook. Met --snel overgeslagen, want vijf benen
+     schermtoetsen duren uren. De lokale keten draaide ze eerst zelf, als een
+     samengevoegde ronde; nu heten ze daar gedekt. */
+  { id: 'schermen', naam: 'DE SCHERMTOETSEN (en hun oordeel)', hard: true, overslaanBijSnel: true, eist: ['browser'],
+    vers: SCHERMEN.vers, stappen: SCHERMEN.stappen },
   { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, stappen: [
     ['de storm', [NODE, ['scripts/beproeving.js']]]
   ] },
@@ -262,10 +377,11 @@ function laagMist(laag, peil) {
    nemen (scripts/beproeving.js leest DATABASE_URL), en een RTG_-haak of
    NODE_OPTIONS ging net zo goed mee. Wat de stap zelf zet (A11Y_STRICT,
    RTG_TOETSDUUR), gaat mee. De keuring draait in dit proces zelf en valt
-   hierbuiten. */
-function draai(cmd, args, extraEnv) {
+   hierbuiten. `werkmap` is er voor een stap die buiten de repository hoort
+   te draaien (de samenvoeging van de schermjournalen); anders is het WORTEL. */
+function draai(cmd, args, extraEnv, werkmap) {
   const t0 = Date.now();
-  const r = spawnSync(cmd, args, { cwd: WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000, maxBuffer: 256 * 1024 * 1024,
+  const r = spawnSync(cmd, args, { cwd: werkmap || WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000, maxBuffer: 256 * 1024 * 1024,
     env: require('./ci-lokaal').kindOmgeving({ omgeving: extraEnv || {} }) });
   const uit = String(r.stdout || '') + String(r.stderr || '');
   return { ok: r.status === 0, code: r.status, uit, ms: Date.now() - t0 };
@@ -482,9 +598,9 @@ function suite(opties) {
 
     let laagOk = true, laagMs = 0;
     const toel = [];
-    for (const [naam, [cmd, args, env]] of laag.stappen) {
+    for (const [naam, [cmd, args, env, werkmap]] of laag.stappen) {
       process.stdout.write('  ' + naam.padEnd(22));
-      const r = draai(cmd, args, env);
+      const r = draai(cmd, args, env, werkmap);
       laagMs += r.ms;
       console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
       if (!r.ok) {
@@ -521,4 +637,4 @@ function suite(opties) {
 }
 
 if (require.main === module) process.exit(suite());
-module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten };
+module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten, schermenVanKeten };

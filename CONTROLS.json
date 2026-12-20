@@ -37,7 +37,7 @@
         "staat": "GROEN",
         "beweringen": 19,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:14.374Z",
+        "at": "2026-12-20T11:32:56.034Z",
         "bestanden": [
           "test/saveduurzaam.test.js",
           "test/persistentiestand.test.js"
@@ -67,9 +67,9 @@
       "grens": "ziet uitsluitend wat er BINNEN het overgebleven journaal niet klopt. Wie de NIEUWSTE regels weggooit, houdt een perfect kloppende keten over -- sporen wissen van wat je zojuist deed valt hier dus niet op. Daarvoor is AUDIT-KETEN-VERANKERD nodig, en die is nog niet in bedrijf.",
       "laatstGroen": {
         "staat": "GROEN",
-        "beweringen": 76,
+        "beweringen": 100,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:25.025Z",
+        "at": "2026-12-20T11:33:07.344Z",
         "bestanden": [
           "test/keten.test.js",
           "test/securitylog-keten.test.js",
@@ -106,9 +106,9 @@
       "inBedrijf": false,
       "laatstGroen": {
         "staat": "NIET IN BEDRIJF",
-        "beweringen": 67,
+        "beweringen": 91,
         "overgeslagen": 2,
-        "at": "2026-12-20T11:02:28.782Z",
+        "at": "2026-12-20T11:33:11.606Z",
         "bestanden": [
           "test/keten.test.js",
           "test/ankerdienst.test.js",
@@ -151,7 +151,7 @@
         "staat": "GROEN",
         "beweringen": 39,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:29.276Z",
+        "at": "2026-12-20T11:33:12.178Z",
         "bestanden": [
           "test/verraad.test.js",
           "test/verraadtelling.test.js"
@@ -187,7 +187,7 @@
         "staat": "GROEN",
         "beweringen": 33,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:29.372Z",
+        "at": "2026-12-20T11:33:12.284Z",
         "bestanden": [
           "test/ketenproef.test.js"
         ]
@@ -216,7 +216,7 @@
         "staat": "GROEN",
         "beweringen": 18,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:31.048Z",
+        "at": "2026-12-20T11:33:13.700Z",
         "bestanden": [
           "test/klok.test.js"
         ]
@@ -247,7 +247,7 @@
         "staat": "GROEN",
         "beweringen": 18,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:54.284Z",
+        "at": "2026-12-20T11:33:35.400Z",
         "bestanden": [
           "test/schermleugen.test.js",
           "test/liegend-scherm.e2e.js"
@@ -280,7 +280,7 @@
         "staat": "GROEN",
         "beweringen": 32,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:54.403Z",
+        "at": "2026-12-20T11:33:35.516Z",
         "bestanden": [
           "test/rolproef.test.js"
         ]
@@ -313,7 +313,7 @@
         "staat": "GROEN",
         "beweringen": 11,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:54.481Z",
+        "at": "2026-12-20T11:33:35.605Z",
         "bestanden": [
           "test/invoerproef.test.js"
         ]
@@ -329,24 +329,24 @@
       ],
       "bewijsstuk": "IDEMPROEF.json -- per route de drie oproepen en wat eruit kwam",
       "dekking": {
-        "beproefd": 1734,
-        "totaal": 1739,
+        "beproefd": 1782,
+        "totaal": 1790,
         "eenheid": "routes waar een tweede effect zichtbaar zou zijn",
         "tellers": {
-          "onbeschermd": 5,
-          "ongemeten": 3409,
-          "uitOpslag": 6,
+          "onbeschermd": 8,
+          "ongemeten": 3733,
+          "uitOpslag": 7,
           "blindeRondes": 0,
-          "tokensHernieuwd": 21
+          "tokensHernieuwd": 60
         },
-        "pct": 99.7
+        "pct": 99.6
       },
       "grens": "kijkt van BUITEN, op twee meetpunten: het ANTWOORD, en met RTG_STAATLOG=1 ook de LENGTE per collectie in de opslag (server/staatlog.js). Dat tweede meetpunt ziet een stille toevoeging aan een lijst wel -- daarop hield deze proef eerder op -- maar een WIJZIGING OP ZIJN PLAATS niet: een status van open naar betaald zetten verandert geen enkele lengte. Een route die alleen bijwerkt telt hier dus nog altijd als ongemeten en niet als beschermd. En \"onbeschermd\" is geen defect-oordeel: twee keer op bewaren drukken hoort twee notities op te leveren. Het is een TELLING van waar de belofte uit deze kolom niet geldt, zodat je weet welke routes hem wel nodig hebben.",
       "laatstGroen": {
         "staat": "GROEN",
-        "beweringen": 36,
+        "beweringen": 41,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:54.611Z",
+        "at": "2026-12-20T11:33:35.746Z",
         "bestanden": [
           "test/idemproef.test.js"
         ]
@@ -378,7 +378,7 @@
         "staat": "GROEN",
         "beweringen": 13,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:54.780Z",
+        "at": "2026-12-20T11:33:35.931Z",
         "bestanden": [
           "test/auditspoor.test.js"
         ]
@@ -414,7 +414,7 @@
         "staat": "GROEN",
         "beweringen": 47,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:55.121Z",
+        "at": "2026-12-20T11:33:36.282Z",
         "bestanden": [
           "test/staatproef.test.js",
           "test/vingerafdruk.test.js"
@@ -445,7 +445,7 @@
         "staat": "GROEN",
         "beweringen": 31,
         "overgeslagen": 0,
-        "at": "2026-12-20T11:02:58.021Z",
+        "at": "2026-12-20T11:33:39.071Z",
         "bestanden": [
           "test/bewijsmatrix.test.js"
         ]

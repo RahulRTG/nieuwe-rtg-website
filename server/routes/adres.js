@@ -20,10 +20,9 @@
    account kost hier een e-mailadres, dus wie er tien maakt koopt tien keer de
    rem hieronder, maar niet meer verkeer richting PDOK.
 
-   EEN opzoeker per proces, en met opzet: de cache en het bronbudget zijn maar
-   iets waard als iedereen dezelfde gebruikt. Wie deze functie elders nodig heeft
-   (Rahul in een gesprek, een ander scherm) haalt hem hier op en maakt geen
-   tweede.
+   EEN opzoeker per proces: deze route bouwt hem eenmaal uit kern/adresopzoek.js.
+   Alle aanvragen delen dezelfde cache en hetzelfde bronbudget. De opzoeker
+   blijft lokaal bij deze route.
 
    Er komt bewust GEEN gegevenspoort voor: die vraagt gegevens VAN het lid zodra
    er een derde partij bij komt, en hier gaat het precies de andere kant op --
@@ -34,7 +33,6 @@ module.exports = (kern) => {
   const rem = require('../rem');
   const { log } = require('../log');
   const opzoek = require('../kern/adresopzoek').maakAdresopzoek();
-  kern.adresZoek = opzoek.zoek;
 
   const remmer = rem({
     windowMs: 60000, limit: 20,

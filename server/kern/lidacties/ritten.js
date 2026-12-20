@@ -119,7 +119,7 @@ async function betaalRitVoor(session, body) {
   if (geld.herhaald) return { status: 409, error: 'Deze rit is al betaald.' };
   r = db.data.rides.find(x => x.ref === body.ref);
   // en de factuur, net als bij een bestelling (zie ../lidacties.js)
-  factuurVoorLid({ soort: 'dienst', supplierCode: r.supplierCode, supplierNaam: r.supplierName,
+  const factuur = await factuurVoorLid({ soort: 'dienst', supplierCode: r.supplierCode, supplierNaam: r.supplierName,
     codenaam: r.customerCodename, ref: r.ref, methode: 'rtg',
     regels: [{ omschrijving: (r.type === 'jet' ? 'Vlucht ' : 'Rit ') + r.from + ' naar ' + (r.to || 'bestemming'),
       aantal: 1, stuk: r.quote || 0 }] });
@@ -127,7 +127,7 @@ async function betaalRitVoor(session, body) {
   sseToSupplier(r.supplierCode, 'sync', { scope: 'orders' });
   sseToOffice('sync', { scope: 'orders' });
   pushLive(session.key);
-  return { ok: true, ride: r, bijgeladen: geld.bijgeladen || 0 };
+  return { ok: true, ride: r, bijgeladen: geld.bijgeladen || 0, ...factuur };
   });
 }
   return { vraagRitVoor, betaalRitVoor };

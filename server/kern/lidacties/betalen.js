@@ -71,7 +71,7 @@ async function betaalOrderVoor(session, body) {
   /* Betaald = definitief, dus ook: een factuur voor beide partijen. Zie de kop
      van ./factuur.js -- deze transactie had er geen, en dat was de oorzaak
      achter "omzet zonder factuur" in de btw-aangifte. */
-  factuurVoorLid({ supplierCode: o.supplierCode, supplierNaam: o.supplierName,
+  const factuur = await factuurVoorLid({ supplierCode: o.supplierCode, supplierNaam: o.supplierName,
     codenaam: o.customerCodename, ref: o.ref, methode: 'rtg', regels: regelsVanItems(o.items) });
   // betaald = definitief: het keukenbrein boekt de ingredienten af via de recepten
   try { keuken.boekVerkoopAf(findSupplier(o.supplierCode), o.items || [], 'bestelling ' + o.ref); } catch (e) {}
@@ -79,7 +79,7 @@ async function betaalOrderVoor(session, body) {
   (notifySupplier.naOpslag || notifySupplier)(o.supplierCode, { icon: 'hotel', title: 'Nieuwe bestelling (betaald)', body: o.customerCodename + ', ' + o.items.reduce((n, i) => n + i.qty, 0) + ' item(s), \u20AC ' + o.total + (o.allergyNote ? ' \u00B7 allergie: ' + o.allergyNote : '') });
   sseToSupplier(o.supplierCode, 'sync', { scope: 'orders' });
   sseToOffice('sync', { scope: 'orders' });
-  return { ok: true, order: o, bijgeladen: geld.bijgeladen || 0 };
+  return { ok: true, order: o, bijgeladen: geld.bijgeladen || 0, ...factuur };
   });
 }
 

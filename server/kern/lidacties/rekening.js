@@ -59,11 +59,14 @@ module.exports = (ctx) => {
     if (geld.herhaald) return { status: 409, error: 'Deze rekening is al betaald.' };
     const korting = geld.korting, voordeel = geld.voordeel;
     bonnen = bonnen.map(o => ordersVanKlant(session.key).find(x => x.ref === o.ref));
-    bonnen.forEach(o => {
+    const facturen = [];
+    for (const o of bonnen) {
       try { keuken.boekVerkoopAf(s, o.items || [], 'rekening ' + o.ref); } catch (e) {}
-      factuurVoorLid({ supplierCode: o.supplierCode, supplierNaam: o.supplierName,
+      const factuur = await factuurVoorLid({ supplierCode: o.supplierCode, supplierNaam: o.supplierName,
         codenaam: o.customerCodename, ref: o.ref, methode: 'rtg', regels: regelsVanItems(o.items) });
-    });
+      facturen.push({ ref: o.ref, ...factuur });
+    }
+    const openFactuur = facturen.find(f => f.factuurOpen !== false);
     const aantalItems = bonnen.reduce((n, o) => n + (o.items || []).reduce((m, it) => m + it.qty, 0), 0);
     const eerste = bonnen[0];
     notifySupplier(s.code, { icon: 'rekening', title: 'Rekening voldaan', body: eerste.customerCodename + (eerste.table ? ' · ' + eerste.table : '') + ', ' + bonnen.length + ' bon(nen), ' + aantalItems + ' item(s), € ' + subtotaal + (fooi ? ' · fooi € ' + fooi : '') });
@@ -79,7 +82,8 @@ module.exports = (ctx) => {
        verschil legt RTG bij (kern/commercie/subsidie.js). Beide bedragen staan
        er nu apart, want ze zijn allebei waar en ze zijn niet hetzelfde. */
     const lidBetaalt = Math.round((subtotaal - korting - voordeel + fooi) * 100) / 100;
-    return { ok: true, bijgeladen: geld.bijgeladen || 0, rekening: { supplierName: s.name, aantal: bonnen.length, subtotaal, fooi,
+    return { ok: true, bijgeladen: geld.bijgeladen || 0, facturen, factuurOpen: !!openFactuur,
+      ...(openFactuur ? { waarschuwing: openFactuur.waarschuwing } : {}), rekening: { supplierName: s.name, aantal: bonnen.length, subtotaal, fooi,
       puntenKorting: korting, regieKorting: voordeel,
       betaald: lidBetaalt,
       zaakOntvangt: subtotaal,

@@ -39,15 +39,14 @@ module.exports = ({ save }) => {
       // Warme cache / fallback; de echte gedeelde data komt via startPostgres().
       db.data = leesLokaleSnapshot() || seed();
     } else if (STORE === 'sqlite') {
-      db.data = sqlite.loadSqlite();
-      if (!db.data) {
-        // migratiepad: wie met RTG_STORE=sqlite overstapt terwijl er nog een
-        // db.json ligt, neemt die data mee in plaats van leeg te beginnen
-        const oud = leesLokaleSnapshot();
-        if (oud) console.log('[db] bestaande db.json overgenomen in de SQLite-opslag.');
-        db.data = oud || seed();
+      db.data = sqlite.loadSqlite(() => {
+        // Deze callback komt alleen na bewezen verse brontoelating. Bij een
+        // mislukte commit/herlezing wist de SQLite-eigenaar ook deze werkkopie.
+        const vers = seed();
+        db.data = vers;
         save();
-      }
+        return vers;
+      });
     } else if (STORE === 'geheugen') {
       // De volledig in-memory runtime-engine: versleutelde, incrementele brokken.
       db.data = geheugen.laadGeheugen();

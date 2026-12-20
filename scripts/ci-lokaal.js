@@ -279,6 +279,23 @@ function leestRegister(doel, register) {
   return new RegExp("['\"`]" + register.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "['\"`]").test(bronnen.get(doel));
 }
 
+/* WAT HIER ZOU DRAAIEN, EN IN WELKE VORM. Een poort die de keten VERDEELT
+   (vier scherven, vier a11y-delen) heeft hier een eerlijke vorm: het hele doel
+   in een keer. Alleen die vertaling maken we; de rest van de redenen blijft
+   staan (null). De vorm is doel, argumenten en stapomgeving: twee rijen met
+   dezelfde vorm zijn hier een handeling. */
+function lokaleVorm(gat, oordeel) {
+  let opdracht = gat.opdracht, herleid = false;
+  if (!oordeel.lokaal) {
+    if (!(oordeel.soortReden === 'ketenwaarde' && gat.verdeeld && gat.doel && /\.js$/.test(gat.doel))) return null;
+    opdracht = 'node ' + gat.doel;
+    herleid = true;
+  }
+  const vorm = (gat.doel || opdracht) + '|' + argsVan(herleid ? opdracht : (gat.opgelost || opdracht)).join(' ') +
+    '|' + JSON.stringify(W.stapOmgeving(gat));
+  return { opdracht, herleid, vorm };
+}
+
 function plan(opties) {
   const o = opties || {};
   const gedekt = o.gedekt || gewoneRonde();
@@ -289,6 +306,24 @@ function plan(opties) {
     if (ALLE || o.alle) return true;
     return (g.aanleiding || []).includes('pull_request');
   });
+
+  const snel = o.snel === undefined ? SNEL : !!o.snel;
+
+  /* --snel KIJKT NAAR DE VORM, NIET NAAR DE RIJ. De duur van de vorige ronde
+     staat onder de sleutel van een rij (werkstroom, opdracht, omgeving). Een
+     tweeling in een andere werkstroom heeft een andere sleutel, en omdat hij
+     altijd `dubbel` was, kreeg hij nooit een meting. Sinds `dubbel` alleen naast
+     een draaiende tweeling valt, haalde hij de --snel-toets zonder meting en
+     draaide de trage poort alsnog. Nu telt de traagste meting van ALLE rijen met
+     dezelfde vorm, ook van een rij die later in het plan staat. */
+  const vormDuur = new Map();
+  if (snel) for (const gat of gekozen) {
+    const m = eerder[sleutelVan(gat)];
+    if (gat.informatief || !m || !Number.isFinite(m.ms)) continue;
+    const lv = lokaleVorm(gat, W.oordeel(gat));
+    const was = lv && vormDuur.get(lv.vorm);
+    if (lv && (!was || m.ms > was.ms)) vormDuur.set(lv.vorm, { ms: m.ms, waar: gat.werkstroom + ':' + gat.regel });
+  }
 
   const uit = [];
   const gezien = new Set();
@@ -308,15 +343,10 @@ function plan(opties) {
 
     if (gat.informatief) { rij.stand = 'informatief'; rij.waarom = 'de keten zakt hier zelf niet op (`|| true`)'; uit.push(rij); continue; }
 
-    if (!oordeel.lokaal) {
-      /* Een poort die de keten VERDEELT (vier scherven, vier a11y-delen) heeft
-         hier een eerlijke vorm: het hele doel in een keer. Alleen die vertaling
-         maken we; de rest van de redenen blijft staan. */
-      if (oordeel.soortReden === 'ketenwaarde' && gat.verdeeld && gat.doel && /\.js$/.test(gat.doel)) {
-        rij.opdracht = 'node ' + gat.doel;
-        rij.herleid = true;
-      } else { rij.stand = 'niet-lokaal'; rij.waarom = oordeel.reden; uit.push(rij); continue; }
-    }
+    const lv = lokaleVorm(gat, oordeel);
+    if (!lv) { rij.stand = 'niet-lokaal'; rij.waarom = oordeel.reden; uit.push(rij); continue; }
+    rij.opdracht = lv.opdracht;
+    rij.herleid = lv.herleid;
 
     if (!ALLES && gedekt.has(gat.doel)) {
       rij.stand = 'gedekt'; rij.waarom = 'de gewone ronde draait dit doel al'; uit.push(rij); continue;
@@ -327,8 +357,11 @@ function plan(opties) {
     if (ZONDER.some(z => raakt(rij, z))) {
       rij.stand = 'overgeslagen'; rij.waarom = 'niet gevraagd (--zonder)'; uit.push(rij); continue;
     }
-    if (SNEL && meting && meting.ms > SNELGRENS) {
-      rij.stand = 'overgeslagen'; rij.waarom = 'vorige ronde ' + duur(meting.ms) + ' (--snel)'; uit.push(rij); continue;
+    const traagst = vormDuur.get(lv.vorm);
+    if (snel && traagst && traagst.ms > SNELGRENS) {
+      rij.stand = 'overgeslagen';
+      rij.waarom = 'vorige ronde ' + duur(traagst.ms) + (meting && meting.ms === traagst.ms ? '' : ' (gemeten op ' + traagst.waar + ', dezelfde vorm)') + ' (--snel)';
+      uit.push(rij); continue;
     }
     const mist = (gat.voorzieningen || []).map(v => ({ v, s: voorzieningStaat(v, gat) })).filter(x => !x.s.er);
     if (mist.length) {
@@ -359,8 +392,7 @@ function plan(opties) {
        scripts/bewijsladder.js telde dat doel als lokaal. Nu is een rij alleen
        dubbel als haar tweeling hier draait; draait die niet, dan krijgt de rij
        haar eigen stand uit haar eigen voorzieningen. */
-    const vorm = (rij.doel || rij.opdracht) + '|' +
-      argsVan(rij.herleid ? rij.opdracht : (gat.opgelost || rij.opdracht)).join(' ') + '|' + JSON.stringify(rij.omgeving);
+    const vorm = lv.vorm;
     if (vormen.has(vorm)) {
       rij.stand = 'dubbel'; rij.waarom = 'zelfde vorm als ' + vormen.get(vorm); uit.push(rij); continue;
     }

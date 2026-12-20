@@ -402,6 +402,38 @@ test('binnen een job houdt het plan de volgorde van de YAML, ook als een latere 
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* --snel EN EEN TWEELING. De duur van de vorige ronde staat onder de sleutel
+   van een rij, en een tweeling in een andere werkstroom heeft een andere
+   sleutel. Omdat hij altijd `dubbel` was, kreeg hij nooit een meting; sinds
+   `dubbel` alleen naast een draaiende tweeling valt, haalde hij --snel zonder
+   meting en draaide de trage poort alsnog (het scenario van de tegenkeuring:
+   a-dubbel.yml gemeten op 300 s, b-dubbel.yml draaide). */
+test('--snel slaat een tweeling over als dezelfde vorm vorige ronde traag was', () => {
+  const opdracht = 'node scripts/document-fitness.js --proef';
+  const map = fixtureMap({
+    'a-dubbel.yml': ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:', '      - run: ' + opdracht],
+    'b-dubbel.yml': ['on:', '  pull_request:', 'jobs:', '  b:', '    steps:', '      - run: ' + opdracht]
+  });
+  try {
+    const register = path.join(map, 'nep.cilokaal');
+    const stand = (gemeten, snel) => {
+      fs.writeFileSync(register, JSON.stringify({ poorten: Object.fromEntries(gemeten.map(w => [w + ' ' + opdracht + ' {}', { ms: 300000 }])) }));
+      const rijen = lokaal.plan({ map, gedekt: new Set(), register, snel });
+      return ['a-dubbel.yml', 'b-dubbel.yml'].map(w => rijen.find(r => r.gat.werkstroom === w));
+    };
+    let [a, b] = stand(['a-dubbel.yml'], true);
+    assert.deepEqual([a.stand, b.stand], ['overgeslagen', 'overgeslagen'], 'de tweeling van een trage poort draait onder --snel ook niet');
+    assert.match(b.waarom, /5m 0s \(gemeten op a-dubbel\.yml:6, dezelfde vorm\) \(--snel\)/);
+    assert.match(a.waarom, /^vorige ronde 5m 0s \(--snel\)$/);
+    /* Ook als alleen de LATERE rij een meting heeft. */
+    [a, b] = stand(['b-dubbel.yml'], true);
+    assert.deepEqual([a.stand, b.stand], ['overgeslagen', 'overgeslagen']);
+    /* Zonder --snel verandert er niets: een draait, de tweeling wijst ernaar. */
+    [a, b] = stand(['a-dubbel.yml'], false);
+    assert.deepEqual([a.stand, b.stand], ['draait', 'dubbel']);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* EEN LEZER ZONDER ZIJN PRODUCENT. In ronde.yml schrijft de storm
    LAATSTE_METING.json en leest `npm run norm` dat een paar stappen later. De
    storm is hier gedekt (de Slotsuite draait hem, buiten deze reeks), dus de

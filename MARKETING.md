@@ -97,7 +97,7 @@ niet noodzakelijk in een scherm van WorkOS.
 | Post Analyst | staat, smal | `kern/webmaker-meting.js` telt bezoeken per pagina en dag, bewust zonder bezoekers; Salon-betrokkenheid in `kern/salonviraal.js` |
 | Call Tracker | een stap weg | agenda en reserveringen weten wat er geboekt is; niemand telt het per campagne |
 | Revenue Tracker | staat | `kern/bedrijfsmaat/` voor een zaak; `kern/rtgcampagne.js` + `kern/rtgboek.js` + `kern/aanmeldkanaal.js` voor RTG zelf (kosten en telling per campagne, nooit per lid) |
-| Email Analyst | vraagt een besluit | zie par. 3.3 |
+| Email Analyst | werkt | `kern/marketing/kliks.js`: kliks per mail, nooit wie (par. 6.6a) |
 | Loop Feeder | staat | `kern/creator-groei.js` (doel → proef → waarneming → evaluatie, append-only) en `kern/loop-fabric/` |
 
 ### 0.8 De bovenlaag van het schema
@@ -401,9 +401,12 @@ pas na een expliciet integratiebesluit.
    stuk wat het opleverde: likes en reacties op De Salon, of aan hoeveel
    aangemelde leden een draaiboekmail werd bezorgd. De balie bewaart daarvoor
    alleen een verwijzing (de Salon-post of het aantal), nooit een ontvanger.
-   De Email Analyst (kliks per mail, besluit 3.3) staat er nog niet: RTMAIL
-   toont geen links, dus er valt niets te tellen. Daarvoor is eerst een knop in
-   de RTMAIL-lezer nodig, en dat is een ingreep in een ander domein. Call
+   De Email Analyst (kliks per mail, besluit 3.3 en 6.6a) staat er sinds 20
+   december 2026: een zaakmail via de balie of de PR Plus-nieuwsbrief wordt bij
+   verzending geteld; na "Toch openen" in de RTMAIL-lezer meldt de lezer een
+   klik (`server/kern/marketing/kliks.js`). Alleen een bericht in het eigen
+   postvak, van een zaak, met een link die echt in dat bericht staat, telt. De
+   zaak ziet per mail kliks en ontvangers, nooit wie; opens meten we niet. Call
    Tracker (boekingen per campagne) vraagt een herkomst per boeking, en dat
    raakt de regel "tellen, niet volgen"; ook die staat er nog niet.*
 

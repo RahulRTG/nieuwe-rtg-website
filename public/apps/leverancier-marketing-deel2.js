@@ -19,6 +19,17 @@
    Deelt $, api, meld en laadBalie met leverancier-marketing.js; dat bestand
    roept toonOchtend en laadDraaiboeken aan. */
 
+/* De uitgangskeuze wordt gedeeld door merkdossier en agentformulier. */
+function vulAgentUitgangen() {
+  const mogelijk = AGENT_UITGANGEN[$('#agentId').value] || [];
+  const kan = mogelijk.filter((u) => dossierUitgangen.includes(u));
+  $('#agentUitgang').innerHTML = kan.length
+    ? kan.map((u) => '<option value="' + esc(u) + '">' + esc(UITGANG[u]) + '</option>').join('')
+    : '<option value="">Zet eerst een passende uitgang aan in het merkdossier</option>';
+  $('#agentSchrijf').disabled = !kan.length;
+}
+
+
 function toonOchtend(o) {
   if (!o) { $('#ochtendTitel').textContent = 'De ochtend is niet te lezen.'; $('#ochtend').innerHTML = ''; return; }
   $('#ochtendTitel').textContent = o.kop;

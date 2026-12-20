@@ -111,7 +111,8 @@ module.exports = bronnen => Object.freeze({
           /* De vergelijking bindt ook externe klanten. Geen tweede naamkopie
              op de balie; alleen deze vaste interne bronvingerafdruk. */
           klantBron: crypto.createHash('sha256').update(JSON.stringify(['key', 'supplierCode', 'codenaam', 'naam']
-            .map(k => f.koper && f.koper[k] != null ? String(f.koper[k]) : null))).digest('hex'),
+            .map(k => f.koper && f.koper[k] != null ? String(f.koper[k]) : null)))
+            .digest('hex'),
           totaal: f.totaal, vervaldatum: f.vervaldatum || null }));
       const eigen = new Set(Object.values(data.bankRekeningen || {}).filter((m) => m && m.codenaam === 'zaak:' + z).map((m) => m.iban));
       const sinds = (Number.isFinite(nuMs) ? nuMs : Date.now()) - 90 * 86400000;

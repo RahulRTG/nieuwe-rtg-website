@@ -65,14 +65,6 @@ async function bewaarDossier() {
 }
 
 /* ---- agent ---- */
-function vulAgentUitgangen() {
-  const mogelijk = AGENT_UITGANGEN[$('#agentId').value] || [];
-  const kan = mogelijk.filter((u) => dossierUitgangen.includes(u));
-  $('#agentUitgang').innerHTML = kan.length
-    ? kan.map((u) => '<option value="' + esc(u) + '">' + esc(UITGANG[u]) + '</option>').join('')
-    : '<option value="">Zet eerst een passende uitgang aan in het merkdossier</option>';
-  $('#agentSchrijf').disabled = !kan.length;
-}
 
 async function laatSchrijven() {
   const b = $('#agentSchrijf'); b.disabled = true;

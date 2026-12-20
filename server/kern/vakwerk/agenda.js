@@ -15,6 +15,14 @@ module.exports = (ctx) => {
   const { save, findSupplier, boekingenVanZaak, genreVan, datumVan, tijdVan,
     geldigeTijd, naarMin, naarTijd } = ctx;
 
+  // Een vorm als 2027-02-30 is geen kalenderdatum. Niet afkappen of door
+  // Date laten doorschuiven: dezelfde strikte invoer geldt bij tonen én vragen.
+  const geldigeDatum = datum => {
+    if (typeof datum !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(datum)) return false;
+    const dag = new Date(datum + 'T12:00:00Z');
+    return Number.isFinite(dag.getTime()) && dag.toISOString().slice(0, 10) === datum;
+  };
+
   function urenVan(s) {
     const u = s.vakUren || {};
     return {
@@ -60,9 +68,10 @@ module.exports = (ctx) => {
   function slots(code, serviceId, datum) {
     const s = findSupplier(code);
     if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(datum || ''))) return { status: 400, error: 'Kies een geldige datum.' };
+    if (!geldigeDatum(datum)) return { status: 400, error: 'Kies een geldige datum.' };
     const dienst = (s.services || []).find(x => x.id === serviceId);
-    const duur = (dienst && dienst.duurMin) || 60;
+    if (!dienst) return { status: 404, error: 'Deze dienst bestaat niet (meer).' };
+    const duur = dienst.duurMin || 60;
     const u = urenVan(s);
     // de weekdag van een kalenderdatum, zonder dat de server-zone hem verschuift
     const dag = new Date(datum + 'T12:00:00Z').getUTCDay();
@@ -83,5 +92,20 @@ module.exports = (ctx) => {
     return { ok: true, datum, duurMin: duur, tijden };
   }
 
-  return { uren, urenZet, slots };
+  function controleerAanvraag(code, serviceId, datum, tijd) {
+    const heeftDatum = datum != null && datum !== '', heeftTijd = tijd != null && tijd !== '';
+    if (heeftDatum && !geldigeDatum(datum)) return { status: 400, code: 'datum-ongeldig', error: 'Kies een geldige datum.' };
+    if (heeftTijd && (typeof tijd !== 'string' || !geldigeTijd(tijd) || !heeftDatum))
+      return { status: 400, code: 'tijd-ongeldig', error: 'Kies een geldige datum en tijd.' };
+    // agendatijd: een vrije klus zonder afgesproken uur blijft een aanvraag,
+    // zonder claim op uurcapaciteit. Niet-lege ongeldige invoer komt hier niet.
+    if (!heeftTijd) return { ok: true };
+    const vrij = slots(code, serviceId, datum);
+    if (vrij.error) return vrij;
+    if (!vrij.tijden.includes(tijd)) return { status: 409, code: 'tijdvak-niet-vrij',
+      error: 'Dit tijdvak is niet beschikbaar. Kies een vrij tijdvak.', datum, tijden: vrij.tijden };
+    return { ok: true };
+  }
+
+  return { uren, urenZet, slots, controleerAanvraag };
 };

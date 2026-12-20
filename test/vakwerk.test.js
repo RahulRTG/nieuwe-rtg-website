@@ -13,7 +13,23 @@ const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 let srv, base, lid;
 const tok = {};
 const VANDAAG = new Date().toISOString().slice(0, 10);
+const dagNa = n => new Date(Date.parse(VANDAAG + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vak-'));
+
+// De HTTP-aanvraag kiest voortaan een toekomstig vrij tijdvak. De bestaande
+// vandaag-projectie toetsen we apart bij de echte eigenaar, met alleen de dag
+// van die ontvangen boeking verplaatst. Dit is geen HTTP-boeking in het verleden
+// en verandert noch de serverklok noch de opgeslagen boeking.
+function vandaagProjectie(boeking) {
+  const b = structuredClone(boeking);
+  b.wanneer = VANDAAG + b.wanneer.slice(10);
+  const s = { code: b.supplierCode, type: 'chef', services: [{ ...b.service, price: b.price }] };
+  return require('../server/kern/vakwerk').maakVakwerk({
+    db: { data: {} }, findSupplier: code => code === s.code ? s : null,
+    boekingenVanZaak: code => code === s.code ? [b] : [], ordersVanZaak: () => [],
+    save: () => assert.fail('een bordprojectie schrijft niet')
+  }).vakwerk.bord(s.code);
+}
 
 function api(pad, body, token) {
   const h = { 'Content-Type': 'application/json' };
@@ -57,31 +73,50 @@ test('1. het bord staat klaar met het aanbod; alle drie de genres krijgen er een
 });
 
 test('2. een betaalde boeking valt binnen: op het vandaag-bord en in de te-bevestigen-lijst', async () => {
-  const boek = await api('/api/booking/request', { supplierCode: 'FUEGO', serviceId: 's1', date: VANDAAG, time: '19:00' }, lid);
+  const datum = dagNa(7);
+  const zet = await api('/api/supplier/vak/uren-zet', {
+    dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '18:00', capaciteit: 1
+  }, tok.FUEGO);
+  assert.equal(zet.status, 200);
+  const vrij = await api('/api/booking/slots', { supplierCode: 'FUEGO', serviceId: 's1', date: datum }, lid);
+  assert.equal(vrij.status, 200); assert.ok(vrij.body.tijden.length);
+  const tijd = vrij.body.tijden[0];
+  const boek = await api('/api/booking/request', { supplierCode: 'FUEGO', serviceId: 's1', date: datum, time: tijd }, lid);
   assert.equal(boek.status, 200);
   const ref = boek.body.boeking.ref;
   // deze chef rekent vooraf af; pas na betaling is het een echte aanvraag
-  await api('/api/booking/pay', { ref }, lid);
+  const betaald = await api('/api/booking/pay', { ref }, lid);
+  assert.equal(betaald.status, 200);
   const b = await api('/api/supplier/vak/bord', {}, tok.FUEGO);
   assert.ok(b.body.teBevestigen.some(x => x.ref === ref), 'de aanvraag wacht op bevestiging');
-  assert.ok(b.body.vandaag.some(x => x.ref === ref && x.tijd === '19:00'), 'en staat op het vandaag-bord');
+  assert.ok(b.body.binnenkort.some(x => x.ref === ref && x.datum === datum && x.tijd === tijd));
+  const vandaag = vandaagProjectie(betaald.body.boeking);
+  assert.ok(vandaag.vandaag.some(x => x.ref === ref && x.tijd === tijd), 'de echte bordprojectie toont een afspraak van vandaag');
   assert.equal(b.body.kpi.openAanvragen, 1);
   // op codenaam, niet op echte naam
-  const rij = b.body.vandaag.find(x => x.ref === ref);
+  const rij = b.body.binnenkort.find(x => x.ref === ref);
   assert.ok(rij.klant && !/Vak Lid/.test(rij.klant), 'de klant staat op codenaam');
+  assert.equal(vandaag.vandaag.find(x => x.ref === ref).klant, rij.klant);
 });
 
 test('3. bevestigen telt de bezetting; de betaalde omzet en de boek-cijfers kloppen', async () => {
-  const boek = await api('/api/booking/request', { supplierCode: 'FUEGO', serviceId: 's3', date: VANDAAG, time: '11:00' }, lid);
+  const datum = dagNa(8);
+  const vrij = await api('/api/booking/slots', { supplierCode: 'FUEGO', serviceId: 's3', date: datum }, lid);
+  assert.equal(vrij.status, 200); assert.ok(vrij.body.tijden.length);
+  const boek = await api('/api/booking/request', { supplierCode: 'FUEGO', serviceId: 's3', date: datum, time: vrij.body.tijden[0] }, lid);
+  assert.equal(boek.status, 200);
   const ref = boek.body.boeking.ref;
-  await api('/api/booking/pay', { ref }, lid);
+  assert.equal((await api('/api/booking/pay', { ref }, lid)).status, 200);
   const voor = await api('/api/supplier/vak/bord', {}, tok.FUEGO);
   assert.ok(voor.body.teBevestigen.some(x => x.ref === ref), 'betaald en nog niet bevestigd: in de wachtlijst');
   // de chef bevestigt
   const bev = await api('/api/supplier/booking/status', { ref, status: 'bevestigd' }, tok.FUEGO);
   assert.equal(bev.status, 200);
   const b = await api('/api/supplier/vak/bord', {}, tok.FUEGO);
-  assert.ok(b.body.kpi.bezetUurVandaag >= 2, 's3 duurt 120 min, dus minstens 2 uur bezetting vandaag');
+  assert.ok(b.body.binnenkort.some(x => x.ref === ref && x.status === 'bevestigd' && x.datum === datum));
+  assert.equal(b.body.kpi.bezetUurVandaag, 0, 'toekomstige afspraken vullen de bezetting van vandaag niet');
+  const vandaag = vandaagProjectie(bev.body.boeking);
+  assert.ok(vandaag.kpi.bezetUurVandaag >= 2, 'de echte bordprojectie telt s3 van 120 min als minstens 2 uur vandaag');
   assert.ok(!b.body.teBevestigen.some(x => x.ref === ref), 'bevestigd, dus uit de wachtlijst');
   assert.ok(b.body.kpi.omzetVandaag >= 480 + 145, 'de betaalde opdrachten tellen in de dagomzet');
   const s3 = b.body.aanbod.find(x => x.id === 's3');
@@ -97,8 +132,7 @@ test('4. de AI-assistent doet concrete, genre-bewuste voorstellen', async () => 
 });
 
 test('5. beschikbaarheid: de professional zet werkdagen en tijden, het lid krijgt vrije tijdvakken', async () => {
-  // een vaste dag ver in de toekomst die op een dinsdag valt: 2027-01-05
-  const datum = '2027-01-05';
+  const datum = dagNa(14);
   // alle dagen open, 09:00-12:00: bij een dienst van 60 min horen 09:00/10:00/11:00
   const zet = await api('/api/supplier/vak/uren-zet', { dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '12:00' }, tok.SERENA);
   assert.equal(zet.status, 200);
@@ -114,13 +148,14 @@ test('5. beschikbaarheid: de professional zet werkdagen en tijden, het lid krijg
 });
 
 test('6. een gesloten dag levert geen tijdvakken op', async () => {
-  // zet alleen maandag open; 2027-01-05 is een dinsdag -> dicht
+  const maandagNa = 21 + (8 - new Date(dagNa(21) + 'T12:00:00Z').getUTCDay()) % 7;
+  // zet alleen de toekomstige maandag open; de dinsdag erna is dicht
   await api('/api/supplier/vak/uren-zet', { dagen: [false, true, false, false, false, false, false], van: '09:00', tot: '17:00' }, tok.SERENA);
-  const slots = await api('/api/booking/slots', { supplierCode: 'SERENA', serviceId: 'w1', date: '2027-01-05' }, lid);
+  const slots = await api('/api/booking/slots', { supplierCode: 'SERENA', serviceId: 'w1', date: dagNa(maandagNa + 1) }, lid);
   assert.equal(slots.status, 200);
   assert.equal(slots.body.tijden.length, 0, 'op een gesloten dag zijn er geen vrije tijden');
   // en de tegenproef: op de open maandag ervoor zijn er wel tijden, anders zegt de nul hierboven niets
-  const maandag = await api('/api/booking/slots', { supplierCode: 'SERENA', serviceId: 'w1', date: '2027-01-04' }, lid);
+  const maandag = await api('/api/booking/slots', { supplierCode: 'SERENA', serviceId: 'w1', date: dagNa(maandagNa) }, lid);
   assert.ok(maandag.body.tijden.length >= 1, 'op een open dag zijn er wel vrije tijden');
 });
 
@@ -135,8 +170,7 @@ test('7. de grens: een niet-dienstverlenend genre krijgt geen vakwerk-bord', asy
    dan `aangevraagd`, paid:false, en beslist nog niet `bevestigd`. Vooruitbetaling,
    holds en hun verval krijgen hier geen nieuw contract of betaaladministratie. */
 let agendaTweedeLid, agendaDag = 30;
-const agendaDatum = () => new Date(Date.parse(VANDAAG + 'T12:00:00Z') + (++agendaDag) * 86400000)
-  .toISOString().slice(0, 10);
+const agendaDatum = () => dagNa(++agendaDag);
 async function agendaUren(extra = {}) {
   const instellingen = await api('/api/supplier/settings', { ordersOpen: true, opties: { betaalVooraf: false } }, tok.SERENA);
   assert.equal(instellingen.status, 200);
@@ -145,7 +179,7 @@ async function agendaUren(extra = {}) {
     dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '11:00', capaciteit: 1, ...extra
   }, tok.SERENA);
   assert.equal(uren.status, 200);
-  assert.equal(uren.body.uren.capaciteit, 1);
+  assert.equal(uren.body.uren.capaciteit, extra.capaciteit || 1);
 }
 async function agendaLidTwee() {
   if (!agendaTweedeLid) {
@@ -220,14 +254,19 @@ const agendaGrensgevallen = [
   { naam: 'een dienst die na sluiting zou eindigen', tijd: '10:30', status: 409 },
   { naam: 'een start tussen de aangeboden tijdvakken', tijd: '09:30', status: 409 },
   { naam: 'een ongeldige kloktijd', tijd: '25:00', status: 400, ongeldig: true },
+  { naam: 'extra tekst na een geldige kloktijd', tijd: '09:00junk', status: 400, ongeldig: true },
+  { naam: 'extra tekst na een geldige datum', datum: dagNa(70) + 'junk', status: 400, ongeldig: true },
+  { naam: 'een tijd zonder datum', datum: '', status: 400, ongeldig: true },
+  { naam: 'een ongeldige datum zonder uur', datum: 'geen-datum', tijd: '', status: 400, ongeldig: true },
+  { naam: 'een kloktijd als lijst', tijd: ['09:00'], status: 400, ongeldig: true },
   { naam: 'een verkeerd gevormde datum', datum: 'geen-datum', status: 400, ongeldig: true },
   { naam: 'een onmogelijke kalenderdatum', datum: (new Date().getUTCFullYear() + 1) + '-02-30', status: 400, ongeldig: true }
 ];
 for (const geval of agendaGrensgevallen) test('Agenda: aanvraag weigert ' + geval.naam + ' zonder boekingsspoor', async () => {
   const datum = geval.verleden
     ? new Date(Date.parse(VANDAAG + 'T12:00:00Z') - 7 * 86400000).toISOString().slice(0, 10)
-    : geval.datum || agendaDatum();
-  const tijd = geval.tijd || '09:00';
+    : geval.datum ?? agendaDatum();
+  const tijd = geval.tijd ?? '09:00';
   await agendaUren({ ...(geval.uren || {}), ...(geval.blokkeer ? { blokkeer: datum } : {}) });
   if (!geval.ongeldig) {
     const vrij = await agendaSlots(datum);
@@ -248,4 +287,107 @@ for (const geval of agendaGrensgevallen) test('Agenda: aanvraag weigert ' + geva
   assert.deepEqual(na, voor, 'de geweigerde aanvraag staat niet in de eigen boekingslijst');
   assert.deepEqual(bordNa.teBevestigen, bordVoor.teBevestigen, 'geen extra aanvraag op het zaakbord');
   assert.deepEqual(bordNa.zonderDatum, bordVoor.zonderDatum, 'een ongeldige datum wordt geen ongedateerde aanvraag');
+});
+
+test('Agenda: een datum zonder uur en een ongedateerde klus blijven aanvragen zonder uurcapaciteit', async () => {
+  const datum = agendaDatum();
+  await agendaUren({ tot: '10:00' });
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, ['09:00']);
+  const dag = await agendaVraag(datum, undefined);
+  const vrij = await agendaVraag(undefined, undefined);
+  for (const uit of [dag, vrij]) {
+    assert.equal(uit.status, 200);
+    assert.equal(uit.body.boeking.status, 'aangevraagd');
+    assert.equal(uit.body.boeking.betaalMoment, 'achteraf');
+    assert.equal(uit.body.boeking.paid, false);
+  }
+  assert.equal(dag.body.boeking.wanneer, datum);
+  assert.equal(vrij.body.boeking.wanneer, null);
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, ['09:00'], 'geen van beide aanvragen claimt een uur');
+  const bord = await agendaBord();
+  assert.ok(bord.teBevestigen.some(b => b.ref === dag.body.boeking.ref && b.datum === datum && b.tijd === null));
+  assert.ok(bord.zonderDatum.some(b => b.ref === vrij.body.boeking.ref));
+  assert.equal((await agendaVraag(datum, '09:00')).status, 200, 'het aangeboden uur blijft te vragen');
+});
+
+test('Agenda: ingestelde teamcapaciteit twee laat twee actieve aanvragen toe en weigert de derde', async () => {
+  const datum = agendaDatum(), tweede = await agendaLidTwee();
+  await agendaUren({ tot: '10:00', capaciteit: 2 });
+  assert.equal((await agendaVraag(datum, '09:00')).status, 200);
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, ['09:00'], 'één van twee plaatsen blijft vrij');
+  assert.equal((await agendaVraag(datum, '09:00', tweede)).status, 200);
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, []);
+  const voor = await agendaMijn();
+  const derde = await agendaVraag(datum, '09:00');
+  assert.equal(derde.status, 409); assert.equal(derde.body.boeking, undefined);
+  assert.deepEqual(await agendaMijn(), voor);
+  assert.equal((await agendaBord()).teBevestigen.filter(b => b.datum === datum && b.tijd === '09:00').length, 2);
+});
+
+test('Agenda: een geweigerde aanvraag geeft het tijdvak aan een volgende klant terug', async () => {
+  const datum = agendaDatum(), tweede = await agendaLidTwee();
+  await agendaUren({ tot: '10:00' });
+  const eerste = await agendaVraag(datum, '09:00');
+  assert.equal(eerste.status, 200);
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, []);
+  const geweigerd = await api('/api/supplier/booking/status', {
+    ref: eerste.body.boeking.ref, status: 'geweigerd'
+  }, tok.SERENA);
+  assert.equal(geweigerd.status, 200);
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, ['09:00']);
+  const volgende = await agendaVraag(datum, '09:00', tweede);
+  assert.equal(volgende.status, 200); assert.equal(volgende.body.boeking.status, 'aangevraagd');
+  assert.notEqual(volgende.body.boeking.ref, eerste.body.boeking.ref);
+});
+
+test('Agenda: vrije tijden weigeren een onmogelijke kalenderdatum en een verdwenen dienst', async () => {
+  await agendaUren();
+  const onmogelijk = await agendaSlots((new Date().getUTCFullYear() + 1) + '-02-30');
+  assert.equal(onmogelijk.status, 400); assert.equal(onmogelijk.body.tijden, undefined);
+  const verdwenen = await api('/api/booking/slots', {
+    supplierCode: 'SERENA', serviceId: 'bestaat-niet', date: agendaDatum()
+  }, lid);
+  assert.equal(verdwenen.status, 404); assert.equal(verdwenen.body.tijden, undefined);
+});
+
+test('Agenda: een dienst buiten vakwerk behoudt de bestaande aanvraagroute', async () => {
+  const datum = agendaDatum();
+  const vrij = await api('/api/booking/slots', { supplierCode: 'ORODOR', serviceId: 'j1', date: datum }, lid);
+  assert.equal(vrij.status, 403, 'een juwelier heeft deze vakwerkagenda niet');
+  const vraag = await api('/api/booking/request', {
+    supplierCode: 'ORODOR', serviceId: 'j1', date: datum, time: '09:15'
+  }, lid);
+  assert.equal(vraag.status, 200);
+  assert.equal(vraag.body.boeking.supplierCode, 'ORODOR');
+  assert.equal(vraag.body.boeking.wanneer, datum + ' 09:15');
+  assert.equal(vraag.body.boeking.status, 'wacht-op-betaling');
+  assert.equal(vraag.body.boeking.paid, false);
+});
+
+test('Agenda: een geweigerd tijdvak stopt vóór zorgdeling, opslaan en meldingen', () => {
+  // Gerichte routefixture naast de HTTP-proeven: de echte vakwerkeigenaar
+  // beoordeelt het tijdvak; spies maken ook niet-publieke neveneffecten zichtbaar.
+  const effecten = [], routes = new Map();
+  const zaak = { code: 'SERENA', type: 'wellness', name: 'Agenda-proef',
+    services: [{ id: 'w1', name: 'Dienst', duurMin: 60, price: 85 }],
+    vakUren: { dagen: [false, false, false, false, false, false, false], van: '09:00', tot: '10:00' } };
+  const db = { data: {}, capsVan: () => ['services'] }, findSupplier = code => code === zaak.code ? zaak : null;
+  const save = () => effecten.push('save');
+  const vakwerk = require('../server/kern/vakwerk').maakVakwerk({
+    db, save, findSupplier, boekingenVanZaak: () => [], ordersVanZaak: () => []
+  }).vakwerk;
+  require('../server/routes/member/boeken')({
+    app: { post: (pad, ...handlers) => routes.set(pad, handlers.at(-1)) }, auth: () => {}, db, save,
+    findSupplier, vakwerk, gegevensStop: () => false, ervaringLid: {},
+    transactiesLid: { boekingenVoegToe: () => effecten.push('boeking') },
+    zorgMee: () => effecten.push('zorg'), notifySupplier: () => effecten.push('melding'),
+    sseToSupplier: () => effecten.push('zaak-sync'), sseToOffice: () => effecten.push('office-sync')
+  });
+  let status = 200, antwoord;
+  const res = { status(n) { status = n; return this; }, json(b) { antwoord = b; return this; } };
+  routes.get('/api/booking/request')({ session: { tier: 'rtg' }, body: {
+    supplierCode: 'SERENA', serviceId: 'w1', date: dagNa(90), time: '09:00'
+  } }, res);
+  assert.equal(status, 409); assert.equal(antwoord.code, 'tijdvak-niet-vrij');
+  assert.deepEqual(effecten, [], 'geen zorginzage/deling, boeking, save of melding bij de weigering');
 });

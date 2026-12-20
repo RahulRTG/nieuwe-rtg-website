@@ -22,6 +22,14 @@ module.exports = (kern) => {
     if (s.settings && s.settings.ordersOpen === false) return res.status(409).json({ error: s.name + ' neemt op dit moment geen boekingen aan.' });
     const dienst = (s.services || []).find(x => x.id === req.body.serviceId);
     if (!dienst) return res.status(404).json({ error: 'Deze dienst bestaat niet (meer).' });
+    // Alleen de bestaande vakwerkagenda bezit deze tijdvakken. Toets de ruwe
+    // invoer vóór afkappen, zorgdeling en boeking. Deze handler en het toevoegen
+    // blijven synchroon; een volgende aanvraag ziet de nieuwe actieve boeking.
+    // Voorafbetaling reserveert hiermee nog geen hold of betaalcapaciteit.
+    if (kern.vakwerk.isVak(s)) {
+      const vrij = kern.vakwerk.controleerAanvraag(s.code, dienst.id, req.body.date, req.body.time);
+      if (vrij.error) return res.status(vrij.status || 400).json(vrij);
+    }
     const codename = req.session.account ? req.session.account.codename : PERSONAS[req.session.tier].codename;
     // jeugdleden (15-17) betalen altijd vooraf, ook bij een achteraf-zaak
     // onbekende leeftijd telt als jeugdlid: dan altijd vooraf betalen. Dat is de

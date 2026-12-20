@@ -562,6 +562,9 @@ test('de Slotsuite: een been van de keten draait zonder het bouwsel, en daarna s
     assert.deepEqual(lees('drie.json'), ['oud.js'], 'een laag zonder merk ziet het bouwsel van de bouw');
     assert.deepEqual(fs.readdirSync(bouwsel), ['oud.js']);
     assert.equal(fs.readFileSync(path.join(bouwsel, 'oud.js'), 'utf8'), 'van de bouw');
+    const ronden = fs.readdirSync(os.tmpdir()).filter(n => n.startsWith('rtg-slotsuite-' + process.pid + '-'));
+    assert.deepEqual(ronden.filter(n => fs.existsSync(path.join(os.tmpdir(), n, 'bouwsel'))), [],
+      'wat een been in het bouwsel schreef, blijft niet in de ronde staan');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 

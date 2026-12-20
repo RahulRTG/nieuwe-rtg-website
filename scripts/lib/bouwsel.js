@@ -13,7 +13,7 @@
    Twee vormen, een per lezer:
    - `opzij` voor een laag van de Slotsuite waarvan een stap gelijkAan een been
      van de keten is (scripts/slotsuite.js): het bouwsel gaat de hele laag
-     opzij, en wat een stap erin schrijft, ook.
+     opzij, en wat een stap erin schrijft, ook; na de laag is dat weg.
    - `perRij` voor de lokale keten (scripts/ci-lokaal.js): een rij ziet het
      bouwsel alleen als zijn job eerder bouwt, en dan een kopie; wat een rij
      erin schrijft, blijft niet staan, want in de keten verdwijnt het met de
@@ -37,12 +37,19 @@ function verhuis(van, naar) {
 }
 
 function opzij(pad, ronde) {
+  const map = path.join(ronde, 'bouwsel');
   let n = 0, weggezet = null;
-  const weg = () => { if (fs.existsSync(pad)) verhuis(pad, path.join(ronde, 'bouwsel', 'van-stap-' + (++n))); };
+  const weg = () => { if (fs.existsSync(pad)) verhuis(pad, path.join(map, 'van-stap-' + (++n))); };
   return {
-    opzij() { if (fs.existsSync(pad)) { weggezet = path.join(ronde, 'bouwsel', 'van-de-bouw'); verhuis(pad, weggezet); } },
+    opzij() { if (fs.existsSync(pad)) { weggezet = path.join(map, 'van-de-bouw'); verhuis(pad, weggezet); } },
     weg,
-    terug() { weg(); if (weggezet) { verhuis(weggezet, pad); weggezet = null; } }
+    /* Het bouwsel terug, en weg wat de stappen schreven: in de keten verdwijnt
+       dat met de checkout van hun job. */
+    terug() {
+      weg();
+      if (weggezet) { verhuis(weggezet, pad); weggezet = null; }
+      fs.rmSync(map, { recursive: true, force: true });
+    }
   };
 }
 

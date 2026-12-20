@@ -810,6 +810,106 @@ test('het token van de keten is een geheim, ook zonder `secrets.`', () => {
   }
 });
 
+/* WAAR DRAAIT DE STAP? De lokale keten draaide elke stap in de wortel, op deze
+   machine. Een job met `working-directory: motor`, een `container:` of
+   `runs-on: windows-latest` heette dan `draait`, ook herleid (de fixture van de
+   derde tegenkeuring, met de deltapoort in alle drie). In de keten zakt de
+   eerste op een ontbrekende module, en draaien de andere twee in een ander
+   image of op een ander besturingssysteem. */
+test('een stap in een werkmap, een container of op een ander platform draait hier niet als een stap in de wortel', () => {
+  const basis = '        env:\n          RTG_BASIS: ${{ github.event.pull_request.base.sha }}';
+  const map = fixtureMap({ 'wd.yml': ['name: wd', 'on:', '  workflow_dispatch:', 'jobs:',
+    '  map:', '    runs-on: ubuntu-latest', '    defaults:', '      run:', '        working-directory: motor',
+    '    steps:', '      - run: node scripts/deltapoort.js --toon', basis,
+    '  container:', '    runs-on: ubuntu-latest', '    container: node:20-alpine',
+    '    steps:', '      - run: node scripts/deltapoort.js --toon', basis, "          X: '1'",
+    '  windows:', '    runs-on: windows-latest',
+    '    steps:', '      - run: node scripts/deltapoort.js --toon', basis, "          X: '2'"] });
+  try {
+    const rijen = lokaal.plan({ map, alle: true, gedekt: new Set() });
+    const van = job => rijen.find(r => r.gat.job === job);
+    assert.deepEqual(rijen.map(r => [r.gat.job, r.stand, r.oordeel.soortReden]).sort(), [
+      ['container', 'niet-lokaal', 'container'], ['map', 'niet-lokaal', 'doel-weg'], ['windows', 'niet-lokaal', 'platform']]);
+    assert.equal(van('map').doel, 'motor/scripts/deltapoort.js', 'het doel heet naar zijn pad vanaf de wortel');
+    assert.match(van('windows').waarom, /windows-latest/);
+    assert.match(van('container').waarom, /node:20-alpine/);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+
+  const oordeel = (jobRegels, stapRegels, opdracht, wsRegels) => {
+    const [gat] = W.poortenVan('fixture.yml', ['on:', '  pull_request:', ...(wsRegels || []), 'jobs:', '  a:', ...jobRegels,
+      '    steps:', '      - run: ' + (opdracht || 'node scripts/check.js'), ...(stapRegels || [])].join('\n'));
+    return Object.assign(W.oordeel(gat), { gat });
+  };
+  for (const label of ['macos-15', 'windows-latest', 'ubuntu-24.04-arm', 'ubuntu-slim', "'${{ matrix.os }}'", '[self-hosted, linux]'])
+    assert.equal(oordeel(['    runs-on: ' + label]).soortReden, 'platform', label);
+  for (const label of ['ubuntu-latest', 'ubuntu-24.04', 'ubuntu-22.04'])
+    assert.equal(oordeel(['    runs-on: ' + label]).lokaal, true, label);
+  assert.equal(oordeel(['    container:', '      image: node:26']).soortReden, 'container');
+
+  /* De werkmap: van de stap, anders van de job, anders van de werkstroom. */
+  const motor = oordeel([], ['        working-directory: motor'], 'cargo test --locked');
+  assert.equal(motor.lokaal, true);
+  assert.equal(motor.gat.werkmap, 'motor');
+  assert.equal(motor.gat.doel, 'cargo test (in motor)', 'een doel zonder pad zegt in welke map');
+  assert.equal(oordeel(['    defaults:', '      run:', '        working-directory: motor']).gat.doel, 'motor/scripts/check.js');
+  assert.equal(oordeel([], [], undefined, ['defaults:', '  run:', '    working-directory: motor']).gat.doel, 'motor/scripts/check.js');
+  const terug = oordeel(['    defaults:', '      run:', '        working-directory: motor'], ['        working-directory: .']);
+  assert.deepEqual([terug.lokaal, terug.gat.doel, terug.gat.werkmap], [true, 'scripts/check.js', ''], 'de stap wint van de job');
+  for (const wd of ['bestaat-hier-niet', '../buiten', '/tmp', "'${{ inputs.map }}'"])
+    assert.equal(oordeel([], ['        working-directory: ' + wd]).soortReden, 'werkmap', wd);
+
+  /* De checkout: een tweede checkout, een andere repo of een andere commit is andere code. */
+  const co = (w, extra) => ['      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+    ...(w ? ['        with:', ...w.map(x => '          ' + x)] : []), ...(extra || [])];
+  const metCheckout = (checkouts, stapRegels) => {
+    const [gat] = W.poortenVan('fixture.yml', ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:', ...checkouts,
+      '      - run: node scripts/check.js', ...(stapRegels || [])].join('\n'));
+    return Object.assign(W.oordeel(gat), { gat });
+  };
+  const tooling = metCheckout(co(['path: tooling', 'ref: ${{ github.sha }}']).concat(co(['path: candidate'])),
+    ['        working-directory: tooling']);
+  assert.equal(tooling.soortReden, 'checkout');
+  assert.equal(tooling.gat.doel, 'scripts/check.js', 'in een tweede checkout van deze repo blijft het hetzelfde mechanisme');
+  assert.equal(metCheckout(co(['path: tooling'])).soortReden, 'werkmap', 'in de wortel staat dan geen checkout van deze repo');
+  assert.equal(metCheckout(co(['ref: ${{ inputs.candidate }}'])).soortReden, 'checkout');
+  assert.equal(metCheckout(co(['repository: iemand/anders'])).soortReden, 'checkout');
+  assert.equal(metCheckout(co(['ref: ${{ github.sha }}', 'fetch-depth: 0'])).lokaal, true);
+  assert.equal(metCheckout(co()).lokaal, true);
+
+  /* En in het plan: de werkmap staat in de vorm, de sleutel en de map van draai(). */
+  const twee = fixtureMap({ 'cargo.yml': ['on:', '  pull_request:', 'jobs:',
+    '  wortel:', '    steps:', '      - run: cargo test --locked',
+    '  motor:', '    steps:', '      - run: cargo test --locked', '        working-directory: motor'] });
+  try {
+    const rijen = lokaal.plan({ map: twee, alle: true, gedekt: new Set() });
+    assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.stand).sort(), ['motor:draait', 'wortel:draait'],
+      'dezelfde opdracht in een andere map is geen dubbel en geen dubbele sleutel');
+    assert.match(rijen.find(r => r.gat.job === 'motor').sleutel, / @motor$/);
+  } finally { fs.rmSync(twee, { recursive: true, force: true }); }
+  const r = lokaal.draai({ opdracht: "node -e 'console.log(process.cwd())'", omgeving: {}, gat: { werkmap: 'motor' } });
+  assert.equal(r.ok, true, r.uit);
+  assert.equal(r.uit.trim(), path.join(__dirname, '..', 'motor'));
+});
+
+/* DE ECHTE KETEN: release-native.yml draait zijn job op macos-15. Daar telde
+   test/native-artifact.test.js als lokaal, terwijl een macOS-profiel niet
+   besloten is (D8). En de stappen in tooling/ en candidate/ (ronde.yml,
+   mutationproof.yml) draaien in een tweede checkout. */
+test('de echte keten: de macOS-job en de tweede checkouts draaien hier niet, en hun doelen houden hun naam', () => {
+  const rijen = lokaal.plan({ alle: true, gedekt: new Set() });
+  const native = rijen.filter(r => r.gat.werkstroom === 'release-native.yml' && r.gat.job === 'native');
+  assert.ok(native.length >= 1);
+  for (const rij of native) assert.equal(rij.oordeel.soortReden, 'platform', rij.gat.regel + ' ' + rij.opdracht);
+  assert.ok(native.some(r => r.doel === 'test/native-artifact.test.js'));
+  const tooling = rijen.filter(r => r.gat.werkmap === 'tooling');
+  assert.ok(tooling.length >= 4, 'ronde.yml heeft vier stappen in tooling/');
+  for (const rij of tooling) {
+    assert.equal(rij.stand, 'niet-lokaal');
+    assert.equal(rij.oordeel.soortReden, 'checkout');
+    assert.match(rij.doel, /^scripts\/output(?:collect|proof)\.js$/);
+  }
+});
+
 /* NIET EEN OPSOMMING VAN SCHRIJFWIJZEN. `secrets['X']` en `github['token']`
    heetten gewone ketenwaarde, en `toJSON(secrets)` en `toJSON(github)` geven
    alle geheimen, of de hele context met het token, in een keer. Elke

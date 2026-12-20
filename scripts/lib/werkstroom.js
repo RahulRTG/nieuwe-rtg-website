@@ -374,7 +374,8 @@ function bronVan(pad) {
 function eigenScripts(gat) {
   const uit = new Set();
   for (const tekst of [gat.opdracht, gat.opgelost])
-    for (const m of String(tekst || '').matchAll(/(?:^|[\s'"=])((?:scripts|server|test)\/[^\s'"]+\.js)\b/g)) uit.add(m[1]);
+    for (const m of String(tekst || '').matchAll(/(?:^|[\s'"=])((?:scripts|server|test)\/[^\s'"]+\.js)\b/g))
+      uit.add(gat.basis ? path.posix.join(gat.basis, m[1]) : m[1]);
   return [...uit];
 }
 
@@ -420,6 +421,16 @@ let scriptsCache = null;
 function pakketScripts() {
   if (!scriptsCache) scriptsCache = JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8')).scripts || {};
   return scriptsCache;
+}
+const scriptsPerMap = new Map();
+function pakketScriptsVan(map) {
+  if (!map) return pakketScripts();
+  if (!scriptsPerMap.has(map)) {
+    let scripts = {};
+    try { scripts = JSON.parse(fs.readFileSync(path.join(WORTEL, map, 'package.json'), 'utf8')).scripts || {}; } catch (e) { /* geen pakket */ }
+    scriptsPerMap.set(map, scripts);
+  }
+  return scriptsPerMap.get(map);
 }
 
 /* HET DOEL IS DE EENHEID, NIET DE OPDRACHTREGEL. `opgelost` is de opdracht
@@ -649,6 +660,85 @@ function herleidingVan(ws, jobs, jobId, stap, env, opdracht) {
   return uit;
 }
 
+/* ==========================================================================
+   WAAR DRAAIT DE STAP? Op welk besturingssysteem, in welk image, in welke map
+   en op welke code. scripts/ci-lokaal.js draaide elke stap in de wortel van
+   deze werkboom, op deze machine. Een stap met `working-directory: motor`, een
+   job in `container: node:20-alpine` of op `runs-on: windows-latest` heette
+   daardoor `draait` met de vorm van een stap die in de wortel op Linux draait,
+   en een job die met `path: tooling` een tweede checkout maakt of met `ref:` een
+   andere commit uitcheckt evenzo.
+
+     platform    alleen `ubuntu-latest` en `ubuntu-<versie>` zijn deze machine
+                 (Linux, x64). macOS, Windows, ARM, een eigen runner en een
+                 expressie zijn een ander platform, en een tweede profiel is niet
+                 besloten (D8): niet-lokaal. Zonder runs-on weigert GitHub de
+                 werkstroom; dan zegt deze regel niets.
+     container   een job in een container draait in een ander image: niet-lokaal.
+     werkmap     `working-directory` van de stap, anders van `defaults.run` van
+                 de job, anders van de werkstroom. Een map in deze checkout wordt
+                 de map waarin scripts/ci-lokaal.js de opdracht start, en staat
+                 in de vorm en de sleutel; het doel heet dan naar zijn pad vanaf
+                 de wortel (`motor/scripts/x.js`, en bij npm vanaf de
+                 dichtstbijzijnde package.json, want daar start npm het script).
+                 Een map die hier niet bestaat, buiten de werkruimte valt of een
+                 expressie is: niet-lokaal.
+     checkout    de map hoort bij de checkout van deze repo in de wortel van de
+                 werkruimte, op de commit van de run. Een tweede checkout (`path:
+                 tooling`), een andere repo of een andere `ref:` draait andere
+                 code dan deze werkboom: niet-lokaal. Het doel heet dan naar zijn
+                 pad in die checkout, zodat het hetzelfde mechanisme blijft en
+                 scripts/ci-keten.js zijn bestaan nog keurt. Een job zonder enige
+                 checkout geldt hier als een checkout in de wortel; zo schrijft
+                 elke fixture hem. */
+const DEZE_MACHINE = /^ubuntu-(?:latest|\d+\.\d+)$/;
+const DEZE_REF = /^\$\{\{\s*github\.sha\s*\}\}$/;
+function werkplaatsVan(ws, job, stap, stappen) {
+  const runsOn = job['runs-on'];
+  const platform = runsOn === undefined || (typeof runsOn === 'string' && DEZE_MACHINE.test(runsOn.trim())) ? null
+    : 'de job draait op ' + JSON.stringify(runsOn) + ' en niet op Linux zoals deze machine; een tweede profiel is niet besloten (D8)';
+  const container = job.container === undefined || job.container === null || job.container === '' ? null
+    : 'de job draait in de container ' + JSON.stringify(job.container) + ', een ander image dan deze machine';
+  const standaard = d => d && d.defaults && d.defaults.run && d.defaults.run['working-directory'];
+  const ruw = [stap['working-directory'], standaard(job), standaard(ws.doc)].find(v => v !== undefined && v !== null);
+  const uit = { werkmap: '', pad: '', basis: '', platform, container, reden: null, soort: null };
+  const weiger = (soort, reden) => Object.assign(uit, { soort, reden });
+  if (ruw !== undefined) {
+    const tekst = String(ruw).trim();
+    const pad = path.posix.normalize(tekst || '.').replace(/^(?:\.\/)+/, '').replace(/\/+$/, '');
+    uit.werkmap = pad === '.' ? '' : pad;
+    if (/\$/.test(tekst) || path.posix.isAbsolute(pad) || /^~/.test(pad) || pad === '..' || pad.startsWith('../'))
+      return weiger('werkmap', 'de werkmap ' + JSON.stringify(tekst) + ' is een expressie of ligt buiten de werkruimte');
+  }
+  const eerder = stappen.slice(0, Math.max(0, stappen.indexOf(stap)));
+  const checkouts = eerder.filter(s => s && typeof s.uses === 'string' && /^actions\/checkout@/.test(s.uses.trim()))
+    .map(s => { const w = (s.with && typeof s.with === 'object') ? s.with : {};
+      const p = path.posix.normalize(String(w.path || '.')).replace(/^(?:\.\/)+/, '').replace(/\/+$/, '');
+      return { pad: p === '.' ? '' : p, repo: w.repository, ref: w.ref }; });
+  if (!stappen.some(s => s && typeof s.uses === 'string' && /^actions\/checkout@/.test(s.uses.trim()))) checkouts.push({ pad: '' });
+  const dekt = checkouts.filter(c => !c.pad || uit.werkmap === c.pad || uit.werkmap.startsWith(c.pad + '/'))
+    .sort((a, b) => b.pad.length - a.pad.length)[0];
+  if (!dekt) return weiger('werkmap', 'de stap draait in ' + (uit.werkmap || 'de wortel van de werkruimte') +
+    ', en daar staat in deze job geen checkout van deze repo');
+  uit.pad = dekt.pad ? uit.werkmap.slice(dekt.pad.length).replace(/^\//, '') : uit.werkmap;
+  if (dekt.repo !== undefined && !/^\$\{\{\s*github\.repository\s*\}\}$/.test(String(dekt.repo)))
+    return weiger('checkout', 'de stap draait in een checkout van ' + JSON.stringify(dekt.repo) + ', niet van deze repo');
+  if (dekt.pad) return weiger('checkout', 'de stap draait in ' + dekt.pad + '/, een tweede checkout die de keten in deze job maakt' +
+    (dekt.ref ? ' (ref ' + dekt.ref + ')' : '') + '; hier is er alleen deze werkboom');
+  if (dekt.ref !== undefined && !DEZE_REF.test(String(dekt.ref)))
+    return weiger('checkout', 'de job checkt ' + JSON.stringify(dekt.ref) + ' uit en niet de commit van de run; hier staat deze werkboom');
+  if (uit.pad && !fs.existsSync(path.join(WORTEL, uit.pad)))
+    return weiger('werkmap', 'de werkmap ' + uit.werkmap + ' bestaat in deze werkboom niet');
+  return uit;
+}
+/* Waar npm het script start: de dichtstbijzijnde map met een package.json, vanaf
+   de werkmap omhoog tot de wortel. */
+function pakketMap(pad) {
+  let d = pad || '';
+  while (d && !fs.existsSync(path.join(WORTEL, d, 'package.json'))) d = path.posix.dirname(d) === '.' ? '' : path.posix.dirname(d);
+  return d;
+}
+
 function werkstromen(map) {
   const dir = map || MAP;
   return fs.readdirSync(dir).filter(n => /\.ya?ml$/.test(n)).sort().map(naam => {
@@ -709,9 +799,16 @@ function poortenVanDoc(ws) {
           typeof stap.with.output === 'string' && stap.with.output && !/\$\{\{/.test(stap.with.output))
         actieUitvoer.add(stap.with.output);
       if (!stap || typeof stap.run !== 'string') continue;
+      const plaats = werkplaatsVan(ws, job, stap, stappen);
       for (const { opdracht, informatief } of opdrachtenUit(stap.run)) {
         const soort = soortVan(opdracht);
-        const { doel, opgelost, samengesteld } = soort === 'toets' ? doelVan(opdracht, scripts) : { doel: null, opgelost: null };
+        /* Het doel naar zijn pad vanaf de wortel van de checkout (WAAR DRAAIT DE
+           STAP, hierboven): vanaf de werkmap, of bij npm vanaf zijn package.json. */
+        const basis = /^npm\s/.test(opdracht) ? pakketMap(plaats.pad) : plaats.pad;
+        const gevonden = soort === 'toets' ? doelVan(opdracht, basis ? pakketScriptsVan(basis) : scripts) : { doel: null, opgelost: null };
+        const { opgelost, samengesteld } = gevonden;
+        const doel = !basis || !gevonden.doel ? gevonden.doel
+          : /^[^\s]+\.js$/.test(gevonden.doel) ? path.posix.join(basis, gevonden.doel) : gevonden.doel + ' (in ' + basis + ')';
         const gat = {
           werkstroom: ws.bestand, aanleiding: ws.aanleiding,
           job: jobId, jobnaam: typeof job.name === 'string' ? job.name : jobId,
@@ -722,7 +819,8 @@ function poortenVanDoc(ws) {
           // De specifiekste YAML-omgeving wint, net als op de GitHub-runner.
           env: Object.assign({}, ...[ws.doc.env, job.env, stap.env]
             .filter(v => v && typeof v === 'object' && !Array.isArray(v))),
-          voorwaarde: typeof stap.if === 'string' ? stap.if : ''
+          voorwaarde: typeof stap.if === 'string' ? stap.if : '',
+          werkmap: plaats.werkmap, basis, werkplaats: plaats
         };
         if (soort === 'toets' && GEEN_POORT.includes(doel)) gat.soort = 'inrichting';
         /* De YAML-omgeving blijft zoals hij er staat; wat de tabel herleidt,
@@ -767,8 +865,17 @@ const SHELLVARIABELE = /\$(?!\{\{)\{?[A-Za-z_][A-Za-z0-9_]*/;
 
 function oordeel(gat) {
   if (gat.soort !== 'toets') return { lokaal: false, soortReden: 'geen-poort', reden: 'geen poort' };
-  if (gat.doel && /^(?:scripts|server|test)\//.test(gat.doel) && !fs.existsSync(path.join(WORTEL, gat.doel)))
+  const plaats = gat.werkplaats || {};
+  /* Een werkmap die hier niet bestaat of buiten de werkruimte valt, gaat voor het
+     doel: anders heette `tooling/scripts/x.js` een defect (doel-weg), terwijl
+     de keten die map zelf aanmaakt. Een tweede checkout niet: daar keurt de
+     volgende regel nog of het doel bestaat. */
+  if (plaats.soort === 'werkmap') return { lokaal: false, soortReden: 'werkmap', reden: plaats.reden };
+  if (gat.doel && /^[^\s]+\.js$/.test(gat.doel) && !fs.existsSync(path.join(WORTEL, gat.doel)))
     return { lokaal: false, soortReden: 'doel-weg', reden: 'het doel ' + gat.doel + ' staat niet in deze werkboom' };
+  if (plaats.platform) return { lokaal: false, soortReden: 'platform', reden: plaats.platform };
+  if (plaats.container) return { lokaal: false, soortReden: 'container', reden: plaats.container };
+  if (plaats.soort) return { lokaal: false, soortReden: plaats.soort, reden: plaats.reden };
   if (gat.artefact)
     return { lokaal: false, soortReden: 'artefact', reden: 'deze stap volgt op het ophalen van een artefact uit een andere job' };
   if (gat.actieUitvoer)

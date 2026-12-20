@@ -234,8 +234,11 @@ function raakt(rij, woord) {
     String(rij.gat.stap || '').toLowerCase().includes(w) || String(rij.gat.job || '').toLowerCase().includes(w);
 }
 
+/* De werkmap hoort bij de handeling (scripts/lib/werkstroom.js, WAAR DRAAIT DE
+   STAP): dezelfde opdracht in motor/ is een andere poort. Zonder werkmap blijft
+   de sleutel wat hij was, zodat de metingen van vorige rondes blijven gelden. */
 function sleutelVan(gat) {
-  return gat.werkstroom + ' ' + gat.opdracht + ' ' + JSON.stringify(W.stapOmgeving(gat));
+  return gat.werkstroom + ' ' + gat.opdracht + ' ' + JSON.stringify(W.stapOmgeving(gat)) + (gat.werkmap ? ' @' + gat.werkmap : '');
 }
 
 function naamVan(gat) {
@@ -331,11 +334,12 @@ function lokaleVorm(gat, oordeel) {
   let opdracht = gat.opdracht, herleid = false;
   if (!oordeel.lokaal) {
     if (!(oordeel.soortReden === 'ketenwaarde' && gat.verdeeld && gat.doel && /\.js$/.test(gat.doel))) return null;
-    opdracht = 'node ' + gat.doel;
+    // Het doel heet vanaf de wortel; de opdracht start in de werkmap.
+    opdracht = 'node ' + path.posix.relative(gat.werkmap || '', gat.doel);
     herleid = true;
   }
   const vorm = (gat.doel || opdracht) + '|' + argsVan(herleid ? opdracht : (gat.opgelost || opdracht)).join(' ') +
-    '|' + JSON.stringify(W.stapOmgeving(gat));
+    '|' + JSON.stringify(W.stapOmgeving(gat)) + '|' + (gat.werkmap || '');
   return { opdracht, herleid, vorm };
 }
 
@@ -611,10 +615,11 @@ function kindOmgeving(rij, basis) {
   return env;
 }
 
-function draai(rij) {
+/* In de werkmap van de stap (`working-directory`), zoals de runner hem start. */
+function draai(rij, wortel) {
   const w = woorden(rij.opdracht);
   const t0 = Date.now();
-  const r = spawnSync(w[0], w.slice(1), { cwd: WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000,
+  const r = spawnSync(w[0], w.slice(1), { cwd: path.join(wortel || WORTEL, (rij.gat && rij.gat.werkmap) || ''), encoding: 'utf8', timeout: 90 * 60 * 1000,
     maxBuffer: 256 * 1024 * 1024, env: kindOmgeving(rij) });
   return { ok: r.status === 0, code: r.status === null ? 'afgebroken' : r.status,
     uit: String(r.stdout || '') + String(r.stderr || ''), ms: Date.now() - t0 };

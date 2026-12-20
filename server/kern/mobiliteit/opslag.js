@@ -84,6 +84,16 @@ module.exports = function maakOpslag({ db }) {
       : (waarde && typeof waarde === 'object' && !Array.isArray(waarde));
   }
 
+  /* Zuivere voorlezing: afwezig en een aanwezige verkeerde vorm blijven
+     onderscheiden. Een geweigerd verzoek mag niet via bak() herstel uitvoeren.
+     De inhoud van een rij blijft de verantwoordelijkheid van het domein. */
+  function kijk(naam) {
+    eis(naam);
+    const aanwezig = Object.hasOwn(db.data, naam);
+    const waarde = aanwezig ? db.data[naam] : undefined;
+    return { aanwezig, geldig: !aanwezig || !!klopt(naam, waarde), waarde };
+  }
+
   /* DE ENIGE PLEK WAAR EEN COLLECTIE ONTSTAAT. Dit verving vijftien
      ensure-functies die de vorm elk op hun eigen manier controleerden. */
   function bak(naam, zaai) {
@@ -131,7 +141,7 @@ module.exports = function maakOpslag({ db }) {
     live: () => db.data.live || {}
   };
 
-  return { bak, zetBak, bestaande, vreemd, REGISTER, NIET_GEBOUWD };
+  return { bak, kijk, zetBak, bestaande, vreemd, REGISTER, NIET_GEBOUWD };
 };
 
 module.exports.REGISTER = REGISTER;

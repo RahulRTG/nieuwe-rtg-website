@@ -98,3 +98,77 @@ for (const [naam, maakWaarde] of [
     }
   });
 }
+
+test('Reisbeleid: opslagvoorlezing onderscheidt afwezig en foutvorm zonder initialisatie', () => {
+  for (const initial of [{}, { mobBeleid: undefined }, { mobBeleid: null },
+    { mobBeleid: [] }, { mobBeleid: {} }, { mobBeleid: { A: bestaand() } }]) {
+    const db = { data: initial }, voor = structuredClone(initial);
+    const opslag = require('../server/kern/mobiliteit/opslag')({ db });
+    const r = opslag.kijk('mobBeleid');
+    const aanwezig = Object.hasOwn(initial, 'mobBeleid');
+    assert.equal(r.aanwezig, aanwezig);
+    assert.equal(r.geldig, !aanwezig || !!(initial.mobBeleid && !Array.isArray(initial.mobBeleid)));
+    assert.strictEqual(r.waarde, initial.mobBeleid);
+    assert.deepEqual(db.data, voor);
+    assert.throws(() => opslag.kijk('onbekendeCollectie'), /niet in het register/);
+    assert.deepEqual(db.data, voor, 'ook een onbekende collectienaam maakt niets aan');
+  }
+});
+
+test('Reisbeleid: geldige invoer op een verkeerde kaart vraagt herstel zonder bronverlies', () => {
+  for (const waarde of [undefined, null, [], [{ org: 'B', maxPrijs: 70 }], 7, 'onvolledig', false]) {
+    const initial = { mobBeleid: waarde }, f = fixture(initial), voor = structuredClone(initial);
+    const r = f.p.beleidZet('A', { maxPrijs: 999, dagen: [1, 2], van: '08:00', tot: '18:00' }, 'Manager');
+    assert.equal(r.status, 409);
+    assert.match(r.error, /herstel/);
+    assert.deepEqual(f.db.data, voor);
+    assert.strictEqual(f.db.data.mobBeleid, waarde);
+    assert.equal(f.saves.length, 0);
+    assert.equal(f.p.beleidZet('ONBEKEND', { maxPrijs: 999 }).status, 404);
+    assert.deepEqual(f.db.data, voor);
+    assert.equal(f.saves.length, 0);
+  }
+});
+
+test('Reisbeleid: verkeerde eigen organisatierij blijft herstelwerk, ook als invoer haar zou vervangen', () => {
+  const rijen = [undefined, null, [], 7, 'onvolledig', false, {}, { org: 'B' },
+    { org: 'A', dagen: 'maandag' }, { org: 'A', steden: 'Ibiza' },
+    { org: 'A', kostenplaatsen: {} }, { org: 'A', ritsoorten: 'direct' }];
+  for (const rij of rijen) {
+    const b = { org: 'B', maxPrijs: 70 }, kaart = { A: rij, B: b };
+    const initial = { mobBeleid: kaart }, f = fixture(initial), voor = structuredClone(initial);
+    const ongeldigVerzoek = f.p.beleidZet('A', { maxPrijs: 999, goedkeuringVanaf: -1 });
+    assert.equal(ongeldigVerzoek.status, 400, 'een invoerfout wordt niet tot herstelopdracht gemaakt');
+    const geldigVerzoek = f.p.beleidZet('A', { maxPrijs: 999, dagen: [], steden: [], kostenplaatsen: [], ritsoorten: [] });
+    assert.equal(geldigVerzoek.status, 409);
+    assert.match(geldigVerzoek.error, /herstel/);
+    assert.equal(f.p.beleidZet('ONBEKEND', { maxPrijs: 999 }).status, 404);
+    assert.deepEqual(f.db.data, voor);
+    assert.strictEqual(f.db.data.mobBeleid, kaart);
+    assert.equal(Object.hasOwn(kaart, 'A'), true);
+    assert.strictEqual(kaart.A, rij);
+    assert.strictEqual(kaart.B, b);
+    assert.equal(f.saves.length, 0);
+  }
+});
+
+test('Reisbeleid: nieuwe geldige organisatie naast B publiceert eenmaal en behoudt B exact', () => {
+  const b = { org: 'B', maxPrijs: 70, bronnotitie: 'bestaande afspraak' };
+  const kaart = { B: b }, initial = { mobBeleid: kaart }, f = fixture(initial);
+  const voor = structuredClone(initial);
+  const r = f.p.beleidZet(' a ', { maxPrijs: 999.6, dagen: [2, 1, 2],
+    kostenplaatsVerplicht: true, kostenplaatsen: [' OPS '], ritsoorten: ['direct'] }, 'Nieuwe manager');
+  assert.equal(r.ok, true);
+  assert.equal(f.saves.length, 1);
+  assert.deepEqual(kaart, voor.mobBeleid, 'de oude kaart en andere organisatie blijven intact');
+  assert.notStrictEqual(f.db.data.mobBeleid, kaart);
+  assert.strictEqual(f.db.data.mobBeleid.B, b);
+  assert.equal(r.beleid.org, 'A');
+  assert.equal(r.beleid.maxPrijs, 1000);
+  assert.deepEqual(r.beleid.dagen, [1, 2]);
+  assert.deepEqual(r.beleid.kostenplaatsen, ['OPS']);
+  assert.deepEqual(r.beleid.ritsoorten, ['direct']);
+  assert.equal(r.beleid.kostenplaatsVerplicht, true);
+  assert.equal(r.beleid.door, 'Nieuwe manager');
+  assert.deepEqual(f.saves[0], f.db.data, 'save ziet de volledige gecontroleerde kandidaat');
+});

@@ -115,50 +115,7 @@ module.exports = (ctx) => {
     return open.length > 1 ? bewijsFout() : open[0] || null;
   }
 
-  /* De terugweg. Alleen voor wat via betaalZaak is betaald -- de aanroeper weet
-     dat, want die heeft het bedrag bewaard. Het geld gaat terug waar het
-     vandaan kwam: het deel van het lid naar de wallet, het deel van RTG naar de
-     huisrekening.
-
-     DIT KAN WEIGEREN, en dat is eerlijk. Een partnerrekening kan nooit onder
-     nul (de regel van het grootboek), dus een zaak die zijn saldo al heeft
-     uitbetaald kan niet terugbetalen. In de praktijk zit daar weinig ruimte --
-     annuleren mag alleen zolang de zaak nog niet begonnen is -- maar het kan,
-     en dan hoort er te staan wat er aan de hand is in plaats van dat het geld
-     stil verdwijnt. */
-  async function terugZaak({ codenaam, supplierCode, centen, bijlageCenten, oms, ref, idem }) {
-    const lid = schoon(codenaam, 40);
-    const zaak = schoon(supplierCode, 40);
-    const c = Math.max(0, Math.round(Number(centen) || 0));
-    const bij = Math.max(0, Math.round(Number(bijlageCenten) || 0));
-    if (!lid || !zaak) return { status: 400, error: 'Terugbetalen kan niet zonder lid en zaak.' };
-    if (c === 0 && bij === 0) return { ok: true, terugCenten: 0 };
-    const van = rekPartner(zaak);
-    if (saldoVan(van) < c + bij)
-      return { status: 402, code: 'zaak-te-weinig',
-        error: 'De zaak heeft op dit moment te weinig saldo om terug te betalen. Neem contact op met de zaak.' };
-    return metIdem(idem ? 'zaakterug:' + lid + ':' + idem : null,
-      'zaakterug|' + lid + '|' + zaak + '|' + c + '|' + bij, async () => {
-        if (c > 0) {
-          const b = await boekAsync({ van, naar: rekLid(lid), centen: c, soort: 'terug', oms: oms || 'Terugbetaald', ref });
-          if (b.error) return b;
-        }
-        if (bij > 0) {
-          const t = await boekAsync({ van, naar: REK_HUIS, centen: bij, soort: 'terug',
-            oms: (oms || 'Terugbetaald') + ' (bijlage retour)', ref });
-          /* Slaagt het lid-deel wel en het RTG-deel niet, dan heeft het lid zijn
-             geld terug en houdt de zaak het bijgelegde deel. Dat is een verschil
-             in het voordeel van niemand en hoort gemeld te worden, niet stil
-             hersteld: het lid is al betaald en dat draaien we niet terug. */
-          if (t.error) return { ok: true, terugCenten: c, bijlageOpen: bij, waarschuwing: t.error };
-        }
-        seintje(lid);
-        return { ok: true, terugCenten: c + bij, saldo: saldoVan(rekLid(lid)) };
-      /* AFWIKKELING en geen nieuw werk: dit geld ging al van dit lid naar deze
-         zaak, en een noodstop op het interne saldo hoort het terug te laten gaan
-         (zie ../../lib/idem.js, `afwikkeling`). */
-      }, { afwikkeling: 'terugbetaling van een zaakbetaling aan het lid dat haar deed' });
-  }
-
-  return { betaalZaak, terugZaak, ontvangstZaak, openZaakbetaling };
+  // De terugweg en haar pure ontvangstlezer delen dezelfde Pay-opslag.
+  return { betaalZaak, ontvangstZaak, openZaakbetaling,
+    ...require('./zaakbetaling-terug')(ctx) };
 };

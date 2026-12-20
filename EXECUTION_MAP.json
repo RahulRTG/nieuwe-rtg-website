@@ -4,13 +4,20 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T17:19:10.927Z",
-   "commit": "e6936d3c0",
+   "op": "2026-12-20T17:31:36.646Z",
+   "commit": "b96f4889a",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
-    "boomVuil": false,
-    "ongecommitteInvoer": [],
+    "boomVuil": true,
+    "ongecommitteInvoer": [
+     "server/lib/mutatiecontracten-finance.js",
+     "server/routes/supplier/marketing-teampost.js",
+     "server/routes/supplier/marketing.js",
+     "server/lib/mutatiecontracten-finance.js",
+     "server/routes/supplier/marketing-teampost.js",
+     "server/routes/supplier/marketing.js"
+    ],
     "bestanden": [
      "SCHRIJFANALYSE.json",
      "scripts/lib/bewakers.js",
@@ -6593,7 +6600,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "cff7c23cf8d12b97",
+  "ROUTEBRON.json": "ebdc9929197ab196",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -68391,7 +68398,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 152,
+    "regel": 155,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68624,8 +68631,8 @@
    "pad": "/api/supplier/marketing/support/helpdocs",
    "rol": "",
    "bronregistratie": {
-    "bestand": "server/routes/supplier/marketing-teampost.js",
-    "regel": 24,
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 153,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68637,8 +68644,8 @@
    "pad": "/api/supplier/marketing/teampost",
    "rol": "",
    "bronregistratie": {
-    "bestand": "server/routes/supplier/marketing-teampost.js",
-    "regel": 29,
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 151,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68650,8 +68657,8 @@
    "pad": "/api/supplier/marketing/teampost/zet",
    "rol": "",
    "bronregistratie": {
-    "bestand": "server/routes/supplier/marketing-teampost.js",
-    "regel": 35,
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 152,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

@@ -147,7 +147,10 @@ module.exports = (kern, deuren) => {
   });
 
   /* Het teampostvak dat de manager koppelt, met zijn uitgang (./marketing-teampost.js). */
-  require('./marketing-teampost')(kern, marketing, uitgangen);
+  const tp = require('./marketing-teampost')(kern, marketing, uitgangen);
+  app.post('/api/supplier/marketing/teampost', supplierAuth, tp.lees);
+  app.post('/api/supplier/marketing/teampost/zet', supplierAuth, tp.zet);
+  app.post('/api/supplier/marketing/support/helpdocs', supplierAuth, tp.helpdocs);
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
   app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

@@ -2,13 +2,20 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-20T17:19:10.927Z",
-  "commit": "e6936d3c0",
+  "op": "2026-12-20T17:31:36.646Z",
+  "commit": "b96f4889a",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "server/lib/mutatiecontracten-finance.js",
+    "server/routes/supplier/marketing-teampost.js",
+    "server/routes/supplier/marketing.js",
+    "server/lib/mutatiecontracten-finance.js",
+    "server/routes/supplier/marketing-teampost.js",
+    "server/routes/supplier/marketing.js"
+   ],
    "bestanden": [
     "SCHRIJFANALYSE.json",
     "scripts/lib/bewakers.js",
@@ -41129,7 +41136,7 @@
   {
    "route": "POST /api/supplier/marketing/agent",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 152,
+   "regel": 155,
    "samengesteld": false
   },
   {
@@ -41236,20 +41243,20 @@
   },
   {
    "route": "POST /api/supplier/marketing/support/helpdocs",
-   "bestand": "server/routes/supplier/marketing-teampost.js",
-   "regel": 24,
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 153,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/teampost",
-   "bestand": "server/routes/supplier/marketing-teampost.js",
-   "regel": 29,
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 151,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/teampost/zet",
-   "bestand": "server/routes/supplier/marketing-teampost.js",
-   "regel": 35,
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 152,
    "samengesteld": false
   },
   {

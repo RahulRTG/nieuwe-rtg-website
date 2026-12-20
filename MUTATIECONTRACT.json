@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-20T17:21:03.318Z",
-  "commit": "424ff8d08",
-  "boomVuil": false,
-  "boomAnders": 0,
+  "op": "2026-12-20T17:30:47.429Z",
+  "commit": "b96f4889a",
+  "boomVuil": true,
+  "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.23.5"
  },
@@ -11,15 +11,14 @@
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
   "totaal": 5558,
-  "geclassificeerd": 5557,
+  "geclassificeerd": 5558,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3118,
-   "NOT_APPLICABLE": 1364,
+   "NOT_APPLICABLE": 1365,
    "PROTECTED": 809,
-   "INTENTIONALLY_NON_IDEMPOTENT": 266,
-   "LEGACY_PENDING_CLASSIFICATION": 1
+   "INTENTIONALLY_NON_IDEMPOTENT": 266
   },
-  "vastgesteldDoorMens": 2495,
+  "vastgesteldDoorMens": 2496,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4620,
@@ -126306,23 +126305,25 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.marketing.teampost",
+   "mutatieId": "supplier.marketing.teampost.lezen",
    "route": "POST /api/supplier/marketing/teampost",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": null,
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "supplierAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "supplier.marketing.teampost.zetten",

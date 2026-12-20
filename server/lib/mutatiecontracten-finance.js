@@ -80,6 +80,13 @@ const CONTRACTEN = {
     bewijs: bewijs('test/marketing-support.test.js 12: pas vanaf twee beantwoorde vragen, geen tweede zolang er een wacht, niets op de site tot goedkeuring'),
     afgetekend: AF
   },
+  'POST /api/supplier/marketing/teampost': {
+    mutatieId: 'supplier.marketing.teampost.lezen', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs('test/marketing-routes.test.js 16: lezen toont de eigen teams en de koppeling, en schrijft niets'),
+    nagekeken: 'Claude, 2026-12-20: de handler leest marketing.teampost.koppeling() en zaakKanalen.eigenTeams() voor het ledenaccount uit de sessie; geen save(), geen schrijfactie.',
+    afgetekend: AF
+  },
   'POST /api/supplier/marketing/teampost/zet': {
     mutatieId: 'supplier.marketing.teampost.zetten', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'PROTECTED',

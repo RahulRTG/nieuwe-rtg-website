@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-20T11:30:30.517Z",
-  "commit": "b7dead51a",
+  "op": "2026-12-20T11:43:40.888Z",
+  "commit": "5d7e32fef",
   "boomVuil": false,
   "boomAnders": 4,
   "instrument": "scripts/mutatiecontract.js",
@@ -10,18 +10,18 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5556,
-  "geclassificeerd": 5556,
+  "totaal": 5557,
+  "geclassificeerd": 5557,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3118,
    "NOT_APPLICABLE": 1366,
    "PROTECTED": 812,
-   "INTENTIONALLY_NON_IDEMPOTENT": 260
+   "INTENTIONALLY_NON_IDEMPOTENT": 261
   },
-  "vastgesteldDoorMens": 2494,
+  "vastgesteldDoorMens": 2495,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4611,
+   "AUTHENTICATED": 4612,
    "PUBLIC": 85,
    "OBJECT_SCOPED": 816,
    "(niet af te leiden -- vraagt een verklaring)": 28,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 163,
    "kale ronde: onbeschermd": 124,
    "kale ronde: geen uitspraak": 5236,
-   "niet gemeten": 33
+   "niet gemeten": 34
   },
   "voorstellen": {},
   "metingVan": "2026-12-17T08:40:48.644Z"
@@ -126308,6 +126308,27 @@
    },
    "bewijs": null,
    "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.marketing.support.antwoorden",
+   "route": "POST /api/supplier/marketing/support/antwoorden",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null

@@ -3,7 +3,7 @@
  "uitleg": "Welke module heeft welke naam op het contextobject gezet. Drie vormen: het basisobject, een directe toewijzing, en Object.assign met een fabriek -- die laatste gelezen uit het laatste letterlijke return-object van die fabriek.",
  "stempel": {
   "op": "2026-12-20",
-  "commit": "b7dead51a"
+  "commit": "5d7e32fef"
  },
  "grens": "Er wordt niet geraden. Een samenvoeging die niet te volgen is levert geen naam maar een regel in `onopgelost`, met de reden. Een herkomst die je naar de verkeerde module wijst is erger dan geen herkomst.",
  "gemeten": {
@@ -233,25 +233,25 @@
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 51,
+   "lijn": 53,
    "vorm": "Object.assign",
    "reden": "server/opzet/servicetoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 62,
+   "lijn": 64,
    "vorm": "Object.assign",
    "reden": "server/opzet/werelduitlegtoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 66,
+   "lijn": 68,
    "vorm": "Object.assign",
    "reden": "server/opzet/zorgtoegang.js geeft geen letterlijk object terug"
   },
   {
    "bestand": "server/opzet/routetoegang.js",
-   "lijn": 72,
+   "lijn": 74,
    "vorm": "Object.assign",
    "reden": "server/opzet/thuistoegang.js geeft geen letterlijk object terug"
   },

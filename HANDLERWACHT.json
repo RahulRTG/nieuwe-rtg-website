@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-20T12:26:31.367Z",
-  "commit": "651feac69",
+  "op": "2026-12-20T13:08:34.992Z",
+  "commit": "1dc3473bb",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 3,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0"
  },
@@ -784,13 +784,13 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:53",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:97",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/beeld",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:36",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:80",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -802,7 +802,7 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/pdf",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:81",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:125",
    "staat": "bewaakt",
    "wacht": "poort"
   },
@@ -856,49 +856,49 @@
   },
   {
    "sleutel": "POST /api/bedrijf/praktijk/aanbod",
-   "bestand": "server/bedrijf/praktijk.js:91",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/beeld",
-   "bestand": "server/bedrijf/praktijk.js:65",
-   "staat": "bewaakt",
-   "wacht": "poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/betaalverzoek",
-   "bestand": "server/bedrijf/praktijk.js:96",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/delen",
    "bestand": "server/bedrijf/praktijk.js:94",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
+   "sleutel": "POST /api/bedrijf/praktijk/beeld",
+   "bestand": "server/bedrijf/praktijk.js:68",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/praktijk/betaalverzoek",
+   "bestand": "server/bedrijf/praktijk.js:99",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/praktijk/delen",
+   "bestand": "server/bedrijf/praktijk.js:97",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/praktijk/inrichten",
-   "bestand": "server/bedrijf/praktijk.js:90",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/leverancier",
-   "bestand": "server/bedrijf/praktijk.js:95",
-   "staat": "bewaakt",
-   "wacht": "praktijkMutatie -> poort"
-  },
-  {
-   "sleutel": "POST /api/bedrijf/praktijk/stap",
    "bestand": "server/bedrijf/praktijk.js:93",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },
   {
+   "sleutel": "POST /api/bedrijf/praktijk/leverancier",
+   "bestand": "server/bedrijf/praktijk.js:98",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/praktijk/stap",
+   "bestand": "server/bedrijf/praktijk.js:96",
+   "staat": "bewaakt",
+   "wacht": "praktijkMutatie -> poort"
+  },
+  {
    "sleutel": "POST /api/bedrijf/praktijk/vraag",
-   "bestand": "server/bedrijf/praktijk.js:92",
+   "bestand": "server/bedrijf/praktijk.js:95",
    "staat": "bewaakt",
    "wacht": "praktijkMutatie -> poort"
   },

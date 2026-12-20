@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3663 bestanden en 24341 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3666 bestanden en 24361 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3663 |
-| losse beweringen (`test(...)`) | 24341 |
+| toetsbestanden | 3666 |
+| losse beweringen (`test(...)`) | 24361 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 855 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
-| alleen in de kop *genoemd*, nog niet gemeten | 15 |
-| niets van beide | 171 |
+| alleen in de kop *genoemd*, nog niet gemeten | 16 |
+| niets van beide | 173 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3136 bestanden, 23324 beweringen.
+3139 bestanden, 23344 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -431,6 +431,7 @@ toets omvalt.
 | `boeking-betaalclaim-opslag.test.js` | 2 | -- | BEWIJS: echte tijdelijke SQLite, collectiepoort, boekingsindex en Vakwerk. IPC stuurt twee lokale processen; Pay wordt alleen op zijn eerste aanroep tegengehouden. |
 | `boeking-betaalclaim.test.js` | 12 | -- | BEWIJS: echte Vakwerk-, lidbetaal-, punten- en annuleereigenaars; expliciete RAM-collectiepoort en Pay-double. Bewijst domeinvolgorde en herstelbinding, geen HTTP, providerfinaliteit, fysieke opslag of... |
 | `boeking-collectie.pg.test.js` | 1 | -- | Echte PostgreSQL, eigen database, twee aparte opslaginstanties/pools met bewust achterlopende caches. Alleen de collectiepoort vóór haar callback: geen HTTP-, achtergrondlane-, poll-, late-publicatie- of crashbewijs. |
+| `boeking-factuurherstel.test.js` | 10 | genoemd | BEWIJS: echte Pay-grootboekbetaling uit gecontroleerd beginsaldo, SQLite, verse processen en SIGKILL rond de factuurcommit. Geen HTTP/provider- of stroomuitvalbewijs. |
 | `boeking-gezag.test.js` | 8 | -- | Actuele callback uit de echte ledenpoort; gecontroleerde sessie-/boardroom- bronnen. Geen echte token-, HTTP-, opslag- of betaalproef. |
 | `boeking-merge.test.js` | 8 | genoemd | Zuivere contractgrenzen van de expliciete SQLite-boekingenmerge. Echte opslag, poll en rollback staan in boeking-opslag.test.js. |
 | `boeking-ontvangst-transport.test.js` | 2 | -- | Echte HTTP, drie transportcaches en bestaande leden-/staffpoort. Sessies en eindhandler zijn gecontroleerde bronnen; dit bewijst geen geld- of opslagstap. |
@@ -841,6 +842,8 @@ toets omvalt.
 | `factuur-betaalregeling.test.js` | 8 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `factuur-creditnota.test.js` | 7 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `factuur-herinnering.test.js` | 7 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `factuur-teller-opslag.test.js` | 9 | -- | BEWIJS: twee echte SQLite-processen delen alleen hun tijdelijke store.db. IPC houdt beide caches aantoonbaar achterlopend vóór schrijven. |
+| `factuur-teller.pg.test.js` | 1 | -- | BEWIJS: echte tijdelijke PostgreSQL-database en fysieke factuurpoort. De betaalontvangst is hier een expliciet ingevoerde fixture met een door de echte eigenaar voorbereide opdracht; geen Pay-/provider-/HTTP-bewijs. |
 | `factuur.test.js` | 5 | gezakt op `liegpoort /api/` | Facturen downloaden. Zelfgebouwde PDF-schrijver (geen pakketten) + de leden-endpoints om een factuur en een jaaroverzicht op te halen. |
 | `factuurbevroren.test.js` | 4 | gezakt op `===->!==#0` | EEN FACTUUR LEEST NOOIT DE PRIJS VAN VANDAAG. DE FOUT DIE DIT VASTLEGT. |
 | `factuurcorrectie.test.js` | 11 | gezakt op `liegpoort /api/` | DE TERUGWEG VAN /api/pay/saldo -- een betaalde factuur corrigeren. HERSTELBESLUIT.json verklaarde dat pad COMPENSATABLE en zette het bewijs op BLOCKED, met `watErMoetKomen`. |

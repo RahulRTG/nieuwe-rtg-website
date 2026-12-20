@@ -484,6 +484,19 @@ op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
 - **Help Docs — werkt.** `server/bedrijf/kennis.js` (eigenaar, vervaldatum,
   versies).
 
+**Stand op 20 december 2026: Ticket Answering en Urgent Flagging zijn gebouwd**
+(`server/kern/marketing/support.js`, op dezelfde balie), voor de gastchat van
+de zaak. `POST /api/supplier/marketing/support/antwoorden` legt per gastchat
+waarin de gast het laatste woord heeft een antwoordconcept op de balie,
+zonder model: een bedankje en de zin dat de zaak erop terugkomt, zonder
+tijdstip, prijs of boeking. De vraag van de gast staat ernaast en wordt niet
+getoetst; het antwoord wel. Een vaste woordenlijst (allergie, klacht,
+annuleren, ...) zet een spoedvlag met de woorden die hij raakte; dat de lijst
+formuleringen mist, staat in het antwoord en op het scherm. Na goedkeuren gaat
+precies dat antwoord, hooguit 500 tekens, in die chat; is er intussen al
+geantwoord, dan wordt niets gestuurd. Nog niet: het teampostvak van RTMAIL en
+de tickets van Werk OS, en Help Docs als agent.
+
 ### 6.5 Finance
 - **Payment Matching — basis er, met de hand.** De verkoper zet een factuur
   op betaald (`kern/facturatie/afboeken.js`); bankregels aan facturen koppelen

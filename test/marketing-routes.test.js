@@ -45,7 +45,8 @@ test('1. zonder token geen toegang, en een medewerker zonder managerrecht krijgt
   for (const pad of ['/api/supplier/marketing/dossier', '/api/supplier/marketing/dossier/zet',
     '/api/supplier/marketing/balie', '/api/supplier/marketing/balie/voorstel', '/api/supplier/marketing/balie/beslis',
     '/api/supplier/marketing/agent', '/api/supplier/marketing/hergebruik', '/api/supplier/marketing/analyse',
-    '/api/supplier/marketing/finance/herinneringen', '/api/supplier/marketing/finance/koppelen']) {
+    '/api/supplier/marketing/finance/herinneringen', '/api/supplier/marketing/finance/koppelen',
+    '/api/supplier/marketing/support/antwoorden']) {
     assert.equal((await api(pad, DOSSIER, kok)).status, 403, pad);
   }
 });
@@ -197,4 +198,46 @@ test('9. Finance: de agents antwoorden voor de eigen zaak, en een financevoorste
   const na = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen;
   assert.equal(na.length, voor + h.body.gemaakt + k.body.gemaakt, 'alleen wat de agents maakten staat erbij');
   assert.ok(na.filter((v) => v.uitgang === 'facturen').every((v) => v.status === 'wacht' && !v.uitgevoerd));
+});
+
+test('10. Support: de agent antwoordt voor de eigen zaak, en een gastchatantwoord komt niet uit een verzoek', async () => {
+  const r = await api('/api/supplier/marketing/support/antwoorden', { zaak: 'ANDERE' }, manager);
+  assert.equal(r.status, 200);
+  assert.equal(typeof r.body.gemaakt, 'number');
+  assert.equal(typeof r.body.spoed, 'number');
+  const nee = await api('/api/supplier/marketing/balie/voorstel', { soort: 'antwoord', uitgang: 'gastchat', concept: 'Hallo' }, manager);
+  assert.equal(nee.status, 400);
+  assert.match(nee.body.error, /alleen de Support-afdeling/);
+  const balie = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen;
+  assert.ok(balie.filter((v) => v.uitgang === 'gastchat').every((v) => v.status === 'wacht' && !v.uitgevoerd));
+});
+
+test('11. Support met een echte gastchat: gast vraagt, agent stelt voor, manager keurt goed, gast leest het antwoord', async () => {
+  const lid = (await api('/api/login', { tier: 'rtg', pasApp: 'rtg' })).body.token;
+  assert.ok(lid, 'demo-inlog');
+  const vraag = await api('/api/partner/chat/send', { supplierCode: 'KIKUNOI', dept: 'Team', text: 'Mijn zoon is allergisch voor noten. Kan de keuken daar rekening mee houden?' }, lid);
+  assert.equal(vraag.status, 200, vraag.body.error || '');
+  const r = await api('/api/supplier/marketing/support/antwoorden', {}, manager);
+  assert.ok(r.body.gemaakt >= 1);
+  assert.ok(r.body.spoed >= 1);
+  const v = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen
+    .find((x) => x.uitgang === 'gastchat' && /allergisch voor noten/.test(x.gastlijn.vraag));
+  assert.ok(v, 'het voorstel draagt de vraag van de gast');
+  assert.deepEqual(v.gastlijn.spoed, ['allergisch']);
+  assert.doesNotMatch(JSON.stringify(v.gastlijn.vraag), /user-|demo-/, 'geen lidsleutel in de vraag');
+  const tekst = 'Zeker, wij koken voor uw zoon zonder noten. Laat het bij aankomst nog even weten.';
+  await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: tekst }, manager);
+  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren' }, manager);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
+  assert.match(ok.body.voorstel.uitkomst, /verstuurd in de chat met/);
+  const hist = await api('/api/partner/chat/history', { supplierCode: 'KIKUNOI', dept: 'Team' }, lid);
+  const laatste = hist.body.messages[hist.body.messages.length - 1];
+  assert.equal(laatste.from, 'partner');
+  assert.equal(laatste.text, tekst);
+  const weer = await api('/api/supplier/marketing/support/antwoorden', {}, manager);
+  const nogEens = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen
+    .filter((x) => x.uitgang === 'gastchat' && x.status === 'wacht' && /allergisch voor noten/.test(x.gastlijn.vraag));
+  assert.equal(nogEens.length, 0, 'na het antwoord wacht deze gast niet meer');
+  assert.equal(typeof weer.body.gemaakt, 'number');
 });

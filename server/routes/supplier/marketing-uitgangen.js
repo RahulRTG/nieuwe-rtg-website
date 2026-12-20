@@ -112,5 +112,14 @@ module.exports = (kern, deuren) => {
       : { ok: true, uitkomst: 'herinnering klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de klant en verstuur' };
   };
 
-  return { salon, rtmail: mail, website, facturen, mailDelen, paginaBlokken };
+  /* Support (MARKETING.md par. 6.4): het goedgekeurde antwoord in precies die
+     gastchat, namens de zaak, door de manager. Een chatbericht is hooguit 500
+     tekens; langer wordt geweigerd en niet stil afgeknipt. */
+  const gastchat = (code, v, aanroep) => {
+    if (v.concept.length > 500) return { error: 'een chatbericht is hooguit 500 tekens; maak het antwoord korter' };
+    const r = zaakKanalen.gastAntwoord(code, (v.gastlijn || {}).key, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null);
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'verstuurd in de chat met ' + ((v.gastlijn && v.gastlijn.gast) || 'de gast') };
+  };
+
+  return { salon, rtmail: mail, website, facturen, gastchat, mailDelen, paginaBlokken };
 };

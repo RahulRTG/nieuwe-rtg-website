@@ -1,0 +1,57 @@
+/* De smalle ingang zaakKanalen (./kanalentoegang.js), het deel voor de
+   afdelingen naast marketing. Zelfde ingang, zelfde regel: alleen wat de
+   agent nodig heeft om een voorstel te maken, en alleen de handeling die de
+   manager op de balie goedkeurde.
+
+   SINDS FINANCE (MARKETING.md par. 6.5): de open facturen van de zaak (op
+   codenaam, nooit de naam die er soms naast staat) en de boekingen van de
+   laatste 90 dagen OP haar eigen RTG-rekeningen LEZEN, en een door de manager
+   goedgekeurde koppeling AFBOEKEN via de bestaande afboeking van de verkoper.
+
+   SINDS SUPPORT (par. 6.4): de gastchats van de zaak waarin de gast het laatste
+   woord heeft LEZEN (codenaam, afdeling, de laatste woorden van de gast), en
+   een door de manager goedgekeurd antwoord in precies die chat zetten. */
+'use strict';
+
+module.exports = (bronnen) => ({
+  financeStand(code, nuMs) {
+    const d = bronnen.db();
+    const data = (d && d.data) || {};
+    const z = String(code || '');
+    const open = (data.facturen || []).filter((f) => f && f.verkoper && f.verkoper.code === z && f.betaald === false)
+      .map((f) => ({ id: f.id, nummer: f.nummer, klant: (f.koper && f.koper.codenaam) || null, totaal: f.totaal, vervaldatum: f.vervaldatum || null }));
+    const eigen = new Set(Object.values(data.bankRekeningen || {}).filter((m) => m && m.codenaam === 'zaak:' + z).map((m) => m.iban));
+    const sinds = (Number.isFinite(nuMs) ? nuMs : Date.now()) - 90 * 86400000;
+    const inkomend = (Array.isArray(data.bankBoekingen) ? data.bankBoekingen : [])
+      .filter((b) => b && eigen.has(b.naar) && !eigen.has(b.van) && Date.parse(b.at) >= sinds)
+      .map((b) => ({ id: b.id, at: b.at, centen: Math.round(Number(b.centen)), oms: b.oms || '' }));
+    return { open, inkomend };
+  },
+  factuurAfboeken(code, id) {
+    const f = bronnen.facturatie();
+    if (!f) return { error: 'de facturatie is niet beschikbaar' };
+    return f.factuurBetaald(String(id || ''), String(code || ''), true);
+  },
+  gastchats(code) {
+    const cg = bronnen.commGast();
+    if (!cg) return [];
+    return cg.voorZaak(code).filter((l) => l.lastFrom === 'guest').slice(0, 50).map((l) => {
+      const [, lid, ...dept] = l.key.replace(/^gast:/, '').split('|');
+      const vraag = cg.berichten(code, lid, dept.join('|'), 6, 'zaak').filter((m) => m.from === 'guest').slice(-3).map((m) => m.text).join('\n');
+      return { key: l.key, codenaam: l.codename, afdeling: l.dept, vraag: vraag.slice(0, 600) };
+    });
+  },
+  gastAntwoord(code, key, tekst, wie) {
+    const cg = bronnen.commGast();
+    if (!cg) return { error: 'de gastchat is niet beschikbaar' };
+    const [zaak, lid, ...rest] = String(key || '').replace(/^gast:/, '').split('|');
+    const dept = rest.join('|'), z = String(code || '');
+    const lijst = String(zaak || '').toUpperCase() === z && lid ? cg.berichten(z, lid, dept, 1, 'zaak') : [];
+    if (!lijst.length) return { error: 'dit gesprek hoort niet (meer) bij de zaak' };
+    if (lijst[0].from !== 'guest') return { error: 'er is intussen al geantwoord in dit gesprek; er is niets gestuurd' };
+    cg.stuurZaak(z, lid, dept, String(tekst || '').slice(0, 500), wie || null);
+    const n = bronnen.notify && bronnen.notify();
+    if (n) try { n(lid, { icon: 'berichten', title: 'Antwoord · ' + dept, body: String(tekst).slice(0, 90), scope: 'gchat' }); } catch (e) { /* melding is een extraatje */ }
+    return { ok: true };
+  }
+});

@@ -1,11 +1,13 @@
-/* Nagekeken contracten van de Finance-afdeling van een zaak (MARKETING.md
-   par. 6.5, server/kern/marketing/finance.js). Naast die van marketing, omdat
-   beide afdelingen hun voorstellen op dezelfde balie leggen.
+/* Nagekeken contracten van de Finance- en de Support-afdeling van een zaak
+   (MARKETING.md par. 6.5 en 6.4, server/kern/marketing/finance.js en
+   support.js). Naast die van marketing, omdat alle afdelingen hun voorstellen
+   op dezelfde balie leggen.
 
    Beide routes eisen een supplier-token van een manager; de zaak komt uit dat
    token en nooit uit het lijf. Ze leggen alleen voorstellen op de balie en
    voeren niets uit: een herinnering wordt pas na goedkeuring een concept in
-   RTMAIL, een afboeking pas na goedkeuring een factuur op betaald. */
+   RTMAIL, een afboeking pas na goedkeuring een factuur op betaald, een
+   antwoord pas na goedkeuring een bericht in de gastchat. */
 'use strict';
 const AUTH = { klasse: 'AUTHENTICATED' };
 const AF = { door: 'Claude, finance-agents, balie en uitgang gelezen en beproefd', op: '2026-12-20' };
@@ -24,6 +26,13 @@ const CONTRACTEN = {
     semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
     waarom: 'De Payment Matcher legt per eenduidige koppeling een afboeking op de balie. Een boeking en een factuur die al in een voorstel staan, worden overgeslagen, dus een tweede verzoek maakt geen dubbel. De factuur verandert pas bij goedkeuring, en de uitgang kijkt dan opnieuw of hij nog open staat.',
     bewijs: bewijs('test/marketing-finance.test.js 5 en 6: alleen eenduidige koppelingen, een boeking maar een keer, niets afgeboekt tot goedkeuring'),
+    afgetekend: AF
+  },
+  'POST /api/supplier/marketing/support/antwoorden': {
+    mutatieId: 'supplier.marketing.support.antwoorden', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'De Ticket Answerer legt per gastchat waarin de gast het laatste woord heeft een antwoordconcept op de balie. Een chat waarvoor al een antwoord wacht, wordt overgeslagen, dus een tweede verzoek maakt geen dubbel. Er gaat pas iets naar de gast bij goedkeuring, en de uitgang kijkt dan opnieuw of er intussen al is geantwoord.',
+    bewijs: bewijs('test/marketing-support.test.js 1 en 6, test/marketing-routes.test.js 11: geen dubbel, niets verstuurd tot goedkeuring, daarna precies dat antwoord in die chat'),
     afgetekend: AF
   }
 };

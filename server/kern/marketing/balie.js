@@ -56,15 +56,21 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
   function voorstel(code, body, door, intern) {
     const b = body || {};
     const d = dossier.huidig(code);
-    /* Finance (./finance.js) heeft geen merkdossier nodig en gaat altijd langs
-       `facturen`; uit een verzoek kan niemand een financevoorstel maken. */
+    /* Finance (./finance.js) en Support (./support.js) hebben geen merkdossier
+       nodig en gaan langs hun eigen uitgang; uit een verzoek kan niemand zo'n
+       voorstel maken, en zij geen merkvoorstel. */
     const fin = !!(intern && intern.factuur);
+    const sup = !!(intern && intern.gastlijn);
     if (!V.BALIE_SOORTEN.includes(b.soort)) return { error: 'Onbekende soort voorstel.', status: 400 };
     if (fin !== V.FINANCE_SOORTEN.includes(b.soort) || fin !== (b.uitgang === V.FINANCE_UITGANG)) {
       return { error: 'Dit soort voorstel maakt alleen de Finance-afdeling.', status: 400 };
     }
-    if (!fin && !d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
-    if (!fin && !d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };
+    if (sup !== (b.uitgang === V.SUPPORT_UITGANG) || (sup && b.soort !== 'antwoord')) {
+      return { error: 'Een antwoord op een gastchat maakt alleen de Support-afdeling.', status: 400 };
+    }
+    const eigenAfdeling = fin || sup;
+    if (!eigenAfdeling && !d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
+    if (!eigenAfdeling && !d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };
     const concept = scho(b.concept, V.GRENZEN.concept);
     if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
     const moment = b.moment && !Number.isNaN(Date.parse(b.moment)) ? new Date(b.moment).toISOString() : null;
@@ -81,6 +87,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
       treffers: V.toets(concept, d, b.soort), uitgevoerd: false
     };
     if (fin) v.factuur = { id: String(intern.factuur), nummer: scho(intern.nummer, 40), boeking: intern.boeking ? String(intern.boeking) : null };
+    if (sup) v.gastlijn = { key: scho(intern.gastlijn, 200), gast: scho(intern.gast, 60), afdeling: scho(intern.afdeling, 60), vraag: scho(intern.vraag, 600), spoed: (intern.spoed || []).slice(0, 5) };
     if (intern && intern.regel) v.regel = intern.regel;
     if (intern && intern.afgeleidVan) v.afgeleidVan = String(intern.afgeleidVan);
     rij.push(v);

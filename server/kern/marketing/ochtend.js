@@ -59,7 +59,7 @@ function cijferRegels(c) {
   ];
 }
 
-module.exports = ({ balie, vandaag, cijfers }) => {
+module.exports = ({ balie, vandaag, cijfers, extra }) => {
   const dagVan = (t) => tijdzone.datumIn(t instanceof Date ? t : new Date(t));
   const nu = vandaag || (() => dagVan(klok.datum()));
 
@@ -121,6 +121,8 @@ module.exports = ({ balie, vandaag, cijfers }) => {
     }
     if (c) regels.push(...cijferRegels(c));
     else for (const n of NIET_AANGESLOTEN) regels.push({ id: n.id, graad: 'onbekend', aandacht: false, tekst: n.wat + ': ' + (reden || n.reden) + '.' });
+    /* De regels van de afdelingen (./finance-ochtend.js), ook als lezing. */
+    if (extra) regels.push(...extra(code));
 
     const aandacht = regels.filter((r) => r.aandacht);
     const onbekend = regels.filter((r) => r.graad !== 'gemeten');

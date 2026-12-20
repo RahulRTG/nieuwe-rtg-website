@@ -66,15 +66,20 @@ module.exports = ({ dossier, balie, bron }) => {
       (v.status === 'wacht' || nu - Date.parse((v.besluit && v.besluit.op) || v.op) < HERHAAL_DAGEN * DAG));
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
-    let gemaakt = 0, overgeslagen = 0;
+    /* Werk OS herinnert ook (server/bedrijf/ondernemen-herinnering.js) en legt
+       dat vast op de factuur; binnen veertien dagen daarna geen tweede
+       (besluit van de eigenaar, MARKETING.md par. 6.6a). */
+    const grens = tijdzone.datumIn(new Date(nu - HERHAAL_DAGEN * DAG));
+    let gemaakt = 0, overgeslagen = 0, werkos = 0;
     for (const f of stand(code).open) {
       if (!f.vervaldatum || f.vervaldatum >= vandaag) continue;
+      if (f.laatsteHerinnering && f.laatsteHerinnering > grens) { werkos++; overgeslagen++; continue; }
       if (recent(f.id) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
       const r = balie.voorstel(code, { soort: 'herinnering', uitgang: 'facturen', agent: 'invoice-chaser',
         concept: herinneringTekst(f, vorm) }, 'invoice-chaser', { factuur: f.id, nummer: f.nummer });
       if (r.ok) gemaakt++; else overgeslagen++;
     }
-    return { ok: true, gemaakt, overgeslagen };
+    return { ok: true, gemaakt, overgeslagen, werkos };
   }
 
   function koppelen(code) {

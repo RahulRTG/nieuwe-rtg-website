@@ -27,13 +27,27 @@ module.exports = (bronnen) => ({
     const data = (d && d.data) || {};
     const z = String(code || '');
     const open = (data.facturen || []).filter((f) => f && f.verkoper && f.verkoper.code === z && f.betaald === false)
-      .map((f) => ({ id: f.id, nummer: f.nummer, klant: (f.koper && f.koper.codenaam) || null, totaal: f.totaal, vervaldatum: f.vervaldatum || null }));
+      .map((f) => ({ id: f.id, nummer: f.nummer, klant: (f.koper && f.koper.codenaam) || null, totaal: f.totaal, vervaldatum: f.vervaldatum || null,
+        laatsteHerinnering: (f.herinneringen || []).map((h) => String((h && h.datum) || '')).sort().pop() || null }));
     const eigen = new Set(Object.values(data.bankRekeningen || {}).filter((m) => m && m.codenaam === 'zaak:' + z).map((m) => m.iban));
     const sinds = (Number.isFinite(nuMs) ? nuMs : Date.now()) - 90 * 86400000;
     const inkomend = (Array.isArray(data.bankBoekingen) ? data.bankBoekingen : [])
       .filter((b) => b && eigen.has(b.naar) && !eigen.has(b.van) && Date.parse(b.at) >= sinds)
       .map((b) => ({ id: b.id, at: b.at, centen: Math.round(Number(b.centen)), oms: b.oms || '' }));
     return { open, inkomend };
+  },
+  /* SINDS DE FINANCE-OCHTEND: de afsluiting van vorige maand en wat de zaak
+     zelf nog moet betalen. Alleen lezen. */
+  afsluiting(code, nuMs) {
+    const a = bronnen.aansluiting && bronnen.aansluiting();
+    if (!a) return null;
+    const d = new Date(Number.isFinite(nuMs) ? nuMs : Date.now());
+    const vorige = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
+    return a.sluiting({ code: String(code || '') }, vorige);
+  },
+  uitgaven(code, nuMs) {
+    const d = bronnen.db();
+    return d ? require('../kern/onderneming/crediteuren')({ db: d }).crediteuren({ supplierCode: String(code || '') }, nuMs) : null;
   },
   factuurAfboeken(code, id) {
     const f = bronnen.facturatie();

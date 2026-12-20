@@ -563,8 +563,17 @@ kijken bij goedkeuren opnieuw of de factuur nog open staat. Een
 financevoorstel komt alleen uit de motor, nooit uit een verzoek, en wordt
 niet hergebruikt als marketing. Op het marketingscherm staan twee knoppen
 ("Herinneringen voorstellen", "Betalingen koppelen") en de voorstellen staan
-op de balie als Finance. Nog niet gebouwd: Month-End Close en Spend Tracking
-als agent.
+op de balie als Finance.
+
+**Sinds 20 december 2026 ook Month-End Close en Spend Tracking**, als regels
+in de marketingochtend (`server/kern/marketing/finance-ochtend.js`), alleen
+lezend: de afsluiting van vorige maand uit `kern/fiscaal/aansluiting.js`
+(bewezen, afwijkend, onder geen controle; "bewezen is dekking, geen
+juistheid"), en wat de zaak zelf nog moet betalen uit
+`kern/onderneming/crediteuren.js`, met wat er deze week vervalt. Een periode
+gaat niet op slot en er wordt niets betaald: dat blijven handelingen van de
+zaak. En de Invoice Chaser slaat een factuur over waarvoor Werk OS in de
+laatste veertien dagen al herinnerde (besluit par. 6.6a).
 
 ### 6.6 Delivery
 - **Kickoff Running — werkt (20 december 2026).** De Kickoff Writer
@@ -582,6 +591,24 @@ als agent.
   klant als ontvanger, nadat de uitgang opnieuw heeft gekeken of de klus nog
   loopt. Versturen doet een mens. Een kickoff of update kan niet uit een verzoek
   komen en wordt niet hergebruikt als marketing.
+
+### 6.6a De besluiten van de eigenaar (20 december 2026)
+
+De eigenaar vroeg om alles volledig te bouwen en nam daarvoor deze besluiten:
+
+| vraag | besluit |
+|---|---|
+| Email Analyst | bouwen: links in een zaakmail lopen via een RTG-doorverwijzing die per mail telt, nooit wie klikte |
+| Call Tracker | een campagnecode in de link van een goedgekeurd stuk; een boeking daarlangs telt mee, de zaak ziet alleen totalen per campagne |
+| Meeting Briefs | alleen uit de eigen gegevens van de zaak, op codenaam, niets bewaard; niets uit De Salon of van andere zaken |
+| RTMAIL-teampostvak | de manager koppelt een van zijn eigen teams aan de zaak; daarna beantwoordt Support ook dat postvak |
+| Outreach | alleen binnen RTG en inkomend: eigen klanten, eigen volgers en wie een aanvraag deed; geen koude benadering, geen contacten zoeken |
+| PR Plus-nieuwsbrief | gelijktrekken met de draaiboeken: alleen wie zich bij de zaak aanmeldde voor post |
+| Directe factuur-AI | via de balie: eerst een voorstel, geboekt na goedkeuren |
+| Werk OS-betaalherinnering | de Invoice Chaser slaat een factuur over waarvoor Werk OS in de laatste veertien dagen al herinnerde |
+
+Open blijft vraag 2 van par. 6.8 (hoort Werk OS bij de lanceringskern). Die
+houdt het bouwen niet tegen.
 
 ### 6.7 Grenzen die bij deze afdelingen gaan knellen
 - **Voorbehouden blijft voorbehouden.** Een Invoice Chaser zet nooit vanzelf

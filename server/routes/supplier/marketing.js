@@ -33,7 +33,9 @@ module.exports = (kern, deuren) => {
     pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), klanten: (c) => kern.zaakKanalen.klanten(c),
       facturen: (c) => kern.zaakKanalen.financeStand(c).open },
     /* Delivery leest de lopende klussen (akkoord of ingepland) van de zaak. */
-    delivery: { klussen: (c, nu) => kern.zaakKanalen.klussen(c, nu) } });
+    delivery: { klussen: (c, nu) => kern.zaakKanalen.klussen(c, nu) },
+    /* Month-End Close en Spend Tracking in de ochtend: alleen lezen. */
+    financeOchtend: { afsluiting: (c, nu) => kern.zaakKanalen.afsluiting(c, nu), uitgaven: (c, nu) => kern.zaakKanalen.uitgaven(c, nu) } });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';

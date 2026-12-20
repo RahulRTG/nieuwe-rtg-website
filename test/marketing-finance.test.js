@@ -27,7 +27,7 @@ function wereld({ open = [], inkomend = [], dossier = true } = {}) {
 test('1. Invoice Chaser: alleen vervallen facturen, in de aanspreekvorm van de zaak, en niets uitgevoerd', () => {
   const { m, balie, uitgevoerd } = wereld({ open: [F('a', 'F-1', 120, '2026-12-01'), F('b', 'F-2', 50, '2026-12-30'), F('c', 'F-3', 9, null)] });
   const r = m.finance.herinneringen('ZAAK', NU);
-  assert.deepEqual(r, { ok: true, gemaakt: 1, overgeslagen: 0 });
+  assert.deepEqual(r, { ok: true, gemaakt: 1, overgeslagen: 0, werkos: 0 });
   const v = balie()[0];
   assert.equal(v.soort, 'herinnering');
   assert.equal(v.uitgang, 'facturen');
@@ -44,7 +44,7 @@ test('1. Invoice Chaser: alleen vervallen facturen, in de aanspreekvorm van de z
 test('2. dezelfde factuur krijgt geen tweede herinnering zolang er een wacht of hij net is goedgekeurd', () => {
   const w = wereld({ open: [F('a', 'F-1', 120, '2026-12-01')] });
   w.m.finance.herinneringen('ZAAK', NU);
-  assert.deepEqual(w.m.finance.herinneringen('ZAAK', NU), { ok: true, gemaakt: 0, overgeslagen: 1 });
+  assert.deepEqual(w.m.finance.herinneringen('ZAAK', NU), { ok: true, gemaakt: 0, overgeslagen: 1, werkos: 0 });
   const id = w.balie()[0].id;
   assert.equal(w.m.balie.beslis('ZAAK', { id, actie: 'goedkeuren' }, 'mgr').voorstel.uitgevoerd, true);
   assert.deepEqual(w.uitgevoerd, [['ZAAK', 'herinnering', 'a']]);
@@ -126,4 +126,12 @@ test('8. een goedgekeurde herinnering wordt niet hergebruikt als marketing', () 
   assert.equal(r.status, 409);
   assert.match(r.error, /finance-, support-, pipeline- of deliveryvoorstel/);
   assert.equal(w.balie().length, 1);
+});
+
+test('9. een factuur die Werk OS in de laatste veertien dagen herinnerde, krijgt geen tweede herinnering', () => {
+  const vers = { ...F('a', 'F-1', 120, '2026-11-01'), laatsteHerinnering: '2026-12-15' };
+  const oud = { ...F('b', 'F-2', 60, '2026-11-01'), laatsteHerinnering: '2026-11-20' };
+  const { m, balie } = wereld({ open: [vers, oud] });
+  assert.deepEqual(m.finance.herinneringen('ZAAK', NU), { ok: true, gemaakt: 1, overgeslagen: 1, werkos: 1 });
+  assert.deepEqual(balie().map((v) => v.factuur.id), ['b']);
 });

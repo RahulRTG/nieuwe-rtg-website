@@ -312,3 +312,13 @@ test('14. Delivery: alleen de manager, voor de eigen zaak; een kickoff of update
   assert.equal(na.length, voor + k.body.gemaakt, 'alleen wat de agent maakte staat erbij');
   assert.ok(na.filter((v) => v.uitgang === 'klussen').every((v) => v.status === 'wacht' && !v.uitgevoerd));
 });
+
+test('15. Finance in de ochtend: de afsluiting van vorige maand en de uitgaven staan erbij, gemeten', async () => {
+  const r = await api('/api/supplier/marketing/balie', {}, manager);
+  assert.equal(r.status, 200);
+  const regels = Object.fromEntries(r.body.ochtend.regels.map((x) => [x.id, x]));
+  assert.equal(regels.afsluiting.graad, 'gemeten', regels.afsluiting.tekst);
+  assert.match(regels.afsluiting.tekst, /^(De afsluiting van|In) \d{4}-\d{2}/);
+  assert.equal(regels.uitgaven.graad, 'gemeten', regels.uitgaven.tekst);
+  assert.match(regels.uitgaven.tekst, /leverancier/);
+});

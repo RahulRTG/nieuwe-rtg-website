@@ -368,6 +368,25 @@ test('een rij is alleen gedekt als de Slotsuite hem in dezelfde vorm draait', ()
   }
 });
 
+/* EEN TWEELING OP EEN ANDER PLATFORM VALT NIET WEG. De sleutel van een rij was
+   werkstroom, opdracht, omgeving en werkmap; dezelfde opdracht in een job op
+   macOS of in een container viel dan als dubbele sleutel uit het plan, en
+   stond dus nergens, ook niet in lokaalNiet, terwijl hij hier een andere
+   handeling is. Andersom viel de Linux-rij weg als de macOS-job eerst stond. */
+test('dezelfde opdracht op een ander platform of in een container is een eigen rij', () => {
+  for (const volgorde of [['linux', 'mac', 'kist'], ['mac', 'kist', 'linux']]) {
+    const job = { linux: ['  linux:', '    runs-on: ubuntu-latest'], mac: ['  mac:', '    runs-on: macos-15'],
+      kist: ['  kist:', '    runs-on: ubuntu-latest', '    container: node:20-alpine'] };
+    const map = fixtureMap({ 'tweeling.yml': ['on:', '  pull_request:', 'jobs:',
+      ...volgorde.flatMap(j => [...job[j], '    steps:', '      - run: node scripts/ast-scan.js'])] });
+    try {
+      const rijen = lokaal.plan({ map, gedekt: new Set(), register: false });
+      assert.deepEqual(rijen.map(r => [r.gat.job, r.stand, r.stand === 'niet-lokaal' ? r.oordeel.soortReden : null]).sort(),
+        [['kist', 'niet-lokaal', 'container'], ['linux', 'draait', null], ['mac', 'niet-lokaal', 'platform']], volgorde.join(','));
+    } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  }
+});
+
 /* `gedekt` telt in de bewijsladder als lokaal omdat de Slotsuite dat doel
    draait. Dan hoort de Slotsuite haar stappen ook dezelfde schone omgeving te
    geven: eerst ging de hele shell mee, en een DATABASE_URL daarin zette de

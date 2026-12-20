@@ -286,10 +286,16 @@ function raakt(rij, woord) {
 }
 
 /* De werkmap hoort bij de handeling (scripts/lib/werkstroom.js, WAAR DRAAIT DE
-   STAP): dezelfde opdracht in motor/ is een andere poort. Zonder werkmap blijft
-   de sleutel wat hij was, zodat de metingen van vorige rondes blijven gelden. */
+   STAP): dezelfde opdracht in motor/ is een andere poort. En net zo het
+   platform, de container en een andere checkout: dezelfde opdracht in een job
+   op macOS of in node:20-alpine viel hier eerst als dubbele sleutel weg, en
+   stond dan nergens, ook niet in lokaalNiet. Zonder een van die vier blijft de
+   sleutel wat hij was, zodat de metingen van vorige rondes blijven gelden. */
 function sleutelVan(gat) {
-  return gat.werkstroom + ' ' + gat.opdracht + ' ' + JSON.stringify(W.stapOmgeving(gat)) + (gat.werkmap ? ' @' + gat.werkmap : '');
+  const p = gat.werkplaats || {};
+  const elders = [p.platform, p.container, p.soort && p.soort !== 'werkmap' ? p.reden : null].filter(Boolean);
+  return gat.werkstroom + ' ' + gat.opdracht + ' ' + JSON.stringify(W.stapOmgeving(gat)) + (gat.werkmap ? ' @' + gat.werkmap : '') +
+    (elders.length ? ' #' + elders.join(' | ') : '');
 }
 
 function naamVan(gat) {

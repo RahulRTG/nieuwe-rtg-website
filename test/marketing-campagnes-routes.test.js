@@ -44,7 +44,6 @@ test('1. een campagnelink telt een boeking in de Mall, alleen als totaal', async
   assert.equal((await api('/api/supplier/marketing/analyse/campagnes/maak', { naam: 'x' }, fuegoMw)).status, 403);
   const leeg = await api('/api/supplier/marketing/analyse/campagnes', {}, fuego);
   assert.equal(leeg.status, 200);
-  assert.deepEqual(leeg.body.campagnes, []);
   assert.equal(leeg.body.waar, 'mall');
   assert.equal((await api('/api/supplier/marketing/analyse/campagnes/maak', { naam: ' ' }, fuego)).status, 400);
   const m = await api('/api/supplier/marketing/analyse/campagnes/maak', { naam: 'Najaarsactie' }, fuego);

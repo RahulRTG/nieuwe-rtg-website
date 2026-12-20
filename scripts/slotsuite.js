@@ -43,14 +43,16 @@
      9  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
                      herstart, elke route in elke rol, geheugenlek-vloer.
     10  KWALIFICATIE het releaseimage bouwen en bewijzen dat zijn runtimebytes
-                     die van HEAD zijn (scripts/kwalificatie.js --lokaal).
+                     die van HEAD zijn, ook na de afbouw op die bytes met de
+                     diensten van de job (scripts/kwalificatie.js --lokaal
+                     --afbouw).
     11  KEURING      het logica-oordeel over het geheel.
     12  RAPPORT      RAPPORT-SLOTSUITE.md: uitslag, wat is opgelost sinds de
                      vorige ronde, wat is nieuw, en de backlog op volgorde.
    Een laag met `eist` zakt als die voorziening hier ontbreekt: de keten zonder
    origin/main, de toegankelijkheid en de schermtoetsen zonder browser, de
-   PostgreSQL-toetsen zonder docker, de kwalificatie zonder docker of op een
-   vuile boom (WAT EEN LAAG EIST, hieronder). Een laag met `vers` zakt als zijn
+   PostgreSQL-toetsen zonder docker, de kwalificatie zonder docker, zonder
+   browser of op een vuile boom (WAT EEN LAAG EIST, hieronder). Een laag met `vers` zakt als zijn
    map er al is, een laag met `diensten` als er een niet gezond start. Wat een
    laag leest, schrijft een laag ervoor in dezelfde ronde: zonder die laag
    (--snel, --alleen) zakt hij op zijn invoer.
@@ -662,6 +664,10 @@ const SCHERMEN = schermenVanKeten(CI_YML, RONDE);
 const TOETSEN = toetsenVanKeten(CI_YML, RONDE);
 const PG = postgresVanKeten(CI_YML, RONDE);
 const VB = veranderbereikVanKeten(CI_YML, RONDE, { toetsen: TOETSEN, pg: PG, schermen: SCHERMEN });
+/* De grens van de lange kwalificatie is die van haar job in release-image.yml
+   (timeout-minutes), en scripts/kwalificatie.js houdt hem zelf ook aan. */
+const KWALIFICATIE = require('./kwalificatie').lokaalRoute(WORTEL,
+  { GITHUB_SHA: 'HEAD', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true });
 
 const LAGEN = [
   { id: 'bouw', naam: 'DE BOUW', hard: true, bouw: true },
@@ -745,16 +751,21 @@ const LAGEN = [
   { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, stappen: [
     ['de storm', [NODE, ['scripts/beproeving.js']]]
   ] },
-  /* DE RELEASEKWALIFICATIE: de bouw en de voor-controle van
-     .github/workflows/release-image.yml, in een tijdelijke werkboom op HEAD
-     (scripts/kwalificatie.js --lokaal). Hard, want een release die niet kan
-     bewijzen dat de geteste bytes de geleverde zijn, is geen release; zonder
-     docker-daemon of met een vuile werkboom zakt hij, en hij slaat niets over.
-     Schoon is hier zonder niet-vastgelegd en zonder ongetrackt werk
-     (kwalificatie.js eisen()), dus allebei de vormen die de keten kent. */
+  /* DE RELEASEKWALIFICATIE: de job `image` van
+     .github/workflows/release-image.yml tot en met de na-controle, in een
+     tijdelijke werkboom op HEAD (scripts/kwalificatie.js --lokaal --afbouw):
+     de bouw, de voor-controle, het herstel met het gebouwde back-upimage,
+     npm run afbouw:software op die bytes met de diensten van de job, en de
+     na-controle. Hard, want een release die niet kan bewijzen dat de geteste
+     bytes de geleverde zijn, is geen release; zonder docker-daemon, zonder
+     browser (de afbouw eist hem met RTG_EIS_INFRA=alles) of met een vuile
+     werkboom zakt hij, en hij slaat niets over. Schoon is hier zonder
+     niet-vastgelegd en zonder ongetrackt werk (kwalificatie.js eisen()), dus
+     allebei de vormen die de keten kent. Zijn grens is die van de job, niet de
+     90 minuten van een andere stap: hij draait de hele afbouw. */
   { id: 'kwalificatie', naam: 'DE RELEASEKWALIFICATIE (image = geteste bytes)', hard: true, overslaanBijSnel: true,
-    eist: ['docker', 'schone-checkout', 'schone-werkboom'], stappen: [
-    ['image en werkboom', [NODE, ['scripts/kwalificatie.js', '--lokaal']]]
+    eist: ['docker', 'schone-checkout', 'schone-werkboom', 'browser'], stappen: [
+    ['image en werkboom', [NODE, ['scripts/kwalificatie.js', '--lokaal', '--afbouw'], undefined, undefined, KWALIFICATIE.duur]]
   ] },
   { id: 'keuring', naam: 'DE KEURING', hard: false, intern: true }
 ];
@@ -774,7 +785,8 @@ const LAGEN = [
    de grendel die niet afhangt van wat een script vandaag nog controleert.
    PostgreSQL en Redis eist geen laag, en die tellen daar dus niet: de
    PostgreSQL-laag eist docker en start ze zelf, alleen voor haar eigen stap
-   (postgresVanKeten, hierboven).
+   (postgresVanKeten, hierboven), en de kwalificatie net zo voor de afbouw in
+   haar route (scripts/kwalificatie.js, speel).
 
    `vers` is de andere eis: een map die er bij het begin van de laag nog niet
    mag zijn, omdat wat er al in staat anders als meting van deze ronde meetelt.
@@ -796,10 +808,11 @@ function laagMist(laag, peil) {
    RTG_TOETSDUUR), gaat mee. De keuring draait in dit proces zelf en valt
    hierbuiten. `werkmap` is er voor een stap die buiten de repository hoort
    te draaien (een samenvoeging van journalen, het aanraken van een journaal);
-   anders is het WORTEL. */
-function draai(cmd, args, extraEnv, werkmap) {
+   anders is het WORTEL. `grens` is er voor een stap met een eigen grens uit
+   de keten (de kwalificatie: die van haar job); anders 90 minuten. */
+function draai(cmd, args, extraEnv, werkmap, grens) {
   const t0 = Date.now();
-  const r = spawnSync(cmd, args, { cwd: werkmap || WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000, maxBuffer: 256 * 1024 * 1024,
+  const r = spawnSync(cmd, args, { cwd: werkmap || WORTEL, encoding: 'utf8', timeout: grens || 90 * 60 * 1000, maxBuffer: 256 * 1024 * 1024,
     env: require('./ci-lokaal').kindOmgeving({ omgeving: extraEnv || {} }) });
   const uit = String(r.stdout || '') + String(r.stderr || '');
   return { ok: r.status === 0, code: r.status, uit, ms: Date.now() - t0 };
@@ -1041,9 +1054,9 @@ function suite(opties) {
       process.once('SIGTERM', onderbroken);
     }
     try {
-      for (const [naam, [cmd, args, env, werkmap]] of laag.stappen) {
+      for (const [naam, [cmd, args, env, werkmap, grens]] of laag.stappen) {
         process.stdout.write('  ' + naam.padEnd(22));
-        const r = draai(cmd, args, env, werkmap);
+        const r = draai(cmd, args, env, werkmap, grens);
         laagMs += r.ms;
         console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
         if (!r.ok) {

@@ -375,11 +375,22 @@ test('de Slotsuite: een stap die uit ci.yml is afgeleid, noemt het gat van de ke
     assert.ok(lagen.find(l => l.id === id).stappen.every(s => s[2] === undefined), id + ' staat met de hand');
 });
 
-test('de Slotsuite: de kwalificatie is een harde laag die --lokaal draait', () => {
+test('de Slotsuite: de kwalificatie is een harde laag die --lokaal --afbouw draait, met de grens van haar job', () => {
   const laag = lagenVanEenProces().find(l => l.id === 'kwalificatie');
   assert.ok(laag, 'de laag bestaat');
   assert.equal(laag.hard, true);
-  assert.deepEqual(laag.stappen.map(s => s[1][1]), [['scripts/kwalificatie.js', '--lokaal']]);
+  assert.deepEqual(laag.stappen.map(s => s[1][1]), [['scripts/kwalificatie.js', '--lokaal', '--afbouw']]);
+  const ws = fs.readFileSync(path.join(WORTEL, '.github/workflows/release-image.yml'), 'utf8');
+  assert.deepEqual(laag.stappen.map(s => s[1][4]), [Number(/timeout-minutes: (\d+)/.exec(ws)[1]) * 60000],
+    'de grens van de job image, gelezen en niet overgetypt');
+  assert.deepEqual(lagenVanEenProces().filter(l => l.id !== 'kwalificatie').flatMap(l => (l.stappen || []).map(s => s[1][4])).filter(x => x !== undefined), [],
+    'geen andere stap krijgt een eigen grens');
+});
+
+test('de Slotsuite: een stap met een eigen grens stopt op die grens, en niet later', () => {
+  const r = require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, 400);
+  assert.equal(r.ok, false, 'over de grens is gezakt');
+  assert.ok(r.ms < 4000, 'gestopt na ' + r.ms + ' ms');
 });
 
 /* WAT DE SLOTSUITE EIST, TELT DE BEWIJSLADDER ALS AANWEZIG (eigenaarsbesluit
@@ -393,7 +404,8 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
   const lagen = lagenVanEenProces();
   const eist = Object.fromEntries(lagen.filter(l => l.eist).map(l => [l.id, l.eist]));
   assert.deepEqual(eist, { postgres: ['docker'], keten: ['gitref:origin/main'], a11y: ['browser'], schermen: ['browser'],
-    kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom'] }, 'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag start ze zelf');
+    kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser'] },
+    'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag en de kwalificatie starten ze zelf');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
   const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
   for (const naam of Object.values(eist).flat()) assert.ok(gevraagd.has(naam), naam + ' vraagt geen enkele poort van de keten');
@@ -405,7 +417,7 @@ test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van d
   const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
   assert.equal(peil.mock.calls.length, slot.LAGEN.flatMap(l => l.eist || []).length);
-  assert.equal(peil.mock.calls.length, 7);
+  assert.equal(peil.mock.calls.length, 8, 'zeven eisen, en sinds de afbouw in de kwalificatie haar browser als achtste');
   assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
   peil.mock.mockImplementation(() => ({ er: true }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);

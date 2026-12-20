@@ -534,14 +534,8 @@ function postgresVanKeten(tekst, ronde) {
   if (args.includes('--mag-overslaan')) weiger('--mag-overslaan: een harde laag die zonder database slaagt, kan niet zakken');
   const anders = (gat.voorzieningen || []).filter(v => v !== 'postgres' && v !== 'redis');
   if (anders.length) weiger('de stap vraagt ook ' + anders.join(', ') + ', een voorziening die deze laag niet start');
-  const poorten = new Set(diensten.flatMap(d => d.poorten.map(p => p.host)));
-  for (const [naam, sleutel, standaard] of [['postgres', 'DATABASE_URL', 5432], ['redis', 'REDIS_URL', 6379]]) {
-    if (!(gat.voorzieningen || []).includes(naam)) continue;
-    let u = null;
-    try { u = new URL(env[sleutel]); } catch (e) { /* geen adres: hieronder */ }
-    if (!u || !['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || !poorten.has(Number(u.port) || standaard))
-      weiger(sleutel + ' bereikt een ' + naam + ' die de job niet start: ' + env[sleutel]);
-  }
+  const buiten = require('./lib/diensten').bereikt(env, gat.voorzieningen, diensten);
+  if (buiten) weiger(buiten);
   const duur = path.join(ronde, 'pg.toetsduur');
   const blok = [...regels.slice(0, -1), 'exec "$0" "$@"'].join('\n');
   return { diensten, vers: [duur], duur, duurmetingen: [{ job: g.job, been: null, pad: duur, bestand: inWerkruimte[1] }],

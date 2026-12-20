@@ -139,4 +139,23 @@ function start(diensten, opties) {
   return { ok: true, ids, regels, stop };
 }
 
-module.exports = { start, bezet };
+/* BEREIKT EEN STAP ALLEEN DIENSTEN DIE DE JOB START? Een stap die PostgreSQL of
+   Redis vraagt (`voorzieningen`, uit scripts/lib/werkstroom.js), hoort hier
+   precies de diensten te raken die deze module voor hem start: een DATABASE_URL
+   of REDIS_URL op localhost en een hostpoort van een dienst van de job. Een
+   ander adres is een database die de keten wel en deze machine niet heeft, of
+   omgekeerd. Geeft de reden waarom niet, of null. */
+const ADRES = [['postgres', 'DATABASE_URL', 5432], ['redis', 'REDIS_URL', 6379]];
+function bereikt(env, voorzieningen, diensten) {
+  const poorten = new Set((diensten || []).flatMap(d => d.poorten.map(p => p.host)));
+  for (const [naam, sleutel, standaard] of ADRES) {
+    if (!(voorzieningen || []).includes(naam)) continue;
+    let u = null;
+    try { u = new URL((env || {})[sleutel]); } catch (e) { /* geen adres: hieronder */ }
+    if (!u || !['localhost', '127.0.0.1', '[::1]'].includes(u.hostname) || !poorten.has(Number(u.port) || standaard))
+      return sleutel + ' bereikt een ' + naam + ' die de job niet start: ' + (env || {})[sleutel];
+  }
+  return null;
+}
+
+module.exports = { start, bezet, bereikt };

@@ -1391,6 +1391,26 @@ test('de diensten: een poort is bezet als er op IPv4 of IPv6 iets luistert', asy
   assert.equal(D.bezet(poort), false, 'en daarna niet meer');
 });
 
+/* Een stap die PostgreSQL of Redis vraagt, raakt precies de diensten van zijn
+   job: de PostgreSQL-laag van de Slotsuite en de lokale route van de
+   kwalificatie vragen het hier allebei na. */
+test('de diensten: een stap bereikt alleen een dienst die de job start, op localhost', () => {
+  const D = require('../scripts/lib/diensten');
+  const diensten = [{ naam: 'postgres', poorten: [{ host: 5432, container: 5432 }] }, { naam: 'redis', poorten: [{ host: 6379, container: 6379 }] }];
+  const goed = { DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/rtgtest', REDIS_URL: 'redis://127.0.0.1:6379' };
+  assert.equal(D.bereikt(goed, ['postgres', 'redis', 'browser'], diensten), null);
+  assert.equal(D.bereikt({ DATABASE_URL: 'postgresql://x@localhost/rtgtest' }, ['postgres'], diensten), null, 'zonder poort de standaardpoort');
+  assert.equal(D.bereikt({}, ['browser'], []), null, 'wie geen database vraagt, hoeft er geen te bereiken');
+  for (const [env, voorz, dl, reden] of [
+    [{ ...goed, DATABASE_URL: 'postgresql://x@db.elders:5432/rtgtest' }, ['postgres'], diensten, /DATABASE_URL bereikt een postgres die de job niet start/],
+    [{ ...goed, DATABASE_URL: 'postgresql://x@localhost:5433/rtgtest' }, ['postgres'], diensten, /DATABASE_URL/],
+    [{ ...goed, REDIS_URL: 'redis://localhost:6380' }, ['redis'], diensten, /REDIS_URL bereikt een redis/],
+    [{}, ['postgres'], diensten, /DATABASE_URL bereikt .* undefined/],
+    [goed, ['postgres', 'redis'], [diensten[0]], /REDIS_URL/],
+    [goed, ['postgres'], [], /DATABASE_URL/]
+  ]) assert.match(String(D.bereikt(env, voorz, dl)), reden, JSON.stringify(env) + ' ' + voorz);
+});
+
 /* ============================================================================
    DE POSTGRESQL-TOETSEN IN DE VORM VAN DE KETEN (eigenaarsbesluit D6)
 

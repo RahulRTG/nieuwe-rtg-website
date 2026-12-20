@@ -58,7 +58,7 @@ async function startDraaiboek() {
 
 
 function hergebruikKnop(v) {
-  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur || v.gastlijn) return '';
+  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur || v.gastlijn || v.offerte) return '';
   return '<div class="ds-handelingen"><button class="ds-knop ds-knop--stil" type="button" data-hergebruik="1" data-ds-actie="Hergebruiken">Hergebruik voor andere uitgangen</button></div>';
 }
 async function hergebruik(knop) {
@@ -115,6 +115,8 @@ function gastVraag(v) {
     '<p class="ds-meta">' + esc(g.gast || 'Afzender') + ' &middot; ' + esc(g.afdeling || '') + ' schreef:</p>' +
     '<p class="lees">' + esc(g.vraag || '').replace(/\n/g, '<br>') + '</p>';
 }
+/* Pipeline: voor welke offerte en klant het opvolgconcept is. */
+const offerteRegel = (v) => v.offerte ? '<p class="ds-meta">Offerte aan ' + esc(v.offerte.klant || '') + (v.offerte.omschrijving ? ': ' + esc(v.offerte.omschrijving) : '') + '</p>' : '';
 async function finance(knop, pad, zin, stand = '#finStand') {
   knop.disabled = true;
   try {
@@ -130,6 +132,18 @@ if (!$('#finHerinner')) return;
 $('#supAntwoord').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/support/antwoorden',
   (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie' + (r.spoed ? ', waarvan ' + r.spoed + ' met spoed.' : '.') : 'Niemand wacht op een antwoord.') +
     (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een antwoord wacht.' : ''), '#supStand'));
+$('#pipOpvolg').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/pipeline/opvolgen',
+  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen offerte ligt ' + r.drempelDagen + ' dagen of langer zonder opvolging bij een klant.') +
+    (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een opvolging wacht of net is goedgekeurd.' : ''), '#pipStand'));
+$('#pipVoorbereid').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const uit = $('#pipVoorbereiding');
+  try {
+    const r = await api('/api/supplier/marketing/pipeline/voorbereiding', { klant: $('#pipKlant').value });
+    uit.innerHTML = '<p class="ds-meta">' + esc(r.klant) + '</p>' + (r.punten.length ? r.punten : ['Nog niets dat u moet weten.']).map((p) => '<p class="lees">' + esc(p) + '</p>').join('') +
+      '<p class="ds-meta">' + esc(r.nietGemeten) + '</p>';
+  } catch (e) { uit.textContent = e.message; }
+});
 $('#finHerinner').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/finance/herinneringen',
   (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen nieuwe herinneringen: er is geen vervallen factuur zonder recente herinnering.') +
     (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een herinnering wacht of net is goedgekeurd.' : '')));

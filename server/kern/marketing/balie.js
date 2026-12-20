@@ -61,6 +61,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
        voorstel maken, en zij geen merkvoorstel. */
     const fin = !!(intern && intern.factuur);
     const sup = !!(intern && intern.gastlijn);
+    const pip = !!(intern && intern.offerte);
     if (!V.BALIE_SOORTEN.includes(b.soort)) return { error: 'Onbekende soort voorstel.', status: 400 };
     if (fin !== V.FINANCE_SOORTEN.includes(b.soort) || fin !== (b.uitgang === V.FINANCE_UITGANG)) {
       return { error: 'Dit soort voorstel maakt alleen de Finance-afdeling.', status: 400 };
@@ -68,7 +69,10 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     if (sup !== V.SUPPORT_UITGANGEN.includes(b.uitgang) || (sup && b.soort !== 'antwoord')) {
       return { error: 'Een antwoord aan een gast, klant of melder maakt alleen de Support-afdeling.', status: 400 };
     }
-    const eigenAfdeling = fin || sup;
+    if (pip !== (b.uitgang === V.PIPELINE_UITGANG) || pip !== (b.soort === 'opvolging')) {
+      return { error: 'Een offerte opvolgen doet alleen de Pipeline-afdeling.', status: 400 };
+    }
+    const eigenAfdeling = fin || sup || pip;
     if (!eigenAfdeling && !d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
     if (!eigenAfdeling && !d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };
     const concept = scho(b.concept, V.GRENZEN.concept);
@@ -88,6 +92,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     };
     if (fin) v.factuur = { id: String(intern.factuur), nummer: scho(intern.nummer, 40), boeking: intern.boeking ? String(intern.boeking) : null };
     if (sup) v.gastlijn = { key: scho(intern.gastlijn, 200), gast: scho(intern.gast, 60), afdeling: scho(intern.afdeling, 60), vraag: scho(intern.vraag, 600), spoed: (intern.spoed || []).slice(0, 5) };
+    if (pip) v.offerte = { id: String(intern.offerte), klant: scho(intern.klant, 60), omschrijving: scho(intern.omschrijving, 80) };
     if (intern && intern.regel) v.regel = intern.regel;
     if (intern && intern.afgeleidVan) v.afgeleidVan = String(intern.afgeleidVan);
     rij.push(v);

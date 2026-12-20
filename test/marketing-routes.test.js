@@ -274,3 +274,22 @@ test('12. Support met het echte zaakpostvak: post komt binnen, agent stelt voor,
     .filter((x) => x.uitgang === 'postvak' && x.status === 'wacht' && x.gastlijn.afdeling === onderwerp);
   assert.equal(nogEens.length, 0, 'na het antwoord wacht deze draad niet meer');
 });
+
+test('13. Pipeline: alleen de manager, voor de eigen zaak; een opvolging komt niet uit een verzoek, en de voorbereiding bewaart niets', async () => {
+  assert.equal((await api('/api/supplier/marketing/pipeline/opvolgen', {}, kok)).status, 403);
+  assert.equal((await api('/api/supplier/marketing/pipeline/voorbereiding', { klant: 'x' }, kok)).status, 403);
+  const voor = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.length;
+  const o = await api('/api/supplier/marketing/pipeline/opvolgen', { zaak: 'ANDERE' }, manager);
+  assert.equal(o.status, 200, JSON.stringify(o.body));
+  assert.equal(o.body.drempelDagen, 10);
+  assert.equal(typeof o.body.gemaakt, 'number');
+  const r = await api('/api/supplier/marketing/balie/voorstel', { soort: 'opvolging', uitgang: 'offertes', concept: 'Nog vragen?' }, manager);
+  assert.equal(r.status, 400);
+  assert.match(r.body.error, /alleen de Pipeline-afdeling/);
+  assert.equal((await api('/api/supplier/marketing/pipeline/voorbereiding', {}, manager)).status, 400);
+  const onbekend = await api('/api/supplier/marketing/pipeline/voorbereiding', { klant: 'Niemand Hier' }, manager);
+  assert.equal(onbekend.status, 404);
+  assert.match(onbekend.body.error, /geen gegevens van Niemand Hier/);
+  const na = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen;
+  assert.equal(na.length, voor + o.body.gemaakt, 'alleen wat de agent maakte staat erbij');
+});

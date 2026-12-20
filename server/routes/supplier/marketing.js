@@ -28,7 +28,10 @@ module.exports = (kern, deuren) => {
     /* Support leest gastchats, draden in het zaakpostvak en Werk OS-tickets
        waarin de ander het laatste woord heeft. */
     support: { gastchat: (c) => kern.zaakKanalen.gastchats(c), postvak: (c) => kern.zaakKanalen.postdraden(c),
-      tickets: (c) => kern.zaakKanalen.tickets(c) } });
+      tickets: (c) => kern.zaakKanalen.tickets(c) },
+    /* Pipeline leest de offertes, het klantenboek en de open facturen van de zaak. */
+    pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), klanten: (c) => kern.zaakKanalen.klanten(c),
+      facturen: (c) => kern.zaakKanalen.financeStand(c).open } });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
@@ -109,6 +112,16 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.finance.koppelen(req.supplier.code));
   });
 
+  /* De Pipeline-afdeling (kern/marketing/pipeline.js): opvolgen legt voorstellen op
+     de balie; de voorbereiding is een lezing en bewaart niets. */
+  app.post('/api/supplier/marketing/pipeline/opvolgen', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.pipeline.opvolgen(req.supplier.code));
+  });
+  app.post('/api/supplier/marketing/pipeline/voorbereiding', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.pipeline.belvoorbereiding(req.supplier.code, (req.body || {}).klant));
+  });
   /* De Support-afdeling (kern/marketing/support.js): antwoorden op de balie, niets verstuurd. */
   app.post('/api/supplier/marketing/support/antwoorden', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

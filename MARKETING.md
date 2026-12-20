@@ -452,14 +452,26 @@ op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
   de ander zegt ja of nee) en `kern/vakwerk/agenda.js` (boekbare tijden).
 
 ### 6.2 Pipeline
-- **Call Prep — ontbreekt**; de grondstof staat er: `kern/klantenboek.js`,
-  de klantnotitie van vakwerk en `/api/onderneming/relaties`.
+- **Call Prep — werkt (20 december 2026).** `kern/marketing/pipeline.js`
+  `belvoorbereiding`: op codenaam wat de zaak zelf van een klant heeft (bezoek
+  uit het klantenboek, offertes, open facturen). Het is een lezing: er wordt
+  niets bewaard, er komt geen score of label bij, en niets uit De Salon of van
+  een andere zaak (par. 3.2). De klantnotitie van vakwerk leest hij bewust niet:
+  die schreef een medewerker voor zichzelf.
 - **Proposal Drafting — werkt, alleen voor vakgenres.** `kern/vakwerk/pro.js`
   met `kern/onderneming/offertebouw.js`: prijs uit de eigen dienstregels, btw
   via de regelsom, geen voorgestelde prijs. Werk OS heeft een eigen pijplijn
   (`server/bedrijf/klant-pijplijn.js`).
-- **Follow-up — basis er.** `kern/onderneming/pijplijn-opvolging.js` wijst
-  offertes aan die te lang liggen, maar verstuurt niets.
+- **Follow-up — werkt (20 december 2026).** De Follow-up Writer
+  (`kern/marketing/pipeline.js` `opvolgen`) legt per offerte die tien dagen of
+  langer bij de klant ligt (de drempel van `kern/onderneming/pijplijn.js`) een
+  kort opvolgconcept op de balie: zonder korting, zonder termijn, met ruimte om
+  nee te zeggen, en in de aanspreekvorm van het merkdossier. Na goedkeuren kijkt
+  de uitgang opnieuw of de offerte nog bij de klant ligt en zet hij een concept
+  in het RTMAIL-postvak van de zaak met de klant als ontvanger; versturen doet
+  een mens. Dezelfde offerte komt pas na veertien dagen terug, en niet zolang er
+  een voorstel wacht. Een opvolging kan niet uit een verzoek komen en wordt niet
+  hergebruikt als marketing.
 - **Demo builds — ontbreekt.**
 - **Contract — werkt.** `server/bedrijf/contract.js` (twee namen bij tekenen,
   opzegtermijn gerekend) en `/api/supplier/contract/*`.

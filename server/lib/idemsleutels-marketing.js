@@ -34,6 +34,9 @@ const SLEUTELS = {
     waarom: 'de Ticket Answerer slaat zelf over waarvoor al een antwoord wacht; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
   'POST /api/supplier/marketing/finance/koppelen': { nietIdempotent: true,
     waarom: 'de Payment Matcher slaat zelf over wat al in een voorstel staat; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
+  'POST /api/supplier/marketing/pipeline/opvolgen': { nietIdempotent: true,
+    waarom: 'de Follow-up Writer slaat zelf over wat al op de balie staat of kort geleden is goedgekeurd; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
+  'POST /api/supplier/marketing/pipeline/voorbereiding': { leest: true },
   'POST /api/member/zaakpost/zet': { nietIdempotent: true,
     waarom: 'aan- of afmelden is een eindstand die de motor zelf zet; een teruggespeeld antwoord zou een stand melden die het lid intussen veranderd kan hebben' },
 };

@@ -26,7 +26,7 @@ const MERK_UITGANGEN = Object.freeze(['salon', 'website', 'rtmail', 'extern']);
 
 /* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
    het gaat langs de uitgang `website`. */
-const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking']);
+const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'opvolging']);
 
 /* De Finance-afdeling (MARKETING.md par. 6.5) legt haar voorstellen op dezelfde
    balie: een betalingsherinnering of een afboeking. Die gaan langs de uitgang
@@ -38,6 +38,10 @@ const FINANCE_SOORTEN = Object.freeze(['herinnering', 'afboeking']);
    gaan langs het kanaal waar de vraag binnenkwam -- een gastchat, het postvak
    van de zaak of een Werk OS-ticket -- en ook alleen uit de motor (./support.js). */
 const SUPPORT_UITGANGEN = Object.freeze(['gastchat', 'postvak', 'tickets']);
+
+/* De Pipeline-afdeling (par. 6.2) volgt een uitgebrachte offerte op; dat gaat
+   langs `offertes`, ook alleen uit de motor (./pipeline.js). */
+const PIPELINE_UITGANG = 'offertes';
 
 /* Een herinnering vraagt om betaling en dreigt niet. Boete, incassokosten en
    rente zijn een besluit van de ondernemer met eigen wettelijke regels, geen
@@ -107,4 +111,4 @@ function toets(concept, dossier, soort) {
   return treffers;
 }
 
-module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };
+module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };

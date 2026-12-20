@@ -62,6 +62,18 @@ module.exports = (bronnen) => ({
     if (n) try { n(lid, { icon: 'berichten', title: 'Antwoord · ' + dept, body: String(tekst).slice(0, 90), scope: 'gchat' }); } catch (e) { /* melding is een extraatje */ }
     return { ok: true };
   },
+  /* SINDS PIPELINE (par. 6.2): de offertes van de zaak (kern/onderneming/
+     pijplijn.js leest dezelfde rij), op codenaam, met het aantal dagen sinds de
+     prijs werd uitgebracht. Alleen lezen; een offerte wijzigen doet vakwerk. */
+  offertes(code, nuMs) {
+    const d = bronnen.db();
+    const z = String(code || ''), nu = Number.isFinite(nuMs) ? nuMs : Date.now();
+    return (Array.isArray(d && d.data && d.data.vakOffertes) ? d.data.vakOffertes : [])
+      .filter((x) => x && x.supplierCode === z && x.customerCodename)
+      .map((x) => ({ id: x.id, klant: x.customerCodename, omschrijving: String(x.omschrijving || '').slice(0, 80), status: x.status,
+        bedrag: Number.isFinite(Number(x.prijs)) ? Number(x.prijs) : null,
+        dagen: Math.floor((nu - Date.parse(x.antwoordAt || x.at)) / 86400000) }));
+  },
   tickets(code) {
     const b = bronnen.bedrijf && bronnen.bedrijf();
     return (b && b.zaakTickets ? b.zaakTickets(String(code || '')) : []).slice(0, 50).map((t) => ({ key: 'ticket:' + t.id,

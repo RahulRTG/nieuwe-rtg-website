@@ -30,7 +30,7 @@ const MAX = 3000;
 const VORM = { mail: /^Onderwerp: \S/, pagina: /^# \S/ };
 const SOORT = { post: 'een korte post voor De Salon', mail: 'een e-mail', pagina: 'een stuk tekst voor de eigen website' };
 
-function systeem(agent, d) {
+function stemOpdracht(agent, d) {
   const v = (d && d.voice) || {};
   const regels = [
     'Je herschrijft ' + SOORT[agent] + ' van een zaak op RTG, in het Nederlands.',
@@ -48,13 +48,13 @@ function systeem(agent, d) {
   return regels.join('\n');
 }
 
-const getallen = (t) => String(t).match(/\d+/g) || [];
+const cijferGroepen = (t) => String(t).match(/\d+/g) || [];
 
 module.exports = ({ model, toets, aiVrij, wacht }) => {
   const wachtMs = Number(wacht) > 0 ? Number(wacht) : WACHT_MS;
   const blijf = (opzet, reden) => ({ concept: opzet, werkwijze: 'opzet', reden });
 
-  async function herschrijf({ agent, soort, dossier, delen, opzet }) {
+  async function herschrijfOpzet({ agent, soort, dossier, delen, opzet }) {
     if (aiVrij && aiVrij()) return blijf(opzet, 'De AI-vrije stand staat aan.');
     if (!model || !model.messages || typeof model.messages.create !== 'function') return blijf(opzet, 'Er is geen lokaal model ingesteld.');
     const invoer = [delen.onderwerp, delen.kern, delen.oproep || ''].join('\n');
@@ -62,7 +62,7 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
     let klok = null;
     try {
       const r = await Promise.race([
-        model.messages.create({ alleenLokaal: true, model: 'claude-sonnet-5', max_tokens: 700, system: systeem(agent, dossier),
+        model.messages.create({ alleenLokaal: true, model: 'claude-sonnet-5', max_tokens: 700, system: stemOpdracht(agent, dossier),
           messages: [{ role: 'user', content: 'Invoer van de zaak:\n' + invoer + '\n\nDe opzet om te herschrijven:\n' + opzet }] }),
         new Promise((_, nee) => { klok = setTimeout(() => nee(new Error('te laat')), wachtMs); })
       ]);
@@ -76,11 +76,11 @@ module.exports = ({ model, toets, aiVrij, wacht }) => {
     const eerst = new Set(toets(opzet, dossier, soort).map((t) => t.id));
     const nieuw = toets(tekst, dossier, soort).filter((t) => !eerst.has(t.id));
     if (nieuw.length) return blijf(opzet, 'De tekst van het model raakte een regel: ' + nieuw.map((t) => t.regel).join(' '));
-    const bekend = new Set(getallen(invoer));
-    const verzonnen = getallen(tekst).filter((g) => !bekend.has(g));
+    const bekend = new Set(cijferGroepen(invoer));
+    const verzonnen = cijferGroepen(tekst).filter((g) => !bekend.has(g));
     if (verzonnen.length) return blijf(opzet, 'De tekst van het model noemde getallen die u niet gaf: ' + [...new Set(verzonnen)].join(', ') + '.');
     return { concept: tekst, werkwijze: 'lokaal model' };
   }
 
-  return { herschrijf, systeem };
+  return { herschrijf: herschrijfOpzet, stemOpdracht };
 };

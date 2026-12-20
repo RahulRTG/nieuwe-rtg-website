@@ -22,9 +22,10 @@ module.exports = ctx => {
   }
   function bron(o, soort) {
     return JSON.stringify([o.ref, o.customerKey || o.customerTier, o.supplierCode,
-      soort === 'rit' ? o.quote : o.total, !!o.paid, o.status || null, !!o.refunded,
+      soort === 'rit' ? o.quote : soort === 'boeking' ? o.price : o.total, !!o.paid, o.status || null, !!o.refunded,
       o.paidAt || null, o.payBetaaldCenten ?? null, o.payBijgelegdCenten ?? null,
-      o.fooi || 0, o.puntenKorting || 0, o.regieKorting || 0]);
+      o.fooi || 0, o.puntenKorting || 0, o.regieKorting || 0,
+      ...(soort === 'boeking' ? [o.wanneer, o.service, o.betaalClaim] : [])]);
   }
   function verdeel(totaal, gewichten) {
     const som = gewichten.reduce((n, g) => n + g, 0);
@@ -40,14 +41,15 @@ module.exports = ctx => {
     const at = new Date().toISOString();
     let korting = 0, voordeel = 0;
     const regels = onderwerpen.map((o, i) => {
-      const totaal = Number(soort === 'rit' ? o.quote : o.total) || 0;
+      const totaal = Number(soort === 'rit' ? o.quote : soort === 'boeking' ? o.price : o.total) || 0;
       const k = historisch ? 0 : ctx.pasTegoedToe(session.key, totaal);
       const v = historisch ? 0 : ctx.ledenvoordeelVoor(ctx.findSupplier(o.supplierCode), totaal - k);
       korting += k; voordeel += v;
       const na = { paid: true, paidAt: at, puntenKorting: k, regieKorting: v };
       if (soort !== 'rit') na.betaaldMet = 'app';
-      if (o.status === 'wacht-op-betaling') na.status = soort === 'rit' ? 'aangevraagd' : 'nieuw';
+      if (o.status === 'wacht-op-betaling') na.status = ['rit', 'boeking'].includes(soort) ? 'aangevraagd' : 'nieuw';
       if (v && soort !== 'rit') na.voordeelOpbouw = subsidie.opbouwVan(totaal - k, v);
+      if (soort === 'boeking') na.betaalClaim = { ...o.betaalClaim, fase: 'betaald' };
       if (soort === 'rekening') na.rekeningVoldaan = true;
       if (i === 0 && fooi) na.fooi = soort === 'rekening' ? (o.fooi || 0) + fooi : fooi;
       return { ref: o.ref, bron: bron(o, soort), na, sparen: totaal - k - v,
@@ -57,6 +59,8 @@ module.exports = ctx => {
       supplierCode: a.supplierCode, idem: a.idem, at, fooi, korting, voordeel, regels };
   }
   function pasPlanToe(waarden, a, ontvangen, plan) {
+    if (a.soort === 'boeking' && a.actueel() !== true)
+      return { status: 403, error: 'Uw bevoegdheid voor deze betaling is veranderd.' };
     const bewijs = pay.ontvangstZaak(a, waarden);
     if (!bewijs || bewijs.error || JSON.stringify(bewijs.afhandeling) !== JSON.stringify(ontvangen.afhandeling))
       return conflict();
@@ -93,7 +97,7 @@ module.exports = ctx => {
     } else {
       // Oude rekening/tegoedbetalingen bewijzen niet welke punten al verdiend
       // waren. Alleen het exacte, onbetwiste cash-pad kan worden herleid.
-      if (a.soort === 'rekening' || geld.bijgelegdCenten !== 0 || a.fooi ||
+      if (['rekening', 'boeking'].includes(a.soort) || geld.bijgelegdCenten !== 0 || a.fooi ||
           geld.betaaldCenten !== cent(a.bedrag) || a.onderwerpen.some(o => o.fooi || o.puntenKorting || o.regieKorting)) return conflict();
       plan = maakPlan(a, true);
     }
@@ -114,6 +118,8 @@ module.exports = ctx => {
   }
   async function rekenAf(a) {
     a = { ...a, codenaam: liveCodename(a.session) };
+    if (a.soort === 'boeking' && a.actueel() !== true)
+      return { status: 403, error: 'Uw bevoegdheid voor deze betaling is veranderd.' };
     let oud;
     if (a.onderwerpen) {
       oud = pay.ontvangstZaak(a);
@@ -136,7 +142,7 @@ module.exports = ctx => {
     const zelf = Math.max(0, cent((Number(a.bedrag) || 0) + (Number(a.fooi) || 0)) - bij);
     const r = await pay.betaalZaak({ codenaam: a.codenaam, supplierCode: a.supplierCode,
       centen: zelf, bijlageCenten: bij, soort: a.soort,
-      oms: (a.soort === 'rit' ? 'Rit met ' : a.soort === 'rekening' ? 'Rekening bij ' : 'Bestelling bij ') + (a.supplierNaam || a.supplierCode),
+      oms: (a.soort === 'rit' ? 'Rit met ' : a.soort === 'rekening' ? 'Rekening bij ' : a.soort === 'boeking' ? 'Boeking bij ' : 'Bestelling bij ') + (a.supplierNaam || a.supplierCode),
       ref: a.ref, idem: a.idem }, { ...(plan ? { afhandeling: JSON.stringify(plan) } : {}),
       ...(a.korting > 0 ? { registreerBijdrage: () => ctx.save(['punten']) } : {}) });
     if (r.error || r.herhaald) herstelTegoed(a.session.key, a.korting);

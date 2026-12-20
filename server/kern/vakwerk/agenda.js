@@ -41,7 +41,12 @@ module.exports = (ctx) => {
     if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
     return { ok: true, uren: urenVan(s) };
   }
-  function urenZet(code, data) {
+  function urenZet(code, data, opties) {
+    if (ctx.boekingsWerk) return ctx.boekingsWerk(opties, (w, vind, agenda) => {
+      if (w.boekingen.some(b => b.supplierCode === code && !['ticket', 'huur', 'charter'].includes(b.kind) && ctx.claimGesloten(b)))
+        return { status: 409, error: 'Er staat nog een betaalafhandeling open voor deze agenda.' };
+      return agenda.urenZet(code, data);
+    });
     const s = findSupplier(code);
     if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
     const nu = urenVan(s);
@@ -55,14 +60,17 @@ module.exports = (ctx) => {
     if (d.deblokkeer) geblokkeerd = geblokkeerd.filter(x => x !== d.deblokkeer);
     const capaciteit = d.capaciteit != null ? Math.min(20, Math.max(1, Math.round(Number(d.capaciteit)) || 1)) : nu.capaciteit;
     s.vakUren = { dagen, van, tot, geblokkeerd: geblokkeerd.slice(0, 366), capaciteit };
-    save();
+    // De buitenste boekingenpoort bewaart deze transactionele zaak.
     return { ok: true, uren: urenVan(s) };
   }
 
   // de bezette tijdvakken (start-eindminuten) op een datum, uit de actieve boekingen
   function bezetOp(code, datum) {
     return (boekingenVanZaak(code) || [])
-      .filter(b => (b.status === 'aangevraagd' || b.status === 'bevestigd') && datumVan(b) === datum && tijdVan(b))
+      .map(b => ['betaling', 'terugbetaling'].includes(b.betaalClaim?.fase) && b.betaalClaim.wanneer
+        ? { ...b, wanneer: b.betaalClaim.wanneer, service: { duurMin: b.betaalClaim.duurMin } } : b)
+      .filter(b => (b.status === 'aangevraagd' || b.status === 'bevestigd' ||
+        (!['ticket', 'huur', 'charter'].includes(b.kind) && ['betaling', 'terugbetaling'].includes(b.betaalClaim?.fase))) && datumVan(b) === datum && tijdVan(b))
       .map(b => { const start = naarMin(tijdVan(b)); return { start, eind: start + ((b.service && b.service.duurMin) || 60) }; });
   }
   function volleTijdvakken(bezet, capaciteit) {
@@ -122,6 +130,17 @@ module.exports = (ctx) => {
     return { ok: true };
   }
 
+  function controleerActivatie(b) {
+    const datum = datumVan(b), tijd = tijdVan(b);
+    if (!geldigeTijd(tijd) || !geldigeDatum(datum)) return { ok: true }; // vrije offertes bezitten geen vast uur
+    const s = findSupplier(b.supplierCode);
+    if (!genreVan(s)) return { ok: true };
+    const begin = naarMin(tijd), eind = begin + (b.service?.duurMin || 60);
+    const vol = volleTijdvakken(bezetOp(s.code, datum), urenVan(s).capaciteit);
+    return vol.some(x => begin < x.eind && eind > x.start)
+      ? { status: 409, error: 'Dit tijdvak is niet beschikbaar.' } : { ok: true };
+  }
+
   function controleerBetaling(boeking) {
     // Betalen van een bestaande achterafdienst activeert geen nieuwe claim.
     // Ook historische diensten en offertes buiten de catalogus blijven betaalbaar.
@@ -142,5 +161,5 @@ module.exports = (ctx) => {
     return controleerAanvraag(s.code, dienst.id, datum, tijd);
   }
 
-  return { uren, urenZet, slots, controleerAanvraag, controleerBetaling };
+  return { uren, urenZet, slots, controleerAanvraag, controleerBetaling, controleerActivatie };
 };

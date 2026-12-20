@@ -364,7 +364,7 @@ test('Agenda: een dienst buiten vakwerk behoudt de bestaande aanvraagroute', asy
   assert.equal(vraag.body.boeking.paid, false);
 });
 
-test('Agenda: een geweigerd tijdvak stopt vóór zorgdeling, opslaan en meldingen', () => {
+test('Agenda: een geweigerd tijdvak stopt vóór zorgdeling, opslaan en meldingen', async () => {
   // Gerichte routefixture naast de HTTP-proeven: de echte vakwerkeigenaar
   // beoordeelt het tijdvak; spies maken ook niet-publieke neveneffecten zichtbaar.
   const effecten = [], routes = new Map();
@@ -385,7 +385,7 @@ test('Agenda: een geweigerd tijdvak stopt vóór zorgdeling, opslaan en meldinge
   });
   let status = 200, antwoord;
   const res = { status(n) { status = n; return this; }, json(b) { antwoord = b; return this; } };
-  routes.get('/api/booking/request')({ session: { tier: 'rtg' }, body: {
+  await routes.get('/api/booking/request')({ session: { tier: 'rtg' }, body: {
     supplierCode: 'SERENA', serviceId: 'w1', date: dagNa(90), time: '09:00'
   } }, res);
   assert.equal(status, 409); assert.equal(antwoord.code, 'tijdvak-niet-vrij');
@@ -538,37 +538,52 @@ test('Agenda: betalen van een dienst buiten vakwerk behoudt het eigen boekingsge
 });
 
 function agendaBetaalFixture() {
-  // De echte lidbetaalfunctie en vakwerkeigenaar, met een geïsoleerde bronlijst
-  // en effectentellers. De drie andere lidacties worden hier niet opgebouwd;
-  // dit is geen opslag-, provider- of multiworkerproef.
+  // Echte lidacties/agenda/afhandelplan/punten. RAM-collectiepoort en Pay zijn
+  // expliciete doubles; geen opslag-, provider- of multiworkerbewijs.
   const effecten = [], datum = dagNa(100);
   const zaak = { code: 'SERENA', name: 'Agenda-proef', type: 'wellness', settings: { ordersOpen: true },
     services: [{ id: 'w1', name: 'Behandeling', duurMin: 60, price: 85 }],
     vakUren: { dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '10:00', capaciteit: 1 } };
   const boeking = { ref: 'AGENDA-EIGEN', supplierCode: zaak.code, supplierName: zaak.name,
-    customerKey: 'lid:eigen', customerCodename: 'EIGEN', service: { ...zaak.services[0] }, price: 85,
+    customerKey: 'lid:eigen', customerTier: 'rtg', customerCodename: 'EIGEN', service: { ...zaak.services[0] }, price: 85,
     wanneer: datum + ' 09:00', betaalMoment: 'vooraf', status: 'wacht-op-betaling', paid: false,
     at: new Date().toISOString() };
-  const db = { data: { boekingen: [boeking] } };
-  const findSupplier = code => code === zaak.code ? zaak : null;
+  const db = { data: { boekingen: [boeking], suppliers: [zaak], punten: {}, payIdem: {}, payIdemAfdruk: {} } };
+  const bewerkCollectie = (typen, werk) => {
+    const w = Object.fromEntries(Object.keys(typen).map(k => [k, structuredClone(db.data[k])]));
+    const r = werk(w);
+    if (!r.error) Object.assign(db.data, w);
+    return r;
+  };
+  const findSupplier = code => db.data.suppliers.find(s => s.code === code);
   const tel = naam => () => { effecten.push(naam); return 0; };
-  const save = tel('save');
-  const vakwerk = require('../server/kern/vakwerk').maakVakwerk({ db, save, findSupplier,
+  const save = tel('save'), crypto = require('node:crypto');
+  const vakwerk = require('../server/kern/vakwerk').maakVakwerk({ db, save, findSupplier, crypto, bewerkCollectie,
     boekingenVanZaak: code => db.data.boekingen.filter(b => b.supplierCode === code), ordersVanZaak: () => [] }).vakwerk;
+  const pay = require('../server/kern/pay/zaakbetaling')({ schoon: x => x, d: () => db.data });
+  pay.betaalZaak = async (a, o) => {
+    effecten.push('pay');
+    const r = { ok: true, betaaldCenten: a.centen, bijgelegdCenten: a.bijlageCenten, afhandeling: o.afhandeling, zaakRef: a.ref };
+    const key = 'zaakbetaling:' + a.codenaam + ':' + a.idem;
+    db.data.payIdem[key] = r;
+    db.data.payIdemAfdruk[key] = ['zaakbetaling', a.codenaam, a.supplierCode, a.centen, a.bijlageCenten].join('|');
+    return r;
+  };
   const bestand = path.resolve(__dirname, '../server/kern/lidacties.js');
   const echtRequire = require('node:module').createRequire(bestand), module = { exports: {} };
   require('node:vm').runInNewContext(fs.readFileSync(bestand, 'utf8'), { module, Date, require(id) {
-    if (id === '../db') return { boekingMetRef: ref => db.data.boekingen.find(b => b.ref === ref) };
+    if (id === '../db') return { bewerkCollectie, boekingMetRef: ref => db.data.boekingen.find(b => b.ref === ref) };
     if (['./lidacties/bestellen', './lidacties/rekening', './lidacties/ritten'].includes(id)) return () => ({});
     return echtRequire(id);
   } }, { filename: bestand });
-  const acties = module.exports({ db, save, findSupplier, vakwerk, liveCodename: () => 'EIGEN',
-    pasTegoedToe: tel('tegoed'), ledenvoordeelVoor: tel('voordeel'), verdienPunten: tel('punten'),
+  const acties = module.exports({ db, save, findSupplier, vakwerk, pay, liveCodename: () => 'EIGEN',
+    pasTegoedToe: tel('tegoed'), herstelTegoed: tel('herstel'), ledenvoordeelVoor: tel('voordeel'),
     zorgContact: tel('contact'), facturatie: { boekMetCodenaam: tel('factuur') },
     notifySupplier: tel('melding'), sseToSupplier: tel('zaak-sync'), sseToOffice: tel('office-sync') });
   const session = { key: boeking.customerKey, tier: 'rtg' };
-  return { boeking, zaak, db, vakwerk, datum, effecten, session,
-    betaal: () => acties.betaalBoekingVoor(session, { ref: boeking.ref }) };
+  return { get boeking() { return db.data.boekingen[0]; }, get zaak() { return db.data.suppliers[0]; },
+    db, vakwerk, datum, effecten, session,
+    betaal: () => acties.betaalBoekingVoor(session, { ref: boeking.ref }, { actueel: () => true }) };
 }
 
 const agendaBetaalWeigeringen = [
@@ -593,46 +608,46 @@ const agendaBetaalWeigeringen = [
   { naam: 'een vreemde eigenaar', status: 404, wijzig(p) { p.session.key = 'lid:ander'; } },
   { naam: 'een geannuleerde aanvraag', status: 409, wijzig(p) { p.boeking.status = 'geannuleerd'; } }
 ];
-for (const grens of agendaBetaalWeigeringen) test('Agenda: betaalactivatie stopt vóór alle effecten bij ' + grens.naam, () => {
+for (const grens of agendaBetaalWeigeringen) test('Agenda: betaalactivatie stopt vóór alle effecten bij ' + grens.naam, async () => {
   const p = agendaBetaalFixture();
   grens.wijzig(p);
   const voor = structuredClone(p.db.data), zaakVoor = structuredClone(p.zaak);
-  const uit = p.betaal();
+  const uit = await p.betaal();
   assert.equal(uit.status, grens.status); assert.ok(uit.error);
   if (grens.code) assert.equal(uit.code, grens.code);
   assert.deepEqual(p.db.data, voor); assert.deepEqual(p.zaak, zaakVoor);
   assert.deepEqual(p.effecten, [], 'geen tegoed, voordeel, punten, contact, save, factuur of melding');
 });
 
-test('Agenda: vrije betaalactivatie voert dezelfde effectentellers uit en herhaling verandert niets', () => {
+test('Agenda: vrije betaalactivatie voert dezelfde effectentellers uit en herhaling verandert niets', async () => {
   const p = agendaBetaalFixture();
   p.boeking.at = new Date(Date.now() - 29 * 60000).toISOString();
-  assert.equal(p.betaal().ok, true); assert.equal(p.boeking.status, 'aangevraagd'); assert.equal(p.boeking.paid, true);
-  assert.deepEqual(p.effecten, ['tegoed', 'voordeel', 'punten', 'contact', 'save', 'factuur', 'melding', 'zaak-sync', 'office-sync']);
+  assert.equal((await p.betaal()).ok, true); assert.equal(p.boeking.status, 'aangevraagd'); assert.equal(p.boeking.paid, true);
+  assert.deepEqual(p.effecten, ['tegoed', 'voordeel', 'pay', 'factuur', 'contact', 'melding', 'zaak-sync', 'office-sync']);
   const voor = structuredClone(p.db.data), aantal = p.effecten.length;
-  assert.equal(p.betaal().status, 409);
+  assert.equal((await p.betaal()).status, 409);
   assert.deepEqual(p.db.data, voor); assert.equal(p.effecten.length, aantal);
 });
 
-test('Agenda: betalen van historische achterafdiensten en offertes heractiveert hun status niet', () => {
+test('Agenda: betalen van historische achterafdiensten en offertes heractiveert hun status niet', async () => {
   for (const status of ['aangevraagd', 'bevestigd', 'afgerond']) {
     const p = agendaBetaalFixture();
     Object.assign(p.boeking, { status, betaalMoment: 'achteraf', wanneer: dagNa(-7) + ' 09:00' });
     p.boeking.service.id = 'offerte-bestaand'; p.zaak.services = []; p.zaak.settings.ordersOpen = false;
     const wanneer = p.boeking.wanneer;
-    assert.equal(p.betaal().ok, true); assert.equal(p.boeking.paid, true);
+    assert.equal((await p.betaal()).ok, true); assert.equal(p.boeking.paid, true);
     assert.equal(p.boeking.status, status); assert.equal(p.boeking.wanneer, wanneer);
     assert.equal(p.db.data.boekingen.length, 1);
     assert.equal(p.effecten.filter(e => e === 'factuur').length, 1);
   }
 });
 
-test('Agenda: ticket huur en charter behouden hun eigen betaalactivatie bij een zaak met vakwerk', () => {
+test('Agenda: ticket huur en charter behouden hun eigen betaalactivatie bij een zaak met vakwerk', async () => {
   for (const kind of ['ticket', 'huur', 'charter']) {
     const p = agendaBetaalFixture();
     p.boeking.kind = kind; p.boeking.service.soort = kind;
     p.boeking.service.id = kind + '-eigen'; p.zaak.services = []; p.zaak.settings.ordersOpen = false;
-    assert.equal(p.betaal().ok, true);
+    assert.equal((await p.betaal()).ok, true);
     assert.equal(p.boeking.status, 'aangevraagd'); assert.equal(p.boeking.paid, true);
   }
 });

@@ -12,7 +12,7 @@ module.exports = (kern) => {
   const { boekingenVoegToe, boekingenVanKlant, ordersVanKlant, txLedgerActief, txLedgerVanKlant, txLedgerTel } = kern.transactiesLid;
   const { isFavoriet } = kern.ervaringLid;
 
-  app.post('/api/booking/request', auth, (req, res) => {
+  app.post('/api/booking/request', auth, async (req, res) => {
     if (req.session.tier === 'guest') return res.status(403).json({ error: 'Alleen voor leden.' });
     // een reservering staat op naam bij een derde: die moet je kunnen bereiken
     if (gegevensStop(req, res, 'reservering')) return;
@@ -22,10 +22,8 @@ module.exports = (kern) => {
     if (s.settings && s.settings.ordersOpen === false) return res.status(409).json({ error: s.name + ' neemt op dit moment geen boekingen aan.' });
     const dienst = (s.services || []).find(x => x.id === req.body.serviceId);
     if (!dienst) return res.status(404).json({ error: 'Deze dienst bestaat niet (meer).' });
-    // Alleen de bestaande vakwerkagenda bezit deze tijdvakken. Toets de ruwe
-    // invoer vóór afkappen, zorgdeling en boeking. Deze handler en het toevoegen
-    // blijven synchroon; een volgende aanvraag ziet de nieuwe actieve boeking.
-    // Voorafbetaling reserveert hiermee nog geen hold of betaalcapaciteit.
+    // De vroege invoercontrole heeft geen bijwerkingen. Onder de collectiepoort
+    // herhaalt dezelfde agenda haar oordeel op de actuele zaak en boekingen.
     if (kern.vakwerk.isVak(s)) {
       const vrij = kern.vakwerk.controleerAanvraag(s.code, dienst.id, req.body.date, req.body.time);
       if (vrij.error) return res.status(vrij.status || 400).json(vrij);
@@ -46,23 +44,27 @@ module.exports = (kern) => {
       service: { id: dienst.id, name: dienst.name, soort: dienst.soort || 'dienst', duurMin: dienst.duurMin || null },
       price: dienst.price,
       wanneer, note: schoon(req.body.note, 140),
-      zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een boeking' }),
       betaalMoment: vooraf ? 'vooraf' : 'achteraf',
       status: vooraf ? 'wacht-op-betaling' : 'aangevraagd',
       paid: false, at: new Date().toISOString()
     };
-    boekingenVoegToe(boeking);
-    save();
+    const bronDienst = JSON.stringify(dienst);
+    const r = await kern.vakwerk.boekingVraag(boeking, { date: req.body.date, time: req.body.time },
+      { actueel: () => req.lidAuthority('/api/booking/request'),
+        aanbod: (zaak, d) => JSON.stringify(d) === bronDienst &&
+          (optieAan(zaak, 'betaalVooraf') || !(lftB >= 18)) === vooraf },
+      () => zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een boeking' }));
+    if (r.error) return res.status(r.status || 409).json(r);
     if (!vooraf) {
       notifySupplier(s.code, { icon: 'agenda', title: 'Nieuwe boeking (betaling achteraf)', body: codename + ': ' + dienst.name + (wanneer ? ' · ' + wanneer : '') + ' · € ' + dienst.price });
       sseToSupplier(s.code, 'sync', { scope: 'orders' });
       sseToOffice('sync', { scope: 'orders' });
     }
-    res.json({ ok: true, boeking });
+    res.json(r);
   });
 
   app.post('/api/booking/pay', auth, async (req, res) => {
-    const r = await betaalBoekingVoor(req.session, req.body);
+    const r = await betaalBoekingVoor(req.session, req.body, { actueel: () => req.lidAuthority('/api/booking/pay') });
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });

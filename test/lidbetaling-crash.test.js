@@ -26,7 +26,7 @@ function begrensdeOpslag(uit, vereisBeide = true) {
   }
 }
 
-for (const soort of ['order', 'rit', 'rekening']) for (const tegoed of [0, 500]) {
+for (const soort of ['order', 'rit', 'rekening', 'boeking']) for (const tegoed of [0, 500]) {
   test(soort + ': kill direct na lokale betaalcommit, met ' + tegoed + ' cent oud tegoed', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lidbetaling-crash-'));
     try {
@@ -75,7 +75,7 @@ for (const soort of ['order', 'rit', 'rekening']) for (const tegoed of [0, 500])
 
 // De eerdere proef begon pas na lid-save; deze kill raakt het echte venster
 // tussen de financiële commit en de lokale betaalbevestiging.
-for (const soort of ['order', 'rit', 'rekening']) for (const tegoed of [0, 500]) {
+for (const soort of ['order', 'rit', 'rekening', 'boeking']) for (const tegoed of [0, 500]) {
   test(soort + ': herstel na kill direct na Pay-commit, met ' + tegoed + ' cent oud tegoed', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lidbetaling-pay-crash-'));
     try {

@@ -11,9 +11,9 @@ const { DatabaseSync } = require('node:sqlite');
 const [soort, fase, tegoedArg, grens = 'lokaal', gedrag = 'gewoon'] = process.argv.slice(2);
 let oudeHistorie;
 const tegoedCenten = Number(tegoedArg) || 0, zelfCenten = 2000 - tegoedCenten;
-assert.ok(['order', 'rit', 'rekening'].includes(soort));
+assert.ok(['order', 'rit', 'rekening', 'boeking'].includes(soort));
 assert.ok(['lokaal', 'geld'].includes(grens));
-const collectie = soort === 'rit' ? 'rides' : 'orders';
+const collectie = soort === 'rit' ? 'rides' : soort === 'boeking' ? 'boekingen' : 'orders';
 assert.ok(['heen', 'terug'].includes(fase));
 const dbm = require('../../server/db');
 const { db } = dbm;
@@ -21,19 +21,23 @@ const ref = 'RTG-PROEF-' + soort.toUpperCase(), idem = soort + ':' + ref;
 const zaakIdem = 'zaakbetaling:ALFA:' + idem;
 const oplaadIdem = 'oplaad:ALFA:' + idem + ':autolaad';
 const eventId = 'evt-autolaad-' + soort;
-const zaak = { code: 'PROEF', name: 'Proefzaak', type: 'taxi', settings: {} };
+const zaak = { code: 'PROEF', name: 'Proefzaak', type: soort === 'boeking' ? 'wellness' : 'taxi', settings: {},
+  ...(soort === 'boeking' ? { services: [{ id: 'uur', name: 'Behandeling', price: 20, duurMin: 60 }],
+    vakUren: { dagen: Array(7).fill(true), van: '09:00', tot: '10:00', capaciteit: 1 } } : {}) };
 if (fase === 'heen') {
   const onderwerp = {
     ref, customerKey: 'k:ALFA', customerCodename: 'ALFA', customerTier: 'business',
     supplierCode: zaak.code, supplierName: zaak.name, status: 'wacht-op-betaling', paid: false,
     at: new Date().toISOString(), total: 20, quote: 20,
+    ...(soort === 'boeking' ? { price: 20, service: { ...zaak.services[0] },
+      wanneer: new Date(Date.now() + 100 * 864e5).toISOString().slice(0, 10) + ' 09:00' } : {}),
     betaalMoment: soort === 'rekening' ? 'achteraf' : 'vooraf',
     type: 'taxi', from: 'A', to: 'B', passengers: 1,
     items: [{ name: 'Proef', price: 20, qty: 1 }]
   };
   db.data = {
-    suppliers: [zaak], orders: soort !== 'rit' ? [onderwerp] : [],
-    rides: soort === 'rit' ? [onderwerp] : [], boekingen: [],
+    suppliers: [zaak], orders: !['rit', 'boeking'].includes(soort) ? [onderwerp] : [],
+    rides: soort === 'rit' ? [onderwerp] : [], boekingen: soort === 'boeking' ? [onderwerp] : [],
     punten: { 'k:ALFA': { saldo: 0, tegoedCenten, historie: [] } },
     paySaldi: {}, payBoekingen: [], vreemd: { waarde: 1 }
   };
@@ -142,6 +146,10 @@ const punten = require('../../server/kern/ervaring/leden/punten')({
 });
 const lid = require('../../server/kern/lidacties')({
   db, save: eigenaarSave('lid'), crypto, pay,
+  vakwerk: soort === 'boeking' ? require('../../server/kern/vakwerk').maakVakwerk({
+    db, save: opslag => dbm.save(opslag), crypto, bewerkCollectie: dbm.bewerkCollectie,
+    findSupplier: code => db.data.suppliers.find(s => s.code === code),
+    boekingenVanZaak: dbm.boekingenVanZaak, ordersVanZaak: dbm.ordersVanZaak }).vakwerk : undefined,
   schoon: x => String(x || ''),
   findSupplier: code => db.data.suppliers.find(s => s.code === code),
   fooiUit: () => 0, ...punten, ledenvoordeelVoor: () => 0,
@@ -151,8 +159,8 @@ const lid = require('../../server/kern/lidacties')({
   notifySupplier() { nevenwerk++; }, sseToSupplier() { nevenwerk++; },
   sseToOffice() { nevenwerk++; }, pushLive() { nevenwerk++; }
 });
-const betaalLid = () => lid[{ order: 'betaalOrderVoor', rit: 'betaalRitVoor', rekening: 'betaalRekeningVoor' }[soort]](
-  { key: 'k:ALFA', tier: 'business' }, { ref, supplierCode: zaak.code });
+const betaalLid = () => lid[{ order: 'betaalOrderVoor', rit: 'betaalRitVoor', rekening: 'betaalRekeningVoor', boeking: 'betaalBoekingVoor' }[soort]](
+  { key: 'k:ALFA', tier: 'business' }, { ref, supplierCode: zaak.code }, { actueel: () => true });
 const waarheid = () => Object.values(lees('betaalWaarheid') || {})[0];
 const melding = () => {
   const w = waarheid();
@@ -198,7 +206,7 @@ function vast() {
   const puntenstand = lees('punten')['k:ALFA'];
   assert.equal(onderwerp.paid, true);
   assert.ok(Number.isFinite(Date.parse(onderwerp.paidAt)));
-  assert.equal(onderwerp.status, soort === 'rit' ? 'aangevraagd' : 'nieuw');
+  assert.equal(onderwerp.status, ['rit', 'boeking'].includes(soort) ? 'aangevraagd' : 'nieuw');
   assert.equal(onderwerp.payBetaaldCenten, zelfCenten);
   assert.equal(onderwerp.payBijgelegdCenten, tegoedCenten);
   assert.equal(onderwerp.puntenKorting || 0, tegoedCenten / 100);

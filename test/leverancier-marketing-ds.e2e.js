@@ -171,6 +171,21 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.getByLabel('Codenaam van de klant').fill('Niemand Hier');
     await page.getByRole('button', { name: 'Gesprek voorbereiden' }).click();
     await page.waitForFunction(() => /geen gegevens van Niemand Hier/.test(document.querySelector('#pipVoorbereiding').textContent));
+    // de rest van het team: planning, reacties, trends, publiek en de aanmeldtekst
+    const st = (re) => page.waitForFunction((r) => new RegExp(r).test(document.querySelector('#stUit').textContent + document.querySelector('#stStand').textContent), re.source);
+    await page.getByRole('button', { name: 'Planning bekijken' }).click();
+    await st(/Een voorstel krijgt een moment bij het goedkeuren/);
+    await page.getByRole('button', { name: 'Salon-reacties beantwoorden' }).click();
+    await st(/op de balie|Geen reactie zonder antwoord/);
+    await page.getByRole('button', { name: 'Trends op De Salon' }).click();
+    await st(/Geen namen en geen posts/);
+    await page.getByRole('button', { name: 'Uw publiek' }).click();
+    await st(/volgers op De Salon/);
+    await page.getByRole('button', { name: 'Aanmeldtekst voorstellen' }).click();
+    await st(/Een aanmeldtekst ligt op de balie/);
+    await page.waitForSelector('#balie [data-voorstel] .moment');
+    const lead = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find((v) => v.bron.agent === 'lead-magnet');
+    assert.equal(lead.status, 'wacht', 'de aanmeldtekst gaat niet zonder goedkeuring naar buiten');
     assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }

@@ -35,8 +35,12 @@ const GROEP_IDS = GRENZEN.map(g => g.id);
 function dagenOver(post, nuMs) {
   const v = post && post.vervaldatum;
   if (!v) return null;
-  const t = Date.parse(v + 'T12:00:00Z');
-  return Number.isFinite(t) ? Math.floor((nuMs - t) / DAG) : null;
+  const t = Date.parse(v + 'T00:00:00Z');
+  if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== v || !Number.isFinite(nuMs)) return null;
+  // Factuurdatums zijn kalenderdatums in UTC. De ochtend vóór de vroegere
+  // middaggrens mag dezelfde vervaldatum niet een dag verder weg zetten.
+  const vandaag = Date.parse(new Date(nuMs).toISOString().slice(0, 10) + 'T00:00:00Z');
+  return Math.round((vandaag - t) / DAG);
 }
 
 /* De groep, of null als de ouderdom onbekend is. */

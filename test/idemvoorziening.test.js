@@ -150,6 +150,36 @@ test('een voorziening zonder haar voorwaarde geeft een fout en geen half onderwe
   assert.match(zonderCodenaam.fout, /codenaam/);
 });
 
+/* DE SITE STAAT ONLINE VOORDAT `live` EN `plan` WORDEN GEMETEN (17 december 2026).
+   Beide weigeren een site die uit de lucht is, en `offline` -- dezelfde ronde, en
+   bij een lid ook nog door de ijkoproep -- haalt hem eruit. De voorziening zet hem
+   terug langs de gewone publiceerroute, op het adres dat hij al had en met het
+   token van DIE kant; zij maakt geen site bij en geeft het lijf geen veld mee. */
+test('live en plan krijgen de site van hun kant online, en zeggen het als dat niet lukt', async () => {
+  const w = { site: 'w1', siteAdres: 'proefsite-lid-w1', zaakSite: 'w2', zaakSiteAdres: 'proefsite-zaak-w2' };
+  for (const [pad, publiceer, id, adres, tok] of [
+    ['/api/site/live', '/api/site/publiceer', 'w1', 'proefsite-lid-w1', 'tok-member'],
+    ['/api/site/plan', '/api/site/publiceer', 'w1', 'proefsite-lid-w1', 'tok-member'],
+    ['/api/supplier/site/live', '/api/supplier/site/publiceer', 'w2', 'proefsite-zaak-w2', 'tok-supplier'],
+    ['/api/supplier/site/plan', '/api/supplier/site/publiceer', 'w2', 'proefsite-zaak-w2', 'tok-supplier']]) {
+    const { post, gezien } = nepServer(() => ({ status: 200, data: { ok: true, online: true } }));
+    const v = await VOORZIENINGEN[pad]({ post, tokenVoor: (r) => 'tok-' + r, w });
+    assert.deepStrictEqual(v, {}, pad + ': het lijf van de route blijft zoals het was');
+    assert.equal(gezien.length, 1, pad + ': een oproep, en geen nieuwe site');
+    assert.equal(gezien[0].pad, publiceer);
+    assert.equal(gezien[0].tok, tok, pad + ': met het token van die kant');
+    assert.equal(gezien[0].lijf.id, id);
+    assert.equal(gezien[0].lijf.adres, adres);
+
+    const dicht = nepServer(() => ({ status: 409, data: { error: 'Dit adres is al bezet. Kies een ander.' } }));
+    const f = await VOORZIENINGEN[pad]({ post: dicht.post, tokenVoor: (r) => 'tok-' + r, w });
+    assert.match(f.fout, /publiceer gaf 409 Dit adres is al bezet/, pad + ': een geweigerde publicatie is een fout');
+
+    const leeg = await VOORZIENINGEN[pad]({ post, tokenVoor: (r) => 'tok-' + r, w: {} });
+    assert.match(leeg.fout, /geen website/, pad + ': zonder site in de wereld verzint zij er geen');
+  }
+});
+
 /* DE TWEE GEZINSROUTES DIE HUN SESSIE OPMAKEN, KRIJGEN EEN EIGEN SESSIE (11 oktober
    2026). gezin/sessie/intrek trok de ene sessie van de wereld in, en daarna gaf elke
    gezinsroute 403. De voorziening moet dus een VERSE sessie leveren, langs de gewone

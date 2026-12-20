@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-20T11:03:05.931Z",
-    "commit": "e78197545",
-    "boomVuil": false,
-    "boomAnders": 2,
+    "op": "2026-12-20T11:31:56.764Z",
+    "commit": "eef8b499e",
+    "boomVuil": true,
+    "boomAnders": 68,
     "instrument": "scripts/doorbelasting.js",
     "node": "v22.23.5"
   },
@@ -21,20 +21,21 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1693,
-    "geldvormen": 222,
-    "volgbaar": 42,
+    "vormenTotaal": 1712,
+    "geldvormen": 224,
+    "volgbaar": 43,
     "perHerkomstveld": {
-      "bron": 22,
+      "bron": 23,
       "provider": 1,
       "herkomst": 4,
       "aanbieder": 8,
       "leverancier": 8,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 180,
+    "nietVolgbaar": 181,
     "volgbareModules": [
       "server/kern/appbieb.js",
+      "server/kern/bank/afstembron.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalregie-waarheid.js",
@@ -43,6 +44,7 @@
       "server/kern/boerderij/erf.js",
       "server/kern/cadeaukaart.js",
       "server/kern/commerce/koopbaar.js",
+      "server/kern/facturatie/posten.js",
       "server/kern/groothandel/assortiment.js",
       "server/kern/horeca/bon-maak.js",
       "server/kern/horeca/foliolaag.js",
@@ -64,7 +66,6 @@
       "server/kern/mall/demozaken.js",
       "server/kern/mall/kaart.js",
       "server/kern/munten.js",
-      "server/kern/onderneming/crediteuren.js",
       "server/kern/ov/operatie.js",
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-betalingsrijen.js",
@@ -103,8 +104,8 @@
         "volgbaar": 0
       },
       "server/kern/bank": {
-        "geldvormen": 8,
-        "volgbaar": 0
+        "geldvormen": 9,
+        "volgbaar": 1
       },
       "server/kern/beroepenbieb": {
         "geldvormen": 1,
@@ -163,8 +164,8 @@
         "volgbaar": 0
       },
       "server/kern/facturatie": {
-        "geldvormen": 1,
-        "volgbaar": 0
+        "geldvormen": 4,
+        "volgbaar": 1
       },
       "server/kern/festival": {
         "geldvormen": 1,
@@ -279,8 +280,8 @@
         "volgbaar": 1
       },
       "server/kern/onderneming": {
-        "geldvormen": 5,
-        "volgbaar": 1
+        "geldvormen": 3,
+        "volgbaar": 0
       },
       "server/kern/ov": {
         "geldvormen": 2,

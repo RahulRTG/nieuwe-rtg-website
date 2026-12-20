@@ -5,9 +5,13 @@
    een gooiende save geen halve RAM-toestand achterlaat. */
 'use strict';
 const contractVan = require('./collectie-contract');
+/* De ene lege bewerker die de SQLite-poort op identiteit herkent (zie
+   ./collectie-snelpad.js). Hij hangt aan de ingang zelf, zodat een aanroeper
+   hem krijgt van de opslag en niet uit een dieper bestand hoeft te halen. */
+const { ALLEEN_VERVERSEN } = require('./collectie-snelpad');
 
 module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
-  function bewerkCollectie(sleutel, werk, opties) {
+  Object.assign(function bewerkCollectie(sleutel, werk, opties) {
     const contract = contractVan(sleutel, werk);
     if (!contract.getypeerd) sleutel = contract.sleutels[0];
     if (store === 'sqlite') return sqlite.bewerkCollectieSqlite(sleutel, werk, opties);
@@ -52,4 +56,4 @@ module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
       throw e;
     }
     return resultaat;
-  };
+  }, { alleenVerversen: ALLEEN_VERVERSEN });

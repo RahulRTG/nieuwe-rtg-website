@@ -76,7 +76,7 @@ function vakVoor(ctx, sleutel) {
 function wortelVoor(ctx, bron) {
   if (ctx.wortel && ctx.bron === bron) return ctx.wortel;
   ctx.bron = bron;
-  const handler = {
+  const handler = { __proto__: null, // erft geen val
     get(_t, p) {
       if (typeof p !== 'string') return Reflect.get(bron, p);
       const vak = ctx.vakken.get(p);
@@ -99,6 +99,11 @@ function wortelVoor(ctx, bron) {
       eisMutatieOpen(ctx);
       const vak = vakVoor(ctx, p); vak.waarde = losWaarde(v); vak.bestaat = true;
       return true;
+    },
+    // Een descriptor met eigen value op een tekstsleutel landt in het vak (als set), niet op de gedeelde bron.
+    // Al het andere gaat naar de bron, met een descriptor zonder prototype.
+    defineProperty(_t, p, d) {
+      return typeof p === 'string' && Object.hasOwn(d, 'value') ? handler.set(_t, p, d.value) : Reflect.defineProperty(bron, p, { __proto__: null, ...d });
     },
     deleteProperty(_t, p) {
       if (typeof p !== 'string') return false;
@@ -222,11 +227,9 @@ function annuleerAchtergrond() { achtergrondEffecten = null; }
    heeft geen commit meer voor zich, dus daar mag niemand zich nog aanmelden. */
 function registreerDeelnemer(naam, d) {
   const ctx = huidige();
-  if (!ctx || !ctx.open || !ctx.deelnemers || ctx.deelnemers.has(naam)) return false;
+  if (!ctx || !ctx.open) return false;
   eisMutatieOpen(ctx);
-  d.fase = 'open';
-  ctx.deelnemers.set(naam, d);
-  return true;
+  return deelnemers.registreer(ctx, naam, d);
 }
 function deelnemersMetWerk(ctx) {
   return ctx && ctx.deelnemers ? deelnemers.metWerk([...ctx.deelnemers.values()]) : [];

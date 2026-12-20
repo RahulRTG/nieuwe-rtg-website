@@ -2,6 +2,17 @@
 
 Deze samenvattingen stonden tot 6 oktober 2026 in `CLAUDE.md` en zijn woordelijk hierheen verplaatst (ARCHITECTOPDRACHT.md, fase 1), zodat ze niet meer bij elke sessie laden. `test/agentinstructies.test.js` houdt vast dat er geen blok verdween; de getallen tussen de merktekens houdt `npm run getallen` bij.
 
+## Gericht en overdraagbaar werken
+
+Deze werkregels kwamen met #752 in `AGENTS.md` en staan sinds 16 december 2026 hier, op besluit van de eigenaar: bij de start pasten ze niet onder de ratel van `test/agentinstructies.test.js`. Ze gelden onverkort voor elke agent.
+
+- Noteer bij inhoudelijk werk in de bestaande taak of PR het resultaat, de basiscommit, het geraakte domein en wanneer het af is. Gebruik de bestaande afbouwregistratie; maak geen tweede voltooiingslijst. Controleer de actuele checkout en wijzigingen voordat je verdergaat op een overdracht.
+- Zoek gericht naar de bestaande eigenaar, ingang en toetsen. Lees afhankelijkheden wanneer de wijziging ze raakt. Hergebruik bestaande mechanismen voordat je een nieuw framework, register of regel toevoegt.
+- Eén schrijver per overlappend domein; de integrator lost overlap op vóór integratie. Parallel werk moet onafhankelijk en begrensd zijn en mag geen bron wijzigen tijdens een meting in dezelfde checkout. Extra agents krijgen alleen een afgebakende opdracht als agentdelegatie is gevraagd; meer agents is geen doel op zichzelf.
+- Begin met de relevante gedragstoetsen. Gebruik `npm run pr:ready:plan` voor de impactselectie en `npm run pr:ready` op een schone kandidaat. Onbekende impact vereist volledige CI. Hergebruik bewijs alleen via de bestaande controle op bron, omgeving en logs. Het voorbereidingsslot voorkomt gelijktijdige voorbereiding vanuit aparte checkouts op dezelfde host en onder hetzelfde gebruikersaccount; los gestarte test- en mutatierondes vallen daar niet onder en moeten apart worden afgestemd.
+- Onderzoek bij rood eerst de oorzaak: productgedrag, toetsopstelling of uitvoeromgeving. Bewaar de mislukte ronde. Herhaal na een gerichte reparatie of een expliciet beschreven experiment; versoepel geen norm en verleng geen timeout om groen te krijgen. Een meetfout is geen bewijs dat het product goed werkt.
+- Rond een werkpakket af met implementatie, passende verificatie en aansluiting op de integratietak. Draag pad, branch/commit, onverwerkte wijzigingen, bewijslinks, open punten en de eerstvolgende concrete stap over. Een incident levert een blijvende gerichte bescherming op wanneer de oorzaak dat rechtvaardigt. Lokale voorbereiding geeft nooit zelfstandig merge- of productiebevoegdheid.
+
 **`PLATFORM.md` bevat de super-app-regel** — lees die vóór je apps samenvoegt of
 een nieuwe app aanmaakt. In één zin: super apps vervangen geen domeinsoftware,
 ze orkestreren die; alleen apps die dezelfde kern, data én workflow dupliceren
@@ -1518,8 +1529,8 @@ in de ontwikkelaarsroute** (de beproevingsomgeving voor software is een eigen
 ding, met `scripts/aanval.js` en `scripts/chaos.js` als eerste bouwstenen), de
 App Store-keuring keek niet naar toegankelijkheid (inmiddels wél, en als POORT:
 zie par. 9.2), en er is geen kostenvlak. En
-par. 10 draait één aanname om die vaak fout gaat: van <!--getal:idem.routesMetRol-->4376<!--/getal--> routes met een rol
-zijn er <!--getal:idem.beoordeeld-->1739<!--/getal--> beproefd op herhaalbaarheid en <!--getal:idem.ongemeten-->3409<!--/getal--> ongemeten (`IDEMPROEF.json`,
+par. 10 draait één aanname om die vaak fout gaat: van <!--getal:idem.routesMetRol-->4666<!--/getal--> routes met een rol
+zijn er <!--getal:idem.beoordeeld-->1790<!--/getal--> beproefd op herhaalbaarheid en <!--getal:idem.ongemeten-->3733<!--/getal--> ongemeten (`IDEMPROEF.json`,
 levend getal — `npm run getallen` houdt het bij),
 maar het doel is **niet alles idempotent — het is alles geclassificeerd**, met
 `UNKNOWN` verboden voor nieuwe publiek aanroepbare ontwikkelaarsopdrachten.
@@ -1547,8 +1558,8 @@ weigert wat op een contactgegeven lijkt, want met `REDIS_URL` gaat hij over een
 netwerk), **`onbekend` is geen `openbaar`** (en een gevolg erft de classificatie
 niet — dat zou raden zijn), en **de levering gaat voor** (een geweigerde actor
 houdt een melding nooit tegen, maar verdwijnt ook nooit stil). Wat er nog niet is,
-staat er met de meting erbij: van de <!--getal:idem.beoordeeld-->1739<!--/getal--> beproefde muterende routes zijn er
-<!--getal:idem.beschermd-->1734<!--/getal--> retry-veilig, en een schemaregister (`payment.authorized.v1` met een vorm
+staat er met de meting erbij: van de <!--getal:idem.beoordeeld-->1790<!--/getal--> beproefde muterende routes zijn er
+<!--getal:idem.beschermd-->1782<!--/getal--> retry-veilig, en een schemaregister (`payment.authorized.v1` met een vorm
 erachter) bestaat niet — de envelop zegt met opzet nooit WAT. Zeven punten die een besluit van de eigenaar vragen staan in par. 4.
 **Het goedkoopste daarvan is genomen (27 augustus 2026):** het woord dat in twee
 lagenmodellen niet hetzelfde betekende, is hernoemd — laag 4 van `PLATFORM.md`
@@ -1633,7 +1644,7 @@ mórgen nog klopt. Lees die vóór je een begrip introduceert, een register aanl
 of een scorecard bouwt. De opzet vraagt een semantisch register naar aanleiding
 van de twee `VERMOGENS`; de vraag ervóór is gemeten (`scripts/semantiek.js`,
 `SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->138<!--/getal--> namen die in meer dan
-één domein staan, dragen er **<!--getal:semantiek.betekenissen-->119<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->450<!--/getal-->
+één domein staan, dragen er **<!--getal:semantiek.betekenissen-->119<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->453<!--/getal-->
 betekenissen, met `SOORTEN` op **39**. Daarnaast **29** betekenissen die op meer
 dan één plek wonen én **106** paren die dezelfde waarheid onder een ándere naam
 dragen — die tweede ronde bestaat omdat de eerste ze miste, en de duurste
@@ -2101,7 +2112,7 @@ afkapgrens van vijftien sneed midden in een GELIJKE score, dus /api/bank/pas/bet
 viel op alfabet af terwijl /api/bank/advies bleef. Een gelijke score afkappen is
 willekeur, en willekeur verbergt een vermogen zonder dat iemand het merkt.
 **En meetgetallen in de documenten verouderen niet meer**: `npm run getallen`
-schrijft ze tussen merktekens uit de registers (`<!--getal:idem.ongemeten-->3409<!--/getal--> randen,
+schrijft ze tussen merktekens uit de registers (`<!--getal:idem.ongemeten-->3733<!--/getal--> randen,
 <!--getal:verstrengeling.onverklaard-->0<!--/getal--> onverklaard — en dát getal moet naar nul, niet het
 aantal randen), de activering per functie, de deltapoort die er niets bij laat
 komen, de tredeproef over alle zeven treden van LAUNCH.md (0 lekken), en de
@@ -2699,8 +2710,8 @@ zeventiende motor bouwt. De kern in één zin: **dit huis heeft geen tekort aan
 motoren, het heeft een tekort aan handelingen die erlangs gaan** -- en dat is
 gemeten in plaats van beweerd. `npm run machinedekking` (`MACHINEDEKKING.json`)
 legt zestien motoren naast elkaar op DEZELFDE route, iets wat geen enkele
-bestaande meter deed: van de <!--getal:machine.muterend-->4204<!--/getal-->
-muterende routes raken er <!--getal:machine.zonderAs-->2637<!--/getal--> geen
+bestaande meter deed: van de <!--getal:machine.muterend-->4205<!--/getal-->
+muterende routes raken er <!--getal:machine.zonderAs-->2629<!--/getal--> geen
 enkele as, <!--getal:machine.motorenZonderRoute-->1<!--/getal--> motoren bereiken
 geen enkele route (bewijstoken, veiligheidskern, gevolgmeting), en de hoogst
 geïntegreerde handeling buiten de hubs raakt DRIE assen -- er is dus geen enkele

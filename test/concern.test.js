@@ -77,6 +77,8 @@ test('Concern deelt uitsluitend de afgesproken capability per afnemer', () => {
   assert.equal(grens('concern').concern, kern.concern);
   assert.equal(grens('bedrijf').concernWerk, kern.concernWerk);
   assert.equal(grens('leerhuis').concernLeerhuis, kern.concernLeerhuis);
+  for (const naam of ['supplier', 'werving'])
+    assert.equal(grens(naam).dienstverbandBronVoorAanname, kern.dienstverbandBronVoorAanname);
   assert.throws(() => grens('supplier').concern, /domeingrens/);
   assert.throws(() => grens('leerhuis').concernWerk, /domeingrens/);
 });

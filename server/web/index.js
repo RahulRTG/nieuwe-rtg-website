@@ -8,6 +8,7 @@ const { verrijk } = require('./verrijk');
 const { json, raw } = require('./body');
 const { statisch } = require('./bestanden');
 const rtgjson = require('../lib/rtgjson');
+const { metBeurt } = require('../lib/beurt');
 
 function maakApp() {
   const router = maakRouter();
@@ -70,11 +71,14 @@ function maakApp() {
     //                        self-signed voor local, ACME voor echte certificaten.
     //   RTG_EIGEN_HTTP2=1 -> onze HTTP/2-listener (node:http2, multiplexing+HPACK)
     //   RTG_EIGEN_HTTP=1  -> onze eigen HTTP/1.1-motor op rauwe sockets
+    // Elke motor krijgt de app via de beurt (lib/beurt.js): hooguit een start
+    // per lusronde. De app zelf en wat listen teruggeeft blijven gelijk.
+    const ingang = metBeurt(app);
     let server;
-    if (process.env.RTG_TLS === '1') server = require('../lib/tls').maakServer(app);
-    else if (process.env.RTG_EIGEN_HTTP2 === '1') server = require('../lib/http2').maakServer(app);
-    else if (process.env.RTG_EIGEN_HTTP === '1') server = require('../lib/http1').maakServer(app);
-    else server = http.createServer(app);
+    if (process.env.RTG_TLS === '1') server = require('../lib/tls').maakServer(ingang);
+    else if (process.env.RTG_EIGEN_HTTP2 === '1') server = require('../lib/http2').maakServer(ingang);
+    else if (process.env.RTG_EIGEN_HTTP === '1') server = require('../lib/http1').maakServer(ingang);
+    else server = http.createServer(ingang);
     return server.listen(...args);
   };
   return app;

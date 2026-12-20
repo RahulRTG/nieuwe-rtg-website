@@ -23,6 +23,7 @@ const BEWAAKT = Symbol.for('rtg.db.mutatietracker.bewaakt');
    alleen-leesbare auditprojectie); haar opnieuw wikkelen zou haar identiteit
    breken waarop de auditmotor bezit vaststelt. */
 const NIET_VOLGEN = Symbol.for('rtg.db.nietVolgen');
+const slag = require('./mutatietracker-slag'), UNSHIFT = slag.ORIGINEEL;
 const ontdoe = new WeakMap();
 const waarnemers = new Set();
 const vuil = new Map();
@@ -70,6 +71,12 @@ function bewaak(data) {
   actieveWortel = wortel;
   vuil.clear();
   const perCollectie = new Map();
+  /* na afgeleid uit voor (mutatietracker-slag.js) als de collectie hetzelfde
+     object bleef; anders, of bij d === null, vers geteld. */
+  const meldNa = (naam, voor, w, d) => {
+    const n = data[naam];
+    meld(wortel, naam, voor, d !== null && n === w ? voor + d : lengte(n));
+  };
 
   function diep(waarde, naam) {
     waarde = ruw(waarde);
@@ -77,9 +84,12 @@ function bewaak(data) {
     let kaart = perCollectie.get(naam);
     if (!kaart) { kaart = new WeakMap(); perCollectie.set(naam, kaart); }
     if (kaart.has(waarde)) return kaart.get(waarde);
-    const handler = {
+    let eenSlag;
+    const handler = { __proto__: null, // erft geen val van Object.prototype
       get(doel, sleutel, ontvanger) {
         const v = Reflect.get(doel, sleutel, ontvanger);
+        if (v === UNSHIFT && slag.past(doel, sleutel))
+          return eenSlag || (eenSlag = slag.maak(doel, proxy, ontdoe, () => lengte(data[naam]), meld.bind(null, wortel, naam)));
         /* Een primitieve waarde (of een functie, Date, Map ...) wordt nooit
            gewikkeld: diep() geeft haar ongewijzigd terug. De descriptor hieronder
            is dan overbodig, en hij was niet gratis: Reflect.getOwnPropertyDescriptor
@@ -99,22 +109,24 @@ function bewaak(data) {
         return diep(v, naam);
       },
       set(doel, sleutel, waardeNieuw) {
-        const voor = lengte(data[naam]);
-        const ok = Reflect.set(doel, sleutel, ruw(waardeNieuw), doel);
-        if (ok) meld(wortel, naam, voor, lengte(data[naam]));
+        const w = data[naam], voor = lengte(w), v = ruw(waardeNieuw);
+        const d = slag.zetVerschil(w, doel, sleutel, v, data, naam);
+        const ok = Reflect.set(doel, sleutel, v, doel);
+        if (ok) meldNa(naam, voor, w, d);
         return ok;
       },
       deleteProperty(doel, sleutel) {
         const bestond = Object.prototype.hasOwnProperty.call(doel, sleutel);
-        const voor = lengte(data[naam]);
+        const w = data[naam], voor = lengte(w), d = slag.wegVerschil(w, doel, sleutel, data, naam);
         const ok = Reflect.deleteProperty(doel, sleutel);
-        if (ok && bestond) meld(wortel, naam, voor, lengte(data[naam]));
+        if (ok && bestond) meldNa(naam, voor, w, d);
         return ok;
       },
       defineProperty(doel, sleutel, omschrijving) {
         const voor = lengte(data[naam]);
-        const d = Object.assign({}, omschrijving);
+        const d = { __proto__: null, ...omschrijving }; // geen setter, geen get of value van Object.prototype
         if (Object.prototype.hasOwnProperty.call(d, 'value')) d.value = ruw(d.value);
+        slag.markeer(doel, d);
         const ok = Reflect.defineProperty(doel, sleutel, d);
         if (ok) meld(wortel, naam, voor, lengte(data[naam]));
         return ok;
@@ -125,7 +137,7 @@ function bewaak(data) {
     return proxy;
   }
 
-  const proxy = new Proxy(data, {
+  const proxy = new Proxy(data, { __proto__: null, // idem
     get(doel, sleutel, ontvanger) {
       if (sleutel === BEWAAKT) return true;
       const v = Reflect.get(doel, sleutel, ontvanger);
@@ -149,7 +161,7 @@ function bewaak(data) {
     defineProperty(doel, sleutel, omschrijving) {
       if (typeof sleutel !== 'string') return Reflect.defineProperty(doel, sleutel, omschrijving);
       const voor = lengte(doel[sleutel]);
-      const d = Object.assign({}, omschrijving);
+      const d = { __proto__: null, ...omschrijving };
       if (Object.prototype.hasOwnProperty.call(d, 'value')) d.value = ruw(d.value);
       const ok = Reflect.defineProperty(doel, sleutel, d);
       if (ok) meld(wortel, sleutel, voor, lengte(doel[sleutel]));

@@ -112,7 +112,7 @@ for (const [width, height] of [[320, 844], [390, 844], [768, 900], [1440, 900], 
         assert.equal(await contextArt.isVisible(), true, 'de desktopfolio toont het actuele kunstbeeld naast de oorspronkelijke Ontdek-links');
       }
       assert.equal(imageState.anchor, '#journal');
-      assert.deepEqual(await panel.locator('.ds-discover-routes a[data-go]').evaluateAll(nodes => nodes.map(node => node.dataset.go)), ['reisverhaal', 'goedeleven', 'journal', 'ondernemen', 'passen', 'rahul']);
+      assert.deepEqual(await panel.locator('.ds-discover-routes a[data-go]').evaluateAll(nodes => nodes.map(node => node.dataset.go)), ['reisverhaal', 'goedeleven', 'journal', 'ondernemen', 'passen', 'mensen']);
       assert.deepEqual(await sheet.locator('[data-rtg-adaptive-mode]').evaluateAll(nodes => nodes.map(node => node.dataset.rtgAdaptiveMode)), ['now', 'rahul', 'connect', 'media', 'account']);
       const more = panel.locator('details').first();
       await seekMenuControl(page, sheet, more.locator('summary'));
@@ -176,16 +176,26 @@ test('alle redactionele menu-ingangen en het schilderij openen hun bestaande mag
       await closed(page); await leaf(page, expected);
     }
     await openMenu(page);
-    const artLink = page.locator('#explorePanel a[href="#journal"]').first();
+    const artLink = page.locator('#explorePanel .ds-discover-art');
     await edgeUI.seek(page, artLink); await artLink.click();
     await closed(page); await leaf(page, 'inhoudsopgave');
-    for (const route of ['passen', 'rahul']) {
+    for (const route of ['passen', 'mensen']) {
       await openMenu(page);
       const link = page.locator('#explorePanel .ds-discover-routes a[data-go="' + route + '"]');
       await edgeUI.seek(page, link); await link.click();
       await closed(page);
       assert.equal(await page.locator('#magazineDetailContent > #' + route).isVisible(), true);
     }
+    await openMenu(page);
+    const more = page.locator('#explorePanel details').first();
+    await edgeUI.seek(page, more.locator('summary')); await more.locator('summary').click();
+    const demo = more.getByRole('link', { name: 'Bekijk de Rahul-demonstratie', exact: true });
+    await edgeUI.seek(page, demo); await demo.click(); await closed(page);
+    assert.equal(await page.locator('#magazineDetailContent > #rahul').isVisible(), true, 'de demonstratie blijft bereikbaar onder Platform');
+    await openMenu(page);
+    const about = page.locator('#explorePanel .ds-discover-service a[data-go="verhaal"]');
+    await edgeUI.seek(page, about); await about.click(); await closed(page);
+    assert.equal(await page.locator('#magazineDetailContent > #verhaal').isVisible(), true, 'Over RTG heeft een eigen ingang');
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });

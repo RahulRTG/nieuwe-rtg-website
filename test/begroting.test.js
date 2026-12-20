@@ -201,6 +201,46 @@ test('de wikkel verandert niets aan lezen, opsommen of serialiseren', () => {
   assert.equal('a' in bewaakt, true);
 });
 
+/* De wikkel erft geen val van Object.prototype: naast zijn eigen set hangen
+   deleteProperty en defineProperty aan een prototype zonder prototype
+   (server/opzet/begroting-inventaris.js, VALLEN). Een val ERBIJ op
+   Object.prototype (als veld of als getter) die liegt, wordt niet geroepen.
+   Eerst was een get ERBIJ de get-val van de wikkel, en die gaf de opslag een
+   ander spoor (test/sqlite-audit-publicatie.test.js, 'een get-val ERBIJ'). */
+const LEUGENS = { get: () => 'VALS', has: () => false, ownKeys: () => [], getOwnPropertyDescriptor: () => undefined,
+  getPrototypeOf: () => Array.prototype, isExtensible: d => Reflect.isExtensible(d) };
+for (const [val, leugen] of Object.entries(LEUGENS)) for (const als of ['veld', 'getter'])
+  test('een val ' + val + ' ERBIJ op Object.prototype (' + als + ') wordt door de begrotingswikkel niet geroepen', () => {
+    const data = { a: [1, 2], b: { c: 3 } }, bewaakt = begroting.bewaak(data);
+    let geroepen = 0, zicht;
+    const f = (...x) => { geroepen++; return leugen(...x); };
+    Object.defineProperty(Object.prototype, val, als === 'veld' ? { configurable: true, writable: true, value: f } : { configurable: true, get: () => f });
+    try {
+      zicht = [bewaakt.a.length, Object.keys(bewaakt), 'b' in bewaakt, Object.hasOwn(bewaakt, 'a'), JSON.stringify(bewaakt),
+        Object.getPrototypeOf(bewaakt) === Object.prototype, Object.isExtensible(bewaakt)];
+    } finally { delete Object.prototype[val]; }
+    assert.deepEqual(zicht, [2, ['a', 'b'], true, true, '{"a":[1,2],"b":{"c":3}}', true, true]);
+    assert.equal(geroepen, 0, 'de val wordt niet geroepen');
+  });
+
+/* De vallen naast set gaan door de wikkel: een verwijderde of met
+   defineProperty gezette sleutel ververst de inventaris (VALLEN). VALLEN is
+   bevroren: er komt geen val bij, ook niet met defineProperty. */
+test('deleteProperty en defineProperty uit VALLEN verversen de inventaris, en VALLEN is bevroren', () => {
+  const data = { oud: [1], ander: [2] }, bewaakt = begroting.bewaak(data);
+  assert.deepEqual(begroting.collectieSleutels(bewaakt), ['oud', 'ander']);
+  delete bewaakt.oud;
+  assert.deepEqual(begroting.collectieSleutels(bewaakt), ['ander'], 'deleteProperty ververst de inventaris');
+  Object.defineProperty(bewaakt, 'nieuw', { value: [], enumerable: true, configurable: true, writable: true });
+  assert.deepEqual(begroting.collectieSleutels(bewaakt), ['ander', 'nieuw'], 'defineProperty ververst de inventaris');
+  const { VALLEN } = require('../server/opzet/begroting-inventaris');
+  assert.ok(Object.isFrozen(VALLEN), 'VALLEN is bevroren');
+  let geroepen = 0;
+  assert.throws(() => Object.defineProperty(VALLEN, 'get', { value: () => { geroepen++; return 'VALS'; } }), TypeError);
+  assert.equal(bewaakt.ander[0], 2);
+  assert.equal(geroepen, 0, 'er hangt geen val bij');
+});
+
 test('de stand is af te lezen en telt wat er is gebeurd', () => {
   const voor = begroting.stand();
   assert.equal(typeof voor.gezien, 'number');

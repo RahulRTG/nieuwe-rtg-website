@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-20",
-    "commit": "5c0f30ed1"
+    "commit": "eef8b499e"
   },
   "bronnen": {
     "schermroutes": {
@@ -2879,7 +2879,7 @@
         "/api/zorgprofiel"
       ],
       "zonderServer": false,
-      "inkomend": 214,
+      "inkomend": 215,
       "inIndex": 4,
       "inkomendVan": [
         "public/apps/agenda.html",

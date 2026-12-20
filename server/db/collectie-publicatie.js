@@ -32,7 +32,12 @@
 const { itemSleutel, soort } = require('./merge');
 
 const MIST = Symbol('mist');
-const gelijk = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* `live` is de trackerproxy van db.data; JSON.stringify valt daarop in het
+   trage generieke pad. serialiseerVoorOpslag leest dezelfde waarde langs de
+   ruwe target en geeft letterlijk dezelfde tekst (zie ./mutatietracker.js);
+   voor een gewone waarde is het gewoon JSON.stringify. */
+const { serialiseerVoorOpslag: tekst } = require('./mutatietracker');
+const gelijk = (a, b) => tekst(a) === tekst(b);
 const heeft = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
 /* De gewone merge3 laat bij `ours verwijdert / theirs wijzigt` de wijziging
@@ -73,16 +78,20 @@ function commitWint(basis, commit, live, hb = true, hc = true, hl = true) {
 }
 
 module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
-  commitWaarde, commitJson, versie, toegepast, laatsteJson, combineer }) {
+  commitWaarde, commitJson, versie, toegepast, laatsteJson, combineer, basisOngebruikt }) {
   if (!dataNu || !sleutel || typeof basisJson !== 'string' ||
       typeof commitJson !== 'string' || !toegepast || !laatsteJson) {
     throw new Error('Collectiepublicatie mist data, sleutel, basis of cachekaarten.');
   }
-  const basis = JSON.parse(basisJson);
+  /* basisOngebruikt (alleen de SQLite-sleutelboeking geeft die vlag): saldoSamen
+     en boekingenSamen lezen basis niet. Met de vlag en een combinator wordt de
+     basis pas ontleed als de combinator erom vraagt; anders meteen. */
+  const lui = basisOngebruikt && typeof combineer === 'function';
+  let basis = lui ? null : JSON.parse(basisJson);
   const liveBestaat = heeft(dataNu, sleutel);
   const live = dataNu[sleutel];
-  const samen = typeof combineer === 'function'
-    ? combineer({ basis, live, commit: commitWaarde })
+  const samen = typeof combineer === 'function' ? combineer(lui ? { get basis() {
+    return basis ??= JSON.parse(basisJson); }, live, commit: commitWaarde } : { basis, live, commit: commitWaarde })
     : commitWint(basis, commitWaarde, live, true, true, liveBestaat);
   /* Een ongewijzigde transactie op een nog afwezige live collectie hoort die
      key niet als `undefined`/sentinel aan te maken. saveSqlite serialiseert

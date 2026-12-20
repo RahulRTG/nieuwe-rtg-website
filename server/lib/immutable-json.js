@@ -105,4 +105,4 @@ function serialiseer(waarde, ruw = v => v) {
   return uit === TERUG ? JSON.stringify(wortel) : uit;
 }
 
-module.exports = { certifieer, serialiseer };
+module.exports = { certifieer, serialiseer, gewonePrototypes };

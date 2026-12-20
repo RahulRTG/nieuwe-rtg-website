@@ -9,7 +9,7 @@ function wereld(w = {}) {
     app: { post: (pad, fn) => routes.set(pad, fn) }, save: () => saves++,
     schoon: (v, n) => String(v ?? '').trim().slice(0, n), nu: () => '2026-12-08T12:00:00Z',
     dag: () => '2026-12-08', rid: () => 'nieuw', log: () => {}, kern: {},
-    werkPoort: () => ({ w, l: { id: 'mens', naam: 'Mens' } }),
+    werkPoort: () => ({ w, l: { id: 'mens', naam: 'Mens' }, rechten: ['project', 'geld'] }),
     eigenVeld: (obj, key) => Object.hasOwn(obj, key) ? obj[key] : null,
     startBron: (naam, recht, fn) => bronnen.set(naam, fn)
   };
@@ -69,13 +69,23 @@ test('uitgavestand gebruikt de echte regels zonder opslagaanmaak en bewaart func
   const leeg = wereld();
   assert.equal(leeg.start('uitgaven').wachtOpGoedkeuring, 0);
   assert.deepEqual(leeg.w, {});
-  const w = wereld({ uitgaven: { u: { id: 'u', waardeCenten: 1250, door: { lidId: 'ander', naam: 'Indiener' }, at: '2026-12-08', goedkeuringen: [] } } });
+  /* Een goedkeuring telt sinds de bewaking van ingetrokken goedkeuringen alleen
+     als de goedkeurder NU een actief lid is dat dit recht draagt, en alleen voor
+     het bedrag waarop hij is gegeven (server/bedrijf/uitgave-bewaking.js). De
+     wereld draagt dus een echt lid met een rol, en de goedkeuring haar bedrag. */
+  const w = wereld({ leden: { mens: { id: 'mens', status: 'actief', rollen: [{ id: 'directie', at: '2026-01-01' }] } },
+    uitgaven: { u: { id: 'u', waardeCenten: 1250, door: { lidId: 'ander', naam: 'Indiener' }, at: '2026-12-08', goedkeuringen: [] } } });
   const voor = JSON.stringify(w.w), u = w.roep('uitgaven').body.uitgaven[0];
   assert.equal(u.bedrag, '12.50'); assert.equal(u.stand, 'wacht op goedkeuring');
   assert.deepEqual(u.ontbreekt, ['geld.goedkeuren']);
   assert.equal(w.start('uitgaven').wachtOpGoedkeuring, 1);
   assert.equal(JSON.stringify(w.w), voor); assert.equal(w.saves(), 0);
+  /* Een goedkeuring zonder bedrag, of van iemand die hier geen lid is, telt niet. */
   w.w.uitgaven.u.goedkeuringen.push({ recht: 'geld.goedkeuren', lidId: 'mens', naam: 'Mens' });
+  assert.equal(w.roep('uitgaven').body.uitgaven[0].stand, 'wacht op goedkeuring');
+  w.w.uitgaven.u.goedkeuringen[0] = { recht: 'geld.goedkeuren', lidId: 'vreemd', naam: 'Vreemd', bijWaardeCenten: 1250 };
+  assert.equal(w.roep('uitgaven').body.uitgaven[0].stand, 'wacht op goedkeuring');
+  w.w.uitgaven.u.goedkeuringen[0] = { recht: 'geld.goedkeuren', lidId: 'mens', naam: 'Mens', bijWaardeCenten: 1250 };
   assert.equal(w.roep('uitgaven').body.uitgaven[0].stand, 'goedgekeurd');
   assert.equal(w.ctx.keurGrendel({ w: w.w, l: { id: 'ander' } }, 'uitgave', w.w.uitgaven.u, 'geld.goedkeuren').status, 409);
 });

@@ -31,12 +31,19 @@ function definieer(doel, sleutel, descriptor) {
   const bestond = Object.prototype.hasOwnProperty.call(doel, sleutel);
   const oudDescriptor = bestond ? Object.getOwnPropertyDescriptor(doel, sleutel) : null;
   const oud = doel[sleutel];
-  const ok = Reflect.defineProperty(doel, sleutel, descriptor);
+  // Zonder prototype: een get, set of value ERBIJ op Object.prototype doet niet mee.
+  const ok = Reflect.defineProperty(doel, sleutel, { __proto__: null, ...descriptor });
   const nieuwDescriptor = ok ? Object.getOwnPropertyDescriptor(doel, sleutel) : null;
   if (ok && (!bestond || Array.isArray(oud) !== Array.isArray(doel[sleutel]) ||
       Boolean(oudDescriptor?.enumerable) !== Boolean(nieuwDescriptor?.enumerable))) wis(doel);
   return ok;
 }
+
+/* De vallen van de begrotingswikkel naast set (./begroting.js), als zijn
+   prototype, en dat heeft zelf geen prototype: een val ERBIJ op
+   Object.prototype (get, has, ownKeys, getOwnPropertyDescriptor ...) wordt
+   er geen val van. */
+const VALLEN = Object.freeze({ __proto__: null, deleteProperty: verwijder, defineProperty: definieer });
 
 function wis(data) {
   const vorm = vormen.get(data);
@@ -67,4 +74,4 @@ function rijSleutels(data) {
   return vorm.rijsleutels;
 }
 
-module.exports = { registreer, wis, vervang, verwijder, definieer, collectieSleutels, rijSleutels };
+module.exports = { registreer, wis, vervang, verwijder, definieer, collectieSleutels, rijSleutels, VALLEN };

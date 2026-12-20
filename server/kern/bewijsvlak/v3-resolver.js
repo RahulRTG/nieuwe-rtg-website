@@ -11,12 +11,24 @@ function maakResolver(opties) {
 
   const lijnKey = (subjectRef, profile) => hash({ subjectRef: subjectRef || {},
     requirementProfile: { id: profile.id, version: profile.version, digest: profile.profileDigest } });
+  /* De lijnsleutel van een OPGESLAGEN claim, een keer berekend per record.
+     Alleen een bevroren record wordt onthouden: dat kan niet meer veranderen,
+     dus zijn sleutel ook niet. Een record dat uit de database is teruggelezen
+     is niet bevroren en wordt elke keer opnieuw berekend, precies zoals het
+     was. De WeakMap hangt aan het record zelf; wordt de bak vervangen, dan
+     zijn het andere objecten en begint het onthouden vanzelf opnieuw. */
+  const lijnVanRecord = new WeakMap();
+  function lijnKeyVanClaim(c) {
+    const bekend = lijnVanRecord.get(c);
+    if (bekend !== undefined) return bekend;
+    const key = lijnKey(c.subjectRef, { id: c.requirementProfile.id,
+      version: c.requirementProfile.version, profileDigest: c.requirementProfile.digest });
+    if (Object.isFrozen(c)) lijnVanRecord.set(c, key);
+    return key;
+  }
   function head(subjectRef, profile) {
     const key = lijnKey(subjectRef, profile);
-    const lijn = store.list('claims').filter(c => lijnKey(c.subjectRef, {
-      id: c.requirementProfile.id, version: c.requirementProfile.version,
-      profileDigest: c.requirementProfile.digest
-    }) === key);
+    const lijn = store.list('claims', c => lijnKeyVanClaim(c) === key);
     if (!lijn.length) return null;
     const gebruikt = new Set(lijn.map(c => c.previousClaimId).filter(Boolean));
     const koppen = lijn.filter(c => !gebruikt.has(c.claimId));

@@ -71,6 +71,67 @@ test('A2. de wisknop hangt achter techniek-inlog EN de eigenaar', () => {
   assert.ok(w.includes(techAuth) && w.includes(eigenaarAlleen), 'met beide sloten');
 });
 
+/* De stempel telt alleen als eigen veld van het gezin (stempel() in
+   foundation/gezinbewaren.js). Een `bewaren` die ERBIJ hangt aan
+   Object.prototype, met de juiste soort en een oude aankondiging, als
+   gewoon veld, als getter of als accessor die de toewijzing slikt: het
+   rapport telt geen aangekondigd en geen rijp gezin, en een echte wisronde
+   wist niets. Als gewoon veld geeft de aankondiging de kandidaat toch een
+   eigen stempel, en telt een gezin dat geen kandidaat is niet als
+   vervallen. Na dertig dagen, zonder vervuiling, is die eigen stempel rijp.
+   Slikt de accessor de toewijzing van de aankondiging, dan krijgt geen
+   gezin een stempel, telt er geen als vervallen, en wist ook een wisronde
+   na de aankondiging niets; bij een gezin aan een account gaat het bericht
+   dan wel weg, zonder stempel. Als getter zonder setter gooit de
+   aankondiging een TypeError, en dan staat er ook geen stempel. */
+test('A3. een stempel die ERBIJ hangt aan Object.prototype maakt geen gezin rijp', async t => {
+  for (const vorm of ['gewoon veld', 'getter', 'accessor die slikt']) {
+    await t.test(vorm, () => {
+      let klok = Date.parse('2027-01-01T00:00:00Z');
+      const nu = () => new Date(klok).toISOString(), gewist = [];
+      const G = { OUD: { code: 'OUD', at: nu(), profielen: {} }, VERS: { code: 'VERS', at: nu(), profielen: {} } };
+      const gb = require('../server/foundation/gezinbewaren')({ G: () => G, save() {}, nu,
+        heeftGezinscode: c => c === 'VERS', wisGezin: g => { gewist.push(g.code); delete G[g.code]; } });
+      const oud = { soort: 'zonder-gezinscode', aangekondigd: '2000-01-01T00:00:00Z' };
+      Object.defineProperty(Object.prototype, 'bewaren', vorm === 'getter' ? { configurable: true, get: () => oud }
+        : vorm === 'accessor die slikt' ? { configurable: true, get: () => oud, set() {} }
+          : { configurable: true, writable: true, value: oud });
+      // een gezin aan een account dat ruim een jaar niet is gebruikt, voor het bericht
+      const ACC = { ACC: { code: 'ACC', at: '2025-01-01T00:00:00Z', eigenaar: { userId: 7, at: '2025-01-01T00:00:00Z' }, profielen: {} } };
+      const account = require('../server/foundation/gezinbewaren')({ G: () => ACC, save() {}, nu, heeftGezinscode: () => true, wisGezin() {} });
+      const berichten = [];
+      let r, v, k, na, worp = null, acc;
+      try {
+        r = gb.rapport(); v = gb.veeg({ echt: true });
+        if (vorm !== 'getter') k = gb.kondigAan();
+        else try { gb.kondigAan(); } catch (e) { worp = e.constructor.name; }
+        if (vorm === 'accessor die slikt') {
+          na = gb.veeg({ echt: true });
+          acc = account.kondigAan((sleutel, n) => { berichten.push(sleutel); return n; });
+        }
+      } finally { delete Object.prototype.bewaren; }
+      assert.deepEqual([r.kandidaten, r.aangekondigd, r.rijp], [1, 0, 0], 'het rapport telt de stempel niet');
+      assert.deepEqual([v.gewist, v.zouWissen, gewist], [0, 0, []], 'de wisronde wist niets');
+      if (vorm === 'getter') {
+        assert.deepEqual([worp, Object.hasOwn(G.OUD, 'bewaren')], ['TypeError', false], 'zonder setter gooit de aankondiging, en er staat geen stempel');
+        return;
+      }
+      if (vorm === 'accessor die slikt') {
+        assert.deepEqual([Object.hasOwn(G.OUD, 'bewaren'), k.vervallen, na.gewist, gewist], [false, 0, 0, []],
+          'geen stempel, niets vervallen, en niets gewist');
+        assert.deepEqual([acc, berichten, Object.hasOwn(ACC.ACC, 'bewaren')], [{ aangekondigd: 1, vervallen: 0, bericht: 1 }, ['user-7'], false],
+          'het bericht aan het account ging weg, zonder stempel');
+        return;
+      }
+      assert.deepEqual([k.aangekondigd, k.vervallen], [1, 0]);
+      assert.deepEqual([Object.hasOwn(G.OUD, 'bewaren'), Object.hasOwn(G.VERS, 'bewaren')], [true, false], 'alleen de kandidaat kreeg een eigen stempel');
+      klok += 30 * DAG;
+      assert.equal(gb.veeg({ echt: true }).gewist, 1);
+      assert.deepEqual(gewist, ['OUD'], 'na dertig dagen is de eigen stempel rijp');
+    });
+  }
+});
+
 /* ---------- B: echte servers, verzette klok ---------- */
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-gezinbewaren-'));
 const OWNER = 'bewaar-eigenaar@x.nl';

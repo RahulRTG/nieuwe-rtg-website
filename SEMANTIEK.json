@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1260,
-  "verschillendeNamen": 760,
+  "catalogi": 1265,
+  "verschillendeNamen": 761,
   "namenInMeerDomeinen": 138,
   "woordenMetMeerBetekenissen": 119,
-  "betekenissenTotaal": 450,
+  "betekenissenTotaal": 453,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
-  "dubbelingen": 35,
+  "dubbelingen": 36,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -91,6 +91,21 @@
         "geprijsd",
         "aangeboden",
         "geaccepteerd"
+      ]
+    },
+    {
+      "naam": "STANDEN",
+      "betekenissenVanDitWoord": 20,
+      "waar": [
+        "server/bedrijf/ondernemen-werk.js",
+        "server/kern/livinglab/uitleen.js"
+      ],
+      "leden": 8,
+      "voorbeeld": [
+        "vraag",
+        "voorstel",
+        "afgewezen",
+        "bevestigd"
       ]
     },
     {
@@ -1457,11 +1472,24 @@
     },
     {
       "naam": "STANDEN",
-      "domeinen": 22,
+      "domeinen": 23,
       "betekenissen": 20,
       "hoogsteOverlap": 0.4,
       "soort": "gemengd",
       "waar": [
+        {
+          "bestanden": [
+            "server/bedrijf/ondernemen-werk.js",
+            "server/kern/livinglab/uitleen.js"
+          ],
+          "leden": 8,
+          "voorbeeld": [
+            "vraag",
+            "voorstel",
+            "afgewezen",
+            "bevestigd"
+          ]
+        },
         {
           "bestanden": [
             "server/kern/appstore/toegankelijk.js"
@@ -1554,18 +1582,6 @@
             "doorbelasten",
             "rtfoundation",
             "huis"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/livinglab/uitleen.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "aangevraagd",
-            "toegekend",
-            "afgewezen",
-            "meegegeven"
           ]
         },
         {
@@ -3829,5 +3845,5 @@
       ]
     }
   ],
-  "bestanden": 5144
+  "bestanden": 5212
 }

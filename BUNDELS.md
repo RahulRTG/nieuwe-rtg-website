@@ -904,7 +904,7 @@ omlaag.
 
 ## `shared/rahul-tab.js`
 
-`public/shared/rahul-tab-entry/` -- 2 delen, 106 regels in de delen
+`public/shared/rahul-tab-entry/` -- 2 delen, 110 regels in de delen
 
 | deel | onderwerp |
 |---|---|

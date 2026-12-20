@@ -183,7 +183,7 @@ const LEZERS = {
   'server/kern/leverancier/zaak.js': { collectie: 'tickets', soort: 'telt', stand: 'wacht',
     wat: 'de bezette plaatsen per tijdslot, voor de capaciteit van een activiteit',
     tedoen: 'telt `b.paid` plus een reservering van een half uur; gaan tickets om, dan houdt een teruggestort kaartje een plaats bezet die vrij is' },
-  'server/kern/ghost.js': { collectie: 'tickets', soort: 'telt', stand: 'wacht',
+  'server/kern/ghost-uitloop.js': { collectie: 'tickets', soort: 'telt', stand: 'wacht',
     wat: 'verkochte kaartjes per tijdslot, voor de drukte-uitloop op een knooppunt',
     tedoen: '`b.paid` zonder `refunded` ernaast; gaan tickets om, dan blijft een teruggestort kaartje ' +
       'publiek op straat zetten dat er niet is' },

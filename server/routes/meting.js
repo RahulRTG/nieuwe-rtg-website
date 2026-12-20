@@ -27,15 +27,52 @@ const meting = require('../meting');
 const rem = require('../rem');
 const { magMeten } = require('../meetpoort');
 
+/* IS HET ANTWOORD NOG VAN IEMAND? Drie motoren (server/web/index.js kiest er
+   een), drie vormen van "af" en "weg". node:http zet `writableEnded` en
+   `destroyed`; de eigen HTTP/1-motor (lib/http1-res.js) kent geen van beide,
+   wel `finished` en zijn socket; een HTTP/2-antwoord heeft geen `destroyed` en
+   na een afgebroken stroom ook geen socket meer, maar zijn stroom staat dan op
+   closed. Alleen de vorm van node:http lezen liet een verlaten scrape op de
+   andere twee helemaal bouwen en naar een dichte verbinding schrijven.
+
+   Waar `destroyed` bestaat blijft hij de maat, zoals tot nu toe: node:http
+   zet hem bij de 'close' van de verbinding, en zo sluit de route daar niet
+   eerder af dan voorheen. */
+const afgesloten = (res) => !!(res.writableEnded || res.finished);
+const verbindingWeg = (res) => (typeof res.destroyed === 'boolean' ? res.destroyed
+  : !!((res.socket && res.socket.destroyed) || (res.stream && (res.stream.closed || res.stream.destroyed))));
+const weg = (res) => afgesloten(res) || verbindingWeg(res);
+
 module.exports = (kern) => {
   const { app } = kern;
 
-  app.get('/api/metrics', rem({ windowMs: 60000, limit: 120 }), (req, res) => {
+  app.get('/api/metrics', rem({ windowMs: 60000, limit: 120 }), (req, res, next) => {
     if (!magMeten(req)) {
       /* 404 en niet 403: een 403 bevestigt dat het endpoint bestaat. */
       return res.status(404).json({ error: 'Onbekend eindpunt.' });
     }
-    res.set('content-type', 'text/plain; version=0.0.4; charset=utf-8').send(meting.tekst());
+    /* ALS BUFFER, EN EEN GROTE STAND IN PLAKKEN (server/meting-lijf.js). De
+       tellers worden gelezen op het moment van dit verzoek; alleen het
+       uitschrijven is verdeeld over lusrondes. Het antwoord blijft EEN
+       res.end met het hele lijf, dus de koppen (Content-Length incluis) en
+       elke laag die aan res.end hangt zien hetzelfde als voorheen. De
+       terugroep gooit niet: in een latere lusronde staat de foutwikkel van
+       de router er niet meer omheen.
+
+       IS DE VRAGER WEG, DAN STOPT HET WERK (het tweede argument; een lijf
+       van null). Het antwoord wordt dan nog wel afgesloten, zonder lijf: aan
+       res.end hangen lagen die per verzoek iets afronden (de effectbon, de
+       eindstatus), en die hebben tot nu toe van elk verzoek een einde
+       gezien. Een antwoord dat al door een ander is afgesloten krijgt geen
+       tweede einde: een lijf achter een einde aan is een fout op de stroom
+       waar in die lusronde niemand meer op luistert. */
+    meting.lijf((fout, lijf) => {
+      if (fout) return next(fout);
+      try {
+        if (lijf === null) { if (!afgesloten(res)) res.end(); return; }
+        res.set('content-type', 'text/plain; version=0.0.4; charset=utf-8').send(lijf);
+      } catch (e) { next(e); }
+    }, () => !weg(res));
   });
 
   /* De korte versie in JSON, voor het techniekbord van de eigenaar. Zelfde

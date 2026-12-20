@@ -87,7 +87,7 @@ function maakJournaal({ db, save }) {
   function keten(sleutel) {
     const s = store();
     const l = Array.isArray(s[sleutel]) ? s[sleutel] : [];
-    return Object.assign({ top: ketenTop(l) }, ketenVerifieer(l));
+    return { top: ketenTop(l), ...ketenVerifieer(l) };
   }
 
   /* Het journaal van een boardroom, nieuwste eerst. */

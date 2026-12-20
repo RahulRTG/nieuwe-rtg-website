@@ -22,6 +22,14 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
     if (!db.data.ledenSites.fotos || typeof db.data.ledenSites.fotos !== 'object') db.data.ledenSites.fotos = {};
     return db.data.ledenSites;
   }
+  /* Pure leesvorm voor mijn/haal, cijfers en vindbaarheid. Alleen een ongeldige
+     lijst krijgt een tijdelijke lege vorm. Bestaande rijen blijven levend;
+     andere deelmodules houden hun eigen store-contract. */
+  function leesOpslag() {
+    const s = db.data.ledenSites;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) return { lijst: [] };
+    return Array.isArray(s.lijst) ? s : { ...s, lijst: [] };
+  }
   /* De fotobibliotheek staat in ./webmaker-fotos.js: die kant raakt de
      mediastore (een foto die eraf valt of wordt weggehaald, moet ook van
      schijf) en dat is een ander soort werk dan het bouwen van een pagina. */
@@ -37,14 +45,12 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
   const spoor = require('./webmaker-spoor')({ store, save, scho });
   /* Cijfers over een site (./webmaker-meting.js): tellingen van gebeurtenissen,
      nooit van mensen. */
-  const meting = require('./webmaker-meting')({ store, save });
+  const meting = require('./webmaker-meting')({ store, save, leesOpslag });
   /* Een eigen adres buiten het RTG-web (./webdomein.js). Staat standaard uit;
      de boardroom-schakelaar zit op de functie 'dom-eigendomein'. */
   const domeinlaag = require('./webdomein')({ store, save, scho, spoor });
-  /* Hoe een bewaard ontwerp eruitziet -- en vooral: WAT EEN BEWARING OVERLEEFT.
-     Dat laatste is drie keer misgegaan (de bevroren stand, het geplande moment
-     en het gekoppelde domein verdwenen elk stilletjes bij de eerstvolgende
-     opslag), dus het staat op een eigen plek: ./webmaker-ontwerp.js. */
+  /* De ontwerpeigenaar bewaakt dat live-stand, planning en domein een bewaring
+     overleven; die velden verdwenen eerder bij het opbouwen van een ontwerp. */
   const bouwOntwerp = require('./webmaker-ontwerp')({ scho, crypto, schoonBlok, schoonKleuren });
 
   /* ---- concept en wat er online staat ----
@@ -65,8 +71,8 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
     return { titel: o.titel, thema: o.thema, accent: o.accent, kleuren: o.kleuren || null, blokken: o.blokken || [], paginas: o.paginas || [], volgorde: o.volgorde || null, adres: d.adres, eigenaar: d.eigenaar, zaakCode: d.zaakCode || '' };
   };
 
-  function mijn(key) { return store().lijst.filter(d => d.eigenaar === key).map(kort); }
-  function haal(key, id) { const d = store().lijst.find(x => x.id === scho(id, 20) && x.eigenaar === key); return d || null; }
+  function mijn(key) { return leesOpslag().lijst.filter(d => d.eigenaar === key).map(kort); }
+  function haal(key, id) { const d = leesOpslag().lijst.find(x => x.id === scho(id, 20) && x.eigenaar === key); return d || null; }
 
   /* opts.zaakCode wordt alleen door de zaak-route meegegeven (na supplierAuth):
      dat een site bij een bedrijf hoort is een feit uit de inlog, geen veld dat
@@ -132,22 +138,18 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
   const domein = (key, id, host, wie) => vanMij(key, id, d => domeinlaag.koppel(d, host, wie));
   const cijfers = (key, id) => vanMij(key, id, d => ({ ok: true, cijfers: meting.cijfers(d) }));
 
-  /* Alles wat bepaalt WAT ER BUITEN STAAT -- online gaan, wijzigingen
-     publiceren, een moment plannen, uit de lucht halen, en het spoor daarvan --
-     staat in ./webmaker-publiceren.js. Dat is een ander soort werk dan het
-     bouwen van een ontwerp, en het is de kant waar de leiding over gaat. */
+  /* Publicatie, planning en offline zetten hebben een eigen eigenaar en spoor.
+     Bij een zaak is dit werk van de leiding, apart van het ontwerp bouwen. */
   const pub = require('./webmaker-publiceren')({ store, save, slug, haal, bevries, spoor });
 
   /* De browser-kant (gids, openen, zoeken) staat in ./webmaker-blader.js:
      bekijken is ander werk dan bouwen. */
   // beschrijving, trefwoorden, zoektellingen (MARKETING.md par. 3.5)
-  const vindbaar = require('./webmaker-vindbaar')({ store });
+  const vindbaar = require('./webmaker-vindbaar')({ store, leesOpslag });
   const blader = require('./webmaker-blader')({ store, save, slug, publiek, rijp: d => pub.rijp(d), meting, vindbaar });
 
-  /* haal() geeft met opzet de LEVENDE regel terug (publiceer, herstel en
-     zetLive schrijven erin), dus de afgeleide "wacht"-vlag hangen we er niet
-     aan vast maar reiken we los aan -- zo staat de regel nog steeds op een
-     plek en breken we het schrijven niet. */
+  /* haal() geeft de levende rij voor publiceer/herstel/zetLive. De afgeleide
+     wacht-vlag reiken we los aan: lezen schrijft haar niet op die rij. */
   return { mijn, haal, bewaar, verwijder, slug, versies, herstel, wacht, cijfers, domein, publiekeStand: publiek, siteVoorHost: domeinlaag.siteVoorHost, siteVanZaak: domeinlaag.siteVanZaak, webOverzicht: meting.overzicht, telFormulier: meting.formulier,
            publiceer: pub.publiceer, zetLive: pub.zetLive, offline: pub.offline, plan: pub.plan, spoorVan: pub.spoorVan, planVeeg: pub.veeg,
            gids: blader.gids, open: blader.open, zoek: blader.zoek, adresVanZaak: blader.adresVanZaak, zaakVanAdres: blader.zaakVanAdres, eigenaarVanAdres: blader.eigenaarVanAdres, idVanAdres: blader.idVanAdres,

@@ -34,7 +34,7 @@ function schoonTerm(q) {
 
 const tijdzone = require('./tijdzone');
 
-module.exports = ({ store }) => {
+module.exports = ({ store, leesOpslag = store }) => {
   /* De dag in de huistijdzone, niet in UTC: anders telt een zoekopdracht om
      00:30 Amsterdamse tijd nog bij gisteren. */
   const vandaag = () => tijdzone.datumIn(new Date());
@@ -45,7 +45,10 @@ module.exports = ({ store }) => {
     delete s.vindbaar.leeg;
     return s.vindbaar;
   }
-  const kijk = () => (store().vindbaar && typeof store().vindbaar === 'object') ? store().vindbaar : { sites: {} };
+  const kijk = () => {
+    const v = leesOpslag().vindbaar;
+    return v && typeof v === 'object' ? v : { sites: {} };
+  };
   const rij = (id) => {
     const b = bak();
     if (!b.sites[id] || typeof b.sites[id] !== 'object') b.sites[id] = { verschenen: {} };

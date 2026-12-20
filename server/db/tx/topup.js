@@ -37,6 +37,7 @@
    bovendien over de 10 kB-grens uit keuringsregel 13.
    ========================================================================== */
 'use strict';
+const { behoudInVenster } = require('./collecties');
 
 const TOPUP_BROK = Math.max(1, Number(process.env.TX_TOPUP_BROK || 500));
 const adem = () => new Promise(r => setImmediate(r));
@@ -65,7 +66,15 @@ module.exports = ({ db, achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees })
     for (const naam of NAMEN) {
       try {
         const arr = Array.isArray(db.data[naam]) ? db.data[naam] : (db.data[naam] = []);
+        const beschermd = behoudInVenster(naam);
         const ramMax = COLLECTIES[naam].ramMax;
+        if (beschermd && arr.length >= ramMax) {
+          verslag[naam] = { gelezen: 0, teruggezet: 0 };
+          continue; // geladen rijen behouden; herstel van oude ledger-rijen blijft apart nodig
+        }
+        // Alleen beschermde collecties: een vervanging of in-place wijziging
+        // tijdens het lezen mag niet door deze oudere momentopname verdwijnen.
+        const basis = beschermd ? arr.map(t => JSON.stringify(t)) : null;
         const bekend = new Set(arr.map(t => t && sleutelVan(naam, t)).filter(x => x != null));
         const missend = [];
         let gelezen = 0;
@@ -83,6 +92,14 @@ module.exports = ({ db, achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees })
           if (missend.length === voor) break;   // deze bladzijde gaf niets nieuws: de rest staat er al
           await adem();                         // de event-loop even teruggeven
         }
+        if (beschermd && (db.data[naam] !== arr || arr.length !== basis.length ||
+            arr.some((t, i) => JSON.stringify(t) !== basis[i]))) {
+          verslag[naam] = { gelezen, teruggezet: 0, afgebroken: 'venster-gewijzigd' };
+          const bericht = '[db] venster-top-up ' + naam + ' afgebroken: geladen venster gewijzigd tijdens lezen; niets vervangen.';
+          warn(bericht);
+          if (!log || !log.warn) console.warn(bericht);
+          continue;
+        }
         verslag[naam] = { gelezen, teruggezet: missend.length };
         if (!missend.length) continue;
 
@@ -92,7 +109,7 @@ module.exports = ({ db, achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees })
            herstelpad, dus een normale start herschikt niets. */
         const samen = missend.concat(arr);
         samen.sort(nieuwsteEerst);
-        db.data[naam] = samen.slice(0, ramMax);
+        db.data[naam] = beschermd ? samen : samen.slice(0, ramMax);
         console.log('[tx] ' + missend.length + ' ' + naam + ' uit het grootboek teruggezet in het venster (kv liep achter); ' +
           gelezen + ' rijen gelezen, venster nu ' + db.data[naam].length + '.');
       } catch (e) { warn('[db] venster-top-up ' + naam + ' mislukt: ' + e.message); }

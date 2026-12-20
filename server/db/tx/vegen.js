@@ -3,7 +3,7 @@
    het veegplan en de uitsluiting van overlappende rondes. De vensterpoort
    wordt laat gelezen, omdat tx/index haar pas na het laden bedraadt. */
 'use strict';
-const { COLLECTIES, NAMEN, sleutelVan } = require('./collecties');
+const { COLLECTIES, NAMEN, sleutelVan, behoudInVenster } = require('./collecties');
 const { veegplan } = require('./rij');
 module.exports = ({ db, actief, venster, txBekend, txLedgerBulk, TX_KAP, TX_KOP }) => {
   let txVeegBezig = false;
@@ -21,8 +21,9 @@ module.exports = ({ db, actief, venster, txBekend, txLedgerBulk, TX_KAP, TX_KOP 
         const onbekend = arr.filter(t => t && sleutelVan(naam, t) != null && !txBekend[naam].has(sleutelVan(naam, t))).slice(0, TX_KAP);
         if (onbekend.length) await txLedgerBulk(naam, onbekend);
         if (arr.length) await txLedgerBulk(naam, arr.slice(0, TX_KOP));
-        if (arr.length > COLLECTIES[naam].ramMax) {
-          const plan = veegplan(naam, arr, venster().txStaartNa(naam, COLLECTIES[naam].ramMax)
+        const actueel = db.data[naam] || []; // de collectie kan tijdens archivering vervangen zijn
+        if (!behoudInVenster(naam) && actueel.length > COLLECTIES[naam].ramMax) {
+          const plan = veegplan(naam, actueel, venster().txStaartNa(naam, COLLECTIES[naam].ramMax)
             .slice(-TX_KAP).filter(t => t && sleutelVan(naam, t) != null));
           if (plan.items.length) {
             await txLedgerBulk(naam, plan.items); // eerst duurzaam in het grootboek...

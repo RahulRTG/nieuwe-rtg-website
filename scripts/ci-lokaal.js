@@ -263,10 +263,32 @@ function schrijvers() {
 function alleArgs(opdracht, opgelost) {
   return [...new Set(argsVan(opgelost || opdracht).concat(argsVan(opdracht)))];
 }
+/* EEN SAMENGESTELD npm-SCRIPT SCHRIJFT WAT ZIJN DELEN SCHRIJVEN. Het doel van
+   `npm run afbouw:software` is die opdracht zelf (een `&&`-reeks wordt in
+   scripts/lib/werkstroom.js niet tot een script herleid), en dan vond de tabel
+   hierboven geen schrijver: dat `npm test` erin SUITE.json schrijft, zag deze
+   regel niet. De delen worden daarom uit package.json opengevouwen, en een deel
+   dat zelf samengesteld is ook, tot vijf lagen diep. Een omhulsel als
+   scripts/lokale-toetsomgeving.js, dat zelf een npm-opdracht start, is een
+   eigen doel en wordt niet verder geopend. */
+function delenVan(gat, diepte) {
+  if (!gat.samengesteld) return [gat];
+  const naam = /^npm\s+(?:run\s+)?(\S+)/.exec(gat.doel || '');
+  const tekst = naam && W.pakketScripts()[naam[1]];
+  if (!tekst || (diepte || 0) >= 5) return [];
+  return W.opdrachtenUit(tekst).flatMap(({ opdracht }) => {
+    const d = W.doelVan(opdracht);
+    return delenVan({ doel: d.doel, opdracht, opgelost: d.opgelost, samengesteld: d.samengesteld }, (diepte || 0) + 1);
+  });
+}
 function schrijftRegisters(gat) {
-  if (!gat.doel) return [];
-  const args = alleArgs(gat.opdracht, gat.opgelost);
-  return [...new Set(schrijvers().filter(s => s.doel === gat.doel && s.args.every(a => args.includes(a))).map(s => s.register))];
+  const uit = new Set();
+  for (const deel of delenVan(gat)) {
+    if (!deel.doel) continue;
+    const args = alleArgs(deel.opdracht, deel.opgelost);
+    for (const s of schrijvers()) if (s.doel === deel.doel && s.args.every(a => args.includes(a))) uit.add(s.register);
+  }
+  return [...uit];
 }
 const bronnen = new Map();
 function leestRegister(doel, register) {

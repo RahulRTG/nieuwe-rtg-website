@@ -320,6 +320,91 @@ function soortVan(opdracht) {
   return 'onbekend';
 }
 
+/* WELKE OMGEVINGSNAMEN LEEST DEZE BRON? Niet alleen `process.env.X` en
+   `process.env['X']`. Een deel van de code leest via een alias: een
+   standaardparameter (`function f(env = process.env)`, ook in een
+   destructurering), een `const omgeving = process.env`, `const { env } =
+   process`, en daarna `env.X`; of in een keer `const { X, Y: y } =
+   process.env`. scripts/ci-lokaal.js las alleen de eerste twee vormen, en
+   twaalf namen gingen daardoor uit de shell mee naar een poort, waaronder de
+   timer van de bankronde en het webhookgeheim van Stripe Connect. Een alias
+   leest hier alleen namen in hoofdletters: dat is de vorm van een
+   omgevingsnaam, en `env.length` of `e.message` zijn dat niet. */
+function omgevingsNamen(bron) {
+  const s = String(bron);
+  const uit = new Set();
+  for (const m of s.matchAll(/process\.env(?:\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)|\s*\[\s*['"`]([A-Za-z_][A-Za-z0-9_]*)['"`]\s*\])/g))
+    uit.add(m[1] || m[2]);
+  const veld = d => d.trim().replace(/^\.\.\./, '').split(/[:=]/)[0].trim().replace(/^['"]|['"]$/g, '');
+  for (const m of s.matchAll(/\{([^{}]*)\}\s*=\s*process\.env\b(?!\s*[.[])/g))
+    for (const d of m[1].split(',')) if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(veld(d))) uit.add(veld(d));
+  const aliassen = new Set();
+  for (const m of s.matchAll(/([A-Za-z_$][\w$]*)\s*=\s*process\.env\b(?!\s*[.[])/g)) aliassen.add(m[1]);
+  for (const m of s.matchAll(/\{([^{}]*)\}\s*=\s*process\b(?!\s*[.[])/g))
+    for (const d of m[1].split(',')) {
+      const [sleutel, naam] = d.split(':').map(x => x.trim());
+      if (sleutel === 'env') aliassen.add(naam || 'env');
+    }
+  for (const a of aliassen) {
+    const e = a.replace(/\$/g, '\\$');
+    for (const m of s.matchAll(new RegExp('(?<![\\w$.])' + e +
+      '(?:\\s*\\.\\s*([A-Z][A-Z0-9_]*)\\b|\\s*\\[\\s*[\'"`]([A-Z][A-Z0-9_]*)[\'"`]\\s*\\])', 'g'))) uit.add(m[1] || m[2]);
+  }
+  return uit;
+}
+
+const bronnen = new Map();
+function bronVan(pad) {
+  if (!bronnen.has(pad)) {
+    let bron = null;
+    try { bron = fs.readFileSync(path.join(WORTEL, pad), 'utf8'); } catch (e) { /* null: onleesbaar */ }
+    bronnen.set(pad, bron);
+  }
+  return bronnen.get(pad);
+}
+
+/* De eigen scripts die een opdracht noemt: het doel, en bij `node --test a b`
+   ook de rest. De require-sluiting volgen we niet: in de lezer van registers
+   (scripts/ci-lokaal.js) is dat geprobeerd en verlaten, omdat een naam dan via
+   een gedeelde bibliotheek of commentaar bij elk doel terechtkomt. */
+function eigenScripts(gat) {
+  const uit = new Set();
+  for (const tekst of [gat.opdracht, gat.opgelost])
+    for (const m of String(tekst || '').matchAll(/(?:^|[\s'"=])((?:scripts|server|test)\/[^\s'"]+\.js)\b/g)) uit.add(m[1]);
+  return [...uit];
+}
+
+/* DE WAARDEN DIE DE RUNNER ALTIJD ZET. GitHub zet ze in elke stap, ook als de
+   YAML ze niet noemt (de lijst "default environment variables" van GitHub
+   Actions), en hier bestaan ze niet: scripts/ci-lokaal.js haalt GITHUB_* en
+   RUNNER_* bovendien uit de shell. Leest een eigen script er een, dan draait
+   het hier een andere tak. scripts/ci-pg-bewijs.js gooit zonder GITHUB_SHA
+   altijd, en telde toch als lokaal: werkstroom.js zag alleen `${{` en
+   `$GITHUB_` in de YAML, en niet wat het script zelf leest.
+   Niet in de lijst: GITHUB_TOKEN (zet de runner niet vanzelf; staat hij in de
+   YAML, dan is het een geheim) en RUNNER_DEBUG (alleen bij debuglogging). Een
+   eigen naam als RUNNER_SHA hoort er ook niet bij: die zet de werkstroom, en
+   dan staat hij in de stapomgeving. Alleen CI mag de stap zelf overschrijven;
+   een standaardnaam met GITHUB_ of RUNNER_ ervoor kan een werkstroom niet
+   zetten, dus die telt ook als hij in de YAML staat. */
+const RUNNER_STANDAARD = new Set(['CI', 'GITHUB_ACTION', 'GITHUB_ACTION_PATH',
+  'GITHUB_ACTION_REPOSITORY', 'GITHUB_ACTIONS', 'GITHUB_ACTOR', 'GITHUB_ACTOR_ID', 'GITHUB_API_URL',
+  'GITHUB_BASE_REF', 'GITHUB_ENV', 'GITHUB_EVENT_NAME', 'GITHUB_EVENT_PATH', 'GITHUB_GRAPHQL_URL',
+  'GITHUB_HEAD_REF', 'GITHUB_JOB', 'GITHUB_OUTPUT', 'GITHUB_PATH', 'GITHUB_REF', 'GITHUB_REF_NAME',
+  'GITHUB_REF_PROTECTED', 'GITHUB_REF_TYPE', 'GITHUB_REPOSITORY', 'GITHUB_REPOSITORY_ID',
+  'GITHUB_REPOSITORY_OWNER', 'GITHUB_REPOSITORY_OWNER_ID', 'GITHUB_RETENTION_DAYS', 'GITHUB_RUN_ATTEMPT',
+  'GITHUB_RUN_ID', 'GITHUB_RUN_NUMBER', 'GITHUB_SERVER_URL', 'GITHUB_SHA', 'GITHUB_STEP_SUMMARY',
+  'GITHUB_TRIGGERING_ACTOR', 'GITHUB_WORKFLOW', 'GITHUB_WORKFLOW_REF', 'GITHUB_WORKFLOW_SHA',
+  'GITHUB_WORKSPACE', 'RUNNER_ARCH', 'RUNNER_ENVIRONMENT', 'RUNNER_NAME', 'RUNNER_OS', 'RUNNER_TEMP',
+  'RUNNER_TOOL_CACHE']);
+function runnerwaardeVan(gat) {
+  const uit = new Set();
+  for (const pad of eigenScripts(gat))
+    for (const naam of omgevingsNamen(bronVan(pad) || ''))
+      if (RUNNER_STANDAARD.has(naam) && !(/^CI$/.test(naam) && Object.prototype.hasOwnProperty.call(gat.env || {}, naam))) uit.add(naam);
+  return [...uit].sort();
+}
+
 let scriptsCache = null;
 function pakketScripts() {
   if (!scriptsCache) scriptsCache = JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8')).scripts || {};
@@ -577,6 +662,7 @@ function poortenVanDoc(ws) {
         gat.herleiding = herleidingVan(ws, jobs, jobId, stap, gat.env, opdracht);
         const herleid = new Set(gat.herleiding.map(h => h.naam));
         gat.voorzieningen = gat.soort === 'toets' ? voorzieningen(gat, browser) : [];
+        gat.runnerwaarde = gat.soort === 'toets' ? runnerwaardeVan(gat) : [];
         gat.artefact = artefact;
         gat.actieUitvoer = [...actieUitvoer].find(pad => actiepadGebruikt(gat, pad)) || null;
         const envWaarden = Object.values(gat.env);
@@ -588,8 +674,9 @@ function poortenVanDoc(ws) {
            `if`-expressie zelf is geen reden om een zelfstandig draaibare poort
            weg te laten. */
         gat.ketenwaarde = KETENWAARDE.test(opdracht) || onopgelosteOmgeving;
-        // Alleen de opdracht verdelen lost een ontbrekende stapomgeving niet op.
-        gat.verdeeld = alleenVerdeeld(opdracht) && !onopgelosteOmgeving;
+        /* Alleen de opdracht verdelen lost een ontbrekende stapomgeving niet op,
+           en een script dat zelf een runnerwaarde leest evenmin. */
+        gat.verdeeld = alleenVerdeeld(opdracht) && !onopgelosteOmgeving && !gat.runnerwaarde.length;
         uit.push(gat);
       }
     }
@@ -624,6 +711,9 @@ function oordeel(gat) {
       : 'de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling' };
   if (SHELLVARIABELE.test(gat.opdracht))
     return { lokaal: false, soortReden: 'variabele', reden: 'de opdracht leunt op een variabele uit een eerdere stap' };
+  if ((gat.runnerwaarde || []).length)
+    return { lokaal: false, soortReden: 'runnerwaarde', reden: 'het script leest zelf ' + gat.runnerwaarde.join(', ') +
+      ', een waarde die de runner in elke stap zet en die hier niet bestaat; zonder die waarde is het een ANDERE handeling' };
   return { lokaal: true, soortReden: null, reden: null };
 }
 
@@ -642,5 +732,6 @@ function stapOmgeving(gat) {
   return uit;
 }
 
-module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan,
-  werkstromen, poorten, poortenVan, oordeel, alleenVerdeeld, stapOmgeving, HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };
+module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan, pakketScripts,
+  werkstromen, poorten, poortenVan, oordeel, alleenVerdeeld, stapOmgeving, omgevingsNamen, RUNNER_STANDAARD,
+  HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };

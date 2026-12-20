@@ -492,6 +492,68 @@ test('de echte keten: de norm na de storm wacht op zijn producent, de norm van c
   assert.equal(m.lokaal, true, 'norm.js blijft lokaal via ci.yml');
 });
 
+/* EEN WAARDE DIE DE RUNNER ZET EN DE YAML NIET NOEMT. release-image.yml:106
+   draait `node scripts/ci-pg-bewijs.js`, zonder `${{` en zonder $GITHUB_ in de
+   opdracht. Het script leest zelf GITHUB_SHA, en die zet de runner in elke
+   stap. Hier bestaat hij niet, dus het script gooit hier altijd, en toch stond
+   de rij op "draait" en telde het Releasebewijs als lokaal. */
+test('een script dat zelf een waarde van de runner leest, draait hier niet: het PostgreSQL-bewijs van de release', () => {
+  const rijen = lokaal.plan({ alle: true, gedekt: new Set() });
+  const pg = rijen.filter(r => r.doel === 'scripts/ci-pg-bewijs.js');
+  assert.deepEqual(pg.map(r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.stand), ['release-image.yml:106 niet-lokaal']);
+  assert.deepEqual(pg[0].gat.runnerwaarde, ['GITHUB_SHA']);
+  assert.equal(W.oordeel(pg[0].gat).soortReden, 'runnerwaarde');
+  assert.match(pg[0].waarom, /GITHUB_SHA/);
+  /* De andere handeling zelf: zonder de runnerwaarde gooit het script altijd. */
+  const r = lokaal.draai({ opdracht: 'node scripts/ci-pg-bewijs.js', omgeving: {} });
+  assert.equal(r.ok, false);
+  assert.match(r.uit, /volledige kandidaatcommit/);
+  const m = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen)
+    .find(x => x.doel === 'scripts/ci-pg-bewijs.js');
+  assert.equal(m.lokaal, false, 'het Releasebewijs van de PostgreSQL-bytes draait alleen in de keten');
+  /* De native kandidaat zet de run van de runner in zijn manifest; hier zou hij
+     een ander pakket bouwen (buildId local-..., repository en workflow null). */
+  const nativ = rijen.find(r => r.gat.werkstroom === 'release-native.yml' && r.doel === 'scripts/native-release.js' && / build /.test(r.opdracht));
+  assert.equal(nativ.stand, 'niet-lokaal');
+  assert.deepEqual(nativ.gat.runnerwaarde, ['GITHUB_REPOSITORY', 'GITHUB_RUN_ATTEMPT', 'GITHUB_RUN_ID', 'GITHUB_WORKFLOW_REF']);
+});
+
+test('een runnerwaarde maakt van een matrix geen lokale vorm, en een gewoon script raakt ze niet', () => {
+  const map = fixtureMap({ 'm.yml': ['on:', '  pull_request:', 'jobs:', '  m:', '    steps:',
+    '      - run: node scripts/ci-pg-bewijs.js --deel=${{ matrix.deel }}',
+    '      - run: node scripts/check.js --deel=${{ matrix.deel }}'] });
+  try {
+    const rijen = lokaal.plan({ map, gedekt: new Set() });
+    const pg = rijen.find(r => r.doel === 'scripts/ci-pg-bewijs.js');
+    assert.equal(pg.gat.verdeeld, false, 'een script dat de runner leest, is niet alleen verdeeld');
+    assert.equal(pg.stand, 'niet-lokaal');
+    assert.equal(pg.herleid, false, 'geen vertaling naar het hele doel in een keer');
+    const check = rijen.find(r => r.doel === 'scripts/check.js');
+    assert.deepEqual(check.gat.runnerwaarde, []);
+    assert.equal(check.stand, 'draait');
+    assert.equal(check.herleid, true, 'de gewone matrixvertaling blijft');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* EEN SAMENGESTELD npm-SCRIPT ALS PRODUCENT. `npm run afbouw:software` is een
+   `&&`-reeks die met `npm test` begint, en `npm test` schrijft SUITE.json. De
+   producentregel kende alleen een schrijver met een eigen script als doel, dus
+   een lezer van SUITE.json na de afbouw wachtte nergens op. */
+test('een samengesteld npm-script schrijft wat zijn delen schrijven: de afbouw schrijft SUITE.json', () => {
+  const map = fixtureMap({ 'reeks.yml': ['on:', '  pull_request:', 'jobs:', '  reeks:', '    steps:',
+    '      - run: npm run afbouw:software', '        env:', '          DATABASE_URL: postgresql://127.0.0.1:1/rtgtest',
+    '      - run: npm run versheid'] });
+  try {
+    const rijen = lokaal.plan({ map, gedekt: new Set() });
+    const afbouw = rijen.find(r => r.opdracht === 'npm run afbouw:software');
+    assert.equal(afbouw.gat.samengesteld, true);
+    assert.equal(afbouw.stand, 'voorziening', 'zonder bereikbare PostgreSQL draait de afbouw hier niet');
+    const versheid = rijen.find(r => r.doel === 'scripts/versheid.js');
+    assert.equal(versheid.stand, 'voorziening', String(versheid.waarom));
+    assert.deepEqual(versheid.producent.map(p => [p.rij, p.registers.includes('SUITE.json')]), [['reeks.yml:6', true]]);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* In de keten heeft de runner geen database, geen opslagkeuze en geen poort
    van een ontwikkelaar. Hier erfde elke poort de shell: een DATABASE_URL
    daarin liet een poort die de keten op SQLite draait hier op PostgreSQL

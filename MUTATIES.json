@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T16:09:57.397Z",
-    "commit": "e03527a83",
+    "op": "2026-12-20T16:48:13.543Z",
+    "commit": "ef694073a",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -6728,11 +6728,19 @@
         "testSha256": "ed7134206454952b41fa8c2b1f0cde395d88645ef9d7b1814e35d657d7aaf624"
       }
     },
+    "facturatie-plan.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/facturatie/plan.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "facturatie.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5,
+      "gezakt": 6,
       "scherp": "gezakt"
     },
     "factuur-afwikkeling.test.js": {
@@ -13041,7 +13049,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 4,
+      "gezakt": 5,
       "scherp": "gezakt"
     },
     "marketing-draaiboeken.test.js": {
@@ -13052,12 +13060,20 @@
       "gezakt": 1,
       "geprobeerd": 7
     },
+    "marketing-finance-ochtend.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/finance-ochtend.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "marketing-finance.test.js": {
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/marketing/finance.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 4,
+      "gezakt": 5,
       "geprobeerd": 1
     },
     "marketing-kern.test.js": {
@@ -13096,7 +13112,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 14,
+      "gezakt": 15,
       "scherp": "gezakt"
     },
     "marketing-support.test.js": {

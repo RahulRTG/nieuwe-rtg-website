@@ -1,8 +1,8 @@
-'use strict';
 /* Echte native SQLite-KV en ledger, met verse childworkers. Dit bewijst de
    lokale broncontrole en vrijgave van sloten; geen historische restauratie,
    PG, capaciteit over processen, crash of overige interne schrijvers.
    Alleen de topup-interleavings gebruiken een expliciete read-hook. */
+'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

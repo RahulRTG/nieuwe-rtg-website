@@ -330,8 +330,10 @@ function schermenVanKeten(tekst, ronde) {
    Alleen WAAR iets ligt verschilt. Het journaal van een been staat waar de
    download het neerlegt (RTG_ROUTELOG; in de keten de werkmap van de runner),
    de duurmeting in een eigen, nieuw bestand (RTG_TOETSDUUR), de lcov van
-   --dekking in een eigen map van de ronde, en de attributie gaat met --naar
-   naar de ronde in plaats van in de repository. Een `touch` van het journaal
+   --dekking in de werkruimte van het been (<ronde>/werkruimte/<been>, met
+   daarin het pad dat ci.yml het been geeft, zoals `dekking` in de werkmap van
+   de runner), en de attributie gaat met --naar naar de ronde in plaats van in
+   de repository. `benen` zegt per been waar die werkruimte is. Een `touch` van het journaal
    na de toetsen staat hier als eigen stap, met dezelfde regel: een ijking die
    geen server start, levert zo eerlijk een leeg journaal. De rest van dat blok
    (de lcov hernoemen voor zijn upload, de gezakte toetsen nog eens tonen) is
@@ -413,7 +415,7 @@ function toetsenVanKeten(tekst, ronde) {
   const wachtV = [].concat(V.needs || []);
   if (!makers.length || new Set(makers.map(m => m.job)).size !== makers.length || makers.some(m => !wachtV.includes(m.job)))
     weiger('niet elk journaal onder ' + d.pattern + ' komt van een eigen job waar ' + toets.job + ' op wacht');
-  const stappen = [], duren = [], duurmetingen = [];
+  const stappen = [], duren = [], duurmetingen = [], benenUit = [];
   for (const job of wachtV) {
     const gaten = poorten.filter(g => g.job === job && g.doel === TESTDRAAIER);
     const maker = makers.find(m => m.job === job);
@@ -443,12 +445,16 @@ function toetsenVanKeten(tekst, ronde) {
       const { args, env } = draaien[i];
       if ((b.voorzieningen || []).length || b.werkmap) weiger(b.opdracht + ' vraagt een voorziening of een eigen werkmap, en de testlaag eist niets');
       const id = [job, ...Object.values(b.been || {})].join('-');
+      const werkruimte = path.join(ronde, 'werkruimte', id);
+      let dekking = null;
       const woorden = args.map(a => {
         if (!a.startsWith('--dekking')) return a;
-        if (!/^--dekking=[\w-][\w.-]*$/.test(a)) weiger(a + ' is geen map voor de dekking');
-        vers.add(path.join(ronde, a.slice(10)));
-        return '--dekking=' + path.join(ronde, a.slice(10), id);
+        if (!/^--dekking=[\w-][\w.-]*$/.test(a) || dekking !== null) weiger(a + ' is geen map voor de dekking, of niet de enige');
+        vers.add(path.join(ronde, 'werkruimte'));
+        dekking = a.slice(10);
+        return '--dekking=' + path.join(werkruimte, dekking);
       });
+      benenUit.push({ job, been: b.been || null, id, stap: g.stap, opdracht: b.opdracht, werkruimte, dekking });
       const journaal = maker ? path.join(ronde, d.path, namen[i], pad) : path.join(ronde, 'losse-journalen', id, '.routejournaal');
       const duur = path.join(ronde, 'toetsduur', id + '.toetsduur');
       vers.add(path.join(ronde, 'toetsduur'));
@@ -467,7 +473,7 @@ function toetsenVanKeten(tekst, ronde) {
   const metingen = meters.sort((a, b) => a.g.regel - b.g.regel).map(m => [path.basename(m.g.doel, '.js'), [NODE, [m.g.doel,
     ...m.lees.flatMap(p => ['--lees', lokaalVan(p)]),
     ...(m.schrijf ? ['--schrijf', '--naar', attributie] : [])], W.stapOmgeving(m.g)], gelijkAan(m.g)]);
-  return { vers: [...vers], stappen, duren, duurmetingen, journaal: samengevoegd,
+  return { vers: [...vers], stappen, duren, duurmetingen, benen: benenUit, journaal: samengevoegd,
     meters: { vers: [attributie], stappen: metingen, job: J, journalen: Object.fromEntries([...bronnen.keys()].map(p => [p, lokaalVan(p)])) } };
 }
 /* DE POSTGRESQL-TOETSEN IN DE VORM VAN DE KETEN (eigenaarsbesluit D6, 20

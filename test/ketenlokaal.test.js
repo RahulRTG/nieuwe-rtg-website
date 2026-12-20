@@ -784,7 +784,7 @@ test('de Slotsuite: de testsuite is de vorm van ci.yml, elk been met zijn argume
     assert.ok(p.startsWith(ronde + path.sep), p + ' staat in de ronde');
     assert.equal(fs.existsSync(p), false, p + ' is nieuw');
   }
-  for (const p of ['routejournalen', 'routejournaal.log', 'toetsduur']) assert.ok(laag.vers.includes(path.join(ronde, p)), p + ' is vers');
+  for (const p of ['routejournalen', 'routejournaal.log', 'toetsduur', 'werkruimte']) assert.ok(laag.vers.includes(path.join(ronde, p)), p + ' is vers');
 
   const lcov = new Set();
   let gezien = 0;
@@ -807,11 +807,15 @@ test('de Slotsuite: de testsuite is de vorm van ci.yml, elk been met zijn argume
       const [, [cmd, args, env, werkmap]] = laag.stappen[i];
       assert.equal(cmd, process.execPath);
       assert.equal(werkmap, undefined, 'het been draait in de repository, zoals in de keten in de checkout');
-      const terug = args.map(a => a.startsWith('--dekking=') ? '--dekking=' + path.relative(ronde, path.dirname(a.slice(10))) : a);
+      /* De lcov schrijft het been in zijn eigen werkruimte, op het pad dat
+         ci.yml hem geeft: daar hernoemt de keten hem, en daar haalt de upload
+         hem op. */
+      const werkruimte = path.join(ronde, 'werkruimte', job + '-' + k);
+      const terug = args.map(a => a.startsWith('--dekking=') ? '--dekking=' + path.relative(werkruimte, a.slice(10)) : a);
       assert.equal(['npm', 'run', 'test:deel', '--', ...terug.slice(1)].join(' '), run[1].split('${{ matrix.' + sleutel + ' }}').join(k),
         job + '-' + k + ': de argumenten van ci.yml');
       for (const a of args.filter(x => x.startsWith('--dekking='))) {
-        assert.ok(laag.vers.includes(path.dirname(a.slice(10))) && !lcov.has(a), job + '-' + k + ': een eigen lcov-map in een verse map');
+        assert.ok(a.slice(10).startsWith(werkruimte + path.sep) && !lcov.has(a), job + '-' + k + ': een eigen lcov-map in de werkruimte van het been, in een verse map');
         lcov.add(a);
       }
       const { RTG_ROUTELOG: journaal, RTG_TOETSDUUR: duur, ...rest } = env;
@@ -991,7 +995,8 @@ test('de testlaag weigert wat hij niet als de keten kan draaien', () => {
     ['een been met een database', metScherfEnv('DATABASE_URL: postgres://x@localhost/x'), /voorziening/],
     ['een ketenwaarde in een been', metScherfEnv('RTG_SHA: ${{ github.sha }}'), /kan hier niet draaien/],
     ['een dekking buiten de werkmap', vervang('--dekking=dekking 2>&1 | tee -a /tmp/scherf.log', '--dekking=../dekking 2>&1 | tee -a /tmp/scherf.log'), /geen map voor de dekking/],
-    ['een argument dat geen kaal woord is', vervang('--dekking=dekking 2>&1 | tee -a /tmp/scherf.log', '--dekking=dekking --x=a,b 2>&1 | tee -a /tmp/scherf.log'), /geen kale aanroep/]
+    ['een argument dat geen kaal woord is', vervang('--dekking=dekking 2>&1 | tee -a /tmp/scherf.log', '--dekking=dekking --x=a,b 2>&1 | tee -a /tmp/scherf.log'), /geen kale aanroep/],
+    ['twee mappen voor de dekking', vervang('--dekking=dekking 2>&1 | tee -a /tmp/scherf.log', '--dekking=dekking --dekking=ander 2>&1 | tee -a /tmp/scherf.log'), /niet de enige/]
   ]) assert.throws(() => slot.toetsenVanKeten(tekst, ronde), fout, naam);
 });
 

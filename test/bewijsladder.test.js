@@ -324,6 +324,96 @@ test('het profiel is wat de harde lagen van de Slotsuite eisen, en het staat in 
   assert.deepEqual(inhoud.telling, uit.telling);
 });
 
+/* ============================================================================
+   LOOPT HET REGISTER ACHTER? (stap 13 van de mijlpaal, 20 december 2026)
+
+   scripts/norm.js leest telling.alleenKeten en telling.deelsLokaalRijen uit
+   BEWIJSLADDER.json voor zijn ratels. --controle keek alleen of de restbak was
+   gegroeid, en dan kon het register 21 zeggen terwijl een verse meting 23 gaf.
+   Nu gaat de hele telling tegen een verse meting, en het profiel van het stempel
+   tegen dat van de Slotsuite. Dat het getal niet van de machine afhangt, bewaken
+   de twee toetsen van het profiel hierboven; daarom heet een verschil hier "het
+   register loopt achter" en niet "een andere machine".
+   ========================================================================== */
+const ladder = require('../scripts/bewijsladder');
+const SCRIPT = require('node:path').join(__dirname, '..', 'scripts', 'bewijsladder.js');
+const versRegister = uit => JSON.parse(JSON.stringify(ladder.registerInhoud(uit, { commit: 'abc1234', op: '2026-12-20T00:00:00.000Z' })));
+
+test('--controle: een register met een ander getal of een ander profiel loopt achter', () => {
+  const uit = meet();
+  assert.deepEqual(ladder.controle(uit, versRegister(uit)), { register: true, gegroeid: [], profiel: null, telling: [] });
+
+  const lager = versRegister(uit);
+  lager.telling.alleenKeten -= 2;
+  assert.deepEqual(ladder.controle(uit, lager).telling,
+    [{ sleutel: 'alleenKeten', register: uit.telling.alleenKeten - 2, vers: uit.telling.alleenKeten }]);
+
+  /* Een sleutel die het register nog niet draagt, en een die de meter niet meer kent. */
+  const oud = versRegister(uit);
+  delete oud.telling.deelsLokaalRijen;
+  oud.telling.weg = 1;
+  assert.deepEqual(ladder.controle(uit, oud).telling.map(v => [v.sleutel, v.register, v.vers]),
+    [['deelsLokaalRijen', undefined, uit.telling.deelsLokaalRijen], ['weg', 1, undefined]]);
+
+  /* Een stempel zonder profiel is van voor D1, een ander profiel is een besluit:
+     allebei achter, ook als het getal toevallig gelijk is. */
+  const zonder = versRegister(uit);
+  delete zonder.stempel.profiel;
+  assert.deepEqual(ladder.controle(uit, zonder).profiel, { register: null, vers: uit.profiel });
+  const ander = versRegister(uit);
+  ander.stempel.profiel.aanwezig = ander.stempel.profiel.aanwezig.filter(n => n !== 'docker');
+  assert.deepEqual(ladder.controle(uit, ander).profiel.register.aanwezig, uit.profiel.aanwezig.filter(n => n !== 'docker'));
+  assert.deepEqual(ladder.controle(uit, ander).telling, []);
+
+  /* De restbak, zoals eerst, en geen register is geen register. */
+  const meer = { ...uit, zonderTrede: [{ doel: 'scripts/nieuw.js', keten: ['ci.yml'], lokaal: false }] };
+  assert.deepEqual(ladder.controle(meer, versRegister(uit)).gegroeid.map(z => z.doel), ['scripts/nieuw.js']);
+  assert.equal(ladder.controle(uit, null).register, false);
+});
+
+test('--controle zakt op een register dat achterloopt, en zegt per verschil wat er staat', t => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { spawnSync } = require('node:child_process');
+  const map = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'rtg-bewijsladder-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  const uit = meet();
+  const schrijf = (naam, wijzig) => {
+    const j = versRegister(uit);
+    wijzig(j);
+    fs.writeFileSync(path.join(map, naam), JSON.stringify(j));
+    return path.join(map, naam);
+  };
+  const draai = pad => spawnSync(process.execPath, [SCRIPT, '--controle', '--tegen', pad], { encoding: 'utf8' });
+
+  const n = uit.telling.alleenKeten;
+  const achter = draai(schrijf('achter.json', j => { j.telling.alleenKeten = n - 2; delete j.stempel.profiel; }));
+  assert.equal(achter.status, 1, 'een register van ' + (n - 2) + ' bij een verse meting van ' + n + ' gaat door:\n' + achter.stdout + achter.stderr);
+  assert.match(achter.stderr, new RegExp('^achter\\.json loopt achter op telling\\.alleenKeten \\(' + (n - 2) + ' vastgelegd, ' + n + ' gemeten\\)$', 'm'));
+  assert.match(achter.stderr, /^achter\.json loopt achter op het profiel \(\(ontbreekt\) vastgelegd, .*docker.* gemeten\)/m);
+  assert.match(achter.stderr, /^draai: npm run bewijsladder:vast/m, 'registerklopt toont deze regel; zonder hem weet de lezer niet wat te doen');
+
+  const vers = draai(schrijf('vers.json', () => {}));
+  assert.equal(vers.status, 0, vers.stdout + vers.stderr);
+  assert.match(vers.stdout, /klopt met de keten en met vers\.json/);
+
+  const geen = draai(path.join(map, 'bestaat-niet.json'));
+  assert.equal(geen.status, 1);
+  assert.match(geen.stderr, /Geen bestaat-niet\.json om tegen te vergelijken -- draai: npm run bewijsladder:vast/);
+});
+
+/* DE ECHTE CONTROLE. Dit bestand draagt @rtg-registercontrole, dus
+   scripts/registerklopt.js start hem, en daarmee de stap `registers` van
+   pr:ready:voorbereiding (scripts/lib/pr-voorbereiding.js). Zakt hij, dan noemt
+   de melding elke sleutel met "loopt achter" en de opdracht met "draai: npm
+   run": precies de regels die registerklopt de lezer laat zien. */
+test('BEWIJSLADDER.json is wat een verse meting zegt (npm run bewijsladder:controle)', () => {
+  assert.ok(require('../scripts/registerklopt').vind().includes(require('node:path').basename(__filename)),
+    'registerklopt start dit bestand niet; dan draait deze controle niet voor een PR');
+  const r = require('node:child_process').spawnSync(process.execPath, [SCRIPT, '--controle'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+});
+
 /* De deltapoort is hier lokaal alleen in de herleide vorm, en alleen omdat het
    profiel origin/main en een schone checkout heeft. Haal een van beide uit wat
    de Slotsuite eist, en hij is het niet meer: de voorziening ontbreekt, en dan

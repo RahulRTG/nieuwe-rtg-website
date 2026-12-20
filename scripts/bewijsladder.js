@@ -49,7 +49,8 @@
      node scripts/bewijsladder.js              de tabel
      node scripts/bewijsladder.js --json
      node scripts/bewijsladder.js --vastleggen  schrijft BEWIJSLADDER.json
-     node scripts/bewijsladder.js --controle    zakt op een gegroeide restbak
+     node scripts/bewijsladder.js --controle    zakt op een gegroeide restbak, en op een
+                                                register dat achterloopt op een verse meting
    ========================================================================== */
 
 const fs = require('fs');
@@ -643,7 +644,38 @@ function registerInhoud(uitslag, stempel) {
   return Object.assign({ stempel: Object.assign({}, stempel, { profiel }) }, rest);
 }
 
-module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, registerInhoud, kwalificatieRoute };
+/* LOOPT HET REGISTER ACHTER? (stap 13 van de mijlpaal, 20 december 2026)
+
+   --controle keek eerst alleen of de restbak was gegroeid. Dan kon
+   BEWIJSLADDER.json 21 zeggen terwijl een verse meting 23 gaf, en
+   scripts/norm.js leest juist dat getal voor de ratel op bewijsAlleenKeten (en
+   deelsLokaalRijen voor bewijsDeelsLokaalRijen): een register dat achterloopt,
+   zet die ratels op een getal dat de code niet meer heeft, en niemand ziet het.
+   Nu gaat de hele telling tegen een verse meting, en het profiel ook.
+
+   Dat kan pas sinds het referentieprofiel (D1): het getal hangt niet meer af van
+   wat er op deze machine staat, dus een verschil is het register en niet de
+   machine. Een ander profiel is een besluit (een harde laag van de Slotsuite
+   eist iets anders), en dan loopt het register ook achter: zijn getal geldt
+   voor het profiel in zijn stempel. Een stempel zonder profiel is van voor D1.
+
+   Geen oordeel hier, alleen de verschillen: `register` false als er niets te
+   lezen was, `gegroeid` de doelen zonder sport die het register niet kende,
+   `profiel` en `telling` wat er staat tegen wat er gemeten is. */
+function controle(uitslag, oud) {
+  if (!oud) return { register: false, gegroeid: [], profiel: null, telling: [] };
+  const gegroeid = uitslag.zonderTrede.filter(z => !(oud.zonderTrede || []).some(o => o.doel === z.doel));
+  const was = (oud.stempel || {}).profiel || null;
+  const zelfde = !!was && was.soort === uitslag.profiel.soort &&
+    JSON.stringify(was.aanwezig) === JSON.stringify(uitslag.profiel.aanwezig);
+  const t = oud.telling || {};
+  const telling = [...new Set(Object.keys(uitslag.telling).concat(Object.keys(t)))]
+    .filter(k => t[k] !== uitslag.telling[k]).map(k => ({ sleutel: k, register: t[k], vers: uitslag.telling[k] }));
+  return { register: true, gegroeid, profiel: zelfde ? null : { register: was, vers: uitslag.profiel }, telling };
+}
+
+module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, registerInhoud, kwalificatieRoute,
+  controle };
 
 /* ==========================================================================
    DE UITVOER
@@ -659,19 +691,38 @@ if (require.main === module) {
   if (argv.includes('--json')) { console.log(JSON.stringify(uitslag, null, 2)); return; }
 
   if (argv.includes('--controle')) {
+    /* --tegen <pad> leest een ander register, voor test/bewijsladder.test.js; het
+       echte blijft het standaardpad. Lezen, nooit schrijven. */
+    const i = argv.indexOf('--tegen');
+    if (i >= 0 && !argv[i + 1]) { console.error('--tegen vraagt het pad van een register.'); process.exitCode = 2; return; }
+    const pad = i >= 0 ? path.resolve(argv[i + 1]) : REGISTER;
+    const naam = path.basename(pad);
     let oud = null;
-    try { oud = JSON.parse(fs.readFileSync(REGISTER, 'utf8')); } catch (e) { if (!e || e.code !== 'ENOENT') throw e;}
-    if (!oud) { console.error('Geen BEWIJSLADDER.json om tegen te vergelijken -- draai `npm run bewijsladder:vast`.'); process.exitCode = 1; return; }
-    const gegroeid = uitslag.zonderTrede.filter(z => !(oud.zonderTrede || []).some(o => o.doel === z.doel));
-    if (gegroeid.length) {
-      console.error('De keten draait bewijs dat op geen enkele sport staat (' + gegroeid.length + '):');
-      for (const z of gegroeid) console.error('  - ' + z.doel + '  [' + z.keten.join(', ') + ']');
-      console.error('\nGeef het een sport in scripts/bewijsladder.js, of leg uit waarom het er geen heeft.');
+    try { oud = JSON.parse(fs.readFileSync(pad, 'utf8')); } catch (e) { if (!e || e.code !== 'ENOENT') throw e;}
+    const c = controle(uitslag, oud);
+    if (!c.register) { console.error('Geen ' + naam + ' om tegen te vergelijken -- draai: npm run bewijsladder:vast'); process.exitCode = 1; return; }
+    if (c.gegroeid.length) {
+      console.error('De keten draait bewijs dat op geen enkele sport staat (' + c.gegroeid.length + '):');
+      for (const z of c.gegroeid) console.error('  - ' + z.doel + '  [' + z.keten.join(', ') + ']');
+      console.error('\nGeef het een sport in scripts/bewijsladder.js, of leg uit waarom het er geen heeft.\n');
       process.exitCode = 1;
-      return;
     }
-    console.log('De bewijsladder klopt met de keten: ' + uitslag.telling.mechanismen + ' mechanismen op ' +
-      uitslag.telling.sporten + ' sporten, ' + uitslag.zonderTrede.length + ' zonder sport (ongewijzigd).');
+    /* Elke regel draagt "loopt achter": scripts/registerklopt.js toont alleen de
+       regels met dat merk of met "draai: npm run", en dan hoort elk verschil er
+       te staan en niet alleen de kop. */
+    const toon = w => w === undefined || w === null ? '(ontbreekt)' : typeof w === 'object' ? (w.aanwezig || []).join(', ') : String(w);
+    if (c.profiel) console.error(naam + ' loopt achter op het profiel (' + toon(c.profiel.register) + ' vastgelegd, ' +
+      toon(c.profiel.vers) + ' gemeten): het getal geldt voor het profiel in het stempel');
+    for (const v of c.telling) console.error(naam + ' loopt achter op telling.' + v.sleutel + ' (' + toon(v.register) + ' vastgelegd, ' +
+      toon(v.vers) + ' gemeten)');
+    if (c.profiel || c.telling.length) {
+      console.error('draai: npm run bewijsladder:vast op een schone boom, en commit het register.');
+      process.exitCode = 1;
+    }
+    if (process.exitCode) return;
+    console.log('De bewijsladder klopt met de keten en met ' + naam + ': ' + uitslag.telling.mechanismen + ' mechanismen op ' +
+      uitslag.telling.sporten + ' sporten, ' + uitslag.zonderTrede.length + ' zonder sport, ' + uitslag.telling.alleenKeten +
+      ' alleen in de keten, op het profiel ' + uitslag.profiel.aanwezig.join(', ') + ' (ongewijzigd).');
     return;
   }
 

@@ -163,6 +163,28 @@ test('een herleide rij telt als lokaal, en het mechanisme noemt de vorm', t => {
   assert.match(uit.grens, /herleiding/);
 });
 
+/* EEN DOEL VAN DE SLOTSUITE DRAAIT HIER AL ONHERLEID. Draait de lokale keten
+   het daarnaast ook in een herleide vorm, dan is het niet UITSLUITEND zo
+   lokaal: de Slotsuite draait de gewone vorm. `herleid` telt het dus niet. */
+test('een doel van de Slotsuite met ook een herleide rij, is niet alleen herleid lokaal', t => {
+  const suite = new Set();
+  for (const laag of require('../scripts/slotsuite.js').LAGEN) for (const stap of laag.stappen || []) {
+    const js = ((stap[1] && stap[1][1]) || []).find(a => typeof a === 'string' && a.endsWith('.js'));
+    if (js) suite.add(js.replace(/^\.\//, ''));
+  }
+  const plan = t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => []);
+  const doel = meet().sporten.flatMap(s => s.mechanismen).map(m => m.doel).find(d => suite.has(d));
+  assert.ok(doel, 'een doel van de Slotsuite staat op een sport');
+  const h = { naam: 'RTG_BASIS', atoom: '${{ github.event.pull_request.base.sha }}', waarde: '', vorm: 'workflow_dispatch' };
+  plan.mock.mockImplementation(() => [{ doel, stand: 'draait', gat: { werkstroom: 'ci.yml', regel: 639, herleiding: [h] } }]);
+  const uit = meet();
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
+  assert.equal(m.lokaal, true);
+  assert.equal(m.herleiding.length, 1, 'de herleide rij staat erbij');
+  assert.equal(m.alleenHerleid, false, doel + ' draait in de Slotsuite ook onherleid');
+  assert.equal(uit.telling.herleid, 0);
+});
+
 /* Hier stond eerst een vroege terugkeer als de deltapoort niet lokaal was.
    Daarmee slaagde de toets ook op een werkstroom.js zonder herleiding en op een
    machine zonder origin/main, en bewaakte hij in die gevallen niets. Nu: staat
@@ -187,6 +209,21 @@ test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbi
   }
   assert.equal(m.alleenHerleid, true);
   assert.ok(uit.telling.herleid >= 1);
+});
+
+/* HET GETAL HANGT AF VAN DE MACHINE. Zonder origin/main vallen hier drie
+   mechanismen weg, met een vuile boom vier; dan zakt of stijgt alleenKeten
+   zonder dat de keten veranderde. Het profiel staat daarom bij de uitslag, en
+   dus in het register. */
+test('de uitslag zegt op welk profiel van de machine hij gemeten is', () => {
+  const uit = meet();
+  const wortel = require('node:path').join(__dirname, '..');
+  const ref = require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
+    { cwd: wortel, encoding: 'utf8' });
+  assert.deepEqual(uit.profiel, { originMain: ref.status === 0 ? ref.stdout.trim() : null,
+    schoneCheckout: require('../scripts/ci-lokaal').schoneCheckout(wortel).schoon });
+  if (uit.profiel.originMain) assert.match(uit.profiel.originMain, /^[0-9a-f]{40}$/);
+  assert.match(uit.grens, /`profiel`/);
 });
 
 /* DE PARITEIT IS DE HELE REDEN DAT DEZE METER BESTAAT. Zolang dit getal boven

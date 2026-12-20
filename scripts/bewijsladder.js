@@ -435,7 +435,18 @@ function meet() {
     .map(r => ({ doel: r.doel, keten: [...r.keten].sort(), lokaal: !!r.lokaal }))
     .sort((a, b) => a.doel.localeCompare(b.doel));
 
-  return { sporten, zonderTrede,
+  /* HET PROFIEL VAN DEZE MACHINE. `alleenKeten` hangt af van wat hier staat:
+     zonder origin/main vallen de rijen weg die met die ref vergelijken, en met
+     niet-vastgelegd of ongetrackt werk de herleide rijen, de `git diff`-rij en
+     een lezer na een producent (scripts/ci-lokaal.js). Tot er een vast
+     referentieprofiel is, staat het profiel bij de uitslag: anders leest een
+     ander getal van een andere machine als een verandering in de keten. */
+  const ref = require('child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
+    { cwd: WORTEL, encoding: 'utf8', timeout: 30000 });
+  const profiel = { originMain: ref.status === 0 ? String(ref.stdout).trim() : null,
+    schoneCheckout: require('./ci-lokaal.js').schoneCheckout(WORTEL).schoon };
+
+  return { sporten, zonderTrede, profiel,
     /* WAT DIT REGISTER AANTOONT staat er als `uitleg` naast de `grens`, want
        scripts/meetkeuring.js leest ze samen: een uitleg zonder grens leest als
        een dekkende garantie, een grens zonder uitleg zegt niet waarover. */
@@ -453,7 +464,9 @@ function meet() {
       'lokaal per definitie niet draaien. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`. `herleid` telt de mechanismen die ' +
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
-      'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een gestempeld register dat ouder is ' +
+      'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Het getal hangt af van de machine: ' +
+      '`profiel` zegt of origin/main hier stond en of de checkout schoon was, en een ander profiel geeft een ander getal zonder ' +
+      'dat de keten veranderde. Een gestempeld register dat ouder is ' +
       'dan een register dat zijn meter leest (`verouderdTegen`), draagt een sport niet. En er staat met opzet geen samengesteld eindoordeel ' +
       'onder deze tabel (KEURING.md par. 5).',
     telling: {

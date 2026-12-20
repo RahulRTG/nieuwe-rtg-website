@@ -17,7 +17,7 @@ function pasToe(v, r, scho) {
 }
 
 /* Geen uitgang: extern is een concept om zelf te plaatsen, de rest is niet aangesloten. */
-function zonder(v) {
+function zonderUitgang(v) {
   v.uitgevoerd = false;
   v.uitgangReden = v.uitgang === 'extern'
     ? 'concept om zelf te plaatsen; RTG koppelt geen extern platform'
@@ -30,4 +30,4 @@ function wacht(r, klaar) {
   return klaar(r || {});
 }
 
-module.exports = { pasToe, zonder, wacht };
+module.exports = { pasToe, zonderUitgang, wacht };

@@ -139,7 +139,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     v.besluit = { door: wie, op: datum().toISOString() };
     const overdracht = typeof uit[v.uitgang] === 'function' ? uit[v.uitgang] : null;
     const klaar = (r) => {
-      if (r) U.pasToe(v, r, scho); else U.zonder(v);
+      if (r) U.pasToe(v, r, scho); else U.zonderUitgang(v);
       noteer(code, v, 'goedgekeurd', wie);
       save();
       return { ok: true, voorstel: v };

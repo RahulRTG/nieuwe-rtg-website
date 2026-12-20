@@ -134,12 +134,14 @@ module.exports = ({ db, save, crypto, schoon, horeca }) => {
   /* Herken een terugkerende deelnemer aan zijn sleutel. Geeft de rekening en de
      deelnemer, of null -- nooit een half antwoord waarmee de aanroeper alsnog
      iets op de verkeerde rekening zet. */
-  function herken(sleutel) {
+  function herken(sleutel, { betaalbewijs = false } = {}) {
     const h = afdruk(String(sleutel || ''));
     if (!sleutel || String(sleutel).length < 24) return null;
     for (const [zaakcode, doos] of Object.entries(db.data.horeca || {})) {
       for (const r of Object.values(doos.rekeningen || {})) {
-        if (r.status !== 'open') continue;
+        // Geen algemene heropening: alleen de betaalroute kan een betaalde
+        // rekening bereiken. De betaallaag geeft dan uitsluitend eerder bewijs.
+        if (r.status !== 'open' && !(betaalbewijs && r.status === 'betaald')) continue;
         const d = (r.deelnemers || []).find(x => x.hash === h);
         if (d) return { zaakcode, rekening: r, deelnemer: d };
       }

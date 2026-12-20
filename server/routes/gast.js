@@ -11,8 +11,10 @@
    DE POORT IS EEN ACCOUNT PLUS DE TAFELSLEUTEL (eigenaarsbesluit 19 oktober
    2026: gebruiken vraagt een account). Wie de QR scant, maakt in het scherm een
    gratis account en schuift dan aan; hij krijgt een sleutel die bij DEZE open
-   rekening EN bij zijn account hoort. Gaat de rekening dicht, dan is de sleutel
-   niets meer waard; zonder de sessie die aanschoof is hij dat ook niet. Op de
+   rekening EN bij zijn account hoort. Gaat de rekening dicht, dan geeft de
+   sleutel geen tafeltoegang meer. Alleen de betaalroute mag bij een betaalde
+   rekening het eigen voltooide betaalbewijs teruglezen, met een actuele
+   accountsessie van degene die aanschoof. Op de
    rekening staat de codenaam van het account -- nooit een echte naam, nooit een
    ledensleutel (CLAUDE.md, privacy by design).
 
@@ -39,11 +41,14 @@ module.exports = (kern) => {
 
   /* De poort. Hij doet drie dingen tegelijk en dat is met opzet: een handler
      die zelf de sleutel moet opzoeken, is een handler die het een keer vergeet.
-     Wat hier langskomt heeft altijd een zaak, een open rekening en een
-     deelnemer -- of het komt er niet langs. */
+     Wat hier langskomt heeft altijd een zaak, een rekening en een deelnemer.
+     Alleen de betaalroute mag een betaalde rekening bereiken om de bestaande
+     ontvangst te lezen; alle andere routes vereisen een open rekening. */
   function gastAuth(req, res, next) { kern.auth(req, res, () => tafelSleutel(req, res, next)); }
   function tafelSleutel(req, res, next) {
-    const gevonden = sessie.herken((req.body || {}).sleutel);
+    // Express zet route.path vanuit de gemounte route, niet uit de clientbody.
+    const betaalbewijs = req.route?.path === '/api/gast/betaal';
+    const gevonden = sessie.herken((req.body || {}).sleutel, { betaalbewijs });
     if (!gevonden) return res.status(401).json({
       error: 'Deze tafelsessie is niet meer geldig. Scan de QR op tafel opnieuw.', code: 'sessie-weg' });
     // de sleutel hoort bij het account dat aanschoof, en bij geen ander

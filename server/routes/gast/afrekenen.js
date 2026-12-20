@@ -50,7 +50,8 @@ module.exports = (kern) => {
     const b = req.body || {};
     stuur(res, await afrekenlaag.betaal(zaakcode, rekening, deelnemer, {
       wijze: b.wijze, centen: b.centen, kamer: b.kamer,
-      idem: b.idem, apparaat: b.apparaat, folioBoek }));
+      // Ook een headersleutel hoort bij de domeinontvangst, niet een antwoordcache.
+      idem: b.idem == null ? req.get('Idempotency-Key') : b.idem, apparaat: b.apparaat, folioBoek }));
   });
 
   /* ---------- het logboek van deze rekening ----------

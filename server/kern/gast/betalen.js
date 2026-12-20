@@ -44,15 +44,10 @@ module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
 
   /* ---------- afrekenen ---------- */
   async function betaal(zaakcode, rek, deelnemer, { wijze, centen: bedrag, kamer, idem, apparaat, folioBoek }) {
-    const magHet = beleid.magAfrekenen(zaakcode);
-    if (!magHet.mag) return { status: 403, error: magHet.uitleg, code: magHet.code };
-    if (rek.status !== 'open') return { status: 409, error: 'Deze rekening is al ' + rek.status + '.', code: 'gesloten' };
+    const gesloten = () => ({ status: 409, error: 'Deze rekening is al ' + rek.status + '.', code: 'gesloten' });
+    if (!['open', 'betaald'].includes(rek.status)) return gesloten();
 
     const w = String(wijze || '');
-    if (!GASTRAILS.includes(w)) return { status: 501, code: 'rail-ontbreekt',
-      error: 'Vanaf je eigen telefoon kun je hier afrekenen met een cadeaubon, tegoed of op je hotelkamer. ' +
-        'Kaart en online lopen nog via de bediening: vraag om de pin.', rails: GASTRAILS };
-
     // Ook de bestaande keyloze deur bewaart eerst haar lopende opdracht.
     // De interne sleutel is geen client-replaycontract: een volgende keyloze
     // handeling is nieuw, maar mag nooit over een onbesliste betaling heen.
@@ -61,7 +56,18 @@ module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
     const intentie = herhaling.zoek(zaakcode, rek, deelnemer, 'betaal', opdracht,
       { wijze: w, centen: bedrag == null ? null : heleCenten(bedrag),
         kamer: rek.kamer || schoon(kamer, 20) || null, apparaat: apparaat || null });
-    if (intentie.fout || intentie.eerder) return intentie.fout || intentie.eerder;
+    if (intentie.fout) return intentie.fout;
+    // Een eigen voltooide betaling teruglezen doet geen nieuwe boeking. Dat
+    // blijft mogelijk na sluiting of uitschakelen van zelf afrekenen. De
+    // bestaande zoeklaag controleert actor, tafelsleutel en exacte inhoud.
+    if (intentie.eerder?.ok === true) return intentie.eerder;
+    if (rek.status !== 'open') return gesloten();
+    const magHet = beleid.magAfrekenen(zaakcode);
+    if (!magHet.mag) return { status: 403, error: magHet.uitleg, code: magHet.code };
+    if (!GASTRAILS.includes(w)) return { status: 501, code: 'rail-ontbreekt',
+      error: 'Vanaf je eigen telefoon kun je hier afrekenen met een cadeaubon, tegoed of op je hotelkamer. ' +
+        'Kaart en online lopen nog via de bediening: vraag om de pin.', rails: GASTRAILS };
+    if (intentie.eerder) return intentie.eerder;
 
     const open = openstaand(rek);
     if (open <= 0) return { status: 409, error: 'Er staat niets meer open op deze rekening.', code: 'niets-open' };

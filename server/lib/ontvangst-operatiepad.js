@@ -6,6 +6,8 @@ const { isReisketenPad } = require('./idemsleutels-reisketen');
 const paden = new Set([
   // De Experience-broker bezit de ontvangst en hercontroleert context/rechten.
   '/api/experience/intent/execute',
+  // Een gastbetaalbewijs vraagt bij elke herhaling een actuele accountsessie.
+  '/api/gast/betaal',
   '/api/aanmelding/aanvraag', '/api/member/bureau/zaak/open',
   '/api/office/bank/rekening/open', '/api/werkplek/taak',
   '/api/labfonds/scheidsrechter', '/api/office/magnaat/scan',

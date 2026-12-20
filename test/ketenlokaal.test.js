@@ -738,8 +738,13 @@ test('de lokale keten en de ladder: de schermtoetsen gedekt, en hun oordeel telt
   const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
   const e2e = rijen.filter(r => r.doel === 'scripts/e2e.js');
   assert.deepEqual([...new Set(e2e.map(r => r.gat.werkstroom))].sort(), ['ci.yml', 'wacht.yml']);
-  assert.ok(e2e.every(r => r.stand === 'gedekt'), 'de Slotsuite draait de schermtoetsen al, en de keten niet nog eens: ' +
+  /* De benen van ci.yml draait de Slotsuite in hun vorm. De volle ronde van
+     wacht.yml (zonder --deel en zonder RTG_E2E_STRICT) draait zij niet: die
+     vorm is hier een andere handeling, en de ladder zegt dat (lokaalNiet). */
+  const inCi = e2e.filter(r => r.gat.werkstroom === 'ci.yml'), wacht = e2e.filter(r => r.gat.werkstroom === 'wacht.yml');
+  assert.ok(inCi.length && inCi.every(r => r.stand === 'gedekt'), 'de Slotsuite draait de schermtoetsen al, en de keten niet nog eens: ' +
     e2e.map(r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.stand).join(', '));
+  assert.deepEqual(wacht.map(r => [r.stand, r.soortReden]), [['niet-lokaal', 'andere-vorm']]);
   const oordeel = rijen.filter(r => r.doel === 'scripts/schermen.js');
   assert.deepEqual(oordeel.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'artefact']],
     'de lokale keten kan het oordeel zelf niet draaien: zijn journalen komen uit de Slotsuite');
@@ -749,6 +754,8 @@ test('de lokale keten en de ladder: de schermtoetsen gedekt, en hun oordeel telt
   const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
   assert.equal(m('scripts/schermen.js').lokaal, true, 'het oordeel draait in de Slotsuite');
   assert.equal(m('scripts/schermen.js').lokaalNiet, undefined, 'en het mist daar niets van de keten');
+  assert.deepEqual(m('scripts/e2e.js').lokaalNiet.map(x => [x.rij, x.soortReden]), wacht.map(r => ['wacht.yml:' + r.gat.regel, 'andere-vorm']),
+    'de schermtoetsen missen lokaal alleen de volle ronde van wacht.yml');
   /* Zonder de schermlaag draait de lokale keten de schermtoetsen weer zelf, en
      telt alleen het oordeel weer als keten: de daling komt van precies dat. */
   const zonder = ladder.meet({ lagen: LAGEN.filter(l => l !== laag) });
@@ -1305,9 +1312,15 @@ test('de bewijsladder: kwalificatie telt als lokaal, staat als DEELS lokaal en h
   const uit = ladder.meet();
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/kwalificatie.js');
   assert.equal(m.lokaal, true);
-  assert.deepEqual(m.lokaalNiet.map(x => x.rij + ' ' + x.opdracht), kwal.lokaalGrens(WORTEL, { afbouw: true }).map(g =>
-    require('../scripts/lib/werkstroom').poorten().filter(p => p.werkstroom === 'release-image.yml' && p.job === 'image' && p.opdracht === g.opdracht)
-      .map(p => p.werkstroom + ':' + p.regel + ' ' + g.opdracht).join()));
+  /* Wat de lange route niet speelt, en de korte route van kwalificatie-lokaal.yml:
+     die vorm (--lokaal zonder --afbouw) draait de Slotsuite niet. */
+  const kort = require('../scripts/lib/werkstroom').poorten().filter(p => p.werkstroom === 'kwalificatie-lokaal.yml' && p.doel === 'scripts/kwalificatie.js');
+  assert.deepEqual(kort.map(p => p.opdracht), ['node scripts/kwalificatie.js --lokaal']);
+  assert.deepEqual(m.lokaalNiet.map(x => x.rij + ' ' + x.opdracht), kort.map(p => p.werkstroom + ':' + p.regel + ' ' + p.opdracht).concat(
+    kwal.lokaalGrens(WORTEL, { afbouw: true }).map(g =>
+      require('../scripts/lib/werkstroom').poorten().filter(p => p.werkstroom === 'release-image.yml' && p.job === 'image' && p.opdracht === g.opdracht)
+        .map(p => p.werkstroom + ':' + p.regel + ' ' + g.opdracht).join())));
+  assert.equal(m.lokaalNiet[0].soortReden, 'andere-vorm');
   const vorm = new Set(kwal.lokaalPlan(WORTEL, { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' }, { afbouw: true }).map(s => s.argv.slice(0, 3).join(' ')));
   const rijen = require('../scripts/ci-lokaal').plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
   for (const r of rijen.filter(x => x.doel === 'scripts/kwalificatie.js' && x.gat.werkstroom === 'release-image.yml' && x.gat.job === 'image'))
@@ -1346,15 +1359,17 @@ test('de bewijsladder: de lange kwalificatie laat het herstel en de afbouw lokaa
   assert.equal(m(uit, 'npm run afbouw:software').lokaal, true);
   assert.equal(m(uit, 'npm run afbouw:software').lokaalNiet, undefined, 'de afbouw heeft in de keten maar een rij, en die speelt de route');
   assert.ok(!niet(uit, 'scripts/backupcontainerproef.js').includes('release-image.yml:' + herstel.regel));
-  assert.deepEqual(niet(uit, 'scripts/kwalificatie.js').length, 1, 'alleen de publicatie');
+  assert.deepEqual(niet(uit, 'scripts/kwalificatie.js').length, 2, 'alleen de publicatie, en de korte route van kwalificatie-lokaal.yml (een andere vorm)');
   const kort = ladder.meet({ lagen: kortRoute(LAGEN) });
   assert.equal(m(kort, 'npm run afbouw:software').lokaal, false, 'zonder --afbouw is de afbouw van de keten');
   assert.ok(niet(kort, 'scripts/backupcontainerproef.js').includes('release-image.yml:' + herstel.regel), 'en mist het herstel zijn rij');
-  assert.equal(niet(kort, 'scripts/kwalificatie.js').length, 2, 'en de kwalificatie ook de na-controle');
+  /* De korte route is precies de vorm van kwalificatie-lokaal.yml: die rij is dan gedekt. */
+  assert.deepEqual(niet(kort, 'scripts/kwalificatie.js').length, 2, 'en de kwalificatie ook de na-controle, en niet meer de korte route');
+  assert.ok(!niet(kort, 'scripts/kwalificatie.js').some(r => r.startsWith('kwalificatie-lokaal.yml:')));
   assert.equal(kort.telling.alleenKeten, uit.telling.alleenKeten + 1);
   const keten = u => new Set(u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel));
   assert.deepEqual([...keten(kort)].filter(d => !keten(uit).has(d)), ['npm run afbouw:software']);
-  assert.equal(kort.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen + 2);
+  assert.equal(kort.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen + 2 - 1, 'het herstel en de na-controle erbij, de korte route eraf');
   assert.deepEqual(kort.profiel, uit.profiel, 'het profiel verandert niet: PostgreSQL en Redis eist geen laag');
   assert.equal(ladder.kwalificatieRoute(LAGEN.filter(l => l.id !== 'kwalificatie')), null, 'zonder laag geen route');
 });

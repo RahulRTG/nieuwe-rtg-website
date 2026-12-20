@@ -76,22 +76,47 @@ const SNELGRENS = 120 * 1000;
    uit `LAGEN` van scripts/slotsuite.js zelf -- dus als daar morgen een stap
    uit gaat, verschijnt hij hier vanzelf als poort die WEL gedraaid moet
    worden. Twee lijsten die elkaar aanvullen zonder elkaar over te typen.
+
+   EN IN WELKE VORM. Een rij is pas `gedekt` als de Slotsuite hem in dezelfde
+   vorm draait: hetzelfde doel met dezelfde argumenten, omgeving en werkmap
+   (`vormen`), of een stap die uit precies die rij is afgeleid en dat merk
+   draagt (`merken`, scripts/slotsuite.js gelijkAan). Eerst volstond het doel:
+   `npm run e2e` in wacht.yml, zonder --deel en zonder RTG_E2E_STRICT, heette
+   gedekt omdat de Slotsuite de benen van ci.yml draait, en de bewijsladder
+   telde hem als lokaal terwijl die vorm in geen enkele ronde draaide. Wat de
+   route van de kwalificatie in haar werkboom speelt, telt hier niet als
+   gedekt: die rijen vragen de diensten van hun job, en de bewijsladder telt ze
+   zelf via die route (scripts/bewijsladder.js, kwalificatieRoute). Een kale
+   verzameling doelen, zonder `vormen`, dekt niets.
    ========================================================================== */
 function gewoneRonde(lagen) {
   const doelen = new Set();
+  const vormen = new Set();
+  const merken = new Set();
   try {
     const LAGEN = lagen || require('./slotsuite.js').LAGEN;
     for (const laag of LAGEN || []) {
-      if (laag.bouw) doelen.add('scripts/build.js');
+      if (laag.bouw) { doelen.add('scripts/build.js'); vormen.add(vormVan('scripts/build.js', [], {}, '')); }
       if (laag.intern) doelen.add('scripts/keuring.js');
       for (const stap of laag.stappen || []) {
-        const args = (stap[1] && stap[1][1]) || [];
-        const js = args.find(a => typeof a === 'string' && a.endsWith('.js'));
+        const [cmd, args, env, werkmap] = stap[1] || [];
+        const js = (args || []).find(a => typeof a === 'string' && a.endsWith('.js'));
         if (js) doelen.add(js.replace(/^\.\//, ''));
+        const map = werkmap === undefined ? '' : path.relative(WORTEL, werkmap);
+        if ((cmd === process.execPath || cmd === 'node') && js && args[0] === js && !map.startsWith('..') && !path.isAbsolute(map))
+          vormen.add(vormVan(js.replace(/^\.\//, ''), args.slice(1), env || {}, map));
+        const k = stap[2] && stap[2].keten;
+        if (k && (args || []).includes(k.doel)) merken.add(k.werkstroom + ':' + k.regel + ' ' + k.doel);
       }
     }
   } catch (e) { /* geen slotsuite: dan dekt de gewone ronde niets, en dat is streng genoeg */ }
+  Object.defineProperty(doelen, 'vormen', { value: vormen });
+  Object.defineProperty(doelen, 'merken', { value: merken });
   return doelen;
+}
+/* Draait de gewone ronde deze rij in zijn eigen vorm? */
+function dektVorm(gedekt, gat, vorm) {
+  return !!((gedekt.vormen && gedekt.vormen.has(vorm)) || (gedekt.merken && gedekt.merken.has(gat.werkstroom + ':' + gat.regel + ' ' + gat.doel)));
 }
 
 /* Draait de gewone ronde deze meter uberhaupt aan? Zonder dit blijft de
@@ -361,9 +386,14 @@ function leestRegister(doel, register) {
 function lokaleVorm(gat, oordeel) {
   if (!oordeel.lokaal) return null;
   const opdracht = gat.opdracht;
-  const vorm = (gat.doel || opdracht) + '|' + vormArgs(opdracht, gat.opgelost).join(' ') +
-    '|' + JSON.stringify(W.stapOmgeving(gat)) + '|' + (gat.werkmap || '');
+  const vorm = vormVan(gat.doel || opdracht, vormArgs(opdracht, gat.opgelost), W.stapOmgeving(gat), gat.werkmap || '');
   return { opdracht, herleid: !!gat.samengevoegd, vorm };
+}
+/* De omgeving op naam gesorteerd: de volgorde in de YAML of in een stap van de
+   Slotsuite maakt geen andere handeling. */
+function vormVan(doel, args, env, werkmap) {
+  const omgeving = Object.fromEntries(Object.entries(env || {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  return doel + '|' + args.join(' ') + '|' + JSON.stringify(omgeving) + '|' + (werkmap || '');
 }
 
 /* `wortel` is de boom waarvan de voorzieningen de stand lezen; standaard deze.
@@ -451,8 +481,16 @@ function plan(opties) {
     rij.opdracht = lv.opdracht;
     rij.herleid = lv.herleid;
 
+    if (!ALLES && dektVorm(gedekt, gat, lv.vorm)) {
+      rij.stand = 'gedekt'; rij.waarom = 'de gewone ronde draait dit doel al, in deze vorm'; uit.push(rij); continue;
+    }
+    /* Het doel draait in de gewone ronde, maar niet zo. Hier draait deze vorm
+       dan ook niet (--alles draait hem wel): hem naast de vorm van de Slotsuite
+       zetten, zou de keten een tweede keer spelen. Hij telt dus niet als lokaal. */
     if (!ALLES && gedekt.has(gat.doel)) {
-      rij.stand = 'gedekt'; rij.waarom = 'de gewone ronde draait dit doel al'; uit.push(rij); continue;
+      rij.stand = 'niet-lokaal'; rij.soortReden = 'andere-vorm';
+      rij.waarom = 'andere vorm: de gewone ronde draait ' + gat.doel + ' alleen met andere argumenten, omgeving of werkmap, en deze vorm draait hier niet';
+      uit.push(rij); continue;
     }
     if (ALLEEN && !ALLEEN.some(a => raakt(rij, a))) {
       rij.stand = 'overgeslagen'; rij.waarom = 'niet gevraagd (--alleen)'; uit.push(rij); continue;

@@ -456,7 +456,7 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route) {
   const vanEigen = r => !!eigen && r.gat.werkstroom === eigen.werkstroom && r.gat.job === eigen.job;
   const uit = rijen.filter(r => r.doel === doel && NIET_HIER.includes(r.stand) && !gelijk.has(plek(r) + ' ' + doel) && !vanEigen(r))
     .map(r => ({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht,
-      soortReden: r.stand === 'voorziening' ? 'voorziening' : (r.oordeel || {}).soortReden, waarom: r.waarom }));
+      soortReden: r.stand === 'voorziening' ? 'voorziening' : r.soortReden || (r.oordeel || {}).soortReden, waarom: r.waarom }));
   for (const g of eigen ? eigen.grens : []) {
     const r = rijen.find(x => x.doel === doel && vanEigen(x) && x.gat.opdracht === g.opdracht);
     uit.push(Object.assign({ rij: r ? plek(r) : eigen.werkstroom }, g));

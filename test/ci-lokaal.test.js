@@ -337,6 +337,37 @@ test('de gewone ronde kent haar eigen doelen, zodat de keten ze niet dubbel draa
     assert.ok(doelen.has(doel), doel + ' hoort in de gewone ronde te zitten');
 });
 
+/* GEDEKT IS DEZELFDE VORM, NIET HETZELFDE DOEL. Een rij heette `gedekt` zodra
+   de Slotsuite zijn script ergens draaide, en de bewijsladder telde hem dan
+   als lokaal. wacht.yml draait `npm run e2e` zonder --deel en zonder
+   RTG_E2E_STRICT, en `node scripts/a11y.js` dat zelf het oordeel velt; de
+   Slotsuite draait die scripts alleen in de benen van ci.yml. Zo'n rij draait
+   hier in geen enkele ronde, en hoort dus in lokaalNiet. */
+test('een rij is alleen gedekt als de Slotsuite hem in dezelfde vorm draait', () => {
+  const map = fixtureMap({ 'vorm.yml': ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:',
+    '      - run: node scripts/a11y.js', '      - run: node scripts/a11y.js --deel=1/4',
+    '      - run: node scripts/check.js', '        env:', '          A11Y_STRICT: "1"',
+    '      - run: npm run check'] });
+  const lagen = [{ id: 'x', stappen: [['a11y', [process.execPath, ['scripts/a11y.js', '--deel=1/4']]],
+    ['check', [process.execPath, ['scripts/check.js']]]] }];
+  try {
+    const rijen = lokaal.plan({ map, gedekt: lokaal.gewoneRonde(lagen), register: false });
+    const stand = rijen.map(r => [r.gat.regel, r.stand, r.soortReden || null]).sort((a, b) => a[0] - b[0]);
+    assert.deepEqual(stand, [[6, 'niet-lokaal', 'andere-vorm'], [7, 'gedekt', null], [8, 'niet-lokaal', 'andere-vorm'], [11, 'gedekt', null]],
+      'een andere argumentenlijst of een andere omgeving is een andere vorm; npm run check is node scripts/check.js');
+    assert.match(rijen.find(r => r.gat.regel === 6).waarom, /andere vorm/);
+    /* Een losse verzameling doelen zegt niets over de vorm, en dekt dus niets. */
+    assert.ok(lokaal.plan({ map, gedekt: new Set(['scripts/a11y.js']), register: false }).every(r => r.stand !== 'gedekt'));
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  /* De echte keten: de volle e2e en de volle a11y-scan van wacht.yml. */
+  const echt = lokaal.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  for (const doel of ['scripts/e2e.js', 'scripts/a11y.js']) {
+    const r = echt.find(x => x.gat.werkstroom === 'wacht.yml' && x.doel === doel);
+    assert.equal(r && r.stand, 'niet-lokaal', doel + ' in wacht.yml');
+    assert.equal(r.soortReden, 'andere-vorm');
+  }
+});
+
 /* `gedekt` telt in de bewijsladder als lokaal omdat de Slotsuite dat doel
    draait. Dan hoort de Slotsuite haar stappen ook dezelfde schone omgeving te
    geven: eerst ging de hele shell mee, en een DATABASE_URL daarin zette de
@@ -498,14 +529,16 @@ test('een lezer waarvan de producent in dezelfde job hier niet draait, draait ni
   const job = stappen => fixtureMap({ 'reeks.yml': ['on:', '  pull_request:', 'jobs:',
     '  reeks:', '    steps:', ...stappen.map(s => '      - run: ' + s),
     '  ander:', '    steps:', '      - run: npm run versheid', '        env:', '          RTG_PROEF: ander'] });
+  /* `gedekt` zijn de opdrachten die de Slotsuite in precies die vorm draait. */
   const plan = (stappen, gedekt) => {
     const map = job(stappen);
-    try { return lokaal.plan({ map, gedekt: new Set(gedekt) }); }
+    const lagen = [{ id: 'x', stappen: gedekt.map(o => ['x', [process.execPath, o.split(' ').slice(1)]]) }];
+    try { return lokaal.plan({ map, gedekt: lokaal.gewoneRonde(lagen) }); }
     finally { fs.rmSync(map, { recursive: true, force: true }); }
   };
   const vind = (rijen, doel, j) => rijen.find(r => r.doel === doel && r.gat.job === (j || 'reeks'));
 
-  const zonder = plan(['npm run beproeving', 'npm run norm'], ['scripts/beproeving.js']);
+  const zonder = plan(['npm run beproeving', 'npm run norm'], ['node scripts/beproeving.js']);
   const norm = vind(zonder, 'scripts/norm.js');
   assert.equal(norm.stand, 'voorziening', 'de storm draait niet in deze reeks, dus de norm ook niet');
   assert.match(norm.waarom, /producent niet in deze reeks: reeks\.yml:6 \(beproeving, gedekt\)/);
@@ -514,16 +547,16 @@ test('een lezer waarvan de producent in dezelfde job hier niet draait, draait ni
   /* Draait de producent wel in deze reeks, dan leest de norm wat hij net schreef. */
   assert.equal(vind(plan(['npm run beproeving', 'npm run norm'], []), 'scripts/norm.js').stand, 'draait');
   /* Een stap die het register niet leest, wacht er ook niet op. */
-  assert.equal(vind(plan(['npm run beproeving', 'node scripts/document-fitness.js'], ['scripts/beproeving.js']),
+  assert.equal(vind(plan(['npm run beproeving', 'node scripts/document-fitness.js'], ['node scripts/beproeving.js']),
     'scripts/document-fitness.js').stand, 'draait');
   /* Een producent ERNA telt niet: dan leest de keten ook de vorige stand. */
-  assert.equal(vind(plan(['npm run norm', 'npm run beproeving'], ['scripts/beproeving.js']), 'scripts/norm.js').stand, 'draait');
+  assert.equal(vind(plan(['npm run norm', 'npm run beproeving'], ['node scripts/beproeving.js']), 'scripts/norm.js').stand, 'draait');
 
   /* De argumenten tellen: `dekking.js --lees` schrijft DEKKING.json niet,
      `dekking.js --vastleggen` wel. En een andere job is een andere reeks. */
-  const lees = plan(['node scripts/dekking.js --lees journaal.log', 'npm run versheid'], ['scripts/dekking.js']);
+  const lees = plan(['node scripts/dekking.js --lees journaal.log', 'npm run versheid'], ['node scripts/dekking.js --lees journaal.log']);
   assert.equal(vind(lees, 'scripts/versheid.js').stand, 'draait');
-  const vast = plan(['node scripts/dekking.js --vastleggen', 'npm run versheid'], ['scripts/dekking.js']);
+  const vast = plan(['node scripts/dekking.js --vastleggen', 'npm run versheid'], ['node scripts/dekking.js --vastleggen']);
   assert.equal(vind(vast, 'scripts/versheid.js').stand, 'voorziening');
   assert.deepEqual(vind(vast, 'scripts/versheid.js').producent.map(p => p.registers), [['DEKKING.json']]);
   assert.equal(vind(vast, 'scripts/versheid.js', 'ander').stand, 'draait', 'de versheid in een andere job wacht niet op deze producent');

@@ -759,6 +759,26 @@ test('het token van de keten is een geheim, ook zonder `secrets.`', () => {
   }
 });
 
+/* NIET EEN OPSOMMING VAN SCHRIJFWIJZEN. `secrets['X']` en `github['token']`
+   heetten gewone ketenwaarde, en `toJSON(secrets)` en `toJSON(github)` geven
+   alle geheimen, of de hele context met het token, in een keer. Elke
+   verwijzing naar `secrets` is een geheim, en `github` alleen niet als hij een
+   vaste eigenschap leest die niet `token` is. Ook in de opdracht zelf. */
+test('een geheim is elke verwijzing naar secrets of naar het token, in elke schrijfwijze', () => {
+  const gat = (opdracht, waarde) => W.poortenVan('fixture.yml', [
+    'on:', '  pull_request:', 'jobs:', '  bewijs:', '    steps:', '      - run: ' + opdracht,
+    ...(waarde === undefined ? [] : ['        env:', '          T: ' + waarde])].join('\n'))[0];
+  for (const waarde of ["${{ secrets['GITHUB_TOKEN'] }}", '${{ secrets [ "X" ] }}', "${{ github['token'] }}",
+    "${{ github [ 'TOKEN' ] }}", '${{ GITHUB.TOKEN }}', '${{ Secrets.X }}', '${{ toJSON(secrets) }}',
+    '${{ toJSON(github) }}', "${{ github[format('{0}', 'token')] }}", "${{ inputs.x || secrets['RESERVE'] }}"])
+    assert.equal(W.oordeel(gat('node scripts/check.js', waarde)).soortReden, 'geheim', waarde);
+  for (const waarde of ["${{ github['sha'] }}", '${{ github.event.pull_request.base.sha }}', '${{ github.token_naam }}',
+    "${{ contains(inputs.x, 'secrets') }}", '${{ inputs.secrets }}', "${{ format('github.token') }}"])
+    assert.equal(W.oordeel(gat('node scripts/check.js', waarde)).soortReden, 'ketenwaarde', waarde);
+  assert.equal(W.oordeel(gat("node scripts/check.js --t=${{ secrets['X'] }}")).soortReden, 'geheim', 'een geheim in de opdracht');
+  assert.equal(W.oordeel(gat('node scripts/check.js --t=${{ github.sha }}')).soortReden, 'ketenwaarde');
+});
+
 /* `DATABASE_URL: ''` (ronde.yml, performance-debt) zet de database juist UIT.
    Dat las als "deze poort vraagt PostgreSQL", en dan peilde het plan de
    DATABASE_URL uit de shell voor een stap die er nooit een gebruikt. */

@@ -478,8 +478,26 @@ const KETENWAARDE = /\$\{\{|\$GITHUB_|\$\{?GITHUB/;
 /* EEN GEHEIM IS OOK HET TOKEN VAN DE RUN ZELF. `${{ github.token }}` is
    hetzelfde token als `${{ secrets.GITHUB_TOKEN }}`, maar las hier eerst als
    gewone ketenwaarde, omdat alleen `secrets.` aan het begin van de expressie
-   telde. Nu telt elke expressie die een van de twee ergens noemt. */
-const GEHEIM = /\$\{\{(?:(?!\}\})[\s\S])*?(?:\bsecrets\.|\bgithub\.token\b)/;
+   telde. Daarna telde elke expressie die `secrets.` of `github.token` ergens
+   noemde, en dat was nog een opsomming van twee schrijfwijzen:
+   `secrets['X']`, `github['token']`, `toJSON(secrets)` en `toJSON(github)`
+   (de hele context, met het token erin) heetten nog gewone ketenwaarde.
+
+   Nu andersom. Elke verwijzing naar de context `secrets` is een geheim, in
+   welke vorm ook. De context `github` is alleen veilig als hij meteen een
+   eigenschap met een vaste naam leest die niet `token` is (`github.sha`,
+   `github['event']`); de hele context, het token en een berekende sleutel
+   (`github[x]`) zijn een geheim. Een naam in een string (`'secrets'`) is geen
+   verwijzing. GitHub leest namen in een expressie zonder hoofdlettergevoel,
+   en deze regel ook. */
+const VEILIG_GITHUB = /(?<![\w.])github\s*(?:\.\s*(?!token\b)[A-Za-z_][\w-]*|\[\s*'(?!token')[^']*'\s*\])/gi;
+function geheimIn(tekst) {
+  for (const m of String(tekst || '').matchAll(/\$\{\{([\s\S]*?)\}\}/g)) {
+    const rest = m[1].replace(VEILIG_GITHUB, ' ').replace(/'(?:[^']|'')*'/g, "''");
+    if (/(?<![\w.])(?:secrets|github)\b/i.test(rest)) return true;
+  }
+  return false;
+}
 
 /* IS DE KETENWAARDE ALLEEN EEN VERDELING? Een `${{ matrix.… }}` betekent per
    definitie dat dezelfde poort over meer machines wordt uitgesmeerd; het hele
@@ -707,7 +725,8 @@ function poortenVanDoc(ws) {
         const envWaarden = Object.values(gat.env);
         const onopgelosteOmgeving = Object.entries(gat.env)
           .some(([k, v]) => !herleid.has(k) && typeof v === 'string' && /\$\{\{/.test(v));
-        gat.geheim = envWaarden.some(v => typeof v === 'string' && GEHEIM.test(v));
+        // Ook een geheim in de opdracht zelf: dat heette eerst gewone ketenwaarde.
+        gat.geheim = [opdracht, ...envWaarden].some(v => typeof v === 'string' && geheimIn(v));
         /* De lokale ronde meet juist ook poorten die GitHub conditioneel
            kiest. Alleen hun ONOPGELOSTE invoer maakt de handeling anders; de
            `if`-expressie zelf is geen reden om een zelfstandig draaibare poort

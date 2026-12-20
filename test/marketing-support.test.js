@@ -24,7 +24,7 @@ function wereld({ lijnen = [], vorm = 'u' } = {}) {
 
 test('1. per open gastchat een antwoordconcept, de vraag ernaast, en niets verstuurd', () => {
   const w = wereld({ lijnen: [L('gast:ZAAK|lid1|Receptie', 'Kan ik later inchecken?')] });
-  const r = w.m.support.antwoorden('ZAAK');
+  const r = w.m.support.antwoordVoorstellen('ZAAK');
   assert.equal(r.gemaakt, 1);
   assert.equal(r.spoed, 0);
   assert.match(r.voorbehoud, /vaste woordenlijst/);
@@ -35,12 +35,12 @@ test('1. per open gastchat een antwoordconcept, de vraag ernaast, en niets verst
   assert.equal(v.concept, 'Dank voor uw bericht. We kijken ernaar en komen er zo snel mogelijk bij u op terug.');
   assert.deepEqual(v.gastlijn, { key: 'gast:ZAAK|lid1|Receptie', gast: 'Stille Reiger', afdeling: 'Receptie', vraag: 'Kan ik later inchecken?', spoed: [] });
   assert.deepEqual(w.gestuurd, []);
-  assert.deepEqual(w.m.support.antwoorden('ZAAK'), { ...r, gemaakt: 0, overgeslagen: 1 }, 'niet twee keer voor dezelfde chat');
+  assert.deepEqual(w.m.support.antwoordVoorstellen('ZAAK'), { ...r, gemaakt: 0, overgeslagen: 1 }, 'niet twee keer voor dezelfde chat');
 });
 
 test('2. spoedwoorden worden gevlagd met naam; een woord binnen een woord niet', () => {
   const w = wereld({ vorm: 'je', lijnen: [L('a', 'Mijn dochter is allergisch voor noten, ik wil annuleren'), L('b', 'Ziekenhuis in de buurt?')] });
-  const r = w.m.support.antwoorden('ZAAK');
+  const r = w.m.support.antwoordVoorstellen('ZAAK');
   assert.equal(r.spoed, 1);
   const [b, a] = w.balie();
   assert.deepEqual(a.gastlijn.spoed, ['allergisch', 'annuleren']);
@@ -51,7 +51,7 @@ test('2. spoedwoorden worden gevlagd met naam; een woord binnen een woord niet',
 
 test('3. de woorden van de gast worden niet getoetst; het antwoord wel; goedkeuren stuurt het antwoord', () => {
   const w = wereld({ lijnen: [L('gast:ZAAK|lid1|Receptie', 'Is dit de laatste kans?')] });
-  w.m.support.antwoorden('ZAAK');
+  w.m.support.antwoordVoorstellen('ZAAK');
   const v = w.balie()[0];
   assert.deepEqual(v.treffers, [], 'de vraag staat buiten het concept');
   w.m.balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', concept: 'Ja, laatste kans!' }, 'mgr');

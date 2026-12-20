@@ -110,7 +110,7 @@ module.exports = (kern, deuren) => {
   /* De Support-afdeling (kern/marketing/support.js): antwoorden op de balie, niets verstuurd. */
   app.post('/api/supplier/marketing/support/antwoorden', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    antwoord(res, marketing.support.antwoorden(req.supplier.code));
+    antwoord(res, marketing.support.antwoordVoorstellen(req.supplier.code));
   });
 
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */

@@ -43,7 +43,6 @@ const path = require('path');
 const net = require('net');
 const { spawnSync } = require('child_process');
 const W = require('./lib/werkstroom');
-const { lokaleOmgeving } = require('./lib/suite-pg');
 
 const WORTEL = path.join(__dirname, '..');
 const REGISTER = path.join(WORTEL, '.cilokaal');
@@ -561,79 +560,55 @@ function duur(ms) {
    DE RONDE
    ========================================================================== */
 /* WAT DE POORT VAN DEZE MACHINE MEEKRIJGT. In de keten heeft de runner geen
-   enkele naam van dit huis, tenzij de werkstroom hem zet. Hier erfde elke poort
-   de shell van de ontwikkelaar, en een DATABASE_URL daarin liet een poort die
-   de keten op SQLite draait hier op PostgreSQL draaien: een geldige uitslag van
-   een ander experiment (BEWIJSMACHINE.md par. 6a).
+   enkele naam van de ontwikkelaar: alleen wat de machine zelf heeft, en wat
+   werkstroom, job en stap in de YAML zetten. Hier erfde elke poort de shell, en
+   een DATABASE_URL daarin liet een poort die de keten op SQLite draait hier op
+   PostgreSQL draaien: een geldige uitslag van een ander experiment
+   (BEWIJSMACHINE.md par. 6a).
 
-   EERST GINGEN ER ZES NAMEN UIT, en dat was te weinig. RTG_VERVAL_VANDAAG in
-   de shell liet normverval hier zakken op een schuld die in de keten niet
-   verlopen is, RTG_METEN_OP_VUILE_BOOM zette de grendel van zaakwig en de
-   tredeproef open, NODE_OPTIONS gaf elke poort een andere heap, en een
-   GITHUB_TOKEN of een sleutel van een AI-dienst in de shell opent paden die de
-   keten zonder die sleutel draait.
+   EERST EEN LIJST, DAARNA EEN METING, NU EEN TOELAATLIJST. Zes namen eruit was
+   te weinig (RTG_VERVAL_VANDAAG liet normverval zakken, NODE_OPTIONS gaf een
+   andere heap). Daarna ging eruit wat de code van dit huis uit process.env
+   leest, en ook dat liet een gat: een naam die de code leest via een
+   omgevingsobject dat als argument binnenkomt (`maakSmsSandbox(process.env)` en
+   dan `e.SMS_SANDBOX`, `ontvangst({ env })` en dan `env.MOLLIE_PROFILE_ID`),
+   zag die meting niet. SMS_SANDBOX, RTF_LOKAAL, SENTRY_DSN, STRIPE_PUBLIC_KEY,
+   MOLLIE_PROFILE_ID en zestien andere gingen zo uit de shell mee naar rijen die
+   een echte server starten. Elke vorm die we erbij leren lezen, laat de
+   volgende open.
 
-   Wat eruit gaat, is daarom een meting en geen lijst: elke naam die de code
-   van dit huis uit process.env leest (scripts/, server/, motor/, test/), plus
-   de naamruimten RTG_, GITHUB_, RUNNER_ en NODE_. Een haak die morgen bijkomt,
-   gaat morgen vanzelf niet mee. Wat blijft, is de machine (MACHINE: het pad,
-   de thuismap, taal en tijdzone, de tijdelijke map, git, de browsermap, cargo
-   en de CA-bundel) en de proceslijn van het afbouwslot: zonder die drie namen
-   ziet een kind het slot van zijn eigen ouder als een vreemde afbouw
-   (scripts/afbouw-slot.js). Namen die de code niet leest, zoals een proxy,
-   blijven ook staan; die sturen geen uitslag van dit huis. Wat de stap zelf
-   zet, gaat altijd mee, ook leeg, want leeg is in de keten iets anders dan
-   afwezig. */
-const MACHINE = /^(?:PATH|HOME|LANG|LC_[A-Z]+|TZ|TMPDIR|TMP|TEMP|GIT_[A-Z_]+|PLAYWRIGHT_BROWSERS_PATH|CARGO|NODE_EXTRA_CA_CERTS)$/;
+   Nu andersom: wat mee mag, staat hier, en de rest gaat niet mee.
+     MACHINE      het pad, de thuismap, de gebruiker, de shell, de taal en
+                  tijdzone, de tijdelijke map, de terminal en de docker-daemon.
+     NETWERK      de proxy- en CA-namen van deze machine: zonder die namen bereikt
+                  een kind hier het netwerk niet dat de runner rechtstreeks
+                  heeft. Een npm-registry hoort er niet bij: een andere registry
+                  is een andere bron (`npm audit`), en de runner gebruikt de
+                  standaard.
+     GEREEDSCHAP  waar deze machine Chromium en de Rust-toolchain heeft
+                  (PLAYWRIGHT_BROWSERS_PATH, CARGO_HOME, RUSTUP_HOME). De runner
+                  heeft ze op zijn eigen plek; zonder deze namen vindt een kind
+                  hier niet wat de voorziening `browser` in dit proces wel vond.
+     PROCESLIJN   het afbouwslot van de ouder: zonder die drie namen ziet een
+                  kind het slot van zijn eigen ouder als een vreemde afbouw
+                  (scripts/afbouw-slot.js).
+   Nooit: CI, GITHUB_* en RUNNER_*, ook niet uit de YAML. Zet een stap er zelf
+   een, dan draait hij hier niet (scripts/lib/werkstroom.js, `runnernaam`). En
+   nooit een naam van dit huis (RTG_) buiten de proceslijn, ook als hij op een
+   netwerknaam lijkt. Wat de stap zelf zet, gaat mee, ook leeg, want leeg is in
+   de keten iets anders dan afwezig. */
+const MACHINE = /^(?:PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_[A-Z]+|TZ|TMPDIR|TERM|DOCKER_HOST)$/;
+const NETWERK = /(?:^|[-_])(?:(?:(?:HTTPS?|ALL|FTP)[-_]|NO[-_]?)?PROXY|(?:EXTRA[-_])?CA[-_]?CERTS?(?:[-_](?:FILE|PATH))?|CA[-_]?BUNDLE|CAINFO|CAFILE|CERT[-_](?:FILE|DIR)|SSL[-_]ROOTS[-_]FILE[-_]PATH|CA[-_]STORE|STRICT[-_]SSL)$|^npm_config_ca$/i;
+const GEREEDSCHAP = /^(?:PLAYWRIGHT_BROWSERS_PATH|CARGO_HOME|RUSTUP_HOME)$/;
 const PROCESLIJN = new Set(['RTG_AFBOUW_SLOT', 'RTG_AFBOUW_SLOT_ACTIEF', 'RTG_AFBOUW_RUN_ID']);
-const NAAMRUIMTE = /^(?:RTG_|GITHUB_|RUNNER_|NODE_)/;
-/* NIET ALLEEN `process.env.X`. Deze meting ving eerst alleen `process.env.X` en
-   `process.env['X']`, en twaalf namen die de code via een alias leest
-   (`function f(env = process.env)` en daarna `env.X`) gingen nog uit de shell
-   mee: de timer van de bankronde (BANK_RONDE_MS), het webhookgeheim van Stripe
-   Connect, de STUN- en TURN-instellingen en ROLPROEF_MAX, allemaal in rijen die
-   een echte server starten. W.omgevingsNamen() leest ook die vormen. En de
-   wortel zelf telt mee (playwright.config.js en wat er verder naast
-   package.json staat), maar niet zijn mappen: die staan hierboven al, of zijn
-   geen code van dit huis. */
-let hakenGemeten = null;
-function haken() {
-  if (hakenGemeten) return hakenGemeten;
-  const uit = new Set(['PORT', 'DEMO_PASS']);
-  const lees = (map, diep) => {
-    let items;
-    try { items = fs.readdirSync(map, { withFileTypes: true }); } catch (e) { return; }
-    for (const e of items) {
-      if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
-      const pad = path.join(map, e.name);
-      if (e.isDirectory()) { if (diep) lees(pad, true); }
-      else if (/\.[cm]?js$/.test(e.name))
-        for (const naam of W.omgevingsNamen(fs.readFileSync(pad, 'utf8'))) uit.add(naam);
-    }
-  };
-  for (const map of ['scripts', 'server', 'motor', 'test']) lees(path.join(WORTEL, map), true);
-  lees(WORTEL, false);
-  return (hakenGemeten = uit);
-}
-
-/* DE NPM-CONFIGURATIE VAN DE SHELL is geen eigenschap van de machine. npm leest
-   elke `npm_config_<sleutel>` uit de omgeving, en `npm_config_node_options` zet
-   hij bij `npm run` om in NODE_OPTIONS voor het script. Vijf van de zes rijen
-   die op deze tak lokaal gingen tellen, zijn `npm run ...:vast`, en zo kwam de
-   heap van de shell via een omweg alsnog binnen; `script_shell` koos zo een
-   andere shell. Alleen het netwerk blijft (proxy, registry, CA): zonder die
-   sleutels breekt npm hier op iets wat de runner wel heeft, en ze sturen geen
-   uitslag. Een ~/.npmrc leest npm hoe dan ook; die valt buiten deze meting. */
-const NPM_NETWERK = /^npm_config_(?:proxy|https[-_]proxy|http[-_]proxy|noproxy|no[-_]proxy|registry|cafile|ca|strict[-_]ssl)$/i;
+const NOOIT = n => W.RUNNERNAAM.test(n) || (/^RTG_/i.test(n) && !PROCESLIJN.has(n));
 
 function kindOmgeving(rij, basis) {
-  const env = lokaleOmgeving(basis || process.env);
-  const haak = haken();
-  for (const naam of Object.keys(env)) {
-    if (/^npm_config_/i.test(naam) && !NPM_NETWERK.test(naam)) { delete env[naam]; continue; }
-    if (!PROCESLIJN.has(naam) && !MACHINE.test(naam) && (NAAMRUIMTE.test(naam) || haak.has(naam))) delete env[naam];
-  }
-  return { ...env, ...rij.omgeving };
+  const env = {};
+  for (const [naam, waarde] of Object.entries(basis || process.env))
+    if (PROCESLIJN.has(naam) || (!NOOIT(naam) && (MACHINE.test(naam) || NETWERK.test(naam) || GEREEDSCHAP.test(naam)))) env[naam] = waarde;
+  for (const [naam, waarde] of Object.entries(rij.omgeving || {})) if (!W.RUNNERNAAM.test(naam)) env[naam] = waarde;
+  return env;
 }
 
 function draai(rij) {

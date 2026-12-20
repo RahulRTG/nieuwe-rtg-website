@@ -329,7 +329,10 @@ function soortVan(opdracht) {
    twaalf namen gingen daardoor uit de shell mee naar een poort, waaronder de
    timer van de bankronde en het webhookgeheim van Stripe Connect. Een alias
    leest hier alleen namen in hoofdletters: dat is de vorm van een
-   omgevingsnaam, en `env.length` of `e.message` zijn dat niet. */
+   omgevingsnaam, en `env.length` of `e.message` zijn dat niet. Een naam die
+   via een omgevingsobject als argument binnenkomt, ziet deze meting niet;
+   daarom werkt de lokale keten sinds de derde tegenkeuring met een
+   toelaatlijst, en dient deze meting alleen nog runnerwaardeVan() hieronder. */
 function omgevingsNamen(bron) {
   const s = String(bron);
   const uit = new Set();
@@ -385,9 +388,9 @@ function eigenScripts(gat) {
    Niet in de lijst: GITHUB_TOKEN (zet de runner niet vanzelf; staat hij in de
    YAML, dan is het een geheim) en RUNNER_DEBUG (alleen bij debuglogging). Een
    eigen naam als RUNNER_SHA hoort er ook niet bij: die zet de werkstroom, en
-   dan staat hij in de stapomgeving. Alleen CI mag de stap zelf overschrijven;
-   een standaardnaam met GITHUB_ of RUNNER_ ervoor kan een werkstroom niet
-   zetten, dus die telt ook als hij in de YAML staat. */
+   dan staat hij in de stapomgeving. Ook CI telt, als de YAML hem zet: CI,
+   GITHUB_* en RUNNER_* gaan hier nooit mee naar een poort (RUNNERNAAM
+   hieronder), en een stap die er zelf een zet, draait hier dus niet. */
 const RUNNER_STANDAARD = new Set(['CI', 'GITHUB_ACTION', 'GITHUB_ACTION_PATH',
   'GITHUB_ACTION_REPOSITORY', 'GITHUB_ACTIONS', 'GITHUB_ACTOR', 'GITHUB_ACTOR_ID', 'GITHUB_API_URL',
   'GITHUB_BASE_REF', 'GITHUB_ENV', 'GITHUB_EVENT_NAME', 'GITHUB_EVENT_PATH', 'GITHUB_GRAPHQL_URL',
@@ -402,9 +405,16 @@ function runnerwaardeVan(gat) {
   const uit = new Set();
   for (const pad of eigenScripts(gat))
     for (const naam of omgevingsNamen(bronVan(pad) || ''))
-      if (RUNNER_STANDAARD.has(naam) && !(/^CI$/.test(naam) && Object.prototype.hasOwnProperty.call(gat.env || {}, naam))) uit.add(naam);
+      if (RUNNER_STANDAARD.has(naam)) uit.add(naam);
   return [...uit].sort();
 }
+
+/* DE NAMEN VAN DE RUNNER GAAN HIER NOOIT MEE, ook niet uit de YAML
+   (scripts/ci-lokaal.js, kindOmgeving). Een poort die CI of GITHUB_ACTIONS
+   ziet, kiest een tak voor de keten, en die moet hier niet open. Zet de
+   werkstroom, de job of de stap er zelf een, dan is dezelfde opdracht zonder
+   die naam een andere handeling, en draait de stap hier niet. */
+const RUNNERNAAM = /^(?:CI|GITHUB_[A-Z0-9_]*|RUNNER_[A-Z0-9_]*)$/i;
 
 let scriptsCache = null;
 function pakketScripts() {
@@ -721,6 +731,7 @@ function poortenVanDoc(ws) {
         const herleid = new Set(gat.herleiding.map(h => h.naam));
         gat.voorzieningen = gat.soort === 'toets' ? voorzieningen(gat, browser) : [];
         gat.runnerwaarde = gat.soort === 'toets' ? runnerwaardeVan(gat) : [];
+        gat.runnernaam = Object.keys(gat.env).filter(n => RUNNERNAAM.test(n)).sort();
         gat.artefact = artefact;
         gat.actieUitvoer = [...actieUitvoer].find(pad => actiepadGebruikt(gat, pad)) || null;
         const envWaarden = Object.values(gat.env);
@@ -734,8 +745,9 @@ function poortenVanDoc(ws) {
            weg te laten. */
         gat.ketenwaarde = KETENWAARDE.test(opdracht) || onopgelosteOmgeving;
         /* Alleen de opdracht verdelen lost een ontbrekende stapomgeving niet op,
-           en een script dat zelf een runnerwaarde leest evenmin. */
-        gat.verdeeld = alleenVerdeeld(opdracht) && !onopgelosteOmgeving && !gat.runnerwaarde.length;
+           en een script dat zelf een runnerwaarde leest, of een naam van de
+           runner in de YAML, evenmin. */
+        gat.verdeeld = alleenVerdeeld(opdracht) && !onopgelosteOmgeving && !gat.runnerwaarde.length && !gat.runnernaam.length;
         uit.push(gat);
       }
     }
@@ -773,6 +785,9 @@ function oordeel(gat) {
   if ((gat.runnerwaarde || []).length)
     return { lokaal: false, soortReden: 'runnerwaarde', reden: 'het script leest zelf ' + gat.runnerwaarde.join(', ') +
       ', een waarde die de runner in elke stap zet en die hier niet bestaat; zonder die waarde is het een ANDERE handeling' };
+  if ((gat.runnernaam || []).length)
+    return { lokaal: false, soortReden: 'runnerwaarde', reden: 'de werkstroom zet zelf ' + gat.runnernaam.join(', ') +
+      ', een naam van de runner die hier nooit meegaat; zonder die naam is het een ANDERE handeling' };
   return { lokaal: true, soortReden: null, reden: null };
 }
 
@@ -792,5 +807,5 @@ function stapOmgeving(gat) {
 }
 
 module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan, pakketScripts,
-  werkstromen, poorten, poortenVan, oordeel, alleenVerdeeld, stapOmgeving, omgevingsNamen, RUNNER_STANDAARD,
+  werkstromen, poorten, poortenVan, oordeel, alleenVerdeeld, stapOmgeving, omgevingsNamen, RUNNER_STANDAARD, RUNNERNAAM,
   HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };

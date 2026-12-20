@@ -703,8 +703,10 @@ test('een naam die de code via een alias leest, is ook een haak', () => {
 /* DE NPM-CONFIGURATIE VAN DE SHELL. npm zet `npm_config_node_options` bij
    `npm run` om in NODE_OPTIONS voor het script, en vijf van de zes rijen die
    op deze tak lokaal gingen tellen, zijn `npm run ...:vast`. Zo kwam de heap
-   van de shell via een omweg alsnog binnen. Het netwerk van npm blijft. */
-test('een npm-rij krijgt de npm-configuratie van de shell niet mee, behalve het netwerk', () => {
+   van de shell via een omweg alsnog binnen. De proxy van npm blijft; een andere
+   registry niet, want dat is een andere bron (`npm audit`) en de runner heeft
+   de standaard. */
+test('een npm-rij krijgt de npm-configuratie van de shell niet mee, behalve de proxy', () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-npmproef-'));
   const namen = ['npm_config_node_options', 'NPM_CONFIG_SCRIPT_SHELL', 'NODE_OPTIONS', 'npm_config_https_proxy', 'npm_config_registry'];
   const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
@@ -715,9 +717,8 @@ test('een npm-rij krijgt de npm-configuratie van de shell niet mee, behalve het 
       NODE_OPTIONS: '--max-old-space-size=124', npm_config_https_proxy: 'http://127.0.0.1:9', npm_config_registry: 'https://registry.npmjs.org/' });
     const rij = { opdracht: 'npm --prefix ' + map + ' run -s toon', omgeving: {} };
     const env = lokaal.kindOmgeving(rij);
-    for (const n of ['npm_config_node_options', 'NPM_CONFIG_SCRIPT_SHELL', 'NODE_OPTIONS']) assert.equal(env[n], undefined, n);
+    for (const n of ['npm_config_node_options', 'NPM_CONFIG_SCRIPT_SHELL', 'NODE_OPTIONS', 'npm_config_registry']) assert.equal(env[n], undefined, n);
     assert.equal(env.npm_config_https_proxy, 'http://127.0.0.1:9', 'de proxy van npm is de machine');
-    assert.equal(env.npm_config_registry, 'https://registry.npmjs.org/');
     const r = lokaal.draai(rij);
     assert.equal(r.ok, true, r.uit);
     assert.deepEqual(JSON.parse(r.uit.trim().split('\n').pop()), { opties: null }, 'het script ziet geen NODE_OPTIONS uit de npm-configuratie');
@@ -727,21 +728,71 @@ test('een npm-rij krijgt de npm-configuratie van de shell niet mee, behalve het 
   }
 });
 
-/* De naamruimten tellen los van de meting: een RTG_-, GITHUB_-, RUNNER_- of
-   NODE_-naam die de code vandaag niet leest, gaat ook niet mee. En wat de stap
-   zelf zet, wint van de shell, ook voor een naam van de machine. */
-test('een naam in de naamruimte van dit huis of de runner gaat niet mee, ook als de code hem niet leest; de stap wint van de shell', () => {
-  const vreemd = ['RTG_ZZ_NIEMAND_LEEST_DIT', 'GITHUB_ZZ_NIEMAND_LEEST_DIT', 'RUNNER_ZZ_NIEMAND_LEEST_DIT', 'NODE_ZZ_NIEMAND_LEEST_DIT'];
-  const basis = { PATH: process.env.PATH, ZZ_NIEMAND_LEEST_DIT: 'blijft', TZ: 'Pacific/Kiritimati', LANG: 'nl_NL.UTF-8' };
+/* Een naam van dit huis, de runner of node gaat niet mee, en sinds de
+   toelaatlijst ook geen naam die niemand leest: wat niet als machine, netwerk,
+   gereedschap of proceslijn op de lijst staat, blijft in de shell. En wat de
+   stap zelf zet, wint van de shell, ook voor een naam van de machine. */
+test('een naam in de naamruimte van dit huis of de runner gaat niet mee, en een naam die niemand leest ook niet; de stap wint van de shell', () => {
+  const vreemd = ['RTG_ZZ_NIEMAND_LEEST_DIT', 'GITHUB_ZZ_NIEMAND_LEEST_DIT', 'RUNNER_ZZ_NIEMAND_LEEST_DIT', 'NODE_ZZ_NIEMAND_LEEST_DIT',
+    'ZZ_NIEMAND_LEEST_DIT'];
+  const basis = { PATH: process.env.PATH, TZ: 'Pacific/Kiritimati', LANG: 'nl_NL.UTF-8' };
   for (const n of vreemd) basis[n] = 'uit-de-shell';
-  const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ci-lokaal.js'), 'utf8');
-  for (const n of vreemd.concat('ZZ_NIEMAND_LEEST_DIT')) assert.ok(!W.omgevingsNamen(bron).has(n), n + ' hoort geen gelezen naam te zijn');
   const kaal = lokaal.kindOmgeving({ omgeving: {} }, basis);
   for (const n of vreemd) assert.equal(kaal[n], undefined, n);
-  assert.equal(kaal.ZZ_NIEMAND_LEEST_DIT, 'blijft', 'een naam buiten de naamruimten die niemand leest, blijft');
   assert.equal(kaal.TZ, 'Pacific/Kiritimati', 'de tijdzone van de machine blijft');
   const stap = lokaal.kindOmgeving({ omgeving: { TZ: 'UTC', LANG: 'C.UTF-8', ZZ_NIEMAND_LEEST_DIT: 'stap' } }, basis);
   assert.deepEqual([stap.TZ, stap.LANG, stap.ZZ_NIEMAND_LEEST_DIT], ['UTC', 'C.UTF-8', 'stap'], 'wat de stap zet, wint');
+});
+
+/* EEN TOELAATLIJST EN GEEN METING. De meting van gelezen namen zag een naam
+   niet die de code leest via een omgevingsobject als argument
+   (`maakSmsSandbox(process.env)` en dan `e.SMS_SANDBOX`, `ontvangst({ env })`
+   en dan `env.MOLLIE_PROFILE_ID`, `fondsEconomie({ env })` en dan
+   `omgeving.RTF_LOKAAL`). Die gingen mee naar rijen die een echte server
+   starten: met SMS_SANDBOX=1 in de shell draaide de zaakwig hier met een
+   sms-weg die in de keten uit staat. CI, GITHUB_ACTIONS en RUNNER_* gaan nooit
+   mee, ook niet uit de YAML; een stap die er zelf een zet, draait hier niet. */
+test('het kind krijgt alleen de machine en wat de YAML zet, in de lokale keten en in de Slotsuite', () => {
+  const shell = { SMS_SANDBOX: '1', RTF_LOKAAL: 'Fonds uit de shell', MOLLIE_PROFILE_ID: 'pfl_shell',
+    npm_config_node_options: '--max-old-space-size=66', SENTRY_DSN: 'https://x@example.invalid/1', NODE_PATH: '/tmp',
+    CI: 'true', GITHUB_ACTIONS: 'true', RUNNER_TEMP: os.tmpdir(), RTG_ZZ_PROXY: 'http://127.0.0.1:9' };
+  const machine = { HOME: os.homedir(), TERM: 'xterm', LC_ALL: 'C.UTF-8', HTTPS_PROXY: 'http://127.0.0.1:9',
+    no_proxy: 'localhost', SSL_CERT_FILE: '/dev/null', GIT_SSL_CAINFO: '/dev/null', PLAYWRIGHT_BROWSERS_PATH: os.tmpdir(),
+    RTG_AFBOUW_RUN_ID: 'ouder' };
+  const namen = Object.keys(shell).concat(Object.keys(machine));
+  const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
+  const rij = lokaal.plan({ alle: true, gedekt: new Set() })
+    .find(r => r.gat.werkstroom === 'ronde.yml' && r.doel === 'scripts/zaakwig.js');
+  assert.ok(rij, 'de zaakwig staat in het plan');
+  const sms = 'console.log(JSON.stringify({ sms: require("./server/sms-sandbox").mode, env: process.env }))';
+  try {
+    Object.assign(process.env, shell, machine);
+    const env = lokaal.kindOmgeving(rij);
+    for (const n of Object.keys(shell)) assert.equal(env[n], undefined, n + ' komt uit de shell en niet uit de YAML');
+    for (const [n, v] of Object.entries(machine)) assert.equal(env[n], v, n + ' is de machine');
+    for (const [n, v] of Object.entries(rij.omgeving)) assert.equal(env[n], v, n + ' zet de YAML zelf');
+    assert.deepEqual(Object.keys(env).filter(n => !(n in process.env) && !(n in rij.omgeving)), []);
+    /* De kinderen zelf: de lokale keten en de Slotsuite, en de sms-weg van de server. */
+    const kind = lokaal.draai({ opdracht: "node -e '" + sms + "'", omgeving: { STAP: 'ja', CI: 'uit-de-yaml' } });
+    const slot = require('../scripts/slotsuite').draai(process.execPath, ['-e', sms], { STAP: 'ja' });
+    for (const r of [kind, slot]) {
+      assert.equal(r.ok, true, r.uit);
+      const uit = JSON.parse(r.uit.trim().split('\n').pop());
+      assert.equal(uit.sms, 'uit', 'de sms-weg staat uit, zoals op de runner');
+      for (const n of Object.keys(shell)) assert.equal(uit.env[n], undefined, n);
+      assert.equal(uit.env.STAP, 'ja');
+      assert.equal(uit.env.HTTPS_PROXY, machine.HTTPS_PROXY);
+    }
+  } finally {
+    for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
+  }
+  /* Een stap die zelf een naam van de runner zet, draait hier niet. */
+  for (const [naam, waarde] of [['CI', "'true'"], ['GITHUB_ACTIONS', "'true'"], ['RUNNER_SHA', 'abc1234']]) {
+    const [gat] = W.poortenVan('fixture.yml', ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:',
+      '      - run: node scripts/check.js', '        env:', '          ' + naam + ': ' + waarde].join('\n'));
+    assert.equal(W.oordeel(gat).soortReden, 'runnerwaarde', naam);
+    assert.match(W.oordeel(gat).reden, new RegExp(naam));
+  }
 });
 
 test('het token van de keten is een geheim, ook zonder `secrets.`', () => {

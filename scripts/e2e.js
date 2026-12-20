@@ -64,6 +64,12 @@ if (BEWIJS && (deel || selectie.length)) {
 
 const journaal = process.env.RTG_SCHERMJOURNAAL || path.join(WORTEL, '.schermjournaal');
 try { fs.unlinkSync(journaal); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+/* DE MAP VAN HET JOURNAAL EN VAN DE DUURMETING BESTAAT, voor er iets draait.
+   De server en test/toetsnaam.js slikken een schrijffout (een meting mag een
+   toets nooit omgooien), dus een pad in een map die er nog niet was, gaf een
+   stil leeg journaal. De Slotsuite laat elk deel in een verse map schrijven. */
+const duurmeting = process.env.RTG_TOETSDUUR || path.join(WORTEL, '.toetsduur');
+for (const p of [journaal, duurmeting]) fs.mkdirSync(path.dirname(p), { recursive: true });
 
 /* DEZE LOPER DRAAIT ZONDER DEKKING, en dat is een eigenschap van de meting en
    niet een detail. Hij stond hier eerst helemaal niet, en daardoor schreven de
@@ -130,7 +136,7 @@ const r = spawnSync(process.execPath, nodeArgs, {
     ...(BEWIJS ? { RTG_E2E_STRICT: '1' } : {}),
     /* Ook de schermtoetsen worden in vier delen verdeeld, dus ook zij hebben
        een gewicht nodig. Zelfde meting, zelfde bestand. */
-    RTG_TOETSDUUR: process.env.RTG_TOETSDUUR || path.join(WORTEL, '.toetsduur'),
+    RTG_TOETSDUUR: duurmeting,
     RTG_TOETSBRON: require('./lib/meetbron').bron(),
     ...(browserEndpoint ? { RTG_SHARED_BROWSER_ENDPOINT: browserEndpoint } : {}),
     NODE_OPTIONS: (process.env.NODE_OPTIONS ? process.env.NODE_OPTIONS + ' ' : '') +

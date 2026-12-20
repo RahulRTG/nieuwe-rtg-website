@@ -309,6 +309,26 @@ test('de lokale keten en de ladder: de a11y-benen blijven gedekt, en het oordeel
   assert.equal(m.lokaalNiet, undefined, 'en het mist daar niets van de keten');
 });
 
+/* EEN JOURNAAL IN EEN MAP DIE ER NOG NIET IS. De server en de duurmeting slikken
+   een schrijffout (een meting mag een toets nooit omgooien), dus een pad in een
+   map die er niet was, gaf een stil leeg journaal. De Slotsuite laat elk been
+   van de schermtoetsen in een verse map van haar ronde schrijven; e2e.js maakt
+   die map zelf, voor hij iets draait. */
+test('e2e.js maakt de map van zijn journaal en van zijn duurmeting, voor hij iets draait', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-e2e-map-'));
+  try {
+    const journaal = path.join(map, 'a', 'b', '.schermjournaal');
+    const duur = path.join(map, 'c', '.toetsduur');
+    const r = spawnSync(process.execPath, [path.join(WORTEL, 'scripts/e2e.js'), '--bestanden=bestaat-hier-niet.e2e.js'],
+      { cwd: WORTEL, encoding: 'utf8', env: { ...process.env, RTG_SCHERMJOURNAAL: journaal, RTG_TOETSDUUR: duur } });
+    assert.equal(r.status, 2, 'geen schermtoets gekozen: een lege ronde en geen groene; ' + r.stderr);
+    assert.match(r.stderr, /geen schermtoetsen in dit deel/);
+    assert.ok(fs.statSync(path.dirname(journaal)).isDirectory(), 'de map van het journaal');
+    assert.ok(fs.statSync(path.dirname(duur)).isDirectory(), 'de map van de duurmeting');
+    assert.equal(fs.existsSync(journaal), false, 'het journaal zelf schrijft pas de ronde');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* DE GRENS STAAT IN HET REGISTER, NIET ALLEEN IN DEZE TOETS. Dat kwalificatie
    lokaal draait, mag niet lezen als "lokaal gelijkwaardig": de bewijsladder
    zet bij het mechanisme wat lokaal ontbreekt, telt het apart, en geeft het

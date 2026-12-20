@@ -8,6 +8,8 @@ const paden = new Set([
   '/api/experience/intent/execute',
   // Een gastbetaalbewijs vraagt bij elke herhaling een actuele accountsessie.
   '/api/gast/betaal',
+  // Boekingsbetaling en annulering herlezen gezag, claim en Pay-ontvangst.
+  '/api/booking/pay', '/api/annuleer', '/api/supplier/booking/status',
   '/api/aanmelding/aanvraag', '/api/member/bureau/zaak/open',
   '/api/office/bank/rekening/open', '/api/werkplek/taak',
   '/api/labfonds/scheidsrechter', '/api/office/magnaat/scan',

@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stopHard, stopNet } = require('./helper');
 const { DatabaseSync } = require('node:sqlite');
 
 const MAP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-zgd-'));
@@ -43,12 +43,13 @@ function factuurStand() {
   } finally { kv.close(); }
 }
 
-let srv = null;
-test.after(() => { stop(srv && srv.child); try { fs.rmSync(MAP, { recursive: true, force: true }); } catch (e) {} });
+let srv = null, eerlijkeSessie;
+test.after(async () => { await stopHard(srv && srv.child); fs.rmSync(MAP, { recursive: true, force: true }); });
 
 test('1. eerlijk: een kamerrekening openen, uitchecken en een factuur maken werkt', async () => {
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: MAP } });
   const tok = await zaak(srv.base);
+  eerlijkeSessie = tok;
   const bon = await api(srv.base, 'supplier/pos/sale', { total: 12.5, method: 'kamer', room: 'Kamer-eerlijk',
     items: [{ name: 'Ontbijt', qty: 1, price: 12.5 }], idem: 'zgd-bon-1' }, tok);
   assert.equal(bon.status, 200, JSON.stringify(bon.body).slice(0, 200));
@@ -65,14 +66,19 @@ test('1. eerlijk: een kamerrekening openen, uitchecken en een factuur maken werk
   const open = await api(srv.base, 'supplier/pos/sale', { total: 20, method: 'kamer', room: 'Kamer-verraad',
     items: [{ name: 'Diner', qty: 1, price: 20 }], idem: 'zgd-bon-2' }, tok);
   assert.equal(open.status, 200);
-  stop(srv.child); srv = null;
+  await stopNet(srv.child);
+  assert.equal(srv.child.exitCode, 0, 'de eerlijke opbouw is netjes afgesloten en gespoeld');
+  srv = null;
 });
 
 for (const verraad of ['schrijf-verloren', 'schrijf-faalt']) {
 test('2. onder ' + verraad + ' geven uitchecken en factureren geen 2xx', async () => {
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: MAP, RTG_VERRAAD: verraad } });
   const voor = factuurStand();
-  const tok = await zaak(srv.base);
+  // De echte sessie is in ronde 1 uitgegeven en duurzaam bewaard. Een nieuwe
+  // inlog schrijft zelf audit en zou onder schrijf-faalt de geldroute niet bereiken.
+  const tok = eerlijkeSessie;
+  assert.ok(tok, 'de eerlijke ronde heeft een echte zaakssessie uitgegeven');
   const uit = await api(srv.base, 'supplier/pos/checkout', { room: 'Kamer-verraad', method: 'contant', idem: 'zgd-uit-2' }, tok);
   assert.equal(uit.status, 503, 'uitchecken over een opslag die niets bewaart is een vals succes: ' + uit.status);
   const f = await api(srv.base, 'supplier/facturen/maak', { soort: 'dienst', koperNaam: 'Proef Koper',
@@ -82,7 +88,9 @@ test('2. onder ' + verraad + ' geven uitchecken en factureren geen 2xx', async (
   const geen = await api(srv.base, 'supplier/pos/checkout', { room: 'Bestaat-niet', method: 'contant', idem: 'zgd-uit-3' }, tok);
   assert.equal(geen.status, 404);
   assert.deepEqual(factuurStand(), voor, 'weigering laat fysieke facturen, teller en rijversies ongewijzigd');
-  stop(srv.child); srv = null;
+  await stopHard(srv.child);
+  assert.equal(srv.child.signalCode, 'SIGKILL', 'de foutinjectieronde krijgt geen afsluitende save');
+  srv = null;
 });
 }
 

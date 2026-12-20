@@ -35,7 +35,8 @@
                      vorige ronde, wat is nieuw, en de backlog op volgorde.
    Een laag met `eist` zakt als die voorziening hier ontbreekt: de keten zonder
    origin/main, de toegankelijkheid zonder browser, de kwalificatie zonder
-   docker of op een vuile boom (WAT EEN LAAG EIST, hieronder).
+   docker of op een vuile boom (WAT EEN LAAG EIST, hieronder). Een laag met
+   `vers` zakt als zijn map er al is.
 
    DRAAIEN:
      node scripts/slotsuite.js            de hele suite (duurt lang; dat hoort)
@@ -152,10 +153,15 @@ const LAGEN = [
    liet de ladder een voorziening tellen die de ronde niet had. Dat
    kwalificatie.js --lokaal en A11Y_STRICT=1 zelf ook zakken, blijft zo; dit is
    de grendel die niet afhangt van wat een script vandaag nog controleert.
-   PostgreSQL en Redis eist geen laag, en die tellen daar dus niet. */
+   PostgreSQL en Redis eist geen laag, en die tellen daar dus niet.
+
+   `vers` is de andere eis: een map die er bij het begin van de laag nog niet
+   mag zijn, omdat wat er al in staat anders als meting van deze ronde meetelt.
+   Het is geen voorziening en telt in de bewijsladder dus nergens als aanwezig. */
 function laagMist(laag, peil) {
   const staat = peil || require('./ci-lokaal').voorzieningStaat;
-  return (laag.eist || []).map(naam => staat(naam, { opdracht: '' }, true, WORTEL)).filter(s => !s.er).map(s => s.hoe);
+  return (laag.eist || []).map(naam => staat(naam, { opdracht: '' }, true, WORTEL)).filter(s => !s.er).map(s => s.hoe)
+    .concat((laag.vers || []).filter(p => fs.existsSync(p)).map(p => 'een verse map, en ' + p + ' bestaat al: wat erin staat, telt anders mee'));
 }
 
 /* WAT EEN STAP VAN DEZE MACHINE MEEKRIJGT: hetzelfde als een poort van

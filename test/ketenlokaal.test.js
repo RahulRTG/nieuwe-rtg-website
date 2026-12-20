@@ -178,6 +178,28 @@ test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', (
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* EEN VERSE MAP IS OOK EEN EIS. Een meting die een eerdere ronde in dezelfde
+   map liet staan, telt anders mee in het oordeel: een scherm dat sindsdien
+   verdween, kan zich daar verbergen. Een laag met `vers` draait dus alleen als
+   die map er nog niet is, en zakt anders zonder iets te draaien. */
+test('de Slotsuite: een laag die een verse map eist, zakt als die er al is, en draait niets', () => {
+  const slot = require('../scripts/slotsuite');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-vers-'));
+  const rapport = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
+  const voor = fs.readFileSync(rapport, 'utf8');
+  try {
+    const merk = path.join(map, 'gedraaid');
+    const laag = vers => ({ id: 'proef', naam: 'PROEF', hard: true, vers, stappen: [['merk',
+      [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")']]]] });
+    assert.equal(slot.suite({ lagen: [laag([map])], rapport: false }), 1, 'een map die er al is: de ronde zakt');
+    assert.equal(fs.existsSync(merk), false, 'en van de laag draait niets');
+    assert.match(slot.laagMist(laag([map])).join('\n'), /bestaat al/);
+    assert.equal(slot.suite({ lagen: [laag([path.join(map, 'nieuw')])], rapport: false }), 0);
+    assert.equal(fs.existsSync(merk), true, 'met een verse map draait de laag gewoon');
+    assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* DE GRENS STAAT IN HET REGISTER, NIET ALLEEN IN DEZE TOETS. Dat kwalificatie
    lokaal draait, mag niet lezen als "lokaal gelijkwaardig": de bewijsladder
    zet bij het mechanisme wat lokaal ontbreekt, telt het apart, en geeft het

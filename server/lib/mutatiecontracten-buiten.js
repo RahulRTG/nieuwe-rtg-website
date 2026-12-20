@@ -57,6 +57,33 @@ const CONTRACTEN = {
     waarom: 'Elke aanvraag maakt een nieuwe campagne met een eigen code, zodat twee stukken met dezelfde naam apart geteld worden. Het aantal is begrensd op vijftig per zaak.',
     bewijs: bewijs('test/marketing-campagnes.test.js 1 en 5, test/marketing-campagnes-routes.test.js 1: elke campagne krijgt een eigen code; boven de grens weigert hij'),
     afgetekend: AF
+  },
+  /* De rest van het team (server/routes/supplier/marketing-studio.js). */
+  'POST /api/supplier/marketing/planning': lees('planning', 'test/marketing-studio-routes.test.js 3',
+    'planOverzicht() leest de balie, de geplande PR-campagnes en het publicatiemoment van de site van de zaak uit het token. Geen save().'),
+  'POST /api/supplier/marketing/research/trends': lees('research.trends', 'test/marketing-studio.test.js Trend Spotter, test/marketing-studio-routes.test.js 4',
+    'trendLezing() telt hashtags in openbare Salon-posts per aantal leden. Geen save(), geen namen in de uitkomst.'),
+  'POST /api/supplier/marketing/research/publiek': lees('research.publiek', 'test/marketing-studio.test.js Audience Researcher, test/marketing-studio-routes.test.js 4',
+    'publiekLezing() telt klantenboek, volgers en aanmeldingen van de zaak uit het token. Geen save(), geen codenamen in de uitkomst.'),
+  'POST /api/supplier/marketing/beeld': lees('beeld', 'test/marketing-studio.test.js Graphic Designer, test/marketing-studio-routes.test.js 3',
+    'beeldKeuze() leest de eigen foto\'s van de zaak en salonPromoFotos(). Geen save().'),
+  'POST /api/supplier/marketing/salon/reacties': {
+    mutatieId: 'supplier.marketing.salon.reacties', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'De Comment & DM-agent legt per Salon-reactie zonder antwoord van de zaak een concept op de balie. Een reactie waarvoor al een voorstel wacht of waarop de zaak al antwoordde, wordt overgeslagen, dus een tweede verzoek maakt geen dubbel. Onder de reactie komt pas iets na goedkeuring.',
+    bewijs: bewijs('test/marketing-studio.test.js Comment & DM, test/marketing-studio-routes.test.js 2: geen dubbel, niets geplaatst tot goedkeuring, daarna precies dat antwoord onder de reactie'),
+    afgetekend: AF
+  },
+  'POST /api/supplier/marketing/leadmagnet': {
+    mutatieId: 'supplier.marketing.leadmagnet', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'Elke aanvraag legt een nieuw voorstel met een aanmeldlink op de balie, zoals een agent dat doet. Er gaat niets naar buiten tot goedkeuring, en de balie is begrensd.',
+    bewijs: bewijs('test/marketing-studio.test.js Lead Magnet, test/marketing-studio-routes.test.js 5: een voorstel met de link, niemand aangemeld'),
+    afgetekend: AF
   }
 };
+function lees(id, toets, wat) {
+  return { mutatieId: 'supplier.marketing.' + id, herkomst: 'mens', semantiek: { klasse: 'idempotent' }, toegang: AUTH,
+    stand: 'NOT_APPLICABLE', bewijs: bewijs(toets + ': lezen schrijft niets'), nagekeken: 'Claude, 2026-12-20: ' + wat, afgetekend: AF };
+}
 module.exports = { CONTRACTEN };

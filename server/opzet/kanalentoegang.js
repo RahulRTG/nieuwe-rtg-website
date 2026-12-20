@@ -90,7 +90,7 @@ module.exports = bronnen => Object.freeze({
       const z = web && zaakSite(web, code);
       if (!z || !z.d) return { site: null };
       const c = web.cijfers(z.key, z.d.id);
-      return { site: { titel: z.d.titel || '', adres: z.d.adres || '', online: !!z.d.online },
+      return { site: { titel: z.d.titel || '', adres: z.d.adres || '', online: !!z.d.online, plan: z.d.plan || null },
         tekst: siteTekst(z.d), vindbaar: web.vindbaar.van(z.d.id), verschenen: web.vindbaar.verschenen(z.d.id),
         geopend: (c && c.cijfers && c.cijfers.dagen) || [] };
     },

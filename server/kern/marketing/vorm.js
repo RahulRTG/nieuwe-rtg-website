@@ -29,7 +29,7 @@ const ZELF_UITGANGEN = Object.freeze(['extern', 'kansen', 'projecten']);
 
 /* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
    het gaat langs de uitgang `website`. */
-const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'factuur', 'opvolging', 'kickoff', 'update', 'opener']);
+const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'factuur', 'opvolging', 'kickoff', 'update', 'opener', 'reactie']);
 
 /* De Finance-afdeling (MARKETING.md par. 6.5) legt haar voorstellen op dezelfde
    balie: een betalingsherinnering of een afboeking. Die gaan langs de uitgang
@@ -56,7 +56,9 @@ const KLANTAFDELINGEN = Object.freeze([
      vakgenre. Daar is geen kanaal naar de klant; na goedkeuren staat het concept
      klaar en verstuurt de ondernemer het zelf, net als `extern`. */
   { veld: 'kans', uitgang: 'kansen', soorten: ['opvolging'], fout: 'Een Werk OS-kans opvolgen doet alleen de Pipeline-afdeling.' },
-  { veld: 'project', uitgang: 'projecten', soorten: ['update'], fout: 'Een update over een Werk OS-project maakt alleen de Delivery-afdeling.' }
+  { veld: 'project', uitgang: 'projecten', soorten: ['update'], fout: 'Een update over een Werk OS-project maakt alleen de Delivery-afdeling.' },
+  /* Een antwoord op een Salon-reactie onder een post van de zaak (./studio.js). */
+  { veld: 'reactie', uitgang: 'salonreacties', soorten: ['reactie'], fout: 'Een antwoord op een Salon-reactie schrijft alleen de Comment & DM-agent.' }
 ]);
 
 /* Een herinnering vraagt om betaling en dreigt niet. Boete, incassokosten en
@@ -127,4 +129,13 @@ function toets(concept, dossier, soort) {
   return treffers;
 }
 
-module.exports = { MERK_UITGANGEN, ZELF_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, KLANTAFDELINGEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };
+/* Beeld bij een Salon-voorstel (de Graphic Designer, ./studio.js): alleen een
+   eigen bron (/media of /campagne, zoals kern/salonpromo.js), met een naam als
+   het beeld uit De Salon komt. Al het andere wordt geen beeld. */
+const EIGEN_BEELD = /^\/(media|campagne)\/[A-Za-z0-9._\-\/]+$/;
+function beeldOf(b, scho) {
+  if (!b || !EIGEN_BEELD.test(String(b.src || ''))) return null;
+  return { src: String(b.src), naam: scho(b.naam, 60) || null };
+}
+
+module.exports = { beeldOf, MERK_UITGANGEN, ZELF_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, KLANTAFDELINGEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };

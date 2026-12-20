@@ -33,7 +33,7 @@ module.exports = (kern) => {
       id: Date.now() + Math.floor(Math.random() * 999),
       author: s.name, tier: 'partner', partner: true, partnerCode: s.code,
       place: s.city, visual: null,
-      photo: (Number.isInteger(c.photoIndex) && s.photos && s.photos[c.photoIndex]) || null,
+      photo: c.photo || (Number.isInteger(c.photoIndex) && s.photos && s.photos[c.photoIndex]) || null,
       text: c.tekst, lang: 'nl', at: new Date().toISOString(),
       baseLikes: 0, likedBy: {}, comments: []
     };

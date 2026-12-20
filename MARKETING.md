@@ -419,6 +419,41 @@ pas na een expliciet integratiebesluit.
    taken die af zijn. Werk OS heeft geen kanaal naar die klant: na goedkeuren
    staat het concept klaar en verstuurt de ondernemer het zelf.*
 
+   *Stand op 20 december 2026, de rest van het marketingteam:*
+   - *Newsletter: een derde draaiboek, `nieuwsbrief`, naar iedereen die zich
+     bij de zaak aanmeldde (`server/kern/marketing/draaiboeken.js`). De PR
+     Plus-nieuwsbrief volgt dezelfde regel (besluit 6.6a).*
+   - *Escalation: een gastbericht met een spoedwoord (allergie, klacht,
+     annuleren, geld terug...) krijgt in de melding aan de zaak het voorvoegsel
+     "Spoed" met de woorden die hem raakten (`server/routes/member/terplaatse.js`).
+     Een vaste woordenlijst mist formuleringen; dat staat erbij.*
+   - *Scheduler: een voorstel krijgt bij goedkeuren een moment. Een Salon-post
+     met een moment in de toekomst gaat naar de bestaande PR-klok
+     (`server/routes/supplier/prplus.js`) en wordt dan geplaatst; er kwam geen
+     nieuwe klok bij. Mail en website zetten een concept klaar, dus een moment
+     verandert daar niets. De planning toont voorstellen, de PR-klok en het
+     publicatiemoment van de site samen (`server/kern/marketing/studio.js`).*
+   - *Comment & DM Agent: per reactie op een Salon-post van de zaak waarop de
+     zaak nog niet antwoordde, een antwoordconcept op de balie, met spoedvlag.
+     Na goedkeuren staat het antwoord onder de reactie, onder de naam van de
+     zaak, en krijgt het lid een seintje. Directe berichten aan een zaak zijn de
+     gastchat; die beantwoordt Support. DM's tussen leden zijn van de leden.*
+   - *Trend Spotter: hashtags in openbare Salon-posts die de laatste veertien
+     dagen bij meer leden opkwamen dan de veertien dagen ervoor, alleen vanaf
+     drie verschillende leden en als aantal leden.*
+   - *Audience Researcher: klanten, volgers en aanmeldingen in aantallen;
+     onder vijf klanten geen verdeling, omdat een klein getal een mens aanwijst.*
+   - *Graphic Designer: bij een Salon-voorstel een beeld kiezen uit de eigen
+     foto's, het RTG-campagnebeeld en beeld "Uit De Salon" (altijd met naam
+     in de post). Alleen eigen bronnen; RTG maakt geen beeld en haalt niets van
+     buiten.*
+   - *Lead Magnet: een aanmeldtekst voor de site (of De Salon) met een link
+     naar Mijn Mall. Daar staat de zaak dan bij "Post van zaken", met de knop
+     uit; het lid zet hem zelf aan. Geen download in ruil voor een adres.*
+   - *Niet gebouwd: Voiceover (geen lokale tekst-naar-spraak), Lead Scorer en
+     Contact Finding (besluiten 3.2 en 6.6a), en posten op externe platforms
+     (besluit 3.1: concept klaarzetten).*
+
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die
 een agent een voorstel laat doen en controleert dat er daarna *niets* buiten de
 balie veranderd is: geen Salon-post, geen mail in een postvak, geen

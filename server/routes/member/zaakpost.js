@@ -37,7 +37,10 @@ module.exports = (kern) => {
   app.post('/api/member/zaakpost', auth, (req, res) => {
     const c = lid(req, res);
     if (!c) return;
-    res.json({ ok: true, zaken: aanmelding.aanmeldingenVan(c).map((z) => ({ ...z, naam: naamVan(z.zaak) })), journaal: aanmelding.journaalVan(c) });
+    // een aanmeldlink van een zaak (de Lead Magnet): alleen haar naam, aanmelden doet het lid zelf
+    const z = (req.body || {}).ook ? findSupplier(String(req.body.ook)) : null;
+    res.json({ ok: true, zaken: aanmelding.aanmeldingenVan(c).map((z) => ({ ...z, naam: naamVan(z.zaak) })), journaal: aanmelding.journaalVan(c),
+      ook: z ? { zaak: z.code, naam: z.name } : null });
   });
 
   app.post('/api/member/zaakpost/zet', auth, (req, res) => {

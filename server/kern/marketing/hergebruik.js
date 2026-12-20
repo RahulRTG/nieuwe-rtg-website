@@ -80,7 +80,7 @@ module.exports = ({ dossier, balie, agents }) => {
     /* Een afgeleid stuk opnieuw hergebruiken zou het origineel terug naar zijn eigen uitgang brengen. */
     if (bron.afgeleidVan) return { error: 'Dit stuk is zelf al afgeleid; hergebruik het origineel.', status: 409 };
     /* Een herinnering of afboeking gaat over een factuur van een klant, niet over het merk. */
-    if (bron.factuur || bron.gastlijn || bron.offerte || bron.klus || bron.aanvraag || bron.kans || bron.project) return { error: 'Een finance-, support-, pipeline-, delivery- of outreachvoorstel wordt niet hergebruikt als marketing.', status: 409 };
+    if (bron.factuur || bron.gastlijn || bron.offerte || bron.klus || bron.aanvraag || bron.kans || bron.project || bron.reactie) return { error: 'Een finance-, support-, pipeline-, delivery- of outreachvoorstel wordt niet hergebruikt als marketing.', status: 409 };
     const d = dossier.huidig(code);
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
 

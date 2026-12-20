@@ -1,13 +1,7 @@
 /* Domein "supplier" (deelmodule): HET MARKETINGTEAM van een zaak.
 
-   De motor staat in kern/marketing/ (MARKETING.md par. 1); hier staan alleen de
-   deuren. Twee grenzen die hier gelden en niet in de motor:
-
-   DE ZAAK KOMT UIT HET TOKEN, nooit uit het verzoek (zoals ./btw.js): anders
-   herschrijft elke manager het merk van de buurman.
-
-   ALLEEN DE MANAGER: de balie spreekt namens de zaak naar buiten, en dat is het
-   besluit van de gemachtigde (zoals ./agent.js). Een medewerker krijgt 403. */
+   De motor staat in kern/marketing/; hier staan de deuren. De zaak komt uit het
+   token, nooit uit het verzoek, en alleen de manager mag (een medewerker 403). */
 'use strict';
 
 module.exports = (kern, deuren) => {
@@ -16,23 +10,15 @@ module.exports = (kern, deuren) => {
   const uitgangen = require('./marketing-uitgangen')(kern, deuren);
   /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
   const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
-    /* Search: de eigen site en de zoektellingen. */
     web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() },
-    /* Analytics Loop: dagcijfers en Salon-tellingen, alleen aantallen. */
     cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
     salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
-    /* Finance: open facturen en inkomende boekingen. */
     finance: (code) => kern.zaakKanalen.financeStand(code),
-    /* Support leest gastchats, draden in het zaakpostvak en Werk OS-tickets
-       waarin de ander het laatste woord heeft. */
     support: { gastchat: (c) => kern.zaakKanalen.gastchats(c), postvak: (c) => kern.zaakKanalen.postdraden(c),
       tickets: (c) => kern.zaakKanalen.tickets(c), team: (id) => kern.zaakKanalen.teamdraden(id) },
-    /* Pipeline: offertes, Werk OS-kansen, klantenboek en open facturen. */
     pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), kansen: (c, nu) => kern.zaakKanalen.werkKansen(c, nu),
       klanten: (c) => kern.zaakKanalen.klanten(c), facturen: (c) => kern.zaakKanalen.financeStand(c).open },
-    /* Delivery: lopende klussen en Werk OS-projecten. */
     delivery: { klussen: (c, nu) => kern.zaakKanalen.klussen(c, nu), projecten: (c) => kern.zaakKanalen.werkProjecten(c) },
-    /* Month-End Close en Spend Tracking in de ochtend: alleen lezen. */
     financeOchtend: { afsluiting: (c, nu) => kern.zaakKanalen.afsluiting(c, nu), uitgaven: (c, nu) => kern.zaakKanalen.uitgaven(c, nu) } });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
@@ -143,7 +129,8 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.support.antwoordVoorstellen(req.supplier.code));
   });
 
-  /* Teampostvak en Help Docs (./marketing-teampost.js); Outreach en Research (./marketing-buiten.js). */
+  /* Teampostvak en Help Docs (./marketing-teampost.js); Outreach en Research (./marketing-buiten.js);
+     Scheduler, Comment & DM, Trend, Audience, Graphic en Lead Magnet (./marketing-studio.js). */
   const tp = require('./marketing-teampost')(kern, marketing, uitgangen);
   app.post('/api/supplier/marketing/teampost', supplierAuth, tp.lees);
   app.post('/api/supplier/marketing/teampost/zet', supplierAuth, tp.zet);
@@ -155,6 +142,13 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/analyse/mailkliks', supplierAuth, bu.mailkliks);
   app.post('/api/supplier/marketing/analyse/campagnes', supplierAuth, bu.campagnes);
   app.post('/api/supplier/marketing/analyse/campagnes/maak', supplierAuth, bu.campagneMaak);
+  const st = require('./marketing-studio')(kern, marketing, uitgangen, deuren);
+  app.post('/api/supplier/marketing/planning', supplierAuth, st.planning);
+  app.post('/api/supplier/marketing/salon/reacties', supplierAuth, st.reacties);
+  app.post('/api/supplier/marketing/research/trends', supplierAuth, st.trends);
+  app.post('/api/supplier/marketing/research/publiek', supplierAuth, st.publiek);
+  app.post('/api/supplier/marketing/beeld', supplierAuth, st.beeld);
+  app.post('/api/supplier/marketing/leadmagnet', supplierAuth, st.leadmagnet);
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
   app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

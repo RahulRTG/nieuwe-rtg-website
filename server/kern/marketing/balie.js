@@ -6,15 +6,8 @@
    moment. De manager keurt goed, past aan of wijst af. NIETS GAAT VANZELF DE
    DEUR UIT (MARKETING.md par. 2, grens 1).
 
-   GEMETEN TEGEN WAT ER AL STOND (LAT.md regel 4). Er zijn twee voorgangers met
-   dezelfde vorm: de inkoopvoorstellen van kern/agent.js en de grendel op
-   publieke berichten in kern/rtfos/berichten.js. Geen van beide kan de motor
-   zijn: agent.js zit vast aan `s.agent` en de groothandel, berichten.js aan een
-   stad en een verzoek. Twee regels zijn van berichten.js overgenomen:
-     - goedkeuren gaat over DEZE tekst: een aanpassing na goedkeuring zet het
-       voorstel terug op `wacht`;
-     - een besluit is een eindpunt: een afgehandeld voorstel opnieuw beslissen
-       geeft 409, zoals in agent.js.
+   Twee regels uit kern/rtfos/berichten.js en kern/agent.js (LAT.md regel 4):
+   goedkeuren gaat over DEZE tekst, en een besluit is een eindpunt (409).
 
    DE UITGANG. Goedkeuren zet het voorstel op `goedgekeurd` en geeft het aan de
    eigenaar van zijn uitgang. Die eigenaren worden aangereikt (`uitgangen`
@@ -116,6 +109,8 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     if (v.status !== 'wacht') return { error: 'Dit voorstel is al behandeld.', status: 409 };
     const actie = b.actie;
     const wie = scho(door, 80) || 'manager';
+    /* De Graphic Designer (./studio.js): alleen eigen beeld, met naam; leeg haalt het weg. */
+    if (b.beeld !== undefined && v.uitgang === 'salon' && actie !== 'afwijzen') v.beeld = V.beeldOf(b.beeld, scho);
     if (actie === 'aanpassen') {
       const concept = scho(b.concept, V.GRENZEN.concept);
       if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
@@ -138,6 +133,12 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     const treffers = V.toets(v.concept, dossier.huidig(code), v.soort);
     if (treffers.length) {
       return { error: 'Dit concept gaat tegen een regel in. Pas het aan.', status: 422, treffers };
+    }
+    /* De Scheduler: een moment bij goedkeuren; leeg laat het staande moment. */
+    if (b.moment) {
+      const t = Date.parse(b.moment);
+      if (!Number.isFinite(t) || t > datum().getTime() + 366 * 86400000) return { error: 'Kies een geldig moment, binnen een jaar.', status: 400 };
+      v.moment = new Date(t).toISOString();
     }
     v.status = 'goedgekeurd';
     v.besluit = { door: wie, op: datum().toISOString() };

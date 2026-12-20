@@ -25,8 +25,10 @@ module.exports = (kern, deuren) => {
     salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
     /* Finance leest open facturen en inkomende boekingen door dezelfde ingang. */
     finance: (code) => kern.zaakKanalen.financeStand(code),
-    /* Support leest de gastchats waarin de gast het laatste woord heeft. */
-    gastchats: (code) => kern.zaakKanalen.gastchats(code) });
+    /* Support leest gastchats, draden in het zaakpostvak en Werk OS-tickets
+       waarin de ander het laatste woord heeft. */
+    support: { gastchat: (c) => kern.zaakKanalen.gastchats(c), postvak: (c) => kern.zaakKanalen.postdraden(c),
+      tickets: (c) => kern.zaakKanalen.tickets(c) } });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';

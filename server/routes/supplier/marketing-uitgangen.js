@@ -121,5 +121,17 @@ module.exports = (kern, deuren) => {
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'verstuurd in de chat met ' + ((v.gastlijn && v.gastlijn.gast) || 'de gast') };
   };
 
-  return { salon, rtmail: mail, website, facturen, gastchat, mailDelen, paginaBlokken };
+  /* Hetzelfde voor het postvak van de zaak en een Werk OS-ticket. Opnieuw
+     gekeken of de draad of het ticket nog op de zaak wacht; zo niet, dan niets. */
+  const wie = (aanroep) => (aanroep && aanroep.actor && aanroep.actor.name) || null;
+  const postvak = (code, v, aanroep) => {
+    const r = zaakKanalen.postAntwoord(code, (v.gastlijn || {}).key, v.concept, wie(aanroep));
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als antwoord verstuurd in de draad met ' + ((v.gastlijn && v.gastlijn.gast) || 'de afzender') };
+  };
+  const tickets = (code, v, aanroep) => {
+    const r = zaakKanalen.ticketReactie(code, (v.gastlijn || {}).key, v.concept, wie(aanroep));
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als eerste reactie op het ticket gezet in Werk OS' };
+  };
+
+  return { salon, rtmail: mail, website, facturen, gastchat, postvak, tickets, mailDelen, paginaBlokken };
 };

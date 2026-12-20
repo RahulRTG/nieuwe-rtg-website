@@ -107,12 +107,12 @@ async function laadAnalyse() {
 /* De Finance-afdeling (server/kern/marketing/finance.js, MARKETING.md par. 6.5).
    Een knop laat een agent voorstellen op de balie leggen; uitvoeren gebeurt pas
    bij goedkeuren daar. */
-/* Support: de vraag van de gast en de spoedvlag bij het antwoordconcept. */
+/* Support: de vraag (gastchat, postvak of ticket) en de spoedvlag bij het antwoordconcept. */
 function gastVraag(v) {
   const g = v.gastlijn;
   if (!g) return '';
   return (g.spoed && g.spoed.length ? '<p class="ds-meta">Spoed: ' + g.spoed.map(esc).join(', ') + '</p>' : '') +
-    '<p class="ds-meta">' + esc(g.gast || 'Gast') + ' &middot; ' + esc(g.afdeling || '') + ' schreef:</p>' +
+    '<p class="ds-meta">' + esc(g.gast || 'Afzender') + ' &middot; ' + esc(g.afdeling || '') + ' schreef:</p>' +
     '<p class="lees">' + esc(g.vraag || '').replace(/\n/g, '<br>') + '</p>';
 }
 async function finance(knop, pad, zin, stand = '#finStand') {
@@ -128,7 +128,7 @@ const voorstellen = (n) => n + (n === 1 ? ' voorstel' : ' voorstellen');
 document.addEventListener('DOMContentLoaded', () => {
 if (!$('#finHerinner')) return;
 $('#supAntwoord').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/support/antwoorden',
-  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie' + (r.spoed ? ', waarvan ' + r.spoed + ' met spoed.' : '.') : 'Geen gast wacht op een antwoord.') +
+  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie' + (r.spoed ? ', waarvan ' + r.spoed + ' met spoed.' : '.') : 'Niemand wacht op een antwoord.') +
     (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een antwoord wacht.' : ''), '#supStand'));
 $('#finHerinner').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/finance/herinneringen',
   (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen nieuwe herinneringen: er is geen vervallen factuur zonder recente herinnering.') +

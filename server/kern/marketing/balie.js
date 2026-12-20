@@ -65,8 +65,8 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     if (fin !== V.FINANCE_SOORTEN.includes(b.soort) || fin !== (b.uitgang === V.FINANCE_UITGANG)) {
       return { error: 'Dit soort voorstel maakt alleen de Finance-afdeling.', status: 400 };
     }
-    if (sup !== (b.uitgang === V.SUPPORT_UITGANG) || (sup && b.soort !== 'antwoord')) {
-      return { error: 'Een antwoord op een gastchat maakt alleen de Support-afdeling.', status: 400 };
+    if (sup !== V.SUPPORT_UITGANGEN.includes(b.uitgang) || (sup && b.soort !== 'antwoord')) {
+      return { error: 'Een antwoord aan een gast, klant of melder maakt alleen de Support-afdeling.', status: 400 };
     }
     const eigenAfdeling = fin || sup;
     if (!eigenAfdeling && !d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };

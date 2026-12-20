@@ -34,9 +34,10 @@ const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanb
 const FINANCE_UITGANG = 'facturen';
 const FINANCE_SOORTEN = Object.freeze(['herinnering', 'afboeking']);
 
-/* De Support-afdeling (MARKETING.md par. 6.4) legt antwoorden op een gastchat
-   op de balie; die gaan langs `gastchat`, ook alleen uit de motor (./support.js). */
-const SUPPORT_UITGANG = 'gastchat';
+/* De Support-afdeling (MARKETING.md par. 6.4) legt antwoorden op de balie; die
+   gaan langs het kanaal waar de vraag binnenkwam -- een gastchat, het postvak
+   van de zaak of een Werk OS-ticket -- en ook alleen uit de motor (./support.js). */
+const SUPPORT_UITGANGEN = Object.freeze(['gastchat', 'postvak', 'tickets']);
 
 /* Een herinnering vraagt om betaling en dreigt niet. Boete, incassokosten en
    rente zijn een besluit van de ondernemer met eigen wettelijke regels, geen
@@ -106,4 +107,4 @@ function toets(concept, dossier, soort) {
   return treffers;
 }
 
-module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANG, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };
+module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };

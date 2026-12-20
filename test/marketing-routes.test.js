@@ -241,3 +241,36 @@ test('11. Support met een echte gastchat: gast vraagt, agent stelt voor, manager
   assert.equal(nogEens.length, 0, 'na het antwoord wacht deze gast niet meer');
   assert.equal(typeof weer.body.gemaakt, 'number');
 });
+
+test('12. Support met het echte zaakpostvak: post komt binnen, agent stelt voor, manager keurt goed, antwoord in de draad', async () => {
+  const rooster = (await api('/api/supplier/roster', { code: 'HOSHI' })).body;
+  const hm = rooster.staff.find((x) => x.role === 'manager');
+  const hoshi = (await api('/api/supplier/login', { code: 'HOSHI', staffId: hm.id, pin: '1234' })).body.token;
+  const onderwerp = 'Tafel voor twaalf ' + Math.random().toString(36).slice(2, 8);
+  const vraag = await api('/api/supplier/rtmail/stuur', { naar: 'KIKUNOI', onderwerp, tekst: 'Kunnen jullie zaterdag een tafel voor twaalf gasten dekken?' }, hoshi);
+  assert.equal(vraag.status, 200, JSON.stringify(vraag.body));
+  const r = await api('/api/supplier/marketing/support/antwoorden', {}, manager);
+  assert.ok(r.body.perKanaal.postvak >= 1, JSON.stringify(r.body));
+  const v = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen
+    .find((x) => x.uitgang === 'postvak' && x.gastlijn.afdeling === onderwerp);
+  assert.ok(v, 'het voorstel draagt het onderwerp van de draad');
+  assert.match(v.gastlijn.vraag, /tafel voor twaalf/);
+  assert.equal(v.status, 'wacht');
+  const voor = (await api('/api/supplier/rtmail/inbox', {}, hoshi)).body.berichten || [];
+  assert.ok(!voor.some((m) => m.onderwerp === 'Re: ' + onderwerp), 'zonder goedkeuring gaat er niets uit');
+  const tekst = 'Zeker, zaterdag dekken we een tafel voor twaalf.';
+  await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: tekst }, manager);
+  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren' }, manager);
+  assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
+  assert.match(ok.body.voorstel.uitkomst, /als antwoord verstuurd in de draad/);
+  const na = (await api('/api/supplier/rtmail/inbox', {}, hoshi)).body.berichten || [];
+  const antwoord = na.find((m) => m.onderwerp === 'Re: ' + onderwerp);
+  assert.ok(antwoord, 'HOSHI leest het antwoord');
+  assert.match(antwoord.tekst, /^Zeker, zaterdag dekken we een tafel voor twaalf\.\n\n-- .+, namens de zaak$/);
+  const origineel = (await api('/api/supplier/rtmail/verzonden', {}, hoshi)).body.berichten.find((m) => m.onderwerp === onderwerp);
+  assert.equal(antwoord.draad, origineel.draad, 'in dezelfde draad');
+  await api('/api/supplier/marketing/support/antwoorden', {}, manager);
+  const nogEens = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen
+    .filter((x) => x.uitgang === 'postvak' && x.status === 'wacht' && x.gastlijn.afdeling === onderwerp);
+  assert.equal(nogEens.length, 0, 'na het antwoord wacht deze draad niet meer');
+});

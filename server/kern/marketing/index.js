@@ -16,7 +16,7 @@
 /* De hashketen van het huis wordt hier aangereikt aan het journaal (./journaal.js). */
 const keten = require('../../lib/keten');
 
-module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, finance: financeBron, gastchats }) => {
+module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron }) => {
   const journaal = require('./journaal')({ db, keten });
   const dossier = require('./dossier')({ db, save, schoon, journaal });
   const aanmelding = require('./aanmelding')({ db, save });
@@ -35,7 +35,8 @@ module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, f
   const analyse = require('./analyse')({ balie, salon });
   /* De Finance-afdeling (MARKETING.md par. 6.5) op dezelfde balie. */
   const finance = require('./finance')({ dossier, balie, bron: financeBron });
-  /* De Support-afdeling (MARKETING.md par. 6.4): antwoorden op gastchats. */
-  const support = require('./support')({ dossier, balie, bron: gastchats });
+  /* De Support-afdeling (MARKETING.md par. 6.4): antwoorden op gastchats,
+     het zaakpostvak en Werk OS-tickets. */
+  const support = require('./support')({ dossier, balie, bronnen: supportBron });
   return { dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance, support };
 };

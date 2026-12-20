@@ -494,8 +494,31 @@ getoetst; het antwoord wel. Een vaste woordenlijst (allergie, klacht,
 annuleren, ...) zet een spoedvlag met de woorden die hij raakte; dat de lijst
 formuleringen mist, staat in het antwoord en op het scherm. Na goedkeuren gaat
 precies dat antwoord, hooguit 500 tekens, in die chat; is er intussen al
-geantwoord, dan wordt niets gestuurd. Nog niet: het teampostvak van RTMAIL en
-de tickets van Werk OS, en Help Docs als agent.
+geantwoord, dan wordt niets gestuurd.
+
+**Later op 20 december 2026 ook het postvak van de zaak en de Werk OS-tickets.**
+Dezelfde knop legt nu ook een concept op de balie voor elke draad in het
+RTMAIL-postvak van de zaak (`code@partner.rtg`) waarin de afzender het laatste
+woord heeft, uit de laatste dertig dagen, en voor elk open ticket in de
+Werk OS-werkruimte onder de zaakcode waarop nog geen mens reageerde. Elk
+voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
+`gastchat`, `postvak` of `tickets`).
+- *Postvak.* Systeemberichten, automatische berichten (afwezig, bevestiging),
+  eigen zaakpost en post met een gevaarlijke link of een gebroken zegel krijgen
+  geen voorstel. Na goedkeuren gaat het antwoord in dezelfde draad, vanaf het
+  zaakadres, met "-- naam, namens de zaak" eronder: het adres is gedeeld, de
+  hand niet (dezelfde regel als `kern/rtmail-teampost.js`).
+- *Tickets.* Lezen en de reactie zetten doet Werk OS zelf
+  (`server/bedrijf/service.js`, `zaakTickets` en `zaakReactie`); de balie
+  schrijft niet in de werkruimte. De reactie telt als menselijke eerste
+  reactie, want een mens keurde precies die tekst goed, en draagt zijn naam.
+  Prioriteit kritiek of hoog zet een spoedvlag met die prioriteit als reden.
+- *Waarom niet het teampostvak.* Een RTMAIL-team (`kern/rtmail-team.js`) hangt
+  aan de persoon die het oprichtte, niet aan een zaak; de code legt nergens
+  vast welk team bij welke zaak hoort. Het postvak van de zaak zelf wel. Teams
+  aansluiten vraagt eerst die koppeling, en dat is een besluit.
+
+Nog niet: Help Docs als agent.
 
 ### 6.5 Finance
 - **Payment Matching — basis er, met de hand.** De verkoper zet een factuur

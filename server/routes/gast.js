@@ -46,8 +46,8 @@ module.exports = (kern) => {
      ontvangst te lezen; alle andere routes vereisen een open rekening. */
   function gastAuth(req, res, next) { kern.auth(req, res, () => tafelSleutel(req, res, next)); }
   function tafelSleutel(req, res, next) {
-    // Express zet route.path vanuit de gemounte route, niet uit de clientbody.
-    const betaalbewijs = req.route?.path === '/api/gast/betaal';
+    // De RTG-router zet routePatroon vanuit de gematchte laag, niet uit de clientbody.
+    const betaalbewijs = req.routePatroon === '/api/gast/betaal';
     const gevonden = sessie.herken((req.body || {}).sleutel, { betaalbewijs });
     if (!gevonden) return res.status(401).json({
       error: 'Deze tafelsessie is niet meer geldig. Scan de QR op tafel opnieuw.', code: 'sessie-weg' });

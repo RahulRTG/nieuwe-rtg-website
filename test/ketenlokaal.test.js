@@ -18,6 +18,11 @@
    journalen samen, en de meters lezen dat journaal en het schermjournaal van
    dezelfde ronde. Dat de benen samen de suite zijn, rekent een toets hier na.
 
+   scripts/veranderbereik.js kwam erbij: na de meters leest hij die journalen
+   en de duurmeting van elk been van de ronde, zoals de job `dekking` in ci.yml
+   alles onder toetsduur-* ophaalt, en legt zijn registers vast in een nieuwe
+   map van de ronde, nooit met --onvolledig.
+
    Draai los: node --test test/ketenlokaal.test.js */
 'use strict';
 const test = require('node:test');
@@ -644,8 +649,8 @@ test('de Slotsuite: de testlaag voegt de journalen van de benen samen, en de met
   const samengevoegd = path.join(ronde, 'routejournaal.log');
   const scherm = path.join(ronde, '.schermjournaal');
   const attributie = path.join(ronde, 'ATTRIBUTIE.json');
-  assert.deepEqual(meters.vers, [attributie]);
-  assert.deepEqual(meters.stappen.map(([, [cmd, args, env]]) => [cmd, args, env]), [
+  assert.deepEqual(meters.vers, [attributie, path.join(ronde, 'veranderbereik')], 'de attributie, en de map van het veranderbereik (zie hieronder)');
+  assert.deepEqual(meters.stappen.slice(0, 2).map(([, [cmd, args, env]]) => [cmd, args, env]), [
     [process.execPath, ['scripts/dekking.js', '--lees', samengevoegd, '--lees', scherm], {}],
     [process.execPath, ['scripts/attributie.js', '--lees', samengevoegd, '--lees', scherm, '--schrijf', '--naar', attributie], {}]
   ], 'de stappen van de job dekking in ci.yml, op de journalen van deze ronde');
@@ -771,10 +776,184 @@ test('de lokale keten en de ladder: dekking en attributie tellen als lokaal, en 
   assert.equal(m('scripts/dekking.js').lokaal, true, 'de dekking draait in de Slotsuite');
   assert.equal(m('scripts/attributie.js').lokaal, true, 'de attributie ook');
   assert.equal(m('scripts/attributie.js').lokaalNiet, undefined, 'en die mist daar niets van de keten');
-  const zonder = ladder.meet({ lagen: LAGEN.filter(l => l !== laag) });
+  const zonder = ladder.meet({ lagen: LAGEN.map(l => l !== laag ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] === 'veranderbereik') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 2);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
   assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)).sort(), ['scripts/attributie.js', 'scripts/dekking.js']);
+});
+
+/* HET VERANDERBEREIK IN DE VORM VAN DE KETEN (stap 9). In ci.yml legt de job
+   `dekking` na de meters scripts/veranderbereik.js de twee journalen voor en
+   elke .toetsduur die een download onder toetsduur-* ophaalde: de duurmeting
+   van elk been van de scherven, de ijkingen, de zware toets, de
+   PostgreSQL-toetsen en de schermtoetsen. De Slotsuite draait nu dezelfde
+   meter met de duurmeting van elk been van haar eigen ronde, en de registers
+   in een nieuwe map van die ronde. Deze toets leest ci.yml als tekst. */
+function veranderbereikUitKeten() {
+  const job = ciJob('dekking');
+  const stap = /\n {6}- name: Het veranderbereik [^\n]*\n {8}if: always\(\)\n {8}run: \|\n((?: {10}[^\n]*\n)+)/.exec(job);
+  assert.ok(stap, 'ci.yml heeft nog de vorm die deze toets leest');
+  const blok = stap[1].split('\n').map(r => r.slice(10)).filter(Boolean);
+  assert.deepEqual(blok.slice(0, 3), ['set -o pipefail', 'rondes=$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--ronde /\' | tr \'\\n\' \' \')', 'test -n "$rondes"']);
+  const meter = blok.slice(3).join(' ').replace(/\s*\\\s*/g, ' ').replace(/\s+/g, ' ').trim().split(' ');
+  assert.ok(/\n {10}pattern: toetsduur-\*\n {10}path: duurmetingen\n/.test(job), 'de duurmetingen komen uit een download van toetsduur-*');
+  /* Hoeveel duurmetingen de keten ophaalt: per upload onder toetsduur-* het
+     aantal benen van zijn job. */
+  const ci = fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8');
+  let benen = 0;
+  for (const m of ci.matchAll(/\n {10}name: toetsduur-([\w-]*)(\$\{\{ matrix\.(\w+) \}\})?\n {10}path: \.toetsduur\n/g)) {
+    const voor = ci.slice(0, m.index);
+    const jobnaam = [...voor.matchAll(/\n {2}([\w-]+):\n/g)].pop()[1];
+    benen += m[3] ? new RegExp('\\n\\s+' + m[3] + ': \\[([\\w, -]+)\\]\\n').exec(ciJob(jobnaam))[1].split(', ').length : 1;
+  }
+  return { meter, benen };
+}
+
+test('de Slotsuite: het veranderbereik is de stap uit ci.yml, op de journalen en de duurmeting van elk been van deze ronde', () => {
+  const { meter, benen } = veranderbereikUitKeten();
+  assert.deepEqual(meter, ['node', 'scripts/veranderbereik.js', '--lees', 'journalen/test/routejournaal.log',
+    '--lees', 'journalen/scherm/.schermjournaal', '$rondes', '--vastleggen']);
+  assert.equal(benen, 17, 'vier scherven, zes ijkingen, de zware toets, de PostgreSQL-toetsen en vijf schermdelen');
+
+  const lagen = lagenVanEenProces();
+  const ids = lagen.map(l => l.id);
+  const laag = lagen.find(l => l.id === 'dekking');
+  const [naam, [cmd, args, env, werkmap]] = laag.stappen[laag.stappen.length - 1];
+  assert.equal(naam, 'veranderbereik');
+  assert.deepEqual(laag.stappen.map(s => s[0]), ['dekking', 'attributie', 'veranderbereik'], 'in de volgorde van de job dekking');
+  assert.equal(cmd, process.execPath);
+  assert.equal(werkmap, undefined, 'in de repository, zoals in de keten in de checkout');
+  const dekking = laag.stappen[0][1][1];
+  const rondes = args.flatMap((a, i) => a === '--ronde' ? [args[i + 1]] : []);
+  assert.deepEqual(args, ['scripts/veranderbereik.js', ...dekking.slice(1), ...rondes.flatMap(p => ['--ronde', p]), '--vastleggen'],
+    'de journalen van de meters, de duurmetingen op de plek van $rondes, en --vastleggen');
+  assert.ok(!JSON.stringify(lagen).includes('--onvolledig'), 'nergens --onvolledig: een halve ronde legt zich niet vast');
+
+  /* De map van de registers: een nieuwe map in de ronde, nooit de repository. */
+  const ronde = lagen.find(l => l.id === 'tests').stappen.find(s => s[0] === 'routejournaal samenvoegen')[1][3];
+  assert.deepEqual(env, { RTG_VERANDERBEREIK_MAP: path.join(ronde, 'veranderbereik') });
+  assert.ok(laag.vers.includes(env.RTG_VERANDERBEREIK_MAP) && !fs.existsSync(env.RTG_VERANDERBEREIK_MAP), 'een verse map van deze ronde');
+
+  /* Elke --ronde is de duurmeting die een been van deze ronde schrijft, en elk
+     been staat erin: precies de benen die de keten ophaalt. */
+  const producenten = lagen.flatMap(l => (l.stappen || []).map(([, [, , e]]) => (e || {}).RTG_TOETSDUUR).filter(Boolean));
+  assert.equal(new Set(rondes).size, rondes.length, 'geen duurmeting twee keer');
+  assert.deepEqual([...rondes].sort(), [...producenten].sort(), 'de duurmeting van elk been van de ronde, en geen andere');
+  assert.equal(rondes.length, benen, 'zoveel als de keten ophaalt');
+  for (const p of rondes) {
+    const van = lagen.findIndex(l => (l.vers || []).some(v => p === v || p.startsWith(v + path.sep)));
+    assert.ok(van >= 0 && van < ids.indexOf('dekking'), p + ': in een verse map van een laag voor de dekking');
+    assert.ok(path.isAbsolute(p) && !p.startsWith(WORTEL + path.sep) && !fs.existsSync(p), p + ': een nieuw pad buiten de repository');
+  }
+});
+
+/* DE BEDRADING ZELF, zonder een enkele toets: met een duurmeting van elk been
+   legt de meter een volle ronde vast in de map van de ronde en niets in de
+   repository; ontbreekt er een, dan weigert hij de RONDE en zakt de stap. */
+test('de Slotsuite: het veranderbereik legt de ronde vast in de map van de ronde, en zakt als een been ontbreekt', () => {
+  const slot = require('../scripts/slotsuite');
+  const vb = require('../scripts/veranderbereik');
+  const lagen = lagenVanEenProces();
+  const stap = lagen.find(l => l.id === 'dekking').stappen.find(s => s[0] === 'veranderbereik')[1];
+  const args = stap[1];
+  const map = stap[2].RTG_VERANDERBEREIK_MAP;
+  const ronde = path.dirname(map);
+  const rondes = args.flatMap((a, i) => a === '--ronde' ? [args[i + 1]] : []);
+  const journalen = args.flatMap((a, i) => a === '--lees' ? [args[i + 1]] : []);
+  const gevolgd = ['VERANDERBEREIK-KENNIS.json', 'VERANDERBEREIK-RONDE.json'].map(n => path.join(WORTEL, n));
+  const was = gevolgd.map(p => fs.readFileSync(p, 'utf8'));
+  const toetsen = vb.alleToetsen();
+  const route = JSON.parse(fs.readFileSync(path.join(WORTEL, 'ROUTEBRON.json'), 'utf8')).perRoute.find(r => r.route && r.bestand).route;
+  assert.ok(!fs.existsSync(ronde), 'een nieuwe ronde');
+  try {
+    rondes.forEach((p, i) => {
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      fs.writeFileSync(p, toetsen.filter((t, k) => k % rondes.length === i).map(t => t + '\t10\tnormaal\tproef\n').join(''));
+    });
+    fs.writeFileSync(journalen[0], 'TOETS ' + route + ' ' + toetsen[0] + '\n');
+    fs.writeFileSync(journalen[1], '');
+    let r = slot.draai(...stap);
+    assert.equal(r.ok, true, r.uit);
+    const vast = JSON.parse(fs.readFileSync(path.join(map, 'VERANDERBEREIK-RONDE.json'), 'utf8'));
+    assert.equal(vast.gemeten.rondeVolledig, true, 'elk toetsbestand staat in een duurmeting van een been');
+    assert.equal(vast.gemeten.toetsenInDezeRonde, toetsen.length);
+    assert.deepEqual(vast.bronnen.rondeRegisters.map(p => path.resolve(WORTEL, p)), rondes, 'de duurmeting van elk been');
+    assert.deepEqual(vast.bronnen.journalen.map(p => path.resolve(WORTEL, p)), journalen, 'de journalen van de ronde');
+    assert.ok(fs.existsSync(path.join(map, 'VERANDERBEREIK-KENNIS.json')));
+    assert.deepEqual(gevolgd.map(p => fs.readFileSync(p, 'utf8')), was, 'de gevolgde registers in de repository bleven zoals ze waren');
+
+    fs.rmSync(map, { recursive: true });
+    fs.rmSync(rondes[rondes.length - 1]);
+    r = slot.draai(...stap);
+    assert.equal(r.code, 1, 'een been zonder duurmeting laat de stap zakken: ' + r.uit);
+    assert.match(r.uit, /GEWEIGERD voor VERANDERBEREIK-RONDE\.json/);
+    assert.equal(fs.existsSync(path.join(map, 'VERANDERBEREIK-RONDE.json')), false, 'en een halve ronde legt zich niet vast');
+  } finally {
+    fs.rmSync(ronde, { recursive: true, force: true });
+    gevolgd.forEach((p, i) => { if (fs.readFileSync(p, 'utf8') !== was[i]) fs.writeFileSync(p, was[i]); });
+  }
+});
+
+test('het veranderbereik volgt ci.yml en weigert wat het niet als de keten kan draaien', () => {
+  const slot = require('../scripts/slotsuite');
+  assert.equal(typeof slot.veranderbereikVanKeten, 'function', 'de Slotsuite leidt het veranderbereik niet af uit ci.yml');
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8');
+  const ronde = path.join(os.tmpdir(), 'rtg-veranderbereik-proef');
+  const vervang = (van, naar, tekst) => {
+    const t = tekst || bron;
+    assert.equal(t.split(van).length, 2, 'precies een keer in ci.yml: ' + van);
+    return t.replace(van, () => naar);
+  };
+  const vb = slot.veranderbereikVanKeten(bron, ronde);
+  assert.deepEqual(vb.vers, [path.join(ronde, 'veranderbereik')]);
+  assert.equal(vb.stappen[0][1][1].filter(a => a === '--ronde').length, 17);
+  const kop = '      - name: Het veranderbereik (van welke toets weten we welke BESTANDEN hij dekt)\n        if: always()\n';
+  const zoek = 'rondes=$(find duurmetingen -name .toetsduur -type f | sed \'s/^/--ronde /\' | tr \'\\n\' \' \')\n          test -n "$rondes"\n          node scripts/veranderbereik.js';
+  const staart = '            --lees journalen/scherm/.schermjournaal \\\n            $rondes --vastleggen\n';
+  for (const [naam, tekst, fout] of [
+    ['twee stappen', vervang('      - name: De veranderbereikmeting bewaren\n',
+      '      - run: node scripts/veranderbereik.js --lees journalen/test/routejournaal.log\n      - name: De veranderbereikmeting bewaren\n'), /2 stappen/],
+    ['--onvolledig', vervang(staart, staart.replace('--vastleggen', '--vastleggen --onvolledig')), /--onvolledig/],
+    ['een andere voorwaarde', vervang(kop, kop.replace('always()', 'success()')), /voorwaarde/],
+    ['een eigen shell', vervang(kop, kop + '        shell: sh\n'), /eigen shell/],
+    ['een extra regel in het blok', vervang(zoek, zoek.replace('test -n "$rondes"\n', 'test -n "$rondes"\n          echo tussendoor\n')), /run-blok/],
+    ['de duurmetingen als een woord', vervang(staart, staart.replace('$rondes', '"$rondes"')), /meer dan de journalen en de duurmetingen: .*variabele/],
+    ['een geheim bij de stap', vervang(staart, staart + '        env:\n          RTG_X: ${{ secrets.X }}\n'), /meer dan de journalen en de duurmetingen: .*geheim/],
+    ['een stap die zelf zijn map kiest', vervang(staart, staart + '        env:\n          RTG_VERANDERBEREIK_MAP: elders\n'), /kiest zelf/],
+    ['een journaal dat de meters niet lezen', vervang(staart, staart.replace('journalen/scherm/.schermjournaal', 'journalen/elders.log')), /geen journaal van de meters/],
+    ['zoeken in een andere map', vervang(zoek, zoek.replace('find duurmetingen', 'find elders')), /precies een download/],
+    ['een ander bestand zoeken', vervang(zoek, zoek.replace('-name .toetsduur', '-name pg.toetsduur')), /niet altijd precies pg\.toetsduur/],
+    ['samenvoegen bij de download', vervang('          pattern: toetsduur-*\n          path: duurmetingen\n',
+      '          pattern: toetsduur-*\n          path: duurmetingen\n          merge-multiple: true\n'), /download is niet een patroon uit deze run, zonder samenvoegen/],
+    ['een duurmeting alleen na een fout', vervang('      - name: De duurmeting van PostgreSQL bewaren\n        if: always()\n',
+      '      - name: De duurmeting van PostgreSQL bewaren\n        if: failure()\n'), /niet altijd precies/],
+    ['een job waar dekking niet op wacht', vervang('needs: [preflight, toetsscherf, ijkingen, keuringen, zware]', 'needs: [preflight, toetsscherf, ijkingen, zware]'), /wacht er niet op/],
+    ['een job zonder been hier', vervang('          name: pr-voorbereiding\n          path: .release/pr-voorbereiding/\n',
+      '          name: toetsduur-voorbereiding\n          path: .toetsduur\n'), /geen been/],
+    ['een been dat elders schrijft dan de job uploadt', vervang('RTG_TOETSDUUR: ${{ github.workspace }}/.toetsduur', 'RTG_TOETSDUUR: ${{ github.workspace }}/pg.toetsduur'),
+      /schrijven hun duurmeting niet in \.toetsduur/],
+    ['een been dat de keten niet ophaalt', vervang('name: toetsduur-zwaar-${{ matrix.zwaar }}', 'name: duurzwaar-${{ matrix.zwaar }}'), /niet ophaalt: zware/]
+  ]) assert.throws(() => slot.veranderbereikVanKeten(tekst, ronde), fout, naam);
+});
+
+/* De ladder: het veranderbereik draait nu in de Slotsuite en telt lokaal, met
+   niets dat lokaal ontbreekt. De rij van ci.yml blijft in de lokale keten een
+   rij van de keten (artefact): die draait hem niet zelf. */
+test('de lokale keten en de ladder: het veranderbereik telt als lokaal', () => {
+  const ci = require('../scripts/ci-lokaal');
+  const ladder = require('../scripts/bewijsladder');
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  assert.deepEqual(rijen.filter(r => r.doel === 'scripts/veranderbereik.js').map(r => [r.gat.werkstroom, r.stand, r.oordeel.soortReden]),
+    [['ci.yml', 'niet-lokaal', 'artefact']], 'de lokale keten draait hem niet zelf');
+  const uit = ladder.meet();
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/veranderbereik.js');
+  assert.equal(m.lokaal, true, 'het veranderbereik draait in de Slotsuite');
+  assert.equal(m.lokaalNiet, undefined, 'en mist daar niets van de keten');
+  const zonder = ladder.meet({ lagen: LAGEN.map(l => l.id !== 'dekking' ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] !== 'veranderbereik') })) });
+  assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
+  const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
+  assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), ['scripts/veranderbereik.js']);
 });
 
 /* EEN JOURNAAL IN EEN MAP DIE ER NOG NIET IS. De server en de duurmeting slikken

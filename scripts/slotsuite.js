@@ -37,7 +37,9 @@
      7  SCHERMEN     de schermtoetsen in de vorm van ci.yml: elk deel in de
                      browser, de journalen samengevoegd, en dan de schermdekking.
      8  DEKKING      de waargenomen endpointdekking en de attributie op het
-                     routejournaal en het schermjournaal van deze ronde.
+                     routejournaal en het schermjournaal van deze ronde, en
+                     het veranderbereik op die journalen en de duurmeting van
+                     elk been ervan.
      9  BEPROEVING   de storm: mega volume, geld op de cent, morele grenzen,
                      herstart, elke route in elke rol, geheugenlek-vloer.
     10  KWALIFICATIE het releaseimage bouwen en bewijzen dat zijn runtimebytes
@@ -252,6 +254,12 @@ function a11yVanKeten(tekst, ronde) {
    zonder eigen shell of werkmap uit de download leest en .schermjournaal
    schrijft. */
 const JOURNAAL = '.schermjournaal';
+/* WAAR EEN BEEN ZIJN DUURMETING SCHRIJFT ALS HET ZELF NIETS KIEST:
+   scripts/test-runner.js en scripts/e2e.js schrijven dan .toetsduur in de
+   werkmap, en dat bestand uploadt de keten. Hier krijgt elk been een eigen,
+   nieuw pad in de ronde (RTG_TOETSDUUR), en een been dat er zelf een kiest,
+   weigert (kaleAanroep). Het veranderbereik leest ze allemaal. */
+const STANDAARDDUUR = '.toetsduur';
 function schermenVanKeten(tekst, ronde) {
   const W = require('./lib/werkstroom');
   const weiger = t => { throw new Error('de schermlaag van de Slotsuite volgt niet uit ci.yml: ' + t); };
@@ -272,16 +280,16 @@ function schermenVanKeten(tekst, ronde) {
   const { dl, d, patroon } = downloadVan(jobs[oordeel.job], weiger);
   const namen = namenPerBeen(up, benen, d, patroon, weiger);
   geenAndereUpload(jobs, up, d, patroon, weiger);
+  const duurmetingen = benen.map((g, i) => ({ job: wacht, been: g.been || null, pad: path.join(ronde, 'schermduur', 'been-' + (i + 1) + '.toetsduur'), bestand: STANDAARDDUUR }));
   const stappen = draaien.map(({ args, env }, i) => ['schermtoetsen been ' + (i + 1) + '/' + benen.length,
     [NODE, ['scripts/e2e.js', ...args], Object.assign({}, env, {
-      RTG_SCHERMJOURNAAL: path.join(ronde, d.path, namen[i], JOURNAAL),
-      RTG_TOETSDUUR: path.join(ronde, 'schermduur', 'been-' + (i + 1) + '.toetsduur') })]]);
+      RTG_SCHERMJOURNAAL: path.join(ronde, d.path, namen[i], JOURNAAL), RTG_TOETSDUUR: duurmetingen[i].pad })]]);
   /* De samenvoeging: precies de stap tussen de download en het oordeel. */
   const tot = (jobs[oordeel.job].steps || []).findIndex(s => s && typeof s.run === 'string' && s.run.trim() === oordeel.opdracht);
   const blok = samenvoegingTussen(doc, jobs[oordeel.job], dl, tot, d, JOURNAAL, 'het oordeel', weiger);
   stappen.push(['schermjournaal samenvoegen', ['bash', ['-e', '-c', blok], {}, ronde]]);
   stappen.push(['schermdekking', [NODE, [oordeel.doel, '--lees', path.join(ronde, JOURNAAL)], W.stapOmgeving(oordeel)]]);
-  return { vers: [path.join(ronde, d.path), path.join(ronde, JOURNAAL), path.join(ronde, 'schermduur')], stappen };
+  return { vers: [path.join(ronde, d.path), path.join(ronde, JOURNAAL), path.join(ronde, 'schermduur')], stappen, duurmetingen };
 }
 
 /* DE TESTSUITE IN DE VORM VAN DE KETEN, en de twee meters die haar journaal
@@ -393,7 +401,7 @@ function toetsenVanKeten(tekst, ronde) {
   const wachtV = [].concat(V.needs || []);
   if (!makers.length || new Set(makers.map(m => m.job)).size !== makers.length || makers.some(m => !wachtV.includes(m.job)))
     weiger('niet elk journaal onder ' + d.pattern + ' komt van een eigen job waar ' + toets.job + ' op wacht');
-  const stappen = [], duren = [];
+  const stappen = [], duren = [], duurmetingen = [];
   for (const job of wachtV) {
     const gaten = poorten.filter(g => g.job === job && g.doel === TESTDRAAIER);
     const maker = makers.find(m => m.job === job);
@@ -434,6 +442,7 @@ function toetsenVanKeten(tekst, ronde) {
       vers.add(path.join(ronde, 'toetsduur'));
       if (!maker) vers.add(path.join(ronde, 'losse-journalen'));
       duren.push(duur);
+      duurmetingen.push({ job, been: b.been || null, pad: duur, bestand: STANDAARDDUUR });
       stappen.push(['toetsen ' + id, [NODE, [TESTDRAAIER, ...woorden], Object.assign({}, env, { RTG_ROUTELOG: journaal, RTG_TOETSDUUR: duur })]]);
       for (const r of aanraken) stappen.push(['journaal aanraken ' + id, ['bash', ['-e', '-c', r], {}, path.dirname(journaal)]]);
     });
@@ -441,11 +450,13 @@ function toetsenVanKeten(tekst, ronde) {
   stappen.push(['routejournaal samenvoegen', ['bash', ['-e', '-c', samen], {}, ronde]]);
 
   /* De meters, in hun volgorde in ci.yml, op de journalen van deze ronde. */
+  const lokaalVan = p => bronnen.get(p) === scherm[0] ? path.join(ronde, JOURNAAL) : samengevoegd;
   const attributie = path.join(ronde, 'ATTRIBUTIE.json');
   const metingen = meters.sort((a, b) => a.g.regel - b.g.regel).map(m => [path.basename(m.g.doel, '.js'), [NODE, [m.g.doel,
-    ...m.lees.flatMap(p => ['--lees', bronnen.get(p) === scherm[0] ? path.join(ronde, JOURNAAL) : samengevoegd]),
+    ...m.lees.flatMap(p => ['--lees', lokaalVan(p)]),
     ...(m.schrijf ? ['--schrijf', '--naar', attributie] : [])], W.stapOmgeving(m.g)]]);
-  return { vers: [...vers], stappen, duren, journaal: samengevoegd, meters: { vers: [attributie], stappen: metingen } };
+  return { vers: [...vers], stappen, duren, duurmetingen, journaal: samengevoegd,
+    meters: { vers: [attributie], stappen: metingen, job: J, journalen: Object.fromEntries([...bronnen.keys()].map(p => [p, lokaalVan(p)])) } };
 }
 /* DE POSTGRESQL-TOETSEN IN DE VORM VAN DE KETEN (eigenaarsbesluit D6, 20
    december 2026). In ci.yml draait de job `keuringen` scripts/pgtoetsen.js met
@@ -506,8 +517,8 @@ function postgresVanKeten(tekst, ronde) {
     weiger('het run-blok is niet een export van een node -p en daarna precies ' + g.opdracht + ', zonder eigen shell of werkmap');
   const namen = exports.map(m => m[1]);
   for (const naam of namen) if (naam in (g.env || {}) || naam === 'PATH') weiger('de stap zet ' + naam + ' zelf, en het blok exporteert hem ook');
-  if (!/^\$\{\{\s*github\.workspace\s*\}\}\/[\w.-]+$/.test((g.env || {}).RTG_TOETSDUUR || ''))
-    weiger('de stap zet zijn duurmeting (RTG_TOETSDUUR) niet als een bestand in de werkruimte');
+  const inWerkruimte = /^\$\{\{\s*github\.workspace\s*\}\}\/([\w.-]+)$/.exec((g.env || {}).RTG_TOETSDUUR || '');
+  if (!inWerkruimte) weiger('de stap zet zijn duurmeting (RTG_TOETSDUUR) niet als een bestand in de werkruimte');
   const gat = W.metWerkruimte(Object.assign({}, g, { env: Object.fromEntries(Object.entries(g.env).filter(([k]) => k !== 'RTG_TOETSDUUR')) }), WORTEL);
   const { args, env } = kaleAanroep(W, W.pakketScripts(), gat, ['RTG_TOETSDUUR', 'PATH'], weiger);
   if (args.includes('--mag-overslaan')) weiger('--mag-overslaan: een harde laag die zonder database slaagt, kan niet zakken');
@@ -523,9 +534,122 @@ function postgresVanKeten(tekst, ronde) {
   }
   const duur = path.join(ronde, 'pg.toetsduur');
   const blok = [...regels.slice(0, -1), 'exec "$0" "$@"'].join('\n');
-  return { diensten, vers: [duur], duur, grens: (Number(job['timeout-minutes']) || 360) * 60000,
+  return { diensten, vers: [duur], duur, duurmetingen: [{ job: g.job, been: null, pad: duur, bestand: inWerkruimte[1] }],
+    grens: (Number(job['timeout-minutes']) || 360) * 60000,
     stappen: [['PostgreSQL-toetsen', ['bash', ['-e', '-c', blok, NODE, PGTOETSEN, ...args],
       Object.assign({}, env, { RTG_TOETSDUUR: duur, PATH: path.dirname(NODE) + path.delimiter + (process.env.PATH || '') })]]] };
+}
+
+/* HET VERANDERBEREIK IN DE VORM VAN DE KETEN. In ci.yml legt de job `dekking`,
+   na de meters, scripts/veranderbereik.js de twee journalen voor en de
+   duurmeting van ELK been van de ronde: een download haalt alles onder
+   toetsduur-* op (de scherven, de ijkingen, de zware toets, de
+   PostgreSQL-toetsen en de schermtoetsen, zeventien bestanden), het run-blok
+   zoekt elke .toetsduur in die map en geeft hem als --ronde mee, en
+   --vastleggen schrijft VERANDERBEREIK-KENNIS.json en -RONDE.json. Hier
+   draaide die meter nergens: de lokale keten kan het niet (artefacten en een
+   variabele uit een eerdere regel van het blok).
+
+   Nu dezelfde meter met dezelfde invoer. De journalen zijn die van de meters
+   (toetsenVanKeten), en elke --ronde is de duurmeting die een been van deze
+   ronde schreef: van de testlaag, van de PostgreSQL-laag en van de
+   schermlaag, elk een nieuw pad in hun `vers`. Een duurmeting van een eerdere
+   ronde kan er dus niet tussen komen; met de regels van een eerdere ronde erbij
+   telde een toets die nu niet draaide als "draaide, raakte niets" (het
+   incident van 16 september 2026, scripts/veranderbereik.js). Welke benen dat
+   zijn, zegt ci.yml: elke upload onder het patroon van de download hoort bij
+   precies de benen van zijn job hier, en hier draait geen been dat de keten
+   niet ophaalt. De registers gaan naar een nieuwe map van de ronde
+   (RTG_VERANDERBEREIK_MAP); de gevolgde registers in de repository blijven
+   zoals ze waren. NOOIT --onvolledig: een ronde die niet elk toetsbestand
+   draaide, legt geen RONDE vast en laat de laag zakken, net als in de keten.
+
+   Wat zo niet af te leiden is, weigert, en dan laadt de Slotsuite niet: niet
+   precies een stap; een stap buiten de job van de meters, met een andere
+   voorwaarde dan always(), een eigen shell of werkmap, of die zelf kiest waar
+   zijn registers staan; een run-blok dat iets anders doet dan pipefail
+   zetten, de duurmetingen zoeken, eisen dat er een is, en dan precies de
+   meter draaien; een ander argument dan een journaal van de meters, die ene
+   variabele en --vastleggen; een download die geen patroon uit deze run
+   zonder samenvoegen is; een upload onder dat patroon die niet altijd precies
+   het gezochte bestand is, van een job waar `dekking` niet op wacht, of van
+   een job die hier geen been heeft; een been dat zijn duurmeting in een ander
+   bestand schrijft dan zijn job uploadt; en een been dat de keten niet
+   ophaalt. */
+const VERANDERBEREIK = 'scripts/veranderbereik.js';
+const ZOEK_RONDES = /^([A-Za-z_]\w*)=\$\(find ([\w-][\w.-]*(?:\/[\w-][\w.-]*)*) -name ([\w.-]+) -type f \| sed 's\/\^\/--ronde \/' \| tr '\\n' ' '\)$/;
+function veranderbereikVanKeten(tekst, ronde, lagen) {
+  const W = require('./lib/werkstroom');
+  const weiger = t => { throw new Error('het veranderbereik van de Slotsuite volgt niet uit ci.yml: ' + t); };
+  const l = lagen || { toetsen: toetsenVanKeten(tekst, ronde), pg: postgresVanKeten(tekst, ronde), schermen: schermenVanKeten(tekst, ronde) };
+  const doc = W.ontleed(tekst);
+  const jobs = doc.jobs || {};
+  const altijd = s => s.if === undefined || String(s.if).trim() === 'always()';
+  const gaten = W.poortenVan('ci.yml', tekst).filter(g => g.doel === VERANDERBEREIK);
+  if (gaten.length !== 1) weiger(gaten.length + ' stappen ' + VERANDERBEREIK + ' in plaats van een');
+  const g = gaten[0];
+  const J = l.toetsen.meters.job;
+  if (g.job !== J) weiger('de stap staat in de job ' + g.job + ' en niet in die van de meters (' + J + ')');
+  const job = jobs[J];
+  const stappen = (job.steps || []).filter(s => s && typeof s.run === 'string' && W.opdrachtenUit(s.run).some(x => x.opdracht === g.opdracht));
+  if (stappen.length !== 1) weiger('de stap met ' + g.opdracht + ' staat niet precies een keer in de job');
+  const stap = stappen[0];
+  if (!altijd(stap)) weiger('de stap heeft een andere voorwaarde dan always() (' + stap.if + ')');
+  if (stap.shell !== undefined || job.defaults || doc.defaults || g.werkmap) weiger('de stap draait met een eigen shell of in een eigen werkmap');
+  const regels = W.opdrachtenUit(stap.run).map(x => x.opdracht);
+  const zoek = ZOEK_RONDES.exec(regels[1] || '');
+  if (regels.length !== 4 || regels[0] !== 'set -o pipefail' || !zoek || regels[2] !== 'test -n "$' + zoek[1] + '"' || regels[3] !== g.opdracht)
+    weiger('het run-blok is niet pipefail, de duurmetingen zoeken, eisen dat er een is, en dan precies ' + g.opdracht);
+  const [, naam, map, bestand] = zoek;
+  const woorden = g.opdracht.split(' ');
+  if (woorden[0] !== 'node' || woorden[1] !== VERANDERBEREIK) weiger(g.opdracht + ' is geen kale aanroep van ' + VERANDERBEREIK);
+  if (woorden.includes('--onvolledig')) weiger('--onvolledig: een halve ronde legt zich dan vast, en de laag kan er niet op zakken');
+  const keten = W.oordeel(g);
+  if (keten.soortReden !== 'artefact') weiger('de stap draait in de keten niet op artefacten uit andere jobs: ' + (keten.reden || 'hij haalt er geen op'));
+  const zonder = W.oordeel(Object.assign({}, g, { artefact: false, opdracht: woorden.filter(w => w !== '$' + naam).join(' ') }));
+  if (!zonder.lokaal) weiger('de stap vraagt meer dan de journalen en de duurmetingen: ' + zonder.reden);
+  const env = W.stapOmgeving(g);
+  if ('RTG_VERANDERBEREIK_MAP' in env) weiger('de stap kiest zelf waar zijn registers staan');
+
+  /* De duurmetingen: de download, en elke upload onder zijn patroon. */
+  const dls = acties(job, 'download-artifact').filter(s => padVan(s) === map);
+  if (dls.length !== 1 || !altijd(dls[0]) || job.steps.indexOf(dls[0]) > job.steps.indexOf(stap)) weiger('de duurmetingen komen niet uit precies een download voor de stap');
+  const { d, patroon } = downloadVan(job, weiger, [Object.assign({}, dls[0], { if: undefined })]);
+  const voorgangers = new Set();
+  for (const stapel = [].concat(job.needs || []); stapel.length;) {
+    const n = stapel.pop();
+    if (!voorgangers.has(n)) { voorgangers.add(n); stapel.push(...[].concat((jobs[n] || {}).needs || [])); }
+  }
+  const alle = [].concat(l.toetsen.duurmetingen, l.pg.duurmetingen, l.schermen.duurmetingen);
+  const namen = new Set(), rondes = [], gezien = new Set();
+  for (const u of uploadsOnder(jobs, d, patroon)) {
+    if (!altijd(u.s) || padVan(u.s) !== bestand) weiger('de upload ' + u.naam + ' van ' + u.job + ' is niet altijd precies ' + bestand);
+    if (!voorgangers.has(u.job)) weiger('de job ' + u.job + ' uploadt ' + u.naam + ', en ' + J + ' wacht er niet op');
+    if (gezien.has(u.job)) weiger('de job ' + u.job + ' uploadt twee duurmetingen onder ' + d.pattern);
+    gezien.add(u.job);
+    const eigen = alle.filter(x => x.job === u.job);
+    if (!eigen.length) weiger('de keten haalt de duurmeting van ' + u.job + ' op (' + u.naam + '), en die job heeft hier geen been');
+    if (eigen.some(x => x.bestand !== bestand)) weiger('de toetsen van ' + u.job + ' schrijven hun duurmeting niet in ' + bestand + ', het bestand dat de job uploadt');
+    for (const n of namenPerBeen(u.s, eigen, d, patroon, weiger)) {
+      if (namen.has(n)) weiger('twee benen uploaden dezelfde naam ' + n);
+      namen.add(n);
+    }
+    rondes.push(...eigen.map(x => x.pad));
+  }
+  const vreemd = alle.filter(x => !gezien.has(x.job));
+  if (vreemd.length) weiger('hier draait een been waarvan de keten de duurmeting niet ophaalt: ' + [...new Set(vreemd.map(x => x.job))].join(', '));
+
+  const args = [];
+  for (let i = 2; i < woorden.length; i++) {
+    const w = woorden[i];
+    if (w === '--lees' && Object.hasOwn(l.toetsen.meters.journalen, woorden[i + 1] || '')) args.push(w, l.toetsen.meters.journalen[woorden[++i]]);
+    else if (w === '$' + naam) args.push(...rondes.flatMap(p => ['--ronde', p]));
+    else if (w === '--vastleggen') args.push(w);
+    else weiger(w + ' is geen journaal van de meters, niet de duurmetingen en niet --vastleggen');
+  }
+  if (woorden.filter(w => w === '$' + naam).length !== 1 || !args.includes('--lees')) weiger('de meter leest niet de journalen en een keer de duurmetingen');
+  const uit = path.join(ronde, 'veranderbereik');
+  return { vers: [uit], stappen: [['veranderbereik', [NODE, [VERANDERBEREIK, ...args], Object.assign({}, env, { RTG_VERANDERBEREIK_MAP: uit })]]] };
 }
 
 const CI_YML = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8');
@@ -533,6 +657,7 @@ const A11Y = a11yVanKeten(CI_YML, RONDE);
 const SCHERMEN = schermenVanKeten(CI_YML, RONDE);
 const TOETSEN = toetsenVanKeten(CI_YML, RONDE);
 const PG = postgresVanKeten(CI_YML, RONDE);
+const VB = veranderbereikVanKeten(CI_YML, RONDE, { toetsen: TOETSEN, pg: PG, schermen: SCHERMEN });
 
 const LAGEN = [
   { id: 'bouw', naam: 'DE BOUW', hard: true, bouw: true },
@@ -602,13 +727,17 @@ const LAGEN = [
      samengevoegde ronde; nu heten ze daar gedekt. */
   { id: 'schermen', naam: 'DE SCHERMTOETSEN (en hun oordeel)', hard: true, overslaanBijSnel: true, eist: ['browser'],
     vers: SCHERMEN.vers, stappen: SCHERMEN.stappen },
-  /* DE WAARGENOMEN DEKKING EN DE ATTRIBUTIE, de job `dekking` van ci.yml
-     (toetsenVanKeten hierboven): scripts/dekking.js en scripts/attributie.js op
-     het routejournaal van de testlaag en het schermjournaal van de schermlaag.
-     Hard, zoals de stap in de keten. Met --snel overgeslagen, want zonder de
-     schermlaag is er geen schermjournaal, en dan zakt hij op zijn invoer. */
-  { id: 'dekking', naam: 'DE WAARGENOMEN DEKKING (en de attributie)', hard: true, overslaanBijSnel: true,
-    vers: TOETSEN.meters.vers, stappen: TOETSEN.meters.stappen },
+  /* DE WAARGENOMEN DEKKING, DE ATTRIBUTIE EN HET VERANDERBEREIK, de job
+     `dekking` van ci.yml (toetsenVanKeten en veranderbereikVanKeten hierboven):
+     scripts/dekking.js en scripts/attributie.js op het routejournaal van de
+     testlaag en het schermjournaal van de schermlaag, en daarna
+     scripts/veranderbereik.js op die journalen en de duurmeting van elk been
+     van deze ronde. Hard, zoals de stappen in de keten. Een gezakte stap houdt
+     de volgende niet tegen, net als always() op het veranderbereik in de keten.
+     Met --snel overgeslagen, want zonder de schermlaag is er geen
+     schermjournaal, en dan zakt hij op zijn invoer. */
+  { id: 'dekking', naam: 'DE WAARGENOMEN DEKKING (de attributie en het veranderbereik)', hard: true, overslaanBijSnel: true,
+    vers: TOETSEN.meters.vers.concat(VB.vers), stappen: TOETSEN.meters.stappen.concat(VB.stappen) },
   { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, stappen: [
     ['de storm', [NODE, ['scripts/beproeving.js']]]
   ] },
@@ -955,4 +1084,4 @@ function suite(opties) {
 }
 
 if (require.main === module) process.exit(suite());
-module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, postgresVanKeten };
+module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, postgresVanKeten, veranderbereikVanKeten };

@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-20T08:17:00.585Z",
-  "commit": "0dddd3289",
+  "op": "2026-12-20T10:20:30.754Z",
+  "commit": "554069e58",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 2,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.18.0"
  },
@@ -364,7 +364,7 @@
   },
   {
    "sleutel": "POST /api/auth/verify-email",
-   "bestand": "server/routes/auth/account.js:93",
+   "bestand": "server/routes/auth/account.js:92",
    "staat": "openbaar",
    "reden": "de bevestigingslink IS de geloofsbrief (verifyActionToken); ongeldig of verlopen geeft 400"
   },

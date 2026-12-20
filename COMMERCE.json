@@ -628,7 +628,7 @@
       "bewijs": {
         "toon": "beeld",
         "prijs": "zetBezorgkosten",
-        "beschikbaarheid": "lopende",
+        "beschikbaarheid": "gesloten",
         "bevestig": "bestel",
         "lever": "zetAfhaal"
       },

@@ -30,7 +30,7 @@
 const WIJZEN = ['gelijk', 'product', 'persoon', 'percentage', 'een'];
 
 module.exports = ({ horeca }) => {
-  const { heleCenten, totaal } = horeca;
+  const { heleCenten, regelSom, totaal } = horeca;
 
   /* Verdeel een bedrag over n delen zonder een cent te verliezen: de rest gaat
      naar de eerste delen. Dezelfde som als in schuif.js. */
@@ -66,7 +66,7 @@ module.exports = ({ horeca }) => {
       const eigen = Object.fromEntries(mensen.map((n) => [n, 0]));
       let gedeeld = 0;
       for (const r of (rek.regels || [])) {
-        const som = heleCenten(r.centen * r.aantal);
+        const som = regelSom(r);
         if (r.gastNr && eigen[r.gastNr] != null) eigen[r.gastNr] += som; else gedeeld += som;
       }
       /* De korting en de fooi hangen aan de hele rekening, dus die gaan

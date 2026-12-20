@@ -213,6 +213,9 @@ for (const geval of [
     const r = await tafel(geval.tafel, ['Anne', 'Sam'], geval.regels);
     const teCorrigeren = r.regels.find(x => x.naam === geval.verwijder);
     assert.ok(teCorrigeren, 'het te corrigeren product staat op de bestaande rekening');
+    const afspraak = await H('/api/supplier/horeca/rekening/verdeel', { rekeningId: r.id, wijze: 'product' });
+    assert.equal(afspraak.status, 200, JSON.stringify(afspraak.body));
+    assert.ok(afspraak.body.rekening.verdeling, 'er staat vooraf een verdeling op de rekening');
     const correctie = await H('/api/supplier/horeca/rekening/regel/corrigeer', {
       rekeningId: r.id, regelId: teCorrigeren.id, grond: 'niet-gebracht', reden: 'Dit gerecht is niet geleverd'
     });
@@ -222,6 +225,10 @@ for (const geval of [
     assert.ok(na.regels.find(x => x.id === teCorrigeren.id).gecorrigeerd);
     const verwachtTotaal = geval.verwacht.reduce((n, bedrag) => n + bedrag, 0);
     assert.equal(na.totalen.teBetalen, verwachtTotaal, 'de bestaande horecasom telt het gecorrigeerde product nul');
+    assert.equal(na.verdeling, null, 'het correctieantwoord toont geen verouderde afspraak');
+    const ongeldig = await H('/api/supplier/horeca/rekening', { rekeningId: r.id });
+    assert.equal(ongeldig.status, 200);
+    assert.equal(ongeldig.body.rekening.verdeling, null, 'ook de opgeslagen rekening heeft geen verouderde afspraak');
 
     const uit = await H('/api/supplier/horeca/rekening/verdeel', { rekeningId: r.id, wijze: 'product' });
     assert.equal(uit.status, 200, JSON.stringify(uit.body));

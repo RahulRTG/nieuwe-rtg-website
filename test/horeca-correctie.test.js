@@ -139,6 +139,21 @@ test('12. de correctielaag verplaatst zelf geen geld', () => {
     'deze laag schrijft in de betalingen van een rekening');
 });
 
+test('Diner: alleen een geslaagde correctie maakt een bewaarde afspraak ongeldig', () => {
+  const r = rekening([regel('a', 1000), regel('b', 1000)]);
+  const afspraak = { wijze: 'persoon', teBetalen: 2000,
+    delen: [{ nr: 1, centen: 1200 }, { nr: 2, centen: 800 }], door: 'Manager' };
+  r.verdeling = afspraak;
+  const voor = structuredClone(r);
+  assert.equal(C.corrigeer(r, { regelId: 'a', grond: 'verzonnen', reden: 'Niet geleverd' }).status, 400);
+  assert.deepEqual(r, voor, 'een afgewezen correctie bewaart ook de bestaande verdeling');
+
+  assert.ok(C.corrigeer(r, { regelId: 'a', grond: 'niet-gebracht', reden: 'Niet geleverd' }).ok);
+  assert.equal(r.verdeling, null, 'de oude bedragen vragen een nieuwe afspraak');
+  assert.deepEqual(afspraak, voor.verdeling, 'de oorspronkelijke afspraak wordt niet stil herberekend');
+  assert.equal(horeca.totaal(r).teBetalen, 1000);
+});
+
 /* DIN-KAS: de onafhankelijke bedragen staan expliciet in de voorbeelden.
    De werkelijke rekening wordt daarna door horeca.totaal/openstaand gelezen;
    deze proef introduceert geen eigen kortings- of fooirekenaar. */

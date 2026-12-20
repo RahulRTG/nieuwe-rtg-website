@@ -165,3 +165,14 @@ test('eerste security-migratie herstelt geen lokaal verwijderde collectie uit ou
   assert.equal(p.lees('securityLog')[0].wie,'oud');
   assert.equal(p.conn.prepare("SELECT COUNT(*) n FROM audit_meta WHERE naam='securityLog'").get().n,0);
 });
+
+test('een getter securityLog ERBIJ op Object.prototype telt bij de migratie niet als lokaal beeld', t => {
+  const oud=[{at:'2026-01-01',wie:'oud'}];
+  const p=proef(t,{securityLog:oud}),s=maak(p);delete p.db.data.securityLog;
+  Object.defineProperty(Object.prototype,'securityLog',{configurable:true,get:()=>structuredClone(oud)});
+  try { assert.throws(()=>s.logInlog('nieuw',true,'a',{}),/openstaand lokaal werk/); }
+  finally { delete Object.prototype.securityLog; }
+  assert.equal(Object.hasOwn(p.db.data,'securityLog'),false);
+  assert.deepEqual(p.lees('securityLog'),oud);
+  assert.equal(p.conn.prepare("SELECT COUNT(*) n FROM audit_meta WHERE naam='securityLog'").get().n,0);
+});

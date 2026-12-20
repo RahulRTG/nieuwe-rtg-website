@@ -85,7 +85,7 @@ function bewaak(data) {
     if (!kaart) { kaart = new WeakMap(); perCollectie.set(naam, kaart); }
     if (kaart.has(waarde)) return kaart.get(waarde);
     let eenSlag;
-    const handler = {
+    const handler = { __proto__: null, // erft geen val van Object.prototype
       get(doel, sleutel, ontvanger) {
         const v = Reflect.get(doel, sleutel, ontvanger);
         if (v === UNSHIFT && slag.past(doel, sleutel))
@@ -124,7 +124,7 @@ function bewaak(data) {
       },
       defineProperty(doel, sleutel, omschrijving) {
         const voor = lengte(data[naam]);
-        const d = Object.assign({}, omschrijving);
+        const d = { __proto__: null, ...omschrijving }; // geen setter, geen get of value van Object.prototype
         if (Object.prototype.hasOwnProperty.call(d, 'value')) d.value = ruw(d.value);
         slag.markeer(doel, d);
         const ok = Reflect.defineProperty(doel, sleutel, d);
@@ -137,7 +137,7 @@ function bewaak(data) {
     return proxy;
   }
 
-  const proxy = new Proxy(data, {
+  const proxy = new Proxy(data, { __proto__: null, // idem
     get(doel, sleutel, ontvanger) {
       if (sleutel === BEWAAKT) return true;
       const v = Reflect.get(doel, sleutel, ontvanger);
@@ -161,7 +161,7 @@ function bewaak(data) {
     defineProperty(doel, sleutel, omschrijving) {
       if (typeof sleutel !== 'string') return Reflect.defineProperty(doel, sleutel, omschrijving);
       const voor = lengte(doel[sleutel]);
-      const d = Object.assign({}, omschrijving);
+      const d = { __proto__: null, ...omschrijving };
       if (Object.prototype.hasOwnProperty.call(d, 'value')) d.value = ruw(d.value);
       const ok = Reflect.defineProperty(doel, sleutel, d);
       if (ok) meld(wortel, sleutel, voor, lengte(doel[sleutel]));

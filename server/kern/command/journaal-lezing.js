@@ -21,6 +21,9 @@ const GEWIJZIGD = 'de regel is gewijzigd na het noteren';
    pagina's, dus tien beurten; de rest is ruimte voor wat er intussen bij komt.
    Vier pagina's is 512 regels narekenen: een paar milliseconden per beurt. */
 const STAP = 4, BEURTEN = 24;
+/* Per beurt een Immediate van Node, dat zijn velden met een gewone
+   toewijzing zet: een haak ERBIJ daarop kan het voorrekenen ophouden. Het
+   oordeel komt uit controleer() (zie rekenVoor). */
 const adem = () => new Promise(r => setImmediate(r));
 
 module.exports = (lijst, NIVEAUS, hash) => {
@@ -40,15 +43,16 @@ module.exports = (lijst, NIVEAUS, hash) => {
   function recent(n, filter) {
     const rij = lijst(), f = filter || {}, max = n || 50;
     const grens = typeof max === 'number' && max > 0 ? Math.trunc(max) : null;
-    const uit = [];
+    // Zonder push: een index-setter op Array.prototype krijgt geen regel.
+    const uit = { __proto__: null, length: 0 };
     for (let i = rij.length - 1; i >= 0 && (grens === null || uit.length < grens); i--) {
       const r = rij[i];
       if (f.actor && r.actor !== f.actor) continue;
       if (f.actie && !r.actie.includes(f.actie)) continue;
       if (f.niveau && r.niveau !== f.niveau) continue;
-      uit.push(r);
+      uit[uit.length++] = r;
     }
-    return grens === null ? uit.slice(0, max) : uit;
+    return grens === null ? Array.from(uit).slice(0, max) : Array.from(uit);
   }
 
   /* Reconstrueer de tijdlijn uit vastgelegde voor/na-toestanden. Er wordt
@@ -92,7 +96,21 @@ module.exports = (lijst, NIVEAUS, hash) => {
      en is daar hersteld; test/sqlite-audit-rijen.test.js legt deze controle
      daarom na iedere soort bewerking naast de oude, over de lijst van de lezer
      zelf. Het geheugen hangt aan de functie `vat` van dit ene journaal, en
-     die gaat alleen naar de afleiding: een ander kan het lezen noch vullen.
+     die gaat alleen naar de afleiding: een ander kan het niet rechtstreeks
+     vullen. Kan hij `vat` toch onderscheppen (een nagemaakte bundel in de
+     auditmotor die als lijst antwoordt), dan kan hij het onthouden oordeel
+     lezen maar niet bijstellen: hij krijgt een kopie van bevroren uitkomsten.
+
+     WAT DE ONTHOUDEN CONTROLE NIET ZIET. `hash` is bij het maken van het
+     journaal gebonden en is crypto.hash in een keer (geen hashobject met
+     Node-prototypen). Hangt er iets bij aan een ingebouwd prototype voor het
+     eerste narekenen, dan rekent de projectie niet en loopt controleer() de
+     oude weg; komt het er tijdens dat narekenen bij, dan onthoudt zij die
+     pagina niet (ongemoeid() in db/audit-vorm.js). Een sleutel of schakel
+     erbij onder een bewaakt prototype kan zo het oordeel van die ene aanroep
+     raken; onthouden wordt het dan niet. Wie een BESTAANDE ingebouwde functie
+     of eigenschap vervangt (ook crypto.hash voor het maken), valt erbuiten:
+     zie WAAR DE GRENS LIGT in db/audit-projectie.js.
 
      Een journaal in gewoon geheugen (het besluitjournaal, een zaakjournaal,
      PostgreSQL) heeft dat merk niet en wordt regel voor regel nagerekend zoals
@@ -113,7 +131,7 @@ module.exports = (lijst, NIVEAUS, hash) => {
     if (typeof leid !== 'function') return null;
     const vast = leid(vat);
     // Een lege rij laat de oude weg struikelen waar hij altijd struikelde.
-    return vast.includes(null) ? null : vast;
+    return vast && !vast.includes(null) ? vast : null;
   }
   function controleer() {
     const rij = lijst(), n = rij.length, vast = vooraf(rij);

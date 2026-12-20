@@ -122,7 +122,9 @@ module.exports = ({ save, saveDuurzaam, bereik }) => {
     if (verraad.sla('sterf-voor-mutatie')) {
       try { process.kill(process.pid, 'SIGKILL'); } catch (e) { process.abort(); }
     }
-    const doos = { open: true, nodig: false, duurzaam, volledig: false, sleutels: new Set() };
+    // Zonder prototype: geen veld van de doos (auditOps, auditViews, ...) komt
+    // ooit van een getter of setter op Object.prototype.
+    const doos = { __proto__: null, open: true, nodig: false, duurzaam, volledig: false, sleutels: new Set() };
     try { return await bijeenContext.run(doos, fn); }
     finally {
       /* Dicht voordat er geflusht wordt: een timer die binnen fn is gezet erft

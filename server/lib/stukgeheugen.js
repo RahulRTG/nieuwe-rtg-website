@@ -10,7 +10,8 @@
    regels (gemeten 17 december 2026), bij elk verzoek dat de ketenstand toont.
 
    HOE. `maak(rijen)` rekent over EEN stuk; de uitkomst wordt onthouden onder
-   het merk van dat stuk. Het merk is een object dat de opslag alleen uitgeeft
+   het merk van dat stuk (alleen als de ingebouwde prototypen ongemoeid zijn:
+   zie perStuk). Het merk is een object dat de opslag alleen uitgeeft
    voor een gesloten, volledig zichtbare pagina in een vaste leesrichting
    (db/audit-stukken.js). De stukken komen van de opslag zelf en van niemand
    anders: een lijst die daar niet gemaakt is, heeft er geen. `bron` bestaat
@@ -41,6 +42,7 @@
 'use strict';
 
 const opslag = require('../db/audit-stukken').stukkenVan;
+const { ongemoeid } = require('../db/audit-vorm');
 
 /* De stukken van een lijst, of null. De belofte wordt nagerekend voordat
    iemand erop bouwt: de stukken sluiten aan en dekken precies de lijst. Klopt
@@ -50,41 +52,55 @@ function stukkenVan(lijst, bron = opslag) {
   const stukken = bron(lijst);
   if (!Array.isArray(stukken)) return null;
   let verwacht = 0;
-  for (const st of stukken) {
+  for (let j = 0; j < stukken.length; j++) {
+    const st = stukken[j];
     if (st.vanaf !== verwacht || !(st.einde > st.vanaf)) return null;
     verwacht = st.einde;
   }
   return verwacht === lijst.length ? stukken : null;
 }
 
+/* WAT ONTHOUDEN WORDT, KOMT IN GEEN SETTER. `delen` wordt met Array.from
+   gebouwd en niet met push: een index-setter ERBIJ op Array.prototype kreeg
+   zo eerder het onthouden `uit` in handen en veranderde het oordeel blijvend
+   (aanval op de vijfde herstelronde, december 2026). `maak` geeft een DIEP
+   bevroren uitkomst (./keten-stukken.js, ./handelingselectie.js). */
 function maakStukgeheugen(maak, bron) {
   const geheugen = new WeakMap();
   return function perStuk(lijst) {
     const stukken = stukkenVan(lijst, bron);
     if (!stukken) return null;
-    const delen = [];
-    for (const st of stukken) {
-      const n = st.einde - st.vanaf;
+    /* Is er een stuk met een merk dat nog niet onthouden is, dan rekent hier
+       alleen iets als ongemoeid() (db/audit-vorm.js) nu waar is; anders is de
+       hele lijst stukloos en rekent de aanroeper zoals voorheen. */
+    let koud = false;
+    for (let j = 0; j < stukken.length && !koud; j++) koud = !!stukken[j].sleutel && !geheugen.has(stukken[j].sleutel);
+    if (koud && !ongemoeid()) return null;
+    let af = false;
+    const delen = Array.from({ __proto__: null, length: stukken.length }, (_, j) => {
+      if (af) return null;
+      const st = stukken[j], n = st.einde - st.vanaf;
       const oud = st.sleutel ? geheugen.get(st.sleutel) : undefined;
       /* Ook hier de belofte narekenen: een merk dat eerder voor een ander
          aantal rijen of voor andere bytes stond, of een stuk dat iets anders
          teruggeeft dan het aankondigt, maakt de hele lijst stukloos. */
       if (oud) {
-        if (oud.n !== n || oud.afdruk !== st.afdruk()) return null;
-        delen.push({ vanaf: st.vanaf, einde: st.einde, uit: oud.uit, lees: st.lees });
-        continue;
+        if (oud.n !== n || oud.afdruk !== st.afdruk()) { af = true; return null; }
+        return { vanaf: st.vanaf, einde: st.einde, uit: oud.uit, lees: st.lees };
       }
-      /* De afdruk VOOR het lezen: wat onthouden wordt, hoort bij deze bytes. */
+      /* De afdruk VOOR het lezen: wat onthouden wordt, hoort bij deze bytes.
+         Onthouden alleen als ongemoeid() ook NA het lezen en na het rekenen
+         waar is: wat het lezen (zlib) erbij hangt, ziet zo de tweede blik. */
       const afdruk = st.sleutel ? st.afdruk() : null;
-      const rijen = st.lees();
-      if (!Array.isArray(rijen) || rijen.length !== n) return null;
+      const rijen = st.lees(), schoon = st.sleutel && ongemoeid();
+      if (!Array.isArray(rijen) || rijen.length !== n) { af = true; return null; }
       const uit = maak(rijen);
-      if (st.sleutel) geheugen.set(st.sleutel, { n, afdruk, uit });
+      if (schoon && ongemoeid()) geheugen.set(st.sleutel, { n, afdruk, uit });
       /* De net gelezen kopie gaat mee terug: een aanroeper die de rijen van
          dit stuk ook nodig heeft, pakt de pagina niet nog eens uit. */
-      delen.push({ vanaf: st.vanaf, einde: st.einde, uit, lees: () => rijen });
-    }
-    return delen;
+      return { vanaf: st.vanaf, einde: st.einde, uit, lees: () => rijen };
+    });
+    return af ? null : delen;
   };
 }
 

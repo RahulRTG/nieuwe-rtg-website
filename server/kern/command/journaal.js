@@ -9,10 +9,8 @@
    en niet als gewone lijst.
 
    WIE ER HANDELT KOMT NOOIT UIT DE BODY. De actor wordt door de route gezet
-   uit de sessie. Een auditspoor dat de beller zelf mag invullen, schrijft de
-   naam van een ander onder jouw handeling -- dat is in dit huis al een keer
-   echt gebeurd bij de identiteitskluis, en dezelfde fout hoort hier niet nog
-   eens gemaakt te worden.
+   uit de sessie. Een spoor dat de beller zelf invult, schrijft de naam van een
+   ander onder jouw handeling; dat gebeurde al eens bij de identiteitskluis.
 
    DE STAART IS BEGRENSD, HET TOTAAL NIET. Het geheugen houdt de laatste
    MAX regels vast; `aantal` blijft het echte totaal tellen, zodat een scherm
@@ -29,36 +27,53 @@ const MAX = 5000;
    met zijn eigen zegel, in plaats van dat alle zaken in één lijst schrijven
    waar ze elkaars regels in zouden zien staan.
 
-   Dit is geen tweede journaal: het is dezelfde module, één keer per eigenaar.
-   De waarheid "wat is er in zaak X gebeurd" staat daarmee op precies één
-   plek -- wat LAT.md regel 4 vraagt. */
-let releaseidentiteit = null; // lui geladen en daarna onthouden: zie de toelichting in opzet/handeling.js
+   Geen tweede journaal: dezelfde module, één keer per eigenaar (LAT.md regel 4). */
+let releaseidentiteit = null; // lui geladen en onthouden: zie opzet/handeling.js
 function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
+  /* sha256 bij het maken gebonden (het onthouden oordeel van controleer()
+     rust erop), in een keer: een hashobject erft van prototypen van Node, die
+     ongemoeid() niet ziet. crypto.randomUUID vult bij het eerste gebruik een
+     tabel met indextoewijzingen: een index-setter van daarvoor kan ids laten
+     afwijken; de zegel gaat over het opgeslagen id. */
+  const { hash: sha } = crypto;
   let werkVak = null;
   const bron = typeof vak === 'function' ? vak : (() => opslag.vak());
   const V = () => werkVak || (auditOpslag ? auditOpslag.view() : bron());
+  /* Vakvelden alleen als eigen data. Een veld dat er niet is zet
+     defineProperty: een setter ERBIJ op Object.prototype voor die naam loopt
+     niet. Een eigen accessor: zet gooit. Open: door de verzoekwikkel
+     (descriptor met prototype) gooit elke functie bij een get of set ERBIJ;
+     wisActor wist dan niets. */
+  const eigen = (v, k) => { const d = Object.getOwnPropertyDescriptor(v, k); return d && Object.hasOwn(d, 'value') ? d.value : undefined; };
+  function zet(v, k, w) {
+    if (Object.hasOwn(v, k)) v[k] = w;
+    else Object.defineProperty(v, k, { __proto__: null, value: w, writable: true, enumerable: true, configurable: true });
+    if (!Object.is(eigen(v, k), w)) throw new Error('Command-journaal: ' + k + ' staat niet als eigen veld in het vak.');
+  }
   function lijst() {
     const v = V();
-    if (!Array.isArray(v.commandJournaal)) v.commandJournaal = [];
+    if (!Array.isArray(eigen(v, 'commandJournaal'))) zet(v, 'commandJournaal', []);
     return v.commandJournaal;
   }
-  function tellerLees() { return Number(V().commandJournaalTotaal || 0); }
+  function tellerLees() { return Number(eigen(V(), 'commandJournaalTotaal') || 0); }
 
   function hash(v) {
-    return crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 32);
+    return sha('sha256', JSON.stringify(v), 'hex').slice(0, 32);
   }
 
   /* Noteren. `voor` en `na` mogen alles zijn wat JSON aankan; ze worden
      samengevat opgeslagen zodat een dossier van 40 kB het journaal niet
-     opblaast, maar het VERSCHIL blijft leesbaar -- dat is waarvoor je het
-     achteraf openslaat. */
+     opblaast, maar het VERSCHIL blijft leesbaar. */
   function beknopt(v) {
     if (v == null) return null;
     if (typeof v !== 'object') return String(v).slice(0, 300);
     const uit = {};
     for (const [k, w] of Object.entries(v)) {
-      if (w == null || typeof w === 'object') { uit[k] = Array.isArray(w) ? w.length + ' stuk(s)' : (w ? '{…}' : null); continue; }
-      uit[k] = String(w).slice(0, 200);
+      if (k === '__proto__') continue; // telde nooit mee: de setter ving hem
+      const x = w == null || typeof w === 'object' ? (Array.isArray(w) ? w.length + ' stuk(s)' : (w ? '{…}' : null)) : String(w).slice(0, 200);
+      // Op Object.prototype (ook ERBIJ): defineProperty, geen setter.
+      if (k in uit) Object.defineProperty(uit, k, { __proto__: null, value: x, writable: true, enumerable: true, configurable: true });
+      else uit[k] = x;
     }
     return uit;
   }
@@ -83,24 +98,26 @@ function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
       uitslag: String(regel.uitslag || 'gedaan'),
       voor: beknopt(regel.voor),
       na: beknopt(regel.na),
-      vorig: vorige ? vorige.zegel : null
+      vorig: vorige ? vorige.zegel : null,
+      /* Audit P2-7: het verzoek en de release staan IN de regel en dus onder de
+         zegel. Alleen wat bekend is; nooit een verzonnen waarde. Ieder veld,
+         ook de zegel, in een letterlijk object: zonder [[Set]]. */
+      ...(regel.verzoek ? { verzoek: String(regel.verzoek).slice(0, 40) } : {}),
+      ...(r => r ? { release: r } : {})((releaseidentiteit || (releaseidentiteit = require('../../lib/releaseidentiteit'))).release())
     };
-    /* Audit P2-7: het verzoek en de release staan IN de regel en dus onder de
-       zegel. Alleen wat bekend is; nooit een verzonnen waarde. */
-    if (regel.verzoek) kern.verzoek = String(regel.verzoek).slice(0, 40);
-    const release = (releaseidentiteit || (releaseidentiteit = require('../../lib/releaseidentiteit'))).release();
-    if (release) kern.release = release;
     if (auditOpslag && !werkVak) return auditOpslag.append(top => {
-      const waarde = { ...kern, vorig: top?.zegel || null }; waarde.zegel = hash(waarde); return waarde;
+      const waarde = { ...kern, vorig: top?.zegel || null }; return { ...waarde, zegel: hash(waarde) };
     });
-    kern.zegel = hash(kern);
-    rij.push(kern);
-    V().commandJournaalTotaal = tellerLees() + 1;
+    const geschreven = { ...kern, zegel: hash(kern) };
+    /* Eerst de teller (zet), dan de regel zonder push: een index-setter krijgt
+       hem niet, ook niet door mutatietracker of verzoekwikkel. */
+    zet(V(), 'commandJournaalTotaal', tellerLees() + 1);
+    Object.defineProperty(rij, rij.length, { __proto__: null, value: geschreven, writable: true, enumerable: true, configurable: true });
     /* De staart afkappen mag, de teller niet: `aantal` blijft het echte
-       totaal. Zo weet een scherm dat het naar een venster kijkt. */
-    if (rij.length > MAX) rij.splice(0, rij.length - MAX);
+       totaal. splice van Array.prototype, niet van de lijst. */
+    if (rij.length > MAX) Reflect.apply(Array.prototype.splice, rij, [0, rij.length - MAX]);
     if (save && !werkVak) save();
-    return kern;
+    return geschreven;
   }
 
   /* EEN ACTOR ONLEESBAAR MAKEN, EN DE HERSCHRIJVING IN DE KETEN ZETTEN.
@@ -136,7 +153,7 @@ function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
     for (const r of rij) if (r.actor === wie) { r.actor = 'gewist'; geraakt++; }
     if (!geraakt) return { geraakt: 0 };
     /* Opnieuw zegelen vanaf het begin van het venster: elke regel krijgt zijn
-       nieuwe verwijzing en zijn nieuwe zegel, zodat controleer() weer klopt. */
+       nieuwe verwijzing en zegel, zodat controleer() weer klopt. */
     let vorig = rij.length ? rij[0].vorig : null;
     for (const r of rij) {
       r.vorig = vorig;
@@ -150,9 +167,8 @@ function maakCommandJournaal({ db, save, crypto, vak, opslag, auditOpslag }) {
     return { geraakt, kopVoor };
   }
 
-  /* controleer() -- de keten nalopen -- staat bij de andere lezingen in
-     ./journaal-lezing.js: hij leest alleen, en krijgt hier dezelfde hash mee
-     waarmee noteer() en wisActor() zegelen, zodat er een rekenwijze is. */
+  /* controleer() staat bij de andere lezingen in ./journaal-lezing.js en
+     krijgt dezelfde hash mee waarmee noteer() en wisActor() zegelen. */
   const lezing = require('./journaal-lezing')(lijst, NIVEAUS, hash);
   return { noteer, ...lezing, wisActor,
     aantal: () => tellerLees(), venster: () => lijst().length, MAX };

@@ -40,9 +40,10 @@
 
 const { WAAROM } = require('./keten-verifieer');
 const { maakStukgeheugen } = require('./stukgeheugen');
+const { stapel } = require('../db/audit-vorm');
 
 const AFGEKAPT = Symbol('afgekapt');
-const GEEN = Object.freeze([]);
+const { freeze } = Object, GEEN = freeze([]);
 
 /* De verwijzing van een regel naar zijn voorganger. `ouder` is wat er van de
    voorganger bekend is ({ leeg, hash }), of null als er geen plek meer onder
@@ -56,25 +57,27 @@ function toetsSchakel(vorige, ouder) {
 module.exports = function maakStukVerifieer(hashVan, heleKeten, bron) {
   /* Een stuk samenvatten; `rijen` staat nieuwste eerst, net als het journaal.
      De oudste regel van het stuk (de laatste) kan zijn voorganger hier niet
-     zien: zijn verwijzing blijft open staan in `voet`. */
+     zien: zijn verwijzing blijft open staan in `voet`. De samenvatting wordt
+     onthouden en is daarom DIEP bevroren, en haar lijsten komen niet via push
+     tot stand (een index-setter zou ze anders in handen krijgen). */
   function vatSamen(rijen) {
-    const n = rijen.length, gebroken = [], hashloos = [];
+    const n = rijen.length, gebroken = stapel(), hashloos = stapel();
     let oudste = -1, afgekapt = false, voet = null;
     for (let i = 0; i < n; i++) {
       const r = rijen[i];
-      if (!r || !r.hash) { hashloos.push(i); continue; }
+      if (!r || !r.hash) { hashloos.leg(i); continue; }
       oudste = i;
-      if (hashVan(r) !== r.hash) { gebroken.push({ index: i, waarom: WAAROM.inhoud }); continue; }
-      if (i === n - 1) { voet = { vorige: r.vorige }; continue; }
+      if (hashVan(r) !== r.hash) { gebroken.leg(freeze({ index: i, waarom: WAAROM.inhoud })); continue; }
+      if (i === n - 1) { voet = freeze({ vorige: r.vorige }); continue; }
       const o = rijen[i + 1];
       const uit = toetsSchakel(r.vorige, { leeg: !o, hash: o ? o.hash : undefined });
       if (uit === AFGEKAPT) afgekapt = true;
-      else if (uit) gebroken.push({ index: i, waarom: uit });
+      else if (uit) gebroken.leg(freeze({ index: i, waarom: uit }));
     }
     const kop = rijen[0];
-    return Object.freeze({ n, oudste, afgekapt, voet,
-      kop: { leeg: !kop, hash: kop ? kop.hash : undefined },
-      gebroken: gebroken.length ? gebroken : GEEN, hashloos: hashloos.length ? hashloos : GEEN });
+    return freeze({ n, oudste, afgekapt, voet,
+      kop: freeze({ leeg: !kop, hash: kop ? kop.hash : undefined }),
+      gebroken: gebroken.aantal() ? freeze(gebroken.af()) : GEEN, hashloos: hashloos.aantal() ? freeze(hashloos.af()) : GEEN });
   }
 
   const perStuk = maakStukgeheugen(vatSamen, bron);
@@ -85,7 +88,7 @@ module.exports = function maakStukVerifieer(hashVan, heleKeten, bron) {
     let oudsteGeketend = -1;
     for (let j = delen.length - 1; j >= 0 && oudsteGeketend < 0; j--)
       if (delen[j].uit.oudste >= 0) oudsteGeketend = delen[j].vanaf + delen[j].uit.oudste;
-    const gebroken = [];
+    const gebroken = stapel();
     let zonderKeten = 0, afgekapt = false, geteld = 0;
     for (let j = 0; j < delen.length; j++) {
       const { uit: s, vanaf } = delen[j];
@@ -95,20 +98,20 @@ module.exports = function maakStukVerifieer(hashVan, heleKeten, bron) {
       while (a < s.gebroken.length || b < s.hashloos.length) {
         if (b >= s.hashloos.length || (a < s.gebroken.length && s.gebroken[a].index < s.hashloos[b])) {
           const g = s.gebroken[a++];
-          gebroken.push({ index: vanaf + g.index, waarom: g.waarom });
+          gebroken.leg({ index: vanaf + g.index, waarom: g.waarom });
         } else {
           const i = vanaf + s.hashloos[b++];
-          if (i < oudsteGeketend) gebroken.push({ index: i, waarom: WAAROM.hashloos });
+          if (i < oudsteGeketend) gebroken.leg({ index: i, waarom: WAAROM.hashloos });
           else zonderKeten++;
         }
       }
       if (s.voet) {
         const naad = toetsSchakel(s.voet.vorige, j + 1 < delen.length ? delen[j + 1].uit.kop : null);
         if (naad === AFGEKAPT) afgekapt = true;
-        else if (naad) gebroken.push({ index: vanaf + s.n - 1, waarom: naad });
+        else if (naad) gebroken.leg({ index: vanaf + s.n - 1, waarom: naad });
       }
     }
-    return { ok: gebroken.length === 0, gebroken, afgekapt, zonderKeten, geteld };
+    return { ok: gebroken.aantal() === 0, gebroken: gebroken.af(), afgekapt, zonderKeten, geteld };
   }
 
   return function verifieer(regels) {

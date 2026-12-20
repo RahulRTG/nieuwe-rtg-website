@@ -96,7 +96,7 @@ function maakHandelingsspoor({ db, save, nu, max }) {
      andere journalen, zodat een scherm ze naast elkaar kan tonen. */
   function ketenstand() {
     const l = rij();
-    return Object.assign({ top: keten.top(l), regels: l.length }, keten.verifieer(l));
+    return { top: keten.top(l), regels: l.length, ...keten.verifieer(l) };
   }
 
   /* Lezen, nieuwste eerst. `over` filtert op een sleutel -- zodat een

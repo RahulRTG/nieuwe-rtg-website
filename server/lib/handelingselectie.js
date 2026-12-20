@@ -32,11 +32,18 @@
 'use strict';
 
 const { maakStukgeheugen } = require('./stukgeheugen');
+const { stapel } = require('../db/audit-vorm');
 
+/* De telling per stuk wordt onthouden, dus is zij een BEVROREN opgave zonder
+   prototype en geen Map: wie haar in handen krijgt, kan er niets aan
+   veranderen. Alleen een tekst als `wie` kan ooit de gevraagde sleutel zijn. */
 function tel(rijen) {
-  const telling = new Map();
-  for (const r of rijen) telling.set(r.wie, (telling.get(r.wie) || 0) + 1);
-  return telling;
+  const telling = { __proto__: null };
+  for (let i = 0; i < rijen.length; i++) {
+    const w = rijen[i].wie;
+    if (typeof w === 'string') telling[w] = (telling[w] || 0) + 1;
+  }
+  return Object.freeze(telling);
 }
 
 /* De kopie komt uit JSON en is dus een boom: geen kringen, niets gedeeld. */
@@ -55,20 +62,17 @@ function maakSelectie(bron) {
       return { totaal: gefilterd.length, regels: gefilterd.slice(0, grens) };
     }
     let totaal = 0;
-    for (const d of delen) totaal += d.uit.get(wie) || 0;
+    for (let j = 0; j < delen.length; j++) totaal += delen[j].uit[wie] || 0;
     const g = Math.trunc(grens);
     const aantal = g < 0 ? Math.max(totaal + g, 0) : Math.min(g, totaal);
-    const regels = [];
-    for (const d of delen) {
-      if (regels.length >= aantal) break;
-      if (!d.uit.get(wie)) continue;
-      for (const r of d.lees()) {
-        if (r.wie !== wie) continue;
-        regels.push(bevries(r));
-        if (regels.length >= aantal) break;
-      }
+    const regels = stapel(); // zonder push: zie lib/stukgeheugen.js
+    for (let j = 0; j < delen.length && regels.aantal() < aantal; j++) {
+      if (!delen[j].uit[wie]) continue;
+      const rijen = delen[j].lees();
+      for (let i = 0; i < rijen.length && regels.aantal() < aantal; i++)
+        if (rijen[i].wie === wie) regels.leg(bevries(rijen[i]));
     }
-    return { totaal, regels };
+    return { totaal, regels: regels.af() };
   };
 }
 

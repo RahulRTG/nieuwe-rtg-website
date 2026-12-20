@@ -1,8 +1,19 @@
 'use strict';
-/* Rijopslag voor auditjournalen. Een normale toevoeging leest alleen de
-   DB-kop en schrijft één versleutelde rij. Import, wissing en retentie zijn
-   expliciete transacties; geen tweede blobschrijver naast deze eigenaar. */
-const vorm = require('./audit-vorm');
+/* Rijopslag voor auditjournalen; import, wissing en retentie zijn
+   transacties; geen tweede blobschrijver naast deze eigenaar.
+
+   db.data[naam] telt alleen als eigen veld (migratiebron, save) en komt er
+   via zetEigen (./audit-publicatie.js): een setter ERBIJ op Object.prototype
+   voor die naam loopt niet; bij een eigen accessor gooit plaats.
+
+   Met RTG_ENC_KEY gaat elke rij door kluis.ontsleutel (Decipheriv, Buffer):
+   een haak daarop (een setter `_options` op EventEmitter.prototype), die
+   ongemoeid() niet ziet, kan een andere tekst in de projectie leggen. DE
+   GRENS VAN DE LAAG (./audit-vorm.js, ook wat erbuiten valt) geldt
+   alleen zonder sleutel. Open: een toJSON ERBIJ bij het schrijven bepaalt de
+   opgeslagen tekst (pasToe) en wat zegel en keten-hash zien, en kan de
+   vergelijking in vervangingen() en open() (lokaal werk) gelijk maken. */
+const vorm = require('./audit-vorm'), ingang = require('./audit-ingang');
 
 module.exports = ({ db, kv, decode, encode, bump }) => {
   kv.exec('CREATE TABLE IF NOT EXISTS audit_meta (naam TEXT PRIMARY KEY, versie INTEGER NOT NULL, epoch INTEGER NOT NULL, kop INTEGER NOT NULL, totaal INTEGER NOT NULL, extra TEXT NOT NULL)');
@@ -10,6 +21,7 @@ module.exports = ({ db, kv, decode, encode, bump }) => {
   require('./audit-compat').bewaak(kv);
   const q = {
     meta: kv.prepare('SELECT * FROM audit_meta WHERE naam=?'),
+    versie: kv.prepare('SELECT versie FROM audit_meta WHERE naam=?'), // bestaat en de gelijke versie
     metas: kv.prepare('SELECT naam FROM audit_meta'),
     bron: kv.prepare('SELECT val FROM kv WHERE key=?'),
     zetMeta: kv.prepare('INSERT INTO audit_meta VALUES(?,?,?,?,?,?) ON CONFLICT(naam) DO UPDATE SET versie=excluded.versie,epoch=excluded.epoch,kop=excluded.kop,totaal=excluded.totaal,extra=excluded.extra'),
@@ -22,12 +34,13 @@ module.exports = ({ db, kv, decode, encode, bump }) => {
     wegBron: kv.prepare('DELETE FROM kv WHERE key=?')
   };
   const cache = new Map();
-  const { publicaties, naCommit, resultaat: publiceerResultaat } = require('./audit-publicatie')({ db, cache, leesBinnen });
-  const projectie = require('./audit-stukken')(require('./audit-projectie')()); // dezelfde projectie, met de lijst in stukken
+  const { publicaties, naCommit, plaats, publiceer, resultaat: publiceerResultaat } = require('./audit-publicatie')({ db, cache, leesBinnen });
+  const projectie = require('./audit-stukken')(require('./audit-projectie')()); // in stukken
   let context = () => null;
+  const eigen = (d, naam) => d && Object.hasOwn(d, naam) ? d[naam] : undefined;
   function metaZet(m) { q.zetMeta.run(m.naam, m.versie, m.epoch, m.kop, m.totaal, m.extra); }
-  function transaction(werk) {
-    kv.exec('BEGIN IMMEDIATE');
+  function transaction(werk, begin = 'BEGIN IMMEDIATE') {
+    kv.exec(begin);
     try { const uit = werk(); kv.exec('COMMIT'); return uit; }
     catch (e) { try { kv.exec('ROLLBACK'); } catch (x) {} throw e; }
   }
@@ -47,55 +60,46 @@ module.exports = ({ db, kv, decode, encode, bump }) => {
       transaction(() => {
       if (q.meta.get(naam)) return;
       const bron = q.bron.get(naam);
-      const waarde = bron ? JSON.parse(decode(bron.val)) : db.data?.[naam];
+      const waarde = bron ? JSON.parse(decode(bron.val)) : eigen(db.data, naam);
       vorm.rijen(naam, waarde); // valideer vóór de leeg-standaard, ook opgeslagen null
       if (naam === 'securityLog' && bron) {
-        // De lazy overgang mag geen lokale retentie/vervanging/verwijdering
-        // wegdrukken. Niet automatisch flushen of mergen: beide beelden blijven
-        // intact totdat de eigenaar zijn open werk bewaart of opnieuw inleest.
-        const lokaal = db.data;
-        if (!lokaal || !Object.hasOwn(lokaal, naam) ||
-            JSON.stringify(waarde) !== JSON.stringify(lokaal[naam]))
+        // Geen lokaal werk wegdrukken, flushen of mergen: beide beelden
+        // blijven intact tot de eigenaar bewaart of opnieuw inleest.
+        const lokaal = eigen(db.data, naam);
+        if (lokaal === undefined || JSON.stringify(waarde) !== JSON.stringify(lokaal))
           throw new Error('securityLog heeft openstaand lokaal werk vóór de rijmigratie.');
       }
       vervang(naam, waarde || vorm.pak(naam, [], 0, {}), null);
       });
+      cache.delete(naam); // weer versie 1: een oude lezing is geen basis
     }
     vernieuw(naam); return naam;
   }
-  // Dezelfde snapshot voor metadata en rijen; de cache wordt pas erna gepubliceerd.
-  function leesBinnen(naam) {
+  // Metadata en rijen uit dezelfde snapshot; de cache pas erna.
+  function leesBinnen(naam, vers) {
     const m = q.meta.get(naam); if (!m) return null;
     const oud = cache.get(naam);
-    if (oud?.meta.versie === m.versie) return oud;
-    const gelijkEpoch = oud?.meta.epoch === m.epoch;
-    const nieuw = q.vanaf.all(naam, gelijkEpoch ? oud.meta.kop : 0).map(r => {
+    if (!vers && projectie.vast(oud, naam, m)) return oud;
+    // Verder alleen op het beeld van de gecachte lezing van dit journaal en
+    // epoch, en de kop van toen (herkomst, ./audit-stukken.js); anders SQL.
+    const h = projectie.van(oud?.waarde, m), gelijkEpoch = h !== null;
+    const nieuw = q.vanaf.all(naam, gelijkEpoch ? h.kop : 0).map(r => {
       const tekst = decode(r.waarde);
-      JSON.parse(tekst); // Ongeldige opgeslagen JSON faalt binnen deze snapshot.
+      JSON.parse(tekst); // ongeldige JSON faalt binnen de snapshot
       return { nr: r.nr, tekst };
     });
     const spec = vorm.eis(naam), vanaf = q.staart.get(naam).nr;
-    const beeld = projectie.volgende(gelijkEpoch ? oud.beeld : null, nieuw, vanaf);
+    const beeld = projectie.volgende(gelijkEpoch ? h.beeld : null, nieuw, vanaf);
     const lijst = projectie.lijst(beeld, spec.omgekeerd);
-    return { meta: m, beeld, waarde: vorm.alleenLezen(vorm.pak(naam, lijst, m.totaal, JSON.parse(decode(m.extra)))), root: null };
-  }
-  function publiceer(naam, nieuw) {
-    if (!nieuw) return;
-    const oud = cache.get(naam), data = db.data;
-    if (data && (!oud || data[naam] === oud.waarde || !Object.hasOwn(data, naam))) {
-      data[naam] = nieuw.waarde; nieuw.root = data;
-      nieuw.pending = null;
-    } else if (data && oud) {
-      nieuw.pending = oud.pending?.root === data && oud.pending?.waarde === data[naam]
-        ? oud.pending : { root: data, waarde: data[naam], versie: oud.meta.versie };
-    }
-    cache.set(naam, nieuw);
+    // root en pending eigen data (naCommit).
+    return ingang(m, beeld, projectie.merk(vorm.alleenLezen(vorm.pak(naam, lijst, m.totaal, JSON.parse(decode(m.extra))), 1), beeld, m));
   }
   function vernieuw(naam) {
-    kv.exec('BEGIN');
-    let nieuw;
-    try { nieuw = leesBinnen(naam); kv.exec('COMMIT'); }
-    catch (e) { try { kv.exec('ROLLBACK'); } catch (x) {} throw e; }
+    // Gelijke versie (vast()): een SELECT is zelf een snapshot, geen BEGIN.
+    // Anders geen tweede vast() (rijen: 'vooruit, dan de echte').
+    const c = cache.get(naam), w = projectie.vast(c, naam, c && q.versie.get(naam));
+    if (w) { publiceer(naam, c); return w; }
+    const nieuw = transaction(() => leesBinnen(naam, 1), 'BEGIN');
     publiceer(naam, nieuw);
     return nieuw?.waarde;
   }
@@ -105,19 +109,19 @@ module.exports = ({ db, kv, decode, encode, bump }) => {
   }
   function bezit(data, naam) {
     const c = cache.get(naam);
-    if (!c || data[naam] !== c.waarde) return false;
+    if (!c || eigen(data, naam) !== c.waarde) return false;
     c.root = data; return true;
   }
   function vervangingen(data) {
-    const uit = [];
+    let uit = null; // een stapel pas als er iets te vervangen is; geen push (./audit-poort.js)
     for (const [naam, c] of cache) {
       if (bezit(data, naam)) continue;
-      const waarde = data[naam] ?? vorm.pak(naam, [], c.meta.totaal, {});
-      if (JSON.stringify(waarde) === JSON.stringify(c.waarde)) { data[naam] = c.waarde; c.root = data; continue; }
-      const verwacht = c.pending?.root === data && c.pending?.waarde === data[naam] ? c.pending.versie : c.meta.versie;
-      uit.push({ naam, type: 'vervang', verwacht, waarde: vorm.kopie(waarde), resultaat: {} });
+      const waarde = eigen(data, naam) ?? vorm.pak(naam, [], c.meta.totaal, {});
+      if (JSON.stringify(waarde) === JSON.stringify(c.waarde)) { plaats(data, naam, c.waarde); c.root = data; continue; }
+      const verwacht = c.pending?.root === data && c.pending?.waarde === eigen(data, naam) ? c.pending.versie : c.meta.versie;
+      (uit ||= vorm.stapel()).leg({ naam, type: 'vervang', verwacht, waarde: vorm.kopie(waarde), resultaat: {} });
     }
-    return uit;
+    return uit ? uit.af() : [];
   }
   function pasToe(op) {
     const m = q.meta.get(op.naam); if (!m) throw new Error('Auditjournaal is niet geopend.');
@@ -141,16 +145,16 @@ module.exports = ({ db, kv, decode, encode, bump }) => {
     if (resultaat && typeof resultaat.then === 'function') throw new Error('Auditbewerker moet synchroon zijn.');
     vervang(op.naam, waarde, m); return { op, resultaat };
   }
-  // de bundel (stage): een auditbewerking voorlopig binnen een doos, vóór de commit -- ./audit-stage.js
-  const stage = require('./audit-stage')({ cache, projectie, view, publiceerResultaat });
+  // de bundel, voorlopig in een doos (./audit-stage.js)
+  const stage = require('./audit-stage')({ projectie, view, publiceerResultaat });
   function snapshots() { return q.metas.all().map(({ naam }) => [naam, leesBinnen(naam)]); }
   function publiceerSnapshots(lijst) { for (const [naam, nieuw] of lijst) publiceer(naam, nieuw); }
   function laad(data, lijst) {
-    for (const [naam, nieuw] of lijst) { data[naam] = nieuw.waarde; nieuw.root = data; cache.set(naam, nieuw); }
+    for (const [naam, nieuw] of lijst) { plaats(data, naam, nieuw.waarde); nieuw.root = data; cache.set(naam, nieuw); }
     return data;
   }
   function poll() { publiceerSnapshots(require('./sqlite-poll').snapshot(kv, snapshots)); }
   return { open, view, bezit, vervangingen, pasToe, stage, publicaties, naCommit, laad, poll, snapshots, publiceerSnapshots,
-    bestaat: naam => Boolean(q.meta.get(naam)), beheert: naam => cache.has(naam),
+    bestaat: naam => Boolean(q.versie.get(naam)), beheert: naam => cache.has(naam),
     context: fn => { context = fn; }, doos: () => { const d = context(); return d?.committen ? d : null; } };
 };

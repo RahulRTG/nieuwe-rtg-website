@@ -30,6 +30,7 @@
 'use strict';
 const tijdzone = require('../tijdzone');
 const { naarCenten } = require('../geld/eenheid');
+const PLAN = require('../facturatie/plan');
 
 const HERHAAL_DAGEN = 14;
 const PER_KEER = 20;
@@ -108,5 +109,16 @@ module.exports = ({ dossier, balie, bron }) => {
     return { ok: true, gemaakt, nietEenduidig };
   }
 
-  return { herinneringen, koppelen, herinneringTekst };
+  /* INVOICE WRITER (besluit par. 6.6a). De factuur-AI boekt niet meer zelf:
+     hij leest de opdracht van de manager als plan (../facturatie/plan.js) en
+     legt dat op de balie. Goedkeuren boekt precies de regels die er dan staan. */
+  function factuurVoorstel(code, opdracht) {
+    const p = PLAN.uitOpdracht(opdracht);
+    if (p.error) return { error: p.error, status: 400 };
+    const r = balie.voorstel(code, { soort: 'factuur', uitgang: 'facturen', agent: 'invoice-writer', concept: PLAN.tekst(p.plan) },
+      'invoice-writer', { factuur: 'nieuw', nummer: null });
+    return r.error ? r : { ok: true, voorstel: r.voorstel, antwoord: 'Het factuurvoorstel voor ' + p.plan.koper + ' staat op de marketingbalie. Geboekt wordt hij pas als u hem daar goedkeurt.' };
+  }
+
+  return { herinneringen, koppelen, herinneringTekst, factuurVoorstel };
 };

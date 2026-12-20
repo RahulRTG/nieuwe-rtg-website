@@ -52,6 +52,13 @@ const CONTRACTEN = {
     nagekeken: 'Claude, 2026-12-20: de handler roept alleen pipeline.belvoorbereiding() aan; die leest via zaakKanalen het klantenboek, de offertes en de open facturen van de zaak uit het token, roept geen save() aan en schrijft niets.',
     afgetekend: AF
   },
+  'POST /api/supplier/marketing/finance/factuur': {
+    mutatieId: 'supplier.marketing.finance.factuur', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'De Invoice Writer zet de opdracht van de manager om in een factuurplan op de balie. Twee keer dezelfde opdracht kan twee bedoelde facturen zijn, dus er wordt niet ontdubbeld; er wordt ook niets geboekt. Pas goedkeuren boekt, duurzaam, precies de regels die dan op de balie staan.',
+    bewijs: bewijs('test/marketing-finance.test.js 10, test/facturatie.test.js 4: een voorstel boekt niets, goedkeuren boekt wat er na aanpassing staat'),
+    afgetekend: AF
+  },
   'POST /api/supplier/marketing/delivery/kickoff': {
     mutatieId: 'supplier.marketing.delivery.kickoff', herkomst: 'mens',
     semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',

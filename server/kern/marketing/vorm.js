@@ -26,13 +26,13 @@ const MERK_UITGANGEN = Object.freeze(['salon', 'website', 'rtmail', 'extern']);
 
 /* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
    het gaat langs de uitgang `website`. */
-const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'opvolging', 'kickoff', 'update']);
+const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'factuur', 'opvolging', 'kickoff', 'update']);
 
 /* De Finance-afdeling (MARKETING.md par. 6.5) legt haar voorstellen op dezelfde
    balie: een betalingsherinnering of een afboeking. Die gaan langs de uitgang
    `facturen` en komen alleen uit de motor (./finance.js), nooit uit een verzoek. */
 const FINANCE_UITGANG = 'facturen';
-const FINANCE_SOORTEN = Object.freeze(['herinnering', 'afboeking']);
+const FINANCE_SOORTEN = Object.freeze(['herinnering', 'afboeking', 'factuur']);
 
 /* De Support-afdeling (MARKETING.md par. 6.4) legt antwoorden op de balie; die
    gaan langs het kanaal waar de vraag binnenkwam -- een gastchat, het postvak

@@ -62,9 +62,9 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.balie.voorstel(req.supplier.code, req.body, wie(req)));
   });
 
-  app.post('/api/supplier/marketing/balie/beslis', supplierAuth, (req, res) => {
+  app.post('/api/supplier/marketing/balie/beslis', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    antwoord(res, marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor }));
+    antwoord(res, await marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor }));
   });
 
   /* De draaiboeken (kern/marketing/draaiboeken.js): de zaak ziet hoeveel leden in
@@ -116,6 +116,11 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.finance.koppelen(req.supplier.code));
   });
 
+  /* De Invoice Writer: de opdracht van de manager wordt een factuurvoorstel op de balie; geboekt na goedkeuren. */
+  app.post('/api/supplier/marketing/finance/factuur', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.finance.factuurVoorstel(req.supplier.code, schoon((req.body || {}).opdracht, 400)));
+  });
   /* De Pipeline-afdeling (kern/marketing/pipeline.js): opvolgen legt voorstellen op
      de balie; de voorbereiding is een lezing en bewaart niets. */
   app.post('/api/supplier/marketing/pipeline/opvolgen', supplierAuth, (req, res) => {

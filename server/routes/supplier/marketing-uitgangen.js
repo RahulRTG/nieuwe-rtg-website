@@ -100,6 +100,8 @@ module.exports = (kern, deuren) => {
      staat: wie intussen betaalde, krijgt geen herinnering en geen tweede afboeking. */
   const facturen = (code, v) => {
     const f = v.factuur || {};
+    /* Een nieuwe factuur (besluit par. 6.6a): de goedgekeurde regels worden geboekt. Dit wacht op de kluis. */
+    if (v.soort === 'factuur') return zaakKanalen.factuurBoeken(code, v.concept);
     if (!zaakKanalen.financeStand(code).open.some((x) => x.id === f.id)) {
       return { error: 'factuur ' + (f.nummer || '') + ' staat niet meer open; er is niets gedaan' };
     }

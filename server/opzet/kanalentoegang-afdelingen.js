@@ -49,6 +49,20 @@ module.exports = (bronnen) => ({
     const d = bronnen.db();
     return d ? require('../kern/onderneming/crediteuren')({ db: d }).crediteuren({ supplierCode: String(code || '') }, nuMs) : null;
   },
+  /* Een goedgekeurd factuurplan boeken, duurzaam (boekVast, zoals een factuur
+     met de hand). Wacht op de kluis, dus een belofte. */
+  async factuurBoeken(code, concept) {
+    const f = bronnen.facturatie();
+    if (!f) return { error: 'de facturatie is niet beschikbaar' };
+    const p = require('../kern/facturatie/plan').uitTekst(concept);
+    if (p.error) return { error: p.error };
+    const d = bronnen.db(), z = String(code || '');
+    const zaak = ((d && d.data && d.data.suppliers) || []).find((s) => s && s.code === z);
+    const r = await f.boekVast({ soort: 'dienst', verkoperCode: z, verkoperNaam: zaak ? zaak.name : z, koper: { naam: p.plan.koper },
+      regels: [{ omschrijving: p.plan.omschrijving, aantal: p.plan.aantal, stuk: p.plan.stuk }], methode: 'factuur' }, p.plan.koper);
+    if (!r || r.error) return { error: (r && r.error) || 'de factuur is niet geboekt' };
+    return { ok: true, uitkomst: 'factuur ' + r.factuur.nummer + ' geboekt voor ' + r.factuur.koper + ': EUR ' + Number(r.factuur.totaal).toFixed(2) };
+  },
   factuurAfboeken(code, id) {
     const f = bronnen.facturatie();
     if (!f) return { error: 'de facturatie is niet beschikbaar' };

@@ -37,6 +37,8 @@ const SLEUTELS = {
   'POST /api/supplier/marketing/pipeline/opvolgen': { nietIdempotent: true,
     waarom: 'de Follow-up Writer slaat zelf over wat al op de balie staat of kort geleden is goedgekeurd; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
   'POST /api/supplier/marketing/pipeline/voorbereiding': { leest: true },
+  'POST /api/supplier/marketing/finance/factuur': { nietIdempotent: true,
+    waarom: 'elke opdracht wordt een eigen factuurvoorstel op de balie; geboekt wordt pas na goedkeuren, en twee keer dezelfde opdracht kan twee bedoelde facturen zijn' },
   'POST /api/supplier/marketing/delivery/kickoff': { nietIdempotent: true,
     waarom: 'de Kickoff Writer slaat zelf over wat al op de balie staat of is goedgekeurd; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
   'POST /api/supplier/marketing/delivery/updates': { nietIdempotent: true,

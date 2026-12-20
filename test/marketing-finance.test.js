@@ -135,3 +135,31 @@ test('9. een factuur die Werk OS in de laatste veertien dagen herinnerde, krijgt
   assert.deepEqual(m.finance.herinneringen('ZAAK', NU), { ok: true, gemaakt: 1, overgeslagen: 1, werkos: 1 });
   assert.deepEqual(balie().map((v) => v.factuur.id), ['b']);
 });
+
+test('10. Invoice Writer: een opdracht wordt een factuurvoorstel; goedkeuren wacht op de boeking en legt de uitkomst vast', async () => {
+  const db = { data: { suppliers: [{ code: 'ZAAK' }] } };
+  const geboekt = [];
+  let faal = false;
+  const uitgangen = { facturen: (code, v) => Promise.resolve().then(() => {
+    if (faal) throw new Error('de kluis antwoordt niet');
+    geboekt.push([code, v.concept]);
+    return { ok: true, uitkomst: 'factuur F-9 geboekt' };
+  }) };
+  const m = maak({ db, save: () => {}, uitgangen, finance: () => ({ open: [], inkomend: [] }) });
+  assert.equal(m.finance.factuurVoorstel('ZAAK', 'maak een factuur, 3 uur a 80 euro').status, 400);
+  const r = m.finance.factuurVoorstel('ZAAK', 'maak een factuur voor Gouden Vos, 3 uur consult a 80 euro');
+  assert.equal(r.voorstel.soort, 'factuur');
+  assert.equal(r.voorstel.bron.agent, 'invoice-writer');
+  assert.deepEqual(geboekt, [], 'een voorstel boekt niets');
+  m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'aanpassen', concept: r.voorstel.concept.replace('Aantal: 3', 'Aantal: 2') }, 'mgr');
+  const ok = await m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr');
+  assert.equal(ok.voorstel.uitgevoerd, true);
+  assert.equal(ok.voorstel.uitkomst, 'factuur F-9 geboekt');
+  assert.match(geboekt[0][1], /Aantal: 2/, 'geboekt wordt wat er na de aanpassing staat');
+  faal = true;
+  const tweede = m.finance.factuurVoorstel('ZAAK', 'maak een factuur voor Gouden Vos, 1 keer consult a 80 euro');
+  const nee = await m.balie.beslis('ZAAK', { id: tweede.voorstel.id, actie: 'goedkeuren' }, 'mgr');
+  assert.equal(nee.voorstel.uitgevoerd, false);
+  assert.equal(nee.voorstel.uitgangReden, 'de kluis antwoordt niet');
+  assert.equal(m.balie.voorstel('ZAAK', { soort: 'factuur', uitgang: 'facturen', concept: 'Factuur voor: X' }, 'mgr').status, 400, 'niet uit een verzoek');
+});

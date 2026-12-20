@@ -3,7 +3,7 @@
    Verbatim afgesplitst uit routes/supplier.js; alleen de routes, de helpers
    komen via het kern-object binnen. */
 module.exports = (kern) => {
-  const { BOEK_KETEN, app, broadcastSync, logActivity, notify, save, schoon, sseToCustomer, sseToOffice,
+  const { app, broadcastSync, logActivity, notify, sseToCustomer, sseToOffice,
           sseToSupplier, supplierAuth } = kern;
 
 

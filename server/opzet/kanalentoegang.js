@@ -117,19 +117,22 @@ module.exports = bronnen => Object.freeze({
         boekingenVanZaak: db.boekingenVanZaak, ordersVanZaak: db.ordersVanZaak });
       return boek.klantenboek(String(code || '')).map((k) => ({ codenaam: k.codenaam, aantal: k.aantal, laatste: k.laatste }));
     },
-    zaakpost(code, { onderwerp, tekst, codenamen } = {}) {
+    zaakpost(code, { onderwerp, tekst, codenamen, ref } = {}) {
       const rt = bronnen.rtmail();
       if (!rt) return { error: 'RTMAIL is niet beschikbaar' };
       const van = adresVoor('zaak', String(code || ''));
       if (!van) return { error: 'het postvak van de zaak is niet te bepalen' };
-      let bezorgd = 0;
+      const ids = [];
       for (const c of (Array.isArray(codenamen) ? codenamen : [])) {
         const naar = rt.normAdres(c);
         if (!naar) continue;
         const m = rt.stuur({ van, naar, onderwerp, tekst, soort: 'zaakpost', bron: 'zaak' });
-        if (m && !m.error) bezorgd++;
+        if (m && !m.error) ids.push(m.id);
       }
-      return { ok: true, bezorgd };
+      // de Email Analyst telt kliks per mail (./kanalentoegang-kliks.js)
+      const k = ref ? require('./kanalentoegang-kliks')(bronnen) : null;
+      if (k) k.registreer(code, ref, ids, onderwerp);
+      return { ok: true, bezorgd: ids.length };
     },
     siteConcept(code, blokken, wie) {
       const web = bronnen.webmaker();

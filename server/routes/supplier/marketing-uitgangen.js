@@ -74,7 +74,7 @@ module.exports = (kern, deuren) => {
       const codenamen = (aanroep && Array.isArray(aanroep.ontvangers)) ? aanroep.ontvangers : [];
       if (!codenamen.length) return { error: 'niemand valt op dit moment in deze regel; er is niets verstuurd' };
       const delen = mailDelen(v.concept);
-      const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen });
+      const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen, ref: v.id });
       if (r.error) return { error: r.error };
       if (!r.bezorgd) return { error: 'geen enkel bericht kon worden bezorgd' };
       return { ok: true, uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten'),

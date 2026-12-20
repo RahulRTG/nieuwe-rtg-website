@@ -10,7 +10,7 @@
 'use strict';
 
 module.exports = (kern) => {
-  const { app, auth, db, save, findSupplier, liveCodename } = kern;
+  const { app, auth, db, save, findSupplier, liveCodename } = kern; // en kern.rtmail voor de klikmelding
   const aanmelding = require('../../kern/marketing/aanmelding')({ db, save });
 
   const lid = (req, res) => {
@@ -20,6 +20,19 @@ module.exports = (kern) => {
     return c;
   };
   const naamVan = (code) => { const s = findSupplier(code); return s ? s.name : null; };
+
+  /* DE KLIKMELDING van de RTMAIL-lezer (kern/marketing/kliks.js). Alleen voor een
+     bericht in het EIGEN postvak, van een zaak, en een link die echt in dat
+     bericht staat. Er wordt geteld per mail; wie klikte wordt niet bewaard. */
+  const kliks = require('../../kern/marketing/kliks')({ db, save });
+  app.post('/api/member/rtmail/klik', auth, (req, res) => {
+    const c = lid(req, res);
+    if (!c) return;
+    const b = req.body || {};
+    const m = (kern.rtmail ? kern.rtmail.postvak(c, { limit: 500 }) : []).find((x) => x.id === String(b.bericht || ''));
+    if (!m || m.bron !== 'zaak' || !((m.links && m.links.externeLinks) || []).includes(String(b.url || ''))) return res.json({ ok: true, geteld: false });
+    res.json(kliks.klik(m.id, b.url));
+  });
 
   app.post('/api/member/zaakpost', auth, (req, res) => {
     const c = lid(req, res);

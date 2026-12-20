@@ -49,4 +49,14 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#resBriefs').addEventListener('click', (ev) => research(ev.currentTarget, '/api/supplier/marketing/research/briefs', (r) =>
     (r.briefs.length ? r.briefs.map((b) => resRegel(b.wanneer + ' · ' + b.klant + (b.klus ? ' · ' + b.klus : ''))).join('')
       : resRegel('Deze week staat er geen klus in uw agenda.')) + resRegel(r.grens)));
+  // de Email Analyst: kliks per mail, nooit wie (server/kern/marketing/kliks.js)
+  $('#anaKliks').addEventListener('click', async (ev) => {
+    const knop = ev.currentTarget;
+    knop.disabled = true;
+    try {
+      const r = await api('/api/supplier/marketing/analyse/mailkliks');
+      $('#anaKliksUit').innerHTML = (r.mails.length ? r.mails.slice(0, 12).map((m) => resRegel(m.titel + ': ' + m.kliks + (m.kliks === 1 ? ' klik' : ' kliks') + ' bij ' + m.ontvangers + ' ontvanger(s)' +
+        (m.perLink.length ? ' · meest: ' + m.perLink[0].url : ''))).join('') : resRegel('Nog geen mail via de balie of de nieuwsbrief verstuurd.')) + resRegel(r.nietGemeten || '');
+    } catch (e) { $('#anaKliksUit').innerHTML = resRegel(e.message); } finally { knop.disabled = false; }
+  });
 });

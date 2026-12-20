@@ -66,6 +66,8 @@ module.exports = (kern) => {
   // de echte naam blijft in de kluis.
   const aanmelding = require('../../kern/marketing/aanmelding')({ db, save });
   const { AFMELDREGEL } = require('../../kern/marketing/draaiboeken');
+  // de Email Analyst telt kliks per brief, nooit wie klikte (kern/marketing/kliks.js)
+  const kliks = require('../../kern/marketing/kliks')({ db, save });
   function aangemeldeAdressen(code) {
     const wie = new Set(aanmelding.aangemeld(code));
     const uit = [];
@@ -141,10 +143,13 @@ module.exports = (kern) => {
     const van = rtmail.adresVoor('zaak', code);
     const adressen = aangemeldeAdressen(code);
     const brief = tekst + '\n\n-- \n' + AFMELDREGEL;
-    let verstuurd = 0;
+    const ids = [];
     for (const naar of adressen.slice(0, 5000)) {
-      if (naar && !rtmail.stuur({ van, naar, onderwerp, tekst: brief, soort: 'nieuwsbrief', bron: 'zaak' }).error) verstuurd++;
+      const m = naar ? rtmail.stuur({ van, naar, onderwerp, tekst: brief, soort: 'nieuwsbrief', bron: 'zaak' }) : null;
+      if (m && !m.error) ids.push(m.id);
     }
+    const verstuurd = ids.length;
+    kliks.registreer(code, 'nieuwsbrief:' + new Date().toISOString(), ids, onderwerp);
     db.data.nieuwsbrieven[code] = { onderwerp, at: new Date().toISOString(), verstuurd, door: req.actor.name };
     save();
     logActivity(code, req.actor, 'verstuurde een nieuwsbrief aan ' + verstuurd + ' aangemelde(n)');

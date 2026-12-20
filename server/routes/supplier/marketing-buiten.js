@@ -26,6 +26,8 @@ module.exports = (kern, marketing, uitgangen) => {
   return {
     openers: (req, res) => { if (managerOnly(req, res)) stuur(res, outreach.openers(req.supplier.code)); },
     markt: (req, res) => { if (managerOnly(req, res)) stuur(res, research.markt(req.supplier.code)); },
-    briefs: (req, res) => { if (managerOnly(req, res)) stuur(res, research.briefs(req.supplier.code)); }
+    briefs: (req, res) => { if (managerOnly(req, res)) stuur(res, research.briefs(req.supplier.code)); },
+    // de Email Analyst: kliks per mail, nooit wie (kern/marketing/kliks.js)
+    mailkliks: (req, res) => { if (managerOnly(req, res)) stuur(res, zk().mailKliks(req.supplier.code)); }
   };
 };

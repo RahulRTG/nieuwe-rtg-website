@@ -32,6 +32,7 @@ module.exports = (bronnen) => {
       const r = await m.reageer(s, a.id, { tekst: String(tekst || ''), versie: a.versie });
       return r && r.error ? { error: r.error } : { ok: true };
     },
+    mailKliks(code) { const k = require('./kanalentoegang-kliks')(bronnen); return k ? k.perMail(code) : { ok: true, mails: [] }; },
     markt(code) {
       const s = zaak(code), d = bronnen.db();
       if (!s || !d) return { error: 'Deze zaak is niet gevonden.' };

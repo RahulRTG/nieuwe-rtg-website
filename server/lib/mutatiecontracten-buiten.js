@@ -29,6 +29,20 @@ const CONTRACTEN = {
     bewijs: bewijs('test/marketing-outreach.test.js 4, test/marketing-routes.test.js 17: lezen schrijft niets'),
     nagekeken: 'Claude, 2026-12-20: de handler roept research.briefs() aan; die leest de ingeplande klussen van de komende zeven dagen en per klant de lezing van pipeline.belvoorbereiding. Geen save(), geen schrijfactie.',
     afgetekend: AF
+  },
+  'POST /api/supplier/marketing/analyse/mailkliks': {
+    mutatieId: 'supplier.marketing.analyse.mailkliks', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs('test/marketing-kliks.test.js 4, test/marketing-draaiboeken-routes.test.js 6: lezen schrijft niets'),
+    nagekeken: 'Claude, 2026-12-20: de handler roept zaakKanalen.mailKliks() aan; die leest met kijk() de kliktelling per mail van de zaak uit het token. Geen save(), geen schrijfactie.',
+    afgetekend: AF
+  },
+  'POST /api/member/rtmail/klik': {
+    mutatieId: 'member.rtmail.klik', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'Een klikmelding telt een klik op een link in een mail van een zaak; twee keer klikken is twee kliks, net als twee keer zoeken in de RTG-browser. Er wordt geteld per mail en per link, nooit wie klikte. Alleen een bericht in het eigen postvak, van een zaak, met een link die echt in dat bericht staat, telt.',
+    bewijs: bewijs('test/marketing-kliks.test.js 1 en 2, test/marketing-draaiboeken-routes.test.js 6: een klik telt per mail, een vreemde link of andermans bericht telt niet'),
+    afgetekend: AF
   }
 };
 module.exports = { CONTRACTEN };

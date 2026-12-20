@@ -49,7 +49,7 @@ module.exports = function koppelRoutetoegang(kern) {
     rtmail: () => kern.rtmail, db: () => kern.db, facturatie: () => kern.facturatie,
     commGast: () => kern.communicatieZaak && kern.communicatieZaak.commGast, notify: () => kern.notify,
     bedrijf: () => kern.bedrijf, aansluiting: () => kern.aansluiting, rtmailTeam: () => kern.rtmailTeam,
-    mall: () => kern.mall && kern.mall.mallAanvragen
+    mall: () => kern.mall && kern.mall.mallAanvragen, save: () => kern.save
   }));
   Object.assign(kern, require('./servicetoegang')({
     serviceBevestiging: () => kern.serviceBevestiging,

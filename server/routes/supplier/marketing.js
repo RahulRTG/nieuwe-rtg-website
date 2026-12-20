@@ -18,12 +18,12 @@ module.exports = (kern, deuren) => {
   const uitgangen = require('./marketing-uitgangen')(kern, deuren);
   /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
   const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
-    /* De Search-afdeling leest de eigen site en de zoektellingen door dezelfde ingang. */
+    /* Search: de eigen site en de zoektellingen. */
     web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() },
-    /* De Analytics Loop leest dagcijfers en Salon-tellingen door dezelfde ingang: alleen aantallen. */
+    /* Analytics Loop: dagcijfers en Salon-tellingen, alleen aantallen. */
     cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
     salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
-    /* Finance leest open facturen en inkomende boekingen door dezelfde ingang. */
+    /* Finance: open facturen en inkomende boekingen. */
     finance: (code) => kern.zaakKanalen.financeStand(code),
     /* Support leest gastchats, draden in het zaakpostvak en Werk OS-tickets
        waarin de ander het laatste woord heeft. */
@@ -155,6 +155,7 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/outreach/openers', supplierAuth, bu.openers);
   app.post('/api/supplier/marketing/research/markt', supplierAuth, bu.markt);
   app.post('/api/supplier/marketing/research/briefs', supplierAuth, bu.briefs);
+  app.post('/api/supplier/marketing/analyse/mailkliks', supplierAuth, bu.mailkliks);
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
   app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

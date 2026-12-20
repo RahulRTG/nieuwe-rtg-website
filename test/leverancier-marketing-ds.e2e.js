@@ -160,6 +160,9 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /nooit namen|Niet na te kijken/.test(document.querySelector('#resUit').textContent));
     await page.getByRole('button', { name: 'Afspraken van deze week' }).click();
     await page.waitForFunction(() => /niets bewaard/.test(document.querySelector('#resUit').textContent));
+    // Email Analyst: kliks per mail, met de zin over wat niet gemeten wordt
+    await page.getByRole('button', { name: 'Kliks per mail' }).click();
+    await page.waitForFunction(() => /Wie klikte/.test(document.querySelector('#anaKliksUit').textContent));
     await page.getByLabel('Codenaam van de klant').fill('Niemand Hier');
     await page.getByRole('button', { name: 'Gesprek voorbereiden' }).click();
     await page.waitForFunction(() => /geen gegevens van Niemand Hier/.test(document.querySelector('#pipVoorbereiding').textContent));

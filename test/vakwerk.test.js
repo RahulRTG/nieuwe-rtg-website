@@ -391,3 +391,91 @@ test('Agenda: een geweigerd tijdvak stopt vóór zorgdeling, opslaan en meldinge
   assert.equal(status, 409); assert.equal(antwoord.code, 'tijdvak-niet-vrij');
   assert.deepEqual(effecten, [], 'geen zorginzage/deling, boeking, save of melding bij de weigering');
 });
+
+/* Voorafbetaling: beide onbetaalde aanvragen mogen bestaan zonder hold. De
+   betaalhandeling mag maar één ervan activeren. Deze HTTP-proeven beoordelen
+   aangevraagd/paid en capaciteit, geen providerafschrijving of finaliteit. */
+async function agendaVoorafTwee() {
+  const tweede = await agendaLidTwee(), datum = agendaDatum();
+  await agendaUren({ tot: '10:00' });
+  const instellingen = await api('/api/supplier/settings', {
+    ordersOpen: true, opties: { betaalVooraf: true }
+  }, tok.SERENA);
+  assert.equal(instellingen.status, 200);
+  assert.equal(instellingen.body.settings.opties.betaalVooraf, true);
+  const tokens = [lid, tweede], notities = ['A', 'B'].map(x => 'Agenda-vooraf-' + datum + '-' + x);
+  for (const token of tokens) {
+    const vrij = await agendaSlots(datum, token);
+    assert.equal(vrij.status, 200); assert.equal(vrij.body.duurMin, 60);
+    assert.deepEqual(vrij.body.tijden, ['09:00'], 'beide klanten lezen dezelfde laatste vrije tijd');
+  }
+  const boekingen = [];
+  for (const [i, token] of tokens.entries()) {
+    const vraag = await agendaVraag(datum, '09:00', token, notities[i]);
+    assert.equal(vraag.status, 200);
+    const b = vraag.body.boeking;
+    assert.ok(b.ref);
+    assert.equal(b.betaalMoment, 'vooraf');
+    assert.equal(b.status, 'wacht-op-betaling'); assert.equal(b.paid, false);
+    assert.equal(b.wanneer, datum + ' 09:00'); assert.equal(b.note, notities[i]);
+    assert.equal(JSON.stringify(vraag.body).includes(notities[1 - i]), false);
+    boekingen.push(b);
+  }
+  assert.notEqual(boekingen[0].ref, boekingen[1].ref);
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, ['09:00'], 'wachtende aanvragen houden nog geen uur bezet');
+  const bord = await agendaBord();
+  assert.equal(bord.teBevestigen.filter(b => b.datum === datum && b.tijd === '09:00').length, 0);
+  return { datum, tokens, notities, boekingen };
+}
+
+async function agendaVoorafUitkomst(proef, antwoorden) {
+  const [mijnA, mijnB, bord, na] = await Promise.all([
+    agendaMijn(proef.tokens[0]), agendaMijn(proef.tokens[1]), agendaBord(), agendaSlots(proef.datum)
+  ]);
+  const eigen = [mijnA, mijnB].map((mijn, i) => {
+    assert.equal(JSON.stringify(mijn).includes(proef.notities[1 - i]), false);
+    assert.equal(mijn.boekingen.some(b => b.ref === proef.boekingen[1 - i].ref), false);
+    const gevonden = mijn.boekingen.filter(b => b.ref === proef.boekingen[i].ref);
+    assert.equal(gevonden.length, 1, 'iedere aanvraag blijft uitsluitend in de eigen boekingslijst');
+    assert.equal(gevonden[0].note, proef.notities[i]);
+    assert.equal(gevonden[0].wanneer, proef.datum + ' 09:00');
+    assert.equal(JSON.stringify(antwoorden[i].body).includes(proef.notities[1 - i]), false);
+    if (antwoorden[i].body.boeking) assert.equal(antwoorden[i].body.boeking.ref, proef.boekingen[i].ref);
+    return gevonden[0];
+  });
+  const actief = bord.binnenkort.filter(b => b.datum === proef.datum && b.tijd === '09:00' &&
+    ['aangevraagd', 'bevestigd'].includes(b.status));
+  assert.equal(actief.length, 1, 'capaciteit 1 na voorafbetaling; HTTP-uitkomsten: ' +
+    JSON.stringify(antwoorden.map(x => ({ status: x.status, boekstatus: x.body.boeking?.status, paid: x.body.boeking?.paid }))));
+  assert.deepEqual(antwoorden.map(x => x.status).sort(), [200, 409]);
+  const winnaar = antwoorden.findIndex(x => x.status === 200), verliezer = 1 - winnaar;
+  assert.equal(antwoorden[winnaar].body.boeking.status, 'aangevraagd', 'betaling is nog geen bevestiging');
+  assert.equal(antwoorden[winnaar].body.boeking.paid, true);
+  assert.ok(antwoorden[verliezer].body.error);
+  assert.equal(antwoorden[verliezer].body.boeking, undefined);
+  assert.equal(eigen[winnaar].status, 'aangevraagd'); assert.equal(eigen[winnaar].paid, true);
+  assert.equal(eigen[verliezer].status, 'wacht-op-betaling'); assert.equal(eigen[verliezer].paid, false);
+  assert.equal(actief[0].ref, proef.boekingen[winnaar].ref);
+  assert.deepEqual(bord.teBevestigen.filter(b => b.datum === proef.datum && b.tijd === '09:00').map(b => b.ref),
+    [proef.boekingen[winnaar].ref]);
+  assert.equal(na.status, 200); assert.deepEqual(na.body.tijden, []);
+}
+
+test('Agenda: voorafbetaling weigert de tweede klant nadat de eerste hetzelfde laatste tijdvak activeert', async () => {
+  const proef = await agendaVoorafTwee();
+  const eerste = await api('/api/booking/pay', { ref: proef.boekingen[0].ref }, proef.tokens[0]);
+  assert.equal(eerste.status, 200);
+  assert.equal(eerste.body.boeking.ref, proef.boekingen[0].ref);
+  assert.equal(eerste.body.boeking.status, 'aangevraagd'); assert.equal(eerste.body.boeking.paid, true);
+  const naEerste = await agendaSlots(proef.datum, proef.tokens[1]);
+  assert.equal(naEerste.status, 200); assert.deepEqual(naEerste.body.tijden, [], 'na A is het uur aantoonbaar bezet');
+  const tweede = await api('/api/booking/pay', { ref: proef.boekingen[1].ref }, proef.tokens[1]);
+  await agendaVoorafUitkomst(proef, [eerste, tweede]);
+});
+
+test('Agenda: gelijktijdige voorafbetalingen activeren hoogstens één klant op hetzelfde laatste tijdvak', async () => {
+  const proef = await agendaVoorafTwee();
+  const antwoorden = await Promise.all(proef.tokens.map((token, i) =>
+    api('/api/booking/pay', { ref: proef.boekingen[i].ref }, token)));
+  await agendaVoorafUitkomst(proef, antwoorden);
+});

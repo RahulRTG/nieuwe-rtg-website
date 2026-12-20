@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-20T08:17:05.416Z",
-  "commit": "bdf6186f8",
+  "op": "2026-12-20T08:58:11.932Z",
+  "commit": "04b4b68e7",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2190,6 +2190,7 @@
     "server/kern/marina.js",
     "server/kern/marketing/aanmelding.js",
     "server/kern/marketing/agents.js",
+    "server/kern/marketing/analyse.js",
     "server/kern/marketing/balie.js",
     "server/kern/marketing/dossier.js",
     "server/kern/marketing/draaiboeken.js",
@@ -6516,9 +6517,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5657,
+  "routerRoutes": 5658,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5653,
+  "routerRoutesMetBestand": 5654,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4897,
@@ -6526,7 +6527,7 @@
   "waarvanVerouderd": 18,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 738,
+  "alleenRouter": 739,
   "alleenBron": 335,
   "toetsbaarPct": 86.9
  },
@@ -11573,6 +11574,7 @@
   "POST /api/supplier/marina/service/status",
   "POST /api/supplier/marina/vertrek",
   "POST /api/supplier/marketing/agent",
+  "POST /api/supplier/marketing/analyse",
   "POST /api/supplier/marketing/balie",
   "POST /api/supplier/marketing/balie/beslis",
   "POST /api/supplier/marketing/balie/voorstel",
@@ -40865,67 +40867,73 @@
   {
    "route": "POST /api/supplier/marketing/agent",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 88,
+   "regel": 97,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/analyse",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 91,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/balie",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 37,
+   "regel": 40,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/balie/beslis",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 49,
+   "regel": 52,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/balie/voorstel",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 44,
+   "regel": 47,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/dossier",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 27,
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/dossier/zet",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 32,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/draaiboek",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 57,
+   "regel": 60,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/draaiboek/start",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 63,
+   "regel": 66,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/hergebruik",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 70,
+   "regel": 73,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/vindbaarheid",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 77,
+   "regel": 80,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/marketing/vindbaarheid/voorstel",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 82,
+   "regel": 85,
    "samengesteld": false
   },
   {

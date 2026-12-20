@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T08:17:05.416Z",
-   "commit": "bdf6186f8",
+   "op": "2026-12-20T08:58:11.932Z",
+   "commit": "04b4b68e7",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2192,6 +2192,7 @@
      "server/kern/marina.js",
      "server/kern/marketing/aanmelding.js",
      "server/kern/marketing/agents.js",
+     "server/kern/marketing/analyse.js",
      "server/kern/marketing/balie.js",
      "server/kern/marketing/dossier.js",
      "server/kern/marketing/draaiboeken.js",
@@ -6508,7 +6509,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "1443fc97e09058b6",
+  "ROUTEBRON.json": "ecf33c7af6526fff",
   "IDEMPROEF.json": "a252ece47b856742",
   "IDEMBESLUIT.json": "c3f495b96c84074c",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6590,10 +6591,10 @@
   }
  },
  "telling": {
-  "capabilities": 5546,
+  "capabilities": 5547,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 399,
+  "zonderHerhaalproef": 400,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 1,
   "metBesluit": 168,
@@ -68019,7 +68020,20 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 88,
+    "regel": 97,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/analyse",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 91,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68032,7 +68046,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 37,
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68045,7 +68059,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 49,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68058,7 +68072,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 44,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68071,7 +68085,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 27,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68084,7 +68098,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 32,
+    "regel": 35,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68097,7 +68111,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 57,
+    "regel": 60,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68110,7 +68124,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 63,
+    "regel": 66,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68123,7 +68137,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 70,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68136,7 +68150,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 77,
+    "regel": 80,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68149,7 +68163,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 82,
+    "regel": 85,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

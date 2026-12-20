@@ -2,10 +2,10 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-20",
   "gemeten": {
-    "bestanden": 3390,
-    "vormen": 1691,
-    "velden": 2354,
-    "modules": 993,
+    "bestanden": 3391,
+    "vormen": 1693,
+    "velden": 2355,
+    "modules": 994,
     "domeinen": 342,
     "envelopDrempel": 21,
     "envelop": 29,
@@ -178,6 +178,18 @@
       ]
     },
     {
+      "veld": "bedrag",
+      "domeinen": 15,
+      "waar": [
+        "kern/bureau",
+        "kern/command",
+        "kern/gemeente",
+        "kern/koppel",
+        "kern/labfonds",
+        "kern/livinglab"
+      ]
+    },
+    {
       "veld": "onderwerp",
       "domeinen": 15,
       "waar": [
@@ -235,18 +247,6 @@
         "kern/commerce",
         "kern/groothandel",
         "kern/keuken"
-      ]
-    },
-    {
-      "veld": "bedrag",
-      "domeinen": 14,
-      "waar": [
-        "kern/bureau",
-        "kern/command",
-        "kern/gemeente",
-        "kern/koppel",
-        "kern/labfonds",
-        "kern/livinglab"
       ]
     },
     {
@@ -367,6 +367,18 @@
         "kern/command",
         "kern/concern",
         "kern/livinglab"
+      ]
+    },
+    {
+      "veld": "op",
+      "domeinen": 12,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bestanden",
+        "kern/bureau",
+        "kern/galerij",
+        "kern/gedachten"
       ]
     },
     {
@@ -499,18 +511,6 @@
         "kern/magnaat-capabilities",
         "kern/magnaatwereld",
         "kern/mailsleutel"
-      ]
-    },
-    {
-      "veld": "op",
-      "domeinen": 11,
-      "waar": [
-        "bedrijf",
-        "kern/appstore",
-        "kern/bestanden",
-        "kern/bureau",
-        "kern/galerij",
-        "kern/gedachten"
       ]
     },
     {

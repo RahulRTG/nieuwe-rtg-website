@@ -335,7 +335,8 @@ function omgevingsNamen(bron) {
   const uit = new Set();
   for (const m of s.matchAll(/process\.env(?:\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)|\s*\[\s*['"`]([A-Za-z_][A-Za-z0-9_]*)['"`]\s*\])/g))
     uit.add(m[1] || m[2]);
-  const veld = d => d.trim().replace(/^\.\.\./, '').split(/[:=]/)[0].trim().replace(/^['"]|['"]$/g, '');
+  // `...rest` is geen naam maar de rest van de omgeving.
+  const veld = d => /^\s*\.\.\./.test(d) ? '' : d.split(/[:=]/)[0].trim().replace(/^['"]|['"]$/g, '');
   for (const m of s.matchAll(/\{([^{}]*)\}\s*=\s*process\.env\b(?!\s*[.[])/g))
     for (const d of m[1].split(',')) if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(veld(d))) uit.add(veld(d));
   const aliassen = new Set();

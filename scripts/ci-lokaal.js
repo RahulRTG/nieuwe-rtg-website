@@ -488,31 +488,52 @@ function duur(ms) {
 const MACHINE = /^(?:PATH|HOME|LANG|LC_[A-Z]+|TZ|TMPDIR|TMP|TEMP|GIT_[A-Z_]+|PLAYWRIGHT_BROWSERS_PATH|CARGO|NODE_EXTRA_CA_CERTS)$/;
 const PROCESLIJN = new Set(['RTG_AFBOUW_SLOT', 'RTG_AFBOUW_SLOT_ACTIEF', 'RTG_AFBOUW_RUN_ID']);
 const NAAMRUIMTE = /^(?:RTG_|GITHUB_|RUNNER_|NODE_)/;
-const LEEST = /process\.env(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\])/g;
+/* NIET ALLEEN `process.env.X`. Deze meting ving eerst alleen `process.env.X` en
+   `process.env['X']`, en twaalf namen die de code via een alias leest
+   (`function f(env = process.env)` en daarna `env.X`) gingen nog uit de shell
+   mee: de timer van de bankronde (BANK_RONDE_MS), het webhookgeheim van Stripe
+   Connect, de STUN- en TURN-instellingen en ROLPROEF_MAX, allemaal in rijen die
+   een echte server starten. W.omgevingsNamen() leest ook die vormen. En de
+   wortel zelf telt mee (playwright.config.js en wat er verder naast
+   package.json staat), maar niet zijn mappen: die staan hierboven al, of zijn
+   geen code van dit huis. */
 let hakenGemeten = null;
 function haken() {
   if (hakenGemeten) return hakenGemeten;
   const uit = new Set(['PORT', 'DEMO_PASS']);
-  const lees = map => {
+  const lees = (map, diep) => {
     let items;
     try { items = fs.readdirSync(map, { withFileTypes: true }); } catch (e) { return; }
     for (const e of items) {
       if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
       const pad = path.join(map, e.name);
-      if (e.isDirectory()) lees(pad);
+      if (e.isDirectory()) { if (diep) lees(pad, true); }
       else if (/\.[cm]?js$/.test(e.name))
-        for (const m of fs.readFileSync(pad, 'utf8').matchAll(LEEST)) uit.add(m[1] || m[2]);
+        for (const naam of W.omgevingsNamen(fs.readFileSync(pad, 'utf8'))) uit.add(naam);
     }
   };
-  for (const map of ['scripts', 'server', 'motor', 'test']) lees(path.join(WORTEL, map));
+  for (const map of ['scripts', 'server', 'motor', 'test']) lees(path.join(WORTEL, map), true);
+  lees(WORTEL, false);
   return (hakenGemeten = uit);
 }
+
+/* DE NPM-CONFIGURATIE VAN DE SHELL is geen eigenschap van de machine. npm leest
+   elke `npm_config_<sleutel>` uit de omgeving, en `npm_config_node_options` zet
+   hij bij `npm run` om in NODE_OPTIONS voor het script. Vijf van de zes rijen
+   die op deze tak lokaal gingen tellen, zijn `npm run ...:vast`, en zo kwam de
+   heap van de shell via een omweg alsnog binnen; `script_shell` koos zo een
+   andere shell. Alleen het netwerk blijft (proxy, registry, CA): zonder die
+   sleutels breekt npm hier op iets wat de runner wel heeft, en ze sturen geen
+   uitslag. Een ~/.npmrc leest npm hoe dan ook; die valt buiten deze meting. */
+const NPM_NETWERK = /^npm_config_(?:proxy|https[-_]proxy|http[-_]proxy|noproxy|no[-_]proxy|registry|cafile|ca|strict[-_]ssl)$/i;
 
 function kindOmgeving(rij, basis) {
   const env = lokaleOmgeving(basis || process.env);
   const haak = haken();
-  for (const naam of Object.keys(env))
+  for (const naam of Object.keys(env)) {
+    if (/^npm_config_/i.test(naam) && !NPM_NETWERK.test(naam)) { delete env[naam]; continue; }
     if (!PROCESLIJN.has(naam) && !MACHINE.test(naam) && (NAAMRUIMTE.test(naam) || haak.has(naam))) delete env[naam];
+  }
   return { ...env, ...rij.omgeving };
 }
 

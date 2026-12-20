@@ -624,6 +624,79 @@ test('geen haak uit de shell bereikt een poort die hier telt: normverval in de b
 /* `${{ github.token }}` is het token van de run zelf en dus net zo goed een
    geheim als `${{ secrets.GITHUB_TOKEN }}`. Het heette `ketenwaarde`, en een
    herleiding van ketenwaarden zou dan ooit een token mogen invullen. */
+/* EEN ALIAS IS OOK EEN LEZING. De meting van de haken ving alleen
+   `process.env.X` en `process.env['X']`; twaalf namen die de code via een alias
+   leest, gingen uit de shell mee naar rijen die een echte server starten. */
+test('een naam die de code via een alias leest, is ook een haak', () => {
+  const bron = [
+    "function ronde(env = process.env) { return env.ALLEEN_ALIAS + env['OOK_ALIAS']; }",
+    "async function main({ env = process.env, root } = {}) { return env.IN_DESTRUCTURERING; }",
+    'const omgeving = process.env;', 'const t = omgeving.LOS_ALIAS;',
+    'const { env: e } = process;', 'e.VIA_PROCESS;',
+    "const { GEDESTRUCTUREERD, ANDER: hernoemd, MET_STANDAARD = '1', ...rest } = process.env;",
+    'opties.env.NIET_DIT_ALIAS; env.length; e.message;'
+  ].join('\n');
+  const namen = W.omgevingsNamen(bron);
+  for (const n of ['ALLEEN_ALIAS', 'OOK_ALIAS', 'IN_DESTRUCTURERING', 'LOS_ALIAS', 'VIA_PROCESS', 'GEDESTRUCTUREERD', 'ANDER', 'MET_STANDAARD'])
+    assert.ok(namen.has(n), n);
+  for (const n of ['NIET_DIT_ALIAS', 'length', 'message', 'rest']) assert.ok(!namen.has(n), n);
+  /* En op de echte rijen: de namen die de tegenkeuring in de zaakwig, de
+     activering en de tredeproef zag binnenkomen. */
+  const lek = { BANK_OPDRACHT_RONDE_MS: '50', BANK_RONDE_MS: '50', STRIPE_CONNECT_WEBHOOK_SECRET: 'whsec_dev',
+    STRIPE_SANDBOX_SECRET_KEY: 'sk_dev', STRIPE_SANDBOX_CONNECT_ACCOUNT: 'acct_dev', TURN_USER: 'u', TURN_PASS: 'p',
+    TURN_CREDENTIAL_TTL: '1', STUN_URL: 'stun:dev', STUN_PUBLIC_HOST: 'dev', STUN_FALLBACK_GOOGLE: '1', ROLPROEF_MAX: '1' };
+  const rijen = lokaal.plan({ alle: true, gedekt: new Set() });
+  for (const doel of ['scripts/zaakwig.js', 'scripts/activering.js', 'scripts/tredeproef.js']) {
+    const rij = rijen.find(r => r.doel === doel && r.gat.werkstroom === 'ronde.yml');
+    const env = lokaal.kindOmgeving(rij, { ...process.env, ...lek });
+    assert.deepEqual(Object.keys(lek).filter(k => k in env), [], doel);
+  }
+});
+
+/* DE NPM-CONFIGURATIE VAN DE SHELL. npm zet `npm_config_node_options` bij
+   `npm run` om in NODE_OPTIONS voor het script, en vijf van de zes rijen die
+   op deze tak lokaal gingen tellen, zijn `npm run ...:vast`. Zo kwam de heap
+   van de shell via een omweg alsnog binnen. Het netwerk van npm blijft. */
+test('een npm-rij krijgt de npm-configuratie van de shell niet mee, behalve het netwerk', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-npmproef-'));
+  const namen = ['npm_config_node_options', 'NPM_CONFIG_SCRIPT_SHELL', 'NODE_OPTIONS', 'npm_config_https_proxy', 'npm_config_registry'];
+  const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
+  try {
+    fs.writeFileSync(path.join(map, 'package.json'), JSON.stringify({ name: 'npmproef', private: true, scripts: {
+      toon: 'node -e "console.log(JSON.stringify({ opties: process.env.NODE_OPTIONS || null }))"' } }));
+    Object.assign(process.env, { npm_config_node_options: '--max-old-space-size=123', NPM_CONFIG_SCRIPT_SHELL: '/bin/false',
+      NODE_OPTIONS: '--max-old-space-size=124', npm_config_https_proxy: 'http://127.0.0.1:9', npm_config_registry: 'https://registry.npmjs.org/' });
+    const rij = { opdracht: 'npm --prefix ' + map + ' run -s toon', omgeving: {} };
+    const env = lokaal.kindOmgeving(rij);
+    for (const n of ['npm_config_node_options', 'NPM_CONFIG_SCRIPT_SHELL', 'NODE_OPTIONS']) assert.equal(env[n], undefined, n);
+    assert.equal(env.npm_config_https_proxy, 'http://127.0.0.1:9', 'de proxy van npm is de machine');
+    assert.equal(env.npm_config_registry, 'https://registry.npmjs.org/');
+    const r = lokaal.draai(rij);
+    assert.equal(r.ok, true, r.uit);
+    assert.deepEqual(JSON.parse(r.uit.trim().split('\n').pop()), { opties: null }, 'het script ziet geen NODE_OPTIONS uit de npm-configuratie');
+  } finally {
+    for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+});
+
+/* De naamruimten tellen los van de meting: een RTG_-, GITHUB_-, RUNNER_- of
+   NODE_-naam die de code vandaag niet leest, gaat ook niet mee. En wat de stap
+   zelf zet, wint van de shell, ook voor een naam van de machine. */
+test('een naam in de naamruimte van dit huis of de runner gaat niet mee, ook als de code hem niet leest; de stap wint van de shell', () => {
+  const vreemd = ['RTG_ZZ_NIEMAND_LEEST_DIT', 'GITHUB_ZZ_NIEMAND_LEEST_DIT', 'RUNNER_ZZ_NIEMAND_LEEST_DIT', 'NODE_ZZ_NIEMAND_LEEST_DIT'];
+  const basis = { PATH: process.env.PATH, ZZ_NIEMAND_LEEST_DIT: 'blijft', TZ: 'Pacific/Kiritimati', LANG: 'nl_NL.UTF-8' };
+  for (const n of vreemd) basis[n] = 'uit-de-shell';
+  const bron = fs.readFileSync(path.join(__dirname, '..', 'scripts', 'ci-lokaal.js'), 'utf8');
+  for (const n of vreemd.concat('ZZ_NIEMAND_LEEST_DIT')) assert.ok(!W.omgevingsNamen(bron).has(n), n + ' hoort geen gelezen naam te zijn');
+  const kaal = lokaal.kindOmgeving({ omgeving: {} }, basis);
+  for (const n of vreemd) assert.equal(kaal[n], undefined, n);
+  assert.equal(kaal.ZZ_NIEMAND_LEEST_DIT, 'blijft', 'een naam buiten de naamruimten die niemand leest, blijft');
+  assert.equal(kaal.TZ, 'Pacific/Kiritimati', 'de tijdzone van de machine blijft');
+  const stap = lokaal.kindOmgeving({ omgeving: { TZ: 'UTC', LANG: 'C.UTF-8', ZZ_NIEMAND_LEEST_DIT: 'stap' } }, basis);
+  assert.deepEqual([stap.TZ, stap.LANG, stap.ZZ_NIEMAND_LEEST_DIT], ['UTC', 'C.UTF-8', 'stap'], 'wat de stap zet, wint');
+});
+
 test('het token van de keten is een geheim, ook zonder `secrets.`', () => {
   for (const [waarde, verwacht] of [
     ['${{ github.token }}', 'geheim'], ['${{github.token}}', 'geheim'],

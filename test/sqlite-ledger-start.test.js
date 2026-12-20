@@ -35,12 +35,13 @@ function kind(map, rol) {
   return { ...JSON.parse(regels.at(-1)), log: regels.slice(0, -1), waarschuwingen: uit.stderr };
 }
 
-function fixture(t, gewist = false) {
+function fixture(t, gewist = false, alleenLedger = false) {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-sqlite-ledger-start-'));
   t.after(() => fs.rmSync(map, { recursive: true, force: true }));
-  const gemaakt = kind(map, gewist ? 'maak-wis' : 'maak');
+  const gemaakt = kind(map, gewist ? 'maak-wis' : alleenLedger ? 'maak-ledger-only' : 'maak');
   assert.deepEqual(gemaakt.ledger, [REF], 'voorbereiding heeft een echte leesbare ledgerregel');
-  assert.deepEqual(gemaakt.kv, [], 'de gewone KV bevat de ledgerregel niet');
+  assert.deepEqual(gemaakt.kv, gewist || alleenLedger ? [] : [REF],
+    'een positieve start heeft complete actuele KV; wis en ledger-only zijn afzonderlijke grenzen');
   assert.equal(gemaakt.meta.deleted, gewist ? 1 : 0, 'een lege levende KV is geen grafsteen');
   return { map, gemaakt };
 }
@@ -58,6 +59,16 @@ async function kindWerk(rol) {
       const r = kv.prepare("SELECT ver, deleted FROM kv WHERE key='boekingen'").get();
       return { ver: Number(r.ver), deleted: Number(r.deleted) };
     } finally { kv.close(); }
+  }
+  function fysiek() {
+    const kv = new DatabaseSync(path.join(map, 'store.db'));
+    const g = new DatabaseSync(path.join(map, 'grootboek.db'));
+    try {
+      const tabellen = g.prepare("SELECT name,sql FROM sqlite_master WHERE type='table' AND name IN ('tx_ledger','tx_ledger_fixture_bewaard') ORDER BY name").all();
+      const rijen = Object.fromEntries(tabellen.map(t => [t.name,
+        g.prepare('SELECT * FROM ' + t.name + ' ORDER BY rowid').all()]));
+      return { kv: kv.prepare("SELECT val,ver,deleted FROM kv WHERE key='boekingen'").get(), tabellen, rijen };
+    } finally { g.close(); kv.close(); }
   }
   function moment() {
     const poort = { door: false, status: null, retryAfter: null };
@@ -80,13 +91,13 @@ async function kindWerk(rol) {
     return { promise, direct, fout, na: moment() };
   }
 
-  if (rol === 'maak' || rol === 'maak-wis') {
-    // Een nog niet naar KV geflushte nieuwe ledgerregel, binnen het RAM-venster.
-    // Geen claim dat hiermee oudere, onbekende herstelgaten zijn opgelost.
+  if (rol === 'maak' || rol === 'maak-wis' || rol === 'maak-ledger-only') {
+    // Lifecycle-positieven hebben dezelfde boeking al in de actuele KV en ledger.
+    // Alleen de negatieve ledger-only fixture laat haar bewust buiten KV.
     db.db.data = Object.fromEntries(NAMEN.map(naam => [naam, []]));
     const boeking = { ref: REF, supplierCode: ZAAK, customerKey: 'ledger-start-lid',
       status: 'bevestigd', total: 25, at: '2026-01-01T10:00:00.000Z' };
-    if (rol === 'maak-wis') db.db.data.boekingen.push(boeking);
+    if (rol !== 'maak-ledger-only') db.db.data.boekingen.push(boeking);
     db.save();
     await tx.initLedgerSqlite({ ...require('../server/db/opslag'),
       leesCollectieMeta: require('../server/db/sqlite').leesCollectieMeta });
@@ -113,8 +124,9 @@ async function kindWerk(rol) {
   }
   try {
     db.load();
-    const voor = moment(), metaVoor = meta();
+    const voor = moment(), metaVoor = meta(), fysiekVoor = fysiek();
     const eerste = await start();
+    const fysiekNaEerste = fysiek();
     if (g) {
       if (rol === 'schemafout') {
         g.exec('DROP TABLE tx_ledger');
@@ -125,11 +137,13 @@ async function kindWerk(rol) {
       const voorHerkansing = moment();
       const tweede = await start();
       const bewaard = await tx.txLedgerVanZaak('boekingen', ZAAK);
-      return { voor, eerste, voorHerkansing, tweede, ledger: bewaard.map(b => b.ref), metaVoor, metaNa: meta() };
+      return { voor, eerste, voorHerkansing, tweede, ledger: bewaard.map(b => b.ref), metaVoor, metaNa: meta(),
+        fysiekVoor, fysiekNaEerste, fysiekNa: fysiek() };
     }
     const rijen = await tx.txLedgerVanZaak('boekingen', ZAAK);
     if (rol === 'wis') db.save();
-    return { voor, eerste, ledger: rijen.map(b => b.ref), metaVoor, metaNa: meta(), naSave: moment() };
+    return { voor, eerste, ledger: rijen.map(b => b.ref), metaVoor, metaNa: meta(), naSave: moment(),
+      fysiekVoor, fysiekNaEerste, fysiekNa: fysiek() };
   } finally { if (g) g.close(); }
 }
 
@@ -140,11 +154,12 @@ if (process.argv[2] === KIND) {
 } else {
   const DICHT = { door: false, status: 503, retryAfter: '2' };
   const OPEN = { door: true, status: null, retryAfter: null };
-  test('SQLite-ledgerstart: opslagpoort blijft dicht tot echte cold-start en topup klaar zijn', t => {
+  test('SQLite-ledgerstart: complete KV blijft gesloten tot broncontrole en topup klaar zijn', t => {
     const { map } = fixture(t);
     const uit = kind(map, 'goed');
     t.diagnostic(JSON.stringify(uit));
-    assert.equal(uit.voor.ref, null, 'de verse werkkopie mist de nog te herstellen rij');
+    assert.equal(uit.voor.ref, REF, 'load leest de bestaande actuele KV-boeking');
+    assert.deepEqual(uit.voor.zaak, [REF], 'de geladen index is nog geen toegelaten opslagpoort');
     assert.equal(uit.voor.klaar, false, 'load alleen mag de opslagpoort niet vrijgeven');
     assert.deepEqual(uit.voor.poort, DICHT);
     assert.equal(uit.eerste.direct.klaar, false, 'de lopende start moet nog gesloten zijn');
@@ -153,13 +168,15 @@ if (process.argv[2] === KIND) {
     assert.equal(uit.eerste.fout, null);
     assert.equal(uit.eerste.na.klaar, true);
     assert.deepEqual(uit.eerste.na.poort, OPEN);
-    assert.equal(uit.eerste.na.ref, REF, 'het Promise-einde wacht ook op publicatie van de ledgerregel');
+    assert.equal(uit.eerste.na.ref, REF, 'de geslaagde start behoudt dezelfde actuele KV-boeking');
     assert.deepEqual(uit.eerste.na.zaak, [REF]);
     assert.deepEqual(uit.ledger, [REF]);
+    assert.deepEqual(uit.fysiekNaEerste, uit.fysiekVoor, 'beoordeling herschrijft KV noch ledger');
+    assert.deepEqual(uit.fysiekNa, uit.fysiekVoor);
   });
 
   for (const rol of ['schemafout', 'leesfout']) {
-    test('SQLite-ledgerstart: echte ' + rol + ' houdt dicht en expliciete herkansing herstelt', t => {
+    test('SQLite-ledgerstart: echte ' + rol + ' houdt dicht en herkanst met ongewijzigde KV', t => {
       const { map } = fixture(t);
       const uit = kind(map, rol);
       t.diagnostic(JSON.stringify(uit));
@@ -167,8 +184,10 @@ if (process.argv[2] === KIND) {
       assert.ok(uit.eerste.fout?.tekst, 'de echte init-/leesfout moet de start-Promise afwijzen');
       assert.equal(uit.eerste.na.klaar, false);
       assert.deepEqual(uit.eerste.na.poort, DICHT);
-      assert.equal(uit.eerste.na.ref, null, 'een mislukte start publiceert deze boeking niet');
-      assert.deepEqual(uit.eerste.na.zaak, []);
+      assert.equal(uit.voor.ref, REF, 'de actuele KV was vóór de start compleet');
+      assert.equal(uit.eerste.na.ref, REF, 'de mislukte start wijzigt de geladen boeking niet');
+      assert.deepEqual(uit.eerste.na.zaak, [REF]);
+      assert.deepEqual(uit.fysiekNaEerste, uit.fysiekVoor, 'de mislukte start wijzigt geen fysieke bron');
       assert.equal(uit.voorHerkansing.klaar, false, 'alleen de bron herstellen is nog geen geslaagde start');
       assert.deepEqual(uit.voorHerkansing.poort, DICHT);
       assert.equal(uit.tweede.promise, true);
@@ -181,8 +200,24 @@ if (process.argv[2] === KIND) {
       assert.deepEqual(uit.tweede.na.zaak, [REF], 'herkansing maakt geen dubbele operationele boeking');
       assert.deepEqual(uit.ledger, [REF]);
       assert.deepEqual(uit.metaNa, uit.metaVoor, 'herstelstart herschrijft de KV-bron niet');
+      assert.deepEqual(uit.fysiekNa.kv, uit.fysiekVoor.kv, 'ook de volledige KV-inhoud blijft dezelfde');
     });
   }
+
+  test('SQLite-ledgerstart: onverklaarde ledger-only boeking blijft gesloten zonder bronmutatie', t => {
+    const { map } = fixture(t, false, true);
+    const uit = kind(map, 'goed');
+    assert.equal(uit.voor.ref, null); assert.deepEqual(uit.voor.zaak, []);
+    assert.equal(uit.voor.klaar, false); assert.deepEqual(uit.voor.poort, DICHT);
+    assert.equal(uit.eerste.promise, true); assert.equal(uit.eerste.direct.klaar, false);
+    assert.deepEqual(uit.eerste.direct.poort, DICHT);
+    assert.equal(uit.eerste.fout?.code, 'TX_BOEKINGEN_BRON_ONZEKER');
+    assert.equal(uit.eerste.na.klaar, false); assert.deepEqual(uit.eerste.na.poort, DICHT);
+    assert.equal(uit.eerste.na.ref, null); assert.deepEqual(uit.eerste.na.zaak, []);
+    assert.deepEqual(uit.ledger, [REF], 'de oudere ledgerregel blijft beschikbaar voor afzonderlijk herstel');
+    assert.deepEqual(uit.fysiekNaEerste, uit.fysiekVoor);
+    assert.deepEqual(uit.fysiekNa, uit.fysiekVoor, 'geen herstel, wissing of herschrijving van beide bronnen');
+  });
 
   test('SQLite-ledgerstart: geldige collectiegrafsteen blokkeert geen geslaagde start', t => {
     const { map, gemaakt } = fixture(t, true);

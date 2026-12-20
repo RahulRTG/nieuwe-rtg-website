@@ -60,7 +60,7 @@ const lees = key => {
   return rij ? JSON.parse(kluis.ontsleutel(rij.val)) : null;
 };
 const saves = [], commits = [];
-let meet = false, vreemdeScans = 0, providerAanroepen = 0, nevenwerk = 0;
+let meet = false, vreemdeScans = 0, providerAanroepen = 0, nevenwerk = 0, payAanroepen = 0;
 Object.defineProperty(db.data.vreemd, 'toJSON', {
   value() { if (meet) vreemdeScans++; return { waarde: this.waarde }; }
 });
@@ -134,6 +134,10 @@ const { pay } = require('../../server/kern/pay')({
     registreerTeruggang() {}, maak: () => ({ id: 'p' }), dienIn: async () => ({})
   }
 });
+if (soort === 'boeking') {
+  const betaalZaak = pay.betaalZaak;
+  pay.betaalZaak = (...args) => { payAanroepen++; return betaalZaak(...args); };
+}
 if (fase === 'heen' && gedrag === 'historisch') {
   const betaalZaak = pay.betaalZaak;
   pay.betaalZaak = (args, opties) => {
@@ -144,6 +148,15 @@ if (fase === 'heen' && gedrag === 'historisch') {
 const punten = require('../../server/kern/ervaring/leden/punten')({
   db, save: eigenaarSave('punten'), nu: () => new Date().toISOString()
 });
+// Alleen boekingen gebruiken hier de echte factuureigenaar. De bestaande
+// order-/rit-/rekeningproeven behouden hun oorspronkelijke nevenwerk-double.
+const facturatie = soort === 'boeking'
+  ? require('../../server/kern/facturatie').maakFacturatie({ db, save: eigenaarSave('facturatie'), crypto,
+    bewerkCollectie: dbm.bewerkCollectie, findSupplier: code => db.data.suppliers.find(s => s.code === code),
+    keyVanCodenaam: async c => c === 'ALFA' ? { key: 'k:ALFA', codename: c } : null,
+    notify() { nevenwerk++; }, sseToCustomer() { nevenwerk++; }, sseToSupplier() { nevenwerk++; },
+    automatisering: { factuurGeboekt() { nevenwerk++; } } })
+  : { boekMetCodenaam() { nevenwerk++; } };
 const lid = require('../../server/kern/lidacties')({
   db, save: eigenaarSave('lid'), crypto, pay,
   vakwerk: soort === 'boeking' ? require('../../server/kern/vakwerk').maakVakwerk({
@@ -154,7 +167,7 @@ const lid = require('../../server/kern/lidacties')({
   findSupplier: code => db.data.suppliers.find(s => s.code === code),
   fooiUit: () => 0, ...punten, ledenvoordeelVoor: () => 0,
   liveCodename: () => 'ALFA',
-  facturatie: { boekMetCodenaam() { nevenwerk++; } },
+  facturatie,
   keuken: { boekVerkoopAf() { nevenwerk++; } },
   notifySupplier() { nevenwerk++; }, sseToSupplier() { nevenwerk++; },
   sseToOffice() { nevenwerk++; }, pushLive() { nevenwerk++; }
@@ -214,6 +227,31 @@ function vast() {
   assert.equal(puntenstand.saldo, Math.floor(zelfCenten / 1000));
   assert.equal(puntenstand.historie.length, tegoedCenten ? 2 : 1);
   return { ...geld, onderwerp, puntenstand };
+}
+
+async function controleerBoekingFactuur(uit) {
+  const facturen = lees('facturen'), teller = lees('factuurTeller');
+  assert.equal(uit.ok, true); assert.equal(uit.factuurOpen, undefined);
+  assert.equal(facturen.length, 1, 'de echte factuureigenaar bewaart één document');
+  assert.equal(teller, 1);
+  const f = facturen[0], receipt = lees('payIdem')[zaakIdem];
+  assert.equal(f.ref, ref); assert.equal(f.totaal, 20); assert.equal(f.betaald, true);
+  assert.equal(f.koper.key, 'k:ALFA'); assert.equal(f.verkoper.code, zaak.code);
+  assert.deepEqual(receipt.factuur, uit.factuur, 'de bestaande ontvangst draagt dezelfde factuurverwijzing');
+  assert.equal(f.id, receipt.factuur.id); assert.equal(f.nummer, receipt.factuur.nummer);
+  assert.equal(f.ontvangstBinding.opdracht, receipt.factuur.opdracht);
+  assert.equal(f.ontvangstBinding.idem, idem);
+  const voor = vast(), payVoor = payAanroepen, nevenwerkVoor = nevenwerk;
+  const herhaling = await betaalLid();
+  assert.equal(herhaling.ok, true); assert.equal(herhaling.herhaald, true);
+  assert.deepEqual(herhaling.factuur, uit.factuur);
+  assert.equal(herhaling.factuurOpen, undefined);
+  assert.deepEqual(vast(), voor, 'factuurherhaling verandert geld, ontvangst, boeking of punten niet');
+  assert.deepEqual(lees('facturen'), facturen); assert.equal(lees('factuurTeller'), teller);
+  assert.equal(payAanroepen, payVoor, 'factuurherhaling roept Pay niet opnieuw aan');
+  assert.equal(nevenwerk, nevenwerkVoor, 'factuurherhaling verzendt geen tweede bericht');
+  return { facturen, teller, factuur: uit.factuur, herhaald: herhaling.herhaald,
+    lidPayAanroepen: payAanroepen, extraNevenwerk: nevenwerk - nevenwerkVoor };
 }
 
 const sqlite = require('../../server/db/sqlite'), echteSave = sqlite.saveSqlite;
@@ -301,6 +339,7 @@ sqlite.saveSqlite = Object.assign(function(force, sleutels, audit, duurzaam) {
     fs.writeSync(1, JSON.stringify({ lidStatus: uit.status || 200, voor, na, providerAanroepen, nevenwerk }) + '\n');
     lezer.close(); return;
   }
+  const factuurHerstel = soort === 'boeking' ? await controleerBoekingFactuur(uit) : null;
   let herhaaldeBijdragen = 0;
   const herhaald = await pay.betaalZaak({
     codenaam: 'ALFA', supplierCode: zaak.code, centen: zelfCenten, bijlageCenten: tegoedCenten,
@@ -319,7 +358,7 @@ sqlite.saveSqlite = Object.assign(function(force, sleutels, audit, duurzaam) {
   assert.equal(inboxNa[eventId].betalingId, waarheid().id);
   assert.ok(inboxNa[eventId].verwerktAt, 'de later ontvangen webhook is verwerkt');
   const resultaat = { providerAanroepen, nevenwerk, vreemdeScans, saves, herhaaldeBijdragen, lidStatus: uit.status || 200,
-    payHerhaald: herhaald.herhaald, foutVoor, extra: lees('orders').find(x => x.ref === 'RTG-EXTRA') || null, voor, naHerhaling, naWebhooks: vast(), inboxVoor, inboxNa };
+    payHerhaald: herhaald.herhaald, ...(factuurHerstel ? { factuurHerstel } : {}), foutVoor, extra: lees('orders').find(x => x.ref === 'RTG-EXTRA') || null, voor, naHerhaling, naWebhooks: vast(), inboxVoor, inboxNa };
   lezer.close();
   fs.writeSync(1, JSON.stringify(resultaat) + '\n');
 })().catch(e => { console.error(e.stack); process.exitCode = 1; });

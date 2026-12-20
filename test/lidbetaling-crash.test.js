@@ -1,8 +1,9 @@
 /* De lokale paid/punten-commit wordt nooit door later nevenwerk gered.
    Echte autolaad/Pay/Trust/SQLite, SIGKILL op de savegrens, nieuw proces en
    herhaalde betaling plus tweemaal dezelfde provider-webhook. Dit bewijst
-   behoud van geld en lokale toestand, niet herstel van factuur/keuken/seinen:
-   die liggen na deze killgrens en zijn hier bewust nog niet uitgevoerd. */
+   behoud van geld en lokale toestand. Boekingen hervatten daarnaast expliciet
+   de factuur via de echte eigenaar en dezelfde Pay-ontvangst. Keuken en overige
+   nevenwerk-doubles leveren geen bewijs voor hun eigen herstel. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -24,6 +25,27 @@ function begrensdeOpslag(uit, vereisBeide = true) {
       assert.deepEqual(r.sleutels, sleutels);
     }
   }
+}
+
+function boekingsFactuur(uit, voor, lokaalBevestigd) {
+  const herstel = uit.factuurHerstel;
+  assert.equal(uit.lidStatus, 200);
+  assert.equal(herstel.facturen.length, 1); assert.equal(herstel.teller, 1);
+  assert.equal(herstel.herhaald, true); assert.equal(herstel.lidPayAanroepen, 0);
+  assert.equal(herstel.extraNevenwerk, 0);
+  const sleutel = 'zaakbetaling:ALFA:boeking:RTG-PROEF-BOEKING';
+  const ontvangst = structuredClone(voor.ontvangsten);
+  if (!lokaalBevestigd) ontvangst[sleutel].lidBevestigd = true;
+  ontvangst[sleutel].factuur = herstel.factuur;
+  assert.deepEqual(uit.naHerhaling.ontvangsten, ontvangst,
+    'dezelfde geldontvangst krijgt uitsluitend haar bevestiging en factuurverwijzing');
+  assert.deepEqual(uit.naHerhaling.afdrukken, voor.afdrukken);
+  assert.deepEqual(uit.naHerhaling.ontvangsten[sleutel].factuur, herstel.factuur);
+  assert.equal(herstel.facturen[0].id, herstel.factuur.id);
+  assert.equal(herstel.facturen[0].nummer, herstel.factuur.nummer);
+  if (lokaalBevestigd) assert.deepEqual(uit.naHerhaling, { ...voor, ontvangsten: ontvangst },
+    'factuurherstel laat de al bevestigde geld-, punten- en boekingstoestand exact intact');
+  return herstel;
 }
 
 for (const soort of ['order', 'rit', 'rekening', 'boeking']) for (const tegoed of [0, 500]) {
@@ -59,15 +81,33 @@ for (const soort of ['order', 'rit', 'rekening', 'boeking']) for (const tegoed o
       assert.deepEqual(herstart.voor, crash.vast, 'de exacte toestand overleeft kill -9');
       assert.equal(herstart.providerAanroepen, 0);
       assert.equal(herstart.nevenwerk, 0);
+      if (soort === 'boeking') boekingsFactuur(herstart, herstart.voor, true);
+      else {
       assert.equal(herstart.lidStatus, soort === 'rekening' ? 404 : 409);
+      }
       assert.equal(herstart.payHerhaald, true);
       assert.equal(herstart.herhaaldeBijdragen, 0, 'een replay registreert de bijdrage niet opnieuw');
+      if (soort !== 'boeking') {
       assert.deepEqual(herstart.naHerhaling, herstart.voor,
         'ook herhalen van de interne financiële opdracht boekt niets opnieuw');
+      }
       assert.equal(Object.keys(herstart.inboxVoor).length, 0, 'geen webhook vóór de kill');
       assert.equal(Object.keys(herstart.inboxNa).length, 1, 'dubbele webhook levert één ontvangst');
       for (const key of ['saldi', 'boekingen', 'ontvangsten', 'afdrukken', 'economisch', 'onderwerp', 'puntenstand']) {
+        if (soort === 'boeking' && key === 'ontvangsten')
+          assert.deepEqual(herstart.naWebhooks[key], herstart.naHerhaling[key], key + ' blijft na de webhooks intact');
+        else {
         assert.deepEqual(herstart.naWebhooks[key], herstart.voor[key], key + ' blijft na de webhooks intact');
+        }
+      }
+      if (soort === 'boeking') {
+        const nogmaals = draai('terug');
+        assert.equal(nogmaals.status, 0, nogmaals.stdout + nogmaals.stderr);
+        const volgende = lees(nogmaals);
+        boekingsFactuur(volgende, volgende.voor, true);
+        assert.deepEqual(volgende.factuurHerstel, herstart.factuurHerstel,
+          'een volgende echte processtart bewaart dezelfde ene factuur en teller');
+        assert.equal(volgende.providerAanroepen, 0); assert.equal(volgende.nevenwerk, 0);
       }
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });
@@ -100,6 +140,7 @@ for (const soort of ['order', 'rit', 'rekening', 'boeking']) for (const tegoed o
       assert.deepEqual(herstel.naHerhaling.boekingen, crash.vast.boekingen);
       assert.equal(herstel.naHerhaling.onderwerp.paid, true);
       assert.equal(herstel.naHerhaling.puntenstand.saldo, Math.floor((2000 - tegoed) / 1000));
+      if (soort === 'boeking') boekingsFactuur(herstel, crash.vast, false);
       for (const key of ['saldi', 'boekingen', 'ontvangsten', 'afdrukken', 'economisch', 'onderwerp', 'puntenstand'])
         assert.deepEqual(herstel.naWebhooks[key], herstel.naHerhaling[key]);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }

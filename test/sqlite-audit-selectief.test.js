@@ -567,22 +567,21 @@ test('eigen melding veroorzaakt geen deelcommit in een bestaande duurzame bundel
   assert.equal(p.lees('ander').waarde, 9);
 });
 
-test('factuur bewaart alleen haar domein en gebruikt daarna de eigen meldingsschrijver', t => {
+test('factuur bewaart alleen haar domein en gebruikt daarna de eigen meldingsschrijver', async t => {
   const p = proef(t), m = meldingPoort(p, () => {});
   p.db.data.facturen = []; p.db.data.factuurTeller = 0; p.save();
   let scans = 0;
   Object.defineProperty(p.db.data.ander, 'toJSON', { value() { scans++; return { waarde: this.waarde }; } });
   p.db.data.ander.waarde = 2;
-  const motor = require('../server/kern/facturatie/motor')({ db: p.db, save: p.save,
-    crypto: require('node:crypto'), SOORTEN: ['verkoop'], nu: () => '2026-10-03T12:00:00.000Z',
-    scho: (waarde, max) => String(waarde || '').slice(0, max), rond: n => Math.round(n * 100) / 100,
-    findSupplier: () => null, publiek: f => f, notify: m.notify,
+  const motor = require('../server/kern/facturatie').maakFacturatie({ db: p.db, save: p.save,
+    bewerkCollectie: p.bewerkCollectie, crypto: require('node:crypto'),
+    findSupplier: () => null, notify: m.notify,
     sseToCustomer: () => {
       assert.equal(p.lees('facturen').length, 1, 'factuur is vóór haar seintje opgeslagen');
       assert.equal(p.lees('factuurTeller'), 1);
       p.db.data.ander.waarde = 3;
     } });
-  const r = motor.boek({ totaal: 24.20, btw: 21, koper: { key: 'lid' },
+  const r = await motor.boek({ totaal: 24.20, btw: 21, koper: { key: 'lid' },
     verkoperNaam: 'De zaak', verkoperCode: 'AAA', methode: 'rtg', ref: 'bon-1' });
   assert.equal(r.ok, true);
   assert.equal(scans, 0, 'factuur en melding serialiseren geen vreemd domein');

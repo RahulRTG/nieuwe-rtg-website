@@ -74,22 +74,31 @@ test('2. onder een liegende opslag geven uitchecken en factureren geen 2xx', asy
    mailt beide kanten voordat hij terugkeert -- dus VOOR de commit. De crashproef
    stierf op het meldmoment en vond geen factuur: het bericht ging aan de commit
    vooraf. Faalt die commit, dan heeft de koper een melding en een mail over een
-   factuur die niet bestaat. Zonder opslag of server: de motor met een bundel
+   factuur die niet bestaat. Zonder opslag of server: de motor met een gecontroleerde collectiepoort
    die we zelf laten slagen of falen, en een logboek van de volgorde. */
 function factuurMotor(commitSlaagt) {
   const log = [];
   const save = () => {};
   save.sleutels = () => {};
-  const bijeen = async (fn) => {
-    await fn();
+  const db = { data: { facturen: [], factuurTeller: 0, suppliers: [] } };
+  const bewerkCollectie = (vorm, werk, opties) => {
+    assert.deepEqual(vorm, { facturen: 'lijst', factuurTeller: 'teller', suppliers: 'lijst' });
+    assert.deepEqual(opties, { duurzaam: true });
+    const waarden = JSON.parse(JSON.stringify(db.data));
+    const uit = werk(waarden, { bestaat: { facturen: true, factuurTeller: true, suppliers: true } });
+    assert.equal(typeof uit?.then, 'undefined');
+    assert.equal(db.data.facturen.length, 0, 'geen publicatie vóór de gecontroleerde commit');
+    assert.equal(db.data.factuurTeller, 0, 'nummering blijft in de transactie');
     log.push('commit');
     if (!commitSlaagt) throw new Error('de opslag bevestigde niet');
+    db.data = waarden;
+    return uit;
   };
-  const f = require('../server/kern/facturatie').maakFacturatie({ db: { data: {} }, save, crypto: require('crypto'),
+  const f = require('../server/kern/facturatie').maakFacturatie({ db, save, crypto: require('crypto'),
     findSupplier: () => null, keyVanCodenaam: async () => ({ key: 'user-proef', codename: 'Proef Koper' }),
     notify: () => log.push('melding'), sseToCustomer: () => log.push('sse'), sseToSupplier: () => log.push('sse'),
-    automatisering: { factuurGeboekt: () => log.push('mail') }, bijeen, inBundel: () => false });
-  return { f, log };
+    automatisering: { factuurGeboekt: () => log.push('mail') }, bewerkCollectie });
+  return { f, log, db };
 }
 const handFactuur = { soort: 'dienst', verkoperCode: 'proefzaak', verkoperNaam: 'Proefzaak',
   koper: { naam: 'Proef Koper' }, regels: [{ omschrijving: 'Consult', aantal: 1, stuk: 80 }], methode: 'factuur' };
@@ -103,8 +112,9 @@ test('3. boekVast meldt de koper pas NA de bevestigde commit', async () => {
 });
 
 test('4. faalt de commit, dan krijgt niemand een melding of mail over een factuur die niet bestaat', async () => {
-  const { f, log } = factuurMotor(false);
+  const { f, log, db } = factuurMotor(false);
   const r = await f.boekVast(JSON.parse(JSON.stringify(handFactuur)), 'Proef Koper');
   assert.equal(r.status, 503, JSON.stringify(r).slice(0, 200));
   assert.deepEqual(log, ['commit'], 'geen sein na een mislukte commit: ' + log.join(','));
+  assert.deepEqual(db.data, { facturen: [], factuurTeller: 0, suppliers: [] }, 'factuur en teller blijven ongepubliceerd');
 });

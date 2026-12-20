@@ -139,6 +139,13 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /op de balie\.|Geen offerte ligt 10 dagen/.test(document.querySelector('#pipStand').textContent));
     const pip = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'offertes');
     assert.ok(pip.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'pipeline zet niets klaar zonder goedkeuring');
+    /* Delivery: beide agents antwoorden in woorden en zetten niets klaar */
+    await page.getByRole('button', { name: 'Kickoffs voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen lopende klus zonder kickoff/.test(document.querySelector('#delStand').textContent));
+    await page.getByRole('button', { name: 'Updates voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen klus is aan een update toe/.test(document.querySelector('#delStand').textContent));
+    const del = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'klussen');
+    assert.ok(del.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'delivery zet niets klaar zonder goedkeuring');
     await page.getByLabel('Codenaam van de klant').fill('Niemand Hier');
     await page.getByRole('button', { name: 'Gesprek voorbereiden' }).click();
     await page.waitForFunction(() => /geen gegevens van Niemand Hier/.test(document.querySelector('#pipVoorbereiding').textContent));

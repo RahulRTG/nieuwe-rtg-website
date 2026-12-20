@@ -58,7 +58,7 @@ async function startDraaiboek() {
 
 
 function hergebruikKnop(v) {
-  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur || v.gastlijn || v.offerte) return '';
+  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur || v.gastlijn || v.offerte || v.klus) return '';
   return '<div class="ds-handelingen"><button class="ds-knop ds-knop--stil" type="button" data-hergebruik="1" data-ds-actie="Hergebruiken">Hergebruik voor andere uitgangen</button></div>';
 }
 async function hergebruik(knop) {
@@ -115,8 +115,9 @@ function gastVraag(v) {
     '<p class="ds-meta">' + esc(g.gast || 'Afzender') + ' &middot; ' + esc(g.afdeling || '') + ' schreef:</p>' +
     '<p class="lees">' + esc(g.vraag || '').replace(/\n/g, '<br>') + '</p>';
 }
-/* Pipeline: voor welke offerte en klant het opvolgconcept is. */
-const offerteRegel = (v) => v.offerte ? '<p class="ds-meta">Offerte aan ' + esc(v.offerte.klant || '') + (v.offerte.omschrijving ? ': ' + esc(v.offerte.omschrijving) : '') + '</p>' : '';
+/* Pipeline en Delivery: over welke offerte of klus, en aan welke klant. */
+const offerteRegel = (v) => { const o = v.offerte || v.klus;
+  return o ? '<p class="ds-meta">' + (v.klus ? 'Klus' : 'Offerte') + ' van ' + esc(o.klant || '') + (o.omschrijving ? ': ' + esc(o.omschrijving) : '') + '</p>' : ''; };
 async function finance(knop, pad, zin, stand = '#finStand') {
   knop.disabled = true;
   try {

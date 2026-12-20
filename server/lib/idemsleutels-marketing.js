@@ -37,6 +37,10 @@ const SLEUTELS = {
   'POST /api/supplier/marketing/pipeline/opvolgen': { nietIdempotent: true,
     waarom: 'de Follow-up Writer slaat zelf over wat al op de balie staat of kort geleden is goedgekeurd; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
   'POST /api/supplier/marketing/pipeline/voorbereiding': { leest: true },
+  'POST /api/supplier/marketing/delivery/kickoff': { nietIdempotent: true,
+    waarom: 'de Kickoff Writer slaat zelf over wat al op de balie staat of is goedgekeurd; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
+  'POST /api/supplier/marketing/delivery/updates': { nietIdempotent: true,
+    waarom: 'de Weekly Update slaat zelf over wat deze week al is voorgesteld; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
   'POST /api/member/zaakpost/zet': { nietIdempotent: true,
     waarom: 'aan- of afmelden is een eindstand die de motor zelf zet; een teruggespeeld antwoord zou een stand melden die het lid intussen veranderd kan hebben' },
 };

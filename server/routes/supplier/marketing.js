@@ -31,7 +31,9 @@ module.exports = (kern, deuren) => {
       tickets: (c) => kern.zaakKanalen.tickets(c) },
     /* Pipeline leest de offertes, het klantenboek en de open facturen van de zaak. */
     pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), klanten: (c) => kern.zaakKanalen.klanten(c),
-      facturen: (c) => kern.zaakKanalen.financeStand(c).open } });
+      facturen: (c) => kern.zaakKanalen.financeStand(c).open },
+    /* Delivery leest de lopende klussen (akkoord of ingepland) van de zaak. */
+    delivery: { klussen: (c, nu) => kern.zaakKanalen.klussen(c, nu) } });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
@@ -121,6 +123,15 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/pipeline/voorbereiding', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.pipeline.belvoorbereiding(req.supplier.code, (req.body || {}).klant));
+  });
+  /* De Delivery-afdeling (kern/marketing/delivery.js): voorstellen op de balie, niets verstuurd. */
+  app.post('/api/supplier/marketing/delivery/kickoff', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.delivery.kickoffs(req.supplier.code));
+  });
+  app.post('/api/supplier/marketing/delivery/updates', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.delivery.updates(req.supplier.code));
   });
   /* De Support-afdeling (kern/marketing/support.js): antwoorden op de balie, niets verstuurd. */
   app.post('/api/supplier/marketing/support/antwoorden', supplierAuth, (req, res) => {

@@ -26,7 +26,7 @@ const MERK_UITGANGEN = Object.freeze(['salon', 'website', 'rtmail', 'extern']);
 
 /* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
    het gaat langs de uitgang `website`. */
-const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'opvolging']);
+const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'opvolging', 'kickoff', 'update']);
 
 /* De Finance-afdeling (MARKETING.md par. 6.5) legt haar voorstellen op dezelfde
    balie: een betalingsherinnering of een afboeking. Die gaan langs de uitgang
@@ -42,6 +42,13 @@ const SUPPORT_UITGANGEN = Object.freeze(['gastchat', 'postvak', 'tickets']);
 /* De Pipeline-afdeling (par. 6.2) volgt een uitgebrachte offerte op; dat gaat
    langs `offertes`, ook alleen uit de motor (./pipeline.js). */
 const PIPELINE_UITGANG = 'offertes';
+/* De afdelingen die een klant van de zaak schrijven over zijn eigen offerte of
+   klus (Pipeline, MARKETING.md par. 6.2; Delivery, par. 6.6). Elk heeft een eigen
+   uitgang en eigen soorten, en alleen de agent zelf kan zo'n voorstel maken. */
+const KLANTAFDELINGEN = Object.freeze([
+  { veld: 'offerte', uitgang: PIPELINE_UITGANG, soorten: ['opvolging'], fout: 'Een offerte opvolgen doet alleen de Pipeline-afdeling.' },
+  { veld: 'klus', uitgang: 'klussen', soorten: ['kickoff', 'update'], fout: 'Een kickoff of update over een klus maakt alleen de Delivery-afdeling.' }
+]);
 
 /* Een herinnering vraagt om betaling en dreigt niet. Boete, incassokosten en
    rente zijn een besluit van de ondernemer met eigen wettelijke regels, geen
@@ -111,4 +118,4 @@ function toets(concept, dossier, soort) {
   return treffers;
 }
 
-module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };
+module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, KLANTAFDELINGEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };

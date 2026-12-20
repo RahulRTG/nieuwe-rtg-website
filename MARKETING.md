@@ -567,11 +567,21 @@ op de balie als Finance. Nog niet gebouwd: Month-End Close en Spend Tracking
 als agent.
 
 ### 6.6 Delivery
-- **Kickoff Running — basis er.** `kern/onderneming/klussen.js` volgt een klus
-  van offerte tot factuur; `server/bedrijf/project.js` heeft mijlpalen en
-  taken. Een kickoffstap is er niet.
-- **Weekly Updates — ontbreekt.** Bronnen staan er wel:
-  `server/bedrijf/projectbeeld.js` en `kern/samenwerking-oplevering.js`.
+- **Kickoff Running — werkt (20 december 2026).** De Kickoff Writer
+  (`kern/marketing/delivery.js` `kickoffs`) legt per klus waar een klant ja op
+  zei (`kern/onderneming/klussen.js`, stadium akkoord of ingepland) een bericht
+  op de balie: dank voor het akkoord, de datum als die in de agenda staat, en de
+  vraag of er iets veranderd is. Eén kickoff per klus; een afgewezen kickoff mag
+  opnieuw.
+- **Weekly Updates — werkt (20 december 2026).** Een week na een goedgekeurde
+  kickoff, en daarna hooguit eens per week, een korte stand. Alleen wat de agenda
+  weet: de datum, of dat er nog geen is. Voortgang wordt niet beloofd, want de
+  agenda bewijst die niet. Uitgevoerd werk en facturen laat Delivery aan Finance
+  over. Werk OS-projecten (`server/bedrijf/project.js`) leest hij nog niet.
+- Beide zetten na goedkeuren een concept in het RTMAIL-postvak van de zaak met de
+  klant als ontvanger, nadat de uitgang opnieuw heeft gekeken of de klus nog
+  loopt. Versturen doet een mens. Een kickoff of update kan niet uit een verzoek
+  komen en wordt niet hergebruikt als marketing.
 
 ### 6.7 Grenzen die bij deze afdelingen gaan knellen
 - **Voorbehouden blijft voorbehouden.** Een Invoice Chaser zet nooit vanzelf

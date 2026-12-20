@@ -54,7 +54,7 @@ const dagVan = (t) => (t ? tijdzone.datumIn(new Date(t)) : null);
 
 module.exports = bronnen => Object.freeze({
   zaakKanalen: Object.freeze({
-    ...require('./kanalentoegang-afdelingen')(bronnen),
+    ...require('./kanalentoegang-afdelingen')(Object.assign({ boekingenVanZaak: (c) => db.boekingenVanZaak(c) }, bronnen)),
     /* De cijfers van een dag (YYYY-MM-DD, huiszone) voor de marketingochtend. */
     dagcijfers(code, dag) {
       const z = String(code || '');

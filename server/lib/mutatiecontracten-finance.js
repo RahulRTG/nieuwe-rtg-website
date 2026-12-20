@@ -51,6 +51,20 @@ const CONTRACTEN = {
     bewijs: bewijs('test/marketing-pipeline.test.js 4: lezen schrijft niets; test/marketing-routes.test.js 13'),
     nagekeken: 'Claude, 2026-12-20: de handler roept alleen pipeline.belvoorbereiding() aan; die leest via zaakKanalen het klantenboek, de offertes en de open facturen van de zaak uit het token, roept geen save() aan en schrijft niets.',
     afgetekend: AF
+  },
+  'POST /api/supplier/marketing/delivery/kickoff': {
+    mutatieId: 'supplier.marketing.delivery.kickoff', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'De Kickoff Writer legt per lopende klus zonder kickoff een bericht op de balie. Een klus waarvoor er al een wacht of is goedgekeurd, wordt overgeslagen, dus een tweede verzoek maakt geen dubbel. Pas na goedkeuring staat er een concept in RTMAIL, en de uitgang kijkt dan opnieuw of de klus nog loopt.',
+    bewijs: bewijs('test/marketing-delivery.test.js 1 en 2, test/marketing-routes.test.js 14: geen dubbel, niets klaargezet tot goedkeuring'),
+    afgetekend: AF
+  },
+  'POST /api/supplier/marketing/delivery/updates': {
+    mutatieId: 'supplier.marketing.delivery.updates', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'De Weekly Update legt een week na een goedgekeurde kickoff, en daarna hooguit eens per week, een stand op de balie. Zolang er een update wacht of de laatste minder dan een week oud is, wordt de klus overgeslagen, dus een tweede verzoek maakt geen dubbel.',
+    bewijs: bewijs('test/marketing-delivery.test.js 3, test/marketing-routes.test.js 14: pas na een week, hooguit eens per week, niets klaargezet tot goedkeuring'),
+    afgetekend: AF
   }
 };
 module.exports = Object.assign({}, require('./mutatiecontracten-marketing').CONTRACTEN, CONTRACTEN);

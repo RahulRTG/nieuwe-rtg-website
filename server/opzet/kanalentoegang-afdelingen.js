@@ -74,6 +74,16 @@ module.exports = (bronnen) => ({
         bedrag: Number.isFinite(Number(x.prijs)) ? Number(x.prijs) : null,
         dagen: Math.floor((nu - Date.parse(x.antwoordAt || x.at)) / 86400000) }));
   },
+  /* SINDS DELIVERY (par. 6.6): de lopende klussen van de zaak, zoals
+     kern/onderneming/klussen.js ze uit offerte, agenda en factuur volgt. */
+  klussen(code, nuMs) {
+    const d = bronnen.db();
+    if (!d) return [];
+    const k = require('../kern/onderneming/klussen')({ db: d, boekingenVanZaak: bronnen.boekingenVanZaak || (() => []) })
+      .klussen({ supplierCode: String(code || '') }, nuMs);
+    return (k ? k.rijen : []).filter((r) => r.klant).map((r) => ({ id: r.offerte, klant: r.klant,
+      omschrijving: r.omschrijving, stadium: r.stadium, wanneer: r.wanneer }));
+  },
   tickets(code) {
     const b = bronnen.bedrijf && bronnen.bedrijf();
     return (b && b.zaakTickets ? b.zaakTickets(String(code || '')) : []).slice(0, 50).map((t) => ({ key: 'ticket:' + t.id,

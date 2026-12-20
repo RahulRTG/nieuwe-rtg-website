@@ -133,18 +133,16 @@ module.exports = (kern, deuren) => {
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'als eerste reactie op het ticket gezet in Werk OS' };
   };
 
-  /* Pipeline (MARKETING.md par. 6.2): eerst opnieuw kijken of de offerte nog bij
-     de klant ligt; dan een concept in RTMAIL met de klant als ontvanger.
-     Versturen doet een mens daar. */
-  const offertes = (code, v) => {
-    const o = v.offerte || {};
-    const nog = zaakKanalen.offertes(code).find((x) => x.id === o.id);
-    if (!nog || nog.status !== 'aangeboden') return { error: 'deze offerte ligt niet meer bij de klant; er is niets klaargezet' };
-    const r = zaakKanalen.mailConcept(code, { naar: nog.klant, tekst: v.concept,
-      onderwerp: 'Uw offerte' + (nog.omschrijving ? ': ' + nog.omschrijving : '') });
-    return r.error ? { error: r.error }
-      : { ok: true, uitkomst: 'klaargezet als concept aan ' + nog.klant + ' in het RTMAIL-postvak van de zaak; versturen doet u daar' };
+  /* Pipeline (par. 6.2) en Delivery (par. 6.6) schrijven een klant over zijn eigen
+     offerte of klus. Eerst opnieuw kijken of die nog loopt; dan een concept in
+     RTMAIL met de klant als ontvanger. Versturen doet een mens daar. */
+  const aanKlant = (nog, wat, v, code) => {
+    if (!nog) return { error: 'deze ' + wat + ' loopt niet meer; er is niets klaargezet' };
+    const r = zaakKanalen.mailConcept(code, { naar: nog.klant, tekst: v.concept, onderwerp: 'Uw ' + wat + (nog.omschrijving ? ': ' + nog.omschrijving : '') });
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'klaargezet als concept aan ' + nog.klant + ' in het RTMAIL-postvak van de zaak; versturen doet u daar' };
   };
+  const offertes = (code, v) => aanKlant(zaakKanalen.offertes(code).find((x) => x.id === (v.offerte || {}).id && x.status === 'aangeboden'), 'offerte', v, code);
+  const klussen = (code, v) => aanKlant(zaakKanalen.klussen(code).find((x) => x.id === (v.klus || {}).id), 'klus', v, code);
 
-  return { salon, rtmail: mail, website, facturen, gastchat, postvak, tickets, offertes, mailDelen, paginaBlokken };
+  return { salon, rtmail: mail, website, facturen, gastchat, postvak, tickets, offertes, klussen, mailDelen, paginaBlokken };
 };

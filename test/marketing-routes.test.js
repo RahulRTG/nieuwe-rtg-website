@@ -293,3 +293,22 @@ test('13. Pipeline: alleen de manager, voor de eigen zaak; een opvolging komt ni
   const na = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen;
   assert.equal(na.length, voor + o.body.gemaakt, 'alleen wat de agent maakte staat erbij');
 });
+
+test('14. Delivery: alleen de manager, voor de eigen zaak; een kickoff of update komt niet uit een verzoek', async () => {
+  for (const pad of ['kickoff', 'updates']) assert.equal((await api('/api/supplier/marketing/delivery/' + pad, {}, kok)).status, 403, pad);
+  const voor = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.length;
+  const k = await api('/api/supplier/marketing/delivery/kickoff', { zaak: 'ANDERE' }, manager);
+  assert.equal(k.status, 200, JSON.stringify(k.body));
+  assert.equal(typeof k.body.gemaakt, 'number');
+  const u = await api('/api/supplier/marketing/delivery/updates', {}, manager);
+  assert.equal(u.status, 200, JSON.stringify(u.body));
+  assert.equal(u.body.gemaakt, 0, 'zonder goedgekeurde kickoff geen update');
+  for (const soort of ['kickoff', 'update']) {
+    const r = await api('/api/supplier/marketing/balie/voorstel', { soort, uitgang: 'klussen', concept: 'Hoe gaat het?' }, manager);
+    assert.equal(r.status, 400, soort);
+    assert.match(r.body.error, /alleen de Delivery-afdeling/);
+  }
+  const na = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen;
+  assert.equal(na.length, voor + k.body.gemaakt, 'alleen wat de agent maakte staat erbij');
+  assert.ok(na.filter((v) => v.uitgang === 'klussen').every((v) => v.status === 'wacht' && !v.uitgevoerd));
+});

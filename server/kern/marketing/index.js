@@ -16,7 +16,7 @@
 /* De hashketen van het huis wordt hier aangereikt aan het journaal (./journaal.js). */
 const keten = require('../../lib/keten');
 
-module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron, pipeline: pipelineBron }) => {
+module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, finance: financeBron, support: supportBron, pipeline: pipelineBron, delivery: deliveryBron }) => {
   const journaal = require('./journaal')({ db, keten });
   const dossier = require('./dossier')({ db, save, schoon, journaal });
   const aanmelding = require('./aanmelding')({ db, save });
@@ -40,5 +40,7 @@ module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, f
   const support = require('./support')({ dossier, balie, bronnen: supportBron });
   /* De Pipeline-afdeling (MARKETING.md par. 6.2): offertes opvolgen, gesprek voorbereiden. */
   const pipeline = require('./pipeline')({ dossier, balie, bron: pipelineBron });
-  return { dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance, support, pipeline };
+  /* De Delivery-afdeling (MARKETING.md par. 6.6): kickoff en wekelijkse stand van een klus. */
+  const delivery = require('./delivery')({ dossier, balie, bron: deliveryBron });
+  return { dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance, support, pipeline, delivery };
 };

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-20T03:35:27.240Z",
-    "commit": "5bbf1e74c",
+    "op": "2026-12-20T03:58:46.600Z",
+    "commit": "e144f3da7",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 2,
     "instrument": "scripts/mutatie.js",
     "node": "v22.23.5"
   },
@@ -12747,6 +12747,14 @@
       "operator": "-->+#0",
       "gezakt": 1,
       "geprobeerd": 5
+    },
+    "marketing-repurposer.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/hergebruik.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 6,
+      "geprobeerd": 1
     },
     "marketing-routes.test.js": {
       "soort": "server",

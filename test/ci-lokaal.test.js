@@ -402,6 +402,64 @@ test('binnen een job houdt het plan de volgorde van de YAML, ook als een latere 
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* EEN LEZER ZONDER ZIJN PRODUCENT. In ronde.yml schrijft de storm
+   LAATSTE_METING.json en leest `npm run norm` dat een paar stappen later. De
+   storm is hier gedekt (de Slotsuite draait hem, buiten deze reeks), dus de
+   norm las hier de ingecheckte meting en heette toch "draait". Wie welk
+   register schrijft, komt uit de tabel van scripts/versheid.js; een stap
+   schrijft alleen als hij de argumenten van die opdracht meekrijgt. */
+test('een lezer waarvan de producent in dezelfde job hier niet draait, draait niet', () => {
+  /* De job `ander` staat na `reeks` in hetzelfde bestand, met een eigen
+     omgeving zodat hij geen dubbele sleutel of vorm is. */
+  const job = stappen => fixtureMap({ 'reeks.yml': ['on:', '  pull_request:', 'jobs:',
+    '  reeks:', '    steps:', ...stappen.map(s => '      - run: ' + s),
+    '  ander:', '    steps:', '      - run: npm run versheid', '        env:', '          RTG_PROEF: ander'] });
+  const plan = (stappen, gedekt) => {
+    const map = job(stappen);
+    try { return lokaal.plan({ map, gedekt: new Set(gedekt) }); }
+    finally { fs.rmSync(map, { recursive: true, force: true }); }
+  };
+  const vind = (rijen, doel, j) => rijen.find(r => r.doel === doel && r.gat.job === (j || 'reeks'));
+
+  const zonder = plan(['npm run beproeving', 'npm run norm'], ['scripts/beproeving.js']);
+  const norm = vind(zonder, 'scripts/norm.js');
+  assert.equal(norm.stand, 'voorziening', 'de storm draait niet in deze reeks, dus de norm ook niet');
+  assert.match(norm.waarom, /producent niet in deze reeks: reeks\.yml:6 \(beproeving, gedekt\)/);
+  assert.deepEqual(norm.producent, [{ rij: 'reeks.yml:6', doel: 'scripts/beproeving.js', stand: 'gedekt',
+    registers: ['LAATSTE_METING.json', 'BEPROEVING.json'] }]);
+  /* Draait de producent wel in deze reeks, dan leest de norm wat hij net schreef. */
+  assert.equal(vind(plan(['npm run beproeving', 'npm run norm'], []), 'scripts/norm.js').stand, 'draait');
+  /* Een stap die het register niet leest, wacht er ook niet op. */
+  assert.equal(vind(plan(['npm run beproeving', 'node scripts/document-fitness.js'], ['scripts/beproeving.js']),
+    'scripts/document-fitness.js').stand, 'draait');
+  /* Een producent ERNA telt niet: dan leest de keten ook de vorige stand. */
+  assert.equal(vind(plan(['npm run norm', 'npm run beproeving'], ['scripts/beproeving.js']), 'scripts/norm.js').stand, 'draait');
+
+  /* De argumenten tellen: `dekking.js --lees` schrijft DEKKING.json niet,
+     `dekking.js --vastleggen` wel. En een andere job is een andere reeks. */
+  const lees = plan(['node scripts/dekking.js --lees journaal.log', 'npm run versheid'], ['scripts/dekking.js']);
+  assert.equal(vind(lees, 'scripts/versheid.js').stand, 'draait');
+  const vast = plan(['node scripts/dekking.js --vastleggen', 'npm run versheid'], ['scripts/dekking.js']);
+  assert.equal(vind(vast, 'scripts/versheid.js').stand, 'voorziening');
+  assert.deepEqual(vind(vast, 'scripts/versheid.js').producent.map(p => p.registers), [['DEKKING.json']]);
+  assert.equal(vind(vast, 'scripts/versheid.js', 'ander').stand, 'draait', 'de versheid in een andere job wacht niet op deze producent');
+});
+
+/* En op de echte keten: de norm van de beproeving-job draait hier niet meer,
+   de norm van ci.yml (direct na npm ci, dus op de ingecheckte meting, net als
+   hier) wel. Het mechanisme norm.js blijft dus lokaal, via die rij. */
+test('de echte keten: de norm na de storm wacht op zijn producent, de norm van ci.yml niet', () => {
+  const rijen = lokaal.plan({ alle: true });
+  const norm = rijen.filter(r => r.doel === 'scripts/norm.js');
+  const beproeving = norm.find(r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'beproeving');
+  assert.equal(beproeving.stand, 'voorziening');
+  assert.ok(beproeving.producent.some(p => p.doel === 'scripts/beproeving.js' && p.registers.includes('LAATSTE_METING.json')),
+    JSON.stringify(beproeving.producent));
+  assert.deepEqual(norm.filter(r => r.gat.werkstroom === 'ci.yml').map(r => r.stand), ['draait']);
+  const m = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/norm.js');
+  assert.equal(m.lokaal, true, 'norm.js blijft lokaal via ci.yml');
+});
+
 /* In de keten heeft de runner geen database, geen opslagkeuze en geen poort
    van een ontwikkelaar. Hier erfde elke poort de shell: een DATABASE_URL
    daarin liet een poort die de keten op SQLite draait hier op PostgreSQL

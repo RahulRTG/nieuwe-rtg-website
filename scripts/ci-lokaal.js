@@ -236,6 +236,49 @@ function register(pad) {
   try { return JSON.parse(fs.readFileSync(pad || REGISTER, 'utf8')); } catch (e) { return { poorten: {} }; }
 }
 
+/* WAT SCHRIJFT EEN STAP, EN WAT LEEST DE VOLGENDE? Een job is een reeks: in
+   ronde.yml schrijft `npm run beproeving` LAATSTE_METING.json, en `npm run norm`
+   leest dat bestand een paar stappen later. Draait de producent hier niet in
+   dezelfde reeks (gedekt door de gewone ronde, niet lokaal, een ontbrekende
+   voorziening), dan leest de lezer hier de ingecheckte of een oude meting. Dat
+   is een geldige uitslag van een ander experiment (BEWIJSMACHINE.md par. 6a),
+   en die rij heette hier "draait".
+
+   Wie welk register schrijft, staat al op een plek: de tabel van
+   scripts/versheid.js (register, de opdracht die hem ververst). Het veld `hoe`
+   in een register zelf lezen we hier niet: dat is daar vaak een zin en geen
+   opdracht. Een stap schrijft een register als hij hetzelfde doel draait en alle
+   argumenten van die opdracht meekrijgt: `dekking.js --lees` schrijft DEKKING.json niet, alleen
+   `dekking.js --vastleggen` doet dat. Een lezer leest een register als zijn
+   eigen bron de naam als letterlijke tekst noemt. Kan de tabel niet geladen
+   worden, dan zakt het plan: onleesbaar is niet afwezig. */
+let schrijversGemeten = null;
+function schrijvers() {
+  if (schrijversGemeten) return schrijversGemeten;
+  const uit = [];
+  for (const [register, hoe] of require('./versheid.js').REGISTERS)
+    uit.push({ register, doel: W.doelVan(hoe).doel, args: alleArgs(hoe, W.doelVan(hoe).opgelost) });
+  return (schrijversGemeten = uit);
+}
+function alleArgs(opdracht, opgelost) {
+  return [...new Set(argsVan(opgelost || opdracht).concat(argsVan(opdracht)))];
+}
+function schrijftRegisters(gat) {
+  if (!gat.doel) return [];
+  const args = alleArgs(gat.opdracht, gat.opgelost);
+  return [...new Set(schrijvers().filter(s => s.doel === gat.doel && s.args.every(a => args.includes(a))).map(s => s.register))];
+}
+const bronnen = new Map();
+function leestRegister(doel, register) {
+  if (!doel || !/\.js$/.test(doel)) return false;
+  if (!bronnen.has(doel)) {
+    let bron = '';
+    try { bron = fs.readFileSync(path.join(WORTEL, doel), 'utf8'); } catch (e) { /* geen bron: dan leest hij niets */ }
+    bronnen.set(doel, bron);
+  }
+  return new RegExp("['\"`]" + register.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "['\"`]").test(bronnen.get(doel));
+}
+
 function plan(opties) {
   const o = opties || {};
   const gedekt = o.gedekt || gewoneRonde();
@@ -250,9 +293,13 @@ function plan(opties) {
   const uit = [];
   const gezien = new Set();
   const vormen = new Map();
+  /* Een stap die als dubbele sleutel uit het plan valt, draait in de reeks van
+     zijn eigen job evenmin; hij telt daar als eerdere stap die niet draait. */
+  const weggevallen = [];
+  const jobVan = gat => gat.werkstroom + ' / ' + gat.job;
   for (const gat of gekozen) {
     const sleutel = sleutelVan(gat);
-    if (gezien.has(sleutel)) continue;
+    if (gezien.has(sleutel)) { weggevallen.push({ gat, stand: 'weggevallen', naam: naamVan(gat) }); continue; }
     gezien.add(sleutel);
     const oordeel = W.oordeel(gat);
     const meting = eerder[sleutel] || null;
@@ -286,6 +333,20 @@ function plan(opties) {
     const mist = (gat.voorzieningen || []).map(v => ({ v, s: voorzieningStaat(v, gat) })).filter(x => !x.s.er);
     if (mist.length) {
       rij.stand = 'voorziening'; rij.waarom = mist.map(x => x.s.hoe).join('; '); uit.push(rij); continue;
+    }
+    /* De invoer van een eerdere stap in deze job die hier niet in de reeks
+       draait (zie schrijvers() hierboven). */
+    const producent = uit.concat(weggevallen).filter(p => jobVan(p.gat) === jobVan(gat) && p.stand !== 'draait')
+      .map(p => ({ p, registers: schrijftRegisters(p.gat).filter(r => leestRegister(rij.doel, r)) }))
+      .filter(x => x.registers.length);
+    if (producent.length) {
+      rij.stand = 'voorziening';
+      rij.producent = producent.map(x => ({ rij: x.p.gat.werkstroom + ':' + x.p.gat.regel, doel: x.p.gat.doel,
+        stand: x.p.stand, registers: x.registers }));
+      rij.waarom = 'producent niet in deze reeks: ' + producent.map(x => x.p.gat.werkstroom + ':' + x.p.gat.regel + ' (' +
+        x.p.naam + ', ' + x.p.stand + ') schrijft in de keten ' + x.registers.join(', ') + ' vlak voor deze stap').join('; ') +
+        '; hier zou hij de vorige stand lezen';
+      uit.push(rij); continue;
     }
 
     /* Drie scherven, een doel: na de herleiding staat er drie keer dezelfde
@@ -485,7 +546,7 @@ function ronde() {
   if (JSONUIT) {
     console.log(JSON.stringify({ poorten: rijen.map(r => ({ werkstroom: r.gat.werkstroom, regel: r.gat.regel,
       job: r.gat.job, naam: r.naam, doel: r.doel, opdracht: r.opdracht, stand: r.stand, waarom: r.waarom,
-      herleiding: (r.gat.herleiding || []).length ? r.gat.herleiding : undefined })),
+      herleiding: (r.gat.herleiding || []).length ? r.gat.herleiding : undefined, producent: r.producent })),
       zonderLokaleVorm: extern }, null, 2));
     return 0;
   }

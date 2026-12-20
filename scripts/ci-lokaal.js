@@ -217,6 +217,18 @@ function voorzieningStaat(naam, gat, vers, wortel) {
       ? spawnSync(bin, ['--version'], { stdio: 'ignore', timeout: 20000, env: require('./lib/kindomgeving').kindOmgeving({ omgeving: {} }) })
       : { status: null };
     uit = r.status === 0 ? { er: true } : { er: false, hoe: 'geen ' + bin + ' (de keten installeert het met apt in de job van dit been)' };
+  } else if (naam.startsWith('node:')) {
+    /* De node die de job van een been met setup-node zet (scripts/slotsuite.js,
+       inrichtingVan): die van dit proces, waarmee de Slotsuite elke stap
+       start, en die een stap op zijn PATH vindt. Met alleen een major kiest
+       setup-node de nieuwste van die major; dan is elke van die major goed. */
+    const { nodeAnders } = require('./kwalificatie');
+    const wil = naam.slice(5);
+    const r = spawnSync('node', ['--version'], { encoding: 'utf8', timeout: 20000, env: require('./lib/kindomgeving').kindOmgeving({ omgeving: {} }) });
+    const pad = String(r.stdout || '').trim().replace(/^v/, '');
+    const anders = nodeAnders(process.versions.node, wil) || (pad ? nodeAnders(pad, wil) && 'op het PATH van een stap staat node ' + pad +
+      ', en de keten zet ' + wil : 'er staat geen node op het PATH van een stap');
+    uit = anders ? { er: false, hoe: anders } : { er: true };
   } else if (naam === 'browser') {
     let herkomst = 'geen';
     try { herkomst = require('./lib/scherm').herkomst(); } catch (e) {}

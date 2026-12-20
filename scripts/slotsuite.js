@@ -194,13 +194,34 @@ function samenvoegingTussen(doc, job, dl, tot, d, bestand, wat, weiger) {
    niet staat, een inrichting onder een voorwaarde, of een andere regel met
    sudo of apt weigert, en dan laadt de Slotsuite niet. Alleen de
    Microsoft-bron van apt uitzetten (een bron, geen programma) en de
-   systeemdienst van een net geinstalleerd pakket uitzetten mogen erbij. */
+   systeemdienst van een net geinstalleerd pakket uitzetten mogen erbij.
+
+   EN DE NODE. Elke job zet zijn node met actions/setup-node, uit .nvmrc. Een
+   been op een andere node is een ander experiment (scripts/lib/jobreplay.js en
+   scripts/kwalificatie.js nodeAnders zeggen dat al), dus de laag eist ook die
+   versie (`node:<versie>`): de node van de Slotsuite zelf, waarmee elke stap
+   start, en die op het PATH van een stap. Een job zonder setup-node, met een
+   versie die een expressie is, of met een andere versie dan de andere jobs van
+   de laag, weigert: dan is hier niet na te gaan welke node de keten draait. */
 const PROGRAMMA = Object.freeze({ 'libxml2-utils': 'xmllint', 'redis-server': 'redis-server', coturn: 'turnserver', 'espeak-ng': 'espeak-ng' });
 const APT_BRON = ['for source in /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/microsoft*.sources; do',
   'if [ -f "$source" ]; then', 'sudo mv "$source" "${source}.disabled"', 'fi', 'done'].join('\n');
 const PAKKET = '[a-z0-9][a-z0-9.+-]*';
+function nodeVan(job, weiger) {
+  const zet = ((job && job.steps) || []).filter(s => s && /^actions\/setup-node@/.test(String(s.uses || '')));
+  if (zet.length !== 1) weiger('een job van deze benen zet zijn node niet met precies een setup-node');
+  const met = zet[0].with || {};
+  const ruw = met['node-version'] !== undefined ? String(met['node-version'])
+    : met['node-version-file'] !== undefined ? fs.readFileSync(path.join(WORTEL, String(met['node-version-file'])), 'utf8') : '';
+  const versie = ruw.trim().replace(/^v/, '');
+  if (!/^\d+(?:\.\d+){0,2}$/.test(versie)) weiger('setup-node zet hier geen versie die de Slotsuite kan nagaan: ' + JSON.stringify(ruw.trim()));
+  return versie;
+}
 function inrichtingVan(jobs, weiger) {
   const eist = new Set();
+  const nodes = [...new Set(jobs.filter(Boolean).map(j => nodeVan(j, weiger)))];
+  if (nodes.length > 1) weiger('een job van deze benen zet een andere node dan de andere (' + nodes.join(', ') + ')');
+  for (const n of nodes) eist.add('node:' + n);
   for (const job of jobs) for (const s of (job && job.steps) || []) {
     if (!s || typeof s.run !== 'string' || !/(?:^|[\s;&|(])(?:sudo|apt-get|apt|dpkg)(?:\s|$)/m.test(s.run)) continue;
     const regels = s.run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));

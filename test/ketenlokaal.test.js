@@ -33,6 +33,9 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const WORTEL = path.join(__dirname, '..');
+/* De node die elke job van een been met setup-node zet (.nvmrc), en die de
+   laag van die benen dus eist (scripts/slotsuite.js, inrichtingVan). */
+const NODE_EIS = 'node:' + fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim();
 const kwal = require('../scripts/kwalificatie');
 const WAARDEN = { GITHUB_SHA: 'c'.repeat(40), RTG_CANDIDATE_IMAGE: 'lokaal:app', RTG_CANDIDATE_BACKUP_IMAGE: 'lokaal:backup' };
 
@@ -407,13 +410,13 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
   /* De programma's komen uit de apt-stap van de job van een been (de toets
      hierna); de rest is een voorziening die een poort van de keten vraagt. */
   const programmas = ['programma:espeak-ng', 'programma:turnserver'];
-  assert.deepEqual(eist, { tests: ['programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
-    postgres: ['docker'], keten: ['gitref:origin/main'], a11y: ['browser'], schermen: ['browser', ...programmas],
-    kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser'] },
+  assert.deepEqual(eist, { tests: [NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
+    postgres: ['docker', NODE_EIS], keten: ['gitref:origin/main'], a11y: ['browser', NODE_EIS], schermen: ['browser', NODE_EIS, ...programmas],
+    dekking: [NODE_EIS], kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom', 'browser'] },
     'PostgreSQL en Redis eist geen laag: de PostgreSQL-laag en de kwalificatie starten ze zelf');
   for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
   const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
-  for (const naam of Object.values(eist).flat().filter(n => !n.startsWith('programma:')))
+  for (const naam of Object.values(eist).flat().filter(n => !n.startsWith('programma:') && !n.startsWith('node:')))
     assert.ok(gevraagd.has(naam), naam + ' vraagt geen enkele poort van de keten');
 });
 
@@ -437,9 +440,9 @@ test('de Slotsuite: een programma dat een job met apt installeert, eist de laag 
   assert.deepEqual(apt('schermen'), ['programma:espeak-ng', 'programma:turnserver']);
   const lagen = lagenVanEenProces();
   const laag = id => lagen.find(l => l.id === id);
-  assert.deepEqual(laag('tests').eist, apt('toetsscherf'), 'de testlaag draait de benen van toetsscherf');
-  assert.deepEqual(laag('schermen').eist, ['browser'].concat(apt('schermen')));
-  assert.deepEqual(laag('a11y').eist, ['browser'], 'de job a11y installeert niets met apt (alleen de Microsoft-bron gaat uit)');
+  assert.deepEqual(laag('tests').eist, [NODE_EIS].concat(apt('toetsscherf')), 'de testlaag draait de benen van toetsscherf');
+  assert.deepEqual(laag('schermen').eist, ['browser', NODE_EIS].concat(apt('schermen')));
+  assert.deepEqual(laag('a11y').eist, ['browser', NODE_EIS], 'de job a11y installeert niets met apt (alleen de Microsoft-bron gaat uit)');
 
   /* Fail-closed: een pakket zonder bekend programma, of een andere regel met
      sudo, laat de afleiding weigeren. */
@@ -464,13 +467,48 @@ test('de Slotsuite: een programma dat een job met apt installeert, eist de laag 
   assert.equal(lokaal.voorzieningStaat('programma:../node', { opdracht: '' }, true).er, false);
 });
 
+/* DE NODE VAN DE KETEN (herstelronde 4). Elke job van een been zet zijn node
+   met setup-node uit .nvmrc. Een been op een andere node is een ander
+   experiment; scripts/lib/jobreplay.js en scripts/kwalificatie.js zeggen dat
+   al, de afgeleide lagen van de Slotsuite niet. Nu eist de laag de node van de
+   jobs van haar benen (`node:<versie>`), en zonder zakt zij. Een job zonder
+   setup-node, of met een versie die een expressie is, laat de afleiding
+   weigeren: dan kiest de runner een node die hier niet na te gaan is. */
+test('de Slotsuite: een laag met benen van de keten eist de node die hun job met setup-node zet', () => {
+  const slot = require('../scripts/slotsuite');
+  const lokaal = require('../scripts/ci-lokaal');
+  const nvmrc = fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim();
+  const lagen = lagenVanEenProces();
+  for (const id of ['tests', 'postgres', 'a11y', 'schermen', 'dekking'])
+    assert.ok((lagen.find(l => l.id === id).eist || []).includes('node:' + nvmrc), id + ' eist de node van .nvmrc niet');
+  for (const l of lagen.filter(x => !['tests', 'postgres', 'a11y', 'schermen', 'dekking'].includes(x.id)))
+    assert.ok(!(l.eist || []).some(n => n.startsWith('node:')), l.id + ' heeft geen benen van de keten');
+
+  const R = os.tmpdir();
+  const tekst = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8');
+  const blok = job => tekst.split(/\n  (?=[a-z][\w-]*:\n)/).find(b => b.startsWith(job + ':\n'));
+  const metBlok = (job, van, naar) => tekst.replace(blok(job), blok(job).replace(van, naar));
+  const zet = "          node-version-file: '.nvmrc'";
+  assert.ok(blok('a11y').includes(zet));
+  assert.throws(() => slot.a11yVanKeten(metBlok('a11y', zet, '          node-version: ${{ matrix.node }}'), R), /node/);
+  assert.throws(() => slot.a11yVanKeten(metBlok('a11y', zet, "          node-version: '22'"), R), /een andere node dan/);
+
+  const goed = lokaal.voorzieningStaat('node:' + process.versions.node, { opdracht: '' }, true);
+  assert.equal(goed.er, true, goed.hoe);
+  const anders = lokaal.voorzieningStaat('node:1.2.3', { opdracht: '' }, true);
+  assert.equal(anders.er, false);
+  assert.match(anders.hoe, /1\.2\.3/);
+  assert.equal(lokaal.voorzieningStaat('node:' + process.versions.node.split('.')[0], { opdracht: '' }, true).er, true,
+    'met alleen een major is elke node van die major goed, zoals setup-node hem kiest');
+});
+
 test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van de lokale keten', t => {
   const slot = require('../scripts/slotsuite');
   assert.equal(typeof slot.laagMist, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
   const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
   assert.equal(peil.mock.calls.length, slot.LAGEN.flatMap(l => l.eist || []).length);
-  assert.equal(peil.mock.calls.length, 14, 'zeven eisen, de browser van de afbouw als achtste, en sinds herstelronde 4 de zes programma\'s uit apt');
+  assert.equal(peil.mock.calls.length, 19, 'zeven eisen, de browser van de afbouw als achtste, en sinds herstelronde 4 de zes programma\'s uit apt en de node van .nvmrc in de vijf lagen met benen van de keten');
   assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
   peil.mock.mockImplementation(() => ({ er: true }));
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);
@@ -701,7 +739,7 @@ test('de Slotsuite: de schermtoetsen en hun oordeel zijn de vorm van ci.yml, met
   assert.ok(laag, 'de Slotsuite heeft een schermlaag');
   assert.equal(laag.hard, true);
   assert.equal(laag.overslaanBijSnel, true, '--snel slaat hem over, net als de keten en de Beproeving');
-  assert.deepEqual(laag.eist, ['browser', 'programma:espeak-ng', 'programma:turnserver'], 'de browser, en wat de job schermen met apt installeert');
+  assert.deepEqual(laag.eist, ['browser', NODE_EIS, 'programma:espeak-ng', 'programma:turnserver'], 'de browser, de node van de job, en wat de job schermen met apt installeert');
   assert.equal(laag.stappen.length, benen.length + 2, 'elk been, de samenvoeging en het oordeel');
   for (const p of laag.vers) {
     assert.ok(path.isAbsolute(p) && !p.startsWith(WORTEL + path.sep), p + ' staat buiten de repository');
@@ -870,8 +908,8 @@ test('de Slotsuite: de testsuite is de vorm van ci.yml, elk been met zijn argume
   assert.equal(JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8')).scripts['test:deel'], 'node scripts/test-runner.js');
   const { laag, ronde, benen, metJournaal } = testlaag();
   assert.equal(laag.hard, true);
-  assert.deepEqual(laag.eist, ['programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
-    'de testlaag eist alleen wat toetsscherf met apt installeert: een been dat een voorziening vraagt, weigert');
+  assert.deepEqual(laag.eist, [NODE_EIS, 'programma:espeak-ng', 'programma:redis-server', 'programma:turnserver', 'programma:xmllint'],
+    'de testlaag eist alleen de node en wat toetsscherf met apt installeert: een been dat een voorziening vraagt, weigert');
   assert.ok(path.isAbsolute(ronde) && !ronde.startsWith(WORTEL + path.sep), 'de ronde staat buiten de repository');
   for (const p of laag.vers) {
     assert.ok(p.startsWith(ronde + path.sep), p + ' staat in de ronde');
@@ -1811,7 +1849,7 @@ test('de Slotsuite: de PostgreSQL-toetsen zijn de stap uit ci.yml, met de dienst
   const laag = lagen.find(l => l.id === 'postgres');
   assert.ok(laag, 'de Slotsuite heeft een PostgreSQL-laag');
   assert.equal(laag.hard, true);
-  assert.deepEqual(laag.eist, ['docker'], 'docker, en niet PostgreSQL of Redis: die start de laag zelf');
+  assert.deepEqual(laag.eist, ['docker', NODE_EIS], 'docker en de node van de job, en niet PostgreSQL of Redis: die start de laag zelf');
   assert.equal(laag.overslaanBijSnel, true, 'met --snel geen docker, net als de kwalificatie');
   const ids = lagen.map(l => l.id);
   assert.ok(ids.indexOf('tests') < ids.indexOf('postgres') && ids.indexOf('postgres') < ids.indexOf('keten'), ids.join(', '));

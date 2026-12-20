@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T04:04:12.173Z",
-    "commit": "156c6901",
+    "op": "2026-12-20T09:31:29.368Z",
+    "commit": "f739d1f9",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -21878,19 +21878,12 @@
       }
     },
     "sqlite-audit-rijen.test.js": {
-      "soort": "gericht",
+      "soort": "puur",
       "staat": "gezakt",
-      "module": "server/db/audit-sqlite.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-09-06/kan-je-main-live-zetten/output/editorial-live-20261001/quality-mutation-proofs-e9254cb/sqlite-audit-rijen.test.js.evidence.json",
-        "sha256": "5b8553f1a7a663c0cded5707ebf59043242b69816033fd7dd700427f8b8c63af",
-        "commit": "e9254cb184dd3b3ce4ef310d072bab9fb9c96210",
-        "sourceSha256": "084276ae99b17eb87d9639273b7cfd5271eca6953e17ebf475c0fb214934d58b",
-        "testSha256": "226f495b9f280ca2d3327a4a6628d78e1af81ce261aebad64a79f31a5268e2c3"
-      }
+      "module": "server/lib/keten.js",
+      "operator": "===->!==#0",
+      "gezakt": 8,
+      "geprobeerd": 3
     },
     "sqlite-audit-selectief.test.js": {
       "soort": "gericht",

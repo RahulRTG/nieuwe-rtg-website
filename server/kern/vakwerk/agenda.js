@@ -65,6 +65,20 @@ module.exports = (ctx) => {
       .filter(b => (b.status === 'aangevraagd' || b.status === 'bevestigd') && datumVan(b) === datum && tijdVan(b))
       .map(b => { const start = naarMin(tijdVan(b)); return { start, eind: start + ((b.service && b.service.duurMin) || 60) }; });
   }
+  function volleTijdvakken(bezet, capaciteit) {
+    const wissels = bezet.flatMap(b => [{ minuut: b.start, aantal: 1 }, { minuut: b.eind, aantal: -1 }])
+      .sort((a, b) => a.minuut - b.minuut || a.aantal - b.aantal);
+    const vol = [];
+    let aantal = 0, vanaf;
+    for (const wissel of wissels) {
+      const volgend = aantal + wissel.aantal;
+      if (aantal < capaciteit && volgend >= capaciteit) vanaf = wissel.minuut;
+      if (aantal >= capaciteit && volgend < capaciteit && vanaf < wissel.minuut)
+        vol.push({ start: vanaf, eind: wissel.minuut });
+      aantal = volgend;
+    }
+    return vol;
+  }
   function slots(code, serviceId, datum) {
     const s = findSupplier(code);
     if (!genreVan(s)) return { status: 403, error: 'Alleen voor dienstverlenende zaken.' };
@@ -78,15 +92,16 @@ module.exports = (ctx) => {
     const hier = nuBijZaak(s);
     if (datum < hier.datum || !u.dagen[dag] || u.geblokkeerd.includes(datum)) return { ok: true, datum, duurMin: duur, tijden: [] };
     const open = naarMin(u.van), dicht = naarMin(u.tot);
-    const bezet = bezetOp(code, datum);
+    const vol = volleTijdvakken(bezetOp(code, datum), u.capaciteit);
     const stap = Math.max(30, Math.min(duur, 120));
     // "al voorbij" is voorbij BIJ DE ZAAK, niet op de server
     const nuMin = datum === hier.datum ? hier.minuten : -1;
     const tijden = [];
     for (let m = open; m + duur <= dicht; m += stap) {
       if (m <= nuMin) continue;
-      // vol is pas vol als het hele team bezet is (capaciteit overlappende boekingen)
-      if (bezet.filter(b => m < b.eind && (m + duur) > b.start).length >= u.capaciteit) continue;
+      // Alleen gelijktijdige bezetting vult het team. Aansluitende afspraken
+      // gebruiken dezelfde plaats; het eindpunt hoort niet bij het tijdvak.
+      if (vol.some(b => m < b.eind && (m + duur) > b.start)) continue;
       tijden.push(naarTijd(m));
     }
     return { ok: true, datum, duurMin: duur, tijden };

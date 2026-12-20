@@ -13,6 +13,11 @@
    nu zoals ci.yml, in delen die elk meten en een oordeel over alle delen samen,
    en het oordeel leest de metingen van die delen uit een verse map van de ronde.
 
+   scripts/dekking.js en scripts/attributie.js kwamen erbij: de testlaag draait
+   nu de benen van ci.yml (scherven, ijkingen, de zware toets) en voegt hun
+   journalen samen, en de meters lezen dat journaal en het schermjournaal van
+   dezelfde ronde. Dat de benen samen de suite zijn, rekent een toets hier na.
+
    Draai los: node --test test/ketenlokaal.test.js */
 'use strict';
 const test = require('node:test');
@@ -109,23 +114,32 @@ function lagenVanEenProces() {
   return JSON.parse(r.stdout);
 }
 
-test('de Slotsuite: de routekaart leest de duurmeting van precies haar eigen testronde', () => {
+/* De routekaart leest in ci.yml het samengevoegde journaal en de duurmeting
+   van elk deel. Hier is dat het journaal dat de samenvoeging van deze ronde
+   schrijft, en de duurmeting van elk been, elk een nieuw pad in een verse map:
+   een duurregister groeit door (O_APPEND), en met de regels van een eerdere
+   ronde erbij telt een toets die nu niet draaide als "draaide, raakte niets". */
+test('de Slotsuite: de routekaart leest het samengevoegde journaal en de duurmeting van elk been van haar eigen ronde', () => {
   const lagen = lagenVanEenProces();
   const tests = lagen.find(l => l.id === 'tests');
-  const [, [, draaier, env]] = tests.stappen[0];
-  const [naam, [, kaartArgs]] = tests.stappen[1];
-  assert.equal(draaier[0], 'scripts/test-runner.js');
+  const benen = tests.stappen.filter(([, [, a]]) => a[0] === 'scripts/test-runner.js');
+  const [naam, [, kaartArgs]] = tests.stappen[tests.stappen.length - 1];
+  const [samen, [, , , ronde]] = tests.stappen[tests.stappen.length - 2];
   assert.equal(naam, 'toets-routekaart');
+  assert.equal(samen, 'routejournaal samenvoegen', 'de kaart komt na de samenvoeging');
   assert.equal(kaartArgs[0], 'scripts/toetsroutes.js');
   const arg = v => kaartArgs[kaartArgs.indexOf(v) + 1];
-  assert.equal(arg('--ronde'), env.RTG_TOETSDUUR, 'dezelfde duurmeting die de testronde schreef');
-  assert.equal(arg('--lees'), '.routejournaal', 'het journaal dat de draaier bij het begin leeggooit');
+  const rondes = kaartArgs.flatMap((a, i) => a === '--ronde' ? [kaartArgs[i + 1]] : []);
+  assert.equal(arg('--lees'), path.join(ronde, 'routejournaal.log'), 'het journaal dat de samenvoeging van deze ronde schrijft');
+  assert.deepEqual(rondes, benen.map(([, [, , env]]) => env.RTG_TOETSDUUR), 'de duurmeting die elk been schreef, en geen andere');
+  assert.equal(new Set(rondes).size, benen.length, 'elk been een eigen duurmeting');
   assert.equal(arg('--vorige'), 'TOETSROUTES.json');
-  assert.ok(!path.resolve(WORTEL, env.RTG_TOETSDUUR).startsWith(WORTEL + path.sep), 'de duurmeting staat buiten de repository');
-  assert.ok(!path.resolve(WORTEL, arg('--naar')).startsWith(WORTEL + path.sep), 'en de kaart ook');
-  assert.equal(fs.existsSync(env.RTG_TOETSDUUR), false, 'een nieuw pad: er staat nog niets van een eerdere ronde');
-  assert.notEqual(lagenVanEenProces().find(l => l.id === 'tests').stappen[0][1][2].RTG_TOETSDUUR, env.RTG_TOETSDUUR,
-    'elke ronde een eigen pad');
+  for (const p of [...rondes, arg('--lees'), arg('--naar')]) {
+    assert.ok(path.isAbsolute(p) && !p.startsWith(WORTEL + path.sep), p + ' staat buiten de repository');
+    assert.equal(fs.existsSync(p), false, p + ': een nieuw pad, er staat nog niets van een eerdere ronde');
+  }
+  assert.ok(rondes.every(p => tests.vers.some(v => p.startsWith(v + path.sep))), 'de duurmetingen staan in een verse map');
+  assert.notDeepEqual(lagenVanEenProces().find(l => l.id === 'tests').vers, tests.vers, 'elke ronde een eigen map');
 });
 
 test('de Slotsuite: de kwalificatie is een harde laag die --lokaal draait', () => {
@@ -495,6 +509,272 @@ test('de lokale keten en de ladder: de schermtoetsen gedekt, en hun oordeel telt
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
   assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)), ['scripts/schermen.js']);
+});
+
+/* DE TESTSUITE IN DE VORM VAN DE KETEN. In ci.yml draait elk been van
+   `toetsscherf` zijn kwart van de suite en elk been van `ijkingen` een ijking,
+   elk met een eigen routejournaal; `zware` draait ast-grens zonder journaal.
+   `test-volledig` voegt de journalen samen en de job `dekking` laat
+   scripts/dekking.js en scripts/attributie.js het lezen, met het journaal van
+   de schermtoetsen ernaast. Deze toets leest ci.yml als tekst, en niet via
+   scripts/lib/werkstroom.js waarmee de Slotsuite haar laag afleidt. */
+function testlaag() {
+  const lagen = lagenVanEenProces();
+  const laag = lagen.find(l => l.id === 'tests');
+  const samen = laag.stappen.find(s => s[0] === 'routejournaal samenvoegen');
+  assert.ok(samen, 'de testlaag voegt de journalen van haar benen samen');
+  const ronde = samen[1][3];
+  const benen = laag.stappen.filter(([, [, a]]) => a[0] === 'scripts/test-runner.js');
+  const metJournaal = benen.filter(([, [, , env]]) => env.RTG_ROUTELOG.startsWith(path.join(ronde, 'routejournalen') + path.sep));
+  return { lagen, laag, samen, ronde, benen, metJournaal };
+}
+
+test('de Slotsuite: de testsuite is de vorm van ci.yml, elk been met zijn argumenten, omgeving en journaal', () => {
+  assert.equal(JSON.parse(fs.readFileSync(path.join(WORTEL, 'package.json'), 'utf8')).scripts['test:deel'], 'node scripts/test-runner.js');
+  const { laag, ronde, benen, metJournaal } = testlaag();
+  assert.equal(laag.hard, true);
+  assert.equal(laag.eist, undefined, 'de testlaag eist geen voorziening: een been dat er een vraagt, weigert');
+  assert.ok(path.isAbsolute(ronde) && !ronde.startsWith(WORTEL + path.sep), 'de ronde staat buiten de repository');
+  for (const p of laag.vers) {
+    assert.ok(p.startsWith(ronde + path.sep), p + ' staat in de ronde');
+    assert.equal(fs.existsSync(p), false, p + ' is nieuw');
+  }
+  for (const p of ['routejournalen', 'routejournaal.log', 'toetsduur']) assert.ok(laag.vers.includes(path.join(ronde, p)), p + ' is vers');
+
+  const lcov = new Set();
+  let gezien = 0;
+  for (const [job, sleutel, upload] of [['toetsscherf', 'scherf', 'routejournaal-scherf-'], ['ijkingen', 'ijking', 'routejournaal-ijking-'], ['zware', 'zwaar', null]]) {
+    const tekst = ciJob(job);
+    const run = /\n\s+(npm run test:deel -- [^\n]*?) 2>&1 \| tee [^\n]+\n/.exec(tekst);
+    const waarden = new RegExp('\\n\\s+' + sleutel + ': \\[([\\w, -]+)\\]\\n').exec(tekst);
+    assert.ok(run && waarden, job + ': ci.yml heeft nog de vorm die deze toets leest');
+    const { RTG_ROUTELOG: ciJournaal, ...ciEnv } = stapOmgevingUit(tekst, run[1]);
+    const raakt = /\n {10}touch routejournaal\.log\n/.test(tekst);
+    if (upload) {
+      assert.equal(ciJournaal, '${{ github.workspace }}/routejournaal.log', job + ': de toetsen schrijven het journaal in de werkmap');
+      assert.ok(tekst.includes('if: always()\n        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7\n        with:\n          name: ' +
+        upload + '${{ matrix.' + sleutel + ' }}\n          path: routejournaal.log\n'), job + ': en uploadt precies dat bestand, altijd');
+    } else assert.equal(ciJournaal, undefined, job + ': zonder journaal');
+    for (const k of waarden[1].split(', ')) {
+      const i = laag.stappen.findIndex(([naam]) => naam === 'toetsen ' + job + '-' + k);
+      assert.ok(i >= 0, 'het been ' + job + '-' + k + ' staat in de laag');
+      gezien++;
+      const [, [cmd, args, env, werkmap]] = laag.stappen[i];
+      assert.equal(cmd, process.execPath);
+      assert.equal(werkmap, undefined, 'het been draait in de repository, zoals in de keten in de checkout');
+      const terug = args.map(a => a.startsWith('--dekking=') ? '--dekking=' + path.relative(ronde, path.dirname(a.slice(10))) : a);
+      assert.equal(['npm', 'run', 'test:deel', '--', ...terug.slice(1)].join(' '), run[1].split('${{ matrix.' + sleutel + ' }}').join(k),
+        job + '-' + k + ': de argumenten van ci.yml');
+      for (const a of args.filter(x => x.startsWith('--dekking='))) {
+        assert.ok(laag.vers.includes(path.dirname(a.slice(10))) && !lcov.has(a), job + '-' + k + ': een eigen lcov-map in een verse map');
+        lcov.add(a);
+      }
+      const { RTG_ROUTELOG: journaal, RTG_TOETSDUUR: duur, ...rest } = env;
+      assert.deepEqual(rest, ciEnv, job + '-' + k + ': de omgeving van de stap in ci.yml');
+      assert.ok(laag.vers.some(v => duur.startsWith(v + path.sep)), job + '-' + k + ': een nieuwe duurmeting');
+      if (upload) assert.equal(journaal, path.join(ronde, 'routejournalen', upload + k, 'routejournaal.log'), 'waar de download het journaal neerlegt');
+      else assert.ok(journaal.startsWith(ronde + path.sep) && !journaal.startsWith(path.join(ronde, 'routejournalen') + path.sep),
+        job + '-' + k + ': een journaal in de ronde dat niemand samenvoegt');
+      const volgende = laag.stappen[i + 1];
+      assert.equal(volgende[0] === 'journaal aanraken ' + job + '-' + k, raakt, job + '-' + k + ': aanraken precies waar ci.yml het doet');
+      if (raakt) assert.deepEqual(volgende[1], ['bash', ['-e', '-c', 'touch routejournaal.log'], {}, path.dirname(journaal)]);
+    }
+  }
+  assert.equal(gezien, benen.length, 'geen been dat niet uit ci.yml komt');
+  assert.ok(benen.every(([, [, a]]) => a.length > 1 && !a.includes('--deel=1/1')), 'geen samengevoegde ronde en geen ronde zonder argumenten');
+
+  const volledig = ciJob('test-volledig');
+  const ophalen = /\n {10}pattern: routejournaal-\*\n {10}path: routejournalen\n      - name: De routejournalen samenvoegen\n {8}run: \|\n((?: {10}[^\n]*\n)+)      - name: Routejournaal bewaren voor de dekkingsjob\n/.exec(volledig);
+  assert.ok(ophalen, 'ci.yml haalt de journalen op, voegt ze samen en bewaart het resultaat');
+  const blok = ophalen[1].split('\n').map(r => r.slice(10)).join('\n').replace(/\n+$/, '');
+  assert.match(blok, new RegExp('-eq ' + metJournaal.length + '\\n'), 'de samenvoeging telt precies de benen met een journaal');
+  const n = laag.stappen.length;
+  assert.deepEqual(laag.stappen[n - 2], ['routejournaal samenvoegen', ['bash', ['-e', '-c', blok], {}, ronde]],
+    'letterlijk de stap uit ci.yml, met bash -e, na alle benen');
+});
+
+/* DE BEWERING ONDER DEZE LAAG, NAGEREKEND EN NIET AANGENOMEN. De oude testlaag
+   draaide de hele suite in een ronde. De benen moeten samen precies hetzelfde
+   draaien, zonder de PostgreSQL-toetsen (die hebben in de keten een eigen job)
+   en zonder een bestand twee keer. --toon zegt per been wat de draaier zou
+   draaien, met de argumenten en de omgeving van dat been, en draait niets. */
+test('de benen van de testlaag zijn samen de hele suite zonder de PostgreSQL-toetsen, en geen bestand draait twee keer', () => {
+  const ci = require('../scripts/ci-lokaal');
+  const { benen, metJournaal } = testlaag();
+  const toon = (args, env) => {
+    const r = spawnSync(process.execPath, [...args, '--toon'], { cwd: WORTEL, encoding: 'utf8', maxBuffer: 1 << 28,
+      env: ci.kindOmgeving({ omgeving: Object.assign({}, env, { RTG_AFBOUW_SLOT_ACTIEF: '1' }) }) });
+    assert.equal(r.status, 0, r.stderr);
+    const p = JSON.parse(r.stdout);
+    return { draait: [...p.parallel, ...p.geisoleerd], uitgesteld: p.postgresUitgesteld, pg: p.postgres };
+  };
+  const per = benen.map(([naam, [, args, env]]) => Object.assign({ naam, journaal: metJournaal.some(b => b[0] === naam) }, toon(args, env)));
+  for (const b of per) {
+    assert.ok(b.draait.length > 0, b.naam + ' draait iets');
+    assert.deepEqual(b.pg, [], b.naam + ' draait geen PostgreSQL-toets');
+  }
+  const alle = per.flatMap(b => b.draait);
+  assert.deepEqual(alle.filter((x, i) => alle.indexOf(x) !== i), [], 'geen bestand in twee benen');
+  const pg = require('../scripts/lib/pg-toetslijst').TOETSEN.map(x => path.basename(x)).sort();
+  assert.deepEqual([...new Set(per.flatMap(b => b.uitgesteld))].sort(), pg, 'wat de benen uitstellen, is precies de PostgreSQL-lijst');
+  assert.deepEqual(alle.filter(x => pg.includes(x)), []);
+  const oud = toon(['scripts/test-runner.js'], {});
+  const heel = [...new Set([...oud.draait, ...oud.pg])].sort();
+  assert.deepEqual([...alle, ...pg].sort(), heel, 'de benen en de PostgreSQL-lijst zijn samen de hele suite van een ronde zonder argumenten');
+  /* De vereniging van de vier scherven en de ijkingen, de benen met een
+     journaal, is de suite zonder de zware toetsen: wat de meters lezen. */
+  const zonderZware = toon(['scripts/test-runner.js', '--zonder-zware'], {}).draait.sort();
+  assert.deepEqual(per.filter(b => b.journaal).flatMap(b => b.draait).sort(), zonderZware, 'de benen met een journaal zijn de suite zonder de zware toetsen');
+  assert.deepEqual(per.filter(b => !b.journaal).flatMap(b => b.draait).sort(), require('../scripts/lib/zwaar').ZWAAR.slice().sort(),
+    'en het been zonder journaal is precies de zware toets');
+});
+
+/* DE BEDRADING ZELF, zonder een enkele toets te draaien: elk journaal staat waar
+   de samenvoeging het zoekt, een ijking zonder server krijgt een leeg journaal,
+   de samenvoeging zakt op een ontbrekend been, en de meters lezen de journalen
+   van de ronde en schrijven niets in de repository. */
+test('de Slotsuite: de testlaag voegt de journalen van de benen samen, en de meters lezen die van de ronde', () => {
+  const slot = require('../scripts/slotsuite');
+  const { lagen, laag, samen, ronde, metJournaal } = testlaag();
+  const meters = lagen.find(l => l.id === 'dekking');
+  assert.ok(meters, 'de Slotsuite heeft een dekkingslaag');
+  assert.equal(meters.hard, true);
+  assert.equal(meters.overslaanBijSnel, true, 'zonder de schermlaag (--snel) is er geen schermjournaal');
+  assert.ok(lagen.indexOf(meters) > lagen.findIndex(l => l.id === 'schermen'), 'na de schermlaag, die het schermjournaal schrijft');
+  const samengevoegd = path.join(ronde, 'routejournaal.log');
+  const scherm = path.join(ronde, '.schermjournaal');
+  const attributie = path.join(ronde, 'ATTRIBUTIE.json');
+  assert.deepEqual(meters.vers, [attributie]);
+  assert.deepEqual(meters.stappen.map(([, [cmd, args, env]]) => [cmd, args, env]), [
+    [process.execPath, ['scripts/dekking.js', '--lees', samengevoegd, '--lees', scherm], {}],
+    [process.execPath, ['scripts/attributie.js', '--lees', samengevoegd, '--lees', scherm, '--schrijf', '--naar', attributie], {}]
+  ], 'de stappen van de job dekking in ci.yml, op de journalen van deze ronde');
+  const dekkingJob = ciJob('dekking');
+  for (const regels of [['node scripts/dekking.js \\', '--lees journalen/test/routejournaal.log \\', '--lees journalen/scherm/.schermjournaal\n'],
+    ['node scripts/attributie.js \\', '--lees journalen/test/routejournaal.log \\', '--lees journalen/scherm/.schermjournaal \\', '--schrijf\n']])
+    assert.ok(dekkingJob.includes(regels.join('\n            ')), 'ci.yml: ' + regels[0]);
+  assert.ok(/name: routejournaal\n {10}path: journalen\/test\n/.test(dekkingJob) && /name: schermjournaal\n {10}path: journalen\/scherm\n/.test(dekkingJob));
+  assert.equal(lagen.find(l => l.id === 'schermen').stappen.find(s => s[0] === 'schermjournaal samenvoegen')[1][3], ronde,
+    'het schermjournaal komt uit dezelfde ronde');
+
+  const register = path.join(WORTEL, 'ATTRIBUTIE.json');
+  const was = fs.existsSync(register) ? fs.readFileSync(register, 'utf8') : null;
+  const EEN = require('../scripts/attributie').alleToetsen()[0];
+  assert.ok(ronde.startsWith(os.tmpdir() + path.sep) && !fs.existsSync(ronde), 'een nieuwe map in de tijdelijke map');
+  try {
+    const regel = i => 'TOETS GET /api/been-' + i + ' ' + EEN + '\n';
+    const geschreven = [];
+    metJournaal.forEach(([naam, [, , env]], i) => {
+      fs.mkdirSync(path.dirname(env.RTG_ROUTELOG), { recursive: true });
+      const aanraken = laag.stappen.find(s => s[0] === naam.replace(/^toetsen /, 'journaal aanraken '));
+      if (aanraken) {
+        // Een ijking die geen server start: geen journaal, tot de stap uit ci.yml het aanraakt.
+        const r = slot.draai(...aanraken[1]);
+        assert.equal(r.ok, true, r.uit);
+        assert.equal(fs.readFileSync(env.RTG_ROUTELOG, 'utf8'), '', naam + ': een leeg journaal, op de plek van de samenvoeging');
+      } else {
+        fs.writeFileSync(env.RTG_ROUTELOG, regel(i));
+        geschreven.push(regel(i));
+      }
+    });
+    assert.ok(geschreven.length > 0 && geschreven.length < metJournaal.length, 'benen met en zonder eigen journaal');
+    let r = slot.draai(...samen[1]);
+    assert.equal(r.ok, true, r.uit);
+    assert.deepEqual(fs.readFileSync(samengevoegd, 'utf8').split('\n').filter(Boolean).sort(), geschreven.map(x => x.trim()).sort(),
+      'elk journaal van de ronde, en niets anders');
+    fs.rmSync(metJournaal[0][1][2].RTG_ROUTELOG);
+    r = slot.draai(...samen[1]);
+    assert.equal(r.ok, false, 'een been zonder journaal laat de samenvoeging zakken, net als in de keten');
+
+    const [dekking, attr] = meters.stappen.map(s => s[1]);
+    r = slot.draai(...dekking);
+    assert.equal(r.code, 2, r.uit);
+    assert.ok(r.uit.includes(scherm), 'de dekking leest het schermjournaal van de ronde: ' + r.uit);
+    fs.writeFileSync(scherm, 'SCHERM /apps/app.html ' + EEN + ' navigatie\n');
+    r = slot.draai(...attr);
+    assert.equal(r.ok, true, r.uit);
+    const uit = JSON.parse(fs.readFileSync(attributie, 'utf8'));
+    assert.deepEqual(uit.gelezen.journalen, [samengevoegd, scherm], 'de attributie las de journalen van de ronde');
+    assert.equal(uit.per[EEN].kanten, geschreven.length + 1, 'elke route uit het samengevoegde journaal, en het scherm');
+    assert.equal(fs.existsSync(register) ? fs.readFileSync(register, 'utf8') : null, was, 'en schreef niets in de repository');
+  } finally {
+    fs.rmSync(ronde, { recursive: true, force: true });
+    if (was === null) fs.rmSync(register, { force: true }); else fs.writeFileSync(register, was);
+  }
+});
+
+test('de testlaag weigert wat hij niet als de keten kan draaien', () => {
+  const slot = require('../scripts/slotsuite');
+  assert.equal(typeof slot.toetsenVanKeten, 'function', 'de Slotsuite leidt haar testlaag niet af uit ci.yml');
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8');
+  const ronde = path.join(os.tmpdir(), 'rtg-toetsen-proef');
+  assert.equal(slot.toetsenVanKeten(bron, ronde).journaal, path.join(ronde, 'routejournaal.log'));
+  const vervang = (van, naar, tekst) => {
+    const t = tekst || bron;
+    assert.equal(t.split(van).length, 2, 'precies een keer in ci.yml: ' + van);
+    return t.replace(van, () => naar);
+  };
+  const scherfEnv = 'proc,ps\n      - name: De dekking van deze scherf bewaren\n';
+  const metScherfEnv = regel => vervang(scherfEnv, 'proc,ps\n          ' + regel + '\n      - name: De dekking van deze scherf bewaren\n');
+  const ijking = 'npm run test:deel -- --bestanden=${{ matrix.ijking }}.test.js';
+  const tussen = '      - name: Routejournaal bewaren voor de dekkingsjob\n';
+  for (const [naam, tekst, fout] of [
+    ['twee dekkingsmeters', vervang('      - name: De attributie (van welke toets weten we wat hij aanraakt)\n',
+      '      - run: node scripts/dekking.js --lees journalen/test/routejournaal.log\n      - name: De attributie (van welke toets weten we wat hij aanraakt)\n'), /2 stappen scripts\/dekking\.js/],
+    ['een meter die meer doet dan lezen', vervang('node scripts/dekking.js \\\n', 'node scripts/dekking.js --vastleggen \\\n'), /geen kale meter/],
+    ['een geheim bij een meter', vervang('            --schrijf\n', '            --schrijf\n        env:\n          RTG_X: ${{ secrets.X }}\n'), /meer dan de journalen/],
+    ['een journaal uit een patroon', vervang('          name: routejournaal\n          path: journalen/test\n', '          pattern: routejournaal\n          path: journalen/test\n'), /download van een artefact met een naam/],
+    ['het samengevoegde journaal alleen na een fout', vervang(tussen, tussen + '        if: failure()\n'), /niet precies een upload/],
+    ['meters die niet op de samenvoeging wachten', vervang('needs: [preflight, test-volledig, schermen-oordeel]', 'needs: [preflight, schermen-oordeel]'), /niet precies een upload/],
+    ['een stap tussen samenvoegen en bewaren', vervang(tussen, '      - run: echo tussendoor\n' + tussen), /samenvoeging/],
+    ['een ketenwaarde in de samenvoeging', vervang('-eq 10', '-eq ${{ needs.x.outputs.n }}'), /samenvoeging/],
+    ['een samenvoeging die het journaal niet schrijft', vervang('cat routejournalen/routejournaal-*/routejournaal.log > routejournaal.log', 'cat routejournalen/routejournaal-*/routejournaal.log > elders.log'), /samenvoeging/],
+    ['een eigen shell in de samenvoegjob', vervang('    needs: [preflight, toetsscherf, ijkingen, keuringen, zware]\n',
+      '    needs: [preflight, toetsscherf, ijkingen, keuringen, zware]\n    defaults:\n      run:\n        shell: sh\n'), /samenvoeging/],
+    ['samenvoegen bij de download', vervang('          pattern: routejournaal-*\n', '          pattern: routejournaal-*\n          merge-multiple: true\n'), /download/],
+    ['een journaal onder het patroon zonder toetsen', vervang('name: toetsduur-zwaar-${{ matrix.zwaar }}', 'name: routejournaal-zwaar-${{ matrix.zwaar }}'), /schrijven hun journaal niet/],
+    ['een journaal van een job waar de samenvoeging niet op wacht', vervang('name: toetsduur-schermen-${{ matrix.deel }}', 'name: routejournaal-schermen-${{ matrix.deel }}'), /eigen job waar test-volledig op wacht/],
+    ['een journaal dat alleen na een fout wordt geupload', vervang('      - name: Het routejournaal van deze scherf bewaren\n        if: always()\n',
+      '      - name: Het routejournaal van deze scherf bewaren\n        if: failure()\n'), /niet altijd/],
+    ['toetsen die een ander journaal schrijven dan de job uploadt', vervang('          RTG_ROUTELOG: ${{ github.workspace }}/routejournaal.log\n          # EEN TIJDMETING',
+      '          RTG_ROUTELOG: ${{ github.workspace }}/elders.log\n          # EEN TIJDMETING'), /schrijven hun journaal niet/],
+    ['een ijking die het journaal weggooit', vervang('          touch routejournaal.log\n', '          rm -f routejournaal.log\n'), /iets anders dan het na de toetsen aanraken/],
+    ['een ijking die het journaal voor de toetsen aanraakt', vervang(ijking, 'touch routejournaal.log\n          ' + ijking, vervang('          touch routejournaal.log\n', '')),
+      /iets anders dan het na de toetsen aanraken/],
+    ['een andere map in de stap', vervang(ijking, 'cd elders\n          ' + ijking), /niet te volgen/],
+    ['een been dat zelf zijn duurmeting kiest', metScherfEnv('RTG_TOETSDUUR: elders'), /kiest zelf/],
+    ['een been met een database', metScherfEnv('DATABASE_URL: postgres://x@localhost/x'), /voorziening/],
+    ['een ketenwaarde in een been', metScherfEnv('RTG_SHA: ${{ github.sha }}'), /kan hier niet draaien/],
+    ['een dekking buiten de werkmap', vervang('--dekking=dekking 2>&1 | tee -a /tmp/scherf.log', '--dekking=../dekking 2>&1 | tee -a /tmp/scherf.log'), /geen map voor de dekking/],
+    ['een argument dat geen kaal woord is', vervang('--dekking=dekking 2>&1 | tee -a /tmp/scherf.log', '--dekking=dekking --x=a,b 2>&1 | tee -a /tmp/scherf.log'), /geen kale aanroep/]
+  ]) assert.throws(() => slot.toetsenVanKeten(tekst, ronde), fout, naam);
+});
+
+/* De ladder: de meters draaien nu in de Slotsuite. De vorm van ronde.yml
+   (dekking.js op het journaal van een ronde zonder delen, zonder schermjournaal)
+   draait hier niet, en blijft in de lokale keten een rij van de keten; dat
+   scripts/dekking.js daardoor maar deels lokaal is, hoort de afleiding van
+   lokaalNiet te laten zien (plan, stap 10), en deze toets zegt het alvast. */
+test('de lokale keten en de ladder: dekking en attributie tellen als lokaal, en de vorm van ronde.yml blijft van de keten', () => {
+  const ci = require('../scripts/ci-lokaal');
+  const ladder = require('../scripts/bewijsladder');
+  const LAGEN = require('../scripts/slotsuite').LAGEN;
+  const laag = LAGEN.find(l => l.id === 'dekking');
+  assert.ok(laag, 'de Slotsuite heeft een dekkingslaag');
+  const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  const van = doel => rijen.filter(r => r.doel === doel).map(r => [r.gat.werkstroom, r.stand, r.oordeel.soortReden]).sort();
+  assert.deepEqual(van('scripts/attributie.js'), [['ci.yml', 'niet-lokaal', 'artefact']]);
+  assert.deepEqual(van('scripts/dekking.js'), [['ci.yml', 'niet-lokaal', 'artefact'], ['ronde.yml', 'niet-lokaal', 'ketenwaarde']],
+    'de lokale keten draait geen van beide zelf: de journalen komen uit de Slotsuite, en ronde.yml leest een ketenwaarde');
+  const uit = ladder.meet();
+  const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
+  assert.equal(m('scripts/dekking.js').lokaal, true, 'de dekking draait in de Slotsuite');
+  assert.equal(m('scripts/attributie.js').lokaal, true, 'de attributie ook');
+  assert.equal(m('scripts/attributie.js').lokaalNiet, undefined, 'en die mist daar niets van de keten');
+  const zonder = ladder.meet({ lagen: LAGEN.filter(l => l !== laag) });
+  assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 2);
+  const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
+  assert.deepEqual([...new Set(keten(zonder))].filter(d => !keten(uit).includes(d)).sort(), ['scripts/attributie.js', 'scripts/dekking.js']);
 });
 
 /* EEN JOURNAAL IN EEN MAP DIE ER NOG NIET IS. De server en de duurmeting slikken

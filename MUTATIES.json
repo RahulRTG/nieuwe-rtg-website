@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-20T18:23:05.108Z",
-    "commit": "86f5bcd67",
+    "op": "2026-12-20T18:42:10.523Z",
+    "commit": "9f3987b90",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v22.23.5"
   },
@@ -3623,6 +3623,13 @@
       "operator": "&&->||#7",
       "gezakt": 1,
       "geprobeerd": 26
+    },
+    "campagnelink.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "campus-scherm.e2e.js": {
       "soort": "server",
@@ -13036,6 +13043,21 @@
       "operator": "===->!==#0",
       "gezakt": 3,
       "geprobeerd": 2
+    },
+    "marketing-campagnes-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "marketing-campagnes.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/campagnes.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "marketing-delivery.test.js": {
       "soort": "puur",

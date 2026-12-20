@@ -61,6 +61,7 @@ function assess(candidate, norm, measurement, profiling = false) {
    hier een andere tak en speelt de lokale keten de job niet
    (runnerwaardeVan in scripts/lib/werkstroom.js). Het noemt dus alleen wat het
    zelf vaststelt: de geschiedenis van de checkout, of de boom schoon is
+   zoals hij binnenkwam, voor prepare de vorige meting weghaalt
    (stempel.boomStatus, met vlaggen die de git-configuratie niet overrulet),
    de opslag en welke sleutels leeg zijn, bij naam en nooit met hun waarde.
    Waar het liep, zegt de run die dit bestand bewaart. */
@@ -79,6 +80,8 @@ function isolation(root, env) {
 function prepare(root = process.cwd(), env = process.env) {
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   if (!/^[a-f0-9]{40}$/.test(env.RTG_PERFORMANCE_COMMIT || '') || commit !== env.RTG_PERFORMANCE_COMMIT) throw new Error('Candidate commit mismatch.');
+  // De checkout zoals hij binnenkwam: hieronder haalt prepare zelf gevolgde registers weg.
+  const isolatie = isolation(root, env);
   const out = path.join(root, OUT);
   fs.mkdirSync(out, { recursive: true });
   for (const name of ['BEPROEVING.json', 'LAATSTE_METING.json']) {
@@ -92,7 +95,7 @@ function prepare(root = process.cwd(), env = process.env) {
     cpu: execFileSync('lscpu', { encoding: 'utf8' }),
     workload: Object.fromEntries(['STORM_WERKERS', 'SOAK_MIN', 'MEGA_SEED', 'LEK_MS', 'LEK_RONDES'].map(key => [key, env[key]])),
     profiling: Boolean(env.RTG_CPU_PROFILE_DIR),
-    isolation: isolation(root, env)
+    isolation: isolatie
   };
   fs.writeFileSync(path.join(out, 'RUN-IDENTITY.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;

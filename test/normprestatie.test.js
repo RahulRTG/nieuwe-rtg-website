@@ -183,7 +183,11 @@ test('9. prestatieschuld sluit alleen met schoon, vergelijkbaar en volledig kand
    sleutels leeg zijn. Een GitHub-runner claimt hij nooit, ook niet met
    GITHUB_ACTIONS in de omgeving: die naam leest hij niet, en dat houdt de job
    herspeelbaar (een script dat een waarde van de runner leest, draait in de
-   lokale keten niet). */
+   lokale keten niet). En hij beschrijft de checkout zoals die binnenkwam:
+   prepare haalt daarna zelf twee gevolgde registers weg en schrijft onder
+   artifacts/, en dat is geen vuil van de checkout. De fixture is daarom als
+   deze repo: BEPROEVING.json en LAATSTE_METING.json gevolgd, artifacts/ niet
+   genegeerd. */
 test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', () => {
   const { prepare } = require('../scripts/performance-debt');
   const { execFileSync } = require('node:child_process');
@@ -192,9 +196,10 @@ test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', (
   const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: schoonEnv }).trim();
   const repo = fs.mkdtempSync(path.join(TMP, 'repo-'));
   git(repo, 'init', '-q'); git(repo, 'config', 'user.email', 'proef@rtg.invalid'); git(repo, 'config', 'user.name', 'proef');
-  fs.writeFileSync(path.join(repo, 'NORM.json'), '{}\n');
-  fs.writeFileSync(path.join(repo, '.gitignore'), 'artifacts/\n');
+  for (const naam of ['NORM.json', 'BEPROEVING.json', 'LAATSTE_METING.json']) fs.writeFileSync(path.join(repo, naam), '{}\n');
   git(repo, 'add', '.'); git(repo, 'commit', '-q', '-m', 'basis');
+  /* Na elke prepare terug naar de commit, alleen in deze wegwerprepo's. */
+  const terug = root => { git(root, 'reset', '-q', '--hard'); git(root, 'clean', '-qfdx'); };
   const kopie = path.join(TMP, 'ondiep');
   git(TMP, 'clone', '-q', '--depth=1', 'file://' + repo, kopie);
   const env = extra => Object.assign({ RTG_PERFORMANCE_COMMIT: git(repo, 'rev-parse', 'HEAD'), RTG_STORE: 'sqlite',
@@ -203,6 +208,8 @@ test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', (
     const m = prepare(root, env(extra));
     const opgeslagen = JSON.parse(fs.readFileSync(path.join(root, 'artifacts', 'performance-debt', 'RUN-IDENTITY.json'), 'utf8'));
     assert.equal(opgeslagen.isolation, m.isolation);
+    assert.equal(fs.existsSync(path.join(root, 'BEPROEVING.json')), false, 'prepare haalde de vorige meting weg');
+    terug(root);
     return m.isolation;
   };
   for (const extra of [{}, { GITHUB_ACTIONS: 'true', CI: 'true', RUNNER_ENVIRONMENT: 'github-hosted' }]) {

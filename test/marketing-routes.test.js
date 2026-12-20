@@ -47,7 +47,8 @@ test('1. zonder token geen toegang, en een medewerker zonder managerrecht krijgt
     '/api/supplier/marketing/agent', '/api/supplier/marketing/hergebruik', '/api/supplier/marketing/analyse',
     '/api/supplier/marketing/finance/herinneringen', '/api/supplier/marketing/finance/koppelen',
     '/api/supplier/marketing/support/antwoorden', '/api/supplier/marketing/support/helpdocs',
-    '/api/supplier/marketing/teampost', '/api/supplier/marketing/teampost/zet']) {
+    '/api/supplier/marketing/teampost', '/api/supplier/marketing/teampost/zet', '/api/supplier/marketing/outreach/openers',
+    '/api/supplier/marketing/research/markt', '/api/supplier/marketing/research/briefs']) {
     assert.equal((await api(pad, DOSSIER, kok)).status, 403, pad);
   }
 });
@@ -387,4 +388,51 @@ test('16. Support met een gekoppeld teampostvak: alleen een eigen team, antwoord
   assert.match(hd.body.voorstel.concept, /Vraag: Hebben jullie plek voor een groep van twintig\?\nAntwoord: Ja, twintig past op vrijdag\./);
   assert.equal(hd.body.voorstel.status, 'wacht');
   assert.equal((await api('/api/supplier/marketing/support/helpdocs', {}, baas)).body.gemaakt, 0, 'geen tweede zolang er een wacht');
+});
+
+/* Outreach en Research (MARKETING.md par. 6.1, 6.3 en 6.6a): een lid stelt een
+   vraag in de Mall; de Opener Writer legt een reactie op de balie, er gebeurt
+   niets tot goedkeuring, en daarna leest het lid precies die reactie. Research
+   leest alleen. */
+test('17. Outreach op een echte Mall-aanvraag, en Research die alleen leest', async () => {
+  const u = Date.now().toString(36);
+  const email = 'vrager-' + u + '@voorbeeld.test';
+  const reg = await api('/api/auth/register', { name: 'Vrager ' + u, email, phone: '0614' + String(Date.now()).slice(-6),
+    password: 'Geheim123!', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  maakBetaaldRtgTestaccount(TMP, email);
+  const lid = reg.body.token;
+  const wat = 'Privediner voor tien ' + u;
+  const a = await api('/api/mall/aanvraag', { wat, verdieping: 'eten', plek: 'Ibiza' }, lid);
+  assert.equal(a.status, 200, JSON.stringify(a.body));
+  const r = await api('/api/supplier/marketing/outreach/openers', {}, manager);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.ok(r.body.gemaakt >= 1, JSON.stringify(r.body));
+  const v = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen
+    .find((x) => x.uitgang === 'aanvragen' && x.aanvraag.omschrijving === wat);
+  assert.ok(v, 'de opener draagt de vraag van het lid');
+  assert.equal(v.status, 'wacht');
+  const mijn = async () => (await api('/api/mall/aanvragen/mijn', {}, lid)).body.aanvragen.find((x) => x.id === a.body.aanvraag.id);
+  assert.equal((await mijn()).aantalReacties, 0, 'zonder goedkeuring geen reactie');
+  await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: 'Graag koken wij voor tien bij u aan tafel.' }, manager);
+  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren' }, manager);
+  assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
+  const na = await mijn();
+  assert.equal(na.aantalReacties, 1);
+  assert.equal(na.reacties[0].tekst, 'Graag koken wij voor tien bij u aan tafel.');
+  assert.equal(na.reacties[0].code, 'KIKUNOI');
+  await api('/api/supplier/marketing/outreach/openers', {}, manager);
+  const nogEens = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen
+    .filter((x) => x.uitgang === 'aanvragen' && x.aanvraag.omschrijving === wat && x.status === 'wacht');
+  assert.equal(nogEens.length, 0, 'na de reactie geen tweede opener');
+
+  const voor = JSON.stringify((await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.length);
+  const m = await api('/api/supplier/marketing/research/markt', {}, manager);
+  assert.equal(m.status, 200, JSON.stringify(m.body));
+  assert.equal(m.body.gemeten, true);
+  assert.ok(m.body.verkenning.bronnen.some((b) => b.id === 'concurrentie'));
+  assert.ok(!JSON.stringify(m.body).includes('Sal de Mar'), 'geen namen van zaken');
+  const br = await api('/api/supplier/marketing/research/briefs', {}, manager);
+  assert.equal(br.status, 200);
+  assert.ok(Array.isArray(br.body.briefs));
+  assert.equal(JSON.stringify((await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.length), voor, 'research legt niets op de balie');
 });

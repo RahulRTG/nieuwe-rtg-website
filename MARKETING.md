@@ -451,6 +451,19 @@ op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
 - **Meeting Setting — basis er.** `kern/agenda-pro.js` (uitnodigen op codenaam,
   de ander zegt ja of nee) en `kern/vakwerk/agenda.js` (boekbare tijden).
 
+**Stand op 20 december 2026: Opener Writing is gebouwd, binnen RTG en alleen
+inkomend** (besluit par. 6.6a; `kern/marketing/outreach.js`,
+`POST /api/supplier/marketing/outreach/openers`). De bron is de Mall: vragen die
+leden zelf stelden en die bij vak en werkgebied van de zaak passen
+(`kern/mall/aanvragen.js` `voorZaak`, de vrager op codenaam). Per open vraag
+waarop de zaak nog niet reageerde, een reactieconcept op de balie, zonder prijs
+of datum. Na goedkeuren kijkt de uitgang opnieuw of de vraag nog open staat en
+zet de reactie langs dezelfde `reageer` als de knop in de Mall; het lid kiest.
+**Meeting Setting staat er bewust niet als agent**: de Mall houdt het lid
+anoniem tot het zelf kiest, en de agenda van een lid (`kern/agenda-pro.js`) is
+van het lid. Een afspraak ontstaat na de keuze, in de klusketen, waar Delivery
+het overneemt. Account Sourcing en Contact Finding blijven weg (par. 6.6a).
+
 ### 6.2 Pipeline
 - **Call Prep — werkt (20 december 2026).** `kern/marketing/pipeline.js`
   `belvoorbereiding`: op codenaam wat de zaak zelf van een klant heeft (bezoek
@@ -485,6 +498,15 @@ op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
 - **Market Notes — basis er.** `kern/onderneming/verkenning.js` (geeft onder
   twee gemeten bronnen bewust geen uitkomst) en de genresignalen van
   `/api/supplier/puls`.
+
+**Stand op 20 december 2026: Market Notes, Competitor Watch en Meeting Briefs
+zijn gebouwd, als lezingen** (`kern/marketing/research.js`). Market Notes en
+Competitor Watch: de kansverkenning van `kern/onderneming/kans.js` voor genre
+en plaats van de zaak (`POST /api/supplier/marketing/research/markt`):
+concurrenten als aantal RTG-zaken, nooit namen; een bron zonder gegevens staat
+er als niet gemeten. Meeting Briefs (`/research/briefs`): per klus die de
+komende zeven dagen is ingepland, de lezing van de Call Prep -- alleen eigen
+gegevens van de zaak, op codenaam, niets bewaard (besluit par. 6.6a).
 
 ### 6.4 Support
 - **Ticket Answering — werkt, door mensen.** `server/bedrijf/service.js`

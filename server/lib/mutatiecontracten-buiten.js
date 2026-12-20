@@ -1,0 +1,34 @@
+/* Mutatiecontracten voor Outreach en Research van het marketingteam per zaak
+   (server/routes/supplier/marketing-buiten.js, MARKETING.md par. 6.1 en 6.3).
+   Ingeladen via ./mutatiecontracten-finance.js, net als dat bestand via
+   ./mutatiecontracten-marketing.js. */
+'use strict';
+
+const AUTH = { klasse: 'AUTHENTICATED' };
+const AF = { door: 'Claude, outreach- en researchagents, balie en uitgang gelezen en beproefd', op: '2026-12-20' };
+const bewijs = (wat) => ({ gemeten: wat, op: '2026-12-20' });
+
+const CONTRACTEN = {
+  'POST /api/supplier/marketing/outreach/openers': {
+    mutatieId: 'supplier.marketing.outreach.openers', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'De Opener Writer legt per open Mall-aanvraag binnen vak en werkgebied waarop de zaak nog niet reageerde een reactieconcept op de balie. Een aanvraag waarvoor al een voorstel wacht, wordt overgeslagen, dus een tweede verzoek maakt geen dubbel. Bij de aanvraag komt pas iets na goedkeuring, en de uitgang kijkt dan opnieuw of de aanvraag nog open staat.',
+    bewijs: bewijs('test/marketing-outreach.test.js 1 en 2, test/marketing-routes.test.js 17: geen dubbel, niets gereageerd tot goedkeuring, daarna precies die reactie bij de aanvraag'),
+    afgetekend: AF
+  },
+  'POST /api/supplier/marketing/research/markt': {
+    mutatieId: 'supplier.marketing.research.markt', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs('test/marketing-outreach.test.js 3, test/marketing-routes.test.js 17: lezen schrijft niets'),
+    nagekeken: 'Claude, 2026-12-20: de handler roept research.markt() aan; die leest via zaakKanalen.markt de kansverkenning van kern/onderneming/kans.js voor genre en plaats van de zaak uit het token. Geen save(), geen schrijfactie.',
+    afgetekend: AF
+  },
+  'POST /api/supplier/marketing/research/briefs': {
+    mutatieId: 'supplier.marketing.research.briefs', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs('test/marketing-outreach.test.js 4, test/marketing-routes.test.js 17: lezen schrijft niets'),
+    nagekeken: 'Claude, 2026-12-20: de handler roept research.briefs() aan; die leest de ingeplande klussen van de komende zeven dagen en per klant de lezing van pipeline.belvoorbereiding. Geen save(), geen schrijfactie.',
+    afgetekend: AF
+  }
+};
+module.exports = { CONTRACTEN };

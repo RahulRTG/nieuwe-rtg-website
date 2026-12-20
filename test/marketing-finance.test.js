@@ -124,7 +124,7 @@ test('8. een goedgekeurde herinnering wordt niet hergebruikt als marketing', () 
   w.m.balie.beslis('ZAAK', { id, actie: 'goedkeuren' }, 'mgr');
   const r = w.m.repurposer.hergebruik('ZAAK', { id }, 'mgr');
   assert.equal(r.status, 409);
-  assert.match(r.error, /finance-, support-, pipeline- of deliveryvoorstel/);
+  assert.match(r.error, /finance-, support-, pipeline-, delivery- of outreachvoorstel/);
   assert.equal(w.balie().length, 1);
 });
 

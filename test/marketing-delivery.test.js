@@ -91,7 +91,7 @@ test('5. alleen de Delivery-afdeling maakt een kickoff of update, en die wordt n
   keur(w, v);
   const h = w.m.repurposer.hergebruik('ZAAK', { id: v.id, uitgangen: ['salon'] }, 'mgr');
   assert.equal(h.status, 409);
-  assert.match(h.error, /deliveryvoorstel/);
+  assert.match(h.error, /delivery- of outreachvoorstel/);
 });
 
 test('6. de ingang leest de lopende klussen van de zaak via de klusketen, op codenaam', () => {

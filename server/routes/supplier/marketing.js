@@ -146,11 +146,15 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.support.antwoordVoorstellen(req.supplier.code));
   });
 
-  /* Het teampostvak dat de manager koppelt, met zijn uitgang (./marketing-teampost.js). */
+  /* Teampostvak en Help Docs (./marketing-teampost.js); Outreach en Research (./marketing-buiten.js). */
   const tp = require('./marketing-teampost')(kern, marketing, uitgangen);
   app.post('/api/supplier/marketing/teampost', supplierAuth, tp.lees);
   app.post('/api/supplier/marketing/teampost/zet', supplierAuth, tp.zet);
   app.post('/api/supplier/marketing/support/helpdocs', supplierAuth, tp.helpdocs);
+  const bu = require('./marketing-buiten')(kern, marketing, uitgangen);
+  app.post('/api/supplier/marketing/outreach/openers', supplierAuth, bu.openers);
+  app.post('/api/supplier/marketing/research/markt', supplierAuth, bu.markt);
+  app.post('/api/supplier/marketing/research/briefs', supplierAuth, bu.briefs);
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
   app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

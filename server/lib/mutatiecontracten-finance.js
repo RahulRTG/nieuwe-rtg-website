@@ -94,4 +94,5 @@ const CONTRACTEN = {
     afgetekend: AF
   }
 };
-module.exports = Object.assign({}, require('./mutatiecontracten-marketing').CONTRACTEN, CONTRACTEN);
+module.exports = Object.assign({}, require('./mutatiecontracten-marketing').CONTRACTEN, CONTRACTEN,
+  require('./mutatiecontracten-buiten').CONTRACTEN);

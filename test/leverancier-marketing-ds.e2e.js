@@ -151,6 +151,15 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /op de balie\.|Geen klus is aan een update toe/.test(document.querySelector('#delStand').textContent));
     const del = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'klussen');
     assert.ok(del.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'delivery zet niets klaar zonder goedkeuring');
+    /* Outreach: reacties op Mall-vragen komen op de balie, niets gezet; Research leest */
+    await page.getByRole('button', { name: 'Reacties voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen open vraag in de Mall/.test(document.querySelector('#outStand').textContent));
+    const out = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'aanvragen');
+    assert.ok(out.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'outreach reageert niet zonder goedkeuring');
+    await page.getByRole('button', { name: 'Markt bekijken' }).click();
+    await page.waitForFunction(() => /nooit namen|Niet na te kijken/.test(document.querySelector('#resUit').textContent));
+    await page.getByRole('button', { name: 'Afspraken van deze week' }).click();
+    await page.waitForFunction(() => /niets bewaard/.test(document.querySelector('#resUit').textContent));
     await page.getByLabel('Codenaam van de klant').fill('Niemand Hier');
     await page.getByRole('button', { name: 'Gesprek voorbereiden' }).click();
     await page.waitForFunction(() => /geen gegevens van Niemand Hier/.test(document.querySelector('#pipVoorbereiding').textContent));

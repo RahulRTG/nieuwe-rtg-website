@@ -26,7 +26,7 @@ const MERK_UITGANGEN = Object.freeze(['salon', 'website', 'rtmail', 'extern']);
 
 /* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
    het gaat langs de uitgang `website`. */
-const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'factuur', 'opvolging', 'kickoff', 'update']);
+const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'factuur', 'opvolging', 'kickoff', 'update', 'opener']);
 
 /* De Finance-afdeling (MARKETING.md par. 6.5) legt haar voorstellen op dezelfde
    balie: een betalingsherinnering of een afboeking. Die gaan langs de uitgang
@@ -47,7 +47,8 @@ const PIPELINE_UITGANG = 'offertes';
    uitgang en eigen soorten, en alleen de agent zelf kan zo'n voorstel maken. */
 const KLANTAFDELINGEN = Object.freeze([
   { veld: 'offerte', uitgang: PIPELINE_UITGANG, soorten: ['opvolging'], fout: 'Een offerte opvolgen doet alleen de Pipeline-afdeling.' },
-  { veld: 'klus', uitgang: 'klussen', soorten: ['kickoff', 'update'], fout: 'Een kickoff of update over een klus maakt alleen de Delivery-afdeling.' }
+  { veld: 'klus', uitgang: 'klussen', soorten: ['kickoff', 'update'], fout: 'Een kickoff of update over een klus maakt alleen de Delivery-afdeling.' },
+  { veld: 'aanvraag', uitgang: 'aanvragen', soorten: ['opener'], fout: 'Een reactie op een Mall-aanvraag schrijft alleen de Outreach-afdeling.' }
 ]);
 
 /* Een herinnering vraagt om betaling en dreigt niet. Boete, incassokosten en

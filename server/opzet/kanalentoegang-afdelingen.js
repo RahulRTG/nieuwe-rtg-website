@@ -22,6 +22,7 @@
 'use strict';
 module.exports = (bronnen) => ({
   ...require('./kanalentoegang-post')(bronnen),
+  ...require('./kanalentoegang-buiten')(bronnen),
   financeStand(code, nuMs) {
     const d = bronnen.db();
     const data = (d && d.data) || {};

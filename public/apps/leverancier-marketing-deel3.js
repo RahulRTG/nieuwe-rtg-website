@@ -31,3 +31,22 @@ document.addEventListener('DOMContentLoaded', () => {
     (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen klus is aan een update toe.') +
       (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen: de laatste is minder dan een week oud of wacht nog.' : ''), '#delStand'));
 });
+
+/* Outreach en Research (server/kern/marketing/outreach.js en research.js). */
+const resRegel = (t) => '<p class="ds-meta">' + esc(t) + '</p>';
+async function research(knop, pad, toon) {
+  knop.disabled = true;
+  try { $('#resUit').innerHTML = toon(await api(pad)); } catch (e) { $('#resUit').innerHTML = resRegel(e.message); } finally { knop.disabled = false; }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  if (!$('#outOpener')) return;
+  $('#outOpener').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/outreach/openers',
+    (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen open vraag in de Mall waarop u nog niet reageerde.') +
+      (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een reactie wacht.' : ''), '#outStand'));
+  $('#resMarkt').addEventListener('click', (ev) => research(ev.currentTarget, '/api/supplier/marketing/research/markt', (r) =>
+    !r.gemeten ? resRegel('Niet na te kijken: ' + r.reden) :
+      (r.verkenning.bronnen || []).map((b) => resRegel(b.label + ': ' + (b.gemeten ? b.waarde + ' ' + (b.eenheid || '') : 'niet gemeten (' + (b.reden || '') + ')'))).join('') + resRegel(r.grens)));
+  $('#resBriefs').addEventListener('click', (ev) => research(ev.currentTarget, '/api/supplier/marketing/research/briefs', (r) =>
+    (r.briefs.length ? r.briefs.map((b) => resRegel(b.wanneer + ' · ' + b.klant + (b.klus ? ' · ' + b.klus : ''))).join('')
+      : resRegel('Deze week staat er geen klus in uw agenda.')) + resRegel(r.grens)));
+});

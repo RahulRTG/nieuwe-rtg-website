@@ -116,8 +116,8 @@ function gastVraag(v) {
     '<p class="lees">' + esc(g.vraag || '').replace(/\n/g, '<br>') + '</p>';
 }
 /* Pipeline en Delivery: over welke offerte of klus, en aan welke klant. */
-const offerteRegel = (v) => { const o = v.offerte || v.klus;
-  return o ? '<p class="ds-meta">' + (v.klus ? 'Klus' : 'Offerte') + ' van ' + esc(o.klant || '') + (o.omschrijving ? ': ' + esc(o.omschrijving) : '') + '</p>' : ''; };
+const offerteRegel = (v) => { const o = v.offerte || v.klus || v.aanvraag;
+  return o ? '<p class="ds-meta">' + (v.klus ? 'Klus' : v.aanvraag ? 'Mall-vraag' : 'Offerte') + ' van ' + esc(o.klant || '') + (o.omschrijving ? ': ' + esc(o.omschrijving) : '') + '</p>' : ''; };
 async function finance(knop, pad, zin, stand = '#finStand') {
   knop.disabled = true;
   try {

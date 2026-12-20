@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-20T03:04:54.009Z. Branch: `claude/eloquent-ritchie-i32thw`. Commit: `3bcfd52b01adbddfcabe15ec6569236bb634e4ce`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-20T03:29:44.969Z. Branch: `claude/eloquent-ritchie-i32thw`. Commit: `a2cd43ccb4b864c3cfdeea538a6bc0c5b1c0aae9`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -17,7 +17,7 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 
 | Doorsnede | Aantal |
 |---|---|
-| bestanden | 12719 |
+| bestanden | 12726 |
 | html | 365 |
 | publiekeHtml | 331 |
 | appsHtml | 317 |
@@ -30,7 +30,7 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | uniekeCatalogusPaden | 122 |
 | capabilities | 305 |
 | openOordelen | 8 |
-| routerPaden | 5628 |
+| routerPaden | 5632 |
 | zonderEigenaarApps | 0 |
 
 ## Codebasis
@@ -38,7 +38,7 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 423 | 105819554 |
+| (root) | 423 | 105825828 |
 | .evidence | 1 | 1176851 |
 | .github | 18 | 212792 |
 | .ontwerp | 5 | 38214 |
@@ -53,12 +53,12 @@ Publieke fysieke schermbronnen: 331, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | infra | 2 | 14729 |
 | motor | 24 | 365927 |
 | ontwerp | 36 | 330374 |
-| public | 2332 | 58555645 |
+| public | 2333 | 58561970 |
 | screenshots | 3 | 114378 |
 | scripts | 875 | 11806695 |
-| server | 5168 | 29196036 |
+| server | 5171 | 29213490 |
 | storeapps | 16 | 57175 |
-| test | 3677 | 34297128 |
+| test | 3680 | 34312518 |
 
 ## Wat de migratie moet oplossen
 
@@ -633,4 +633,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `b0dadc2cb70af86d7e022ab77fb4d17e0eb198e1319a326698ead718a732f79a`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `fbc68463444337dfac83633f63f3981887469ae48605ff2bca6b284d119da207`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

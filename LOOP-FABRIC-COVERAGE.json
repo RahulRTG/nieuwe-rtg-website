@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5646,
-    "mutationContracts": 5517,
+    "routes": 5650,
+    "mutationContracts": 5521,
     "screens": 329
   },
   "classifications": [
@@ -8696,10 +8696,10 @@
         "/api/member"
       ],
       "behaviourEvidence": {
-        "routeCount": 472,
-        "mutationRoutes": 471,
-        "declaredMutationSemantics": 173,
-        "sourceFileCount": 43,
+        "routeCount": 474,
+        "mutationRoutes": 473,
+        "declaredMutationSemantics": 175,
+        "sourceFileCount": 44,
         "kernelDependencyCount": 203,
         "screenCount": 27,
         "sourceFiles": [
@@ -8720,7 +8720,7 @@
           "server/routes/member/bureau.js",
           "server/routes/member/lifestyle.js"
         ],
-        "sourceFilesOmitted": 27,
+        "sourceFilesOmitted": 28,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -16675,9 +16675,9 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1051,
-        "mutationRoutes": 1050,
-        "declaredMutationSemantics": 349,
+        "routeCount": 1053,
+        "mutationRoutes": 1052,
+        "declaredMutationSemantics": 351,
         "sourceFileCount": 210,
         "kernelDependencyCount": 180,
         "screenCount": 40,

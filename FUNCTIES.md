@@ -21,9 +21,9 @@ het?**
 | Bedrijfsgenres | **79** in 28 sectoren |
 | Genre-caps (waar de apps op sturen) | **40** |
 | API-routes (uit de router) | **4738** |
-| Kernmodules (`server/kern/**`) | **3246** |
+| Kernmodules (`server/kern/**`) | **3248** |
 | App-pagina's (`public/apps/**.html`) | **317** |
-| Testbestanden | **3550** |
+| Testbestanden | **3553** |
 
 ## De vier werelden
 

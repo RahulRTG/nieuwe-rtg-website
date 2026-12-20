@@ -14,13 +14,22 @@
      gaan pas bij het verzenden mee, en dan alleen naar RTMAIL.
    - Codenaam, nooit een echte naam (privacy by design).
 
-   Dit bestand bezit `zaakpost`; lezen schept niets. */
+   ELKE WIJZIGING STAAT OOK IN EEN GEKETEND JOURNAAL (`zaakpostjournaal`, per
+   codenaam), op de hashketen van het huis (server/lib/keten.js). Toestemming
+   is iets wat je achteraf moet kunnen aantonen: wie een aanmelding stil
+   terugzet of een afmelding weghaalt, breekt de keten op een aanwijsbaar punt.
+   Het journaal is van het lid; een zaak leest het niet. Een herhaling die niets
+   verandert, schrijft ook geen regel.
+
+   Dit bestand bezit `zaakpost` en `zaakpostjournaal`; lezen schept niets. */
 'use strict';
 
 const MAX_PER_LID = 500;
+const MAX_JOURNAAL = 2000;
+const keten = require('../../lib/keten');
 
 module.exports = ({ db, save }) => {
-  const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/aanmelding', bezit: { zaakpost: 'kaart' } });
+  const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/aanmelding', bezit: { zaakpost: 'kaart', zaakpostjournaal: 'kaart' } });
   const { datum } = require('../../lib/klok');
   const nu = () => datum().toISOString();
   const schoon = (t) => String(t == null ? '' : t).trim().slice(0, 80);
@@ -39,6 +48,8 @@ module.exports = ({ db, save }) => {
     const alles = eigen.bak('zaakpost');
     const per = (alles[z] = alles[z] || {});
     per[c] = aan ? { aan: true, op: nu(), af: null } : { ...per[c], aan: false, af: nu() };
+    const jr = eigen.bak('zaakpostjournaal');
+    keten.noteerIn((jr[c] = jr[c] || []), { zaak: z, aan: !!aan, op: aan ? per[c].op : per[c].af }, MAX_JOURNAAL);
     save();
     return { ok: true, aan: !!aan, sinds: aan ? per[c].op : null };
   }
@@ -61,5 +72,12 @@ module.exports = ({ db, save }) => {
     return Object.keys(per).filter((c) => per[c] && per[c].aan).sort();
   }
 
-  return { zet, aanmeldingenVan, aangemeld };
+  /* De stand van het toestemmingsjournaal van een lid: hoeveel regels en of de keten klopt. */
+  function journaalVan(codenaam) {
+    const rij = eigen.kijk('zaakpostjournaal')[schoon(codenaam)] || [];
+    const v = keten.verifieer(rij);
+    return { regels: rij.length, klopt: !!(v && v.ok) };
+  }
+
+  return { zet, aanmeldingenVan, aangemeld, journaalVan };
 };

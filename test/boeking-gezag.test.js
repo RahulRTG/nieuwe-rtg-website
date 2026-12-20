@@ -4,6 +4,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const maakAuth = require('../server/opzet/lid-auth');
+const { STATUS } = require('../server/kern/commercie/contract/vorm');
 function fixture(extra = {}) {
   const sess = { key: 'user-7', tier: 'rtg', account: { id: 7, codename: 'Lid Zeven' } };
   let current = sess, stuk = false;
@@ -39,7 +40,7 @@ test('een tijdens wachten geëindigd contract sluit de oorspronkelijke betaalde 
   let stand = { stand: 'LOOPT' };
   const f = fixture({ contractStandVoor: () => stand });
   assert.equal(f.req.lidAuthority('/api/booking/pay'), true);
-  stand = { stand: 'GEEINDIGD', status: 'geeindigd' };
+  stand = { stand: 'GEEINDIGD', status: STATUS.GEEINDIGD };
   assert.equal(f.sess.tier, 'rtg');
   assert.equal(f.req.lidAuthority('/api/booking/pay'), false);
 });
@@ -75,7 +76,7 @@ test('een verse kopie met dezelfde identiteit werkt, bodyvelden en ontbrekend pa
   for (const pad of [undefined, null, {}, 'booking/pay']) assert.equal(f.req.lidAuthority(pad), false);
 });
 test('al bij ingang naar de basislaag teruggezet lid behoudt eigen annulering', () => {
-  for (const stand of [{ stand: 'GEEINDIGD', status: 'geeindigd' }, { stand: 'ONBEKEND' }]) {
+  for (const stand of [{ stand: 'GEEINDIGD', status: STATUS.GEEINDIGD }, { stand: 'ONBEKEND' }]) {
     const f = fixture({ contractStandVoor: () => stand });
     assert.equal(f.req.session.tier, 'guest');
     assert.equal(f.sess.tier, 'rtg', 'oorspronkelijke sessie blijft ongemoeid');

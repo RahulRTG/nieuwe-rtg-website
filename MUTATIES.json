@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T22:16:11.896Z",
-    "commit": "21baacb22",
+    "op": "2026-12-20T23:32:38.289Z",
+    "commit": "df4cd6d9c",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -13114,6 +13114,13 @@
       "gezakt": 5,
       "geprobeerd": 1
     },
+    "marketing-lokaalmodel-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
     "marketing-ochtend.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13137,6 +13144,14 @@
       "operator": "optie-uit#0",
       "gezakt": 2,
       "geprobeerd": 3
+    },
+    "marketing-proza.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/proza.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
     },
     "marketing-repurposer.test.js": {
       "soort": "puur",

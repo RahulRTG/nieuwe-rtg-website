@@ -1,6 +1,7 @@
 /* BEWIJS: echte tijdelijke SQLite en bestaande Pay/facturatie/collectiepoort.
-   IPC bepaalt de procesvolgorde. Alleen kennisgevingen en de fout-/killgrens
-   zijn doubles; geen HTTP, provider, stroomuitval of productieclusterbewijs. */
+   IPC bepaalt de procesvolgorde. Kennisgevingen, de fout-/killgrens en ongebruikte
+   externe opdrachtregistratie zijn doubles; externe uitvoering weigert expliciet.
+   Geen HTTP, provider, stroomuitval of productieclusterbewijs. */
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { fork } = require('node:child_process');
@@ -79,12 +80,27 @@ async function kind(actie, invoer) {
     findSupplier, bewerkCollectie: poort, bijeen: dbm.bijeen, inBundel: dbm.inBundel,
     keyVanCodenaam: async c => ({ key: KLANT, codename: c }),
     notify() { meldingen++; }, sseToCustomer() { meldingen++; }, sseToSupplier() { meldingen++; } });
+  const teruggangen = new Set(); let externeOpdrachten = 0;
+  const weigerExterneOpdracht = () => {
+    externeOpdrachten++;
+    assert.fail('Deze factuurproef mag geen externe betaalopdracht aanmaken of indienen');
+  };
+  const betaalOpdrachten = {
+    registreerTeruggang(soort, fn) {
+      assert.ok(['pay-uit', 'pay-terug'].includes(soort), 'Alleen de bestaande Pay-teruggangen worden gemonteerd');
+      assert.equal(typeof fn, 'function');
+      assert.equal(teruggangen.has(soort), false, 'Een teruggang wordt eenmaal gemonteerd');
+      teruggangen.add(soort);
+    },
+    maak: weigerExterneOpdracht, dienIn: weigerExterneOpdracht
+  };
   const { pay } = require('../../server/kern/pay')({ db, save: dbm.save, bijeen: dbm.bijeen,
     economischeBoekingEenmaal: dbm.economischeBoekingEenmaal, bewerkCollectie: dbm.bewerkCollectie,
     payBoekingenVoegToe: dbm.payBoekingenVoegToe, crypto, schoon: x => String(x || ''),
     betaal: { AANBIEDER: 'simulatie', async maakBetaling() { throw Error('Geen externe provider in deze proef'); } },
     vrijgave: require('../../scripts/lib/proefvrijgave').proefVrijgave(),
-    keyVanCodenaam: async () => ({ key: KLANT }), sseToCustomer() {}, betaalOpdrachten: {} });
+    keyVanCodenaam: async () => ({ key: KLANT }), sseToCustomer() {}, betaalOpdrachten });
+  assert.deepEqual([...teruggangen].sort(), ['pay-terug', 'pay-uit']);
   const betalen = pay.betaalZaak;
   pay.betaalZaak = (...args) => { payAanroepen++; return betalen(...args); };
   const punten = require('../../server/kern/ervaring/leden/punten')({ db, save: dbm.save, nu: () => new Date().toISOString() });
@@ -126,6 +142,7 @@ async function kind(actie, invoer) {
     db.data.suppliers[0].land = 'DE'; db.data.suppliers[0].name = 'Gewijzigde naam';
     db.data.boekingen[0].service.name = 'Later veranderd'; dbm.save(['suppliers', 'boekingen']);
   }
+  assert.equal(externeOpdrachten, 0, 'Ook een opgevangen fout mag geen externe betaalopdracht verbergen');
   const na = stand(); lezer.close();
   return { antwoord, voor, na, meldingen, payAanroepen };
 }

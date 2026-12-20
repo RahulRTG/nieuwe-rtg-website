@@ -100,6 +100,19 @@
     <p class="ds-meta" id="supStand" role="status"></p>
   </section>
 
+  <section class="ds-sectie" id="pipelineSectie" aria-labelledby="pipelineKop">
+    <h2 class="ds-label" id="pipelineKop">Pipeline</h2>
+    <p class="ds-meta">Voor elke offerte die tien dagen of langer bij de klant ligt, legt een agent een kort opvolgconcept op de balie: zonder korting en zonder druk, met ruimte om nee te zeggen. Na goedkeuren staat het als concept in uw RTMAIL-postvak, met de klant als ontvanger; versturen doet u. Voor een gesprek zet een tweede agent op een rij wat uw zaak van die klant heeft. Er wordt niets over de klant bewaard.</p>
+    <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="pipOpvolg" type="button" data-ds-actie="Offertes opvolgen">Offertes opvolgen</button></div>
+    <p class="ds-meta" id="pipStand" role="status"></p>
+    <form id="pipVoorbereid" class="ds-velden">
+      <label class="ds-veldlabel">Codenaam van de klant
+        <input class="ds-invoer" id="pipKlant" name="klant" type="text" maxlength="60" autocomplete="off" required></label>
+      <div class="ds-handelingen"><button class="ds-knop ds-knop--stil" type="submit" data-ds-actie="Gesprek voorbereiden">Gesprek voorbereiden</button></div>
+    </form>
+    <div id="pipVoorbereiding" role="status"></div>
+  </section>
+
   <section class="ds-sectie" id="vindbaarSectie" aria-labelledby="vindbaarKop">
     <h2 class="ds-label" id="vindbaarKop">Vindbaar in de RTG-browser</h2>
     <p class="ds-meta">Leden vinden uw site op de titel, het adres, de trefwoorden en de beschrijving, in die volgorde. Bezoekcijfers en betaling tellen niet mee. Er wordt geteld wat er gebeurt, nooit wie er zocht.</p>

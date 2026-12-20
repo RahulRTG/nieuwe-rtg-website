@@ -133,6 +133,15 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /op de balie|Niemand wacht op een antwoord/.test(document.querySelector('#supStand').textContent));
     const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => ['gastchat', 'postvak', 'tickets'].includes(v.uitgang));
     assert.ok(sup.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'support verstuurt niets zonder goedkeuring');
+
+    /* Pipeline: opvolgen antwoordt in woorden en zet niets klaar; de voorbereiding zegt wat er niet is */
+    await page.getByRole('button', { name: 'Offertes opvolgen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen offerte ligt 10 dagen/.test(document.querySelector('#pipStand').textContent));
+    const pip = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'offertes');
+    assert.ok(pip.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'pipeline zet niets klaar zonder goedkeuring');
+    await page.getByLabel('Codenaam van de klant').fill('Niemand Hier');
+    await page.getByRole('button', { name: 'Gesprek voorbereiden' }).click();
+    await page.waitForFunction(() => /geen gegevens van Niemand Hier/.test(document.querySelector('#pipVoorbereiding').textContent));
     assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }

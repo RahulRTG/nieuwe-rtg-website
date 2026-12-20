@@ -105,10 +105,10 @@ module.exports = bronnen => Object.freeze({
       if (!z || !z.d) return { error: 'deze zaak heeft nog geen website; maak die eerst in de website-maker' };
       return web.vindbaar.zet(z.d.id, data, wie);
     },
-    mailConcept(code, { onderwerp, tekst } = {}) {
+    mailConcept(code, { onderwerp, tekst, naar } = {}) {
       const schrijf = bronnen.rtmailSchrijf();
       if (!schrijf) return { error: 'RTMAIL is niet beschikbaar' };
-      return schrijf.bewaar(adresVoor('zaak', String(code || '')), { onderwerp, tekst });
+      return schrijf.bewaar(adresVoor('zaak', String(code || '')), naar ? { onderwerp, tekst, naar } : { onderwerp, tekst });
     },
     klanten(code) {
       const d = bronnen.db();

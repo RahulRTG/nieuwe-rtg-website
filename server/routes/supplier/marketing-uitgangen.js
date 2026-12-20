@@ -133,5 +133,18 @@ module.exports = (kern, deuren) => {
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'als eerste reactie op het ticket gezet in Werk OS' };
   };
 
-  return { salon, rtmail: mail, website, facturen, gastchat, postvak, tickets, mailDelen, paginaBlokken };
+  /* Pipeline (MARKETING.md par. 6.2): eerst opnieuw kijken of de offerte nog bij
+     de klant ligt; dan een concept in RTMAIL met de klant als ontvanger.
+     Versturen doet een mens daar. */
+  const offertes = (code, v) => {
+    const o = v.offerte || {};
+    const nog = zaakKanalen.offertes(code).find((x) => x.id === o.id);
+    if (!nog || nog.status !== 'aangeboden') return { error: 'deze offerte ligt niet meer bij de klant; er is niets klaargezet' };
+    const r = zaakKanalen.mailConcept(code, { naar: nog.klant, tekst: v.concept,
+      onderwerp: 'Uw offerte' + (nog.omschrijving ? ': ' + nog.omschrijving : '') });
+    return r.error ? { error: r.error }
+      : { ok: true, uitkomst: 'klaargezet als concept aan ' + nog.klant + ' in het RTMAIL-postvak van de zaak; versturen doet u daar' };
+  };
+
+  return { salon, rtmail: mail, website, facturen, gastchat, postvak, tickets, offertes, mailDelen, paginaBlokken };
 };

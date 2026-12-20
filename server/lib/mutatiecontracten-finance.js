@@ -37,6 +37,20 @@ const CONTRACTEN = {
     waarom: 'De Ticket Answerer legt per gastchat, draad in het zaakpostvak of open Werk OS-ticket waarin de ander het laatste woord heeft een antwoordconcept op de balie. Een gesprek waarvoor al een antwoord wacht, wordt overgeslagen, dus een tweede verzoek maakt geen dubbel. Er gaat pas iets naar de gast bij goedkeuring, en de uitgang kijkt dan opnieuw of er intussen al is geantwoord.',
     bewijs: bewijs('test/marketing-support.test.js 1, 6, 7, 9 en 10, test/marketing-routes.test.js 11 en 12: geen dubbel, niets verstuurd tot goedkeuring, daarna precies dat antwoord langs het kanaal van de vraag'),
     afgetekend: AF
+  },
+  'POST /api/supplier/marketing/pipeline/opvolgen': {
+    mutatieId: 'supplier.marketing.pipeline.opvolgen', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'De Follow-up Writer legt per offerte die tien dagen of langer bij de klant ligt een opvolgconcept op de balie. Een offerte waarvoor al een voorstel wacht of die binnen veertien dagen is opgevolgd, wordt overgeslagen, dus een tweede verzoek maakt geen dubbel. Pas na goedkeuring staat er een concept in RTMAIL, en de uitgang kijkt dan opnieuw of de offerte nog bij de klant ligt.',
+    bewijs: bewijs('test/marketing-pipeline.test.js 1 en 2, test/marketing-routes.test.js 13: geen dubbel, niets klaargezet tot goedkeuring, daarna een concept aan de klant'),
+    afgetekend: AF
+  },
+  'POST /api/supplier/marketing/pipeline/voorbereiding': {
+    mutatieId: 'supplier.marketing.pipeline.voorbereiding', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs('test/marketing-pipeline.test.js 4: lezen schrijft niets; test/marketing-routes.test.js 13'),
+    nagekeken: 'Claude, 2026-12-20: de handler roept alleen pipeline.belvoorbereiding() aan; die leest via zaakKanalen het klantenboek, de offertes en de open facturen van de zaak uit het token, roept geen save() aan en schrijft niets.',
+    afgetekend: AF
   }
 };
 module.exports = Object.assign({}, require('./mutatiecontracten-marketing').CONTRACTEN, CONTRACTEN);

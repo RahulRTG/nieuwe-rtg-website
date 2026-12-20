@@ -17,7 +17,7 @@ module.exports = ({ db, save, crypto, schoon, PERSONAS, findSupplier, ledenPrijs
   leeftijdVan, geborenVan, idGeverifieerd, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
   fooiUit, pasTegoedToe, herstelTegoed, verdienPunten, liveCodename, haversine, pushLive,
   notifySupplier, sseToSupplier, sseToOffice, zorgVoor, zorgMee, zorgContact, keuken,
-  ledenvoordeelVoor, facturatie, pay }) => {
+  ledenvoordeelVoor, facturatie, pay, vakwerk }) => {
 
   const lidSleutels = ['orders', 'boekingen', 'rides', 'punten'];
   const lidSave = (sleutels = lidSleutels) => typeof save.bestaande === 'function'
@@ -87,6 +87,10 @@ function betaalBoekingVoor(session, body) {
     return { status: 409, error: 'Deze boeking is geannuleerd (' + b.status + ') en kan niet opnieuw betaald worden.' };
   if (b.status === 'wacht-op-betaling' && Date.now() - new Date(b.at) > 30 * 60000)
     return { status: 410, error: 'Deze aanvraag is verlopen. Boek opnieuw.' };
+  // HTTP en Rahul activeren via dezelfde eigenaar. Tot de statusmutatie
+  // hieronder zit geen await; dit is nog geen cross-process opslagcontract.
+  const vrij = vakwerk.controleerBetaling(b);
+  if (vrij.error) return vrij;
   // punten-tegoed (RTG legt bij) en spaarpunten
   const kortingB = pasTegoedToe(session.key, b.price || 0);
   if (kortingB) b.puntenKorting = kortingB;

@@ -479,3 +479,160 @@ test('Agenda: gelijktijdige voorafbetalingen activeren hoogstens één klant op 
     api('/api/booking/pay', { ref: proef.boekingen[i].ref }, token)));
   await agendaVoorafUitkomst(proef, antwoorden);
 });
+
+test('Agenda: achterafbetaling telt de eigen actieve aanvraag niet opnieuw als capaciteitsclaim', async () => {
+  const datum = agendaDatum();
+  await agendaUren({ tot: '10:00' });
+  const vraag = await agendaVraag(datum, '09:00');
+  assert.equal(vraag.status, 200);
+  const ref = vraag.body.boeking.ref;
+  assert.equal(vraag.body.boeking.betaalMoment, 'achteraf');
+  assert.equal(vraag.body.boeking.status, 'aangevraagd'); assert.equal(vraag.body.boeking.paid, false);
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, []);
+  const betaald = await api('/api/booking/pay', { ref }, lid);
+  assert.equal(betaald.status, 200); assert.equal(betaald.body.boeking.ref, ref);
+  assert.equal(betaald.body.boeking.status, 'aangevraagd'); assert.equal(betaald.body.boeking.paid, true);
+  assert.deepEqual((await agendaBord()).teBevestigen.filter(b => b.datum === datum).map(b => b.ref), [ref]);
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, []);
+});
+
+for (const grens of ['gesloten zaak', 'geblokkeerde dag']) {
+  test('Agenda: voorafbetaling weigert een inmiddels ' + grens + ' via HTTP zonder boekingswijziging', async () => {
+    const proef = await agendaVoorafTwee();
+    const wijzig = grens === 'gesloten zaak'
+      ? await api('/api/supplier/settings', { ordersOpen: false }, tok.SERENA)
+      : await api('/api/supplier/vak/uren-zet', { blokkeer: proef.datum }, tok.SERENA);
+    assert.equal(wijzig.status, 200);
+    const [voor, bordVoor] = await Promise.all([agendaMijn(), agendaBord()]);
+    const nee = await api('/api/booking/pay', { ref: proef.boekingen[0].ref }, lid);
+    assert.equal(nee.status, 409); assert.ok(nee.body.error); assert.equal(nee.body.boeking, undefined);
+    assert.deepEqual(await agendaMijn(), voor);
+    assert.deepEqual(await agendaBord(), bordVoor);
+  });
+}
+
+test('Agenda: voorafbetaling van een klus zonder uur claimt geen gesloten dagcapaciteit', async () => {
+  const datum = agendaDatum();
+  await agendaUren({ dagen: [false, false, false, false, false, false, false] });
+  const zet = await api('/api/supplier/settings', { opties: { betaalVooraf: true } }, tok.SERENA);
+  assert.equal(zet.status, 200);
+  for (const dag of [undefined, datum]) {
+    const vraag = await agendaVraag(dag, undefined);
+    assert.equal(vraag.status, 200); assert.equal(vraag.body.boeking.status, 'wacht-op-betaling');
+    const betaald = await api('/api/booking/pay', { ref: vraag.body.boeking.ref }, lid);
+    assert.equal(betaald.status, 200);
+    assert.equal(betaald.body.boeking.wanneer, dag || null);
+    assert.equal(betaald.body.boeking.status, 'aangevraagd'); assert.equal(betaald.body.boeking.paid, true);
+  }
+  assert.deepEqual((await agendaSlots(datum)).body.tijden, []);
+});
+
+test('Agenda: betalen van een dienst buiten vakwerk behoudt het eigen boekingsgedrag', async () => {
+  const vraag = await api('/api/booking/request', {
+    supplierCode: 'ORODOR', serviceId: 'j1', date: agendaDatum(), time: '09:15'
+  }, lid);
+  assert.equal(vraag.status, 200); assert.equal(vraag.body.boeking.status, 'wacht-op-betaling');
+  const betaald = await api('/api/booking/pay', { ref: vraag.body.boeking.ref }, lid);
+  assert.equal(betaald.status, 200); assert.equal(betaald.body.boeking.ref, vraag.body.boeking.ref);
+  assert.equal(betaald.body.boeking.status, 'aangevraagd'); assert.equal(betaald.body.boeking.paid, true);
+});
+
+function agendaBetaalFixture() {
+  // De echte lidbetaalfunctie en vakwerkeigenaar, met een geïsoleerde bronlijst
+  // en effectentellers. De drie andere lidacties worden hier niet opgebouwd;
+  // dit is geen opslag-, provider- of multiworkerproef.
+  const effecten = [], datum = dagNa(100);
+  const zaak = { code: 'SERENA', name: 'Agenda-proef', type: 'wellness', settings: { ordersOpen: true },
+    services: [{ id: 'w1', name: 'Behandeling', duurMin: 60, price: 85 }],
+    vakUren: { dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '10:00', capaciteit: 1 } };
+  const boeking = { ref: 'AGENDA-EIGEN', supplierCode: zaak.code, supplierName: zaak.name,
+    customerKey: 'lid:eigen', customerCodename: 'EIGEN', service: { ...zaak.services[0] }, price: 85,
+    wanneer: datum + ' 09:00', betaalMoment: 'vooraf', status: 'wacht-op-betaling', paid: false,
+    at: new Date().toISOString() };
+  const db = { data: { boekingen: [boeking] } };
+  const findSupplier = code => code === zaak.code ? zaak : null;
+  const tel = naam => () => { effecten.push(naam); return 0; };
+  const save = tel('save');
+  const vakwerk = require('../server/kern/vakwerk').maakVakwerk({ db, save, findSupplier,
+    boekingenVanZaak: code => db.data.boekingen.filter(b => b.supplierCode === code), ordersVanZaak: () => [] }).vakwerk;
+  const bestand = path.resolve(__dirname, '../server/kern/lidacties.js');
+  const echtRequire = require('node:module').createRequire(bestand), module = { exports: {} };
+  require('node:vm').runInNewContext(fs.readFileSync(bestand, 'utf8'), { module, Date, require(id) {
+    if (id === '../db') return { boekingMetRef: ref => db.data.boekingen.find(b => b.ref === ref) };
+    if (['./lidacties/bestellen', './lidacties/rekening', './lidacties/ritten'].includes(id)) return () => ({});
+    return echtRequire(id);
+  } }, { filename: bestand });
+  const acties = module.exports({ db, save, findSupplier, vakwerk, liveCodename: () => 'EIGEN',
+    pasTegoedToe: tel('tegoed'), ledenvoordeelVoor: tel('voordeel'), verdienPunten: tel('punten'),
+    zorgContact: tel('contact'), facturatie: { boekMetCodenaam: tel('factuur') },
+    notifySupplier: tel('melding'), sseToSupplier: tel('zaak-sync'), sseToOffice: tel('office-sync') });
+  const session = { key: boeking.customerKey, tier: 'rtg' };
+  return { boeking, zaak, db, vakwerk, datum, effecten, session,
+    betaal: () => acties.betaalBoekingVoor(session, { ref: boeking.ref }) };
+}
+
+const agendaBetaalWeigeringen = [
+  { naam: 'een bezet uur', status: 409, code: 'tijdvak-niet-vrij', wijzig(p) {
+    p.db.data.boekingen.push({ ...p.boeking, ref: 'AGENDA-ANDER', customerKey: 'lid:ander', status: 'aangevraagd', paid: true });
+  } },
+  { naam: 'een gesloten zaak', status: 409, code: 'zaak-gesloten', wijzig(p) { p.zaak.settings.ordersOpen = false; } },
+  { naam: 'een verdwenen zaak', status: 404, code: 'zaak-ontbreekt', wijzig(p) { p.zaak.code = 'VERDWENEN'; } },
+  { naam: 'een verdwenen dienst', status: 404, code: 'dienst-ontbreekt', wijzig(p) { p.zaak.services = []; } },
+  { naam: 'gewijzigde openingstijden', status: 409, code: 'tijdvak-niet-vrij', wijzig(p) {
+    p.zaak.vakUren.van = '10:00'; p.zaak.vakUren.tot = '11:00';
+  } },
+  { naam: 'een inmiddels korter aangeboden dienst', status: 409, code: 'dienstduur-gewijzigd', wijzig(p) {
+    p.boeking.service.duurMin = 120; p.zaak.services[0].duurMin = 120; p.zaak.vakUren.tot = '11:00';
+    assert.deepEqual(p.vakwerk.slots(p.zaak.code, 'w1', p.datum).tijden, ['09:00'], 'de oorspronkelijke lange aanvraag paste');
+    p.zaak.services[0].duurMin = 60; p.zaak.vakUren.tot = '10:00';
+    assert.deepEqual(p.vakwerk.slots(p.zaak.code, 'w1', p.datum).tijden, ['09:00'], 'alleen het kortere aanbod past nu nog');
+  } },
+  { naam: 'een aanvraag ouder dan dertig minuten', status: 410, wijzig(p) {
+    p.boeking.at = new Date(Date.now() - 31 * 60000).toISOString();
+  } },
+  { naam: 'een vreemde eigenaar', status: 404, wijzig(p) { p.session.key = 'lid:ander'; } },
+  { naam: 'een geannuleerde aanvraag', status: 409, wijzig(p) { p.boeking.status = 'geannuleerd'; } }
+];
+for (const grens of agendaBetaalWeigeringen) test('Agenda: betaalactivatie stopt vóór alle effecten bij ' + grens.naam, () => {
+  const p = agendaBetaalFixture();
+  grens.wijzig(p);
+  const voor = structuredClone(p.db.data), zaakVoor = structuredClone(p.zaak);
+  const uit = p.betaal();
+  assert.equal(uit.status, grens.status); assert.ok(uit.error);
+  if (grens.code) assert.equal(uit.code, grens.code);
+  assert.deepEqual(p.db.data, voor); assert.deepEqual(p.zaak, zaakVoor);
+  assert.deepEqual(p.effecten, [], 'geen tegoed, voordeel, punten, contact, save, factuur of melding');
+});
+
+test('Agenda: vrije betaalactivatie voert dezelfde effectentellers uit en herhaling verandert niets', () => {
+  const p = agendaBetaalFixture();
+  p.boeking.at = new Date(Date.now() - 29 * 60000).toISOString();
+  assert.equal(p.betaal().ok, true); assert.equal(p.boeking.status, 'aangevraagd'); assert.equal(p.boeking.paid, true);
+  assert.deepEqual(p.effecten, ['tegoed', 'voordeel', 'punten', 'contact', 'save', 'factuur', 'melding', 'zaak-sync', 'office-sync']);
+  const voor = structuredClone(p.db.data), aantal = p.effecten.length;
+  assert.equal(p.betaal().status, 409);
+  assert.deepEqual(p.db.data, voor); assert.equal(p.effecten.length, aantal);
+});
+
+test('Agenda: betalen van historische achterafdiensten en offertes heractiveert hun status niet', () => {
+  for (const status of ['aangevraagd', 'bevestigd', 'afgerond']) {
+    const p = agendaBetaalFixture();
+    Object.assign(p.boeking, { status, betaalMoment: 'achteraf', wanneer: dagNa(-7) + ' 09:00' });
+    p.boeking.service.id = 'offerte-bestaand'; p.zaak.services = []; p.zaak.settings.ordersOpen = false;
+    const wanneer = p.boeking.wanneer;
+    assert.equal(p.betaal().ok, true); assert.equal(p.boeking.paid, true);
+    assert.equal(p.boeking.status, status); assert.equal(p.boeking.wanneer, wanneer);
+    assert.equal(p.db.data.boekingen.length, 1);
+    assert.equal(p.effecten.filter(e => e === 'factuur').length, 1);
+  }
+});
+
+test('Agenda: ticket huur en charter behouden hun eigen betaalactivatie bij een zaak met vakwerk', () => {
+  for (const kind of ['ticket', 'huur', 'charter']) {
+    const p = agendaBetaalFixture();
+    p.boeking.kind = kind; p.boeking.service.soort = kind;
+    p.boeking.service.id = kind + '-eigen'; p.zaak.services = []; p.zaak.settings.ordersOpen = false;
+    assert.equal(p.betaal().ok, true);
+    assert.equal(p.boeking.status, 'aangevraagd'); assert.equal(p.boeking.paid, true);
+  }
+});

@@ -107,5 +107,25 @@ module.exports = (ctx) => {
     return { ok: true };
   }
 
-  return { uren, urenZet, slots, controleerAanvraag };
+  function controleerBetaling(boeking) {
+    // Betalen van een bestaande achterafdienst activeert geen nieuwe claim.
+    // Ook historische diensten en offertes buiten de catalogus blijven betaalbaar.
+    if (boeking.status !== 'wacht-op-betaling' || ['ticket', 'huur', 'charter'].includes(boeking.kind))
+      return { ok: true };
+    const s = findSupplier(boeking.supplierCode);
+    if (!s) return { status: 404, code: 'zaak-ontbreekt', error: 'Deze zaak bestaat niet (meer).' };
+    if (!genreVan(s)) return { ok: true }; // andere boekingsdomeinen houden hun eigenaar
+    if (s.settings && s.settings.ordersOpen === false)
+      return { status: 409, code: 'zaak-gesloten', error: 'Deze zaak neemt op dit moment geen boekingen aan.' };
+    const dienst = (s.services || []).find(x => x.id === (boeking.service && boeking.service.id));
+    if (!dienst) return { status: 404, code: 'dienst-ontbreekt', error: 'Deze dienst bestaat niet (meer).' };
+    const datum = datumVan(boeking), tijd = tijdVan(boeking);
+    // Het oude tijdsbeslag wordt niet stil verkort tot het huidige aanbod.
+    // Een gewijzigde duur vraagt een nieuwe aanvraag; zonder uur is er geen claim.
+    if (tijd && (boeking.service.duurMin || 60) !== (dienst.duurMin || 60))
+      return { status: 409, code: 'dienstduur-gewijzigd', error: 'De duur van deze dienst is veranderd. Controleer het aanbod en vraag opnieuw aan.' };
+    return controleerAanvraag(s.code, dienst.id, datum, tijd);
+  }
+
+  return { uren, urenZet, slots, controleerAanvraag, controleerBetaling };
 };

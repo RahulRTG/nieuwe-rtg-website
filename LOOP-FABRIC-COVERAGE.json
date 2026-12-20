@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5683,
+    "routes": 5684,
     "mutationContracts": 5554,
     "screens": 329
   },
@@ -4040,6 +4040,7 @@
       "server/kern/experience/broker-evidence.js",
       "server/kern/experience/broker-preview.js",
       "server/kern/experience/volgorde.js",
+      "server/kern/facturatie/loket.js",
       "server/kern/factuurcorrectie-gronden.js",
       "server/kern/factuurcorrectie.js",
       "server/kern/festival/gereed.js",
@@ -16689,7 +16690,7 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1064,
+        "routeCount": 1065,
         "mutationRoutes": 1063,
         "declaredMutationSemantics": 374,
         "sourceFileCount": 210,

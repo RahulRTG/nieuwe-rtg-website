@@ -2,7 +2,7 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-20",
   "gemeten": {
-    "bestanden": 3437,
+    "bestanden": 3440,
     "domeinenTotaal": 822,
     "koopbareVormen": 644,
     "koopbareDomeinen": 138,
@@ -17,12 +17,12 @@
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
-    "optellingen": 133,
+    "optellingen": 134,
     "optelDomeinen": 64,
     "optelCenten": 72,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 56
+    "optelOnbekend": 57
   },
   "envelop": [
     "aantal",
@@ -3009,6 +3009,16 @@
       ]
     },
     {
+      "domein": "kern/facturatie",
+      "plekken": 6,
+      "waar": [
+        "server/kern/facturatie/afwikkeling.js",
+        "server/kern/facturatie/betaalregeling.js",
+        "server/kern/facturatie/creditnota.js",
+        "server/kern/facturatie/herinnering.js"
+      ]
+    },
+    {
       "domein": "kern/mobiliteit",
       "plekken": 6,
       "waar": [
@@ -3026,16 +3036,6 @@
         "server/kern/payroll/journaal-betalen.js",
         "server/kern/payroll/motor-invoer.js",
         "server/kern/payroll/motor.js"
-      ]
-    },
-    {
-      "domein": "kern/facturatie",
-      "plekken": 5,
-      "waar": [
-        "server/kern/facturatie/afwikkeling.js",
-        "server/kern/facturatie/betaalregeling.js",
-        "server/kern/facturatie/creditnota.js",
-        "server/kern/facturatie/herinnering.js"
       ]
     },
     {

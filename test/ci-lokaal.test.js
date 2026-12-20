@@ -326,6 +326,29 @@ test('de gewone ronde kent haar eigen doelen, zodat de keten ze niet dubbel draa
     assert.ok(doelen.has(doel), doel + ' hoort in de gewone ronde te zitten');
 });
 
+/* `gedekt` telt in de bewijsladder als lokaal omdat de Slotsuite dat doel
+   draait. Dan hoort de Slotsuite haar stappen ook dezelfde schone omgeving te
+   geven: eerst ging de hele shell mee, en een DATABASE_URL daarin zette de
+   Beproeving (ronde.yml, sqlite-schaal) hier in de PostgreSQL-modus. */
+test('de Slotsuite geeft haar stappen dezelfde schone omgeving als de lokale keten', () => {
+  const slot = require('../scripts/slotsuite');
+  const shell = { DATABASE_URL: 'postgresql://127.0.0.1:1/uit-de-shell', RTG_VERVAL_VANDAAG: '2099-12-31',
+    NODE_OPTIONS: '--max-old-space-size=64', npm_config_node_options: '--max-old-space-size=65', BANK_RONDE_MS: '50' };
+  const was = Object.fromEntries(Object.keys(shell).map(n => [n, process.env[n]]));
+  try {
+    Object.assign(process.env, shell);
+    const r = slot.draai(process.execPath, ['-e', 'console.log(JSON.stringify(process.env))'], { A11Y_STRICT: '1' });
+    assert.equal(r.ok, true, r.uit);
+    const kind = JSON.parse(r.uit.trim().split('\n').pop());
+    for (const n of Object.keys(shell)) assert.equal(kind[n], undefined, n + ' komt uit de shell en niet uit de stap');
+    assert.equal(kind.A11Y_STRICT, '1', 'wat de stap zet, gaat mee');
+    assert.equal(kind.PATH, process.env.PATH, 'de machine blijft');
+    assert.deepEqual(kind, lokaal.kindOmgeving({ omgeving: { A11Y_STRICT: '1' } }), 'dezelfde omgeving als een poort van de lokale keten');
+  } finally {
+    for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
+  }
+});
+
 test('een opdracht wordt uitgevoerd zonder de shell-omleidingen als argument', () => {
   assert.deepEqual(lokaal.woorden('npm run e2e -- --deel=1/4 2>&1'), ['npm', 'run', 'e2e', '--', '--deel=1/4']);
   assert.deepEqual(lokaal.woorden('git diff --exit-code -- public server scripts'),

@@ -130,10 +130,20 @@ const LAGEN = [
   { id: 'keuring', naam: 'DE KEURING', hard: false, intern: true }
 ];
 
+/* WAT EEN STAP VAN DEZE MACHINE MEEKRIJGT: hetzelfde als een poort van
+   scripts/ci-lokaal.js (kindOmgeving). Daar heet een rij `gedekt` als de
+   Slotsuite zijn doel draait, en scripts/bewijsladder.js telt dat als lokaal.
+   Dat is alleen dezelfde handeling als de shell er hier ook niet in lekt. Eerst
+   gaf deze functie de hele process.env door: een DATABASE_URL in de shell liet
+   de Beproeving (in ronde.yml de sqlite-schaal) hier de PostgreSQL-megamodus
+   nemen (scripts/beproeving.js leest DATABASE_URL), en een RTG_-haak of
+   NODE_OPTIONS ging net zo goed mee. Wat de stap zelf zet (A11Y_STRICT,
+   RTG_TOETSDUUR), gaat mee. De keuring draait in dit proces zelf en valt
+   hierbuiten. */
 function draai(cmd, args, extraEnv) {
   const t0 = Date.now();
   const r = spawnSync(cmd, args, { cwd: WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000, maxBuffer: 256 * 1024 * 1024,
-    env: extraEnv ? { ...process.env, ...extraEnv } : process.env });
+    env: require('./ci-lokaal').kindOmgeving({ omgeving: extraEnv || {} }) });
   const uit = String(r.stdout || '') + String(r.stderr || '');
   return { ok: r.status === 0, code: r.status, uit, ms: Date.now() - t0 };
 }
@@ -376,4 +386,4 @@ function suite() {
 }
 
 if (require.main === module) suite();
-module.exports = { suite, LAGEN };
+module.exports = { suite, LAGEN, draai };

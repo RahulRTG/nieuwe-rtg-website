@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T17:50:34.316Z",
-    "commit": "0482ff238",
+    "op": "2026-12-20T18:12:10.876Z",
+    "commit": "7aa6ae291",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -13049,7 +13049,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5,
+      "gezakt": 6,
       "scherp": "gezakt"
     },
     "marketing-draaiboeken.test.js": {
@@ -13082,6 +13082,14 @@
       "module": "server/kern/marketing/vorm.js",
       "operator": "false->true#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "marketing-kliks.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/kliks.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
       "geprobeerd": 1
     },
     "marketing-ochtend.test.js": {

@@ -185,10 +185,14 @@ function voorzieningStaat(naam, gat, vers) {
   return uit;
 }
 
+/* Dezelfde lezing als scripts/lib/stempel.js (boomStatus): vlaggen die de
+   git-configuratie niet kan overrulen, en geen GIT_-naam uit de shell. Een
+   `status.showUntrackedFiles=no` liet hier een nieuw bestand onzichtbaar, en
+   dan keurde de herleide deltapoort de werkboom. */
 function schoneCheckout(wortel) {
-  const r = spawnSync('git', ['status', '--porcelain'], { cwd: wortel, encoding: 'utf8', timeout: 60000 });
-  if (r.status !== 0) return { schoon: null, bestanden: [] };
-  const bestanden = String(r.stdout || '').split('\n').filter(x => x.trim()).map(x => x.slice(3));
+  const regels = require('./lib/stempel').boomStatus(wortel);
+  if (regels === null) return { schoon: null, bestanden: [] };
+  const bestanden = regels.map(r => r.pad);
   return { schoon: bestanden.length === 0, bestanden };
 }
 
@@ -654,9 +658,8 @@ function draai(rij) {
    Hij ruimt niets op -- soms wil je die uitslag juist bewaren. Hij zegt het,
    en dan beslist een mens. */
 function boomstand() {
-  const r = spawnSync('git', ['status', '--porcelain'], { cwd: WORTEL, encoding: 'utf8', timeout: 60000 });
-  if (r.status !== 0) return null;
-  return new Set(String(r.stdout || '').split('\n').map(s => s.slice(3).trim()).filter(Boolean));
+  const regels = require('./lib/stempel').boomStatus(WORTEL);
+  return regels === null ? null : new Set(regels.map(r => r.pad));
 }
 
 function staart(tekst, n) {

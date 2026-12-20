@@ -116,14 +116,42 @@ function git(args, wortel) {
   } catch (e) { return ''; }
 }
 
-/* `extra` komt er ONGEWIJZIGD bij, voor wat alleen dit instrument weet -- het
-   aantal routes van dat moment, de gebruikte seed, de opstelling. Zie
-   scripts/poortwacht.js, die zijn omgevingsvlaggen meegeeft. */
-function gitRuw(args, wortel) {
+/* DE STAND VAN DE BOOM, ZOALS DE DELTAPOORT HEM ZIET. `git status --porcelain`
+   volgt de configuratie, en `status.showUntrackedFiles=no` (uit de repo, de
+   gebruiker, het systeem of GIT_CONFIG_COUNT/KEY/VALUE in de shell) verbergt
+   dan elk ongetrackt bestand. scripts/deltapoort.js keurt die wel (`git ls-files
+   --others --exclude-standard`), en zo heette een werkboom met een nieuw bestand
+   hier schoon: de herleide deltapoort keurde dan de werkboom en niet de commit,
+   en een register droeg boomVuil: false naast ongetrackte code.
+
+   Daarom expliciete vlaggen, en een vlag wint van de configuratie: elk
+   ongetrackt bestand los (`--untracked-files=all`, ook in een nieuwe map) en
+   elke submodule (`--ignore-submodules=none`). git draait zonder de GIT_-namen
+   van de shell: GIT_CONFIG_* zet configuratie, en GIT_DIR, GIT_WORK_TREE en
+   GIT_INDEX_FILE wijzen een andere boom of index aan dan de wortel; een poort
+   van de lokale keten krijgt ze ook niet mee (scripts/ci-lokaal.js). En `-z`:
+   zonder die vlag zet git een pad met een niet-ASCII-teken tussen
+   aanhalingstekens, en dan herkende isCodePad `"server/é.js"` niet als code.
+   Faalt git, dan null: onbekend is niet schoon. */
+function gitOmgeving() {
+  return Object.fromEntries(Object.entries(process.env).filter(([naam]) => !/^GIT_/i.test(naam)));
+}
+function boomStatus(wortel) {
+  let uit;
   try {
-    return execFileSync('git', args, { cwd: wortel || WORTEL, encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'] });
-  } catch (e) { return ''; }
+    uit = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all', '--ignore-submodules=none'],
+      { cwd: wortel || WORTEL, encoding: 'utf8', env: gitOmgeving(), stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
+  } catch (e) { return null; }
+  const delen = uit.split('\0');
+  const regels = [];
+  for (let i = 0; i < delen.length; i++) {
+    if (!delen[i]) continue;
+    const r = { xy: delen[i].slice(0, 2), pad: delen[i].slice(3) };
+    // Bij een hernoeming of kopie volgt na het nieuwe pad het oude.
+    if (/[RC]/.test(r.xy)) r.oud = delen[++i];
+    regels.push(r);
+  }
+  return regels;
 }
 
 /* Welk script draait hier? process.argv[1] en niet een naam die het instrument
@@ -202,6 +230,9 @@ function sluiting(startPad) {
   return gezien;
 }
 
+/* `extra` komt er ONGEWIJZIGD bij, voor wat alleen dit instrument weet -- het
+   aantal routes van dat moment, de gebruikte seed, de opstelling. Zie
+   scripts/poortwacht.js, die zijn omgevingsvlaggen meegeeft. */
 function stempel(extra, opties) {
   const wortel = opties && opties.wortel ? path.resolve(opties.wortel) : WORTEL;
   const commit = git(['rev-parse', '--short', 'HEAD'], wortel) || null;
@@ -237,20 +268,17 @@ function exactStempel(extra, opties) {
    dit veld moet voorkomen. */
 function vuileBoom(wortel) {
   const root = wortel || WORTEL;
-  /* ONGETRIMD opvragen. `git()` trimt zijn uitvoer, en daarmee verdwijnt de
-     spatie waarmee " M pad" begint -- een vaste positie tellen gaf dan een pad
-     dat een letter miste, en elk gewijzigd codebestand belandde stilzwijgend
-     bij "buiten de code". Precies de kant op die niemand wil. */
-  const status = gitRuw(['status', '--porcelain'], root);
-  if (status === '' && !git(['rev-parse', '--short', 'HEAD'], root)) return null;
-  const regels = status.split('\n').filter(r => r.trim());
+  /* NIET UIT GETRIMDE TEKST TELLEN. `git()` trimt zijn uitvoer, en daarmee
+     verdween de spatie waarmee " M pad" begint -- een vaste positie tellen gaf
+     dan een pad dat een letter miste, en elk gewijzigd codebestand belandde
+     stilzwijgend bij "buiten de code". boomStatus() leest de velden los (`-z`). */
+  const regels = boomStatus(root);
+  if (regels === null || (!regels.length && !git(['rev-parse', '--short', 'HEAD'], root))) return null;
   const code = [], anders = [];
   for (const r of regels) {
-    /* --porcelain: twee tekens status, een spatie, dan het pad. Bij een
-       hernoeming staat er "oud -> nieuw"; dan tellen beide kanten mee. */
-    const pad = r.slice(3);   // XY + spatie; de regel is hier nog ongetrimd
-    const delen = pad.split(' -> ');
-    (delen.some(isCodePad) ? code : anders).push(r.trim());
+    /* Bij een hernoeming tellen beide kanten mee, en de regel zegt "XY oud -> nieuw". */
+    const tekst = (r.xy + ' ' + (r.oud !== undefined ? r.oud + ' -> ' : '') + r.pad).trim();
+    ([r.pad, r.oud].filter(p => p !== undefined).some(isCodePad) ? code : anders).push(tekst);
   }
   return { code, anders };
 }
@@ -401,5 +429,5 @@ function stempelVan(bestand) {
   } catch (e) { return undefined; }   // undefined = het bestand is er niet; null = wel, maar zonder stempel
 }
 
-module.exports = { stempel, exactStempel, eisSchoneBoom, magSchrijven, versheid, vuileBoom, sluiting,
+module.exports = { stempel, exactStempel, eisSchoneBoom, magSchrijven, versheid, vuileBoom, boomStatus, sluiting,
   nuCommit, stempelVan, isCodePad, CODEPADEN, CODE, WORTEL };

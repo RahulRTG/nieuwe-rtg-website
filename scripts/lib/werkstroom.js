@@ -545,7 +545,8 @@ function alleenVerdeeld(opdracht) {
    ongetrackte bestanden (scripts/deltapoort.js). Op een vuile werkboom keurt het
    dan iets wat de keten nooit ziet: een herstel dat alleen in de werkboom staat,
    gaf hier groen op een HEAD die in de keten zakt. Daarom eist de regel ook een
-   schone checkout (scripts/ci-lokaal.js: `git status --porcelain` leeg). */
+   schone checkout (scripts/ci-lokaal.js: geen niet-vastgelegd en geen ongetrackt
+   bestand, gelezen met vlaggen die de git-configuratie niet kan overrulen). */
 const HERLEIDING = Object.freeze([Object.freeze({
   atoom: '${{ github.event.pull_request.base.sha }}',
   waarde: '',

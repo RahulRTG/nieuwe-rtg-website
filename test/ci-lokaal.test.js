@@ -1017,6 +1017,60 @@ test('een schone checkout: geen niet-vastgelegd en geen ongetrackt werk, een gen
   } finally { fs.rmSync(repo, { recursive: true, force: true }); }
 });
 
+/* DE GIT-CONFIGURATIE BEPAALT NIET WAT SCHOON IS. Met `status.showUntrackedFiles
+   no` (uit de repo, of via GIT_CONFIG_* in de shell) zag `git status
+   --porcelain` geen ongetrackt bestand, terwijl de deltapoort het wel keurt: de
+   herleide rij draaide dan en keurde de werkboom. Hetzelfde voor een submodule
+   met `ignore = all`, een GIT_DIR die naar een andere, schone repo wijst, en een
+   codepad met een niet-ASCII-teken (dat zette git tussen aanhalingstekens). */
+test('de stand van de boom volgt de git-configuratie en de GIT_-namen van de shell niet', () => {
+  const { execFileSync } = require('node:child_process');
+  const stempel = require('../scripts/lib/stempel');
+  const maak = () => {
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-gitlezing-'));
+    const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8', env: { ...process.env, GIT_CONFIG_COUNT: '0' } });
+    git('init', '-q'); git('config', 'user.email', 'proef@rtg.invalid'); git('config', 'user.name', 'proef');
+    fs.writeFileSync(path.join(repo, 'a.txt'), 'a\n');
+    git('add', '.'); git('commit', '-q', '-m', 'basis');
+    return { repo, git };
+  };
+  const namen = ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0', 'GIT_DIR'];
+  const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
+  const weg = [];
+  try {
+    for (const n of namen) delete process.env[n];
+    const { repo, git } = maak(); weg.push(repo);
+    const schoon = maak(); weg.push(schoon.repo);
+    git('config', 'status.showUntrackedFiles', 'no');
+    fs.writeFileSync(path.join(repo, 'los.txt'), 'x\n');
+    fs.mkdirSync(path.join(repo, 'server', 'nieuw'), { recursive: true });
+    fs.writeFileSync(path.join(repo, 'server', 'nieuw', 'é.js'), 'x\n');
+    const verwacht = () => {
+      assert.deepEqual(lokaal.schoneCheckout(repo), { schoon: false, bestanden: ['los.txt', 'server/nieuw/é.js'] });
+      assert.deepEqual(stempel.vuileBoom(repo), { code: ['?? server/nieuw/é.js'], anders: ['?? los.txt'] });
+    };
+    verwacht();
+    git('config', '--unset', 'status.showUntrackedFiles');
+    Object.assign(process.env, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'status.showUntrackedFiles', GIT_CONFIG_VALUE_0: 'no' });
+    verwacht();
+    process.env.GIT_DIR = path.join(schoon.repo, '.git');
+    verwacht();
+    for (const n of namen) delete process.env[n];
+    /* Een submodule met gewijzigd werk erin, en de configuratie zegt `ignore = all`. */
+    const sub = maak(); weg.push(sub.repo);
+    const { repo: hoofd, git: hgit } = maak(); weg.push(hoofd);
+    hgit('-c', 'protocol.file.allow=always', 'submodule', 'add', '-q', sub.repo, 'sub');
+    hgit('commit', '-q', '-m', 'met submodule');
+    hgit('config', 'submodule.sub.ignore', 'all');
+    fs.writeFileSync(path.join(hoofd, 'sub', 'a.txt'), 'gewijzigd\n');
+    assert.equal(lokaal.schoneCheckout(hoofd).schoon, false, 'een gewijzigde submodule is geen schone checkout');
+    assert.deepEqual(lokaal.schoneCheckout(hoofd).bestanden, ['sub']);
+  } finally {
+    for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
+    for (const r of weg) fs.rmSync(r, { recursive: true, force: true });
+  }
+});
+
 /* EEN PRODUCENT DIE HIER DRAAIT, OP EEN VUILE CODEBOOM. `activering:vast` stempelt
    ACTIVERING.json dan met boomVuil: true, en `wekkers:vast` weigert daarop met
    exit 1; de keten schrijft op een schone checkout en slaagt. De lezer draait

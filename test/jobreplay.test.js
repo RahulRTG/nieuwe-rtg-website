@@ -155,7 +155,8 @@ const VARIANTEN = {
   'een andere shell': [{ stap: ['      - shell: python', '        run: print(1)'] }, 'replay'],
   'een werkmap buiten de werkruimte': [{ stap: ['      - working-directory: ..', '        run: ls'] }, 'werkmap'],
   'de uitvoer van een andere job': [{ voor: 'a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo a', job: ['    needs: [a]'],
-    env: ['      X: ${{ needs.a.outputs.x }}'] }, 'replay'],
+    env: ['      X: ${{ needs.a.outputs.x }}'] }, 'artefact'],
+  'needs naar een job die er niet is': [{ job: ['    needs: [weg]'] }, 'replay'],
   'een artefact': [{ stap: ['      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16'] }, 'actie'],
   'een matrix': [{ job: ['    strategy:', '      matrix:', '        deel: [1, 2]'] }, 'replay'],
   'macOS': [{ runsOn: 'macos-15' }, 'platform'],
@@ -210,6 +211,26 @@ test('een herspeelbare job draait in het plan als reeks, en alleen met --alle', 
     assert.deepEqual(rijen[0].replay, { reeks: 'f.yml#j', kandidaat: ['inputs.candidate'] }, 'de kandidaat staat bij de rij');
     assert.equal(Object.keys(rijen[0]).includes('replayModel'), false, 'het model reist niet mee in de uitvoer');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* NEEDS EN DE VOORWAARDE VAN DE JOB ZEGGEN WANNEER, NIET WAT. Een job die op
+   de voorpoort wacht en alleen bij een bepaalde uitvoer ervan draait, is
+   herspeelbaar zolang geen stap die uitvoer leest; de replay speelt het geval
+   dat hij draait. */
+test('needs en de voorwaarde van de job zijn een voorwaarde en geen invoer', () => {
+  const voor = 'a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo a';
+  const als = ["    if: needs.a.outputs.mode == 'full' || needs.a.result == 'success'"];
+  for (const wacht of ['    needs: a', '    needs: [a]']) {
+    const tekst = jobTekst(STAP, { voor, job: [wacht].concat(als), aanleiding: 'pull_request' });
+    const m = model(tekst);
+    assert.equal(m.ja, true, wacht + ': ' + m.waarom);
+    const map = fixtureMap(tekst);
+    try {
+      const rijen = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j');
+      assert.deepEqual(rijen.map(r => [r.stand, r.reeks]), [['draait', 'f.yml#j']], wacht);
+    } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  }
+  assert.equal(model(jobTekst(STAP, { voor, job: ['    needs: [a, j]'] })).ja, false, 'een job wacht niet op zichzelf');
 });
 
 /* EEN JOB DRAAIT IN ZIJN GEHEEL OF NIET. Ontbreekt een voorziening van de job
@@ -487,4 +508,95 @@ test('de bewijsladder: lokaal via een replay, met de kandidaat in lokaalNiet', (
   }
   assert.equal(mech.get('scripts/staging-ci-bewijs.js').lokaal, false, 'cargo staat niet in het referentieprofiel (D1): staging draait in de meting niet');
   assert.equal(mech.get('scripts/beproeving-ci-bewijs.js').lokaal, false);
+});
+
+/* ci.yml#adversarial (stap 12). De job wacht op de voorpoort en draait alleen
+   bij diens uitvoer: een voorwaarde, geen invoer. De poort leest de uitkomst
+   van precies de vier proeven ervoor, elk met continue-on-error, en draait
+   ook na een zakker. De checkout heeft geen ref en geen fetch-depth: de keten
+   checkt een commit uit, en die is daar ook de revisie van de werkstroom. Er
+   is dus geen kandidaat die hier een tautologie wordt. */
+const ci = () => W.werkstromen().find(w => w.bestand === 'ci.yml');
+const poortVan = job => job.steps.findIndex(s => typeof s.run === 'string' && /evidence-gate\.js --mode=adversarial/.test(s.run));
+test('ci.yml: adversarial is herspeelbaar, en de poort leest de uitkomst van de vier proeven ervoor', () => {
+  const m = JR.herspeelbaar(ci(), 'adversarial', W.poorten().filter(g => g.werkstroom === 'ci.yml' && g.job === 'adversarial' && g.soort === 'toets'));
+  assert.equal(m.ja, true, m.waarom);
+  assert.deepEqual(m.voorzieningen, []);
+  assert.equal(m.timeoutMs, 40 * 60000);
+  assert.deepEqual([m.stappen[0].soort, m.stappen[0].diepte], ['checkout', 1]);
+  assert.ok(m.stappen.every(s => !s.kandidaat.length), 'geen kandidaat in deze job');
+  const i = m.stappen.findIndex(s => s.soort === 'run' && /evidence-gate\.js --mode=adversarial/.test(s.run));
+  assert.equal(m.stappen[i].als, 'always');
+  const ids = [...m.stappen[i].run.matchAll(/steps\.([\w-]+)\.outcome/g)].map(x => x[1]);
+  const proeven = m.stappen.slice(0, i).filter(s => s.id);
+  assert.deepEqual(ids, proeven.map(s => s.id));
+  assert.equal(ids.length, 4);
+  assert.ok(proeven.every(s => s.soort === 'run' && s.doorgaan), 'elke proef met continue-on-error');
+});
+
+/* DE POORT OORDEELT IN DE REPLAY OP ECHTE UITKOMSTEN. De job hieronder is
+   ci.yml#adversarial met zijn needs, zijn voorwaarde, zijn proef-ids en de
+   tekst van zijn poort, en scripts/evidence-gate.js zelf; alleen de proeven
+   en npm ci zijn exitcodes. Een zakker is failure, en een proef die niet liep
+   (na een zakker zonder continue-on-error) is skipped, en nooit groen. */
+test('ci.yml#adversarial: de poort oordeelt in de replay op echte uitkomsten', () => {
+  const job = ci().doc.jobs.adversarial;
+  const i = poortVan(job);
+  const poort = job.steps[i];
+  const proeven = job.steps.slice(0, i).filter(s => s.id);
+  const namen = [...poort.run.matchAll(/--([\w-]+)=\$\{\{\s*steps\.[\w-]+\.outcome\s*\}\}/g)].map(x => x[1]);
+  assert.equal(namen.length, proeven.length);
+  const wacht = Array.isArray(job.needs) ? '[' + job.needs.join(', ') + ']' : job.needs;
+  const tekst = codes => ['on:', '  pull_request:', 'jobs:',
+    ...[].concat(job.needs).flatMap(n => ['  ' + n + ':', '    runs-on: ubuntu-latest', '    steps:', '      - run: echo ' + n]),
+    '  j:', '    runs-on: ubuntu-latest', '    needs: ' + wacht, '    if: ' + job.if, '    steps:',
+    '      - uses: ' + CHECKOUT, '        with:', '          persist-credentials: false', '      - run: exit ' + (codes.voor || 0),
+    ...proeven.flatMap(s => ['      - id: ' + s.id, '        continue-on-error: ' + s['continue-on-error'], '        run: exit ' + (codes[s.id] || 0)]),
+    '      - if: ' + poort.if, '        run: ' + poort.run].join('\n');
+  const { repo, git, weg } = wegwerpRepo();
+  fs.mkdirSync(path.join(repo, 'scripts'));
+  fs.copyFileSync(path.join(__dirname, '..', 'scripts', 'evidence-gate.js'), path.join(repo, 'scripts', 'evidence-gate.js'));
+  git('add', '.'); git('commit', '-q', '-m', 'poort');
+  const log = uit => { const s = uit.stappen[uit.stappen.length - 1]; return s.log ? fs.readFileSync(s.log, 'utf8') : ''; };
+  try {
+    let { uit } = speel(tekst({}), repo);
+    assert.deepEqual(uit.stappen.map(s => s.outcome), Array(uit.stappen.length).fill('success'));
+    assert.match(log(uit), /adversarial bewijs: aanval, rollen en horizontale isolatie zijn groen/);
+    assert.equal(uit.conclusie, 'success');
+    ({ uit } = speel(tekst({ [proeven[1].id]: 1 }), repo));
+    assert.deepEqual(uit.stappen.slice(2).map(s => [s.outcome, s.conclusion]),
+      [['success', 'success'], ['failure', 'success'], ['success', 'success'], ['success', 'success'], ['failure', 'failure']]);
+    assert.match(log(uit), new RegExp('niet volledig groen: ' + namen[1] + '=failure\n'));
+    ({ uit } = speel(tekst({ voor: 1 }), repo));
+    assert.deepEqual(uit.stappen.slice(1).map(s => s.outcome), ['failure', 'skipped', 'skipped', 'skipped', 'skipped', 'failure']);
+    assert.match(log(uit), new RegExp('niet volledig groen: ' + namen.map(n => n + '=skipped').join(', ') + '\n'), 'niet gedraaid is nooit groen');
+    assert.equal(uit.conclusie, 'failure');
+  } finally { weg(); }
+});
+
+/* IN HET PLAN EN IN DE BEWIJSLADDER. Met --alle draait elke rij van
+   adversarial in de replay, en ladder, rolronde en gluurronde nergens nog eens
+   los; zonder --alle is alles zoals het was. evidence-gate is dan lokaal, maar
+   deels: in lokaalNiet staan precies zijn rijen in de andere jobs (de split-,
+   de modus- en de mergepoort, die needs.* van andere jobs lezen), en geen
+   regel `kandidaat`. */
+test('de bewijsladder: evidence-gate deels lokaal via adversarial, met de rijen van de andere jobs in lokaalNiet', () => {
+  const opties = { alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) };
+  const doelen = ['scripts/ladder.js', 'scripts/rolronde.js', 'scripts/gluurronde.js'];
+  const rijen = lokaal.plan(opties);
+  const adv = rijen.filter(r => r.gat.werkstroom === 'ci.yml' && r.gat.job === 'adversarial');
+  assert.deepEqual([...new Set(adv.map(r => r.stand + ' ' + r.reeks))], ['draait ci.yml#adversarial']);
+  assert.deepEqual(adv.map(r => r.doel), doelen.concat(['scripts/gluurronde.js', 'scripts/evidence-gate.js']));
+  assert.deepEqual(rijen.filter(r => doelen.includes(r.doel) && !r.reeks), [], 'nergens nog eens los');
+  const gewoon = lokaal.plan(Object.assign({}, opties, { alle: false })).filter(r => r.gat.werkstroom === 'ci.yml' && r.gat.job === 'adversarial');
+  assert.deepEqual(gewoon.map(r => [r.doel, r.stand, r.reeks]), adv.map((r, i) => [r.doel, i < 4 ? 'draait' : 'niet-lokaal', undefined]));
+
+  const uit = require('../scripts/bewijsladder').meet();
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/evidence-gate.js');
+  assert.equal(m.lokaal, true);
+  const elders = W.poorten().filter(g => g.doel === 'scripts/evidence-gate.js' && g.soort === 'toets' && g.job !== 'adversarial')
+    .map(g => g.werkstroom + ':' + g.regel).sort();
+  assert.equal(elders.length, 3);
+  assert.deepEqual(m.lokaalNiet.map(x => x.rij).sort(), elders);
+  assert.ok(m.lokaalNiet.every(x => x.soortReden === 'ketenwaarde'), JSON.stringify(m.lokaalNiet.map(x => x.soortReden)));
 });

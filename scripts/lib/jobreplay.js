@@ -24,7 +24,7 @@
    script dat `git log` leest, slaagt dan hier en zakt daar.
 
    WAT HERSPEELBAAR IS (herspeelbaar() hieronder, fail-closed). Een job op
-   ubuntu, zonder matrix, needs, services of container; elke `uses:` een
+   ubuntu, zonder matrix, services of container; elke `uses:` een
    vastgepinde actions/checkout, setup-node, upload-artifact of cache (geen
    download-artifact: dat is een andere job); een checkout van deze repo in de
    wortel, van de commit van de run of de kandidaat (allebei HEAD), met een
@@ -36,6 +36,14 @@
    runner leest. En elk atoom in env, run en de `with` die de replay uitvoert,
    staat in HERLEIDING. Een atoom in NOOIT, of in geen van beide, laat de job
    staan zoals hij was: elke rij houdt zijn eigen stand en reden.
+
+   NEEDS EN DE VOORWAARDE VAN DE JOB ZEGGEN WANNEER, NIET WAT. Ze bepalen of de
+   keten de job draait: na welke jobs, en bij welke uitslag of uitvoer van de
+   voorpoort (ci.yml#adversarial: `if: needs.preflight.outputs.mode == 'full'
+   || ...`). De replay speelt het geval dat hij draait, zoals --alle elke rij
+   draait ongeacht zijn gebeurtenis. Wat een job van een andere job GEBRUIKT,
+   loopt via needs.* in env, run of with (NOOIT) of via download-artifact (geen
+   actie van de replay), en dat laat hem staan.
 
    WAT HIER ANDERS IS, EN DAT STAAT BIJ ELK MECHANISME. De kandidaat is hier
    HEAD, en de workflowrevisie ook: in de keten kan de job kandidaat X meten
@@ -141,7 +149,7 @@ const MET = {
   'cache/restore': ['path', 'key', 'restore-keys', 'enableCrossOsArchive', 'fail-on-cache-miss', 'lookup-only'],
   'cache/save': ['path', 'key', 'enableCrossOsArchive']
 };
-const JOBSLEUTELS = ['name', 'if', 'runs-on', 'timeout-minutes', 'permissions', 'env', 'steps', 'defaults', 'concurrency', 'outputs', 'continue-on-error'];
+const JOBSLEUTELS = ['needs', 'name', 'if', 'runs-on', 'timeout-minutes', 'permissions', 'env', 'steps', 'defaults', 'concurrency', 'outputs', 'continue-on-error'];
 const STAPSLEUTELS = ['name', 'id', 'if', 'run', 'uses', 'with', 'env', 'shell', 'working-directory', 'continue-on-error', 'timeout-minutes'];
 /* De shell zoals de runner hem start (`{0}` is het scriptbestand). Zonder
    `shell:` neemt de runner op Linux `bash -e {0}`, met `shell: bash` de vorm
@@ -164,7 +172,10 @@ function herspeelbaar(ws, jobId, gaten) {
   const nee = (waarom, soortReden) => ({ ja: false, reeks, waarom, soortReden: soortReden || 'replay' });
   if (!job || typeof job !== 'object' || !Array.isArray(job.steps)) return nee('de job heeft geen stappen die hier te lezen zijn');
   const vreemd = Object.keys(job).filter(k => !k.startsWith('__') && !JOBSLEUTELS.includes(k));
-  if (vreemd.length) return nee('de job zet ook ' + vreemd.join(', ') + ' (matrix, needs, services, container of een andere werkstroom), en die speelt de replay niet');
+  if (vreemd.length) return nee('de job zet ook ' + vreemd.join(', ') + ' (matrix, services, container of een andere werkstroom), en die speelt de replay niet');
+  const wacht = job.needs === undefined ? [] : Array.isArray(job.needs) ? job.needs : [job.needs];
+  if (wacht.some(n => typeof n !== 'string' || n === jobId || !Object.prototype.hasOwnProperty.call(ws.doc.jobs, n)))
+    return nee('de job wacht op ' + JSON.stringify(job.needs) + ', en dat is niet een andere job van deze werkstroom');
   if (typeof job['runs-on'] !== 'string' || !/^ubuntu-(?:latest|\d+\.\d+)$/.test(job['runs-on'].trim()))
     return nee('de job draait op ' + JSON.stringify(job['runs-on']) + ' en niet op Linux zoals deze machine', 'platform');
   const defaults = d => (d && d.defaults && d.defaults.run) || {};

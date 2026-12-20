@@ -16693,7 +16693,7 @@
         "routeCount": 1068,
         "mutationRoutes": 1067,
         "declaredMutationSemantics": 378,
-        "sourceFileCount": 211,
+        "sourceFileCount": 210,
         "kernelDependencyCount": 180,
         "screenCount": 40,
         "sourceFiles": [
@@ -16714,7 +16714,7 @@
           "server/routes/journalistiek.js",
           "server/routes/kantoorpakket-formaten.js"
         ],
-        "sourceFilesOmitted": 195,
+        "sourceFilesOmitted": 194,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",

@@ -2,20 +2,13 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-20T17:31:36.646Z",
-  "commit": "b96f4889a",
+  "op": "2026-12-20T17:48:51.774Z",
+  "commit": "bdbc98553",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
-   "ongecommitteInvoer": [
-    "server/lib/mutatiecontracten-finance.js",
-    "server/routes/supplier/marketing-teampost.js",
-    "server/routes/supplier/marketing.js",
-    "server/lib/mutatiecontracten-finance.js",
-    "server/routes/supplier/marketing-teampost.js",
-    "server/routes/supplier/marketing.js"
-   ],
+   "boomVuil": false,
+   "ongecommitteInvoer": [],
    "bestanden": [
     "SCHRIJFANALYSE.json",
     "scripts/lib/bewakers.js",
@@ -2258,7 +2251,9 @@
     "server/kern/marketing/index.js",
     "server/kern/marketing/journaal.js",
     "server/kern/marketing/ochtend.js",
+    "server/kern/marketing/outreach.js",
     "server/kern/marketing/pipeline.js",
+    "server/kern/marketing/research.js",
     "server/kern/marketing/support.js",
     "server/kern/marketing/teampost.js",
     "server/kern/marketing/uitkomst.js",
@@ -3931,6 +3926,7 @@
     "server/lib/mutatiecontracten-beschermzaak-deur.js",
     "server/lib/mutatiecontracten-beschermzaak-op.js",
     "server/lib/mutatiecontracten-beschermzaak.js",
+    "server/lib/mutatiecontracten-buiten.js",
     "server/lib/mutatiecontracten-cadeaukaart.js",
     "server/lib/mutatiecontracten-carriereledger.js",
     "server/lib/mutatiecontracten-civilis-opvang.js",
@@ -4247,6 +4243,7 @@
     "server/opzet/kaartpayout.js",
     "server/opzet/kaartwebhooks.js",
     "server/opzet/kanalentoegang-afdelingen.js",
+    "server/opzet/kanalentoegang-buiten.js",
     "server/opzet/kanalentoegang-post.js",
     "server/opzet/kanalentoegang.js",
     "server/opzet/kantoordeur.js",
@@ -4958,6 +4955,7 @@
     "server/routes/supplier/kassa/verkoop.js",
     "server/routes/supplier/ketenchat.js",
     "server/routes/supplier/keuken.js",
+    "server/routes/supplier/marketing-buiten.js",
     "server/routes/supplier/marketing-teampost.js",
     "server/routes/supplier/marketing-uitgangen.js",
     "server/routes/supplier/marketing.js",
@@ -6608,9 +6606,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5691,
+  "routerRoutes": 5694,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5687,
+  "routerRoutesMetBestand": 5690,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6618,7 +6616,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 772,
+  "alleenRouter": 775,
   "alleenBron": 335,
   "toetsbaarPct": 86.4
  },
@@ -11714,8 +11712,11 @@
   "POST /api/supplier/marketing/finance/herinneringen",
   "POST /api/supplier/marketing/finance/koppelen",
   "POST /api/supplier/marketing/hergebruik",
+  "POST /api/supplier/marketing/outreach/openers",
   "POST /api/supplier/marketing/pipeline/opvolgen",
   "POST /api/supplier/marketing/pipeline/voorbereiding",
+  "POST /api/supplier/marketing/research/briefs",
+  "POST /api/supplier/marketing/research/markt",
   "POST /api/supplier/marketing/support/antwoorden",
   "POST /api/supplier/marketing/support/helpdocs",
   "POST /api/supplier/marketing/teampost",
@@ -41136,7 +41137,7 @@
   {
    "route": "POST /api/supplier/marketing/agent",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 155,
+   "regel": 159,
    "samengesteld": false
   },
   {
@@ -41224,6 +41225,12 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/supplier/marketing/outreach/openers",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 155,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/supplier/marketing/pipeline/opvolgen",
    "bestand": "server/routes/supplier/marketing.js",
    "regel": 126,
@@ -41233,6 +41240,18 @@
    "route": "POST /api/supplier/marketing/pipeline/voorbereiding",
    "bestand": "server/routes/supplier/marketing.js",
    "regel": 130,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/research/briefs",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 157,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/research/markt",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 156,
    "samengesteld": false
   },
   {

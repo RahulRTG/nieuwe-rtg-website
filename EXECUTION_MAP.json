@@ -4,20 +4,13 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T17:31:36.646Z",
-   "commit": "b96f4889a",
+   "op": "2026-12-20T17:48:51.774Z",
+   "commit": "bdbc98553",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
-    "boomVuil": true,
-    "ongecommitteInvoer": [
-     "server/lib/mutatiecontracten-finance.js",
-     "server/routes/supplier/marketing-teampost.js",
-     "server/routes/supplier/marketing.js",
-     "server/lib/mutatiecontracten-finance.js",
-     "server/routes/supplier/marketing-teampost.js",
-     "server/routes/supplier/marketing.js"
-    ],
+    "boomVuil": false,
+    "ongecommitteInvoer": [],
     "bestanden": [
      "SCHRIJFANALYSE.json",
      "scripts/lib/bewakers.js",
@@ -2260,7 +2253,9 @@
      "server/kern/marketing/index.js",
      "server/kern/marketing/journaal.js",
      "server/kern/marketing/ochtend.js",
+     "server/kern/marketing/outreach.js",
      "server/kern/marketing/pipeline.js",
+     "server/kern/marketing/research.js",
      "server/kern/marketing/support.js",
      "server/kern/marketing/teampost.js",
      "server/kern/marketing/uitkomst.js",
@@ -3933,6 +3928,7 @@
      "server/lib/mutatiecontracten-beschermzaak-deur.js",
      "server/lib/mutatiecontracten-beschermzaak-op.js",
      "server/lib/mutatiecontracten-beschermzaak.js",
+     "server/lib/mutatiecontracten-buiten.js",
      "server/lib/mutatiecontracten-cadeaukaart.js",
      "server/lib/mutatiecontracten-carriereledger.js",
      "server/lib/mutatiecontracten-civilis-opvang.js",
@@ -4249,6 +4245,7 @@
      "server/opzet/kaartpayout.js",
      "server/opzet/kaartwebhooks.js",
      "server/opzet/kanalentoegang-afdelingen.js",
+     "server/opzet/kanalentoegang-buiten.js",
      "server/opzet/kanalentoegang-post.js",
      "server/opzet/kanalentoegang.js",
      "server/opzet/kantoordeur.js",
@@ -4960,6 +4957,7 @@
      "server/routes/supplier/kassa/verkoop.js",
      "server/routes/supplier/ketenchat.js",
      "server/routes/supplier/keuken.js",
+     "server/routes/supplier/marketing-buiten.js",
      "server/routes/supplier/marketing-teampost.js",
      "server/routes/supplier/marketing-uitgangen.js",
      "server/routes/supplier/marketing.js",
@@ -6600,7 +6598,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "ebdc9929197ab196",
+  "ROUTEBRON.json": "851326f787fd8fd2",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6682,10 +6680,10 @@
   }
  },
  "telling": {
-  "capabilities": 5580,
+  "capabilities": 5583,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 57,
+  "zonderHerhaalproef": 60,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -68398,7 +68396,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 155,
+    "regel": 159,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68589,6 +68587,19 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/supplier/marketing/outreach/openers",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 155,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/supplier/marketing/pipeline/opvolgen",
    "rol": "",
    "bronregistratie": {
@@ -68607,6 +68618,32 @@
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
     "regel": 130,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/research/briefs",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 157,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/research/markt",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 156,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

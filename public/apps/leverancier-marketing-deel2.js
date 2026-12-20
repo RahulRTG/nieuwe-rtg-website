@@ -1,6 +1,7 @@
 /* Het marketingscherm, deel twee: DE OCHTEND, DE DRAAIBOEKEN, DE REPURPOSER en
    DE VINDBAARHEID IN DE RTG-BROWSER (server/kern/marketing/vindbaar.js) en
-   WAT HET OPLEVERDE (de Post Analyst, server/kern/marketing/analyse.js).
+   WAT HET OPLEVERDE (de Post Analyst, server/kern/marketing/analyse.js) en
+   FINANCE (server/kern/marketing/finance.js).
 
    De ochtend (server/kern/marketing/ochtend.js) is een lezing: hij toont wat
    de balie meestuurt en schrijft niets.
@@ -57,7 +58,7 @@ async function startDraaiboek() {
 
 
 function hergebruikKnop(v) {
-  if (v.status !== 'goedgekeurd' || v.afgeleidVan) return '';
+  if (v.status !== 'goedgekeurd' || v.afgeleidVan || v.factuur) return '';
   return '<div class="ds-handelingen"><button class="ds-knop ds-knop--stil" type="button" data-hergebruik="1" data-ds-actie="Hergebruiken">Hergebruik voor andere uitgangen</button></div>';
 }
 async function hergebruik(knop) {
@@ -102,3 +103,26 @@ async function laadAnalyse() {
     : '<p class="ds-meta">Er is nog niets via de balie naar buiten gegaan.</p>') +
     '<p class="ds-meta">Niet gemeten: ' + a.nietGemeten.map(esc).join('; ') + '.</p>';
 }
+
+/* De Finance-afdeling (server/kern/marketing/finance.js, MARKETING.md par. 6.5).
+   Een knop laat een agent voorstellen op de balie leggen; uitvoeren gebeurt pas
+   bij goedkeuren daar. */
+async function finance(knop, pad, zin) {
+  knop.disabled = true;
+  try {
+    const r = await api(pad, {});
+    $('#finStand').textContent = zin(r);
+    await laadBalie();
+  } catch (e) { $('#finStand').textContent = e.message; } finally { knop.disabled = false; }
+}
+const voorstellen = (n) => n + (n === 1 ? ' voorstel' : ' voorstellen');
+/* Dit deel laadt vóór het hoofdscript; $ en api bestaan pas na DOMContentLoaded. */
+document.addEventListener('DOMContentLoaded', () => {
+if (!$('#finHerinner')) return;
+$('#finHerinner').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/finance/herinneringen',
+  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen nieuwe herinneringen: er is geen vervallen factuur zonder recente herinnering.') +
+    (r.overgeslagen ? ' ' + r.overgeslagen + ' overgeslagen omdat er al een herinnering wacht of net is goedgekeurd.' : '')));
+$('#finKoppel').addEventListener('click', (ev) => finance(ev.currentTarget, '/api/supplier/marketing/finance/koppelen',
+  (r) => (r.gemaakt ? voorstellen(r.gemaakt) + ' op de balie.' : 'Geen nieuwe koppelingen.') +
+    (r.nietEenduidig ? ' ' + r.nietEenduidig + ' betaling' + (r.nietEenduidig === 1 ? ' past' : 'en passen') + ' bij meer dan een factuur; die koppelt u zelf bij Facturen.' : '')));
+});

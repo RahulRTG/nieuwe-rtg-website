@@ -118,6 +118,15 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /2 nieuwe voorstellen liggen op de balie/.test(document.querySelector('#melding').textContent));
     assert.match(await page.locator('#balieStand').textContent(), /2 voorstellen wachten/);
     assert.match(await page.locator('#balie').textContent(), /Formaat: kort bericht \(tot 280 tekens\)/);
+
+    /* Finance: beide agents antwoorden in woorden en voeren niets uit */
+    await page.getByRole('button', { name: 'Herinneringen voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen nieuwe herinneringen/.test(document.querySelector('#finStand').textContent));
+    await page.getByRole('button', { name: 'Betalingen koppelen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen nieuwe koppelingen/.test(document.querySelector('#finStand').textContent));
+    const fin = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'facturen');
+    assert.ok(fin.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'finance voert niets uit zonder goedkeuring');
+    if (fin.length) assert.match(await page.locator('#balie').textContent(), /Finance/);
     assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }

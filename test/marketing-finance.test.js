@@ -116,3 +116,14 @@ test('7. de tekst van een herinnering los, in beide vormen', () => {
   assert.match(t({ nummer: 'F-9', totaal: 10 }, 'je'), /Zou je het bedrag .* Heb je een vraag/);
   assert.deepEqual(V.toets(u, null, 'herinnering'), []);
 });
+
+test('8. een goedgekeurde herinnering wordt niet hergebruikt als marketing', () => {
+  const w = wereld({ open: [F('a', 'F-1', 120, '2026-12-01')] });
+  w.m.finance.herinneringen('ZAAK', NU);
+  const id = w.balie()[0].id;
+  w.m.balie.beslis('ZAAK', { id, actie: 'goedkeuren' }, 'mgr');
+  const r = w.m.repurposer.hergebruik('ZAAK', { id }, 'mgr');
+  assert.equal(r.status, 409);
+  assert.match(r.error, /financevoorstel/);
+  assert.equal(w.balie().length, 1);
+});

@@ -9,13 +9,13 @@ module.exports = (ctx) => {
   const poort = require('./gegevens')(ctx);
 
   // "ja": het openstaande voorstel uitvoeren
-  async function ja({ q, p, klaar, key, codenaam, sess }) {
+  async function ja({ q, p, klaar, key, codenaam, sess, gezag }) {
     if (!/^(ja|yes|ok[eé]?|doe maar|graag|bevestig|akkoord|prima)[.!]?$/i.test(q)) return null;
     const wachtVers = p.wacht && Date.now() - Date.parse(p.wacht.at) < 10 * 60000;
     if (!wachtVers) return klaar('Er staat niets open om te bevestigen. Zeg gerust wat ik moet regelen.');
     const w = p.wacht;
     p.wacht = null;
-    const r = await voerUit(key, codenaam, w, sess);
+    const r = await voerUit(key, codenaam, w, sess, gezag);
     return klaar(r.tekst, r.gedaan);
   }
 

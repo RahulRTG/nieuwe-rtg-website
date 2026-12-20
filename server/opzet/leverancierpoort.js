@@ -92,6 +92,28 @@ module.exports = ({ db, save, crypto, rtgKlok, sessionFor, DEMO, accounts,
     if (typeof markeerHospitalityRequest === 'function')
       markeerHospitalityRequest(req, req.supplier, req.actor);
 
+    // Hergebruik dezelfde poorten wanneer een domein op zijn collectieslot
+    // moest wachten. Geen sessie- of rolgegevens uit de requestbody.
+    const zaakCode = req.supplier.code, staffId = req.actor.staffId ?? null;
+    const lidKey = req.actor.lidKey ?? sess.lidKey ?? null;
+    const lid = req.actor.lid ?? null;
+    const pad = req.path;
+    req.zaakAuthority = (opties = {}) => {
+      try {
+        const nu = token && sessionFor(token);
+        if (!nu || String(nu.code || '').toUpperCase() !== zaakCode) return false;
+        const recht = accounts.controleerStaffSessie(nu);
+        if (!recht.ok || (recht.actor.staffId ?? null) !== staffId ||
+            (recht.actor.lid ?? null) !== lid ||
+            (recht.actor.lidKey ?? nu.lidKey ?? null) !== lidKey ||
+            (opties.manager === true && !recht.actor.manager)) return false;
+        const zaak = findSupplier(zaakCode);
+        if (!zaak || ['geschorst', 'beeindigd'].includes(zaak.partnerStatus) ||
+            !persoonsPoort(zaak, recht.actor).ok) return false;
+        return routepoort.voorZaak(kern.zaakAbonnement, zaakCode, pad, kern.handhavingSchaduw).ok === true;
+      } catch (_) { return false; }
+    };
+
     // Kostencontext op de ZAAKCODE en NA de abonnementspoort (KOSTEN.md par. 6).
     const drager = kostenhaak.drager('zaak', req.supplier.code);
     kostenhaak.meld('verzoek', 1, { drager, pas: 'zaak' });

@@ -338,7 +338,7 @@ function vertraagdeBoekRail() {
     }
   });
   return { sessie, ticket, voorstel, aanroepen, geefBetaalantwoord,
-    start: () => voerUit(sessie.key, 'Eigen Codenaam', voorstel, sessie) };
+    start: () => voerUit(sessie.key, 'Eigen Codenaam', voorstel, sessie, { actueel: () => true }) };
 }
 
 test('Rahul-betaalrail: een betaald-resultaat wacht op de vertraagde boekingbetaling', async () => {

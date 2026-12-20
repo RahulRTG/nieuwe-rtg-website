@@ -16,7 +16,7 @@ module.exports = (ctx) => {
   const handmatigeSpar = require('./gesprek-handmatig');
   /* Het gesprek. Eerst de eigen commando's (onthouden, opvragen, vergeten);
      daarna Claude met het volledige persoonlijke beeld, of de eigen regels. */
-  async function fluisterZeg(key, codenaam, qIn, sess, scherm) {
+  async function fluisterZeg(key, codenaam, qIn, sess, scherm, gezag) {
     const q = String(qIn || '').trim().slice(0, 600);
     if (!q) return { status: 400, error: 'Zeg iets.' };
     if (teSnel(key)) return { status: 429, error: 'Even op adem komen: te veel berichten achter elkaar. Probeer het over een minuutje weer.' };
@@ -105,7 +105,7 @@ module.exports = (ctx) => {
       // en voert uit (met de bevestigingsdrempel voor geld/poolclaims); geeft
       // null terug als geen handler pakt, dan valt dit door naar de AI hieronder.
       // In sparmodus slaan we dit over: dan wil je meedenken, niet iets doen.
-      const gedaan = await intent.doeActie({ q, p, klaar, klaarStil, key, codenaam, sess });
+      const gedaan = await intent.doeActie({ q, p, klaar, klaarStil, key, codenaam, sess, gezag });
       if (gedaan) return gedaan;
     }
 

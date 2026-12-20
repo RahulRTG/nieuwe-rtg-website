@@ -71,6 +71,28 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
       try { res.set('RTG-Contract', 'onbekend'); } catch (e2) { /* de kop is extra */ }
     }
   }
+  // Een interne domeinactie kan na een opslag- of betaalwacht opnieuw toetsen.
+  // De oorspronkelijke identiteit blijft vast, ook bij een gedeeld demo-object.
+  const accountId = sess.account?.id ?? null, verzoekPad = req.path;
+  const codenaam = sess.account?.codename ?? PERSONAS[sessiePas]?.codename ?? null;
+  const verzoekPas = req.session.tier;
+  req.lidAuthority = pad => {
+    if (typeof pad !== 'string' || !pad.startsWith('/api/')) return false;
+    try {
+      const current = resolveSession(token);
+      if (!(current && current.key === sessieKey && current.tier === sessiePas &&
+        (current.account?.id ?? null) === accountId &&
+        (current.account?.codename ?? PERSONAS[current.tier]?.codename ?? null) === codenaam &&
+        (current.account || (DEMO && PERSONAS[current.tier] && current.tier !== 'guest')))) return false;
+      let stand;
+      try { stand = contractStandVoor(current); }
+      catch (_) { stand = lidpoort.onbekend(current.tier, 'storing in de contractpoort'); }
+      const actuelePas = lidpoort.afgedwongen(stand) ? lidpoort.BASIS_TIER : current.tier;
+      return actuelePas === verzoekPas &&
+        !lidBoardUit(sessieKey, lidPadFunctie(verzoekPad)) &&
+        !lidBoardUit(sessieKey, lidPadFunctie(pad));
+    } catch (_) { return false; }
+  };
   /* HET BEZITSBEWIJS (MIJN RTG blok 4), op hetzelfde keelgat als de boardroom
      hierboven en om dezelfde reden: een regel die op een van de 213
      routebestanden moet worden herhaald, staat er over een half jaar op 212.

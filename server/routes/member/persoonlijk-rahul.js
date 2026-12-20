@@ -57,7 +57,8 @@ module.exports = (kern) => {
     const sch = kern.contextDomeinen.scherm(req.session, req.body.context, req.body.q);
     // sessie mee voor doen (reserveren, 24 uur plannen)
     const zeg = (eerst) => fluisterZeg(req.session.key, liveCodename(req.session), req.body.q, req.session,
-      sch.scherm && Object.assign({ stuurEerst: eerst, verduidelijk: sch.verduidelijk }, sch.scherm));
+      sch.scherm && Object.assign({ stuurEerst: eerst, verduidelijk: sch.verduidelijk }, sch.scherm),
+      { actueel: () => typeof req.lidAuthority === 'function' && req.lidAuthority('/api/booking/pay') });
     // een aangewezen object gaat eerst naar de stuurlus, als die er is
     let r = await zeg(!!(stuurLus && sch.aangewezen));
     if (r.error) return res.status(r.status).json({ error: r.error });

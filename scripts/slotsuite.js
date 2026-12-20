@@ -33,6 +33,9 @@
      8  KEURING      het logica-oordeel over het geheel.
      9  RAPPORT      RAPPORT-SLOTSUITE.md: uitslag, wat is opgelost sinds de
                      vorige ronde, wat is nieuw, en de backlog op volgorde.
+   Een laag met `eist` zakt als die voorziening hier ontbreekt: de keten zonder
+   origin/main, de toegankelijkheid zonder browser, de kwalificatie zonder
+   docker of op een vuile boom (WAT EEN LAAG EIST, hieronder).
 
    DRAAIEN:
      node scripts/slotsuite.js            de hele suite (duurt lang; dat hoort)
@@ -102,7 +105,10 @@ const LAGEN = [
      in deze suite. Wat hier niet kan draaien (een artefact uit een andere job,
      een geheim, een ontbrekende postgres) meldt hij als NIET GEDRAAID met de
      reden -- en nooit als groen. Hij slaat over wat de lagen hierboven al doen. */
-  { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true, stappen: [
+  /* origin/main: de deltapoort, het verval, de normbasis en de instroompoort
+     vergelijken met die ref. Zonder hem meldt scripts/ci-lokaal.js ze als NIET
+     GEDRAAID en slaagt de laag toch; nu zakt hij (zie WAT EEN LAAG EIST). */
+  { id: 'keten', naam: 'DE KETEN (wat de CI straks draait)', hard: true, overslaanBijSnel: true, eist: ['gitref:origin/main'], stappen: [
     ['de poorten van de keten', [NODE, ['scripts/ci-lokaal.js']]]
   ] },
   /* A11Y_STRICT=1, en dat is hier geen detail. scripts/a11y.js slaat zichzelf
@@ -113,7 +119,7 @@ const LAGEN = [
      dan zegt een groene slotsuite iets wat niet gemeten is. Ontbreekt de
      browser hier, dan hoort dat een gezakte poort te zijn en geen voetnoot.
      (LAT.md regel 3: een meter zakt als zijn invoer ontbreekt.) */
-  { id: 'a11y', naam: 'DE TOEGANKELIJKHEID', hard: true, stappen: [
+  { id: 'a11y', naam: 'DE TOEGANKELIJKHEID', hard: true, eist: ['browser'], stappen: [
     ['a11y-scan', [NODE, ['scripts/a11y.js'], { A11Y_STRICT: '1' }]]
   ] },
   { id: 'beproeving', naam: 'DE BEPROEVING', hard: true, overslaanBijSnel: true, stappen: [
@@ -123,12 +129,34 @@ const LAGEN = [
      .github/workflows/release-image.yml, in een tijdelijke werkboom op HEAD
      (scripts/kwalificatie.js --lokaal). Hard, want een release die niet kan
      bewijzen dat de geteste bytes de geleverde zijn, is geen release; zonder
-     docker-daemon of met een vuile werkboom zakt hij, en hij slaat niets over. */
-  { id: 'kwalificatie', naam: 'DE RELEASEKWALIFICATIE (image = geteste bytes)', hard: true, overslaanBijSnel: true, stappen: [
+     docker-daemon of met een vuile werkboom zakt hij, en hij slaat niets over.
+     Schoon is hier zonder niet-vastgelegd en zonder ongetrackt werk
+     (kwalificatie.js eisen()), dus allebei de vormen die de keten kent. */
+  { id: 'kwalificatie', naam: 'DE RELEASEKWALIFICATIE (image = geteste bytes)', hard: true, overslaanBijSnel: true,
+    eist: ['docker', 'schone-checkout', 'schone-werkboom'], stappen: [
     ['image en werkboom', [NODE, ['scripts/kwalificatie.js', '--lokaal']]]
   ] },
   { id: 'keuring', naam: 'DE KEURING', hard: false, intern: true }
 ];
+
+/* WAT EEN LAAG EIST (`eist`), en waarom de Slotsuite dat zelf nakijkt.
+
+   scripts/bewijsladder.js telt een voorziening als aanwezig als een harde laag
+   hier haar eist: dat is het referentieprofiel van eigenaarsbesluit D1 (20
+   december 2026). Een rij van de lokale keten die docker, een browser, een
+   schone boom of origin/main vraagt, telt daar dus als lokaal, ook op een
+   machine waar die voorziening nu ontbreekt. Dat is alleen waar als een ronde
+   zonder die voorziening niet kan slagen. Daarom kijkt de Slotsuite voor elke
+   laag met `eist` zelf, met dezelfde peiling als scripts/ci-lokaal.js. Mist er
+   iets, dan zakt de laag en draait er niets van: een lijst die niets afdwingt,
+   liet de ladder een voorziening tellen die de ronde niet had. Dat
+   kwalificatie.js --lokaal en A11Y_STRICT=1 zelf ook zakken, blijft zo; dit is
+   de grendel die niet afhangt van wat een script vandaag nog controleert.
+   PostgreSQL en Redis eist geen laag, en die tellen daar dus niet. */
+function eisNiet(laag, peil) {
+  const staat = peil || require('./ci-lokaal').voorzieningStaat;
+  return (laag.eist || []).map(naam => staat(naam, { opdracht: '' }, true, WORTEL)).filter(s => !s.er).map(s => s.hoe);
+}
 
 /* WAT EEN STAP VAN DEZE MACHINE MEEKRIJGT: hetzelfde als een poort van
    scripts/ci-lokaal.js (kindOmgeving). Daar heet een rij `gedekt` als de
@@ -300,7 +328,10 @@ function schrijfRapport(uitslagen, keuring, gg, gezakt) {
    Alleen draaien als hij zelf wordt aangeroepen. Zonder dit slot start een
    require('./slotsuite') de hele suite, en dat is een valstrik die ik zelf al
    in ben gelopen. */
-function suite() {
+/* `lagen`, `peil` en `rapport: false` zijn er voor de toetsen: een eigen laag,
+   een eigen peiling, en geen RAPPORT-SLOTSUITE.md. Geeft de exitcode terug. */
+function suite(opties) {
+  const o = opties || {};
   const t0 = Date.now();
   console.log('\n' + K.vet + 'DE SLOTSUITE' + K.uit + K.dim + ' -- de laatste die spreekt' + K.uit);
   if (SNEL) console.log(K.geel + '  (snelle modus: de Beproeving wordt overgeslagen)' + K.uit);
@@ -308,10 +339,19 @@ function suite() {
   const uitslagen = [];
   let keuring = null, gezakt = 0;
 
-  for (const laag of LAGEN) {
+  for (const laag of o.lagen || LAGEN) {
     if (ALLEEN && !ALLEEN.includes(laag.id)) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'niet gevraagd' }); continue; }
     if (SNEL && laag.overslaanBijSnel) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'overgeslagen (--snel)' }); continue; }
     kop(laag.naam);
+
+    const mist = eisNiet(laag, o.peil);
+    if (mist.length) {
+      if (laag.hard) gezakt++;
+      console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  de laag eist wat hier ontbreekt, en draait niet:');
+      for (const m of mist) console.log('    ' + K.dim + m + K.uit);
+      uitslagen.push({ naam: laag.naam, ok: false, ms: 0, toelichting: 'ontbreekt: ' + mist.join('; ') });
+      continue;
+    }
 
     if (laag.bouw) {
       const voor = bouwselAfdruk();
@@ -368,7 +408,7 @@ function suite() {
   const gg = keuring ? backlog(keuring.bevindingen, vorig)
     : { backlog: (vorig && vorig.backlog) || [], opgelost: [], nieuw: [], overgenomen: true };
   gg.vorigBestond = !!vorig;
-  schrijfRapport(uitslagen, keuring, gg, gezakt);
+  if (o.rapport !== false) schrijfRapport(uitslagen, keuring, gg, gezakt);
 
   kop('SLOTOORDEEL');
   console.log('  doorlooptijd  : ' + duur(Date.now() - t0));
@@ -382,8 +422,8 @@ function suite() {
       console.log('    - [' + b.soort + '] ' + b.tekst.slice(0, 96) + (b.rondes > 1 ? K.geel + ' (' + b.rondes + 'e ronde open)' + K.uit : ''));
   }
   console.log('');
-  process.exit(gezakt === 0 ? 0 : 1);
+  return gezakt === 0 ? 0 : 1;
 }
 
-if (require.main === module) suite();
-module.exports = { suite, LAGEN, draai };
+if (require.main === module) process.exit(suite());
+module.exports = { suite, LAGEN, draai, eisNiet };

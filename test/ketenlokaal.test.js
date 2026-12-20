@@ -131,6 +131,53 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal draait', () =
   assert.deepEqual(laag.stappen.map(s => s[1][1]), [['scripts/kwalificatie.js', '--lokaal']]);
 });
 
+/* WAT DE SLOTSUITE EIST, TELT DE BEWIJSLADDER ALS AANWEZIG (eigenaarsbesluit
+   D1, 20 december 2026). Dat mag alleen als een ronde zonder die voorziening
+   niet kan slagen. Drie dingen: de eisen staan bij de laag die ze nodig heeft,
+   en die laag is hard; elke eis is een voorziening die een poort van de keten
+   ook vraagt (anders is het een tikfout of een belofte zonder gevolg); en de
+   Slotsuite dwingt ze zelf af, met de peiling van de lokale keten, zonder iets
+   van de laag te draaien. */
+test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die de keten vraagt', () => {
+  const lagen = lagenVanEenProces();
+  const eist = Object.fromEntries(lagen.filter(l => l.eist).map(l => [l.id, l.eist]));
+  assert.deepEqual(eist, { keten: ['gitref:origin/main'], a11y: ['browser'],
+    kwalificatie: ['docker', 'schone-checkout', 'schone-werkboom'] }, 'PostgreSQL en Redis eist nog geen laag');
+  for (const l of lagen.filter(x => x.eist)) assert.equal(l.hard, true, l.id + ' eist iets en is niet hard: dan slaagt de ronde zonder');
+  const gevraagd = new Set(require('../scripts/lib/werkstroom').poorten().flatMap(g => g.voorzieningen || []));
+  for (const naam of Object.values(eist).flat()) assert.ok(gevraagd.has(naam), naam + ' vraagt geen enkele poort van de keten');
+});
+
+test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van de lokale keten', t => {
+  const slot = require('../scripts/slotsuite');
+  assert.equal(typeof slot.eisNiet, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
+  const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
+  for (const laag of slot.LAGEN) assert.deepEqual(slot.eisNiet(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
+  assert.equal(peil.mock.calls.length, 5);
+  assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
+  peil.mock.mockImplementation(() => ({ er: true }));
+  for (const laag of slot.LAGEN) assert.deepEqual(slot.eisNiet(laag), [], laag.id);
+});
+
+test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', () => {
+  const slot = require('../scripts/slotsuite');
+  // Zonder deze grendel zou suite() hieronder op de vorige code de hele ronde draaien.
+  assert.equal(typeof slot.eisNiet, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-eist-'));
+  const rapport = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
+  const voor = fs.readFileSync(rapport, 'utf8');
+  try {
+    const merk = path.join(map, 'gedraaid');
+    const laag = eist => ({ id: 'proef', naam: 'PROEF', hard: true, eist, stappen: [['merk',
+      [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")']]]] });
+    assert.equal(slot.suite({ lagen: [laag(['gitref:origin/rtg-bestaat-hier-nergens'])], rapport: false }), 1, 'de ronde zakt');
+    assert.equal(fs.existsSync(merk), false, 'en van de laag draait niets');
+    assert.equal(slot.suite({ lagen: [laag(['gitref:HEAD'])], rapport: false }), 0);
+    assert.equal(fs.existsSync(merk), true, 'met de voorziening draait de laag gewoon');
+    assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* DE GRENS STAAT IN HET REGISTER, NIET ALLEEN IN DEZE TOETS. Dat kwalificatie
    lokaal draait, mag niet lezen als "lokaal gelijkwaardig": de bewijsladder
    zet bij het mechanisme wat lokaal ontbreekt, telt het apart, en geeft het

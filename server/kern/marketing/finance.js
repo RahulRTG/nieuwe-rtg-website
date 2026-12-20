@@ -29,13 +29,13 @@
    collectie zelf. */
 'use strict';
 const tijdzone = require('../tijdzone');
+const { naarCenten } = require('../geld/eenheid');
 
 const HERHAAL_DAGEN = 14;
 const PER_KEER = 20;
 const DAG = 86400000;
 
 const euro = (n) => '€ ' + (Math.round(Number(n) * 100) / 100).toFixed(2).replace('.', ',');
-const centen = (n) => Math.round(Number(n) * 100);
 
 function herinneringTekst(f, vorm) {
   const u = vorm !== 'je';
@@ -84,7 +84,7 @@ module.exports = ({ dossier, balie, bron }) => {
     const vrij = s.inkomend.filter((b) => !bezet.some((v) => v.factuur.boeking === b.id));
     let gemaakt = 0, nietEenduidig = 0;
     for (const b of vrij) {
-      const zelfde = open.filter((f) => centen(f.totaal) === b.centen);
+      const zelfde = open.filter((f) => naarCenten(f.totaal) === b.centen);
       const oms = String(b.oms || '').toLowerCase();
       const opNummer = zelfde.filter((f) => f.nummer && oms.includes(String(f.nummer).toLowerCase()));
       let f = null, grond = null;

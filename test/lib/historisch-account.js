@@ -25,11 +25,48 @@ module.exports = function historischAccount(dir, invoer, { encKey = process.env.
         if (!opslag.checkpointSqlite()) throw new Error('De verse hoofdopslag is niet gecheckpoint.');
       } else {
         // Bestaande fixtures uitsluitend lezen: load kan een oud schema
-        // migreren. Deze helper is geen herstel- of migratiegereedschap.
+        // migreren. Ook readOnly SQLite kan WAL/SHM aanmaken. Daarom opent
+        // SQLite alleen een eigen kopie, inclusief aanwezige WAL en journal.
+        // Geen immutable: de actuele WAL kan nieuwer zijn dan de hoofdstore.
+        const path = require('node:path'), os = require('node:os');
+        const map = path.dirname(bron.bestand), achtervoegsels = ['', '-wal', '-journal'];
+        const identiteit = s => [s.dev, s.ino].map(String);
+        function stand() {
+          const mapStat = fs.lstatSync(map, { bigint: true });
+          if (!mapStat.isDirectory()) throw new Error('De bronmap is vervangen.');
+          const bestanden = achtervoegsels.map(suffix => {
+            let s;
+            try { s = fs.lstatSync(bron.bestand + suffix, { bigint: true }); }
+            catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+            if (!s.isFile()) throw new Error('Geen gewoon bronbestand: store.db' + suffix);
+            return [...identiteit(s), s.size, s.mtimeNs, s.ctimeNs].map(String);
+          });
+          if (!bestanden[0]) throw new Error('De hoofdstore is verdwenen.');
+          return JSON.stringify({ map: identiteit(mapStat), namen: fs.readdirSync(map).sort(), bestanden });
+        }
+        const vooraf = stand();
+        const inhoud = achtervoegsels.map(suffix => {
+          try { return fs.readFileSync(bron.bestand + suffix); }
+          catch (e) { if (e.code === 'ENOENT' && suffix) return null; throw e; }
+        });
+        function onveranderd() {
+          if (stand() !== vooraf) throw new Error('De opslagbron veranderde tijdens de fixturecontrole.');
+          for (let i = 0; i < achtervoegsels.length; i++)
+            if (inhoud[i] !== null && !fs.readFileSync(bron.bestand + achtervoegsels[i]).equals(inhoud[i]))
+              throw new Error('De opslaginhoud veranderde tijdens de fixturecontrole.');
+          if (stand() !== vooraf) throw new Error('De opslagbron veranderde tijdens de fixturecontrole.');
+        }
+        onveranderd();
         const { DatabaseSync } = require('node:sqlite');
         const kluis = require('./server/kluis');
-        const kv = new DatabaseSync(bron.bestand, { readOnly: true });
+        const kopie = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-historisch-leeskopie-'));
+        let kv;
         try {
+          fs.chmodSync(kopie, 0o700);
+          for (let i = 0; i < achtervoegsels.length; i++) if (inhoud[i] !== null)
+            fs.writeFileSync(path.join(kopie, 'store.db' + achtervoegsels[i]), inhoud[i], { flag: 'wx', mode: 0o600 });
+          onveranderd();
+          kv = new DatabaseSync(path.join(kopie, 'store.db'), { readOnly: true });
           kv.exec('BEGIN');
           const gezond = kv.prepare('PRAGMA quick_check').all();
           if (gezond.length !== 1 || gezond[0].quick_check !== 'ok') throw new Error('De hoofdopslag is beschadigd.');
@@ -59,7 +96,13 @@ module.exports = function historischAccount(dir, invoer, { encKey = process.env.
               throw new Error('Onvolledige auditbron.');
             JSON.parse(kluis.ontsleutel(r.waarde));
           }
-        } finally { kv.close(); }
+        } finally {
+          try { if (kv) kv.close(); }
+          finally { fs.rmSync(kopie, { recursive: true, force: true }); }
+        }
+        // Alleen admissiebewijs voor dit leesmoment, geen slot op de latere
+        // accountmutatie. Bij gelijktijdige bronwijziging geen account maken.
+        onveranderd();
       }
     } catch (e) { throw bron.fout(e); }
     const accounts = require('./server/accounts');

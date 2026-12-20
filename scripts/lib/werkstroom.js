@@ -369,6 +369,8 @@ function voorzieningen(gat, jobBrowser) {
     if (/^REDIS_URL$/.test(sleutel)) uit.add('redis');
   }
   if (jobBrowser) uit.add('browser');
+  // Een herleide waarde brengt haar eigen eis mee (de herleidingstabel hieronder).
+  for (const h of gat.herleiding || []) for (const eis of h.eist) uit.add(eis);
   /* TWEE VOORZIENINGEN DIE UIT DE OPDRACHT ZELF KOMEN. Een `git diff
      --exit-code` meet een SCHONE werkboom -- in de keten is dat de checkout, hier
      is het bijna nooit waar, en hem toch draaien geeft rood voor werk in
@@ -406,6 +408,68 @@ function alleenVerdeeld(opdracht) {
   if (!/\$\{\{/.test(s)) return false;
   if (/\$(?!\{\{)\{?[A-Za-z_]/.test(s)) return false;
   return (s.match(/\$\{\{([^}]*)\}\}/g) || []).every(e => /\{\{\s*matrix\./.test(e));
+}
+
+/* DE HERLEIDINGSTABEL -- gesloten, en met opzet een regel lang.
+
+   Een ketenwaarde blijft een ketenwaarde, behalve waar de keten ZELF een vorm
+   draait waarin die waarde leeg is. `${{ github.event.pull_request.base.sha }}`
+   bestaat alleen onder pull_request; bij push en workflow_dispatch maakt GitHub
+   hem leeg, en dan zoekt scripts/lib/basis.js zelf het aftakpunt van
+   origin/main (ci.yml zegt dat bij de deltapoort ook). Die lege waarde is dus
+   geen verzinsel maar een vorm die de keten zelf draait, en daarom de enige die
+   hier mag. Een berekende sha (merge-base, HEAD) vullen we NIET in: dat is een
+   handeling die de keten nooit doet, ook al levert hij bij een verse origin/main
+   dezelfde basis op.
+
+   Wat er niet onder valt, blijft ketenwaarde: een andere expressie (head.sha,
+   inputs.*, secrets.*, run_id), dezelfde expressie in een samenstelling
+   (`base.sha || github.sha` is onder push de commit zelf), een expressie in de
+   opdracht, een werkstroom zonder push of workflow_dispatch in `on:`, en een
+   stap die achter een `if:` staat, in de stap, de job of een job waar hij op
+   wacht. Hier staat geen evaluator voor GitHub-expressies, dus of die `if:`
+   onder push waar is, valt hier niet te zeggen; dan weigeren we.
+
+   Lokaal is dit de push- en dispatchvorm, NIET de PR-vorm: de keten vergelijkt
+   bij een PR met base.sha en de merge-commit, hier met het aftakpunt van de tak.
+   Een verouderde origin/main geeft een ander aftakpunt. Daarom draagt de rij de
+   vorm in `herleiding`, en noemt scripts/bewijsladder.js hem bij het mechanisme. */
+const HERLEIDING = Object.freeze([Object.freeze({
+  atoom: '${{ github.event.pull_request.base.sha }}',
+  waarde: '',
+  vormen: Object.freeze(['push', 'workflow_dispatch']),
+  eist: Object.freeze(['gitref:origin/main'])
+})]);
+
+/* Draait deze stap onder elke gebeurtenis van de werkstroom? Alleen als er in de
+   stap, de job en alles waar de job op wacht geen `if:` staat. Een `needs` naar
+   een job die er niet is, telt als onbekend en dus als nee. */
+function zonderVoorwaarde(jobs, jobId, stap) {
+  if (stap && stap.if !== undefined) return false;
+  const gezien = new Set();
+  const stapel = [jobId];
+  while (stapel.length) {
+    const id = stapel.pop();
+    if (gezien.has(id)) continue;
+    gezien.add(id);
+    const job = jobs[id];
+    if (!job || typeof job !== 'object' || job.if !== undefined) return false;
+    stapel.push(...(Array.isArray(job.needs) ? job.needs : job.needs ? [job.needs] : []));
+  }
+  return true;
+}
+
+/* Welke omgevingswaarden van dit gat de tabel herleidt. Leeg als er iets is dat
+   hem uitsluit; dan blijft elke `${{` gewoon ketenwaarde. */
+function herleidingVan(ws, jobs, jobId, stap, env, opdracht) {
+  if (KETENWAARDE.test(opdracht) || !zonderVoorwaarde(jobs, jobId, stap)) return [];
+  const uit = [];
+  for (const [naam, waarde] of Object.entries(env)) {
+    const regel = HERLEIDING.find(h => h.atoom === waarde);
+    const vorm = regel ? regel.vormen.filter(v => (ws.aanleiding || []).includes(v)) : [];
+    if (vorm.length) uit.push({ naam, atoom: regel.atoom, waarde: regel.waarde, vorm: vorm.join('/'), eist: [...regel.eist] });
+  }
+  return uit;
 }
 
 function werkstromen(map) {
@@ -484,11 +548,16 @@ function poortenVanDoc(ws) {
           voorwaarde: typeof stap.if === 'string' ? stap.if : ''
         };
         if (soort === 'toets' && GEEN_POORT.includes(doel)) gat.soort = 'inrichting';
+        /* De YAML-omgeving blijft zoals hij er staat; wat de tabel herleidt,
+           staat ernaast en komt pas in stapOmgeving() in de plaats. */
+        gat.herleiding = herleidingVan(ws, jobs, jobId, stap, gat.env, opdracht);
+        const herleid = new Set(gat.herleiding.map(h => h.naam));
         gat.voorzieningen = gat.soort === 'toets' ? voorzieningen(gat, browser) : [];
         gat.artefact = artefact;
         gat.actieUitvoer = [...actieUitvoer].find(pad => actiepadGebruikt(gat, pad)) || null;
         const envWaarden = Object.values(gat.env);
-        const onopgelosteOmgeving = envWaarden.some(v => typeof v === 'string' && /\$\{\{/.test(v));
+        const onopgelosteOmgeving = Object.entries(gat.env)
+          .some(([k, v]) => !herleid.has(k) && typeof v === 'string' && /\$\{\{/.test(v));
         gat.geheim = envWaarden.some(v => typeof v === 'string' && GEHEIM.test(v));
         /* De lokale ronde meet juist ook poorten die GitHub conditioneel
            kiest. Alleen hun ONOPGELOSTE invoer maakt de handeling anders; de
@@ -537,13 +606,17 @@ function oordeel(gat) {
 /* De omgevingsvariabelen die de STAP zelf zet en die hier ook betekenis
    hebben. Een waarde uit de keten (`${{ ... }}`) hoort daar niet bij: die
    bestaat op deze machine niet, en hem letterlijk doorgeven zou een poort op
-   een verzonnen waarde laten draaien. */
+   een verzonnen waarde laten draaien. De enige uitzondering is wat de
+   herleidingstabel herleidt, en dan met de waarde die de keten zelf geeft:
+   leeg, en aanwezig, want leeg is iets anders dan afwezig. */
 function stapOmgeving(gat) {
   const uit = {};
+  const herleid = new Map((gat.herleiding || []).map(h => [h.naam, h.waarde]));
   for (const [k, v] of Object.entries(gat.env || {}))
-    if (typeof v === 'string' && !/\$\{\{/.test(v)) uit[k] = v;
+    if (herleid.has(k)) uit[k] = herleid.get(k);
+    else if (typeof v === 'string' && !/\$\{\{/.test(v)) uit[k] = v;
   return uit;
 }
 
 module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan,
-  werkstromen, poorten, poortenVan, oordeel, alleenVerdeeld, stapOmgeving, INRICHTING, GEEN_POORT, MAP, WORTEL };
+  werkstromen, poorten, poortenVan, oordeel, alleenVerdeeld, stapOmgeving, HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };

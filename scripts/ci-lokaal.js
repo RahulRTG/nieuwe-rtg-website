@@ -392,6 +392,14 @@ function staart(tekst, n) {
     .filter(s => s.trim()).slice(-(n || 12)).join('\n');
 }
 
+/* Een herleide rij zegt in welke vorm hij hier draait: de waarde die de keten
+   zelf bij push of workflow_dispatch geeft, en niet die van een pull request. */
+function vormTekst(rij) {
+  const h = (rij.gat && rij.gat.herleiding) || [];
+  return h.length ? '  (herleid, de ' + h[0].vorm + '-vorm: ' +
+    h.map(x => x.naam + '=' + JSON.stringify(x.waarde)).join(', ') + ')' : '';
+}
+
 function toon(rijen) {
   let werkstroom = null;
   for (const rij of rijen) {
@@ -407,7 +415,7 @@ function toon(rijen) {
     const kleur = rij.stand === 'draait' ? K.groen
       : rij.stand === 'niet-lokaal' || rij.stand === 'voorziening' ? K.geel : K.dim;
     console.log('  ' + rij.naam.padEnd(26) + kleur + label.padEnd(14) + K.uit + K.dim +
-      (rij.waarom || rij.opdracht + (rij.herleid ? '  (de keten verdeelt dit)' : '')) + K.uit);
+      (rij.waarom || rij.opdracht + (rij.herleid ? '  (de keten verdeelt dit)' : '') + vormTekst(rij)) + K.uit);
   }
 }
 
@@ -435,7 +443,8 @@ function ronde() {
 
   if (JSONUIT) {
     console.log(JSON.stringify({ poorten: rijen.map(r => ({ werkstroom: r.gat.werkstroom, regel: r.gat.regel,
-      job: r.gat.job, naam: r.naam, doel: r.doel, opdracht: r.opdracht, stand: r.stand, waarom: r.waarom })),
+      job: r.gat.job, naam: r.naam, doel: r.doel, opdracht: r.opdracht, stand: r.stand, waarom: r.waarom,
+      herleiding: (r.gat.herleiding || []).length ? r.gat.herleiding : undefined })),
       zonderLokaleVorm: extern }, null, 2));
     return 0;
   }
@@ -475,7 +484,7 @@ function ronde() {
     const r = draai(rij);
     gedraaid++;
     boek.poorten[rij.sleutel] = { ms: r.ms, uitslag: r.ok ? 'staat' : 'gezakt', gemeten: new Date().toISOString(), opdracht: rij.opdracht };
-    console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
+    console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + vormTekst(rij) + K.uit);
     if (!r.ok) {
       gezakt++;
       console.log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);

@@ -160,13 +160,13 @@ function metWegwerpRepo(doe) {
     git('init', '-q', '-b', 'main');
     git('config', 'user.email', 'ijking@rtg.test');
     git('config', 'user.name', 'ijking');
-    return doe({ map, git, schrijf,
-      draai: (...extra) => {
-        const r = cp.spawnSync(process.execPath, [POORT, ...extra], {
-          cwd: map, encoding: 'utf8', env: { ...process.env, RTG_DELTA_WORTEL: map }
-        });
-        return { code: r.status, uit: (r.stdout || '') + (r.stderr || '') };
-      } });
+    const draaiMet = (omgeving, ...extra) => {
+      const r = cp.spawnSync(process.execPath, [POORT, ...extra], {
+        cwd: map, encoding: 'utf8', env: { ...process.env, RTG_DELTA_WORTEL: map, ...omgeving }
+      });
+      return { code: r.status, uit: (r.stdout || '') + (r.stderr || '') };
+    };
+    return doe({ map, git, schrijf, draaiMet, draai: (...extra) => draaiMet({}, ...extra) });
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 }
 
@@ -321,5 +321,45 @@ test('een uitzondering met geldige datum opent de poort, een verlopen uitzonderi
     uitz('2000-01-01');
     assert.equal(draai('--basis', basis).code, 1,
       'een VERLOPEN uitzondering telt niet meer -- anders is een uitzondering gewoon een tweede norm');
+  });
+});
+
+/* DE LEGE BASIS IS HET AFTAKPUNT, EN DAAROM MAG scripts/ci-lokaal.js HEM LEEG
+   DOORGEVEN. Bij push en workflow_dispatch maakt de keten RTG_BASIS leeg
+   (`${{ github.event.pull_request.base.sha }}` bestaat dan niet), en dan zoekt
+   de poort zelf het aftakpunt van origin/main. scripts/lib/werkstroom.js herleidt
+   de ci.yml-stap naar precies die lege waarde, en vult geen berekende sha in.
+   Deze proef houdt vast dat leeg en het aftakpunt met de hand dezelfde basis en
+   dezelfde bevindingen geven -- en dat leeg ook echt het aftakpunt neemt, en niet
+   stil iets anders (de top van origin/main, of HEAD): de basisregel noemt de sha. */
+test('een lege RTG_BASIS keurt tegen hetzelfde aftakpunt als de merge-base met de hand', () => {
+  metWegwerpRepo(({ git, schrijf, draaiMet }) => {
+    schrijf('leesmij.md', 'grondslag\n');
+    git('add', '-A'); git('commit', '-qm', 'grondslag');
+    const aftak = git('rev-parse', 'HEAD').trim();
+    git('checkout', '-qb', 'tak');
+    schrijf('public/apps/fout.html', '<b style="color:red">a</b>');
+    git('add', '-A'); git('commit', '-qm', 'werk op de tak');
+    /* De hoofdlijn loopt intussen door: dan is de top van origin/main NIET het
+       aftakpunt, en ziet een poort die de top zou nemen een ander verschil. */
+    git('checkout', '-q', 'main');
+    schrijf('public/apps/later.html', '<i style="x"></i>');
+    git('add', '-A'); git('commit', '-qm', 'verder op main');
+    git('update-ref', 'refs/remotes/origin/main', git('rev-parse', 'HEAD').trim());
+    git('checkout', '-q', 'tak');
+    assert.equal(git('merge-base', 'HEAD', 'origin/main').trim(), aftak);
+
+    const basisRegel = uit => (uit.split('\n').find(r => /basis: /.test(r)) || '').replace(/\x1b\[[0-9;]*m/g, '');
+    const zonderBasis = uit => uit.split('\n').filter(r => !/basis: /.test(r)).join('\n');
+    for (const fase of ['zakt', 'groen']) {
+      if (fase === 'groen') schrijf('public/apps/fout.html', '<b class="rood">a</b>');
+      const leeg = draaiMet({ RTG_BASIS: '' }, '--toon');
+      const hand = draaiMet({ RTG_BASIS: aftak }, '--toon');
+      assert.equal(leeg.code, fase === 'zakt' ? 1 : 0, leeg.uit);
+      assert.equal(leeg.code, hand.code, fase);
+      assert.match(basisRegel(leeg.uit), new RegExp('basis: ' + aftak.slice(0, 12) + ' \\(aftakpunt van origin/main\\)'));
+      assert.match(basisRegel(hand.uit), new RegExp('basis: ' + aftak.slice(0, 12) + ' \\(meegegeven\\)'));
+      assert.equal(zonderBasis(leeg.uit), zonderBasis(hand.uit), fase + ': dezelfde bevindingen');
+    }
   });
 });

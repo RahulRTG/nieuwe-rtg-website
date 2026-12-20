@@ -466,6 +466,116 @@ test('een lege DATABASE_URL of REDIS_URL vraagt geen voorziening', () => {
 });
 
 /* ============================================================================
+   DE HERLEIDING: EEN WAARDE DIE DE KETEN ZELF LEEG GEEFT, EN NIETS ANDERS
+
+   `${{ github.event.pull_request.base.sha }}` is bij push en workflow_dispatch
+   leeg; dan zoekt scripts/lib/basis.js zelf het aftakpunt. Alleen die ene
+   expressie, alleen als hele waarde in de omgeving, alleen in een werkstroom die
+   een van die twee gebeurtenissen kent, en alleen zonder `if:` ervoor. Al het
+   andere blijft ketenwaarde, en er wordt nooit een sha ingevuld.
+   ========================================================================== */
+const BASIS_SHA = '${{ github.event.pull_request.base.sha }}';
+function basisGat(env, opties) {
+  const o = opties || {};
+  return W.poortenVan('fixture.yml', [
+    'on:', ...(o.on || ['  push:', '    branches: [ main ]']),
+    'jobs:',
+    ...(o.voor || []),
+    '  keur:', ...(o.jobRegels || []), '    steps:',
+    '      - run: ' + (o.opdracht || 'node scripts/check.js'),
+    ...(o.stapIf ? ['        if: ' + o.stapIf] : []),
+    '        env:', ...Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)
+  ].join('\n')).find(g => g.job === 'keur');
+}
+
+test('de herleidingstabel is gesloten: een regel, en zijn waarde is leeg en nooit een sha', () => {
+  assert.deepEqual(W.HERLEIDING.map(h => [h.atoom, h.waarde, [...h.vormen], [...h.eist]]),
+    [[BASIS_SHA, '', ['push', 'workflow_dispatch'], ['gitref:origin/main']]]);
+  assert.ok(Object.isFrozen(W.HERLEIDING) && W.HERLEIDING.every(h => Object.isFrozen(h)));
+  assert.throws(() => W.HERLEIDING.push({ atoom: '${{ github.sha }}', waarde: 'HEAD' }), TypeError);
+});
+
+test('alleen de exacte base.sha wordt herleid; elke andere ketenwaarde blijft keten', () => {
+  const herleid = basisGat({ RTG_BASIS: BASIS_SHA });
+  assert.equal(W.oordeel(herleid).lokaal, true);
+  assert.deepEqual(herleid.herleiding.map(h => [h.naam, h.waarde, h.vorm]), [['RTG_BASIS', '', 'push']]);
+  assert.deepEqual(W.stapOmgeving(herleid), { RTG_BASIS: '' }, 'aanwezig en leeg, zoals de keten hem geeft');
+  assert.equal(herleid.env.RTG_BASIS, BASIS_SHA, 'de YAML-omgeving zelf blijft wat er staat');
+
+  for (const [waarde, reden] of [
+    ['${{ github.event.pull_request.head.sha }}', 'ketenwaarde'],
+    ['${{github.event.pull_request.base.sha}}', 'ketenwaarde'],
+    ['${{ github.event.pull_request.base.sha || github.sha }}', 'ketenwaarde'],
+    ['x${{ github.event.pull_request.base.sha }}', 'ketenwaarde'],
+    ['${{ github.event.merge_group.base_sha }}', 'ketenwaarde'],
+    ['${{ inputs.basis }}', 'ketenwaarde'],
+    ['${{ github.run_id }}', 'ketenwaarde'],
+    ['${{ github.sha }}', 'ketenwaarde'],
+    ['${{ secrets.BASIS }}', 'geheim']
+  ]) {
+    const gat = basisGat({ RTG_BASIS: waarde });
+    assert.equal(W.oordeel(gat).soortReden, reden, waarde);
+    assert.deepEqual(gat.herleiding, [], waarde);
+    assert.deepEqual(W.stapOmgeving(gat), {}, waarde + ' gaat niet mee, ook niet leeg');
+  }
+  /* Een herleide waarde naast een die het niet is: de stap blijft keten. */
+  const gemengd = basisGat({ RTG_BASIS: BASIS_SHA, RTG_KANDIDAAT: '${{ inputs.candidate }}' });
+  assert.equal(W.oordeel(gemengd).soortReden, 'ketenwaarde');
+  /* En in de opdracht zelf is het geen omgevingswaarde maar een argument. */
+  const inOpdracht = basisGat({ RTG_BASIS: BASIS_SHA }, { opdracht: 'node scripts/check.js --basis=' + BASIS_SHA });
+  assert.equal(W.oordeel(inOpdracht).soortReden, 'ketenwaarde');
+  assert.deepEqual(inOpdracht.herleiding, []);
+});
+
+test('de herleiding vraagt een gebeurtenis waarin de keten de waarde zelf leeg geeft, zonder if ervoor', () => {
+  for (const on of [['  pull_request:'], ['  schedule:', "    - cron: '0 3 * * *'"], ['  workflow_call:'],
+    ['  workflow_run:', '    workflows: [CI]']]) {
+    const gat = basisGat({ RTG_BASIS: BASIS_SHA }, { on });
+    assert.equal(W.oordeel(gat).soortReden, 'ketenwaarde', on[0]);
+    assert.deepEqual(gat.herleiding, [], on[0]);
+  }
+  const dispatch = basisGat({ RTG_BASIS: BASIS_SHA }, { on: ['  pull_request:', '  workflow_dispatch:'] });
+  assert.equal(W.oordeel(dispatch).lokaal, true);
+  assert.equal(dispatch.herleiding[0].vorm, 'workflow_dispatch', 'de vorm is wat de werkstroom kent');
+
+  const voorwaarde = [
+    { stapIf: "github.event_name == 'pull_request'" },
+    { jobRegels: ['    if: always()'] },
+    { jobRegels: ['    needs: plan'], voor: ['  plan:', "    if: github.event_name == 'pull_request'", '    steps:', '      - run: npm ci'] },
+    { jobRegels: ['    needs: [ bestaat-niet ]'] }
+  ];
+  for (const opties of voorwaarde) {
+    const gat = basisGat({ RTG_BASIS: BASIS_SHA }, opties);
+    assert.equal(W.oordeel(gat).soortReden, 'ketenwaarde', JSON.stringify(opties));
+    assert.deepEqual(gat.herleiding, [], JSON.stringify(opties));
+  }
+  const zonder = basisGat({ RTG_BASIS: BASIS_SHA },
+    { jobRegels: ['    needs: plan'], voor: ['  plan:', '    steps:', '      - run: npm ci'] });
+  assert.equal(W.oordeel(zonder).lokaal, true, 'een needs zonder if verandert niets');
+});
+
+test('een herleide rij eist origin/main, en geeft de lege waarde door over die van de shell heen', t => {
+  const gat = basisGat({ RTG_BASIS: BASIS_SHA });
+  assert.deepEqual(gat.voorzieningen, ['gitref:origin/main']);
+  const stub = t.mock.method(W, 'poorten', () => [gat]);
+  const was = process.env.RTG_BASIS;
+  try {
+    const [rij] = lokaal.plan({ gedekt: new Set(), alle: true });
+    const heeft = require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
+      { cwd: path.join(__dirname, '..') }).status === 0;
+    assert.equal(rij.stand, heeft ? 'draait' : 'voorziening');
+    if (!heeft) assert.match(rij.waarom, /origin\/main/);
+    assert.equal(rij.herleid, false, 'geen matrixvertaling: de opdracht blijft wat er staat');
+    assert.equal(rij.opdracht, 'node scripts/check.js');
+    process.env.RTG_BASIS = 'abc1234';
+    assert.equal(lokaal.kindOmgeving(rij).RTG_BASIS, '', 'de shell van de ontwikkelaar wint niet van de stap');
+  } finally {
+    stub.mock.restore();
+    if (was === undefined) delete process.env.RTG_BASIS; else process.env.RTG_BASIS = was;
+  }
+});
+
+/* ============================================================================
    DE ECHTE WERKSTROMEN
    ========================================================================== */
 test('elke opdracht in de echte keten is herkend, en elk doel bestaat', () => {
@@ -504,6 +614,37 @@ test('de beproeving-job: zes poorten draaien hier, de commitbinding blijft in de
      lezen, dus hij staat ervoor. */
   const plek = doel => rijen.findIndex(r => r.doel === doel);
   assert.ok(plek('scripts/activering.js') < plek('scripts/wekkers.js'));
+});
+
+/* T4, ZELFDE HANDELING. Een herleide rij in de echte keten draait de opdracht
+   zoals de YAML hem schrijft, met dezelfde omgevingssleutels; alleen de waarde
+   van het herleide atoom is vervangen, door de lege waarde. De YAML wordt hier
+   zelf gelezen en niet via scripts/lib/werkstroom.js samengevoegd, zodat een
+   fout in die samenvoeging hier zichtbaar wordt. */
+test('een herleide rij in de echte keten: zelfde argv, zelfde sleutels, alleen het atoom leeg', () => {
+  const rijen = lokaal.plan({ alle: true, gedekt: new Set() }).filter(r => (r.gat.herleiding || []).length);
+  assert.ok(rijen.some(r => r.gat.werkstroom === 'ci.yml' && r.doel === 'scripts/deltapoort.js'),
+    'de deltapoort van ci.yml hoort herleid te zijn');
+  for (const rij of rijen) {
+    const plek = rij.gat.werkstroom + ':' + rij.gat.regel;
+    const doc = W.ontleed(fs.readFileSync(path.join(W.MAP, rij.gat.werkstroom), 'utf8'));
+    const job = doc.jobs[rij.gat.job];
+    const stap = job.steps.find(s => s.__regel === rij.gat.regel);
+    assert.ok(stap && stap.run.includes(rij.opdracht), plek + ': de opdracht staat zo in de YAML');
+    assert.deepEqual(lokaal.woorden(rij.opdracht), lokaal.woorden(rij.gat.opdracht), plek);
+    assert.equal(rij.herleid, false, plek + ': geen matrixvertaling');
+    const yaml = Object.assign({}, doc.env || {}, job.env || {}, stap.env || {});
+    assert.deepEqual(Object.keys(rij.omgeving).sort(), Object.keys(yaml).sort(), plek + ': dezelfde sleutels');
+    const atomen = new Set(rij.gat.herleiding.map(h => h.naam));
+    for (const [k, v] of Object.entries(yaml)) {
+      if (atomen.has(k)) {
+        assert.equal(v, BASIS_SHA, plek + ' ' + k);
+        assert.equal(rij.omgeving[k], '', plek + ' ' + k + ' is leeg, niet berekend');
+      } else assert.equal(rij.omgeving[k], v, plek + ' ' + k);
+    }
+    assert.ok(['push', 'workflow_dispatch'].some(g => rij.gat.aanleiding.includes(g)), plek);
+    for (const k of Object.keys(rij.omgeving)) assert.doesNotMatch(k, /^(?:GITHUB_|RUNNER_|CI$)/, plek + ' zet geen runner-identiteit');
+  }
 });
 
 test('elke poort van de merge-keten draait hier of zegt waarom niet', () => {

@@ -43,6 +43,7 @@ const path = require('path');
 const net = require('net');
 const { spawnSync } = require('child_process');
 const W = require('./lib/werkstroom');
+const JR = require('./lib/jobreplay');
 
 const WORTEL = path.join(__dirname, '..');
 const REGISTER = path.join(WORTEL, '.cilokaal');
@@ -178,6 +179,10 @@ function voorzieningStaat(naam, gat, vers, wortel) {
   } else if (naam.startsWith('gitref:')) {
     const ref = naam.slice(7);
     uit = module.exports.gitRef(ref, w) ? { er: true } : { er: false, hoe: ref + ' bestaat hier niet (git fetch origin)' };
+  } else if (naam === 'cargo') {
+    /* Een herspeelde job die zelf Rust bouwt (scripts/lib/jobreplay.js). */
+    const r = spawnSync('cargo', ['--version'], { encoding: 'utf8', timeout: 20000 });
+    uit = r.status === 0 ? { er: true } : { er: false, hoe: 'geen cargo (de Rust-toolchain van motor/)' };
   } else if (naam === 'browser') {
     let herkomst = 'geen';
     try { herkomst = require('./lib/scherm').herkomst(); } catch (e) {}
@@ -385,6 +390,8 @@ function plan(opties) {
   }).flatMap(g => W.benen(g));
 
   const snel = o.snel === undefined ? SNEL : !!o.snel;
+  const replays = (ALLE || o.alle) && o.replay !== false ? herspeelJobs(gekozen, o.map) : new Map();
+  const replayStand = new Map([...replays].map(([reeks, model]) => [reeks, replayStandVan(model, gekozen, snel, peil, wortel)]));
 
   /* --snel KIJKT NAAR DE VORM, NIET NAAR DE RIJ. De duur van de vorige ronde
      staat onder de sleutel van een rij (werkstroom, opdracht, omgeving). Een
@@ -424,6 +431,11 @@ function plan(opties) {
   const weggevallen = [];
   const jobVan = gat => gat.werkstroom + ' / ' + gat.job;
   for (const gat of gekozen) {
+    /* Een rij die ook los kan, blijft los als de replay hier niet draait: een
+       voorziening van de hele job (cargo) mag hem niet uit de ronde halen. */
+    const model = replays.get(gat.werkstroom + '#' + gat.job);
+    const st = model && replayStand.get(model.reeks);
+    if (model && (st.stand === 'draait' || !W.oordeel(gat).lokaal)) { uit.push(replayRij(gat, model, st, eerder)); continue; }
     const sleutel = sleutelVan(gat);
     if (gezien.has(sleutel)) { weggevallen.push({ gat, stand: 'weggevallen', naam: naamVan(gat) }); continue; }
     gezien.add(sleutel);
@@ -530,7 +542,9 @@ function plan(opties) {
   const kosten = new Map();
   for (const r of uit) if (r.stand === 'draait')
     kosten.set(groep(r), (kosten.get(groep(r)) || 0) + (r.meting ? r.meting.ms : Infinity));
-  const draaiend = uit.filter(r => r.stand === 'draait');
+  /* Een herspeelde job schrijft en leest in zijn eigen werkboom: hij raakt de
+     registers van deze werkboom niet, en komt achteraan. */
+  const draaiend = uit.filter(r => r.stand === 'draait' && !r.reeks);
   const schrijft = new Map();
   for (const r of draaiend) for (const reg of schrijftRegisters(r.gat))
     schrijft.set(groep(r), (schrijft.get(groep(r)) || new Set()).add(reg));
@@ -556,6 +570,7 @@ function plan(opties) {
     volgorde.push(kies);
     rest.delete(kies);
   }
+  for (const g of [...new Set(uit.filter(r => r.stand === 'draait' && r.reeks).map(groep))].sort()) volgorde.push(g);
   const groepPlek = new Map(volgorde.map((g, i) => [g, i]));
   const plek = new Map(uit.map((r, i) => [r, i]));
   const ordenen = () => uit.sort((a, b) => {
@@ -568,6 +583,53 @@ function plan(opties) {
   ordenen();
   if (herzie(uit)) ordenen();
   return uit;
+}
+
+/* DE HERSPEELDE JOBS (scripts/lib/jobreplay.js, eigenaarsbesluit D4), en alleen
+   met --alle: een replay bouwt een werkboom, draait npm ci en de hele job, en
+   kost zo uren. Een job komt hier alleen als een van zijn poorten los niet kan
+   draaien en de job in zijn geheel wel. Elke rij van zo'n job draait dan in de
+   replay, als reeks, en nergens los: geen `gedekt`, geen `dubbel` en geen
+   producent of lezer van deze werkboom, want de replay schrijft en leest in
+   zijn eigen werkboom. Een job die niet herspeelbaar is, blijft precies wat
+   hij was. Het plan zegt wat er zou draaien; de replay zelf start pas in
+   voerUit, en dan op HEAD. */
+function herspeelJobs(gaten, map) {
+  const perJob = new Map();
+  for (const g of gaten) perJob.set(g.werkstroom + '#' + g.job, (perJob.get(g.werkstroom + '#' + g.job) || []).concat([g]));
+  const stromen = new Map(W.werkstromen(map).map(ws => [ws.bestand, ws]));
+  const uit = new Map();
+  for (const [reeks, lijst] of perJob) {
+    if (lijst.every(g => g.informatief || W.oordeel(g).lokaal)) continue;
+    const model = JR.herspeelbaar(stromen.get(lijst[0].werkstroom), lijst[0].job, lijst);
+    if (model.ja) uit.set(reeks, model);
+  }
+  return uit;
+}
+/* Een job draait in zijn geheel of niet: een filter of een ontbrekende
+   voorziening geldt voor elke rij ervan. */
+function replayStandVan(model, gaten, snel, peil, wortel) {
+  const rijen = gaten.filter(g => g.werkstroom + '#' + g.job === model.reeks);
+  const als = g => ({ naam: naamVan(g), doel: g.doel, gat: g });
+  if (ALLEEN && !rijen.some(g => ALLEEN.some(a => raakt(als(g), a)))) return { stand: 'overgeslagen', waarom: 'niet gevraagd (--alleen)' };
+  if (rijen.some(g => ZONDER.some(z => raakt(als(g), z))))
+    return { stand: 'overgeslagen', waarom: 'niet gevraagd (--zonder); een herspeelde job draait in zijn geheel of niet' };
+  if (snel) return { stand: 'overgeslagen', waarom: 'een herspeelde job draait in zijn geheel, met npm ci en alles erna (--snel)' };
+  const mist = model.voorzieningen.map(v => peil(v, rijen.find(g => (g.voorzieningen || []).includes(v)) || rijen[0], false, wortel))
+    .filter(s => !s.er);
+  return mist.length ? { stand: 'voorziening', waarom: 'de herspeelde job ' + model.reeks + ': ' + mist.map(s => s.hoe).join('; ') }
+    : { stand: 'draait', waarom: null };
+}
+function replayRij(gat, model, st, eerder) {
+  const sleutel = sleutelVan(gat);
+  const stap = model.stappen.find(s => s.regel === gat.regel) || {};
+  const rij = { gat, sleutel, naam: naamVan(gat), doel: gat.doel, oordeel: W.oordeel(gat), meting: eerder[sleutel] || null,
+    omgeving: W.stapOmgeving(gat), stand: gat.informatief ? 'informatief' : st.stand,
+    waarom: gat.informatief ? 'de keten zakt hier zelf niet op (`|| true`)' : st.waarom, opdracht: gat.opdracht, herleid: false,
+    reeks: model.reeks, replay: { reeks: model.reeks, kandidaat: stap.kandidaat || [] } };
+  // Niet opsombaar, net als de tweeling: de uitvoer van het plan neemt het model niet mee.
+  Object.defineProperty(rij, 'replayModel', { value: model });
+  return rij;
 }
 
 /* Wat een rij in deze job eerder schrijft en hij leest, terwijl die eerdere rij
@@ -606,7 +668,7 @@ function herzie(uit, vast) {
   for (let veranderd = true; veranderd;) {
     veranderd = false;
     for (const [i, r] of uit.entries()) {
-      if ((vast && vast.has(r)) || (r.stand !== 'draait' && r.stand !== 'dubbel')) continue;
+      if ((vast && vast.has(r)) || r.reeks || (r.stand !== 'draait' && r.stand !== 'dubbel')) continue;
       if (r.stand === 'dubbel' && r.tweeling && r.tweeling.stand !== 'draait') {
         r.stand = 'voorziening';
         r.waarom = 'de tweeling ' + r.tweeling.gat.werkstroom + ':' + r.tweeling.gat.regel + ' draait hier niet: ' + r.tweeling.waarom;
@@ -615,7 +677,7 @@ function herzie(uit, vast) {
       const producent = producentenVan(r, uit.filter(p => groep(p) === groep(r) && p.gat.regel < r.gat.regel));
       if (producent.length) { zonderProducent(r, producent); veranderd = true; continue; }
       if (r.stand !== 'draait') continue;
-      const vers = uit.slice(0, i).filter(w => w.stand === 'draait' && groep(w) !== groep(r))
+      const vers = uit.slice(0, i).filter(w => w.stand === 'draait' && !w.reeks && groep(w) !== groep(r))
         .map(w => ({ w, regs: schrijftRegisters(w.gat).filter(reg => leestRegister(r.doel, reg)) })).filter(x => x.regs.length);
       if (!vers.length) continue;
       r.stand = 'voorziening';
@@ -751,7 +813,7 @@ function toon(rijen) {
     const kleur = rij.stand === 'draait' ? K.groen
       : rij.stand === 'niet-lokaal' || rij.stand === 'voorziening' ? K.geel : K.dim;
     console.log('  ' + rij.naam.padEnd(26) + kleur + label.padEnd(14) + K.uit + K.dim +
-      (rij.waarom || rij.opdracht + matrixTekst(rij) + vormTekst(rij)) + K.uit);
+      (rij.waarom || rij.opdracht + matrixTekst(rij) + vormTekst(rij) + (rij.reeks ? '  (in de replay van ' + rij.reeks + ')' : '')) + K.uit);
   }
 }
 
@@ -783,6 +845,7 @@ function voerUit(rijen, opties) {
   const schrijf = o.log || (t => process.stdout.write(t));
   const boek = o.boek || { poorten: {} };
   const vast = new Set();
+  const replays = new Map();
   let gezakt = 0, gedraaid = 0;
   let werkstroom = null;
   for (const rij of rijen) {
@@ -796,6 +859,11 @@ function voerUit(rijen, opties) {
           : rij.stand === 'dubbel' ? K.dim + 'staat hier al in'
             : K.geel + 'NIET GEDRAAID') + K.uit +
         K.dim + '  ' + (rij.waarom || '') + K.uit);
+      continue;
+    }
+    if (rij.reeks) {
+      const r = herspeeld(rij, rijen, replays, Object.assign({}, o, { log }));
+      gezakt += r.gezakt; gedraaid += r.gedraaid;
       continue;
     }
     /* De boom kan in deze ronde zelf vuil zijn geworden: een eerdere poort schreef
@@ -825,13 +893,58 @@ function voerUit(rijen, opties) {
   return { gezakt, gedraaid, boek };
 }
 
+/* EEN RIJ VAN EEN HERSPEELDE JOB. De eerste rij van een job speelt de hele job
+   (scripts/lib/jobreplay.js); elke rij leest daarna de uitkomst van zijn eigen
+   stap. Een stap die niet liep (overgeslagen na een zakker, geannuleerd na de
+   tijdslimiet) is nooit `staat` maar NIET GEDRAAID. Een stap zonder poort die
+   zakt (npm ci, de checkout, een controle op de kandidaat), laat de job in de
+   keten zakken, en telt hier dus ook als gezakt. */
+function herspeeld(rij, rijen, replays, o) {
+  const log = o.log;
+  let gezakt = 0, gedraaid = 0;
+  let uitslag = replays.get(rij.reeks);
+  if (!uitslag) {
+    log('  ' + K.vet + 'herspeeld' + K.uit + K.dim + '  ' + rij.reeks + ' in een wegwerpwerkboom op HEAD (niet-vastgelegd werk doet niet mee)' + K.uit);
+    try {
+      uitslag = (o.herspeel || JR.speel)(rij.replayModel, { wortel: o.wortel, log: s => log(K.dim + '    ' +
+        String(s.naam || s.id || s.soort).padEnd(46) + ' ' + s.outcome + (s.melding ? ' (' + s.melding + ')' : '') + K.uit) });
+    } catch (e) { uitslag = { fout: e.message, stappen: [] }; }
+    replays.set(rij.reeks, uitslag);
+    const poortRegels = new Set(rijen.filter(x => x.reeks === rij.reeks).map(x => x.gat.regel));
+    const zonderPoort = uitslag.stappen.filter(s => s.outcome === 'failure' && !poortRegels.has(s.regel));
+    if (uitslag.fout || zonderPoort.length) {
+      gezakt += (uitslag.fout ? 1 : 0) + zonderPoort.length;
+      log('  ' + rij.reeks.padEnd(26) + K.rood + 'GEZAKT' + K.uit + K.dim + '  ' + (uitslag.fout ||
+        zonderPoort.map(s => (s.naam || s.soort) + ' (' + (s.melding || s.outcome) + ')').join('; ')) + K.uit);
+    }
+    if (uitslag.map) log(K.dim + '    logs en artefacten: ' + uitslag.map + K.uit);
+  }
+  const stap = uitslag.stappen.find(s => s.regel === rij.gat.regel);
+  if (!stap || !['success', 'failure'].includes(stap.outcome)) {
+    rij.stand = 'niet-gedraaid';
+    rij.waarom = 'in de replay van ' + rij.reeks + ' ' + (stap ? stap.outcome : 'nooit aan de beurt') + (uitslag.fout ? ': ' + uitslag.fout : '');
+    log('  ' + rij.naam.padEnd(26) + K.geel + 'NIET GEDRAAID' + K.uit + K.dim + '  ' + rij.waarom + K.uit);
+    return { gezakt, gedraaid };
+  }
+  gedraaid++;
+  if (o.boek) o.boek.poorten[rij.sleutel] = { ms: stap.ms, uitslag: stap.outcome === 'success' ? 'staat' : 'gezakt',
+    gemeten: new Date().toISOString(), opdracht: rij.opdracht, reeks: rij.reeks };
+  log('  ' + rij.naam.padEnd(26) + (stap.outcome === 'success' ? K.groen + 'staat' : K.rood + 'GEZAKT (' + (stap.melding || 'failure') + ')') +
+    K.uit + K.dim + '  ' + duur(stap.ms) + '  (in de replay van ' + rij.reeks + ')' + K.uit);
+  if (stap.outcome === 'failure') {
+    gezakt++;
+    if (stap.log) try { log(K.dim + staart(fs.readFileSync(stap.log, 'utf8'), 14).split('\n').map(s => '    ' + s).join('\n') + K.uit); } catch (e) {}
+  }
+  return { gezakt, gedraaid };
+}
+
 function ronde() {
   const rijen = plan();
   const extern = jobsZonderLokaleVorm();
 
   if (JSONUIT) {
     console.log(JSON.stringify({ poorten: rijen.map(r => ({ werkstroom: r.gat.werkstroom, regel: r.gat.regel,
-      job: r.gat.job, naam: r.naam, doel: r.doel, opdracht: r.opdracht, stand: r.stand, waarom: r.waarom,
+      job: r.gat.job, naam: r.naam, doel: r.doel, opdracht: r.opdracht, stand: r.stand, waarom: r.waarom, reeks: r.reeks,
       herleiding: (r.gat.herleiding || []).length ? r.gat.herleiding : undefined, producent: r.producent })),
       zonderLokaleVorm: extern }, null, 2));
     return 0;
@@ -860,7 +973,7 @@ function ronde() {
 
   const na = boomstand();
   const geschreven = voor && na ? [...na].filter(p => !voor.has(p)) : [];
-  const nietGedraaid = rijen.filter(r => ['niet-lokaal', 'voorziening', 'overgeslagen', 'informatief'].includes(r.stand));
+  const nietGedraaid = rijen.filter(r => ['niet-lokaal', 'voorziening', 'overgeslagen', 'informatief', 'niet-gedraaid'].includes(r.stand));
   const dubbel = rijen.filter(r => r.stand === 'dubbel');
   console.log('\n' + K.vet + 'OORDEEL' + K.uit);
   console.log('  gemeten       : ' + gedraaid + ' poorten, ' + gezakt + ' gezakt');

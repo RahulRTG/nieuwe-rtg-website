@@ -1166,5 +1166,5 @@ function metWerkruimte(gat, wortel) {
 }
 
 module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan, pakketScripts,
-  werkstromen, poorten, poortenVan, oordeel, benen, stapOmgeving, omgevingsNamen, dienstenVan, metWerkruimte, RUNNER_STANDAARD, RUNNERNAAM,
+  werkstromen, poorten, poortenVan, oordeel, benen, stapOmgeving, omgevingsNamen, dienstenVan, metWerkruimte, geheimIn, RUNNER_STANDAARD, RUNNERNAAM,
   HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };

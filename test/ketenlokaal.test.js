@@ -1138,6 +1138,14 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   }
   for (const g of kwal.lokaalGrens(WORTEL))
     zet('scripts/kwalificatie.js', rijen.filter(r => image(r) && r.gat.opdracht === g.opdracht).map(r => r.gat.werkstroom + ':' + r.gat.regel)[0] + ' ' + g.opdracht);
+  /* En een rij die hier in een herspeelde job draait (scripts/lib/jobreplay.js)
+     op een kandidaat die hier HEAD is: per doel en per job een keer. */
+  const reeksen = new Set();
+  for (const r of rijen) {
+    if (!(mech.get(r.doel) || {}).lokaal || r.stand !== 'draait' || !r.replay || !r.replay.kandidaat.length || reeksen.has(r.doel + ' ' + r.replay.reeks)) continue;
+    reeksen.add(r.doel + ' ' + r.replay.reeks);
+    zet(r.doel, r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.gat.opdracht);
+  }
   const gemeten = new Map([...mech.values()].filter(m => m.lokaalNiet).map(m => [m.doel, m.lokaalNiet.map(x => x.rij + ' ' + x.opdracht)]));
   assert.deepEqual(new Map([...gemeten].sort()), new Map([...verwacht].sort()));
   assert.equal(uit.telling.deelsLokaal, verwacht.size, 'zichtbaar geteld naast alleenKeten');

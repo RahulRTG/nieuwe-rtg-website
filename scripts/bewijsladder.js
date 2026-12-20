@@ -394,7 +394,14 @@ function standVan(mechanismen) {
        Slotsuite hetzelfde script draait.
    Een rij `informatief` telt niet: de keten zakt er zelf niet op (`|| true`),
    er valt lokaal dus geen oordeel te missen. `overgeslagen` evenmin: dat is
-   --alleen of --zonder, een keuze en geen grens. */
+   --alleen of --zonder, een keuze en geen grens.
+
+   EN EEN HERSPEELDE JOB (scripts/lib/jobreplay.js, eigenaarsbesluit D4) draait
+   hier wel, maar op HEAD: de kandidaat is daar de workflowrevisie, en een
+   binding van de checkout aan de kandidaat is lokaal een tautologie. Wat de
+   keten daar meer doet (kandidaat X meten met de werkstroom van Y), staat per
+   mechanisme en per job een keer in lokaalNiet, soort `kandidaat`, bij elke
+   rij van de replay die zo'n waarde gebruikt. */
 const NIET_HIER = ['niet-lokaal', 'voorziening'];
 const DEELS_LOKAAL = {
   'scripts/kwalificatie.js': () => ({ werkstroom: 'release-image.yml', job: 'image', grens: require('./kwalificatie').lokaalGrens(WORTEL) })
@@ -418,6 +425,14 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk) {
   for (const g of eigen ? eigen.grens : []) {
     const r = rijen.find(x => x.doel === doel && vanEigen(x) && x.gat.opdracht === g.opdracht);
     uit.push(Object.assign({ rij: r ? plek(r) : eigen.werkstroom }, g));
+  }
+  const reeksen = new Set();
+  for (const r of rijen) {
+    if (r.doel !== doel || r.stand !== 'draait' || !r.replay || !r.replay.kandidaat.length || reeksen.has(r.replay.reeks)) continue;
+    reeksen.add(r.replay.reeks);
+    uit.push({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht, soortReden: 'kandidaat',
+      waarom: 'kandidaat = workflowrevisie; binding lokaal een tautologie (' + r.replay.kandidaat.join(' en ') +
+        ' is in de replay van ' + r.replay.reeks + ' HEAD van een wegwerpwerkboom)' });
   }
   return uit;
 }
@@ -533,7 +548,9 @@ function meet(opties) {
       'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait. `deelsLokaalRijen` telt die rijen; ' +
       'dat een rij er niet staat, zegt alleen dat het plan en de Slotsuite hem hier draaien, niet dat de uitslag gelijk is. `herleid` telt de mechanismen die ' +
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
-      'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Het getal hangt niet af van de machine: ' +
+      'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een job die scripts/ci-lokaal.js met --alle ' +
+      'in zijn geheel herspeelt (scripts/lib/jobreplay.js), draait op HEAD: de kandidaat is daar de workflowrevisie, en dat staat per mechanisme ' +
+      'in `lokaalNiet` (soort `kandidaat`). Het getal hangt niet af van de machine: ' +
       'een voorziening telt als aanwezig als een harde laag van de Slotsuite haar eist (`profiel`, uit `eist` in scripts/slotsuite.js), ' +
       'ook waar ze hier ontbreekt; PostgreSQL en Redis eist geen laag en tellen dus niet. `npm run ci:lokaal` peilt de machine wel echt. ' +
       'Een gestempeld register dat ouder is ' +

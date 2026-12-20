@@ -1,0 +1,417 @@
+/* ============================================================================
+   DE JOB HERSPEELD (scripts/lib/jobreplay.js, eigenaarsbesluit D4).
+
+   Een herspeelde job telt in de bewijsladder als lokaal. Dat mag alleen als hij
+   hier dezelfde handeling is, op een punt na dat bij elk mechanisme staat (de
+   kandidaat is hier HEAD, en dus de workflowrevisie). Deze toetsen bewaken de
+   drie manieren waarop dat stil mis kan gaan:
+     - een waarde die de replay invult terwijl hij hem niet heeft (een geheim,
+       een andere run, een naam van de runner): de tabellen zijn gesloten, en
+       elk atoom in de echte werkstromen staat in een van de twee;
+     - een stap die niet liep en toch `success` heet: de uitkomst komt uit een
+       echte exitcode, en wat niet liep is `skipped` of `cancelled`;
+     - een lek naar deze repo: de replay draait op een wegwerpwerkboom van HEAD,
+       zonder niet-vastgelegd werk, en laat geen werkboom, tak of bestand achter.
+   ========================================================================== */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const W = require('../scripts/lib/werkstroom');
+const JR = require('../scripts/lib/jobreplay');
+const lokaal = require('../scripts/ci-lokaal');
+
+const CHECKOUT = 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1';
+const SETUP_NODE = 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce';
+const UPLOAD = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
+
+/* Een job zoals ronde.yml#appbewijs hem schrijft: de kandidaat op jobniveau en
+   een checkout van die kandidaat met de volle geschiedenis. */
+function jobTekst(stappen, o) {
+  const x = o || {};
+  return ['on:', '  ' + (x.aanleiding || 'workflow_dispatch') + ':', 'jobs:', '  ' + (x.voor || ''),
+    '  j:', '    runs-on: ' + (x.runsOn || 'ubuntu-latest'), ...(x.job || []),
+    '    env:', '      CANDIDATE_SHA: ${{ inputs.candidate }}', ...(x.env || []),
+    '    steps:', '      - uses: ' + (x.checkout || CHECKOUT), '        with:', '          ref: ${{ inputs.candidate }}',
+    '          fetch-depth: ' + (x.diepte === undefined ? '0' : x.diepte), '          persist-credentials: false',
+    ...stappen].filter(r => r.trim() !== '').join('\n');
+}
+const ws = tekst => ({ bestand: 'f.yml', doc: W.ontleed(tekst) });
+const model = tekst => JR.herspeelbaar(ws(tekst), 'j', W.poortenVan('f.yml', tekst).filter(g => g.job === 'j'));
+
+const zonderGit = () => Object.fromEntries(Object.entries(process.env).filter(([n]) => !/^GIT_/i.test(n)));
+function wegwerpRepo() {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replaywortel-'));
+  const git = (...a) => execFileSync('git', a, { cwd: repo, encoding: 'utf8', env: zonderGit() }).trim();
+  git('init', '-q'); git('config', 'user.email', 'proef@rtg.invalid'); git('config', 'user.name', 'proef');
+  fs.writeFileSync(path.join(repo, 'a.txt'), 'vastgelegd\n');
+  fs.writeFileSync(path.join(repo, '.nvmrc'), process.versions.node + '\n');
+  fs.writeFileSync(path.join(repo, '.gitignore'), '.release/\n');
+  fs.mkdirSync(path.join(repo, 'sub'));
+  fs.writeFileSync(path.join(repo, 'sub', 'b.txt'), 'b\n');
+  git('add', '.'); git('commit', '-q', '-m', 'basis');
+  const toestand = () => [git('status', '--porcelain', '--ignored', '--untracked-files=all'), git('worktree', 'list', '--porcelain'),
+    git('for-each-ref', '--format=%(refname)')].join('\n--\n');
+  return { repo, git, toestand, weg: () => fs.rmSync(repo, { recursive: true, force: true }) };
+}
+const geenRunner = () => ({ er: true });
+function speel(tekst, repo, extra) {
+  const m = model(tekst);
+  assert.equal(m.ja, true, 'de fixture hoort herspeelbaar te zijn: ' + m.waarom);
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replay-'));
+  return { m, map, uit: JR.speel(m, Object.assign({ wortel: repo, map, voorziening: geenRunner }, extra || {})) };
+}
+const lees = (map, index, rel) => fs.readFileSync(path.join(map, 'artefacten', String(index), rel), 'utf8');
+
+/* ---------------------------------------------------------------- tabellen */
+
+/* VOLLEDIG. Elk atoom dat de echte werkstromen uitvoeren (env op elk niveau,
+   run, with, shell, werkmap) staat in HERLEIDING of in NOOIT. Een nieuw soort
+   waarde zakt hier met bestand en regel: hij hoort bij een mens en niet stil
+   in een van de twee tabellen. */
+test('elk atoom in de echte werkstromen valt in HERLEIDING of NOOIT', () => {
+  const onbekend = [];
+  let geteld = 0;
+  for (const stroom of W.werkstromen()) {
+    const jobs = stroom.doc.jobs || {};
+    for (const [jobId, job] of Object.entries(jobs)) {
+      const plekken = [[stroom.doc.env, false, stroom.doc.__regel], [job && job.env, false, job && job.__regel]];
+      for (const stap of (job && Array.isArray(job.steps) ? job.steps : [])) {
+        if (!stap || typeof stap !== 'object') continue;
+        plekken.push([stap.env, false, stap.__regel], [stap.run, true, stap.__regel], [stap.with, false, stap.__regel],
+          [stap.shell, false, stap.__regel], [stap['working-directory'], false, stap.__regel]);
+      }
+      for (const [waarde, isRun, regel] of plekken) {
+        const teksten = waarde && typeof waarde === 'object' ? Object.values(waarde) : [waarde];
+        for (const t of teksten) for (const a of JR.atomenIn(t, isRun)) {
+          geteld++;
+          if (!JR.indeling(a)) onbekend.push(stroom.bestand + ':' + regel + ' (' + jobId + ') ' + a.tekst);
+        }
+      }
+    }
+  }
+  assert.ok(geteld > 100, 'de werkstromen zijn gelezen (' + geteld + ' atomen)');
+  assert.deepEqual(onbekend, [], 'onbekende atomen');
+});
+
+/* GESLOTEN. Wat de eigenaar verbood, valt nooit in HERLEIDING, ook niet in een
+   andere schrijfwijze; en wat in HERLEIDING staat, kan vul() invullen, en niets
+   anders. */
+test('HERLEIDING en NOOIT zijn gescheiden, en vul() vult alleen HERLEIDING in', () => {
+  const herleid = ['github.sha', 'inputs.candidate', 'github.workspace', 'toJSON(steps)', 'steps.taken.outcome'];
+  const verboden = {
+    geheim: ['secrets.RTG_TOKEN', 'github.token', 'GitHub.Token', "github['token']", "inputs.x || secrets.Y"],
+    ketenwaarde: ['vars.STAGING_URL', 'inputs.ci_run', 'inputs.previous_release', 'inputs.previous_tag', 'github.run_id', 'github.run_attempt',
+      'github.run_number', 'inputs.candidate || github.sha', 'steps.a.outputs.x', 'steps.a.conclusion', 'matrix.deel', 'env.X',
+      'github.event_name', 'github.event.pull_request.base.sha', 'github.repository', 'Github.sha', 'inputs.scope'],
+    runnerwaarde: ['runner.os', 'runner.temp'],
+    artefact: ['needs.preflight.outputs.split', 'needs.a.result']
+  };
+  for (const e of herleid) {
+    const d = JR.indeling({ expressie: e });
+    assert.equal(d && d.tabel, 'herleiding', e);
+    assert.doesNotThrow(() => JR.vul('${{ ' + e + ' }}', { sha: 'a'.repeat(40), werkruimte: '/w', steps: {} }), e);
+  }
+  assert.equal(JR.HERLEIDING.length, herleid.length, 'elke regel van HERLEIDING heeft hier een voorbeeld');
+  for (const [soort, lijst] of Object.entries(verboden)) for (const e of lijst) {
+    const d = JR.indeling({ expressie: e });
+    assert.equal(d && d.tabel, 'nooit', e);
+    assert.equal(d.regel.soortReden, soort, e);
+    assert.throws(() => JR.vul('${{ ' + e + ' }}', { sha: 'a'.repeat(40), werkruimte: '/w', steps: {} }), /niet herleid/, e);
+  }
+  for (const n of ['$GITHUB_STEP_SUMMARY', '${GITHUB_OUTPUT}', 'process.env.GITHUB_SHA', 'process.env.RUNNER_TEMP', '$CI', 'env.CI'])
+    assert.equal(JR.atomenIn('x ' + n + ' y', true).filter(a => a.runner).length, 1, n);
+  assert.deepEqual(JR.atomenIn('echo $CANDIDATE_SHA $MY_GITHUB_X ${CIRCLE}', true), [], 'een eigen naam is geen naam van de runner');
+});
+
+/* ------------------------------------------------------------- herspeelbaar */
+
+/* WAT NIET MAG, LAAT DE JOB STAAN ZOALS HIJ WAS. Elke variant hieronder wijkt
+   op een punt af van een herspeelbare job; dat punt, en niets anders, weigert
+   hem, met de soort van de reden. En in het plan is elke rij dan precies wat
+   hij zonder replay was. */
+const STAP = ['      - run: node scripts/check.js'];
+const VARIANTEN = {
+  'een geheim': [{ env: ['      TOKEN: ${{ secrets.RTG_TOKEN }}'] }, 'geheim'],
+  'het token': [{ env: ['      TOKEN: ${{ github.token }}'] }, 'geheim'],
+  'een variabele': [{ env: ['      URL: ${{ vars.STAGING_URL }}'] }, 'ketenwaarde'],
+  'een andere run': [{ env: ['      RUN: ${{ inputs.ci_run }}'] }, 'ketenwaarde'],
+  'een vorige release': [{ env: ['      VORIG: ${{ inputs.previous_release }}'] }, 'ketenwaarde'],
+  'een run-id': [{ env: ['      RUN: ${{ github.run_id }}'] }, 'ketenwaarde'],
+  'een naam van de runner in de YAML': [{ env: ['      RUNNER_SHA: ${{ github.sha }}'] }, 'runnerwaarde'],
+  'CI in de YAML': [{ env: ["      CI: 'true'"] }, 'runnerwaarde'],
+  'de samenvatting van de runner': [{ stap: ['      - run: echo klaar >> "$GITHUB_STEP_SUMMARY"'] }, 'runnerwaarde'],
+  'een run-blok dat de runner leest': [{ stap: ["      - run: node -e 'console.log(process.env.GITHUB_SHA)'"] }, 'runnerwaarde'],
+  'een script dat zelf de runner leest': [{ stap: ['      - run: node scripts/ci-pg-bewijs.js'] }, 'runnerwaarde'],
+  'een andere shell': [{ stap: ['      - shell: python', '        run: print(1)'] }, 'replay'],
+  'een werkmap buiten de werkruimte': [{ stap: ['      - working-directory: ..', '        run: ls'] }, 'werkmap'],
+  'de uitvoer van een andere job': [{ voor: 'a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo a', job: ['    needs: [a]'],
+    env: ['      X: ${{ needs.a.outputs.x }}'] }, 'replay'],
+  'een artefact': [{ stap: ['      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16'] }, 'actie'],
+  'een matrix': [{ job: ['    strategy:', '      matrix:', '        deel: [1, 2]'] }, 'replay'],
+  'macOS': [{ runsOn: 'macos-15' }, 'platform'],
+  'een ondiepe checkout': [{ diepte: '1' }, 'checkout'],
+  'een checkout zonder pin': [{ checkout: 'actions/checkout@v4' }, 'actie'],
+  'een andere action': [{ stap: ['      - uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772'] }, 'actie'],
+  'inrichting': [{ stap: ['      - run: sudo apt-get install -y jq'] }, 'inrichting'],
+  'een voorwaarde met een expressie': [{ stap: ["      - if: github.event_name == 'push'", '        run: echo x'] }, 'replay'],
+  'een uitkomst van een latere stap': [{ stap: ['      - run: echo ${{ steps.later.outcome }}', '      - id: later', '        run: echo y'] }, 'replay']
+};
+test('een verboden atoom of vorm laat de job staan, met de soort van de reden', () => {
+  assert.equal(model(jobTekst(STAP)).ja, true, 'de basis is herspeelbaar');
+  for (const [naam, [x, soort]] of Object.entries(VARIANTEN)) {
+    const m = model(jobTekst(STAP.concat(x.stap || []), x));
+    assert.equal(m.ja, false, naam);
+    assert.equal(m.soortReden, soort, naam + ': ' + m.waarom);
+  }
+});
+
+function fixtureMap(tekst) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replaystroom-'));
+  fs.writeFileSync(path.join(map, 'f.yml'), tekst + '\n');
+  return map;
+}
+const ALLES = { alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) };
+const kern = r => ({ regel: r.gat.regel, stand: r.stand, waarom: r.waarom, soortReden: r.oordeel && r.oordeel.soortReden, reeks: r.reeks });
+test('in het plan is een rij van een geweigerde job precies wat hij zonder replay was', () => {
+  for (const [naam, [x]] of Object.entries(VARIANTEN)) {
+    const map = fixtureMap(jobTekst(STAP.concat(x.stap || []), x));
+    try {
+      const met = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j').map(kern);
+      const zonder = lokaal.plan(Object.assign({ map, replay: false }, ALLES)).filter(r => r.gat.job === 'j').map(kern);
+      assert.ok(met.length, naam);
+      assert.deepEqual(met, zonder, naam);
+      assert.ok(met.every(r => r.reeks === undefined && r.stand !== 'draait'), naam);
+    } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  }
+});
+
+test('een herspeelbare job draait in het plan als reeks, en alleen met --alle', () => {
+  const tekst = jobTekst(STAP.concat(['      - run: node scripts/check.js --tweede']), { aanleiding: 'pull_request' });
+  const map = fixtureMap(tekst);
+  try {
+    const zonder = lokaal.plan(Object.assign({ map }, ALLES, { replay: false })).filter(r => r.gat.job === 'j');
+    assert.deepEqual(zonder.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'checkout'], ['niet-lokaal', 'checkout']]);
+    const gewoon = lokaal.plan(Object.assign({ map }, ALLES, { alle: false })).filter(r => r.gat.job === 'j');
+    assert.deepEqual(gewoon.map(r => [r.stand, r.reeks]), [['niet-lokaal', undefined], ['niet-lokaal', undefined]], 'de gewone ronde herspeelt niets');
+    const rijen = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j');
+    assert.deepEqual(rijen.map(r => [r.stand, r.reeks]), [['draait', 'f.yml#j'], ['draait', 'f.yml#j']]);
+    assert.deepEqual(rijen[0].replay, { reeks: 'f.yml#j', kandidaat: ['inputs.candidate'] }, 'de kandidaat staat bij de rij');
+    assert.equal(Object.keys(rijen[0]).includes('replayModel'), false, 'het model reist niet mee in de uitvoer');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* EEN JOB DRAAIT IN ZIJN GEHEEL OF NIET. Ontbreekt een voorziening van de job
+   (hier cargo, voor de Rust-stap), dan draait geen rij in de replay;
+   een rij die ook los kan, draait dan los zoals zonder replay. */
+test('een ontbrekende voorziening van de job haalt een rij die los kan niet uit de ronde', () => {
+  const tekst = ['on:', '  pull_request:', 'jobs:', '  j:', '    runs-on: ubuntu-24.04', '    steps:', '      - uses: ' + CHECKOUT,
+    '        with:', '          ref: ${{ github.sha }}', '          fetch-depth: 0', '          persist-credentials: false',
+    '      - run: cargo build --release --locked', '      - run: node scripts/check.js',
+    '      - env:', '          KOP: ${{ github.sha }}', '        run: node scripts/check.js --kop'].join('\n');
+  const map = fixtureMap(tekst);
+  try {
+    assert.deepEqual(model(tekst).voorzieningen, ['cargo']);
+    const met = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j');
+    assert.deepEqual(met.map(r => [r.stand, r.reeks, r.replay.kandidaat]), [['draait', 'f.yml#j', ['github.sha']], ['draait', 'f.yml#j', ['github.sha']]]);
+    const zonder = lokaal.plan(Object.assign({ map }, ALLES, { voorziening: n => n === 'cargo' ? { er: false, hoe: 'geen cargo' } : { er: true } }))
+      .filter(r => r.gat.job === 'j');
+    assert.deepEqual(zonder.map(r => [r.stand, r.reeks]), [['draait', undefined], ['voorziening', 'f.yml#j']]);
+    assert.match(zonder[1].waarom, /de herspeelde job f\.yml#j: geen cargo/);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* ------------------------------------------------------------------ spelen */
+
+test('het script is het run-blok uit de YAML, met alleen de herleide atomen ingevuld', () => {
+  const { repo, git, weg } = wegwerpRepo();
+  const tekst = jobTekst(['      - name: tekst', '        run: |',
+    '          echo "${{ inputs.candidate }}" > k.txt',
+    "          echo '${{ github.sha }}' \"$HOME\" ${{github.workspace}} >> k.txt",
+    '          # een commentaar met $CANDIDATE_SHA en ${{ inputs.candidate }}',
+    '      - uses: ' + UPLOAD, '        with:', '          name: k-${{ github.run_id }}', '          path: k.txt']);
+  try {
+    const { map, uit } = speel(tekst, repo);
+    const sha = git('rev-parse', 'HEAD');
+    const werkruimte = path.join(map, 'werkruimte');
+    const yaml = W.ontleed(tekst).jobs.j.steps[1].run;
+    const verwacht = yaml.replace(/\$\{\{\s*inputs\.candidate\s*\}\}/g, sha).replace(/\$\{\{\s*github\.sha\s*\}\}/g, sha)
+      .replace(/\$\{\{\s*github\.workspace\s*\}\}/g, werkruimte);
+    assert.equal(fs.readFileSync(path.join(map, 'stappen', '1.sh'), 'utf8'), verwacht);
+    assert.match(verwacht, /"\$HOME"/, 'een shellvariabele blijft staan');
+    assert.match(verwacht, /\$CANDIDATE_SHA/);
+    assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success']);
+    assert.equal(lees(map, 2, 'k.txt'), sha + '\n' + sha + ' ' + process.env.HOME + ' ' + werkruimte + '\n');
+    assert.equal(uit.sha, sha);
+    fs.rmSync(map, { recursive: true, force: true });
+  } finally { weg(); }
+});
+
+/* DE UITKOMST KOMT UIT EEN EXITCODE. Een stap die niet liep, is `skipped` en
+   nooit `success`; een continue-on-error is `failure` met conclusie `success`;
+   en toJSON(steps) bevat alleen wat al aan de beurt was. */
+test('steps.*.outcome en toJSON(steps) komen uit echte exitcodes', () => {
+  const { repo, weg } = wegwerpRepo();
+  const tekst = jobTekst([
+    '      - id: goed', '        run: exit 0',
+    '      - id: zacht', '        continue-on-error: true', '        run: exit 3',
+    '      - id: daarna', '        run: "true"',
+    '      - id: hard', '        run: exit 1',
+    '      - id: overgeslagen', '        run: echo mag niet > geraakt.txt',
+    '      - id: bijfalen', '        if: failure()', '        run: "true"',
+    '      - id: geannuleerd', '        if: cancelled()', '        run: "true"',
+    '      - id: altijd', '        if: always()', '        env:', '          STEP_OUTCOMES: ${{ toJSON(steps) }}',
+    '        run: |', '          printf %s "$STEP_OUTCOMES" > steps.json', '          echo "${{ steps.overgeslagen.outcome }}" > een.txt',
+    '      - if: always()', '        uses: ' + UPLOAD, '        with:', '          name: s', '          path: |', '            steps.json', '            een.txt', '            geraakt.txt']);
+  try {
+    const { map, uit } = speel(tekst, repo);
+    const per = Object.fromEntries(uit.stappen.filter(s => s.id).map(s => [s.id, [s.outcome, s.conclusion]]));
+    assert.deepEqual(per, { goed: ['success', 'success'], zacht: ['failure', 'success'], daarna: ['success', 'success'],
+      hard: ['failure', 'failure'], overgeslagen: ['skipped', 'skipped'], bijfalen: ['success', 'success'],
+      geannuleerd: ['skipped', 'skipped'], altijd: ['success', 'success'] });
+    const steps = JSON.parse(lees(map, 9, 'steps.json'));
+    assert.deepEqual(Object.keys(steps), ['goed', 'zacht', 'daarna', 'hard', 'overgeslagen', 'bijfalen', 'geannuleerd'], 'de stap zelf staat er nog niet in');
+    assert.equal(steps.overgeslagen.outcome, 'skipped', 'niet gedraaid is nooit success');
+    assert.equal(steps.zacht.outcome, 'failure');
+    assert.equal(steps.zacht.conclusion, 'success');
+    assert.equal(steps.versheid, undefined, 'een id dat er niet is, ontbreekt; appbewijs-ci-bewijs maakt daar `missing` van');
+    assert.equal(lees(map, 9, 'een.txt'), 'skipped\n');
+    assert.equal(fs.existsSync(path.join(map, 'artefacten', '9', 'geraakt.txt')), false, 'de overgeslagen stap liep niet');
+    assert.equal(uit.conclusie, 'failure');
+    fs.rmSync(map, { recursive: true, force: true });
+  } finally { weg(); }
+});
+
+/* DE WERKBOOM IS HEAD, EN NIETS ANDERS. Niet-vastgelegd werk en een genegeerde
+   .release uit deze werkboom doen niet mee; na afloop staan de repo, zijn
+   werkbomen en zijn refs er precies zo bij als ervoor. */
+test('de replay draait op HEAD zonder vuil werk en lekt niets naar de repo', () => {
+  const { repo, git, toestand, weg } = wegwerpRepo();
+  fs.writeFileSync(path.join(repo, 'a.txt'), 'niet vastgelegd\n');
+  fs.writeFileSync(path.join(repo, 'los.txt'), 'ongetrackt\n');
+  fs.mkdirSync(path.join(repo, '.release'));
+  fs.writeFileSync(path.join(repo, '.release', 'oud.json'), '{"van":"gisteren"}\n');
+  const tekst = jobTekst(['      - run: |', '          cat a.txt > uit.txt', '          ls -A >> uit.txt',
+    '          git rev-parse HEAD >> uit.txt', '          mkdir -p .release && echo nieuw > .release/vers.json && echo x > nieuw.txt',
+    '      - uses: ' + UPLOAD, '        with:', '          name: u', '          path: uit.txt']);
+  try {
+    const voor = toestand();
+    const { map, uit } = speel(tekst, repo);
+    assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success']);
+    const regels = lees(map, 2, 'uit.txt').trim().split('\n');
+    assert.equal(regels[0], 'vastgelegd', 'de vastgelegde inhoud, niet het werk in de boom');
+    assert.equal(regels.includes('los.txt'), false, 'een ongetrackt bestand doet niet mee');
+    assert.equal(regels.includes('.release'), false, 'een oude .release doet niet mee');
+    assert.equal(regels[regels.length - 1], git('rev-parse', 'HEAD'));
+    assert.equal(toestand(), voor, 'status, werkbomen en refs van de repo zijn onveranderd');
+    assert.equal(fs.existsSync(path.join(repo, 'nieuw.txt')), false);
+    assert.deepEqual(fs.readdirSync(path.join(repo, '.release')), ['oud.json']);
+    assert.equal(fs.existsSync(path.join(map, 'werkruimte')), false, 'de wegwerpwerkboom is weg');
+    fs.rmSync(map, { recursive: true, force: true });
+  } finally { weg(); }
+});
+
+test('een kind krijgt nooit CI, GITHUB_* of RUNNER_*, ook niet uit de shell', () => {
+  const { repo, git, weg } = wegwerpRepo();
+  const shell = { CI: 'true', GITHUB_ACTIONS: 'true', GITHUB_SHA: 'f'.repeat(40), GITHUB_STEP_SUMMARY: '/tmp/x', RUNNER_TEMP: '/tmp', RUNNER_SHA: 'f'.repeat(40) };
+  const was = Object.fromEntries(Object.keys(shell).map(n => [n, process.env[n]]));
+  Object.assign(process.env, shell);
+  const tekst = jobTekst(['      - env:', '          EIGEN: ja', '        run: env > env.txt',
+    '      - uses: ' + UPLOAD, '        with:', '          name: e', '          path: env.txt']);
+  try {
+    const { map } = speel(tekst, repo);
+    const env = Object.fromEntries(lees(map, 2, 'env.txt').trim().split('\n').map(r => [r.split('=')[0], r.slice(r.indexOf('=') + 1)]));
+    for (const n of Object.keys(env)) assert.doesNotMatch(n, /^(?:CI|GITHUB_.*|RUNNER_.*)$/, n);
+    assert.equal(env.CANDIDATE_SHA, git('rev-parse', 'HEAD'), 'de kandidaat is HEAD');
+    assert.equal(env.EIGEN, 'ja');
+    fs.rmSync(map, { recursive: true, force: true });
+  } finally {
+    for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
+    weg();
+  }
+});
+
+test('de shell en de werkmap van de job gelden, en een tijdslimiet annuleert de rest', () => {
+  const { repo, weg } = wegwerpRepo();
+  const tekst = jobTekst(['      - id: standaard', '        run: false | true',
+    '      - id: bash', '        shell: bash', '        run: false | true',
+    '      - id: werkmap', '        if: always()', '        working-directory: sub', '        run: test -f b.txt && pwd > ../pwd.txt',
+    '      - id: node', '        if: always()', '        uses: ' + SETUP_NODE, '        with:', "          node-version-file: '.nvmrc'",
+    '      - id: slaap', '        if: always()', '        run: sleep 30',
+    '      - id: daarna', '        if: always()', '        run: "true"'], { job: ['    timeout-minutes: 0.05'] });
+  try {
+    const { map, uit } = speel(tekst, repo);
+    const per = Object.fromEntries(uit.stappen.filter(s => s.id).map(s => [s.id, s.outcome]));
+    assert.deepEqual(per, { standaard: 'success', bash: 'failure', werkmap: 'success', node: 'success', slaap: 'cancelled', daarna: 'cancelled' });
+    assert.ok(uit.stappen.find(s => s.id === 'slaap').ms < 20000, 'de limiet van de job breekt de stap af');
+    assert.equal(uit.conclusie, 'cancelled');
+    fs.rmSync(map, { recursive: true, force: true });
+  } finally { weg(); }
+});
+
+test('een andere nodeversie dan de keten zet, laat de job zakken en de rest overslaan', () => {
+  const { repo, weg } = wegwerpRepo();
+  const tekst = jobTekst(['      - uses: ' + SETUP_NODE, '        with:', "          node-version: '1.2.3'", '      - id: na', '        run: "true"']);
+  try {
+    const { map, uit } = speel(tekst, repo);
+    assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'failure', 'skipped']);
+    assert.match(uit.stappen[1].melding, /de keten zet 1\.2\.3/);
+    fs.rmSync(map, { recursive: true, force: true });
+  } finally { weg(); }
+});
+
+test('upload-artifact laat een verborgen pad weg tenzij include-hidden-files', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-upload-'));
+  try {
+    for (const rel of ['.release/a/x.json', '.release/a/.y', 'b/c.txt', 'b/d.log', 'e.txt'])
+      fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true }), fs.writeFileSync(path.join(dir, rel), rel);
+    assert.deepEqual(JR.uploadBestanden(dir, '.release/a/\nb/*.txt\ne.txt\nweg.txt', false), ['b/c.txt', 'e.txt']);
+    assert.deepEqual(JR.uploadBestanden(dir, '.release/a/\nb/*.txt', true), ['.release/a/.y', '.release/a/x.json', 'b/c.txt']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+/* ------------------------------------------------------------- de ronde */
+
+/* voerUit SPEELT EEN JOB EEN KEER en leest per rij de uitkomst van zijn stap.
+   Wat niet liep, is NIET GEDRAAID en telt niet als gemeten; een stap zonder
+   poort die zakt (de checkout, npm ci), laat de ronde zakken. */
+test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid', () => {
+  const tekst = jobTekst(['      - run: npm ci', '      - run: node scripts/check.js', '      - run: node scripts/check.js --twee',
+    '      - run: node scripts/check.js --drie']);
+  const map = fixtureMap(tekst);
+  try {
+    const rijen = lokaal.plan(Object.assign({ map }, ALLES)).filter(r => r.gat.job === 'j');
+    assert.deepEqual(rijen.map(r => r.stand), ['draait', 'draait', 'draait']);
+    const regels = W.ontleed(tekst).jobs.j.steps.map(s => s.__regel);
+    const speeld = [];
+    const uitkomst = (...uit) => m => {
+      speeld.push(m.reeks);
+      return { reeks: m.reeks, map: '/nergens', stappen: ['success', ...uit].map((o, i) => [o, i]).filter(([o]) => o)
+        .map(([o, i]) => ({ regel: regels[i], outcome: o, ms: 5, soort: 'run' })) };
+    };
+    const ronde = (h, boek) => {
+      const kopie = rijen.map(r => Object.defineProperty(Object.assign({}, r), 'replayModel', { value: r.replayModel }));
+      return { kopie, ...lokaal.voerUit(kopie, { herspeel: h, log: () => {}, boek, draai: () => { throw new Error('nooit los'); } }) };
+    };
+    const boek = { poorten: {} };
+    let r = ronde(uitkomst('success', 'success', 'success', 'failure'), boek);
+    assert.deepEqual(speeld, ['f.yml#j'], 'een keer per job');
+    assert.deepEqual([r.gedraaid, r.gezakt], [3, 1]);
+    assert.deepEqual(Object.values(boek.poorten).map(p => p.uitslag), ['staat', 'staat', 'gezakt']);
+    r = ronde(uitkomst('success', 'success', 'skipped', 'cancelled'), { poorten: {} });
+    assert.deepEqual([r.gedraaid, r.gezakt], [1, 0]);
+    assert.deepEqual(r.kopie.map(x => x.stand), ['draait', 'niet-gedraaid', 'niet-gedraaid'], 'overgeslagen en geannuleerd zijn nooit staat');
+    r = ronde(uitkomst('failure', 'skipped', 'skipped', 'skipped'), { poorten: {} });
+    assert.deepEqual([r.gedraaid, r.gezakt], [0, 1], 'npm ci zakt zonder poort, en telt');
+    assert.ok(r.kopie.every(x => x.stand === 'niet-gedraaid'));
+    r = ronde(uitkomst('success', 'success', 'success', null), { poorten: {} });
+    assert.equal(r.kopie[2].stand, 'niet-gedraaid', 'een stap die ontbreekt, liep niet');
+    r = ronde(() => { throw new Error('kapot'); }, { poorten: {} });
+    assert.deepEqual([r.gedraaid, r.gezakt], [0, 1]);
+    assert.ok(r.kopie.every(x => x.stand === 'niet-gedraaid'));
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});

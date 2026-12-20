@@ -1379,7 +1379,7 @@ test('na de kring draait ook de tweeling niet, en ook de lezer na de gedegradeer
   const y = [...kop('y'), '  ronde:', '    steps:', '      - run: npm run meetronde -- --alleen=poortwacht'];
   const z = [...kop('z'), '  tweeling:', '    steps:', '      - run: npm run meetronde -- --alleen=poortwacht'];
   const een = fixtureMap({ 'x.yml': x, 'y.yml': y, 'z.yml': z });
-  const twee = fixtureMap({ 'x.yml': x, 'y.yml': [...y, '      - run: node scripts/vertrouwen.js'] });
+  const twee = fixtureMap({ 'x.yml': x, 'y.yml': [...y, '      - run: node scripts/vertrouwen.js', '      - run: node scripts/ci-keten.js'] });
   const stand = rijen => Object.fromEntries(rijen.map(r => [r.gat.werkstroom + ':' + r.gat.regel, r.stand]));
   const lokaalTelt = rijen => [...new Set(rijen.filter(r => TELT_LOKAAL.includes(r.stand)).map(r => r.doel))];
   try {
@@ -1390,11 +1390,13 @@ test('na de kring draait ook de tweeling niet, en ook de lezer na de gedegradeer
     assert.deepEqual(lokaalTelt(rijen), ['scripts/bewijsmatrix.js'], 'meetronde draait nergens, dus telt hij nergens');
 
     rijen = lokaal.plan({ map: twee, gedekt: new Set() });
-    assert.deepEqual(stand(rijen), { 'x.yml:7': 'draait', 'y.yml:7': 'voorziening', 'y.yml:8': 'voorziening' });
+    assert.deepEqual(stand(rijen), { 'x.yml:7': 'draait', 'y.yml:7': 'voorziening', 'y.yml:8': 'voorziening', 'y.yml:9': 'draait' });
+    assert.deepEqual(rijen.map(r => r.stand), ['draait', 'draait', 'voorziening', 'voorziening'],
+      'na het herzien opnieuw geordend: wat draait staat voor de rest');
     const lezer = rijen.find(r => r.gat.regel === 8);
     assert.match(lezer.waarom, /^producent niet in deze reeks: y\.yml:7 \(meetronde, voorziening\) schrijft in de keten POORTWACHT\.json/);
     assert.deepEqual(lezer.producent.map(p => [p.rij, p.registers]), [['y.yml:7', ['POORTWACHT.json']]]);
-    assert.deepEqual(lokaalTelt(rijen), ['scripts/bewijsmatrix.js']);
+    assert.deepEqual(lokaalTelt(rijen).sort(), ['scripts/bewijsmatrix.js', 'scripts/ci-keten.js'], 'een stap die niets van de twee leest, draait gewoon');
   } finally { for (const m of [een, twee]) fs.rmSync(m, { recursive: true, force: true }); }
 });
 

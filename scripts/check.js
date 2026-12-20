@@ -3520,6 +3520,11 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['test/factuur-teller-opslag.test.js', 'toetst de fysieke factuurteller en weigert nummering buiten de aangewezen collectiepoort; gecontroleerde foutfixtures zijn geen afzonderlijk opslagbewijs'],
+    ['test/factuur-teller.pg.test.js', 'seedt expliciet bewijs en toetst factuurnummering via de echte PostgreSQL-collectiepoort; geen bewijs van de volledige Pay-requestketen'],
+    ['test/factuur-creditnota.test.js', 'controleert de duurzaamheidsvraag aan een geïsoleerde collectiepoort bij nummering en creditnota; fysieke opslag wordt afzonderlijk getoetst'],
+    ['test/facturatie-opslagvorm.test.js', 'controleert de duurzaamheidsvraag in de geïsoleerde factuurcollectiefixture; de afzonderlijke echte SQLite- en herstartproef blijft behouden'],
+    ['test/zaakgeldduurzaam.test.js', 'controleert de bestaande handfactuurfixture via de expliciet gecontroleerde collectiepoort; geen productaanroeper'],
     ['server/foundation/gezinsidentiteit.js', 'eigen passkeybewijs, teller en gezinstoken worden binnen de bestaande getypeerde foundation- en WebAuthn-commit samen bevestigd'],
     ['server/routes/welzijn.js', 'Steun-toestemming, intrekking en eigen versleutelde historie worden na herauthenticatie en revisiecontrole samen duurzaam bevestigd'],
     ['test/gezin-eigen-authenticatie.test.js', 'bewijst de echte account-, passkey- en foundation-commit bij herhaling, intrekking en opslagfalen; geen productaanroeper'],

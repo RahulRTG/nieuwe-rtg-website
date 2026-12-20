@@ -43,6 +43,7 @@ const path = require('path');
 const net = require('net');
 const { spawnSync } = require('child_process');
 const W = require('./lib/werkstroom');
+const { lokaleOmgeving } = require('./lib/suite-pg');
 
 const WORTEL = path.join(__dirname, '..');
 const REGISTER = path.join(WORTEL, '.cilokaal');
@@ -137,12 +138,15 @@ function voorzieningStaat(naam, gat) {
     : naam + (naam === 'postgres' || naam === 'redis' ? '|' + (W.stapOmgeving(gat)[naam === 'postgres' ? 'DATABASE_URL' : 'REDIS_URL'] || '') : '');
   if (voorzieningCache.has(sleutel)) return voorzieningCache.get(sleutel);
   let uit;
+  /* Alleen de URL die de STAP zet. De shell van de ontwikkelaar gaat niet
+     mee naar de poort (kindOmgeving), dus peilen we hem ook niet: dan zou een
+     database groen staan die de poort nooit te zien krijgt. */
   if (naam === 'postgres') {
-    const url = W.stapOmgeving(gat).DATABASE_URL || process.env.DATABASE_URL;
+    const url = W.stapOmgeving(gat).DATABASE_URL;
     uit = url && bereikbaar(url, 5432)
       ? { er: true } : { er: false, hoe: 'geen bereikbare PostgreSQL (' + (url || 'DATABASE_URL is niet gezet') + ')' };
   } else if (naam === 'redis') {
-    const url = W.stapOmgeving(gat).REDIS_URL || process.env.REDIS_URL;
+    const url = W.stapOmgeving(gat).REDIS_URL;
     uit = url && bereikbaar(url, 6379)
       ? { er: true } : { er: false, hoe: 'geen bereikbare Redis (' + (url || 'REDIS_URL is niet gezet') + ')' };
   } else if (naam === 'docker') {
@@ -228,14 +232,14 @@ function oordeelVan(gezakt, nietGedraaid, alleenInDeKeten) {
   return 'BEWEZEN';
 }
 
-function register() {
-  try { return JSON.parse(fs.readFileSync(REGISTER, 'utf8')); } catch (e) { return { poorten: {} }; }
+function register(pad) {
+  try { return JSON.parse(fs.readFileSync(pad || REGISTER, 'utf8')); } catch (e) { return { poorten: {} }; }
 }
 
 function plan(opties) {
   const o = opties || {};
   const gedekt = o.gedekt || gewoneRonde();
-  const eerder = register().poorten || {};
+  const eerder = register(o.register).poorten || {};
   const alles = W.poorten({ map: o.map });
   const gekozen = alles.filter(g => {
     if (g.soort !== 'toets') return false;
@@ -267,16 +271,6 @@ function plan(opties) {
       } else { rij.stand = 'niet-lokaal'; rij.waarom = oordeel.reden; uit.push(rij); continue; }
     }
 
-    /* Drie scherven, een doel: na de herleiding staat er drie keer dezelfde
-       opdracht. Hem drie keer draaien meet niets extra en leest als drie
-       poorten. De eerste blijft staan, de rest wijst ernaar. */
-    const vorm = (rij.doel || rij.opdracht) + '|' +
-      argsVan(rij.herleid ? rij.opdracht : (gat.opgelost || rij.opdracht)).join(' ') + '|' + JSON.stringify(rij.omgeving);
-    if (vormen.has(vorm)) {
-      rij.stand = 'dubbel'; rij.waarom = 'zelfde vorm als ' + vormen.get(vorm); uit.push(rij); continue;
-    }
-    vormen.set(vorm, gat.werkstroom + ':' + gat.regel);
-
     if (!ALLES && gedekt.has(gat.doel)) {
       rij.stand = 'gedekt'; rij.waarom = 'de gewone ronde draait dit doel al'; uit.push(rij); continue;
     }
@@ -293,18 +287,53 @@ function plan(opties) {
     if (mist.length) {
       rij.stand = 'voorziening'; rij.waarom = mist.map(x => x.s.hoe).join('; '); uit.push(rij); continue;
     }
+
+    /* Drie scherven, een doel: na de herleiding staat er drie keer dezelfde
+       opdracht. Hem drie keer draaien meet niets extra en leest als drie
+       poorten. De eerste blijft staan, de rest wijst ernaar.
+
+       PAS HIER, NA ALLE EIGEN TOETSEN, en alleen naar een tweeling die DRAAIT.
+       Deze toets stond eerst boven de voorzieningstoets: een tweede stap met
+       de vorm van een dockerproef zonder docker heette dan "staat er al", en
+       scripts/bewijsladder.js telde dat doel als lokaal. Nu is een rij alleen
+       dubbel als haar tweeling hier draait; draait die niet, dan krijgt de rij
+       haar eigen stand uit haar eigen voorzieningen. */
+    const vorm = (rij.doel || rij.opdracht) + '|' +
+      argsVan(rij.herleid ? rij.opdracht : (gat.opgelost || rij.opdracht)).join(' ') + '|' + JSON.stringify(rij.omgeving);
+    if (vormen.has(vorm)) {
+      rij.stand = 'dubbel'; rij.waarom = 'zelfde vorm als ' + vormen.get(vorm); uit.push(rij); continue;
+    }
+    vormen.set(vorm, gat.werkstroom + ':' + gat.regel);
     rij.stand = 'draait';
     uit.push(rij);
   }
 
-  /* De volgorde: eerst wat vorige ronde snel was. Een poort die nog nooit hier
-     draaide heeft geen meting en gaat achteraan -- onbekende kosten laten we
-     niet voor het goedkope werk staan. */
+  /* DE VOLGORDE: per job, en binnen een job zoals de YAML hem schrijft.
+
+     Een job is een reeks en geen zak: een latere stap leest wat een eerdere
+     schreef. In ronde.yml leest `wekkers:vast` ACTIVERING.json, dat
+     `activering:vast` een stap eerder ververste. Hier werd eerst alleen op de
+     duur van de vorige ronde gesorteerd, en dan draait de snelle lezer voor
+     zijn producent en meet hij de stand van vorige week.
+
+     Tussen de jobs blijft de oude regel: eerst de goedkoopste, en een job met
+     een poort die hier nog nooit draaide gaat achteraan -- onbekende kosten
+     laten we niet voor het goedkope werk staan. */
+  const groep = r => r.gat.werkstroom + ' / ' + r.gat.job;
+  const kosten = new Map();
+  for (const r of uit) if (r.stand === 'draait')
+    kosten.set(groep(r), (kosten.get(groep(r)) || 0) + (r.meting ? r.meting.ms : Infinity));
+  const plek = new Map(uit.map((r, i) => [r, i]));
   uit.sort((a, b) => {
     if (a.stand === 'draait' && b.stand !== 'draait') return -1;
     if (b.stand === 'draait' && a.stand !== 'draait') return 1;
-    const am = a.meting ? a.meting.ms : Infinity, bm = b.meting ? b.meting.ms : Infinity;
-    return am - bm;
+    const ga = groep(a), gb = groep(b);
+    if (ga !== gb) {
+      const ka = kosten.get(ga) || 0, kb = kosten.get(gb) || 0;
+      if (ka !== kb) return ka < kb ? -1 : 1;
+      return ga < gb ? -1 : 1;
+    }
+    return (a.gat.regel - b.gat.regel) || (plek.get(a) - plek.get(b));
   });
   return uit;
 }
@@ -317,11 +346,25 @@ function duur(ms) {
 /* ==========================================================================
    DE RONDE
    ========================================================================== */
+/* WAT DE POORT VAN DEZE MACHINE MEEKRIJGT. In de keten heeft de runner geen
+   database, geen opslagkeuze, geen datamap en geen poort, tenzij de werkstroom
+   ze zet. Hier erfde elke poort de shell van de ontwikkelaar, en een
+   DATABASE_URL daarin liet een poort die de keten op SQLite draait hier op
+   PostgreSQL draaien: een geldige uitslag van een ander experiment
+   (BEWIJSMACHINE.md par. 6a). Die zes namen gaan dus niet mee, behalve als de
+   stap ze zelf zet -- ook leeg, want leeg is in de keten iets anders dan
+   afwezig. De rest van de omgeving (PATH, HOME, de taal) blijft staan. */
+function kindOmgeving(rij, basis) {
+  const env = lokaleOmgeving(basis || process.env);
+  for (const naam of ['RTG_DATA_DIR', 'PORT']) delete env[naam];
+  return { ...env, ...rij.omgeving };
+}
+
 function draai(rij) {
   const w = woorden(rij.opdracht);
   const t0 = Date.now();
   const r = spawnSync(w[0], w.slice(1), { cwd: WORTEL, encoding: 'utf8', timeout: 90 * 60 * 1000,
-    maxBuffer: 256 * 1024 * 1024, env: { ...process.env, ...rij.omgeving } });
+    maxBuffer: 256 * 1024 * 1024, env: kindOmgeving(rij) });
   return { ok: r.status === 0, code: r.status === null ? 'afgebroken' : r.status,
     uit: String(r.stdout || '') + String(r.stderr || ''), ms: Date.now() - t0 };
 }
@@ -555,4 +598,4 @@ function controle() {
 
 if (require.main === module) process.exitCode = CONTROLE ? controle() : ronde();
 
-module.exports = { plan, gewoneRonde, slotsuiteRoeptOns, woorden, argsVan, controle, oordeelVan, REGISTER };
+module.exports = { plan, draai, kindOmgeving, gewoneRonde, slotsuiteRoeptOns, woorden, argsVan, controle, oordeelVan, REGISTER };

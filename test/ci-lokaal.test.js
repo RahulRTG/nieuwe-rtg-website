@@ -340,6 +340,96 @@ test('een opdracht wordt uitgevoerd zonder de shell-omleidingen als argument', (
    een fout in BEWIJSLADDER.json, en elke fout in de uitvoering een poort die
    hier iets anders doet dan in de keten (BEWIJSMACHINE.md par. 6a).
    ========================================================================== */
+function fixtureMap(bestanden) {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-werkstroom-'));
+  for (const [naam, regels] of Object.entries(bestanden))
+    fs.writeFileSync(path.join(map, naam), regels.join('\n') + '\n');
+  return map;
+}
+const TELT_LOKAAL = ['draait', 'gedekt', 'dubbel'];
+
+/* `dubbel` werd toegekend VOOR de voorzieningstoets. Een tweede stap met de
+   vorm van een poort die hier niet kon draaien, heette dan "staat er al", en
+   de ladder telde hem als lokaal. De ontbrekende voorziening is hier een
+   gitref die nergens bestaat: docker zou op de runner wel draaien en deze
+   toets daar laten liegen. */
+test('een dubbel telt alleen lokaal als zijn tweeling hier draait', () => {
+  const zonder = 'node scripts/check.js --basis=origin/rtg-bestaat-hier-nergens';
+  const met = 'node scripts/check.js --basis=HEAD';
+  for (const [opdracht, verwacht] of [[zonder, ['voorziening', 'voorziening']], [met, ['draait', 'dubbel']]]) {
+    const map = fixtureMap({
+      'a.yml': ['on:', '  pull_request:', 'jobs:', '  a:', '    steps:', '      - run: ' + opdracht],
+      'b.yml': ['on:', '  push:', 'jobs:', '  b:', '    steps:', '      - run: ' + opdracht]
+    });
+    try {
+      const rijen = lokaal.plan({ map, alle: true, gedekt: new Set() });
+      const stand = naam => rijen.find(r => r.gat.werkstroom === naam).stand;
+      assert.deepEqual([stand('a.yml'), stand('b.yml')], verwacht, opdracht);
+      if (opdracht === zonder) {
+        assert.ok(!rijen.some(r => TELT_LOKAAL.includes(r.stand)),
+          'dezelfde vorm als een poort die hier niet draait, is geen poort die hier al staat');
+        assert.match(rijen.find(r => r.gat.werkstroom === 'b.yml').waarom, /rtg-bestaat-hier-nergens/);
+      } else assert.equal(rijen.find(r => r.gat.werkstroom === 'b.yml').waarom, 'zelfde vorm als a.yml:6');
+    } finally { fs.rmSync(map, { recursive: true, force: true }); }
+  }
+});
+
+/* Een job is een reeks: in ronde.yml leest `wekkers:vast` het register dat
+   `activering:vast` net schreef. Het plan sorteerde alleen op de duur van de
+   vorige ronde, en dan draait de snelle lezer voor zijn producent. Tussen de
+   jobs blijft de goedkoopste eerst, en een job met een onbekende poort achteraan. */
+test('binnen een job houdt het plan de volgorde van de YAML, ook als een latere stap sneller was', () => {
+  const map = fixtureMap({ 'reeks.yml': [
+    'on:', '  pull_request:', 'jobs:',
+    '  reeks:', '    steps:',
+    '      - run: node scripts/wetten.js --controle',
+    '      - run: node scripts/getallen.js',
+    '  los:', '    steps:', '      - run: node scripts/document-fitness.js',
+    '  nieuw:', '    steps:', '      - run: node scripts/check.js'
+  ] });
+  try {
+    const register = path.join(map, 'nep.cilokaal');
+    const sleutel = opdracht => 'reeks.yml ' + opdracht + ' {}';
+    fs.writeFileSync(register, JSON.stringify({ poorten: {
+      [sleutel('node scripts/wetten.js --controle')]: { ms: 9000 },
+      [sleutel('node scripts/getallen.js')]: { ms: 5 },
+      [sleutel('node scripts/document-fitness.js')]: { ms: 1 }
+    } }));
+    const rijen = lokaal.plan({ map, gedekt: new Set(), register });
+    assert.equal(rijen.find(r => r.naam === 'getallen').meting.ms, 5, 'het nepregister is gelezen');
+    assert.deepEqual(rijen.map(r => r.stand), ['draait', 'draait', 'draait', 'draait']);
+    assert.deepEqual(rijen.map(r => r.naam), ['document-fitness', 'wetten', 'getallen', 'check']);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* In de keten heeft de runner geen database, geen opslagkeuze en geen poort
+   van een ontwikkelaar. Hier erfde elke poort de shell: een DATABASE_URL
+   daarin liet een poort die de keten op SQLite draait hier op PostgreSQL
+   draaien. Wat de stap zelf zet, blijft staan, ook als het leeg is. */
+test('de shell van de ontwikkelaar lekt geen opslag of poort in een poort; de stap zelf wel', () => {
+  const namen = ['DATABASE_URL', 'PG_URL', 'REDIS_URL', 'RTG_STORE', 'RTG_DATA_DIR', 'PORT'];
+  const was = Object.fromEntries(namen.map(n => [n, process.env[n]]));
+  const kind = omgeving => {
+    const r = lokaal.draai({ opdracht: 'node -e console.log(JSON.stringify(process.env))', omgeving });
+    assert.equal(r.ok, true, r.uit);
+    return JSON.parse(r.uit.trim().split('\n').pop());
+  };
+  try {
+    for (const n of namen) process.env[n] = 'van-de-ontwikkelaar';
+    const kaal = kind({ RTG_PROEF: 'stap' });
+    for (const n of namen) assert.equal(kaal[n], undefined, n + ' komt uit de shell en niet uit de stap');
+    assert.equal(kaal.RTG_PROEF, 'stap');
+    assert.equal(kaal.PATH, process.env.PATH, 'de rest van de omgeving blijft');
+    const eigen = kind({ DATABASE_URL: 'postgresql://localhost:5432/stap', RTG_STORE: 'sqlite', PG_URL: '' });
+    assert.equal(eigen.DATABASE_URL, 'postgresql://localhost:5432/stap');
+    assert.equal(eigen.RTG_STORE, 'sqlite');
+    assert.equal(eigen.PG_URL, '', 'leeg gezet door de stap is iets anders dan afwezig');
+    assert.equal(eigen.REDIS_URL, undefined);
+  } finally {
+    for (const n of namen) if (was[n] === undefined) delete process.env[n]; else process.env[n] = was[n];
+  }
+});
+
 /* `${{ github.token }}` is het token van de run zelf en dus net zo goed een
    geheim als `${{ secrets.GITHUB_TOKEN }}`. Het heette `ketenwaarde`, en een
    herleiding van ketenwaarden zou dan ooit een token mogen invullen. */

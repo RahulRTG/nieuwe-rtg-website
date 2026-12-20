@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3634 bestanden en 23926 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3636 bestanden en 23934 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3634 |
-| losse beweringen (`test(...)`) | 23926 |
+| toetsbestanden | 3636 |
+| losse beweringen (`test(...)`) | 23934 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 832 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3308 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3310 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3106 bestanden, 22910 beweringen.
+3108 bestanden, 22918 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1557,9 +1557,11 @@ toets omvalt.
 | `marketing-finance.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | De Finance-afdeling van een zaak (server/kern/marketing/finance.js, MARKETING.md par. 6.5): de Invoice Chaser en de Payment Matcher leggen alleen voorstellen op de balie, een herinnering dreigt nooit met kosten, en... |
 | `marketing-kern.test.js` | 17 | gezakt op `false->true#0` | Het marketingteam van een zaak, de motor (server/kern/marketing/, MARKETING.md par. 1 en 2). |
 | `marketing-kliks.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | De Email Analyst (server/kern/marketing/kliks.js, MARKETING.md par. 6.6a): kliks per mail en per link, nooit wie. |
+| `marketing-lokaalmodel-routes.test.js` | 2 | gezakt op `liegpoort /api/` | Het lokale model door de echte server heen (MARKETING.md par. 4 en 6.6b). |
 | `marketing-ochtend.test.js` | 6 | gezakt op `-->+#0` | De marketingochtend (server/kern/marketing/ochtend.js, MARKETING.md par. 1.3). |
 | `marketing-outreach.test.js` | 4 | gezakt op `===->!==#0` | Outreach en Research van het marketingteam per zaak (MARKETING.md par. 6.1, 6.3 en 6.6a), zonder server: de motor met een nagebootste bron. |
 | `marketing-pipeline.test.js` | 6 | gezakt op `optie-uit#0` | De Pipeline-afdeling van een zaak (server/kern/marketing/pipeline.js, MARKETING.md par. 6.2) en haar stuk van de smalle ingang (server/opzet/kanalentoegang-afdelingen.js `offertes`): de Follow-up Writer legt per... |
+| `marketing-proza.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | Het lokale model bij de afdelingen (server/kern/marketing/proza.js, MARKETING.md par. 6.6b). |
 | `marketing-repurposer.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | De Repurposer van het marketingteam (server/kern/marketing/hergebruik.js, MARKETING.md par. 4 stap 6). |
 | `marketing-routes.test.js` | 17 | gezakt op `liegpoort /api/` | Het marketingteam van een zaak, de deuren (server/routes/supplier/marketing.js, MARKETING.md). Tegen een echte server: alleen de manager komt erin, de zaak komt uit het token, en een voorstel laat de post en de sites... |
 | `marketing-schrijver.test.js` | 8 | gezakt op `false->true#0` | De schrijver: een lokaal model achter de schrijvende agents (server/kern/marketing/schrijver.js, MARKETING.md par. 4). |

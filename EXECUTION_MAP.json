@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T22:17:12.512Z",
-   "commit": "983b516b6",
+   "op": "2026-12-20T23:33:41.867Z",
+   "commit": "9d7d63fec",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2258,6 +2258,7 @@
      "server/kern/marketing/ochtend.js",
      "server/kern/marketing/outreach.js",
      "server/kern/marketing/pipeline.js",
+     "server/kern/marketing/proza.js",
      "server/kern/marketing/research.js",
      "server/kern/marketing/schrijver.js",
      "server/kern/marketing/start.js",
@@ -6606,7 +6607,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "c022e5f4580254b6",
+  "ROUTEBRON.json": "13fa12f318dddceb",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -68417,7 +68418,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 153,
+    "regel": 155,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68430,7 +68431,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 88,
+    "regel": 90,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68443,7 +68444,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 143,
+    "regel": 145,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68456,7 +68457,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 144,
+    "regel": 146,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68469,7 +68470,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 142,
+    "regel": 144,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68482,7 +68483,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 37,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68495,7 +68496,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 49,
+    "regel": 51,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68508,7 +68509,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 44,
+    "regel": 46,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68521,7 +68522,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 150,
+    "regel": 152,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68534,7 +68535,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 118,
+    "regel": 120,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68547,7 +68548,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 122,
+    "regel": 124,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68560,7 +68561,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 27,
+    "regel": 29,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68573,7 +68574,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 32,
+    "regel": 34,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68586,7 +68587,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 57,
+    "regel": 59,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68599,7 +68600,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 63,
+    "regel": 65,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68612,7 +68613,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 104,
+    "regel": 106,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68625,7 +68626,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 94,
+    "regel": 96,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68638,7 +68639,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 98,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68651,7 +68652,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 70,
+    "regel": 72,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68664,7 +68665,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 151,
+    "regel": 153,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68677,7 +68678,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 139,
+    "regel": 141,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68690,7 +68691,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 109,
+    "regel": 111,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68703,7 +68704,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 113,
+    "regel": 115,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68716,7 +68717,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 146,
+    "regel": 148,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68729,7 +68730,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 141,
+    "regel": 143,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68742,7 +68743,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 140,
+    "regel": 142,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68755,7 +68756,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 149,
+    "regel": 151,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68768,7 +68769,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 148,
+    "regel": 150,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68781,7 +68782,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 147,
+    "regel": 149,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68794,7 +68795,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 127,
+    "regel": 129,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68807,7 +68808,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 137,
+    "regel": 139,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68820,7 +68821,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 135,
+    "regel": 137,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68833,7 +68834,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 136,
+    "regel": 138,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68846,7 +68847,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 77,
+    "regel": 79,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68859,7 +68860,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 82,
+    "regel": 84,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

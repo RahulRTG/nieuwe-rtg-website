@@ -16,28 +16,12 @@
    afzender het laatste woord heeft; systeemberichten, automatische berichten
    en geblokkeerde of gevaarlijke post niet) en de open tickets van haar
    Werk OS-werkruimte. Een goedgekeurd antwoord gaat in die draad, vanaf het
-   zaakadres en met de naam van wie het goedkeurde eronder; een ticketreactie
-   zet Werk OS zelf (bedrijf/service.js `zaakReactie`). */
+   zaakadres en met de naam van wie het goedkeurde eronder (dat deel staat in
+   ./kanalentoegang-post.js); een ticketreactie zet Werk OS zelf
+   (bedrijf/service.js `zaakReactie`). */
 'use strict';
-const { adresVoor, zelfdeBus } = require('../kern/rtmail-adres');
-const NIET_BEANTWOORDEN = ['bevestiging', 'afwezig', 'zaakpost'];
-
-/* De draden van het zaakpostvak die op antwoord wachten: per draad het nieuwste
-   bericht, in of uit; wacht alleen als dat binnenkwam van iemand anders. */
-function wachtendeDraden(rt, adres, nuMs) {
-  const sinds = nuMs - 30 * 86400000;
-  const alle = rt.postvak(adres, { limit: 200 }).concat(rt.verzonden(adres, { limit: 200 }));
-  const laatste = new Map();
-  for (const m of alle) {
-    const d = m.draad || m.id, oud = laatste.get(d);
-    if (!oud || String(m.at) > String(oud.at)) laatste.set(d, m);
-  }
-  return [...laatste.values()].filter((m) => zelfdeBus(m.naar, adres) && !zelfdeBus(m.van, adres) && m.bron !== 'systeem' &&
-    !NIET_BEANTWOORDEN.includes(m.soort) && !(m.veiligheid && m.veiligheid.inhoudGeblokkeerd) &&
-    !(m.links && m.links.gevaarlijk) && Date.parse(m.at) >= sinds);
-}
-
 module.exports = (bronnen) => ({
+  ...require('./kanalentoegang-post')(bronnen),
   financeStand(code, nuMs) {
     const d = bronnen.db();
     const data = (d && d.data) || {};
@@ -77,23 +61,6 @@ module.exports = (bronnen) => ({
     const n = bronnen.notify && bronnen.notify();
     if (n) try { n(lid, { icon: 'berichten', title: 'Antwoord · ' + dept, body: String(tekst).slice(0, 90), scope: 'gchat' }); } catch (e) { /* melding is een extraatje */ }
     return { ok: true };
-  },
-  postdraden(code, nuMs) {
-    const rt = bronnen.rtmail(), adres = adresVoor('zaak', String(code || ''));
-    if (!rt || !adres) return [];
-    return wachtendeDraden(rt, adres, Number.isFinite(nuMs) ? nuMs : Date.now()).slice(0, 50)
-      .map((m) => ({ key: 'post:' + m.id, codenaam: m.van, afdeling: m.onderwerp, vraag: String(m.tekst || '').slice(0, 600) }));
-  },
-  postAntwoord(code, key, tekst, wie) {
-    const rt = bronnen.rtmail(), adres = adresVoor('zaak', String(code || ''));
-    if (!rt || !adres) return { error: 'RTMAIL is niet beschikbaar' };
-    const id = String(key || '').replace(/^post:/, '');
-    const bron = wachtendeDraden(rt, adres, Date.now()).find((m) => m.id === id);
-    if (!bron) return { error: 'deze draad wacht niet (meer) op de zaak; er is niets gestuurd' };
-    const m = rt.stuur({ van: adres, naar: bron.van, antwoordOp: bron.id, soort: 'antwoord', bron: 'zaak',
-      onderwerp: /^re:/i.test(bron.onderwerp) ? bron.onderwerp : 'Re: ' + bron.onderwerp,
-      tekst: String(tekst || '') + '\n\n-- ' + (wie || 'de leiding') + ', namens de zaak' });
-    return m && m.error ? m : { ok: true };
   },
   tickets(code) {
     const b = bronnen.bedrijf && bronnen.bedrijf();

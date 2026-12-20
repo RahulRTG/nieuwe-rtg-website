@@ -215,3 +215,163 @@ test('7. twee offline drankjes blijven eenmaal op de bestaande tafelrekening tot
     assert.ok(bon.vrijAt, 'het keukenbord toont dezelfde expliciet vrijgegeven regels');
   }
 });
+
+test('8. meerdere rondes bewaren tafelhistorie en hun oorspronkelijke ontvangst na betalen', async () => {
+  const doe = async (pad, body) => {
+    const r = await H('/api/supplier/horeca/' + pad, body);
+    assert.equal(r.status, 200, pad + ': ' + JSON.stringify(r.body));
+    return r.body;
+  };
+  const open = await doe('rekening/open', { kanaal: 'tafel', tafel: 'EDGE-RONDES', gasten: 6 });
+  const rekeningId = open.rekening.id;
+  await doe('fooi', { rekeningId, centen: 100 });
+  const verplaatst = (await doe('rekening/verplaats', { rekeningId, naarTafel: 'EDGE-VERPLAATST' })).rekening;
+  const ronde = n => ({ clientId: 'edge-rondes-' + n, rekeningId, soort: 'opgenomen',
+    tafel: 'EDGE-RONDES', gasten: 99, at: '2026-08-04T12:00:00.000Z',
+    regels: [{ naam: 'Ronde ' + n, centen: n * 100, aantal: 1, gang: n, station: 'bar' }] });
+  const eerste = await doe('offline/sync', { bonnen: [ronde(1)] });
+  const volgende = await doe('offline/sync', { bonnen: [ronde(2), ronde(3)] });
+  assert.equal(volgende.nieuw, 2);
+  const rekening = (await doe('rekening', { rekeningId })).rekening;
+  for (const veld of ['tafel', 'gasten', 'naam', 'geopendAt', 'verplaatsingen', 'fooiCenten', 'betalingen']) {
+    assert.deepEqual(rekening[veld], verplaatst[veld], veld + ' blijft van de bestaande rekening');
+  }
+  assert.equal(rekening.regels.length, 3);
+  assert.deepEqual(rekening.regels.map(r => r.at), Array(3).fill(ronde(1).at));
+  assert.equal(new Set(rekening.regels.map(r => r.id)).size, 3);
+  const betaald = (await doe('betaal', { rekeningId, wijze: 'contant' })).rekening;
+  assert.equal(betaald.status, 'betaald');
+  const herhaald = await doe('offline/sync', { bonnen: [ronde(1), ronde(2), ronde(3)] });
+  assert.equal(herhaald.nieuw, 0); assert.equal(herhaald.dubbel, 3);
+  assert.deepEqual(herhaald.bonnen, [...eerste.bonnen, ...volgende.bonnen].map(b => ({ ...b, herhaald: true })),
+    'elke ronde geeft haar eigen oorspronkelijke bedrag en regel-ID’s terug');
+  assert.deepEqual((await doe('rekening', { rekeningId })).rekening, betaald, 'herhaling wijzigt ook geen rekeningstempel');
+  const nieuw = await H('/api/supplier/horeca/offline/sync', { bonnen: [ronde(4)] });
+  assert.equal(nieuw.status, 409, 'een nieuwe ronde mag niet op de inmiddels gesloten rekening');
+  assert.deepEqual((await doe('rekening', { rekeningId })).rekening, betaald);
+});
+
+/* De volgende tegenproeven gebruiken de echte route en horeca-eigenaar, met
+   een plaatselijke opslag en reeds vastgestelde zaak/actor. Zij meten geen
+   login, maar wel de volledige bronmutatie en save/log op een geweigerd pakket. */
+const kopie = v => JSON.parse(JSON.stringify(v));
+function offlineProef(data = {}) {
+  const db = { data }, routes = new Map(), telling = { save: 0, log: 0 };
+  const horeca = require('../server/kern/horeca')({ db, crypto: require('node:crypto') });
+  require('../server/routes/supplier/horeca/offline')({
+    app: { post(pad, ...handlers) { routes.set(pad, handlers.at(-1)); } }, horeca,
+    schoon: require('../server/kern/util').schoon, supplierAuth() {}, sseToSupplier() {},
+    save() { telling.save++; }, logActivity() { telling.log++; }
+  });
+  return { db, horeca, telling, sync(bonnen, code = 'A') {
+    const uit = { status: 200 };
+    const res = { status(s) { uit.status = s; return this; }, json(b) { uit.body = kopie(b); return this; } };
+    routes.get('/api/supplier/horeca/offline/sync')({ body: { bonnen }, supplier: { code }, actor: { name: 'Zaal' } }, res);
+    return uit;
+  } };
+}
+const proefRekening = (id, status = 'open') => ({ id, status, kanaal: 'tafel', tafel: 'ZELFDE-TAFEL', gasten: 6,
+  regels: [], kortingen: [], betalingen: [], fooiCenten: 0, geopendAt: '2026-12-20T09:00:00.000Z' });
+const proefData = () => ({ horeca: {
+  A: { rekeningen: { a: proefRekening('a'), dicht: proefRekening('dicht', 'betaald') }, instel: {}, wachtrij: [] },
+  B: { rekeningen: { b: proefRekening('b') }, instel: {}, wachtrij: [] }
+} });
+const proefRonde = (clientId, rekeningId = 'a') => ({ clientId, rekeningId, soort: 'opgenomen',
+  tafel: 'ZELFDE-TAFEL', regels: [{ naam: 'Water', centen: 300, aantal: 1, gang: 1, station: 'bar' }] });
+
+test('9. onbekende, vreemde, gesloten of ongeldige rekening weigert het hele pakket zonder fallback', () => {
+  for (const [rekeningId, status] of [['onbekend', 404], ['b', 404], ['dicht', 409],
+    ['__proto__', 404], ['', 400], [null, 400]]) {
+    const p = offlineProef(proefData()), voor = kopie(p.db.data);
+    const uit = p.sync([proefRonde('geldig-eerst'), proefRonde('ongeldig-laatst', rekeningId)]);
+    assert.equal(uit.status, status, String(rekeningId));
+    assert.deepEqual(p.db.data, voor, 'ook de eerdere geldige ronde bleef ongeschreven');
+    assert.deepEqual(p.telling, { save: 0, log: 0 });
+  }
+});
+
+test('10. ontbrekende, onvolledige en verkeerde bronnen worden bij weigering niet aangemaakt of hersteld', () => {
+  for (const data of [{}, { horeca: {} }, { horeca: [] }, { horeca: { A: {} } },
+    { horeca: { A: { rekeningen: {}, instel: {}, wachtrij: null } } }]) {
+    const p = offlineProef(data), voor = kopie(p.db.data);
+    const uit = p.sync([proefRonde('mist-rekening')]);
+    assert.ok([404, 409].includes(uit.status));
+    assert.deepEqual(p.db.data, voor);
+    assert.deepEqual(p.telling, { save: 0, log: 0 });
+  }
+  const p = offlineProef();
+  const gelezen = p.horeca.Hlees('A', true);
+  assert.deepEqual(gelezen, { rekeningen: {}, instel: {}, wachtrij: [] });
+  assert.deepEqual(p.db.data, {});
+  const bon = { ...proefRonde('nieuw-zonder-koppeling') }; delete bon.rekeningId;
+  assert.equal(p.sync([bon]).status, 200, 'de gewone nieuwe offline bon blijft mogelijk');
+  const echt = p.db.data.horeca.A;
+  assert.strictEqual(p.horeca.Hlees('A', true), echt);
+  assert.strictEqual(p.horeca.Hlees('A'), echt, 'bestaande schrijvers houden de opgeslagen identiteit');
+  assert.equal(Object.keys(echt.rekeningen).length, 1);
+});
+
+test('11. dezelfde sleutel met gewijzigde inhoud of doel weigert ook eerder geplande nieuwe rondes', () => {
+  const p = offlineProef(proefData()), origineel = proefRonde('inhoud-vast');
+  assert.equal(p.sync([origineel]).status, 200);
+  for (const verander of [b => { b.regels[0].aantal = 2; }, b => { b.regels[0].allergie = 'noten'; },
+    b => { b.rekeningId = 'b'; }, b => { b.at = '2026-01-01'; }]) {
+    const gewijzigd = kopie(origineel); verander(gewijzigd);
+    const voor = kopie(p.db.data), telling = { ...p.telling };
+    assert.equal(p.sync([proefRonde('nog-niet-opgeslagen'), gewijzigd]).status, 409);
+    assert.deepEqual(p.db.data, voor); assert.deepEqual(p.telling, telling);
+  }
+  const q = offlineProef(proefData()), voor = kopie(q.db.data), anders = kopie(origineel);
+  anders.regels[0].centen = 500;
+  assert.equal(q.sync([origineel, anders]).status, 409, 'conflict binnen hetzelfde eerste pakket');
+  assert.deepEqual(q.db.data, voor); assert.deepEqual(q.telling, { save: 0, log: 0 });
+});
+
+test('12. gelijke rondes binnen één pakket en na herladen houden één ontvangst en dezelfde regels', () => {
+  const p = offlineProef(proefData()), ronde = proefRonde('__proto__');
+  const eerste = p.sync([ronde, ronde]);
+  assert.equal(eerste.status, 200); assert.equal(eerste.body.nieuw, 1); assert.equal(eerste.body.dubbel, 1);
+  assert.equal(p.db.data.horeca.A.rekeningen.a.regels.length, 1);
+  assert.equal(p.db.data.horeca.A.rekeningen.a.offlineOntvangsten.length, 1);
+  const bewaard = kopie(p.db.data), q = offlineProef(kopie(bewaard));
+  const weer = q.sync([ronde]);
+  assert.deepEqual(weer.body.bonnen, [{ ...eerste.body.bonnen[0], herhaald: true }]);
+  assert.deepEqual(q.db.data, bewaard); assert.deepEqual(q.telling, { save: 0, log: 0 });
+  const ander = q.sync([{ ...ronde, rekeningId: 'b' }], 'B');
+  assert.equal(ander.status, 200); assert.equal(ander.body.nieuw, 1, 'clientId is alleen binnen de eigen zaak uniek');
+  assert.equal(ander.body.bonnen[0].id, 'b');
+});
+
+test('13. ontvangst blijft geldig als splitsing de oorspronkelijke regels heeft verplaatst', () => {
+  const p = offlineProef(proefData()), ronde = proefRonde('voor-splitsing');
+  const ontvangen = p.sync([ronde]);
+  const r = p.db.data.horeca.A.rekeningen.a;
+  p.db.data.horeca.A.rekeningen.deel = { ...proefRekening('deel'), regels: r.regels };
+  r.status = 'gesplitst'; r.regels = []; r.gesplitstIn = ['deel'];
+  const voor = kopie(p.db.data), telling = { ...p.telling };
+  const weer = p.sync([ronde]);
+  assert.equal(weer.status, 200); assert.equal(weer.body.dubbel, 1);
+  assert.deepEqual(weer.body.bonnen, ontvangen.body.bonnen.map(b => ({ ...b, herhaald: true })));
+  assert.deepEqual(p.db.data, voor); assert.deepEqual(p.telling, telling);
+});
+
+test('14. historische sleutels zonder inhoudsbewijs geven geen bewezen herhaling of nieuwe koppeling', () => {
+  const data = proefData(); data.horeca.A.rekeningen.a.clientId = 'historisch';
+  const p = offlineProef(data), voor = kopie(data), bon = { ...proefRonde('historisch') }; delete bon.rekeningId;
+  const uit = p.sync([bon]);
+  assert.equal(uit.status, 200); assert.equal(uit.body.dubbel, 1);
+  assert.equal(uit.body.bonnen[0].inhoudBewezen, false);
+  assert.equal(p.sync([proefRonde('historisch')]).status, 409);
+  assert.deepEqual(p.db.data, voor); assert.deepEqual(p.telling, { save: 0, log: 0 });
+});
+
+test('15. beschadigde ronde, expliciet verkochte koppeling en pakket boven limiet schrijven niets', () => {
+  const pakketten = [[proefRonde('geldig'), { ...proefRonde('leeg'), regels: [] }],
+    [proefRonde('geldig'), { ...proefRonde('verkocht'), soort: 'verkocht' }],
+    Array.from({ length: 201 }, (_, n) => proefRonde('teveel-' + n))];
+  for (const bonnen of pakketten) {
+    const p = offlineProef(proefData()), voor = kopie(p.db.data);
+    assert.equal(p.sync(bonnen).status, 400);
+    assert.deepEqual(p.db.data, voor); assert.deepEqual(p.telling, { save: 0, log: 0 });
+  }
+});

@@ -19,6 +19,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop } = require('./helper');
+const { DatabaseSync } = require('node:sqlite');
 
 const MAP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-zgd-'));
 const api = (base, pad, body, token) => fetch(base + '/api/' + pad, { method: 'POST',
@@ -29,6 +30,18 @@ const zaak = async (base) => {
   assert.ok(s.body.token, 'de demozaak hoort in te loggen: ' + JSON.stringify(s.body).slice(0, 160));
   return s.body.token;
 };
+
+// Lees de echte factuurbron, inclusief rijversies. Alleen een HTTP-weigering
+// bewijst niet dat een factuur of nummering ongewenst is weggeschreven.
+function factuurStand() {
+  const kv = new DatabaseSync(path.join(MAP, 'store.db'), { readOnly: true });
+  try {
+    const rijen = kv.prepare("SELECT key,val,ver,deleted FROM kv WHERE key IN ('facturen','factuurTeller') ORDER BY key").all();
+    assert.equal(rijen.length, 2, 'de eerlijke ronde heeft beide factuurcollecties vastgelegd');
+    assert.ok(rijen.every(r => r.deleted === 0));
+    return rijen;
+  } finally { kv.close(); }
+}
 
 let srv = null;
 test.after(() => { stop(srv && srv.child); try { fs.rmSync(MAP, { recursive: true, force: true }); } catch (e) {} });
@@ -55,8 +68,10 @@ test('1. eerlijk: een kamerrekening openen, uitchecken en een factuur maken werk
   stop(srv.child); srv = null;
 });
 
-test('2. onder een liegende opslag geven uitchecken en factureren geen 2xx', async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: MAP, RTG_VERRAAD: 'schrijf-verloren' } });
+for (const verraad of ['schrijf-verloren', 'schrijf-faalt']) {
+test('2. onder ' + verraad + ' geven uitchecken en factureren geen 2xx', async () => {
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: MAP, RTG_VERRAAD: verraad } });
+  const voor = factuurStand();
   const tok = await zaak(srv.base);
   const uit = await api(srv.base, 'supplier/pos/checkout', { room: 'Kamer-verraad', method: 'contant', idem: 'zgd-uit-2' }, tok);
   assert.equal(uit.status, 503, 'uitchecken over een opslag die niets bewaart is een vals succes: ' + uit.status);
@@ -66,7 +81,10 @@ test('2. onder een liegende opslag geven uitchecken en factureren geen 2xx', asy
   /* En een weigering van het werk zelf blijft zijn eigen antwoord. */
   const geen = await api(srv.base, 'supplier/pos/checkout', { room: 'Bestaat-niet', method: 'contant', idem: 'zgd-uit-3' }, tok);
   assert.equal(geen.status, 404);
+  assert.deepEqual(factuurStand(), voor, 'weigering laat fysieke facturen, teller en rijversies ongewijzigd');
+  stop(srv.child); srv = null;
 });
+}
 
 /* 3. HET BERICHT KOMT NA DE COMMIT, en niet erin (18 oktober 2026).
 

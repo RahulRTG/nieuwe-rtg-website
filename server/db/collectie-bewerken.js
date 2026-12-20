@@ -5,6 +5,7 @@
    een gooiende save geen halve RAM-toestand achterlaat. */
 'use strict';
 const contractVan = require('./collectie-contract');
+const verraad = require('../lib/verraadfase');
 /* De ene lege bewerker die de SQLite-poort op identiteit herkent (zie
    ./collectie-snelpad.js). Hij hangt aan de ingang zelf, zodat een aanroeper
    hem krijgt van de opslag en niet uit een dieper bestand hoeft te halen. */
@@ -14,9 +15,18 @@ module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
   Object.assign(function bewerkCollectie(sleutel, werk, opties) {
     const contract = contractVan(sleutel, werk);
     if (!contract.getypeerd) sleutel = contract.sleutels[0];
+    const duurzaam = opties && opties.duurzaam === true;
+    // Native transacties slaan saveDuurzaam over. Dezelfde bestaande
+    // foutinjectie moet ook hier de fysieke schrijfgrens kunnen tegenhouden.
+    // JSON gebruikt haar eigen injectie; tijdens opstart blijft de fase dicht.
+    if (duurzaam && (store === 'sqlite' || store === 'postgres')) {
+      if (verraad.sla('schrijf-faalt'))
+        throw new Error('[verraad] de duurzame collectiecommit mislukte (schrijf-faalt)');
+      if (verraad.sla('schrijf-verloren'))
+        throw new Error('[verraad] de duurzame collectiecommit is niet bevestigd (schrijf-verloren)');
+    }
     if (store === 'sqlite') return sqlite.bewerkCollectieSqlite(sleutel, werk, opties);
     if (store === 'postgres') return postgres.bewerkCollectiePostgres(sleutel, werk, opties);
-    const duurzaam = opties && opties.duurzaam === true;
     if (duurzaam && (store !== 'json' || typeof saveDuurzaam !== 'function'))
       throw new Error('Deze collectiepoort ondersteunt nog geen expliciete duurzame commit voor deze opslag.');
     if (!db.writable) throw new Error('De opslag is niet schrijfbaar.');

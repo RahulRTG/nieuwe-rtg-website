@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2026-12-20T13:31:29.885Z",
-  "commit": "8e3a8c13c",
+  "op": "2026-12-20T14:24:47.726Z",
+  "commit": "10b7a52c9",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.23.5"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5550,
-  "geclassificeerd": 5550,
+  "totaal": 5552,
+  "geclassificeerd": 5552,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3118,
-   "NOT_APPLICABLE": 1363,
+   "NOT_APPLICABLE": 1364,
    "PROTECTED": 808,
-   "INTENTIONALLY_NON_IDEMPOTENT": 261
+   "INTENTIONALLY_NON_IDEMPOTENT": 262
   },
-  "vastgesteldDoorMens": 2488,
+  "vastgesteldDoorMens": 2490,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4612,
+   "AUTHENTICATED": 4614,
    "PUBLIC": 85,
    "OBJECT_SCOPED": 811,
    "(niet af te leiden -- vraagt een verklaring)": 26,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 163,
    "kale ronde: onbeschermd": 124,
    "kale ronde: geen uitspraak": 5236,
-   "niet gemeten": 27
+   "niet gemeten": 29
   },
   "voorstellen": {},
   "metingVan": "2026-12-17T08:40:48.644Z"
@@ -126153,6 +126153,48 @@
    },
    "bewijs": null,
    "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.marketing.pipeline.opvolgen",
+   "route": "POST /api/supplier/marketing/pipeline/opvolgen",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.marketing.pipeline.voorbereiding",
+   "route": "POST /api/supplier/marketing/pipeline/voorbereiding",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null

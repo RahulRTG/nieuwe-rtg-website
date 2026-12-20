@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-20",
   "gemeten": {
-    "bestanden": 3445,
-    "vormen": 1721,
-    "velden": 2382,
-    "modules": 1011,
+    "bestanden": 3450,
+    "vormen": 1726,
+    "velden": 2385,
+    "modules": 1014,
     "domeinen": 344,
     "envelopDrempel": 21,
     "envelop": 31,
-    "veldenDomeineigen": 1642,
+    "veldenDomeineigen": 1643,
     "veldenGedeeldVanafVier": 241,
     "gelijkendeVormparen": 65
   },
@@ -156,6 +156,18 @@
       ]
     },
     {
+      "veld": "bedrag",
+      "domeinen": 15,
+      "waar": [
+        "kern/bureau",
+        "kern/command",
+        "kern/gemeente",
+        "kern/koppel",
+        "kern/labfonds",
+        "kern/livinglab"
+      ]
+    },
+    {
       "veld": "onderwerp",
       "domeinen": 15,
       "waar": [
@@ -213,18 +225,6 @@
         "kern/commerce",
         "kern/groothandel",
         "kern/keuken"
-      ]
-    },
-    {
-      "veld": "bedrag",
-      "domeinen": 14,
-      "waar": [
-        "kern/bureau",
-        "kern/command",
-        "kern/gemeente",
-        "kern/koppel",
-        "kern/labfonds",
-        "kern/livinglab"
       ]
     },
     {
@@ -360,6 +360,18 @@
       ]
     },
     {
+      "veld": "op",
+      "domeinen": 12,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bestanden",
+        "kern/bureau",
+        "kern/galerij",
+        "kern/gedachten"
+      ]
+    },
+    {
       "veld": "zaak",
       "domeinen": 12,
       "waar": [
@@ -492,15 +504,15 @@
       ]
     },
     {
-      "veld": "op",
+      "veld": "nummer",
       "domeinen": 11,
       "waar": [
         "bedrijf",
         "kern/appstore",
-        "kern/bestanden",
-        "kern/bureau",
-        "kern/galerij",
-        "kern/gedachten"
+        "kern/bank",
+        "kern/facturatie",
+        "kern/kosten",
+        "kern/labfonds"
       ]
     },
     {
@@ -513,18 +525,6 @@
         "kern/gemeente",
         "kern/leverancier",
         "kern/mall"
-      ]
-    },
-    {
-      "veld": "wanneer",
-      "domeinen": 11,
-      "waar": [
-        "kern/checklijst",
-        "kern/defensie",
-        "kern/hulpdienst",
-        "kern/levenslijn",
-        "kern/mall",
-        "kern/onderneming"
       ]
     }
   ],

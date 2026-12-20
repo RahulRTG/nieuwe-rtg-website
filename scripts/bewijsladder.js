@@ -228,7 +228,41 @@ function bewijsVan(doel) {
     const st = inhoud && (inhoud.stempel || inhoud.gemeten || inhoud.meta);
     stempel = !!(st && (st.commit || st.sha));
   } catch (e) { stempel = null; }        // null = het register staat hier niet
-  return { register, stempel, grond };
+
+  /* IS DE METING JONGER DAN HAAR INVOER? Een gestempeld register zegt bij welke
+     commit hij hoort, niet of de registers die zijn meter LEEST nog dezelfde
+     zijn. WEKKERS.json is op 18 oktober om 09:37 gestempeld, de ACTIVERING.json
+     die scripts/wekkers.js leest om 10:04; de sport `eenheid` stond daarmee op
+     `staat` op een meting van een envelop die er niet meer ligt. Dezelfde vraag
+     als bij een bouwsel dat ouder is dan zijn bron, en hij hangt niet aan de
+     git-geschiedenis: versheid() zegt in een ondiepe kloon van elk register
+     "commit bestaat hier niet", en dan zou de ladder per machine verschillen.
+
+     Een register is invoer als de eigen bron van de meter de naam letterlijk
+     noemt en het in de wortel staat met een stempel; het telt als nieuwer als
+     zijn `op` later valt. Is een van beide tijden niet te lezen, dan zegt dit
+     niets: daarover gaat de stempel hierboven al. */
+  const verouderdTegen = stempel === true ? nieuwereInvoer(bron, register) : [];
+  return { register, stempel, grond, verouderdTegen };
+}
+
+function stempelOp(naam) {
+  try {
+    const inhoud = JSON.parse(fs.readFileSync(path.join(WORTEL, naam), 'utf8'));
+    const st = inhoud && (inhoud.stempel || inhoud.gemeten || inhoud.meta);
+    const t = st && Date.parse(st.op);
+    return Number.isFinite(t) ? t : null;
+  } catch (e) { return null; }           // geen tijd te lezen: dan geen uitspraak over volgorde
+}
+
+function nieuwereInvoer(bron, register) {
+  const eigen = stempelOp(register);
+  if (eigen === null) return [];
+  return fs.readdirSync(WORTEL).filter(n => /^[A-Z][A-Z0-9_-]*\.json$/.test(n) && n !== register)
+    .filter(n => new RegExp("['\"`]" + n.replace(/\./g, '\\.') + "['\"`]").test(bron))
+    .map(n => ({ register: n, op: stempelOp(n) }))
+    .filter(x => x.op !== null && x.op > eigen)
+    .map(x => x.register).sort();
 }
 
 /* DE BEWIJSGRAAD VAN EEN SPORT, en waarom die naast de stand staat.
@@ -273,7 +307,7 @@ function graadVan(m) {
      gemeten maar laat niets na dat bij een commit hoort; een register zonder
      stempel net zomin. Beide zijn `vermoed`: er is iets vastgesteld, maar niet
      op een manier die later nog iets bewijst. */
-  if (!m.register || m.stempel !== true) return 'vermoed';
+  if (!m.register || m.stempel !== true || (m.verouderdTegen || []).length) return 'vermoed';
   /* Lokaal maar niet volledig is niet "hier na te spelen": hooguit gemeten. */
   if ((m.lokaalNiet || []).length) return 'gemeten';
   return (m.lokaal && (m.keten || []).length) ? 'bewezen' : 'gemeten';
@@ -300,12 +334,15 @@ function graadSport(mechanismen) {
    KEURING.md en niet in een register. */
 function standVan(mechanismen) {
   const beide = mechanismen.filter(m => m.lokaal && m.keten.length && !(m.lokaalNiet || []).length);
-  const metBewijs = beide.filter(m => m.register && m.stempel === true);
+  const gestempeld = beide.filter(m => m.register && m.stempel === true);
+  const metBewijs = gestempeld.filter(m => !(m.verouderdTegen || []).length);
   if (!mechanismen.length) return { stand: 'jaren', waarom: 'geen enkel mechanisme draait hiervoor' };
   if (metBewijs.length) return { stand: 'staat',
     waarom: metBewijs.length + ' mechanisme(n) draaien aan beide kanten en laten een gestempeld register achter' };
   if (!beide.length) return { stand: 'stap',
     waarom: 'draait maar aan een kant: ' + (mechanismen.some(m => m.lokaal) ? 'alleen lokaal' : 'alleen in de keten') };
+  if (gestempeld.length) return { stand: 'stap', waarom: 'draait aan beide kanten, maar het gestempelde register is ouder ' +
+    'dan een register dat zijn meter leest: ' + gestempeld.map(m => m.doel + ' (' + m.verouderdTegen.join(', ') + ')').join('; ') };
   return { stand: 'stap', waarom: 'draait aan beide kanten, maar laat geen gestempeld register achter' };
 }
 
@@ -376,6 +413,7 @@ function meet() {
       const bewijs = bewijsVan(r.doel);
       const m = { doel: r.doel, lokaal: !!r.lokaal, keten: [...r.keten].sort(),
         aanleiding: [...r.aanleiding].sort(), register: bewijs.register, stempel: bewijs.stempel, grond: bewijs.grond };
+      if ((bewijs.verouderdTegen || []).length) m.verouderdTegen = bewijs.verouderdTegen;
       const niet = lokaalNietVan(r.doel, !!r.lokaal);
       if (niet.length) m.lokaalNiet = niet;
       if (r.lokaal && herleidingen.has(r.doel)) {
@@ -415,7 +453,8 @@ function meet() {
       'lokaal per definitie niet draaien. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`. `herleid` telt de mechanismen die ' +
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
-      'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. En er staat met opzet geen samengesteld eindoordeel ' +
+      'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een gestempeld register dat ouder is ' +
+      'dan een register dat zijn meter leest (`verouderdTegen`), draagt een sport niet. En er staat met opzet geen samengesteld eindoordeel ' +
       'onder deze tabel (KEURING.md par. 5).',
     telling: {
       mechanismen: gebruikt.size,
@@ -494,7 +533,9 @@ if (require.main === module) {
           : (m.herleiding || []).length ? (m.alleenHerleid ? 'beide, lokaal alleen in de ' : 'beide, lokaal ook in de ') +
             [...new Set(m.herleiding.map(h => h.vorm))].join(', ') + '-vorm' : 'beide')
           : m.keten.length ? 'ALLEEN DE KETEN' : 'alleen lokaal') +
-        (m.register ? '  -> ' + m.register + (m.stempel === true ? ' (gestempeld)' : m.stempel === false ? ' (zonder stempel)' : ' (STAAT HIER NIET)') : '  -> geen register') + K.uit);
+        (m.register ? '  -> ' + m.register + (m.stempel === true ? ' (gestempeld' +
+          ((m.verouderdTegen || []).length ? ', maar ouder dan ' + m.verouderdTegen.join(', ') : '') + ')'
+          : m.stempel === false ? ' (zonder stempel)' : ' (STAAT HIER NIET)') : '  -> geen register') + K.uit);
     console.log('');
   }
   if (uitslag.zonderTrede.length) {

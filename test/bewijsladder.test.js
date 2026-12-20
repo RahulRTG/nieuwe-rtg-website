@@ -47,6 +47,48 @@ test('de stand van een sport komt uit drie feiten, en niet uit een mening', () =
   assert.equal(standVan([{ lokaal: true, keten: ['ci.yml'], register: 'X.json', stempel: null }]).stand, 'stap');
 });
 
+/* EEN METING DIE OUDER IS DAN HAAR INVOER, DRAAGT GEEN SPORT. WEKKERS.json is
+   gestempeld voor de ACTIVERING.json die scripts/wekkers.js leest, en toen
+   wekkers.js hier lokaal werd, ging `eenheid` daarop van stap naar staat. De
+   regel hangt aan de stempels in de registers zelf en niet aan de
+   git-geschiedenis (versheid() noemt in een ondiepe kloon elk register oud). */
+test('een gestempeld register dat ouder is dan zijn invoer, draagt de sport niet', () => {
+  const oud = { doel: 'scripts/wekkers.js', lokaal: true, keten: ['ronde.yml'], register: 'WEKKERS.json', stempel: true,
+    verouderdTegen: ['ACTIVERING.json'] };
+  assert.equal(standVan([oud]).stand, 'stap');
+  assert.match(standVan([oud]).waarom, /ouder dan een register dat zijn meter leest: scripts\/wekkers\.js \(ACTIVERING\.json\)/);
+  assert.equal(L.graadVan(oud), 'vermoed', 'een meting van een oude invoer is vermoed, niet gemeten');
+  const vers = { ...oud, doel: 'scripts/ander.js', register: 'ANDER.json', verouderdTegen: [] };
+  assert.equal(standVan([oud, vers]).stand, 'staat', 'een ander mechanisme met een verse meting draagt hem wel');
+  assert.equal(standVan([{ ...oud, verouderdTegen: undefined }]).stand, 'staat');
+});
+
+/* En tegen de echte registers: `verouderdTegen` is precies wat de stempels
+   zeggen, onafhankelijk nagerekend met scripts/lib/stempel.js, en geen sport
+   staat op een meting die ouder is dan haar invoer. */
+test('verouderdTegen klopt met de stempels in de wortel, en geen sport staat op een oude meting', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { stempelVan } = require('../scripts/lib/stempel');
+  const wortel = path.join(__dirname, '..');
+  const op = n => { const s = stempelVan(n); const t = s && Date.parse(s.op); return Number.isFinite(t) ? t : null; };
+  const registers = fs.readdirSync(wortel).filter(n => /^[A-Z][A-Z0-9_-]*\.json$/.test(n));
+  const uit = meet();
+  for (const sport of uit.sporten) {
+    for (const m of sport.mechanismen) {
+      if (!m.register || m.stempel !== true) { assert.equal(m.verouderdTegen, undefined, m.doel); continue; }
+      const bron = fs.readFileSync(path.join(wortel, m.doel), 'utf8');
+      const eigen = op(m.register);
+      const verwacht = eigen === null ? [] : registers.filter(n => n !== m.register &&
+        (bron.includes("'" + n + "'") || bron.includes('"' + n + '"') || bron.includes('`' + n + '`')) &&
+        op(n) !== null && op(n) > eigen).sort();
+      assert.deepEqual(m.verouderdTegen || [], verwacht, m.doel + ' (' + m.register + ')');
+    }
+    if (sport.stand === 'staat') assert.ok(sport.mechanismen.some(m => m.lokaal && m.keten.length && m.stempel === true &&
+      !(m.lokaalNiet || []).length && !(m.verouderdTegen || []).length), sport.id + ' staat op een oude meting');
+  }
+});
+
 /* EEN REGISTER DAT JE LEEST IS GEEN BEWIJS DAT JE AFLEGT. De eerste versie van
    deze meter schreef BEGROTING.json op naam van samenhang.js, dat hem alleen
    leest -- en NORM.json op naam van drie meters tegelijk. */

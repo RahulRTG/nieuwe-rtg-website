@@ -1039,6 +1039,133 @@ function stapOmgeving(gat) {
   return uit;
 }
 
+/* ==========================================================================
+   5) DE DIENSTEN VAN EEN JOB (`services:`), ZOALS DE RUNNER ZE START
+
+   Voor de eerste stap start de runner elke dienst van de job als container,
+   met het image, de omgeving, de poorten en de gezondheidscontrole die hier
+   staan, en hij wacht tot elke dienst gezond is. De Slotsuite doet hetzelfde
+   voor de PostgreSQL-toetsen (scripts/slotsuite.js) en leest die waarden hier,
+   en nergens anders: een ander image in ci.yml (de overgang naar PostgreSQL
+   19) staat dan vanzelf ook in de lokale ronde.
+
+   Alleen wat hier letterlijk staat en wat docker net zo leest: een image en
+   omgevingswaarden zonder expressie of variabele, poorten als `host:container`
+   met twee getallen, en opties die alleen de gezondheidscontrole zetten, elk
+   een keer en met een duur die docker zonder raden leest. Al het andere
+   (credentials, volumes, een andere optie, een kaal image zonder afbeelding)
+   is `fout`, want dan draait hier een andere container dan op de runner, of
+   een die afhangt van iets wat hier niet bestaat. Wat de YAML niet zet, neemt
+   docker zelf (30s, 30s, 3 en 0s); die staan hier, zodat de Slotsuite weet
+   wanneer docker een dienst ongezond had moeten noemen. Een dienst zonder
+   gezondheidscontrole is ook een fout: dan weet de Slotsuite niet wanneer hij
+   er is, en een toets die op een halve database valt, zegt niets. */
+const GEZONDHEID = { '--health-cmd': 'cmd', '--health-interval': 'interval', '--health-timeout': 'timeout',
+  '--health-retries': 'retries', '--health-start-period': 'start' };
+const DOCKER_STANDAARD = { interval: 30000, timeout: 30000, retries: 3, start: 0 };
+const DUUR = { ms: 1, s: 1000, m: 60000, h: 3600000 };
+function optieWoorden(tekst) {
+  const s = String(tekst);
+  if (/[\\$`]/.test(s)) return null;
+  const uit = [];
+  let woord = null, aanhaling = null;
+  for (const c of s) {
+    if (aanhaling) { if (c === aanhaling) aanhaling = null; else woord += c; continue; }
+    if (c === '"' || c === "'") { aanhaling = c; woord = woord || ''; continue; }
+    if (/\s/.test(c)) { if (woord !== null) uit.push(woord); woord = null; continue; }
+    woord = (woord || '') + c;
+  }
+  if (aanhaling) return null;
+  if (woord !== null) uit.push(woord);
+  return uit;
+}
+function dienstenVan(job) {
+  const s = job && job.services;
+  if (s === undefined || s === null) return { diensten: [] };
+  const fout = t => ({ diensten: [], fout: t });
+  if (typeof s !== 'object' || Array.isArray(s)) return fout('services is geen afbeelding van diensten');
+  const uit = [];
+  const hosts = new Set();
+  for (const [naam, d] of Object.entries(s)) {
+    const wie = 'de dienst ' + naam;
+    if (!/^[A-Za-z][\w-]*$/.test(naam)) return fout(wie + ' heeft geen naam die docker als container kan dragen');
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return fout(wie + ' is geen afbeelding met een image');
+    const anders = Object.keys(d).filter(k => !['image', 'env', 'ports', 'options'].includes(k));
+    if (anders.length) return fout(wie + ' zet ook ' + anders.join(', ') + ', en die neemt de Slotsuite niet over');
+    if (typeof d.image !== 'string' || !/^[A-Za-z0-9][\w./:@-]*$/.test(d.image)) return fout(wie + ' heeft geen letterlijk image: ' + JSON.stringify(d.image));
+    const env = d.env === undefined || d.env === null ? {} : d.env;
+    if (typeof env !== 'object' || Array.isArray(env) ||
+        Object.entries(env).some(([k, v]) => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || typeof v !== 'string' || /[$`\\]/.test(v)))
+      return fout(wie + ' heeft een omgeving met een expressie, een variabele of iets anders dan tekst');
+    const poorten = [];
+    for (const p of Array.isArray(d.ports) ? d.ports : []) {
+      const m = /^(\d{1,5}):(\d{1,5})$/.exec(typeof p === 'string' ? p : '');
+      const [host, container] = m ? [Number(m[1]), Number(m[2])] : [0, 0];
+      if (!m || host < 1 || host > 65535 || container < 1 || container > 65535 || hosts.has(host))
+        return fout(wie + ' heeft een poort die geen eigen host:container met twee getallen is: ' + JSON.stringify(p));
+      hosts.add(host);
+      poorten.push({ host, container });
+    }
+    if (d.ports !== undefined && !Array.isArray(d.ports)) return fout(wie + ' heeft poorten die geen lijst zijn');
+    const woorden = optieWoorden(d.options === undefined ? '' : d.options);
+    if (woorden === null) return fout(wie + ' heeft opties met een variabele, een escape of een open aanhaling');
+    const gezondheid = Object.assign({}, DOCKER_STANDAARD, { cmd: null });
+    const gezien = new Set();
+    for (let i = 0; i < woorden.length; i += 2) {
+      const vlag = woorden[i], waarde = woorden[i + 1];
+      if (!GEZONDHEID[vlag]) return fout(wie + ' zet de optie ' + vlag + ', en alleen de gezondheidscontrole neemt de Slotsuite over');
+      if (gezien.has(vlag)) return fout(wie + ' zet ' + vlag + ' twee keer');
+      gezien.add(vlag);
+      if (waarde === undefined || waarde.startsWith('--')) return fout(wie + ' zet ' + vlag + ' zonder waarde');
+      const sleutel = GEZONDHEID[vlag];
+      const duur = /^(\d+)(ms|s|m|h)$/.exec(waarde);
+      if (sleutel === 'cmd') gezondheid.cmd = waarde;
+      else if (sleutel === 'retries' && /^\d+$/.test(waarde)) gezondheid.retries = Number(waarde);
+      else if (sleutel !== 'retries' && duur) gezondheid[sleutel] = Number(duur[1]) * DUUR[duur[2]];
+      else return fout(wie + ' zet ' + vlag + ' op ' + JSON.stringify(waarde) + ', en dat leest docker niet zonder raden');
+    }
+    if (!gezondheid.cmd) return fout(wie + ' heeft geen --health-cmd: dan weet de Slotsuite niet wanneer hij er is');
+    uit.push({ naam, image: d.image, env: Object.assign({}, env), poorten, opties: woorden,
+      gezondheid: { cmd: gezondheid.cmd, interval: gezondheid.interval, timeout: gezondheid.timeout, retries: gezondheid.retries, start: gezondheid.start } });
+  }
+  return { diensten: uit };
+}
+
+/* DE WERKRUIMTE VAN DE RUNNER IS HIER DE WORTEL. `${{ github.workspace }}` is
+   op de runner de checkout waarin de stap draait, en hier is dat de werkboom
+   zelf: `--require "${{ github.workspace }}/test/toetsnaam.js"` is daar en hier
+   hetzelfde bestand (scripts/test-runner.js zet het net zo). Ingevuld alleen in
+   de omgeving, alleen in een waarde waarin elke expressie de werkruimte is, en
+   met een absolute wortel zonder aanhalingsteken, backslash of $, die de waarde
+   anders zou laten lezen. Al het andere blijft zoals het was, en dan is het
+   oordeel nog steeds ketenwaarde.
+
+   Het is geen regel van de herleidingstabel, en dat is met opzet. De lokale
+   keten leest hem niet: daar zou ook `RTG_TOETSDUUR: ${{ github.workspace
+   }}/.toetsduur` de wortel krijgen, en dat bestand groeit hier over elke ronde
+   heen (O_APPEND), waar de runner met een lege checkout begint. Alleen de
+   Slotsuite gebruikt dit, voor een stap waarvan zij zelf kiest waar de
+   duurmeting staat. */
+const WERKRUIMTE = /^\$\{\{\s*github\.workspace\s*\}\}$/;
+function metWerkruimte(gat, wortel) {
+  if (typeof wortel !== 'string' || !path.isAbsolute(wortel) || /["'\\$`\n]/.test(wortel)) return gat;
+  const herleid = new Set((gat.herleiding || []).map(h => h.naam));
+  let ingevuld = false;
+  const env = {};
+  for (const [k, v] of Object.entries(gat.env || {})) {
+    const expressies = typeof v === 'string' && !herleid.has(k) ? v.match(/\$\{\{[\s\S]*?\}\}/g) || [] : [];
+    if (expressies.length && expressies.every(e => WERKRUIMTE.test(e))) { env[k] = v.replace(/\$\{\{[\s\S]*?\}\}/g, () => wortel); ingevuld = true; }
+    else env[k] = v;
+  }
+  if (!ingevuld) return gat;
+  const nieuw = Object.assign({}, gat, { env });
+  nieuw.ketenwaarde = KETENWAARDE.test(nieuw.opdracht) ||
+    Object.entries(env).some(([k, v]) => !herleid.has(k) && typeof v === 'string' && /\$\{\{/.test(v));
+  nieuw.geheim = [nieuw.opdracht, ...Object.values(env)].some(v => typeof v === 'string' && geheimIn(v));
+  nieuw.voorzieningen = nieuw.soort === 'toets' ? voorzieningen(nieuw, gat.jobBrowser) : [];
+  return nieuw;
+}
+
 module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan, pakketScripts,
-  werkstromen, poorten, poortenVan, oordeel, benen, stapOmgeving, omgevingsNamen, RUNNER_STANDAARD, RUNNERNAAM,
+  werkstromen, poorten, poortenVan, oordeel, benen, stapOmgeving, omgevingsNamen, dienstenVan, metWerkruimte, RUNNER_STANDAARD, RUNNERNAAM,
   HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };

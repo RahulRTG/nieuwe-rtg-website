@@ -1835,3 +1835,99 @@ test('een poort die alleen in de keten draait telt ook als ONBEWEZEN', () => {
 test('BEWEZEN is alleen BEWEZEN als er niets ontbreekt en niets viel', () => {
   assert.equal(lokaal.oordeelVan(0, 0, 0), 'BEWEZEN');
 });
+
+/* ============================================================================
+   DE DIENSTEN VAN EEN JOB (`services:`), EN DE WERKRUIMTE VAN DE RUNNER
+
+   De Slotsuite start de diensten van de job `keuringen` zoals de runner dat
+   doet (scripts/slotsuite.js, de PostgreSQL-laag). Image, omgeving, poorten en
+   gezondheid komen uit de werkstroom en worden nergens overgetypt: wat hier
+   niet letterlijk staat of wat docker anders zou lezen, is een fout, en dan
+   start er niets.
+   ========================================================================== */
+const dienstJob = regels => W.ontleed(['jobs:', '  j:', '    runs-on: ubuntu-latest', '    services:',
+  ...regels.map(r => '      ' + r), '    steps:', '      - run: node scripts/check.js'].join('\n')).jobs.j;
+const PG_DIENST = ['postgres:', '  image: postgres:16-alpine', '  env:', '    POSTGRES_USER: postgres',
+  '    POSTGRES_DB: rtgtest', '  ports:', '    - 5432:5432', '  options: >-',
+  '    --health-cmd "pg_isready -U postgres" --health-interval 10s', '    --health-timeout 5s --health-retries 5'];
+
+test('de diensten van een job: image, omgeving, poorten en gezondheid zoals ze er staan', () => {
+  assert.equal(typeof W.dienstenVan, 'function', 'werkstroom.js leest de diensten van een job niet');
+  const uit = W.dienstenVan(dienstJob([...PG_DIENST, 'redis:', '  image: redis:7-alpine', '  ports:', '    - 6379:6379',
+    '  options: --health-cmd "redis-cli ping"']));
+  assert.equal(uit.fout, undefined, uit.fout);
+  assert.deepEqual(uit.diensten, [
+    { naam: 'postgres', image: 'postgres:16-alpine', env: { POSTGRES_USER: 'postgres', POSTGRES_DB: 'rtgtest' },
+      poorten: [{ host: 5432, container: 5432 }],
+      opties: ['--health-cmd', 'pg_isready -U postgres', '--health-interval', '10s', '--health-timeout', '5s', '--health-retries', '5'],
+      gezondheid: { cmd: 'pg_isready -U postgres', interval: 10000, timeout: 5000, retries: 5, start: 0 } },
+    { naam: 'redis', image: 'redis:7-alpine', env: {}, poorten: [{ host: 6379, container: 6379 }],
+      opties: ['--health-cmd', 'redis-cli ping'],
+      gezondheid: { cmd: 'redis-cli ping', interval: 30000, timeout: 30000, retries: 3, start: 0 } }
+  ], 'wat de YAML niet zet, is wat docker zelf neemt (30s, 30s, 3, 0s)');
+  assert.deepEqual(W.dienstenVan(W.ontleed('jobs:\n  j:\n    steps:\n      - run: node scripts/check.js').jobs.j), { diensten: [] });
+  const echt = W.dienstenVan(W.ontleed(fs.readFileSync(path.join(__dirname, '..', '.github/workflows/ci.yml'), 'utf8')).jobs.keuringen);
+  assert.equal(echt.fout, undefined, echt.fout);
+  assert.deepEqual(echt.diensten.map(d => d.naam), ['postgres', 'redis'], 'de echte keuringen-job');
+});
+
+test('een dienst die hier een andere container zou zijn, is een fout en geen dienst', () => {
+  const zonder = (van, naar) => PG_DIENST.map(r => r === van ? naar : r);
+  for (const [naam, regels, fout] of [
+    ['een kaal image', ['postgres: postgres:16-alpine'], /geen afbeelding/],
+    ['een lijst', ['- postgres'], /geen afbeelding van diensten/],
+    ['credentials', [...PG_DIENST, '  credentials:', '    username: x'], /credentials/],
+    ['volumes', [...PG_DIENST, '  volumes:', '    - /x:/y'], /volumes/],
+    ['een image uit de matrix', zonder('  image: postgres:16-alpine', '  image: postgres:${{ matrix.pg }}'), /image/],
+    ['een geheim in de omgeving', zonder('    POSTGRES_USER: postgres', '    POSTGRES_USER: ${{ secrets.PG }}'), /omgeving/],
+    ['een shellvariabele in de omgeving', zonder('    POSTGRES_USER: postgres', '    POSTGRES_USER: $USER'), /omgeving/],
+    ['een poort zonder host', zonder('    - 5432:5432', '    - 5432'), /poort/],
+    ['een poort uit een expressie', zonder('    - 5432:5432', '    - ${{ x }}:5432'), /poort/],
+    ['een poort buiten bereik', zonder('    - 5432:5432', '    - 70000:5432'), /poort/],
+    ['twee diensten op dezelfde poort', [...PG_DIENST, 'tweede:', '  image: postgres:16-alpine', '  ports:', '    - 5432:5433',
+      '  options: --health-cmd "pg_isready"'], /poort/],
+    ['een andere optie', zonder('    --health-timeout 5s --health-retries 5', '    --health-timeout 5s --shm-size 1g'), /--shm-size/],
+    ['een optie twee keer', zonder('    --health-timeout 5s --health-retries 5', '    --health-timeout 5s --health-retries 5 --health-retries 9'), /twee keer/],
+    ['een optie zonder waarde', zonder('    --health-timeout 5s --health-retries 5', '    --health-timeout 5s --health-retries'), /zonder waarde/],
+    ['geen gezondheidscontrole', zonder('    --health-cmd "pg_isready -U postgres" --health-interval 10s', '    --health-interval 10s'), /--health-cmd/],
+    ['een variabele in de controle', zonder('    --health-cmd "pg_isready -U postgres" --health-interval 10s',
+      '    --health-cmd "pg_isready -U $PGUSER" --health-interval 10s'), /opties/],
+    ['een open aanhaling', zonder('    --health-cmd "pg_isready -U postgres" --health-interval 10s', '    --health-cmd "pg_isready -U postgres --health-interval 10s'), /opties/],
+    ['een duur die docker anders leest', zonder('    --health-timeout 5s --health-retries 5', '    --health-timeout 5 --health-retries 5'), /--health-timeout/],
+    ['een telling die geen getal is', zonder('    --health-timeout 5s --health-retries 5', '    --health-timeout 5s --health-retries vijf'), /--health-retries/]
+  ]) {
+    const uit = W.dienstenVan(dienstJob(regels));
+    assert.deepEqual(uit.diensten, [], naam + ': geen enkele dienst');
+    assert.match(String(uit.fout), fout, naam);
+  }
+});
+
+/* `${{ github.workspace }}` is op de runner de checkout waarin de stap draait;
+   hier is dat de wortel van deze werkboom. De Slotsuite vult hem in voor de
+   PostgreSQL-stap (NODE_OPTIONS met test/toetsnaam.js), en alleen in een
+   waarde waarin elke expressie die ene is. Het is geen regel van de
+   herleidingstabel: de lokale keten leest hem niet, en een rij die er een
+   draagt, blijft daar ketenwaarde. */
+test('de werkruimte van de runner wordt de wortel, alleen in een waarde waarin elke expressie de werkruimte is', () => {
+  assert.equal(typeof W.metWerkruimte, 'function', 'werkstroom.js vult de werkruimte nergens in');
+  const gat = (env, opdracht) => W.poortenVan('fixture.yml', ['on:', '  push:', 'jobs:', '  j:', '    steps:',
+    '      - run: ' + (opdracht || 'node scripts/check.js'), '        env:',
+    ...Object.entries(env).map(([k, v]) => '          ' + k + ': ' + v)].join('\n')).find(g => g.soort === 'toets');
+  const g = gat({ NODE_OPTIONS: '--require "${{ github.workspace }}/test/toetsnaam.js"', PAD: '${{github.workspace}}/a:${{ github.workspace }}/b' });
+  assert.equal(W.oordeel(g).soortReden, 'ketenwaarde', 'in de keten is het een ketenwaarde');
+  const m = W.metWerkruimte(g, '/w/boom');
+  assert.deepEqual(W.stapOmgeving(m), { NODE_OPTIONS: '--require "/w/boom/test/toetsnaam.js"', PAD: '/w/boom/a:/w/boom/b' });
+  assert.equal(W.oordeel(m).lokaal, true, 'met de wortel ingevuld is het dezelfde stap');
+  assert.equal(W.oordeel(g).soortReden, 'ketenwaarde', 'het gat zelf blijft zoals het was');
+  const gemengd = W.metWerkruimte(gat({ X: '${{ github.workspace }}/${{ github.sha }}' }), '/w/boom');
+  assert.equal(W.stapOmgeving(gemengd).X, undefined, 'een andere expressie ernaast: niets ingevuld');
+  assert.equal(W.oordeel(gemengd).soortReden, 'ketenwaarde');
+  const geheim = W.metWerkruimte(gat({ X: '${{ github.workspace }}', T: '${{ secrets.T }}' }), '/w/boom');
+  assert.equal(W.oordeel(geheim).soortReden, 'geheim', 'een geheim blijft een geheim');
+  const opdracht = W.metWerkruimte(gat({}, 'node scripts/check.js --pad=${{ github.workspace }}'), '/w/boom');
+  assert.equal(W.oordeel(opdracht).soortReden, 'ketenwaarde', 'in de opdracht vult hij niets in');
+  for (const wortel of ['/w/"boom', '/w/$boom', '/w/b\\oom', 'relatief'])
+    assert.equal(W.oordeel(W.metWerkruimte(g, wortel)).soortReden, 'ketenwaarde', wortel + ': geen wortel die de waarde anders laat lezen');
+  const db = W.metWerkruimte(gat({ DATABASE_URL: 'postgresql://x@localhost:5432/x', W: '${{ github.workspace }}' }), '/w/boom');
+  assert.deepEqual(db.voorzieningen, ['postgres'], 'de voorzieningen blijven die van de stap');
+});

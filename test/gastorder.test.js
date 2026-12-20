@@ -954,3 +954,20 @@ for (const geval of [{ naam: 'ontbrekende', idem: undefined, injectie: '404' },
     }
   });
 }
+
+
+test('Diner: twee nieuwe keyloze bonbetalingen bewaren ieder hun eigen voltooide ontvangst', async () => {
+  const w = dinerHistorie(), bonId = await w.bon();
+  for (const idem of [undefined, '']) {
+    const uit = await w.betaal({ idem });
+    assert.equal(uit.ok, true);
+    assert.equal(uit.betaald, 100);
+  }
+  assert.equal(w.db.data.horecaBonnen[bonId].saldo, 1800);
+  assert.deepEqual(w.rek.betalingen.map(x => x.centen), [100, 100]);
+  const ontvangsten = Object.values(w.rek.gastherhaling.intenties);
+  assert.equal(ontvangsten.length, 2);
+  assert.ok(ontvangsten.every(x => x.stand === 'voltooid'));
+  assert.equal(new Set(w.rek.betalingen.map(x => x.gastIntentie)).size, 2);
+  assert.ok(w.rek.betalingen.every(x => x.gastIntentie));
+});

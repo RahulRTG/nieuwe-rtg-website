@@ -53,7 +53,12 @@ module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
       error: 'Vanaf je eigen telefoon kun je hier afrekenen met een cadeaubon, tegoed of op je hotelkamer. ' +
         'Kaart en online lopen nog via de bediening: vraag om de pin.', rails: GASTRAILS };
 
-    const intentie = herhaling.zoek(zaakcode, rek, deelnemer, 'betaal', idem,
+    // Ook de bestaande keyloze deur bewaart eerst haar lopende opdracht.
+    // De interne sleutel is geen client-replaycontract: een volgende keyloze
+    // handeling is nieuw, maar mag nooit over een onbesliste betaling heen.
+    const opdracht = idem == null || (typeof idem === 'string' && !schoon(idem, 80))
+      ? 'gast-intern:' + id(24) : idem;
+    const intentie = herhaling.zoek(zaakcode, rek, deelnemer, 'betaal', opdracht,
       { wijze: w, centen: bedrag == null ? null : heleCenten(bedrag),
         kamer: rek.kamer || schoon(kamer, 20) || null, apparaat: apparaat || null });
     if (intentie.fout || intentie.eerder) return intentie.fout || intentie.eerder;
@@ -101,8 +106,14 @@ module.exports = ({ save, schoon, horeca, beleid, orderlaag, verdeling }) => {
       if (uit.herhaald) return afronden({ status: 409, code: 'gast-herstel-nodig',
         error: 'Deze bonafboeking moet eerst met de bediening worden afgestemd. Er is niets opnieuw afgeboekt.' });
       if (!uit.herhaald && (rek.status !== 'open' || openstaand(rek) < uit.geboekt)) {
-        await bl.herstel({ zaak: zaakcode, id: uit.bon, ref: uit.ref });
-        return afronden({ status: 409, error: 'De rekening veranderde terwijl je betaalde; er is niets van je bon afgegaan.', code: 'rekening-veranderd' });
+        let hersteld = false;
+        try {
+          const herstel = await bl.herstel({ zaak: zaakcode, id: uit.bon, ref: uit.ref });
+          hersteld = herstel?.ok === true && !herstel.error;
+        } catch (_) { /* Een verloren antwoord bewijst geen mislukte of geslaagde terugboeking. */ }
+        if (!hersteld) return { status: 409, code: 'bon-herstel-onzeker',
+          error: 'De rekening veranderde en de terugboeking is niet bevestigd. Vraag de bediening om deze betaling af te stemmen.' };
+        return afronden({ status: 409, error: 'De rekening veranderde terwijl je betaalde; het afgeboekte bedrag is teruggezet op je bon.', code: 'rekening-veranderd' });
       }
       bonUit = uit; wil = uit.geboekt;
     }

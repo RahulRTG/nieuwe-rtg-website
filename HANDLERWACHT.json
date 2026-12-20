@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-20T13:12:27.715Z",
-  "commit": "ea622e648",
+  "op": "2026-12-20T13:21:13.586Z",
+  "commit": "1e0f0fc7d",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
   "node": "v26.15.0"
  },
@@ -784,31 +784,31 @@
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/afwikkelen",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:97",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:99",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/beeld",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:80",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:82",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/boek",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:21",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:23",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/pdf",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:125",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:127",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/ondernemen/factuur/voorbeeld",
-   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:18",
+   "bestand": "server/bedrijf/ondernemen-factuurroutes.js:20",
    "staat": "bewaakt",
    "wacht": "poort"
   },

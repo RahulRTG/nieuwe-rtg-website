@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-20T17:30:47.429Z",
-  "commit": "b96f4889a",
-  "boomVuil": true,
-  "boomAnders": 1,
+  "op": "2026-12-20T17:33:26.577Z",
+  "commit": "3e9e39293",
+  "boomVuil": false,
+  "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.23.5"
  },
@@ -126292,7 +126292,7 @@
    "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": "manager",
+    "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "supplierAuth"
@@ -126313,7 +126313,7 @@
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": "manager",
+    "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "supplierAuth"
@@ -126334,7 +126334,7 @@
    "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": "manager",
+    "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "supplierAuth"

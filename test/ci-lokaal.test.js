@@ -73,11 +73,17 @@ test('uitvoer van een voorafgaande action is geen lokaal bestaand bewijsstuk', (
   assert.equal(W.oordeel(gates[1]).lokaal, true);
 });
 
+/* Een samenvoeging (--deel=${{ matrix.x }}/N, x precies 1..N, zie MATRIXBENEN
+   hieronder) mag een onopgeloste stapomgeving net zo min laten vallen. Sinds
+   stap 14 declareert de fixture zijn matrix en heeft hij een doel met de
+   verdeelregel van scripts/lib/delen.js; zonder die twee wordt het geen
+   samenvoeging maar een weigering of een reeks benen. */
 test('een matrixherleiding laat geen onopgeloste stapomgeving vallen', t => {
   for (const waarde of ['${{ inputs.candidate }}', '${{ matrix.variant }}', '${{ secrets.TOKEN }}', 'vast']) {
     const gates = W.poortenVan('fixture.yml', [
-      'on:', '  pull_request:', 'jobs:', '  bewijs:', '    steps:',
-      '      - run: node scripts/check.js --deel=${{ matrix.scherf }}/4',
+      'on:', '  pull_request:', 'jobs:', '  bewijs:',
+      '    strategy:', '      matrix:', '        scherf: [1, 2, 3, 4]', '    steps:',
+      '      - run: node scripts/test-runner.js --deel=${{ matrix.scherf }}/4',
       '        env:', '          RTG_PROEF: ' + waarde
     ].join('\n'));
     const stub = t.mock.method(W, 'poorten', () => gates);
@@ -98,7 +104,8 @@ test('overgeerfde keteninvoer blokkeert herleiding totdat de stap haar concreet 
       '  RTG_PROEF: ${{ inputs.workflow }}', '  WORKFLOW_ONLY: workflow',
       'jobs:', '  bewijs:', '    env:',
       '      RTG_PROEF: ${{ inputs.job }}', '      JOB_ONLY: job',
-      '    steps:', '      - run: node scripts/check.js --deel=${{ matrix.scherf }}/4',
+      '    strategy:', '      matrix:', '        scherf: [1, 2, 3, 4]',
+      '    steps:', '      - run: node scripts/test-runner.js --deel=${{ matrix.scherf }}/4',
       ...(stapWaarde ? ['        env:', '          RTG_PROEF: ' + stapWaarde] : [])
     ].join('\n'));
     assert.equal(gat.env.RTG_PROEF, stapWaarde || '${{ inputs.job }}');
@@ -582,20 +589,151 @@ test('een script dat zelf een waarde van de runner leest, draait hier niet: het 
 });
 
 test('een runnerwaarde maakt van een matrix geen lokale vorm, en een gewoon script raakt ze niet', () => {
-  const map = fixtureMap({ 'm.yml': ['on:', '  pull_request:', 'jobs:', '  m:', '    steps:',
+  const map = fixtureMap({ 'm.yml': ['on:', '  pull_request:', 'jobs:', '  m:',
+    '    strategy:', '      matrix:', '        deel: [1, 2]', '    steps:',
     '      - run: node scripts/ci-pg-bewijs.js --deel=${{ matrix.deel }}',
     '      - run: node scripts/check.js --deel=${{ matrix.deel }}'] });
   try {
     const rijen = lokaal.plan({ map, gedekt: new Set() });
-    const pg = rijen.find(r => r.doel === 'scripts/ci-pg-bewijs.js');
-    assert.equal(pg.gat.verdeeld, false, 'een script dat de runner leest, is niet alleen verdeeld');
-    assert.equal(pg.stand, 'niet-lokaal');
-    assert.equal(pg.herleid, false, 'geen vertaling naar het hele doel in een keer');
-    const check = rijen.find(r => r.doel === 'scripts/check.js');
-    assert.deepEqual(check.gat.runnerwaarde, []);
-    assert.equal(check.stand, 'draait');
-    assert.equal(check.herleid, true, 'de gewone matrixvertaling blijft');
+    const pg = rijen.filter(r => r.doel === 'scripts/ci-pg-bewijs.js');
+    assert.deepEqual(pg.map(r => [r.opdracht, r.stand, r.oordeel.soortReden, r.herleid]), [
+      ['node scripts/ci-pg-bewijs.js --deel=1', 'niet-lokaal', 'runnerwaarde', false],
+      ['node scripts/ci-pg-bewijs.js --deel=2', 'niet-lokaal', 'runnerwaarde', false]],
+    'een script dat de runner leest, draait in geen enkel been, en wordt ook niet het hele doel in een keer');
+    const check = rijen.filter(r => r.doel === 'scripts/check.js');
+    assert.deepEqual(check.map(r => r.gat.runnerwaarde), [[], []]);
+    assert.deepEqual(check.map(r => [r.opdracht, r.stand]),
+      [['node scripts/check.js --deel=1', 'draait'], ['node scripts/check.js --deel=2', 'draait']], 'de gewone matrixbenen blijven');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
+/* ============================================================================
+   MATRIXBENEN IN PLAATS VAN EEN AANGENOMEN VERDELING (stap 14).
+
+   Een `${{ matrix.x }}` las hier als "de keten verdeelt dit", en dan draaide het
+   kale doel, zonder een enkel argument. desktop-standard.yml draait
+   `npm run desktop:controle -- --width ${{ matrix.width }}` op 1440 en 390;
+   hier werd dat `node scripts/desktop-audit.js`, dus alleen 1440 (de standaard
+   van het script), en het mechanisme telde toch als lokaal.
+
+   Nu draait elk been met zijn eigen waarde, precies zoals de keten het
+   schrijft. Samenvoegen mag alleen waar de verdeling aantoonbaar een verdeling
+   is, en wat hier niet af te leiden is, weigert.
+   ========================================================================== */
+const matrixjob = (matrix, stappen, extra) => ['on:', '  pull_request:', 'jobs:', '  m:',
+  ...(matrix ? ['    strategy:', '      matrix:', ...matrix.map(r => '        ' + r)] : []),
+  ...(extra || []), '    steps:', ...stappen];
+const planVan = regels => {
+  const map = fixtureMap({ 'w.yml': regels });
+  try { return lokaal.plan({ map, gedekt: new Set(), register: false }); }
+  finally { fs.rmSync(map, { recursive: true, force: true }); }
+};
+
+test('matrixbenen: een matrix zonder --deel draait per been en wordt nooit het kale doel', () => {
+  const rijen = planVan(matrixjob(['width: [1440, 390]'],
+    ['      - run: npm run desktop:controle -- --width ${{ matrix.width }}']));
+  assert.deepEqual(rijen.map(r => [r.opdracht, r.stand, r.herleid]), [
+    ['npm run desktop:controle -- --width 1440', 'draait', false],
+    ['npm run desktop:controle -- --width 390', 'draait', false]]);
+  assert.deepEqual(rijen.map(r => r.gat.been), [{ width: '1440' }, { width: '390' }]);
+
+  /* Ook de omgeving krijgt de waarde van het been, en het been zijn eigen
+     voorzieningen: een ref die hier niet bestaat, staat pas na het invullen in
+     de opdracht. */
+  const metOmgeving = planVan(matrixjob(['width: [1440, 390]'],
+    ['      - run: node scripts/check.js', '        env:', '          BREEDTE: ${{ matrix.width }}']));
+  assert.deepEqual(metOmgeving.map(r => [r.stand, r.omgeving.BREEDTE]), [['draait', '1440'], ['draait', '390']]);
+  const metRef = planVan(matrixjob(['tak: [rtg-bestaat-hier-nergens]'],
+    ['      - run: node scripts/check.js --basis=origin/${{ matrix.tak }}']));
+  assert.deepEqual(metRef.map(r => [r.opdracht, r.stand]),
+    [['node scripts/check.js --basis=origin/rtg-bestaat-hier-nergens', 'voorziening']]);
+});
+
+test('matrixbenen: wat hier niet af te leiden is, weigert in plaats van te raden', () => {
+  const stap = ['      - run: npm run desktop:controle -- --width ${{ matrix.width }}'];
+  const gevallen = {
+    'geen matrix in de job': matrixjob(null, stap),
+    'een sleutel die de matrix niet heeft': matrixjob(['breedte: [1440, 390]'], stap),
+    'include': matrixjob(['width: [1440]', 'include:', '  - width: 390'], stap),
+    'exclude': matrixjob(['width: [1440, 390]', 'exclude:', '  - width: 390'], stap),
+    'een matrix uit een expressie': ['on:', '  pull_request:', 'jobs:', '  m:', '    strategy:',
+      '      matrix: ${{ fromJSON(needs.plan.outputs.breedtes) }}', '    steps:', ...stap],
+    'een getal dat GitHub anders schrijft': matrixjob(['width: [1440.0, 390]'], stap),
+    'een waarde die de shell anders leest': matrixjob(["width: ['1440;true', 390]"], stap),
+    'een voorwaarde op het been': matrixjob(['width: [1440, 390]'],
+      ['      - if: matrix.width == 390', '        run: npm run desktop:controle -- --width ${{ matrix.width }}']),
+    'een expressie die meer doet dan lezen': matrixjob(['width: [1440, 390]'],
+      ['      - run: npm run desktop:controle -- --width ${{ fromJSON(matrix.width) }}']),
+    'de job leest de matrix elders': matrixjob(['width: [1440, 390]'], stap,
+      ['    continue-on-error: ${{ matrix.width == 390 }}'])
+  };
+  for (const [naam, regels] of Object.entries(gevallen)) {
+    const rijen = planVan(regels);
+    assert.deepEqual(rijen.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'ketenwaarde']], naam);
+    assert.match(rijen[0].opdracht, /\$\{\{/, naam + ': de opdracht blijft zoals de keten hem schrijft');
+    assert.match(rijen[0].waarom, /matrix/, naam + ': de reden noemt de matrix');
+    if (/clude/.test(naam)) assert.match(rijen[0].waarom, /include of exclude/, naam);
+  }
+});
+
+/* SAMENVOEGEN ALLEEN BIJ --deel=${{ matrix.x }}/N MET x PRECIES 1..N, en alleen
+   op een doel dat --deel met scripts/lib/delen.js leest (ontleedDeel en
+   verdeel). De samengevoegde vorm is --deel=1/1 en niet het kale doel: een
+   doel zonder --deel is een ANDERE handeling. scripts/test-runner.js doet dan
+   de volle ronde (r. 167 en 430), scripts/a11y.js velt dan zelf het oordeel
+   (r. 65). Met 1/1 blijft het de deelvorm van elk been, over de vereniging van
+   alle benen: indeling(lijst, 1) is de hele lijst. */
+test('matrixbenen: samenvoegen alleen bij --deel=${{ matrix.x }}/N met x precies 1..N', () => {
+  const e2e = '      - run: node scripts/e2e.js --deel=${{ matrix.deel }}/5';
+  const benen = (opdracht, waarden) => waarden.map(k => opdracht.replaceAll('${{ matrix.deel }}', k));
+  const gevallen = [
+    ['1..5 over vijf', matrixjob(['deel: [1, 2, 3, 4, 5]'], [e2e]), ['node scripts/e2e.js --deel=1/1'], true],
+    ['in een andere volgorde', matrixjob(['deel: [5, 3, 1, 2, 4]'], [e2e]), ['node scripts/e2e.js --deel=1/1'], true],
+    ['npm, met een omleiding', matrixjob(['deel: [1, 2, 3, 4, 5]'],
+      ['      - run: npm run e2e -- --deel=${{ matrix.deel }}/5 2>&1']), ['npm run e2e -- --deel=1/1 2>&1'], true],
+    ['drie van de vijf', matrixjob(['deel: [1, 2, 3]'], [e2e]),
+      benen('node scripts/e2e.js --deel=${{ matrix.deel }}/5', ['1', '2', '3']), false],
+    ['vanaf nul', matrixjob(['deel: [0, 1, 2, 3, 4]'], [e2e]),
+      benen('node scripts/e2e.js --deel=${{ matrix.deel }}/5', ['0', '1', '2', '3', '4']), false],
+    ['de matrix ook elders in de opdracht', matrixjob(['deel: [1, 2, 3, 4]'],
+      ['      - run: node scripts/a11y.js --deel=${{ matrix.deel }}/4 --meting=m/deel-${{ matrix.deel }}.json']),
+      benen('node scripts/a11y.js --deel=${{ matrix.deel }}/4 --meting=m/deel-${{ matrix.deel }}.json', ['1', '2', '3', '4']), false],
+    ['een doel zonder de verdeelregel', matrixjob(['deel: [1, 2, 3, 4]'],
+      ['      - run: node scripts/check.js --deel=${{ matrix.deel }}/4']),
+      benen('node scripts/check.js --deel=${{ matrix.deel }}/4', ['1', '2', '3', '4']), false],
+    ['de matrix ook in de omgeving', matrixjob(['deel: [1, 2, 3, 4, 5]'], [e2e, '        env:', '          DEEL: ${{ matrix.deel }}']),
+      benen('node scripts/e2e.js --deel=${{ matrix.deel }}/5', ['1', '2', '3', '4', '5']), false],
+    ['een deel dat geen eigen woord is', matrixjob(['deel: [1, 2, 3, 4, 5]'],
+      ['      - run: node scripts/e2e.js --deel=${{ matrix.deel }}/5,x']),
+      benen('node scripts/e2e.js --deel=${{ matrix.deel }}/5,x', ['1', '2', '3', '4', '5']), false]
+  ];
+  for (const [naam, regels, verwacht, samen] of gevallen) {
+    const rijen = planVan(regels);
+    assert.deepEqual(rijen.map(r => r.opdracht), verwacht, naam);
+    assert.ok(rijen.every(r => r.stand === 'draait' && r.herleid === samen), naam + ': ' + JSON.stringify(rijen.map(r => [r.stand, r.herleid])));
+    if (samen) assert.deepEqual(rijen[0].gat.samengevoegd, { naam: 'deel', totaal: 5 }, naam);
+  }
+});
+
+/* De echte werkstromen, op een machine waar alles staat (geen peiling): de
+   twee breedtes van desktop-standard draaien allebei, de vijf delen van de
+   schermtoetsen worden een samenvoeging, de vier a11y-delen blijven vier benen
+   (ze schrijven elk hun eigen meting), en de zware toets houdt zijn
+   --bestanden. Geen rij uit een matrixstap is een kale aanroep van het doel. */
+test('matrixbenen: de echte werkstromen draaien elk been, of voegen alleen een verdeling samen', () => {
+  const rijen = lokaal.plan({ alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) });
+  const van = (ws, regel) => rijen.filter(r => r.gat.werkstroom === ws && r.gat.regel === regel);
+  assert.deepEqual(van('desktop-standard.yml', 53).map(r => [r.opdracht, r.stand]), [
+    ['npm run desktop:controle -- --width 1440', 'draait'], ['npm run desktop:controle -- --width 390', 'draait']]);
+  assert.deepEqual(van('ci.yml', 1484).map(r => [r.opdracht, r.stand, r.herleid]),
+    [['npm run e2e -- --deel=1/1 2>&1', 'draait', true]]);
+  assert.deepEqual(van('ci.yml', 1374).map(r => r.opdracht), [1, 2, 3, 4].map(k =>
+    'node scripts/a11y.js --deel=' + k + '/4 --meting=a11ymeting/deel-' + k + '.json'));
+  assert.ok(van('ci.yml', 1374).every(r => r.omgeving.A11Y_STRICT === '1' && r.stand === 'draait'));
+  assert.deepEqual(van('ci.yml', 539).map(r => r.opdracht),
+    ['npm run test:deel -- --bestanden=ast-grens.test.js --zonder-ijkingen 2>&1']);
+  for (const r of rijen.filter(x => x.gat.been || x.gat.samengevoegd))
+    assert.notEqual(r.opdracht, 'node ' + r.doel, r.gat.werkstroom + ':' + r.gat.regel + ' is het kale doel geworden');
 });
 
 /* EEN SAMENGESTELD npm-SCRIPT ALS PRODUCENT. `npm run afbouw:software` is een

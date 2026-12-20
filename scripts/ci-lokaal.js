@@ -346,22 +346,19 @@ function leestRegister(doel, register) {
   return new RegExp("['\"`]" + register.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + "['\"`]").test(bronnen.get(doel));
 }
 
-/* WAT HIER ZOU DRAAIEN, EN IN WELKE VORM. Een poort die de keten VERDEELT
-   (vier scherven, vier a11y-delen) heeft hier een eerlijke vorm: het hele doel
-   in een keer. Alleen die vertaling maken we; de rest van de redenen blijft
-   staan (null). De vorm is doel, argumenten en stapomgeving: twee rijen met
-   dezelfde vorm zijn hier een handeling. */
+/* WAT HIER ZOU DRAAIEN, EN IN WELKE VORM. Een matrixstap komt hier al als
+   zijn benen binnen (scripts/lib/werkstroom.js, benen()): elk been met zijn
+   eigen waarde, of een samenvoeging met --deel=1/1 waar de verdeling
+   aantoonbaar een verdeling is. Hier werd eerst ELKE matrixstap het kale doel,
+   zonder een enkel argument (`node scripts/desktop-audit.js` voor 1440 en 390).
+   Wat niet lokaal is, blijft dat (null). De vorm is doel, argumenten en
+   stapomgeving: twee rijen met dezelfde vorm zijn hier een handeling. */
 function lokaleVorm(gat, oordeel) {
-  let opdracht = gat.opdracht, herleid = false;
-  if (!oordeel.lokaal) {
-    if (!(oordeel.soortReden === 'ketenwaarde' && gat.verdeeld && gat.doel && /\.js$/.test(gat.doel))) return null;
-    // Het doel heet vanaf de wortel; de opdracht start in de werkmap.
-    opdracht = 'node ' + path.posix.relative(gat.werkmap || '', gat.doel);
-    herleid = true;
-  }
-  const vorm = (gat.doel || opdracht) + '|' + (herleid ? argsVan(opdracht) : vormArgs(opdracht, gat.opgelost)).join(' ') +
+  if (!oordeel.lokaal) return null;
+  const opdracht = gat.opdracht;
+  const vorm = (gat.doel || opdracht) + '|' + vormArgs(opdracht, gat.opgelost).join(' ') +
     '|' + JSON.stringify(W.stapOmgeving(gat)) + '|' + (gat.werkmap || '');
-  return { opdracht, herleid, vorm };
+  return { opdracht, herleid: !!gat.samengevoegd, vorm };
 }
 
 /* `wortel` is de boom waarvan de voorzieningen de stand lezen; standaard deze.
@@ -385,7 +382,7 @@ function plan(opties) {
     if (g.soort !== 'toets') return false;
     if (ALLE || o.alle) return true;
     return (g.aanleiding || []).includes('pull_request');
-  });
+  }).flatMap(g => W.benen(g));
 
   const snel = o.snel === undefined ? SNEL : !!o.snel;
 
@@ -732,6 +729,13 @@ function vormTekst(rij) {
     h.map(x => x.naam + '=' + JSON.stringify(x.waarde)).join(', ') + ')' : '';
 }
 
+/* Een been zegt welk been; een samenvoeging zegt over hoeveel benen. */
+function matrixTekst(rij) {
+  const g = rij.gat || {};
+  if (g.samengevoegd) return '  (de keten verdeelt dit over ' + g.samengevoegd.totaal + ' benen; hier in een keer)';
+  return g.been ? '  (been ' + Object.entries(g.been).map(([k, v]) => k + '=' + v).join(', ') + ')' : '';
+}
+
 function toon(rijen) {
   let werkstroom = null;
   for (const rij of rijen) {
@@ -747,7 +751,7 @@ function toon(rijen) {
     const kleur = rij.stand === 'draait' ? K.groen
       : rij.stand === 'niet-lokaal' || rij.stand === 'voorziening' ? K.geel : K.dim;
     console.log('  ' + rij.naam.padEnd(26) + kleur + label.padEnd(14) + K.uit + K.dim +
-      (rij.waarom || rij.opdracht + (rij.herleid ? '  (de keten verdeelt dit)' : '') + vormTekst(rij)) + K.uit);
+      (rij.waarom || rij.opdracht + matrixTekst(rij) + vormTekst(rij)) + K.uit);
   }
 }
 

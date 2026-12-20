@@ -21,9 +21,10 @@
    overgeslagen. Een stap die deze module niet begrijpt, hoort een mens te
    verontrusten en niet stil uit de lokale ronde te verdwijnen.
 
-   WAT DEZE MODULE NIET DOET. Hij speelt de keten niet na. Hij verdeelt niet
-   over vier scherven, hij zet geen postgres neer en hij haalt geen artefact
-   uit een andere job. Waar dat nodig is, zegt de poort dat van zichzelf
+   WAT DEZE MODULE NIET DOET. Hij speelt de keten niet na. Hij voegt geen
+   matrixbenen samen die hij niet als verdeling kan aantonen (benen()
+   hieronder), hij zet geen postgres neer en hij haalt geen artefact uit een
+   andere job. Waar dat nodig is, zegt de poort dat van zichzelf
    (`lokaal: false` met een reden) in plaats van een uitslag te verzinnen. Een
    poort die hier niet kon draaien is `NIET GEDRAAID` en nooit `staat`.
    ========================================================================== */
@@ -520,19 +521,59 @@ function geheimIn(tekst) {
   return false;
 }
 
-/* IS DE KETENWAARDE ALLEEN EEN VERDELING? Een `${{ matrix.… }}` betekent per
-   definitie dat dezelfde poort over meer machines wordt uitgesmeerd; het hele
-   doel in een keer is dan een eerlijke lokale vorm. Alles ANDERS -- `inputs.*`,
-   `github.*`, een shellvariabele -- is geen verdeling maar een keuze, en die mag
-   je niet wegstrepen. Dat is geen theorie: `.github/workflows/takken.yml` draait
-   `node scripts/takken.js --verwijder --max='${{ inputs.maximum }}'`, en een
-   vorm die de argumenten weglaat is daar niet dezelfde handeling maar een
-   andere. Wie een opdracht kaalplukt tot hij lokaal past, verzint een poort. */
-function alleenVerdeeld(opdracht) {
-  const s = String(opdracht);
-  if (!/\$\{\{/.test(s)) return false;
-  if (/\$(?!\{\{)\{?[A-Za-z_]/.test(s)) return false;
-  return (s.match(/\$\{\{([^}]*)\}\}/g) || []).every(e => /\{\{\s*matrix\./.test(e));
+/* DE MATRIX VAN EEN JOB, ZOALS GITHUB HEM UITVOUWT. Een `${{ matrix.x }}`
+   heette hier eerst "de keten verdeelt dit", en dan draaide het kale doel
+   zonder een enkel argument: `npm run desktop:controle -- --width
+   ${{ matrix.width }}` (1440 en 390) werd `node scripts/desktop-audit.js`, dus
+   alleen 1440, en het mechanisme telde als lokaal. Een matrix is geen
+   verdeling maar een reeks benen; benen() hieronder draait ze een voor een.
+
+   Alleen een matrix die hier letterlijk staat, vouwen we uit: per sleutel een
+   lijst waarden, zonder include of exclude, en elke waarde een woord dat GitHub
+   en de shell hetzelfde lezen. Een getal als `1.0` of `01` kan GitHub anders
+   schrijven dan het hier staat, `true` is een boolean, `a;b` zijn voor de shell
+   twee opdrachten; dat raden we niet. Al het andere is `fout`, en dan weigert
+   benen(). */
+function matrixVan(job) {
+  const s = job && job.strategy;
+  if (!s || typeof s !== 'object' || s.matrix === undefined) return null;
+  const m = s.matrix;
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return { fout: 'de matrix is een expressie en geen lijst die hier staat' };
+  if ('include' in m || 'exclude' in m) return { fout: 'de matrix heeft include of exclude' };
+  const waarden = {};
+  for (const [k, v] of Object.entries(m)) {
+    if (!Array.isArray(v) || !v.length) return { fout: 'matrix.' + k + ' is geen lijst' };
+    const vreemd = v.find(x => !(typeof x === 'string' && (/^(?:0|[1-9]\d*)$/.test(x) ||
+      (/^[A-Za-z_][A-Za-z0-9._\/-]*$/.test(x) && !/^(?:true|false|yes|no|on|off|null|y|n)$/i.test(x)))));
+    if (vreemd !== undefined)
+      return { fout: 'matrix.' + k + ' heeft een waarde die GitHub of de shell anders kan lezen (' + JSON.stringify(vreemd) + ')' };
+    waarden[k] = v.slice();
+  }
+  return { waarden };
+}
+
+/* WAAR DE MATRIX NOG MEER IETS BEPAALT. Een been is meer dan zijn opdracht: met
+   `if: matrix.width == 390` draait de stap maar in een been, met
+   `continue-on-error: ${{ matrix.x }}` telt een zakker in het ene been niet.
+   Hier staat geen evaluator voor GitHub-expressies, dus dan weigeren we.
+   Wat geen handeling verandert, mag: de naam, het id, een tijdslimiet (die past
+   de lokale ronde nergens toe) en de omgeving, die benen() per been invult. */
+const MATRIX_MAG = { job: ['name', 'timeout-minutes', 'env', 'strategy', 'steps'], stap: ['name', 'id', 'timeout-minutes', 'run', 'env'] };
+function matrixElders(job, stap) {
+  const elders = (obj, mag, waar) => Object.keys(obj || {})
+    .filter(k => !k.startsWith('__') && !mag.includes(k) && /\bmatrix\b/i.test(JSON.stringify(obj[k])))
+    .map(k => waar + '.' + k);
+  return [...elders(job, MATRIX_MAG.job, 'job'), ...elders(stap, MATRIX_MAG.stap, 'stap')];
+}
+
+/* Leest --deel het doel met de verdeelregel van scripts/lib/delen.js? Alleen
+   dan is `--deel=1/1` de vereniging van alle delen: indeling(lijst, 1) is de
+   hele lijst. Een doel dat --deel zelf uitlegt, draait per been. */
+function verdeeltMetDelen(doel) {
+  if (!doel || !/^scripts\/[^\s\/]+\.js$/.test(doel)) return false;
+  let bron = '';
+  try { bron = fs.readFileSync(path.join(WORTEL, doel), 'utf8'); } catch (e) { return false; }
+  return /require\(\s*['"]\.\/lib\/delen['"]\s*\)/.test(bron) && /\bontleedDeel\(/.test(bron) && /\bverdeel\(/.test(bron);
 }
 
 /* DE HERLEIDINGSTABEL -- gesloten, en met opzet een regel lang.
@@ -842,10 +883,9 @@ function poortenVanDoc(ws) {
            `if`-expressie zelf is geen reden om een zelfstandig draaibare poort
            weg te laten. */
         gat.ketenwaarde = KETENWAARDE.test(opdracht) || onopgelosteOmgeving;
-        /* Alleen de opdracht verdelen lost een ontbrekende stapomgeving niet op,
-           en een script dat zelf een runnerwaarde leest, of een naam van de
-           runner in de YAML, evenmin. */
-        gat.verdeeld = alleenVerdeeld(opdracht) && !onopgelosteOmgeving && !gat.runnerwaarde.length && !gat.runnernaam.length;
+        gat.matrix = matrixVan(job);
+        gat.matrixElders = gat.matrix ? matrixElders(job, stap) : [];
+        gat.jobBrowser = browser;
         uit.push(gat);
       }
     }
@@ -884,8 +924,8 @@ function oordeel(gat) {
   if (gat.geheim)
     return { lokaal: false, soortReden: 'geheim', reden: 'de stap krijgt een geheim uit de keten mee' };
   if (gat.ketenwaarde)
-    return { lokaal: false, soortReden: 'ketenwaarde', reden: gat.verdeeld
-      ? 'de keten verdeelt deze poort over meer machines; het hele doel in een keer is hier de vorm'
+    return { lokaal: false, soortReden: 'ketenwaarde', reden: gat.matrixReden
+      ? 'de keten draait deze stap per matrixbeen, en die benen zijn hier niet af te leiden: ' + gat.matrixReden
       : 'de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling' };
   if (SHELLVARIABELE.test(gat.opdracht))
     return { lokaal: false, soortReden: 'variabele', reden: 'de opdracht leunt op een variabele uit een eerdere stap' };
@@ -896,6 +936,86 @@ function oordeel(gat) {
     return { lokaal: false, soortReden: 'runnerwaarde', reden: 'de werkstroom zet zelf ' + gat.runnernaam.join(', ') +
       ', een naam van de runner die hier nooit meegaat; zonder die naam is het een ANDERE handeling' };
   return { lokaal: true, soortReden: null, reden: null };
+}
+
+/* ==========================================================================
+   4) DE BENEN VAN EEN MATRIXSTAP
+
+   Een stap in een matrixjob draait in de keten een keer per been, elk op een
+   eigen machine en met zijn eigen waarde ingevuld. Hier draait hij net zo: een
+   gat per been, met `${{ matrix.x }}` ingevuld zoals GitHub dat doet (als tekst,
+   voor de shell hem leest), in de opdracht en in de omgeving. `been` zegt welke
+   waarden.
+
+   SAMENVOEGEN MAG IN EEN GEVAL: de enige expressie van de stap is het woord
+   `--deel=${{ matrix.x }}/N`, x is precies 1..N, en het doel leest --deel met
+   scripts/lib/delen.js. Dan draait hier `--deel=1/1`, de vereniging van alle
+   delen in de deelvorm van elk been. NIET het doel zonder --deel: dat is een
+   andere handeling (scripts/test-runner.js doet dan de volle ronde, en
+   scripts/a11y.js velt dan zelf het oordeel). `samengevoegd` zegt het.
+
+   Wat hier niet af te leiden is (geen matrix, een sleutel die er niet in staat,
+   een expressie die meer doet dan een waarde lezen, de matrix die ook een
+   voorwaarde of de job bepaalt), wordt geen been en geen samenvoeging: het gat
+   blijft zoals de keten het schrijft, met `matrixReden`, en het oordeel zegt
+   ketenwaarde. Een stap die om een andere reden niet kan draaien, blijft een
+   gat; benen erbij maken zegt dan niets.
+
+   En een andere expressie naast de matrix (`inputs.*`, `github.*`) is geen been
+   maar een keuze, die je niet wegstreept: `.github/workflows/takken.yml` draait
+   `node scripts/takken.js --verwijder --max='${{ inputs.maximum }}'`, en zonder
+   die waarde is het een andere handeling. Wie een opdracht kaalplukt tot hij
+   lokaal past, verzint een poort.
+   ========================================================================== */
+const MATRIXATOOM = /^\$\{\{\s*matrix\.([A-Za-z_][\w-]*)\s*\}\}$/;
+function benen(gat) {
+  const herleid = new Set((gat.herleiding || []).map(h => h.naam));
+  const eigen = Object.entries(gat.env || {}).filter(([k, v]) => !herleid.has(k) && typeof v === 'string');
+  const expressies = [gat.opdracht, ...eigen.map(([, v]) => v)].flatMap(t => String(t).match(/\$\{\{[\s\S]*?\}\}/g) || []);
+  const opMatrix = expressies.filter(e => /(?<![\w.])matrix\b/i.test(e.replace(/'(?:[^']|'')*'/g, "''")));
+  if (!opMatrix.length || oordeel(gat).soortReden !== 'ketenwaarde') return [gat];
+  const weiger = reden => [Object.assign({}, gat, { matrixReden: reden })];
+  if (!gat.matrix) return weiger('de job heeft geen matrix');
+  if (gat.matrix.fout) return weiger(gat.matrix.fout);
+  if ((gat.matrixElders || []).length)
+    return weiger('de matrix bepaalt ook ' + gat.matrixElders.join(', ') + ', en die expressie valt hier niet uit te rekenen');
+  const namen = [];
+  for (const e of opMatrix) {
+    const m = MATRIXATOOM.exec(e);
+    if (!m) return weiger(e + ' doet meer dan een waarde van de matrix lezen');
+    if (!gat.matrix.waarden[m[1]]) return weiger('matrix.' + m[1] + ' staat niet in de matrix van de job');
+    if (!namen.includes(m[1])) namen.push(m[1]);
+  }
+  // Een andere ketenwaarde ernaast blijft een ketenwaarde; het oordeel noemt hem.
+  if (expressies.length > opMatrix.length) return [gat];
+
+  const vul = (tekst, been) => String(tekst).replace(/\$\{\{\s*matrix\.([A-Za-z_][\w-]*)\s*\}\}/g, (x, n) => been[n]);
+  const maak = (vervang, extra) => {
+    const env = Object.fromEntries(Object.entries(gat.env || {}).map(([k, v]) =>
+      [k, herleid.has(k) || typeof v !== 'string' ? v : vervang(v)]));
+    const opdracht = vervang(gat.opdracht);
+    const nieuw = Object.assign({}, gat, extra, { opdracht, opgelost: vervang(gat.opgelost || gat.opdracht), env });
+    nieuw.ketenwaarde = KETENWAARDE.test(opdracht) ||
+      Object.entries(env).some(([k, v]) => !herleid.has(k) && typeof v === 'string' && /\$\{\{/.test(v));
+    nieuw.geheim = [opdracht, ...Object.values(env)].some(v => typeof v === 'string' && geheimIn(v));
+    nieuw.voorzieningen = voorzieningen(nieuw, gat.jobBrowser);
+    return nieuw;
+  };
+
+  if (namen.length === 1 && expressies.length === 1) {
+    const x = namen[0];
+    const woord = new RegExp('(^|\\s)--deel=\\$\\{\\{\\s*matrix\\.' + x + '\\s*\\}\\}/([1-9]\\d*)(?=\\s|$)');
+    const m = woord.exec(gat.opdracht);
+    const waarden = gat.matrix.waarden[x];
+    const n = m ? Number(m[2]) : 0;
+    if (m && waarden.length === n && new Set(waarden).size === n &&
+        waarden.every(w => /^[1-9]\d*$/.test(w) && Number(w) <= n) && verdeeltMetDelen(gat.doel))
+      return [maak(t => String(t).replace(woord, '$1--deel=1/1'), { samengevoegd: { naam: x, totaal: n } })];
+  }
+
+  let reeks = [{}];
+  for (const naam of namen) reeks = reeks.flatMap(b => gat.matrix.waarden[naam].map(w => Object.assign({}, b, { [naam]: w })));
+  return reeks.map(been => maak(t => vul(t, been), { been }));
 }
 
 /* De omgevingsvariabelen die de STAP zelf zet en die hier ook betekenis
@@ -914,5 +1034,5 @@ function stapOmgeving(gat) {
 }
 
 module.exports = { ontleed, zonderCommentaar, opdrachtenUit, splitsShell, aanhalingNa, soortVan, doelVan, pakketScripts,
-  werkstromen, poorten, poortenVan, oordeel, alleenVerdeeld, stapOmgeving, omgevingsNamen, RUNNER_STANDAARD, RUNNERNAAM,
+  werkstromen, poorten, poortenVan, oordeel, benen, stapOmgeving, omgevingsNamen, RUNNER_STANDAARD, RUNNERNAAM,
   HERLEIDING, INRICHTING, GEEN_POORT, MAP, WORTEL };

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T19:13:40.088Z",
-    "commit": "ddfd3a24a",
+    "op": "2026-12-20T19:34:46.292Z",
+    "commit": "3ea93a257",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/gastsplitsing.js",
@@ -520,7 +520,7 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/terplaatse.js:105",
+      "plek": "server/routes/member/terplaatse.js:107",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },

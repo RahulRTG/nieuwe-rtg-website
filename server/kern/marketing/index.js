@@ -51,5 +51,8 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
   const delivery = require('./delivery')({ dossier, balie, bron: deliveryBron });
   /* De startgids (./start.js): vier stappen, gelezen uit wat er al staat. */
   const start = require('./start')({ dossier, balie, aanmelding });
-  return { start, dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance, support, teampost, pipeline, delivery };
+  /* Het lokale model bij de afdelingen (./proza.js): na hun eigen opzet, alleen proza. */
+  const proza = require('./proza')({ balie, dossier, schrijver, actief: () => !!model && !isAiVrij() });
+  const metModel = (afd, ...namen) => Object.assign({}, afd, ...namen.map((n) => ({ [n]: proza.na(afd[n]) })));
+  return { start, dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance: metModel(finance, 'herinneringen'), support: metModel(support, 'antwoordVoorstellen'), teampost, pipeline: metModel(pipeline, 'opvolgen'), delivery: metModel(delivery, 'kickoffs', 'updates'), metModel: proza.na };
 };

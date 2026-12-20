@@ -470,9 +470,7 @@ pas na een expliciet integratiebesluit.
    - *Het antwoord zegt welke het werd (`werkwijze: 'opzet'` of
      `'lokaal model'`) en bij een opzet waarom.*
 
-   *Niet gedaan: de andere agents (Finance, Support, Pipeline, Delivery,
-   Outreach) schrijven nog uit hun opzet. Hun teksten dragen gegevens van
-   klanten; of die naar een lokaal model mogen, is een apart besluit.*
+   *De andere afdelingen kregen het lokale model op 20 december; zie par. 6.6b.*
 
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die
 een agent een voorstel laat doen en controleert dat er daarna *niets* buiten de
@@ -717,6 +715,31 @@ De **PR Plus-nieuwsbrief** gaat alleen nog naar leden die zich bij de zaak
 aanmeldden, met dezelfde afmeldregel als de draaiboeken; het overzicht telt
 aangemelden, geen volgers. De **Invoice Chaser** slaat facturen over waarop
 Werk OS de laatste veertien dagen al herinnerde.
+
+### 6.6b Het lokale model bij de afdelingen (besluit van 20 december 2026)
+
+De eigenaar besloot dat Finance, Support, Pipeline, Delivery en Outreach hun
+opzet door het eigen lokale model mogen laten herschrijven, onder twee
+voorwaarden: **alleen lokaal en op codenaam**, en van de klant **alleen het
+laatste bericht**. Gebouwd in `server/kern/marketing/proza.js`:
+
+- De afdeling legt eerst haar eigen opzet op de balie, zoals altijd. Daarna
+  herschrijft het model alleen de NIEUWE voorstellen, en alleen proza:
+  herinnering, antwoord, opvolging, kickoff, update en opener. Een afboeking
+  en een factuurvoorstel zijn boekhouding en blijven zoals ze zijn.
+- Het model krijgt de opzet zoals de afdeling hem maakte, dus met codenamen;
+  een echte naam uit de kluis komt er niet in. Van een gastvraag krijgt het
+  alleen de laatste regel: het bericht waarop geantwoord wordt.
+- Elk getal uit de opzet moet blijven staan (een herinnering houdt haar
+  bedrag, nummer en datum), en er komt geen getal bij dat niet in de opzet of
+  dat ene klantbericht stond. Anders houdt het voorstel zijn opzet.
+- De herschreven tekst komt op de balie als aanpassing "door lokaal model":
+  het journaal toont het, de huisregels worden opnieuw getoetst, en de kaart
+  zegt dat de manager namen en feiten nakijkt. Het model keurt niets goed.
+- Zonder model, of met `RTG_AI_UIT=1`, verandert er niets.
+
+Niet gedaan: de Comment & DM Agent (antwoord op een Salon-reactie) valt onder
+het marketingteam en niet onder dit besluit; hij schrijft nog uit zijn opzet.
 
 ### 6.7 Grenzen die bij deze afdelingen gaan knellen
 - **Voorbehouden blijft voorbehouden.** Een Invoice Chaser zet nooit vanzelf

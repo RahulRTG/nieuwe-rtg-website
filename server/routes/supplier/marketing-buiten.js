@@ -31,9 +31,12 @@ module.exports = (kern, marketing, uitgangen) => {
     if (caps.includes('reservations') && Array.isArray(s.tables) && s.tables.length) return 'foodcourt';
     return caps.includes('services') ? 'mall' : null;
   };
-  const stuur = (res, r) => (r && r.error ? res.status(r.status || 400).json(r) : res.json(r));
+  const stuur = (res, r) => (r && typeof r.then === 'function') ? r.then((x) => stuur(res, x), () => res.status(500).json({ error: 'De Opener Writer kon niet schrijven.' }))
+    : (r && r.error ? res.status(r.status || 400).json(r) : res.json(r));
+  /* De Opener Writer krijgt het lokale model na zijn opzet (kern/marketing/proza.js). */
+  const openers = marketing.metModel(outreach.openers);
   return {
-    openers: (req, res) => { if (managerOnly(req, res)) stuur(res, outreach.openers(req.supplier.code)); },
+    openers: (req, res) => { if (managerOnly(req, res)) stuur(res, openers(req.supplier.code)); },
     markt: (req, res) => { if (managerOnly(req, res)) stuur(res, research.markt(req.supplier.code)); },
     briefs: (req, res) => { if (managerOnly(req, res)) stuur(res, research.briefs(req.supplier.code)); },
     // de Email Analyst: kliks per mail, nooit wie (kern/marketing/kliks.js)

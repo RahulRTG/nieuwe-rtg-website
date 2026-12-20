@@ -122,7 +122,7 @@ async function finance(knop, pad, zin, stand = '#finStand') {
   knop.disabled = true;
   try {
     const r = await api(pad, {});
-    $(stand).textContent = zin(r);
+    $(stand).textContent = zin(r) + modelZin(r.model);
     await laadBalie();
   } catch (e) { $(stand).textContent = e.message; } finally { knop.disabled = false; }
 }

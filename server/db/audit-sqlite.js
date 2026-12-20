@@ -34,8 +34,8 @@ module.exports = ({ db, kv, decode, encode, bump }) => {
     wegBron: kv.prepare('DELETE FROM kv WHERE key=?')
   };
   const cache = new Map();
-  const { publicaties, naCommit, plaats, publiceer, resultaat: publiceerResultaat } = require('./audit-publicatie')({ db, cache, leesBinnen });
   const projectie = require('./audit-stukken')(require('./audit-projectie')()); // in stukken
+  const { publicaties, naCommit, plaats, publiceer, verwacht: verwachtVan, resultaat: publiceerResultaat } = require('./audit-publicatie')({ db, cache, leesBinnen, projectie });
   let context = () => null;
   const eigen = (d, naam) => d && Object.hasOwn(d, naam) ? d[naam] : undefined;
   function metaZet(m) { q.zetMeta.run(m.naam, m.versie, m.epoch, m.kop, m.totaal, m.extra); }
@@ -96,7 +96,7 @@ module.exports = ({ db, kv, decode, encode, bump }) => {
   }
   function vernieuw(naam) {
     // Gelijke versie (vast()): een SELECT is zelf een snapshot, geen BEGIN.
-    // Anders geen tweede vast() (rijen: 'vooruit, dan de echte').
+    // Anders geen tweede vast() (rijen: 'leesBinnen vraagt vast() niet opnieuw').
     const c = cache.get(naam), w = projectie.vast(c, naam, c && q.versie.get(naam));
     if (w) { publiceer(naam, c); return w; }
     const nieuw = transaction(() => leesBinnen(naam, 1), 'BEGIN');
@@ -118,7 +118,7 @@ module.exports = ({ db, kv, decode, encode, bump }) => {
       if (bezit(data, naam)) continue;
       const waarde = eigen(data, naam) ?? vorm.pak(naam, [], c.meta.totaal, {});
       if (JSON.stringify(waarde) === JSON.stringify(c.waarde)) { plaats(data, naam, c.waarde); c.root = data; continue; }
-      const verwacht = c.pending?.root === data && c.pending?.waarde === eigen(data, naam) ? c.pending.versie : c.meta.versie;
+      const verwacht = verwachtVan(c, data, eigen(data, naam));
       (uit ||= vorm.stapel()).leg({ naam, type: 'vervang', verwacht, waarde: vorm.kopie(waarde), resultaat: {} });
     }
     return uit ? uit.af() : [];

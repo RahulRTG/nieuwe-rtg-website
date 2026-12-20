@@ -60,7 +60,7 @@ function dataveld(data, naam) {
 }
 function plaats(data, naam, w, eigen) { if (!zetEigen(data, naam, w, eigen)) throw new Error('db.data houdt ' + naam + ' niet vast.'); }
 
-module.exports = ({ db, cache, leesBinnen }) => {
+module.exports = ({ db, cache, leesBinnen, projectie }) => {
   let begroting = null; // pas bij gebruik, niet bij het laden van de module (audit-haakpunten)
   function publicaties(results) {
     const snapshots = [...new Set(results.map(r => r.op.naam))].map(naam => {
@@ -120,6 +120,17 @@ module.exports = ({ db, cache, leesBinnen }) => {
      save'). Na een nieuwe db.data meldt alleen de eerste view() iets, omdat
      publiceer daar root zet ('na een nieuwe db.data meldt alleen de eerste
      view()'). */
+  /* De versie die een save van lokaal werk verwacht (vervangingen in
+     ./audit-sqlite.js): die van de pending van precies dit lokale werk,
+     anders die van de lezing op de ingang. Beide komen uit de herkomst van
+     de vaste lezing (./audit-stukken.js), niet uit c.meta: een accessor op
+     de metarij (als veld of als getter meta ERBIJ) of op haar versie (in
+     zo'n metarij) bepaalt dus niet wat de save verwacht
+     (test/sqlite-audit-rijen.test.js, 'de versie die de save verwacht komt
+     niet van de metarij (...)' en 'een accessor op de versie die eerst de
+     echte geeft (...)'). */
+  const versieVan = c => projectie.van(c.waarde)?.versie;
+  const verwacht = (c, data, waarde) => c.pending?.root === data && c.pending?.waarde === waarde ? c.pending.versie : versieVan(c);
   const VAL = 'getOwnPropertyDescriptor';
   function publiceer(naam, nieuw) {
     if (!nieuw) return;
@@ -131,11 +142,11 @@ module.exports = ({ db, cache, leesBinnen }) => {
       nieuw.pending = null;
     } else if (data && oud) {
       nieuw.pending = oud.pending?.root === data && oud.pending?.waarde === data[naam]
-        ? oud.pending : { root: data, waarde: data[naam], versie: oud.meta.versie };
+        ? oud.pending : { root: data, waarde: data[naam], versie: versieVan(oud) };
     }
     cache.set(naam, nieuw);
   }
-  return { publicaties, naCommit, plaats, publiceer,
+  return { publicaties, naCommit, plaats, publiceer, verwacht,
     resultaat: (doel, waarde) => bereidResultaat(doel, waarde)() };
 };
 // Zonder [[Set]]: een setter van voor het laden krijgt de export niet.

@@ -67,6 +67,17 @@
    waarde wel uit, zodat het besluit een regel is: staat het er, dan komt de
    invoer met zijn waarde per mechanisme in lokaalNiet (soort `standaard`).
 
+   WAT EEN STAP ACHTERLAAT. In de keten loopt een achtergrondproces van een
+   stap door tot het eind van de job, en dan ruimt de runner het op; een stap
+   die zijn tijdslimiet haalt, gaat met alles wat hij startte. Elke stap draait
+   hier daarom in een eigen procesgroep (scripts/lib/procesgroep.js): bij de
+   limiet gaat de hele groep, aan het eind van de job alle groepen van de job.
+   Werd een replay onderbroken (dan loopt zijn finally niet), dan ruimt de
+   volgende replay zijn werkboom en zijn groepen op (ruimOudeReplaysOp). Wat
+   anders blijft: de runner vindt ook een proces dat zijn groep verliet
+   (setsid) via een merk in de omgeving; hier gaat alleen de groep mee. Geen
+   herspeelde job start zo'n proces.
+
    NOOIT. Geen geheim, geen token, geen variabele van de repository, geen
    uitvoer of uitslag van een andere job, geen run-identiteit, en nooit CI,
    GITHUB_* of RUNNER_*: een script dat die ziet, kiest de tak voor de keten.
@@ -491,6 +502,81 @@ function gitIn(wortel, args) {
   return spawnSync('git', args, { cwd: wortel, encoding: 'utf8', env: require('./stempel').gitOmgeving(), timeout: 120000 });
 }
 
+const PROCESGROEP = path.join(__dirname, 'procesgroep.js');
+/* Een zombie (gedood, nog niet opgeruimd door zijn ouder) leeft niet. */
+const leeft = pid => {
+  try { process.kill(pid, 0); } catch (e) { if (e.code !== 'EPERM') return false; }
+  try { const st = fs.readFileSync('/proc/' + pid + '/stat', 'utf8'); return st.slice(st.lastIndexOf(')') + 2, st.lastIndexOf(')') + 3) !== 'Z'; }
+  catch (e) { return true; }
+};
+function groepenVan(map) {
+  try { return fs.readFileSync(path.join(map, 'groepen'), 'utf8').split('\n').map(Number).filter(n => Number.isInteger(n) && n > 1); }
+  catch (e) { return []; }
+}
+
+/* Het eind van de job: elke groep die een stap van DEZE replay startte, gaat
+   weg, zoals de runner na de job opruimt. De groepen zijn net gemaakt; een
+   groepsnummer dat intussen van een ander is, kan alleen een groep zijn die
+   zelf een nieuwe leider kreeg met precies dat nummer. */
+function doodGroepen(map) {
+  for (const g of groepenVan(map)) try { process.kill(-g, 'SIGKILL'); } catch (e) { /* al weg */ }
+}
+
+/* Na een onderbreking: de groepen van een oude replay kunnen intussen een
+   ander nummer dragen dan toen, dus hier gaat alleen een proces weg dat in
+   zo'n groep zit EN zijn werkmap in de map van die replay heeft. Dat kan
+   alleen op Linux (/proc); elders blijft het bij de werkboom. */
+function doodVerweesd(map) {
+  if (!fs.existsSync('/proc/self/stat')) return;
+  const groepen = new Set(groepenVan(map));
+  if (!groepen.size) return;
+  const echt = fs.realpathSync(map);
+  for (const n of fs.readdirSync('/proc')) {
+    if (!/^\d+$/.test(n)) continue;
+    try {
+      const stat = fs.readFileSync('/proc/' + n + '/stat', 'utf8');
+      const pgid = Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[2]);
+      if (!groepen.has(pgid)) continue;
+      const cwd = fs.readlinkSync('/proc/' + n + '/cwd');
+      if (cwd === echt || cwd.startsWith(echt + path.sep)) process.kill(Number(n), 'SIGKILL');
+    } catch (e) { /* weg, of niet van ons */ }
+  }
+}
+
+/* EEN ONDERBROKEN REPLAY OPRUIMEN. Bij Ctrl-C of SIGTERM loopt de finally van
+   speel() niet: de werkboom blijft in de repo geregistreerd, met een volle
+   checkout (en node_modules) eronder, en wat de job op de achtergrond startte,
+   draait door. Een replay schrijft daarom zijn eigenaar in zijn map, en elke
+   replay ruimt bij de start op wat een replay naliet waarvan de eigenaar niet
+   meer leeft: de werkbomen van de repo die in zo'n map staan, en de mappen
+   rtg-replay-* in de tijdelijke map. Een registratie van een replaywerkboom
+   waarvan de map al weg is, gaat ook weg. Van een replay zonder eigenaar of met
+   een levende eigenaar blijft alles staan. */
+function ruimOudeReplaysOp(wortel) {
+  const lijst = gitIn(wortel, ['worktree', 'list', '--porcelain']);
+  const bomen = new Map();
+  for (const r of String(lijst.stdout || '').split('\n')) {
+    if (!r.startsWith('worktree ')) continue;
+    const boom = r.slice(9);
+    if (path.basename(boom) === 'werkruimte') bomen.set(path.dirname(boom), boom);
+  }
+  const mappen = new Set(bomen.keys());
+  try { for (const n of fs.readdirSync(os.tmpdir())) if (n.startsWith('rtg-replay-')) mappen.add(path.join(os.tmpdir(), n)); } catch (e) {}
+  for (const map of mappen) {
+    if (bomen.has(map) && !fs.existsSync(map) && /^rtg-replay-/.test(path.basename(map))) {
+      gitIn(wortel, ['worktree', 'remove', '--force', bomen.get(map)]);
+      continue;
+    }
+    let eigenaar = null;
+    try { eigenaar = JSON.parse(fs.readFileSync(path.join(map, 'eigenaar.json'), 'utf8')); } catch (e) { continue; }
+    if (!eigenaar || eigenaar.replay !== true || !Number.isInteger(eigenaar.pid) || leeft(eigenaar.pid)) continue;
+    doodVerweesd(map);
+    if (bomen.has(map)) gitIn(wortel, ['worktree', 'remove', '--force', bomen.get(map)]);
+    fs.rmSync(path.join(map, 'werkruimte'), { recursive: true, force: true });
+    fs.rmSync(path.join(map, 'eigenaar.json'), { force: true });
+  }
+}
+
 /* Een upload-pad naar de bestanden die de action zou meenemen: een letterlijk
    pad, een map (met alles erin) of een `*` binnen een deel. Zonder
    include-hidden-files laat upload-artifact elk pad met een deel dat met een
@@ -537,9 +623,11 @@ function speel(model, opties) {
   const kop = gitIn(wortel, ['rev-parse', '--verify', 'HEAD^{commit}']);
   if (kop.status !== 0) throw new Error('HEAD is in ' + wortel + ' niet te lezen: ' + String(kop.stderr).trim());
   const sha = String(kop.stdout).trim();
+  ruimOudeReplaysOp(wortel);
   const map = o.map || fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replay-'));
   const werkruimte = path.join(map, 'werkruimte');
   for (const d of ['werkruimte', 'stappen', 'log', 'artefacten']) fs.mkdirSync(path.join(map, d), { recursive: true });
+  fs.writeFileSync(path.join(map, 'eigenaar.json'), JSON.stringify({ replay: true, pid: process.pid }));
   const steps = {};
   const uitkomst = [];
   let mislukt = false, geannuleerd = false, boom = false;
@@ -568,8 +656,10 @@ function speel(model, opties) {
       log(uit);
     }
   } finally {
+    doodGroepen(map);
     if (boom) gitIn(wortel, ['worktree', 'remove', '--force', werkruimte]);
     fs.rmSync(werkruimte, { recursive: true, force: true });
+    fs.rmSync(path.join(map, 'eigenaar.json'), { force: true });
   }
   return { reeks: model.reeks, sha, map, stappen: uitkomst, steps,
     conclusie: geannuleerd ? 'cancelled' : mislukt ? 'failure' : 'success' };
@@ -635,17 +725,25 @@ function voer(stap, c) {
     fs.writeFileSync(script, vul(stap.run, w));
     const env = c.omgeving(Object.fromEntries(Object.entries(stap.env).map(([k, v]) => [k, vul(v, w)])));
     const ms = Math.min(rest, stap.timeoutMs || rest);
+    const uitslag = path.join(c.map, 'stappen', stap.index + '.uitslag.json');
     const fd = fs.openSync(c.logpad, 'a');
     let r;
+    /* De stap in een eigen procesgroep (scripts/lib/procesgroep.js), met de
+       omgeving op stdin; de ruime tijd hier is alleen een vangnet voor als dat
+       programma zelf blijft hangen. */
     try {
-      r = spawnSync(stap.shell[0], stap.shell.slice(1).concat(script), { cwd: path.join(c.werkruimte, stap.werkmap),
-        env, stdio: ['ignore', fd, fd], timeout: ms, killSignal: 'SIGKILL' });
+      r = spawnSync(process.execPath, [PROCESGROEP, String(ms), path.join(c.map, 'groepen'), uitslag,
+        path.join(c.werkruimte, stap.werkmap), ...stap.shell, script],
+      { input: JSON.stringify(env), env: {}, stdio: ['pipe', fd, fd], timeout: ms + 30000, killSignal: 'SIGKILL' });
     } finally { fs.closeSync(fd); }
-    if (r.error && r.error.code === 'ETIMEDOUT') return ms === rest
+    let u = null;
+    try { u = JSON.parse(fs.readFileSync(uitslag, 'utf8')); } catch (e) { /* geen uitslag */ }
+    if (!u) return { outcome: 'failure', melding: 'de stap gaf geen uitslag' + (r.error ? ' (' + r.error.message + ')' : '') };
+    if (u.verlopen) return ms === rest
       ? { outcome: 'cancelled', geannuleerd: true, melding: 'de tijdslimiet van de job is op' }
       : { outcome: 'failure', melding: 'de tijdslimiet van de stap is op' };
-    if (r.error) return { outcome: 'failure', melding: r.error.message };
-    return r.status === 0 ? { outcome: 'success' } : { outcome: 'failure', melding: 'exit ' + (r.status === null ? r.signal : r.status) };
+    if (u.fout) return { outcome: 'failure', melding: u.fout };
+    return u.status === 0 ? { outcome: 'success' } : { outcome: 'failure', melding: 'exit ' + (u.status === null ? u.signal : u.status) };
   } catch (e) {
     schrijf(String(e && e.stack || e));
     return { outcome: 'failure', melding: e.message };

@@ -581,6 +581,83 @@ test('de shell en de werkmap van de job gelden, en een tijdslimiet annuleert de 
   } finally { weg(); }
 });
 
+/* WAT EEN STAP ACHTERLAAT. In de keten loopt een achtergrondproces van een
+   stap door tot het eind van de job, en dan ruimt de runner het op; een stap
+   die zijn tijdslimiet haalt, gaat met alles wat hij startte. spawnSync doodde
+   alleen de shell: een server die de stap startte, bleef als wees op zijn poort
+   staan, en een volgende proef op die poort beproefde die wees in plaats van
+   HEAD. */
+/* Levend is: er en geen zombie. Een gedood proces dat pid 1 nog niet
+   opruimde, telt kill -0 als levend, en dat is het niet. */
+const leeft = pid => {
+  let st = '';
+  try { st = execFileSync('ps', ['-o', 'stat=', '-p', String(pid)], { encoding: 'utf8' }).trim(); } catch (e) { return false; }
+  return st !== '' && !st.startsWith('Z');
+};
+const pidUit = pad => { try { return Number(fs.readFileSync(pad, 'utf8').trim()) || 0; } catch (e) { return 0; } };
+
+test('een stap neemt bij zijn tijdslimiet zijn hele procesgroep mee, en na de job leeft er niets meer van', () => {
+  const { repo, weg } = wegwerpRepo();
+  const pids = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replaypids-'));
+  const achter = path.join(pids, 'achter.pid'), wees = path.join(pids, 'wees.pid');
+  const tekst = jobTekst(['      - id: achter', '        run: sleep 120 > /dev/null 2>&1 & echo $! > ' + achter,
+    '      - id: leeft', '        run: ps -o stat= -p "$(cat ' + achter + ')" | grep -qv "^ *Z"',
+    '      - id: wees', '        timeout-minutes: 0.05', '        run: |', '          sleep 120 > /dev/null 2>&1 &', '          echo $! > ' + wees, '          sleep 60',
+    '      - id: weg', '        if: always()', '        run: |', '          sleep 1', '          s=$(ps -o stat= -p "$(cat ' + wees + ')" || true)', '          case "$s" in ""|Z*) ;; *) exit 1;; esac']);
+  try {
+    const { uit } = speel(tekst, repo);
+    const per = Object.fromEntries(uit.stappen.filter(s => s.id).map(s => [s.id, s.outcome]));
+    assert.deepEqual(per, { achter: 'success', leeft: 'success', wees: 'failure', weg: 'success' },
+      'een achtergrondproces leeft tot het eind van de job; bij de tijdslimiet gaat de hele groep van de stap mee');
+    assert.match(uit.stappen.find(s => s.id === 'wees').melding, /tijdslimiet van de stap/);
+    assert.ok(pidUit(achter) && !leeft(pidUit(achter)), 'na de job leeft het achtergrondproces niet meer, zoals na de runner');
+    assert.ok(pidUit(wees) && !leeft(pidUit(wees)));
+  } finally {
+    for (const p of [pidUit(achter), pidUit(wees)]) if (p && leeft(p)) process.kill(p, 'SIGKILL');
+    fs.rmSync(pids, { recursive: true, force: true });
+    weg();
+  }
+});
+
+/* EEN ONDERBROKEN REPLAY. Bij Ctrl-C of SIGTERM loopt de finally van speel()
+   niet: de werkboom blijft in de repo geregistreerd, met een volle checkout
+   eronder, en wat de job op de achtergrond startte, draait door. De volgende
+   replay ruimt dat op, maar alleen van een replay waarvan de eigenaar niet meer
+   leeft, en alleen processen in een groep van die replay met hun werkmap in
+   diens map. */
+test('de volgende replay ruimt een onderbroken replay op: zijn werkboom en wat hij liet draaien', () => {
+  const { repo, git, weg } = wegwerpRepo();
+  const oud = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replay-'));
+  mappen.push(oud);
+  const dood = require('node:child_process').spawnSync('true').pid;
+  const levend = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replay-'));
+  mappen.push(levend);
+  let achter = null;
+  try {
+    git('worktree', 'add', '-q', '--detach', path.join(oud, 'werkruimte'), 'HEAD');
+    git('worktree', 'add', '-q', '--detach', path.join(levend, 'werkruimte'), 'HEAD');
+    fs.writeFileSync(path.join(oud, 'eigenaar.json'), JSON.stringify({ replay: true, pid: dood }));
+    fs.writeFileSync(path.join(levend, 'eigenaar.json'), JSON.stringify({ replay: true, pid: process.pid }));
+    achter = require('node:child_process').spawn('sleep', ['120'], { cwd: path.join(oud, 'werkruimte'), detached: true, stdio: 'ignore' });
+    achter.unref();
+    fs.writeFileSync(path.join(oud, 'groepen'), achter.pid + '\n');
+    const { uit } = speel(jobTekst(['      - run: "true"']), repo);
+    assert.equal(uit.conclusie, 'success');
+    const bomen = git('worktree', 'list', '--porcelain');
+    assert.doesNotMatch(bomen, new RegExp(path.basename(oud)), 'de werkboom van de onderbroken replay is uit de repo');
+    assert.equal(fs.existsSync(path.join(oud, 'werkruimte')), false, 'en zijn checkout is weg');
+    assert.match(bomen, new RegExp(path.basename(levend)), 'een replay waarvan de eigenaar nog leeft, blijft staan');
+    if (fs.existsSync('/proc/self/stat')) {
+      for (let i = 0; i < 40 && leeft(achter.pid); i++) execFileSync('sleep', ['0.05']);
+      assert.equal(leeft(achter.pid), false, 'wat de onderbroken replay liet draaien, leeft niet meer');
+    }
+  } finally {
+    if (achter && leeft(achter.pid)) process.kill(achter.pid, 'SIGKILL');
+    try { git('worktree', 'remove', '--force', path.join(levend, 'werkruimte')); } catch (e) {}
+    weg();
+  }
+});
+
 test('een andere nodeversie dan de keten zet, laat de job zakken en de rest overslaan', () => {
   const { repo, weg } = wegwerpRepo();
   const tekst = jobTekst(['      - uses: ' + SETUP_NODE, '        with:', "          node-version: '1.2.3'", '      - id: na', '        run: "true"']);

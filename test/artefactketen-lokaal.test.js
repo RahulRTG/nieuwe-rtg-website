@@ -185,3 +185,208 @@ test('K5: ophalen schrijft alleen in een nieuwe map van de ronde, uit de ronde, 
       [['deel-1-1-scherf-1.info', 'deel-1-1-scherf-1.takken.json'], ['deel-2-1-scherf-2.info', 'deel-2-1-scherf-2.takken.json']]);
   } finally { fs.rmSync(ronde, { recursive: true, force: true }); }
 });
+
+/* ==========================================================================
+   DE DEKKINGSVLOER IN DE SLOTSUITE (stap 15). De testlaag draait elk been van
+   de scherven en de ijkingen in de vorm van ci.yml; daarna hernoemt zij hun
+   lcov zoals het run-blok in de keten, haalt ze op zoals de download van
+   test-volledig (dekking-*, merge-multiple) en draait de vloer met de
+   argumenten van ci.yml (--scherven 4), op de map van die download.
+
+   K2  de vloer krijgt precies de benen die de keten ophaalt: per job het
+       aantal benen van zijn matrix, en ontbreekt er een, dan weigert de
+       afleiding (en laadt de Slotsuite niet);
+   K6  een maker is een been, nooit een volle ronde: een samengevoegde
+       ronde of een been met een andere opdracht dan in ci.yml weigert.
+   ========================================================================== */
+const CI = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8');
+const slot = () => require('../scripts/slotsuite');
+const RONDE = path.join(os.tmpdir(), 'rtg-vloer-proef');
+function vervang(van, naar, tekst) {
+  const t = tekst || CI;
+  assert.equal(t.split(van).length, 2, 'precies een keer in ci.yml: ' + van);
+  return t.replace(van, () => naar);
+}
+function vloer(tekst, toetsen) {
+  const s = slot();
+  return s.vloerVanKeten(tekst || CI, RONDE, toetsen || s.toetsenVanKeten(tekst || CI, RONDE));
+}
+
+test('K2: de vloer van de Slotsuite haalt precies de benen op die ci.yml ophaalt, en draait de stap van ci.yml', () => {
+  assert.equal(typeof slot().vloerVanKeten, 'function', 'de Slotsuite leidt de dekkingsvloer niet af uit ci.yml');
+  const v = vloer();
+  const doel = path.join(RONDE, 'dekking-scherven');
+  assert.deepEqual(v.vers, [doel]);
+  const namen = v.stappen.map(s => s[0]);
+  const benen = ['toetsscherf-1', 'toetsscherf-2', 'toetsscherf-3', 'toetsscherf-4',
+    'ijkingen-boot-smoke', 'ijkingen-grens-sweep', 'ijkingen-keuring', 'ijkingen-klok', 'ijkingen-meterijk', 'ijkingen-zaakdoos'];
+  assert.deepEqual(namen, [...benen.map(b => 'dekking hernoemen ' + b), 'dekking ophalen', 'dekkingsvloer']);
+
+  /* Het hernoemen: letterlijk de lussen uit het run-blok, met het been ingevuld,
+     in de werkruimte van dat been. */
+  for (const [i, b] of benen.entries()) {
+    const [, [cmd, args, env, werkmap]] = v.stappen[i];
+    const [soort, waarde] = b.startsWith('toetsscherf-') ? ['scherf', b.slice(12)] : ['ijking', b.slice(9)];
+    assert.deepEqual([cmd, args.slice(0, 2), env, werkmap], ['bash', ['-e', '-c'], {}, path.join(RONDE, 'werkruimte', b)]);
+    assert.equal(args[2], ['for bestand in dekking/*.info; do', 'mv "$bestand" "${bestand%.info}-' + soort + '-' + waarde + '.info"', 'done',
+      'for bestand in dekking/*.takken.json; do', 'mv "$bestand" "${bestand%.takken.json}-' + soort + '-' + waarde + '.takken.json"', 'done'].join('\n'));
+  }
+
+  /* Ophalen: de tien artefacten van de keten, elk uit de werkruimte van zijn been. */
+  const [, [cmd, args, env]] = v.stappen[benen.length];
+  assert.equal(cmd, process.execPath);
+  assert.equal(args[0], '-e');
+  assert.ok(!args.some(a => a.endsWith('.js')), 'ophalen is geen mechanisme van de keten, en telt in de ladder ook niet zo');
+  assert.deepEqual(env, {});
+  const spec = JSON.parse(args[2]);
+  assert.deepEqual([spec.ronde, spec.doel, spec.samen], [RONDE, doel, true], 'merge-multiple, naar de map van de download in deze ronde');
+  assert.deepEqual(spec.artefacten.map(a => [a.naam, a.wortel]), benen.map(b => [
+    'dekking-' + (b.startsWith('toetsscherf-') ? 'scherf-' + b.slice(12) : 'ijking-' + b.slice(9)), path.join(RONDE, 'werkruimte', b)]));
+  for (const a of spec.artefacten) assert.deepEqual([a.paden, a.verborgen, a.geenBestanden], [['dekking/*.info', 'dekking/*.takken.json'], false, 'error']);
+
+  /* De vloer: de argumenten van ci.yml, en alleen de map erbij. */
+  const [naam, [vcmd, vargs, venv], merk] = v.stappen[v.stappen.length - 1];
+  assert.equal(naam, 'dekkingsvloer');
+  assert.deepEqual([vcmd, vargs, venv], [process.execPath, ['scripts/dekkingsvloer.js', '--scherven', '4', '--map', doel], {}]);
+  assert.ok(CI.includes('\n        run: node scripts/dekkingsvloer.js --scherven 4\n'), 'ci.yml draait de vloer met --scherven 4 en zonder map');
+  assert.equal(require('../scripts/dekkingsvloer').STANDAARDMAP, 'dekking-scherven', 'zonder map leest de vloer dekking-scherven');
+  assert.ok(CI.includes('          pattern: dekking-*\n          path: dekking-scherven\n          merge-multiple: true\n      - name: De dekkingsvloer'),
+    'en daar legt de download van test-volledig de lcov neer, vlak voor de vloer');
+  assert.deepEqual(merk, { keten: { werkstroom: 'ci.yml', regel: CI.split('\n').indexOf('      - name: De dekkingsvloer, over alle scherven opgeteld') + 1,
+    doel: 'scripts/dekkingsvloer.js' } });
+
+  /* In de Slotsuite zelf: in de testlaag, na alle benen en voor het samenvoegen van de journalen, zoals in test-volledig. */
+  const laag = slot().LAGEN.find(l => l.id === 'tests');
+  const plek = n => laag.stappen.findIndex(s => s[0] === n);
+  const laatsteBeen = laag.stappen.reduce((m, s, i) => s[1][1][0] === 'scripts/test-runner.js' ? i : m, -1);
+  assert.ok(laatsteBeen < plek('dekking hernoemen toetsscherf-1') && plek('dekkingsvloer') < plek('routejournaal samenvoegen'));
+  assert.ok(laag.vers.some(p => /dekking-scherven$/.test(p)), 'de map van de download is vers');
+});
+
+test('K2 en K5: de ronde zelf, met nagemaakte lcov; een been zonder lcov laat ophalen zakken en de vloer meet niets', () => {
+  const s = slot();
+  const ronde = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vloerronde-'));
+  try {
+    const toetsen = s.toetsenVanKeten(CI, ronde);
+    const v = s.vloerVanKeten(CI, ronde, toetsen);
+    const DEKKING = ['TN:', 'SF:/rtg/server/z.js', 'DA:1,1', 'LF:1', 'LH:1', 'FN:1,module', 'FNDA:1,module', 'FNF:1', 'FNH:1', 'end_of_record'].join('\n') + '\n';
+    const TAKKEN = JSON.stringify({ versie: 2, bestanden: { 'server/z.js': { functies: ['0-10'], gedekteFuncties: ['0-10'], blokken: [], uitgevoerd: [[0, 10]] } }, onleesbaar: 0 });
+    /* Wat een been met --deel=k/4 of --bestanden=x.test.js schrijft (scripts/test-runner.js: <merk>-<batch>.info). */
+    for (const b of toetsen.benen.filter(x => x.dekking)) {
+      const map = path.join(b.werkruimte, b.dekking);
+      fs.mkdirSync(map, { recursive: true });
+      const merk = b.been.scherf ? 'deel-' + b.been.scherf : b.been.ijking;
+      fs.writeFileSync(path.join(map, merk + '-1.info'), DEKKING);
+      fs.writeFileSync(path.join(map, merk + '-1.takken.json'), TAKKEN);
+    }
+    const stap = n => v.stappen.find(x => x[0] === n)[1];
+    for (const [n, [cmd, args, env, werkmap]] of v.stappen.filter(x => x[0].startsWith('dekking hernoemen '))) {
+      const r = s.draai(cmd, args, env, werkmap);
+      assert.equal(r.ok, true, n + ': ' + r.uit);
+    }
+    assert.ok(fs.existsSync(path.join(ronde, 'werkruimte', 'toetsscherf-3', 'dekking', 'deel-3-1-scherf-3.info')), 'hernoemd zoals in de keten');
+    let r = s.draai(...stap('dekking ophalen'));
+    assert.equal(r.ok, true, r.uit);
+    assert.match(r.uit, /10 artefact\(en\), 20 bestand\(en\) opgehaald/);
+    r = s.draai(...stap('dekkingsvloer'));
+    assert.equal(r.ok, true, r.uit);
+    /* De vloer telt de lcov (een per been) en leest het takkenbestand ernaast. */
+    assert.match(r.uit, /10 dekkingsbestand\(en\) gevonden/);
+    assert.match(r.uit, /scherven met dekking: 1, 2, 3, 4/);
+    assert.match(r.uit, /De vloer is gehaald/);
+
+    /* Een tweede ophaalbeurt in dezelfde ronde: de map is er al. */
+    r = s.draai(...stap('dekking ophalen'));
+    assert.equal(r.ok, false);
+    assert.match(r.uit, /bestaat al/);
+
+    /* Een ijking zonder lcov: in de keten zakt haar upload (if-no-files-found:
+       error), en test-volledig draait niet. Hier haalt ophalen niets op, en
+       de vloer heeft dan niets om te meten. */
+    fs.rmSync(path.join(ronde, 'dekking-scherven'), { recursive: true });
+    fs.rmSync(path.join(ronde, 'werkruimte', 'ijkingen-klok', 'dekking'), { recursive: true });
+    r = s.draai(...stap('dekking ophalen'));
+    assert.equal(r.ok, false);
+    assert.match(r.uit, /dekking-ijking-klok: geen bestand/);
+    assert.equal(fs.existsSync(path.join(ronde, 'dekking-scherven')), false, 'alles of niets');
+    r = s.draai(...stap('dekkingsvloer'));
+    assert.equal(r.code, 2, 'de vloer leest geen map: ' + r.uit);
+  } finally { fs.rmSync(ronde, { recursive: true, force: true }); }
+});
+
+test('K6 en de vorm: wat de vloer niet als de keten kan draaien, weigert', () => {
+  const s = slot();
+  const ronde = RONDE;
+  const echt = s.toetsenVanKeten(CI, ronde);
+  /* K6: een volle ronde als maker in plaats van de benen. */
+  const vol = Object.assign({}, echt, { benen: echt.benen.filter(b => b.job !== 'toetsscherf').concat([Object.assign({}, echt.benen[0],
+    { been: null, id: 'toetsscherf', opdracht: 'npm run test:deel -- --zonder-ijkingen --zonder-zware --dekking=dekking 2>&1' })]) });
+  assert.throws(() => s.vloerVanKeten(CI, ronde, vol), /toetsscherf/, 'een volle ronde in plaats van vier benen');
+  const samen = Object.assign({}, echt, { benen: echt.benen.map(b => b.job === 'toetsscherf'
+    ? Object.assign({}, b, { opdracht: b.opdracht.replace(/--deel=\d\/4/, '--deel=1/1') }) : b) });
+  assert.throws(() => s.vloerVanKeten(CI, ronde, samen), /andere opdracht dan in ci\.yml/, 'vier keer de samengevoegde ronde');
+  /* K2: een been te weinig. */
+  const mist = Object.assign({}, echt, { benen: echt.benen.filter(b => b.id !== 'ijkingen-klok') });
+  assert.throws(() => s.vloerVanKeten(CI, ronde, mist), /ijkingen/, 'een ijking te weinig');
+  const extra = Object.assign({}, echt, { benen: echt.benen.concat([Object.assign({}, echt.benen.find(b => b.id === 'ijkingen-klok'),
+    { been: { ijking: 'nog-een' }, id: 'ijkingen-nog-een' })]) });
+  assert.throws(() => s.vloerVanKeten(CI, ronde, extra), /de testlaag heeft daar .*ijkingen-nog-een/, 'een been dat de keten niet ophaalt');
+  const geenDekking = Object.assign({}, echt, { benen: echt.benen.map(b => b.id === 'toetsscherf-2' ? Object.assign({}, b, { dekking: null }) : b) });
+  assert.throws(() => s.vloerVanKeten(CI, ronde, geenDekking), /dekking/, 'een been zonder eigen dekking');
+
+  const lus = '          for bestand in dekking/*.info; do\n            mv "$bestand" "${bestand%.info}-scherf-${{ matrix.scherf }}.info"\n          done\n';
+  for (const [naam, tekst, fout] of [
+    ['twee vloeren', vervang('      - name: Het dekkingsgat naast de vloer (rapport, geen poort)\n',
+      '      - run: node scripts/dekkingsvloer.js --scherven 4\n      - name: Het dekkingsgat naast de vloer (rapport, geen poort)\n'), /2 stappen scripts\/dekkingsvloer\.js/],
+    ['een eigen map', vervang('run: node scripts/dekkingsvloer.js --scherven 4', 'run: node scripts/dekkingsvloer.js dekking-scherven --scherven 4'), /alleen --scherven/],
+    ['een inventaris in de werkboom', vervang('run: node scripts/dekkingsvloer.js --scherven 4', 'run: node scripts/dekkingsvloer.js --scherven 4 --per-bestand x.json'), /alleen --scherven/],
+    ['een vloer onder een voorwaarde', vervang('        run: node scripts/dekkingsvloer.js --scherven 4\n', '        if: always()\n        run: node scripts/dekkingsvloer.js --scherven 4\n'), /zonder voorwaarde/],
+    ['een vloer zonder download', vervang('      - name: De dekking van alle vier de scherven ophalen\n        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2\n        with:\n          pattern: dekking-*\n          path: dekking-scherven\n          merge-multiple: true\n', ''), /artefact/],
+    ['een stap tussen download en vloer', vervang('      - name: De dekkingsvloer, over alle scherven opgeteld\n', '      - run: echo tussendoor\n      - name: De dekkingsvloer, over alle scherven opgeteld\n'), /vlak voor de vloer/],
+    ['een download naar een andere map', vervang('          path: dekking-scherven\n', '          path: elders\n'), /dekking-scherven/],
+    ['een upload buiten de dekking van het been', vervang('          name: dekking-scherf-${{ matrix.scherf }}\n          path: |\n            dekking/*.info\n',
+      '          name: dekking-scherf-${{ matrix.scherf }}\n          path: |\n            routejournaal.log\n            dekking/*.info\n'), /buiten de dekking/],
+    ['een stap tussen de toetsen en de upload', vervang('      - name: De dekking van deze scherf bewaren\n', '      - run: rm -rf dekking\n      - name: De dekking van deze scherf bewaren\n'), /alleen andere uploads/],
+    ['de dekking aanraken voor de toetsen', vervang('          uitslag=0\n          npm run test:deel -- --deel=', '          uitslag=0\n          rm -rf dekking\n          npm run test:deel -- --deel='), /iets anders dan/],
+    ['de dekking anders aanraken na de toetsen', vervang(lus, lus + '          rm -f dekking/oud.info\n'), /iets anders dan/],
+    ['een lus die buiten de map hernoemt', vervang(lus, lus.replace('"${bestand%.info}-scherf-', '"elders/${bestand%.info}-scherf-')), /iets anders dan/],
+    ['een lus voor de toetsen', vervang('          uitslag=0\n          npm run test:deel -- --deel=', '          uitslag=0\n' + lus + '          npm run test:deel -- --deel='), /na de toetsen/],
+    ['een lus met een matrixwaarde die het been niet heeft', vervang(lus, lus.replace('${{ matrix.scherf }}.info"', '${{ matrix.os }}.info"')), /niet uit te rekenen/],
+    ['een lus met een andere ketenwaarde', vervang(lus, lus.replace('${{ matrix.scherf }}.info"', '${{ github.sha }}.info"')), /iets anders dan|niet uit te rekenen/]
+  ]) assert.throws(() => vloer(tekst), e => /^de dekkingsvloer van de Slotsuite volgt niet uit ci\.yml: /.test(e.message) && fout.test(e.message), naam);
+
+  /* K1: een maker waar test-volledig niet op wacht. Dan weigert de testlaag
+     al (de journalen); hier met de benen van de echte ci.yml, zodat de
+     weigering van de vloer zelf te zien is. */
+  const wachtNiet = vervang('    needs: [preflight, toetsscherf, ijkingen, keuringen, zware]\n    if: needs.preflight.outputs.mode == \'full\'\n',
+    '    needs: [preflight, toetsscherf, keuringen, zware]\n    if: needs.preflight.outputs.mode == \'full\'\n');
+  assert.throws(() => s.vloerVanKeten(wachtNiet, ronde, echt), /^Error: de dekkingsvloer van de Slotsuite volgt niet uit ci\.yml: .*wacht niet op ijkingen/,
+    'K1: een maker waar test-volledig niet op wacht');
+  /* Het journaalpad van de scherven in een andere vorm dan de werkmap van de
+     runner: dan splitst ci.yml de benen niet meer, en weigert de vergelijking. */
+  const anderJournaal = CI.split('          RTG_ROUTELOG: ${{ github.workspace }}/routejournaal.log\n').length === 3 &&
+    CI.replace('          RTG_ROUTELOG: ${{ github.workspace }}/routejournaal.log\n', () => '          RTG_ROUTELOG: ${{ runner.temp }}/routejournaal.log\n');
+  assert.ok(anderJournaal, 'twee stappen met dit journaalpad in ci.yml, de eerste is die van de scherven');
+  assert.throws(() => s.vloerVanKeten(anderJournaal, ronde, echt), /toetsscherf-1 draait een andere opdracht/, 'een journaalpad met een andere ketenwaarde');
+});
+
+test('de ladder: de dekkingsvloer telt als lokaal, zonder iets van de keten te missen, en de lokale keten draait hem nog steeds niet zelf', () => {
+  const ci = require('../scripts/ci-lokaal');
+  const ladder = require('../scripts/bewijsladder');
+  const LAGEN = slot().LAGEN;
+  const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
+  assert.deepEqual(rijen.filter(r => r.doel === 'scripts/dekkingsvloer.js').map(r => [r.gat.werkstroom, r.stand, r.oordeel.soortReden]),
+    [['ci.yml', 'niet-lokaal', 'artefact']], 'de lokale keten haalt geen artefact op; de vloer draait in de Slotsuite');
+  const uit = ladder.meet();
+  const m = uit.sporten.flatMap(x => x.mechanismen).find(x => x.doel === 'scripts/dekkingsvloer.js');
+  assert.equal(m.lokaal, true, 'de vloer draait in de Slotsuite');
+  assert.equal(m.lokaalNiet, undefined, 'en mist daar niets van de keten');
+  const zonder = ladder.meet({ lagen: LAGEN.map(l => l.id !== 'tests' ? l : Object.assign({}, l, { stappen: l.stappen.filter(x => x[0] !== 'dekkingsvloer') })) });
+  assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1, 'zonder de stap is de vloer weer van de keten, en alleen hij');
+  assert.equal(zonder.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen);
+  assert.equal(uit.telling.zonderTrede, zonder.telling.zonderTrede, 'ophalen en hernoemen zijn geen mechanisme');
+  const merkloos = ladder.meet({ lagen: LAGEN.map(l => l.id !== 'tests' ? l : Object.assign({}, l, { stappen: l.stappen.map(x => x[0] === 'dekkingsvloer' ? x.slice(0, 2) : x) })) });
+  const mm = merkloos.sporten.flatMap(x => x.mechanismen).find(x => x.doel === 'scripts/dekkingsvloer.js');
+  assert.deepEqual((mm.lokaalNiet || []).map(x => [x.rij.split(':')[0], x.soortReden]), [['ci.yml', 'artefact']],
+    'zonder het merk van ci.yml telt de stap als een met de hand, en mist hij de rij van de keten');
+});

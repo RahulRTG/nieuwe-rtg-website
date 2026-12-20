@@ -361,7 +361,8 @@ test('de Slotsuite: een stap die uit ci.yml is afgeleid, noemt het gat van de ke
      "de <laag> weigert wat hij niet als de keten kan draaien" of zo. */
   const LAAG = { 'scripts/a11y.js': 'a11y', 'scripts/a11y-oordeel.js': 'a11y', 'scripts/e2e.js': 'schermen',
     'scripts/schermen.js': 'schermen', 'scripts/test-runner.js': 'tests', 'scripts/pgtoetsen.js': 'postgres',
-    'scripts/dekking.js': 'dekking', 'scripts/attributie.js': 'dekking', 'scripts/veranderbereik.js': 'dekking' };
+    'scripts/dekking.js': 'dekking', 'scripts/attributie.js': 'dekking', 'scripts/veranderbereik.js': 'dekking',
+    'scripts/dekkingsvloer.js': 'tests' };
   const verwacht = W.poortenVan('ci.yml', fs.readFileSync(path.join(WORTEL, '.github/workflows/ci.yml'), 'utf8'))
     .filter(g => LAAG[g.doel]).map(g => [g.werkstroom + ':' + g.regel + ' ' + g.doel, LAAG[g.doel]]);
   assert.deepEqual([...gemerkt].map(([s, l]) => [s, [...l].join()]).sort(), [...new Map(verwacht)].sort());

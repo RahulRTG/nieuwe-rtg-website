@@ -22,8 +22,9 @@
      2  POORTEN      goedkoop en hard: syntaxis, huisregels, AST, geheimen.
                      Zakt hier iets, dan is de rest tijdverspilling.
      3  TESTS        de testsuite in de vorm van ci.yml: elke scherf, elke
-                     ijking en de zware toets als eigen been, de routejournalen
-                     samengevoegd, en de toets-routekaart. Zonder de
+                     ijking en de zware toets als eigen been, de dekkingsvloer
+                     over hun lcov, de routejournalen samengevoegd, en de
+                     toets-routekaart. Zonder de
                      PostgreSQL-toetsen: die hebben in de keten een eigen job,
                      en hier een eigen laag.
      4  POSTGRES     de PostgreSQL-toetsen in de vorm van ci.yml, met de
@@ -336,9 +337,9 @@ function schermenVanKeten(tekst, ronde) {
    de repository. `benen` zegt per been waar die werkruimte is. Een `touch` van het journaal
    na de toetsen staat hier als eigen stap, met dezelfde regel: een ijking die
    geen server start, levert zo eerlijk een leeg journaal. De rest van dat blok
-   (de lcov hernoemen voor zijn upload, de gezakte toetsen nog eens tonen) is
-   boekhouding voor de uploads en draait hier niet. De lcov zelf leest hier
-   niemand: de dekkingsvloer over de scherven draait nog alleen in de keten.
+   (de lcov hernoemen voor zijn upload, de gezakte toetsen nog eens tonen)
+   draait hier niet in deze afleiding: het hernoemen hoort bij de upload van de
+   lcov, en die speelt vloerVanKeten hieronder, voor de dekkingsvloer.
 
    Wat zo niet af te leiden is, weigert, en dan laadt de Slotsuite niet: een
    meter die niet precies een keer kaal op journalen draait of meer vraagt dan
@@ -476,6 +477,159 @@ function toetsenVanKeten(tekst, ronde) {
   return { vers: [...vers], stappen, duren, duurmetingen, benen: benenUit, journaal: samengevoegd,
     meters: { vers: [attributie], stappen: metingen, job: J, journalen: Object.fromEntries([...bronnen.keys()].map(p => [p, lokaalVan(p)])) } };
 }
+/* DE DEKKINGSVLOER IN DE VORM VAN DE KETEN (stap 15). In ci.yml draait de job
+   `test-volledig` scripts/dekkingsvloer.js --scherven 4 op de map waar een
+   download alles onder dekking-* neerlegt, samengevoegd (merge-multiple). Wat
+   daar binnenkomt, uploaden de benen van de toetsscherven en de ijkingen: hun
+   lcov, nadat hun run-blok elk bestand met het nummer van de scherf of de
+   naam van de ijking heeft hernoemd. Hier draaide die vloer nergens: de lokale
+   keten haalt geen artefact op. De analyse stelde een volle ronde zonder
+   --scherven 4 voor; dat is een andere meting (ci.yml zegt het zelf, vlak
+   boven de stap), dus die vorm staat hier niet.
+
+   Nu de stap zelf, op de lcov van de benen die de testlaag hierboven al
+   draait (toetsenVanKeten): geen tweede ronde, wel elk been apart. Drie
+   stappen, na de benen en, net als in test-volledig, voor het samenvoegen van
+   de routejournalen:
+     hernoemen   per been letterlijk de lussen uit zijn run-blok, met het been
+                 ingevuld, in de werkruimte van dat been (bash -e, zoals de
+                 runner een run-blok zonder shell draait);
+     ophalen     de uploads en de download in een keer, zoals de tabellen van
+                 scripts/lib/jobgraaf.js ze lezen: elk artefact uit de
+                 werkruimte van zijn been, alles of niets, naar een nieuwe map
+                 van de ronde;
+     de vloer    met de argumenten van ci.yml, en alleen --map erbij: de map
+                 van die download. Zonder map leest de vloer dekking-scherven
+                 in de werkboom, en daar hoort niets van deze ronde te staan.
+   Alleen WAAR de lcov ligt verschilt; de bestanden en hun namen zijn die van
+   de keten. `ophalen` draait als `node -e`: het is geen mechanisme van de
+   keten, en scripts/bewijsladder.js telt een stap met een script als doel.
+
+   Wat zo niet af te leiden is, weigert, en dan laadt de Slotsuite niet: niet
+   precies een stap van de vloer, of een die meer vraagt dan de lcov; andere
+   argumenten dan --scherven <n> (een eigen map, een inventaris in de
+   werkboom); een voorwaarde, eigen shell of werkmap; een checkout met een
+   eigen pad; geen download vlak voor de vloer, of een naar een andere map dan
+   de vloer leest; een download die niet elke run dezelfde uploads ophaalt
+   (jobgraaf.js makersVan: een upload van een job waar test-volledig niet op
+   wacht, een upload onder een voorwaarde); een maker waarvan de testlaag niet
+   precies de benen van zijn matrix heeft, of een been met een andere opdracht
+   dan in ci.yml of zonder eigen dekking (geen volle ronde als maker); een
+   upload buiten de map van de dekking van het been; een andere stap tussen
+   de toetsen en de upload; en een regel in het run-blok die met die map iets
+   anders doet dan na de toetsen elk bestand hernoemen. */
+const VLOER = 'scripts/dekkingsvloer.js';
+const JOBGRAAF = path.join(__dirname, 'lib', 'jobgraaf.js');
+function hernoemenUit(regels, draaier, dekking, weiger) {
+  const D = dekking.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const raakt = new RegExp('(^|[\\s"\'=(])' + D + '(?=$|[\\s"\'/;)])');
+  const lussen = [];
+  for (let i = 0; i < regels.length; i++) {
+    if (i === draaier) continue;
+    const kop = new RegExp('^for ([A-Za-z_]\\w*) in ' + D + '\\/[\\w.*?-]+; do$').exec(regels[i]);
+    if (kop && i > draaier) {
+      const v = kop[1];
+      const mv = new RegExp('^mv "\\$' + v + '" "\\$\\{' + v + '%(\\.[\\w.]+)\\}((?:[\\w.-]|\\$\\{\\{\\s*matrix\\.[A-Za-z_][\\w-]*\\s*\\}\\})+)\\1"$');
+      if (!mv.test(regels[i + 1] || '') || regels[i + 2] !== 'done') weiger('het run-blok doet met ' + dekking + ' iets anders dan elk bestand hernoemen: ' + regels.slice(i, i + 3).join(' | '));
+      lussen.push(regels[i], regels[i + 1], regels[i + 2]);
+      i += 2;
+      continue;
+    }
+    if (raakt.test(regels[i])) weiger('het run-blok doet met ' + dekking + ' iets anders dan na de toetsen elk bestand hernoemen: ' + regels[i]);
+  }
+  return lussen.join('\n');
+}
+function vloerVanKeten(tekst, ronde, toetsen) {
+  const W = require('./lib/werkstroom');
+  const G = require('./lib/jobgraaf');
+  const weiger = t => { throw new Error('de dekkingsvloer van de Slotsuite volgt niet uit ci.yml: ' + t); };
+  const doc = W.ontleed(tekst);
+  const jobs = doc.jobs || {};
+  const poorten = W.poortenVan('ci.yml', tekst);
+  const gaten = poorten.filter(g => g.doel === VLOER);
+  if (gaten.length !== 1) weiger(gaten.length + ' stappen ' + VLOER + ' in plaats van een');
+  const g = gaten[0];
+  const keten = W.oordeel(g);
+  if (keten.soortReden !== 'artefact') weiger('de vloer draait in de keten niet op een artefact uit een andere job: ' + (keten.reden || 'hij haalt er voor zijn stap geen op'));
+  const zonder = W.oordeel(Object.assign({}, g, { artefact: false }));
+  if (!zonder.lokaal) weiger('de vloer vraagt meer dan de lcov: ' + zonder.reden);
+  const job = jobs[g.job];
+  const reeks = job.steps || [];
+  const stap = reeks.find(s => s && typeof s.run === 'string' && W.opdrachtenUit(s.run).some(x => x.opdracht === g.opdracht));
+  if (!stap || W.opdrachtenUit(stap.run).length !== 1 || stap.if !== undefined || stap.shell !== undefined ||
+      stap['working-directory'] !== undefined || job.defaults || doc.defaults || g.werkmap)
+    weiger('de stap is niet precies ' + g.opdracht + ', zonder voorwaarde, eigen shell of werkmap');
+  const woorden = g.opdracht.split(' ');
+  const args = woorden.slice(2);
+  if (woorden[0] !== 'node' || woorden[1] !== VLOER || args.length % 2 ||
+      args.some((a, i) => i % 2 ? !/^[1-9]\d*$/.test(a) : a !== '--scherven'))
+    weiger(g.opdracht + ' geeft de vloer meer dan alleen --scherven <n>: een eigen map of een inventaris is een andere stap');
+  const checkout = reeks.filter(s => s && typeof s.uses === 'string' && /^actions\/checkout@/.test(s.uses.trim()));
+  if (checkout.length !== 1 || ((checkout[0].with || {}).path !== undefined) || reeks.indexOf(checkout[0]) > reeks.indexOf(stap))
+    weiger('de job checkt de repository niet precies een keer in de wortel uit voor de vloer');
+  const dl = reeks[reeks.indexOf(stap) - 1];
+  if (!dl || typeof dl.uses !== 'string' || !/^actions\/download-artifact@/.test(dl.uses.trim()) || dl.if !== undefined)
+    weiger('er staat geen download zonder voorwaarde vlak voor de vloer');
+  let m;
+  try { m = G.makersVan(doc, g.job, dl); } catch (e) { weiger(e.message); }
+  const standaard = require('./dekkingsvloer').STANDAARDMAP;
+  if (m.download.pad !== standaard) weiger('de download legt de lcov in ' + m.download.pad + ', en de vloer leest zonder map ' + standaard);
+
+  const doel = path.join(ronde, m.download.pad);
+  const sleutel = b => JSON.stringify(Object.entries(b || {}).sort());
+  const stappen = [], artefacten = [];
+  for (const mk of m.makers) {
+    const eigen = (toetsen.benen || []).filter(b => b.job === mk.job);
+    if (eigen.length !== mk.benen.length || mk.benen.some(x => eigen.filter(b => sleutel(b.been) === sleutel(x.been)).length !== 1))
+      weiger('de keten haalt ' + mk.benen.map(x => x.naam).join(', ') + ' op van ' + mk.job + ', en de testlaag heeft daar ' +
+        (eigen.map(b => b.id).join(', ') || 'geen been'));
+    const namen = [...new Set(eigen.map(b => b.stap))];
+    const ci = poorten.filter(p => p.job === mk.job && p.doel === TESTDRAAIER && p.stap === namen[0]);
+    const run = (jobs[mk.job].steps || []).filter(s => s && typeof s.run === 'string' && (typeof s.name === 'string' ? s.name : '(zonder naam)') === namen[0]);
+    if (namen.length !== 1 || ci.length !== 1 || run.length !== 1) weiger('de benen van ' + mk.job + ' komen niet uit precies een stap met de toetsen');
+    /* Het journaalpad is een ketenwaarde naast de matrix, en dan splitst
+       W.benen niet; de testlaag laat het om dezelfde reden weg (en toetst het
+       daar). Alleen dat pad, en alleen in die vorm: elke andere waarde laat
+       het gat heel, en dan weigert de vergelijking hieronder. */
+    const journaal = v => typeof v === 'string' && /^\$\{\{ github\.workspace \}\}\/[\w.-]+$/.test(v);
+    const ciBenen = W.benen(Object.assign({}, ci[0], { env: Object.fromEntries(Object.entries(ci[0].env || {})
+      .filter(([k, v]) => k !== 'RTG_ROUTELOG' || !journaal(v))) }), { perBeen: true });
+    const D = eigen[0].dekking;
+    for (const b of eigen) {
+      const c = ciBenen.find(x => sleutel(x.been) === sleutel(b.been));
+      if (!c || c.samengevoegd || c.opdracht !== b.opdracht)
+        weiger('het been ' + b.id + ' draait een andere opdracht dan in ci.yml (' + b.opdracht + '): een volle of samengevoegde ronde is geen maker van ' + mk.job);
+      if (!b.dekking || b.dekking !== D || !b.werkruimte || !b.werkruimte.startsWith(ronde + path.sep))
+        weiger('het been ' + b.id + ' schrijft zijn dekking niet in een eigen werkruimte van deze ronde');
+    }
+    for (const p of mk.upload.paden) {
+      const d = p.split('/');
+      if (d.length !== 2 || d[0] !== D) weiger('de upload van ' + mk.job + ' haalt ' + p + ' op, buiten de dekking van het been (' + D + ')');
+    }
+    const stappenJob = jobs[mk.job].steps;
+    const ri = stappenJob.indexOf(run[0]), ui = stappenJob.indexOf(mk.stap);
+    if (ui < ri || stappenJob.slice(ri + 1, ui).some(s => !s || typeof s.uses !== 'string' || !/^actions\/upload-artifact@/.test(s.uses.trim())))
+      weiger('tussen de toetsen van ' + mk.job + ' en de upload ' + mk.upload.naam + ' staan niet alleen andere uploads');
+    if (run[0].shell !== undefined || run[0]['working-directory'] !== undefined || jobs[mk.job].defaults)
+      weiger('de toetsen van ' + mk.job + ' draaien met een eigen shell of werkmap');
+    const regels = run[0].run.split('\n').map(r => r.trim()).filter(r => r && !r.startsWith('#'));
+    const draaier = regels.findIndex(r => r.includes(ci[0].opdracht));
+    if (draaier < 0) weiger('de toetsen van ' + mk.job + ' staan niet in het run-blok');
+    const lussen = hernoemenUit(regels, draaier, D, weiger);
+    for (const x of mk.benen) {
+      const b = eigen.find(y => sleutel(y.been) === sleutel(x.been));
+      const blok = G.vulMatrix(lussen, x.been);
+      if (/\$\{\{/.test(blok)) weiger('het hernoemen van ' + b.id + ' leest een waarde die niet uit te rekenen is');
+      if (blok) stappen.push(['dekking hernoemen ' + b.id, ['bash', ['-e', '-c', blok], {}, b.werkruimte]]);
+      artefacten.push({ naam: x.naam, wortel: b.werkruimte, paden: mk.upload.paden, verborgen: mk.upload.verborgen, geenBestanden: mk.upload.geenBestanden });
+    }
+  }
+  const spec = { ronde, doel, samen: m.download.samen, artefacten };
+  stappen.push(['dekking ophalen', [NODE, ['-e', `require(${JSON.stringify(JOBGRAAF)}).opdracht(process.argv[1])`, JSON.stringify(spec)], {}]]);
+  stappen.push(['dekkingsvloer', [NODE, [VLOER, ...args, '--map', doel], W.stapOmgeving(g)], gelijkAan(g)]);
+  return { vers: [doel], stappen };
+}
+
 /* DE POSTGRESQL-TOETSEN IN DE VORM VAN DE KETEN (eigenaarsbesluit D6, 20
    december 2026). In ci.yml draait de job `keuringen` scripts/pgtoetsen.js met
    twee diensten, PostgreSQL en Redis, die de runner voor de eerste stap start
@@ -668,6 +822,7 @@ const CI_YML = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml
 const A11Y = a11yVanKeten(CI_YML, RONDE);
 const SCHERMEN = schermenVanKeten(CI_YML, RONDE);
 const TOETSEN = toetsenVanKeten(CI_YML, RONDE);
+const DEKKINGSVLOER = vloerVanKeten(CI_YML, RONDE, TOETSEN);
 const PG = postgresVanKeten(CI_YML, RONDE);
 const VB = veranderbereikVanKeten(CI_YML, RONDE, { toetsen: TOETSEN, pg: PG, schermen: SCHERMEN });
 /* De grens van de lange kwalificatie is die van haar job in release-image.yml
@@ -690,8 +845,11 @@ const LAGEN = [
   ] },
   /* DE TESTSUITE in de vorm van ci.yml (toetsenVanKeten hierboven): elk been
      na elkaar, met de bronmuterende ijkingen elk apart, zoals de keten ze elk
-     een eigen runner geeft. Daarna de samenvoeging van de journalen. */
-  { id: 'tests', naam: 'DE TESTSUITE', hard: true, vers: TOETSEN.vers, stappen: TOETSEN.stappen.concat([
+     een eigen runner geeft. Daarna de dekkingsvloer over hun lcov
+     (vloerVanKeten), en, net als in test-volledig erna, de samenvoeging van de
+     journalen; die is de laatste stap van toetsenVanKeten. */
+  { id: 'tests', naam: 'DE TESTSUITE', hard: true, vers: TOETSEN.vers.concat(DEKKINGSVLOER.vers),
+    stappen: TOETSEN.stappen.slice(0, -1).concat(DEKKINGSVLOER.stappen, TOETSEN.stappen.slice(-1), [
     /* DE TOETS-ROUTEKAART, met de invoer van de ronde hierboven: het
        samengevoegde journaal en de duurmeting van elk been, zoals ci.yml
        (scripts/toetsroutes.js op het journaal, de duurmetingen en het vorige
@@ -1107,4 +1265,4 @@ function suite(opties) {
 }
 
 if (require.main === module) process.exit(suite());
-module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, postgresVanKeten, veranderbereikVanKeten };
+module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };

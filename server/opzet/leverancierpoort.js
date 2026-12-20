@@ -59,11 +59,11 @@ module.exports = ({ db, save, crypto, rtgKlok, sessionFor, DEMO, accounts,
     if (req.supplier.partnerStatus === 'geschorst' || req.supplier.partnerStatus === 'beeindigd')
       return res.status(401).json({ error: 'Deze partnerwerkplek is door RTG gesloten.' });
     // Wie is er aan het werk (voor toeschrijving van activiteiten).
-    req.actor = { name: sess.actor || 'Beheer', role: sess.staffRole || 'manager', staffId: sess.staffId || null, manager: !!sess.manager, lid: sess.lid || null, lidKey: sess.lidKey || null };
-    envelop.zet(req, { soort: 'medewerker', id: sess.staffId || sess.lidKey || null,
-      naam: sess.actor || null, rol: sess.staffRole || 'manager',
+    req.actor = identiteit.actor;
+    envelop.zet(req, { soort: 'medewerker', id: req.actor.staffId || req.actor.lidKey || null,
+      naam: req.actor.name, rol: req.actor.role,
       tenantSoort: 'zaak', tenantId: req.supplier.code || null,
-      gezagBron: 'zaakrol', gezagBaas: !!sess.manager });
+      gezagBron: 'zaakrol', gezagBaas: req.actor.manager });
     /* DE PERSOONSEIS. Hier en niet bij de inlog, want dit is het enige keelgat
        waar ELKE supplier-route doorheen moet -- een tweede poort bij /login zou
        de route missen die iemand er later naast bouwt (LAT-regel 5: niets slaat

@@ -153,3 +153,47 @@ test('Zaakrol-stroom: een personeelsplek bij een andere zaak opent geen stroom o
   assert.equal(v.tekst(), '', 'geen hello of andere inhoud van zaak AAA');
   assert.equal(o.sse.sseClients.length, 0);
 });
+
+test('Zaakrol-stroom: een promotie telt al voor de eerste beschermde melding met hetzelfde oude token', async t => {
+  const o = omgeving(t);
+  o.staff.role = 'staff';
+  o.sessie.staffRole = 'staff'; o.sessie.manager = false;
+  const oud = structuredClone(o.sessie), v = await o.open();
+  assert.deepEqual(ongelezenIds(v), ['algemeen', 'eigen']);
+  o.staff.role = 'manager';
+  o.meld('AAA', 'collega-eerste-na-promotie', 9);
+  assert.deepEqual(berichtIds(v), ['collega-eerste-na-promotie']);
+  assert.deepEqual(o.sessie, oud, 'geen tokenvervanging nodig en geen sessieclaim bijgewerkt');
+});
+
+test('Zaakrol-stroom: een geldige nieuwe zaak, personeelsplek of accountbinding verhuist de oude stroom niet', async t => {
+  for (const [naam, wijzig] of [
+    ['zaak', o => { o.staff.supplier_code = 'BBB'; o.sessie.code = 'BBB'; }],
+    ['personeelsplek', o => { o.staff.id = 9; o.sessie.staffId = 9; }],
+    ['accountbinding', o => { o.sessie.lidKey = null; }]
+  ]) {
+    const o = omgeving(t), oud = await o.open(), voor = oud.tekst();
+    wijzig(o);
+    const nieuw = await o.open();
+    assert.equal(nieuw.status, 200, naam + ': de nieuwe context is op zichzelf geldig');
+    o.meld('AAA', 'oude-context-' + naam, 4);
+    assert.equal(oud.tekst(), voor, naam + ': niets naar de verbinding met de oude binding');
+    assert.equal(o.sse.sseClients.length, 1, naam + ': alleen de nieuwe verbinding blijft bestaan');
+    o.meld(o.sessie.code, 'nieuwe-context-' + naam, o.sessie.staffId);
+    assert.ok(berichtIds(nieuw).includes('nieuwe-context-' + naam), naam + ': de nieuwe verbinding blijft bruikbaar');
+    assert.equal(oud.tekst(), voor, naam + ': de oude verbinding verhuisde niet mee');
+  }
+});
+
+test('Zaakrol-stroom: een ontbrekende of onbekende rol geeft geen manager-ongelezen of collegamelding', async t => {
+  for (const rol of [undefined, 'directie']) {
+    const o = omgeving(t);
+    o.staff.role = rol;
+    const v = await o.open();
+    assert.equal(v.status, 200);
+    assert.deepEqual(ongelezenIds(v), ['algemeen', 'eigen']);
+    o.meld('AAA', 'collega-onbekende-rol', 9);
+    o.meld('AAA', 'eigen-onbekende-rol', 4);
+    assert.deepEqual(berichtIds(v), ['eigen-onbekende-rol']);
+  }
+});

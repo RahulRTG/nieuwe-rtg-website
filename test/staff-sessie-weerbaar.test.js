@@ -235,3 +235,48 @@ test('6. een plek zonder zaakcode past op geen enkele zaak, ook niet op een lege
   assert.equal(controleer(accounts, sessie({ staffId: 4, code: '' })).ok, false);
   assert.equal(controleer(accounts, sessie({ staffId: 4, code: null })).ok, false);
 });
+
+test('Zaakrol: de gevalideerde projectie volgt de actuele plek zonder sessie of bronrij te wijzigen', () => {
+  const { accounts, staff } = huis(), plek = staff.get(1);
+  Object.assign(plek, { name: 'Actuele medewerker', role: 'manager' });
+  const s = sessie({ actor: 'Oude naam', staffRole: 'staff', manager: false });
+  const oud = structuredClone(s), bron = structuredClone(plek);
+  const eerste = controleer(accounts, s);
+  assert.equal(eerste.ok, true);
+  assert.equal(eerste.staff, plek, 'de bestaande gevalideerde staff-uitkomst blijft beschikbaar');
+  assert.deepEqual(eerste.actor, { name: 'Actuele medewerker', role: 'manager',
+    staffId: 1, manager: true, lid: 7, lidKey: 'user-7' });
+  assert.deepEqual(plek, bron);
+  plek.role = 'staff';
+  const tweede = controleer(accounts, s);
+  assert.equal(tweede.actor.manager, false);
+  assert.equal(tweede.actor.role, 'staff');
+  assert.equal(eerste.actor.manager, true, 'een eerder antwoord is geen levende tweede gezagsbron');
+  assert.deepEqual(s, oud, 'geen token- of sessieherschrijving');
+});
+
+test('Zaakrol: een ontbrekende of onbekende actuele rol erft nooit de oude managerclaim', () => {
+  const { accounts, staff } = huis(), s = sessie({ staffRole: 'manager', manager: true });
+  for (const rol of [undefined, null, '', 'Manager', 'directie', true, 1, {}]) {
+    staff.get(1).role = rol;
+    const r = controleer(accounts, s);
+    assert.equal(r.ok, true, 'de personeelsplek zelf blijft actief');
+    assert.deepEqual({ rol: r.actor.role, manager: r.actor.manager },
+      { rol: 'staff', manager: false }, 'onbekende rol ' + JSON.stringify(rol));
+  }
+});
+
+test('Zaakrol: legacyclaims gelden alleen zonder plek; een bestaande pinplek houdt haar actuele rol', () => {
+  const { accounts, staff } = huis({ legacy: true });
+  const oud = { role: 'supplier', code: 'ZAAK1', actor: 'Demobeheer',
+    staffRole: 'manager', manager: true };
+  assert.deepEqual(controleer(accounts, oud).actor, { name: 'Demobeheer', role: 'manager',
+    staffId: null, manager: true, lid: null, lidKey: null });
+  const pin = { ...oud, staffId: 3 };
+  staff.get(3).role = 'staff';
+  assert.equal(controleer(accounts, pin).actor.manager, false, 'de pinplek gaat boven de oude claim');
+  staff.get(3).role = 'manager';
+  pin.staffRole = 'staff'; pin.manager = false;
+  assert.equal(controleer(accounts, pin).actor.manager, true, 'ook de huidige managerrol komt uit de plek');
+  assert.equal(controleer(huis().accounts, oud).ok, false, 'buiten legacy blijft de ongebonden sessie verboden');
+});

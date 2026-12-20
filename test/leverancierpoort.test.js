@@ -540,3 +540,28 @@ test('zonder schaduwlaag doet de poort wat hij altijd deed, niet stilzwijgend mi
   assert.equal(verzoek(lite, '/api/supplier/command/beleid/zet').door, false,
     'een ontbrekende schaduwlaag mag geen handhaving uitzetten');
 });
+
+test('Zaakrol: een actuele manager heeft gezag ondanks oude staffclaims in dezelfde sessie', () => {
+  const o = zaakrolOpstelling();
+  o.sessie.staffRole = 'staff'; o.sessie.manager = false;
+  const oud = structuredClone(o.sessie), r = managerVraag(o.poort);
+  assert.equal(r.uitgevoerd, 1);
+  assert.deepEqual({ rol: r.req.actor.role, manager: r.req.actor.manager,
+    envelopRol: r.req.envelop.actor.rol, gezag: r.req.envelop.gezag },
+  { rol: 'manager', manager: true, envelopRol: 'manager', gezag: { bron: 'zaakrol', baas: true } });
+  assert.deepEqual(o.sessie, oud);
+});
+
+test('Zaakrol: een lege of onbekende plekrol geeft actor noch envelop managergezag', () => {
+  for (const rol of [undefined, '', 'directie']) {
+    const o = zaakrolOpstelling();
+    o.staff.role = rol;
+    const r = managerVraag(o.poort);
+    assert.equal(r.door, 1);
+    assert.equal(r.uitgevoerd, 0);
+    assert.equal(r.res.uit.status, 403);
+    assert.deepEqual({ rol: r.req.actor.role, manager: r.req.actor.manager,
+      envelopRol: r.req.envelop.actor.rol, gezag: r.req.envelop.gezag },
+    { rol: 'staff', manager: false, envelopRol: 'staff', gezag: { bron: 'zaakrol', baas: false } });
+  }
+});

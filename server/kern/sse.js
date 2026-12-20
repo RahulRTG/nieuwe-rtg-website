@@ -61,11 +61,13 @@ function maakSse({ bus }) {
     for (const c of sseClients.slice()) {
       let raak = false;
       if (m.doel === 'key') raak = c.key === m.match;
-      else if (m.doel === 'sup') raak = c.sup === m.match && magBeperkt(c, m.alleenVoor);
+      else if (m.doel === 'sup') raak = c.sup === m.match;
       else if (m.doel === 'office') raak = !!c.office;
       else if (m.doel === 'tier') raak = m.match.includes(c.tier);
       if (!raak) continue;
       if (!nogGeldig(c)) { sluit(c); continue; }
+      // geldig() ververst ook zaakgezag: filter nooit met de rol van vóór die controle.
+      if (m.doel === 'sup' && !magBeperkt(c, m.alleenVoor)) continue;
       sseSend(c.res, m.event, m.data, m.doel === 'key' ? m.id : undefined);
     }
   }

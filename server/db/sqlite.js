@@ -99,6 +99,15 @@ function statements() {
   };
   return stmt;
 }
+// Metadata uit dezelfde KV-verbinding: een ontbrekende werkkopie bewijst geen
+// ontbrekende grafsteen. De ledger mag hiervoor geen tweede store.db openen.
+function leesCollectieMeta(naam) {
+  sqliteInit();
+  const rij = statements().versie.get(naam);
+  if (!rij) return { aanwezig: false, gewist: false, versie: null };
+  if (rij.deleted !== 0 && rij.deleted !== 1) throw new Error('Ongeldige KV-wismetadata.');
+  return { aanwezig: true, gewist: rij.deleted === 1, versie: String(rij.ver) };
+}
 // Plan, transactie en publicatie na de commit: ./sqlite-save.js.
 const saveSqlite = require('./sqlite-save')({ db, verbinding: () => { sqliteInit(); return kvdb; },
   statements, auditMotor, mutaties, voorcheck, merge3, uitStore, naarStore, laatsteJson, toegepast,
@@ -140,4 +149,4 @@ const economischeBoekingSqlite = require('./economische-boeking-sqlite')({ db,
   verbinding: () => { sqliteInit(); return kvdb; }, statements, merge3, uitStore, naarStore, laatsteJson, toegepast, voorcheck });
 
 module.exports = { loadSqlite, saveSqlite, auditMotor, bewerkCollectieSqlite, economischeBoekingSqlite, startSqliteSync, afrondSqlite, checkpointSqlite, vouwWalSqlite,
-  persistentieStandSqlite, planVangrail: () => saveSqlite.planVangrail() };
+  leesCollectieMeta, persistentieStandSqlite, planVangrail: () => saveSqlite.planVangrail() };

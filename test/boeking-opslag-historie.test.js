@@ -74,7 +74,8 @@ async function kind(rol, vorm, datum) {
         tijden: tijden(ANDERE_ZAAK, datum) } });
   }
   const voor = stand();
-  await tx.initLedgerSqlite(require('../server/db/opslag'), { warn: m => meldingen.push(m) });
+  await tx.initLedgerSqlite({ ...require('../server/db/opslag'),
+    leesCollectieMeta: require('../server/db/sqlite').leesCollectieMeta }, { warn: m => meldingen.push(m) });
   assert.equal(tx.txLedgerActief(), true, 'de echte SQLite-ledger is aangesloten');
   if (rol === 'maak') for (const rij of rijen) await ledger.zet('boekingen', rij);
   const eigenHistorie = await tx.txLedgerVanZaak('boekingen', ZAAK, 25, 0);

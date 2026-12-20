@@ -97,7 +97,7 @@ module.exports = ({ save }) => {
        de productiekeuring gebruikt -- anders kan de keuring iets goedkeuren wat
        hier niet gebeurt, en dat is precies de vorm die je nooit ziet. */
     if (STORE !== 'sqlite' || !opslag.heeftGrootboek(process.env, STORE)) return;
-    tx.initLedgerSqlite(opslag, dbLog)
+    tx.initLedgerSqlite({ ...opslag, leesCollectieMeta: sqlite.leesCollectieMeta }, dbLog)
       .then(() => tx.vensterTopUp(dbLog))
       .catch(e => console.warn('[db] tx-grootboek (sqlite) start mislukt:', e.message));
   }

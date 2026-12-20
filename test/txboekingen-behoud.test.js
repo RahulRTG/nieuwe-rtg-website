@@ -41,10 +41,12 @@ function veegFixture(data, bijSchrijven = async () => {}) {
 
 function topupFixture(naam, geladen, recent, ramMax = 3) {
   const db = { data: { [naam]: geladen } }, meldingen = [];
-  const vul = maakTopup({ db, achter: () => ({ recent }),
+  // Expliciete KV-bronfixture, niet een productfallback voor ontbrekende metadata.
+  const kant = { recent, collectieMeta: async () => ({ aanwezig: true, gewist: false, versie: '1' }) };
+  const vul = maakTopup({ db, achter: () => kant,
     COLLECTIES: { [naam]: { ...COLLECTIES[naam], ramMax } }, NAMEN: [naam],
     TX_SOORT, sleutelVan, lees: rijen => rijen }); // al ontsloten bronrijen als I/O-fixture
-  return { db, meldingen, vul: () => vul({ warn: tekst => meldingen.push(tekst) }) };
+  return { db, kant, meldingen, vul: () => vul({ warn: tekst => meldingen.push(tekst) }) };
 }
 
 test('geladen boekingen krijgen ook bij afgerond, geweigerd of onbekend geen veegplan', () => {
@@ -176,5 +178,88 @@ test('topup van een andere collectie blijft begrensd en neemt geen bekende ref d
   assert.strictEqual(f.db.data.orders[0], huidig);
   assert.equal(verslag.orders.teruggezet, 2);
 });
+
+for (const aanwezig of [true, false]) {
+  test('topup behoudt beperkt herstel met ' + (aanwezig ? 'bestaande lege' : 'bewezen ontbrekende') + ' KV-rij', async t => {
+    t.mock.method(console, 'log', () => {});
+    const rij = boeking('B-beperkt-herstel');
+    const f = topupFixture('boekingen', aanwezig ? [] : undefined, async () => [rij]);
+    if (!aanwezig) delete f.db.data.boekingen;
+    let metingen = 0;
+    f.kant.collectieMeta = async () => {
+      metingen++;
+      return { aanwezig, gewist: false, versie: aanwezig ? '17' : null };
+    };
+    const verslag = await f.vul();
+    assert.equal(metingen, 2, 'dezelfde geldige stand wordt vóór lezen en vóór publicatie gevraagd');
+    assert.deepEqual(f.db.data.boekingen, [rij]);
+    assert.deepEqual(verslag.boekingen, { gelezen: 1, teruggezet: 1 });
+    assert.deepEqual(f.meldingen, []);
+  });
+}
+
+test('topup maakt bij een bestaande grafsteen geen array en leest geen ledger', async () => {
+  let gelezen = 0;
+  const f = topupFixture('boekingen', undefined, async () => { gelezen++; return [boeking('B-gewist')]; });
+  delete f.db.data.boekingen;
+  f.kant.collectieMeta = async () => ({ aanwezig: true, gewist: true, versie: '18' });
+  const verslag = await f.vul();
+  assert.equal(gelezen, 0);
+  assert.equal(Object.hasOwn(f.db.data, 'boekingen'), false, 'ook geen lege heraanmaak vóór de lezing');
+  assert.deepEqual(verslag.boekingen, { gelezen: 0, teruggezet: 0, afgebroken: 'collectie-gewist' });
+  assert.match(f.meldingen.join('\n'), /boekingen.*collectie-gewist/);
+});
+
+for (const [vorm, code, lezer] of [
+  ['ontbrekende lezer', 'metadata-ontbreekt', null],
+  ['falende lezer', 'metadata-onleesbaar', async () => { throw new Error('KV niet bereikbaar'); }],
+  ['ontbrekende respons', 'metadata-ongeldig', async () => undefined],
+  ['ongeldige wisstatus', 'metadata-ongeldig', async () => ({ aanwezig: true, gewist: 'false', versie: '2' })],
+  ['ongeldige versie', 'metadata-ongeldig', async () => ({ aanwezig: true, gewist: false, versie: '-1' })],
+  ['tegenstrijdige afwezigheid', 'metadata-ongeldig', async () => ({ aanwezig: false, gewist: true, versie: null })]
+]) {
+  test('topup breekt zichtbaar af vóór arrayaanmaak bij ' + vorm, async () => {
+    let gelezen = 0;
+    const f = topupFixture('boekingen', undefined, async () => { gelezen++; return [boeking('B-ledger')]; });
+    delete f.db.data.boekingen;
+    f.kant.collectieMeta = lezer;
+    const verslag = await f.vul();
+    assert.equal(gelezen, 0);
+    assert.equal(Object.hasOwn(f.db.data, 'boekingen'), false);
+    assert.deepEqual(verslag.boekingen, { gelezen: 0, teruggezet: 0, afgebroken: code });
+    assert.match(f.meldingen.join('\n'), /boekingen.*afgebroken.*niets gepubliceerd/);
+  });
+}
+
+for (const [vorm, begin, einde, code] of [
+  ['gewist', { aanwezig: true, gewist: false, versie: '1' },
+    { aanwezig: true, gewist: true, versie: '2' }, 'collectie-gewist'],
+  ['andere versie', { aanwezig: true, gewist: false, versie: '1' },
+    { aanwezig: true, gewist: false, versie: '2' }, 'collectieversie-gewijzigd'],
+  ['nieuwe KV-rij', { aanwezig: false, gewist: false, versie: null },
+    { aanwezig: true, gewist: false, versie: '1' }, 'collectieversie-gewijzigd'],
+  ['verdwenen KV-rij', { aanwezig: true, gewist: false, versie: '1' },
+    { aanwezig: false, gewist: false, versie: null }, 'collectieversie-gewijzigd'],
+  ['onleesbare metadata', { aanwezig: true, gewist: false, versie: '1' },
+    new Error('KV na lezen niet bereikbaar'), 'metadata-onleesbaar'],
+  ['ongeldige metadata', { aanwezig: true, gewist: false, versie: '1' },
+    {}, 'metadata-ongeldig']
+]) {
+  test('topup publiceert niets bij ' + vorm + ' tijdens ledger-await', async () => {
+    const gestart = poort(), hervat = poort();
+    const f = topupFixture('boekingen', undefined, async () => {
+      gestart.open(); await hervat.wacht; return [boeking('B-oud')];
+    });
+    delete f.db.data.boekingen;
+    let stand = begin;
+    f.kant.collectieMeta = async () => { if (stand instanceof Error) throw stand; return stand; };
+    const ronde = f.vul(); await gestart.wacht;
+    stand = einde;
+    hervat.open(); const verslag = await ronde;
+    assert.equal(Object.hasOwn(f.db.data, 'boekingen'), false);
+    assert.deepEqual(verslag.boekingen, { gelezen: 1, teruggezet: 0, afgebroken: code });
+    assert.match(f.meldingen.join('\n'), /boekingen.*afgebroken.*niets gepubliceerd/);
+  });
+}
 
 test.after(() => fs.rmSync(DATA, { recursive: true, force: true }));

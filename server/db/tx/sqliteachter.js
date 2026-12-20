@@ -38,6 +38,10 @@ module.exports = function maakSqliteAchter(opslag) {
 
   return {
     naam: 'sqlite',
+    collectieMeta(naam) {
+      if (typeof opslag.leesCollectieMeta !== 'function') throw new Error('SQLite KV-metadatalezer ontbreekt.');
+      return opslag.leesCollectieMeta(naam);
+    },
     /* De WAL in het hoofdbestand vouwen, zodat een backup die grootboek.db
        kopieert ook de recentste boekingen meeneemt. Zonder dit staat verse
        data alleen in grootboek.db-wal -- precies de val die de backup van

@@ -56,9 +56,15 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
   function voorstel(code, body, door, intern) {
     const b = body || {};
     const d = dossier.huidig(code);
-    if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
+    /* Finance (./finance.js) heeft geen merkdossier nodig en gaat altijd langs
+       `facturen`; uit een verzoek kan niemand een financevoorstel maken. */
+    const fin = !!(intern && intern.factuur);
     if (!V.BALIE_SOORTEN.includes(b.soort)) return { error: 'Onbekende soort voorstel.', status: 400 };
-    if (!d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };
+    if (fin !== V.FINANCE_SOORTEN.includes(b.soort) || fin !== (b.uitgang === V.FINANCE_UITGANG)) {
+      return { error: 'Dit soort voorstel maakt alleen de Finance-afdeling.', status: 400 };
+    }
+    if (!fin && !d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
+    if (!fin && !d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };
     const concept = scho(b.concept, V.GRENZEN.concept);
     if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
     const moment = b.moment && !Number.isNaN(Date.parse(b.moment)) ? new Date(b.moment).toISOString() : null;
@@ -70,10 +76,11 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     const v = {
       id: crypto.randomBytes(6).toString('hex'),
       soort: b.soort, uitgang: b.uitgang, concept, moment,
-      bron: { agent: scho(b.agent, 40) || 'handmatig', dossierversie: d.versie },
+      bron: { agent: scho(b.agent, 40) || 'handmatig', dossierversie: d ? d.versie : null },
       status: 'wacht', op: datum().toISOString(), door: scho(door, 80) || 'manager',
-      treffers: V.toets(concept, d), uitgevoerd: false
+      treffers: V.toets(concept, d, b.soort), uitgevoerd: false
     };
+    if (fin) v.factuur = { id: String(intern.factuur), nummer: scho(intern.nummer, 40), boeking: intern.boeking ? String(intern.boeking) : null };
     if (intern && intern.regel) v.regel = intern.regel;
     if (intern && intern.afgeleidVan) v.afgeleidVan = String(intern.afgeleidVan);
     rij.push(v);
@@ -96,7 +103,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
       const concept = scho(b.concept, V.GRENZEN.concept);
       if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
       v.concept = concept;
-      v.treffers = V.toets(concept, dossier.huidig(code));
+      v.treffers = V.toets(concept, dossier.huidig(code), v.soort);
       v.aangepast = { door: wie, op: datum().toISOString() };
       noteer(code, v, 'aangepast', wie);
       save();
@@ -111,7 +118,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     }
     if (actie !== 'goedkeuren') return { error: 'Kies goedkeuren, aanpassen of afwijzen.', status: 400 };
     /* De huisregels opnieuw tegen het concept van NU, met het dossier van nu. */
-    const treffers = V.toets(v.concept, dossier.huidig(code));
+    const treffers = V.toets(v.concept, dossier.huidig(code), v.soort);
     if (treffers.length) {
       return { error: 'Dit concept gaat tegen een regel in. Pas het aan.', status: 422, treffers };
     }

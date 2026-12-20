@@ -26,7 +26,12 @@
    bestellingen er binnenkwamen, wat er werd betaald (zonder terugbetaald), en
    hoe vaak de eigen site werd geopend en in de zoekresultaten stond -- en per
    Salon-post van de zaak hoeveel likes en reacties hij kreeg. Alleen
-   aantallen: geen codenaam, geen bedrag per klant, niet wie er reageerde. */
+   aantallen: geen codenaam, geen bedrag per klant, niet wie er reageerde.
+
+   SINDS FINANCE (MARKETING.md par. 6.5): de open facturen van de zaak (op
+   codenaam, nooit de naam die er soms naast staat) en de boekingen van de
+   laatste 90 dagen OP haar eigen RTG-rekeningen LEZEN, en een door de manager
+   goedgekeurde koppeling AFBOEKEN via de bestaande afboeking van de verkoper. */
 'use strict';
 const { adresVoor } = require('../kern/rtmail-adres');
 const tijdzone = require('../kern/tijdzone');
@@ -100,6 +105,24 @@ module.exports = bronnen => Object.freeze({
       const z = zaakSite(web, code);
       if (!z || !z.d) return { error: 'deze zaak heeft nog geen website; maak die eerst in de website-maker' };
       return web.vindbaar.zet(z.d.id, data, wie);
+    },
+    financeStand(code, nuMs) {
+      const d = bronnen.db();
+      const data = (d && d.data) || {};
+      const z = String(code || '');
+      const open = (data.facturen || []).filter((f) => f && f.verkoper && f.verkoper.code === z && f.betaald === false)
+        .map((f) => ({ id: f.id, nummer: f.nummer, klant: (f.koper && f.koper.codenaam) || null, totaal: f.totaal, vervaldatum: f.vervaldatum || null }));
+      const eigen = new Set(Object.values(data.bankRekeningen || {}).filter((m) => m && m.codenaam === 'zaak:' + z).map((m) => m.iban));
+      const sinds = (Number.isFinite(nuMs) ? nuMs : Date.now()) - 90 * 86400000;
+      const inkomend = (Array.isArray(data.bankBoekingen) ? data.bankBoekingen : [])
+        .filter((b) => b && eigen.has(b.naar) && !eigen.has(b.van) && Date.parse(b.at) >= sinds)
+        .map((b) => ({ id: b.id, at: b.at, centen: Math.round(Number(b.centen)), oms: b.oms || '' }));
+      return { open, inkomend };
+    },
+    factuurAfboeken(code, id) {
+      const f = bronnen.facturatie();
+      if (!f) return { error: 'de facturatie is niet beschikbaar' };
+      return f.factuurBetaald(String(id || ''), String(code || ''), true);
     },
     mailConcept(code, { onderwerp, tekst } = {}) {
       const schrijf = bronnen.rtmailSchrijf();

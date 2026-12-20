@@ -22,7 +22,9 @@ module.exports = (kern, deuren) => {
     web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() },
     /* De Analytics Loop leest dagcijfers en Salon-tellingen door dezelfde ingang: alleen aantallen. */
     cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
-    salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids) });
+    salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
+    /* Finance leest open facturen en inkomende boekingen door dezelfde ingang. */
+    finance: (code) => kern.zaakKanalen.financeStand(code) });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
@@ -91,6 +93,16 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/analyse', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.analyse.lees(req.supplier.code));
+  });
+
+  /* De Finance-afdeling (kern/marketing/finance.js): voorstellen op de balie, niets uitgevoerd. */
+  app.post('/api/supplier/marketing/finance/herinneringen', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.finance.herinneringen(req.supplier.code));
+  });
+  app.post('/api/supplier/marketing/finance/koppelen', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.finance.koppelen(req.supplier.code));
   });
 
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */

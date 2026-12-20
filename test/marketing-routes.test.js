@@ -44,7 +44,8 @@ test('1. zonder token geen toegang, en een medewerker zonder managerrecht krijgt
   assert.equal((await api('/api/supplier/marketing/dossier', {})).status, 401);
   for (const pad of ['/api/supplier/marketing/dossier', '/api/supplier/marketing/dossier/zet',
     '/api/supplier/marketing/balie', '/api/supplier/marketing/balie/voorstel', '/api/supplier/marketing/balie/beslis',
-    '/api/supplier/marketing/agent', '/api/supplier/marketing/hergebruik', '/api/supplier/marketing/analyse']) {
+    '/api/supplier/marketing/agent', '/api/supplier/marketing/hergebruik', '/api/supplier/marketing/analyse',
+    '/api/supplier/marketing/finance/herinneringen', '/api/supplier/marketing/finance/koppelen']) {
     assert.equal((await api(pad, DOSSIER, kok)).status, 403, pad);
   }
 });
@@ -177,4 +178,23 @@ test('8. de Post Analyst telt likes en reacties op de geplaatste post, en noemt 
   assert.ok(a.body.resultaten.every((r) => r.uitgang !== 'extern'), 'niet uitgevoerd telt niet');
   assert.ok(a.body.nietGemeten.length > 0);
   assert.equal(/codenaam|customerCodename/.test(JSON.stringify(a.body)), false);
+});
+
+test('9. Finance: de agents antwoorden voor de eigen zaak, en een financevoorstel komt niet uit een verzoek', async () => {
+  const h = await api('/api/supplier/marketing/finance/herinneringen', {}, manager);
+  assert.equal(h.status, 200);
+  assert.equal(h.body.ok, true);
+  assert.equal(typeof h.body.gemaakt, 'number');
+  const k = await api('/api/supplier/marketing/finance/koppelen', { zaak: 'ANDERE' }, manager);
+  assert.equal(k.status, 200);
+  assert.equal(typeof k.body.nietEenduidig, 'number');
+  const voor = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.length;
+  for (const soort of ['herinnering', 'afboeking']) {
+    const r = await api('/api/supplier/marketing/balie/voorstel', { soort, uitgang: 'facturen', concept: 'Betaal nu.' }, manager);
+    assert.equal(r.status, 400, soort);
+    assert.match(r.body.error, /alleen de Finance-afdeling/);
+  }
+  const na = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen;
+  assert.equal(na.length, voor + h.body.gemaakt + k.body.gemaakt, 'alleen wat de agents maakten staat erbij');
+  assert.ok(na.filter((v) => v.uitgang === 'facturen').every((v) => v.status === 'wacht' && !v.uitgevoerd));
 });

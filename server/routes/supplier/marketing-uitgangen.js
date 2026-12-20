@@ -96,5 +96,21 @@ module.exports = (kern, deuren) => {
       : { ok: true, uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
   };
 
-  return { salon, rtmail: mail, website, mailDelen, paginaBlokken };
+  /* Finance (MARKETING.md par. 6.5). Eerst opnieuw kijken of de factuur nog open
+     staat: wie intussen betaalde, krijgt geen herinnering en geen tweede afboeking. */
+  const facturen = (code, v) => {
+    const f = v.factuur || {};
+    if (!zaakKanalen.financeStand(code).open.some((x) => x.id === f.id)) {
+      return { error: 'factuur ' + (f.nummer || '') + ' staat niet meer open; er is niets gedaan' };
+    }
+    if (v.soort === 'afboeking') {
+      const r = zaakKanalen.factuurAfboeken(code, f.id);
+      return r.error ? { error: r.error } : { ok: true, uitkomst: 'factuur ' + f.nummer + ' staat op betaald; terugdraaien kan bij Facturen' };
+    }
+    const r = zaakKanalen.mailConcept(code, { onderwerp: 'Herinnering: factuur ' + f.nummer, tekst: v.concept });
+    return r.error ? { error: r.error }
+      : { ok: true, uitkomst: 'herinnering klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de klant en verstuur' };
+  };
+
+  return { salon, rtmail: mail, website, facturen, mailDelen, paginaBlokken };
 };

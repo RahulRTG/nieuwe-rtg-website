@@ -26,7 +26,22 @@ const MERK_UITGANGEN = Object.freeze(['salon', 'website', 'rtmail', 'extern']);
 
 /* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
    het gaat langs de uitgang `website`. */
-const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar']);
+const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking']);
+
+/* De Finance-afdeling (MARKETING.md par. 6.5) legt haar voorstellen op dezelfde
+   balie: een betalingsherinnering of een afboeking. Die gaan langs de uitgang
+   `facturen` en komen alleen uit de motor (./finance.js), nooit uit een verzoek. */
+const FINANCE_UITGANG = 'facturen';
+const FINANCE_SOORTEN = Object.freeze(['herinnering', 'afboeking']);
+
+/* Een herinnering vraagt om betaling en dreigt niet. Boete, incassokosten en
+   rente zijn een besluit van de ondernemer met eigen wettelijke regels, geen
+   zin die een agent in een concept zet (MARKETING.md par. 6.7). */
+const HERINNERINGSREGEL = Object.freeze({
+  id: 'geen-kosten',
+  regel: 'Een herinnering zet geen boete, incassokosten of rente op en dreigt niet met incasso.',
+  raakt: Object.freeze(['boete', 'incassokosten', 'wettelijke rente', 'rente', 'deurwaarder', 'incassobureau', 'gerechtelijke stappen', 'rechtsmaatregelen'])
+});
 
 const AANSPREEKVORMEN = Object.freeze(['je', 'u']);
 
@@ -72,10 +87,10 @@ const bevat = (tekst, groep) => {
 /* Wat een concept raakt: eerst de vaste huisregels, dan wat de zaak zelf nooit
    wil zeggen (haar `nietWoorden` en haar eigen regels). Elke treffer zegt wat
    hij vond en waarom, zodat de ondernemer het kan aanpassen. */
-function toets(concept, dossier) {
+function toets(concept, dossier, soort) {
   const t = klein(concept);
   const treffers = [];
-  for (const h of HUISREGELS) {
+  for (const h of soort === 'herinnering' ? [...HUISREGELS, HERINNERINGSREGEL] : HUISREGELS) {
     const gevonden = h.raakt.filter((g) => bevat(t, g));
     if (gevonden.length) treffers.push({ bron: 'huisregel', id: h.id, regel: h.regel, gevonden });
   }
@@ -87,4 +102,4 @@ function toets(concept, dossier) {
   return treffers;
 }
 
-module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };
+module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };

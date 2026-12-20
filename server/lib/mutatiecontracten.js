@@ -150,7 +150,8 @@ const CONTRACTEN = Object.assign({},
   require('./mutatiecontracten-appstore-lus').CONTRACTEN,
   require('./mutatiecontracten-appstore-samen').CONTRACTEN,
   require('./mutatiecontracten-makerslus').CONTRACTEN,
-  require('./mutatiecontracten-marketing').CONTRACTEN);
+  require('./mutatiecontracten-marketing').CONTRACTEN,
+  require('./mutatiecontracten-finance').CONTRACTEN);
 
 
 require('./mutatiecontracten-effectguard');

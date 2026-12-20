@@ -72,6 +72,19 @@ const CONTRACTEN = {
     waarom: 'De Weekly Update legt een week na een goedgekeurde kickoff, en daarna hooguit eens per week, een stand op de balie. Zolang er een update wacht of de laatste minder dan een week oud is, wordt de klus overgeslagen, dus een tweede verzoek maakt geen dubbel.',
     bewijs: bewijs('test/marketing-delivery.test.js 3, test/marketing-routes.test.js 14: pas na een week, hooguit eens per week, niets klaargezet tot goedkeuring'),
     afgetekend: AF
+  },
+  'POST /api/supplier/marketing/support/helpdocs': {
+    mutatieId: 'supplier.marketing.support.helpdocs', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'Help Docs legt een pagina met veelgestelde vragen op de balie uit wat de zaak al beantwoordde. Wacht er al zo een, dan komt er geen tweede. Op de site komt pas iets na goedkeuring, als concept dat de leiding zelf publiceert.',
+    bewijs: bewijs('test/marketing-support.test.js 12: pas vanaf twee beantwoorde vragen, geen tweede zolang er een wacht, niets op de site tot goedkeuring'),
+    afgetekend: AF
+  },
+  'POST /api/supplier/marketing/teampost/zet': {
+    mutatieId: 'supplier.marketing.teampost.zetten', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'PROTECTED',
+    bewijs: bewijs('test/marketing-routes.test.js 16: een team koppelen of ontkoppelen is een eindstand; tweemaal hetzelfde team laat dezelfde koppeling achter, een vreemd team geeft 403'),
+    afgetekend: AF
   }
 };
 module.exports = Object.assign({}, require('./mutatiecontracten-marketing').CONTRACTEN, CONTRACTEN);

@@ -37,7 +37,7 @@ const FINANCE_SOORTEN = Object.freeze(['herinnering', 'afboeking', 'factuur']);
 /* De Support-afdeling (MARKETING.md par. 6.4) legt antwoorden op de balie; die
    gaan langs het kanaal waar de vraag binnenkwam -- een gastchat, het postvak
    van de zaak of een Werk OS-ticket -- en ook alleen uit de motor (./support.js). */
-const SUPPORT_UITGANGEN = Object.freeze(['gastchat', 'postvak', 'tickets']);
+const SUPPORT_UITGANGEN = Object.freeze(['gastchat', 'postvak', 'tickets', 'teampost']);
 
 /* De Pipeline-afdeling (par. 6.2) volgt een uitgebrachte offerte op; dat gaat
    langs `offertes`, ook alleen uit de motor (./pipeline.js). */

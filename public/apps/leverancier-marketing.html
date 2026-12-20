@@ -95,9 +95,18 @@
 
   <section class="ds-sectie" id="supportSectie" aria-labelledby="supportKop">
     <h2 class="ds-label" id="supportKop">Support</h2>
-    <p class="ds-meta">Voor elke gastchat, elk bericht in het postvak van de zaak en elk Werk OS-ticket dat nog op u wacht, legt een agent een antwoordconcept op de balie, met de vraag erbij. Berichten met woorden als allergie, klacht of annuleren, en tickets met prioriteit kritiek of hoog, krijgen een spoedvlag; die lijst mist formuleringen, dus lees ook zelf mee. Pas uw goedkeuring stuurt het antwoord, langs de weg waarlangs de vraag binnenkwam en met uw naam eronder.</p>
-    <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="supAntwoord" type="button" data-ds-actie="Antwoorden voorstellen">Antwoorden voorstellen</button></div>
+    <p class="ds-meta">Voor elke gastchat, elk bericht in het postvak van de zaak en elk Werk OS-ticket dat nog op u wacht, legt een agent een antwoordconcept op de balie, met de vraag erbij. Berichten met woorden als allergie, klacht of annuleren, en tickets met prioriteit kritiek of hoog, krijgen een spoedvlag; die lijst mist formuleringen, dus lees ook zelf mee. Pas uw goedkeuring stuurt het antwoord, langs de weg waarlangs de vraag binnenkwam en met uw naam eronder. Uit wat u de laatste negentig dagen beantwoordde, maakt Help Docs een pagina met veelgestelde vragen voor uw website; haal er namen en persoonlijke details uit voordat u goedkeurt.</p>
+    <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="supAntwoord" type="button" data-ds-actie="Antwoorden voorstellen">Antwoorden voorstellen</button><button class="ds-knop" id="supHelp" type="button" data-ds-actie="Veelgestelde vragen voorstellen">Veelgestelde vragen voorstellen</button></div>
     <p class="ds-meta" id="supStand" role="status"></p>
+    <div class="ds-velden">
+      <div class="ds-veldgroep">
+        <label class="ds-veldlabel">Teampostvak van de zaak
+          <select class="ds-invoer" id="supTeam"><option value="">Geen team gekoppeld</option></select>
+        </label>
+      </div>
+    </div>
+    <div class="ds-handelingen"><button class="ds-knop" id="supTeamZet" type="button" data-ds-actie="Team koppelen">Team koppelen</button></div>
+    <p class="ds-meta" id="supTeamStand" role="status"></p>
   </section>
 
   <section class="ds-sectie" id="pipelineSectie" aria-labelledby="pipelineKop">

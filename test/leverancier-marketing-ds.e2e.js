@@ -133,6 +133,11 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /op de balie|Niemand wacht op een antwoord/.test(document.querySelector('#supStand').textContent));
     const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => ['gastchat', 'postvak', 'tickets'].includes(v.uitgang));
     assert.ok(sup.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'support verstuurt niets zonder goedkeuring');
+    await page.getByRole('button', { name: 'Veelgestelde vragen voorstellen' }).click();
+    await page.waitForFunction(() => /Nog geen pagina: |veelgestelde vragen ligt op de balie/.test(document.querySelector('#supStand').textContent));
+    /* het teampostvak: een pincode-manager heeft geen eigen teams, en het scherm zegt waarom */
+    await page.waitForFunction(() => /niet met een ledenaccount ingelogd/.test(document.querySelector('#supTeamStand').textContent));
+    assert.equal(await page.locator('#supTeam option').count(), 1);
 
     /* Pipeline: opvolgen antwoordt in woorden en zet niets klaar; de voorbereiding zegt wat er niet is */
     await page.getByRole('button', { name: 'Offertes opvolgen' }).click();

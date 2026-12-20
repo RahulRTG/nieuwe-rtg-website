@@ -525,12 +525,22 @@ voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
   schrijft niet in de werkruimte. De reactie telt als menselijke eerste
   reactie, want een mens keurde precies die tekst goed, en draagt zijn naam.
   Prioriteit kritiek of hoog zet een spoedvlag met die prioriteit als reden.
-- *Waarom niet het teampostvak.* Een RTMAIL-team (`kern/rtmail-team.js`) hangt
-  aan de persoon die het oprichtte, niet aan een zaak; de code legt nergens
-  vast welk team bij welke zaak hoort. Het postvak van de zaak zelf wel. Teams
-  aansluiten vraagt eerst die koppeling, en dat is een besluit.
-
-Nog niet: Help Docs als agent.
+- *Het teampostvak* (besluit van 20 december, par. 6.6a). Een RTMAIL-team
+  hangt aan de persoon die het oprichtte, niet aan een zaak. Daarom koppelt de
+  manager er zelf een (`kern/marketing/teampost.js`,
+  `routes/supplier/marketing-teampost.js`): alleen een team waarvan hij met zijn
+  eigen ledenaccount eigenaar is. Een manager die alleen met een pincode
+  inlogde, heeft geen eigen teams en kan niets koppelen. Daarna leest Support
+  de wachtende draden van dat team (kanaal `teampost`) en vertrekt een
+  goedgekeurd antwoord vanaf het teamadres. Is het team intussen ontkoppeld,
+  dan stuurt een wachtend voorstel niets.
+- *Help Docs als agent.* Uit wat de zaak de laatste negentig dagen echt
+  beantwoordde, maakt Help Docs een pagina "Veelgestelde vragen" (hooguit acht,
+  elke vraag een keer) als gewoon websitevoorstel op het merkdossier. Pas
+  vanaf twee beantwoorde vragen, en geen tweede zolang er een wacht. De vragen
+  zijn woorden van gasten; het antwoord zegt de manager er namen en persoonlijke
+  details uit te halen voor hij goedkeurt. Op de site komt het als concept;
+  publiceren blijft de knop van de leiding.
 
 ### 6.5 Finance
 - **Payment Matching — basis er, met de hand.** De verkoper zet een factuur

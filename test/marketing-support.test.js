@@ -42,7 +42,7 @@ test('1. per open gastchat een antwoordconcept, de vraag ernaast, en niets verst
   assert.deepEqual(v.gastlijn, { key: 'gast:ZAAK|lid1|Receptie', gast: 'Stille Reiger', afdeling: 'Receptie', vraag: 'Kan ik later inchecken?', spoed: [] });
   assert.deepEqual(w.gestuurd, []);
   assert.deepEqual(w.m.support.antwoordVoorstellen('ZAAK'), { ...r, gemaakt: 0, overgeslagen: 1,
-    perKanaal: { gastchat: 0, postvak: 0, tickets: 0 } }, 'niet twee keer voor dezelfde chat');
+    perKanaal: { gastchat: 0, postvak: 0, tickets: 0, teampost: 0 } }, 'niet twee keer voor dezelfde chat');
 });
 
 test('2. spoedwoorden worden gevlagd met naam; een woord binnen een woord niet', () => {
@@ -112,7 +112,7 @@ test('7. drie kanalen: elk voorstel gaat terug langs zijn kanaal, een ticket met
     tickets: [{ key: 'ticket:t1', codenaam: 'Rode Vos', afdeling: 'Lift stuk', vraag: 'De lift doet het niet', prioriteit: 'hoog' },
       { key: 'ticket:t2', codenaam: 'een melder', afdeling: 'Wifi', vraag: 'Traag', prioriteit: 'normaal' }] });
   const r = w.m.support.antwoordVoorstellen('ZAAK');
-  assert.deepEqual(r.perKanaal, { gastchat: 1, postvak: 1, tickets: 2 });
+  assert.deepEqual(r.perKanaal, { gastchat: 1, postvak: 1, tickets: 2, teampost: 0 });
   assert.equal(r.spoed, 1);
   const per = Object.fromEntries(w.balie().map((v) => [v.gastlijn.key, v]));
   assert.equal(per['post:m1'].uitgang, 'postvak');
@@ -122,7 +122,7 @@ test('7. drie kanalen: elk voorstel gaat terug langs zijn kanaal, een ticket met
   assert.equal(w.m.support.antwoordVoorstellen('ZAAK').gemaakt, 0, 'niet twee keer');
   w.m.balie.beslis('ZAAK', { id: per['ticket:t1'].id, actie: 'goedkeuren' }, 'mgr');
   assert.deepEqual(w.gestuurd, [['tickets', 'ZAAK', 'ticket:t1', per['ticket:t1'].concept]]);
-  assert.deepEqual(support({ dossier: { huidig: () => null }, balie: w.m.balie }).KANALEN, ['gastchat', 'postvak', 'tickets']);
+  assert.deepEqual(support({ dossier: { huidig: () => null }, balie: w.m.balie }).KANALEN, ['gastchat', 'postvak', 'tickets', 'teampost']);
 });
 
 const ZAAK = 'zaak@partner.rtg';
@@ -204,4 +204,27 @@ test('11. de ingang geeft tickets door met sleutel en prioriteit, en een reactie
   assert.deepEqual(k.tickets('ZAAK'), []);
   assert.deepEqual(ingang({ bedrijf: () => null }).tickets('ZAAK'), []);
   assert.match(ingang({ bedrijf: () => null }).ticketReactie('ZAAK', 'ticket:t1', 'x').error, /niet beschikbaar/);
+});
+
+test('12. Help Docs: pas vanaf twee beantwoorde vragen een FAQ-pagina op de balie, geen tweede, niets op de site', () => {
+  const w = wereld({ lijnen: [L('a', 'Kan ik later inchecken?'), L('b', 'Mag mijn hond mee?'), L('c', 'Kan ik later inchecken?')] });
+  w.m.support.antwoordVoorstellen('ZAAK');
+  const [a, b, c] = w.balie();
+  w.m.balie.beslis('ZAAK', { id: a.id, actie: 'aanpassen', concept: 'Ja, tot middernacht.' }, 'mgr');
+  w.m.balie.beslis('ZAAK', { id: a.id, actie: 'goedkeuren' }, 'mgr');
+  assert.equal(w.m.support.helpDocs('ZAAK').gemaakt, 0, 'een vraag is te weinig');
+  w.m.balie.beslis('ZAAK', { id: b.id, actie: 'aanpassen', concept: 'Honden zijn welkom.' }, 'mgr');
+  w.m.balie.beslis('ZAAK', { id: b.id, actie: 'goedkeuren' }, 'mgr');
+  w.m.balie.beslis('ZAAK', { id: c.id, actie: 'goedkeuren' }, 'mgr');
+  const r = w.m.support.helpDocs('ZAAK');
+  assert.equal(r.gemaakt, 1);
+  assert.equal(r.vragen, 2, 'dezelfde vraag maar een keer');
+  assert.match(r.letOp, /namen en persoonlijke details/);
+  assert.equal(r.voorstel.uitgang, 'website');
+  assert.equal(r.voorstel.soort, 'pagina');
+  assert.equal(r.voorstel.status, 'wacht');
+  assert.match(r.voorstel.concept, /^# Veelgestelde vragen\nVraag: Kan ik later inchecken\?\nAntwoord: /);
+  assert.match(r.voorstel.concept, /Vraag: Mag mijn hond mee\?\nAntwoord: Honden zijn welkom\./);
+  assert.match(w.m.support.helpDocs('ZAAK').reden, /wacht al/);
+  assert.equal(w.m.support.helpDocs('ZAAK', Date.now() + 91 * 86400000).gemaakt, 0);
 });

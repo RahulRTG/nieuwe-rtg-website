@@ -43,6 +43,11 @@ const SLEUTELS = {
     waarom: 'de Kickoff Writer slaat zelf over wat al op de balie staat of is goedgekeurd; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
   'POST /api/supplier/marketing/delivery/updates': { nietIdempotent: true,
     waarom: 'de Weekly Update slaat zelf over wat deze week al is voorgesteld; een teruggespeeld antwoord zou een telling melden die niet meer klopt' },
+  'POST /api/supplier/marketing/support/helpdocs': { nietIdempotent: true,
+    waarom: 'Help Docs slaat zelf over als er al een pagina wacht; een teruggespeeld antwoord zou een voorstel melden dat intussen beslist kan zijn' },
+  'POST /api/supplier/marketing/teampost': { leest: true },
+  'POST /api/supplier/marketing/teampost/zet': { nietIdempotent: true,
+    waarom: 'een team koppelen is een eindstand die de motor zelf zet; een teruggespeeld antwoord zou een koppeling melden die intussen veranderd kan zijn' },
   'POST /api/member/zaakpost/zet': { nietIdempotent: true,
     waarom: 'aan- of afmelden is een eindstand die de motor zelf zet; een teruggespeeld antwoord zou een stand melden die het lid intussen veranderd kan hebben' },
 };

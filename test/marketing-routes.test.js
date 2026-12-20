@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer } = require('./helper');
+const { startServer, maakBetaaldRtgTestaccount } = require('./helper');
 
 let BASE, child, manager, kok;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-marketing-'));
@@ -46,7 +46,8 @@ test('1. zonder token geen toegang, en een medewerker zonder managerrecht krijgt
     '/api/supplier/marketing/balie', '/api/supplier/marketing/balie/voorstel', '/api/supplier/marketing/balie/beslis',
     '/api/supplier/marketing/agent', '/api/supplier/marketing/hergebruik', '/api/supplier/marketing/analyse',
     '/api/supplier/marketing/finance/herinneringen', '/api/supplier/marketing/finance/koppelen',
-    '/api/supplier/marketing/support/antwoorden']) {
+    '/api/supplier/marketing/support/antwoorden', '/api/supplier/marketing/support/helpdocs',
+    '/api/supplier/marketing/teampost', '/api/supplier/marketing/teampost/zet']) {
     assert.equal((await api(pad, DOSSIER, kok)).status, 403, pad);
   }
 });
@@ -321,4 +322,69 @@ test('15. Finance in de ochtend: de afsluiting van vorige maand en de uitgaven s
   assert.match(regels.afsluiting.tekst, /^(De afsluiting van|In) \d{4}-\d{2}/);
   assert.equal(regels.uitgaven.graad, 'gemeten', regels.uitgaven.tekst);
   assert.match(regels.uitgaven.tekst, /leverancier/);
+});
+
+/* Het teampostvak (MARKETING.md par. 6.6a): de manager koppelt een RTMAIL-team
+   waarvan hij met zijn eigen ledenaccount eigenaar is. Een manager met alleen
+   een pincode heeft geen eigen teams en krijgt 403; na koppelen beantwoordt
+   Support ook dat postvak, en het goedgekeurde antwoord vertrekt vanaf het team. */
+test('16. Support met een gekoppeld teampostvak: alleen een eigen team, antwoord vanaf het teamadres', async () => {
+  const u = Date.now().toString(36);
+  const email = 'teambaas-' + u + '@voorbeeld.test';
+  const reg = await api('/api/auth/register', { name: 'Teambaas ' + u, email, phone: '0613' + String(Date.now()).slice(-6),
+    password: 'Geheim123!', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' });
+  assert.ok(reg.body.token, JSON.stringify(reg.body));
+  maakBetaaldRtgTestaccount(TMP, email);
+  const lid = reg.body.token;
+  const team = await api('/api/member/rtmail/team/maak', { naam: 'Reserveringen ' + u }, lid);
+  assert.equal(team.status, 200, JSON.stringify(team.body));
+  const nieuw = await api('/api/supplier/staff/add', { name: 'Teambaas ' + u, role: 'manager', func: 'Leiding' }, manager);
+  await api('/api/account/koppel', { soort: 'personeel', code: 'KIKUNOI', staffId: nieuw.body.staff.id, pin: nieuw.body.pin }, lid);
+  const baas = (await api('/api/account/start', { rol: 'personeel', code: 'KIKUNOI', staffId: nieuw.body.staff.id }, lid)).body.token;
+  assert.ok(baas, 'een werksessie aan het ledenaccount');
+
+  const lijst = await api('/api/supplier/marketing/teampost', {}, baas);
+  assert.deepEqual(lijst.body.teams.map((t) => t.id), [team.body.team.id]);
+  assert.equal((await api('/api/supplier/marketing/teampost', {}, manager)).body.teams.length, 0, 'pincode-manager: geen eigen teams');
+  assert.equal((await api('/api/supplier/marketing/teampost/zet', { team: team.body.team.id }, manager)).status, 403, 'een vreemd team niet');
+  assert.equal((await api('/api/supplier/marketing/teampost/zet', { team: team.body.team.id }, kok)).status, 403);
+  for (let i = 0; i < 2; i++) {
+    const z = await api('/api/supplier/marketing/teampost/zet', { team: team.body.team.id }, baas);
+    assert.equal(z.status, 200, JSON.stringify(z.body));
+    assert.equal(z.body.koppeling.teamId, team.body.team.id);
+  }
+
+  const rooster = (await api('/api/supplier/roster', { code: 'HOSHI' })).body;
+  const hoshi = (await api('/api/supplier/login', { code: 'HOSHI', staffId: rooster.staff.find((x) => x.role === 'manager').id, pin: '1234' })).body.token;
+  const onderwerp = 'Groepsdiner ' + u;
+  const vraag = await api('/api/supplier/rtmail/stuur', { naar: team.body.team.adres, onderwerp, tekst: 'Hebben jullie plek voor een groep van twintig?' }, hoshi);
+  assert.equal(vraag.status, 200, JSON.stringify(vraag.body));
+  const r = await api('/api/supplier/marketing/support/antwoorden', {}, baas);
+  assert.equal(r.body.perKanaal.teampost, 1, JSON.stringify(r.body));
+  const v = (await api('/api/supplier/marketing/balie', {}, baas)).body.voorstellen.find((x) => x.uitgang === 'teampost');
+  assert.match(v.gastlijn.afdeling, new RegExp(onderwerp));
+  await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: 'Ja, twintig past op vrijdag.' }, baas);
+  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren' }, baas);
+  assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
+  const antwoord = ((await api('/api/supplier/rtmail/inbox', {}, hoshi)).body.berichten || []).find((m) => m.onderwerp === 'Re: ' + onderwerp);
+  assert.ok(antwoord, 'HOSHI leest het antwoord');
+  assert.match(antwoord.tekst, /^Ja, twintig past op vrijdag\.\n\n-- .+, namens Reserveringen /);
+  assert.equal(antwoord.van, team.body.team.adres);
+
+  // ontkoppeld: een wachtend voorstel stuurt niets meer
+  await api('/api/supplier/rtmail/stuur', { naar: team.body.team.adres, onderwerp: onderwerp + ' (2)', tekst: 'Nog een vraag.' }, hoshi);
+  await api('/api/supplier/marketing/support/antwoorden', {}, baas);
+  const v2 = (await api('/api/supplier/marketing/balie', {}, baas)).body.voorstellen.find((x) => x.uitgang === 'teampost' && x.status === 'wacht');
+  assert.equal((await api('/api/supplier/marketing/teampost/zet', {}, baas)).body.koppeling, null);
+  const nee = await api('/api/supplier/marketing/balie/beslis', { id: v2.id, actie: 'goedkeuren' }, baas);
+  assert.equal(nee.body.voorstel.uitgevoerd, false);
+  assert.match(nee.body.voorstel.uitgangReden, /niet \(meer\) aan de zaak gekoppeld/);
+
+  // Help Docs leest de beantwoorde vragen (test 12 en hierboven) en legt een FAQ-pagina op de balie
+  const hd = await api('/api/supplier/marketing/support/helpdocs', {}, baas);
+  assert.equal(hd.status, 200, JSON.stringify(hd.body));
+  assert.equal(hd.body.gemaakt, 1, JSON.stringify(hd.body));
+  assert.match(hd.body.voorstel.concept, /Vraag: Hebben jullie plek voor een groep van twintig\?\nAntwoord: Ja, twintig past op vrijdag\./);
+  assert.equal(hd.body.voorstel.status, 'wacht');
+  assert.equal((await api('/api/supplier/marketing/support/helpdocs', {}, baas)).body.gemaakt, 0, 'geen tweede zolang er een wacht');
 });

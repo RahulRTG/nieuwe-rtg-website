@@ -28,7 +28,7 @@ module.exports = (kern, deuren) => {
     /* Support leest gastchats, draden in het zaakpostvak en Werk OS-tickets
        waarin de ander het laatste woord heeft. */
     support: { gastchat: (c) => kern.zaakKanalen.gastchats(c), postvak: (c) => kern.zaakKanalen.postdraden(c),
-      tickets: (c) => kern.zaakKanalen.tickets(c) },
+      tickets: (c) => kern.zaakKanalen.tickets(c), team: (id) => kern.zaakKanalen.teamdraden(id) },
     /* Pipeline leest de offertes, het klantenboek en de open facturen van de zaak. */
     pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), klanten: (c) => kern.zaakKanalen.klanten(c),
       facturen: (c) => kern.zaakKanalen.financeStand(c).open },
@@ -146,6 +146,8 @@ module.exports = (kern, deuren) => {
     antwoord(res, marketing.support.antwoordVoorstellen(req.supplier.code));
   });
 
+  /* Het teampostvak dat de manager koppelt, met zijn uitgang (./marketing-teampost.js). */
+  require('./marketing-teampost')(kern, marketing, uitgangen);
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
   app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

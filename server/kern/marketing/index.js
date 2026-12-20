@@ -38,10 +38,12 @@ module.exports = ({ db, save, schoon, uitgangen, klanten, web, cijfers, salon, f
   const finance = require('./finance')({ dossier, balie, bron: financeBron });
   /* De Support-afdeling (MARKETING.md par. 6.4): antwoorden op gastchats,
      het zaakpostvak en Werk OS-tickets. */
-  const support = require('./support')({ dossier, balie, bronnen: supportBron });
+  const teampost = require('./teampost')({ db, save });
+  const support = require('./support')({ dossier, balie, bronnen: supportBron && Object.assign({}, supportBron,
+    { teampost: (c) => { const k = teampost.koppeling(c); return k && supportBron.team ? supportBron.team(k.teamId) : []; } }) });
   /* De Pipeline-afdeling (MARKETING.md par. 6.2): offertes opvolgen, gesprek voorbereiden. */
   const pipeline = require('./pipeline')({ dossier, balie, bron: pipelineBron });
   /* De Delivery-afdeling (MARKETING.md par. 6.6): kickoff en wekelijkse stand van een klus. */
   const delivery = require('./delivery')({ dossier, balie, bron: deliveryBron });
-  return { dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance, support, pipeline, delivery };
+  return { dossier, balie, agents, ochtend, aanmelding, draaiboeken, repurposer, vindbaar, analyse, finance, support, teampost, pipeline, delivery };
 };

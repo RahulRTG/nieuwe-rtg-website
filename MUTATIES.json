@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T10:06:53.149Z",
-    "commit": "20c8c5293",
+    "op": "2026-12-20T10:24:16.739Z",
+    "commit": "eb9cb6ae4",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -12745,7 +12745,7 @@
       "staat": "gezakt",
       "module": "server/kern/marketing/finance.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 3,
+      "gezakt": 4,
       "geprobeerd": 1
     },
     "marketing-kern.test.js": {

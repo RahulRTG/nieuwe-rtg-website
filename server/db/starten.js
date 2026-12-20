@@ -100,7 +100,8 @@ module.exports = ({ save }) => {
       tx.controleerLedgerStart(generatie);
       sqlite.startSqliteSync(); // bestaande polltimer is zelf idempotent
       if (!opslag.heeftGrootboek(process.env, STORE)) return false;
-      await tx.initLedgerSqlite({ ...opslag, leesCollectieMeta: sqlite.leesCollectieMeta }, dbLog);
+      await tx.initLedgerSqlite({ ...opslag, leesCollectieMeta: sqlite.leesCollectieMeta,
+        metBoekingenBron: sqlite.metBoekingenBron }, dbLog);
       tx.controleerLedgerStart(generatie);
       await tx.vensterTopUp(dbLog);
       tx.controleerLedgerStart(generatie);

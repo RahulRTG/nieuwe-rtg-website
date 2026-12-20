@@ -3,7 +3,7 @@
 /* Alleen de uitvoering van deze ledgerstart: schema, beperkte topup en daarna
    de eigen veegronde. Gereed bewijst geen historische volledigheid. Een load
    vervangt de generatie; oud async werk mag de nieuwe bron nooit vrijgeven. */
-module.exports = ({ namen, herstel, veeg, veegMs, wachtOpSchrijvers }) => {
+module.exports = ({ namen, herstel, veeg, veegMs, wachtOpSchrijvers, beoordeelBron }) => {
   let generatie = 0, fase = 'niet-gestart', bron = null;
   let initTaak = null, herstelTaak = null, timer = null, eerste = null;
   const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
@@ -60,12 +60,21 @@ module.exports = ({ namen, herstel, veeg, veegMs, wachtOpSchrijvers }) => {
     if (herstelTaak) return herstelTaak;
     if (!bron) return Promise.reject(fout('TX_START_ONTBREEKT', 'Ledger-schema is nog niet geïnitialiseerd.'));
     const g = generatie, kant = bron;
+    const controleerStart = () => {
+      controleer(g);
+      if (bron !== kant) throw fout('TX_BRON_NIET_GEREED', 'Ledgerbron wisselde tijdens de start.');
+    };
     stopTimers(); fase = 'topup';
     const taak = Promise.resolve().then(async () => {
-      controleer(g); await wachtOpSchrijvers(); controleer(g);
-      return herstel(kant, () => controleer(g), log);
-    }).then(verslag => {
-      controleer(g); beoordeel(verslag); fase = 'gereed';
+      controleerStart(); await wachtOpSchrijvers(); controleerStart();
+      const binding = beoordeelBron?.(kant, controleerStart);
+      const bewaak = () => { controleerStart(); binding?.controleer(); };
+      const verslag = await herstel(kant, bewaak, log);
+      bewaak(); await wachtOpSchrijvers(); bewaak();
+      return { verslag, binding };
+    }).then(({ verslag, binding }) => {
+      controleerStart(); beoordeel(verslag);
+      binding?.bevestig(); controleerStart(); fase = 'gereed';
       const doe = () => Promise.resolve().then(() => { if (g === generatie && fase === 'gereed') return veeg(); }).catch(() => {});
       timer = setInterval(doe, veegMs);
       eerste = setTimeout(() => { eerste = null; doe(); }, 3000);

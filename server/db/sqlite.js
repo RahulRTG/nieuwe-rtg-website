@@ -132,6 +132,23 @@ function leesCollectieMeta(naam) {
   if (rij.deleted !== 0 && rij.deleted !== 1) throw new Error('Ongeldige KV-wismetadata.');
   return { aanwezig: true, gewist: rij.deleted === 1, versie: String(rij.ver) };
 }
+// Vaste volgorde: bestaande KV-verbinding, daarna de bestaande ledgerverbinding.
+// De callback leest pas onder beide sloten en mag geen Promise teruggeven.
+function metBoekingenBron(leesLedger) {
+  if (bronFout) throw bronFout;
+  if (!kvdb) throw new Error('Geen toegelaten SQLite-bron voor boekingencontrole.');
+  const verbinding = kvdb, lees = statements().lees;
+  verbinding.exec('BEGIN IMMEDIATE');
+  try {
+    const uit = leesLedger(() => {
+      const rij = lees.get('boekingen');
+      return rij ? { ...rij, val: rij.deleted ? rij.val : uitStore(rij.val) } : null;
+    });
+    if (uit && typeof uit.then === 'function') throw new Error('Boekingenbroncontrole moet synchroon blijven.');
+    if (kvdb !== verbinding || bronFout) throw new Error('SQLite-bron veranderde tijdens boekingencontrole.');
+    return uit;
+  } finally { verbinding.exec('ROLLBACK'); }
+}
 // Plan, transactie en publicatie na de commit: ./sqlite-save.js.
 const saveSqlite = require('./sqlite-save')({ db, verbinding: () => { sqliteInit(); return kvdb; },
   statements, auditMotor, mutaties, voorcheck, merge3, uitStore, naarStore, laatsteJson, toegepast,
@@ -173,4 +190,4 @@ const economischeBoekingSqlite = require('./economische-boeking-sqlite')({ db,
   verbinding: () => { sqliteInit(); return kvdb; }, statements, merge3, uitStore, naarStore, laatsteJson, toegepast, voorcheck });
 
 module.exports = { loadSqlite, saveSqlite, auditMotor, bewerkCollectieSqlite, economischeBoekingSqlite, startSqliteSync, afrondSqlite, checkpointSqlite, vouwWalSqlite,
-  leesCollectieMeta, persistentieStandSqlite, planVangrail: () => saveSqlite.planVangrail() };
+  leesCollectieMeta, metBoekingenBron, persistentieStandSqlite, planVangrail: () => saveSqlite.planVangrail() };

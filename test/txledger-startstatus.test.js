@@ -11,11 +11,11 @@ function uitgesteld() {
   return { promise, resolve };
 }
 const klaarVerslag = () => ({ orders: { gelezen: 0, teruggezet: 0 }, boekingen: { gelezen: 1, teruggezet: 1 } });
-function fixture(t, herstel = async () => klaarVerslag()) {
+function fixture(t, herstel = async () => klaarVerslag(), bron = {}) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   let veeg = 0;
   const status = maakStartstatus({ namen: ['orders', 'boekingen'], herstel,
-    veeg: async () => { veeg++; }, veegMs: 10000, wachtOpSchrijvers: async () => {} });
+    veeg: async () => { veeg++; }, veegMs: 10000, wachtOpSchrijvers: async () => {}, ...bron });
   t.after(() => status.reset());
   return { status, vegen: () => veeg };
 }
@@ -157,3 +157,73 @@ test('een laat topupresultaat opent ook zonder publicatie de volgende laadgenera
   t.mock.timers.tick(30000); await draai();
   assert.equal(f.vegen(), 0);
 });
+
+test('ledgerstart beoordeelt de bron na beide drains en opent pas na de tweede beoordeling', async t => {
+  const volgorde = [], laatsteDrain = uitgesteld(); let drains = 0;
+  const f = fixture(t, async () => { volgorde.push('topup'); return klaarVerslag(); }, {
+    wachtOpSchrijvers: async () => { volgorde.push('drain'); if (++drains === 3) await laatsteDrain.promise; },
+    beoordeelBron: () => { volgorde.push('voor'); return {
+      controleer() {}, bevestig() { volgorde.push('na'); assert.equal(f.status.klaar(), false); }
+    }; }
+  });
+  await f.status.init(() => ({ schema: async () => {} })); volgorde.length = 0;
+  const taak = f.status.vul(); await draai();
+  assert.deepEqual(volgorde, ['drain', 'voor', 'topup', 'drain']);
+  assert.equal(f.status.klaar(), false); assert.equal(f.vegen(), 0);
+  laatsteDrain.resolve(); await taak;
+  assert.deepEqual(volgorde, ['drain', 'voor', 'topup', 'drain', 'na']);
+  assert.equal(f.status.klaar(), true);
+});
+
+for (const fase of ['voor', 'na']) {
+  test('ledgerstart houdt dicht bij bronweigering ' + fase + ' topup', async t => {
+    let topups = 0;
+    const afwijzing = new Error('onverklaarde boekingenbron');
+    const f = fixture(t, async () => { topups++; return klaarVerslag(); }, {
+      beoordeelBron: () => {
+        if (fase === 'voor') throw afwijzing;
+        return { controleer() {}, bevestig() { throw afwijzing; } };
+      }
+    });
+    await f.status.init(() => ({ schema: async () => {} }));
+    await assert.rejects(f.status.vul(), e => e === afwijzing);
+    assert.equal(topups, fase === 'voor' ? 0 : 1);
+    assert.equal(f.status.klaar(), false);
+    t.mock.timers.tick(30000); await draai(); assert.equal(f.vegen(), 0);
+  });
+}
+
+test('ledgerstart bevestigt een oude bron niet na reset tijdens de laatste drain', async t => {
+  const wacht = uitgesteld(); let drains = 0, bevestigd = 0;
+  const f = fixture(t, async () => klaarVerslag(), {
+    wachtOpSchrijvers: async () => { if (++drains === 3) await wacht.promise; },
+    beoordeelBron: () => ({ controleer() {}, bevestig() { bevestigd++; } })
+  });
+  await f.status.init(() => ({ schema: async () => {} }));
+  const taak = f.status.vul(); await draai(); f.status.reset();
+  const weigering = assert.rejects(taak, { code: 'TX_START_ACHTERHAALD' });
+  wacht.resolve(); await weigering;
+  assert.equal(bevestigd, 0); assert.equal(f.status.klaar(), false);
+});
+
+for (const wijziging of ['wortel', 'inhoud', 'kv-versie', 'ledgerref']) {
+  test('ledgerstart bindt echte beoordelingslogica aan ' + wijziging + ' tijdens fixture-topup', async t => {
+    // Alleen lifecycle/I/O-montage: fysieke SQLite staat in txboekingen-bron.
+    const maakBinding = require('../server/db/tx/boekingenbron');
+    const db = { data: { boekingen: [{ ref: 'A', status: 'bevestigd' }] } };
+    let kv = { val: JSON.stringify(db.data.boekingen), ver: 1, deleted: 0 };
+    const rijen = [{ ref: 'A', data: JSON.stringify({ ref: 'A', status: 'aangevraagd' }) }];
+    const achter = { schema: async () => {}, beoordeelBoekingenBron: fn => fn({ ...kv }, rijen) };
+    const f = fixture(t, async () => {
+      if (wijziging === 'wortel') db.data = { ...db.data };
+      if (wijziging === 'inhoud') db.data.boekingen[0].status = 'gewijzigd';
+      if (wijziging === 'kv-versie') kv = { ...kv, ver: 2 };
+      if (wijziging === 'ledgerref') rijen.push({ ref: 'B', data: '{"ref":"B"}' });
+      return klaarVerslag();
+    }, { beoordeelBron: (bron, controleer) => maakBinding({ db, achter: bron, controleer }) });
+    await f.status.init(() => achter);
+    await assert.rejects(f.status.vul(), { code: 'TX_BOEKINGEN_BRON_ONZEKER' });
+    assert.equal(f.status.klaar(), false);
+    t.mock.timers.tick(30000); await draai(); assert.equal(f.vegen(), 0);
+  });
+}

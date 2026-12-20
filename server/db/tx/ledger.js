@@ -126,6 +126,8 @@ async function wachtOpSchrijvers() {
 const maakTopup = require('./topup');
 const startstatus = require('./startstatus')({
   namen: NAMEN, veeg: txVeegNu, veegMs: TX_VEEG_MS, wachtOpSchrijvers,
+  beoordeelBron: (achter, controleer) => achter.naam === 'sqlite'
+    ? require('./boekingenbron')({ db, achter, controleer }) : null,
   herstel: (achter, controleer, log) => maakTopup({
     db: { get data() { controleer(); return db.data; } }, achter: () => achter,
     COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees

@@ -74,7 +74,7 @@ const CONTRACTEN = {
     mutatieId: 'member.zaakpost.lezen', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
     bewijs: bewijs2('test/marketing-draaiboeken-routes.test.js 1: het lid leest de eigen aanmeldingen'),
-    nagekeken: 'Claude, 2026-12-20: de handler roept alleen vanLid() aan; die leest met kijk() uit zaakpost en roept geen save() aan. De codenaam komt uit de sessie, nooit uit het lijf.',
+    nagekeken: 'Claude, 2026-12-20: de handler roept alleen aanmeldingenVan() aan; die leest met kijk() uit zaakpost en roept geen save() aan. De codenaam komt uit de sessie, nooit uit het lijf.',
     afgetekend: AF2
   },
   'POST /api/member/zaakpost/zet': {

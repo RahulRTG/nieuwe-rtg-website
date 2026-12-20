@@ -50,7 +50,7 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
   const dag = vandaag || (() => tijdzone.datumIn(klok.datum()));
 
   /* Een regel uit invoer: alleen wat in de vaste lijsten staat. */
-  function regelVan(b) {
+  function draaiboekRegel(b) {
     const id = String((b && b.draaiboek) || '');
     if (!Object.prototype.hasOwnProperty.call(DRAAIBOEKEN, id)) return { error: 'Kies een draaiboek: winback of nurture.', status: 400 };
     if (id === 'winback') {
@@ -64,7 +64,7 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
   /* Wie valt NU in de regel. De codenamen verlaten deze module alleen naar de
      uitgang (via de balie); elk scherm krijgt `tel`. */
   function ontvangers(code, regel) {
-    const r = regelVan(regel || {});
+    const r = draaiboekRegel(regel || {});
     if (r.error) return [];
     const db = DRAAIBOEKEN[r.regel.draaiboek];
     const grens = r.regel.dagen ? tijdzone.plusDagen(dag(), -r.regel.dagen) : null;
@@ -73,7 +73,7 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
   }
 
   function tel(code, body) {
-    const r = regelVan(body);
+    const r = draaiboekRegel(body);
     if (r.error) return r;
     return { ok: true, regel: r.regel, aantal: ontvangers(code, r.regel).length, aangemeld: aanmelding.aangemeld(code).length };
   }
@@ -81,7 +81,7 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
   /* Een draaiboek starten: een voorstel op de balie, met de regel erop. */
   function start(code, body, door) {
     const b = body || {};
-    const r = regelVan(b);
+    const r = draaiboekRegel(b);
     if (r.error) return r;
     const d = dossier.huidig(code);
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
@@ -105,7 +105,7 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
     };
   }
 
-  return { lijst, tel, start, ontvangers, regelVan };
+  return { lijst, tel, start, ontvangers, draaiboekRegel };
 };
 
 module.exports.AFMELDREGEL = AFMELDREGEL;

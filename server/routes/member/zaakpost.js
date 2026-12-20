@@ -24,7 +24,7 @@ module.exports = (kern) => {
   app.post('/api/member/zaakpost', auth, (req, res) => {
     const c = lid(req, res);
     if (!c) return;
-    res.json({ ok: true, zaken: aanmelding.vanLid(c).map((z) => ({ ...z, naam: naamVan(z.zaak) })) });
+    res.json({ ok: true, zaken: aanmelding.aanmeldingenVan(c).map((z) => ({ ...z, naam: naamVan(z.zaak) })) });
   });
 
   app.post('/api/member/zaakpost/zet', auth, (req, res) => {

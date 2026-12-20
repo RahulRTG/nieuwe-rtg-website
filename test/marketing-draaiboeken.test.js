@@ -32,7 +32,7 @@ test('1. aanmelden en afmelden zijn per zaak en per lid, en afmelden bewaart wan
   assert.equal(m.aanmelding.zet('ZAAK', 'Lid-A', true).aan, true);
   assert.deepEqual(m.aanmelding.aangemeld('ZAAK'), ['Lid-A']);
   assert.deepEqual(m.aanmelding.aangemeld('ANDERE'), []);
-  assert.deepEqual(m.aanmelding.vanLid('Lid-A').map((z) => z.zaak), ['ZAAK']);
+  assert.deepEqual(m.aanmelding.aanmeldingenVan('Lid-A').map((z) => z.zaak), ['ZAAK']);
   m.aanmelding.zet('ZAAK', 'Lid-A', false);
   assert.deepEqual(m.aanmelding.aangemeld('ZAAK'), []);
   const rij = db.data.zaakpost.ZAAK['Lid-A'];

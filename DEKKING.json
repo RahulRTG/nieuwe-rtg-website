@@ -1,25 +1,55 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-18T21:28:54.466Z",
-    "commit": "fcd776267b6eefad5de09e22e5cf2e4b2d6723b0",
+    "op": "2026-12-20T03:38:29.985Z",
+    "commit": "5bbf1e74ce2eae39d69de174d32f9921bc436bd1",
     "broncommit": null,
-    "routesToen": 5650
+    "routesToen": 5654
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 8,
+    "aantalBestanden": 13,
     "bestanden": [
+      {
+        "pad": "draaiboek-route-observations.log",
+        "bytes": 9226,
+        "sha256": "d0b0fa74ddcc9b86e324de1b7f62f33dd5187f91ba1ebff6865b2e546de05f74"
+      },
+      {
+        "pad": "routejournaal.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "pad": "routejournaal.log",
+        "bytes": 1499830,
+        "sha256": "2eb6e6b403d3b926d6336ee3c65fbce3d9ec1e2931159f1c36b17f2663310a67"
+      },
+      {
+        "pad": "routejournaal.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "pad": "marketing-route-observations.log",
+        "bytes": 1739,
+        "sha256": "af739177d0daa5a8c6ba6103242d785f1eba0b2888648478d00a39c7880e250f"
+      },
+      {
+        "pad": "routejournaal.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "pad": "routejournaal.log",
+        "bytes": 987284,
+        "sha256": "040188507d65c51fb70ab7ad2ffdb8ce68cd5f713dbd8b1f04c86f8f2a4dbb3e"
+      },
       {
         "pad": "routejournaal.log",
         "bytes": 223,
         "sha256": "8b0d5d298ccf046cd918ed9a7cb4b26bd2d95066fac5626c35d3e10f59fb28ee"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 4407,
-        "sha256": "81b047317ea9e777be99c0309b4c3c23d68212838eb8fd5034924cf276245af3"
       },
       {
         "pad": "routejournaal.log",
@@ -33,13 +63,8 @@
       },
       {
         "pad": "routejournaal.log",
-        "bytes": 987284,
-        "sha256": "040188507d65c51fb70ab7ad2ffdb8ce68cd5f713dbd8b1f04c86f8f2a4dbb3e"
-      },
-      {
-        "pad": "routejournaal.log",
-        "bytes": 1499830,
-        "sha256": "2eb6e6b403d3b926d6336ee3c65fbce3d9ec1e2931159f1c36b17f2663310a67"
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       },
       {
         "pad": "routejournaal.log",
@@ -47,9 +72,9 @@
         "sha256": "db9861383fc09150153332abeb0fcfc1973ea572fae948648ce669d72bb1f0bc"
       },
       {
-        "pad": "marketing-route-observations.log",
-        "bytes": 1739,
-        "sha256": "af739177d0daa5a8c6ba6103242d785f1eba0b2888648478d00a39c7880e250f"
+        "pad": "routejournaal.log",
+        "bytes": 4407,
+        "sha256": "81b047317ea9e777be99c0309b4c3c23d68212838eb8fd5034924cf276245af3"
       }
     ],
     "suiteStatus": null
@@ -2269,6 +2294,8 @@
     "POST /api/member/wauw/stemming",
     "POST /api/member/wauw/stemming/zet",
     "POST /api/member/wauw/terugblik",
+    "POST /api/member/zaakpost",
+    "POST /api/member/zaakpost/zet",
     "POST /api/member/zzp",
     "POST /api/memo/samenvat",
     "POST /api/metier/aanbeveling-intrekken",
@@ -4795,6 +4822,8 @@
     "POST /api/supplier/marketing/balie/voorstel",
     "POST /api/supplier/marketing/dossier",
     "POST /api/supplier/marketing/dossier/zet",
+    "POST /api/supplier/marketing/draaiboek",
+    "POST /api/supplier/marketing/draaiboek/start",
     "POST /api/supplier/markt/ai",
     "POST /api/supplier/markt/antwoord",
     "POST /api/supplier/markt/chat",

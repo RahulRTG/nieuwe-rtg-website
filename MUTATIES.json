@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T03:02:33.244Z",
-    "commit": "4f8f3a787",
+    "op": "2026-12-20T03:35:27.240Z",
+    "commit": "5bbf1e74c",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -12717,6 +12717,21 @@
       "gezakt": 7,
       "scherp": "gezakt"
     },
+    "marketing-draaiboeken-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
+      "scherp": "gezakt"
+    },
+    "marketing-draaiboeken.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/klok.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 7
+    },
     "marketing-kern.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13277,6 +13292,13 @@
       "scherp": "gezakt"
     },
     "mijn-sessies-scherm.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "mijnmall-zaakpost.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",

@@ -44,7 +44,7 @@ module.exports = ({ db, save }) => {
   }
 
   /* De zaken waarvoor dit lid aangemeld is, voor zijn eigen overzicht. */
-  function vanLid(codenaam) {
+  function aanmeldingenVan(codenaam) {
     const c = schoon(codenaam);
     if (!c) return [];
     const uit = [];
@@ -61,5 +61,5 @@ module.exports = ({ db, save }) => {
     return Object.keys(per).filter((c) => per[c] && per[c].aan).sort();
   }
 
-  return { zet, vanLid, aangemeld };
+  return { zet, aanmeldingenVan, aangemeld };
 };

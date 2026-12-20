@@ -512,8 +512,11 @@ en een open factuur: kenmerk en bedrag, of alleen het bedrag als er precies
 een factuur en een boeking met dat bedrag zijn. Na goedkeuren staat de factuur
 op betaald via de bestaande afboeking, die terug te draaien is. Beide uitgangen
 kijken bij goedkeuren opnieuw of de factuur nog open staat. Een
-financevoorstel komt alleen uit de motor, nooit uit een verzoek. Nog niet
-gebouwd: een plek op het scherm, Month-End Close en Spend Tracking als agent.
+financevoorstel komt alleen uit de motor, nooit uit een verzoek, en wordt
+niet hergebruikt als marketing. Op het marketingscherm staan twee knoppen
+("Herinneringen voorstellen", "Betalingen koppelen") en de voorstellen staan
+op de balie als Finance. Nog niet gebouwd: Month-End Close en Spend Tracking
+als agent.
 
 ### 6.6 Delivery
 - **Kickoff Running — basis er.** `kern/onderneming/klussen.js` volgt een klus

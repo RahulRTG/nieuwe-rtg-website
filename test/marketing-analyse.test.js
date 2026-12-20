@@ -11,6 +11,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const maak = require('../server/kern/marketing');
+// De Post Analyst zelf, ook als module waar de mutatiemotor langs gaat.
+const analyse = require('../server/kern/marketing/analyse');
 
 const DOSSIER = {
   versie: 0, voice: { aanspreekvorm: 'u', welWoorden: [], nietWoorden: [], voorbeelden: [] },
@@ -102,4 +104,23 @@ test('6. de balie bewaart alleen een verwijzing, nooit een ontvanger', () => {
   const v = goed(m, { soort: 'post', uitgang: 'salon', concept: 'Post.' });
   assert.deepEqual(v.verwijzing, { soort: 'salon', id: '1734567' });
   assert.equal(JSON.stringify(db.data.marketingbalie).includes('codenaam'), false);
+});
+
+test('7. de Post Analyst los: alleen uitgevoerde goedkeuringen, enkelvoud klopt, bezorging telt', () => {
+  const voorstellen = [
+    { id: 'a', status: 'goedgekeurd', uitgevoerd: true, uitgang: 'salon', soort: 'post', verwijzing: { soort: 'salon', id: '9' }, bron: { agent: 'post-writer' } },
+    { id: 'b', status: 'goedgekeurd', uitgevoerd: true, uitgang: 'rtmail', soort: 'draaiboek', verwijzing: { soort: 'zaakpost', bezorgd: 1 } },
+    { id: 'c', status: 'goedgekeurd', uitgevoerd: false, uitgang: 'website', soort: 'pagina' },
+    { id: 'd', status: 'afgewezen', uitgevoerd: true, uitgang: 'website', soort: 'pagina' }
+  ];
+  const gevraagd = [];
+  const a = analyse({ balie: { lijst: () => ({ voorstellen }) }, salon: (code, ids) => { gevraagd.push(ids); return { 9: { likes: 1, reacties: 1 } }; } });
+  const r = a.lees('ZAAK');
+  assert.deepEqual(r.resultaten.map((x) => x.id), ['a', 'b']);
+  assert.deepEqual(gevraagd, [['9']]);
+  assert.equal(r.resultaten[0].tekst, '1 like, 1 reactie op De Salon.');
+  assert.equal(r.resultaten[0].agent, 'post-writer');
+  assert.equal(r.resultaten[1].graad, 'gemeten');
+  assert.equal(r.resultaten[1].tekst, 'Bezorgd aan 1 aangemelde klant.');
+  assert.equal(r.nietGemeten, a.NIET_GEMETEN);
 });

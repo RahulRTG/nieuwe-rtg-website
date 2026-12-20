@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T18:58:45.961Z",
-    "commit": "aa880e4cc",
+    "op": "2026-12-20T19:12:37.321Z",
+    "commit": "ec9de428a",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -13134,9 +13134,9 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/marketing/pipeline.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 1
+      "operator": "optie-uit#0",
+      "gezakt": 2,
+      "geprobeerd": 3
     },
     "marketing-repurposer.test.js": {
       "soort": "puur",
@@ -13175,6 +13175,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "marketing-werkos.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/bedrijf/zaakwerk.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 2
     },
     "markt-waarheid-saveherstel.test.js": {
       "soort": "gericht",

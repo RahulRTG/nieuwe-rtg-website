@@ -64,6 +64,98 @@ test('een opdracht die op een andere ketenwaarde leunt, maakt het plan ongeldig 
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 
+/* DE LANGE ROUTE (--lokaal --afbouw, de Slotsuite): de job verder tot en met
+   de na-controle, op de imagebytes. Deze toets leest release-image.yml als
+   tekst, en niet via scripts/lib/werkstroom.js. */
+const KAAL = r => r.trim().replace(/^- /, '').replace(/^run: /, '');
+const LANG = [/^npm ci$/, /^docker build\b/, /^node scripts\/kwalificatie\.js --(?:uit-image|controle --fase=(?:voor|na))/,
+  /^node scripts\/backupcontainerproef\.js --image=/, /^npm run afbouw:software$/];
+test('de lange route is de job tot en met de na-controle, letterlijk, met alleen de lokale waarden', () => {
+  const plan = kwal.lokaalPlan(WORTEL, WAARDEN, { afbouw: true });
+  const ws = fs.readFileSync(path.join(WORTEL, '.github/workflows/release-image.yml'), 'utf8');
+  const vul = t => t.replace(/\$([A-Z_]+)/g, (m, n) => WAARDEN[n]).replace(/"/g, '');
+  const regels = ws.split('\n').map(KAAL);
+  const tot = regels.findIndex(r => /^node scripts\/kwalificatie\.js --controle --fase=na/.test(r));
+  const uitWerkstroom = regels.slice(0, tot + 1).filter(r => LANG.some(re => re.test(r))).map(vul);
+  assert.deepEqual(plan.map(s => s.argv.join(' ')), uitWerkstroom, 'elke opdracht letterlijk zoals de keten hem draait');
+  assert.equal(plan.length, 8);
+  assert.deepEqual(plan.map(s => s.doel), [null, null, null, 'scripts/kwalificatie.js', 'scripts/kwalificatie.js',
+    'scripts/backupcontainerproef.js', 'npm run afbouw:software', 'scripts/kwalificatie.js']);
+  for (const o of plan.map(s => s.opdracht))
+    assert.ok(!/release-workflow-bewijs|--sleutelcontrole|apt-get|browserinstall|ci-pg-bewijs|imageherkomst|--gepubliceerd|docker (?:push|pull|login)/.test(o), o);
+  assert.deepEqual(kwal.lokaalPlan(WORTEL, WAARDEN).map(s => s.argv.join(' ')), plan.slice(1, 5).map(s => s.argv.join(' ')),
+    'de korte route is het begin van de lange, zonder npm ci');
+});
+
+test('de afbouw krijgt de omgeving van zijn stap en de diensten van de job, en geen route zet een geheim of een naam van de runner', () => {
+  const route = kwal.lokaalRoute(WORTEL, WAARDEN, { afbouw: true });
+  const ws = fs.readFileSync(path.join(WORTEL, '.github/workflows/release-image.yml'), 'utf8').split('\n');
+  const begin = ws.findIndex(r => /run: npm run afbouw:software/.test(r));
+  const envStap = {};
+  for (let i = begin + 2; i < ws.length && /^ {10}\S/.test(ws[i]); i++) {
+    const m = /^ {10}([A-Z_]+): (.*)$/.exec(ws[i]);
+    if (m) envStap[m[1]] = m[2].replace(/^"|"$/g, '');
+  }
+  assert.equal(envStap.RTG_EIS_INFRA, 'alles', 'RTG_EIS_INFRA=alles blijft in de afbouw');
+  const afbouw = route.stappen.find(s => s.doel === 'npm run afbouw:software');
+  assert.deepEqual(afbouw.env, Object.assign({ RTG_CANDIDATE_IMAGE: WAARDEN.RTG_CANDIDATE_IMAGE,
+    RTG_CANDIDATE_BACKUP_IMAGE: WAARDEN.RTG_CANDIDATE_BACKUP_IMAGE }, envStap), 'de omgeving van de stap, plus wat GITHUB_ENV zet');
+  assert.equal(afbouw.diensten, true);
+  const diensten = ws.slice(ws.findIndex(r => /^ {4}services:/.test(r)), ws.findIndex(r => /^ {4}steps:/.test(r)))
+    .map(r => (/^ {8}image: (\S+)$/.exec(r) || [])[1]).filter(Boolean);
+  assert.equal(diensten.length, 2);
+  assert.deepEqual(route.diensten.map(d => d.image), diensten, 'de images van de diensten uit de job, niet overgetypt');
+  assert.equal(route.duur, Number(/timeout-minutes: (\d+)/.exec(ws.join('\n'))[1]) * 60000, 'de grens van de job');
+  assert.deepEqual(kwal.lokaalRoute(WORTEL, WAARDEN).diensten, [], 'de korte route start geen diensten');
+  const kind = require('../scripts/lib/kindomgeving').kindOmgeving;
+  const shell = { PATH: '/x', HOME: '/h', RTG_RELEASE_SIGN_KEY: 'geheim', RUNNER_NAME: 'r', GITHUB_RUN_ID: '1', CI: 'true', GITHUB_SHA: 'a'.repeat(40) };
+  for (const s of route.stappen) {
+    for (const n of Object.keys(s.env)) assert.ok(!/^(?:CI|GITHUB_.*|RUNNER_.*|RTG_RELEASE_SIGN_KEY)$/.test(n), s.opdracht + ' zet ' + n);
+    const env = kind({ omgeving: s.env }, shell);
+    for (const n of ['RTG_RELEASE_SIGN_KEY', 'RUNNER_NAME', 'GITHUB_RUN_ID', 'CI', 'GITHUB_SHA']) assert.ok(!(n in env), s.opdracht + ' krijgt ' + n);
+  }
+});
+
+/* Wat de route niet als de keten kan spelen, maakt haar ongeldig: met de hand
+   gekozen is hier alleen de vorm van wat ze speelt, en daarop kijkt dezelfde
+   lezer als de lokale keten. De stuklijst speelt ze niet, en dat is afgeleid. */
+test('de route weigert wat ze niet als de keten kan spelen, en laat de stuklijst om een afgeleide reden', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-route-'));
+  const bron = fs.readFileSync(path.join(WORTEL, '.github/workflows/release-image.yml'), 'utf8');
+  const met = (wijzig, opties) => {
+    fs.mkdirSync(path.join(root, '.github/workflows'), { recursive: true });
+    const tekst = wijzig(bron);
+    assert.notEqual(tekst, bron, 'de wijziging raakt de werkstroom');
+    fs.writeFileSync(path.join(root, '.github/workflows/release-image.yml'), tekst);
+    return () => kwal.lokaalRoute(root, WAARDEN, opties || { afbouw: true });
+  };
+  try {
+    for (const [naam, wijzig, reden] of [
+      ['een geheim in de afbouw', t => t.replace('          RTG_EIS_INFRA: alles\n', '          RTG_EIS_INFRA: alles\n          RTG_RELEASE_SIGN_KEY: ${{ secrets.RTG_RELEASE_SIGN_KEY }}\n'), /andere handeling: de stap krijgt een geheim/],
+      ['een database die de job niet start', t => t.replace('localhost:5432/rtgtest', 'localhost:5433/rtgtest'), /DATABASE_URL bereikt een postgres die de job niet start/],
+      ['een andere variabele', t => t.replace('--image="$RTG_CANDIDATE_BACKUP_IMAGE"\n', '--image="$RTG_CANDIDATE_BACKUP_IMAGE" --extra="$ANDERS"\n'), /leunt op \$ANDERS/],
+      ['een voorwaarde op een gespeelde stap', t => t.replace('      - name: Volledige software-afbouw\n', '      - name: Volledige software-afbouw\n        if: always()\n'), /voorwaarde/],
+      ['inrichting die de route niet kent', t => t.replace('      - name: Volledige software-afbouw\n', '      - run: make iets\n      - name: Volledige software-afbouw\n'), /"make iets" kent de route niet/],
+      ['een pakket zonder soort', t => t.replace('libxml2-utils redis-server', 'libxml2-utils redis-server coturn'), /installeert coturn/],
+      ['een andere actie voor de na-controle', t => t.replace('      - name: Volledige software-afbouw\n', '      - uses: actions/cache@v4\n      - name: Volledige software-afbouw\n'), /actions\/cache@v4 kent de route niet/],
+      ['een omgeving op de job', t => t.replace('    timeout-minutes: 240\n', '    timeout-minutes: 240\n    env:\n      X: y\n'), /niet af te leiden/],
+      ['geen afbouw meer', t => t.replace(/^.*run: npm run afbouw:software\n/m, '        run: npm run afbouw:snel\n'), /speelt de afbouw/]
+    ]) assert.throws(met(wijzig), reden, naam);
+    assert.doesNotThrow(met(t => t.replace(/^.*run: npm run afbouw:software\n/m, '        run: npm run afbouw:snel\n'), {}),
+      'de korte route speelt de afbouw niet en hoeft hem niet te vinden');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  /* De stuklijst: dezelfde lezer als de lokale keten zegt waarom niet. */
+  const W = require('../scripts/lib/werkstroom');
+  const ws = fs.readFileSync(path.join(WORTEL, '.github/workflows/release-image.yml'), 'utf8');
+  const sbom = W.poortenVan('release-image.yml', ws).filter(g => / --sbom /.test(g.opdracht));
+  assert.equal(sbom.length, 2);
+  for (const g of sbom) {
+    const o = W.oordeel(Object.assign({}, g, { opdracht: g.opdracht.replace(/\$([A-Z_]+)/g, (m, n) => WAARDEN[n]) }));
+    assert.equal(o.soortReden, 'runnerwaarde', g.opdracht);
+    assert.match(o.reden, /GITHUB_RUN_ID, GITHUB_WORKFLOW, RUNNER_NAME/);
+  }
+});
+
 test('woorden: aanhalingen tellen, en een samengestelde opdracht wordt geweigerd', () => {
   assert.deepEqual(kwal.woorden('docker build --build-arg "A=b c" --tag x .'), ['docker', 'build', '--build-arg', 'A=b c', '--tag', 'x', '.']);
   assert.deepEqual(kwal.woorden('x ""'), ['x', '']);

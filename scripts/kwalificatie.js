@@ -187,13 +187,22 @@ function gepubliceerd() {
         registrytags en de commit van HEAD in plaats van $GITHUB_SHA;
      2. --uit-image en --controle --fase=voor, ook gelezen uit de werkstroom;
      3. opruimen: de tijdelijke werkboom en de twee lokale images.
+   Dat is de korte route, en die draait .github/workflows/kwalificatie-lokaal.yml
+   op elke wijziging waar hij van afhangt.
 
-   WAT HIJ NIET DOET, en dat staat er met opzet. Tussen voor en na draait de
-   keten `npm run afbouw:software` op de imagebytes; dat is een eigen
-   mechanisme met een eigen plek op de bewijsladder. Een na-controle zonder
-   die afbouw ertussen kan per constructie niet zakken, en een controle die
-   niet kan zakken is geen bewijs -- dus die draait hier niet. Publiceren
-   (--gepubliceerd) vraagt een registry en blijft van de keten.
+   WAT --lokaal --afbouw ERBIJ DOET (de Slotsuite). De job verder, tot en met de
+   na-controle, op de imagebytes in diezelfde werkboom: `npm ci`, het herstel
+   met het gebouwde back-upimage, `npm run afbouw:software` met de omgeving van
+   zijn stap en de diensten van de job (PostgreSQL en Redis, gestart zoals de
+   runner ze start, scripts/lib/diensten.js), en dan --controle --fase=na. Pas
+   met de afbouw ertussen kan de na-controle zakken; zonder draait hij niet.
+
+   WAT GEEN VAN BEIDE DOET, en dat staat er met opzet (lokaalGrens hieronder,
+   en de bewijsladder leest het). Publiceren (--gepubliceerd) vraagt een
+   registry. Een stap met een geheim, of een script dat zelf een waarde van de
+   runner leest, speelt de route niet: hier is dat een andere handeling. Zo
+   blijft de stuklijst van de keten: scripts/imageherkomst.js leest zelf
+   GITHUB_WORKFLOW, GITHUB_RUN_ID en RUNNER_NAME.
 
    EIS, geen terugval: een schone werkboom (het image komt uit HEAD; een
    wijziging die niet gecommit is, zit er niet in en zou als gekwalificeerd
@@ -216,36 +225,127 @@ function woorden(opdracht) {
   return uit;
 }
 
-/* De stappen van de keten tot en met de voor-controle, uit de werkstroom zelf.
-   `waarden` vult de drie ketenvariabelen; elke andere $-verwijzing is een
-   waarde die hier niet bestaat, en dan is dit niet meer dezelfde handeling. */
-function lokaalPlan(root, waarden) {
+/* DE ROUTE, uit de werkstroom zelf. Elke stap van de job `image` tot de
+   na-controle (de korte route: tot en met de voor-controle) wordt hier gelezen,
+   en elke stap valt in een van drie soorten; wat in geen ervan past, maakt de
+   route ongeldig in plaats van stil anders.
+
+     SPEELT     de route draait de opdracht letterlijk, met alleen de drie
+                ketenwaarden ingevuld (LOKAAL_WAARDEN). Een andere $-verwijzing
+                gooit. Een poort moet bovendien hier te draaien zijn zoals de
+                lokale keten dat oordeelt (werkstroom.js, oordeel): geen geheim,
+                geen ketenwaarde, geen script dat zelf de runner leest.
+     VERVANGT   inrichting die de route niet speelt en waarvoor ze iets anders
+                in de plaats heeft: de tag (de lokale waarden, en ook in de
+                omgeving van elke stap erna, zoals GITHUB_ENV dat doet), de
+                apt-installatie en Chromium (de afbouw eist die soorten met
+                RTG_EIS_INFRA, en een volle testronde zakt op elke overgeslagen
+                toets), de checkout (de tijdelijke werkboom, met de geschiedenis
+                van deze repository) en setup-node (de node van dit proces).
+     LAAT       een andere poort: een eigen doel met een eigen rij op de
+                bewijsladder, dat hier niet draait (een geheim of de runner).
+   `opties.afbouw` kiest de lange route. */
+const SPEELT = [
+  { vorm: /^npm ci$/, afbouw: true },
+  { vorm: /^docker build\b/ },
+  { vorm: /^node scripts\/kwalificatie\.js --(?:uit-image|controle --fase=voor)\b/ },
+  { vorm: /^node scripts\/backupcontainerproef\.js --image=/, afbouw: true },
+  { vorm: /^npm run afbouw:software$/, afbouw: true, verplicht: true },
+  { vorm: /^node scripts\/kwalificatie\.js --controle --fase=na\b/, afbouw: true }
+];
+const NA = /^node scripts\/kwalificatie\.js --controle --fase=na\b/;
+const VOOR = /^node scripts\/kwalificatie\.js --controle --fase=voor\b/;
+const TAG = [/^[a-z_]+="\$\{GITHUB_REPOSITORY,,\}"$/, /^echo "([A-Z_]+)=[^"]*" >> "\$GITHUB_ENV"$/];
+/* Wat de apt-stap levert, en de soort van test/infra.js die de afbouw ervoor eist. */
+const PAKKET = { 'libxml2-utils': 'xmllint', 'redis-server': 'redis-server' };
+const INFRA = ['pg', 'redis', 'redis-server', 'browser', 'xmllint', 'openssl', 'proc', 'ps'];
+const ACTIE = /^actions\/(checkout|setup-node)@/;
+
+function lokaalRoute(root, waarden, opties) {
   const W = require('./lib/werkstroom');
-  const doc = W.ontleed(fs.readFileSync(path.join(root, '.github/workflows/release-image.yml'), 'utf8'));
-  const stappen = ((doc.jobs || {}).image || {}).steps || [];
-  const plan = [];
-  for (const stap of stappen) {
-    if (!stap || typeof stap.run !== 'string') continue;
-    for (const o of W.opdrachtenUit(stap.run)) {
-      const tekst = o.opdracht;
-      const isBouw = /^docker build\b/.test(tekst);
-      const isVoor = /^node scripts\/kwalificatie\.js --(?:uit-image|controle --fase=voor)\b/.test(tekst);
-      if (/^node scripts\/kwalificatie\.js --controle --fase=na\b/.test(tekst)) return plan;
-      if (!isBouw && !isVoor) continue;
-      const ingevuld = tekst.replace(/\$\{?([A-Z_]+)\}?/g, (m, naam) => {
-        if (!LOKAAL_WAARDEN.includes(naam) || !waarden[naam]) throw new Error('Kwalificatie lokaal: "' + tekst +
-          '" leunt op $' + naam + ', en die bestaat hier niet.');
-        return waarden[naam];
-      });
-      const argv = woorden(ingevuld);
-      plan.push({ stap: stap.name || '', argv });
+  const afbouw = !!(opties && opties.afbouw);
+  const weiger = t => { throw new Error('Kwalificatie lokaal: ' + t); };
+  const tekst = fs.readFileSync(path.join(root, '.github/workflows/release-image.yml'), 'utf8');
+  const doc = W.ontleed(tekst);
+  const job = (doc.jobs || {}).image || {};
+  if (doc.env || doc.defaults || job.env || job.defaults || job.container)
+    weiger('de werkstroom of de job `image` zet een omgeving, standaarden of een container; de route is niet af te leiden.');
+  const { diensten, fout } = W.dienstenVan(job);
+  if (fout) weiger('de diensten van de job `image`: ' + fout);
+  const gaten = W.poortenVan('release-image.yml', tekst).filter(g => g.job === 'image');
+  const vul = t => t.replace(/\$\{?([A-Z_]+)\}?/g, (m, naam) => {
+    if (!LOKAAL_WAARDEN.includes(naam) || !waarden[naam]) weiger('"' + t + '" leunt op $' + naam + ', en die bestaat hier niet.');
+    return waarden[naam];
+  });
+  /* Wat de afbouw met RTG_EIS_INFRA eist: daarop leunt de lange route voor wat
+     de apt-stap en browserinstall.js op de runner leveren. */
+  const afbouwGat = gaten.find(g => SPEELT.some(r => r.verplicht && r.vorm.test(g.opdracht)));
+  if (afbouw && !afbouwGat) weiger('de lange route speelt de afbouw, en die staat niet in release-image.yml.');
+  const infra = String(((afbouwGat || {}).env || {}).RTG_EIS_INFRA || '').trim();
+  const eist = new Set(infra === 'alles' ? INFRA : infra.split(',').map(x => x.trim()));
+  const stappen = [];
+  const kandidaat = {};
+  for (const stap of job.steps || []) {
+    if (stap && typeof stap.uses === 'string') {
+      if (!ACTIE.test(stap.uses)) weiger('de stap ' + stap.uses + ' kent de route niet; de route is niet af te leiden.');
+      continue;
     }
+    if (!stap || typeof stap.run !== 'string') weiger('een stap zonder run of uses; de route is niet af te leiden.');
+    for (const o of W.opdrachtenUit(stap.run)) {
+      const g = gaten.find(x => x.opdracht === o.opdracht && x.stap === (stap.name || '(zonder naam)'));
+      if (!g) weiger('"' + o.opdracht + '" staat niet in de poorten van werkstroom.js.');
+      const regel = SPEELT.find(r => r.vorm.test(o.opdracht));
+      if (regel && regel.afbouw && !afbouw) continue;
+      if (regel) {
+        if (stap.if !== undefined || stap.shell !== undefined || stap['working-directory'] !== undefined || stap['continue-on-error'] !== undefined)
+          weiger('"' + o.opdracht + '" heeft een voorwaarde, een eigen shell of werkmap; de route speelt hem niet anders.');
+        const ingevuld = vul(o.opdracht);
+        const env = Object.assign({}, stap.env || {});
+        if (g.soort === 'toets') {
+          const oordeel = W.oordeel(Object.assign({}, g, { opdracht: ingevuld }));
+          if (!oordeel.lokaal) weiger('"' + o.opdracht + '" is hier een andere handeling: ' + oordeel.reden + '.');
+          const vreemd = (g.voorzieningen || []).filter(v => !['docker', 'browser', 'postgres', 'redis'].includes(v));
+          if (vreemd.length) weiger('"' + o.opdracht + '" vraagt ' + vreemd.join(', ') + ', en dat levert de route niet.');
+          const buiten = require('./lib/diensten').bereikt(env, g.voorzieningen, diensten);
+          if (buiten) weiger(buiten);
+        }
+        for (const [k, v] of Object.entries(env))
+          if (/\$\{\{|\$[A-Za-z_{]/.test(String(v))) weiger('de stap van "' + o.opdracht + '" zet ' + k + ' op een waarde van de keten.');
+        stappen.push({ stap: stap.name || '', regel: g.regel, opdracht: o.opdracht, doel: g.soort === 'toets' ? g.doel : null,
+          argv: woorden(ingevuld), env: Object.assign({}, kandidaat, env),
+          diensten: (g.voorzieningen || []).some(v => v === 'postgres' || v === 'redis') });
+      } else if (TAG.some(re => re.test(o.opdracht))) {
+        const m = TAG[1].exec(o.opdracht);
+        if (m && !LOKAAL_WAARDEN.includes(m[1])) weiger('de tagstap zet ' + m[1] + ', en die waarde kent de route niet.');
+        if (m) kandidaat[m[1]] = waarden[m[1]];
+      } else if (/^sudo apt-get update\b/.test(o.opdracht)) {
+        continue;
+      } else if (/^sudo apt-get install\b/.test(o.opdracht)) {
+        /* De korte route gebruikt niets van wat deze stap levert. */
+        for (const pk of o.opdracht.split(/\s+/).slice(3).filter(w => !w.startsWith('-')))
+          if (afbouw && (!PAKKET[pk] || !eist.has(PAKKET[pk]))) weiger('de apt-stap installeert ' + pk + ', en de route weet niet hoe de afbouw dat hier eist.');
+      } else if (/^node scripts\/browserinstall\.js$/.test(o.opdracht)) {
+        if (afbouw && !eist.has('browser')) weiger('Chromium komt uit browserinstall.js, en de afbouw eist geen browser.');
+      } else if (g.soort !== 'toets') {
+        weiger('"' + o.opdracht + '" kent de route niet; de route is niet af te leiden.');
+      }
+    }
+    if (stappen.some(s => (afbouw ? NA : VOOR).test(s.opdracht))) return klaar();
   }
-  throw new Error('Kwalificatie lokaal: release-image.yml heeft geen voor- en na-controle meer; het plan is niet af te leiden.');
+  weiger('release-image.yml heeft geen voor- en na-controle meer; het plan is niet af te leiden.');
+  function klaar() {
+    if (!stappen.some(s => VOOR.test(s.opdracht))) weiger('release-image.yml heeft geen voor-controle meer; het plan is niet af te leiden.');
+    if (!gaten.some(g => NA.test(g.opdracht))) weiger('release-image.yml heeft geen voor- en na-controle meer; het plan is niet af te leiden.');
+    for (const r of SPEELT) if (r.verplicht && afbouw && !stappen.some(s => r.vorm.test(s.opdracht)))
+      weiger('de lange route speelt de afbouw, en die staat niet voor de na-controle in release-image.yml.');
+    return { stappen, diensten: stappen.some(s => s.diensten) ? diensten : [],
+      duur: (Number(job['timeout-minutes']) || 360) * 60000 };
+  }
 }
+function lokaalPlan(root, waarden, opties) { return lokaalRoute(root, waarden, opties).stappen; }
 
 /* WAT DE LOKALE ROUTE NIET DOET, afgeleid en niet opgeschreven: elke
-   kwalificatie-opdracht van release-image.yml die niet in lokaalPlan() staat.
+   kwalificatie-opdracht van release-image.yml die niet in de route staat.
    scripts/bewijsladder.js zet deze lijst bij het mechanisme (`lokaalNiet`),
    zodat "draait ook lokaal" nooit leest als "draait lokaal volledig". Komt er
    in de keten een vijfde stand bij, dan staat hij hier vanzelf, met de reden
@@ -254,18 +354,16 @@ const GRENS_REDEN = [
   [/--controle --fase=na\b/, 'de na-controle hoort na de afbouw op de imagebytes (npm run afbouw:software); zonder die afbouw ertussen kan hij niet zakken'],
   [/--gepubliceerd\b/, 'vraagt een registry: het image wordt gepusht en teruggehaald']
 ];
-function lokaalGrens(root) {
+function lokaalGrens(root, opties) {
   const W = require('./lib/werkstroom');
   const doc = W.ontleed(fs.readFileSync(path.join(root, '.github/workflows/release-image.yml'), 'utf8'));
   const waarden = { GITHUB_SHA: 'x', RTG_CANDIDATE_IMAGE: 'x', RTG_CANDIDATE_BACKUP_IMAGE: 'x' };
-  const lokaalVorm = new Set(lokaalPlan(root, waarden).map(s => s.argv.slice(0, 3).join(' ')));
+  const gespeeld = new Set(lokaalPlan(root, waarden, opties).map(s => s.opdracht));
   const uit = [];
   for (const stap of ((doc.jobs || {}).image || {}).steps || []) {
     if (!stap || typeof stap.run !== 'string') continue;
     for (const { opdracht } of W.opdrachtenUit(stap.run)) {
-      if (!/^node scripts\/kwalificatie\.js\b/.test(opdracht)) continue;
-      const vorm = opdracht.split(/\s+/).slice(0, 3).join(' ');
-      if (lokaalVorm.has(vorm) && !/--fase=na\b/.test(opdracht)) continue;
+      if (!/^node scripts\/kwalificatie\.js\b/.test(opdracht) || gespeeld.has(opdracht)) continue;
       const reden = GRENS_REDEN.find(([re]) => re.test(opdracht));
       uit.push({ stap: stap.name || '', opdracht,
         waarom: reden ? reden[1] : 'staat in de keten en niet in de lokale route (kwalificatie.js --lokaal)' });
@@ -336,7 +434,7 @@ function hoofd() {
   throw new Error('Gebruik --uit-image, --controle --fase=voor|na, --gepubliceerd of --lokaal.');
 }
 
-module.exports = { lokaalPlan, lokaalGrens, woorden, eisen, uitImage };
+module.exports = { lokaalPlan, lokaalRoute, lokaalGrens, woorden, eisen, uitImage };
 
 if (require.main === module) {
   try { hoofd(); } catch (e) { console.error('[kwalificatie] ' + e.message); process.exitCode = 1; }

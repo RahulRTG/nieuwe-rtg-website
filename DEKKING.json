@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-20T17:34:27.737Z",
-    "commit": "3e9e39293c56b159f88084c413b3a8d227a0d3b2",
+    "op": "2026-12-20T17:51:48.599Z",
+    "commit": "66c3fa7f0a4c332f7e9db28cb1af04dac51fc326",
     "broncommit": null,
-    "routesToen": 5691
+    "routesToen": 5694
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 28,
+    "aantalBestanden": 29,
     "bestanden": [
       {
         "pad": "draaiboek-route-observations.log",
@@ -45,6 +45,11 @@
         "pad": "delivery-e2e.log",
         "bytes": 4035,
         "sha256": "1ae99df12b81293804f725c14f9e0fa13cfa0a88e842ac995cc45b02a5370f7e"
+      },
+      {
+        "pad": "outreach.log",
+        "bytes": 7561,
+        "sha256": "4705672b75b1f422fedbfaf0b32739f3a3df4b526372032c5bd47088a82123d3"
       },
       {
         "pad": "routejournaal.log",
@@ -4928,8 +4933,11 @@
     "POST /api/supplier/marketing/finance/herinneringen",
     "POST /api/supplier/marketing/finance/koppelen",
     "POST /api/supplier/marketing/hergebruik",
+    "POST /api/supplier/marketing/outreach/openers",
     "POST /api/supplier/marketing/pipeline/opvolgen",
     "POST /api/supplier/marketing/pipeline/voorbereiding",
+    "POST /api/supplier/marketing/research/briefs",
+    "POST /api/supplier/marketing/research/markt",
     "POST /api/supplier/marketing/support/antwoorden",
     "POST /api/supplier/marketing/support/helpdocs",
     "POST /api/supplier/marketing/teampost",

@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 3625 |
 | losse beweringen (`test(...)`) | 23881 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 832 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3298 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3299 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 125 |
+| niets van beide | 124 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -1555,7 +1555,7 @@ toets omvalt.
 | `marketing-finance.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | De Finance-afdeling van een zaak (server/kern/marketing/finance.js, MARKETING.md par. 6.5): de Invoice Chaser en de Payment Matcher leggen alleen voorstellen op de balie, een herinnering dreigt nooit met kosten, en... |
 | `marketing-kern.test.js` | 17 | gezakt op `false->true#0` | Het marketingteam van een zaak, de motor (server/kern/marketing/, MARKETING.md par. 1 en 2). |
 | `marketing-ochtend.test.js` | 6 | gezakt op `-->+#0` | De marketingochtend (server/kern/marketing/ochtend.js, MARKETING.md par. 1.3). |
-| `marketing-outreach.test.js` | 4 | -- | Outreach en Research van het marketingteam per zaak (MARKETING.md par. 6.1, 6.3 en 6.6a), zonder server: de motor met een nagebootste bron. |
+| `marketing-outreach.test.js` | 4 | gezakt op `===->!==#0` | Outreach en Research van het marketingteam per zaak (MARKETING.md par. 6.1, 6.3 en 6.6a), zonder server: de motor met een nagebootste bron. |
 | `marketing-pipeline.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | De Pipeline-afdeling van een zaak (server/kern/marketing/pipeline.js, MARKETING.md par. 6.2) en haar stuk van de smalle ingang (server/opzet/kanalentoegang-afdelingen.js `offertes`): de Follow-up Writer legt per... |
 | `marketing-repurposer.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | De Repurposer van het marketingteam (server/kern/marketing/hergebruik.js, MARKETING.md par. 4 stap 6). |
 | `marketing-routes.test.js` | 17 | gezakt op `liegpoort /api/` | Het marketingteam van een zaak, de deuren (server/routes/supplier/marketing.js, MARKETING.md). Tegen een echte server: alleen de manager komt erin, de zaak komt uit het token, en een voorstel laat de post en de sites... |

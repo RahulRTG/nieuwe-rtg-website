@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-20T10:20:30.754Z",
-  "commit": "554069e58",
+  "op": "2026-12-20T11:17:02.967Z",
+  "commit": "c819ba4d2",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 5,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v24.18.0"
+  "node": "v26.15.0"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
@@ -1263,7 +1263,7 @@
   },
   {
    "sleutel": "POST /api/cluster/:actie",
-   "bestand": "server/opzet/clusterbesturing.js:10",
+   "bestand": "server/opzet/clusterbesturing.js:11",
    "staat": "openbaar",
    "reden": "de clustersleutel zit in een eigen kop; zonder sleutel bestaat de route niet"
   },

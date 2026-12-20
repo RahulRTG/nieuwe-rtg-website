@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2026-12-20T10:22:13.552Z",
-  "commit": "554069e58",
+  "op": "2026-12-20T11:16:59.173Z",
+  "commit": "c819ba4d2",
   "boomVuil": false,
-  "boomAnders": 8,
+  "boomAnders": 4,
   "instrument": "scripts/mutatiecontract.js",
-  "node": "v24.18.0"
+  "node": "v26.15.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5550,
-  "geclassificeerd": 5550,
+  "totaal": 5556,
+  "geclassificeerd": 5556,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3118,
-   "NOT_APPLICABLE": 1365,
-   "PROTECTED": 811,
-   "INTENTIONALLY_NON_IDEMPOTENT": 256
+   "NOT_APPLICABLE": 1366,
+   "PROTECTED": 812,
+   "INTENTIONALLY_NON_IDEMPOTENT": 260
   },
-  "vastgesteldDoorMens": 2488,
+  "vastgesteldDoorMens": 2494,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4605,
+   "AUTHENTICATED": 4611,
    "PUBLIC": 85,
    "OBJECT_SCOPED": 816,
    "(niet af te leiden -- vraagt een verklaring)": 28,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 163,
    "kale ronde: onbeschermd": 124,
    "kale ronde: geen uitspraak": 5236,
-   "niet gemeten": 27
+   "niet gemeten": 33
   },
   "voorstellen": {},
   "metingVan": "2026-12-17T08:40:48.644Z"
@@ -12311,7 +12311,7 @@
    "mutatieId": "browser.zoek",
    "route": "POST /api/browser/zoek",
    "semantiek": {
-    "klasse": "idempotent"
+    "klasse": "nietHerhaalbaar"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -12329,7 +12329,7 @@
     "grond": null,
     "hindernis": null
    },
-   "stand": "NOT_APPLICABLE",
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
@@ -126082,6 +126082,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "supplier.marketing.analyse.lezen",
+   "route": "POST /api/supplier/marketing/analyse",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "supplier.marketing.balie.lezen",
    "route": "POST /api/supplier/marketing/balie",
    "semantiek": {
@@ -126210,6 +126231,111 @@
   {
    "mutatieId": "supplier.marketing.draaiboek.starten",
    "route": "POST /api/supplier/marketing/draaiboek/start",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.marketing.finance.herinneringen",
+   "route": "POST /api/supplier/marketing/finance/herinneringen",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.marketing.finance.koppelen",
+   "route": "POST /api/supplier/marketing/finance/koppelen",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.marketing.hergebruiken",
+   "route": "POST /api/supplier/marketing/hergebruik",
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.marketing.vindbaarheid.lezen",
+   "route": "POST /api/supplier/marketing/vindbaarheid",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.marketing.vindbaarheid.voorstel",
+   "route": "POST /api/supplier/marketing/vindbaarheid/voorstel",
    "semantiek": {
     "klasse": "nietHerhaalbaar"
    },

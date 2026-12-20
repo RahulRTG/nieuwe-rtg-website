@@ -35,8 +35,9 @@
    de runner in de YAML; en geen script in de job dat zelf een waarde van de
    runner leest. En elk atoom in env, run en de `with` die de replay uitvoert,
    staat in HERLEIDING, of is een expressie die de evaluator hieronder
-   uitrekent uit niets anders dan HERLEIDING, de standaardwaarde van een
-   invoer (standaardInvoer) en een naam uit de env van de werkstroom of de job.
+   uitrekent uit niets anders dan HERLEIDING, een naam uit de env van de
+   werkstroom of de job, en (alleen met een besluit, STANDAARD_MAG) de
+   standaardwaarde van een invoer (standaardInvoer).
    Een atoom in NOOIT, of in geen van alle, laat de job staan zoals hij was:
    elke rij houdt zijn eigen stand en reden.
 
@@ -56,11 +57,15 @@
    in lokaalNiet (soort `kandidaat`), bij elke rij die zo'n waarde gebruikt of
    na een checkout van zo'n waarde draait.
 
-   EN EEN INVOER HEEFT HIER ZIJN STANDAARDWAARDE (stap 16): de replay speelt de
-   start met de hand waarin niemand iets invult. In de keten kan wie start een
-   andere waarde kiezen (ronde.yml: profile=true, een diagnose die nooit een
-   schuld sluit); hier niet. Ook dat staat per mechanisme in lokaalNiet (soort
-   `standaard`), met de invoer en zijn waarde.
+   EEN INVOER MET ZIJN STANDAARDWAARDE (stap 16) SPEELT DE REPLAY NIET, tot de
+   eigenaar dat besluit. D4 staat twee waarden toe, inputs.candidate en
+   github.sha, en verder niets; de start met de hand waarin niemand iets
+   invult (ronde.yml: profile=false) is een verbreding van D4, en in de keten
+   kan wie start een andere waarde kiezen (profile=true, een diagnose die
+   nooit een schuld sluit). Een job die zo'n invoer leest, blijft dus staan,
+   soort `ketenwaarde` (STANDAARD_MAG hieronder). standaardInvoer() rekent de
+   waarde wel uit, zodat het besluit een regel is: staat het er, dan komt de
+   invoer met zijn waarde per mechanisme in lokaalNiet (soort `standaard`).
 
    NOOIT. Geen geheim, geen token, geen variabele van de repository, geen
    uitvoer of uitslag van een andere job, geen run-identiteit, en nooit CI,
@@ -186,6 +191,8 @@ function indeling(atoom, ctx) {
    kiest hem (ronde.yml: scope). En alleen een expliciete standaardwaarde van
    een boolean, string of choice; inputs.candidate staat in HERLEIDING en
    ci_run en previous_* in NOOIT, en daar verandert dit niets aan. */
+/* Besluit open (herstelronde 4): de eigenaar heeft D4 niet verbreed. */
+const STANDAARD_MAG = false;
 function standaardInvoer(ws, jobId) {
   const on = ws && ws.doc && ws.doc.on;
   const job = (((ws && ws.doc) || {}).jobs || {})[jobId] || {};
@@ -304,7 +311,10 @@ const eigenEnv = o => (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}
 /* KAN DEZE JOB HIER IN ZIJN GEHEEL? `gaten` zijn de poorten van de job zoals
    scripts/lib/werkstroom.js ze leest (voor hun voorzieningen en wat hun scripts
    zelf lezen). Geeft het model van de replay, of { ja: false } met de reden. */
-function herspeelbaar(ws, jobId, gaten) {
+/* `opties.standaard` is er voor de toetsen van het mechanisme zelf; de lokale
+   keten geeft hem nooit, en dan geldt STANDAARD_MAG. */
+function herspeelbaar(ws, jobId, gaten, opties) {
+  const magStandaard = opties && opties.standaard !== undefined ? opties.standaard === true : STANDAARD_MAG;
   const job = (ws.doc.jobs || {})[jobId];
   const reeks = ws.bestand + '#' + jobId;
   const nee = (waarom, soortReden) => ({ ja: false, reeks, waarom, soortReden: soortReden || 'replay' });
@@ -373,6 +383,9 @@ function herspeelbaar(ws, jobId, gaten) {
       for (const x of d.tabel === 'expressie' ? d.delen : [{ pad: a.expressie, tabel: d.tabel, regel: d.regel }]) {
         const stapId = /^steps\.([A-Za-z_][\w-]*)\.outcome$/.exec(x.pad);
         if (stapId && !ids.has(stapId[1])) return nee(waar + ' leest ' + a.tekst + ', en die stap komt in deze job niet eerder aan de beurt');
+        if (x.tabel === 'standaard' && !magStandaard)
+          return nee(waar + ' leest ' + x.pad + ' met zijn standaardwaarde (in ' + a.tekst + '); D4 staat de replay alleen inputs.candidate ' +
+            'en github.sha toe, en of hij een standaardwaarde mag spelen, beslist de eigenaar', 'ketenwaarde');
         bladeren.push(x);
       }
     }
@@ -640,7 +653,7 @@ function voer(stap, c) {
 }
 
 module.exports = { HERLEIDING, NOOIT, NOOIT_RUNNER, atomenIn, indeling, herspeelbaar, speel, vul, uploadBestanden,
-  ontleed, reken, paden, alsTekst, standaardInvoer };
+  ontleed, reken, paden, alsTekst, standaardInvoer, STANDAARD_MAG };
 
 /* node scripts/lib/jobreplay.js <werkstroom>#<job> -- een job met de hand. */
 if (require.main === module) {

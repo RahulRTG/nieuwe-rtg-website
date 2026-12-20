@@ -410,10 +410,12 @@ function standVan(mechanismen) {
    binding van de checkout aan de kandidaat is lokaal een tautologie. Wat de
    keten daar meer doet (kandidaat X meten met de werkstroom van Y), staat per
    mechanisme en per job een keer in lokaalNiet, soort `kandidaat`, bij elke
-   rij van de replay die zo'n waarde gebruikt. En een invoer heeft in de replay
-   zijn standaardwaarde (de start met de hand waarin niemand iets invult);
-   de keten kan met een andere waarde starten. Dat staat er per mechanisme en
-   per job ook een keer, soort `standaard`, met elke invoer en zijn waarde. */
+   rij van de replay die zo'n waarde gebruikt. Een invoer met zijn
+   standaardwaarde speelt de replay niet: dat is een verbreding van D4 die de
+   eigenaar nog niet besliste (STANDAARD_MAG in scripts/lib/jobreplay.js), en
+   zo'n job blijft keten. Besluit hij het wel, dan staat de invoer per
+   mechanisme en per job een keer in lokaalNiet, soort `standaard`, met zijn
+   waarde: de keten kan met een andere waarde starten. */
 const NIET_HIER = ['niet-lokaal', 'voorziening'];
 const DEELS_LOKAAL = {
   'scripts/kwalificatie.js': route => ({ werkstroom: 'release-image.yml', job: 'image',
@@ -601,7 +603,7 @@ function meet(opties) {
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
       'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een job die scripts/ci-lokaal.js met --alle ' +
       'in zijn geheel herspeelt (scripts/lib/jobreplay.js), draait op HEAD: de kandidaat is daar de workflowrevisie, en dat staat per mechanisme ' +
-      'in `lokaalNiet` (soort `kandidaat`); een invoer heeft er zijn standaardwaarde, en ook dat staat in `lokaalNiet` (soort `standaard`). Het getal hangt niet af van de machine: ' +
+      'in `lokaalNiet` (soort `kandidaat`); een job die een invoer met zijn standaardwaarde leest, speelt hij niet (dat staat buiten D4, tot de eigenaar het besluit). Het getal hangt niet af van de machine: ' +
       'een voorziening telt als aanwezig als een harde laag van de Slotsuite haar eist (`profiel`, uit `eist` in scripts/slotsuite.js), ' +
       'ook waar ze hier ontbreekt; PostgreSQL en Redis eist geen laag en tellen dus niet in het profiel. De lange route van de kwalificatie ' +
       '(scripts/kwalificatie.js --lokaal --afbouw in de Slotsuite) speelt de rijen van de job `image` tot de na-controle in dezelfde vorm en ' +

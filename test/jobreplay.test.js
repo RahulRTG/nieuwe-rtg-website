@@ -41,7 +41,7 @@ function jobTekst(stappen, o) {
     ...stappen].filter(r => r.trim() !== '').join('\n');
 }
 const ws = tekst => ({ bestand: 'f.yml', doc: W.ontleed(tekst) });
-const model = tekst => JR.herspeelbaar(ws(tekst), 'j', W.poortenVan('f.yml', tekst).filter(g => g.job === 'j'));
+const model = (tekst, opties) => JR.herspeelbaar(ws(tekst), 'j', W.poortenVan('f.yml', tekst).filter(g => g.job === 'j'), opties);
 
 const zonderGit = () => Object.fromEntries(Object.entries(process.env).filter(([n]) => !/^GIT_/i.test(n)));
 function wegwerpRepo() {
@@ -63,8 +63,8 @@ const geenRunner = () => ({ er: true });
    toetsen ruimen hun mappen op, ook als een bewering zakt. */
 const mappen = [];
 test.after(() => { for (const m of mappen) fs.rmSync(m, { recursive: true, force: true }); });
-function speel(tekst, repo, extra) {
-  const m = model(tekst);
+function speel(tekst, repo, extra, opties) {
+  const m = model(tekst, opties);
   assert.equal(m.ja, true, 'de fixture hoort herspeelbaar te zijn: ' + m.waarom);
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replay-'));
   mappen.push(map);
@@ -346,7 +346,10 @@ function invoerTekst(o) {
     '    steps:', '      - uses: ' + CHECKOUT, ...(x.checkoutEnv || []), '        with:', '          ref: ' + (x.ref || '${{ env.K }}'),
     '          persist-credentials: false', ...(x.stappen || ['      - run: node scripts/check.js'])].join('\n');
 }
-const invoerModel = o => model(invoerTekst(o));
+/* De toetsen van het mechanisme spelen de standaardwaarde (opties.standaard);
+   de lokale keten doet dat niet zonder besluit van de eigenaar (verderop). */
+const MET_STANDAARD = Object.freeze({ standaard: true });
+const invoerModel = o => model(invoerTekst(o), MET_STANDAARD);
 test('een invoer speelt zijn standaardwaarde alleen bij een start met de hand', () => {
   const basis = invoerModel();
   assert.equal(basis.ja, true, basis.waarom);
@@ -445,7 +448,7 @@ test('de replay rekent de expressies uit: HEAD, de standaardwaarde en de env van
     '          git rev-parse HEAD >> v.txt',
     '      - uses: ' + UPLOAD, '        with:', '          name: v', '          path: v.txt'] });
   try {
-    const { map, uit } = speel(tekst, repo);
+    const { map, uit } = speel(tekst, repo, undefined, MET_STANDAARD);
     const sha = git('rev-parse', 'HEAD');
     assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success']);
     assert.equal(lees(map, 2, 'v.txt'), sha + '||gezet\nfalse ' + sha + ' x nee\n' + sha + '\n');
@@ -647,7 +650,7 @@ test('voerUit: een replay per job, en een rij is staat, gezakt of niet gedraaid'
    die de replay nooit zet). beproeving blijft staan zolang hij naar
    $GITHUB_STEP_SUMMARY schrijft: dat is een besluit, geen gat in de tabel. */
 const ronde = () => W.werkstromen().find(w => w.bestand === 'ronde.yml');
-const echt = j => JR.herspeelbaar(ronde(), j, W.poorten().filter(g => g.werkstroom === 'ronde.yml' && g.job === j && g.soort === 'toets'));
+const echt = (j, opties) => JR.herspeelbaar(ronde(), j, W.poorten().filter(g => g.werkstroom === 'ronde.yml' && g.job === j && g.soort === 'toets'), opties);
 test('ronde.yml: staging en appbewijs zijn herspeelbaar, beproeving niet', () => {
   const staging = echt('staging'), app = echt('appbewijs'), beproeving = echt('beproeving');
   assert.equal(staging.ja, true, staging.waarom);
@@ -778,10 +781,12 @@ test('de bewijsladder: evidence-gate deels lokaal via adversarial, met de rijen 
 /* ronde.yml#performance-debt (stap 16). De env van de job komt uit de YAML en
    niet uit deze toets: elke naam die de job zet, heeft in de replay de waarde
    uit ronde.yml, en de drie expressies hun uitkomst met HEAD en de
-   standaardwaarde van profile. Komt er een expressie bij, dan zakt dit. */
-test('ronde.yml#performance-debt: herspeelbaar, met de env van de job uit de YAML', () => {
+   standaardwaarde van profile. Komt er een expressie bij, dan zakt dit. Dat
+   is het mechanisme, met de standaardwaarde; zonder besluit speelt de lokale
+   keten de job niet (de laatste toets hieronder). */
+test('ronde.yml#performance-debt: herspeelbaar met de standaardwaarde, met de env van de job uit de YAML', () => {
   const job = ronde().doc.jobs['performance-debt'];
-  const m = echt('performance-debt');
+  const m = echt('performance-debt', MET_STANDAARD);
   assert.equal(m.ja, true, m.waarom);
   assert.deepEqual(m.voorzieningen, []);
   assert.equal(m.timeoutMs, Number(job['timeout-minutes']) * 60000);
@@ -821,7 +826,7 @@ test('ronde.yml#performance-debt: de identiteiten en de env in de replay', () =>
     '      - uses: ' + UPLOAD, '        with:', '          name: p', '          path: artifacts/performance-debt/'].join('\n');
   const { repo, git, weg } = wegwerpRepo();
   try {
-    const { map, uit } = speel(tekst, repo);
+    const { map, uit } = speel(tekst, repo, undefined, MET_STANDAARD);
     const sha = git('rev-parse', 'HEAD');
     assert.deepEqual(uit.stappen.map(s => s.outcome), Array(6).fill('success'), 'de controle op 40 tekens slaagt op HEAD');
     assert.deepEqual(JSON.parse(lees(map, 5, 'artifacts/performance-debt/WORKFLOW-IDENTITY.json')), { candidateCommit: sha, workflowCommit: sha });
@@ -832,34 +837,42 @@ test('ronde.yml#performance-debt: de identiteiten en de env in de replay', () =>
   } finally { weg(); }
 });
 
-/* IN HET PLAN EN IN DE BEWIJSLADDER. Met --alle draait elke rij van
-   performance-debt in de replay; zonder replay is elke rij het gat
-   `checkout` van voorheen, en de gewone ronde kent ronde.yml niet. Het
-   script telt dan als lokaal, deels: in lokaalNiet staan de kandidaat en de
-   standaardwaarde, een keer per job, en bij scripts/beproeving.js vervangen
-   die twee het gat `checkout` van zijn rij in deze job. */
-test('de bewijsladder: performance-debt lokaal via de replay, met kandidaat en standaard in lokaalNiet', () => {
+/* IN HET PLAN EN IN DE BEWIJSLADDER (herstelronde 4). D4 staat de replay
+   alleen inputs.candidate en github.sha toe. ronde.yml#performance-debt leest
+   ook inputs.profile, en die speelt de replay alleen met zijn standaardwaarde:
+   een verbreding van D4 die de eigenaar nog niet besliste. Tot dan blijft de
+   job wat hij zonder replay was (elke rij het gat `checkout`, ook met --alle),
+   blijft scripts/performance-debt.js keten, en staat de storm van
+   scripts/beproeving.js in die job in lokaalNiet als dat gat. */
+test('een standaardwaarde speelt de replay pas als de eigenaar D4 verbreedt: performance-debt blijft keten', () => {
+  assert.equal(JR.STANDAARD_MAG, false, 'het besluit is open');
+  const klein = model(invoerTekst());
+  assert.equal(klein.ja, false);
+  assert.equal(klein.soortReden, 'ketenwaarde');
+  assert.match(klein.waarom, /leest inputs\.profile met zijn standaardwaarde .*D4 staat de replay alleen inputs\.candidate en github\.sha toe/);
+  assert.equal(model(invoerTekst(), MET_STANDAARD).ja, true, 'met het besluit zoals de toetsen hierboven');
+  const zonderProfiel = model(invoerTekst().split('\n').filter(r => !/inputs\.profile/.test(r)).join('\n'));
+  assert.equal(zonderProfiel.ja, true, 'de kandidaat alleen valt wel onder D4: ' + zonderProfiel.waarom);
+  const pdModel = echt('performance-debt');
+  assert.equal(pdModel.ja, false);
+  assert.equal(pdModel.soortReden, 'ketenwaarde');
+  assert.match(pdModel.waarom, /^ronde\.yml:\d+ leest inputs\.profile met zijn standaardwaarde/);
+
   const opties = { alle: true, gedekt: new Set(), register: false, voorziening: () => ({ er: true }) };
   const hier = r => r.gat.werkstroom === 'ronde.yml' && r.gat.job === 'performance-debt';
   const rijen = lokaal.plan(opties).filter(hier).sort((a, b) => a.gat.regel - b.gat.regel);
   const regels = W.poorten().filter(g => g.werkstroom === 'ronde.yml' && g.job === 'performance-debt' && g.soort === 'toets').map(g => g.regel);
   assert.deepEqual(rijen.map(r => r.gat.regel), [...new Set(regels)].sort((a, b) => a - b));
   assert.deepEqual(rijen.map(r => r.doel), ['scripts/performance-debt.js', 'scripts/beproeving.js', 'scripts/performance-debt.js']);
-  for (const r of rijen) {
-    assert.equal(r.stand, 'draait', r.gat.regel);
-    assert.deepEqual(r.replay, { reeks: 'ronde.yml#performance-debt', kandidaat: ['github.sha', 'inputs.candidate'], standaard: ['inputs.profile=false'] });
-  }
-  const zonder = lokaal.plan(Object.assign({}, opties, { replay: false })).filter(hier);
-  assert.deepEqual(zonder.map(r => [r.stand, r.oordeel.soortReden, r.reeks]), rijen.map(() => ['niet-lokaal', 'checkout', undefined]), 'zonder replay zoals het was');
+  assert.deepEqual(rijen.map(r => [r.stand, r.oordeel.soortReden, r.reeks, r.replay]), rijen.map(() => ['niet-lokaal', 'checkout', undefined, undefined]),
+    'ook met --alle zoals zonder replay');
   assert.deepEqual(lokaal.plan(Object.assign({}, opties, { alle: false })).filter(hier), [], 'de gewone ronde kent ronde.yml niet');
 
   const uit = require('../scripts/bewijsladder').meet();
   const mech = new Map(uit.sporten.flatMap(s => s.mechanismen).map(m => [m.doel, m]));
-  const pd = mech.get('scripts/performance-debt.js');
-  const eerste = 'ronde.yml:' + rijen[0].gat.regel;
-  assert.equal(pd.lokaal, true);
-  assert.deepEqual(pd.lokaalNiet.map(x => [x.rij, x.soortReden]), [[eerste, 'kandidaat'], [eerste, 'standaard']]);
-  assert.match(pd.lokaalNiet[1].waarom, /^invoer = standaardwaarde; de keten kan de job ook met een andere waarde starten \(inputs\.profile=false in de replay van ronde\.yml#performance-debt/);
+  assert.equal(mech.get('scripts/performance-debt.js').lokaal, false, 'keten tot het besluit');
   const storm = mech.get('scripts/beproeving.js').lokaalNiet.filter(x => x.rij === 'ronde.yml:' + rijen[1].gat.regel);
-  assert.deepEqual(storm.map(x => x.soortReden), ['kandidaat', 'standaard'], 'de storm draait in de replay; geen gat `checkout` meer');
+  assert.deepEqual(storm.map(x => x.soortReden), ['checkout'], 'de storm draait hier niet in de job; geen kandidaat of standaard');
+  assert.ok(uit.sporten.flatMap(s => s.mechanismen).flatMap(m => m.lokaalNiet || []).every(x => x.soortReden !== 'standaard'),
+    'zonder besluit staat nergens een standaardwaarde in lokaalNiet');
 });

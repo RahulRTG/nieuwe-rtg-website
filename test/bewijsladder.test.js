@@ -414,6 +414,18 @@ test('BEWIJSLADDER.json is wat een verse meting zegt (npm run bewijsladder:contr
   assert.equal(r.status, 0, r.stderr + r.stdout);
 });
 
+/* EN HET REGISTER KOMT ALLEEN VAN EEN SCHONE BOOM. Gemeten zoals AFGELEID.json en
+   STEMPELVEILIGHEID.json het meten: de eigenaar roept eisSchoneBoom() aan in zijn
+   code (niet in een zin), en de schrijfregel hangt nog achter --vastleggen. */
+test('BEWIJSLADDER.json wordt alleen op een schone boom vastgelegd', () => {
+  const rij = require('../scripts/afgeleid').meet().find(r => r.naam === 'BEWIJSLADDER.json');
+  assert.equal(rij.eigenaar, 'scripts/bewijsladder.js');
+  assert.equal(rij.grendelt, true, 'scripts/bewijsladder.js legt zijn register vast zonder de schone-boompoort');
+  const sv = require('../scripts/stempelveiligheid').meet().rijen.find(r => r.naam === 'bewijsladder.js');
+  assert.equal(sv.klasse, 'SCHONE_BOOM_VEREIST');
+  assert.equal(sv.achterVlag, sv.schrijfplekken, 'en alleen achter --vastleggen');
+});
+
 /* De deltapoort is hier lokaal alleen in de herleide vorm, en alleen omdat het
    profiel origin/main en een schone checkout heeft. Haal een van beide uit wat
    de Slotsuite eist, en hij is het niet meer: de voorziening ontbreekt, en dan

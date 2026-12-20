@@ -762,10 +762,17 @@ if (require.main === module) {
     t.herleid + ' lokaal alleen in een herleide vorm, ' + t.zonderTrede + ' zonder sport.');
   console.log('  ' + K.dim + 'Er staat met opzet geen samengesteld oordeel onder deze tabel (KEURING.md par. 5).' + K.uit + '\n');
 
+  /* ALLEEN OP EEN SCHONE BOOM (stap 13). --controle houdt dit register nu tegen
+     een verse meting, en een register van een boom met ongecommitte code hoort
+     bij geen commit: dan zakt de controle op de volgende boom, of hij slaagt
+     op een getal dat nergens is vastgelegd. Weigert de poort, dan blijft het
+     oude register staan en zakt de opdracht. RTG_METEN_OP_VUILE_BOOM=1 is de
+     uitgeschreven ontsnapping van scripts/lib/stempel.js. */
   if (argv.includes('--vastleggen')) {
-    const stempel = require('./lib/stempel');
-    const inhoud = registerInhoud(uitslag, stempel.stempel ? stempel.stempel() : undefined);
-    fs.writeFileSync(REGISTER, JSON.stringify(inhoud, null, 2) + '\n');
-    console.log('  BEWIJSLADDER.json geschreven.\n');
+    const { stempel, eisSchoneBoom, magSchrijven } = require('./lib/stempel');
+    if (magSchrijven(eisSchoneBoom('de bewijsladder'), REGISTER)) {
+      fs.writeFileSync(REGISTER, JSON.stringify(registerInhoud(uitslag, stempel()), null, 2) + '\n');
+      console.log('  BEWIJSLADDER.json geschreven.\n');
+    } else process.exitCode = 1;
   }
 }

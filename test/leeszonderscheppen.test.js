@@ -825,18 +825,30 @@ test('kijkplicht: een regel afvinken die er niet is, schept geen kijkplichtlijst
 });
 
 /* -------------------------------------------------------------- vakwerk/pro */
-test('vakwerk: antwoorden op een offerte die er niet is, schept geen offertelijst', () => {
+test('vakwerk: antwoorden op een offerte die er niet is, schept geen offertelijst', async () => {
   const db = { data: {}, capsVan: () => [] };
+  let poorten = 0;
   const v = require('../server/kern/vakwerk/pro')({
     db, save: () => {}, findSupplier: () => ({ code: 'S1', name: 'Zaak', type: 'zzp', services: [] }),
     isVak: () => true, scho: (x, n) => String(x == null ? '' : x).trim().slice(0, n || 200),
     crypto: require('node:crypto'), notify: () => {}, notifySupplier: () => {},
     sseToCustomer: () => {}, sseToSupplier: () => {}, boekingenVoegToe: () => {},
+    // Alleen de domeinbewerker: geen bewijs over publicatie door een echte
+    // opslagpoort, die een bestaande lege collectie in RAM kan teruggeven.
+    boekingsWerk: async (opties, werk, extra) => {
+      assert.equal(opties.actueel(), true); assert.deepEqual(extra, { vakOffertes: 'lijst' });
+      const waarden = { boekingen: [], suppliers: [], vakOffertes: [] };
+      const voor = structuredClone(waarden); poorten++;
+      const uit = werk(waarden);
+      assert.deepEqual(waarden, voor, 'de geweigerde domeinbewerker initialiseert of muteert niets');
+      return uit;
+    },
   });
 
   assert.equal(v.offerteAntwoord('S1', { id: 'x' }).status, 404);
   assert.equal(v.offerteWeiger('S1', { id: 'x' }).status, 404);
-  assert.equal(v.offerteAkkoord('k', { id: 'x' }).status, 404);
+  assert.equal((await v.offerteAkkoord('k', { id: 'x' }, { actueel: () => true })).status, 404);
+  assert.equal(poorten, 1);
   assert.equal(v.offerteIntrek('k', { id: 'x' }).status, 404);
   v.offertesVanLid('k');
   v.offertesVanZaak('S1');
@@ -1103,8 +1115,9 @@ test('oormerk: een oormerk vrijgeven dat er niet is, schept geen collectie', () 
 });
 
 /* ------------------------------------------------------------- vakwerk/pro3 */
-test('vakwerk/pro3: ritmes en wachtlijst lezen schept geen collecties', () => {
+test('vakwerk/pro3: ritmes en wachtlijst lezen schept geen collecties', async () => {
   const db = { data: {} };
+  let poorten = 0;
   const p = require('../server/kern/vakwerk/pro3')({
     db, save: () => {}, notify: () => {}, notifySupplier: () => {},
     sseToCustomer: () => {}, sseToSupplier: () => {}, boekingenVoegToe: () => {},
@@ -1114,12 +1127,23 @@ test('vakwerk/pro3: ritmes en wachtlijst lezen schept geen collecties', () => {
       ? { code: 'S1', name: 'Kapper', services: [{ id: 'd1', name: 'Knippen', price: 30, duurMin: 30 }] }
       : null),
     isVak: () => true,
+    // Dezelfde begrensde modulefixture als de offerte hierboven; geen
+    // nabootsing van de fysieke opslag- of publicatiecontracten.
+    boekingsWerk: async (opties, werk, extra) => {
+      assert.equal(opties.actueel(), true); assert.deepEqual(extra, { vakRitmes: 'lijst' });
+      const waarden = { boekingen: [], suppliers: [], vakRitmes: [] };
+      const voor = structuredClone(waarden); poorten++;
+      const uit = werk(waarden);
+      assert.deepEqual(waarden, voor, 'de geweigerde domeinbewerker initialiseert of muteert niets');
+      return uit;
+    },
   });
 
   p.ritmesVanLid('k');
   p.ritmesVanZaak('S1');
   p.wachtVanZaak('S1');
-  assert.equal(p.ritmeStop({ key: 'k' }, 'geen-id').status, 404);
+  assert.equal((await p.ritmeStop({ key: 'k' }, 'geen-id', { actueel: () => true })).status, 404);
+  assert.equal(poorten, 1);
   assert.equal(p.wachtUitnodig('S1', { id: 'geen-id' }).status, 404);
   geenMeubilair(db, 'vakRitmes', 'vijf paden zonder ritmes');
   geenMeubilair(db, 'vakWachtlijst', 'en zonder wachtlijst');

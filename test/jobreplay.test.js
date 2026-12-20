@@ -59,10 +59,15 @@ function wegwerpRepo() {
   return { repo, git, toestand, weg: () => fs.rmSync(repo, { recursive: true, force: true }) };
 }
 const geenRunner = () => ({ er: true });
+/* De map van een replay blijft na afloop staan (logs en artefacten); deze
+   toetsen ruimen hun mappen op, ook als een bewering zakt. */
+const mappen = [];
+test.after(() => { for (const m of mappen) fs.rmSync(m, { recursive: true, force: true }); });
 function speel(tekst, repo, extra) {
   const m = model(tekst);
   assert.equal(m.ja, true, 'de fixture hoort herspeelbaar te zijn: ' + m.waarom);
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-replay-'));
+  mappen.push(map);
   return { m, map, uit: JR.speel(m, Object.assign({ wortel: repo, map, voorziening: geenRunner }, extra || {})) };
 }
 const lees = (map, index, rel) => fs.readFileSync(path.join(map, 'artefacten', String(index), rel), 'utf8');
@@ -247,7 +252,6 @@ test('het script is het run-blok uit de YAML, met alleen de herleide atomen inge
     assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'success', 'success']);
     assert.equal(lees(map, 2, 'k.txt'), sha + '\n' + sha + ' ' + process.env.HOME + ' ' + werkruimte + '\n');
     assert.equal(uit.sha, sha);
-    fs.rmSync(map, { recursive: true, force: true });
   } finally { weg(); }
 });
 
@@ -282,7 +286,6 @@ test('steps.*.outcome en toJSON(steps) komen uit echte exitcodes', () => {
     assert.equal(lees(map, 9, 'een.txt'), 'skipped\n');
     assert.equal(fs.existsSync(path.join(map, 'artefacten', '9', 'geraakt.txt')), false, 'de overgeslagen stap liep niet');
     assert.equal(uit.conclusie, 'failure');
-    fs.rmSync(map, { recursive: true, force: true });
   } finally { weg(); }
 });
 
@@ -311,7 +314,6 @@ test('de replay draait op HEAD zonder vuil werk en lekt niets naar de repo', () 
     assert.equal(fs.existsSync(path.join(repo, 'nieuw.txt')), false);
     assert.deepEqual(fs.readdirSync(path.join(repo, '.release')), ['oud.json']);
     assert.equal(fs.existsSync(path.join(map, 'werkruimte')), false, 'de wegwerpwerkboom is weg');
-    fs.rmSync(map, { recursive: true, force: true });
   } finally { weg(); }
 });
 
@@ -328,7 +330,6 @@ test('een kind krijgt nooit CI, GITHUB_* of RUNNER_*, ook niet uit de shell', ()
     for (const n of Object.keys(env)) assert.doesNotMatch(n, /^(?:CI|GITHUB_.*|RUNNER_.*)$/, n);
     assert.equal(env.CANDIDATE_SHA, git('rev-parse', 'HEAD'), 'de kandidaat is HEAD');
     assert.equal(env.EIGEN, 'ja');
-    fs.rmSync(map, { recursive: true, force: true });
   } finally {
     for (const [n, v] of Object.entries(was)) if (v === undefined) delete process.env[n]; else process.env[n] = v;
     weg();
@@ -349,7 +350,6 @@ test('de shell en de werkmap van de job gelden, en een tijdslimiet annuleert de 
     assert.deepEqual(per, { standaard: 'success', bash: 'failure', werkmap: 'success', node: 'success', slaap: 'cancelled', daarna: 'cancelled' });
     assert.ok(uit.stappen.find(s => s.id === 'slaap').ms < 20000, 'de limiet van de job breekt de stap af');
     assert.equal(uit.conclusie, 'cancelled');
-    fs.rmSync(map, { recursive: true, force: true });
   } finally { weg(); }
 });
 
@@ -360,7 +360,6 @@ test('een andere nodeversie dan de keten zet, laat de job zakken en de rest over
     const { map, uit } = speel(tekst, repo);
     assert.deepEqual(uit.stappen.map(s => s.outcome), ['success', 'failure', 'skipped']);
     assert.match(uit.stappen[1].melding, /de keten zet 1\.2\.3/);
-    fs.rmSync(map, { recursive: true, force: true });
   } finally { weg(); }
 });
 

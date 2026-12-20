@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-18T06:41:15.467Z",
-    "commit": "14c58452",
+    "op": "2026-12-20T03:21:22.556Z",
+    "commit": "b0f83d22",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -1788,6 +1788,11 @@
       "operator": "===->!==#0",
       "gezakt": 4,
       "geprobeerd": 1
+    },
+    "audit-haakpunten.test.js": {
+      "soort": "server",
+      "staat": "overleefd",
+      "operator": "liegpoort /api/"
     },
     "audit-sqlite-weerbaar.test.js": {
       "soort": "puur",

@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-20T08:24:48.325Z",
-    "commit": "b48ba1f958e9807456bd7434a304d6818ab59b76",
+    "op": "2026-12-20T09:02:26.054Z",
+    "commit": "ca2ba4b7f608c22d6e93ae004e6cf5ff50efb0a3",
     "broncommit": null,
-    "routesToen": 5657
+    "routesToen": 5658
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 15,
+    "aantalBestanden": 16,
     "bestanden": [
       {
         "pad": "draaiboek-route-observations.log",
@@ -35,6 +35,11 @@
         "pad": "marketing-route-observations.log",
         "bytes": 1739,
         "sha256": "af739177d0daa5a8c6ba6103242d785f1eba0b2888648478d00a39c7880e250f"
+      },
+      {
+        "pad": "marketing-analyse-route-observations.log",
+        "bytes": 2740,
+        "sha256": "86f980c7b132b934fdab4004d5da61d22189e4357cdd14a150fed7846e7a9667"
       },
       {
         "pad": "routejournaal.log",
@@ -4827,6 +4832,7 @@
     "POST /api/supplier/marina/service/status",
     "POST /api/supplier/marina/vertrek",
     "POST /api/supplier/marketing/agent",
+    "POST /api/supplier/marketing/analyse",
     "POST /api/supplier/marketing/balie",
     "POST /api/supplier/marketing/balie/beslis",
     "POST /api/supplier/marketing/balie/voorstel",

@@ -670,6 +670,9 @@ function plan(opties) {
   });
   ordenen();
   if (herzie(uit)) ordenen();
+  /* Ziet de rij public/dist? Alleen als een eerdere stap van zijn job bouwt
+     (scripts/lib/bouwsel.js); voerUit zet het bouwsel daarnaar. */
+  for (const r of uit) r.bouwVooraf = require('./lib/bouwsel').bouwtVooraf(r.gat, alles);
   return uit;
 }
 
@@ -890,48 +893,53 @@ function voerUit(rijen, opties) {
   const replays = new Map();
   let gezakt = 0, gedraaid = 0;
   let werkstroom = null;
-  for (const rij of rijen) {
-    if (rij.gat.werkstroom !== werkstroom) {
-      werkstroom = rij.gat.werkstroom;
-      log('\n' + K.vet + werkstroom + K.uit);
+  /* public/dist zoals de job van de rij het ziet (scripts/lib/bouwsel.js). */
+  const bouwsel = require('./lib/bouwsel').perRij(path.join(o.wortel || WORTEL, 'public', 'dist'));
+  try {
+    for (const rij of rijen) {
+      if (rij.gat.werkstroom !== werkstroom) {
+        werkstroom = rij.gat.werkstroom;
+        log('\n' + K.vet + werkstroom + K.uit);
+      }
+      if (rij.stand !== 'draait') {
+        log('  ' + rij.naam.padEnd(26) +
+          (rij.stand === 'gedekt' ? K.dim + 'gedekt door de gewone ronde'
+            : rij.stand === 'dubbel' ? K.dim + 'staat hier al in'
+              : K.geel + 'NIET GEDRAAID') + K.uit +
+          K.dim + '  ' + (rij.waarom || '') + K.uit);
+        continue;
+      }
+      if (rij.reeks) {
+        const r = herspeeld(rij, rijen, replays, Object.assign({}, o, { log }));
+        gezakt += r.gezakt; gedraaid += r.gedraaid;
+        continue;
+      }
+      /* De boom kan in deze ronde zelf vuil zijn geworden: een eerdere poort schreef
+         een register. Een poort die een schone boom vraagt, kijkt daarom vlak
+         voor hij draait opnieuw. */
+      const nuVuil = (rij.gat.voorzieningen || []).filter(v => v === 'schone-checkout' || v === 'schone-werkboom')
+        .map(v => module.exports.voorzieningStaat(v, rij.gat, true, o.wortel)).filter(s => !s.er);
+      if (nuVuil.length) {
+        rij.stand = 'voorziening';
+        rij.waarom = 'deze ronde maakte de boom vuil: ' + nuVuil.map(s => s.hoe).join('; ');
+        log('  ' + rij.naam.padEnd(26) + K.geel + 'NIET GEDRAAID' + K.uit + K.dim + '  ' + rij.waarom + K.uit);
+        // Wat op deze rij leunde (een tweeling, een lezer later in de job), draait nu ook niet.
+        herzie(rijen, vast);
+        continue;
+      }
+      schrijf('  ' + rij.naam.padEnd(26));
+      vast.add(rij);
+      let r;
+      try { bouwsel.voor(rij.bouwVooraf); r = doe(rij, o.wortel); } finally { bouwsel.na(); }
+      gedraaid++;
+      boek.poorten[rij.sleutel] = { ms: r.ms, uitslag: r.ok ? 'staat' : 'gezakt', gemeten: new Date().toISOString(), opdracht: rij.opdracht };
+      log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + vormTekst(rij) + K.uit);
+      if (!r.ok) {
+        gezakt++;
+        log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
+      }
     }
-    if (rij.stand !== 'draait') {
-      log('  ' + rij.naam.padEnd(26) +
-        (rij.stand === 'gedekt' ? K.dim + 'gedekt door de gewone ronde'
-          : rij.stand === 'dubbel' ? K.dim + 'staat hier al in'
-            : K.geel + 'NIET GEDRAAID') + K.uit +
-        K.dim + '  ' + (rij.waarom || '') + K.uit);
-      continue;
-    }
-    if (rij.reeks) {
-      const r = herspeeld(rij, rijen, replays, Object.assign({}, o, { log }));
-      gezakt += r.gezakt; gedraaid += r.gedraaid;
-      continue;
-    }
-    /* De boom kan in deze ronde zelf vuil zijn geworden: een eerdere poort schreef
-       een register. Een poort die een schone boom vraagt, kijkt daarom vlak
-       voor hij draait opnieuw. */
-    const nuVuil = (rij.gat.voorzieningen || []).filter(v => v === 'schone-checkout' || v === 'schone-werkboom')
-      .map(v => module.exports.voorzieningStaat(v, rij.gat, true, o.wortel)).filter(s => !s.er);
-    if (nuVuil.length) {
-      rij.stand = 'voorziening';
-      rij.waarom = 'deze ronde maakte de boom vuil: ' + nuVuil.map(s => s.hoe).join('; ');
-      log('  ' + rij.naam.padEnd(26) + K.geel + 'NIET GEDRAAID' + K.uit + K.dim + '  ' + rij.waarom + K.uit);
-      // Wat op deze rij leunde (een tweeling, een lezer later in de job), draait nu ook niet.
-      herzie(rijen, vast);
-      continue;
-    }
-    schrijf('  ' + rij.naam.padEnd(26));
-    vast.add(rij);
-    const r = doe(rij, o.wortel);
-    gedraaid++;
-    boek.poorten[rij.sleutel] = { ms: r.ms, uitslag: r.ok ? 'staat' : 'gezakt', gemeten: new Date().toISOString(), opdracht: rij.opdracht };
-    log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + vormTekst(rij) + K.uit);
-    if (!r.ok) {
-      gezakt++;
-      log(K.dim + staart(r.uit, 14).split('\n').map(s => '    ' + s).join('\n') + K.uit);
-    }
-  }
+  } finally { bouwsel.klaar(); }
   return { gezakt, gedraaid, boek };
 }
 

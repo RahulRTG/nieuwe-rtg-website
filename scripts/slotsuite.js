@@ -1062,25 +1062,11 @@ async function draai(cmd, args, extraEnv, werkmap, grens) {
    die gelijkAan een rij van de keten is, en na die laag komt het terug, zoals
    een laag zonder merk (de keten, de beproeving) het ziet. Wat een stap zelf
    in public/dist schrijft, gaat voor de volgende stap ook opzij: in de keten
-   heeft elk been een eigen checkout. */
+   heeft elk been een eigen checkout. De rijen die de laag keten speelt
+   (scripts/ci-lokaal.js) krijgen het per rij, alleen na een bouw in hun eigen
+   job (scripts/lib/bouwsel.js). */
 const BOUWSEL = path.join(WORTEL, 'public', 'dist');
-function verhuis(van, naar) {
-  fs.mkdirSync(path.dirname(naar), { recursive: true });
-  try { fs.renameSync(van, naar); } catch (e) {
-    if (e.code !== 'EXDEV') throw e;
-    fs.cpSync(van, naar, { recursive: true });
-    fs.rmSync(van, { recursive: true, force: true });
-  }
-}
-function bouwselOpzij(pad, ronde) {
-  let n = 0, opzij = null;
-  const weg = () => { if (fs.existsSync(pad)) verhuis(pad, path.join(ronde, 'bouwsel', 'van-stap-' + (++n))); };
-  return {
-    opzij() { if (fs.existsSync(pad)) { opzij = path.join(ronde, 'bouwsel', 'van-de-bouw'); verhuis(pad, opzij); } },
-    weg,
-    terug() { weg(); if (opzij) { verhuis(opzij, pad); opzij = null; } }
-  };
-}
+const bouwselOpzij = require('./lib/bouwsel').opzij;
 
 /* Een vingerafdruk over alles wat de bouw schrijft: de samengeplakte bundels,
    het geminificeerde bouwsel en de service-workers. Verandert die door een

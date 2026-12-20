@@ -2015,3 +2015,48 @@ test('de voorziening browser is de Chromium van de playwright uit de lockfile, e
     assert.equal(staat(wortel('leeg', { lock: '1.66.0', heeft: null, binary: false })).er, false, 'geen playwright in node_modules');
   } finally { fs.rmSync(basis, { recursive: true, force: true }); }
 });
+
+/* HET BOUWSEL HOORT BIJ DE JOB DIE BOUWT (herstelronde 4). De laag bouw van de
+   Slotsuite draait scripts/build.js voor de laag keten, en public/dist staat in
+   .gitignore. Een job van de keten begint op een verse checkout: hij ziet
+   public/dist alleen als een eerdere stap van dezelfde job bouwt (ci.yml#norm).
+   Hier zag elke rij die hier draait het bouwsel van de Slotsuite, ook de
+   schermtoetsen van desktop-standard.yml, en daar levert statischGzip dan het
+   verkleinde bouwsel in plaats van de bron. Nu ziet een rij het alleen als zijn
+   job eerder bouwt, en wat een rij erin schrijft, blijft niet staan. */
+test('een rij ziet public/dist alleen als zijn job eerder bouwt, en wat een rij erin schrijft blijft niet staan', () => {
+  const wortel = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bouwsel-wortel-'));
+  const map = fixtureMap({ 'bouw.yml': ['on:', '  push:', 'jobs:',
+    '  bouwt:', '    steps:', '      - run: node scripts/check.js', '      - run: npm run build', '      - run: node scripts/ci-keten.js',
+    '  kaal:', '    steps:', '      - run: node scripts/ast-scan.js'] });
+  const dist = path.join(wortel, 'public', 'dist');
+  const inhoud = () => fs.existsSync(dist) ? fs.readdirSync(path.join(dist, 'min')).sort().join(',') : null;
+  try {
+    fs.mkdirSync(path.join(dist, 'min'), { recursive: true });
+    fs.writeFileSync(path.join(dist, 'min', 'a.js'), 'van de bouw');
+    const rijen = lokaal.plan({ map, alle: true, replay: false, gedekt: new Set(), register: false, wortel, voorziening: () => ({ er: true }) });
+    assert.deepEqual(rijen.map(r => r.gat.job + ':' + r.doel + ':' + r.stand + ':' + r.bouwVooraf).sort(), [
+      'bouwt:scripts/build.js:draait:false', 'bouwt:scripts/check.js:draait:false',
+      'bouwt:scripts/ci-keten.js:draait:true', 'kaal:scripts/ast-scan.js:draait:false']);
+    const zag = {};
+    const uit = lokaal.voerUit(rijen, { wortel, log: () => {}, draai: (rij, w) => {
+      assert.equal(w, wortel);
+      zag[rij.doel] = inhoud();
+      fs.mkdirSync(path.join(dist, 'min'), { recursive: true });
+      fs.writeFileSync(path.join(dist, 'min', 'van-' + path.basename(rij.doel)), 'x');
+      return { ok: true, code: 0, uit: '', ms: 1 };
+    } });
+    assert.equal(uit.gedraaid, 4);
+    assert.deepEqual(zag, { 'scripts/check.js': null, 'scripts/build.js': null, 'scripts/ci-keten.js': 'a.js', 'scripts/ast-scan.js': null },
+      'alleen de rij na de bouw in zijn eigen job ziet het bouwsel, en geen rij ziet wat een andere schreef');
+    assert.equal(inhoud(), 'a.js', 'na de ronde staat het bouwsel van de bouw er weer, en niets anders');
+    assert.equal(fs.readFileSync(path.join(dist, 'min', 'a.js'), 'utf8'), 'van de bouw');
+    assert.throws(() => lokaal.voerUit(rijen, { wortel, log: () => {}, draai: () => { throw new Error('stuk'); } }), /stuk/);
+    assert.equal(inhoud(), 'a.js', 'ook als een rij omvalt');
+    assert.ok(!fs.readdirSync(os.tmpdir()).some(n => n.startsWith('rtg-bouwsel-') && !n.startsWith('rtg-bouwsel-wortel-') &&
+      fs.existsSync(path.join(os.tmpdir(), n, 'dist'))), 'er blijft geen bouwsel opzij staan');
+  } finally {
+    fs.rmSync(wortel, { recursive: true, force: true });
+    fs.rmSync(map, { recursive: true, force: true });
+  }
+});

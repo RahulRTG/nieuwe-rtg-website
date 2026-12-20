@@ -380,10 +380,11 @@ test('de ladder: de dekkingsvloer telt als lokaal, zonder iets van de keten te m
   const uit = ladder.meet();
   const m = uit.sporten.flatMap(x => x.mechanismen).find(x => x.doel === 'scripts/dekkingsvloer.js');
   assert.equal(m.lokaal, true, 'de vloer draait in de Slotsuite');
-  assert.equal(m.lokaalNiet, undefined, 'en mist daar niets van de keten');
+  assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij.split(':')[0], x.soortReden]), [['ci.yml', 'checkout']],
+    'en mist daar niets van de keten, behalve dat test-volledig ondiep uitcheckt (herstelronde 4)');
   const zonder = ladder.meet({ lagen: LAGEN.map(l => l.id !== 'tests' ? l : Object.assign({}, l, { stappen: l.stappen.filter(x => x[0] !== 'dekkingsvloer') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1, 'zonder de stap is de vloer weer van de keten, en alleen hij');
-  assert.equal(zonder.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen);
+  assert.equal(zonder.telling.deelsLokaalRijen, uit.telling.deelsLokaalRijen - 1, 'zonder de stap ook geen rij met een ondiepe checkout');
   assert.equal(uit.telling.zonderTrede, zonder.telling.zonderTrede, 'ophalen en hernoemen zijn geen mechanisme');
   const merkloos = ladder.meet({ lagen: LAGEN.map(l => l.id !== 'tests' ? l : Object.assign({}, l, { stappen: l.stappen.map(x => x[0] === 'dekkingsvloer' ? x.slice(0, 2) : x) })) });
   const mm = merkloos.sporten.flatMap(x => x.mechanismen).find(x => x.doel === 'scripts/dekkingsvloer.js');

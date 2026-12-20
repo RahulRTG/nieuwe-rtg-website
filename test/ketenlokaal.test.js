@@ -689,7 +689,8 @@ test('de lokale keten en de ladder: de a11y-benen blijven gedekt, en het oordeel
   const m = require('../scripts/bewijsladder').meet().sporten.flatMap(s => s.mechanismen)
     .find(x => x.doel === 'scripts/a11y-oordeel.js');
   assert.equal(m.lokaal, true, 'het oordeel draait in de Slotsuite');
-  assert.equal(m.lokaalNiet, undefined, 'en het mist daar niets van de keten');
+  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), ['checkout'],
+    'en het mist daar niets van de keten, behalve dat zijn job ondiep uitcheckt (herstelronde 4)');
 });
 
 /* DE SCHERMTOETSEN EN HUN OORDEEL IN DE VORM VAN DE KETEN (stap 6). In ci.yml
@@ -875,9 +876,11 @@ test('de lokale keten en de ladder: de schermtoetsen gedekt, en hun oordeel telt
   const uit = ladder.meet();
   const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
   assert.equal(m('scripts/schermen.js').lokaal, true, 'het oordeel draait in de Slotsuite');
-  assert.equal(m('scripts/schermen.js').lokaalNiet, undefined, 'en het mist daar niets van de keten');
-  assert.deepEqual(m('scripts/e2e.js').lokaalNiet.map(x => [x.rij, x.soortReden]), wacht.map(r => ['wacht.yml:' + r.gat.regel, 'andere-vorm']),
-    'de schermtoetsen missen lokaal alleen de volle ronde van wacht.yml');
+  assert.deepEqual(m('scripts/schermen.js').lokaalNiet.map(x => [x.rij, x.soortReden]), [['ci.yml:' + oordeel[0].gat.regel, 'checkout']],
+    'en het mist daar niets van de keten, behalve dat zijn job ondiep uitcheckt');
+  assert.deepEqual(m('scripts/e2e.js').lokaalNiet.map(x => [x.rij, x.soortReden]), wacht.map(r => ['wacht.yml:' + r.gat.regel, 'andere-vorm'])
+    .concat([...new Set(inCi.map(r => 'ci.yml:' + r.gat.regel))].map(p => [p, 'checkout'])),
+    'de schermtoetsen missen lokaal de volle ronde van wacht.yml, en de job schermen checkt ondiep uit');
   /* Zonder de schermlaag draait de lokale keten de schermtoetsen weer zelf, en
      telt alleen het oordeel weer als keten: de daling komt van precies dat. */
   const zonder = ladder.meet({ lagen: LAGEN.filter(l => l !== laag) });
@@ -1151,9 +1154,10 @@ test('de lokale keten en de ladder: dekking en attributie tellen als lokaal, en 
   const m = doel => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === doel);
   assert.equal(m('scripts/dekking.js').lokaal, true, 'de dekking draait in de Slotsuite');
   assert.equal(m('scripts/attributie.js').lokaal, true, 'de attributie ook');
-  assert.equal(m('scripts/attributie.js').lokaalNiet, undefined, 'en die mist daar niets van de keten');
-  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.map(x => [x.rij.split(':')[0], x.soortReden]), [['ronde.yml', 'ketenwaarde']],
-    'de dekking mist lokaal de vorm van ronde.yml, en niet die van ci.yml');
+  assert.deepEqual((m('scripts/attributie.js').lokaalNiet || []).map(x => x.soortReden), ['checkout'],
+    'en die mist daar niets van de keten, behalve dat de job dekking ondiep uitcheckt (herstelronde 4)');
+  assert.deepEqual(m('scripts/dekking.js').lokaalNiet.map(x => [x.rij.split(':')[0], x.soortReden]), [['ronde.yml', 'ketenwaarde'], ['ci.yml', 'checkout']],
+    'de dekking mist lokaal de vorm van ronde.yml, en van die van ci.yml alleen de ondiepe checkout van de job dekking');
   const zonder = ladder.meet({ lagen: LAGEN.map(l => l !== laag ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] === 'veranderbereik') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 2);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
@@ -1327,7 +1331,8 @@ test('de lokale keten en de ladder: het veranderbereik telt als lokaal', () => {
   const uit = ladder.meet();
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/veranderbereik.js');
   assert.equal(m.lokaal, true, 'het veranderbereik draait in de Slotsuite');
-  assert.equal(m.lokaalNiet, undefined, 'en mist daar niets van de keten');
+  assert.deepEqual((m.lokaalNiet || []).map(x => x.soortReden), ['checkout'],
+    'en mist daar niets van de keten, behalve dat de job dekking ondiep uitcheckt (herstelronde 4)');
   const zonder = ladder.meet({ lagen: LAGEN.map(l => l.id !== 'dekking' ? l : Object.assign({}, l, { stappen: l.stappen.filter(s => s[0] !== 'veranderbereik') })) });
   assert.equal(zonder.telling.alleenKeten, uit.telling.alleenKeten + 1);
   const keten = u => u.sporten.flatMap(s => s.mechanismen).filter(x => !x.lokaal).map(x => x.doel);
@@ -1534,6 +1539,26 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
   }
   for (const g of kwal.lokaalGrens(WORTEL, { afbouw: true }))
     zet('scripts/kwalificatie.js', rijen.filter(r => image(r) && r.gat.opdracht === g.opdracht).map(r => r.gat.werkstroom + ':' + r.gat.regel)[0] + ' ' + g.opdracht);
+  /* En een rij die hier draait (het plan buiten een replay, de Slotsuite, of
+     een laag met het merk van de rij) terwijl zijn job in de keten ondiep
+     uitcheckt: hier ziet hij de hele geschiedenis. Per regel een keer
+     (herstelronde 4). */
+  const docs = new Map(require('../scripts/lib/werkstroom').werkstromen().map(w => [w.bestand, w.doc]));
+  const diepte = g => {
+    const job = ((docs.get(g.werkstroom) || {}).jobs || {})[g.job];
+    const co = job && (job.steps || []).find(st => /^actions\/checkout@/.test(String(st.uses || '')) && !(st.with || {}).repository && !(st.with || {}).path);
+    return co ? String((co.with || {})['fetch-depth'] === undefined ? 1 : co.with['fetch-depth']) : null;
+  };
+  const ondiep = new Set();
+  for (const r of rijen) {
+    const plek = r.gat.werkstroom + ':' + r.gat.regel;
+    const hier = r.stand === 'gedekt' || (r.stand === 'draait' && !r.replay) || (['niet-lokaal', 'voorziening'].includes(r.stand) && gelijk.has(plek + ' ' + r.doel));
+    if (!(mech.get(r.doel) || {}).lokaal || !hier || image(r) || ondiep.has(r.doel + ' ' + plek)) continue;
+    const d = diepte(r.gat);
+    if (d === null || d === '0') continue;
+    ondiep.add(r.doel + ' ' + plek);
+    zet(r.doel, plek + ' ' + r.gat.opdracht);
+  }
   /* En een rij die hier in een herspeelde job draait (scripts/lib/jobreplay.js)
      op een kandidaat die hier HEAD is: per doel en per job een keer. */
   const reeksen = new Set();
@@ -1564,10 +1589,15 @@ test('de bewijsladder: lokaalNiet is elke rij die hier niet draait bij een lokaa
      missen niets. */
   const rij = doel => (mech.get(doel).lokaalNiet || []).map(x => x.rij.replace(/:\d+$/, '') + ' ' + x.soortReden);
   assert.deepEqual(rij('scripts/toetsroutes.js'), ['ci.yml artefact']);
-  assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde']);
-  assert.deepEqual(rij('scripts/test-runner.js'), ['ronde.yml ketenwaarde']);
-  for (const doel of ['scripts/a11y-oordeel.js', 'scripts/schermen.js', 'scripts/attributie.js', 'scripts/veranderbereik.js', 'scripts/pgtoetsen.js'])
-    assert.deepEqual(rij(doel), [], doel);
+  /* Sinds herstelronde 4 ook de checkout: de jobs dekking, zware, a11y-oordeel,
+     schermen-oordeel en de dekking van ci.yml checken ondiep uit, en de
+     Slotsuite draait hun benen in de werkboom met de hele geschiedenis. De
+     PostgreSQL-toetsen staan in een job met fetch-depth 0. */
+  assert.deepEqual(rij('scripts/dekking.js'), ['ronde.yml ketenwaarde', 'ci.yml checkout']);
+  assert.deepEqual(rij('scripts/test-runner.js'), ['ronde.yml ketenwaarde', 'ci.yml checkout']);
+  for (const doel of ['scripts/a11y-oordeel.js', 'scripts/schermen.js', 'scripts/attributie.js', 'scripts/veranderbereik.js'])
+    assert.deepEqual(rij(doel), ['ci.yml checkout'], doel);
+  assert.deepEqual(rij('scripts/pgtoetsen.js'), []);
   /* En zonder de merken van de Slotsuite staan hun rijen er weer bij: een rij
      verlaat lokaalNiet alleen met een lokale rij of een stap in dezelfde vorm. */
   const kaal = ladder.meet({ lagen: LAGEN.map(l => Object.assign({}, l, l.stappen ? { stappen: l.stappen.map(s => s.slice(0, 2)) } : {})) });

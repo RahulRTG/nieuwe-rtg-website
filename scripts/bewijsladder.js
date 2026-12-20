@@ -415,8 +415,29 @@ function standVan(mechanismen) {
    eigenaar nog niet besliste (STANDAARD_MAG in scripts/lib/jobreplay.js), en
    zo'n job blijft keten. Besluit hij het wel, dan staat de invoer per
    mechanisme en per job een keer in lokaalNiet, soort `standaard`, met zijn
-   waarde: de keten kan met een andere waarde starten. */
+   waarde: de keten kan met een andere waarde starten.
+
+   EN DE CHECKOUT (herstelronde 4). Zonder fetch-depth, of met een getal,
+   haalt actions/checkout in de keten alleen de laatste commit(s) op, zonder
+   tags. Een rij die hier draait (`draait`, `gedekt` door de Slotsuite, of in
+   zijn vorm door een laag met het merk van zijn rij), draait in de werkboom
+   met de hele geschiedenis: een script dat die leest, ziet hier meer. Zo'n
+   rij staat in lokaalNiet, soort `checkout`. Een replay maakt de checkout
+   zoals de keten, en staat er niet in; de route van de kwalificatie speelt
+   een job die zelf de hele geschiedenis uitcheckt. */
 const NIET_HIER = ['niet-lokaal', 'voorziening'];
+
+/* De diepte van de checkout van deze repo in de job van een rij: 0 is de hele
+   geschiedenis, null is geen checkout (of geen job die hier te lezen is). */
+function checkoutVan(gat, werkstromen) {
+  const ws = werkstromen.find(w => w.bestand === gat.werkstroom);
+  const job = ws && ws.doc && ws.doc.jobs && gat.job ? ws.doc.jobs[gat.job] : null;
+  const stap = job && (job.steps || []).find(s => s && /^actions\/checkout@/.test(String(s.uses || '')) &&
+    !(s.with || {}).repository && !(s.with || {}).path);
+  if (!stap) return null;
+  const d = (stap.with || {})['fetch-depth'];
+  return d === undefined ? '1' : String(d).trim();
+}
 const DEELS_LOKAAL = {
   'scripts/kwalificatie.js': route => ({ werkstroom: 'release-image.yml', job: 'image',
     grens: require('./kwalificatie').lokaalGrens(WORTEL, { afbouw: !!(route && route.afbouw) }) })
@@ -451,7 +472,7 @@ function gelijkvormVan(lagen) {
   }
   return uit;
 }
-function lokaalNietVan(doel, lokaal, rijen, gelijk, route) {
+function lokaalNietVan(doel, lokaal, rijen, gelijk, route, werkstromen) {
   if (!lokaal) return [];
   const eigen = DEELS_LOKAAL[doel] ? DEELS_LOKAAL[doel](route) : null;
   const plek = r => r.gat.werkstroom + ':' + r.gat.regel;
@@ -462,6 +483,20 @@ function lokaalNietVan(doel, lokaal, rijen, gelijk, route) {
   for (const g of eigen ? eigen.grens : []) {
     const r = rijen.find(x => x.doel === doel && vanEigen(x) && x.gat.opdracht === g.opdracht);
     uit.push(Object.assign({ rij: r ? plek(r) : eigen.werkstroom }, g));
+  }
+  /* Hier draait een rij als het plan hem draait (niet in een replay), als de
+     Slotsuite hem dekt, of als een laag hem in zijn vorm draait (het merk).
+     Een keer per regel van de YAML: de benen van een matrix zijn dezelfde rij. */
+  const hier = r => r.stand === 'gedekt' || (r.stand === 'draait' && !r.replay) || (NIET_HIER.includes(r.stand) && gelijk.has(plek(r) + ' ' + doel));
+  const ondiep = new Set();
+  for (const r of rijen) {
+    if (r.doel !== doel || !hier(r) || vanEigen(r) || ondiep.has(plek(r))) continue;
+    const d = checkoutVan(r.gat, werkstromen || []);
+    if (d === null || d === '0') continue;
+    ondiep.add(plek(r));
+    uit.push({ rij: plek(r), stap: r.gat.stap, opdracht: r.gat.opdracht, soortReden: 'checkout',
+      waarom: 'ondiepe checkout: de keten haalt in deze job alleen ' + (d === '1' ? 'de commit' : /^\d+$/.test(d) ? 'de laatste ' + d + ' commits' : 'een diepte die een expressie is') +
+        ' op (fetch-depth ' + d + ', zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis' });
   }
   const reeksen = new Set();
   for (const r of rijen) {
@@ -540,6 +575,7 @@ function meet(opties) {
   }
   const gelijk = gelijkvormVan(lagen);
   const route = kwalificatieRoute(lagen);
+  const werkstromen = W.werkstromen();
   for (const d of route ? route.doelen : []) { lokaalBereikbaar.add(d); onherleid.add(d); }
   for (const g of route ? route.gelijk : []) gelijk.add(g);
   for (const r of keten.values()) if (lokaalBereikbaar.has(r.doel)) r.lokaal = true;
@@ -555,7 +591,7 @@ function meet(opties) {
       const m = { doel: r.doel, lokaal: !!r.lokaal, keten: [...r.keten].sort(),
         aanleiding: [...r.aanleiding].sort(), register: bewijs.register, stempel: bewijs.stempel, grond: bewijs.grond };
       if ((bewijs.verouderdTegen || []).length) m.verouderdTegen = bewijs.verouderdTegen;
-      const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk, route);
+      const niet = lokaalNietVan(r.doel, !!r.lokaal, rijen, gelijk, route, werkstromen);
       if (niet.length) m.lokaalNiet = niet;
       if (r.lokaal && herleidingen.has(r.doel)) {
         m.herleiding = herleidingen.get(r.doel);
@@ -598,7 +634,8 @@ function meet(opties) {
       'oordeelt niet: waarom een mechanisme hier niet draait (een artefact uit een andere job, een geheim, een waarde van de runner, ' +
       'een ander platform), staat per rij in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle) en niet hier. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`, afgeleid uit het plan van de lokale keten: ' +
-      'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait. `deelsLokaalRijen` telt die rijen; ' +
+      'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait, en elke rij die hier met de hele ' +
+      'geschiedenis draait terwijl zijn job in de keten ondiep uitcheckt (soort `checkout`). `deelsLokaalRijen` telt die rijen; ' +
       'dat een rij er niet staat, zegt alleen dat het plan en de Slotsuite hem hier draaien, niet dat de uitslag gelijk is. `herleid` telt de mechanismen die ' +
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
       'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Een job die scripts/ci-lokaal.js met --alle ' +

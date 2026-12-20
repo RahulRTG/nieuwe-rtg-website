@@ -225,6 +225,35 @@ test('lokaalNiet: elke rij die hier niet draait bij een lokaal doel, min wat een
   assert.equal(zonder.telling.deelsLokaalRijen, 3);
 });
 
+/* DE CHECKOUT VAN DE JOB (herstelronde 4). Zonder fetch-depth, of met een
+   getal, haalt actions/checkout in de keten alleen de laatste commit(s) op. Een
+   rij die hier draait (`draait`, of `gedekt` door een laag van de Slotsuite),
+   draait in de werkboom met de hele geschiedenis: een script dat die leest,
+   ziet hier meer dan in de keten. Een replay maakt de checkout zoals de keten
+   (scripts/lib/jobreplay.js) en staat er dus niet in. */
+test('lokaalNiet: een rij die hier met de hele geschiedenis draait en in de keten na een ondiepe checkout, staat erin', t => {
+  const W = require('../scripts/lib/werkstroom');
+  const job = (naam, diepte, regel) => ['  ' + naam + ':', '    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/checkout@x',
+    ...(diepte === undefined ? [] : ['        with:', '          fetch-depth: ' + diepte]), '      - run: node scripts/check.js --' + regel];
+  const yaml = ['on: push', 'jobs:', ...job('vol', 0, 1), ...job('ondiep', undefined, 2), ...job('twee', 2, 3), ...job('herspeeld', undefined, 4),
+    ...job('merk', undefined, 5)].join('\n') + '\n';
+  t.mock.method(W, 'werkstromen', () => [{ bestand: 'x.yml', doc: W.ontleed(yaml) }]);
+  const rij = (stand, regel, jobId, extra) => Object.assign({ doel: 'scripts/check.js', stand, oordeel: {},
+    gat: { werkstroom: 'x.yml', job: jobId, regel, stap: 'stap ' + regel, opdracht: 'node scripts/check.js --' + regel } }, extra || {});
+  t.mock.method(require('../scripts/ci-lokaal'), 'plan', () => [rij('draait', 1, 'vol'), rij('gedekt', 2, 'ondiep'), rij('gedekt', 2, 'ondiep'), rij('draait', 3, 'twee'),
+    rij('draait', 4, 'herspeeld', { replay: { reeks: 'x.yml#herspeeld', kandidaat: [], standaard: [] } }),
+    rij('niet-lokaal', 5, 'merk', { oordeel: { soortReden: 'artefact' } })]);
+  /* Regel 5 is niet-lokaal (een artefact), maar een laag draait hem in zijn
+     vorm (het merk): dan draait hij hier, met de hele geschiedenis. */
+  const uit = meet({ lagen: [{ id: 'proef', naam: 'PROEF', hard: true, stappen: [['check', [process.execPath, ['scripts/check.js']]],
+    ['merk', [process.execPath, ['scripts/check.js', '--5']], { keten: { werkstroom: 'x.yml', regel: 5, doel: 'scripts/check.js' } }]] }] });
+  const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/check.js');
+  assert.deepEqual((m.lokaalNiet || []).map(x => [x.rij, x.soortReden]), [['x.yml:2', 'checkout'], ['x.yml:3', 'checkout'], ['x.yml:5', 'checkout']]);
+  assert.match(m.lokaalNiet[0].waarom, /fetch-depth 1/);
+  assert.match(m.lokaalNiet[1].waarom, /fetch-depth 2/);
+  assert.equal(uit.telling.deelsLokaalRijen, 3, 'twee benen van een matrix op dezelfde regel zijn een rij');
+});
+
 /* HET REFERENTIEPROFIEL (eigenaarsbesluit D1, 20 december 2026). Dezelfde commit
    gaf alles tussen 35 en 53, naar gelang er docker, PostgreSQL, Redis, een
    browser, een schone boom en origin/main stonden. Nu telt een voorziening als

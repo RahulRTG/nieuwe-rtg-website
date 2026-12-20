@@ -31,7 +31,10 @@ const { DB_FILE, STORE, laadUitBackup, leesLokaleSnapshot } = opslag;
 const dbLog = { warn: (m) => console.warn('[db]', m) };
 
 module.exports = ({ save }) => {
+  let sqliteStart = null;
   function load() {
+    tx.resetLedgerStart();
+    sqliteStart = null;
     if (STORE === 'postgres') {
       // Warme cache / fallback; de echte gedeelde data komt via startPostgres().
       db.data = leesLokaleSnapshot() || seed();
@@ -89,17 +92,23 @@ module.exports = ({ save }) => {
      grootboek houdt het RAM een venster van de recentste items en staat de rest als
      geindexeerde rij in grootboek.db.
      Uit te zetten met TX_LEDGER_SQLITE=0; dan werkt alles als voorheen. */
-  const dbLog = { warn: (m) => console.warn('[db]', m) };
   function startSqliteSync() {
-    sqlite.startSqliteSync();
-    /* Alleen de sqlite-stand start hier een grootboek (postgres doet dat in
-       ./postgres). Of die stand er een DRAAGT, vraagt hij aan dezelfde functie die
-       de productiekeuring gebruikt -- anders kan de keuring iets goedkeuren wat
-       hier niet gebeurt, en dat is precies de vorm die je nooit ziet. */
-    if (STORE !== 'sqlite' || !opslag.heeftGrootboek(process.env, STORE)) return;
-    tx.initLedgerSqlite({ ...opslag, leesCollectieMeta: sqlite.leesCollectieMeta }, dbLog)
-      .then(() => tx.vensterTopUp(dbLog))
-      .catch(e => console.warn('[db] tx-grootboek (sqlite) start mislukt:', e.message));
+    if (STORE !== 'sqlite') return Promise.resolve(false);
+    if (sqliteStart) return sqliteStart;
+    if (tx.ledgerStartKlaar()) return Promise.resolve(true);
+    const generatie = tx.ledgerStartGeneratie();
+    const taak = Promise.resolve().then(async () => {
+      tx.controleerLedgerStart(generatie);
+      sqlite.startSqliteSync(); // bestaande polltimer is zelf idempotent
+      if (!opslag.heeftGrootboek(process.env, STORE)) return false;
+      await tx.initLedgerSqlite({ ...opslag, leesCollectieMeta: sqlite.leesCollectieMeta }, dbLog);
+      tx.controleerLedgerStart(generatie);
+      await tx.vensterTopUp(dbLog);
+      tx.controleerLedgerStart(generatie);
+      return true;
+    }).finally(() => { if (sqliteStart === taak) sqliteStart = null; });
+    sqliteStart = taak;
+    return taak;
   }
 
   return { load, startSqliteSync };

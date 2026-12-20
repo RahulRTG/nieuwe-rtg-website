@@ -24,10 +24,12 @@ function veegFixture(data, bijSchrijven = async () => {}) {
   const db = { writable: true, data }, geschreven = [], verwijderd = [];
   const txBekend = Object.fromEntries(NAMEN.map(n => [n, new Set()]));
   const veeg = maakVeeg({ db, actief: () => true, txBekend, TX_KAP: 10, TX_KOP: 1,
+    bindRonde: () => ({ controleer() {} }), // expliciete stabiele generatie in deze I/O-fixture
     txLedgerBulk: async (naam, items) => {
       geschreven.push({ naam, items: kopie(items) });
       await bijSchrijven(naam, items);
       for (const item of items) txBekend[naam].add(sleutelVan(naam, item));
+      return true;
     },
     venster: () => ({
       txStaartNa: (naam, grens) => (db.data[naam] || []).slice(grens),

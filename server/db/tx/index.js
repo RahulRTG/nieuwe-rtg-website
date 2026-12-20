@@ -130,6 +130,8 @@ const namen = require('./namen')({ txMetRef, txVanKlant, txVanZaak, txVoegToe })
 module.exports = {
   wire, initLedger: ledger.initLedger, initLedgerSqlite: ledger.initLedgerSqlite,
   afrondLedger: ledger.afrondLedger, vensterTopUp: ledger.vensterTopUp,
+  resetLedgerStart: ledger.resetLedgerStart, ledgerStartKlaar: ledger.ledgerStartKlaar,
+  ledgerStartGeneratie: ledger.ledgerStartGeneratie, controleerLedgerStart: ledger.controleerLedgerStart,
   ...namen,
   txStaartNa, txVerwijder,
   txLedgerActief: ledger.txLedgerActief, txLedgerVanKlant: ledger.txLedgerVanKlant,

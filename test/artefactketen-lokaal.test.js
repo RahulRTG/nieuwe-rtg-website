@@ -263,7 +263,7 @@ test('K2: de vloer van de Slotsuite haalt precies de benen op die ci.yml ophaalt
   assert.ok(laag.vers.some(p => /dekking-scherven$/.test(p)), 'de map van de download is vers');
 });
 
-test('K2 en K5: de ronde zelf, met nagemaakte lcov; een been zonder lcov laat ophalen zakken en de vloer meet niets', () => {
+test('K2 en K5: de ronde zelf, met nagemaakte lcov; een been zonder lcov laat ophalen zakken en de vloer meet niets', async () => {
   const s = slot();
   const ronde = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vloerronde-'));
   try {
@@ -281,14 +281,14 @@ test('K2 en K5: de ronde zelf, met nagemaakte lcov; een been zonder lcov laat op
     }
     const stap = n => v.stappen.find(x => x[0] === n)[1];
     for (const [n, [cmd, args, env, werkmap]] of v.stappen.filter(x => x[0].startsWith('dekking hernoemen '))) {
-      const r = s.draai(cmd, args, env, werkmap);
+      const r = await s.draai(cmd, args, env, werkmap);
       assert.equal(r.ok, true, n + ': ' + r.uit);
     }
     assert.ok(fs.existsSync(path.join(ronde, 'werkruimte', 'toetsscherf-3', 'dekking', 'deel-3-1-scherf-3.info')), 'hernoemd zoals in de keten');
-    let r = s.draai(...stap('dekking ophalen'));
+    let r = await s.draai(...stap('dekking ophalen'));
     assert.equal(r.ok, true, r.uit);
     assert.match(r.uit, /10 artefact\(en\), 20 bestand\(en\) opgehaald/);
-    r = s.draai(...stap('dekkingsvloer'));
+    r = await s.draai(...stap('dekkingsvloer'));
     assert.equal(r.ok, true, r.uit);
     /* De vloer telt de lcov (een per been) en leest het takkenbestand ernaast. */
     assert.match(r.uit, /10 dekkingsbestand\(en\) gevonden/);
@@ -296,7 +296,7 @@ test('K2 en K5: de ronde zelf, met nagemaakte lcov; een been zonder lcov laat op
     assert.match(r.uit, /De vloer is gehaald/);
 
     /* Een tweede ophaalbeurt in dezelfde ronde: de map is er al. */
-    r = s.draai(...stap('dekking ophalen'));
+    r = await s.draai(...stap('dekking ophalen'));
     assert.equal(r.ok, false);
     assert.match(r.uit, /bestaat al/);
 
@@ -305,11 +305,11 @@ test('K2 en K5: de ronde zelf, met nagemaakte lcov; een been zonder lcov laat op
        de vloer heeft dan niets om te meten. */
     fs.rmSync(path.join(ronde, 'dekking-scherven'), { recursive: true });
     fs.rmSync(path.join(ronde, 'werkruimte', 'ijkingen-klok', 'dekking'), { recursive: true });
-    r = s.draai(...stap('dekking ophalen'));
+    r = await s.draai(...stap('dekking ophalen'));
     assert.equal(r.ok, false);
     assert.match(r.uit, /dekking-ijking-klok: geen bestand/);
     assert.equal(fs.existsSync(path.join(ronde, 'dekking-scherven')), false, 'alles of niets');
-    r = s.draai(...stap('dekkingsvloer'));
+    r = await s.draai(...stap('dekkingsvloer'));
     assert.equal(r.code, 2, 'de vloer leest geen map: ' + r.uit);
   } finally { fs.rmSync(ronde, { recursive: true, force: true }); }
 });

@@ -66,7 +66,6 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 
 const WORTEL = path.join(__dirname, '..');
 const RAPPORT = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
@@ -1025,12 +1024,10 @@ function laagMist(laag, peil) {
    te draaien (een samenvoeging van journalen, het aanraken van een journaal);
    anders is het WORTEL. `grens` is er voor een stap met een eigen grens uit
    de keten (de kwalificatie: die van haar job); anders 90 minuten. */
-function draai(cmd, args, extraEnv, werkmap, grens) {
-  const t0 = Date.now();
-  const r = spawnSync(cmd, args, { cwd: werkmap || WORTEL, encoding: 'utf8', timeout: grens || 90 * 60 * 1000, maxBuffer: 256 * 1024 * 1024,
-    env: require('./ci-lokaal').kindOmgeving({ omgeving: extraEnv || {} }) });
-  const uit = String(r.stdout || '') + String(r.stderr || '');
-  return { ok: r.status === 0, code: r.status, uit, ms: Date.now() - t0 };
+async function draai(cmd, args, extraEnv, werkmap, grens) {
+  const r = await require('./lib/onderbreekbaar').draai(cmd, args, { cwd: werkmap || WORTEL, timeout: grens || 90 * 60 * 1000,
+    maxBuffer: 256 * 1024 * 1024, env: require('./ci-lokaal').kindOmgeving({ omgeving: extraEnv || {} }), groepNa: true });
+  return { ok: r.status === 0, code: r.status, uit: r.uit, ms: r.ms };
 }
 
 /* HET BOUWSEL IS ER NIET VOOR EEN BEEN VAN DE KETEN (herstelronde 4). De laag
@@ -1218,8 +1215,26 @@ function schrijfRapport(uitslagen, keuring, gg, gezakt) {
    in ben gelopen. */
 /* `lagen`, `peil` en `rapport: false` zijn er voor de toetsen: een eigen laag,
    een eigen peiling, en geen RAPPORT-SLOTSUITE.md. Geeft de exitcode terug. */
-function suite(opties) {
+/* EEN ONDERBREKING (herstelronde 4, scripts/lib/onderbreekbaar.js). De haak
+   hangt voor de hele ronde, dus ook tijdens de start van de diensten: bij
+   SIGINT, SIGTERM of SIGHUP stopt de lopende stap met zijn hele procesgroep,
+   komt het bouwsel terug, gaan de containers van de ronde weg op hun label, en
+   stopt de ronde met 130, 143 of 129, zonder volgende laag en zonder oordeel.
+   Elke stap en elke aanroep van docker is daarvoor asynchroon. */
+async function suite(opties) {
   const o = opties || {};
+  const OB = require('./lib/onderbreekbaar');
+  const lopend = { ronde: null, bouwsel: null };
+  const los = OB.bewaak(async () => {
+    if (lopend.bouwsel) lopend.bouwsel.terug();
+    if (lopend.ronde) {
+      const weg = await require('./lib/diensten').stop(Object.assign({}, o.diensten, { ronde: lopend.ronde }));
+      if (!weg.ok) console.error(weg.fout);
+    }
+  });
+  try { return await verloop(o, lopend); } finally { los(); }
+}
+async function verloop(o, lopend) {
   const t0 = Date.now();
   console.log('\n' + K.vet + 'DE SLOTSUITE' + K.uit + K.dim + ' -- de laatste die spreekt' + K.uit);
   if (SNEL) console.log(K.geel + '  (snelle modus: de Beproeving wordt overgeslagen)' + K.uit);
@@ -1244,7 +1259,7 @@ function suite(opties) {
     if (laag.bouw) {
       const voor = bouwselAfdruk();
       process.stdout.write('  ' + 'bundels + hashes'.padEnd(22));
-      const r = draai(NODE, ['scripts/build.js']);
+      const r = await draai(NODE, ['scripts/build.js']);
       const vers = bouwselAfdruk() === voor;
       console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
       if (!r.ok) { gezakt++; console.log(K.dim + staart(r.uit, 12).split('\n').map(s => '    ' + s).join('\n') + K.uit); }
@@ -1274,12 +1289,12 @@ function suite(opties) {
     }
 
     /* DE DIENSTEN VAN DE LAAG (de PostgreSQL-laag): gestart en gezond voor de
-       eerste stap, en na de laatste weer weg, ook als een stap zakt of de ronde
-       wordt onderbroken. Start er een niet, dan zakt de laag en draait er
-       niets. `o.diensten` is er voor de toetsen (een nagemaakte docker). */
+       eerste stap, en na de laatste weer weg, ook als een stap zakt. Start er
+       een niet, dan zakt de laag en draait er niets. Een onderbreking ruimt ze
+       op via de haak van suite() (`lopend.ronde`). `o.diensten` is er voor de
+       toetsen (een nagemaakte docker). */
     let diensten = null;
-    const opruimen = () => { const weg = diensten.stop(); diensten = null; return weg; };
-    const onderbroken = sig => { if (diensten) opruimen(); process.exit(sig === 'SIGINT' ? 130 : 143); };
+    const opruimen = async () => { const weg = await diensten.stop(); diensten = null; lopend.ronde = null; return weg; };
     let laagOk = true, laagMs = 0;
     const toel = [];
     const ketenvorm = (laag.stappen || []).some(st => st[2] && st[2].keten);
@@ -1287,26 +1302,25 @@ function suite(opties) {
     if (laag.diensten) {
       process.stdout.write('  ' + 'diensten'.padEnd(22));
       const t1 = Date.now();
-      diensten = require('./lib/diensten').start(laag.diensten, Object.assign({ ronde: path.basename(RONDE), grens: laag.grens }, o.diensten));
+      lopend.ronde = path.basename(RONDE);
+      diensten = await require('./lib/diensten').start(laag.diensten, Object.assign({ ronde: lopend.ronde, grens: laag.grens }, o.diensten));
       laagMs += Date.now() - t1;
       if (!diensten.ok) {
         const fout = diensten.fout;
-        const weg = opruimen();
+        const weg = await opruimen();
         if (laag.hard) gezakt++;
         console.log(K.rood + 'GEZAKT' + K.uit + K.dim + '  ' + duur(laagMs) + K.uit + '\n    ' + K.dim + fout + (weg.ok ? '' : '\n    ' + weg.fout) + K.uit);
         uitslagen.push({ naam: laag.naam, ok: false, ms: laagMs, toelichting: 'de diensten: ' + fout + (weg.ok ? '' : '; ' + weg.fout) });
         continue;
       }
       console.log(K.groen + 'staat' + K.uit + K.dim + '  ' + duur(laagMs) + '  ' + diensten.regels.join(', ') + K.uit);
-      process.once('SIGINT', onderbroken);
-      process.once('SIGTERM', onderbroken);
     }
     try {
-      if (ketenvorm) bouwsel.opzij();
+      if (ketenvorm) { lopend.bouwsel = bouwsel; bouwsel.opzij(); }
       for (const [naam, [cmd, args, env, werkmap, grens]] of laag.stappen) {
         if (ketenvorm) bouwsel.weg();
         process.stdout.write('  ' + naam.padEnd(22));
-        const r = draai(cmd, args, env, werkmap, grens);
+        const r = await draai(cmd, args, env, werkmap, grens);
         laagMs += r.ms;
         console.log((r.ok ? K.groen + 'staat' : K.rood + 'GEZAKT (exit ' + r.code + ')') + K.uit + K.dim + '  ' + duur(r.ms) + K.uit);
         if (!r.ok) {
@@ -1316,11 +1330,9 @@ function suite(opties) {
         }
       }
     } finally {
-      if (ketenvorm) bouwsel.terug();
+      if (ketenvorm) { bouwsel.terug(); lopend.bouwsel = null; }
       if (diensten) {
-        process.removeListener('SIGINT', onderbroken);
-        process.removeListener('SIGTERM', onderbroken);
-        const weg = opruimen();
+        const weg = await opruimen();
         if (!weg.ok) { laagOk = false; toel.push('opruimen: ' + weg.fout); console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  ' + weg.fout); }
       }
     }
@@ -1351,5 +1363,5 @@ function suite(opties) {
   return gezakt === 0 ? 0 : 1;
 }
 
-if (require.main === module) process.exit(suite());
+if (require.main === module) suite().then(code => process.exit(code));
 module.exports = { suite, LAGEN, draai, laagMist, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };

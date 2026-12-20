@@ -433,15 +433,21 @@ function nodeAnders(heeft, wil) {
    de job: daarna breekt de runner hem af, en hier zakt hij dan. `o.draai`,
    `o.start` en `o.nu` zijn er voor de toetsen; `o.lopend` is de handgreep
    voor een onderbreking. */
-function speel(route, boom, o) {
-  const draai = o.draai || ((cmd, args, opties) => cp.spawnSync(cmd, args, opties));
+async function speel(route, boom, o) {
+  /* Asynchroon en in een eigen procesgroep (scripts/lib/onderbreekbaar.js),
+     zodat de haak van lokaal() een onderbreking ziet terwijl een stap loopt. */
+  const draai = o.draai || (async (cmd, args, opties) => {
+    const r = await require('./lib/onderbreekbaar').draai(cmd, args,
+      { cwd: opties.cwd, env: opties.env, timeout: opties.timeout, stdio: ['ignore', 'inherit', 'inherit'] });
+    return { status: r.status, signal: r.signal, error: r.fout };
+  });
   const nu = o.nu || Date.now;
   const { kindOmgeving } = require('./lib/kindomgeving');
   const einde = nu() + route.duur;
   let fout = null;
   try {
     if (route.diensten.length) {
-      o.lopend = (o.start || require('./lib/diensten').start)(route.diensten, { ronde: o.ronde, grens: route.duur });
+      o.lopend = await (o.start || require('./lib/diensten').start)(route.diensten, { ronde: o.ronde, grens: route.duur });
       if (!o.lopend.ok) throw new Error('De diensten van de job: ' + o.lopend.fout);
       console.log('[kwalificatie lokaal] diensten: ' + o.lopend.regels.join(', '));
     }
@@ -451,54 +457,62 @@ function speel(route, boom, o) {
       console.log('\n[kwalificatie lokaal] ' + s.stap + '\n  ' + s.argv.join(' '));
       const [cmd, ...args] = s.argv[0] === 'node' ? [process.execPath].concat(s.argv.slice(1)) : s.argv;
       const env = kindOmgeving({ omgeving: Object.assign({ PATH: path.dirname(process.execPath) + path.delimiter + (process.env.PATH || '') }, s.env) });
-      const r = draai(cmd, args, { cwd: boom, stdio: 'inherit', env, timeout: rest });
+      const r = await draai(cmd, args, { cwd: boom, stdio: 'inherit', env, timeout: rest });
       if (r.error && r.error.code === 'ETIMEDOUT') throw new Error('"' + s.opdracht + '" haalde de grens van de job (' + route.duur / 60000 + ' minuten) niet.');
       if (r.error) throw r.error;
       if (r.status !== 0) throw new Error('"' + s.argv.join(' ') + '" stopte met ' + (r.status === null ? r.signal : r.status) + '.');
     }
   } catch (e) { fout = e; }
   if (o.lopend) {
-    const weg = o.lopend.stop();
+    const weg = await o.lopend.stop();
     o.lopend = null;
     if (!weg.ok) fout = new Error((fout ? fout.message + ' En: ' : '') + weg.fout);
   }
   if (fout) throw fout;
 }
 
-function lokaal(opties) {
+/* MAG DE LOKALE ROUTE HIER? Een schone werkboom en een docker-daemon (eisen),
+   de node van .nvmrc (nodeAnders), en de hele geschiedenis: de checkout van de
+   keten heeft fetch-depth: 0, en de tijdelijke werkboom die van deze clone.
+   `f` zijn de feiten, zodat dit zonder docker en zonder git te toetsen is:
+   { status, info, node, nodeBestand, ondiep }. Geeft de reden, of null. */
+function lokaalMag(f) {
+  return eisen(f.status, f.info) || nodeAnders(f.node, f.nodeBestand) ||
+    (f.ondiep !== 'false' ? 'Deze clone is ondiep, en de keten checkt de hele geschiedenis uit; haal hem eerst op (git fetch --unshallow).' : null);
+}
+
+async function lokaal(opties) {
   const afbouw = !!(opties && opties.afbouw);
-  const nee = eisen(git(['status', '--porcelain']),
-    cp.spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { encoding: 'utf8' }));
-  if (nee) throw new Error(nee);
   const commit = git(['rev-parse', 'HEAD']);
   const merk = commit.slice(0, 12) + '-' + process.pid;
   const waarden = { GITHUB_SHA: commit, RTG_CANDIDATE_IMAGE: 'rtg-kwalificatie-lokaal:' + merk,
     RTG_CANDIDATE_BACKUP_IMAGE: 'rtg-kwalificatie-lokaal:backup-' + merk };
   const route = lokaalRoute(ROOT, waarden, { afbouw });
-  const anders = nodeAnders(process.versions.node, fs.readFileSync(path.join(ROOT, route.nodeBestand), 'utf8'));
-  if (anders) throw new Error(anders);
-  /* De checkout van de keten heeft de hele geschiedenis (fetch-depth: 0), en
-     de tijdelijke werkboom die van deze clone. */
-  if (git(['rev-parse', '--is-shallow-repository']) !== 'false')
-    throw new Error('Deze clone is ondiep, en de keten checkt de hele geschiedenis uit; haal hem eerst op (git fetch --unshallow).');
+  const nee = lokaalMag({ status: git(['status', '--porcelain']),
+    info: cp.spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { encoding: 'utf8' }),
+    node: process.versions.node, nodeBestand: fs.readFileSync(path.join(ROOT, route.nodeBestand), 'utf8'),
+    ondiep: git(['rev-parse', '--is-shallow-repository']) });
+  if (nee) throw new Error(nee);
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rtg-kwal-lokaal-'));
   const boom = path.join(tmp, 'boom');
   const ronde = { ronde: 'rtg-kwal-' + merk, lopend: null };
+  /* Ook na een onderbreking (de haak hieronder): de diensten op hun label,
+     ook als hun start nog liep, de werkboom en de twee images. */
   let weg = false;
-  const opruimen = () => {
+  const opruimen = async () => {
     if (weg) return;
     weg = true;
-    if (ronde.lopend) ronde.lopend.stop();
+    const D = require('./lib/diensten');
+    const dienst = route.diensten.length ? await (ronde.lopend ? ronde.lopend.stop() : D.stop({ ronde: ronde.ronde })) : { ok: true };
+    if (!dienst.ok) console.error('[kwalificatie lokaal] ' + dienst.fout);
     cp.spawnSync('git', ['-C', ROOT, 'worktree', 'remove', '--force', boom]);
     cp.spawnSync('docker', ['image', 'rm', '-f', waarden.RTG_CANDIDATE_IMAGE, waarden.RTG_CANDIDATE_BACKUP_IMAGE]);
     fs.rmSync(boom, { recursive: true, force: true });
   };
-  const onderbroken = sig => { opruimen(); process.exit(sig === 'SIGINT' ? 130 : 143); };
-  process.once('SIGINT', onderbroken);
-  process.once('SIGTERM', onderbroken);
-  git(['worktree', 'add', '--detach', boom, commit]);
+  const los = require('./lib/onderbreekbaar').bewaak(opruimen);
   try {
-    speel(route, boom, ronde);
+    git(['worktree', 'add', '--detach', boom, commit]);
+    await speel(route, boom, ronde);
     const rapport = path.join(tmp, 'rapport');
     fs.mkdirSync(rapport);
     for (const rel of [kw.REL.image, kw.REL.voor].concat(afbouw ? [kw.REL.na] : []))
@@ -510,9 +524,8 @@ function lokaal(opties) {
       ' zijn byte voor byte het image ' + voor.imageId + (afbouw ? ', voor en na npm run afbouw:software met de diensten van de job' : '') +
       '.\n  Rapport: ' + rapport + '\n  Niet hier: ' + niet.join('; ') + '.');
   } finally {
-    process.removeListener('SIGINT', onderbroken);
-    process.removeListener('SIGTERM', onderbroken);
-    opruimen();
+    los();
+    await opruimen();
   }
 }
 
@@ -529,8 +542,8 @@ function hoofd() {
   throw new Error('Gebruik --uit-image, --controle --fase=voor|na, --gepubliceerd of --lokaal [--afbouw].');
 }
 
-module.exports = { lokaalPlan, lokaalRoute, lokaalGrens, woorden, eisen, nodeAnders, speel, uitImage };
+module.exports = { lokaalPlan, lokaalRoute, lokaalGrens, woorden, eisen, nodeAnders, lokaalMag, speel, uitImage };
 
 if (require.main === module) {
-  try { hoofd(); } catch (e) { console.error('[kwalificatie] ' + e.message); process.exitCode = 1; }
+  Promise.resolve().then(hoofd).catch(e => { console.error('[kwalificatie] ' + e.message); process.exitCode = 1; });
 }

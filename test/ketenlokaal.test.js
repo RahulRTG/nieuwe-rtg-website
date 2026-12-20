@@ -164,7 +164,7 @@ test('de route weigert wat ze niet als de keten kan spelen, en laat de stuklijst
 /* HET SPELEN VAN DE ROUTE (kwalificatie.js speel), met een nagemaakte draaier
    en nagemaakte diensten: wat elke stap meekrijgt, en dat de diensten er
    alleen zijn tussen voor de eerste en na de laatste stap. */
-function speelLog(route, o) {
+async function speelLog(route, o) {
   const log = [];
   let klok = 0;
   const lopend = { ok: true, regels: ['postgres gezond', 'redis gezond'], stop: () => { log.push(['stop']); return (o && o.stop) || { ok: true }; } };
@@ -176,18 +176,18 @@ function speelLog(route, o) {
       return (o && o.draai && o.draai(cmd, args)) || { status: 0 };
     } };
   let fout = null;
-  try { kwal.speel(route, '/tmp/boom', opties); } catch (e) { fout = e; }
+  try { await kwal.speel(route, '/tmp/boom', opties); } catch (e) { fout = e; }
   return { log, fout, opties };
 }
 
-test('de lange route speelt elke stap in de werkboom met de omgeving van een poort, de node van dit proces voorop, en de diensten eromheen', () => {
+test('de lange route speelt elke stap in de werkboom met de omgeving van een poort, de node van dit proces voorop, en de diensten eromheen', async () => {
   const route = kwal.lokaalRoute(WORTEL, WAARDEN, { afbouw: true });
   const shell = { DATABASE_URL: 'postgresql://elders:5432/eigen', RTG_RELEASE_SIGN_KEY: 'geheim', CI: 'true', RUNNER_NAME: 'r', NODE_OPTIONS: '--max-old-space-size=1',
     PATH: '/elders/bin' + path.delimiter + process.env.PATH };
   const oud = {};
   for (const [k, v] of Object.entries(shell)) { oud[k] = process.env[k]; process.env[k] = v; }
   let uit;
-  try { uit = speelLog(route); } finally {
+  try { uit = await speelLog(route); } finally {
     for (const [k, v] of Object.entries(oud)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
   }
   assert.equal(uit.fout, null, uit.fout && uit.fout.message);
@@ -208,28 +208,28 @@ test('de lange route speelt elke stap in de werkboom met de omgeving van een poo
   const afbouw = draaien[route.stappen.findIndex(s => s.doel === 'npm run afbouw:software')][3].env;
   assert.equal(afbouw.DATABASE_URL, 'postgresql://postgres:postgres@localhost:5432/rtgtest', 'de database van de job, niet die van de shell');
   assert.equal(afbouw.RTG_EIS_INFRA, 'alles');
-  const kort = speelLog(kwal.lokaalRoute(WORTEL, WAARDEN));
+  const kort = await speelLog(kwal.lokaalRoute(WORTEL, WAARDEN));
   assert.equal(kort.fout, null);
   assert.ok(!kort.log.some(r => r[0] === 'start' || r[0] === 'stop'), 'de korte route start geen diensten');
 });
 
-test('een gezakte stap, een dienst die niet start, de grens van de job of een dienst die blijft, laat de route zakken; de diensten gaan altijd weg', () => {
+test('een gezakte stap, een dienst die niet start, de grens van de job of een dienst die blijft, laat de route zakken; de diensten gaan altijd weg', async () => {
   const route = kwal.lokaalRoute(WORTEL, WAARDEN, { afbouw: true });
-  const gezakt = speelLog(route, { draai: (cmd, args) => args.includes('afbouw:software') ? { status: 1 } : null });
+  const gezakt = await speelLog(route, { draai: (cmd, args) => args.includes('afbouw:software') ? { status: 1 } : null });
   assert.match(gezakt.fout.message, /npm run afbouw:software" stopte met 1/);
   assert.deepEqual(gezakt.log.slice(-2).map(r => r[0]), ['draai', 'stop'], 'na een gezakte stap niets meer, behalve opruimen');
-  const ziek = speelLog(route, { start: { ok: false, fout: 'poort 5432 (postgres) is hier al bezet' } });
+  const ziek = await speelLog(route, { start: { ok: false, fout: 'poort 5432 (postgres) is hier al bezet' } });
   assert.match(ziek.fout.message, /De diensten van de job: poort 5432/);
   assert.deepEqual(ziek.log.map(r => r[0]), ['start', 'stop'], 'zonder diensten draait er niets');
-  const traag = speelLog(route, { duurPerStap: route.duur / 2 });
+  const traag = await speelLog(route, { duurPerStap: route.duur / 2 });
   assert.match(traag.fout.message, /grens van de job \(240 minuten\) is voorbij/);
   assert.equal(traag.log.filter(r => r[0] === 'draai').length, 2);
   assert.equal(traag.log[traag.log.length - 1][0], 'stop');
-  const afgebroken = speelLog(route, { draai: () => ({ status: null, signal: 'SIGTERM', error: Object.assign(new Error('x'), { code: 'ETIMEDOUT' }) }) });
+  const afgebroken = await speelLog(route, { draai: () => ({ status: null, signal: 'SIGTERM', error: Object.assign(new Error('x'), { code: 'ETIMEDOUT' }) }) });
   assert.match(afgebroken.fout.message, /haalde de grens van de job \(240 minuten\) niet/);
-  const blijft = speelLog(route, { stop: { ok: false, fout: 'de containers van deze ronde zijn niet weg' } });
+  const blijft = await speelLog(route, { stop: { ok: false, fout: 'de containers van deze ronde zijn niet weg' } });
   assert.match(blijft.fout.message, /niet weg/, 'een geslaagde route met een dienst die blijft staan, zakt');
-  const beide = speelLog(route, { draai: () => ({ status: 2 }), stop: { ok: false, fout: 'de containers van deze ronde zijn niet weg' } });
+  const beide = await speelLog(route, { draai: () => ({ status: 2 }), stop: { ok: false, fout: 'de containers van deze ronde zijn niet weg' } });
   assert.match(beide.fout.message, /stopte met 2\. En: de containers/, 'de eerste reden blijft staan');
 });
 
@@ -388,8 +388,8 @@ test('de Slotsuite: de kwalificatie is een harde laag die --lokaal --afbouw draa
     'geen andere stap krijgt een eigen grens');
 });
 
-test('de Slotsuite: een stap met een eigen grens stopt op die grens, en niet later', () => {
-  const r = require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, 400);
+test('de Slotsuite: een stap met een eigen grens stopt op die grens, en niet later', async () => {
+  const r = await require('../scripts/slotsuite').draai(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {}, undefined, 400);
   assert.equal(r.ok, false, 'over de grens is gezakt');
   assert.ok(r.ms < 4000, 'gestopt na ' + r.ms + ' ms');
 });
@@ -476,7 +476,7 @@ test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van d
   for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);
 });
 
-test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', () => {
+test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', async () => {
   const slot = require('../scripts/slotsuite');
   // Zonder deze grendel zou suite() hieronder op de vorige code de hele ronde draaien.
   assert.equal(typeof slot.laagMist, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
@@ -487,9 +487,9 @@ test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', (
     const merk = path.join(map, 'gedraaid');
     const laag = eist => ({ id: 'proef', naam: 'PROEF', hard: true, eist, stappen: [['merk',
       [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")']]]] });
-    assert.equal(slot.suite({ lagen: [laag(['gitref:origin/rtg-bestaat-hier-nergens'])], rapport: false }), 1, 'de ronde zakt');
+    assert.equal(await slot.suite({ lagen: [laag(['gitref:origin/rtg-bestaat-hier-nergens'])], rapport: false }), 1, 'de ronde zakt');
     assert.equal(fs.existsSync(merk), false, 'en van de laag draait niets');
-    assert.equal(slot.suite({ lagen: [laag(['gitref:HEAD'])], rapport: false }), 0);
+    assert.equal(await slot.suite({ lagen: [laag(['gitref:HEAD'])], rapport: false }), 0);
     assert.equal(fs.existsSync(merk), true, 'met de voorziening draait de laag gewoon');
     assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
@@ -531,7 +531,7 @@ test('de Slotsuite: een been van de keten draait zonder het bouwsel, en daarna s
    map liet staan, telt anders mee in het oordeel: een scherm dat sindsdien
    verdween, kan zich daar verbergen. Een laag met `vers` draait dus alleen als
    die map er nog niet is, en zakt anders zonder iets te draaien. */
-test('de Slotsuite: een laag die een verse map eist, zakt als die er al is, en draait niets', () => {
+test('de Slotsuite: een laag die een verse map eist, zakt als die er al is, en draait niets', async () => {
   const slot = require('../scripts/slotsuite');
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-vers-'));
   const rapport = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
@@ -540,10 +540,10 @@ test('de Slotsuite: een laag die een verse map eist, zakt als die er al is, en d
     const merk = path.join(map, 'gedraaid');
     const laag = vers => ({ id: 'proef', naam: 'PROEF', hard: true, vers, stappen: [['merk',
       [process.execPath, ['-e', 'require("fs").writeFileSync(' + JSON.stringify(merk) + ', "x")']]]] });
-    assert.equal(slot.suite({ lagen: [laag([map])], rapport: false }), 1, 'een map die er al is: de ronde zakt');
+    assert.equal(await slot.suite({ lagen: [laag([map])], rapport: false }), 1, 'een map die er al is: de ronde zakt');
     assert.equal(fs.existsSync(merk), false, 'en van de laag draait niets');
     assert.match(slot.laagMist(laag([map])).join('\n'), /bestaat al/);
-    assert.equal(slot.suite({ lagen: [laag([path.join(map, 'nieuw')])], rapport: false }), 0);
+    assert.equal(await slot.suite({ lagen: [laag([path.join(map, 'nieuw')])], rapport: false }), 0);
     assert.equal(fs.existsSync(merk), true, 'met een verse map draait de laag gewoon');
     assert.equal(fs.readFileSync(rapport, 'utf8'), voor, 'het rapport bleef zoals het was');
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
@@ -743,7 +743,7 @@ test('de Slotsuite: de schermtoetsen en hun oordeel zijn de vorm van ci.yml, met
    benen schreven, in hun volgorde, en zakt op een been dat leeg bleef; het
    oordeel leest het samengevoegde journaal van de ronde en niet dat in de
    repository. */
-test('de Slotsuite: de samenvoeging leest de journalen van de benen, zakt op een leeg been, en het oordeel leest de ronde', () => {
+test('de Slotsuite: de samenvoeging leest de journalen van de benen, zakt op een leeg been, en het oordeel leest de ronde', async () => {
   const slot = require('../scripts/slotsuite');
   const laag = lagenVanEenProces().find(l => l.id === 'schermen');
   const benen = laag.stappen.filter(([, [, a]]) => a[0] === 'scripts/e2e.js');
@@ -756,15 +756,15 @@ test('de Slotsuite: de samenvoeging leest de journalen van de benen, zakt op een
       fs.mkdirSync(path.dirname(env.RTG_SCHERMJOURNAAL), { recursive: true });
       fs.writeFileSync(env.RTG_SCHERMJOURNAAL, regel(i));
     });
-    let r = slot.draai(bash, bArgs, bEnv, ronde);
+    let r = await slot.draai(bash, bArgs, bEnv, ronde);
     assert.equal(r.ok, true, r.uit);
     assert.equal(fs.readFileSync(path.join(ronde, '.schermjournaal'), 'utf8'), benen.map((b, i) => regel(i)).join(''),
       'elk been, in zijn volgorde');
     fs.writeFileSync(benen[benen.length - 1][1][2].RTG_SCHERMJOURNAAL, '');
-    r = slot.draai(bash, bArgs, bEnv, ronde);
+    r = await slot.draai(bash, bArgs, bEnv, ronde);
     assert.equal(r.ok, false, 'een been dat leeg bleef, laat de samenvoeging zakken, net als in de keten');
     fs.rmSync(path.join(ronde, '.schermjournaal'));
-    r = slot.draai(node, mArgs, mEnv);
+    r = await slot.draai(node, mArgs, mEnv);
     assert.equal(r.code, 2, r.uit);
     assert.ok(r.uit.includes(path.join(ronde, '.schermjournaal')), 'het oordeel leest het journaal van de ronde: ' + r.uit);
   } finally { fs.rmSync(ronde, { recursive: true, force: true }); }
@@ -975,7 +975,7 @@ test('de benen van de testlaag zijn samen de hele suite zonder de PostgreSQL-toe
    de samenvoeging het zoekt, een ijking zonder server krijgt een leeg journaal,
    de samenvoeging zakt op een ontbrekend been, en de meters lezen de journalen
    van de ronde en schrijven niets in de repository. */
-test('de Slotsuite: de testlaag voegt de journalen van de benen samen, en de meters lezen die van de ronde', () => {
+test('de Slotsuite: de testlaag voegt de journalen van de benen samen, en de meters lezen die van de ronde', async () => {
   const slot = require('../scripts/slotsuite');
   const { lagen, laag, samen, ronde, metJournaal } = testlaag();
   const meters = lagen.find(l => l.id === 'dekking');
@@ -1006,34 +1006,34 @@ test('de Slotsuite: de testlaag voegt de journalen van de benen samen, en de met
   try {
     const regel = i => 'TOETS GET /api/been-' + i + ' ' + EEN + '\n';
     const geschreven = [];
-    metJournaal.forEach(([naam, [, , env]], i) => {
+    for (const [i, [naam, [, , env]]] of metJournaal.entries()) {
       fs.mkdirSync(path.dirname(env.RTG_ROUTELOG), { recursive: true });
       const aanraken = laag.stappen.find(s => s[0] === naam.replace(/^toetsen /, 'journaal aanraken '));
       if (aanraken) {
         // Een ijking die geen server start: geen journaal, tot de stap uit ci.yml het aanraakt.
-        const r = slot.draai(...aanraken[1]);
+        const r = await slot.draai(...aanraken[1]);
         assert.equal(r.ok, true, r.uit);
         assert.equal(fs.readFileSync(env.RTG_ROUTELOG, 'utf8'), '', naam + ': een leeg journaal, op de plek van de samenvoeging');
       } else {
         fs.writeFileSync(env.RTG_ROUTELOG, regel(i));
         geschreven.push(regel(i));
       }
-    });
+    }
     assert.ok(geschreven.length > 0 && geschreven.length < metJournaal.length, 'benen met en zonder eigen journaal');
-    let r = slot.draai(...samen[1]);
+    let r = await slot.draai(...samen[1]);
     assert.equal(r.ok, true, r.uit);
     assert.deepEqual(fs.readFileSync(samengevoegd, 'utf8').split('\n').filter(Boolean).sort(), geschreven.map(x => x.trim()).sort(),
       'elk journaal van de ronde, en niets anders');
     fs.rmSync(metJournaal[0][1][2].RTG_ROUTELOG);
-    r = slot.draai(...samen[1]);
+    r = await slot.draai(...samen[1]);
     assert.equal(r.ok, false, 'een been zonder journaal laat de samenvoeging zakken, net als in de keten');
 
     const [dekking, attr] = meters.stappen.map(s => s[1]);
-    r = slot.draai(...dekking);
+    r = await slot.draai(...dekking);
     assert.equal(r.code, 2, r.uit);
     assert.ok(r.uit.includes(scherm), 'de dekking leest het schermjournaal van de ronde: ' + r.uit);
     fs.writeFileSync(scherm, 'SCHERM /apps/app.html ' + EEN + ' navigatie\n');
-    r = slot.draai(...attr);
+    r = await slot.draai(...attr);
     assert.equal(r.ok, true, r.uit);
     const uit = JSON.parse(fs.readFileSync(attributie, 'utf8'));
     assert.deepEqual(uit.gelezen.journalen, [samengevoegd, scherm], 'de attributie las de journalen van de ronde');
@@ -1190,7 +1190,7 @@ test('de Slotsuite: het veranderbereik is de stap uit ci.yml, op de journalen en
 /* DE BEDRADING ZELF, zonder een enkele toets: met een duurmeting van elk been
    legt de meter een volle ronde vast in de map van de ronde en niets in de
    repository; ontbreekt er een, dan weigert hij de RONDE en zakt de stap. */
-test('de Slotsuite: het veranderbereik legt de ronde vast in de map van de ronde, en zakt als een been ontbreekt', () => {
+test('de Slotsuite: het veranderbereik legt de ronde vast in de map van de ronde, en zakt als een been ontbreekt', async () => {
   const slot = require('../scripts/slotsuite');
   const vb = require('../scripts/veranderbereik');
   const lagen = lagenVanEenProces();
@@ -1212,7 +1212,7 @@ test('de Slotsuite: het veranderbereik legt de ronde vast in de map van de ronde
     });
     fs.writeFileSync(journalen[0], 'TOETS ' + route + ' ' + toetsen[0] + '\n');
     fs.writeFileSync(journalen[1], '');
-    let r = slot.draai(...stap);
+    let r = await slot.draai(...stap);
     assert.equal(r.ok, true, r.uit);
     const vast = JSON.parse(fs.readFileSync(path.join(map, 'VERANDERBEREIK-RONDE.json'), 'utf8'));
     assert.equal(vast.gemeten.rondeVolledig, true, 'elk toetsbestand staat in een duurmeting van een been');
@@ -1224,7 +1224,7 @@ test('de Slotsuite: het veranderbereik legt de ronde vast in de map van de ronde
 
     fs.rmSync(map, { recursive: true });
     fs.rmSync(rondes[rondes.length - 1]);
-    r = slot.draai(...stap);
+    r = await slot.draai(...stap);
     assert.equal(r.code, 1, 'een been zonder duurmeting laat de stap zakken: ' + r.uit);
     assert.match(r.uit, /GEWEIGERD voor VERANDERBEREIK-RONDE\.json/);
     assert.equal(fs.existsSync(path.join(map, 'VERANDERBEREIK-RONDE.json')), false, 'en een halve ronde legt zich niet vast');
@@ -1640,7 +1640,7 @@ function nepDocker(gedrag) {
     if (a[0] === 'rm') { if (!s.blijft) s.weg.push(...a.slice(3)); klaar('', s.rm); }
     if (a[0] === 'ps') {
       const label = a[a.indexOf('--filter') + 1].slice(6);
-      klaar(s.gemaakt.filter(c => c.label === label && !s.weg.includes(c.id)).map(c => c.id.slice(0, 12) + '\\n').join(''));
+      klaar(s.gemaakt.filter(c => c.label === label && !s.weg.includes(c.id)).map(c => (a.includes('--no-trunc') ? c.id : c.id.slice(0, 12)) + '\\n').join(''));
     }
     klaar('onbekend: ' + a.join(' '), 125);
   `);
@@ -1661,11 +1661,11 @@ const PROEFDIENSTEN = gezondheid => [
     opties: ['--health-cmd', 'klaar'], gezondheid: gezondheid || RUIM }
 ];
 
-test('de diensten: opgehaald, gemaakt zoals de YAML zegt, gezond afgewacht, en daarna weg', () => {
+test('de diensten: opgehaald, gemaakt zoals de YAML zegt, gezond afgewacht, en daarna weg', async () => {
   const D = require('../scripts/lib/diensten');
   const nep = nepDocker({ inspect: { postgres: ['running starting', 'running starting', 'running healthy'] } });
   try {
-    const r = D.start(PROEFDIENSTEN(), { docker: nep.docker, ronde: 'rtg-proef-1', bezet: () => false });
+    const r = await D.start(PROEFDIENSTEN(), { docker: nep.docker, ronde: 'rtg-proef-1', bezet: () => false });
     assert.equal(r.ok, true, r.fout);
     const [pg, redis] = nep.staat().gemaakt;
     assert.deepEqual(r.ids, [pg.id, redis.id]);
@@ -1680,60 +1680,60 @@ test('de diensten: opgehaald, gemaakt zoals de YAML zegt, gezond afgewacht, en d
     ], 'eerst alles ophalen, dan per dienst maken, starten en de poort aan zijn id koppelen');
     assert.equal(nep.aanroepen().filter(a => a[0] === 'inspect' && a[3] === pg.id).length, 3, 'gewacht tot docker hem gezond noemde');
     assert.equal(r.regels.length, 2);
-    const weg = r.stop();
+    const weg = await r.stop();
     assert.equal(weg.ok, true, weg.fout);
-    assert.deepEqual(nep.aanroepen().slice(-2), [['rm', '-f', '-v', pg.id, redis.id], ['ps', '-aq', '--filter', 'label=' + label]],
+    assert.deepEqual(nep.aanroepen().slice(-2), [['rm', '-f', '-v', pg.id, redis.id], ['ps', '-aq', '--no-trunc', '--filter', 'label=' + label]],
       'weg met hun volumes, en nagegaan dat er niets van deze ronde staat');
   } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
 });
 
-test('de diensten: een bezette poort, een mislukte pull, een vreemde poort of een zieke dienst laat de laag zakken', () => {
+test('de diensten: een bezette poort, een mislukte pull, een vreemde poort of een zieke dienst laat de laag zakken', async () => {
   const D = require('../scripts/lib/diensten');
   const ronde = { ronde: 'rtg-proef-2' };
-  const geval = (gedrag, opties, gezondheid) => {
+  const geval = async (gedrag, opties, gezondheid) => {
     const nep = nepDocker(gedrag);
     try {
-      const r = D.start(PROEFDIENSTEN(gezondheid), Object.assign({ docker: nep.docker, bezet: () => false }, ronde, opties));
+      const r = await D.start(PROEFDIENSTEN(gezondheid), Object.assign({ docker: nep.docker, bezet: () => false }, ronde, opties));
       const voorStop = nep.aanroepen();
-      const weg = r.stop();
+      const weg = await r.stop();
       return { r, voorStop, weg, na: nep.aanroepen().slice(voorStop.length), gemaakt: nep.staat().gemaakt };
     } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
   };
-  let g = geval({}, { bezet: p => p === 6379 });
+  let g = await geval({}, { bezet: p => p === 6379 });
   assert.equal(g.r.ok, false);
   assert.match(g.r.fout, /poort 6379 \(redis\) is hier al bezet/);
   assert.deepEqual(g.voorStop, [], 'niets opgehaald en niets gemaakt');
   assert.equal(g.weg.ok, true);
 
-  g = geval({ pull: 1 });
+  g = await geval({ pull: 1 });
   assert.match(g.r.fout, /docker pull postgres:16-alpine mislukte/);
   assert.deepEqual(g.gemaakt, [], 'zonder het image van de keten wordt er niets gemaakt');
 
-  g = geval({ port: { postgres: '0.0.0.0:5433\n' } });
+  g = await geval({ port: { postgres: '0.0.0.0:5433\n' } });
   assert.match(g.r.fout, /poort 5432 hoort niet bij de container van postgres/);
   assert.deepEqual(g.na[0], ['rm', '-f', '-v', g.gemaakt[0].id], 'wat wel gemaakt is, gaat weer weg');
   assert.equal(g.weg.ok, true, g.weg.fout);
 
-  g = geval({ inspect: { redis: ['running starting', 'running unhealthy'] }, logboek: 'Could not connect' });
+  g = await geval({ inspect: { redis: ['running starting', 'running unhealthy'] }, logboek: 'Could not connect' });
   assert.match(g.r.fout, /redis is ongezond: Could not connect/);
   assert.equal(g.gemaakt.length, 2);
   assert.deepEqual(g.na[0], ['rm', '-f', '-v', ...g.gemaakt.map(c => c.id)]);
 
-  g = geval({ inspect: { postgres: ['exited '] } });
+  g = await geval({ inspect: { postgres: ['exited '] } });
   assert.match(g.r.fout, /postgres is exited/);
 
-  g = geval({ inspect: { postgres: ['running starting'] } }, {}, KRAP);
+  g = await geval({ inspect: { postgres: ['running starting'] } }, {}, KRAP);
   assert.match(g.r.fout, /postgres is na 0 s nog niet gezond, en dan had docker hem al ongezond moeten noemen/);
 
-  g = geval({ start: 1 });
+  g = await geval({ start: 1 });
   assert.match(g.r.fout, /de container van postgres start niet/);
   assert.deepEqual(g.na[0], ['rm', '-f', '-v', g.gemaakt[0].id], 'ook een container die niet startte, gaat weg');
 
-  g = geval({ rm: 1 });
+  g = await geval({ rm: 1 });
   assert.equal(g.r.ok, true);
   assert.equal(g.weg.ok, false, 'opruimen dat niet lukt, zegt dat');
   assert.match(g.weg.fout, /niet weg \(rtg\.slotsuite\.ronde=rtg-proef-2\)/);
-  g = geval({ blijft: true });
+  g = await geval({ blijft: true });
   assert.equal(g.weg.ok, false, 'docker zegt ja, maar de container staat er nog: dat telt niet als opgeruimd');
   assert.throws(() => D.start(PROEFDIENSTEN(), { ronde: '../x' }), /naam/);
 });
@@ -1744,9 +1744,9 @@ test('de diensten: een poort is bezet als er op IPv4 of IPv6 iets luistert', asy
   const server = net.createServer();
   await new Promise(klaar => server.listen(0, '127.0.0.1', klaar));
   const poort = server.address().port;
-  assert.equal(D.bezet(poort), true, 'iets luistert');
+  assert.equal(await D.bezet(poort), true, 'iets luistert');
   await new Promise(klaar => server.close(klaar));
-  assert.equal(D.bezet(poort), false, 'en daarna niet meer');
+  assert.equal(await D.bezet(poort), false, 'en daarna niet meer');
 });
 
 /* Een stap die PostgreSQL of Redis vraagt, raakt precies de diensten van zijn
@@ -1864,29 +1864,29 @@ test('de PostgreSQL-laag volgt ci.yml en weigert wat hij niet als de keten kan d
 
 /* DE DIENSTEN STAAN ER VOOR DE STAP EN ZIJN ER NA DE STAP NIET MEER, ook als
    de stap zakt. Start er een niet, dan zakt de laag en draait de stap niet. */
-test('de Slotsuite start de diensten van een laag voor zijn stappen, en ruimt ze op, ook als een stap zakt', () => {
+test('de Slotsuite start de diensten van een laag voor zijn stappen, en ruimt ze op, ook als een stap zakt', async () => {
   const slot = require('../scripts/slotsuite');
   const rapport = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
   const voor = fs.readFileSync(rapport, 'utf8');
-  const proef = (exit, opties) => {
+  const proef = async (exit, opties) => {
     const nep = nepDocker({});
     const merk = path.join(nep.map, 'gedraaid.json');
     try {
       const laag = { id: 'proef', naam: 'PROEF', hard: true, diensten: PROEFDIENSTEN(), stappen: [['stap', [process.execPath, ['-e',
         'const fs = require("fs"); const s = JSON.parse(fs.readFileSync(' + JSON.stringify(nep.staatPad) + ', "utf8"));' +
         'fs.writeFileSync(' + JSON.stringify(merk) + ', JSON.stringify({ gemaakt: s.gemaakt.length, weg: s.weg.length })); process.exit(' + exit + ')']]]] };
-      const code = slot.suite({ lagen: [laag], rapport: false, diensten: Object.assign({ docker: nep.docker, bezet: () => false }, opties) });
+      const code = await slot.suite({ lagen: [laag], rapport: false, diensten: Object.assign({ docker: nep.docker, bezet: () => false }, opties) });
       return { code, tijdens: fs.existsSync(merk) ? JSON.parse(fs.readFileSync(merk, 'utf8')) : null, na: nep.staat() };
     } finally { fs.rmSync(nep.map, { recursive: true, force: true }); }
   };
-  let p = proef(0);
+  let p = await proef(0);
   assert.equal(p.code, 0);
   assert.deepEqual(p.tijdens, { gemaakt: 2, weg: 0 }, 'tijdens de stap staan beide diensten er');
   assert.deepEqual(p.na.weg.sort(), p.na.gemaakt.map(c => c.id).sort(), 'en daarna zijn ze weg');
-  p = proef(1);
+  p = await proef(1);
   assert.equal(p.code, 1, 'een gezakte stap laat de laag zakken');
   assert.deepEqual(p.na.weg.sort(), p.na.gemaakt.map(c => c.id).sort(), 'en de diensten gaan toch weg');
-  p = proef(0, { bezet: () => true });
+  p = await proef(0, { bezet: () => true });
   assert.equal(p.code, 1, 'een dienst die niet start, laat de laag zakken');
   assert.equal(p.tijdens, null, 'en de stap draait niet');
   assert.deepEqual(p.na.gemaakt, []);
@@ -1901,6 +1901,120 @@ test('de Slotsuite start de diensten van een laag voor zijn stappen, en ruimt ze
    afbouw telt alleen via de lange kwalificatie, die ze zelf start (hieronder).
    De rij van ci.yml blijft in de lokale keten een rij van de keten
    (ketenwaarde): die draait hem niet zelf, net als de benen van de testlaag. */
+/* EEN ONDERBREKING STOPT DE RONDE, EN RUIMT OP (herstelronde 4). De haken op
+   SIGINT en SIGTERM liepen nooit: suite() was synchroon (spawnSync, en een
+   Atomics.wait in de gezondheidswacht), dus een SIGTERM naar het proces werd
+   ingeslikt (de ronde liep door tot ALLES STAAT, exit 0), een Ctrl-C op de
+   groep doodde de stap maar de volgende laag draaide, en tijdens de start van
+   de diensten bleef de container staan. Nu: exit 130 of 143, geen volgende
+   laag, de procesgroep van de stap weg, en geen container met het label van
+   de ronde. Een kindproces draait suite() met een nagemaakte docker. */
+const ONDERBROKEN = String.raw`
+  const [suitePad, docker, merk, gezond] = process.argv.slice(2);
+  const slot = require(suitePad);
+  const D = [{ naam: 'postgres', image: 'postgres:16-alpine', env: {}, poorten: [{ host: 5432, container: 5432 }], opties: [], gezondheid: JSON.parse(gezond) }];
+  const sh = t => ['bash', ['-c', t]];
+  const lagen = [
+    { id: 'een', naam: 'EEN', hard: true, diensten: D, stappen: [['lange stap', sh('echo $$ > ' + merk + '.pid; echo begin >> ' + merk + '; sleep 20; echo eind >> ' + merk)]] },
+    { id: 'twee', naam: 'TWEE', hard: true, stappen: [['tweede laag', sh('echo tweede >> ' + merk)]] }];
+  Promise.resolve(slot.suite({ lagen, rapport: false, diensten: { docker, bezet: () => false } })).then(c => process.exit(c));
+`;
+async function onderbreek(o) {
+  const nep = nepDocker(o.gedrag || {});
+  const kind = path.join(nep.map, 'kind.js');
+  const merk = path.join(nep.map, 'stap');
+  fs.writeFileSync(kind, o.kind || ONDERBROKEN);
+  const { spawn } = require('node:child_process');
+  const k = spawn(process.execPath, [kind, path.join(WORTEL, o.script || 'scripts/slotsuite.js'), nep.docker, merk, JSON.stringify(o.gezondheid || RUIM)],
+    { cwd: WORTEL, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  let uit = '';
+  k.stdout.on('data', d => { uit += d; }); k.stderr.on('data', d => { uit += d; });
+  const weg = new Promise(r => k.on('exit', (code, signal) => r({ code, signal })));
+  const t0 = Date.now();
+  while (!o.klaar(nep, merk) && Date.now() - t0 < 30000) await new Promise(r => setTimeout(r, 50));
+  assert.ok(o.klaar(nep, merk), 'het moment van de onderbreking kwam niet: ' + uit);
+  process.kill(o.groep ? -k.pid : k.pid, o.signaal);
+  const na = Date.now();
+  const einde = await Promise.race([weg, new Promise(r => setTimeout(() => r(null), 40000))]);
+  if (!einde) try { process.kill(-k.pid, 'SIGKILL'); } catch (e) { /* al weg */ }
+  const lees = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+  const uitslag = { einde, ms: Date.now() - na, stap: lees(merk).trim().split('\n').filter(Boolean), pid: Number(lees(merk + '.pid')) || null,
+    staat: nep.staat(), aanroepen: nep.aanroepen(), uit };
+  fs.rmSync(nep.map, { recursive: true, force: true });
+  return uitslag;
+}
+const leeft = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; } };
+const blijft = s => s.gemaakt.filter(c => !s.weg.includes(c.id));
+test('de Slotsuite: een onderbreking tijdens een stap of de gezondheidswacht stopt de ronde met 130 of 143, en ruimt op', async () => {
+  const opStap = (nep, merk) => fs.existsSync(merk) && fs.readFileSync(merk, 'utf8').includes('begin');
+  for (const [naam, signaal, groep, code] of [['SIGTERM naar het proces', 'SIGTERM', false, 143], ['Ctrl-C op de groep', 'SIGINT', true, 130]]) {
+    const u = await onderbreek({ signaal, groep, klaar: opStap });
+    assert.deepEqual(u.einde, { code, signal: null }, naam + ': ' + u.uit);
+    assert.ok(u.ms < 15000, naam + ': de ronde stopt meteen, niet na de stap (' + u.ms + ' ms)');
+    assert.deepEqual(u.stap, ['begin'], naam + ': de stap stopt, en geen volgende laag');
+    assert.ok(u.pid && !leeft(u.pid), naam + ': de stap leeft niet meer');
+    assert.equal(u.staat.gemaakt.length, 1);
+    assert.deepEqual(blijft(u.staat), [], naam + ': geen container van de ronde blijft staan');
+    assert.ok(!/ALLES STAAT|SLOTOORDEEL/.test(u.uit), naam + ': geen oordeel na een onderbreking');
+  }
+  /* Tijdens de gezondheidswacht: docker noemt de dienst nog `starting`. */
+  const TRAAG = { cmd: 'klaar', interval: 1000, timeout: 30000, retries: 3, start: 0 };
+  const u = await onderbreek({ signaal: 'SIGTERM', gezondheid: TRAAG, gedrag: { inspect: { postgres: ['running starting'] } },
+    klaar: nep => nep.aanroepen().some(a => a[0] === 'inspect') });
+  assert.deepEqual(u.einde, { code: 143, signal: null }, u.uit);
+  assert.ok(u.ms < 15000, 'de wacht stopt meteen (' + u.ms + ' ms)');
+  assert.deepEqual(u.stap, [], 'geen stap, geen volgende laag');
+  assert.equal(u.staat.gemaakt.length, 1);
+  assert.deepEqual(blijft(u.staat), [], 'de container is weg, ook al stond hij nog niet gezond in de lijst van de laag');
+  assert.ok(u.aanroepen.some(a => a[0] === 'ps' && a.includes('--filter')), 'opgeruimd op het label van de ronde');
+});
+
+/* EN DE LOKALE KWALIFICATIE NET ZO. lokaal() hangt dezelfde haak op
+   (scripts/lib/onderbreekbaar.js) met als opruiming de diensten (op hun label
+   als hun start nog liep), de werkboom en de images; speel() draait daarvoor
+   asynchroon. Dit kind doet wat lokaal() om speel() heen doet, met een
+   nagemaakte docker en zonder werkboom of images. */
+const KWAL_ONDERBROKEN = String.raw`
+  const [kwalPad, docker, merk, gezond] = process.argv.slice(2);
+  const kwal = require(kwalPad);
+  const lib = require('path').join(require('path').dirname(kwalPad), 'lib');
+  const OB = require(lib + '/onderbreekbaar'), D = require(lib + '/diensten');
+  const ronde = { ronde: 'rtg-kwal-proef', lopend: null };
+  const route = { duur: 60000, diensten: [{ naam: 'postgres', image: 'postgres:16-alpine', env: {}, poorten: [{ host: 5432, container: 5432 }], opties: [], gezondheid: JSON.parse(gezond) }],
+    stappen: [{ stap: 'lang', opdracht: 'lang', env: {}, argv: ['bash', '-c', 'echo $$ > ' + merk + '.pid; echo begin >> ' + merk + '; sleep 20; echo eind >> ' + merk] },
+      { stap: 'daarna', opdracht: 'daarna', env: {}, argv: ['bash', '-c', 'echo tweede >> ' + merk] }] };
+  OB.bewaak(async () => { await (ronde.lopend ? ronde.lopend.stop() : D.stop({ ronde: ronde.ronde, docker })); });
+  ronde.start = (d, o) => D.start(d, Object.assign({}, o, { docker, bezet: () => false }));
+  kwal.speel(route, require('os').tmpdir(), ronde).then(() => process.exit(0), e => { console.error(e.message); process.exit(1); });
+`;
+test('de lokale kwalificatie: een onderbreking tijdens een stap stopt de route met 143, en ruimt de diensten op', async () => {
+  const u = await onderbreek({ kind: KWAL_ONDERBROKEN, script: 'scripts/kwalificatie.js', signaal: 'SIGTERM',
+    klaar: (nep, merk) => fs.existsSync(merk) && fs.readFileSync(merk, 'utf8').includes('begin') });
+  assert.deepEqual(u.einde, { code: 143, signal: null }, u.uit);
+  assert.ok(u.ms < 15000, 'meteen (' + u.ms + ' ms)');
+  assert.deepEqual(u.stap, ['begin'], 'de stap stopt, en de volgende stap draait niet');
+  assert.ok(u.pid && !leeft(u.pid));
+  assert.equal(u.staat.gemaakt.length, 1);
+  assert.deepEqual(blijft(u.staat), []);
+});
+
+/* WAT DE LOKALE KWALIFICATIE VOORAF EIST, zonder docker of git te toetsen
+   (herstelronde 4: de controles op de node en op een ondiepe clone konden
+   weg zonder dat een toets zakte). */
+test('de lokale kwalificatie mag alleen op een schone, volle clone, met een docker-daemon en de node van .nvmrc', () => {
+  assert.equal(typeof kwal.lokaalMag, 'function', 'de voorcontroles van lokaal() zijn niet apart te toetsen');
+  const goed = { status: '', info: { status: 0 }, node: '26.15.0', nodeBestand: '26.15.0\n', ondiep: 'false' };
+  assert.equal(kwal.lokaalMag(goed), null);
+  assert.match(kwal.lokaalMag({ ...goed, status: ' M scripts/x.js\n' }), /niet schoon/);
+  assert.match(kwal.lokaalMag({ ...goed, info: { status: 1 } }), /docker-daemon/);
+  assert.match(kwal.lokaalMag({ ...goed, info: { status: null, error: new Error('ENOENT') } }), /docker-daemon/);
+  assert.match(kwal.lokaalMag({ ...goed, node: '22.23.5' }), /ander experiment/);
+  assert.match(kwal.lokaalMag({ ...goed, node: '26.15.1' }), /ander experiment/, 'een andere patch is ook een andere node');
+  assert.equal(kwal.lokaalMag({ ...goed, node: '26.2.0', nodeBestand: '26\n' }), null, 'met alleen een major: elke van die major');
+  assert.match(kwal.lokaalMag({ ...goed, ondiep: 'true' }), /ondiep/);
+  assert.match(kwal.lokaalMag({ ...goed, ondiep: '' }), /ondiep/, 'wie het niet weet, telt niet als vol');
+});
+
 test('de lokale keten en de ladder: pgtoetsen telt lokaal, en PostgreSQL en Redis komen niet in het profiel', () => {
   const ci = require('../scripts/ci-lokaal');
   const ladder = require('../scripts/bewijsladder');

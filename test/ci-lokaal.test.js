@@ -391,14 +391,14 @@ test('dezelfde opdracht op een ander platform of in een container is een eigen r
    draait. Dan hoort de Slotsuite haar stappen ook dezelfde schone omgeving te
    geven: eerst ging de hele shell mee, en een DATABASE_URL daarin zette de
    Beproeving (ronde.yml, sqlite-schaal) hier in de PostgreSQL-modus. */
-test('de Slotsuite geeft haar stappen dezelfde schone omgeving als de lokale keten', () => {
+test('de Slotsuite geeft haar stappen dezelfde schone omgeving als de lokale keten', async () => {
   const slot = require('../scripts/slotsuite');
   const shell = { DATABASE_URL: 'postgresql://127.0.0.1:1/uit-de-shell', RTG_VERVAL_VANDAAG: '2099-12-31',
     NODE_OPTIONS: '--max-old-space-size=64', npm_config_node_options: '--max-old-space-size=65', BANK_RONDE_MS: '50' };
   const was = Object.fromEntries(Object.keys(shell).map(n => [n, process.env[n]]));
   try {
     Object.assign(process.env, shell);
-    const r = slot.draai(process.execPath, ['-e', 'console.log(JSON.stringify(process.env))'], { A11Y_STRICT: '1' });
+    const r = await slot.draai(process.execPath, ['-e', 'console.log(JSON.stringify(process.env))'], { A11Y_STRICT: '1' });
     assert.equal(r.ok, true, r.uit);
     const kind = JSON.parse(r.uit.trim().split('\n').pop());
     for (const n of Object.keys(shell)) assert.equal(kind[n], undefined, n + ' komt uit de shell en niet uit de stap');
@@ -983,7 +983,7 @@ test('een naam in de naamruimte van dit huis of de runner gaat niet mee, en een 
    starten: met SMS_SANDBOX=1 in de shell draaide de zaakwig hier met een
    sms-weg die in de keten uit staat. CI, GITHUB_ACTIONS en RUNNER_* gaan nooit
    mee, ook niet uit de YAML; een stap die er zelf een zet, draait hier niet. */
-test('het kind krijgt alleen de machine en wat de YAML zet, in de lokale keten en in de Slotsuite', () => {
+test('het kind krijgt alleen de machine en wat de YAML zet, in de lokale keten en in de Slotsuite', async () => {
   const shell = { SMS_SANDBOX: '1', RTF_LOKAAL: 'Fonds uit de shell', MOLLIE_PROFILE_ID: 'pfl_shell',
     npm_config_node_options: '--max-old-space-size=66', SENTRY_DSN: 'https://x@example.invalid/1', NODE_PATH: '/tmp',
     CI: 'true', GITHUB_ACTIONS: 'true', RUNNER_TEMP: os.tmpdir(), RTG_ZZ_PROXY: 'http://127.0.0.1:9' };
@@ -1005,7 +1005,7 @@ test('het kind krijgt alleen de machine en wat de YAML zet, in de lokale keten e
     assert.deepEqual(Object.keys(env).filter(n => !(n in process.env) && !(n in rij.omgeving)), []);
     /* De kinderen zelf: de lokale keten en de Slotsuite, en de sms-weg van de server. */
     const kind = lokaal.draai({ opdracht: "node -e '" + sms + "'", omgeving: { STAP: 'ja', CI: 'uit-de-yaml' } });
-    const slot = require('../scripts/slotsuite').draai(process.execPath, ['-e', sms], { STAP: 'ja' });
+    const slot = await require('../scripts/slotsuite').draai(process.execPath, ['-e', sms], { STAP: 'ja' });
     for (const r of [kind, slot]) {
       assert.equal(r.ok, true, r.uit);
       const uit = JSON.parse(r.uit.trim().split('\n').pop());

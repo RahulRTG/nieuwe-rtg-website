@@ -495,6 +495,38 @@ test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', (
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* HET BOUWSEL IS ER NIET VOOR EEN BEEN VAN DE KETEN (herstelronde 4). De laag
+   bouw schrijft public/dist (in .gitignore), en server/middleware/compressie.js
+   levert daaruit het verkleinde bestand aan een browser. De jobs van de keten
+   bouwen niet. Een laag met een stap die gelijkAan een rij van de keten is,
+   draait dus zonder public/dist; wat een stap er zelf in schrijft, ziet de
+   volgende stap ook niet (elk been heeft in de keten een eigen checkout); en
+   na de laag staat het bouwsel van de bouw er weer, zoals een laag zonder
+   merk het ziet. `bouwsel` is er voor de toets: een andere map dan
+   public/dist. */
+test('de Slotsuite: een been van de keten draait zonder het bouwsel, en daarna staat het er weer', async () => {
+  const slot = require('../scripts/slotsuite');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-bouwsel-'));
+  try {
+    const bouwsel = path.join(map, 'dist');
+    fs.mkdirSync(bouwsel);
+    fs.writeFileSync(path.join(bouwsel, 'oud.js'), 'van de bouw');
+    const ziet = (naam, maak) => [process.execPath, ['-e', 'const fs = require("fs"); fs.writeFileSync(' + JSON.stringify(path.join(map, naam)) +
+      ', JSON.stringify(fs.existsSync(' + JSON.stringify(bouwsel) + ') ? fs.readdirSync(' + JSON.stringify(bouwsel) + ') : null));' +
+      (maak ? 'fs.mkdirSync(' + JSON.stringify(bouwsel) + ', { recursive: true }); fs.writeFileSync(' + JSON.stringify(path.join(bouwsel, 'nieuw.js')) + ', "x");' : '')]];
+    const merk = { keten: { werkstroom: 'ci.yml', regel: 1, doel: 'scripts/check.js' } };
+    const lagen = [{ id: 'keten', naam: 'KETEN', hard: true, stappen: [['een', ziet('een.json', true), merk], ['twee', ziet('twee.json'), merk]] },
+      { id: 'eigen', naam: 'EIGEN', hard: true, stappen: [['drie', ziet('drie.json')]] }];
+    assert.equal(await slot.suite({ lagen, rapport: false, bouwsel }), 0);
+    const lees = naam => JSON.parse(fs.readFileSync(path.join(map, naam), 'utf8'));
+    assert.equal(lees('een.json'), null, 'het eerste been ziet geen bouwsel');
+    assert.equal(lees('twee.json'), null, 'en het tweede ook niet wat het eerste schreef');
+    assert.deepEqual(lees('drie.json'), ['oud.js'], 'een laag zonder merk ziet het bouwsel van de bouw');
+    assert.deepEqual(fs.readdirSync(bouwsel), ['oud.js']);
+    assert.equal(fs.readFileSync(path.join(bouwsel, 'oud.js'), 'utf8'), 'van de bouw');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* EEN VERSE MAP IS OOK EEN EIS. Een meting die een eerdere ronde in dezelfde
    map liet staan, telt anders mee in het oordeel: een scherm dat sindsdien
    verdween, kan zich daar verbergen. Een laag met `vers` draait dus alleen als

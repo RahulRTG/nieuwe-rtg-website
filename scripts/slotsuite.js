@@ -1033,6 +1033,37 @@ function draai(cmd, args, extraEnv, werkmap, grens) {
   return { ok: r.status === 0, code: r.status, uit, ms: Date.now() - t0 };
 }
 
+/* HET BOUWSEL IS ER NIET VOOR EEN BEEN VAN DE KETEN (herstelronde 4). De laag
+   bouw draait scripts/build.js in de repository, en public/dist staat in
+   .gitignore. server/middleware/compressie.js (statischGzip) levert een vers
+   bestand onder public/dist/min aan elke browser die gzip vraagt. De jobs van
+   de keten die de toetsen, de schermen en de toegankelijkheid draaien, bouwen
+   niet: daar keurt de browser de bron. Hier keurde hij na de bouwlaag het
+   verkleinde bouwsel van de eigen minifier, een ander artefact onder dezelfde
+   gelijkAan. Nu gaat public/dist opzij (naar de ronde) in een laag met een stap
+   die gelijkAan een rij van de keten is, en na die laag komt het terug, zoals
+   een laag zonder merk (de keten, de beproeving) het ziet. Wat een stap zelf
+   in public/dist schrijft, gaat voor de volgende stap ook opzij: in de keten
+   heeft elk been een eigen checkout. */
+const BOUWSEL = path.join(WORTEL, 'public', 'dist');
+function verhuis(van, naar) {
+  fs.mkdirSync(path.dirname(naar), { recursive: true });
+  try { fs.renameSync(van, naar); } catch (e) {
+    if (e.code !== 'EXDEV') throw e;
+    fs.cpSync(van, naar, { recursive: true });
+    fs.rmSync(van, { recursive: true, force: true });
+  }
+}
+function bouwselOpzij(pad, ronde) {
+  let n = 0, opzij = null;
+  const weg = () => { if (fs.existsSync(pad)) verhuis(pad, path.join(ronde, 'bouwsel', 'van-stap-' + (++n))); };
+  return {
+    opzij() { if (fs.existsSync(pad)) { opzij = path.join(ronde, 'bouwsel', 'van-de-bouw'); verhuis(pad, opzij); } },
+    weg,
+    terug() { weg(); if (opzij) { verhuis(opzij, pad); opzij = null; } }
+  };
+}
+
 /* Een vingerafdruk over alles wat de bouw schrijft: de samengeplakte bundels,
    het geminificeerde bouwsel en de service-workers. Verandert die door een
    verse bouw, dan liep het bouwsel achter op de bron -- goed om te weten, want
@@ -1251,6 +1282,8 @@ function suite(opties) {
     const onderbroken = sig => { if (diensten) opruimen(); process.exit(sig === 'SIGINT' ? 130 : 143); };
     let laagOk = true, laagMs = 0;
     const toel = [];
+    const ketenvorm = (laag.stappen || []).some(st => st[2] && st[2].keten);
+    const bouwsel = bouwselOpzij(o.bouwsel || BOUWSEL, RONDE);
     if (laag.diensten) {
       process.stdout.write('  ' + 'diensten'.padEnd(22));
       const t1 = Date.now();
@@ -1269,7 +1302,9 @@ function suite(opties) {
       process.once('SIGTERM', onderbroken);
     }
     try {
+      if (ketenvorm) bouwsel.opzij();
       for (const [naam, [cmd, args, env, werkmap, grens]] of laag.stappen) {
+        if (ketenvorm) bouwsel.weg();
         process.stdout.write('  ' + naam.padEnd(22));
         const r = draai(cmd, args, env, werkmap, grens);
         laagMs += r.ms;
@@ -1281,6 +1316,7 @@ function suite(opties) {
         }
       }
     } finally {
+      if (ketenvorm) bouwsel.terug();
       if (diensten) {
         process.removeListener('SIGINT', onderbroken);
         process.removeListener('SIGTERM', onderbroken);

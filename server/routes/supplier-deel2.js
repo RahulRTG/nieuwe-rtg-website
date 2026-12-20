@@ -18,7 +18,7 @@
 module.exports = (kern) => {
   require('./supplier/retail')(kern);
   require('./supplier/paspoort')(kern);
-  require('./supplier/salon')(kern);
+  const salonPost = require('./supplier/salon')(kern);   // ook voor de marketingbalie, onderaan
   require('./supplier/events')(kern);
   require('./supplier/financien')(kern);
   require('./supplier/btw')(kern);
@@ -40,4 +40,7 @@ module.exports = (kern) => {
   /* "Vooruit": dezelfde Control Tower als de ledenkant, op de code van de zaak.
      Zie de kop van ./supplier/vooruit.js. */
   require('./supplier/vooruit')(kern);
+  /* Het marketingteam van de zaak (MARKETING.md): merkdossier en balie.
+     Alleen de manager; niets gaat zonder goedkeuring de deur uit. */
+  require('./supplier/marketing')(kern, { salon: salonPost });
 };

@@ -20,7 +20,7 @@ const commit=process.env.RTG_EXPERIENCE_COMMIT;
 
 test('Experience signature-inventaris omvat exact alle actuele apps en schermen',()=>{
   assert.equal(report.logicalApps.length,114);
-  assert.equal(report.screens.length,316);
+  assert.equal(report.screens.length,317);
   assert.equal(Object.keys(signatures.apps||{}).length,report.logicalApps.length);
   assert.equal(Object.keys(signatures.screens||{}).length,report.screens.length);
   assert.equal(Boolean(sourceHash),Boolean(commit),'een bewijsuitvoering bindt bron en commit samen');

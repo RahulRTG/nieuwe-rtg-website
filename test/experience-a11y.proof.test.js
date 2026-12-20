@@ -22,7 +22,7 @@ const screens=coverage.screenInventory(ROOT).sort((a,b)=>a.route.localeCompare(b
 
 if(!sourceHash&&!commit) {
   test('Experience-a11yproducer is exact aan de actuele scherminventaris',()=>{
-    assert.equal(screens.length,316);
+    assert.equal(screens.length,317);
     assert.equal(new Set(screens.map(row=>row.route)).size,screens.length);
     assert.deepEqual(a11y.expected().states.uitgelogd,{structural:0,contrast:0});
   });

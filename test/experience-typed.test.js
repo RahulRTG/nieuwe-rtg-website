@@ -67,16 +67,16 @@ test('scopevergelijking vereist exacte celidentiteit en configuratie zonder zelf
   }
 });
 
-test('de signatureproducer bindt alle 114 apps en 316 schermen afzonderlijk',()=>{
+test('de signatureproducer bindt alle 114 apps en 317 schermen afzonderlijk',()=>{
   const c=structuredClone(require('../experience-architecture/coverage-contract.json'));
   c.executedProofs=c.executedProofs.filter(b=>b.proof==='experience-signatures');
   const proof={id:'experience-signatures',test:'test/experience-signatures.proof.test.js'};
   const rows=typed.required(c,signatures,[proof]);
-  assert.equal(rows.length,430);
+  assert.equal(rows.length,431);
   assert.equal(rows.filter(row=>row.subjectType==='app').length,114);
-  assert.equal(rows.filter(row=>row.subjectType==='screen').length,316);
+  assert.equal(rows.filter(row=>row.subjectType==='screen').length,317);
   assert.ok(rows.every(row=>row.dimension==='identity'&&row.requirement==='signature'&&row.method==='contract'));
-  assert.equal(new Set(rows.map(row=>row.scope)).size,430);
+  assert.equal(new Set(rows.map(row=>row.scope)).size,431);
   const first=rows[0],scope={...first,id:first.scope,configuration:structuredClone(first.configuration)};
   assert.equal(typed.covers(scope,first),true);
   scope.configuration.subjectId='app:verzonnen';
@@ -101,12 +101,12 @@ test('de a11yproducer bindt contrast, premium aanraakdoelen en toepasselijke lay
   c.executedProofs=c.executedProofs.filter(b=>b.proof==='screen-accessibility');
   const proof={id:'screen-accessibility',test:'test/experience-a11y.proof.test.js',timeoutMs:3600000};
   const rows=typed.required(c,signatures,[proof]);
-  assert.equal(rows.length,1540);
+  assert.equal(rows.length,1545);
   assert.ok(rows.every(row=>row.subjectType==='screen'&&row.method==='browser'));
   assert.deepEqual([...new Set(rows.map(row=>row.requirement))].sort(),
     ['desktop@contrast','mobile-large@normal','mobile-large@touch-targets','tablet@normal','tablet@touch-targets']);
-  assert.equal(rows.filter(row=>row.dimension==='adaptability').length,592);
-  assert.equal(new Set(rows.map(row=>row.configuration.subjectId)).size,316);
+  assert.equal(rows.filter(row=>row.dimension==='adaptability').length,594);
+  assert.equal(new Set(rows.map(row=>row.configuration.subjectId)).size,317);
   const row=rows[0],scope={...row,id:row.scope,configuration:{...row.configuration,browserVersion:'145.0.1'}};
   assert.equal(typed.covers(scope,row),true);
   scope.configuration.subjectId='screen:/apps/verzonnen.html';

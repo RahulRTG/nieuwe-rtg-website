@@ -1,0 +1,52 @@
+/* Post van zaken in Mijn Mall (MARKETING.md par. 3.2): een lid zet de post van
+   een zaak zelf aan en uit, door een echte browser tegen een echte server.
+   Vast te houden: de knop staat uit tot het lid hem aanzet, afmelden werkt met
+   dezelfde knop, en het scherm laat de server beslissen. */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten, maakBetaaldRtgTestaccount } = require('./helper');
+const pw = laadPlaywright(), skip = geenBrowser(pw);
+let srv, browser, lid, dataDir;
+
+async function post(pad, body, auth) {
+  const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json',
+    ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(body || {}) });
+  return { status: r.status, body: await r.json() };
+}
+
+test.before(async () => {
+  if (skip) return;
+  dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-mijnmall-zaakpost-'));
+  srv = await startServer({ env: { NODE_ENV: 'test', RTG_DEMO: '1', RTG_AI_UIT: '1', SMTP_URL: '', RTG_DATA_DIR: dataDir } });
+  browser = await pw.chromium.launch(browserOpties(pw));
+  lid = (await post('/api/auth/register', { name: 'Post Lezer', email: 'post-lezer@example.test', phone: '0612345609',
+    password: 'geheim12345', geboortedatum: '1990-01-01', tier: 'rtg', pasApp: 'rtg' })).body.token;
+  assert.ok(lid);
+  maakBetaaldRtgTestaccount(dataDir, 'post-lezer@example.test');
+  assert.equal((await post('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, lid)).status, 200);
+});
+test.after(async () => {
+  try { if (browser) await browser.close(); }
+  finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
+});
+
+test('een lid meldt zich in Mijn Mall af en weer aan voor post van een zaak', { skip }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await ctx.addInitScript(t => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, lid);
+  const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  try {
+    await page.goto(srv.base + '/apps/mijnmall.html', { waitUntil: 'domcontentloaded' });
+    const knop = page.locator('#zaakpost button[data-zaak="KIKUNOI"]');
+    await knop.waitFor();
+    assert.equal(await knop.getAttribute('aria-pressed'), 'true');
+    await knop.click();
+    await page.waitForFunction(() => document.querySelector('#zaakpost button[data-zaak="KIKUNOI"]')?.getAttribute('aria-pressed') === 'false');
+    assert.deepEqual((await post('/api/member/zaakpost', {}, lid)).body.zaken, []);
+    await page.locator('#zaakpost button[data-zaak="KIKUNOI"]').click();
+    await page.waitForFunction(() => document.querySelector('#zaakpost button[data-zaak="KIKUNOI"]')?.getAttribute('aria-pressed') === 'true');
+    assert.deepEqual((await post('/api/member/zaakpost', {}, lid)).body.zaken.map((z) => z.zaak), ['KIKUNOI']);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});

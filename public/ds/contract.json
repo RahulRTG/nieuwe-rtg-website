@@ -260,6 +260,7 @@
     "public/apps/juridisch/partnervoorwaarden.html": "test/juridisch-ds.e2e.js",
     "public/apps/leverancier-service.html": "test/leverancier-service-ds.e2e.js",
     "public/apps/leverancier-aanvragen.html": "test/leverancier-service-ds.e2e.js",
+    "public/apps/leverancier-marketing.html": "test/leverancier-marketing-ds.e2e.js",
     "public/apps/berichten.html": "test/redirect-ds.e2e.js",
     "public/apps/bank.html": "test/redirect-ds.e2e.js",
     "public/apps/balans.html": "test/redirect-ds.e2e.js",

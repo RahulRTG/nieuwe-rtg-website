@@ -1,0 +1,71 @@
+/* Domein "supplier" (deelmodule): HET MARKETINGTEAM van een zaak.
+
+   De motor staat in kern/marketing/ (MARKETING.md par. 1); hier staan alleen de
+   deuren. Twee grenzen die hier gelden en niet in de motor:
+
+   DE ZAAK KOMT UIT HET TOKEN, nooit uit het verzoek -- dezelfde grens als
+   ./verkoopweg.js en ./btw.js. Een zaakcode in het lijf zou betekenen dat elke
+   manager het merk van de buurman herschrijft.
+
+   ALLEEN DE MANAGER. Het merkdossier en de balie spreken namens de zaak naar
+   buiten, en dat is het besluit van de gemachtigde -- dezelfde grens als de
+   inkoopvoorstellen van ./agent.js. Een medewerker zonder dat recht krijgt 403. */
+'use strict';
+
+module.exports = (kern, deuren) => {
+  const { app, db, save, schoon, supplierAuth, managerOnly } = kern;
+  /* De uitgangen (De Salon, RTMAIL, de website) worden hier aangereikt; zie ./marketing-uitgangen.js. */
+  const uitgangen = require('./marketing-uitgangen')(kern, deuren);
+  /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
+  const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code) });
+
+  const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
+  const wie = (req) => (req.actor && req.actor.name) || 'manager';
+
+  app.post('/api/supplier/marketing/dossier', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.dossier.lees(req.supplier.code));
+  });
+
+  app.post('/api/supplier/marketing/dossier/zet', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.dossier.zet(req.supplier.code, req.body, wie(req)));
+  });
+
+  app.post('/api/supplier/marketing/balie', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    /* De marketingochtend rijdt mee: een lezing op dezelfde balie, zonder eigen deur. */
+    const l = marketing.balie.lijst(req.supplier.code);
+    antwoord(res, l.error ? l : { ...l, ochtend: marketing.ochtend.lees(req.supplier.code) });
+  });
+
+  app.post('/api/supplier/marketing/balie/voorstel', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.balie.voorstel(req.supplier.code, req.body, wie(req)));
+  });
+
+  app.post('/api/supplier/marketing/balie/beslis', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.balie.beslis(req.supplier.code, req.body, wie(req), { supplier: req.supplier, actor: req.actor }));
+  });
+
+  /* De draaiboeken (kern/marketing/draaiboeken.js): de zaak ziet hoeveel leden in
+     een regel vallen, nooit wie. Starten legt een voorstel op de balie; pas de
+     goedkeuring daar verstuurt. */
+  app.post('/api/supplier/marketing/draaiboek', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const b = req.body || {};
+    antwoord(res, b.draaiboek ? marketing.draaiboeken.tel(req.supplier.code, b) : marketing.draaiboeken.lijst(req.supplier.code));
+  });
+
+  app.post('/api/supplier/marketing/draaiboek/start', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.draaiboeken.start(req.supplier.code, req.body, wie(req)));
+  });
+
+  /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
+  app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.agents.schrijf(req.supplier.code, req.body, wie(req)));
+  });
+};

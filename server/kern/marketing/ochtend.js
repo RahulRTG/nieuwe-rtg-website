@@ -1,0 +1,107 @@
+/* DE MARKETINGOCHTEND (MARKETING.md par. 1.3) -- een LEZING op wat er al staat.
+
+   Het schema eindigt in "what you see every morning". Dit is die kaart voor de
+   manager van een zaak, in dezelfde vorm als de ochtendkaart van het personeel
+   (kern/ochtendkaart.js): een kop en regels met een graad.
+
+   DRIE REGELS DIE NIET MOGEN SNEUVELEN.
+
+   1. Deze module BEZIT NIETS EN SCHRIJFT NIETS. Elke regel komt uit de balie en
+      het journaal (./balie.js, ./journaal.js). Er is geen eigen collectie en
+      geen save; lezen schept niets.
+   2. "Alles loopt" staat er alleen als ELKE regel GEMETEN is en geen enkele
+      aandacht vraagt. Wat nog niet op de ochtend is aangesloten (de tellingen
+      van site en Salon, nieuwe aanvragen, de omzet uit bedrijfsmaat) staat er
+      als `onbekend` met die reden -- nooit als een nul, want een nul is een
+      meting en dit is er geen. Zolang er zo'n regel is, zegt de kop wat hij
+      niet kon nakijken.
+   3. De kaart STELT NIETS VOOR. Hij zegt wat er wacht en wat er gebeurde; een
+      voorstel maakt alleen een agent, op verzoek van de manager.
+
+   "Gisteren" is de kalenderdag in de huiszone (kern/tijdzone.js), dezelfde
+   klok als de ochtendkaart van het personeel. Een goedgekeurd voorstel naar
+   `extern` is geen mislukking: RTG koppelt geen extern platform (par. 3.1), dus
+   dat staat apart als "klaar om zelf te plaatsen". */
+'use strict';
+
+const tijdzone = require('../tijdzone');
+const klok = require('../../lib/klok');
+
+const NAAM = { salon: 'De Salon', website: 'de website', rtmail: 'RTMAIL', extern: 'extern' };
+
+/* Wat de ochtend uit het schema nog meer belooft, en waarom het er nog niet staat. */
+const NIET_AANGESLOTEN = Object.freeze([
+  { id: 'bereik', wat: 'Tellingen van site en Salon', reden: 'nog niet op de marketingochtend aangesloten' },
+  { id: 'aanvragen', wat: 'Nieuwe aanvragen en boekingen', reden: 'nog niet op de marketingochtend aangesloten' },
+  { id: 'omzet', wat: 'Omzet uit bedrijfsmaat', reden: 'nog niet op de marketingochtend aangesloten' }
+]);
+
+module.exports = ({ balie, vandaag }) => {
+  const dagVan = (t) => tijdzone.datumIn(t instanceof Date ? t : new Date(t));
+  const nu = vandaag || (() => dagVan(klok.datum()));
+
+  function lees(code) {
+    const l = balie.lijst(code);
+    const dag = nu();
+    const gisteren = tijdzone.plusDagen(dag, -1);
+    const voorstellen = l.voorstellen || [];
+    const wacht = voorstellen.filter((v) => v.status === 'wacht');
+    const besloten = voorstellen.filter((v) => v.besluit && v.besluit.op && dagVan(v.besluit.op) === gisteren);
+    const goed = besloten.filter((v) => v.status === 'goedgekeurd');
+    const uit = goed.filter((v) => v.uitgevoerd);
+    const zelf = goed.filter((v) => !v.uitgevoerd && v.uitgang === 'extern');
+    const mis = goed.filter((v) => !v.uitgevoerd && v.uitgang !== 'extern');
+    const afgewezen = besloten.filter((v) => v.status === 'afgewezen');
+
+    const regels = [];
+    /* oudste eerst: de lijst van de balie staat nieuwste-eerst */
+    const oudste = wacht.length ? wacht[wacht.length - 1] : null;
+    regels.push({
+      id: 'wacht', graad: 'gemeten', aandacht: wacht.length > 0, aantal: wacht.length,
+      tekst: wacht.length
+        ? wacht.length + (wacht.length === 1 ? ' voorstel wacht' : ' voorstellen wachten') + ' op uw besluit; het oudste sinds ' + dagVan(oudste.op) + '.'
+        : 'Er wacht niets op uw besluit.'
+    });
+    regels.push({
+      id: 'gisteren', graad: 'gemeten', aandacht: false, aantal: uit.length,
+      tekst: uit.length
+        ? 'Gisteren ging naar buiten: ' + uit.map((v) => NAAM[v.uitgang] || v.uitgang).join(', ') + '.'
+        : 'Gisteren ging er niets via de balie naar buiten.',
+      items: uit.map((v) => ({ id: v.id, uitgang: v.uitgang, uitkomst: v.uitkomst || null }))
+    });
+    if (zelf.length) {
+      regels.push({
+        id: 'zelf', graad: 'gemeten', aandacht: false, aantal: zelf.length,
+        tekst: zelf.length + (zelf.length === 1 ? ' goedgekeurd concept staat' : ' goedgekeurde concepten staan') + ' klaar om zelf te plaatsen.'
+      });
+    }
+    regels.push({
+      id: 'mislukt', graad: 'gemeten', aandacht: mis.length > 0, aantal: mis.length,
+      tekst: mis.length
+        ? mis.length + (mis.length === 1 ? ' goedgekeurd voorstel kwam' : ' goedgekeurde voorstellen kwamen') + ' gisteren niet aan.'
+        : 'Gisteren bleef er geen goedgekeurd voorstel hangen.',
+      items: mis.map((v) => ({ id: v.id, uitgang: v.uitgang, reden: v.uitgangReden || null }))
+    });
+    if (afgewezen.length) {
+      regels.push({ id: 'afgewezen', graad: 'gemeten', aandacht: false, aantal: afgewezen.length,
+        tekst: 'Gisteren afgewezen: ' + afgewezen.length + '.' });
+    }
+    const j = l.journaal;
+    regels.push(j
+      ? { id: 'journaal', graad: 'gemeten', aandacht: !j.klopt,
+        tekst: j.klopt ? 'Het journaal is heel (' + j.regels + (j.regels === 1 ? ' stap' : ' stappen') + ').' : 'Het journaal klopt niet: de keten is gebroken.' }
+      : { id: 'journaal', graad: 'onbekend', aandacht: false, tekst: 'Het journaal is niet te lezen.' });
+    for (const n of NIET_AANGESLOTEN) regels.push({ id: n.id, graad: 'onbekend', aandacht: false, tekst: n.wat + ': ' + n.reden + '.' });
+
+    const aandacht = regels.filter((r) => r.aandacht);
+    const onbekend = regels.filter((r) => r.graad !== 'gemeten');
+    const kop = aandacht.length
+      ? (aandacht.length === 1 ? 'Een punt vraagt uw aandacht.' : aandacht.length + ' punten vragen uw aandacht.')
+      : onbekend.length
+        ? 'Op de balie loopt alles; ' + onbekend.length + (onbekend.length === 1 ? ' regel is' : ' regels zijn') + ' nog niet na te kijken.'
+        : 'Alles loopt.';
+    return { ok: true, dag, gisteren, kop, alles: !aandacht.length && !onbekend.length, regels };
+  }
+
+  return { lees, NIET_AANGESLOTEN };
+};

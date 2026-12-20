@@ -423,3 +423,103 @@ laten zakken.
   geen specificatie: wat hier niet past, vervalt.
 - Het is geen marketingplan voor RTG zelf. RTG's eigen campagnes staan in
   `kern/rtgcampagne.js` en hebben hun eigen besluiten (C6, C12).
+
+## 6. Daarna: de zes andere afdelingen (inventaris, 20 december 2026)
+
+Het tweede schema van de eigenaar ("142 AI Agents Run This Entire Company")
+zet marketing naast zes andere afdelingen. Dit hoofdstuk zegt per agent wat er
+vandaag voor een ZAAK staat. Gelezen in de code, niets gebouwd. Drie standen:
+**werkt** (een zaak kan het nu), **basis er** (de functie bestaat, maar geen
+agent die een voorstel op de balie legt) en **ontbreekt**. Geen enkele agent
+hieronder legt vandaag een voorstel op een balie; alleen marketing doet dat.
+
+Het frame is al gebouwd en geldt ongewijzigd: kennis (merkdossier, par. 1.1),
+"Needs your yes" (de balie, 1.2), de ochtend (1.3) en het scorebord (de
+Analytics Loop). Een nieuwe afdeling is dus nieuwe agents op hetzelfde frame,
+op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
+
+### 6.1 Outreach
+- **Account Sourcing — basis er, alleen inkomend.** `kern/partnernetwerk.js`
+  (aanvragen uit de Mall die bij vak en regio passen, anoniem) en
+  `kern/samenwerking.js` (andere RTG-zaken). `kern/onderneming/relaties.js`
+  zegt met opzet dat er binnen RTG geen proces is dat leads maakt.
+- **Contact Finding — ontbreekt, en hoort niet gebouwd te worden.** Contacten
+  van vreemden zoeken is profileren buiten het huis (par. 2, besluit 3.2).
+- **Opener Writing — basis er.** De Email Writer schrijft aan het eigen,
+  aangemelde publiek; `/api/supplier/samenwerking/voorstel` gaat naar een
+  andere RTG-zaak die zelf ja of nee zegt.
+- **Meeting Setting — basis er.** `kern/agenda-pro.js` (uitnodigen op codenaam,
+  de ander zegt ja of nee) en `kern/vakwerk/agenda.js` (boekbare tijden).
+
+### 6.2 Pipeline
+- **Call Prep — ontbreekt**; de grondstof staat er: `kern/klantenboek.js`,
+  de klantnotitie van vakwerk en `/api/onderneming/relaties`.
+- **Proposal Drafting — werkt, alleen voor vakgenres.** `kern/vakwerk/pro.js`
+  met `kern/onderneming/offertebouw.js`: prijs uit de eigen dienstregels, btw
+  via de regelsom, geen voorgestelde prijs. Werk OS heeft een eigen pijplijn
+  (`server/bedrijf/klant-pijplijn.js`).
+- **Follow-up — basis er.** `kern/onderneming/pijplijn-opvolging.js` wijst
+  offertes aan die te lang liggen, maar verstuurt niets.
+- **Demo builds — ontbreekt.**
+- **Contract — werkt.** `server/bedrijf/contract.js` (twee namen bij tekenen,
+  opzegtermijn gerekend) en `/api/supplier/contract/*`.
+
+### 6.3 Research
+- **Competitor Watch — basis er, minimaal.** `kern/onderneming/kans.js` telt
+  RTG-zaken van hetzelfde soort op dezelfde plek. Met naam genoemde
+  concurrenten volgen ligt dicht bij profileren van andere zaken.
+- **Meeting Briefs — ontbreekt.** Een klantprofiel uit De Salon in een brief
+  vraagt eerst een privacybesluit.
+- **Market Notes — basis er.** `kern/onderneming/verkenning.js` (geeft onder
+  twee gemeten bronnen bewust geen uitkomst) en de genresignalen van
+  `/api/supplier/puls`.
+
+### 6.4 Support
+- **Ticket Answering — werkt, door mensen.** `server/bedrijf/service.js`
+  (Werk OS), de gastchat `/api/supplier/chat/*` en het teampostvak met SLA
+  (`kern/rtmail-team.js`, `kern/rtmail-sla.js`). De SLA-klok stopt alleen bij
+  een menselijk antwoord: een agent mag hier dus alleen een concept klaarzetten.
+- **Urgent Flagging — basis er.** Prioriteit wordt in Werk OS met de hand
+  gekozen; `kern/service/prioriteit.js` rekent alleen voor RTG's eigen balie.
+- **Help Docs — werkt.** `server/bedrijf/kennis.js` (eigenaar, vervaldatum,
+  versies).
+
+### 6.5 Finance
+- **Payment Matching — basis er, met de hand.** De verkoper zet een factuur
+  op betaald (`kern/facturatie/afboeken.js`); bankregels aan facturen koppelen
+  bestaat niet.
+- **Invoice Chasing — basis er.** `kern/onderneming/debiteuren.js` geeft een
+  ouderdomslijst met advies, maar verstuurt niets en er is geen
+  herinneringsbrief.
+- **Month-End Close — werkt, alleen lezend.** `kern/fiscaal/aansluiting.js`
+  (`/api/supplier/btw/afsluiting`) telt tot op de cent wat bewezen is; de
+  periode gaat niet op slot.
+- **Spend Tracking — werkt.** `server/bedrijf/uitgave.js` (functiescheiding,
+  tekenlimiet, een mens drukt op betalen) en `/api/onderneming/crediteuren`.
+
+### 6.6 Delivery
+- **Kickoff Running — basis er.** `kern/onderneming/klussen.js` volgt een klus
+  van offerte tot factuur; `server/bedrijf/project.js` heeft mijlpalen en
+  taken. Een kickoffstap is er niet.
+- **Weekly Updates — ontbreekt.** Bronnen staan er wel:
+  `server/bedrijf/projectbeeld.js` en `kern/samenwerking-oplevering.js`.
+
+### 6.7 Grenzen die bij deze afdelingen gaan knellen
+- **Voorbehouden blijft voorbehouden.** Een Invoice Chaser zet nooit vanzelf
+  een boete, incassokosten of wettelijke rente op een herinnering; een
+  financeagent dient niets in namens een zaak.
+- **Support stuurt niets zelf.** Concept op de balie, een mens verstuurt.
+- **Geen leads van buiten, geen scores.** Outreach blijft binnen het huis.
+- **Eén afwijking van het voorstelmodel**: `/api/supplier/facturen/ai`
+  (`kern/facturatie/loket.js`) boekt een factuur direct uit een tekstopdracht,
+  zonder balie. Alleen de manager kan het, maar het past niet bij "de agent
+  stelt voor".
+
+### 6.8 Wat de eigenaar hier moet beslissen
+1. **Welke afdeling eerst.** Finance heeft de meeste basis (debiteuren,
+   afboeken, aansluiting); Support en Pipeline volgen.
+2. **Hoort Werk OS (`/api/bedrijf`) bij "WorkOS" in de lanceringskern?**
+   `CONSOLIDATIE.md` noemt "WorkOS (het kantoor)" maar niet welke routes dat
+   zijn. Ticket Answering, Help Docs, Contract en Spend Tracking wonen daar.
+3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?
+4. **De directe factuur-AI**: laten staan, of ook via de balie?

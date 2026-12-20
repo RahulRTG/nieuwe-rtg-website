@@ -12,6 +12,7 @@ function fixture(t, status = false) {
   t.mock.method(global, 'setInterval', fn => { ronde = fn; return { unref() {} }; });
   const db = { writable: true, data: {} }, meldingen = [];
   const deps = { db, save: () => { saves++; }, crypto: require('node:crypto'),
+    bijeen: () => assert.fail('de herinneringsproef roept geen agenda-mutatiebundel aan'),
     codenaamVan: k => k, sseToCustomer: (...args) => meldingen.push(args) };
   if (status !== 'ontbreekt') deps.opslagKlaar = () => klaar;
   const agenda = maakAgenda(deps);

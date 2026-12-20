@@ -59,4 +59,22 @@ document.addEventListener('DOMContentLoaded', () => {
         (m.perLink.length ? ' · meest: ' + m.perLink[0].url : ''))).join('') : resRegel('Nog geen mail via de balie of de nieuwsbrief verstuurd.')) + resRegel(r.nietGemeten || '');
     } catch (e) { $('#anaKliksUit').innerHTML = resRegel(e.message); } finally { knop.disabled = false; }
   });
+  // de Call Tracker: boekingen per campagne, alleen totalen (server/kern/marketing/campagnes.js)
+  const campagneRegels = (r) => (r.campagnes.length ? r.campagnes.map((c) => resRegel(c.naam + ': ' + c.boeking + ' boeking(en), ' + c.reservering + ' reservering(en) · ' + location.origin + c.link)).join('')
+    : resRegel(r.waar ? 'Nog geen campagne. Geef er hierboven een naam.' : 'Uw zaak heeft geen plek in de app waar een lid boekt; een campagnelink kan hier niet.')) + resRegel(r.nietGemeten || '');
+  $('#anaCampagnes').addEventListener('click', async (ev) => {
+    const knop = ev.currentTarget;
+    knop.disabled = true;
+    try { $('#anaCampagneUit').innerHTML = campagneRegels(await api('/api/supplier/marketing/analyse/campagnes')); }
+    catch (e) { $('#anaCampagneUit').innerHTML = resRegel(e.message); } finally { knop.disabled = false; }
+  });
+  $('#anaCampagne').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    try {
+      const r = await api('/api/supplier/marketing/analyse/campagnes/maak', { naam: $('#anaCampagneNaam').value });
+      $('#anaCampagneNaam').value = '';
+      $('#anaCampagneUit').innerHTML = resRegel('Zet deze link in uw stuk: ' + location.origin + r.campagne.link) +
+        campagneRegels(await api('/api/supplier/marketing/analyse/campagnes'));
+    } catch (e) { $('#anaCampagneUit').innerHTML = resRegel(e.message); }
+  });
 });

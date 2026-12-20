@@ -95,7 +95,7 @@ niet noodzakelijk in een scherm van WorkOS.
 | agent | stand | waar |
 |---|---|---|
 | Post Analyst | staat, smal | `kern/webmaker-meting.js` telt bezoeken per pagina en dag, bewust zonder bezoekers; Salon-betrokkenheid in `kern/salonviraal.js` |
-| Call Tracker | een stap weg | agenda en reserveringen weten wat er geboekt is; niemand telt het per campagne |
+| Call Tracker | werkt | `kern/marketing/campagnes.js`: boekingen en reserveringen per campagnelink, alleen totalen (par. 6.6a) |
 | Revenue Tracker | staat | `kern/bedrijfsmaat/` voor een zaak; `kern/rtgcampagne.js` + `kern/rtgboek.js` + `kern/aanmeldkanaal.js` voor RTG zelf (kosten en telling per campagne, nooit per lid) |
 | Email Analyst | werkt | `kern/marketing/kliks.js`: kliks per mail, nooit wie (par. 6.6a) |
 | Loop Feeder | staat | `kern/creator-groei.js` (doel → proef → waarneming → evaluatie, append-only) en `kern/loop-fabric/` |
@@ -406,9 +406,12 @@ pas na een expliciet integratiebesluit.
    verzending geteld; na "Toch openen" in de RTMAIL-lezer meldt de lezer een
    klik (`server/kern/marketing/kliks.js`). Alleen een bericht in het eigen
    postvak, van een zaak, met een link die echt in dat bericht staat, telt. De
-   zaak ziet per mail kliks en ontvangers, nooit wie; opens meten we niet. Call
-   Tracker (boekingen per campagne) vraagt een herkomst per boeking, en dat
-   raakt de regel "tellen, niet volgen"; ook die staat er nog niet.*
+   zaak ziet per mail kliks en ontvangers, nooit wie; opens meten we niet. De
+   Call Tracker (besluit 6.6a: campagnecode, alleen totalen) staat er ook: de
+   manager maakt een campagnelink naar de Foodcourt of de Mall met een code
+   erin (`server/kern/marketing/campagnes.js`). Een boeking of reservering via
+   die link bij DEZE zaak verhoogt alleen de teller van de campagne; op de
+   boeking zelf komt niets, dus nergens staat welk lid via welke campagne kwam.*
 
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die
 een agent een voorstel laat doen en controleert dat er daarna *niets* buiten de

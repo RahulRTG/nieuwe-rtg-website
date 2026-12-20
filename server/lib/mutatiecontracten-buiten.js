@@ -43,6 +43,20 @@ const CONTRACTEN = {
     waarom: 'Een klikmelding telt een klik op een link in een mail van een zaak; twee keer klikken is twee kliks, net als twee keer zoeken in de RTG-browser. Er wordt geteld per mail en per link, nooit wie klikte. Alleen een bericht in het eigen postvak, van een zaak, met een link die echt in dat bericht staat, telt.',
     bewijs: bewijs('test/marketing-kliks.test.js 1 en 2, test/marketing-draaiboeken-routes.test.js 6: een klik telt per mail, een vreemde link of andermans bericht telt niet'),
     afgetekend: AF
+  },
+  'POST /api/supplier/marketing/analyse/campagnes': {
+    mutatieId: 'supplier.marketing.analyse.campagnes', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs('test/marketing-campagnes.test.js 4, test/marketing-campagnes-routes.test.js 1: lezen schrijft niets'),
+    nagekeken: 'Claude, 2026-12-20: de handler roept campagneLijst() aan; die leest met kijk() de campagnes van de zaak uit het token, en waarVoor() leest alleen de zaak. Geen save(), geen schrijfactie.',
+    afgetekend: AF
+  },
+  'POST /api/supplier/marketing/analyse/campagnes/maak': {
+    mutatieId: 'supplier.marketing.analyse.campagnes.maak', herkomst: 'mens',
+    semantiek: { klasse: 'nietHerhaalbaar' }, toegang: AUTH, stand: 'INTENTIONALLY_NON_IDEMPOTENT',
+    waarom: 'Elke aanvraag maakt een nieuwe campagne met een eigen code, zodat twee stukken met dezelfde naam apart geteld worden. Het aantal is begrensd op vijftig per zaak.',
+    bewijs: bewijs('test/marketing-campagnes.test.js 1 en 5, test/marketing-campagnes-routes.test.js 1: elke campagne krijgt een eigen code; boven de grens weigert hij'),
+    afgetekend: AF
   }
 };
 module.exports = { CONTRACTEN };

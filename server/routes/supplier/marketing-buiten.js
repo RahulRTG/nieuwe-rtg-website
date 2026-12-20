@@ -22,12 +22,25 @@ module.exports = (kern, marketing, uitgangen) => {
     return r.error ? { error: r.error } : { ok: true, uitkomst: 'als reactie bij de aanvraag van ' + ((v.aanvraag && v.aanvraag.klant) || 'het lid') + ' gezet; het lid kiest zelf' };
   };
 
+  /* De Call Tracker (kern/marketing/campagnes.js): een campagnelink wijst naar
+     de plek in de app waar een lid bij deze zaak boekt -- de Foodcourt voor een
+     tafel, anders de Mall voor diensten. Zonder zo'n plek is er geen link. */
+  const campagnes = require('../../kern/marketing/campagnes')({ db: kern.db, save: kern.save });
+  const waarVoor = (code) => {
+    const s = kern.findSupplier(code), caps = s ? kern.db.capsVan(s) : [];
+    if (caps.includes('reservations') && Array.isArray(s.tables) && s.tables.length) return 'foodcourt';
+    return caps.includes('services') ? 'mall' : null;
+  };
   const stuur = (res, r) => (r && r.error ? res.status(r.status || 400).json(r) : res.json(r));
   return {
     openers: (req, res) => { if (managerOnly(req, res)) stuur(res, outreach.openers(req.supplier.code)); },
     markt: (req, res) => { if (managerOnly(req, res)) stuur(res, research.markt(req.supplier.code)); },
     briefs: (req, res) => { if (managerOnly(req, res)) stuur(res, research.briefs(req.supplier.code)); },
     // de Email Analyst: kliks per mail, nooit wie (kern/marketing/kliks.js)
-    mailkliks: (req, res) => { if (managerOnly(req, res)) stuur(res, zk().mailKliks(req.supplier.code)); }
+    mailkliks: (req, res) => { if (managerOnly(req, res)) stuur(res, zk().mailKliks(req.supplier.code)); },
+    campagnes: (req, res) => { if (managerOnly(req, res)) stuur(res, { ...campagnes.campagneLijst(req.supplier.code), waar: waarVoor(req.supplier.code) }); },
+    campagneMaak: (req, res) => {
+      if (managerOnly(req, res)) stuur(res, campagnes.campagneMaak(req.supplier.code, (req.body || {}).naam, waarVoor(req.supplier.code), req.actor && req.actor.name));
+    }
   };
 };

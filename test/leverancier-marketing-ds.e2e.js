@@ -163,6 +163,11 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     // Email Analyst: kliks per mail, met de zin over wat niet gemeten wordt
     await page.getByRole('button', { name: 'Kliks per mail' }).click();
     await page.waitForFunction(() => /Wie klikte/.test(document.querySelector('#anaKliksUit').textContent));
+    // Call Tracker: een campagnelink maken; de lijst zegt wat niet gemeten wordt
+    await page.locator('#anaCampagneNaam').fill('Wintermenu');
+    await page.getByRole('button', { name: 'Campagnelink maken' }).click();
+    await page.waitForFunction(() => /Zet deze link in uw stuk: .*campagne=/.test(document.querySelector('#anaCampagneUit').textContent));
+    assert.match(await page.locator('#anaCampagneUit').textContent(), /Wintermenu: 0 boeking\(en\), 0 reservering\(en\).*Wie boekte/);
     await page.getByLabel('Codenaam van de klant').fill('Niemand Hier');
     await page.getByRole('button', { name: 'Gesprek voorbereiden' }).click();
     await page.waitForFunction(() => /geen gegevens van Niemand Hier/.test(document.querySelector('#pipVoorbereiding').textContent));

@@ -37,6 +37,15 @@
     <div id="analyse"></div>
     <div class="ds-handelingen"><button class="ds-knop ds-knop--stil" id="anaKliks" type="button" data-ds-actie="Kliks per mail">Kliks per mail</button></div>
     <div id="anaKliksUit" role="status"></div>
+    <form id="anaCampagne" class="ds-velden">
+      <label class="ds-veldlabel">Naam van de campagne
+        <input class="ds-invoer" id="anaCampagneNaam" name="naam" type="text" maxlength="80" autocomplete="off" required></label>
+      <div class="ds-handelingen">
+        <button class="ds-knop" type="submit" data-ds-actie="Campagnelink maken">Campagnelink maken</button>
+        <button class="ds-knop ds-knop--stil" id="anaCampagnes" type="button" data-ds-actie="Boekingen per campagne">Boekingen per campagne</button>
+      </div>
+    </form>
+    <div id="anaCampagneUit" role="status"></div>
   </section>
 
   <section class="ds-sectie" id="agentSectie" aria-labelledby="agentKop">

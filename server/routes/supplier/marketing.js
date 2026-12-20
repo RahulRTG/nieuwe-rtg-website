@@ -3,13 +3,11 @@
    De motor staat in kern/marketing/ (MARKETING.md par. 1); hier staan alleen de
    deuren. Twee grenzen die hier gelden en niet in de motor:
 
-   DE ZAAK KOMT UIT HET TOKEN, nooit uit het verzoek -- dezelfde grens als
-   ./verkoopweg.js en ./btw.js. Een zaakcode in het lijf zou betekenen dat elke
-   manager het merk van de buurman herschrijft.
+   DE ZAAK KOMT UIT HET TOKEN, nooit uit het verzoek (zoals ./btw.js): anders
+   herschrijft elke manager het merk van de buurman.
 
-   ALLEEN DE MANAGER. Het merkdossier en de balie spreken namens de zaak naar
-   buiten, en dat is het besluit van de gemachtigde -- dezelfde grens als de
-   inkoopvoorstellen van ./agent.js. Een medewerker zonder dat recht krijgt 403. */
+   ALLEEN DE MANAGER: de balie spreekt namens de zaak naar buiten, en dat is het
+   besluit van de gemachtigde (zoals ./agent.js). Een medewerker krijgt 403. */
 'use strict';
 
 module.exports = (kern, deuren) => {
@@ -156,6 +154,8 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/research/markt', supplierAuth, bu.markt);
   app.post('/api/supplier/marketing/research/briefs', supplierAuth, bu.briefs);
   app.post('/api/supplier/marketing/analyse/mailkliks', supplierAuth, bu.mailkliks);
+  app.post('/api/supplier/marketing/analyse/campagnes', supplierAuth, bu.campagnes);
+  app.post('/api/supplier/marketing/analyse/campagnes/maak', supplierAuth, bu.campagneMaak);
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */
   app.post('/api/supplier/marketing/agent', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;

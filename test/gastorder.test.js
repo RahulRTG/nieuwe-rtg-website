@@ -371,3 +371,172 @@ test('de servicebalk van de gast draagt een breuk, geen verzonnen percentage', a
   })(na.body.rekening, 'rekening');
   assert.deepEqual(verdacht, [], 'score-achtig getal in het gastbeeld: ' + verdacht.join(', '));
 });
+
+/* Diner-tegenproeven: twee echte accounts, ieder met zijn eigen tafelsleutel.
+   De bonnen worden uitsluitend via de bestaande zaakroute uitgegeven. Alle
+   betalingen zijn gedeeltelijk: herstel na een gesloten rekening hoort bij
+   een afzonderlijke proef en mag deze contextgrenzen niet verbergen. */
+let dinerTweedeLid;
+async function dinerGast(tweede = false, plek = null) {
+  if (!gastLeden.has(BASE)) gastLeden.set(BASE, await registreerGratis(BASE));
+  if (tweede && !dinerTweedeLid) dinerTweedeLid = await registreerGratis(BASE);
+  const lid = tweede ? dinerTweedeLid : gastLeden.get(BASE);
+  assert.ok(lid && lid.token && lid.codenaam, 'de gast gebruikt een echt geregistreerd fixture-account');
+  if (tweede) assert.notEqual(lid.codenaam, gastLeden.get(BASE).codenaam, 'twee verschillende accounts');
+  plek = plek || await opstelling();
+  const zicht = await post('/api/gast/tafel', { token: plek.token }, lid.token);
+  assert.equal(zicht.status, 200);
+  const item = zicht.body.kaart.find(k => !k.alcohol && !k.uitverkocht);
+  assert.ok(item, 'er staat een bestelbaar gerecht op de echte kaart');
+  const aan = await post('/api/gast/aanschuiven', { token: plek.token }, lid.token);
+  assert.equal(aan.status, 200);
+  assert.equal(aan.body.ik.handle, lid.codenaam);
+  return { plek, lid, item, sleutel: aan.body.sleutel, ik: aan.body.ik,
+    rekeningId: aan.body.rekening.rekeningId };
+}
+const dinerPost = (gast, route, body = {}) => post('/api/gast/' + route,
+  { sleutel: gast.sleutel, ...body }, gast.lid.token);
+async function dinerRekening(gast) {
+  const uit = await dinerPost(gast, 'rekening');
+  assert.equal(uit.status, 200, 'de eigen tafel blijft open en bereikbaar');
+  return uit.body.rekening;
+}
+async function dinerRegel(gast, centen = 1000) {
+  const uit = await post('/api/supplier/horeca/rekening/regel',
+    { rekeningId: gast.rekeningId, naam: 'Diner-tafelwater', centen, aantal: 1 }, gast.plek.zaak);
+  assert.equal(uit.status, 200);
+}
+async function dinerBon(gast, centen = 2000) {
+  const uit = await post('/api/supplier/horeca/bon/maak', { soort: 'cadeaubon', centen }, gast.plek.zaak);
+  assert.equal(uit.status, 200);
+  assert.ok(uit.body.bon.code, 'de lokale testbon is werkelijk uitgegeven');
+  const gekoppeld = await dinerPost(gast, 'band', { bonCode: uit.body.bon.code });
+  assert.equal(gekoppeld.status, 200);
+  assert.equal(gekoppeld.body.saldo, centen);
+  return uit.body.bon;
+}
+async function dinerBonbeeld(gast, bon) {
+  const uit = await post('/api/supplier/horeca/bon', { bonCode: bon.code }, gast.plek.zaak);
+  assert.equal(uit.status, 200);
+  return uit.body.bon;
+}
+
+test('Diner: dezelfde idem bij twee gebruikers aan verschillende tafels houdt rekening, deelnemers en bon gescheiden', async () => {
+  const a = await dinerGast(), b = await dinerGast(true);
+  assert.notEqual(a.rekeningId, b.rekeningId);
+  await dinerRegel(a); await dinerRegel(b);
+  const bonA = await dinerBon(a), bonB = await dinerBon(b);
+  const een = await dinerPost(a, 'betaal', { wijze: 'bon', centen: 100, idem: 'diner-tafels-1' });
+  assert.equal(een.status, 200);
+  assert.equal(een.body.betaald, 100);
+  assert.equal(een.body.gesloten, false);
+  const twee = await dinerPost(b, 'betaal', { wijze: 'bon', centen: 200, idem: 'diner-tafels-1' });
+  const rekA = await dinerRekening(a), rekB = await dinerRekening(b);
+  const saldoA = await dinerBonbeeld(a, bonA), saldoB = await dinerBonbeeld(b, bonB);
+
+  assert.equal(twee.status, 200);
+  assert.equal(twee.body.rekening.rekeningId, b.rekeningId, 'B ontvangt nooit de rekening van A');
+  assert.equal(twee.body.rekening.tafel, b.plek.tafel);
+  assert.deepEqual(twee.body.rekening.ik, b.ik);
+  assert.deepEqual(twee.body.rekening.deelnemers.map(d => d.handle), [b.lid.codenaam]);
+  for (const geheim of [a.rekeningId, a.lid.codenaam, bonA.id, bonA.code])
+    assert.equal(JSON.stringify(twee.body).includes(geheim), false, 'geen rekening-, deelnemer- of bongegeven van A');
+  assert.notEqual(twee.body.herhaald, true, 'een andere betaler begint zijn eigen handeling');
+  assert.equal(twee.body.betaald, 200);
+  assert.equal(twee.body.bonSaldo, 1800);
+  assert.equal(rekA.openstaand, 900); assert.equal(rekB.openstaand, 800);
+  assert.deepEqual(rekA.betaald.map(x => x.centen), [100]);
+  assert.deepEqual(rekB.betaald.map(x => x.centen), [200]);
+  assert.equal(saldoA.saldo, 1900); assert.equal(saldoB.saldo, 1800);
+  assert.deepEqual(saldoA.mutaties.map(x => x.centen), [-100]);
+  assert.deepEqual(saldoB.mutaties.map(x => x.centen), [-200]);
+});
+
+test('Diner: een andere deelnemer aan dezelfde tafel bestelt met een eigen idemcontext', async () => {
+  const a = await dinerGast(), b = await dinerGast(true, a.plek);
+  assert.equal(a.rekeningId, b.rekeningId);
+  assert.notEqual(a.ik.nr, b.ik.nr);
+  const een = await dinerPost(a, 'bestel', { idem: 'diner-deelnemer-1', items: [{ itemId: a.item.id, aantal: 1 }] });
+  assert.equal(een.status, 200);
+  const twee = await dinerPost(b, 'bestel', { idem: 'diner-deelnemer-1', items: [{ itemId: a.item.id, aantal: 2 }] });
+  const rek = await dinerRekening(b);
+
+  assert.equal(twee.status, 200);
+  assert.deepEqual(twee.body.rekening.ik, b.ik, 'de gedeelde rekening houdt de werkelijke aanvrager aan');
+  assert.notEqual(twee.body.herhaald, true);
+  assert.equal(twee.body.centen, a.item.centen * 2);
+  assert.deepEqual(rek.regels.map(r => [r.gastNr, r.aantal]), [[a.ik.nr, 1], [b.ik.nr, 2]],
+    'beide bestellingen staan precies eenmaal op de gedeelde rekening');
+  assert.deepEqual(rek.regels.map(r => r.doorHandle), [a.lid.codenaam, b.lid.codenaam]);
+  assert.equal(rek.openstaand, a.item.centen * 3);
+});
+
+test('Diner: gewijzigde bestelinhoud onder dezelfde intentie wordt geweigerd zonder extra regel', async () => {
+  const gast = await dinerGast();
+  const body = { idem: 'diner-bestelinhoud-1', items: [{ itemId: gast.item.id, aantal: 1 }] };
+  const een = await dinerPost(gast, 'bestel', body);
+  assert.equal(een.status, 200);
+  const anders = await dinerPost(gast, 'bestel', { ...body, items: [{ itemId: gast.item.id, aantal: 2 }] });
+  const herhaal = await dinerPost(gast, 'bestel', body);
+  const rek = await dinerRekening(gast);
+
+  assert.equal(anders.status, 409, 'dezelfde intentie is geen akkoord op een ander mandje');
+  assert.ok(anders.body.error);
+  assert.equal(herhaal.status, 200);
+  assert.equal(herhaal.body.herhaald, true, 'de ongewijzigde intentie blijft herhaalbaar');
+  assert.equal(rek.regels.length, 1);
+  assert.equal(rek.regels[0].aantal, 1);
+  assert.equal(rek.openstaand, gast.item.centen);
+});
+
+test('Diner: gewijzigd betaalbedrag onder dezelfde intentie wordt geweigerd zonder tweede bonafboeking', async () => {
+  const gast = await dinerGast();
+  await dinerRegel(gast);
+  const bon = await dinerBon(gast);
+  const body = { wijze: 'bon', centen: 100, idem: 'diner-betaalinhoud-1' };
+  const een = await dinerPost(gast, 'betaal', body);
+  assert.equal(een.status, 200);
+  assert.equal(een.body.betaald, 100);
+  const anders = await dinerPost(gast, 'betaal', { ...body, centen: 200 });
+  const herhaal = await dinerPost(gast, 'betaal', body);
+  const rek = await dinerRekening(gast), saldo = await dinerBonbeeld(gast, bon);
+
+  assert.equal(anders.status, 409, 'een gewijzigd bedrag vraagt een nieuwe betaalintentie');
+  assert.ok(anders.body.error);
+  assert.equal(herhaal.status, 200);
+  assert.equal(herhaal.body.herhaald, true);
+  assert.equal(herhaal.body.betaald, 100);
+  assert.deepEqual(rek.betaald.map(x => x.centen), [100]);
+  assert.equal(rek.openstaand, 900);
+  assert.equal(saldo.saldo, 1900);
+  assert.deepEqual(saldo.mutaties.map(x => x.centen), [-100]);
+});
+
+test('Diner: bestellen en betalen met dezelfde idem blijven afzonderlijke handelingen', async () => {
+  const gast = await dinerGast();
+  await dinerRegel(gast);
+  const bon = await dinerBon(gast);
+  const body = { idem: 'diner-handeling-1', items: [{ itemId: gast.item.id, aantal: 1 }] };
+  const bestel = await dinerPost(gast, 'bestel', body);
+  assert.equal(bestel.status, 200);
+  const betaling = { idem: body.idem, wijze: 'bon', centen: 100 };
+  const betaal = await dinerPost(gast, 'betaal', betaling);
+  const herhaalBetaling = await dinerPost(gast, 'betaal', betaling);
+  const herhaalBestelling = await dinerPost(gast, 'bestel', body);
+  const rek = await dinerRekening(gast), saldo = await dinerBonbeeld(gast, bon);
+
+  assert.equal(betaal.status, 200);
+  assert.equal(betaal.body.betaald, 100, 'betalen geeft een werkelijk geboekte betaling, geen bestelantwoord');
+  assert.notEqual(betaal.body.herhaald, true);
+  assert.equal(betaal.body.toegevoegd, undefined);
+  assert.equal(herhaalBetaling.body.herhaald, true);
+  assert.equal(herhaalBetaling.body.betaald, 100);
+  assert.equal(herhaalBestelling.body.herhaald, true);
+  assert.equal(herhaalBestelling.body.toegevoegd, 1);
+  assert.equal(herhaalBestelling.body.betaald, undefined);
+  assert.equal(rek.regels.length, 2, 'de zaakregel en één gastbestelling blijven precies eenmaal bestaan');
+  assert.deepEqual(rek.betaald.map(x => x.centen), [100]);
+  assert.equal(rek.openstaand, 1000 + gast.item.centen - 100);
+  assert.equal(saldo.saldo, 1900);
+  assert.deepEqual(saldo.mutaties.map(x => x.centen), [-100]);
+});

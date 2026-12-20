@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T03:27:53.515Z",
-   "commit": "a2cd43ccb",
+   "op": "2026-12-20T03:55:23.394Z",
+   "commit": "0f728650e",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2195,6 +2195,7 @@
      "server/kern/marketing/balie.js",
      "server/kern/marketing/dossier.js",
      "server/kern/marketing/draaiboeken.js",
+     "server/kern/marketing/hergebruik.js",
      "server/kern/marketing/index.js",
      "server/kern/marketing/journaal.js",
      "server/kern/marketing/ochtend.js",
@@ -6505,7 +6506,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "7dac1b6aa073b1d6",
+  "ROUTEBRON.json": "21c8884e2f134629",
   "IDEMPROEF.json": "a252ece47b856742",
   "IDEMBESLUIT.json": "c3f495b96c84074c",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6587,10 +6588,10 @@
   }
  },
  "telling": {
-  "capabilities": 5543,
+  "capabilities": 5544,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 396,
+  "zonderHerhaalproef": 397,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 1,
   "metBesluit": 168,
@@ -68016,7 +68017,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 67,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68108,6 +68109,19 @@
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
     "regel": 61,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/marketing/hergebruik",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/marketing.js",
+    "regel": 68,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

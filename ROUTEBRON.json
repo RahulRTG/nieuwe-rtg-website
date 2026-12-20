@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-20T03:27:53.515Z",
-  "commit": "a2cd43ccb",
+  "op": "2026-12-20T03:55:23.394Z",
+  "commit": "0f728650e",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2193,6 +2193,7 @@
     "server/kern/marketing/balie.js",
     "server/kern/marketing/dossier.js",
     "server/kern/marketing/draaiboeken.js",
+    "server/kern/marketing/hergebruik.js",
     "server/kern/marketing/index.js",
     "server/kern/marketing/journaal.js",
     "server/kern/marketing/ochtend.js",
@@ -6513,9 +6514,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5654,
+  "routerRoutes": 5655,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5650,
+  "routerRoutesMetBestand": 5651,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4897,
@@ -6523,7 +6524,7 @@
   "waarvanVerouderd": 18,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 735,
+  "alleenRouter": 736,
   "alleenBron": 335,
   "toetsbaarPct": 87
  },
@@ -11577,6 +11578,7 @@
   "POST /api/supplier/marketing/dossier/zet",
   "POST /api/supplier/marketing/draaiboek",
   "POST /api/supplier/marketing/draaiboek/start",
+  "POST /api/supplier/marketing/hergebruik",
   "POST /api/supplier/markt/ai",
   "POST /api/supplier/markt/antwoord",
   "POST /api/supplier/markt/chat",
@@ -40859,7 +40861,7 @@
   {
    "route": "POST /api/supplier/marketing/agent",
    "bestand": "server/routes/supplier/marketing.js",
-   "regel": 67,
+   "regel": 74,
    "samengesteld": false
   },
   {
@@ -40902,6 +40904,12 @@
    "route": "POST /api/supplier/marketing/draaiboek/start",
    "bestand": "server/routes/supplier/marketing.js",
    "regel": 61,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/marketing/hergebruik",
+   "bestand": "server/routes/supplier/marketing.js",
+   "regel": 68,
    "samengesteld": false
   },
   {

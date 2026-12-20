@@ -99,6 +99,7 @@ jobs:
     with:
       candidate: ${{ inputs.scope != 'full' && inputs.candidate || github.sha }}
       label: ronde
+      doel: ${{ inputs.scope == 'performance' && 'prestatiebewijs' || 'voorbereiding' }}
   staging:
     needs: voorbereiding
     name: Geïsoleerde stagingrepetitie op een afzonderlijke kandidaat
@@ -391,6 +392,8 @@ jobs:
       RTG_STORE: sqlite
       SMTP_URL: ''
       RTG_AI_UIT: '1'
+      RTG_EXTERNE_AI_UIT: '1'
+      RTG_PREPARATION_HASH: ${{ needs.voorbereiding.outputs.rapport_hash }}
       ANTHROPIC_API_KEY: ''
       STORM_WERKERS: '12'
       SOAK_MIN: '3'
@@ -398,7 +401,7 @@ jobs:
       LEK_MS: '15000'
       LEK_RONDES: '2'
       RTG_PERFORMANCE_COMMIT: ${{ inputs.candidate || github.sha }}
-      RTG_PERFORMANCE_WORKFLOW_COMMIT: ${{ github.sha }}
+      RTG_PERFORMANCE_WORKFLOW_COMMIT: ${{ github.workflow_sha }}
       RTG_CPU_PROFILE_DIR: ${{ inputs.profile && format('{0}/artifacts/performance-debt/profiles', github.workspace) || '' }}
     steps:
       - name: Alleen exacte bronidentiteiten vóór checkout
@@ -409,18 +412,29 @@ jobs:
         with:
           ref: ${{ env.RTG_PERFORMANCE_COMMIT }}
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: bronvoorbereiding-ronde-${{ env.RTG_PERFORMANCE_COMMIT }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .release/pr-voorbereiding/
       - name: Bewaar de vorige meting; accepteer alleen vers bewijs
         run: node scripts/performance-debt.js prepare
       - name: Bewaar workflowherkomst afzonderlijk van de gemeten kandidaat
         run: |
           printf '{"candidateCommit":"%s","workflowCommit":"%s"}\n' "$RTG_PERFORMANCE_COMMIT" "$RTG_PERFORMANCE_WORKFLOW_COMMIT" > artifacts/performance-debt/WORKFLOW-IDENTITY.json
       - name: Bestaande storm, geld, misbruik en herstel
-        run: node scripts/beproeving.js 2>&1 | tee artifacts/performance-debt/beproeving.log
+        run: |
+          set +e
+          node scripts/beproeving.js 2>&1 | tee artifacts/performance-debt/beproeving.log
+          uitkomsten=("${PIPESTATUS[@]}")
+          set -e
+          printf '{"exitcode":%s,"logExitcode":%s}\n' "${uitkomsten[0]}" "${uitkomsten[1]}" > artifacts/performance-debt/PROCESS-RESULT.json
+          test "${uitkomsten[0]}" = 0 && test "${uitkomsten[1]}" = 0
       - name: Toets de oorspronkelijke doelen zonder de norm te verplaatsen
         if: always()
         run: node scripts/performance-debt.js evaluate

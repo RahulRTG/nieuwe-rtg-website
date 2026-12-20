@@ -132,11 +132,15 @@ test('8. de beproeving schrijft exact de sleutels die de ratel leest', () => {
 });
 
 test('9. prestatieschuld sluit alleen met schoon, vergelijkbaar en volledig kandidaatbewijs', () => {
-  const { assess } = require('../scripts/performance-debt');
+  const { assess: beoordeel } = require('../scripts/performance-debt');
+  const start = { schema: require('../scripts/beproeving-ci-bewijs').SCHEMA,
+    gestart: '2026-12-20T08:00:00Z', commit: '558f4e60386f862a5c3a755c97faba821651768a', proces: { exitcode: 0, logExitcode: 0 } };
+  const assess = (candidate, lat, meting, profiel = false) => beoordeel(candidate, lat, meting, profiel, start);
   const commit = '558f4e60386f862a5c3a755c97faba821651768a';
   const lat = { prestatieBron: '4k/17g/linux/sqlite', prestatieKalibratie: 13.3, prestatie: { p99Ms: 233, eventLoopP99Ms: 97.9, doorvoerPerSec: 336, herstelSeconden: 1, verhalenSlaagPctStorm: 100, geheugenHellingMBPerMin: 0 } };
-  const geldig = () => ({ stempel: { commit: commit.slice(0, 9), boomVuil: false },
-    modus: 'sqlite', machine: { kernen: 4, geheugenGB: 17, platform: 'linux', kalibratieBasisMs: 13.3 },
+  const geldig = () => ({ gedraaid: '2026-12-20T08:04:00Z',
+    stempel: { commit, boomVuil: false, instrument: 'scripts/beproeving.js', node: 'v26.15.0' },
+    modus: 'sqlite', machine: { kernen: 4, geheugenGB: 17, platform: 'linux', node: 'v26.15.0', kalibratieBasisMs: 13.3 },
     oordeel: 'PASS', gezakteDrempels: 0, meters: { ...lat.prestatie, stormDuurSec: 180, endpointsOnbereikt: 0, p99Ms: 144, eventLoopP99Ms: 64.8 } });
   const goed = assess(commit, lat, geldig());
   assert.equal(goed.status, 'PASS');
@@ -146,6 +150,9 @@ test('9. prestatieschuld sluit alleen met schoon, vergelijkbaar en volledig kand
   assert.deepEqual(goed.targets, { p99Ms: 144, eventLoopP99Ms: 64.8 });
   assert.deepEqual(goed.blockers, []);
   const gevallen = [
+    ['verkorte juiste commit', m => { m.stempel.commit = commit.slice(0, 9); }],
+    ['oude meting', m => { m.gedraaid = '2026-12-19T08:00:00Z'; }],
+    ['verkeerd instrument', m => { m.stempel.instrument = 'scripts/prestaties.js'; }],
     ['verkeerde commit', m => { m.stempel.commit = 'fffffffff'; }],
     ['vuile boom', m => { m.stempel.boomVuil = true; }],
     ['andere hardware', m => { m.machine.kernen = 8; }],
@@ -174,4 +181,71 @@ test('9. prestatieschuld sluit alleen met schoon, vergelijkbaar en volledig kand
   assert.equal(assess(commit, lat, null).status, 'BLOCKED', 'historisch bewijs vervangt geen verse meting');
   assert.equal(assess('558f4e603', lat, geldig()).status, 'BLOCKED', 'volledige kandidaatidentiteit is verplicht');
   assert.equal(assess(commit, lat, geldig(), true).status, 'BLOCKED', 'een profielrun is diagnose en kan geen schuld sluiten');
+  for (const context of [null, { ...start, commit: 'b'.repeat(40) }, { ...start, proces: null },
+    { ...start, proces: { exitcode: 1, logExitcode: 0 } }, { ...start, proces: { exitcode: 0, logExitcode: 1 } }])
+    assert.equal(beoordeel(commit, lat, geldig(), false, context).status, 'BLOCKED');
+});
+
+
+test('de vaste producentwerklast weigert onbekende of gewijzigde meetknoppen', () => {
+  const { workload, WORKLOAD } = require('../scripts/performance-debt');
+  assert.deepEqual(workload({ ...WORKLOAD }), WORKLOAD);
+  const { ROLPROEF_MAX, ...zonderRolgrens } = WORKLOAD;
+  assert.equal(ROLPROEF_MAX, '0', 'nul bindt de volledige rolproefinventaris');
+  assert.deepEqual(workload(zonderRolgrens), WORKLOAD, 'de instrumentstandaard is ook onbeperkt');
+  for (const anders of [{ MEGA_NIEUW: '1' }, { STORM_WERKERS: '1' }, { SOAK_MIN: '0.1' },
+    { ROLPROEF_MAX: '900' }, { ROLPROEF_MAX: '' }, { ROLPROEF_MAX: '-1' }, { ROLPROEF_NIEUW: '0' },
+    { SLO_P99_MS: '99999' }, { STRENG: '1' }, { DATABASE_URL: 'postgres://fixture' },
+    { NODE_OPTIONS: '--require=./ander.js' }, { RTG_EXTERNE_AI_UIT: '0' }])
+    assert.throws(() => workload({ ...WORKLOAD, ...anders }));
+});
+
+test('evaluate leest het startmanifest, de eigen meetbytes en de echte procesafloop opnieuw', t => {
+  const D = require('../scripts/performance-debt'), R = require('../scripts/lib/voorbereidingsrapport');
+  const C = require('../scripts/beproeving-ci-bewijs'), cp = require('node:child_process');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-producentbewijs-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = args => cp.execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  fs.writeFileSync(path.join(root, '.gitignore'), 'node_modules/\n.release/\n');
+  fs.mkdirSync(path.join(root, 'node_modules'));
+  fs.writeFileSync(path.join(root, 'node_modules/.package-lock.json'), '{}');
+  const lat = { prestatieBron: '4k/17g/linux/sqlite', prestatieKalibratie: 13.3,
+    prestatie: { p99Ms: 233, eventLoopP99Ms: 97.9, doorvoerPerSec: 336,
+      herstelSeconden: 1, verhalenSlaagPctStorm: 100, geheugenHellingMBPerMin: 0 } };
+  fs.writeFileSync(path.join(root, 'NORM.json'), JSON.stringify(lat));
+  git(['init', '-q']); git(['add', '.']);
+  git(['-c', 'user.name=proef', '-c', 'user.email=proef@example.invalid', '-c', 'commit.gpgsign=false',
+    '-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'fixture']);
+  const commit = git(['rev-parse', 'HEAD']);
+  const env = { ...D.WORKLOAD, CI: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_JOB: 'performance-debt',
+    GITHUB_REPOSITORY: 'rtg/fixture', GITHUB_RUN_ID: '19', GITHUB_RUN_ATTEMPT: '1',
+    GITHUB_WORKFLOW_REF: 'rtg/fixture/.github/workflows/ronde.yml@refs/heads/proef', GITHUB_WORKFLOW_SHA: 'a'.repeat(40),
+    RTG_PERFORMANCE_COMMIT: commit, RTG_PERFORMANCE_WORKFLOW_COMMIT: 'a'.repeat(40), RTG_PREPARATION_HASH: 'b'.repeat(64) };
+  const gestart = new Date(Date.now() - 1000).toISOString();
+  const manifest = { schema: C.SCHEMA, gestart, commit, poging: require('node:crypto').randomUUID(),
+    bron: D.bron(root, env), voorbereiding: env.RTG_PREPARATION_HASH, herkomst: R.herkomst(env), profiling: false };
+  const out = path.join(root, 'artifacts/performance-debt'); fs.mkdirSync(out, { recursive: true });
+  const schrijf = (naam, waarde) => fs.writeFileSync(path.join(out, naam), JSON.stringify(waarde));
+  schrijf('RUN-IDENTITY.json', manifest);
+  schrijf('WORKFLOW-IDENTITY.json', { candidateCommit: commit, workflowCommit: env.GITHUB_WORKFLOW_SHA });
+  schrijf('PROCESS-RESULT.json', { exitcode: 0, logExitcode: 0 });
+  fs.writeFileSync(path.join(out, 'beproeving.log'), 'fixture: volledige meting\n');
+  const meting = { gedraaid: new Date().toISOString(), stempel: { commit, boomVuil: false,
+    instrument: 'scripts/beproeving.js', node: 'v26.15.0' }, modus: 'sqlite',
+    machine: { kernen: 4, geheugenGB: 17, platform: 'linux', node: 'v26.15.0', kalibratieBasisMs: 13.3 },
+    oordeel: 'PASS', gezakteDrempels: 0,
+    meters: { ...lat.prestatie, p99Ms: 144, eventLoopP99Ms: 64.8, stormDuurSec: 180, endpointsOnbereikt: 0 } };
+  fs.writeFileSync(path.join(root, 'LAATSTE_METING.json'), JSON.stringify(meting));
+  const goed = D.evaluate(root, env); assert.equal(goed.status, 'PASS', goed.blockers.join('\n'));
+  assert.ok(goed.startSha256 && goed.processSha256 && goed.logSha256 && goed.measurementSha256);
+  assert.equal(goed.beproevingSha256, null, 'een niet geschreven basislijn is expliciet afwezig');
+  schrijf('PROCESS-RESULT.json', { exitcode: 1, logExitcode: 0 });
+  assert.equal(D.evaluate(root, env).status, 'BLOCKED', 'PASS-bestand gevolgd door crash is geen bewijs');
+  schrijf('PROCESS-RESULT.json', { exitcode: 0, logExitcode: 0 });
+  assert.equal(D.evaluate(root, { ...env, GITHUB_RUN_ATTEMPT: '2' }).status, 'BLOCKED');
+  schrijf('RUN-IDENTITY.json', { ...manifest, bron: { ...manifest.bron, normHash: 'f'.repeat(64) } });
+  assert.equal(D.evaluate(root, env).status, 'BLOCKED');
+  schrijf('RUN-IDENTITY.json', manifest);
+  fs.writeFileSync(path.join(root, 'onbekend.json'), '{}');
+  assert.equal(D.evaluate(root, env).status, 'BLOCKED', 'geen algemene registeruitzondering');
 });

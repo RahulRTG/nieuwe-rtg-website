@@ -157,7 +157,7 @@ test('prestaties meten de volledige gevalideerde kandidaat, met afzonderlijke wo
   const workflow = ontleed(fs.readFileSync(path.join(__dirname, '..', '.github/workflows/ronde.yml'), 'utf8'));
   const job = workflow.jobs['performance-debt'];
   assert.equal(job.env.RTG_PERFORMANCE_COMMIT, '${{ inputs.candidate || github.sha }}');
-  assert.equal(job.env.RTG_PERFORMANCE_WORKFLOW_COMMIT, '${{ github.sha }}');
+  assert.equal(job.env.RTG_PERFORMANCE_WORKFLOW_COMMIT, '${{ github.workflow_sha }}');
   const checkout = job.steps.findIndex(step => step.uses?.startsWith('actions/checkout@'));
   assert.equal(checkout, 1, 'candidate validation must run before any checkout');
   assert.equal(job.steps[checkout].with.ref, '${{ env.RTG_PERFORMANCE_COMMIT }}');
@@ -277,4 +277,30 @@ test('een extra job, andere checkout of nieuwe proef kan geen vrijstelling kapen
     assert.notEqual(stuk, tekst);
     assert.ok(controleer(stuk, naam).length, naam + ' extra uitvoeringsstap');
   }
+});
+
+
+test('producentdoel is beperkt tot de vaste performancejob en dezelfde bewijsrun', () => {
+  const fs = require('node:fs'), { controleer } = require('../scripts/lib/ci-voorbereiding');
+  const bron = fs.readFileSync(path.join(__dirname, '../.github/workflows/ronde.yml'), 'utf8');
+  assert.deepEqual(controleer(bron, 'ronde.yml'), []);
+  for (const [van, naar] of [
+    ["inputs.scope == 'performance' && 'prestatiebewijs'", "inputs.scope == 'full' && 'prestatiebewijs'"],
+    ['run: node scripts/performance-debt.js prepare', 'run: node scripts/prestaties.js'],
+    ['node scripts/beproeving.js 2>&1 | tee', 'node scripts/beproeving.js --snel 2>&1 | tee'],
+    ['RTG_PREPARATION_HASH: ${{ needs.voorbereiding.outputs.rapport_hash }}', 'RTG_PREPARATION_HASH: zelfgekozen'],
+    ['name: bronvoorbereiding-ronde-${{ env.RTG_PERFORMANCE_COMMIT }}-${{ github.run_id }}-${{ github.run_attempt }}', 'name: oud-bewijs'],
+    ['path: .release/pr-voorbereiding/', 'path: .release/pr-voorbereiding/\n          run-id: 12'],
+    ["printf '{\"exitcode\":%s,\"logExitcode\":%s}", "printf '{\"exitcode\":0,\"logExitcode\":0}"],
+    ["inputs.scope == 'staging'", "inputs.scope == 'performance'"],
+    ["      SOAK_MIN: '3'", "      SOAK_MIN: '0.1'"]
+  ]) {
+    const gewijzigd = bron.replace(van, naar); assert.notEqual(gewijzigd, bron, van);
+    assert.ok(controleer(gewijzigd, 'ronde.yml').length, van);
+  }
+  const gedeeld = fs.readFileSync(path.join(__dirname, '../.github/workflows/voorbereiding.yml'), 'utf8');
+  for (const [van, naar] of [['default: voorbereiding', 'default: prestatiebewijs'],
+    ['id: bewijs', 'id: ander'], ['server/lib/canonieke-json.js; do', '; do'],
+    ['value: ${{ jobs.bron.outputs.rapport_hash }}', 'value: onbewezen']])
+    assert.ok(controleer(gedeeld.replace(van, naar), 'voorbereiding.yml').length, van);
 });

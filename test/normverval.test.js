@@ -448,3 +448,39 @@ test('overgang leest uitsluitend de genoemde meter en ondersteunt decimale komma
     { van: 64.8, naar: 97.9 });
   assert.equal(verval.overgang({ meter: 'p99MsExtra 1 -> 2' }, 'p99Ms'), null, 'geen deelwoordmatch');
 });
+
+
+test('verlopen prestatieschuld krijgt volledige gestructureerde bevindingen zonder de rode exit te veranderen', () => {
+  const R = require('../scripts/lib/voorbereidingsrapport');
+  const historisch = JSON.parse(fs.readFileSync(path.join(__dirname, '../NORM.json'))).notities
+    .filter(n => n?.soort === 'schuld' && ['p99Ms', 'eventLoopP99Ms'].includes(n.sleutel));
+  assert.equal(historisch.length, 3);
+  metRepo(h => {
+    const basis = commitGrond(h, { prestatie: { p99Ms: 144, eventLoopP99Ms: 64.8 } });
+    h.schrijfNorm(grond({ prestatie: { p99Ms: 233, eventLoopP99Ms: 97.9 }, notities: historisch }));
+    const pad = path.join(h.map, 'verval.json');
+    const uit = h.draai('2026-12-20', '--basis', basis, '--rapport', pad);
+    assert.equal(uit.code, 1, uit.uit);
+    const normBytes = fs.readFileSync(path.join(h.map, 'NORM.json'));
+    const verval = JSON.parse(fs.readFileSync(pad));
+    const open = R.afhankelijkheden(verval, normBytes, '2026-12-20');
+    assert.equal(open.length, 3);
+    assert.equal(open.filter(n => n.sleutel === 'p99Ms').length, 2);
+    assert.ok(open.every(n => n.stand === 'ROOD_WACHT_OP_METING'));
+    for (const verander of [v => v.fouten.pop(), v => v.fouten.push({ code: 'BRONFOUT' }),
+      v => { v.fouten[0].code = 'BRONFOUT'; }, v => { v.fouten[0].schuld.nu = 144; },
+      v => { v.fouten[0].schuld.notitie.reden = 'andere schuld'; }, v => { v.normHash = 'f'.repeat(64); }]) {
+      const v = structuredClone(verval); verander(v);
+      assert.throws(() => R.afhankelijkheden(v, normBytes, '2026-12-20'));
+    }
+    const verschoven = JSON.parse(normBytes);
+    verschoven.notities[0].vervalt = '2099-12-31';
+    const andereBytes = Buffer.from(JSON.stringify(verschoven));
+    assert.throws(() => R.afhankelijkheden({ ...verval, normHash: R.hash(andereBytes) }, andereBytes, '2026-12-20'),
+      /schuldobjecten/);
+    fs.unlinkSync(pad);
+    const ongeldig = h.draai('2026-12-20', '--basis', 'bestaat-niet', '--rapport', pad);
+    assert.equal(ongeldig.code, 2);
+    assert.equal(fs.existsSync(pad), false, 'een ongecontroleerde basis levert geen bruikbaar rapport');
+  });
+});

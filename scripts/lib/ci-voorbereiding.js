@@ -86,8 +86,14 @@ function controleer(tekst, bestand) {
   const fout = bericht => fouten.push(bestand + ': ' + bericht);
   if (naam === 'voorbereiding.yml') {
     const job = jobs.bron;
+    const oproep = W.ontleed(tekst).on?.workflow_call;
+    if (oproep?.inputs?.doel?.default !== 'voorbereiding' ||
+        oproep?.outputs?.rapport_hash?.value !== '${{ jobs.bron.outputs.rapport_hash }}' ||
+        job?.outputs?.rapport_hash !== '${{ steps.bewijs.outputs.rapport_hash }}' ||
+        job?.env?.VOORBEREIDING_DOEL !== '${{ inputs.doel }}')
+      fout('voorbereidingsdoel en gecontroleerde rapportoverdracht zijn niet vast gebonden');
     if (Object.keys(jobs).join(',') !== 'bron') fout('alleen de bronjob is toegestaan in deze gedeelde poort');
-    const laden = "[[ \"$POORT_SHA\" =~ ^[0-9a-f]{40}$ ]]\nmkdir -p \"$RUNNER_TEMP/rtg-bronpoort/scripts/lib\"\nfor bestand in scripts/voorbereidingsbewijs.js scripts/lib/pr-voorbereiding.js scripts/lib/voorbereidingsslot.js scripts/lib/voorbereidingsrapport.js; do\n  git show \"$POORT_SHA:$bestand\" > \"$RUNNER_TEMP/rtg-bronpoort/$bestand\"\ndone\nnode \"$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js\" --protocol \"$GITHUB_WORKSPACE\"";
+    const laden = "[[ \"$POORT_SHA\" =~ ^[0-9a-f]{40}$ ]]\nmkdir -p \"$RUNNER_TEMP/rtg-bronpoort/scripts/lib\"\nfor bestand in scripts/voorbereidingsbewijs.js scripts/lib/pr-voorbereiding.js scripts/lib/voorbereidingsslot.js scripts/lib/voorbereidingsrapport.js server/lib/canonieke-json.js; do\n  mkdir -p \"$RUNNER_TEMP/rtg-bronpoort/$(dirname \"$bestand\")\"\n  git show \"$POORT_SHA:$bestand\" > \"$RUNNER_TEMP/rtg-bronpoort/$bestand\"\ndone\nnode \"$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js\" --protocol \"$GITHUB_WORKSPACE\"";
     const opdrachten = [
       s => s.run === '[[ "$CANDIDATE_SHA" =~ ^[0-9a-f]{40}$ ]]',
       s => s.uses?.startsWith('actions/checkout@'),
@@ -95,11 +101,13 @@ function controleer(tekst, bestand) {
       s => s.run === 'test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"',
       s => s.run === laden,
       s => s.run === 'npm ci',
-      s => s.run === 'npm run pr:ready:voorbereiding -- --bron',
-      s => s.run === 'node "$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js" --controle "$GITHUB_WORKSPACE"',
+      s => s.run === 'npm run pr:ready:voorbereiding -- --bron --doel="$VOORBEREIDING_DOEL"',
+      s => s.run === 'node "$RUNNER_TEMP/rtg-bronpoort/scripts/voorbereidingsbewijs.js" --controle "$GITHUB_WORKSPACE" "$VOORBEREIDING_DOEL"' && s.id === 'bewijs',
       s => s.run === 'npm audit --audit-level=high',
       s => s.uses?.startsWith('actions/dependency-review-action@'),
-      s => s.uses?.startsWith('actions/upload-artifact@')
+      s => s.uses?.startsWith('actions/upload-artifact@') &&
+        s.with?.name === 'bronvoorbereiding-${{ inputs.label }}-${{ inputs.candidate }}-${{ github.run_id }}-${{ github.run_attempt }}' &&
+        s.with?.path === '.release/pr-voorbereiding/'
     ];
     if (job?.steps?.length !== opdrachten.length || opdrachten.some((goed, i) => {
       const s = job?.steps?.[i];
@@ -112,7 +120,7 @@ function controleer(tekst, bestand) {
     if (!job || job.if || vrijwillig(job) || job.services) fout('bronvoorbereiding is niet onvoorwaardelijk');
     for (const opdracht of ["[[ \"$CANDIDATE_SHA\" =~ ^[0-9a-f]{40}$ ]]",
       'test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"', 'npm ci',
-      'npm run pr:ready:voorbereiding -- --bron', 'npm audit --audit-level=high'])
+      'npm run pr:ready:voorbereiding -- --bron --doel="$VOORBEREIDING_DOEL"', 'npm audit --audit-level=high'])
       if (!verplichteStap(job, s => s.run?.trim() === opdracht)) fout('verplichte bronstap ontbreekt of is omzeilbaar: ' + opdracht);
     if (job?.env?.CANDIDATE_SHA !== '${{ inputs.candidate }}' ||
       !verplichteStap(job, s => s.uses?.startsWith('actions/checkout@') &&
@@ -127,6 +135,8 @@ function controleer(tekst, bestand) {
   if (!ingang) return [bestand + ': nieuwe workflow mist een beoordeelde voorbereidingsgrens'];
   function poort(id, candidate, condition = '') {
     const job = jobs[id];
+    const verwachtDoel = naam === 'ronde.yml' ? "${{ inputs.scope == 'performance' && 'prestatiebewijs' || 'voorbereiding' }}" : undefined;
+    if (job?.with?.doel !== verwachtDoel) fout('producentdoel is buiten de vaste performance-ingang gezet');
     if (!job || job.uses !== HERBRUIK || job.with?.candidate !== candidate ||
         !job.with?.label || (job.if || '') !== condition || vrijwillig(job))
       fout('gedeelde bronpoort ' + id + ' ontbreekt of heeft een andere kandidaat/voorwaarde');
@@ -153,6 +163,17 @@ function controleer(tekst, bestand) {
         fout('performancekandidaat wijkt af van de bronpoort');
     }
     if (!kandidaatCheckout(job, ref, dubbel)) fout('job ' + id + ' checkt niet de bewaakte kandidaat uit');
+  }
+  if (naam === 'ronde.yml') {
+    // De volledige beoordeelde job en scopegraaf vormen het producentcontract.
+    // Een extra stap, omgeving of consument vraagt opnieuw inhoudelijke review.
+    const afdruk = waarde => createHash('sha256').update(JSON.stringify(waarde)).digest('hex');
+    const voorwaarden = Object.entries(jobs).filter(([id]) => id !== 'voorbereiding')
+      .map(([id, job]) => [id, job.if || '']);
+    if (afdruk(voorwaarden) !== '1be9d2ee56516a31ea01a69c39c5a35fda6f9574e516c74de13c26928451ac5b')
+      fout('gewijzigde job/scope kan de producentvoorbereiding gebruiken');
+    if (afdruk(jobs['performance-debt']) !== 'ed814ba00ae6e461f0dc71f109c9620386b7ce4add4411e0bf8b9b47bb067d00')
+      fout('performanceproducent wijkt af van het beoordeelde meet- en bewijscontract');
   }
   if (naam === 'ronde.yml' && (jobs.mutationproof?.uses !== './.github/workflows/mutationproof.yml' ||
       jobs.mutationproof.with?.candidate !== '${{ inputs.candidate }}'))

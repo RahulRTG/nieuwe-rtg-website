@@ -69,6 +69,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { hash, git } = require('./lib/voorbereidingsrapport');
 
 const WORTEL = process.env.RTG_VERVAL_WORTEL ? path.resolve(process.env.RTG_VERVAL_WORTEL) : path.join(__dirname, '..');
 const K = { rood: '\x1b[31m', groen: '\x1b[32m', geel: '\x1b[33m', grijs: '\x1b[2m', blauw: '\x1b[36m', reset: '\x1b[0m', vet: '\x1b[1m' };
@@ -320,7 +321,8 @@ function main() {
           ' verbetering voor ' + aflossing.schuld + ' schuld; ' + n.aflossingsbewijs.bewijs + ')');
         continue;
       }
-      fouten.push({ wat: n.sleutel, bericht: 'de schuld is verlopen op ' + n.vervalt + ': de meter staat op ' + nu + ' en hoort terug naar ' + n.van,
+      fouten.push({ code: 'VERLOPEN_SCHULD', schuld: { notitie: n, richting: richting.get(n.sleutel), nu },
+        wat: n.sleutel, bericht: 'de schuld is verlopen op ' + n.vervalt + ': de meter staat op ' + nu + ' en hoort terug naar ' + n.van,
         hulp: 'herstel hem, of neem opnieuw een besluit met een nieuwe reden en een nieuwe datum -- stil laten staan is de erosie die deze regel tegenhoudt' });
     } else {
       meldingen.push('schuld op ' + n.sleutel + ' is afbetaald (' + nu + ' tegenover ' + n.van + '); de notitie mag weg');
@@ -386,6 +388,14 @@ function main() {
       }
     }
   }
+
+  // Dezelfde volledige beoordeling, inclusief basis en uitzonderingen. Rood
+  // blijft exit 1; alleen de bestaande voorbereider classificeert afhankelijkheden.
+  const rapportPad = arg('--rapport', null);
+  if (rapportPad) fs.writeFileSync(rapportPad, JSON.stringify({ formaat: 'rtg-normverval-v1',
+    normHash: hash(fs.readFileSync(normPad)), meetdag: VANDAAG,
+    basis: git(WORTEL, ['rev-parse', basis.ref + '^{commit}']),
+    fouten: fouten.map(f => ({ code: 'BRONFOUT', ...f })), meldingen }) + '\n', { flag: 'wx', mode: 0o600 });
 
   /* ------------------------------------------------------------- de uitslag */
   for (const m of meldingen) console.log('  ' + K.grijs + '- ' + m + K.reset);

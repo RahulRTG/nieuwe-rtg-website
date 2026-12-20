@@ -119,3 +119,21 @@ test('productiecode kopieert de twee schuldlatten niet als tweede handmatige waa
   assert.doesNotMatch(productie, /\b144\b|64[,.]8/,
     'de waarden horen uitsluitend uit NORM.json/vervalcontract te komen');
 });
+
+
+test('de schuldproducent hergebruikt de volledige bron-, start- en machinebeoordeling', () => {
+  const { assess } = require('../scripts/performance-debt');
+  const extra = { doorvoerPerSec: 336, herstelSeconden: 1, verhalenSlaagPctStorm: 100, geheugenHellingMBPerMin: 0 };
+  const lat = { ...norm, prestatie: { ...norm.prestatie, ...extra } };
+  const volledig = () => { const m = meting(); Object.assign(m.meters, extra, { stormDuurSec: 180, endpointsOnbereikt: 0 }); return m; };
+  for (const wijzig of [() => {}, m => { m.stempel.commit = COMMIT.slice(0, 12); },
+    m => { m.stempel.node = 'v24.0.0'; }, m => { m.stempel.instrument = 'ander'; },
+    m => { m.machine.kalibratieBasisMs = 100; }, m => { m.gedraaid = '2026-09-01'; }]) {
+    const m = volledig(); wijzig(m);
+    const gedeeld = bewijs.beoordeel({ meting: m, norm: lat, start, verwachteCommit: COMMIT,
+      verwachteNodeMajor: 26, vandaag: '2026-10-01' });
+    const schuld = assess(COMMIT, lat, m, false, { ...start, proces: { exitcode: 0, logExitcode: 0 } });
+    assert.equal(schuld.status === 'PASS', gedeeld.ok);
+    for (const fout of gedeeld.fouten) assert.ok(schuld.blockers.includes(fout));
+  }
+});

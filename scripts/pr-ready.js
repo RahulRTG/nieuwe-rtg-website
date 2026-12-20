@@ -48,6 +48,11 @@ async function draai(naam, script, args, bron) {
 async function main(onderSlot = false) {
   const args = process.argv.slice(2);
   const droog = args.includes('--dry-run');
+  const doelen = args.filter(a => a.startsWith('--doel='));
+  const doel = doelen.length ? doelen[0].slice(7) : 'voorbereiding';
+  if (doelen.length > 1 || !['voorbereiding', 'prestatiebewijs'].includes(doel) ||
+      (doel === 'prestatiebewijs' && (!args.includes('--voorbereiding') || !args.includes('--bron') || droog)))
+    throw new Error('Producentdoel vereist uitsluitend --voorbereiding --bron --doel=prestatiebewijs.');
   if (args.includes('--bron') && !args.includes('--voorbereiding'))
     throw new Error('--bron is uitsluitend een deelvoorbereiding, gebruik ook --voorbereiding.');
   if (args.includes('--dirty-ok') && !droog) throw new Error('--dirty-ok mag alleen samen met --dry-run.');
@@ -66,7 +71,8 @@ async function main(onderSlot = false) {
     let uit;
     try {
       uit = await voorbereiding.uitvoeren(WORTEL, {
-        stappen: args.includes('--bron') ? voorbereiding.STAPPEN.filter(s => s.fase === 'bron') : voorbereiding.STAPPEN,
+        doel, stappen: doel === 'prestatiebewijs' ? voorbereiding.PRODUCENT_STAPPEN :
+          args.includes('--bron') ? voorbereiding.STAPPEN.filter(s => s.fase === 'bron') : voorbereiding.STAPPEN,
         opnieuw: args.includes('--opnieuw'), signaal: controller.signal,
         meld: naam => console.log('[pr:ready] ' + naam)
       });
@@ -78,6 +84,11 @@ async function main(onderSlot = false) {
     console.log('[pr:ready] ' + uit.stand + (uit.hergebruikt ? ' (dezelfde ongewijzigde kandidaat)' : '') +
       ' · ' + uit.rapportPad);
     if (args.includes('--bron')) console.log('[pr:ready] Alleen bronregels; uitvoerende voorbereiding en kwalificatie blijven vereist.');
+    if (doel === 'prestatiebewijs') {
+      if (uit.stand !== 'PRODUCENT_GEREED') throw new Error(uit.fout || 'Producentvoorbereiding is geblokkeerd.');
+      console.log('[pr:ready] Alleen performance-debt mag meten; open schuld en algemene kwalificatie blijven rood.');
+      return;
+    }
     if (uit.stand !== 'VOORBEREID') throw new Error(uit.fout || 'herstel eerst de bevindingen in het voorbereidingsrapport');
     bron = uit.kandidaat;
     if (args.includes('--voorbereiding')) return;

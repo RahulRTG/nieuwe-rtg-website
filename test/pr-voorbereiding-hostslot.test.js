@@ -31,13 +31,17 @@ function omgeving(t) {
     git(['-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'fixture']);
     return root;
   }
-  const code = root => `const m=require(${JSON.stringify(motor)});
-    m.uitvoeren(${JSON.stringify(root)}, {stappen:[{fase:'bron',id:'controle',script:'controle.js',args:[]}],
+  const code = (root, producent = false) => `const m=require(${JSON.stringify(motor)});
+    m.uitvoeren(${JSON.stringify(root)}, {${producent ? "doel:'prestatiebewijs'" : "stappen:[{fase:'bron',id:'controle',script:'controle.js',args:[]}]"},
       timeoutMs:10000, meld:()=>{if(process.send)process.send({begonnen:true});}})
     .then(r=>console.log(JSON.stringify({stand:r.stand,hergebruikt:r.hergebruikt})))
     .catch(e=>{console.error(e.message);process.exitCode=2;})
     .finally(()=>{if(process.connected)process.disconnect();});`;
-  const draai = root => spawnSync(process.execPath, ['-e', code(root)], { env, encoding: 'utf8', timeout: 15000 });
+  const draai = (root, producent = false) => spawnSync(process.execPath, ['-e', code(root, producent)], {
+    env: { ...env, ...(producent ? { CI: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch',
+      GITHUB_REPOSITORY: 'rtg/fixture', GITHUB_RUN_ID: '19', GITHUB_RUN_ATTEMPT: '1',
+      GITHUB_WORKFLOW_REF: 'rtg/fixture/.github/workflows/ronde.yml@refs/heads/proef', GITHUB_WORKFLOW_SHA: 'a'.repeat(40) } : {}) },
+    encoding: 'utf8', timeout: 15000 });
   async function houd(root) {
     const kind = spawn(process.execPath, ['-e', code(root)], { env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
     let uitvoer = '', fouten = '';
@@ -88,5 +92,16 @@ test('geverifieerd hergebruik blijft mogelijk terwijl een andere checkout meet',
   const hergebruik = f.draai(klaar);
   assert.equal(hergebruik.status, 0, hergebruik.stderr);
   assert.equal(JSON.parse(hergebruik.stdout).hergebruikt, true);
+  assert.equal((await stop()).status, 0);
+});
+
+
+test('het gesloten producentdoel krijgt geen tweede hostslot naast gewone voorbereiding', async t => {
+  const f = omgeving(t), eerste = f.repo('actief', wacht), tweede = f.repo('producent', meet);
+  const stop = await f.houd(eerste);
+  const bezet = f.draai(tweede, true);
+  assert.equal(bezet.status, 2);
+  assert.match(bezet.stderr, /voorbereiding actief of onderbroken/);
+  assert.equal(fs.existsSync(path.join(tweede, '.release/pr-voorbereiding/rapport.json')), false);
   assert.equal((await stop()).status, 0);
 });

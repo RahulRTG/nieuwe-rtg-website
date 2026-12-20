@@ -971,3 +971,66 @@ test('Diner: twee nieuwe keyloze bonbetalingen bewaren ieder hun eigen voltooide
   assert.equal(new Set(w.rek.betalingen.map(x => x.gastIntentie)).size, 2);
   assert.ok(w.rek.betalingen.every(x => x.gastIntentie));
 });
+
+/* Een verloren betaalantwoord blijft opvraagbaar via dezelfde intentie. De
+   gewone tafelsleutel blijft gesloten; alleen de eigen voltooide ontvangst
+   kan terugkomen. Deze HTTP-proeven gebruiken de echte lokale bonrail. */
+test('Diner: gesloten rekening herhaalt het eigen definitieve betaalbewijs zonder tweede debit', async () => {
+  const gast = await dinerGast();
+  await dinerRegel(gast);
+  const bon = await dinerBon(gast);
+  const opdracht = { wijze: 'bon', centen: 1000, idem: 'diner-gesloten-ontvangst-1' };
+  const eerste = await dinerPost(gast, 'betaal', opdracht);
+  assert.equal(eerste.status, 200);
+  assert.equal(eerste.body.gesloten, true);
+  assert.equal(eerste.body.rekening.openstaand, 0);
+  const voor = await post('/api/supplier/horeca/rekening', { rekeningId: gast.rekeningId }, gast.plek.zaak);
+  assert.equal(voor.status, 200);
+  assert.equal((await dinerPost(gast, 'rekening')).status, 401, 'gewone tafeltoegang is verlopen');
+
+  const herhaald = await dinerPost(gast, 'betaal', opdracht);
+  const saldo = await dinerBonbeeld(gast, bon);
+  const na = await post('/api/supplier/horeca/rekening', { rekeningId: gast.rekeningId }, gast.plek.zaak);
+  assert.equal(saldo.saldo, 1000);
+  assert.deepEqual(saldo.mutaties.map(x => x.centen), [-1000], 'precies één afschrijving');
+  assert.equal(na.status, 200);
+  assert.deepEqual(na.body, voor.body, 'de gesloten rekening wordt niet opnieuw gewijzigd');
+  assert.equal(herhaald.status, 200, 'het verloren antwoord is ook na sluiting terug te vinden');
+  assert.deepEqual(herhaald.body, { ...eerste.body, herhaald: true }, 'exact het oorspronkelijke eigen bewijs');
+});
+
+test('Diner: gesloten betaalbewijs verleent geen nieuwe opdracht of toegang aan een andere gast', async t => {
+  const a = await dinerGast(), b = await dinerGast(true, a.plek);
+  assert.equal(a.rekeningId, b.rekeningId);
+  await dinerRegel(a);
+  const bon = await dinerBon(a);
+  const opdracht = { wijze: 'bon', centen: 1000, idem: 'diner-gesloten-grenzen-1' };
+  const betaald = await dinerPost(a, 'betaal', opdracht);
+  assert.equal(betaald.status, 200);
+  assert.equal(betaald.body.gesloten, true);
+  const voor = await post('/api/supplier/horeca/rekening', { rekeningId: a.rekeningId }, a.plek.zaak);
+  assert.equal(voor.status, 200);
+  const gevallen = [
+    ['gewijzigde inhoud', await dinerPost(a, 'betaal', { ...opdracht, centen: 900 }), 409, 'gast-idem-inhoud'],
+    ['nieuwe opdracht', await dinerPost(a, 'betaal', { ...opdracht, idem: 'diner-gesloten-nieuw' }), 409, 'gesloten'],
+    ['zonder opdrachtsleutel', await dinerPost(a, 'betaal', { wijze: 'bon', centen: 1000 }), 409, 'gesloten'],
+    ['andere deelnemer', await dinerPost(b, 'betaal', opdracht), 409, 'gesloten'],
+    ['vreemd account met sleutel A', await post('/api/gast/betaal', { sleutel: a.sleutel, ...opdracht }, b.lid.token), 403],
+    ['zonder account', await post('/api/gast/betaal', { sleutel: a.sleutel, ...opdracht }, null), 401],
+    ['gewone rekening', await dinerPost(a, 'rekening'), 401],
+    ['nieuwe bestelling', await dinerPost(a, 'bestel', { idem: 'na-sluiten', items: [{ itemId: a.item.id, aantal: 1 }] }), 401]
+  ];
+  t.diagnostic(JSON.stringify(gevallen.map(([geval, uit]) => ({ geval, status: uit.status, code: uit.body.code }))));
+  const saldo = await dinerBonbeeld(a, bon);
+  assert.equal(saldo.saldo, 1000);
+  assert.deepEqual(saldo.mutaties.map(x => x.centen), [-1000]);
+  const na = await post('/api/supplier/horeca/rekening', { rekeningId: a.rekeningId }, a.plek.zaak);
+  assert.equal(na.status, 200);
+  assert.deepEqual(na.body, voor.body, 'alle weigeringen laten de rekening onveranderd');
+  for (const [geval, uit, status, code] of gevallen) {
+    assert.equal(uit.status, status, geval);
+    if (code) assert.equal(uit.body.code, code, geval);
+    assert.equal(uit.body.rekening, undefined, geval + ': geen rekeningbeeld');
+    assert.equal(uit.body.betaald, undefined, geval + ': geen betaalbewijs van een ander');
+  }
+});

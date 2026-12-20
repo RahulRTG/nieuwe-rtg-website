@@ -468,6 +468,28 @@ test('wat alleen in de keten draait, wordt geteld en niet verzwegen', () => {
   for (const doel of alleenKeten) assert.ok(doel, 'een mechanisme zonder naam telt niet mee');
 });
 
+/* DE GRENS TELT NIETS MET DE HAND. Hier stond "zeven van die mechanismen lezen
+   een artefact uit een andere job en kunnen lokaal per definitie niet draaien".
+   Op deze tak (20 december 2026) hadden zes van de 23 er een rij met een
+   artefact, en een artefact sluit lokaal niet uit: de dekkingsvloer, de dekking
+   en de attributie lezen er in de keten een en draaien lokaal in dezelfde vorm
+   in de Slotsuite. Een getal in een zin veroudert zonder dat iemand het ziet;
+   wat telt, staat in de telling, en de reden per rij in het plan. */
+test('de grens noemt geen getal met de hand, en geen reden die het plan weerspreekt', t => {
+  const echt = ci.plan;
+  let rijen = null;
+  t.mock.method(ci, 'plan', function (o) { rijen = echt.call(this, o); return rijen; });
+  const uit = meet();
+  assert.doesNotMatch(uit.grens, /\b(?:een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|\d+) van (?:die|de) mechanismen\b/i,
+    'de grens telt met de hand; dat getal staat niet in de telling en veroudert ongezien');
+  const lokaal = new Set(uit.sporten.flatMap(s => s.mechanismen).filter(m => m.lokaal).map(m => m.doel));
+  const artefactEnLokaal = rijen.filter(r => r.stand === 'niet-lokaal' && (r.oordeel || {}).soortReden === 'artefact' && lokaal.has(r.doel));
+  assert.ok(artefactEnLokaal.length, 'geen lokaal mechanisme met een artefactrij in de keten; herzie dan deze toets');
+  assert.doesNotMatch(uit.grens, /per definitie/, 'de grens noemt iets onmogelijk wat hier draait: ' +
+    [...new Set(artefactEnLokaal.map(r => r.doel))].join(', '));
+  assert.match(uit.grens, /ci-lokaal\.js --lijst --alle/, 'de grens zegt niet waar de reden per rij staat');
+});
+
 /* ============================================================================
    DE BEWIJSGRAAD VAN EEN SPORT -- de zwakste premisse, niet de sterkste.
 

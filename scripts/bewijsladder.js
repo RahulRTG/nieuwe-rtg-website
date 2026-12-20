@@ -87,8 +87,14 @@ const LADDER = [
       /evidence(?:-base|-gate|-control|-calibration)?\.js$/, /outputcollect\.js$/] },
   { id: 'eenheid', naam: 'Eenheid, contract en bevoegdheid', wat: 'de toetssuite zelf, plus de as-proeven per route',
     patronen: [/test-runner\.js$/,
-      /* De omgevingswrapper is de testharnas-grens; de onderliggende proef
-         blijft daarnaast als eigen mechanisme in de keten gemeten. */
+      /* De omgevingswrapper is de testharnas-grens. De proef die hij start,
+         staat NIET als eigen mechanisme op deze ladder: scripts/lib/werkstroom.js
+         noemt bij `node scripts/lokale-toetsomgeving.js node scripts/<proef>.js`
+         de wrapper als doel. De proeven die ronde.yml zo start (de
+         stagingrepetitie en die van appbewijs) tellen hier dus alleen via de
+         rijen van de wrapper; geen rij van het plan heeft er een als doel
+         (nagegaan op 20 december 2026). Hier stond eerst dat ze daarnaast als
+         eigen mechanisme in de keten gemeten werden, en dat was niet zo. */
       /lokale-toetsomgeving\.js$/, /pgtoetsen\.js$/, /isolatiepoort\.test\.js$/, /mutatiecontract\.js$/,
       /^test\/native-[a-z-]+\.test\.js$/,
       /(rolproef|invoerproef|idemproef|staatproef|uitvoerproef|auditproef|handelingproef)-route\.js$/, /mutatie\.js$/,
@@ -587,8 +593,8 @@ function meet(opties) {
     grens: 'De SPORTEN zijn verklaard en niet gemeten: dat een soort bewijs hier ontbreekt, ' +
       'zegt deze meter niet. Van de mechanismen erop meet hij dat ze DRAAIEN en waar -- niet ' +
       'of het bewijs dat ze leveren goed is, en niet of het genoeg is. `alleenKeten` telt en ' +
-      'oordeelt niet: zeven van die mechanismen lezen een artefact uit een andere job en kunnen ' +
-      'lokaal per definitie niet draaien. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
+      'oordeelt niet: waarom een mechanisme hier niet draait (een artefact uit een andere job, een geheim, een waarde van de runner, ' +
+      'een ander platform), staat per rij in het plan van de lokale keten (node scripts/ci-lokaal.js --lijst --alle) en niet hier. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`, afgeleid uit het plan van de lokale keten: ' +
       'elke rij die hier niet draait, min een rij die een laag van de Slotsuite in dezelfde vorm draait. `deelsLokaalRijen` telt die rijen; ' +
       'dat een rij er niet staat, zegt alleen dat het plan en de Slotsuite hem hier draaien, niet dat de uitslag gelijk is. `herleid` telt de mechanismen die ' +

@@ -555,11 +555,15 @@ function meet(opties) {
       vermeldingenAlleenKeten: sporten.reduce((n, s) => n + s.mechanismen.filter(m => !m.lokaal).length, 0),
       zonderTrede: zonderTrede.length,
       /* Telt als lokaal, maar mist lokaal een deel van de keten (`lokaalNiet`
-         bij het mechanisme). Geen norm: een zichtbaar getal, zodat de daling
-         van alleenKeten niet leest als volledige gelijkwaardigheid. */
+         bij het mechanisme). Zelf geen norm: een zichtbaar getal, zodat de
+         daling van alleenKeten niet leest als volledige gelijkwaardigheid. De
+         tand zit op het getal hieronder. */
       deelsLokaal: new Set(sporten.flatMap(s => s.mechanismen.filter(m => (m.lokaalNiet || []).length).map(m => m.doel))).size,
       /* Hoeveel rijen van de keten die mechanismen samen lokaal missen, per
-         doel een keer. */
+         doel een keer. Dit is wel een norm (bewijsDeelsLokaalRijen in
+         NORM.json, alleen omlaag): een mechanisme dat uit alleenKeten naar
+         deels lokaal schuift, laat dit getal stijgen, en dat is dan een
+         versoepeling met een notitie en geen gratis daling. */
       deelsLokaalRijen: [...new Map(sporten.flatMap(s => s.mechanismen).map(m => [m.doel, (m.lokaalNiet || []).length])).values()]
         .reduce((a, b) => a + b, 0),
       /* Telt als lokaal, maar alleen in een herleide vorm (`herleiding` bij het

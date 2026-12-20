@@ -176,7 +176,8 @@
     "loopFabricTijdelijk": 168,
     "schilHerstarts": 9,
     "schilDubbeleVerzoeken": 1,
-    "gemeenschapOpenBekend": 0
+    "gemeenschapOpenBekend": 0,
+    "bewijsDeelsLokaalRijen": 12
   },
   "notities": [
     {
@@ -5090,7 +5091,8 @@
     "gemeenschapOpenBekend": "2026-12-20",
     "stempelOngevraagd": "2026-10-18",
     "stempelInPoort": "2026-10-18",
-    "stempelSchrijversGezien": "2026-10-18"
+    "stempelSchrijversGezien": "2026-10-18",
+    "bewijsDeelsLokaalRijen": "2026-12-20"
   },
   "uitzonderingen": [],
   "grens": "Een ratel over AANTALLEN, geen oordeel over gedrag: dat een meter op de norm staat, zegt dat het getal niet slechter werd dan bij de vorige --vastleggen, niet dat het onderliggende risico klein is of dat de meter zelf nog hetzelfde meet (daarvoor: test/meterijk.test.js en de ijking per meter). Een meter die hier niet staat, wordt door niets vastgehouden (metingenZonderRatel); een verlaging met de hand heeft een notitie nodig (scripts/normverval.js). Zegt niets over routedekking, ketens of documentwaarheid."

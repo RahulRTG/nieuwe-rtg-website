@@ -207,6 +207,24 @@ const METERS = [
      er mag geen bewijs BIJKOMEN dat alleen GitHub kan leveren zonder dat iemand
      dat opschrijft. */
   { sleutel: 'bewijsAlleenKeten', richting: 'omlaag', wat: 'bewijsmechanismen die alleen in de keten draaien en niet lokaal (uit BEWIJSLADDER.json)' },
+  /* WAT DEELS LOKAAL MIST (BEWIJSLADDER.json, telling.deelsLokaalRijen;
+     eigenaarsbesluit D2 van 20 december 2026).
+
+     Een mechanisme dat lokaal draait maar een rij van de keten hier niet doet
+     (een artefact uit een andere job, een ketenwaarde, een geheim), telt niet
+     meer als alleen-keten: het telt als lokaal, met dat gat zichtbaar in
+     lokaalNiet. Dat is eerlijk zolang het gat een getal is dat niet stil kan
+     groeien. Deze tand is dat getal: de rijen die de deels-lokale mechanismen
+     samen lokaal missen, per mechanisme een keer.
+
+     Hij hoort naast bewijsAlleenKeten en niet erin. Haalt iemand een
+     mechanisme uit alleen-keten door er een lokale stap naast te zetten die
+     maar een deel van de keten doet, dan zakt die teller en stijgt deze; de
+     verschuiving is dan een versoepeling hier, met een notitie, en geen gratis
+     daling daar. Omgekeerd zakt deze teller pas als een rij echt lokaal gaat
+     draaien in dezelfde vorm als de keten (een gemarkeerde laag van de
+     Slotsuite) of als de keten hem niet meer heeft. */
+  { sleutel: 'bewijsDeelsLokaalRijen', richting: 'omlaag', wat: 'rijen van de keten die de deels lokaal draaiende bewijsmechanismen lokaal missen (uit BEWIJSLADDER.json)' },
   /* TOETSEN ZONDER VASTGESTELD BEREIK (VERANDERBEREIK-RONDE.json,
      npm run veranderbereik).
 
@@ -2007,6 +2025,7 @@ function meet(bronnen) {
     verwijzingGebreken: leesRegister('MENSTAALPROEF.json', (j) => (j.verwijzingveiligheid.gebreken || []).length),
     mensmutatieZonderWacht: leesRegister('MENSMUTATIE.json', (j) => j.telling.geenWacht),
     bewijsAlleenKeten: leesRegister('BEWIJSLADDER.json', (j) => j.telling.alleenKeten),
+    bewijsDeelsLokaalRijen: leesRegister('BEWIJSLADDER.json', (j) => j.telling.deelsLokaalRijen),
     veranderbereikZonderBereik: leesRegister('VERANDERBEREIK-RONDE.json', (j) => j.gemeten.zonderBereik),
     veranderbereikStatisch: leesRegister('VERANDERBEREIK-KENNIS.json', (j) => j.gemeten.statischBereik),
     /* Vers gerekend en niet uit het register gelezen: deze meting kost een paar

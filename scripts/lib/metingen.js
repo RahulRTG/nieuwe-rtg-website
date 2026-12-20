@@ -372,7 +372,7 @@ const REGISTER = {
   'ROLRONDE.json': { meter: ['rolscheidingGaten', 'rolscheidingGemeten'] },
   'GLUURRONDE.json': { meter: ['gluurGaten', 'gluurGecontroleerd'] },
   'VERSTRENGELING.json': { meter: ['verstrengelingOnverklaard'] },
-  'BEWIJSLADDER.json': { meter: ['bewijsAlleenKeten'] },
+  'BEWIJSLADDER.json': { meter: ['bewijsAlleenKeten', 'bewijsDeelsLokaalRijen'] },
   /* TWEE BESTANDEN, TWEE SOORTEN WAARHEID. De schuld is een WAARNEMING en hangt
      dus aan de ronde; de kennis volgt uit de code alleen en heeft zijn eigen
      tand, zodat een krimpende statische as niet ongemerkt kan wegzakken. */

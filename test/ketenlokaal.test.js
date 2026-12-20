@@ -517,6 +517,32 @@ test('e2e.js maakt de map van zijn journaal en van zijn duurmeting, voor hij iet
   } finally { fs.rmSync(map, { recursive: true, force: true }); }
 });
 
+/* NET ZO DE TESTDRAAIER. De Slotsuite laat elk been van de toetssuite zijn
+   routejournaal schrijven waar de download van de keten het neerlegt, en zijn
+   duurmeting en lcov in een eigen map van haar ronde; die mappen zijn er nog
+   niet. De server (server/routelog.js) en de duurmeting (test/toetsnaam.js)
+   slikken een schrijffout, dus zonder de map gaf dat een stil leeg journaal en
+   geen duurmeting. Een been met dekking schrijft ook niets in de repository. */
+test('test-runner.js maakt de map van zijn journaal en van zijn duurmeting, en schrijft niets in de repository', () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-runner-map-'));
+  const stand = () => spawnSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: WORTEL, encoding: 'utf8' }).stdout;
+  const voor = stand();
+  try {
+    const journaal = path.join(map, 'a', 'b', 'routejournaal.log');
+    const duur = path.join(map, 'c', '.toetsduur');
+    const lcov = path.join(map, 'lcov');
+    const env = require('../scripts/ci-lokaal').kindOmgeving({ omgeving: {
+      RTG_ROUTELOG: journaal, RTG_TOETSDUUR: duur, RTG_AFBOUW_SLOT_ACTIEF: '1' } });
+    const r = spawnSync(process.execPath, [path.join(WORTEL, 'scripts/test-runner.js'),
+      '--bestanden=antwoordspoor.test.js', '--zonder-ijkingen', '--dekking=' + lcov], { cwd: WORTEL, encoding: 'utf8', env });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.ok(fs.statSync(path.dirname(journaal)).isDirectory(), 'de map van het journaal');
+    assert.match(fs.readFileSync(duur, 'utf8'), /^antwoordspoor\.test\.js\t\d+\tdekking\t/m, 'de duurmeting van deze ronde, met dekking');
+    assert.ok(fs.readdirSync(lcov).some(n => n.endsWith('.info')), 'de lcov in zijn eigen map');
+    assert.equal(stand(), voor, 'de repository bleef zoals hij was');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* DE GRENS STAAT IN HET REGISTER, NIET ALLEEN IN DEZE TOETS. Dat kwalificatie
    lokaal draait, mag niet lezen als "lokaal gelijkwaardig": de bewijsladder
    zet bij het mechanisme wat lokaal ontbreekt, telt het apart, en geeft het

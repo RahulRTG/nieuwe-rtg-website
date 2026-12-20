@@ -70,11 +70,14 @@ test('3. wat wacht vraagt aandacht, met de dag van het oudste voorstel', () => {
   assert.match(o.kop, /aandacht/);
 });
 
-test('4. gisteren: uitgevoerd telt als buiten, niet aangekomen vraagt aandacht, extern is zelf plaatsen', () => {
-  const w = wereld({ salon: () => ({ ok: true, uitkomst: 'geplaatst op De Salon' }), website: () => ({ error: 'de zaak heeft nog geen site' }) });
-  const neem = (uitgang, concept) => w.balie.voorstel('ZAAK', { soort: 'post', uitgang, concept }, 'manager').voorstel.id;
-  for (const [u, c] of [['salon', 'Salon'], ['website', 'Site'], ['extern', 'Extern']]) w.balie.beslis('ZAAK', { id: neem(u, c), actie: 'goedkeuren' }, 'manager', {});
-  w.balie.beslis('ZAAK', { id: neem('rtmail', 'Weg'), actie: 'afwijzen' }, 'manager', {});
+test('4. gisteren: geplaatst telt als buiten, niet aangekomen vraagt aandacht, extern is zelf plaatsen', () => {
+  const w = wereld({ salon: () => ({ ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst op De Salon' }), website: () => ({ error: 'de zaak heeft nog geen site' }) });
+  const neem = (uitgang, concept) => w.balie.voorstel('ZAAK', { soort: 'post', uitgang, concept }, 'manager').voorstel;
+  for (const [u, c] of [['salon', 'Salon'], ['website', 'Site'], ['extern', 'Extern']]) {
+    const v = neem(u, c);
+    w.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'manager', {});
+  }
+  w.balie.beslis('ZAAK', { id: neem('rtmail', 'Weg').id, actie: 'afwijzen' }, 'manager', {});
   const o = w.ochtend.lees('ZAAK');
   assert.equal(regel(o, 'gisteren').aantal, 1);
   assert.deepEqual(regel(o, 'gisteren').items.map((i) => i.uitgang), ['salon']);
@@ -88,9 +91,9 @@ test('4. gisteren: uitgevoerd telt als buiten, niet aangekomen vraagt aandacht, 
 });
 
 test('5. wat vandaag besloten is, telt de ochtend van vandaag niet als gisteren', () => {
-  const w = wereld({ salon: () => ({ ok: true, uitkomst: 'geplaatst' }) });
-  const id = w.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'salon', concept: 'Nu' }, 'manager').voorstel.id;
-  w.balie.beslis('ZAAK', { id, actie: 'goedkeuren' }, 'manager', {});
+  const w = wereld({ salon: () => ({ ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst' }) });
+  const v = w.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'salon', concept: 'Nu' }, 'manager').voorstel;
+  w.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', gezienConcept: v.concept }, 'manager', {});
   const vandaag = maakOchtend({ balie: w.balie }).lees('ZAAK');
   assert.equal(regel(vandaag, 'gisteren').aantal, 0);
 });
@@ -126,7 +129,7 @@ test('Marketing: conceptopslag telt niet als gepubliceerde post of bezorgde draa
     salonZaak: { salon: { kap: stil } }, logActivity: stil, salonNaarVolgers: stil,
     broadcastSync: stil, sseToOffice: stil }, stil);
   const uitgangen = require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen },
-    { salon: { klaar: () => null, plaats: salon.plaats } });
+    { salon: { klaar: () => null, plaats: salon.plaats, toetsTekst: salon.toetsTekst } });
   const m = require('../server/kern/marketing')({ db, save, uitgangen, klanten: () => [] });
   m.dossier.zet('ZAAK', DOSSIER, 'manager');
   m.aanmelding.zet('ZAAK', 'proefgenoot', true);
@@ -147,6 +150,7 @@ test('Marketing: conceptopslag telt niet als gepubliceerde post of bezorgde draa
   assert.equal(bewaard.online, false);
   assert.deepEqual(bewaard.blokken.map(b => b.tekst), ['Conceptpagina', 'Dit staat nog niet online.']);
   assert.deepEqual(rtmail.postvak('proefgenoot').map(p => p.onderwerp), ['Een bezorgd bericht']);
+  assert.deepEqual([post, mail, pagina, draaiboek].map(v => v.afhandeling), ['geplaatst', 'concept', 'concept', 'bezorgd']);
   const voor = JSON.stringify(db.data), savesVoor = saves;
   const o = maakOchtend({ balie: m.balie, vandaag: morgen }).lees('ZAAK');
   assert.equal(JSON.stringify(db.data), voor, 'de ochtend blijft een lezing');
@@ -154,6 +158,7 @@ test('Marketing: conceptopslag telt niet als gepubliceerde post of bezorgde draa
   assert.deepEqual(regel(o, 'gisteren').items.map(x => x.id).sort(), [post.id, draaiboek.id].sort(),
     'alleen de werkelijk geplaatste post en bezorgde mail gingen naar buiten');
   assert.equal(regel(o, 'gisteren').aantal, 2);
+  assert.deepEqual(regel(o, 'klaargezet').items.map(x => x.id).sort(), [mail.id, pagina.id].sort());
   assert.equal(regel(o, 'mislukt').aantal, 0, 'een opgeslagen concept is ook geen mislukte verzending');
   const zonderWoorden = maakOchtend({ vandaag: morgen, balie: { lijst(code) {
     const lijst = m.balie.lijst(code);
@@ -161,4 +166,23 @@ test('Marketing: conceptopslag telt niet als gepubliceerde post of bezorgde draa
   } } }).lees('ZAAK');
   assert.deepEqual(regel(zonderWoorden, 'gisteren').items.map(x => x.id).sort(), [post.id, draaiboek.id].sort(),
     'de feitelijke afhandeling hangt niet af van woorden in de toelichting');
+});
+
+test('Marketing: oude of onbekende afhandeling bewijst geen publicatie', () => {
+  const voorstellen = [
+    { id: 'oud', uitgang: 'salon', status: 'goedgekeurd', uitgevoerd: true,
+      uitkomst: 'geplaatst op De Salon', besluit: { op: '2026-12-19T12:00:00Z' } },
+    { id: 'onbekend', uitgang: 'rtmail', status: 'goedgekeurd', uitgevoerd: true, afhandeling: 'verzonnen',
+      uitkomst: 'verstuurd via RTMAIL', besluit: { op: '2026-12-19T12:00:00Z' } }
+  ];
+  const voor = structuredClone(voorstellen);
+  const o = maakOchtend({ vandaag: () => '2026-12-20', balie: { lijst: () => ({ voorstellen }) } }).lees('ZAAK');
+  assert.equal(regel(o, 'gisteren').aantal, 0);
+  assert.equal(regel(o, 'gisteren').graad, 'onbekend');
+  assert.match(regel(o, 'gisteren').tekst, /geen publicatie of verzending bevestigd/);
+  assert.equal(regel(o, 'uitkomst-onbekend').aantal, 2);
+  assert.equal(regel(o, 'uitkomst-onbekend').aandacht, true);
+  assert.equal(regel(o, 'mislukt').aantal, 0, 'onbekend is ook geen bewezen mislukking');
+  assert.equal(o.alles, false);
+  assert.deepEqual(voorstellen, voor, 'oude records worden niet alsnog tot bewijs herschreven');
 });

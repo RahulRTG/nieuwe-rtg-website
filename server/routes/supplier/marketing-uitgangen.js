@@ -55,13 +55,18 @@ module.exports = (kern, deuren) => {
   }
 
   const salon = (code, v, aanroep) => {
+    const nee = salon.controleer(code, v, aanroep);
+    if (nee) return nee;
+    const r = salonPost.plaats(aanroep.supplier, aanroep.actor, { text: v.concept });
+    return r.error ? { error: r.error } : { ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst op De Salon' };
+  };
+  salon.controleer = (code, v, aanroep) => {
     const zaak = aanroep && aanroep.supplier;
     if (!zaak || zaak.code !== code) return { error: 'de zaak van dit voorstel is niet bekend' };
     if (!salonPost) return { error: 'De Salon is niet aangereikt aan de balie' };
     const nee = salonPost.klaar(zaak);
-    if (nee) return { error: nee.error };
-    const r = salonPost.plaats(zaak, aanroep.actor, { text: v.concept });
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'geplaatst op De Salon' };
+    if (nee) return nee;
+    return salonPost.toetsTekst(v.concept);
   };
 
   const mail = (code, v, aanroep) => {
@@ -72,17 +77,17 @@ module.exports = (kern, deuren) => {
       const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen });
       if (r.error) return { error: r.error };
       if (!r.bezorgd) return { error: 'geen enkel bericht kon worden bezorgd' };
-      return { ok: true, uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten') };
+      return { ok: true, afhandeling: 'bezorgd', uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten') };
     }
     const r = zaakKanalen.mailConcept(code, mailDelen(v.concept));
     return r.error ? { error: r.error }
-      : { ok: true, uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };
+      : { ok: true, afhandeling: 'concept', uitkomst: 'klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de ontvangers en verstuur' };
   };
 
   const website = (code, v, aanroep) => {
     const r = zaakKanalen.siteConcept(code, paginaBlokken(v.concept), (aanroep && aanroep.actor && aanroep.actor.name) || null);
     return r.error ? { error: r.error }
-      : { ok: true, uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
+      : { ok: true, afhandeling: 'concept', uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
   };
 
   return { salon, rtmail: mail, website, mailDelen, paginaBlokken };

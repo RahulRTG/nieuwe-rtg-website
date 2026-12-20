@@ -1,11 +1,6 @@
-/* Het marketingteam van een zaak, voor de manager (MARKETING.md par. 4).
-
-   Drie delen op een scherm, in de volgorde waarin een manager ze gebruikt: de
-   balie (wat wacht op uw besluit), een agent laten schrijven, en het
-   merkdossier waar elke opzet op gebouwd wordt. Het scherm beslist niets zelf:
-   de huisregels, de uitgangen en wat er na goedkeuren gebeurt komen allemaal
-   van de server (server/kern/marketing/). Alleen de manager komt hier binnen;
-   een medewerker krijgt de 403 van de server als uitleg te zien. */
+/* Marketingbalie, agents en merkdossier voor de zaakmanager (MARKETING.md par. 4).
+   De server bewaakt toegang, huisregels en uitgangen. Dit scherm
+   toont die uitkomsten en bindt elk besluit aan de gelezen concepttekst. */
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,6 +11,7 @@ const STATUS = { wacht: 'Wacht op u', goedgekeurd: 'Goedgekeurd', afgewezen: 'Af
 const AGENT_UITGANGEN = { post: ['salon', 'extern'], mail: ['rtmail'], pagina: ['website'] };
 let dossierVersie = 0;
 let dossierUitgangen = [];
+let gezieneConcepten = new Map();
 
 function meld(t) {
   const m = $('#melding'); m.textContent = t; m.classList.add('toon');
@@ -117,6 +113,7 @@ function kaart(v) {
    Een regel die niet gemeten is, zegt dat met woorden; status hangt nooit aan kleur alleen. */
 async function laadBalie() {
   const d = await api('/api/supplier/marketing/balie', {});
+  gezieneConcepten = new Map(d.voorstellen.map(v => [v.id, v.concept]));
   toonOchtend(d.ochtend);
   const j = d.journaal;
   $('#balieStand').textContent = d.open + (d.open === 1 ? ' voorstel wacht' : ' voorstellen wachten') + ' op uw besluit.' +
@@ -129,17 +126,28 @@ async function beslis(knop) {
   const blok = knop.closest('[data-voorstel]');
   const actie = knop.dataset.actie;
   const body = { id: blok.dataset.voorstel, actie };
+  if (actie === 'aanpassen' || actie === 'goedkeuren') body.gezienConcept = gezieneConcepten.get(body.id);
   if (actie === 'aanpassen') body.concept = blok.querySelector('.concept').value;
-  if (actie === 'goedkeuren') {
-    const nu = blok.querySelector('.concept').value;
-    /* Wat u ziet is wat er goedgekeurd wordt: een gewijzigd concept eerst bewaren. */
-    if (nu !== blok.querySelector('.concept').defaultValue) {
-      try { await api('/api/supplier/marketing/balie/beslis', { id: body.id, actie: 'aanpassen', concept: nu }); }
-      catch (e) { meld(e.message); return; }
-    }
-  }
-  knop.disabled = true;
+  blok.querySelectorAll('button[data-actie]').forEach(k => { k.disabled = true; });
   try {
+    if (actie === 'goedkeuren') {
+      const veld = blok.querySelector('.concept');
+      const nu = veld.value;
+      /* Bewaren bindt aan de eigen lezing. Het antwoord is de tekst waarop
+         dit akkoord rust; een latere wijziging door een ander geeft 409. */
+      if (nu !== veld.defaultValue) {
+        const bewaard = await api('/api/supplier/marketing/balie/beslis',
+          { id: body.id, actie: 'aanpassen', gezienConcept: body.gezienConcept, concept: nu });
+        body.gezienConcept = bewaard.voorstel.concept;
+        gezieneConcepten.set(body.id, body.gezienConcept);
+        veld.value = veld.defaultValue = body.gezienConcept;
+        if (body.gezienConcept !== nu) {
+          meld('De bewaarde tekst is aangepast. Lees hem opnieuw voordat u goedkeurt.');
+          await laadBalie();
+          return;
+        }
+      }
+    }
     const r = await api('/api/supplier/marketing/balie/beslis', body);
     const v = r.voorstel;
     meld(actie === 'goedkeuren' ? (v.uitgevoerd ? 'Goedgekeurd: ' + v.uitkomst + '.' : 'Goedgekeurd. ' + (v.uitgangReden || ''))

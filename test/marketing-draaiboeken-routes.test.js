@@ -76,7 +76,8 @@ test('3. starten verstuurt niets; goedkeuren bezorgt alleen bij wie aangemeld is
   assert.equal(s.status, 200, JSON.stringify(s.body));
   assert.equal(s.body.aantal, 1);
   assert.equal((await zaakpost(lidA)).length, 0, 'starten verstuurt niets');
-  const b = await api('/api/supplier/marketing/balie/beslis', { id: s.body.voorstel.id, actie: 'goedkeuren' }, manager);
+  const b = await api('/api/supplier/marketing/balie/beslis',
+    { id: s.body.voorstel.id, actie: 'goedkeuren', gezienConcept: s.body.voorstel.concept }, manager);
   assert.equal(b.status, 200, JSON.stringify(b.body));
   assert.equal(b.body.voorstel.uitgevoerd, true);
   assert.match(b.body.voorstel.uitkomst, /aan 1 aangemelde klant/);
@@ -91,7 +92,8 @@ test('4. na afmelden valt niemand in de regel en gaat er niets de deur uit', asy
   await api('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: false }, lidA);
   const s = await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'Nog eens', kern: 'Tweede ronde.' }, manager);
   assert.equal(s.body.aantal, 0);
-  const b = await api('/api/supplier/marketing/balie/beslis', { id: s.body.voorstel.id, actie: 'goedkeuren' }, manager);
+  const b = await api('/api/supplier/marketing/balie/beslis',
+    { id: s.body.voorstel.id, actie: 'goedkeuren', gezienConcept: s.body.voorstel.concept }, manager);
   assert.equal(b.body.voorstel.uitgevoerd, false);
   assert.match(b.body.voorstel.uitgangReden, /niemand valt/);
   assert.equal((await zaakpost(lidA)).length, 1, 'geen tweede bericht');

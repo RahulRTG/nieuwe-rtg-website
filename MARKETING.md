@@ -179,6 +179,19 @@ gemeten worden of een van die twee de motor kan zijn (`LAT.md` regel 4).
 Wie mag goedkeuren is een recht in de werkruimte (`kern/workspace-rechten.js`),
 geen nieuwe rolstructuur.
 
+**Besluitcontract (herstelbron, 20 december 2026).** Aanpassen en goedkeuren
+vragen `gezienConcept`: exact de tekst uit de eigen lezing. Ontbreekt die of
+heeft iemand tussendoor gewijzigd, dan volgt 409 zonder wijziging of
+overdracht. Het scherm leest opnieuw; het probeert het akkoord niet stil
+opnieuw. Na zelf aanpassen geldt de teruggelezen, bewaarde tekst. Het actuele
+merkdossier wordt bij goedkeuren opnieuw getoetst, inclusief de gekozen
+uitgang. Een ingetrokken kanaal laat het voorstel op `wacht`.
+
+De Salon-eigenaar controleert de volledige post vóór enig effect: maximaal
+600 tekens. Zijn pure voorcontrole wordt ook door de balie gebruikt; een te
+lange tekst blijft daar op `wacht` tot de manager hem aanpast. De directe
+Salon-deur gebruikt dezelfde grens en kapt de tekst evenmin stil af.
+
 ### 1.3 De marketingochtend
 
 Het schema eindigt in "what you see every morning". Dat wordt een kaart naast
@@ -187,6 +200,13 @@ en schrijft niets; "alles loopt" staat er alleen als elke regel gemeten is; en
 een vermoeden heet een vermoeden. Inhoud: wat er op de balie wacht, wat er
 gisteren gepubliceerd is, de tellingen van site en Salon, nieuwe aanvragen en
 boekingen, omzet uit `bedrijfsmaat`.
+
+De uitgang legt `afhandeling` vast als `concept`, `bezorgd` of `geplaatst`.
+Conceptopslag in RTMAIL of de website telt apart als klaargezet; alleen een
+bezorgde draaiboekmail of geplaatste post telt als naar buiten gegaan. De
+ochtend leidt dit niet af uit de toelichting. Bij oude of onbekende
+afhandeling blijft publicatie of verzending onbekend; lezen herschrijft geen
+historie. Deze bronreparatie vraagt nog toetsing op de gezamenlijke kandidaat.
 
 ---
 
@@ -244,6 +264,10 @@ besliste de eigenaar twee dingen:
   dat zich zelf aanmeldde voor post van die zaak, in Mijn Mall onder "Post van
   zaken". Kopen is geen aanmelding en volgen op De Salon ook niet. Afmelden kan
   daar altijd, en elke mail zegt dat.
+  Een persoonlijk account met eigen codenaam kan zijn toestemming lezen en
+  wijzigen, ook met de gratis Community-laag of na verlies van een betaalde
+  pas. Een bezoeker zonder account kan dit niet; de body kan nooit een andere
+  codenaam als eigenaar kiezen.
 - **Op verzoek van de manager.** Er is geen planner. De manager start een
   draaiboek en er komt één voorstel op de balie. Pas bij goedkeuren wordt de
   regel opnieuw geteld en verstuurd.

@@ -11,8 +11,8 @@
    publieke berichten in kern/rtfos/berichten.js. Geen van beide kan de motor
    zijn: agent.js zit vast aan `s.agent` en de groothandel, berichten.js aan een
    stad en een verzoek. Twee regels zijn van berichten.js overgenomen:
-     - goedkeuren gaat over DEZE tekst: een aanpassing na goedkeuring zet het
-       voorstel terug op `wacht`;
+     - aanpassen en goedkeuren vragen de exact gelezen tekst; een verouderde
+       lezing blijft zonder effect en vraagt opnieuw lezen;
      - een besluit is een eindpunt: een afgehandeld voorstel opnieuw beslissen
        geeft 409, zoals in agent.js.
 
@@ -42,7 +42,8 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
   const openVan = (rij) => rij.filter((v) => v.status === 'wacht').length;
   /* Elke stap op de balie een regel in het geketende journaal (./journaal.js). */
   const noteer = (code, v, stap, wie) => journaal && journaal.noteer(code,
-    { soort: 'balie', stap, voorstel: v.id, uitgang: v.uitgang, status: v.status, uitgevoerd: !!v.uitgevoerd, concept: journaal.afdruk(v.concept), door: wie });
+    { soort: 'balie', stap, voorstel: v.id, uitgang: v.uitgang, status: v.status, uitgevoerd: !!v.uitgevoerd,
+      afhandeling: v.afhandeling || null, concept: journaal.afdruk(v.concept), door: wie });
 
   function lijst(code) {
     const rij = eigen.kijk('marketingbalie')[code] || [];
@@ -90,6 +91,10 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     if (v.status !== 'wacht') return { error: 'Dit voorstel is al behandeld.', status: 409 };
     const actie = b.actie;
     const wie = scho(door, 80) || 'manager';
+    if ((actie === 'aanpassen' || actie === 'goedkeuren') &&
+        (typeof b.gezienConcept !== 'string' || b.gezienConcept !== v.concept)) {
+      return { error: 'Dit besluit hoort niet bij de huidige tekst. Lees het voorstel opnieuw.', status: 409 };
+    }
     if (actie === 'aanpassen') {
       const concept = scho(b.concept, V.GRENZEN.concept);
       if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
@@ -108,23 +113,34 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
       return { ok: true, voorstel: v };
     }
     if (actie !== 'goedkeuren') return { error: 'Kies goedkeuren, aanpassen of afwijzen.', status: 400 };
-    /* De huisregels opnieuw tegen het concept van NU, met het dossier van nu. */
-    const treffers = V.toets(v.concept, dossier.huidig(code));
+    /* Het actuele dossier bepaalt ook of deze uitgang nog gekozen is. */
+    const d = dossier.huidig(code);
+    if (!d || !d.uitgangen.includes(v.uitgang))
+      return { error: 'Deze uitgang staat niet meer in het merkdossier. Bekijk de kanaalkeuze opnieuw.', status: 409 };
+    const treffers = V.toets(v.concept, d);
     if (treffers.length) {
       return { error: 'Dit concept gaat tegen een regel in. Pas het aan.', status: 422, treffers };
     }
+    const overdracht = typeof uit[v.uitgang] === 'function' ? uit[v.uitgang] : null;
+    /* Een kanaal mag zijn eigen invoer vooraf puur controleren. Afwijzing
+       behandelt het voorstel niet en voert de overdracht niet uit. */
+    if (overdracht && typeof overdracht.controleer === 'function') {
+      const nee = overdracht.controleer(code, v, ctx);
+      if (nee && nee.error) return { error: nee.error, status: nee.status || 422 };
+    }
     v.status = 'goedgekeurd';
     v.besluit = { door: wie, op: datum().toISOString() };
-    const overdracht = typeof uit[v.uitgang] === 'function' ? uit[v.uitgang] : null;
     if (overdracht) {
       /* Een draaiboek telt zijn ontvangers NU, op het moment van goedkeuren:
          wie zich intussen afmeldde, valt eruit (MARKETING.md par. 3.2). */
       const r = overdracht(code, v, v.regel ? { ...(ctx || {}), ontvangers: ontvangers ? ontvangers(code, v.regel) : [] } : ctx) || {};
       v.uitgevoerd = !!r.ok;
+      v.afhandeling = r.ok ? (['concept', 'bezorgd', 'geplaatst'].includes(r.afhandeling) ? r.afhandeling : 'onbekend') : null;
       v.uitkomst = r.ok ? (scho(r.uitkomst, 200) || null) : null;
       v.uitgangReden = r.ok ? null : scho(r.error || 'de uitgang weigerde', 200);
     } else {
       v.uitgevoerd = false;
+      v.afhandeling = null;
       v.uitgangReden = v.uitgang === 'extern'
         ? 'concept om zelf te plaatsen; RTG koppelt geen extern platform'
         : 'deze uitgang is nog niet aangesloten op de balie';

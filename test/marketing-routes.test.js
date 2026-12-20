@@ -70,9 +70,11 @@ test('4. voorstel, huisregel, aanpassen en goedkeuren; RTMAIL krijgt een concept
   assert.equal(v.status, 200);
   assert.equal(v.body.voorstel.treffers[0].id, 'geen-urgentie');
   const id = v.body.voorstel.id;
-  assert.equal((await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren' }, manager)).status, 422);
-  await api('/api/supplier/marketing/balie/beslis', { id, actie: 'aanpassen', concept: 'Een rustige avond bij ons.' }, manager);
-  const g = await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren' }, manager);
+  assert.equal((await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren', gezienConcept: v.body.voorstel.concept }, manager)).status, 422);
+  const aangepast = await api('/api/supplier/marketing/balie/beslis',
+    { id, actie: 'aanpassen', gezienConcept: v.body.voorstel.concept, concept: 'Een rustige avond bij ons.' }, manager);
+  assert.equal(aangepast.status, 200);
+  const g = await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren', gezienConcept: aangepast.body.voorstel.concept }, manager);
   assert.equal(g.status, 200);
   assert.equal(g.body.voorstel.status, 'goedgekeurd');
   assert.equal(g.body.voorstel.uitgevoerd, true);
@@ -111,7 +113,8 @@ test('6. de website krijgt het voorstel in zijn concept, De Salon plaatst het', 
   const goed = async (body) => {
     const v = await api('/api/supplier/marketing/agent', body, manager);
     assert.equal(v.status, 200, JSON.stringify(v.body));
-    return (await api('/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'goedkeuren' }, manager)).body.voorstel;
+    return (await api('/api/supplier/marketing/balie/beslis',
+      { id: v.body.voorstel.id, actie: 'goedkeuren', gezienConcept: v.body.voorstel.concept }, manager)).body.voorstel;
   };
   const zonder = await goed({ agent: 'pagina', onderwerp: 'Wintermenu', kern: 'Vanaf januari.' });
   assert.equal(zonder.uitgevoerd, false);
@@ -204,5 +207,16 @@ test('Marketing: een Salon-concept boven 600 tekens wordt niet stil ingekort gep
     { id, actie: 'goedkeuren', gezienConcept: gelezen.concept }, manager);
   assert.equal(plaats.status, 200);
   assert.equal(plaats.body.voorstel.uitgevoerd, true);
+  assert.equal(await posts(), voor + 1);
+});
+
+test('Marketing: de directe Salon-deur weigert 601 tekens en bewaart de grens van 600', async () => {
+  const posts = async () => (await api('/api/supplier/salon/stats', {}, manager)).body.posts;
+  const voor = await posts();
+  const lang = await api('/api/supplier/salon/post', { text: 'S'.repeat(601) }, manager);
+  assert.equal(lang.status, 422);
+  assert.equal(await posts(), voor, 'de kanaaleigenaar weigert vóór opslag of publicatie');
+  const precies = await api('/api/supplier/salon/post', { text: 'S'.repeat(600) }, manager);
+  assert.equal(precies.status, 200);
   assert.equal(await posts(), voor + 1);
 });

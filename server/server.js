@@ -474,20 +474,6 @@ function demoLidInhoud() {
   };
 }
 
-
-
-
-/* Na een reactie/DM van een hoger lid op een RTG-post: leg het contact vast. */
-
-/* ---------- state per gebruiker ---------- */
-
-/* Startinhoud voor een nieuw account: een eigen kopie van de voorbeeldreis en
-   -facturen, zodat elk lid zijn eigen boekingen/betalingen heeft (wat de één
-   betaalt, verandert niets bij de ander). */
-
-
-// De sollicitaties van dit lid, over alle partners heen, nieuwste eerst.
-
 /* ---------- endpoints ---------- */
 
 require('./opzet/beschikbaarheidsroutes')({ app, testomgeving, anthropic, betaal, dataBeschikbaar: opstartOpslag.beschikbaar, clusterStand: opstartOpslag.cluster, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand });

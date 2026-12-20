@@ -8,7 +8,11 @@ const verzoekspoor = require('./verzoekspoor');
 const contractVan = require('./collectie-contract');
 
 module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPostgres(sleutel, werk, opties) {
-  const contract = contractVan(sleutel, werk);
+  const contract = contractVan(sleutel, werk, opties);
+  if (contract.vergelijk) {
+    contract.vergelijk.poort(store);
+    sleutel = contract.invoer; opties = contract.opties;
+  }
   const pg = motor();
   /* PG_ONGEZOND, en die code draagt hier betekenis. Deze fout ontstaat juist
      WANNEER de schrijfpoort al dicht staat, dus hij is een gevolg en geen

@@ -204,3 +204,121 @@ test('SQLite: een levende collectie zonder tekst gooit COLLECTIE_TYPE in de stri
   assert.deepEqual(na.null, na.verdwenen, 'een levende null leest de stringpoort als een verdwenen collectie');
   assert.deepEqual(na.null.rij, { b: { id: 'b' } }, 'en de bewerker landt');
 });
+
+const sqPaarType = { ontvangst: 'kaart', binding: 'kaart' };
+const sqBegin = { ontvangst: { k: { id: 'r', stand: 1 }, ander: 'behouden' }, binding: { k: { ref: 'r', stand: 1 }, ander: 7 } };
+const sqVolgende = { ontvangst: { ...sqBegin.ontvangst, k: { id: 'r', stand: 2 } }, binding: { ...sqBegin.binding, k: { ref: 'r', stand: 2 } } };
+function sqOpties(...standen) {
+  return { duurzaam: true, vergelijk: { entries: { ontvangst: 'k', binding: 'k' },
+    verwacht: (standen.length ? standen : [sqBegin]).map(s => Object.fromEntries(Object.keys(sqPaarType)
+      .map(k => [k, { aanwezig: true, waarde: kloon(s[k].k) }]))) } };
+}
+function sqPaar(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-fysiek-paar-')), file = path.join(dir, 'paar.db');
+  const kv = new DatabaseSync(file); kv.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL');
+  const f = fixture(kv);
+  f.bewerk(sqPaarType, w => { for (const k of Object.keys(sqPaarType)) w[k] = kloon(sqBegin[k]); });
+  const fysiek = () => {
+    const r = new DatabaseSync(file);
+    try { return r.prepare('SELECT * FROM kv ORDER BY key').all(); } finally { r.close(); }
+  };
+  const lokaal = () => kloon({ data: f.db.data, json: [...f.laatsteJson], versies: [...f.toegepast] });
+  t.after(() => { f.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  return { ...f, fysiek, lokaal, file };
+}
+function sqWijzig(w) { for (const k of Object.keys(sqPaarType)) w[k].k = kloon(sqVolgende[k].k); return kloon(w.ontvangst.k); }
+
+test('SQLite fysiek paar: verse reader, stale schone cache en identieke bevestigde winnaar', t => {
+  const f = sqPaar(t), tweede = fixture(f.kv), voor = f.fysiek();
+  assert.deepEqual(tweede.bewerk(sqPaarType, (w, meta) => {
+    assert.equal(meta.vergelijking, 0); return sqWijzig(w);
+  }, sqOpties(sqBegin, sqVolgende)), sqVolgende.ontvangst.k);
+  assert.deepEqual(f.db.data, sqBegin, 'eerste instantie heeft nog haar schone oude cache');
+  assert.deepEqual(f.bewerk(sqPaarType, (w, meta) => {
+    assert.equal(meta.vergelijking, 1, 'hele fysieke winnaar matcht één alternatief'); return kloon(w.ontvangst.k);
+  }, sqOpties(sqBegin, sqVolgende)), sqVolgende.ontvangst.k);
+  assert.deepEqual(f.db.data, sqVolgende);
+  for (const r of f.fysiek()) {
+    assert.deepEqual(JSON.parse(r.val), sqVolgende[r.key]);
+    assert.ok(r.ver > voor.find(x => x.key === r.key).ver);
+    assert.equal(f.toegepast.get(r.key), r.ver); assert.equal(f.laatsteJson.get(r.key), r.val);
+  }
+});
+
+test('SQLite fysiek paar: ontbrekend, gewist, corrupt, afwijkend en lokaal bewijs weigert zonder effect', async t => {
+  const gevallen = {
+    'ontbrekende fysieke kaart': f => f.kv.prepare("DELETE FROM kv WHERE key='binding'").run(),
+    'ontbrekende entry': f => f.kv.prepare("UPDATE kv SET val='{}' WHERE key='binding'").run(),
+    grafsteen: f => f.kv.prepare("UPDATE kv SET deleted=1 WHERE key='binding'").run(),
+    'corrupt type': f => f.kv.prepare("UPDATE kv SET val='[]' WHERE key='binding'").run(),
+    'corrupt JSON': f => f.kv.prepare("UPDATE kv SET val='{' WHERE key='binding'").run(),
+    'ongeldige versie': f => f.kv.prepare("UPDATE kv SET ver=0 WHERE key='binding'").run(),
+    'afwijkend paar': f => f.kv.prepare("UPDATE kv SET val=? ,ver=ver+100 WHERE key='binding'").run(JSON.stringify({ k: { ref: 'ander' } })),
+    'alleen RAM': f => f.kv.exec('DELETE FROM kv'),
+    'ongebonden RAM': f => { f.laatsteJson.clear(); f.toegepast.clear(); },
+    'cache zonder versie': f => f.toegepast.clear(),
+    'dirty doelentry': f => { f.db.data.ontvangst.k.stand = 99; },
+    'dirty onafhankelijke entry': f => { f.db.data.binding.lokaal = 'nog niet bewaard'; },
+    'lokale verwijdering': f => { delete f.db.data.binding; }
+  };
+  for (const [naam, wijzig] of Object.entries(gevallen)) await t.test(naam, st => {
+    const f = sqPaar(st); wijzig(f);
+    const voor = { fysiek: f.fysiek(), lokaal: f.lokaal() }; let callback = 0;
+    assert.throws(() => f.bewerk(sqPaarType, w => { callback++; return sqWijzig(w); }, sqOpties()), e => e.collectieCommit === 'afgewezen');
+    assert.equal(callback, 0); assert.deepEqual({ fysiek: f.fysiek(), lokaal: f.lokaal() }, voor);
+  });
+});
+
+test('SQLite fysiek paar: callbackfout, thenable en buiten-schrijfsetmutatie houden beide bronnen gelijk', async t => {
+  for (const [naam, werk] of [
+    ['worp', w => { sqWijzig(w); throw Error('callback'); }],
+    ['thenable', w => { sqWijzig(w); return { then() {} }; }],
+    ['ander entry wijzigen', w => { sqWijzig(w); w.binding.ander++; }],
+    ['doelentry verwijderen', w => { delete w.binding.k; }]
+  ]) await t.test(naam, st => {
+    const f = sqPaar(st), voor = { fysiek: f.fysiek(), lokaal: f.lokaal() };
+    assert.throws(() => f.bewerk(sqPaarType, werk, sqOpties()), e => e.collectieCommit === 'afgewezen');
+    assert.deepEqual({ fysiek: f.fysiek(), lokaal: f.lokaal() }, voor);
+  });
+});
+
+// SQLite heeft hier geen automatische domeinauditmontage. De echte SQL-trigger
+// bewijst alleen dat haar spoor plus beide KV-writes één rollbackgrens delen.
+test('SQLite fysiek paar: tweede-kaartfout en SQL-audittriggerfout rollen gezamenlijk terug', async t => {
+  for (const grens of ['tweede-kaart', 'audittrigger']) await t.test(grens, st => {
+    const f = sqPaar(st), voor = { fysiek: f.fysiek(), lokaal: f.lokaal() };
+    f.kv.exec("CREATE TABLE proef_spoor(naam TEXT); CREATE TRIGGER spoor AFTER UPDATE ON kv BEGIN INSERT INTO proef_spoor VALUES(NEW.key); END");
+    if (grens === 'tweede-kaart') f.kv.exec("CREATE TRIGGER fout BEFORE UPDATE ON kv WHEN NEW.key='ontvangst' BEGIN SELECT CASE WHEN (SELECT val FROM kv WHERE key='binding') LIKE '%\"stand\":2%' THEN RAISE(ABORT,'tweede kaart na eerste') ELSE RAISE(ABORT,'eerste niet bereikt') END; END");
+    else f.kv.exec("CREATE TRIGGER fout BEFORE INSERT ON proef_spoor WHEN NEW.naam='ontvangst' BEGIN SELECT RAISE(ABORT,'audittrigger weigert'); END");
+    assert.throws(() => f.bewerk(sqPaarType, sqWijzig, sqOpties()), /tweede kaart na eerste|audittrigger weigert/);
+    assert.deepEqual({ fysiek: f.fysiek(), lokaal: f.lokaal() }, voor);
+    assert.equal(f.kv.prepare('SELECT count(*) AS n FROM proef_spoor').get().n, 0);
+  });
+});
+
+test('SQLite fysiek paar: antwoordverlies na echte COMMIT is onzeker, herlezing behoudt de winnaar', t => {
+  const f = sqPaar(t), voor = f.lokaal(), exec = f.kv.exec.bind(f.kv);
+  f.kv.exec = sql => { const r = exec(sql); if (sql === 'COMMIT') throw Error('gecontroleerd antwoordverlies'); return r; };
+  try {
+    assert.throws(() => f.bewerk(sqPaarType, sqWijzig, sqOpties()), { collectieCommit: 'onbekend', herlezen: true });
+  } finally { f.kv.exec = exec; }
+  assert.deepEqual(f.lokaal(), voor, 'geen schijnpublicatie uit een verloren bevestiging');
+  for (const r of f.fysiek()) assert.deepEqual(JSON.parse(r.val), sqVolgende[r.key]);
+  assert.deepEqual(f.bewerk(sqPaarType, (w, meta) => {
+    assert.equal(meta.vergelijking, 1); return kloon(w.ontvangst.k);
+  }, sqOpties(sqBegin, sqVolgende)), sqVolgende.ontvangst.k);
+  assert.deepEqual(f.db.data, sqVolgende);
+});
+
+test('SQLite fysiek paar: geweigerd callbackwerk verschijnt niet via gewone save of herstart', t => {
+  const p = require('./lib/audit-rijen-fixture')(t, kloon(sqBegin));
+  const voor = p.conn.prepare("SELECT key,val,ver,deleted FROM kv WHERE key IN ('binding','ontvangst') ORDER BY key").all();
+  assert.throws(() => p.bewerkCollectie(sqPaarType, w => {
+    sqWijzig(w); w.binding.ander = 'buiten schrijfset';
+  }, sqOpties()), { code: 'COLLECTIE_VERGELIJK_SCHRIJFSET' });
+  p.save();
+  assert.deepEqual(p.conn.prepare("SELECT key,val,ver,deleted FROM kv WHERE key IN ('binding','ontvangst') ORDER BY key").all(), voor);
+  const kind = p.kind("const p=require('./server/db');p.load();console.log(JSON.stringify({binding:p.db.data.binding,ontvangst:p.db.data.ontvangst}));");
+  assert.equal(kind.status, 0, kind.stderr);
+  assert.deepEqual(JSON.parse(kind.stdout.trim().split(/\r?\n/).at(-1)), sqBegin);
+});

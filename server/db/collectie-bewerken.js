@@ -13,7 +13,11 @@ const { ALLEEN_VERVERSEN } = require('./collectie-snelpad');
 
 module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
   Object.assign(function bewerkCollectie(sleutel, werk, opties) {
-    const contract = contractVan(sleutel, werk);
+    const contract = contractVan(sleutel, werk, opties);
+    if (contract.vergelijk) {
+      contract.vergelijk.poort(store);
+      sleutel = contract.invoer; opties = contract.opties;
+    }
     if (!contract.getypeerd) sleutel = contract.sleutels[0];
     const duurzaam = opties && opties.duurzaam === true;
     // Native transacties slaan saveDuurzaam over. Dezelfde bestaande

@@ -42,14 +42,20 @@ module.exports = (ctx, schrijver) => {
      gaat het spoor mee: een bewerker die niets wijzigde, heeft niets
      vastgelegd waar een regel bij hoort. */
   async function bewerkCollectie(sleutel, dataNu, werk, spoor, opties, deelnemers = []) {
+    const contract = contractVan(sleutel, werk, opties), sleutels = contract.sleutels;
+    if (contract.vergelijk) { contract.vergelijk.poort('postgres'); opties = contract.opties; }
     const duurzaam = opties && opties.duurzaam === true;
-    const contract = contractVan(sleutel, werk), sleutels = contract.sleutels;
+    const audit = contract.vergelijk ? contract.vergelijk.audit(spoor?.wijzigingen || [], !!schrijver, deelnemers) : spoor?.wijzigingen;
     const spoorLijst = spoor && schrijver
-      ? schrijver.sorteer((spoor.wijzigingen || []).filter(w => !sleutels.includes(w.sleutel))) : [];
+      ? schrijver.sorteer((audit || []).filter(w => !sleutels.includes(w.sleutel))) : [];
     if (spoor) spoor.geschreven = false;
-    const client = await pool.connect();
+    let client;
+    try { client = await pool.connect(); } catch (e) {
+      if (contract.vergelijk) Object.assign(e, { collectieCommit: 'afgewezen', herlezen: false });
+      throw e;
+    }
     const waarden = Object.create(null), standen = [];
-    let resultaat, spoorPublicaties = [], commitVerstuurd = false;
+    let resultaat, spoorPublicaties = [], commitVerstuurd = false, bewerkt = false;
     try {
       await client.query('BEGIN');
       if (duurzaam) {
@@ -95,19 +101,23 @@ module.exports = (ctx, schrijver) => {
         const liveMerge = dataNu[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
         // De top-level identiteit houdt iedere boeking heel en weigert een
         // tegenstrijdige lokale afspraak vóór de callback en haar bijwerkingen.
-        waarden[k] = JSON.parse(JSON.stringify((contract.isTeller?.(k) ? contract.tellerSamen(k, cacheBasis, liveMerge, dbBasis)
+        waarden[k] = JSON.parse(JSON.stringify((contract.vergelijk ? contract.vergelijk.basis(k, rij, dbBasis, dataNu, laatsteJson, toegepast)
+          : contract.isTeller?.(k) ? contract.tellerSamen(k, cacheBasis, liveMerge, dbBasis)
           : merge3(cacheBasis, liveMerge, dbBasis, undefined, undefined, k))));
         contract.controleer(k, waarden[k]);
-        standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versie: null });
+        standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versieNa: null });
       }
+      const stand = contract.vergelijk?.toets(waarden);
+      bewerkt = true;
       resultaat = contract.getypeerd
-        ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.rij && !s.grafsteen]))) : werk(waarden[sleutels[0]]);
+        ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.rij && !s.grafsteen]), stand)) : werk(waarden[sleutels[0]]);
       if (resultaat && typeof resultaat.then === 'function')
         throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
       contract.controleerMap(waarden);
+      contract.vergelijk?.uit(waarden, standen);
       for (const s of standen) {
         s.jsonNa = JSON.stringify(waarden[s.k]);
-        s.waarde = contract.getypeerd ? JSON.parse(s.jsonNa) : waarden[s.k];
+        s.waardeNa = contract.getypeerd ? JSON.parse(s.jsonNa) : waarden[s.k];
       }
       let gewijzigd = false;
       for (const s of standen) {
@@ -116,14 +126,14 @@ module.exports = (ctx, schrijver) => {
         // de eigen synchrone COMMIT spoelt ook het voorafgaande WAL-prefix.
         if (s.jsonNa !== s.jsonVoor || s.grafsteen || (duurzaam && s.rij)) {
           const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");
-          s.versie = Number(nv.rows[0].v);
+          s.versieNa = Number(nv.rows[0].v);
           await client.query(
             `INSERT INTO kv(key, val, ver, bijgewerkt) VALUES($1, $2, $3, now())
              ON CONFLICT(key) DO UPDATE SET val = EXCLUDED.val, ver = EXCLUDED.ver, weg = false, bijgewerkt = now()`,
-            [s.k, naarStore(s.jsonNa), s.versie]);
+            [s.k, naarStore(s.jsonNa), s.versieNa]);
           await client.query('SELECT pg_notify($1, $2)', [KANAAL, s.k]);
           gewijzigd = true;
-        } else if (s.rij) s.versie = Number(s.rij.ver);
+        } else if (s.rij) s.versieNa = Number(s.rij.ver);
       }
       if (gewijzigd && spoorLijst.length) spoorPublicaties = await schrijver.schrijfIn(client, spoorLijst);
       // Zelfde lockvolgorde en protocol als de requestcommit: eerst collecties,
@@ -133,30 +143,26 @@ module.exports = (ctx, schrijver) => {
       await client.query('COMMIT');
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
     } catch (e) {
-      try { await client.query('ROLLBACK'); } catch (x) {}
+      let terug = false;
+      try { await client.query('ROLLBACK'); terug = true; } catch (x) {}
       deelnemerProtocol.annuleer(deelnemers, commitVerstuurd);
+      if (contract.vergelijk) Object.assign(e, { collectieCommit: commitVerstuurd ? 'onbekend' : 'afgewezen', herlezen: commitVerstuurd, voorBewerker: !bewerkt && terug });
       throw e;
     } finally { client.release(); }
-    // Pas NA de gezamenlijke commit publiceren. Gewone routes kunnen tijdens
-    // I/O lokale wijzigingen maken: behoud die via de exacte live-voorbasis;
-    // de afzonderlijke cachebasis blijft de werkelijk gecommitte JSON.
-    if (spoorPublicaties.length) schrijver.publiceer(dataNu, spoorPublicaties);
-    for (const s of standen) {
-      // Twee COMMIT-antwoorden mogen omgekeerd terugkomen. Een teller heeft
-      // geen lokale delta; publiceer uitsluitend zijn nieuwste fysieke stand.
-      if (contract.isTeller?.(s.k) && s.versie != null && Number(s.versie) < Number(toegepast.get(s.k) || 0)) continue;
-      const gepubliceerd = publiceerCollectie({ dataNu, sleutel: s.k,
-        basisJson: s.publicatieBasisJson, commitWaarde: s.waarde, commitJson: s.jsonNa,
-        versie: s.versie, toegepast, laatsteJson,
-        combineer: contract.isTeller?.(s.k) ? ({ commit }) => commit : undefined });
-      if (gepubliceerd.cacheBijgewerkt) {
+    // Publiceer na COMMIT met de live-voorbasis; de cache houdt commit-JSON.
+    try {
+      if (spoorPublicaties.length) schrijver.publiceer(dataNu, spoorPublicaties);
+      publiceerCollectie.reeks({ dataNu, standen, contract, toegepast, laatsteJson, na(s) {
         laatsteGrootte.set(s.k, s.jsonNa.length);
-        laatsteLengte.set(s.k, Array.isArray(s.waarde) ? s.waarde.length :
-          (s.waarde && typeof s.waarde === 'object' ? Object.keys(s.waarde).length : 0));
+        laatsteLengte.set(s.k, Array.isArray(s.waardeNa) ? s.waardeNa.length :
+          (s.waardeNa && typeof s.waardeNa === 'object' ? Object.keys(s.waardeNa).length : 0));
         laatsteCheck.set(s.k, klok.nu());
-      }
+      } });
+      deelnemerProtocol.publiceer(deelnemers);
+    } catch (e) {
+      if (contract.vergelijk) Object.assign(e, { collectieCommit: 'bevestigd', herlezen: true });
+      throw e;
     }
-    deelnemerProtocol.publiceer(deelnemers);
     return resultaat;
   }
 

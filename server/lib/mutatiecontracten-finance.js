@@ -7,7 +7,10 @@
    token en nooit uit het lijf. Ze leggen alleen voorstellen op de balie en
    voeren niets uit: een herinnering wordt pas na goedkeuring een concept in
    RTMAIL, een afboeking pas na goedkeuring een factuur op betaald, een
-   antwoord pas na goedkeuring een bericht in de gastchat. */
+   antwoord pas na goedkeuring een bericht in de gastchat.
+
+   De marketingcontracten komen via dit bestand mee, zodat het verzamelbestand
+   mutatiecontracten.js (vlak onder de grens) er maar een regel voor draagt. */
 'use strict';
 const AUTH = { klasse: 'AUTHENTICATED' };
 const AF = { door: 'Claude, finance-agents, balie en uitgang gelezen en beproefd', op: '2026-12-20' };
@@ -36,4 +39,4 @@ const CONTRACTEN = {
     afgetekend: AF
   }
 };
-module.exports = { CONTRACTEN };
+module.exports = Object.assign({}, require('./mutatiecontracten-marketing').CONTRACTEN, CONTRACTEN);

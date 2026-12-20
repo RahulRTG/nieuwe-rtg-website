@@ -154,9 +154,8 @@ const CONTROL = {
   bewijsstuk: 'de ketenhash van het journaal (inzagelog.ketenTop(), securityLogKeten().top)',
   /* ALLE ZEVEN: inzagejournaal, securityLog, livingLab.audit, het
      boardroom-journaal van het lid, het handelingsspoor, het kwestiejournaal
-     van kern/democratie en het marketingjournaal van een zaak
-     (kern/marketing/journaal.js). Komt er een journaal bij, dan hoort dit getal te
-     zakken. Handmatig geteld: er is geen register van auditjournalen.
+     van kern/democratie en dat van kern/marketing. Komt er een journaal
+     bij, dan zakt dit getal. Met de hand geteld.
 
      DIT ZEGT NIET dat het auditspoor dicht is. De meeste schrijfroutes laten
      GEEN spoor na (de AUDIT-kolom in BEWIJSMATRIX.json staat op nul). */

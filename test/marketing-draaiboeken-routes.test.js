@@ -5,7 +5,8 @@
      - starten verstuurt niets; goedkeuren bezorgt de mail via RTMAIL alleen aan
        wie aangemeld is, met de afmeldregel eronder;
      - na afmelden valt niemand meer in de regel en wordt er niets verstuurd;
-     - een medewerker zonder managerrecht krijgt 403.
+     - een medewerker zonder managerrecht krijgt 403;
+     - de PR Plus-nieuwsbrief gaat alleen naar aangemelden, niet naar volgers.
    Draai: node --test test/marketing-draaiboeken-routes.test.js */
 'use strict';
 const test = require('node:test');
@@ -94,4 +95,22 @@ test('4. na afmelden valt niemand in de regel en gaat er niets de deur uit', asy
   assert.equal(b.body.voorstel.uitgevoerd, false);
   assert.match(b.body.voorstel.uitgangReden, /niemand valt/);
   assert.equal((await zaakpost(lidA)).length, 1, 'geen tweede bericht');
+});
+
+/* PR Plus-nieuwsbrief volgt dezelfde regel (MARKETING.md par. 6.6a): volgen op
+   De Salon is geen toestemming. Lid B volgt de zaak maar meldde zich niet aan;
+   lid A meldt zich (opnieuw) aan. Alleen A krijgt de brief, met de afmeldregel. */
+test('5. de PR Plus-nieuwsbrief gaat alleen naar aangemelde leden, niet naar volgers', async () => {
+  const brieven = async (token) => (await api('/api/member/rtmail/inbox', {}, token)).body.berichten.filter((m) => m.soort === 'nieuwsbrief');
+  assert.equal((await api('/api/salon/volg', { code: 'KIKUNOI' }, lidB)).status, 200);
+  assert.equal((await api('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, lidA)).status, 200);
+  const o = await api('/api/supplier/pr/overzicht', {}, manager);
+  assert.equal(o.body.nieuwsbrief.volgers, 1, 'het overzicht telt aangemelden, geen volgers');
+  const r = await api('/api/supplier/pr/nieuwsbrief', { onderwerp: 'Nieuws uit de keuken', tekst: 'De winterkaart staat klaar.' }, manager);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.verstuurd, 1);
+  const a = await brieven(lidA);
+  assert.equal(a.length, 1);
+  assert.match(a[0].tekst, /Afmelden kan altijd in Mijn Mall/);
+  assert.equal((await brieven(lidB)).length, 0, 'een volger die zich niet aanmeldde krijgt niets');
 });

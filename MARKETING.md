@@ -610,16 +610,23 @@ De eigenaar vroeg om alles volledig te bouwen en nam daarvoor deze besluiten:
 Open blijft vraag 2 van par. 6.8 (hoort Werk OS bij de lanceringskern). Die
 houdt het bouwen niet tegen.
 
+*Uitgevoerd:* de directe factuur-AI legt een factuur nu als voorstel van de
+**Invoice Writer** op de balie (`kern/facturatie/plan.js`,
+`POST /api/supplier/marketing/finance/factuur`); geboekt wordt pas na
+goedkeuren, en wat er geboekt wordt is het concept zoals het op de balie stond.
+De **PR Plus-nieuwsbrief** gaat alleen nog naar leden die zich bij de zaak
+aanmeldden, met dezelfde afmeldregel als de draaiboeken; het overzicht telt
+aangemelden, geen volgers. De **Invoice Chaser** slaat facturen over waarop
+Werk OS de laatste veertien dagen al herinnerde.
+
 ### 6.7 Grenzen die bij deze afdelingen gaan knellen
 - **Voorbehouden blijft voorbehouden.** Een Invoice Chaser zet nooit vanzelf
   een boete, incassokosten of wettelijke rente op een herinnering; een
   financeagent dient niets in namens een zaak.
 - **Support stuurt niets zelf.** Concept op de balie, een mens verstuurt.
 - **Geen leads van buiten, geen scores.** Outreach blijft binnen het huis.
-- **Eén afwijking van het voorstelmodel**: `/api/supplier/facturen/ai`
-  (`kern/facturatie/loket.js`) boekt een factuur direct uit een tekstopdracht,
-  zonder balie. Alleen de manager kan het, maar het past niet bij "de agent
-  stelt voor".
+- **De afwijking van het voorstelmodel is weg**: `/api/supplier/facturen/ai`
+  boekt niet meer zelf maar verwijst naar de balie (par. 6.6a).
 
 ### 6.8 Wat de eigenaar hier moet beslissen
 1. **Welke afdeling eerst.** Finance heeft de meeste basis (debiteuren,

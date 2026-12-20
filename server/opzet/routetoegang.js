@@ -48,7 +48,8 @@ module.exports = function koppelRoutetoegang(kern) {
     rtmailSchrijf: () => kern.rtmailSchrijf, webmaker: () => kern.webmaker,
     rtmail: () => kern.rtmail, db: () => kern.db, facturatie: () => kern.facturatie,
     commGast: () => kern.communicatieZaak && kern.communicatieZaak.commGast, notify: () => kern.notify,
-    bedrijf: () => kern.bedrijf
+    bedrijf: () => kern.bedrijf, aansluiting: () => kern.aansluiting, rtmailTeam: () => kern.rtmailTeam,
+    mall: () => kern.mall && kern.mall.mallAanvragen, save: () => kern.save
   }));
   Object.assign(kern, require('./servicetoegang')({
     serviceBevestiging: () => kern.serviceBevestiging,

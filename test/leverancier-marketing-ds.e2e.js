@@ -133,15 +133,59 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /op de balie|Niemand wacht op een antwoord/.test(document.querySelector('#supStand').textContent));
     const sup = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => ['gastchat', 'postvak', 'tickets'].includes(v.uitgang));
     assert.ok(sup.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'support verstuurt niets zonder goedkeuring');
+    await page.getByRole('button', { name: 'Veelgestelde vragen voorstellen' }).click();
+    await page.waitForFunction(() => /Nog geen pagina: |veelgestelde vragen ligt op de balie/.test(document.querySelector('#supStand').textContent));
+    /* het teampostvak: een pincode-manager heeft geen eigen teams, en het scherm zegt waarom */
+    await page.waitForFunction(() => /niet met een ledenaccount ingelogd/.test(document.querySelector('#supTeamStand').textContent));
+    assert.equal(await page.locator('#supTeam option').count(), 1);
 
     /* Pipeline: opvolgen antwoordt in woorden en zet niets klaar; de voorbereiding zegt wat er niet is */
     await page.getByRole('button', { name: 'Offertes opvolgen' }).click();
     await page.waitForFunction(() => /op de balie\.|Geen offerte ligt 10 dagen/.test(document.querySelector('#pipStand').textContent));
     const pip = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'offertes');
     assert.ok(pip.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'pipeline zet niets klaar zonder goedkeuring');
+    /* Delivery: beide agents antwoorden in woorden en zetten niets klaar */
+    await page.getByRole('button', { name: 'Kickoffs voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen lopende klus zonder kickoff/.test(document.querySelector('#delStand').textContent));
+    await page.getByRole('button', { name: 'Updates voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen klus is aan een update toe/.test(document.querySelector('#delStand').textContent));
+    const del = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'klussen');
+    assert.ok(del.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'delivery zet niets klaar zonder goedkeuring');
+    /* Outreach: reacties op Mall-vragen komen op de balie, niets gezet; Research leest */
+    await page.getByRole('button', { name: 'Reacties voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen open vraag in de Mall/.test(document.querySelector('#outStand').textContent));
+    const out = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'aanvragen');
+    assert.ok(out.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'outreach reageert niet zonder goedkeuring');
+    await page.getByRole('button', { name: 'Markt bekijken' }).click();
+    await page.waitForFunction(() => /nooit namen|Niet na te kijken/.test(document.querySelector('#resUit').textContent));
+    await page.getByRole('button', { name: 'Afspraken van deze week' }).click();
+    await page.waitForFunction(() => /niets bewaard/.test(document.querySelector('#resUit').textContent));
+    // Email Analyst: kliks per mail, met de zin over wat niet gemeten wordt
+    await page.getByRole('button', { name: 'Kliks per mail' }).click();
+    await page.waitForFunction(() => /Wie klikte/.test(document.querySelector('#anaKliksUit').textContent));
+    // Call Tracker: een campagnelink maken; de lijst zegt wat niet gemeten wordt
+    await page.locator('#anaCampagneNaam').fill('Wintermenu');
+    await page.getByRole('button', { name: 'Campagnelink maken' }).click();
+    await page.waitForFunction(() => /Zet deze link in uw stuk: .*campagne=/.test(document.querySelector('#anaCampagneUit').textContent));
+    assert.match(await page.locator('#anaCampagneUit').textContent(), /Wintermenu: 0 boeking\(en\), 0 reservering\(en\).*Wie boekte/);
     await page.getByLabel('Codenaam van de klant').fill('Niemand Hier');
     await page.getByRole('button', { name: 'Gesprek voorbereiden' }).click();
     await page.waitForFunction(() => /geen gegevens van Niemand Hier/.test(document.querySelector('#pipVoorbereiding').textContent));
+    // de rest van het team: planning, reacties, trends, publiek en de aanmeldtekst
+    const st = (re) => page.waitForFunction((r) => new RegExp(r).test(document.querySelector('#stUit').textContent + document.querySelector('#stStand').textContent), re.source);
+    await page.getByRole('button', { name: 'Planning bekijken' }).click();
+    await st(/Een voorstel krijgt een moment bij het goedkeuren/);
+    await page.getByRole('button', { name: 'Salon-reacties beantwoorden' }).click();
+    await st(/op de balie|Geen reactie zonder antwoord/);
+    await page.getByRole('button', { name: 'Trends op De Salon' }).click();
+    await st(/Geen namen en geen posts/);
+    await page.getByRole('button', { name: 'Uw publiek' }).click();
+    await st(/volgers op De Salon/);
+    await page.getByRole('button', { name: 'Aanmeldtekst voorstellen' }).click();
+    await st(/Een aanmeldtekst ligt op de balie/);
+    await page.waitForSelector('#balie [data-voorstel] .moment');
+    const lead = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find((v) => v.bron.agent === 'lead-magnet');
+    assert.equal(lead.status, 'wacht', 'de aanmeldtekst gaat niet zonder goedkeuring naar buiten');
     assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }

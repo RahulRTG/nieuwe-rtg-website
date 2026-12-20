@@ -247,15 +247,16 @@ function veiligBody(raw, vertrouwd){
   }
   out+=esc(raw.slice(last)); LINK_RE.lastIndex=0; return out;
 }
-function bindLinks(root){ root.querySelectorAll('a.lk.ok[data-ext]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); externPoort(a.dataset.ext);})); }
-function externPoort(url){
+function bindLinks(root,bron){ root.querySelectorAll('a.lk.ok[data-ext]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); externPoort(a.dataset.ext,bron);})); }
+// Post van een zaak: na 'Toch openen' telt de zaak een klik op deze mail, nooit wie (kern/marketing/kliks.js).
+function externPoort(url,bron){
   const m=document.createElement('div'); m.className='modal';
   m.innerHTML='<div class="box"><h2>Externe link</h2><p>Deze link leidt buiten RTG. RTG heeft de bestemming niet gecontroleerd - open alleen wat je vertrouwt.</p><div class="url">'+esc(url)+'</div><div class="rij2"><button id="mAnn">Annuleren</button><button class="prim" id="mOpen">Toch openen</button></div></div>';
   document.body.appendChild(m);
   const weg=()=>m.remove();
   m.addEventListener('click',e=>{ if(e.target===m) weg(); });
   m.querySelector('#mAnn').addEventListener('click',weg);
-  m.querySelector('#mOpen').addEventListener('click',()=>{ let u=url; if(/^www\./i.test(u)) u='https://'+u; window.open(u,'_blank','noopener,noreferrer'); weg(); });
+  m.querySelector('#mOpen').addEventListener('click',()=>{ if(bron&&bron.bron==='zaak') api('klik',{bericht:bron.id,url}).catch(()=>{}); let u=url; if(/^www\./i.test(u)) u='https://'+u; window.open(u,'_blank','noopener,noreferrer'); weg(); });
 }
 async function api(pad, body){
   const r=await fetch('/api/member/rtmail/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})});
@@ -484,7 +485,7 @@ async function openBericht(m){
       '<button class="knp" data-act="draad" data-stand="gesprek">Toon het gesprek</button>'+
     '</div>'+
     '<div class="fout" id="aFout" hidden></div></div>';
-  bindLinks($('#body'));
+  bindLinks($('#body'),volledig);
   $('#terug').addEventListener('click', laadInbox);
   $('#main').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>handel(volledig, b.dataset.act)));
 }

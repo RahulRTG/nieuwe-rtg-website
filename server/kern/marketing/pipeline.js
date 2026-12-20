@@ -47,8 +47,8 @@ module.exports = ({ dossier, balie, bron }) => {
 
   function opvolgen(code, nuMs) {
     const nu = Number.isFinite(nuMs) ? nuMs : Date.now();
-    const eerder = (balie.lijst(code).voorstellen || []).filter((v) => v.offerte && v.status !== 'afgewezen');
-    const recent = (id) => eerder.some((v) => v.offerte.id === id &&
+    const eerder = (balie.lijst(code).voorstellen || []).filter((v) => (v.offerte || v.kans) && v.status !== 'afgewezen');
+    const recent = (id) => eerder.some((v) => (v.offerte || v.kans).id === id &&
       (v.status === 'wacht' || nu - Date.parse((v.besluit && v.besluit.op) || v.op) < HERHAAL_DAGEN * DAG));
     const d = dossier.huidig(code);
     const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
@@ -58,6 +58,16 @@ module.exports = ({ dossier, balie, bron }) => {
       if (recent(o.id) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
       const r = balie.voorstel(code, { soort: 'opvolging', uitgang: 'offertes', agent: 'follow-up-writer',
         concept: opvolgTekst(o, vorm) }, 'follow-up-writer', { offerte: o.id, klant: o.klant, omschrijving: o.omschrijving });
+      if (r.ok) gemaakt++; else overgeslagen++;
+    }
+    /* Een zaak zonder vakgenre verkoopt in Werk OS: een kans die in de fase
+       offerte stilstaat, krijgt hetzelfde concept. Daar is geen kanaal naar de
+       klant; na goedkeuren staat het klaar en stuurt de ondernemer het zelf. */
+    for (const k of lijst(b.kansen, code, nu)) {
+      if (!(k.dagen >= STIL_DAGEN)) continue;
+      if (recent(k.id) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
+      const r = balie.voorstel(code, { soort: 'opvolging', uitgang: 'kansen', agent: 'follow-up-writer',
+        concept: opvolgTekst({ omschrijving: k.titel }, vorm) }, 'follow-up-writer', { kans: k.id, klant: k.klant, omschrijving: k.titel });
       if (r.ok) gemaakt++; else overgeslagen++;
     }
     return { ok: true, gemaakt, overgeslagen, drempelDagen: STIL_DAGEN };

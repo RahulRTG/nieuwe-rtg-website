@@ -6,13 +6,13 @@
    balie. Daar keurt de manager goed, past aan of wijst af; niets gaat vanzelf
    de deur uit (MARKETING.md par. 2).
 
-   ZONDER MODEL, EN DAT STAAT ERBIJ. Deze agents schrijven uit een vaste opzet:
+   EERST EEN OPZET, DAN MISSCHIEN EEN MODEL. Deze agents bouwen een vaste opzet:
    de aanspreekvorm uit het dossier, het onderwerp, de kern en de oproep die de
-   manager meegeeft. Ze verzinnen geen inhoud. Het antwoord zegt dat met
-   `werkwijze: 'opzet'`, zodat geen scherm het als een modeltekst kan tonen
-   (server/lib/ai-vrij.js: RTG doet niet alsof er automatisch inhoud is
-   gemaakt). Een schrijvend model komt later, lokaal-eerst, en dan door
-   injectie in deze fabriek en niet door een require naar de AI-laag.
+   manager meegeeft. Is er een eigen modelserver, dan herschrijft ./schrijver.js
+   die opzet in de stem van het dossier (aangereikt als `schrijver`, geen
+   require naar de AI-laag). Het antwoord zegt altijd welke het werd met
+   `werkwijze: 'opzet'` of `'lokaal model'`, en bij een opzet waarom, zodat geen
+   scherm een opzet als modeltekst toont (server/lib/ai-vrij.js).
 
    De uitgang moet bij de agent passen (een mail gaat niet naar de website) en
    in het dossier staan; dat laatste bewaakt de balie zelf. */
@@ -42,10 +42,10 @@ function opzet(agent, vorm, delen) {
   return [onderwerp, '', kern, ...staart].join('\n');
 }
 
-module.exports = ({ schoon, dossier, balie }) => {
+module.exports = ({ schoon, dossier, balie, schrijver }) => {
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
 
-  function schrijf(code, body, door) {
+  async function schrijf(code, body, door) {
     const b = body || {};
     const id = String(b.agent || '');
     const agent = Object.prototype.hasOwnProperty.call(AGENTS, id) ? AGENTS[id] : null;
@@ -59,10 +59,16 @@ module.exports = ({ schoon, dossier, balie }) => {
     if (!onderwerp || !kern) return { error: 'Geef de agent een onderwerp en de kern van de boodschap.', status: 400 };
     const d = dossier.huidig(code);
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
-    const concept = opzet(id, d.voice && d.voice.aanspreekvorm, { onderwerp, kern, oproep: scho(b.oproep, LENGTE.oproep) });
-    const r = balie.voorstel(code, { soort: agent.soort, uitgang, concept, moment: b.moment, agent: agent.naam }, door);
+    const delen = { onderwerp, kern, oproep: scho(b.oproep, LENGTE.oproep) };
+    const basis = opzet(id, d.voice && d.voice.aanspreekvorm, delen);
+    const s = schrijver ? await schrijver.herschrijf({ agent: id, soort: agent.soort, dossier: d, delen, opzet: basis })
+      : { concept: basis, werkwijze: 'opzet', reden: 'Er is geen lokaal model ingesteld.' };
+    const r = balie.voorstel(code, { soort: agent.soort, uitgang, concept: s.concept, moment: b.moment, agent: agent.naam }, door);
     if (r.error) return r;
-    return { ...r, werkwijze: 'opzet', uitleg: 'Opgebouwd uit het merkdossier en uw invoer, zonder model. Vul aan op de balie voordat u goedkeurt.' };
+    const uitleg = s.werkwijze === 'lokaal model'
+      ? 'Herschreven door het eigen lokale model, in de stem uit uw merkdossier. Kijk namen en feiten na op de balie voordat u goedkeurt.'
+      : 'Opgebouwd uit het merkdossier en uw invoer, zonder model. ' + s.reden + ' Vul aan op de balie voordat u goedkeurt.';
+    return { ...r, werkwijze: s.werkwijze, uitleg };
   }
 
   /* De opzet is ook van de Repurposer (./hergebruik.js): één vorm per uitgang. */

@@ -1,8 +1,9 @@
 /* Supplier-submodule "prplus": de volle PR-kamer van elke zaak --
    campagneplanner (Salon-posts en aanbiedingen vooruit plannen; een stille
    minuutklok publiceert wat rijp is, en elk overzicht publiceert ook lazy),
-   nieuwsbrief naar volgers via RTMAIL (op codenaam, hoogstens 1 per 7
-   dagen -- bewust geen spam), en bereik per post uit de bestaande
+   nieuwsbrief via RTMAIL alleen aan leden die zich bij deze zaak aanmeldden
+   voor post (MARKETING.md par. 6.6a: volgen is geen toestemming; op codenaam,
+   hoogstens 1 per 7 dagen, met de vaste afmeldregel), en bereik per post uit de bestaande
    Salon-data (geen nieuwe tracking, geen surveillance). */
 module.exports = (kern) => {
   const { app, db, save, supplierAuth, managerOnly, findSupplier, schoon, logActivity, sseToSupplier, broadcastSync, salonNaarVolgers, crypto, rtmail } = kern;
@@ -32,7 +33,7 @@ module.exports = (kern) => {
       id: Date.now() + Math.floor(Math.random() * 999),
       author: s.name, tier: 'partner', partner: true, partnerCode: s.code,
       place: s.city, visual: null,
-      photo: (Number.isInteger(c.photoIndex) && s.photos && s.photos[c.photoIndex]) || null,
+      photo: c.photo || (Number.isInteger(c.photoIndex) && s.photos && s.photos[c.photoIndex]) || null,
       text: c.tekst, lang: 'nl', at: new Date().toISOString(),
       baseLikes: 0, likedBy: {}, comments: []
     };
@@ -60,13 +61,22 @@ module.exports = (kern) => {
   }, 60000);
   if (klok.unref) klok.unref();
 
-  // volgers zijn sessiesleutels; het adres loopt via de codenaam uit de
-  // ledengids -- de echte naam blijft in de kluis
-  function volgerAdres(key) {
-    const lid = (db.data.memberDir || {})[key];
-    if (!lid || !lid.codename) return null;
-    const rollen = (db.data.accountRollen || {})[key] || [];
-    return rtmail.adresVoor(rtmail.soortVoor({ tier: lid.tier, rollen }), lid.codename);
+  // Alleen wie zich bij deze zaak aanmeldde krijgt de brief: dezelfde regel
+  // als de draaiboeken. Het adres loopt via de codenaam uit de ledengids --
+  // de echte naam blijft in de kluis.
+  const aanmelding = require('../../kern/marketing/aanmelding')({ db, save });
+  const { AFMELDREGEL } = require('../../kern/marketing/draaiboeken');
+  // de Email Analyst telt kliks per brief, nooit wie klikte (kern/marketing/kliks.js)
+  const kliks = require('../../kern/marketing/kliks')({ db, save });
+  function aangemeldeAdressen(code) {
+    const wie = new Set(aanmelding.aangemeld(code));
+    const uit = [];
+    for (const [key, lid] of Object.entries(db.data.memberDir || {})) {
+      if (!lid || !wie.has(lid.codename)) continue;
+      const rollen = (db.data.accountRollen || {})[key] || [];
+      uit.push(rtmail.adresVoor(rtmail.soortVoor({ tier: lid.tier, rollen }), lid.codename));
+    }
+    return uit;
   }
 
   app.post('/api/supplier/pr/overzicht', supplierAuth, (req, res) => {
@@ -83,7 +93,7 @@ module.exports = (kern) => {
     }));
     const nb = (db.data.nieuwsbrieven || {})[code] || null;
     res.json({ ok: true, campagnes: bak(code), bereik,
-      nieuwsbrief: { laatste: nb, volgers: (req.supplier.salon && req.supplier.salon.volgers.length) || 0,
+      nieuwsbrief: { laatste: nb, volgers: aanmelding.aangemeld(req.supplier.code).length,
         magWeer: !nb || Date.parse(nb.at) < Date.now() - 7 * 86400000 } });
   });
 
@@ -131,16 +141,19 @@ module.exports = (kern) => {
     const tekst = String(req.body.tekst || '').trim().slice(0, 4000);
     if (!onderwerp || !tekst) return res.status(400).json({ error: 'Geef de brief een onderwerp en een tekst.' });
     const van = rtmail.adresVoor('zaak', code);
-    const volgers = (req.supplier.salon && req.supplier.salon.volgers) || [];
-    let verstuurd = 0;
-    for (const key of volgers.slice(0, 5000)) {
-      const naar = volgerAdres(key);
-      if (naar && !rtmail.stuur({ van, naar, onderwerp, tekst, soort: 'nieuwsbrief', bron: 'zaak' }).error) verstuurd++;
+    const adressen = aangemeldeAdressen(code);
+    const brief = tekst + '\n\n-- \n' + AFMELDREGEL;
+    const ids = [];
+    for (const naar of adressen.slice(0, 5000)) {
+      const m = naar ? rtmail.stuur({ van, naar, onderwerp, tekst: brief, soort: 'nieuwsbrief', bron: 'zaak' }) : null;
+      if (m && !m.error) ids.push(m.id);
     }
+    const verstuurd = ids.length;
+    kliks.telMail(code, 'nieuwsbrief:' + new Date().toISOString(), ids, onderwerp);
     db.data.nieuwsbrieven[code] = { onderwerp, at: new Date().toISOString(), verstuurd, door: req.actor.name };
     save();
-    logActivity(code, req.actor, 'verstuurde een nieuwsbrief aan ' + verstuurd + ' volger(s)');
-    res.json({ ok: true, verstuurd, volgers: volgers.length });
+    logActivity(code, req.actor, 'verstuurde een nieuwsbrief aan ' + verstuurd + ' aangemelde(n)');
+    res.json({ ok: true, verstuurd, volgers: adressen.length });
   });
 
 };

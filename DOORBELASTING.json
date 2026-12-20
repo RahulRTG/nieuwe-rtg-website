@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-20T14:25:40.940Z",
-    "commit": "10b7a52c9",
+    "op": "2026-12-20T20:39:35.713Z",
+    "commit": "3b7f4baf2",
     "boomVuil": false,
-    "boomAnders": 5,
+    "boomAnders": 4,
     "instrument": "scripts/doorbelasting.js",
     "node": "v22.23.5"
   },
@@ -21,8 +21,8 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1714,
-    "geldvormen": 224,
+    "vormenTotaal": 1717,
+    "geldvormen": 225,
     "volgbaar": 43,
     "perHerkomstveld": {
       "bron": 23,
@@ -32,7 +32,7 @@
       "leverancier": 8,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 181,
+    "nietVolgbaar": 182,
     "volgbareModules": [
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
@@ -424,6 +424,10 @@
         "volgbaar": 0
       },
       "server/bedrijf/uitval.js": {
+        "geldvormen": 1,
+        "volgbaar": 0
+      },
+      "server/bedrijf/zaakwerk.js": {
         "geldvormen": 1,
         "volgbaar": 0
       },

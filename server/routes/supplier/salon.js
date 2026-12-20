@@ -24,9 +24,9 @@ function eisSalonProfiel(req, res) {
 }
 /* De publicatie- en profiellaag draaien als submodules op de gedeelde
    kern; eisSalonProfiel gaat als tweede argument mee. */
-const { plaats } = require('./salon/publiceren')(kern, eisSalonProfiel);
+const pub = require('./salon/publiceren')(kern, eisSalonProfiel);
 require('./salon/profiel')(kern, eisSalonProfiel);
 require('./salon/claims')(kern);
 /* Voor de marketingbalie (./marketing-uitgangen.js), via supplier-deel2.js. */
-return { klaar, plaats };
+return { klaar, plaats: pub.plaats, posts: pub.posts, geplandVan: pub.geplandVan, planPost: pub.planPost, antwoordOnder: pub.antwoordOnder };
 };

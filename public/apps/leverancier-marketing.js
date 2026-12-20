@@ -1,8 +1,6 @@
 /* Het marketingteam van een zaak, voor de manager (MARKETING.md par. 4).
 
-   Drie delen op een scherm, in de volgorde waarin een manager ze gebruikt: de
-   balie (wat wacht op uw besluit), een agent laten schrijven, en het
-   merkdossier waar elke opzet op gebouwd wordt. Het scherm beslist niets zelf:
+   De balie, een agent laten schrijven en het merkdossier, in die volgorde. Het scherm beslist niets zelf:
    de huisregels, de uitgangen en wat er na goedkeuren gebeurt komen allemaal
    van de server (server/kern/marketing/). Alleen de manager komt hier binnen;
    een medewerker krijgt de 403 van de server als uitleg te zien. */
@@ -11,7 +9,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_sup_token'); } catch (e) {}
 
-const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)', facturen: 'Finance', gastchat: 'Support', postvak: 'Support', tickets: 'Support', offertes: 'Pipeline' };
+const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)', facturen: 'Finance', gastchat: 'Support', postvak: 'Support', tickets: 'Support', teampost: 'Support', offertes: 'Pipeline', kansen: 'Pipeline (zelf versturen)', klussen: 'Delivery', projecten: 'Delivery (zelf versturen)', aanvragen: 'Outreach', salonreacties: 'Salon-reactie' };
 const STATUS = { wacht: 'Wacht op u', goedgekeurd: 'Goedgekeurd', afgewezen: 'Afgewezen' };
 const AGENT_UITGANGEN = { post: ['salon', 'extern'], mail: ['rtmail'], pagina: ['website'] };
 let dossierVersie = 0;
@@ -85,7 +83,7 @@ async function laatSchrijven() {
       agent: $('#agentId').value, uitgang: $('#agentUitgang').value,
       onderwerp: $('#agentOnderwerp').value.trim(), kern: $('#agentKern').value.trim(), oproep: $('#agentOproep').value.trim()
     });
-    meld('De opzet ligt op de balie. ' + (r.uitleg || ''));
+    meld((r.werkwijze === 'lokaal model' ? 'Het voorstel ligt op de balie. ' : 'De opzet ligt op de balie. ') + (r.uitleg || ''));
     $('#agentOnderwerp').value = ''; $('#agentKern').value = ''; $('#agentOproep').value = '';
     await laadBalie();
   } catch (e) { meld(e.message); } finally { vulAgentUitgangen(); }
@@ -105,7 +103,7 @@ function kaart(v) {
       ? '<label class="ds-veldlabel">Concept<textarea class="ds-invoer ds-invoer--tekst concept" rows="6" maxlength="4000">' + esc(v.concept) + '</textarea></label>'
       : '<p class="lees">' + esc(v.concept).replace(/\n/g, '<br>') + '</p>') +
     (v.regel && wacht ? '<p class="ds-meta">Draaiboek: goedkeuren verstuurt via RTMAIL aan de aangemelde klanten die op dat moment in de regel vallen.</p>' : '') +
-    gastVraag(v) + offerteRegel(v) + treffers + na + hergebruikKnop(v) +
+    gastVraag(v) + offerteRegel(v) + plannen(v) + treffers + na + hergebruikKnop(v) +
     (wacht ? '<div class="ds-handelingen">' +
       '<button class="ds-knop ds-knop--primair" type="button" data-actie="goedkeuren" data-ds-actie="Goedkeuren">Goedkeuren</button>' +
       '<button class="ds-knop ds-knop--stil" type="button" data-actie="aanpassen" data-ds-actie="Aanpassing bewaren">Aanpassing bewaren</button>' +
@@ -131,9 +129,9 @@ async function beslis(knop) {
   const actie = knop.dataset.actie;
   const body = { id: blok.dataset.voorstel, actie };
   if (actie === 'aanpassen') body.concept = blok.querySelector('.concept').value;
+  planVan(blok, body);
   if (actie === 'goedkeuren') {
     const nu = blok.querySelector('.concept').value;
-    /* Wat u ziet is wat er goedgekeurd wordt: een gewijzigd concept eerst bewaren. */
     if (nu !== blok.querySelector('.concept').defaultValue) {
       try { await api('/api/supplier/marketing/balie/beslis', { id: body.id, actie: 'aanpassen', concept: nu }); }
       catch (e) { meld(e.message); return; }

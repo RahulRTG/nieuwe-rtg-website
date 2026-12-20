@@ -6,15 +6,8 @@
    moment. De manager keurt goed, past aan of wijst af. NIETS GAAT VANZELF DE
    DEUR UIT (MARKETING.md par. 2, grens 1).
 
-   GEMETEN TEGEN WAT ER AL STOND (LAT.md regel 4). Er zijn twee voorgangers met
-   dezelfde vorm: de inkoopvoorstellen van kern/agent.js en de grendel op
-   publieke berichten in kern/rtfos/berichten.js. Geen van beide kan de motor
-   zijn: agent.js zit vast aan `s.agent` en de groothandel, berichten.js aan een
-   stad en een verzoek. Twee regels zijn van berichten.js overgenomen:
-     - goedkeuren gaat over DEZE tekst: een aanpassing na goedkeuring zet het
-       voorstel terug op `wacht`;
-     - een besluit is een eindpunt: een afgehandeld voorstel opnieuw beslissen
-       geeft 409, zoals in agent.js.
+   Twee regels uit kern/rtfos/berichten.js en kern/agent.js (LAT.md regel 4):
+   goedkeuren gaat over DEZE tekst, en een besluit is een eindpunt (409).
 
    DE UITGANG. Goedkeuren zet het voorstel op `goedgekeurd` en geeft het aan de
    eigenaar van zijn uitgang. Die eigenaren worden aangereikt (`uitgangen`
@@ -33,6 +26,7 @@
 const crypto = require('crypto');
 const { datum } = require('../../lib/klok');
 const V = require('./vorm');
+const U = require('./uitkomst');
 
 module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/balie', bezit: { marketingbalie: 'kaart' } });
@@ -56,12 +50,10 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
   function voorstel(code, body, door, intern) {
     const b = body || {};
     const d = dossier.huidig(code);
-    /* Finance (./finance.js) en Support (./support.js) hebben geen merkdossier
-       nodig en gaan langs hun eigen uitgang; uit een verzoek kan niemand zo'n
-       voorstel maken, en zij geen merkvoorstel. */
+    /* De afdelingen (finance, support, V.KLANTAFDELINGEN) hebben geen merkdossier
+       nodig en een eigen uitgang; zo'n voorstel komt nooit uit een verzoek. */
     const fin = !!(intern && intern.factuur);
     const sup = !!(intern && intern.gastlijn);
-    const pip = !!(intern && intern.offerte);
     if (!V.BALIE_SOORTEN.includes(b.soort)) return { error: 'Onbekende soort voorstel.', status: 400 };
     if (fin !== V.FINANCE_SOORTEN.includes(b.soort) || fin !== (b.uitgang === V.FINANCE_UITGANG)) {
       return { error: 'Dit soort voorstel maakt alleen de Finance-afdeling.', status: 400 };
@@ -69,10 +61,16 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     if (sup !== V.SUPPORT_UITGANGEN.includes(b.uitgang) || (sup && b.soort !== 'antwoord')) {
       return { error: 'Een antwoord aan een gast, klant of melder maakt alleen de Support-afdeling.', status: 400 };
     }
-    if (pip !== (b.uitgang === V.PIPELINE_UITGANG) || pip !== (b.soort === 'opvolging')) {
-      return { error: 'Een offerte opvolgen doet alleen de Pipeline-afdeling.', status: 400 };
+    /* Een soort kan bij meer dan een afdeling horen (opvolging: vakofferte of
+       Werk OS-kans); uitgang en bron moeten dan bij dezelfde afdeling passen. */
+    for (const a of V.KLANTAFDELINGEN) {
+      const ja = !!(intern && intern[a.veld]);
+      if (ja !== (b.uitgang === a.uitgang) || (ja && !a.soorten.includes(b.soort))) return { error: a.fout, status: 400 };
     }
-    const eigenAfdeling = fin || sup || pip;
+    const klant = V.KLANTAFDELINGEN.find((a) => intern && intern[a.veld]);
+    const klantSoort = V.KLANTAFDELINGEN.find((a) => a.soorten.includes(b.soort));
+    if (!klant && klantSoort) return { error: klantSoort.fout, status: 400 };
+    const eigenAfdeling = fin || sup || !!klant;
     if (!eigenAfdeling && !d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
     if (!eigenAfdeling && !d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };
     const concept = scho(b.concept, V.GRENZEN.concept);
@@ -92,7 +90,7 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     };
     if (fin) v.factuur = { id: String(intern.factuur), nummer: scho(intern.nummer, 40), boeking: intern.boeking ? String(intern.boeking) : null };
     if (sup) v.gastlijn = { key: scho(intern.gastlijn, 200), gast: scho(intern.gast, 60), afdeling: scho(intern.afdeling, 60), vraag: scho(intern.vraag, 600), spoed: (intern.spoed || []).slice(0, 5) };
-    if (pip) v.offerte = { id: String(intern.offerte), klant: scho(intern.klant, 60), omschrijving: scho(intern.omschrijving, 80) };
+    if (klant) v[klant.veld] = { id: String(intern[klant.veld]), klant: scho(intern.klant, 60), omschrijving: scho(intern.omschrijving, 80) };
     if (intern && intern.regel) v.regel = intern.regel;
     if (intern && intern.afgeleidVan) v.afgeleidVan = String(intern.afgeleidVan);
     rij.push(v);
@@ -111,6 +109,8 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     if (v.status !== 'wacht') return { error: 'Dit voorstel is al behandeld.', status: 409 };
     const actie = b.actie;
     const wie = scho(door, 80) || 'manager';
+    /* De Graphic Designer (./studio.js): alleen eigen beeld, met naam; leeg haalt het weg. */
+    if (b.beeld !== undefined && v.uitgang === 'salon' && actie !== 'afwijzen') v.beeld = V.beeldOf(b.beeld, scho);
     if (actie === 'aanpassen') {
       const concept = scho(b.concept, V.GRENZEN.concept);
       if (!concept) return { error: 'Een voorstel heeft een concepttekst.', status: 400 };
@@ -134,30 +134,25 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     if (treffers.length) {
       return { error: 'Dit concept gaat tegen een regel in. Pas het aan.', status: 422, treffers };
     }
+    /* De Scheduler: een moment bij goedkeuren; leeg laat het staande moment. */
+    if (b.moment) {
+      const t = Date.parse(b.moment);
+      if (!Number.isFinite(t) || t > datum().getTime() + 366 * 86400000) return { error: 'Kies een geldig moment, binnen een jaar.', status: 400 };
+      v.moment = new Date(t).toISOString();
+    }
     v.status = 'goedgekeurd';
     v.besluit = { door: wie, op: datum().toISOString() };
     const overdracht = typeof uit[v.uitgang] === 'function' ? uit[v.uitgang] : null;
-    if (overdracht) {
-      /* Een draaiboek telt zijn ontvangers NU, op het moment van goedkeuren:
-         wie zich intussen afmeldde, valt eruit (MARKETING.md par. 3.2). */
-      const r = overdracht(code, v, v.regel ? { ...(ctx || {}), ontvangers: ontvangers ? ontvangers(code, v.regel) : [] } : ctx) || {};
-      v.uitgevoerd = !!r.ok;
-      v.uitkomst = r.ok ? (scho(r.uitkomst, 200) || null) : null;
-      /* Waar het resultaat te vinden is, voor de Post Analyst (./analyse.js): een
-         Salon-post of het aantal bezorgde mails. Nooit een ontvanger. */
-      const w = r.ok && r.verwijzing;
-      if (w && w.soort === 'salon' && w.id) v.verwijzing = { soort: 'salon', id: scho(String(w.id), 40) };
-      if (w && w.soort === 'zaakpost') v.verwijzing = { soort: 'zaakpost', bezorgd: Math.max(0, Number(w.bezorgd) || 0) };
-      v.uitgangReden = r.ok ? null : scho(r.error || 'de uitgang weigerde', 200);
-    } else {
-      v.uitgevoerd = false;
-      v.uitgangReden = v.uitgang === 'extern'
-        ? 'concept om zelf te plaatsen; RTG koppelt geen extern platform'
-        : 'deze uitgang is nog niet aangesloten op de balie';
-    }
-    noteer(code, v, 'goedgekeurd', wie);
-    save();
-    return { ok: true, voorstel: v };
+    const klaar = (r) => {
+      if (r) U.pasToe(v, r, scho); else U.zonderUitgang(v);
+      noteer(code, v, 'goedgekeurd', wie);
+      save();
+      return { ok: true, voorstel: v };
+    };
+    if (!overdracht) return klaar(null);
+    /* Een draaiboek telt zijn ontvangers NU, op het moment van goedkeuren:
+       wie zich intussen afmeldde, valt eruit (MARKETING.md par. 3.2). */
+    return U.wacht(overdracht(code, v, v.regel ? { ...(ctx || {}), ontvangers: ontvangers ? ontvangers(code, v.regel) : [] } : ctx), klaar);
   }
 
   return { lijst, voorstel, beslis };

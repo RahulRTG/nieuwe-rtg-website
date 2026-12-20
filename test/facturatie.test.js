@@ -63,13 +63,25 @@ test('3. een anonieme kassaverkoop factureert alleen de zaak (geen lid gekoppeld
   assert.ok(supF.verkocht.some(f => f.koper === 'Kasklant'), 'de zaak heeft wel een bon (Kasklant)');
 });
 
-test('4. de AI-factuurtool maakt in gewone taal een dienstfactuur', async () => {
-  const r = await api(base, '/api/supplier/facturen/ai', { opdracht: 'maak een factuur voor ' + codenaam + ', 3 uur advies a 90 euro' }, sup);
+test('4. de AI-factuurtool boekt niet zelf: het plan gaat langs de balie, en pas goedkeuren boekt (MARKETING.md par. 6.6a)', async () => {
+  const opdracht = 'maak een factuur voor ' + codenaam + ', 3 uur advies a 90 euro';
+  const voor = (await api(base, '/api/facturen/mijn', {}, lid)).body.facturen.length;
+  const r = await api(base, '/api/supplier/facturen/ai', { opdracht }, sup);
   assert.equal(r.status, 200);
-  assert.equal(r.body.gedaan, true, 'de AI maakte de factuur');
+  assert.equal(r.body.naarBalie, true);
+  assert.notEqual(r.body.gedaan, true, 'de AI boekt niet meer zelf');
+  assert.equal((await api(base, '/api/facturen/mijn', {}, lid)).body.facturen.length, voor, 'zonder goedkeuring geen factuur');
+  const v = await api(base, '/api/supplier/marketing/finance/factuur', { opdracht }, sup);
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  assert.equal(v.body.voorstel.concept, 'Factuur voor: ' + codenaam + '\nOmschrijving: advies\nAantal: 3\nPrijs per stuk: 90,00\nTotaal zonder btw: 270,00');
+  assert.equal((await api(base, '/api/facturen/mijn', {}, lid)).body.facturen.length, voor, 'een voorstel is nog geen factuur');
+  const ok = await api(base, '/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'goedkeuren' }, sup);
+  assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
+  assert.match(ok.body.voorstel.uitkomst, /^factuur \S+ geboekt voor /);
   // die komt binnen bij het lid
   const lidF = (await api(base, '/api/facturen/mijn', {}, lid)).body;
-  assert.ok(lidF.facturen.some(f => f.totaal >= 90), 'het lid ontving de dienstfactuur');
+  assert.equal(lidF.facturen.length, voor + 1);
+  assert.ok(lidF.facturen.some(f => f.totaal >= 270), 'het lid ontving de dienstfactuur');
 });
 
 test('5. de AI beantwoordt een vraag over de facturen', async () => {

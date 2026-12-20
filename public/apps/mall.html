@@ -503,6 +503,11 @@ const V = { q: '', plek: '', verdieping: '', pagina: 1, openNu: false, opVoorraa
    periode. De context komt daarmee uit iets dat het lid zelf heeft gebouwd, en
    niet uit wat we van hem hebben onthouden. */
 try { V.lijst = new URLSearchParams(location.search).get('lijst') || ''; } catch (e) {}
+/* Een campagnelink van een zaak (server/kern/marketing/campagnes.js): ?zaak=CODE&campagne=X.
+   De code reist alleen mee met een boeking bij DIE zaak; de zaak ziet een totaal per campagne. */
+let CAMPAGNE = null;
+try { const q = new URLSearchParams(location.search); if (q.get('zaak')) CAMPAGNE = { zaak: q.get('zaak'), code: String(q.get('campagne') || '').slice(0, 20), open: true }; } catch (e) {}
+const campagneVoor = (code) => (CAMPAGNE && CAMPAGNE.zaak === code && CAMPAGNE.code ? CAMPAGNE.code : undefined);
 const WIE = { zaak: 'Professioneel', particulier: 'Particulier', rtg: 'RTG' };
 
 async function startVind(){
@@ -1443,6 +1448,7 @@ function tekenDiensten(genres){
         '</button>').join('')+'</div>';
     }).join('')+'</div>';
   w.querySelectorAll('.dpz').forEach(b => b.addEventListener('click', () => openDienstZaak(b.dataset.code)));
+  if (CAMPAGNE && CAMPAGNE.open && DZAKEN[CAMPAGNE.zaak]) { CAMPAGNE.open = false; openDienstZaak(CAMPAGNE.zaak); }
   tekenOffertes();
 }
 
@@ -1655,7 +1661,7 @@ function boekDienst(code, dienstId){
         tekenOffertes();
         return;
       }
-      const r = await api('/api/booking/request', { supplierCode: code, serviceId: d.id, date: datum.value, time: tijd.value, note: wrap.querySelector('#dbNote').value });
+      const r = await api('/api/booking/request', { supplierCode: code, serviceId: d.id, date: datum.value, time: tijd.value, note: wrap.querySelector('#dbNote').value, campagne: campagneVoor(code) });
       wrap.remove();
       meld(r.boeking.status === 'wacht-op-betaling'
         ? 'Aanvraag '+r.boeking.ref+' staat klaar; rond de betaling af in de app.'

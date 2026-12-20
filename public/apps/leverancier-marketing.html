@@ -35,6 +35,17 @@
     <h2 class="ds-label" id="analyseKop">Wat het opleverde</h2>
     <p class="ds-meta">Per goedgekeurd stuk wat er sindsdien mee gebeurde, in aantallen. Wie er reageerde, staat nergens.</p>
     <div id="analyse"></div>
+    <div class="ds-handelingen"><button class="ds-knop ds-knop--stil" id="anaKliks" type="button" data-ds-actie="Kliks per mail">Kliks per mail</button></div>
+    <div id="anaKliksUit" role="status"></div>
+    <form id="anaCampagne" class="ds-velden">
+      <label class="ds-veldlabel">Naam van de campagne
+        <input class="ds-invoer" id="anaCampagneNaam" name="naam" type="text" maxlength="80" autocomplete="off" required></label>
+      <div class="ds-handelingen">
+        <button class="ds-knop" type="submit" data-ds-actie="Campagnelink maken">Campagnelink maken</button>
+        <button class="ds-knop ds-knop--stil" id="anaCampagnes" type="button" data-ds-actie="Boekingen per campagne">Boekingen per campagne</button>
+      </div>
+    </form>
+    <div id="anaCampagneUit" role="status"></div>
   </section>
 
   <section class="ds-sectie" id="agentSectie" aria-labelledby="agentKop">
@@ -70,6 +81,7 @@
           <select class="ds-invoer" id="dbId">
             <option value="winback">Win-back</option>
             <option value="nurture">Nurture</option>
+            <option value="nieuwsbrief">Nieuwsbrief</option>
           </select></label>
         <label class="ds-veldlabel" id="dbDagenVeld">Niets gekocht sinds
           <select class="ds-invoer" id="dbDagen"></select></label>
@@ -95,14 +107,23 @@
 
   <section class="ds-sectie" id="supportSectie" aria-labelledby="supportKop">
     <h2 class="ds-label" id="supportKop">Support</h2>
-    <p class="ds-meta">Voor elke gastchat, elk bericht in het postvak van de zaak en elk Werk OS-ticket dat nog op u wacht, legt een agent een antwoordconcept op de balie, met de vraag erbij. Berichten met woorden als allergie, klacht of annuleren, en tickets met prioriteit kritiek of hoog, krijgen een spoedvlag; die lijst mist formuleringen, dus lees ook zelf mee. Pas uw goedkeuring stuurt het antwoord, langs de weg waarlangs de vraag binnenkwam en met uw naam eronder.</p>
-    <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="supAntwoord" type="button" data-ds-actie="Antwoorden voorstellen">Antwoorden voorstellen</button></div>
+    <p class="ds-meta">Voor elke gastchat, elk bericht in het postvak van de zaak en elk Werk OS-ticket dat nog op u wacht, legt een agent een antwoordconcept op de balie, met de vraag erbij. Berichten met woorden als allergie, klacht of annuleren, en tickets met prioriteit kritiek of hoog, krijgen een spoedvlag; die lijst mist formuleringen, dus lees ook zelf mee. Pas uw goedkeuring stuurt het antwoord, langs de weg waarlangs de vraag binnenkwam en met uw naam eronder. Uit wat u de laatste negentig dagen beantwoordde, maakt Help Docs een pagina met veelgestelde vragen voor uw website; haal er namen en persoonlijke details uit voordat u goedkeurt.</p>
+    <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="supAntwoord" type="button" data-ds-actie="Antwoorden voorstellen">Antwoorden voorstellen</button><button class="ds-knop" id="supHelp" type="button" data-ds-actie="Veelgestelde vragen voorstellen">Veelgestelde vragen voorstellen</button></div>
     <p class="ds-meta" id="supStand" role="status"></p>
+    <div class="ds-velden">
+      <div class="ds-veldgroep">
+        <label class="ds-veldlabel">Teampostvak van de zaak
+          <select class="ds-invoer" id="supTeam"><option value="">Geen team gekoppeld</option></select>
+        </label>
+      </div>
+    </div>
+    <div class="ds-handelingen"><button class="ds-knop" id="supTeamZet" type="button" data-ds-actie="Team koppelen">Team koppelen</button></div>
+    <p class="ds-meta" id="supTeamStand" role="status"></p>
   </section>
 
   <section class="ds-sectie" id="pipelineSectie" aria-labelledby="pipelineKop">
     <h2 class="ds-label" id="pipelineKop">Pipeline</h2>
-    <p class="ds-meta">Voor elke offerte die tien dagen of langer bij de klant ligt, legt een agent een kort opvolgconcept op de balie: zonder korting en zonder druk, met ruimte om nee te zeggen. Na goedkeuren staat het als concept in uw RTMAIL-postvak, met de klant als ontvanger; versturen doet u. Voor een gesprek zet een tweede agent op een rij wat uw zaak van die klant heeft. Er wordt niets over de klant bewaard.</p>
+    <p class="ds-meta">Voor elke offerte die tien dagen of langer bij de klant ligt, en elke Werk OS-kans die zo lang in de fase offerte staat, legt een agent een kort opvolgconcept op de balie: zonder korting en zonder druk, met ruimte om nee te zeggen. Na goedkeuren staat het als concept in uw RTMAIL-postvak, met de klant als ontvanger; versturen doet u. Voor een gesprek zet een tweede agent op een rij wat uw zaak van die klant heeft. Er wordt niets over de klant bewaard.</p>
     <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="pipOpvolg" type="button" data-ds-actie="Offertes opvolgen">Offertes opvolgen</button></div>
     <p class="ds-meta" id="pipStand" role="status"></p>
     <form id="pipVoorbereid" class="ds-velden">
@@ -111,6 +132,47 @@
       <div class="ds-handelingen"><button class="ds-knop ds-knop--stil" type="submit" data-ds-actie="Gesprek voorbereiden">Gesprek voorbereiden</button></div>
     </form>
     <div id="pipVoorbereiding" role="status"></div>
+  </section>
+
+  <section class="ds-sectie" id="deliverySectie" aria-labelledby="deliveryKop">
+    <h2 class="ds-label" id="deliveryKop">Delivery</h2>
+    <p class="ds-meta">Voor elke klus waar een klant ja op zei, legt een agent een kickoff op de balie: dank voor het akkoord, de datum als die in uw agenda staat, en de vraag of er iets veranderd is. Een week na een goedgekeurde kickoff, en daarna hooguit eens per week, volgt een korte stand. Er staat alleen in wat de agenda weet; voortgang beloven we niet. Voor een lopend Werk OS-project met een klant komt hooguit eens per week een stand uit de taken die af zijn; die verstuurt u zelf. Na goedkeuren staat het bericht als concept in uw RTMAIL-postvak, met de klant als ontvanger; versturen doet u.</p>
+    <div class="ds-handelingen">
+      <button class="ds-knop ds-knop--primair" id="delKickoff" type="button" data-ds-actie="Kickoffs voorstellen">Kickoffs voorstellen</button>
+      <button class="ds-knop ds-knop--stil" id="delUpdate" type="button" data-ds-actie="Updates voorstellen">Updates voorstellen</button>
+    </div>
+    <p class="ds-meta" id="delStand" role="status"></p>
+  </section>
+
+  <section class="ds-sectie" id="outreachSectie" aria-labelledby="outreachKop">
+    <h2 class="ds-label" id="outreachKop">Outreach</h2>
+    <p class="ds-meta">Alleen binnen RTG en alleen op vragen die leden zelf stelden. Voor elke open vraag in de Mall die bij uw vak en werkgebied past en waarop u nog niet reageerde, legt een agent een reactie op de balie, zonder prijs of datum. Pas uw goedkeuring zet de reactie bij de vraag; het lid kiest zelf. Niemand wordt koud benaderd, en een afspraak ontstaat pas als het lid voor u kiest.</p>
+    <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="outOpener" type="button" data-ds-actie="Reacties voorstellen">Reacties voorstellen</button></div>
+    <p class="ds-meta" id="outStand" role="status"></p>
+  </section>
+
+  <section class="ds-sectie" id="researchSectie" aria-labelledby="researchKop">
+    <h2 class="ds-label" id="researchKop">Research</h2>
+    <p class="ds-meta">Wat de eigen gegevens van RTG over uw markt zeggen: aantallen, nooit namen van andere zaken, en wat niet gemeten is staat er zo. Daarnaast per klus die deze week in uw agenda staat, wat uw zaak zelf van die klant weet. Er wordt niets bewaard en niets op de balie gelegd.</p>
+    <div class="ds-handelingen">
+      <button class="ds-knop" id="resMarkt" type="button" data-ds-actie="Markt bekijken">Markt bekijken</button>
+      <button class="ds-knop ds-knop--stil" id="resBriefs" type="button" data-ds-actie="Afspraken van deze week">Afspraken van deze week</button>
+    </div>
+    <div id="resUit" role="status"></div>
+  </section>
+
+  <section class="ds-sectie" id="studioSectie" aria-labelledby="studioKop">
+    <h2 class="ds-label" id="studioKop">Planning, reacties en publiek</h2>
+    <p class="ds-meta">Een voorstel dat wacht krijgt bij goedkeuren een moment; een Salon-post gaat dan op dat moment naar buiten. Reacties op uw Salon-posts krijgen een antwoordconcept op de balie. Trends en publiek zijn aantallen, nooit namen. De aanmeldtekst geeft leden een link om zich zelf aan te melden voor uw post.</p>
+    <div class="ds-handelingen">
+      <button class="ds-knop" id="stPlanning" type="button" data-ds-actie="Planning bekijken">Planning bekijken</button>
+      <button class="ds-knop ds-knop--primair" id="stReacties" type="button" data-ds-actie="Salon-reacties beantwoorden">Salon-reacties beantwoorden</button>
+      <button class="ds-knop ds-knop--stil" id="stTrends" type="button" data-ds-actie="Trends op De Salon">Trends op De Salon</button>
+      <button class="ds-knop ds-knop--stil" id="stPubliek" type="button" data-ds-actie="Uw publiek">Uw publiek</button>
+      <button class="ds-knop ds-knop--stil" id="stLead" type="button" data-ds-actie="Aanmeldtekst voorstellen">Aanmeldtekst voorstellen</button>
+    </div>
+    <p class="ds-meta" id="stStand" role="status"></p>
+    <div id="stUit" role="status"></div>
   </section>
 
   <section class="ds-sectie" id="vindbaarSectie" aria-labelledby="vindbaarKop">
@@ -154,6 +216,8 @@
 <script src="/shared/adaptief/gewicht.js"></script>
 <script src="/shared/adaptief/balkknop.js"></script>
 <script src="/apps/leverancier-marketing-deel2.js"></script>
+<script src="/apps/leverancier-marketing-deel3.js"></script>
+<script src="/apps/leverancier-marketing-deel4.js"></script>
 <script src="/apps/leverancier-marketing.js"></script>
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>

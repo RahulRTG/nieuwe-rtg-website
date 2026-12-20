@@ -4756,7 +4756,9 @@
     el.querySelectorAll('[data-factpdf]').forEach(b => b.addEventListener('click', () => dlBestand('/supplier/facturen/pdf', { id: b.dataset.factpdf }, (b.dataset.nr||'factuur')+'.pdf')));
     const aiGo = $('#factAiGo'); if (aiGo){
       const doe = async () => { const opdracht = $('#factAiIn').value.trim(); if (!opdracht) return; factAiAntwoord = '<div class="ds">…</div>'; const out = $('#factAiOut'); out.innerHTML = factAiAntwoord;
-        try { const r = await API.call('/supplier/facturen/ai', { opdracht });
+        try { let r = await API.call('/supplier/facturen/ai', { opdracht });
+          /* Een factuur maken gaat langs de marketingbalie: pas goedkeuren boekt (MARKETING.md par. 6.6a). */
+          if (r.naarBalie) r = await API.call('/supplier/marketing/finance/factuur', { opdracht });
           factAiAntwoord = '<div class="mitem"'+(r.gedaan?' style="border-left:3px solid #7EE0A3;"':'')+'><div class="ds s-pcf0s6">'+esc(r.antwoord)+'</div></div>';
           if (r.overzicht){ fact = r.overzicht; }
           renderFacturen(); }

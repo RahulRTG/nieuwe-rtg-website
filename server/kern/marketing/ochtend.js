@@ -29,7 +29,8 @@
 const tijdzone = require('../tijdzone');
 const klok = require('../../lib/klok');
 
-const NAAM = { salon: 'De Salon', website: 'de website', rtmail: 'RTMAIL', extern: 'extern' };
+const NAAM = { salon: 'De Salon', website: 'de website', rtmail: 'RTMAIL', extern: 'extern', kansen: 'Werk OS', projecten: 'Werk OS' };
+const { ZELF_UITGANGEN } = require('./vorm');
 
 /* Wat de ochtend uit het schema nog meer belooft. Zonder aangereikte cijfers
    staan deze regels er als `onbekend`; met cijfers worden ze gemeten. */
@@ -59,7 +60,7 @@ function cijferRegels(c) {
   ];
 }
 
-module.exports = ({ balie, vandaag, cijfers }) => {
+module.exports = ({ balie, vandaag, cijfers, extra }) => {
   const dagVan = (t) => tijdzone.datumIn(t instanceof Date ? t : new Date(t));
   const nu = vandaag || (() => dagVan(klok.datum()));
 
@@ -72,8 +73,8 @@ module.exports = ({ balie, vandaag, cijfers }) => {
     const besloten = voorstellen.filter((v) => v.besluit && v.besluit.op && dagVan(v.besluit.op) === gisteren);
     const goed = besloten.filter((v) => v.status === 'goedgekeurd');
     const uit = goed.filter((v) => v.uitgevoerd);
-    const zelf = goed.filter((v) => !v.uitgevoerd && v.uitgang === 'extern');
-    const mis = goed.filter((v) => !v.uitgevoerd && v.uitgang !== 'extern');
+    const zelf = goed.filter((v) => !v.uitgevoerd && ZELF_UITGANGEN.includes(v.uitgang));
+    const mis = goed.filter((v) => !v.uitgevoerd && !ZELF_UITGANGEN.includes(v.uitgang));
     const afgewezen = besloten.filter((v) => v.status === 'afgewezen');
 
     const regels = [];
@@ -95,7 +96,7 @@ module.exports = ({ balie, vandaag, cijfers }) => {
     if (zelf.length) {
       regels.push({
         id: 'zelf', graad: 'gemeten', aandacht: false, aantal: zelf.length,
-        tekst: zelf.length + (zelf.length === 1 ? ' goedgekeurd concept staat' : ' goedgekeurde concepten staan') + ' klaar om zelf te plaatsen.'
+        tekst: zelf.length + (zelf.length === 1 ? ' goedgekeurd concept staat' : ' goedgekeurde concepten staan') + ' klaar om zelf te plaatsen of te versturen.'
       });
     }
     regels.push({
@@ -121,6 +122,8 @@ module.exports = ({ balie, vandaag, cijfers }) => {
     }
     if (c) regels.push(...cijferRegels(c));
     else for (const n of NIET_AANGESLOTEN) regels.push({ id: n.id, graad: 'onbekend', aandacht: false, tekst: n.wat + ': ' + (reden || n.reden) + '.' });
+    /* De regels van de afdelingen (./finance-ochtend.js), ook als lezing. */
+    if (extra) regels.push(...extra(code));
 
     const aandacht = regels.filter((r) => r.aandacht);
     const onbekend = regels.filter((r) => r.graad !== 'gemeten');

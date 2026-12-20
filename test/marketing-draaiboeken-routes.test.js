@@ -5,7 +5,9 @@
      - starten verstuurt niets; goedkeuren bezorgt de mail via RTMAIL alleen aan
        wie aangemeld is, met de afmeldregel eronder;
      - na afmelden valt niemand meer in de regel en wordt er niets verstuurd;
-     - een medewerker zonder managerrecht krijgt 403.
+     - een medewerker zonder managerrecht krijgt 403;
+     - de PR Plus-nieuwsbrief gaat alleen naar aangemelden, niet naar volgers;
+     - een klik in de RTMAIL-lezer telt per mail, nooit wie (Email Analyst).
    Draai: node --test test/marketing-draaiboeken-routes.test.js */
 'use strict';
 const test = require('node:test');
@@ -63,7 +65,7 @@ test('2. de zaak ziet een aantal, nooit namen; een medewerker komt er niet in', 
   assert.equal((await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'x', kern: 'y' }, kok)).status, 403);
   const lijst = (await api('/api/supplier/marketing/draaiboek', {}, manager)).body;
   assert.equal(lijst.aangemeld, 1);
-  assert.deepEqual(lijst.draaiboeken.map((d) => d.id), ['winback', 'nurture']);
+  assert.deepEqual(lijst.draaiboeken.map((d) => d.id), ['winback', 'nurture', 'nieuwsbrief']);
   const t = await api('/api/supplier/marketing/draaiboek', { draaiboek: 'nurture' }, manager);
   assert.equal(t.body.aantal, 1);
   const codenaamA = (await api('/api/member/rtmail/inbox', {}, lidA)).body.adres;
@@ -94,4 +96,56 @@ test('4. na afmelden valt niemand in de regel en gaat er niets de deur uit', asy
   assert.equal(b.body.voorstel.uitgevoerd, false);
   assert.match(b.body.voorstel.uitgangReden, /niemand valt/);
   assert.equal((await zaakpost(lidA)).length, 1, 'geen tweede bericht');
+});
+
+/* PR Plus-nieuwsbrief volgt dezelfde regel (MARKETING.md par. 6.6a): volgen op
+   De Salon is geen toestemming. Lid B volgt de zaak maar meldde zich niet aan;
+   lid A meldt zich (opnieuw) aan. Alleen A krijgt de brief, met de afmeldregel. */
+test('5. de PR Plus-nieuwsbrief gaat alleen naar aangemelde leden, niet naar volgers', async () => {
+  const brieven = async (token) => (await api('/api/member/rtmail/inbox', {}, token)).body.berichten.filter((m) => m.soort === 'nieuwsbrief');
+  assert.equal((await api('/api/salon/volg', { code: 'KIKUNOI' }, lidB)).status, 200);
+  assert.equal((await api('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, lidA)).status, 200);
+  const o = await api('/api/supplier/pr/overzicht', {}, manager);
+  assert.equal(o.body.nieuwsbrief.volgers, 1, 'het overzicht telt aangemelden, geen volgers');
+  const r = await api('/api/supplier/pr/nieuwsbrief', { onderwerp: 'Nieuws uit de keuken', tekst: 'De winterkaart staat klaar.' }, manager);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.verstuurd, 1);
+  const a = await brieven(lidA);
+  assert.equal(a.length, 1);
+  assert.match(a[0].tekst, /Afmelden kan altijd in Mijn Mall/);
+  assert.equal((await brieven(lidB)).length, 0, 'een volger die zich niet aanmeldde krijgt niets');
+});
+
+/* De Email Analyst (MARKETING.md par. 6.6a): een klik in de RTMAIL-lezer telt
+   per mail en per link, nooit wie. Een link die niet in het bericht staat, of een
+   bericht uit andermans postvak, telt niet. Opens worden niet gemeten. */
+test('6. kliks per mail: tellen zonder klikker, alleen echte links in het eigen bericht', async () => {
+  const brieven = async (token) => (await api('/api/member/rtmail/inbox', {}, token)).body.berichten.filter((m) => m.soort === 'nieuwsbrief');
+  const ref = (await api('/api/member/rtmail/inbox', {}, lidA)).body.berichten.find((m) => m.soort === 'zaakpost');
+  const nu = (await brieven(lidA))[0];
+  assert.ok(nu && ref);
+  // de nieuwsbrief zelf had geen link; de klikroute telt dan niets
+  assert.equal((await api('/api/member/rtmail/klik', { bericht: nu.id, url: 'https://kikunoi.example/menu' }, lidA)).body.geteld, false);
+  // een zaakmail met een link: via het draaiboek met een link in de kern
+  const s = await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'De kaart', kern: 'Lees de kaart op https://kikunoi.example/kaart' }, manager);
+  assert.equal(s.body.aantal, 1, JSON.stringify(s.body));
+  await api('/api/supplier/marketing/balie/beslis', { id: s.body.voorstel.id, actie: 'goedkeuren' }, manager);
+  const m = (await zaakpost(lidA)).find((x) => x.onderwerp === 'De kaart');
+  assert.ok(m, 'de mail is bezorgd');
+  assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url: 'https://kikunoi.example/kaart' }, lidA)).body.geteld, true);
+  assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url: 'https://kikunoi.example/kaart' }, lidA)).body.geteld, true);
+  assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url: 'https://elders.example/' }, lidA)).body.geteld, false, 'een link die niet in de mail staat');
+  assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url: 'https://kikunoi.example/kaart' }, lidB)).body.geteld, false, 'andermans bericht');
+  assert.equal((await api('/api/supplier/marketing/analyse/mailkliks', {}, kok)).status, 403);
+  const k = await api('/api/supplier/marketing/analyse/mailkliks', {}, manager);
+  assert.equal(k.status, 200, JSON.stringify(k.body));
+  const mail = k.body.mails.find((x) => x.ref === s.body.voorstel.id);
+  assert.equal(mail.kliks, 2);
+  assert.equal(mail.ontvangers, 1);
+  assert.deepEqual(mail.perLink, [{ url: 'https://kikunoi.example/kaart', kliks: 2 }]);
+  assert.ok(k.body.mails.some((x) => x.ref.startsWith('nieuwsbrief:') && x.kliks === 0), 'de nieuwsbrief staat er met nul kliks');
+  assert.match(k.body.nietGemeten, /Wie klikte/);
+  const lijf = JSON.stringify(k.body);
+  assert.equal(lijf.includes(m.id), false, 'geen bericht-id per ontvanger');
+  assert.equal(/user-|@/.test(lijf.replace(/https:\/\/[^"]+/g, '')), false, 'geen adres of lid');
 });

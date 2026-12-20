@@ -69,6 +69,14 @@ test('3. win-back: aangemeld en langer weg dan de grens; nurture: nooit of een k
   assert.equal(JSON.stringify(t).includes('Nieuw'), false, 'de telling noemt geen codenamen');
 });
 
+test('3b. de nieuwsbrief: iedereen die zich aanmeldde, en niemand die alleen kocht', () => {
+  const { m } = wereld([{ codenaam: 'Koper', aantal: 4, laatste: vandaag }, { codenaam: 'Vaste', aantal: 5, laatste: vandaag }]);
+  assert.deepEqual(m.draaiboeken.ontvangers('ZAAK', { draaiboek: 'nieuwsbrief' }), []);
+  for (const c of ['Vaste', 'Nieuw']) m.aanmelding.zet('ZAAK', c, true);
+  assert.deepEqual(m.draaiboeken.ontvangers('ZAAK', { draaiboek: 'nieuwsbrief' }).sort(), ['Nieuw', 'Vaste']);
+  assert.deepEqual(m.draaiboeken.tel('ZAAK', { draaiboek: 'nieuwsbrief' }).regel, { draaiboek: 'nieuwsbrief' });
+});
+
 test('4. alleen de vaste draaiboeken en dagen', () => {
   const { m } = wereld();
   assert.equal(m.draaiboeken.tel('ZAAK', { draaiboek: 'iedereen' }).status, 400);

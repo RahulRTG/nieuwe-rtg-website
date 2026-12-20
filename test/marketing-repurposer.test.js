@@ -30,24 +30,24 @@ function wereld() {
   return { db, m, gedaan };
 }
 
-function goedgekeurdePost(m, kern) {
-  const r = m.agents.schrijf('ZAAK', { agent: 'post', uitgang: 'salon', onderwerp: 'Het najaarsmenu', kern: kern || 'Vanaf vrijdag serveren wij wild uit de streek.' }, 'mgr');
+async function goedgekeurdePost(m, kern) {
+  const r = await m.agents.schrijf('ZAAK', { agent: 'post', uitgang: 'salon', onderwerp: 'Het najaarsmenu', kern: kern || 'Vanaf vrijdag serveren wij wild uit de streek.' }, 'mgr');
   m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr');
   return r.voorstel.id;
 }
 
-test('1. een stuk dat nog wacht of is afgewezen wordt niet hergebruikt', () => {
+test('1. een stuk dat nog wacht of is afgewezen wordt niet hergebruikt', async () => {
   const { m } = wereld();
-  const r = m.agents.schrijf('ZAAK', { agent: 'post', uitgang: 'salon', onderwerp: 'A', kern: 'B' }, 'mgr');
+  const r = await m.agents.schrijf('ZAAK', { agent: 'post', uitgang: 'salon', onderwerp: 'A', kern: 'B' }, 'mgr');
   assert.equal(m.repurposer.hergebruik('ZAAK', { id: r.voorstel.id }, 'mgr').status, 409);
   m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'afwijzen' }, 'mgr');
   assert.equal(m.repurposer.hergebruik('ZAAK', { id: r.voorstel.id }, 'mgr').status, 409);
   assert.equal(m.repurposer.hergebruik('ZAAK', { id: 'bestaat-niet' }, 'mgr').status, 404);
 });
 
-test('2. een goedgekeurde post wordt voorstellen voor de andere uitgangen, en er gaat niets de deur uit', () => {
+test('2. een goedgekeurde post wordt voorstellen voor de andere uitgangen, en er gaat niets de deur uit', async () => {
   const { m, gedaan } = wereld();
-  const id = goedgekeurdePost(m);
+  const id = await goedgekeurdePost(m);
   const voor = gedaan.length;
   const r = m.repurposer.hergebruik('ZAAK', { id }, 'mgr');
   assert.equal(r.ok, true);
@@ -64,10 +64,10 @@ test('2. een goedgekeurde post wordt voorstellen voor de andere uitgangen, en er
   assert.equal(m.repurposer.hergebruik('ZAAK', { id: web.id }, 'mgr').status, 409);
 });
 
-test('3. extern krijgt een kort bericht en een lang bijschrift, elk binnen zijn lengte', () => {
+test('3. extern krijgt een kort bericht en een lang bijschrift, elk binnen zijn lengte', async () => {
   const { m } = wereld();
   const lang = Array.from({ length: 60 }, (_, i) => 'Zin ' + i + ' over het menu.').join(' ');
-  const id = goedgekeurdePost(m, lang);
+  const id = await goedgekeurdePost(m, lang);
   const ext = m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['extern'] }, 'mgr').voorstellen;
   assert.equal(ext.length, 2);
   for (const f of H({ dossier: null, balie: null, agents: null }).EXTERN_FORMATEN) {
@@ -79,9 +79,9 @@ test('3. extern krijgt een kort bericht en een lang bijschrift, elk binnen zijn 
   assert.ok(ext[0].concept.endsWith('…'), 'een ingekorte tekst zegt dat er iets af ging');
 });
 
-test('4. per uitgang één keer; na afwijzen mag het opnieuw', () => {
+test('4. per uitgang één keer; na afwijzen mag het opnieuw', async () => {
   const { m } = wereld();
-  const id = goedgekeurdePost(m);
+  const id = await goedgekeurdePost(m);
   const eerst = m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['website'] }, 'mgr');
   const nog = m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['website', 'rtmail'] }, 'mgr');
   assert.deepEqual(nog.voorstellen.map((v) => v.uitgang), ['rtmail']);
@@ -90,16 +90,16 @@ test('4. per uitgang één keer; na afwijzen mag het opnieuw', () => {
   assert.deepEqual(m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['website'] }, 'mgr').voorstellen.map((v) => v.uitgang), ['website']);
 });
 
-test('5. alleen uitgangen uit het dossier, en nooit dezelfde als de bron', () => {
+test('5. alleen uitgangen uit het dossier, en nooit dezelfde als de bron', async () => {
   const { m } = wereld();
-  const id = goedgekeurdePost(m);
+  const id = await goedgekeurdePost(m);
   assert.equal(m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['salon'] }, 'mgr').status, 400);
   assert.equal(m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['fax'] }, 'mgr').status, 400);
 });
 
-test('6. de huisregels gelden voor het afgeleide concept opnieuw', () => {
+test('6. de huisregels gelden voor het afgeleide concept opnieuw', async () => {
   const { m } = wereld();
-  const id = goedgekeurdePost(m);
+  const id = await goedgekeurdePost(m);
   /* Het dossier verbiedt nu een woord dat in het stuk staat: het afgeleide voorstel draagt de treffer en is niet goed te keuren. */
   m.dossier.zet('ZAAK', { ...DOSSIER, versie: 1, voice: { ...DOSSIER.voice, nietWoorden: ['wild'] } }, 'mgr');
   const v = m.repurposer.hergebruik('ZAAK', { id, uitgangen: ['website'] }, 'mgr').voorstellen[0];
@@ -107,9 +107,9 @@ test('6. de huisregels gelden voor het afgeleide concept opnieuw', () => {
   assert.equal(m.balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren' }, 'mgr').status, 422);
 });
 
-test('7. een mail wordt een post zonder groet en slot', () => {
+test('7. een mail wordt een post zonder groet en slot', async () => {
   const { m } = wereld();
-  const r = m.agents.schrijf('ZAAK', { agent: 'mail', uitgang: 'rtmail', onderwerp: 'Uitnodiging', kern: 'Proef de nieuwe kaart.', oproep: 'Reserveer aan de bar.' }, 'mgr');
+  const r = await m.agents.schrijf('ZAAK', { agent: 'mail', uitgang: 'rtmail', onderwerp: 'Uitnodiging', kern: 'Proef de nieuwe kaart.', oproep: 'Reserveer aan de bar.' }, 'mgr');
   m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren' }, 'mgr');
   const post = m.repurposer.hergebruik('ZAAK', { id: r.voorstel.id, uitgangen: ['salon'] }, 'mgr').voorstellen[0];
   assert.equal(post.concept, 'Uitnodiging\n\nProef de nieuwe kaart.\n\nReserveer aan de bar.');

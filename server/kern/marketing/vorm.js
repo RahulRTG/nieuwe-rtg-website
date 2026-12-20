@@ -23,25 +23,43 @@
    van de eigenaar over TikTok, Instagram en dergelijke (MARKETING.md par. 3.1):
    een concept dat de ondernemer zelf plaatst; er is geen koppeling. */
 const MERK_UITGANGEN = Object.freeze(['salon', 'website', 'rtmail', 'extern']);
+/* Uitgangen zonder kanaal: na goedkeuren staat het concept klaar en verstuurt
+   de ondernemer het zelf (extern, en een Werk OS-kans of -project). */
+const ZELF_UITGANGEN = Object.freeze(['extern', 'kansen', 'projecten']);
 
 /* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
    het gaat langs de uitgang `website`. */
-const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'opvolging']);
+const BALIE_SOORTEN = Object.freeze(['post', 'mail', 'pagina', 'antwoord', 'aanbieding', 'vindbaar', 'herinnering', 'afboeking', 'factuur', 'opvolging', 'kickoff', 'update', 'opener', 'reactie']);
 
 /* De Finance-afdeling (MARKETING.md par. 6.5) legt haar voorstellen op dezelfde
    balie: een betalingsherinnering of een afboeking. Die gaan langs de uitgang
    `facturen` en komen alleen uit de motor (./finance.js), nooit uit een verzoek. */
 const FINANCE_UITGANG = 'facturen';
-const FINANCE_SOORTEN = Object.freeze(['herinnering', 'afboeking']);
+const FINANCE_SOORTEN = Object.freeze(['herinnering', 'afboeking', 'factuur']);
 
 /* De Support-afdeling (MARKETING.md par. 6.4) legt antwoorden op de balie; die
    gaan langs het kanaal waar de vraag binnenkwam -- een gastchat, het postvak
    van de zaak of een Werk OS-ticket -- en ook alleen uit de motor (./support.js). */
-const SUPPORT_UITGANGEN = Object.freeze(['gastchat', 'postvak', 'tickets']);
+const SUPPORT_UITGANGEN = Object.freeze(['gastchat', 'postvak', 'tickets', 'teampost']);
 
 /* De Pipeline-afdeling (par. 6.2) volgt een uitgebrachte offerte op; dat gaat
    langs `offertes`, ook alleen uit de motor (./pipeline.js). */
 const PIPELINE_UITGANG = 'offertes';
+/* De afdelingen die een klant van de zaak schrijven over zijn eigen offerte of
+   klus (Pipeline, MARKETING.md par. 6.2; Delivery, par. 6.6). Elk heeft een eigen
+   uitgang en eigen soorten, en alleen de agent zelf kan zo'n voorstel maken. */
+const KLANTAFDELINGEN = Object.freeze([
+  { veld: 'offerte', uitgang: PIPELINE_UITGANG, soorten: ['opvolging'], fout: 'Een offerte opvolgen doet alleen de Pipeline-afdeling.' },
+  { veld: 'klus', uitgang: 'klussen', soorten: ['kickoff', 'update'], fout: 'Een kickoff of update over een klus maakt alleen de Delivery-afdeling.' },
+  { veld: 'aanvraag', uitgang: 'aanvragen', soorten: ['opener'], fout: 'Een reactie op een Mall-aanvraag schrijft alleen de Outreach-afdeling.' },
+  /* Werk OS (bedrijf/zaakwerk.js): een kans of een project van een zaak zonder
+     vakgenre. Daar is geen kanaal naar de klant; na goedkeuren staat het concept
+     klaar en verstuurt de ondernemer het zelf, net als `extern`. */
+  { veld: 'kans', uitgang: 'kansen', soorten: ['opvolging'], fout: 'Een Werk OS-kans opvolgen doet alleen de Pipeline-afdeling.' },
+  { veld: 'project', uitgang: 'projecten', soorten: ['update'], fout: 'Een update over een Werk OS-project maakt alleen de Delivery-afdeling.' },
+  /* Een antwoord op een Salon-reactie onder een post van de zaak (./studio.js). */
+  { veld: 'reactie', uitgang: 'salonreacties', soorten: ['reactie'], fout: 'Een antwoord op een Salon-reactie schrijft alleen de Comment & DM-agent.' }
+]);
 
 /* Een herinnering vraagt om betaling en dreigt niet. Boete, incassokosten en
    rente zijn een besluit van de ondernemer met eigen wettelijke regels, geen
@@ -111,4 +129,13 @@ function toets(concept, dossier, soort) {
   return treffers;
 }
 
-module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };
+/* Beeld bij een Salon-voorstel (de Graphic Designer, ./studio.js): alleen een
+   eigen bron (/media of /campagne, zoals kern/salonpromo.js), met een naam als
+   het beeld uit De Salon komt. Al het andere wordt geen beeld. */
+const EIGEN_BEELD = /^\/(media|campagne)\/[A-Za-z0-9._\-\/]+$/;
+function beeldOf(b, scho) {
+  if (!b || !EIGEN_BEELD.test(String(b.src || ''))) return null;
+  return { src: String(b.src), naam: scho(b.naam, 60) || null };
+}
+
+module.exports = { beeldOf, MERK_UITGANGEN, ZELF_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, KLANTAFDELINGEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };

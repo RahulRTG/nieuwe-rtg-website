@@ -806,3 +806,151 @@ test('Diner: ontbrekende, cyclische en te lange rekeningafstamming weigert begre
     assert.equal(JSON.stringify(w.db.data), voor);
   }
 });
+
+/* Bonherstel: de eerste debit loopt door de echte bonlaag en geheugencollectie.
+   Alleen de rekeningwijziging op het await-moment en de hersteluitkomst worden
+   geïnjecteerd. JSON-herladen bewijst de opgeslagen intentievorm, geen echte
+   procescrash, PostgreSQL-commit of transportgarantie. */
+async function dinerBonherstelProef(soort) {
+  const w = dinerHistorie(), bonId = await w.bon();
+  const boekEcht = w.bonlaag.boek, herstelEcht = w.bonlaag.herstel;
+  const herstelvragen = [];
+  let debit = null, herstelbewijs = null;
+  w.bonlaag.boek = async vraag => {
+    const uit = await boekEcht(vraag);
+    if (uit.ok && !uit.herhaald && !debit) {
+      debit = uit;
+      // De medewerker verlaagt de nog open rekening van 1000 naar 50 cent
+      // nadat 100 cent van de bon afging, vóór de gastbetaling wordt afgerond.
+      w.rek.regels[0].centen = 50;
+      w.save();
+    }
+    return uit;
+  };
+  w.bonlaag.herstel = async vraag => {
+    herstelvragen.push({ ...vraag });
+    if (soort === '404') return { status: 404, error: 'Fixture: herstelreferentie niet gevonden.' };
+    if (soort === 'expliciet-falen') return { ok: false, status: 409, error: 'Fixture: herstel geweigerd.' };
+    if (soort === 'throw-voor-herstel') throw new Error('Fixture: hersteltransport onderbroken vóór bevestiging.');
+    herstelbewijs = await herstelEcht(vraag);
+    if (soort === 'throw-na-herstel') throw new Error('Fixture: herstelantwoord onderbroken na terugboeking.');
+    return herstelbewijs;
+  };
+  return { w, bonId, herstelvragen, debit: () => debit, herstelbewijs: () => herstelbewijs };
+}
+const dinerBetaaluitkomst = promise => promise.then(uit => ({ uit }), fout => ({ fout }));
+
+for (const soort of ['404', 'expliciet-falen', 'throw-voor-herstel', 'throw-na-herstel']) {
+  test('Diner: bonherstel ' + soort + ' blijft onbeslist en blokkeert nieuwe debit ook na herladen', async t => {
+    const proef = await dinerBonherstelProef(soort), { w, bonId } = proef;
+    const eerste = await dinerBetaaluitkomst(w.betaal({ idem: 'herstel-eerste' }));
+    const snapshot = JSON.parse(JSON.stringify(w.db.data));
+    const ontvangst = Object.values(snapshot.horeca.DINER.rekeningen.R.gastherhaling.intenties)[0];
+    const saldoNaPoging = snapshot.horecaBonnen[bonId].saldo;
+    const herladen = dinerHistorie(JSON.parse(JSON.stringify(snapshot)));
+    // Beide werelden beginnen bij dezelfde onzekere uitkomst. Tien cent past
+    // nog op de rekening; alleen de herstelgrens mag de nieuwe debit stoppen.
+    const [zelfde, nieuw, zelfdeNaHerlaad, nieuwNaHerlaad] = [
+      await dinerBetaaluitkomst(w.betaal({ idem: 'herstel-eerste' })),
+      await dinerBetaaluitkomst(w.betaal({ idem: 'herstel-nieuw', centen: 10 })),
+      await dinerBetaaluitkomst(herladen.betaal({ idem: 'herstel-eerste' })),
+      await dinerBetaaluitkomst(herladen.betaal({ idem: 'herstel-nieuw', centen: 10 }))
+    ];
+    t.diagnostic(JSON.stringify({ injectie: soort, eerste: eerste.uit ? {
+      status: eerste.uit.status, code: eerste.uit.code
+    } : { gegooid: eerste.fout?.message }, ontvangst: ontvangst?.stand,
+    saldoNaPoging, saldoNaNieuweSleutel: w.db.data.horecaBonnen[bonId].saldo,
+    saldoNaHerlaad: herladen.db.data.horecaBonnen[bonId].saldo }));
+
+    assert.equal(proef.debit()?.geboekt, 100, 'de eerste debit is werkelijk door de bonlaag uitgevoerd');
+    assert.deepEqual(proef.herstelvragen, [{ zaak: 'DINER', id: bonId, ref: proef.debit().ref }]);
+    const verwachtSaldo = soort === 'throw-na-herstel' ? 2000 : 1900;
+    assert.equal(saldoNaPoging, verwachtSaldo, 'werkelijk saldo staat los van de ontvangen herstelbevestiging');
+    if (soort === 'throw-na-herstel') {
+      assert.equal(proef.herstelbewijs().ok, true, 'de bon-eigenaar heeft werkelijk teruggeboekt vóór de foutinjectie');
+      assert.deepEqual(snapshot.horecaBonnen[bonId].mutaties.map(x => x.centen), [-100, 100]);
+    } else assert.deepEqual(snapshot.horecaBonnen[bonId].mutaties.map(x => x.centen), [-100]);
+
+    for (const [label, resultaat] of [['eerste', eerste], ['zelfde sleutel', zelfde], ['nieuwe sleutel', nieuw],
+      ['herladen zelfde sleutel', zelfdeNaHerlaad], ['herladen nieuwe sleutel', nieuwNaHerlaad]]) {
+      assert.equal(resultaat.fout, undefined, label + ': de gast krijgt een beheerst herstelantwoord');
+      assert.equal(resultaat.uit.status, 409, label);
+      assert.ok(['gast-herstel-nodig', 'bon-herstel-onzeker'].includes(resultaat.uit.code),
+        label + ': zonder bevestiging geen definitief rekening-veranderd-antwoord');
+      assert.ok(resultaat.uit.error);
+      assert.equal(resultaat.uit.betaald, undefined);
+      assert.equal(resultaat.uit.rekening, undefined);
+    }
+    assert.equal(ontvangst.stand, 'onbeslist', 'een onbevestigde compensatie is geen voltooide ontvangst');
+    for (const wereld of [w, herladen]) {
+      assert.equal(wereld.db.data.horecaBonnen[bonId].saldo, verwachtSaldo);
+      assert.deepEqual(wereld.db.data.horecaBonnen[bonId].mutaties, snapshot.horecaBonnen[bonId].mutaties);
+      assert.deepEqual(wereld.rek.betalingen, []);
+      assert.deepEqual(wereld.rek.gastherhaling, snapshot.horeca.DINER.rekeningen.R.gastherhaling);
+    }
+  });
+}
+
+test('Diner: bonherstel met echte bevestigde compensatie voltooit alleen de eigen ontvangst', async () => {
+  const proef = await dinerBonherstelProef('echt'), { w, bonId } = proef;
+  const uit = await w.betaal({ idem: 'herstel-bevestigd' });
+  assert.equal(uit.status, 409);
+  assert.equal(uit.code, 'rekening-veranderd');
+  assert.equal(proef.debit().geboekt, 100);
+  assert.equal(proef.herstelbewijs().ok, true);
+  assert.equal(proef.herstelbewijs().saldo, 2000);
+  assert.deepEqual(proef.herstelvragen, [{ zaak: 'DINER', id: bonId, ref: proef.debit().ref }]);
+  const bon = w.db.data.horecaBonnen[bonId];
+  assert.equal(bon.saldo, 2000);
+  assert.deepEqual(bon.mutaties.map(x => x.centen), [-100, 100]);
+  assert.ok(bon.mutaties[0].hersteld);
+  assert.deepEqual(w.rek.betalingen, []);
+  assert.equal(Object.values(w.rek.gastherhaling.intenties)[0].stand, 'voltooid');
+
+  const voor = JSON.stringify(w.db.data);
+  const nog = await w.betaal({ idem: 'herstel-bevestigd' });
+  assert.deepEqual(nog, { ...uit, herhaald: true });
+  assert.equal(JSON.stringify(w.db.data), voor, 'eigen replay voert geen tweede debit of compensatie uit');
+  assert.equal(proef.herstelvragen.length, 1);
+  const vervolg = await w.betaal({ idem: 'herstel-daarna', centen: 10 });
+  assert.equal(vervolg.ok, true, 'na bevestigd herstel mag de gast een nieuwe passende opdracht geven');
+  assert.equal(vervolg.betaald, 10);
+  assert.equal(w.db.data.horecaBonnen[bonId].saldo, 1990);
+  assert.deepEqual(w.db.data.horecaBonnen[bonId].mutaties.map(x => x.centen), [-100, 100, -10]);
+  assert.deepEqual(w.rek.betalingen.map(x => x.centen), [10]);
+});
+
+
+for (const geval of [{ naam: 'ontbrekende', idem: undefined, injectie: '404' },
+  { naam: 'lege', idem: '', injectie: 'throw-na-herstel' }]) {
+  test('Diner: bonherstel met ' + geval.naam + ' opdrachtsleutel bewaart onzekerheid vóór nieuw verzoek', async t => {
+    const proef = await dinerBonherstelProef(geval.injectie), { w, bonId } = proef;
+    const eerste = await dinerBetaaluitkomst(w.betaal({ idem: geval.idem }));
+    const snapshot = JSON.parse(JSON.stringify(w.db.data));
+    const herladen = dinerHistorie(JSON.parse(JSON.stringify(snapshot)));
+    const vervolg = await dinerBetaaluitkomst(w.betaal({ centen: 10 }));
+    const opnieuw = await dinerBetaaluitkomst(herladen.betaal({ idem: 'nieuwe-na-herstel', centen: 10 }));
+    t.diagnostic(JSON.stringify({ sleutel: geval.naam, eerste: eerste.uit?.code || eerste.fout?.message,
+      ontvangsten: Object.values(snapshot.horeca.DINER.rekeningen.R.gastherhaling.intenties).map(x => x.stand),
+      saldoVoor: snapshot.horecaBonnen[bonId].saldo, saldoNa: w.db.data.horecaBonnen[bonId].saldo,
+      saldoHerladen: herladen.db.data.horecaBonnen[bonId].saldo }));
+    assert.equal(proef.debit().geboekt, 100);
+    const saldo = geval.injectie === '404' ? 1900 : 2000;
+    assert.equal(snapshot.horecaBonnen[bonId].saldo, saldo);
+    for (const resultaat of [eerste, vervolg, opnieuw]) {
+      assert.equal(resultaat.fout, undefined, 'onzekerheid geeft een beheerst antwoord');
+      assert.equal(resultaat.uit.status, 409);
+      assert.ok(['gast-herstel-nodig', 'bon-herstel-onzeker'].includes(resultaat.uit.code));
+      assert.doesNotMatch(resultaat.uit.error, /er is niets van je bon afgegaan/i);
+    }
+    const ontvangsten = Object.values(snapshot.horeca.DINER.rekeningen.R.gastherhaling.intenties);
+    assert.equal(ontvangsten.length, 1, 'ook zonder clientsleutel is de eerste opdracht bewaard');
+    assert.equal(ontvangsten[0].stand, 'onbeslist');
+    for (const wereld of [w, herladen]) {
+      assert.equal(wereld.db.data.horecaBonnen[bonId].saldo, saldo);
+      assert.deepEqual(wereld.db.data.horecaBonnen[bonId].mutaties, snapshot.horecaBonnen[bonId].mutaties);
+      assert.deepEqual(wereld.rek.betalingen, []);
+      assert.deepEqual(wereld.rek.gastherhaling, snapshot.horeca.DINER.rekeningen.R.gastherhaling);
+    }
+  });
+}

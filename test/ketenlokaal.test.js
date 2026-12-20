@@ -150,19 +150,19 @@ test('de Slotsuite: wat een harde laag eist, en elke eis is een voorziening die 
 
 test('de Slotsuite kijkt zelf na wat een laag eist, vers en met de peiling van de lokale keten', t => {
   const slot = require('../scripts/slotsuite');
-  assert.equal(typeof slot.eisNiet, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
+  assert.equal(typeof slot.laagMist, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
   const peil = t.mock.method(require('../scripts/ci-lokaal'), 'voorzieningStaat', naam => ({ er: false, hoe: 'geen ' + naam }));
-  for (const laag of slot.LAGEN) assert.deepEqual(slot.eisNiet(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
+  for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), (laag.eist || []).map(n => 'geen ' + n), laag.id);
   assert.equal(peil.mock.calls.length, 5);
   assert.ok(peil.mock.calls.every(c => c.arguments[2] === true), 'zonder het geheugen van een eerdere peiling');
   peil.mock.mockImplementation(() => ({ er: true }));
-  for (const laag of slot.LAGEN) assert.deepEqual(slot.eisNiet(laag), [], laag.id);
+  for (const laag of slot.LAGEN) assert.deepEqual(slot.laagMist(laag), [], laag.id);
 });
 
 test('de Slotsuite: een harde laag zonder wat hij eist, zakt en draait niets', () => {
   const slot = require('../scripts/slotsuite');
   // Zonder deze grendel zou suite() hieronder op de vorige code de hele ronde draaien.
-  assert.equal(typeof slot.eisNiet, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
+  assert.equal(typeof slot.laagMist, 'function', 'de Slotsuite kijkt niet na wat een laag eist');
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-slotsuite-eist-'));
   const rapport = path.join(WORTEL, 'RAPPORT-SLOTSUITE.md');
   const voor = fs.readFileSync(rapport, 'utf8');

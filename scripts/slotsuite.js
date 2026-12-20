@@ -153,7 +153,7 @@ const LAGEN = [
    kwalificatie.js --lokaal en A11Y_STRICT=1 zelf ook zakken, blijft zo; dit is
    de grendel die niet afhangt van wat een script vandaag nog controleert.
    PostgreSQL en Redis eist geen laag, en die tellen daar dus niet. */
-function eisNiet(laag, peil) {
+function laagMist(laag, peil) {
   const staat = peil || require('./ci-lokaal').voorzieningStaat;
   return (laag.eist || []).map(naam => staat(naam, { opdracht: '' }, true, WORTEL)).filter(s => !s.er).map(s => s.hoe);
 }
@@ -344,7 +344,7 @@ function suite(opties) {
     if (SNEL && laag.overslaanBijSnel) { uitslagen.push({ naam: laag.naam, overgeslagen: true, ok: true, toelichting: 'overgeslagen (--snel)' }); continue; }
     kop(laag.naam);
 
-    const mist = eisNiet(laag, o.peil);
+    const mist = laagMist(laag, o.peil);
     if (mist.length) {
       if (laag.hard) gezakt++;
       console.log('  ' + K.rood + 'GEZAKT' + K.uit + '  de laag eist wat hier ontbreekt, en draait niet:');
@@ -426,4 +426,4 @@ function suite(opties) {
 }
 
 if (require.main === module) process.exit(suite());
-module.exports = { suite, LAGEN, draai, eisNiet };
+module.exports = { suite, LAGEN, draai, laagMist };

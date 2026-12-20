@@ -781,3 +781,66 @@ test('Agenda: betaalrail weigert geldig aanbod boven het Pay-plafond zonder beta
     assert.equal(weg.status, 200);
   }
 });
+
+/* Geïsoleerde bronfixtures bij de echte vakwerk/agenda-eigenaar. De expliciete
+   actieve boekingen hieronder zijn de bron, geen HTTP-aanvragen of bewijs van
+   een opgeslagen capaciteitsclaim. De echte tijdhelpers en slotcontrole blijven
+   aangesloten; deze proeven simuleren geen geldrail, PG of meerdere workers. */
+function agendaOverlapFixture(regels, uren = {}) {
+  const datum = dagNa(100);
+  const zaak = { code: 'OVERLAP-ZAAK', type: 'wellness', name: 'Overlap-proef',
+    settings: { ordersOpen: true },
+    services: [{ id: 'uur', name: 'Een uur', duurMin: 60, price: 85 },
+      { id: 'twee-uur', name: 'Twee uur', duurMin: 120, price: 170 }],
+    vakUren: { dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '11:00',
+      capaciteit: 2, geblokkeerd: [], ...uren } };
+  const boekingen = regels.map((r, i) => ({
+    ref: 'OVERLAP-BRON-' + (i + 1), supplierCode: zaak.code, customerKey: 'overlap-lid-' + i,
+    customerCodename: 'Overlapklant ' + i, wanneer: datum + ' ' + r.tijd,
+    service: { ...zaak.services.find(s => s.duurMin === r.duur) },
+    status: r.status, betaalMoment: 'achteraf', paid: false
+  }));
+  const bron = { zaak, boekingen }, voor = structuredClone(bron);
+  const { vakwerk } = require('../server/kern/vakwerk').maakVakwerk({
+    db: { data: {} }, findSupplier: code => code === zaak.code ? zaak : null,
+    boekingenVanZaak: code => { assert.equal(code, zaak.code); return boekingen; },
+    ordersVanZaak: () => [], save: () => assert.fail('beschikbaarheid beoordelen schrijft geen bron')
+  });
+  return { lees(tijd) {
+    const slots = vakwerk.slots(zaak.code, 'twee-uur', datum);
+    const aanvraag = vakwerk.controleerAanvraag(zaak.code, 'twee-uur', datum, tijd);
+    assert.deepEqual(bron, voor, 'beoordelen verandert de bronboekingen en openingstijden niet');
+    assert.equal(slots.ok, true); assert.equal(slots.duurMin, 120); assert.equal(slots.datum, datum);
+    return { slots, aanvraag };
+  } };
+}
+
+test('Agenda: overlap telt twee aansluitende uren bij capaciteit twee als één gelijktijdige bezetting', () => {
+  const p = agendaOverlapFixture([
+    { tijd: '09:00', duur: 60, status: 'aangevraagd' },
+    { tijd: '10:00', duur: 60, status: 'bevestigd' }
+  ]);
+  const r = p.lees('09:00');
+  assert.deepEqual(r.slots.tijden, ['09:00'], '09–10 en 10–11 laten een tweede vakpersoon vrij voor 09–11');
+  assert.deepEqual(r.aanvraag, { ok: true }, 'de tweeuursafspraak mag de werkelijk vrije capaciteit gebruiken');
+});
+
+test('Agenda: overlap weigert een tweeuursafspraak bij twee werkelijk gelijktijdige boekingen', () => {
+  const p = agendaOverlapFixture([
+    { tijd: '09:00', duur: 60, status: 'aangevraagd' },
+    { tijd: '09:00', duur: 60, status: 'bevestigd' }
+  ]);
+  const r = p.lees('09:00');
+  assert.deepEqual(r.slots.tijden, [], 'tussen 09 en 10 zijn beide vakpersonen bezet');
+  assert.equal(r.aanvraag.status, 409); assert.equal(r.aanvraag.code, 'tijdvak-niet-vrij');
+});
+
+test('Agenda: overlap telt een exact aansluitende eindtijd en starttijd niet dubbel', () => {
+  const p = agendaOverlapFixture([
+    { tijd: '08:00', duur: 120, status: 'bevestigd' },
+    { tijd: '12:00', duur: 120, status: 'aangevraagd' }
+  ], { van: '08:00', tot: '14:00', capaciteit: 1 });
+  const r = p.lees('10:00');
+  assert.deepEqual(r.slots.tijden, ['10:00'], '08–10 eindigt bij de start; 12–14 begint bij het einde van 10–12');
+  assert.deepEqual(r.aanvraag, { ok: true });
+});

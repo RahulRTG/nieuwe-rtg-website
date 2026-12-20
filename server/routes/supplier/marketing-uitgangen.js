@@ -21,13 +21,18 @@
      website  zet een kop en een tekst onder aan het concept van de eerste site
               van de zaak. Het publiceert niets: naar buiten brengen blijft de
               knop van de leiding in de website-maker (routes/zaakweb.js).
+              ANDERS bij een voorstel van de SEO Writer (soort `vindbaar`,
+              kern/marketing/vindbaar.js): dan zet hij alleen de beschrijving
+              en trefwoorden van die site, en de RTG-browser zoekt er meteen op.
+              De inhoud van de site verandert niet.
 
    De uitkomst zegt welke van die drie er gebeurde, in woorden die kloppen. */
 'use strict';
 
 const { AFMELDREGEL } = require('../../kern/marketing/draaiboeken');
+const { ontleedVindbaar } = require('../../kern/marketing/vindbaar');
 
-module.exports = (kern, deuren) => {
+module.exports = (kern, deuren, controleerFinance) => {
   /* De smalle ingang uit server/opzet/kanalentoegang.js: alleen een concept,
      nooit verzenden of publiceren. */
   const { zaakKanalen } = kern;
@@ -58,7 +63,7 @@ module.exports = (kern, deuren) => {
     const nee = salon.controleer(code, v, aanroep);
     if (nee) return nee;
     const r = salonPost.plaats(aanroep.supplier, aanroep.actor, { text: v.concept });
-    return r.error ? { error: r.error } : { ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst op De Salon' };
+    return r.error ? { error: r.error } : { ok: true, afhandeling: 'geplaatst', uitkomst: 'geplaatst op De Salon', verwijzing: { soort: 'salon', id: r.postId } };
   };
   salon.controleer = (code, v, aanroep) => {
     const zaak = aanroep && aanroep.supplier;
@@ -77,7 +82,8 @@ module.exports = (kern, deuren) => {
       const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen });
       if (r.error) return { error: r.error };
       if (!r.bezorgd) return { error: 'geen enkel bericht kon worden bezorgd' };
-      return { ok: true, afhandeling: 'bezorgd', uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten') };
+      return { ok: true, afhandeling: 'bezorgd', uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten'),
+        verwijzing: { soort: 'zaakpost', bezorgd: r.bezorgd } };
     }
     const r = zaakKanalen.mailConcept(code, mailDelen(v.concept));
     return r.error ? { error: r.error }
@@ -85,10 +91,34 @@ module.exports = (kern, deuren) => {
   };
 
   const website = (code, v, aanroep) => {
+    if (v.soort === 'vindbaar') {
+      const r = zaakKanalen.vindbaarZet(code, ontleedVindbaar(v.concept), (aanroep && aanroep.actor && aanroep.actor.name) || null);
+      return r.error ? { error: r.error }
+        : { ok: true, uitkomst: 'beschrijving en trefwoorden staan op de site; de RTG-browser zoekt er nu op' };
+    }
     const r = zaakKanalen.siteConcept(code, paginaBlokken(v.concept), (aanroep && aanroep.actor && aanroep.actor.name) || null);
     return r.error ? { error: r.error }
       : { ok: true, afhandeling: 'concept', uitkomst: 'toegevoegd aan het concept van de site; publiceren doet de leiding in de website-maker' };
   };
 
-  return { salon, rtmail: mail, website, mailDelen, paginaBlokken };
+  /* Finance (MARKETING.md par. 6.5). Dezelfde pure controle loopt voor het
+     besluit en direct voor uitvoering. Afboeken blijft van de facturatie. */
+  const facturen = (code, v) => {
+    const nee = facturen.controleer(code, v);
+    if (nee) return nee;
+    const f = v.factuur;
+    if (v.soort === 'afboeking') {
+      const r = zaakKanalen.factuurAfboeken(code, f.id);
+      return r.error ? { error: r.error } : { ok: true, uitkomst: 'factuur ' + f.nummer + ' staat op betaald; terugdraaien kan bij Facturen' };
+    }
+    const r = zaakKanalen.mailConcept(code, { onderwerp: 'Herinnering: factuur ' + f.nummer, tekst: v.concept });
+    return r.error ? { error: r.error }
+      : { ok: true, afhandeling: 'concept', uitkomst: 'herinnering klaargezet als concept in het RTMAIL-postvak van de zaak; kies daar de klant en verstuur' };
+  };
+
+  facturen.controleer = (code, v) => typeof controleerFinance === 'function'
+    ? controleerFinance(code, v)
+    : { status: 409, error: 'De broncontrole voor dit financevoorstel is niet beschikbaar.' };
+
+  return { salon, rtmail: mail, website, facturen, mailDelen, paginaBlokken };
 };

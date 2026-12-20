@@ -68,17 +68,24 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
   try {
     await page.waitForFunction(() => /Nog geen merkdossier/.test(document.querySelector('#dossierStand').textContent));
     await alleenOntwerpsysteem(page);
-    /* de ochtend staat bovenaan en zegt eerlijk dat niet alles na te kijken is */
-    await page.waitForFunction(() => /nog niet na te kijken/.test(document.querySelector('#ochtendTitel').textContent));
-    assert.match(await page.locator('[data-regel="omzet"]').textContent(), /Niet na te kijken/);
+    /* de ochtend staat bovenaan; bereik, boekingen en omzet zijn gemeten en zeggen wat ze niet tellen */
+    await page.waitForFunction(() => /Alles loopt/.test(document.querySelector('#ochtendTitel').textContent));
+    assert.match(await page.locator('[data-regel="omzet"]').textContent(), /betaald, zonder wat werd terugbetaald/);
+    assert.match(await page.locator('[data-regel="bereik"]').textContent(), /De Salon wordt niet per dag geteld/);
+    assert.doesNotMatch(await page.locator('[data-regel="omzet"]').textContent(), /Niet na te kijken/);
     /* het draaiboek telt, en noemt geen namen: nog niemand meldde zich aan */
     await page.waitForFunction(() => /van de 0 aangemelde klanten/.test(document.querySelector('#dbTelling').textContent));
+    /* vindbaarheid: deze zaak heeft nog geen site, dus de SEO Writer staat uit en het scherm zegt waarom */
+    await page.waitForFunction(() => /nog geen website/.test(document.querySelector('#vbStand').textContent));
+    assert.equal(await page.locator('#vbVoorstel').isDisabled(), true);
     /* zonder dossier kan geen agent schrijven: de knop staat uit */
     assert.equal(await page.locator('#agentSchrijf').isDisabled(), true);
 
     await page.locator('#dosVorm').selectOption('u');
     await page.locator('#dosUitgangen [data-uitgang="salon"]').click();
     assert.equal(await page.locator('#dosUitgangen [data-uitgang="salon"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('#dosUitgangen [data-uitgang="extern"]').click();
+    assert.equal(await page.locator('#dosUitgangen [data-uitgang="extern"]').getAttribute('aria-pressed'), 'true');
     await page.locator('#dosNiet').fill('goedkoop');
     await page.locator('#dosBewaar').click();
     await page.waitForFunction(() => /Versie 1/.test(document.querySelector('#dossierStand').textContent));
@@ -115,6 +122,24 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
       ['aanpassen', 'Nieuw wintermenu, en goedkoop ook.', 'Nieuw wintermenu: zeven gangen rond de winterbiet.'],
       ['goedkeuren', 'Nieuw wintermenu: zeven gangen rond de winterbiet.', null]
     ], 'het scherm draagt zijn eigen lezing en daarna het antwoord op de eigen aanpassing mee');
+    /* wat het opleverde: de geplaatste post wordt geteld, zonder namen */
+    await page.waitForFunction(() => /0 likes, 0 reacties op De Salon/.test(document.querySelector('#analyse').textContent));
+
+    /* de Repurposer maakt er twee externe varianten van, en verstuurt niets */
+    await page.getByRole('button', { name: 'Hergebruik voor andere uitgangen' }).click();
+    await page.waitForFunction(() => /2 nieuwe voorstellen liggen op de balie/.test(document.querySelector('#melding').textContent));
+    assert.match(await page.locator('#balieStand').textContent(), /2 voorstellen wachten/);
+    assert.match(await page.locator('#balie').textContent(), /Formaat: kort bericht \(tot 280 tekens\)/);
+
+    /* Finance: beide agents antwoorden in woorden en voeren niets uit */
+    await page.getByRole('button', { name: 'Herinneringen voorstellen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen nieuwe herinneringen/.test(document.querySelector('#finStand').textContent));
+    await page.getByRole('button', { name: 'Betalingen koppelen' }).click();
+    await page.waitForFunction(() => /op de balie\.|Geen nieuwe koppelingen/.test(document.querySelector('#finStand').textContent));
+    const fin = (await post('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((v) => v.uitgang === 'facturen');
+    assert.ok(fin.every((v) => v.status === 'wacht' && !v.uitgevoerd), 'finance voert niets uit zonder goedkeuring');
+    if (fin.length) assert.match(await page.locator('#balie').textContent(), /Finance/);
+    assert.equal(((await post('/api/supplier/salon/stats', {}, manager)).body.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
 });

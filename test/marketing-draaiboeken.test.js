@@ -38,6 +38,12 @@ test('1. aanmelden en afmelden zijn per zaak en per lid, en afmelden bewaart wan
   const rij = db.data.zaakpost.ZAAK['Lid-A'];
   assert.equal(rij.aan, false);
   assert.ok(rij.op && rij.af, 'aanmelden en afmelden blijven allebei gedateerd');
+  /* elke wijziging staat in het geketende toestemmingsjournaal van het lid; een herhaling niet */
+  m.aanmelding.zet('ZAAK', 'Lid-A', false);
+  assert.deepEqual(db.data.zaakpostjournaal['Lid-A'].map((r) => r.aan), [false, true], 'nieuwste eerst');
+  assert.deepEqual(m.aanmelding.journaalVan('Lid-A'), { regels: 2, klopt: true });
+  db.data.zaakpostjournaal['Lid-A'][1].aan = false;
+  assert.equal(m.aanmelding.journaalVan('Lid-A').klopt, false, 'een stil teruggezette aanmelding breekt de keten');
 });
 
 test('2. kopen is geen aanmelding: een trouwe klant die zich niet aanmeldde valt nergens in', () => {

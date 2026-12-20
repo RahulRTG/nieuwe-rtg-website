@@ -164,7 +164,7 @@ async function toonStart(){
         const k=document.createElement('div');k.className='kop2 ds-browser-kop';k.textContent='Sites';uit.appendChild(k);
         const r=document.createElement('div');r.className='rooster ds-browser-rooster';r.classList.add('ds-browser-afstand');
         sites.forEach(it=>{ const b=document.createElement('button');b.type='button';b.className='kaart ds-kaart ds-browser-kaart';
-          b.innerHTML='<div class="nm ds-kaart__titel">'+esc(it.titel)+'</div><div class="ad ds-browser-adres">'+esc(it.adres)+'.rtg</div>';
+          b.innerHTML='<div class="nm ds-kaart__titel">'+esc(it.titel)+'</div><div class="ad ds-browser-adres">'+esc(it.adres)+'.rtg</div>'+(it.beschrijving?'<div class="mt ds-browser-meta">'+esc(it.beschrijving)+'</div>':'');
           b.addEventListener('click',()=>ga({adres:it.adres})); r.appendChild(b); });
         uit.appendChild(r);
       }

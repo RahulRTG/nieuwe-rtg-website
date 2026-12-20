@@ -328,20 +328,29 @@ SEO heeft alleen zin als een site buiten het huis te lezen is.
 
 ### 3.5 Vindbaarheid in de RTG-browser
 
-De RTG-browser (`kern/webmaker-blader.js`) zoekt vandaag alleen op titel en
-adres, geeft hooguit twaalf resultaten en sorteert niet op relevantie. Wat de
-Search-afdeling daardoor wordt:
+De RTG-browser (`kern/webmaker-blader.js`) zoekt over titel, adres,
+beschrijving en trefwoorden. De Search-afdeling gebruikt alleen inhoud die
+de zaak zelf heeft vastgelegd en echte sitecijfers:
 
 | agent uit het schema | hier |
 |---|---|
 | SEO Writer | stelt per site een korte beschrijving en trefwoorden voor, uit het merkdossier (offer, audience) en de pagina's. De ondernemer keurt goed; pas dan staan ze op de site |
-| Keyword Finder | leest welke zoekwoorden in de RTG-browser zonder resultaat bleven, als telling over het hele huis (geen zoeker, geen sessie), en stelt trefwoorden voor die een zaak echt dekt |
+| Keyword Finder | stelt trefwoorden voor uit de expliciete eigen site en het merkdossier, met die bronnen erbij; dit is geen meting van zoekvraag |
 | Rank Tracker | telt per site hoe vaak hij in zoekresultaten verscheen en werd geopend, per dag, zonder bezoekers (zoals `webmaker-meting.js`) |
 
 En de browser zelf: zoeken over titel, adres, beschrijving en trefwoorden, met
 een eenvoudige en uitlegbare relevantie (exacte titel boven trefwoord boven
 beschrijving). Geen betaalde plaatsing: een zaak koopt zich niet omhoog in de
 zoekresultaten van het huis.
+
+**Open onderdeel: geanonimiseerde marktbrede zoekvraag.** Dit blijft ontvangen
+scope, maar heeft nog geen verantwoord ontwerp en bewijs. Vrije mislukte
+zoektekst wordt daarom niet opgeslagen of aan zaken doorgegeven. Een
+naamfilter of drie verzoeken maakt tekst niet anoniem. Oude vrije termen
+worden niet meer gelezen; een volgende bestaande zoek-, trefwoord- of
+wismutatie verwijdert hun oude opslag. Lezen voert die opruiming niet uit.
+Eigen inhoudssuggesties en echte siteverschijningen voltooien dit open
+onderdeel niet.
 
 ---
 
@@ -385,8 +394,52 @@ pas na een expliciet integratiebesluit.
    alleen aan of uit en wanneer.*
 6. **Repurposer**: één goedgekeurd stuk wordt voorstellen voor andere kanalen,
    ook als concept voor externe platforms (par. 3.1).
+   *Stand op 20 december 2026: de Repurposer staat
+   (`server/kern/marketing/hergebruik.js`). Op het marketingscherm heeft elk
+   goedgekeurd stuk de knop "Hergebruik voor andere uitgangen". Hij haalt het
+   onderwerp en de kern uit het stuk en zet die in de opzet van elke andere
+   uitgang uit het merkdossier. Voor `extern` maakt hij twee varianten om zelf
+   te plaatsen: een kort bericht tot 280 tekens en een lang bijschrift tot 2200
+   tekens. Hij werkt zonder model en zonder beeld; beeldverhouding en
+   ondertitels vragen beeldmateriaal, en dat levert de ondernemer zelf. Elk
+   resultaat is een apart voorstel op de balie, en de huisregels gelden er
+   opnieuw voor. Per uitgang wordt een stuk één keer hergebruikt, tenzij dat
+   voorstel werd afgewezen. Een afgeleid stuk wordt niet opnieuw hergebruikt.*
 7. **Vindbaarheid in de RTG-browser** (par. 3.5).
+   *Stand op 20 december 2026: de vindbaarheid staat. De browser
+   (`server/kern/webmaker-blader.js`) zoekt over titel, adres, trefwoorden en
+   beschrijving, in die volgorde van gewicht. Elk woord moet raken, de hele
+   titel staat bovenaan, bij gelijke stand beslist het alfabet, en elk resultaat
+   zegt waar het raakte. Bezoekcijfers tellen niet mee en betaalde plaatsing
+   bestaat niet. Beschrijving, trefwoorden en tellingen staan in
+   `server/kern/webmaker-vindbaar.js`: per site per dag hoe vaak hij verscheen,
+   zonder de zoektekst te bewaren. Vrije mislukte zoektekst wordt ook na
+   herhaling niet opgeslagen; oude termen worden niet geprojecteerd en bij
+   een bestaande mutatie gericht verwijderd. De Search-afdeling
+   (`server/kern/marketing/vindbaar.js`) leest dat: de SEO Writer stelt uit de
+   eigen site een beschrijving en trefwoorden voor, en die komen pas na
+   goedkeuring op de site; de Keyword Finder gebruikt alleen eigen site- en
+   dossierinhoud met bronvermelding, zonder zoekpopulariteit te suggereren;
+   de Rank Tracker telt verschijningen en
+   openingen en zegt wat hij niet meet. Rank Tracker en Keyword Finder zijn
+   geen eigen knoppen maar staan als lezing op het marketingscherm.*
 8. Daarna de rest, afdeling voor afdeling, elk met een eigen toets.
+   *Stand op 20 december 2026: de eerste afdeling daarvan is The Analytics Loop
+   (par. 0.7). De marketingochtend meet nu bereik, boekingen en omzet van
+   gisteren, uit dezelfde smalle ingang (`dagcijfers` in
+   `server/opzet/kanalentoegang.js`): hoe vaak de eigen site werd geopend en in
+   de zoekresultaten stond, hoeveel boekingen en bestellingen binnenkwamen, en
+   wat er werd betaald zonder terugbetaald. De bereikregel zegt dat De Salon
+   niet per dag telt. Een cijferbron die faalt, zegt dat, en wordt geen nul.
+   De Post Analyst (`server/kern/marketing/analyse.js`) zegt per goedgekeurd
+   stuk wat het opleverde: likes en reacties op De Salon, of aan hoeveel
+   aangemelde leden een draaiboekmail werd bezorgd. De balie bewaart daarvoor
+   alleen een verwijzing (de Salon-post of het aantal), nooit een ontvanger.
+   De Email Analyst (kliks per mail, besluit 3.3) staat er nog niet: RTMAIL
+   toont geen links, dus er valt niets te tellen. Daarvoor is eerst een knop in
+   de RTMAIL-lezer nodig, en dat is een ingreep in een ander domein. Call
+   Tracker (boekingen per campagne) vraagt een herkomst per boeking, en dat
+   raakt de regel "tellen, niet volgen"; ook die staat er nog niet.*
 
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die
 een agent een voorstel laat doen en controleert dat er daarna *niets* buiten de
@@ -404,3 +457,132 @@ laten zakken.
   geen specificatie: wat hier niet past, vervalt.
 - Het is geen marketingplan voor RTG zelf. RTG's eigen campagnes staan in
   `kern/rtgcampagne.js` en hebben hun eigen besluiten (C6, C12).
+
+## 6. Daarna: de zes andere afdelingen (inventaris, 20 december 2026)
+
+Het tweede schema van de eigenaar ("142 AI Agents Run This Entire Company")
+zet marketing naast zes andere afdelingen. Dit hoofdstuk zegt per agent wat er
+vandaag voor een ZAAK staat. Gelezen in de code, niets gebouwd. Drie standen:
+**werkt** (een zaak kan het nu), **basis er** (de functie bestaat, maar geen
+agent die een voorstel op de balie legt) en **ontbreekt**. Geen enkele agent
+hieronder legt vandaag een voorstel op een balie; alleen marketing doet dat.
+
+Het frame is al gebouwd en geldt ongewijzigd: kennis (merkdossier, par. 1.1),
+"Needs your yes" (de balie, 1.2), de ochtend (1.3) en het scorebord (de
+Analytics Loop). Een nieuwe afdeling is dus nieuwe agents op hetzelfde frame,
+op bestaande modules, en geen nieuw domein (`CONSOLIDATIE.md`).
+
+### 6.1 Outreach
+- **Account Sourcing — basis er, alleen inkomend.** `kern/partnernetwerk.js`
+  (aanvragen uit de Mall die bij vak en regio passen, anoniem) en
+  `kern/samenwerking.js` (andere RTG-zaken). `kern/onderneming/relaties.js`
+  zegt met opzet dat er binnen RTG geen proces is dat leads maakt.
+- **Contact Finding — ontbreekt, en hoort niet gebouwd te worden.** Contacten
+  van vreemden zoeken is profileren buiten het huis (par. 2, besluit 3.2).
+- **Opener Writing — basis er.** De Email Writer schrijft aan het eigen,
+  aangemelde publiek; `/api/supplier/samenwerking/voorstel` gaat naar een
+  andere RTG-zaak die zelf ja of nee zegt.
+- **Meeting Setting — basis er.** `kern/agenda-pro.js` (uitnodigen op codenaam,
+  de ander zegt ja of nee) en `kern/vakwerk/agenda.js` (boekbare tijden).
+
+### 6.2 Pipeline
+- **Call Prep — ontbreekt**; de grondstof staat er: `kern/klantenboek.js`,
+  de klantnotitie van vakwerk en `/api/onderneming/relaties`.
+- **Proposal Drafting — werkt, alleen voor vakgenres.** `kern/vakwerk/pro.js`
+  met `kern/onderneming/offertebouw.js`: prijs uit de eigen dienstregels, btw
+  via de regelsom, geen voorgestelde prijs. Werk OS heeft een eigen pijplijn
+  (`server/bedrijf/klant-pijplijn.js`).
+- **Follow-up — basis er.** `kern/onderneming/pijplijn-opvolging.js` wijst
+  offertes aan die te lang liggen, maar verstuurt niets.
+- **Demo builds — ontbreekt.**
+- **Contract — werkt.** `server/bedrijf/contract.js` (twee namen bij tekenen,
+  opzegtermijn gerekend) en `/api/supplier/contract/*`.
+
+### 6.3 Research
+- **Competitor Watch — basis er, minimaal.** `kern/onderneming/kans.js` telt
+  RTG-zaken van hetzelfde soort op dezelfde plek. Met naam genoemde
+  concurrenten volgen ligt dicht bij profileren van andere zaken.
+- **Meeting Briefs — ontbreekt.** Een klantprofiel uit De Salon in een brief
+  vraagt eerst een privacybesluit.
+- **Market Notes — basis er.** `kern/onderneming/verkenning.js` (geeft onder
+  twee gemeten bronnen bewust geen uitkomst) en de genresignalen van
+  `/api/supplier/puls`.
+
+### 6.4 Support
+- **Ticket Answering — werkt, door mensen.** `server/bedrijf/service.js`
+  (Werk OS), de gastchat `/api/supplier/chat/*` en het teampostvak met SLA
+  (`kern/rtmail-team.js`, `kern/rtmail-sla.js`). De SLA-klok stopt alleen bij
+  een menselijk antwoord: een agent mag hier dus alleen een concept klaarzetten.
+- **Urgent Flagging — basis er.** Prioriteit wordt in Werk OS met de hand
+  gekozen; `kern/service/prioriteit.js` rekent alleen voor RTG's eigen balie.
+- **Help Docs — werkt.** `server/bedrijf/kennis.js` (eigenaar, vervaldatum,
+  versies).
+
+### 6.5 Finance
+- **Payment Matching — basis er, met de hand.** De verkoper zet een factuur
+  op betaald (`kern/facturatie/afboeken.js`); bankregels aan facturen koppelen
+  bestaat niet.
+- **Invoice Chasing — basis er.** `kern/onderneming/debiteuren.js` geeft een
+  ouderdomslijst met advies, maar verstuurt niets en er is geen
+  herinneringsbrief.
+- **Month-End Close — werkt, alleen lezend.** `kern/fiscaal/aansluiting.js`
+  (`/api/supplier/btw/afsluiting`) telt tot op de cent wat bewezen is; de
+  periode gaat niet op slot.
+- **Spend Tracking — werkt.** `server/bedrijf/uitgave.js` (functiescheiding,
+  tekenlimiet, een mens drukt op betalen) en `/api/onderneming/crediteuren`.
+
+**Stand op 20 december 2026: de eerste twee financeagents zijn gebouwd**
+(`server/kern/marketing/finance.js`, op dezelfde balie als marketing). De
+**Invoice Chaser** (`POST /api/supplier/marketing/finance/herinneringen`) legt
+per vervallen factuur een herinneringsconcept op de balie, in de
+aanspreekvorm van het merkdossier (zonder dossier de u-vorm). Een herinnering
+met boete, incassokosten of rente wordt niet goedgekeurd (`HERINNERINGSREGEL`
+in `vorm.js`); dezelfde factuur krijgt pas na veertien dagen weer een
+voorstel. Na goedkeuren staat het concept in het RTMAIL-postvak van de zaak;
+versturen doet een mens. De **Payment Matcher**
+(`POST /api/supplier/marketing/finance/koppelen`) stelt alleen eenduidige
+koppelingen voor tussen een inkomende boeking op de RTG-rekening van de zaak
+en een open factuur: volledig referentietoken en bedrag (F-10 is geen F-1), of alleen het bedrag als er precies
+een factuur en een boeking met dat bedrag zijn. Na goedkeuren staat de factuur
+op betaald via de bestaande afboeking, die terug te draaien is. Beide uitgangen
+controleren voor het akkoord en direct voor uitvoering de vastgelegde bron:
+de eigen open factuur (nummer, klantbinding, centbedrag en vervaldatum) en bij
+een koppeling de eigen bankboeking (identiteit, tijd, centbedrag, omschrijving
+en rekeningbinding). Dezelfde matchkeuze wordt opnieuw op de vrije bronnen
+getoetst. Gewijzigde, ontbrekende of dubbelzinnige onderbouwing geeft 409 zonder
+statuswissel of afboeking; oude voorstellen zonder binding moeten opnieuw
+voorbereid worden. De balie bewaart voor klant- en rekeningbinding alleen
+interne vingerafdrukken, geen tweede naam- of rekeningkopie. Dit is broncontrole
+van het voorstel, geen bewijs van een nieuwe betaling of duurzame bankcommit. Een
+financevoorstel komt alleen uit de motor, nooit uit een verzoek, en wordt
+niet hergebruikt als marketing. Op het marketingscherm staan twee knoppen
+("Herinneringen voorstellen", "Betalingen koppelen") en de voorstellen staan
+op de balie als Finance. Nog niet gebouwd: Month-End Close en Spend Tracking
+als agent.
+
+### 6.6 Delivery
+- **Kickoff Running — basis er.** `kern/onderneming/klussen.js` volgt een klus
+  van offerte tot factuur; `server/bedrijf/project.js` heeft mijlpalen en
+  taken. Een kickoffstap is er niet.
+- **Weekly Updates — ontbreekt.** Bronnen staan er wel:
+  `server/bedrijf/projectbeeld.js` en `kern/samenwerking-oplevering.js`.
+
+### 6.7 Grenzen die bij deze afdelingen gaan knellen
+- **Voorbehouden blijft voorbehouden.** Een Invoice Chaser zet nooit vanzelf
+  een boete, incassokosten of wettelijke rente op een herinnering; een
+  financeagent dient niets in namens een zaak.
+- **Support stuurt niets zelf.** Concept op de balie, een mens verstuurt.
+- **Geen leads van buiten, geen scores.** Outreach blijft binnen het huis.
+- **Eén afwijking van het voorstelmodel**: `/api/supplier/facturen/ai`
+  (`kern/facturatie/loket.js`) boekt een factuur direct uit een tekstopdracht,
+  zonder balie. Alleen de manager kan het, maar het past niet bij "de agent
+  stelt voor".
+
+### 6.8 Wat de eigenaar hier moet beslissen
+1. **Welke afdeling eerst.** Finance heeft de meeste basis (debiteuren,
+   afboeken, aansluiting); Support en Pipeline volgen.
+2. **Hoort Werk OS (`/api/bedrijf`) bij "WorkOS" in de lanceringskern?**
+   `CONSOLIDATIE.md` noemt "WorkOS (het kantoor)" maar niet welke routes dat
+   zijn. Ticket Answering, Help Docs, Contract en Spend Tracking wonen daar.
+3. **Outreach naar buiten**: blijft het bij inkomend en binnen RTG?
+4. **De directe factuur-AI**: laten staan, of ook via de balie?

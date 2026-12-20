@@ -6,7 +6,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let TOKEN = null; try { TOKEN = localStorage.getItem('rtg_sup_token'); } catch (e) {}
 
-const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)' };
+const UITGANG = { salon: 'De Salon', website: 'Website', rtmail: 'RTMAIL', extern: 'Extern (zelf plaatsen)', facturen: 'Finance' };
 const STATUS = { wacht: 'Wacht op u', goedgekeurd: 'Goedgekeurd', afgewezen: 'Afgewezen' };
 const AGENT_UITGANGEN = { post: ['salon', 'extern'], mail: ['rtmail'], pagina: ['website'] };
 let dossierVersie = 0;
@@ -101,7 +101,7 @@ function kaart(v) {
       ? '<label class="ds-veldlabel">Concept<textarea class="ds-invoer ds-invoer--tekst concept" rows="6" maxlength="4000">' + esc(v.concept) + '</textarea></label>'
       : '<p class="lees">' + esc(v.concept).replace(/\n/g, '<br>') + '</p>') +
     (v.regel && wacht ? '<p class="ds-meta">Draaiboek: goedkeuren verstuurt via RTMAIL aan de aangemelde klanten die op dat moment in de regel vallen.</p>' : '') +
-    treffers + na +
+    treffers + na + hergebruikKnop(v) +
     (wacht ? '<div class="ds-handelingen">' +
       '<button class="ds-knop ds-knop--primair" type="button" data-actie="goedkeuren" data-ds-actie="Goedkeuren">Goedkeuren</button>' +
       '<button class="ds-knop ds-knop--stil" type="button" data-actie="aanpassen" data-ds-actie="Aanpassing bewaren">Aanpassing bewaren</button>' +
@@ -120,6 +120,7 @@ async function laadBalie() {
     (j ? ' Journaal: ' + j.regels + (j.regels === 1 ? ' stap' : ' stappen') + (j.klopt ? ', keten klopt.' : ', KETEN KLOPT NIET.') : '');
   $('#balie').innerHTML = d.voorstellen.length ? d.voorstellen.map(kaart).join('')
     : '<div class="ds-status leeg">Er ligt nog niets op de balie. Laat hieronder een agent schrijven.</div>';
+  await laadAnalyse();
 }
 
 async function beslis(knop) {
@@ -159,7 +160,7 @@ async function beslis(knop) {
 }
 
 async function start() {
-  try { await laadDossier(); await laadBalie(); await laadDraaiboeken(); }
+  try { await laadDossier(); await laadBalie(); await laadDraaiboeken(); await laadVindbaar(); }
   catch (e) { $('#main').innerHTML = '<div class="ds-status leeg">' + esc(e.message) + '</div>'; return; }
   $('#dosBewaar').addEventListener('click', bewaarDossier);
   $('#dosUitgangen').addEventListener('click', (ev) => {
@@ -171,7 +172,11 @@ async function start() {
   $('#dbId').addEventListener('change', telDraaiboek);
   $('#dbDagen').addEventListener('change', telDraaiboek);
   $('#dbStart').addEventListener('click', startDraaiboek);
-  $('#balie').addEventListener('click', (ev) => { const k = ev.target.closest('button[data-actie]'); if (k) beslis(k); });
+  $('#vbVoorstel').addEventListener('click', vindbaarVoorstel);
+  $('#balie').addEventListener('click', (ev) => {
+    const k = ev.target.closest('button[data-actie]'); if (k) beslis(k);
+    const h = ev.target.closest('button[data-hergebruik]'); if (h) hergebruik(h);
+  });
 }
 
 if (!TOKEN) {

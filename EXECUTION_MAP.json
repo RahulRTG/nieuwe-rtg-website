@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-19T01:14:30.910Z",
-   "commit": "51fbc0dbc",
+   "op": "2026-12-20T03:02:55.049Z",
+   "commit": "3bcfd52b0",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2195,6 +2195,7 @@
      "server/kern/marketing/dossier.js",
      "server/kern/marketing/index.js",
      "server/kern/marketing/journaal.js",
+     "server/kern/marketing/ochtend.js",
      "server/kern/marketing/vorm.js",
      "server/kern/markt.js",
      "server/kern/markt/handel.js",
@@ -6501,7 +6502,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "a8a675495373f020",
+  "ROUTEBRON.json": "34cf98561e5cce3b",
   "IDEMPROEF.json": "a252ece47b856742",
   "IDEMBESLUIT.json": "c3f495b96c84074c",
   "HERSTEL.json": "50169a5e3712b535",
@@ -67986,7 +67987,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 50,
+    "regel": 52,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68012,7 +68013,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 44,
+    "regel": 46,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -68025,7 +68026,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/marketing.js",
-    "regel": 39,
+    "regel": 41,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

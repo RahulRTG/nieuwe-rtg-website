@@ -18,7 +18,7 @@ const MAX_MAILS = 200, MAX_BERICHTEN = 1000, MAX_LINKS = 40;
 module.exports = ({ db, save }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/kliks',
     bezit: { marketingkliks: 'kaart', marketingklikindex: 'kaart' } });
-  function registreer(code, ref, berichtIds, titel) {
+  function telMail(code, ref, berichtIds, titel) {
     const z = String(code || ''), r = String(ref || '');
     const ids = (Array.isArray(berichtIds) ? berichtIds : []).map(String).filter(Boolean).slice(0, MAX_BERICHTEN);
     if (!z || !r || !ids.length) return { ok: true, geregistreerd: 0 };
@@ -56,5 +56,5 @@ module.exports = ({ db, save }) => {
     return { ok: true, mails,
       nietGemeten: 'Wie klikte, hoe vaak dezelfde persoon klikte, en of een mail gelezen werd zonder klik: dat meten we niet.' };
   }
-  return { registreer, klik, perMail };
+  return { telMail, klik, perMail };
 };

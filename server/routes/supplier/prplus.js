@@ -149,7 +149,7 @@ module.exports = (kern) => {
       if (m && !m.error) ids.push(m.id);
     }
     const verstuurd = ids.length;
-    kliks.registreer(code, 'nieuwsbrief:' + new Date().toISOString(), ids, onderwerp);
+    kliks.telMail(code, 'nieuwsbrief:' + new Date().toISOString(), ids, onderwerp);
     db.data.nieuwsbrieven[code] = { onderwerp, at: new Date().toISOString(), verstuurd, door: req.actor.name };
     save();
     logActivity(code, req.actor, 'verstuurde een nieuwsbrief aan ' + verstuurd + ' aangemelde(n)');

@@ -131,7 +131,7 @@ module.exports = bronnen => Object.freeze({
       }
       // de Email Analyst telt kliks per mail (./kanalentoegang-kliks.js)
       const k = ref ? require('./kanalentoegang-kliks')(bronnen) : null;
-      if (k) k.registreer(code, ref, ids, onderwerp);
+      if (k) k.telMail(code, ref, ids, onderwerp);
       return { ok: true, bezorgd: ids.length };
     },
     siteConcept(code, blokken, wie) {

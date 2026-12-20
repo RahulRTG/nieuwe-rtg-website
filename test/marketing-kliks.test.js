@@ -7,7 +7,7 @@ const maak = () => { const db = { data: {} }; let n = 0; return { db, saves: () 
 
 test('registreren en klikken tellen per mail en per link', () => {
   const { k, saves } = maak();
-  assert.deepEqual(k.registreer('ZAAK', 'v1', ['m1', 'm2'], 'Winterkaart'), { ok: true, geregistreerd: 2 });
+  assert.deepEqual(k.telMail('ZAAK', 'v1', ['m1', 'm2'], 'Winterkaart'), { ok: true, geregistreerd: 2 });
   assert.equal(k.klik('m1', 'https://a.example/').geteld, true);
   assert.equal(k.klik('m2', 'https://a.example/').geteld, true);
   assert.equal(k.klik('m2', 'https://b.example/').geteld, true);
@@ -23,9 +23,9 @@ test('registreren en klikken tellen per mail en per link', () => {
 
 test('een onbekend bericht of een lege registratie telt niets en schrijft niets', () => {
   const { k, saves } = maak();
-  assert.equal(k.registreer('ZAAK', 'v1', [], 'x').geregistreerd, 0);
-  assert.equal(k.registreer('', 'v1', ['m1'], 'x').geregistreerd, 0);
-  assert.equal(k.registreer('ZAAK', '', ['m1'], 'x').geregistreerd, 0);
+  assert.equal(k.telMail('ZAAK', 'v1', [], 'x').geregistreerd, 0);
+  assert.equal(k.telMail('', 'v1', ['m1'], 'x').geregistreerd, 0);
+  assert.equal(k.telMail('ZAAK', '', ['m1'], 'x').geregistreerd, 0);
   assert.equal(k.klik('onbekend', 'https://a.example/').geteld, false);
   assert.equal(saves(), 0);
   assert.deepEqual(k.perMail('ZAAK').mails, []);
@@ -33,8 +33,8 @@ test('een onbekend bericht of een lege registratie telt niets en schrijft niets'
 
 test('een zaak ziet alleen haar eigen mails, zonder bericht-ids', () => {
   const { k } = maak();
-  k.registreer('A', 'v1', ['m1'], 'Van A');
-  k.registreer('B', 'v2', ['m2'], 'Van B');
+  k.telMail('A', 'v1', ['m1'], 'Van A');
+  k.telMail('B', 'v2', ['m2'], 'Van B');
   k.klik('m2', 'https://b.example/');
   const a = k.perMail('A');
   assert.deepEqual(a.mails.map((m) => m.titel), ['Van A']);
@@ -45,7 +45,7 @@ test('een zaak ziet alleen haar eigen mails, zonder bericht-ids', () => {
 
 test('lezen schrijft niets', () => {
   const { k, saves } = maak();
-  k.registreer('A', 'v1', ['m1'], 'x');
+  k.telMail('A', 'v1', ['m1'], 'x');
   const voor = saves();
   k.perMail('A'); k.perMail('B');
   assert.equal(saves(), voor);
@@ -54,7 +54,7 @@ test('lezen schrijft niets', () => {
 test('de oudste mails vallen weg, en hun berichten tellen dan niet meer', () => {
   const { k, db } = maak();
   for (let i = 0; i < 201; i++) {
-    k.registreer('A', 'v' + i, ['m' + i], 't' + i);
+    k.telMail('A', 'v' + i, ['m' + i], 't' + i);
     db.data.marketingkliks.A['v' + i].op = new Date(Date.UTC(2026, 0, 1) + i * 1000).toISOString();
   }
   const r = k.perMail('A');
@@ -67,7 +67,7 @@ test('de oudste mails vallen weg, en hun berichten tellen dan niet meer', () => 
 
 test('het aantal links per mail is begrensd; bestaande links tellen door', () => {
   const { k } = maak();
-  k.registreer('A', 'v1', ['m1'], 'x');
+  k.telMail('A', 'v1', ['m1'], 'x');
   for (let i = 0; i < 45; i++) k.klik('m1', 'https://l' + i + '.example/');
   k.klik('m1', 'https://l0.example/');
   const m = k.perMail('A').mails[0];

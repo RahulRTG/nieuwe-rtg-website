@@ -75,6 +75,11 @@ module.exports = sctx => {
   });
   app.post('/api/bedrijf/ondernemen/kassaldo', async (req, res) => {
     res.set('Cache-Control', 'private, no-store');
+    // Weiger ontbrekende toegang vóór opslagwerk. Deze afzonderlijke check
+    // telt geen quotum; geld vraagt ook geen schrijvende inzageregistratie.
+    // Het originele verzoek behoudt de volledige poort binnen de commit.
+    const vooraf = Object.assign(Object.create(Object.getPrototypeOf(req)), req, { geenQuotum: true });
+    if (!werkPoort(vooraf, res, 'geld')) return;
     if (productie()) {
       if (!productieIdentiteit?.productie || typeof kern.concernWerk?.metBetaalBeleid !== 'function')
         return res.status(503).json({ error: 'De actuele zakelijke collectiecommit is niet beschikbaar.' });

@@ -186,7 +186,7 @@ test('SQLite: een levende collectie zonder tekst gooit COLLECTIE_TYPE in de stri
         try { p.bewerkCollectie(sleutel, werk); } catch (e) { fout = { code: e.code, bericht: e.message }; }
         finally { delete Object.prototype.toJSON; delete Object.prototype.proef; }
         assert.deepEqual(fout, vorm === 'getypeerde poort' && waar === 'geerfde waarde'
-          ? { code: 'COLLECTIE_CONTRACT', bericht: 'Ongeldige collectienaam of type; gebruik lijst of kaart.' }
+          ? { code: 'COLLECTIE_CONTRACT', bericht: 'Ongeldige collectienaam of type; gebruik lijst, kaart of teller.' }
           : { code: 'COLLECTIE_TYPE', bericht: 'De collectie proef is niet als tekst te bewaren.' });
         assert.deepEqual(stand(), voor, 'rij en versie blijven staan');
       });

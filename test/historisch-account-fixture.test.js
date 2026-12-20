@@ -241,11 +241,13 @@ if (process.argv[2] === KIND) {
     // Alleen schedulinginstrumentatie: beide wrappers gebruiken de echte fs-
     // operatie en veranderen geen resultaat. Een apart proces doet de echte
     // SQLite-commit; de helper zelf krijgt geen hook of verruimd contract.
+    // De helper geeft de echte map door; os.tmpdir kan via een symlink lopen.
+    const bron = path.join(fs.realpathSync(map), 'store.db');
     fs.writeFileSync(preload, `
       const fs = require('node:fs'), path = require('node:path');
       const { spawnSync } = require('node:child_process');
       const { createHash } = require('node:crypto');
-      const bron = ${JSON.stringify(path.join(map, 'store.db'))};
+      const bron = ${JSON.stringify(bron)};
       const grens = ${JSON.stringify(grens)};
       let gedaan = false;
       function wissel() {

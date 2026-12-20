@@ -110,5 +110,40 @@ app.post('/api/supplier/salon/poll', supplierAuth, (req, res) => {
   res.json({ ok: true, postId: post.id });
 });
 
-  return { plaats };
+  /* VOOR DE MARKETINGBALIE (../marketing-studio.js), hier omdat dit de deur naar
+     de Salon-posts en de PR-klok is:
+     - `posts` leest; `geplandVan` leest de geplande campagnes van de zaak;
+     - `planPost` zet een goedgekeurde post op de PR-klok van ../prplus.js, die
+       hem op zijn moment plaatst (dezelfde vorm als /api/supplier/pr/plan);
+     - `antwoordOnder` zet het antwoord van de zaak onder een reactie die de
+       aanroeper aanwijst (`vind`), als de zaak daar nog niet antwoordde. */
+  const posts = () => (Array.isArray(db.data.posts) ? db.data.posts : []);
+  const geplandVan = (code) => (db.data.campagnes && db.data.campagnes[code]) || [];
+  function planPost(supplier, actor, { text, photo, op, balie }) {
+    if (!db.data.campagnes) db.data.campagnes = {};
+    const lijst = (db.data.campagnes[supplier.code] = db.data.campagnes[supplier.code] || []);
+    if (lijst.filter((c) => c.status === 'gepland').length >= 20) return { error: 'er staan al 20 Salon-posts gepland' };
+    lijst.push({ id: require('crypto').randomBytes(4).toString('hex'), soort: 'post', tekst: String(text || '').slice(0, LENGTE),
+      titel: null, geldigTot: null, photoIndex: null, photo: photo || null, publiceerOp: op, status: 'gepland',
+      door: (actor && actor.name) || 'manager', at: new Date().toISOString(), balie: balie || null });
+    save();
+    logActivity(supplier.code, actor, 'plande via de marketingbalie een Salon-post voor ' + op.slice(0, 16).replace('T', ' '));
+    return { ok: true };
+  }
+  function antwoordOnder(supplier, postId, vind, tekst, sleutel) {
+    const p = posts().find((x) => x.partnerCode === supplier.code && String(x.id) === String(postId));
+    const lijst = (p && Array.isArray(p.comments)) ? p.comments : [];
+    const c = lijst.find((x) => !x.zaak && vind(x));
+    if (!c) return { error: 'de reactie staat er niet meer' };
+    if (lijst.some((x) => x.zaak === supplier.code && x.antwoordOp === sleutel)) return { error: 'de zaak heeft hier al op geantwoord' };
+    let id = Date.now();
+    while (lijst.some((x) => x.id === id)) id++;
+    // `op` nest het antwoord onder de reactie; een oude reactie zonder id krijgt het eronder als gewone reactie
+    lijst.push({ id, who: supplier.name, zaak: supplier.code, tier: 'partner', text: tekst, lang: 'nl',
+      at: new Date().toISOString(), op: c.id != null ? c.id : null, antwoordOp: sleutel, noemt: [] });
+    save();
+    return { ok: true, reactie: c };
+  }
+
+  return { plaats, posts, geplandVan, planPost, antwoordOnder };
 };

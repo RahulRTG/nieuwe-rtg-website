@@ -14,11 +14,14 @@
 'use strict';
 
 module.exports = (kern, marketing, uitgangen, deuren) => {
-  const { db, save, managerOnly, findSupplier, crypto } = kern;
+  const { db, save, managerOnly, findSupplier } = kern;
   const { keur } = require('../../kern/veilig');
   const { reactieSleutel } = require('../../kern/marketing/studio');
   const aanmelding = require('../../kern/marketing/aanmelding')({ db, save });
-  const posts = () => (Array.isArray(db.data.posts) ? db.data.posts : []);
+  /* De Salon-deur (./salon/publiceren.js): posts lezen, de PR-klok vullen, en
+     een antwoord onder een reactie zetten. Hier wordt db.data niet aangeraakt. */
+  const salonPost = (deuren && deuren.salon) || null;
+  const posts = () => (salonPost ? salonPost.posts() : []);
   const zaak = (code) => findSupplier(code) || null;
   const studio = require('../../kern/marketing/studio')({ dossier: marketing.dossier, balie: marketing.balie, bron: {
     db: () => db,
@@ -30,11 +33,10 @@ module.exports = (kern, marketing, uitgangen, deuren) => {
     aangemeld: (code) => aanmelding.aangemeld(code),
     fotos: (code) => { const s = zaak(code); return (s && Array.isArray(s.photos)) ? s.photos : []; },
     naam: (code) => { const s = zaak(code); return s ? s.name : null; },
-    campagnes: (code) => (db.data.campagnes && db.data.campagnes[code]) || [],
+    campagnes: (code) => (salonPost ? salonPost.geplandVan(code) : []),
     sitePlan: (code) => ((kern.zaakKanalen.vindbaarheid(code) || {}).site || {}).plan || null
   } });
 
-  const salonPost = (deuren && deuren.salon) || null;
   const nuSalon = uitgangen.salon;
   const tekstMetBeeld = (v) => v.concept + (v.beeld && v.beeld.naam ? '\n\nBeeld: Uit De Salon · ' + v.beeld.naam : '');
   uitgangen.salon = (code, v, aanroep) => {
@@ -50,33 +52,22 @@ module.exports = (kern, marketing, uitgangen, deuren) => {
       const r = salonPost.plaats(z, aanroep.actor, { text: tekstMetBeeld(v), photo: v.beeld.src });
       return r.error ? { error: r.error } : { ok: true, uitkomst: 'geplaatst op De Salon, met beeld', verwijzing: { soort: 'salon', id: r.postId } };
     }
-    if (!db.data.campagnes) db.data.campagnes = {};
-    const lijst = (db.data.campagnes[code] = db.data.campagnes[code] || []);
-    if (lijst.filter((c) => c.status === 'gepland').length >= 20) return { error: 'er staan al 20 Salon-posts gepland' };
     const op = new Date(t).toISOString();
-    lijst.push({ id: crypto.randomBytes(4).toString('hex'), soort: 'post', tekst: tekstMetBeeld(v).slice(0, 600), titel: null,
-      geldigTot: null, photoIndex: null, photo: v.beeld ? v.beeld.src : null, publiceerOp: op, status: 'gepland',
-      door: (aanroep.actor && aanroep.actor.name) || 'manager', at: new Date().toISOString(), balie: v.id });
-    save();
-    return { ok: true, uitkomst: 'ingepland op De Salon voor ' + op.slice(0, 16).replace('T', ' ') + ' (UTC)' };
+    const r = salonPost.planPost(z, aanroep.actor, { text: tekstMetBeeld(v), photo: v.beeld ? v.beeld.src : null, op, balie: v.id });
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'ingepland op De Salon voor ' + op.slice(0, 16).replace('T', ' ') + ' (UTC)' };
   };
 
   uitgangen.salonreacties = (code, v, aanroep) => {
-    const [postId, reactieId] = String((v.reactie || {}).id || '').split(':');
-    const p = posts().find((x) => x.partnerCode === code && String(x.id) === postId);
-    const lijst = (p && Array.isArray(p.comments)) ? p.comments : [];
-    const c = lijst.find((x) => !x.zaak && reactieSleutel(x) === reactieId);
-    if (!c) return { error: 'de reactie staat er niet meer' };
-    if (lijst.some((x) => x.zaak === code && x.antwoordOp === reactieId)) return { error: 'de zaak heeft hier al op geantwoord' };
+    const [postId, sleutel] = String((v.reactie || {}).id || '').split(':');
+    const z = (aanroep && aanroep.supplier) || zaak(code);
+    if (!z || z.code !== code || !salonPost) return { error: 'de zaak van dit voorstel is niet bekend' };
     const tekst = String(v.concept || '').trim().slice(0, 300);
     const k = keur(tekst);
     if (!k.ok) return { error: k.reden };
-    let id = Date.now();
-    while (lijst.some((x) => x.id === id)) id++;
-    const z = (aanroep && aanroep.supplier) || zaak(code);
-    lijst.push({ id, who: (z && z.name) || code, zaak: code, tier: 'partner', text: tekst, lang: 'nl', at: new Date().toISOString(), op: c.id != null ? c.id : null, antwoordOp: reactieId, noemt: [] });
-    save();
-    try { if (c.key && typeof kern.notify === 'function') kern.notify(c.key, { title: 'De Salon', body: ((z && z.name) || 'Een zaak') + ' antwoordde op je reactie.' }); } catch (e) {}
+    const r = salonPost.antwoordOnder(z, postId, (x) => reactieSleutel(x) === sleutel, tekst, sleutel);
+    if (r.error) return { error: r.error };
+    const c = r.reactie;
+    try { if (c.key && typeof kern.notify === 'function') kern.notify(c.key, { title: 'De Salon', body: z.name + ' antwoordde op je reactie.' }); } catch (e) {}
     return { ok: true, uitkomst: 'als antwoord onder de reactie van ' + (c.who || 'het lid') + ' gezet' };
   };
 

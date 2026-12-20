@@ -233,6 +233,16 @@ function argsVan(opdracht) {
   if (i < 0) i = (w[0] === 'npm' && w[1] === 'run') ? 2 : 0;
   return w.slice(i + 1).filter(x => x !== '--');
 }
+/* DE ARGUMENTEN VAN DE VORM. Een npm-script lost op tot zijn eigen tekst, en wat
+   de opdracht er zelf achter zet (`npm run desktop:controle -- --width 390`)
+   staat daar niet in. Zonder die woorden waren 1440 en 390 hier een vorm, en
+   heette de tweede "staat er al" terwijl hij nooit draaide. */
+function vormArgs(opdracht, opgelost) {
+  if (!opgelost || opgelost === opdracht) return argsVan(opdracht);
+  const w = woorden(opdracht);
+  const eigen = w[0] !== 'npm' ? [] : w.slice(w[1] === 'run' ? 3 : 2);
+  return argsVan(opgelost).concat(eigen.filter(x => x !== '--'));
+}
 
 /* Waar `--alleen=` en `--zonder=` op mogen wijzen: de naam, het doel of de
    STAP. Dat laatste is nodig omdat twee poorten hetzelfde doel kunnen hebben en
@@ -349,7 +359,7 @@ function lokaleVorm(gat, oordeel) {
     opdracht = 'node ' + path.posix.relative(gat.werkmap || '', gat.doel);
     herleid = true;
   }
-  const vorm = (gat.doel || opdracht) + '|' + argsVan(herleid ? opdracht : (gat.opgelost || opdracht)).join(' ') +
+  const vorm = (gat.doel || opdracht) + '|' + (herleid ? argsVan(opdracht) : vormArgs(opdracht, gat.opgelost)).join(' ') +
     '|' + JSON.stringify(W.stapOmgeving(gat)) + '|' + (gat.werkmap || '');
   return { opdracht, herleid, vorm };
 }

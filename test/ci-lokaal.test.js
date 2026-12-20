@@ -401,6 +401,22 @@ test('een dubbel telt alleen lokaal als zijn tweeling hier draait', () => {
   }
 });
 
+/* DE ARGUMENTEN NA `--` HOREN BIJ DE VORM. `npm run desktop:controle -- --width
+   390` lost op tot `node scripts/desktop-audit.js`, en de vorm las alleen die
+   opgeloste tekst. Dan waren de breedtes 1440 en 390 een vorm, en heette de
+   tweede "staat er al" terwijl hij hier nooit draaide. */
+test('twee npm-opdrachten die alleen na -- verschillen, zijn twee handelingen', () => {
+  const map = fixtureMap({ 'b.yml': ['on:', '  pull_request:', 'jobs:', '  b:', '    steps:',
+    '      - run: npm run desktop:controle -- --width 1440',
+    '      - run: npm run desktop:controle -- --width 390',
+    '      - run: node scripts/desktop-audit.js --width 390'] });
+  try {
+    const rijen = lokaal.plan({ map, gedekt: new Set(), register: false });
+    assert.deepEqual(rijen.map(r => [r.gat.regel, r.stand, r.waarom]),
+      [[6, 'draait', null], [7, 'draait', null], [8, 'dubbel', 'zelfde vorm als b.yml:7']]);
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});
+
 /* Een job is een reeks: in ronde.yml leest `wekkers:vast` het register dat
    `activering:vast` net schreef. Het plan sorteerde alleen op de duur van de
    vorige ronde, en dan draait de snelle lezer voor zijn producent. Tussen de

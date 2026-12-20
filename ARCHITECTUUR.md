@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5660 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5661 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,13 +18,13 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5660 |
-| servermodules (`server/**/*.js`) | 5165 |
+| API-endpoints | 5661 |
+| servermodules (`server/**/*.js`) | 5167 |
 | routebestanden (`server/routes/**`) | 696 |
-| kernmodules (`server/kern/**`) | 3253 |
+| kernmodules (`server/kern/**`) | 3254 |
 | schermen (`public/**/*.html`) | 329 |
 | gedeelde browsermodules (`public/shared/*.js`) | 483 |
-| toetsbestanden (`test/*.test.js`) | 3039 |
+| toetsbestanden (`test/*.test.js`) | 3040 |
 | schermtoetsen (`test/*.e2e.js`) | 520 |
 
 ## 2. De weg van een verzoek
@@ -132,7 +132,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
 | `member` | 781 | 82 | 15 | 330 |
-| `supplier` | 671 | 145 | 5 | 262 |
+| `supplier` | 672 | 145 | 5 | 262 |
 | `office` | 100 | 22 | 3 | 93 |
 | `staff` | 27 | 10 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 41 |

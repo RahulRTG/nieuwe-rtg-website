@@ -1,6 +1,6 @@
 {
   "soort": "afgeleide onderzoeksbijlage; geen completion-register",
-  "gemetenOp": "2026-12-20T10:26:28.241Z",
+  "gemetenOp": "2026-12-20T10:43:11.096Z",
   "broninventaris": {
     "bron": "scripts/lib/schermbronnen.js",
     "soort": "fysieke-html-bronnen",
@@ -255,9 +255,9 @@
       }
     ]
   },
-  "commit": "54f558b8dbdcdc9f33280b77a5a76ca5a5d34837",
+  "commit": "5c0f30ed1b2c42121c2c7cbb74e6a7e8fd021765",
   "branch": "claude/eloquent-ritchie-i32thw",
-  "werkboom": " M BEWIJS.md\n M CONTROLS.json\n M EXECUTION_MAP.json\n M MUTATIECONTRACT.json\n M MUTATIEINVENTARIS.json\n M ROUTEBRON.json\n M SCHERMFUNCTIE.json\n",
+  "werkboom": " M ARCHITECTUUR.md\n M BEWIJS.md\n M CAPABILITEIT.json\n M CODE.md\n M COMMERCE.json\n M CONTROLS.json\n M EXECUTION_MAP.json\n M FUNCTIES.md\n M HANDELINGSKLASSE.json\n M LOOP-FABRIC-COVERAGE.json\n M LOOP-FABRIC-EXECUTION-MATRIX.json\n M MAGNAATLAB.json\n M MUTATIECONTRACT.json\n M MUTATIEINVENTARIS.json\n M MUTATIESEMANTIEK.json\n M OBJECTMODEL.json\n M ROUTEBRON.json\n M SCHERMFUNCTIE.json\n M SEMANTIEK.json\n",
   "grens": [
     "Alle Git-gevolgde en niet-genegeerde lokale bestanden; geheime/runtime/genegeerde bestanden bewust buiten scope.",
     "100% bestandsdekking is geen 100% toestand-, functie-, visuele of beveiligingsdekking.",
@@ -267,7 +267,7 @@
     "Geen productwijzigingen, consolidatiebesluiten, verwijderingen of deployment in deze ronde."
   ],
   "telling": {
-    "bestanden": 12738,
+    "bestanden": 12741,
     "html": 365,
     "publiekeHtml": 331,
     "appsHtml": 317,
@@ -280,7 +280,7 @@
     "uniekeCatalogusPaden": 122,
     "capabilities": 305,
     "openOordelen": 8,
-    "routerPaden": 5638,
+    "routerPaden": 5639,
     "zonderEigenaarApps": 0
   },
   "aansluiting": {
@@ -324,7 +324,7 @@
     "catalogusZonderBestand": [],
     "experienceZonderBestand": []
   },
-  "manifestHash": "4d00159d3f6e5f126dd6499d7a342eac0f2f01465b756e2bb81245b735233be2",
+  "manifestHash": "0f7cbe5f06196fc6311787e090dcb739f223d101c3699da8ac20ffa720407af2",
   "manifest": [
     {
       "bestand": ".claude/hooks/session-start.sh",
@@ -635,7 +635,7 @@
     {
       "bestand": "ARCHITECTUUR.md",
       "bytes": 7352,
-      "sha256": "966d3c3c3dbef6ecefe8dcf870ccd6285469a821fc83224e3ca913943b29306a",
+      "sha256": "72cbd65cfe061ef29e887a58cbe7c2f4818f5de7512865cedf96608f9caf1f26",
       "groep": "(root)"
     },
     {
@@ -736,8 +736,8 @@
     },
     {
       "bestand": "BEWIJS.md",
-      "bytes": 744153,
-      "sha256": "e0c9ed02d398fc4142dbb84beb84dcc102e4e6bff864dd502178f0c44e3fa7f0",
+      "bytes": 744433,
+      "sha256": "71d708a17cc3f2dcc7c7e89a569490a7a121b3f226ac1e9562f26541edee7b50",
       "groep": "(root)"
     },
     {
@@ -797,7 +797,7 @@
     {
       "bestand": "CAPABILITEIT.json",
       "bytes": 7875,
-      "sha256": "def39d1800d4b4226fafe284b0da20b4e094f91084c4d7bc1fca1d5f510fa28d",
+      "sha256": "e7075d653b03e8c4870d44192c53b009c34819ce10a19597b117469309e95a13",
       "groep": "(root)"
     },
     {
@@ -839,7 +839,7 @@
     {
       "bestand": "CODE.md",
       "bytes": 54763,
-      "sha256": "4d9ec7e9015be0d6b46ea57e7f5a4deb0168b321725f03ae51fe5360440becc9",
+      "sha256": "e1c3a09c4b77add1365390262e69a594f2b6f80438008701d2ff0aeb927242bf",
       "groep": "(root)"
     },
     {
@@ -857,7 +857,7 @@
     {
       "bestand": "COMMERCE.json",
       "bytes": 72356,
-      "sha256": "bb353b850b28a36c383005d74486a6ce525f03e14041d53164cdb827e34f68a9",
+      "sha256": "1c880157b6fa818378f10a35636119ae7cc86db1f19dc3c95839620dd07ba40f",
       "groep": "(root)"
     },
     {
@@ -953,7 +953,7 @@
     {
       "bestand": "CONTROLS.json",
       "bytes": 18103,
-      "sha256": "83f0fdefd4bd51878de3e208cd5344467b8680e46a949e24ef3e6892a8e0bd75",
+      "sha256": "3789ba6eab1c50aabbc559b24f0a36c2261e3fcc8bdce56bcff5779cac8f0144",
       "groep": "(root)"
     },
     {
@@ -1030,8 +1030,8 @@
     },
     {
       "bestand": "DOORBELASTING.json",
-      "bytes": 19453,
-      "sha256": "0f1d6f71a97540a0bcce07bf771c81a89002ab7dff3eff6463d94c3682fd5952",
+      "bytes": 19454,
+      "sha256": "0a8868901b6392958d5b918b0538fd9b1472e7748cf545d21e4b1c5826916d1b",
       "groep": "(root)"
     },
     {
@@ -1126,8 +1126,8 @@
     },
     {
       "bestand": "EXECUTION_MAP.json",
-      "bytes": 2520714,
-      "sha256": "6d42c18ffb5f5bec1d943cbf146db57a8d4151dbadf935550c14fb3d6ac346d3",
+      "bytes": 2521157,
+      "sha256": "4c783f8ae1743b9d423d1138395351038545b1fd5b49065d178d19edfe57865b",
       "groep": "(root)"
     },
     {
@@ -1139,7 +1139,7 @@
     {
       "bestand": "EXPERIENCEWERKT.json",
       "bytes": 2706619,
-      "sha256": "fc9daa68588f5a1815c1faf6930eabee8802ae166b6cee9a3f143b9abbe7d545",
+      "sha256": "794bb1fe67b22b067e6a57fead311312baec8f2a966141e8d8e0d03236dee455",
       "groep": "(root)"
     },
     {
@@ -1187,7 +1187,7 @@
     {
       "bestand": "FUNCTIES.md",
       "bytes": 71402,
-      "sha256": "938f65ee856ea44af54acd422bb7c803e3b4bcdaf5f41d8362149258308c5e19",
+      "sha256": "6ad93bebeb08160fa0ecb0d0023157e24a59174a7bf3b220bf5d369ee72cfae4",
       "groep": "(root)"
     },
     {
@@ -1325,7 +1325,7 @@
     {
       "bestand": "HANDELINGSKLASSE.json",
       "bytes": 862,
-      "sha256": "444b0e3594da711ca018e280bb5fcf2da611ee71ce8d0fda59fb7714d3839f5b",
+      "sha256": "468a016462ea1fc762ac92033c7f0569cbafc0aa89d42dd2634365c8520e3cd1",
       "groep": "(root)"
     },
     {
@@ -1685,7 +1685,7 @@
     {
       "bestand": "LOOP-FABRIC-COVERAGE.json",
       "bytes": 1126893,
-      "sha256": "abc53939ae1d6f149e6c7a2ae31a2eb831d20e8bee5d59f74876348cd2fa3cc2",
+      "sha256": "fc8066c0fe524b5003e67772e4d7a4aaee22988298616b938fabc7719205efaa",
       "groep": "(root)"
     },
     {
@@ -1697,7 +1697,7 @@
     {
       "bestand": "LOOP-FABRIC-EXECUTION-MATRIX.json",
       "bytes": 23440,
-      "sha256": "97d2dc0b64548a2da14c851e5fd68afbfbaddb93709bf412f7a2d637188ad619",
+      "sha256": "1bd8a7ae6c64bcaaccec3278f4e1b3c8c43985174b48976df3f769a4151df123",
       "groep": "(root)"
     },
     {
@@ -1757,7 +1757,7 @@
     {
       "bestand": "MAGNAATLAB.json",
       "bytes": 6553,
-      "sha256": "6230b6b2c7dc8abeb06a8aecf361d94398d9fb06cae89d74a351b06d141fec7f",
+      "sha256": "d0871338122e4a7aa9ad28ce61ed4c8bdf8ccc806e5023db5d0b11b9720818d7",
       "groep": "(root)"
     },
     {
@@ -1780,8 +1780,8 @@
     },
     {
       "bestand": "MARKETING.md",
-      "bytes": 31841,
-      "sha256": "d6956a788b61d32292af1bf0f5aa21e815744985e7cb33685547bbfc9c52311e",
+      "bytes": 32885,
+      "sha256": "8de3ccf7fc0ac8874fcf6212f072e792faf3c454d6015bac21bb9af6316689ba",
       "groep": "(root)"
     },
     {
@@ -1900,8 +1900,8 @@
     },
     {
       "bestand": "MUTATIECONTRACT.json",
-      "bytes": 3436473,
-      "sha256": "3ac4a698f7b5baaec82ab8b917c1408cd977f3f2af278e3b2df7e9fa5279d408",
+      "bytes": 3436992,
+      "sha256": "41ed8d7ecba0ec1d9ffe600779ce0d837b63845ec56d57f7b7909b118c9a9c10",
       "groep": "(root)"
     },
     {
@@ -1913,19 +1913,19 @@
     {
       "bestand": "MUTATIEINVENTARIS.json",
       "bytes": 1286,
-      "sha256": "eeb82083d8fbbf99bfdd94f976184cb2a97d3b2eb4e126d8d2bc77ea783a7a4e",
+      "sha256": "0152a8877d23cad5a44031ecd962453e9ecc554b37e1cd5201344f0989f56cb4",
       "groep": "(root)"
     },
     {
       "bestand": "MUTATIES.json",
-      "bytes": 740313,
-      "sha256": "620e398850e7aec09189c9d840cdbe03b59e3400441c19dc46db62dd878bcb95",
+      "bytes": 740529,
+      "sha256": "4bcc9d96fc3c35d6f149541f2a37e1939b372df784ea8a5f7fcab4a6781ab8d0",
       "groep": "(root)"
     },
     {
       "bestand": "MUTATIESEMANTIEK.json",
       "bytes": 28653,
-      "sha256": "5bba88df17971bd31c54934953914e168e2e8b1c21b507ba421084dd3d353fd8",
+      "sha256": "83e9cfe058afa5e78606e9cd6bfeee6724fb19d496dd9b64156b798cfbc4657f",
       "groep": "(root)"
     },
     {
@@ -1979,7 +1979,7 @@
     {
       "bestand": "OBJECTMODEL.json",
       "bytes": 24094,
-      "sha256": "0ca1030e6a1c7b3907f7e5b8e1873fd2f5d0e0f5cac37031a2ab8acc995e801e",
+      "sha256": "8f183e0958b81c5532ebbba654bfe77d974ad5d95e179531462272d8a0958580",
       "groep": "(root)"
     },
     {
@@ -2308,8 +2308,8 @@
     },
     {
       "bestand": "ROUTEBRON.json",
-      "bytes": 1283863,
-      "sha256": "74d8837c58bfb0a5dea43081acb55d6ed749916174833d620c67ca2d695278d3",
+      "bytes": 1284173,
+      "sha256": "cf3b88f4d7462bf80f38dc7e6c0de6b4fec8d491dac052c908fc93167213ec9d",
       "groep": "(root)"
     },
     {
@@ -2441,7 +2441,7 @@
     {
       "bestand": "SCHERMFUNCTIE.json",
       "bytes": 478741,
-      "sha256": "a99d0adbd01f325db4ebbd1a190b857ae811bf22aa7740c6bc1eab5ffbb72da2",
+      "sha256": "b7367acc0764f132095a35bfe76c9c9ba41a1a22b936c3812532906a033f210b",
       "groep": "(root)"
     },
     {
@@ -2501,7 +2501,7 @@
     {
       "bestand": "SEMANTIEK.json",
       "bytes": 81826,
-      "sha256": "252ba88b3267e5548ae2f6261c7a0de7769e3e3c5b4b338e91e6ff78cb79701e",
+      "sha256": "166ea0902114f2a01d1d9a3d995e9279645614f861a7191cffb1b97a96f12003",
       "groep": "(root)"
     },
     {
@@ -7714,20 +7714,20 @@
     },
     {
       "bestand": "public/apps/leverancier-marketing-deel2.js",
-      "bytes": 7558,
-      "sha256": "8ed0e44933ab387d4155642711b6538bcebc2c9a50a3d78d2bb42d2746dbfbe4",
+      "bytes": 8455,
+      "sha256": "9878634f6ecaabcd571021e25f1fd0a2f10cfc19a947359930821ee1503da0be",
       "groep": "public"
     },
     {
       "bestand": "public/apps/leverancier-marketing.html",
-      "bytes": 8889,
-      "sha256": "183a012aea8e61713abf175dbe2500c2cbac466ad4b0cbc3e1e4cc856c618a4c",
+      "bytes": 9612,
+      "sha256": "3027c43bda9fddeac4d3a9138fea872441aea200f021a9e9bcbcf9ce35a026ba",
       "groep": "public"
     },
     {
       "bestand": "public/apps/leverancier-marketing.js",
-      "bytes": 9947,
-      "sha256": "dd6799d32b2cd9fd7ed71d2aeed2e028fbee2f1dd5fa962a28484e67dd02e1d9",
+      "bytes": 9983,
+      "sha256": "6df0c1dee62bd9527df55b6bda60b9448b4d296c5cdc7c9cf5e85019a9aab6d4",
       "groep": "public"
     },
     {
@@ -36538,8 +36538,8 @@
     },
     {
       "bestand": "server/kern/marketing/balie.js",
-      "bytes": 8408,
-      "sha256": "7e82b152eb1637a3788a9a5bd1f67acd8e75ed8d9751041fc558af4515d95b8c",
+      "bytes": 8966,
+      "sha256": "215082c9c489f482566ef6a57c5771db9e7cc98eecd7af5d15e75e31e2388a97",
       "groep": "server"
     },
     {
@@ -36562,14 +36562,14 @@
     },
     {
       "bestand": "server/kern/marketing/hergebruik.js",
-      "bytes": 6150,
-      "sha256": "830b69d2b6c82431f78c5d18c970e872ebabb6b027d67c7f45ac179e88764e9e",
+      "bytes": 6179,
+      "sha256": "49448024b0c3ebaf6ec264ca6205b3410644f39c319b3b21ef426dc420958b7e",
       "groep": "server"
     },
     {
       "bestand": "server/kern/marketing/index.js",
-      "bytes": 2562,
-      "sha256": "3d2fa90d4586dc1cb8dd8caeb1c636ac3d2020d8badf52c0bddebf8579be4f5d",
+      "bytes": 2769,
+      "sha256": "75bbe499434e1ce2b6345f162cf86e1eb9fd2ac878da5a891f41fb278a0ded98",
       "groep": "server"
     },
     {
@@ -36585,6 +36585,12 @@
       "groep": "server"
     },
     {
+      "bestand": "server/kern/marketing/support.js",
+      "bytes": 3180,
+      "sha256": "d941193e98f786e482e6b678a292ecb50b996f39e19f4fa7f68982da667e3ddb",
+      "groep": "server"
+    },
+    {
       "bestand": "server/kern/marketing/vindbaar.js",
       "bytes": 5889,
       "sha256": "3360965558d5ccfb1818bf21d641edd96f9db98b225dc83f4bd31310163b1515",
@@ -36592,8 +36598,8 @@
     },
     {
       "bestand": "server/kern/marketing/vorm.js",
-      "bytes": 5706,
-      "sha256": "f8b7c747b2bf3591a3e1eb76495f93ca040b00d0c6ec2cd6f9dd1dfb4bda5805",
+      "bytes": 5925,
+      "sha256": "c28a45f1e79de5d8597a243f0ad5095f31cf197f9d37ad375b91bf3d17b64644",
       "groep": "server"
     },
     {
@@ -46018,8 +46024,8 @@
     },
     {
       "bestand": "server/lib/idemsleutels-marketing.js",
-      "bytes": 2933,
-      "sha256": "301245322c82a4e2c5ef57b0f9ea9fd5f216e348090262727e1a4424949df1d4",
+      "bytes": 3164,
+      "sha256": "93ef493c621902efc951a8f84008ce01115934c385378b02e7d9021864a313e1",
       "groep": "server"
     },
     {
@@ -46750,8 +46756,8 @@
     },
     {
       "bestand": "server/lib/mutatiecontracten-finance.js",
-      "bytes": 2215,
-      "sha256": "f814167088625ac5ed1a0630d5bb893cf201b3423695df463abc12e284ed45bd",
+      "bytes": 3090,
+      "sha256": "ff488acd9800e9820af1114e81e07a851c3efeff885ca85d0c818341ae2943c8",
       "groep": "server"
     },
     {
@@ -48417,9 +48423,15 @@
       "groep": "server"
     },
     {
+      "bestand": "server/opzet/kanalentoegang-afdelingen.js",
+      "bytes": 3428,
+      "sha256": "3442ea2ecfad72ecee78779a9b8dc6d07ca1aab00b2b9b70c359053c73929079",
+      "groep": "server"
+    },
+    {
       "bestand": "server/opzet/kanalentoegang.js",
-      "bytes": 8657,
-      "sha256": "949eb917140b35f0f56626ba1461c1c2950318824115ce4cb4c66b6d5f4f64a3",
+      "bytes": 7355,
+      "sha256": "72b7919d2150bdb61e9baccbc8e6a8c4870de1bddf7c1968eef9f547699e4d32",
       "groep": "server"
     },
     {
@@ -48862,8 +48874,8 @@
     },
     {
       "bestand": "server/opzet/routetoegang.js",
-      "bytes": 3583,
-      "sha256": "40208dfea567ff871e13ae225103f23f2a2f70453dd9a44e1cb69e2adeaf6fcc",
+      "bytes": 3687,
+      "sha256": "44c6c068ebe3f1529c1332d2ea06a60db559a5f2e3e20e5c4ecddd0505772d1f",
       "groep": "server"
     },
     {
@@ -52678,14 +52690,14 @@
     },
     {
       "bestand": "server/routes/supplier/marketing-uitgangen.js",
-      "bytes": 6546,
-      "sha256": "a27429a2094c2721ae2336b04fe53a31fd1618743b26c8e36b81d2eec3e837fd",
+      "bytes": 7226,
+      "sha256": "ebc9b146bb6cf4560a5c1c891789a57fcae817ad2870371f04e262ad9c876c2b",
       "groep": "server"
     },
     {
       "bestand": "server/routes/supplier/marketing.js",
-      "bytes": 5906,
-      "sha256": "f4b5e45a97667f6039cc4dd1b1aee38cf158ead3adb4e0a8448d40359bbf344b",
+      "bytes": 6342,
+      "sha256": "42e8b6246707e16c2c7a7a7f7c0ea3d337bac051dc99b741c74c68e0c62fb5c9",
       "groep": "server"
     },
     {
@@ -64012,8 +64024,8 @@
     },
     {
       "bestand": "test/leverancier-marketing-ds.e2e.js",
-      "bytes": 9939,
-      "sha256": "fc230559387e33d85439338653808ab19478d27cfc9791caae355feff98634bf",
+      "bytes": 10478,
+      "sha256": "cfa21a21d2d31c617ec54e636ec5752ee7adb6c55af8af59e5409eda8d6bbf78",
       "groep": "test"
     },
     {
@@ -65548,8 +65560,8 @@
     },
     {
       "bestand": "test/marketing-finance.test.js",
-      "bytes": 8328,
-      "sha256": "f51cdd0ecb87eebb80adb0756533a2f49fc5e2811b086821bf42e532930a60bd",
+      "bytes": 8340,
+      "sha256": "6b8871faaf422bcce7bc8f2eebf5ec570f33085c808bbd08a642820dfab35fed",
       "groep": "test"
     },
     {
@@ -65572,8 +65584,14 @@
     },
     {
       "bestand": "test/marketing-routes.test.js",
-      "bytes": 12081,
-      "sha256": "0f66f2b21a88db8e2183c714a34461c448b01898136d2dbe2171283912d4823f",
+      "bytes": 15159,
+      "sha256": "96e79d27c7ab09dc0c836400ec6bdd7f1d26675c2dfef509d41c92da2cfa5a92",
+      "groep": "test"
+    },
+    {
+      "bestand": "test/marketing-support.test.js",
+      "bytes": 6143,
+      "sha256": "6aba4440b148320a02cc6a31ee4ba20809572d5ca9ef064558345c51778a780d",
       "groep": "test"
     },
     {
@@ -76762,7 +76780,7 @@
     },
     "(root)": {
       "bestanden": 423,
-      "bytes": 105422615
+      "bytes": 105425428
     },
     ".evidence": {
       "bestanden": 1,
@@ -76822,7 +76840,7 @@
     },
     "public": {
       "bestanden": 2333,
-      "bytes": 58569270
+      "bytes": 58570926
     },
     "screenshots": {
       "bestanden": 3,
@@ -76833,16 +76851,16 @@
       "bytes": 11806695
     },
     "server": {
-      "bestanden": 5177,
-      "bytes": 29263735
+      "bestanden": 5179,
+      "bytes": 29272380
     },
     "storeapps": {
       "bestanden": 16,
       "bytes": 57175
     },
     "test": {
-      "bestanden": 3686,
-      "bytes": 34358265
+      "bestanden": 3687,
+      "bytes": 34368037
     }
   },
   "paginas": [
@@ -189563,6 +189581,7 @@
         "financeSectie",
         "main",
         "ochtendSectie",
+        "supportSectie",
         "vindbaarSectie"
       ],
       "edge": {
@@ -189574,7 +189593,7 @@
           "RTGMetgezel",
           "RTGSprong"
         ],
-        "actieMarkeringen": 10,
+        "actieMarkeringen": 11,
         "grens": "Alleen bronvermeldingen in HTML en direct geladen scripts; geen bereikbaarheid- of autorisatiebewijs. Gedeelde injecties staan in de DS-laadgraaf."
       },
       "apiVermeldingenOpgeslagen": [],
@@ -405063,7 +405082,7 @@
     "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
     "stempel": {
       "op": "2026-12-20",
-      "commit": "54f558b8d"
+      "commit": "5c0f30ed1"
     },
     "bronnen": {
       "schermroutes": {
@@ -421041,7 +421060,7 @@
     ]
   },
   "router": {
-    "aantal": 5638,
+    "aantal": 5639,
     "routes": [
       {
         "pad": "/",
@@ -472072,6 +472091,17 @@
         }
       },
       {
+        "pad": "/api/supplier/marketing/support/antwoorden",
+        "methoden": [
+          "POST"
+        ],
+        "bewakers": {
+          "POST": [
+            "supplierAuth"
+          ]
+        }
+      },
+      {
         "pad": "/api/supplier/marketing/vindbaarheid",
         "methoden": [
           "POST"
@@ -482145,7 +482175,7 @@
     },
     "experience": {
       "candidateCommit": null,
-      "sourceHash": "1b73db043e090c6ace8bf2a095b88fcafa6ebe2537c231e36e5b85997f4f0ace",
+      "sourceHash": "7ed70a1c2d1d66d1c00e9e6930db065adb4f3ae644613fb8e5bc5c6c0c793e04",
       "summary": {
         "dimensions": {
           "proven": 0,

@@ -201,3 +201,38 @@ test('de gastdeur en de zaaldeur geven exact dezelfde verdeling', async () => {
     assert.equal(gast.wijze, zaak.verdeling.wijze);
   }
 });
+
+for (const geval of [
+  { naam: 'eigen product', tafel: 'V-DINER-EIGEN', verwijder: 'Anne gerecht', verwacht: [0, 1000],
+    regels: [{ naam: 'Anne gerecht', prijs: 10, voor: 1 }, { naam: 'Sam gerecht', prijs: 10, voor: 2 }] },
+  { naam: 'gedeeld product', tafel: 'V-DINER-GEDEELD', verwijder: 'Tafelgerecht', verwacht: [1000, 2000],
+    regels: [{ naam: 'Anne gerecht', prijs: 10, voor: 1 }, { naam: 'Sam gerecht', prijs: 20, voor: 2 },
+      { naam: 'Tafelgerecht', prijs: 6 }] }
+]) {
+  test('Diner: productverdeling na correctie van een ' + geval.naam + ' belast de juiste gast', async () => {
+    const r = await tafel(geval.tafel, ['Anne', 'Sam'], geval.regels);
+    const teCorrigeren = r.regels.find(x => x.naam === geval.verwijder);
+    assert.ok(teCorrigeren, 'het te corrigeren product staat op de bestaande rekening');
+    const correctie = await H('/api/supplier/horeca/rekening/regel/corrigeer', {
+      rekeningId: r.id, regelId: teCorrigeren.id, grond: 'niet-gebracht', reden: 'Dit gerecht is niet geleverd'
+    });
+    assert.equal(correctie.status, 200, JSON.stringify(correctie.body));
+    const na = correctie.body.rekening;
+    assert.deepEqual(na.regels.map(x => x.id), r.regels.map(x => x.id), 'correctie bewaart alle oorspronkelijke regels');
+    assert.ok(na.regels.find(x => x.id === teCorrigeren.id).gecorrigeerd);
+    const verwachtTotaal = geval.verwacht.reduce((n, bedrag) => n + bedrag, 0);
+    assert.equal(na.totalen.teBetalen, verwachtTotaal, 'de bestaande horecasom telt het gecorrigeerde product nul');
+
+    const uit = await H('/api/supplier/horeca/rekening/verdeel', { rekeningId: r.id, wijze: 'product' });
+    assert.equal(uit.status, 200, JSON.stringify(uit.body));
+    assert.deepEqual(uit.body.verdeling.delen.map(d => ({ handle: d.handle, centen: d.centen })),
+      ['Anne', 'Sam'].map((handle, i) => ({ handle, centen: geval.verwacht[i] })),
+      'een kloppende totaalsom mag niet verbergen dat de verkeerde gast betaalt');
+    assert.equal(uit.body.verdeling.teBetalen, na.totalen.teBetalen);
+    assert.equal(uit.body.verdeling.delen.reduce((n, d) => n + d.centen, 0), na.totalen.teBetalen);
+    const bewaard = await H('/api/supplier/horeca/rekening', { rekeningId: r.id });
+    assert.equal(bewaard.status, 200);
+    assert.equal(bewaard.body.rekening.id, r.id);
+    assert.deepEqual(bewaard.body.rekening.betalingen, [], 'verdelen verplaatst geen geld');
+  });
+}

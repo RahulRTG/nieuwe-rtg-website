@@ -24,11 +24,12 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { startServer } = require('./helper');
+const { startServer, stopHard } = require('./helper');
 
 let BASE;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bureau-'));
 let child;
+const proefleden = { lifestyle: [], rtg: [], business: [] };
 
 const raw = (pad, body, token) => fetch(BASE + '/api' + pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
@@ -41,20 +42,36 @@ const oc = (pad, body, token) => raw('/office/' + pad, body, token);
 const officeTok = async () => (await json(await raw('/office/login', { code: 'RTG-OFFICE' }))).token;
 
 test.before(async () => {
+  // Elk gebruik krijgt een eigen historisch account. Leg ze aan vóór er een
+  // server schrijft; de broncontrole mag een actieve wijziging niet negeren.
+  let nummer = 0;
+  for (const [tier, aantal] of Object.entries({ lifestyle: 28, rtg: 5, business: 2 })) {
+    for (let i = 0; i < aantal; i++) {
+      const email = 'bureau-' + tier + '-' + i + '@v.test';
+      require('./lib/historisch-account')(TMP, { name: 'Lid ' + tier + ' ' + i, email,
+        phone: '06' + String(++nummer).padStart(8, '0'), password: 'geheim123', tier });
+      proefleden[tier].push(email);
+    }
+  }
   ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '' } }));
 });
-test.after(() => {
-  if (child) try { child.kill('SIGKILL'); } catch (e) {}
-  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+test.after(async () => {
+  if (child) {
+    await stopHard(child);
+    assert.ok(child.exitCode != null || child.signalCode != null, 'server is beëindigd vóór opruimen');
+  }
+  fs.rmSync(TMP, { recursive: true, force: true });
 });
 
-let teller = 0;
 async function lidMet(tier) {
-  const t = Date.now() + '' + (teller++);
-  const email = 'b' + t + '@v.test';
-  require('./lib/historisch-account')(TMP, { name: 'Lid ' + t, email,
-    phone: '06' + String(t).slice(-8), password: 'geheim123', tier });
-  return (await json(await raw('/auth/login', { login: email, password: 'geheim123', pasApp: tier }))).token;
+  const email = proefleden[tier]?.shift();
+  assert.ok(email, 'een eigen vooraf aangelegd proefaccount voor ' + tier);
+  const antwoord = await raw('/auth/login', { login: email, password: 'geheim123', pasApp: tier });
+  const body = await json(antwoord);
+  assert.equal(antwoord.status, 200, JSON.stringify(body));
+  assert.equal(body.state.user.tier, tier);
+  assert.ok(body.token);
+  return body.token;
 }
 const tijdzone = require('../server/kern/tijdzone');
 const overDagen = n => tijdzone.plusDagen(tijdzone.datumIn(), n);

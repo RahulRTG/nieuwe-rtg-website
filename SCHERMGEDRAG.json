@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "Wat een scherm in public/ via de API kan veroorzaken: schrijft het, welke rol vraagt het, wat is het bewijs waard, en wat doet een tweede aanroep. Samengesteld uit bestaande metingen -- hier wordt niets nieuws gemeten en niets geraden.",
  "stempel": {
-  "op": "2026-11-14",
-  "commit": "d8c5a59d5"
+  "op": "2026-12-20",
+  "commit": "a1a4de982"
  },
  "grond": [
   "SCHERMROUTES.json",
@@ -15,28 +15,30 @@
  "grens": "AFGELEID gedrag: wat het scherm via de API kan veroorzaken. NIET wat het scherm zelf doet (localStorage, DOM, een berekening). `schrijft: nee` betekent dus \"verandert niets aan de serverkant\" en niet \"verandert niets\".",
  "samenstelregel": "schrijven: de ZWAARSTE uitkomst wint (een van de tien routes schrijft = dit scherm kan iets veranderen). Bewijs: het ZWAKSTE telt, want een keten is zo sterk als zijn zwakste schakel. Onbekend is in beide gevallen niet de gunstige uitkomst.",
  "gemeten": {
-  "schermen": 497,
-  "metGrond": 420,
-  "zonderGrond": 77,
-  "schrijftJa": 121,
+  "schermen": 522,
+  "metGrond": 444,
+  "zonderGrond": 78,
+  "schrijftJa": 133,
   "schrijftNee": 1,
-  "schrijftOnbekend": 276,
-  "schrijftNietVastTeStellen": 99,
+  "schrijftOnbekend": 288,
+  "schrijftNietVastTeStellen": 100,
   "bewijsVerdeling": {
-   "verzwakt": 384,
-   "niet vast te stellen": 112,
+   "verzwakt": 369,
+   "ONBEPAALD": 58,
+   "niet vast te stellen": 94,
    "ongemeten": 1
   },
   "bewijsBewezen": 0,
-  "bewijsVerzwakt": 384,
-  "bewijsNietVastTeStellen": 112,
+  "bewijsVerzwakt": 369,
+  "bewijsNietVastTeStellen": 94,
   "onbekendeBewijswaarden": [],
-  "zonderRol": 69
+  "zonderRol": 74
  },
  "zonderUitspraak": [
   "public/apps/backoffice/backoffice-01a.js",
   "public/apps/bestanden/app/01-overzicht.js",
   "public/apps/command/command-01.js",
+  "public/apps/creator-prive.js",
   "public/apps/defensie/defensie-01.js",
   "public/apps/foundation/beheer-gezinscode.js",
   "public/apps/foundation/beheer.html",
@@ -115,11 +117,11 @@
  "perScherm": [
   {
    "bestand": "public/apps/mall.html",
-   "padenGenoemd": 55,
+   "padenGenoemd": 57,
    "voorvoegsels": 0,
-   "routesGeraakt": 55,
+   "routesGeraakt": 57,
    "schrijft": "ja",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
@@ -184,7 +186,7 @@
    "voorvoegsels": 2,
    "routesGeraakt": 33,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [],
    "herhaling": [
     "beschermd",
@@ -198,7 +200,7 @@
    "voorvoegsels": 0,
    "routesGeraakt": 30,
    "schrijft": "ja",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
@@ -345,9 +347,10 @@
    "voorvoegsels": 2,
    "routesGeraakt": 20,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
-    "member"
+    "member",
+    "openbaar"
    ],
    "herhaling": [
     "beschermd",
@@ -393,9 +396,10 @@
    "voorvoegsels": 0,
    "routesGeraakt": 18,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
-    "member"
+    "member",
+    "openbaar"
    ],
    "herhaling": [
     "ongemeten"
@@ -705,8 +709,7 @@
     "supplier"
    ],
    "herhaling": [
-    "beschermd",
-    "ongemeten"
+    "beschermd"
    ],
    "reden": null
   },
@@ -763,9 +766,13 @@
    "voorvoegsels": 0,
    "routesGeraakt": 11,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -779,6 +786,20 @@
     "eigen-poort",
     "supplier"
    ],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/startacties.js",
+   "padenGenoemd": 11,
+   "voorvoegsels": 2,
+   "routesGeraakt": 11,
+   "schrijft": "ja",
+   "bewijs": "verzwakt",
+   "rollen": [],
    "herhaling": [
     "beschermd",
     "ongemeten"
@@ -887,9 +908,13 @@
    "voorvoegsels": 0,
    "routesGeraakt": 10,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -1043,9 +1068,41 @@
    "voorvoegsels": 0,
    "routesGeraakt": 9,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
+   ],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/appcel.html",
+   "padenGenoemd": 8,
+   "voorvoegsels": 0,
+   "routesGeraakt": 8,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/appstore-kantoor.html",
+   "padenGenoemd": 9,
+   "voorvoegsels": 0,
+   "routesGeraakt": 8,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "kantoor-op-naam",
+    "office"
    ],
    "herhaling": [
     "beschermd",
@@ -1078,6 +1135,7 @@
     "member"
    ],
    "herhaling": [
+    "beschermd",
     "ongemeten"
    ],
    "reden": null
@@ -1120,7 +1178,7 @@
    "voorvoegsels": 0,
    "routesGeraakt": 8,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
@@ -1256,22 +1314,6 @@
    "reden": null
   },
   {
-   "bestand": "public/apps/app-main/app-main-11.js",
-   "padenGenoemd": 7,
-   "voorvoegsels": 0,
-   "routesGeraakt": 7,
-   "schrijft": "ja",
-   "bewijs": "verzwakt",
-   "rollen": [
-    "member"
-   ],
-   "herhaling": [
-    "beschermd",
-    "ongemeten"
-   ],
-   "reden": null
-  },
-  {
    "bestand": "public/apps/app-main/app-main-13.js",
    "padenGenoemd": 7,
    "voorvoegsels": 0,
@@ -1320,28 +1362,12 @@
    "reden": null
   },
   {
-   "bestand": "public/apps/appstore-kantoor.html",
-   "padenGenoemd": 7,
-   "voorvoegsels": 0,
-   "routesGeraakt": 7,
-   "schrijft": "onbekend",
-   "bewijs": "verzwakt",
-   "rollen": [
-    "office"
-   ],
-   "herhaling": [
-    "beschermd",
-    "ongemeten"
-   ],
-   "reden": null
-  },
-  {
    "bestand": "public/apps/boardroom-besluiten.js",
    "padenGenoemd": 7,
    "voorvoegsels": 0,
    "routesGeraakt": 7,
    "schrijft": "ja",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "boardroom"
    ],
@@ -1405,7 +1431,7 @@
    "voorvoegsels": 4,
    "routesGeraakt": 7,
    "schrijft": "niet vast te stellen",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [],
    "herhaling": [
     "ongemeten"
@@ -1420,8 +1446,7 @@
    "schrijft": "ja",
    "bewijs": "verzwakt",
    "rollen": [
-    "member",
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "beschermd",
@@ -1454,7 +1479,6 @@
     "member"
    ],
    "herhaling": [
-    "beschermd",
     "ongemeten"
    ],
    "reden": null
@@ -1610,9 +1634,13 @@
    "voorvoegsels": 0,
    "routesGeraakt": 7,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -1669,9 +1697,10 @@
    "voorvoegsels": 0,
    "routesGeraakt": 6,
    "schrijft": "ja",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
-    "member"
+    "member",
+    "openbaar"
    ],
    "herhaling": [
     "ongemeten"
@@ -1690,21 +1719,6 @@
    ],
    "herhaling": [
     "beschermd",
-    "ongemeten"
-   ],
-   "reden": null
-  },
-  {
-   "bestand": "public/apps/appcel.html",
-   "padenGenoemd": 6,
-   "voorvoegsels": 0,
-   "routesGeraakt": 6,
-   "schrijft": "onbekend",
-   "bewijs": "verzwakt",
-   "rollen": [
-    "member"
-   ],
-   "herhaling": [
     "ongemeten"
    ],
    "reden": null
@@ -1794,8 +1808,7 @@
    "schrijft": "ja",
    "bewijs": "verzwakt",
    "rollen": [
-    "member",
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "beschermd",
@@ -1963,6 +1976,21 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/mijnmall-mijn.js",
+   "padenGenoemd": 6,
+   "voorvoegsels": 0,
+   "routesGeraakt": 6,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "beschermd"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/reisuitnodiging-client.js",
    "padenGenoemd": 6,
    "voorvoegsels": 0,
@@ -2094,10 +2122,42 @@
    "reden": null
   },
   {
+   "bestand": "public/shared/appstore-samen.js",
+   "padenGenoemd": 6,
+   "voorvoegsels": 0,
+   "routesGeraakt": 6,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/shared/veiligheid.js",
    "padenGenoemd": 6,
    "voorvoegsels": 0,
    "routesGeraakt": 6,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/app-main/app-main-11a.js",
+   "padenGenoemd": 5,
+   "voorvoegsels": 0,
+   "routesGeraakt": 5,
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
@@ -2423,14 +2483,29 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/leverancier-marketing.js",
+   "padenGenoemd": 5,
+   "voorvoegsels": 0,
+   "routesGeraakt": 5,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/lifestyle-lus.js",
    "padenGenoemd": 5,
    "voorvoegsels": 0,
    "routesGeraakt": 5,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -2491,6 +2566,7 @@
     "member"
    ],
    "herhaling": [
+    "beschermd",
     "ongemeten"
    ],
    "reden": null
@@ -2631,7 +2707,7 @@
    "voorvoegsels": 0,
    "routesGeraakt": 5,
    "schrijft": "ja",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "techniek"
    ],
@@ -2790,7 +2866,7 @@
    "schrijft": "ja",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "beschermd",
@@ -2883,7 +2959,7 @@
    "voorvoegsels": 0,
    "routesGeraakt": 4,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
@@ -2948,7 +3024,7 @@
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "ongemeten"
@@ -3047,7 +3123,7 @@
    "voorvoegsels": 0,
    "routesGeraakt": 4,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
@@ -3085,21 +3161,6 @@
    ],
    "herhaling": [
     "ongemeten"
-   ],
-   "reden": null
-  },
-  {
-   "bestand": "public/apps/mijnmall-mijn.js",
-   "padenGenoemd": 4,
-   "voorvoegsels": 0,
-   "routesGeraakt": 4,
-   "schrijft": "onbekend",
-   "bewijs": "verzwakt",
-   "rollen": [
-    "member"
-   ],
-   "herhaling": [
-    "beschermd"
    ],
    "reden": null
   },
@@ -3189,9 +3250,13 @@
    "voorvoegsels": 1,
    "routesGeraakt": 4,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -3405,11 +3470,12 @@
    "voorvoegsels": 0,
    "routesGeraakt": 3,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
    "herhaling": [
+    "beschermd",
     "ongemeten"
    ],
    "reden": null
@@ -3496,7 +3562,7 @@
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "ongemeten"
@@ -3510,11 +3576,8 @@
    "routesGeraakt": 3,
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
-   "rollen": [
-    "openbaar"
-   ],
+   "rollen": [],
    "herhaling": [
-    "beschermd",
     "ongemeten"
    ],
    "reden": null
@@ -3527,7 +3590,7 @@
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "ongemeten"
@@ -3653,7 +3716,7 @@
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "beschermd",
@@ -3698,9 +3761,13 @@
    "voorvoegsels": 0,
    "routesGeraakt": 3,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -3724,11 +3791,12 @@
    "voorvoegsels": 0,
    "routesGeraakt": 3,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
    "herhaling": [
+    "beschermd",
     "ongemeten"
    ],
    "reden": null
@@ -3798,22 +3866,6 @@
    "reden": null
   },
   {
-   "bestand": "public/apps/reisbureau-voorzijde.js",
-   "padenGenoemd": 3,
-   "voorvoegsels": 0,
-   "routesGeraakt": 3,
-   "schrijft": "onbekend",
-   "bewijs": "verzwakt",
-   "rollen": [
-    "member"
-   ],
-   "herhaling": [
-    "beschermd",
-    "ongemeten"
-   ],
-   "reden": null
-  },
-  {
    "bestand": "public/apps/reizen-beeld.js",
    "padenGenoemd": 3,
    "voorvoegsels": 0,
@@ -3865,9 +3917,13 @@
    "voorvoegsels": 0,
    "routesGeraakt": 3,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -4001,7 +4057,7 @@
    "voorvoegsels": 1,
    "routesGeraakt": 3,
    "schrijft": "ja",
-   "bewijs": "niet vast te stellen",
+   "bewijs": "verzwakt",
    "rollen": [],
    "herhaling": [],
    "reden": null
@@ -4071,6 +4127,60 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/werk/klant-contacten.js",
+   "padenGenoemd": 3,
+   "voorvoegsels": 0,
+   "routesGeraakt": 3,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen-factuur.js",
+   "padenGenoemd": 3,
+   "voorvoegsels": 0,
+   "routesGeraakt": 3,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen.js",
+   "padenGenoemd": 3,
+   "voorvoegsels": 0,
+   "routesGeraakt": 3,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "onbeschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/overdracht.js",
+   "padenGenoemd": 3,
+   "voorvoegsels": 0,
+   "routesGeraakt": 3,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/werkvloer.js",
    "padenGenoemd": 3,
    "voorvoegsels": 0,
@@ -4078,8 +4188,7 @@
    "schrijft": "ja",
    "bewijs": "verzwakt",
    "rollen": [
-    "eigen-poort",
-    "openbaar"
+    "eigen-poort"
    ],
    "herhaling": [
     "ongemeten"
@@ -4108,9 +4217,10 @@
    "voorvoegsels": 0,
    "routesGeraakt": 3,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
-    "member"
+    "member",
+    "openbaar"
    ],
    "herhaling": [
     "ongemeten"
@@ -4155,7 +4265,7 @@
    "voorvoegsels": 0,
    "routesGeraakt": 3,
    "schrijft": "ja",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
@@ -4202,12 +4312,27 @@
    "voorvoegsels": 1,
    "routesGeraakt": 3,
    "schrijft": "niet vast te stellen",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [],
    "herhaling": [
     "ongemeten"
    ],
    "reden": "de routes van dit scherm staan niet in SCHRIJFANALYSE.json, dus over schrijven is hier niets bekend"
+  },
+  {
+   "bestand": "public/apps/app-main/app-main-11.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "ja",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
   },
   {
    "bestand": "public/apps/app-main/app-main-25.js",
@@ -4293,7 +4418,7 @@
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "ongemeten"
@@ -4308,7 +4433,7 @@
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "ongemeten"
@@ -4323,7 +4448,7 @@
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "ongemeten"
@@ -4336,7 +4461,7 @@
    "voorvoegsels": 1,
    "routesGeraakt": 2,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [],
    "herhaling": [
     "beschermd"
@@ -4419,6 +4544,17 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/leverancier-marketing-deel2.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/living-os.js",
    "padenGenoemd": 2,
    "voorvoegsels": 0,
@@ -4435,14 +4571,49 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/media/speler.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/media/studio-pro.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "ja",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/meet/kamer.js",
    "padenGenoemd": 1,
    "voorvoegsels": 0,
    "routesGeraakt": 2,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "openbaar"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -4451,7 +4622,7 @@
    "voorvoegsels": 0,
    "routesGeraakt": 2,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
@@ -4545,11 +4716,28 @@
    "voorvoegsels": 0,
    "routesGeraakt": 2,
    "schrijft": "onbekend",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "supplier"
    ],
    "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/reisbureau-voorzijde.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "beschermd",
     "ongemeten"
    ],
    "reden": null
@@ -4621,9 +4809,13 @@
    "voorvoegsels": 0,
    "routesGeraakt": 2,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -4720,6 +4912,101 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/werk/command-broker.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen-bank.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen-betaalregeling.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen-creditnota.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen-debiteuren.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen-financien.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "ja",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen-herinnering.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/werk/status.js",
    "padenGenoemd": 2,
    "voorvoegsels": 0,
@@ -4738,9 +5025,13 @@
    "voorvoegsels": 1,
    "routesGeraakt": 2,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "openbaar"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -4839,11 +5130,12 @@
    "voorvoegsels": 0,
    "routesGeraakt": 2,
    "schrijft": "ja",
-   "bewijs": "verzwakt",
+   "bewijs": "ONBEPAALD",
    "rollen": [
     "member"
    ],
    "herhaling": [
+    "beschermd",
     "ongemeten"
    ],
    "reden": null
@@ -4944,9 +5236,13 @@
    "voorvoegsels": 0,
    "routesGeraakt": 2,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "openbaar"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -4966,6 +5262,22 @@
   },
   {
    "bestand": "public/shared/travel-request-controller.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 2,
+   "schrijft": "ja",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "beschermd",
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/site/travel-demo.js",
    "padenGenoemd": 2,
    "voorvoegsels": 0,
    "routesGeraakt": 2,
@@ -5296,9 +5608,11 @@
    "voorvoegsels": 1,
    "routesGeraakt": 1,
    "schrijft": "niet vast te stellen",
-   "bewijs": "niet vast te stellen",
+   "bewijs": "ONBEPAALD",
    "rollen": [],
-   "herhaling": [],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": "de routes van dit scherm staan niet in SCHRIJFANALYSE.json, dus over schrijven is hier niets bekend"
   },
   {
@@ -5335,9 +5649,13 @@
    "voorvoegsels": 1,
    "routesGeraakt": 1,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -5420,7 +5738,7 @@
     "openbaar"
    ],
    "herhaling": [
-    "beschermd"
+    "ongemeten"
    ],
    "reden": null
   },
@@ -5498,9 +5816,7 @@
    "routesGeraakt": 1,
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
-   "rollen": [
-    "openbaar"
-   ],
+   "rollen": [],
    "herhaling": [
     "ongemeten"
    ],
@@ -5567,7 +5883,7 @@
    "padenGenoemd": 1,
    "voorvoegsels": 0,
    "routesGeraakt": 1,
-   "schrijft": "ja",
+   "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
     "member"
@@ -5596,7 +5912,7 @@
    "schrijft": "ja",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "ongemeten"
@@ -5650,9 +5966,13 @@
    "voorvoegsels": 1,
    "routesGeraakt": 1,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "supplier"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -5667,36 +5987,6 @@
    ],
    "herhaling": [
     "beschermd"
-   ],
-   "reden": null
-  },
-  {
-   "bestand": "public/apps/media/speler.js",
-   "padenGenoemd": 1,
-   "voorvoegsels": 0,
-   "routesGeraakt": 1,
-   "schrijft": "onbekend",
-   "bewijs": "verzwakt",
-   "rollen": [
-    "member"
-   ],
-   "herhaling": [
-    "ongemeten"
-   ],
-   "reden": null
-  },
-  {
-   "bestand": "public/apps/media/studio-pro.js",
-   "padenGenoemd": 1,
-   "voorvoegsels": 0,
-   "routesGeraakt": 1,
-   "schrijft": "onbekend",
-   "bewijs": "verzwakt",
-   "rollen": [
-    "member"
-   ],
-   "herhaling": [
-    "ongemeten"
    ],
    "reden": null
   },
@@ -5815,8 +6105,36 @@
    "routesGeraakt": 1,
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/reisbureau-advies.js",
+   "padenGenoemd": 1,
+   "voorvoegsels": 0,
+   "routesGeraakt": 1,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
+   ],
+   "herhaling": [
+    "beschermd"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/reisketen-feedback.js",
+   "padenGenoemd": 1,
+   "voorvoegsels": 0,
+   "routesGeraakt": 1,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
    ],
    "herhaling": [
     "ongemeten"
@@ -5936,7 +6254,7 @@
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [
-    "openbaar"
+    "member"
    ],
    "herhaling": [
     "ongemeten"
@@ -5990,7 +6308,7 @@
    "voorvoegsels": 0,
    "routesGeraakt": 1,
    "schrijft": "ja",
-   "bewijs": "niet vast te stellen",
+   "bewijs": "verzwakt",
    "rollen": [],
    "herhaling": [],
    "reden": null
@@ -6001,7 +6319,7 @@
    "voorvoegsels": 0,
    "routesGeraakt": 1,
    "schrijft": "ja",
-   "bewijs": "niet vast te stellen",
+   "bewijs": "verzwakt",
    "rollen": [],
    "herhaling": [],
    "reden": null
@@ -6106,11 +6424,37 @@
    "reden": null
   },
   {
+   "bestand": "public/apps/werk/ondernemen-aanpassing.js",
+   "padenGenoemd": 1,
+   "voorvoegsels": 0,
+   "routesGeraakt": 1,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/apps/werk/ondernemen-uren.js",
+   "padenGenoemd": 1,
+   "voorvoegsels": 1,
+   "routesGeraakt": 1,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/werk/start.js",
    "padenGenoemd": 1,
    "voorvoegsels": 0,
    "routesGeraakt": 1,
-   "schrijft": "ja",
+   "schrijft": "onbekend",
    "bewijs": "verzwakt",
    "rollen": [],
    "herhaling": [
@@ -6190,15 +6534,43 @@
    "reden": null
   },
   {
+   "bestand": "public/shared/appstore-feedback.js",
+   "padenGenoemd": 2,
+   "voorvoegsels": 0,
+   "routesGeraakt": 1,
+   "schrijft": "onbekend",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
+   "bestand": "public/shared/appstore-gegevens.js",
+   "padenGenoemd": 1,
+   "voorvoegsels": 0,
+   "routesGeraakt": 1,
+   "schrijft": "onbekend",
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/shared/basis/basis-02.js",
    "padenGenoemd": 1,
    "voorvoegsels": 0,
    "routesGeraakt": 1,
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
-   "rollen": [
-    "openbaar"
-   ],
+   "rollen": [],
    "herhaling": [
     "ongemeten"
    ],
@@ -6211,9 +6583,7 @@
    "routesGeraakt": 1,
    "schrijft": "onbekend",
    "bewijs": "verzwakt",
-   "rollen": [
-    "openbaar"
-   ],
+   "rollen": [],
    "herhaling": [
     "ongemeten"
    ],
@@ -6416,9 +6786,13 @@
    "voorvoegsels": 0,
    "routesGeraakt": 1,
    "schrijft": "ja",
-   "bewijs": "niet vast te stellen",
-   "rollen": [],
-   "herhaling": [],
+   "bewijs": "ONBEPAALD",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -6427,9 +6801,11 @@
    "voorvoegsels": 0,
    "routesGeraakt": 1,
    "schrijft": "onbekend",
-   "bewijs": "niet vast te stellen",
+   "bewijs": "ONBEPAALD",
    "rollen": [],
-   "herhaling": [],
+   "herhaling": [
+    "ongemeten"
+   ],
    "reden": null
   },
   {
@@ -6455,6 +6831,21 @@
    "reden": "de routes van dit scherm staan niet in SCHRIJFANALYSE.json, dus over schrijven is hier niets bekend"
   },
   {
+   "bestand": "public/site/travel-conversation.js",
+   "padenGenoemd": 1,
+   "voorvoegsels": 0,
+   "routesGeraakt": 1,
+   "schrijft": "ja",
+   "bewijs": "verzwakt",
+   "rollen": [
+    "member"
+   ],
+   "herhaling": [
+    "ongemeten"
+   ],
+   "reden": null
+  },
+  {
    "bestand": "public/apps/backoffice/backoffice-01a.js",
    "padenGenoemd": 0,
    "voorvoegsels": 1,
@@ -6478,6 +6869,17 @@
   },
   {
    "bestand": "public/apps/command/command-01.js",
+   "padenGenoemd": 0,
+   "voorvoegsels": 1,
+   "routesGeraakt": 0,
+   "schrijft": "niet vast te stellen",
+   "bewijs": "niet vast te stellen",
+   "rollen": [],
+   "herhaling": [],
+   "reden": "dit scherm bouwt zijn paden op (sjabloon of optelling); daar hoort geen route bij die statisch te vinden is"
+  },
+  {
+   "bestand": "public/apps/creator-prive.js",
    "padenGenoemd": 0,
    "voorvoegsels": 1,
    "routesGeraakt": 0,

@@ -821,7 +821,7 @@ test('Agenda: overlap telt twee aansluitende uren bij capaciteit twee als één 
     { tijd: '10:00', duur: 60, status: 'bevestigd' }
   ]);
   const r = p.lees('09:00');
-  assert.deepEqual(r.slots.tijden, ['09:00'], '09–10 en 10–11 laten een tweede vakpersoon vrij voor 09–11');
+  assert.deepEqual(r.slots.tijden, ['09:00'], '09-10 en 10-11 laten een tweede vakpersoon vrij voor 09-11');
   assert.deepEqual(r.aanvraag, { ok: true }, 'de tweeuursafspraak mag de werkelijk vrije capaciteit gebruiken');
 });
 
@@ -841,6 +841,6 @@ test('Agenda: overlap telt een exact aansluitende eindtijd en starttijd niet dub
     { tijd: '12:00', duur: 120, status: 'aangevraagd' }
   ], { van: '08:00', tot: '14:00', capaciteit: 1 });
   const r = p.lees('10:00');
-  assert.deepEqual(r.slots.tijden, ['10:00'], '08–10 eindigt bij de start; 12–14 begint bij het einde van 10–12');
+  assert.deepEqual(r.slots.tijden, ['10:00'], '08-10 eindigt bij de start; 12-14 begint bij het einde van 10-12');
   assert.deepEqual(r.aanvraag, { ok: true });
 });

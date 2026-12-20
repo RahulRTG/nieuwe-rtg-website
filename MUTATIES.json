@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T20:38:34.594Z",
-    "commit": "ee95bfcba",
+    "op": "2026-12-20T22:13:57.793Z",
+    "commit": "466f2480c",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -13160,6 +13160,16 @@
       "operator": "false->true#0",
       "gezakt": 1,
       "geprobeerd": 3
+    },
+    "marketing-start.test.js": {
+      "soort": "puur",
+      "staat": "overleefd",
+      "modules": [
+        "server/kern/marketing/index.js"
+      ],
+      "geprobeerd": 2,
+      "posities": 1000,
+      "dekking": "dun"
     },
     "marketing-studio-routes.test.js": {
       "soort": "server",

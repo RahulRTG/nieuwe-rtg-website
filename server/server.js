@@ -920,6 +920,7 @@ const {
      annuleerlaag heeft hem nodig om een betaalde annulering ECHT terug te
      boeken. Laat gebonden, net als de gedekte tafel hierboven. */
   payVan: () => kern.pay,
+  vakwerkVan: () => kern.vakwerk,
   /* codenaamVan hoort erbij: het geld van een verzilverde punt gaat naar de
      WALLET van dit lid, en die hangt aan de codenaam. */
   codenaamVan

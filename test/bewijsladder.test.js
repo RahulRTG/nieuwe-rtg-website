@@ -185,31 +185,96 @@ test('een doel van de Slotsuite met ook een herleide rij, is niet alleen herleid
   assert.equal(uit.telling.herleid, 0);
 });
 
-/* Hier stond eerst een vroege terugkeer als de deltapoort niet lokaal was.
-   Daarmee slaagde de toets ook op een werkstroom.js zonder herleiding en op een
-   machine zonder origin/main, en bewaakte hij in die gevallen niets. Daarna
-   koos hij zijn verwachting op de stand van deze werkboom, en dan bewaakte hij
-   op een schone checkout (zoals in de keten) de vuile kant niet. Nu zet de toets
-   het profiel zelf, via de exports van scripts/ci-lokaal.js: met origin/main en
-   een schone checkout MOET de deltapoort lokaal zijn, in de herleide vorm;
-   zonder die ref (gitref:origin/main) of met niet-vastgelegd of ongetrackt werk
-   (schone-checkout: dan keurt de herleide vorm de werkboom en niet de commit)
-   niet. */
-function metProfiel(t, profiel) {
-  const ci = require('../scripts/ci-lokaal');
-  const ref = t.mock.method(ci, 'gitRef', r => r === 'origin/main' ? profiel.originMain : null);
-  const schoon = t.mock.method(ci, 'schoneCheckout', () =>
-    ({ schoon: profiel.schoneCheckout, bestanden: profiel.schoneCheckout ? [] : ['los.txt'] }));
-  try { return meet(); } finally { ref.mock.restore(); schoon.mock.restore(); }
+/* HET REFERENTIEPROFIEL (eigenaarsbesluit D1, 20 december 2026). Dezelfde commit
+   gaf alles tussen 35 en 53, naar gelang er docker, PostgreSQL, Redis, een
+   browser, een schone boom en origin/main stonden. Nu telt een voorziening als
+   aanwezig als een harde laag van de Slotsuite haar eist (`eist` in
+   scripts/slotsuite.js, en de Slotsuite zakt zonder; test/ketenlokaal.test.js).
+   Twee bewakers. Dezelfde telling op een machine waar alles staat en op een
+   waar niets staat: de peiling, de refs, de stand van de boom en de codeboom
+   zijn hier allemaal vervangen. En geen rij die als lokaal telt op een
+   voorziening buiten het profiel, ook niet waar die hier wel staat. */
+const ci = require('../scripts/ci-lokaal');
+function opMachine(t, alles) {
+  const nep = [
+    t.mock.method(ci, 'voorzieningStaat', () => alles ? { er: true } : { er: false, hoe: 'niet op deze machine' }),
+    t.mock.method(ci, 'gitRef', () => alles ? 'a'.repeat(40) : null),
+    t.mock.method(ci, 'schoneCheckout', () => alles ? { schoon: true, bestanden: [] } : { schoon: false, bestanden: ['los.txt'] }),
+    t.mock.method(require('../scripts/lib/stempel'), 'vuileBoom', () => ({ code: alles ? [] : ['M scripts/los.js'], anders: [] }))
+  ];
+  try { return meet(); } finally { for (const n of nep) n.mock.restore(); }
 }
-const MAIN = 'a'.repeat(40);
-const deltapoort = uit => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/deltapoort.js');
+const lokaleDoelen = uit => uit.sporten.flatMap(s => s.mechanismen).filter(m => m.lokaal).map(m => m.doel).sort();
 
-test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbij', t => {
-  const uit = metProfiel(t, { originMain: MAIN, schoneCheckout: true });
+test('dezelfde telling op een machine waar alles staat en op een waar niets staat', t => {
+  const alles = opMachine(t, true);
+  const niets = opMachine(t, false);
+  assert.deepEqual(niets.telling, alles.telling, 'het getal hangt af van de machine');
+  assert.deepEqual(lokaleDoelen(niets), lokaleDoelen(alles));
+  assert.deepEqual(niets.profiel, alles.profiel);
+  assert.deepEqual(meet().telling, alles.telling, 'en op deze machine net zo');
+});
+
+test('geen rij telt als lokaal op een voorziening buiten het profiel, ook niet waar die hier staat', t => {
+  const echt = ci.plan;
+  const opties = [];
+  let rijen = null;
+  t.mock.method(ci, 'plan', function (o) { opties.push(o); rijen = echt.call(this, o); return rijen; });
+  const uit = opMachine(t, true);
+  assert.equal(opties.length, 1);
+  assert.equal(typeof opties[0].voorziening, 'function', 'het plan krijgt het profiel en peilt de machine niet');
+  assert.equal(opties[0].register, false, 'en de volgorde hangt niet aan een vorige ronde op deze machine');
+  const profiel = new Set(uit.profiel.aanwezig);
+  for (const r of rijen) if (['draait', 'gedekt', 'dubbel'].includes(r.stand))
+    for (const v of r.gat.voorzieningen || [])
+      assert.ok(profiel.has(v), r.gat.werkstroom + ':' + r.gat.regel + ' telt als lokaal op ' + v + ', buiten het profiel');
+  /* De afbouw vraagt PostgreSQL en Redis, en die eist geen laag. */
+  const afbouw = rijen.filter(r => r.doel === 'npm run afbouw:software');
+  assert.ok(afbouw.length, 'de afbouw staat in de keten');
+  for (const r of afbouw) {
+    assert.equal(r.stand, 'voorziening');
+    assert.match(r.waarom, /postgres valt buiten het referentieprofiel/);
+    assert.match(r.waarom, /redis valt buiten het referentieprofiel/);
+  }
+  assert.equal(uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'npm run afbouw:software').lokaal, false);
+});
+
+/* HET PROFIEL KOMT UIT DE SLOTSUITE, en alleen uit haar harde lagen: zonder een
+   laag die niet hard is, slaagt de ronde toch. PostgreSQL en Redis tellen pas
+   als een harde laag ze eist (stap 8 van de mijlpaal), en dan via die weg. */
+test('het profiel is wat de harde lagen van de Slotsuite eisen, en het staat in het stempel', () => {
+  const LAGEN = require('../scripts/slotsuite.js').LAGEN;
+  const uit = meet();
+  const verwacht = [...new Set(LAGEN.filter(l => l.hard).flatMap(l => l.eist || []))].sort();
+  assert.deepEqual(uit.profiel, { soort: 'referentie', aanwezig: verwacht });
+  assert.ok(verwacht.length >= 5 && !verwacht.includes('postgres') && !verwacht.includes('redis'), verwacht.join(', '));
+  assert.match(uit.grens, /`profiel`/);
+  const zacht = { id: 'pg', naam: 'PG', hard: false, eist: ['postgres', 'redis'] };
+  const afbouw = u => u.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'npm run afbouw:software').lokaal;
+  assert.deepEqual(meet({ lagen: LAGEN.concat([zacht]) }).profiel, uit.profiel, 'een laag die niet hard is, telt niet');
+  const hard = meet({ lagen: LAGEN.concat([{ ...zacht, hard: true }]) });
+  assert.deepEqual(hard.profiel.aanwezig, verwacht.concat(['postgres', 'redis']).sort());
+  assert.equal(afbouw(hard), true, 'met een harde laag die PostgreSQL en Redis eist, telt de afbouw wel');
+  assert.equal(hard.telling.alleenKeten, uit.telling.alleenKeten - 1);
+  const inhoud = require('../scripts/bewijsladder').registerInhoud(uit, { commit: 'abc1234', op: '2026-12-20T00:00:00.000Z' });
+  assert.deepEqual(inhoud.stempel, { commit: 'abc1234', op: '2026-12-20T00:00:00.000Z', profiel: uit.profiel });
+  assert.equal(inhoud.profiel, undefined, 'een keer, in het stempel');
+  assert.deepEqual(inhoud.telling, uit.telling);
+});
+
+/* De deltapoort is hier lokaal alleen in de herleide vorm, en alleen omdat het
+   profiel origin/main en een schone checkout heeft. Haal een van beide uit wat
+   de Slotsuite eist, en hij is het niet meer: de voorziening ontbreekt, en dan
+   ook de vorm. Vroeger zette deze toets de stand van de machine; die telt niet
+   meer, het profiel wel. */
+const deltapoort = uit => uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/deltapoort.js');
+const zonderEis = naam => require('../scripts/slotsuite.js').LAGEN.map(l => l.eist ? { ...l, eist: l.eist.filter(n => n !== naam) } : l);
+
+test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbij', () => {
+  const uit = meet();
   const m = deltapoort(uit);
   assert.ok(m, 'de deltapoort staat op de ladder');
-  assert.equal(m.lokaal, true, 'origin/main en een schone checkout: de herleide deltapoort hoort lokaal te zijn');
+  assert.equal(m.lokaal, true, 'origin/main en een schone checkout staan in het profiel: de herleide deltapoort hoort lokaal te zijn');
   assert.ok((m.herleiding || []).length, 'lokaal zonder dat het register de vorm noemt');
   for (const x of m.herleiding) {
     assert.equal(x.waarde, '', 'de herleiding vult nooit een sha in');
@@ -218,31 +283,14 @@ test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbi
   assert.equal(m.alleenHerleid, true);
   assert.ok(uit.telling.herleid >= 1);
 
-  for (const profiel of [{ originMain: MAIN, schoneCheckout: false }, { originMain: null, schoneCheckout: true },
-    { originMain: MAIN, schoneCheckout: null }]) {
-    const ander = metProfiel(t, profiel);
-    assert.equal(deltapoort(ander).lokaal, false, JSON.stringify(profiel) + ': de voorziening ontbreekt, en dan ook de vorm');
+  for (const naam of ['gitref:origin/main', 'schone-checkout']) {
+    const ander = meet({ lagen: zonderEis(naam) });
+    assert.ok(!ander.profiel.aanwezig.includes(naam), naam);
+    assert.equal(deltapoort(ander).lokaal, false, naam + ' buiten het profiel: de voorziening ontbreekt, en dan ook de vorm');
     assert.equal(deltapoort(ander).herleiding, undefined);
     assert.equal(ander.telling.herleid, 0);
     assert.ok(ander.telling.alleenKeten > uit.telling.alleenKeten, 'een ander profiel, een ander getal');
   }
-});
-
-/* HET GETAL HANGT AF VAN DE MACHINE. Zonder origin/main vallen hier drie
-   mechanismen weg, met een vuile boom vier; dan zakt of stijgt alleenKeten
-   zonder dat de keten veranderde. Het profiel staat daarom bij de uitslag, en
-   dus in het register. Het profiel is wat de stand van de boom zegt, ook als
-   die vuil of onleesbaar is. */
-test('de uitslag zegt op welk profiel van de machine hij gemeten is', t => {
-  for (const profiel of [{ originMain: MAIN, schoneCheckout: true }, { originMain: MAIN, schoneCheckout: false },
-    { originMain: null, schoneCheckout: null }]) {
-    const uit = metProfiel(t, profiel);
-    assert.deepEqual(uit.profiel, profiel);
-    assert.match(uit.grens, /`profiel`/);
-  }
-  const echt = meet().profiel;
-  if (echt.originMain) assert.match(echt.originMain, /^[0-9a-f]{40}$/);
-  assert.ok([true, false, null].includes(echt.schoneCheckout));
 });
 
 /* DE PARITEIT IS DE HELE REDEN DAT DEZE METER BESTAAT. Zolang dit getal boven

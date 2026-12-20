@@ -144,11 +144,10 @@ function ketenPoorten() {
   return uit;
 }
 
-function slotsuiteDoelen() {
+function slotsuiteDoelen(lagen) {
   const uit = new Set();
   try {
-    const { LAGEN } = require('./slotsuite.js');
-    for (const laag of LAGEN || []) {
+    for (const laag of lagen || []) {
       if (laag.bouw) uit.add('scripts/build.js');
       if (laag.intern) uit.add('scripts/keuring.js');
       for (const stap of laag.stappen || []) {
@@ -159,6 +158,27 @@ function slotsuiteDoelen() {
     }
   } catch (e) { /* geen slotsuite: dan is er lokaal niets, en dat is de strengste lezing */ }
   return uit;
+}
+
+/* HET REFERENTIEPROFIEL (eigenaarsbesluit D1, 20 december 2026). Dezelfde commit
+   gaf hier alles tussen 35 en 53, naar gelang er docker, PostgreSQL, Redis,
+   een browser, een schone boom en origin/main stonden (gemeten met een
+   gestubde peiling, alles of niets). Het register gaat over de code en over de
+   lokale standaard, niet over de toevallige machine. Een voorziening telt dus
+   als aanwezig als een HARDE laag van de Slotsuite haar eist (`eist` in
+   scripts/slotsuite.js): zonder die voorziening slaagt geen ronde, want de
+   Slotsuite kijkt het zelf na en de laag zakt. PostgreSQL en Redis eist geen
+   laag; die tellen hier pas als een harde laag ze eist. Een laag die niet hard
+   is, telt niet mee: zonder hem slaagt de ronde toch. */
+function referentieprofiel(lagen) {
+  const uit = new Set();
+  for (const laag of lagen || []) if (laag.hard) for (const naam of laag.eist || []) uit.add(naam);
+  return [...uit].sort();
+}
+function profielOordeel(aanwezig) {
+  const er = new Set(aanwezig);
+  return naam => er.has(naam) ? { er: true } : { er: false,
+    hoe: naam + ' valt buiten het referentieprofiel: geen harde laag van de Slotsuite eist hem (scripts/slotsuite.js, `eist`)' };
 }
 
 /* WAT LAAT DIT MECHANISME ACHTER?
@@ -360,9 +380,13 @@ function lokaalNietVan(doel, lokaal) {
   return DEELS_LOKAAL[doel]();
 }
 
-function meet() {
+/* `lagen` is er voor de toetsen: een andere Slotsuite, en dus een ander profiel. */
+function meet(opties) {
+  const o = opties || {};
+  let lagen = o.lagen;
+  if (!lagen) try { lagen = require('./slotsuite.js').LAGEN || []; } catch (e) { lagen = []; }
   const keten = ketenPoorten();
-  const lokaal = slotsuiteDoelen();
+  const lokaal = slotsuiteDoelen(lagen);
   for (const doel of lokaal) {
     const r = keten.get(doel) || { doel, keten: new Set(), aanleiding: new Set(), lokaal: false };
     r.lokaal = true;
@@ -378,9 +402,15 @@ function meet() {
      alleen de Slotsuite liet tellen: "strenger", maar stil, en dan springt
      alleenKeten omhoog zonder dat er aan de keten iets veranderde. Een meter
      die zijn invoer niet kan lezen, meet niet streng maar niets
-     (BEWIJSMACHINE.md, BM-B: onleesbaar is niet afwezig). */
+     (BEWIJSMACHINE.md, BM-B: onleesbaar is niet afwezig).
+
+     HET PLAN OP HET REFERENTIEPROFIEL en niet op deze machine: de voorzieningen
+     komen uit wat de Slotsuite eist, en de duur van een vorige ronde hier
+     (.cilokaal) bepaalt de volgorde niet. */
+  const ci = require('./ci-lokaal.js');
+  const aanwezig = referentieprofiel(lagen);
   let rijen;
-  try { rijen = require('./ci-lokaal.js').plan({ alle: true }); }
+  try { rijen = ci.plan({ alle: true, gedekt: ci.gewoneRonde(lagen), voorziening: profielOordeel(aanwezig), register: false }); }
   catch (e) { throw new Error('de bewijsladder kan het lokale plan niet afleiden (scripts/ci-lokaal.js): ' + e.message, { cause: e }); }
   /* EEN HERLEIDE RIJ TELT, MAAR ZEGT IN WELKE VORM. Waar scripts/lib/werkstroom.js
      een ketenwaarde herleidt (de lege base.sha van push en workflow_dispatch),
@@ -435,14 +465,10 @@ function meet() {
     .map(r => ({ doel: r.doel, keten: [...r.keten].sort(), lokaal: !!r.lokaal }))
     .sort((a, b) => a.doel.localeCompare(b.doel));
 
-  /* HET PROFIEL VAN DEZE MACHINE. `alleenKeten` hangt af van wat hier staat:
-     zonder origin/main vallen de rijen weg die met die ref vergelijken, en met
-     niet-vastgelegd of ongetrackt werk de herleide rijen, de `git diff`-rij en
-     een lezer na een producent (scripts/ci-lokaal.js). Tot er een vast
-     referentieprofiel is, staat het profiel bij de uitslag: anders leest een
-     ander getal van een andere machine als een verandering in de keten. */
-  const ci = require('./ci-lokaal.js');
-  const profiel = { originMain: ci.gitRef('origin/main', WORTEL), schoneCheckout: ci.schoneCheckout(WORTEL).schoon };
+  /* HET PROFIEL STAAT BIJ DE UITSLAG, en in het register in het stempel
+     (registerInhoud hieronder): het getal geldt voor dit profiel, en een ander
+     profiel is een besluit en geen andere machine. */
+  const profiel = { soort: 'referentie', aanwezig };
 
   return { sporten, zonderTrede, profiel,
     /* WAT DIT REGISTER AANTOONT staat er als `uitleg` naast de `grens`, want
@@ -462,9 +488,10 @@ function meet() {
       'lokaal per definitie niet draaien. `deelsLokaal` telt de mechanismen die lokaal draaien maar ' +
       'minder doen dan de keten; wat er lokaal ontbreekt staat per mechanisme in `lokaalNiet`. `herleid` telt de mechanismen die ' +
       'lokaal alleen draaien doordat een ketenwaarde is herleid tot de waarde die de keten zelf bij een andere gebeurtenis geeft; ' +
-      'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Het getal hangt af van de machine: ' +
-      '`profiel` zegt of origin/main hier stond en of de checkout schoon was, en een ander profiel geeft een ander getal zonder ' +
-      'dat de keten veranderde. Een gestempeld register dat ouder is ' +
+      'welke waarde, en in welke vorm, staat per mechanisme in `herleiding`. Dat is niet de PR-vorm. Het getal hangt niet af van de machine: ' +
+      'een voorziening telt als aanwezig als een harde laag van de Slotsuite haar eist (`profiel`, uit `eist` in scripts/slotsuite.js), ' +
+      'ook waar ze hier ontbreekt; PostgreSQL en Redis eist geen laag en tellen dus niet. `npm run ci:lokaal` peilt de machine wel echt. ' +
+      'Een gestempeld register dat ouder is ' +
       'dan een register dat zijn meter leest (`verouderdTegen`), draagt een sport niet. En er staat met opzet geen samengesteld eindoordeel ' +
       'onder deze tabel (KEURING.md par. 5).',
     telling: {
@@ -493,7 +520,14 @@ function meet() {
     } };
 }
 
-module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN };
+/* WAT IN HET REGISTER KOMT. Het profiel staat in het stempel, naast de commit en
+   de node: het hoort bij de meting en niet bij de ladder (D1). */
+function registerInhoud(uitslag, stempel) {
+  const { profiel, ...rest } = uitslag;
+  return Object.assign({ stempel: Object.assign({}, stempel, { profiel }) }, rest);
+}
+
+module.exports = { LADDER, meet, bewijsVan, standVan, REGISTER , graadVan, graadSport, GRADEN, referentieprofiel, registerInhoud };
 
 /* ==========================================================================
    DE UITVOER
@@ -562,7 +596,7 @@ if (require.main === module) {
 
   if (argv.includes('--vastleggen')) {
     const stempel = require('./lib/stempel');
-    const inhoud = Object.assign({ stempel: stempel.stempel ? stempel.stempel() : undefined }, uitslag);
+    const inhoud = registerInhoud(uitslag, stempel.stempel ? stempel.stempel() : undefined);
     fs.writeFileSync(REGISTER, JSON.stringify(inhoud, null, 2) + '\n');
     console.log('  BEWIJSLADDER.json geschreven.\n');
   }

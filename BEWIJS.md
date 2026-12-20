@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3651 bestanden en 24265 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3652 bestanden en 24275 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3651 |
-| losse beweringen (`test(...)`) | 24265 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 855 |
+| toetsbestanden | 3652 |
+| losse beweringen (`test(...)`) | 24275 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 856 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 14 |
-| niets van beide | 160 |
+| niets van beide | 161 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3124 bestanden, 23248 beweringen.
+3125 bestanden, 23258 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2557,7 +2557,7 @@ toets omvalt.
 | `sqlite-brontoelating.test.js` | 9 | -- | Echte tijdelijke SQLite-bestanden en verse childworkers. Dit toetst uitsluitend lokale brontoelating, fysieke schrijfweigering en seedcommit/herlezing. |
 | `sqlite-duurzaam-sync.test.js` | 12 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `sqlite-fysieke-barriere.test.js` | 5 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `sqlite-ledger-start.test.js` | 3 | -- | BEWIJS: echte tijdelijke SQLite KV + tx-ledger, een seedproces en verse workers met de bestaande load/startSqliteSync/opslagKlaar-montage. Alleen req/res voor opslagPoort zijn fixtures: geen HTTP-server, autorisatie,... |
+| `sqlite-ledger-start.test.js` | 4 | -- | BEWIJS: echte tijdelijke SQLite KV + tx-ledger, een seedproces en verse workers met de bestaande load/startSqliteSync/opslagKlaar-montage. Alleen req/res voor opslagPoort zijn fixtures: geen HTTP-server, autorisatie,... |
 | `sqlite-noop-barriere.test.js` | 3 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `sqlite-paginacache.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | DE PAGINACACHE VAN store.db (server/db/sqlite.js, sqliteInit). WAT HIER OP HET SPEL STAAT. |
 | `sqlite-poll-selectief.test.js` | 6 | gezakt op `expliciete bronmutatie` | De echte SQLite-poll leest alleen gewijzigde externe waarden. De proef gebruikt twee verbindingen op een tijdelijke database; geen server of last. |
@@ -2801,12 +2801,13 @@ toets omvalt.
 | `tweefactor-weerbaar.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | DE TWEEDE FACTOR, DE RANDEN (server/kern/identiteit/tweefactor.js en tweefactor-codes.js). test/tweefactor.test.js toetst de hoofdlijn (twee stappen aanzetten, een herstelcode is eenmalig, TOTP is geen passkey). |
 | `tweefactor.test.js` | 18 | gezakt op `===->!==#0` | DE TWEEDE FACTOR VOOR LEDEN. DE BEWERING DIE ERTOE DOET staat in toets 6: TOTP is GEEN passkey. |
 | `txboekingen-behoud.test.js` | 13 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `txboekingen-bron.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `txgeld.test.js` | 7 | gezakt op `true->false#0` | DE TWEE GELDCOLLECTIES IN HET GROOTBOEK. directBetalingen en betaalVerzoeken werden bijgehouden met db.data.X.unshift(item); db.data.X = db.data.X.slice(0, N); Dat is precies waar boeking 50.001 aan verdween (zie... |
 | `txindex-lui.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | DE LUIE ZOEKINDEX VAN payBoekingen: WAT HIJ OVERSLAAT, EN WAT HIJ NIET MAG VERANDEREN. Elke betaling vervangt db.data.payBoekingen twee keer: de geboekte sleutel zet een concept neer (economische-boeking-sqlite.js)... |
 | `txindex.test.js` | 5 | gezakt op `return-weg#0` | Transactie-index: bewijs dat de O(1)-helpers exact hetzelfde antwoorden als de naieve scans die ze vervangen, ook na mutaties, vervanging van de array (archief/venster/pg-sync) en schrijven BUITEN de helpers om... |
 | `txkap.test.js` | 6 | gezakt op `true->false#0` | Geladen boekingen blijven beschikbaar boven de bestaande kap: een kopie in archief/ wordt door de agenda en herhaalpaden niet gelezen. Geen bestaande eindstatus bewijst veilige uitzetbaarheid. |
 | `txledger-sqlite.test.js` | 2 | gezakt op `return-weg#0` | Het transactie-grootboek op de SQLITE-opslag -- de standaardopslag. Het grootboek bestond al, maar alleen voor Postgres ("zonder Postgres is dit inert"). |
-| `txledger-startstatus.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `txledger-startstatus.test.js` | 13 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `txledger-veeggeneratie.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `txledger.pg.test.js` | 1 | geen module gevonden | Integratietest voor het transactie-grootboek (tx_ledger) tegen een ECHTE Postgres. Zonder DATABASE_URL skipt hij expliciet (geen valse groen): de json/sqlite-suite kan dit pad per definitie niet dekken, dus deze test... |
 | `uitbetaalgrendel.test.js` | 9 | gezakt op `&&->||#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

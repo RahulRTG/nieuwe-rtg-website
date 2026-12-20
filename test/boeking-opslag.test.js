@@ -1,11 +1,13 @@
-'use strict';
-/* Twee opslagtegenproeven met echte SQLite, tx-index en vakwerkagenda.
+/* Opslagtegenproeven met echte SQLite, tx-index en vakwerkagenda.
    De processen delen alleen hun tijdelijke store.db. IPC bepaalt de volgorde;
    er wordt geen merge, index, capaciteitstoets of opslagfunctie nagemaakt.
-   De sync-poll en het optionele tx-grootboek starten bewust niet: de eerste
-   proef houdt een worker achterlopend, de tweede raakt de bestaande kap zonder
-   grootboek. Geen HTTP-, Pay-, PostgreSQL- of stroomuitvalbewijs.
+   De twee oorspronkelijke proeven starten geen poll of tx-grootboek: één
+   worker blijft achterlopen en de kap raakt de opslag zonder grootboek. De
+   vervolgproeven bedienen de echte poll via een gecontroleerde timer en
+   injecteren één COMMIT-fout vóór uitvoering. Geen HTTP-, Pay-, PostgreSQL-,
+   productie-multiwriter- of stroomuitvalbewijs.
    Draai: node --test test/boeking-opslag.test.js */
+'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { fork } = require('node:child_process');
@@ -42,7 +44,8 @@ async function kind(rol, datum) {
     }, { duurzaam: true });
     opslag.load();
   };
-  if (rol === 'achterlopend') initialiseer([boeking(BASIS, datum, 'afgerond')]);
+  if (['achterlopend', 'save-achterlopend', 'rollback-achterlopend', 'poll-achterlopend', 'conflict-achterlopend'].includes(rol))
+    initialiseer([boeking(BASIS, datum, 'afgerond')]);
   else if (rol === 'kap') initialiseer([]);
   else opslag.load();
   assert.equal(tx.txLedgerActief(), false, 'de proef gebruikt de bestaande opslagvorm zonder tx-grootboek');
@@ -94,6 +97,92 @@ async function kind(rol, datum) {
     const archief = fs.existsSync(bestand)
       ? fs.readFileSync(bestand, 'utf8').trim().split('\n').filter(Boolean).map(regel => JSON.parse(regel)) : [];
     return { voor, na: stand(), archiefRefs: archief.map(b => b.ref) };
+  }
+  if (['wijzig-actief', 'verwijder-actief', 'wijzig-basis'].includes(rol)) {
+    opslag.bewerkCollectie({ boekingen: 'lijst' }, waarden => {
+      const ref = rol === 'wijzig-basis' ? BASIS : ACTIEF;
+      const b = waarden.boekingen.find(x => x.ref === ref);
+      assert.ok(b, 'de externe bewerker leest de werkelijk opgeslagen afspraak');
+      if (rol === 'verwijder-actief') waarden.boekingen = waarden.boekingen.filter(x => x.ref !== ref);
+      else b.paid = true;
+    }, { duurzaam: true });
+    return { stand: stand() };
+  }
+  if (['save-achterlopend', 'rollback-achterlopend', 'poll-achterlopend', 'conflict-achterlopend'].includes(rol)) {
+    const wacht = opdracht => new Promise(resolve => process.once('message', bericht => {
+      assert.equal(bericht, opdracht); resolve();
+    }));
+    const wachtExtern = wacht('extern-gecommit');
+    process.send({ soort: 'gelezen', stand: stand() });
+    await wachtExtern;
+    assert.deepEqual(stand().refs, [BASIS], 'de schrijvende worker is aantoonbaar nog achterlopend');
+    tx.boekingenVoegToe({ ...boeking(ANDER, datum, 'wacht-op-betaling'), supplierCode: 'ANDERE-ZAAK' });
+    const { DatabaseSync } = require('node:sqlite');
+    const controle = new DatabaseSync(path.join(process.env.RTG_DATA_DIR, 'store.db'));
+    const lees = () => kopie(controle.prepare('SELECT val,ver,deleted FROM kv WHERE key=?').get('boekingen'));
+    function startPoll() {
+      // Alleen de timer wordt beheerst; de gemonteerde poll leest en mergt
+      // zelf de echte database, inclusief versie-, cache- en trackerbeheer.
+      let poll;
+      const interval = global.setInterval;
+      global.setInterval = fn => { poll = fn; return { unref() {} }; };
+      try { require('../server/db/sqlite').startSqliteSync(); }
+      finally { global.setInterval = interval; }
+      assert.equal(typeof poll, 'function'); return poll;
+    }
+    try {
+      if (rol === 'conflict-achterlopend') {
+        tx.boekingMetRef(BASIS).status = 'geannuleerd';
+        const voor = kopie(db.data.boekingen), opgeslagen = lees(); let callbacks = 0;
+        assert.throws(() => opslag.save(['boekingen']), { code: 'BOEKING_MERGE_CONFLICT' });
+        assert.deepEqual(db.data.boekingen, voor); assert.deepEqual(lees(), opgeslagen);
+        assert.throws(() => opslag.bewerkCollectie({ boekingen: 'lijst' }, () => { callbacks++; }),
+          { code: 'BOEKING_MERGE_CONFLICT' });
+        assert.equal(callbacks, 0, 'de domeinbewerker ontvangt geen hybride of achterlopende afspraak');
+        assert.deepEqual(db.data.boekingen, voor); assert.deepEqual(lees(), opgeslagen);
+        const poll = startPoll(), meldingen = [], warn = console.warn;
+        console.warn = (...delen) => meldingen.push(delen.join(' '));
+        try { poll(); } finally { console.warn = warn; }
+        assert.equal(meldingen.length, 1);
+        assert.match(meldingen[0], /dezelfde afspraak gewijzigd/);
+        assert.deepEqual(db.data.boekingen, voor); assert.deepEqual(lees(), opgeslagen);
+        return { lokaal: voor, opgeslagen: JSON.parse(opgeslagen.val), callbacks };
+      }
+      if (rol === 'poll-achterlopend') {
+        const poll = startPoll();
+        poll(); const eerste = stand();
+        assert.ok(eerste.refs.includes(ACTIEF)); assert.ok(eerste.refs.includes(ANDER));
+        const wachtVerwijdering = wacht('extern-verwijderd');
+        process.send({ soort: 'eerste-poll', stand: eerste });
+        await wachtVerwijdering;
+        poll(); const tweede = stand();
+        assert.equal(tweede.actief, null, 'de tweede poll respecteert de latere externe verwijdering');
+        assert.ok(tweede.refs.includes(ANDER), 'de eigen pendingtoevoeging blijft bewaarbaar');
+        opslag.save(['boekingen']);
+        return { eerste, tweede, na: stand() };
+      }
+      if (rol === 'rollback-achterlopend') {
+        const voor = kopie(db.data.boekingen), opgeslagen = lees();
+        const exec = DatabaseSync.prototype.exec; let geraakt = false;
+        DatabaseSync.prototype.exec = function (sql) {
+          if (sql === 'COMMIT' && !geraakt) { geraakt = true; throw Error('geisoleerde boeking-commitfout'); }
+          return exec.call(this, sql);
+        };
+        try { assert.throws(() => opslag.save(['boekingen']), /geisoleerde boeking-commitfout/); }
+        finally { DatabaseSync.prototype.exec = exec; }
+        assert.equal(geraakt, true);
+        assert.deepEqual(db.data.boekingen, voor, 'een mislukte commit publiceert de voorbereide merge niet in RAM');
+        assert.deepEqual(lees(), opgeslagen, 'de KV-rij en versie zijn na rollback exact onveranderd');
+        const wachtRetry = wacht('probeer-opnieuw');
+        process.send({ soort: 'rollback', stand: stand() });
+        await wachtRetry;
+        // Intussen wijzigde de andere worker de nieuwe afspraak nogmaals.
+        // Een foutief bevestigde merge-basis zou onze oude RAM-lijst nu als
+        // verwijdering van die gewijzigde afspraak behandelen en weigeren.
+      }
+      opslag.save(['boekingen']);
+      return { na: stand() };
+    } finally { controle.close(); }
   }
   assert.equal(rol, 'lees');
   return { stand: stand() };
@@ -190,5 +279,63 @@ if (process.argv[2] === KIND) {
       assert.deepEqual(capaciteit(vers.stand), capaciteit(r.voor),
         'archiefbewaring alleen houdt de afspraak niet operationeel vindbaar of haar uur bezet; archiefrefs: ' + JSON.stringify(r.archiefRefs));
       assert.deepEqual(capaciteit(r.na), capaciteit(r.voor), 'ook vóór de herstart blijft de actieve capaciteit bezet');
+    });
+
+  test('Boekingopslag: gewone save behoudt onafhankelijke afspraken van een nieuwere worker',
+    { timeout: 30000 }, async t => {
+      const { env, datum } = fixture(t), oud = startKind(t, 'save-achterlopend', env, datum);
+      await oud.bericht('gelezen');
+      const nieuw = await startKind(t, 'nieuw', env, datum).klaar();
+      oud.stuur('extern-gecommit'); const geschreven = await oud.klaar();
+      const vers = await startKind(t, 'lees', env, datum).klaar();
+      assert.deepEqual(vers.stand.refs, [ANDER, ACTIEF, BASIS]);
+      assert.deepEqual(capaciteit(vers.stand), capaciteit(nieuw.stand));
+      assert.deepEqual(geschreven.na, vers.stand);
+    });
+
+  test('Boekingopslag: mislukte save publiceert geen merge en hervat vanaf de onbevestigde basis',
+    { timeout: 30000 }, async t => {
+      const { env, datum } = fixture(t), oud = startKind(t, 'rollback-achterlopend', env, datum);
+      await oud.bericht('gelezen');
+      await startKind(t, 'nieuw', env, datum).klaar();
+      oud.stuur('extern-gecommit'); const rollback = await oud.bericht('rollback');
+      assert.deepEqual(rollback.stand.refs, [ANDER, BASIS]);
+      const nieuw = await startKind(t, 'wijzig-actief', env, datum).klaar();
+      assert.equal(nieuw.stand.actief.paid, true);
+      oud.stuur('probeer-opnieuw'); const geschreven = await oud.klaar();
+      const vers = await startKind(t, 'lees', env, datum).klaar();
+      assert.deepEqual(vers.stand.refs, [ANDER, ACTIEF, BASIS]);
+      assert.deepEqual(capaciteit(vers.stand), capaciteit(nieuw.stand));
+      assert.deepEqual(geschreven.na, vers.stand);
+    });
+
+  test('Boekingopslag: twee polls herbaseren een externe verwijdering zonder lokale toevoeging te verliezen',
+    { timeout: 30000 }, async t => {
+      const { env, datum } = fixture(t), oud = startKind(t, 'poll-achterlopend', env, datum);
+      await oud.bericht('gelezen'); await startKind(t, 'nieuw', env, datum).klaar();
+      oud.stuur('extern-gecommit'); const eerste = await oud.bericht('eerste-poll');
+      assert.deepEqual(eerste.stand.refs, [ANDER, ACTIEF, BASIS]);
+      const verwijderd = await startKind(t, 'verwijder-actief', env, datum).klaar();
+      assert.equal(verwijderd.stand.actief, null);
+      oud.stuur('extern-verwijderd'); const geschreven = await oud.klaar();
+      const vers = await startKind(t, 'lees', env, datum).klaar();
+      assert.deepEqual(vers.stand.refs, [ANDER, BASIS]);
+      assert.equal(vers.stand.actief, null, 'save wekt de verwijderde afspraak niet opnieuw op');
+      assert.deepEqual(vers.stand.tijden, ['09:00']);
+      assert.deepEqual(geschreven.na, vers.stand);
+    });
+
+  test('Boekingopslag: dezelfde afspraak gewijzigd weigert save, poll en collectiecallback zonder hybride of KV-mutatie',
+    { timeout: 30000 }, async t => {
+      const { env, datum } = fixture(t), oud = startKind(t, 'conflict-achterlopend', env, datum);
+      await oud.bericht('gelezen'); await startKind(t, 'wijzig-basis', env, datum).klaar();
+      oud.stuur('extern-gecommit'); const geweigerd = await oud.klaar();
+      assert.equal(geweigerd.callbacks, 0);
+      assert.equal(geweigerd.lokaal.find(b => b.ref === BASIS).status, 'geannuleerd');
+      assert.equal(geweigerd.lokaal.find(b => b.ref === BASIS).paid, false);
+      assert.equal(geweigerd.opgeslagen.find(b => b.ref === BASIS).status, 'afgerond');
+      assert.equal(geweigerd.opgeslagen.find(b => b.ref === BASIS).paid, true);
+      const vers = await startKind(t, 'lees', env, datum).klaar();
+      assert.deepEqual(vers.stand.refs, [BASIS], 'ook de onafhankelijke lokale toevoeging werd niet half gecommit');
     });
 }

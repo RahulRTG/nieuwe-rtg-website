@@ -99,7 +99,7 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       // Een nooit ingelezen bak is geen lokale verwijdering van verse DB-data.
       const liveMerge = db.data[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
       waarden[k] = grafsteen ? JSON.parse(jsonVoor)
-        : JSON.parse(JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis, melder(k))));
+        : JSON.parse(JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis, melder(k), undefined, k)));
       contract.controleer(k, waarden[k]);
       standen.push({ k, gevonden, grafsteen, jsonVoor,
         publicatieBasisJson: liveJson == null ? JSON.stringify(liveVoor) : liveJson, versieNa: null });

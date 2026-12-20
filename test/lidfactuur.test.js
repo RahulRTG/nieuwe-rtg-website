@@ -598,10 +598,16 @@ test('8. een factuur die NIET lukt komt op het techniekbord, en trekt de betalin
     (Object.assign({ ref: 'REF-SYNC' }, bon)), 'een synchrone knal blijft binnen');
   assert.equal(log.foutenSamenvatting().totaal, 1, 'en wordt geteld');
 
-  // zonder facturatiemotor gebeurt er niets, en dat is geen fout
+  // Zonder factuureigenaar ontbreekt bevestiging. De betaling blijft verwerkt;
+  // de open factuur en de concrete herstelreden moeten zichtbaar blijven.
   log.foutenReset();
-  maakFactuurVoorLid(null)(Object.assign({ ref: 'REF-GEEN' }, bon));
-  assert.equal(log.foutenSamenvatting().totaal, 0, 'geen motor is geen storing');
+  const zonderEigenaar = await maakFactuurVoorLid(null)(Object.assign({ ref: 'REF-GEEN' }, bon));
+  assert.equal(zonderEigenaar.factuurOpen, true);
+  assert.equal(zonderEigenaar.factuur, null);
+  assert.match(zonderEigenaar.waarschuwing, /transactie blijft verwerkt.*factuur is nog niet bevestigd/);
+  const ontbreekt = log.foutenSamenvatting();
+  assert.equal(ontbreekt.totaal, 1, 'ontbrekende factuureigenaar vraagt herstel');
+  assert.match(ontbreekt.recent[0].bericht, /factuureigenaar ontbreekt/);
   log.foutenReset();
 });
 

@@ -44,7 +44,7 @@ test('1. zonder token geen toegang, en een medewerker zonder managerrecht krijgt
   assert.equal((await api('/api/supplier/marketing/dossier', {})).status, 401);
   for (const pad of ['/api/supplier/marketing/dossier', '/api/supplier/marketing/dossier/zet',
     '/api/supplier/marketing/balie', '/api/supplier/marketing/balie/voorstel', '/api/supplier/marketing/balie/beslis',
-    '/api/supplier/marketing/agent', '/api/supplier/marketing/hergebruik']) {
+    '/api/supplier/marketing/agent', '/api/supplier/marketing/hergebruik', '/api/supplier/marketing/analyse']) {
     assert.equal((await api(pad, DOSSIER, kok)).status, 403, pad);
   }
 });
@@ -86,11 +86,13 @@ test('4. voorstel, huisregel, aanpassen en goedkeuren; RTMAIL krijgt een concept
   const lijst = await api('/api/supplier/marketing/balie', {}, manager);
   assert.equal(lijst.body.voorstellen.length, 1);
   assert.equal(lijst.body.open, 0);
-  /* de marketingochtend rijdt mee op dezelfde deur, en belooft niet dat alles loopt */
+  /* de marketingochtend rijdt mee op dezelfde deur; bereik, boekingen en omzet zijn gemeten (Analytics Loop) */
   const o = lijst.body.ochtend;
   assert.ok(o && Array.isArray(o.regels), 'de balie draagt de ochtend');
-  assert.equal(o.alles, false);
-  assert.equal(o.regels.find((r) => r.id === 'omzet').graad, 'onbekend');
+  for (const id of ['bereik', 'aanvragen', 'omzet']) assert.equal(o.regels.find((r) => r.id === id).graad, 'gemeten', id);
+  assert.match(o.regels.find((r) => r.id === 'omzet').tekst, /betaald, zonder wat werd terugbetaald/);
+  assert.match(o.regels.find((r) => r.id === 'bereik').tekst, /nog geen website/);
+  assert.match(o.regels.find((r) => r.id === 'bereik').tekst, /De Salon wordt niet per dag geteld/);
 });
 
 test('5. een agent legt een opzet op de balie, met de werkwijze erbij', async () => {
@@ -162,4 +164,17 @@ test('7. de Repurposer legt een goedgekeurde post als voorstellen op de balie, e
   assert.equal(nog.body.voorstellen.length, 0);
   assert.deepEqual(nog.body.overgeslagen.map((o) => o.uitgang).sort(), ['extern', 'rtmail']);
   assert.equal((await api('/api/supplier/marketing/hergebruik', { id: 'onbekend' }, manager)).status, 404);
+});
+
+test('8. de Post Analyst telt likes en reacties op de geplaatste post, en noemt niemand', async () => {
+  const a = await api('/api/supplier/marketing/analyse', {}, manager);
+  assert.equal(a.status, 200, JSON.stringify(a.body));
+  const post = a.body.resultaten.find((r) => r.uitgang === 'salon');
+  assert.ok(post, 'de post uit toets 6 staat erin');
+  assert.equal(post.graad, 'gemeten');
+  assert.equal(post.likes, 0);
+  assert.equal(post.reacties, 0);
+  assert.ok(a.body.resultaten.every((r) => r.uitgang !== 'extern'), 'niet uitgevoerd telt niet');
+  assert.ok(a.body.nietGemeten.length > 0);
+  assert.equal(/codenaam|customerCodename/.test(JSON.stringify(a.body)), false);
 });

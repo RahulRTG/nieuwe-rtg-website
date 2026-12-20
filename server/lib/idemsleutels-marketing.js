@@ -27,6 +27,7 @@ const SLEUTELS = {
   'POST /api/supplier/marketing/vindbaarheid': { leest: true },
   'POST /api/supplier/marketing/vindbaarheid/voorstel': { nietIdempotent: true,
     waarom: 'de SEO Writer dient een nieuw voorstel in op de balie; een dubbel gaat nergens heen zonder goedkeuring van de manager' },
+  'POST /api/supplier/marketing/analyse': { leest: true },
   'POST /api/member/zaakpost/zet': { nietIdempotent: true,
     waarom: 'aan- of afmelden is een eindstand die de motor zelf zet; een teruggespeeld antwoord zou een stand melden die het lid intussen veranderd kan hebben' },
 };

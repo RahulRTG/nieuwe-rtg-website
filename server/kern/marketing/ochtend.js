@@ -7,8 +7,10 @@
    DRIE REGELS DIE NIET MOGEN SNEUVELEN.
 
    1. Deze module BEZIT NIETS EN SCHRIJFT NIETS. Elke regel komt uit de balie en
-      het journaal (./balie.js, ./journaal.js). Er is geen eigen collectie en
-      geen save; lezen schept niets.
+      het journaal (./balie.js, ./journaal.js), en sinds de Analytics Loop
+      (MARKETING.md par. 0.7) uit de dagcijfers die de routelaag aanreikt
+      (`cijfers`, uit de smalle ingang opzet/kanalentoegang.js). Er is geen
+      eigen collectie en geen save; lezen schept niets.
    2. "Alles loopt" staat er alleen als ELKE regel GEMETEN is en geen enkele
       aandacht vraagt. Wat nog niet op de ochtend is aangesloten (de tellingen
       van site en Salon, nieuwe aanvragen, de omzet uit bedrijfsmaat) staat er
@@ -29,14 +31,35 @@ const klok = require('../../lib/klok');
 
 const NAAM = { salon: 'De Salon', website: 'de website', rtmail: 'RTMAIL', extern: 'extern' };
 
-/* Wat de ochtend uit het schema nog meer belooft, en waarom het er nog niet staat. */
+/* Wat de ochtend uit het schema nog meer belooft. Zonder aangereikte cijfers
+   staan deze regels er als `onbekend`; met cijfers worden ze gemeten. */
 const NIET_AANGESLOTEN = Object.freeze([
   { id: 'bereik', wat: 'Tellingen van site en Salon', reden: 'nog niet op de marketingochtend aangesloten' },
   { id: 'aanvragen', wat: 'Nieuwe aanvragen en boekingen', reden: 'nog niet op de marketingochtend aangesloten' },
   { id: 'omzet', wat: 'Omzet uit bedrijfsmaat', reden: 'nog niet op de marketingochtend aangesloten' }
 ]);
 
-module.exports = ({ balie, vandaag }) => {
+const euro = (n) => '€ ' + (Math.round((Number(n) || 0) * 100) / 100).toFixed(2).replace('.', ',');
+
+/* De drie regels uit de dagcijfers van gisteren. De Salon telt geen bereik per
+   dag; dat staat erbij in plaats van als nul. */
+function cijferRegels(c) {
+  const s = c.site;
+  return [
+    s
+      ? { id: 'bereik', graad: 'gemeten', aandacht: false, aantal: s.geopend,
+        tekst: 'Gisteren werd uw site ' + s.geopend + ' keer geopend en stond hij ' + s.verschenen + ' keer in de zoekresultaten van de RTG-browser' +
+          (s.online ? '' : ' (hij staat niet online)') + '. Bereik op De Salon wordt niet per dag geteld.' }
+      : { id: 'bereik', graad: 'gemeten', aandacht: false, aantal: 0,
+        tekst: 'Uw zaak heeft nog geen website op het RTG-web; er is geen sitebereik te tellen. Bereik op De Salon wordt niet per dag geteld.' },
+    { id: 'aanvragen', graad: 'gemeten', aandacht: false, aantal: c.binnen,
+      tekst: c.binnen ? 'Gisteren kwamen er ' + c.binnen + ' boekingen en bestellingen binnen.' : 'Gisteren kwam er geen boeking of bestelling binnen.' },
+    { id: 'omzet', graad: 'gemeten', aandacht: false, bedrag: c.omzet,
+      tekst: 'Gisteren is er ' + euro(c.omzet) + ' betaald, zonder wat werd terugbetaald.' }
+  ];
+}
+
+module.exports = ({ balie, vandaag, cijfers }) => {
   const dagVan = (t) => tijdzone.datumIn(t instanceof Date ? t : new Date(t));
   const nu = vandaag || (() => dagVan(klok.datum()));
 
@@ -91,7 +114,13 @@ module.exports = ({ balie, vandaag }) => {
       ? { id: 'journaal', graad: 'gemeten', aandacht: !j.klopt,
         tekst: j.klopt ? 'Het journaal is heel (' + j.regels + (j.regels === 1 ? ' stap' : ' stappen') + ').' : 'Het journaal klopt niet: de keten is gebroken.' }
       : { id: 'journaal', graad: 'onbekend', aandacht: false, tekst: 'Het journaal is niet te lezen.' });
-    for (const n of NIET_AANGESLOTEN) regels.push({ id: n.id, graad: 'onbekend', aandacht: false, tekst: n.wat + ': ' + n.reden + '.' });
+    /* Een cijferbron die faalt, zegt dat; ze valt niet stil terug op "niet aangesloten". */
+    let c = null, reden = null;
+    if (cijfers) {
+      try { c = cijfers(code, gisteren); } catch (e) { reden = 'nu niet te lezen'; }
+    }
+    if (c) regels.push(...cijferRegels(c));
+    else for (const n of NIET_AANGESLOTEN) regels.push({ id: n.id, graad: 'onbekend', aandacht: false, tekst: n.wat + ': ' + (reden || n.reden) + '.' });
 
     const aandacht = regels.filter((r) => r.aandacht);
     const onbekend = regels.filter((r) => r.graad !== 'gemeten');

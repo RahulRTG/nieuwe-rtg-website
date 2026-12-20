@@ -19,9 +19,17 @@
    zaak LEZEN zoals de Search-afdeling het nodig heeft (titel, adres, tekst, en
    de tellingen zonder bezoekers), de huisbrede lijst van zoekwoorden zonder
    resultaat vanaf de drempel, en een door de manager goedgekeurde beschrijving
-   met trefwoorden op die site zetten. Niets anders aan de site verandert. */
+   met trefwoorden op die site zetten. Niets anders aan de site verandert.
+
+   SINDS DE ANALYTICS LOOP (MARKETING.md par. 0.7): de cijfers van een dag
+   LEZEN zoals de marketingochtend ze nodig heeft -- hoeveel boekingen en
+   bestellingen er binnenkwamen, wat er werd betaald (zonder terugbetaald), en
+   hoe vaak de eigen site werd geopend en in de zoekresultaten stond -- en per
+   Salon-post van de zaak hoeveel likes en reacties hij kreeg. Alleen
+   aantallen: geen codenaam, geen bedrag per klant, niet wie er reageerde. */
 'use strict';
 const { adresVoor } = require('../kern/rtmail-adres');
+const tijdzone = require('../kern/tijdzone');
 const db = require('../db');
 
 /* De eerste site van een zaak, zoals siteConcept hem ook kiest. */
@@ -39,8 +47,40 @@ function siteTekst(d) {
   return uit.join(' ').slice(0, 20000);
 }
 
+const dagVan = (t) => (t ? tijdzone.datumIn(new Date(t)) : null);
+
 module.exports = bronnen => Object.freeze({
   zaakKanalen: Object.freeze({
+    /* De cijfers van een dag (YYYY-MM-DD, huiszone) voor de marketingochtend. */
+    dagcijfers(code, dag) {
+      const z = String(code || '');
+      let binnen = 0, omzet = 0;
+      for (const b of [...(db.boekingenVanZaak(z) || []), ...(db.ordersVanZaak(z) || [])]) {
+        if (!b) continue;
+        if (dagVan(b.at) === dag) binnen++;
+        if (b.paid && !b.refunded && dagVan(b.paidAt || b.finishedAt || b.at) === dag) omzet += Number(b.price) || Number(b.total) || 0;
+      }
+      const web = bronnen.webmaker();
+      const s = web && zaakSite(web, z);
+      let site = null;
+      if (s && s.d) {
+        const c = web.cijfers(s.key, s.d.id);
+        const opDag = (rij) => ((rij || []).find((r) => r.dag === dag) || {}).aantal || 0;
+        site = { online: !!s.d.online, geopend: opDag(c && c.cijfers && c.cijfers.dagen), verschenen: opDag(web.vindbaar.verschenen(s.d.id)) };
+      }
+      return { binnen, omzet: Math.round(omzet * 100) / 100, site };
+    },
+    /* Per Salon-post van deze zaak: likes en reacties, als aantal. */
+    salonCijfers(code, ids) {
+      const d = bronnen.db();
+      const posts = (d && d.data && d.data.posts) || [];
+      const uit = {};
+      for (const id of (Array.isArray(ids) ? ids : [])) {
+        const p = posts.find((x) => x && String(x.id) === String(id) && x.partnerCode === String(code || ''));
+        if (p) uit[id] = { likes: (p.baseLikes || 0) + Object.keys(p.likedBy || {}).length, reacties: (p.comments || []).length };
+      }
+      return uit;
+    },
     vindbaarheid(code) {
       const web = bronnen.webmaker();
       const z = web && zaakSite(web, code);

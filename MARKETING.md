@@ -390,6 +390,22 @@ pas na een expliciet integratiebesluit.
    openingen en zegt wat hij niet meet. Rank Tracker en Keyword Finder zijn
    geen eigen knoppen maar staan als lezing op het marketingscherm.*
 8. Daarna de rest, afdeling voor afdeling, elk met een eigen toets.
+   *Stand op 20 december 2026: de eerste afdeling daarvan is The Analytics Loop
+   (par. 0.7). De marketingochtend meet nu bereik, boekingen en omzet van
+   gisteren, uit dezelfde smalle ingang (`dagcijfers` in
+   `server/opzet/kanalentoegang.js`): hoe vaak de eigen site werd geopend en in
+   de zoekresultaten stond, hoeveel boekingen en bestellingen binnenkwamen, en
+   wat er werd betaald zonder terugbetaald. De bereikregel zegt dat De Salon
+   niet per dag telt. Een cijferbron die faalt, zegt dat, en wordt geen nul.
+   De Post Analyst (`server/kern/marketing/analyse.js`) zegt per goedgekeurd
+   stuk wat het opleverde: likes en reacties op De Salon, of aan hoeveel
+   aangemelde leden een draaiboekmail werd bezorgd. De balie bewaart daarvoor
+   alleen een verwijzing (de Salon-post of het aantal), nooit een ontvanger.
+   De Email Analyst (kliks per mail, besluit 3.3) staat er nog niet: RTMAIL
+   toont geen links, dus er valt niets te tellen. Daarvoor is eerst een knop in
+   de RTMAIL-lezer nodig, en dat is een ingreep in een ander domein. Call
+   Tracker (boekingen per campagne) vraagt een herkomst per boeking, en dat
+   raakt de regel "tellen, niet volgen"; ook die staat er nog niet.*
 
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die
 een agent een voorstel laat doen en controleert dat er daarna *niets* buiten de

@@ -101,6 +101,13 @@ const CONTRACTEN = {
     bewijs: bewijs2('test/webvindbaar.test.js 4 en 5: twee keer zoeken telt twee keer, zonder zoeker; een zin of adres wordt niet bewaard'),
     afgetekend: AF2
   },
+  'POST /api/supplier/marketing/analyse': {
+    mutatieId: 'supplier.marketing.analyse.lezen', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',
+    bewijs: bewijs2('test/marketing-analyse.test.js 4: lezen schrijft niets; test/marketing-routes.test.js 8'),
+    nagekeken: 'Claude, 2026-12-20: de handler roept alleen analyse.lees() aan; die leest de balie met kijk() en de Salon-tellingen via zaakKanalen.salonCijfers(), roept geen save() aan en schrijft niets. supplierAuth zet de zaak uit het token.',
+    afgetekend: AF2
+  },
   'POST /api/member/zaakpost': {
     mutatieId: 'member.zaakpost.lezen', herkomst: 'mens',
     semantiek: { klasse: 'idempotent' }, toegang: AUTH, stand: 'NOT_APPLICABLE',

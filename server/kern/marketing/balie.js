@@ -124,6 +124,11 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
       const r = overdracht(code, v, v.regel ? { ...(ctx || {}), ontvangers: ontvangers ? ontvangers(code, v.regel) : [] } : ctx) || {};
       v.uitgevoerd = !!r.ok;
       v.uitkomst = r.ok ? (scho(r.uitkomst, 200) || null) : null;
+      /* Waar het resultaat te vinden is, voor de Post Analyst (./analyse.js): een
+         Salon-post of het aantal bezorgde mails. Nooit een ontvanger. */
+      const w = r.ok && r.verwijzing;
+      if (w && w.soort === 'salon' && w.id) v.verwijzing = { soort: 'salon', id: scho(String(w.id), 40) };
+      if (w && w.soort === 'zaakpost') v.verwijzing = { soort: 'zaakpost', bezorgd: Math.max(0, Number(w.bezorgd) || 0) };
       v.uitgangReden = r.ok ? null : scho(r.error || 'de uitgang weigerde', 200);
     } else {
       v.uitgevoerd = false;

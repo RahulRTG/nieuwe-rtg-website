@@ -1,5 +1,6 @@
 /* Het marketingscherm, deel twee: DE OCHTEND, DE DRAAIBOEKEN, DE REPURPOSER en
-   DE VINDBAARHEID IN DE RTG-BROWSER (server/kern/marketing/vindbaar.js).
+   DE VINDBAARHEID IN DE RTG-BROWSER (server/kern/marketing/vindbaar.js) en
+   WAT HET OPLEVERDE (de Post Analyst, server/kern/marketing/analyse.js).
 
    De ochtend (server/kern/marketing/ochtend.js) is een lezing: hij toont wat
    de balie meestuurt en schrijft niets.
@@ -90,4 +91,14 @@ async function vindbaarVoorstel() {
     meld('De SEO Writer legde een voorstel op de balie; er staat nog niets op uw site.');
     await laadBalie();
   } catch (e) { meld(e.message); } finally { k.disabled = false; }
+}
+
+/* ---- wat het opleverde: aantallen per goedgekeurd stuk; wat niet te volgen is, zegt dat met woorden ---- */
+async function laadAnalyse() {
+  const a = await api('/api/supplier/marketing/analyse', {});
+  $('#analyse').innerHTML = (a.resultaten.length
+    ? a.resultaten.map((r) => '<p class="ds-meta" data-resultaat="' + esc(r.id) + '">' + esc(UITGANG[r.uitgang] || r.uitgang) +
+        (r.agent ? ' &middot; ' + esc(r.agent) : '') + ': ' + (r.graad === 'gemeten' ? '' : 'Niet te volgen: ') + esc(r.tekst) + '</p>').join('')
+    : '<p class="ds-meta">Er is nog niets via de balie naar buiten gegaan.</p>') +
+    '<p class="ds-meta">Niet gemeten: ' + a.nietGemeten.map(esc).join('; ') + '.</p>';
 }

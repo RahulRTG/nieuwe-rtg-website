@@ -64,9 +64,11 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
   try {
     await page.waitForFunction(() => /Nog geen merkdossier/.test(document.querySelector('#dossierStand').textContent));
     await alleenOntwerpsysteem(page);
-    /* de ochtend staat bovenaan en zegt eerlijk dat niet alles na te kijken is */
-    await page.waitForFunction(() => /nog niet na te kijken/.test(document.querySelector('#ochtendTitel').textContent));
-    assert.match(await page.locator('[data-regel="omzet"]').textContent(), /Niet na te kijken/);
+    /* de ochtend staat bovenaan; bereik, boekingen en omzet zijn gemeten en zeggen wat ze niet tellen */
+    await page.waitForFunction(() => /Alles loopt/.test(document.querySelector('#ochtendTitel').textContent));
+    assert.match(await page.locator('[data-regel="omzet"]').textContent(), /betaald, zonder wat werd terugbetaald/);
+    assert.match(await page.locator('[data-regel="bereik"]').textContent(), /De Salon wordt niet per dag geteld/);
+    assert.doesNotMatch(await page.locator('[data-regel="omzet"]').textContent(), /Niet na te kijken/);
     /* het draaiboek telt, en noemt geen namen: nog niemand meldde zich aan */
     await page.waitForFunction(() => /van de 0 aangemelde klanten/.test(document.querySelector('#dbTelling').textContent));
     /* vindbaarheid: deze zaak heeft nog geen site, dus de SEO Writer staat uit en het scherm zegt waarom */
@@ -108,6 +110,8 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     assert.match(await page.locator('[data-regel="wacht"]').textContent(), /Er wacht niets/);
     const na = (await post('/api/supplier/salon/stats', {}, manager)).body;
     assert.equal((na.posts || 0), (voor.posts || 0) + 1);
+    /* wat het opleverde: de geplaatste post wordt geteld, zonder namen */
+    await page.waitForFunction(() => /0 likes, 0 reacties op De Salon/.test(document.querySelector('#analyse').textContent));
 
     /* de Repurposer maakt er twee externe varianten van, en verstuurt niets */
     await page.getByRole('button', { name: 'Hergebruik voor andere uitgangen' }).click();

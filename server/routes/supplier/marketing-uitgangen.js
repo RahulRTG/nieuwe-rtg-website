@@ -66,7 +66,7 @@ module.exports = (kern, deuren) => {
     const nee = salonPost.klaar(zaak);
     if (nee) return { error: nee.error };
     const r = salonPost.plaats(zaak, aanroep.actor, { text: v.concept });
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'geplaatst op De Salon' };
+    return r.error ? { error: r.error } : { ok: true, uitkomst: 'geplaatst op De Salon', verwijzing: { soort: 'salon', id: r.postId } };
   };
 
   const mail = (code, v, aanroep) => {
@@ -77,7 +77,8 @@ module.exports = (kern, deuren) => {
       const r = zaakKanalen.zaakpost(code, { onderwerp: delen.onderwerp, tekst: delen.tekst + '\n\n-- \n' + AFMELDREGEL, codenamen });
       if (r.error) return { error: r.error };
       if (!r.bezorgd) return { error: 'geen enkel bericht kon worden bezorgd' };
-      return { ok: true, uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten') };
+      return { ok: true, uitkomst: 'verstuurd via RTMAIL aan ' + r.bezorgd + (r.bezorgd === 1 ? ' aangemelde klant' : ' aangemelde klanten'),
+        verwijzing: { soort: 'zaakpost', bezorgd: r.bezorgd } };
     }
     const r = zaakKanalen.mailConcept(code, mailDelen(v.concept));
     return r.error ? { error: r.error }

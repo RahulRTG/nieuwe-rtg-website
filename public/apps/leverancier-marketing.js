@@ -123,6 +123,7 @@ async function laadBalie() {
     (j ? ' Journaal: ' + j.regels + (j.regels === 1 ? ' stap' : ' stappen') + (j.klopt ? ', keten klopt.' : ', KETEN KLOPT NIET.') : '');
   $('#balie').innerHTML = d.voorstellen.length ? d.voorstellen.map(kaart).join('')
     : '<div class="ds-status leeg">Er ligt nog niets op de balie. Laat hieronder een agent schrijven.</div>';
+  await laadAnalyse();
 }
 
 async function beslis(knop) {

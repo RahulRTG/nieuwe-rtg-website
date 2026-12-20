@@ -19,7 +19,10 @@ module.exports = (kern, deuren) => {
   /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
   const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
     /* De Search-afdeling leest de eigen site en de zoektellingen door dezelfde ingang. */
-    web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() } });
+    web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() },
+    /* De Analytics Loop leest dagcijfers en Salon-tellingen door dezelfde ingang: alleen aantallen. */
+    cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
+    salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids) });
 
   const antwoord = (res, r) => (r && r.error) ? res.status(r.status || 400).json(r) : res.json(r);
   const wie = (req) => (req.actor && req.actor.name) || 'manager';
@@ -82,6 +85,12 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/vindbaarheid/voorstel', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.vindbaar.seoVoorstel(req.supplier.code, wie(req)));
+  });
+
+  /* De Analytics Loop (kern/marketing/analyse.js): wat goedgekeurde voorstellen opleverden. */
+  app.post('/api/supplier/marketing/analyse', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    antwoord(res, marketing.analyse.lees(req.supplier.code));
   });
 
   /* Een agent legt een opzet op de balie; hij publiceert niets (kern/marketing/agents.js). */

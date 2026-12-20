@@ -6,6 +6,7 @@
    of een aantal bezorgde mails, nooit een ontvanger. Sommige uitgangen wachten
    (een factuur boeken wacht op de kluis); daarvoor is `wacht` er. */
 'use strict';
+const { ZELF_UITGANGEN } = require('./vorm');
 
 function pasToe(v, r, scho) {
   v.uitgevoerd = !!r.ok;
@@ -16,12 +17,13 @@ function pasToe(v, r, scho) {
   v.uitgangReden = r.ok ? null : scho(r.error || 'de uitgang weigerde', 200);
 }
 
-/* Geen uitgang: extern is een concept om zelf te plaatsen, de rest is niet aangesloten. */
+/* Geen uitgang: extern, kansen en projecten zijn een concept om zelf te versturen; de rest is niet aangesloten. */
 function zonderUitgang(v) {
   v.uitgevoerd = false;
   v.uitgangReden = v.uitgang === 'extern'
     ? 'concept om zelf te plaatsen; RTG koppelt geen extern platform'
-    : 'deze uitgang is nog niet aangesloten op de balie';
+    : (ZELF_UITGANGEN.includes(v.uitgang) ? 'concept om zelf te versturen; Werk OS heeft geen kanaal naar deze klant'
+      : 'deze uitgang is nog niet aangesloten op de balie');
 }
 
 /* Een uitgang die een belofte teruggeeft, wordt afgewacht; een fout erin wordt een reden. */

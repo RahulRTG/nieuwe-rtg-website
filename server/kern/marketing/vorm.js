@@ -23,6 +23,9 @@
    van de eigenaar over TikTok, Instagram en dergelijke (MARKETING.md par. 3.1):
    een concept dat de ondernemer zelf plaatst; er is geen koppeling. */
 const MERK_UITGANGEN = Object.freeze(['salon', 'website', 'rtmail', 'extern']);
+/* Uitgangen zonder kanaal: na goedkeuren staat het concept klaar en verstuurt
+   de ondernemer het zelf (extern, en een Werk OS-kans of -project). */
+const ZELF_UITGANGEN = Object.freeze(['extern', 'kansen', 'projecten']);
 
 /* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
    het gaat langs de uitgang `website`. */
@@ -48,7 +51,12 @@ const PIPELINE_UITGANG = 'offertes';
 const KLANTAFDELINGEN = Object.freeze([
   { veld: 'offerte', uitgang: PIPELINE_UITGANG, soorten: ['opvolging'], fout: 'Een offerte opvolgen doet alleen de Pipeline-afdeling.' },
   { veld: 'klus', uitgang: 'klussen', soorten: ['kickoff', 'update'], fout: 'Een kickoff of update over een klus maakt alleen de Delivery-afdeling.' },
-  { veld: 'aanvraag', uitgang: 'aanvragen', soorten: ['opener'], fout: 'Een reactie op een Mall-aanvraag schrijft alleen de Outreach-afdeling.' }
+  { veld: 'aanvraag', uitgang: 'aanvragen', soorten: ['opener'], fout: 'Een reactie op een Mall-aanvraag schrijft alleen de Outreach-afdeling.' },
+  /* Werk OS (bedrijf/zaakwerk.js): een kans of een project van een zaak zonder
+     vakgenre. Daar is geen kanaal naar de klant; na goedkeuren staat het concept
+     klaar en verstuurt de ondernemer het zelf, net als `extern`. */
+  { veld: 'kans', uitgang: 'kansen', soorten: ['opvolging'], fout: 'Een Werk OS-kans opvolgen doet alleen de Pipeline-afdeling.' },
+  { veld: 'project', uitgang: 'projecten', soorten: ['update'], fout: 'Een update over een Werk OS-project maakt alleen de Delivery-afdeling.' }
 ]);
 
 /* Een herinnering vraagt om betaling en dreigt niet. Boete, incassokosten en
@@ -119,4 +127,4 @@ function toets(concept, dossier, soort) {
   return treffers;
 }
 
-module.exports = { MERK_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, KLANTAFDELINGEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };
+module.exports = { MERK_UITGANGEN, ZELF_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, KLANTAFDELINGEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };

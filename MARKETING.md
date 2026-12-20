@@ -411,7 +411,13 @@ pas na een expliciet integratiebesluit.
    manager maakt een campagnelink naar de Foodcourt of de Mall met een code
    erin (`server/kern/marketing/campagnes.js`). Een boeking of reservering via
    die link bij DEZE zaak verhoogt alleen de teller van de campagne; op de
-   boeking zelf komt niets, dus nergens staat welk lid via welke campagne kwam.*
+   boeking zelf komt niets, dus nergens staat welk lid via welke campagne kwam.
+   Een zaak zonder vakgenre verkoopt en levert in Werk OS; sinds 20 december
+   2026 lezen Pipeline en Delivery daar ook (`server/bedrijf/zaakwerk.js`): een
+   kans die tien dagen in de fase offerte stilstaat krijgt een opvolgconcept, en
+   een lopend project met een klant hooguit eens per week een stand uit de
+   taken die af zijn. Werk OS heeft geen kanaal naar die klant: na goedkeuren
+   staat het concept klaar en verstuurt de ondernemer het zelf.*
 
 **De proef die dit eerlijk houdt** (`BEWIJSMACHINE.md` par. 6a): een toets die
 een agent een voorstel laat doen en controleert dat er daarna *niets* buiten de

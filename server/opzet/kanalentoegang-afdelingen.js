@@ -113,6 +113,16 @@ module.exports = (bronnen) => ({
     return (k ? k.rijen : []).filter((r) => r.klant).map((r) => ({ id: r.offerte, klant: r.klant,
       omschrijving: r.omschrijving, stadium: r.stadium, wanneer: r.wanneer }));
   },
+  /* Een zaak zonder vakgenre verkoopt en levert in Werk OS (bedrijf/zaakwerk.js):
+     kansen die in de fase offerte stilstaan, en lopende projecten. Alleen lezen. */
+  werkKansen(code, nuMs) {
+    const b = bronnen.bedrijf && bronnen.bedrijf();
+    return b && b.zaakKansen ? b.zaakKansen(String(code || ''), nuMs).slice(0, 100) : [];
+  },
+  werkProjecten(code) {
+    const b = bronnen.bedrijf && bronnen.bedrijf();
+    return b && b.zaakProjecten ? b.zaakProjecten(String(code || '')).slice(0, 100) : [];
+  },
   tickets(code) {
     const b = bronnen.bedrijf && bronnen.bedrijf();
     return (b && b.zaakTickets ? b.zaakTickets(String(code || '')) : []).slice(0, 50).map((t) => ({ key: 'ticket:' + t.id,

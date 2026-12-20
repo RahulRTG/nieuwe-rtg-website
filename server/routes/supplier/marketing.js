@@ -12,7 +12,7 @@
 
 module.exports = (kern, deuren) => {
   const { app, db, save, schoon, supplierAuth, managerOnly } = kern;
-  /* De uitgangen (De Salon, RTMAIL, de website) worden hier aangereikt; zie ./marketing-uitgangen.js. */
+  /* De uitgangen staan in ./marketing-uitgangen.js. */
   const uitgangen = require('./marketing-uitgangen')(kern, deuren);
   /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
   const marketing = require('../../kern/marketing')({ db, save, schoon, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
@@ -27,11 +27,11 @@ module.exports = (kern, deuren) => {
        waarin de ander het laatste woord heeft. */
     support: { gastchat: (c) => kern.zaakKanalen.gastchats(c), postvak: (c) => kern.zaakKanalen.postdraden(c),
       tickets: (c) => kern.zaakKanalen.tickets(c), team: (id) => kern.zaakKanalen.teamdraden(id) },
-    /* Pipeline leest de offertes, het klantenboek en de open facturen van de zaak. */
-    pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), klanten: (c) => kern.zaakKanalen.klanten(c),
-      facturen: (c) => kern.zaakKanalen.financeStand(c).open },
-    /* Delivery leest de lopende klussen (akkoord of ingepland) van de zaak. */
-    delivery: { klussen: (c, nu) => kern.zaakKanalen.klussen(c, nu) },
+    /* Pipeline: offertes, Werk OS-kansen, klantenboek en open facturen. */
+    pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), kansen: (c, nu) => kern.zaakKanalen.werkKansen(c, nu),
+      klanten: (c) => kern.zaakKanalen.klanten(c), facturen: (c) => kern.zaakKanalen.financeStand(c).open },
+    /* Delivery: lopende klussen en Werk OS-projecten. */
+    delivery: { klussen: (c, nu) => kern.zaakKanalen.klussen(c, nu), projecten: (c) => kern.zaakKanalen.werkProjecten(c) },
     /* Month-End Close en Spend Tracking in de ochtend: alleen lezen. */
     financeOchtend: { afsluiting: (c, nu) => kern.zaakKanalen.afsluiting(c, nu), uitgaven: (c, nu) => kern.zaakKanalen.uitgaven(c, nu) } });
 
@@ -119,8 +119,7 @@ module.exports = (kern, deuren) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.finance.factuurVoorstel(req.supplier.code, schoon((req.body || {}).opdracht, 400)));
   });
-  /* De Pipeline-afdeling (kern/marketing/pipeline.js): opvolgen legt voorstellen op
-     de balie; de voorbereiding is een lezing en bewaart niets. */
+  /* Pipeline (kern/marketing/pipeline.js): voorstellen op de balie; de voorbereiding bewaart niets. */
   app.post('/api/supplier/marketing/pipeline/opvolgen', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     antwoord(res, marketing.pipeline.opvolgen(req.supplier.code));

@@ -68,11 +68,15 @@ module.exports = ({ db, save, schoon, dossier, uitgangen, journaal, ontvangers }
     if (sup !== V.SUPPORT_UITGANGEN.includes(b.uitgang) || (sup && b.soort !== 'antwoord')) {
       return { error: 'Een antwoord aan een gast, klant of melder maakt alleen de Support-afdeling.', status: 400 };
     }
+    /* Een soort kan bij meer dan een afdeling horen (opvolging: vakofferte of
+       Werk OS-kans); uitgang en bron moeten dan bij dezelfde afdeling passen. */
     for (const a of V.KLANTAFDELINGEN) {
       const ja = !!(intern && intern[a.veld]);
-      if (ja !== (b.uitgang === a.uitgang) || ja !== a.soorten.includes(b.soort)) return { error: a.fout, status: 400 };
+      if (ja !== (b.uitgang === a.uitgang) || (ja && !a.soorten.includes(b.soort))) return { error: a.fout, status: 400 };
     }
     const klant = V.KLANTAFDELINGEN.find((a) => intern && intern[a.veld]);
+    const klantSoort = V.KLANTAFDELINGEN.find((a) => a.soorten.includes(b.soort));
+    if (!klant && klantSoort) return { error: klantSoort.fout, status: 400 };
     const eigenAfdeling = fin || sup || !!klant;
     if (!eigenAfdeling && !d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
     if (!eigenAfdeling && !d.uitgangen.includes(b.uitgang)) return { error: 'Deze uitgang staat niet in het merkdossier van de zaak.', status: 400 };

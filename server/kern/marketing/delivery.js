@@ -58,6 +58,23 @@ function updateTekst(k, vorm) {
   ].join('\n');
 }
 
+/* Een Werk OS-project (bedrijf/zaakwerk.js): de stand komt uit taken die af
+   zijn en uit de mijlpalen, nooit uit een ingevuld percentage. */
+function projectTekst(p, vorm) {
+  const u = vorm !== 'je';
+  return [
+    u ? 'Goedendag,' : 'Hoi,',
+    '',
+    'Een korte stand van het project ' + p.naam + '.',
+    p.taken ? p.klaar + ' van de ' + p.taken + ' taken ' + (p.klaar === 1 ? 'is' : 'zijn') + ' af.' : 'Het werk is nog niet in taken opgedeeld.',
+    p.mijlpaal ? 'De volgende mijlpaal is ' + p.mijlpaal.naam + ' op ' + datum(p.mijlpaal.datum) + '.'
+      : (p.eind ? 'De geplande einddatum is ' + datum(p.eind) + '.' : ''),
+    (u ? 'Heeft u' : 'Heb je') + ' een vraag, dan horen we het graag.',
+    '',
+    'Met vriendelijke groet'
+  ].filter((r, i, a) => r !== '' || a[i - 1] !== '').join('\n');
+}
+
 module.exports = ({ dossier, balie, bron }) => {
   const b = bron || {};
   const klussen = (code, nu) => ((typeof b.klussen === 'function' ? b.klussen(code, nu) : null) || [])
@@ -88,7 +105,7 @@ module.exports = ({ dossier, balie, bron }) => {
   }, kickoffTekst);
 
   /* Een update pas een week na de goedgekeurde kickoff, en daarna hooguit eens per week. */
-  const updates = (code, nuMs) => leg(code, Number.isFinite(nuMs) ? nuMs : Date.now(), 'update', (van, nu) => {
+  const klusUpdates = (code, nuMs) => leg(code, Number.isFinite(nuMs) ? nuMs : Date.now(), 'update', (van, nu) => {
     const kick = van.find((v) => v.soort === 'kickoff' && v.status === 'goedgekeurd');
     if (!kick) return 'niet';
     const upd = van.filter((v) => v.soort === 'update');
@@ -97,5 +114,29 @@ module.exports = ({ dossier, balie, bron }) => {
     return nu - laatst >= WEEK ? 'ja' : 'later';
   }, updateTekst);
 
-  return { kickoffs, updates, kickoffTekst, updateTekst };
+  /* Een Werk OS-project met een klant: hooguit eens per week een stand, nooit
+     zolang er een wacht. Na goedkeuren staat hij klaar; versturen doet de ondernemer. */
+  function projectUpdates(code, nuMs) {
+    const nu = Number.isFinite(nuMs) ? nuMs : Date.now();
+    const eerder = (balie.lijst(code).voorstellen || []).filter((v) => v.project && v.status !== 'afgewezen');
+    const d = dossier.huidig(code);
+    const vorm = d && d.voice ? d.voice.aanspreekvorm : 'u';
+    let gemaakt = 0, overgeslagen = 0;
+    for (const p of ((typeof b.projecten === 'function' ? b.projecten(code) : null) || []).filter((x) => x && x.klant)) {
+      const van = eerder.filter((v) => v.project.id === p.id);
+      if (van.some((v) => v.status === 'wacht') || van.some((v) => nu - tijd(v) < WEEK) || gemaakt >= PER_KEER) { overgeslagen++; continue; }
+      const r = balie.voorstel(code, { soort: 'update', uitgang: 'projecten', agent: 'update-writer', concept: projectTekst(p, vorm) },
+        'update-writer', { project: p.id, klant: p.klant, omschrijving: p.naam });
+      if (r.ok) gemaakt++; else overgeslagen++;
+    }
+    return { ok: true, gemaakt, overgeslagen };
+  }
+
+  /* De knop Updates voorstellen neemt klussen en Werk OS-projecten samen. */
+  function updates(code, nuMs) {
+    const k = klusUpdates(code, nuMs), p = projectUpdates(code, nuMs);
+    return { ok: true, gemaakt: k.gemaakt + p.gemaakt, overgeslagen: k.overgeslagen + p.overgeslagen };
+  }
+
+  return { kickoffs, updates, projectUpdates, kickoffTekst, updateTekst, projectTekst };
 };

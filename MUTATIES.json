@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T19:33:49.333Z",
-    "commit": "5d19db0de",
+    "op": "2026-12-20T19:56:10.969Z",
+    "commit": "9b85f42e9",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -13152,6 +13152,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 17,
       "scherp": "gezakt"
+    },
+    "marketing-studio-routes.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
+    },
+    "marketing-studio.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/studio.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "marketing-support.test.js": {
       "soort": "puur",

@@ -139,7 +139,12 @@ test('de route weigert wat ze niet als de keten kan spelen, en laat de stuklijst
       ['een pakket zonder soort', t => t.replace('libxml2-utils redis-server', 'libxml2-utils redis-server coturn'), /installeert coturn/],
       ['een andere actie voor de na-controle', t => t.replace('      - name: Volledige software-afbouw\n', '      - uses: actions/cache@v4\n      - name: Volledige software-afbouw\n'), /actions\/cache@v4 kent de route niet/],
       ['een omgeving op de job', t => t.replace('    timeout-minutes: 240\n', '    timeout-minutes: 240\n    env:\n      X: y\n'), /niet af te leiden/],
-      ['geen afbouw meer', t => t.replace(/^.*run: npm run afbouw:software\n/m, '        run: npm run afbouw:snel\n'), /speelt de afbouw/]
+      ['geen afbouw meer', t => t.replace(/^.*run: npm run afbouw:software\n/m, '        run: npm run afbouw:snel\n'), /speelt de afbouw/],
+      ['een ondiepe checkout', t => t.replace('fetch-depth: 0', 'fetch-depth: 1'), /volledige checkout zonder credentials/],
+      ['de credentials in de checkout', t => t.replace('persist-credentials: false', 'persist-credentials: true'), /volledige checkout zonder credentials/],
+      ['een andere boom dan HEAD', t => t.replace('fetch-depth: 0\n', 'fetch-depth: 0\n          ref: main\n'), /volledige checkout zonder credentials/],
+      ['een node zonder versiebestand', t => t.replace("node-version-file: '.nvmrc'", 'node-version: 22'), /een node uit een versiebestand/],
+      ['geen setup-node', t => t.replace(/^ {6}- uses: actions\/setup-node@.*\n(?: {8}.*\n)+/m, ''), /zet geen node met setup-node/]
     ]) assert.throws(met(wijzig), reden, naam);
     assert.doesNotThrow(met(t => t.replace(/^.*run: npm run afbouw:software\n/m, '        run: npm run afbouw:snel\n'), {}),
       'de korte route speelt de afbouw niet en hoeft hem niet te vinden');
@@ -154,6 +159,97 @@ test('de route weigert wat ze niet als de keten kan spelen, en laat de stuklijst
     assert.equal(o.soortReden, 'runnerwaarde', g.opdracht);
     assert.match(o.reden, /GITHUB_RUN_ID, GITHUB_WORKFLOW, RUNNER_NAME/);
   }
+});
+
+/* HET SPELEN VAN DE ROUTE (kwalificatie.js speel), met een nagemaakte draaier
+   en nagemaakte diensten: wat elke stap meekrijgt, en dat de diensten er
+   alleen zijn tussen voor de eerste en na de laatste stap. */
+function speelLog(route, o) {
+  const log = [];
+  let klok = 0;
+  const lopend = { ok: true, regels: ['postgres gezond', 'redis gezond'], stop: () => { log.push(['stop']); return (o && o.stop) || { ok: true }; } };
+  const opties = { ronde: 'rtg-kwal-x', nu: () => klok,
+    start: (diensten, oo) => { log.push(['start', diensten.map(d => d.naam), oo]); return Object.assign({}, lopend, (o && o.start) || {}); },
+    draai: (cmd, args, oo) => {
+      log.push(['draai', cmd, args, oo]);
+      klok += (o && o.duurPerStap) || 1;
+      return (o && o.draai && o.draai(cmd, args)) || { status: 0 };
+    } };
+  let fout = null;
+  try { kwal.speel(route, '/tmp/boom', opties); } catch (e) { fout = e; }
+  return { log, fout, opties };
+}
+
+test('de lange route speelt elke stap in de werkboom met de omgeving van een poort, de node van dit proces voorop, en de diensten eromheen', () => {
+  const route = kwal.lokaalRoute(WORTEL, WAARDEN, { afbouw: true });
+  const shell = { DATABASE_URL: 'postgresql://elders:5432/eigen', RTG_RELEASE_SIGN_KEY: 'geheim', CI: 'true', RUNNER_NAME: 'r', NODE_OPTIONS: '--max-old-space-size=1',
+    PATH: '/elders/bin' + path.delimiter + process.env.PATH };
+  const oud = {};
+  for (const [k, v] of Object.entries(shell)) { oud[k] = process.env[k]; process.env[k] = v; }
+  let uit;
+  try { uit = speelLog(route); } finally {
+    for (const [k, v] of Object.entries(oud)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+  }
+  assert.equal(uit.fout, null, uit.fout && uit.fout.message);
+  assert.deepEqual(uit.log.map(r => r[0]), ['start'].concat(route.stappen.map(() => 'draai'), ['stop']), 'de diensten voor de eerste stap en na de laatste weg');
+  assert.deepEqual(uit.log[0][1], ['postgres', 'redis']);
+  assert.deepEqual(uit.log[0][2], { ronde: 'rtg-kwal-x', grens: route.duur });
+  const draaien = uit.log.filter(r => r[0] === 'draai');
+  draaien.forEach(([, cmd, args, oo], i) => {
+    const s = route.stappen[i];
+    assert.deepEqual([cmd].concat(args), s.argv[0] === 'node' ? [process.execPath].concat(s.argv.slice(1)) : s.argv, s.opdracht);
+    assert.equal(oo.cwd, '/tmp/boom');
+    assert.equal(oo.env.PATH.split(path.delimiter)[0], path.dirname(process.execPath), 'setup-node: de node van dit proces voorop');
+    assert.deepEqual(oo.env.PATH.split(path.delimiter).slice(1), shell.PATH.split(path.delimiter), 'en daarna het pad van de machine');
+    for (const n of Object.keys(shell)) if (n !== 'PATH' && !(n in s.env)) assert.ok(!(n in oo.env), s.opdracht + ' krijgt ' + n + ' uit de shell');
+    for (const [k, v] of Object.entries(s.env)) assert.equal(oo.env[k], v, s.opdracht + ' ' + k);
+    assert.ok(oo.timeout > 0 && oo.timeout <= route.duur, 'de grens van de job, niet meer');
+  });
+  const afbouw = draaien[route.stappen.findIndex(s => s.doel === 'npm run afbouw:software')][3].env;
+  assert.equal(afbouw.DATABASE_URL, 'postgresql://postgres:postgres@localhost:5432/rtgtest', 'de database van de job, niet die van de shell');
+  assert.equal(afbouw.RTG_EIS_INFRA, 'alles');
+  const kort = speelLog(kwal.lokaalRoute(WORTEL, WAARDEN));
+  assert.equal(kort.fout, null);
+  assert.ok(!kort.log.some(r => r[0] === 'start' || r[0] === 'stop'), 'de korte route start geen diensten');
+});
+
+test('een gezakte stap, een dienst die niet start, de grens van de job of een dienst die blijft, laat de route zakken; de diensten gaan altijd weg', () => {
+  const route = kwal.lokaalRoute(WORTEL, WAARDEN, { afbouw: true });
+  const gezakt = speelLog(route, { draai: (cmd, args) => args.includes('afbouw:software') ? { status: 1 } : null });
+  assert.match(gezakt.fout.message, /npm run afbouw:software" stopte met 1/);
+  assert.deepEqual(gezakt.log.slice(-2).map(r => r[0]), ['draai', 'stop'], 'na een gezakte stap niets meer, behalve opruimen');
+  const ziek = speelLog(route, { start: { ok: false, fout: 'poort 5432 (postgres) is hier al bezet' } });
+  assert.match(ziek.fout.message, /De diensten van de job: poort 5432/);
+  assert.deepEqual(ziek.log.map(r => r[0]), ['start', 'stop'], 'zonder diensten draait er niets');
+  const traag = speelLog(route, { duurPerStap: route.duur / 2 });
+  assert.match(traag.fout.message, /grens van de job \(240 minuten\) is voorbij/);
+  assert.equal(traag.log.filter(r => r[0] === 'draai').length, 2);
+  assert.equal(traag.log[traag.log.length - 1][0], 'stop');
+  const afgebroken = speelLog(route, { draai: () => ({ status: null, signal: 'SIGTERM', error: Object.assign(new Error('x'), { code: 'ETIMEDOUT' }) }) });
+  assert.match(afgebroken.fout.message, /haalde de grens van de job \(240 minuten\) niet/);
+  const blijft = speelLog(route, { stop: { ok: false, fout: 'de containers van deze ronde zijn niet weg' } });
+  assert.match(blijft.fout.message, /niet weg/, 'een geslaagde route met een dienst die blijft staan, zakt');
+  const beide = speelLog(route, { draai: () => ({ status: 2 }), stop: { ok: false, fout: 'de containers van deze ronde zijn niet weg' } });
+  assert.match(beide.fout.message, /stopte met 2\. En: de containers/, 'de eerste reden blijft staan');
+});
+
+test('de node: de route speelt met de node van dit proces, en alleen als dat de versie van setup-node is', () => {
+  const route = kwal.lokaalRoute(WORTEL, WAARDEN);
+  const ws = fs.readFileSync(path.join(WORTEL, '.github/workflows/release-image.yml'), 'utf8');
+  assert.equal(route.nodeBestand, /node-version-file: '([^']+)'/.exec(ws)[1], 'het versiebestand van setup-node');
+  assert.equal(kwal.nodeAnders(process.versions.node, fs.readFileSync(path.join(WORTEL, route.nodeBestand), 'utf8')) === null,
+    process.versions.node === fs.readFileSync(path.join(WORTEL, '.nvmrc'), 'utf8').trim());
+  assert.equal(kwal.nodeAnders('26.15.0', '26.15.0'), null);
+  assert.equal(kwal.nodeAnders('26.15.0', 'v26.15.0\n'), null);
+  assert.equal(kwal.nodeAnders('26.15.0', '26'), null, 'een major laat setup-node de nieuwste van die major kiezen');
+  for (const [heeft, wil] of [['26.15.1', '26.15.0'], ['22.23.5', '26'], ['26.1.0', '26.15'], ['26.15.0', ''], ['26.15.0', null]])
+    assert.match(kwal.nodeAnders(heeft, wil), /ander experiment/, heeft + ' tegen ' + wil);
+});
+
+test('--afbouw hoort bij --lokaal, en zonder zakt hij met exitcode 1', () => {
+  const r = spawnSync(process.execPath, [path.join(WORTEL, 'scripts/kwalificatie.js'), '--afbouw'], { cwd: WORTEL, encoding: 'utf8' });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stderr, /--afbouw hoort bij --lokaal/);
 });
 
 test('woorden: aanhalingen tellen, en een samengestelde opdracht wordt geweigerd', () => {

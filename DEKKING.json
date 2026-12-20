@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-20T16:11:03.208Z",
-    "commit": "0c28de1817d67b2dff384d3710a350b4c7b2e187",
+    "op": "2026-12-20T16:49:27.773Z",
+    "commit": "fe2c30964d8fa91457ceed451f5aa94149fcc0f8",
     "broncommit": null,
-    "routesToen": 5687
+    "routesToen": 5688
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 23,
+    "aantalBestanden": 27,
     "bestanden": [
       {
         "pad": "draaiboek-route-observations.log",
@@ -62,6 +62,11 @@
         "sha256": "4adae11758e5522fcbcdad4c46c38932e01ec1e00666ded88c73857703ea2f55"
       },
       {
+        "pad": "finance-factuur.log",
+        "bytes": 5245,
+        "sha256": "4adae11758e5522fcbcdad4c46c38932e01ec1e00666ded88c73857703ea2f55"
+      },
+      {
         "pad": "finance-route-observations.log",
         "bytes": 3250,
         "sha256": "749c6ae5c7d502a263c661755d510b8bf01fd6b8ba87fe1e58afe275f047e025"
@@ -87,9 +92,19 @@
         "sha256": "efb7f6ed7ce484ebaf0a2ea62b6816dbd6bc108a84a8bb327dbb31cf585ddc2e"
       },
       {
+        "pad": "prplus-aanmeld.log",
+        "bytes": 2374,
+        "sha256": "a34bd1ff7f68e0940d46996529a4bee188860402f72f8b6395c510409f6a8296"
+      },
+      {
         "pad": "routejournaal.log",
         "bytes": 223,
         "sha256": "8b0d5d298ccf046cd918ed9a7cb4b26bd2d95066fac5626c35d3e10f59fb28ee"
+      },
+      {
+        "pad": "fin-ochtend-routes.log",
+        "bytes": 5245,
+        "sha256": "4adae11758e5522fcbcdad4c46c38932e01ec1e00666ded88c73857703ea2f55"
       },
       {
         "pad": "routejournaal.log",
@@ -110,6 +125,11 @@
         "pad": "repurposer-route-observations.log",
         "bytes": 4844,
         "sha256": "f4d28ef02848cd0850d25351b585a1260b4a48e489ee946a1bfc411a4e5aa788"
+      },
+      {
+        "pad": "factuur-ai.log",
+        "bytes": 2120,
+        "sha256": "a621e630011f7b098df9b5ff10c2abae38a1c5c4eba8de450022a1e5ccdae9cb"
       },
       {
         "pad": "main-nieuw-route-observations.log",
@@ -4899,6 +4919,7 @@
     "POST /api/supplier/marketing/dossier/zet",
     "POST /api/supplier/marketing/draaiboek",
     "POST /api/supplier/marketing/draaiboek/start",
+    "POST /api/supplier/marketing/finance/factuur",
     "POST /api/supplier/marketing/finance/herinneringen",
     "POST /api/supplier/marketing/finance/koppelen",
     "POST /api/supplier/marketing/hergebruik",

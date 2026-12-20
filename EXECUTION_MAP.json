@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-20T12:05:50.862Z",
-   "commit": "ec03fb54d",
+   "op": "2026-12-20T13:21:32.302Z",
+   "commit": "a8ce346b7",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4236,6 +4236,7 @@
      "server/opzet/kaartpayout.js",
      "server/opzet/kaartwebhooks.js",
      "server/opzet/kanalentoegang-afdelingen.js",
+     "server/opzet/kanalentoegang-post.js",
      "server/opzet/kanalentoegang.js",
      "server/opzet/kantoordeur.js",
      "server/opzet/kern-geldbeleid.js",
@@ -6585,7 +6586,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "b47fdf5db7d7ce21",
+  "ROUTEBRON.json": "f472e70ce89a876e",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",

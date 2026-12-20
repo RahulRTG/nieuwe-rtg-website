@@ -121,11 +121,19 @@ test('een herleide rij telt als lokaal, en het mechanisme noemt de vorm', t => {
   assert.match(uit.grens, /herleiding/);
 });
 
+/* Hier stond eerst een vroege terugkeer als de deltapoort niet lokaal was.
+   Daarmee slaagde de toets ook op een werkstroom.js zonder herleiding en op een
+   machine zonder origin/main, en bewaakte hij in die gevallen niets. Nu: staat
+   origin/main hier, dan MOET de deltapoort lokaal zijn; alleen zonder die ref
+   (de voorziening gitref:origin/main) mag hij ontbreken. */
 test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbij', () => {
   const uit = meet();
   const m = uit.sporten.flatMap(s => s.mechanismen).find(x => x.doel === 'scripts/deltapoort.js');
   assert.ok(m, 'de deltapoort staat op de ladder');
-  if (!m.lokaal) return assert.equal(m.herleiding, undefined, 'niet lokaal, dan ook geen vorm');
+  const heeftMain = require('node:child_process').spawnSync('git', ['rev-parse', '--verify', '--quiet', 'origin/main'],
+    { cwd: require('node:path').join(__dirname, '..') }).status === 0;
+  if (heeftMain) assert.equal(m.lokaal, true, 'origin/main staat hier, dus de herleide deltapoort hoort lokaal te zijn');
+  else return assert.equal(m.lokaal, false, 'zonder origin/main ontbreekt de voorziening, en dan ook de vorm');
   assert.ok((m.herleiding || []).length, 'lokaal zonder dat het register de vorm noemt');
   for (const x of m.herleiding) {
     assert.equal(x.waarde, '', 'de herleiding vult nooit een sha in');

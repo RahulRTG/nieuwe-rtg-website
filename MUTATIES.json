@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T12:04:20.402Z",
-    "commit": "9b6eb9daa",
+    "op": "2026-12-20T12:04:34.785Z",
+    "commit": "decdcb188",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -13080,7 +13080,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 11,
+      "gezakt": 12,
       "scherp": "gezakt"
     },
     "marketing-support.test.js": {

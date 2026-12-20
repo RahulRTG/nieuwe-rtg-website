@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-20T13:31:20.813Z",
-    "commit": "cef582ddf",
+    "op": "2026-12-20T14:24:39.317Z",
+    "commit": "4211656c9",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -13068,6 +13068,14 @@
       "gezakt": 1,
       "geprobeerd": 5
     },
+    "marketing-pipeline.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/marketing/pipeline.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "marketing-repurposer.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13080,7 +13088,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 12,
+      "gezakt": 13,
       "scherp": "gezakt"
     },
     "marketing-support.test.js": {

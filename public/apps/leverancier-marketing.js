@@ -112,8 +112,21 @@ function kaart(v) {
   '</div>';
 }
 
+/* De marketingochtend (server/kern/marketing/ochtend.js): een lezing, hier alleen getoond.
+   Een regel die niet gemeten is, zegt dat met woorden; status hangt nooit aan kleur alleen. */
+function toonOchtend(o) {
+  if (!o) { $('#ochtendTitel').textContent = 'De ochtend is niet te lezen.'; $('#ochtend').innerHTML = ''; return; }
+  $('#ochtendTitel').textContent = o.kop;
+  $('#ochtend').innerHTML = o.regels.map((r) =>
+    '<p class="ds-meta" data-regel="' + esc(r.id) + '">' +
+      (r.aandacht ? 'Aandacht: ' : r.graad !== 'gemeten' ? 'Niet na te kijken: ' : '') + esc(r.tekst) +
+      (r.items || []).filter((i) => i.reden).map((i) => ' (' + esc(UITGANG[i.uitgang] || i.uitgang) + ': ' + esc(i.reden) + ')').join('') +
+    '</p>').join('');
+}
+
 async function laadBalie() {
   const d = await api('/api/supplier/marketing/balie', {});
+  toonOchtend(d.ochtend);
   const j = d.journaal;
   $('#balieStand').textContent = d.open + (d.open === 1 ? ' voorstel wacht' : ' voorstellen wachten') + ' op uw besluit.' +
     (j ? ' Journaal: ' + j.regels + (j.regels === 1 ? ' stap' : ' stappen') + (j.klopt ? ', keten klopt.' : ', KETEN KLOPT NIET.') : '');

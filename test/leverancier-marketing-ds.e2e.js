@@ -64,6 +64,9 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
   try {
     await page.waitForFunction(() => /Nog geen merkdossier/.test(document.querySelector('#dossierStand').textContent));
     await alleenOntwerpsysteem(page);
+    /* de ochtend staat bovenaan en zegt eerlijk dat niet alles na te kijken is */
+    await page.waitForFunction(() => /nog niet na te kijken/.test(document.querySelector('#ochtendTitel').textContent));
+    assert.match(await page.locator('[data-regel="omzet"]').textContent(), /Niet na te kijken/);
     /* zonder dossier kan geen agent schrijven: de knop staat uit */
     assert.equal(await page.locator('#agentSchrijf').isDisabled(), true);
 
@@ -95,6 +98,7 @@ test('manager: dossier vastleggen, agent laten schrijven, goedkeuren naar De Sal
     await page.waitForFunction(() => /Goedgekeurd/.test(document.querySelector('#balie').textContent));
     assert.match(await page.locator('#balie').textContent(), /geplaatst op De Salon/);
     assert.match(await page.locator('#balieStand').textContent(), /keten klopt/);
+    assert.match(await page.locator('[data-regel="wacht"]').textContent(), /Er wacht niets/);
     const na = (await post('/api/supplier/salon/stats', {}, manager)).body;
     assert.equal((na.posts || 0), (voor.posts || 0) + 1);
     assert.deepEqual(fouten, []);

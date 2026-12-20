@@ -33,7 +33,9 @@ module.exports = (kern, deuren) => {
 
   app.post('/api/supplier/marketing/balie', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    antwoord(res, marketing.balie.lijst(req.supplier.code));
+    /* De marketingochtend rijdt mee: een lezing op dezelfde balie, zonder eigen deur. */
+    const l = marketing.balie.lijst(req.supplier.code);
+    antwoord(res, l.error ? l : { ...l, ochtend: marketing.ochtend.lees(req.supplier.code) });
   });
 
   app.post('/api/supplier/marketing/balie/voorstel', supplierAuth, (req, res) => {

@@ -86,6 +86,11 @@ test('4. voorstel, huisregel, aanpassen en goedkeuren; RTMAIL krijgt een concept
   const lijst = await api('/api/supplier/marketing/balie', {}, manager);
   assert.equal(lijst.body.voorstellen.length, 1);
   assert.equal(lijst.body.open, 0);
+  /* de marketingochtend rijdt mee op dezelfde deur, en belooft niet dat alles loopt */
+  const o = lijst.body.ochtend;
+  assert.ok(o && Array.isArray(o.regels), 'de balie draagt de ochtend');
+  assert.equal(o.alles, false);
+  assert.equal(o.regels.find((r) => r.id === 'omzet').graad, 'onbekend');
 });
 
 test('5. een agent legt een opzet op de balie, met de werkwijze erbij', async () => {

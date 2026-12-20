@@ -326,6 +326,12 @@ pas na een expliciet integratiebesluit.
    site, en publiceren blijft de knop van de leiding. Elke stap staat in een
    geketend journaal.*
 4. **Marketingochtend** als lezing.
+   *Stand op 20 december 2026: de ochtend staat (`server/kern/marketing/ochtend.js`)
+   en leest de balie en het journaal: wat er wacht, wat gisteren naar buiten
+   ging, wat niet aankwam en wat zelf te plaatsen is. De tellingen van site en
+   Salon, nieuwe aanvragen en de omzet staan er als "niet na te kijken" tot ze
+   zijn aangesloten; daarom zegt hij nog nooit "alles loopt". Hij rijdt mee op
+   de balie-route en bovenaan het marketingscherm, zonder eigen opslag.*
 5. **Draaiboeken voor nurture en win-back** in `automatisering.js`, als
    segmentregels volgens par. 3.2.
 6. **Repurposer**: één goedgekeurd stuk wordt voorstellen voor andere kanalen,

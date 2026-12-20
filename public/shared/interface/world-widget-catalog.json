@@ -3327,9 +3327,9 @@
       "type": "workspace",
       "icon": "grid",
       "sections": [
+        "Vanochtend",
         "De balie",
-        "Laat een agent schrijven",
-        "Merkdossier"
+        "Laat een agent schrijven"
       ],
       "description": "",
       "maturity": "L0"

@@ -715,6 +715,31 @@ test('matrixbenen: samenvoegen alleen bij --deel=${{ matrix.x }}/N met x precies
   }
 });
 
+/* PER BEEN, OOK WAAR SAMENVOEGEN MAG. De Slotsuite draait de schermtoetsen
+   zoals ci.yml: elk been zijn eigen deel met zijn eigen journaal, en daarna
+   voegt het oordeel die journalen samen (scripts/slotsuite.js). Daar is
+   --deel=1/1 een andere handeling: een journaal in plaats van vijf, en geen
+   been meer dat leeg kan blijven. Wie per been vraagt, krijgt dus de benen,
+   met de waarde ingevuld zoals in elk ander been; zonder die vraag blijft de
+   samenvoeging van de lokale keten wat hij was. */
+test('matrixbenen: wie per been vraagt, krijgt de benen, ook waar samenvoegen mag', () => {
+  const tekst = matrixjob(['deel: [1, 2, 3, 4, 5]'], ['      - run: npm run e2e -- --deel=${{ matrix.deel }}/5 2>&1',
+    '        env:', "          RTG_E2E_STRICT: '1'"]).join('\n') + '\n';
+  const [gat, ...meer] = W.poortenVan('w.yml', tekst).filter(g => g.doel === 'scripts/e2e.js');
+  assert.equal(meer.length, 0);
+  assert.deepEqual(W.benen(gat).map(g => g.opdracht), ['npm run e2e -- --deel=1/1 2>&1'], 'zonder de vraag samengevoegd');
+  const benen = W.benen(gat, { perBeen: true });
+  const delen = ['1', '2', '3', '4', '5'];
+  assert.deepEqual(benen.map(g => g.opdracht), delen.map(k => 'npm run e2e -- --deel=' + k + '/5 2>&1'));
+  assert.deepEqual(benen.map(g => g.been), delen.map(deel => ({ deel })));
+  assert.ok(benen.every(g => !g.samengevoegd && W.oordeel(g).lokaal && W.stapOmgeving(g).RTG_E2E_STRICT === '1'),
+    'elk been draait hier, met de omgeving van de stap');
+  const kaal = W.poortenVan('w.yml', matrixjob(null, ['      - run: node scripts/e2e.js']).join('\n') + '\n')[0];
+  assert.deepEqual(W.benen(kaal, { perBeen: true }), [kaal], 'een stap zonder matrix blijft zichzelf');
+  assert.deepEqual(W.benen(gat, 3).map(g => g.opdracht), ['npm run e2e -- --deel=1/1 2>&1'],
+    'een index uit flatMap is geen vraag om benen');
+});
+
 /* De echte werkstromen, op een machine waar alles staat (geen peiling): de
    twee breedtes van desktop-standard draaien allebei, de vijf delen van de
    schermtoetsen worden een samenvoeging, de vier a11y-delen blijven vier benen

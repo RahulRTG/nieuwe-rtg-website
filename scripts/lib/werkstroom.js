@@ -966,9 +966,15 @@ function oordeel(gat) {
    `node scripts/takken.js --verwijder --max='${{ inputs.maximum }}'`, en zonder
    die waarde is het een andere handeling. Wie een opdracht kaalplukt tot hij
    lokaal past, verzint een poort.
+
+   `{ perBeen: true }` slaat het samenvoegen over. De Slotsuite vraagt dat voor
+   de schermtoetsen: in ci.yml voegt het oordeel daarna de journalen van de
+   benen samen, en een been dat leeg blijft, laat het zakken. Met --deel=1/1 is
+   er maar een journaal, en dan is dat oordeel een andere handeling.
    ========================================================================== */
 const MATRIXATOOM = /^\$\{\{\s*matrix\.([A-Za-z_][\w-]*)\s*\}\}$/;
-function benen(gat) {
+function benen(gat, opties) {
+  const perBeen = !!(opties && opties.perBeen === true);
   const herleid = new Set((gat.herleiding || []).map(h => h.naam));
   const eigen = Object.entries(gat.env || {}).filter(([k, v]) => !herleid.has(k) && typeof v === 'string');
   const expressies = [gat.opdracht, ...eigen.map(([, v]) => v)].flatMap(t => String(t).match(/\$\{\{[\s\S]*?\}\}/g) || []);
@@ -1002,7 +1008,7 @@ function benen(gat) {
     return nieuw;
   };
 
-  if (namen.length === 1 && expressies.length === 1) {
+  if (!perBeen && namen.length === 1 && expressies.length === 1) {
     const x = namen[0];
     const woord = new RegExp('(^|\\s)--deel=\\$\\{\\{\\s*matrix\\.' + x + '\\s*\\}\\}/([1-9]\\d*)(?=\\s|$)');
     const m = woord.exec(gat.opdracht);

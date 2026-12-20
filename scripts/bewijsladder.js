@@ -378,7 +378,10 @@ function meet() {
         aanleiding: [...r.aanleiding].sort(), register: bewijs.register, stempel: bewijs.stempel, grond: bewijs.grond };
       const niet = lokaalNietVan(r.doel, !!r.lokaal);
       if (niet.length) m.lokaalNiet = niet;
-      if (r.lokaal && herleidingen.has(r.doel)) m.herleiding = herleidingen.get(r.doel);
+      if (r.lokaal && herleidingen.has(r.doel)) {
+        m.herleiding = herleidingen.get(r.doel);
+        m.alleenHerleid = alleenHerleid.has(r.doel);
+      }
       mechanismen.push(m);
     }
     const { stand, waarom } = standVan(mechanismen);
@@ -436,7 +439,7 @@ function meet() {
       /* Telt als lokaal, maar alleen in een herleide vorm (`herleiding` bij het
          mechanisme). Ook geen norm: zichtbaar, zodat een daling die uit een
          herleiding komt niet leest als een daling uit dezelfde handeling. */
-      herleid: new Set(sporten.flatMap(s => s.mechanismen.filter(m => m.lokaal && alleenHerleid.has(m.doel)).map(m => m.doel))).size
+      herleid: new Set(sporten.flatMap(s => s.mechanismen.filter(m => m.alleenHerleid === true).map(m => m.doel))).size
     } };
 }
 
@@ -488,7 +491,8 @@ if (require.main === module) {
     for (const m of s.mechanismen)
       console.log('         ' + (m.lokaal ? '  ' : K.geel + '! ' + K.uit) + m.doel.replace(/^scripts\//, '').padEnd(30) +
         K.dim + (m.lokaal && m.keten.length ? ((m.lokaalNiet || []).length ? 'beide, lokaal DEELS (' + m.lokaalNiet.length + ' stap(pen) alleen in de keten)'
-          : (m.herleiding || []).length ? 'beide, lokaal in de ' + [...new Set(m.herleiding.map(h => h.vorm))].join(', ') + '-vorm' : 'beide')
+          : (m.herleiding || []).length ? (m.alleenHerleid ? 'beide, lokaal alleen in de ' : 'beide, lokaal ook in de ') +
+            [...new Set(m.herleiding.map(h => h.vorm))].join(', ') + '-vorm' : 'beide')
           : m.keten.length ? 'ALLEEN DE KETEN' : 'alleen lokaal') +
         (m.register ? '  -> ' + m.register + (m.stempel === true ? ' (gestempeld)' : m.stempel === false ? ' (zonder stempel)' : ' (STAAT HIER NIET)') : '  -> geen register') + K.uit);
     console.log('');

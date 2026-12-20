@@ -113,7 +113,9 @@ test('een herleide rij telt als lokaal, en het mechanisme noemt de vorm', t => {
   assert.equal(m('scripts/deltapoort.js').lokaal, true);
   assert.deepEqual(m('scripts/deltapoort.js').herleiding, [{ rij: 'ci.yml:639', ...h }]);
   assert.equal(m('scripts/normverval.js').lokaal, true);
+  assert.equal(m('scripts/deltapoort.js').alleenHerleid, true);
   assert.equal(m('scripts/normverval.js').herleiding.length, 1, 'de herleide rij staat erbij, de onherleide niet');
+  assert.equal(m('scripts/normverval.js').alleenHerleid, false, 'normverval draait hier ook onherleid');
   assert.equal(m('scripts/attributie.js').herleiding, undefined, 'een gedekte rij draait niet zelf');
   assert.equal(uit.telling.herleid, 1, 'alleen de deltapoort is hier uitsluitend in een herleide vorm lokaal');
   assert.match(uit.grens, /herleiding/);
@@ -129,6 +131,7 @@ test('de echte deltapoort: lokaal alleen via de herleide vorm, en dat staat erbi
     assert.equal(x.waarde, '', 'de herleiding vult nooit een sha in');
     assert.match(x.vorm, /^(?:push|workflow_dispatch)(?:\/(?:push|workflow_dispatch))?$/);
   }
+  assert.equal(m.alleenHerleid, true);
   assert.ok(uit.telling.herleid >= 1);
 });
 

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-20T19:57:10.328Z",
-    "commit": "3fb697357",
+    "op": "2026-12-20T20:09:52.210Z",
+    "commit": "ea5724200",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 3,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v22.23.5"
   },
